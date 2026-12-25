@@ -2973,12 +2973,15 @@ static inline void dashAddRingHit8025(u8* p, const JGeometry::TVec3<f32>& offset
     ((void (*)(void*, const JGeometry::TVec3<f32>&, s32, s32, s32, s32))fn_802A20F0)(
         lbl_8053AC98, V3(p, 8) + offset, idx, room, 0, 1);
 }
-static inline void dashAddRingHit8025_xyz(u8* p, JGeometry::TVec3<f32>& offset, const Vec& v) {
-    offset.set(v.x, v.y, v.z);
-    s32 room = S32(p, 0x3b4);
-    s32 idx = S32(p, 4);
-    ((void (*)(void*, const JGeometry::TVec3<f32>&, s32, s32, s32, s32))fn_802A20F0)(
-        lbl_8053AC98, V3(p, 8) + offset, idx, room, 0, 1);
+static inline void dashCheckRing8025_rit(u8* p, JGeometry::TVec3<f32>& offset, s32& i) {
+    const Vec* it = dashRingOffsets;
+    for (i = 0; i < 8; i++, it++) {
+        offset.set((const JGeometry::TVec3<f32>&)*it);
+        s32 room = S32(p, 0x3b4);
+        s32 idx = S32(p, 4);
+        ((void (*)(void*, const JGeometry::TVec3<f32>&, s32, s32, s32, s32))fn_802A20F0)(
+            lbl_8053AC98, V3(p, 8) + offset, idx, room, 0, 1);
+    }
 }
 static inline bool dashScanAhead8025(u8* p, JGeometry::TVec3<f32>& scan, JGeometry::TBox2<f32>& bounds) {
     scan = V3(p, 8);
@@ -3054,7 +3057,7 @@ extern "C" void fn_8025DACC(u8* p) {
     JGeometry::TVec3<f32> attached;
     fn_80276E5C(p);
     fn_802709C8(p);
-    tile = dashGetTile8025(p, check);
+    tile = dashGetTile8025_r1(p, check);
     if (tile == 0x39) {
         if (PTR(p, 0x1368) == 0) {
             PTR(p, 0x1368) = SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x3d4, 0, -1, (s32)(p + 0x13a8), 0, 1, lbl_805400D4);
@@ -3153,7 +3156,7 @@ extern "C" void fn_8025DACC(u8* p) {
             } else {
                 if ((U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(p, 4))) && U8(PTR(p, 0xbf0), 0xb8)) {
                     if (U8(p, 0xce8) == 0 && S32(p, 0xbac) == 0) {
-                        if (dashScanAhead8025_maxX(p, scan, bounds)) {
+                        if (dashScanAhead8025_mm1(p, scan, bounds)) {
                             U8(p, 0xce8) = 1;
                             fn_80248004(p, 5, 1);
                             S32(p, 0xbac)++;
