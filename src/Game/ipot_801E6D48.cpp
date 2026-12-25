@@ -209,7 +209,6 @@ static inline u32 ipotRandomBits() {
     *(u32*)&game->rnd = seed;
     return (*(u32*)&game->rnd >> 9) | 0x3f800000;
 }
-#define ipotBitsH ipotRandomBits
 // Throws a rupee up in a random direction.
 static inline void ipotScatterRupee(char* rupy) {
     f32 z;
