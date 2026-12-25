@@ -364,18 +364,18 @@ extern f32 lbl_8053FC84;
 #pragma float_expressions on
 #pragma opt_propagation off
 static inline bool kepo_IsPlayerInBox(u8* self) {
-    f32 k;
-    f32 yOrigin;
-    f32 xOrigin;
-    f32 ax;
-    f32 ay;
-    f32 b0;
-    f32 b1;
-    f32 b2;
-    f32 b3;
-    s32 i;
-    bool found;
     int room;
+    bool found;
+    s32 i;
+    f32 b3;
+    f32 b2;
+    f32 b1;
+    f32 b0;
+    f32 ay;
+    f32 ax;
+    f32 xOrigin;
+    f32 yOrigin;
+    f32 k;
     found = false;
     i = found;
     k = lbl_8053FC84;
