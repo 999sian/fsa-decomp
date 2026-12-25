@@ -1873,6 +1873,8 @@ extern "C" const char lbl_805432C4[4];
 extern "C" const char lbl_805432C8[4];
 extern "C" const char lbl_805432CC[4];
 extern "C" const char lbl_805432D4[4];
+static inline void msgFormatColor(char* dst, u32 color) { snprintf(dst, 30, lbl_80475DC8, color); }
+static inline u32 msgColor(u8 index) { return lbl_80475D64[index]; }
 extern "C" s32 fn_8039D770(MsgProc* p, u32 event, u8* data) {
     char buf[30];
     if (p->layout->m1aa == 0) {
