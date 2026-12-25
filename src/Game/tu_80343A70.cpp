@@ -474,7 +474,8 @@ extern "C" void fn_803450AC(BEEE* p) {
         p->mFacing[i] = 0;
         p->mAngle[i] = 0;
     }
-    p->mSpeed[0] = 1.5f + 0.5f * lbl_8053AAF8->rnd.get_ufloat_1();
+    Tu80343Game* game = lbl_8053AAF8;
+    p->mSpeed[0] = 1.5f + 0.5f * game->rnd.get_ufloat_1();
     p->mSegPos[0] = V7(p, 0xc);
     p->mTimer = 0;
     p->mAnimTimer = 0;
