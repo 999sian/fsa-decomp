@@ -19,7 +19,7 @@ extern "C" const f32 lbl_8053F71C; // 0.0f
 extern "C" f32 lbl_8053F720;
 extern "C" const f32 lbl_8053F724; // -12.0f
 #pragma gen_fsel on
-extern "C" void fn_801EDD0C(u8* __restrict self) {
+extern "C" void Gufu_DrawTV(u8* __restrict self) {
     void* res = fn_804032E8('TIMG', lbl_804A5760[*(s32*)(self + 0x280)]);
     DrawRec rec;
     f32 m[3][4];

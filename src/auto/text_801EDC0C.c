@@ -5,7 +5,7 @@
 
 extern "C" void fn_801D6CEC(const f32* src, f32* dst);
 extern "C" u8 IsGbaRoom(s32 id);
-extern "C" void fn_801EDD0C(u8* this_);
+extern "C" void Gufu_DrawTV(u8* this_);
 extern "C" void fn_801F02BC(u8* a, u8* p2, void* p3, void* p4, void* p5, s32 p6, u8 p7, f32 f6, f32 f7);
 extern const f32 lbl_8053F718;
 extern u8 lbl_80469D30[];
@@ -25,6 +25,6 @@ extern "C" void fn_801EDC0C(u8* this_, void* p2) {
     if (IsGbaRoom(*(s32*)(this_ + 0x4))) {
         fn_801F02BC(this_, lbl_80469D30, p2, 0, (void*)-1, 0, 0, lbl_8053F718, lbl_8053F718);
     } else {
-        fn_801EDD0C(this_);
+        Gufu_DrawTV(this_);
     }
 }
