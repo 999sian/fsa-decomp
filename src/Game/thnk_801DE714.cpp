@@ -1844,7 +1844,7 @@ extern "C" bool fn_801E1D9C(void* thisObj) {
 	return result;
 }
 
-extern "C" u8 fn_801E1CF8(void* this_) {
+extern "C" u8 Thnk_CanBeHit(void* this_) {
     char* p = (char*)this_;
     u8 r = 0;
     switch (*(s32*)(p + 0x248)) {

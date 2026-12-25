@@ -26,7 +26,7 @@ extern "C" u8 fn_801CC538(s32 h, void* a, void* b, s32 c);
 extern "C" s32 fn_801CC640(s32 h, s32 c, void* pos);
 extern "C" u8 fn_801E1DE8(u8* this_);
 extern "C" void Thnk_SetState(u8* this_, s32 id);
-extern "C" u8 fn_801E1CF8(u8* this_);
+extern "C" u8 Thnk_CanBeHit(u8* this_);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* p, s32 idx);
 extern "C" void* GetPlayerPosition(s32 h);
@@ -69,7 +69,7 @@ extern "C" s32 fn_801E2540(u8* this_) {
 }
 
 extern "C" s32 Actor_FindOverlappingPlayer(u8* this_, s32 a, s32 b, s32 c, s32 d);
-extern "C" u8 fn_801E1CF8(u8* this_);
+extern "C" u8 Thnk_CanBeHit(u8* this_);
 extern "C" u8 fn_80235448(s32 id);
 extern "C" u8 fn_80235310(s32 id);
 extern "C" void fn_801CB688(s32 a, void* b, s32 c, s32 d);
@@ -89,11 +89,11 @@ extern "C" s32 fn_801E2610(u8* this_) {
     s32 i;
 
     if (id >= 0) {
-        if (fn_801E1CF8(this_) && (fn_80235448(id) || fn_80235310(id))) {
+        if (Thnk_CanBeHit(this_) && (fn_80235448(id) || fn_80235310(id))) {
             fn_801CB688(*(s32*)(this_ + 4), this_ + 0xc, 0, 0);
             if (*(s32*)(this_ + 0x248) == 0xc && *(s32*)(this_ + 0x24c) >= 6 && !fn_801E1DE8(this_)) {
                 Thnk_SetState(this_, 0xd);
-            } else if (fn_801E1CF8(this_) && (*(volatile u32*)(this_ + 0x230) & 0x10000) == 0) {
+            } else if (Thnk_CanBeHit(this_) && (*(volatile u32*)(this_ + 0x230) & 0x10000) == 0) {
                 *(u32*)(this_ + 0x230) |= 0x10000;
                 Actor_PlaySound(this_, 0x4003d, 0);
                 lbl_8053AC30++;
@@ -149,7 +149,7 @@ extern "C" s32 fn_801E284C(u8* this_) {
             room = *(s32*)(this_ + 4);
             if (*(u8*)((u32)fn_802D6A9C() + 0x131df + room) == 0 && *(f32*)(this_ + 0x14) > lbl_8053F4E8 && fn_801CC8E4(p)) {
                 ok = 0;
-            } else if (!fn_801E1CF8(this_)) {
+            } else if (!Thnk_CanBeHit(this_)) {
                 ok = 1;
             } else {
                 JGeometry::TVec3<f32> v = *(JGeometry::TVec3<f32>*)(this_ + 0xc);
@@ -163,7 +163,7 @@ extern "C" s32 fn_801E284C(u8* this_) {
                 p[0x164] = 1;
                 if (*(s32*)(this_ + 0x248) == 0xc && *(s32*)(this_ + 0x24c) >= 6 && !fn_801E1DE8(this_)) {
                     Thnk_SetState(this_, 0xd);
-                } else if (fn_801E1CF8(this_) && (*(volatile u32*)(this_ + 0x230) & 0x10000) == 0) {
+                } else if (Thnk_CanBeHit(this_) && (*(volatile u32*)(this_ + 0x230) & 0x10000) == 0) {
                     *(u32*)(this_ + 0x230) |= 0x10000;
                     Actor_PlaySound(this_, 0x4003d, 0);
                     lbl_8053AC30++;
@@ -220,7 +220,7 @@ extern "C" s32 fn_801E2A98(u8* this_) {
     if (b30 || b28 || (u8)b26) {
         if (*(s32*)(this_ + 0x248) == 0xc && *(s32*)(this_ + 0x24c) >= 6 && !fn_801E1DE8(this_)) {
             Thnk_SetState(this_, 0xd);
-        } else if (fn_801E1CF8(this_) && (*(volatile u32*)(this_ + 0x230) & 0x10000) == 0) {
+        } else if (Thnk_CanBeHit(this_) && (*(volatile u32*)(this_ + 0x230) & 0x10000) == 0) {
             *(u32*)(this_ + 0x230) |= 0x10000;
             Actor_PlaySound(this_, 0x4003d, 0);
             lbl_8053AC30++;
