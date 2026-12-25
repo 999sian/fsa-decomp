@@ -151,7 +151,7 @@ extern "C" void fn_802F18AC(u8* p) {
     tfl2SetVec(&pos, *(f32*)(p + 0xc) + tfl2CenterX[*(s32*)(p + 0x234)],
                *(f32*)(p + 0x10) + tfl2CenterY[*(s32*)(p + 0x234)], *(f32*)(p + 0x14));
     if (*(s32*)(p + 4) < 8) {
-        ((void (*)(void*, void*, void*, void*))fn_802F745C)(lbl_8053AB10->x20, &pos, texture, &rec);
+        fn_802F745C(lbl_8053AB10->x20, &pos, texture, &rec);
     }
 
     tfl2Translate(m, 0.0f, 0.0f, 0.0f);
