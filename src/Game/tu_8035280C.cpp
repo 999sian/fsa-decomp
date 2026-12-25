@@ -55,6 +55,33 @@ inline f32 turtleRand() {
 }
 #pragma opt_common_subs on
 extern "C" u32 __cvt_fp2unsigned(f64);
+
+// Spawns the 'TUTL' actors one after another while the screen is tinted, then
+// fades the tint back and removes itself.
+struct TutlSpawner : public Actor {
+    /* 0x230 */ s32 mState;
+    /* 0x234 */ s32 mTimer;
+    /* 0x238 */ s32 mSpawnCount;
+    /* 0x23C */ u32 mStartColor; // RGBA
+    /* 0x240 */ u32 mEndColor;   // RGBA
+    /* 0x244 */ f32 mRed;
+    /* 0x248 */ f32 mGreen;
+    /* 0x24C */ f32 mBlue;
+    /* 0x250 */ f32 mAlpha;
+    /* 0x254 */ f32 mRedStep;
+    /* 0x258 */ f32 mGreenStep;
+    /* 0x25C */ f32 mBlueStep;
+    /* 0x260 */ f32 mSlope;
+    /* 0x264 */ f32 mPathHeight;
+    /* 0x268 */ f32 mAreaHeight;
+    /* 0x26C */ f32 mAreaLeft;
+    /* 0x270 */ f32 mAreaTop;
+    /* 0x274 */ f32 mAreaRight;
+    /* 0x278 */ f32 mAreaBottom;
+    /* 0x27C */ JGeometry::TVec3<f32> mPathEnd;
+    /* 0x288 */ JGeometry::TVec3<f32> mPathStart;
+};
+
 #pragma opt_lifetimes off
 extern "C" void fn_80352870(Actor* self)
 {
