@@ -36,7 +36,7 @@ extern "C" void Actor_PlaySound(void* this_, u32 code, u32 z);
 extern "C" s32 fn_8023DE58(s32 idx);
 extern "C" void fn_8022E088(s32 idx, s32 n, JGeometry::TVec3f* out);
 extern "C" void fn_8022DF48(s32 idx);
-extern "C" void fn_8023DF68(s32 idx, const JGeometry::TVec3f& v);
+extern "C" void Player_ApplyPlatformMove(s32 idx, const JGeometry::TVec3f& v);
 
 static inline void tuSetBox(u8* self, f32 x0, f32 y0, f32 x1, f32 y1) {
     *(f32*)(self + 0x60) = x0;
@@ -262,7 +262,7 @@ extern "C" void fn_80289A88(Actor* this_) {
     for (s32 i = 0; i < 4; i++) {
         if (tuCheckHit4(self, i, *(s32*)(self + 0x4))) {
             if (!(newC - oldC).isZero()) {
-                fn_8023DF68(i, newC - oldC);
+                Player_ApplyPlatformMove(i, newC - oldC);
             }
         }
     }

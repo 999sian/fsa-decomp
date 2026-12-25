@@ -95,7 +95,7 @@ extern "C" void fn_80255FAC(Actor* param_1) {
 
 extern "C" void fn_80256410(Actor* param_1);
 extern "C" s32 fn_802565BC(Actor* a, s32 arg);
-extern "C" void fn_8023DF68(s32 player, const JGeometry::TVec3<f32>& v);
+extern "C" void Player_ApplyPlatformMove(s32 player, const JGeometry::TVec3<f32>& v);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
 extern "C" void fn_8023DFF4(s32 player, const JGeometry::TVec3<f32>& v);
 extern "C" f32 lbl_805400A8;
@@ -105,7 +105,7 @@ static inline void movePlayers(Actor* a, int count) {
     for (int i = 0; i < count; i++) {
         if ((u8)fn_802565BC(a, i) != 0) {
             if ((*(u32*)(p + 0x90) >> 27) == 0 || a->v11() == 1) {
-                fn_8023DF68(i, *(JGeometry::TVec3<f32>*)(p + 0xc) - *(JGeometry::TVec3<f32>*)(p + 0x18));
+                Player_ApplyPlatformMove(i, *(JGeometry::TVec3<f32>*)(p + 0xc) - *(JGeometry::TVec3<f32>*)(p + 0x18));
                 if ((*(s32*)(p + 0x90) & 0x7f) < 6) {
                     JGeometry::TVec3<f32> v;
                     JGeometry::TVec3<f32> v2;

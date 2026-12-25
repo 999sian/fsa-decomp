@@ -400,7 +400,7 @@ extern "C" u8 fn_80340734(void* this_) {
 
 extern "C" u8 fn_801F2740(void*, s32);
 extern "C" void fn_8022DC3C(s32);
-extern "C" void fn_8023DF68(s32, const JGeometry::TVec3<f32>&);
+extern "C" void Player_ApplyPlatformMove(s32, const JGeometry::TVec3<f32>&);
 extern const f32 lbl_80542290;
 extern const f32 lbl_80542294;
 static inline u8 ltzrTouches(char* p, s32 i) {
@@ -459,7 +459,7 @@ extern "C" void fn_803408BC(char* p) {
             }
         } else {
             if (hit && *(f32*)(p + 0x14) <= lbl_80542268) {
-                fn_8023DF68(i, *(JGeometry::TVec3<f32>*)(p + 0xc) - *(JGeometry::TVec3<f32>*)(p + 0x18));
+                Player_ApplyPlatformMove(i, *(JGeometry::TVec3<f32>*)(p + 0xc) - *(JGeometry::TVec3<f32>*)(p + 0x18));
             }
             if (GetPlayerPosition(i)[2] > *(f32*)(p + 0x14)) hit = 0;
             if (hit != *(u8*)(p + 0x2ac + i)) {

@@ -16,7 +16,7 @@ extern "C" u32 fn_800FE21C(void*,u8);
 extern "C" u8 fn_8022D75C(s32);
 extern "C" u8 fn_80230188(s32);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
-extern "C" void fn_8023DF68(s32,JGeometry::TVec3f*);
+extern "C" void Player_ApplyPlatformMove(s32,JGeometry::TVec3f*);
 extern "C" void fn_801D1C18(void*);
 extern const f32 lbl_8053C240;
 extern const f32 lbl_8053C234;
@@ -142,7 +142,7 @@ extern "C" void CLOD_Update(char* clod) {
                 JGeometry::TVec3f moved=*(JGeometry::TVec3f*)(clod+0xc);
                 moved-=*(JGeometry::TVec3f*)(clod+0x18);
                 push=moved;
-                fn_8023DF68(player,&push);
+                Player_ApplyPlatformMove(player,&push);
             }
         }
     }

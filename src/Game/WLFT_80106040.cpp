@@ -145,7 +145,7 @@ extern "C" void v03__5ActorFv(void* this_);
 extern "C" s32 fn_8023DE58(s32 player);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
 extern "C" void fn_8022DF48(s32 player);
-extern "C" void fn_8023DF68(s32 player, JGeometry::TVec3<f32>* v);
+extern "C" void Player_ApplyPlatformMove(s32 player, JGeometry::TVec3<f32>* v);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D9FF4(void* mgr, s32 a, s32 b);
 extern "C" void fn_80136798(void* game, s32 a, s32 b);
@@ -227,7 +227,7 @@ extern "C" void fn_8010645C(u8* this_) {
         *(f32*)(this_ + 0x284) *= 0.999f;
         for (s32 i = 0; i < 4; i++) {
             fn_8022DF48(i);
-            fn_8023DF68(i, &v);
+            Player_ApplyPlatformMove(i, &v);
         }
         if (*(s32*)(this_ + 0x2a4) >= 120) {
             *(s32*)(this_ + 0x290) = 2;

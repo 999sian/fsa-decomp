@@ -1582,7 +1582,7 @@ void fn_8023DEDC(int idx, int a1) {
     if (isPlayerEnabled(idx)) fn_80252BD0(lbl_8053AC90->players[idx], a1);
 }
 
-void fn_8023DF68(int idx, int a1) {
+void Player_ApplyPlatformMove(int idx, int a1) {
     if (lbl_8053AC90 == NULL) return;
     if (isPlayerEnabled(idx)) fn_80252CF0(lbl_8053AC90->players[idx], a1);
 }

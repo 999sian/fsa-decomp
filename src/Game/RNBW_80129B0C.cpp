@@ -78,7 +78,7 @@ static inline void rnbwReleaseEffects(RnbwActor* actor) {
 extern "C" s32 fn_8023DE58(s32 player);
 extern "C" void fn_8022E088(s32 player, s32 index, JGeometry::TVec3f* out);
 extern "C" void fn_8022DF48(s32 player);
-extern "C" void fn_8023DF68(s32 player, JGeometry::TVec3f* delta);
+extern "C" void Player_ApplyPlatformMove(s32 player, JGeometry::TVec3f* delta);
 extern "C" void fn_802D8050(void* mgr, s32 id, s32 state, s32 flag);
 extern const f32 lbl_8053CB3C;
 
@@ -220,7 +220,7 @@ extern "C" void fn_80129B0C(RnbwActor* this_) {
                 delta = *(JGeometry::TVec3f*)&actor->mPos;
                 delta -= *(JGeometry::TVec3f*)&actor->field_18; /* last frame's position */
                 movement = delta;
-                fn_8023DF68(player, &movement);
+                Player_ApplyPlatformMove(player, &movement);
             }
         }
         if (this_->mSoundTimer >= 0) {

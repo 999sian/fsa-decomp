@@ -102,7 +102,7 @@ extern "C" void fn_801F0D20(u8* self, s32 i);
 extern "C" bool fn_8022D75C(void*);
 extern "C" bool fn_80230188(void*);
 extern "C" bool IsPlayerLinked(void*);
-extern "C" void fn_8023DF68(s32, Vec8035A860*);
+extern "C" void Player_ApplyPlatformMove(s32, Vec8035A860*);
 extern "C" void fn_802314D8(s32, f32*);
 extern "C" u8 fn_80235448(s32 i);
 extern "C" void fn_802A381C(u8* a, Vec8035A860* v, u32 room, u32 idx);
@@ -199,7 +199,7 @@ static inline void applyRotationCounter803597EC(u8* self, s32& i) {
                     vec.x = lbl_8054286C;
                     vec.y = lbl_80542894 * cs;
                     vec.z = lbl_8054286C;
-                    fn_8023DF68(i, &vec);
+                    Player_ApplyPlatformMove(i, &vec);
                 }
             } else {
                 if (*(s32*)(self + 0x258) == 1) {
@@ -207,7 +207,7 @@ static inline void applyRotationCounter803597EC(u8* self, s32& i) {
                     vec.x = lbl_8054286C;
                     vec.y = cs;
                     vec.z = lbl_8054286C;
-                    fn_8023DF68(i, &vec);
+                    Player_ApplyPlatformMove(i, &vec);
                 }
             }
         }
@@ -468,14 +468,14 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
                 vA.x = lbl_8054286C;
                 vA.y = lbl_80542894 * push;
                 vA.z = lbl_8054286C;
-                fn_8023DF68(i, &vA);
+                Player_ApplyPlatformMove(i, &vA);
             }
         } else {
             if (*(s32*)(self + 0x258) == 1) {
                 vB.x = lbl_8054286C;
                 vB.y = push;
                 vB.z = lbl_8054286C;
-                fn_8023DF68(i, &vB);
+                Player_ApplyPlatformMove(i, &vB);
             }
         }
     }
@@ -700,7 +700,7 @@ extern "C" void fn_801F0D20(u8* self, s32 i);
 extern "C" bool fn_8022D75C(void*);
 extern "C" bool fn_80230188(void*);
 extern "C" bool IsPlayerLinked(void*);
-extern "C" void fn_8023DF68(s32, Vec8035A860*);
+extern "C" void Player_ApplyPlatformMove(s32, Vec8035A860*);
 extern "C" void fn_802314D8(s32, f32*);
 extern "C" u8 fn_80235448(s32 i);
 // Update the platform's rotation from player contacts and stop it at the next horizontal position.
@@ -1090,7 +1090,7 @@ extern "C" s32 fn_8023DE58(void*);
 extern "C" void fn_8022DF48(void*);
 extern "C" void fn_8022E088(void*, s32, Vec8035A860*);
 extern "C" bool IsPlayerLinked(void*);
-extern "C" void fn_8023DF68(s32, Vec8035A860*);
+extern "C" void Player_ApplyPlatformMove(s32, Vec8035A860*);
 extern "C" void fn_802314D8(s32, f32*);
 extern "C" s32 fn_8035AE9C(u8* self, void* obj) {
     if (fn_8022D75C(obj)) return 0;
