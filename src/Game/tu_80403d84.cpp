@@ -50,7 +50,7 @@ extern "C" f32 lbl_805438A0;
 extern "C" f32 lbl_8054389C;
 extern "C" void fn_80408114(u8* self);
 extern "C" void fn_8040732C(u8* self);
-extern "C" void fn_80409014(u8* self);
+extern "C" void Menu_AnimateIndicators(u8* self);
 #include "JSystem/JMath/JMath.h"
 
 // J2D pane virtuals used by fn_8040E838: search at slot 0x3c, setAnimation at slot 0x60.
@@ -814,7 +814,7 @@ lbl_80529DEC[0x237]=0;
 
 extern "C" void fn_80408114(u8* self);
 extern "C" void fn_8040732C(u8* self);
-extern "C" void fn_80409014(u8* self);
+extern "C" void Menu_AnimateIndicators(u8* self);
 extern "C" u8* lbl_8053AD78;
 extern void* lbl_8053AED8;
 
@@ -921,9 +921,9 @@ extern "C" void fn_804108B4(u8* self) {
 		}
 	}
 	if (((u8*)lbl_80529DEC)[0x23f]) {
-		fn_80409014(self);
+		Menu_AnimateIndicators(self);
 	} else if (*(u32*)(self + 0x38c) & 0x10) {
-		fn_80409014(self);
+		Menu_AnimateIndicators(self);
 	}
 	if (*(s32*)(self + 0x350) == 0x16) {
 		*(s32*)(self + 0x668) = 7;
@@ -1474,7 +1474,7 @@ extern "C" void fn_80408F38(u8* self, f32 scale) {
 }
 
 #pragma opt_propagation off
-extern "C" void fn_80409014(u8* self) {
+extern "C" void Menu_AnimateIndicators(u8* self) {
 	(*(s16*)(self + 0x422))++;
 	if (*(s16*)(self + 0x422) >= 15) {
 		*(s16*)(self + 0x422) = 0;
