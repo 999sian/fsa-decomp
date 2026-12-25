@@ -80,7 +80,7 @@ extern "C" void fn_8034C9B0(Actor* a, s32 b, s32 c) {
     fn_801F132C(a, b, c, (s32*)((u8*)a + 0x378));
 }
 
-extern "C" void fn_8034C9D4(Actor* a) {
+extern "C" void Rck2_BreakUp(Actor* a) {
     u8* p = (u8*)a;
     s32 c = getMapCellType(&a->field_0C, a->field_04);
     if (c == 0xd || c == 0x3b || c == 0x39) {
