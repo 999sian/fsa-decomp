@@ -133,6 +133,42 @@ u16 d8[8], e8[8], f8[8], f108[8], f118[8], f128[8];
 };
 static inline u16 cutsceneTable16(const u16* __restrict table, int index) { return table[index]; }
 static inline s32 cutsceneTable32(const s32* __restrict table, int index) { return table[index]; }
+static const char sBlackTexName[] = "kk_black.bti";
+// Tables indexed by the actor's variant (0x23c).
+static const s32 sSpriteFrames[8] = {0x199, 0x1e7, 0x17f, 0x201, 0x1cd, 0x1b3, 0x21b, 0x21b};
+static const s32 sMessageIds[9] = {0x837, 0x838, 0x839, 0x83b, 0x83c, 0x83d, 0x83e, 0x83f, 0x849};
+// First and last model frame of each animation phase (0x244).
+static const s32 sPhaseStart[3] = {0, 201, 401};
+static const s32 sPhaseEnd[3] = {200, 400, 600};
+static const s16 sGoalAngles[5] = {-0x5555, 0x1555, 0x4000, 0x6aab, -0x6aab};
+static const s32 sGoalDelays[5] = {30, 55, 10, 45, 60};
+static const s32 sModelIds[7] = {1, 4, 0, 5, 3, 2, 6};
+static const u16 sCornerEffects[5] = {0x105, 0x106, 0x107, 0x108, 0x109};
+static const s32 sCornerEffectFlags[5] = {2, 0, 0, 0, 0};
+static const u16 sAppearEffects[7] = {0x2ab, 0x2ac, 0x2ad, 0x2c4, 0x2c5, 0x2c7, 0x2c6};
+static const u16 sVariantEffectsA[7] = {0x2c8, 0x2cd, 0x2ca, 0x2c9, 0x2cc, 0x2cb, 0x2ce};
+static const u16 sVariantEffectsB[7] = {0x30b, 0x310, 0x30d, 0x30c, 0x30f, 0x30e, 0x311};
+static const u16 sVariantEffectsC[7] = {0x2af, 0x2be, 0x2b5, 0x2b2, 0x2bb, 0x2b8, 0x2c1};
+static const u16 sVariantEffectsD[7] = {0x2b0, 0x2bf, 0x2b6, 0x2b3, 0x2bc, 0x2b9, 0x2c2};
+static const u16 sVariantEffectsE[7] = {0x2b1, 0x2c0, 0x2b7, 0x2b4, 0x2bd, 0x2ba, 0x2c3};
+static const u16 sRevivalEffects[6] = {0x53a, 0x53b, 0x53c, 0x53d, 0x53e, 0x53f};
+static const u16 sGoalBurstEffectsA[5] = {0x335, 0x32f, 0x331, 0x337, 0x32d};
+static const u16 sGoalBurstEffectsB[5] = {0x336, 0x330, 0x332, 0x338, 0x32e};
+static const u8 sGoalColors[5][3] = {
+    {0xff, 0x41, 0x37}, {0x1e, 0xa0, 0xbe}, {0x4b, 0xff, 0x2d}, {0xc8, 0xa0, 0x28}, {0x2d, 0x78, 0xff},
+};
+// Timer values at which each of the six spirits appears and leaves.
+static const s32 sSpiritAppearTimes[6] = {150, 100, 70, 120, 85, 60};
+static const s32 sSpiritLeaveTimes[6] = {85, 120, 70, 100, 150, 60};
+static const s32 sGoalFramesA[5] = {0x1cd, 0x201, 0x17f, 0x1e7, 0x199};
+static const s32 sGoalFramesB[5] = {0x1e2, 0x1ee, 0x1d0, 0x1e8, 0x1d6};
+static const s32 sSpiritFramesA[6] = {0x1cd, 0x201, 0x17f, 0x1e7, 0x199, 0x1b3};
+static const s32 sSpiritFramesB[6] = {0x1e2, 0x1ee, 0x1d0, 0x1e8, 0x1d6, 0x1dc};
+static const u16 sSpiritBurstEffectsA[6] = {0x28, 0x22, 0x24, 0x2a, 0x20, 0x26};
+static const u16 sSpiritBurstEffectsB[6] = {0x29, 0x23, 0x25, 0x2b, 0x21, 0x27};
+static const u8 sSpiritColors[6][3] = {
+    {0xff, 0x41, 0x37}, {0x1e, 0xa0, 0xbe}, {0x4b, 0xff, 0x2d}, {0xc8, 0xa0, 0x28}, {0x2d, 0x78, 0xff}, {0xdc, 0x1e, 0xdc},
+};
 extern f32 lbl_80542CA4;
 extern f32 lbl_80542CC4;
 extern f32 lbl_80542CC8;
@@ -501,7 +537,7 @@ void Unk8036C300::state1() {
         }
     }
     if (*(s32*)(self + 0x274) != 0) {
-        *(s32*)(self + 0x274) = *(s32*)(self + 0x274) - 1;
+        *(s32*)(self + 0x274) -= 1;
     }
     if (*(s32*)(self + 0x28c) >= 0) {
         *(s32*)(self + 0x28c) = *(s32*)(self + 0x28c) + 1;
@@ -556,12 +592,12 @@ void Unk8036C300::state1() {
         f32 bottom;
         bottom = *(f32*)(self + 0x28);
         oldY = *(f32*)(self + 0x10);
-        v.y += lbl_80542C80 + ((bottom - oldY) - lbl_80542C84);
+        v.y += 16.0f + ((bottom - oldY) - 32.0f);
         if (*(s32*)(self + 0x240) >= 0x1c) {
             if (*(s32*)(self + 0x240) <= 0x20) {
-                v.y = v.y + lbl_80542C80;
+                v.y += 16.0f;
             } else {
-                v.y = v.y + lbl_80542C84;
+                v.y += 32.0f;
             }
         }
         if (*(s32*)(self + 0x240) >= 0x16) {
@@ -637,8 +673,8 @@ void Unk8036C300::state1() {
                 if (*(s32*)(objects + 0x294) != 0) {
                     *(s32*)(objects + 0x294) -= 1;
                     if (*(s32*)(objects + 0x294) == 0) {
-                        *(void**)(objects + 0x3bc) = ((EmitFn)SpawnParticleEffect)(*(u32*)(self + 4), *(JGeometry::TVec3f*)(vertices + 0x2a8) + JGeometry::TVec3f(lbl_80542C6C, lbl_80542C6C, lbl_80542C78), lbl_80542C58, 0x32c, 0, -1, 0, 0, 1);
-                        *(void**)(objects + 0x3d4) = ((EmitFn)SpawnParticleEffect)(*(u32*)(self + 4), *(JGeometry::TVec3f*)(vertices + 0x2a8) + JGeometry::TVec3f(lbl_80542C6C, lbl_80542C6C, lbl_80542C78), lbl_80542C58, 0x184, 0, -1, 0, 0, 1);
+                        *(void**)(objects + 0x3bc) = ((EmitFn)SpawnParticleEffect)(*(u32*)(self + 4), *(JGeometry::TVec3f*)(vertices + 0x2a8) + JGeometry::TVec3f(0.0f, 0.0f, 20.0f), lbl_80542C58, 0x32c, 0, -1, 0, 0, 1);
+                        *(void**)(objects + 0x3d4) = ((EmitFn)SpawnParticleEffect)(*(u32*)(self + 4), *(JGeometry::TVec3f*)(vertices + 0x2a8) + JGeometry::TVec3f(0.0f, 0.0f, 20.0f), lbl_80542C58, 0x184, 0, -1, 0, 0, 1);
                         u8* e = *(u8**)(objects + 0x3bc);
                         if (e != 0) {
                             e[0xbc] = color[0];
@@ -648,8 +684,8 @@ void Unk8036C300::state1() {
                     }
                 }
                 if (*(s32*)(objects + 0x294) == 0x28) {
-                    *(void**)(objects + 0x3ec) = ((EmitFn)SpawnParticleEffect)(*(u32*)(self + 4), *(JGeometry::TVec3f*)(vertices + 0x2a8) + JGeometry::TVec3f(lbl_80542C6C, lbl_80542C6C, lbl_80542C78), lbl_80542C58, *idA, 1, 0, 0, 0, 1);
-                    *(void**)(objects + 0x400) = ((EmitFn)SpawnParticleEffect)(*(u32*)(self + 4), *(JGeometry::TVec3f*)(vertices + 0x2a8) + JGeometry::TVec3f(lbl_80542C6C, lbl_80542C6C, lbl_80542C78), lbl_80542C58, *idB, 1, 0, 0, 0, 1);
+                    *(void**)(objects + 0x3ec) = ((EmitFn)SpawnParticleEffect)(*(u32*)(self + 4), *(JGeometry::TVec3f*)(vertices + 0x2a8) + JGeometry::TVec3f(0.0f, 0.0f, 20.0f), lbl_80542C58, *idA, 1, 0, 0, 0, 1);
+                    *(void**)(objects + 0x400) = ((EmitFn)SpawnParticleEffect)(*(u32*)(self + 4), *(JGeometry::TVec3f*)(vertices + 0x2a8) + JGeometry::TVec3f(0.0f, 0.0f, 20.0f), lbl_80542C58, *idB, 1, 0, 0, 0, 1);
                     Actor_PlaySound(self, 0x400d9, 0);
                 }
             }
@@ -677,8 +713,7 @@ void Unk8036C300::state1() {
                 v.y += lbl_80542CA8;
                 fn_8022FE80(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
                 s32 room = *(s32*)(self + 4);
-                JGeometry::TVec3f spawnPos(*(JGeometry::TVec3f*)&v);
-                fn_8038BD08(0, 0x848, room, &spawnPos, 0x62);
+                fn_8038BD08(0, 0x848, room, &JGeometry::TVec3f(*(JGeometry::TVec3f*)&v), 0x62);
             } else if (*(s32*)(self + 0x258) == 0x31) {
                 fn_8022FE80(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
                 if (!fn_803865B8(0)) {
@@ -712,8 +747,7 @@ void Unk8036C300::state1() {
                     v.y += lbl_80542CA8;
                     fn_8022FE80(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
                     s32 room = *(s32*)(self + 4);
-                    JGeometry::TVec3f spawnPos(*(JGeometry::TVec3f*)&v);
-                    fn_8038BD08(0, cutsceneTable32((s32*)(tbl + 0x30), *(s32*)(self + 0x268)), room, &spawnPos, 0x62);
+                    fn_8038BD08(0, ((s32*)(tbl + 0x30))[*(s32*)(self + 0x268)], room, &JGeometry::TVec3f(*(JGeometry::TVec3f*)&v), 0x62);
                     *(s32*)(self + 0x268) += 1;
                 }
             } else {
@@ -749,8 +783,7 @@ void Unk8036C300::state1() {
                     v.y += lbl_80542CA8;
                     fn_8022FE80(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
                     s32 room = *(s32*)(self + 4);
-                    JGeometry::TVec3f spawnPos(*(JGeometry::TVec3f*)&v);
-                    fn_8038BD08(0, cutsceneTable32((s32*)(tbl + 0x30), *(s32*)(self + 0x268)), room, &spawnPos, 0x62);
+                    fn_8038BD08(0, ((s32*)(tbl + 0x30))[*(s32*)(self + 0x268)], room, &JGeometry::TVec3f(*(JGeometry::TVec3f*)&v), 0x62);
                     *(s32*)(self + 0x268) += 1;
                 }
             } else {
