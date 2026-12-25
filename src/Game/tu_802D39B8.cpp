@@ -3119,7 +3119,8 @@ static inline void setRoomTileFlags(char* p, int i, u16 value) {
     ((RoomArrays*)p)->flags131B8[i] = value;
 }
 static inline void setRoomTileValue(char* p, int i, u8 value) {
-    p[i + 0x131DF] = value;
+    int slot = i + 0x131DF;
+    p[slot] = value;
 }
 extern "C" void fn_802DD808(char* p) {
     *(s32*)((char*)roomArrays() + 0x1328C) = 0;
