@@ -3500,9 +3500,8 @@ struct T5B10 {
 #include "../src/Game/tu_80403d84_tables.h"
 
 // Scales a map pane so that its width becomes `size`.
-static inline void fitMapPane(PaneRef* pane, f32 w, f32 size) {
-	f32 width = w;
-	f32 scale = size / width;
+static inline void fitMapPane(PaneRef* pane, f32 size, f32 w) {
+	f32 scale = size / w;
 	PaneState_ScaleFromCenter(pane, scale, scale);
 }
 
