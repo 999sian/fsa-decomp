@@ -284,7 +284,7 @@ s32 fn_801F2718(Actor* a, u32 fourcc);
 void fn_8023A89C(void* box, s32 room, void* out);
 u8 fn_8023A97C(s32 idx, void* box, s32 room, void* out);
 u8 isRoomSwitchSet(void* mgr, s32 idx);
-u16 MapData_GetTile(void* mgr, s32 room, u32 key);
+u16 MapData_GetTile(void* mgr, s32 room, s32 key);
 void SpawnParticleEffect(s32 room, Vec* vec, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 f);
 void Actor_PlaySound(Actor* a, u32 id, s32 n);
 void fn_802D79E8(void* mgr, s32 room, s32 n, f32 a, f32 b);
@@ -621,7 +621,8 @@ extern "C" void fn_802ADC18(Actor* a) {
             *(f32*)(p + 0x248) = 0.0f;
             platformRestoreTiles(a, b);
             *(s32*)(p + 0x230) = 2;
-            JGeometry::TVec3<f32> v0(lbl_805408DC + a->field_0C.x, lbl_805408DC + a->field_0C.y, lbl_805408C8);
+            f32 c = lbl_805408DC;
+            JGeometry::TVec3<f32> v0(c + a->field_0C.x, c + a->field_0C.y, lbl_805408C8);
             SpawnParticleEffect(a->field_04, &v0, 0x381, 1, 0, 0, 0, 1, lbl_805408CC);
             JGeometry::TVec3<f32> v1(lbl_805408DC + a->field_0C.x, lbl_805408DC + a->field_0C.y, lbl_805408C8);
             SpawnParticleEffect(a->field_04, &v1, 0x382, 1, 0, 0, 0, 1, lbl_805408CC);
