@@ -280,7 +280,7 @@ static inline void startEmitter(EffectRing* ring, JPABaseEmitter*& emitter, void
     }
 }
 
-extern "C" void fn_801EB710(EffectRing* ring, void* mgr, JGeometry::TVec3<f32> pos) {
+extern "C" void EffectRing_Start(EffectRing* ring, void* mgr, JGeometry::TVec3<f32> pos) {
     s32 i;
     f32 ry;
     f32 z;

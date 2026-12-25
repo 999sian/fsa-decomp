@@ -52,7 +52,7 @@ extern const char lbl_80472298[];
 extern f32 lbl_80542750;
 extern "C" void fn_801EBA14(void* p);
 extern "C" void* fn_802D6A9C(void);
-extern "C" void fn_801EB710(void* a, s32 b, void* c);
+extern "C" void EffectRing_Start(void* a, s32 b, void* c);
 extern "C" void fn_8018330C(s32* p);
 extern const f32 lbl_80542734;
 extern const f32 lbl_80542738;
@@ -242,7 +242,7 @@ extern "C" void fn_803545A4(void* this_) {
     *(f32*)(tugf + 0x258) = rec.c[5];
     *(f32*)(tugf + 0x25c) = rec.c[6];
     *(s16*)(tugf + 0x260) = rec.d;
-    fn_801EB710(tugf + 0x230, 0, tugf + 0xc);
+    EffectRing_Start(tugf + 0x230, 0, tugf + 0xc);
     *(s32*)(tugf + 0x2c8) = 0;
     *(s32*)(tugf + 0x2bc) = 0;
     *(s32*)(tugf + 0x2c0) = 0;

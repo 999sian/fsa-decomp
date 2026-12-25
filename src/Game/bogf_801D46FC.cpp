@@ -439,7 +439,7 @@ extern "C" s32 fn_801D652C(void) {
 extern "C" void ItemBase_Init(void*);
 extern "C" void fn_801E4758(void*);
 extern "C" void fn_801EBA14(void*);
-extern "C" void fn_801EB710(void*, s32, void*);
+extern "C" void EffectRing_Start(void*, s32, void*);
 extern "C" void fn_801D2608(void*, const char*, s32);
 extern "C" void fn_801D1D60(void*);
 extern "C" void fn_802D7440(void*, s32);
@@ -491,7 +491,7 @@ extern "C" void fn_801D6554(u8* p) {
     *(f32*)(p + 0x48c) = *(f32*)(rec + 28);
     *(f32*)(p + 0x490) = *(f32*)(rec + 32);
     *(s16*)(p + 0x494) = *(s16*)(rec + 36);
-    fn_801EB710(p + 0x464, *(s32*)(p + 4), p + 0xc);
+    EffectRing_Start(p + 0x464, *(s32*)(p + 4), p + 0xc);
     *(s32*)(p + 0x5d8) = *(s32*)(p + 4);
     *(s32*)(p + 0x5b8) = RandomInt(4);
     *(f32*)(p + 0x5bc) = *(f32*)(p + 0xc);

@@ -267,7 +267,7 @@ static inline void startStage(s32 stage, s32 area) {
 }
 
 extern "C" void DMGF_SetState(u8* this_, s32 state) {
-    extern void fn_801EB710(void*, s32, void*);
+    extern void EffectRing_Start(void*, s32, void*);
     extern void fn_80134DE4(void*, s32, s32);
     extern void* lbl_8053AAF8;
     extern void* GetDemoState(void);
@@ -288,7 +288,7 @@ extern "C" void DMGF_SetState(u8* this_, s32 state) {
     u32 t;
     switch (state) {
     case 0:
-        fn_801EB710(this_ + 0x2a8, *(s32*)(this_ + 4), this_ + 0x308);
+        EffectRing_Start(this_ + 0x2a8, *(s32*)(this_ + 4), this_ + 0x308);
         break;
     case 1:
         *(f32*)(this_ + 0x300) = lbl_8053C6E0;
