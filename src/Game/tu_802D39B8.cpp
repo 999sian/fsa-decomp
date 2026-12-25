@@ -2753,11 +2753,8 @@ extern "C" void fn_802DBD60(char* p) {
     *(f32*)(m + 0x158) = *(f32*)(p + 0xD0);
     *(f32*)(m + 0x15C) = *(f32*)(p + 0xD4);
     *(f32*)(m + 0x160) = *(f32*)(p + 0xD8);
-    Vec position;
-    position.x = *(f32*)(p + 0xCC);
-    position.y = *(f32*)(p + 0xD0);
-    position.z = 0.0f;
-    JGeometry::setTVec3f((f32*)&position, (f32*)(*(char**)(lbl_8053AB10 + 0x20) + 0x2368));
+    JGeometry::TVec3<f32> position(*(f32*)(p + 0xCC), *(f32*)(p + 0xD0), 0.0f);
+    *(JGeometry::TVec3<f32>*)(*(char**)(lbl_8053AB10 + 0x20) + 0x2368) = position;
     if (*(u8*)(lbl_8053AAF8 + 0x7F) == 1) {
         *(s32*)(p + 0xC4) = 10 * 60 * 60;
     } else {
