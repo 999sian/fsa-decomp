@@ -101,9 +101,11 @@ J2DTextBoxEx::~J2DTextBoxEx()
     }
 }
 
+// Draws the text box's string with its material's font and colors at (x, y) under mtx,
+// applying the pane's alpha either per vertex or through the material color.
 void J2DTextBoxEx::drawSelf(f32 x, f32 y, Mtx* mtx)
 {
-    Mtx newMtx;
+    Mtx drawMtx;
 
     JUTFont* font = nullptr;
     if (mMaterial && mMaterial->getTevBlock()) {
@@ -115,9 +117,9 @@ void J2DTextBoxEx::drawSelf(f32 x, f32 y, Mtx* mtx)
 
     if (mMaterial) {
         mMaterial->setGX();
-        PSMTXConcat(*mtx, mGlobalMtx, newMtx);
+        PSMTXConcat(*mtx, mGlobalMtx, drawMtx);
 
-        GXLoadPosMtxImm(newMtx, GX_PNMTX0);
+        GXLoadPosMtxImm(drawMtx, GX_PNMTX0);
         GXClearVtxDesc();
         GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
         GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
@@ -128,7 +130,7 @@ void J2DTextBoxEx::drawSelf(f32 x, f32 y, Mtx* mtx)
         if (mMaterial->isVisible() && mStringPtr) {
             u8 alpha = 255;
 
-            if (mMaterial->getColorBlock()->getColorChan(1)->getMatSrc() == 1) {
+            if (mMaterial->getColorBlock()->getColorChan(1)->getMatSrc() == GX_SRC_VTX) {
                 if (mMaterial->getMaterialAlphaCalc() == 1) {
                     alpha = mColorAlpha;
                 }
