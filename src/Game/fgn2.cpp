@@ -40,7 +40,7 @@ extern "C" void* fn_8018A5F0(void* a) { return *(void**)((char*)GetParticleSyste
 extern "C" BOOL fn_8018A614(s32 bit) { return (*(u8*)(lbl_8053AAF8 + 0x82) & (u8)(1 << bit)) != 0; }
 extern "C" void* fn_8018A63C(void) { return fn_801F6884(GetActorPool()); }
 extern "C" void* fn_8018A660(void) { return fn_801F68E0(GetActorPool()); }
-extern "C" void fn_8018A684(f32* dst, const f32* src) { dst[0] = src[0]; dst[1] = src[1]; dst[2] = src[2]; }
+extern "C" void Vec3_Copy(f32* dst, const f32* src) { dst[0] = src[0]; dst[1] = src[1]; dst[2] = src[2]; }
 
 struct ActorVt_fgn2 {
     virtual void v0();
@@ -250,7 +250,7 @@ extern "C" void fn_80187530(char* this_) {
     quad = -1;
     ang = 0;
     k = -1;
-    fn_8018A684(&pos.x, (f32*)(this_ + 0xc));
+    Vec3_Copy(&pos.x, (f32*)(this_ + 0xc));
     pos.y -= lbl_8053DFFC;
     if (*(u32*)(this_ + 0x90) == 0) {
         *(s32*)(this_ + 0x108) = 10000;
@@ -329,7 +329,7 @@ extern "C" void fn_80187530(char* this_) {
         *(s32*)(this_ + 0x278) = 2;
         *(s32*)(this_ + 0x230) = 1;
     case 1:
-        fn_8018A684(&pos.x, (f32*)(this_ + 0xc));
+        Vec3_Copy(&pos.x, (f32*)(this_ + 0xc));
         pos.y -= lbl_8053DFFC;
         if (!lbl_80539FBC) {
             fn_8017EB44(&pos);
@@ -350,14 +350,14 @@ extern "C" void fn_80187530(char* this_) {
         *(s32*)(this_ + 0x230) = 2;
     case 2:
         if (!lbl_80539FBC) {
-            fn_8018A684(&pos.x, (f32*)(this_ + 0xc));
+            Vec3_Copy(&pos.x, (f32*)(this_ + 0xc));
             pos.y -= lbl_8053DFFC;
             fn_8017EB44(&pos);
             fn_8017EB1C(lbl_8053E014);
             (*(s32*)(this_ + 0x250))++;
             if (*(s32*)(this_ + 0x250) < 300) break;
         } else {
-            fn_8018A684(&pos.x, (f32*)(this_ + 0xc));
+            Vec3_Copy(&pos.x, (f32*)(this_ + 0xc));
             pos.y -= lbl_8053DFFC;
             fn_8017EC70(&pos, lbl_8053DFF4);
         }
@@ -366,7 +366,7 @@ extern "C" void fn_80187530(char* this_) {
         *(s32*)(this_ + 0x250) = 0;
         *(s32*)(this_ + 0x230) = 3;
     case 3:
-        fn_8018A684(&pos.x, (f32*)(this_ + 0xc));
+        Vec3_Copy(&pos.x, (f32*)(this_ + 0xc));
         pos.y -= lbl_8053DFFC;
         fn_8017EB44(&pos);
         fn_8017EB1C(lbl_8053E014);
@@ -374,7 +374,7 @@ extern "C" void fn_80187530(char* this_) {
         ApproachClamped((f32*)(this_ + 0x2cc), lbl_8053DFF4, lbl_8053E004, lbl_8053E024);
         ApproachClamped((f32*)(this_ + 0x2c8), lbl_8053DFF4, lbl_8053E004, lbl_8053E028);
         if (*(f32*)(this_ + 0x2c8) >= lbl_8053E02C && *(f32*)(this_ + 0x290) >= lbl_8053E030) {
-            fn_8018A684((f32*)(this_ + 0x2c8), Vec3_Set(&one.x, lbl_8053DFF4, lbl_8053DFF4, lbl_8053DFF4));
+            Vec3_Copy((f32*)(this_ + 0x2c8), Vec3_Set(&one.x, lbl_8053DFF4, lbl_8053DFF4, lbl_8053DFF4));
             *(f32*)(this_ + 0x290) = lbl_8053E01C;
             *(s32*)(this_ + 0x250) = 0;
             *(s32*)(this_ + 0x238) = 1;
@@ -387,7 +387,7 @@ extern "C" void fn_80187530(char* this_) {
         }
         break;
     case 4:
-        fn_8018A684(&pos.x, (f32*)(this_ + 0xc));
+        Vec3_Copy(&pos.x, (f32*)(this_ + 0xc));
         pos.y -= lbl_8053DFFC;
         fn_8017EB44(&pos);
         fn_8017EB1C(lbl_8053E014);
@@ -402,8 +402,8 @@ extern "C" void fn_80187530(char* this_) {
             if (o == 0) continue;
             if (fn_8018A5B0(o) != 1) continue;
             lbl_8053AB7C++;
-            fn_8018A684((f32*)(o + 0x2e0), (f32*)(this_ + 0x2e0));
-            fn_8018A684((f32*)(o + 0x2bc), (f32*)(this_ + 0x2bc));
+            Vec3_Copy((f32*)(o + 0x2e0), (f32*)(this_ + 0x2e0));
+            Vec3_Copy((f32*)(o + 0x2bc), (f32*)(this_ + 0x2bc));
             *(s32*)(o + 0x260) = *(s32*)(this_ + 0x260);
             if ((u8)fn_8018A614(i)) {
                 lbl_8053AB78++;
@@ -432,7 +432,7 @@ extern "C" void fn_80187530(char* this_) {
         *(s32*)(this_ + 0x230) = 6;
     case 6:
         if (*(u32*)(this_ + 0x90) == 0) {
-            fn_8018A684(&pos.x, (f32*)(this_ + 0xc));
+            Vec3_Copy(&pos.x, (f32*)(this_ + 0xc));
             pos.x = *(f32*)(this_ + 0x2bc);
             pos.x -= lbl_8053DFE0;
             pos.y -= lbl_8053DFFC;
@@ -618,7 +618,7 @@ extern "C" void fn_80187530(char* this_) {
     case 12: {
         s32 kind;
         s32 sel;
-        fn_8018A684(&pos.x, (f32*)(this_ + 0xc));
+        Vec3_Copy(&pos.x, (f32*)(this_ + 0xc));
         pos.x -= lbl_8053E07C;
         pos.y -= lbl_8053E080;
         pos.z = lbl_8053DFE8;
@@ -652,7 +652,7 @@ extern "C" void fn_80187530(char* this_) {
                 fn_801546D0(&save, this_ + 0xc);
                 Actor_PlaySound(this_, 0x40043, 0);
                 fn_801546BC(&v54);
-                fn_8018A684((f32*)(this_ + 0xc), fn_801544DC(o));
+                Vec3_Copy((f32*)(this_ + 0xc), fn_801544DC(o));
                 if (*(s32*)(this_ + 0x27c) != *(u16*)(this_ + 0x94) &&
                     *(s32*)(this_ + 0x27c) != GetPlayerLinkTargetIndex(*(u16*)(this_ + 0x94)) &&
                     *(u16*)(this_ + 0x94) != GetPlayerLinkTargetIndex(*(s32*)(this_ + 0x27c))) {
@@ -665,7 +665,7 @@ extern "C" void fn_80187530(char* this_) {
                     *(s32*)(this_ + 0x258) = (s32)(lbl_8053E06C * fn_80154744());
                 }
                 Actor_FindNearestPlayer(this_, fn_801545E8(this_), &ang, &quad, 0, 0, *(u16*)(this_ + 0x94), 2);
-                fn_8018A684((f32*)(this_ + 0xc), &save.x);
+                Vec3_Copy((f32*)(this_ + 0xc), &save.x);
                 if (*(s32*)(this_ + 0x258) != 0) {
                     ang -= *(u16*)(this_ + 0x2ec);
                 } else {
@@ -751,7 +751,7 @@ extern "C" void fn_80187530(char* this_) {
         ((s32*)lbl_804C17A8)[1] = 0;
         ((s32*)lbl_804C17A8)[2] = 0;
         ((s32*)lbl_804C17A8)[3] = 0;
-        fn_8018A684(&pos.x, (f32*)(this_ + 0xc));
+        Vec3_Copy(&pos.x, (f32*)(this_ + 0xc));
         if (*(void**)(this_ + 0x314) != 0) {
             fn_8017EAB4(*(void**)(this_ + 0x314));
             *(void**)(this_ + 0x314) = 0;
@@ -767,7 +767,7 @@ extern "C" void fn_80187530(char* this_) {
         *(s32*)(this_ + 0x278) = 3;
         *(s32*)(this_ + 0x230) = 0x15;
     case 21:
-        fn_8018A684(&pos.x, (f32*)(this_ + 0xc));
+        Vec3_Copy(&pos.x, (f32*)(this_ + 0xc));
         pos.y -= lbl_8053E084;
         fn_8017EC70(&pos, lbl_8053DFF4);
         if (*(s32*)(this_ + 0x234) != 0) break;
@@ -797,7 +797,7 @@ extern "C" void fn_80187530(char* this_) {
         fn_801546BC(this_ + 0x3c);
         *(s32*)(this_ + 0x26c) = 0;
         *(s32*)(this_ + 0x234) += 30;
-        fn_8018A684(&pos.x, (f32*)(this_ + 0xc));
+        Vec3_Copy(&pos.x, (f32*)(this_ + 0xc));
         pos.x -= lbl_8053E07C;
         pos.y -= lbl_8053E088;
         SpawnParticleEffect(*(void**)(this_ + 4), &pos, 0xcb, lbl_8053E010, 1, 5, 0, 0, 1);
@@ -829,11 +829,11 @@ extern "C" void fn_80187530(char* this_) {
             }
         }
         if (*(s32*)(this_ + 0x278) == 1) {
-            fn_8018A684(&pos.x, (f32*)(this_ + 0xc));
+            Vec3_Copy(&pos.x, (f32*)(this_ + 0xc));
             *(f32*)(this_ + 0x10) -= *(f32*)(this_ + 0x14);
             *(f32*)(this_ + 0x14) = lbl_8053DFE8;
             fn_801F2B7C(this_, fn_80154510(this_), -1, 6);
-            fn_8018A684((f32*)(this_ + 0xc), &pos.x);
+            Vec3_Copy((f32*)(this_ + 0xc), &pos.x);
         }
         break;
     case 19:
@@ -907,8 +907,8 @@ extern "C" void fn_80187530(char* this_) {
         ApproachClamped((f32*)(this_ + 0x2cc), lbl_8053E018, lbl_8053E004, lbl_8053E024);
         ApproachClamped((f32*)(this_ + 0x2c8), lbl_8053DFE8, lbl_8053E004, lbl_8053E028);
         if (*(f32*)(this_ + 0x2c8) < lbl_8053E028) {
-            fn_8018A684((f32*)(this_ + 0xc), (f32*)(this_ + 0x2e0));
-            fn_8018A684((f32*)(this_ + 0x2d4), (f32*)(this_ + 0xc));
+            Vec3_Copy((f32*)(this_ + 0xc), (f32*)(this_ + 0x2e0));
+            Vec3_Copy((f32*)(this_ + 0x2d4), (f32*)(this_ + 0xc));
             *(f32*)(this_ + 0x290) = lbl_8053DFE8;
             *(s32*)(this_ + 0x230) = 0;
         }
@@ -1192,7 +1192,7 @@ extern "C" void fn_80187530(char* this_) {
                     *(u16*)(this_ + 0x94) = 0;
                     *(s32*)(this_ + 0x27c) = *(u16*)(this_ + 0x94);
                     *(s32*)(this_ + 0x270) = lbl_80539FB8;
-                    fn_8018A684((f32*)(this_ + 0x2d4), (f32*)(this_ + 0xc));
+                    Vec3_Copy((f32*)(this_ + 0x2d4), (f32*)(this_ + 0xc));
                     Actor_PlaySound(this_, 0x40044, 0);
                     *(s32*)(this_ + 0x230) = 0x14;
                 } else {
@@ -1383,9 +1383,9 @@ extern "C" void fn_8018A070(char* this_) {
     *(f32*)(this_ + 0x284) = 0.0f;
     *(f32*)(this_ + 0x288) = 0.0f;
     Vec3_Set((f32*)(this_ + 0x2c8), 1.0f, 1.0f, 1.0f);
-    fn_8018A684((f32*)(this_ + 0x2bc), (f32*)(this_ + 0xc));
+    Vec3_Copy((f32*)(this_ + 0x2bc), (f32*)(this_ + 0xc));
     *(f32*)(this_ + 0x2c0) += 8.0f;
-    fn_8018A684((f32*)(this_ + 0x2d4), (f32*)(this_ + 0xc));
+    Vec3_Copy((f32*)(this_ + 0x2d4), (f32*)(this_ + 0xc));
 
     switch (*(s32*)(this_ + 0x90)) {
     case 0:
@@ -1400,8 +1400,8 @@ extern "C" void fn_8018A070(char* this_) {
         *(f32*)(this_ + 0x8c) = 8.0f;
         *(f32*)(this_ + 0x290) = 0.0f;
         *(f32*)(this_ + 0xc) = *(f32*)(this_ + 0xc) - 80.0f;
-        fn_8018A684((f32*)(this_ + 0x2e0), (f32*)(this_ + 0xc));
-        fn_8018A684((f32*)(this_ + 0x2d4), (f32*)(this_ + 0xc));
+        Vec3_Copy((f32*)(this_ + 0x2e0), (f32*)(this_ + 0xc));
+        Vec3_Copy((f32*)(this_ + 0x2d4), (f32*)(this_ + 0xc));
         fn_802D7440(GetAreaManager(), 0);
         lbl_80539FB8 = 100;
         lbl_8053AB78 = 0;
