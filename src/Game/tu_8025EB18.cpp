@@ -1853,6 +1853,9 @@ extern "C" void fn_80263078(char* p) {
 
 extern "C" void fn_802632A4(void) {}
 
+// Player state 24: setting down what the player carries. Steps the put-down animation
+// frame over 12 ticks, then returns to idle, drops the carried actor (unless a player is
+// being carried) and clears the carry slots; the held object follows the per-facing offset.
 extern "C" void fn_802632A8(char* p) {
     U8(p, 0x3fc)++;
     if (U8(p, 0x3fc) < 8) {
@@ -1871,35 +1874,35 @@ extern "C" void fn_802632A8(char* p) {
                 U8(p, 0x3fd) = 4;
             } else {
                 U8(p, 0x3fd) = 3;
-                char* actor = ActorPool_GetByHandle(GetActorPool(), S32(p, 0xd68));
-                if (actor) {
+                char* carried = ActorPool_GetByHandle(GetActorPool(), S32(p, 0xd68));
+                if (carried) {
                     JGeometry::TVec3<f32> zero(0.0f, 0.0f, 0.0f);
-                    fn_801F3708(actor, &zero);
+                    fn_801F3708(carried, &zero);
                 }
             }
             S32(p, 0xd70) = -1;
             S32(p, 0xd68) = -1;
             U8(p, 0xd64) = 0;
-            S32(p, 0xd6c) = 0x4e554c4c;
+            S32(p, 0xd6c) = 'NULL';
             S32(p, 0xd74) = 3;
         }
     }
-    const volatile Vec* a = &lbl_8046B580[S32(p, 0x3dc)*5 + U8(p, 0x3fd)];
-    f32 ax = a->x;
-    f32 ay = a->y;
-    F32(p, 0x2f4) = ax;
-    f32 az = a->z;
-    F32(p, 0x2f8) = ay;
-    F32(p, 0x2fc) = az;
+    const volatile Vec* holdOffset = &lbl_8046B580[S32(p, 0x3dc)*5 + U8(p, 0x3fd)];
+    f32 ox = holdOffset->x;
+    f32 oy = holdOffset->y;
+    F32(p, 0x2f4) = ox;
+    f32 oz = holdOffset->z;
+    F32(p, 0x2f8) = oy;
+    F32(p, 0x2fc) = oz;
     VEC(p, 0x2f4).add(VEC(p, 0x8));
     if (fn_8025EB18(p) && VEC(p, 0x35c).length() < lbl_80540188) {
-        const volatile Vec* b = &lbl_8046B580[S32(p, 0x3dc)*5 + 3];
-        f32 bx = b->x;
-        f32 by = b->y;
-        F32(p, 0x35c) = bx;
-        f32 bz = b->z;
-        F32(p, 0x360) = by;
-        F32(p, 0x364) = bz;
+        const volatile Vec* pushDir = &lbl_8046B580[S32(p, 0x3dc)*5 + 3];
+        f32 dx = pushDir->x;
+        f32 dy = pushDir->y;
+        F32(p, 0x35c) = dx;
+        f32 dz = pushDir->z;
+        F32(p, 0x360) = dy;
+        F32(p, 0x364) = dz;
         F32(p, 0x364) = 0.0f;
         VEC(p, 0x35c).normalize();
         VEC(p, 0x35c).scale(lbl_805401E0);
