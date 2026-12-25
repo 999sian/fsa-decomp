@@ -3280,7 +3280,7 @@ extern "C" void* __ct__13Menu_803FCBC4Fv(u8* self) {
         u8* alphas;
         const u64 (*rows)[9];
         u8* rowAlphas;
-        for (rowAlphas = self, rows = playerRows, i = 0; i < 4; i++, rowAlphas += 9, rows++) {
+        for (rowAlphas = self, rows = playerRows, i = 0; i < 4; i++, rows++, rowAlphas += 9) {
             tag = *rows;
             alphas = rowAlphas;
             for (int j = 0; j < 9; j++, tag++, alphas++) {
