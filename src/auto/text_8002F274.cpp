@@ -80,6 +80,7 @@ extern "C" void* fn_8002F294(const void* data, JKRHeap* heap) {
 }
 
 #pragma opt_common_subs off
+#pragma opt_lifetimes off
 extern "C" void* fn_8002F34C(const void* data, JKRHeap* heap) {
     char* base = (char*)data;
     JASDrumSet* drum;
