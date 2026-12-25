@@ -133,43 +133,47 @@ extern "C" void Breakable_SpawnDrop(char* actor) {
     drop->active = 0;
 }
 
+// Breaks the breakable actor: on a GBA screen spawns a KMRI there; on the TV plays the break effect and sound
+// for its variant and tile (a splash on water tiles, a pit effect on tiles 0xE) and drops its reward on
+// plain ground; then deactivates it.
 extern "C" void fn_802CF130(char* p) {
-    if (*(s32*)(p + 0x4) >= 8) {
-        YasiVec pos(*(YasiVec*)(p + 0xc));
+    BreakableDropActor* drop = (BreakableDropActor*)p;
+    if ((s32)drop->room >= 8) {
+        YasiVec pos(drop->position);
         pos.z = lbl_80540E48;
-        Actor_CreateByID(GetActorPool(), 0x4b4d5249, *(u32*)(p + 0x4), &pos, 4, -1, -1);
-        if (*(s32*)(p + 0x238) == 0) {
+        Actor_CreateByID(GetActorPool(), 'KMRI', drop->room, &pos, 4, -1, -1);
+        if (drop->variant == BREAKABLE_VARIANT_STANDARD) {
             Actor_PlaySound(p, 0x30006, 0);
-        } else if (*(s32*)(p + 0x238) == 1) {
+        } else if (drop->variant == 1) {
             Actor_PlaySound(p, 0x5002f, 0);
         }
-    } else if (*(s32*)(p + 0x238) == 0) {
-        if (getMapCellType((YasiVec*)(p + 0xc), *(u32*)(p + 0x4)) == 0xd || getMapCellType((YasiVec*)(p + 0xc), *(u32*)(p + 0x4)) == 0x39) {
-            SpawnParticleEffect(*(u32*)(p + 0x4), (YasiVec*)(p + 0xc), lbl_80540E58, 0x3d0, 0, 1, 0, 0, 1);
+    } else if (drop->variant == BREAKABLE_VARIANT_STANDARD) {
+        if (getMapCellType(&drop->position, drop->room) == 0xd || getMapCellType(&drop->position, drop->room) == 0x39) {
+            SpawnParticleEffect(drop->room, &drop->position, lbl_80540E58, 0x3d0, 0, 1, 0, 0, 1);
             Actor_PlaySound(p, 0x30022, 0);
-        } else if (getMapCellType((YasiVec*)(p + 0xc), *(u32*)(p + 0x4)) == 0xe) {
+        } else if (getMapCellType(&drop->position, drop->room) == 0xe) {
             if (fn_802DE9A0()) {
-                SpawnParticleEffect(*(u32*)(p + 0x4), (YasiVec*)(p + 0xc), lbl_80540E58, 0x2a9, -1, 1, 0, 0, 1);
-                SpawnParticleEffect(*(u32*)(p + 0x4), (YasiVec*)(p + 0xc), lbl_80540E58, 0x2aa, 0, 0, 0, 0, 1);
+                SpawnParticleEffect(drop->room, &drop->position, lbl_80540E58, 0x2a9, -1, 1, 0, 0, 1);
+                SpawnParticleEffect(drop->room, &drop->position, lbl_80540E58, 0x2aa, 0, 0, 0, 0, 1);
                 Actor_PlaySound(p, 0x5005f, 0);
             } else if (fn_802DEB58()) {
-                SpawnParticleEffect(*(u32*)(p + 0x4), (YasiVec*)(p + 0xc), lbl_80540E58, 0x45e, -1, 1, 0, 0, 1);
-                SpawnParticleEffect(*(u32*)(p + 0x4), (YasiVec*)(p + 0xc), lbl_80540E58, 0x45f, 0, 0, 0, 0, 1);
+                SpawnParticleEffect(drop->room, &drop->position, lbl_80540E58, 0x45e, -1, 1, 0, 0, 1);
+                SpawnParticleEffect(drop->room, &drop->position, lbl_80540E58, 0x45f, 0, 0, 0, 0, 1);
                 Actor_PlaySound(p, 0x5003f, 0);
             }
         } else {
             fn_802CF598(p);
-            SpawnParticleEffect(*(u32*)(p + 0x4), (YasiVec*)(p + 0xc), lbl_80540E5C, 0x357, 0, 0, 0, 0, 1);
+            SpawnParticleEffect(drop->room, &drop->position, lbl_80540E5C, 0x357, 0, 0, 0, 0, 1);
             Actor_PlaySound(p, 0x30006, 0);
-            *(s32*)(p + 0x234) = 2;
+            drop->dropMode = 2;
             Breakable_SpawnDrop(p);
         }
-    } else if (*(s32*)(p + 0x238) == 1) {
-        SpawnParticleEffect(*(u32*)(p + 0x4), (YasiVec*)(p + 0xc), lbl_80540E5C, 0x358, 0, 0, 0, 0, 1);
+    } else if (drop->variant == 1) {
+        SpawnParticleEffect(drop->room, &drop->position, lbl_80540E5C, 0x358, 0, 0, 0, 0, 1);
         Actor_PlaySound(p, 0x5002f, 0);
         Breakable_SpawnDrop(p);
     }
-    *(u8*)(p + 0x11c) = 0;
+    drop->active = 0;
 }
 
 extern "C" void Actor_DrawSobSprite(void* a, u8* p2, s32 p3, DrawRec* p4, s32 p5, s32 p6, u8 p7, f32 f6, f32 f7);
