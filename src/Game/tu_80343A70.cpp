@@ -173,7 +173,6 @@ inline void BEEE::steer() {
         mSegTargetVel[i].y = mSpeed[i] * JMath::sincosTable_.cosShort(mAngle[i]);
     }
 }
-#pragma opt_lifetimes off
 extern "C" void fn_80343D90(BEEE* p) {
     JGeometry::TVec3<f32> delta;
     delta.x = delta.y = delta.z = 0.0f;
