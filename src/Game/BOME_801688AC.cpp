@@ -445,82 +445,85 @@ if(*(s32*)(p+0x234)==0){++*(s32*)(p+0x250);*(s32*)(p+0x250)&=3;*(s32*)(p+0x234)=
 if(!((u8(*)(void*,f32,s32))fn_801F6758)(p+0xc,0.0f,*(s32*)(p+4)))fn_802A20F0(lbl_8053AC98,p+0xc,*(s32*)(p+0x90),*(s32*)(p+4),0,0);
 }
 
+// Bome (boomerang) init: decodes the spawn param (owner player, throw direction, fast flag),
+// resets the flight path to the start position, and launches it along the throw direction.
 extern "C" void fn_80169DCC(char* this_) {
-    char* p;
+    BomeMovement* bome = (BomeMovement*)this_;
+    char* target;
     s32 i;
     JGeometry::TVec2<f32> dir;
 
-    *(s32*)(this_ + 0x98) = (*(u32*)(this_ + 0x90) >> 4) & 7;
-    *(s32*)(this_ + 0x25c) = (*(u32*)(this_ + 0x90) >> 8) & 1;
-    *(u32*)(this_ + 0x90) = *(u32*)(this_ + 0x90) & 3;
+    *(s32*)(this_ + 0x98) = (*(u32*)(this_ + 0x90) >> 4) & 7; // direction index
+    bome->fast = (*(u32*)(this_ + 0x90) >> 8) & 1;
+    *(u32*)(this_ + 0x90) = *(u32*)(this_ + 0x90) & 3; // owner player
     *(f32*)(this_ + 0x80) = -4.0f;
     *(f32*)(this_ + 0x84) = -4.0f;
     *(f32*)(this_ + 0x88) = 4.0f;
     *(f32*)(this_ + 0x8c) = 4.0f;
-    *(s32*)(this_ + 0x244) = 0;
-    *(s32*)(this_ + 0x248) = 0;
-    *(s32*)(this_ + 0x24c) = 0;
-    *(s32*)(this_ + 0x234) = 0;
-    *(s32*)(this_ + 0x238) = 0;
-    *(s32*)(this_ + 0x23c) = 0;
-    *(s32*)(this_ + 0x240) = 0;
-    *(f32*)(this_ + 0x274) = *(f32*)(this_ + 0xc);
-    *(f32*)(this_ + 0x278) = *(f32*)(this_ + 0x10);
-    *(s32*)(this_ + 0x284) = *(s32*)(this_ + 0x4);
-    *(f32*)(this_ + 0x28c) = *(f32*)(this_ + 0xc);
-    *(f32*)(this_ + 0x290) = *(f32*)(this_ + 0x10);
-    *(s32*)(this_ + 0x29c) = *(s32*)(this_ + 0x4);
-    *(f32*)(this_ + 0x2a4) = *(f32*)(this_ + 0xc);
-    *(f32*)(this_ + 0x2a8) = *(f32*)(this_ + 0x10);
-    *(s32*)(this_ + 0x2b4) = *(s32*)(this_ + 0x4);
-    *(f32*)(this_ + 0x2bc) = *(f32*)(this_ + 0xc);
-    *(f32*)(this_ + 0x2c0) = *(f32*)(this_ + 0x10);
-    *(s32*)(this_ + 0x2cc) = *(s32*)(this_ + 0x4);
-    *(f32*)(this_ + 0x2d4) = *(f32*)(this_ + 0xc);
-    *(f32*)(this_ + 0x2d8) = *(f32*)(this_ + 0x10);
-    *(s32*)(this_ + 0x2e4) = *(s32*)(this_ + 0x4);
-    p = this_;
+    bome->returning = 0;
+    bome->unk248 = 0;
+    bome->unk24C = 0;
+    bome->timers[0] = 0;
+    bome->timers[1] = 0;
+    bome->timers[2] = 0;
+    bome->timers[3] = 0;
+    bome->path[0].start.x = bome->mPos.x;
+    bome->path[0].start.y = bome->mPos.y;
+    bome->path[0].startRoom = bome->mRoom;
+    bome->path[1].start.x = bome->mPos.x;
+    bome->path[1].start.y = bome->mPos.y;
+    bome->path[1].startRoom = bome->mRoom;
+    bome->path[2].start.x = bome->mPos.x;
+    bome->path[2].start.y = bome->mPos.y;
+    bome->path[2].startRoom = bome->mRoom;
+    bome->path[3].start.x = bome->mPos.x;
+    bome->path[3].start.y = bome->mPos.y;
+    bome->path[3].startRoom = bome->mRoom;
+    bome->path[4].start.x = bome->mPos.x;
+    bome->path[4].start.y = bome->mPos.y;
+    bome->path[4].startRoom = bome->mRoom;
+    target = this_;
     for (i = 0; i < 5; i++) {
-        f32* v = (f32*)GetPlayerPosition(*(s32*)(this_ + 0x90));
-        *(f32*)(p + 0x2f4) = v[0];
-        *(f32*)(p + 0x2f8) = v[1];
-        *(s32*)(p + 0x300) = GetPlayerRoom(*(s32*)(this_ + 0x90));
-        p += 0x18;
+        f32* playerPos = (f32*)GetPlayerPosition(*(s32*)(this_ + 0x90));
+        *(f32*)(target + 0x2f4) = playerPos[0]; // targetPath[i].end
+        *(f32*)(target + 0x2f8) = playerPos[1];
+        *(s32*)(target + 0x300) = GetPlayerRoom(*(s32*)(this_ + 0x90)); // targetPath[i].endRoom
+        target += sizeof(BomePath);
     }
-    *(s32*)(this_ + 0x264) = 0;
-    *(s32*)(this_ + 0x268) = 0;
-    *(s32*)(this_ + 0x26c) = 0;
-    *(s32*)(this_ + 0x270) = 0;
-    *(s32*)(this_ + 0x250) = 0;
-    *(f32*)(this_ + 0x36c) = 0.0f;
-    *(f32*)(this_ + 0x368) = 0.0f;
-    *(f32*)(this_ + 0x364) = 0.0f;
-    *(f32*)(this_ + 0x44) = 0.0f;
-    *(f32*)(this_ + 0x40) = 0.0f;
-    *(f32*)(this_ + 0x3c) = 0.0f;
+    bome->pathCount = 0;
+    bome->targetCount = 0;
+    bome->pathIndex = 0;
+    bome->targetIndex = 0;
+    bome->spinFrame = 0;
+    bome->targetVelocity.z = 0.0f;
+    bome->targetVelocity.y = 0.0f;
+    bome->targetVelocity.x = 0.0f;
+    bome->mVel.z = 0.0f;
+    bome->mVel.y = 0.0f;
+    bome->mVel.x = 0.0f;
     Bome_GetWallBounds(this_, this_ + 0xc, *(s32*)(this_ + 4), this_ + 0x370);
     dir.x = JMASSin(lbl_804A0718[*(s32*)(this_ + 0x98)]) * 1000.0f;
     dir.y = JMASCos(lbl_804A0718[*(s32*)(this_ + 0x98)]) * 1000.0f;
     dir.normalize();
-    if (*(s32*)(this_ + 0x25c) != 0) {
-        *(f32*)(this_ + 0x3c) = 9.0f * dir.x;
-        *(f32*)(this_ + 0x40) = 9.0f * dir.y;
+    if (bome->fast != 0) {
+        bome->mVel.x = 9.0f * dir.x;
+        bome->mVel.y = 9.0f * dir.y;
     } else {
-        *(f32*)(this_ + 0x3c) = 6.0f * dir.x;
-        *(f32*)(this_ + 0x40) = 6.0f * dir.y;
+        bome->mVel.x = 6.0f * dir.x;
+        bome->mVel.y = 6.0f * dir.y;
     }
     *(s16*)(this_ + 0x94) = 0;
-    *(s32*)(this_ + 0x23c) = 4;
-    if (*(s32*)(this_ + 0x98) > 3) {
-        *(f32*)(this_ + 0x3c) *= 1.2f;
-        *(f32*)(this_ + 0x40) *= 1.2f;
+    bome->timers[2] = 4;
+    if (*(s32*)(this_ + 0x98) > 3) { // diagonal throws go a bit faster
+        bome->mVel.x *= 1.2f;
+        bome->mVel.y *= 1.2f;
     }
-    *(s32*)(this_ + 0x254) = 0;
-    *(u8*)(this_ + 0x260) = 0;
-    *(u8*)(this_ + 0x261) = 0;
-    *(s32*)(this_ + 0x258) = 300;
+    bome->hitWall = 0;
+    bome->caught = 0;
+    bome->unk261 = 0;
+    bome->lifeTimer = 300;
     *(s32*)(this_ + 0x180) = 60;
     *(f32*)(this_ + 0x184) = 80.0f;
-    *(s32*)(this_ + 0x230) = 0;
+    bome->state = 0;
 }
 
