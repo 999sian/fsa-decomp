@@ -1714,7 +1714,7 @@ extern "C" s32 fn_8013997C(s32 i) { return (*(u8*)(lbl_8053AAF8 + 0x83) >> (i * 
 
 extern "C" void fn_80139994(s32 a, s32 b) { fn_802B1610(lbl_8053ACA8, a, b); }
 
-extern "C" void fn_8008C308(s32);
+extern "C" void JUTException_waitTime(s32);
 extern "C" void fn_8008B8B4(void*, u32*, s32);
 extern char* lbl_8053A900;
 extern u16 lbl_804655FC[];
@@ -1728,14 +1728,14 @@ extern "C" u8 GbaLink_GetState(s32);
 
 extern "C" void fn_80134C04(void) {
     s32 i = 0;
-    fn_8008C308(0xc8);
+    JUTException_waitTime(0xc8);
     struct Pad { u8 p[0x84]; s32 a, b; };
     Pad* pad = (Pad*)lbl_8053A900;
     pad->a = -1;
     pad->b = -1;
     while (lbl_804655FC[i] != 0) {
         u32 key;
-        fn_8008C308(0x64);
+        JUTException_waitTime(0x64);
         fn_8008B8B4(lbl_8053A900, &key, 0);
         if (key != 0) {
             if (key == lbl_804655FC[i]) {

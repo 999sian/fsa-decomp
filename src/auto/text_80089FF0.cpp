@@ -30,7 +30,7 @@ extern "C" u32 lbl_8053A918;
 extern "C" u32 lbl_8053A91C;
 extern "C" u8 lbl_804BA1B0[];
 extern "C" OSMessageQueue lbl_80499390;
-extern "C" void fn_8008C308(s32 param_1);
+extern "C" void JUTException_waitTime(s32 param_1);
 // The string literals of JUTException, pooled one after the other.
 extern char lbl_8045E878[];
 // Offsets of those strings from lbl_8045E878.
@@ -505,7 +505,7 @@ extern "C" void fn_8008AC7C(JUTException* this_, OSContext* context)
         JUTException_sConsole->print_f(base + 0x1ac, stackPointer, stackPointer[0], stackPointer[1]);
         fn_8008AFBC(this_, stackPointer[1], false);
         JUTConsoleManager::sManager->drawDirect(true);
-        fn_8008C308(this_->mPrintWaitTime1);
+        JUTException_waitTime(this_->mPrintWaitTime1);
         stackPointer = (u32*)stackPointer[0];
     }
 }
@@ -669,7 +669,7 @@ extern "C" void fn_8008B214(JUTException* this_, u32* param_2)
                 JUTException_sConsole->print_f(base + 0x3e8, i, addr);
                 if (!showMapInfo2(addr, base)) JUTException_sConsole->print(base + 0x3f8);
                 JUTConsoleManager::sManager->drawDirect(true);
-                fn_8008C308(this_->mPrintWaitTime1);
+                JUTException_waitTime(this_->mPrintWaitTime1);
             }
         }
         if (!found) JUTException_sConsole->print(base + 0x40c);
@@ -886,37 +886,37 @@ extern "C" void fn_8008BE24(JUTException* exception, u16 error, OSContext* conte
     {
         ((void (*)(JUTException*, u16, OSContext*, u32, u32))fn_8008AD78)(exception, error, context, dsisr, dar);
         JUTConsoleManager::sManager->drawDirect(true);
-        fn_8008C308(exception->mPrintWaitTime0);
+        JUTException_waitTime(exception->mPrintWaitTime0);
 
         if ((exception->mPrintFlags & EXPRINTFLAG_GPR) != 0)
         {
             fn_8008B508(exception, JUTException::INFOPAGE_GPR, error, context, dsisr, dar);
             JUTConsoleManager::sManager->drawDirect(true);
-            fn_8008C308(exception->mPrintWaitTime0);
+            JUTException_waitTime(exception->mPrintWaitTime0);
         }
         if ((exception->mPrintFlags & EXPRINTFLAG_SRR0Map) != 0)
         {
             fn_8008B508(exception, JUTException::INFOPAGE_SRR0Map, error, context, dsisr, dar);
             JUTConsoleManager::sManager->drawDirect(true);
-            fn_8008C308(exception->mPrintWaitTime0);
+            JUTException_waitTime(exception->mPrintWaitTime0);
         }
         if ((exception->mPrintFlags & EXPRINTFLAG_GPRMap) != 0)
         {
             fn_8008B508(exception, JUTException::INFOPAGE_GPRMap, error, context, dsisr, dar);
             JUTConsoleManager::sManager->drawDirect(true);
-            fn_8008C308(exception->mPrintWaitTime0);
+            JUTException_waitTime(exception->mPrintWaitTime0);
         }
         if ((exception->mPrintFlags & EXPRINTFLAG_Float) != 0)
         {
             fn_8008B508(exception, JUTException::INFOPAGE_Float, error, context, dsisr, dar);
             JUTConsoleManager::sManager->drawDirect(true);
-            fn_8008C308(exception->mPrintWaitTime0);
+            JUTException_waitTime(exception->mPrintWaitTime0);
         }
         if ((exception->mPrintFlags & EXPRINTFLAG_Stack) != 0)
         {
             fn_8008B508(exception, JUTException::INFOPAGE_Stack, error, context, dsisr, dar);
             JUTConsoleManager::sManager->drawDirect(true);
-            fn_8008C308(exception->mPrintWaitTime1);
+            JUTException_waitTime(exception->mPrintWaitTime1);
         }
 
         JUTException_sConsole->print(messageBase + 0x4f0);
@@ -998,7 +998,7 @@ extern "C" void fn_8008BE24(JUTException* exception, u16 error, OSContext* conte
                 JUTConsoleManager::sManager->drawDirect(true);
             }
 
-            fn_8008C308(0x1e);
+            JUTException_waitTime(0x1e);
         } while (true);
     }
 
@@ -1006,7 +1006,7 @@ extern "C" void fn_8008BE24(JUTException* exception, u16 error, OSContext* conte
     {
         JUTException_sConsole->scrollToFirstLine();
         JUTConsoleManager::sManager->drawDirect(true);
-        fn_8008C308(2000);
+        JUTException_waitTime(2000);
 
         int lineOffset;
         int usedLines;
@@ -1023,10 +1023,10 @@ extern "C" void fn_8008BE24(JUTException* exception, u16 error, OSContext* conte
             usedLines = console->getUsedLine();
             if ((usedLines - height) + 1U <= lineOffset)
                 break;
-            fn_8008C308(0x14);
+            JUTException_waitTime(0x14);
         }
 
-        fn_8008C308(3000);
+        JUTException_waitTime(3000);
         height = JUTException_sConsole->getHeight();
         JUTConsole* console = JUTException_sConsole;
         lineOffset = console->getLineOffset();
@@ -1041,7 +1041,7 @@ extern "C" void fn_8008BE24(JUTException* exception, u16 error, OSContext* conte
 
 extern "C" s64 __div2i(s64 num, s64 den);
 extern "C" OSTime OSGetTime(void);
-extern "C" void fn_8008C308(s32 param_1) {
+extern "C" void JUTException_waitTime(s32 param_1) {
     OSTime start;
     s64 elapsed;
 
