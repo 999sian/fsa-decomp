@@ -2289,8 +2289,6 @@ static inline void MaskVertex802F(f32 x, f32 y, f32 u, f32 v) {
     GXWGFifo.f32=x;GXWGFifo.f32=y;GXWGFifo.f32=0.0f;
     GXWGFifo.f32=u;GXWGFifo.f32=v;
 }
-#pragma opt_common_subs on
-#pragma opt_strength_reduction off
 extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData, u8* viewportData, bool enabled, s32 effect, u8 opacity) {
     struct BgRegs {
         u8 pad0[2];
@@ -2303,8 +2301,9 @@ extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData,
         u8 blend : 2;
         u8 pad5b : 4;
     };
+    u8 pixel[4];
     void* controller;
-    s32 scrollX,scrollY;
+    s32 x,sampleY,y,step,startX,startY,endX,height,width,top,left;
     s32* wave;
     s32* rect=(s32*)rectData;
     s32* viewport=(s32*)viewportData;
@@ -2313,8 +2312,8 @@ extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData,
     GXSetViewport(viewport[0],viewport[1],viewport[2],viewport[3],lbl_805414F8,lbl_80541518);
     GXSetScissor(viewport[0],viewport[1],viewport[2],viewport[3]);
     ScrollByte802F* sb=(ScrollByte802F*)registerPtr;
-    scrollX=(sb[0xb].hi<<5)|(sb[0xb].bit<<4)|sb[0xf].hi;
-    scrollY=(sb[0x13].hi<<5)|(sb[0x13].bit<<4)|sb[0x17].hi;
+    startX=(sb[0xb].hi<<5)|(sb[0xb].bit<<4)|sb[0xf].hi;
+    startY=(sb[0x13].hi<<5)|(sb[0x13].bit<<4)|sb[0x17].hi;
     wave=NULL;
     controller=fn_8022BCD4(player);
     if (enabled) {
@@ -2338,8 +2337,8 @@ extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData,
                 u8 selector=6;
                 if (mode<=1 || self[0x134+player]) selector=5;
                 else if (((BgRegs*)registerPtr)->type==3) selector=(((u8*)registerPtr)[5]>>4)&3;
-                if (controller) wave=fn_8030B1E8(controller,mode,selector,(u16)scrollY);
-                fn_802FAC10(self,((((u8*)registerPtr)[2]>>2)&7)-1,scrollX,scrollY,self[0x134+player],255,255,wave);
+                if (controller) wave=fn_8030B1E8(controller,mode,selector,(u16)startY);
+                fn_802FAC10(self,((((u8*)registerPtr)[2]>>2)&7)-1,startX,startY,self[0x134+player],255,255,wave);
             }
         }
     } else {
@@ -2374,10 +2373,10 @@ extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData,
             u8* game=(u8*)lbl_8053AAF8;
             if ((!(u8)((u32)__cntlzw(11 - *(s32*)(game + 0x4c)) >> 5) && game[0x88]==0) || RendererFadeAlpha802F()<255) {
                 if (self[0x130+player]==1)
-                    fn_802FAC10(self,((((u8*)registerPtr)[2]>>2)&7)+7,scrollX,scrollY,self[0x134+player],128,255,wave);
+                    fn_802FAC10(self,((((u8*)registerPtr)[2]>>2)&7)+7,startX,startY,self[0x134+player],128,255,wave);
                 else if (self[0x130+player]==2)
-                    fn_802FAC10(self,((((u8*)registerPtr)[2]>>2)&7)+7,scrollX,scrollY,self[0x134+player],0,192,wave);
-                else fn_802FAC10(self,((((u8*)registerPtr)[2]>>2)&7)+7,scrollX,scrollY,self[0x134+player],255,255,wave);
+                    fn_802FAC10(self,((((u8*)registerPtr)[2]>>2)&7)+7,startX,startY,self[0x134+player],0,192,wave);
+                else fn_802FAC10(self,((((u8*)registerPtr)[2]>>2)&7)+7,startX,startY,self[0x134+player],255,255,wave);
             }
         }
         u8* game=(u8*)lbl_8053AAF8;
@@ -2391,10 +2390,53 @@ extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData,
         }
     }
     fn_803022C4((u8*)registerPtr,player,enabled,self[0x134+player]!=0);
-    if (effect) DrawMosaic802F(viewport,effect);
+    if (effect) {
+        step=effect+1;
+        fn_8013B3F0(lbl_8053AB10);
+        GXClearVtxDesc();
+        GXSetVtxDesc(GX_VA_POS,GX_DIRECT);
+        GXSetVtxDesc(GX_VA_CLR0,GX_DIRECT);
+        GXSetVtxAttrFmt(GX_VTXFMT0,GX_VA_POS,GX_POS_XYZ,GX_F32,0);
+        GXSetVtxAttrFmt(GX_VTXFMT0,GX_VA_CLR0,(GXCompCnt)0,(GXCompType)5,0);
+        GXSetChanCtrl((GXChannelID)4,GX_FALSE,GX_SRC_REG,GX_SRC_VTX,0,GX_DF_NONE,GX_AF_NONE);
+        GXSetNumChans(1);
+        GXSetTevOrder(GX_TEVSTAGE0,GX_TEXCOORD_NULL,GX_TEXMAP_NULL,(GXChannelID)4);
+        GXSetTevColorIn(GX_TEVSTAGE0,GX_CC_ZERO,GX_CC_ZERO,GX_CC_ZERO,(GXTevColorArg)10);
+        GXSetTevAlphaIn(GX_TEVSTAGE0,GX_CA_ZERO,GX_CA_ZERO,GX_CA_ZERO,(GXTevAlphaArg)6);
+        GXSetNumTevStages(1);
+        GXSetBlendMode(GX_BM_BLEND,GX_BL_ONE,GX_BL_ZERO,(GXLogicOp)5);
+        GXSetZMode(GX_FALSE,GX_LEQUAL,GX_FALSE);
+        GXSetZCompLoc(GX_FALSE);
+        GXSetAlphaCompare(GX_ALWAYS,0,GX_AOP_AND,GX_ALWAYS,0);
+        GXSetColorUpdate(GX_TRUE);GXSetAlphaUpdate(GX_FALSE);GXSetCullMode(GX_CULL_NONE);
+        ((void(*)(s32,s32))GXSetPointSize)((s32)((f32)(viewport[2]*step*6)/lbl_80541584),(GXTexOffset)0);
+        GXDrawDone();
+        GXBegin((GXPrimitive)0xb8,GX_VTXFMT0,
+            (s32)(lbl_80541588+lbl_8054158C/(f32)step)*(s32)(lbl_80541588+lbl_80541584/(f32)step));
+        startX=step>>1;
+        left=viewport[0];top=viewport[1];width=viewport[2];height=viewport[3];
+        endX=startX+240;
+        startY=startX+160;
+        for (y=startX;y<startY;y+=step) {
+            sampleY=(s32)(lbl_80541590*(f32)(height*y)+(f32)top);
+            for (x=startX;x<endX;x+=step) {
+                s32 sampleX=(s32)(lbl_80541594*(f32)(width*x)+(f32)left);
+                ((void(*)(s32,s32,u32*))GXPeekARGB)(sampleX,sampleY,(u32*)pixel);
+                GXWGFifo.f32=(f32)x;
+                GXWGFifo.f32=(f32)y;
+                GXWGFifo.f32=0.0f;
+                GXWGFifo.u8=pixel[1];GXWGFifo.u8=pixel[2];GXWGFifo.u8=pixel[3];GXWGFifo.u8=pixel[0];
+            }
+        }
+    }
     if (enabled && opacity<255) {
         fn_8013B3F0(lbl_8053AB10);
-        FillRect802F((f32)rect[0],(f32)rect[1],(f32)(rect[0]+rect[2]),(f32)(rect[1]+rect[3]),0,0,0,255-opacity);
+        f32 shadeTop,shadeLeft,right,bottom;
+        bottom=(f32)(rect[1]+rect[3]);
+        right=(f32)(rect[0]+rect[2]);
+        shadeLeft=(f32)rect[0];
+        shadeTop=(f32)rect[1];
+        fn_8013B004(&JGeometry::TBox2<f32>(shadeLeft,shadeTop,right,bottom),&JUtility::TColor(0,0,0,255-opacity));
     }
     fn_8030DFE8(*(void**)((u8*)lbl_8053AB10+0x24),1);
 }
