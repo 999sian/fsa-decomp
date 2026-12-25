@@ -148,6 +148,29 @@ static inline void selectAndSwitch(u8* this_, s32 sel) {
     }
     switchTo(this_, sel);
 }
+static inline s32 nextSel(u8* this_) {
+    s32 sel = RandomInt(4);
+    if (S32(0x234) == 1) {
+        sel = S32(0x240)++;
+        if (S32(0x240) >= 4) {
+            S32(0x240) = 0;
+        }
+    }
+    return sel;
+}
+static inline void switchOn(u8* this_, s32 sel, RNSW_Data* sp) {
+    if (sp->mFlags[0] != 0) {
+        clearOthers2(this_, sel);
+        setFlag(sp->mFlags[0], 1);
+    }
+}
+static inline void switchRef(u8* this_, s32 sel, RNSW_Data*& sp) {
+    sp = (RNSW_Data*)(this_ + sel * 4);
+    if (sp->mFlags[0] != 0) {
+        clearOthers2(this_, sel);
+        setFlag(sp->mFlags[0], 1);
+    }
+}
 static inline BOOL roomHasPlayer(u8* this_) {
     if (S32(4) == 0) {
         return TRUE;
