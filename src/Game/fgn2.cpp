@@ -986,17 +986,17 @@ extern "C" void fn_80187530(char* this_) {
             }
         }
         if (hit || *(s32*)(this_ + 0x108) == 0) {
-            o = fn_8015445C(*(s32*)(this_ + 0x274));
-            for (i = 0, q = this_; i < 4; i++, q += 4) {
-                e = *(void**)(q + 0x2f4);
+            char* o = fn_8015445C(*(s32*)(this_ + 0x274));
+            for (i = 0; i < 4; i++) {
+                void* e = ((Fgn2Emitters*)this_)->glow[i];
                 if (e != 0) {
                     forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((void* (*)(void))fn_8018A5F0)(), e);
-                    *(void**)(q + 0x2f4) = 0;
+                    ((Fgn2Emitters*)this_)->glow[i] = 0;
                 }
-                e = *(void**)(q + 0x304);
+                e = ((Fgn2Emitters*)this_)->trail[i];
                 if (e != 0) {
                     forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((void* (*)(void))fn_8018A5F0)(), e);
-                    *(void**)(q + 0x304) = 0;
+                    ((Fgn2Emitters*)this_)->trail[i] = 0;
                 }
             }
             if (*(u32*)(this_ + 0x90) == 10) {
