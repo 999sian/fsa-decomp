@@ -87,11 +87,6 @@ struct MsgRenderingInit {
     }
 };
 
-struct MsgReferenceInit {
-    void* vtable;
-    void* data;
-    MsgReferenceInit() { vtable=__vt__Q28JMessage10TReference; data=0; vtable=lbl_804AF6D4; }
-};
 struct MsgRenderingInitB {
     u8 data[0x2dc];
     MsgRenderingInitB(u8* owner) {
