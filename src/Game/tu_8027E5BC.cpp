@@ -146,7 +146,7 @@ bool fn_80245238(char*);
 bool fn_80244FFC(char*);
 f32 fn_80246F28(char*);
 u8 Player_GetField_0xce8(char* p);
-void fn_8027FA08(char*, f32*);
+void Player_GetFormationTarget(char*, f32*);
 u8 Player_IsBeingCarried(s32);
 u8 fn_8022DCD8(s32);
 JGeometry::TVec3<f32>* Fairy_GetField_0x11b4Ptr(char*);
@@ -602,7 +602,7 @@ void fn_8027F854(char* p, JGeometry::TVec3<f32>* out, s32 i) {
     }
 }
 
-void fn_8027FA08(char* p, f32* outp) {
+void Player_GetFormationTarget(char* p, f32* outp) {
     JGeometry::TVec3<f32>& out = *(JGeometry::TVec3<f32>*)outp;
     s32 area;
     u8* base;
@@ -763,7 +763,7 @@ extern "C" void fn_80280074(char* player) {
         linked = false;
     }
     if (linked) {
-        fn_8027FA08(player, (f32*)&target);
+        Player_GetFormationTarget(player, (f32*)&target);
         step = target - VEC(player, SWIM_POSITION);
         step.z = lbl_80540360;
         f32 length = step.length();
@@ -861,7 +861,7 @@ void fn_802804E0(char* player) {
         followingLink = false;
     }
     if (followingLink) {
-        fn_8027FA08(player, (f32*)&linkPosition);
+        Player_GetFormationTarget(player, (f32*)&linkPosition);
         linkStep = linkPosition - VEC(player, 0x8);
         linkStep.z = lbl_80540360;
         speed = linkStep.length();
@@ -2763,7 +2763,7 @@ void fn_80285388(void) {
 void fn_8028538C(char* p) {
     f32 inv; f32 scale;
     JGeometry::TVec3<f32> tmp;
-    fn_8027FA08(p, (f32*)&tmp);
+    Player_GetFormationTarget(p, (f32*)&tmp);
     if (lbl_80540360 == tmp.z && lbl_80540360 != F32(p, 0x10) && U8(p, 0x434) == 0) {
         F32(p, 0x10) = lbl_80540360;
     }
@@ -2779,7 +2779,7 @@ void fn_8028538C(char* p) {
         JGeometry::TVec3<f32> diff;
         JGeometry::TVec3<f32> dir;
         JGeometry::TVec3<f32> tmp2;
-        fn_8027FA08(p, (f32*)&tmp2);
+        Player_GetFormationTarget(p, (f32*)&tmp2);
         { JGeometry::TVec3<f32> work(tmp2); work.sub(VEC(p,0x8)); diff=work; }
         dir=diff;
         dir.z = lbl_80540360;
@@ -2812,7 +2812,7 @@ void fn_80285668(char* p) {
 }
 
 bool Player_TryStartAttack(char*);
-void fn_8027FA08(char*, f32*);
+void Player_GetFormationTarget(char*, f32*);
 u32 fn_8022C5EC(s32, s32);
 u32 fn_8022C52C(s32, s32);
 f32 fn_8022C6AC(s32);
@@ -2830,7 +2830,7 @@ void fn_80285690(char* p) {
     f32 pos[2];
     if (!Player_TryStartAttack(p) && Player_IsLinked(p)) {
         s32 linkIdx;
-        fn_8027FA08(p, pos);
+        Player_GetFormationTarget(p, pos);
         if (fn_8022C5EC(Player_GetLinkTargetIndex(p), 0x40)) {
             Player_RequestState(p, 3);
         } else if (fn_8022C52C(Player_GetLinkTargetIndex(p), 0x40) && fn_8022C6AC(S32(p, 4)) != lbl_80540360) {

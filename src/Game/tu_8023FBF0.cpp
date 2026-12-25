@@ -5148,7 +5148,7 @@ void EmptyHook_80252FBC(void) {}
 
 extern "C" void fn_8030BD3C(void*, s32);
 extern const f32 lbl_8054004C, lbl_80540048, lbl_80540080, lbl_8054008C, lbl_80540090;
-extern "C" void fn_8027FA08(char*, JGeometry::TVec3<f32>*);
+extern "C" void Player_GetFormationTarget(char*, JGeometry::TVec3<f32>*);
 extern "C" void fn_8027F854(char*, JGeometry::TVec3<f32>*, s32);
 extern "C" const JGeometry::TVec2<f32>& fn_8022DFD4(int);
 extern "C" u8 fn_8023EBB8(s32);
@@ -5233,7 +5233,7 @@ void Player_Update(char* p) {
         if (S32(p, 0x122c) > 0) return;
 
         JGeometry::TVec3<f32> target;
-        fn_8027FA08(p, &target);
+        Player_GetFormationTarget(p, &target);
         JGeometry::TVec3<f32> delta = target - pos;
         if (!U8(p, 0x1216)) delta.z = lbl_80540034;
         f32 distance = delta.length();

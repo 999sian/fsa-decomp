@@ -3601,7 +3601,7 @@ BOOL Player_TryStartAttack(char* player) {
 void fn_802356B8(s32);
 
 extern "C" {
-void fn_8027FA08(char*, JGeometry::TVec3<f32>*);
+void Player_GetFormationTarget(char*, JGeometry::TVec3<f32>*);
 f32 PSVECMag(const Vec*);
 u8 fn_80241284(char*);
 s32 fn_80237810(s32);
@@ -3623,7 +3623,7 @@ void fn_8027B648(char* player) {
     JGeometry::TVec3<f32> beamPosition;
     Player_UpdateSpinAttackSwing(player);
     if (Player_GetFormation(player) == 3 && !fn_8023434C(S32(player, 0x4)) && U8(player, 0x3fa) >= 11 && U8(player, 0x3fa) < 35) {
-        fn_8027FA08(player, &targetPosition);
+        Player_GetFormationTarget(player, &targetPosition);
         JGeometry::TVec3<f32>& position = *(JGeometry::TVec3<f32>*)(player + 8);
         playerMovementDelta(movementDelta, targetPosition, position);
         step = movementDelta;
@@ -4561,7 +4561,7 @@ inline void addPos(char* p, const JGeometry::TVec3<f32>& a) {
 }
 inline void moveToward(char* p) {
     JGeometry::TVec3<f32> t;
-    fn_8027FA08(p, &t);
+    Player_GetFormationTarget(p, &t);
     JGeometry::TVec3<f32>& pos = *(JGeometry::TVec3<f32>*)(p + 8);
     JGeometry::TVec3<f32> d = t - pos;
     d.z = 0.0f;
@@ -4610,7 +4610,7 @@ void fn_8027AAD0(char* p) {
         }
         if (U8(p, 0x3fa) >= 11) {
             JGeometry::TVec3<f32> t;
-            fn_8027FA08(p, &t);
+            Player_GetFormationTarget(p, &t);
             JGeometry::TVec3<f32>& pos = *(JGeometry::TVec3<f32>*)(p + 8);
             JGeometry::TVec3<f32> d;
             getDisplacement(d, t, pos);

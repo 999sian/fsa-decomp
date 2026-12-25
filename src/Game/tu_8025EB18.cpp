@@ -143,7 +143,7 @@ extern "C" u8 isSamePlayerGroup(s32, u32);
 extern "C" void fn_80230C6C(s32);
 extern "C" void fn_802808E8(char*, f32);
 extern "C" void fn_8027EB04(char*);
-extern "C" void fn_8027FA08(char*, JGeometry::TVec3<f32>*);
+extern "C" void Player_GetFormationTarget(char*, JGeometry::TVec3<f32>*);
 extern "C" u8 fn_8022C13C(s32);
 extern "C" s32 fn_802416C4(char*);
 extern "C" u8 fn_8024B24C(char*);
@@ -2078,7 +2078,7 @@ extern const f32 lbl_805401E8;
 extern "C" void fn_80263C64(char* p) {
     JGeometry::TVec3<f32> v;
     char* actor;
-    fn_8027FA08(p, &v);
+    Player_GetFormationTarget(p, &v);
     if (lbl_80540150 == v.z && lbl_80540150 != F32(p, 0x10) && U8(p, 0x434) == 0)
         F32(p, 0x10) = lbl_80540150;
     actor = ActorPool_GetByHandle(GetActorPool(), S32(p, 0xd68));

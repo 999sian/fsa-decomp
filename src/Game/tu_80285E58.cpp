@@ -190,7 +190,7 @@ extern "C" void fn_80286688(u8* p) {
 }
 
 #include "Game/PlayerFollow.h"
-extern "C" void fn_8027FA08(char*, void*);   // the player's place in the formation
+extern "C" void Player_GetFormationTarget(char*, void*);   // the player's place in the formation
 extern "C" u8 fn_8025197C(char*, s32);       // is it against something solid?
 extern "C" u8 fn_80250D30(char*);
 extern "C" u8 fn_8024FEFC(char*);
@@ -214,7 +214,7 @@ static inline f32 linkedDistanceXY(const JGeometry::TVec3f& v) {
 extern "C" void fn_8028676C(char* p) {
     PlayerFollow* player = (PlayerFollow*)p;
     JGeometry::TVec3f target;
-    fn_8027FA08(p, &target);
+    Player_GetFormationTarget(p, &target);
     if (!Player_IsLinked(p)) {
         if (player->mReturning) {
             ++player->mCatchUpFrames;

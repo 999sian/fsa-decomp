@@ -694,7 +694,7 @@ void fn_8022CD48(int index)
 }
 
 int fn_80241380(Player*);
-void fn_8027FA08(Player*, JGeometry::TVec3<f32>*);
+void Player_GetFormationTarget(Player*, JGeometry::TVec3<f32>*);
 extern JGeometry::TVec3<f32> lbl_804CF460;
 static inline int playerLinkReady(int index)
 {
@@ -739,7 +739,7 @@ f32 fn_8022CFE8(int index)
     for (int i = 0; i < 4; i++) {
         if (isPlayerEnabled(i) && (u8)pIsLinked(i) && (u8)playerLinkReady(i) && isSamePlayerGroup(index, i)) {
             JGeometry::TVec3<f32> pos;
-            fn_8027FA08(lbl_8053AC90->players[i], &pos);
+            Player_GetFormationTarget(lbl_8053AC90->players[i], &pos);
             if ((playerPosition(i) - pos).length() > maximum) {
                 maximum = (playerPosition(i) - pos).length();
             }
