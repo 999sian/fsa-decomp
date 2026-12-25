@@ -875,13 +875,15 @@ static inline void initDmtwCamera(f32 x, f32 lo, f32 hi) {
     }
 }
 
+// Sets up the DMTW scene: snaps the actor to its 512x384 screen, places the six orbiting parts,
+// fades out the BGM and the screen, clears the effects and locks the camera to the scene's bounds.
 extern "C" void DMTW_InitScene(char* this_) {
-    f32 x;
-    f32 r;
-    f32 y;
-    f32 lo;
-    f32 hi;
-    u8* obj;
+    f32 centerX;
+    f32 radius;
+    f32 centerY;
+    f32 top;
+    f32 bottom;
+    u8* camera;
 
     fn_8037AE00(lbl_8053AD70);
     *(f32*)(this_ + 0x3f4) = 384.0f * (f32)(s32)(*(f32*)(this_ + 0x10) / 384.0f);
@@ -899,9 +901,9 @@ extern "C" void DMTW_InitScene(char* this_) {
     for (s32 i = 0; i < 6; i++) {
         f32 sn = JMASSin(lbl_804650D4[i]);
         f32 cs = JMASCos(lbl_804650D4[i]);
-        JGeometry::TVec3f& slot = *(JGeometry::TVec3f*)(this_ + 0x25c + i * 12);
+        JGeometry::TVec3f& partPos = *(JGeometry::TVec3f*)(this_ + 0x25c + i * 12);
         s32 kind = lbl_804650B0[i];
-        slot = *(JGeometry::TVec3f*)(this_ + 0xc) + JGeometry::TVec3f(55.0f * cs, 35.0f * sn, 0.0f);
+        partPos = *(JGeometry::TVec3f*)(this_ + 0xc) + JGeometry::TVec3f(55.0f * cs, 35.0f * sn, 0.0f);
         *(s32*)(this_ + 0x2a4 + i * 4) = kind;
     }
     *(s32*)(this_ + 0x2bc) = 0;
@@ -919,23 +921,23 @@ extern "C" void DMTW_InitScene(char* this_) {
     clearDmtwEffects(this_);
     fn_80119998(getInstance__10ScreenFadeFv(), 0x96, 0, 0, 0, 0, 0x6e, 0);
     *(s32*)(this_ + 0x250) = 0x3c;
-    x = *(f32*)(this_ + 0x238);
-    y = *(f32*)(this_ + 0x23c);
-    r = *(f32*)(this_ + 0x248);
-    lo = y - r;
-    hi = y + r;
-    obj = *(u8**)((u8*)lbl_8053AB10 + 0x24);
-    obj[0x179] = 1;
-    obj = *(u8**)((u8*)lbl_8053AB10 + 0x24);
-    if (obj[0x840] == 0) {
-        obj[0x840] = 1;
-        *(f32*)(obj + 0x844) = x;
-        *(f32*)(obj + 0x848) = lo;
-        *(f32*)(obj + 0x84c) = x;
-        *(f32*)(obj + 0x850) = hi;
-        *(f32*)(obj + 0x854) = 1.0f;
-        *(f32*)(obj + 0x1d4) = -1.0f;
-        *(f32*)(obj + 0x1d8) = -1.0f;
+    centerX = *(f32*)(this_ + 0x238);
+    centerY = *(f32*)(this_ + 0x23c);
+    radius = *(f32*)(this_ + 0x248);
+    top = centerY - radius;
+    bottom = centerY + radius;
+    camera = *(u8**)((u8*)lbl_8053AB10 + 0x24);
+    camera[0x179] = 1;
+    camera = *(u8**)((u8*)lbl_8053AB10 + 0x24);
+    if (camera[0x840] == 0) {
+        camera[0x840] = 1;
+        *(f32*)(camera + 0x844) = centerX;
+        *(f32*)(camera + 0x848) = top;
+        *(f32*)(camera + 0x84c) = centerX;
+        *(f32*)(camera + 0x850) = bottom;
+        *(f32*)(camera + 0x854) = 1.0f;
+        *(f32*)(camera + 0x1d4) = -1.0f;
+        *(f32*)(camera + 0x1d8) = -1.0f;
     }
 }
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
