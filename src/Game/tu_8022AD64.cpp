@@ -159,7 +159,7 @@ void SetBusyLocked(Player*);
 const JGeometry::TVec2<f32>& fn_802422C4(Player*);
 u8 GbaLink_GetState(int);
 u8 fn_8024CA0C(Player*, int);
-void fn_8024CAC8(Player*, int, int, u8, u8);
+void Player_OfferInteraction(Player*, int, int, u8, u8);
 void Player_OfferInteractionInArea(Player*, const JGeometry::TBox2<f32>&, int, int, u8, u8);
 u8 fn_8024D058(Player*, u8);
 void fn_8037AE30(void*);
@@ -1218,7 +1218,7 @@ int Talk_GetRequestingPlayer(int value)
 void fn_8022FE80(int index, int room, int handle, u8 mode, u8 flags)
 {
     if (lbl_8053AC90 == NULL) return;
-    fn_8024CAC8(lbl_8053AC90->players[index], room, handle, mode, flags);
+    Player_OfferInteraction(lbl_8053AC90->players[index], room, handle, mode, flags);
 }
 
 void fn_8022FEB8(const JGeometry::TBox2<f32>& bounds, int room, int handle, u8 mode, u8 flags)
