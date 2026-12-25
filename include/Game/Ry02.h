@@ -22,8 +22,8 @@ enum Ry02Movement {
     RY02_MOVE_BACK_FORTH_X = 2, // floats left and right
     RY02_MOVE_CIRCLE_CW = 3,    // circles mHomePos, mCircleSpeed -100
     RY02_MOVE_CIRCLE_CCW = 4,   // circles mHomePos, mCircleSpeed 100
-    RY02_MOVE_FLEE = 5,         // waits on the ground, runs from players
-    RY02_MOVE_FLEE_FALLING = 6  // the same, dropping in from above first
+    RY02_MOVE_WAIT_FLEE = 5,    // waits on the ground until a player comes near, then runs
+    RY02_MOVE_FLEE = 6          // runs from the nearest player at once
 };
 
 struct Ry02 : Actor {
