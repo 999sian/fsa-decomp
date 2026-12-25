@@ -49,8 +49,9 @@ size_t fwrite(const void* pPtr, size_t memb_size, size_t num_memb, FILE* pFile)
 }
 
 /**
- * @note Address: 0x800C6288
- * @note Size: 0x30C
+ * MSL fwrite: writes num_memb items of memb_size bytes through the file's buffer
+ * (flushing at newlines when line-buffered, writing straight from pPtr when unbuffered)
+ * and returns the number of whole items written.
  */
 size_t __fwrite(const void* pPtr, size_t memb_size, size_t num_memb, FILE* pFile)
 {
@@ -98,16 +99,16 @@ size_t __fwrite(const void* pPtr, size_t memb_size, size_t num_memb, FILE* pFile
 		pFile->mBufferLength = pFile->mBufferSize - (pFile->mBufferPtr - pFile->mBuffer);
 
 		do {
-			u8* nw    = 0;
-			num_bytes = pFile->mBufferLength;
+			u8* newline = 0;
+			num_bytes   = pFile->mBufferLength;
 
 			if (num_bytes > rem_bytes) {
 				num_bytes = rem_bytes;
 			}
 
 			if (pFile->mMode.buffer_mode == 1 && num_bytes) {
-				if ((nw = (u8*)__memrchr(cur_ptr, '\n', num_bytes)) != 0) {
-					num_bytes = nw + 1 - cur_ptr;
+				if ((newline = (u8*)__memrchr(cur_ptr, '\n', num_bytes)) != 0) {
+					num_bytes = newline + 1 - cur_ptr;
 				}
 			}
 
@@ -120,7 +121,7 @@ size_t __fwrite(const void* pPtr, size_t memb_size, size_t num_memb, FILE* pFile
 				pFile->mBufferLength -= num_bytes;
 			}
 
-			if (pFile->mBufferLength == 0 || nw != 0 || (!pFile->mMode.buffer_mode)) {
+			if (pFile->mBufferLength == 0 || newline != 0 || (!pFile->mMode.buffer_mode)) {
 				res = __flush_buffer(pFile, 0);
 
 				if (res != 0) {
