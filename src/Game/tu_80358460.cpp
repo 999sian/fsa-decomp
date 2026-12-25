@@ -42,6 +42,125 @@ static inline void rotationEuler80359E18(f32 m[3][4], s16 rx, s16 ry, s16 rz, co
     m[1][2] = scale * (cxsz * sy - sxcz);
     m[2][2] = scale * (cx * cy);
 }
+static inline void rotProducts(f32 m[3][4], f32 sx, f32 sy, f32 sz, f32 cx, f32 cy, f32 cz, const f32 scale)
+{
+    f32 cxcz = cx * cz;
+    f32 sxsy = sx * sy;
+    f32 cxsz = cx * sz;
+    f32 sxcz = sx * cz;
+    m[0][0] = scale * (cy * cz);
+    m[1][0] = scale * (cy * sz);
+    m[2][0] = scale * -sy;
+    m[0][1] = scale * (sxsy * cz - cxsz);
+    m[1][1] = scale * (sxsy * sz + cxcz);
+    m[2][1] = scale * (sx * cy);
+    m[0][2] = scale * (cxcz * sy + sx * sz);
+    m[1][2] = scale * (cxsz * sy - sxcz);
+    m[2][2] = scale * (cx * cy);
+}
+static inline void rotA(f32 m[3][4], s16 rx, s16 ry, s16 rz, const f32 scale)
+{
+    f32 sx = JMASinShort(rx);
+    f32 sy = JMASinShort(ry);
+    f32 sz = JMASinShort(rz);
+    f32 cx = JMACosShort(rx);
+    f32 cy = JMACosShort(ry);
+    f32 cz = JMACosShort(rz);
+    rotProducts(m, sx, sy, sz, cx, cy, cz, scale);
+}
+static inline void rotB(f32 m[3][4], s16 rx, s16 ry, s16 rz, const f32 scale)
+{
+    rotProducts(m, JMASinShort(rx), JMASinShort(ry), JMASinShort(rz), JMACosShort(rx), JMACosShort(ry), JMACosShort(rz), scale);
+}
+static inline void sinCosC(s16 a, f32& s, f32& c) { s = JMASinShort(a); c = JMACosShort(a); }
+static inline void rotC(f32 m[3][4], s16 rx, s16 ry, s16 rz, const f32 scale)
+{
+    f32 sx, sy, sz, cx, cy, cz;
+    sinCosC(rx, sx, cx);
+    sinCosC(ry, sy, cy);
+    sinCosC(rz, sz, cz);
+    f32 cxcz = cx * cz;
+    f32 sxsy = sx * sy;
+    f32 cxsz = cx * sz;
+    f32 sxcz = sx * cz;
+    m[0][0] = scale * (cy * cz);
+    m[1][0] = scale * (cy * sz);
+    m[2][0] = scale * -sy;
+    m[0][1] = scale * (sxsy * cz - cxsz);
+    m[1][1] = scale * (sxsy * sz + cxcz);
+    m[2][1] = scale * (sx * cy);
+    m[0][2] = scale * (cxcz * sy + sx * sz);
+    m[1][2] = scale * (cxsz * sy - sxcz);
+    m[2][2] = scale * (cx * cy);
+}
+static inline f32 cosD(s16 a) { f32 c = JMACosShort(a); return c; }
+static inline void rotD(f32 m[3][4], s16 rx, s16 ry, s16 rz, const f32 scale)
+{
+    f32 sx = JMASinShort(rx);
+    f32 sy = JMASinShort(ry);
+    f32 sz = JMASinShort(rz);
+    f32 cx = cosD(rx);
+    f32 cy = cosD(ry);
+    f32 cz = cosD(rz);
+    f32 cxcz = cx * cz;
+    f32 sxsy = sx * sy;
+    f32 cxsz = cx * sz;
+    f32 sxcz = sx * cz;
+    m[0][0] = scale * (cy * cz);
+    m[1][0] = scale * (cy * sz);
+    m[2][0] = scale * -sy;
+    m[0][1] = scale * (sxsy * cz - cxsz);
+    m[1][1] = scale * (sxsy * sz + cxcz);
+    m[2][1] = scale * (sx * cy);
+    m[0][2] = scale * (cxcz * sy + sx * sz);
+    m[1][2] = scale * (cxsz * sy - sxcz);
+    m[2][2] = scale * (cx * cy);
+}
+static inline void rotE(f32 m[3][4], s16 rx, s16 ry, s16 rz, const f32 scale)
+{
+    f32 cx, sx;
+    f32 sy = JMASinShort(ry);
+    f32 sz = JMASinShort(rz);
+    sx = JMASinShort(rx);
+    cx = JMACosShort(rx);
+    f32 cy = JMACosShort(ry);
+    f32 cz = JMACosShort(rz);
+    f32 cxsz = cx * sz;
+    f32 cxcz = cx * cz;
+    f32 sxsy = sx * sy;
+    f32 sxcz = sx * cz;
+    m[0][0] = scale * (cy * cz);
+    m[1][0] = scale * (cy * sz);
+    m[2][0] = scale * -sy;
+    m[0][1] = scale * (sxsy * cz - cxsz);
+    m[1][1] = scale * (sxsy * sz + cxcz);
+    m[2][1] = scale * (sx * cy);
+    m[0][2] = scale * (cxcz * sy + sx * sz);
+    m[1][2] = scale * (cxsz * sy - sxcz);
+    m[2][2] = scale * (cx * cy);
+}
+static inline void rotF(f32 m[3][4], const s16& rx, const s16& ry, const s16& rz, const f32 scale)
+{
+    f32 sx = JMASinShort(rx);
+    f32 sy = JMASinShort(ry);
+    f32 sz = JMASinShort(rz);
+    f32 cx = JMACosShort(rx);
+    f32 cy = JMACosShort(ry);
+    f32 cz = JMACosShort(rz);
+    f32 cxcz = cx * cz;
+    f32 sxsy = sx * sy;
+    f32 cxsz = cx * sz;
+    f32 sxcz = sx * cz;
+    m[0][0] = scale * (cy * cz);
+    m[1][0] = scale * (cy * sz);
+    m[2][0] = scale * -sy;
+    m[0][1] = scale * (sxsy * cz - cxsz);
+    m[1][1] = scale * (sxsy * sz + cxcz);
+    m[2][1] = scale * (sx * cy);
+    m[0][2] = scale * (cxcz * sy + sx * sz);
+    m[1][2] = scale * (cxsz * sy - sxcz);
+    m[2][2] = scale * (cx * cy);
+}
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
 
