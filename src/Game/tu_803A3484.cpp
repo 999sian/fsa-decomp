@@ -275,8 +275,13 @@ static inline void setTitleAlpha(J2DPane* pane,const f32 alpha) { pane->setAlpha
 
 static inline void drawTitleScreen(u8* self, f32 scale, BOOL showLogo) {
     (*(J2DScreen**)(self + 0x4))->search(0x506e7464)->setAlpha((u8)*(f32*)(self + 0x4c));
-    (*(J2DScreen**)(self + 0x4))->search(0x50746c6f676f3031ULL)->setAlpha(showLogo ? (u8)*(f32*)(self + 0x4c) : 0);
-    (*(J2DScreen**)(self + 0x4))->search(0x50746c6f676f3032ULL)->setAlpha(showLogo ? (u8)*(f32*)(self + 0x4c) : 0);
+    if (showLogo) {
+        (*(J2DScreen**)(self + 0x4))->search(0x50746c6f676f3031ULL)->setAlpha((u8)*(f32*)(self + 0x4c));
+        (*(J2DScreen**)(self + 0x4))->search(0x50746c6f676f3032ULL)->setAlpha((u8)*(f32*)(self + 0x4c));
+    } else {
+        (*(J2DScreen**)(self + 0x4))->search(0x50746c6f676f3031ULL)->setAlpha(0);
+        (*(J2DScreen**)(self + 0x4))->search(0x50746c6f676f3032ULL)->setAlpha(0);
+    }
     (*(J2DScreen**)(self + 0x4))->search(0x7072737374727431ULL)->setAlpha((u8)(self[0x14e] * scale));
     (*(J2DScreen**)(self + 0x4))->search(0x7072737374727432ULL)->setAlpha((u8)(self[0x14f] * scale));
     (*(J2DScreen**)(self + 0x4))->draw(0.0f, 0.0f, *(const J2DGrafContext**)(lbl_8053AB10 + 0x10));
