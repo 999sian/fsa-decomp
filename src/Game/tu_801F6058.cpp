@@ -9,7 +9,7 @@ extern "C" void fn_8037AE30(void* obj);
 extern "C" s32 fn_80236228(s32 idx);
 extern void* lbl_8053AD70;
 extern void* lbl_8053AAF8;
-extern const u16 lbl_8053F800[4];
+extern const u16 gDirectionAngles[4];
 
 extern "C" u32 fn_801F6058(char* this_, s32 idx) {
 	return ((u32*)(this_ + 0x3030))[idx];
@@ -313,7 +313,7 @@ tail:
 }
 
 extern "C" u16 DirectionToAngle(u8 dir) {
-	return lbl_8053F800[dir & 3];
+	return gDirectionAngles[dir & 3];
 }
 
 extern "C" void fn_801F6884(char* this_) {
