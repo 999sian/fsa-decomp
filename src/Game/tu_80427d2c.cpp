@@ -200,7 +200,7 @@ extern "C" void* fn_8042E758();
 extern "C" void* alloc__7JKRHeapFUli(void*, u32, int);
 
 extern "C" u32 AIGetDSPSampleRate(void);
-extern u8 lbl_8053AE88;
+extern u8 THPPlayer_Initialized;
 
 extern "C" u32 VIGetNextField(void);
 extern "C" u32 VIGetTvFormat(void);
@@ -786,7 +786,7 @@ extern "C" s32 fn_80428A28() {
 extern "C" void fn_80428A88() {
     void* p;
     GXDrawDone();
-    if (lbl_8053AE88) {
+    if (THPPlayer_Initialized) {
         while (true) {
             p = fn_80429850();
             if (!p) {
@@ -1043,7 +1043,7 @@ extern "C" s32 fn_80429400() {
 extern "C" u8 THPPlayerOpen(void* fileName, u8 onMemory) {
     s32 offset;
     s32 i;
-    if (!lbl_8053AE88) {
+    if (!THPPlayer_Initialized) {
         return 0;
     }
     if (ActivePlayer.open) {
@@ -1111,7 +1111,7 @@ extern "C" u8 THPPlayerOpen(void* fileName, u8 onMemory) {
 extern "C" void fn_80429748() {
     LCDisable();
     fn_804298C4();
-    lbl_8053AE88 = 0;
+    THPPlayer_Initialized = 0;
     ActivePlayer.dvdError = 0;
     ActivePlayer.videoError = 0;
 }
@@ -1135,7 +1135,7 @@ extern "C" u8 fn_80429784(s32 audioSystem) {
         memset(lbl_8052AD40, 0, sizeof(lbl_8052AD40));
         DCStoreRange(lbl_8052AD40, sizeof(lbl_8052AD40));
     }
-    lbl_8053AE88 = 1;
+    THPPlayer_Initialized = 1;
     return 1;
 }
 
