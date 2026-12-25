@@ -161,7 +161,7 @@ extern "C" void JUTGamePad_update(void*);
 extern "C" void JUTGamePad_checkResetSwitch(void);
 extern "C" u32 JUTGamePad_mPadMStick[];
 extern "C" u32 JUTGamePad_mPadSStick[];
-extern "C" u32 lbl_8053A930;
+extern "C" u32 JUTGamePad_sRumbleSupported;
 extern "C" s32 lbl_80539D9C;
 extern "C" s32 lbl_80539D98;
 extern "C" u32 lbl_8053A928;
@@ -172,7 +172,7 @@ extern "C" u32 JUTGamePad_read(void)
     u32 mask;
     s32 i;
 
-    lbl_8053A930 = PADRead((PADStatus*)JUTGamePad_mPadStatus);
+    JUTGamePad_sRumbleSupported = PADRead((PADStatus*)JUTGamePad_mPadStatus);
     switch (lbl_80539D9C) {
     case 1:
         PADClamp((PADStatus*)JUTGamePad_mPadStatus);
@@ -230,7 +230,7 @@ extern "C" u32 JUTGamePad_read(void)
         PADReset(reset);
     }
     JUTGamePad_checkResetSwitch();
-    return lbl_8053A930;
+    return JUTGamePad_sRumbleSupported;
 }
 extern "C" void JUTGamePad_assign(int param_1)
 {
