@@ -230,7 +230,7 @@ PMF804446A4 lbl_804B1B30[4] = {
     &T804446A4::fn_80443DAC,
     &T804446A4::fn_80443D5C,
 };
-extern "C" bool fn_804446A4(T804446A4* this_) {
+extern "C" bool ConfirmMenu_Update(T804446A4* this_) {
     u8 state = *(u8*)((char*)this_ + 0x4d);
     if (state != 4) {
         (this_->*lbl_804B1B30[state])();

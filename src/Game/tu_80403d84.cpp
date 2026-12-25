@@ -1959,7 +1959,7 @@ extern "C" void StateMenu_AnimateUnlock(Slots208* obj) {
 }
 #pragma opt_common_subs reset
 #pragma opt_propagation on
-extern "C" u8 fn_804446A4(void*);
+extern "C" u8 ConfirmMenu_Update(void*);
 extern "C" void PaneState_MoveFromCenter(void*, f32, f32);
 extern "C" void PaneState_ScaleFromCenter(void*, f32, f32);
 extern "C" void appendChild__7J2DPaneFP7J2DPane(void*, void*);
@@ -1969,7 +1969,7 @@ extern u64 sMenuSlotPaneTags[];
 #pragma opt_lifetimes on
 extern "C" void fn_8040B93C(u8* self) {
 	Slots208* sl = (Slots208*)self;
-	if (fn_804446A4(*(void**)(self + 4))) {
+	if (ConfirmMenu_Update(*(void**)(self + 4))) {
 		if ((*(u8**)(self + 4))[0x4c] == 0) {
 			*(s32*)(self + 0x380) = 0;
 			*(s16*)(self + 0x428) = 0;
