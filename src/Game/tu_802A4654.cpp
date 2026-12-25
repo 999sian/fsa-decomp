@@ -156,7 +156,7 @@ struct GoalActorMgr {
     s32 getCount() { return mCount; }
 };
 
-struct Goal {
+struct GOAL {
     virtual void v08();
     virtual void v0C();
     virtual void v10();
@@ -177,6 +177,8 @@ struct Goal {
     virtual void v4C();
     virtual void v50();
     virtual void v54();
+
+    void update();
 
     s32 mRoom;                       // 0x04
     u8 pad08[4];
@@ -214,6 +216,7 @@ struct Goal {
     s32 mFairySlot;                  // 0x318
     s32 mFairyTimer;                 // 0x31c
 };
+typedef GOAL Goal;
 
 extern "C" u8* GetActorPool(void);
 extern "C" JPABaseEmitter* SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
