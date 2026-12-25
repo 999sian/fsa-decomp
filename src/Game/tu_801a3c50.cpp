@@ -171,7 +171,7 @@ extern const f32 lbl_8053E5E0;
 #pragma opt_propagation off
 #pragma opt_lifetimes off
 // Resolve an overlapping player attack and apply the matching damage, deflection, or actor removal.
-extern "C" s32 fn_801A41D8(void* actor, void* hitBox, void* contactPosition) {
+extern "C" s32 Saya_HandlePlayerAttack(void* actor, void* hitBox, void* contactPosition) {
     u8* attack;
     s32 playerIndex;
     s32 hitKind;
@@ -301,14 +301,14 @@ extern "C" s32 fn_801A41D8(void* actor, void* hitBox, void* contactPosition) {
 #pragma opt_propagation reset
 
 // SAYA cluster, part 4/18 (88B). Vtable-slot wrapper that directly
-// invokes state-handler fn_801A41D8 (an external "force-run this
+// invokes state-handler Saya_HandlePlayerAttack (an external "force-run this
 // specific behavior" entry point, separate from the update() dispatch
 // chain through Saya_Update). Return value is passed through to callers
 // that check it (e.g. extab_80145f60.s).
 extern "C" s32 fn_801A46FC(void* this_, void* a4, void* a5) {
     void* base = GetActorPool();
     void* target = ActorPool_GetByHandle(base, (u32)this_);
-    return fn_801A41D8(target, a4, a5);
+    return Saya_HandlePlayerAttack(target, a4, a5);
 }
 
 // from src/Game/Saya_ForceState2_801A4D1C.cpp
@@ -1005,7 +1005,7 @@ extern "C" s32 Saya_Update(u8* this_) {
         res = 3;
     } else if ((r = Saya_HandlePlayerTouch(this_, &box, &ofs)) != 0) {
         res = 1;
-    } else if ((r = fn_801A41D8(this_, &box, &ofs)) == 0x32) {
+    } else if ((r = Saya_HandlePlayerAttack(this_, &box, &ofs)) == 0x32) {
         res = 1;
     }
     if (r == 0xFF) {
