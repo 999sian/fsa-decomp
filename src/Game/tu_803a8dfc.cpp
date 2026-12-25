@@ -3843,7 +3843,7 @@ static inline void killEmitter(JPABaseEmitter*& e) {
     }
 }
 
-extern "C" Menu_Dtor* fn_803B6D04(Menu_Dtor* p, s16 freeFlag) {
+extern "C" Menu_Dtor* MenuMain_Destroy(Menu_Dtor* p, s16 freeFlag) {
     if (p != 0) {
         p->vt = lbl_804AF9A0;
         for (s32 i = 0; i < 30; i++) {
