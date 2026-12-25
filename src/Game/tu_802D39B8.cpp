@@ -2043,7 +2043,7 @@ extern "C" void fn_802F9BE8(void*,void*,int,int,int);
 extern "C" void SpriteMgr_LoadSch(void*,void*,int,int,int,int);
 extern "C" void SpriteMgr_LoadScl(void*,void*,int,int,int,int,int);
 #pragma opt_propagation off
-extern "C" void fn_802D92F0(char* p) {
+extern "C" void AreaManager_LoadBgResources(char* p) {
     extern const char lbl_8046E148[];
     const char* fmt = lbl_8046E148;
     const char* const resourceName = fmt + 0x760;
@@ -2141,13 +2141,13 @@ extern "C" void fn_802D9CB0(char*) {
 }
 
 extern "C" void fn_802D3D48(char*);
-extern "C" void fn_802D92F0(char*);
+extern "C" void AreaManager_LoadBgResources(char*);
 extern "C" void fn_801F7B18();
 extern "C" void fn_8016A3AC();
 extern "C" void fn_8016A330();
 extern "C" void fn_80158B3C(void*);
 void fn_802D3D48(char*);
-void fn_802D92F0(char*);
+void AreaManager_LoadBgResources(char*);
 void fn_8016A3AC();
 void fn_8016A330();
 void fn_80158B3C(void*);
@@ -2191,7 +2191,7 @@ extern "C" void fn_802D9CD8(char* p) {
     fn_8016A3AC();
     fn_8016A330();
     fn_80158B3C(*(void**)(lbl_8053AB10 + 0x2c));
-    fn_802D92F0(p);
+    AreaManager_LoadBgResources(p);
     fn_802D8D50(p, 0);
     fn_802D8328(p, 1, 0);
     char* a = *(char**)(lbl_8053AB10 + 0x24);
@@ -2694,7 +2694,7 @@ extern "C" void fn_802DBD60(char* p) {
         fn_8022ADCC();
         fn_8016A3AC();
         fn_8016A330();
-        fn_802D92F0(p);
+        AreaManager_LoadBgResources(p);
     } else if (mode == 3) {
         fn_80158B3C(*(void**)(lbl_8053AB10 + 0x2C));
         char* b = (char*)roomArrays();
@@ -2996,7 +2996,7 @@ active:
 
 extern "C" void fn_802DEE2C(void);
 extern "C" void fn_802D3D48(char* p);
-extern "C" void fn_802D92F0(char* p);
+extern "C" void AreaManager_LoadBgResources(char* p);
 extern "C" void fn_802D8D50(char* p, u8 v);
 extern "C" void fn_802D8328(char* p, u8 a, u8 b);
 extern "C" void fn_80134D14(void* p, u8 v);
@@ -3077,7 +3077,7 @@ extern "C" void fn_802DD808(char* p) {
     ((u8*)roomArrays())[0x131F9] = 0;
     ((u8*)roomArrays())[0x131F5] = 0;
     fn_80134D14(lbl_8053AAF8, 0);
-    fn_802D92F0(p);
+    AreaManager_LoadBgResources(p);
     fn_802D8D50(p, 0);
     placeRoomPlayers(p);
     fn_802D8328(p, 1, 1);
