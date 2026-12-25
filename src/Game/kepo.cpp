@@ -16,15 +16,12 @@ extern "C" {
 #pragma gen_fsel on
 static inline f32 kepoMax(f32 a, f32 b) { return a >= b ? a : b; }
 static inline f32 kepoMin(f32 a, f32 b) { return a >= b ? b : a; }
-// Limits a position to the room's rectangle, except at the bottom edge.
-static inline void kepoClampToRoom(f32* pos, const f32* rect) {
-    pos[1] = kepoMax(0.001f + rect[1], pos[1]);
-    pos[0] = kepoMax(0.001f + rect[0], pos[0]);
-    pos[0] = kepoMin(rect[2] - 0.001f, pos[0]);
-}
-static inline bool kepoInRoom(const f32* rect, f32 x, f32 y) {
-    return x >= rect[0] && y >= rect[1] && x < rect[2] && y < rect[3];
-}
+static inline f32 kepoMaxD(f32 a, f32 b) { f32 d = a - b; return d >= 0.0f ? a : b; }
+static inline f32 kepoMinD(f32 a, f32 b) { f32 d = a - b; return d >= 0.0f ? b : a; }
+static inline f32 kepoMaxI(f32 a, f32 b) { f32 d = a - b; if (d >= 0.0f) d = a; else d = b; return d; }
+static inline f32 kepoMinI(f32 a, f32 b) { f32 d = a - b; if (d >= 0.0f) d = b; else d = a; return d; }
+static inline void kepoSetMax(f32& v, f32 a) { v = a >= v ? a : v; }
+static inline void kepoSetMin(f32& v, f32 a) { v = a >= v ? v : a; }
 extern "C" void fn_80218CF4(u8* self) {
     f32 pos[3];
 
