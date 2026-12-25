@@ -349,7 +349,6 @@ static inline void ipotDropRupees(char* p) {
         }
     }
 }
-#define ipotDrop2 ipotDropRupees
 // Sets the 3x3 tiles around the pot on fire.
 static inline void ipotBurn(char* p) {
     JGeometry::TVec2<f32> center;
