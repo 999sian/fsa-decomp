@@ -1016,8 +1016,8 @@ extern "C" void fn_80198828(u8* this_) {
         *(s32*)(this_ + 0x24c) = *(s32*)(this_ + 0x24c) - 1;
         if (*(s32*)(this_ + 0x234) != 0) break;
         *(u8*)(this_ + 0x268) = 1;
-        *(s32*)(this_ + 0x254) = tbl->td0[*(s32*)(this_ + 0x244)];
-        *(s32*)(this_ + 0x234) = tbl->te8[*(s32*)(this_ + 0x244)];
+        *(s32*)(this_ + 0x254) = sRaiseFrames[*(s32*)(this_ + 0x244)];
+        *(s32*)(this_ + 0x234) = sRaiseDelays[*(s32*)(this_ + 0x244)];
         *(s32*)(this_ + 0x244) = *(s32*)(this_ + 0x244) + 1;
         if (*(s32*)(this_ + 0x244) < 2) break;
         *(s32*)(this_ + 0x244) = 0;
