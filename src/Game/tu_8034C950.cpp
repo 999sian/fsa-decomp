@@ -227,7 +227,6 @@ static inline void Rck2_SpawnStored(Rck2State* p) {
     }
 }
 
-#pragma fp_contract on
 extern "C" void fn_8034CEB0(Rck2State* p) {
     s32 handle;
     u8* mgr;
