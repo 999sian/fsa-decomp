@@ -149,6 +149,21 @@ static inline void Tu80390818_release2(s32 id) {
     }
 }
 
+static inline void Tu80390818_releaseAll(Tu80390818* t) {
+    for (s32 i = 0; i < 4; i++) {
+        s32 id = t->m48->m180[i];
+        if (id >= 0) {
+            Tu80390818_release2(id);
+            t->m48->m180[i] = -1;
+        }
+        id = t->m4C->m180[i];
+        if (id >= 0) {
+            Tu80390818_release2(id);
+            t->m4C->m180[i] = -1;
+        }
+    }
+}
+
 static inline s32 Tu80390818_getHandle(Tu80390818_Sub* s, s32 i) {
     return s->m180[i];
 }
