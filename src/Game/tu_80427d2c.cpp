@@ -1040,6 +1040,8 @@ extern "C" s32 fn_80429400() {
     return 0;
 }
 
+/* Opens a THP movie: reads and checks its header, then its video and audio component info,
+   and resets the player to stopped at full volume. Returns 1 on success. */
 extern "C" u8 THPPlayerOpen(void* fileName, u8 onMemory) {
     s32 offset;
     s32 i;
@@ -1077,7 +1079,7 @@ extern "C" u8 THPPlayerOpen(void* fileName, u8 onMemory) {
     ActivePlayer.audioExist = 0;
     for (i = 0; i < ActivePlayer.compInfo.numComponents; i++) {
         switch (ActivePlayer.compInfo.frameComp[i]) {
-        case 0:
+        case 0: /* video */
             if (DVDReadPrio(&ActivePlayer.fileInfo, WorkBuffer, 0x20, offset, 2) < 0) {
                 DVDClose(&ActivePlayer.fileInfo);
                 return 0;
@@ -1085,7 +1087,7 @@ extern "C" u8 THPPlayerOpen(void* fileName, u8 onMemory) {
             memcpy(&ActivePlayer.videoInfo, WorkBuffer, sizeof(ActivePlayer.videoInfo));
             offset += sizeof(ActivePlayer.videoInfo);
             break;
-        case 1:
+        case 1: /* audio */
             if (DVDReadPrio(&ActivePlayer.fileInfo, WorkBuffer, 0x20, offset, 2) < 0) {
                 DVDClose(&ActivePlayer.fileInfo);
                 return 0;
