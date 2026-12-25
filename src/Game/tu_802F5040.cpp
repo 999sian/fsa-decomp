@@ -1367,8 +1367,8 @@ extern "C" void fn_802F86CC(Tu802F5040Tbl* base, void* elem, s32 a, s32 frame, v
     s32 start = header[2] | (header[3]<<8);
     s32 count = ((header[4] | (header[5]<<8))-start)/6;
     DrawRec record;
-    s32 lastPriority = -1;
     s32 lastPalette = -1;
+    s32 lastPriority = -1;
     fn_802F5570(((u8*)base),((f32*)elem),((u8*)ptr),origin,&resolved,matrix,(u8*)&record);
     f32 depth;
     if (resolved) {
@@ -1380,7 +1380,7 @@ extern "C" void fn_802F86CC(Tu802F5040Tbl* base, void* elem, s32 a, s32 frame, v
     s32 offsetY=4.0f*(1.0f-scaleY);
     s32 offsetX=4.0f*(1.0f-scaleX);
     s32 index = count-1;
-    source = (u8*)a + (start + index*6);
+    source = (u8*)(a + (start + index*6));
     for (;index>=0;index--,source-=6) {
         object.y=source[0];
         object.affine=source[1]&3;
@@ -1903,7 +1903,6 @@ extern "C" void fn_802FA3FC(void* mgr) {
     s32 col;
     u16 key;
     s32 j;
-    u8* ent;
     f32 ox;
     f32 oy;
     f32 ex;
@@ -1981,14 +1980,14 @@ extern "C" void fn_802FA3FC(void* mgr) {
                         for (col = 0; col < 16 && b * 16 + col < *(s32*)(p + 0x2380) / 2; col++) {
                             key = map[((a * 2 + b) * 16 + row) * 16 + col];
                             px = tileSize * (f32)(b * 16 + col) + ox;
-                            ent = cur;
+                            u8* ent = cur;
                             for (j = 0; j < cnt; j++, ent += 0x28) {
                                 if (*(u16*)ent != key) {
                                     continue;
                                 }
                                 ex = px + *(f32*)(ent + 0xc);
                                 ey = py + *(f32*)(ent + 0x10);
-                                alpha = (u8)((f32)ent[0xb] * k);
+                                alpha = DecalAlpha802F(ent, k);
                                 if (c == 0x62) {
                                     if (*(f32*)(ent + 0xc) < 8.0f) {
                                         ex += 3.0f;
@@ -2226,7 +2225,7 @@ extern "C" void fn_802FAC10(u8* self, s32 plane, s32 scrollX, s32 scrollY, s32 p
 extern "C" void fn_8013B414(void*, void*, s32);
 extern "C" void fn_8013B004(void*, const GXColor*);
 extern "C" void* fn_8022BCD4(s32);
-extern "C" s32* fn_8030B1E8(void*, s32, s32, u16);
+extern "C" s32* fn_8030B1E8(void*, u8, u8, u16);
 extern "C" void fn_8030275C(u8*, s32, u8, u8);
 extern "C" void fn_803022C4(u8*, s32, u8, u8);
 extern "C" GXColor lbl_805414EC;
