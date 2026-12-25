@@ -2384,8 +2384,8 @@ extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData,
 extern "C" u32 lbl_8046F9F0[];
 extern "C" f32 lbl_80541598;
 static inline void bgEmitQuad(JGeometry::TVec3<f32>* pos, int px, int py, u16 tile) {
-    f32 tx=(pos->x+(f32)(px*8))*0.0078125f;
-    f32 ty=(pos->y+(f32)(py*8))*0.0078125f;
+    f32 tx=(pos->x+(f32)(px*8))/128.0f;
+    f32 ty=(pos->y+(f32)(py*8))/128.0f;
     u16 flags=tile&0xfff;
     u16 vertex=py*65+px;
     u16 b=vertex+1;
