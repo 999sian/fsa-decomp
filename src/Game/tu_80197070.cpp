@@ -596,8 +596,6 @@ struct ScenePositions_8019 {
     JGeometry::TVec3<f32> start[4];
     JGeometry::TVec3<f32> shown[4];
 };
-// Eight animation frames per direction.
-#define FrameOf(dir, step) ((step) + (dir) * 8)
 extern "C" {
 extern "C" f32* fn_801544DC(u8* a);
 extern "C" f32 fn_801544E4(s16 a);
