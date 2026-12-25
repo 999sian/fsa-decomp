@@ -124,10 +124,9 @@ void __OSInterruptInit()
 	__OSSetExceptionHandler(4, ExternalInterruptHandler);
 }
 
-/**
- * @note Address: 0x800EED28
- * @note Size: 0x2D8
- */
+// Writes the hardware mask register of the interrupt group holding mask's first interrupt (MEM, DSP,
+// AI, EXI 0-2 or PI) so that only the interrupts not masked in `current` are enabled, and returns
+// mask without that group's bits.
 static u32 SetInterruptMask(OSInterruptMask mask, OSInterruptMask current)
 {
 	u32 reg;
