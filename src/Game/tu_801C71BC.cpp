@@ -623,7 +623,7 @@ extern "C" void fn_801C7F98(char* tender) {
     }
 }
 
-extern "C" void fn_801C887C(char*);
+extern "C" void Tender_StepOffUnstandableNode(char*);
 extern "C" void fn_800FE2E4(void*, void*, s32);
 extern "C" f32 lbl_8053EF00;
 static inline f32 tndrRandom() {
@@ -632,7 +632,7 @@ static inline f32 tndrRandom() {
 
 // Picks the rail node the tender goes on from: the nearest one in its room, then possibly a neighbour of it.
 // - At a room boundary (option 0x100), one of the two neighbours at random, preferring one in the tender's room.
-// - In a room seen from the side, fn_801C887C moves off a node that can't be stood on.
+// - In a room seen from the side, Tender_StepOffUnstandableNode moves off a node that can't be stood on.
 // - Elsewhere, 4 times in 10, a random neighbour if it's in this room and the way to it is clear.
 // Looking up a neighbour steps the rail's current node and then puts it back.
 extern "C" void fn_801C844C(char* tender) {
@@ -688,7 +688,7 @@ extern "C" void fn_801C844C(char* tender) {
     // Byte 0x131df + room: the room is seen from the side.
     u8 (*roomManager)[0x10000] = (u8 (*)[0x10000])GetAreaManager();
     if (roomManager[1][room + 0x31df]) {
-        fn_801C887C(tender);
+        Tender_StepOffUnstandableNode(tender);
         return;
     }
     JMARandFast* rnd = (JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4);
@@ -730,7 +730,7 @@ extern "C" void fn_801C844C(char* tender) {
 }
 
 #pragma opt_lifetimes off
-extern "C" void fn_801C887C(char* this_) {
+extern "C" void Tender_StepOffUnstandableNode(char* this_) {
     const JGeometry::TVec3f& v28 = Rail_GetNodePos(GetCurrentSlotPtr(this_ + 0x358), 0xff);
     u8 ba;
     u8 b9;
