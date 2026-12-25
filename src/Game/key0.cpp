@@ -785,9 +785,11 @@ static inline void key0LinkPosKey(const Key0Pt& pos, const Key0Pt& key, u32 pack
 }
 
 static inline void key0LinkHereB(char* p) {
-    u32 packed = (*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29);
-    packed = (packed & ~0x1f000000) | ((*(u32*)(p + 0x280) << 24) & 0x1f000000);
-    packed = (packed & ~0xff) | (*(u32*)(p + 4) & 0xff);
+    u32 player = *(u32*)(p + 0x23c);
+    u32 flag = *(u8*)(p + 0x2b5);
+    u32 type = *(u32*)(p + 0x280);
+    u32 room = *(u32*)(p + 4);
+    u32 packed = (player << 30) | (flag << 29) | ((type & 0x1f) << 24) | (room & 0xff);
     if (!fn_802DCD0C(GetAreaManager())) {
         u32 x18 = *(u32*)((u8*)GetAreaManager() + 0x18);
         packed |= ((x18 & 0xff) << 8) | ((*(u32*)((u8*)GetAreaManager() + 0x14) & 0xff) << 16);
