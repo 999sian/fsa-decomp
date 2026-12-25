@@ -185,11 +185,11 @@ int J3DMtxBuffer::createBumpMtxArray(J3DModelData* data, u32 viewNum)
 				}
 			}
 		}
-		u16 j;
+		u32 materialNum;
 		for (int i = 0; i < 2; i++) {
 			u32 offset      = 0;
-			u32 materialNum = data->getMaterialNum();
-			for (j = 0; j < materialNum; j++) {
+			materialNum     = data->mMaterialTable.mMaterialNum;
+			for (u16 j = 0; j < materialNum; j++) {
 				if (data->getMaterialNodePointer(j)->getNBTScale()->mHasScale == 1) {
 					for (int k = 0; k < viewNum; k++) {
 						mBumpMatrices[i][offset][k] = new (0x20) Mtx33[data->getDrawMtxNum()];
@@ -337,6 +337,11 @@ void J3DMtxBuffer::calcWeightEnvelopeMtx()
 	}
 }
 
+static inline Mtx* getWeightDrawMtx(J3DMtxBuffer* buf, u16 idx)
+{
+	return &buf->mDrawMatrices[1][buf->mCurrentViewNumber][idx + buf->mJointTree->getDrawFullWgtMtxNum()];
+}
+
 /**
  * @note Address: 0x8008902C
  * @note Size: 0x304
@@ -366,9 +371,7 @@ void J3DMtxBuffer::calcDrawMtx(u32 p1, const Vec& vec, const Mtx& mtx)
 		mtxNum = mJointTree->getDrawFullWgtMtxNum();
 		for (u16 i = 0; i < mtxNum; i++) {
 			const u16 idx = i;
-			Mtx* src = &mWeightEnvelopeMatrices[idx];
-			int n = idx + mJointTree->getDrawFullWgtMtxNum();
-			PSMTXCopy(*src, mDrawMatrices[1][mCurrentViewNumber][n]);
+			PSMTXCopy(getWeightAnmMtx(idx), mDrawMatrices[1][mCurrentViewNumber][(int)(idx + mJointTree->getDrawFullWgtMtxNum())]);
 		}
 	} break;
 
