@@ -1621,19 +1621,17 @@ extern const f32 lbl_80543D28;
 static inline void menuInitCorner(J2DPicture* picture, const u32 corner, const JUtility::TColor color) {
     picture->mCornerColors[corner].setRGBA(color);
 }
-// Loads a texture from the shared archive and makes a picture of it.
-static inline J2DPicture* menuNewPicture(const char* name) {
-    const ResTIMG* image = (const ResTIMG*)GetSharedArchiveResource('TIMG', name);
-    return new J2DPicture(image);
-}
-// Makes an empty pane state.
-static inline u8* menuNewPaneState() {
-    u8* state = (u8*)__nw__FUl(0x2c);
-    if (state) {
-        *(void**)state = lbl_804AF86C;
-    }
-    return state;
-}
+// The menu's parts, each built by its own constructor function.
+template <u32 Size, void (*Construct)(void*)>
+struct MenuPart {
+    u8 data[Size];
+    MenuPart() { Construct(this); }
+};
+struct MenuPaneState {
+    void* vtable;
+    u8 data[0x28];
+    MenuPaneState() { vtable = lbl_804AF86C; }
+};
 #pragma opt_strength_reduction off
 extern "C" void* fn_8043F504(u8* self) {
     const char* const names = (const char*)lbl_8048F710;
@@ -1742,23 +1740,11 @@ extern "C" void* fn_8043F504(u8* self) {
     *(u32*)(self + 0xfc) = 0;
     *(u32*)(self + 0xe8) = 0;
     *(u32*)(self + 0x100) = 0;
-    p = (u8*)__nw__FUl(0x118);
-    if (p) {
-        __ct__9J2DScreenFv(p);
-    }
-    *(u8**)(self + 0x4) = p;
+    *(J2DScreen**)(self + 0x4) = new J2DScreen();
     setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(self + 0x4), (names + 0x230), 0x1100000, *(void**)(lbl_80529DEC + 0x20));
-    p = (u8*)__nw__FUl(0x118);
-    if (p) {
-        __ct__9J2DScreenFv(p);
-    }
-    *(u8**)(self + 0x8) = p;
+    *(J2DScreen**)(self + 0x8) = new J2DScreen();
     setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(self + 0x8), (names + 0x248), 0x1100000, *(void**)(lbl_80529DEC + 0x20));
-    p = (u8*)__nw__FUl(0x118);
-    if (p) {
-        __ct__9J2DScreenFv(p);
-    }
-    *(u8**)(self + 0xc) = p;
+    *(J2DScreen**)(self + 0xc) = new J2DScreen();
     setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(self + 0xc), (names + 0x25c), 0x1100000, *(void**)(lbl_80529DEC + 0x20));
     (*(J2DScreen**)(self + 0xc))->search(0x546d3032ULL)->hide();
     (*(J2DScreen**)(self + 0xc))->search(0x546d3031ULL)->hide();
@@ -1797,8 +1783,7 @@ extern "C" void* fn_8043F504(u8* self) {
     PaneState_Init(*(void**)(self + 0x6c), (*(J2DScreen**)(self + 0x4))->search(0x506d6d7470ULL));
     {
         JUtility::TColor black(0u), white(0u);
-        J2DPicture* pane = *(J2DPicture**)(*(u8**)(self + 0x6c) + 4);
-        pane->setBlackWhite(black, white);
+        (*(J2DPicture**)(*(u8**)(self + 0x6c) + 4))->setBlackWhite(black, white);
     }
     p = (u8*)__nw__FUl(0x2c); if (p) *(void**)p = lbl_804AF86C; *(u8**)(self + 0x70) = p;
     PaneState_Init(*(void**)(self + 0x70), (*(J2DScreen**)(self + 0x4))->search(0x546d6d743031ULL));
@@ -1806,7 +1791,7 @@ extern "C" void* fn_8043F504(u8* self) {
     PaneState_Init(*(void**)(self + 0x74), (*(J2DScreen**)(self + 0x4))->search(0x546d6d743032ULL));
     *(u16*)(self + 0x104) = 0; self[0x10b] = 0; self[0x10c] = 0; self[0x78] = 0;
     slot = self;
-    for (i = 0; i < 12; i++, slot += 4) PaneState_MoveFromCenter(*(void**)(slot + 0x40), lbl_80543C88, lbl_80543CC4);
+    for (s32 j = 0; j < 12; j++, slot += 4) PaneState_MoveFromCenter(*(void**)(slot + 0x40), lbl_80543C88, lbl_80543CC4);
     image = (const ResTIMG*)GetSharedArchiveResource('TIMG', (names + 0x26c));
     *(J2DPicture**)(self + 0x258) = new J2DPicture(image);
     image = (const ResTIMG*)GetSharedArchiveResource('TIMG', (names + 0x280));
