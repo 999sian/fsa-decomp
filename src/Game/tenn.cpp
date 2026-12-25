@@ -690,9 +690,10 @@ static inline u8 tennShowMessage(s32 player, s32 msg, JGeometry::TVec3<f32> pos,
 }
 
 static inline void tennServeBall(Tenn* p) {
+    Tenn* o;
     s32 id = TENN(0x320);
     if (id >= 0) {
-        Tenn* o = (Tenn*)ActorPool_GetByHandle(GetActorPool(), id);
+        o = (Tenn*)ActorPool_GetByHandle(GetActorPool(), id);
         if (o != 0) {
             tennLaunchBall(p, o);
         }
