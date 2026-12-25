@@ -1048,6 +1048,7 @@ extern "C" void fn_8026F1C4(u8* p);
 extern "C" void fn_8026F000(u8* p);
 static inline void setHitAt_8026C350(u8* p, s32 off) { p[*(s32*)(p + 0x1c) + off] = 1; }
 static inline bool isOtherPlayer_8026C350(u8* o, s32 no) { return no != *(s32*)(o + 4); }
+static inline s32 playerNo_8026C350(u8* o) { return *(s32*)(o + 4); }
 static inline BOOL canGrab_8026C350(u8* p) {
     void* o = *(void**)(p + 4);
     return (!fn_8025F448(o) && *(f32*)((u8*)o + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) ||
@@ -1287,7 +1288,7 @@ extern "C" void fn_8026C350(u8* p, u16 param) {
     case 0x4C: case 0x4D: case 0x4E: case 0x4F:
         if ((fn_802486A0(*(void**)(p + 4)) != 4 && ((bool)(lbl_8053AAF8[0x82] & (u8)(1 << *(s32*)(*(u8**)(p + 4) + 4))) == true)) ||
             (fn_802486A0(*(void**)(p + 4)) == 4 && fn_80248778(*(void**)(p + 4)) == fn_80240888(*(void**)(p + 4)))) {
-            if ((int)k - 0x4c != *(s32*)(*(u8**)(p + 4) + 4) && !fn_80270A8C(*(void**)(p + 4)) &&
+            if (isOtherPlayer_8026C350(*(u8**)(p + 4), k - 0x4c) && !fn_80270A8C(*(void**)(p + 4)) &&
                 !fn_80241230(*(void**)(p + 4)) && fn_802413F0(*(void**)(p + 4)) &&
                 !(*(f32*)(*(u8**)(p + 4) + 0x10) > lbl_80540254) && !Player_GetField_0xce8(*(void**)(p + 4)) && *(s32*)(p + 0xb0) <= 1)
                 setHitAt_8026C350(p, 0x68);
