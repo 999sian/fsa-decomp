@@ -648,7 +648,7 @@ extern "C" void fn_80187530(char* this_) {
             *(s32*)(this_ + 0x234) = table[*(s32*)(this_ + 0x26c)];
         }
         if (*(s32*)(this_ + 0x274) >= 0) {
-            o = fn_8015445C(*(s32*)(this_ + 0x274));
+            char* o = fn_8015445C(*(s32*)(this_ + 0x274));
             *(s32*)(this_ + 0x278) = 1;
             if (o != 0) {
                 fn_801546D0(&save, this_ + 0xc);
