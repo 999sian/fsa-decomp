@@ -181,7 +181,26 @@ extern "C" s32 RandomInt(s32 n);
 extern char* lbl_8053AAF8;
 extern const u8 lbl_8053F8C8[4];
 
+// Removes v from the first `count` entries of pool; returns whether it was there.
+static inline bool tu80207548_removeFromPool(s32* pool, s32 count, s32 v) {
+    bool found = false;
+    s32* q = pool;
+    if (count > 0) {
+        for (s32 j = 0; j < count; j++, q++) {
+            if (!found) {
+                if (v == *q) {
+                    found = true;
+                }
+            } else {
+                q[-1] = *q;
+            }
+        }
+    }
+    return found;
+}
+
 extern "C" void fn_80207830(char* p, u16 idx, s32 a, s32 b, f32* pos, s32 c) {
+    s32 one;
     Layout_80207548* lo = (Layout_80207548*)(p + idx * 0x24);
     if (lo->entries[0].m04 != 0) {
         return;
@@ -200,11 +219,11 @@ extern "C" void fn_80207830(char* p, u16 idx, s32 a, s32 b, f32* pos, s32 c) {
     Layout_80207548* o = (Layout_80207548*)p;
     bool noneSet;
     s32 i, j, remaining, n, v;
-    u8 flag;
     s32* q;
+    bool flag;
+    one = n = 1;
     s32 pool[4];
-    flag = true;
-    noneSet = true;
+    flag = noneSet = true;
     for (i = 0; i < 4; i++) {
         if (i != idx) {
             if (o->entries[i].m04 != 0) {
@@ -217,7 +236,7 @@ extern "C" void fn_80207830(char* p, u16 idx, s32 a, s32 b, f32* pos, s32 c) {
     if (noneSet) {
         *(u8*)(p + 0x2aa) = lbl_8053F8C8[Game_CountActivePlayers(lbl_8053AAF8) - 1];
     } else if (flag && *(u8*)(p + 0x2aa) != 0) {
-        *(u8*)(p + 0x2a8) = n = 1;
+        *(u8*)(p + 0x2a8) = one;
         switch (Game_CountActivePlayers(lbl_8053AAF8)) {
         case 3:
             n = 2;
