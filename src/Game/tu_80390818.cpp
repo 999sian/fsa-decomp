@@ -155,6 +155,43 @@ static inline s32 Tu80390818_getHandle(Tu80390818_Sub* s, s32 i) {
 static inline void Tu80390818_clearHandle(Tu80390818_Sub* s, s32 i) {
     s->m180[i] = -1;
 }
+static inline u8 Tu80390818_mA(Tu80390818_Game* g) {
+    return g->mode == 7 || g->mode == 8 || g->mode == 9 || g->mode == 0x16 || g->mode == 10 || g->mode == 11;
+}
+static inline u8 Tu80390818_mB(Tu80390818_Game* g) {
+    return g->mode == 7 || g->mode == 8 || g->mode == 9 || g->mode == 0x16 || g->mode == 10 || g->mode == 11 || g->mode == 12;
+}
+static inline bool Tu80390818_s1() {
+    Tu80390818_Game* g = lbl_8053AAF8;
+    if (g->b7F) {
+        return Tu80390818_mA(g);
+    }
+    return Tu80390818_mB(g);
+}
+static inline bool Tu80390818_s2() {
+    return lbl_8053AAF8->b7F ? Tu80390818_mA(lbl_8053AAF8) : Tu80390818_mB(lbl_8053AAF8);
+}
+static inline bool Tu80390818_s3() {
+    bool r;
+    if (lbl_8053AAF8->b7F) {
+        r = Tu80390818_mA(lbl_8053AAF8);
+    } else {
+        r = Tu80390818_mB(lbl_8053AAF8);
+    }
+    return r;
+}
+static inline bool Tu80390818_s4(Tu80390818_Game* g) {
+    if (g->b7F) {
+        return (u8)(g->mode == 7 || g->mode == 8 || g->mode == 9 || g->mode == 0x16 || g->mode == 10 || g->mode == 11);
+    }
+    return (u8)(g->mode == 7 || g->mode == 8 || g->mode == 9 || g->mode == 0x16 || g->mode == 10 || g->mode == 11 || g->mode == 12);
+}
+static inline u8 Tu80390818_s5(Tu80390818_Game* g) {
+    if (g->b7F) {
+        return Tu80390818_mA(g) != 0;
+    }
+    return Tu80390818_mB(g) != 0;
+}
 static inline s32 Tu80390818_isFree(s32 id) {
     if (Tu80390818_isShared() == true) {
         u8* a = Tu80390818_getActor(id);
