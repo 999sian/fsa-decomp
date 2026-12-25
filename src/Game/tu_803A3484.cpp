@@ -522,67 +522,69 @@ struct TSysObj {
     virtual void m7();
 };
 #pragma opt_common_subs off
-extern "C" u8* TitleScreen_dtor(u8* p, s16 n) {
-    if (p != NULL) {
-        *(void**)p = lbl_804AF820;
+// Title screen destructor: releases its four models, stops its sound, deletes its particle emitters,
+// its heap, its J2D screen, animation and pictures, then releases the archive and clears gTitleScreen.
+extern "C" u8* TitleScreen_dtor(u8* titleScreen, s16 deleteSelf) {
+    if (titleScreen != NULL) {
+        *(void**)titleScreen = lbl_804AF820;
         getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 0x8));
         for (s32 i = 0; i < 4; i++) {
-            TSlotObj* obj = *(TSlotObj**)(p + i * 0x1c + 0xa8);
-            if (obj != NULL) {
-                if (obj != NULL) {
-                    obj->m10(1);
+            TSlotObj* model = *(TSlotObj**)(titleScreen + i * 0x1c + 0xa8);
+            if (model != NULL) {
+                if (model != NULL) {
+                    model->m10(1);
                 }
             }
         }
-        if (*(s16*)(p + 0x6c) != 0) {
-            fn_80427D94(*(void**)(p + 0x48));
-            *(s16*)(p + 0x6c) = 0;
+        if (*(s16*)(titleScreen + 0x6c) != 0) {
+            fn_80427D94(*(void**)(titleScreen + 0x48));
+            *(s16*)(titleScreen + 0x6c) = 0;
         }
         for (s32 i = 0; i < 3; i++) {
-            if (*(void**)(p + 0x28 + i * 4) != NULL) {
-                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)GetParticleSystem() + 0xc), *(void**)(p + 0x28 + i * 4));
-                *(void**)(p + 0x28 + i * 4) = NULL;
+            if (*(void**)(titleScreen + 0x28 + i * 4) != NULL) {
+                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)GetParticleSystem() + 0xc), *(void**)(titleScreen + 0x28 + i * 4));
+                *(void**)(titleScreen + 0x28 + i * 4) = NULL;
             }
         }
         for (s32 i = 0; i < 4; i++) {
-            if (*(void**)(p + 0x34 + i * 4) != NULL) {
-                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)GetParticleSystem() + 0xc), *(void**)(p + 0x34 + i * 4));
-                *(void**)(p + 0x34 + i * 4) = NULL;
+            if (*(void**)(titleScreen + 0x34 + i * 4) != NULL) {
+                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)GetParticleSystem() + 0xc), *(void**)(titleScreen + 0x34 + i * 4));
+                *(void**)(titleScreen + 0x34 + i * 4) = NULL;
             }
         }
-        if (*(void**)(p + 0x44) != NULL) {
-            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)GetParticleSystem() + 0xc), *(void**)(p + 0x44));
-            *(void**)(p + 0x44) = NULL;
+        if (*(void**)(titleScreen + 0x44) != NULL) {
+            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)GetParticleSystem() + 0xc), *(void**)(titleScreen + 0x44));
+            *(void**)(titleScreen + 0x44) = NULL;
         }
         forceDeleteAllEmitter__17JPAEmitterManagerFv(*(void**)((u8*)GetParticleSystem() + 0xc));
-        destroy__7JKRHeapFv(*(void**)(p + 0x100));
-        delete *(TDelObj**)(p + 0x4);
-        *(void**)(p + 0x4) = NULL;
-        delete *(TDelObj**)(p + 0x24);
-        *(void**)(p + 0x24) = NULL;
-        delete *(TDelObj**)(p + 0x8);
-        *(void**)(p + 0x8) = NULL;
-        delete *(TDelObj**)(p + 0x48);
-        *(void**)(p + 0x48) = NULL;
-        delete *(TDelObj**)(p + 0xc);
-        *(void**)(p + 0xc) = NULL;
-        delete *(TDelObj**)(p + 0x10);
-        *(void**)(p + 0x10) = NULL;
-        delete *(TDelObj**)(p + 0x14);
-        *(void**)(p + 0x14) = NULL;
-        delete *(TDelObj**)(p + 0x18);
-        *(void**)(p + 0x18) = NULL;
-        delete *(TDelObj**)(p + 0x1c);
-        *(void**)(p + 0x1c) = NULL;
-        delete *(TDelObj**)(p + 0x20);
-        *(void**)(p + 0x20) = NULL;
+        destroy__7JKRHeapFv(*(void**)(titleScreen + 0x100));
+        delete *(TDelObj**)(titleScreen + 0x4);   // J2DScreen
+        *(void**)(titleScreen + 0x4) = NULL;
+        delete *(TDelObj**)(titleScreen + 0x24);  // screen animation
+        *(void**)(titleScreen + 0x24) = NULL;
+        delete *(TDelObj**)(titleScreen + 0x8);   // J2DPictures from here on
+        *(void**)(titleScreen + 0x8) = NULL;
+        delete *(TDelObj**)(titleScreen + 0x48);
+        *(void**)(titleScreen + 0x48) = NULL;
+        delete *(TDelObj**)(titleScreen + 0xc);
+        *(void**)(titleScreen + 0xc) = NULL;
+        delete *(TDelObj**)(titleScreen + 0x10);
+        *(void**)(titleScreen + 0x10) = NULL;
+        delete *(TDelObj**)(titleScreen + 0x14);
+        *(void**)(titleScreen + 0x14) = NULL;
+        delete *(TDelObj**)(titleScreen + 0x18);
+        *(void**)(titleScreen + 0x18) = NULL;
+        delete *(TDelObj**)(titleScreen + 0x1c);
+        *(void**)(titleScreen + 0x1c) = NULL;
+        delete *(TDelObj**)(titleScreen + 0x20);
+        *(void**)(titleScreen + 0x20) = NULL;
         (*(TSysObj**)(lbl_80529DEC + 0x24))->m7();
         gTitleScreen = NULL;
-        if (n > 0) {
-            operator delete(p);
+        if (deleteSelf > 0) {
+            operator delete(titleScreen);
         }
     }
-    return p;
+    return titleScreen;
 }
 #pragma opt_common_subs reset
 extern "C" u32 lbl_804AF7D8[][3];
