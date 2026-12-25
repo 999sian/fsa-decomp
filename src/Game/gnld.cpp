@@ -378,11 +378,10 @@ extern "C" void fn_80329640(u8* this_) {
      if((*(s32*)(p+0xe4))!=1 || (*(s32*)(p+0xe8))==0)break;
    }
    if(!((*(s32*)(p+0xe4))==1 && (*(s32*)(p+0xe8))>0) && !fn_801F305C(p))break;
-   zero=lbl_80541D10;
    probe=(*(JGeometry::TVec3<f32>*)(p+0xc));
    probe.x+=8.0f;probe.y+=12.0f;angle=0;
    (*(s32*)(p+0xd8))=20;(*(s32*)(p+0xdc))=20;
-   *(f32*)(p+0x44)=*(f32*)(p+0x40)=*(f32*)(p+0x3c)=zero;(*(f32*)(p+0x248))=2.0f;
+   gnldClearVelocity((JGeometry::TVec3<f32>*)(p+0x3c));(*(f32*)(p+0x248))=2.0f;
    if((*(s32*)(p+0x238))==0){
      (*(s32*)(p+0x238))++;(*(s32*)(p+0x234))=500;
      ((GnldVBase*)p)->v10(0xff,1);
