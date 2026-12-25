@@ -15,7 +15,7 @@ extern "C" s8 lbl_8053AD63;
 extern "C" const s32 lbl_80474ED0[4] = {0, 1, 0, 2}; // walk frames
 extern "C" const s32 lbl_80474EE0[4] = {0x391, 0x38b, 0x388, 0x38e}; // sprite per member
 extern "C" const s32 lbl_80474EF0[4] = {3, 1, 0, 2}; // direction per member
-extern const s32 lbl_80474F00[4] = {0x51d, 0x520, 0x523, 0x524};
+extern const s32 sFormationMemberMessages[4] = {0x51d, 0x520, 0x523, 0x524};
 extern const s32 lbl_80474F10[4] = {0x506, 0x505, 0x504, 0x503};
 extern const s32 lbl_80474F20[4] = {0, 1, 2, 3};
 extern const s32 lbl_80474F30[4] = {2, 0, 1, 3};
@@ -820,7 +820,7 @@ extern "C" void fn_803717CC(char* self)
 }
 extern const f32 lbl_80542E40;
 extern const f32 lbl_80542DE4;
-extern const s32 lbl_80474F00[];
+extern const s32 sFormationMemberMessages[];
 extern "C" void Formation_FacePlayersAndTalk(void* self_) {
     char* self=(char*)self_;
     char* tp;
@@ -876,7 +876,7 @@ extern "C" void Formation_FacePlayersAndTalk(void* self_) {
                 if(idx>=0 && fn_802300EC()) {
                     s32 room=*(s32*)(self+4);
                     pos=*pick;
-                    if(fn_8038BD08(idx,lbl_80474F00[j],room,&pos,0x22)) {
+                    if(fn_8038BD08(idx,sFormationMemberMessages[j],room,&pos,0x22)) {
                         *(s32*)(self+0x3a4)=idx;
                         *(u8*)(self+0x3a8)=1;
                         *(s32*)(self+0x3a0)=j;
