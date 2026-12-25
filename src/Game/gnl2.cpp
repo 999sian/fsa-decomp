@@ -141,15 +141,67 @@ extern const f32 lbl_805411E4;
 extern const f32 lbl_805411E8;
 extern const f32 lbl_805411EC;
 extern const f32 lbl_805411F0;
+struct Gnl2Actor {
+    u8 pad_0[4];
+    u32 mRoom;                           // 0x4
+    u8 pad_8[4];
+    JGeometry::TVec3<f32> mPos;          // 0xC
+    u8 pad_18[0x90 - 0x18];
+    u32 mParam;                          // 0x90
+    u8 pad_94[0x230 - 0x94];
+    s32 mState;                          // 0x230
+    s32 mTimer;                          // 0x234
+    s32 mLayout;                         // 0x238
+    s32 unk_23C;                         // 0x23C number of players (Game_CountActivePlayers)
+    s32 mFlagId;                         // 0x240
+    s32 unk_244;                         // 0x244 bit 7 of mParam
+    s32 mElapsed;                        // 0x248
+    JGeometry::TVec3<f32> mHome;         // 0x24C
+    JGeometry::TVec3<f32> mPointPos[4];  // 0x258
+    s32 mPointState[4];                  // 0x288
+    s32 mPointTimer[4];                  // 0x298
+    s32 mPointWait[4];                   // 0x2A8
+    u16 mLinkEffect[4];                  // 0x2B8
+    u8 mPointAlpha[4];                   // 0x2C0
+    s32 unk_2C4;                         // 0x2C4
+    void* mPointEmitter[4];              // 0x2C8
+    void* mLinkEmitter[4];               // 0x2D8
+    void* unk_2E8;                       // 0x2E8 layout 5's extra emitters (effects 0xc6, 0xc7)
+    void* unk_2EC;                       // 0x2EC
+    u8 pad_2F0[4];
+    u8 mAlpha;                           // 0x2F4
+};
+
+// Per layout: where the four points are, and the effect linking each to the next.
+static const f32 sPointX[6][4] = {
+    {0.0f, 64.0f, 0.0f, 64.0f}, {0.0f, -48.0f, 48.0f, 0.0f},  {0.0f, 32.0f, 64.0f, 96.0f},
+    {0.0f, 0.0f, 0.0f, 0.0f},   {0.0f, 48.0f, 112.0f, 160.0f}, {0.0f, 160.0f, 0.0f, 160.0f},
+};
+static const f32 sPointY[6][4] = {
+    {0.0f, 0.0f, 64.0f, 64.0f},  {0.0f, 48.0f, 48.0f, 96.0f}, {0.0f, 0.0f, 0.0f, 0.0f},
+    {0.0f, 32.0f, 64.0f, 96.0f}, {0.0f, 48.0f, 48.0f, 0.0f},  {0.0f, 0.0f, 96.0f, 96.0f},
+};
+static const f32 sLinkX[6][4] = {
+    {32.0f, 0.0f, 0.0f, -32.0f}, {-24.0f, 24.0f, -24.0f, 24.0f}, {16.0f, 16.0f, 16.0f, -16.0f},
+    {0.0f, 0.0f, 0.0f, 0.0f},    {24.0f, 32.0f, 24.0f, 0.0f},    {0.0f, 0.0f, 0.0f, 0.0f},
+};
+static const f32 sLinkY[6][4] = {
+    {0.0f, 32.0f, -32.0f, 0.0f}, {24.0f, 24.0f, -24.0f, -24.0f}, {0.0f, 0.0f, 0.0f, 0.0f},
+    {16.0f, 16.0f, 16.0f, 0.0f}, {24.0f, 0.0f, -24.0f, 0.0f},    {0.0f, 0.0f, 0.0f, 0.0f},
+};
+static const u16 sLinkEffect[6][4] = {
+    {0x10d, 0x10f, 0x10f, 0x10d}, {0x10c, 0x10b, 0x10b, 0x10c}, {0x10e, 0x10e, 0x10e, 0},
+    {0x110, 0x110, 0x110, 0},     {0x10b, 0x10d, 0x10c, 0},     {0x106, 0x107, 0x108, 0x109},
+};
+static const f32 sHitBox0[4][4][4] = {{{1.0f}}};
+static const f32 sHitBox0b[4][4][4] = {{{1.0f}}};
+static const f32 sHitBox1[4][3][4] = {{{1.0f}}};
+static const f32 sHitBox1b[4][3][4] = {{{1.0f}}};
+static const f32 sHitBox4[3][3][4] = {{{1.0f}}};
+static const f32 sHitBox4b[3][3][4] = {{{1.0f}}};
+static const f32 sCamOffset[6][2] = {{1.0f}};
 struct Gnl2Layout;
 extern const Gnl2Layout lbl_8046EA10;
-struct Gnl2BoxTbl {
-    u8 pad_0[0x1b0];
-    JGeometry::TBox2<f32> hit[4][4];
-    JGeometry::TBox2<f32> hit2[4][4];
-    u8 pad_3b0[0x650 - 0x3b0];
-    f32 off[6][2];
-};
 class Gnl2Self {
 public:
     virtual void vf08();
@@ -447,66 +499,6 @@ extern "C" s32 Game_CountActivePlayers(void* game);
 extern "C" void* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void* mgr, s32 id);
 extern "C" void* SpawnParticleEffect(u32 id, void* pos, u32 kind, s32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
-
-struct Gnl2Actor {
-    u8 pad_0[4];
-    u32 mRoom;                           // 0x4
-    u8 pad_8[4];
-    JGeometry::TVec3<f32> mPos;          // 0xC
-    u8 pad_18[0x90 - 0x18];
-    u32 mParam;                          // 0x90
-    u8 pad_94[0x230 - 0x94];
-    s32 mState;                          // 0x230
-    s32 mTimer;                          // 0x234
-    s32 mLayout;                         // 0x238
-    s32 unk_23C;                         // 0x23C number of players (Game_CountActivePlayers)
-    s32 mFlagId;                         // 0x240
-    s32 unk_244;                         // 0x244 bit 7 of mParam
-    s32 mElapsed;                        // 0x248
-    JGeometry::TVec3<f32> mHome;         // 0x24C
-    JGeometry::TVec3<f32> mPointPos[4];  // 0x258
-    s32 mPointState[4];                  // 0x288
-    s32 mPointTimer[4];                  // 0x298
-    s32 mPointWait[4];                   // 0x2A8
-    u16 mLinkEffect[4];                  // 0x2B8
-    u8 mPointAlpha[4];                   // 0x2C0
-    s32 unk_2C4;                         // 0x2C4
-    void* mPointEmitter[4];              // 0x2C8
-    void* mLinkEmitter[4];               // 0x2D8
-    void* unk_2E8;                       // 0x2E8 layout 5's extra emitters (effects 0xc6, 0xc7)
-    void* unk_2EC;                       // 0x2EC
-    u8 pad_2F0[4];
-    u8 mAlpha;                           // 0x2F4
-};
-
-// Per layout: where the four points are, and the effect linking each to the next.
-static const f32 sPointX[6][4] = {
-    {0.0f, 64.0f, 0.0f, 64.0f}, {0.0f, -48.0f, 48.0f, 0.0f},  {0.0f, 32.0f, 64.0f, 96.0f},
-    {0.0f, 0.0f, 0.0f, 0.0f},   {0.0f, 48.0f, 112.0f, 160.0f}, {0.0f, 160.0f, 0.0f, 160.0f},
-};
-static const f32 sPointY[6][4] = {
-    {0.0f, 0.0f, 64.0f, 64.0f},  {0.0f, 48.0f, 48.0f, 96.0f}, {0.0f, 0.0f, 0.0f, 0.0f},
-    {0.0f, 32.0f, 64.0f, 96.0f}, {0.0f, 48.0f, 48.0f, 0.0f},  {0.0f, 0.0f, 96.0f, 96.0f},
-};
-static const f32 sLinkX[6][4] = {
-    {32.0f, 0.0f, 0.0f, -32.0f}, {-24.0f, 24.0f, -24.0f, 24.0f}, {16.0f, 16.0f, 16.0f, -16.0f},
-    {0.0f, 0.0f, 0.0f, 0.0f},    {24.0f, 32.0f, 24.0f, 0.0f},    {0.0f, 0.0f, 0.0f, 0.0f},
-};
-static const f32 sLinkY[6][4] = {
-    {0.0f, 32.0f, -32.0f, 0.0f}, {24.0f, 24.0f, -24.0f, -24.0f}, {0.0f, 0.0f, 0.0f, 0.0f},
-    {16.0f, 16.0f, 16.0f, 0.0f}, {24.0f, 0.0f, -24.0f, 0.0f},    {0.0f, 0.0f, 0.0f, 0.0f},
-};
-static const u16 sLinkEffect[6][4] = {
-    {0x10d, 0x10f, 0x10f, 0x10d}, {0x10c, 0x10b, 0x10b, 0x10c}, {0x10e, 0x10e, 0x10e, 0},
-    {0x110, 0x110, 0x110, 0},     {0x10b, 0x10d, 0x10c, 0},     {0x106, 0x107, 0x108, 0x109},
-};
-static const f32 sHitBox0[4][4][4] = {{{1.0f}}};
-static const f32 sHitBox0b[4][4][4] = {{{1.0f}}};
-static const f32 sHitBox1[4][3][4] = {{{1.0f}}};
-static const f32 sHitBox1b[4][3][4] = {{{1.0f}}};
-static const f32 sHitBox4[3][3][4] = {{{1.0f}}};
-static const f32 sHitBox4b[3][3][4] = {{{1.0f}}};
-static const f32 sCamOffset[6][2] = {{1.0f}};
 
 // Sets up the point puzzle from its spawn parameter: layout (bits 0-4) and completion flag
 // (bits 22-26). Unless the flag is already set, it places the four points and their link
