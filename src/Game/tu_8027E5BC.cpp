@@ -15,6 +15,7 @@ static inline bool playerBoxContains(const JGeometry::TBox2f& b, const JGeometry
 #include "Game/PlayerWarp.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 #include "Game/PlayerFollow.h"
+#include "dolphin/pad.h"
 extern "C" JGeometry::TVec3<f32> lbl_8046BF38[];
 
 #define U8(p, o) (*(u8*)((char*)(p) + (o)))
@@ -276,7 +277,10 @@ keepTarget:
 }
 
 #pragma opt_propagation off
+// Updates the player's facing and 8-way direction: copied from the link target or set by area rules when
+// those apply, otherwise from the held D-pad (a diagonal keeps the facing if it's already one of its two).
 void fn_8027EB04(char* p) {
+    PlayerAreaTransition* player = (PlayerAreaTransition*)p;
     if (!fn_80241230() && !fn_802412A4(p) && !U8(p, 0x1214)) {
         if (Player_GetFormation(p) != 4 && Player_IsLinked(p)) {
             if (fn_8022D75C(Player_GetLinkTargetIndex(p))) {
@@ -284,64 +288,64 @@ void fn_8027EB04(char* p) {
             }
         }
         if (Player_GetFormation(p) == 3 && fn_80248970(p) >= 2) {
-            u32 base = S32(p, 0x3b4);
+            u32 room = S32(p, 0x3b4);
             u32 ofs = (u32)GetAreaManager();
             ofs += 0x10000;
             u8* addr=(u8*)ofs;
-            ofs=(u32)&addr[base];
+            ofs=(u32)&addr[room];
             if (*(u8*)(ofs + 0x31df) != 0) {
-                s32 v = lbl_8046C0B8[S32(p, 4)];
-                S32(p, 0x3dc) = v;
-                S32(p, 0x3e8) = v;
+                s32 dir = lbl_8046C0B8[player->mPlayerIndex];
+                player->mFacing = dir;
+                player->mDirection = dir;
             } else {
-                s32 v = lbl_8046C0C8[S32(p, 4)];
-                S32(p, 0x3dc) = v;
-                S32(p, 0x3e8) = v;
+                s32 dir = lbl_8046C0C8[player->mPlayerIndex];
+                player->mFacing = dir;
+                player->mDirection = dir;
             }
             return;
         }
         if (Player_IsLinked(p) && Player_GetFormation(p) != 5 && Player_GetFormation(p) != 4) {
-            S32(p, 0x3dc) = Player_GetFacingByIndex(Player_GetLinkTargetIndex(p));
-            S32(p, 0x3e8) = Player_GetDirectionByIndex(Player_GetLinkTargetIndex(p));
+            player->mFacing = Player_GetFacingByIndex(Player_GetLinkTargetIndex(p));
+            player->mDirection = Player_GetDirectionByIndex(Player_GetLinkTargetIndex(p));
             return;
         }
     }
-    if (Player_IsButtonHeld(p, 2) != 0) {
-        if (Player_IsButtonHeld(p, 8) != 0) {
-            if (S32(p, 0x3dc) != 0 && S32(p, 0x3dc) != 3) {
-                S32(p, 0x3dc) = 0;
+    if (Player_IsButtonHeld(p, PAD_BUTTON_RIGHT) != 0) {
+        if (Player_IsButtonHeld(p, PAD_BUTTON_UP) != 0) {
+            if (player->mFacing != PLAYER_FACING_RIGHT && player->mFacing != PLAYER_FACING_UP) {
+                player->mFacing = PLAYER_FACING_RIGHT;
             }
-            S32(p, 0x3e8) = 6;
-        } else if (Player_IsButtonHeld(p, 4) != 0) {
-            if (S32(p, 0x3dc) != 0 && S32(p, 0x3dc) != 2) {
-                S32(p, 0x3dc) = 0;
+            player->mDirection = PLAYER_DIR_UP_RIGHT;
+        } else if (Player_IsButtonHeld(p, PAD_BUTTON_DOWN) != 0) {
+            if (player->mFacing != PLAYER_FACING_RIGHT && player->mFacing != PLAYER_FACING_DOWN) {
+                player->mFacing = PLAYER_FACING_RIGHT;
             }
-            S32(p, 0x3e8) = 4;
+            player->mDirection = PLAYER_DIR_DOWN_RIGHT;
         } else {
-            S32(p, 0x3dc) = 0;
-            S32(p, 0x3e8) = 0;
+            player->mFacing = PLAYER_FACING_RIGHT;
+            player->mDirection = PLAYER_DIR_RIGHT;
         }
-    } else if (Player_IsButtonHeld(p, 1) != 0) {
-        if (Player_IsButtonHeld(p, 8) != 0) {
-            if (S32(p, 0x3dc) != 1 && S32(p, 0x3dc) != 3) {
-                S32(p, 0x3dc) = 1;
+    } else if (Player_IsButtonHeld(p, PAD_BUTTON_LEFT) != 0) {
+        if (Player_IsButtonHeld(p, PAD_BUTTON_UP) != 0) {
+            if (player->mFacing != PLAYER_FACING_LEFT && player->mFacing != PLAYER_FACING_UP) {
+                player->mFacing = PLAYER_FACING_LEFT;
             }
-            S32(p, 0x3e8) = 7;
-        } else if (Player_IsButtonHeld(p, 4) != 0) {
-            if (S32(p, 0x3dc) != 1 && S32(p, 0x3dc) != 2) {
-                S32(p, 0x3dc) = 1;
+            player->mDirection = PLAYER_DIR_UP_LEFT;
+        } else if (Player_IsButtonHeld(p, PAD_BUTTON_DOWN) != 0) {
+            if (player->mFacing != PLAYER_FACING_LEFT && player->mFacing != PLAYER_FACING_DOWN) {
+                player->mFacing = PLAYER_FACING_LEFT;
             }
-            S32(p, 0x3e8) = 5;
+            player->mDirection = PLAYER_DIR_DOWN_LEFT;
         } else {
-            S32(p, 0x3dc) = 1;
-            S32(p, 0x3e8) = 1;
+            player->mFacing = PLAYER_FACING_LEFT;
+            player->mDirection = PLAYER_DIR_LEFT;
         }
-    } else if (Player_IsButtonHeld(p, 8) != 0) {
-        S32(p, 0x3dc) = 3;
-        S32(p, 0x3e8) = 3;
-    } else if (Player_IsButtonHeld(p, 4) != 0) {
-        S32(p, 0x3dc) = 2;
-        S32(p, 0x3e8) = 2;
+    } else if (Player_IsButtonHeld(p, PAD_BUTTON_UP) != 0) {
+        player->mFacing = PLAYER_FACING_UP;
+        player->mDirection = PLAYER_DIR_UP;
+    } else if (Player_IsButtonHeld(p, PAD_BUTTON_DOWN) != 0) {
+        player->mFacing = PLAYER_FACING_DOWN;
+        player->mDirection = PLAYER_DIR_DOWN;
     }
 }
 #pragma opt_propagation reset
