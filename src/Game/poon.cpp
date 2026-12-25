@@ -104,8 +104,11 @@ static inline void poonRotMtx(f32 m[3][4], f32 ax, f32& ay, f32 az, f32& s) {
 }
 
 #pragma opt_strength_reduction off
-extern "C" void Poon_Draw(char* this_) {
-    if (*(s32*)(this_ + 0x230) == 2) {
+// Draws the Poon's sprite (frame 0x92 + its frame at +0x250) from enemy_gc_sob.bin. In
+// state 2 it is drawn through a matrix that turns it about y (+0x258) and scales it
+// (+0x254), and only on the TV; otherwise as a plain sprite.
+extern "C" void Poon_Draw(char* poon) {
+    if (*(s32*)(poon + 0x230) == 2) {
         PoonDrawParam prm;
         f32 mtx[3][4];
         prm.reset();
@@ -114,17 +117,18 @@ extern "C" void Poon_Draw(char* this_) {
         mtx[1][3] = zero;
         mtx[2][3] = zero;
         prm.mMtx = mtx;
-        f32 angle = *(f32*)(this_ + 0x258);
-        f32 scale = *(f32*)(this_ + 0x254);
+        f32 angle = *(f32*)(poon + 0x258);
+        f32 scale = *(f32*)(poon + 0x254);
         poonRotMtx(mtx, zero, angle, zero, scale);
         prm.mMtx = mtx;
-        s32 id = *(s32*)(this_ + 0x250) + 0x92;
-        if (*(s32*)(this_ + 0x4) < 8) {
-            void* res = (*(PoonResMgr**)(lbl_8053AAF8 + 0xa4))->get('SOB ', sEnemyGcSobFile);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, res, id, &prm, 1.0f, 1.0f);
+        s32 frame = *(s32*)(poon + 0x250) + 0x92;
+        // rooms 0-7 are on the TV
+        if (*(s32*)(poon + 0x4) < 8) {
+            void* sprites = (*(PoonResMgr**)(lbl_8053AAF8 + 0xa4))->get('SOB ', sEnemyGcSobFile);
+            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), poon + 0xc, sprites, frame, &prm, 1.0f, 1.0f);
         }
     } else {
-        Actor_DrawSprite(this_, sEnemyGcSobFile, *(s32*)(this_ + 0x250) + 0x92, 0, 0, 1.0f, 1.0f);
+        Actor_DrawSprite(poon, sEnemyGcSobFile, *(s32*)(poon + 0x250) + 0x92, 0, 0, 1.0f, 1.0f);
     }
 }
 #pragma opt_strength_reduction reset
