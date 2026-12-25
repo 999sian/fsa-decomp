@@ -918,12 +918,8 @@ extern "C" void fn_80187530(char* this_) {
                         *(void**)(q + 0x304) = 0;
                     }
                 }
-                {
-                    const u16 (*table)[2] = (const u16 (*)[2])(tbl + 0xa0);
-                    SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, table[*(u16*)(this_ + 0x94)][0], lbl_8053DFF4, 1, 2, 0, 0, 1);
-                    table = (const u16 (*)[2])(tbl + 0xa0);
-                    SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, table[*(u16*)(this_ + 0x94)][1], lbl_8053DFF4, 1, 2, 0, 0, 1);
-                }
+                SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, fgn2BurstEffects[*(u16*)(this_ + 0x94)][0], lbl_8053DFF4, 1, 2, 0, 0, 1);
+                SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, fgn2BurstEffects[*(u16*)(this_ + 0x94)][1], lbl_8053DFF4, 1, 2, 0, 0, 1);
                 a2 = ((u16 (*)(f32, f32))fn_8015465C)(lbl_8053E09C - *(f32*)(this_ + 0xc), lbl_8053E038 - *(f32*)(this_ + 0x10));
                 a2 += 0xd000;
                 fn_801546BC(&v54);
