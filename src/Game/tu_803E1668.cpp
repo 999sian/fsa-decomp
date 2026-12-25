@@ -1140,6 +1140,7 @@ static inline void MenuMove803E(J2DPane* screen,u64 tag,f32 x,f32 y) { screen->s
 
 #pragma peephole off
 #pragma opt_common_subs off
+#pragma opt_lifetimes off
 extern "C" void fn_803E51C4(void* param_1) {
     u8* p=(u8*)param_1;
     f32 x,y,size;
