@@ -131,4 +131,17 @@ static const char sPlayerSob[16] = "player_sob.bin";
 static const char sEnemyBoth2Sob[20] = "enemy_both2_sob.bin";
 static const char sEnemyGcSob[20] = "enemy_gc_sob.bin";
 static const char sPictureFormat[16] = "w0%d_0%d.bti";
+// Shift-JIS: contiguous free size and total free size of the heap.
+static const char sHeapCheckText[64] =
+	"***** heap check\x81\x40\x98\x41\x91\xb1\x8b\xf3\x82\xab\x97\x65\x97\xca\x81\x40%fK \x8e\x63\x82\xe8\x8b\xf3\x82\xab\x97\x65\x97\xca\x81\x40%fK *****\n";
+static const char sAreaScreen[16] = "map_area.blo";
+static const char sTenScreen[12] = "map_ten.blo";
+static const char sMessageScreen[24] = "main_message_window.blo";
+static const char sFirstPicture[12] = "w01_01.bti";
+static const char sStickPicture[20] = "kk_mStick_02.bti";
+static const char sDecidePicture[20] = "kk_kettei_01.bti";
+static const char sBackPicture[20] = "kk_modoru_01.bti";
+// Shift-JIS: the memory was not freed.
+static const char sHeapLeakText[48] =
+	"\x1b[31m\x83\x81\x83\x82\x83\x8a\x82\xaa\x89\xf0\x95\xfa\x82\xb3\x82\xea\x82\xc4\x82\xa2\x82\xdc\x82\xb9\x82\xf1(GAME) %8d \x1b[m\n";
 #endif
