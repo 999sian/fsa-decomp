@@ -722,7 +722,7 @@ static inline f32 gameRandomUnit(char* game) {
     u32 bits;
     *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
     bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
-    return *(f32*)&bits - lbl_8053E4FC;
+    return *(f32*)&bits - 1.0f;
 }
 
 static inline f32 gameRandom(char* game) {
