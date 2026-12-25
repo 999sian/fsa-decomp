@@ -1376,6 +1376,10 @@ struct PoolSlots {
 };
 
 #pragma opt_propagation off
+static inline PoolSlots* poolSlotAt(u8* pool, u32 i) {
+    return (PoolSlots*)(pool + i * 4);
+}
+
 extern "C" void fn_801F8E4C(u8* pool) {
     PoolSlots* p = (PoolSlots*)pool;
     u32 i;
