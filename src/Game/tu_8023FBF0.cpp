@@ -5691,7 +5691,7 @@ struct PlayerSlots {
 void fn_80254660(char* p) { initItemState(p); }
 
 void fn_80254744(char* p) {
-    if (S32(p, 0xd00) >= 2 && curStageCleared()) {
+    if (S32(p, 0xd00) >= 2 && curStageClearedB()) {
         S32(p, 0xd00) = 0;
         U8(p, 0xcfe) = 0;
     }
