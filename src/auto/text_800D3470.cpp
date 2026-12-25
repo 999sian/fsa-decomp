@@ -2281,10 +2281,11 @@ extern "C" void fn_800DB8F4(void* param_1) {
     J3DGDSetFogRangeAdj(p[5], *(u16*)(p + 6), (GXFogAdjTable*)(p + 0x1c));
 }
 
-extern "C" void fn_800DB96C(u8* p) {
+// J3DPEBlockFull::diffBlend(): writes only the block's blend mode and Z mode to the current display list.
+extern "C" void fn_800DB96C(J3DPEBlockFull* block) {
     GDOverflowCheck(0xf);
-    ((J3DBlend*)(p + 0x34))->load(p[0x3b]);
-    ((J3DZMode*)(p + 0x38))->load();
+    block->mBlend.load(block->mDither);
+    block->mZMode.load();
 }
 
 extern "C" void fn_800DBC64(void* obj, u32 flags) {
