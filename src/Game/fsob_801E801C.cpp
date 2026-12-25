@@ -160,7 +160,7 @@ extern "C" void fn_801E8080(FsobPath* self) {
  for(u8 seg=0;seg<=end;seg++) {
  char* q=p+seg*8;
  for(u8 step=1;step<=16;step++) {
- f32 x,y; fsobSample(p,seg,step,x,y);
+ f32 x,y; fsobSampleP(p,seg,step,x,y);
  f32 dy=y-pos.y,dx=x-pos.x;
  if(seg==0 && step==1) {lastX=dx;lastY=dy;}
  { s32 b=(s32)(JMath::atanTable_.atan2Radian(dx,dy)*10430.4f);
@@ -190,7 +190,7 @@ fn_801E8B1C(p,(f32*)(p+0xc),a,b,partial,normal); }
  char* q=p+seg*8;
  for(u8 step=1;step<=16;step++) {
  if(seg<=start && step<begin) continue;
- f32 x,y; fsobSample(p,seg,step,x,y);
+ f32 x,y; fsobSampleP(p,seg,step,x,y);
  f32 dy=y-pos.y,dx=x-pos.x;
  { s32 b=(s32)(JMath::atanTable_.atan2Radian(dx,dy)*10430.4f);
 s32 a=(s32)(JMath::atanTable_.atan2Radian(lastX,lastY)*10430.4f);
@@ -208,7 +208,7 @@ fn_801E8B1C(p,&pos.x,a,b,length,normal); }
  for(u8 seg=0;seg<end;seg++) {
  char* q=p+seg*8;
  for(u8 step=1;step<=16;step++) {
- f32 x,y; fsobSample(p,seg,step,x,y);
+ f32 x,y; fsobSampleP(p,seg,step,x,y);
  f32 dy=y-pos.y,dx=x-pos.x;
  if(seg==0 && step==1) {lastX=dx;lastY=dy;}
  { s32 b=(s32)(JMath::atanTable_.atan2Radian(dx,dy)*10430.4f);
@@ -240,9 +240,24 @@ static inline void fsobTexCoord2f32(const f32 u, const f32 v) {
     fifo->f32 = u;
     fifo->f32 = v;
 }
+static inline f32 fsobMiterScale(f32 one, s16 d) {
+    f32 inv = one / JMath::sincosTable_.mTable[(u16)d >> 5].second;
+    return 2.0f * inv;
+}
+static inline void fsobRotScale(f32 sA, f32 cA, f32 cq, f32 sq, f32 scl, f32& outX, f32& outY) {
+    outX = (sA * sq + cA * cq) * scl;
+    outY = (sA * cq - cA * sq) * scl;
+}
+static inline void fsobEmitVert(f32 px, f32 py, f32 base, f32 dx, f32 dy, f32 u, f32 v) {
+    volatile PPCWGPipe* fifo = (volatile PPCWGPipe*)GXFIFO_ADDR;
+    fifo->f32 = px + dx;
+    fifo->f32 = base + (py + dy);
+    fifo->f32 = base;
+    fifo->f32 = u;
+    fifo->f32 = v;
+}
 static s8 lbl_8053AC44;
 static f32 lbl_8053AC40;
-#pragma opt_lifetimes off
 extern "C" void fn_801E8B1C(void* p0, f32* pos, s32 a, s32 b, f32 scale, f32 tilt) {
     if (lbl_8053AC44 == 0) {
         lbl_8053AC44 = 1;
