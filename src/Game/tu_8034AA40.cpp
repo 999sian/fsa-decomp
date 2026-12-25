@@ -265,10 +265,13 @@ u8 inside=0;if(*(f32*)(obj+0xc)>=box.i.x&&*(f32*)(obj+0x10)>=box.i.y&&*(f32*)(ob
 }
 #pragma opt_propagation off
 static inline f32 nwokRandom() {
-    u32* seed=(u32*)(lbl_8053AAF8+0xb4);
-    *seed=*seed*0x19660d+0x3c6ef35f;
-    u32 bits=(*seed>>9)|0x3f800000;
-    return *(f32*)&bits-lbl_80542518;
+    return ((JMARandFast*)(lbl_8053AAF8+0xb4))->get_ufloat_1();
+}
+/* Shows player `i`'s score. */
+static inline void nwokShowScore(s32 i,s32 score) {
+    u8 mask=1<<i;
+    lbl_8053AF08[0x28+i]=score;
+    lbl_8053AF08[0x2c]|=mask;
 }
 static inline s32 nwokWinner(u8* self,s32* choices){
 s32 best=*(s32*)(self+0x274);s32 count=0;
