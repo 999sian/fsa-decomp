@@ -1352,7 +1352,7 @@ extern "C" void* fn_8023A478(s32 a);
 extern "C" s32 fn_8023A240(void);
 extern "C" s32 Game_CountActivePlayers(s32 a);
 extern "C" void fn_8038AD24(s32 a, s32 b, s32 c, s32 d, JGeometry::TVec3<f32> e, s32 f);
-extern "C" u8 fn_80388CAC(s32 a, s32 b);
+extern "C" u8 Talk_IsFinished(s32 a, s32 b);
 extern "C" u8 fn_8023061C(s32 a, s32 b);
 extern "C" u8 fn_80230534(s32 a);
 extern u8* lbl_8053AB10;
@@ -1698,7 +1698,7 @@ extern "C" void fn_802C4498(char* p) {
         return;
     case 12:
         fn_8022FE80(*(s32*)(p + 0x2a4), *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
-        if (!fn_80388CAC(*(s32*)(p + 0x2a4), *(s32*)(p + 0x198))) {
+        if (!Talk_IsFinished(*(s32*)(p + 0x2a4), *(s32*)(p + 0x198))) {
             return;
         }
         if (*(u8*)(lbl_8053AAF8 + 0x7e) == 1) {

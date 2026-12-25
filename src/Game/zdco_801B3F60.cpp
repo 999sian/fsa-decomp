@@ -73,7 +73,7 @@ extern "C" u8 fn_802300EC(s32);
 extern "C" u8 fn_8038AD24(s32, s32, s32, s32, JGeometry::TVec3<f32>, s32);
 extern "C" u8 fn_803865B8(s32);
 extern "C" u8 fn_80384C58(s32, s32);
-extern "C" u8 fn_80388CAC(s32, s32);
+extern "C" u8 Talk_IsFinished(s32, s32);
 extern "C" void Actor_FindNearestPlayer(void*, s32, u16*, s32*, f32*, s32*, s32, s32);
 extern "C" u8 Player_IsEnabled(s32);
 extern "C" s32 fn_8022EA0C(s32);
@@ -271,7 +271,7 @@ activate:
             *(f32*)(c + 0x28c) = lbl_8053E9F8;
         }
         fn_8022FE80(*(s32*)(p + 0x248), *(s32*)(p + 0x4), *(s32*)(p + 0x198), 0, 0);
-        if (fn_80388CAC(*(s32*)(p + 0x248), *(s32*)(p + 0x198))) {
+        if (Talk_IsFinished(*(s32*)(p + 0x248), *(s32*)(p + 0x198))) {
             if (*(s32*)(p + 0x250) == 3) {
                 fn_801F6884(GetActorPool());
                 n = *(s32*)(p + 0x254);

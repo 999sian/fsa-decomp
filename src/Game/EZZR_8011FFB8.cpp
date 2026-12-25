@@ -262,7 +262,7 @@ extern "C" u8 IsPlayerLinked(s32);
 extern "C" s32 GetPlayerLinkTargetIndex(s32);
 extern "C" s32 fn_80122898(void*, s32);
 extern "C" void fn_8022FF8C(s32, void*, s32, s32, s32, s32);
-extern "C" u8 fn_80388CAC(s32, s32);
+extern "C" u8 Talk_IsFinished(s32, s32);
 extern "C" void fn_8022FE80(s32, s32, s32, s32, s32);
 extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u8 fn_8038AD24(s32, u16, s32, s32, JGeometry::TVec3f*, s32);
@@ -403,7 +403,7 @@ extern "C" void fn_80120570(EZZR* p) {
     }
     case 1:
         fn_8022FF8C(*(s32*)((u8*)p + 0x34c), box, p->field_04, p->field_198, 1, 0);
-        if (fn_80388CAC(*(s32*)((u8*)p + 0x34c), p->field_198)) {
+        if (Talk_IsFinished(*(s32*)((u8*)p + 0x34c), p->field_198)) {
             p->v25(8);
         }
         break;
@@ -426,7 +426,7 @@ extern "C" void fn_80120570(EZZR* p) {
         break;
     case 3:
         fn_8022FE80(*(s32*)((u8*)p + 0x3cc), p->field_04, p->field_198, 0, 0);
-        if (fn_80388CAC(*(s32*)((u8*)p + 0x3cc), p->field_198)) {
+        if (Talk_IsFinished(*(s32*)((u8*)p + 0x3cc), p->field_198)) {
             p->v25(4);
         }
         break;
@@ -448,7 +448,7 @@ extern "C" void fn_80120570(EZZR* p) {
         break;
     case 5:
         fn_8022FE80(*(s32*)((u8*)p + 0x3cc), p->field_04, p->field_198, 0, 0);
-        if (fn_80388CAC(*(s32*)((u8*)p + 0x3cc), p->field_198)) {
+        if (Talk_IsFinished(*(s32*)((u8*)p + 0x3cc), p->field_198)) {
             fn_8023061C(*(s32*)((u8*)p + 0x3cc), 0);
             p->v25(8);
         }

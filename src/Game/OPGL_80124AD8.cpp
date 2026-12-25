@@ -171,7 +171,7 @@ extern "C" s32 fn_80123E80(u8*, s32);
 extern "C" void* fn_8022EA0C(void);
 extern "C" void fn_8022FE80(void*, s32, s32, s32, s32);
 extern "C" void fn_8022FF8C(s32, void*, s32, s32, s32, s32);
-extern "C" u8 fn_80388CAC(s32, s32);
+extern "C" u8 Talk_IsFinished(s32, s32);
 extern "C" void fn_8030C210(void*, void*);
 extern "C" s32 Game_CountActivePlayers(void*);
 extern "C" s32 fn_801F2718(void*, u32);
@@ -363,7 +363,7 @@ extern "C" void fn_80124EA4(u8* this_) {
     }
     case 1: {
         fn_8022FF8C(*(s32*)(this_ + 0x34c), &box, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
-        if (fn_80388CAC(*(s32*)(this_ + 0x34c), *(s32*)(this_ + 0x198))) {
+        if (Talk_IsFinished(*(s32*)(this_ + 0x34c), *(s32*)(this_ + 0x198))) {
             self->v1b(4);
         }
         break;
@@ -388,7 +388,7 @@ extern "C" void fn_80124EA4(u8* this_) {
             fn_8012285C(this_);
             fn_8022FE80(fn_8022EA0C(), *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 0, 0);
             fn_8012285C(this_);
-            if (fn_80388CAC((s32)fn_8022EA0C(), *(s32*)(this_ + 0x198))) {
+            if (Talk_IsFinished((s32)fn_8022EA0C(), *(s32*)(this_ + 0x198))) {
                 self->v1b(*(s32*)(this_ + 0x3d0));
             }
         break;

@@ -19,7 +19,7 @@ extern "C" u32 fn_80309D6C(void* p, s32 i, u32 mask);
 extern "C" void fn_8023061C(s32 p, s32 a);
 extern "C" void fn_8022FE80(s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" s32 Talk_GetRequestingPlayer(s32 a);
-extern "C" u8 fn_80388CAC(s32 a, s32 b);
+extern "C" u8 Talk_IsFinished(s32 a, s32 b);
 extern "C" u8 fn_8038C678(s32 a, s32 b, s32 c, s32 d, void* e, s32 f);
 extern "C" void* fn_80442C64(void* this_, s16 freeFlag) {
     if (this_ != 0) {
@@ -107,7 +107,7 @@ extern "C" void fn_80442CC4(void* actor) { // Select a message ID with the contr
     }
     case DEBUG_MESSAGE_WAIT:
         fn_8022FE80(playerIndex, *(s32*)(self + DEBUG_MESSAGE_ACTOR_ROOM), *(s32*)(self + DEBUG_MESSAGE_ACTOR_HANDLE), 0, 0);
-        if (fn_80388CAC(playerIndex, *(s32*)(self + DEBUG_MESSAGE_ACTOR_HANDLE))) {
+        if (Talk_IsFinished(playerIndex, *(s32*)(self + DEBUG_MESSAGE_ACTOR_HANDLE))) {
             lbl_8053AED0[playerIndex + 0x1f0] = 2;
             *(u8*)(self + DEBUG_MESSAGE_ACTOR_ACTIVE) = 0;
         }

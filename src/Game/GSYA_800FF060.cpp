@@ -129,7 +129,7 @@ extern "C" void fn_8038938C(s32,s32);
 extern "C" s32 fn_802373EC(s32);
 extern "C" s32 fn_8023725C(s32);
 extern "C" void fn_802372F8(s32,s32,s32);
-extern "C" u8 fn_80388CAC(s32,s32);
+extern "C" u8 Talk_IsFinished(s32,s32);
 extern "C" void fn_80230534(s32);
 extern "C" void fn_8022B278();
 extern "C" void fn_801F0D20(void*,s32);
@@ -250,7 +250,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
             c[0x7f6]=0;
         }}
         fn_8022FEB8(box,p->field_04,p->field_198,1,0);
-        if(fn_80388CAC(p->player,p->field_198)){
+        if(Talk_IsFinished(p->player,p->field_198)){
             p->state=0;p->timer=0;fn_80230534(0);
         }
         break;
@@ -262,7 +262,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
             c[0x7f6]=0;
         }}
         fn_8022FEB8(box,p->field_04,p->field_198,1,0);
-        if(fn_80388CAC(p->player,p->field_198)){
+        if(Talk_IsFinished(p->player,p->field_198)){
             p->player=p->chosen;p->state=4;p->timer=0;
             p->time=p->timeFactor*60;
             p->previousTime=p->timeFactor*60;
@@ -389,7 +389,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
         break;
     case 9:
         fn_8022FEB8(box,p->field_04,p->field_198,1,0);
-        if(fn_80388CAC(p->player,p->field_198)){p->state=8;p->timer=0;}
+        if(Talk_IsFinished(p->player,p->field_198)){p->state=8;p->timer=0;}
         break;
     }
 }

@@ -369,7 +369,7 @@ extern "C" f32 lbl_80540C60;
 extern "C" f32 lbl_80540C68;
 extern "C" s32 fn_8023AF14(f32* box, s32 room, s32 zero, f32 z = lbl_80540C40);
 extern "C" void fn_8022FE80(s32 a, s32 room, s32 handle, s32 d, s32 e);
-extern "C" BOOL fn_80388CAC(s32 a, s32 b);
+extern "C" BOOL Talk_IsFinished(s32 a, s32 b);
 extern "C" BOOL fn_8023061C(s32 a, s32 b);
 extern "C" BOOL fn_80230534(s32 a);
 extern "C" void fn_801F35AC(char* p);
@@ -566,7 +566,7 @@ extern "C" void fn_802C07DC(char* p) {
         break;
     case 3:
         fn_8022FE80(*(s32*)(p + 0x25c), *(s32*)(p + 4), *(s32*)(p + 0x198), 0, 0);
-        if (!(u8)fn_80388CAC(*(s32*)(p + 0x25c), *(s32*)(p + 0x198))) {
+        if (!(u8)Talk_IsFinished(*(s32*)(p + 0x25c), *(s32*)(p + 0x198))) {
             return;
         }
         if (*(u8*)(lbl_8053AAF8 + 0x7e) == 1) {

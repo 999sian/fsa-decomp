@@ -633,7 +633,7 @@ extern "C" void fn_80119998(void* p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s
 extern "C" s32 fn_8022EA0C(s32 a);
 extern "C" void fn_8022FE80(s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" u8 fn_8038AD24(s32 a, s32 b, s32 c, s32 d, JGeometry::TVec3<f32> e, s32 f);
-extern "C" u8 fn_80388CAC(s32 a, s32 b);
+extern "C" u8 Talk_IsFinished(s32 a, s32 b);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u8 Player_IsEnabled(s32 i);
 extern "C" s32 GetPlayerRoom(s32 i);
@@ -858,7 +858,7 @@ extern "C" void fn_80198828(u8* this_) {
         break;
     case 6:
         fn_8022FE80(fn_8022EA0C(0), fn_8015461C(this_), fn_801545E8(this_), 0, 0);
-        if (!fn_80388CAC(fn_8022EA0C(0), fn_801545E8(this_))) break;
+        if (!Talk_IsFinished(fn_8022EA0C(0), fn_801545E8(this_))) break;
         *(s32*)(this_ + 0x98) = 0;
         *(s32*)(this_ + 0x244) = 0;
         row = *(s32*)(this_ + 0x98) * 8;
@@ -924,7 +924,7 @@ extern "C" void fn_80198828(u8* this_) {
             if (*(s32*)(this_ + 0x244) > 2) *(s32*)(this_ + 0x244) = 0;
         }
         fn_8022FE80(fn_8022EA0C(0), fn_8015461C(this_), fn_801545E8(this_), 0, 0);
-        if (!fn_80388CAC(fn_8022EA0C(0), fn_801545E8(this_))) break;
+        if (!Talk_IsFinished(fn_8022EA0C(0), fn_801545E8(this_))) break;
         *(s32*)(this_ + 0x248) = 0;
         *(s32*)(this_ + 0x24c) = 0;
         *(s32*)(this_ + 0x230) = 0xc;
@@ -954,7 +954,7 @@ extern "C" void fn_80198828(u8* this_) {
             if (*(s32*)(this_ + 0x244) > 2) *(s32*)(this_ + 0x244) = 0;
         }
         fn_8022FE80(fn_8022EA0C(0), fn_8015461C(this_), fn_801545E8(this_), 0, 0);
-        if (!fn_80388CAC(fn_8022EA0C(0), fn_801545E8(this_))) break;
+        if (!Talk_IsFinished(fn_8022EA0C(0), fn_801545E8(this_))) break;
         *(s32*)(this_ + 0x244) = 0;
         if (*(s32*)(this_ + 0x264) >= 0) {
             a = fn_8015445C(*(s32*)(this_ + 0x264));
@@ -1245,7 +1245,7 @@ extern "C" void fn_80198828(u8* this_) {
         fn_8017EC70(&v, lbl_8053E370);
         fn_8017EB1C(lbl_8053E3F0);
         fn_8022FE80(fn_8022EA0C(0), fn_8015461C(this_), fn_801545E8(this_), 0, 0);
-        if (!fn_80388CAC(fn_8022EA0C(0), fn_801545E8(this_))) break;
+        if (!Talk_IsFinished(fn_8022EA0C(0), fn_801545E8(this_))) break;
         *(s32*)(this_ + 0x244) = 0;
         *(s32*)(this_ + 0x248) = 0;
         *(s32*)(this_ + 0x234) = 0;
@@ -1293,7 +1293,7 @@ extern "C" void fn_80198828(u8* this_) {
             *(s32*)(this_ + 0x244) = *(s32*)(this_ + 0x244) + 1;
             if (*(s32*)(this_ + 0x244) > 2) *(s32*)(this_ + 0x244) = 0;
         }
-        if (!fn_80388CAC(fn_8022EA0C(0), fn_801545E8(this_))) break;
+        if (!Talk_IsFinished(fn_8022EA0C(0), fn_801545E8(this_))) break;
         a = fn_8015445C(*(s32*)(this_ + 0x25c));
         if (a) fn_8019CEBC(a, 0xb);
         *(s32*)(this_ + 0x230) = 0x1b;
@@ -1730,7 +1730,7 @@ extern "C" void fn_80198828(u8* this_) {
         fn_8017EC70(this_ + 0xc, lbl_8053E370);
         fn_8017EB1C(lbl_8053E3F0);
         fn_8022FE80(fn_8022EA0C(0), fn_8015461C(this_), fn_801545E8(this_), 0, 0);
-        if (!fn_80388CAC(fn_8022EA0C(0), fn_801545E8(this_))) break;
+        if (!Talk_IsFinished(fn_8022EA0C(0), fn_801545E8(this_))) break;
         *(s32*)(this_ + 0x244) = 0;
         *(s32*)(this_ + 0x234) = 0x14;
         *(s32*)(this_ + 0x230) = 0x3a;
@@ -1837,7 +1837,7 @@ extern "C" void fn_80198828(u8* this_) {
         fn_8017EC70(this_ + 0x280, lbl_8053E370);
         fn_8017EB1C(lbl_8053E3F0);
         fn_8022FE80(fn_8022EA0C(0), fn_8015461C(this_), fn_801545E8(this_), 0, 0);
-        if (!fn_80388CAC(fn_8022EA0C(0), fn_801545E8(this_))) break;
+        if (!Talk_IsFinished(fn_8022EA0C(0), fn_801545E8(this_))) break;
         if (*(void**)(this_ + 0x308)) {
             fn_8017EAB4(*(void**)(this_ + 0x308));
             *(void**)(this_ + 0x308) = 0;
@@ -1943,7 +1943,7 @@ extern "C" void fn_80198828(u8* this_) {
         fn_8017EB1C(lbl_8053E3F0);
         fn_8019C500((C500Arg*)this_, 0);
         fn_8022FE80(fn_8022EA0C(0), fn_8015461C(this_), fn_801545E8(this_), 0, 0);
-        if (!fn_80388CAC(fn_8022EA0C(0), fn_801545E8(this_))) break;
+        if (!Talk_IsFinished(fn_8022EA0C(0), fn_801545E8(this_))) break;
         fn_8019CDE4(7, 3);
         fn_8019CD9C((void*)0xc);
         fn_8019CEE8(1);

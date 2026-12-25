@@ -11,7 +11,7 @@ extern "C" s32 Talk_GetRequestingPlayer(void*);
 extern "C" u8 fn_802300EC(void);
 extern "C" u16 getMapTileId(f32*, s32);
 extern "C" u8 fn_8038C678(s32, s32, void*, s32, void*, s32);
-extern "C" u8 fn_80388CAC(s32, void*);
+extern "C" u8 Talk_IsFinished(s32, void*);
 extern "C" void PlayMenuSound(void*, s32, s32);
 extern "C" void fn_802A3948(void*, void*, s32, s32, s32);
 extern "C" const f32 lbl_805417B8;
@@ -214,7 +214,7 @@ searchDone:
         break;
     case 1:
         fn_8022FF8C(*(s32*)(((u8*)actor) + 0x250), &bounds.i.x, *(s32*)(((u8*)actor) + 4), *(void**)(((u8*)actor) + 0x198), 1, 0);
-        if (fn_80388CAC(*(s32*)(((u8*)actor) + 0x250), *(void**)(((u8*)actor) + 0x198))) {
+        if (Talk_IsFinished(*(s32*)(((u8*)actor) + 0x250), *(void**)(((u8*)actor) + 0x198))) {
             *(f32*)(((u8*)actor) + 0x240) = *(f32*)(((u8*)actor) + 0x240) + lbl_805417E0;
             *(f32*)(((u8*)actor) + 0x244) = *(f32*)(((u8*)actor) + 0x244) + lbl_805417E0;
             ((u8*)actor)[0x258] = 0;
@@ -253,7 +253,7 @@ searchDone:
             }
         } else {
             fn_8022FF8C(*(s32*)(((u8*)actor) + 0x254), &bounds.i.x, *(s32*)(((u8*)actor) + 4), *(void**)(((u8*)actor) + 0x198), 1, 0);
-            if (fn_80388CAC(*(s32*)(((u8*)actor) + 0x254), *(void**)(((u8*)actor) + 0x198))) {
+            if (Talk_IsFinished(*(s32*)(((u8*)actor) + 0x254), *(void**)(((u8*)actor) + 0x198))) {
                 *(s32*)(((u8*)actor) + 0x254) = -1;
                 ((u8*)actor)[0x258] = 0;
             }
@@ -261,7 +261,7 @@ searchDone:
         break;
     case 3:
         fn_8022FF8C(*(s32*)(((u8*)actor) + 0x254), &bounds.i.x, *(s32*)(((u8*)actor) + 4), *(void**)(((u8*)actor) + 0x198), 1, 0);
-        if (fn_80388CAC(*(s32*)(((u8*)actor) + 0x254), *(void**)(((u8*)actor) + 0x198))) {
+        if (Talk_IsFinished(*(s32*)(((u8*)actor) + 0x254), *(void**)(((u8*)actor) + 0x198))) {
             *(s32*)(((u8*)actor) + 0x254) = -1;
             *(s32*)(((u8*)actor) + 0x24c) = 0;
         }

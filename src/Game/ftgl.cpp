@@ -66,7 +66,7 @@ extern "C" s32 Talk_GetRequestingPlayer(s32 h);
 extern "C" u8 fn_8038AD24(s32 a, s32 id, s32 h, s32 room, JGeometry::TVec3<f32> pos, s32 c);
 extern "C" u8 fn_803865B8(s32 a);
 extern "C" u8 fn_8038470C(s32 a, s32 id);
-extern "C" u8 fn_80388CAC(s32 a, s32 h);
+extern "C" u8 Talk_IsFinished(s32 a, s32 h);
 extern "C" void fn_801F6884(void* p);
 extern "C" u8 fn_8022B978(s32 room, f32* box, s32 c);
 extern "C" void fn_8030C210(void* a, void* pos);
@@ -191,7 +191,9 @@ extern "C" void fn_80317378(char* p) {
         {
             s32 r = Talk_GetRequestingPlayer(*(s32*)(p + 0x198));
             if (r >= 0) {
-                if (fn_8038AD24(r, 0x50d, *(s32*)(p + 0x198), *(s32*)(p + 0x4), *(JGeometry::TVec3<f32>*)(p + 0xc), 0x102)) {
+                s32 h = *(s32*)(p + 0x198);
+                s32 room0 = *(s32*)(p + 0x4);
+                if (fn_8038AD24(r, 0x50d, h, room0, *(JGeometry::TVec3<f32>*)(p + 0xc), 0x102)) {
                     *(s32*)(p + 0x230) = 6;
                     s32 room = *(s32*)(p + 0x4);
                     fn_80316E50(*(AnimEffectRec**)(p + 0x24c), room, JGeometry::TVec3<f32>(*(JGeometry::TVec3<f32>*)(p + 0xc)));
@@ -215,7 +217,7 @@ extern "C" void fn_80317378(char* p) {
         break;
     case 8:
         fn_8022FE80(*(s32*)(p + 0x234), *(s32*)(p + 0x4), *(s32*)(p + 0x198), 1, 0);
-        if (fn_80388CAC(*(s32*)(p + 0x234), *(s32*)(p + 0x198))) {
+        if (Talk_IsFinished(*(s32*)(p + 0x234), *(s32*)(p + 0x198))) {
             *(s32*)(p + 0x230) = 9;
             *(s32*)(p + 0x234) = -1;
             *(s32*)(p + 0x240) = 1;
@@ -288,7 +290,7 @@ extern "C" void fn_80317378(char* p) {
         break;
     case 2:
     case 4:
-        *(s32*)(p + 0x238) -= 1;
+        *(s32*)(p + 0x238) = *(s32*)(p + 0x238) - 1;
         if (*(s32*)(p + 0x238) <= 0) {
             *(s32*)(p + 0x230) += 1;
         }

@@ -355,7 +355,7 @@ extern "C" void Talk_GetRequestingPlayer(s32 h);
 extern "C" u8 fn_8038BD08(s32 a, s32 id, s32 room, f32* v, s32 c);
 extern "C" s32 fn_803865B8(s32 a);
 extern "C" s32 fn_8037EFB4(s32 a);
-extern "C" void fn_80388CAC(s32 a, s32 h);
+extern "C" void Talk_IsFinished(s32 a, s32 h);
 extern "C" void fn_80230534(s32 a);
 extern "C" void fn_801186B0(void* p, s32 n);
 extern "C" void Actor_PlaySound(char* p, s32 a, s32 b);
@@ -514,7 +514,7 @@ extern "C" void fn_801177C0(char* this_) {
         if ((u8)fn_803865B8(0)) {
             switch (fn_8037EFB4(0)) {
             case 0:
-                fn_80388CAC(0, *(s32*)(this_ + 0x198));
+                Talk_IsFinished(0, *(s32*)(this_ + 0x198));
                 for (s32 i = 0; i < 4; i++) {
                     fn_80230BF4(i, 3);
                     fn_80230498(i, GetPlayerPosition(i), 0x3f, 0xff, -0x80, -0x80, 1);
@@ -524,7 +524,7 @@ extern "C" void fn_801177C0(char* this_) {
                 break;
             case 1:
             default:
-                fn_80388CAC(0, *(s32*)(this_ + 0x198));
+                Talk_IsFinished(0, *(s32*)(this_ + 0x198));
                 fn_80230534(0);
                 fn_80117074(this_, 0);
                 *(u8*)(this_ + 0x230) = 1;

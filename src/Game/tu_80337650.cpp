@@ -40,7 +40,7 @@ static inline s32 AnimIdleFirst(s32 kind) {
 extern "C" void* GetAreaManager(void);
 extern "C" u8 fn_802DCD0C(void* mgr);
 extern "C" void fn_802D79E8(void* mgr, u32 room, s32 a, f32 x, f32 y);
-extern "C" u8 fn_80388CAC(s32 i, s32 id);
+extern "C" u8 Talk_IsFinished(s32 i, s32 id);
 extern "C" void fn_80337A08(u8* this_);
 extern "C" void AnimKind_AdvanceFrame(u8* this_);
 extern const f32 lbl_80542068;
@@ -512,7 +512,7 @@ extern "C" void fn_80337DEC(u8* this_) {
         break;
     case 4:
         fn_8022FEB8((f32*)&box, *(u32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
-        if (fn_80388CAC(*(s32*)(this_ + 0x24c), *(s32*)(this_ + 0x198))) {
+        if (Talk_IsFinished(*(s32*)(this_ + 0x24c), *(s32*)(this_ + 0x198))) {
             if (*(s32*)(this_ + 0x254) == 1) {
                 *(s32*)(this_ + 0x230) = 0;
             } else {

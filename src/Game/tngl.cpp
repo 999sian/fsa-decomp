@@ -54,7 +54,7 @@ extern "C" s32 fn_80237774(s32 i);
 extern "C" void fn_80236554(s32 i, s32 a, s32 b);
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 a);
 extern "C" void ApproachClamped(void* box, f32 a, f32 b, f32 c);
-extern "C" s32 fn_80388CAC(s32 handle, void* room);
+extern "C" s32 Talk_IsFinished(s32 handle, void* room);
 extern "C" s32 Game_CountActivePlayers(void* game);
 extern "C" void fn_80384C58(s32 handle, void* room);
 extern "C" s32 Talk_GetRequestingPlayer(void* room);
@@ -150,7 +150,7 @@ extern "C" void fn_803D9AA4(u8* this_) {
     }
     case 2:
         (*(u8**)(lbl_8053AB10 + 0x24))[0x17d] = 1;
-        if (!(u8)fn_80388CAC(*(s32*)(this_ + 0x244), *(void**)(this_ + 0x198))) break;
+        if (!(u8)Talk_IsFinished(*(s32*)(this_ + 0x244), *(void**)(this_ + 0x198))) break;
         if (Game_CountActivePlayers(lbl_8053AAF8) == 1)
             Actor_PlaySound(this_, 0x5006c, 0);
         fn_80384C58(*(s32*)(this_ + 0x244), *(void**)(this_ + 0x198));

@@ -244,7 +244,7 @@ extern "C" void fn_8038470C(s32, s32);
 extern "C" s32 fn_802373EC(s32);
 extern "C" s32 fn_8023725C(s32);
 extern "C" void fn_802372F8(s32, s32, s32);
-extern "C" u8 fn_80388CAC(s32, s32);
+extern "C" u8 Talk_IsFinished(s32, s32);
 extern "C" void fn_80230534(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" void fn_8022FE80(s32, s32, s32, s32, s32);
@@ -382,7 +382,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
             c[0x7F6] = 0;
         } }
         fn_8022FEB8(box, this_->m04, this_->m198, 1, 0);
-        if (fn_80388CAC(this_->m238, this_->m198)) {
+        if (Talk_IsFinished(this_->m238, this_->m198)) {
             this_->m230 = 0;
             this_->m234 = 0;
             fn_80230534(0);
@@ -409,7 +409,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
             this_->m258 = lbl_8053C16C;
         }
         fn_8022FE80(this_->m238, GetPlayerRoom(0), this_->m198, 0, 0);
-        if (fn_80388CAC(this_->m238, this_->m198)) {
+        if (Talk_IsFinished(this_->m238, this_->m198)) {
             this_->m230 = 4;
             this_->m234 = 0;
             this_->m23C = 3600;
@@ -571,7 +571,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
         break;
     case 10:
         fn_8022FEB8(box, this_->m04, this_->m198, 1, 0);
-        if (fn_80388CAC(this_->m238, this_->m198)) {
+        if (Talk_IsFinished(this_->m238, this_->m198)) {
             this_->m230 = 9;
             this_->m234 = 0;
         }

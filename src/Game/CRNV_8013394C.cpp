@@ -135,7 +135,7 @@ extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" bool fn_802300EC(s32);
 extern "C" bool fn_8038AD24(s32,s32,s32,s32,const JGeometry::TVec3f&,s32);
 extern "C" void fn_8022FF8C(s32,void*,s32,s32,s32,s32);
-extern "C" bool fn_80388CAC(s32,s32);
+extern "C" bool Talk_IsFinished(s32,s32);
 extern "C" void fn_801CD950(f32*,f32,f32);
 extern "C" void fn_80239914(void*,s32,s32);
 extern "C" void fn_801D1C18(void*);
@@ -188,8 +188,8 @@ extern "C" void fn_80133DD0(u8* self) {
         break;
     case CRNV_STATE_TALKING:
         fn_8022FF8C(crnv->mTalkingPlayer, &hitBox, crnv->mRoom, crnv->mHandle, 1, 0);
-        // fn_80388CAC: has the player finished the message?
-        if (fn_80388CAC(crnv->mTalkingPlayer, crnv->mHandle)) crnvSetState(self, CRNV_STATE_WAITING);
+        // Talk_IsFinished: has the player finished the message?
+        if (Talk_IsFinished(crnv->mTalkingPlayer, crnv->mHandle)) crnvSetState(self, CRNV_STATE_WAITING);
         break;
     case CRNV_STATE_RISING:
         fn_801CD950(&crnv->mRiseSpeed, lbl_8053CD38, lbl_8053CD3C);

@@ -357,7 +357,7 @@ extern "C" f32* GetPlayerPosition(s32);
 extern "C" u8 fn_802300EC(s32);
 extern "C" u8 fn_8038C678(s32,s32,s32,s32,const JGeometry::TVec3<f32>&,s32);
 extern "C" void fn_8022FF8C(s32,void*,s32,s32,s32,s32);
-extern "C" u8 fn_80388CAC(s32,s32);
+extern "C" u8 Talk_IsFinished(s32,s32);
 extern "C" void* SpawnParticleEffect(s32,void*,s32,s32,s32,s32,s32,s32,f32);
 extern "C" void fn_8015F8FC(void*,s32,void*,s32);
 extern "C" void* GetAreaManager();
@@ -544,7 +544,7 @@ extern "C" void fn_8037BC30(u8* p) {
     case 5:
         if(*(s32*)(p+0x268)==0) fn_8022FF8C(*(s32*)(p+0x244),&box,*(s32*)(p+4),*(s32*)(p+0x198),1,0);
         else fn_8022FF8C(*(s32*)(p+0x244),&range,*(s32*)(p+4),*(s32*)(p+0x198),0,0);
-        if(!fn_80388CAC(*(s32*)(p+0x244),*(s32*)(p+0x198))) break;
+        if(!Talk_IsFinished(*(s32*)(p+0x244),*(s32*)(p+0x198))) break;
         *(s32*)(p+0x240)=0;
         *(s32*)(p+0x244)=-1;
         ((JijiUpdateActor*)p)->v10(255,1);

@@ -467,7 +467,7 @@ extern "C" void fn_80239914(f32*, s32, s32);
 extern "C" void ReleaseEmitter(s32);
 void fn_801F0D20(void*, s32, s32);
 extern "C" void UpdateEmitterPosition(s32, s32, s32, s32, s32 last = 1);
-s32 fn_80388CAC(s32, s32);
+s32 Talk_IsFinished(s32, s32);
 extern "C" u8* fn_8020D58C(void);
 extern "C" void fn_801F0D20(void* this_, s32 n);
 extern "C" void fn_8033DA78(UnkObj8033D4CC* this_) {
@@ -588,7 +588,7 @@ extern "C" void fn_8033DA78(UnkObj8033D4CC* this_) {
         break;
     case 1:
         fn_8022FEB8((f32*)&box, this_->room, this_->mHandle, 1, 0);
-        if ((u8)fn_80388CAC(this_->m258, this_->mHandle)) {
+        if ((u8)Talk_IsFinished(this_->m258, this_->mHandle)) {
             this_->m234 = 0;
             this_->m254 = 2;
         }

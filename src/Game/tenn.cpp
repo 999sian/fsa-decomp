@@ -508,7 +508,7 @@ void fn_8022FE80(s32, s32, s32, s32, s32);
 u8 fn_803865B8(s32);
 s32 fn_8037EFB4(s32);
 void fn_8038470C(s32, s32);
-u8 fn_80388CAC(s32, s32);
+u8 Talk_IsFinished(s32, s32);
 void fn_80230534(s32);
 void fn_801F0D20(void*, s32);
 void Sound_StartBgm(void*, s32, s32, s32);
@@ -862,7 +862,7 @@ extern "C" void fn_801A17B8(void* this_) {
     case 3:
         tennFocusCamera(pos3);
         fn_8022FE80(TENN(0x278), TENN(0x4), TENN(0x198), 0, 0);
-        if (fn_80388CAC(TENN(0x278), TENN(0x198))) {
+        if (Talk_IsFinished(TENN(0x278), TENN(0x198))) {
             fn_80230534(0);
             TENN(0x2c4) = 0xe10;
             fn_801F0D20(p, 0x3a);
@@ -1169,14 +1169,14 @@ extern "C" void fn_801A17B8(void* this_) {
     case 0xc:
         tennFocusCamera(pos3);
         fn_8022FEB8(&box, TENN(0x4), TENN(0x198), 1, 0);
-        if (fn_80388CAC(TENN(0x278), TENN(0x198))) {
+        if (Talk_IsFinished(TENN(0x278), TENN(0x198))) {
             TENN(0x230) = 0xb;
         }
         break;
     case 0xd:
         tennFocusCamera(pos3);
         fn_8022FEB8(&box, TENN(0x4), TENN(0x198), 1, 0);
-        if (fn_80388CAC(TENN(0x278), TENN(0x198))) {
+        if (Talk_IsFinished(TENN(0x278), TENN(0x198))) {
             fn_80230534(0);
             TENN(0x230) = 0;
             TENN(0x244) = 100;

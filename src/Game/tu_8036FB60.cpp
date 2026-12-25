@@ -33,7 +33,7 @@ extern "C" void fn_8022FEB8(f32* box, s32 a, s32 b, s32 c, s32 d);
 extern "C" s32 Talk_GetRequestingPlayer(s32 b);
 extern "C" void fn_8022FF8C(s32 a, f32* box, s32 b, s32 c, s32 d, s32 e);
 extern "C" u8 fn_802300EC(void);
-extern "C" u8 fn_80388CAC(s32 a, s32 b);
+extern "C" u8 Talk_IsFinished(s32 a, s32 b);
 extern f32 lbl_80542DDC;
 extern const f32 lbl_80542DC4;
 extern f32 lbl_80542DE8;
@@ -260,7 +260,7 @@ extern "C" void fn_80370020(char* self) {
         box.set(*(JGeometry::TBox2<f32>*)(self + 0x60));
         box.i.x += *(f32*)(self + 0x324); box.i.y += *(f32*)(self + 0x328); box.f.x += *(f32*)(self + 0x324); box.f.y += *(f32*)(self + 0x328);
         fn_8022FF8C(*(s32*)(self + 0x3a4), (f32*)&box, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
-        if (fn_80388CAC(*(s32*)(self + 0x3a4), *(s32*)(self + 0x198))) {
+        if (Talk_IsFinished(*(s32*)(self + 0x3a4), *(s32*)(self + 0x198))) {
             *(s32*)(self + 0x3a4) = -1;
             *(u8*)(self + 0x3a8) = 0;
             fn_80230534(0);
@@ -899,7 +899,7 @@ extern "C" void Formation_FacePlayersAndTalk(void* self_) {
             box.set(*(JGeometry::TBox2<f32>*)(self+FORMATION_HITBOX));
                 box.i.x+=talkerPos->x; box.i.y+=talkerPos->y; box.f.x+=talkerPos->x; box.f.y+=talkerPos->y;
             fn_8022FF8C(*(s32*)(self+FORMATION_TALK_PLAYER),(f32*)&box,*(s32*)(self+4),*(s32*)(self+0x198),1,0);
-            if(fn_80388CAC(*(s32*)(self+FORMATION_TALK_PLAYER),*(s32*)(self+0x198))) {
+            if(Talk_IsFinished(*(s32*)(self+FORMATION_TALK_PLAYER),*(s32*)(self+0x198))) {
                 *(s32*)(self+FORMATION_TALK_PLAYER)=-1;*(u8*)(self+FORMATION_TALKING)=0;
                 fn_80230534(0);
                 *(s32*)(self+FORMATION_TALK_COOLDOWN)=3;*(s32*)(self+FORMATION_TALK_MEMBER)=-1;

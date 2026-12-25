@@ -193,7 +193,7 @@ extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u8 fn_802300EC(s32 i);
 extern "C" u8 fn_8038C678(s32 id, s32 kind, u32 h, u32 room, void* pos, s32 c);
 extern "C" int fn_802DCD0C(void);
-extern "C" u8 fn_80388CAC(s32 id, u32 h);
+extern "C" u8 Talk_IsFinished(s32 id, u32 h);
 extern "C" float lbl_805427E0;
 struct MovingActor : Actor {
     s32 state, timer, frame, duration, remaining, hintTimer, facing, player, kind;
@@ -322,7 +322,7 @@ extern "C" void fn_80356B60(char* this_) {
         break;
     case 4:
         fn_8022FEB8(&box, *(u32*)(this_ + 4), *(u32*)(this_ + 0x198), 1, 0);
-        if (fn_80388CAC(*(s32*)(this_ + 0x24c), *(u32*)(this_ + 0x198))) {
+        if (Talk_IsFinished(*(s32*)(this_ + 0x24c), *(u32*)(this_ + 0x198))) {
             if (*(s32*)(this_ + 0x254) == 1) *(s32*)(this_ + 0x230) = 0;
             else *(s32*)(this_ + 0x230) = 1;
         }

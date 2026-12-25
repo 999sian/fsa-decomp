@@ -434,7 +434,7 @@ extern "C" void fn_801EE8F4(void*,void*,f32*,s32);
 extern "C" u8 fn_803865B8(s32);
 extern "C" s32 fn_8037EFB4(s32);
 extern "C" void fn_8038470C(s32,s32);
-extern "C" u8 fn_80388CAC(s32,s32);
+extern "C" u8 Talk_IsFinished(s32,s32);
 extern "C" void fn_80230534(s32);
 extern "C" void Sound_StartBgm(void*,s32,s32,s32);
 extern "C" void fn_8022B194();
@@ -528,7 +528,7 @@ extern "C" void fn_8019F3AC(u8* p) {
    }break;
  case 2:
    fn_8022FEB8(&box,(*(s32*)(p+4)),(*(s32*)(p+0x198)),1,0);
-   if(fn_80388CAC((*(s32*)(p+0x250)),(*(s32*)(p+0x198)))){
+   if(Talk_IsFinished((*(s32*)(p+0x250)),(*(s32*)(p+0x198)))){
      fn_80230534(0);fn_801F0D20(p,0x3a);
      Sound_StartBgm(gSoundMgr,0x1000007,1,0);fn_8022B194();
      (*(s32*)(p+0x98))=2;(*(s32*)(p+0x24c))=0;(*(s32*)(p+0x250))=0;(*(s32*)(p+0x254))=0;(*(s32*)(p+0x258))=0;(*(s32*)(p+0x25c))=0;(*(s32*)(p+0x260))=0;
@@ -643,10 +643,10 @@ extern "C" void fn_8019F3AC(u8* p) {
  }break;
  case 7:
    fn_8022FEB8(&box,(*(s32*)(p+4)),(*(s32*)(p+0x198)),1,0);
-   if(fn_80388CAC((*(s32*)(p+0x250)),(*(s32*)(p+0x198)))){(*(s32*)(p+0x98))=2;(*(s32*)(p+0x230))=6;}break;
+   if(Talk_IsFinished((*(s32*)(p+0x250)),(*(s32*)(p+0x198)))){(*(s32*)(p+0x98))=2;(*(s32*)(p+0x230))=6;}break;
  case 8:
    fn_8022FEB8(&box,(*(s32*)(p+4)),(*(s32*)(p+0x198)),1,0);
-   if(fn_80388CAC((*(s32*)(p+0x250)),(*(s32*)(p+0x198))))(*(s32*)(p+0x230))=0;break;
+   if(Talk_IsFinished((*(s32*)(p+0x250)),(*(s32*)(p+0x198))))(*(s32*)(p+0x230))=0;break;
  }
  for(int i=0;i<4;i++)if(((s32*)(p+0x238))[i]>0)((s32*)(p+0x238))[i]--;
  if((*(s32*)(p+0x238))==0){

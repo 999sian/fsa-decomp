@@ -43,7 +43,7 @@ extern "C" void fn_801D1F14(void*, f32);
 extern "C" void fn_80110210(u8*);
 extern "C" void fn_80239914(void*, s32, s32);
 extern "C" void fn_8022FF8C(s32, void*, s32, s32, s32, s32);
-extern "C" u8 fn_80388CAC(s32, s32);
+extern "C" u8 Talk_IsFinished(s32, s32);
 extern "C" u8 fn_803865B8(s32);
 extern "C" void fn_80388EEC(s32);
 extern "C" u8 fn_801D208C(void*);
@@ -598,7 +598,7 @@ extern "C" void fn_8011093C(void* this_) {
     switch ((u32)self->mState) {
     case DMZL_STATE_TALKING:
         fn_8022FF8C(self->mTalkingPlayer, &bounds, self->mRoomId, self->mHandle, 1, 0);
-        if (fn_80388CAC(self->mTalkingPlayer, self->mHandle)) {
+        if (Talk_IsFinished(self->mTalkingPlayer, self->mHandle)) {
             self->mTalkingPlayer = -1;
             switch (self->mType) {
             case 0: case 1: fn_8010E7E8(self, DMZL_STATE_ASIDE); break;
@@ -762,7 +762,7 @@ for(i=0;i<4;i++)fn_80230C6C(i);
 checked:if(result>=0){switch (*(s32*)(p+0x234)) {case 0: case 1: fn_8010E7E8(p,2);break;case 2:fn_8010E2D4(p,2);break;case 3:break;} *(s32*)(p+0x238)=2;}break;
 case 2:
 fn_8022FF8C(*(s32*)(p+0x23c),&box,*(s32*)(p+4),*(s32*)(p+0x198),1,0);
-if(fn_80388CAC(*(s32*)(p+0x23c),*(s32*)(p+0x198))){
+if(Talk_IsFinished(*(s32*)(p+0x23c),*(s32*)(p+0x198))){
 *(s32*)(p+0x23c)=-1;
 switch(*(s32*)(p+0x234)){
 case 0:switch (*(s32*)(p+0x234)) {case 0: case 1: fn_8010E7E8(p,13);break;case 2:fn_8010E2D4(p,13);break;case 3:break;} *(s32*)(p+0x238)=13; switch (*(s32*)(p+0x234)) {case 0: case 1: fn_8010E7E8(p,62);break;case 2:fn_8010E2D4(p,62);break;case 3:break;} *(s32*)(p+0x238)=62; break;

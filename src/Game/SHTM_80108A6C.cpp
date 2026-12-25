@@ -135,7 +135,7 @@ extern "C" s32 fn_8037EFB4(s32);
 extern "C" void fn_8038470C(s32, u32);
 extern "C" s32 fn_80237774(s32);
 extern "C" s32 fn_80236228(s32);
-extern "C" u8 fn_80388CAC(s32, void*);
+extern "C" u8 Talk_IsFinished(s32, void*);
 extern "C" void fn_802308E0(s32);
 extern "C" void fn_802362C4(s32, s32);
 extern "C" void fn_8023764C(s32, s32);
@@ -227,7 +227,7 @@ extern "C" void fn_80108C34(ShtmActor* shopItem) {
                     break;
                 }
                 if (canAfford) {
-                    fn_80388CAC(shopItem->mBuyerPlayer, shopItem->mRoomHandle);
+                    Talk_IsFinished(shopItem->mBuyerPlayer, shopItem->mRoomHandle);
                     fn_802308E0(shopItem->mBuyerPlayer);
                     shopItem->mState = SHOP_GRANT_ITEM;
                 } else {
@@ -325,14 +325,14 @@ extern "C" void fn_80108C34(ShtmActor* shopItem) {
         break;
     case SHOP_DECLINED:
         fn_8022FEB8(&worldBounds, shopItem->mRoomId, shopItem->mRoomHandle, 1, 0);
-        if (fn_80388CAC(shopItem->mBuyerPlayer, shopItem->mRoomHandle)) {
+        if (Talk_IsFinished(shopItem->mBuyerPlayer, shopItem->mRoomHandle)) {
             shopItem->mState = SHOP_WAIT_FOR_BUYER;
             shopItem->mBuyerPlayer = -1;
         }
         break;
     case SHOP_CANNOT_AFFORD:
         fn_8022FEB8(&worldBounds, shopItem->mRoomId, shopItem->mRoomHandle, 1, 0);
-        if (fn_80388CAC(shopItem->mBuyerPlayer, shopItem->mRoomHandle)) {
+        if (Talk_IsFinished(shopItem->mBuyerPlayer, shopItem->mRoomHandle)) {
             shopItem->mState = SHOP_WAIT_FOR_BUYER;
             shopItem->mBuyerPlayer = -1;
         }

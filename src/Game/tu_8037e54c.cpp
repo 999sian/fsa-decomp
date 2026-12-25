@@ -1013,14 +1013,14 @@ extern "C" s32 fn_80236100(s32 p);
 extern "C" s32 fn_802373EC(s32 p);
 extern "C" u32 fn_80383EB0(s32 requester, s32 q) {
     s8* cmd;
-    s32 original;
     u8 kind;
     s32 player;
     s32 result;
     s32 shift;
+    s32 original;
     original = fn_8022EA0C(requester);
     player = resolvePlayer(requester);
-    s32 p = q;
+    u32 p = q;
     shift = player * 2;
     for (;;) {
         Inf1* inf = &gMsgMgr->p8->inf;
@@ -1282,7 +1282,7 @@ static inline u8 isActive(s32 p) {
     return *((u8*)gMsgMgr->sub[i] + 0x24);
 }
 
-extern "C" u8 fn_80388CAC(s32 p, s32 q) {
+extern "C" u8 Talk_IsFinished(s32 p, s32 q) {
     s32 i = resolvePlayer(p);
     if (!isActive(i)) {
         return 1;
@@ -2327,10 +2327,14 @@ extern "C" u8 fn_8038B8A8(s32 unusedManager, const s32 playerIndex, s32 requestP
     }
     return 0;
 }
-extern "C" u8 fn_8038BD08(s32 a, s32 id, s32 room, JGeometry::TVec3<f32>* pos, s32 flags) {
+extern "C" u8 fn_8038BD08(s32 a, s32 id, s32 room, const JGeometry::TVec3<f32>* pos, s32 flags) {
     typedef u8 (*TvFn)(s32, s32, s32, u32, JGeometry::TVec3<f32>*, s32);
     typedef u8 (*CheckFn)(s32, s32, u32, s32);
     typedef u8 (*TailFn)(s32, s32, s32, u32, s32);
+    s32 q;
+    u16 flags16;
+    s8* e;
+    Inf1* inf;
     f32 out[3];
     f32 in[2];
     bool ok;
@@ -2339,15 +2343,15 @@ extern "C" u8 fn_8038BD08(s32 a, s32 id, s32 room, JGeometry::TVec3<f32>* pos, s
         return 0;
     }
     id = fn_80383EB0(p, id);
-    u16 flags16 = (u16)flags;
+    flags16 = flags;
     if (!(flags & 0x20)) {
         if (fn_802D46D8(GetAreaManager(), p, id, 0) == 1) {
             return 0;
         }
     } else if (fn_802D46D8(GetAreaManager(), p, id, 0) == 1) {
-        s32 q = resolvePlayer(p);
-        Inf1* inf = &gMsgMgr->p8->inf;
-        s8* e = (s8*)inf + (inf->size + inf->entries[id].offset + 8);
+        q = resolvePlayer(p);
+        inf = &gMsgMgr->p8->inf;
+        e = (s8*)inf + inf->size + inf->entries[id].offset + 8;
         s32 next = id;
         if (e[0] == 0x1a && e[2] == 2 && e[4] == 5) {
             next = *(s32*)(e + 5);
@@ -2381,19 +2385,19 @@ extern "C" u8 fn_8038BD08(s32 a, s32 id, s32 room, JGeometry::TVec3<f32>* pos, s
         }
         return ((TailFn)fn_8038B8A8)((s32)gMsgMgr, p, a, id, flags);
     }
-    s32 q = resolvePlayer(p);
-    Inf1* inf = &gMsgMgr->p8->inf;
-    s8* e = (s8*)inf + inf->size + inf->entries[id].offset + 8;
-    bool hit;
+    s32 who = resolvePlayer(p);
+    inf = &gMsgMgr->p8->inf;
+    e = (s8*)inf + inf->size + inf->entries[id].offset + 8;
+    u8 hit;
     if (e[0] == 0x1a && e[2] == 2 && e[4] == 0x1f) {
-        hit = true;
-    } else if (e[0] == 0x1a && e[2] == 2 && e[4] == 0x2f && ((u8*)gMsgMgr)[0xed] == 0 && Game_CountActivePlayers(lbl_8053AAF8) >= 2 && GetPlayerRoom(fn_8022EA0C(q)) >= 8) {
+        hit = 1;
+    } else if (e[0] == 0x1a && e[2] == 2 && e[4] == 0x2f && ((u8*)gMsgMgr)[0xed] == 0 && Game_CountActivePlayers(lbl_8053AAF8) >= 2 && GetPlayerRoom(fn_8022EA0C(who)) >= 8) {
         ((u8*)gMsgMgr)[0xed] = 1;
-        *(s32*)((u8*)gMsgMgr + 0x110) = q;
+        *(s32*)((u8*)gMsgMgr + 0x110) = who;
         ((u8*)gMsgMgr)[0xee] = e[5];
-        hit = true;
+        hit = 1;
     } else {
-        hit = false;
+        hit = 0;
     }
     if (hit) {
         if (((CheckFn)fn_80389964)((s32)gMsgMgr, p, id, flags)) {

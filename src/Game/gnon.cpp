@@ -798,7 +798,7 @@ extern "C" void* fn_801546D0(void*, void*);
 extern "C" s32 fn_8022EA0C(s32);
 extern "C" void fn_8022FE80(s32, s32, s32, s32, s32);
 extern "C" u8 fn_8038AD24(s32, s32, s32, s32, void*, s32);
-extern "C" u8 fn_80388CAC(s32, s32);
+extern "C" u8 Talk_IsFinished(s32, s32);
 extern "C" void* fn_8018A63C();
 extern "C" void* fn_8018A6AC();
 extern "C" void Sound_StartBgm(void*, s32, s32, s32);
@@ -932,7 +932,7 @@ case 2: {
     fn_8017EB44(&saved.x);
     fn_8017EB1C(lbl_8053E2D8);
     fn_8022FE80(fn_8022EA0C(0), fn_8015461C(self), fn_801545E8(self), 0, 0);
-    if (!fn_80388CAC(fn_8022EA0C(0), fn_801545E8(self))) break;
+    if (!Talk_IsFinished(fn_8022EA0C(0), fn_801545E8(self))) break;
     fn_8018A63C();
     *(u16*)(self + 0x94) = 1;
     Sound_StartBgm(fn_8018A6AC(), 0x100000c, 0, 0);
@@ -1194,7 +1194,7 @@ case 18: {
     fn_8017EC70(&saved.x, lbl_8053E298);
     fn_8017EB1C(lbl_8053E2D8);
     fn_8022FE80(fn_8022EA0C(0), fn_8015461C(self), fn_801545E8(self), 0, 0);
-    if (!fn_80388CAC(fn_8022EA0C(0), fn_801545E8(self))) break;
+    if (!Talk_IsFinished(fn_8022EA0C(0), fn_801545E8(self))) break;
     fn_8018A63C();
     *(u16*)(self + 0x94) = 3;
     *(s32*)(self + 0x2a0) = 3;

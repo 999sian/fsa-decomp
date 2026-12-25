@@ -141,7 +141,7 @@ extern "C" u8 fn_802300EC(void);
 extern "C" s32 Player_GetFacingByIndex(s32);
 extern "C" u8 fn_8038AD24(s32, s32, void*, s32, JGeometry::TVec3f, s32);
 extern "C" void fn_8022FF8C(s32, TwtgBox*, s32, void*, s32, s32);
-extern "C" u8 fn_80388CAC(s32, void*);
+extern "C" u8 Talk_IsFinished(s32, void*);
 
 extern "C" void fn_80313C20(char* p) {
     TwtgBox b;
@@ -170,7 +170,7 @@ extern "C" void fn_80313C20(char* p) {
         }
     } else {
         fn_8022FF8C(*(s32*)(p + 0x254), &b, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
-        if (fn_80388CAC(*(s32*)(p + 0x254), *(void**)(p + 0x198))) {
+        if (Talk_IsFinished(*(s32*)(p + 0x254), *(void**)(p + 0x198))) {
             *(s32*)(p + 0x254) = -1;
             *(s32*)(p + 0x234) = 0;
         }
@@ -282,7 +282,7 @@ extern "C" void fn_80315C84(char* p) {
         }
     } else {
         fn_8022FF8C(*(s32*)(p + 0x254), &b, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
-        if (fn_80388CAC(*(s32*)(p + 0x254), *(void**)(p + 0x198))) {
+        if (Talk_IsFinished(*(s32*)(p + 0x254), *(void**)(p + 0x198))) {
             fn_8013665C(lbl_8053AAF8, 10, 2);
             *(s32*)(p + 0x234) = 2;
         }
@@ -402,7 +402,7 @@ extern "C" void fn_80315EE8(char* p) {
             b.max.x += *(f32*)(p + 0xc);
             b.max.y += *(f32*)(p + 0x10);
             fn_8022FF8C(*(s32*)(p + 0x254), &b, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
-            if (fn_80388CAC(*(s32*)(p + 0x254), *(void**)(p + 0x198))) {
+            if (Talk_IsFinished(*(s32*)(p + 0x254), *(void**)(p + 0x198))) {
                 *(s32*)(p + 0x254) = -1;
                 *(s32*)(p + 0x234) = 0;
             }
@@ -445,7 +445,7 @@ extern "C" void fn_80315EE8(char* p) {
             b.max.x += *(f32*)(p + 0xc);
             b.max.y += *(f32*)(p + 0x10);
             fn_8022FE80(*(s32*)(p + 0x254), *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
-            if (fn_80388CAC(*(s32*)(p + 0x254), *(void**)(p + 0x198))) {
+            if (Talk_IsFinished(*(s32*)(p + 0x254), *(void**)(p + 0x198))) {
                 *(s32*)(p + 0x254) = -1;
                 *(s32*)(p + 0x234) = 0;
             }
@@ -461,7 +461,7 @@ extern "C" void fn_80315EE8(char* p) {
             b.max.x += *(f32*)(p + 0xc);
             b.max.y += *(f32*)(p + 0x10);
             fn_8022FF8C(*(s32*)(p + 0x254), &b, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
-            if (fn_80388CAC(*(s32*)(p + 0x254), *(void**)(p + 0x198))) {
+            if (Talk_IsFinished(*(s32*)(p + 0x254), *(void**)(p + 0x198))) {
                 *(s32*)(p + 0x254) = -1;
                 *(s32*)(p + 0x234) = 0;
             }

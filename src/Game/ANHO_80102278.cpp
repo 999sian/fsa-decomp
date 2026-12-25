@@ -64,7 +64,7 @@ extern "C" void fn_802372F8(int,int,int);
 extern "C" u8 IsPlayerLinked(int);
 extern "C" void fn_8023619C(int,int);
 extern "C" int fn_80236100(int);
-extern "C" u8 fn_80388CAC(int,int);
+extern "C" u8 Talk_IsFinished(int,int);
 extern "C" void fn_80230534(int);
 extern "C" int GetPlayerRoom(int);
 extern "C" void fn_8022FE80(int,int,int,int,int);
@@ -198,7 +198,7 @@ extern "C" void fn_80102398(char* p) {
             ((u8*)c)[0x7F6] = 0;
         } }
         fn_8022FEB8(box, *(s32*)(p + 0x4), *(s32*)(p + 0x198), 1, 0);
-        if (fn_80388CAC(*(s32*)(p + 0x23c), *(s32*)(p + 0x198))) {
+        if (Talk_IsFinished(*(s32*)(p + 0x23c), *(s32*)(p + 0x198))) {
             *(s32*)(p + 0x230) = 0; *(s32*)(p + 0x244) = 0; fn_80230534(0);
         }
         break;
@@ -213,7 +213,7 @@ extern "C" void fn_80102398(char* p) {
             ((u8*)c)[0x7F6] = 0;
         } }
         fn_8022FE80(*(s32*)(p + 0x23c), GetPlayerRoom(0), *(s32*)(p + 0x198),0,0);
-        if (fn_80388CAC(*(s32*)(p + 0x23c), *(s32*)(p + 0x198))) {
+        if (Talk_IsFinished(*(s32*)(p + 0x23c), *(s32*)(p + 0x198))) {
             *(s32*)(p + 0x230) = 4; *(s32*)(p + 0x244) = 0; *(s32*)(p + 0x240) = 3600;
             fn_80230534(0); fn_8022B148(); fn_801F0D20(p,0x3A);
             *(s32*)(p + 0x248) = *(s32*)(gSoundMgr+0x58);
@@ -294,7 +294,7 @@ extern "C" void fn_80102398(char* p) {
         break;
     case 8:
         fn_8022FEB8(box, *(s32*)(p+4), *(s32*)(p+0x198), 1, 0);
-        if (fn_80388CAC(*(s32*)(p+0x23C),*(s32*)(p+0x198))) {
+        if (Talk_IsFinished(*(s32*)(p+0x23C),*(s32*)(p+0x198))) {
             *(s32*)(p+0x230)=7; *(s32*)(p+0x244)=0;
         }
         break;

@@ -226,7 +226,7 @@ extern "C" u8 fn_8038470C(s32,s32);
 extern "C" void fn_8038938C(s32,s32);
 extern "C" void fn_803894BC(s32,s32);
 extern "C" void fn_80389254(s32,s32);
-extern "C" u8 fn_80388CAC(s32,s32);
+extern "C" u8 Talk_IsFinished(s32,s32);
 extern "C" void* GetAreaManager(void);
 extern "C" void fn_801F6884(void*);
 extern "C" s32 fn_801F68E0(void*);
@@ -411,7 +411,7 @@ extern "C" void fn_8034B088(NwokActor* self) {
             box = nwokRoomBox(self->field_04);
         }
         fn_8022FEB8(&box, self->field_04, self->field_198, 1, 0);
-        if (!fn_80388CAC(self->mPlayer, self->field_198)) {
+        if (!Talk_IsFinished(self->mPlayer, self->field_198)) {
             break;
         }
         fn_801F6884(GetActorPool());
@@ -436,7 +436,7 @@ extern "C" void fn_8034B088(NwokActor* self) {
             break;
         case 12:
             fn_8022FEB8(&box, self->field_04, self->field_198, 1, 0);
-            if (fn_80388CAC(self->mPlayer, self->field_198)) {
+            if (Talk_IsFinished(self->mPlayer, self->field_198)) {
                 fn_801F6884(GetActorPool());
                 self->mState = 11;
             }
@@ -522,7 +522,7 @@ extern "C" void fn_8034B088(NwokActor* self) {
                 }
                 break;
             case 8:
-                if (fn_80388CAC(self->mPlayer, self->field_198)) {
+                if (Talk_IsFinished(self->mPlayer, self->field_198)) {
                     fn_801F6884(GetActorPool());
                     self->mState = 6;
                 }
@@ -598,14 +598,14 @@ extern "C" void fn_8034B088(NwokActor* self) {
                 if (fn_8038470C(self->mPlayer, 0x429) == 1) {
                     self->field_258++;
                 }
-            } else if (fn_80388CAC(self->mPlayer, self->field_198)) {
+            } else if (Talk_IsFinished(self->mPlayer, self->field_198)) {
                 fn_801F6884(GetActorPool());
                 self->mState = 11;
                 self->v10(0xff, 1);
             }
             break;
         case 1:
-            if (!fn_80388CAC(self->mPlayer, self->field_198)) {
+            if (!Talk_IsFinished(self->mPlayer, self->field_198)) {
                 break;
             }
             fn_801F6884(GetActorPool());

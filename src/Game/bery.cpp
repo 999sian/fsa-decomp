@@ -41,7 +41,7 @@ extern "C" void fn_802D8050(void* mgr, s32 id, s32 a, s32 b);
 extern "C" s32 fn_802373EC(s32 player);
 extern "C" s32 fn_8023725C(s32 player);
 extern "C" void fn_8038470C(s32 player, s32 msg);
-extern "C" u8 fn_80388CAC(s32 player, void* p);
+extern "C" u8 Talk_IsFinished(s32 player, void* p);
 extern "C" void* GetActorPool(void);
 extern void* lbl_8053AAF8;
 extern "C" s32 Actor_CreateByID(void* mgr, u32 kind, s32 room, void* pos, u32 param, s32 a, s32 b);
@@ -278,7 +278,7 @@ extern "C" void fn_8038DE74(Bery* this_) {
         this_->mMsg = 0x267;
         fn_8038470C(this_->mPlayer, this_->mMsg);
         this_->mState = 2;
-    } else if (fn_80388CAC(this_->mPlayer, this_->m198) == 1) {
+    } else if (Talk_IsFinished(this_->mPlayer, this_->m198) == 1) {
         this_->mChildId = Actor_CreateByID(GetActorPool(), 'BFRY', this_->mRoom, this_->mPos,
                                            ((this_->mKind & 0xf) << 4) | 3 | ((this_->mPlayer & 3) << 8), -1, -1);
         if (this_->mChildId >= 0) {
@@ -488,7 +488,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
             if (fn_803865B8(this_->mPlayer)) {
                 switch ((s32)this_->mParam) {
                 case 0:
-                    if (fn_80388CAC(this_->mPlayer, this_->m198)) {
+                    if (Talk_IsFinished(this_->mPlayer, this_->m198)) {
                 beryGiveFruit(this_);
                 Actor_PlaySound(this_, 0x40090, 0);
                 this_->mState = 3;
@@ -500,7 +500,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                         this_->mMsg = 0x267;
                         fn_8038470C(this_->mPlayer, this_->mMsg);
                         this_->mState = 2;
-                    } else if (fn_80388CAC(this_->mPlayer, this_->m198)) {
+                    } else if (Talk_IsFinished(this_->mPlayer, this_->m198)) {
                         this_->mChildId = Actor_CreateByID(GetActorPool(), 'BFRY', this_->mRoom, &this_->mPos, ((this_->mKind & 15) << 4) | 3 | ((this_->mPlayer & 3) << 8), -1, -1);
                         if (this_->mChildId >= 0) {
                             this_->mKind = 11; this_->mState = 5;
@@ -517,7 +517,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
             break;
         case 2:
             fn_8022FEB8(&nearBox, this_->mRoom, this_->m198, 0, 1);
-            if (fn_80388CAC(this_->mPlayer, this_->m198)) {
+            if (Talk_IsFinished(this_->mPlayer, this_->m198)) {
                 beryGiveFruit(this_);
                 Actor_PlaySound(this_, 0x40090, 0);
                 this_->mState = 3;
@@ -650,7 +650,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
             break;
         }
         case 12:
-            if (fn_80388CAC(this_->mPlayer, this_->m198) == 1) {
+            if (Talk_IsFinished(this_->mPlayer, this_->m198) == 1) {
                 if (this_->m2A0) {
                     u8* e = (u8*)this_->m2A0;
                     *(u32*)(e + 0xf4) |= 1; *(s32*)(e + 0x24) = 1; this_->m2A0 = 0;

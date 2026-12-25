@@ -144,7 +144,7 @@ extern "C" void fn_802303FC(s32, void*, s32);
 extern "C" void fn_8022FE80(s32, u32, u32, s32, s32);
 extern "C" s32 Talk_GetRequestingPlayer(u32);
 extern "C" u8 fn_8038AD24(s32, u32, u32, u32, f32*, s32);
-extern "C" u8 fn_80388CAC(s32, u32);
+extern "C" u8 Talk_IsFinished(s32, u32);
 extern "C" void ApproachClamped(f32*, f32, f32, f32);
 extern "C" void Gnef_SetCueFlag(u8*);
 extern "C" u8 fn_8038BD08(s32, u32, u32, f32*, s32);
@@ -312,7 +312,7 @@ extern "C" void fn_803129AC(Actor* p) {
         break;
     case 9:
         fn_8022FE80(*(s32*)(self + 0x248), *(u32*)(self + 4), *(u32*)(self + 0x198), 1, 0);
-        if (fn_80388CAC(*(s32*)(self + 0x248), *(u32*)(self + 0x198))) {
+        if (Talk_IsFinished(*(s32*)(self + 0x248), *(u32*)(self + 0x198))) {
             *(s32*)(self + 0x230) = 0xa;
             *(s32*)(self + 0x238) = 0x28;
         }
@@ -509,7 +509,7 @@ extern "C" void fn_803129AC(Actor* p) {
         }
         break;
     case 0x15:
-        if (fn_80388CAC(*(s32*)(self + 0x248), *(u32*)(self + 0x198))) {
+        if (Talk_IsFinished(*(s32*)(self + 0x248), *(u32*)(self + 0x198))) {
             fn_8037AD70(lbl_8053AD70, *(s32*)(self + 0x234));
             *(s32*)(self + 0x230) = 0x16;
             for (s32 j = 0; j < 4; j++) {

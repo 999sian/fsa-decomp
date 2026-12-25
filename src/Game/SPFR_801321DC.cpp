@@ -17,7 +17,7 @@ extern "C" void fn_8022FF8C(s32 a, void* box, s32 room, void* handle, s32 b, s32
 extern "C" s32 Talk_GetRequestingPlayer(void* handle);
 extern "C" bool fn_802300EC(void);
 extern "C" bool fn_8038AD24(s32 a, s32 b, void* c, s32 d, void* e, s32 f);
-extern "C" bool fn_80388CAC(s32 a, void* b);
+extern "C" bool Talk_IsFinished(s32 a, void* b);
 extern "C" bool fn_803865B8(s32 a);
 extern "C" void fn_80388EEC(s32 a);
 extern "C" void fn_801183BC(void);
@@ -666,7 +666,7 @@ extern "C" void fn_80132F60(char* event) {
         break;
     case 3:
         fn_8022FF8C(*(s32*)(event + 0x23c), &worldBounds, *(s32*)(event + 4), *(void**)(event + 0x198), 1, 0);
-        if (fn_80388CAC(*(s32*)(event + 0x23c), *(void**)(event + 0x198))) {
+        if (Talk_IsFinished(*(s32*)(event + 0x23c), *(void**)(event + 0x198))) {
             Spfr_SetState(event, 2);
         }
         break;

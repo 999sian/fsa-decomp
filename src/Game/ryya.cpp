@@ -19,7 +19,7 @@ extern "C" void fn_801EE8F4(void*,void*,f32*,s32);
 extern "C" u8 fn_803865B8(s32);
 extern "C" s32 fn_8037EFB4(s32);
 extern "C" void fn_8038470C(s32,s32);
-extern "C" u8 fn_80388CAC(s32,s32);
+extern "C" u8 Talk_IsFinished(s32,s32);
 extern "C" void fn_80230534(s32);
 extern "C" void fn_801F0D20(void*,s32);
 extern "C" void Sound_StartBgm(void*,u32,s32,s32);
@@ -171,7 +171,7 @@ case 1: fn_8038470C(*(s32*)(p+0x268),0x41c);*(s32*)(p+0x230)=12;break;
 }}break;
 case 3:
 ryyaFocus(cameraPos);fn_8022FEB8(&box,*(s32*)(p+0x4),*(s32*)(p+0x198),1,0);
-if(fn_80388CAC(*(s32*)(p+0x268),*(s32*)(p+0x198))){
+if(Talk_IsFinished(*(s32*)(p+0x268),*(s32*)(p+0x198))){
 fn_80230534(0);*(s32*)(p+0x258)=3600;fn_801F0D20(p,0x3a);Sound_StartBgm(gSoundMgr,0x1000007,1,0);fn_8022B1E0();
 *(s32*)(p+0x244)=0;*(s32*)(p+0x248)=0;*(s32*)(p+0x24c)=0;*(s32*)(p+0x238)=0;*(s32*)(p+0x23c)=0;
 ryyaSetCycle(p,4);*(s32*)(p+0x230)=4;}break;
@@ -268,9 +268,9 @@ if(fn_8038AD24(*(s32*)(p+0x268),message,roomHandle,room,(argPos10=messagePos,arg
 f32 distance;fn_801EE8F4(p,&delta10,&distance,*(s32*)(p+0x268)+1);if(distance<lbl_8053E62C)ryyaPlayerDirection(p,delta10);*(s32*)(p+0x230)=11;
 }}break;
 case 11:
-ryyaFocus(cameraPos);fn_8022FEB8(&box,*(s32*)(p+0x4),*(s32*)(p+0x198),1,0);if(fn_80388CAC(*(s32*)(p+0x268),*(s32*)(p+0x198))) *(s32*)(p+0x230)=10;break;
+ryyaFocus(cameraPos);fn_8022FEB8(&box,*(s32*)(p+0x4),*(s32*)(p+0x198),1,0);if(Talk_IsFinished(*(s32*)(p+0x268),*(s32*)(p+0x198))) *(s32*)(p+0x230)=10;break;
 case 12:
-ryyaFocus(cameraPos);fn_8022FEB8(&box,*(s32*)(p+0x4),*(s32*)(p+0x198),1,0);if(fn_80388CAC(*(s32*)(p+0x268),*(s32*)(p+0x198))){fn_80230534(0);*(s32*)(p+0x230)=0;}break;
+ryyaFocus(cameraPos);fn_8022FEB8(&box,*(s32*)(p+0x4),*(s32*)(p+0x198),1,0);if(Talk_IsFinished(*(s32*)(p+0x268),*(s32*)(p+0x198))){fn_80230534(0);*(s32*)(p+0x230)=0;}break;
 case 1:case 13:break;
 }
 if(*(s32*)(p+0x234)>0)*(s32*)(p+0x234)-=1;

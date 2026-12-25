@@ -52,7 +52,7 @@ extern "C" s32 Talk_GetRequestingPlayer(u32 p);
 extern "C" Vec* GetPlayerPosition(s32 obj);
 extern "C" u8 fn_8038C678(s32 obj, u32 p2, u32 p3, u32 p4, JGeometry::TVec3<f32>* pos, u32 p6);
 extern "C" s32 Player_GetFacingByIndex(s32 obj);
-extern "C" u8 fn_80388CAC(s32 obj, u32 p);
+extern "C" u8 Talk_IsFinished(s32 obj, u32 p);
 extern "C" u8 fn_80138AB0(void);
 extern u8* lbl_8053AAF8;
 
@@ -109,7 +109,7 @@ extern "C" void fn_8038FA58(KnbnActor* p) {
         break;
     case 1:
         fn_8022FEB8(&box, p->mRoomId, p->mRoomHandle, 1, 0);
-        if (fn_80388CAC(p->mReaderPlayer, p->mRoomHandle)) {
+        if (Talk_IsFinished(p->mReaderPlayer, p->mRoomHandle)) {
             p->mState = 0;
         }
         break;

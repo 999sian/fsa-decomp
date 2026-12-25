@@ -104,7 +104,7 @@ extern "C" void UpdateEmitterPosition(void* h, void* pos, s32 a, s32 b, s32 c);
 extern "C" void Sound_StartBgm(void* mgr, s32 id, s32 a, s32 b);
 extern "C" void fn_8022FE80(s32 a, s32 room, s32 handle, s32 b, s32 c);
 extern "C" u8 fn_8038AD24(s32 a, s32 id, s32 handle, s32 room, const JGeometry::TVec3f& pos, s32 flags);
-extern "C" u8 fn_80388CAC(s32 a, s32 handle);
+extern "C" u8 Talk_IsFinished(s32 a, s32 handle);
 
 static inline u8 ZLD3_startMessage(s32 id, s32 room, s32 handle, const JGeometry::TVec3f& pos) {
     return fn_8038AD24(0, id, handle, room, JGeometry::TVec3f(pos), 0x4102);
@@ -220,7 +220,7 @@ extern "C" void fn_801B0A68(u8* this_) {
         ZLD3_setCamLock(pos);
         ZLD3_setCamZoom();
         fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 0, 0);
-        if (!fn_80388CAC(0, *(s32*)(this_ + 0x198))) {
+        if (!Talk_IsFinished(0, *(s32*)(this_ + 0x198))) {
             break;
         }
         *(s32*)(this_ + 0x244) = 0;
@@ -277,7 +277,7 @@ extern "C" void fn_801B0A68(u8* this_) {
         break;
     case 9:
         fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 0, 0);
-        if (!fn_80388CAC(0, *(s32*)(this_ + 0x198))) {
+        if (!Talk_IsFinished(0, *(s32*)(this_ + 0x198))) {
             break;
         }
         *(s32*)(this_ + 0x230) = 10;
@@ -373,7 +373,7 @@ extern "C" void fn_801B0A68(u8* this_) {
         ZLD3_setCamLock(pos);
         ZLD3_setCamZoom();
         fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 0, 0);
-        if (!fn_80388CAC(0, *(s32*)(this_ + 0x198))) {
+        if (!Talk_IsFinished(0, *(s32*)(this_ + 0x198))) {
             break;
         }
         fn_80119998(getInstance__10ScreenFadeFv(), 0x32, 0, 1, 0, 0, 0x33, 0);

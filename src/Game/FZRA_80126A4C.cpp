@@ -374,7 +374,7 @@ extern "C" s32 Talk_GetRequestingPlayer(s32 h);
 extern "C" u8 fn_802300EC(void);
 extern "C" u8 fn_8038AD24(s32 a, s32 id, s32 h, s32 room, JGeometry::TVec3f pos, s32 c);
 extern "C" void fn_8022FF8C(s32 a, void* box, s32 room, s32 h, s32 b, s32 c);
-extern "C" u8 fn_80388CAC(s32 a, s32 h);
+extern "C" u8 Talk_IsFinished(s32 a, s32 h);
 extern "C" s32 fn_800FDEA0(void* ring, void* pos, f32* vel, s32* id, s16* ang, s16 maxTurn, f32 speed);
 extern "C" s32 ClassifyBamAngleToQuadrant(u16 angle);
 extern "C" void UpdateEmitterPosition(void* e, void* pos, s32 a, s32 b, s32 c);
@@ -427,13 +427,13 @@ extern "C" void fn_80127088(void* this_) {
     }
     case 2:
         fn_8022FF8C(*(s32*)(p + 0x23c), box, *(s32*)(p + 0x4), *(s32*)(p + 0x198), 1, 0);
-        if (fn_80388CAC(*(s32*)(p + 0x23c), *(s32*)(p + 0x198))) {
+        if (Talk_IsFinished(*(s32*)(p + 0x23c), *(s32*)(p + 0x198))) {
             fn_80126A4C(this_, 1);
         }
         break;
     case 3:
         fn_8022FF8C(*(s32*)(p + 0x23c), box, *(s32*)(p + 0x4), *(s32*)(p + 0x198), 1, 0);
-        if (fn_80388CAC(*(s32*)(p + 0x23c), *(s32*)(p + 0x198))) {
+        if (Talk_IsFinished(*(s32*)(p + 0x23c), *(s32*)(p + 0x198))) {
             fn_80126A4C(this_, 4);
         }
         break;
@@ -470,7 +470,7 @@ extern "C" void fn_80127088(void* this_) {
     case 9:
         fzraBob(p);
         fn_8022FF8C(*(s32*)(p + 0x23c), box, *(s32*)(p + 0x4), *(s32*)(p + 0x198), 1, 0);
-        if (fn_80388CAC(*(s32*)(p + 0x23c), *(s32*)(p + 0x198))) {
+        if (Talk_IsFinished(*(s32*)(p + 0x23c), *(s32*)(p + 0x198))) {
             fn_801281A4(fn_801283E8());
         }
         break;

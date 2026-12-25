@@ -71,7 +71,7 @@ extern "C" s32 fn_801F7A08(void*, u32);
 extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" u8 fn_8038AD24(s32, u16, void*, s32, JGeometry::TVec3f, s32);
 extern "C" void fn_8022FF8C(s32, void*, s32, void*, s32, s32);
-extern "C" u8 fn_80388CAC(s32, void*);
+extern "C" u8 Talk_IsFinished(s32, void*);
 extern "C" u8 fn_80388EEC(s32);
 
 extern const char lbl_80464014[];
@@ -149,7 +149,7 @@ extern "C" void fn_80108568(DealActor* this_) {
     }
     case 1:
         fn_8022FF8C(this_->mTalkingPlayer, &b, this_->mRoomId, this_->mRoomHandle, 1, 0);
-        if (fn_80388CAC(this_->mTalkingPlayer, this_->mRoomHandle)) {
+        if (Talk_IsFinished(this_->mTalkingPlayer, this_->mRoomHandle)) {
             this_->mTalkingPlayer = -1;
             this_->mState = 0;
         }

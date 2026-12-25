@@ -351,7 +351,7 @@ extern "C" void fn_80112FC8(u8* actor) {
     extern s32 Talk_GetRequestingPlayer(s32);
     extern u8 fn_8038AD24(s32, s32, s32, s32, JGeometry::TVec3f, s32);
     extern void fn_8022FF8C(s32, void*, s32, s32, s32, s32);
-    extern u8 fn_80388CAC(s32, s32);
+    extern u8 Talk_IsFinished(s32, s32);
     extern u8 fn_801D208C(void*);
     extern void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
     extern void fn_801D1F14(void*, f32);
@@ -402,7 +402,7 @@ extern "C" void fn_80112FC8(u8* actor) {
     }
     case 1:
         fn_8022FF8C(*(s32*)(actor + 0x240), worldBounds, *(s32*)(actor + 0x4), *(s32*)(actor + 0x198), 1, 0);
-        if (fn_80388CAC(*(s32*)(actor + 0x240), *(s32*)(actor + 0x198))) {
+        if (Talk_IsFinished(*(s32*)(actor + 0x240), *(s32*)(actor + 0x198))) {
             *(s32*)(actor + 0x240) = -1;
             fn_80112654(actor, 0);
         }

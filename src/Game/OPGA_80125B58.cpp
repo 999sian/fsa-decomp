@@ -190,7 +190,7 @@ extern "C" s32 Talk_GetRequestingPlayer(s32 handle);
 extern "C" u8 fn_802300EC(void);
 extern "C" void fn_8022FEB8(f32* box, s32 room, s32 handle, s32 a, s32 b);
 extern "C" void fn_8022FF8C(s32 a, f32* box, s32 room, s32 handle, s32 b, s32 c);
-extern "C" u8 fn_80388CAC(s32 a, s32 b);
+extern "C" u8 Talk_IsFinished(s32 a, s32 b);
 extern "C" u8 fn_8038AD24(s32 a, u16 kind, s32 handle, s32 room, JGeometry::TVec3f p, s32 e);
 extern "C" void fn_80239914(f32* box, s32 room, s32 handle);
 extern "C" void fn_8030C210(void* a, void* b);
@@ -269,7 +269,7 @@ extern "C" void fn_80125EFC(OpgaUpdateState* actor) {
     }
     case OPGA_MONITORING_PLAYER:
         fn_8022FF8C(actor->playerIndex, worldBounds, actor->room, actor->roomHandle, 1, 0);
-        if (fn_80388CAC(actor->playerIndex, actor->roomHandle)) opgaChangeState((u8*)actor, OPGA_WAITING_TO_SPAWN);
+        if (Talk_IsFinished(actor->playerIndex, actor->roomHandle)) opgaChangeState((u8*)actor, OPGA_WAITING_TO_SPAWN);
         break;
     }
     if (actor->spawnState != OPGA_WAITING_FOR_TRIGGER) {
