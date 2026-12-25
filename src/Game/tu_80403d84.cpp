@@ -3501,7 +3501,8 @@ struct T5B10 {
 
 // Scales a map pane so that its width becomes `size`.
 static inline void fitMapPane(PaneRef* pane, f32 w, f32 size) {
-	f32 scale = size / w;
+	f32 width = w;
+	f32 scale = size / width;
 	PaneState_ScaleFromCenter(pane, scale, scale);
 }
 
