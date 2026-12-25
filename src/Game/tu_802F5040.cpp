@@ -2831,7 +2831,8 @@ static inline f32 WarpLineDistance802F(const JGeometry::TVec3<f32>& point,const 
 static inline f32 WarpInvSqrt802F(f32 x) {
     if(x<=0.0f) return x;
     f32 estimate=__frsqrte(x);
-    f32 inv=0.5f*estimate*(3.0f-x*(estimate*estimate));
+    f32 inv=3.0f-x*(estimate*estimate);
+    inv=0.5f*estimate*inv;
     return inv;
 }
 static inline f32 WarpNormalize802F(JGeometry::TVec3<f32>& vec) {
