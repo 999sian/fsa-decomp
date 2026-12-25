@@ -5179,6 +5179,12 @@ static inline void playerTrackMotion(f32& acc, f32 motion) {
     else if (acc > lbl_80540034) { if (motion > acc) acc = motion; }
     else if (motion < acc) acc = motion;
 }
+// The sharing mode of this player's group: 5 when it is alone.
+static inline s32 playerShareMode(char* p) {
+    if (countSharingH(p) <= 1) return 5;
+    if (S32(p, 0xd60) >= 0) return fn_8022CAF8(S32(p, 0xd60));
+    return S32(p, 0x120c);
+}
 // Whether this player moves with the one it is linked to.
 static inline bool playerFollowsLink(char* p) {
     if (!(U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(p, 4))) && S32(p, 0xd60) < 0) return true;
@@ -5340,12 +5346,8 @@ void Player_Update(char* p) {
             return;
         }
         const JGeometry::TVec2<f32> motion = fn_8022DFD4(i);
-        if (lbl_80540034 == x) x = motion.x;
-        else if (x > lbl_80540034) { if (motion.x > x) x = motion.x; }
-        else if (motion.x < x) x = motion.x;
-        if (lbl_80540034 == y) y = motion.y;
-        else if (y > lbl_80540034) { if (motion.y > y) y = motion.y; }
-        else if (motion.y < y) y = motion.y;
+        playerTrackMotion(x, motion.x);
+        playerTrackMotion(y, motion.y);
     }
     if ((x > lbl_80540034 && F32((char*)PTR(p, 0xbf0), 0x14) >= lbl_80540034) ||
         (x < lbl_80540034 && F32((char*)PTR(p, 0xbf0), 0x14) <= lbl_80540034)) {
