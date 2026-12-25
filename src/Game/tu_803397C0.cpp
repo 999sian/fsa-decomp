@@ -43,7 +43,7 @@ extern "C" Actor* fn_803397C0(Actor* p, s16 n) {
 
 #pragma opt_common_subs reset
 #pragma opt_propagation reset
-extern "C" void fn_80339820(u8* this_) {
+extern "C" void FieldObj_SpawnDrop(u8* this_) {
     JGeometry::TVec3f pos(*(JGeometry::TVec3f*)(this_ + 0xc));
     bool skip = false;
     pos.y -= pos.z;
@@ -412,12 +412,12 @@ if(*(s32*)(self + 0x238)%20==1 && *(s32*)(self + 0x238)<=61){*(f32*)(self + 0x10
 case 3: if (((Actor*)self)->v13() > 0) ((Actor*)self)->v10(255,1);
 switch(*(s32*)(self + 0x24c)){
 case 0:case 8:SpawnParticleEffect(*(s32*)(self + 0x4), self+0xc, 0x7e, 1, 0, 0, 0, 1, lbl_805420EC);SpawnParticleEffect(*(s32*)(self + 0x4), self+0xc, 0x7f, 1, 0, 0, 0, 1, lbl_805420EC);Actor_PlaySound(self, 0x30018, 0);break;
-case 1:SpawnParticleEffect(*(s32*)(self + 0x4), self+0xc, 0x357, 0, 0, 0, 0, 1, lbl_80542128);Actor_PlaySound(self, 0x30002, 0);fn_80339820(self);break;
+case 1:SpawnParticleEffect(*(s32*)(self + 0x4), self+0xc, 0x357, 0, 0, 0, 0, 1, lbl_80542128);Actor_PlaySound(self, 0x30002, 0);FieldObj_SpawnDrop(self);break;
 case 2:SpawnParticleEffect(*(s32*)(self + 0x4), self+0xc, 0xad, 1, 0, 0, 0, 1, lbl_805420EC);SpawnParticleEffect(*(s32*)(self + 0x4), self+0xc, 0xaf, 1, 0, 0, 0, 1, lbl_805420EC);SpawnParticleEffect(*(s32*)(self + 0x4), self+0xc, 0xb0, 1, 0, 0, 0, 1, lbl_805420EC);Actor_PlaySound(self, 0x30003, 0);break;
 case 3:SpawnParticleEffect(*(s32*)(self + 0x4), self+0xc, 0x82, 1, 0, 0, 0, 1, lbl_805420EC);SpawnParticleEffect(*(s32*)(self + 0x4), self+0xc, 0x83, 1, 0, 0, 0, 1, lbl_805420EC);SpawnParticleEffect(*(s32*)(self + 0x4), self+0xc, 0x84, 1, 0, 0, 0, 1, lbl_805420EC);
 if(**(s8**)(self+0x288)=='r'||**(s8**)(self+0x288)=='s'){SpawnParticleEffect(*(s32*)(self + 0x4), self+0xc, 0x80, 1, 0, 0, 0, 1, lbl_805420EC);}else{SpawnParticleEffect(*(s32*)(self + 0x4), self+0xc, 0x81, 1, 0, 0, 0, 1, lbl_805420EC);}Actor_PlaySound(self, 0x30003, 0);break;
 case 4:SpawnParticleEffect(*(s32*)(self + 0x4), self+0xc, 0xa7, 1, 0, 0, 0, 1, lbl_805420EC);SpawnParticleEffect(*(s32*)(self + 0x4), self+0xc, 0xa8, 1, 0, 0, 0, 1, lbl_805420EC);Actor_PlaySound(self, 0x30003, 0);break;
-case 5:SpawnParticleEffect(*(s32*)(self + 0x4), self+0xc, 0xab, 1, 0, 0, 0, 1, lbl_805420EC);SpawnParticleEffect(*(s32*)(self + 0x4), self+0xc, 0xac, 1, 0, 0, 0, 1, lbl_805420EC);Actor_PlaySound(self, 0x3000b, 0);fn_80339820(self);break;
+case 5:SpawnParticleEffect(*(s32*)(self + 0x4), self+0xc, 0xab, 1, 0, 0, 0, 1, lbl_805420EC);SpawnParticleEffect(*(s32*)(self + 0x4), self+0xc, 0xac, 1, 0, 0, 0, 1, lbl_805420EC);Actor_PlaySound(self, 0x3000b, 0);FieldObj_SpawnDrop(self);break;
 case 6:case 9:SpawnParticleEffect(*(s32*)(self + 0x4), self+0xc, 0x99, 1, 0, 0, 0, 1, lbl_805420EC);SpawnParticleEffect(*(s32*)(self + 0x4), self+0xc, 0x9a, 1, 0, 0, 0, 1, lbl_805420EC);Actor_PlaySound(self, 0x30003, 0);break;
 case 7:SpawnParticleEffect(*(s32*)(self + 0x4), self+0xc, 0x78, 1, 0, 0, 0, 1, lbl_805420EC);SpawnParticleEffect(*(s32*)(self + 0x4), self+0xc, 0x79, 1, 0, 0, 0, 1, lbl_805420EC);Actor_PlaySound(self, 0x30018, 0);break;
 }
