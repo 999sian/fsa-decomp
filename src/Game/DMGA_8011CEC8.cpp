@@ -177,7 +177,7 @@ static inline void DmgaEffect(void* room, JGeometry::TVec3<f32>* pos, s32 id) {
 #pragma opt_propagation on
 #pragma opt_common_subs on
 #pragma opt_strength_reduction on
-extern "C" void fn_8011D1B8(void* this_, s32 state) {
+extern "C" void Dmga_SetStep(void* this_, s32 state) {
     s32 next = state;
     switch (next) {
     case 0:
@@ -265,21 +265,21 @@ extern "C" void fn_8011D4D0(void* param_1) {
     if (*(s32*)((char*)GetDemoState() + 4) == 0x11) {
         s32 v = *(s32*)((char*)GetDemoState() + 8);
         if (v == lbl_80464BBC[2]) {
-            fn_8011D1B8(param_1, 2);
+            Dmga_SetStep(param_1, 2);
         } else if (v == lbl_80464BBC[3]) {
-            fn_8011D1B8(param_1, 3);
+            Dmga_SetStep(param_1, 3);
         } else if (v == lbl_80464BBC[4]) {
-            fn_8011D1B8(param_1, 4);
+            Dmga_SetStep(param_1, 4);
         } else if (v == lbl_80464BBC[5]) {
-            fn_8011D1B8(param_1, 5);
+            Dmga_SetStep(param_1, 5);
         } else if (v == lbl_80464BBC[6]) {
-            fn_8011D1B8(param_1, 6);
+            Dmga_SetStep(param_1, 6);
         } else if (v == lbl_80464BBC[7]) {
-            fn_8011D1B8(param_1, 7);
+            Dmga_SetStep(param_1, 7);
         } else if (v == lbl_80464BBC[8]) {
-            fn_8011D1B8(param_1, 8);
+            Dmga_SetStep(param_1, 8);
         } else if (v == lbl_80464BBC[9]) {
-            fn_8011D1B8(param_1, 9);
+            Dmga_SetStep(param_1, 9);
         }
     }
 }
@@ -339,7 +339,7 @@ extern "C" void fn_8011D614(int param_1) {
     }
     switch (*(s32*)(param_1 + 0x234)) {
     case 0:
-        fn_8011D1B8((void*)param_1, 1);
+        Dmga_SetStep((void*)param_1, 1);
         break;
     case 3:
         fn_801CD950((f32*)(param_1 + 0x238), lbl_8053C8A0, lbl_8053C8A4);
