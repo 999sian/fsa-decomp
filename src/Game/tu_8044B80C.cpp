@@ -64,8 +64,8 @@ extern "C" void StaffRoll_Draw(u8* p)
 }
 
 static const u32 staffMessageIds[8] = {0x85b, 0x85c, 0x85d, 0x85e, 0x85f, 0x860, 0x862, 0x863};
-extern "C" void* lbl_8053AD78;
-static inline JUTFont* getMenuFont() { return *(JUTFont**)((u8*)lbl_8053AD78 + 0x154); }
+extern "C" void* gMsgMgr;
+static inline JUTFont* getMenuFont() { return *(JUTFont**)((u8*)gMsgMgr + 0x154); }
 extern "C" int snprintf(char* s, unsigned long n, const char* fmt, ...);
 extern "C" void* ArchiveLoader_Request(const char* path, int mode, void* heap);
 extern "C" void* __nw__FUl(unsigned long size);

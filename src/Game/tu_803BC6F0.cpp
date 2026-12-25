@@ -5352,9 +5352,9 @@ extern "C" void __ct__Q28JUtility6TColorFv(void* p);
 extern "C" void fn_80403680(void* a);
 extern "C" void SpriteMgr_Reset(void* a);
 extern "C" u8 lbl_804AF86C[];
-extern "C" u8* lbl_8053AD78;
+extern "C" u8* gMsgMgr;
 static inline void setPaneFont(J2DPane* screen, u64 tag) {
-    JUTFont* font = *(JUTFont**)(lbl_8053AD78 + 0x154);
+    JUTFont* font = *(JUTFont**)(gMsgMgr + 0x154);
     ((J2DTextBox*)screen->search(tag))->setFont(font);
 }
 static inline void* newMenuCell() {
@@ -5364,7 +5364,7 @@ static inline void* newMenuCell() {
     }
     return cell;
 }
-extern "C" u8* lbl_8053AD78;
+extern "C" u8* gMsgMgr;
 extern "C" void* GetSharedArchiveResource(u32 type, const char* name);
 extern "C" void PaneState_Init(void* a, void* b);
 extern "C" void SpriteMgr_LoadSch(void* a, void* res, s32 b, s32 c, s32 d, s32 e);
@@ -5431,7 +5431,7 @@ extern "C" u8* fn_803D0264(u8* p) {
     }
 
     *(J2DScreen**)(p + 4) = new J2DScreen();
-    u8* archive = (u8*)(lbl_80529DEC);
+    u8* archive = (u8*)lbl_80529DEC;
     (*(J2DScreen**)(p + 4))->setPriority((const char*)base + 0x8f0, 0x1100000, *(JKRArchive**)((u8*)archive + 0x30));
     *(J2DScreen**)(p + 8) = new J2DScreen();
     (*(J2DScreen**)(p + 8))->setPriority((const char*)base + 0x900, 0x1100000, *(JKRArchive**)((u8*)archive + 0x30));
@@ -5587,8 +5587,8 @@ extern "C" u8* fn_803D0264(u8* p) {
     *(f32*)(p + 0x6c) = *(f32*)(p + 0x78) = *(f32*)(p + 0x68) = *(f32*)(p + 0x74) = *(f32*)(p + 0x64) = *(f32*)(p + 0x70) = lbl_80543458;
 
     ((J2DPane*)*(void**)(p + 4))->search(0x004e646174613036ULL)->hide();
-    ((J2DPane*)*(void**)(p + 4))->search(((const u64*)(base + 0x3b0))[0])->hide();
-    const u64* tags = &((const u64*)base)[118];
+    const u64* tags = (const u64*)(base + 0x3b0);
+    ((J2DPane*)*(void**)(p + 4))->search(tags[0])->hide();
     ((J2DPane*)*(void**)(p + 4))->search(tags[1])->hide();
     ((J2DPane*)*(void**)(p + 4))->search(0x0050616476773130ULL)->hide();
     ((J2DPane*)*(void**)(p + 4))->search(0x0050616476773131ULL)->hide();

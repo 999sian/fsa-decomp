@@ -72,7 +72,7 @@ extern "C" void fn_8044148C(void) {
 }
 
 extern "C" u8* lbl_8053AAF8;
-extern "C" u8* lbl_8053AD78;
+extern "C" u8* gMsgMgr;
 extern "C" u8 lbl_80529DEC[];
 extern "C" s32 lbl_8053A160;
 extern "C" u8 fn_802DCD0C(void);
@@ -121,18 +121,18 @@ extern "C" void fn_80441490(u8* param_1) {
             *(s32*)(p + 0x244) = 0x105;
             *(s32*)(p + 0x234) = 0;
         }
-    } else if (*(u8*)(lbl_8053AD78 + 0xed) != 0) {
+    } else if (*(u8*)(gMsgMgr + 0xed) != 0) {
         s32 halfW;
         s32 halfH;
         s32 v;
         uVar2 = *(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 4);
         uVar3 = *(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6);
         halfW = (int)(uVar2 - 0x16d) / 2;
-        *(s32*)(param_1 + 4) = *(s32*)(lbl_8053AD78 + 0x110);
+        *(s32*)(param_1 + 4) = *(s32*)(gMsgMgr + 0x110);
         halfH = (int)(uVar3 - 0x105) / 2;
         v = *(s32*)(param_1 + 4);
         if (v >= 0) {
-            u8 flag = *(u8*)(lbl_8053AD78 + 0xee);
+            u8 flag = *(u8*)(gMsgMgr + 0xee);
             u8* p = *(u8**)(lbl_8053AB10 + 0x20);
             *(s32*)(p + 0x22c) = v;
             *(s32*)(p + 0x238) = halfW;

@@ -238,7 +238,7 @@ struct PaneVt_803B38E8 {
     virtual void v88(); virtual void v8C(); virtual void v90(); virtual void v94();
     virtual void v98(); virtual void v9C(s32 a);
 };
-extern void* lbl_8053AD78;
+extern void* gMsgMgr;
 
 struct Scr_803B1B60 {
     virtual void v08();
@@ -3320,16 +3320,16 @@ extern "C" void fn_803B38E8(u8* p) {
     *(void**)(p + 0x16c) = ((Scr_803B1B60*)*(void**)(p + 0x1c))->v3C(0x005072736c746267ULL);
     for (i = 0; i < 2; i++) {
         u8* q = p + i * 4;
-        ((PaneVt_803B38E8*)*(void**)(q + 0xa8))->v9C(*(s32*)((u8*)lbl_8053AD78 + 0x154));
-        ((PaneVt_803B38E8*)*(void**)(q + 0xb8))->v9C(*(s32*)((u8*)lbl_8053AD78 + 0x154));
-        ((PaneVt_803B38E8*)*(void**)(q + 0xc8))->v9C(*(s32*)((u8*)lbl_8053AD78 + 0x154));
-        ((PaneVt_803B38E8*)*(void**)(q + 0xd8))->v9C(*(s32*)((u8*)lbl_8053AD78 + 0x154));
-        ((PaneVt_803B38E8*)*(void**)(q + 0xe8))->v9C(*(s32*)((u8*)lbl_8053AD78 + 0x154));
-        ((PaneVt_803B38E8*)*(void**)(q + 0xf8))->v9C(*(s32*)((u8*)lbl_8053AD78 + 0x154));
-        ((PaneVt_803B38E8*)*(void**)(q + 0x108))->v9C(*(s32*)((u8*)lbl_8053AD78 + 0x154));
-        ((PaneVt_803B38E8*)*(void**)(q + 0x118))->v9C(*(s32*)((u8*)lbl_8053AD78 + 0x154));
-        ((PaneVt_803B38E8*)*(void**)(q + 0x128))->v9C(*(s32*)((u8*)lbl_8053AD78 + 0x154));
-        ((PaneVt_803B38E8*)*(void**)(q + 0x138))->v9C(*(s32*)((u8*)lbl_8053AD78 + 0x154));
+        ((PaneVt_803B38E8*)*(void**)(q + 0xa8))->v9C(*(s32*)((u8*)gMsgMgr + 0x154));
+        ((PaneVt_803B38E8*)*(void**)(q + 0xb8))->v9C(*(s32*)((u8*)gMsgMgr + 0x154));
+        ((PaneVt_803B38E8*)*(void**)(q + 0xc8))->v9C(*(s32*)((u8*)gMsgMgr + 0x154));
+        ((PaneVt_803B38E8*)*(void**)(q + 0xd8))->v9C(*(s32*)((u8*)gMsgMgr + 0x154));
+        ((PaneVt_803B38E8*)*(void**)(q + 0xe8))->v9C(*(s32*)((u8*)gMsgMgr + 0x154));
+        ((PaneVt_803B38E8*)*(void**)(q + 0xf8))->v9C(*(s32*)((u8*)gMsgMgr + 0x154));
+        ((PaneVt_803B38E8*)*(void**)(q + 0x108))->v9C(*(s32*)((u8*)gMsgMgr + 0x154));
+        ((PaneVt_803B38E8*)*(void**)(q + 0x118))->v9C(*(s32*)((u8*)gMsgMgr + 0x154));
+        ((PaneVt_803B38E8*)*(void**)(q + 0x128))->v9C(*(s32*)((u8*)gMsgMgr + 0x154));
+        ((PaneVt_803B38E8*)*(void**)(q + 0x138))->v9C(*(s32*)((u8*)gMsgMgr + 0x154));
         ((u8*)*(void**)(q + 0xa8))[0xb0] = 0;
         ((u8*)*(void**)(q + 0xb8))[0xb0] = 0;
         ((u8*)*(void**)(q + 0xc8))[0xb0] = 0;
@@ -3430,16 +3430,16 @@ extern "C" void fn_803B42C0(u8* p) {
     *(void**)(p + 0x16c) = ((Scr_803B1B60*)*(void**)(p + 0x1c))->v3C(0x005072736c746267ULL);
     for (i = 0; i < 3; i++) {
         u8* q = p + i * 4;
-        ((PaneVt_803B38E8*)*(void**)(q + 0xa8))->v9C(*(s32*)((u8*)lbl_8053AD78 + 0x154));
-        ((PaneVt_803B38E8*)*(void**)(q + 0xb8))->v9C(*(s32*)((u8*)lbl_8053AD78 + 0x154));
-        ((PaneVt_803B38E8*)*(void**)(q + 0xc8))->v9C(*(s32*)((u8*)lbl_8053AD78 + 0x154));
-        ((PaneVt_803B38E8*)*(void**)(q + 0xd8))->v9C(*(s32*)((u8*)lbl_8053AD78 + 0x154));
-        ((PaneVt_803B38E8*)*(void**)(q + 0xe8))->v9C(*(s32*)((u8*)lbl_8053AD78 + 0x154));
-        ((PaneVt_803B38E8*)*(void**)(q + 0xf8))->v9C(*(s32*)((u8*)lbl_8053AD78 + 0x154));
-        ((PaneVt_803B38E8*)*(void**)(q + 0x108))->v9C(*(s32*)((u8*)lbl_8053AD78 + 0x154));
-        ((PaneVt_803B38E8*)*(void**)(q + 0x118))->v9C(*(s32*)((u8*)lbl_8053AD78 + 0x154));
-        ((PaneVt_803B38E8*)*(void**)(q + 0x128))->v9C(*(s32*)((u8*)lbl_8053AD78 + 0x154));
-        ((PaneVt_803B38E8*)*(void**)(q + 0x138))->v9C(*(s32*)((u8*)lbl_8053AD78 + 0x154));
+        ((PaneVt_803B38E8*)*(void**)(q + 0xa8))->v9C(*(s32*)((u8*)gMsgMgr + 0x154));
+        ((PaneVt_803B38E8*)*(void**)(q + 0xb8))->v9C(*(s32*)((u8*)gMsgMgr + 0x154));
+        ((PaneVt_803B38E8*)*(void**)(q + 0xc8))->v9C(*(s32*)((u8*)gMsgMgr + 0x154));
+        ((PaneVt_803B38E8*)*(void**)(q + 0xd8))->v9C(*(s32*)((u8*)gMsgMgr + 0x154));
+        ((PaneVt_803B38E8*)*(void**)(q + 0xe8))->v9C(*(s32*)((u8*)gMsgMgr + 0x154));
+        ((PaneVt_803B38E8*)*(void**)(q + 0xf8))->v9C(*(s32*)((u8*)gMsgMgr + 0x154));
+        ((PaneVt_803B38E8*)*(void**)(q + 0x108))->v9C(*(s32*)((u8*)gMsgMgr + 0x154));
+        ((PaneVt_803B38E8*)*(void**)(q + 0x118))->v9C(*(s32*)((u8*)gMsgMgr + 0x154));
+        ((PaneVt_803B38E8*)*(void**)(q + 0x128))->v9C(*(s32*)((u8*)gMsgMgr + 0x154));
+        ((PaneVt_803B38E8*)*(void**)(q + 0x138))->v9C(*(s32*)((u8*)gMsgMgr + 0x154));
         ((u8*)*(void**)(q + 0xa8))[0xb0] = 0;
         ((u8*)*(void**)(q + 0xb8))[0xb0] = 0;
         ((u8*)*(void**)(q + 0xc8))[0xb0] = 0;
@@ -3454,11 +3454,11 @@ extern "C" void fn_803B42C0(u8* p) {
         ((u8*)*(void**)(q + 0x148))[0xb0] = 0;
     }
     {
-        s32 font = *(s32*)((u8*)lbl_8053AD78 + 0x154);
+        s32 font = *(s32*)((u8*)gMsgMgr + 0x154);
         ((PaneVt_803B38E8*)((Scr_803B1B60**)(p + 0x10))[*(s32*)(p + 0x450)]->v3C(0x0000546d6d743032ULL))->v9C(font);
     }
     {
-        s32 font = *(s32*)((u8*)lbl_8053AD78 + 0x154);
+        s32 font = *(s32*)((u8*)gMsgMgr + 0x154);
         ((PaneVt_803B38E8*)((Scr_803B1B60**)(p + 0x10))[*(s32*)(p + 0x450)]->v3C(0x0000546d6d743031ULL))->v9C(font);
     }
     FormatMessageAndMeasure(((J2DTextBox*)((Scr_803B1B60**)(p + 0x10))[*(s32*)(p + 0x450)]->v3C(0x0000546d6d743032ULL))->getStringPtr(), 0xdd, 0, 0, 0);
@@ -3581,16 +3581,16 @@ extern "C" void fn_803B5378(u8* p) {
     *(void**)(p + 0x16c) = ((Scr_803B1B60*)*(void**)(p + 0x1c))->v3C(0x005072736c746267ULL);
     for (i = 0; i < 4; i++) {
         u8* q = p + i * 4;
-        ((PaneVt_803B38E8*)*(void**)(q + 0xa8))->v9C(*(s32*)((u8*)lbl_8053AD78 + 0x154));
-        ((PaneVt_803B38E8*)*(void**)(q + 0xb8))->v9C(*(s32*)((u8*)lbl_8053AD78 + 0x154));
-        ((PaneVt_803B38E8*)*(void**)(q + 0xc8))->v9C(*(s32*)((u8*)lbl_8053AD78 + 0x154));
-        ((PaneVt_803B38E8*)*(void**)(q + 0xd8))->v9C(*(s32*)((u8*)lbl_8053AD78 + 0x154));
-        ((PaneVt_803B38E8*)*(void**)(q + 0xe8))->v9C(*(s32*)((u8*)lbl_8053AD78 + 0x154));
-        ((PaneVt_803B38E8*)*(void**)(q + 0xf8))->v9C(*(s32*)((u8*)lbl_8053AD78 + 0x154));
-        ((PaneVt_803B38E8*)*(void**)(q + 0x108))->v9C(*(s32*)((u8*)lbl_8053AD78 + 0x154));
-        ((PaneVt_803B38E8*)*(void**)(q + 0x118))->v9C(*(s32*)((u8*)lbl_8053AD78 + 0x154));
-        ((PaneVt_803B38E8*)*(void**)(q + 0x128))->v9C(*(s32*)((u8*)lbl_8053AD78 + 0x154));
-        ((PaneVt_803B38E8*)*(void**)(q + 0x138))->v9C(*(s32*)((u8*)lbl_8053AD78 + 0x154));
+        ((PaneVt_803B38E8*)*(void**)(q + 0xa8))->v9C(*(s32*)((u8*)gMsgMgr + 0x154));
+        ((PaneVt_803B38E8*)*(void**)(q + 0xb8))->v9C(*(s32*)((u8*)gMsgMgr + 0x154));
+        ((PaneVt_803B38E8*)*(void**)(q + 0xc8))->v9C(*(s32*)((u8*)gMsgMgr + 0x154));
+        ((PaneVt_803B38E8*)*(void**)(q + 0xd8))->v9C(*(s32*)((u8*)gMsgMgr + 0x154));
+        ((PaneVt_803B38E8*)*(void**)(q + 0xe8))->v9C(*(s32*)((u8*)gMsgMgr + 0x154));
+        ((PaneVt_803B38E8*)*(void**)(q + 0xf8))->v9C(*(s32*)((u8*)gMsgMgr + 0x154));
+        ((PaneVt_803B38E8*)*(void**)(q + 0x108))->v9C(*(s32*)((u8*)gMsgMgr + 0x154));
+        ((PaneVt_803B38E8*)*(void**)(q + 0x118))->v9C(*(s32*)((u8*)gMsgMgr + 0x154));
+        ((PaneVt_803B38E8*)*(void**)(q + 0x128))->v9C(*(s32*)((u8*)gMsgMgr + 0x154));
+        ((PaneVt_803B38E8*)*(void**)(q + 0x138))->v9C(*(s32*)((u8*)gMsgMgr + 0x154));
         ((u8*)*(void**)(q + 0xa8))[0xb0] = 0;
         ((u8*)*(void**)(q + 0xb8))[0xb0] = 0;
         ((u8*)*(void**)(q + 0xc8))[0xb0] = 0;
@@ -3605,11 +3605,11 @@ extern "C" void fn_803B5378(u8* p) {
         ((u8*)*(void**)(q + 0x148))[0xb0] = 0;
     }
     {
-        s32 font = *(s32*)((u8*)lbl_8053AD78 + 0x154);
+        s32 font = *(s32*)((u8*)gMsgMgr + 0x154);
         ((PaneVt_803B38E8*)((Scr_803B1B60**)(p + 0x10))[*(s32*)(p + 0x450)]->v3C(0x0000546d6d743032ULL))->v9C(font);
     }
     {
-        s32 font = *(s32*)((u8*)lbl_8053AD78 + 0x154);
+        s32 font = *(s32*)((u8*)gMsgMgr + 0x154);
         ((PaneVt_803B38E8*)((Scr_803B1B60**)(p + 0x10))[*(s32*)(p + 0x450)]->v3C(0x0000546d6d743031ULL))->v9C(font);
     }
     FormatMessageAndMeasure(((J2DTextBox*)((Scr_803B1B60**)(p + 0x10))[*(s32*)(p + 0x450)]->v3C(0x0000546d6d743032ULL))->getStringPtr(), 0xdd, 0, 0, 0);
@@ -3983,20 +3983,18 @@ extern "C" void* fn_803B6FD8(u8* p) {
     *(s32*)(p + 0x1a4) = 0;
     *(s32*)(p + 0x1b4) = 0;
     *(s32*)(p + 0x1c4) = 0;
-    obj=new J2DScreen(); *(void**)(p+0x4)=obj;
-    ((J2DScreen*)*(void**)(p + 0x4))->setPriority(base + 0x224, 0x1100000, (JKRArchive*)((void**)lbl_8053AD68)[6]);
-    obj=new J2DScreen(); *(void**)(p+0x10)=obj;
-    ((J2DScreen*)*(void**)(p + 0x10))->setPriority(base + 0x234, 0x1100000, (JKRArchive*)((void**)lbl_8053AD68)[6]);
+CreateScreen((J2DScreen**)(p+0x4),base+0x224);
+CreateScreen((J2DScreen**)(p+0x10),base+0x234);
 MsgReportFontSize(base+0x248,(*(J2DScreen**)(p+0x10))->search(0x0000546d6d743031ULL));
 MsgReportFontSize(base+0x258,(*(J2DScreen**)(p+0x10))->search(0x0000546d6d743032ULL));
-obj=new J2DScreen(); *(void**)(p+0x1c)=obj; (*(J2DScreen**)(p+0x1c))->setPriority(base+0x268,0x1100000,(JKRArchive*)((void**)lbl_8053AD68)[6]);
-obj=new J2DScreen(); *(void**)(p+8)=obj; (*(J2DScreen**)(p+8))->setPriority(base+0x278,0x1100000,(JKRArchive*)((void**)lbl_8053AD68)[6]);
-obj=new J2DScreen(); *(void**)(p+0x14)=obj; (*(J2DScreen**)(p+0x14))->setPriority(base+0x288,0x1100000,(JKRArchive*)((void**)lbl_8053AD68)[6]);
+CreateScreen((J2DScreen**)(p+0x1c),base+0x268);
+CreateScreen((J2DScreen**)(p+0x8),base+0x278);
+CreateScreen((J2DScreen**)(p+0x14),base+0x288);
 MsgReportFontSize(base+0x248,(*(J2DScreen**)(p+0x14))->search(0x0000546d6d743031ULL));
 MsgReportFontSize(base+0x258,(*(J2DScreen**)(p+0x14))->search(0x0000546d6d743032ULL));
-obj=new J2DScreen(); *(void**)(p+0xc)=obj; (*(J2DScreen**)(p+0xc))->setPriority(base+0x29c,0x1100000,(JKRArchive*)((void**)lbl_8053AD68)[6]);
-obj=new J2DScreen(); *(void**)(p+0x18)=obj; (*(J2DScreen**)(p+0x18))->setPriority(base+0x2ac,0x1100000,(JKRArchive*)((void**)lbl_8053AD68)[6]);
-obj=new J2DScreen(); *(void**)(p+0x20)=obj; (*(J2DScreen**)(p+0x20))->setPriority(base+0x2c0,0x1100000,(JKRArchive*)((void**)lbl_8053AD68)[6]);
+CreateScreen((J2DScreen**)(p+0xc),base+0x29c);
+CreateScreen((J2DScreen**)(p+0x18),base+0x2ac);
+CreateScreen((J2DScreen**)(p+0x20),base+0x2c0);
 OSInitFastCast();
 *(void**)(p+0x24)=load__20J2DAnmLoaderDataBaseFPCv(fn_80403104('SCRN',base+0x2d4)); (*(J2DScreen**)(p+4))->setAnimation(*(J2DAnmTextureSRTKey**)(p+0x24));
 *(void**)(p+0x28)=load__20J2DAnmLoaderDataBaseFPCv(fn_80403104('SCRN',base+0x2e4)); (*(J2DScreen**)(p+8))->setAnimation(*(J2DAnmTextureSRTKey**)(p+0x28));

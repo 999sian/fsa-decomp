@@ -72,7 +72,7 @@ struct BfinFlags {
 };
 extern BfinFlags* lbl_8053AED0;
 struct BfinE4 { u8 pad[0xe4]; u8 xe4; };
-extern BfinE4* lbl_8053AD78;
+extern BfinE4* gMsgMgr;
 struct BfinADC8 { u8 pad[0x20]; u8 a; u8 b; };
 extern BfinADC8* lbl_8053ADC8;
 extern void* gSoundMgr;
@@ -166,7 +166,7 @@ void Bfin::state6() {
             }
             lbl_80529DEC.winner = r;
         }
-        lbl_8053AD78->xe4 = 0;
+        gMsgMgr->xe4 = 0;
         PlayMenuSound(gSoundMgr, 0xb, -1);
         x11c = 0;
     }

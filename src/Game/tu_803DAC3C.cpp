@@ -1422,7 +1422,7 @@ extern "C" void* GetSharedArchiveResource(u32, const char*);
 extern "C" void fn_80440D78(void*, void*);
 extern "C" void fn_80440CE4(void*, void*);
 extern "C" char* strcpy(char*, const char*);
-extern "C" u8* lbl_8053AD78;
+extern "C" u8* gMsgMgr;
 extern "C" const char lbl_8054363C[4];
 extern "C" void* fn_803DFF40(u8* self) {
     void* tmp;
@@ -1499,19 +1499,19 @@ extern "C" void* fn_803DFF40(u8* self) {
     *(J2DPicture**)(self + 0x10) = new J2DPicture((const ResTIMG*)tmp);
     (*(J2DPicture**)(self + 0x10))->setBlackWhite(JUtility::TColor((u32)0xff), JUtility::TColor((u32)0));
     self[0xa2] = 0x9c;
-    { JUTFont* f = *(JUTFont**)(lbl_8053AD78 + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546167623031ULL))->setFont(f); }
-    { JUTFont* f = *(JUTFont**)(lbl_8053AD78 + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546167623032ULL))->setFont(f); }
-    { JUTFont* f = *(JUTFont**)(lbl_8053AD78 + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546167623033ULL))->setFont(f); }
-    { JUTFont* f = *(JUTFont**)(lbl_8053AD78 + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546167623034ULL))->setFont(f); }
-    { JUTFont* f = *(JUTFont**)(lbl_8053AD78 + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546e6f703031ULL))->setFont(f); }
-    { JUTFont* f = *(JUTFont**)(lbl_8053AD78 + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546e6f703032ULL))->setFont(f); }
-    { JUTFont* f = *(JUTFont**)(lbl_8053AD78 + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546e6f703033ULL))->setFont(f); }
-    { JUTFont* f = *(JUTFont**)(lbl_8053AD78 + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546e6f703034ULL))->setFont(f); }
-    { JUTFont* f = *(JUTFont**)(lbl_8053AD78 + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546e6f703035ULL))->setFont(f); }
-    { JUTFont* f = *(JUTFont**)(lbl_8053AD78 + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546e6f703036ULL))->setFont(f); }
-    { JUTFont* f = *(JUTFont**)(lbl_8053AD78 + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546578703031ULL))->setFont(f); }
-    { JUTFont* f = *(JUTFont**)(lbl_8053AD78 + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546261633031ULL))->setFont(f); }
-    { JUTFont* f = *(JUTFont**)(lbl_8053AD78 + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x547374723031ULL))->setFont(f); }
+    { JUTFont* f = *(JUTFont**)(gMsgMgr + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546167623031ULL))->setFont(f); }
+    { JUTFont* f = *(JUTFont**)(gMsgMgr + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546167623032ULL))->setFont(f); }
+    { JUTFont* f = *(JUTFont**)(gMsgMgr + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546167623033ULL))->setFont(f); }
+    { JUTFont* f = *(JUTFont**)(gMsgMgr + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546167623034ULL))->setFont(f); }
+    { JUTFont* f = *(JUTFont**)(gMsgMgr + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546e6f703031ULL))->setFont(f); }
+    { JUTFont* f = *(JUTFont**)(gMsgMgr + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546e6f703032ULL))->setFont(f); }
+    { JUTFont* f = *(JUTFont**)(gMsgMgr + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546e6f703033ULL))->setFont(f); }
+    { JUTFont* f = *(JUTFont**)(gMsgMgr + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546e6f703034ULL))->setFont(f); }
+    { JUTFont* f = *(JUTFont**)(gMsgMgr + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546e6f703035ULL))->setFont(f); }
+    { JUTFont* f = *(JUTFont**)(gMsgMgr + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546e6f703036ULL))->setFont(f); }
+    { JUTFont* f = *(JUTFont**)(gMsgMgr + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546578703031ULL))->setFont(f); }
+    { JUTFont* f = *(JUTFont**)(gMsgMgr + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546261633031ULL))->setFont(f); }
+    { JUTFont* f = *(JUTFont**)(gMsgMgr + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x547374723031ULL))->setFont(f); }
     FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x547374723031ULL))->getStringPtr(), (char*)0x118, 0, 0, 0);
     FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546261633031ULL))->getStringPtr(), (char*)0x11b, 0, 0, 0);
     FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546e6f703033ULL))->getStringPtr(), (char*)0x93, 0, 0, 0);
@@ -1553,7 +1553,7 @@ extern "C" void* fn_803DFF40(u8* self) {
     *(s16*)(self + 0x98) = 0x3c;
     self[0xa0] = 0;
     self[0xa1] = 0;
-    p = (u64*)(names + (i = 0));
+    p = (u64*)&names[i = 0];
     for (; i < 50; i++) {
         if (i == 0) {
             self[0xa3 + i] = (*(J2DScreen**)(self + 0x8))->search(p[i])->getAlpha();

@@ -41,10 +41,10 @@ extern u8* lbl_8053AB10;
 
 // ---- from src/Game/Dtor_lbl804AF070_8038D90C.cpp ----
 // fn_8038D90C - actor@__vt__6MsgMgr: destructor. Reinstalls the base
-// vtable; if registered at global lbl_8053AD78, releases 4 sub-
+// vtable; if registered at global gMsgMgr, releases 4 sub-
 // objects (12-byte array elements at this->0x114+4*i) and one more
 // sub-object at this->0x154, then this->0x4 - all via own virtual
-// slot 0 (byte offset 0x8) - then clears lbl_8053AD78. Finally
+// slot 0 (byte offset 0x8) - then clears gMsgMgr. Finally
 // conditionally forwards to __dl__FPv. See
 // [[reference_fsa_virtual_dispatch_codegen_trick]] for why this calls
 // through a real `virtual` member rather than a manual cast.
@@ -191,7 +191,7 @@ struct Mgr {
     u8 pad10c[0x114 - 0x10c];
     void* sub[4];   // 0x114
 };
-extern Mgr* lbl_8053AD78;
+extern Mgr* gMsgMgr;
 
 struct CharFontVt {
     virtual void v00();
@@ -208,7 +208,7 @@ struct CharFontVt {
 
 static inline s32 fn_8037F580_getw(char* buf, s32* idx) {
     s32 info;
-    CharFontVt* font = *(CharFontVt**)((u8*)lbl_8053AD78 + 0x154);
+    CharFontVt* font = *(CharFontVt**)((u8*)gMsgMgr + 0x154);
     font->v09(buf[*idx], &info);
     return ((u8*)&info)[1];
 }
@@ -226,7 +226,7 @@ static inline f32 fn_8037F580_skip(f32 acc, f32 scale, s32 w, s32* idx) {
 
 static inline s32 fn_80381560_getw(int ch) {
     s32 info;
-    CharFontVt* font = *(CharFontVt**)((u8*)lbl_8053AD78 + 0x154);
+    CharFontVt* font = *(CharFontVt**)((u8*)gMsgMgr + 0x154);
     font->v09(ch, &info);
     return ((u8*)&info)[1];
 }
@@ -666,7 +666,7 @@ extern "C" void __ct__9T37ConfigFv(UiConfig* this_) {
 
 extern "C" bool fn_8037E4BC() {
     for (s32 i = 0; i < 4; i++) {
-        if ((lbl_8053AAF8->b82 & (u8)(1 << i)) && fn_80390818(lbl_8053AD78->sub[i]) == 1) {
+        if ((lbl_8053AAF8->b82 & (u8)(1 << i)) && fn_80390818(gMsgMgr->sub[i]) == 1) {
             return true;
         }
     }
@@ -677,7 +677,7 @@ extern "C" s32 fn_8037E54C(s32 p) {
     if (p >= 0 && p < 4) {
         s32 i = resolvePlayer(p);
         if (*(s32*)(lbl_80529DEC + 0x118) >= 8 && *(s32*)(lbl_80529DEC + 0x11c) == 0) {
-            return lbl_8053AD78->w4c[i];
+            return gMsgMgr->w4c[i];
         }
     }
     return 0;
@@ -685,35 +685,35 @@ extern "C" s32 fn_8037E54C(s32 p) {
 
 extern "C" u8 fn_8037E694(s32 p) {
     s32 i = resolvePlayer(p);
-    return *((u8*)lbl_8053AD78->sub[i] + 0x44);
+    return *((u8*)gMsgMgr->sub[i] + 0x44);
 }
 
 extern "C" bool fn_8037E7AC(s32 p) {
     s32 i = resolvePlayer(p);
-    return (lbl_8053AD78->be8 & (u8)(1 << i)) != 0;
+    return (gMsgMgr->be8 & (u8)(1 << i)) != 0;
 }
 
 extern "C" void fn_8037E8D4(s32 p) {
     s32 i = resolvePlayer(p);
-    lbl_8053AD78->be8 |= (u8)(1 << i);
+    gMsgMgr->be8 |= (u8)(1 << i);
 }
 
 extern "C" void fn_8037E9F4(s32 p) {
     s32 i = resolvePlayer(p);
-    fn_80390850(lbl_8053AD78->sub[i]);
+    fn_80390850(gMsgMgr->sub[i]);
 }
 
 extern "C" void fn_8037EB0C(f32* a, f32* b, f32* c, f32* d, u8* e) {
-    *a = lbl_8053AD78->f5c;
-    *b = lbl_8053AD78->f64;
-    *c = lbl_8053AD78->f60;
-    *d = lbl_8053AD78->f68;
-    *e = lbl_8053AD78->be6;
+    *a = gMsgMgr->f5c;
+    *b = gMsgMgr->f64;
+    *c = gMsgMgr->f60;
+    *d = gMsgMgr->f68;
+    *e = gMsgMgr->be6;
 }
 
 extern "C" s32 fn_8037EE8C(s32 p) {
     s32 i = resolvePlayer(p);
-    s32 r = *(s32*)((u8*)lbl_8053AD78->sub[i] + 0x2c) + 1;
+    s32 r = *(s32*)((u8*)gMsgMgr->sub[i] + 0x2c) + 1;
     if (r > 3) {
         r = 0;
     }
@@ -722,18 +722,18 @@ extern "C" s32 fn_8037EE8C(s32 p) {
 
 extern "C" s32 fn_8037EFB4(s32 p) {
     s32 i = resolvePlayer(p);
-    return *(s32*)((u8*)lbl_8053AD78->sub[i] + 0x2c);
+    return *(s32*)((u8*)gMsgMgr->sub[i] + 0x2c);
 }
 
 extern "C" void fn_80390C6C(void* p);
 extern "C" void GbaLink_ReadWord(s32 p) {
     s32 i = resolvePlayer(p);
-    fn_80390C6C(lbl_8053AD78->sub[i]);
+    fn_80390C6C(gMsgMgr->sub[i]);
 }
 
 extern "C" u8 GbaLink_GetState(s32 p) {
     s32 i = resolvePlayer(p);
-    return *((u8*)lbl_8053AD78->sub[i] + 0x24);
+    return *((u8*)gMsgMgr->sub[i] + 0x24);
 }
 
 
@@ -750,7 +750,7 @@ static void ReleaseIfSet(void* p, s32 arg) {
 extern "C" void* fn_8038D90C(void* this_, s16 flag) {
     if (this_ != 0) {
         *(void**)this_ = __vt__6MsgMgr;
-        if (lbl_8053AD78 != 0) {
+        if (gMsgMgr != 0) {
             for (s32 i = 0; i < 4; i++) {
                 void* p = *(void**)((char*)this_ + 0x114 + 4 * i);
                 if (p != 0) {
@@ -768,7 +768,7 @@ extern "C" void* fn_8038D90C(void* this_, s16 flag) {
                 ((Slot0*)p4)->slot0(1);
             }
             *(void**)((char*)this_ + 0x4) = 0;
-            lbl_8053AD78 = 0;
+            gMsgMgr = 0;
         }
         if (flag > 0) {
             __dl__FPv(this_);
@@ -796,7 +796,7 @@ extern "C" void* __dt__9T37ConfigFv(void* this_, s16 freeFlag) {
 extern "C" u8 fn_8038A984(s32 a, s32 b, s32 c, u32 id, s32 e, u16 f);
 extern "C" u32 fn_803846BC(u32 id) {
     u32 i;
-    Inf1* inf = &lbl_8053AD78->p8->inf;
+    Inf1* inf = &gMsgMgr->p8->inf;
     for (i = 0; i < inf->count; i++) {
         if (inf->entries[i].id == id) {
             id = i;
@@ -814,7 +814,7 @@ static inline u8 canShowMessage(s32 p) {
     if (!fn_80303750(resolvePlayer(p))) return 0;
     u8 hit;
     for (s32 i=0;i<4;++i) {
-        if ((lbl_8053AAF8->b82 & (u8)(1<<i)) && fn_80390818(lbl_8053AD78->sub[i])==1) {
+        if ((lbl_8053AAF8->b82 & (u8)(1<<i)) && fn_80390818(gMsgMgr->sub[i])==1) {
             hit=1;
             goto found;
         }
@@ -829,7 +829,7 @@ extern "C" u8 fn_802308E0(s32);
 static inline u32 messageIndexById(const u32 id) {
     u32 result;
     u32 i;
-    Inf1* inf = &lbl_8053AD78->p8->inf;
+    Inf1* inf = &gMsgMgr->p8->inf;
     for (i = 0; i < inf->count; i++) {
         if (inf->entries[i].id == id) { result = i; break; }
     }
@@ -839,12 +839,12 @@ static inline u32 messageIndexById(const u32 id) {
 static inline u8 showMessageById(s32 manager, s32 player, s32 source, u32 id, s32 value, JGeometry::TVec3<f32> pos, u32 flags) {
     typedef u8 (*ShowFn)(s32, s32, s32, u32, s32, const JGeometry::TVec3<f32>*, u32);
     u32 index = messageIndexById(id);
-    return ((ShowFn)fn_8038A42C)((s32)lbl_8053AD78, player, source, index, value, &pos, flags);
+    return ((ShowFn)fn_8038A42C)((s32)gMsgMgr, player, source, index, value, &pos, flags);
 }
 extern "C" u8 fn_8038C60C(s32 a, s32 b, s32 c, u32 id, s32 e, u16 f) {
     u32 i;
     u32 count;
-    Inf1* inf = &lbl_8053AD78->p8->inf;
+    Inf1* inf = &gMsgMgr->p8->inf;
     i = 0;
     count = inf->count;
     for (; i < count; i++) {
@@ -875,52 +875,52 @@ extern "C" u8 fn_8038C678(s32 a, u32 id, s32 payload, s32 room, const JGeometry:
     if (!lbl_8053AAF8->b7f && !(flags & 0x2000)) return 0;
     u32 index=messageIndexById(id);
 index=fn_80383EB0(p,index);
-id=lbl_8053AD78->p8->inf.entries[index].id;
+id=gMsgMgr->p8->inf.entries[index].id;
     if(fn_802D46D8(fn_802D6A9C(),p,index,0)==1) {
 s32 q=resolvePlayer(p);
-Inf1* inf=&lbl_8053AD78->p8->inf;
+Inf1* inf=&gMsgMgr->p8->inf;
 char* e=(char*)inf+inf->size+inf->entries[index].offset+8;
 u32 next=index;
 if(e[0]==0x1a&&e[2]==2&&e[4]==5)next=*(s32*)(e+5);
 index=fn_80383EB0(q,next);
-id=lbl_8053AD78->p8->inf.entries[index].id;
+id=gMsgMgr->p8->inf.entries[index].id;
 }
 if (lbl_8053AAF8->b7e == 0 || ((flags16=flags), (flags & 0x40))) {
-        if (roomCopy < 8) { JGeometry::TVec3<f32> v; v=*pos; return showMessageById((s32)lbl_8053AD78,p,a,id,p3,v,flags); }
+        if (roomCopy < 8) { JGeometry::TVec3<f32> v; v=*pos; return showMessageById((s32)gMsgMgr,p,a,id,p3,v,flags); }
         if (!fn_8022C8EC(0)) {
             f32 in[2];
             in[0]=lbl_805430F8; in[1]=lbl_805430FC;
             fn_8030C4A0(*(u8**)(lbl_8053AB10+0x24),in,1,out);
             JGeometry::TVec3<f32> v; v=*(JGeometry::TVec3<f32>*)out;
-            return showMessageById((s32)lbl_8053AD78,p,a,id,p3,v,flags);
+            return showMessageById((s32)gMsgMgr,p,a,id,p3,v,flags);
         }
     u8 can=canShowMessage(p);
-        if (can) { JGeometry::TVec3<f32> v; v=*pos; return showMessageById((s32)lbl_8053AD78,p,a,id,p3,v,flags); }
-        return ((u8(*)(s32,s32,s32,u32,s32,u32))fn_8038C60C)((s32)lbl_8053AD78,p,a,id,p3,flags);
+        if (can) { JGeometry::TVec3<f32> v; v=*pos; return showMessageById((s32)gMsgMgr,p,a,id,p3,v,flags); }
+        return ((u8(*)(s32,s32,s32,u32,s32,u32))fn_8038C60C)((s32)gMsgMgr,p,a,id,p3,flags);
     } else {
         u32 textIndex=messageIndexById(id);
         q=resolvePlayer(p);
-        Inf1* inf=&lbl_8053AD78->p8->inf;
-inf=&lbl_8053AD78->p8->inf;
+        Inf1* inf=&gMsgMgr->p8->inf;
+inf=&gMsgMgr->p8->inf;
 e=(char*)inf+inf->size+8+inf->entries[textIndex].offset;
         u8 hit;
         if (e[0]==0x1a && e[2]==2 && e[4]==0x1f) hit=1;
-        else if(e[0]==0x1a && e[2]==2 && e[4]==0x2f && ((u8*)lbl_8053AD78)[0xed]==0 && Game_CountActivePlayers(lbl_8053AAF8)>=2 && GetPlayerRoom(fn_8022EA0C(q))>=8) {
-            ((u8*)lbl_8053AD78)[0xed]=hit=1;
-            *(s32*)((u8*)lbl_8053AD78+0x110)=q;
-            ((u8*)lbl_8053AD78)[0xee]=e[5];
+        else if(e[0]==0x1a && e[2]==2 && e[4]==0x2f && ((u8*)gMsgMgr)[0xed]==0 && Game_CountActivePlayers(lbl_8053AAF8)>=2 && GetPlayerRoom(fn_8022EA0C(q))>=8) {
+            ((u8*)gMsgMgr)[0xed]=hit=1;
+            *(s32*)((u8*)gMsgMgr+0x110)=q;
+            ((u8*)gMsgMgr)[0xee]=e[5];
         } else hit=0;
         if(hit) {
-            if(((u8(*)(s32,s32,u32,u32))fn_80389964)((s32)lbl_8053AD78,p,messageIndexById(id),flags)) {
+            if(((u8(*)(s32,s32,u32,u32))fn_80389964)((s32)gMsgMgr,p,messageIndexById(id),flags)) {
                 JGeometry::TVec3<f32> v; v=*pos;
-                if(showMessageById((s32)lbl_8053AD78,p,a,id,p3,v,flags)) {
+                if(showMessageById((s32)gMsgMgr,p,a,id,p3,v,flags)) {
                     q=resolvePlayer(a);
                     f4=flags16&4;
                     f2=flags16&2;
                     for(i=0;i<4;i++) {
                         if(i!=q && (lbl_8053AAF8->b82 & (u8)(1<<i))) {
                             if(fn_8022CAF8(i)==4) fn_8022FBB8(fn_8022EA0C(i),p3); else fn_8022FBB8(i,p3);
-                            ((u8*)lbl_8053AD78->sub[resolvePlayer(i)])[0x24]=9;
+                            ((u8*)gMsgMgr->sub[resolvePlayer(i)])[0x24]=9;
                             if(!f4 && !f2) fn_802308E0(i);
                         }
                     }
@@ -930,8 +930,8 @@ e=(char*)inf+inf->size+8+inf->entries[textIndex].offset;
             goto fail;
         }
     u8 can=canShowMessage(p);
-        if(can) { JGeometry::TVec3<f32> v; v=*pos; return showMessageById((s32)lbl_8053AD78,p,a,id,p3,v,flags); }
-        return ((u8(*)(s32,s32,s32,u32,s32,u32))fn_8038C60C)((s32)lbl_8053AD78,p,a,id,p3,flags);
+        if(can) { JGeometry::TVec3<f32> v; v=*pos; return showMessageById((s32)gMsgMgr,p,a,id,p3,v,flags); }
+        return ((u8(*)(s32,s32,s32,u32,s32,u32))fn_8038C60C)((s32)gMsgMgr,p,a,id,p3,flags);
     }
 fail:
     return 0;
@@ -941,7 +941,7 @@ extern "C" void fn_80391678(void* p);
 extern "C" void fn_80390E68(void* p);
 extern "C" void fn_8038D454() {
     for (s32 i = 0; i < 4; i++) {
-        fn_80391678(lbl_8053AD78->sub[i]);
+        fn_80391678(gMsgMgr->sub[i]);
     }
 }
 
@@ -950,32 +950,32 @@ static inline bool testBit(u8 bits, s32 n) {
 }
 static inline void updateWindow(s32 slot) {
     if (slot != -1 && testBit(lbl_8053AAF8->b82, slot) == true) {
-        fn_80390E68(lbl_8053AD78->sub[slot]);
+        fn_80390E68(gMsgMgr->sub[slot]);
     }
 }
 
 extern "C" void fn_8038D4A8() {
     for (s32 i = 0; i < 4; i++) {
-        updateWindow(lbl_8053AD78->wfc[i]);
+        updateWindow(gMsgMgr->wfc[i]);
     }
-    if (lbl_8053AD78->be4) {
-        lbl_8053AD78->p4->draw(lbl_8053AD78->f70, lbl_8053AD78->f74);
+    if (gMsgMgr->be4) {
+        gMsgMgr->p4->draw(gMsgMgr->f70, gMsgMgr->f74);
     }
 }
 
 extern "C" void fn_8038D870() {
     for (s32 i = 0; i < 4; i++) {
-        fn_80391678(lbl_8053AD78->sub[i]);
-        *(MsgData**)((u8*)lbl_8053AD78->sub[i] + 4) = lbl_8053AD78->p8;
-        lbl_8053AD78->wfc[i] = -1;
-        lbl_8053AD78->hf0[i] = 0;
+        fn_80391678(gMsgMgr->sub[i]);
+        *(MsgData**)((u8*)gMsgMgr->sub[i] + 4) = gMsgMgr->p8;
+        gMsgMgr->wfc[i] = -1;
+        gMsgMgr->hf0[i] = 0;
     }
-    lbl_8053AD78->wf8 = 0;
-    lbl_8053AD78->be4 = 0;
+    gMsgMgr->wf8 = 0;
+    gMsgMgr->be4 = 0;
 }
 
 extern "C" u16 fn_803846A4(s32 i) {
-    return lbl_8053AD78->p8->inf.entries[i].id;
+    return gMsgMgr->p8->inf.entries[i].id;
 }
 
 
@@ -985,12 +985,12 @@ extern "C" void fn_8038938C(s32 p, s32 v) {
     if (v > 9999) {
         v = 9999;
     }
-    *(s16*)((u8*)lbl_8053AD78->sub[i] + 0x3e) = v;
+    *(s16*)((u8*)gMsgMgr->sub[i] + 0x3e) = v;
 }
 
 
 extern "C" s8* fn_80383E2C(s32 idx, s8* out) {
-    Inf1* inf = &lbl_8053AD78->p8->inf;
+    Inf1* inf = &gMsgMgr->p8->inf;
     s8* p = (s8*)inf + inf->size + inf->entries[idx].offset + 8;
     *out = 0;
     if (p[0] == 0x1a && p[2] == 2) {
@@ -1024,7 +1024,7 @@ extern "C" u32 fn_80383EB0(s32 p, s32 q) {
     p = q;
     shift = player * 2;
     for (;;) {
-        Inf1* inf = &lbl_8053AD78->p8->inf;
+        Inf1* inf = &gMsgMgr->p8->inf;
         cmd = (s8*)inf + inf->size + inf->entries[p].offset + 8;
         s8 op = 0;
         if (cmd[0] == 0x1a && cmd[2] == 2) {
@@ -1093,7 +1093,7 @@ extern "C" u32 fn_80383EB0(s32 p, s32 q) {
             random.u = (*seed >> 9) | 0x3f800000;
             s32 v = (s32)(n * (random.f - lbl_805430C4)) + 1;
             if (v > (s32)n) v = n;
-            Inf1* table = &lbl_8053AD78->p8->inf;
+            Inf1* table = &gMsgMgr->p8->inf;
             u32 wanted = table->entries[p].id + v;
             u32 i;
 
@@ -1174,7 +1174,7 @@ extern "C" void fn_8038911C(s32 p, s32 v) {
     if (v > 99999) {
         v = 99999;
     }
-    *(s32*)((u8*)lbl_8053AD78->sub[i] + 0x38) = v;
+    *(s32*)((u8*)gMsgMgr->sub[i] + 0x38) = v;
 }
 
 extern "C" void fn_80389254(s32 p, s32 v) {
@@ -1182,7 +1182,7 @@ extern "C" void fn_80389254(s32 p, s32 v) {
     if (v > 99999) {
         v = 99999;
     }
-    *(s32*)((u8*)lbl_8053AD78->sub[i] + 0x34) = v;
+    *(s32*)((u8*)gMsgMgr->sub[i] + 0x34) = v;
 }
 
 extern "C" void fn_803894BC(s32 p, s32 v) {
@@ -1190,7 +1190,7 @@ extern "C" void fn_803894BC(s32 p, s32 v) {
     if (v > 9) {
         v = 9;
     }
-    *(s16*)((u8*)lbl_8053AD78->sub[i] + 0x3c) = v;
+    *(s16*)((u8*)gMsgMgr->sub[i] + 0x3c) = v;
 }
 
 
@@ -1200,7 +1200,7 @@ extern u8 lbl_8050DB0C[];
 extern void* lbl_8053AED0;
 extern "C" void fn_8043DF8C(void* p, f32 x, f32 y);
 struct SubFlags { u16 pad : 9; u16 big : 1; u16 rest : 6; };
-#define POS(i) (((Vec2f*)((u8*)lbl_8053AD78 + 0x124))[i])
+#define POS(i) (((Vec2f*)((u8*)gMsgMgr + 0x124))[i])
 extern "C" void fn_8037EB4C() {
     struct Local {
         static inline void draw(s32 i) {
@@ -1209,7 +1209,7 @@ extern "C" void fn_8037EB4C() {
             f32 s;
             u8* q;
             u8* sub;
-            sub = *(u8**)((u8*)lbl_8053AD78 + 0x114 + i * 4);
+            sub = *(u8**)((u8*)gMsgMgr + 0x114 + i * 4);
             s = lbl_805430C4;
             if ((*(u16*)(sub + 0x28) >> 6) & 1) {
                 s = *(f32*)(lbl_8050DB0C + 0x38);
@@ -1285,7 +1285,7 @@ extern "C" u8 fn_80385960(s32 p);
 extern "C" u8 fn_80384C58(s32 p, s32 q);
 static inline u8 isActive(s32 p) {
     s32 i = resolvePlayer(p);
-    return *((u8*)lbl_8053AD78->sub[i] + 0x24);
+    return *((u8*)gMsgMgr->sub[i] + 0x24);
 }
 
 extern "C" u8 fn_80388CAC(s32 p, s32 q) {
@@ -1314,29 +1314,29 @@ extern "C" u8 fn_80388EEC(s32 p) {
 extern f32 lbl_805430D0;
 extern "C" f32 FormatMessageAndMeasure(char* out, u32 id, int num, char* out2, char* out3);
 extern "C" u8 fn_8037F2FC(u32 id, s32 lines, u8 flag, const JUtility::TColor* __restrict color, f32 x, f32 y, f32 w, f32 h) {
-    if (!lbl_8053AD78->be4) {
-        if (lbl_8053AD78->w3c != id) {
-            lbl_8053AD78->w3c = id;
-            char* str = ((J2DTextBox*)lbl_8053AD78->p4)->getStringPtr();
-            lbl_8053AD78->f6c = FormatMessageAndMeasure(str, lbl_8053AD78->w3c, 0, 0, 0);
+    if (!gMsgMgr->be4) {
+        if (gMsgMgr->w3c != id) {
+            gMsgMgr->w3c = id;
+            char* str = ((J2DTextBox*)gMsgMgr->p4)->getStringPtr();
+            gMsgMgr->f6c = FormatMessageAndMeasure(str, gMsgMgr->w3c, 0, 0, 0);
         }
         f32 scale = w / 20.0f;
-        f32 len = lbl_8053AD78->f6c * scale;
+        f32 len = gMsgMgr->f6c * scale;
         f32 total = len + (s32)JUTVideo::getManager()->getFbWidth();
         J2DTextBox::TFontSize size(w, h);
-        ((J2DTextBox*)lbl_8053AD78->p4)->setFontSize(size);
-        ((J2DTextBox*)lbl_8053AD78->p4)->setFontColor(*color, *color);
-        lbl_8053AD78->w7c = lines;
-        if (lbl_8053AD78->w7c == 0) {
-            lbl_8053AD78->f70 = x - lbl_8053AD78->f6c * scale / 2.0f;
-            lbl_8053AD78->f78 = 0.0f;
+        ((J2DTextBox*)gMsgMgr->p4)->setFontSize(size);
+        ((J2DTextBox*)gMsgMgr->p4)->setFontColor(*color, *color);
+        gMsgMgr->w7c = lines;
+        if (gMsgMgr->w7c == 0) {
+            gMsgMgr->f70 = x - gMsgMgr->f6c * scale / 2.0f;
+            gMsgMgr->f78 = 0.0f;
         } else {
-            lbl_8053AD78->f70 = (s32)JUTVideo::getManager()->getFbWidth();
-            lbl_8053AD78->f78 = total / lbl_8053AD78->w7c;
+            gMsgMgr->f70 = (s32)JUTVideo::getManager()->getFbWidth();
+            gMsgMgr->f78 = total / gMsgMgr->w7c;
         }
-        lbl_8053AD78->f74 = y - h / 2.0f;
-        lbl_8053AD78->be5 = flag;
-        lbl_8053AD78->be4 = 1;
+        gMsgMgr->f74 = y - h / 2.0f;
+        gMsgMgr->be5 = flag;
+        gMsgMgr->be4 = 1;
         return 1;
     }
     return 0;
@@ -1848,7 +1848,7 @@ extern "C" f32 fn_80382B48(char* out, u32 id, int num, char* out2, char* out3) {
     s32 i;
     f32 maxW = lbl_805430C8;
     f32 width = maxW;
-    Inf1* inf = &lbl_8053AD78->p8->inf;
+    Inf1* inf = &gMsgMgr->p8->inf;
     i = 0;
     col = 1;
     char* data = (char*)inf + inf->size + inf->entries[id].offset + 8;
@@ -1884,7 +1884,7 @@ extern "C" f32 fn_80382B48(char* out, u32 id, int num, char* out2, char* out3) {
             } else if (data[i + 2] == 3) {
                 int ch = num + '0';
                 JUTFont::TWidth tw;
-                (*(JUTFont**)((u8*)lbl_8053AD78 + 0x154))->getWidthEntry(ch, &tw);
+                (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(ch, &tw);
                 width += (s32)tw.w1;
                 width += fn_80381560(data[i + 5], num, lbl_805430E8);
             }
@@ -1892,12 +1892,12 @@ extern "C" f32 fn_80382B48(char* out, u32 id, int num, char* out2, char* out3) {
         } else {
             s32 code = c & 0xff;
             i++;
-            if ((*(JUTFont**)((u8*)lbl_8053AD78 + 0x154))->isLeadByte(code)) {
+            if ((*(JUTFont**)((u8*)gMsgMgr + 0x154))->isLeadByte(code)) {
                 code <<= 8;
                 code |= (u8)data[i++];
             }
             JUTFont::TWidth tw;
-            (*(JUTFont**)((u8*)lbl_8053AD78 + 0x154))->getWidthEntry(code, &tw);
+            (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(code, &tw);
             width += (s32)tw.w1;
         }
     }
@@ -1952,15 +1952,15 @@ extern "C" f32 fn_80382B48(char* out, u32 id, int num, char* out2, char* out3) {
                 char t = data[i + 4];
                 if (t == 0 || t == 10 || t == 0x12 || t == 0x19) {
                     if (mode < 2) {
-                        (&lbl_8053AD78->f5c)[mode] = width;
-                        (&lbl_8053AD78->f64)[mode] = row - 1;
+                        (&gMsgMgr->f5c)[mode] = width;
+                        (&gMsgMgr->f64)[mode] = row - 1;
                         mode++;
                     }
                 } else if (t == 1 || t == 9 || t == 0x11 || t == 0x1a) {
                     if (mode < 2) {
-                        (&lbl_8053AD78->f5c)[mode] = width;
-                        (&lbl_8053AD78->f64)[mode] = row - 1;
-                        lbl_8053AD78->be6 = mode;
+                        (&gMsgMgr->f5c)[mode] = width;
+                        (&gMsgMgr->f64)[mode] = row - 1;
+                        gMsgMgr->be6 = mode;
                         mode++;
                     }
                 }
@@ -1976,14 +1976,14 @@ extern "C" f32 fn_80382B48(char* out, u32 id, int num, char* out2, char* out3) {
                     strcat(out, chunk);
                 }
                 JUTFont::TWidth tw;
-                (*(JUTFont**)((u8*)lbl_8053AD78 + 0x154))->getWidthEntry(ch, &tw);
+                (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(ch, &tw);
                 width += (s32)tw.w1;
                 width += fn_8037F580(data[i + 5], num, out, &len, lbl_805430E8);
             }
             i += data[i + 1];
         } else {
             s32 code = c & 0xff;
-            if ((*(JUTFont**)((u8*)lbl_8053AD78 + 0x154))->isLeadByte(code)) {
+            if ((*(JUTFont**)((u8*)gMsgMgr + 0x154))->isLeadByte(code)) {
                 chunk[0] = data[i];
                 code <<= 8;
                 chunk[1] = data[i + 1];
@@ -2014,7 +2014,7 @@ extern "C" f32 fn_80382B48(char* out, u32 id, int num, char* out2, char* out3) {
                 i++;
             }
             JUTFont::TWidth tw;
-            (*(JUTFont**)((u8*)lbl_8053AD78 + 0x154))->getWidthEntry(code, &tw);
+            (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(code, &tw);
             width += (s32)tw.w1;
         }
     }
@@ -2079,7 +2079,7 @@ static inline JUTResFont* createResFont(const ResFONT* font) {
 }
 #pragma optimization_level 4
 MsgMgr::MsgMgr() {
-    lbl_8053AD78 = (Mgr*)this;
+    gMsgMgr = (Mgr*)this;
     mFont = createResFont((ResFONT*)((GameStateRes*)lbl_8053AAF8)->loader->getRes(0x3f3f3f3f, lbl_804755B0));
     mMsgData = ((GameStateRes*)lbl_8053AAF8)->loader->getRes(0x3f3f3f3f, lbl_804755C4);
     for (s32 i = 0; i < 4; i++) {
@@ -2129,40 +2129,40 @@ extern "C" void MsgMgr_Update() {
     s32 k;
     u8 id;
     s32 n;
-    lbl_8053AD78->be7 = 0;
+    gMsgMgr->be7 = 0;
     for (i = 0; i < 4; i++) {
         if (testBit(lbl_8053AAF8->b82, i) == true) {
-            *(s32*)((u8*)lbl_8053AD78->sub[i] + 0x18) = i;
-            MsgSub_Update(lbl_8053AD78->sub[i]);
+            *(s32*)((u8*)gMsgMgr->sub[i] + 0x18) = i;
+            MsgSub_Update(gMsgMgr->sub[i]);
         }
     }
-    if (lbl_8053AD78->be4) {
-        if (lbl_8053AD78->w7c == 0) {
+    if (gMsgMgr->be4) {
+        if (gMsgMgr->w7c == 0) {
             for (j = 0; j < 4; j++) {
-                if ((lbl_8053AD78->be5 & (1 << j)) && fn_80309D6C(lbl_8053AD30, fn_8030AAF4(j), 0x100)) {
-                    lbl_8053AD78->be4 = 0;
+                if ((gMsgMgr->be5 & (1 << j)) && fn_80309D6C(lbl_8053AD30, fn_8030AAF4(j), 0x100)) {
+                    gMsgMgr->be4 = 0;
                 }
             }
         } else {
-            lbl_8053AD78->w7c--;
-            lbl_8053AD78->f70 -= lbl_8053AD78->f78;
-            if (lbl_8053AD78->w7c == 0) {
-                lbl_8053AD78->be4 = false;
+            gMsgMgr->w7c--;
+            gMsgMgr->f70 -= gMsgMgr->f78;
+            if (gMsgMgr->w7c == 0) {
+                gMsgMgr->be4 = false;
             }
             {
                 for (k = 0; k < 4; k++) {
-                    if ((lbl_8053AD78->be5 & (1 << k)) && fn_80309D6C(lbl_8053AD30, fn_8030AAF4(k), 0x100)) {
-                        lbl_8053AD78->be4 = 0;
+                    if ((gMsgMgr->be5 & (1 << k)) && fn_80309D6C(lbl_8053AD30, fn_8030AAF4(k), 0x100)) {
+                        gMsgMgr->be4 = 0;
                     }
                 }
             }
         }
     }
-    if (lbl_8053AD78->be9) {
-        if (lbl_8053AD78->be9 == 1 && lbl_8053AD78->w44 < 360000) {
-            lbl_8053AD78->w44++;
+    if (gMsgMgr->be9) {
+        if (gMsgMgr->be9 == 1 && gMsgMgr->w44 < 360000) {
+            gMsgMgr->w44++;
         }
-        Mgr* m = lbl_8053AD78;
+        Mgr* m = gMsgMgr;
         s32 t = m->w44;
         s32 h = t / 3600;
         s32 mn = (t / 60) % 60;
@@ -2172,23 +2172,23 @@ extern "C" void MsgMgr_Update() {
         if (mn + h * 60 > m->w48) {
             if (m->beb) {
                 if (!isRoomSwitchSet(fn_802D6A9C(), m->bea)) {
-                    t = lbl_8053AD78->bea;
+                    t = gMsgMgr->bea;
                     fn_802D8050(fn_802D6A9C(), t, 1, 0xff);
                 }
             } else {
                 if (isRoomSwitchSet(fn_802D6A9C(), m->bea) == 1) {
-                    t = lbl_8053AD78->bea;
+                    t = gMsgMgr->bea;
                     fn_802D8050(fn_802D6A9C(), t, 0, 0xff);
                 }
             }
         }
     }
-    if (lbl_8053AD78->bed) {
+    if (gMsgMgr->bed) {
         for (n = 0; n < Game_CountActivePlayers(lbl_8053AAF8); n++) {
             (&lbl_8053ACD8)[n] = 1;
         }
     }
-    lbl_8053AD78->be8 = 0;
+    gMsgMgr->be8 = 0;
 }
 extern "C" u8 fn_8022FA80(s32 p);
 extern "C" u8 fn_80230188(s32 p);
@@ -2249,7 +2249,7 @@ extern "C" void fn_803895EC(s32 self, s32 p, s32 a, u8 b, u8 c) {
                 }
             }
             if (b) fn_8023061C(p, 0);
-            *((u8*)lbl_8053AD78->sub[resolvePlayer(p)] + 0x24) = 0;
+            *((u8*)gMsgMgr->sub[resolvePlayer(p)] + 0x24) = 0;
         }
     }
 }
@@ -2258,17 +2258,17 @@ extern "C" u8 fn_80303750(s32 p);
 extern "C" void fn_80390E40(void* sub, u32 id, s32 z);
 static inline void setActive(s32 p, u8 v) {
     s32 i = resolvePlayer(p);
-    *((u8*)lbl_8053AD78->sub[i] + 0x24) = v;
+    *((u8*)gMsgMgr->sub[i] + 0x24) = v;
 }
 // Opens the intro message when the player's GBA window is available.
 extern "C" u8 fn_80389BF0(s32 playerIndex, u32 messageId) {
     s32 resolvedPlayer = resolvePlayer(playerIndex);
     if (!isActive(resolvedPlayer) && !fn_80303750(resolvedPlayer)) {
-        fn_80390E40(lbl_8053AD78->sub[resolvedPlayer], messageId, 0);
+        fn_80390E40(gMsgMgr->sub[resolvedPlayer], messageId, 0);
         setActive(resolvedPlayer, MESSAGE_WINDOW_START);
-        *(u16*)((u8*)lbl_8053AD78->sub[resolvedPlayer] + 0x28) |= 0x1000;
-        *(u16*)((u8*)lbl_8053AD78->sub[resolvedPlayer] + 0x28) |= GBA_MESSAGE_WINDOW_FLAG_80;
-        *(u16*)((u8*)lbl_8053AD78->sub[resolvedPlayer] + 0x28) |= GBA_MESSAGE_WINDOW_FLAG_20;
+        *(u16*)((u8*)gMsgMgr->sub[resolvedPlayer] + 0x28) |= 0x1000;
+        *(u16*)((u8*)gMsgMgr->sub[resolvedPlayer] + 0x28) |= GBA_MESSAGE_WINDOW_FLAG_80;
+        *(u16*)((u8*)gMsgMgr->sub[resolvedPlayer] + 0x28) |= GBA_MESSAGE_WINDOW_FLAG_20;
         return 1;
     }
     return 0;
@@ -2281,25 +2281,25 @@ extern "C" u8 fn_8022C8EC(s32 p);
 extern "C" u8 fn_8038B8A8(s32 unusedManager, const s32 playerIndex, s32 requestPlayer, u32 messageId, u16 flags) {
     if (!isActive(playerIndex) && !fn_80303750(playerIndex) && fn_8022C8EC(playerIndex)) {
         if (flags & GBA_MESSAGE_IMMEDIATE_MASK) {
-            fn_80390E40(lbl_8053AD78->sub[playerIndex], messageId, 0);
+            fn_80390E40(gMsgMgr->sub[playerIndex], messageId, 0);
             setActive(playerIndex, 1);
             if (flags & GBA_MESSAGE_REQUEST_FLAG_2) {
-                *(u16*)((u8*)lbl_8053AD78->sub[playerIndex] + 0x28) |= GBA_MESSAGE_WINDOW_FLAG_80;
+                *(u16*)((u8*)gMsgMgr->sub[playerIndex] + 0x28) |= GBA_MESSAGE_WINDOW_FLAG_80;
             } else {
-                *(u16*)((u8*)lbl_8053AD78->sub[playerIndex] + 0x28) |= GBA_MESSAGE_WINDOW_DEFAULT;
+                *(u16*)((u8*)gMsgMgr->sub[playerIndex] + 0x28) |= GBA_MESSAGE_WINDOW_DEFAULT;
             }
             if (flags & GBA_MESSAGE_REQUEST_FLAG_8) {
-                *(u16*)((u8*)lbl_8053AD78->sub[playerIndex] + 0x28) |= GBA_MESSAGE_WINDOW_FLAG_10;
+                *(u16*)((u8*)gMsgMgr->sub[playerIndex] + 0x28) |= GBA_MESSAGE_WINDOW_FLAG_10;
             } else if (flags & GBA_MESSAGE_REQUEST_FLAG_10) {
-                *(u16*)((u8*)lbl_8053AD78->sub[playerIndex] + 0x28) |= GBA_MESSAGE_WINDOW_FLAG_20;
+                *(u16*)((u8*)gMsgMgr->sub[playerIndex] + 0x28) |= GBA_MESSAGE_WINDOW_FLAG_20;
             }
             if (flags & GBA_MESSAGE_REQUEST_FLAG_100) {
-                *(u16*)((u8*)lbl_8053AD78->sub[playerIndex] + 0x28) |= GBA_MESSAGE_WINDOW_FLAG_100;
+                *(u16*)((u8*)gMsgMgr->sub[playerIndex] + 0x28) |= GBA_MESSAGE_WINDOW_FLAG_100;
             }
             return 1;
         }
         if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(playerIndex), 0x100) && fn_8037EC98(requestPlayer, flags)) {
-            fn_80390E40(lbl_8053AD78->sub[playerIndex], messageId, 0);
+            fn_80390E40(gMsgMgr->sub[playerIndex], messageId, 0);
             setActive(playerIndex, 1);
             return 1;
         }
@@ -2325,7 +2325,7 @@ extern "C" u8 fn_8038BD08(s32 a, s32 id, s32 room, JGeometry::TVec3<f32>* pos, s
         }
     } else if (fn_802D46D8(fn_802D6A9C(), p, id, 0) == 1) {
         s32 q = resolvePlayer(p);
-        Inf1* inf = &lbl_8053AD78->p8->inf;
+        Inf1* inf = &gMsgMgr->p8->inf;
         s8* e = (s8*)inf + (inf->size + inf->entries[id].offset + 8);
         s32 next = id;
         if (e[0] == 0x1a && e[2] == 2 && e[4] == 5) {
@@ -2337,14 +2337,14 @@ extern "C" u8 fn_8038BD08(s32 a, s32 id, s32 room, JGeometry::TVec3<f32>* pos, s
         if (room < 8) {
             JGeometry::TVec3<f32> v;
             v = *pos;
-            return ((TvFn)fn_80389F78)((s32)lbl_8053AD78, p, a, id, &v, flags);
+            return ((TvFn)fn_80389F78)((s32)gMsgMgr, p, a, id, &v, flags);
         }
         if (!fn_8022C8EC(0)) {
             in[0] = lbl_805430F8;
             in[1] = lbl_805430FC;
             fn_8030C4A0(*(u8**)(lbl_8053AB10 + 0x24), in, 1, out);
             JGeometry::TVec3<f32> v(*(Vec*)out);
-            return ((TvFn)fn_80389F78)((s32)lbl_8053AD78, p, a, id, &v, flags);
+            return ((TvFn)fn_80389F78)((s32)gMsgMgr, p, a, id, &v, flags);
         }
         if (!fn_80303750(resolvePlayer(p))) {
             ok = false;
@@ -2356,29 +2356,29 @@ extern "C" u8 fn_8038BD08(s32 a, s32 id, s32 room, JGeometry::TVec3<f32>* pos, s
         if (ok) {
             JGeometry::TVec3<f32> v;
             v = *pos;
-            return ((TvFn)fn_80389F78)((s32)lbl_8053AD78, p, a, id, &v, flags);
+            return ((TvFn)fn_80389F78)((s32)gMsgMgr, p, a, id, &v, flags);
         }
-        return ((TailFn)fn_8038B8A8)((s32)lbl_8053AD78, p, a, id, flags);
+        return ((TailFn)fn_8038B8A8)((s32)gMsgMgr, p, a, id, flags);
     }
     s32 q = resolvePlayer(p);
-    Inf1* inf = &lbl_8053AD78->p8->inf;
+    Inf1* inf = &gMsgMgr->p8->inf;
     s8* e = (s8*)inf + inf->size + inf->entries[id].offset + 8;
     bool hit;
     if (e[0] == 0x1a && e[2] == 2 && e[4] == 0x1f) {
         hit = true;
-    } else if (e[0] == 0x1a && e[2] == 2 && e[4] == 0x2f && ((u8*)lbl_8053AD78)[0xed] == 0 && Game_CountActivePlayers(lbl_8053AAF8) >= 2 && GetPlayerRoom(fn_8022EA0C(q)) >= 8) {
-        ((u8*)lbl_8053AD78)[0xed] = 1;
-        *(s32*)((u8*)lbl_8053AD78 + 0x110) = q;
-        ((u8*)lbl_8053AD78)[0xee] = e[5];
+    } else if (e[0] == 0x1a && e[2] == 2 && e[4] == 0x2f && ((u8*)gMsgMgr)[0xed] == 0 && Game_CountActivePlayers(lbl_8053AAF8) >= 2 && GetPlayerRoom(fn_8022EA0C(q)) >= 8) {
+        ((u8*)gMsgMgr)[0xed] = 1;
+        *(s32*)((u8*)gMsgMgr + 0x110) = q;
+        ((u8*)gMsgMgr)[0xee] = e[5];
         hit = true;
     } else {
         hit = false;
     }
     if (hit) {
-        if (((CheckFn)fn_80389964)((s32)lbl_8053AD78, p, id, flags)) {
+        if (((CheckFn)fn_80389964)((s32)gMsgMgr, p, id, flags)) {
             JGeometry::TVec3<f32> v;
             v = *pos;
-            if (((TvFn)fn_80389F78)((s32)lbl_8053AD78, p, a, id, &v, flags)) {
+            if (((TvFn)fn_80389F78)((s32)gMsgMgr, p, a, id, &v, flags)) {
                 return 1;
             }
         }
@@ -2393,9 +2393,9 @@ extern "C" u8 fn_8038BD08(s32 a, s32 id, s32 room, JGeometry::TVec3<f32>* pos, s
         if (ok) {
             JGeometry::TVec3<f32> v;
             v = *pos;
-            return ((TvFn)fn_80389F78)((s32)lbl_8053AD78, p, a, id, &v, flags);
+            return ((TvFn)fn_80389F78)((s32)gMsgMgr, p, a, id, &v, flags);
         }
-        return ((TailFn)fn_8038B8A8)((s32)lbl_8053AD78, p, a, id, flags);
+        return ((TailFn)fn_8038B8A8)((s32)gMsgMgr, p, a, id, flags);
     }
     return 0;
 }
@@ -2404,17 +2404,17 @@ struct Vec3Raw { f32 x, y, z; };
 extern void* gSoundMgr;
 extern "C" void PlayMenuSound(void* p, s32 a, s32 b);
 static inline s32 resolved(s32 p) { return resolvePlayer(p); }
-#define SUBFLAGS(p) (*(u16*)((u8*)lbl_8053AD78->sub[p] + 0x28))
+#define SUBFLAGS(p) (*(u16*)((u8*)gMsgMgr->sub[p] + 0x28))
 static inline void setSubFlag(s32 p, u16 bit) { SUBFLAGS(p) |= bit; }
-static inline u8* getSub(s32 p) { return (u8*)lbl_8053AD78->sub[p]; }
+static inline u8* getSub(s32 p) { return (u8*)gMsgMgr->sub[p]; }
 static inline void setSubPos(s32 p, JGeometry::TVec3<f32> pos, s32 val) {
-    u8* sub = (u8*)lbl_8053AD78->sub[p];
+    u8* sub = (u8*)gMsgMgr->sub[p];
     *(JGeometry::TVec3<f32>*)(sub + 0x50) = pos;
     *(s32*)(sub + 0x30) = val;
 }
 static inline void addActive(s32 p) {
-    lbl_8053AD78->wfc[lbl_8053AD78->wf8] = resolvePlayer(p);
-    lbl_8053AD78->wf8++;
+    gMsgMgr->wfc[gMsgMgr->wf8] = resolvePlayer(p);
+    gMsgMgr->wf8++;
 }
 extern "C" u8 fn_80389F78(s32 unused, s32 p, s32 unused2, u32 id, MsgPos pos, u16 flags) {
     if (!isActive(p)) {
@@ -2463,15 +2463,15 @@ extern "C" u32 fn_80383EB0(s32 i, s32 q);
 // Restarts a waiting dialogue window with the resolved message.
 extern "C" u8 fn_8038470C(s32 player, s32 messageIndex) {
     s32 windowSlot = resolvePlayer(player);
-    fn_803913E0(lbl_8053AD78->sub[windowSlot]);
+    fn_803913E0(gMsgMgr->sub[windowSlot]);
     u32 resolvedIndex = fn_80383EB0(windowSlot, messageIndex);
     if (isActive(windowSlot) == MESSAGE_WINDOW_WAITING) {
-        fn_80390E40(lbl_8053AD78->sub[windowSlot], resolvedIndex, 1);
+        fn_80390E40(gMsgMgr->sub[windowSlot], resolvedIndex, 1);
         setActive(windowSlot, MESSAGE_WINDOW_START);
         return 1;
     }
     if (isActive(windowSlot) == MESSAGE_WINDOW_WAITING_POSITIONED) {
-        fn_80390E40(lbl_8053AD78->sub[windowSlot], resolvedIndex, 1);
+        fn_80390E40(gMsgMgr->sub[windowSlot], resolvedIndex, 1);
         setActive(windowSlot, MESSAGE_WINDOW_START_POSITIONED);
         return 1;
     }
@@ -2508,18 +2508,18 @@ static inline void removeActive(s32 p) {
     s32 found;
     s32 player = resolvePlayer(p);
     s32 list[4];
-    for (s32 i = 0; i < lbl_8053AD78->wf8; i++) {
-        list[i] = lbl_8053AD78->wfc[i];
-        if (lbl_8053AD78->wfc[i] == player) {
-            lbl_8053AD78->wfc[i] = -1;
+    for (s32 i = 0; i < gMsgMgr->wf8; i++) {
+        list[i] = gMsgMgr->wfc[i];
+        if (gMsgMgr->wfc[i] == player) {
+            gMsgMgr->wfc[i] = -1;
             found = i;
         }
     }
-    lbl_8053AD78->wf8--;
-    for (s32 i = found; i < lbl_8053AD78->wf8; i++) {
-        lbl_8053AD78->wfc[i] = list[i + 1];
+    gMsgMgr->wf8--;
+    for (s32 i = found; i < gMsgMgr->wf8; i++) {
+        gMsgMgr->wfc[i] = list[i + 1];
     }
-    lbl_8053AD78->wfc[lbl_8053AD78->wf8] = -1;
+    gMsgMgr->wfc[gMsgMgr->wf8] = -1;
 }
 static inline u16 getSubFlags(s32 p) {
     u8* sub = getSub(p);
@@ -2533,7 +2533,7 @@ static inline bool isPressedByOther(s32 p) {
     bool pressed = false;
     for (s32 i = 0; i < 4; i++) {
         if (lbl_8053AAF8->b82 & (u8)(1 << i)) {
-            u8 state = *((u8*)lbl_8053AD78->sub[i] + 0x24);
+            u8 state = *((u8*)gMsgMgr->sub[i] + 0x24);
             if ((state == 0 || state == 9) && fn_80309D6C(lbl_8053AD30, fn_8030AAF4(i), 0x100)) {
                 pressed = true;
             }
@@ -2546,24 +2546,24 @@ static inline bool isPressedByOther(s32 p) {
 }
 static inline bool isDone(s32 p) {
     s32 i = resolvePlayer(p);
-    return (lbl_8053AD78->be7 & (u8)(1 << i)) != 0;
+    return (gMsgMgr->be7 & (u8)(1 << i)) != 0;
 }
 static inline void setDone(s32 p) {
     s32 i = resolvePlayer(p);
-    lbl_8053AD78->be7 |= (u8)(1 << i);
+    gMsgMgr->be7 |= (u8)(1 << i);
 }
 static inline u8 isBusy(s32 p) {
     s32 i = resolvePlayer(p);
-    return *((u8*)lbl_8053AD78->sub[i] + 0x40);
+    return *((u8*)gMsgMgr->sub[i] + 0x40);
 }
 static inline u32 getTextId(s32 p) {
     s32 i = resolvePlayer(p);
-    return *(u32*)((u8*)lbl_8053AD78->sub[i] + 0x2c);
+    return *(u32*)((u8*)gMsgMgr->sub[i] + 0x2c);
 }
 extern "C" u8 fn_80390894(void* sub, u32 v);
 // Turns p's message to its next page, with the page's sound.
 static inline void turnPage(s32 p) {
-    switch (fn_80390894(lbl_8053AD78->sub[p], getTextId(p))) {
+    switch (fn_80390894(gMsgMgr->sub[p], getTextId(p))) {
     case 1:
         PlayMenuSound(gSoundMgr, 0x59, -1);
         break;
@@ -2587,7 +2587,7 @@ extern "C" u8 fn_80384C58(s32 p, s32 q) {
         return 1;
     }
     if (isActive(slot) == 5 || isActive(slot) == 8) {
-        if (((u8*)lbl_8053AD78->sub[resolvePlayer(slot)])[0x40] == 0) {
+        if (((u8*)gMsgMgr->sub[resolvePlayer(slot)])[0x40] == 0) {
             u8 ok;
             u16 flags = SUBFLAGS(slot);
             if (((flags >> 2) & 1) == 0) {
@@ -2597,7 +2597,7 @@ extern "C" u8 fn_80384C58(s32 p, s32 q) {
                     ok = fn_8022FB1C(p, q);
                 }
                 if (ok && releasePlayers(p)) {
-                    markRead(slot, *(u32*)((u8*)lbl_8053AD78->sub[slot] + 0x20));
+                    markRead(slot, *(u32*)((u8*)gMsgMgr->sub[slot] + 0x20));
                     if (isActive(slot) == 8) {
                         removeActive(slot);
                         if (!(SUBFLAGS(slot) & 0x40)) {
@@ -2605,12 +2605,12 @@ extern "C" u8 fn_80384C58(s32 p, s32 q) {
                         }
                     }
                     u8 first = 1, second = 0;
-                    void* sub = lbl_8053AD78->sub[slot];
+                    void* sub = gMsgMgr->sub[slot];
                     flags = *(u16*)((u8*)sub + 0x28);
                     if (((flags >> 3) & 1) || (flags & 0x80)) first = 0;
                     if ((flags & 0x800) == 0) second = 1;
                     fn_80391678(sub);
-                    fn_803895EC((s32)lbl_8053AD78, p, q, first, second);
+                    fn_803895EC((s32)gMsgMgr, p, q, first, second);
                     return 1;
                 }
             } else {
@@ -2620,7 +2620,7 @@ extern "C" u8 fn_80384C58(s32 p, s32 q) {
                     ok = fn_8022FB1C(p, q);
                 }
                 if (ok) {
-                    markRead(slot, *(u32*)((u8*)lbl_8053AD78->sub[slot] + 0x20));
+                    markRead(slot, *(u32*)((u8*)gMsgMgr->sub[slot] + 0x20));
                     if (isActive(slot) == 8) {
                         removeActive(slot);
                         if (!(SUBFLAGS(slot) & 0x40)) {
@@ -2628,10 +2628,10 @@ extern "C" u8 fn_80384C58(s32 p, s32 q) {
                         }
                     }
                     u8 second = 0;
-                    void* sub = lbl_8053AD78->sub[slot];
+                    void* sub = gMsgMgr->sub[slot];
                     if (((*(u16*)((u8*)sub + 0x28) >> 11) & 1) == 0) second = 1;
                     fn_80391678(sub);
-                    fn_803895EC((s32)lbl_8053AD78, p, q, 0, second);
+                    fn_803895EC((s32)gMsgMgr, p, q, 0, second);
                     return 1;
                 }
             }
@@ -2646,32 +2646,32 @@ u8 fn_80385960(s32 p) {
         return 1;
     }
     if (isActive(slot) == 5 || isActive(slot) == 8) {
-        if (((u8*)lbl_8053AD78->sub[resolvePlayer(slot)])[0x40] == 0) {
+        if (((u8*)gMsgMgr->sub[resolvePlayer(slot)])[0x40] == 0) {
             if (((SUBFLAGS(slot) >> 12) & 1) == 1) {
-                fn_80391678(lbl_8053AD78->sub[slot]);
+                fn_80391678(gMsgMgr->sub[slot]);
                 return 1;
             }
             if (!(SUBFLAGS(slot) & 1)) {
                 if (releasePlayers(p)) {
-                    markRead(slot, *(u32*)((u8*)lbl_8053AD78->sub[slot] + 0x20));
+                    markRead(slot, *(u32*)((u8*)gMsgMgr->sub[slot] + 0x20));
                     if (isActive(slot) == 8) {
                         removeActive(slot);
                         if (!(SUBFLAGS(slot) & 0x40)) {
                             PlayMenuSound(gSoundMgr, 0x29, -1);
                         }
                     }
-                    fn_80391678(lbl_8053AD78->sub[slot]);
+                    fn_80391678(gMsgMgr->sub[slot]);
                     return 1;
                 }
             } else {
-                markSubRead(slot, (u8*)lbl_8053AD78->sub[slot]);
+                markSubRead(slot, (u8*)gMsgMgr->sub[slot]);
                 if (isActive(slot) == 8) {
                     removeActive(slot);
                     if (!(SUBFLAGS(slot) & 0x40)) {
                         PlayMenuSound(gSoundMgr, 0x29, -1);
                     }
                 }
-                fn_80391678(lbl_8053AD78->sub[slot]);
+                fn_80391678(gMsgMgr->sub[slot]);
                 return 1;
             }
         }
@@ -2690,13 +2690,13 @@ extern "C" void OSReport(const char* fmt, ...);
 #pragma opt_lifetimes on
 extern "C" u8 fn_803865B8(s32 p) {
     s32 i = resolvePlayer(p);
-    BOOL done = (lbl_8053AD78->be7 & (u8)(1 << resolvePlayer(i))) != 0;
+    BOOL done = (gMsgMgr->be7 & (u8)(1 << resolvePlayer(i))) != 0;
     if (done & 1) {
         return 1;
     }
-    if (lbl_8053AD78->hf0[i] > 0) {
-        lbl_8053AD78->hf0[i]--;
-        if (lbl_8053AD78->hf0[i] == 0) {
+    if (gMsgMgr->hf0[i] > 0) {
+        gMsgMgr->hf0[i]--;
+        if (gMsgMgr->hf0[i] == 0) {
             setDone(i);
             return 1;
         }
@@ -2730,7 +2730,7 @@ extern "C" u8 fn_803865B8(s32 p) {
                     fn_8038470C(i, fn_80390C38(getSub(i)));
                     return 0;
                 }
-                lbl_8053AD78->hf0[i] = 2;
+                gMsgMgr->hf0[i] = 2;
                 return 0;
             }
         } else if (((fn_80309D6C(lbl_8053AD30, fn_8030AAF4(i), 0x100) || isPressedByOther(i)) && !needsPress) ||
@@ -2759,9 +2759,9 @@ extern "C" u8 fn_80387494(s32 p) {
         isActive(slot) == 3 || isActive(slot) == 7 || isActive(slot) == 4) {
         if (!(SUBFLAGS(slot) & 1)) {
             if (releasePlayers(p)) {
-                markRead(slot, *(u32*)((u8*)lbl_8053AD78->sub[slot] + 0x20));
+                markRead(slot, *(u32*)((u8*)gMsgMgr->sub[slot] + 0x20));
                 u16 flags;
-                u8* sub = (u8*)lbl_8053AD78->sub[slot];
+                u8* sub = (u8*)gMsgMgr->sub[slot];
                 flags = *(u16*)(sub + 0x28);
                 if (((flags >> 3) & 1) || (flags & 0x80)) {
                     if (isActive(slot) == 8) {
@@ -2770,7 +2770,7 @@ extern "C" u8 fn_80387494(s32 p) {
                             PlayMenuSound(gSoundMgr, 0x29, -1);
                         }
                     }
-                    fn_80391678(lbl_8053AD78->sub[slot]);
+                    fn_80391678(gMsgMgr->sub[slot]);
                     return 1;
                 }
                 sub[0x42] = 1;
@@ -2789,10 +2789,10 @@ extern "C" u8 fn_80387494(s32 p) {
                         PlayMenuSound(gSoundMgr, 0x29, -1);
                     }
                 }
-                fn_80391678(lbl_8053AD78->sub[slot]);
+                fn_80391678(gMsgMgr->sub[slot]);
                 return 1;
             }
-            *((u8*)lbl_8053AD78->sub[slot] + 0x42) = 1;
+            *((u8*)gMsgMgr->sub[slot] + 0x42) = 1;
             if (isActive(slot) == 6 || isActive(slot) == 7) {
                 setActive(slot, 8);
             } else {
@@ -2827,14 +2827,14 @@ extern "C" u8 fn_8038A42C(s32 unused, s32 windowSlot, s32 sourcePlayer, u32 mess
             } else if (flags & 0x400) {
                 SUBFLAGS(windowSlot) |= 0x400;
             }
-            fn_80390E40(lbl_8053AD78->sub[windowSlot], messageIndex, 0);
+            fn_80390E40(gMsgMgr->sub[windowSlot], messageIndex, 0);
             JGeometry::TVec3<f32> windowPosition(*position);
-            u8* window = (u8*)lbl_8053AD78->sub[windowSlot];
+            u8* window = (u8*)gMsgMgr->sub[windowSlot];
             *(JGeometry::TVec3<f32>*)(window + 0x50) = windowPosition;
             *(s32*)(window + 0x30) = actorHandle;
             setActive(windowSlot, MESSAGE_WINDOW_START_POSITIONED);
-            lbl_8053AD78->wfc[lbl_8053AD78->wf8] = resolvePlayer(windowSlot);
-            lbl_8053AD78->wf8++;
+            gMsgMgr->wfc[gMsgMgr->wf8] = resolvePlayer(windowSlot);
+            gMsgMgr->wf8++;
             if (flags & 2) {
                 SUBFLAGS(windowSlot) |= 0x80;
             }
@@ -2877,7 +2877,7 @@ extern "C" u8 fn_8038A984(s32 unusedManager, s32 windowPlayer, s32 sourcePlayer,
             ready = 1;
         }
         if (ready) {
-            fn_80390E40(lbl_8053AD78->sub[windowPlayer], messageId, 0);
+            fn_80390E40(gMsgMgr->sub[windowPlayer], messageId, 0);
             setActive(windowPlayer, MESSAGE_WINDOW_START);
             if (flags & GBA_MESSAGE_REQUEST_FLAG_2) {
                 SUBFLAGS(windowPlayer) |= GBA_MESSAGE_WINDOW_FLAG_80;
@@ -2901,14 +2901,14 @@ extern "C" void fn_8022FBB8(s32, s32);
 
 static inline u8 isPartyMessage(s32 p, u32 id) {
     s32 q = resolvePlayer(p);
-    Inf1* inf = &lbl_8053AD78->p8->inf;
+    Inf1* inf = &gMsgMgr->p8->inf;
     char* e = (char*)inf + inf->size + 8 + inf->entries[id].offset;
     if (e[0] == 0x1a && e[2] == 2 && e[4] == 0x1f) return 1;
-    if (e[0] == 0x1a && e[2] == 2 && e[4] == 0x2f && ((u8*)lbl_8053AD78)[0xed] == 0 &&
+    if (e[0] == 0x1a && e[2] == 2 && e[4] == 0x2f && ((u8*)gMsgMgr)[0xed] == 0 &&
         Game_CountActivePlayers(lbl_8053AAF8) >= 2 && GetPlayerRoom(fn_8022EA0C(q)) >= 8) {
-        ((u8*)lbl_8053AD78)[0xed] = 1;
-        *(s32*)((u8*)lbl_8053AD78 + 0x110) = q;
-        ((u8*)lbl_8053AD78)[0xee] = e[5];
+        ((u8*)gMsgMgr)[0xed] = 1;
+        *(s32*)((u8*)gMsgMgr + 0x110) = q;
+        ((u8*)gMsgMgr)[0xee] = e[5];
         return 1;
     }
     return 0;
@@ -2917,7 +2917,7 @@ static inline u8 isPartyMessage(s32 p, u32 id) {
 static inline u8 showMessageAt(s32 p, s32 a, u32 id, s32 p3, const JGeometry::TVec3<f32>* pos, u16 flags) {
     JGeometry::TVec3<f32> v;
     v = *pos;
-    return fn_8038A42C((s32)lbl_8053AD78, p, a, id, p3, &v, flags);
+    return fn_8038A42C((s32)gMsgMgr, p, a, id, p3, &v, flags);
 }
 
 static inline void notifyOtherPlayers(s32 a, s32 p3, u16 flags) {
@@ -2927,7 +2927,7 @@ static inline void notifyOtherPlayers(s32 a, s32 p3, u16 flags) {
     for (s32 i = 0; i < 4; i++) {
         if (i != q && (lbl_8053AAF8->b82 & (u8)(1 << i))) {
             if (fn_8022CAF8(i) == 4) fn_8022FBB8(fn_8022EA0C(i), p3); else fn_8022FBB8(i, p3);
-            ((u8*)lbl_8053AD78->sub[resolvePlayer(i)])[0x24] = 9;
+            ((u8*)gMsgMgr->sub[resolvePlayer(i)])[0x24] = 9;
             if (!f4 && !f2) fn_802308E0(i);
         }
     }
@@ -2946,30 +2946,30 @@ extern "C" u8 fn_8038AD24(s32 a, u32 id, s32 p3, s32 room, const JGeometry::TVec
         if (fn_802D46D8(fn_802D6A9C(), p, id, 0) == 1) return 0;
     } else if (fn_802D46D8(fn_802D6A9C(), p, id, 0) == 1) {
         s32 q = resolvePlayer(p);
-        Inf1* inf = &lbl_8053AD78->p8->inf;
+        Inf1* inf = &gMsgMgr->p8->inf;
         char* e = (char*)inf + inf->size + 8 + inf->entries[id].offset;
         u32 next=id;
         if (e[0]==0x1a && e[2]==2 && e[4]==5) next=*(s32*)(e+5);
         id = fn_80383EB0(q,next);
     }
     if (lbl_8053AAF8->b7e == 0 || (flags & 0x40)) {
-        if (roomCopy < 8) { JGeometry::TVec3<f32> v; v=*pos; return fn_8038A42C((s32)lbl_8053AD78,p,a,id,p3,&v,flags); }
+        if (roomCopy < 8) { JGeometry::TVec3<f32> v; v=*pos; return fn_8038A42C((s32)gMsgMgr,p,a,id,p3,&v,flags); }
         if (!fn_8022C8EC(0)) {
             f32 in[2];
             in[0]=lbl_805430F8; in[1]=lbl_805430FC;
             fn_8030C4A0(*(u8**)(lbl_8053AB10+0x24),in,1,out);
             JGeometry::TVec3<f32> v; v=*(JGeometry::TVec3<f32>*)out;
-            return fn_8038A42C((s32)lbl_8053AD78,p,a,id,p3,&v,flags);
+            return fn_8038A42C((s32)gMsgMgr,p,a,id,p3,&v,flags);
         }
     u8 can=canShowMessage(p);
-        if (can) { JGeometry::TVec3<f32> v; v=*pos; return fn_8038A42C((s32)lbl_8053AD78,p,a,id,p3,&v,flags); }
-        return fn_8038A984((s32)lbl_8053AD78,p,a,id,p3,flags);
+        if (can) { JGeometry::TVec3<f32> v; v=*pos; return fn_8038A42C((s32)gMsgMgr,p,a,id,p3,&v,flags); }
+        return fn_8038A984((s32)gMsgMgr,p,a,id,p3,flags);
     } else {
         flags16=flags;
         if(isPartyMessage(p,id)) {
-            if(fn_80389964((s32)lbl_8053AD78,p,id,flags)) {
+            if(fn_80389964((s32)gMsgMgr,p,id,flags)) {
                 JGeometry::TVec3<f32> v; v=*pos;
-                if(fn_8038A42C((s32)lbl_8053AD78,p,a,id,p3,&v,flags)) {
+                if(fn_8038A42C((s32)gMsgMgr,p,a,id,p3,&v,flags)) {
                     notifyOtherPlayers(a,p3,flags16);
                     return 1;
                 }
@@ -2977,8 +2977,8 @@ extern "C" u8 fn_8038AD24(s32 a, u32 id, s32 p3, s32 room, const JGeometry::TVec
             goto fail;
         }
     u8 can=canShowMessage(p);
-        if(can) { JGeometry::TVec3<f32> v; v=*pos; return fn_8038A42C((s32)lbl_8053AD78,p,a,id,p3,&v,flags); }
-        return fn_8038A984((s32)lbl_8053AD78,p,a,id,p3,flags);
+        if(can) { JGeometry::TVec3<f32> v; v=*pos; return fn_8038A42C((s32)gMsgMgr,p,a,id,p3,&v,flags); }
+        return fn_8038A984((s32)gMsgMgr,p,a,id,p3,flags);
     }
 fail:
     return 0;
@@ -2991,7 +2991,7 @@ extern f32 lbl_805430EC;
     if (mode == 1 && out2) { out2[len] = (ch); } \
     else if (mode == 2 && out3) { out3[len] = (ch); } \
     else { out[len] = (ch); }
-static inline JUTFont* msgFont() { return *(JUTFont**)((u8*)lbl_8053AD78 + 0x154); }
+static inline JUTFont* msgFont() { return *(JUTFont**)((u8*)gMsgMgr + 0x154); }
 // The unsigned value of a message character.
 static inline int charCode(const s8 c) { return (u8)c; }
 #pragma optimization_level 3
@@ -3000,7 +3000,7 @@ extern "C" f32 FormatMessageAndMeasure(char* out, u32 messageId, int count, char
     // Expand message controls into text buffers while accumulating glyph widths.
     s8* token;
     f32 width = lbl_805430C8;
-    Inf1* info = &lbl_8053AD78->p8->inf;
+    Inf1* info = &gMsgMgr->p8->inf;
     s8* messageBytes = (s8*)info + info->size + info->entries[messageId].offset + 8;
     s32 readOffset = 0;
     s32 lineCount = 1;
@@ -3018,8 +3018,8 @@ extern "C" f32 FormatMessageAndMeasure(char* out, u32 messageId, int count, char
                 s8 controlId = token[4];
                 if (controlId == 0 || controlId == 10 || controlId == 0x12 || controlId == 0x19) {
                     if (mode < 2) {
-                        (&lbl_8053AD78->f5c)[mode] = width;
-                        (&lbl_8053AD78->f64)[mode] = lineCount - 1;
+                        (&gMsgMgr->f5c)[mode] = width;
+                        (&gMsgMgr->f64)[mode] = lineCount - 1;
                         if (mode == 0) {
                             if (out2) {
                                 out[len] = 0;
@@ -3033,9 +3033,9 @@ extern "C" f32 FormatMessageAndMeasure(char* out, u32 messageId, int count, char
                     }
                 } else if (controlId == 1 || controlId == 9 || controlId == 0x11 || controlId == 0x1a) {
                     if (mode < 2) {
-                        (&lbl_8053AD78->f5c)[mode] = width;
-                        (&lbl_8053AD78->f64)[mode] = lineCount - 1;
-                        lbl_8053AD78->be6 = mode;
+                        (&gMsgMgr->f5c)[mode] = width;
+                        (&gMsgMgr->f64)[mode] = lineCount - 1;
+                        gMsgMgr->be6 = mode;
                         if (mode == 0) {
                             if (out2) {
                                 out[len] = 0;
@@ -3083,8 +3083,8 @@ static inline s32 messagePadding(const f32 value) {
 static inline void finishMessageLine(char* out, char* line, s32 col, f32 width, f32 fa, f32 fb, char* padbuf = NULL) {
     s32 pad = messagePadding(fa - width * fb);
     for (s32 i = 0; i < 2; i++) {
-        if ((&lbl_8053AD78->f64)[i] == col - 1) {
-            (&lbl_8053AD78->f5c)[i] += pad;
+        if ((&gMsgMgr->f64)[i] == col - 1) {
+            (&gMsgMgr->f5c)[i] += pad;
         }
     }
     if (pad > 0) {
@@ -3113,14 +3113,14 @@ static inline s32 messageCharWidth(int ch) {
 static inline bool isMessageLeadByte(JUTFont* font, int ch) { return font->isLeadByte(ch); }
 // Remembers where marker `mode` is: its x position and its row.
 static inline void setMessageMarker(u8 mode, f32 x, s32 row) {
-    (&lbl_8053AD78->f5c)[mode] = x;
-    (&lbl_8053AD78->f64)[mode] = row;
+    (&gMsgMgr->f5c)[mode] = x;
+    (&gMsgMgr->f64)[mode] = row;
 }
 
 #pragma optimization_level 3
 extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 fb) {
     char* p;
-    Inf1* inf = &lbl_8053AD78->p8->inf;
+    Inf1* inf = &gMsgMgr->p8->inf;
     char* str = (char*)inf + inf->size + inf->entries[idx].offset + 8;
     s32 num = val;
     s32 pos = 0;
@@ -3133,8 +3133,8 @@ extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 
     char c;
     u32 code;
     for (s32 i = 0; i < 2; i++) {
-        (&lbl_8053AD78->f5c)[i] = width;
-        (&lbl_8053AD78->f64)[i] = width;
+        (&gMsgMgr->f5c)[i] = width;
+        (&gMsgMgr->f64)[i] = width;
     }
     out[0] = 0;
     while ((c = (p = str + pos)[0]) != 0) {
@@ -3157,7 +3157,7 @@ extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 
                 } else if (t == 1 || t == 9 || t == 0x11 || t == 0x1a) {
                     if (mode < 2) {
                         setMessageMarker(mode, width, col - 1);
-                        lbl_8053AD78->be6 = mode;
+                        gMsgMgr->be6 = mode;
                         mode++;
                     }
                 } else if (t == 0x2e) {

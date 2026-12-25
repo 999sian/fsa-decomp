@@ -644,7 +644,7 @@ extern "C" void* fn_8013BE60(void* this_, s16 flag) {
     return this_;
 }
 
-extern void* lbl_8053AD78;
+extern void* gMsgMgr;
 extern "C" void* fn_802FFDEC(void* p, JKRHeap* heap);
 extern "C" void* fn_8030E718(void* p);
 extern "C" void* fn_8013F3E4(void* p, JKRHeap* heap);
@@ -665,7 +665,7 @@ extern "C" void* fn_8013BFEC(u8* graphics, JKRHeap* heap) {
     heap->becomeCurrentHeap();
     *(J2DOrthoGraph**)(graphics + 0x10) = new (heap, 0) J2DOrthoGraph(0.0f, 0.0f, (f32)(s32)JUTVideo::getManager()->getFbWidth(), (f32)(s32)JUTVideo::getManager()->getEfbHeight(), -10000.0f, 10000.0f);
     *(J2DOrthoGraph**)(graphics + 0x14) = new (heap, 0) J2DOrthoGraph(0.0f, 0.0f, (f32)(s32)JUTVideo::getManager()->getFbWidth(), (f32)(s32)JUTVideo::getManager()->getEfbHeight(), -10000.0f, 10000.0f);
-    JUTFont* font = *(JUTFont**)((char*)lbl_8053AD78 + 0x154);
+    JUTFont* font = *(JUTFont**)((char*)gMsgMgr + 0x154);
     *(J2DPrint**)(graphics + 0x18) = new (heap, 0) J2DPrint(font, 0.0f, (f32)(s32)font->getHeight());
     *(JUTTexture**)(graphics + 0x34) = new (heap, 0) JUTTexture((int)JUTVideo::getManager()->getFbWidth(), (int)JUTVideo::getManager()->getEfbHeight(), GX_TF_RGB565);
     void* subsystem = operator new(0xe464, heap, 0);

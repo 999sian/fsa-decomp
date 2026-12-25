@@ -14,7 +14,7 @@ extern f32 lbl_80543360;
 extern f32 lbl_80543364;
 extern char lbl_80476168[];
 extern void* lbl_804AF86C[];
-extern void* lbl_8053AD78;
+extern void* gMsgMgr;
 #pragma pool_data on
 const char optionLayoutData[12] = "option.blo";
 const char optionConfirmTexture[20] = "kk_kettei_01.bti";
@@ -118,10 +118,10 @@ extern "C" char* fn_803A7898(char* p) {
     void* confirmTexture=GetSharedArchiveResource(0x54494d47, (char*)optionConfirmTexture);
     fn_80440D78(lbl_8053AED8,confirmTexture);
     fn_80440CE4(lbl_8053AED8, GetSharedArchiveResource(0x54494d47, (char*)optionBackTexture));
-    optionSetFont(*(J2DScreen**)(p+4),0x5473693031ULL,*(JUTFont**)((u8*)lbl_8053AD78+0x154));
-    optionSetFont(*(J2DScreen**)(p+4),0x5473693032ULL,*(JUTFont**)((u8*)lbl_8053AD78+0x154));
-    optionSetFont(*(J2DScreen**)(p+4),0x54736f3031ULL,*(JUTFont**)((u8*)lbl_8053AD78+0x154));
-    optionSetFont(*(J2DScreen**)(p+4),0x54736f3032ULL,*(JUTFont**)((u8*)lbl_8053AD78+0x154));
+    optionSetFont(*(J2DScreen**)(p+4),0x5473693031ULL,*(JUTFont**)((u8*)gMsgMgr+0x154));
+    optionSetFont(*(J2DScreen**)(p+4),0x5473693032ULL,*(JUTFont**)((u8*)gMsgMgr+0x154));
+    optionSetFont(*(J2DScreen**)(p+4),0x54736f3031ULL,*(JUTFont**)((u8*)gMsgMgr+0x154));
+    optionSetFont(*(J2DScreen**)(p+4),0x54736f3032ULL,*(JUTFont**)((u8*)gMsgMgr+0x154));
     FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(p + 0x4))->search(0x54736f3031ULL))->getStringPtr(), 0x97, 0, 0, 0);
     FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(p + 0x4))->search(0x5473693031ULL))->getStringPtr(), 0x37, 0, 0, 0);
     (*(J2DScreen**)(p + 4))->search(0x506f6375723031ULL)->show();

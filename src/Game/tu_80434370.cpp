@@ -63,7 +63,7 @@ static Unk80434370Fn lbl_804B1690[2] = {
 extern "C" char* lbl_8053AB10;
 extern "C" const float lbl_80543BC8;
 extern "C" const double lbl_80543BD0;
-extern "C" void* lbl_8053AD78;
+extern "C" void* gMsgMgr;
 extern "C" f32 FormatMessageAndMeasure(char*, s32, s32, s32, s32);
 
 extern "C" void* lbl_8053AED8;
@@ -98,7 +98,7 @@ extern "C" void OptionMenu_ToggleSelected(char* menuData) {
     MenuOptionText* menu = (MenuOptionText*)menuData;
     f32 textScale;
     textScale = ((J2DTextBox*)menu->screen->search(MENU_OPTION_FIRST_TAG))->mFontSize.x;
-    textScale = textScale / (f32)((MenuMessageFontLayout*)lbl_8053AD78)->font->getCellWidth();
+    textScale = textScale / (f32)((MenuMessageFontLayout*)gMsgMgr)->font->getCellWidth();
     s16 selectedRow = menu->selectedRow;
     if (selectedRow == 0) {
         if (menu->choices[0] == 1) {
@@ -144,7 +144,7 @@ extern "C" void OptionMenu_ToggleSelected(char* menuData) {
 extern "C" void OptionMenu_HighlightSelected(char* this_) {
     f32 scale;
     scale = *(f32*)((char*)(*(J2DScreen**)(this_ + 0x4))->search(0x54613031) + 0x11c);
-    scale = scale / (f32)((VtSlots*)*(void**)((char*)lbl_8053AD78 + 0x154))->s10();
+    scale = scale / (f32)((VtSlots*)*(void**)((char*)gMsgMgr + 0x154))->s10();
     switch (*(s16*)(this_ + 0x5a)) {
     case 0: {
         ((J2DTextBox*)(*(J2DScreen**)(this_ + 0x4))->search(0x54613031))->setBlackWhite(JUtility::TColor(100, 20, 0, 0), JUtility::TColor(100, 20, 0, 255));
@@ -697,18 +697,18 @@ extern "C" RuleMenu* fn_804372C4(RuleMenu* self) {
     fn_80440D78(lbl_8053AED8, image);
     fn_80440CE4(lbl_8053AED8, GetSharedArchiveResource('TIMG', "kk_modoru_01.bti"));
 
-    JUTFont* font = *(JUTFont**)((u8*)lbl_8053AD78 + 0x154);
+    JUTFont* font = *(JUTFont**)((u8*)gMsgMgr + 0x154);
     ((J2DTextBox*)self->screen->search('Ta02'))->setFont(font);
-    font = *(JUTFont**)((u8*)lbl_8053AD78 + 0x154);
+    font = *(JUTFont**)((u8*)gMsgMgr + 0x154);
     ((J2DTextBox*)self->screen->search('Tq02'))->setFont(font);
-    font = *(JUTFont**)((u8*)lbl_8053AD78 + 0x154);
+    font = *(JUTFont**)((u8*)gMsgMgr + 0x154);
     ((J2DTextBox*)self->screen->search('Ta01'))->setFont(font);
-    font = *(JUTFont**)((u8*)lbl_8053AD78 + 0x154);
+    font = *(JUTFont**)((u8*)gMsgMgr + 0x154);
     ((J2DTextBox*)self->screen->search('Tq01'))->setFont(font);
     if (*((u8*)lbl_8053AAF8 + 0x7f) == 0) {
-        font = *(JUTFont**)((u8*)lbl_8053AD78 + 0x154);
+        font = *(JUTFont**)((u8*)gMsgMgr + 0x154);
         ((J2DTextBox*)self->screen->search('Ta03'))->setFont(font);
-        font = *(JUTFont**)((u8*)lbl_8053AD78 + 0x154);
+        font = *(JUTFont**)((u8*)gMsgMgr + 0x154);
         ((J2DTextBox*)self->screen->search('Tq03'))->setFont(font);
     }
     self->arrowRotate[0] = self->screen->search('Par01')->getRotate();

@@ -1332,7 +1332,7 @@ static const u64 sSlotTags[8] = {
     'Psl01', 'Psl02', 'Psl03', 'Psl04', 'Psl05', 'Psl06', 'Psl07', 'Psl08',
 };
 extern u8 lbl_80476F20[];
-extern void* lbl_8053AD78;
+extern void* gMsgMgr;
 extern void* lbl_804AF86C[];
 typedef void* (*VtSearch)(void*, u32, u32, u32);
 extern "C" void* __nw__FUl(u32 size);
@@ -1378,12 +1378,12 @@ extern "C" MemCardMenu* MemCardMenu_Init(MemCardMenu* menu, JKRArchive* archive,
 	menu->saveText.width[1] = ((MCBounds*)menu->f10)->x1 - ((MCBounds*)menu->f10)->x0;
 	menu->saveText.unk_70[1] = lbl_805434C0;
 	menu->saveText.unk_70[0] = lbl_805434C0;
-	menu->f0c->setFont(*(JUTFont**)((u8*)lbl_8053AD78 + 0x154));
-	menu->f10->setFont(*(JUTFont**)((u8*)lbl_8053AD78 + 0x154));
+	menu->f0c->setFont(*(JUTFont**)((u8*)gMsgMgr + 0x154));
+	menu->f10->setFont(*(JUTFont**)((u8*)gMsgMgr + 0x154));
 
-	JUTFont* font = *(JUTFont**)((u8*)lbl_8053AD78 + 0x154);
+	JUTFont* font = *(JUTFont**)((u8*)gMsgMgr + 0x154);
 	((J2DTextBox*)menu->screen->search('Tno01'))->setFont(font);
-	font = *(JUTFont**)((u8*)lbl_8053AD78 + 0x154);
+	font = *(JUTFont**)((u8*)gMsgMgr + 0x154);
 	((J2DTextBox*)menu->screen->search('Tyes01'))->setFont(font);
 	FormatMessageAndMeasure(((J2DTextBox*)menu->screen->search('Tyes01'))->getStringPtr(), MC_MESSAGE_YES, 0, 0, 0);
 	FormatMessageAndMeasure(((J2DTextBox*)menu->screen->search('Tno01'))->getStringPtr(), MC_MESSAGE_NO, 0, 0, 0);

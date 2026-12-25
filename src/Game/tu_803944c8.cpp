@@ -174,7 +174,7 @@ static char lbl_8050E528[0x10];
 static char lbl_8050E538[0x10];
 static char lbl_8050E548[0x10];
 
-extern void* lbl_8053AD78;
+extern void* gMsgMgr;
 extern u8 gSaveSlots[];
 extern f32 lbl_805431E4;
 extern f32 lbl_805431DC;
@@ -191,9 +191,9 @@ extern "C" void PlayMenuSound(void* m, s32 p, s32 v);
 #pragma dont_inline on
 extern "C" void fn_803944C8(void* this_, s32 a, u8 b, u8 c) {
     *(u8*)((char*)this_ + 0x3b1) = 1;
-    *(s32*)((char*)lbl_8053AD78 + 0x48) = a;
-    *(u8*)((char*)lbl_8053AD78 + 0xea) = b;
-    *(u8*)((char*)lbl_8053AD78 + 0xeb) = c;
+    *(s32*)((char*)gMsgMgr + 0x48) = a;
+    *(u8*)((char*)gMsgMgr + 0xea) = b;
+    *(u8*)((char*)gMsgMgr + 0xeb) = c;
 }
 #pragma dont_inline reset
 
@@ -1073,14 +1073,14 @@ extern "C" void* fn_803973E8(u8* p, void* font, s32 player, const char* name) {
     (*(f32*)(p+0x110))=(*(J2DScreen**)(p+0x2c))->search('P1ar')->getWidth();
     (*(f32*)(p+0x114))=(*(J2DScreen**)(p+0x2c))->search('P1ar')->getHeight();
     (*(u8*)(p+0x1a3))=(*(J2DScreen**)(p+0x2c))->search('P1ar')->getAlpha();
-    msgFont((*(J2DScreen**)(p+0x20)),'Tm01',*(JUTFont**)((u8*)lbl_8053AD78+0x154));
-    msgFont((*(J2DScreen**)(p+0x24)),'Tm01',*(JUTFont**)((u8*)lbl_8053AD78+0x154));
-    msgFont((*(J2DScreen**)(p+0x28)),'Tm01',*(JUTFont**)((u8*)lbl_8053AD78+0x154));
-    msgFont((*(J2DScreen**)(p+0x2c)),'Tm01',*(JUTFont**)((u8*)lbl_8053AD78+0x154));
-    msgFont((*(J2DScreen**)(p+0x2c)),'Tm02',*(JUTFont**)((u8*)lbl_8053AD78+0x154));
-    msgFont((*(J2DScreen**)(p+0x20)),'Tm02',*(JUTFont**)((u8*)lbl_8053AD78+0x154));
-    msgFont((*(J2DScreen**)(p+0x24)),'Tm02',*(JUTFont**)((u8*)lbl_8053AD78+0x154));
-    msgFont((*(J2DScreen**)(p+0x28)),'Tm02',*(JUTFont**)((u8*)lbl_8053AD78+0x154));
+    msgFont((*(J2DScreen**)(p+0x20)),'Tm01',*(JUTFont**)((u8*)gMsgMgr+0x154));
+    msgFont((*(J2DScreen**)(p+0x24)),'Tm01',*(JUTFont**)((u8*)gMsgMgr+0x154));
+    msgFont((*(J2DScreen**)(p+0x28)),'Tm01',*(JUTFont**)((u8*)gMsgMgr+0x154));
+    msgFont((*(J2DScreen**)(p+0x2c)),'Tm01',*(JUTFont**)((u8*)gMsgMgr+0x154));
+    msgFont((*(J2DScreen**)(p+0x2c)),'Tm02',*(JUTFont**)((u8*)gMsgMgr+0x154));
+    msgFont((*(J2DScreen**)(p+0x20)),'Tm02',*(JUTFont**)((u8*)gMsgMgr+0x154));
+    msgFont((*(J2DScreen**)(p+0x24)),'Tm02',*(JUTFont**)((u8*)gMsgMgr+0x154));
+    msgFont((*(J2DScreen**)(p+0x28)),'Tm02',*(JUTFont**)((u8*)gMsgMgr+0x154));
     ((J2DTextBox*)(*(J2DScreen**)(p+0x20))->search('Tm02'))->setBlackWhite(
         JUtility::TColor(lbl_8050DB0C[0x307],lbl_8050DB0C[0x308],lbl_8050DB0C[0x309],0),
         JUtility::TColor(lbl_8050DB0C[0x304],lbl_8050DB0C[0x305],lbl_8050DB0C[0x306],255));
@@ -2113,8 +2113,8 @@ extern "C" s32 fn_8039D770(MsgProc* p, u32 event, u8* data) {
         return 1;
     case 0x30008:
         if (p->cur > p->lineTab[p->layout->m15c]) {
-            fn_8039C9A0(*p, *(s32*)((u8*)lbl_8053AD78 + 0x10c));
-            Msg_AppendCounterNoun(p, 6, *(s32*)((u8*)lbl_8053AD78 + 0x10c));
+            fn_8039C9A0(*p, *(s32*)((u8*)gMsgMgr + 0x10c));
+            Msg_AppendCounterNoun(p, 6, *(s32*)((u8*)gMsgMgr + 0x10c));
         }
         return 1;
         }
@@ -2442,8 +2442,8 @@ extern "C" s32 fn_8039D770(MsgProc* p, u32 event, u8* data) {
         return 1;
     case 0x30008:
         if (p->cur > p->lineTab[p->layout->m15c]) {
-            fn_8039C258(p, *(s32*)((u8*)lbl_8053AD78 + 0x10c));
-            fn_8039B3EC((u8*)p, 6, *(s32*)((u8*)lbl_8053AD78 + 0x10c));
+            fn_8039C258(p, *(s32*)((u8*)gMsgMgr + 0x10c));
+            fn_8039B3EC((u8*)p, 6, *(s32*)((u8*)gMsgMgr + 0x10c));
         }
         return 1;
     }
@@ -2776,8 +2776,8 @@ extern "C" s32 fn_803997B8(MsgMeasure* m, s32 id, u8* data) {
         MsgMeasure_AddCounterNoun(m, 4, *(u16*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 200 + 0x36));
         return 1;
     case 0x30008:
-        fn_80398A34(m, *(s32*)((u8*)lbl_8053AD78 + 0x10c));
-        MsgMeasure_AddCounterNoun(m, 6, *(s32*)((u8*)lbl_8053AD78 + 0x10c));
+        fn_80398A34(m, *(s32*)((u8*)gMsgMgr + 0x10c));
+        MsgMeasure_AddCounterNoun(m, 6, *(s32*)((u8*)gMsgMgr + 0x10c));
         return 1;
     }
     return 0;
@@ -2955,7 +2955,7 @@ extern "C" void fn_8039FB6C(MsgProc* p, const void* entry, const char* text) {
     p->m224=d;
     p->m218=a;
     p->m21c=b;
-    s32 t = *(s32*)((char*)lbl_8053AD78 + 0x44);
+    s32 t = *(s32*)((char*)gMsgMgr + 0x44);
     p->setTime(t);
     p->proc.setBegin_messageEntryText(p->res, entry, text);
     p->proc.process(0);
@@ -3102,8 +3102,7 @@ extern "C" const u8 lbl_80475D24[];
 extern "C" const u8 lbl_80475D44[];
 extern "C" const u32 lbl_805431D0[2];
 #pragma optimization_level 4
-extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* payload) {
-    u8* data = payload;
+extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* data) {
     MsgCounter* p = &object;
     u32 byte0;
     u32 byte2;
@@ -4186,7 +4185,7 @@ extern "C" void fn_8039ACD0(u8* param_1, s16 param_2) {
     s32 mins, hours;
     f32 half, difference, spacing, pos, base;
     buf[2]=0; buf[1]=0; buf[0]=0;
-    s32 total=*(s32*)((u8*)lbl_8053AD78+0x44);
+    s32 total=*(s32*)((u8*)gMsgMgr+0x44);
     hours=total/3600;
     int minutes=(total/60)%60;
     if(minutes==0) minutes=1;
@@ -4456,7 +4455,7 @@ extern "C" u8 fn_802D7E5C(void* mgr, s32 a, s32 b);
 extern "C" void fn_802D7EB0(void* mgr, s32 a, s32 b, s32 c);
 extern "C" void fn_80138B7C(void* p);
 extern "C" void fn_8043D874(void* p, s32 a, s32 b, s32 c);
-extern void* lbl_8053AD78;
+extern void* gMsgMgr;
 extern void* lbl_8053AAF8;
 extern void* lbl_8053AED0;
 extern u8 gSaveSlots[];
@@ -4671,10 +4670,10 @@ void fn_803A2F74(void* thisPtr) {
     *(u8*)(*(char**)(p + 0x60) + 0x3ae) = 2;
 }
 
-s32 fn_803A2FE0(void) { return *(s32*)((char*)lbl_8053AD78 + 0x10c); }
-void fn_803A2FEC(void) { *(s32*)((char*)lbl_8053AD78 + 0x44) = 0; }
-void fn_803A2FFC(void) { *(u8*)((char*)lbl_8053AD78 + 0xe9) = 0; }
-u8 fn_803A300C(void) { return *(u8*)((char*)lbl_8053AD78 + 0xe9); }
+s32 fn_803A2FE0(void) { return *(s32*)((char*)gMsgMgr + 0x10c); }
+void fn_803A2FEC(void) { *(s32*)((char*)gMsgMgr + 0x44) = 0; }
+void fn_803A2FFC(void) { *(u8*)((char*)gMsgMgr + 0xe9) = 0; }
+u8 fn_803A300C(void) { return *(u8*)((char*)gMsgMgr + 0xe9); }
 u16 fn_803A3018(void) { return *(u16*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x36); }
 u16 fn_803A3034(void) { return *(u16*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x34); }
 s32 fn_803A3050(void* p) { return *(s32*)((char*)p + 0x17c); }

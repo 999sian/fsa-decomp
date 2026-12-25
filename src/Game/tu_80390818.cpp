@@ -35,7 +35,7 @@ struct Tu80390818_Mgr {
     u8 padEE[0x110 - 0xEE];
     s32 m110;
 };
-extern Tu80390818_Mgr* lbl_8053AD78;
+extern Tu80390818_Mgr* gMsgMgr;
 
 extern "C" s32 fn_80390818(Tu80390818* t) {
     s32 r = 0;
@@ -449,11 +449,11 @@ extern "C" void MsgSub_Update(Tu80390818* message) {
         message->selectedChoice = message->tvWindow->selectedChoice;
         break;
     }
-    if ((u32)lbl_8053AD78->m44 == 0) {
+    if ((u32)gMsgMgr->m44 == 0) {
         if ((message->tvWindow->m3B1 != 0 || message->gbaWindow->m3B1 != 0) && message->state == MESSAGE_WINDOW_IDLE) {
             message->tvWindow->m3B1 = 0;
             message->gbaWindow->m3B1 = 0;
-            lbl_8053AD78->mE9 = 1;
+            gMsgMgr->mE9 = 1;
         }
     }
     message->previousState = message->state;
@@ -528,8 +528,8 @@ extern "C" void fn_80391678(Tu80390818* t) {
     t->m54 = 0.0f;
     t->m58 = 0.0f;
     t->m44 = 0;
-    if (lbl_8053AD78->mED != 0 && t->m18 == lbl_8053AD78->m110) {
-        lbl_8053AD78->mED = 0;
+    if (gMsgMgr->mED != 0 && t->m18 == gMsgMgr->m110) {
+        gMsgMgr->mED = 0;
     }
     for (i = 0; i < 4; i++) {
         id = t->m48->m180[i];

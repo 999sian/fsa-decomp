@@ -3083,7 +3083,7 @@ extern "C" void* fn_803FC904(u8* param_1, s16 param_2) {
 }
 
 #include "dolphin/os/OSFastCast.h"
-extern "C" u8* lbl_8053AD78;
+extern "C" u8* gMsgMgr;
 extern "C" u8 lbl_804AF86C[];
 extern "C" void* load__20J2DAnmLoaderDataBaseFPCv(const void* data);
 extern "C" void PaneState_Init(void* self, void* pane);
@@ -3091,7 +3091,7 @@ extern "C" void fn_804372C4(void* self);
 extern "C" void fn_8045B46C(void* self, s32 a, void* b, s32 c, s32 d);
 extern "C" void fn_80440D78(void* p, void* r);
 extern "C" void fn_80440CE4(void* p, void* r);
-static inline JUTFont* MenuFont803F() { return *(JUTFont**)(lbl_8053AD78 + 0x154); }
+static inline JUTFont* MenuFont803F() { return *(JUTFont**)(gMsgMgr + 0x154); }
 static inline int MenuFadeAlpha803F(u8 alpha, const f32 factor) { return (f32)alpha * factor; }
 #define MENU_PANE_803FC(off, tag) ((*(J2DPane**)(self + (off)))->search(tag))
 // Scales the alpha of `count` panes of one screen from the values saved at `alphas`.

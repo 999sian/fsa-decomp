@@ -3090,12 +3090,12 @@ extern "C" void* fn_803EDF94(u8* param_1, s16 param_2) {
     return param_1;
 }
 
-extern "C" u8* lbl_8053AD78;
-static inline JUTFont* MenuFont803E() { return *(JUTFont**)(lbl_8053AD78 + 0x154); }
+extern "C" u8* gMsgMgr;
+static inline JUTFont* MenuFont803E() { return *(JUTFont**)(gMsgMgr + 0x154); }
 #define MENU_PANE_803EE(off, tag) ((*(J2DPane**)(self + (off)))->search(tag))
 #define MENU_BOUNDS_803EE(off, tag) getBounds__7J2DPaneFv(MENU_PANE_803EE(off, tag))
 extern "C" void* load__20J2DAnmLoaderDataBaseFPCv(const void* data);
-extern "C" u8* lbl_8053AD78;
+extern "C" u8* gMsgMgr;
 extern "C" u8 lbl_804AF86C[];
 extern "C" void PaneState_Init(void* self, void* pane);
 extern "C" void fn_804372C4(void* self);

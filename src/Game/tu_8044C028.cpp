@@ -63,7 +63,7 @@ extern "C" void* PrologueText_Delete(void** this_, s16 param_2) {
 extern "C" char sPrologueBloName[];
 extern "C" char sPrologueMaskBloName[];
 extern "C" char lbl_80529DEC[];
-extern "C" u8* lbl_8053AD78;
+extern "C" u8* gMsgMgr;
 extern "C" f32 lbl_80543DCC;
 extern "C" f32 lbl_80543DD0;
 extern "C" f32 FormatMessageAndMeasure(char*, s32, s32, s32, s32);
@@ -79,9 +79,9 @@ extern "C" void* PrologueText_Create(u8* this_) {
     (*(J2DScreen**)(this_ + 4))->setPriority(sPrologueBloName, 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x10));
     *(J2DScreen**)(this_ + 8) = new J2DScreen();
     (*(J2DScreen**)(this_ + 8))->setPriority(sPrologueMaskBloName, 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x10));
-    JUTFont* font = *(JUTFont**)(lbl_8053AD78 + 0x154);
+    JUTFont* font = *(JUTFont**)(gMsgMgr + 0x154);
     ((J2DTextBox*)(*(J2DScreen**)(this_ + 8))->search('Tp01'))->setFont(font);
-    font = *(JUTFont**)(lbl_8053AD78 + 0x154);
+    font = *(JUTFont**)(gMsgMgr + 0x154);
     ((J2DTextBox*)(*(J2DScreen**)(this_ + 8))->search('Tp02'))->setFont(font);
     FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(this_ + 8))->search('Tp01'))->getStringPtr(), 0x14a, 0, 0, 0);
     FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(this_ + 8))->search('Tp02'))->getStringPtr(), 0x14a, 0, 0, 0);

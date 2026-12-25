@@ -819,7 +819,7 @@ lbl_80529DEC[0x237]=0;
 extern "C" void fn_80408114(u8* self);
 extern "C" void fn_8040732C(u8* self);
 extern "C" void Menu_AnimateIndicators(u8* self);
-extern "C" u8* lbl_8053AD78;
+extern "C" u8* gMsgMgr;
 extern void* lbl_8053AED8;
 
 struct Tu410Pane {
@@ -932,8 +932,8 @@ extern "C" void fn_804108B4(u8* self) {
 	if (*(s32*)(self + 0x350) == 0x16) {
 		*(s32*)(self + 0x668) = 7;
 		lbl_80529DEC[0x242] = 0;
-		*(u8*)(lbl_8053AD78 + 0xe9) = 0;
-		*(s32*)(lbl_8053AD78 + 0x44) = 0;
+		*(u8*)(gMsgMgr + 0xe9) = 0;
+		*(s32*)(gMsgMgr + 0x44) = 0;
 		lbl_80529DEC[0x242] = 0;
 	}
 	if (self[0x65d]) {
@@ -2930,13 +2930,13 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	(*(J2DPane**)(self + 0x10))->search(0x50703033ULL)->hide();
 	(*(J2DPane**)(self + 0x10))->search(0x50703034ULL)->hide();
 
-	font = *(JUTFont**)(lbl_8053AD78 + 0x154);
+	font = *(JUTFont**)(gMsgMgr + 0x154);
 	((J2DTextBox*)(*(J2DPane**)(self + 0x10))->search(0x54746c763131ULL))->setFont(font);
-	font = *(JUTFont**)(lbl_8053AD78 + 0x154);
+	font = *(JUTFont**)(gMsgMgr + 0x154);
 	((J2DTextBox*)(*(J2DPane**)(self + 0x10))->search(0x54746c763132ULL))->setFont(font);
-	font = *(JUTFont**)(lbl_8053AD78 + 0x154);
+	font = *(JUTFont**)(gMsgMgr + 0x154);
 	((J2DTextBox*)(*(J2DPane**)(self + 0x10))->search(0x54746c763133ULL))->setFont(font);
-	font = *(JUTFont**)(lbl_8053AD78 + 0x154);
+	font = *(JUTFont**)(gMsgMgr + 0x154);
 	((J2DTextBox*)(*(J2DPane**)(self + 0x10))->search(0x54746c763134ULL))->setFont(font);
 
 	{
@@ -2947,7 +2947,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 		ids = (const s32*)sStageTexts;
 		row = rows;
 		for (s32 n = 0; n < 8; n++, row += 3, ids++) {
-			f = *(JUTFont**)(lbl_8053AD78 + 0x154);
+			f = *(JUTFont**)(gMsgMgr + 0x154);
 			((J2DTextBox*)(*(J2DPane**)(self + 0x10))->search(row[2]))->setFont(f);
 			FormatMessageAndMeasure((u8*)((J2DTextBox*)(*(J2DPane**)(self + 0x10))->search(row[2]))->getStringPtr(), *ids, 0, 0, 0);
 		}
@@ -2960,9 +2960,9 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 			FormatMessageAndMeasure(p + 0x474, *ids, 0, 0, 0);
 		}
 	}
-	font = *(JUTFont**)(lbl_8053AD78 + 0x154);
+	font = *(JUTFont**)(gMsgMgr + 0x154);
 	((J2DTextBox*)(*(J2DPane**)(self + 0x18))->search(0x546d6d743032ULL))->setFont(font);
-	font = *(JUTFont**)(lbl_8053AD78 + 0x154);
+	font = *(JUTFont**)(gMsgMgr + 0x154);
 	((J2DTextBox*)(*(J2DPane**)(self + 0x18))->search(0x546d6d743031ULL))->setFont(font);
 
 	tags = sLevelNames[0];

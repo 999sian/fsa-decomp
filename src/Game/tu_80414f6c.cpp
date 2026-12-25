@@ -795,7 +795,7 @@ extern "C" void* fn_8041769C(void* this_, s16 how) {
 }
 
 extern void* lbl_804AF86C[];
-extern u8* lbl_8053AD78;
+extern u8* gMsgMgr;
 extern "C" void* __nw__FUl(u32);
 extern "C" void PaneState_Init(void*, void*);
 extern "C" void* GetSharedArchiveResource(u32, const char*);
@@ -819,10 +819,10 @@ extern "C" void* __ct__13Menu_8041787CFv(TU80414F6C* menu) {
     menu->fe4[0] = 0;
     menu->f24 = (T80416BD0_Child*)new J2DScreen();
     ((J2DScreen*)menu->f24)->setPriority("bat_stage_select.blo", 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x34));
-    dataSelectFont((J2DScreen*)menu->f24, 'Tom01', *(JUTFont**)(lbl_8053AD78 + 0x154));
-    dataSelectFont((J2DScreen*)menu->f24, 'Tom02', *(JUTFont**)(lbl_8053AD78 + 0x154));
-    dataSelectFont((J2DScreen*)menu->f24, 'Tsn01', *(JUTFont**)(lbl_8053AD78 + 0x154));
-    dataSelectFont((J2DScreen*)menu->f24, 'Tsn02', *(JUTFont**)(lbl_8053AD78 + 0x154));
+    dataSelectFont((J2DScreen*)menu->f24, 'Tom01', *(JUTFont**)(gMsgMgr + 0x154));
+    dataSelectFont((J2DScreen*)menu->f24, 'Tom02', *(JUTFont**)(gMsgMgr + 0x154));
+    dataSelectFont((J2DScreen*)menu->f24, 'Tsn01', *(JUTFont**)(gMsgMgr + 0x154));
+    dataSelectFont((J2DScreen*)menu->f24, 'Tsn02', *(JUTFont**)(gMsgMgr + 0x154));
     FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DScreen*)menu->f24)->search('Tom01')), 0x100, 0, 0, 0);
     FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DScreen*)menu->f24)->search('Tom02')), 0x100, 0, 0, 0);
 

@@ -113,7 +113,7 @@ struct Unk80441A1CVt {
 };
 extern "C" u8 lbl_8048FAF0[];
 extern "C" u8 lbl_80529DEC[];
-extern "C" void* lbl_8053AD78;
+extern "C" void* gMsgMgr;
 extern "C" void* __nw__FUl(unsigned long size);
 extern "C" void __ct__9J2DScreenFv(void* self);
 extern "C" void setPriority__9J2DScreenFPCcUlP10JKRArchive(void* pane, const char* name, unsigned long id, void* archive);
@@ -268,11 +268,13 @@ extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
         break;
     }
     case 2: {
+        PaneState* mp;
+        s32 t;
         menu->timer++;
-        s32 frame = menu->movePane->alphaFrame;
-        s32 t = sAnimParams.appearFrames + 2;
-        if (frame < t) {
-            menu->movePane->alphaFrame++;
+        mp = menu->movePane;
+        t = sAnimParams.appearFrames + 2;
+        if ((s32)mp->alphaFrame < t) {
+            mp->alphaFrame++;
             PaneState_MoveFromCenter(menu->movePane, 0.0f, ((f32)(menu->movePane->alphaFrame * menu->movePane->alphaFrame) / (f32)(t * t)) * (480.0f + (f32)sAnimParams.slideDistance) + -480.0f);
         }
         if (menu->movePane->alphaFrame >= t) {
@@ -281,14 +283,14 @@ extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
         break;
     }
     case 3: {
+        PaneState* mp;
+        s32 t;
         menu->timer++;
-        s32 frame = menu->movePane->alphaFrame;
-        s32 t = sAnimParams.appearFrames + sAnimParams.slideFrames;
-        t += 2;
-        if (frame < t) {
-            menu->movePane->alphaFrame++;
-            s32 d = t - menu->movePane->alphaFrame;
-            PaneState_MoveFromCenter(menu->movePane, 0.0f, (f32)sAnimParams.slideDistance * ((f32)(d * d) / (f32)(sAnimParams.slideFrames * sAnimParams.slideFrames)));
+        mp = menu->movePane;
+        t = sAnimParams.appearFrames + 2 + sAnimParams.slideFrames;
+        if (mp->alphaFrame < t) {
+            mp->alphaFrame++;
+            PaneState_MoveFromCenter(menu->movePane, 0.0f, (f32)sAnimParams.slideDistance * ((f32)((t - menu->movePane->alphaFrame) * (t - menu->movePane->alphaFrame)) / (f32)(sAnimParams.slideFrames * sAnimParams.slideFrames)));
         }
         if (menu->movePane->alphaFrame >= t) {
             menu->state = 4;
@@ -454,7 +456,7 @@ extern "C" void* fn_8044243C(void* this_) {
     *(void**)(self + 4) = screen;
     setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(self + 4), (const char*)lbl_8048FAF0, 0x1100000, *(void**)(lbl_80529DEC + 0x20));
 
-    void* res = *(void**)((char*)lbl_8053AD78 + 0x154);
+    void* res = *(void**)((char*)gMsgMgr + 0x154);
     ((J2DScreenObjVt*)((J2DScreenSearchVt*)*(void**)(self + 4))->search(0x5477743031LL))->m37(res);
 
     obj = __nw__FUl(0x2c);

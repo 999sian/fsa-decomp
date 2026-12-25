@@ -1614,7 +1614,7 @@ extern "C" u8 lbl_80529DEC[];
 extern "C" u8 lbl_8048F710[];
 extern "C" void* lbl_8053AED0;
 extern "C" char* lbl_8053AAF8;
-extern u8* lbl_8053AD78;
+extern u8* gMsgMgr;
 extern u8 lbl_804AF86C[];
 extern const f32 lbl_80543D28;
 #pragma opt_propagation reset
@@ -1760,9 +1760,9 @@ extern "C" void* fn_8043F504(u8* self) {
     *(f32*)(self + 0xf0) = (*(J2DScreen**)(self + 0x8))->search(0x507730313031ULL)->getBounds()->i.y;
     *(f32*)(self + 0xf4) = lbl_80543C88; *(f32*)(self + 0xf8) = lbl_80543C88; self[0x10d] = 0;
     JUTFont* font;
-    font = *(JUTFont**)(lbl_8053AD78 + 0x154);
+    font = *(JUTFont**)(gMsgMgr + 0x154);
     ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546d6d743032ULL))->setFont(font);
-    font = *(JUTFont**)(lbl_8053AD78 + 0x154);
+    font = *(JUTFont**)(gMsgMgr + 0x154);
     ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546d6d743031ULL))->setFont(font);
     slot = self;
     for (i = 0; i < 12; i++, slot += 4) {

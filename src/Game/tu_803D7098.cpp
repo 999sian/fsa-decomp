@@ -823,7 +823,7 @@ typedef void* (*FsaFind)(void*, u32, u32, u32);
 typedef void (*FsaSet1)(void*, void*);
 typedef void (*FsaSet2)(void*, void*, void*);
 extern "C" char lbl_804AF86C[];
-extern "C" void* lbl_8053AD78;
+extern "C" void* gMsgMgr;
 extern "C" void* __nw__FUl(u32);
 extern "C" void PaneState_Init(void*, void*);
 extern "C" void* fn_80403144(u32, void*);
@@ -848,9 +848,9 @@ TotalScreen::TotalScreen() {
     mSaveFade = new J2DPicture(tex);
     mSaveFade->setBlackWhite(JUtility::TColor(0xff), JUtility::TColor(0));
 
-    font = *(JUTFont**)((u8*)lbl_8053AD78 + 0x154);
+    font = *(JUTFont**)((u8*)gMsgMgr + 0x154);
     ((J2DTextBox*)mScreen->search('Tno01'))->setFont(font);
-    font = *(JUTFont**)((u8*)lbl_8053AD78 + 0x154);
+    font = *(JUTFont**)((u8*)gMsgMgr + 0x154);
     ((J2DTextBox*)mScreen->search('Tyes01'))->setFont(font);
     FormatMessageAndMeasure(((J2DTextBox*)mScreen->search('Tyes01'))->getStringPtr(), 0x10c, 0, 0, 0);
     FormatMessageAndMeasure(((J2DTextBox*)mScreen->search('Tno01'))->getStringPtr(), 0x10d, 0, 0, 0);

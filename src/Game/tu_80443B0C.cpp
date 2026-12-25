@@ -37,7 +37,7 @@ static inline f32 Tu80443B0C_randf() {
     bits = (*(u32*)(rng + 0xb4) >> 9) | 0x3f800000;
     return *(f32*)&bits;
 }
-extern void* lbl_8053AD78;
+extern void* gMsgMgr;
 extern char lbl_8048FBD0[];
 extern "C" s8* getStringPtr__10J2DTextBoxCFv(void* self);
 extern "C" void PaneState_MoveFromCenter(void* state, f32 x, f32 y);
@@ -85,7 +85,7 @@ extern "C" void ConfirmMenu_FormatMessage(void* unused, s8* dst, s32 idx, s32 nu
             dst[out] = c;
             in++;
             out++;
-            if ((*(JUTFont**)((u8*)lbl_8053AD78 + 0x154))->isLeadByte(*p & 0xff)) {
+            if ((*(JUTFont**)((u8*)gMsgMgr + 0x154))->isLeadByte(*p & 0xff)) {
                 dst[out++] = text[in++];
             }
         }
@@ -406,41 +406,41 @@ extern "C" void* fn_80444B68(void* this_) {
     *(u8*)(*(u8**)(*(u8**)(self + 0x20) + 4) + 0xb0) = 0;
     *(u8*)(*(u8**)(*(u8**)(self + 0x24) + 4) + 0xb0) = 0;
 
-    font = *(void**)((u8*)lbl_8053AD78 + 0x154);
+    font = *(void**)((u8*)gMsgMgr + 0x154);
     menu->colors[0] = ((J2DTextBox*)menu->screen->search(0x000000546d6d3035ULL))->getBlack();
 
-    font = *(void**)((u8*)lbl_8053AD78 + 0x154);
+    font = *(void**)((u8*)gMsgMgr + 0x154);
     menu->colors[1] = ((J2DTextBox*)menu->screen->search(0x000000546d6d3035ULL))->getWhite();
 
-    font = *(void**)((u8*)lbl_8053AD78 + 0x154);
+    font = *(void**)((u8*)gMsgMgr + 0x154);
     menu->colors[2] = ((J2DTextBox*)menu->screen->search(0x000000546d6d3033ULL))->getBlack();
 
-    font = *(void**)((u8*)lbl_8053AD78 + 0x154);
+    font = *(void**)((u8*)gMsgMgr + 0x154);
     menu->colors[3] = ((J2DTextBox*)menu->screen->search(0x000000546d6d3033ULL))->getWhite();
 
-    font = *(void**)((u8*)lbl_8053AD78 + 0x154);
+    font = *(void**)((u8*)gMsgMgr + 0x154);
     tb = menu->screen->search(0x000000546d6d3031ULL);
     ((J2DTextBox*)tb)->setFont((JUTFont*)font);
-    font = *(void**)((u8*)lbl_8053AD78 + 0x154);
+    font = *(void**)((u8*)gMsgMgr + 0x154);
     tb = menu->screen->search(0x000000546d6d3032ULL);
     ((J2DTextBox*)tb)->setFont((JUTFont*)font);
-    font = *(void**)((u8*)lbl_8053AD78 + 0x154);
+    font = *(void**)((u8*)gMsgMgr + 0x154);
     tb = menu->screen->search(0x000000546d6d3033ULL);
     ((J2DTextBox*)tb)->setFont((JUTFont*)font);
-    font = *(void**)((u8*)lbl_8053AD78 + 0x154);
+    font = *(void**)((u8*)gMsgMgr + 0x154);
     tb = menu->screen->search(0x000000546d6d3034ULL);
     ((J2DTextBox*)tb)->setFont((JUTFont*)font);
-    font = *(void**)((u8*)lbl_8053AD78 + 0x154);
+    font = *(void**)((u8*)gMsgMgr + 0x154);
     tb = menu->screen->search(0x000000546d6d3035ULL);
     ((J2DTextBox*)tb)->setFont((JUTFont*)font);
-    font = *(void**)((u8*)lbl_8053AD78 + 0x154);
+    font = *(void**)((u8*)gMsgMgr + 0x154);
     tb = menu->screen->search(0x000000546d6d3036ULL);
     ((J2DTextBox*)tb)->setFont((JUTFont*)font);
 
-    font = *(void**)((u8*)lbl_8053AD78 + 0x154);
+    font = *(void**)((u8*)gMsgMgr + 0x154);
     tb = menu->screen->search(0x000000546d6d3035ULL);
     base = *(f32*)((u8*)((J2DPane*)tb)->getBounds() + 4);
-    font = *(void**)((u8*)lbl_8053AD78 + 0x154);
+    font = *(void**)((u8*)gMsgMgr + 0x154);
     tb = menu->screen->search(0x000000546d6d3033ULL);
     *(f32*)(self + 0x40) = *(f32*)((u8*)((J2DPane*)tb)->getBounds() + 4) - base;
     *(s32*)(self + 0x44) = 0;
