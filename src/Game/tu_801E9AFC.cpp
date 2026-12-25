@@ -274,6 +274,32 @@ static inline bool fsaCheckWork4(u8* self, u8 both, int& entries) {
     }
     return work;
 }
+static inline void fsaCheckWork5(u8* self, u8 both, bool& entries, bool& out) {
+    FsaSlot* slots = (FsaSlot*)self;
+    if (both) {
+        entries = (u8)(slots[0].count > 0 || slots[1].count > 0);
+        out = (u8)(entries || slots[0].unk74 > 0 || slots[1].unk74 > 0);
+    } else {
+        FsaSlot* s = &slots[self[0xf0]];
+        entries = fsaHasEntries(s);
+        out = (u8)(entries || s->unk74 > 0);
+    }
+}
+static inline bool fsaCheckWork6(u8* self, u8 both, bool& out) {
+    bool entries;
+    fsaCheckWork5(self, both, entries, out);
+    return entries;
+}
+static inline bool fsaCheckWork7(u8* self, u8 both, bool& out) {
+    bool entries;
+    fsaCheckWork(self, both, entries, out);
+    return entries;
+}
+static inline void fsaCheckWork8(u8* self, u8 both, bool& a, bool& out) {
+    bool entries;
+    fsaCheckWork5(self, both, entries, out);
+    a = entries;
+}
 static inline void fsaDrawSlot(FsaSlot* s, bool textured) {
     s32 i;
     for (i = 0; i < s->count; i++) {
@@ -340,7 +366,6 @@ static inline void fsaDrawTextured(FsaSlot* slots, u8 both) {
 }
 extern "C" void fn_801E9C74(u8* param) {
     bool a;
-    s32 i;
     bool b;
     u8* self = param;
     FsaSlot* slots = (FsaSlot*)self;
@@ -352,69 +377,15 @@ extern "C" void fn_801E9C74(u8* param) {
         return;
     }
 
-    fn_8013B438(lbl_8053AB10);
-    GXClearVtxDesc();
-    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
-    GXSetNumTevStages(1);
-    GXSetNumIndStages(0);
-    GXSetNumTexGens(1);
-    GXSetNumChans(0);
-    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
-    GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);
-    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
-    GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
-    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
-    GXSetColorUpdate(GX_TRUE);
-    GXSetAlphaUpdate(GX_FALSE);
-    GXSetCullMode((GXCullMode)2);
-    GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, (GXLogicOp)5);
-    GXSetZCompLoc(GX_TRUE);
-    GXSetAlphaCompare((GXCompare)2, 0xff, GX_AOP_AND, GX_ALWAYS, 0);
-
-    if (a) {
-        if (both) {
-            fsaDrawEntries(slots, 0, false);
-            fsaDrawEntries(slots, 1, false);
-        } else {
-            FsaSlot* s = &slots[self[0xf0]];
-            for (i = 0; i < s->count; i++) {
-                if (s->entries[i].actor != NULL) {
-                    fn_801E8080(s->entries[i].actor);
-                }
-            }
-        }
-    }
+    fsaBeginDraw();
+    fsaDrawOpaque(slots, both, a);
     if (b) {
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, (GXLogicOp)5);
         GXSetZCompLoc(GX_FALSE);
         GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_ALWAYS, 0);
         GXLoadTlut((GXTlutObj*)(self + 0x16c), 0);
         GXLoadTexObj((GXTexObj*)(self + 0x134), GX_TEXMAP0);
-        if (both) {
-            fsaDrawEntries(slots, 0, true);
-            fsaDrawActors(slots, 0);
-            fsaDrawEntries(slots, 1, true);
-            fsaDrawActors(slots, 1);
-        } else {
-            FsaSlot* s = &slots[self[0xf0]];
-            for (i = 0; i < s->count; i++) {
-                if (s->entries[i].actor != NULL) {
-                    fn_801E801C(s->entries[i].actor);
-                }
-            }
-            for (i = 0; i < s->unk74; i++) {
-                s32 id = s->unk64[i];
-                if (id >= 0) {
-                    void* actor = ActorPool_GetByHandle(GetActorPool(), id);
-                    if (actor != NULL) {
-                        fn_801E6DE8(actor);
-                    }
-                }
-            }
-        }
+        fsaDrawTextured(slots, both);
     }
 }
 
