@@ -434,6 +434,7 @@ static inline u8 tlwpSendPosition(char* p, const s32* table, const JGeometry::TV
 
 
 #pragma opt_dead_assignments off
+#pragma opt_propagation off
 extern "C" void fn_801B56A0(char* p) {
     TlwpVec target;
     JGeometry::TBox2f box;
