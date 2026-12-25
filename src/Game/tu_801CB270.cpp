@@ -401,6 +401,15 @@ static inline void lerpTo(f32* from, f32 to, f32 t) {
     *from += (to - *from) * r;
 }
 
+static inline void sub2(f32* out, const f32* b, const f32* a) {
+    out[0] = b[0] - a[0];
+    out[1] = b[1] - a[1];
+}
+
+static inline f32 length2(const f32* v) {
+    return safeSqrt(v[0] * v[0] + v[1] * v[1]);
+}
+
 extern "C" int fn_801CD754(f32* a, f32* b, f32 t, f32 maxStep, f32 limit) {
     f32 len;
 
