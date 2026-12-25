@@ -149,6 +149,10 @@ extern "C" const f32 lbl_80542D8C;
 extern "C" const f32 lbl_80542D90;
 extern "C" const f32 lbl_80542D94;
 extern "C" const f32 lbl_80542D98;
+// The actor pool's i-th slot.
+static inline char* poolActor(s32 i) {
+    return *(char**)((char*)GetActorPool() + (i * 4 + 8));
+}
 #pragma opt_common_subs off
 extern "C" void fn_8036E5E8(void* this_) {
     char* q;
@@ -198,12 +202,12 @@ extern "C" void fn_8036E5E8(void* this_) {
         }
         if (*(s32*)(p + 0x238) < 0) {
             s32 n;
-            u32 k;
+            s32 k;
             s32 j;
             void* mgr = GetActorPool();
             n = *(s32*)((char*)mgr + 0x1008);
-            for (j = k = 0; j < n; k += 4, j++) {
-                char* a = *(char**)((char*)GetActorPool() + k + 8);
+            for (j = 0; j < n; j++) {
+                char* a = *(char**)((char*)GetActorPool() + (j * 4 + 8));
                 if (a && *(s32*)(a + 0x1a0) == 'EETC' && *(s32*)(a + 0x234) == 4) {
                     s32 s = *(s32*)(a + 0x238);
                     if (s == 0x26 || (u32)(s - 0x27) <= 1 || s == 0x29) {
