@@ -14,7 +14,18 @@ struct BomePath {
     s32 endRoom;
 };
 struct BomeMovement : Actor {
-    u8 _230[0x34];
+    s32 state;          // 0x230 0: flying out, 1: returning along the path
+    s32 timers[4];      // 0x234 count down each frame; [0] spin sound, [2] steer lock
+    s32 returning;      // 0x244 set when it has to come back
+    s32 unk248;
+    s32 unk24C;
+    s32 spinFrame;      // 0x250 0..3
+    s32 hitWall;        // 0x254
+    s32 lifeTimer;      // 0x258 frames left once returning
+    s32 fast;           // 0x25c from the spawn param, bit 8
+    u8 caught;          // 0x260
+    u8 unk261;
+    u8 _262[2];
     s32 pathCount;
     s32 targetCount;
     s32 pathIndex;
