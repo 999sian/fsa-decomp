@@ -244,12 +244,7 @@ static inline u8 textureHit(const ResTIMG* image, s32 x, s32 y) {
             switch (image->mLutFormat) {
             case 2: {
                 u8 index;
-                s32 blockX = x >> 3;
-                s32 blockY = y >> 3;
-                s32 width = (u16)(*(u16*)((u8*)image + 2) + 7) & ~7;
-                s32 offset = (blockX + blockY * (width >> 3)) << 6;
-                offset = ((y & 7) << 3) + offset;
-                offset = (x & 7) + offset;
+                s32 offset = ci4TexelOffset(x, y, (u16)(*(u16*)((u8*)image + 2) + 7) & ~7);
                 u8 packed = ((u8*)image)[image->mImageDataOffset + (offset >> 1)];
                 index = (packed >> 4) & 7;
                 if (x & 1) {
