@@ -5173,6 +5173,12 @@ static inline bool playerInputBusy(u8* s) {
     }
     return false;
 }
+// Keeps the strongest motion of the group on one axis, in whichever direction it already has.
+static inline void playerTrackMotion(f32& acc, f32 motion) {
+    if (lbl_80540034 == acc) acc = motion;
+    else if (acc > lbl_80540034) { if (motion > acc) acc = motion; }
+    else if (motion < acc) acc = motion;
+}
 // Whether this player moves with the one it is linked to.
 static inline bool playerFollowsLink(char* p) {
     if (!(U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(p, 4))) && S32(p, 0xd60) < 0) return true;
@@ -5230,34 +5236,8 @@ void Player_Update(char* p) {
     }
     JGeometry::TVec3<f32>& pos = *(JGeometry::TVec3<f32>*)(p + 8);
     if ((S32(p, 0xd60) >= 0 && S32(p, 0xd9c) < 0 && S32(p, 0xdac) < 0) || U8(p, 0x1216)) {
-        bool linked;
-        if (!(U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(p, 4))) && S32(p, 0xd60) < 0) {
-            linked = true;
-        } else {
-            s32 mode;
-            if (countSharingH(p) <= 1) mode = 5;
-            else if (S32(p, 0xd60) >= 0) mode = fn_8022CAF8(S32(p, 0xd60));
-            else mode = S32(p, 0x120c);
-            if (mode == 4) {
-                s32 index = S32(p, 0xd60) >= 0 ? fn_80234004(S32(p, 0xd60)) : S32(p, 0x1224);
-                s32 position;
-                if (S32(p, 0xd60) < 0) {
-                    position = 0;
-                } else {
-                    position = 0;
-                    for (s32 i = 0; i < S32(p, 4); ++i) {
-                        s32 target = S32(p, 0xd60);
-                        if (target == GetPlayerLinkTargetIndex(i)) ++position;
-                    }
-                    ++position;
-                }
-                linked = index != position;
-            } else {
-                linked = S32(p, 0xd60) >= 0;
-            }
-        }
         bool blocked;
-        if (linked) {
+        if (playerFollowsLink(p)) {
             blocked = ((bool (*)(s32))fn_80233EDC)(fn_8022EA0C(S32(p, 4)));
         } else {
             blocked = S32(p, 0x1240) == 0x1b || S32(p, 0x1244) == 0x1b;
