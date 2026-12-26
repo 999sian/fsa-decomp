@@ -21,7 +21,7 @@ extern char lbl_802049C8[];
 extern char lbl_80204A10[];
 extern char lbl_80204A4C[];
 extern "C" void fn_800074C0(const char* fmt, ...);
-extern "C" void fn_801E6704(void* dst, const void* src, u32 size);
+extern "C" char* strncpy(char* dst, const char* src, unsigned long size);
 extern "C" s32 fn_800126C8(mDoHIO_subRoot_c* self, const void* src, void* key) {
     s32 i;
     for (i = 0; i < HIO_CHILD_MAX; i++) {
@@ -32,7 +32,7 @@ extern "C" s32 fn_800126C8(mDoHIO_subRoot_c* self, const void* src, void* key) {
     }
     for (i = 0; i < HIO_CHILD_MAX; i++) {
         if (self->children[i].object == 0) {
-            fn_801E6704(self->children[i].name, src, HIO_CHILD_NAME_SIZE);
+            strncpy((char*)self->children[i].name, (const char*)src, HIO_CHILD_NAME_SIZE);
             self->children[i].object = key;
             return (s8)i;
         }

@@ -1,13 +1,15 @@
 // Navi Trackers (framework.dol) code that had no source file yet.
 // .text 0x8014b32c-0x8014b394 (1 functions). split_file divides it into the game's real files.
 
-extern "C" unsigned short fn_80157170(unsigned char* p, unsigned int idx);
+#include "types.h"
+
+extern "C" u32 fn_80157170(u8* voice, u8 controller);
 extern unsigned int lbl_802D5364[];
-extern "C" short fn_8014B32C(unsigned char* p, void* mode, unsigned int idx)
+extern "C" short fn_8014B32C(unsigned char* p, void* mode, u8 idx)
 {
     int v;
     if (mode != 0) {
-        v = fn_80157170(p, idx);
+        v = (u16)fn_80157170(p, idx);
     } else {
         idx &= 0x1f;
         if (idx < 0x10) {

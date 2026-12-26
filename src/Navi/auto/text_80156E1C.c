@@ -2,8 +2,8 @@
 // Navi Trackers (framework.dol) code that had no source file yet.
 // .text 0x80156e1c-0x80157170 (2 functions). split_file divides it into the game's real files.
 
-extern "C" u32 fn_80157100(u32 param_1) {
-    switch (param_1 & 0xff) {
+extern "C" u8 fn_80157100(u8 param_1) {
+    switch (param_1) {
     case 0x80:
         return 0x80;
     case 0x81:

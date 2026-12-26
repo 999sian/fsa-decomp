@@ -6,7 +6,11 @@ static GXFifoObj FifoObj;
 static GXData gxData;
 GXData* const __GXData = &gxData;
 
+#ifdef VERSION_G4SJ01_NT
+char* __GXVersion = "<< Dolphin SDK - GX\trelease build: Nov 26 2003 05:19:07 (0x2301) >>";
+#else
 char* __GXVersion = "<< Dolphin SDK - GX\trelease build: Jul 23 2003 11:27:39 (0x2301) >>";
+#endif
 
 void* __piReg  = nullptr;
 void* __cpReg  = nullptr;

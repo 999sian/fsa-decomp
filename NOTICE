@@ -1,5 +1,67 @@
 Third-party source
-===========
+==================
+
+The CC0 dedication in LICENSE covers only rights the contributors can
+dedicate. It does not replace file-specific terms or grant rights to the
+games, SDKs, assets, toolchains or trademarks of others. Keep the original
+notices and contributor history. Credits identify sources, not clearance.
+
+File-specific terms
+-------------------
+
+* Math library: src/MSL_C/MSL_Common_Embedded/Math/Double_precision/
+  contains fdlibm sources. LICENSES/Sun-fdlibm.txt maps the 1993 SunSoft
+  and SunPro notices and the 2004 Sun notice to the individual C files and
+  both fdlibm.h headers. Preserve the applicable notice with each copy.
+
+  Two files in that directory, e_pow.c and k_tan.c, ALSO carry this grant:
+  Copyright (C) 1998, 1999, 2000, 2001, 2002 Red Hat, Inc.
+  GNU GPL version 2 or, at your option, any later version, with the eCos
+  exception. See LICENSES/GPL-2.0.txt and LICENSES/eCos-exception-2.0.txt.
+  The exception covers the uses described in the headers, including linking;
+  it does not waive the obligation to make the source for these files
+  available under GPL section 3 or override other grounds for GPL coverage.
+
+  The source is included at the paths above, unchanged here since import
+  from projectPiki/pikmin2 (FSA b89535b670, 2026-09-25). At comparison
+  revision 33278d4d1bae66b2acad12e02b9dfb9e84350285 under src/Dolphin/MSL_C/,
+  e_pow.c matches exactly and k_tan.c differs only in whitespace. Neither
+  is listed for compilation in configure.py. Preserve the notices, mark
+  changes and their dates in any modified files and supply corresponding
+  source under the applicable GPL terms if distributing covered binaries.
+  GPL text: https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+
+* include/dolphin/md5.h is derived from the RSA Data Security, Inc. MD5 Message-Digest Algorithm.
+  Copyright (C) 1991-2, RSA Data Security, Inc. Created 1991. All rights
+  reserved. Retain the full notice in the header and LICENSES/RSA-MD5.txt.
+  Use the exact identification required there in all material mentioning
+  or referencing the software, function or derived work. Imported from
+  doldecomp/mkdd (FSA 70e92a875b, 2026-09-25).
+
+* tools/ninja_syntax.py: Copyright 2011 Google Inc. All Rights Reserved.
+  Apache License, Version 2.0; see LICENSES/Apache-2.0.txt, from
+  https://www.apache.org/licenses/LICENSE-2.0.txt.
+  The initial build setup (FSA 5729ee4190, 2026-09-25) used
+  https://github.com/encounter/dtk-template (CC0 1.0 for its own work).
+  The imported helper matches tools/ninja_syntax.py at comparison revision
+  8a90f3c7cb73cf48f0f7a709e5e20437fc39e65d. Its path handling differs
+  from Ninja's misc/ninja_syntax.py (https://github.com/ninja-build/ninja,
+  v1.12.1). The template also provided build helpers under tools/.
+
+* src/JSystem/JFramework/JFWDisplay.cpp, imported via mkdd (FSA 2ea32890ec,
+  2026-09-25), credits zeldaret/tp, kiwi515/ogws and, for GP hang diagnosis,
+  valentinaslover/paper-mar, source/sdk/DEMOInit.c. For the latter reference
+  we retain the MIT notice, Copyright (c) 2019-2021 NWPlayer123, in
+  LICENSES/MIT-paper-mar.txt. This is not a license for all of JSystem.
+  https://github.com/valentinaslover/paper-mar/blob/51357f3dbae6a235ad2e474936c84542205e0e43/LICENSE.md
+
+Source credits
+--------------
+
+Comparison revisions below identify the CC0 1.0 texts consulted, not
+necessarily the original imports: doldecomp/mkdd 0c3baef1, projectPiki/pikmin2
+33278d4d, zeldaret/tp 36575911, zeldaret/tww b801ba5a, ACreTeam/ac-decomp
+09ca8e8 and kiwi515/ogws 0ec94401. File-specific terms still apply.
 
 The JSystem sources under src/JSystem/ and the headers under include/JSystem/,
 include/dolphin/, include/std/, include/types.h, include/macros.h,
@@ -8,8 +70,9 @@ from the Mario Kart: Double Dash!! decompilation project
 (https://github.com/doldecomp/mkdd), which is released under CC0 1.0
 Universal. Many thanks to its contributors.
 
-FSA's JSystem was built with MWCC GC/2.6 at -O4,p; these files are used
-unmodified unless noted in git history.
+FSA's JSystem was built with MWCC GC/2.6 at -O4,p; see git history for
+adaptations. The compiler comparison in tools/compiler_test/tp_configure.py
+uses the Twilight Princess project's build configuration.
 
 JAIStreamMgr::stop(), JAISeMgr::stop(u32) and the JAISoundParams pitch property
 in src/JSystem/JAudio/Interface/ follow the Twilight Princess decompilation
@@ -22,8 +85,14 @@ The JGadget::binary::TParseValue templates and parts of the JMessage processor
 (its tag parsing and the FSA-era TProcessor layout) follow the Wind Waker
 (https://github.com/zeldaret/tww) and Twilight Princess
 (https://github.com/zeldaret/tp) decompilations, with thanks.
-The Navi Trackers SSystem node, list, tag and tree routines and layouts are adapted
-from the same Wind Waker project (CC0), and verified against Navi Trackers retail code.
+The Navi Trackers SSystem node, list, tag and tree routines and layouts,
+and src/Navi/f_pc/f_pc_layer.cpp, are adapted from the same Wind Waker
+project (CC0) and verified against Navi Trackers retail code.
+The Navi Trackers memory-card and process framework routines in
+src/Navi/auto/text_80015D50.c and text_80019470.c were adapted with thanks
+from the Wind Waker decompilation (CC0 1.0), src/m_Do/m_Do_MemCard.cpp,
+src/f_pc/ and include/f_pc/ at
+https://github.com/zeldaret/tww/tree/4d78c994253c9f73a8fbdebb83af12616ef12beb.
 The MetroTRK interrupt-vector assembly in src/TRK_MINNOW_DOLPHIN/__exception.s
 and monitor-call traps in targsupp.s also follow that project's PowerPC sources.
 
@@ -32,10 +101,16 @@ The J3D/GraphBase sources under src/JSystem/J3D/GraphBase/ and the matching
 J3D headers under include/JSystem/J3D/ are adapted from the Pikmin 2
 decompilation project (https://github.com/projectPiki/pikmin2), with thanks.
 
-Some game-code function bodies may be adapted from the EverydaySimpleDev
-FSA-Decomp project (https://github.com/EverydaySimpleDev/FSA-Decomp, CC0,
-reused with the author's permission). Only functions that re-verify under our
-own compiler and flags are used; see docs/esd/.
+Selected game function bodies under src/Game/ (including agbw.cpp) were
+imported or adapted from https://github.com/EverydaySimpleDev/FSA-Decomp,
+revision 09725c3, on 2026-09-25 and 2026-09-26. See the source comments
+and configure.py slices e0 through e5. FSA recorded the permission at
+807c63f257 before the first import d56cea5c3f. Preserve the original grant
+if available. The project record in docs/esd/README.md
+reports CC0 and the author's permission on 2026-09-25 ("Feel free to create
+your own github / or fork mine!"). This credit concerns those contributions,
+not third-party material or a grant for the underlying game. The audit in
+docs/esd/ is not a list of imports or proof that every body matches.
 Some J3D loader sources (src/JSystem/J3D/GraphLoader/) and J3D header
 additions are adapted from the Pikmin 2 decompilation project
 (https://github.com/projectPiki/pikmin2).
@@ -56,5 +131,20 @@ Princess decompilation (https://github.com/zeldaret/tp) and Pikmin 2 decompilati
 SDK/MSL/Runtime/MetroTRK sources (src/dolphin, src/MSL_C, src/Runtime.PPCEABI.H, src/TRK_MINNOW_DOLPHIN) and include/sdk: Pikmin 2 decomp, https://github.com/projectPiki/pikmin2
 SDK function identification and MSL signal.c: Mario Kart: Double Dash!! decomp, https://github.com/doldecomp/mkdd
 SDK function identification and ported functions (GXDraw, GXAttr getters, GXTransform, GXFifo, vec): Dolphin SDK 2004 decomp, https://github.com/doldecomp/dolsdk2004
+These ports were recorded on 2026-09-26 (FSA b0a46a5b6c, a52747a83f,
+8adca96089, 6da19cb195 and 80d74ecdcf respectively). No general grant
+was found at dolsdk2004 revision 2328b4164b1a98422a2255d83ce9a5a7548990cc.
+There is separate permission evidence for the overlapping contributions:
+TakaRikka agreed to share their Twilight Princess decompilation work under
+CC0 and contributed the SDK sources there (zeldaret/tp PR 2299).
+https://github.com/Pheenoh/tp-licensing/issues/1#issuecomment-1647054170
+https://github.com/zeldaret/tp/pull/2299
+https://github.com/zeldaret/tp/blob/2453c0e3333157090e839eeab768d19b6a2b0ba1/LICENSE.md
+
+At that TP revision, src/dolphin/gx/{GXAttr,GXDraw,GXTransform}.c match
+the corresponding dolsdk2004 files exactly. GXFifo.c lines 21–630 and
+mtx/vec.c lines 4–344 match the SDK project's 20–629 and 4–344 respectively.
+This supports reuse only to the extent the contributor controls the shared
+work, not third-party material or an SDK-wide dedication.
 GBA library identification and GBAJoyBoot starting point: The Wind Waker decomp, https://github.com/zeldaret/tww
 GBAJoyBoot.c/GBAGetProcessStatus bodies and GBAKey.c starting point: Animal Crossing decomp (CC0), https://github.com/ACreTeam/ac-decomp

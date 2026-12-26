@@ -43,7 +43,7 @@ extern "C" int fn_801E30AC(int param_1) {
 }
 
 extern unsigned char lbl_8029EB18[];
-extern "C" int fn_801E30E8(int param_1) {
+extern "C" int tolower(int param_1) {
     register int result;
     if (param_1 == -1) {
         result = -1;
@@ -483,7 +483,7 @@ extern "C" char* fn_801E64A4(char* str, int c) {
     return result;
 }
 
-extern "C" char* fn_801E6704(char* dst, const char* src, unsigned long n) {
+extern "C" char* strncpy(char* dst, const char* src, unsigned long n) {
     register unsigned char* q = (unsigned char*)dst - 1;
     register const unsigned char* p = (const unsigned char*)src - 1;
     volatile unsigned char zero = 0;
@@ -546,7 +546,7 @@ bytecopy:
 
 #pragma push
 #pragma optimization_level 0
-extern "C" unsigned long fn_801E6840(const char* str) {
+extern "C" unsigned long strlen(const char* str) {
     register unsigned long len = -1;
     register unsigned char* p = (unsigned char*)str - 1;
 

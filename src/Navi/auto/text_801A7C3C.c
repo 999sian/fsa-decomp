@@ -1,4 +1,5 @@
 #include "types.h"
+#include "JSystem/JSupport.h"
 extern void* lbl_8029BBB0[];
 extern void* lbl_8027F1FC[];
 struct Ctx_801B0240 { void* vt; u16 a; u16 b; void* obj; };
@@ -3031,10 +3032,7 @@ extern "C" void* fn_801B73A8(void* base, u32 offset) {
     return (u8*)base + offset;
 }
 
-extern "C" void* fn_801B73C0(void* base, u32 offset) {
-    if (offset == 0) return nullptr;
-    return (u8*)base + offset;
-}
+template u16* JSUConvertOffsetToPtr<u16>(const void*, u32);
 
 extern "C" u16 fn_801B73D8(void* unused, u8* param_2) {
     u32 n = *(u32*)(param_2 + 0xc);
@@ -3244,7 +3242,7 @@ extern "C" void* fn_801B7F50(void* base, u32 offset);
 #pragma dont_inline on
 extern "C" void* fn_801B7D90(void** param_1, u8* param_2) {
     param_1[0] = fn_801B7F50(param_2, *(u32*)(param_2 + 0xc));
-    param_1[1] = fn_801B73C0(param_2, *(u32*)(param_2 + 0x10));
+    param_1[1] = JSUConvertOffsetToPtr<u16>(param_2, *(u32*)(param_2 + 0x10));
     return param_1;
 }
 #pragma dont_inline reset

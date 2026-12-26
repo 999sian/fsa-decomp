@@ -1,4 +1,5 @@
 #include "types.h"
+#include "dolphin/card.h"
 // Navi Trackers (framework.dol) code that had no source file yet.
 // .text 0x80015d50-0x80016924 (21 functions). split_file divides it into the game's real files.
 
@@ -197,6 +198,7 @@ extern "C" void fn_80016244(void* param_1) {
     }
 }
 
+#pragma use_lmw_stmw off
 extern "C" u32 fn_80016294(void* param_1, void* param_2, u32 param_3, s32 param_4) {
     u8* p = (u8*)param_1;
     u32 result = 0;
@@ -213,6 +215,7 @@ extern "C" u32 fn_80016294(void* param_1, void* param_2, u32 param_3, s32 param_
     return result;
 }
 
+#pragma use_lmw_stmw reset
 extern "C" s32 fn_80016320(void* param_1) {
     u8* p = (u8*)param_1;
     s32 result = 0;
@@ -351,6 +354,40 @@ extern "C" void fn_80016618(void* param_1) {
     *(s32*)(p + 0x1fac) = 0;
 }
 
+// Adapted from zeldaret/tww m_Do_MemCard.cpp (CC0); NT uses a smaller file.
+struct NaviCard {
+    u8 data[0x1fa4];
+    u8 slot;
+    u8 copyPosition;
+    u8 probeStatus;
+    s32 command;
+    s32 state;
+};
+
+extern "C" BOOL fn_80016650(void* controller) {
+    NaviCard* card = (NaviCard*)controller;
+    switch (fn_801D6398(card->slot, lbl_802A4880, 0)) {
+    case CARD_RESULT_IOERROR:
+    case CARD_RESULT_FATAL_ERROR:
+        card->state = 12;
+        return FALSE;
+    case CARD_RESULT_NOCARD:
+        card->state = 0;
+        return FALSE;
+    case CARD_RESULT_BROKEN:
+    case CARD_RESULT_READY:
+        if (fn_801D59DC(card->slot) == CARD_RESULT_READY)
+            return TRUE;
+        card->state = 7;
+        return FALSE;
+    case CARD_RESULT_ENCODING:
+        card->state = 6;
+        return FALSE;
+    default:
+        return FALSE;
+    }
+}
+
 extern "C" BOOL fn_80016730(void* param_1) {
     u8 auStack_28[0x20];
     s32 iVar1 = fn_801D703C(((u8*)param_1)[0x1fa4], lbl_80204FA8, auStack_28);
@@ -360,6 +397,43 @@ extern "C" BOOL fn_80016730(void* param_1) {
     } else {
         fn_80016814(param_1, iVar1);
         return FALSE;
+    }
+}
+
+extern "C" s32 fn_801D2DE4(s32 slot, s32* bytes, s32* entries);
+extern "C" s32 fn_80016790(void* controller) {
+    s32 bytes, entries;
+    s32 error = fn_801D2DE4(((NaviCard*)controller)->slot, &bytes, &entries);
+    if (error != CARD_RESULT_READY) {
+        fn_80016814(controller, error);
+        return 3;
+    }
+    if (bytes < 0x6000)
+        return 1;
+    return entries < 1 ? 2 : 0;
+}
+
+extern "C" void fn_80016814(void* controller, s32 error) {
+    NaviCard* card = (NaviCard*)controller;
+    switch (error) {
+    case CARD_RESULT_IOERROR:
+    case CARD_RESULT_FATAL_ERROR:
+        card->state = 12;
+        break;
+    case CARD_RESULT_NOCARD:
+        card->state = 0;
+        break;
+    case CARD_RESULT_BROKEN:
+    case CARD_RESULT_READY:
+        if (fn_801D59DC(card->slot) != CARD_RESULT_READY)
+            card->state = 7;
+        break;
+    case CARD_RESULT_ENCODING:
+        card->state = 6;
+        break;
+    case CARD_RESULT_NOFILE:
+        card->state = 2;
+        break;
     }
 }
 

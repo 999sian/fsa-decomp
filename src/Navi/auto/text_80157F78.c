@@ -3,8 +3,8 @@
 
 #include "types.h"
 
-extern "C" BOOL fn_80150388(void);
-extern "C" BOOL fn_80157F78()
+extern "C" void fn_80150388(u8 studio, u32 a, u32 b);
+extern "C" void fn_80157F78(u8 studio, u32 a, u32 b)
 {
-	return fn_80150388();
+    fn_80150388(studio, a, b);
 }

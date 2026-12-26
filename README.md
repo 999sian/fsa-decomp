@@ -18,7 +18,7 @@ The US, Japanese and European builds share one source tree. A change can improve
 | [USA (Rev 0)](docs/versions/G4SE01.md) | **86.23%** | 97.87% | 611,868 | 246 | Verified | 2026-12-26 |
 | [Japan](docs/versions/G4SJ01.md) | **80.88%** | 96.12% | 849,668 | 449 | Verified | 2026-12-26 |
 | [Europe](docs/versions/G4SP01.md) | **80.07%** | 95.66% | 906,852 | 503 | Verified | 2026-12-26 |
-| [Navi Trackers (Japan)](docs/versions/G4SJ01_NT.md) | **15.82%** | 51.93% | 1,698,824 | 3,904 | Verified | 2026-12-26 |
+| [Navi Trackers (Japan)](docs/versions/G4SJ01_NT.md) | **20.25%** | 56.73% | 1,609,464 | 3,514 | Verified | 2026-12-26 |
 
 ≥ marks a lower bound and ≤ an upper bound. Partial comparisons include unmeasured functions in the totals. Unverified means the snapshot has no recorded build verification.
 <!-- TARGETS_END -->
@@ -64,7 +64,7 @@ See [`docs/versions/README.md`](docs/versions/README.md#navi-trackers-g4sj01_nt)
 
 ## Building
 
-This repository contains no game assets or retail binaries. You need a legally acquired copy of the corresponding release.
+Supply your own legally acquired copy of the corresponding release. The build reads the original executable to recover data and unfinished code. Keep disc images, generated includes, extracted files, compiler packages and linked binaries local. A successful comparison verifies the build, not redistribution rights.
 
 ### Prerequisites
 
@@ -148,9 +148,11 @@ We gratefully acknowledge source code, structures, and headers adapted from the 
 - **[Animal Crossing Decompilation](https://github.com/ACreTeam/ac-decomp)** (`ACreTeam/ac-decomp`):
   GBA joybus communications (`GBAKey.c`, `GBAGetProcessStatus`).
 - **[EverydaySimpleDev / FSA-Decomp](https://github.com/EverydaySimpleDev/FSA-Decomp)**:
-  Initial actor research and game code exploration (reused under CC0 with permission).
+  Actor research and game code adaptations. See the [recorded permission and scope](docs/esd/README.md).
 
-*Canonical file-level attributions for all imported source code are tracked in [`NOTICE`](NOTICE).*
+See [NOTICE](NOTICE) for attribution and file-specific terms. [CC0](LICENSE) applies only to rights the contributors can dedicate. It does not replace other licences or grant rights to Nintendo's game, SDK, content or trademarks. Retain original notices.
+
+**Before redistribution:** review the SDK ports identified in NOTICE, including GX and `vec`, and the provenance of any generated source. A public repository or attribution alone does not establish permission. The [decompdecomp usage guidance](https://github.com/decompteam/decompdecomp#use-it-responsibly) advises against publishing game code it produces. Keep that output private.
 
 ### Community Research & Tooling
 

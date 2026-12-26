@@ -7,14 +7,12 @@ extern "C" void fn_8014D2B4(void* self);
 extern "C" void fn_8014D028(u8* self, u32 arg1)
 {
     u32 done;
-    u64 flags;
     if (arg1 != 0) {
         *(u32*)(self + 0x114) |= 0x100;
         return;
     }
     if (*(u32*)(self + 0x34) != 0) {
-        flags = *(u64*)(self + 0x114);
-        if ((flags & 0x40000000000ULL) != 0) {
+        if ((*(u64*)(self + 0x114) & 0x40000000000ULL) != 0) {
             if (self[0x68] != 0 && *(u32*)(self + 0x50) != 0) {
                 *(u32*)(self + 0x38) = *(u32*)(self + 0x5c);
                 *(u32*)(self + 0x34) = *(u32*)(self + 0x50);
@@ -25,8 +23,7 @@ extern "C" void fn_8014D028(u8* self, u32 arg1)
                 done = 0;
             }
             if (!done) {
-                flags = *(u64*)(self + 0x114);
-                if ((flags & 0x4ULL) != 0) {
+                if ((*(u64*)(self + 0x114) & 0x4ULL) != 0) {
                     fn_8014D2B4(self);
                 }
             }

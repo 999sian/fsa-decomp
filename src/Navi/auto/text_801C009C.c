@@ -16,7 +16,7 @@ extern "C" void OSInitThreadQueue(unsigned int* p) {
     p[0] = 0;
 }
 
-extern "C" unsigned int fn_801C027C(void)
+extern "C" unsigned int OSGetCurrentThread(void)
 {
 	return *(unsigned int*)0x800000E4;
 }
@@ -67,7 +67,7 @@ extern "C" void fn_801C033C(unsigned char* p) {
     *(unsigned int*)(p + 0x2dc) = 0;
 }
 
-extern "C" int fn_801C03A4(unsigned int* p) {
+extern "C" int __OSGetEffectivePriority(unsigned int* p) {
     int prio;
     int min;
     unsigned int* link;
@@ -220,7 +220,7 @@ extern "C" int fn_801C14D4(unsigned char* thread, int priority) {
         *(int*)(thread + 0x2d4) = priority;
         do {
             if (0 < *(int*)(thread + 0x2cc)) break;
-            prio = fn_801C03A4((unsigned int*)thread);
+            prio = __OSGetEffectivePriority((unsigned int*)thread);
             if (*(int*)(thread + 0x2d0) == prio) break;
             thread = fn_801C03E0(thread, prio);
         } while (thread != 0);

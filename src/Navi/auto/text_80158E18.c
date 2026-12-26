@@ -613,7 +613,7 @@ extern "C" u32 fn_8015A654(u32 param_1) {
     return old;
 }
 
-extern "C" int fn_8015A90C(int a) {
+extern "C" int __nw__FUl(int a) {
     struct Obj {
         virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
         virtual void v4(); virtual void v5(); virtual void v6();

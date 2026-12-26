@@ -1683,7 +1683,14 @@ Navi/auto/text_80178E64.c:
 	.ctors      start:0x801F0D28 end:0x801F0D2C
 
 Navi/auto/text_80178E80.c:
-	.text       start:0x80178E80 end:0x80192E18
+	.text       start:0x80178E80 end:0x8018ECE4
+
+JSystem/J2DGraph/J2DManage.cpp:
+	.text       start:0x8018ECE4 end:0x8018EFA8
+	.bss        start:0x802EE368 end:0x802EE470
+
+regions/G4SJ01_NT/8018EFA8/text_80178E80.c:
+	.text       start:0x8018EFA8 end:0x80192E18
 
 Navi/auto/text_80192E18.c:
 	.text       start:0x80192E18 end:0x80192E40
@@ -1711,7 +1718,13 @@ Navi/auto/text_801A7B40.c:
 	.ctors      start:0x801F0D38 end:0x801F0D3C
 
 Navi/auto/text_801A7C3C.c:
-	.text       start:0x801A7C3C end:0x801BA678
+	.text       start:0x801A7C3C end:0x801B7D90
+
+JSystem/J3D/GraphLoader/J3DJointFactory.cpp:
+	.text       start:0x801B7D90 end:0x801B7F68
+
+regions/G4SJ01_NT/801B7F68/text_801A7C3C.c:
+	.text       start:0x801B7F68 end:0x801BA678
 
 Navi/auto/text_801BA678.c:
 	.text       start:0x801BA678 end:0x801BA834
@@ -1750,7 +1763,11 @@ dolphin/os/OSContext.c:
 	.data       start:0x8029C188 end:0x8029C360
 
 Navi/auto/text_801BCFE0.c:
-	.text       start:0x801BCFE0 end:0x801BD538
+	.text       start:0x801BCFE0 end:0x801BD4E0
+
+dolphin/os/OSFont.c:
+	.text       start:0x801BD4E0 end:0x801BD538
+	.sdata      start:0x802FE978 end:0x802FE980
 
 dolphin/os/OSInterrupt.c:
 	.text       start:0x801BD538 end:0x801BDDA4
@@ -1767,8 +1784,11 @@ dolphin/os/OSMemory.c:
 	.text       start:0x801BDFCC end:0x801BE368
 	.data       start:0x8029C6B0 end:0x8029C6C0
 
+dolphin/os/OSMutex.c:
+	.text       start:0x801BE368 end:0x801BE784
+
 Navi/auto/text_801BE368.c:
-	.text       start:0x801BE368 end:0x801BF0C8
+	.text       start:0x801BE784 end:0x801BF0C8
 
 dolphin/os/OSResetSW.c:
 	.text       start:0x801BF0C8 end:0x801BF474
@@ -1798,8 +1818,12 @@ dolphin/exi/EXIUart.c:
 	.text       start:0x801C3D20 end:0x801C42F4
 	.sbss       start:0x802FF7E8 end:0x802FF7F8
 
-Navi/auto/text_801C42F4.c:
+dolphin/si/SIBios.c:
 	.text       start:0x801C42F4 end:0x801C5B54
+	.data       start:0x8029D040 end:0x8029D158
+	.bss        start:0x802F77D0 end:0x802F79D0
+	.sdata      start:0x802FE990 end:0x802FE998
+	.sbss       start:0x802FF7F8 end:0x802FF808
 
 dolphin/si/SISamplingRate.c:
 	.text       start:0x801C5B54 end:0x801C5C5C
@@ -1812,7 +1836,32 @@ dolphin/db/db.c:
 	.sbss       start:0x802FF810 end:0x802FF818
 
 Navi/auto/text_801C5D48.c:
-	.text       start:0x801C5D48 end:0x801CA8DC
+	.text       start:0x801C5D48 end:0x801C6630
+
+dolphin/mtx/mtxvec.c:
+	.text       start:0x801C6630 end:0x801C6760
+
+regions/G4SJ01_NT/801C6760/text_801C5D48.c:
+	.text       start:0x801C6760 end:0x801C6A50
+
+dolphin/dvd/dvdlow.c:
+	.text       start:0x801C6A50 end:0x801C78CC
+	.bss        start:0x802F79D0 end:0x802F7AA0
+	.sdata      start:0x802FE9A0 end:0x802FE9A8
+	.sbss       start:0x802FF818 end:0x802FF860
+
+dolphin/dvd/dvdfs.c:
+	.text       start:0x801C78CC end:0x801C81A8
+	.data       start:0x8029D208 end:0x8029D370
+	.sdata      start:0x802FE9A8 end:0x802FE9B0
+	.sbss       start:0x802FF860 end:0x802FF880
+
+dolphin/dvd/dvd.c:
+	.text       start:0x801C81A8 end:0x801CA8DC
+	.data       start:0x8029D370 end:0x8029D4F0
+	.bss        start:0x802F7AA0 end:0x802F7B38
+	.sdata      start:0x802FE9B0 end:0x802FE9C8
+	.sbss       start:0x802FF880 end:0x802FF8C8
 
 dolphin/dvd/dvdqueue.c:
 	.text       start:0x801CA8DC end:0x801CAAD4
@@ -1822,8 +1871,12 @@ dolphin/dvd/dvderror.c:
 	.text       start:0x801CAAD4 end:0x801CAC6C
 	.data       start:0x8029D4F0 end:0x8029D538
 
-Navi/auto/text_801CAC6C.c:
-	.text       start:0x801CAC6C end:0x801CAD94
+dolphin/dvd/dvdidutils.c:
+	.text       start:0x801CAC6C end:0x801CAD64
+
+dolphin/dvd/dvdFatal.c:
+	.text       start:0x801CAD64 end:0x801CAD94
+	.sbss       start:0x802FF8C8 end:0x802FF8D0
 
 dolphin/dvd/fstload.c:
 	.text       start:0x801CAD94 end:0x801CAFD4
@@ -1833,7 +1886,138 @@ dolphin/dvd/fstload.c:
 	.sbss       start:0x802FF8D0 end:0x802FF8E0
 
 Navi/auto/text_801CAFD4.c:
-	.text       start:0x801CAFD4 end:0x801E0C34
+	.text       start:0x801CAFD4 end:0x801CCD1C
+
+dolphin/pad/Padclamp.c:
+	.text       start:0x801CCD1C end:0x801CD214
+	.rodata     start:0x802026B0 end:0x802026C0
+	.sdata2     start:0x80301E78 end:0x80301E98
+
+dolphin/pad/Pad.c:
+	.text       start:0x801CD214 end:0x801CEBD0
+	.data       start:0x8029D978 end:0x8029D9D0
+	.bss        start:0x802F7D10 end:0x802F7D60
+	.sdata      start:0x802FE9E8 end:0x802FEA08
+	.sbss       start:0x802FF940 end:0x802FF970
+
+regions/G4SJ01_NT/801CEBD0/text_801CAFD4.c:
+	.text       start:0x801CEBD0 end:0x801D0F78
+
+dolphin/ar/arq.c:
+	.text       start:0x801D0F78 end:0x801D1314
+	.data       start:0x8029DA60 end:0x8029DAA8
+	.sdata      start:0x802FEA18 end:0x802FEA20
+	.sbss       start:0x802FF9D0 end:0x802FF9F8
+
+regions/G4SJ01_NT/801D1314/text_801CAFD4.c:
+	.text       start:0x801D1314 end:0x801D1908
+
+dolphin/dsp/dsp_task.c:
+	.text       start:0x801D1908 end:0x801D1D68
+	.data       start:0x8029DB28 end:0x8029DC68
+	.sbss       start:0x802FFA08 end:0x802FFA18
+
+dolphin/card/CARDBios.c:
+	.text       start:0x801D1D68 end:0x801D301C
+	.data       start:0x8029DC68 end:0x8029DCC0
+	.bss        start:0x802F7D60 end:0x802F7FA0
+	.sdata      start:0x802FEA28 end:0x802FEA30
+	.sbss       start:0x802FFA18 end:0x802FFA20
+
+dolphin/card/CARDUnlock.c:
+	.text       start:0x801D301C end:0x801D427C
+	.data       start:0x8029DCC0 end:0x8029DE20
+	.sdata      start:0x802FEA30 end:0x802FEA38
+
+dolphin/card/CARDRdwr.c:
+	.text       start:0x801D427C end:0x801D44FC
+
+dolphin/card/CARDBlock.c:
+	.text       start:0x801D44FC end:0x801D4864
+
+dolphin/card/CARDDir.c:
+	.text       start:0x801D4864 end:0x801D4AC8
+
+dolphin/card/CARDCheck.c:
+	.text       start:0x801D4AC8 end:0x801D5A30
+
+dolphin/card/CARDMount.c:
+	.text       start:0x801D5A30 end:0x801D6528
+	.data       start:0x8029DE20 end:0x8029DE60
+
+dolphin/card/CARDFormat.c:
+	.text       start:0x801D6528 end:0x801D6D18
+
+dolphin/card/CARDOpen.c:
+	.text       start:0x801D6D18 end:0x801D71AC
+
+dolphin/card/CARDCreate.c:
+	.text       start:0x801D71AC end:0x801D7544
+
+dolphin/card/CARDRead.c:
+	.text       start:0x801D7544 end:0x801D79B8
+
+dolphin/card/CARDWrite.c:
+	.text       start:0x801D79B8 end:0x801D7D34
+
+dolphin/card/CARDStat.c:
+	.text       start:0x801D7D34 end:0x801D81FC
+
+dolphin/card/CARDNet.c:
+	.text       start:0x801D81FC end:0x801D82C0
+	.sdata      start:0x802FEA38 end:0x802FEA40
+
+dolphin/gx/GXInit.c:
+	.text       start:0x801D82C0 end:0x801D9640
+	.data       start:0x8029DE60 end:0x8029E0A0
+	.bss        start:0x802F7FA0 end:0x802F85D0
+	.sdata      start:0x802FEA40 end:0x802FEA48
+	.sbss       start:0x802FFA20 end:0x802FFA48
+	.sdata2     start:0x80301E98 end:0x80301EC0
+
+regions/G4SJ01_NT/801D9640/text_801CAFD4.c:
+	.text       start:0x801D9640 end:0x801DB844
+
+dolphin/gx/GXGeometry.c:
+	.text       start:0x801DB844 end:0x801DBB80
+
+dolphin/gx/GXFrameBuf.c:
+	.text       start:0x801DBB80 end:0x801DC7AC
+	.data       start:0x8029E248 end:0x8029E378
+	.sdata2     start:0x80301EC0 end:0x80301ED0
+
+regions/G4SJ01_NT/801DC7AC/text_801CAFD4.c:
+	.text       start:0x801DC7AC end:0x801DE310
+
+dolphin/gx/GXTev.c:
+	.text       start:0x801DE310 end:0x801DEA74
+	.data       start:0x8029E5C0 end:0x8029E638
+
+dolphin/gx/GXPixel.c:
+	.text       start:0x801DEA74 end:0x801DF0BC
+	.data       start:0x8029E638 end:0x8029E658
+	.sdata2     start:0x80301F30 end:0x80301F68
+
+dolphin/gx/GXDisplayList.c:
+	.text       start:0x801DF0BC end:0x801DF12C
+
+regions/G4SJ01_NT/801DF12C/text_801CAFD4.c:
+	.text       start:0x801DF12C end:0x801DF6D4
+
+dolphin/gx/GXPerf.c:
+	.text       start:0x801DF6D4 end:0x801DFFF0
+	.data       start:0x8029E658 end:0x8029E748
+
+dolphin/gd/GDBase.c:
+	.text       start:0x801DFFF0 end:0x801E015C
+	.sbss       start:0x802FFA80 end:0x802FFA88
+
+dolphin/gd/GDGeometry.c:
+	.text       start:0x801E015C end:0x801E0B6C
+	.data       start:0x8029E748 end:0x8029E7B0
+
+regions/G4SJ01_NT/801E0B6C/text_801CAFD4.c:
+	.text       start:0x801E0B6C end:0x801E0C34
 
 Runtime.PPCEABI.H/global_destructor_chain.c:
 	.text       start:0x801E0C34 end:0x801E0C94
@@ -1966,8 +2150,10 @@ Navi/auto/text_801F00B4.c:
 dolphin/amcstubs/AmcExi2Stubs.c:
 	.text       start:0x801F010C end:0x801F013C
 
-Navi/auto/text_801F013C.c:
+dolphin/OdemuExi2/DebuggerDriver.c:
 	.text       start:0x801F013C end:0x801F0BBC
+	.sdata      start:0x802FEAC0 end:0x802FEAC1
+	.sbss       start:0x802FFAD0 end:0x802FFAE5
 
 dolphin/odenotstub/odenotstub.c:
 	.text       start:0x801F0BBC end:0x801F0BC4

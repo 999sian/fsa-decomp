@@ -7,7 +7,7 @@ extern "C" void fn_8014CF34(u8* self)
 {
     u32 done;
     *(u64*)(self + 0x114) |= 8;
-    if (*(s32*)(self + 0x34) != 0) {
+    if (*(u32*)(self + 0x34) != 0) {
         if ((*(u64*)(self + 0x114) & 0x10000000000ULL) == 0) {
             if (self[0x68] != 0 && *(u32*)(self + 0x50) != 0) {
                 *(u32*)(self + 0x38) = *(u32*)(self + 0x5c);

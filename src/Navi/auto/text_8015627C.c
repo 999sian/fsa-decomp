@@ -1,25 +1,21 @@
-#include "types.h"
+#include "Navi/musyx_input.h"
 // Navi Trackers (framework.dol) code that had no source file yet.
 // .text 0x8015627c-0x80156318 (1 functions). split_file divides it into the game's real files.
 
-extern "C" u32 fn_80157100(u32 param_1);
-#pragma use_lmw_stmw off
-extern "C" void fn_8015627C(u8* p, u32 a, u32 b, u32 flags, u32 c) {
-    u8 n;
-    if ((u8)flags == 0) {
-        p[0x22] = 0;
+extern "C" u8 fn_80157100(u8 controller);
+extern "C" void fn_8015627C(CTRL_DEST* dest, u8 controller, u32 scale, u8 flags, u32 variable) {
+    if (flags == 0) {
+        dest->sourceCount = 0;
     }
-    n = p[0x22];
-    if (n < 4) {
-        p[0x22] = n + 1;
-        if (c != 0) {
-            flags |= 0x10;
+    if (dest->sourceCount < 4) {
+        u8 index = dest->sourceCount++;
+        if (variable == 0) {
+            controller = fn_80157100(controller);
         } else {
-            a = fn_80157100(a);
+            flags |= 0x10;
         }
-        p[n << 3] = a;
-        *(u8*)(p + (n << 3) + 1) = flags;
-        *(u32*)(p + (n << 3) + 4) = b;
+        dest->sources[index].controller = controller;
+        dest->sources[index].flags = flags;
+        dest->sources[index].scale = scale;
     }
 }
-#pragma use_lmw_stmw reset

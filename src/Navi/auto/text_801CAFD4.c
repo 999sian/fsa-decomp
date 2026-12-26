@@ -23,7 +23,7 @@ extern "C" void fn_801D2F34(s32 a);
 extern "C" void fn_801DF650(s32 a);
 extern "C" void fn_801DB994(void);
 extern "C" void fn_801DD968(void);
-extern "C" void fn_801DE2B8(void);
+extern "C" void __GXUpdateBPMask(void);
 extern "C" void fn_801DBB5C(void);
 extern "C" void fn_801DA184(void);
 extern "C" void fn_801DA878(void);
@@ -44,7 +44,7 @@ extern void* lbl_802FF9C8;
 extern void* lbl_802FF9C4;
 extern "C" void OSRegisterVersion(const char* version);
 extern "C" void fn_801D14E4(void* a, void* b);
-extern "C" void fn_801D1494(const char* fmt, ...);
+extern "C" void __DSP_debug_printf(const char* fmt, ...);
 extern int lbl_802FF9F8;
 extern void* lbl_802FEA20;
 extern u8 lbl_8029DAA8[];
@@ -678,29 +678,29 @@ extern "C" void fn_801D1148(void) {
     }
 }
 
-extern "C" u16 fn_801D1314(void) {
+extern "C" u32 DSPCheckMailToDSP(void) {
     return (*(vu16*)0xcc005000 >> 15) & 1;
 }
 
-extern "C" u16 fn_801D1324(void) {
+extern "C" u32 DSPCheckMailFromDSP(void) {
     return (*(vu16*)0xcc005004 >> 15) & 1;
 }
 
-extern "C" u32 fn_801D1334(void) {
+extern "C" u32 DSPReadMailFromDSP(void) {
     volatile u16* p = (volatile u16*)(0xCC000000 + 0x5000);
     return (p[2] << 16) | p[3];
 }
 
 extern void* lbl_802FFA0C;
 extern void* lbl_802FFA14;
-extern "C" void fn_801D134C(u32 a) {
+extern "C" void DSPSendMailToDSP(u32 a) {
     vu16* reg = (vu16*)0xcc005000;
     reg[0] = (u16)(a >> 16);
     reg[1] = (u16)a;
 }
 
-extern "C" void fn_801D1360(void) {
-    fn_801D1494((const char*)(lbl_8029DAA8 + 0x48), (u8*)(lbl_8029DAA8 + 0x68), (u8*)(lbl_8029DAA8 + 0x74));
+extern "C" void DSPInit(void) {
+    __DSP_debug_printf((const char*)(lbl_8029DAA8 + 0x48), (u8*)(lbl_8029DAA8 + 0x68), (u8*)(lbl_8029DAA8 + 0x74));
     if (lbl_802FF9F8 != 1) {
         OSRegisterVersion((const char*)lbl_802FEA20);
         int state = OSDisableInterrupts();
@@ -733,7 +733,7 @@ extern "C" void* fn_801D1424(void* param_1) {
     return param_1;
 }
 
-extern "C" void fn_801D1494(const char* fmt, ...) {
+extern "C" void __DSP_debug_printf(const char* fmt, ...) {
 }
 
 extern "C" void fn_801D1C34(void* p) {
@@ -916,7 +916,6 @@ extern "C" s32 fn_801D2AFC(s32 chan, s32 arg, void* cb) {
 
 extern "C" u16 fn_801BD4E0(void);
 extern "C" void OSRegisterVersion(const char*);
-extern "C" void fn_801D1360(void);
 extern "C" void OSInitAlarm(void);
 extern "C" void OSInitThreadQueue(void*);
 extern "C" void OSCreateAlarm(void*);
@@ -936,7 +935,7 @@ extern "C" void fn_801D2BDC(void)
     }
     lbl_802FFA18 = fn_801BD4E0();
     OSRegisterVersion(lbl_802FEA28);
-    fn_801D1360();
+    DSPInit();
     OSInitAlarm();
     for (i = 0; i < 2; i++) {
         *(s32*)(p + 4) = -3;
@@ -1402,12 +1401,12 @@ extern "C" s32 fn_801D81FC(s32 chan, u32* out) {
     return fn_801D2D80(card, 0);
 }
 
-extern "C" u32 fn_801DD3D0(u8* p);
-extern "C" uint fn_801DD3F0(int param_1);
+extern "C" u32 GXGetTexObjFmt(u8* p);
+extern "C" uint GXGetTexObjMipMap(int param_1);
 #pragma peephole off
 extern "C" u8* fn_801D82C0(s32 arg0, s32 arg1) {
-    s32 temp_r31 = fn_801DD3D0((u8*)arg0);
-    uint temp_r3 = fn_801DD3F0(arg0);
+    s32 temp_r31 = GXGetTexObjFmt((u8*)arg0);
+    uint temp_r3 = GXGetTexObjMipMap(arg0);
     s32 temp_r4 = arg1 - (arg1 / 8) * 8;
     if (temp_r31 == 7) {
         goto block_10;
@@ -1652,7 +1651,7 @@ extern "C" void fn_801DAC08(s32 attr, void* base, u8 stride)
     }
 }
 
-extern "C" void fn_801DAC94(void)
+extern "C" void GXInvalidateVtxCache(void)
 {
     *(volatile u8*)0xCC008000 = 0x48;
 }
@@ -1844,7 +1843,7 @@ extern "C" void __GXPEInit(void) {
 }
 
 extern "C" void fn_801DD968(void);
-extern "C" void fn_801DE2B8(void);
+extern "C" void __GXUpdateBPMask(void);
 extern "C" void fn_801DBB5C(void);
 extern "C" void fn_801DA184(void);
 extern "C" void fn_801DA240(void);
@@ -1855,7 +1854,7 @@ extern "C" void fn_801DB844(void) {
         fn_801DD968();
     }
     if (flags & 2) {
-        fn_801DE2B8();
+        __GXUpdateBPMask();
     }
     if (flags & 4) {
         fn_801DBB5C();
@@ -1884,7 +1883,7 @@ extern "C" void fn_801DB8C4(s32 arg0, s32 arg1, s16 arg2) {
             fn_801DD968();
         }
         if (temp_r31 & 2) {
-            fn_801DE2B8();
+            __GXUpdateBPMask();
         }
         if (temp_r31 & 4) {
             fn_801DBB5C();
@@ -2316,7 +2315,7 @@ extern "C" s32 fn_801DD3C0(u32* param_1) {
     return ((param_1[2] >> 10) & 0x3ff) + 1;
 }
 
-extern "C" u32 fn_801DD3D0(u8* p)
+extern "C" u32 GXGetTexObjFmt(u8* p)
 {
 	return *(u32*)(p + 0x14);
 }
@@ -2332,7 +2331,7 @@ extern "C" uint fn_801DD3E4(uint *param_1)
   return *param_1 >> 2 & 3;
 }
 
-extern "C" uint fn_801DD3F0(int param_1)
+extern "C" uint GXGetTexObjMipMap(int param_1)
 {
   u8 val = *(u8*)(param_1 + 0x1f);
   u32 tmp = (val & 1) - 1;
@@ -2544,7 +2543,7 @@ extern "C" void fn_801DE160(s32 arg0, s32 arg1, s32 arg2) {
     *(u16*)(p + 0x2) = 0;
 }
 
-extern "C" void fn_801DE24C(u8 param_1) {
+extern "C" void GXSetNumIndStages(u8 param_1) {
     u32* gx = (u32*)__GXData;
     gx[0x204 / 4] = __rlwimi(gx[0x204 / 4], param_1, 16, 13, 15);
     gx[0x5ac / 4] |= 6;
@@ -2554,7 +2553,7 @@ extern "C" void fn_801DE270(int param_1) {
     fn_801DDE38(param_1, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-extern "C" void fn_801DE2B8(void) {
+extern "C" void __GXUpdateBPMask(void) {
 }
 
 extern "C" void __GXSetIndirectMask(u32 param_1) {

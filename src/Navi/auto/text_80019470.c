@@ -32,15 +32,12 @@ extern const char lbl_802061AC[];
 typedef struct {
     u8 r, g, b, a;
 } NaviColor;
+struct NaviLayer;
 typedef struct {
-    int unk_0x0;
-    int unk_0x4;
-    int unk_0x8;
-    int unk_0xc;
-    int unk_0x10;
-    void* unk_0x14;
-    short unk_0x18;
-    short unk_0x1a;
+    create_tag_class tag;
+    NaviLayer* layer;
+    u16 list;
+    u16 index;
 } fn_8001C88C_tag;
 extern "C" fn_8001C88C_tag lbl_802056D0;
 
@@ -80,15 +77,13 @@ extern s8 lbl_802FEC10;
 extern s32 lbl_802FEC0C;
 extern s8 lbl_802FEC18;
 extern s32 lbl_802FEC14;
-extern "C" void fn_8001C174(void*, void*, void*, int);
 extern "C" void* fn_8001C010(void);
 extern "C" void fn_8001BFE0(void*);
 extern "C" void fn_8001BEA4(void*);
 extern "C" u32 fn_8001F26C(u32, s16, u32, void*, u32);
 extern "C" void fn_8001C008(void*);
-extern "C" s32 fn_8001B9CC(void);
-extern "C" u32 fn_8001BF80(void*);
-extern "C" void* fn_8001C094(void*);
+extern "C" s32 fn_8001B9CC(void*);
+extern "C" BOOL fn_8001BF80(void*);
 extern "C" s32 fn_8001EB7C(void*, u8);
 extern "C" int fn_8002689C();
 extern "C" s32 fn_8001E958(void*, s32);
@@ -97,12 +92,10 @@ extern "C" s32 cTg_IsUse__FP16create_tag_class(void*);
 extern "C" void fn_8001C454(void*, int, int);
 extern "C" void fn_8001EDEC(void*, void*, void*, void*, void*);
 extern "C" void fn_8001C930(void);
-extern void* lbl_802B7BD8;
-extern void* lbl_802B7C04;
 extern "C" void* fn_8001D540(void*, void*);
 extern "C" s32 fn_8001D57C(void*, void*);
-extern "C" void* fn_8001AC74(void*, void*);
-extern "C" void* fn_8001BFBC(void*);
+extern "C" BOOL fn_8001AC74(void*, void*);
+extern "C" BOOL fn_8001BFBC(void*);
 extern "C" void* fn_8001C518(void*, void*, void*);
 extern "C" void __unregister_fragment(int);
 extern "C" void cTg_Addition__FP15node_list_classP16create_tag_class(void*, void*);
@@ -378,7 +371,7 @@ extern "C" s32 fn_80019B40(void* param_1) {
 }
 
 extern "C" void fn_801155C0(void*, s32);
-extern "C" s32 fn_8001CA1C(void*);
+extern "C" s32 fn_8001CA1C(int);
 
 extern "C" s32 fn_80019B8C(void* param_1) {
     if (fn_80115564(*(u8**)((u8*)param_1 + 0x20) + 0xc4) != 0) {
@@ -410,7 +403,7 @@ extern "C" s32 fn_80019C4C(void* param_1) {
 
 extern "C" s32 fn_80019C9C(void* param_1) {
     unsigned int p;
-    if (fn_8001CA1C(*(void**)((u8*)param_1 + 0x14)) == 0) {
+    if (fn_8001CA1C(*(int*)((u8*)param_1 + 0x14)) == 0) {
         p = fn_8001BBCC(*(int*)((u8*)param_1 + 0x14));
         if (p == 0) {
             return 5;
@@ -497,7 +490,7 @@ extern "C" void fn_8001A370(u8* param_1) {
     fn_8001D630(*(void**)(param_1 + 0x1ac), param_1);
 }
 
-extern "C" void fn_80114C94(void*, void*, void*);
+extern "C" int fn_80114C94(void*, void*, void*);
 extern "C" void fn_8011583C();
 extern "C" void* fn_8001E89C(void* param_1, s16* param_2);
 extern "C" int fn_8001A828(int, int, int, int, int, int);
@@ -739,6 +732,12 @@ extern "C" s32 fn_8001ABBC(void* param_1) {
     return 0;
 }
 
+#pragma dont_inline on
+extern "C" BOOL fn_8001AC74(void* type, void* subtype) {
+    return subtype == type ? TRUE : FALSE;
+}
+#pragma dont_inline reset
+
 extern "C" void* fn_8001AC84(void* param_1) {
     if (lbl_802FEC10 == 0) {
         lbl_802FEC0C = 0x09130000;
@@ -804,7 +803,7 @@ extern "C" int fn_8001AF58(void* param_1) {
     }
 }
 
-extern "C" void fn_80114C5C(void*, void*, void*);
+extern "C" int fn_80114C5C(void*, void*, void*);
 extern u8 lbl_80205648[];
 extern "C" void fn_8001B014(int param_1, void* param_2) {
     int local[2];
@@ -813,30 +812,33 @@ extern "C" void fn_8001B014(int param_1, void* param_2) {
     fn_80114C5C(lbl_80205648, (void*)fn_8011580C, local);
 }
 
-extern "C" void fn_8001B054(int param_1, void* param_2) {
+#pragma dont_inline on
+extern "C" int fn_8001B054(int param_1, void* param_2) {
     int local[2];
     local[0] = param_1;
     local[1] = (int)param_2;
-    fn_80114C94(lbl_80205648, (void*)fn_8011583C, local);
+    return fn_80114C94(lbl_80205648, (void*)fn_8011583C, local);
 }
+#pragma dont_inline reset
 
 extern u8 lbl_80205658[];
 extern "C" bool fn_8001B094(void* a, int* b) {
     return *(int*)(*(u8**)((u8*)a + 0xc) + 0x3c) == *b;
 }
 
+extern "C" void fn_8001B590(void*);
 extern "C" s32 fn_8001B0EC(void* param_1) {
     void* tmp;
     if (param_1 != NULL && *(s8*)((u8*)param_1 + 0x15) == 0) {
         *(s8*)((u8*)param_1 + 0x15) = 1;
         tmp = *(void**)((u8*)param_1 + 0x40);
-        if (tmp != NULL && fn_8001B9CC() == 0) {
+        if (tmp != NULL && fn_8001B9CC(tmp) == 0) {
             return 0;
         }
         if (*(void**)((u8*)param_1 + 0x34) != NULL && (s32)fn_8001D540(*(void**)(*(u8**)((u8*)param_1 + 0x34) + 4), param_1) == 0) {
             return 0;
         }
-        cTg_SingleCut((create_tag_class*)param_1);
+        fn_8001B590(param_1);
         fn_8001BFE0(*(void**)((u8*)param_1 + 0x44));
         fn_8001BEA4((u8*)param_1 + 0x18);
         if (*(void**)((u8*)param_1 + 0x34) != NULL && (s32)fn_8001D540(*(void**)(*(u8**)((u8*)param_1 + 0x34) + 8), param_1) == 0) {
@@ -902,15 +904,20 @@ extern "C" s32 fn_8001B5B0(void* tag, void* data) {
     return 1;
 }
 
-extern "C" void fn_8001B0B0(void);
-extern "C" void fn_8001B5D4(void) {
-    fn_8001B0B0();
+#pragma dont_inline on
+extern "C" BOOL fn_8001B0B0(int id) {
+    return fn_8001B054((int)fn_8001B094, &id) != 0;
 }
 
-#pragma dont_inline on
-extern "C" void fn_8001B5F4(void* p) { fn_8001B1DC(*(void**)((char*)p + 0x14)); }
+extern "C" BOOL fn_8001B5D4(int id) {
+    return fn_8001B0B0(id);
+}
+#pragma dont_inline reset
 
-extern "C" void fn_8001B618(void* p) { fn_8001B0EC(*(void**)((char*)p + 0x14)); }
+#pragma dont_inline on
+extern "C" s32 fn_8001B5F4(void* p) { return fn_8001B1DC(*(void**)((char*)p + 0x14)); }
+
+extern "C" s32 fn_8001B618(void* p) { return fn_8001B0EC(*(void**)((char*)p + 0x14)); }
 
 #pragma dont_inline reset
 extern "C" void fn_8001B494(void);
@@ -925,7 +932,7 @@ extern "C" void fn_8001B674(void* tag) {
 
 extern "C" s32 fn_8001B6AC(void* tag, int (*func)(void*)) {
     if (*(s16*)((u8*)tag + 0x18) <= 0) {
-        cTg_SingleCut__FP16create_tag_class();
+        cTg_SingleCut((create_tag_class*)tag);
         if (func(*(void**)((u8*)tag + 0xc)) == 0) {
             *(s16*)((u8*)tag + 0x18) = 1;
             cTg_Addition__FP15node_list_classP16create_tag_class(lbl_80205658, tag);
@@ -942,7 +949,11 @@ extern "C" int fn_8001B73C(void* tag, void* data) {
     return 1;
 }
 
-extern "C" u32 fn_8001B65C(void);
+#pragma dont_inline on
+extern "C" BOOL fn_8001B65C(void) {
+    return ((node_list_class*)lbl_80205658)->mSize == 0 ? TRUE : FALSE;
+}
+#pragma dont_inline reset
 extern "C" void fn_8001B760(void) {
     fn_8001B65C();
 }
@@ -985,22 +996,19 @@ extern "C" unsigned int fn_8001BBCC(int param_1) {
     return fn_8001C554((void*)fn_8001E8B4, arr);
 }
 
-extern "C" int fn_8001BC10(int param_1) {
-    int arr[1];
-    arr[0] = param_1;
-    
-    unsigned int check = (unsigned int)(param_1 + 2);
-    if (check > 1) {
-        unsigned int result = fn_8001C554((void*)&fn_8001E8B4, arr);
-        if (result != 0) {
-            return 1;
-        }
-    }
-    
-    return 0;
+extern "C" int fn_8001BC10(int id) {
+    unsigned int result;
+    if ((unsigned int)id + 2 > 1)
+        result = fn_8001C554((void*)fn_8001E8B4, &id);
+    else
+        result = 0;
+    if (result != 0)
+        return TRUE;
+    return FALSE;
 }
 
-#pragma dont_inline on
+#pragma auto_inline off
+#pragma dont_inline off
 extern "C" void* fn_8001BC68(void* param_1) {
     if (*((s8*)param_1 + 0xc) == 2) {
         if (fn_8001EB7C(param_1, 1) != 1) {
@@ -1037,12 +1045,12 @@ extern "C" s32 fn_8001BD74(void* param_1) {
     return 0;
 }
 
-extern "C" s32 fn_8001C5C8(void* param_1, u32 param_2, u16 param_3, u16 param_4);
+extern "C" s32 fn_8001C5C8(fn_8001C88C_tag*, u32, u16, u16);
 extern "C" s32 fn_8001BDC0(void* param_1) {
     u8* p = (u8*)param_1;
     u8* tag;
 
-    if (fn_8001C5C8(p + 0x18, *(u32*)(p + 0xa0), *(u16*)(p + 0xa4), *(u16*)(p + 0xa6)) == 1) {
+    if (fn_8001C5C8((fn_8001C88C_tag*)(p + 0x18), *(u32*)(p + 0xa0), *(u16*)(p + 0xa4), *(u16*)(p + 0xa6)) == 1) {
         tag = *(u8**)(*(u8**)(p + 0x2c) + 0x18);
         if (*(u32*)(*(u8**)(p + 0x2c) + 0xc) == 0 || cTg_IsUse__FP16create_tag_class(tag + 0x34) == 1) {
             if (fn_8001E958(p + 0x34, *(u16*)(p + 0xa4)) == 0) {
@@ -1074,31 +1082,67 @@ extern "C" void fn_8001BEC4(void* param_1, void* param_2) {
     fn_8001EAE8((u8*)param_1 + 0x1c, param_2);
 }
 
-extern void* lbl_802056AC[];
+// Layer layout and operations adapted from zeldaret/tww f_pc (CC0).
+struct NaviLayer {
+    node_class link;
+    u32 id;
+    node_lists_tree_class tree;
+    void* owner;
+    node_list_class cancel;
+    struct {
+        s16 creating;
+        s16 deleting;
+    } pending;
+};
+extern NaviLayer lbl_80205680;
+extern node_list_class lbl_802056AC;
 extern "C" int fn_8001EABC(void* p);
 extern "C" bool fn_8001BEE8(void* p) {
     return fn_8001EABC(p) == 1;
 }
 
-extern "C" void fn_8001BF14(void* param_1, s32 param_2, void* param_3, s32 param_4) {
-    cTg_InsertToTree((node_lists_tree_class*)((u8*)param_1 + 0x10), param_2, (create_tag_class*)param_3, param_4);
+extern "C" int fn_8001BF14(NaviLayer* layer, int list, create_tag_class* tag, int priority) {
+    return cTg_InsertToTree(&layer->tree, list, tag, priority);
 }
 
-extern "C" void fn_8001BF38(void* param_1, s32 param_2, void* param_3, s32 param_4) {
-    cTg_InsertToTree((node_lists_tree_class*)((u8*)param_1 + 0x10), param_2, (create_tag_class*)param_3, param_4);
+extern "C" int fn_8001BF38(NaviLayer* layer, int list, create_tag_class* tag) {
+    return cTg_AdditionToTree(&layer->tree, list, tag);
 }
 
 extern "C" s32 fn_8001BF5C(void* self, void* p) {
     return cTg_SingleCutFromTree__FP16create_tag_class(p);
 }
 
-extern "C" u32 fn_8001BF80(void* param_1) {
-    s32 v = *(s16*)((u8*)param_1 + 0x2a);
-    return (u32)((-v) & ~v) >> 31;
+extern "C" BOOL fn_8001BF80(void* layer) {
+    return ((NaviLayer*)layer)->pending.deleting > 0;
+}
+
+extern "C" void fn_8001BF94(void* layer) {
+    ++((NaviLayer*)layer)->pending.deleting;
+}
+
+extern "C" void fn_8001BFA4(void* layer) {
+    NaviLayer* p = (NaviLayer*)layer;
+    if (p->pending.deleting > 0)
+        --p->pending.deleting;
+}
+
+extern "C" BOOL fn_8001BFBC(void* layer) {
+    return ((NaviLayer*)layer)->pending.creating > 0;
+}
+
+extern "C" void fn_8001BFD0(void* layer) {
+    ++((NaviLayer*)layer)->pending.creating;
+}
+
+extern "C" void fn_8001BFE0(void* layer) {
+    NaviLayer* p = (NaviLayer*)layer;
+    if (p->pending.creating > 0)
+        --p->pending.creating;
 }
 
 extern "C" void* fn_8001BFF8(void) {
-    return lbl_802056AC[0];
+    return lbl_802056AC.mpHead;
 }
 
 #pragma dont_inline on
@@ -1110,12 +1154,59 @@ extern "C" void* fn_8001C010(void) {
     return lbl_802FEC20;
 }
 
-extern "C" void fn_8001EA98(void*, bool (*)(void));
-extern "C" void fn_8001C148(char* p) {
-    fn_8001EA98(p + 0x1c, (bool (*)(void))fn_8001BEE8);
+extern "C" NaviLayer* fn_8001C018(u32 id);
+
+extern "C" BOOL fn_8001EA98(void*, bool (*)(void*));
+extern "C" BOOL fn_8001C148(u8* p) {
+    return fn_8001EA98(p + 0x1c, fn_8001BEE8);
 }
 
 #pragma dont_inline reset
+
+extern s8 lbl_802FEC28;
+extern s8 lbl_802FEC30;
+extern int lbl_802FEC24;
+extern u32 lbl_802FEC2C;
+
+#pragma push
+#pragma dont_inline off
+#pragma inline_max_size(4000)
+#pragma inline_max_total_size(20000)
+#pragma inline_depth(8)
+#pragma inline_bottom_up on
+extern "C" void fn_8001C174(NaviLayer* p, void* owner, node_list_class* lists, int count) {
+    if (!lbl_802FEC28) {
+        lbl_802FEC24 = 1;
+        lbl_802FEC28 = 1;
+    }
+    if (!lbl_802FEC30) {
+        lbl_802FEC2C = 0;
+        lbl_802FEC30 = 1;
+    }
+    *p = lbl_80205680;
+    cNd_Create(&p->link, NULL);
+    p->id = lbl_802FEC2C++;
+    p->owner = owner;
+    if (lbl_802FEC24 == 1) {
+        lbl_802FEC24 = 0;
+        cLs_Create(&lbl_802056AC);
+        lbl_802FEC20 = p;
+    }
+    p->tree.mpLists = lists;
+    p->tree.mNumLists = count;
+    cTr_Create(&p->tree, p->tree.mpLists, p->tree.mNumLists);
+    cLs_Addition(&lbl_802056AC, &p->link);
+}
+
+extern "C" BOOL fn_8001C094(NaviLayer* p) {
+    if (p->tree.mpLists->mSize == 0 && p->cancel.mSize == 0) {
+        cLs_SingleCut(&p->link);
+        *p = lbl_80205680;
+        return TRUE;
+    }
+    return FALSE;
+}
+#pragma pop
 
 extern "C" void fn_8011580C(void);
 #pragma push
@@ -1172,17 +1263,7 @@ extern "C" void fn_8001C454(void* param_1, int param_2, int param_3) {
     fn_80115178((u8*)param_1 + 0x10, (void*)fn_8011580C, local);
 }
 
-extern "C" int fn_8001C490(void* param_1, int param_2, int param_3) {
-    void* temp = fn_8001C010();
-    int local[2];
-    int result;
-    fn_8001C008(param_1);
-    local[0] = param_2;
-    local[1] = param_3;
-    result = fn_80115178((u8*)param_1 + 0x10, (void*)fn_8011580C, local);
-    fn_8001C008(temp);
-    return result;
-}
+extern "C" int fn_8001C490(void* layer, int method, int data);
 
 extern "C" void* fn_801151EC(void*, void*, void*);
 extern "C" void* fn_8001C518(void* param_1, void* param_2, void* param_3) {
@@ -1207,6 +1288,38 @@ extern "C" unsigned int fn_8001C554(void* param_1, int* param_2) {
     return 0;
 }
 
+#pragma push
+#pragma dont_inline off
+#pragma inline_max_size(4000)
+#pragma inline_max_total_size(20000)
+#pragma auto_inline off
+static inline s32 queueLayerTag(fn_8001C88C_tag* tag, u32 id, u16 list, u16 priority) {
+    if (!tag->layer && id == 0xffffffff)
+        return FALSE;
+    if (id != 0xffffffff && id != 0xfffffffd && tag->layer->id != id)
+        tag->layer = fn_8001C018(id);
+
+    if (id == 0xffffffff || id == 0xfffffffd) {
+        int index = fn_8001BF38(tag->layer, list, &tag->tag);
+        if (index) {
+            tag->list = list;
+            tag->index = index - 1;
+            return TRUE;
+        }
+    } else if (fn_8001BF14(tag->layer, list, &tag->tag, priority)) {
+        tag->list = list;
+        tag->index = priority;
+        return TRUE;
+    }
+    return FALSE;
+}
+
+extern "C" s32 fn_8001C5C8(fn_8001C88C_tag* tag, u32 id, u16 list, u16 priority) {
+    return queueLayerTag(tag, id, list, priority);
+}
+#pragma auto_inline on
+#pragma inline_depth(2)
+
 extern "C" s32 fn_8001C6D0(void* param_1) {
     if (fn_8001BF5C(*(void**)((u8*)param_1 + 0x14), param_1) == 1) {
         *(u32*)((u8*)param_1 + 0x14) = 0;
@@ -1217,18 +1330,62 @@ extern "C" s32 fn_8001C6D0(void* param_1) {
     return 0;
 }
 
-extern "C" void* fn_8001C018(void*);
+extern node_list_class lbl_802B7C80;
+extern "C" s32 fn_8001C730(fn_8001C88C_tag*, u32, u16, u16);
+extern "C" s32 fn_8001E8CC(void*, s32);
+static inline u8* popPriority() {
+    create_tag_class* tag = (create_tag_class*)cTg_GetFirst(&lbl_802B7C80);
+    if (tag) {
+        u8* priority = (u8*)tag->mpTagData + 0x68;
+        fn_8001BEA4(priority + 0x14);
+        return priority;
+    }
+    return NULL;
+}
+
+extern "C" s32 fn_8001E710(void) {
+    u8* p;
+    while ((p = popPriority()) != NULL) {
+        u8* q = *(u8**)(p + 0xc);
+        u8* r = q + 0x34;
+        if (fn_8001C730((fn_8001C88C_tag*)(q + 0x18), *(u32*)(p + 0x30), *(u16*)(p + 0x34), *(u16*)(p + 0x36)) == 1) {
+            fn_8001E8CC(r, *(u16*)(p + 0x3c));
+            *(u32*)(p + 0x38) = *(u32*)(p + 0x30);
+            *(u16*)(p + 0x3c) = *(u16*)(p + 0x34);
+            *(u16*)(p + 0x3e) = *(u16*)(p + 0x36);
+        } else {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+#pragma use_lmw_stmw off
+extern "C" s32 fn_8001C730(fn_8001C88C_tag* tag, u32 id, u16 list, u16 priority) {
+    NaviLayer* layer = fn_8001C018(id);
+    if (!layer)
+        return FALSE;
+    if (fn_8001C6D0(tag) == TRUE) {
+        tag->layer = layer;
+        return queueLayerTag(tag, id, list, priority);
+    }
+    return FALSE;
+}
+#pragma use_lmw_stmw reset
+#pragma inline_depth(8)
+#pragma inline_bottom_up on
 extern "C" bool fn_8001C88C(fn_8001C88C_tag* tag, void* a, void* b) {
     *tag = lbl_802056D0;
     cTg_Create__FP16create_tag_classPv(tag, b);
-    void* r = fn_8001C018(a);
+    NaviLayer* r = fn_8001C018((u32)a);
     if (r != 0) {
-        tag->unk_0x14 = r;
+        tag->layer = r;
         return true;
     }
     return false;
 }
 
+#pragma pop
 struct node_list_class;
 void cLs_Create(node_list_class*);
 extern "C" char lbl_802B7B18[];
@@ -1258,11 +1415,11 @@ extern "C" void fn_8001C9DC(void* param_1) {
 
 extern "C" u32 fn_8001F26C(u32, s16, u32, void*, u32);
 extern "C" s32 fn_8001C9FC(void* param_1) {
-    fn_8001B9CC();
+    return fn_8001B9CC(param_1);
 }
 
-extern "C" s32 fn_8001CA1C(void*) {
-    fn_8001B5D4();
+extern "C" s32 fn_8001CA1C(int id) {
+    return fn_8001B5D4(id);
 }
 
 extern "C" void fn_8001D084(char* self, char value) {
@@ -1281,8 +1438,10 @@ extern "C" int fn_8001D08C(char* self, char* color) {
     return 1;
 }
 
+extern NaviLayer lbl_802B7BD8;
+extern node_list_class lbl_802B7C04[10];
 extern "C" void fn_8001D434(void) {
-    fn_8001C174(&lbl_802B7BD8, 0, &lbl_802B7C04, 10);
+    fn_8001C174(&lbl_802B7BD8, 0, lbl_802B7C04, 10);
     fn_8001C930();
 }
 
@@ -1337,6 +1496,15 @@ extern "C" void* fn_8001D630(void* param_1, void* param_2) {
     return (void*)1;
 }
 
+#pragma push
+#pragma dont_inline on
+extern "C" void* fn_8001D540(void* method, void* arg) {
+    if (method)
+        return ((void* (*)(void*))method)(arg);
+    return (void*)1;
+}
+#pragma pop
+
 extern "C" void fn_8001D66C(void* param_1, void* param_2) {
     fn_8001D540(*(void**)((u8*)param_1 + 0x10), param_2);
 }
@@ -1365,62 +1533,53 @@ extern "C" void* fn_8001D708(void* param_1) {
     return result;
 }
 
-extern "C" void* fn_8001D76C(void* param_1) {
-    s32 p = (s32)param_1;
-    if (p != 0) {
-        s32 result = (s32)fn_8001AC74((void*)lbl_802FEC48, *(void**)((u8*)param_1 + 0xb4));
-        if (result != 0) {
-            void* ptr = (u8*)param_1 + 0xbc;
-            s32 check = (s32)fn_8001BFBC(ptr);
-            if (check == 0) {
-                return fn_8001C518(ptr, (void*)fn_8001D76C, nullptr);
-            }
-            return param_1;
-        }
+#pragma push
+#pragma dont_inline off
+#pragma auto_inline off
+#pragma inline_max_size(500)
+extern "C" void* fn_8001D76C(void*);
+static inline void* findCreatingNode(void* node) {
+    u8* p = (u8*)node;
+    if (p && fn_8001AC74(lbl_802FEC48, *(void**)(p + 0xb4))) {
+        void* layer = p + 0xbc;
+        if (!fn_8001BFBC(layer))
+            return fn_8001C518(layer, (void*)fn_8001D76C, nullptr);
+        return node;
     }
     return nullptr;
 }
 
-extern "C" u32 fn_8001D7EC(void* param_1) {
-    if (lbl_802FBA08 != 1) {
-        return 1;
-    }
-    
-    if (param_1 == nullptr) {
-        return 0;
-    }
-    
-    void* result = fn_8001AC74((void*)lbl_802FEC48, *(void**)((u8*)param_1 + 0xb4));
-    if (result == nullptr) {
-        return 0;
-    }
-    
-    void* ptr = (u8*)param_1 + 0xbc;
-    void* check = fn_8001BFBC(ptr);
-    void* final_result;
-    if (check == nullptr) {
-        final_result = fn_8001C518(ptr, (void*)fn_8001D76C, nullptr);
-    } else {
-        final_result = param_1;
-    }
-    
-    if (final_result != nullptr) {
-        return 0;
-    }
-    return 1;
+extern "C" void* fn_8001D76C(void* node) {
+    return findCreatingNode(node);
 }
+
+extern "C" BOOL fn_8001D7EC(void* node) {
+    if ((s32)lbl_802FBA08 == 1 && findCreatingNode(node))
+        return FALSE;
+    return TRUE;
+}
+#pragma pop
 
 extern "C" void fn_8001D890(void* param_1) {
     fn_8001D5B8(*(void**)((u8*)param_1 + 0xb8), param_1);
 }
 
+extern "C" BOOL fn_8001D8B8(void* node) {
+    u8* p = (u8*)node;
+    if (!fn_8001BF80(p + 0xbc) && fn_8001D5F4(*(void**)(p + 0xb8), node) == TRUE) {
+        *(u32*)(p + 0xb4) = 0;
+        return fn_8001C094((NaviLayer*)(p + 0xbc));
+    }
+    return FALSE;
+}
+
 extern "C" void* fn_8001D91C(void* param_1) {
     if (*(s8*)((u8*)param_1 + 0xc) == 0) {
         void* r31 = *(void**)((u8*)param_1 + 0x10);
-        void* temp = fn_8001AC84((void*)lbl_802FEC48);
+        void* temp = fn_8001AC84(&lbl_802FEC48);
         *(void**)((u8*)param_1 + 0xb4) = temp;
         *(void**)((u8*)param_1 + 0xb8) = *(void**)((u8*)r31 + 0x1c);
-        fn_8001C174((void*)((u8*)param_1 + 0xbc), param_1, (void*)((u8*)param_1 + 0xe8), 0x10);
+        fn_8001C174((NaviLayer*)((u8*)param_1 + 0xbc), param_1, (node_list_class*)((u8*)param_1 + 0xe8), 0x10);
         *(u8*)((u8*)param_1 + 0x1a8) = 0;
     }
     
@@ -1429,6 +1588,13 @@ extern "C" void* fn_8001D91C(void* param_1) {
     void* result = fn_8001D630(*(void**)((u8*)param_1 + 0xb8), param_1);
     fn_8001C008(temp2);
     return result;
+}
+
+extern "C" int fn_8001D9C0(void* request) {
+    int* id = (int*)((u8*)request + 0x54);
+    if (fn_8001B0B0(*id) == TRUE)
+        return 0;
+    return fn_8001BC10(*id) == TRUE ? 2 : 3;
 }
 
 extern "C" u32 fn_8001DA1C(void* param_1) {
@@ -1527,8 +1693,8 @@ extern "C" s32 fn_8001E628(u32 param_1, s16 param_2, u32 param_3) {
 }
 
 extern "C" s32 cTg_IsUse__FP16create_tag_class(void*);
-extern "C" void fn_8001E69C(void* param_1) {
-    cTg_IsUse__FP16create_tag_class(param_1);
+extern "C" s32 fn_8001E69C(void* param_1) {
+    return cTg_IsUse__FP16create_tag_class(param_1);
 }
 
 extern "C" s32 fn_8001E6BC(void* param_1) {
@@ -1538,28 +1704,6 @@ extern "C" s32 fn_8001E6BC(void* param_1) {
     *(u32*)((u8*)param_1 + 0x30) = *(u32*)lbl_802FBA10;
     *(u16*)((u8*)param_1 + 0x34) = *(u16*)(lbl_802FBA10 + 4);
     *(u16*)((u8*)param_1 + 0x36) = *(u16*)(lbl_802FBA10 + 6);
-    return 1;
-}
-
-extern node_list_class lbl_802B7C80;
-extern "C" s32 fn_8001C730(void* param_1, u32 param_2, u16 param_3, u16 param_4);
-extern "C" s32 fn_8001E8CC(void* param_1, s32 param_2);
-extern "C" void fn_8001BEA4(void* param_1);
-extern "C" s32 fn_8001E710(void) {
-    u8* p;
-    create_tag_class* tag;
-    while ((p = (tag = (create_tag_class*)cTg_GetFirst(&lbl_802B7C80)) != NULL ? (u8*)tag->mpTagData + 0x68 : NULL) != NULL) {
-        u8* q = *(u8**)(p + 0xc);
-        u8* r = q + 0x34;
-        if (fn_8001C730(q + 0x18, *(u32*)(p + 0x30), *(u16*)(p + 0x34), *(u16*)(p + 0x36)) == 1) {
-            fn_8001E8CC(r, *(u16*)(p + 0x3c));
-            *(u32*)(p + 0x38) = *(u32*)(p + 0x30);
-            *(u16*)(p + 0x3c) = *(u16*)(p + 0x34);
-            *(u16*)(p + 0x3e) = *(u16*)(p + 0x36);
-        } else {
-            return 0;
-        }
-    }
     return 1;
 }
 
@@ -1650,8 +1794,8 @@ extern "C" void fn_8001EA5C(int param_1) {
     fn_80115178((void*)&lbl_802FB9F0, (void*)fn_8001E9E4, local);
 }
 
-extern "C" void fn_8001EA98(void* param_1, bool (*param_2)(void)) {
-    fn_80114C5C(param_1, (void*)param_2, 0);
+extern "C" BOOL fn_8001EA98(void* list, bool (*method)(void*)) {
+    return fn_80114C5C(list, (void*)method, 0);
 }
 
 extern "C" int fn_8001EABC(void* p) {
@@ -2100,4 +2244,97 @@ extern "C" void fn_80020F9C(u32* param_1) {
     *(u8*)(param_1 + 0xc) = 1;
     *(u8*)((u8*)param_1 + 0x31) = 0;
 }
+
+extern "C" void fn_8011FD18(void*, const char*, int, const char*, ...);
+extern "C" void fn_80007AB8(const char*, int, const char*, ...);
+extern char lbl_80205668[];
+extern char lbl_802FB9E0[3];
+extern char lbl_802FB9E4[2];
+extern char lbl_802FB9E8[5];
+
+#pragma push
+#pragma dont_inline off
+#pragma auto_inline off
+#pragma inline_depth(3)
+#pragma inline_max_size(4000)
+#pragma inline_max_total_size(20000)
+static inline BOOL queueDeletion(u8* p) {
+    if ((int)p[0xa] != 1 && (s32)fn_8001AD50(p) == TRUE) {
+        if (fn_8001E69C(p + 0x68) == TRUE)
+            fn_8001E6BC(p + 0x68);
+        *(void**)(p + 0x60) = *(void**)(p + 0x2c);
+        fn_8001B674(p + 0x4c);
+        fn_8001BF94(*(void**)(p + 0x2c));
+        return TRUE;
+    }
+    return FALSE;
+}
+
+extern "C" BOOL fn_8001B820(u8* p) {
+    if ((int)p[0xa] == 1)
+        return FALSE;
+    if (cTg_IsUse__FP16create_tag_class(p + 0x4c))
+        return TRUE;
+    if (fn_8001AC74(lbl_802FEC48, *(void**)(p + 0xb4))) {
+        if (!fn_8001D7EC(p))
+            return FALSE;
+        u8* layer = p + 0xbc;
+        if (!fn_8001C148(layer)) {
+            fn_8011FD18(fn_8011FD10(), lbl_80205668, 198, lbl_802FB9E0, lbl_802FB9E4);
+            fn_80007AB8(lbl_80205668, 198, lbl_802FB9E8);
+        }
+        if (!fn_8001C490(layer, (int)fn_8001B820, 0))
+            return FALSE;
+    }
+    if (queueDeletion(p) == TRUE) {
+        if (fn_8001BC10(*(int*)(p + 4)) == TRUE) {
+            if (!fn_8001BD74(p))
+                return FALSE;
+        } else if (!fn_8001B618(p)) {
+            return FALSE;
+        }
+        p[0xc] = 3;
+        return TRUE;
+    }
+    return FALSE;
+}
+
+#pragma pop
+
+#pragma push
+#pragma dont_inline off
+#pragma inline_max_size(500)
+static inline int visitLayer(void* layer, int method, int data) {
+    int filter[2];
+    filter[0] = method;
+    filter[1] = data;
+    return fn_80115178(&((NaviLayer*)layer)->tree, (void*)fn_8011580C, filter);
+}
+
+extern "C" int fn_8001C490(void* layer, int method, int data) {
+    void* previous = fn_8001C010();
+    fn_8001C008(layer);
+    int result = visitLayer(layer, method, data);
+    fn_8001C008(previous);
+    return result;
+}
+
+static inline NaviLayer* findLayer(u32 id) {
+    NaviLayer* layer = (NaviLayer*)lbl_802056AC.mpHead;
+    while (layer) {
+        if (layer->id == id)
+            return layer;
+        layer = (NaviLayer*)layer->link.mpNextNode;
+    }
+    return NULL;
+}
+
+extern "C" NaviLayer* fn_8001C018(u32 id) {
+    if (id == 0 || id == ((NaviLayer*)lbl_802056AC.mpHead)->id)
+        return (NaviLayer*)lbl_802056AC.mpHead;
+    if (id == 0xfffffffd || id == ((NaviLayer*)lbl_802FEC20)->id)
+        return (NaviLayer*)lbl_802FEC20;
+    return findLayer(id);
+}
+#pragma pop
 

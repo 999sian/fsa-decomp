@@ -21,8 +21,14 @@ typedef enum VoiceInput {
     INPUT_COUNT
 } VoiceInput;
 
+typedef struct CTRL_SOURCE {
+    /* 0x00 */ u8 controller;
+    /* 0x01 */ u8 flags;
+    /* 0x04 */ u32 scale;
+} CTRL_SOURCE;
+
 typedef struct CTRL_DEST {
-    /* 0x00 */ u8 sources[4][8];
+    /* 0x00 */ CTRL_SOURCE sources[4];
     /* 0x20 */ u16 value;
     /* 0x22 */ u8 sourceCount;
 } CTRL_DEST; // Size: 0x24

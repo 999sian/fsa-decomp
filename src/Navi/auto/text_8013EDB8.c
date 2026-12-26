@@ -15,9 +15,9 @@ extern "C" void fn_8013F620(s32, s32);
 extern "C" void OSInitAlarm(void);
 extern "C" void OSInitThreadQueue(void* queue);
 extern "C" void OSRegisterResetFunction(void* info);
-extern "C" void fn_801D1360(void);
-extern "C" void fn_801D134C(u32 v);
-extern "C" s32 fn_801D1314(void);
+extern "C" void DSPInit(void);
+extern "C" void DSPSendMailToDSP(u32 v);
+extern "C" u32 DSPCheckMailToDSP(void);
 extern "C" void fn_801404EC(void);
 extern "C" void fn_8013EDB8(s32 idx);
 extern "C" s32 fn_80140520(s32 idx);
@@ -68,7 +68,7 @@ void fn_8013EE0C(void)
         q += 0x40;
     } while (i < 4);
     OSInitAlarm();
-    fn_801D1360();
+    DSPInit();
     lbl_802FF388 = 0;
     OSRegisterResetFunction(lbl_80293868);
 }
@@ -387,10 +387,10 @@ extern "C" void fn_80140748(u8* param_1) {
         idx = -1;
     }
     b = lbl_802C6A80 + (idx << 8);
-    fn_801D134C(0xabba0000);
-    while (fn_801D1314() != 0) {}
-    fn_801D134C(*(u32*)(b + 0xf8));
-    while (fn_801D1314() != 0) {}
+    DSPSendMailToDSP(0xabba0000);
+    while (DSPCheckMailToDSP() != 0) {}
+    DSPSendMailToDSP(*(u32*)(b + 0xf8));
+    while (DSPCheckMailToDSP() != 0) {}
 }
 
 extern "C" void fn_80140824(u8* p)

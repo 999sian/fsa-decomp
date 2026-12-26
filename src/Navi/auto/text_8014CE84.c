@@ -6,7 +6,6 @@ extern "C" void fn_8014D2B4(void* self);
 extern "C" void fn_8014CE84(u8* self)
 {
     u32 done;
-    u64 flags;
     if (*(s32*)(self + 0x4c) == 1) {
         if (self[0x68] != 0 && *(u32*)(self + 0x54) != 0) {
             *(u32*)(self + 0x38) = *(u32*)(self + 0x60);
@@ -18,8 +17,7 @@ extern "C" void fn_8014CE84(u8* self)
             done = 0;
         }
         if (!done) {
-            flags = *(u64*)(self + 0x114);
-            if ((flags & 0x40000ULL) != 0) {
+            if ((*(u64*)(self + 0x114) & 0x40000ULL) != 0) {
                 fn_8014D2B4(self);
             }
         }

@@ -3,12 +3,9 @@
 
 #include "types.h"
 
-extern "C" BOOL fn_80157FB8(void);
-extern "C" BOOL fn_80157FB8();
-BOOL fn_80157FB8(void);
-#pragma optimization_level 0
-BOOL fn_80147700(void)
+extern "C" int fn_80157FB8(u8 studio, u8* input);
+
+extern "C" int fn_80147700(u8 studio, u8* input)
 {
-    return fn_80157FB8();
+    return fn_80157FB8(studio, input);
 }
-#pragma optimization_level reset
