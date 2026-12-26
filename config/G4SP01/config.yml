@@ -16,3 +16,24 @@ detect_strings: true
 write_asm: true
 symbols_known: false
 fill_gaps: true
+extract:
+  - { symbol: DSPInitCode, header: OSAudioSystem/DSPInitCode.inc, header_type: raw }
+  - { symbol: CardData, header: CARDUnlock/CardData.inc, header_type: raw }
+  - { symbol: ucode, header: GBAKey/ucode.inc, header_type: raw }
+  - { symbol: sAsciiTable__14JUTDirectPrint, header: JUTDirectPrint/sAsciiTable.inc, header_type: raw }
+  - { symbol: sFontData__14JUTDirectPrint, binary: JUTDirectPrint/sFontData.bin }
+  - { symbol: sFontData2__14JUTDirectPrint, binary: JUTDirectPrint/sFontData2.bin }
+  - { symbol: DSPADPCM_FILTER__6JASDsp, header: JASDSPInterface/DSPADPCM_FILTER.inc, header_type: raw }
+  - { symbol: DSPRES_FILTER__6JASDsp, binary: JASDSPInterface/DSPRES_FILTER.bin }
+  - { symbol: lbl_8046AF00, binary: Game/8046AF00.bin }
+  - { symbol: lbl_8046AFE0, binary: Game/8046AFE0.bin }
+  - { symbol: lbl_8046B010, binary: Game/8046B010.bin }
+  - { symbol: lbl_8046B040, binary: Game/8046B040.bin }
+  - { symbol: lbl_8046B070, binary: Game/8046B070.bin }
+  - { symbol: lbl_8046BB48, binary: Game/8046BB48.bin }
+  - { symbol: lbl_8046BB78, binary: Game/8046BB78.bin }
+  - { symbol: lbl_8046BBA8, binary: Game/8046BBA8.bin }
+  - { symbol: lbl_8046BBD8, binary: Game/8046BBD8.bin }
+  - { symbol: lbl_8046BC38, binary: Game/8046BC38.bin }
+  - { symbol: lbl_8046BC98, binary: Game/8046BC98.bin }
+  - { symbol: lbl_8046BCA8, binary: Game/8046BCA8.bin }

@@ -13,3 +13,6 @@ detect_strings: true
 write_asm: true
 symbols_known: false
 fill_gaps: true
+extract:
+  - { symbol: DSPInitCode, header: OSAudioSystem/DSPInitCode.inc, header_type: raw }
+  - { symbol: lbl_8029DCC0, header: CARDUnlock/CardData.inc, header_type: raw }

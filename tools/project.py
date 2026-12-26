@@ -163,6 +163,7 @@ class ProjectConfig:
         self.build_rels: bool = True  # Build REL files
         self.check_sha_path: Optional[Path] = None  # Path to version.sha1
         self.config_path: Optional[Path] = None  # Path to config.yml
+        self.split_outputs: List[Path] = []  # Additional files produced by dol split
         self.generate_map: bool = False  # Generate map file(s)
         self.asflags: Optional[List[str]] = None  # Assembler flags
         self.ldflags: Optional[List[str]] = None  # Linker flags
@@ -830,7 +831,7 @@ def generate_build_ninja(
     def write_custom_step(
         step: str,
         prev_step: Optional[str] = None,
-        extra_inputs: Optional[List[str]] = None,
+        extra_inputs: Optional[List[Union[str, Path]]] = None,
     ) -> None:
         implicit: List[Union[str, Path]] = []
         if config.custom_build_steps and step in config.custom_build_steps:
@@ -868,7 +869,7 @@ def generate_build_ninja(
     pch_out_names = [
         get_pch_out_name(config, pch) for pch in config.precompiled_headers or []
     ]
-    write_custom_step("pre-compile", extra_inputs=pch_out_names)
+    write_custom_step("pre-compile", extra_inputs=[*pch_out_names, *config.split_outputs])
 
     ###
     # Source files
@@ -1082,6 +1083,7 @@ def generate_build_ninja(
                     rule="decompctx",
                     inputs=src_path,
                     implicit=decompctx,
+                    order_only="pre-compile",
                     variables={
                         "includes": includes,
                         "excludes": excludes,
@@ -1497,11 +1499,11 @@ def generate_build_ninja(
         command=f"{dtk} dol split $in $out_dir",
         description="SPLIT $in",
         depfile="$out_dir/dep",
-        deps="gcc",
+        restat=True,  # DTK preserves timestamps of unchanged extracts.
     )
     n.build(
         inputs=config.config_path,
-        outputs=build_config_path,
+        outputs=[build_config_path, *config.split_outputs],
         rule="split",
         implicit=dtk,
         variables={"out_dir": build_path},

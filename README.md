@@ -64,7 +64,7 @@ See [`docs/versions/README.md`](docs/versions/README.md#navi-trackers-g4sj01_nt)
 
 ## Building
 
-This repository contains no game assets or retail binaries. You need a legally acquired copy of the corresponding release.
+Supply your own legally acquired disc. The build extracts firmware, font and audio tables into the local build directory. Do not distribute those files or the linked executable.
 
 ### Prerequisites
 
@@ -148,9 +148,9 @@ We gratefully acknowledge source code, structures, and headers adapted from the 
 - **[Animal Crossing Decompilation](https://github.com/ACreTeam/ac-decomp)** (`ACreTeam/ac-decomp`):
   GBA joybus communications (`GBAKey.c`, `GBAGetProcessStatus`).
 - **[EverydaySimpleDev / FSA-Decomp](https://github.com/EverydaySimpleDev/FSA-Decomp)**:
-  Initial actor research and game code exploration (reused under CC0 with permission).
+  Actor research and game code adaptations. See the [permission record](docs/esd/README.md).
 
-*Canonical file-level attributions for all imported source code are tracked in [`NOTICE`](NOTICE).*
+See [NOTICE](NOTICE) for attribution and file-specific terms. CC0 applies only to rights the contributors can dedicate. Retain the original notices.
 
 ### Community Research & Tooling
 

@@ -169,6 +169,47 @@ config.wibo_tag = "1.0.3"
 # Project
 config.config_path = Path("config") / config.version / "config.yml"
 config.check_sha_path = Path("config") / config.version / "build.sha1"
+
+# DTK extracts these symbols from the hash-checked DOL. Its raw headers
+# contain bytes; keep the word arrays typed by formatting their binary extracts.
+generated = config.out_path() / "include"
+# Match MWCC's absolute depfile paths so Ninja rebuilds consumers in the same pass.
+header_dir = generated.absolute()
+byte_tables = ["OSAudioSystem/DSPInitCode", "CARDUnlock/CardData"]
+if config.version != "G4SJ01_NT":
+    byte_tables += ["GBAKey/ucode", "JUTDirectPrint/sAsciiTable", "JASDSPInterface/DSPADPCM_FILTER"]
+    word_tables = ["JUTDirectPrint/sFontData", "JUTDirectPrint/sFontData2", "JASDSPInterface/DSPRES_FILTER"]
+    converter = config.tools_dir / "bin2u32.py"
+    config.custom_build_rules = [
+        {"name": "bin2u32", "command": f"$python {converter} $options $in $out", "description": "TABLE $out"}
+    ]
+    config.custom_build_steps = {"pre-compile": []}
+    for table in word_tables:
+        binary = config.out_path() / "bin" / f"{table}.bin"
+        config.split_outputs.append(binary)
+        config.custom_build_steps["pre-compile"].append({
+            "rule": "bin2u32",
+            "inputs": binary,
+            "implicit": converter,
+            "outputs": header_dir / f"{table}.inc",
+        })
+    # Player data pools span consecutive symbols and end partway through the last.
+    for table, options, symbols in (
+        ("fireTablePrefix", "--bytes --prefix 400", ["8046AF00", "8046AFE0", "8046B010", "8046B040", "8046B070"]),
+        ("liftDataPrefix", "--prefix 384", ["8046BB48", "8046BB78", "8046BBA8", "8046BBD8",
+                                             "8046BC38", "8046BC98", "8046BCA8"]),
+    ):
+        parts = [config.out_path() / "bin" / "Game" / f"{symbol}.bin" for symbol in symbols]
+        config.split_outputs.extend(parts)
+        config.custom_build_steps["pre-compile"].append({
+            "rule": "bin2u32",
+            "inputs": parts,
+            "implicit": converter,
+            "variables": {"options": options},
+            "outputs": header_dir / "Game" / f"{table}.inc",
+        })
+config.split_outputs.extend(header_dir / f"{table}.inc" for table in byte_tables)
+
 config.asflags = [
     "-mgekko",
     "--strip-local-absolute",
@@ -271,7 +312,7 @@ cflags_jsystem = [
     "-multibyte",
     "-i include",
     "-i libs/PowerPC_EABI_Support/include",
-    f"-i build/{config.version}/include",
+    f"-i {generated}",
     f"-DBUILD_VERSION={version_num}",
     f"-DVERSION_{config.version}",
     "-lang=c++",
@@ -324,7 +365,7 @@ cflags_sdk_base = [
     "-multibyte",
     "-i include/sdk",
     "-i include/sdk/stl",
-    f"-i build/{config.version}/include",
+    f"-i {generated}",
     f"-DVERSION_{config.version}",
 ]
 
