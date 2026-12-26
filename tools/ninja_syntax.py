@@ -11,6 +11,11 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+#
+# Modified version of Ninja's misc/ninja_syntax.py: the dtk-template
+# variant already handled pathlib paths when imported on 2026-09-25.
+# FSA changed only this notice on 2026-12-26. See NOTICE and
+# LICENSES/Apache-2.0.txt.
 
 """Python module for generating .ninja files.
 

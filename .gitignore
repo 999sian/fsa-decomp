@@ -37,7 +37,20 @@ compile_commands.json
 # Local disc images and downloads
 *.iso
 *.rvz
+*.gcm
+*.ciso
+*.gcz
+*.wbfs
+*.wad
+*.bfn
+*.arc
+*.szs
+*.dsp
+*.bin
+*.raw
+*.sav
 *.zip
+*.7z
 
 # Local state
 JASPoolSinit.d
@@ -49,3 +62,15 @@ docs/versions/function_map.csv
 
 # local tool state (report, index, twins)
 .decomp-wtf/
+.decomp/
+.omp/
+*.body
+*.ctx.c
+*.ctx.cpp
+*.log
+*.pkl
+strings_by_addr.tsv
+strings_useful.tsv
+
+# auto-generated per-function stubs (regenerable from the split)
+src/auto/

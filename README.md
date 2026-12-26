@@ -9,7 +9,7 @@ A matching decompilation of **The Legend of Zelda: Four Swords Adventures** (Gam
 
 The goal of this project is to produce readable, idiomatic C/C++ source code that compiles with the original Metrowerks compiler and links to a `main.dol` binary that is **byte-for-byte identical** to the retail release.
 
-> **Note**: This repository contains **no copyrighted game assets or retail binaries**. An existing, legally acquired copy of the game is required to extract original files and build the target executable.
+> Supply your own legally acquired disc. The build extracts firmware, font and audio tables into the local build directory. Do not distribute those files or the linked executable.
 
 ---
 
@@ -129,9 +129,9 @@ We gratefully acknowledge source code, structures, and headers adapted from the 
 - **[Animal Crossing Decompilation](https://github.com/ACreTeam/ac-decomp)** (`ACreTeam/ac-decomp`):
   GBA joybus communications (`GBAKey.c`, `GBAGetProcessStatus`).
 - **[EverydaySimpleDev / FSA-Decomp](https://github.com/EverydaySimpleDev/FSA-Decomp)**:
-  Initial actor research and game code exploration (reused under CC0 with permission).
+  Actor research and game code adaptations. See the [permission record](docs/esd/README.md).
 
-*Canonical file-level attributions for all imported source code are tracked in [`NOTICE`](NOTICE).*
+See [NOTICE](NOTICE) for attribution and file-specific terms. CC0 applies only to rights the contributors can dedicate. Retain the original notices.
 
 ### Community Research & Tooling
 

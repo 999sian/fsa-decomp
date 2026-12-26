@@ -169,6 +169,32 @@ config.wibo_tag = "1.0.3"
 # Project
 config.config_path = Path("config") / config.version / "config.yml"
 config.check_sha_path = Path("config") / config.version / "build.sha1"
+
+# DTK extracts these symbols from the hash-checked DOL. Its raw headers
+# contain bytes; keep the word arrays typed by formatting their binary extracts.
+generated = config.out_path() / "include"
+# Match MWCC's absolute depfile paths so Ninja rebuilds consumers in the same pass.
+header_dir = generated.absolute()
+byte_tables = ["OSAudioSystem/DSPInitCode", "CARDUnlock/CardData"]
+if config.version != "G4SJ01_NT":
+    byte_tables += ["GBAKey/ucode", "JUTDirectPrint/sAsciiTable", "JASDSPInterface/DSPADPCM_FILTER"]
+    word_tables = ["JUTDirectPrint/sFontData", "JUTDirectPrint/sFontData2", "JASDSPInterface/DSPRES_FILTER"]
+    converter = config.tools_dir / "bin2u32.py"
+    config.custom_build_rules = [
+        {"name": "bin2u32", "command": f"$python {converter} $in $out", "description": "U32 $out"}
+    ]
+    config.custom_build_steps = {"pre-compile": []}
+    for table in word_tables:
+        binary = config.out_path() / "bin" / f"{table}.bin"
+        config.split_outputs.append(binary)
+        config.custom_build_steps["pre-compile"].append({
+            "rule": "bin2u32",
+            "inputs": binary,
+            "implicit": converter,
+            "outputs": header_dir / f"{table}.inc",
+        })
+config.split_outputs.extend(header_dir / f"{table}.inc" for table in byte_tables)
+
 config.asflags = [
     "-mgekko",
     "--strip-local-absolute",
@@ -271,7 +297,7 @@ cflags_jsystem = [
     "-multibyte",
     "-i include",
     "-i libs/PowerPC_EABI_Support/include",
-    f"-i build/{config.version}/include",
+    f"-i {generated}",
     f"-DBUILD_VERSION={version_num}",
     f"-DVERSION_{config.version}",
     "-lang=c++",
@@ -324,7 +350,7 @@ cflags_sdk_base = [
     "-multibyte",
     "-i include/sdk",
     "-i include/sdk/stl",
-    f"-i build/{config.version}/include",
+    f"-i {generated}",
     f"-DVERSION_{config.version}",
 ]
 
