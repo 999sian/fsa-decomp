@@ -68,6 +68,9 @@ docs/versions/function_map.csv
 *.ctx.c
 *.ctx.cpp
 *.log
+*.pkl
+strings_by_addr.tsv
+strings_useful.tsv
 
 # auto-generated per-function stubs (regenerable from the split)
 src/auto/

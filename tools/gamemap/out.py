@@ -45,11 +45,11 @@ LIB=[
 out=[]
 for s,e,sub,tu,ev in LIB:
     n=bisect.bisect_left(addrs,e)-bisect.bisect_left(addrs,s)
-    out.append(['%08X'%s,'%08X'%e,'%X'%(e-s),n,sub,tu,'',ev,''])
+    out.append(['%08X'%s,'%08X'%e,'%X'%(e-s),n,sub,tu,'',ev])
 for r in rows:
     ev=r['reason']+('; ends with __sinit '+' '.join('%08X'%x for x in r['sinit']) if r['sinit'] else '')
     tu='actor '+'/'.join(r['ids']) if r['ids'] else ''
-    out.append(['%08X'%r['start'],'%08X'%r['end'],'%X'%(r['end']-r['start']),r['nf'],'game',tu,' '.join(r['ids']),ev,' || '.join(x.replace('\n','\\n') for x in r['strings'])])
+    out.append(['%08X'%r['start'],'%08X'%r['end'],'%X'%(r['end']-r['start']),r['nf'],'game',tu,' '.join(r['ids']),ev])
 with open(W+'/../tu_boundaries.csv','w',newline='') as f:
-    w=csv.writer(f); w.writerow(['start','end','size','n_funcs','subsystem','tu_guess','actor_ids','evidence','sample_strings']); w.writerows(out)
+    w=csv.writer(f); w.writerow(['start','end','size','n_funcs','subsystem','tu_guess','actor_ids','evidence']); w.writerows(out)
 print(len(out))

@@ -181,7 +181,7 @@ if config.version != "G4SJ01_NT":
     word_tables = ["JUTDirectPrint/sFontData", "JUTDirectPrint/sFontData2", "JASDSPInterface/DSPRES_FILTER"]
     converter = config.tools_dir / "bin2u32.py"
     config.custom_build_rules = [
-        {"name": "bin2u32", "command": f"$python {converter} $in $out", "description": "U32 $out"}
+        {"name": "bin2u32", "command": f"$python {converter} $options $in $out", "description": "TABLE $out"}
     ]
     config.custom_build_steps = {"pre-compile": []}
     for table in word_tables:
@@ -192,6 +192,21 @@ if config.version != "G4SJ01_NT":
             "inputs": binary,
             "implicit": converter,
             "outputs": header_dir / f"{table}.inc",
+        })
+    # Player data pools span consecutive symbols and end partway through the last.
+    for table, options, symbols in (
+        ("fireTablePrefixTail", "--bytes --prefix 176", ["8046AFE0", "8046B010", "8046B040", "8046B070"]),
+        ("liftDataPrefix", "--prefix 384", ["8046BB48", "8046BB78", "8046BBA8", "8046BBD8",
+                                             "8046BC38", "8046BC98", "8046BCA8"]),
+    ):
+        parts = [config.out_path() / "bin" / "Game" / f"{symbol}.bin" for symbol in symbols]
+        config.split_outputs.extend(parts)
+        config.custom_build_steps["pre-compile"].append({
+            "rule": "bin2u32",
+            "inputs": parts,
+            "implicit": converter,
+            "variables": {"options": options},
+            "outputs": header_dir / "Game" / f"{table}.inc",
         })
 config.split_outputs.extend(header_dir / f"{table}.inc" for table in byte_tables)
 
@@ -2240,7 +2255,7 @@ if config.version == "G4SJ01_NT":
             Object(NonMatching, "Navi/auto/text_801655BC.c"),
             Object(NonMatching, "Navi/auto/text_80165600.c"),
             Object(NonMatching, "Navi/auto/text_801663E0.c"),
-            Object(NonMatching, "Navi/auto/text_80166424.c"),
+            Object(NonMatching, "Navi/auto/text_80166424.c", mw_version="GC/2.6"),
             Object(NonMatching, "Navi/auto/text_80178E64.c"),
             Object(NonMatching, "Navi/auto/text_80178E80.c"),
             Object(NonMatching, "regions/G4SJ01_NT/8018EFA8/text_80178E80.c", source="Navi/auto/text_80178E80.c"),

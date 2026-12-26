@@ -1,6 +1,7 @@
 
 
 #include "types.h"
+#include "JSystem/J2D/J2DMatBlock.h"
 
 struct Link_80167A94 {
     Link_80167A94* next;
@@ -43,10 +44,6 @@ struct Owner_80174620 {
 extern const Rec_80174620 lbl_8020225C;
 
 struct RGB8_8017261C { u8 r, g, b; };
-struct Color4_8017261C { u8 r, g, b, a; };
-struct Entry_8017261C { u8 pad[0x16]; Color4_8017261C colors[1]; };
-struct E1_8017261C { u8 a; RGB8_8017261C c; };
-struct S1_8017261C { u8 pad[0x15]; E1_8017261C e[1]; };
 
 struct VObj_80174F08 {
     virtual void vf0();
@@ -2080,535 +2077,174 @@ extern "C" u8 fn_8017247C(int param_1)
     return *(u8*)(param_1 + 4);
 }
 
-extern "C" u32 fn_801725D8(void) { return 0x54563136; }
-
-extern "C" u32 fn_801725E4(void) { return 0x10; }
-
-extern "C" void fn_801725EC(u8* p, s32 i, u16 v) { ((u16*)(p + 4))[i] = v; }
-
-extern "C" u16 fn_801725FC(u8* p, s32 i) {
-    return ((u16*)(p + 4))[i];
-}
-
-extern "C" void fn_8017260C(void* param_1, s16 param_2)
+static inline void setTevSwapMode(J2DTevStage& stage, const J2DTevSwapModeInfo& info)
 {
-	*(s16*)((u8*)param_1 + 0x14) = param_2;
-}
-
-extern "C" unsigned short fn_80172614(int param_1) {
-    return *(unsigned short*)(param_1 + 0x14);
-}
-
-extern "C" void fn_8017261C(u8* p1, s32 p2, u8* p3) {
-    u8* p = p1 + (p2 << 2);
-    u8 a = p3[0];
-    p[0x16] = a;
-    p[0x17] = p3[1];
-    p[0x18] = p3[2];
-}
-
-extern "C" s32 fn_80172640(s32 p, s32 i) {
-    return p + i * 4 + 0x16;
-}
-
-extern "C" int fn_80172680(int param_1, int param_2) {
-    return param_1 + param_2 * 8 + 0x56;
-}
-
-extern "C" void fn_801726D4(int param_1, int param_2, unsigned char param_3) {
-    param_1 = param_1 + param_2;
-    *(unsigned char*)(param_1 + 0x108) = param_3;
-}
-
-extern "C" unsigned char fn_801726E0(int param_1, int param_2) {
-    return ((unsigned char*)param_2 + param_1)[0x108];
-}
-
-extern "C" void fn_801726EC(unsigned char* p, int i, unsigned char v) { p += i; p[0x118] = v; }
-
-extern "C" void fn_80172704(u8* param_1, u8 param_2) {
-    *(u8*)(param_1 + 0x76) = param_2;
-}
-
-extern "C" u8 fn_8017270C(u8* param_1) {
-    return *(u8*)(param_1 + 0x76);
-}
-
-extern "C" int fn_801727AC(int param_1, int param_2) {
-    return param_1 + param_2 + 0x128;
-}
-
-extern "C" s32 fn_801727D0(s32 p, s32 i) {
-    return p + i * 4 + 0x12c;
-}
-
-extern "C" void fn_801727E4(void* self, int a, int b) {
-    struct Obj {
-        virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
-        virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
-        virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
-        virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
-        virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
-        virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
-        virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27();
-        virtual void v28();
-        virtual void vf7C(int, int, int);
-    };
-    ((Obj*)self)->vf7C(a, b, 0);
-}
-
-extern "C" u32 fn_80172854(u8* param_1) {
-    return *(u32*)(param_1 + 0x1ac);
-}
-
-extern "C" void fn_8017285C(u8* param_1, u8 param_2) {
-    param_1[0x1b0] &= param_2;
-}
-
-extern "C" int fn_80172884(void) {
-    return 8;
-}
-
-extern "C" void fn_8017288C(u8* p, s32 i, u16 v) { ((u16*)(p + 4))[i] = v; }
-
-extern "C" u16 fn_8017289C(u8* p, s32 i) {
-    return ((u16*)(p + 4))[i];
-}
-
-extern "C" void fn_801728AC(void* param_1, s16 param_2)
-{
-	*(s16*)((u8*)param_1 + 0x14) = param_2;
-}
-
-extern "C" unsigned short fn_801728B4(int param_1) {
-    return *(unsigned short*)(param_1 + 0x14);
-}
-
-extern "C" s32 fn_801728E0(s32 p, s32 i) {
-    return p + i * 4 + 0x16;
-}
-
-extern "C" void fn_80172974(u8* p, s32 i, u8 v) {
-    p[i + 0xa8] = v;
-}
-
-extern "C" u8 fn_80172980(u8* p, s32 i) {
-    return p[i + 0xa8];
-}
-
-extern "C" void fn_8017298C(u8* p, s32 i, u8 v) {
-    p[i + 0xb0] = v;
-}
-
-extern "C" unsigned char fn_80172998(int param_1, int param_2) {
-    return ((unsigned char*)(param_1 + 0xb0))[param_2];
-}
-
-extern "C" void fn_801729A4(int param_1, unsigned char param_2) {
-    *(unsigned char*)(param_1 + 0x56) = param_2;
-}
-
-extern "C" unsigned char fn_801729AC(int param_1) {
-    return *(unsigned char*)(param_1 + 0x56);
-}
-
-extern "C" void fn_801729B4(u8* p, s32 i, u8* src) {
-    u8* d = p + i * 8;
-    d[0x58] = src[1];
-    d[0x59] = src[2];
-    d[0x5a] = src[3];
-    d[0x5c] = src[5];
-    d[0x5d] = src[6];
-    d[0x5e] = src[7];
-}
-
-extern "C" s32 fn_801729F0(s32 p, s32 i) {
-    return p + i * 8 + 0x57;
-}
-
-extern "C" void fn_80172A04(u8* p, s32 i, s8* src) {
-    p += i * 8;
-    u8 a = src[0];
-    p[0x5e] = (p[0x5e] & ~0xC) | ((u8)src[1] << 2);
-    p[0x5e] = (p[0x5e] & ~0x3) | a;
-}
-
-extern "C" void fn_80172A3C(u8* p1, s32 p2, u8* p3) {
-    p1[p2 + 0xb8] = *p3;
-}
-
-extern "C" s32 fn_80172A4C(s32 p1, s32 p2) {
-    return p1 + p2 + 0xb8;
-}
-
-extern "C" void fn_80172A5C(u8* p1, s32 p2, u32* p3) {
-    ((u32*)(p1 + 0xbc))[p2] = *p3;
-}
-
-extern "C" s32 fn_80172A70(s32 p, s32 i)
-{
-    return p + i * 4 + 0xbc;
-}
-
-extern "C" void fn_80172A84(void* self, int a, int b) {
-    struct Obj {
-        virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
-        virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
-        virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
-        virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
-        virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
-        virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
-        virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27();
-        virtual void v28();
-        virtual void vf7C(int, int, int);
-    };
-    ((Obj*)self)->vf7C(a, b, 0);
-}
-
-extern "C" u32 fn_80172AF4(u8* p) {
-    return *(u32*)(p + 0x11c);
-}
-
-extern "C" s32 fn_80172B18(void) {
-    return 0x54564234;
-}
-
-extern "C" int fn_80172B24(void) {
-    return 4;
-}
-
-extern "C" void fn_80172B2C(u8* p, s32 i, u16 v) { ((u16*)(p + 4))[i] = v; }
-
-extern "C" u16 fn_80172B3C(u8* p, s32 i) {
-    return ((u16*)(p + 4))[i];
-}
-
-extern "C" void fn_80172B4C(u8* p, u16 v) { *(u16*)(p + 0xc) = v; }
-
-extern "C" u16 fn_80172B54(u8* p) { return *(u16*)(p + 0xc); }
-
-extern "C" s32 fn_80172B80(s32 p, s32 i)
-{
-    return p + i * 4 + 0xe;
-}
-
-extern "C" void fn_80172B94(u8* self, s32 idx, s16* src) {
-    s16* p = (s16*)(self + (idx << 3));
-    p[0xf] = src[0];
-    p[0x10] = src[1];
-    p[0x11] = src[2];
-    p[0x12] = src[3];
-}
-
-extern "C" s32 fn_80172BC0(s32 param_1, s32 param_2) {
-    return param_1 + param_2 * 8 + 0x1e;
-}
-
-extern "C" s32 fn_80172C00(s32 param_1, s32 param_2) {
-    return param_1 + param_2 * 4 + 0x60;
-}
-
-extern "C" void fn_80172C2C(u8* param_1, u32 param_2, u8 param_3) {
-    (param_1 + param_2)[0x74] = param_3;
-}
-
-extern "C" u8 fn_80172C38(u8* param_1, u32 param_2) {
-    return (param_1 + param_2)[0x74];
-}
-
-extern "C" void fn_80172C44(u8* self, u8 v) {
-    *(u8*)(self + 0x3e) = v;
-}
-
-extern "C" u8 fn_80172C4C(u8* self) {
-    return *(u8*)(self + 0x3e);
-}
-
-extern "C" void fn_80172C54(s32 param_1, s32 param_2, u8* param_3) {
-    u8 uVar1;
-    u8 uVar2;
-    param_1 = param_1 + param_2 * 8;
-    uVar1 = param_3[2];
-    *(u8*)(param_1 + 0x40) = param_3[1];
-    uVar2 = param_3[3];
-    *(u8*)(param_1 + 0x41) = uVar1;
-    uVar1 = param_3[5];
-    *(u8*)(param_1 + 0x42) = uVar2;
-    uVar2 = param_3[6];
-    *(u8*)(param_1 + 0x44) = uVar1;
-    uVar1 = param_3[7];
-    *(u8*)(param_1 + 0x45) = uVar2;
-    *(u8*)(param_1 + 0x46) = uVar1;
-}
-
-extern "C" s32 fn_80172C90(s32 param_1, s32 param_2) {
-    return param_1 + param_2 * 8 + 0x3f;
-}
-
-extern "C" void fn_80172CA4(u8* param_1, s32 param_2, u8* param_3) {
-    u8* p = param_1 + param_2 * 8;
-    u32 b = param_3[1] & 0xff;
-    u8 a = param_3[0];
-    u8 x = p[0x46];
-    p[0x46] = (x & ~0x0c) | (b << 2);
-    x = p[0x46];
-    p[0x46] = (x & ~3) | a;
-}
-
-extern "C" void fn_80172CDC(u8* p, s32 i, u8* src) {
-    p[i + 0x78] = *src;
-}
-
-extern "C" s32 fn_80172CEC(s32 p, s32 i) {
-    return p + i + 0x78;
-}
-
-extern "C" void fn_80172CFC(u8* p1, int p2, u32* p3) { ((u32*)(p1 + 0x7c))[p2] = *p3; }
-
-extern "C" s32 fn_80172D10(s32 p, s32 i) {
-    return p + i * 4 + 0x7c;
-}
-
-extern "C" void fn_80172D24(void* self, int a, int b) {
-    struct Obj {
-        virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
-        virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
-        virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
-        virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
-        virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
-        virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
-        virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27();
-        virtual void v28();
-        virtual void vf7C(int, int, int);
-    };
-    ((Obj*)self)->vf7C(a, b, 0);
-}
-
-extern "C" s32 fn_80172D94(u8* p) { return *(s32*)(p + 0xac); }
-
-extern "C" u32 fn_80172DBC(void) { return 0x54564232; }
-
-extern "C" int fn_80172DC8(void) {
-    return 2;
-}
-
-extern "C" void fn_80172DD0(u8* p, s32 i, u16 v) { ((u16*)(p + 4))[i] = v; }
-
-extern "C" u16 fn_80172DE0(u8* p, s32 i) {
-    return ((u16*)(p + 4))[i];
-}
-
-extern "C" void fn_80172DF0(u8* p, u16 v) { *(u16*)(p + 8) = v; }
-
-extern "C" u16 fn_80172DF8(u8* p) { return *(u16*)(p + 8); }
-
-extern "C" u8* fn_80172E24(u8* p, s32 i) { return p + i * 4 + 10; }
-
-extern "C" u8 fn_80172EC4(u8* p, s32 i) { return *(p + i + 0x54); }
-
-extern "C" void fn_80172ED0(u8* p, s32 i, u8 v) { *(p + i + 0x56) = v; }
-
-extern "C" u8 fn_80172EDC(u8* p, s32 i) { return *(p + i + 0x56); }
-
-extern "C" void fn_80172EE8(u8* p, u8 v) {
-    p[0x32] = v;
-}
-
-extern "C" u8 fn_80172EF0(u8* p)
-{
-    return p[0x32];
-}
-
-extern "C" void fn_80172EF8(s32 param_1, s32 param_2, u8* param_3) {
-    u8 a;
-    u8 b;
-    param_1 = param_1 + param_2 * 8;
-    a = param_3[2];
-    *(u8*)(param_1 + 0x34) = param_3[1];
-    b = param_3[3];
-    *(u8*)(param_1 + 0x35) = a;
-    a = param_3[5];
-    *(u8*)(param_1 + 0x36) = b;
-    b = param_3[6];
-    *(u8*)(param_1 + 0x38) = a;
-    a = param_3[7];
-    *(u8*)(param_1 + 0x39) = b;
-    *(u8*)(param_1 + 0x3a) = a;
-}
-
-extern "C" s32 fn_80172F34(s32 p, s32 i)
-{
-    return p + i * 8 + 0x33;
-}
-
-extern "C" void fn_80172F48(s32 param_1, s32 param_2, u8* param_3) {
-    s32 p = param_1 + param_2 * 8;
-    u8 a = param_3[1];
-    u8 b = param_3[0];
-    *(u8*)(p + 0x3a) = (*(u8*)(p + 0x3a) & ~0x0C) | (a << 2);
-    *(u8*)(p + 0x3a) = (*(u8*)(p + 0x3a) & ~3) | b;
-}
-
-extern "C" void fn_80172F80(u8* p, s32 i, u8* src) {
-    p[i + 0x58] = *src;
-}
-
-extern "C" s32 fn_80172F90(s32 p, s32 i) {
-    return p + i + 0x58;
-}
-
-extern "C" void fn_80172FA0(u8* p, s32 i, u32* src)
-{
-	((u32*)(p + 0x5c))[i] = *src;
-}
-
-extern "C" s32 fn_80172FB4(s32 p, s32 i)
-{
-	return p + i * 4 + 0x5c;
-}
-
-extern "C" void fn_80172FC8(void* self, int a, int b) {
-    struct Obj {
-        virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
-        virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
-        virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
-        virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
-        virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
-        virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
-        virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27();
-        virtual void v28();
-        virtual void vf7C(int, int, int);
-    };
-    ((Obj*)self)->vf7C(a, b, 0);
-}
-
-extern "C" u32 fn_80172FF8(int param_1, u32 param_2) {
-    if (param_2 >= 2) {
-        return 0;
-    }
-    u32* p = (u32*)(param_1 + param_2 * 4);
-    return p[0x64 / 4];
-}
-
-extern "C" u32 fn_80173018(int param_1, u32 param_2) {
-    if (param_2 >= 2) {
-        return 0;
-    }
-    u8* p = (u8*)param_1 + param_2 * 4;
-    return *(u32*)(p + 0x6c);
-}
-
-extern "C" u32 fn_80173038(u8* p) { return *(u32*)(p + 0x74); }
-
-extern "C" void fn_80173040(void* param_1, u8 param_2) {
-    u8 val = *(u8*)((u8*)param_1 + 0x78);
-    val &= param_2;
-    *(u8*)((u8*)param_1 + 0x78) = val;
-}
-
-extern "C" unsigned int fn_80173060(void) {
-    return 0x54564231;
-}
-
-extern "C" BOOL fn_8017306C(void)
-{
-    return TRUE;
-}
-
-extern "C" void fn_80173074(u8* p, s32 i, u16 v) { ((u16*)(p + 4))[i] = v; }
-
-extern "C" u16 fn_80173084(u8* p, s32 i) {
-    return ((u16*)(p + 4))[i];
-}
-
-extern "C" void fn_80173094(u8* p, u16 v) { *(u16*)(p + 6) = v; }
-
-extern "C" u16 fn_8017309C(u8* p) { return *(u16*)(p + 6); }
-
-extern "C" void fn_801730A4(int param_1, int param_2, u8* param_3) {
-    u8 uVar0 = param_3[0];
-    u8* p = (u8*)(param_1 + param_2 * 4);
-    p[8] = uVar0;
-    p[9] = param_3[1];
-    p[10] = param_3[2];
-}
-
-extern "C" s32 fn_801730C8(s32 p, s32 i)
-{
-	return p + i * 4 + 8;
-}
-
-extern "C" void fn_801730DC(u8* p, s32 i, s16* src)
-{
-	s16 v0;
-	s16 v1;
-	s16 v2;
-	s16 v3;
-	s16* q;
-
-	v0 = src[0];
-	q = (s16*)(p + i * 8);
-	v1 = src[1];
-	q[6] = v0;
-	v2 = src[2];
-	q[7] = v1;
-	v3 = src[3];
-	q[8] = v2;
-	q[9] = v3;
-}
-
-extern "C" u8* fn_80173108(u8* p, s32 i)
-{
-    return p + i * 8 + 0xc;
-}
-
-extern "C" void fn_8017311C(u8* p, s32 i, u8* src)
-{
-    u8* dst = p + i * 4;
-    dst[0x34] = src[0];
-    dst[0x35] = src[1];
-    dst[0x36] = src[2];
-    dst[0x37] = src[3];
-}
-
-extern "C" void fn_8017318C(void)
-{
-}
-
-extern "C" BOOL fn_80173190(void)
-{
-    return TRUE;
-}
-
-extern "C" void fn_80173268(void* self, int a, int b) {
-    struct Obj {
-        virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
-        virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
-        virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
-        virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
-        virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
-        virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
-        virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27();
-        virtual void v28();
-        virtual void vf7C(int, int, int);
-    };
-    ((Obj*)self)->vf7C(a, b, 0);
-}
-
-extern "C" u32 fn_801732D8(void* param_1) {
-    return *(u32*)((u8*)param_1 + 0x58);
-}
-
-extern "C" void fn_801732E0(void* param_1, u8 param_2) {
-    u8 val = *(u8*)((u8*)param_1 + 0x5c);
-    val &= param_2;
-    *(u8*)((u8*)param_1 + 0x5c) = val;
-}
-
-extern "C" void fn_801732F0(void* param_1) {
-    u8 val = *(u8*)((u8*)param_1 + 0x5c);
-    val &= 0x7f;
-    *(u8*)((u8*)param_1 + 0x5c) = val;
+    // NT masks the texture selector to a byte before shifting it.
+    stage.setTexSel((u8)info.mTexSel);
+    stage.setRasSel(info.mRasSel);
+}
+
+// NT's J2DTevBlock virtual methods still have provisional names in this unit.
+extern "C" {
+u32 fn_801725D8() { return JBT_Tev16; }
+u32 fn_801725E4() { return 16; }
+void fn_801725EC(J2DTevBlock16* p, u32 i, u16 texNo) { p->mTexIndices[i] = texNo; }
+u16 fn_801725FC(const J2DTevBlock16* p, u32 i) { return p->mTexIndices[i]; }
+void fn_8017260C(J2DTevBlock16* p, u16 fontNo) { p->mFontNo = fontNo; }
+u16 fn_80172614(const J2DTevBlock16* p) { return p->mFontNo; }
+void fn_8017261C(J2DTevBlock16* p, u32 i, J2DTevOrder order) { p->mOrders[i] = order; }
+J2DTevOrder* fn_80172640(J2DTevBlock16* p, u32 i) { return p->mOrders + i; }
+void fn_80172654(J2DTevBlock16* p, u32 i, J2DGXColorS10 color) { p->mColors[i] = color; }
+J2DGXColorS10* fn_80172680(J2DTevBlock16* p, u32 i) { return p->mColors + i; }
+void fn_80172694(J2DTevBlock16* p, u32 i, JUtility::TColor color) { p->mKColors[i] = color; }
+JUtility::TColor* fn_801726C0(J2DTevBlock16* p, u32 i) { return p->mKColors + i; }
+void fn_801726D4(J2DTevBlock16* p, u32 i, u8 sel) { p->mKColorSels[i] = sel; }
+u8 fn_801726E0(J2DTevBlock16* p, u32 i) { return p->mKColorSels[i]; }
+void fn_801726EC(J2DTevBlock16* p, u32 i, u8 sel) { p->mKAlphaSels[i] = sel; }
+u8 fn_801726F8(J2DTevBlock16* p, u32 i) { return p->mKAlphaSels[i]; }
+void fn_80172704(J2DTevBlock16* p, u8 count) { p->J2DTevBlock16::setTevStageNum(count); }
+u8 fn_8017270C(const J2DTevBlock16* p) { return p->J2DTevBlock16::getTevStageNum(); }
+void fn_80172714(J2DTevBlock16* p, u32 i, J2DTevStage stage) { p->mStages[i] = stage; }
+J2DTevStage* fn_80172750(J2DTevBlock16* p, u32 i) { return p->mStages + i; }
+void fn_80172764(J2DTevBlock16* p, u32 i, J2DTevSwapModeInfo info) { setTevSwapMode(p->mStages[i], info); }
+void fn_8017279C(J2DTevBlock16* p, u32 i, J2DTevSwapModeTable table) { p->mSwapModeTables[i] = table; }
+J2DTevSwapModeTable* fn_801727AC(J2DTevBlock16* p, u32 i) { return p->mSwapModeTables + i; }
+void fn_801727BC(J2DTevBlock16* p, u32 i, J2DIndTevStage stage) { p->mIndStages[i] = stage; }
+J2DIndTevStage* fn_801727D0(J2DTevBlock16* p, u32 i) { return p->mIndStages + i; }
+bool fn_801727E4(J2DTevBlock16* p, u32 i, const ResTIMG* image) { return p->insertTexture(i, image, nullptr); }
+JUTTexture* fn_80172814(J2DTevBlock16* p, u32 i) { return p->J2DTevBlock16::getTexture(i); }
+JUTPalette* fn_80172834(J2DTevBlock16* p, u32 i) { return p->J2DTevBlock16::getPalette(i); }
+JUTFont* fn_80172854(J2DTevBlock16* p) { return p->mFont; }
+void fn_8017285C(J2DTevBlock16* p, u8 mask) { p->mUndeleteFlag &= mask; }
+void fn_8017286C(J2DTevBlock16* p) { p->J2DTevBlock16::setFontUndeleteFlag(); }
+
+u32 fn_80172878() { return JBT_Tev8; }
+u32 fn_80172884() { return 8; }
+void fn_8017288C(J2DTevBlock8* p, u32 i, u16 texNo) { p->mTexIndices[i] = texNo; }
+u16 fn_8017289C(const J2DTevBlock8* p, u32 i) { return p->mTexIndices[i]; }
+void fn_801728AC(J2DTevBlock8* p, u16 fontNo) { p->mFontNo = fontNo; }
+u16 fn_801728B4(const J2DTevBlock8* p) { return p->mFontNo; }
+void fn_801728BC(J2DTevBlock8* p, u32 i, J2DTevOrder order) { p->mOrders[i] = order; }
+J2DTevOrder* fn_801728E0(J2DTevBlock8* p, u32 i) { return p->mOrders + i; }
+void fn_801728F4(J2DTevBlock8* p, u32 i, J2DGXColorS10 color) { p->mColors[i] = color; }
+J2DGXColorS10* fn_80172920(J2DTevBlock8* p, u32 i) { return p->mColors + i; }
+void fn_80172934(J2DTevBlock8* p, u32 i, JUtility::TColor color) { p->mKColors[i] = color; }
+JUtility::TColor* fn_80172960(J2DTevBlock8* p, u32 i) { return p->mKColors + i; }
+void fn_80172974(J2DTevBlock8* p, u32 i, u8 sel) { p->mKColorSels[i] = sel; }
+u8 fn_80172980(J2DTevBlock8* p, u32 i) { return p->mKColorSels[i]; }
+void fn_8017298C(J2DTevBlock8* p, u32 i, u8 sel) { p->mKAlphaSels[i] = sel; }
+u8 fn_80172998(J2DTevBlock8* p, u32 i) { return p->mKAlphaSels[i]; }
+void fn_801729A4(J2DTevBlock8* p, u8 count) { p->J2DTevBlock8::setTevStageNum(count); }
+u8 fn_801729AC(const J2DTevBlock8* p) { return p->J2DTevBlock8::getTevStageNum(); }
+void fn_801729B4(J2DTevBlock8* p, u32 i, J2DTevStage stage) { p->mStages[i] = stage; }
+J2DTevStage* fn_801729F0(J2DTevBlock8* p, u32 i) { return p->mStages + i; }
+void fn_80172A04(J2DTevBlock8* p, u32 i, J2DTevSwapModeInfo info) { setTevSwapMode(p->mStages[i], info); }
+void fn_80172A3C(J2DTevBlock8* p, u32 i, J2DTevSwapModeTable table) { p->mSwapModeTables[i] = table; }
+J2DTevSwapModeTable* fn_80172A4C(J2DTevBlock8* p, u32 i) { return p->mSwapModeTables + i; }
+void fn_80172A5C(J2DTevBlock8* p, u32 i, J2DIndTevStage stage) { p->mIndStages[i] = stage; }
+J2DIndTevStage* fn_80172A70(J2DTevBlock8* p, u32 i) { return p->mIndStages + i; }
+bool fn_80172A84(J2DTevBlock8* p, u32 i, const ResTIMG* image) { return p->insertTexture(i, image, nullptr); }
+JUTTexture* fn_80172AB4(J2DTevBlock8* p, u32 i) { return p->J2DTevBlock8::getTexture(i); }
+JUTPalette* fn_80172AD4(J2DTevBlock8* p, u32 i) { return p->J2DTevBlock8::getPalette(i); }
+JUTFont* fn_80172AF4(J2DTevBlock8* p) { return p->mFont; }
+void fn_80172AFC(J2DTevBlock8* p, u8 mask) { p->mUndeleteFlag &= mask; }
+void fn_80172B0C(J2DTevBlock8* p) { p->J2DTevBlock8::setFontUndeleteFlag(); }
+
+u32 fn_80172B18() { return JBT_Tev4; }
+u32 fn_80172B24() { return 4; }
+void fn_80172B2C(J2DTevBlock4* p, u32 i, u16 texNo) { p->mTexIndices[i] = texNo; }
+u16 fn_80172B3C(const J2DTevBlock4* p, u32 i) { return p->mTexIndices[i]; }
+void fn_80172B4C(J2DTevBlock4* p, u16 fontNo) { p->mFontNo = fontNo; }
+u16 fn_80172B54(const J2DTevBlock4* p) { return p->mFontNo; }
+void fn_80172B5C(J2DTevBlock4* p, u32 i, J2DTevOrder order) { p->mOrders[i] = order; }
+J2DTevOrder* fn_80172B80(J2DTevBlock4* p, u32 i) { return p->mOrders + i; }
+void fn_80172B94(J2DTevBlock4* p, u32 i, J2DGXColorS10 color) { p->mColors[i] = color; }
+J2DGXColorS10* fn_80172BC0(J2DTevBlock4* p, u32 i) { return p->mColors + i; }
+void fn_80172BD4(J2DTevBlock4* p, u32 i, JUtility::TColor color) { p->mKColors[i] = color; }
+JUtility::TColor* fn_80172C00(J2DTevBlock4* p, u32 i) { return p->mKColors + i; }
+void fn_80172C14(J2DTevBlock4* p, u32 i, u8 sel) { p->mKColorSels[i] = sel; }
+u8 fn_80172C20(J2DTevBlock4* p, u32 i) { return p->mKColorSels[i]; }
+void fn_80172C2C(J2DTevBlock4* p, u32 i, u8 sel) { p->mKAlphaSels[i] = sel; }
+u8 fn_80172C38(J2DTevBlock4* p, u32 i) { return p->mKAlphaSels[i]; }
+void fn_80172C44(J2DTevBlock4* p, u8 count) { p->J2DTevBlock4::setTevStageNum(count); }
+u8 fn_80172C4C(const J2DTevBlock4* p) { return p->J2DTevBlock4::getTevStageNum(); }
+void fn_80172C54(J2DTevBlock4* p, u32 i, J2DTevStage stage) { p->mStages[i] = stage; }
+J2DTevStage* fn_80172C90(J2DTevBlock4* p, u32 i) { return p->mStages + i; }
+void fn_80172CA4(J2DTevBlock4* p, u32 i, J2DTevSwapModeInfo info) { setTevSwapMode(p->mStages[i], info); }
+void fn_80172CDC(J2DTevBlock4* p, u32 i, J2DTevSwapModeTable table) { p->mSwapModeTables[i] = table; }
+J2DTevSwapModeTable* fn_80172CEC(J2DTevBlock4* p, u32 i) { return p->mSwapModeTables + i; }
+void fn_80172CFC(J2DTevBlock4* p, u32 i, J2DIndTevStage stage) { p->mIndStages[i] = stage; }
+J2DIndTevStage* fn_80172D10(J2DTevBlock4* p, u32 i) { return p->mIndStages + i; }
+bool fn_80172D24(J2DTevBlock4* p, u32 i, const ResTIMG* image) { return p->insertTexture(i, image, nullptr); }
+JUTTexture* fn_80172D54(J2DTevBlock4* p, u32 i) { return p->J2DTevBlock4::getTexture(i); }
+JUTPalette* fn_80172D74(J2DTevBlock4* p, u32 i) { return p->J2DTevBlock4::getPalette(i); }
+JUTFont* fn_80172D94(J2DTevBlock4* p) { return p->mFont; }
+void fn_80172D9C(J2DTevBlock4* p, u8 mask) { p->mUndeleteFlag &= mask; }
+void fn_80172DAC(J2DTevBlock4* p) { p->J2DTevBlock4::setFontUndeleteFlag(); }
+
+u32 fn_80172DBC() { return JBT_Tev2; }
+u32 fn_80172DC8() { return 2; }
+void fn_80172DD0(J2DTevBlock2* p, u32 i, u16 texNo) { p->mTexIndices[i] = texNo; }
+u16 fn_80172DE0(const J2DTevBlock2* p, u32 i) { return p->mTexIndices[i]; }
+void fn_80172DF0(J2DTevBlock2* p, u16 fontNo) { p->mFontNo = fontNo; }
+u16 fn_80172DF8(const J2DTevBlock2* p) { return p->mFontNo; }
+void fn_80172E00(J2DTevBlock2* p, u32 i, J2DTevOrder order) { p->mOrders[i] = order; }
+J2DTevOrder* fn_80172E24(J2DTevBlock2* p, u32 i) { return p->mOrders + i; }
+void fn_80172E38(J2DTevBlock2* p, u32 i, J2DGXColorS10 color) { p->mColors[i] = color; }
+J2DGXColorS10* fn_80172E64(J2DTevBlock2* p, u32 i) { return p->mColors + i; }
+void fn_80172E78(J2DTevBlock2* p, u32 i, JUtility::TColor color) { p->mKColors[i] = color; }
+JUtility::TColor* fn_80172EA4(J2DTevBlock2* p, u32 i) { return p->mKColors + i; }
+void fn_80172EB8(J2DTevBlock2* p, u32 i, u8 sel) { p->mKColorSels[i] = sel; }
+u8 fn_80172EC4(J2DTevBlock2* p, u32 i) { return p->mKColorSels[i]; }
+void fn_80172ED0(J2DTevBlock2* p, u32 i, u8 sel) { p->mKAlphaSels[i] = sel; }
+u8 fn_80172EDC(J2DTevBlock2* p, u32 i) { return p->mKAlphaSels[i]; }
+void fn_80172EE8(J2DTevBlock2* p, u8 count) { p->J2DTevBlock2::setTevStageNum(count); }
+u8 fn_80172EF0(const J2DTevBlock2* p) { return p->J2DTevBlock2::getTevStageNum(); }
+void fn_80172EF8(J2DTevBlock2* p, u32 i, J2DTevStage stage) { p->mStages[i] = stage; }
+J2DTevStage* fn_80172F34(J2DTevBlock2* p, u32 i) { return p->mStages + i; }
+void fn_80172F48(J2DTevBlock2* p, u32 i, J2DTevSwapModeInfo info) { setTevSwapMode(p->mStages[i], info); }
+void fn_80172F80(J2DTevBlock2* p, u32 i, J2DTevSwapModeTable table) { p->mSwapModeTables[i] = table; }
+J2DTevSwapModeTable* fn_80172F90(J2DTevBlock2* p, u32 i) { return p->mSwapModeTables + i; }
+void fn_80172FA0(J2DTevBlock2* p, u32 i, J2DIndTevStage stage) { p->mIndStages[i] = stage; }
+J2DIndTevStage* fn_80172FB4(J2DTevBlock2* p, u32 i) { return p->mIndStages + i; }
+bool fn_80172FC8(J2DTevBlock2* p, u32 i, const ResTIMG* image) { return p->insertTexture(i, image, nullptr); }
+JUTTexture* fn_80172FF8(J2DTevBlock2* p, u32 i) { return p->J2DTevBlock2::getTexture(i); }
+JUTPalette* fn_80173018(J2DTevBlock2* p, u32 i) { return p->J2DTevBlock2::getPalette(i); }
+JUTFont* fn_80173038(J2DTevBlock2* p) { return p->mFont; }
+void fn_80173040(J2DTevBlock2* p, u8 mask) { p->mUndeleteFlag &= mask; }
+void fn_80173050(J2DTevBlock2* p) { p->J2DTevBlock2::setFontUndeleteFlag(); }
+
+u32 fn_80173060() { return JBT_Tev1; }
+u32 fn_8017306C() { return 1; }
+void fn_80173074(J2DTevBlock1* p, u32 i, u16 texNo) { p->mTexIndices[i] = texNo; }
+u16 fn_80173084(const J2DTevBlock1* p, u32 i) { return p->mTexIndices[i]; }
+void fn_80173094(J2DTevBlock1* p, u16 fontNo) { p->mFontNo = fontNo; }
+u16 fn_8017309C(const J2DTevBlock1* p) { return p->mFontNo; }
+void fn_801730A4(J2DTevBlock1* p, u32 i, J2DTevOrder order) { p->mOrders[i] = order; }
+J2DTevOrder* fn_801730C8(J2DTevBlock1* p, u32 i) { return p->mOrders + i; }
+void fn_801730DC(J2DTevBlock1* p, u32 i, J2DGXColorS10 color) { p->mColors[i] = color; }
+J2DGXColorS10* fn_80173108(J2DTevBlock1* p, u32 i) { return p->mColors + i; }
+void fn_8017311C(J2DTevBlock1* p, u32 i, JUtility::TColor color) { p->mKColors[i] = color; }
+JUtility::TColor* fn_80173148(J2DTevBlock1* p, u32 i) { return p->mKColors + i; }
+void fn_8017315C(J2DTevBlock1* p, u32 i, u8 sel) { p->mKColorSels[i] = sel; }
+u8 fn_80173168(J2DTevBlock1* p, u32 i) { return p->mKColorSels[i]; }
+void fn_80173174(J2DTevBlock1* p, u32 i, u8 sel) { p->mKAlphaSels[i] = sel; }
+u8 fn_80173180(J2DTevBlock1* p, u32 i) { return p->mKAlphaSels[i]; }
+void fn_8017318C(J2DTevBlock1* p, u8 count) { p->J2DTevBlock1::setTevStageNum(count); }
+u8 fn_80173190(const J2DTevBlock1* p) { return p->J2DTevBlock1::getTevStageNum(); }
+void fn_80173198(J2DTevBlock1* p, u32 i, J2DTevStage stage) { p->mStages[i] = stage; }
+J2DTevStage* fn_801731D4(J2DTevBlock1* p, u32 i) { return p->mStages + i; }
+void fn_801731E8(J2DTevBlock1* p, u32 i, J2DTevSwapModeInfo info) { setTevSwapMode(p->mStages[i], info); }
+void fn_80173220(J2DTevBlock1* p, u32 i, J2DTevSwapModeTable table) { p->mSwapModeTables[i] = table; }
+J2DTevSwapModeTable* fn_80173230(J2DTevBlock1* p, u32 i) { return p->mSwapModeTables + i; }
+void fn_80173240(J2DTevBlock1* p, u32 i, J2DIndTevStage stage) { p->mIndStages[i] = stage; }
+J2DIndTevStage* fn_80173254(J2DTevBlock1* p, u32 i) { return p->mIndStages + i; }
+bool fn_80173268(J2DTevBlock1* p, u32 i, const ResTIMG* image) { return p->insertTexture(i, image, nullptr); }
+JUTTexture* fn_80173298(J2DTevBlock1* p, u32 i) { return p->J2DTevBlock1::getTexture(i); }
+JUTPalette* fn_801732B8(J2DTevBlock1* p, u32 i) { return p->J2DTevBlock1::getPalette(i); }
+JUTFont* fn_801732D8(J2DTevBlock1* p) { return p->mFont; }
+void fn_801732E0(J2DTevBlock1* p, u8 mask) { p->mUndeleteFlag &= mask; }
+void fn_801732F0(J2DTevBlock1* p) { p->J2DTevBlock1::setFontUndeleteFlag(); }
 }
 
 extern "C" void fn_80173300(void)

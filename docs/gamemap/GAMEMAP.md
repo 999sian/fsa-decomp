@@ -6,7 +6,7 @@ Machine-readable outputs in this directory:
 
 | file | contents |
 |---|---|
-| `tu_boundaries.csv` | 572 rows: 37 library ranges (JAudio2/SDK/MSL/TRK/Runtime/JSystem) plus 535 inferred game TUs (start, end, size, #funcs, actor IDs, evidence, sample strings) |
+| `tu_boundaries.csv` | 572 rows: 37 library ranges (JAudio2/SDK/MSL/TRK/Runtime/JSystem) plus 535 inferred game TUs (start, end, size, #funcs, actor IDs, evidence). Raw string samples stay local. |
 | `actors.csv` | 355 factory entries: 4CC ID, alloc size, ctor, parent ctor, vtable, overridden vslots, method range, owning TU |
 | `strings_by_addr.tsv` | every NUL-terminated string in the data sections (9821) with the functions that reference it |
 | `strings_useful.tsv` | 4657 of those filtered to readable text, tagged format / source_file / asset_path / sdk_version / other |

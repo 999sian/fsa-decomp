@@ -18,7 +18,7 @@ The US, Japanese and European builds share one source tree. A change can improve
 | [USA (Rev 0)](docs/versions/G4SE01.md) | **86.23%** | 97.87% | 611,868 | 246 | Verified | 2026-12-26 |
 | [Japan](docs/versions/G4SJ01.md) | **80.88%** | 96.12% | 849,668 | 449 | Verified | 2026-12-26 |
 | [Europe](docs/versions/G4SP01.md) | **80.07%** | 95.66% | 906,852 | 503 | Verified | 2026-12-26 |
-| [Navi Trackers (Japan)](docs/versions/G4SJ01_NT.md) | **20.25%** | 56.73% | 1,609,464 | 3,514 | Verified | 2026-12-26 |
+| [Navi Trackers (Japan)](docs/versions/G4SJ01_NT.md) | **20.34%** | 57.52% | 1,607,480 | 3,450 | Verified | 2026-12-26 |
 
 ≥ marks a lower bound and ≤ an upper bound. Partial comparisons include unmeasured functions in the totals. Unverified means the snapshot has no recorded build verification.
 <!-- TARGETS_END -->
