@@ -1,5 +1,6 @@
 // Functions imported from EverydaySimpleDev/FSA-Decomp (CC0).
 // TU 801AFB38-801B0A00 (EGOL). Remaining functions are not yet decompiled.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "Game/ItemBase.h"
@@ -29,7 +30,7 @@ struct EgolRandom {
         return out.f - 1.0f;
     }
 };
-struct EgolGame { u8 pad[0xb4]; EgolRandom rnd; };
+struct EgolGame { u8 pad[GAME_RNG_SEED]; EgolRandom rnd; };
 extern EgolGame* lbl_8053AAF8;
 
 struct EgolResMgr {
@@ -60,7 +61,7 @@ extern "C" void fn_801AFB98(char* this_) {
     mtx[1][3] = 0.0f;
     mtx[2][3] = 0.0f;
     rec.w18 = mtx;
-    void* res = ((EgolResMgr*)*(void**)((char*)lbl_8053AAF8 + 0xa4))->getRes('TIMG', lbl_804A34F8[*(s32*)(this_ + 0x250)]);
+    void* res = ((EgolResMgr*)*(void**)((char*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('TIMG', lbl_804A34F8[*(s32*)(this_ + 0x250)]);
     Actor_DrawTexture(this_, res, &rec, 3, 0.0f, -9.0f, 0.0f);
 }
 

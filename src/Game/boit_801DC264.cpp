@@ -1,5 +1,6 @@
 // Game TU 801DC264-801DCC98 (BOIT). Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
 // Only functions that re-verify byte-exact are included; the rest remain asm.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JGeometry.h"
 extern "C" bool IsGbaRoom(s32 id);
@@ -62,7 +63,7 @@ extern void* lbl_804A4808[];
 extern void* lbl_8049CC34[];
 extern "C" void* fn_801D0F40(void* this_);
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_802D79E8(void* mgr, s32 id, s32 a, f32 x, f32 y);
+extern "C" void AreaManager_ShakeRoom(void* mgr, s32 id, s32 a, f32 x, f32 y);
 extern "C" void fn_80134DE4(void* game, s32 a, s32 b);
 extern void* lbl_8053AAF8;
 extern "C" void Actor_PlaySound(void* this_, s32 p1, s32 p2);
@@ -85,7 +86,7 @@ extern "C" void fn_801DC7D0(u8* this_) {
     case 0:
         break;
     case 1:
-        fn_802D79E8(GetAreaManager(), *(s32*)(this_ + 0x4), 0, lbl_8053F360, lbl_8053F364);
+        AreaManager_ShakeRoom(GetAreaManager(), *(s32*)(this_ + 0x4), 0, lbl_8053F360, lbl_8053F364);
         fn_80134DE4(lbl_8053AAF8, 1, 0);
         if (*(s32*)(this_ + 0x24c) >= 60) {
             Actor_PlaySound(this_, 0x40055, 0);
@@ -195,7 +196,7 @@ struct BoitRandom {
         return out.f - lbl_8053F340;
     }
 };
-struct BoitGame { u8 pad[0xb4]; BoitRandom rnd; };
+struct BoitGame { u8 pad[GAME_RNG_SEED]; BoitRandom rnd; };
 
 struct BoitRupy {
     u8 pad[0x3c];

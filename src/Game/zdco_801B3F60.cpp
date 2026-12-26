@@ -65,7 +65,7 @@ extern char* lbl_8053AB10;
 extern void* lbl_8053AAF8;
 extern "C" void* GetAreaManager();
 extern "C" void fn_802D8050(void*, s32, s32, s32);
-extern "C" void fn_802D79E8(void*, s32, s32, f32, f32);
+extern "C" void AreaManager_ShakeRoom(void*, s32, s32, f32, f32);
 extern "C" void fn_8022FEB8(f32*, s32, s32, s32, s32);
 extern "C" void fn_8022FE80(s32, s32, s32, s32, s32);
 extern "C" s32 Talk_GetRequestingPlayer(s32);
@@ -286,14 +286,14 @@ activate:
     }
     case 8:
         if (*(s32*)(p + 0x234) != 0) {
-            fn_802D79E8(GetAreaManager(), *(s32*)(p + 0x4), 0, lbl_8053EA04, 0.0f);
+            AreaManager_ShakeRoom(GetAreaManager(), *(s32*)(p + 0x4), 0, lbl_8053EA04, 0.0f);
             fn_801F0D20(p, 0x50);
             if (*(s32*)(p + 0x234) == 1) {
                 ((Actor*)p)->v10(0xff, 1);
             }
         } else if (!(u8)((Actor*)p)->v11()) {
             s32 i;
-            fn_802D79E8(GetAreaManager(), *(s32*)(p + 0x4), 0, lbl_8053EA04, 0.0f);
+            AreaManager_ShakeRoom(GetAreaManager(), *(s32*)(p + 0x4), 0, lbl_8053EA04, 0.0f);
             fn_801F0D20(p, 0x50);
             fn_801F6884(GetActorPool());
             n = *(s32*)(p + 0x254);
@@ -323,7 +323,7 @@ activate:
             c2[0x284] = 1;
             *(f32*)(c2 + 0x28c) = lbl_8053E9F8;
         }
-        fn_802D79E8(GetAreaManager(), *(s32*)(p + 0x4), 0, lbl_8053EA04, 0.0f);
+        AreaManager_ShakeRoom(GetAreaManager(), *(s32*)(p + 0x4), 0, lbl_8053EA04, 0.0f);
         fn_801F0D20(p, 0x50);
         if (*(s32*)(p + 0x234) != 0) break;
         {

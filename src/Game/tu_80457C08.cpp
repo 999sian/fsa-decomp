@@ -4,7 +4,7 @@ extern "C" void fn_8045787C(void*, int);
 #pragma optimization_level 4
 #pragma optimize_for_size on
 extern "C" void fn_80457C08(char* p, int v) {
-    return fn_8045787C(p - 0x18, v);
+    fn_8045787C(p - 0x18, v);
 }
 #pragma optimize_for_size reset
 #pragma optimization_level reset

@@ -478,13 +478,13 @@ void makeTexCoordTable()
 {
     u32 i = 0;
     u8* table = j3dTexCoordTable;
-    const u8 texMtx[] = {
-        GX_TEXMTX0, GX_TEXMTX1, GX_TEXMTX2, GX_TEXMTX3, GX_TEXMTX4, GX_TEXMTX5, GX_TEXMTX6, GX_TEXMTX7, GX_TEXMTX8, GX_TEXMTX9, GX_IDENTITY,
-    };
     u32 idx;
     int j;
     int k;
     u32 iOffset = 0;
+    const u8 texMtx[] = {
+        GX_TEXMTX0, GX_TEXMTX1, GX_TEXMTX2, GX_TEXMTX3, GX_TEXMTX4, GX_TEXMTX5, GX_TEXMTX6, GX_TEXMTX7, GX_TEXMTX8, GX_TEXMTX9, GX_IDENTITY,
+    };
     for (; i < 11; i++, iOffset += 231) {
         for (j = 0; j < 21u; j++) {
             for (k = 0; k < 11; k++) {
@@ -532,12 +532,14 @@ void makeZModeTable()
 	u32 iOffset;
 	for (; i < 2; i++) {
 		iOffset = i * 16;
-		for (j = 0; j < 8; j++) {
+		j = 0;
+		for (; j < 8; j++) {
 			u32 jOffset = j << 1;
 			for (u32 k = 0; k < 2; k++) {
-				((u8 (*)[3])j3dZModeTable)[iOffset + jOffset + k][0] = i;
-				((u8 (*)[3])j3dZModeTable)[iOffset + jOffset + k][1] = j;
-				((u8 (*)[3])j3dZModeTable)[iOffset + jOffset + k][2] = k;
+				int idx = iOffset + jOffset + k;
+				((u8 (*)[3])j3dZModeTable)[idx][0]     = i;
+				((u8 (*)[3])j3dZModeTable)[idx][1] = j;
+				((u8 (*)[3])j3dZModeTable)[idx][2] = k;
 			}
 		}
 	}

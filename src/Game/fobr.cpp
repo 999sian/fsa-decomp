@@ -1,5 +1,6 @@
 // TU 0x8020b354-0x8020c0a8 (actor FOBR).
 // Function bodies from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
 struct JMathSinCos { f32 first; f32 second; };
@@ -166,7 +167,7 @@ extern "C" void fn_8020B558(u8* this_) {
                 Actor_DrawShadow(*(s32*)(this_ + 4), (f32*)(this_ + 0xc), &args, 7, lbl_8046A384, iVar6, 0);
             }
             if (*(s32*)(this_ + 4) < 8) {
-                FobrResMgr* m = (FobrResMgr*)*(void**)((u8*)lbl_8053AAF8 + 0xa4);
+                FobrResMgr* m = (FobrResMgr*)*(void**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
                 void* name = (void*)m->load(0x534F4220, lbl_8046A384);
                 fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), (f32*)(this_ + 0xc), name, iVar6, &args, lbl_8053F9B8, lbl_8053F9B8);
             }

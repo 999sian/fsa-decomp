@@ -74,7 +74,28 @@ struct ActorGroup {
 	bool isDone() { return (u32)countFlagged() >= (u32)goal; }
 };
 
-extern "C" void fn_801C0DCC(ActorGroup* self) {
+extern "C" void fn_801C0DCC(u16* this_) {
+	struct Group {
+		u16 flags;
+		u16 goal;
+		u16 x4[4];
+		s32 count;
+		s32 ids[16];
+		s32 target;
+		void* get(s32 i) { return ActorPool_GetByHandle(GetActorPool(), ids[i]); }
+		u16 countFlagged() {
+			u16 n = 0;
+			for (s32 i = 0; i < count; i++) {
+				void* obj = get(i);
+				if (obj != 0 && (*(u32*)((char*)obj + 0x230) & 0x8000)) {
+					n++;
+				}
+			}
+			return n;
+		}
+		bool isDone() { return (u32)countFlagged() >= (u32)goal; }
+	};
+	Group* self = (Group*)this_;
 	if (self->flags & 0x100) {
 		if (fn_801186B0(GetDemoState(), 0xf)) {
 			s32 idx = self->target;
@@ -186,7 +207,11 @@ extern "C" void fn_801C11A4(char* this_) {
     if (idx < 0) return;
     void* result = ActorPool_GetByHandle(GetActorPool(), idx);
     if (result != 0) {
+#if defined(VERSION_G4SP01) || (defined(VERSION) && VERSION == 2)
+        fn_8021C468((char*)result + 0x2e0);
+#else
         fn_8021C468((char*)result + 0x2d8);
+#endif
     }
 }
 

@@ -1,4 +1,5 @@
 #define GAME_ACTOR_USE_SDK_VEC
+#include "Game/RegionalOffsets.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "Game/Actor.h"
 #include "Game/ItemBase.h"
@@ -68,13 +69,13 @@ extern "C" void fn_80327724(u8* this_) {
             rec.w18 = mtx;
             s32 id = *(s32*)(this_ + 0x234) + 0x141;
             if (*(s32*)(this_ + 4) < 8) {
-                void* res = (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->vf18('SOB ', lbl_804718D0);
+                void* res = (*(ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->vf18('SOB ', lbl_804718D0);
                 fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, res, id, &rec, 1.0f, 1.0f);
             }
             Actor_SyncSpriteToGba(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, *(s32*)(this_ + 0x234) + 0x141,
                         *(s32*)(this_ + 0x240) != 0, 2, -1, 0, 0, 0);
         } else {
-            void* res = (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->vf18(0x54494d47, lbl_804AB518[*(s32*)(this_ + 0x250)]);
+            void* res = (*(ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->vf18(0x54494d47, lbl_804AB518[*(s32*)(this_ + 0x250)]);
             if (*(s32*)(this_ + 4) < 8) {
                 fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, res, 0);
             }
@@ -97,7 +98,7 @@ extern "C" void fn_80239914(void*,s32,s32);
 extern "C" u8 Player_IsEnabled(s32);
 extern "C" u8 Player_IsBeingCarried(s32);
 extern "C" u8 fn_8023B0F4(s32,void*,s32,s32,f32);
-extern "C" s32 fn_8022CAF8(s32);
+extern "C" s32 GetPlayerFormation(s32);
 extern "C" s32 fn_8022E970(s32);
 extern "C" u8 isSamePlayerGroup(s32,s32);
 extern "C" u8 fn_8023ED8C(s32);
@@ -174,10 +175,10 @@ extern "C" void fn_803279D0(Osin* p) {
             if(Player_IsEnabled(i) && !Player_IsBeingCarried(i) && (offset=i+0x254, OSIN_BYTE(p,offset)==0)) {
                 OSIN_BYTE(p,offset)=fn_8023B0F4(i,&inset,p->field_04,0,0.0f);
                 if(OSIN_BYTE(p,offset)!=0 && GetPlayerPosition(i)->y<p->field_0C.y) {
-                    if(fn_8022CAF8(i)==4) p->weight++;
+                    if(GetPlayerFormation(i)==4) p->weight++;
                     else p->weight+=fn_8022E970(i);
                     for(s32 j=0;j<4;j++) {
-                        if(p->players[j]==0 && fn_8022CAF8(j)!=4 && i!=j && isSamePlayerGroup(i,j)==1) p->players[j]=1;
+                        if(p->players[j]==0 && GetPlayerFormation(j)!=4 && i!=j && isSamePlayerGroup(i,j)==1) p->players[j]=1;
                     }
                 }
             }

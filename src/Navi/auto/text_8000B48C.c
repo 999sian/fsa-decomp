@@ -36,17 +36,17 @@ extern "C" int fn_8000BEFC(int p) { return *(int*)(p + 0xc); }
 
 extern "C" int fn_8000BF04(int* p) { return *p; }
 
-extern "C" void* lbl_802FF540;
+extern "C" void* JKRHeap_sSystemHeap;
 extern "C" void* lbl_802FF548;
 extern "C" void fn_8000B928(void*);
 extern "C" void* fn_8000BF0C(void)
 {
-	return lbl_802FF540;
+	return JKRHeap_sSystemHeap;
 }
 
 extern "C" void* fn_8000BF14(void)
 {
-	return lbl_802FF540;
+	return JKRHeap_sSystemHeap;
 }
 
 extern "C" void fn_8000BF1C(void)

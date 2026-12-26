@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "Game/SinitPoolChain.h"
 #include "JSystem/JGeometry/Vec.h"
@@ -183,8 +184,13 @@ struct EffArgs {
     s32 x38;
 };
 
-// Keep regional definitions that were present before source-tree consolidation.
-#if defined(VERSION_G4SP01) || defined(VERSION_G4SE01)
+#if defined(VERSION_G4SP01) || defined(VERSION_G4SE01) || defined(VERSION_G4SJ01)
+#if defined(VERSION_G4SP01)
+#define DEMO_ACTOR_OFFSET(offset) ((offset) + 0x48)
+#else
+#define DEMO_ACTOR_OFFSET(offset) (offset)
+#endif
+
 extern "C" int fn_80113788(char* self) {
     return *(int*)(self + 0x23c);
 }
@@ -246,7 +252,7 @@ extern "C" void fn_80113790(char* self) {
         args.b2d = 1;
         pos = *(JGeometry::TVec3<f32>*)(p + 0xc);
         pos.z = 0.0f;
-        s32 tgt = *(s32*)(p + 0x260);
+        s32 tgt = *(s32*)(p + DEMO_ACTOR_OFFSET(0x260));
         if (*(s32*)(p + 4) < 8) {
             fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos, tgt, &args);
         }
@@ -278,7 +284,7 @@ extern "C" void fn_8011395C(char* self) {
     v1[0] = lbl_8053C69C;
     v1[1] = lbl_8053C69C;
     v1[2] = lbl_8053C690;
-    fn_8010F668(rot.m, v1, *(float*)(self + 0x258));
+    fn_8010F668(rot.m, v1, *(float*)(self + DEMO_ACTOR_OFFSET(0x258)));
     PSMTXConcat(mtx.m, rot.m, mtx.m);
     if (*(u8*)(self + 0x234) != 0) {
         (*(int*)(self + 0x24c))++;
@@ -316,9 +322,9 @@ static inline void drawSprite_80113B54(char* self, int arg, char* name, void* re
     s32 idx;
     void* pos;
     pos = self+0xc;
-    idx = arg + *(s32*)(self+0x274);
+    idx = arg + *(s32*)(self+DEMO_ACTOR_OFFSET(0x274));
     if (*(s32*)(self+4) < 8) {
-        void* spr = (*(SpriteResources_80113B54**)((char*)lbl_8053AAF8+0xa4))->v6(0x534f4220, name);
+        void* spr = (*(SpriteResources_80113B54**)((char*)lbl_8053AAF8+GAME_UI_ARCHIVE))->v6(0x534f4220, name);
         fn_802F86CC(*(void**)((char*)lbl_8053AB10+0x20), pos, spr, idx, record, lbl_8053C690, lbl_8053C690);
     }
 }
@@ -334,15 +340,14 @@ extern "C" void Enemy_DrawSpriteFrame(char* self, int frame) {
     drawPos.y = *(f32*)(self + 0x28);
 
     if (frame == 0x1d6) {
-        Actor_DrawShadow(*(s32*)(self + 4), &drawPos, &gbaRec, 7, gEnemyBoth2SobName, frame + *(s32*)(self + 0x274), 0);
+        Actor_DrawShadow(*(s32*)(self + 4), &drawPos, &gbaRec, 7, gEnemyBoth2SobName, frame + *(s32*)(self + DEMO_ACTOR_OFFSET(0x274)), 0);
         drawSprite_80113B54(self, frame, gEnemyBoth2SobName, &tvRec);
     } else {
-        Actor_DrawShadow(*(s32*)(self + 4), &drawPos, &gbaRec, 7, gEnemyGcSobName, frame + *(s32*)(self + 0x274), 0);
+        Actor_DrawShadow(*(s32*)(self + 4), &drawPos, &gbaRec, 7, gEnemyGcSobName, frame + *(s32*)(self + DEMO_ACTOR_OFFSET(0x274)), 0);
         drawSprite_80113B54(self, frame, gEnemyGcSobName, &tvRec);
     }
 }
 #pragma opt_propagation on
-#if defined(VERSION_G4SE01)
 extern "C" int fn_80113E98(char* self) {
     switch (*(int*)(self + 0x23c)) {
     case 10:
@@ -352,6 +357,7 @@ extern "C" int fn_80113E98(char* self) {
     return 0;
 }
 
+#if !defined(VERSION_G4SP01)
 extern "C" void* GetActorPool();
 extern "C" s32 fn_801F7A08(void*,u32);
 extern "C" void* ActorPool_GetByHandle(void*,s32);
@@ -391,21 +397,21 @@ static inline void notifyActors() {
 }
 
 static inline void deleteEffects(char* self) {
-    if (*(void**)(self + 0x2a0)) { ReleaseEmitter(*(void**)(self + 0x2a0)); *(void**)(self + 0x2a0) = 0; }
-    if (*(void**)(self + 0x29c)) { ReleaseEmitter(*(void**)(self + 0x29c)); *(void**)(self + 0x29c) = 0; }
+    if (*(void**)(self + DEMO_ACTOR_OFFSET(0x2a0))) { ReleaseEmitter(*(void**)(self + DEMO_ACTOR_OFFSET(0x2a0))); *(void**)(self + DEMO_ACTOR_OFFSET(0x2a0)) = 0; }
+    if (*(void**)(self + DEMO_ACTOR_OFFSET(0x29c))) { ReleaseEmitter(*(void**)(self + DEMO_ACTOR_OFFSET(0x29c))); *(void**)(self + DEMO_ACTOR_OFFSET(0x29c)) = 0; }
     for (s32 i = 0; i < 7; i++) {
-        ReleaseEmitter(*(void**)(self + 0x2a8 + i * 4)); *(void**)(self + 0x2a8 + i * 4) = 0;
-        if (i < 2) { ReleaseEmitter(*(void**)(self + 0x2e8 + i * 4)); *(void**)(self + 0x2e8 + i * 4) = 0; }
-        if (i < 3) { ReleaseEmitter(*(void**)(self + 0x2c4 + i * 4)); *(void**)(self + 0x2c4 + i * 4) = 0; }
-        if (i < 5) { ReleaseEmitter(*(void**)(self + 0x2d0 + i * 4)); *(void**)(self + 0x2d0 + i * 4) = 0; }
+        ReleaseEmitter(*(void**)(self + DEMO_ACTOR_OFFSET(0x2a8) + i * 4)); *(void**)(self + DEMO_ACTOR_OFFSET(0x2a8) + i * 4) = 0;
+        if (i < 2) { ReleaseEmitter(*(void**)(self + DEMO_ACTOR_OFFSET(0x2e8) + i * 4)); *(void**)(self + DEMO_ACTOR_OFFSET(0x2e8) + i * 4) = 0; }
+        if (i < 3) { ReleaseEmitter(*(void**)(self + DEMO_ACTOR_OFFSET(0x2c4) + i * 4)); *(void**)(self + DEMO_ACTOR_OFFSET(0x2c4) + i * 4) = 0; }
+        if (i < 5) { ReleaseEmitter(*(void**)(self + DEMO_ACTOR_OFFSET(0x2d0) + i * 4)); *(void**)(self + DEMO_ACTOR_OFFSET(0x2d0) + i * 4) = 0; }
     }
-    if (*(void**)(self + 0x2a4)) { ReleaseEmitter(*(void**)(self + 0x2a4)); *(void**)(self + 0x2a4) = 0; }
-    if (*(void**)(self + 0x2e4)) { ReleaseEmitter(*(void**)(self + 0x2e4)); *(void**)(self + 0x2e4) = 0; }
+    if (*(void**)(self + DEMO_ACTOR_OFFSET(0x2a4))) { ReleaseEmitter(*(void**)(self + DEMO_ACTOR_OFFSET(0x2a4))); *(void**)(self + DEMO_ACTOR_OFFSET(0x2a4)) = 0; }
+    if (*(void**)(self + DEMO_ACTOR_OFFSET(0x2e4))) { ReleaseEmitter(*(void**)(self + DEMO_ACTOR_OFFSET(0x2e4))); *(void**)(self + DEMO_ACTOR_OFFSET(0x2e4)) = 0; }
 }
 
 static inline void spawnAppearEffects(char* self) {
     for (s32 i = 0; i < 7; i++) {
-        *(s32*)(self + 0x2a8 + i * 4) = SpawnParticleEffect(*(void**)(self + 4), self + 0xc, sAppearEffects[i], 0, 0.5f, 2, 0, 0, 1);
+        *(s32*)(self + DEMO_ACTOR_OFFSET(0x2a8) + i * 4) = SpawnParticleEffect(*(void**)(self + 4), self + 0xc, sAppearEffects[i], 0, 0.5f, 2, 0, 0, 1);
     }
 }
 
@@ -447,10 +453,10 @@ extern "C" void fn_80113EC4(char* self, s32 state) {
     case 2:
         self[0x234] = 0;
         for (s32 i = 0; i < 5; i++) {
-            u8* emitter = *(u8**)(self + 0x2d0 + i * 4);
+            u8* emitter = *(u8**)(self + DEMO_ACTOR_OFFSET(0x2d0) + i * 4);
             *(u32*)(emitter + 0xf4) |= 1;
             *(s32*)(emitter + 0x24) = 1;
-            *(void**)(self + 0x2d0 + i * 4) = 0;
+            *(void**)(self + DEMO_ACTOR_OFFSET(0x2d0) + i * 4) = 0;
         }
         { u8* ctx = (u8*)GetDemoState(); ctx[2] = 1; }
         for (s32 i = 0; i < 4; i++) {
@@ -463,10 +469,10 @@ extern "C" void fn_80113EC4(char* self, s32 state) {
         self[0x234] = 1;
         *(s32*)(self + 0x240) = 1;
         *(s32*)(self + 0x24c) = sPhaseStart[1];
-        *(s32*)(self + 0x2c4) = SpawnParticleEffect(*(void**)(self + 4), self + 0xc, 0x2ae, 0, 0.5f, 2, 0, 0, 1);
+        *(s32*)(self + DEMO_ACTOR_OFFSET(0x2c4)) = SpawnParticleEffect(*(void**)(self + 4), self + 0xc, 0x2ae, 0, 0.5f, 2, 0, 0, 1);
         *(s32*)(self + 0x2c8) = SpawnParticleEffect(*(void**)(self + 4), self + 0xc, sVariantEffectsC[*(s32*)(self + 0x238)], 0, 0.5f, 2, 0, 0, 1);
         *(s32*)(self + 0x2cc) = SpawnParticleEffect(*(void**)(self + 4), self + 0xc, sVariantEffectsD[*(s32*)(self + 0x238)], 0, 0.5f, 2, 0, 0, 1);
-        *(s32*)(self + 0x2a4) = SpawnParticleEffect(*(void**)(self + 4), self + 0xc, sVariantEffectsE[*(s32*)(self + 0x238)], 0, 1.0f, 2, 0, 0, 1);
+        *(s32*)(self + DEMO_ACTOR_OFFSET(0x2a4)) = SpawnParticleEffect(*(void**)(self + 4), self + 0xc, sVariantEffectsE[*(s32*)(self + 0x238)], 0, 1.0f, 2, 0, 0, 1);
         notifyActors();
         Actor_PlaySound(self, 0x400d5, 0);
         break;
@@ -492,8 +498,8 @@ extern "C" void fn_80113EC4(char* self, s32 state) {
     case 6: {
         self[0x233] = 0;
         spawnAppearEffects(self);
-        *(s32*)(self + 0x29c) = SpawnParticleEffect(*(void**)(self + 4), self + 0xc, sVariantEffectsA[*(s32*)(self + 0x238)], 0, 0.5f, 2, 0, 0, 1);
-        *(s32*)(self + 0x2a0) = SpawnParticleEffect(*(void**)(self + 4), self + 0xc, sVariantEffectsB[*(s32*)(self + 0x238)], 0, 1.0f, 2, 0, 0, 1);
+        *(s32*)(self + DEMO_ACTOR_OFFSET(0x29c)) = SpawnParticleEffect(*(void**)(self + 4), self + 0xc, sVariantEffectsA[*(s32*)(self + 0x238)], 0, 0.5f, 2, 0, 0, 1);
+        *(s32*)(self + DEMO_ACTOR_OFFSET(0x2a0)) = SpawnParticleEffect(*(void**)(self + 4), self + 0xc, sVariantEffectsB[*(s32*)(self + 0x238)], 0, 1.0f, 2, 0, 0, 1);
         Actor_PlaySound(self, 0x30082, 0);
         { u8* ctx = (u8*)GetDemoState(); ctx[2] = 0; }
         break;
@@ -503,11 +509,11 @@ extern "C" void fn_80113EC4(char* self, s32 state) {
         self[0x232] = 1;
         break;
     case 8: {
-        u8* emitter = *(u8**)(self + 0x2e4);
+        u8* emitter = *(u8**)(self + DEMO_ACTOR_OFFSET(0x2e4));
         if (emitter) {
             *(u32*)(emitter + 0xf4) |= 1;
             *(s32*)(emitter + 0x24) = 1;
-            *(void**)(self + 0x2e4) = 0;
+            *(void**)(self + DEMO_ACTOR_OFFSET(0x2e4)) = 0;
         }
         break;
     }
@@ -536,13 +542,13 @@ extern "C" void fn_80113EC4(char* self, s32 state) {
     }
     case 11:
         self[0x232] = 1;
-        *(f32*)(self + 0x254) = 0.0f;
-        AnmSeqCtrl_SetSeq(self + 0x264, 4, 2, 0);
-        ((void(*)(char*, f32))fn_801D1F14)(self + 0x264, 0.0f);
+        *(f32*)(self + DEMO_ACTOR_OFFSET(0x254)) = 0.0f;
+        AnmSeqCtrl_SetSeq(self + DEMO_ACTOR_OFFSET(0x264), 4, 2, 0);
+        ((void(*)(char*, f32))fn_801D1F14)(self + DEMO_ACTOR_OFFSET(0x264), 0.0f);
         break;
     case 12:
-        AnmSeqCtrl_SetSeq(self + 0x264, 5, 0, 0);
-        ((void(*)(char*, f32))fn_801D1F14)(self + 0x264, 0.0f);
+        AnmSeqCtrl_SetSeq(self + DEMO_ACTOR_OFFSET(0x264), 5, 0, 0);
+        ((void(*)(char*, f32))fn_801D1F14)(self + DEMO_ACTOR_OFFSET(0x264), 0.0f);
         break;
     case 13:
         fn_8022FE80(0, *(u32*)(self + 4), *(void**)(self + 0x198), 1, 0);
@@ -560,21 +566,21 @@ extern "C" void fn_80113EC4(char* self, s32 state) {
         break;
     case 16:
         self[0x11d] = 1;
-        *(s32*)(self + 0x2e8) = SpawnParticleEffect(*(void**)(self + 4), self + 0xc, 0x32c, 0, 1.0f, 0, 0, 0, 1);
+        *(s32*)(self + DEMO_ACTOR_OFFSET(0x2e8)) = SpawnParticleEffect(*(void**)(self + 4), self + 0xc, 0x32c, 0, 1.0f, 0, 0, 0, 1);
         *(s32*)(self + 0x2ec) = SpawnParticleEffect(*(void**)(self + 4), self + 0xc, 0x183, 0, 1.0f, 0, 0, 0, 1);
-        AnmSeqCtrl_SetSeq(self + 0x264, 2, 2, 0);
-        ((void(*)(char*, f32))fn_801D1F14)(self + 0x264, 0.0f);
+        AnmSeqCtrl_SetSeq(self + DEMO_ACTOR_OFFSET(0x264), 2, 2, 0);
+        ((void(*)(char*, f32))fn_801D1F14)(self + DEMO_ACTOR_OFFSET(0x264), 0.0f);
         break;
     case 17: {
         { u8* ctx = (u8*)GetDemoState(); ctx[2] = 0; }
         fn_8037AD00(lbl_8053AD70, *(s32*)(self + 0x238));
         *(s32*)(self + 0x248) = 0;
         for (s32 i = 0; i < 2; i++) {
-            u8* emitter = *(u8**)(self + 0x2e8 + i * 4);
+            u8* emitter = *(u8**)(self + DEMO_ACTOR_OFFSET(0x2e8) + i * 4);
             if (emitter) {
                 *(u32*)(emitter + 0xf4) |= 1;
                 *(s32*)(emitter + 0x24) = 1;
-                *(void**)(self + 0x2e8 + i * 4) = 0;
+                *(void**)(self + DEMO_ACTOR_OFFSET(0x2e8) + i * 4) = 0;
             }
         }
         detach__5ActorFv(self);
@@ -749,15 +755,15 @@ extern "C" void fn_80114C98(char* actor) {
             Sound_StopBgm(gSoundMgr, 0x3c);
         }
         emitter = (char*)fn_8016A3AC();
-        if (*(u8*)(emitter + 0x1ef) == 0 && *(u32*)(actor + 0x2e4) == 0) {
-            *(s32*)(actor + 0x2e4) = SpawnParticleEffect(*(void**)(actor + 4), actor + 0xc, 0x54c, 0, lbl_8053C690, 0, 0, 0, 1);
+        if (*(u8*)(emitter + 0x1ef) == 0 && *(u32*)(actor + DEMO_ACTOR_OFFSET(0x2e4)) == 0) {
+            *(s32*)(actor + DEMO_ACTOR_OFFSET(0x2e4)) = SpawnParticleEffect(*(void**)(actor + 4), actor + 0xc, 0x54c, 0, lbl_8053C690, 0, 0, 0, 1);
         }
         break;
     }
     case 4: {
-        fn_801CD950(actor + 0x25c, lbl_8053C6B8, lbl_8053C6BC);
-        fn_801CD950(actor + 0x254, lbl_8053C6C0, lbl_8053C6C4);
-        *(f32*)(actor + 0x10) = *(f32*)(actor + 0x10) - *(f32*)(actor + 0x254);
+        fn_801CD950(actor + DEMO_ACTOR_OFFSET(0x25c), lbl_8053C6B8, lbl_8053C6BC);
+        fn_801CD950(actor + DEMO_ACTOR_OFFSET(0x254), lbl_8053C6C0, lbl_8053C6C4);
+        *(f32*)(actor + 0x10) = *(f32*)(actor + 0x10) - *(f32*)(actor + DEMO_ACTOR_OFFSET(0x254));
         if (*(f32*)(actor + 0x10) <= *(f32*)(actor + 0x28) - lbl_8053C684) {
             *(f32*)(actor + 0x10) = *(f32*)(actor + 0x28) - lbl_8053C684;
         }
@@ -773,7 +779,7 @@ extern "C" void fn_80114C98(char* actor) {
         }
         *(s32*)(actor + 0x248) = 0xe1;
         if (((u8*)GetDemoState())[1] == 0) {
-            fn_801CD950(actor + 0x25c, lbl_8053C69C, lbl_8053C6C8);
+            fn_801CD950(actor + DEMO_ACTOR_OFFSET(0x25c), lbl_8053C69C, lbl_8053C6C8);
         }
         fn_8022FE80(0, *(u32*)(actor + 4), *(void**)(actor + 0x198), 1, 0);
         if (fn_803865B8(0)) {
@@ -827,10 +833,10 @@ extern "C" void fn_80114C98(char* actor) {
     case 16: {
         emitterSlot = actor;
         for (emitterIndex = 0; emitterIndex < 2; emitterIndex++) {
-            emitter = *(char**)(emitterSlot + 0x2e8);
+            emitter = *(char**)(emitterSlot + DEMO_ACTOR_OFFSET(0x2e8));
             if (emitter != 0) {
                 UpdateEmitterPosition(emitter, actor + 0xc, 0, 0, 1);
-                emitter = *(char**)(emitterSlot + 0x2e8);
+                emitter = *(char**)(emitterSlot + DEMO_ACTOR_OFFSET(0x2e8));
                 emitter[0xbc] = 0x2d;
                 emitter[0xbd] = 0x78;
                 *(u8*)(emitter + 0xbe) = 0xff;
@@ -843,9 +849,9 @@ extern "C" void fn_80114C98(char* actor) {
         break;
     }
     if (*(u8*)(actor + 0x233) != 0) {
-        *(f32*)(actor + 0x258) = *(f32*)(actor + 0x258) + *(f32*)(actor + 0x25c);
+        *(f32*)(actor + DEMO_ACTOR_OFFSET(0x258)) = *(f32*)(actor + DEMO_ACTOR_OFFSET(0x258)) + *(f32*)(actor + DEMO_ACTOR_OFFSET(0x25c));
     }
-    fn_801D1C18(actor + 0x264);
+    fn_801D1C18(actor + DEMO_ACTOR_OFFSET(0x264));
     if (*(u8*)(actor + 0x230) != 0) {
         fn_8011395C(actor);
     }
@@ -900,7 +906,7 @@ extern "C" void fn_80115248(char* self) {
             vec[3] = Vec3f(*(f32*)(self + 0x24) - 80.0f, *(f32*)(self + 0x28) + 48.0f, 0.0f);
             vec[4] = Vec3f(*(f32*)(self + 0x24) + 80.0f, *(f32*)(self + 0x28) + 48.0f, 0.0f);
             for (s32 i = 0; i < 5; i++) {
-                *(s32*)(self + 0x2d0 + i * 4) = spawn(self, lbl_804648F4[i], lbl_804648E8[i], &vec[i]);
+                *(s32*)(self + DEMO_ACTOR_OFFSET(0x2d0) + i * 4) = spawn(self, lbl_804648F4[i], lbl_804648E8[i], &vec[i]);
             }
         }
     };
@@ -908,8 +914,8 @@ extern "C" void fn_80115248(char* self) {
     fn_8010DF98(self);
     *(u32*)(self + 0x238) = *(u32*)(self + 0x90) & 0xff;
     *(u32*)(self + 0x244) = (*(u32*)(self + 0x90) >> 22) & 0x1f;
-    *(s32*)(self + 0x260) = (s32)((JKRArchive*)*(void**)((char*)lbl_8053AAF8 + 0xa4))->getResource(0x3f3f3f3f, (const char*)lbl_80539F00);
-    fn_801D2608(self + 0x264, lbl_8049D820, 7);
+    *(s32*)(self + DEMO_ACTOR_OFFSET(0x260)) = (s32)((JKRArchive*)*(void**)((char*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x3f3f3f3f, (const char*)lbl_80539F00);
+    fn_801D2608(self + DEMO_ACTOR_OFFSET(0x264), lbl_8049D820, 7);
     switch (*(s32*)(self + 0x238)) {
     case 0:
     case 1:
@@ -917,14 +923,14 @@ extern "C" void fn_80115248(char* self) {
     case 3:
     case 4:
     case 5:
-        AnmSeqCtrl_SetSeq(self + 0x264, 4, 2, 0);
+        AnmSeqCtrl_SetSeq(self + DEMO_ACTOR_OFFSET(0x264), 4, 2, 0);
         break;
     case 6:
     default:
-        AnmSeqCtrl_SetSeq(self + 0x264, 6, 2, 0);
+        AnmSeqCtrl_SetSeq(self + DEMO_ACTOR_OFFSET(0x264), 6, 2, 0);
         break;
     }
-    ((void(*)(char*,f32))fn_801D1F14)(self + 0x264, 0.0f);
+    ((void(*)(char*,f32))fn_801D1F14)(self + DEMO_ACTOR_OFFSET(0x264), 0.0f);
     *(f32*)(self + 0x10) -= 32.0f;
     Local::spawnAll(self, vec);
     ((void (*)(void*, s32))fn_802D7440)(((void* (*)())GetAreaManager)(), 0);
@@ -938,43 +944,43 @@ extern "C" void* fn_80115430(char* p, s16 freeFlag) {
     extern void* lbl_8049CC34[];
     if (p != 0) {
         *(void**)p = lbl_8049D83C;
-        if (*(void**)(p + 0x2a0) != 0) {
-            ReleaseEmitter(*(void**)(p + 0x2a0));
-            *(s32*)(p + 0x2a0) = 0;
+        if (*(void**)(p + DEMO_ACTOR_OFFSET(0x2a0)) != 0) {
+            ReleaseEmitter(*(void**)(p + DEMO_ACTOR_OFFSET(0x2a0)));
+            *(s32*)(p + DEMO_ACTOR_OFFSET(0x2a0)) = 0;
         }
-        if (*(void**)(p + 0x29c) != 0) {
-            ReleaseEmitter(*(void**)(p + 0x29c));
-            *(s32*)(p + 0x29c) = 0;
+        if (*(void**)(p + DEMO_ACTOR_OFFSET(0x29c)) != 0) {
+            ReleaseEmitter(*(void**)(p + DEMO_ACTOR_OFFSET(0x29c)));
+            *(s32*)(p + DEMO_ACTOR_OFFSET(0x29c)) = 0;
         }
         s32 i = 0;
         char* q = p;
         for (; i < 7; i++) {
-            ReleaseEmitter(*(void**)(q + 0x2a8));
-            *(s32*)(q + 0x2a8) = 0;
+            ReleaseEmitter(*(void**)(q + DEMO_ACTOR_OFFSET(0x2a8)));
+            *(s32*)(q + DEMO_ACTOR_OFFSET(0x2a8)) = 0;
             if (i < 2) {
-                ReleaseEmitter(*(void**)(q + 0x2e8));
-                *(s32*)(q + 0x2e8) = 0;
+                ReleaseEmitter(*(void**)(q + DEMO_ACTOR_OFFSET(0x2e8)));
+                *(s32*)(q + DEMO_ACTOR_OFFSET(0x2e8)) = 0;
             }
             if (i < 3) {
-                ReleaseEmitter(*(void**)(q + 0x2c4));
-                *(s32*)(q + 0x2c4) = 0;
+                ReleaseEmitter(*(void**)(q + DEMO_ACTOR_OFFSET(0x2c4)));
+                *(s32*)(q + DEMO_ACTOR_OFFSET(0x2c4)) = 0;
             }
             if (i < 5) {
-                ReleaseEmitter(*(void**)(q + 0x2d0));
-                *(s32*)(q + 0x2d0) = 0;
+                ReleaseEmitter(*(void**)(q + DEMO_ACTOR_OFFSET(0x2d0)));
+                *(s32*)(q + DEMO_ACTOR_OFFSET(0x2d0)) = 0;
             }
             q += 4;
         }
-        if (*(void**)(p + 0x2a4) != 0) {
-            ReleaseEmitter(*(void**)(p + 0x2a4));
-            *(s32*)(p + 0x2a4) = 0;
+        if (*(void**)(p + DEMO_ACTOR_OFFSET(0x2a4)) != 0) {
+            ReleaseEmitter(*(void**)(p + DEMO_ACTOR_OFFSET(0x2a4)));
+            *(s32*)(p + DEMO_ACTOR_OFFSET(0x2a4)) = 0;
         }
-        if (*(void**)(p + 0x2e4) != 0) {
-            ReleaseEmitter(*(void**)(p + 0x2e4));
-            *(s32*)(p + 0x2e4) = 0;
+        if (*(void**)(p + DEMO_ACTOR_OFFSET(0x2e4)) != 0) {
+            ReleaseEmitter(*(void**)(p + DEMO_ACTOR_OFFSET(0x2e4)));
+            *(s32*)(p + DEMO_ACTOR_OFFSET(0x2e4)) = 0;
         }
-        if (p + 0x264 != 0 && p + 0x288 != 0) {
-            *(void**)(p + 0x288) = lbl_8049CC34;
+        if (p + DEMO_ACTOR_OFFSET(0x264) != 0 && p + DEMO_ACTOR_OFFSET(0x288) != 0) {
+            *(void**)(p + DEMO_ACTOR_OFFSET(0x288)) = lbl_8049CC34;
         }
         __dt__13Base_8010E074Fv(p, 0);
         if (freeFlag > 0) {
@@ -989,7 +995,7 @@ extern "C" s32 gSoundMgr;
 extern "C" f32 lbl_8053C69C;
 extern "C" void fn_8010E074(void*);
 struct fn_80115590_Arrays {
-    u8 pad[0x2a8];
+    u8 pad[DEMO_ACTOR_OFFSET(0x2a8)];
     s32 a2a8[7];
     s32 a2c4[3];
     s32 a2d0[5];
@@ -1001,15 +1007,15 @@ extern "C" void Sound_StopBgm(s32, s32);
 static inline void clearEffectSlots(char* self, s32& i) {
     s32 offset = 0;
     for (i = 0; i < 7; offset += 4, i++) {
-        *(s32*)(self + offset + 0x2a8) = 0;
+        *(s32*)(self + offset + DEMO_ACTOR_OFFSET(0x2a8)) = 0;
         if (i < 2) {
-            *(s32*)(self + offset + 0x2e8) = 0;
+            *(s32*)(self + offset + DEMO_ACTOR_OFFSET(0x2e8)) = 0;
         }
         if (i < 3) {
-            *(s32*)(self + offset + 0x2c4) = 0;
+            *(s32*)(self + offset + DEMO_ACTOR_OFFSET(0x2c4)) = 0;
         }
         if (i < 5) {
-            *(s32*)(self + offset + 0x2d0) = 0;
+            *(s32*)(self + offset + DEMO_ACTOR_OFFSET(0x2d0)) = 0;
         }
     }
 }
@@ -1033,16 +1039,16 @@ extern "C" void* fn_80115590(char* self) {
     *(s32*)(self + 0x244) = 0;
     *(s32*)(self + 0x248) = 0;
     *(s32*)(self + 0x24c) = 0;
-    *(f32*)(self + 0x250) = 0.0f;
-    *(f32*)(self + 0x254) = 0.0f;
-    *(f32*)(self + 0x258) = 0.0f;
-    *(f32*)(self + 0x25c) = 0.0f;
-    *(s32*)(self + 0x260) = 0;
-    fn_801D267C(self + 0x264);
-    *(s32*)(self + 0x29c) = 0;
-    *(s32*)(self + 0x2a0) = 0;
-    *(s32*)(self + 0x2a4) = 0;
-    *(s32*)(self + 0x2e4) = 0;
+    *(f32*)(self + DEMO_ACTOR_OFFSET(0x250)) = 0.0f;
+    *(f32*)(self + DEMO_ACTOR_OFFSET(0x254)) = 0.0f;
+    *(f32*)(self + DEMO_ACTOR_OFFSET(0x258)) = 0.0f;
+    *(f32*)(self + DEMO_ACTOR_OFFSET(0x25c)) = 0.0f;
+    *(s32*)(self + DEMO_ACTOR_OFFSET(0x260)) = 0;
+    fn_801D267C(self + DEMO_ACTOR_OFFSET(0x264));
+    *(s32*)(self + DEMO_ACTOR_OFFSET(0x29c)) = 0;
+    *(s32*)(self + DEMO_ACTOR_OFFSET(0x2a0)) = 0;
+    *(s32*)(self + DEMO_ACTOR_OFFSET(0x2a4)) = 0;
+    *(s32*)(self + DEMO_ACTOR_OFFSET(0x2e4)) = 0;
     clearEffectSlots(self, i);
     Sound_StopBgm(gSoundMgr, 0x3c);
     return self;
@@ -1050,4 +1056,5 @@ extern "C" void* fn_80115590(char* self) {
 #pragma pop
 void __sinit_tu_80113788_cpp(void) {}
 
+#undef DEMO_ACTOR_OFFSET
 #endif

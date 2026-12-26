@@ -4,6 +4,7 @@
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
 #include "Game/ItemBase.h"
+#include "Game/RegionalOffsets.h"
 static inline void projectGateBox(JGeometry::TBox2f* box, u8* actor) {
     JGeometry::TVec3f pos = *(JGeometry::TVec3f*)(actor + 0xc);
     *box = *(JGeometry::TBox2f*)(actor + 0x60);
@@ -198,7 +199,7 @@ extern "C" s32 fn_8023725C(s32);
 extern "C" u8 fn_8023513C(s32);
 extern "C" u8 fn_802317F0(s32,s32,void*,void*,u32);
 extern "C" u8 IsPlayerLinked(s32);
-extern "C" s32 fn_8022CAF8(s32);
+extern "C" s32 GetPlayerFormation(s32);
 extern "C" s32 GetPlayerLinkTargetIndex(s32);
 static inline u8 gateTransition(s32 idx, u32 param, void* from, void* to) {
     s32 kind = param & 0x7f;
@@ -223,7 +224,7 @@ extern "C" void fn_80227530(u8* gate, GateBox triggerBox) {
             if (gate[playerIndex + 0x234] == 1) continue;
             gate[playerIndex + 0x234] = 1;
             if (fn_802373EC(playerIndex) == 1 && fn_8023725C(playerIndex) >= 2 && fn_8023513C(playerIndex)) continue;
-            if (IsPlayerLinked(playerIndex) && fn_8022CAF8(playerIndex) != 4) {
+            if (IsPlayerLinked(playerIndex) && GetPlayerFormation(playerIndex) != 4) {
                 s32 linkedPlayer = GetPlayerLinkTargetIndex(playerIndex);
                 if (fn_802373EC(linkedPlayer) == 1 && fn_8023725C(linkedPlayer) >= 2 && fn_8023513C(linkedPlayer)) continue;
             }
@@ -263,7 +264,7 @@ extern "C" s32 fn_802373EC(s32);
 extern "C" s32 fn_8023725C(s32);
 extern "C" u8 fn_8023513C(s32);
 extern "C" u8 fn_802317F0(s32,s32,void*,void*,u32);
-extern "C" s32 fn_8022CAF8(s32);
+extern "C" s32 GetPlayerFormation(s32);
 extern "C" s32 GetPlayerPosition(s32);
 extern "C" s32 GetPlayerLinkTargetIndex(s32);
 extern "C" u8 fn_8022BC38(s32,s32,s32);
@@ -310,7 +311,7 @@ extern "C" void fn_802278A8(u8* gate, GateBox triggerBox) {
             if (gateTransition(playerIndex, *(u32*)(gate + 0x90), gate + 0xc, gate + 0x238) &&
                 (*(s32*)(gate + 0x90) & 0x7f) == 4 && IsPlayerLinked(playerIndex)) {
                 s32 linkedRoom = GetPlayerRoom(playerIndex);
-                if (((GateRoomFlags*)GetAreaManager())->flag(linkedRoom) || fn_8022CAF8(playerIndex) == 4 || fn_8022CAF8(playerIndex) == 5) continue;
+                if (((GateRoomFlags*)GetAreaManager())->flag(linkedRoom) || GetPlayerFormation(playerIndex) == 4 || GetPlayerFormation(playerIndex) == 5) continue;
                 if (fn_8022BC38(GetPlayerLinkTargetIndex(playerIndex), GetPlayerRoom(playerIndex), GetPlayerPosition(playerIndex))) {
                     fn_802381B8(GetPlayerLinkTargetIndex(playerIndex));
                     fn_802348C4(GetPlayerLinkTargetIndex(playerIndex), GetPlayerRoom(playerIndex), GetPlayerPosition(playerIndex));
@@ -351,7 +352,7 @@ extern "C" void fn_80227CE8(void* this_) {
         ((u8*)&rec.w10)[3] = 0xa0;
         rec.b2c = 0;
         if (*(s32*)(actor + 0x4) < 8) {
-            fn_802F6CF4(((void**)lbl_8053AB10)[8], actor + 0xc, (*(ResMgr**)((u8*)lbl_8053AAF8 + 0xa4))->getRes(0x534d5020, lbl_8046ACB8), &rec);
+            fn_802F6CF4(((void**)lbl_8053AB10)[8], actor + 0xc, (*(ResMgr**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes(0x534d5020, lbl_8046ACB8), &rec);
         }
         *(JGeometry::TVec3f*)(actor + 0xc) = save;
     } else {

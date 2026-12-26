@@ -1,5 +1,6 @@
 // TRAP actor. TU 801643C4-8016545C.
 // Functions: dtor, move check (TODO), draw (slot 6, TODO), update (slot 3, TODO), init (slot 1).
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "Game/ItemBase.h"
 #include "JSystem/JGeometry/Vec.h"
@@ -29,7 +30,7 @@ public:
     virtual void vf14();
     virtual void* vf18(u32 type, const char* name);
 };
-struct TrapGame { u8 pad[0xa4]; TrapResMgr* res; u8 padA8[0xb4 - 0xa8]; TrapRandom rnd; };
+struct TrapGame { u8 pad[GAME_UI_ARCHIVE]; TrapResMgr* res; u8 padA8[0xb4 - 0xa8]; TrapRandom rnd; };
 extern TrapGame* lbl_8053AAF8;
 
 // TRAP destructor

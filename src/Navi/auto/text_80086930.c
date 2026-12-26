@@ -1,16 +1,14 @@
-#include "types.h"
+#include "Navi/m_Do_hostIO.h"
 // Navi Trackers (framework.dol) code that had no source file yet.
 // .text 0x80086930-0x8008729c (9 functions). split_file divides it into the game's real files.
 
 extern void* lbl_80283C78[];
 extern u8 lbl_802B7CA0[];
 extern u8 lbl_80283B28[];
-extern u8 lbl_8029FDB4[];
 extern u8 lbl_802C5364[];
 extern f32 lbl_803009B0;
 extern "C" void fn_800636F4(void*, void*, s32);
 extern "C" void* fn_800638A4(void*, s32, void*, s32);
-extern "C" void fn_800127A0(void*);
 extern "C" s32 fn_8000E124(void*, void*, void*, s32, s32, s32, s32, f32);
 extern "C" void fn_8015AB1C(void* ptr);
 extern "C" void fn_80086950(void);
@@ -18,9 +16,9 @@ extern u32 lbl_802C5278[];
 extern "C" void fn_8000DDAC(void*, void*, s32);
 extern "C" void fn_8000EBB8(void*);
 extern "C" void fn_801AFE98(void*, void*);
-extern "C" void fn_80010CE4(void*);
-extern "C" void fn_8000E414(void*, void*, f32);
-extern "C" void fn_801B002C(void*, void*);
+extern "C" void mDoExt_McaMorf_updateDL(void*);
+extern "C" void mDoExt_brkAnm_entry(void*, void*, f32);
+extern "C" void J3DMaterialTable_removeTevRegAnimator(void*, void*);
 extern "C" void fn_80086930(void) {
     fn_80086950();
 }
@@ -39,9 +37,10 @@ extern "C" BOOL fn_80086E18()
 {
 	fn_800636F4(lbl_80283B28, lbl_802B7CA0 + 0x2200, 0x40);
 	u8* p = lbl_802C5364;
-	if (*(s8*)(p + 4) >= 0) {
+	s8 childNo = *(s8*)(p + 4);
+	if (childNo >= 0) {
 		if (--*(s32*)(p + 8) == 0) {
-			fn_800127A0(lbl_8029FDB4 + 4);
+			mDoHIO_deleteChild(&g_mDoHIO_root.subRoot, childNo);
 			*(s8*)((unsigned)p + 4) = -1;
 		}
 	}
@@ -68,9 +67,9 @@ extern "C" int fn_80087160(u8* param_1) {
     }
     if (lbl_802C5278[50] & 1) {
         obj = *(u8**)(*(u8**)(param_1 + 0x45c) + 4);
-        fn_8000E414(param_1 + 0x460, obj + 0x58, *(f32*)(*(u8**)(param_1 + 0x464) + 0x10));
+        mDoExt_brkAnm_entry(param_1 + 0x460, obj + 0x58, *(f32*)(*(u8**)(param_1 + 0x464) + 0x10));
         fn_8000EBB8(*(void**)(param_1 + 0x45c));
-        fn_801B002C(obj + 0x58, *(void**)(param_1 + 0x468));
+        J3DMaterialTable_removeTevRegAnimator(obj + 0x58, *(void**)(param_1 + 0x468));
     }
     return 1;
 }

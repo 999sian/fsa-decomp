@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "Game/ItemBase.h"
 #include "JSystem/JMath/JMath.h"
 #include "std/math.h"
@@ -281,7 +282,7 @@ extern "C" void fn_8032F96C(char* this_) {
     extern f32* GetPlayerPos(s32 i);
     extern u8 fn_8023BCD4(s32 i);
     extern u8 fn_8022D75C(s32 i);
-    extern s32 fn_8022CAF8(s32 i);
+    extern s32 GetPlayerFormation(s32 i);
     extern void Actor_PlaySound(char* a, u32 b, u32 c);
     extern void detach__5ActorFv(char* a);
 
@@ -355,7 +356,7 @@ extern "C" void fn_8032F96C(char* this_) {
                     acc->y = lbl_80541EC8;
                     acc->z = lbl_80541ECC;
                 } else if (lbl_80541E9C != vel->y) {
-                    if ((s32)(lbl_80541ED0 * enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4))) != 0) {
+                    if ((s32)(lbl_80541ED0 * enemyRandUnit((u32*)(lbl_8053AAF8 + GAME_RNG_SEED))) != 0) {
                         acc->x = lbl_80541ECC;
                     } else {
                         acc->x = lbl_80541EC8;
@@ -383,7 +384,7 @@ extern "C" void fn_8032F96C(char* this_) {
             }
         } else {
             if (*(s32*)(this_ + 0x238) == 0) {
-                *(s32*)(this_ + 0x238) = (s32)(lbl_80541ED4 * enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4))) + 0x32;
+                *(s32*)(this_ + 0x238) = (s32)(lbl_80541ED4 * enemyRandUnit((u32*)(lbl_8053AAF8 + GAME_RNG_SEED))) + 0x32;
                 *(s32*)(this_ + 0x258) += 1;
                 *(s32*)(this_ + 0x258) &= 1;
                 acc->x = lbl_80541E9C;
@@ -399,7 +400,7 @@ extern "C" void fn_8032F96C(char* this_) {
                     if (fn_80154378(dx * dx + dy * dy) > lbl_80541ED8 && *(s32*)(this_ + 0x290) == 0) {
                         ang = enemyAngle(-dx, -dy);
                     } else {
-                        ang = (s32)(lbl_80541EDC * enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4)));
+                        ang = (s32)(lbl_80541EDC * enemyRandUnit((u32*)(lbl_8053AAF8 + GAME_RNG_SEED)));
                     }
                     f32 speed = lbl_80541EBC;
                     if (*(u8*)(this_ + 0x2a3) == 1) {
@@ -480,7 +481,7 @@ extern "C" void fn_8032F96C(char* this_) {
                 if (landed == 1) {
                     s32 dir;
                     if (*(s32*)(this_ + 0x2ac) == 0) {
-                        if (enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4)) > lbl_80541EE4) {
+                        if (enemyRandUnit((u32*)(lbl_8053AAF8 + GAME_RNG_SEED)) > lbl_80541EE4) {
                             dir = 1;
                         } else {
                             dir = -1;
@@ -531,26 +532,26 @@ extern "C" void fn_8032F96C(char* this_) {
                 char* m = (char*)GetAreaManager();
                 JGeometry::TVec3<f32> p;
                 p.z = lbl_80541EEC;
-                switch ((s32)(lbl_80541EF0 * enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4)))) {
+                switch ((s32)(lbl_80541EF0 * enemyRandUnit((u32*)(lbl_8053AAF8 + GAME_RNG_SEED)))) {
                 case 0:
                     p.x = *(f32*)(m + 0xcc) - lbl_80541EEC;
                     p.y = (lbl_80541EF4 * (*(f32*)(m + 0xd8) - *(f32*)(m + 0xd0)) + *(f32*)(m + 0xd0)) *
-                          enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4));
+                          enemyRandUnit((u32*)(lbl_8053AAF8 + GAME_RNG_SEED));
                     break;
                 case 1:
                     p.x = lbl_80541EEC + *(f32*)(m + 0xd4);
                     p.y = (lbl_80541EF4 * (*(f32*)(m + 0xd8) - *(f32*)(m + 0xd0)) + *(f32*)(m + 0xd0)) *
-                          enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4));
+                          enemyRandUnit((u32*)(lbl_8053AAF8 + GAME_RNG_SEED));
                     break;
                 case 2:
                     p.y = *(f32*)(m + 0xd0) - lbl_80541EEC;
                     p.x = (lbl_80541EF4 * (*(f32*)(m + 0xd4) - *(f32*)(m + 0xcc)) + *(f32*)(m + 0xcc)) *
-                          enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4));
+                          enemyRandUnit((u32*)(lbl_8053AAF8 + GAME_RNG_SEED));
                     break;
                 case 3:
                     p.y = lbl_80541EEC + *(f32*)(m + 0xd8);
                     p.x = (lbl_80541EF4 * (*(f32*)(m + 0xd4) - *(f32*)(m + 0xcc)) + *(f32*)(m + 0xcc)) *
-                          enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4));
+                          enemyRandUnit((u32*)(lbl_8053AAF8 + GAME_RNG_SEED));
                     break;
                 }
                 Actor_CreateByID(GetActorPool(), 'NIWA', 0, &p, (*(u8*)(this_ + 0x2a1) << 12) | 1, -1, -1);
@@ -729,7 +730,7 @@ extern "C" void fn_8032F96C(char* this_) {
                 enemyPlayerInRoom(*(s32*)(this_ + 4), *(u16*)(this_ + 0x94))) {
                 fn_801F714C(this_ + 0x29c, *(u16*)(this_ + 0x29e), 1, 0x1000);
             }
-            *(s32*)(this_ + 0x238) = (s32)(lbl_80541EFC * enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4))) + 2;
+            *(s32*)(this_ + 0x238) = (s32)(lbl_80541EFC * enemyRandUnit((u32*)(lbl_8053AAF8 + GAME_RNG_SEED))) + 2;
         }
         *(s32*)(this_ + 0x23c) = 10000;
         acc->x = lbl_80541ECC * JMath::sincosTable_.sinShort(*(u16*)(this_ + 0x29c));
@@ -832,7 +833,7 @@ extern "C" void fn_8032F96C(char* this_) {
             } else {
                 quad = -1;
             }
-            *(s32*)(this_ + 0x238) = (s32)(lbl_80541EFC * enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4))) + 2;
+            *(s32*)(this_ + 0x238) = (s32)(lbl_80541EFC * enemyRandUnit((u32*)(lbl_8053AAF8 + GAME_RNG_SEED))) + 2;
             if (who != *(s32*)(this_ + 0x25c)) {
                 *(u16*)(this_ + 0x29e) = enemyAngle(-pos->x, -pos->y);
                 quad = 1;
@@ -932,7 +933,7 @@ extern "C" void fn_8032F96C(char* this_) {
             }
             if (!fn_8022D75C(k)) {
                 ok = 1;
-            } else if (fn_8022CAF8(*(s32*)(this_ + 0xc8)) == 4 && fn_8022F478(*(s32*)(this_ + 0xc8)) == 1) {
+            } else if (GetPlayerFormation(*(s32*)(this_ + 0xc8)) == 4 && fn_8022F478(*(s32*)(this_ + 0xc8)) == 1) {
                 ok = 1;
             }
         }
@@ -1351,9 +1352,9 @@ extern "C" void fn_803324A8(char* actor) {
         Actor_FindNearestPlayer(actor, cucco->handle, 0, &quadrant, &distance, 0, 0, 0);
         if (distance < lbl_80541ED8 && quadrant >= 0) {
             if (cucco->longFlee == 1) {
-                cucco->fleeTimer = (s32)(enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4)) * lbl_80541F14) + 0xc8;
+                cucco->fleeTimer = (s32)(enemyRandUnit((u32*)(lbl_8053AAF8 + GAME_RNG_SEED)) * lbl_80541F14) + 0xc8;
             } else {
-                cucco->fleeTimer = (s32)(enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4)) * lbl_80541F18) + 0x64;
+                cucco->fleeTimer = (s32)(enemyRandUnit((u32*)(lbl_8053AAF8 + GAME_RNG_SEED)) * lbl_80541F18) + 0x64;
             }
             if (cucco->variant == 0) {
                 SpawnParticleEffect(cucco->room, &cucco->position, lbl_80541EBC, 0x348, 0, 0, 0, 0, 1);
@@ -1398,9 +1399,9 @@ extern "C" void fn_803324A8(char* actor) {
             (cucco->fast == 1 && distance < lbl_80541F20))) {
                 cucco->turnTimer = 0x32;
                 if (cucco->longFlee == 1) {
-                    cucco->fleeTimer = (s32)(enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4)) * lbl_80541F14) + 0xc8;
+                    cucco->fleeTimer = (s32)(enemyRandUnit((u32*)(lbl_8053AAF8 + GAME_RNG_SEED)) * lbl_80541F14) + 0xc8;
                 } else {
-                    cucco->fleeTimer = (s32)(enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4)) * lbl_80541F18) + 0x64;
+                    cucco->fleeTimer = (s32)(enemyRandUnit((u32*)(lbl_8053AAF8 + GAME_RNG_SEED)) * lbl_80541F18) + 0x64;
                 }
                 if (cucco->variant == 0) {
                     SpawnParticleEffect(cucco->room, &cucco->position, lbl_80541EBC, 0x348, 0, 0, 0, 0, 1);
@@ -1418,7 +1419,7 @@ extern "C" void fn_803324A8(char* actor) {
                     f32 bias = lbl_80541EBC;
                     f32 scale = lbl_80541ED0;
                     f32 spread = lbl_80541F24;
-                    angle = (u16)(angle + (s32)(spread * (scale * enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4)) - bias)));
+                    angle = (u16)(angle + (s32)(spread * (scale * enemyRandUnit((u32*)(lbl_8053AAF8 + GAME_RNG_SEED)) - bias)));
                     cucco->fleeVelocity.x = speed * JMath::sincosTable_.sinShort(angle);
                     cucco->fleeVelocity.y = speed * JMath::sincosTable_.cosShort(angle);
                 } else {
@@ -1496,9 +1497,9 @@ extern "C" void fn_80332A60(char* actor) {
                      fn_801A46FC(cucco->handle, &hitBox, &position) != 0) hit = CUCCO_HIT_NORMAL;
             if (hit > CUCCO_HIT_NONE) {
                 if (cucco->longFlee == 1)
-                    cucco->fleeTimer = (s32)(200.0f*enemyRandUnit((u32*)(lbl_8053AAF8+0xb4)))+200;
+                    cucco->fleeTimer = (s32)(200.0f*enemyRandUnit((u32*)(lbl_8053AAF8+GAME_RNG_SEED)))+200;
                 else
-                    cucco->fleeTimer = (s32)(100.0f*enemyRandUnit((u32*)(lbl_8053AAF8+0xb4)))+100;
+                    cucco->fleeTimer = (s32)(100.0f*enemyRandUnit((u32*)(lbl_8053AAF8+GAME_RNG_SEED)))+100;
                 if (*(s32*)((char*)GetAreaManager()+4) != 1 || *(s32*)((char*)GetAreaManager()+8) != 2)
                     cucco->hitsUntilSwarm -= 1;
                 if (cucco->variant == 0)
@@ -1507,7 +1508,7 @@ extern "C" void fn_80332A60(char* actor) {
                     SpawnParticleEffect(cucco->room, (char*)&cucco->position, lbl_80541EBC, 0xd2, 0, 0, 0, 0, 1);
                 Actor_PlaySound(actor, 0x40001, 0);
                 if (cucco->hitsUntilSwarm == 0)
-                    cucco->fleeTimer = (s32)(200.0f*enemyRandUnit((u32*)(lbl_8053AAF8+0xb4)))+200;
+                    cucco->fleeTimer = (s32)(200.0f*enemyRandUnit((u32*)(lbl_8053AAF8+GAME_RNG_SEED)))+200;
                 if (hit == CUCCO_HIT_NORMAL || cucco->hitsUntilSwarm == 0) {
                     cucco->turnTimer = 0;
                     cucco->turnPhase = 0;
@@ -1630,9 +1631,9 @@ extern "C" void fn_80333148(char* actor) {
     *(s32*)(enemy + 0x26c) = 0;
     {
         unsigned char* game = lbl_8053AAF8;
-        *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
+        *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
         {
-            u32 randomBits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+            u32 randomBits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
             *(s16*)(enemy + 0x29c) = 65536.0f * (*(f32*)&randomBits - 1.0f);
         }
     }
@@ -1733,13 +1734,13 @@ extern "C" void fn_80333148(char* actor) {
             *(s32*)(enemy + 0x230) = 1;
             if (*(u8*)(enemy + 0x2a2) == 1) {
                 unsigned char* game = lbl_8053AAF8;
-                *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
-                u32 randomBits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+                *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+                u32 randomBits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
                 *(s32*)(enemy + 0x240) = (s32)(200.0f * (*(f32*)&randomBits - 1.0f)) + 0xc8;
             } else {
                 unsigned char* game = lbl_8053AAF8;
-                *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
-                u32 randomBits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+                *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+                u32 randomBits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
                 *(s32*)(enemy + 0x240) = (s32)(100.0f * (*(f32*)&randomBits - 1.0f)) + 0x64;
             }
         }

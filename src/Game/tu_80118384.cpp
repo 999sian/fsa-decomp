@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 
 static inline u8** copyActorPointers(u8** first, u8** last, u8** result) {
@@ -748,7 +749,7 @@ static inline J2DPicture* newFadePicture(const ResTIMG* image) {
 #pragma opt_propagation on
 extern "C" void fn_80119D48(u8* self) {
     if (*(J2DPicture**)(self + 0x2c) == NULL) {
-        *(J2DPicture**)(self + 0x2c) = newFadePicture((const ResTIMG*)(*(JKRFileLoader**)(lbl_8053AAF8 + 0xa4))->getResource(0x3f3f3f3f, (const char*)lbl_80539F10));
+        *(J2DPicture**)(self + 0x2c) = newFadePicture((const ResTIMG*)(*(JKRFileLoader**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x3f3f3f3f, (const char*)lbl_80539F10));
     }
 }
 #pragma opt_propagation reset

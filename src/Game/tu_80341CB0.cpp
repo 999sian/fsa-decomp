@@ -1,4 +1,5 @@
 #define Vec SDKVec
+#include "Game/RegionalOffsets.h"
 #include "JSystem/JGeometry/Vec.h"
 #undef Vec
 #include "Game/Actor.h"
@@ -52,7 +53,7 @@ extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5,
 extern "C" void* lbl_8053AAF8;
 extern "C" void fn_8034335C(Actor* a, s32 room, f32* pos);
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_802D79E8(void* mgr, s32 room, s32 flag, f32 a, f32 b);
+extern "C" void AreaManager_ShakeRoom(void* mgr, s32 room, s32 flag, f32 a, f32 b);
 extern "C" void fn_80134DE4(void* a, s32 b, s32 c);
 extern "C" u8 fn_8022D75C(s32 i);
 extern "C" u8 fn_80234ECC(s32 i);
@@ -173,10 +174,10 @@ extern "C" void fn_80342368(Actor* actor) {
     }
     if (*(s32*)(bombBytes + 0x23c) == 1) ((u8*)&drawParams)[0x14] = 150;
     if (*(s32*)(bombBytes + 0x230) == 6 && secondsLeft < 10) {
-        ((BombActor*)actor)->draw((*(BombResourceMgr**)((u8*)lbl_8053AAF8 + 0xa4))->getResource('TIMG', lbl_80471FBC),
+        ((BombActor*)actor)->draw((*(BombResourceMgr**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource('TIMG', lbl_80471FBC),
                                   0.0f, drawDepth - lbl_805422F0, 0.0f, &drawParams, playerMask);
     } else {
-        ((BombActor*)actor)->draw((*(BombResourceMgr**)((u8*)lbl_8053AAF8 + 0xa4))->getResource('TIMG', lbl_80471FCC),
+        ((BombActor*)actor)->draw((*(BombResourceMgr**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource('TIMG', lbl_80471FCC),
                                   0.0f, drawDepth - lbl_805422F0, 0.0f, &drawParams, playerMask);
     }
     *(JGeometry::TVec3f*)(bombBytes + 0xc) = savedPosition;
@@ -291,15 +292,15 @@ extern "C" void fn_80342850(Actor* a) {
     switch (*(u32*)(p + 0x230)) {
     case 0: {
         f32 one = lbl_805422F8;
-        f32 v = *(f32*)(p + 0x254) + one / (f32)*(s32*)(p + 0x244);
-        f32 lo = lbl_8054230C;
-        f32 hi = lbl_80542308;
-        *(f32*)(p + 0x254) = v;
+        f32 n = *(s32*)(p + 0x244);
+        *(f32*)(p + 0x254) += one / n;
         *(f32*)(p + 0x258) = *(f32*)(p + 0x254);
         *(f32*)(p + 0x25c) = *(f32*)(p + 0x254);
-        f32 right = hi * *(f32*)(p + 0x254);
-        f32 bottom = hi * *(f32*)(p + 0x258);
-        ((HitBox*)(p + 0x60))->set(lo * *(f32*)(p + 0x254), lo * *(f32*)(p + 0x258), right, bottom);
+        f32 sx = *(f32*)(p + 0x254);
+        f32 sy = *(f32*)(p + 0x258);
+        f32 lo = lbl_8054230C;
+        f32 hi = lbl_80542308;
+        ((HitBox*)(p + 0x60))->set(lo * sx, lo * sy, hi * sx, hi * sy);
         if (*(f32*)(p + 0x254) >= one) {
             *(f32*)(p + 0x254) = one;
             *(f32*)(p + 0x258) = one;
@@ -335,7 +336,7 @@ extern "C" void fn_80342850(Actor* a) {
         break;
     case 4:
         if (*(f32*)(p + 0x14) <= 0.0f) {
-            fn_802D79E8(GetAreaManager(), *(s32*)(p + 4), 0, lbl_8054231C, 0.0f);
+            AreaManager_ShakeRoom(GetAreaManager(), *(s32*)(p + 4), 0, lbl_8054231C, 0.0f);
             JGeometry::TVec3f v = *(JGeometry::TVec3f*)(p + 0xc);
             v.y += lbl_80542320;
             SpawnParticleEffect(*(s32*)(p + 4), (f32*)&v, 0x3cf, 0, -1, 0, 0, 1, lbl_80542324);
@@ -456,7 +457,7 @@ extern "C" void fn_8034335C(Actor* p, s32 room, f32* pos) {
     u8 flags[4];
     s32 i;
 
-    fn_802D79E8(GetAreaManager(), room, 0, 1.0f, 0.0f);
+    AreaManager_ShakeRoom(GetAreaManager(), room, 0, 1.0f, 0.0f);
     fn_80134DE4(lbl_8053AAF8, 3, 0);
     flags[0] = 0;
     flags[1] = 0;

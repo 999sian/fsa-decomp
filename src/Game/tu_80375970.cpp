@@ -199,7 +199,7 @@ static inline u32 GetLockSwitchNo(u32 param, s32 index) {
 
 extern "C" void fn_80375E38(char* param_1) {
     s32 i;
-    s32 count = ((SwtcActorPool*)GetActorPool())->getCount();
+    const s32 count = ((SwtcActorPool*)GetActorPool())->getCount();
     for (i = 0; i < count; i++) {
         u8* actor = ((SwtcActorPool*)GetActorPool())->getActor(i);
         if (actor != 0 && (*(u32*)(actor + 0x1a0) == 'SWT4' || *(u32*)(actor + 0x1a0) == 'LOSW')

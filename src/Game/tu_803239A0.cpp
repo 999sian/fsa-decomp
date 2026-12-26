@@ -1,4 +1,5 @@
 #define GAME_ACTOR_USE_SDK_VEC
+#include "Game/RegionalOffsets.h"
 #include "Game/Actor.h"
 #include "Game/ItemBase.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
@@ -66,7 +67,7 @@ extern "C" void fn_803239A0(char* this_) {
     rec.b1c = 0;
     rec.b20 = 0;
     if (*(u16*)(this_ + 0x94) == 1 && *(s32*)(this_ + 4) < 8) {
-        void* res = (*(ResMgr803239A0**)((char*)lbl_8053AAF8 + 0xa4))->getRes(0x534F4220, lbl_8047184C);
+        void* res = (*(ResMgr803239A0**)((char*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes(0x534F4220, lbl_8047184C);
         fn_802F86CC(*(void**)((char*)lbl_8053AB10 + 0x20), this_ + 0xc, res, lbl_80541B70, lbl_80541B70, 0xe7, &rec);
     }
     Actor_SyncSpriteToGba(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, 0xe7, 0, 2, -1, 0, 0, 0);
@@ -514,8 +515,8 @@ extern "C" void Projectile_Init(char* self) {
             {
             /* random [0,1) from the game's LCG */
             char* game = (char*)lbl_8053AAF8;
-            *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
-            u32 bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+            *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+            u32 bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
             f32 rand = *(f32*)&bits - lbl_80541B70;
             *(f32*)(self + 0x44) = lbl_80541BB8 + lbl_80541BBC * rand;
             }
@@ -523,15 +524,15 @@ extern "C" void Projectile_Init(char* self) {
             u32 multiplier = 0x19660d;
             {
             char* game = (char*)lbl_8053AAF8;
-            *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * multiplier + 0x3c6ef35f;
-            u32 bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+            *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * multiplier + 0x3c6ef35f;
+            u32 bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
             f32 rand = *(f32*)&bits - lbl_80541B70;
             *(f32*)(self + 0x270) = lbl_80541BB8 + lbl_80541BBC * rand;
             }
             {
             char* game = (char*)lbl_8053AAF8;
-            *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * multiplier + 0x3c6ef35f;
-            u32 bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+            *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * multiplier + 0x3c6ef35f;
+            u32 bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
             f32 rand = *(f32*)&bits - lbl_80541B70;
             *(f32*)(self + 0x40) = *(f32*)(self + 0x40) - (lbl_80541BC0 + lbl_80541BC4 * rand);
             }

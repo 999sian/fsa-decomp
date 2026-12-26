@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "Game/ItemBase.h"
 #include "Game/Ball.h"
@@ -140,12 +141,12 @@ extern "C" void Ball_Draw(void* this_) {
         f32 z = lbl_80541F40;
         shadowPos.x = x; shadowPos.y = y; shadowPos.z = z;
         if (ball->mRoom < BALL_GBA_ROOM) {
-            sprites = ((Tu80333958ResMgr*)*(u8**)(lbl_8053AAF8 + 0xa4))->get('SOB ', sBallShadowFile);
+            sprites = ((Tu80333958ResMgr*)*(u8**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->get('SOB ', sBallShadowFile);
             fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &shadowPos, sprites, BALL_SHADOW_IMAGE_SMALL, lbl_80541F44, lbl_80541F44, &rec);
         }
         image = ball->mRollFrame + BALL_SMALL_FIRST_IMAGE;
         if (ball->mRoom < BALL_GBA_ROOM) {
-            sprites = ((Tu80333958ResMgr*)*(u8**)(lbl_8053AAF8 + 0xa4))->get('SOB ', sBallSpriteFile);
+            sprites = ((Tu80333958ResMgr*)*(u8**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->get('SOB ', sBallSpriteFile);
             fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &ball->mPos, sprites, image, lbl_80541F44, lbl_80541F44, 0);
         }
         fn_80307AC8(ball->mGbaHandle, ball->mRoom, &ball->mPos, ball->mRollFrame + BALL_SMALL_FIRST_IMAGE, 0, 0, -1);
@@ -159,12 +160,12 @@ extern "C" void Ball_Draw(void* this_) {
         f32 z = lbl_80541F40;
         shadowPos.x = x; shadowPos.y = y; shadowPos.z = z;
         if (ball->mRoom < BALL_GBA_ROOM) {
-            sprites = ((Tu80333958ResMgr*)*(u8**)(lbl_8053AAF8 + 0xa4))->get('SOB ', sBallShadowFile);
+            sprites = ((Tu80333958ResMgr*)*(u8**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->get('SOB ', sBallShadowFile);
             fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &shadowPos, sprites, BALL_SHADOW_IMAGE_BIG, lbl_80541F4C, lbl_80541F44, &rec);
         }
         image = ball->mRollFrame + BALL_BIG_FIRST_IMAGE;
         if (ball->mRoom < BALL_GBA_ROOM) {
-            sprites = ((Tu80333958ResMgr*)*(u8**)(lbl_8053AAF8 + 0xa4))->get('SOB ', sBallSpriteFile);
+            sprites = ((Tu80333958ResMgr*)*(u8**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->get('SOB ', sBallSpriteFile);
             fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &ball->mPos, sprites, image, lbl_80541F44, lbl_80541F44, 0);
         }
         fn_80307AC8(ball->mGbaHandle, ball->mRoom, &ball->mPos, ball->mRollFrame + BALL_BIG_FIRST_IMAGE, 0, 0, -1);

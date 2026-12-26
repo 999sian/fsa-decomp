@@ -94,7 +94,7 @@ static inline void ZLD3_setCamLock(const JGeometry::TVec3f& pos) {
     }
 }
 
-extern "C" void fn_802D79E8(void* mgr, s32 room, s32 a, f32 x, f32 y);
+extern "C" void AreaManager_ShakeRoom(void* mgr, s32 room, s32 a, f32 x, f32 y);
 extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F68E0(void* p);
 extern "C" void fn_801F6884(void* p);
@@ -121,7 +121,7 @@ extern "C" void fn_801B0A68(u8* this_) {
     s32 state = *(s32*)(this_ + 0x230);
 
     if (state != 0 && state != 1 && state != 2 && state != 3 && state != 4 && state != 5) {
-        fn_802D79E8(GetAreaManager(), *(s32*)(this_ + 4), 0, 1.0f, 0.0f);
+        AreaManager_ShakeRoom(GetAreaManager(), *(s32*)(this_ + 4), 0, 1.0f, 0.0f);
         pos.set(*mPos);
         mPos->zero();
         mPos->set(pos);

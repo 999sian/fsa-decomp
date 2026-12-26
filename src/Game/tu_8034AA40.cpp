@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
@@ -269,7 +270,7 @@ u8 inside=0;if(*(f32*)(obj+0xc)>=box.i.x&&*(f32*)(obj+0x10)>=box.i.y&&*(f32*)(ob
 }}}
 }
 static inline f32 nwokRandom() {
-    return ((JMARandFast*)(lbl_8053AAF8+0xb4))->get_ufloat_1();
+    return ((JMARandFast*)(lbl_8053AAF8+GAME_RNG_SEED))->get_ufloat_1();
 }
 /* Shows player `i`'s score. */
 static inline void nwokShowScore(s32 i,s32 score) {
@@ -726,8 +727,8 @@ extern "C" void fn_8034C358(void) {
         }
     }
     u8* g = lbl_8053AAF8;
-    *(u32*)(g + 0xb4) = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
-    u32 bits = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
+    *(u32*)(g + GAME_RNG_SEED) = *(u32*)(g + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+    u32 bits = (*(u32*)(g + GAME_RNG_SEED) >> 9) | 0x3f800000;
     void* mgr = GetActorPool();
     f32 r = *(f32*)&bits;
     s32 n = (s32)((f32)count * (r - lbl_80542518));

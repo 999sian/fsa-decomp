@@ -1,6 +1,7 @@
 // MOZO actor. TU 80166BD0-80167938.
 // Functions: draw (slot 6, TODO), update (slot 3, TODO), init (slot 1),
 // child release, dtor.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "Game/ItemBase.h"
 #include "JSystem/JGeometry/Vec.h"
@@ -59,9 +60,9 @@ static inline void mozoRotMtx(f32 m[3][4], f32 ax, f32& ay, f32 az, f32& s) {
 
 static inline f32 mozoRand01() {
     u8* g = lbl_8053AAF8;
-    u32 x = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
-    *(u32*)(g + 0xb4) = x;
-    u32 bits = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
+    u32 x = *(u32*)(g + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+    *(u32*)(g + GAME_RNG_SEED) = x;
+    u32 bits = (*(u32*)(g + GAME_RNG_SEED) >> 9) | 0x3f800000;
     return *(f32*)&bits - 1.0f;
 }
 
@@ -80,7 +81,7 @@ extern "C" void fn_80166BD0(u8* this_) {
         drawRec.w18 = mtx;
         s32 spriteFrame = *(s32*)(this_ + 0x250) + 0x9d; // variant + first MOZO frame
         if (*(s32*)(this_ + 4) < 8) { // room on the TV, not a GBA
-            void* sprites = (*(MozoResMgr**)(lbl_8053AAF8 + 0xa4))->get('SOB ', "enemy_gc_sob.bin");
+            void* sprites = (*(MozoResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->get('SOB ', "enemy_gc_sob.bin");
             fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, sprites, spriteFrame, &drawRec, 1.0f, 1.0f);
         }
     } else {

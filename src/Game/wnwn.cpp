@@ -1,5 +1,6 @@
 // Functions imported from EverydaySimpleDev/FSA-Decomp (CC0).
 // TU 80184D64-80187144 (WNWN). Remaining functions are not yet decompiled.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include <math.h>
 #include "JSystem/JGeometry/Vec.h"
@@ -54,7 +55,7 @@ struct WnwnRandom {
     }
 };
 struct WnwnGame {
-    u8 pad[0xb4];
+    u8 pad[GAME_RNG_SEED];
     WnwnRandom rnd;
     f32 getRandom() { return rnd.get_ufloat_1(); }
 };

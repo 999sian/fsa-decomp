@@ -44,6 +44,13 @@ extern "C" void fn_8021F914(void* p, s32 n);
 extern "C" void fn_8021F924(void* p);
 extern "C" void fn_8021F9AC(void* p, f32* v);
 extern "C" void* GetParticleSystem(void);
+
+// PAL caches the particle system and a second word at +0x2a8.
+#if defined(VERSION_G4SP01) || (defined(VERSION) && VERSION == 2)
+#define SLGE_OFFSET(offset) ((offset) + 8)
+#else
+#define SLGE_OFFSET(offset) (offset)
+#endif
 extern "C" s32 fn_801F7884(void* mgr, u32 name, u32 room);
 extern "C" void fn_8010F9F0(void);
 extern "C" void fn_8022ADCC(void);
@@ -58,13 +65,13 @@ inline void* spawnEffect(u8* actor, const u16 kind) {
 extern "C" void fn_801C1768(u8* this_) {
     s32 i;
     for (i = 0; i < 5; i++) {
-        ((void**)this_)[0xb0 + i] = spawnEffect(this_, lbl_80469424[i]);
+        ((void**)this_)[SLGE_OFFSET(0x2c0) / 4 + i] = spawnEffect(this_, lbl_80469424[i]);
     }
     for (i = 0; i < 4; i++) {
         spawnEffect(this_, (&lbl_8053EDB8)[i]);
     }
-    ReleaseEmitter(((void**)this_)[0xac]);
-    ((void**)this_)[0xac] = 0;
+    ReleaseEmitter(((void**)this_)[SLGE_OFFSET(0x2b0) / 4]);
+    ((void**)this_)[SLGE_OFFSET(0x2b0) / 4] = 0;
     Actor_PlaySound(this_, 0x50049, 0);
     *(s32*)(this_ + 0x24c) = 0;
     *(s32*)(this_ + 0x248) = 4;
@@ -79,8 +86,8 @@ static inline s32 slgeRandRange(s32 lo, s32 range) {
 extern "C" void fn_801C186C(const u8* p) {
     s32 range;
     u32 arg;
-    s32 hi = p[0x2a9];
-    s32 lo = p[0x2a8];
+    s32 hi = p[SLGE_OFFSET(0x2a9)];
+    s32 lo = p[SLGE_OFFSET(0x2a8)];
     s32 i;
     range = hi - lo;
     for (i = 0; i < 4; i++) {
@@ -99,7 +106,7 @@ extern "C" void fn_801C1918(u8* this_) {
     if (*(s32*)(this_ + 0x248) != 0xb) {
         DrawRec rec;
         *(s8*)&rec.b1d = -2;
-        void* res = *(void**)(this_ + 0x2d4);
+        void* res = *(void**)(this_ + SLGE_OFFSET(0x2d4));
         if (*(s32*)(this_ + 4) < 8) {
             fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, res, &rec);
         }
@@ -108,7 +115,7 @@ extern "C" void fn_801C1918(u8* this_) {
 
 static inline void SLGESetPosition(u8* self, const f32 yOffset) {
     JGeometry::TVec3f vec(*(f32*)(self+0xc),yOffset+*(f32*)(self+0x10),lbl_8053EDD0);
-    fn_8021F9AC(self+0x3f8,(f32*)&vec);
+    fn_8021F9AC(self+SLGE_OFFSET(0x3f8),(f32*)&vec);
 }
 static inline void SLGEEffect(u8* self, const u16 kind) {
     SpawnParticleEffect(*(u32*)(self+4),self+0xc,kind,0,0,0,0,1,lbl_8053EDC0);
@@ -125,7 +132,7 @@ extern "C" void fn_801C1A58(u8* this_) {
     int hi;
     int i;
     u8* p;
-    fn_8021C2B4(this_ + 0x2d8);
+    fn_8021C2B4(this_ + SLGE_OFFSET(0x2d8));
     *(s32*)(this_ + 0x24c) += 1;
     if (*(s32*)(this_ + 0x24c) < 0) {
         *(s32*)(this_ + 0x24c) = 0;
@@ -139,18 +146,18 @@ extern "C" void fn_801C1A58(u8* this_) {
         break;
     case 1:
         if (*(s32*)(this_ + 0x24c) >= 0xb4) {
-            *(u16*)(this_ + 0x2aa) = 0xb4 + RandomInt(0x3d);
+            *(u16*)(this_ + SLGE_OFFSET(0x2aa)) = 0xb4 + RandomInt(0x3d);
             *(s32*)(this_ + 0x24c) = 0;
             *(s32*)(this_ + 0x248) = 2;
         }
         break;
     case 2:
-        if (*(u16*)(this_ + 0x2aa) != 0) {
-            *(u16*)(this_ + 0x2aa) -= 1;
-            if (*(u16*)(this_ + 0x2aa) == 0) {
+        if (*(u16*)(this_ + SLGE_OFFSET(0x2aa)) != 0) {
+            *(u16*)(this_ + SLGE_OFFSET(0x2aa)) -= 1;
+            if (*(u16*)(this_ + SLGE_OFFSET(0x2aa)) == 0) {
                 for (i = 0; i < 4; i++) {
-                    lo = *(u8*)(this_ + 0x2a8);
-                    hi = *(u8*)(this_ + 0x2a9);
+                    lo = *(u8*)(this_ + SLGE_OFFSET(0x2a8));
+                    hi = *(u8*)(this_ + SLGE_OFFSET(0x2a9));
                     s32 n = RandomInt(hi-lo+1);
                     n = lo + n;
                     u32 r = fn_801C5660(8,0,n,0,0);
@@ -172,23 +179,23 @@ extern "C" void fn_801C1A58(u8* this_) {
     case 3:
         if (*(s32*)(this_ + 0x24c) >= 0x3c) {
             for (i = 0; i < 3; i++) {
-                if (*(void**)(this_ + 0x2b4 + i * 4)) {
+                if (*(void**)(this_ + SLGE_OFFSET(0x2b4) + i * 4)) {
                     void* mgr = *(void**)((u8*)GetParticleSystem()+0xc);
-                    forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, *(void**)(this_ + 0x2b4 + i * 4));
-                    *(void**)(this_ + 0x2b4 + i * 4) = 0;
+                    forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, *(void**)(this_ + SLGE_OFFSET(0x2b4) + i * 4));
+                    *(void**)(this_ + SLGE_OFFSET(0x2b4) + i * 4) = 0;
                 }
             }
             *(s32*)(this_ + 0x24c) = 0;
             *(s32*)(this_ + 0x248) = 5;
         } else {
             f32 t = lbl_8053EDC4 * (f32)(0x3c - *(s32*)(this_ + 0x24c));
-            if (*(u8**)(this_ + 0x2b8)) {
-                u8* em=*(u8**)(this_+0x2b8);
+            if (*(u8**)(this_ + SLGE_OFFSET(0x2b8))) {
+                u8* em=*(u8**)(this_+SLGE_OFFSET(0x2b8));
                 *(f32*)(em+0xb0)=t;
                 *(f32*)(em+0xb4)=lbl_8053EDC0;
             }
-            if (*(u8**)(this_ + 0x2bc)) {
-                *(u8*)(*(u8**)(this_ + 0x2bc) + 0xbb) = (u8)(s32)(lbl_8053EDC8 * t);
+            if (*(u8**)(this_ + SLGE_OFFSET(0x2bc))) {
+                *(u8*)(*(u8**)(this_ + SLGE_OFFSET(0x2bc)) + 0xbb) = (u8)(s32)(lbl_8053EDC8 * t);
             }
         }
         break;
@@ -205,21 +212,21 @@ extern "C" void fn_801C1A58(u8* this_) {
         Actor_PlaySound(this_,0x5004c,0);
         if (*(s32*)(this_+0x24c)>=0x78) {
             if(!lbl_8053AC24) {lbl_8053AC20=lbl_80469430;lbl_8053AC24=1;}
-            *(void**)(this_+0x2d4)=fn_804032E8(0x54494d47,lbl_8053AC20);
+            *(void**)(this_+SLGE_OFFSET(0x2d4))=fn_804032E8(0x54494d47,lbl_8053AC20);
             JGeometry::TVec3f vec(*(f32*)(this_+0xc),lbl_8053EDCC+*(f32*)(this_+0x10),lbl_8053EDD0);
-            fn_8021F9AC(this_+0x3f8,(f32*)&vec);
+            fn_8021F9AC(this_+SLGE_OFFSET(0x3f8),(f32*)&vec);
             *(s32*)(this_+0x24c)=0; *(s32*)(this_+0x248)=7;
         }
         break;
     case 7:
         Actor_PlaySound(this_,0x5004c,0);
-        if(fn_8021F4B0(this_+0x3f8)) {
+        if(fn_8021F4B0(this_+SLGE_OFFSET(0x3f8))) {
             p=this_;
             for (i=0;i<5;i++,p+=4) {
-                if(*(void**)(p+0x2c0)) {
+                if(*(void**)(p+SLGE_OFFSET(0x2c0))) {
                     void* mgr = *(void**)((u8*)GetParticleSystem()+0xc);
-                    forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, *(void**)(p+0x2c0));
-                    *(void**)(p+0x2c0)=0;
+                    forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, *(void**)(p+SLGE_OFFSET(0x2c0)));
+                    *(void**)(p+SLGE_OFFSET(0x2c0))=0;
                 }
             }
             s32 id=fn_801F7884(GetActorPool(),0x444d5a4c,*(u32*)(this_+4));
@@ -228,37 +235,37 @@ extern "C" void fn_801C1A58(u8* this_) {
             *(s32*)(this_+0x24c)=0; *(s32*)(this_+0x248)=8;
             break;
         }
-        if(*(u16*)(this_+0x2ac)) {
-            --*(u16*)(this_+0x2ac);
-            if(!*(u16*)(this_+0x2ac)) {
+        if(*(u16*)(this_+SLGE_OFFSET(0x2ac))) {
+            --*(u16*)(this_+SLGE_OFFSET(0x2ac));
+            if(!*(u16*)(this_+SLGE_OFFSET(0x2ac))) {
                 p=this_;
             for (i=0;i<5;i++,p+=4) {
-                    if(*(void**)(p+0x2c0)) {
+                    if(*(void**)(p+SLGE_OFFSET(0x2c0))) {
                         void* mgr = *(void**)((u8*)GetParticleSystem()+0xc);
-                    forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, *(void**)(p+0x2c0));
-                    *(void**)(p+0x2c0)=0;
+                    forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, *(void**)(p+SLGE_OFFSET(0x2c0)));
+                    *(void**)(p+SLGE_OFFSET(0x2c0))=0;
                 }
                 }
             } else {
-                f32 alpha=lbl_8053EDC8*(lbl_8053EDD4*(f32)(u32)*(u16*)(this_+0x2ac));
+                f32 alpha=lbl_8053EDC8*(lbl_8053EDD4*(f32)(u32)*(u16*)(this_+SLGE_OFFSET(0x2ac)));
                 for(int k=0;k<5;k++) {
-                    JPABaseEmitter* em=*(JPABaseEmitter**)(this_+0x2c0+k*4);
+                    JPABaseEmitter* em=*(JPABaseEmitter**)(this_+SLGE_OFFSET(0x2c0)+k*4);
                     if(em) em->setGlobalAlpha(alpha);
                 }
             }
-        } else if(*(s32*)(this_+0x24c)==0xf0) *(u16*)(this_+0x2ac)=0x78;
+        } else if(*(s32*)(this_+0x24c)==0xf0) *(u16*)(this_+SLGE_OFFSET(0x2ac))=0x78;
         break;
     case 8:
         Actor_PlaySound(this_, 0x5004c, 0);
         if (!(*(u16*)fn_801C0D70() & 0x1000)) {
-            fn_8021F914(this_ + 0x3f8, 5);
+            fn_8021F914(this_ + SLGE_OFFSET(0x3f8), 5);
             *(s32*)(this_ + 0x24c) = 0;
             *(s32*)(this_ + 0x248) = 9;
         }
         break;
     case 9:
         if (*(s32*)(this_ + 0x24c) >= 0x5a) {
-            fn_8021F924(this_ + 0x3f8);
+            fn_8021F924(this_ + SLGE_OFFSET(0x3f8));
             for (lo = 0; lo < 5; lo++) {
                 SLGEEffect(this_,lbl_80469418[lo]);
             }
@@ -266,7 +273,7 @@ extern "C" void fn_801C1A58(u8* this_) {
             *(s32*)(this_ + 0x24c) = 0;
             *(s32*)(this_ + 0x248) = 10;
         } else {
-            fn_8021F4B0(this_ + 0x3f8);
+            fn_8021F4B0(this_ + SLGE_OFFSET(0x3f8));
         }
         break;
     case 10:
@@ -279,8 +286,8 @@ extern "C" void fn_801C1A58(u8* this_) {
     case 11:
         break;
     }
-    if (*(u8**)(this_+0x2b4)) {
-        u32 n=*(u32*)(*(u8**)(this_+0x2b4)+0x100);
+    if (*(u8**)(this_+SLGE_OFFSET(0x2b4))) {
+        u32 n=*(u32*)(*(u8**)(this_+SLGE_OFFSET(0x2b4))+0x100);
         if(n>=0x14 && (n-0x14)%90==0) Actor_PlaySound(this_,0x50048,0);
     }
     switch (*(s32*)(this_ + 0x248)) { case 4: case 5: case 6:
@@ -314,8 +321,8 @@ extern "C" void fn_801C2150(u8* this_) {
         virtual bool v11();
     };
     ItemBase_Init(this_);
-    *(u8*)(this_ + 0x2a8) = *(u32*)(this_ + 0x90) >> 8;
-    *(u8*)(this_ + 0x2a9) = *(u32*)(this_ + 0x90) >> 16;
+    *(u8*)(this_ + SLGE_OFFSET(0x2a8)) = *(u32*)(this_ + 0x90) >> 8;
+    *(u8*)(this_ + SLGE_OFFSET(0x2a9)) = *(u32*)(this_ + 0x90) >> 16;
     *(f32*)(this_ + 0x60) = lbl_8053EDC0;
     *(f32*)(this_ + 0x64) = lbl_8053EDC0;
     *(f32*)(this_ + 0x68) = lbl_8053EDE8;
@@ -342,30 +349,35 @@ extern "C" void fn_801C2150(u8* this_) {
         lbl_8053AC18 = lbl_80469444;
         lbl_8053AC1C = 1;
     }
-    *(void**)(this_ + 0x2d4) = fn_804032E8(0x54494d47, lbl_8053AC18);
+    *(void**)(this_ + SLGE_OFFSET(0x2d4)) = fn_804032E8(0x54494d47, lbl_8053AC18);
     if (((ItemBaseVT*)this_)->v11()) {
         *(s32*)(this_ + 0x248) = 0xb;
     } else {
-        *(void**)(this_ + 0x2b0) = spawnEffect(this_, 0x4f);
+        *(void**)(this_ + SLGE_OFFSET(0x2b0)) = spawnEffect(this_, 0x4f);
         for (s32 i = 0; i < 3; i++) {
-            *(void**)(this_ + 0x2b4 + i * 4) = spawnEffect(this_, lbl_8053EDA8[i]);
+            *(void**)(this_ + SLGE_OFFSET(0x2b4) + i * 4) = spawnEffect(this_, lbl_8053EDA8[i]);
         }
     }
     void* p = *(void**)(this_ + 0x198);
     *(void**)((u8*)fn_801C0D70() + 0x50) = p;
+#if defined(VERSION_G4SP01) || (defined(VERSION) && VERSION == 2)
+    *(void**)(this_ + 0x2a8) = 0;
+    *(void**)(this_ + 0x2a8) = GetParticleSystem();
+    *(s32*)(this_ + 0x2ac) = 0;
+#endif
 }
 
 extern "C" void* fn_801C231C(u8* this_, s16 freeFlag) {
     if (this_ != 0) {
         *(void**)this_ = lbl_804A4310;
-        ReleaseEmitter(*(void**)(this_ + 0x2b0));
+        ReleaseEmitter(*(void**)(this_ + SLGE_OFFSET(0x2b0)));
         for (s32 i = 0; i < 3; i++) {
-            ReleaseEmitter(*(void**)(this_ + 0x2b4 + i * 4));
+            ReleaseEmitter(*(void**)(this_ + SLGE_OFFSET(0x2b4) + i * 4));
         }
         for (s32 i = 0; i < 5; i++) {
-            ReleaseEmitter(*(void**)(this_ + 0x2c0 + i * 4));
+            ReleaseEmitter(*(void**)(this_ + SLGE_OFFSET(0x2c0) + i * 4));
         }
-        fn_8021FAB8(this_ + 0x3f8, -1);
+        fn_8021FAB8(this_ + SLGE_OFFSET(0x3f8), -1);
         if (this_ != 0) {
             *(void**)this_ = lbl_804A4808;
             if (this_ + 0x270 != 0) {
@@ -390,22 +402,22 @@ extern "C" char lbl_804A4310[];
 extern "C" u8* fn_801C2414(u8* this_) {
     fn_801D0F40(this_);
     *(void**)this_ = lbl_804A4310;
-    *(u8*)(this_ + 0x2a8) = 0;
-    *(u8*)(this_ + 0x2a9) = 0;
-    *(s16*)(this_ + 0x2aa) = 0;
-    *(s16*)(this_ + 0x2ac) = 0;
-    *(s32*)(this_ + 0x2b0) = 0;
-    *(s32*)(this_ + 0x2d4) = 0;
-    __construct_array(this_ + 0x2d8, (void*)fn_8021C5B0, 0, 0x48, 4);
-    fn_8021FB44((char*)(this_ + 0x3f8));
-    *(s32*)(this_ + 0x2b4) = 0;
-    *(s32*)(this_ + 0x2b8) = 0;
-    *(s32*)(this_ + 0x2bc) = 0;
-    *(s32*)(this_ + 0x2c0) = 0;
-    *(s32*)(this_ + 0x2c4) = 0;
-    *(s32*)(this_ + 0x2c8) = 0;
-    *(s32*)(this_ + 0x2cc) = 0;
-    *(s32*)(this_ + 0x2d0) = 0;
+    *(u8*)(this_ + SLGE_OFFSET(0x2a8)) = 0;
+    *(u8*)(this_ + SLGE_OFFSET(0x2a9)) = 0;
+    *(s16*)(this_ + SLGE_OFFSET(0x2aa)) = 0;
+    *(s16*)(this_ + SLGE_OFFSET(0x2ac)) = 0;
+    *(s32*)(this_ + SLGE_OFFSET(0x2b0)) = 0;
+    *(s32*)(this_ + SLGE_OFFSET(0x2d4)) = 0;
+    __construct_array(this_ + SLGE_OFFSET(0x2d8), (void*)fn_8021C5B0, 0, 0x48, 4);
+    fn_8021FB44((char*)(this_ + SLGE_OFFSET(0x3f8)));
+    *(s32*)(this_ + SLGE_OFFSET(0x2b4)) = 0;
+    *(s32*)(this_ + SLGE_OFFSET(0x2b8)) = 0;
+    *(s32*)(this_ + SLGE_OFFSET(0x2bc)) = 0;
+    *(s32*)(this_ + SLGE_OFFSET(0x2c0)) = 0;
+    *(s32*)(this_ + SLGE_OFFSET(0x2c4)) = 0;
+    *(s32*)(this_ + SLGE_OFFSET(0x2c8)) = 0;
+    *(s32*)(this_ + SLGE_OFFSET(0x2cc)) = 0;
+    *(s32*)(this_ + SLGE_OFFSET(0x2d0)) = 0;
     return this_;
 }
 

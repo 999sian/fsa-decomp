@@ -1,4 +1,4 @@
-#include "types.h"
+#include "Navi/m_Do_hostIO.h"
 struct VObj_8010F81C_b {
     virtual void v0();
     virtual void v1();
@@ -67,10 +67,8 @@ extern "C" void fn_8010EC3C(NaviState_8010D1DC* p) {
 }
 
 extern u8 lbl_802C5B44[];
-extern u8 lbl_8029FDB4[];
 extern f32 lbl_80301310;
 extern "C" void* fn_80177B10(void* p);
-extern "C" void fn_800127A0(void* p);
 struct VObj_8010FD00 {
     virtual void v0();
     virtual void v1();
@@ -205,11 +203,12 @@ extern "C" void fn_801103DC(u8* param_1) {
         b->v0(1);
     }
     (*(VObj_801103DC**)(param_1 + 0x10))->v7();
-    if ((s8)lbl_802C5B44[4] >= 0) {
+    s8 childNo = (s8)lbl_802C5B44[4];
+    if (childNo >= 0) {
         s32 n = *(s32*)(lbl_802C5B44 + 8) - 1;
         *(s32*)(lbl_802C5B44 + 8) = n;
         if (n == 0) {
-            fn_800127A0(lbl_8029FDB4 + 4);
+            mDoHIO_deleteChild(&g_mDoHIO_root.subRoot, childNo);
             *(s8*)(lbl_802C5B44 + 4) = -1;
         }
     }

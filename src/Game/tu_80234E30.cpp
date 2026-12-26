@@ -1,4 +1,5 @@
 // TU 0x80234e30-0x8023fbf0: player-manager wrappers (player index -> player object).
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "Game/GameContext.h"
 #include "JSystem/JGeometry/Vec.h"
@@ -737,7 +738,7 @@ u8 fn_80237A80(int idx) {
         if (!pIsLinked(i) && p0AD4(i)) return 0;
     }
     if ((u8)pF448(idx)) return 0;
-    if (*(u8*)((char*)lbl_8053AAF8 + 0x7f) && *(int*)(lbl_80529DEC + 0x118) == 0 && *(int*)(lbl_80529DEC + 0x11c) == 0) {
+    if (*(u8*)((char*)lbl_8053AAF8 + 0x7f) && *(int*)(lbl_80529DEC + SHARED_STAGE) == 0 && *(int*)(lbl_80529DEC + SHARED_STAGE_PART) == 0) {
         for (int i = 0; i < 4; i++) {
             if (isPlayerEnabled(i) && !p0AF0(i)) {
                 if (pBusy(i)) return 0;
@@ -1483,12 +1484,12 @@ int fn_8023CBC0(int idx) {
     return 289;
 }
 
-void fn_8023CC5C(int idx, int a1) {
+void SetPlayerScreenShakeY(int idx, int a1) {
     if (lbl_8053AC90 == NULL) return;
     if (isPlayerEnabled(idx)) Fairy_SetSubField_0x29c(lbl_8053AC90->players[idx], a1);
 }
 
-void fn_8023CCE8(int idx, int a1) {
+void SetPlayerScreenShakeX(int idx, int a1) {
     if (lbl_8053AC90 == NULL) return;
     if (isPlayerEnabled(idx)) Fairy_SetSubField_0x298(lbl_8053AC90->players[idx], a1);
 }
@@ -1770,7 +1771,7 @@ int IsPlayerCarrying(int idx) {
     return 0;
 }
 
-struct GameRng { u8 pad[0xb4]; u32 seed; };
+struct GameRng { u8 pad[GAME_RNG_SEED]; u32 seed; };
 extern const f32 lbl_8054001C;
 extern const f32 lbl_8054002C;
 void fn_8023F088() {

@@ -1,5 +1,6 @@
 // TU 0x80204d44-0x80206b30 (actor TZOK).
 // Function bodies from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
 
@@ -40,7 +41,7 @@ extern "C" f32 lbl_8053F890;
 extern "C" f32 lbl_8053F894;
 extern "C" f32 lbl_8053F898;
 struct TzokRng {
-    u8 pad0[0xb4];
+    u8 pad0[GAME_RNG_SEED];
     u32 seed;
 };
 extern "C" TzokRng* lbl_8053AAF8;

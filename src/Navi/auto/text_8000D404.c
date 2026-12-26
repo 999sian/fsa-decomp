@@ -99,19 +99,19 @@ extern "C" u8 fn_8000D6F4(void* self) {
     return (u8)result;
 }
 
-extern "C" void fn_8000DA88(void* self, void* arg, f32 value) {
+extern "C" void mDoExt_bpkAnm_entry(void* self, void* arg, f32 value) {
     *(f32*)(*(u8**)((u8*)self + 8) + 8) = value;
     fn_801B016C(arg, *(void**)((u8*)self + 8));
 }
 
 extern "C" void fn_801B033C(void*, void*);
-extern "C" void fn_8000E0F0(void* self, void* arg, f32 value) {
+extern "C" void mDoExt_btkAnm_entry(void* self, void* arg, f32 value) {
     *(f32*)(*(u8**)((u8*)self + 8) + 8) = value;
     fn_801B033C(arg, *(void**)((u8*)self + 8));
 }
 
 extern "C" void fn_801B05E0(void*, void*);
-extern "C" void fn_8000E414(void* self, void* arg, f32 value) {
+extern "C" void mDoExt_brkAnm_entry(void* self, void* arg, f32 value) {
     *(f32*)(*(u8**)((u8*)self + 8) + 8) = value;
     fn_801B05E0(arg, *(void**)((u8*)self + 8));
 }

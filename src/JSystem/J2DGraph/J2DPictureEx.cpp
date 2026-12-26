@@ -160,29 +160,32 @@ void J2DPictureEx::drawFullSet(f32 x, f32 y, f32 width, f32 height, Mtx* texMtx)
                  mTexCoords[2].x, mTexCoords[2].y, mTexCoords[3].x, mTexCoords[3].y, texMtx);
 }
 
+// Draws the picture as one quad at (x, y, width, height) with explicit s16 texture coordinates for each
+// corner, its corner colours (alpha scaled by the pane alpha if the material asks for it) and texMtx
+// applied in front of the pane's global matrix.
 void J2DPictureEx::drawTexCoord(f32 x, f32 y, f32 width, f32 height, s16 xTex0, s16 yTex0, s16 xTex1, s16 yTex1, s16 xTex2, s16 yTex2,
                                 s16 xTex3, s16 yTex3, Mtx* texMtx)
 {
-    f32 x2 = x + width;
-    f32 y2 = y + height;
-    Mtx v1;
-    PSMTXConcat(*texMtx, mGlobalMtx, v1);
+    f32 right = x + width;
+    f32 bottom = y + height;
+    Mtx posMtx;
+    PSMTXConcat(*texMtx, mGlobalMtx, posMtx);
     if (mMaterial && mMaterial->mIsVisible == 0) {
         return;
     }
-    GXLoadPosMtxImm(v1, 0);
-    JUTColor color1(mCornerColors[0]);
-    JUTColor color2(mCornerColors[1]);
-    JUTColor color3(mCornerColors[2]);
-    JUTColor color4(mCornerColors[3]);
+    GXLoadPosMtxImm(posMtx, 0);
+    JUTColor colorTL(mCornerColors[0]);
+    JUTColor colorTR(mCornerColors[1]);
+    JUTColor colorBL(mCornerColors[2]);
+    JUTColor colorBR(mCornerColors[3]);
 
     if (mMaterial) {
         if ((mMaterial->mColorBlock.mChannels[1].getMatSrc()) == 1) {
             if (mMaterial->getMaterialAlphaCalc() == 1) {
-                color1.a = (color1.a * mColorAlpha) / 255;
-                color2.a = (color2.a * mColorAlpha) / 255;
-                color3.a = (color3.a * mColorAlpha) / 255;
-                color4.a = (color4.a * mColorAlpha) / 255;            
+                colorTL.a = (colorTL.a * mColorAlpha) / 255;
+                colorTR.a = (colorTR.a * mColorAlpha) / 255;
+                colorBL.a = (colorBL.a * mColorAlpha) / 255;
+                colorBR.a = (colorBR.a * mColorAlpha) / 255;
             }
         } else if (mIsInfluencedAlpha) {
             GXSetChanMatColor(GX_ALPHA0, JUTColor(mColorAlpha));
@@ -193,28 +196,28 @@ void J2DPictureEx::drawTexCoord(f32 x, f32 y, f32 width, f32 height, s16 xTex0, 
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
 
     f32 z = 0.0f;
-    // bottom left
+    // top left
     GXPosition3f32(x, y, z);
-    GXColor1u32(color1);
+    GXColor1u32(colorTL);
     GXTexCoord2s16(xTex0, yTex0);
 
-    // bottom right
-    GXPosition3f32(x2, y, z);
-    GXColor1u32(color2);
+    // top right
+    GXPosition3f32(right, y, z);
+    GXColor1u32(colorTR);
     GXTexCoord2s16(xTex1, yTex1);
-    
-    // top left
-    GXPosition3f32(x2, y2, z);
-    GXColor1u32(color4);
+
+    // bottom right
+    GXPosition3f32(right, bottom, z);
+    GXColor1u32(colorBR);
     GXTexCoord2s16(xTex3, yTex3);
 
-    // top right
-    GXPosition3f32(x, y2, z);
-    GXColor1u32(color3);
+    // bottom left
+    GXPosition3f32(x, bottom, z);
+    GXColor1u32(colorBL);
     GXTexCoord2s16(xTex2, yTex2);
     GXEnd();
 
-    
+    // Restore the default vertex formats.
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_U16, 15);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
 }
@@ -680,48 +683,50 @@ void J2DPictureEx::setTevOrder(u8 p1, u8 p2, bool p3)
     }
 }
 
-void J2DPictureEx::setTevStage(u8 p1, u8 p2, bool p3)
+void J2DPictureEx::setTevStage(u8 texGenCount, u8 tevStageCount, bool useCustomColors)
 {
+    // Blend the textures and apply any custom black and white colors before raster modulation.
     J2DTevStage* stage;
-    if (p1 == 1) {
-        stage  = mMaterial->getTevBlock()->getTevStage(0);
+
+    if (texGenCount == 1) {
+        stage = mMaterial->getTevBlock()->getTevStage(0);
         JUTTexture* texture = mMaterial->getTevBlock()->getTexture(0);
-        bool v2             = false;
+        bool opaqueIntensity = false;
         if (texture != nullptr) {
             if (texture->getTexInfo() != nullptr) {
                 if ((texture->getFormat() == (s8)GX_TF_I4 || texture->getFormat() == (s8)GX_TF_I8)
                     && texture->getTransparency() == (s8)0) {
-                    v2 = true;
+                    opaqueIntensity = true;
                 }
             }
         }
-        if (p3 == false) {
-            setStage(stage, v2 ? Stage_1 : Stage_0);
+        if (useCustomColors == false) {
+            setStage(stage, opaqueIntensity ? Stage_1 : Stage_0);
         } else {
-            setStage(stage, (v2 ? Stage_6 : Stage_5));
+            setStage(stage, (opaqueIntensity ? Stage_6 : Stage_5));
             stage = mMaterial->getTevBlock()->getTevStage((1));
             setStage(stage, Stage_4);
         }
     } else {
-        if (p3 == false) {
+        if (useCustomColors == false) {
             stage = mMaterial->getTevBlock()->getTevStage((0));
             setStage(stage, Stage_2);
-            for (u8 i = 1; i < p1; i++) {
+            for (u8 i = 1; i < texGenCount; i++) {
                 stage = mMaterial->getTevBlock()->getTevStage((i));
                 setStage(stage, Stage_3);
             }
-            stage = mMaterial->getTevBlock()->getTevStage((p1));
+            stage = mMaterial->getTevBlock()->getTevStage((texGenCount));
             setStage(stage, Stage_4);
         } else {
             stage = mMaterial->getTevBlock()->getTevStage((0));
             setStage(stage, Stage_2);
-            for (u8 i = 1; i < p1; i++) {
+            for (u8 i = 1; i < texGenCount; i++) {
                 stage = mMaterial->getTevBlock()->getTevStage((i));
                 setStage(stage, Stage_3);
             }
-            stage = mMaterial->getTevBlock()->getTevStage((p1));
+            stage = mMaterial->getTevBlock()->getTevStage((texGenCount));
             setStage(stage, Stage_7);
-            stage = mMaterial->getTevBlock()->getTevStage((u8)(p1 + 1));
+            stage = mMaterial->getTevBlock()->getTevStage((u8)(texGenCount + 1));
             setStage(stage, Stage_4);
         }
     }

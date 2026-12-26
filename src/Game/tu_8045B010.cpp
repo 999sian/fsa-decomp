@@ -12,33 +12,29 @@ extern "C" void fn_8045AD64(void* p);
 #pragma exceptions off
 #pragma optimize_for_size on
 extern "C" void fn_8045B010(void* p) {
-    u8* base = (u8*)p;
-    base -= 4;
-    fn_8045AD64(base);
+    fn_8045AD64((char*)p - 4);
 }
 #pragma optimize_for_size reset
 #pragma exceptions reset
 extern "C" u16 fn_8045B018(void* p, u8* q) {
-    u8* base = (u8*)p;
-    base -= 4;
-    return fn_8045ABC8(base, q);
+    return fn_8045ABC8((u8*)p - 4, q);
 }
 #pragma optimize_for_size reset
 #pragma exceptions reset
 extern "C" void* fn_8045A640(void* p);
 void* fn_8045A640(void* p);
+#pragma tail_call on
+#pragma tailcall on
 #pragma exceptions off
-#pragma optimize_for_size on
 extern "C" void* fn_8045B020(void* p) {
-    return fn_8045A640((char*)p - 8);
+    char* q = (char*)p;
+    return fn_8045A640(q - 8);
 }
-#pragma optimize_for_size reset
 #pragma exceptions reset
 extern "C" s32 fn_8045A6F4(void* p);
 #pragma exceptions off
-extern "C" s32 fn_8045B028(void* p) {
-    s32 (*call)(void*) = fn_8045A6F4;
-    return call((char*)p - 8);
+extern "C" s32 fn_8045B028(s32 p) {
+    return fn_8045A6F4((char*)(p - 8));
 }
 #pragma exceptions reset
 extern "C" void PlayMenuSound(void* a, u32 b, s32 c);

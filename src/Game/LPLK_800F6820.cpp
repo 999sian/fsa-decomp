@@ -1,5 +1,6 @@
 // LPLK_800F6820: .text 0x800F6820-0x800F7FCC (actor LPLK)
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
@@ -88,7 +89,7 @@ struct LplkRandom {
         return out.f - lbl_8053BF30;
     }
 };
-struct LplkGame { u8 pad[0xb4]; LplkRandom rnd; };
+struct LplkGame { u8 pad[GAME_RNG_SEED]; LplkRandom rnd; };
 extern LplkGame* lbl_8053AAF8;
 static inline void LplkApplyGravity(u8* self, f32 gravity) {
     *(f32*)(self+0x44) -= gravity;

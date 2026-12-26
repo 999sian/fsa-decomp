@@ -3,6 +3,11 @@
 #include "JSystem/JGeometry/Box.h"
 #include "Game/DMGL.h"
 
+enum {
+    DMGL_EMITTERS = sizeof(DMGLFadeFields),
+    DMGL_ANIM = DMGL_EMITTERS + 4 * sizeof(void*)
+};
+
 // Actor vtable view: slot 11 (vtable +0x34) is the "ready" query.
 struct DMGLActor {
     virtual void v00();
@@ -143,11 +148,11 @@ extern "C" void fn_8011AAD0(void* self)
             SpawnParticleEffect(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x4db, 0, 0, 0, 0, 1);
             SpawnParticleEffect(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x4dc, 0, 0, 0, 0, 1);
             SpawnParticleEffect(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x4dd, 0, 0, 0, 0, 1);
-            if (*(void**)(p + 0x24c) == 0) {
-                *(void**)(p + 0x24c) = SpawnParticleEffect(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x4de, 0, 0, 0, 0, 1);
+            if (*(void**)(p + DMGL_EMITTERS) == 0) {
+                *(void**)(p + DMGL_EMITTERS) = SpawnParticleEffect(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x4de, 0, 0, 0, 0, 1);
             }
-            if (*(void**)(p + 0x250) == 0) {
-                *(void**)(p + 0x250) = SpawnParticleEffect(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x4df, 0, 0, 0, 0, 1);
+            if (*(void**)(p + DMGL_EMITTERS + 4) == 0) {
+                *(void**)(p + DMGL_EMITTERS + 4) = SpawnParticleEffect(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x4df, 0, 0, 0, 0, 1);
             }
             *(s32*)(p + 0x240) = 0xb4;
             *(s32*)(p + 0x234) = 1;
@@ -201,24 +206,24 @@ extern "C" void fn_8011AD50(void* param_1) {
         break;
     case 2:
         if (((DMGLActor*)param_1)->v11() != 0) {
-            if (*(void**)(p + 0x254) == 0) {
-                *(void**)(p + 0x254) = SpawnParticleEffect(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x111, 0, 0, 0, 0, 1);
+            if (*(void**)(p + DMGL_EMITTERS + 8) == 0) {
+                *(void**)(p + DMGL_EMITTERS + 8) = SpawnParticleEffect(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x111, 0, 0, 0, 0, 1);
             }
-            if (*(void**)(p + 0x258) == 0) {
-                *(void**)(p + 0x258) = SpawnParticleEffect(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x112, 0, 0, 0, 0, 1);
+            if (*(void**)(p + DMGL_EMITTERS + 12) == 0) {
+                *(void**)(p + DMGL_EMITTERS + 12) = SpawnParticleEffect(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x112, 0, 0, 0, 0, 1);
             }
         } else {
-            obj = *(void**)(p + 0x254);
+            obj = *(void**)(p + DMGL_EMITTERS + 8);
             if (obj != 0) {
                 *(u32*)((u8*)obj + 0xf4) |= 1;
                 *(s32*)((u8*)obj + 0x24) = 1;
-                *(void**)(p + 0x254) = 0;
+                *(void**)(p + DMGL_EMITTERS + 8) = 0;
             }
-            obj = *(void**)(p + 0x258);
+            obj = *(void**)(p + DMGL_EMITTERS + 12);
             if (obj != 0) {
                 *(u32*)((u8*)obj + 0xf4) |= 1;
                 *(s32*)((u8*)obj + 0x24) = 1;
-                *(void**)(p + 0x258) = 0;
+                *(void**)(p + DMGL_EMITTERS + 12) = 0;
             }
         }
         if (*(u8*)GetDemoState() == 0) {
@@ -240,7 +245,7 @@ extern "C" void fn_8011AD50(void* param_1) {
         *(u8*)((u8*)obj + 0x284) = 1;
         *(f32*)((u8*)obj + 0x28c) = lbl_8053C7D4;
     }
-    fn_801D1C18(p + 0x25c);
+    fn_801D1C18(p + DMGL_ANIM);
     fn_8011A4BC(param_1);
 }
 extern "C" u32 lbl_80539F18;
@@ -248,9 +253,9 @@ extern "C" void fn_8011AF9C(u8* param_1) {
     fn_8010DF98();
     *(u32*)(param_1 + 0x238) = *(u32*)(param_1 + 0x90) & 0xf;
     *(u32*)(param_1 + 0x23c) = (*(u32*)(param_1 + 0x90) >> 4) & 0xf;
-    fn_801D2608(param_1 + 0x25c, (u32)&lbl_80539F18, 1);
-    AnmSeqCtrl_SetSeq(param_1 + 0x25c, 0, 2, 0);
-    fn_801D1F14(param_1 + 0x25c, lbl_8053C7D0);
+    fn_801D2608(param_1 + DMGL_ANIM, (u32)&lbl_80539F18, 1);
+    AnmSeqCtrl_SetSeq(param_1 + DMGL_ANIM, 0, 2, 0);
+    fn_801D1F14(param_1 + DMGL_ANIM, lbl_8053C7D0);
     void* result = GetAreaManager();
     fn_802D7440(result, 0);
 }
@@ -258,16 +263,16 @@ extern "C" void fn_8011AF9C(u8* param_1) {
 extern "C" void* fn_8011B01C(void* this_, s16 freeFlag) {
     if (this_) {
         *(void**)this_ = lbl_8049DB30;
-        ReleaseEmitter(*(void**)((u8*)this_ + 0x24c));
-        *(void**)((u8*)this_ + 0x24c) = 0;
-        ReleaseEmitter(*(void**)((u8*)this_ + 0x250));
-        *(void**)((u8*)this_ + 0x250) = 0;
-        ReleaseEmitter(*(void**)((u8*)this_ + 0x254));
-        *(void**)((u8*)this_ + 0x254) = 0;
-        ReleaseEmitter(*(void**)((u8*)this_ + 0x258));
-        *(void**)((u8*)this_ + 0x258) = 0;
-        if ((void*)((u8*)this_ + 0x25c) != 0 && (void*)((u8*)this_ + 0x280) != 0) {
-            *(void**)((u8*)this_ + (unsigned short)0x280) = lbl_8049CC34;
+        ReleaseEmitter(*(void**)((u8*)this_ + DMGL_EMITTERS));
+        *(void**)((u8*)this_ + DMGL_EMITTERS) = 0;
+        ReleaseEmitter(*(void**)((u8*)this_ + DMGL_EMITTERS + 4));
+        *(void**)((u8*)this_ + DMGL_EMITTERS + 4) = 0;
+        ReleaseEmitter(*(void**)((u8*)this_ + DMGL_EMITTERS + 8));
+        *(void**)((u8*)this_ + DMGL_EMITTERS + 8) = 0;
+        ReleaseEmitter(*(void**)((u8*)this_ + DMGL_EMITTERS + 12));
+        *(void**)((u8*)this_ + DMGL_EMITTERS + 12) = 0;
+        if ((void*)((u8*)this_ + DMGL_ANIM) != 0 && (void*)((u8*)this_ + DMGL_ANIM + 0x24) != 0) {
+            *(void**)((u8*)this_ + (unsigned short)(DMGL_ANIM + 0x24)) = lbl_8049CC34;
         }
         __dt__13Base_8010E074Fv(this_, 0);
         if (freeFlag > 0) {
@@ -287,16 +292,17 @@ extern "C" void* fn_8011B0DC(void* this_) {
     *(s32*)((u8*)this_ + 0x238) = 0;
     *(s32*)((u8*)this_ + 0x23c) = 0;
     *(s32*)((u8*)this_ + 0x240) = 0;
-    *((u8*)this_ + 0x244) = 0x9f;
-    *((u8*)this_ + 0x245) = 0xaf;
-    *((u8*)this_ + 0x246) = 0xff;
-    *((u8*)this_ + 0x247) = 0;
-    *((u8*)this_ + 0x248) = 0xff;
-    *(s32*)((u8*)this_ + 0x24c) = 0;
-    *(s32*)((u8*)this_ + 0x250) = 0;
-    *(s32*)((u8*)this_ + 0x254) = 0;
-    *(s32*)((u8*)this_ + 0x258) = 0;
-    fn_801D267C((u8*)this_ + 0x25c);
+    DMGLFadeFields* fade = (DMGLFadeFields*)this_;
+    fade->red = 0x9f;
+    fade->green = 0xaf;
+    fade->blue = 0xff;
+    fade->alpha = 0;
+    fade->shadowIntensity = 0xff;
+    *(s32*)((u8*)this_ + DMGL_EMITTERS) = 0;
+    *(s32*)((u8*)this_ + DMGL_EMITTERS + 4) = 0;
+    *(s32*)((u8*)this_ + DMGL_EMITTERS + 8) = 0;
+    *(s32*)((u8*)this_ + DMGL_EMITTERS + 12) = 0;
+    fn_801D267C((u8*)this_ + DMGL_ANIM);
     return this_;
 }
 

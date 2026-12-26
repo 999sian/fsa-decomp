@@ -1,5 +1,6 @@
 // Functions imported from EverydaySimpleDev/FSA-Decomp (CC0).
 // TU 801A3C50-801A6690 (unknown). Remaining functions are not yet decompiled.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
@@ -165,7 +166,7 @@ struct SayaRandom {
         return 1.0f - 2.0f * get_ufloat_1();
     }
 };
-struct SayaGame { u8 pad[0xb4]; SayaRandom rnd; };
+struct SayaGame { u8 pad[GAME_RNG_SEED]; SayaRandom rnd; };
 extern SayaGame* lbl_8053AAF8;
 extern const f32 lbl_8053E5E0;
 #pragma opt_propagation off

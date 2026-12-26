@@ -275,23 +275,25 @@ JAITempoMgr *JAISe::getTempoMgr()
     return &inner_.mTempoMgr;
 }
 
-#pragma tail_call on
+#pragma push
+#pragma dont_inline on
 extern "C" bool fn_800228B4(JAISound* sound) {
-    JAISe* se = reinterpret_cast<JAISe*>((char*)sound - 0x10);
-    return se->JAISe::JAISound_tryDie_();
+    return static_cast<JAISe*>(sound)->JAISe::JAISound_tryDie_();
 }
-#pragma tail_call reset
+#pragma pop
 extern "C" JAITempoMgr* fn_800228BC(JAISound* sound) {
-    return reinterpret_cast<JAISe*>((char*)sound - 16)->JAISe::getTempoMgr();
+    JAISe* se = reinterpret_cast<JAISe*>(reinterpret_cast<u8*>(sound) - 0x10);
+    return se->JAISe::getTempoMgr();
 }
 
 #pragma inline off
 extern "C" JASTrack* getChildTrack__5JAISeFi(JAISe* se, int index);
+#pragma push
+#pragma inline_depth(0)
 extern "C" JASTrack* fn_800228C4(JAISound* sound, int index) {
-    JAISe* se = reinterpret_cast<JAISe*>((char*)sound - 16);
-    return se->JAISe::getChildTrack(index);
+    return ((JAISe*)((u8*)sound - 0x10))->getChildTrack(index);
 }
-#pragma inline reset
+#pragma pop
 extern "C" bool JAISound_tryDie___5JAISeFv(JAISe*);
 extern "C" JAITempoMgr* getTempoMgr__5JAISeFv(JAISe*);
 extern "C" JASTrack* getChildTrack__5JAISeFi(JAISe*, int);
@@ -305,7 +307,8 @@ extern "C" JASTrack* fn_800228CC(JAISound* sound) {
 }
 #pragma pop
 extern "C" JAISe* fn_800228D4(JAISound* sound) {
-    return reinterpret_cast<JAISe*>((char*)sound - 16)->JAISe::asSe();
+    JAISe* se = reinterpret_cast<JAISe*>(reinterpret_cast<u8*>(sound) - 0x10);
+    return se->JAISe::asSe();
 }
 #pragma push
 #pragma inline off
@@ -313,13 +316,15 @@ extern "C" JAISe* fn_800228D4(JAISound* sound) {
 extern "C" void fn_800228DC(JAISound* sound, int index) {
     reinterpret_cast<JAISe*>(reinterpret_cast<u8*>(sound) - 0x10)->JAISe::releaseChild(index);
 }
-#pragma pop
+#pragma auto_inline off
+#pragma tail_call on
 extern "C" JAISoundChild* fn_800228E4(JAISound* sound, int index) {
     return reinterpret_cast<JAISe*>(reinterpret_cast<u8*>(sound) - 0x10)->JAISe::getChild(index);
 }
-#pragma peephole off
+#pragma tail_call reset
+#pragma auto_inline reset
 extern "C" s32 fn_800228EC(JAISound* sound) {
-    return reinterpret_cast<JAISe*>((char*)sound - 16)->JAISe::getNumChild();
+    return reinterpret_cast<JAISe*>(reinterpret_cast<u8*>(sound) - 0x10)->JAISe::getNumChild();
 }
 #pragma peephole reset
 

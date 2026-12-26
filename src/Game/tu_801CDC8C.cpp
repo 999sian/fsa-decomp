@@ -1,13 +1,14 @@
 // Game TU 801CDC8C-801D11FC (unnamed). Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
 // Only functions that re-verify byte-exact are included; the rest remain asm.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "Game/ItemBase.h"
 #include "JSystem/JMath/JMath.h"
 extern "C" void fn_801D1C18(void* obj);
 extern "C" u8 Player_IsAvailable(u32 id);
-extern "C" u32 fn_801F320C(u8* this_, u32 id);
+extern "C" u32 Actor_IsPlayerInRoom(u8* this_, u32 id);
 extern "C" s32 GetPlayerRoom(s32 id);
-extern "C" s32 fn_8022CAF8(s32 id);
+extern "C" s32 GetPlayerFormation(s32 id);
 extern "C" u8 IsPlayerLinked(s32 id);
 extern "C" s32 fn_801CD950(f32* value, f32 target, f32 step);
 extern "C" u8* GetAreaManager();
@@ -86,62 +87,67 @@ extern "C" void fn_801CDCD0(u8* this_, u32 id, const JGeometry::TVec3<f32>& pos,
 extern "C" s32 fn_801F3D94(void* this_, u8 flag);
 extern "C" s32 IsGbaRoom(s32 room);
 #pragma opt_propagation off
+// ItemBase per-frame update: runs the first-update hook once, saves last frame's velocity, checks for hits
+// and the v21/v22 events, handles health running out, then runs the move/draw hooks (v36, v37, v38 on TV only).
 extern "C" void fn_801CDD58(ItemBase* this_) {
-    s32 oldD8;
+    s32 prevHitTimer;
 
-    if ((this_->m230 & 0x400) == 0) {
-        *(volatile u32*)&this_->m230 |= 0x400;
+    if ((this_->m230 & ITEMBASE_FLAG_STARTED) == 0) {
+        *(volatile u32*)&this_->m230 |= ITEMBASE_FLAG_STARTED;
         this_->v19();
     }
-    this_->m230 &= ~0x1f;
+    this_->m230 &= ~ITEMBASE_FLAG_FRAME_MASK;
     this_->m240 = 0;
     {
-        s32 flag = 1;
-        if (this_->m230 & 0x80) {
-            flag = 0;
+        s32 push = 1;
+        if (this_->m230 & ITEMBASE_FLAG_NO_PUSH) {
+            push = 0;
         }
+        // previous velocity
         this_->m234 = *(f32*)((u8*)this_ + 0x3c);
         this_->m238 = *(f32*)((u8*)this_ + 0x40);
         this_->m23C = *(f32*)((u8*)this_ + 0x44);
-        if (this_->m230 & 0x200) {
+        if (this_->m230 & ITEMBASE_FLAG_FIXED_HEALTH) {
             *(u32*)((u8*)this_ + 0x108) = this_->m244;
         }
         this_->v20();
-        oldD8 = *(s32*)((u8*)this_ + 0xd8);
-        if (fn_801F3D94(this_, flag) != 0) {
-            this_->m230 |= 1;
+        prevHitTimer = *(s32*)((u8*)this_ + 0xd8);
+        if (fn_801F3D94(this_, push) != 0) {
+            this_->m230 |= ITEMBASE_FLAG_HIT;
         } else if (this_->v21()) {
-            this_->m230 |= 2;
+            this_->m230 |= ITEMBASE_FLAG_EVENT_A;
             this_->v25();
         } else if (this_->v22()) {
-            this_->m230 |= 4;
+            this_->m230 |= ITEMBASE_FLAG_EVENT_B;
             this_->v26();
         }
-        if (!(u8)flag && *(s32*)((u8*)this_ + 0xd8) > 0 && *(s32*)((u8*)this_ + 0xf8) == 2) {
-            f32 vz = *(f32*)((u8*)this_ + 0x44);
-            if (vz > lbl_8053EFC4) {
+        // while knocked back without being pushed, cap the vertical velocity
+        if (!(u8)push && *(s32*)((u8*)this_ + 0xd8) > 0 && *(s32*)((u8*)this_ + 0xf8) == 2) {
+            f32 velZ = *(f32*)((u8*)this_ + 0x44);
+            if (velZ > lbl_8053EFC4) {
                 *(f32*)((u8*)this_ + 0x44) = lbl_8053EFC4;
             }
         }
     }
-    if (this_->m230 & 0x200) {
+    if (this_->m230 & ITEMBASE_FLAG_FIXED_HEALTH) {
         *(u32*)((u8*)this_ + 0x108) = this_->m244;
     }
-    if (oldD8 == 1 && *(s32*)((u8*)this_ + 0xd8) == 0) {
+    // hit timer just ran out
+    if (prevHitTimer == 1 && *(s32*)((u8*)this_ + 0xd8) == 0) {
         this_->v27();
     }
-    if ((this_->m230 & 0x800) == 0 && *(s32*)((u8*)this_ + 0x108) <= 0) {
-        *(volatile u32*)&this_->m230 |= 0x800;
+    if ((this_->m230 & ITEMBASE_FLAG_DEPLETED) == 0 && *(s32*)((u8*)this_ + 0x108) <= 0) {
+        *(volatile u32*)&this_->m230 |= ITEMBASE_FLAG_DEPLETED;
         this_->v28();
     }
     this_->v36();
     {
-        s32 flag2 = this_->v23();
-        u8 gate = (this_->m230 & 7) != 0;
-        if (!gate && (this_->m230 & 0x100) == 0) {
+        s32 result = this_->v23();
+        u8 eventThisFrame = (this_->m230 & 7) != 0;
+        if (!eventThisFrame && (this_->m230 & ITEMBASE_FLAG_NO_V24) == 0) {
             this_->m240 = this_->v24();
         }
-        this_->v37(flag2);
+        this_->v37(result);
     }
     if (!(u8)IsGbaRoom(*(s32*)((u8*)this_ + 4))) {
         this_->v38();
@@ -569,7 +575,7 @@ extern "C" s32 ItemBase_ShootAtNearestPlayer(u8* shooter, u32 projectileId, f32 
                 }
                 break;
             default:
-                roomMatches = fn_801F320C(shooter, playerIndex);
+                roomMatches = Actor_IsPlayerInRoom(shooter, playerIndex);
                 break;
             }
             if ((u8)roomMatches) {
@@ -582,7 +588,7 @@ extern "C" s32 ItemBase_ShootAtNearestPlayer(u8* shooter, u32 projectileId, f32 
                 case 'TNDR':
                 case 'TINK':
                 case 'TZOK':
-                    if (fn_8022CAF8(playerIndex) == 4) {
+                    if (GetPlayerFormation(playerIndex) == 4) {
                         canTargetPlayer = 1;
                     } else if (!IsPlayerLinked(playerIndex)) {
                         canTargetPlayer = 1;
@@ -701,7 +707,7 @@ extern "C" s32 fn_801CF1B0(u8* actor, u8 avoidCurrentDirection, f32 maxDistance,
                 break;
             }
             default:
-                roomMatches = fn_801F320C(actor, playerIdx);
+                roomMatches = Actor_IsPlayerInRoom(actor, playerIdx);
             }
             if ((u8)roomMatches) {
                 switch (*(u32*)(actor + 0x1a0)) {
@@ -713,7 +719,7 @@ extern "C" s32 fn_801CF1B0(u8* actor, u8 avoidCurrentDirection, f32 maxDistance,
                 case 'TNDR':
                 case 'TINK':
                 case 'TZOK':
-                    if (fn_8022CAF8(playerIdx) == 4) {
+                    if (GetPlayerFormation(playerIdx) == 4) {
                         canTarget = 1;
                     } else if (!IsPlayerLinked(playerIdx)) {
                         canTarget = 1;
@@ -739,7 +745,7 @@ extern "C" s32 fn_801CF1B0(u8* actor, u8 avoidCurrentDirection, f32 maxDistance,
         direction = fn_801CF6B8(actor);
     } else {
         u8 preferMinorAxis = 0;
-        if (((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1() < alternateAxisChance) preferMinorAxis = 1;
+        if (((JMARandFast*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED))->get_ufloat_1() < alternateAxisChance) preferMinorAxis = 1;
         f32* targetPos = (f32*)(actor + 0x1ac + nearestPlayer * 12);
         s32 candidateDirection;
         f32 dx = targetPos[0] - *(f32*)(actor + 0xc);
@@ -889,7 +895,7 @@ extern "C" u8 fn_801CFA70(ItemBase* this_, f32* a, f32* b, s32 idx) {
 #pragma opt_propagation reset
 #pragma opt_lifetimes reset
 #pragma fp_contract reset
-extern "C" u8 fn_801CFD68(u8* this_, s32 idx, f32 v);
+extern "C" u8 ItemBase_IsMoveBlocked(u8* this_, s32 idx, f32 v);
 extern const f32 lbl_8053EFFC;
 extern "C" u8 fn_801CFCF0(u8* this_, s32 idx) {
     f32 v = lbl_8053EFFC;
@@ -907,101 +913,104 @@ extern "C" u8 fn_801CFCF0(u8* this_, s32 idx) {
         v -= *(f32*)(this_ + 0x84);
         break;
     }
-    return fn_801CFD68(this_, idx, v);
+    return ItemBase_IsMoveBlocked(this_, idx, v);
 }
 
-extern "C" u8 fn_801CFD68(u8* this_, s32 idx, f32 v) {
+// Returns 1 if moving the item `dist` units in direction `dir` (an ItemBaseMoveDir) would
+// leave the area bounds or hit something: the item's collision box (Actor+0x80), stretched
+// along the move axis, is sampled on an 8-unit grid with the v17 point-blocked check.
+extern "C" u8 ItemBase_IsMoveBlocked(u8* item, s32 dir, f32 dist) {
     s32 lastCol;
     s32 lastRow;
     s32 rows;
     s32 cols;
-    s32 i;
-    s32 j;
+    s32 row;
+    s32 col;
     int room;
-    JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)(this_ + 0xc));
-    v = lbl_8053EFE4 * v;
-    switch (idx) {
-    case 0:
-        pos.x += v;
+    JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)(item + 0xc));
+    dist = lbl_8053EFE4 * dist; /* 0.5f: half the move */
+    switch (dir) {
+    case ITEMBASE_MOVE_POS_X:
+        pos.x += dist;
         break;
-    case 1:
-        pos.x -= v;
+    case ITEMBASE_MOVE_NEG_X:
+        pos.x -= dist;
         break;
-    case 2:
-        pos.y += v;
+    case ITEMBASE_MOVE_POS_Y:
+        pos.y += dist;
         break;
-    case 3:
-        pos.y -= v;
-        break;
-    }
-    f32 x0 = *(f32*)(this_ + 0x80);
-    f32 y0 = *(f32*)(this_ + 0x84);
-    f32 x1 = *(f32*)(this_ + 0x88);
-    f32 y1 = *(f32*)(this_ + 0x8c);
-    switch (idx) {
-    case 0:
-    case 1:
-        x0 = -v;
-        x1 = v;
-        break;
-    case 2:
-    case 3:
-        y0 = -v;
-        y1 = v;
+    case ITEMBASE_MOVE_NEG_Y:
+        pos.y -= dist;
         break;
     }
-    f32 dy = pos.y - *(f32*)(this_ + 0x14);
-    room = *(s32*)(this_ + 0x4);
-    x0 += pos.x;
-    x1 += pos.x;
-    y0 += dy;
-    y1 += dy;
+    f32 minX = *(f32*)(item + 0x80);
+    f32 minY = *(f32*)(item + 0x84);
+    f32 maxX = *(f32*)(item + 0x88);
+    f32 maxY = *(f32*)(item + 0x8c);
+    switch (dir) {
+    case ITEMBASE_MOVE_POS_X:
+    case ITEMBASE_MOVE_NEG_X:
+        minX = -dist;
+        maxX = dist;
+        break;
+    case ITEMBASE_MOVE_POS_Y:
+    case ITEMBASE_MOVE_NEG_Y:
+        minY = -dist;
+        maxY = dist;
+        break;
+    }
+    f32 offsetY = pos.y - *(f32*)(item + 0x14);
+    room = *(s32*)(item + 0x4);
+    minX += pos.x;
+    maxX += pos.x;
+    minY += offsetY;
+    maxY += offsetY;
 
-    u8* mgr = GetAreaManager();
-    f32* r;
+    u8* areaMgr = GetAreaManager();
+    f32* bounds;
     if (room < 8) {
-        r = (f32*)(mgr + 0xcc);
+        bounds = (f32*)(areaMgr + 0xcc); /* TV area */
     } else {
-        r = (f32*)(mgr + 0xdc);
+        bounds = (f32*)(areaMgr + 0xdc); /* GBA area */
     }
     u8 inside = 0;
-    if (x0 >= r[0] && y0 >= r[1] && x1 < r[2] && y1 < r[3]) {
+    if (minX >= bounds[0] && minY >= bounds[1] && maxX < bounds[2] && maxY < bounds[3]) {
         inside = 1;
     }
     if (!inside) {
         return 1;
     }
-    f32 width = x1 - x0;
+    f32 width = maxX - minX;
     f32 height;
-    if (width < lbl_8053EFC4 || (height = y1 - y0) < lbl_8053EFC4) {
+    if (width < lbl_8053EFC4 || (height = maxY - minY) < lbl_8053EFC4) { /* 0.0f */
         return 1;
     }
 
-    f32 cur[3];
-    cur[0] = x0;
-    cur[1] = y0;
-    cur[2] = lbl_8053EFC4;
-    s32 nx = (s32)(lbl_8053EFF8 * width);
-    s32 ny = (s32)(lbl_8053EFF8 * height);
-    cols = nx + 2;
-    rows = ny + 2;
+    f32 probe[3];
+    probe[0] = minX;
+    probe[1] = minY;
+    probe[2] = lbl_8053EFC4;
+    s32 stepsX = (s32)(lbl_8053EFF8 * width); /* 0.125f = 1/8 */
+    s32 stepsY = (s32)(lbl_8053EFF8 * height);
+    cols = stepsX + 2;
+    rows = stepsY + 2;
     lastCol = cols - 1;
     lastRow = rows - 1;
-    for (i = 0; i < rows; i++) {
-        cur[0] = x0;
-        if (i == lastRow) {
-            cur[1] = y1;
+    for (row = 0; row < rows; row++) {
+        probe[0] = minX;
+        if (row == lastRow) {
+            probe[1] = maxY;
         }
-        for (j = 0; j < cols; j++) {
-            if (j == lastCol) {
-                cur[0] = x1;
+        for (col = 0; col < cols; col++) {
+            if (col == lastCol) {
+                probe[0] = maxX;
             }
-            if (((ItemBase*)this_)->v17(room, cur)) {
+            if (((ItemBase*)item)->v17(room, probe)) {
                 return 1;
             }
-            cur[0] += lbl_8053EFDC;
+            probe[0] += lbl_8053EFDC; /* 8.0f grid step */
         }
-        cur[1] += lbl_8053EFDC;
+        probe[1] += lbl_8053EFDC;
     }
     return 0;
 }
@@ -1109,7 +1118,7 @@ extern "C" s32 Actor_FindPlayerInDirection(u8* this_, f32* pos, s16 ang) {
                 }
                 break;
             default:
-                inReach = fn_801F320C(this_, player);
+                inReach = Actor_IsPlayerInRoom(this_, player);
                 break;
             }
             if ((u8)inReach) {
@@ -1122,7 +1131,7 @@ extern "C" s32 Actor_FindPlayerInDirection(u8* this_, f32* pos, s16 ang) {
                 case 'TNDR':
                 case 'TINK':
                 case 'TZOK':
-                    if (fn_8022CAF8(player) == 4) {
+                    if (GetPlayerFormation(player) == 4) {
                         eligible = true;
                     } else if (!IsPlayerLinked(player)) {
                         eligible = true;
@@ -1152,20 +1161,23 @@ extern "C" s32 Actor_FindPlayerInDirection(u8* this_, f32* pos, s16 ang) {
 }
 
 #pragma opt_propagation off
+// Returns the nearest player (0-3) within `radius` of `pos` that this actor can reach, or -1.
+// Some actor kinds only see players in their exact room, and some skip players that are linked
+// (unless in formation 4). A radius of 0 means no limit.
 extern "C" s32 Actor_FindPlayerInRange(u8* this_, JGeometry::TVec2<f32>* pos, f32 radius) {
-    u32 match;
-    u8 ok;
-    u8* cursor;
+    u32 inRoom;
+    u8 eligible;
+    u8* playerPos;
     s32 best;
     u32 i;
-    f32 r2 = radius * radius;
-    f32 bestDist = *(f32*)__float_max;
+    f32 radiusSq = radius * radius;
+    f32 bestDistSq = *(f32*)__float_max;
     best = -1;
-    cursor = this_;
-    for (i = 0; (s32)i < 4; i++, cursor += 12) {
-        ok = 0;
+    playerPos = this_;
+    for (i = 0; (s32)i < 4; i++, playerPos += 12) {
+        eligible = 0;
         if (Player_IsAvailable(i)) {
-            match = 0;
+            inRoom = 0;
             switch (*(u32*)(this_ + 0x1a0)) {
             case 'KEPO':
             case 'FLOR':
@@ -1177,17 +1189,17 @@ extern "C" s32 Actor_FindPlayerInRange(u8* this_, JGeometry::TVec2<f32>* pos, f3
             case 'NAVI':
             case 'TZOK':
                 { s32 room = *(s32*)(this_ + 4);
-                s32 roomId = GetPlayerRoom(i);
-                if (roomId == room) {
-                    match = TRUE;
+                s32 playerRoom = GetPlayerRoom(i);
+                if (playerRoom == room) {
+                    inRoom = TRUE;
                 }
                 }
                 break;
             default:
-                match = fn_801F320C(this_, i);
+                inRoom = Actor_IsPlayerInRoom(this_, i);
                 break;
             }
-            if ((u8)match) {
+            if ((u8)inRoom) {
                 switch (*(u32*)(this_ + 0x1a0)) {
                 case 'NAVI':
                 case 'HRMN':
@@ -1197,32 +1209,32 @@ extern "C" s32 Actor_FindPlayerInRange(u8* this_, JGeometry::TVec2<f32>* pos, f3
                 case 'TNDR':
                 case 'TINK':
                 case 'TZOK':
-                    if (fn_8022CAF8(i) == 4) {
-                        ok = true;
+                    if (GetPlayerFormation(i) == 4) {
+                        eligible = true;
                     } else if (!IsPlayerLinked(i)) {
-                        ok = true;
+                        eligible = true;
                     }
                     break;
                 default:
-                    ok = true;
+                    eligible = true;
                     break;
                 }
             }
         }
-        if (ok) {
-            f32 px;
+        if (eligible) {
+            f32 targetX;
             f32 x;
-            f32 py;
+            f32 targetY;
             f32 y;
-            py = pos->y;
-            y = *(f32*)(cursor + 0x1b0);
-            x = *(f32*)(cursor + 0x1ac);
-            px = pos->x;
-            f32 dy = y - py;
-            f32 dx = x - px;
-            f32 d2 = dx * dx + dy * dy;
-            if (d2 < bestDist && (lbl_8053EFC4 == radius || d2 <= r2)) {
-                bestDist = d2;
+            targetY = pos->y;
+            y = *(f32*)(playerPos + 0x1b0);
+            x = *(f32*)(playerPos + 0x1ac);
+            targetX = pos->x;
+            f32 dy = y - targetY;
+            f32 dx = x - targetX;
+            f32 distSq = dx * dx + dy * dy;
+            if (distSq < bestDistSq && (lbl_8053EFC4 == radius || distSq <= radiusSq)) {
+                bestDistSq = distSq;
                 best = i;
             }
         }
@@ -1258,7 +1270,7 @@ extern "C" s32 fn_801D08B4(u8* this_, u32 id, f32 radius, f32* point) {
                 break;
             }
             default:
-                ok = fn_801F320C(this_, id);
+                ok = Actor_IsPlayerInRoom(this_, id);
                 break;
             }
             if ((u8)ok) {
@@ -1271,7 +1283,7 @@ extern "C" s32 fn_801D08B4(u8* this_, u32 id, f32 radius, f32* point) {
                 case 0x544e4452:
                 case 0x54494e4b:
                 case 0x545a4f4b:
-                    if (fn_8022CAF8(id) == 4) {
+                    if (GetPlayerFormation(id) == 4) {
                         flag = 1;
                     } else if (!IsPlayerLinked(id)) {
                         flag = 1;
@@ -1303,12 +1315,12 @@ extern "C" s32 fn_801D08B4(u8* this_, u32 id, f32 radius, f32* point) {
 #pragma opt_lifetimes reset
 
 extern "C" u8 Player_IsAvailable(u32 id);
-extern "C" u32 fn_801F320C(u8* this_, u32 id);
+extern "C" u32 Actor_IsPlayerInRoom(u8* this_, u32 id);
 extern "C" s32 GetPlayerRoom(s32 id);
-extern "C" s32 fn_8022CAF8(s32 id);
+extern "C" s32 GetPlayerFormation(s32 id);
 extern "C" u8 IsPlayerLinked(s32 id);
 extern "C" s32 GetPlayerRoom(s32 id);
-extern "C" s32 fn_8022CAF8(s32 id);
+extern "C" s32 GetPlayerFormation(s32 id);
 extern "C" u8 IsPlayerLinked(s32 id);
 extern "C" s32 fn_801D0B44(u8* this_, u32 id) {
     s32 result = 0;
@@ -1332,7 +1344,7 @@ extern "C" s32 fn_801D0B44(u8* this_, u32 id) {
             break;
         }
         default:
-            ok = fn_801F320C(this_, id);
+            ok = Actor_IsPlayerInRoom(this_, id);
             break;
         }
         if ((u8)ok) {
@@ -1345,7 +1357,7 @@ extern "C" s32 fn_801D0B44(u8* this_, u32 id) {
             case 0x544e4452:
             case 0x54494e4b:
             case 0x545a4f4b:
-                if (fn_8022CAF8(id) == 4) {
+                if (GetPlayerFormation(id) == 4) {
                     result = 1;
                 } else if (!IsPlayerLinked(id)) {
                     result = 1;

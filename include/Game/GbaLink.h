@@ -1,0 +1,10 @@
+#ifndef GAME_GBALINK_H
+#define GAME_GBALINK_H
+
+enum {
+    GBA_LINK_PORTS = 4,
+    GBA_LINK_THREAD_PRIORITY = 8,
+    GBA_CLIENT_TICK_OFFSET = 0xC8
+};
+
+#endif

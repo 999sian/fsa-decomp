@@ -36,7 +36,7 @@ extern "C" u8* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void* mgr, u32 id);
 extern "C" u8 AreaManager_IsActorClearFlagSet(void* mgr, u32 id);
 extern "C" void fn_80134DE4(void* game, s32 code, s32 param);
-extern "C" void fn_802D79E8(void* mgr, s32 room, s32 a, f32 x, f32 y);
+extern "C" void AreaManager_ShakeRoom(void* mgr, s32 room, s32 a, f32 x, f32 y);
 extern "C" void fn_801F3518(void* this_);
 extern void* lbl_8053AAF8;
 
@@ -71,7 +71,7 @@ extern "C" void fn_802BE400(Obj* this_) {
     case 1:
         if (!AreaManager_IsActorClearFlagSet(GetAreaManager(), this_->sw16c)) {
             if (this_->mode >= 1 && this_->mode <= 5) {
-                fn_802D79E8(GetAreaManager(), this_->room, 0, this_->speed, 0.0f);
+                AreaManager_ShakeRoom(GetAreaManager(), this_->room, 0, this_->speed, 0.0f);
                 this_->step--;
                 if (this_->step == 0) {
                     this_->step = this_->stepReset;

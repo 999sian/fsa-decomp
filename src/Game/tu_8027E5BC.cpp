@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #define JGEOMETRY_VEC2_EXPLICIT_COPY
 #include "JSystem/JGeometry/Vec.h"
@@ -71,7 +72,7 @@ static inline void copyPlayerDirection(JGeometry::TVec3<f32>& out, const JGeomet
 }
 
 extern "C" {
-extern const f32 lbl_80540360, lbl_80540364, lbl_80540368, lbl_8054036C;
+extern const f32 lbl_80540360, lbl_80540364, lbl_80540368, kPlayerActionOne;
 extern const f32 lbl_80540390;
 extern const f32 lbl_8054037C, lbl_80540384, lbl_80540398;
 extern const f32 lbl_805403A4, lbl_805403AC, lbl_805403B4, lbl_80540404;
@@ -86,7 +87,7 @@ bool fn_80250D30(char*);
 u8 fn_80241230();
 bool fn_802412A4(char*);
 bool fn_8022D75C(s32);
-s32 fn_80248970(char*);
+s32 Player_GetGroupMemberCount(char*);
 bool Player_GetField_0x454(char*);
 u8 fn_802341D0(s32);
 s32 fn_802487FC(char*);
@@ -118,7 +119,7 @@ void fn_80107360(void*);
 void* GetAreaManager();
 void* SpawnParticleEffect(s32, void*, s32, s32, s32, s32, s32, s32, f32);
 void fn_802BAA00(void*);
-void fn_802D79E8(void*, s32, s32, f32, f32);
+void AreaManager_ShakeRoom(void*, s32, s32, f32, f32);
 void fn_802F601C(void*, void*, s32, s32, f32, f32);
 s32 Player_GetFormation(char*);
 s32 GetPlayerLinkTargetIndex(s32);
@@ -156,7 +157,7 @@ JGeometry::TVec3<f32>* fn_8023E4E4(s32, s32);
 bool Player_TryStartAttack(char*);
 f32 fn_8022C6AC(s32);
 s32 GetPlayerRoom(s32);
-void fn_8027EEB4(char*);
+void Player_UpdateWalkAnimation(char*);
 void fn_80261480(char*);
 #pragma opt_propagation off
 void fn_8027E5BC(char* p, f32 f) {
@@ -287,7 +288,7 @@ void Player_UpdateFacing(char* p) {
                 return;
             }
         }
-        if (Player_GetFormation(p) == 3 && fn_80248970(p) >= 2) {
+        if (Player_GetFormation(p) == 3 && Player_GetGroupMemberCount(p) >= 2) {
             u32 room = S32(p, 0x3b4);
             u32 ofs = (u32)GetAreaManager();
             ofs += 0x10000;
@@ -406,50 +407,52 @@ static inline bool playerPositionSettled(char* p) {
     return inZ;
 }
 
-void fn_8027EEB4(char* p) {
+// Advance the eight-frame walk cycle, resetting it when movement stops.
+void Player_UpdateWalkAnimation(char* player) {
+    enum { walkTimer = 0x3F8, walkFrame = 0x3F9, cycleTicks = 8 * 3 };
     void* input;
-    u8 flag;
-    if ((!Player_IsLinked(p) || !fn_80234ECC(Player_GetLinkTargetIndex(p))) && fn_80250D30(p)) {
-        Player_RequestState(p, 0xd);
+    u8 fastCycle;
+    if ((!Player_IsLinked(player) || !fn_80234ECC(Player_GetLinkTargetIndex(player))) && fn_80250D30(player)) {
+        Player_RequestState(player, 0xd);
         goto finish;
     }
-    if (S32(p, 0x1240) != 3 && U8(PTR(p, 0xbf0), 0xb7) != 0 &&
-        VEC(p, 0x368).squared() <= JGeometry::TUtilf::epsilon() &&
-        S32(PTR(p, 0xbf0), 0xa0) == 0) {
-        Player_RequestState(p, 0);
-        U8(p, 0x3f8) = 0;
+    if (S32(player, 0x1240) != 3 && U8(PTR(player, 0xbf0), 0xb7) != 0 &&
+        VEC(player, 0x368).squared() <= JGeometry::TUtilf::epsilon() &&
+        S32(PTR(player, 0xbf0), 0xa0) == 0) {
+        Player_RequestState(player, 0);
+        U8(player, walkTimer) = 0;
         goto finish;
     }
-    if (U8(PTR(p, 0xbf0), 0xb7) != 0) {
-        f32 value = fn_8022C6AC(S32(p, 4));
+    if (U8(PTR(player, 0xbf0), 0xb7) != 0) {
+        f32 movement = fn_8022C6AC(S32(player, 4));
         f32 zero = 0.0f;
-        if (value != zero) goto next;
-        if (S32(PTR(p, 0xbf0), 0xa0) != 0) goto next;
-        U8(p, 0x3f8) = 0;
+        if (movement != zero) goto next;
+        if (S32(PTR(player, 0xbf0), 0xa0) != 0) goto next;
+        U8(player, walkTimer) = 0;
         goto finish;
     }
 next:
-    input = PTR(p, 0xbf0);
-    flag = U8(input, 0xb7);
-    if (flag == 0 && playerPositionSettled(p) && S32(input, 0xa0) == 0 && U8(p, 0x434) == 0) {
-        Player_RequestState(p, 0);
-        U8(p, 0x3f8) = 0;
+    input = PTR(player, 0xbf0);
+    fastCycle = U8(input, 0xb7);
+    if (fastCycle == 0 && playerPositionSettled(player) && S32(input, 0xa0) == 0 && U8(player, 0x434) == 0) {
+        Player_RequestState(player, 0);
+        U8(player, walkTimer) = 0;
         goto finish;
     }
-    if (flag != 0) {
-        if (U8(p, 0x3f8) % 3 == 0) {
-            U8(p, 0x3f8) += 2;
+    if (fastCycle != 0) {
+        if (U8(player, walkTimer) % 3 == 0) {
+            U8(player, walkTimer) += 2;
         } else {
-            U8(p, 0x3f8) += 1;
+            U8(player, walkTimer) += 1;
         }
     } else {
-        U8(p, 0x3f8)++;
+        U8(player, walkTimer)++;
     }
-    if (U8(p, 0x3f8) >= 0x18) {
-        U8(p, 0x3f8) = 0;
+    if (U8(player, walkTimer) >= cycleTicks) {
+        U8(player, walkTimer) = 0;
     }
 finish:
-    U8(p, 0x3f9) = U8(p, 0x3f8) / 3;
+    U8(player, walkFrame) = U8(player, walkTimer) / 3;
 }
 #pragma opt_propagation reset
 void fn_8027F16C(char* p) {
@@ -515,16 +518,16 @@ void fn_8027F1C8(char* p) {
                     } else {
                         switch (Player_GetFormation(p)) {
                         case 0:
-                            PTR(p, 0x1388) = SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x35e, 0, -1, 0, 0, 1, lbl_8054036C);
+                            PTR(p, 0x1388) = SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x35e, 0, -1, 0, 0, 1, kPlayerActionOne);
                             break;
                         case 1:
-                            PTR(p, 0x1388) = SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x360, 0, -1, 0, 0, 1, lbl_8054036C);
+                            PTR(p, 0x1388) = SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x360, 0, -1, 0, 0, 1, kPlayerActionOne);
                             break;
                         case 2:
-                            PTR(p, 0x1388) = SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x35f, 0, -1, 0, 0, 1, lbl_8054036C);
+                            PTR(p, 0x1388) = SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x35f, 0, -1, 0, 0, 1, kPlayerActionOne);
                             break;
                         case 3:
-                            PTR(p, 0x1388) = SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x361, 0, -1, 0, 0, 1, lbl_8054036C);
+                            PTR(p, 0x1388) = SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x361, 0, -1, 0, 0, 1, kPlayerActionOne);
                             break;
                         }
                     }
@@ -541,26 +544,26 @@ void fn_8027F1C8(char* p) {
                 }
                 switch (Player_GetFormation(p)) {
                 case 0:
-                    PTR(p, 0x1388) = SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x35e, 0, -1, 0, 0, 1, lbl_8054036C);
-                    SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x1ba, 0, -1, 0, 0, 1, lbl_8054036C);
-                    SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x1bb, 0, -1, 0, 0, 1, lbl_8054036C);
+                    PTR(p, 0x1388) = SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x35e, 0, -1, 0, 0, 1, kPlayerActionOne);
+                    SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x1ba, 0, -1, 0, 0, 1, kPlayerActionOne);
+                    SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x1bb, 0, -1, 0, 0, 1, kPlayerActionOne);
                     break;
                 case 1:
-                    PTR(p, 0x1388) = SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x360, 0, -1, 0, 0, 1, lbl_8054036C);
-                    SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x1b8, 0, -1, 0, 0, 1, lbl_8054036C);
-                    SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x1b9, 0, -1, 0, 0, 1, lbl_8054036C);
+                    PTR(p, 0x1388) = SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x360, 0, -1, 0, 0, 1, kPlayerActionOne);
+                    SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x1b8, 0, -1, 0, 0, 1, kPlayerActionOne);
+                    SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x1b9, 0, -1, 0, 0, 1, kPlayerActionOne);
                     break;
                 case 2:
-                    PTR(p, 0x1388) = SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x35f, 0, -1, 0, 0, 1, lbl_8054036C);
-                    SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x1b5, 0, -1, 0, 0, 1, lbl_8054036C);
-                    SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x1b6, 0, -1, 0, 0, 1, lbl_8054036C);
-                    SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x1b7, 0, -1, 0, 0, 1, lbl_8054036C);
+                    PTR(p, 0x1388) = SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x35f, 0, -1, 0, 0, 1, kPlayerActionOne);
+                    SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x1b5, 0, -1, 0, 0, 1, kPlayerActionOne);
+                    SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x1b6, 0, -1, 0, 0, 1, kPlayerActionOne);
+                    SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x1b7, 0, -1, 0, 0, 1, kPlayerActionOne);
                     break;
                 case 3:
-                    PTR(p, 0x1388) = SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x361, 0, -1, 0, 0, 1, lbl_8054036C);
-                    SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x1b2, 0, -1, 0, 0, 1, lbl_8054036C);
-                    SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x1b3, 0, -1, 0, 0, 1, lbl_8054036C);
-                    SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x1b4, 0, -1, 0, 0, 1, lbl_8054036C);
+                    PTR(p, 0x1388) = SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x361, 0, -1, 0, 0, 1, kPlayerActionOne);
+                    SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x1b2, 0, -1, 0, 0, 1, kPlayerActionOne);
+                    SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x1b3, 0, -1, 0, 0, 1, kPlayerActionOne);
+                    SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x1b4, 0, -1, 0, 0, 1, kPlayerActionOne);
                     break;
                 }
                 for (i = 0; i < 4; i++) {
@@ -644,7 +647,7 @@ void Player_GetFormationTarget(char* p, f32* outp) {
     }
     switch (Player_GetFormation(p)) {
     case 3:
-        if (fn_80241284(p) && fn_80248970(p) >= 2) {
+        if (fn_80241284(p) && Player_GetGroupMemberCount(p) >= 2) {
             JGeometry::TVec3<f32> tmp(*Fairy_GetField_0x11b4Ptr(p));
             out.x = lbl_80540368 * JMath::sincosTable_.mTable[(u16)*(s16*)(p + 0x11c0) >> 5].second + tmp.x;
             area = S32(p, 0x3b4);
@@ -1090,15 +1093,15 @@ void fn_80280E44(char* p) {
  if(S32(p,0x46c)<0) S32(p,0x46c)=0;
  S32(p,0x470)=5;
  VEC(p,8).sub(VEC(p,0x474));
- if((u32)fn_80246D1C(p,2)!=0) VEC(p,0x474).set(lbl_8054036C,lbl_80540360,lbl_80540360);
+ if((u32)fn_80246D1C(p,2)!=0) VEC(p,0x474).set(kPlayerActionOne,lbl_80540360,lbl_80540360);
  else if((u32)fn_80246D1C(p,1)!=0) VEC(p,0x474).set(lbl_805403AC,lbl_80540360,lbl_80540360);
- else if((u32)fn_80246D1C(p,4)!=0) VEC(p,0x474).set(lbl_80540360,lbl_8054036C,lbl_80540360);
+ else if((u32)fn_80246D1C(p,4)!=0) VEC(p,0x474).set(lbl_80540360,kPlayerActionOne,lbl_80540360);
  else VEC(p,0x474).set(lbl_80540360,lbl_805403AC,lbl_80540360);
  VEC(p,8).add(VEC(p,0x474));
  } else if(S32(p,0x46c)>0) S32(p,0x46c)--;
  if(S32(p,0x46c)==0 && Player_RequestState(p,0)) {
- SpawnParticleEffect(S32(p,0x3b4),p+8,0x28b,0,1,0,0,1,lbl_8054036C);
- SpawnParticleEffect(S32(p,0x3b4),p+8,0x28c,0,1,0,0,1,lbl_8054036C);
+ SpawnParticleEffect(S32(p,0x3b4),p+8,0x28b,0,1,0,0,1,kPlayerActionOne);
+ SpawnParticleEffect(S32(p,0x3b4),p+8,0x28c,0,1,0,0,1,kPlayerActionOne);
  PlayPlayerSound(p,0x2003c);
  }
  }
@@ -1108,9 +1111,9 @@ void fn_80280E44(char* p) {
 
 void fn_802810E4(char* p) {
     U8(p, 0x458) = 0;
-    SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x289, 0, 1, 0, 0, 1, lbl_8054036C);
+    SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x289, 0, 1, 0, 0, 1, kPlayerActionOne);
     if (PTR(p, 0x1350) == NULL)
-        PTR(p, 0x1350) = SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x28a, 0, 1, 0, 0, 1, lbl_8054036C);
+        PTR(p, 0x1350) = SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x28a, 0, 1, 0, 0, 1, kPlayerActionOne);
     if (!Player_IsLinked(p)) fn_8024E3D8(p);
     S32(p, 0x46c) = 300;
     U8(p, 0x484) = 0;
@@ -1206,16 +1209,16 @@ void fn_8028126C(char* player) {
         if (PTR(player, 0x135c) == NULL) {
             switch (S32(player, 0x3dc)) {
             case 0:
-                PTR(player, 0x135c) = SpawnParticleEffect(S32(player, 0x3b4), player + 8, 0x248, 0, 0, 0, 0, 1, lbl_8054036C);
+                PTR(player, 0x135c) = SpawnParticleEffect(S32(player, 0x3b4), player + 8, 0x248, 0, 0, 0, 0, 1, kPlayerActionOne);
                 break;
             case 1:
-                PTR(player, 0x135c) = SpawnParticleEffect(S32(player, 0x3b4), player + 8, 0x247, 0, 0, 0, 0, 1, lbl_8054036C);
+                PTR(player, 0x135c) = SpawnParticleEffect(S32(player, 0x3b4), player + 8, 0x247, 0, 0, 0, 0, 1, kPlayerActionOne);
                 break;
             case 2:
-                PTR(player, 0x135c) = SpawnParticleEffect(S32(player, 0x3b4), player + 8, 0x246, 0, -1, 0, 0, 1, lbl_8054036C);
+                PTR(player, 0x135c) = SpawnParticleEffect(S32(player, 0x3b4), player + 8, 0x246, 0, -1, 0, 0, 1, kPlayerActionOne);
                 break;
             case 3:
-                PTR(player, 0x135c) = SpawnParticleEffect(S32(player, 0x3b4), player + 8, 0x249, 0, 0, 0, 0, 1, lbl_8054036C);
+                PTR(player, 0x135c) = SpawnParticleEffect(S32(player, 0x3b4), player + 8, 0x249, 0, 0, 0, 0, 1, kPlayerActionOne);
                 break;
             }
         }
@@ -1227,16 +1230,16 @@ void fn_8028126C(char* player) {
         if (PTR(player, 0x132c) == NULL) {
             switch (S32(player, 0x3dc)) {
             case 0:
-                PTR(player, 0x132c) = SpawnParticleEffect(S32(player, 0x3b4), player + 8, 0x244, 0, 0, 0, (s32)(player + 0x1330), 1, lbl_8054036C);
+                PTR(player, 0x132c) = SpawnParticleEffect(S32(player, 0x3b4), player + 8, 0x244, 0, 0, 0, (s32)(player + 0x1330), 1, kPlayerActionOne);
                 break;
             case 1:
-                PTR(player, 0x132c) = SpawnParticleEffect(S32(player, 0x3b4), player + 8, 0x243, 0, 0, 0, (s32)(player + 0x1330), 1, lbl_8054036C);
+                PTR(player, 0x132c) = SpawnParticleEffect(S32(player, 0x3b4), player + 8, 0x243, 0, 0, 0, (s32)(player + 0x1330), 1, kPlayerActionOne);
                 break;
             case 2:
-                PTR(player, 0x132c) = SpawnParticleEffect(S32(player, 0x3b4), player + 8, 0x242, 0, -1, 0, (s32)(player + 0x1330), 1, lbl_8054036C);
+                PTR(player, 0x132c) = SpawnParticleEffect(S32(player, 0x3b4), player + 8, 0x242, 0, -1, 0, (s32)(player + 0x1330), 1, kPlayerActionOne);
                 break;
             case 3:
-                PTR(player, 0x132c) = SpawnParticleEffect(S32(player, 0x3b4), player + 8, 0x245, 0, 0, 0, (s32)(player + 0x1330), 1, lbl_8054036C);
+                PTR(player, 0x132c) = SpawnParticleEffect(S32(player, 0x3b4), player + 8, 0x245, 0, 0, 0, (s32)(player + 0x1330), 1, kPlayerActionOne);
                 break;
             }
         }
@@ -1269,51 +1272,52 @@ void fn_8028126C(char* player) {
 }
 
 extern "C" s32 Actor_CreateByID(void*,u32,u32,void*,u32,s32,s32);
-extern "C" const JGeometry::TVec3<f32> lbl_8046BEA8[];
+extern "C" const JGeometry::TVec3<f32> sPlayerFireOffsets[];
 #pragma opt_lifetimes off
-void fn_80281760(char* p) {
-    U8(p, 0x458) = 0;
-    copyPlayerDirection(VEC(p, 0x344), lbl_8046BEA8[S32(p, 0x3dc)]);
-    if (PTR(p, 0x135c) == NULL) {
-        switch (S32(p, 0x3dc)) {
-        case 0:
-            PTR(p, 0x135c) = SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x248, 0, 0, 0, 0, 1, lbl_8054036C);
+// Start both facing-dependent effects and spawn the player's FIRE actor if needed.
+void Player_StartFire(char* player) {
+    U8(player, 0x458) = 0;
+    copyPlayerDirection(VEC(player, FIRE_FACING_OFFSET), sPlayerFireOffsets[S32(player, FIRE_PLAYER_FACING)]);
+    if (PTR(player, FIRE_SECOND_EMITTER) == NULL) {
+        switch (S32(player, FIRE_PLAYER_FACING)) {
+        case PLAYER_FACING_RIGHT:
+            PTR(player, FIRE_SECOND_EMITTER) = SpawnParticleEffect(S32(player, FIRE_PLAYER_ROOM), player + FIRE_PLAYER_POS, 0x248, 0, 0, 0, 0, 1, kPlayerActionOne);
             break;
-        case 1:
-            PTR(p, 0x135c) = SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x247, 0, 0, 0, 0, 1, lbl_8054036C);
+        case PLAYER_FACING_LEFT:
+            PTR(player, FIRE_SECOND_EMITTER) = SpawnParticleEffect(S32(player, FIRE_PLAYER_ROOM), player + FIRE_PLAYER_POS, 0x247, 0, 0, 0, 0, 1, kPlayerActionOne);
             break;
-        case 2:
-            PTR(p, 0x135c) = SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x246, 0, -1, 0, 0, 1, lbl_8054036C);
+        case PLAYER_FACING_DOWN:
+            PTR(player, FIRE_SECOND_EMITTER) = SpawnParticleEffect(S32(player, FIRE_PLAYER_ROOM), player + FIRE_PLAYER_POS, 0x246, 0, -1, 0, 0, 1, kPlayerActionOne);
             break;
-        case 3:
-            PTR(p, 0x135c) = SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x249, 0, 0, 0, 0, 1, lbl_8054036C);
-            break;
-        }
-    }
-    if (PTR(p, 0x132c) == NULL) {
-        switch (S32(p, 0x3dc)) {
-        case 0:
-            PTR(p, 0x132c) = SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x244, 0, 0, 0, (s32)(p + 0x1330), 1, lbl_8054036C);
-            break;
-        case 1:
-            PTR(p, 0x132c) = SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x243, 0, 0, 0, (s32)(p + 0x1330), 1, lbl_8054036C);
-            break;
-        case 2:
-            PTR(p, 0x132c) = SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x242, 0, -1, 0, (s32)(p + 0x1330), 1, lbl_8054036C);
-            break;
-        case 3:
-            PTR(p, 0x132c) = SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x245, 0, 0, 0, (s32)(p + 0x1330), 1, lbl_8054036C);
+        case PLAYER_FACING_UP:
+            PTR(player, FIRE_SECOND_EMITTER) = SpawnParticleEffect(S32(player, FIRE_PLAYER_ROOM), player + FIRE_PLAYER_POS, 0x249, 0, 0, 0, 0, 1, kPlayerActionOne);
             break;
         }
     }
-    if (S32(p, 0xb28) < 0) {
-        u32 room = S32(p, 4);
-        void* mgr = GetActorPool();
-        S32(p, 0xb28) = Actor_CreateByID(mgr, 'FIRE', S32(p, 0x3b4), p + 8, (((S32(p, 0x3dc) & 3) << 4) | 0x180) | (room & 3), -1, room);
+    if (PTR(player, FIRE_EMITTER) == NULL) {
+        switch (S32(player, FIRE_PLAYER_FACING)) {
+        case PLAYER_FACING_RIGHT:
+            PTR(player, FIRE_EMITTER) = SpawnParticleEffect(S32(player, FIRE_PLAYER_ROOM), player + FIRE_PLAYER_POS, 0x244, 0, 0, 0, (s32)(player + FIRE_CALLBACK), 1, kPlayerActionOne);
+            break;
+        case PLAYER_FACING_LEFT:
+            PTR(player, FIRE_EMITTER) = SpawnParticleEffect(S32(player, FIRE_PLAYER_ROOM), player + FIRE_PLAYER_POS, 0x243, 0, 0, 0, (s32)(player + FIRE_CALLBACK), 1, kPlayerActionOne);
+            break;
+        case PLAYER_FACING_DOWN:
+            PTR(player, FIRE_EMITTER) = SpawnParticleEffect(S32(player, FIRE_PLAYER_ROOM), player + FIRE_PLAYER_POS, 0x242, 0, -1, 0, (s32)(player + FIRE_CALLBACK), 1, kPlayerActionOne);
+            break;
+        case PLAYER_FACING_UP:
+            PTR(player, FIRE_EMITTER) = SpawnParticleEffect(S32(player, FIRE_PLAYER_ROOM), player + FIRE_PLAYER_POS, 0x245, 0, 0, 0, (s32)(player + FIRE_CALLBACK), 1, kPlayerActionOne);
+            break;
+        }
     }
-    S32(p, 0x408) = 0;
-    PlayPlayerSound(p, 0x10014);
-    PlayPlayerSound(p, 0x2004c);
+    if (S32(player, FIRE_ACTOR_INDEX) < 0) {
+        u32 playerIndex = S32(player, FIRE_PLAYER_INDEX);
+        void* actorPool = GetActorPool();
+        S32(player, FIRE_ACTOR_INDEX) = Actor_CreateByID(actorPool, 'FIRE', S32(player, FIRE_PLAYER_ROOM), player + FIRE_PLAYER_POS, (((S32(player, FIRE_PLAYER_FACING) & 3) << 4) | 0x180) | (playerIndex & 3), -1, playerIndex);
+    }
+    S32(player, 0x408) = 0;
+    PlayPlayerSound(player, 0x10014);
+    PlayPlayerSound(player, 0x2004c);
 }
 #pragma opt_lifetimes reset
 void Player_EnterDash(char* p) {
@@ -1385,7 +1389,7 @@ void Player_UpdateDash(char* player) {
     if (F32(player, 0x10) <= lbl_80540360) {
         if ((u16)getMapCellType(player + 8, S32(player, 0x3b4)) == 0x39) {
             if (PTR(player, 0x1358) == 0) {
-                PTR(player, 0x1358) = SpawnParticleEffect(S32(player, 0x3b4), player + 8, 0x3d4, 0, -1, (s32)(player + 0x13a8), 0, 1, lbl_8054036C);
+                PTR(player, 0x1358) = SpawnParticleEffect(S32(player, 0x3b4), player + 8, 0x3d4, 0, -1, (s32)(player + 0x13a8), 0, 1, kPlayerActionOne);
             } else {
                 ((void (*)(void*, void*, s32, s32, s32))UpdateEmitterPosition)(PTR(player, 0x1358), player + 8, 0, -1, 1);
             }
@@ -1397,7 +1401,7 @@ void Player_UpdateDash(char* player) {
             }
         } else {
             if (PTR(player, 0x1354) == 0) {
-                PTR(player, 0x1354) = SpawnParticleEffect(S32(player, 0x3b4), player + 8, 0x3d3, 0, -1, (s32)(player + 0x1398), 0, 1, lbl_8054036C);
+                PTR(player, 0x1354) = SpawnParticleEffect(S32(player, 0x3b4), player + 8, 0x3d3, 0, -1, (s32)(player + 0x1398), 0, 1, kPlayerActionOne);
             } else {
                 ((void (*)(void*, void*, s32, s32, s32))UpdateEmitterPosition)(PTR(player, 0x1354), player + 8, 0, -1, 1);
             }
@@ -1449,9 +1453,9 @@ void fn_80281D50(char* p) {
 }
 
 void fn_80281E84(char* p) {
-    F32(p, 0xc84) = lbl_8054036C;
-    F32(p, 0xc88) = lbl_8054036C;
-    F32(p, 0xc8c) = lbl_8054036C;
+    F32(p, 0xc84) = kPlayerActionOne;
+    F32(p, 0xc88) = kPlayerActionOne;
+    F32(p, 0xc8c) = kPlayerActionOne;
 }
 
 extern const f32 lbl_805403B8, lbl_805403BC, lbl_805403C0;
@@ -1477,7 +1481,7 @@ void fn_80281E98(char* p) {
         } else {
             F32(p, 0x344) -= lbl_805403B8;
             if (F32(p, 0x344) < lbl_805403C0 || fn_802517F8(p, 0)) {
-                F32(p, 0x344) = lbl_8054036C;
+                F32(p, 0x344) = kPlayerActionOne;
                 F32(p, 0x348) = lbl_80540380;
                 F32(p, 0x34c) = lbl_80540360;
                 U8(p, 0x3fc) = 10;
@@ -1494,12 +1498,12 @@ void fn_80281E98(char* p) {
         F32(p, 0x348) = lbl_80540360;
         F32(p, 0x34c) = lbl_80540360;
         F32(p, 0x10) = lbl_80540360;
-        if (F32(p, 0xc8c) >= lbl_8054036C) {
+        if (F32(p, 0xc8c) >= kPlayerActionOne) {
             Player_RequestState(p, 0);
         }
     } else {
-        F32(p, 0xc84) = lbl_8054036C;
-        F32(p, 0xc88) = lbl_8054036C;
+        F32(p, 0xc84) = kPlayerActionOne;
+        F32(p, 0xc88) = kPlayerActionOne;
         F32(p, 0xc8c) = lbl_8054037C;
     }
     fn_802685D4(p);
@@ -1510,8 +1514,8 @@ void fn_80282094(char* p) {
     F32(p, 0x344) = lbl_805403AC;
     F32(p, 0x348) = lbl_80540380;
     F32(p, 0x34c) = lbl_80540360;
-    fn_802D79E8(GetAreaManager(), S32(p, 0x3b4), 0, lbl_80540384, lbl_80540360);
-    fn_802F601C(PTR(lbl_8053AB10, 0x20), p + 0xcb0, 1, 0, lbl_8054036C, lbl_805403B4);
+    AreaManager_ShakeRoom(GetAreaManager(), S32(p, 0x3b4), 0, lbl_80540384, lbl_80540360);
+    fn_802F601C(PTR(lbl_8053AB10, 0x20), p + 0xcb0, 1, 0, kPlayerActionOne, lbl_805403B4);
     U8(p, 0x3fc) = 20;
 }
 
@@ -1556,8 +1560,8 @@ U8(p,0x3fc)--;
 if(U8(p,0x3fc)==0) {
 fn_80290D58(p);
 JGeometry::TVec3<f32>* pos = &VEC(p,8);
-if(S32(p,0x3b4)<8) fn_802F601C(PTR(lbl_8053AB10,0x20),pos,1,0,lbl_8054036C,lbl_805403B4);
-SpawnParticleEffect(S32(p,0x3b4),p+8,0x17d,1,0,0,0,1,lbl_8054036C);
+if(S32(p,0x3b4)<8) fn_802F601C(PTR(lbl_8053AB10,0x20),pos,1,0,kPlayerActionOne,lbl_805403B4);
+SpawnParticleEffect(S32(p,0x3b4),p+8,0x17d,1,0,0,0,1,kPlayerActionOne);
 U8(p,0x124d)=0;
 }
 }
@@ -1753,18 +1757,18 @@ extern "C" void fn_80282ACC(char* player) {
         return;
     }
     // Moving fast fills the bubble meter faster: by -2 to 7 a frame instead of -4 to 5.
-    if (PSVECMag(&VEC(player, SWIM_VELOCITY)) > lbl_8054036C) {
-        u32* seed = (u32*)((u8*)lbl_8053AAF8 + 0xb4);
+    if (PSVECMag(&VEC(player, SWIM_VELOCITY)) > kPlayerActionOne) {
+        u32* seed = (u32*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
         *seed = *seed * 0x19660d + 0x3c6ef35f;
         union { u32 u; f32 f; } random;
         random.u = (*seed >> 9) | 0x3f800000;
-        bubbleGain = (int)(lbl_80540354 * (random.f - lbl_8054036C)) - 2;
+        bubbleGain = (int)(lbl_80540354 * (random.f - kPlayerActionOne)) - 2;
     } else {
-        u32* seed = (u32*)((u8*)lbl_8053AAF8 + 0xb4);
+        u32* seed = (u32*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
         *seed = *seed * 0x19660d + 0x3c6ef35f;
         union { u32 u; f32 f; } random;
         random.u = (*seed >> 9) | 0x3f800000;
-        bubbleGain = (int)(lbl_80540354 * (random.f - lbl_8054036C)) - 4;
+        bubbleGain = (int)(lbl_80540354 * (random.f - kPlayerActionOne)) - 4;
     }
     if (U8(player, SWIM_BUBBLE_METER) + bubbleGain >= 0) U8(player, SWIM_BUBBLE_METER) += bubbleGain;
     if (U8(player, SWIM_BUBBLE_METER) >= SWIM_BUBBLE_METER_FULL) {
@@ -1775,7 +1779,7 @@ extern "C" void fn_80282ACC(char* player) {
         s32 playerIndex = S32(player, 4);
         Actor_CreateByID(GetActorPool(), SWIM_BUBBLE_ACTOR, S32(player, SWIM_ROOM), &bubblePos, (playerIndex & 3) | 0xc, -1, playerIndex);
     }
-    if (PSVECMag(&VEC(player, SWIM_VELOCITY)) > lbl_8054036C) U8(player, SWIM_ANIM_TIMER) += 2;
+    if (PSVECMag(&VEC(player, SWIM_VELOCITY)) > kPlayerActionOne) U8(player, SWIM_ANIM_TIMER) += 2;
     else U8(player, SWIM_ANIM_TIMER) += 1;
     if (U8(player, SWIM_ANIM_TIMER) >= SWIM_ANIM_CYCLE) U8(player, SWIM_ANIM_TIMER) = 0;
     // Pictures 0 to 3 paddle, 4 to 7 make a stroke.
@@ -1811,7 +1815,7 @@ sink:
 u8 Player_IsEnabled(s32);
 u8 fn_80243194(char*, s32);
 s32 fn_8024189C(char*);
-s32 fn_8022CAF8(s32);
+s32 GetPlayerFormation(s32);
 void fn_8023E080(s32, s32);
 void fn_80282E6C(char* p) {
     U8(p, 0x458) = 0;
@@ -1846,7 +1850,7 @@ void fn_80282E6C(char* p) {
         }
         s32 i = 0;
         do {
-            if (Player_IsEnabled(i) && fn_80243194(p, i) && fn_8022CAF8(i) != 4) {
+            if (Player_IsEnabled(i) && fn_80243194(p, i) && GetPlayerFormation(i) != 4) {
                 fn_8023E080(i, S32(p, 0xd28));
             }
             i++;
@@ -1891,7 +1895,7 @@ void fn_80282FE0(char* this_) {
         return;
     }
     F32(p, 0x10) = lbl_80540360;
-    if (PSVECMag(&player->velocity) > lbl_8054036C) {
+    if (PSVECMag(&player->velocity) > kPlayerActionOne) {
         U8(p, 0x3f8) += 2;
     } else {
         U8(p, 0x3f8) += 1;
@@ -1913,8 +1917,8 @@ void fn_80282FE0(char* this_) {
             player->velocity.x = lbl_80540360;
             player->velocity.y = lbl_80540360;
             player->velocity.z = lbl_80540360;
-            SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15b, 0, 1, 0, 0, 1, lbl_8054036C);
-            SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15c, -1, 0, 0, 0, 1, lbl_8054036C);
+            SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15b, 0, 1, 0, 0, 1, kPlayerActionOne);
+            SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15c, -1, 0, 0, 0, 1, kPlayerActionOne);
             PlayPlayerSound(p, 0x20041);
             PlayPlayerSound(p, 0x1000f);
         } else {
@@ -1923,8 +1927,8 @@ void fn_80282FE0(char* this_) {
                     if (U8(p, 0x42c) == 1) {
                         U8(p, 0x42c) = 0;
                         S32(p, 0xbe0) = 0;
-                        SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15b, 0, 1, 0, 0, 1, lbl_8054036C);
-                        SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15c, -1, 0, 0, 0, 1, lbl_8054036C);
+                        SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15b, 0, 1, 0, 0, 1, kPlayerActionOne);
+                        SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15c, -1, 0, 0, 0, 1, kPlayerActionOne);
                     }
                     goto tail;
                 }
@@ -1934,15 +1938,15 @@ void fn_80282FE0(char* this_) {
                 if (U8(p, 0x42c) == 1) {
                     U8(p, 0x42c) = 0;
                     S32(p, 0xbe0) = 0;
-                    SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15b, 0, 1, 0, 0, 1, lbl_8054036C);
-                    SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15c, -1, 0, 0, 0, 1, lbl_8054036C);
+                    SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15b, 0, 1, 0, 0, 1, kPlayerActionOne);
+                    SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15c, -1, 0, 0, 0, 1, kPlayerActionOne);
                     PlayPlayerSound(p, 0x20041);
                 }
             } else if (U8(p, 0x42c) == 0) {
                 U8(p, 0x42c) = 1;
                 S32(p, 0xbe0) = 300;
-                SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15b, 0, 1, 0, 0, 1, lbl_8054036C);
-                SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15c, -1, 0, 0, 0, 1, lbl_8054036C);
+                SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15b, 0, 1, 0, 0, 1, kPlayerActionOne);
+                SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15c, -1, 0, 0, 0, 1, kPlayerActionOne);
                 PlayPlayerSound(p, 0x20040);
             }
         }
@@ -1952,14 +1956,14 @@ void fn_80282FE0(char* this_) {
                 if (U8(p, 0x42c) == 1) {
                     U8(p, 0x42c) = 0;
                     S32(p, 0xbe0) = 0;
-                    SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15b, 0, 1, 0, 0, 1, lbl_8054036C);
-                    SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15c, -1, 0, 0, 0, 1, lbl_8054036C);
+                    SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15b, 0, 1, 0, 0, 1, kPlayerActionOne);
+                    SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15c, -1, 0, 0, 0, 1, kPlayerActionOne);
                     PlayPlayerSound(p, 0x20041);
                 } else {
                     U8(p, 0x42c) = 1;
                     S32(p, 0xbe0) = 0x12c;
-                    SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15b, 0, 1, 0, 0, 1, lbl_8054036C);
-                    SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15c, -1, 0, 0, 0, 1, lbl_8054036C);
+                    SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15b, 0, 1, 0, 0, 1, kPlayerActionOne);
+                    SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15c, -1, 0, 0, 0, 1, kPlayerActionOne);
                     PlayPlayerSound(p, 0x20040);
                 }
             }
@@ -1974,8 +1978,8 @@ void fn_80282FE0(char* this_) {
                 player->velocity.x = lbl_80540360;
                 player->velocity.y = lbl_80540360;
                 player->velocity.z = lbl_80540360;
-                SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15b, 0, 1, 0, 0, 1, lbl_8054036C);
-                SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15c, -1, 0, 0, 0, 1, lbl_8054036C);
+                SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15b, 0, 1, 0, 0, 1, kPlayerActionOne);
+                SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15c, -1, 0, 0, 0, 1, kPlayerActionOne);
                 PlayPlayerSound(p, 0x20041);
                 PlayPlayerSound(p, 0x1000f);
                 for (i = 0; i < 4; i++) {
@@ -2007,7 +2011,7 @@ tail2:
     dy -= F32(p, 0x18);
     const JGeometry::TVec2<f32>& delta=JGeometry::TVec2<f32>(dx,dy);
     dist=playerWalkStepLength(delta);
-    if (dist > lbl_8054036C) {
+    if (dist > kPlayerActionOne) {
         U8(p, 0x401) += 6;
     } else if (dist > lbl_805403B8) {
         U8(p, 0x401) += 3;
@@ -2015,7 +2019,7 @@ tail2:
         U8(p, 0x401) += 1;
     }
     if (U8(p, 0x401) >= 0x28 && lbl_80540360 == F32(p, 0x10)) {
-        SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x54e, -1, 0, 0, 0, 1, lbl_8054036C);
+        SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x54e, -1, 0, 0, 0, 1, kPlayerActionOne);
         U8(p, 0x401) = 0;
     }
     if (U8(p, 0x42c) == 1) {
@@ -2063,8 +2067,8 @@ void fn_80283848(char* p) {
     S32(p, 0x430) = 0;
     if (S32(p, 0x44c) == 0 && S32(p, 0x1248) != 0x1b &&
         S32(p, 0x1248) != 3 && S32(p, 0x1248) != 0x1d) {
-        SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15b, 0, 1, 0, 0, 1, lbl_8054036C);
-        SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15c, -1, 0, 0, 0, 1, lbl_8054036C);
+        SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15b, 0, 1, 0, 0, 1, kPlayerActionOne);
+        SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x15c, -1, 0, 0, 0, 1, kPlayerActionOne);
         PlayPlayerSound(p, 0x2003a);
         S32(p, 0x44c) = 5;
     }
@@ -2267,10 +2271,10 @@ void Player_UpdateLeapFall(char* player) {
             if (Player_RequestState(player, landState) && U8(player, 0x43f)) {
                 JGeometry::TVec3<f32> pos = VEC(player, 8);
                 pos.y += lbl_805403D4;
-                void* dust0 = SpawnParticleEffect(S32(player, 0x3b4), &pos, 0x4f3, -1, 0, 0, 0, 1, lbl_8054036C);
-                void* dust1 = SpawnParticleEffect(S32(player, 0x3b4), &pos, 0x4f4, 0, 0, 0, 0, 1, lbl_8054036C);
-                void* dust2 = SpawnParticleEffect(S32(player, 0x3b4), &pos, 0x4f5, 0, 0, 0, 0, 1, lbl_8054036C);
-                void* dust3 = SpawnParticleEffect(S32(player, 0x3b4), &pos, 0x4f6, 0, 0, 0, 0, 1, lbl_8054036C);
+                void* dust0 = SpawnParticleEffect(S32(player, 0x3b4), &pos, 0x4f3, -1, 0, 0, 0, 1, kPlayerActionOne);
+                void* dust1 = SpawnParticleEffect(S32(player, 0x3b4), &pos, 0x4f4, 0, 0, 0, 0, 1, kPlayerActionOne);
+                void* dust2 = SpawnParticleEffect(S32(player, 0x3b4), &pos, 0x4f5, 0, 0, 0, 0, 1, kPlayerActionOne);
+                void* dust3 = SpawnParticleEffect(S32(player, 0x3b4), &pos, 0x4f6, 0, 0, 0, 0, 1, kPlayerActionOne);
                 if (!U8(player, 0x440)) {
                     // Scale the emitters down.
                     F32(dust0, 0x98) = lbl_8054037C;
@@ -2358,9 +2362,9 @@ void fn_80284294(char* p) {
 void fn_80284328(char* p) {
     U8(p, 0x124d) = 1;
     U8(p, 0x458) = 0;
-    F32(p, 0xc84) = lbl_8054036C;
-    F32(p, 0xc88) = lbl_8054036C;
-    F32(p, 0xc8c) = lbl_8054036C;
+    F32(p, 0xc84) = kPlayerActionOne;
+    F32(p, 0xc88) = kPlayerActionOne;
+    F32(p, 0xc8c) = kPlayerActionOne;
 }
 
 extern const f32 lbl_80540398;
@@ -2495,9 +2499,9 @@ void fn_8028496C(char* p) { S32(p, 0xda4) = -1; }
 
 extern "C" JGeometry::TVec3<f32> lbl_8046BDA8[];
 extern "C" const f32 lbl_805403B8;
-extern "C" u8 fn_802265DC(f32* b, int a, int c);
+extern "C" u8 Tile_IsBlockedAt(f32* b, int a, int c);
 extern "C" s32 fn_8024FF84(char*);
-extern "C" s32 fn_802684A4(char*, f32*, s32);
+extern "C" s32 Player_RecordRoomRectHit(char*, f32*, s32);
 extern "C" bool fn_8024F63C(char*);
 extern "C" s32 fn_8024FF6C(char*);
 extern "C" bool fn_802456FC(char*);
@@ -2524,13 +2528,13 @@ void fn_80284978(char* player) {
     rearProbe.set(*rearOffsets);
     rearProbe.add(VEC(player, 0x8));
     tileKind = getMapCellType((char*)&frontProbe, S32(player, 0x3b4));
-    if (!fn_802265DC((f32*)&frontProbe, S32(player, 0x3b4), 1) || (u16)tileKind == 0xe || (u16)tileKind == 0x39 || (u16)tileKind == 0xd) {
-        if (!(u8)fn_802684A4(player, (f32*)&frontProbe, S32(player, 0x3b4)) && !fn_8024F63C(player)) {
+    if (!Tile_IsBlockedAt((f32*)&frontProbe, S32(player, 0x3b4), 1) || (u16)tileKind == 0xe || (u16)tileKind == 0x39 || (u16)tileKind == 0xd) {
+        if (!(u8)Player_RecordRoomRectHit(player, (f32*)&frontProbe, S32(player, 0x3b4)) && !fn_8024F63C(player)) {
             Player_RequestState(player, 0);
             goto updateCollision;
         }
     }
-    if (fn_802265DC((f32*)&rearProbe, S32(player, 0x3b4), 1) || (u8)fn_802684A4(player, (f32*)&rearProbe, S32(player, 0x3b4))) {
+    if (Tile_IsBlockedAt((f32*)&rearProbe, S32(player, 0x3b4), 1) || (u8)Player_RecordRoomRectHit(player, (f32*)&rearProbe, S32(player, 0x3b4))) {
         Player_RequestState(player, 0);
         goto updateCollision;
     }
@@ -2616,7 +2620,7 @@ void fn_80284DE4(char* p) {
     S32(p, 0x1170) = 60;
 }
 
-extern "C" u8 fn_802265DC(f32*, int, int);
+extern "C" u8 Tile_IsBlockedAt(f32*, int, int);
 extern "C" bool fn_80250090(char*);
 extern "C" u8 lbl_8046C098[];
 extern "C" const JGeometry::TVec3<f32> lbl_8046BDD8[];
@@ -2631,8 +2635,8 @@ void fn_80284E04(char* p) {
     tmp.z = src->z;
     tmp.add(VEC(p,8));
     u32 kind = getMapCellType((char*)&tmp,S32(p,0x3b4));
-    if (!fn_802265DC((f32*)&tmp,S32(p,0x3b4),1) || (u16)kind == 0xe || (u16)kind == 0x39 || (u16)kind == 0xd) {
-        if (!(u8)fn_802684A4(p,(f32*)&tmp,S32(p,0x3b4)) && !fn_80250090(p)) {
+    if (!Tile_IsBlockedAt((f32*)&tmp,S32(p,0x3b4),1) || (u16)kind == 0xe || (u16)kind == 0x39 || (u16)kind == 0xd) {
+        if (!(u8)Player_RecordRoomRectHit(p,(f32*)&tmp,S32(p,0x3b4)) && !fn_80250090(p)) {
             Player_RequestState(p,0);
             goto tail;
         }
@@ -2675,18 +2679,18 @@ void fn_80285074(char* p) {
 extern JGeometry::TVec3<f32> lbl_8046BDA8[];
 extern u8 lbl_8046C098[];
 extern const f32 lbl_805403B8, lbl_80540378;
-u8 fn_802265DC(f32* b, int a, int c);
+u8 Tile_IsBlockedAt(f32* b, int a, int c);
 s32 fn_8024FF84(char*);
-s32 fn_802684A4(char*, f32*, s32);
+s32 Player_RecordRoomRectHit(char*, f32*, s32);
 bool fn_80250090(char*);
 extern JGeometry::TVec3<f32> lbl_8046BDA8[];
 extern u8 lbl_8046C098[];
 extern const f32 lbl_805403B8, lbl_80540378;
-u8 fn_802265DC(f32* b, int a, int c);
+u8 Tile_IsBlockedAt(f32* b, int a, int c);
 void* GetActorPool();
 void* ActorPool_GetByHandle(void*, s32);
 s32 fn_8024FF84(char*);
-s32 fn_802684A4(char*, f32*, s32);
+s32 Player_RecordRoomRectHit(char*, f32*, s32);
 bool fn_80250090(char*);
 void* Player_IsButtonHeld(char*, s32);
 bool Player_TryStartAttack(char*);
@@ -2708,8 +2712,8 @@ void Player_UpdatePush(char* player) {
     ahead.z = offset->z;
     ahead.add(VEC(player, 0x8));
     cellType = getMapCellType((char*)&ahead, S32(player, 0x3b4));
-    if (!fn_802265DC((f32*)&ahead, S32(player, 0x3b4), 1) || (u16)cellType == 0xe || (u16)cellType == 0x39 || (u16)cellType == 0xd) {
-        if (!(u8)fn_802684A4(player, (f32*)&ahead, S32(player, 0x3b4)) && !fn_80250090(player)) {
+    if (!Tile_IsBlockedAt((f32*)&ahead, S32(player, 0x3b4), 1) || (u16)cellType == 0xe || (u16)cellType == 0x39 || (u16)cellType == 0xd) {
+        if (!(u8)Player_RecordRoomRectHit(player, (f32*)&ahead, S32(player, 0x3b4)) && !fn_80250090(player)) {
             Player_RequestState(player, 0);
             goto tail;
         }
@@ -2810,7 +2814,7 @@ void Player_UpdateFollow(char* player) {
         }
     }
     Player_UpdateFacing(player);
-    fn_8027EEB4(player);
+    Player_UpdateWalkAnimation(player);
     fn_80261480(player);
     fn_80268B3C(player);
 }
@@ -2831,7 +2835,7 @@ f32 fn_8022C6AC(s32);
 f32 fn_8022CFE8(s32);
 s32 GetPlayerRoom(s32);
 void Player_WalkWithStick(char*, f32);
-void fn_8027EEB4(char*);
+void Player_UpdateWalkAnimation(char*);
 void fn_80261480(char*);
 s32 fn_80240888(char*);
 s32 fn_80248778(char*);
@@ -2858,7 +2862,7 @@ void fn_80285690(char* p) {
     }
     Player_WalkWithStick(p, lbl_80540378);
     Player_UpdateFacing(p);
-    fn_8027EEB4(p);
+    Player_UpdateWalkAnimation(p);
     fn_80261480(p);
     fn_80268B3C(p);
 }
@@ -2883,17 +2887,17 @@ void fn_802857F0(char* p) {
     }
     u16 state = (u16)getMapCellType(p + 8, S32(p, 0x3b4));
     if (state == 3 || state == 0xe || state == 0x3a) {
-        SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x503, 1, 1, 0, 0, 1, lbl_8054036C);
+        SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x503, 1, 1, 0, 0, 1, kPlayerActionOne);
         S32(p, 0x3b4) = 0;
         F32(p, 8) = F32(p, 0x2c4);
         F32(p, 0xc) = F32(p, 0x2c8);
         F32(p, 0x10) = F32(p, 0x2cc);
-        SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x503, 1, 1, 0, 0, 1, lbl_8054036C);
+        SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x503, 1, 1, 0, 0, 1, kPlayerActionOne);
     }
     Player_FaceNearestPlayer(p);
     fn_80268B3C(p);
     for (s32 i = 0; i < 4; i++) {
-        if (i != S32(p, 4) && (U8(lbl_8053AAF8, 0x82) & (u8)(1 << i)) && !Player_IsBeingCarried(i) && fn_802300EC(i) && fn_8023B0F4(i, p + 0x4c0, S32(p, 0x3b4), lbl_8054036C, 0) && S32(p, 0xd60) < 0) {
+        if (i != S32(p, 4) && (U8(lbl_8053AAF8, 0x82) & (u8)(1 << i)) && !Player_IsBeingCarried(i) && fn_802300EC(i) && fn_8023B0F4(i, p + 0x4c0, S32(p, 0x3b4), kPlayerActionOne, 0) && S32(p, 0xd60) < 0) {
             S32(p, 0xd60) = i;
             if (Player_RequestState(p, 0)) {
                 S32(p, 0x11ec) = i;

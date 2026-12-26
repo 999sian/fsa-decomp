@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 class ResMgr8035B0E0 {
 public:
@@ -844,7 +845,7 @@ extern "C" void FormationLift_Draw(u8* self)
     if ((s32)(*(u32*)(self + 0x90) & 0x7f) == 1) rec.b24 = 1;
     u32 textureName = gFormationLiftTextures[*(u32*)(self + 0x90) & 0x7f];
     if (*(s32*)(self + 4) < 8) {
-        void* texture = (*(ResMgr8035B0E0**)(lbl_8053AAF8 + 0xa4))->vf18('TIMG', textureName);
+        void* texture = (*(ResMgr8035B0E0**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->vf18('TIMG', textureName);
         fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), self + 0xc, texture, &rec);
     }
     if ((s32)((*(u32*)(self + 0x90) >> 7) & 0x1f) < 2) {
@@ -863,7 +864,7 @@ extern "C" void FormationLift_Draw(u8* self)
         mtx[2][1] = lbl_8054286C;
         mtx[2][2] = 1.5f;
         rec.w18 = mtx;
-        void* texture = (*(ResMgr8035B0E0**)(lbl_8053AAF8 + 0xa4))->vf18('TIMG', (u32)sFormationLiftHoleTexture);
+        void* texture = (*(ResMgr8035B0E0**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->vf18('TIMG', (u32)sFormationLiftHoleTexture);
         JGeometry::TVec3<f32> groundPos;
         groundPos.set(*(f32*)(self + 0xc), *(f32*)(self + 0x10), lbl_8054286C);
         if (*(s32*)(self + 4) < 8) {
@@ -1016,7 +1017,7 @@ extern "C" void fn_8035A860(u8* self, void* obj, f32 speed) {
 }
 #pragma opt_propagation reset
 extern "C" u8* lbl_8053AAF8;
-extern "C" s32 fn_8022CAF8(s32);
+extern "C" s32 GetPlayerFormation(s32);
 // All four corner flags are set and the tilt speed is small.
 static inline u8 isPressedAndResting(u8* self) {
     u8 resting = 0;
@@ -1035,7 +1036,7 @@ extern "C" void fn_8035AA54(u8* self) {
     u8 resting = isPressedAndResting(self);
     u8 flip = resting;
     if (lbl_8053AAF8[0x7e] == 0) {
-        flip = resting & (fn_8022CAF8(0) == 1);
+        flip = resting & (GetPlayerFormation(0) == 1);
     }
     if (*(f32*)(self + 0x240) != 0.0f) {
         if (flip || *(s32*)(self + 0x250) > 0) {
@@ -1147,7 +1148,7 @@ extern "C" s32 fn_8035AE9C(u8* self, void* obj) {
 extern "C" u32 gFormationLiftTextures[2];
 extern "C" u32 gFormationLiftTextures[2];
 extern "C" void fn_8035B0E0(u8* self) {
-    *(void**)(self + 0x234) = (*(ResMgr8035B0E0**)(lbl_8053AAF8 + 0xa4))->vf18(0x3f3f3f3f, gFormationLiftTextures[*(u32*)(self + 0x90) & 0x7f]);
+    *(void**)(self + 0x234) = (*(ResMgr8035B0E0**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->vf18(0x3f3f3f3f, gFormationLiftTextures[*(u32*)(self + 0x90) & 0x7f]);
     ((JGeometry::TBox2f*)(self + 0x60))->set(-(*(u16**)(self + 0x234))[1] / 2, -(*(u16**)(self + 0x234))[2] / 2, (*(u16**)(self + 0x234))[1] / 2, (*(u16**)(self + 0x234))[2] / 2);
     *(s32*)(self + 0x108) = 0;
     *(s16*)(self + 0x230) = 0;

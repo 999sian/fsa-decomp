@@ -1,5 +1,6 @@
 // TU 0x802eb21c-0x802ec1d4 (actor TKRA).
 // Function bodies from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
+#include "Game/RegionalOffsets.h"
 #include "Game/esd/types.h"
 #include "Game/TKRA.h"
 
@@ -113,8 +114,8 @@ extern "C" u8 fn_802EB314(char* chest) {
     if (canOpen == 1) {
         if (lbl_8053AAF8[0x7e] == 1) {
             s32 upgradeEnabled;
-            s32 stageGroup = *(s32*)(lbl_80529DEC + 0x118);
-            s32 stageIndex = *(s32*)(lbl_80529DEC + 0x11c);
+            s32 stageGroup = *(s32*)(lbl_80529DEC + SHARED_STAGE);
+            s32 stageIndex = *(s32*)(lbl_80529DEC + SHARED_STAGE_PART);
             if (stageGroup < 0 || stageGroup > 7) {
                 upgradeEnabled = 0;
             } else if (stageIndex < 0 || stageIndex > 3) {

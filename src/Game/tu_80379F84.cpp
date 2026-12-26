@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "Game/ResultScreens.h"
 
@@ -234,7 +235,7 @@ extern "C" void* fn_8037A768(void* this_, short flag) {
     if (this_ != 0) {
         *(void**)this_ = lbl_804AE9A0;
         getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 0x8));
-        lbl_80529DEC[0x242] = 0;
+        lbl_80529DEC[SHARED_FLAG_OFFSET(0x242)] = 0;
         VObj* p1 = *(VObj**)((u8*)this_ + 0x4);
         if (p1 != 0) {
             if (p1 != 0) {
@@ -307,7 +308,7 @@ extern "C" void* fn_8037A8D4(ResultScreens* screens) {
     getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 8));
     lbl_8053AD68 = screens;
     fn_80158B3C(*(void**)((u8*)lbl_8053AB10 + 0x2c));
-    screens->mHeap = *(void**)(lbl_80529DEC + 0x38);
+    screens->mHeap = *(void**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x38));
     screens->mScreenHeap = 0;
     screens->mFadedOut = 0;
     screens->field_1E = 0;
@@ -317,12 +318,12 @@ extern "C" void* fn_8037A8D4(ResultScreens* screens) {
 
     if (*((u8*)lbl_8053AAF8 + 0x7f) != 0) {
         if (*((u8*)lbl_8053AAF8 + 0x7e) != 0) {
-            screens->mScreenHeap = *(void**)(lbl_80529DEC + 0x44);
-            *(void**)(lbl_80529DEC + 0x3c) = screens->mScreenHeap;
+            screens->mScreenHeap = *(void**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x44));
+            *(void**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x3c)) = screens->mScreenHeap;
             screens->mMenuMain = new MenuMainScreen();
         } else {
-            screens->mScreenHeap = *(void**)(lbl_80529DEC + 0x40);
-            *(void**)(lbl_80529DEC + 0x3c) = screens->mScreenHeap;
+            screens->mScreenHeap = *(void**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x40));
+            *(void**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x3c)) = screens->mScreenHeap;
             screens->mStageScreen = new StageScreen();
         }
     } else {

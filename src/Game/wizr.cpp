@@ -1,5 +1,6 @@
 // Functions imported from EverydaySimpleDev/FSA-Decomp (CC0).
 // TU 801769D8-80179150 (WIZR). Remaining functions are not yet decompiled.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "Game/ItemBase.h"
 #define GAME_ACTOR_USE_SDK_VEC
@@ -1023,8 +1024,8 @@ extern "C" void fn_801788B4(char* wizard) {
     case 0:
     default: {
         char* game = (char*)lbl_8053AAF8;
-        *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
-        u32 randomFloatBits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+        *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+        u32 randomFloatBits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
         *(s32*)(wizard + 0x250) = (s32)(lbl_8053DC10 * (*(f32*)&randomFloatBits - lbl_8053DBB0));
         *(s32*)(wizard + 0x250) &= 3;
         if ((*(u32*)(wizard + 0x90) >> 27) != 0 && (u8)((Actor*)wizard)->v11() == 0) {

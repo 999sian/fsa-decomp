@@ -380,8 +380,9 @@ extern "C" void fn_802E9B6C(char* p) {
         if (Endm_tick((s32*)(p + 0x27c))) {
             u32 n = *(u8*)(p + 0x230);
             if (Endm_effects[n]) {
+                f32* tbl = (f32*)lbl_804D56A8;
                 fn_8043A268(lbl_8053AED0, ((u32*)lbl_8046F280)[n], Endm_layers[n],
-                    Endm_times[n], ((f32*)lbl_804D56A8)[n*2], ((f32(*)[2])lbl_804D56A8)[n][1]);
+                    Endm_times[n], *(f32*)((char*)tbl + n*8), *(f32*)((char*)tbl + n*8 + 4));
             }
             *(f32*)(p + 0x274) = lbl_80541318;
             f32 cur = *(f32*)(p + 0x270);

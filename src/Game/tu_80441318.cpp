@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "Game/Actor.h"
 #include "types.h"
 
@@ -98,11 +99,11 @@ extern "C" void fn_80441490(u8* param_1) {
         uVar3 = *(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6);
         halfW = (int)(uVar2 - 0x16d) / 2;
         halfH = (int)(uVar3 - 0x105) / 2;
-        if (*(s32*)(lbl_80529DEC + 0x1a8) >= 0 && *(s32*)(lbl_80529DEC + 0x1a8) < 4) {
-            if (GetPlayerRoom(*(s32*)(lbl_80529DEC + 0x1a8)) >= 8) {
-                *(s32*)(param_1 + 4) = *(s32*)(lbl_80529DEC + 0x1a8);
+        if (*(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x1a8)) >= 0 && *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x1a8)) < 4) {
+            if (GetPlayerRoom(*(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x1a8))) >= 8) {
+                *(s32*)(param_1 + 4) = *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x1a8));
             }
-        } else if (*(s32*)(lbl_80529DEC + 0x1a8) == 4) {
+        } else if (*(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x1a8)) == 4) {
             for (i = 0; i < 4; i++) {
                 if ((*(u8*)(lbl_8053AAF8 + 0x82) & (u8)(1 << i)) != 0 && GetPlayerRoom(i) >= 8) {
                     count++;
@@ -142,7 +143,7 @@ extern "C" void fn_80441490(u8* param_1) {
             *(s32*)(p + 0x234) = flag;
         }
     } else {
-        if (*(s32*)(lbl_80529DEC + 0x118) == 0 && *(s32*)(lbl_80529DEC + 0x11c) == 2) {
+        if (*(s32*)(lbl_80529DEC + SHARED_STAGE) == 0 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2) {
             s32 halfW;
             s32 halfH;
             u8* p;

@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "Game/SinitPoolChain.h"
 #include "JSystem/JMath/JMath.h"
 #include "JSystem/JGeometry/Vec.h"
@@ -158,7 +159,7 @@ extern "C" u8 fn_801F6758(void* pos, u32 room, f32 r);
 
 static f32 tu803567AC_rnd() {
     union { f32 f; u32 s; } out;
-    u32* seed = (u32*)(lbl_8053AAF8 + 0xb4);
+    u32* seed = (u32*)(lbl_8053AAF8 + GAME_RNG_SEED);
     *seed = *seed * 0x19660d + 0x3c6ef35f;
     out.s = (*seed >> 9) | 0x3f800000;
     return out.f - 1.0f;
@@ -374,7 +375,7 @@ extern "C" void fn_80356B60(char* this_) {
         }
         if (*(s32*)(this_ + 0x238) == 0) {
             u8* g = lbl_8053AAF8;
-            u32* seed = (u32*)(g + 0xb4);
+            u32* seed = (u32*)(g + GAME_RNG_SEED);
             union { f32 f; u32 s; } out;
             *seed = *seed * 0x19660d + 0x3c6ef35f;
             out.s = (*seed >> 9) | 0x3f800000;
@@ -401,12 +402,12 @@ extern "C" void MovingActor_Init(char* this_) {
     *(s32*)(this_ + 0x23c) = 0;
     *(JGeometry::TVec3f*)(this_ + 0x26c) = *(JGeometry::TVec3f*)(this_ + 0x24);
     game = lbl_8053AAF8;
-    *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
-    rnd.s = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+    *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+    rnd.s = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
     *(f32*)(this_ + 0xc) = *(f32*)(this_ + 0xc) + (f32)((s32)(7.0f * (rnd.f - 1.0f)) - 3);
     game = lbl_8053AAF8;
-    *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
-    rnd.s = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+    *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+    rnd.s = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
     *(f32*)(this_ + 0x10) = *(f32*)(this_ + 0x10) + (f32)((s32)(7.0f * (rnd.f - 1.0f)) - 3);
     *(JGeometry::TVec3f*)(this_ + 0x24) = *(JGeometry::TVec3f*)(this_ + 0xc);
     *(s32*)(this_ + 0x238) = 0;

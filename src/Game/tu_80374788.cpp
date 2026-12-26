@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JGeometry/Box.h"
 #define Vec ActorVec
@@ -50,7 +51,7 @@ static inline void blockSetVelocity(Actor* actor, const JGeometry::TVec3f& veloc
 }
 extern "C" const JGeometry::TVec3f lbl_804750F0[];
 extern "C" u8 fn_8023B0F4(s32, void*, u32, s32, f32);
-extern "C" s32 fn_8022CAF8(s32);
+extern "C" s32 GetPlayerFormation(s32);
 extern "C" u8 fn_8022F478(s32);
 extern "C" s32 fn_80238CB4(s32);
 #pragma push
@@ -87,7 +88,7 @@ extern "C" u8 fn_80374964(Actor* p, u8 dir) {
         box.addPos(*(JGeometry::TVec2f*)&p->field_0C);
         for (i = 0; i < 4; ++i) {
             if (fn_8023B0F4(i, &box, p->field_04, 0, lbl_80542EDC) &&
-                (fn_8022CAF8(i) != 5 || !fn_8022F478(i))) {
+                (GetPlayerFormation(i) != 5 || !fn_8022F478(i))) {
                 s32 handle = p->field_198;
                 if (fn_80238CB4(i) != handle) ok = 0;
             }
@@ -297,8 +298,8 @@ extern "C" void fn_803754E8(Actor* this_) {
         one = lbl_80542ED8;
         for (;;) {
             u8* rng = lbl_8053AAF8;
-            *(u32*)(rng + 0xb4) = *(u32*)(rng + 0xb4) * 0x19660d + 0x3c6ef35f;
-            bits.i = (*(u32*)(rng + 0xb4) >> 9) | 0x3f800000;
+            *(u32*)(rng + GAME_RNG_SEED) = *(u32*)(rng + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+            bits.i = (*(u32*)(rng + GAME_RNG_SEED) >> 9) | 0x3f800000;
             *(s32*)(p + 0x240) = (s32)(range * (bits.f - one) + one);
             if ((mask & 0x1e) == 0x1e) {
                 break;

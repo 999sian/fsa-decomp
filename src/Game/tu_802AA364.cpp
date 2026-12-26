@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "Game/Shutter.h"
 
 extern "C" char lbl_804A8118[];
@@ -83,7 +84,7 @@ extern "C" void fn_802AA3C8(ShutterActor* shutter) {
                 shutter->mState = ShutterActor::SHOW_CLOSED_INTERMEDIATE;
                 shutter->mTransitionTimer = ShutterActor::TRANSITION_FRAMES;
             } else {
-                void* screenResource = (*(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + 0xa4))->get(ShutterActor::SCREEN_RESOURCE_TYPE, lbl_8046C860);
+                void* screenResource = (*(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->get(ShutterActor::SCREEN_RESOURCE_TYPE, lbl_8046C860);
                 LoadBgCharData(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), screenResource, ShutterActor::CLOSED_SCREEN_OFFSET, 0, ShutterActor::SCREEN_DESTINATION_OFFSET, ShutterActor::SCREEN_FRAME_BYTES);
                 shutter->mState = ShutterActor::WAIT_FOR_EVENT;
             }
@@ -98,7 +99,7 @@ extern "C" void fn_802AA3C8(ShutterActor* shutter) {
     case ShutterActor::SHOW_CLOSED_INTERMEDIATE:
         shutter->mTransitionTimer = shutter->mTransitionTimer - 1;
         if (shutter->mTransitionTimer == 0) {
-            void* screenResource = (*(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + 0xa4))->get(ShutterActor::SCREEN_RESOURCE_TYPE, lbl_8046C860);
+            void* screenResource = (*(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->get(ShutterActor::SCREEN_RESOURCE_TYPE, lbl_8046C860);
             LoadBgCharData(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), screenResource, ShutterActor::INTERMEDIATE_SCREEN_OFFSET, 0, ShutterActor::SCREEN_DESTINATION_OFFSET, ShutterActor::SCREEN_FRAME_BYTES);
             Actor_PlaySound(shutter, ShutterActor::CLOSE_SOUND, 0);
             shutter->mState = ShutterActor::SHOW_CLOSED;
@@ -108,7 +109,7 @@ extern "C" void fn_802AA3C8(ShutterActor* shutter) {
     case ShutterActor::SHOW_CLOSED:
         shutter->mTransitionTimer = shutter->mTransitionTimer - 1;
         if (shutter->mTransitionTimer == 0) {
-            void* screenResource = (*(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + 0xa4))->get(ShutterActor::SCREEN_RESOURCE_TYPE, lbl_8046C860);
+            void* screenResource = (*(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->get(ShutterActor::SCREEN_RESOURCE_TYPE, lbl_8046C860);
             LoadBgCharData(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), screenResource, ShutterActor::CLOSED_SCREEN_OFFSET, 0, ShutterActor::SCREEN_DESTINATION_OFFSET, ShutterActor::SCREEN_FRAME_BYTES);
             shutter->mState = ShutterActor::WAIT_FOR_EVENT;
             shutter->mTransitionTimer = ShutterActor::TRANSITION_FRAMES;
@@ -118,7 +119,7 @@ extern "C" void fn_802AA3C8(ShutterActor* shutter) {
         shutter->mTransitionTimer = shutter->mTransitionTimer - 1;
         if (shutter->mTransitionTimer == 0) {
             if ((int)shutter->mActor.mRoom < ShutterActor::HANDHELD_ROOM_START) {
-                void* screenResource = (*(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + 0xa4))->get(ShutterActor::SCREEN_RESOURCE_TYPE, lbl_8046C860);
+                void* screenResource = (*(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->get(ShutterActor::SCREEN_RESOURCE_TYPE, lbl_8046C860);
                 LoadBgCharData(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), screenResource, ShutterActor::INTERMEDIATE_SCREEN_OFFSET, 0, ShutterActor::SCREEN_DESTINATION_OFFSET, ShutterActor::SCREEN_FRAME_BYTES);
                 shutter->mState = ShutterActor::FINISH_OPENING;
                 shutter->mTransitionTimer = ShutterActor::TRANSITION_FRAMES;
@@ -131,7 +132,7 @@ extern "C" void fn_802AA3C8(ShutterActor* shutter) {
                 lowerTilePos[1] = lowerTileY;
                 lowerTilePos[2] = lbl_8054088C;
                 fn_802A3884(lbl_8053AC98, lowerTilePos, 0, lowerTileRoom, 0);
-                void* screenResource = (*(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + 0xa4))->get(ShutterActor::SCREEN_RESOURCE_TYPE, lbl_8046C860);
+                void* screenResource = (*(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->get(ShutterActor::SCREEN_RESOURCE_TYPE, lbl_8046C860);
                 LoadBgCharData(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), screenResource, ShutterActor::OPEN_SCREEN_OFFSET, 0, ShutterActor::SCREEN_DESTINATION_OFFSET, ShutterActor::SCREEN_FRAME_BYTES);
                 if (shutter->mDeactivateOnly == 0) {
                     fn_801F35AC(shutter);
@@ -153,7 +154,7 @@ extern "C" void fn_802AA3C8(ShutterActor* shutter) {
             lowerTilePos[1] = lowerTileY;
             lowerTilePos[2] = lbl_8054088C;
             fn_802A3884(lbl_8053AC98, lowerTilePos, 0, lowerTileRoom, 0);
-            void* screenResource = (*(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + 0xa4))->get(ShutterActor::SCREEN_RESOURCE_TYPE, lbl_8046C860);
+            void* screenResource = (*(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->get(ShutterActor::SCREEN_RESOURCE_TYPE, lbl_8046C860);
             LoadBgCharData(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), screenResource, ShutterActor::OPEN_SCREEN_OFFSET, 0, ShutterActor::SCREEN_DESTINATION_OFFSET, ShutterActor::SCREEN_FRAME_BYTES);
             if (shutter->mDeactivateOnly == 0) {
                 fn_801F35AC(shutter);
@@ -196,12 +197,12 @@ extern "C" void fn_802AA868(void* self) {
         vec[1] = y;
         vec[2] = z;
         fn_802A3884(lbl_8053AC98, vec, 0, r, 0);
-        mgr = *(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + 0xa4);
+        mgr = *(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
         res = mgr->get(0x53434820, lbl_8046C860);
         LoadBgCharData(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), res, 0x180, 0, 0x40, 0xc0);
         ((unsigned char*)self)[0x11c] = 0;
     } else {
-        mgr = *(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + 0xa4);
+        mgr = *(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
         res = mgr->get(0x53434820, lbl_8046C860);
         LoadBgCharData(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), res, 0, 0, 0x40, 0xc0);
     }

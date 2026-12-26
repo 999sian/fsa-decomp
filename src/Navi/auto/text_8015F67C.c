@@ -8,14 +8,14 @@ extern char lbl_80297BD4[];
 extern "C" void fn_801BDDBC(void*, void*, int);
 extern "C" int fn_801BDEE4(void*, void*, int);
 extern "C" void fn_8015F814(void);
-extern "C" void* fn_8015D13C(void*, int, int, void*);
+extern "C" void* JKRThread_construct(void*, int, int, void*);
 extern "C" void fn_801C0EEC(void*);
 extern "C" void* fn_8015A9A8(int, void*, int);
 extern "C" void fn_8015FB6C(int, int, int);
 extern "C" BOOL fn_8015F80C();
 extern "C" void* fn_8015F6EC(void*, void*);
 extern u32 lbl_802FF5E0;
-extern void* lbl_802FF540;
+extern void* JKRHeap_sSystemHeap;
 extern int lbl_80297B40[];
 extern int lbl_80297B30[];
 extern "C" void* fn_8015FE40(void*);
@@ -44,7 +44,7 @@ extern "C" void fn_80166B58(void*, void*);
 extern "C" void* fn_8015F67C(void* param_1)
 {
 	if (lbl_802FF5E0 == 0) {
-		void* iVar1 = fn_8015A9A8(0x7c, lbl_802FF540, 0);
+		void* iVar1 = fn_8015A9A8(0x7c, JKRHeap_sSystemHeap, 0);
 		if (iVar1 != 0) {
 			iVar1 = fn_8015F6EC(iVar1, param_1);
 		}
@@ -57,7 +57,7 @@ extern "C" void* fn_8015F67C(void* param_1)
 extern "C" void* fn_8015F6EC(void* ptr, void* param_2)
 {
 	void* r31 = ptr;
-	fn_8015D13C(ptr, 0x4000, 0x10, param_2);
+	JKRThread_construct(ptr, 0x4000, 0x10, param_2);
 	*(void**)r31 = &lbl_80297BD4;
 	fn_801C0EEC(((void**)r31)[0xb]);
 	return r31;
@@ -100,7 +100,7 @@ extern "C" BOOL fn_8015F80C()
 }
 
 extern "C" void* fn_8015FA08(u32 a, u32 b, u32 c, u32 d, u32* e) {
-    u8* p = (u8*)fn_8015A9A8(0x5c, lbl_802FF540, -4);
+    u8* p = (u8*)fn_8015A9A8(0x5c, JKRHeap_sSystemHeap, -4);
     if (p != nullptr) {
         fn_8015FBC0(p);
     }
@@ -163,14 +163,15 @@ extern "C" void fn_8015FBC0(u8* param_1)
     param_1[0x28] = 0;
 }
 
-extern "C" s32 fn_8015FBCC(VObj_8015FBCC* param_1)
+extern "C" s32 fn_8015FBCC(VObj_8015FBCC *param_1)
 {
-    s32 iVar1;
-    s32 iVar2;
-
-    iVar1 = param_1->vf6();
-    iVar2 = param_1->vf7();
-    return iVar1 - iVar2;
+  s32 new_var;
+  s32 iVar1;
+  s32 iVar2;
+  iVar1 = param_1->vf6();
+  new_var = iVar1;
+  iVar2 = param_1->vf7();
+  return new_var - iVar2;
 }
 
 extern "C" void* fn_8015FC28(u32* param_1)
@@ -230,7 +231,7 @@ extern "C" s32 fn_8015FDA8(u32 param_1, void* param_2) {
     if (param_2 != 0) {
         return ((s32 (*)(void*, s32, u32))(*(void***)param_2)[6])(param_2, 0, param_1);
     }
-    for (node = *(void***)lbl_802FF540; node != 0; node = (void**)node[3]) {
+    for (node = *(void***)JKRHeap_sSystemHeap; node != 0; node = (void**)node[3]) {
     }
     return ret;
 }

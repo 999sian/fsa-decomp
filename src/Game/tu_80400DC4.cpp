@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/J2D/J2DGrafContext.h"
 #include "JSystem/J3D/J3DSys.h"
@@ -108,7 +109,7 @@ extern "C" void fn_80400DC4(s32 unused, s32 messageIndex) {
 #pragma fp_contract reset
 extern "C" void fn_80401318(s32 param_1, s32 param_2) {
     JFWDisplay::getManager()->beginRender();
-    if (lbl_80529DEC[0x251] == 0 || lbl_80529DEC[0x251] > 0x5a) {
+    if (lbl_80529DEC[SHARED_FLAG_OFFSET(0x251)] == 0 || lbl_80529DEC[SHARED_FLAG_OFFSET(0x251)] > 0x5a) {
         j3dSys.drawInit();
         J2DOrthoGraph ortho(0.0f, 0.0f, (int)JUTVideo::getManager()->getFbWidth(), (int)JUTVideo::getManager()->getEfbHeight(), -1.0f, 1.0f);
         JFWDisplay::getManager()->setClearColor(JUtility::TColor(0, 0, 0, 0));
@@ -154,7 +155,7 @@ extern "C" s32 fn_80401518(s32 param_1) {
         }
     }
     status2 = lbl_8053ADE0;
-    if (status2 == 1) lbl_80529DEC[0x250] = 1;
+    if (status2 == 1) lbl_80529DEC[SHARED_FLAG_OFFSET(0x250)] = 1;
     return status2;
 }
 

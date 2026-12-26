@@ -55,7 +55,7 @@ extern "C" unsigned long long fn_801E14B4(unsigned long long a, unsigned long lo
     return r;
 }
 
-extern "C" void Thnk_SetState(void) {}
+extern "C" void fn_801E1594(void) {}
 
 extern "C" unsigned long long fn_801E16A4(unsigned long long x, unsigned int n) {
     return x << n;

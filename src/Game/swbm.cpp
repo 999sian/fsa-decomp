@@ -1,5 +1,6 @@
 // SWBM actor. TU 8017A44C-8017B140.
 // Functions: dtor, draw (slot 6, TODO), update (slot 3, TODO), helper (TODO), init (slot 1).
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 
 extern "C" void __dt__5ActorFv(void* this_, int flag);
@@ -159,7 +160,7 @@ extern "C" void fn_8017A4AC(char* this_) {
     }
     s32 id = *(s32*)(this_ + 0x254) + 0x12d;
     if (*(s32*)(this_ + 4) < 8) {
-        void* res = (*(SwbmResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SOB ', lbl_80466894);
+        void* res = (*(SwbmResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('SOB ', lbl_80466894);
         fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, res, id, 1.0f, 1.0f, &prm);
     }
     Actor_SyncSpriteToGba(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, *(s32*)(this_ + 0x254) + 0x12d, 0, 2,

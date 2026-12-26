@@ -1,6 +1,7 @@
 // TU 0x8038de74-0x8038f9f4 (actor BERY).
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
 // Remaining functions of this TU are not yet decompiled.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 
 // ---- from src/Game/fn_8038F720_dtor.cpp ----
@@ -122,6 +123,9 @@ static inline u8 beryLevel2(s32 p) {
 }
 
 #pragma opt_common_subs off
+// Init: clears the actor's state and decodes its spawn parameter: four 5-bit switch ids in the top
+// bits and, for type 3, a kind (bits 4-7) and player (bits 8-9). Kind 11 flies from its spawn point
+// to the player (state 9); the others wait (state 7). Each kind picks the message it shows.
 extern "C" void fn_8038F464(BeryFull* this_) {
     this_->m60 = lbl_80543148;
     this_->m64 = lbl_80543148;
@@ -152,14 +156,14 @@ extern "C" void fn_8038F464(BeryFull* this_) {
         this_->mPlayer = (this_->mParam >> 8) & 3;
         if (this_->mKind == 0xb) {
             f32 height;
-            JGeometry::TVec3<f32> dst(*GetPlayerPosition(this_->mPlayer));
+            JGeometry::TVec3<f32> target(*GetPlayerPosition(this_->mPlayer));
             this_->mStart.x = this_->mPos.x;
             this_->mStart.y = this_->mPos.y;
             this_->mStart.z = this_->mPos.z;
             this_->mStart.z += lbl_8054314C;
             height = lbl_80543130;
-            dst.z = height;
-            this_->mStep.set((dst.x - this_->mStart.x) / lbl_80543150, (dst.y - this_->mStart.y) / lbl_80543150, (dst.z - this_->mStart.z) / lbl_80543150);
+            target.z = height;
+            this_->mStep.set((target.x - this_->mStart.x) / lbl_80543150, (target.y - this_->mStart.y) / lbl_80543150, (target.z - this_->mStart.z) / lbl_80543150);
             this_->mState = 9;
         } else {
             this_->m264 = 0x78;
@@ -408,7 +412,7 @@ extern "C" u8 fn_8023061C(s32,s32);
 extern "C" void fn_80230EB8(s32,s32);
 extern "C" void* ActorPool_GetByHandle(void*,s32);
 extern "C" u8 isSamePlayerGroup(s32,s32);
-extern "C" s32 fn_8022CAF8(s32);
+extern "C" s32 GetPlayerFormation(s32);
 extern "C" void* SpawnParticleEffect(s32,void*,f32,s32,s32,s32,s32,s32,s32);
 extern "C" void fn_80230F44(s32,s32);
 extern "C" u8 fn_8038BD08(s32,s32,s32,void*,s32);
@@ -539,12 +543,12 @@ extern "C" void fn_8038E368(BeryFull* this_) {
             }
             break;
         case 3:
-            if (fn_80237810(fn_8022F340(this_->mPlayer)) == ((s32*)(lbl_80529DEC + 0xd8))[fn_8022F340(this_->mPlayer)] && this_->m25C == 0 && fn_8023061C(this_->mPlayer, 0) == 1) {
+            if (fn_80237810(fn_8022F340(this_->mPlayer)) == ((s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0xd8)))[fn_8022F340(this_->mPlayer)] && this_->m25C == 0 && fn_8023061C(this_->mPlayer, 0) == 1) {
                 this_->m25C = 30; this_->mKind = 0; this_->mState = 6;
             }
             index = fn_8022F340(this_->mPlayer);
             current = fn_80237810(fn_8022F340(this_->mPlayer));
-            if (current == ((s32*)(lbl_80529DEC + 0xd8))[index] && this_->m25C > 0) {
+            if (current == ((s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0xd8)))[index] && this_->m25C > 0) {
                 if (this_->m25C % 10 == 0) fn_80230EB8(fn_8022F340(this_->mPlayer), 9);
                 this_->m25C--;
             }
@@ -563,7 +567,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                 if (k == this_->mPlayer) {
                     if (!fn_8023B0F4(k, &farBox, this_->mRoom, 0, lbl_80543118)) { this_->mState = 0; goto state_done; }
                 } else if (fn_8023B0F4(k, &farBox, this_->mRoom, 0, lbl_80543118) && !fn_8022F478(k)) {
-                    if (!isSamePlayerGroup(k, this_->mPlayer) || fn_8022CAF8(this_->mPlayer) == 4) { this_->mState = 0; goto state_done; }
+                    if (!isSamePlayerGroup(k, this_->mPlayer) || GetPlayerFormation(this_->mPlayer) == 4) { this_->mState = 0; goto state_done; }
                 }
             }
             break;
@@ -688,10 +692,10 @@ extern "C" void fn_8038E368(BeryFull* this_) {
             }
             break;
         case 13:
-            if (fn_80237774(fn_8022F340(this_->mPlayer)) <= ((s32*)(lbl_80529DEC + 0xd8))[fn_8022F340(this_->mPlayer)] && this_->m25C == 0) detach__5ActorFv(this_);
+            if (fn_80237774(fn_8022F340(this_->mPlayer)) <= ((s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0xd8)))[fn_8022F340(this_->mPlayer)] && this_->m25C == 0) detach__5ActorFv(this_);
             index = fn_8022F340(this_->mPlayer);
             current = fn_80237774(fn_8022F340(this_->mPlayer));
-            if (current <= ((s32*)(lbl_80529DEC + 0xd8))[index] && this_->m25C > 0) {
+            if (current <= ((s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0xd8)))[index] && this_->m25C > 0) {
                 if (this_->m25C % 10 == 0) fn_80230EB8(fn_8022F340(this_->mPlayer), 9);
                 this_->m25C--;
             }

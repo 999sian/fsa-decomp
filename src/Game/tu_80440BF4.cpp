@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/J2D/J2DScreen.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
@@ -119,7 +120,7 @@ extern "C" u8* fn_80440FDC(u8* self)
     lbl_8053AED8 = self;
     J2DScreen* screen = new J2DScreen();
     *(J2DScreen**)(self + 4) = screen;
-    (*(J2DScreen**)(self + 4))->setPriority(lbl_8048FAE0, 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x20));
+    (*(J2DScreen**)(self + 4))->setPriority(lbl_8048FAE0, 0x1100000, *(JKRArchive**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x20)));
     void** obj = (void**)operator new(0x2c);
     if (obj != NULL) {
         *obj = lbl_804AF86C;

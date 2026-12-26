@@ -1,4 +1,5 @@
 // POPO actor — Tentacle/Blob Enemy ('POPO'). TU 80172170-80172894.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JMath/JMath.h"
 #include "JSystem/JGeometry/Vec.h"
@@ -8,7 +9,7 @@ extern "C" void __dl__FPv(void* this_);
 extern "C" void Actor_DrawSprite(void* actor, const char* file, s32 idx, f32 sx, f32 sy, s32 a, s32 b);
 extern void* lbl_804A0868[];
 
-struct PopoGame { u8 pad[0xb4]; JMARandFast rnd; };
+struct PopoGame { u8 pad[GAME_RNG_SEED]; JMARandFast rnd; };
 extern PopoGame* lbl_8053AAF8;
 
 struct PopoActor {

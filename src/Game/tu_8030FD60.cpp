@@ -1,4 +1,5 @@
 #define GAME_ACTOR_USE_SDK_VEC
+#include "Game/RegionalOffsets.h"
 #include "Game/Actor.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JMath/JMath.h"
@@ -228,8 +229,8 @@ extern "C" void fn_8030FEB8(u8* self) {
             f32 scale = lbl_80541788;
             u32 bits;
             u32 r;
-            *(u32*)(g + 0xb4) = *(u32*)(g + 0xb4) * 0x19660du + 0x3c6ef35fu;
-            bits = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000u;
+            *(u32*)(g + GAME_RNG_SEED) = *(u32*)(g + GAME_RNG_SEED) * 0x19660du + 0x3c6ef35fu;
+            bits = (*(u32*)(g + GAME_RNG_SEED) >> 9) | 0x3f800000u;
             x = *(f32*)&bits;
             r = (s32)(scale * (x - one));
             if (r <= *(u32*)(self + 0x26c)) {
@@ -366,8 +367,8 @@ extern "C" void fn_8030FEB8(u8* self) {
             f32 scale = lbl_80541778;
             u32 bits;
             s32 sel;
-            *(u32*)(g + 0xb4) = *(u32*)(g + 0xb4) * 0x19660du + 0x3c6ef35fu;
-            bits = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000u;
+            *(u32*)(g + GAME_RNG_SEED) = *(u32*)(g + GAME_RNG_SEED) * 0x19660du + 0x3c6ef35fu;
+            bits = (*(u32*)(g + GAME_RNG_SEED) >> 9) | 0x3f800000u;
             x = *(f32*)&bits;
             sel = (s32)(scale * (x - one));
             switch (sel) {
@@ -407,8 +408,8 @@ extern "C" void fn_80310904(char* p) {
     struct R {
         static inline f32 randFrom(void* game, int multiplier) {
             unsigned int* base = (unsigned int*)game;
-            base[45] = base[45] * multiplier + 0x3c6ef35f;
-            u32 bits = (base[45] >> 9) | 0x3f800000;
+            base[GAME_RNG_SEED / 4] = base[GAME_RNG_SEED / 4] * multiplier + 0x3c6ef35f;
+            u32 bits = (base[GAME_RNG_SEED / 4] >> 9) | 0x3f800000;
             return *(f32*)&bits - 1.0f;
         }
     };
@@ -499,7 +500,7 @@ extern "C" void fn_80310A9C(char* p)
     *(s32*)(p + 0x27c) = 0;
     *(s32*)(p + 0x280) = 0;
     *(s32*)(p + 0x284) = 0;
-    if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0 && *(s32*)(lbl_80529DEC + 0x118) == 1 && *(s32*)(lbl_80529DEC + 0x11c) == 1) {
+    if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0 && *(s32*)(lbl_80529DEC + SHARED_STAGE) == 1 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 1) {
         *(u8*)(p + 0x288) = 1;
     } else {
         *(u8*)(p + 0x288) = 0;

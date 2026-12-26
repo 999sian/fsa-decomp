@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JParticle/JPAEmitter.h"
 #include "Game/SinitPoolChain.h"
@@ -328,8 +329,8 @@ struct DgtlBox {
 
 static inline f32 dgtlRandom() {
     u8* g = lbl_8053AAF8;
-    *(u32*)(g + 0xb4) = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
-    u32 bits = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
+    *(u32*)(g + GAME_RNG_SEED) = *(u32*)(g + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+    u32 bits = (*(u32*)(g + GAME_RNG_SEED) >> 9) | 0x3f800000;
     return *(f32*)&bits - lbl_8053D0B4;
 }
 
@@ -978,8 +979,8 @@ extern "C" s32 Dgtl_UpdateTailChange(char* this_) {
     while (self->prevTailColor == self->tailColor && tries < 100) {
         tries++;
         u8* game = lbl_8053AAF8;
-        *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
-        u32 bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+        *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+        u32 bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
         f32 random = *(f32*)&bits; /* in [1, 2) */
         self->tailColor = (s32)(lbl_8053D114 * (random - lbl_8053D0B4));
         self->tailColor &= 3;
@@ -1175,8 +1176,8 @@ extern "C" void fn_8014A5F4(char* this_) {
     obj->eff[1] = 0;
 
     game = lbl_8053AAF8;
-    *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
-    bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+    *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+    bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
     random = *(f32*)&bits;
     // 0-14, though there are only 8 directions: from 8 on, dgtlAngleFromIndex returns an unset angle.
     obj->direction = (s32)((random - 1.0f) * 15.0f);

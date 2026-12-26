@@ -1,5 +1,6 @@
 // TU 0x8020db74-0x8020f798 (actor FLOR).
 // Function bodies from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "Game/Flor.h"
 #include "JSystem/JGeometry/Vec.h"
@@ -934,7 +935,7 @@ extern "C" void fn_8020DB74(char* this_) {
     }
     s32 id = *(s32*)(this_ + 0x280) + 0x321;
     if (*(s32*)(this_ + 0x4) < 8) {
-        void* res = ((FlorResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->getRes('SOB ', lbl_8046A430);
+        void* res = ((FlorResMgr*)*(void**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('SOB ', lbl_8046A430);
         fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &pos, res, id, buf, lbl_8053FA28, lbl_8053FA28);
     }
     break;

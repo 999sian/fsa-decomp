@@ -22,7 +22,7 @@ extern u8 lbl_80284340[];
 extern u8 lbl_8028407C[];
 extern "C" void fn_80021240(void* a, void* b, void* c);
 extern "C" void fn_8011AC24(void* a, void* b);
-extern "C" void fn_80159C6C(void* a, s32 b);
+extern "C" void JKRHeap_free(void* a, s32 b);
 extern void* lbl_802FF2B0;
 extern void* lbl_802FF268;
 extern void* lbl_802FCCF0;
@@ -258,8 +258,8 @@ extern "C" s32 fn_80088954(u8* param_1) {
     if (p != 0) {
         p->v0(1);
     }
-    fn_80159C6C(*(void**)(param_1 + 0x1d4), 0);
-    fn_80159C6C(*(void**)(param_1 + 0x1d8), 0);
+    JKRHeap_free(*(void**)(param_1 + 0x1d4), 0);
+    JKRHeap_free(*(void**)(param_1 + 0x1d8), 0);
     return 1;
 }
 

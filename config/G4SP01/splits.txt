@@ -16,6 +16,12 @@ Sections:
 Game/regional_helpers.cpp:
 	.text       start:0x800219A0 end:0x800219A8
 
+JSystem/JAudio/JASPoolSinit.cpp:
+	extab       start:0x80005600 end:0x80005650
+	extabindex  start:0x800118E0 end:0x80011958
+	.text       start:0x800219A8 end:0x80021EC0
+	.ctors      start:0x804764C4 end:0x804764C8
+
 JSystem/JAudio/Interface/JAIAudience.cpp:
 	.text       start:0x80021EC0 end:0x80022084
 	.ctors      start:0x804764C8 end:0x804764CC
@@ -419,6 +425,9 @@ dolphin/db/db.c:
 	.data       start:0x804B1840 end:0x804B1858
 	.sbss       start:0x80557708 end:0x80557710
 
+dolphin/os/OS.c:
+	.text       start:0x8003F970 end:0x8004043C
+
 dolphin/os/OSAlarm.c:
 	.text       start:0x8004043C end:0x80040B98
 	.data       start:0x804B1A50 end:0x804B1A60
@@ -451,6 +460,9 @@ dolphin/os/OSError.c:
 	.bss        start:0x804D2090 end:0x804D20E0
 	.sdata      start:0x80556F50 end:0x80556F58
 
+dolphin/os/OSFont.c:
+	.text       start:0x80043220 end:0x80043284
+
 dolphin/os/OSInterrupt.c:
 	.text       start:0x800433C0 end:0x80043C2C
 	.data       start:0x804B2D28 end:0x804B2D58
@@ -469,9 +481,18 @@ dolphin/os/OSMemory.c:
 dolphin/os/OSMutex.c:
 	.text       start:0x800442B8 end:0x800446D4
 
+dolphin/os/OSReboot.c:
+	.text       start:0x800446D4 end:0x80044750
+
+dolphin/os/OSReset.c:
+	.text       start:0x80044764 end:0x80044BF8
+
 dolphin/os/OSResetSW.c:
 	.text       start:0x80044BF8 end:0x80044FA4
 	.sbss       start:0x805577B0 end:0x805577D0
+
+dolphin/os/OSRtc.c:
+	.text       start:0x80044FA4 end:0x80045CB4
 
 dolphin/os/OSSync.c:
 	.text       start:0x80045CB4 end:0x80045D38
@@ -523,6 +544,8 @@ dolphin/dvd/dvdfs.c:
 
 regions/G4SP01/80049640/dvd.c:
 	.text       start:0x80049640 end:0x8004BC88
+	.data       start:0x804B2F80 end:0x804B3100
+	.sdata      start:0x80556F88 end:0x80556FA0
 
 dolphin/dvd/dvdqueue.c:
 	.text       start:0x8004BC88 end:0x8004BE80
@@ -556,6 +579,7 @@ dolphin/pad/Padclamp.c:
 
 dolphin/pad/Pad.c:
 	.text       start:0x8004E6A0 end:0x8005005C
+	.data       start:0x804B3588 end:0x804B35E0
 	.bss        start:0x804D2E70 end:0x804D2EC0
 	.sdata      start:0x80556FC0 end:0x80556FE0
 	.sbss       start:0x80557910 end:0x80557940
@@ -592,6 +616,7 @@ dolphin/dsp/dsp_task.c:
 
 dolphin/card/CARDBios.c:
 	.text       start:0x80052E1C end:0x800540D0
+	.data       start:0x804B3878 end:0x804B38E0
 	.bss        start:0x804D2EC0 end:0x804D3100
 	.sdata      start:0x80557000 end:0x80557008
 	.sbss       start:0x805579E0 end:0x805579E8
@@ -1717,6 +1742,12 @@ Game/LPLK_800F6820.cpp:
 	.text       start:0x800F73AC end:0x800F8B58
 	.ctors      start:0x804765BC end:0x804765C0
 
+Game/WRTC_800F7FCC.cpp:
+	extab       start:0x80005750 end:0x80005848
+	extabindex  start:0x80011AA8 end:0x80011C1C
+	.text       start:0x800F8B58 end:0x800FDFC4
+	.ctors      start:0x804765C0 end:0x804765C4
+
 Game/RAIL_800FD438.cpp:
 	extab       start:0x80005848 end:0x80005888
 	extabindex  start:0x80011C1C end:0x80011C7C
@@ -1849,17 +1880,50 @@ Game/tu_8010DF44.cpp:
 	.text       start:0x8010EAD0 end:0x8010EE60
 	.ctors      start:0x80476614 end:0x80476618
 
+Game/DMZL_8010E2D4.cpp:
+	extab       start:0x80005D04 end:0x80005D3C
+	extabindex  start:0x80012210 end:0x80012264
+	.text       start:0x8010EE60 end:0x801105EC
+
 regions/G4SP01/801105EC/DMZL_8010E2D4.cpp:
-	.text       start:0x801105EC end:0x80110624
+	extab       start:0x80005D3C end:0x80005DC4
+	extabindex  start:0x80012264 end:0x800122F4
+	.text       start:0x801105EC end:0x80113B3C
+	.ctors      start:0x80476618 end:0x8047661C
+
+Game/DMMD_801123C8.cpp:
+	extab       start:0x80005DC4 end:0x80005DD4
+	extabindex  start:0x800122F4 end:0x8001230C
+	.text       start:0x80113B3C end:0x80114400
 
 regions/G4SP01/80114400/DMMD_801123C8.cpp:
-	.text       start:0x80114400 end:0x80114410
+	extab       start:0x80005DD4 end:0x80005E28
+	extabindex  start:0x8001230C end:0x8001236C
+	.text       start:0x80114400 end:0x80115484
+	.ctors      start:0x8047661C end:0x80476620
 
 regions/G4SP01/80115484/tu_80113788.cpp:
-	.text       start:0x80115484 end:0x8011548C
+	extab       start:0x80005E28 end:0x80005EA8
+	extabindex  start:0x8001236C end:0x800123F0
+	.text       start:0x80115484 end:0x80117730
+	.ctors      start:0x80476620 end:0x80476624
+
+Game/DMGF_801158B8.cpp:
+	extab       start:0x80005EA8 end:0x80005F4C
+	extabindex  start:0x800123F0 end:0x8001248C
+	.text       start:0x80117730 end:0x8011935C
+	.ctors      start:0x80476624 end:0x80476628
+
+Game/DMSW_80116E8C.cpp:
+	extab       start:0x80005F4C end:0x80005F5C
+	extabindex  start:0x8001248C end:0x800124A4
+	.text       start:0x8011935C end:0x801199C4
 
 regions/G4SP01/801199C4/DMSW_80116E8C.cpp:
-	.text       start:0x801199C4 end:0x801199EC
+	extab       start:0x80005F5C end:0x80005FA8
+	extabindex  start:0x800124A4 end:0x800124F8
+	.text       start:0x801199C4 end:0x8011AED4
+	.ctors      start:0x80476628 end:0x8047662C
 
 Game/tu_80118384.cpp:
 	extab       start:0x80005FA8 end:0x80006078
@@ -1873,14 +1937,38 @@ Game/tu_8011A0F8.cpp:
 	.text       start:0x8011CC48 end:0x8011D00C
 	.ctors      start:0x80476630 end:0x80476634
 
+Game/DMGL_8011A4BC.cpp:
+	extab       start:0x800060A0 end:0x800060A8
+	extabindex  start:0x80012654 end:0x80012660
+	.text       start:0x8011D00C end:0x8011D600
+
 regions/G4SP01/8011D600/DMGL_8011A4BC.cpp:
-	.text       start:0x8011D600 end:0x8011D620
+	extab       start:0x800060A8 end:0x800060F4
+	extabindex  start:0x80012660 end:0x800126B4
+	.text       start:0x8011D600 end:0x8011E22C
+	.ctors      start:0x80476634 end:0x80476638
+
+Game/DMLK_8011B390.cpp:
+	extab       start:0x800060F4 end:0x8000610C
+	extabindex  start:0x800126B4 end:0x800126D8
+	.text       start:0x8011E22C end:0x8011EDC0
 
 regions/G4SP01/8011EDC0/DMLK_8011B390.cpp:
-	.text       start:0x8011EDC0 end:0x8011EE00
+	extab       start:0x8000610C end:0x8000613C
+	extabindex  start:0x800126D8 end:0x80012720
+	.text       start:0x8011EDC0 end:0x80120800
+	.ctors      start:0x80476638 end:0x8047663C
+
+Game/DMGA_8011CEC8.cpp:
+	extab       start:0x8000613C end:0x80006154
+	extabindex  start:0x80012720 end:0x80012744
+	.text       start:0x80120800 end:0x80120EE8
 
 regions/G4SP01/80120EE8/DMGA_8011CEC8.cpp:
-	.text       start:0x80120EE8 end:0x80120F04
+	extab       start:0x80006154 end:0x8000617C
+	extabindex  start:0x80012744 end:0x80012780
+	.text       start:0x80120EE8 end:0x801217E4
+	.ctors      start:0x8047663C end:0x80476640
 
 Game/ICWL_8011DA20.cpp:
 	extab       start:0x8000617C end:0x800061C0
@@ -1944,11 +2032,29 @@ Game/tu_80127E20.cpp:
 	.sbss       start:0x80557DF0 end:0x80557DF8
 	.sdata2     start:0x80559E80 end:0x80559E88
 
+Game/DMNR_801286C0.cpp:
+	extab       start:0x80006574 end:0x800065AC
+	extabindex  start:0x80012CFC end:0x80012D50
+	.text       start:0x8012C484 end:0x8012D45C
+	.ctors      start:0x80476668 end:0x8047666C
+
 Game/CRGN_801291A0.cpp:
 	extab       start:0x800065AC end:0x800065D4
 	extabindex  start:0x80012D50 end:0x80012D8C
 	.text       start:0x8012D45C end:0x8012DDC8
 	.ctors      start:0x8047666C end:0x80476670
+
+Game/RNBW_80129B0C.cpp:
+	extab       start:0x800065D4 end:0x800065FC
+	extabindex  start:0x80012D8C end:0x80012DC8
+	.text       start:0x8012DDC8 end:0x8012E94C
+	.ctors      start:0x80476670 end:0x80476674
+
+Game/DMTW_8012A5EC.cpp:
+	extab       start:0x800065FC end:0x80006684
+	extabindex  start:0x80012DC8 end:0x80012E94
+	.text       start:0x8012E94C end:0x801313C4
+	.ctors      start:0x80476674 end:0x80476678
 
 Game/BTBZ_8012CF5C.cpp:
 	extab       start:0x80006684 end:0x800066AC
@@ -2026,7 +2132,10 @@ Game/tu_80131D98.cpp:
 	.sbss       start:0x80557E28 end:0x80557E30
 
 regions/G4SP01/80136644/SPFR_801321DC.cpp:
-	.text       start:0x80136644 end:0x8013664C
+	extab       start:0x80006868 end:0x800068C4
+	extabindex  start:0x8001314C end:0x800131B8
+	.text       start:0x80136644 end:0x80138044
+	.ctors      start:0x804766A8 end:0x804766AC
 
 Game/CRNV_8013394C.cpp:
 	extab       start:0x800068C4 end:0x800068FC
@@ -2034,10 +2143,33 @@ Game/CRNV_8013394C.cpp:
 	.text       start:0x80138044 end:0x80138BB8
 	.ctors      start:0x804766AC end:0x804766B0
 
+Game/tu_801344C0.cpp:
+	extab       start:0x800068FC end:0x80006964
+	extabindex  start:0x8001320C end:0x80013224
+	.text       start:0x80138BB8 end:0x801393C4
+	.ctors      start:0x804766B0 end:0x804766B4
+
+Game/tu_80134C04.cpp:
+	extab       start:0x80006964 end:0x8000698C
+	extabindex  start:0x80013224 end:0x80013260
+	.text       start:0x801393C4 end:0x80139C14
+
 regions/G4SP01/80139C14/tu_80134C04.cpp:
-	extab       start:0x8000698C end:0x80006A2C
-	extabindex  start:0x80013260 end:0x80013350
-	.text       start:0x80139C14 end:0x8013F5C0
+	extab       start:0x8000698C end:0x80006A34
+	extabindex  start:0x80013260 end:0x8001335C
+	.text       start:0x80139C14 end:0x8013F7E4
+	.ctors      start:0x804766B4 end:0x804766B8
+
+Game/tu_80139BE8.cpp:
+	extab       start:0x80006A34 end:0x80006A8C
+	extabindex  start:0x8001335C end:0x800133E0
+	.text       start:0x8013F7E4 end:0x801406D0
+	.ctors      start:0x804766B8 end:0x804766BC
+
+Game/tu_8013AAD4.cpp:
+	extab       start:0x80006A8C end:0x80006ABC
+	extabindex  start:0x800133E0 end:0x80013428
+	.text       start:0x801406D0 end:0x80140F70
 
 regions/G4SP01/80140F70/tu_8013AAD4.cpp:
 	extab       start:0x80006ABC end:0x80006AC4
@@ -2050,14 +2182,15 @@ regions/G4SP01/80140F94/tu_8013AAD4.cpp:
 	.text       start:0x80140F94 end:0x80140FB8
 
 regions/G4SP01/80140FB8/tu_8013AAD4.cpp:
-	extab       start:0x80006ACC end:0x80006AD4
-	extabindex  start:0x80013440 end:0x8001344C
-	.text       start:0x80140FB8 end:0x80140FDC
+	extab       start:0x80006ACC end:0x80006B14
+	extabindex  start:0x80013440 end:0x800134AC
+	.text       start:0x80140FB8 end:0x80141698
 
 regions/G4SP01/80141698/tu_8013AAD4.cpp:
-	extab       start:0x80006B14 end:0x80006B1C
-	extabindex  start:0x800134AC end:0x800134B8
-	.text       start:0x80141698 end:0x801416BC
+	extab       start:0x80006B14 end:0x80006B5C
+	extabindex  start:0x800134AC end:0x80013518
+	.text       start:0x80141698 end:0x80142210
+	.ctors      start:0x804766BC end:0x804766C0
 
 Game/tu_8013C5C8.cpp:
 	extab       start:0x80006B5C end:0x80006C1C
@@ -2131,10 +2264,16 @@ Game/HINO_8014DCD4.cpp:
 	.text       start:0x8015391C end:0x801559A4
 	.ctors      start:0x804766EC end:0x804766F0
 
+Game/SLR1_8014FD5C.cpp:
+	extab       start:0x80006E24 end:0x80006E34
+	extabindex  start:0x80013944 end:0x8001395C
+	.text       start:0x801559A4 end:0x801591FC
+
 regions/G4SP01/801591FC/SLR1_8014FD5C.cpp:
-	extab       start:0x80006E34 end:0x80006EAC
-	extabindex  start:0x8001395C end:0x80013A10
-	.text       start:0x801591FC end:0x8015A3D4
+	extab       start:0x80006E34 end:0x80006EB4
+	extabindex  start:0x8001395C end:0x80013A1C
+	.text       start:0x801591FC end:0x8015A5F8
+	.ctors      start:0x804766F0 end:0x804766F4
 
 Game/TKTA_801549B0.cpp:
 	extab       start:0x80006EB4 end:0x80006EE4
@@ -2292,8 +2431,16 @@ Game/puku.cpp:
 	.ctors      start:0x80476750 end:0x80476754
 	.sdata2     start:0x8055B208 end:0x8055B288
 
+Game/tu_8017C01C.cpp:
+	extab       start:0x80007534 end:0x80007564
+	extabindex  start:0x80014274 end:0x800142BC
+	.text       start:0x80181C64 end:0x8018494C
+
 regions/G4SP01/8018494C/tu_8017C01C.cpp:
-	.text       start:0x8018494C end:0x80184A30
+	extab       start:0x80007564 end:0x8000756C
+	extabindex  start:0x800142BC end:0x800142C8
+	.text       start:0x8018494C end:0x80184C54
+	.ctors      start:0x80476754 end:0x80476758
 
 Game/GROK_8017EF40.cpp:
 	extab       start:0x8000756C end:0x800075AC
@@ -2331,13 +2478,21 @@ Game/wnwn.cpp:
 	.text       start:0x8018AA78 end:0x8018CE58
 	.ctors      start:0x80476768 end:0x8047676C
 
+Game/fgn2.cpp:
+	extab       start:0x80007664 end:0x8000767C
+	extabindex  start:0x8001443C end:0x80014460
+	.text       start:0x8018CE58 end:0x8018FBC0
+
 regions/G4SP01/8018FBC0/fgn2.cpp:
 	extab       start:0x8000767C end:0x800076AC
 	extabindex  start:0x80014460 end:0x800144A8
 	.text       start:0x8018FBC0 end:0x80190468
 
 regions/G4SP01/80190468/fgn2.cpp:
-	.text       start:0x80190468 end:0x80190498
+	extab       start:0x800076AC end:0x800076B4
+	extabindex  start:0x800144A8 end:0x800144B4
+	.text       start:0x80190468 end:0x801906BC
+	.ctors      start:0x8047676C end:0x80476770
 
 Game/bph2.cpp:
 	extab       start:0x800076B4 end:0x8000771C
@@ -2358,18 +2513,36 @@ Game/tu_801902C0.cpp:
 	.text       start:0x801960A4 end:0x80197E1C
 	.ctors      start:0x80476778 end:0x8047677C
 
+Game/gnon.cpp:
+	extab       start:0x80007794 end:0x80007804
+	extabindex  start:0x800145D4 end:0x80014604
+	.text       start:0x80197E1C end:0x8019BE04
+
 regions/G4SP01/8019BE04/gnon.cpp:
-	extab       start:0x80007804 end:0x8000783C
-	extabindex  start:0x80014604 end:0x80014658
-	.text       start:0x8019BE04 end:0x8019CBD4
+	extab       start:0x80007804 end:0x80007844
+	extabindex  start:0x80014604 end:0x80014664
+	.text       start:0x8019BE04 end:0x8019CE54
+	.ctors      start:0x8047677C end:0x80476780
+
+Game/tu_80197070.cpp:
+	extab       start:0x80007844 end:0x80007874
+	extabindex  start:0x80014664 end:0x800146AC
+	.text       start:0x8019CE54 end:0x801A24FC
 
 regions/G4SP01/801A24FC/tu_80197070.cpp:
 	.text       start:0x801A24FC end:0x801A2508
 
 regions/G4SP01/801A2508/tu_80197070.cpp:
-	extab       start:0x80007874 end:0x8000789C
-	extabindex  start:0x800146AC end:0x800146E8
-	.text       start:0x801A2508 end:0x801A2DF0
+	extab       start:0x80007874 end:0x800078A4
+	extabindex  start:0x800146AC end:0x800146F4
+	.text       start:0x801A2508 end:0x801A3158
+	.ctors      start:0x80476780 end:0x80476784
+
+Game/ALCE_8019D12C.cpp:
+	extab       start:0x800078A4 end:0x800078DC
+	extabindex  start:0x800146F4 end:0x80014748
+	.text       start:0x801A3158 end:0x801A44A4
+	.ctors      start:0x80476784 end:0x80476788
 
 Game/SYKY_8019E37C.cpp:
 	extab       start:0x800078DC end:0x80007934
@@ -2546,6 +2719,12 @@ Game/tu_801C0D70.cpp:
 	.text       start:0x801C6E98 end:0x801C7890
 	.ctors      start:0x804767F4 end:0x804767F8
 
+Game/SLGE_801C1768.cpp:
+	extab       start:0x80007FF4 end:0x80008048
+	extabindex  start:0x800151EC end:0x8001524C
+	.text       start:0x801C7890 end:0x801C8A6C
+	.ctors      start:0x804767F8 end:0x804767FC
+
 Game/slk2_801C26D8.cpp:
 	extab       start:0x80008048 end:0x80008118
 	extabindex  start:0x8001524C end:0x80015348
@@ -2576,6 +2755,12 @@ Game/tu_801C9AF8.cpp:
 	extabindex  start:0x80015468 end:0x800154C8
 	.text       start:0x801CFE8C end:0x801D1604
 	.ctors      start:0x8047680C end:0x80476810
+
+Game/tu_801CB270.cpp:
+	extab       start:0x80008218 end:0x80008348
+	extabindex  start:0x800154C8 end:0x80015690
+	.text       start:0x801D1604 end:0x801D4020
+	.ctors      start:0x80476810 end:0x80476814
 
 Game/tu_801CDC8C.cpp:
 	extab       start:0x80008348 end:0x800084A4
@@ -2619,6 +2804,12 @@ Game/tu_801D3CBC.cpp:
 	extabindex  start:0x800159B4 end:0x800159E4
 	.text       start:0x801DA050 end:0x801DAA90
 	.ctors      start:0x8047682C end:0x80476830
+
+Game/bogf_801D46FC.cpp:
+	extab       start:0x800085A8 end:0x800086A4
+	extabindex  start:0x800159E4 end:0x80015AC8
+	.text       start:0x801DAA90 end:0x801DD0F0
+	.ctors      start:0x80476830 end:0x80476834
 
 Game/tu_801D6CEC.cpp:
 	extab       start:0x800086A4 end:0x800086F4
@@ -2996,8 +3187,16 @@ Game/tu_802188B0.cpp:
 	.ctors      start:0x80476918 end:0x8047691C
 	.sdata2     start:0x8055D1B8 end:0x8055D1C8
 
+Game/kepo.cpp:
+	extab       start:0x8000A330 end:0x8000A338
+	extabindex  start:0x80018090 end:0x8001809C
+	.text       start:0x8021F1B0 end:0x8021F43C
+
 regions/G4SP01/8021F43C/kepo.cpp:
-	.text       start:0x8021F43C end:0x8021F44C
+	extab       start:0x8000A338 end:0x8000A394
+	extabindex  start:0x8001809C end:0x80018108
+	.text       start:0x8021F43C end:0x80220A58
+	.ctors      start:0x8047691C end:0x80476920
 
 Game/tu_8021A570.cpp:
 	extab       start:0x8000A394 end:0x8000A3AC
@@ -3058,6 +3257,12 @@ Game/ezge.cpp:
 	.text       start:0x80223754 end:0x80223C1C
 	.ctors      start:0x80476940 end:0x80476944
 	.sdata2     start:0x8055D2A8 end:0x8055D2C0
+
+Game/navi.cpp:
+	extab       start:0x8000A474 end:0x8000A4E4
+	extabindex  start:0x80018258 end:0x80018300
+	.text       start:0x80223C1C end:0x802255FC
+	.ctors      start:0x80476944 end:0x80476948
 
 Game/tu_8021F064.cpp:
 	extab       start:0x8000A4E4 end:0x8000A4FC
@@ -3141,6 +3346,12 @@ Game/tu_8022461C.cpp:
 	.text       start:0x8022ABB4 end:0x8022D560
 	.ctors      start:0x80476974 end:0x80476978
 
+Game/tu_80226FC8.cpp:
+	extab       start:0x8000A800 end:0x8000A848
+	extabindex  start:0x8001878C end:0x800187F8
+	.text       start:0x8022D560 end:0x8022FD4C
+	.ctors      start:0x80476978 end:0x8047697C
+
 Game/tu_8022979C.cpp:
 	extab       start:0x8000A848 end:0x8000A870
 	extabindex  start:0x800187F8 end:0x80018834
@@ -3196,8 +3407,16 @@ Game/tu_802684A4.cpp:
 	.text       start:0x8026EA54 end:0x802761D0
 	.ctors      start:0x80476998 end:0x8047699C
 
+Game/tu_8026FC20.cpp:
+	extab       start:0x8000BB74 end:0x8000BC04
+	extabindex  start:0x8001A370 end:0x8001A448
+	.text       start:0x802761D0 end:0x80278734
+
 regions/G4SP01/80278734/tu_8026FC20.cpp:
-	.text       start:0x80278734 end:0x80278758
+	extab       start:0x8000BC04 end:0x8000BDF4
+	extabindex  start:0x8001A448 end:0x8001A730
+	.text       start:0x80278734 end:0x80284B6C
+	.ctors      start:0x8047699C end:0x804769A0
 
 Game/tu_8027E5BC.cpp:
 	extab       start:0x8000BDF4 end:0x8000BF74
@@ -3247,6 +3466,12 @@ Game/tu_8028FBA0.cpp:
 	.text       start:0x80296150 end:0x8029BD7C
 	.ctors      start:0x804769BC end:0x804769C0
 
+Game/tu_802957CC.cpp:
+	extab       start:0x8000C214 end:0x8000C2AC
+	extabindex  start:0x8001AD60 end:0x8001AE44
+	.text       start:0x8029BD7C end:0x802A1D10
+	.ctors      start:0x804769C0 end:0x804769C4
+
 Game/tu_8029B75C.cpp:
 	extab       start:0x8000C2AC end:0x8000C2CC
 	extabindex  start:0x8001AE44 end:0x8001AE74
@@ -3284,6 +3509,12 @@ Game/tu_802A40B8.cpp:
 	extabindex  start:0x8001B090 end:0x8001B0C0
 	.text       start:0x802AA66C end:0x802AAC08
 	.ctors      start:0x804769D8 end:0x804769DC
+
+Game/tu_802A4654.cpp:
+	extab       start:0x8000C464 end:0x8000C494
+	extabindex  start:0x8001B0C0 end:0x8001B108
+	.text       start:0x802AAC08 end:0x802AD15C
+	.ctors      start:0x804769DC end:0x804769E0
 
 Game/tu_802A6A4C.cpp:
 	extab       start:0x8000C494 end:0x8000C4C4
@@ -3352,7 +3583,10 @@ Game/tu_802AC58C.cpp:
 	.bss        start:0x804EE888 end:0x804EE988
 
 regions/G4SP01/802B2FBC/tu_802AC8AC.cpp:
-	.text       start:0x802B2FBC end:0x802B309C
+	extab       start:0x8000C5C4 end:0x8000C5FC
+	extabindex  start:0x8001B2D0 end:0x8001B30C
+	.text       start:0x802B2FBC end:0x802B35C8
+	.ctors      start:0x80476A08 end:0x80476A0C
 
 Game/tu_802ACEA4.cpp:
 	extab       start:0x8000C5FC end:0x8000C624
@@ -3383,6 +3617,12 @@ Game/tu_802B0CD8.cpp:
 	extabindex  start:0x8001B3D8 end:0x8001B414
 	.text       start:0x802B73FC end:0x802B7C7C
 	.ctors      start:0x80476A1C end:0x80476A20
+
+Game/tu_802B1558.cpp:
+	extab       start:0x8000C6AC end:0x8000C6D4
+	extabindex  start:0x8001B414 end:0x8001B450
+	.text       start:0x802B7C7C end:0x802B8AAC
+	.ctors      start:0x80476A20 end:0x80476A24
 
 Game/tu_802B214C.cpp:
 	extab       start:0x8000C6D4 end:0x8000C70C
@@ -3541,6 +3781,12 @@ Game/tu_802C9944.cpp:
 	.text       start:0x802D02A4 end:0x802D0BE4
 	.ctors      start:0x80476A80 end:0x80476A84
 
+Game/tu_802CA284.cpp:
+	extab       start:0x8000CB3C end:0x8000CB64
+	extabindex  start:0x8001BAD4 end:0x8001BB10
+	.text       start:0x802D0BE4 end:0x802D1B24
+	.ctors      start:0x80476A84 end:0x80476A88
+
 Game/onof.cpp:
 	extab       start:0x8000CB64 end:0x8000CB94
 	extabindex  start:0x8001BB10 end:0x8001BB58
@@ -3564,6 +3810,12 @@ Game/tu_802CDD3C.cpp:
 	extabindex  start:0x8001BBB8 end:0x8001BBF4
 	.text       start:0x802D469C end:0x802D54C0
 	.ctors      start:0x80476A94 end:0x80476A98
+
+Game/tu_802CEB60.cpp:
+	extab       start:0x8000CBFC end:0x8000CC4C
+	extabindex  start:0x8001BBF4 end:0x8001BC6C
+	.text       start:0x802D54C0 end:0x802D674C
+	.ctors      start:0x80476A98 end:0x80476A9C
 
 Game/tu_802CFDCC.cpp:
 	extab       start:0x8000CC4C end:0x8000CC6C
@@ -3595,10 +3847,16 @@ Game/tu_802D3184.cpp:
 	.text       start:0x802D9B04 end:0x802DA338
 	.ctors      start:0x80476AAC end:0x80476AB0
 
+Game/tu_802D39B8.cpp:
+	extab       start:0x8000CD4C end:0x8000CD74
+	extabindex  start:0x8001BDEC end:0x8001BE28
+	.text       start:0x802DA338 end:0x802DD984
+
 regions/G4SP01/802DD984/tu_802D39B8.cpp:
-	extab       start:0x8000CD74 end:0x8000CE5C
-	extabindex  start:0x8001BE28 end:0x8001BF84
-	.text       start:0x802DD984 end:0x802E5ED8
+	extab       start:0x8000CD74 end:0x8000CE64
+	extabindex  start:0x8001BE28 end:0x8001BF90
+	.text       start:0x802DD984 end:0x802E6504
+	.ctors      start:0x80476AB0 end:0x80476AB4
 
 Game/yasi.cpp:
 	extab       start:0x8000CE64 end:0x8000CE9C
@@ -3722,6 +3980,12 @@ Game/glbs.cpp:
 	.text       start:0x802F01B8 end:0x802F04D4
 	.ctors      start:0x80476B00 end:0x80476B04
 
+Game/endm.cpp:
+	extab       start:0x8000D14C end:0x8000D184
+	extabindex  start:0x8001C3A4 end:0x8001C3F8
+	.text       start:0x802F04D4 end:0x802F2454
+	.ctors      start:0x80476B04 end:0x80476B08
+
 Game/tkra.cpp:
 	extab       start:0x8000D184 end:0x8000D1B4
 	extabindex  start:0x8001C3F8 end:0x8001C440
@@ -3752,6 +4016,12 @@ Game/stpn.cpp:
 	.text       start:0x802F4378 end:0x802F4770
 	.ctors      start:0x80476B18 end:0x80476B1C
 
+Game/gnef.cpp:
+	extab       start:0x8000D234 end:0x8000D26C
+	extabindex  start:0x8001C4E8 end:0x8001C53C
+	.text       start:0x802F4770 end:0x802F5FBC
+	.ctors      start:0x80476B1C end:0x80476B20
+
 Game/chsw.cpp:
 	extab       start:0x8000D26C end:0x8000D28C
 	extabindex  start:0x8001C53C end:0x8001C56C
@@ -3775,6 +4045,12 @@ Game/foev.cpp:
 	extabindex  start:0x8001C5C0 end:0x8001C5F0
 	.text       start:0x802F6AD8 end:0x802F7698
 	.ctors      start:0x80476B2C end:0x80476B30
+
+Game/swdl.cpp:
+	extab       start:0x8000D2E4 end:0x8000D314
+	extabindex  start:0x8001C5F0 end:0x8001C620
+	.text       start:0x802F7698 end:0x802F8C90
+	.ctors      start:0x80476B30 end:0x80476B34
 
 Game/tfl2.cpp:
 	extab       start:0x8000D314 end:0x8000D33C
@@ -3824,6 +4100,12 @@ Game/tu_803006E8.cpp:
 	.text       start:0x80307BAC end:0x80309194
 	.ctors      start:0x80476B50 end:0x80476B54
 
+Game/tu_80301CD0.cpp:
+	extab       start:0x8000D544 end:0x8000D62C
+	extabindex  start:0x8001C938 end:0x8001CA94
+	.text       start:0x80309194 end:0x80310FF4
+	.ctors      start:0x80476B54 end:0x80476B58
+
 Game/tu_803099FC.cpp:
 	extab       start:0x8000D62C end:0x8000D65C
 	extabindex  start:0x8001CA94 end:0x8001CADC
@@ -3866,6 +4148,12 @@ Game/tu_8031179C.cpp:
 	extabindex  start:0x8001CD1C end:0x8001CD64
 	.text       start:0x80318D94 end:0x80319C60
 	.ctors      start:0x80476B70 end:0x80476B74
+
+Game/tu_80312668.cpp:
+	extab       start:0x8000D80C end:0x8000D83C
+	extabindex  start:0x8001CD64 end:0x8001CDAC
+	.text       start:0x80319C60 end:0x8031B408
+	.ctors      start:0x80476B74 end:0x80476B78
 
 Game/twtg.cpp:
 	extab       start:0x8000D83C end:0x8000D8E0
@@ -3921,6 +4209,12 @@ Game/tu_8031FD60.cpp:
 	.text       start:0x80327548 end:0x80327B5C
 	.ctors      start:0x80476B98 end:0x80476B9C
 
+Game/tu_80320374.cpp:
+	extab       start:0x8000DA94 end:0x8000DAF4
+	extabindex  start:0x8001D0C4 end:0x8001D154
+	.text       start:0x80327B5C end:0x8032B1E4
+	.ctors      start:0x80476B9C end:0x80476BA0
+
 Game/tu_803239A0.cpp:
 	extab       start:0x8000DAF4 end:0x8000DB24
 	extabindex  start:0x8001D154 end:0x8001D19C
@@ -3959,6 +4253,12 @@ Game/tu_80328D6C.cpp:
 	extabindex  start:0x8001D2B0 end:0x8001D2E0
 	.text       start:0x803305B0 end:0x80330CAC
 	.ctors      start:0x80476BB4 end:0x80476BB8
+
+Game/gnld.cpp:
+	extab       start:0x8000DBFC end:0x8000DC2C
+	extabindex  start:0x8001D2E0 end:0x8001D328
+	.text       start:0x80330CAC end:0x803323C4
+	.ctors      start:0x80476BB8 end:0x80476BBC
 
 Game/rupy.cpp:
 	extab       start:0x8000DC2C end:0x8000DC8C
@@ -4074,6 +4374,12 @@ Game/tu_80340EC8.cpp:
 	extabindex  start:0x8001D868 end:0x8001D8A4
 	.text       start:0x8034870C end:0x803494F4
 	.ctors      start:0x80476C00 end:0x80476C04
+
+Game/tu_80341CB0.cpp:
+	extab       start:0x8000DFD4 end:0x8000E014
+	extabindex  start:0x8001D8A4 end:0x8001D904
+	.text       start:0x803494F4 end:0x8034B2B4
+	.ctors      start:0x80476C04 end:0x80476C08
 
 Game/tu_80343A70.cpp:
 	extab       start:0x8000E014 end:0x8000E044
@@ -4211,10 +4517,16 @@ Game/tu_80357DE8.cpp:
 	.text       start:0x8035F62C end:0x8035FCA4
 	.ctors      start:0x80476C5C end:0x80476C60
 
+Game/tu_80379F84.cpp:
+	extab       start:0x8000E3CC end:0x8000E3D4
+	extabindex  start:0x8001DE98 end:0x8001DEA4
+	.text       start:0x8035FCA4 end:0x803602A0
+
 regions/G4SP01/803602A0/tu_80379F84.cpp:
-	extab       start:0x8000E3D4 end:0x8000E454
-	extabindex  start:0x8001DEA4 end:0x8001DF04
-	.text       start:0x803602A0 end:0x803607C0
+	extab       start:0x8000E3D4 end:0x8000E45C
+	extabindex  start:0x8001DEA4 end:0x8001DF10
+	.text       start:0x803602A0 end:0x803609E4
+	.ctors      start:0x80476C60 end:0x80476C64
 
 Game/tu_8037ACC4.cpp:
 	extab       start:0x8000E45C end:0x8000E4E4
@@ -4233,6 +4545,12 @@ Game/tu_8037D784.cpp:
 	extabindex  start:0x8001E000 end:0x8001E030
 	.text       start:0x803634A4 end:0x80363C88
 	.ctors      start:0x80476C6C end:0x80476C70
+
+Game/tu_8037e54c.cpp:
+	extab       start:0x8000E560 end:0x8000E748
+	extabindex  start:0x8001E030 end:0x8001E2AC
+	.text       start:0x80363C88 end:0x8037D284
+	.ctors      start:0x80476C70 end:0x80476C74
 
 Game/bery.cpp:
 	extab       start:0x8000E748 end:0x8000E778
@@ -4253,22 +4571,74 @@ Game/tu_8039003C.cpp:
 	.text       start:0x8037F44C end:0x8037FC28
 	.ctors      start:0x80476C7C end:0x80476C80
 
+Game/tu_80390818.cpp:
+	extab       start:0x8000E7F8 end:0x8000E8D8
+	extabindex  start:0x8001E384 end:0x8001E3E4
+	.text       start:0x8037FC28 end:0x80381298
+	.ctors      start:0x80476C80 end:0x80476C84
+
+Game/scre.cpp:
+	extab       start:0x8000E8D8 end:0x8000E920
+	extabindex  start:0x8001E3E4 end:0x8001E450
+	.text       start:0x80381298 end:0x803838AC
+	.ctors      start:0x80476C84 end:0x80476C88
+
 Game/talk.cpp:
 	extab       start:0x8000E920 end:0x8000E938
 	extabindex  start:0x8001E450 end:0x8001E474
 	.text       start:0x803838AC end:0x80383C40
 	.ctors      start:0x80476C88 end:0x80476C8C
 
+Game/tu_803944c8.cpp:
+	extab       start:0x8000E938 end:0x8000EBB4
+	extabindex  start:0x8001E474 end:0x8001E5DC
+	.text       start:0x80383C40 end:0x80394178
+
 regions/G4SP01/80394178/tu_803944c8.cpp:
-	.text       start:0x80394178 end:0x8039419C
+	extab       start:0x8000EBB4 end:0x8000EBBC
+	extabindex  start:0x8001E5DC end:0x8001E5E8
+	.text       start:0x80394178 end:0x80396C88
 
 regions/G4SP01/80396C88/tu_803944c8.cpp:
-	extab       start:0x8000EBBC end:0x8000EBEC
-	extabindex  start:0x8001E5E8 end:0x8001E630
-	.text       start:0x80396C88 end:0x80397C44
+	extab       start:0x8000EBBC end:0x8000EBF4
+	extabindex  start:0x8001E5E8 end:0x8001E63C
+	.text       start:0x80396C88 end:0x80397E68
+	.ctors      start:0x80476C8C end:0x80476C90
+
+Game/tu_803A3484.cpp:
+	extab       start:0x8000EBF4 end:0x8000EC84
+	extabindex  start:0x8001E63C end:0x8001E684
+	.text       start:0x80397E68 end:0x8039B058
+	.ctors      start:0x80476C90 end:0x80476C94
+
+Game/tu_803a60e4.cpp:
+	extab       start:0x8000EC8C end:0x8000ECE4
+	extabindex  start:0x8001E690 end:0x8001E6FC
+	.text       start:0x8039B1F4 end:0x8039E19C
+	.ctors      start:0x80476C94 end:0x80476C98
+
+Game/tu_803a85e4.cpp:
+	extab       start:0x8000ECE4 end:0x8000ED34
+	extabindex  start:0x8001E6FC end:0x8001E744
+	.text       start:0x8039E19C end:0x8039E9B4
+	.ctors      start:0x80476C98 end:0x80476C9C
+
+Game/tu_803a8dfc.cpp:
+	extab       start:0x8000ED34 end:0x8000EF3C
+	extabindex  start:0x8001E744 end:0x8001E948
+	.text       start:0x8039E9B4 end:0x803AD818
 
 regions/G4SP01/803AD818/tu_803a8dfc.cpp:
-	.text       start:0x803AD818 end:0x803AD830
+	extab       start:0x8000EF3C end:0x8000EF44
+	extabindex  start:0x8001E948 end:0x8001E954
+	.text       start:0x803AD818 end:0x803ADA54
+	.ctors      start:0x80476C9C end:0x80476CA0
+
+Game/tu_803B7DCC.cpp:
+	extab       start:0x8000EF44 end:0x8000EFAC
+	extabindex  start:0x8001E954 end:0x8001E9A8
+	.text       start:0x803ADA54 end:0x803AE5F8
+	.ctors      start:0x80476CA0 end:0x80476CA4
 
 Game/tlk2.cpp:
 	extab       start:0x8000EFAC end:0x8000EFC4
@@ -4288,6 +4658,24 @@ Game/tu_803b9940.cpp:
 	.text       start:0x803AF5C8 end:0x803B0980
 	.ctors      start:0x80476CAC end:0x80476CB0
 
+Game/tu_803BACF8.cpp:
+	extab       start:0x8000F074 end:0x8000F094
+	extabindex  start:0x8001EAD4 end:0x8001EB04
+	.text       start:0x803B0980 end:0x803B2450
+	.ctors      start:0x80476CB0 end:0x80476CB4
+
+Game/tu_803BC6F0.cpp:
+	extab       start:0x8000F094 end:0x8000F2C4
+	extabindex  start:0x8001EB04 end:0x8001EE04
+	.text       start:0x803B2450 end:0x803C8DAC
+	.ctors      start:0x80476CB4 end:0x80476CB8
+
+Game/tu_803d2c34.cpp:
+	extab       start:0x8000F2C4 end:0x8000F3DC
+	extabindex  start:0x8001EE04 end:0x8001EF78
+	.text       start:0x803C8DAC end:0x803CC610
+	.ctors      start:0x80476CB8 end:0x80476CBC
+
 Game/bfin.cpp:
 	extab       start:0x8000F3DC end:0x8000F424
 	extabindex  start:0x8001EF78 end:0x8001EFE4
@@ -4296,11 +4684,53 @@ Game/bfin.cpp:
 	.data       start:0x804CBF28 end:0x804CBFD0
 	.sdata2     start:0x805603B8 end:0x805603C8
 
+Game/tu_803D7098.cpp:
+	extab       start:0x8000F424 end:0x8000F4B4
+	extabindex  start:0x8001EFE4 end:0x8001F05C
+	.text       start:0x803CD274 end:0x803CFB70
+	.ctors      start:0x80476CC0 end:0x80476CC4
+
+Game/tngl.cpp:
+	extab       start:0x8000F4B4 end:0x8000F4DC
+	extabindex  start:0x8001F05C end:0x8001F098
+	.text       start:0x803CFB70 end:0x803D0934
+	.ctors      start:0x80476CC4 end:0x80476CC8
+
 Game/tu_803DA6B4.cpp:
 	extab       start:0x8000F4DC end:0x8000F50C
 	extabindex  start:0x8001F098 end:0x8001F0C8
 	.text       start:0x803D0934 end:0x803D0EBC
 	.ctors      start:0x80476CC8 end:0x80476CCC
+
+Game/tu_803DAC3C.cpp:
+	extab       start:0x8000F514 end:0x8000F5E4
+	extabindex  start:0x8001F0D4 end:0x8001F194
+	.text       start:0x803D1210 end:0x803D825C
+	.ctors      start:0x80476CCC end:0x80476CD0
+
+Game/tu_803E1668.cpp:
+	extab       start:0x8000F5E4 end:0x8000F794
+	extabindex  start:0x8001F194 end:0x8001F32C
+	.text       start:0x803D825C end:0x803E7880
+	.ctors      start:0x80476CD0 end:0x80476CD4
+
+Game/tu_803F0A54.cpp:
+	extab       start:0x8000F794 end:0x8000F92C
+	extabindex  start:0x8001F32C end:0x8001F4A0
+	.text       start:0x803E7880 end:0x803F6230
+	.ctors      start:0x80476CD4 end:0x80476CD8
+
+Game/tu_803ff2c4.cpp:
+	extab       start:0x8000F93C end:0x8000F9EC
+	extabindex  start:0x8001F4B8 end:0x8001F500
+	.text       start:0x803F6750 end:0x803F80B8
+	.ctors      start:0x80476CD8 end:0x80476CDC
+
+Game/tu_80400DC4.cpp:
+	extab       start:0x8000F9EC end:0x8000FA74
+	extabindex  start:0x8001F500 end:0x8001F530
+	.text       start:0x803F80B8 end:0x803F8BA4
+	.ctors      start:0x80476CDC end:0x80476CE0
 
 Game/tu_80401848.cpp:
 	extab       start:0x8000FA74 end:0x8000FAE4
@@ -4308,11 +4738,55 @@ Game/tu_80401848.cpp:
 	.text       start:0x803F8BA4 end:0x803F972C
 	.ctors      start:0x80476CE0 end:0x80476CE4
 
+Game/tu_804023D0.cpp:
+	extab       start:0x8000FAE4 end:0x8000FB3C
+	extabindex  start:0x8001F5D8 end:0x8001F65C
+	.text       start:0x803F972C end:0x803FA570
+
 regions/G4SP01/803FA570/tu_804023D0.cpp:
-	.text       start:0x803FA570 end:0x803FA598
+	extab       start:0x8000FB3C end:0x8000FB9C
+	extabindex  start:0x8001F65C end:0x8001F6EC
+	.text       start:0x803FA570 end:0x803FA968
+
+Game/tu_80403414.cpp:
+	extab       start:0x8000FB9C end:0x8000FBB4
+	extabindex  start:0x8001F6EC end:0x8001F710
+	.text       start:0x803FA968 end:0x803FB2F0
+	.ctors      start:0x80476CE4 end:0x80476CE8
+
+Game/tu_80403d84.cpp:
+	extab       start:0x8000FBB4 end:0x8000FDB4
+	extabindex  start:0x8001F710 end:0x8001F950
+	.text       start:0x803FB2F0 end:0x8040C50C
+	.ctors      start:0x80476CE8 end:0x80476CEC
+
+Game/tu_80414f6c.cpp:
+	extab       start:0x8000FDB4 end:0x8000FE0C
+	extabindex  start:0x8001F950 end:0x8001F9BC
+	.text       start:0x8040C50C end:0x80410184
+	.ctors      start:0x80476CEC end:0x80476CF0
+
+Game/tu_80418B64.cpp:
+	extab       start:0x8000FE0C end:0x8000FF24
+	extabindex  start:0x8001F9BC end:0x8001FAD0
+	.text       start:0x80410184 end:0x80418C7C
+	.ctors      start:0x80476CF0 end:0x80476CF4
+
+Game/tu_8042165C.cpp:
+	extab       start:0x8000FF24 end:0x8001001C
+	extabindex  start:0x8001FAD0 end:0x8001FBB4
+	.text       start:0x80418C7C end:0x8041F34C
+	.ctors      start:0x80476CF4 end:0x80476CF8
+
+Game/tu_80427d2c.cpp:
+	extab       start:0x8001001C end:0x800100BC
+	extabindex  start:0x8001FBB4 end:0x8001FC5C
+	.text       start:0x8041F34C end:0x8041F8F8
 
 regions/G4SP01/8041F8F8/tu_80427d2c.cpp:
-	.text       start:0x8041F8F8 end:0x8041F908
+	extab       start:0x800100BC end:0x800100C4
+	extabindex  start:0x8001FC5C end:0x8001FC68
+	.text       start:0x8041F8F8 end:0x8041FA1C
 
 regions/G4SP01/8041FA1C/tu_80427d2c.cpp:
 	extab       start:0x800100C4 end:0x800100CC
@@ -4325,12 +4799,57 @@ regions/G4SP01/8041FA40/tu_80427d2c.cpp:
 	.text       start:0x8041FA40 end:0x80425DEC
 
 regions/G4SP01/80425DEC/tu_80427d2c.cpp:
-	.text       start:0x80425DEC end:0x80425DF4
+	extab       start:0x80010484 end:0x800104D4
+	extabindex  start:0x80020208 end:0x80020280
+	.text       start:0x80425DEC end:0x80426180
+	.ctors      start:0x80476CF8 end:0x80476CFC
+
+Game/tu_8042e964.cpp:
+	extab       start:0x800104D4 end:0x800105AC
+	extabindex  start:0x80020280 end:0x80020370
+	.text       start:0x80426180 end:0x80429DD4
+	.ctors      start:0x80476CFC end:0x80476D00
+
+Game/tu_80432638.cpp:
+	extab       start:0x800105AC end:0x80010614
+	extabindex  start:0x80020370 end:0x800203C4
+	.text       start:0x80429DD4 end:0x8042BB0C
+	.ctors      start:0x80476D00 end:0x80476D04
+
+Game/tu_80434370.cpp:
+	extab       start:0x80010614 end:0x8001067C
+	extabindex  start:0x800203C4 end:0x80020448
+	.text       start:0x8042BB0C end:0x8042F744
+	.ctors      start:0x80476D04 end:0x80476D08
+
+Game/tu_80437C10.cpp:
+	extab       start:0x8001067C end:0x8001069C
+	extabindex  start:0x80020448 end:0x80020478
+	.text       start:0x8042F744 end:0x80430074
+	.ctors      start:0x80476D08 end:0x80476D0C
+
+Game/limt.cpp:
+	extab       start:0x8001069C end:0x800106BC
+	extabindex  start:0x80020478 end:0x800204A8
+	.text       start:0x80430074 end:0x8043079C
+	.ctors      start:0x80476D0C end:0x80476D10
+
+Game/tu_80438C68.cpp:
+	extab       start:0x800106BC end:0x8001070C
+	extabindex  start:0x800204A8 end:0x800204F0
+	.text       start:0x8043079C end:0x80431C1C
+	.ctors      start:0x80476D10 end:0x80476D14
+
+Game/tu_8043A0E8.cpp:
+	extab       start:0x8001070C end:0x800107B4
+	extabindex  start:0x800204F0 end:0x800205EC
+	.text       start:0x80431C1C end:0x8043568C
 
 regions/G4SP01/8043568C/tu_8043A0E8.cpp:
-	extab       start:0x800107B4 end:0x80010A3C
-	extabindex  start:0x800205EC end:0x80020670
-	.text       start:0x8043568C end:0x80438494
+	extab       start:0x800107B4 end:0x80010A44
+	extabindex  start:0x800205EC end:0x8002067C
+	.text       start:0x8043568C end:0x8043873C
+	.ctors      start:0x80476D14 end:0x80476D18
 
 Game/tu_80440BF4.cpp:
 	extab       start:0x80010A44 end:0x80010A9C
@@ -4343,6 +4862,12 @@ Game/tu_80441318.cpp:
 	extabindex  start:0x800206E8 end:0x80020730
 	.text       start:0x80438E60 end:0x80439564
 	.ctors      start:0x80476D1C end:0x80476D20
+
+Game/tu_80441A1C.cpp:
+	extab       start:0x80010ACC end:0x80010B0C
+	extabindex  start:0x80020730 end:0x80020778
+	.text       start:0x80439564 end:0x8043A3B4
+	.ctors      start:0x80476D20 end:0x80476D24
 
 Game/tu_80442810.cpp:
 	extab       start:0x80010B0C end:0x80010B2C
@@ -4362,57 +4887,187 @@ Game/tu_804432DC.cpp:
 	.text       start:0x8043AE80 end:0x8043B6B0
 	.ctors      start:0x80476D2C end:0x80476D30
 
+Game/tu_80443B0C.cpp:
+	extab       start:0x80010B94 end:0x80010BFC
+	extabindex  start:0x8002082C end:0x800208B0
+	.text       start:0x8043B6B0 end:0x8043D25C
+	.ctors      start:0x80476D30 end:0x80476D34
+
+Game/tu_804455E0.cpp:
+	extab       start:0x80010BFC end:0x80010C04
+	extabindex  start:0x800208B0 end:0x800208BC
+	.text       start:0x8043D25C end:0x8043D958
+
 regions/G4SP01/8043D958/tu_804455E0.cpp:
-	extab       start:0x80010C04 end:0x80010C0C
-	extabindex  start:0x800208BC end:0x800208C8
-	.text       start:0x8043D958 end:0x8043D9A0
+	extab       start:0x80010C04 end:0x80010C3C
+	extabindex  start:0x800208BC end:0x800208F8
+	.text       start:0x8043D958 end:0x8043E234
+	.ctors      start:0x80476D34 end:0x80476D38
+
+Game/tu_804465B8.cpp:
+	extab       start:0x80010C3C end:0x80010C44
+	extabindex  start:0x800208F8 end:0x80020904
+	.text       start:0x8043E234 end:0x8043E9E4
 
 regions/G4SP01/8043E9E4/tu_804465B8.cpp:
-	extab       start:0x80010C44 end:0x80010C4C
-	extabindex  start:0x80020904 end:0x80020910
-	.text       start:0x8043E9E4 end:0x8043EA2C
+	extab       start:0x80010C44 end:0x80010C7C
+	extabindex  start:0x80020904 end:0x80020940
+	.text       start:0x8043E9E4 end:0x8043F294
+	.ctors      start:0x80476D38 end:0x80476D3C
+
+Game/tu_80447618.cpp:
+	extab       start:0x80010C7C end:0x80010C84
+	extabindex  start:0x80020940 end:0x8002094C
+	.text       start:0x8043F294 end:0x8043F5D4
 
 regions/G4SP01/8043F5D4/tu_80447618.cpp:
-	extab       start:0x80010C84 end:0x80010C8C
-	extabindex  start:0x8002094C end:0x80020958
-	.text       start:0x8043F5D4 end:0x8043F61C
+	extab       start:0x80010C84 end:0x80010CBC
+	extabindex  start:0x8002094C end:0x80020988
+	.text       start:0x8043F5D4 end:0x8043FC28
+	.ctors      start:0x80476D3C end:0x80476D40
+
+Game/tu_80447FAC.cpp:
+	extab       start:0x80010CBC end:0x80010CC4
+	extabindex  start:0x80020988 end:0x80020994
+	.text       start:0x8043FC28 end:0x8043FF68
 
 regions/G4SP01/8043FF68/tu_80447FAC.cpp:
-	extab       start:0x80010CC4 end:0x80010CCC
-	extabindex  start:0x80020994 end:0x800209A0
-	.text       start:0x8043FF68 end:0x8043FFB0
+	extab       start:0x80010CC4 end:0x80010CFC
+	extabindex  start:0x80020994 end:0x800209D0
+	.text       start:0x8043FF68 end:0x804405BC
+	.ctors      start:0x80476D40 end:0x80476D44
+
+Game/tu_80448940.cpp:
+	extab       start:0x80010CFC end:0x80010D04
+	extabindex  start:0x800209D0 end:0x800209DC
+	.text       start:0x804405BC end:0x80440CEC
 
 regions/G4SP01/80440CEC/tu_80448940.cpp:
-	extab       start:0x80010D04 end:0x80010D0C
-	extabindex  start:0x800209DC end:0x800209E8
-	.text       start:0x80440CEC end:0x80440D34
+	extab       start:0x80010D04 end:0x80010D3C
+	extabindex  start:0x800209DC end:0x80020A18
+	.text       start:0x80440CEC end:0x80441608
+	.ctors      start:0x80476D44 end:0x80476D48
+
+Game/tu_8044998C.cpp:
+	extab       start:0x80010D3C end:0x80010D44
+	extabindex  start:0x80020A18 end:0x80020A24
+	.text       start:0x80441608 end:0x80441CA0
 
 regions/G4SP01/80441CA0/tu_8044998C.cpp:
-	extab       start:0x80010D44 end:0x80010D4C
-	extabindex  start:0x80020A24 end:0x80020A30
-	.text       start:0x80441CA0 end:0x80441CE8
+	extab       start:0x80010D44 end:0x80010D7C
+	extabindex  start:0x80020A24 end:0x80020A60
+	.text       start:0x80441CA0 end:0x804424A4
+	.ctors      start:0x80476D48 end:0x80476D4C
+
+Game/tu_8044A828.cpp:
+	extab       start:0x80010D7C end:0x80010D84
+	extabindex  start:0x80020A60 end:0x80020A6C
+	.text       start:0x804424A4 end:0x80442C0C
 
 regions/G4SP01/80442C0C/tu_8044A828.cpp:
-	extab       start:0x80010D84 end:0x80010D8C
-	extabindex  start:0x80020A6C end:0x80020A78
-	.text       start:0x80442C0C end:0x80442C54
+	extab       start:0x80010D84 end:0x80010DBC
+	extabindex  start:0x80020A6C end:0x80020AA8
+	.text       start:0x80442C0C end:0x80443488
+	.ctors      start:0x80476D4C end:0x80476D50
+
+Game/tu_8044B80C.cpp:
+	extab       start:0x80010DBC end:0x80010DF4
+	extabindex  start:0x80020AA8 end:0x80020AE4
+	.text       start:0x80443488 end:0x80443E58
+	.ctors      start:0x80476D50 end:0x80476D54
+
+Game/tu_8044C028.cpp:
+	extab       start:0x80010DF4 end:0x80010E3C
+	extabindex  start:0x80020AE4 end:0x80020B20
+	.text       start:0x80443E58 end:0x80444670
+	.ctors      start:0x80476D54 end:0x80476D58
+
+Game/tu_8044C7F0.cpp:
+	extab       start:0x80010E3C end:0x80010E4C
+	extabindex  start:0x80020B20 end:0x80020B38
+	.text       start:0x80444670 end:0x80444980
 
 regions/G4SP01/80444980/tu_8044C7F0.cpp:
-	.text       start:0x80444980 end:0x80444988
+	extab       start:0x80010E4C end:0x80010E54
+	extabindex  start:0x80020B38 end:0x80020B44
+	.text       start:0x80444980 end:0x80445110
 
 regions/G4SP01/80445110/tu_8044C7F0.cpp:
-	.text       start:0x80445110 end:0x80445118
+	extab       start:0x80010E54 end:0x80010E6C
+	extabindex  start:0x80020B44 end:0x80020B68
+	.text       start:0x80445110 end:0x8044A24C
 
 regions/G4SP01/8044A24C/tu_8044C7F0.cpp:
-	extab       start:0x80010E6C end:0x80010EAC
-	extabindex  start:0x80020B68 end:0x80020BB0
-	.text       start:0x8044A24C end:0x8044B868
+	extab       start:0x80010E6C end:0x80010EB4
+	extabindex  start:0x80020B68 end:0x80020BBC
+	.text       start:0x8044A24C end:0x8044BA8C
+	.ctors      start:0x80476D58 end:0x80476D5C
+
+Game/tu_80453AF8.cpp:
+	extab       start:0x80010EB4 end:0x80010EF4
+	extabindex  start:0x80020BBC end:0x80020C04
+	.text       start:0x8044BA8C end:0x8044D5A0
+	.ctors      start:0x80476D5C end:0x80476D60
+
+Game/tu_80455930.cpp:
+	extab       start:0x80010EF4 end:0x80010F2C
+	extabindex  start:0x80020C04 end:0x80020C40
+	.text       start:0x8044D5A0 end:0x8044DC38
+	.ctors      start:0x80476D60 end:0x80476D64
 
 Game/tu_80358460.cpp:
 	extab       start:0x80010F2C end:0x80010F94
 	extabindex  start:0x80020C40 end:0x80020CDC
 	.text       start:0x8044DC38 end:0x80450DC8
 	.ctors      start:0x80476D64 end:0x80476D68
+
+Game/tu_8035B5F0.cpp:
+	extab       start:0x80010F94 end:0x80010FF4
+	extabindex  start:0x80020CDC end:0x80020D6C
+	.text       start:0x80450DC8 end:0x804522AC
+	.ctors      start:0x80476D68 end:0x80476D6C
+
+Game/tu_8035C940.cpp:
+	extab       start:0x80010FF4 end:0x80011064
+	extabindex  start:0x80020D6C end:0x80020E14
+	.text       start:0x804522AC end:0x80453A5C
+	.ctors      start:0x80476D6C end:0x80476D70
+
+Game/tu_8035DED8.cpp:
+	extab       start:0x80011064 end:0x800110B4
+	extabindex  start:0x80020E14 end:0x80020E8C
+	.text       start:0x80453A5C end:0x804544D0
+	.ctors      start:0x80476D70 end:0x80476D74
+
+Game/tu_8035E8CC.cpp:
+	extab       start:0x800110B4 end:0x80011114
+	extabindex  start:0x80020E8C end:0x80020F1C
+	.text       start:0x804544D0 end:0x8045510C
+	.ctors      start:0x80476D74 end:0x80476D78
+
+Game/tu_8035F360.cpp:
+	extab       start:0x80011114 end:0x8001118C
+	extabindex  start:0x80020F1C end:0x80020FD0
+	.text       start:0x8045510C end:0x80458430
+	.ctors      start:0x80476D78 end:0x80476D7C
+
+Game/tu_80362634.cpp:
+	extab       start:0x8001118C end:0x80011244
+	extabindex  start:0x80020FD0 end:0x800210E4
+	.text       start:0x80458430 end:0x8045D568
+	.ctors      start:0x80476D7C end:0x80476D80
+
+Game/tu_8036766C.cpp:
+	extab       start:0x80011244 end:0x8001126C
+	extabindex  start:0x800210E4 end:0x80021120
+	.text       start:0x8045D568 end:0x8045E22C
+	.ctors      start:0x80476D80 end:0x80476D84
+
+Game/tu_80368198.cpp:
+	extab       start:0x8001126C end:0x8001132C
+	extabindex  start:0x80021120 end:0x800211EC
+	.text       start:0x8045E22C end:0x80463008
+	.ctors      start:0x80476D84 end:0x80476D88
 
 Game/tu_8036CB5C.cpp:
 	extab       start:0x8001132C end:0x8001135C
@@ -4432,6 +5087,12 @@ Game/tu_8036DD6C.cpp:
 	extabindex  start:0x80021264 end:0x80021294
 	.text       start:0x80464218 end:0x804649F0
 	.ctors      start:0x80476D90 end:0x80476D94
+
+Game/tu_8036E544.cpp:
+	extab       start:0x8001139C end:0x800113C4
+	extabindex  start:0x80021294 end:0x800212D0
+	.text       start:0x804649F0 end:0x8046604C
+	.ctors      start:0x80476D94 end:0x80476D98
 
 Game/tu_8036FB60.cpp:
 	extab       start:0x800113C4 end:0x80011484
@@ -4513,6 +5174,12 @@ Game/tu_80379078.cpp:
 	extabindex  start:0x8002166C end:0x800216A8
 	.text       start:0x8046F564 end:0x8046FD5C
 	.ctors      start:0x80476DC8 end:0x80476DCC
+
+Game/tu_80379870.cpp:
+	extab       start:0x80011654 end:0x8001167C
+	extabindex  start:0x800216A8 end:0x800216E4
+	.text       start:0x8046FD5C end:0x80470470
+	.ctors      start:0x80476DCC end:0x80476DD0
 
 Game/tu_80455CA4.cpp:
 	extab       start:0x8001167C end:0x800116D8

@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include <math.h>
 #include "Game/ItemBase.h"
@@ -27,7 +28,7 @@ extern "C" void Actor_PlaySound(void* a, s32 b, s32 c);
 extern "C" u16 getMapCellType(s32 a, s32 b);
 extern "C" u16 getMapTileId(s32 a, s32 b);
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_802D79E8(void* mgr, u32 room, s32 b, f32 x, f32 y);
+extern "C" void AreaManager_ShakeRoom(void* mgr, u32 room, s32 b, f32 x, f32 y);
 extern "C" void fn_80134DE4(void* game, s32 a, s32 b);
 extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
@@ -301,7 +302,7 @@ struct HBMBRandom {
 };
 
 struct HBMBGame {
-    u8 pad00[0xb4];
+    u8 pad00[GAME_RNG_SEED];
     HBMBRandom mRandom;
 
     f32 getRandom() {
@@ -1158,7 +1159,7 @@ extern "C" void fn_8014D330(u8* bomb) {
     *(f32*)(bomb + 0x40) = zero;
     *(f32*)(bomb + 0x3c) = zero;
     *(s32*)(bomb + 0xb0) = 0;
-    fn_802D79E8(GetAreaManager(), *(u32*)(bomb + 4), 0, lbl_8053D1A4, lbl_8053D128);
+    AreaManager_ShakeRoom(GetAreaManager(), *(u32*)(bomb + 4), 0, lbl_8053D1A4, lbl_8053D128);
     fn_80134DE4(lbl_8053AAF8, 1, 0);
     *(u16*)(bomb + 0x94) = 1;
     if (*(u32*)(bomb + 0x90) == 8 || *(u32*)(bomb + 0x90) == 9) {

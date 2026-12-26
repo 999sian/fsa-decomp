@@ -1,5 +1,6 @@
 #define Vec SDKVec
 #define PSMTXIdentity SDK_PSMTXIdentity
+#include "Game/RegionalOffsets.h"
 #include "JSystem/JGeometry/Vec.h"
 #undef PSMTXIdentity
 #undef Vec
@@ -162,7 +163,7 @@ extern "C" s32 fn_801A4F5C(s32 a, f32* b, f32* c);
 extern "C" u8 fn_801F305C(Actor* a);
 extern "C" void* GetPlayerPos(s32 a);
 extern "C" s32 GetPlayerRoom(s32 a);
-extern "C" void fn_802D79E8(void* a, s32 b, s32 c, f32 d, f32 e);
+extern "C" void AreaManager_ShakeRoom(void* a, s32 b, s32 c, f32 d, f32 e);
 extern "C" void fn_80134DE4(void* a, s32 b, s32 c);
 extern "C" u8 fn_801F2B7C(Actor* a, s32 b, s32 c, s32 d);
 extern "C" void fn_801F2B20(Actor* a, s32 b);
@@ -175,7 +176,7 @@ struct JMathSinCos { f32 sin; f32 cos; };
 extern "C" JMathSinCos sincosTable___5JMath[];
 
 static inline f32 rand01() {
-    u32* s = (u32*)((u8*)lbl_8053AAF8 + 0xb4);
+    u32* s = (u32*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
     *s = *s * 0x19660du + 0x3c6ef35fu;
     u32 a = (*s >> 9) | 0x3f800000u;
     return *(f32*)&a - 1.0f;
@@ -493,50 +494,53 @@ extern "C" void fn_803261B0(u8* p) {
     *(s32*)(p + 0x230) = 3;
 }
 
-extern "C" void fn_80326208(Actor* a) {
-    s32 bits;
+// Blows the turtle up: stops it, widens its hit box to 32x32, shakes the room, hits the
+// players caught in the blast (fn_801F2B7C returns them as a bit mask), spawns the explosion
+// effects and sound, and an extra effect and sound on tile types 0x0D, 0x39 and 0x3B.
+extern "C" void Turtle_Explode(Actor* turtle) {
+    s32 hitPlayers;
     s32 i;
-    s32 sVar;
+    s32 cellType;
 
-    a->field_3C.x = 0.0f;
-    a->field_3C.y = 0.0f;
-    a->field_3C.z = 0.0f;
-    a->field_0C.z = 0.0f;
-    a->field_B0 = 0;
-    a->field_60 = -16.0f;
-    a->field_64 = -16.0f;
-    a->field_68 = 16.0f;
-    a->field_6C = 16.0f;
-    fn_802D79E8(GetAreaManager(), a->field_04, 0, 4.0f, 0.0f);
+    turtle->field_3C.x = 0.0f;
+    turtle->field_3C.y = 0.0f;
+    turtle->field_3C.z = 0.0f;
+    turtle->field_0C.z = 0.0f;
+    turtle->field_B0 = 0;
+    turtle->field_60 = -16.0f;
+    turtle->field_64 = -16.0f;
+    turtle->field_68 = 16.0f;
+    turtle->field_6C = 16.0f;
+    AreaManager_ShakeRoom(GetAreaManager(), turtle->field_04, 0, 4.0f, 0.0f);
     fn_80134DE4(lbl_8053AAF8, 1, 0);
-    if (((u8*)lbl_8053AAF8)[0x7f] == 0 || ((s32)a->field_90 & 0xf) == 4 || ((s32)a->field_90 & 0xf) == 3) {
-        bits = fn_801F2B7C(a, a->field_114, -1, 1);
+    if (((u8*)lbl_8053AAF8)[0x7f] == 0 || ((s32)turtle->field_90 & 0xf) == 4 || ((s32)turtle->field_90 & 0xf) == 3) {
+        hitPlayers = fn_801F2B7C(turtle, turtle->field_114, -1, 1);
     } else {
-        bits = fn_801F2B7C(a, 0, -1, 1);
+        hitPlayers = fn_801F2B7C(turtle, 0, -1, 1);
     }
-    *(s32*)((u8*)a + 0x250) = 0;
-    *(u32*)((u8*)a + 0x238) = lbl_804AB440[*(s32*)((u8*)a + 0x250)];
-    fn_801F2B20(a, 5);
-    if (bits > 0) {
+    *(s32*)((u8*)turtle + 0x250) = 0;
+    *(u32*)((u8*)turtle + 0x238) = lbl_804AB440[*(s32*)((u8*)turtle + 0x250)];
+    fn_801F2B20(turtle, 5);
+    if (hitPlayers > 0) {
         i = 0;
         do {
-            if (((bits >> i) & 1) != 0) {
+            if (((hitPlayers >> i) & 1) != 0) {
                 fn_80236074(i, 100, 0);
             }
             i++;
         } while (i < 4);
     }
-    SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x59, 1, 1, 0, 0, 1);
-    SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x5a, 1, 1, 0, 0, 1);
-    SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x5b, 1, 1, 0, 0, 1);
-    Actor_PlaySound(a, 0x30001, 0);
-    sVar = (u16)getMapCellType(reinterpret_cast<s32>(&a->field_0C), a->field_04);
-    if (sVar == 0x39 || sVar == 0xd || sVar == 0x3b) {
-        SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x4f3, -1, 1, 0, 0, 1);
-        SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x4f4, 0, 0, 0, 0, 1);
-        SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x4f5, 0, 0, 0, 0, 1);
-        SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x4f6, 0, 0, 0, 0, 1);
-        Actor_PlaySound(a, 0x30022, 0);
+    SpawnParticleEffect(turtle->field_04, &turtle->field_0C, 1.0f, 0x59, 1, 1, 0, 0, 1);
+    SpawnParticleEffect(turtle->field_04, &turtle->field_0C, 1.0f, 0x5a, 1, 1, 0, 0, 1);
+    SpawnParticleEffect(turtle->field_04, &turtle->field_0C, 1.0f, 0x5b, 1, 1, 0, 0, 1);
+    Actor_PlaySound(turtle, 0x30001, 0);
+    cellType = (u16)getMapCellType(reinterpret_cast<s32>(&turtle->field_0C), turtle->field_04);
+    if (cellType == 0x39 || cellType == 0xd || cellType == 0x3b) {
+        SpawnParticleEffect(turtle->field_04, &turtle->field_0C, 1.0f, 0x4f3, -1, 1, 0, 0, 1);
+        SpawnParticleEffect(turtle->field_04, &turtle->field_0C, 1.0f, 0x4f4, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(turtle->field_04, &turtle->field_0C, 1.0f, 0x4f5, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(turtle->field_04, &turtle->field_0C, 1.0f, 0x4f6, 0, 0, 0, 0, 1);
+        Actor_PlaySound(turtle, 0x30022, 0);
     }
 }
 

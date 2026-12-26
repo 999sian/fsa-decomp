@@ -1,4 +1,5 @@
 // DEAL_80108414: .text 0x80108414-0x80108A6C — Actor 'DEAL' (Unused Item Shop Dealer).
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
 
@@ -98,7 +99,7 @@ extern "C" void fn_80108494(DealActor* this_) {
     s32 id = this_->mAnimSub.mAnimOffset + 0x1AB;
     void* pos = &this_->mPos;
     if (this_->mRoomId < 8) {
-        void* res = (*(DEAL_ResMgr**)(lbl_8053AAF8 + 0xA4))->vf18('SOB ', lbl_80464014);
+        void* res = (*(DEAL_ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->vf18('SOB ', lbl_80464014);
         fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, id, lbl_8053C318, lbl_8053C318, 0);
     }
     Actor_SyncSpriteToGba(this_->mRoomHandle, this_->mRoomId, &this_->mPos,

@@ -1,4 +1,4 @@
-#include "types.h"
+#include "Navi/m_Do_hostIO.h"
 struct VObj_800A1A64 {
     virtual void v0();
     virtual void v1();
@@ -50,10 +50,8 @@ extern "C" s32 fn_8002F168(void* p);
 extern u8 lbl_80287F74[];
 extern u8 lbl_802313EC[];
 extern "C" u8 fn_800F0E14(void* p, u8 b);
-extern u8 lbl_8029FDB4[];
 extern u8 lbl_80287BD8[];
 extern u32 lbl_802FEC90;
-extern "C" u8 fn_800126C8(void* a, void* b, void* c);
 extern "C" void fn_800BE284(u8* p);
 extern "C" void fn_800BE2E0(u8* p);
 extern "C" void fn_800BF404(u8* p);
@@ -62,7 +60,7 @@ extern "C" void fn_800C07D0(u8* p);
 extern "C" void fn_800C1108(u8* p);
 extern "C" void fn_800BE1CC(u8* p) {
     if ((s8)lbl_802C562C[4] < 0) {
-        lbl_802C562C[4] = fn_800126C8(lbl_8029FDB4 + 4, lbl_80287BD8, lbl_802C562C);
+        lbl_802C562C[4] = fn_800126C8(&g_mDoHIO_root.subRoot, lbl_80287BD8, lbl_802C562C);
     }
     *(s32*)(lbl_802C562C + 8) += 1;
     *(u32*)(p + 4) = lbl_802FEC90;

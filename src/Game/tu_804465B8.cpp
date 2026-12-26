@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 struct JKRArchive;
 struct J2DPane {
@@ -324,7 +325,7 @@ extern "C" Obj804465B8* fn_8044728C(Obj804465B8* param_1) {
     lbl_8053AF00 = (u32)self;
 
     object->screen = new J2DScreen();
-    object->screen->setPriority(lbl_80490400, 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x10));
+    object->screen->setPriority(lbl_80490400, 0x1100000, *(JKRArchive**)(lbl_80529DEC + SHARED_SCENE_ARCHIVE));
 
     for (i = 0; i < 4; i++) {
         void* obj = __nw__FUl(0x2c);

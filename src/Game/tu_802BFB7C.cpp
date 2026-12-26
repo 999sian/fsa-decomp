@@ -380,7 +380,7 @@ extern "C" BOOL fn_802DE9A0(void);
 extern "C" BOOL fn_802DEB58(void);
 extern "C" BOOL fn_802DE7CC(void);
 extern "C" BOOL fn_802D46D8(u8* mgr, s32 a, s32 b, s32 c);
-extern "C" s32 fn_8022CAF8(s32 a);
+extern "C" s32 GetPlayerFormation(s32 a);
 extern "C" BOOL fn_8022F478(s32 a);
 extern "C" BOOL fn_8022C0A0(s32 a);
 extern "C" BOOL fn_8023E8F0(s32 a);
@@ -467,14 +467,14 @@ extern "C" void fn_802C07DC(char* p) {
                 *(s32*)(p + 0x230) = 1;
                 return;
                 }
-            } else {                if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1 && (fn_8022CAF8(hit) != 4 || !(u8)fn_8022F478(hit))) {
+            } else {                if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1 && (GetPlayerFormation(hit) != 4 || !(u8)fn_8022F478(hit))) {
                     *(s32*)(p + 0x260) = hit;
                     if ((u8)IsPlayerLinked(hit)) {
                         *(s32*)(p + 0x260) = GetPlayerLinkTargetIndex(hit);
                     }
                     if (!(u8)fn_802D46D8(GetAreaManager(), *(s32*)(p + 0x260), 0x151, 0) && (u8)fn_802DE7CC()) {
                         *(s32*)(p + 0x25c) = hit;
-                        if (fn_8022CAF8(hit) != 4) {
+                        if (GetPlayerFormation(hit) != 4) {
                             *(s32*)(p + 0x25c) = *(s32*)(p + 0x260);
                         }
                         if (*(u8*)(lbl_8053AAF8 + 0x7e) == 1) {

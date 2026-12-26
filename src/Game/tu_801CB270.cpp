@@ -2,6 +2,7 @@
 // Only functions that re-verify byte-exact are included; the rest remain asm.
 #define JGEOMETRY_VEC2_EXPLICIT_COPY
 #include "types.h"
+#include "Game/RegionalOffsets.h"
 #include "JSystem/ResTIMG.h"
 #include "JSystem/JGeometry.h"
 extern "C" void* GetPlayerLinkTargetIndex(void* p);
@@ -217,7 +218,7 @@ extern "C" s32 GetOppositeDir(s32 val) {
 }
 
 extern "C" s32 RandomInt(s32 n) {
-    u32* seed = (u32*)(lbl_8053AAF8 + 0xb4);
+    u32* seed = (u32*)(lbl_8053AAF8 + GAME_RNG_SEED);
     *seed = *seed * 0x19660d + 0x3c6ef35f;
     u32 bits = (*seed >> 9) | 0x3f800000;
     return (f32)n * (*(f32*)&bits - lbl_8053EF60);
@@ -786,7 +787,7 @@ extern "C" u8 fn_80234C5C(s32 idx);
 extern "C" u8 Player_IsBeingCarried(s32 idx);
 extern "C" u8 fn_8022D534(s32 idx);
 extern "C" u8 fn_802349EC(s32 idx);
-extern "C" s32 fn_8022CAF8(s32 idx);
+extern "C" s32 GetPlayerFormation(s32 idx);
 extern "C" u8 fn_8022F478(s32 idx);
 extern int __float_max[];
 
@@ -837,7 +838,7 @@ extern "C" s32 Player_IsAvailable(s32 i) {
     s32 result = 0;
     if (Player_IsEnabled(i) && !fn_80236B50(i) && !fn_8022DCD8(i) && !fn_80234C5C(i) && !Player_IsBeingCarried(i)
         && !fn_80230188(i) && !fn_8022D534(i) && !fn_802349EC(i)) {
-        switch (fn_8022CAF8(i)) {
+        switch (GetPlayerFormation(i)) {
         case 4:
         case 5:
             if (!fn_8022F478(i)) {
@@ -1005,7 +1006,7 @@ extern const f32 lbl_8053EF58;
 extern const f32 lbl_8053EF5C;
 
 extern "C" f32 fn_801CB270(const char* name, GXTexObj* tex, GXTlutObj* tlut) {
-    ResTIMG* img = (ResTIMG*)(*(CB270ResMgr**)(lbl_8053AAF8 + 0xa4))->get('TIMG', name);
+    ResTIMG* img = (ResTIMG*)(*(CB270ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->get('TIMG', name);
     u32 mip = img->mIsMIPmapEnabled != 0;
     void* data = (u8*)img + (img->mImageDataOffset != 0 ? img->mImageDataOffset : 0x20);
     if (img->mPaletteFormat != 0) {

@@ -1,4 +1,5 @@
 // IWAG_800F46C0: .text 0x800F46C0-0x800F4C70 — Actor 'IWAG' (Falling Rock 'OIWA' Spawner).
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
 
@@ -55,7 +56,7 @@ struct IWAG_Random {
         return out.f - 1.0f;
     }
 };
-struct IWAG_Game { u8 pad[0xb4]; IWAG_Random rnd; };
+struct IWAG_Game { u8 pad[GAME_RNG_SEED]; IWAG_Random rnd; };
 extern IWAG_Game* lbl_8053AAF8;
 
 extern "C" void* GetActorPool(void);

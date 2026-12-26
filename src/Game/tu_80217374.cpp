@@ -1,4 +1,5 @@
 // TU 0x80217374-0x8021775C.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 
 void operator delete(void* p);
@@ -16,7 +17,7 @@ struct Random {
         return out.f - 1.0f;
     }
 };
-struct Game { u8 pad[0xb4]; Random rnd; };
+struct Game { u8 pad[GAME_RNG_SEED]; Random rnd; };
 extern Game* lbl_8053AAF8;
 extern "C" s32 RandomInt(s32 n);
 

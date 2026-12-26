@@ -1,7 +1,7 @@
 # Cross-version map (G4SE01 / G4SJ01 / G4SP01)
 
 G4SE01 (USA Rev 0) is the primary, default target. G4SJ01 and G4SP01 have
-their own `config/<ID>/` (dtk auto-split, no hand splits yet) and can be
+their own `config/<ID>/` with regional symbols and translation-unit splits and can be
 configured and split with `python3 configure.py --version G4SJ01` (or
 `G4SP01`) followed by `ninja`.
 
@@ -12,12 +12,12 @@ committed). Build each version once first so `build/<ID>/asm/` exists.
 `--propagate [--splits]` copies hand-chosen US names (and splits) onto the other
 versions' configs.
 
-## Results (2026-09-25)
+## Function correspondence (2026-12-26)
 
 | Pair | Funcs | exact | masked | aligned (changed) | only in A | only in B |
 |---|---|---|---|---|---|---|
-| US -> JP  | 11556 / 11558 | 32.6% | 65.1% | 2.0% (236) | 22 | 24 |
-| US -> PAL | 11556 / 11584 | 34.1% | 57.7% | 8.1% (939) | 11 | 39 |
+| US -> JP  | 11556 / 11558 | 32.6% | 65.2% | 2.0% (235) | 22 | 24 |
+| US -> PAL | 11556 / 11584 | 34.1% | 57.7% | 8.1% (938) | 11 | 39 |
 | JP -> PAL | 11558 / 11584 | 31.2% | 59.3% | 9.2% (1059) | 35 | 61 |
 
 "masked" = same code, only relocated addresses differ, so a matching US TU is
@@ -45,6 +45,13 @@ expected to match there too once splits/symbols are ported.
   0x8038DA00, 0x803A3210, 0x80403204.
 
 Full per-function detail (kind, similarity, confidence) is in the CSV.
+
+These are comparisons between retail functions, **not** percentages of
+matching source code. See the [regional dashboard](../../README.md#progress-tracker)
+for the results of compiling the shared source. The PAL game context, shared
+state, and menu text buffers differ from the US release; use the accessors in
+`include/Game/RegionalOffsets.h` and `include/Game/PalMenuLayout.h` for those
+fields. Verify both the per-function comparison and the linked checksum.
 
 ## Promotion sweep
 

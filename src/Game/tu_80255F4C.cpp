@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/ResTIMG.h"
 #include "JSystem/JGeometry/Util.h"
@@ -88,7 +89,7 @@ extern "C" void fn_80255FAC(Actor* param_1) {
     rec.b1d = -2;
     u32 name = lbl_804A6F48[*(u32*)(p + 0x90) & 0x7f];
     if (*(s32*)(p + 0x4) < 8) {
-        void* tex = (*(ResMgrView**)(lbl_8053AAF8 + 0xa4))->getRes('TIMG', name);
+        void* tex = (*(ResMgrView**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('TIMG', name);
         fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), p + 0xc, tex, &rec);
     }
 }
@@ -283,7 +284,9 @@ extern "C" s32 fn_802565BC(Actor* a, s32 arg) {
         }
         if (inside) {
             const ResTIMG* image = *(ResTIMG**)(p + 0x23c);
-            u8 hit = textureHit(image, (s32)d.x + *(u16*)((u8*)image + 2) / 2, (s32)d.y + *(u16*)((u8*)image + 4) / 2);
+            s32 halfW = *(u16*)((u8*)image + 2) / 2;
+            s32 halfH = *(u16*)((u8*)image + 4) / 2;
+            u8 hit = textureHit(image, (s32)d.x + halfW, (s32)d.y + halfH);
             if (hit) {
                 fn_8022DF48(arg);
                 return 1;
@@ -305,7 +308,7 @@ extern "C" void fn_80256888(Actor* param_1) {
     if (((*(volatile u32*)(p + 0x90) >> 17) & 0x1f) == 0) {
         *(u32*)(p + 0x90) |= 0x20000;
     }
-    ResMgrView* mgr = *(ResMgrView**)(lbl_8053AAF8 + 0xa4);
+    ResMgrView* mgr = *(ResMgrView**)(lbl_8053AAF8 + GAME_UI_ARCHIVE);
     *(void**)(p + 0x23c) = mgr->getRes(0x3f3f3f3f, lbl_804A6F48[*(u32*)(p + 0x90) & 0x7f]);
     u16 a = *(u16*)(*(char**)(p + 0x23c) + 0x2);
     u16 b = *(u16*)(*(char**)(p + 0x23c) + 0x4);

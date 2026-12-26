@@ -1,5 +1,6 @@
 // Poon actor ("Poon" actor id, mixed case in the table). TU 80167938-801688AC.
 // Functions: dtor, draw (slot 6, TODO), update (slot 3, TODO), init (slot 1).
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JMath/JMath.h"
@@ -124,7 +125,7 @@ extern "C" void Poon_Draw(char* poon) {
         s32 frame = *(s32*)(poon + 0x250) + 0x92;
         // rooms 0-7 are on the TV
         if (*(s32*)(poon + 0x4) < 8) {
-            void* sprites = (*(PoonResMgr**)(lbl_8053AAF8 + 0xa4))->get('SOB ', sEnemyGcSobFile);
+            void* sprites = (*(PoonResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->get('SOB ', sEnemyGcSobFile);
             fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), poon + 0xc, sprites, frame, &prm, 1.0f, 1.0f);
         }
     } else {

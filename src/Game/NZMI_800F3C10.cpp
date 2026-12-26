@@ -1,4 +1,5 @@
 // NZMI_800F3C10: .text 0x800F3C10-0x800F46C0 — Actor 'NZMI' (Nezumi / Rat Enemy).
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 
 extern "C" void __dt__5ActorFv(void* this_, int flag);
@@ -132,7 +133,7 @@ struct NZMI_Random {
         return out.f - 1.0f;
     }
 };
-struct NZMI_Game { u8 pad[0xb4]; NZMI_Random rnd; };
+struct NZMI_Game { u8 pad[GAME_RNG_SEED]; NZMI_Random rnd; };
 extern NZMI_Game* lbl_8053AAF8;
 static inline s32 NZMI_rand(f32 r) { return r * lbl_8053AAF8->rnd.get(); }
 static inline f32 NZMI_randg(NZMI_Game* g, f32 r) { return r * g->rnd.get(); }

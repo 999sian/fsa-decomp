@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "Game/ItemBase.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
@@ -16,7 +17,7 @@ extern "C" s32 GetPlayerDrawSubLayer(s32 holder);
 extern "C" void Actor_DrawShadow(s32 idx, void* pos, DrawRec* rec, u32 mask, void* name, u32 p6, void* p7);
 extern "C" void fn_802F86CC(void* layer, void* pos, void* res, s32 id, f32 sx, f32 sy, DrawRec* rec);
 extern "C" void fn_801CD0D0(f32* a, f32* b);
-extern "C" void fn_801EF574(void* a, void* b, f32* v, DrawRec* rec);
+extern "C" void Actor_DrawSpriteShadow(void* a, void* b, f32* v, DrawRec* rec);
 extern "C" void fn_80307AC8(void* obj, s32 id, void* pos, s32 kind, s32 a, s32 b, s32 c);
 extern char lbl_8046A448[];
 extern char lbl_8046A458[];
@@ -83,12 +84,12 @@ extern "C" void CarryItem_DrawFrame(void* self, char* frame)
             *(f32*)(this_ + 0x14) -= lbl_8046A238[*(s32*)(this_ + 0x350)].f;
         }
     if (*(s32*)(this_ + 4) < 8) {
-        void* res = (*(Tu8020F80CResMgr**)(lbl_8053AAF8 + 0xa4))->get('SOB ', lbl_8046A458);
+        void* res = (*(Tu8020F80CResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->get('SOB ', lbl_8046A458);
         fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, res, (s32)frame, 1.0f, 1.0f, &rec);
     }
     if (*(s32*)(this_ + 4) == 8) {
         fn_801CD0D0((f32*)(this_ + 0xc), gbaPos);
-        fn_801EF574(lbl_8046A458, frame, gbaPos, &rec);
+        Actor_DrawSpriteShadow(lbl_8046A458, frame, gbaPos, &rec);
     }
     fn_80307AC8(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, (s32)frame, 0, gbaMode, -1);
 }

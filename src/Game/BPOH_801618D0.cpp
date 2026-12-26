@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "Game/TlwpDrawParam.h"
 extern const f32 lbl_8053D6E0;
@@ -148,7 +149,7 @@ struct BpohRandom {
     }
 };
 struct BpohGame {
-    u8 pad[0xb4];
+    u8 pad[GAME_RNG_SEED];
     BpohRandom rnd;
     f32 randf() { return rnd.get_ufloat_1(); }
 };

@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 
 extern s32 lbl_8053AAF8;
@@ -13,6 +14,24 @@ extern "C" u8 fn_803865B8(s32);
 extern "C" void fn_80388EEC(s32);
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JUtility/JUTVideo.h"
+
+enum {
+#if defined(VERSION_G4SP01)
+    DMTW_PLAYER_POS = 0x3bc,
+#else
+    DMTW_PLAYER_POS = 0x3b8,
+#endif
+    DMTW_BASE_FRAME = DMTW_PLAYER_POS + 0x30,
+    DMTW_FRAME = DMTW_BASE_FRAME + 4,
+    DMTW_FRAME_TIMER = DMTW_BASE_FRAME + 8,
+    DMTW_SCREEN_Y = DMTW_BASE_FRAME + 0xc,
+    DMTW_CENTER_X = DMTW_BASE_FRAME + 0x10,
+    DMTW_SHAKE_X = DMTW_BASE_FRAME + 0x14,
+    DMTW_SHAKE_Y = DMTW_BASE_FRAME + 0x18,
+    DMTW_SKIPPED = DMTW_BASE_FRAME + 0x1c
+};
+
+extern "C" void* GetParticleSystem(void);
 
 class DMTW {
 public:
@@ -80,11 +99,11 @@ extern "C" u8 fn_8012A5EC(void* this_)
     case 5:
     case 7:
     case 9:
-        *(f32*)(p + 0x23c) = 154.0f + *(f32*)(p + 0x3f4) - 270.0f;
+        *(f32*)(p + 0x23c) = 154.0f + *(f32*)(p + DMTW_SCREEN_Y) - 270.0f;
         *(f32*)(p + 0x248) = 186.0f;
         break;
     case 2:
-        limit = 260.0f + *(f32*)(p + 0x3f4);
+        limit = 260.0f + *(f32*)(p + DMTW_SCREEN_Y);
         if (*(f32*)(p + 0x23c) > limit) {
             *(f32*)(p + 0x23c) = *(f32*)(p + 0x23c) - *(f32*)(p + 0x244);
         } else {
@@ -97,7 +116,7 @@ extern "C" u8 fn_8012A5EC(void* this_)
         }
         break;
     case 4:
-        limit = 0.5f + *(f32*)(p + 0x3f4);
+        limit = 0.5f + *(f32*)(p + DMTW_SCREEN_Y);
         if (*(f32*)(p + 0x23c) < limit) {
             *(f32*)(p + 0x23c) = *(f32*)(p + 0x23c) - *(f32*)(p + 0x244);
         } else {
@@ -110,7 +129,7 @@ extern "C" u8 fn_8012A5EC(void* this_)
         }
         break;
     case 6:
-        limit = 260.0f + *(f32*)(p + 0x3f4);
+        limit = 260.0f + *(f32*)(p + DMTW_SCREEN_Y);
         if (*(f32*)(p + 0x23c) > limit) {
             *(f32*)(p + 0x23c) = *(f32*)(p + 0x23c) - *(f32*)(p + 0x244);
         } else {
@@ -123,7 +142,7 @@ extern "C" u8 fn_8012A5EC(void* this_)
         }
         break;
     case 8:
-        limit = -16.0f + *(f32*)(p + 0x3f4);
+        limit = -16.0f + *(f32*)(p + DMTW_SCREEN_Y);
         if (*(f32*)(p + 0x23c) > limit) {
             *(f32*)(p + 0x23c) = *(f32*)(p + 0x23c) - *(f32*)(p + 0x244);
         } else {
@@ -137,14 +156,14 @@ extern "C" u8 fn_8012A5EC(void* this_)
         break;
     }
 
-    centerX = *(f32*)(p + 0x238) + *(f32*)(p + 0x3fc);
-    centerY = *(f32*)(p + 0x23c) + *(f32*)(p + 0x400);
+    centerX = *(f32*)(p + 0x238) + *(f32*)(p + DMTW_SHAKE_X);
+    centerY = *(f32*)(p + 0x23c) + *(f32*)(p + DMTW_SHAKE_Y);
     halfHeight = *(f32*)(p + 0x248);
     camera = *(u8**)((u8*)lbl_8053AB10 + 0x24);
     camera[0x179] = 1;
     top = centerY - halfHeight;
     bottom = halfHeight + centerY;
-    if (!(*(f32*)(p + 0x3fc) == 0.0f && *(f32*)(p + 0x400) == 0.0f && *(s32*)(p + 0x230) != 0 && *(s32*)(p + 0x230) != 1)) {
+    if (!(*(f32*)(p + DMTW_SHAKE_X) == 0.0f && *(f32*)(p + DMTW_SHAKE_Y) == 0.0f && *(s32*)(p + 0x230) != 0 && *(s32*)(p + 0x230) != 1)) {
         camera = *(u8**)((u8*)lbl_8053AB10 + 0x24);
         if (camera[0x840] == 0) {
             camera[0x840] = 1;
@@ -209,12 +228,12 @@ extern "C" void fn_8012A8C0__4DMTWFv(char* this_) {
 
 extern "C" void fn_8012A9A0__4DMTWFv(char* this_) {
     fn_8012A5EC(this_);
-    if (*(u8*)(this_ + 0x404) == 0) {
+    if (*(u8*)(this_ + DMTW_SKIPPED) == 0) {
         fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
         if (fn_803865B8(0)) {
             fn_80388EEC(0);
             *(s32*)(this_ + 0x250) = 0x28;
-            this_[0x404] = 1;
+            this_[DMTW_SKIPPED] = 1;
         }
     } else if (*(s32*)(this_ + 0x250) == 0) {
         GetDemoState();
@@ -251,23 +270,23 @@ extern "C" void fn_8012AA84__4DMTWFv(u8* actor)
 
     if (*(s32*)(actor + 0x250) >= 0x514) {
         if (*(s32*)(actor + 0x250) == 0x514) {
-            f32 effectY = 154.0f + *(f32*)(actor + 0x3f4);
-            firstEffectPosition.x = *(f32*)(actor + 0x3f8);
+            f32 effectY = 154.0f + *(f32*)(actor + DMTW_SCREEN_Y);
+            firstEffectPosition.x = *(f32*)(actor + DMTW_CENTER_X);
             firstEffectPosition.y = effectY;
             firstEffectPosition.z = 0.0f;
             SpawnParticleEffect(*(u32*)(actor + 4), &firstEffectPosition, lbl_8053CB90, 0x460, 0, -1, 0, 0, 1);
-            effectY = 154.0f + *(f32*)(actor + 0x3f4);
-            secondEffectPosition.x = *(f32*)(actor + 0x3f8);
+            effectY = 154.0f + *(f32*)(actor + DMTW_SCREEN_Y);
+            secondEffectPosition.x = *(f32*)(actor + DMTW_CENTER_X);
             secondEffectPosition.y = effectY;
             secondEffectPosition.z = 0.0f;
             SpawnParticleEffect(*(u32*)(actor + 4), &secondEffectPosition, lbl_8053CB90, 0x46f, 0, 0, 0, 0, 1);
-            effectY = 154.0f + *(f32*)(actor + 0x3f4);
-            thirdEffectPosition.x = *(f32*)(actor + 0x3f8);
+            effectY = 154.0f + *(f32*)(actor + DMTW_SCREEN_Y);
+            thirdEffectPosition.x = *(f32*)(actor + DMTW_CENTER_X);
             thirdEffectPosition.y = effectY;
             thirdEffectPosition.z = 0.0f;
             SpawnParticleEffect(*(u32*)(actor + 4), &thirdEffectPosition, lbl_8053CB90, 0x470, 0, 1, 0, 0, 1);
-            effectY = 154.0f + *(f32*)(actor + 0x3f4);
-            fourthEffectPosition.x = *(f32*)(actor + 0x3f8);
+            effectY = 154.0f + *(f32*)(actor + DMTW_SCREEN_Y);
+            fourthEffectPosition.x = *(f32*)(actor + DMTW_CENTER_X);
             fourthEffectPosition.y = effectY;
             fourthEffectPosition.z = 0.0f;
             SpawnParticleEffect(*(u32*)(actor + 4), &fourthEffectPosition, lbl_8053CB90, 0x46e, 0, 1, 0, 0, 1);
@@ -303,8 +322,8 @@ extern "C" void fn_8012AA84__4DMTWFv(u8* actor)
                 *(s32*)(actor + 0x2bc) = 9;
             }
             f64 shakeAmplitude = 1.0 - (f64)(*(s32*)(actor + 0x250) - 0x190) / 330.0;
-            *(f32*)(actor + 0x3fc) = (f32)RandomInt((s32)shakeAmplitude);
-            *(f32*)(actor + 0x400) = (f32)RandomInt((s32)shakeAmplitude);
+            *(f32*)(actor + DMTW_SHAKE_X) = (f32)RandomInt((s32)shakeAmplitude);
+            *(f32*)(actor + DMTW_SHAKE_Y) = (f32)RandomInt((s32)shakeAmplitude);
             fn_80134DE4(lbl_8053AAF8, 3, 0);
         }
         fn_8012A5EC(actor);
@@ -333,14 +352,14 @@ extern "C" void fn_8012AA84__4DMTWFv(u8* actor)
     }
 
     if (*(s32*)(actor + 0x250) == 0x190) {
-        *(f32*)(actor + 0x400) = 0.0f;
-        *(f32*)(actor + 0x3fc) = 0.0f;
+        *(f32*)(actor + DMTW_SHAKE_Y) = 0.0f;
+        *(f32*)(actor + DMTW_SHAKE_X) = 0.0f;
         fn_802D8050(GetAreaManager(), 1, 1, 0xff);
         *(s32*)(actor + 0x2c0) = 0x13;
         *(s32*)(actor + 0x2bc) = 4;
     } else if (*(s32*)(actor + 0x250) == 0x1e) {
         *(f32*)(actor + 0x248) = 186.0f;
-        *(f32*)(actor + 0x23c) = 154.0f + *(f32*)(actor + 0x3f4) - 270.0f;
+        *(f32*)(actor + 0x23c) = 154.0f + *(f32*)(actor + DMTW_SCREEN_Y) - 270.0f;
     } else if (*(s32*)(actor + 0x250) == 0) {
         messagePosition.set((f32)(s32)JUTVideo::getManager()->getFbWidth() / 2.0f,
                 (f32)(s32)JUTVideo::getManager()->getEfbHeight() / 2.0f, 0.0f);
@@ -385,7 +404,7 @@ extern "C" void fn_8012B02C__4DMTWFv(char* this_) {
         fn_801183BC();
         *(s32*)(this_ + 0x250) = 0x604;
         ++*(s32*)(this_ + 0x230);
-        *(f32*)(this_ + 0x244) = (*(f32*)(this_ + 0x23c) - (154.0f + *(f32*)(this_ + 0x3f4))) / 270.0f;
+        *(f32*)(this_ + 0x244) = (*(f32*)(this_ + 0x23c) - (154.0f + *(f32*)(this_ + DMTW_SCREEN_Y))) / 270.0f;
         *(f32*)(this_ + 0x24c) = (*(f32*)(this_ + 0x248) - 186.0f) / 270.0f;
     }
 }
@@ -406,7 +425,7 @@ extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
 extern "C" void fn_80119998(s32, s32, s32, s32, s32, s32, s32, s32);
 extern "C" void fn_8012B0D8__4DMTWFv(char* this_) {
     u8 result = fn_8012A5EC(this_);
-    if (*(f32*)(this_ + 0x23c) == 260.0f + *(f32*)(this_ + 0x3f4) &&
+    if (*(f32*)(this_ + 0x23c) == 260.0f + *(f32*)(this_ + DMTW_SCREEN_Y) &&
         85.0f == *(f32*)(this_ + 0x248) && result == 1) {
         JGeometry::TVec3<f32> pos(
             (f32)(s32)JUTVideo::getManager()->getFbWidth() / 2.0f,
@@ -440,9 +459,9 @@ static inline void dmtwSpawnRings(char* p) {
     char* records; u16 id1; u16 id2; u16 id0; s32 i;
     records=p; i=0; id0=0x461; id1=0x462; id2=0x463;
     for (;i<4;i++,id0+=3,records+=4,id1+=3,id2+=3) {
-        *(void**)(records+0x388)=dmtwSpawn(*(u32*)(p+4),JGeometry::TVec3<f32>(*(f32*)(p+0x3F8),192.0f+*(f32*)(p+0x3F4),0.0f),id0,1,2,0,0,1,1.0f);
-        *(void**)(records+0x398)=dmtwSpawn(*(u32*)(p+4),JGeometry::TVec3<f32>(*(f32*)(p+0x3F8),192.0f+*(f32*)(p+0x3F4),0.0f),id1,1,2,0,0,1,1.0f);
-        *(void**)(records+0x3a8)=dmtwSpawn(*(u32*)(p+4),JGeometry::TVec3<f32>(*(f32*)(p+0x3F8),192.0f+*(f32*)(p+0x3F4),0.0f),id2,1,2,0,0,1,1.0f);
+        *(void**)(records+0x388)=dmtwSpawn(*(u32*)(p+4),JGeometry::TVec3<f32>(*(f32*)(p+DMTW_CENTER_X),192.0f+*(f32*)(p+DMTW_SCREEN_Y),0.0f),id0,1,2,0,0,1,1.0f);
+        *(void**)(records+0x398)=dmtwSpawn(*(u32*)(p+4),JGeometry::TVec3<f32>(*(f32*)(p+DMTW_CENTER_X),192.0f+*(f32*)(p+DMTW_SCREEN_Y),0.0f),id1,1,2,0,0,1,1.0f);
+        *(void**)(records+0x3a8)=dmtwSpawn(*(u32*)(p+4),JGeometry::TVec3<f32>(*(f32*)(p+DMTW_CENTER_X),192.0f+*(f32*)(p+DMTW_SCREEN_Y),0.0f),id2,1,2,0,0,1,1.0f);
     }
 }
 static inline u8 dmtwDialog(u32 owner, s32 message, JGeometry::TVec3<f32> pos) {
@@ -474,8 +493,8 @@ extern "C" void fn_8012B218__4DMTWFv(char* p) {
             DmtwParts* q=(DmtwParts*)p;
             JGeometry::TVec3<f32>* table=lbl_804BD7C0;
             for (i=0;i<4;i++, q=(DmtwParts*)((char*)q+12),table++) {
-                f32 y=*(f32*)(p+0x3F4)+table[0].y;
-                f32 x=*(f32*)(p+0x3F8)+table[0].x;
+                f32 y=*(f32*)(p+DMTW_SCREEN_Y)+table[0].y;
+                f32 x=*(f32*)(p+DMTW_CENTER_X)+table[0].x;
                 q->vel[0]=JGeometry::TVec3<f32>(
                     (x-q->pos[0].x)/40.0f,
                     (y-q->pos[0].y)/40.0f,0.0f);
@@ -492,7 +511,7 @@ extern "C" void fn_8012B218__4DMTWFv(char* p) {
             for (i=0;i<4;i++) {
                 ((DmtwParts*)p)->vel[i].zero();
                 ((DmtwParts*)p)->vel[i].z=-0.2f;
-                ((DmtwParts*)p)->pos[i]=lbl_804BD7C0[i]+JGeometry::TVec3<f32>(*(f32*)(p+0x3F8),*(f32*)(p+0x3F4),0.0f);
+                ((DmtwParts*)p)->pos[i]=lbl_804BD7C0[i]+JGeometry::TVec3<f32>(*(f32*)(p+DMTW_CENTER_X),*(f32*)(p+DMTW_SCREEN_Y),0.0f);
             }
             ++*(s32*)(p+0x234); *(s32*)(p+0x250)=60;
         }
@@ -573,9 +592,9 @@ extern f32 lbl_8053CB8C;
 extern f32 lbl_8053CBB0;
 extern "C" void fn_8012BC40__4DMTWFv(char* this_) {
     u8 result = fn_8012A5EC(this_);
-    if (*(f32*)(this_ + 0x23c) == 279.0f + *(f32*)(this_ + 0x3f4) && 105.0f == *(f32*)(this_ + 0x248) && result == 1) {
+    if (*(f32*)(this_ + 0x23c) == 279.0f + *(f32*)(this_ + DMTW_SCREEN_Y) && 105.0f == *(f32*)(this_ + 0x248) && result == 1) {
         for (s32 i = 0; i < 4; i++) {
-            *(JGeometry::TVec3<f32>*)(this_ + 0x2c8 + i * 12) = *(JGeometry::TVec3<f32>*)(this_ + 0x3b8 + lbl_8053CB64[i] * 12);
+            *(JGeometry::TVec3<f32>*)(this_ + 0x2c8 + i * 12) = *(JGeometry::TVec3<f32>*)(this_ + DMTW_PLAYER_POS + lbl_8053CB64[i] * 12);
             *(f32*)(this_ + 0x2f8 + i * 12) = 0.0f;
             *(f32*)(this_ + 0x2fc + i * 12) = 0.0f;
             *(f32*)(this_ + 0x300 + i * 12) = 0.5f;
@@ -603,7 +622,7 @@ extern "C" void fn_8012BE2C__4DMTWFv(char* this_) {
         fn_801183BC();
         *(s32*)(this_ + 0x230) += 2;
         for (s32 i = 0; i < 4; i++) {
-            *(JGeometry::TVec3<f32>*)(this_ + 0x2c8 + i * 12) = *(JGeometry::TVec3<f32>*)(this_ + 0x3b8 + lbl_8053CB60[i] * 12);
+            *(JGeometry::TVec3<f32>*)(this_ + 0x2c8 + i * 12) = *(JGeometry::TVec3<f32>*)(this_ + DMTW_PLAYER_POS + lbl_8053CB60[i] * 12);
             *(f32*)(this_ + 0x2f8 + i * 12) = 0.0f;
             *(f32*)(this_ + 0x2fc + i * 12) = 0.0f;
             *(f32*)(this_ + 0x300 + i * 12) = 0.5f;
@@ -624,7 +643,7 @@ extern "C" void fn_8012BE2C__4DMTWFv(char* this_) {
 
 extern "C" void fn_8012C030__4DMTWFv(char* this_) {
     u8 result = fn_8012A5EC(this_);
-    if (*(f32*)(this_ + 0x23c) == 260.0f + *(f32*)(this_ + 0x3f4) &&
+    if (*(f32*)(this_ + 0x23c) == 260.0f + *(f32*)(this_ + DMTW_SCREEN_Y) &&
         85.0f == *(f32*)(this_ + 0x248) && result == 1) {
         JGeometry::TVec3<f32> pos(
             (f32)(s32)JUTVideo::getManager()->getFbWidth() / 2.0f,
@@ -651,26 +670,26 @@ extern "C" void fn_8012C170__4DMTWFv(char* this_) {
     if (*(s32*)(this_ + 0x250) == 1) {
         fn_80119468(getInstance__10ScreenFadeFv(), 0, 0);
     }
-    pos = *(f32*)(this_ + 0x3bc);
-    f32 threshold = lbl_8053CBEC + *(f32*)(this_ + 0x3f4);
+    pos = *(f32*)(this_ + DMTW_PLAYER_POS + 4);
+    f32 threshold = lbl_8053CBEC + *(f32*)(this_ + DMTW_SCREEN_Y);
     if (pos >= threshold) {
         step = lbl_8053CBB0;
-        *(f32*)(this_ + 0x3bc) = pos - step;
-        *(f32*)(this_ + 0x3c8) = *(f32*)(this_ + 0x3c8) - step;
-        *(f32*)(this_ + 0x3d4) = *(f32*)(this_ + 0x3d4) - step;
-        *(f32*)(this_ + 0x3e0) = *(f32*)(this_ + 0x3e0) - step;
-        if (*(s32*)(this_ + 0x3f0) == 0) {
-            *(s32*)(this_ + 0x3f0) = 6;
-            *(s32*)(this_ + 0x3ec) += 1;
-            if (*(s32*)(this_ + 0x3ec) >= 8) {
-                *(s32*)(this_ + 0x3ec) = 0;
+        *(f32*)(this_ + DMTW_PLAYER_POS + 4) = pos - step;
+        *(f32*)(this_ + DMTW_PLAYER_POS + 0x10) = *(f32*)(this_ + DMTW_PLAYER_POS + 0x10) - step;
+        *(f32*)(this_ + DMTW_PLAYER_POS + 0x1c) = *(f32*)(this_ + DMTW_PLAYER_POS + 0x1c) - step;
+        *(f32*)(this_ + DMTW_PLAYER_POS + 0x28) = *(f32*)(this_ + DMTW_PLAYER_POS + 0x28) - step;
+        if (*(s32*)(this_ + DMTW_FRAME_TIMER) == 0) {
+            *(s32*)(this_ + DMTW_FRAME_TIMER) = 6;
+            *(s32*)(this_ + DMTW_FRAME) += 1;
+            if (*(s32*)(this_ + DMTW_FRAME) >= 8) {
+                *(s32*)(this_ + DMTW_FRAME) = 0;
             }
         }
         fn_8012A5EC(this_);
         return;
     }
-    *(f32*)(this_ + 0x3bc) = threshold;
-    *(s32*)(this_ + 0x3ec) = 0;
+    *(f32*)(this_ + DMTW_PLAYER_POS + 4) = threshold;
+    *(s32*)(this_ + DMTW_FRAME) = 0;
     fn_8012A5EC(this_);
     JGeometry::TVec3<f32> pos2(
         (f32)(s32)JUTVideo::getManager()->getFbWidth() / 2.0f,
@@ -708,21 +727,21 @@ extern "C" void fn_8012C334__4DMTWFv(char* this_) {
         }
     }
     static JGeometry::TVec3<f32> startPos[4] = {
-        JGeometry::TVec3<f32>(*(f32*)(this_ + 0x3f8) - 48.0f, 48.0f + (384.0f + *(f32*)(this_ + 0x3f4)), 0.0f),
-        JGeometry::TVec3<f32>(*(f32*)(this_ + 0x3f8) - 16.0f, 48.0f + (384.0f + *(f32*)(this_ + 0x3f4)), 0.0f),
-        JGeometry::TVec3<f32>(16.0f + *(f32*)(this_ + 0x3f8), 48.0f + (384.0f + *(f32*)(this_ + 0x3f4)), 0.0f),
-        JGeometry::TVec3<f32>(48.0f + *(f32*)(this_ + 0x3f8), 48.0f + (384.0f + *(f32*)(this_ + 0x3f4)), 0.0f),
+        JGeometry::TVec3<f32>(*(f32*)(this_ + DMTW_CENTER_X) - 48.0f, 48.0f + (384.0f + *(f32*)(this_ + DMTW_SCREEN_Y)), 0.0f),
+        JGeometry::TVec3<f32>(*(f32*)(this_ + DMTW_CENTER_X) - 16.0f, 48.0f + (384.0f + *(f32*)(this_ + DMTW_SCREEN_Y)), 0.0f),
+        JGeometry::TVec3<f32>(16.0f + *(f32*)(this_ + DMTW_CENTER_X), 48.0f + (384.0f + *(f32*)(this_ + DMTW_SCREEN_Y)), 0.0f),
+        JGeometry::TVec3<f32>(48.0f + *(f32*)(this_ + DMTW_CENTER_X), 48.0f + (384.0f + *(f32*)(this_ + DMTW_SCREEN_Y)), 0.0f),
     };
     for (i = 0; i < 4; i++) {
-        *(JGeometry::TVec3<f32>*)(this_ + 0x3b8 + i * 0xc) = startPos[i];
+        *(JGeometry::TVec3<f32>*)(this_ + DMTW_PLAYER_POS + i * 0xc) = startPos[i];
         fn_8023EE28(i);
     }
     fn_8023077C();
-    *(s32*)(this_ + 0x3e8) = 0x18;
-    *(s32*)(this_ + 0x3ec) = 0;
-    *(s32*)(this_ + 0x3f0) = 6;
+    *(s32*)(this_ + DMTW_BASE_FRAME) = 0x18;
+    *(s32*)(this_ + DMTW_FRAME) = 0;
+    *(s32*)(this_ + DMTW_FRAME_TIMER) = 6;
     for (i = 0; i < 4; i++) {
-        fn_80230498(i, this_ + 0x3b8 + i * 0xc, *(s32*)(this_ + 0x3e8) + *(s32*)(this_ + 0x3ec), 0xff, -0x80, -0x80, 1);
+        fn_80230498(i, this_ + DMTW_PLAYER_POS + i * 0xc, *(s32*)(this_ + DMTW_BASE_FRAME) + *(s32*)(this_ + DMTW_FRAME), 0xff, -0x80, -0x80, 1);
     }
     *(s32*)(this_ + 0x230) += 1;
     fn_8012A5EC(this_);
@@ -767,7 +786,7 @@ extern "C" void fn_8012C638(char* this_) {
     if (*(s32*)(this_ + 0x230) > 0) {
         for (j = 0; j < 4; j++) {
             if ((u8)fn_80230188(j)) {
-                fn_80230498(j, this_ + 0x3b8 + j * 0xc, *(s32*)(this_ + 0x3e8) + *(s32*)(this_ + 0x3ec), 0xff, -0x80, -0x80, 1);
+                fn_80230498(j, this_ + DMTW_PLAYER_POS + j * 0xc, *(s32*)(this_ + DMTW_BASE_FRAME) + *(s32*)(this_ + DMTW_FRAME), 0xff, -0x80, -0x80, 1);
             }
         }
     }
@@ -786,11 +805,11 @@ extern "C" void fn_80119958(void);
 extern "C" void fn_8012C73C(char* this_) {
     if (*(s32*)(this_ + 0x258) != 0) {
         *(s32*)(this_ + 0x258) -= 1;
-    } else if (*(u32*)(gSoundMgr + 0x58) != 0x100001c) {
+    } else if (*(u32*)(gSoundMgr + SOUND_CURRENT_BGM) != 0x100001c) {
         Sound_StartBgm(gSoundMgr, 0x100001c, 0, 0);
     }
-    if (*(s32*)(this_ + 0x3f0) != 0) {
-        *(s32*)(this_ + 0x3f0) -= 1;
+    if (*(s32*)(this_ + DMTW_FRAME_TIMER) != 0) {
+        *(s32*)(this_ + DMTW_FRAME_TIMER) -= 1;
     }
     if (*(s32*)(this_ + 0x2bc) != 0) {
         *(s32*)(this_ + 0x2bc) -= 1;
@@ -805,8 +824,8 @@ extern "C" void fn_8012C73C(char* this_) {
     }
     (*(u8**)(lbl_8053AB10 + 0x24))[0x17c] = 1;
     BOOL unlocked;
-    s32 a = *(s32*)(lbl_80529DEC + 0x118);
-    s32 b = *(s32*)(lbl_80529DEC + 0x11c);
+    s32 a = *(s32*)(lbl_80529DEC + SHARED_STAGE);
+    s32 b = *(s32*)(lbl_80529DEC + SHARED_STAGE_PART);
     if (a < 0 || a > 7) {
         unlocked = FALSE;
     } else if (b < 0 || b > 3) {
@@ -817,7 +836,7 @@ extern "C" void fn_8012C73C(char* this_) {
     if (unlocked && *(s32*)(this_ + 0x230) >= 3 && *(s32*)(this_ + 0x230) <= 9) {
         *(u8*)(lbl_8053AAF8 + 0x85) = 2;
         if ((u32)Pad_IsTriggered(lbl_8053AD30, 0x1000, -1) != 0) {
-            this_[0x404] = 1;
+            this_[DMTW_SKIPPED] = 1;
             fn_80387494(0);
             getInstance__10ScreenFadeFv();
             fn_80119958();
@@ -852,7 +871,7 @@ extern "C" s32 Sound_StopBgm(s32 mgr, s32 handle);
 extern "C" void fn_80119998(s32, s32, s32, s32, s32, s32, s32, s32);
 
 static inline void clearDmtwEffects(char* p) {
-    *(u8*)(p + 0x404) = 0;
+    *(u8*)(p + DMTW_SKIPPED) = 0;
     for (s32 i = 0; i < 4; i++) {
         for (s32 j = 0; j < 3; j++) {
             *(s32*)(p + 0x388 + j * 16 + i * 4) = 0;
@@ -886,18 +905,18 @@ extern "C" void DMTW_InitScene(char* this_) {
     u8* camera;
 
     fn_8037AE00(lbl_8053AD70);
-    *(f32*)(this_ + 0x3f4) = 384.0f * (f32)(s32)(*(f32*)(this_ + 0x10) / 384.0f);
-    *(f32*)(this_ + 0x3f8) = 512.0f * (f32)(s32)(*(f32*)(this_ + 0xc) / 512.0f) + 256.0f;
-    *(f32*)(this_ + 0xc) = *(f32*)(this_ + 0x3f8);
-    *(f32*)(this_ + 0x10) = 250.0f + *(f32*)(this_ + 0x3f4);
+    *(f32*)(this_ + DMTW_SCREEN_Y) = 384.0f * (f32)(s32)(*(f32*)(this_ + 0x10) / 384.0f);
+    *(f32*)(this_ + DMTW_CENTER_X) = 512.0f * (f32)(s32)(*(f32*)(this_ + 0xc) / 512.0f) + 256.0f;
+    *(f32*)(this_ + 0xc) = *(f32*)(this_ + DMTW_CENTER_X);
+    *(f32*)(this_ + 0x10) = 250.0f + *(f32*)(this_ + DMTW_SCREEN_Y);
     *(s32*)(this_ + 0x230) = 0;
     *(s32*)(this_ + 0x234) = 0;
     *(f32*)(this_ + 0x248) = 130.0f;
     *(s32*)(this_ + 0x250) = 0;
     *(s32*)(this_ + 0x254) = 0;
-    ((JGeometry::TVec3f*)(this_ + 0x238))->set(*(f32*)(this_ + 0x3f8), 384.0f + *(f32*)(this_ + 0x3f4) - 102.0f, 0.0f);
-    *(f32*)(this_ + 0x400) = 0.0f;
-    *(f32*)(this_ + 0x3fc) = 0.0f;
+    ((JGeometry::TVec3f*)(this_ + 0x238))->set(*(f32*)(this_ + DMTW_CENTER_X), 384.0f + *(f32*)(this_ + DMTW_SCREEN_Y) - 102.0f, 0.0f);
+    *(f32*)(this_ + DMTW_SHAKE_Y) = 0.0f;
+    *(f32*)(this_ + DMTW_SHAKE_X) = 0.0f;
     for (s32 i = 0; i < 6; i++) {
         f32 sn = JMASSin(lbl_804650D4[i]);
         f32 cs = JMASCos(lbl_804650D4[i]);
@@ -913,7 +932,7 @@ extern "C" void DMTW_InitScene(char* this_) {
     *(f32*)(this_ + 0x64) = -8.0f;
     *(f32*)(this_ + 0x68) = 8.0f;
     *(f32*)(this_ + 0x6c) = 8.0f;
-    u32 bgm = *(u32*)(gSoundMgr + 0x58);
+    u32 bgm = *(u32*)(gSoundMgr + SOUND_CURRENT_BGM);
     if (bgm != 0x100001c) {
         Sound_StopBgm(gSoundMgr, 0x3c);
         *(s32*)(this_ + 0x258) = 0x3c;
@@ -939,6 +958,10 @@ extern "C" void DMTW_InitScene(char* this_) {
         *(f32*)(camera + 0x1d4) = -1.0f;
         *(f32*)(camera + 0x1d8) = -1.0f;
     }
+#if defined(VERSION_G4SP01)
+    *(void**)(this_ + 0x3b8) = 0;
+    *(void**)(this_ + 0x3b8) = GetParticleSystem();
+#endif
 }
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 #include "JSystem/JMath/JMath.h"

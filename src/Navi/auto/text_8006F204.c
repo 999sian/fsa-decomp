@@ -1,7 +1,12 @@
-#include "types.h"
+#include "Navi/m_Do_hostIO.h"
 // Navi Trackers (framework.dol) code that had no source file yet.
 // .text 0x8006f204-0x80070d28 (26 functions). split_file divides it into the game's real files.
 
+#include "Navi/d_npc.h"
+
+extern "C" NaviNpcAnmPrm l_ishiAnmPrm[], l_ishiLightAnmPrm[];
+extern "C" u16 l_ishiBckResIdx[4];
+extern "C" void dNpc_setAnm(void* morf, void* arcName, u16 resIndex, u16 loopMode, f32 morfFrames, f32 speed, f32 startFrame, f32 endFrame);
 extern void* lbl_80280CEC[];
 extern "C" void fn_8015AB1C(void* ptr);
 extern "C" void fn_80132450(s16, s16, s16, void*);
@@ -11,16 +16,78 @@ extern "C" void fn_8011FD18(void* a, void* b, s32 c, ...);
 extern "C" void fn_80007AB8(void* a, s32 b, ...);
 extern "C" s32 fn_8000E124(void* a, void* b, void* c, s32 d, s32 e, s32 f, s32 g, f32 h);
 extern "C" u8 lbl_802B7CA0[];
-extern "C" u8 lbl_802FC9D8[4];
+extern "C" u8 l_alwaysArcName[4];
 extern "C" u8 lbl_802FC9E0;
 extern "C" u8 lbl_802FC9E4;
 extern "C" u8 lbl_80280920[];
 extern "C" u8 lbl_80280AC0[];
 extern "C" const f32 lbl_803004D8;
 #pragma use_lmw_stmw off
+#pragma use_lmw_stmw off
+extern "C" s32 lbl_802BB0FC[];
+extern "C" void mDoExt_bpkAnm_entry(void*, void*, f32);
+extern "C" void mDoExt_brkAnm_entry(void*, void*, f32);
+extern "C" void mDoExt_btkAnm_entry(void*, void*, f32);
+extern "C" void mDoExt_McaMorf_updateDL(void*);
+extern "C" void J3DMaterialTable_removeTevRegAnimator(void*, void*);
+extern "C" void J3DMaterialTable_removeMatColorAnimator(void*, void*);
+extern "C" void J3DMaterialTable_removeTexMtxAnimator(void*, void*);
+#pragma use_lmw_stmw off
+// Draws the stone, its light and its shadow, unless no animation was ever started. Each model's
+// material animations are put on its materials only while it is drawn, as the model data is shared.
+// The color (bpk) animations don't play: their frame is picked by a value of the play info.
+extern "C" void daNpcIshi_draw(NaviNpc* npc) {
+    if (npc->ishiAnmNo != 0) {
+        NaviJ3DModelData* modelData = npc->ishiAnm->model->modelData;
+        mDoExt_brkAnm_entry(&npc->ishiBrk, npc->ishiAnm->model->modelData->materialTable, npc->ishiBrk.frameCtrl->frame);
+        mDoExt_bpkAnm_entry(&npc->ishiBpk, modelData->materialTable, lbl_802BB0FC[0x400 / 4]);
+        mDoExt_McaMorf_updateDL(npc->ishiAnm);
+        J3DMaterialTable_removeTevRegAnimator(modelData->materialTable, npc->ishiBrk.anm);
+        J3DMaterialTable_removeMatColorAnimator(modelData->materialTable, npc->ishiBpk.anm);
+
+        modelData = npc->ishiLightAnm->model->modelData;
+        mDoExt_btkAnm_entry(&npc->ishiLightBtk, modelData->materialTable, npc->ishiLightBtk.frameCtrl->frame);
+        mDoExt_brkAnm_entry(&npc->ishiLightBrk, modelData->materialTable, npc->ishiLightBrk.frameCtrl->frame);
+        mDoExt_bpkAnm_entry(&npc->ishiLightBpk, modelData->materialTable, lbl_802BB0FC[0x400 / 4]);
+        mDoExt_McaMorf_updateDL(npc->ishiLightAnm);
+        J3DMaterialTable_removeTexMtxAnimator(modelData->materialTable, npc->ishiLightBtk.anm);
+        J3DMaterialTable_removeTevRegAnimator(modelData->materialTable, npc->ishiLightBrk.anm);
+        J3DMaterialTable_removeMatColorAnimator(modelData->materialTable, npc->ishiLightBpk.anm);
+
+        modelData = npc->ishiKageAnm->model->modelData;
+        mDoExt_brkAnm_entry(&npc->ishiKageBrk, modelData->materialTable, npc->ishiKageBrk.frameCtrl->frame);
+        mDoExt_McaMorf_updateDL(npc->ishiKageAnm);
+        J3DMaterialTable_removeTevRegAnimator(modelData->materialTable, npc->ishiKageBrk.anm);
+    }
+}
+#pragma use_lmw_stmw reset
+
+// Starts animation anmNo on the stone and the matching one on its light and shadow, blending from
+// the current ones. Does nothing if anmNo is already playing. Always returns TRUE.
+extern "C" BOOL daNpcIshi_setAnm(NaviNpc* npc, s32 anmNo) {
+    if (npc->ishiAnmNo != anmNo) {
+        npc->ishiAnmNo = anmNo;
+        NaviNpcAnmPrm* prm = &l_ishiAnmPrm[anmNo];
+        f32 morfFrames = prm->morfFrames;
+        f32 speed = prm->speed;
+        npc->ishiBckNo = prm->bckNo;
+        int bckNo = npc->ishiBckNo;
+        npc->ishiAnmEnd = FALSE;
+        dNpc_setAnm(npc->ishiAnm, l_alwaysArcName, l_ishiBckResIdx[bckNo], prm->loopMode, morfFrames, speed, prm->startFrame, prm->endFrame);
+        prm = &l_ishiLightAnmPrm[anmNo];
+        morfFrames = prm->morfFrames;
+        speed = prm->speed;
+        dNpc_setAnm(npc->ishiLightAnm, l_alwaysArcName, NAVI_ALWAYS_BCK_ISHI_LIGHT, prm->loopMode, morfFrames, speed, prm->startFrame, prm->endFrame);
+        dNpc_setAnm(npc->ishiKageAnm, l_alwaysArcName, NAVI_ALWAYS_BCK_ISHI_KAGE, prm->loopMode, morfFrames, speed, prm->startFrame, prm->endFrame);
+        npc->ishiPrevFrame = npc->ishiAnm->frame;
+    }
+    return TRUE;
+}
+#pragma use_lmw_stmw reset
+
 extern "C" bool fn_8006FA3C(u8* param_1, void* param_2) {
     u8* p = *(u8**)(*(u8**)(*(u8**)(param_1 + 0x24c) + 4) + 4);
-    void* r = fn_800638A4(&lbl_802FC9D8, param_2, lbl_802B7CA0 + 0x2200, 0x40);
+    void* r = fn_800638A4(&l_alwaysArcName, param_2, lbl_802B7CA0 + 0x2200, 0x40);
     if (r == 0) {
         void* uVar2 = fn_8011FD10();
         fn_8011FD18(uVar2, lbl_80280920, 0xf9, (s32)&lbl_802FC9E0, lbl_80280AC0);
@@ -36,7 +103,7 @@ extern "C" u8 lbl_80280ACC[];
 extern "C" s32 fn_8000D798(void* a, void* b, void* c, s32 d, s32 e, s32 f, s32 g, f32 h);
 extern "C" bool fn_8006FB14(u8* param_1) {
     u8* p = *(u8**)(*(u8**)(*(u8**)(param_1 + 0x24c) + 4) + 4);
-    void* r = fn_800638A4(&lbl_802FC9D8, 0, lbl_802B7CA0 + 0x2200, 0x40);
+    void* r = fn_800638A4(&l_alwaysArcName, 0, lbl_802B7CA0 + 0x2200, 0x40);
     if (r == 0) {
         void* uVar2 = fn_8011FD10();
         fn_8011FD18(uVar2, lbl_80280920, 0x10b, (s32)lbl_802FC9E0, lbl_80280ACC);
@@ -49,7 +116,7 @@ extern "C" u8 lbl_80280AD8[];
 extern "C" s32 fn_8000DE00(void* a, void* b, void* c, s32 d, s32 e, s32 f, s32 g, f32 h);
 extern "C" BOOL fn_8006FBEC(void* param_1, void* param_2) {
     u8* p = *(u8**)(*(u8**)(*(u8**)((u8*)param_1 + 0x268) + 4) + 4);
-    void* iVar1 = fn_800638A4(&lbl_802FC9D8, param_2, lbl_802B7CA0 + 0x2200, 0x40);
+    void* iVar1 = fn_800638A4(&l_alwaysArcName, param_2, lbl_802B7CA0 + 0x2200, 0x40);
     if (iVar1 == 0) {
         void* uVar2 = fn_8011FD10();
         fn_8011FD18(uVar2, lbl_80280920, 0x11d, (s32)&lbl_802FC9E0, lbl_80280AD8);
@@ -63,7 +130,7 @@ extern "C" BOOL fn_8006FBEC(void* param_1, void* param_2) {
 
 extern "C" BOOL fn_8006FCC4(void* param_1, void* param_2) {
     u8* p = *(u8**)(*(u8**)(*(u8**)((u8*)param_1 + 0x268) + 4) + 4);
-    void* iVar1 = fn_800638A4(lbl_802FC9D8, param_2, lbl_802B7CA0 + 0x2200, 0x40);
+    void* iVar1 = fn_800638A4(l_alwaysArcName, param_2, lbl_802B7CA0 + 0x2200, 0x40);
     if (iVar1 == 0) {
         void* uVar2 = fn_8011FD10();
         fn_8011FD18(uVar2, lbl_80280920, 0x12f, (s32)&lbl_802FC9E0, lbl_80280AC0);
@@ -79,7 +146,7 @@ extern "C" BOOL fn_8006FCC4(void* param_1, void* param_2) {
 #pragma use_lmw_stmw off
 extern "C" bool fn_8006FD9C(u8* param_1, void* param_2) {
     u8* p = *(u8**)(*(u8**)(*(u8**)(param_1 + 0x268) + 4) + 4);
-    void* r = fn_800638A4(&lbl_802FC9D8, param_2, lbl_802B7CA0 + 0x2200, 0x40);
+    void* r = fn_800638A4(&l_alwaysArcName, param_2, lbl_802B7CA0 + 0x2200, 0x40);
     if (r == 0) {
         void* uVar2 = fn_8011FD10();
         fn_8011FD18(uVar2, lbl_80280920, 0x141, (s32)&lbl_802FC9E0, lbl_80280ACC);
@@ -93,7 +160,7 @@ extern "C" bool fn_8006FD9C(u8* param_1, void* param_2) {
 
 extern "C" bool fn_8006FE74(u8* param_1, void* param_2) {
     u8* p = *(u8**)(*(u8**)(*(u8**)(param_1 + 0x290) + 4) + 4);
-    void* r = fn_800638A4(lbl_802FC9D8, param_2, lbl_802B7CA0 + 0x2200, 0x40);
+    void* r = fn_800638A4(l_alwaysArcName, param_2, lbl_802B7CA0 + 0x2200, 0x40);
     if (r == 0) {
         void* uVar2 = fn_8011FD10();
         fn_8011FD18(uVar2, lbl_80280920, 0x153, (s32)&lbl_802FC9E0, lbl_80280AC0);
@@ -214,10 +281,8 @@ extern "C" void fn_800709B4(void* param_1, u8** param_2) {
 
 extern "C" void fn_8004AE48(void);
 extern "C" void fn_800636F4(void* a, void* b, s32 c);
-extern "C" void fn_800127A0(void* a);
 extern "C" u8 lbl_802FC9F8;
 extern "C" u8 lbl_802C4E5C[];
-extern "C" u8 lbl_8029FDB4[];
 extern "C" BOOL fn_80070B88(void* param_1) {
     fn_8004AE48();
     s32* p = (s32*)((u8*)param_1 + 0x24c);
@@ -243,7 +308,7 @@ extern "C" BOOL fn_80070B88(void* param_1) {
         s32 n = *(s32*)(lbl_802C4E5C + 8) - 1;
         *(s32*)(lbl_802C4E5C + 8) = n;
         if (n == 0) {
-            fn_800127A0(lbl_8029FDB4 + 4);
+            mDoHIO_deleteChild(&g_mDoHIO_root.subRoot, f);
             *(s8*)(lbl_802C4E5C + 4) = -1;
         }
     }

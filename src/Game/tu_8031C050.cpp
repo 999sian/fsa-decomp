@@ -1,4 +1,5 @@
 #define GAME_ACTOR_USE_SDK_VEC
+#include "Game/RegionalOffsets.h"
 #include "Game/Actor.h"
 #include "Game/ItemBase.h"
 #include "JSystem/JGeometry/Vec.h"
@@ -91,7 +92,7 @@ extern "C" void fn_8031C0B0(Actor* actor) {
         modelMatrix[2][2] = scale * (cosX * cosY);
         spriteFrame = *(s32*)(enemy + 0x254) + lbl_804AB130[*(s32*)(enemy + 0x268)];
         if (*(s32*)(enemy + 4) < 8) {
-            void* spriteResource = ((FsaResourceManager*)*(void**)(lbl_8053AAF8 + 0xa4))->getResource('SOB ', lbl_804716F0);
+            void* spriteResource = ((FsaResourceManager*)*(void**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource('SOB ', lbl_804716F0);
             fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), enemy + 0xc, spriteResource, spriteFrame, &draw, lbl_805419BC, lbl_805419BC);
         }
         return;
@@ -116,7 +117,7 @@ extern "C" void fn_8031C0B0(Actor* actor) {
         draw.b2d = 1;
         spriteFrame = *(s32*)(enemy + 0x254) + lbl_804AB130[*(s32*)(enemy + 0x268)];
         if (*(s32*)(enemy + 4) < 8) {
-            void* spriteResource = ((FsaResourceManager*)*(void**)(lbl_8053AAF8 + 0xa4))->getResource('SOB ', lbl_804716F0);
+            void* spriteResource = ((FsaResourceManager*)*(void**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource('SOB ', lbl_804716F0);
             fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), enemy + 0xc, spriteResource, spriteFrame, &draw, lbl_805419BC, lbl_805419BC);
         }
         Actor_SyncSpriteToGba(*(void**)(enemy + 0x198), *(s32*)(enemy + 4), enemy + 0xc,
@@ -172,7 +173,7 @@ extern "C" u8 fn_802DE9A0(void);
 
 inline f32 actorRandomUnit() {
     union { u32 bits; f32 value; } out;
-    u32* seed = (u32*)(lbl_8053AAF8 + 0xb4);
+    u32* seed = (u32*)(lbl_8053AAF8 + GAME_RNG_SEED);
     *seed = *seed * 0x19660d + 0x3c6ef35f;
     out.bits = (*seed >> 9) | 0x3f800000;
     return out.value - lbl_805419BC;
@@ -726,8 +727,8 @@ extern "C" void fn_8031DD28(Actor* p) {
 
     {
         u8* rng = lbl_8053AAF8;
-        *(u32*)(rng + 0xb4) = *(u32*)(rng + 0xb4) * 0x19660d + 0x3c6ef35f;
-        bits = (*(u32*)(rng + 0xb4) >> 9) | 0x3f800000;
+        *(u32*)(rng + GAME_RNG_SEED) = *(u32*)(rng + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+        bits = (*(u32*)(rng + GAME_RNG_SEED) >> 9) | 0x3f800000;
     }
     *(s32*)(self + 0x25c) = (s32)(lbl_80541A14 * (*(f32*)&bits - lbl_805419BC));
 

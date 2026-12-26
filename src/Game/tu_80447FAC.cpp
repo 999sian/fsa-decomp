@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 
 extern "C" void* GetSharedArchiveResource(u32 type, const char* name);
@@ -195,7 +196,7 @@ extern "C" Obj80447C30* fn_804485C4(Obj80447C30* self) {
     self->vt = &lbl_804B1C58;
     lbl_8053AF10 = (u32)self;
     self->screen = new J2DScreen();
-    self->screen->setPriority(lbl_80490930, 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x10));
+    self->screen->setPriority(lbl_80490930, 0x1100000, *(JKRArchive**)(lbl_80529DEC + SHARED_SCENE_ARCHIVE));
     for (int i = 0; i < 4; i++) {
         PaneCtrl* p = (PaneCtrl*)operator new(0x2c);
         if (p) p->vt = &lbl_804AF86C;

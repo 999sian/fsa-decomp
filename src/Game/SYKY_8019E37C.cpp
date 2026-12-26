@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
@@ -92,15 +93,15 @@ struct SykyResMgr { virtual void v0(); virtual void v1(); virtual void v2(); vir
 
 /* 0x19660d/0x3c6ef35f LCG at lbl_8053AAF8+0xB4, mantissa read as [0,1) */
 static inline f32 sykyRand01() {
-    u32* s = (u32*)((u8*)lbl_8053AAF8 + 0xb4);
+    u32* s = (u32*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
     *s = 0x19660du * *s + 0x3c6ef35fu;
     u32 a = (*s >> 9) | 0x3f800000u;
     return *(f32*)&a - lbl_8053E460;
 }
 static inline f32 sykyRandFrom(void* __restrict game, int multiplier = 0x19660d) {
     unsigned int* base = (unsigned int*)game;
-    base[45] = base[45] * multiplier + 0x3c6ef35f;
-    u32 bits = (base[45] >> 9) | 0x3f800000;
+    base[GAME_RNG_SEED / 4] = base[GAME_RNG_SEED / 4] * multiplier + 0x3c6ef35f;
+    u32 bits = (base[GAME_RNG_SEED / 4] >> 9) | 0x3f800000;
     return *(f32*)&bits - lbl_8053E460;
 }
 extern const char lbl_80468480[];
@@ -185,7 +186,7 @@ extern "C" void Syky_DrawRotatedSprite(u8* self) {
     ((u8*)&rec.w10)[3] = (u8)*(f32*)(self + 0x298);
     s32 frame = frameBase + *(s32*)(self + 0x264);
     if (*(s32*)(self + 4) < 8) {
-        s32 sprite = (*(SykyResMgr**)((u8*)lbl_8053AAF8 + 0xa4))->get('SOB ', lbl_80468480);
+        s32 sprite = (*(SykyResMgr**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->get('SOB ', lbl_80468480);
         fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), (Vec*)(self + 0xc), sprite, frame, lbl_8053E460, lbl_8053E460, &rec);
     }
 }
@@ -475,8 +476,8 @@ extern "C" void fn_8019F3AC(u8* p) {
  int direction,id,i,count;
  marker=(*(JGeometry::TVec3<f32>*)(p+0xc));
  spawn.set(*(JGeometry::TVec3<f32>*)(p+0xc));
- saved=(*(JGeometry::TVec3<f32>*)(p+0xc));
  marker.y-=lbl_8053E4BC;
+ saved=(*(JGeometry::TVec3<f32>*)(p+0xc));
  box.set(*(JGeometry::TBox2<f32>*)(p+0x60));
  box.addPos(*(JGeometry::TVec2<f32>*)&spawn);
  fn_80239914(&box,(*(s32*)(p+4)),(*(s32*)(p+0x198)));

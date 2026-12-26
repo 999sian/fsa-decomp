@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "Game/Actor.h"
 #include "Game/SinitPoolChain.h"
@@ -90,7 +91,7 @@ extern "C" void fn_801555D8(char* enemy) {
     transform[0][3] = 0.0f;
     transform[1][3] = 0.0f;
     transform[2][3] = 0.0f;
-    if (*(s32*)(lbl_80529DEC + 0x118) == 0 && *(s32*)(lbl_80529DEC + 0x11c) == 3 && *(u32*)(enemy + 0x90) == 2) {
+    if (*(s32*)(lbl_80529DEC + SHARED_STAGE) == 0 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 3 && *(u32*)(enemy + 0x90) == 2) {
         draw.ids[2] = 4;
     }
     if (*(s32*)(enemy + 0x230) == 0xd) {
@@ -131,13 +132,13 @@ extern "C" void fn_801555D8(char* enemy) {
         if (*(f32*)(enemy + 0x29c) == lbl_8053D378) {
             s32 frame = *(s32*)(enemy + 0x274) + 0x4f;
             if (*(s32*)(enemy + 0x4) < 8) {
-                void* sprites = (*(ActorResMgr**)((u8*)lbl_8053AAF8 + 0xa4))->vf18('SOB ', lbl_80465E00);
+                void* sprites = (*(ActorResMgr**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->vf18('SOB ', lbl_80465E00);
                 fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), enemy + 0xc, sprites, frame, lbl_8053D37C, lbl_8053D37C, &draw);
             }
         } else {
             s32 frame = *(s32*)(enemy + 0x274) + 0x8f;
             if (*(s32*)(enemy + 0x4) < 8) {
-                void* sprites = (*(ActorResMgr**)((u8*)lbl_8053AAF8 + 0xa4))->vf18('SOB ', lbl_80465E14);
+                void* sprites = (*(ActorResMgr**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->vf18('SOB ', lbl_80465E14);
                 fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), enemy + 0xc, sprites, frame, lbl_8053D37C, lbl_8053D37C, &draw);
             }
         }
@@ -180,7 +181,7 @@ extern "C" void fn_801555D8(char* enemy) {
         transform[2][2] = scale;
         draw.w18 = transform;
         if (*(s32*)(enemy + 0x4) < 8) {
-            void* sprites = (*(ActorResMgr**)((u8*)lbl_8053AAF8 + 0xa4))->vf18('SOB ', lbl_80465E00);
+            void* sprites = (*(ActorResMgr**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->vf18('SOB ', lbl_80465E00);
             fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), enemy + 0xc, sprites, 0x6f, lbl_8053D37C, lbl_8053D37C, &draw);
         }
     }
@@ -922,7 +923,7 @@ extern "C" void fn_80155B44(char* actor) {
                     char* bomb = (char*)ActorPool_GetByHandle(GetActorPool(), idx);
                     f32 spd = 1.4f + fn_80154744();
                     if (bomb != 0) {
-                        if (*(s32*)(lbl_80529DEC + 0x118) == 0 && *(s32*)(lbl_80529DEC + 0x11c) == 3) {
+                        if (*(s32*)(lbl_80529DEC + SHARED_STAGE) == 0 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 3) {
                             s32 row = *(s32*)(self + 0x290) * 4;
                             bombVel.x = lbl_804A0008[row + *(s32*)(self + 0x98)][0];
                             if (777.0f == bombVel.x) {
@@ -1182,7 +1183,7 @@ extern "C" void fn_80157FB0(Slr2* enemy) {
         }
     }
     enemy->unk_0x290 = 0;
-    if (enemy->field_90 == 2 && *(s32*)(lbl_80529DEC + 0x118) == 0 && *(s32*)(lbl_80529DEC + 0x11c) == 3) {
+    if (enemy->field_90 == 2 && *(s32*)(lbl_80529DEC + SHARED_STAGE) == 0 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 3) {
         enemy->mHealth = 1;
         for (spawnIndex = 0; spawnIndex < 6; spawnIndex++) {
             if ((s32)(0.1f * enemy->mPos.x) == lbl_8049FFD8[spawnIndex * 2] &&

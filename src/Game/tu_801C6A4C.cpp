@@ -1,4 +1,5 @@
 // tu_801C6A4C: .text 0x801C6A4C-0x801C71BC — Enemy Attack-State & AI Decision Helpers.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "Game/Slk2.h"
 
@@ -25,7 +26,7 @@ struct Rnd {
         return out.f - 1.0f;
     }
 };
-struct RndGame { u8 pad[0xb4]; Rnd rnd; };
+struct RndGame { u8 pad[GAME_RNG_SEED]; Rnd rnd; };
 extern RndGame* lbl_8053AAF8;
 
 struct EnemyAiActor {

@@ -1,5 +1,6 @@
 // Game TU 801EBC84-801ED3DC (HRMN). Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
 // Only functions that re-verify byte-exact are included; the rest remain asm.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 
 extern "C" void __dt__5ActorFv(void* this_, int flag);
@@ -103,7 +104,7 @@ extern "C" void fn_801EBC84(char* p) {
     }
     s32 id = *(s32*)(p + 0x280) + 0x319;
     if (*(s32*)(p + 0x4) < 8) {
-        void* res = (*(HrmnResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SOB ', lbl_80469CD8);
+        void* res = (*(HrmnResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('SOB ', lbl_80469CD8);
         fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), p + 0xc, res, id, 0, lbl_8053F6B8, lbl_8053F6B8);
     }
     fn_801ED828(p + 0x2b6);

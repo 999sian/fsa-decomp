@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JGeometry/Box.h"
 #include "JSystem/JKernel/JKRArchive.h"
@@ -870,18 +871,18 @@ extern "C" void fn_8029EC84(void* p, u32 p2, u32 p3, u32 p4, u32 p5, u32 p6) {
     void* mgr = GetAreaManager();
     u32 col = (u32)p3;
     u32 val = *(u32*)((u8*)lbl_8046C4C8 + (fn_802D4C10(mgr, col, (u16)p2) & ~3));
-    room = (u16)p5;
-    switch ((s32)room) {
+    p6 = (u16)p5;
+    switch ((s32)p6) {
     case 0:
     default:
         fn_802D7BE8(GetAreaManager(), col, val, 1);
         break;
     case 0x18: case 0x19: case 0x1a: case 0x1b:
     case 0x1c: case 0x1d: case 0x1e: case 0x1f:
-        fn_802D7BE8(GetAreaManager(), p3, val, (s32)room - 0x16);
+        fn_802D7BE8(GetAreaManager(), p3, val, (s32)p6 - 0x16);
         break;
     case 0xa0: case 0xa1: case 0xa2: case 0xa3: case 0xfff:
-        fn_802D7BE8(GetAreaManager(), col, val, (s32)room - 0x96);
+        fn_802D7BE8(GetAreaManager(), col, val, (s32)p6 - 0x96);
         break;
     }
 }
@@ -1548,8 +1549,8 @@ extern "C" s32 fn_802A1844(WaveTileState* tileState, const JGeometry::TVec2<f32>
             }
         }
         char* gameState = (char*)lbl_8053AAF8;
-        *(u32*)(gameState + 0xb4) = *(u32*)(gameState + 0xb4) * 0x19660d + 0x3c6ef35f;
-        u32 randomFloatBits = (*(u32*)(gameState + 0xb4) >> 9) | 0x3f800000;
+        *(u32*)(gameState + GAME_RNG_SEED) = *(u32*)(gameState + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+        u32 randomFloatBits = (*(u32*)(gameState + GAME_RNG_SEED) >> 9) | 0x3f800000;
         f32 dropRoll = *(f32*)&randomFloatBits - 1.0f;
         if (dropRoll < 0.2f) {
             Actor_CreateByID(GetActorPool(), 'HART', roomId, (JGeometry::TVec2<f32>*)worldPosition, 0, -1, -1);
@@ -2056,11 +2057,11 @@ extern "C" void UpdateBgTileAnimation(BgTileAnim* anim) {
         if (anim->layerBFrame>=16) anim->layerBFrame=0;
         if (*(s32*)((u8*)GetAreaManager()+0x40)==16) {
             s32 srcOffset=sBgAnimFrameOffsets[anim->layerBFrame]+0x4000;
-            void* res=(*(JKRArchive**)((u8*)lbl_8053AAF8+0xa4))->getResource('SCH ',sBgAnimBSch);
+            void* res=(*(JKRArchive**)((u8*)lbl_8053AAF8+GAME_UI_ARCHIVE))->getResource('SCH ',sBgAnimBSch);
             LoadBgCharData(*(void**)(lbl_8053AB10+0x20),res,srcOffset,0,0x3800,0x800);
         } else {
             s32 srcOffset=sBgAnimFrameOffsets[anim->layerBFrame];
-            void* res=(*(JKRArchive**)((u8*)lbl_8053AAF8+0xa4))->getResource('SCH ',sBgAnimBSch);
+            void* res=(*(JKRArchive**)((u8*)lbl_8053AAF8+GAME_UI_ARCHIVE))->getResource('SCH ',sBgAnimBSch);
             LoadBgCharData(*(void**)(lbl_8053AB10+0x20),res,srcOffset,0,0x3800,0x800);
         }
     }
@@ -2073,22 +2074,22 @@ extern "C" void UpdateBgTileAnimation(BgTileAnim* anim) {
         char kind=*stageType;
         if (kind=='l') {
             s32 srcOffset=sBgAnimFrameOffsets[anim->layerFrame]+0x2000;
-            void* res=(*(JKRArchive**)((u8*)lbl_8053AAF8+0xa4))->getResource('SCH ',sBgAnimSch);
+            void* res=(*(JKRArchive**)((u8*)lbl_8053AAF8+GAME_UI_ARCHIVE))->getResource('SCH ',sBgAnimSch);
             LoadBgCharData(*(void**)(lbl_8053AB10+0x20),res,srcOffset,0,0x5800,0x400);
             anim->layerTimer=20;
         } else if (kind=='s'||kind=='w') {
             s32 srcOffset=sBgAnimFrameOffsets[anim->layerFrame]+0x6000;
-            void* res=(*(JKRArchive**)((u8*)lbl_8053AAF8+0xa4))->getResource('SCH ',sBgAnimSch);
+            void* res=(*(JKRArchive**)((u8*)lbl_8053AAF8+GAME_UI_ARCHIVE))->getResource('SCH ',sBgAnimSch);
             LoadBgCharData(*(void**)(lbl_8053AB10+0x20),res,srcOffset,0,0x1c00,0x400);
         } else if (kind=='k'||kind=='v') {
             if (anim->layerFrame>=4) anim->layerFrame=0;
             s32 srcOffset=sBgAnimFrameOffsets[anim->layerFrame]+0x1000;
-            void* res=(*(JKRArchive**)((u8*)lbl_8053AAF8+0xa4))->getResource('SCH ',sBgAnimSch);
+            void* res=(*(JKRArchive**)((u8*)lbl_8053AAF8+GAME_UI_ARCHIVE))->getResource('SCH ',sBgAnimSch);
             LoadBgCharData(*(void**)(lbl_8053AB10+0x20),res,srcOffset,0,0x5c00,0x400);
         } else if (*(s32*)((u8*)GetAreaManager()+0x40)==0x1b || *(const u8*)stageType=='y') {
             if (anim->layerFrame>=4) anim->layerFrame=0;
             s32 srcOffset=sBgAnimFrameOffsets[anim->layerFrame*2]+0x4000;
-            void* res=(*(JKRArchive**)((u8*)lbl_8053AAF8+0xa4))->getResource('SCH ',sBgAnimSch);
+            void* res=(*(JKRArchive**)((u8*)lbl_8053AAF8+GAME_UI_ARCHIVE))->getResource('SCH ',sBgAnimSch);
             LoadBgCharData(*(void**)(lbl_8053AB10+0x20),res,srcOffset,0,0x5800,0x800);
         }
     }

@@ -23,10 +23,10 @@ extern "C" {
 extern const f32 lbl_805421B0;
 extern char lbl_804AC2D8[];
 void __dt__5ActorFv(void*, s32);
-extern JGeometry::TVec3f lbl_80471E28[];
+extern const JGeometry::TVec3f lbl_80471E28[];
 bool fn_801F2618(void*, JGeometry::TVec3f*, int);
 bool fn_8023B0F4(int, f32*, int, f32, int);
-int fn_8022CAF8(int);
+int GetPlayerFormation(int);
 bool fn_8022F478(int);
 int fn_80238CB4(int);
 s32 CountPlayersStandingOn(s32);
@@ -221,8 +221,9 @@ extern "C" void fn_8033CD44(PyramidDecoration* decoration) {
 extern "C" bool fn_8033D264(UnkObj8033D264* self, u8 dir) {
     s32 h;
     bool result = false;
-    JGeometry::TVec3f saved = self->mPos;
+    JGeometry::TVec3f saved;
     const JGeometry::TVec3f& off = lbl_80471E28[dir];
+    saved = self->mPos;
     self->mOffset.x = off.x;
     self->mOffset.y = off.y;
     self->mOffset.z = off.z;
@@ -259,7 +260,7 @@ extern "C" bool fn_8033D264(UnkObj8033D264* self, u8 dir) {
         result = true;
         for (int i = 0; i < 4; i++) {
             if (fn_8023B0F4(i, rect, self->unk4, 0.0f, 0)) {
-                if (fn_8022CAF8(i) != 5 || !fn_8022F478(i)) {
+                if (GetPlayerFormation(i) != 5 || !fn_8022F478(i)) {
                     h = self->unk198;
                     s32 r = fn_80238CB4(i);
                     if (r != h) result = false;

@@ -1,5 +1,6 @@
 // TU 0x80212e3c-0x80213e00 (actor ARIJ).
 // Function bodies from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
 
@@ -367,7 +368,7 @@ extern "C" void fn_80213098(char* p) {
             prm.mMtx = mtx;
             if (AS32(0x230) & 0x2000) {
                 if (AS32(4) < 8) {
-                    void* res = (*(ArijResMgr**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, lbl_8046A564);
+                    void* res = (*(ArijResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->get(0x534f4220, lbl_8046A564);
                     fn_802F86CC(*(void**)((char*)lbl_8053AB10 + 0x20), p + 0xc, res, lbl_8053FB48, lbl_8053FB48, id, &prm);
                 }
             } else {

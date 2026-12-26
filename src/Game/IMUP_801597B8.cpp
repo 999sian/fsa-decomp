@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "Game/SinitPoolChain.h"
 #include "Game/ItemBase.h"
@@ -63,42 +64,52 @@ extern "C" void fn_801597C0(FSAVirtBase* p) {
     p->m7();
 }
 
-extern "C" void fn_801597EC(char* this_) {
-    s32 id = *(s32*)(this_ + 0x234);
-    if (id == 0x10 || (u32)(id - 0x11) <= 1 || (u32)(id - 0x16) <= 2 || id == 0x19) {
-        Actor_CreateByID(GetActorPool(), 0x4b455930, *(void**)(this_ + 0x4), this_ + 0xc, (id + 0xf0) + (*(s32*)(this_ + 0x250) << 12), -1, -1);
-    } else if (id == 0x13) {
-        fn_80236DB0(*(void**)(this_ + 0x274));
-    } else if (id == 0x15) {
-        fn_80236C88(*(void**)(this_ + 0x274));
-    } else if (id == 0x20) {
-        Actor_CreateByID(GetActorPool(), 0x4352544c, *(void**)(this_ + 0x4), this_ + 0xc, (*(s32*)(this_ + 0x250) << 16) | 1, -1, -1);
-    } else if (id == 0x21) {
-        Actor_CreateByID(GetActorPool(), 0x4e495741, *(void**)(this_ + 0x4), this_ + 0xc, (*(s32*)(this_ + 0x250) << 8) | 5, -1, -1);
-    } else if (id == 0x22) {
-        Actor_CreateByID(GetActorPool(), 0x424d5459, *(void**)(this_ + 0x4), this_ + 0xc, (*(s32*)(this_ + 0x250) << 16) | 5, -1, -1);
-    } else if (id == 0x23) {
-        Actor_CreateByID(GetActorPool(), 0x4e4e4a4e, *(void**)(this_ + 0x4), this_ + 0xc, 0, -1, -1);
-    } else if (id == 0x24) {
-        Actor_CreateByID(GetActorPool(), 0x4e495741, *(void**)(this_ + 0x4), this_ + 0xc, (*(s32*)(this_ + 0x250) << 8) | 0x1005, -1, -1);
-    } else if (id == 0x25) {
-        Actor_CreateByID(GetActorPool(), 0x4352544c, *(void**)(this_ + 0x4), this_ + 0xc, (*(s32*)(this_ + 0x250) << 16) | 3, -1, -1);
-    } else if (id >= 0x30) {
-        if (id == 0x4a) {
-            fn_80236ED8(*(void**)(this_ + 0x274), 2);
+extern "C" void fn_801597EC(char* message) {
+    // Spawn the reward actor or apply the item directly to the player group.
+    s32 rewardId = *(s32*)(message + 0x234);
+    if (rewardId == 0x10 || (u32)(rewardId - 0x11) <= 1 || (u32)(rewardId - 0x16) <= 2 || rewardId == 0x19) {
+        Actor_CreateByID(GetActorPool(), 'KEY0', *(void**)(message + 0x4),
+                         message + 0xc, (rewardId + 0xf0) + (*(s32*)(message + 0x250) << 12), -1, -1);
+    } else if (rewardId == 0x13) {
+        fn_80236DB0(*(void**)(message + 0x274));
+    } else if (rewardId == 0x15) {
+        fn_80236C88(*(void**)(message + 0x274));
+    } else if (rewardId == 0x20) {
+        Actor_CreateByID(GetActorPool(), 'CRTL', *(void**)(message + 0x4),
+                         message + 0xc, (*(s32*)(message + 0x250) << 16) | 1, -1, -1);
+    } else if (rewardId == 0x21) {
+        Actor_CreateByID(GetActorPool(), 'NIWA', *(void**)(message + 0x4),
+                         message + 0xc, (*(s32*)(message + 0x250) << 8) | 5, -1, -1);
+    } else if (rewardId == 0x22) {
+        Actor_CreateByID(GetActorPool(), 'BMTY', *(void**)(message + 0x4),
+                         message + 0xc, (*(s32*)(message + 0x250) << 16) | 5, -1, -1);
+    } else if (rewardId == 0x23) {
+        Actor_CreateByID(GetActorPool(), 'NNJN', *(void**)(message + 0x4),
+                         message + 0xc, 0, -1, -1);
+    } else if (rewardId == 0x24) {
+        Actor_CreateByID(GetActorPool(), 'NIWA', *(void**)(message + 0x4),
+                         message + 0xc, (*(s32*)(message + 0x250) << 8) | 0x1005, -1, -1);
+    } else if (rewardId == 0x25) {
+        Actor_CreateByID(GetActorPool(), 'CRTL', *(void**)(message + 0x4),
+                         message + 0xc, (*(s32*)(message + 0x250) << 16) | 3, -1, -1);
+    } else if (rewardId >= 0x30) {
+        if (rewardId == 0x4a) {
+            fn_80236ED8(*(void**)(message + 0x274), 2);
         } else {
-            s32 kind = 1;
-            s32 n = id - 0x2f;
-            if (id >= 0x40) {
-                n = id - 0x3f;
-                kind = 2;
+            s32 itemGroup = 1;
+            s32 itemNumber = rewardId - 0x2f;
+            if (rewardId >= 0x40) {
+                itemNumber = rewardId - 0x3f;
+                itemGroup = 2;
             }
-            if (*(s32*)(this_ + 0x264) == 0) {
-                if (*(s32*)(this_ + 0x254) == 0 && (s32)fn_802373EC(*(void**)(this_ + 0x250)) != 0 && lbl_8053AAF8[0x7f] == 1 && *(s32*)(this_ + 0x258) == 0) {
-                    *(s32*)(this_ + 0x294) = (s32)fn_802373EC(*(void**)(this_ + 0x274));
-                    *(s32*)(this_ + 0x298) = (s32)fn_8023725C(*(void**)(this_ + 0x274));
+            if (*(s32*)(message + 0x264) == 0) {
+                if (*(s32*)(message + 0x254) == 0 &&
+                    (s32)fn_802373EC(*(void**)(message + 0x250)) != 0 &&
+                    lbl_8053AAF8[0x7f] == 1 && *(s32*)(message + 0x258) == 0) {
+                    *(s32*)(message + 0x294) = (s32)fn_802373EC(*(void**)(message + 0x274));
+                    *(s32*)(message + 0x298) = (s32)fn_8023725C(*(void**)(message + 0x274));
                 }
-                fn_802372F8(*(void**)(this_ + 0x250), n, kind);
+                fn_802372F8(*(void**)(message + 0x250), itemNumber, itemGroup);
             }
         }
     }
@@ -183,7 +194,7 @@ extern "C" void fn_80159C28(char* this_) {
                 s32 n = id + 0x1d;
                 JGeometry::TVec3<f32> pos(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10), *(f32*)(this_ + 0x14));
                 if (*(s32*)(this_ + 4) < 8) {
-                    void* model = (*(FSAObjMgr**)(lbl_8053AAF8 + 0xa4))->getResource(0x534f4220, lbl_804660B8);
+                    void* model = (*(FSAObjMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x534f4220, lbl_804660B8);
                     fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), (Vec3f*)&pos, model, n, 1.0f, 1.0f, &rec);
                 }
                 Actor_SyncSpriteToGba(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, *(s32*)(this_ + 0x234) + 0x1d, 0, 2, -1, 1, 0, 0);
@@ -213,7 +224,7 @@ extern "C" void fn_80159C28(char* this_) {
                     s32 n = id + 0x11;
                     JGeometry::TVec3<f32> pos(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10), *(f32*)(this_ + 0x14));
                     if (*(s32*)(this_ + 4) < 8) {
-                        void* model = (*(FSAObjMgr**)(lbl_8053AAF8 + 0xa4))->getResource(0x534f4220, lbl_804660B8);
+                        void* model = (*(FSAObjMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x534f4220, lbl_804660B8);
                         fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), (Vec3f*)&pos, model, n, 1.0f, 1.0f, &rec);
                     }
                     Actor_SyncSpriteToGba(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, *(s32*)(this_ + 0x234) + 0x11, 0, 2, -1, 1, 0, 0);
@@ -221,7 +232,7 @@ extern "C" void fn_80159C28(char* this_) {
                     s32 n = id + 0x1cd;
                     JGeometry::TVec3<f32> pos(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10), *(f32*)(this_ + 0x14));
                     if (*(s32*)(this_ + 4) < 8) {
-                        void* model = (*(FSAObjMgr**)(lbl_8053AAF8 + 0xa4))->getResource(0x534f4220, lbl_804660B8);
+                        void* model = (*(FSAObjMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x534f4220, lbl_804660B8);
                         fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), (Vec3f*)&pos, model, n, 1.0f, 1.0f, &rec);
                     }
                     Actor_SyncSpriteToGba(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, *(s32*)(this_ + 0x234) + 0x1cd, 0, 2, -1, 1, 0, 0);
@@ -529,7 +540,7 @@ extern "C" void fn_8015A374(char* this_) {
                     *(s32*)(this_ + 0x238) = 0x14;
                     char* o = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x290));
                     if (o != NULL) {
-                        *(s32*)(o + 0x250) = *(s32*)(gSoundMgr + 0x58);
+                        *(s32*)(o + 0x250) = *(s32*)(gSoundMgr + SOUND_CURRENT_BGM);
                         *(s32*)(o + 0x230) = 4;
                         *(JGeometry::TVec3f*)(o + 0x3c) = JGeometry::TVec3f(lbl_8053D4AC, lbl_8053D4B0, lbl_8053D4AC);
                     }

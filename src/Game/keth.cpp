@@ -1,5 +1,6 @@
 // Functions imported from EverydaySimpleDev/FSA-Decomp (CC0).
 // TU 8015C828-8015DE10 (KETH). Remaining functions are not yet decompiled.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "Game/ItemBase.h"
@@ -22,19 +23,19 @@ extern "C" void* fn_8015C828(void* this_, s16 freeFlag) {
 }
 
 // from src/Game/fn_8015C888.cpp
-extern "C" s32 fn_802265DC(void* targetPos, void* arg1, s32 zero);
+extern "C" s32 Tile_IsBlockedAt(void* targetPos, void* arg1, s32 zero);
 
 // fn_8015C888 - KETH's ("Keese") override of the base Actor vtable's
 // slot 19 ("can I move this way" query, per
 // project_fsa_actor_system_discovery.md and
 // project_fsa_zlda_actor_progress.md, where it's called via a genuine
-// virtual dispatch in update()). A thin forwarder: fn_802265DC(targetPos,
+// virtual dispatch in update()). A thin forwarder: Tile_IsBlockedAt(targetPos,
 // arg1, 0) - not itself decompiled, but the fixed 0 second argument (vs
 // whatever the base default passes) is consistent with Keese's erratic
 // flight ignoring the normal terrain/ground movement constraint most
 // grounded actors check.
 extern "C" s32 fn_8015C888(void* this_, void* arg1, void* targetPos) {
-    return fn_802265DC(targetPos, arg1, 0);
+    return Tile_IsBlockedAt(targetPos, arg1, 0);
 }
 
 struct KethRandom {
@@ -49,14 +50,14 @@ struct KethRandom {
         return out.f - 1.0f;
     }
 };
-struct KethGame { u8 pad[0xb4]; KethRandom rnd; };
+struct KethGame { u8 pad[GAME_RNG_SEED]; KethRandom rnd; };
 extern KethGame* lbl_8053AAF8;
 
 static inline f32 kethRandFrom(void* __restrict game, int multiplier = 0x19660d) {
     unsigned int* base = (unsigned int*)game;
     union { f32 f; u32 s; } out;
-    base[45] = base[45] * multiplier + 0x3c6ef35f;
-    out.s = (base[45] >> 9) | 0x3f800000;
+    base[GAME_RNG_SEED / 4] = base[GAME_RNG_SEED / 4] * multiplier + 0x3c6ef35f;
+    out.s = (base[GAME_RNG_SEED / 4] >> 9) | 0x3f800000;
     return out.f - 1.0f;
 }
 
@@ -324,7 +325,17 @@ extern "C" void fn_8015CCF8(char* this_) {
         break;
     case 3: {
         ApproachClamped((f32*)(this_ + 0x26c), *(f32*)(this_ + 0x270), 0.3f, 0.5f);
-        kethOrbit((f32*)(this_ + 0xc), (f32*)(this_ + 0x280), *(f32*)(this_ + 0x26c), (u16)(*(u16*)(this_ + 0x268) + *(s32*)(this_ + 0x244)));
+        {
+            f32* table = sincosTable___5JMath;
+            u16 a = *(u16*)(this_ + 0x268) + *(s32*)(this_ + 0x244);
+            f32 sx = table[(a >> 5)*2];
+            f32 cy = table[(a >> 5)*2+1];
+            f32 r = *(f32*)(this_ + 0x26c);
+            sx = r * sx;
+            cy = r * cy;
+            *(f32*)(this_ + 0xc) = *(f32*)(this_ + 0x280) + sx;
+            *(f32*)(this_ + 0x10) = *(f32*)(this_ + 0x284) + cy;
+        }
         *(s32*)(this_ + 0x244) += 0x200;
         if (*(s32*)(this_ + 0x234) <= 0) {
             ++*(s32*)(this_ + 0x258);

@@ -1949,11 +1949,6 @@ extern "C" u8 fn_801E1DE8(void* this_) {
 
 extern "C" void fn_801E1E08(void* this_) {
     extern u8 gSaveSlots[];
-    extern f32 lbl_8053F4A4;
-    extern f32 lbl_8053F4C0;
-    extern f32 lbl_8053F4C4;
-    extern f32 lbl_8053F4C8;
-    extern f32 lbl_8053F480;
     char* p = (char*)this_;
     if (*(s32*)(p + 0x2bc) >= 0) {
         if ((*(volatile u32*)(p + 0x230) & 0x80000) == 0) {
@@ -1981,23 +1976,15 @@ extern "C" void fn_801E1E08(void* this_) {
     }
     *(s32*)(p + 0x4) = 0;
     *(s32*)(p + 0x98) = 0;
-    s32 kind = *(volatile s32*)(p + 0x4);
-    char* record = (char*)GetAreaManager();
-    char* field = (kind < 8) ? (record + 0xcc) : (record + 0xdc);
-    *(f32*)(p + 0xc) = *(f32*)field - lbl_8053F4A4;
-    kind = *(s32*)(p + 0x4);
-    record = (char*)GetAreaManager();
-    field = (kind < 8) ? (record + 0xcc) : (record + 0xdc);
-    f32 zero = lbl_8053F4A4;
-    f32 one = lbl_8053F4C0;
-    f32 negOne = lbl_8053F4C4;
-    f32 sum = lbl_8053F4C8 + *(f32*)(field + 4);
-    *(f32*)(p + 0x10) = sum;
-    *(f32*)(p + 0x14) = zero;
-    *(f32*)(p + 0x54) = one;
-    *(f32*)(p + 0x58) = one;
-    *(f32*)(p + 0x5c) = one;
-    ((JGeometry::TBox2f*)(p + 0x60))->set(one, one, negOne, negOne);
+    char* field = thnkFieldAt(*(volatile s32*)(p + 0x4));
+    *(f32*)(p + 0xc) = *(f32*)field - 30.0f;
+    field = thnkFieldAt(*(s32*)(p + 0x4));
+    *(f32*)(p + 0x10) = 100.0f + *(f32*)(field + 4);
+    *(f32*)(p + 0x14) = 30.0f;
+    *(f32*)(p + 0x54) = 1.0f;
+    *(f32*)(p + 0x58) = 1.0f;
+    *(f32*)(p + 0x5c) = 1.0f;
+    ((JGeometry::TBox2f*)(p + 0x60))->set(1.0f, 1.0f, -1.0f, -1.0f);
     *(f32*)(p + 0x70) = *(f32*)(p + 0x60);
     *(f32*)(p + 0x74) = *(f32*)(p + 0x64);
     *(f32*)(p + 0x78) = *(f32*)(p + 0x68);
@@ -2011,12 +1998,11 @@ extern "C" void fn_801E1E08(void* this_) {
     *(s32*)(p + 0x2bc) = -1;
     *(s32*)(p + 0x2c0) = 0;
     *(s16*)(p + 0x2cc) = RandomInt(0x79) + 0xb4;
-    f32 zero2 = lbl_8053F480;
     *(s16*)(p + 0x2ce) = 0;
     *(s32*)(p + 0x2d0) = -1;
     *(s32*)(p + 0x250) = -1;
-    *(f32*)(p + 0x254) = zero2;
-    *(f32*)(p + 0x258) = zero2;
+    *(f32*)(p + 0x254) = 0.0f;
+    *(f32*)(p + 0x258) = 0.0f;
 }
 
 extern "C" void fn_801E2004(void* this_) {

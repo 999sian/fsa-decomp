@@ -1,5 +1,6 @@
 // TU 0x8021a570-0x8021af28.
 // Function bodies from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include <math.h>
 
@@ -14,7 +15,7 @@ struct SwingRandom {
         return out.f - 1.0f;
     }
 };
-struct SwingGame { u8 pad[0xb4]; SwingRandom rnd; };
+struct SwingGame { u8 pad[GAME_RNG_SEED]; SwingRandom rnd; };
 
 struct SwingRecord {
     s32 mState;   // 0x0

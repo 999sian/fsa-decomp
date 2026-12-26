@@ -1,4 +1,5 @@
 #define GAME_ACTOR_USE_SDK_VEC
+#include "Game/RegionalOffsets.h"
 #include "Game/Actor.h"
 #include "Game/ItemBase.h"
 #include "JSystem/JGeometry/Box.h"
@@ -74,7 +75,7 @@ extern "C" void fn_802C99A4(u8* this_) {
     ((u8*)&rec.w14)[2] = 0;
     ((u8*)&rec.w14)[3] = alpha;
     rec.w18 = mtx;
-    void* tex = (*(ObjSlots**)((u8*)lbl_8053AAF8 + 0xa4))->v4('TIMG', lbl_8046D818);
+    void* tex = (*(ObjSlots**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->v4('TIMG', lbl_8046D818);
     if (*(s32*)(this_ + 4) < 8) {
         fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), this_ + 0xc, (u32)tex, (u8*)&rec);
     }

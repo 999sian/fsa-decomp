@@ -1,5 +1,6 @@
 // TKTA_801549B0: .text 0x801549B0-0x801555D8 (actor TKTA)
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JMath/JMath.h"
 
@@ -136,7 +137,7 @@ struct TktaRandom {
         return out.f - lbl_8053D334;
     }
 };
-struct TktaGame { u8 pad[0xb4]; TktaRandom rnd; };
+struct TktaGame { u8 pad[GAME_RNG_SEED]; TktaRandom rnd; };
 extern TktaGame* lbl_8053AAF8;
 extern "C" void Actor_FindNearestPlayer(void* this_, u32 a, u16* ang, s32* out, s32 b, s32 c, s32 d, s32 e);
 extern const f32 lbl_8053D33C;

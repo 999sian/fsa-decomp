@@ -524,25 +524,39 @@ void J2DWindowEx::setTevStage(bool p1)
     }
 }
 
-void J2DWindowEx::setStage(J2DTevStage* stage, J2DWindowEx::stage_enum stageNum)
+void J2DWindowEx::setStage(J2DTevStage* stage, J2DWindowEx::stage_enum preset)
 {
-    const u8 colorData[6][4] = {
-        { 0x0f, 0x08, 0x0a, 0x0f }, { 0x0f, 0x08, 0x0a, 0x0f }, { 0x0f, 0x0a, 0x00, 0x0f },
-        { 0x02, 0x04, 0x08, 0x0f }, { 0x02, 0x04, 0x08, 0x0f }, { 0x0f, 0x0f, 0x0f, 0x0a },
+    // Configure the window preset's color and alpha inputs for a clamped TEV add.
+    const u8 colorInputs[6][4] = {
+        { GX_CC_ZERO, GX_CC_TEXC, GX_CC_RASC, GX_CC_ZERO },
+        { GX_CC_ZERO, GX_CC_TEXC, GX_CC_RASC, GX_CC_ZERO },
+        { GX_CC_ZERO, GX_CC_RASC, GX_CC_CPREV, GX_CC_ZERO },
+        { GX_CC_C0, GX_CC_C1, GX_CC_TEXC, GX_CC_ZERO },
+        { GX_CC_C0, GX_CC_C1, GX_CC_TEXC, GX_CC_ZERO },
+        { GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_RASC },
     };
-    const u8 alphaData[6][4] = {
-        { 0x07, 0x04, 0x05, 0x07 }, { 0x05, 0x07, 0x07, 0x07 }, { 0x07, 0x05, 0x00, 0x07 },
-        { 0x01, 0x02, 0x04, 0x07 }, { 0x07, 0x07, 0x07, 0x02 }, { 0x07, 0x07, 0x07, 0x05 },
+    const u8 alphaInputs[6][4] = {
+        { GX_CA_ZERO, GX_CA_TEXA, GX_CA_RASA, GX_CA_ZERO },
+        { GX_CA_RASA, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO },
+        { GX_CA_ZERO, GX_CA_RASA, GX_CA_APREV, GX_CA_ZERO },
+        { GX_CA_A0, GX_CA_A1, GX_CA_TEXA, GX_CA_ZERO },
+        { GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_A1 },
+        { GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_RASA },
     };
-    const u8 opData[6][5] = {
-        { 0, 0, 0, 1, 0 }, { 0, 0, 0, 1, 0 }, { 0, 0, 0, 1, 0 }, { 0, 0, 0, 1, 0 }, { 0, 0, 0, 1, 0 }, { 0, 0, 0, 1, 0 },
+    const u8 tevOps[6][5] = {
+        { GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV },
+        { GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV },
+        { GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV },
+        { GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV },
+        { GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV },
+        { GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV },
     };
 
-    stage->setTevColorAB(colorData[stageNum][0], colorData[stageNum][1]);
-    stage->setTevColorCD(colorData[stageNum][2], colorData[stageNum][3]);
-    stage->setTevColorOp(opData[stageNum][0], opData[stageNum][1], opData[stageNum][2], opData[stageNum][3], opData[stageNum][4]);
-    stage->setAlphaABCD(alphaData[stageNum][0], alphaData[stageNum][1], alphaData[stageNum][2], alphaData[stageNum][3]);
-    stage->setTevAlphaOp(opData[stageNum][0], opData[stageNum][1], opData[stageNum][2], opData[stageNum][3], opData[stageNum][4]);
+    stage->setTevColorAB(colorInputs[preset][0], colorInputs[preset][1]);
+    stage->setTevColorCD(colorInputs[preset][2], colorInputs[preset][3]);
+    stage->setTevColorOp(tevOps[preset][0], tevOps[preset][1], tevOps[preset][2], tevOps[preset][3], tevOps[preset][4]);
+    stage->setAlphaABCD(alphaInputs[preset][0], alphaInputs[preset][1], alphaInputs[preset][2], alphaInputs[preset][3]);
+    stage->setTevAlphaOp(tevOps[preset][0], tevOps[preset][1], tevOps[preset][2], tevOps[preset][3], tevOps[preset][4]);
 }
 
 bool J2DWindowEx::setBlack(JUTColor black)

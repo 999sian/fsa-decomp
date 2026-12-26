@@ -1,4 +1,5 @@
 #define GAME_ACTOR_USE_SDK_VEC
+#include "Game/RegionalOffsets.h"
 #include "Game/Hnry.h"
 #include "Game/ItemBase.h"
 #include "JSystem/JGeometry/Vec.h"
@@ -170,7 +171,7 @@ inline u8 actorRoomMode(u32 room) {
 
 inline f32 actorRandomUnit() {
     union { u32 bits; f32 value; } out;
-    u32* seed = (u32*)((char*)lbl_8053AAF8 + 0xb4);
+    u32* seed = (u32*)((char*)lbl_8053AAF8 + GAME_RNG_SEED);
     *seed = *seed * 0x19660d + 0x3c6ef35f;
     out.bits = (*seed >> 9) | 0x3f800000;
     return out.value - 1.0f;
@@ -348,7 +349,7 @@ extern "C" void fn_8031A6A4(u8* self) {
         break;
     case 1:
         Actor_PlaySound((Actor*)self,0x5006d,0);
-        SpawnParticleEffect((*(s32*)(self+0x4)),self+0xc,lbl_80541948,((const u16(*)[8])tables)[0][(*(s32*)(self+0x270))],0,0,0,0,1);
+        SpawnParticleEffect((*(s32*)(self+0x4)),self+0xc,lbl_80541948,((const u16*)tables)[(*(s32*)(self+0x270))],0,0,0,0,1);
         SpawnParticleEffect((*(s32*)(self+0x4)),self+0xc,lbl_80541948,((const u16(*)[8])tables)[1][(*(s32*)(self+0x270))],0,0,0,0,1);
         SpawnParticleEffect((*(s32*)(self+0x4)),self+0xc,lbl_80541948,((const u16(*)[8])tables)[2][(*(s32*)(self+0x270))],0,0,0,0,1);
         (*(s32*)(self+0x258))=10; (*(s32*)(self+0x230))=2;
@@ -475,20 +476,20 @@ extern "C" void fn_8031B994(Actor* actor) {
         *(f32*)((char*)actor + 0x2b0) = 0.0f;
         {
             randomState = (char*)lbl_8053AAF8;
-            u32 nextSeed = *(u32*)(randomState + 0xb4) * 0x19660d + 0x3c6ef35f;
-            *(u32*)(randomState + 0xb4) = nextSeed;
+            u32 nextSeed = *(u32*)(randomState + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+            *(u32*)(randomState + GAME_RNG_SEED) = nextSeed;
         }
     }
-    rawSeed = *(u32*)(randomState + 0xb4);
+    rawSeed = *(u32*)(randomState + GAME_RNG_SEED);
     randomFloatBits = (rawSeed >> 9) | 0x3f800000;
     *(s32*)((char*)actor + 0x27c) = (s32)(65536.0f * (*(f32*)&randomFloatBits - 1.0f));
     *(s32*)((char*)actor + 0x230) = 0;
     *(s32*)((char*)actor + 0x234) = *(s32*)((char*)actor + 0x230);
     {
         char* randomState = (char*)lbl_8053AAF8;
-        u32 nextSeed = *(u32*)(randomState + 0xb4) * 0x19660d + 0x3c6ef35f;
-        *(u32*)(randomState + 0xb4) = nextSeed;
-        u32 randomFloatBits = (*(u32*)(randomState + 0xb4) >> 9) | 0x3f800000;
+        u32 nextSeed = *(u32*)(randomState + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+        *(u32*)(randomState + GAME_RNG_SEED) = nextSeed;
+        u32 randomFloatBits = (*(u32*)(randomState + GAME_RNG_SEED) >> 9) | 0x3f800000;
         *(s32*)((char*)actor + 0x264) = (s32)(65535.0f * (*(f32*)&randomFloatBits - 1.0f));
     }
     actor->mPos.z = 24.0f;
@@ -514,9 +515,9 @@ extern "C" void fn_8031B994(Actor* actor) {
         *(s32*)((char*)actor + 0x98) = 2;
         {
             char* randomState = (char*)lbl_8053AAF8;
-            u32 nextSeed = *(u32*)(randomState + 0xb4) * 0x19660d + 0x3c6ef35f;
-            *(u32*)(randomState + 0xb4) = nextSeed;
-            u32 randomFloatBits = (*(u32*)(randomState + 0xb4) >> 9) | 0x3f800000;
+            u32 nextSeed = *(u32*)(randomState + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+            *(u32*)(randomState + GAME_RNG_SEED) = nextSeed;
+            u32 randomFloatBits = (*(u32*)(randomState + GAME_RNG_SEED) >> 9) | 0x3f800000;
             *(s32*)((char*)actor + 0x98) |= (s32)(1.99f * (*(f32*)&randomFloatBits - 1.0f));
         }
         break;
@@ -524,9 +525,9 @@ extern "C" void fn_8031B994(Actor* actor) {
     case 7:
         {
             char* randomState = (char*)lbl_8053AAF8;
-            u32 nextSeed = *(u32*)(randomState + 0xb4) * 0x19660d + 0x3c6ef35f;
-            *(u32*)(randomState + 0xb4) = nextSeed;
-            u32 randomFloatBits = (*(u32*)(randomState + 0xb4) >> 9) | 0x3f800000;
+            u32 nextSeed = *(u32*)(randomState + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+            *(u32*)(randomState + GAME_RNG_SEED) = nextSeed;
+            u32 randomFloatBits = (*(u32*)(randomState + GAME_RNG_SEED) >> 9) | 0x3f800000;
             *(s32*)((char*)actor + 0x98) |= (s32)(1.99f * (*(f32*)&randomFloatBits - 1.0f));
         }
         break;

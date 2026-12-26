@@ -52,7 +52,7 @@ extern "C" u8 fn_8023ED8C(int);
 extern "C" void fn_80230C6C(int);
 extern "C" u8 fn_8023E854(int);
 extern "C" void fn_8023DFF4(int, void*);
-extern "C" int fn_8022CAF8(int);
+extern "C" int GetPlayerFormation(int);
 extern "C" u8 fn_802341D0(int);
 extern "C" void fn_803703C8(void* self);
 extern "C" void fn_8022FE80(int, int, int, int, int);
@@ -463,7 +463,7 @@ extern "C" void fn_80370764(char* self)
 			goto afterPlayerSetup;
 		}
 	}
-	if (fn_8022CAF8(0) == 4) {
+	if (GetPlayerFormation(0) == 4) {
 		fn_8022CA6C(0, 5, 0);
 	}
 afterPlayerSetup:
@@ -480,7 +480,7 @@ afterPlayerSetup:
 		}
 		{
 			if (*(u8*)(self + 0x398) != 0 && *(s32*)(self + 0x240) == 0) {
-				if (fn_8022CAF8(0) == lbl_80474F30[*(s32*)(self + 0x394)]) {
+				if (GetPlayerFormation(0) == lbl_80474F30[*(s32*)(self + 0x394)]) {
 					if (((u8 (*)(int))fn_802300EC)(0)) {
 						// The message box opens at the centre of the screen.
 						pos.set((f32)(s32)JUTVideo::getManager()->getFbWidth() / 2.0f, (f32)(s32)JUTVideo::getManager()->getEfbHeight() / 2.0f, 0.0f);

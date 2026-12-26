@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 
 struct ScreenTransitionState {
@@ -229,7 +230,7 @@ extern "C" void* fn_80443760(void* this_) {
         __ct__9J2DScreenFv(screen);
     }
     *(void**)(self + 4) = screen;
-    setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(self + 4), (const char*)lbl_8048FBC4, 0x1100000, *(void**)(lbl_80529DEC + 0x10));
+    setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(self + 4), (const char*)lbl_8048FBC4, 0x1100000, *(void**)(lbl_80529DEC + SHARED_SCENE_ARCHIVE));
 
     obj = __nw__FUl(0x2c);
     if (obj != 0) {

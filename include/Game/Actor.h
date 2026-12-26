@@ -75,7 +75,7 @@ public:
     /* 0x004 */ union { u32 field_04; u32 mRoom; };
     /* 0x008 */ u32 field_08;
     /* 0x00C */ union { Vec field_0C; Vec mPos; };              /* copied to field_18 by v05 */
-    /* 0x018 */ Vec field_18;
+    /* 0x018 */ union { Vec field_18; Vec mPrevPos; };
     /* 0x024 */ Vec field_24;
     /* 0x030 */ Vec field_30;
     /* 0x03C */ union { Vec field_3C; Vec mVel; };

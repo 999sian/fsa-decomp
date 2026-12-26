@@ -6,7 +6,11 @@
 namespace JMessage { struct TControl; }
 
 struct Tu80390818_Sub14 {
+#if defined(VERSION_G4SJ01)
+    u8 pad0[0x274];
+#else
     u8 pad0[0x2D0];
+#endif
     s32 m2D0;
 };
 

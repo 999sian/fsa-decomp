@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "JSystem/J2D/J2DPane.h"
 #include "JSystem/J2D/J2DPicture.h"
 #include "JSystem/J2D/J2DScreen.h"
@@ -196,7 +197,7 @@ extern "C" void* fn_804461D0(fn_804461D0_Self* self) {
     self->vt = lbl_804B1BB0;
     lbl_8053AEF8 = (u8*)self;
     self->screen = new J2DScreen();
-    self->screen->setPriority(lbl_80490020, 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x10));
+    self->screen->setPriority(lbl_80490020, 0x1100000, *(JKRArchive**)(lbl_80529DEC + SHARED_SCENE_ARCHIVE));
     for (int i = 0; i < 4; i++) {
         self->a[i] = new PaneState();
         PaneState_Init(self->a[i], self->screen->search(lbl_8048FC08[i * 24 + 1]));

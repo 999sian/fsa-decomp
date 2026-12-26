@@ -77,7 +77,7 @@ extern "C" HitRectMgr* fn_8020D58C(void);
 extern "C" bool fn_8020D6AC(void* l, s32 kind, const JGeometry::TVec3f& pos, s32 exclude, const u32* names);
 extern "C" u16 getMapCellType(JGeometry::TVec3f* pos, s32 room);
 extern "C" u16 getMapTileId(JGeometry::TVec3f* pos, s32 room);
-extern "C" u8 fn_802265DC(JGeometry::TVec3f* pos, s32 room, s32 zero);
+extern "C" u8 Tile_IsBlockedAt(JGeometry::TVec3f* pos, s32 room, s32 zero);
 extern const u32 lbl_8053EF18[2];
 extern "C" void* GetAreaManager(void);
 
@@ -122,7 +122,7 @@ extern "C" u8 fn_801C9AF8(char* p, s32 room, const JGeometry::TVec3f* in) {
         }
     }
     u8 r = 1;
-    if (!fn_802265DC(&pos, room, 0)) {
+    if (!Tile_IsBlockedAt(&pos, room, 0)) {
         s32 self = *(s32*)(p + 0x198);
         HitRectMgr* m = fn_8020D58C();
         if (!fn_8020D6AC(m->lists[m->other], room, pos, self, lbl_8053EF18)) {

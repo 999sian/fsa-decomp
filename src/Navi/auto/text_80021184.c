@@ -233,7 +233,7 @@ extern "C" s32 fn_80021DDC(s32 param_1) {
 
 extern "C" void fn_80022434(void) {}
 
-extern "C" BOOL fn_80022438(void* p, void* a, void* b, void* c, f32 f1, f32 f2, f32 f3, f32 f4) {
+extern "C" BOOL dNpc_setAnm(void* p, void* a, void* b, void* c, f32 f1, f32 f2, f32 f3, f32 f4) {
     BOOL ret = FALSE;
     if (p != 0) {
         fn_80010A58(p, fn_800638A4(a, b, lbl_802B7CA0 + 0x2200, 0x40), c, f1, f2, f3, f4);

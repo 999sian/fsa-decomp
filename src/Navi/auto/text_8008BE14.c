@@ -12,7 +12,7 @@ extern "C" void fn_8008D820(void* p, s32 n);
 extern void* lbl_8024751C[];
 extern "C" void fn_8008BE14(void* p);
 extern "C" void fn_80041268(void* a, void* b, s32 n);
-extern "C" void fn_8000E0F0(void* self, void* arg, f32 value);
+extern "C" void mDoExt_btkAnm_entry(void* self, void* arg, f32 value);
 extern "C" void fn_8000EBB8(void* a);
 extern s16 lbl_802FF04C[3];
 extern char lbl_802B7CA0[];
@@ -126,7 +126,7 @@ extern "C" int fn_8008C40C(char* p) {
     dst[0] = lbl_802FF04C[0];
     dst[1] = lbl_802FF04C[1];
     dst[2] = lbl_802FF04C[2];
-    fn_8000E0F0(p + 0x254, *(char**)(*(char**)(p + 0x250) + 4) + 0x58, *(f32*)(*(char**)(p + 0x258) + 0x10));
+    mDoExt_btkAnm_entry(p + 0x254, *(char**)(*(char**)(p + 0x250) + 4) + 0x58, *(f32*)(*(char**)(p + 0x258) + 0x10));
     fn_8000EBB8(*(void**)(p + 0x250));
     return 1;
 }

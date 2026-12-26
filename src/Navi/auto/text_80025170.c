@@ -1,4 +1,4 @@
-#include "types.h"
+#include "Navi/m_Do_hostIO.h"
 // Navi Trackers (framework.dol) code that had no source file yet.
 // .text 0x80025170-0x800275d8 (75 functions). split_file divides it into the game's real files.
 
@@ -44,14 +44,12 @@ extern u8 lbl_80226364[];
 extern u8 lbl_80226374[];
 extern u8 lbl_80226394[];
 extern u32 lbl_802262BC[];
-extern u8 lbl_8029FDB4[];
 extern u8 lbl_802A354C[];
 extern u32 lbl_802FED94;
 extern "C" void fn_801E41AC(void* dst, void* src, ...);
 extern "C" u32 fn_800137B8(void*, s32, s32);
-extern "C" void fn_80159C6C(void*, s32);
+extern "C" void JKRHeap_free(void*, s32);
 extern "C" void fn_800252B4(void);
-extern "C" u8 fn_800126C8(void*, void*, void*);
 extern "C" void fn_80021220(void*, s32);
 
 extern "C" void fn_8015AB1C(void*);
@@ -71,7 +69,7 @@ extern "C" void fn_800251D8(u8* param_1) {
     u8* p = param_1;
     s32 i = 0;
     do {
-        fn_80159C6C(*(void**)(p + 0x394), 0);
+        JKRHeap_free(*(void**)(p + 0x394), 0);
         *(u32*)(p + 0x394) = 0;
         i++;
         *(u32*)(p + 0x3c4) = 0;
@@ -84,7 +82,7 @@ extern "C" void fn_800251D8(u8* param_1) {
 
 extern "C" void fn_80025268(void) {
     fn_800252B4();
-    lbl_802A354C[4] = fn_800126C8(lbl_8029FDB4 + 4, lbl_80226364, lbl_802A354C);
+    lbl_802A354C[4] = fn_800126C8(&g_mDoHIO_root.subRoot, lbl_80226364, lbl_802A354C);
 }
 
 extern "C" void fn_8002544C(u8* param_1) {

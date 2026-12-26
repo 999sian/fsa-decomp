@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "Game/SinitPoolChain.h"
 #include "JSystem/JGeometry/Vec.h"
@@ -47,8 +48,8 @@ static inline u8 Slr3_BoxOnMap(JGeometry::TVec3<f32>& a, JGeometry::TVec3<f32>& 
 
 /* 0x19660d/0x3c6ef35f LCG at lbl_8053AAF8+0xB4, mantissa read as [0,1) */
 static inline f32 Slr3_NextRandom(char* random) {
-    *(u32*)(random + 0xb4) = *(u32*)(random + 0xb4) * 0x19660d + 0x3c6ef35f;
-    u32 bits = (*(u32*)(random + 0xb4) >> 9) | 0x3f800000;
+    *(u32*)(random + GAME_RNG_SEED) = *(u32*)(random + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+    u32 bits = (*(u32*)(random + GAME_RNG_SEED) >> 9) | 0x3f800000;
     return *(f32*)&bits - 1.0f;
 }
 
@@ -733,7 +734,7 @@ extern "C" void fn_80171AF8(char* actor) {
     if ((u8)fn_802DE814(0xa002204) == 1) {
         *(s32*)(actor + 0x108) = 0x10;
     }
-    if (*(s32*)(lbl_80529DEC + 0x118) == 0 && *(s32*)(lbl_80529DEC + 0x11c) == 3) {
+    if (*(s32*)(lbl_80529DEC + SHARED_STAGE) == 0 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 3) {
         *(s32*)(actor + 0x108) = 0x18;
     }
     *(s32*)(actor + 0x268) = *(s32*)(actor + 0x108);
@@ -742,7 +743,7 @@ extern "C" void fn_80171AF8(char* actor) {
     *(f32*)(actor + 0x288) = 70.0f;
     *(s32*)(actor + 0x118) = 0x10;
     ((JGeometry::TVec3<f32>*)(actor + 0x32c))->set(*(JGeometry::TVec3<f32>*)(actor + 0xc));
-    if (*(s32*)(lbl_80529DEC + 0x118) == 0 && *(s32*)(lbl_80529DEC + 0x11c) == 3) {
+    if (*(s32*)(lbl_80529DEC + SHARED_STAGE) == 0 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 3) {
         char* stage = GetAreaManager();
         if (*(s32*)(stage + 0x18) == 3) {
             char* stageInfo = GetAreaManager();
@@ -756,9 +757,9 @@ extern "C" void fn_80171AF8(char* actor) {
     *(s32*)(actor + 0x98) = 2;
     *(s32*)(actor + 0x250) = 0x47e;
     char* randomState = lbl_8053AAF8;
-    *(u32*)(randomState + 0xb4) = *(u32*)(randomState + 0xb4) * 0x19660d + 0x3c6ef35f;
+    *(u32*)(randomState + GAME_RNG_SEED) = *(u32*)(randomState + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
     {
-        u32 randomFloatBits = (*(u32*)(randomState + 0xb4) >> 9) | 0x3f800000;
+        u32 randomFloatBits = (*(u32*)(randomState + GAME_RNG_SEED) >> 9) | 0x3f800000;
         *(s32*)(actor + 0x23c) = (s32)((*(f32*)&randomFloatBits - 1.0f) * 100.0f) + 0x64;
     }
     *(u8*)(actor + 0x274) = 8;
@@ -771,9 +772,9 @@ extern "C" void fn_80171AF8(char* actor) {
     case 3: {
         *(u8*)(actor + 0x274) = 6;
         char* randomState = lbl_8053AAF8;
-        *(u32*)(randomState + 0xb4) = *(u32*)(randomState + 0xb4) * 0x19660d + 0x3c6ef35f;
+        *(u32*)(randomState + GAME_RNG_SEED) = *(u32*)(randomState + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
         {
-            u32 randomFloatBits = (*(u32*)(randomState + 0xb4) >> 9) | 0x3f800000;
+            u32 randomFloatBits = (*(u32*)(randomState + GAME_RNG_SEED) >> 9) | 0x3f800000;
             *(s32*)(actor + 0x23c) = (s32)((*(f32*)&randomFloatBits - 1.0f) * 50.0f) + 0x32;
         }
         *(s32*)(actor + 0x250) = 0x64;

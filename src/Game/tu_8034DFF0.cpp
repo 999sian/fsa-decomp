@@ -1,4 +1,5 @@
 #define GAME_ACTOR_USE_SDK_VEC
+#include "Game/RegionalOffsets.h"
 #include "Game/Actor.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
@@ -18,7 +19,7 @@ extern "C" u8 Player_IsEnabled(s32 idx);
 extern "C" u8 Player_IsBeingCarried(s32 idx);
 extern "C" u8 fn_8023B0F4(s32 idx, f32* rect, s32 room, f32 f, s32 zero);
 extern "C" s32 Game_CountActivePlayers(void* mgr);
-extern "C" s32 fn_8022CAF8(s32 idx);
+extern "C" s32 GetPlayerFormation(s32 idx);
 extern "C" void Actor_PlaySound(Actor* self, s32 soundId, s32 flag);
 extern "C" u8 fn_8023077C(void);
 extern "C" void fn_80230498(s32 idx, Vec* v, s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -47,7 +48,7 @@ struct FsaResourceManager {
 };
 
 struct FsaGameManager {
-    u8 _pad00[0xA4];
+    u8 _pad00[GAME_UI_ARCHIVE];
     FsaResourceManager* mResMgr; // +0xA4
 };
 
@@ -250,7 +251,7 @@ extern "C" void fn_8034E49C(YnswActor* floorSwitch) {
         advancePressTimer = 0;
         if (Game_CountActivePlayers(lbl_8053AAF8) != 1) {
             advancePressTimer = 1;
-        } else if (fn_8022CAF8(0) == 2) {
+        } else if (GetPlayerFormation(0) == 2) {
             advancePressTimer = 1;
         }
 

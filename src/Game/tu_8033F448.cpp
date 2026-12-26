@@ -1,4 +1,5 @@
 // TU 0x8033F448-0x8033F9A0.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 
 void operator delete(void* p);
@@ -73,7 +74,7 @@ extern "C" void fn_8033F4AC(u8* this_) {
                 v.x += 0.1f;
                 v.y = v.y - 0.1f;
                 HitPlayerGroup(i, 1, &v, 1);
-                lbl_80529DEC[0x239] |= (u8)(1 << i);
+                lbl_80529DEC[SHARED_FLAG_OFFSET(0x239)] |= (u8)(1 << i);
                 hit = 1;
             }
         }

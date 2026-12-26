@@ -1,6 +1,7 @@
 // Functions imported from EverydaySimpleDev/FSA-Decomp (CC0).
 // TU 80184040-80184D64 (FAGN). Remaining functions are not yet decompiled.
 #pragma auto_inline off
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
 
@@ -46,7 +47,7 @@ struct FagnRandom {
         return out.f - 1.0f;
     }
 };
-struct FagnGame { u8 pad[0xb4]; FagnRandom rnd; };
+struct FagnGame { u8 pad[GAME_RNG_SEED]; FagnRandom rnd; };
 extern FagnGame* lbl_8053AAF8;
 
 // FAGN init (vtable slot 1)

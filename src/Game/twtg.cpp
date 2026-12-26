@@ -1,5 +1,6 @@
 // TU 0x80313c20-0x80316e34 (actor TWTG).
 // Function bodies from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
+#include "Game/RegionalOffsets.h"
 #include "Game/esd/types.h"
 #undef ALIGN_NEXT
 #undef ALIGN_PREV
@@ -420,9 +421,9 @@ extern "C" void fn_80315EE8(char* p) {
             if (fn_803865B8(*(s32*)(p + 0x254))) {
                 if (fn_8037EFB4(*(s32*)(p + 0x254)) == 0) {
                     fn_80384C58(*(s32*)(p + 0x254), *(void**)(p + 0x198));
-                    if (*(u8*)((char*)lbl_8053AAF8 + 0x7e) != 0 && *(u8*)((char*)lbl_80529DEC + 0x24e) != 0) {
+                    if (*(u8*)((char*)lbl_8053AAF8 + 0x7e) != 0 && *(u8*)((char*)lbl_80529DEC + SHARED_FLAG_OFFSET(0x24e)) != 0) {
                         lbl_8053ABF8 = 1;
-                        *(u8*)((char*)lbl_80529DEC + 0x24e) = 0;
+                        *(u8*)((char*)lbl_80529DEC + SHARED_FLAG_OFFSET(0x24e)) = 0;
                         fn_8013670C(lbl_8053AAF8, 0xc);
                         *(s32*)(p + 0x234) = 2;
                     } else {
@@ -679,7 +680,7 @@ extern "C" void fn_803142E4(TwtgStateData* actor) {
         case 2: {
             fn_8022FF8C(actor->talkingPlayer, &bounds, actor->room, actor->talkHandle, 1, 0);
             s32 playerCount = Game_CountActivePlayers(lbl_8053AAF8);
-            f32 roll = ((TwtgRandom*)(lbl_8053AAF8 + 0xb4))->get();
+            f32 roll = ((TwtgRandom*)(lbl_8053AAF8 + GAME_RNG_SEED))->get();
             s32 rewardPlayer = (s32)(roll * playerCount) & 3;
             fn_803894BC(actor->talkingPlayer, rewardPlayer + 1);
             if (twtgAsk((char*)actor, 0x4da)) {
@@ -1178,10 +1179,10 @@ static inline void twtgSortOrder(TwtgOrd* actor) {
 
 // Adds one to the saved counter, which stops at 99.
 static inline void twtgIncCount(u8* save) {
-    if (save[0x24f] < 99) {
-        save[0x24f]++;
+    if (save[SHARED_FLAG_OFFSET(0x24f)] < 99) {
+        save[SHARED_FLAG_OFFSET(0x24f)]++;
     } else {
-        save[0x24f] = 99;
+        save[SHARED_FLAG_OFFSET(0x24f)] = 99;
     }
 }
 
@@ -1254,7 +1255,7 @@ extern "C" void fn_80315864(TwtgOrd* actor) {
                 dialogue->messageOpen = 0;
             } else {
                 fn_80384C58(*(s32*)(actorBytes + 0x254), dialogue->talkHandle);
-                fn_803B8C74(lbl_80529DEC[0x24f]);
+                fn_803B8C74(lbl_80529DEC[SHARED_FLAG_OFFSET(0x24f)]);
                 fn_8013665C(lbl_8053AAF8, 10, 2);
                 dialogue->messageOpen = 2;
             }

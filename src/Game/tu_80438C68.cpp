@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/J2D/J2DPane.h"
 #include "JSystem/J2D/J2DScreen.h"
@@ -142,7 +143,7 @@ extern "C" void fn_80438C68(u8* p) {
             s32 n;
             s32 off;
             s32 i;
-            fn_8043D67C(lbl_8053AED0, 0x33a, 0, lbl_80529DEC[0x24f]);
+            fn_8043D67C(lbl_8053AED0, 0x33a, 0, lbl_80529DEC[SHARED_FLAG_OFFSET(0x24f)]);
             *(s32*)(p + 0x38) += 1;
             p[0x58] = 3;
             p[0x40] = 5;
@@ -211,7 +212,7 @@ extern "C" u32 fn_80438E94(u8* p) {
     case 0:
         if (p[0x5a] == 0xff) {
             if (((u8*)lbl_8053AAF8)[0x7f] == 1) {
-                if (lbl_80529DEC[0x24f] != 0) {
+                if (lbl_80529DEC[SHARED_FLAG_OFFSET(0x24f)] != 0) {
                     *(s32*)(p + 0x48) = 0;
                     p[0x5a] = 1;
                 } else p[0x5a] = 0;
@@ -384,7 +385,7 @@ extern "C" u32 fn_80438E94(u8* p) {
         if ((s32)p[0x42] < *(s16*)(lbl_8050DB0C + 0x5e)) {
             p[0x42] += 1;
         } else {
-            lbl_80529DEC[0x237] = 7;
+            lbl_80529DEC[SHARED_STATE_OFFSET(0x237)] = 7;
             p[0x40] = 7;
         }
         break;
@@ -624,7 +625,7 @@ extern "C" void* fn_80439C78(void** this_) {
     *(void**)p = lbl_804B17A0;
     lbl_8053AEC8 = p;
     *(J2DScreen**)(p + 4) = new J2DScreen();
-    setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(p + 4), names + 0xc, 0x1100000, *(void**)(lbl_80529DEC + 0x4c));
+    setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(p + 4), names + 0xc, 0x1100000, *(void**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x4c)));
     OSInitFastCast();
     *(void**)(p + 8) = load__20J2DAnmLoaderDataBaseFPCv(fn_80403084('SCRN', names + 0x1c));
     (*(J2DScreen**)(p + 4))->search(0x004e646174613031ULL)->setAnimation(*(J2DAnmTransform**)(p + 8));

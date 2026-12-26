@@ -1,5 +1,6 @@
 // Functions imported from EverydaySimpleDev/FSA-Decomp (CC0).
 // TU 801AE9C4-801AFB38 (OKAM). Remaining functions are not yet decompiled.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JGeometry/Box.h"
@@ -353,7 +354,7 @@ struct OkamResMgr {
 };
 
 struct OkamGame {
-    u8 pad0[0xa4];
+    u8 pad0[GAME_UI_ARCHIVE];
     OkamResMgr* mRes;
 };
 
@@ -448,7 +449,7 @@ extern "C" void fn_801AEB8C(char* okam) {
                             } else {
                                 fn_801AF7D0(okam, 5);
                             }
-                            u32* seed = (u32*)((char*)lbl_8053AAF8 + 0xb4);
+                            u32* seed = (u32*)((char*)lbl_8053AAF8 + GAME_RNG_SEED);
                             *seed = *seed * 0x19660d + 0x3c6ef35f;
                             union { f32 f; u32 u; } randomBits;
                             randomBits.u = (*seed >> 9) | 0x3f800000;

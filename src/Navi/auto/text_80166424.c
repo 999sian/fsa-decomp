@@ -149,7 +149,7 @@ extern "C" u8 lbl_80298660[];
 extern "C" void fn_8015AB1C(void*);
 extern "C" void fn_8016B170(u32*, int);
 extern "C" void fn_8015D29C(void*, int);
-extern "C" void* fn_8015D13C(void*, int, int, void*);
+extern "C" void* JKRThread_construct(void*, int, int, void*);
 extern "C" void fn_801C0EEC(void*);
 extern "C" u8 lbl_80298304[];
 
@@ -205,7 +205,7 @@ extern "C" void* fn_8015A9A8(int, void*, int);
 extern "C" void fn_801BDE1C(void*, void*, int);
 extern "C" void fn_801BDEE4(void*, void*, int);
 extern "C" u8 lbl_802982A0[];
-extern "C" void* lbl_802FF540;
+extern "C" void* JKRHeap_sSystemHeap;
 extern "C" void* lbl_802FF688;
 extern "C" void* fn_801664D8(void* ptr, void* param_2);
 extern "C" void fn_80166C08(void*, int);
@@ -252,7 +252,7 @@ extern "C" void* fn_80166424(void* param_1, s16 param_2) {
 
 extern "C" void* fn_80166478(void* param_1) {
     if (lbl_802FF688 == nullptr) {
-        void* p = fn_8015A9A8(0x7c, lbl_802FF540, 0);
+        void* p = fn_8015A9A8(0x7c, JKRHeap_sSystemHeap, 0);
         if (p != nullptr) {
             p = fn_801664D8(p, param_1);
         }
@@ -264,7 +264,7 @@ extern "C" void* fn_80166478(void* param_1) {
 extern "C" void* fn_801664D8(void* ptr, void* param_2)
 {
     void* r31 = ptr;
-    fn_8015D13C(ptr, 0x4000, 0x10, param_2);
+    JKRThread_construct(ptr, 0x4000, 0x10, param_2);
     *(void**)r31 = (void*)lbl_80298304;
     fn_801C0EEC(((void**)r31)[0xb]);
     return r31;
@@ -318,7 +318,7 @@ extern "C" void fn_80166650(void* p)
 extern "C" s32 fn_80166680(u32 a, u32 b, u32 c, u32 d)
 {
     u8 buf[0x8];
-    u8* p = (u8*)fn_8015A9A8(0x4c, lbl_802FF540, -4);
+    u8* p = (u8*)fn_8015A9A8(0x4c, JKRHeap_sSystemHeap, -4);
     if (p != nullptr) {
         p = (u8*)fn_80166ACC(p);
     }
@@ -3052,7 +3052,7 @@ extern "C" void* fn_80174C64(void* ptr, s16 param_2) {
     return ptr;
 }
 
-extern "C" void* lbl_802FF540;
+extern "C" void* JKRHeap_sSystemHeap;
 extern "C" void* lbl_802FF690;
 extern "C" void* lbl_802FF698;
 extern "C" u8 lbl_802FF694;
@@ -3062,7 +3062,7 @@ extern "C" void* fn_80174E9C(void* param_1) {
     if (lbl_802FF694 != 0) {
         fn_8015AB1C(lbl_802FF690);
     }
-    lbl_802FF690 = (void*)fn_8015AAB0(param_1, lbl_802FF540, 0);
+    lbl_802FF690 = (void*)fn_8015AAB0(param_1, JKRHeap_sSystemHeap, 0);
     lbl_802FF698 = param_1;
     lbl_802FF694 = 1;
     return old;

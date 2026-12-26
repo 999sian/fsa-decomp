@@ -1,5 +1,6 @@
 // Game TU 801D8400-801DA7C0 (unnamed). Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
 // Only functions that re-verify byte-exact are included; the rest remain asm.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 
 extern "C" void t84SetState(char* this_, s32 newState);
@@ -308,7 +309,7 @@ extern "C" void fn_801F6884(void*);
 extern "C" s32 Sound_StartBgm(void*,s32,s32,s32);
 extern "C" s32 Actor_CreateByID(void*,u32,s32,JGeometry::TVec3<f32>*,s32,s32,s32);
 extern "C" s32 Actor_FindPlayerInRange(void*,void*,f32);
-extern "C" void fn_802D79E8(void*,s32,s32,f32,f32);
+extern "C" void AreaManager_ShakeRoom(void*,s32,s32,f32,f32);
 extern "C" void fn_80134DE4(void*,s32,s32);
 extern "C" void fn_801E6234(void*);
 extern "C" void t84UpdateWalk(char*);
@@ -326,7 +327,7 @@ extern const f32 lbl_8053F20C;
 extern const f32 lbl_8053F210;
 extern const f32 lbl_8053F214;
 #pragma auto_inline off
-inline f32 t84Random() { return ((JMARandFast*)(lbl_8053AAF8+0xb4))->get_ufloat_1(); }
+inline f32 t84Random() { return ((JMARandFast*)(lbl_8053AAF8+GAME_RNG_SEED))->get_ufloat_1(); }
 
 static inline void t84PickTarget(char* p) {
     if (*(u8*)(p + 0x33f) == 3) {
@@ -486,7 +487,7 @@ extern "C" void fn_801D8B28(char* p) {
     case 8:
         if(F(p,0x10)>=F(p,0x2d0)) {
             F(p,0x10)=F(p,0x2d0);
-            fn_802D79E8(GetAreaManager(),I(p,4),0,lbl_8053F1FC,lbl_8053F1CC);
+            AreaManager_ShakeRoom(GetAreaManager(),I(p,4),0,lbl_8053F1FC,lbl_8053F1CC);
             fn_80134DE4(lbl_8053AAF8,2,0);
             t84SetState(p,9);
         }
@@ -532,7 +533,7 @@ extern "C" void fn_801D8B28(char* p) {
         Actor_PlaySound(p,0x40059,0);
         if(F(p,0x10)>=F(p,0x2d0)) {
             F(p,0x10)=F(p,0x2d0);
-            fn_802D79E8(GetAreaManager(),I(p,4),0,lbl_8053F214,lbl_8053F1CC);
+            AreaManager_ShakeRoom(GetAreaManager(),I(p,4),0,lbl_8053F214,lbl_8053F1CC);
             fn_80134DE4(lbl_8053AAF8,2,0);
             t84SetState(p,17);
         }

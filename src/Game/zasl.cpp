@@ -1,5 +1,6 @@
 // TU 0x8020c0a8-0x8020cca8 (actor ZASL).
 // Function bodies from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JMath/JMath.h"
 #include "Game/ItemBase.h"
@@ -24,7 +25,7 @@ extern "C" char lbl_8053A178;
 extern "C" void fn_801CE32C(void*);
 extern "C" void fn_801CE5D4(void*);
 extern "C" u8* GetAreaManager(void);
-extern "C" bool fn_802265DC(void*, void*, s32);
+extern "C" bool Tile_IsBlockedAt(void*, void*, s32);
 extern "C" u8* fn_8020D58C(void);
 extern "C" bool fn_8020D6AC(void*, void*, void*, u32, void*);
 extern "C" char lbl_8053F9E0;
@@ -106,7 +107,7 @@ extern "C" bool fn_8020C26C(ItemBase* self, void* a, void* b) {
     ItemBase* p=self;
     if((p->m230&7)!=0) l=&lbl_8053F9E0;
     ret=true;
-    if(!fn_802265DC(b,a,0)) {
+    if(!Tile_IsBlockedAt(b,a,0)) {
         v=((Actor*)p)->field_198;
         u8* m=fn_8020D58C();
         if(!fn_8020D6AC(m+m[1]*0x784+4,a,b,v,l)) ret=false;
@@ -117,7 +118,7 @@ extern "C" bool fn_8020C26C(ItemBase* self, void* a, void* b) {
 extern "C" void fn_801CE32C(void*);
 extern "C" void fn_801CE5D4(void*);
 extern "C" u8* GetAreaManager(void);
-extern "C" bool fn_802265DC(void*, void*, s32);
+extern "C" bool Tile_IsBlockedAt(void*, void*, s32);
 extern "C" u8* fn_8020D58C(void);
 extern "C" bool fn_8020D6AC(void*, void*, void*, u32, void*);
 extern "C" char lbl_8053F9E0;
@@ -194,9 +195,9 @@ extern "C" void fn_8020C3D0(void* this_, bool blocked) {
             if (*(s32*)(p + 0x24c) >= *(s32*)(p + 0x250)) {
                 // inline LCG random float in [0, 1)
                 game = lbl_8053AAF8;
-                seed = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
-                *(u32*)(game + 0xb4) = seed;
-                bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+                seed = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+                *(u32*)(game + GAME_RNG_SEED) = seed;
+                bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
                 roll = *(f32*)&bits - lbl_8053F9E8;
                 if (roll < lbl_8053F9F0) {
                     *(s32*)(p + 0x250) = RandomInt(0x3d) + 0x28;

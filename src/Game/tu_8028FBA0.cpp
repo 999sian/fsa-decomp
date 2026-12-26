@@ -86,7 +86,7 @@ int fn_80241E28(char*, s32, JGeometry::TVec3<f32>*);
 BOOL fn_80240D64(char*);
 void fn_80248604(char*);
 s32 fn_8024189C(char*);
-void fn_80248004(char*, s32, s32);
+void Player_SetFormation(char*, s32, s32);
 s32 Player_GetFormation(const char*);
 void fn_8024BAEC(char*);
 s32 fn_8024EFA0(char*, u8);
@@ -188,8 +188,8 @@ extern "C" u8 fn_8025F448(char*);
 extern "C" s32 fn_80240628(char*);
 extern "C" u8 fn_8022C8EC(s32);
 extern "C" u16 getMapCellType(s32, s32);
-extern "C" u8 fn_802265DC(f32*, int, int);
-extern "C" bool fn_802684A4(char*, f32*, s32);
+extern "C" u8 Tile_IsBlockedAt(f32*, int, int);
+extern "C" bool Player_RecordRoomRectHit(char*, f32*, s32);
 extern "C" void fn_80252BAC(char*, JGeometry::TVec3<f32>*);
 extern "C" s32 Player_GetLinkTargetIndex(char*);
 extern "C" u8 fn_8022D75C(s32);
@@ -257,7 +257,7 @@ inline void fn_80290D58_inline(char* p) {
     fn_8024BAEC(p);
     fn_8030BD3C((void*)S32(p, 0xbec), S32(p, 0x4));
     if (Player_GetFormation(p) != 4 && Player_GetFormation(p) != 5) {
-        fn_80248004(p, 5, 1);
+        Player_SetFormation(p, 5, 1);
     }
     fn_80248604(p);
     U8(p, 0xceb) = 0;
@@ -325,7 +325,7 @@ bool fn_80290070(char* p, s32 mode, const JGeometry::TVec3<f32>* a, const JGeome
             fn_8024BAEC(p);
             fn_8030BD3C((void*)S32(p, 0xbec), S32(p, 0x4));
             if (Player_GetFormation(p) != 4 && Player_GetFormation(p) != 5) {
-                fn_80248004(p, 5, 1);
+                Player_SetFormation(p, 5, 1);
             }
             fn_80248604(p);
             U8(p, 0xceb) = 0;
@@ -352,7 +352,7 @@ bool fn_80290070(char* p, s32 mode, const JGeometry::TVec3<f32>* a, const JGeome
             return false;
         }
         u16 kind = getMapCellType((s32)b, mode);
-        if (fn_802265DC((f32*)b, mode, 1) || kind == 3 || kind == 0xe || fn_802684A4(p, (f32*)b, mode)) {
+        if (Tile_IsBlockedAt((f32*)b, mode, 1) || kind == 3 || kind == 0xe || Player_RecordRoomRectHit(p, (f32*)b, mode)) {
             if (mode < 8) {
                 F32(p, 0x8) = F32(p, 0x2c4);
                 F32(p, 0xc) = F32(p, 0x2c8);
@@ -584,7 +584,7 @@ notify:
         S32(p, 0xbc0) = 0;
     }
     if (S32(p, 0xcf4) == 0x1f) {
-        fn_80248004(p, 5, 1);
+        Player_SetFormation(p, 5, 1);
     }
     Player_ReleaseHeld(p);
     return true;
@@ -612,7 +612,7 @@ void fn_80290D58(char* p) {
     fn_8024BAEC(p);
     fn_8030BD3C((void*)S32(p, 0xbec), S32(p, 0x4));
     if (Player_GetFormation(p) != 4 && Player_GetFormation(p) != 5) {
-        fn_80248004(p, 5, 1);
+        Player_SetFormation(p, 5, 1);
     }
     fn_80248604(p);
     U8(p, 0xceb) = 0;
@@ -838,7 +838,7 @@ void fn_8029185C(char* p) {
         U8(p, 0x3fc) = 0x3a;
     }
     if (Player_GetFormation(p) != 4 && Player_GetFormation(p) != 5) {
-        fn_80248004(p, 5, 1);
+        Player_SetFormation(p, 5, 1);
     }
     fn_8024BAEC(p);
 }
@@ -1674,8 +1674,8 @@ u8 fn_8022D75C(s32);
 void* GetPlayerPosition(s32);
 s32 GetPlayerRoom(s32);
 u16 getMapCellType(s32, s32);
-u8 fn_802265DC(f32*, int, int);
-bool fn_802684A4(char*, f32*, s32);
+u8 Tile_IsBlockedAt(f32*, int, int);
+bool Player_RecordRoomRectHit(char*, f32*, s32);
 bool fn_802DEABC();
 void fn_80272160(char*, s32, char*, s32);
 void Player_AdvanceWarpAnimation(char*);
@@ -1717,7 +1717,7 @@ void Player_UpdateWarpMove(char* player) {
             F32(player, WARP_DESTINATION_POSITION + 8) = target[2];
         }
         u16 ground = getMapCellType((s32)(player + WARP_DESTINATION_POSITION), S32(player, WARP_DESTINATION_ROOM));
-        if (fn_802265DC((f32*)(player + WARP_DESTINATION_POSITION), S32(player, WARP_DESTINATION_ROOM), 1) || ground == 3 || ground == 0xe || fn_802684A4(player, (f32*)(player + WARP_DESTINATION_POSITION), S32(player, WARP_DESTINATION_ROOM))) {
+        if (Tile_IsBlockedAt((f32*)(player + WARP_DESTINATION_POSITION), S32(player, WARP_DESTINATION_ROOM), 1) || ground == 3 || ground == 0xe || Player_RecordRoomRectHit(player, (f32*)(player + WARP_DESTINATION_POSITION), S32(player, WARP_DESTINATION_ROOM))) {
                 if (S32(player, WARP_DESTINATION_ROOM) < WARP_TV_ROOM_COUNT) {
                     F32(player, WARP_DESTINATION_POSITION + 0) = F32(player, WARP_TV_FALLBACK_POSITION + 0);
                     F32(player, WARP_DESTINATION_POSITION + 4) = F32(player, WARP_TV_FALLBACK_POSITION + 4);
@@ -1786,7 +1786,7 @@ void fn_80293E8C(char* p) {
     }
     if (Player_GetFormation(p) != 4) {
         if (Player_GetFormation(p) != 5) {
-            fn_80248004(p, 5, 1);
+            Player_SetFormation(p, 5, 1);
         }
         fn_8024BAEC(p);
     }

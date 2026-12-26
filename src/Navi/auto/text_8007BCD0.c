@@ -1,4 +1,4 @@
-#include "types.h"
+#include "Navi/m_Do_hostIO.h"
 extern "C" int fn_80020EA4(void* p, int x);
 extern "C" void fn_8007BF68(u8* p);
 extern "C" int fn_800183AC(void* p, void* f, s32 a);
@@ -27,9 +27,7 @@ extern f64 lbl_80300838;
 extern f32 lbl_802FEAB0;
 extern u8 lbl_802BB0FC[];
 extern u8 lbl_802C5024[];
-extern u8 lbl_8029FDB4[];
 extern u8 lbl_802FCBE0[4];
-extern "C" int fn_800126C8(u8* a, u8* b, u8* c);
 extern "C" void fn_8007D940(u8* p);
 
 static inline f32 navi_sqrtf(f32 x)
@@ -243,7 +241,7 @@ extern "C" int fn_8007CEDC(u8* p)
     *(f32*)(p + 0x2e4) = f1;
     *(f32*)(p + 0x2e8) = f0;
     if (*(s8*)(lbl_802C5024 + 4) < 0) {
-        lbl_802C5024[4] = fn_800126C8(lbl_8029FDB4 + 4, lbl_802FCBE0, lbl_802C5024);
+        lbl_802C5024[4] = fn_800126C8(&g_mDoHIO_root.subRoot, lbl_802FCBE0, lbl_802C5024);
     }
     *(s32*)(lbl_802C5024 + 8) += 1;
     return 4;

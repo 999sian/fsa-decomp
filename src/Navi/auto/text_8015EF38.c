@@ -9,7 +9,7 @@ typedef void (*DispatchFn)(void*, void*, int, void*, void*);
 extern "C" void fn_8015F400(void);
 extern "C" void fn_80166B58(void*, void*);
 extern "C" void fn_801BDDBC(void*, void*, int);
-extern "C" void fn_80159C6C(void*, int);
+extern "C" void JKRHeap_free(void*, int);
 extern "C" void fn_80166B70(void*, int);
 extern "C" void fn_801BDE1C(void*, void*, int);
 extern "C" void fn_80166650(void*);
@@ -137,7 +137,7 @@ extern "C" void fn_8015F478(u8* p) {
 
 extern "C" void fn_80166B58(void*, void*);
 extern "C" void fn_801BDDBC(void*, void*, int);
-extern "C" void fn_80159C6C(void*, int);
+extern "C" void JKRHeap_free(void*, int);
 extern "C" void fn_80166B70(void*, int);
 extern "C" void fn_801BDE1C(void*, void*, int);
 extern "C" void fn_80166650(void*);
@@ -149,7 +149,7 @@ extern "C" u8* fn_8015F520(u8* p) {
     *(u32*)(p + 0x5c) = 0;
     *(u32*)(p + 0x60) = 0;
     *(u32*)(p + 0x8c) = 0;
-    *((int)u32*)(p + 0x90) = 0;
+    *(u32*)(p + 0x90) = 0;
     *(u32*)(p + 0x94) = 0;
     return p;
 }
@@ -163,7 +163,7 @@ extern "C" void* fn_8015F590(u8* p, s16 del) {
             fn_8015AB1C(*(void**)(p + 0x90));
         }
         if (*(void**)(p + 0x94)) {
-            fn_80159C6C(*(void**)(p + 0x94), 0);
+            JKRHeap_free(*(void**)(p + 0x94), 0);
         }
         if (p + 0x30) {
             fn_80166B70(p + 0x30, 0);

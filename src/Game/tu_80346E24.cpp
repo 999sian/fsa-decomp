@@ -88,7 +88,7 @@ extern "C" BOOL fn_801F2618(void* p, s32 a, s32 b);
 extern "C" BOOL fn_80233DA4(s32 id);
 extern "C" BOOL fn_8023B0F4(s32 id, f32 t, f32* box, s32 room, s32 c);
 extern "C" Vec* GetPlayerPosition(s32 id);
-extern "C" s32 fn_8022CAF8(s32 id);
+extern "C" s32 GetPlayerFormation(s32 id);
 extern "C" BOOL fn_8022F478(s32 id);
 extern "C" BOOL IsPlayerLinked(s32 id);
 
@@ -177,7 +177,7 @@ extern "C" void Carrot_Update(Carrot* self) {
         canCollect = 0;
         skipLinkTarget = 0;
         if (carrot->player >= 0) {
-            if (fn_8022CAF8(carrot->player) == 4) {
+            if (GetPlayerFormation(carrot->player) == 4) {
                 if (!(u8)fn_8022F478(carrot->player)) {
                     canCollect = 1;
                     skipLinkTarget = 1;

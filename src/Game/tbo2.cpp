@@ -1,4 +1,5 @@
 // TU 0x802f43c0-0x802f4820 — Actor 'TBO2' (Static Pot / Obstacle Object).
+#include "Game/RegionalOffsets.h"
 #include "Game/esd/types.h"
 
 extern "C" void __dt__5ActorFv(void* this_, int how);
@@ -57,7 +58,7 @@ extern "C" void Actor_SyncSpriteToGba(u32 callerID, u32 ownerID, Tbo2Vec* pos, s
 extern "C" void fn_802F4420(Tbo2Actor* p) {
     Tbo2Vec a(p->mPosX, p->mPosY - lbl_805414D0, lbl_805414D4);
     if (p->mRoomId < 8) {
-        void* res = (*(Tbo2ResMgr**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, lbl_8046F928);
+        void* res = (*(Tbo2ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->get(0x534f4220, lbl_8046F928);
         fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &a, res, lbl_805414D8, lbl_805414D8, 0x21, 0);
     }
     Tbo2Vec b(p->mPosX, p->mPosY - lbl_805414D0, lbl_805414D4);

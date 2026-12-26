@@ -179,7 +179,7 @@ u8 AnmSeqCtrl_IsEndStop(void* anim);
 s32 SpawnParticleEffect(u32 id, void* pos, s32 kind, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e);
 void Actor_PlaySound(void* this_, s32 p1, s32 p2);
 void* GetAreaManager(void);
-void fn_802D79E8(void* mgr, u32 a, void* b, f32 x, f32 y);
+void AreaManager_ShakeRoom(void* mgr, u32 a, void* b, f32 x, f32 y);
 void fn_80134DE4(void* game, s32 a, void* b);
 u8 fn_802258D4(JGeometry::TVec3<f32>* pos, u32 id);
 u8 Tile_IsShallowWater(JGeometry::TVec3<f32>* pos, u32 id);
@@ -285,7 +285,7 @@ void fn_80221C4C(void* this_) {
                 SpawnParticleEffect(p->mRoomId, &pos, 0x3cf, 2.0f, 0, 0, 0, 0, 1);
             }
             Actor_PlaySound(this_, 0x400e6, 0);
-            fn_802D79E8(GetAreaManager(), p->mRoomId, 0, 4.0f, 0.0f);
+            AreaManager_ShakeRoom(GetAreaManager(), p->mRoomId, 0, 4.0f, 0.0f);
             fn_80134DE4(lbl_8053AAF8, 1, 0);
         }
         break;

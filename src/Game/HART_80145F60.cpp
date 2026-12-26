@@ -1,4 +1,5 @@
 #define GAME_ACTOR_USE_SDK_VEC
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "Game/Heart.h"
 #include "JSystem/JMath/Inline.h"
@@ -125,8 +126,8 @@ extern "C" void fn_80146364(Heart* heart) {
         if (velocity->z < lbl_8053D050) {
             heart->mDriftDirection = 0;
             u8* gameState = (u8*)lbl_8053AAF8;
-            *(u32*)(gameState + 0xb4) = *(u32*)(gameState + 0xb4) * 0x19660d + 0x3c6ef35f;
-            u32 randomFloatBits = (*(u32*)(gameState + 0xb4) >> 9) | 0x3f800000;
+            *(u32*)(gameState + GAME_RNG_SEED) = *(u32*)(gameState + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+            u32 randomFloatBits = (*(u32*)(gameState + GAME_RNG_SEED) >> 9) | 0x3f800000;
             if (*(f32*)&randomFloatBits - lbl_8053D048 < lbl_8053D054) {
                 heart->mDriftDirection = 1;
             }
@@ -156,8 +157,8 @@ extern "C" void fn_80146364(Heart* heart) {
         if (velocity->y > lbl_8053D050) {
             heart->mDriftDirection = 0;
             register u8* gameState = (u8*)lbl_8053AAF8;
-            *(u32*)(gameState + 0xb4) = *(u32*)(gameState + 0xb4) * 0x19660d + 0x3c6ef35f;
-            u32 randomFloatBits = (*(u32*)(gameState + 0xb4) >> 9) | 0x3f800000;
+            *(u32*)(gameState + GAME_RNG_SEED) = *(u32*)(gameState + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+            u32 randomFloatBits = (*(u32*)(gameState + GAME_RNG_SEED) >> 9) | 0x3f800000;
             if (*(f32*)&randomFloatBits - lbl_8053D048 < lbl_8053D054) {
                 heart->mDriftDirection = 1;
             }

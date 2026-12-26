@@ -117,24 +117,27 @@ extern "C" void fn_803790D8(u8* this_) {
 }
 
 #pragma opt_common_subs off
+// Update for a sinking floor block: registers its hit box, and while the required player (+0x240)
+// keeps standing on it, sinks it step by step (+0x241 stage, +0x243 press count); once it reaches
+// the last stage it is switched off and stops updating (state 2).
 extern "C" void fn_803792C8(u8* this_) {
-    JGeometry::TBox2f box = *(JGeometry::TBox2f*)(this_+0x60);
-    box.addPos(*(JGeometry::TVec2f*)(this_+0xc));
-    fn_80239914(&box, *(s32*)(this_ + 0x4), *(s32*)(this_ + 0x198));
+    JGeometry::TBox2f hitBox = *(JGeometry::TBox2f*)(this_+0x60);
+    hitBox.addPos(*(JGeometry::TVec2f*)(this_+0xc));
+    fn_80239914(&hitBox, *(s32*)(this_ + 0x4), *(s32*)(this_ + 0x198));
     {
-        register s32 h = *(s32*)(this_ + 0x198);
-        u8* p = (u8*)fn_8020D58C();
-        fn_8020D7D0(p + p[0] * 0x784 + 4, h);
+        register s32 handle = *(s32*)(this_ + 0x198);
+        u8* mgr = (u8*)fn_8020D58C();
+        fn_8020D7D0(mgr + mgr[0] * 0x784 + 4, handle);
     }
     switch (*(s32*)(this_ + 0x23c)) {
     case 2: break;
     case 0: {
-        s32 cur = 0;
-        if (CountPlayersStandingOn(*(s32*)(this_ + 0x198)) >= 1 && *(u8*)(this_ + 0x240) == (cur = fn_80238BC4(*(s32*)(this_ + 0x198))) && cur >= 0 && cur < 4) {
+        s32 player = 0;
+        if (CountPlayersStandingOn(*(s32*)(this_ + 0x198)) >= 1 && *(u8*)(this_ + 0x240) == (player = fn_80238BC4(*(s32*)(this_ + 0x198))) && player >= 0 && player < 4) {
             *(u8*)(this_ + 0x242) += 1;
             if (*(u8*)(this_ + 0x242) >= 0x14) {
                 if (!((*(u32*)(this_ + 0x90) >> 4) & 1)) {
-                    fn_802D7584(GetAreaManager(), *(s32*)(this_ + 0x16c), (u8)(cur + 1));
+                    fn_802D7584(GetAreaManager(), *(s32*)(this_ + 0x16c), (u8)(player + 1));
                 }
                 fn_80238E08(*(s32*)(this_ + 0x198));
                 *(u8*)(this_ + 0x243) += 1;
@@ -142,12 +145,12 @@ extern "C" void fn_803792C8(u8* this_) {
                     *(u8*)(this_ + (s32)0x241) += 1;
                     Actor_PlaySound(this_, 0x3004b, 0);
                 }
-                s32 n = (u32)*(u8*)(this_ + 0x243) >> 2;
+                s32 sink = (u32)*(u8*)(this_ + 0x243) >> 2;
                 f32 height = lbl_8054301C;
-                f32 value = height - (f32)n;
+                f32 top = height - (f32)sink;
                 *(f32*)(this_ + 0x60) = lbl_80543020;
                 *(f32*)(this_ + 0x64) = lbl_80543020;
-                *(f32*)(this_ + 0x68) = value;
+                *(f32*)(this_ + 0x68) = top;
                 *(f32*)(this_ + 0x6c) = lbl_80543024;
                 if (*(u8*)(this_ + 0x241) == 3) {
                     *(f32*)(this_ + 0x60) = lbl_80543020;
@@ -164,16 +167,17 @@ extern "C" void fn_803792C8(u8* this_) {
         break;
     }
     case 1:
+        // advance one stage and take that stage's hit box
         *(u8*)(this_ + 0x241) += 1;
         *(u8*)(this_ + 0x242) = 0;
         {
             f32 a = lbl_804751F8[*(u8*)(this_+0x241)][0];
-            const f32* e = lbl_804751F8[*(u8*)(this_+0x241)];
-            f32 b = e[1];
+            const f32* stageBox = lbl_804751F8[*(u8*)(this_+0x241)];
+            f32 b = stageBox[1];
             *(f32*)(this_+0x60) = a;
-            a = e[2];
+            a = stageBox[2];
             *(f32*)(this_+0x64) = b;
-            b = e[3];
+            b = stageBox[3];
             *(f32*)(this_+0x68) = a;
             *(f32*)(this_+0x6c) = b;
         }

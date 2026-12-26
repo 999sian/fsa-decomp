@@ -1,5 +1,6 @@
 // Functions imported from EverydaySimpleDev/FSA-Decomp (CC0).
 // TU 8016545C-80166BD0 (ARRW).
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "Game/HitRect.h"
 #include "JSystem/JParticle/JPAEmitter.h"
@@ -98,7 +99,7 @@ extern "C" void Arrw_Draw(char* arrow) {
         }
         s32 frame = *(s32*)(arrow + 0x268) + 0x4c;
         if (*(s32*)(arrow + 4) < 8) {
-            void* sprites = (*(ArrwResMgr**)(lbl_8053AAF8 + 0xa4))->get('SOB ', sArrwSpriteFile);
+            void* sprites = (*(ArrwResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->get('SOB ', sArrwSpriteFile);
             fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), arrow + 0xc, sprites, 1.0f, 1.0f, frame, &prm);
         }
         s32 gbaFirstFrame = 0x4c;
@@ -233,7 +234,7 @@ extern "C" void fn_80165730(char* p) {
         if ((*(u8*)(p + 0x274) == 0 && fn_801F2A10(p, *(s32*)(p + 0x90), *(s32*)(p + 0x98), 1, 1)) ||
             *(s32*)(p + 0x108) == 0) {
             if (*(s32*)(p + 0x98) == 3) {
-                if (((JMath::TRandom_fast_*)(lbl_8053AAF8 + 0xb4))->get_ufloat_1() < 0.5f) {
+                if (((JMath::TRandom_fast_*)(lbl_8053AAF8 + GAME_RNG_SEED))->get_ufloat_1() < 0.5f) {
                     *(f32*)(p + 0x3c) = 5.0f;
                 } else {
                     *(f32*)(p + 0x3c) = -5.0f;

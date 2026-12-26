@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/J3D/J3DModel.h"
 #include "JSystem/J3D/J3DMaterialAnm.h"
@@ -744,7 +745,7 @@ extern "C" void fn_8016C2FC(u8* self) {
     f32 fh = (f32)(int)*(u16*)(mode + 6);
 
     screenTexRect(pos, size);
-    size.mul(JGeometry::TVec3<f32>(lbl_8053D9AC, 1.5f, lbl_8053D9AC));
+    size.mul(JGeometry::TVec3<f32>(lbl_8053D9AC, lbl_8053D950, lbl_8053D9AC));
     fn_8013B460(lbl_8053AB10);
     fn_8013B1E8(lbl_8053AB10);
     load__10JUTTextureF11_GXTexMapID(*(void**)(self + 0x104), 0);
@@ -784,7 +785,7 @@ extern "C" void fn_8016C2FC(u8* self) {
         f32 offY = lbl_8053D980 * (f32)((*(s32*)(self + 0x1c0) + 0x514) & 0xfff);
         pos.x -= offX;
         pos.y -= offY;
-        size.mul(JGeometry::TVec3<f32>(lbl_8053D9AC, 1.5f, lbl_8053D9AC));
+        size.mul(JGeometry::TVec3<f32>(lbl_8053D9AC, lbl_8053D950, lbl_8053D9AC));
     }
     GXSetTevColor(GX_TEVREG0, *(GXColor*)&lbl_8053D920);
     tu16B_drawQuad(fw, fh, pos, size);
@@ -950,7 +951,7 @@ extern "C" void fn_8016D33C(u8* self) {
 #include "JSystem/JAudio/JAUSoundObject.h"
 
 struct EffectGame {
-    u8 pad[0xb4];
+    u8 pad[GAME_RNG_SEED];
     u32 seed;
 };
 static inline f32 effectRandomFrom(EffectGame* game,int multiplier) {
@@ -1431,7 +1432,7 @@ extern "C" void fn_8016DE30(u8* self) {
         }
         if (q) goto LAB;
     }
-    if (lbl_80529DEC[0x240] == 0 && lbl_8053AEC8[0x5d] == 0) {
+    if (lbl_80529DEC[SHARED_FLAG_OFFSET(0x240)] == 0 && lbl_8053AEC8[0x5d] == 0) {
         self[0x1C4] = 0;
         self[0x1C5] = 0;
         self[0x1C6] = 0;
@@ -1756,11 +1757,11 @@ extern "C" void* fn_8016F0BC(u8* self, JKRHeap* heap) {
     }
     {
         u8* p = self;
-        const char* (*ent)[3]=lbl_804A0790;
+        u32 ent = (u32)lbl_804A0790;
         for (s32 i = 0; i < 6; i++) {
-            fn_8016A3BC(*(JKRArchive**)(tbl2 + 0x10), (*ent)[0], (*ent)[1], 0, (*ent)[2], 0, 0x10240000, *(JKRHeap**)self, (J3DModel**)(p + 0x3c), (J3DAnmTextureSRTKey**)(p + 0x54), 0, (J3DAnmTevRegKey**)(p + 0x6c), 0);
+            fn_8016A3BC(*(JKRArchive**)(tbl2 + 0x10), ((const char**)ent)[0], ((const char**)ent)[1], 0, ((const char**)ent)[2], 0, 0x10240000, *(JKRHeap**)self, (J3DModel**)(p + 0x3c), (J3DAnmTextureSRTKey**)(p + 0x54), 0, (J3DAnmTevRegKey**)(p + 0x6c), 0);
             p += 4;
-            ++ent;
+            ent += 12;
         }
     }
     fn_8016A3BC(*(JKRArchive**)(tbl2 + 0x10), (const char*)(strs + 0x2d0), (const char*)(strs + 0x2e4), 0, (const char*)(strs + 0x2f8), 0, 0x11240000, *(JKRHeap**)self, (J3DModel**)(self + 0x84), (J3DAnmTextureSRTKey**)(self + 0x88), 0, (J3DAnmTevRegKey**)(self + 0x8c), 0);

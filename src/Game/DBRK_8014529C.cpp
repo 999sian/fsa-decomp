@@ -1,5 +1,6 @@
 // DBRK_8014529C: .text 0x8014529C-0x80145F60 (actor DBRK)
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JGeometry/Box.h"
@@ -50,7 +51,7 @@ struct DbrkRandom {
         return out.f - lbl_8053D020;
     }
 };
-struct DbrkGame { u8 pad[0xb4]; DbrkRandom rnd; };
+struct DbrkGame { u8 pad[GAME_RNG_SEED]; DbrkRandom rnd; };
 extern DbrkGame* lbl_8053AAF8;
 
 extern const f32 lbl_8053D024;

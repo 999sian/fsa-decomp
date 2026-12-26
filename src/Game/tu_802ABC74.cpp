@@ -1,4 +1,5 @@
 // TU 0x802ABC74-0x802AC03C — Enemy Count / Threshold Trigger Actor.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 
 void operator delete(void* p);
@@ -62,7 +63,7 @@ extern "C" void fn_802ABCD8(CountTriggerActor* this_) {
     }
     if (total >= this_->mTargetCount) {
         ((ActorV*)this_)->s10(0xff, 1);
-        if (this_->mSavedBgmState != *(u32*)(gSoundMgr + 0x58) && this_->mNoJingleFlag == 0) {
+        if (this_->mSavedBgmState != *(u32*)(gSoundMgr + SOUND_CURRENT_BGM) && this_->mNoJingleFlag == 0) {
             fn_80138B7C(lbl_8053AAF8);
         }
         this_->mActiveFlag = 0;
@@ -73,7 +74,7 @@ extern "C" void fn_802ABDDC(CountTriggerActor* this_) {
     this_->mState = 0;
     this_->mScopeMode = (this_->mSpawnParam >> 22) & 0x1f;
     this_->mTargetCount = this_->mSpawnParam & 0xff;
-    this_->mSavedBgmState = *(u32*)(gSoundMgr + 0x58);
+    this_->mSavedBgmState = *(u32*)(gSoundMgr + SOUND_CURRENT_BGM);
     this_->mNoJingleFlag = (this_->mSpawnParam >> 21) & 1;
 }
 

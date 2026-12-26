@@ -1,5 +1,6 @@
 // OKTA_8013F9A8: .text 0x8013F9A8-0x80140E24 (actor OKTA)
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "Game/ItemBase.h"
 #include "JSystem/JGeometry/Vec.h"
@@ -50,7 +51,7 @@ struct OktaBlk {
 };
 
 extern "C" void* GetAreaManager();
-extern "C" void fn_801EF574(u8* lbl, s32 idx, OktaVec3* pos, u8* arr);
+extern "C" void Actor_DrawSpriteShadow(u8* lbl, s32 idx, OktaVec3* pos, u8* arr);
 extern "C" void Actor_SyncSpriteToGba(void* a, s32 room, void* c, void* d, s32 e, s32 f, s32 g, s32 h, s32 i, s32 j);
 extern "C" void Actor_DrawSobSprite(u8* this_, u8* lbl, u32 idx, u8* arr, u32 a, s32 b, u8 c, f32 f1, f32 f2);
 extern u8 lbl_80465A80[];
@@ -68,7 +69,7 @@ struct OktaRandom {
         return out.f - lbl_8053CE2C;
     }
 };
-struct OktaGame { u8 pad[0xb4]; OktaRandom rnd; };
+struct OktaGame { u8 pad[GAME_RNG_SEED]; OktaRandom rnd; };
 extern OktaGame* lbl_8053AAF8;
 extern s32 lbl_8053AB28;
 static inline f32 oktaRand() {
@@ -138,7 +139,7 @@ extern "C" void fn_8013FA08(u8* self) {
         if (*(u32*)(self + 0x90) == 1) {
             spriteBase = 0x446;
         }
-        fn_801EF574(lbl_80465A80, spriteBase + (*(s32*)(self + 0x98) << 2) + frame, &pos, (u8*)&rec);
+        Actor_DrawSpriteShadow(lbl_80465A80, spriteBase + (*(s32*)(self + 0x98) << 2) + frame, &pos, (u8*)&rec);
         u8* gbaSprite;
         if (*(s32*)(self + 0x230) == 2 || *(s32*)(self + 0x230) == 1) {
             gbaSprite = (u8*)lbl_8049F1E0[*(s32*)(self + 0x258)];

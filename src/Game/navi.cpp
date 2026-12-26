@@ -1,6 +1,7 @@
 // TU 0x8021d734-0x8021f064 (actor NAVI).
 // Function bodies from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
 #include "types.h"
+#include "Game/RegionalOffsets.h"
 #include "JSystem/JMath/JMath.h"
 #include "JSystem/JGeometry/Vec.h"
 static inline JGeometry::TVec2<f32> navi_sub2(const JGeometry::TVec2<f32>& a, const JGeometry::TVec2<f32>& b) {
@@ -278,7 +279,8 @@ extern "C" void fn_8021D7A8(char* p) {
         prm.m50 = naviIsState9(p);
         s32 id = lbl_8046A7C0[*(u8*)(p + 0x2ac)];
         id += *(s32*)(p + 0x280);
-        Actor_DrawSobSprite(p, lbl_8046A7D8, id, prm.mIdx, 0x407, 0, 0, lbl_8053FD5C, lbl_8053FD5C);
+        u8* buf = prm.mIdx;
+        Actor_DrawSobSprite(p, lbl_8046A7D8, id, buf, 0x407, 0, 0, lbl_8053FD5C, lbl_8053FD5C);
     }
 }
 
@@ -874,20 +876,20 @@ extern "C" void fn_8021E8D0(char* actor) {
     }
     *(u32*)(actor + 0x2b0) = (*(u32*)(actor + 0x90) >> 0x1a) & 0x1f;
     u8* hudState = lbl_80529DEC;
-    s32 world = *(s32*)(hudState + 0x118);
-    if (world == 6 && *(s32*)(hudState + 0x11c) == 0 && (*(u32*)(actor + 0x90) >> 31) != 0) {
+    s32 world = *(s32*)(hudState + SHARED_STAGE);
+    if (world == 6 && *(s32*)(hudState + SHARED_STAGE_PART) == 0 && (*(u32*)(actor + 0x90) >> 31) != 0) {
         *(u32*)(actor + 0x230) |= 0x4000;
         if (*(u8*)(actor + 0x2ac) == 0) {
             *(u32*)(actor + 0x230) |= 0x2000;
         }
-    } else if (world == 6 && *(s32*)(lbl_80529DEC + 0x11c) == 1 && (*(u32*)(actor + 0x90) >> 31) != 0) {
+    } else if (world == 6 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 1 && (*(u32*)(actor + 0x90) >> 31) != 0) {
         *(u32*)(actor + 0x230) |= 0xa000;
         *(u32*)(actor + 0x230) &= 0xfffeffff;
     } else {
         *(u32*)(actor + 0x230) |= 0x2000;
     }
-    if ((*(u32*)(actor + 0x90) >> 31) != 0 && *(s32*)(lbl_80529DEC + 0x11c) == 0) {
-        switch (*(s32*)(hudState + 0x118)) {
+    if ((*(u32*)(actor + 0x90) >> 31) != 0 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 0) {
+        switch (*(s32*)(hudState + SHARED_STAGE)) {
         case 1: case 2: case 3: case 4: case 5: case 6:
             *(u32*)(actor + 0x230) |= 0x20000;
             *(u32*)(actor + 0x230) &= 0xfffeffff;
@@ -936,8 +938,8 @@ extern "C" void fn_8021E8D0(char* actor) {
     if (((u8*)GetAreaManager())[0x131f9] == 2) {
         detach__5ActorFv(actor);
     } else if (*(u32*)(actor + 0x230) & 0x20000) {
-        worldIndex = *(s32*)(hudState + 0x118);
-        stageIndex = *(s32*)(lbl_80529DEC + 0x11c);
+        worldIndex = *(s32*)(hudState + SHARED_STAGE);
+        stageIndex = *(s32*)(lbl_80529DEC + SHARED_STAGE_PART);
         if (worldIndex < 0 || worldIndex > 7) {
             alreadyCollected = 0;
         } else if (stageIndex < 0 || stageIndex > 3) {

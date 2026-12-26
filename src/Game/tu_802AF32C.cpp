@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "Game/Actor.h"
 #include "Game/ItemBase.h"
 
@@ -53,7 +54,7 @@ struct PukuResMgr {
     virtual void v3();
     virtual void* get(u32 type, const char* name);
 };
-struct PukuGameRes { u8 pad[0xa4]; PukuResMgr* res; };
+struct PukuGameRes { u8 pad[GAME_UI_ARCHIVE]; PukuResMgr* res; };
 extern "C" PukuGameRes* lbl_8053AAF8;
 extern "C" void* lbl_8053AB10;
 extern "C" char sEnemyBoth2SobName_8046CA50[];

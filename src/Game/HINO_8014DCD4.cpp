@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JMath/JMath.h"
@@ -29,7 +30,7 @@ struct HinoRandom {
         return out.f - lbl_8053D1D0;
     }
 };
-struct HinoGame { u8 pad[0xb4]; HinoRandom rnd; };
+struct HinoGame { u8 pad[GAME_RNG_SEED]; HinoRandom rnd; };
 extern HinoGame* lbl_8053AAF8;
 
 // Same draw as HinoRandom::get_ufloat_1, written with a bit-cast temporary.
@@ -40,7 +41,7 @@ static inline f32 hinoRandF() {
     return *(f32*)&bits - lbl_8053D1D0;
 }
 static inline f32 hinoRandF2() {
-    u32* seed = (u32*)((u8*)lbl_8053AAF8 + 0xb4);
+    u32* seed = (u32*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
     *seed = *seed * 0x19660d + 0x3c6ef35f;
     u32 bits = (*seed >> 9) | 0x3f800000u;
     return *(f32*)&bits - lbl_8053D1D0;
@@ -53,7 +54,7 @@ struct HinoRandom2 {
         return *(f32*)&bits - lbl_8053D1D0;
     }
 };
-#define HINO_RAND3() (((HinoRandom2*)((u8*)lbl_8053AAF8 + 0xb4))->get())
+#define HINO_RAND3() (((HinoRandom2*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED))->get())
 
 struct HinoRect {
     f32 x0;
@@ -234,7 +235,7 @@ static inline f32 hinoRandom() {
 }
 
 struct HinoGameRandom {
-    u8 pad[0xb4];
+    u8 pad[GAME_RNG_SEED];
     JMath::TRandom_fast_ rnd;
 };
 #define HINO_RANDOM() (((HinoGameRandom*)lbl_8053AAF8)->rnd.get_ufloat_1())

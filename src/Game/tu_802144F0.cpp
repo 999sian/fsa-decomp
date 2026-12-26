@@ -398,13 +398,19 @@ extern "C" void fn_80214E50(u8* this_) {
         if (e != 0) *(u32*)(e + 0xf4) |= 0x40;
     }
 }
-void* dtor_80214F9C(void* this_, u16 flag) {
-    u8* p;
-    if ((p = (u8*)this_) != 0) {
+void* dtor_80214F9C(void* this_, s16 flag) {
+    u8* p = (u8*)this_;
+    if (p != 0) {
         cleanup(p);
-        cbDtor(p + 0x1c);
-        cbDtor(p + 0x4);
-        if ((s16)flag > 0) {
+        if (p + 0x1c != 0) {
+            *(void**)(p + 0x1c) = (void*)lbl_804A64A8;
+            __dt__19JPAParticleCallBackFv(p + 0x1c, 0);
+        }
+        if (p + 0x4 != 0) {
+            *(void**)(p + 0x4) = (void*)lbl_804A64A8;
+            __dt__19JPAParticleCallBackFv(p + 0x4, 0);
+        }
+        if (flag > 0) {
             __dl__FPv(p);
         }
     }

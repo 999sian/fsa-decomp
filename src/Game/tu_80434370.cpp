@@ -1,3 +1,4 @@
+#include "Game/PalMenuLayout.h"
 #include "types.h"
 #include "dolphin/pad.h"
 #include "Game/MenuOptionText.h"
@@ -144,7 +145,7 @@ extern "C" void OptionMenu_ToggleSelected(char* menuData) {
 extern "C" void OptionMenu_HighlightSelected(char* this_) {
     f32 scale;
     scale = *(f32*)((char*)(*(J2DScreen**)(this_ + 0x4))->search(0x54613031) + 0x11c);
-    scale = scale / (f32)((VtSlots*)*(void**)((char*)gMsgMgr + 0x154))->s10();
+    scale = scale / (f32)((VtSlots*)*(void**)((char*)gMsgMgr + MSG_FONT_OFFSET))->s10();
     switch (*(s16*)(this_ + 0x5a)) {
     case 0: {
         ((J2DTextBox*)(*(J2DScreen**)(this_ + 0x4))->search(0x54613031))->setBlackWhite(JUtility::TColor(100, 20, 0, 0), JUtility::TColor(100, 20, 0, 255));
@@ -236,8 +237,8 @@ extern "C" void fn_80435E20(char* this_) {
         }
         char* game = (char*)lbl_8053AAF8;
         union { f32 f; u32 s; } random;
-        *(volatile u32*)(game + 0xb4) = *(volatile u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
-        random.s = (*(volatile u32*)(game + 0xb4) >> 9) | 0x3f800000;
+        *(volatile u32*)(game + GAME_RNG_SEED) = *(volatile u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+        random.s = (*(volatile u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
         *(s16*)(this_ + 0x5e) = (s32)(lbl_80543BDC * (random.f - lbl_80543BE0)) + 10;
         if (*(s16*)(this_ + 0x66) == -6) {
             *(s16*)(this_ + 0x66) = 6;
@@ -441,15 +442,15 @@ extern "C" void fn_8043670C(char* this_, s32 flag) {
     {
         char* game=(char*)lbl_8053AAF8;
         union {f32 f;u32 s;} first;
-        *(volatile u32*)(game+0xb4)=*(volatile u32*)(game+0xb4)*0x19660d+0x3c6ef35f;
-        first.s=(*(volatile u32*)(game+0xb4)>>9)|0x3f800000;
+        *(volatile u32*)(game+GAME_RNG_SEED)=*(volatile u32*)(game+GAME_RNG_SEED)*0x19660d+0x3c6ef35f;
+        first.s=(*(volatile u32*)(game+GAME_RNG_SEED)>>9)|0x3f800000;
         *(s16*)(this_+0x5c)=(s32)((first.f-lbl_80543BE0)*lbl_80543BDC)+10;
     }
     {
         char* game=(char*)lbl_8053AAF8;
         union {f32 f;u32 s;} second;
-        *(volatile u32*)(game+0xb4)=*(volatile u32*)(game+0xb4)*0x19660d+0x3c6ef35f;
-        second.s=(*(volatile u32*)(game+0xb4)>>9)|0x3f800000;
+        *(volatile u32*)(game+GAME_RNG_SEED)=*(volatile u32*)(game+GAME_RNG_SEED)*0x19660d+0x3c6ef35f;
+        second.s=(*(volatile u32*)(game+GAME_RNG_SEED)>>9)|0x3f800000;
         *(s16*)(this_+0x5e)=(s32)((second.f-lbl_80543BE0)*lbl_80543BDC)+10;
     }
     *(s16*)(this_ + 0x60) = 0;
@@ -581,8 +582,8 @@ extern "C" void fn_8043670C(char* this_, s32 flag) {
     *(s16*)(*(char**)(this_+0x34)+0x22)=0;
     PaneState_MoveFromCenter(*(void**)(this_+0x38),lbl_80543BD8,lbl_80543BF4);
     *(s16*)(*(char**)(this_+0x38)+0x22)=0;
-    if(*((u8*)lbl_8053AAF8+0x7f)) *(s32*)(this_+0x54)=((u8*)lbl_80529DEC)[0x23c]+1;
-    else *(s32*)(this_+0x54)=((u8*)lbl_80529DEC)[0x23d]+2;
+    if(*((u8*)lbl_8053AAF8+0x7f)) *(s32*)(this_+0x54)=((u8*)lbl_80529DEC)[SHARED_FLAG_OFFSET(0x23c)]+1;
+    else *(s32*)(this_+0x54)=((u8*)lbl_80529DEC)[SHARED_FLAG_OFFSET(0x23d)]+2;
 }
 
 extern "C" void* fn_8043711C(char* this_, s16 how) {
@@ -659,9 +660,9 @@ extern "C" RuleMenu* fn_804372C4(RuleMenu* self) {
     self->vtable = lbl_804B16A8;
     self->screen = new J2DScreen;
     if (*((u8*)lbl_8053AAF8 + 0x7f) == 1) {
-        self->screen->setPriority("rule.blo", 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x28));
+        self->screen->setPriority("rule.blo", 0x1100000, *(JKRArchive**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x28)));
     } else {
-        self->screen->setPriority("rule_bat.blo", 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x28));
+        self->screen->setPriority("rule_bat.blo", 0x1100000, *(JKRArchive**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x28)));
     }
     self->title = new RulePane;
     PaneState_Init(self->title, self->screen->search('Popbbk03'));
@@ -697,18 +698,18 @@ extern "C" RuleMenu* fn_804372C4(RuleMenu* self) {
     fn_80440D78(lbl_8053AED8, image);
     fn_80440CE4(lbl_8053AED8, GetSharedArchiveResource('TIMG', "kk_modoru_01.bti"));
 
-    JUTFont* font = *(JUTFont**)((u8*)gMsgMgr + 0x154);
+    JUTFont* font = *(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET);
     ((J2DTextBox*)self->screen->search('Ta02'))->setFont(font);
-    font = *(JUTFont**)((u8*)gMsgMgr + 0x154);
+    font = *(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET);
     ((J2DTextBox*)self->screen->search('Tq02'))->setFont(font);
-    font = *(JUTFont**)((u8*)gMsgMgr + 0x154);
+    font = *(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET);
     ((J2DTextBox*)self->screen->search('Ta01'))->setFont(font);
-    font = *(JUTFont**)((u8*)gMsgMgr + 0x154);
+    font = *(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET);
     ((J2DTextBox*)self->screen->search('Tq01'))->setFont(font);
     if (*((u8*)lbl_8053AAF8 + 0x7f) == 0) {
-        font = *(JUTFont**)((u8*)gMsgMgr + 0x154);
+        font = *(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET);
         ((J2DTextBox*)self->screen->search('Ta03'))->setFont(font);
-        font = *(JUTFont**)((u8*)gMsgMgr + 0x154);
+        font = *(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET);
         ((J2DTextBox*)self->screen->search('Tq03'))->setFont(font);
     }
     self->arrowRotate[0] = self->screen->search('Par01')->getRotate();

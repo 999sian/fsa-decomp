@@ -1,4 +1,5 @@
 #include "types.h"
+#include "Game/RegionalOffsets.h"
 #include "Game/SinitPoolChain.h"
 
 extern unsigned char* lbl_8053AAF8;
@@ -24,7 +25,7 @@ extern "C" void* fn_80235ACC(s32);
 
 static inline bool isStateLocked() {
     bool locked;
-    if (lbl_8053AAF8[0x7f] != 0 && *(s32*)(lbl_80529DEC + 0x118) == 9 && *(s32*)(lbl_80529DEC + 0x11c) == 3) {
+    if (lbl_8053AAF8[0x7f] != 0 && *(s32*)(lbl_80529DEC + SHARED_STAGE) == 9 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 3) {
         locked = true;
     } else {
         locked = false;
@@ -46,13 +47,13 @@ static inline void setStateByte(s32 off, u8 v) {
 
 static inline void setUpdateWord(s32 off, void* value, unsigned char* player, unsigned char* base) {
     bool locked;
-    if (player[0x7f] != 0 && *(s32*)(base + 0x118) == 9 && *(s32*)(base + 0x11c) == 3) locked = true;
+    if (player[0x7f] != 0 && *(s32*)(base + SHARED_STAGE) == 9 && *(s32*)(base + SHARED_STAGE_PART) == 3) locked = true;
     else locked = false;
     if (!locked) *(void**)(lbl_80529DEC + off) = value;
 }
 static inline void setUpdateByte(s32 off, u8 value, unsigned char* player, unsigned char* base) {
     bool locked;
-    if (player[0x7f] != 0 && *(s32*)(base + 0x118) == 9 && *(s32*)(base + 0x11c) == 3) locked = true;
+    if (player[0x7f] != 0 && *(s32*)(base + SHARED_STAGE) == 9 && *(s32*)(base + SHARED_STAGE_PART) == 3) locked = true;
     else locked = false;
     if (!locked) lbl_80529DEC[off] = value;
 }
@@ -184,59 +185,60 @@ UPDATE_PLAYER_STATE:
     u8* playerStateSlot = lbl_80529DEC;
     for (s32 playerIndex = 0; playerIndex < 4; playerIndex++) {
         void* playerValue = fn_80236100(playerIndex);
-        if (lbl_8053AAF8[0x7f] != 0 && *(s32*)(stateBase + 0x118) == 9 && *(s32*)(stateBase + 0x11c) == 3) {
+        if (lbl_8053AAF8[0x7f] != 0 && *(s32*)(stateBase + SHARED_STAGE) == 9 && *(s32*)(stateBase + SHARED_STAGE_PART) == 3) {
             locked = true;
         } else {
             locked = false;
         }
         if (!locked) {
-            *(void**)(playerStateSlot + 0x150) = playerValue;
+            *(void**)(playerStateSlot + SHARED_STATE_OFFSET(0x150)) = playerValue;
         }
         playerValue = fn_80237774(playerIndex);
-        if (lbl_8053AAF8[0x7f] != 0 && *(s32*)(stateBase + 0x118) == 9 && *(s32*)(stateBase + 0x11c) == 3) {
+        if (lbl_8053AAF8[0x7f] != 0 && *(s32*)(stateBase + SHARED_STAGE) == 9 && *(s32*)(stateBase + SHARED_STAGE_PART) == 3) {
             locked = true;
         } else {
             locked = false;
         }
         if (!locked) {
-            *(void**)(playerStateSlot + 0x160) = playerValue;
+            *(void**)(playerStateSlot + SHARED_STATE_OFFSET(0x160)) = playerValue;
         }
         playerValue = fn_80235A30(playerIndex);
-        if (lbl_8053AAF8[0x7f] != 0 && *(s32*)(stateBase + 0x118) == 9 && *(s32*)(stateBase + 0x11c) == 3) {
+        if (lbl_8053AAF8[0x7f] != 0 && *(s32*)(stateBase + SHARED_STAGE) == 9 && *(s32*)(stateBase + SHARED_STAGE_PART) == 3) {
             locked = true;
         } else {
             locked = false;
         }
         if (!locked) {
-            *(void**)(playerStateSlot + 0x170) = playerValue;
+            *(void**)(playerStateSlot + SHARED_STATE_OFFSET(0x170)) = playerValue;
         }
         playerValue = fn_8023587C(playerIndex);
-        if (lbl_8053AAF8[0x7f] != 0 && *(s32*)(stateBase + 0x118) == 9 && *(s32*)(stateBase + 0x11c) == 3) {
+        if (lbl_8053AAF8[0x7f] != 0 && *(s32*)(stateBase + SHARED_STAGE) == 9 && *(s32*)(stateBase + SHARED_STAGE_PART) == 3) {
             locked = true;
         } else {
             locked = false;
         }
         if (!locked) {
-            *(void**)(playerStateSlot + 0x180) = playerValue;
+            *(void**)(playerStateSlot + SHARED_STATE_OFFSET(0x180)) = playerValue;
         }
         playerValue = fn_80235ACC(playerIndex);
-        if (lbl_8053AAF8[0x7f] != 0 && *(s32*)(stateBase + 0x118) == 9 && *(s32*)(stateBase + 0x11c) == 3) {
+        if (lbl_8053AAF8[0x7f] != 0 && *(s32*)(stateBase + SHARED_STAGE) == 9 && *(s32*)(stateBase + SHARED_STAGE_PART) == 3) {
             locked = true;
         } else {
             locked = false;
         }
         if (!locked) {
-            *(void**)(playerStateSlot + 0x190) = playerValue;
+            *(void**)(playerStateSlot + SHARED_STATE_OFFSET(0x190)) = playerValue;
         }
         playerStateSlot += 4;
     }
     u8* gameState = lbl_8053AAF8;
-    setUpdateWord(0x1b0, *(void**)(gameState + 0xf8), gameState, stateBase);
-    setUpdateByte(0x214, gameState[0xfc], gameState, stateBase);
-    if ((lbl_80529DEC[0x24a] & 1) == 0 && (lbl_80529DEC[0x24a] & 2) == 0 && (lbl_80529DEC[0x24a] & 4) == 0 && (lbl_80529DEC[0x24a] & 8) == 0) {
-        setUpdateByte(0x215, 1, gameState, stateBase);
+    setUpdateWord(SHARED_STATE_OFFSET(0x1b0), *(void**)(gameState + GAME_CONTEXT_OFFSET(0xf8)), gameState, stateBase);
+    setUpdateByte(SHARED_STATE_OFFSET(0x214), gameState[GAME_CONTEXT_OFFSET(0xfc)], gameState, stateBase);
+    u8 flags = lbl_80529DEC[SHARED_FLAG_OFFSET(0x24a)];
+    if ((flags & 1) == 0 && (flags & 2) == 0 && (flags & 4) == 0 && (flags & 8) == 0) {
+        setUpdateByte(SHARED_STATE_OFFSET(0x215), 1, gameState, stateBase);
     } else {
-        setUpdateByte(0x215, 0, gameState, stateBase);
+        setUpdateByte(SHARED_STATE_OFFSET(0x215), 0, gameState, stateBase);
     }
 }
 
@@ -271,16 +273,16 @@ extern "C" void fn_8013A1A4(unsigned char* p) {
     fn_8019169C(*(void**)(p + 0x20));
     fn_8038D870();
     *(void**)(p + 0x34) = 0;
-    lbl_80529DEC[0x240] = 0;
-    *(short*)(lbl_80529DEC + 0x1f4) = 0;
-    *(short*)(lbl_80529DEC + 0x1f6) = 0;
-    *(short*)(lbl_80529DEC + 0x1f8) = 0;
-    *(short*)(lbl_80529DEC + 0x1fa) = 0;
-    lbl_80529DEC[0x24f] = fn_803B8C90();
-    lbl_80529DEC[0x253] = 0;
+    lbl_80529DEC[SHARED_FLAG_OFFSET(0x240)] = 0;
+    *(short*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x1f4)) = 0;
+    *(short*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x1f6)) = 0;
+    *(short*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x1f8)) = 0;
+    *(short*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x1fa)) = 0;
+    lbl_80529DEC[SHARED_FLAG_OFFSET(0x24f)] = fn_803B8C90();
+    lbl_80529DEC[SHARED_FLAG_OFFSET(0x253)] = 0;
 }
 
-extern unsigned char lbl_8049F080[];
+extern unsigned char __vt__19ManagerSet_8013A27C[];
 extern void* sGameSystemsHeap;
 extern s32 sExpHeapFailReported;
 extern s8 sExpHeapFailReported_init;
@@ -311,106 +313,107 @@ extern char sExpHeapCreateFailedMsg[];
 extern char sExpHeapCreatedMsg[];
 extern "C" void __dl__FPv(void* this_);
 #pragma opt_propagation off
-extern "C" void* fn_8013A27C(unsigned char* this_, s16 how) {
+extern "C" void* __dt__19ManagerSet_8013A27CFv(unsigned char* managers, s16 deleteFlag) {
+	// Clear all emitters before releasing the managers and their heap.
 
-	if (this_ != 0) {
-		*(void**)this_ = lbl_8049F080;
-		s32 buf = -0x100;
-		fn_8013A884((const unsigned char*)&buf);
+	if (managers != 0) {
+		*(void**)managers = __vt__19ManagerSet_8013A27C;
+		s32 resetValue = -0x100;
+		fn_8013A884((const unsigned char*)&resetValue);
 
-		void* mgr = GetParticleSystem();
-		forceDeleteAllEmitter__17JPAEmitterManagerFv(*(void**)((char*)mgr + 0xc));
+		void* particleSystem = GetParticleSystem();
+		forceDeleteAllEmitter__17JPAEmitterManagerFv(*(void**)((char*)particleSystem + 0xc));
 
-		if (((u8*)lbl_80529DEC)[0x24b] != 0) {
-			((u8*)lbl_80529DEC)[0x24b] = 0;
+		if (((u8*)lbl_80529DEC)[SHARED_FLAG_OFFSET(0x24b)] != 0) {
+			((u8*)lbl_80529DEC)[SHARED_FLAG_OFFSET(0x24b)] = 0;
 		}
 
-		if (*(void**)(this_ + 0x2c) != 0) {
-			if (*(void**)(this_ + 0x2c) != 0) {
-				((ManagerDtorObj*)*(void**)(this_ + 0x2c))->v08(1);
+		if (*(void**)(managers + 0x2c) != 0) {
+			if (*(void**)(managers + 0x2c) != 0) {
+				((ManagerDtorObj*)*(void**)(managers + 0x2c))->v08(1);
 			}
-			*(void**)(this_ + 0x2c) = 0;
+			*(void**)(managers + 0x2c) = 0;
 		}
 
-		if (*(void**)(this_ + 0x30) != 0) {
-			freeAll__7JKRHeapFv(*(void**)(this_ + 0x30));
-			destroy__7JKRHeapFv(*(void**)(this_ + 0x30));
+		if (*(void**)(managers + 0x30) != 0) {
+			freeAll__7JKRHeapFv(*(void**)(managers + 0x30));
+			destroy__7JKRHeapFv(*(void**)(managers + 0x30));
 		}
 
 		getTotalFreeSize__7JKRHeapFv(sGameSystemsHeap);
-		fn_8016EE84(*(void**)(this_ + 0x24), 1);
-		*(void**)(this_ + 0x24) = 0;
+		fn_8016EE84(*(void**)(managers + 0x24), 1);
+		*(void**)(managers + 0x24) = 0;
 
 		getTotalFreeSize__7JKRHeapFv(sGameSystemsHeap);
-		fn_80191744(*(void**)(this_ + 0x20), 1);
-		*(void**)(this_ + 0x20) = 0;
+		fn_80191744(*(void**)(managers + 0x20), 1);
+		*(void**)(managers + 0x20) = 0;
 
 		getTotalFreeSize__7JKRHeapFv(sGameSystemsHeap);
-		if (*(void**)(this_ + 0x1c) != 0) {
-			((ManagerDtorObj*)*(void**)(this_ + 0x1c))->v08(1);
+		if (*(void**)(managers + 0x1c) != 0) {
+			((ManagerDtorObj*)*(void**)(managers + 0x1c))->v08(1);
 		}
-		*(void**)(this_ + 0x1c) = 0;
+		*(void**)(managers + 0x1c) = 0;
 
 		getTotalFreeSize__7JKRHeapFv(sGameSystemsHeap);
-		if (*(void**)(this_ + 0x18) != 0) {
-			((ManagerDtorObj*)*(void**)(this_ + 0x18))->v08(1);
+		if (*(void**)(managers + 0x18) != 0) {
+			((ManagerDtorObj*)*(void**)(managers + 0x18))->v08(1);
 		}
-		*(void**)(this_ + 0x18) = 0;
+		*(void**)(managers + 0x18) = 0;
 
 		getTotalFreeSize__7JKRHeapFv(sGameSystemsHeap);
-		if (*(void**)(this_ + 0x14) != 0) {
-			((ManagerDtorObj*)*(void**)(this_ + 0x14))->v08(1);
+		if (*(void**)(managers + 0x14) != 0) {
+			((ManagerDtorObj*)*(void**)(managers + 0x14))->v08(1);
 		}
-		*(void**)(this_ + 0x14) = 0;
+		*(void**)(managers + 0x14) = 0;
 
 		getTotalFreeSize__7JKRHeapFv(sGameSystemsHeap);
-		if (*(void**)(this_ + 0x10) != 0) {
-			((ManagerDtorObj*)*(void**)(this_ + 0x10))->v08(1);
+		if (*(void**)(managers + 0x10) != 0) {
+			((ManagerDtorObj*)*(void**)(managers + 0x10))->v08(1);
 		}
-		*(void**)(this_ + 0x10) = 0;
+		*(void**)(managers + 0x10) = 0;
 
 		getTotalFreeSize__7JKRHeapFv(sGameSystemsHeap);
-		if (*(void**)(this_ + 0x8) != 0) {
-			((ManagerDtorObj*)*(void**)(this_ + 0x8))->v08(1);
+		if (*(void**)(managers + 0x8) != 0) {
+			((ManagerDtorObj*)*(void**)(managers + 0x8))->v08(1);
 		}
-		*(void**)(this_ + 0x8) = 0;
+		*(void**)(managers + 0x8) = 0;
 
 		getTotalFreeSize__7JKRHeapFv(sGameSystemsHeap);
-		if (*(void**)(this_ + 0x4) != 0) {
-			((ManagerDtorObj*)*(void**)(this_ + 0x4))->v08(1);
+		if (*(void**)(managers + 0x4) != 0) {
+			((ManagerDtorObj*)*(void**)(managers + 0x4))->v08(1);
 		}
-		*(void**)(this_ + 0x4) = 0;
+		*(void**)(managers + 0x4) = 0;
 
 		getTotalFreeSize__7JKRHeapFv(sGameSystemsHeap);
-		if (*(void**)(this_ + 0xc) != 0) {
-			((ManagerDtorObj*)*(void**)(this_ + 0xc))->v08(1);
+		if (*(void**)(managers + 0xc) != 0) {
+			((ManagerDtorObj*)*(void**)(managers + 0xc))->v08(1);
 		}
-		*(void**)(this_ + 0xc) = 0;
+		*(void**)(managers + 0xc) = 0;
 
-		u8* g = (u8*)lbl_80529DEC;
-		if (*(void**)(g + 0x10) != 0) {
-			((ManagerDtorObj*)*(void**)(g + 0x10))->v0C();
-			*(void**)(g + 0x10) = 0;
-		}
-
-		g = (u8*)lbl_80529DEC;
-		if (*(void**)(g + 0x4c) != 0) {
-			((ManagerDtorObj*)*(void**)(g + 0x4c))->v0C();
-			*(void**)(g + 0x4c) = 0;
+		u8* gameState = (u8*)lbl_80529DEC;
+		if (*(void**)(gameState + SHARED_SCENE_ARCHIVE) != 0) {
+			((ManagerDtorObj*)*(void**)(gameState + SHARED_SCENE_ARCHIVE))->v0C();
+			*(void**)(gameState + SHARED_SCENE_ARCHIVE) = 0;
 		}
 
-		if (how > 0) {
-			__dl__FPv(this_);
+		gameState = (u8*)lbl_80529DEC;
+		if (*(void**)(gameState + SHARED_STATE_OFFSET(0x4c)) != 0) {
+			((ManagerDtorObj*)*(void**)(gameState + SHARED_STATE_OFFSET(0x4c)))->v0C();
+			*(void**)(gameState + SHARED_STATE_OFFSET(0x4c)) = 0;
+		}
+
+		if (deleteFlag > 0) {
+			__dl__FPv(managers);
 		}
 	}
-	return this_;
+	return managers;
 }
 #pragma opt_propagation reset
 // Builds the in-game systems object: allocates each manager (room manager, PlayerMgr, ...) from
 // the scene heap, and on stages 9-3 and 8-2 also carves out a 0x86470-byte expanded heap for an
 // extra manager at +0x2c (reporting once if it can't be created).
 extern "C" void* GameSystems_Create(u8* systems, JKRHeap* heap) {
-    *(void**)systems = lbl_8049F080;
+    *(void**)systems = __vt__19ManagerSet_8013A27C;
     sGameSystemsHeap = heap;
     getTotalFreeSize__7JKRHeapFv(heap);
     {
@@ -467,8 +470,8 @@ extern "C" void* GameSystems_Create(u8* systems, JKRHeap* heap) {
         if (obj) obj = fn_8016F0BC(obj, heap);
         *(void**)(systems + 36) = obj;
     }
-    if ((*(s32*)(lbl_80529DEC + 0x118) == 9 && *(s32*)(lbl_80529DEC + 0x11c) == 3) ||
-        (*(s32*)(lbl_80529DEC + 0x118) == 8 && *(s32*)(lbl_80529DEC + 0x11c) == 2)) {
+    if ((*(s32*)(lbl_80529DEC + SHARED_STAGE) == 9 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 3) ||
+        (*(s32*)(lbl_80529DEC + SHARED_STAGE) == 8 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)) {
         *(void**)(systems + 0x30) = create__10JKRExpHeapFUlP7JKRHeapb(0x86470, heap, false);
         if (*(void**)(systems + 0x30) == 0) {
             if (sExpHeapFailReported_init == 0) {

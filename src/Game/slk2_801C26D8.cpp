@@ -1,5 +1,6 @@
 // Game TU 801C26D8-801C5B08 (SLK2). Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
 // Only functions that re-verify byte-exact are included; the rest remain asm.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
@@ -339,13 +340,13 @@ extern "C" void fn_801C2D84(u8* this_) {
   }
 }
 
-extern "C" void fn_800FE8C0(u8*);
+extern "C" void AnimSeq_Update(u8*);
 extern "C" void fn_80216A8C(u8*);
 extern "C" void fn_801C2E70(u8* this_) {
     *(u8*)(this_ + 0x34c) = *(s32*)(this_ + 0x98);
     if (*(s32*)(this_ + 0x248) != 0x13 || *(s32*)(this_ + 0x24c) <= 1) {
         if (!(*(u32*)(this_ + 0x230) & 0x80000)) {
-            fn_800FE8C0(this_ + 0x340);
+            AnimSeq_Update(this_ + 0x340);
         }
     }
     fn_80216A8C(this_ + 0x528);
@@ -377,7 +378,7 @@ extern u8* lbl_8053AAF8;
 extern "C" u8 fn_801D183C(u8* this_, f32 r);
 extern "C" void fn_801C1224(void* rec, void* p);
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_802D79E8(void* mgr, s32 room, s32 a, f32 x, f32 y);
+extern "C" void AreaManager_ShakeRoom(void* mgr, s32 room, s32 a, f32 x, f32 y);
 extern "C" void fn_801C6784(u8* this_);
 extern "C" u8 fn_802153A8(void* p);
 extern s32 lbl_80469450[];
@@ -702,8 +703,8 @@ extern "C" void fn_801C2ED4(u8* this_, u8 flag) {
         if (*(s32*)(this_ + 0x24c) >= *(s32*)(this_ + 0x250)) {
             if ((*(u32*)(this_ + 0x524) & 8) && *(u8*)(this_ + 0x597) == 0) {
                 u8* g = lbl_8053AAF8;
-                *(u32*)(g + 0xb4) = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
-                u32 bits = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
+                *(u32*)(g + GAME_RNG_SEED) = *(u32*)(g + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+                u32 bits = (*(u32*)(g + GAME_RNG_SEED) >> 9) | 0x3f800000;
                 if (*(f32*)&bits - lbl_8053EE28 < lbl_8053EE2C && fn_801D183C(this_, lbl_8053EE30)) {
                     Slk2_SetState(this_, 0x22);
                     break;
@@ -721,7 +722,7 @@ extern "C" void fn_801C2ED4(u8* this_, u8 flag) {
             ((Actor*)this_)->v07();
         } else {
             if (*(u32*)(this_ + 0x230) & 0x8010000) {
-                fn_802D79E8(GetAreaManager(), *(s32*)(this_ + 4), 0, lbl_8053EE34, lbl_8053EE38);
+                AreaManager_ShakeRoom(GetAreaManager(), *(s32*)(this_ + 4), 0, lbl_8053EE34, lbl_8053EE38);
             }
             if (*(s32*)(this_ + 0x24c) % 8 == 0) {
                 *(s16*)(this_ + 0x33c) += 0x4000;

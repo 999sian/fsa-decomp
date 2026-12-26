@@ -94,12 +94,12 @@ extern "C" void fn_8002295C(void* self) {
 }
 
 extern u8 lbl_802BB778[];
-extern u8 lbl_802BB638[];
+extern u8 g_naviPads[];
 extern u8 lbl_8029F408[];
 extern "C" void fn_80022B48(s32 p);
 extern "C" void fn_800229C0(void) {
     u8* src = lbl_802BB778;
-    u8* dst = lbl_802BB638;
+    u8* dst = g_naviPads;
     u8* def = lbl_8029F408;
     s32 i;
     for (i = 0; i < 4; i++) {

@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "Game/SinitPoolChain.h"
 #include "JSystem/JGeometry/Vec.h"
@@ -148,7 +149,7 @@ extern "C" void fn_801D3320(char* this_) {
         return;
     }
     Vec3f dir = d;
-    d.scale(((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1());
+    d.scale(((JMARandFast*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED))->get_ufloat_1());
     u8 a = fn_800FD5E8(GetCurrentSlotPtr(this_ + 0x358), sel);
     u8 b = fn_800FD5E8(GetCurrentSlotPtr(this_ + 0x358), next);
     if (a) {

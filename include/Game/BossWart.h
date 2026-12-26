@@ -14,6 +14,8 @@ enum BossWartFlag {
 
 // BossWart::mState values known so far.
 enum BossWartState {
+    BOSS_WART_STATE_INTRO = 0, // waits for a player to come close, then rises into place
+    BOSS_WART_STATE_FIGHT = 1, // the state the intro hands over to
     BOSS_WART_STATE_HOP = 7,
 };
 
@@ -37,14 +39,20 @@ struct BossWart {
     /* 0x230 */ s32 mState; // BossWartState
     /* 0x234 */ s32 mTimer;
     /* 0x238 */ u32 mFlags; // BossWartFlag
-    /* 0x23C */ u8 _pad23C[0x257 - 0x23C];
+    /* 0x23C */ u8 _pad23C[0x254 - 0x23C];
+    /* 0x254 */ u8 mStep; // sub-step of the current mState
+    /* 0x255 */ u8 _pad255[0x257 - 0x255];
     /* 0x257 */ u8 mHopCount; // small hops since the last big one
-    /* 0x258 */ u8 _pad258[0x262 - 0x258];
+    /* 0x258 */ u8 _pad258[0x25C - 0x258];
+    /* 0x25C */ f32 mBaseY;     // height the boss bobs around
+    /* 0x260 */ u16 mBobAngle;  // advances each frame; sin of it bobs the boss up and down
     /* 0x262 */ u16 mHeading;
     /* 0x264 */ s32 field_264;
     /* 0x268 */ s32 mFlashTimer;
     /* 0x26C */ f32 mScale;
-    /* 0x270 */ u8 _pad270[0x284 - 0x270];
+    /* 0x270 */ u8 _pad270[0x27C - 0x270];
+    /* 0x27C */ s32 field_27C; // 3 while the intro waits, 0 once it is under way
+    /* 0x280 */ u8 _pad280[0x284 - 0x280];
     /* 0x284 */ s16 mArmTimers[2]; // an arm swings around the boss while its timer runs
     /* 0x288 */ s32 mArmHandles[2]; // ActorPool handles of the two arm parts
     /* 0x290 */ u8 _pad290[0x2AC - 0x290];

@@ -1,5 +1,5 @@
 #include "types.h"
-#include "types.h"
+#include <dolphin/gx/GXFifo.h>
 #include <cstring>
 
 extern "C" void fn_801DCCA0(s32);
@@ -17,9 +17,8 @@ extern "C" void fn_8011C280(int);
 extern void* lbl_80290080[];
 extern u8 lbl_802FF2A0;
 extern u8* lbl_802FF2A4;
-extern void* lbl_802FF540;
-extern "C" void* fn_80159C40(void*, s32, s32);
-extern "C" void GXInitFifoBase(void*, void*, void*);
+extern void* JKRHeap_sSystemHeap;
+extern "C" void* JKRHeap_alloc(void*, s32, s32);
 extern "C" void* GXInit(void*, s32);
 extern "C" void fn_801D97E0(void*, void*, void*);
 
@@ -343,12 +342,12 @@ extern "C" void* fn_80119514(u8* p, s32 size) {
 	*(void**)p = lbl_80290080;
 	*(s32*)(p + 0xc) = (size + 0x1f) & ~0x1f;
 	if (lbl_802FF2A0 != 0) {
-		*(void**)(p + 4) = fn_80159C40(lbl_802FF540, *(s32*)(p + 0xc) + 0x80, 0x20);
+		*(void**)(p + 4) = JKRHeap_alloc(JKRHeap_sSystemHeap, *(s32*)(p + 0xc) + 0x80, 0x20);
 		*(u8**)(p + 8) = *(u8**)(p + 4) + 0x80;
-		GXInitFifoBase(*(void**)(p + 4), *(void**)(p + 8), *(void**)(p + 0xc));
+		GXInitFifoBase(*(GXFifoObj**)(p + 4), *(void**)(p + 8), *(u32*)(p + 0xc));
 		fn_801D97E0(*(void**)(p + 4), *(void**)(p + 8), *(void**)(p + 8));
 	} else {
-		*(void**)(p + 8) = fn_80159C40(lbl_802FF540, *(s32*)(p + 0xc) + 0xa0, 0x20);
+		*(void**)(p + 8) = JKRHeap_alloc(JKRHeap_sSystemHeap, *(s32*)(p + 0xc) + 0xa0, 0x20);
 		*(s32*)(p + 8) = (*(s32*)(p + 8) + 0x1f) & ~0x1f;
 		*(void**)(p + 4) = GXInit(*(void**)(p + 8), *(s32*)(p + 0xc));
 		lbl_802FF2A0 = 1;
@@ -360,7 +359,7 @@ extern "C" void* fn_80119514(u8* p, s32 size) {
 extern void* lbl_80290080[];
 extern u8* lbl_802FF2A4;
 extern u8 lbl_802FF2A8[5];
-extern void* lbl_802FF540;
+extern void* JKRHeap_sSystemHeap;
 extern "C" void fn_801D9AFC(void*);
 extern "C" void fn_801D9BF8(u8*, u8*, u8*, u8*, u8*);
 extern "C" void fn_80159CB4(void*, void*);
@@ -376,7 +375,7 @@ extern "C" void* fn_801195F0(u8* p, s16 del)
 		if (lbl_802FF2A4 == p) {
 			lbl_802FF2A4 = nullptr;
 		}
-		fn_80159CB4(lbl_802FF540, *(void**)(p + 8));
+		fn_80159CB4(JKRHeap_sSystemHeap, *(void**)(p + 8));
 		if (del > 0) {
 			fn_8015AB1C(p);
 		}
@@ -511,7 +510,7 @@ extern "C" BOOL fn_80119A54(void* param_1, void* param_2, void* param_3) {
     return TRUE;
 }
 
-extern "C" void __dt__10ScreenFadeFv(void) {
+extern "C" void fn_80119E5C(void) {
     fn_801DCCA0(1);
     fn_801DEA4C(1);
     fn_801DAF24(1);

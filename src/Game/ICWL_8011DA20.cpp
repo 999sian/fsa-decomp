@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "Game/ItemBase.h"
 #include "JSystem/JGeometry/Vec.h"
@@ -96,7 +97,7 @@ struct ICWLBox {
 };
 
 static inline void icwlDrawSprite(void* pos, const char* name, s32 id, DrawRec* rec) {
-    void* res = (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResource(0x534f4220, name);
+    void* res = (*(JKRArchive**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x534f4220, name);
     fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), pos, res, id, rec, lbl_8053C8BC, lbl_8053C8BC);
 }
 

@@ -1,5 +1,6 @@
 // Functions imported from EverydaySimpleDev/FSA-Decomp (CC0).
 // TU 80160650-801618D0 (EZRY). Remaining functions are not yet decompiled.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "Game/ItemBase.h"
 #include "JSystem/JGeometry/Vec.h"
@@ -29,7 +30,7 @@ extern "C" void UpdateEmitterPosition(void* emitter, f32* pos, u32 a, u32 b, u32
 extern "C" void ApproachClamped(void* obj, f32 a, f32 b, f32 c);
 
 static inline u8 ezryCount() {
-    return lbl_80529DEC[0x24f];
+    return lbl_80529DEC[SHARED_FLAG_OFFSET(0x24f)];
 }
 
 static inline void ezryPlaySe(s32 id) {
@@ -210,14 +211,14 @@ extern "C" void fn_8016088C(char* p) {
                 }
                 *(s32*)(p + 0x248) += 0x100;
             } else {
-                *(s32*)(p + 0x240) = (s32)(lbl_8053D688 * ((EzryRandom*)(lbl_8053AAF8 + 0xb4))->get_ufloat_1()) + 0x1e;
+                *(s32*)(p + 0x240) = (s32)(lbl_8053D688 * ((EzryRandom*)(lbl_8053AAF8 + GAME_RNG_SEED))->get_ufloat_1()) + 0x1e;
                 *(s32*)(p + 0x24c) = 1;
                 *(f32*)(p + 0x278) = lbl_8053D68C;
                 *(f32*)(p + 0x27c) = lbl_8053D68C;
             }
         } else if (*(s32*)(p + 0x240) == 0) {
-            *(s32*)(p + 0x248) += (s32)(lbl_8053D690 * ((EzryRandom*)(lbl_8053AAF8 + 0xb4))->get_ufloat_1());
-            *(s32*)(p + 0x240) = (s32)(lbl_8053D694 * ((EzryRandom*)(lbl_8053AAF8 + 0xb4))->get_ufloat_1()) + 0x28;
+            *(s32*)(p + 0x248) += (s32)(lbl_8053D690 * ((EzryRandom*)(lbl_8053AAF8 + GAME_RNG_SEED))->get_ufloat_1());
+            *(s32*)(p + 0x240) = (s32)(lbl_8053D694 * ((EzryRandom*)(lbl_8053AAF8 + GAME_RNG_SEED))->get_ufloat_1()) + 0x28;
             *(s32*)(p + 0x24c) = 0;
         }
         f32 box[4];
@@ -274,7 +275,7 @@ extern "C" void fn_8016088C(char* p) {
             Actor_PlaySound(p, 0x400c8, 0);
         }
         if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
-            u8* cnt = &lbl_80529DEC[0x24f];
+            u8* cnt = &lbl_80529DEC[SHARED_FLAG_OFFSET(0x24f)];
             if (*cnt < 99) {
                 (*cnt)++;
             } else {
@@ -478,7 +479,7 @@ struct EzryActor {
     /* 0x290 */ void* mEmitters[2];
 };
 
-#define EZRY_RND() (((EzryRandom*)(lbl_8053AAF8 + 0xb4))->get_ufloat_1())
+#define EZRY_RND() (((EzryRandom*)(lbl_8053AAF8 + GAME_RNG_SEED))->get_ufloat_1())
 
 
 // EZRY init: sets its hit box, timers and random wander, reads kind, switch and target player from the
@@ -537,7 +538,7 @@ extern "C" void Ezry_Init(char* p) {
     if (ezry->mKind == EZRY_KIND_FADE) {
         ezry->mLifeTimer = 10000;
         ezry->mTargetZ = lbl_8053D6B4;
-        u8* count = &lbl_80529DEC[0x24f];
+        u8* count = &lbl_80529DEC[SHARED_FLAG_OFFSET(0x24f)];
         if (*count < 99) {
             (*count)++;
         } else {

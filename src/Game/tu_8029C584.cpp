@@ -18,6 +18,7 @@ struct TVec3f {
     float x, y, z;
 };
 
+#include "Game/RegionalOffsets.h"
 #include "JSystem/JGeometry/Vec.h"
 
 struct Vec2 {
@@ -183,7 +184,7 @@ extern "C" void fn_8029C584(void* actor) {
 
     int spriteId = *(int*)(actorBytes + 0x230);
     if (*(int*)(actorBytes + 0x4) < 8) {
-        spriteResource = ((FsaResourceManager*)*(void**)((char*)lbl_8053AAF8 + 0xa4))->getResource(0x534F4220, lbl_8046C490);
+        spriteResource = ((FsaResourceManager*)*(void**)((char*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x534F4220, lbl_8046C490);
         fn_802F86CC(*(unsigned int*)((char*)lbl_8053AB10 + 0x20), &pos, spriteResource, spriteId, lbl_80540758, lbl_80540758, &drawParams);
     }
     if (fn_8022C8EC(*(int*)(actorBytes + 0x90) & 3)) {
@@ -403,7 +404,7 @@ extern "C" void* fn_8029CF44(void* this_, short how) {
 extern "C" unsigned char IsPlayerLinked(int a);
 extern "C" void fn_8022CF08(int a);
 extern "C" float* GetPlayerPosition(int i);
-extern "C" int fn_8022CAF8(int a);
+extern "C" int GetPlayerFormation(int a);
 extern "C" void fn_801F0D20(void* this_, int a);
 extern "C" unsigned char* GetAreaManager(void);
 extern "C" int* GetActorPool(void);
@@ -450,7 +451,7 @@ extern "C" void fn_8029CFF8(void* this_) {
     *(int*)((char*)this_ + 0x108) = 0;
     *(int*)((char*)this_ + 0x234) = 1;
     *(int*)((char*)this_ + 0x238) = 0;
-    count = fn_8022CAF8(*(int*)((char*)this_ + 0x90) & 3);
+    count = GetPlayerFormation(*(int*)((char*)this_ + 0x90) & 3);
     *(int*)((char*)this_ + 0x23c) = count;
     *(int*)((char*)this_ + 0x240) = count;
     *(unsigned char*)((char*)this_ + 0x244) = 1;

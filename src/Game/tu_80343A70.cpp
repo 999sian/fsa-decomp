@@ -1,4 +1,5 @@
 #define GAME_ACTOR_USE_SDK_VEC
+#include "Game/RegionalOffsets.h"
 #include "Game/Actor.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JMath/JMath.h"
@@ -23,7 +24,7 @@ struct Tu80343Random {
     }
 };
 struct Tu80343Game {
-    u8 pad[0xb4];
+    u8 pad[GAME_RNG_SEED];
     Tu80343Random rnd;
 };
 extern Tu80343Game* lbl_8053AAF8;

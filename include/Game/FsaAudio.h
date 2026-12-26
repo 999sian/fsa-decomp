@@ -44,7 +44,9 @@ struct FsaAudio {
     /* 0x3C */ void* mAudience;
     /* 0x40 */ void* mSoundInfo;
     /* 0x44 */ JAUSectionHeap* mSectionHeap;
+#if !defined(VERSION_G4SJ01)
     /* 0x48 */ u32 unk_0x48;
+#endif
     /* 0x4C */ f32 mMusicVolume;
     /* 0x50 */ f32 mJingleVolume;
     /* 0x54 */ f32 mMusicDuck; // multiplies mMusicVolume; 0 while a jingle plays

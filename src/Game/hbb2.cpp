@@ -178,7 +178,7 @@ extern "C" void ApproachClamped(f32* v, f32 target, f32 rate, f32 step);
 extern "C" s32 fn_801F3D94(void* self, s32 a);
 extern "C" s32 Actor_FindOverlappingPlayer(void* self, s32 a, s32 b, s32 c, s32 idx);
 extern "C" s32 Game_CountActivePlayers(void* game);
-extern "C" s32 fn_8022CAF8(s32 player);
+extern "C" s32 GetPlayerFormation(s32 player);
 extern "C" u8 fn_801F2FAC(void* self);
 extern "C" void Actor_PlaySound(void* self, u32 se, s32 b);
 extern "C" void* GetActorPool(void);
@@ -268,7 +268,7 @@ extern "C" void fn_801A8554(Hbb2Actor* this_) {
         for (i = 0; i < 4; i++) {
             s32 pl = Actor_FindOverlappingPlayer(this_, 0, 0, 1, i);
             if (pl >= 0
-                && (Game_CountActivePlayers(lbl_8053AAF8) > 1 || fn_8022CAF8(pl) == 1 || fn_8022CAF8(pl) == 0)
+                && (Game_CountActivePlayers(lbl_8053AAF8) > 1 || GetPlayerFormation(pl) == 1 || GetPlayerFormation(pl) == 0)
                 && fn_801F2FAC(this_)) {
                 this_->mHealth -= 10000 - this_->mSortPriority;
                 if (this_->mHealth <= 0) {

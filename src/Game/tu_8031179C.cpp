@@ -1,4 +1,5 @@
 #define GAME_ACTOR_USE_SDK_VEC
+#include "Game/RegionalOffsets.h"
 #include "JSystem/JGeometry/Box.h"
 #include "Game/Actor.h"
 #include "JSystem/JMath/JMath.h"
@@ -38,21 +39,21 @@ extern "C" void fn_802D8050(void*, s32, s32, s32);
 extern "C" u8 fn_8023A97C(s32 i, void* area, s32 b, f32* pos);
 extern "C" u16 fn_80226998(f32* pos, s32 room);
 extern "C" u8 isSamePlayerGroup(s32 i, s32 b);
-extern "C" s32 fn_8022CAF8(s32 i);
+extern "C" s32 GetPlayerFormation(s32 i);
 extern "C" void fn_8043D67C(void* mgr, s32 id, s32 arg, s32 flag);
 extern "C" u32 __cvt_fp2unsigned(f64);
 
 // Advances the game's random seed (at +0xb4) and returns a value in [0, 1).
 static inline f32 tuRandom(u8* game, u32 multiplier) {
     union { f32 f; u32 u; } value;
-    *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * multiplier + 0x3c6ef35f;
-    value.u = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+    *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * multiplier + 0x3c6ef35f;
+    value.u = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
     return value.f - 1.0f;
 }
 
 static inline void tuPlayerMessage(u8* p, s32 id, s32 player) {
     if (player == *(s32*)(p + 0x250) ||
-        (isSamePlayerGroup(player, *(s32*)(p + 0x250)) && fn_8022CAF8(player) == 4)) {
+        (isSamePlayerGroup(player, *(s32*)(p + 0x250)) && GetPlayerFormation(player) == 4)) {
         fn_8043D67C(lbl_8053AED0, id, player, 0);
     }
 }

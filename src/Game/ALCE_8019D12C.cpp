@@ -14,7 +14,7 @@ extern "C" void Actor_PlaySound(void*, s32, s32);
 extern "C" u8 Player_IsEnabled(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" void* GetPlayerPosition(s32);
-extern "C" void fn_802D79E8(void*, s32, s32, f32, f32);
+extern "C" void AreaManager_ShakeRoom(void*, s32, s32, f32, f32);
 
 struct AlceActorList {
     u8 unk_0x0[8];
@@ -192,7 +192,7 @@ extern "C" void fn_8019D2AC(char* p) {
             fn_80134DE4(lbl_8053AAF8, 2, 0);
         }
         if (*(s32*)(p + 0x24c) < 0x5a) {
-            fn_802D79E8(GetAreaManager(), *(u32*)(p + 4), 0, 8.0f, 0.0f);
+            AreaManager_ShakeRoom(GetAreaManager(), *(u32*)(p + 4), 0, 8.0f, 0.0f);
             return;
         }
         *(s32*)(p + 0x24c) = 2;
@@ -325,7 +325,7 @@ extern "C" void Alce_UpdateKind1(char* this_) {
         Actor_PlaySound(this_, 0x3005b, 0);
         ++*(s32*)(this_ + 0x24c);
         if (*(s32*)(this_ + 0x24c) == 190) {
-            fn_802D79E8(GetAreaManager(), *(s32*)(this_ + 4), 0, lbl_8053E448, lbl_8053E440);
+            AreaManager_ShakeRoom(GetAreaManager(), *(s32*)(this_ + 4), 0, lbl_8053E448, lbl_8053E440);
             Actor_PlaySound(this_, 0x3005c, 0);
             Alce_HitRoomEnemies(this_);
         } else {

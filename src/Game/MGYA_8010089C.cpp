@@ -1,5 +1,6 @@
 // MGYA_8010089C: .text 0x8010089C-0x80102278 (actor MGYA)
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JUtility/JUTVideo.h"
 
@@ -47,7 +48,7 @@ struct MGYA_Random {
         return out.f - lbl_8053C140;
     }
 };
-struct MGYA_Game { u8 pad[0xb4]; MGYA_Random rnd; f32 randf() { return rnd.get(); } };
+struct MGYA_Game { u8 pad[GAME_RNG_SEED]; MGYA_Random rnd; f32 randf() { return rnd.get(); } };
 extern MGYA_Game* lbl_8053AAF8;
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void*, s32);
@@ -469,7 +470,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
             this_->m234 = 0;
             fn_801F0D20(this_, 0x3a);
             fn_802D8050(GetAreaManager(), this_->m248, 1, 0xff);
-            this_->m240 = *(u32*)(gSoundMgr + 0x58);
+            this_->m240 = *(u32*)(gSoundMgr + SOUND_CURRENT_BGM);
             Sound_StartBgm(gSoundMgr, 0x1000007, 1, 0);
         }
         break;

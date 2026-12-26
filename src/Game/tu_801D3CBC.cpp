@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
@@ -48,7 +49,7 @@ extern "C" void fn_801D3CBC(void* this_) {
 
 extern "C" void* GetAreaManager();
 extern "C" void Actor_DrawShadow(s32 idx, f32* pos, u8* p3, u32 mask, u8* p5, u32 p6, u8* p7);
-extern "C" void fn_801EF574(u8* a, void* b, u8* c, u8* d);
+extern "C" void Actor_DrawSpriteShadow(u8* a, void* b, u8* c, u8* d);
 extern "C" void fn_801CD0D0(void* a, u8* b);
 extern "C" void fn_802F86CC(void* mgr, void* pos, void* name, void* p3, void* rec, f32 f1, f32 f2);
 extern "C" void Actor_DrawSprite(void* a, void* p2, void* p3, const void* p4, u32 p5, f32 f6, f32 f7);
@@ -105,13 +106,13 @@ extern "C" void fn_801D3DAC(void* __restrict player, void* spriteFrame) {
                 Actor_DrawShadow(*(s32*)((u8*)player + 4), (f32*)((u8*)player + 0xc), draw.ids, 7, lbl_80469488, (u32)spriteFrame, NULL);
             }
             if (*(s32*)((u8*)player + 4) < 8) {
-                JKRFileLoader* resourceLoader = *(JKRFileLoader**)((u8*)lbl_8053AAF8 + 0xa4);
+                JKRFileLoader* resourceLoader = *(JKRFileLoader**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
                 void* spriteResource = resourceLoader->getResource('SOB ', (const char*)lbl_80469488);
                 fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), (u8*)player + 0xc, spriteResource, spriteFrame, &draw, lbl_8053F0A4, lbl_8053F0A4);
             }
             if (*(s32*)((u8*)player + 4) == 8) {
                 fn_801CD0D0((u8*)player + 0xc, gbaPosition);
-                fn_801EF574(lbl_80469488, spriteFrame, gbaPosition, draw.ids);
+                Actor_DrawSpriteShadow(lbl_80469488, spriteFrame, gbaPosition, draw.ids);
             }
         } else {
             Actor_DrawSprite(player, lbl_80469488, spriteFrame, &draw, 7, lbl_8053F0A4, lbl_8053F0A4);
@@ -191,7 +192,7 @@ extern "C" void Player_DrawWarpFade(void* __restrict player) {
             rec.ids[7] = *(s32*)((u8*)player + 0x560) + 0xc;
         }
         {
-            JKRFileLoader* resourceLoader = *(JKRFileLoader**)((u8*)lbl_8053AAF8 + 0xa4);
+            JKRFileLoader* resourceLoader = *(JKRFileLoader**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
             void* spriteResource = resourceLoader->getResource('SOB ', (const char*)lbl_80469488);
             fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), pos, spriteResource, (void*)frame, &rec, lbl_8053F0A4, lbl_8053F0A4);
         }

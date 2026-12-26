@@ -4,7 +4,7 @@ extern "C" void* lbl_802FF5F8;
 extern void* lbl_802FF5F0;
 extern "C" void* fn_801611A8(void*, char*, void*);
 extern "C" void* fn_801615C4(void);
-extern "C" void fn_80159C6C(void*, int);
+extern "C" void JKRHeap_free(void*, int);
 extern "C" void* fn_80160D88(void*, char*, void*);
 extern "C" int fn_801C7D34(void*);
 extern "C" void fn_80166FC4(void*, void*);
@@ -296,7 +296,7 @@ extern "C" void fn_80160910(u8* p) {
         u8* entry = *(u8**)(p + 0x4c);
         for (u32 i = 0; i < *(u32*)(*(u8**)(p + 0x44) + 8); i++) {
             if (*(void**)(entry + 0x10) != NULL) {
-                fn_80159C6C(*(void**)(entry + 0x10), *(s32*)(p + 0x38));
+                JKRHeap_free(*(void**)(entry + 0x10), *(s32*)(p + 0x38));
                 *(void**)(entry + 0x10) = NULL;
             }
             entry += 0x14;
@@ -310,12 +310,12 @@ extern "C" BOOL fn_801609A8(u8* a, void* b) {
         return 0;
     }
     *(u32*)(p + 0x10) = 0;
-    fn_80159C6C(b, *(s32*)(a + 0x38));
+    JKRHeap_free(b, *(s32*)(a + 0x38));
     return 1;
 }
 
 extern "C" void* fn_801615C4(void);
-extern "C" void fn_80159C6C(void*, int);
+extern "C" void JKRHeap_free(void*, int);
 extern "C" void* fn_80160D88(void*, char*, void*);
 extern "C" void* lbl_802FF5F8;
 extern "C" BOOL fn_80160A08(void) {
@@ -355,7 +355,7 @@ extern "C" void* fn_80159E8C(void* ptr);
 extern "C" void* fn_80160044(void*, void*, void*, u16);
 extern "C" void* fn_8015A9A8(int, void*, int);
 extern void* lbl_802FF544;
-extern void* lbl_802FF540;
+extern void* JKRHeap_sSystemHeap;
 extern void* lbl_802FF5F0;
 #pragma dont_inline on
 extern "C" u32 fn_80160AD8(void* self, char* p) {
@@ -372,7 +372,7 @@ extern "C" u32 fn_80160AD8(void* self, char* p) {
         r = (u8*)fn_80160D88(self, p, lbl_802FF5F8);
     }
     if (r != NULL) {
-        obj = fn_8015A9A8(0x24, lbl_802FF540, 0);
+        obj = fn_8015A9A8(0x24, JKRHeap_sSystemHeap, 0);
         if (obj != NULL) {
             ret = (u32)fn_80160044(obj, self, *(void**)(r + 0xc), *(u16*)(r + 0xa));
             return ret;
@@ -607,7 +607,7 @@ extern "C" void* fn_80161984(void* param_1, s16 param_2) {
         *(void**)param_1 = (void*)lbl_80297DD4;
         if (*((u8*)param_1 + 0x30) == 1) {
             if (*((u8*)param_1 + 0x6c) != 0 && *(void**)((u8*)param_1 + 0x64) != nullptr) {
-                fn_80159C6C(*(void**)((u8*)param_1 + 0x64), *(int*)((u8*)param_1 + 0x38));
+                JKRHeap_free(*(void**)((u8*)param_1 + 0x64), *(int*)((u8*)param_1 + 0x38));
             }
             fn_80166FC4(lbl_802EE2D4, (u8*)param_1 + 0x18);
             *((u8*)param_1 + 0x30) = 0;
@@ -863,7 +863,7 @@ extern "C" void fn_801641A8(u8* p) {
             u8 flags = *(u32*)(entry + 4) >> 24;
             if (*(void**)(entry + 0x10) != NULL) {
                 if ((flags & 0x10) == 0) {
-                    fn_80159C6C(*(void**)(entry + 0x10), *(s32*)(p + 0x38));
+                    JKRHeap_free(*(void**)(entry + 0x10), *(s32*)(p + 0x38));
                 }
                 *(void**)(entry + 0x10) = NULL;
             }
@@ -877,14 +877,14 @@ extern "C" BOOL fn_8016424C(u8* a, void* b) {
         return 0;
     }
     if ((*(u32*)(p + 4) >> 24 & 0x10) == 0) {
-        fn_80159C6C(b, *(s32*)(a + 0x38));
+        JKRHeap_free(b, *(s32*)(a + 0x38));
     }
     *(u32*)(p + 0x10) = 0;
     return 1;
 }
 
 extern "C" void* fn_801615C4(void);
-extern "C" void fn_80159C6C(void*, int);
+extern "C" void JKRHeap_free(void*, int);
 extern "C" void* fn_80160D88(void*, char*, void*);
 extern void fn_80166B70(void* p, int r4);
 extern void fn_8015D0B8(void* p, int r4);

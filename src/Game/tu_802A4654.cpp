@@ -1,6 +1,7 @@
 #include "types.h"
 #include "JSystem/JParticle/JPAEmitter.h"
 #include "Game/ItemBase.h"
+#include "Game/RegionalOffsets.h"
 #include "Game/SinitPoolChain.h"
 
 extern "C" void fn_802F86CC(void*, void*, void*, s32, f32, f32, DrawRec*);
@@ -23,6 +24,11 @@ extern "C" void Actor_PlaySound(void* this_, u32 id, s32 c);
 extern "C" void fn_8030C210(void*, void*);
 extern "C" u8* lbl_8053AB10;
 extern "C" u8* lbl_8053AAF8;
+#if defined(VERSION_G4SP01)
+extern "C" s32 fn_801365A8();
+extern "C" u32 fn_80045948();
+extern "C" s32 fn_801F46A8(void*, s32);
+#endif
 
 static const s32 sGoalOffsX[7][4] = {
     { -24, 40, -24, 40 }, { 0, 64, 0, 64 },    { 0, -48, 48, 0 },    { 0, 32, 64, 96 },
@@ -66,7 +72,7 @@ struct GoalDrawView {
 static inline void drawGoalSprite(GoalDrawView* goal, const JGeometry::TVec3f& pos, s32 id, DrawRec& rec) {
     if (goal->mRoom < 8) {
         fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), (void*)&pos,
-                    ((Unk802A4780ResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->vf18('SOB ', sGoalSpriteName), id, 1.0f,
+                    ((Unk802A4780ResMgr*)*(void**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->vf18('SOB ', sGoalSpriteName), id, 1.0f,
                     1.0f, &rec);
     }
 }
@@ -179,6 +185,14 @@ struct GOAL {
     virtual void v54();
 
     void update();
+    inline void startGoal(JGeometry::TVec3f& pos, s32& i);
+    inline s32 frames(s32 count) {
+#if defined(VERSION_G4SP01)
+        return fn_801F46A8(this, count);
+#else
+        return count;
+#endif
+    }
 
     s32 mRoom;                       // 0x04
     u8 pad08[4];
@@ -344,9 +358,31 @@ static inline void assignGoalSinglePlayerSlotsRef(Goal* this_, u8& slot, s32& j)
     }
 }
 
+inline void GOAL::startGoal(JGeometry::TVec3f& pos, s32& i) {
+    pos.z = mPos.z;
+    for (i = 0; i < 4; i++) {
+        setGoalPos(this, pos, i);
+        SpawnParticleEffect(mRoom, &pos, 1.0f, 0x202, 1, 0, 0, 0, 1);
+        SpawnParticleEffect(mRoom, &pos, 1.0f, 0x203, 1, 0, 0, 0, 1);
+        SpawnParticleEffect(mRoom, &pos, 1.0f, 0x204, 0, -4, 0, 0, 1);
+        SpawnParticleEffect(mRoom, &pos, 1.0f, 0x205, 1, 0, 0, 0, 1);
+#if !defined(VERSION_G4SP01)
+        mIdleDelay = 60;
+        mIdleOn = 0;
+#endif
+    }
+#if defined(VERSION_G4SP01)
+    mIdleDelay = frames(60);
+    mIdleOn = 0;
+#endif
+    mTimer = frames(10);
+    mState = 1;
+}
+
 void GOAL::update() {
     s32 i;
     s32 j;
+    u8 num;
     JGeometry::TVec3f pos;
     GoalBox box;
 
@@ -355,51 +391,23 @@ void GOAL::update() {
         switch (mMode) {
         case 0:
             if (GetActorPool()[0x305c] == 1) {
-                pos.z = mPos.z;
-                for (i = 0; i < 4; i++) {
-                    setGoalPos(this, pos, i);
-                    SpawnParticleEffect(mRoom, &pos, 1.0f, 0x202, 1, 0, 0, 0, 1);
-                    SpawnParticleEffect(mRoom, &pos, 1.0f, 0x203, 1, 0, 0, 0, 1);
-                    SpawnParticleEffect(mRoom, &pos, 1.0f, 0x204, 0, -4, 0, 0, 1);
-                    SpawnParticleEffect(mRoom, &pos, 1.0f, 0x205, 1, 0, 0, 0, 1);
-                    mIdleDelay = 60;
-                    mIdleOn = 0;
-                }
-                mTimer = 10;
-                mState = 1;
+                startGoal(pos, i);
             }
             break;
         case 1:
             if (v34()) {
-                pos.z = mPos.z;
-                for (i = 0; i < 4; i++) {
-                    setGoalPos(this, pos, i);
-                    SpawnParticleEffect(mRoom, &pos, 1.0f, 0x202, 1, 0, 0, 0, 1);
-                    SpawnParticleEffect(mRoom, &pos, 1.0f, 0x203, 1, 0, 0, 0, 1);
-                    SpawnParticleEffect(mRoom, &pos, 1.0f, 0x204, 0, -4, 0, 0, 1);
-                    SpawnParticleEffect(mRoom, &pos, 1.0f, 0x205, 1, 0, 0, 0, 1);
-                    mIdleDelay = 60;
-                    mIdleOn = 0;
-                }
-                mTimer = 10;
-                mState = 1;
+                startGoal(pos, i);
             }
             break;
         case 2:
-            pos.z = mPos.z;
-            for (i = 0; i < 4; i++) {
-                setGoalPos(this, pos, i);
-                SpawnParticleEffect(mRoom, &pos, 1.0f, 0x202, 1, 0, 0, 0, 1);
-                SpawnParticleEffect(mRoom, &pos, 1.0f, 0x203, 1, 0, 0, 0, 1);
-                SpawnParticleEffect(mRoom, &pos, 1.0f, 0x204, 0, -4, 0, 0, 1);
-                SpawnParticleEffect(mRoom, &pos, 1.0f, 0x205, 1, 0, 0, 0, 1);
-                mIdleDelay = 60;
-                mIdleOn = 0;
-            }
-            mTimer = 10;
-            mState = 1;
+            startGoal(pos, i);
             break;
         }
+#if defined(VERSION_G4SP01)
+        if (mState == 1 && fn_801365A8() == 1 && fn_80045948() != 1) {
+            lbl_8053AB10[0x3a] = 1;
+        }
+#endif
         break;
     case 1:
         v54();
@@ -429,8 +437,8 @@ void GOAL::update() {
             }
             fn_802D8050(GetAreaManager(), mSwitch, 1, 0xff);
             mState = 2;
-            mFairyTimer = 230;
-            mTimer = 300;
+            mFairyTimer = frames(230);
+            mTimer = frames(300);
         }
         break;
     case 2:
@@ -446,7 +454,7 @@ void GOAL::update() {
         pos.z = mPos.z;
         if (lbl_8053AAF8[0x7e] == 1) {
             u8 found[4];
-            u8 num = Game_CountActivePlayers(lbl_8053AAF8);
+            num = Game_CountActivePlayers(lbl_8053AAF8);
             for (i = 0; i < 4; i++) {
                 found[i] = 0;
             }
@@ -477,7 +485,7 @@ void GOAL::update() {
                     fn_80230498(mPlayer[i], &mPlayerPos[i], 0x3e, 0xff, -0x80, -0x80, 1);
                 }
                 mStep = 0;
-                mTimer = 400;
+                mTimer = frames(400);
                 mState = 4;
                 lbl_8053AED0[0xdc] |= 0x10;
                 fn_802D7970(GetAreaManager(), 30);
@@ -506,7 +514,7 @@ void GOAL::update() {
                         actor[0x11c] = 0;
                     }
                 }
-                mFadeDelay = 10;
+                mFadeDelay = frames(10);
                 mFadeAlpha = 0xff;
             }
         } else {
@@ -531,7 +539,7 @@ void GOAL::update() {
                     if (ready == 4) {
                         assignGoalSinglePlayerSlots(this, slot, j);
                         mStep = 0;
-                        mTimer = 400;
+                        mTimer = frames(400);
                         mState = 4;
                         lbl_8053AED0[0xdc] |= 0x10;
                         fn_802D7970(GetAreaManager(), 30);
@@ -560,7 +568,7 @@ void GOAL::update() {
                                 actor[0x11c] = 0;
                             }
                         }
-                        mFadeDelay = 10;
+                        mFadeDelay = frames(10);
                         mFadeAlpha = 0xff;
                     }
                 }
@@ -607,7 +615,7 @@ void GOAL::update() {
         mTimer--;
         if (mTimer == 0) {
             mStep++;
-            mTimer = sGoalStepTimes[mStep];
+            mTimer = frames(sGoalStepTimes[mStep]);
             for (i = 0; i < 4; i++) {
                 if (mPlayer[i] >= 0) {
                     fn_80230498(mPlayer[i], &mPlayerPos[i], mStep + 0xdb, 0xff, -0x80, -0x80, 1);
@@ -616,7 +624,7 @@ void GOAL::update() {
                     }
                 }
             }
-            mTimer = 2;
+            mTimer = frames(2);
             if (mStep == 13) {
                 for (i = 0; i < 4; i++) {
                     if (mPlayer[i] >= 0) {
@@ -629,11 +637,11 @@ void GOAL::update() {
                         fn_80230FD0(mPlayer[i], 0x2000e);
                     }
                 }
-                mTimer = 130;
+                mTimer = frames(130);
                 mState = 6;
                 fn_80133B58();
             }
-        } else if (mTimer < 380 && mStep == 0) {
+        } else if (mTimer < frames(380) && mStep == 0) {
             for (i = 0; i < 4; i++) {
                 if (!fn_80230188(i)) {
                     fn_80230AD4(i);
@@ -643,7 +651,7 @@ void GOAL::update() {
         break;
     case 6:
         mTimer--;
-        if (mTimer == 70) {
+        if (mTimer == frames(70)) {
             for (i = 0; i < 4; i++) {
                 if (mIdleEmitA[i] != NULL) {
                     mIdleEmitA[i]->becomeInvalidEmitter();
@@ -663,7 +671,7 @@ void GOAL::update() {
             SpawnParticleEffect(mRoom, &pos, 1.0f, sGoalClearEffects[mPlayer[i]][2], 1, 0, 0, 0, 1);
             SpawnParticleEffect(mRoom, &pos, 1.0f, sGoalClearEffects[mPlayer[i]][3], 1, 0, 0, 0, 1);
         }
-        mFadeDelay = 30;
+        mFadeDelay = frames(30);
         fn_80230FD0(0, 0x20023);
         mState = 8;
         break;
@@ -679,13 +687,18 @@ void GOAL::update() {
         mTimer--;
         if (mTimer == 0) {
             mState = 10;
-            mTimer = 120;
+            mTimer = frames(120);
         }
         break;
     case 10:
         mTimer--;
         if (mTimer == 0) {
             fn_801367E0(lbl_8053AAF8, 10);
+#if defined(VERSION_G4SP01)
+            if (fn_801365A8() == 1 && fn_80045948() != 1) {
+                lbl_8053AB10[0x3a] = 0;
+            }
+#endif
         }
         break;
     }
@@ -698,19 +711,19 @@ void GOAL::update() {
             Actor_Spawn(GetActorPool(), 'FARY', mRoom, &fairyPos, 0x30);
             mFairyCount--;
             if (mFairyCount == 0) {
-                fn_8043D67C(lbl_8053AED0, 0x33a, 0, lbl_80529DEC[0x24f]);
+                fn_8043D67C(lbl_8053AED0, 0x33a, 0, lbl_80529DEC[SHARED_FLAG_OFFSET(0x24f)]);
             }
             mFairySlot++;
             if (mFairySlot >= 4) {
                 mFairySlot = 0;
             }
-            mFairyTimer = 20;
+            mFairyTimer = frames(20);
         }
     }
 
     mAnimTimer--;
     if (mAnimTimer == 0) {
-        mAnimTimer = 9;
+        mAnimTimer = frames(9);
         mAnimFrame++;
         if (mAnimFrame > 2) {
             mAnimFrame = 0;
@@ -766,6 +779,11 @@ extern "C" void* fn_802A64E8(void* this_, short how) {
             i++;
             slot++;
         } while (i < 4);
+#if defined(VERSION_G4SP01)
+        if (fn_801365A8() == 1 && fn_80045948() != 1) {
+            lbl_8053AB10[0x3a] = 0;
+        }
+#endif
         __dt__5ActorFv(this_, 0);
         if (how > 0) {
             __dl__FPv(this_);
@@ -791,7 +809,7 @@ extern "C" void fn_802A6600(Goal* this_) {
     this_->mBox.y1 = 3.0f;
     this_->mState = 0;
     this_->mVel.z = 0.0f;
-    this_->mAnimTimer = 9;
+    this_->mAnimTimer = this_->frames(9);
     this_->mAnimFrame = 0;
     for (s32 i = 0; i < 4; i++) {
         this_->unk2A4[i] = -1;
@@ -833,11 +851,22 @@ extern "C" void fn_802A6600(Goal* this_) {
     this_->mFairySlot = 0;
     this_->mFairyTimer = 1;
     for (;;) {
-        if (total < 1000) {
-            break;
+#if defined(VERSION_G4SP01)
+        if (fn_801365A8() == 1) {
+            if (total < 2000) {
+                break;
+            }
+            total -= 2000;
+            this_->mFairyCount++;
+        } else
+#endif
+        {
+            if (total < 1000) {
+                break;
+            }
+            total -= 1000;
+            this_->mFairyCount++;
         }
-        total -= 1000;
-        this_->mFairyCount++;
     }
 }
 

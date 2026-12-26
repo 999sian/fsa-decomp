@@ -1,6 +1,11 @@
 // TU 0x80414f6c-0x80418b64.
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
 // Remaining functions of this TU are not yet decompiled.
+#include "Game/PalMenuLayout.h"
+
+// The first field after the stage name is a halfword.
+#define BATTLE_OFFSET(offset) ((offset) + ((BATTLE_STAGE_TEXT_SIZE + 1) & ~1) - 30)
+
 #include "types.h"
 #include "JSystem/J2D/J2DScreen.h"
 #include "JSystem/JFramework/JFWDisplay.h"
@@ -159,7 +164,7 @@ public:
         if (selected >= 10) {
             f14 = 30;
             f18 = 1;
-            FormatMessageAndMeasure(fe4, 0x109, 0, 0, 0);
+            FORMAT_MENU_TEXT(fe4, 0x109, BATTLE_STAGE_TEXT_SIZE);
             setText('Tsn01', (char*)fe4);
             setText('Tsn02', (char*)fe4);
         } else {
@@ -167,7 +172,7 @@ public:
                 f14 = 0;
             }
             if (f106 & (u16)(1 << selected)) {
-                FormatMessageAndMeasure(fe4, lbl_8048D2B0[selected], 0, 0, 0);
+                FORMAT_MENU_TEXT(fe4, lbl_8048D2B0[selected], BATTLE_STAGE_TEXT_SIZE);
             } else {
                 fe4[0] = 0;
             }
@@ -212,7 +217,7 @@ public:
     void* fa0;
     u8* fa4[15];
     s32 fe0;
-    u8 fe4[0x1e];
+    u8 fe4[BATTLE_STAGE_TEXT_SIZE];
     s16 f102;
     s16 f104;
     u16 f106;
@@ -273,27 +278,27 @@ void TU80414F6C::fn_80415028() {
     if(*(s32*)(p+0x1c)>=0){
         --*(s32*)(p+0x20);
         if(*(s32*)(p+0x1c)>0 && *(s32*)(p+0x20)<=0){
-            u32* seed=(u32*)(lbl_8053AAF8+0xb4);
+            u32* seed=(u32*)(lbl_8053AAF8+GAME_RNG_SEED);
             *seed=*seed*0x19660d+0x3c6ef35f;
             u32 bits=(*seed>>9)|0x3f800000;
             s32 n;
-            s32 total=*(s16*)(p+0x104);
+            s32 total=*(s16*)(p+BATTLE_OFFSET(0x104));
             n=total-1;
             s32 r=(s32)((f32)n*(*(f32*)&bits-1.0f));
             if(r>=n)r=total-2;
-            s32 choice=p[0x117+r];
+            s32 choice=p[BATTLE_OFFSET(0x117)+r];
             s32 count=0;
-            for(s32 j=0;j<10;j++){if((*(u16*)(p+0x106)&(u16)(1<<j)) && j!=choice){p[0x117+count]=j;++count;}}
+            for(s32 j=0;j<10;j++){if((*(u16*)(p+BATTLE_OFFSET(0x106))&(u16)(1<<j)) && j!=choice){p[BATTLE_OFFSET(0x117)+count]=j;++count;}}
             *(s32*)(p+0x10)=choice%5;*(s32*)(p+0xc)=choice/5;
             s32 selected=*(s32*)(p+0x10)+*(s32*)(p+0xc)*5;
 if(selected>=10){
-*(s32*)(p+0x14)=30;*(s32*)(p+0x18)=1;FormatMessageAndMeasure(p+0xe4,0x109,0,0,0);
+*(s32*)(p+0x14)=30;*(s32*)(p+0x18)=1;FORMAT_MENU_TEXT(p+0xe4, 0x109, BATTLE_STAGE_TEXT_SIZE);
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3031ULL)),(char*)p+0xe4);
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3032ULL)),(char*)p+0xe4);
 
 }else{
 if(*(s32*)(p+0x14)>30)*(s32*)(p+0x14)=0;
-if(*(u16*)(p+0x106)&(u16)(1<<selected))FormatMessageAndMeasure(p+0xe4,lbl_8048D2B0[selected],0,0,0);else p[0xe4]=0;
+if(*(u16*)(p+BATTLE_OFFSET(0x106))&(u16)(1<<selected))FORMAT_MENU_TEXT(p+0xe4, lbl_8048D2B0[selected], BATTLE_STAGE_TEXT_SIZE);else p[0xe4]=0;
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3031ULL)),(char*)p+0xe4);
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3032ULL)),(char*)p+0xe4);
 
@@ -313,25 +318,25 @@ y=getBounds__7J2DPaneFv((*(J2DScreen**)(p+0x24))->search(*tag))->i.y;
     if(*(s32*)(p+0x1c)==0){
         s32 selected=*(s32*)(p+0x10)+*(s32*)(p+0xc)*5;
         if(selected>=5)gSaveSlots[0x81+0xc8**(s32*)(gSaveSlots+0x10)]=1;else gSaveSlots[0x81+0xc8**(s32*)(gSaveSlots+0x10)]=0;
-*(s32*)(lbl_80529DEC+0x128)=selected/4;*(s32*)(lbl_80529DEC+0x12c)=selected%4;
+*(s32*)(lbl_80529DEC+SHARED_STATE_OFFSET(0x128))=selected/4;*(s32*)(lbl_80529DEC+SHARED_STATE_OFFSET(0x12c))=selected%4;
 Sound_StopBgm(gSoundMgr,10);PlayMenuSound(gSoundMgr,11,-1);*(s32*)(p+0xe0)=7;
-lbl_80529DEC[0x242]=0;lbl_80529DEC[0x252]=1;
+lbl_80529DEC[SHARED_FLAG_OFFSET(0x242)]=0;lbl_80529DEC[SHARED_FLAG_OFFSET(0x252)]=1;
 
         return;
     }
     if(Pad_IsTriggered(lbl_8053AD30,0x1000,-1)){
-        *(s32*)(p+0xe0)=4;lbl_80529DEC[0x237]=3;PlayMenuSound(gSoundMgr,11,-1);return;
+        *(s32*)(p+0xe0)=4;lbl_80529DEC[SHARED_STATE_OFFSET(0x237)]=3;PlayMenuSound(gSoundMgr,11,-1);return;
     }
     if(Pad_IsTriggered(lbl_8053AD30,0x100,-1)){
         s32 selected=*(s32*)(p+0x10)+*(s32*)(p+0xc)*5;
         if(selected>=5)gSaveSlots[0x81+0xc8**(s32*)(gSaveSlots+0x10)]=1;else gSaveSlots[0x81+0xc8**(s32*)(gSaveSlots+0x10)]=0;
 
         if(selected<10){
-            if(*(u16*)(p+0x106)&(u16)(1<<selected)){*(s32*)(lbl_80529DEC+0x128)=selected/4;*(s32*)(lbl_80529DEC+0x12c)=selected%4;
+            if(*(u16*)(p+BATTLE_OFFSET(0x106))&(u16)(1<<selected)){*(s32*)(lbl_80529DEC+SHARED_STATE_OFFSET(0x128))=selected/4;*(s32*)(lbl_80529DEC+SHARED_STATE_OFFSET(0x12c))=selected%4;
 Sound_StopBgm(gSoundMgr,10);PlayMenuSound(gSoundMgr,11,-1);*(s32*)(p+0xe0)=7;
-lbl_80529DEC[0x242]=0;lbl_80529DEC[0x252]=0;
+lbl_80529DEC[SHARED_FLAG_OFFSET(0x242)]=0;lbl_80529DEC[SHARED_FLAG_OFFSET(0x252)]=0;
 }
-            else {fn_8042EDAC(lbl_8053AEC4,0x102,0);p[0x10a]=0;p[0x109]=2;}
+            else {fn_8042EDAC(lbl_8053AEC4,0x102,0);p[BATTLE_OFFSET(0x10a)]=0;p[BATTLE_OFFSET(0x109)]=2;}
         }else if(*(s32*)(p+0x1c)==-1){*(s32*)(p+0x1c)=25;*(s32*)(p+0x20)=1;*(s32*)(p+0x18)=1;}
         return;
     }
@@ -342,13 +347,13 @@ lbl_80529DEC[0x242]=0;lbl_80529DEC[0x252]=0;
         s32 selected=*(s32*)(p+0x10)+*(s32*)(p+0xc)*5;
         if(selected>=10 && oldCol+*(s32*)(p+0xc)*5>=10)return;
         if(selected>=10){
-*(s32*)(p+0x14)=30;*(s32*)(p+0x18)=1;FormatMessageAndMeasure(p+0xe4,0x109,0,0,0);
+*(s32*)(p+0x14)=30;*(s32*)(p+0x18)=1;FORMAT_MENU_TEXT(p+0xe4, 0x109, BATTLE_STAGE_TEXT_SIZE);
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3031ULL)),(char*)p+0xe4);
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3032ULL)),(char*)p+0xe4);
 
 }else{
 if(*(s32*)(p+0x14)>30)*(s32*)(p+0x14)=0;
-if(*(u16*)(p+0x106)&(u16)(1<<selected))FormatMessageAndMeasure(p+0xe4,lbl_8048D2B0[selected],0,0,0);else p[0xe4]=0;
+if(*(u16*)(p+BATTLE_OFFSET(0x106))&(u16)(1<<selected))FORMAT_MENU_TEXT(p+0xe4, lbl_8048D2B0[selected], BATTLE_STAGE_TEXT_SIZE);else p[0xe4]=0;
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3031ULL)),(char*)p+0xe4);
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3032ULL)),(char*)p+0xe4);
 
@@ -365,13 +370,13 @@ PlayMenuSound(gSoundMgr,38,-1);return;
         s32 selected=*(s32*)(p+0x10)+*(s32*)(p+0xc)*5;
         if(selected>=10 && oldCol+*(s32*)(p+0xc)*5>=10)return;
         if(selected>=10){
-*(s32*)(p+0x14)=30;*(s32*)(p+0x18)=1;FormatMessageAndMeasure(p+0xe4,0x109,0,0,0);
+*(s32*)(p+0x14)=30;*(s32*)(p+0x18)=1;FORMAT_MENU_TEXT(p+0xe4, 0x109, BATTLE_STAGE_TEXT_SIZE);
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3031ULL)),(char*)p+0xe4);
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3032ULL)),(char*)p+0xe4);
 
 }else{
 if(*(s32*)(p+0x14)>30)*(s32*)(p+0x14)=0;
-if(*(u16*)(p+0x106)&(u16)(1<<selected))FormatMessageAndMeasure(p+0xe4,lbl_8048D2B0[selected],0,0,0);else p[0xe4]=0;
+if(*(u16*)(p+BATTLE_OFFSET(0x106))&(u16)(1<<selected))FORMAT_MENU_TEXT(p+0xe4, lbl_8048D2B0[selected], BATTLE_STAGE_TEXT_SIZE);else p[0xe4]=0;
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3031ULL)),(char*)p+0xe4);
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3032ULL)),(char*)p+0xe4);
 
@@ -387,13 +392,13 @@ PlayMenuSound(gSoundMgr,38,-1);return;
         if(*(s32*)(p+0xc)==oldRow)return;
         s32 selected=*(s32*)(p+0x10)+*(s32*)(p+0xc)*5;
         if(selected>=10){
-*(s32*)(p+0x14)=30;*(s32*)(p+0x18)=1;FormatMessageAndMeasure(p+0xe4,0x109,0,0,0);
+*(s32*)(p+0x14)=30;*(s32*)(p+0x18)=1;FORMAT_MENU_TEXT(p+0xe4, 0x109, BATTLE_STAGE_TEXT_SIZE);
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3031ULL)),(char*)p+0xe4);
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3032ULL)),(char*)p+0xe4);
 
 }else{
 if(*(s32*)(p+0x14)>30)*(s32*)(p+0x14)=0;
-if(*(u16*)(p+0x106)&(u16)(1<<selected))FormatMessageAndMeasure(p+0xe4,lbl_8048D2B0[selected],0,0,0);else p[0xe4]=0;
+if(*(u16*)(p+BATTLE_OFFSET(0x106))&(u16)(1<<selected))FORMAT_MENU_TEXT(p+0xe4, lbl_8048D2B0[selected], BATTLE_STAGE_TEXT_SIZE);else p[0xe4]=0;
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3031ULL)),(char*)p+0xe4);
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3032ULL)),(char*)p+0xe4);
 
@@ -409,13 +414,13 @@ PlayMenuSound(gSoundMgr,38,-1);return;
         if(*(s32*)(p+0xc)==oldRow)return;
         s32 selected=*(s32*)(p+0x10)+*(s32*)(p+0xc)*5;
         if(selected>=10){
-*(s32*)(p+0x14)=30;*(s32*)(p+0x18)=1;FormatMessageAndMeasure(p+0xe4,0x109,0,0,0);
+*(s32*)(p+0x14)=30;*(s32*)(p+0x18)=1;FORMAT_MENU_TEXT(p+0xe4, 0x109, BATTLE_STAGE_TEXT_SIZE);
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3031ULL)),(char*)p+0xe4);
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3032ULL)),(char*)p+0xe4);
 
 }else{
 if(*(s32*)(p+0x14)>30)*(s32*)(p+0x14)=0;
-if(*(u16*)(p+0x106)&(u16)(1<<selected))FormatMessageAndMeasure(p+0xe4,lbl_8048D2B0[selected],0,0,0);else p[0xe4]=0;
+if(*(u16*)(p+BATTLE_OFFSET(0x106))&(u16)(1<<selected))FORMAT_MENU_TEXT(p+0xe4, lbl_8048D2B0[selected], BATTLE_STAGE_TEXT_SIZE);else p[0xe4]=0;
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3031ULL)),(char*)p+0xe4);
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3032ULL)),(char*)p+0xe4);
 
@@ -456,7 +461,7 @@ static inline void fadeButton(u8* p, s32 stage, f32 rate) {
     for (int i = 0; i < 0xa; i++) {
         if (sButtonTags[stage][i] != 0) {
             T80416BD0_Child* pane = (*(T80416BD0_Child**)(p + 0x24))->slot15(sButtonTags[stage][i]);
-            f32 alpha = p[0x148 + i];
+            f32 alpha = p[BATTLE_OFFSET(0x148) + i];
             pane->slot9((s32)(alpha * rate));
         }
     }
@@ -570,12 +575,12 @@ extern "C" void fn_80416BD0(u8* menuBytes) {
     menu->f20 = 5;
     menu->f109 = 0;
     menu->f10a = 0;
-    *(u16*)(menuBytes + 0x102) = 0;
+    *(u16*)(menuBytes + BATTLE_OFFSET(0x102)) = 0;
 
-    fadeKeys(menuBytes, sStageTags, 0xb, 0x123, 0.0f);
-    fadeKeys(menuBytes, sNameTags, 0xb, 0x12e, 0.0f);
-    fadeKeys(menuBytes, sPictureTags, 9, 0x139, 0.0f);
-    fadeKeys(menuBytes, sRandomTags, 6, 0x142, 0.0f);
+    fadeKeys(menuBytes, sStageTags, 0xb, BATTLE_OFFSET(0x123), 0.0f);
+    fadeKeys(menuBytes, sNameTags, 0xb, BATTLE_OFFSET(0x12e), 0.0f);
+    fadeKeys(menuBytes, sPictureTags, 9, BATTLE_OFFSET(0x139), 0.0f);
+    fadeKeys(menuBytes, sRandomTags, 6, BATTLE_OFFSET(0x142), 0.0f);
     for (int stage = 0; stage < 0xa; stage++) {
         fadeButton(menuBytes, stage, 0.0f);
     }
@@ -635,7 +640,7 @@ extern "C" void fn_804170EC(u8* stageSelect) {
     JFWDisplay::getManager()->setClearColor(JUtility::TColor(0, 0, 0, 0));
     fn_8013B490(lbl_8053AB10);
 
-    if (*(u8*)(menu + 0x109) != 0) {
+    if (*(u8*)(menu + BATTLE_OFFSET(0x109)) != 0) {
         if (selectionOrAlpha < 10) {
             *(s32*)(menu + 0x14) += 1;
             if (*(s32*)(menu + 0x14) >= 30) {
@@ -683,7 +688,7 @@ extern "C" void fn_804170EC(u8* stageSelect) {
             pane->hide();
             pane = (*(J2DScreen**)(menu + 0x24))->search('Pscur03');
             pane->hide();
-            selectionOrAlpha = (s32)(value * (f32)*(u8*)(menu + 0x108));
+            selectionOrAlpha = (s32)(value * (f32)*(u8*)(menu + BATTLE_OFFSET(0x108)));
         }
 
         if (*(s32*)(menu + 0x18) > 0) {
@@ -708,7 +713,7 @@ extern "C" void fn_804170EC(u8* stageSelect) {
     }
     (*(J2DScreen**)(menu + 0x24))->draw(lbl_805439CC, lbl_805439CC, lbl_8053AB10->ctx);
 
-    if (*(u8*)(menu + 0x109) == 2) {
+    if (*(u8*)(menu + BATTLE_OFFSET(0x109)) == 2) {
         fn_8042EB98(lbl_8053AEC4);
     }
     fn_80440EE8(lbl_8053AED8);
@@ -818,14 +823,22 @@ extern "C" void* __ct__13Menu_8041787CFv(TU80414F6C* menu) {
     lbl_8053AE00 = (s32)menu;
     menu->fe4[0] = 0;
     menu->f24 = (T80416BD0_Child*)new J2DScreen();
-    ((J2DScreen*)menu->f24)->setPriority("bat_stage_select.blo", 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x34));
-    dataSelectFont((J2DScreen*)menu->f24, 'Tom01', *(JUTFont**)(gMsgMgr + 0x154));
-    dataSelectFont((J2DScreen*)menu->f24, 'Tom02', *(JUTFont**)(gMsgMgr + 0x154));
-    dataSelectFont((J2DScreen*)menu->f24, 'Tsn01', *(JUTFont**)(gMsgMgr + 0x154));
-    dataSelectFont((J2DScreen*)menu->f24, 'Tsn02', *(JUTFont**)(gMsgMgr + 0x154));
+    ((J2DScreen*)menu->f24)->setPriority("bat_stage_select.blo", 0x1100000, *(JKRArchive**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x34)));
+    dataSelectFont((J2DScreen*)menu->f24, 'Tom01', *(JUTFont**)(gMsgMgr + MSG_FONT_OFFSET));
+    dataSelectFont((J2DScreen*)menu->f24, 'Tom02', *(JUTFont**)(gMsgMgr + MSG_FONT_OFFSET));
+    dataSelectFont((J2DScreen*)menu->f24, 'Tsn01', *(JUTFont**)(gMsgMgr + MSG_FONT_OFFSET));
+    dataSelectFont((J2DScreen*)menu->f24, 'Tsn02', *(JUTFont**)(gMsgMgr + MSG_FONT_OFFSET));
+#if defined(VERSION_G4SP01)
+    J2DTextBox* title = (J2DTextBox*)((J2DScreen*)menu->f24)->search('Tom01');
+    char* text = getStringPtr__10J2DTextBoxCFv(((J2DScreen*)menu->f24)->search('Tom01'));
+    fn_80372A10(text, 0x100, *(u16*)&title->mStringLength, 0, 0, 0);
+    title = (J2DTextBox*)((J2DScreen*)menu->f24)->search('Tom02');
+    text = getStringPtr__10J2DTextBoxCFv(((J2DScreen*)menu->f24)->search('Tom02'));
+    fn_80372A10(text, 0x100, *(u16*)&title->mStringLength, 0, 0, 0);
+#else
     FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DScreen*)menu->f24)->search('Tom01')), 0x100, 0, 0, 0);
     FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DScreen*)menu->f24)->search('Tom02')), 0x100, 0, 0, 0);
-
+#endif
     for (int i = 0; i < 11; i++) {
         menu->alphas[i] = ((u8*)((J2DScreen*)menu->f24)->search(sStageTags[i]))[0xb2];
         menu->alphas[11 + i] = ((u8*)((J2DScreen*)menu->f24)->search(sNameTags[i]))[0xb2];
@@ -907,8 +920,8 @@ extern "C" void* __ct__13Menu_8041787CFv(TU80414F6C* menu) {
     menu->f108 = 156;
     menu->infoY = getBounds__7J2DPaneFv(((J2DScreen*)menu->f24)->search('Ndata05'))->i.y;
     menu->cursorY = getBounds__7J2DPaneFv(((J2DScreen*)menu->f24)->search('Pocur02'))->i.y;
-    if (!lbl_80529DEC[0x252]) {
-        s32 choice = *(s32*)(lbl_80529DEC + 0x12c) + *(s32*)(lbl_80529DEC + 0x128) * 4;
+    if (!lbl_80529DEC[SHARED_FLAG_OFFSET(0x252)]) {
+        s32 choice = *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x12c)) + *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x128)) * 4;
         menu->col = choice % 5;
         menu->row = choice / 5;
     } else {

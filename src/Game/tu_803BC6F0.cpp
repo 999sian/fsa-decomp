@@ -1,3 +1,4 @@
+#include "Game/PalSceneLayout.h"
 #include "types.h"
 #include "JSystem/J2D/J2DPane.h"
 #include "dolphin/os/OSTime.h"
@@ -730,8 +731,7 @@ static inline void bindButtonPanes(u8* p, s32 row) {
 
 // Shows message `id` in the text box called `name`
 static inline void setMenuText(u8* p, s32 layout, u64 name, s32 id) {
-    char* text = getStringPtr__10J2DTextBoxCFv((*(J2DPane**)(p + layout))->search(name));
-    FormatMessageAndMeasure(text, id, 0, 0, 0);
+    FORMAT_PANE_MESSAGE((*(J2DPane**)(p + layout))->search(name), id);
 }
 
 static inline void tu803C_max(s32* m, s32 v) {
@@ -889,7 +889,7 @@ struct MenuResourceLookup {
     virtual void* find(u32, const char*);
 };
 static inline void* menuDrawResource(const char* name) {
-    MenuResourceLookup* mgr=*(MenuResourceLookup**)(lbl_8053AAF8+0xa4);
+    MenuResourceLookup* mgr=*(MenuResourceLookup**)(lbl_8053AAF8+GAME_UI_ARCHIVE);
     return mgr->find(0x534f4220,name);
 }
 #pragma opt_loop_invariants reset
@@ -1353,8 +1353,8 @@ extern "C" void fn_803BF9C4(u8* p) {
         q += 4;
     }
 
-    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p+8))->search(0x547374723031ULL)), 0x11e, 0, 0, 0);
-    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p+8))->search(0x54636f703031ULL)), 0x11f, 0, 0, 0);
+    FORMAT_PANE_MESSAGE(((J2DPane*)*(void**)(p+8))->search(0x547374723031ULL), 0x11e);
+    FORMAT_PANE_MESSAGE(((J2DPane*)*(void**)(p+8))->search(0x54636f703031ULL), 0x11f);
 
     {
         const s16* widths = (const s16*)(lbl_8050DB0C + 0x1e0);
@@ -1542,8 +1542,8 @@ extern "C" void fn_803C05D8(u8* work) {
         menu->mInfoPanes[2]->field20 = 0;
         menu->mInfoPanes[2]->alphaFrame = 0;
     }
-    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(menu->mMainScreen->search(0x547374723031ULL)), 0x11e, 0, 0, 0);
-    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(menu->mMainScreen->search(0x54636f703031ULL)), 0x11f, 0, 0, 0);
+    FORMAT_PANE_MESSAGE(menu->mMainScreen->search(0x547374723031ULL), 0x11e);
+    FORMAT_PANE_MESSAGE(menu->mMainScreen->search(0x54636f703031ULL), 0x11f);
     menu->mButtonPanes[0]->field22 = 0;
     menu->mButtonPanes[0]->alphaFrame = 0;
     menu->mButtonPanes[1]->field22 = 0;
@@ -1895,10 +1895,10 @@ case 2:{u8* kp;s32 j;j=0;kp=base+0x7b8;for(;j<4;j++,kp+=8){PaneState_SetChildAlp
 case 3:{u8* kp;s32 j;j=0;kp=base+0x798;for(;j<4;j++,kp+=8){PaneState_SetChildAlpha(*(void**)(q+0x24),((J2DPane*)*(void**)(p+8))->search(*(u64*)kp),p[j+0x19f]);}break;}
 }
 *(s16*)(*(u8**)(q+0x24)+0x26)=0;}}
-FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p+8))->search(0x547374723031ULL)),280,0,0,0);
-FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p+8))->search(0x54636f703031ULL)),281,0,0,0);
-FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p+8))->search(0x5464656c3031ULL)),282,0,0,0);
-FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p+8))->search(0x546261633031ULL)),283,0,0,0);
+FORMAT_PANE_MESSAGE(((J2DPane*)*(void**)(p+8))->search(0x547374723031ULL), 280);
+FORMAT_PANE_MESSAGE(((J2DPane*)*(void**)(p+8))->search(0x54636f703031ULL), 281);
+FORMAT_PANE_MESSAGE(((J2DPane*)*(void**)(p+8))->search(0x5464656c3031ULL), 282);
+FORMAT_PANE_MESSAGE(((J2DPane*)*(void**)(p+8))->search(0x546261633031ULL), 283);
 *(s16*)(p+0xd8)=0;*(s16*)(p+0xda)=0;p[0x112]=p[0x110];p[0x110]=0x12;}
 #pragma opt_lifetimes reset
 // Goes back from a file's menu to choosing a file: refreshes the save files, shows prompt
@@ -2551,7 +2551,7 @@ extern "C" void fn_803C5190(u8* p) {
             if ((u32)menu->mPromptId == 0x60 || (u32)menu->mPromptId == 0x64) {
                 menu->mPromptTimer = 90;
             }
-            FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(menu->mPanelScreen->search(0x5464623031ULL)), 0x67, 0, 0, 0); // 'Tdb01'
+            FORMAT_PANE_MESSAGE(menu->mPanelScreen->search(0x5464623031ULL), 0x67); // 'Tdb01'
         }
     }
     for (s32 row = 0; row < 2; row++) {
@@ -3209,7 +3209,7 @@ extern "C" void fn_803C8B80(u8* p) {
             *(s32*)(p + 0xb0) = 0x5a;
         }
         if (p[0x115] & (u8)(1 << *(s32*)(p + 0xa0))) {
-            FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 4))->search(0x5464623031ULL)), 0x66, 0, 0, 0);
+            FORMAT_PANE_MESSAGE(((J2DPane*)*(void**)(p + 4))->search(0x5464623031ULL), 0x66);
         } else {
             *(s32*)(p + 0x80) = 0;
         }
@@ -3466,7 +3466,7 @@ extern "C" void fn_803C9898(u8* p) {
             if (*(u32*)(p + 0x84) == 0x60 || *(u32*)(p + 0x84) == 0x64) {
                 *(s32*)(p + 0xb0) = 0x5a;
             }
-            FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 4))->search(0x5464623031ULL)), 0x67, 0, 0, 0);
+            FORMAT_PANE_MESSAGE(((J2DPane*)*(void**)(p + 4))->search(0x5464623031ULL), 0x67);
         }
     }
     for (s32 row = 0; row < 2; row++) {
@@ -3803,10 +3803,10 @@ extern "C" void fn_803CABAC(u8* p) {
             *(s32*)(p + 0x1a8) = 4;
             p[0x112] = p[0x110];
             p[0x110] = 0x28;
-            lbl_80529DEC[0x23b] = *(s32*)(p + 0xa4);
+            lbl_80529DEC[SHARED_FLAG_OFFSET(0x23b)] = *(s32*)(p + 0xa4);
             break;
         case 1:
-            if ((s32)lbl_8053AAF8[0xff] != 0) {
+            if ((s32)lbl_8053AAF8[GAME_CONTEXT_OFFSET(0xff)] != 0) {
                 if (*(s32*)(p + 0xa4) == 0) {
                     if (*(u64*)(gSaveSlots + 0xe8) == 0) {
                         *(s32*)(p + 0xa0) = 1;
@@ -3837,7 +3837,7 @@ extern "C" void fn_803CABAC(u8* p) {
             }
             return;
         case 2:
-            if ((s32)lbl_8053AAF8[0xff] != 0 && *(u64*)(gSaveSlots + *(s32*)(p + 0xa4) * 200 + 0x20) != 0) {
+            if ((s32)lbl_8053AAF8[GAME_CONTEXT_OFFSET(0xff)] != 0 && *(u64*)(gSaveSlots + *(s32*)(p + 0xa4) * 200 + 0x20) != 0) {
                 p[0x114] = 1;
                 *(s32*)(p + 0x84) = 0x5e;
                 FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x5466743031ULL)), *(s32*)(p + 0x84), 0, 0, 0);
@@ -4018,7 +4018,7 @@ extern "C" void fn_803CBE38(char* p) {
     r = fn_803B9A94(lbl_8051C1A0, *(u32*)(p + 0x5c), 0x258, *(u32*)(p + 0x60), 0x1d4c, 0);
     if (r != 0) {
         if (r == 1) {
-            lbl_8053AAF8[0xff] = 1;
+            lbl_8053AAF8[GAME_CONTEXT_OFFSET(0xff)] = 1;
             fn_803C24BC(p);
             *(u64*)(gSaveSlots + 8) = *(u64*)(lbl_8051C1A0 + 0x1ff8);
         } else if (r == 2) {
@@ -4088,14 +4088,14 @@ extern "C" void fn_803CC0D8(char* p) {
         p[0x112] = p[0x110];
         p[0x110] = 0xe;
         p[0x113] = 0;
-        lbl_80529DEC[0x24c] = 0;
+        lbl_80529DEC[SHARED_FLAG_OFFSET(0x24c)] = 0;
         *(s32*)(p + 0xb0) = 0x5a;
     } else if (r == 2) {
         *(s32*)(p + 0x80) = 0x56;
         p[0x112] = p[0x110];
         p[0x110] = 0;
         p[0x113] = 0;
-        lbl_80529DEC[0x24c] = 0;
+        lbl_80529DEC[SHARED_FLAG_OFFSET(0x24c)] = 0;
     }
 }
 
@@ -4120,7 +4120,7 @@ extern "C" void fn_803CC17C(u8* p) {
                     p[0x112] = p[0x110];
                     p[0x110] = 0xd;
                     p[0x113] = 1;
-                    lbl_80529DEC[0x24c] = 1;
+                    lbl_80529DEC[SHARED_FLAG_OFFSET(0x24c)] = 1;
                     PlayMenuSound(gSoundMgr, 0xb, -1);
                 } else {
                     *(s32*)(p + 0x80) = 0x52;
@@ -4166,7 +4166,7 @@ extern "C" void fn_803CC3DC(char* p) {
     if (Pad_IsTriggered(lbl_8053AD30, 0x1300, 1) != 0 || *(s32*)(p + 0xb0) == 0) {
         *(s32*)(p + 0xb0) = -1;
         *(s32*)(p + 0x80) = 0;
-        lbl_8053AAF8[0xff] = 1;
+        lbl_8053AAF8[GAME_CONTEXT_OFFSET(0xff)] = 1;
         fn_803C24BC(p);
         PlayMenuSound(gSoundMgr, 0xb, -1);
         *(u64*)(gSaveSlots + 8) = *(u64*)(lbl_8051C1A0 + 0x1ff8);
@@ -4180,7 +4180,7 @@ extern "C" void fn_803CC490(char* p) {
         p[0x112] = p[0x110];
         p[0x110] = 0xa;
         p[0x113] = 0;
-        lbl_80529DEC[0x24c] = 0;
+        lbl_80529DEC[SHARED_FLAG_OFFSET(0x24c)] = 0;
         *(s32*)(p + 0xb0) = 0x5a;
     } else if (r == 2) {
         *(s32*)(p + 0x80) = 0x5a;
@@ -4188,7 +4188,7 @@ extern "C" void fn_803CC490(char* p) {
         p[0x112] = p[0x110];
         p[0x110] = 0;
         p[0x113] = 0;
-        lbl_80529DEC[0x24c] = 0;
+        lbl_80529DEC[SHARED_FLAG_OFFSET(0x24c)] = 0;
     }
 }
 
@@ -4230,7 +4230,7 @@ extern "C" void fn_803CC62C(u8* p) {
                     p[0x112] = p[0x110];
                     p[0x110] = 8;
                     p[0x113] = 1;
-                    lbl_80529DEC[0x24c] = 1;
+                    lbl_80529DEC[SHARED_FLAG_OFFSET(0x24c)] = 1;
                     PlayMenuSound(gSoundMgr, 0xb, -1);
                 } else {
                     *(s32*)(p + 0x80) = 0x58;
@@ -4372,7 +4372,7 @@ extern "C" void fn_803CD2DC(u8* menu) {
             if (*(u32*)(menu + 0x84) == 0x60 || *(u32*)(menu + 0x84) == 0x64) {
                 *(s32*)(menu + 0xb0) = 0x5a;
             }
-            FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(menu + 4))->search(0x5464623031ULL)), 0x65, 0, 0, 0);
+            FORMAT_PANE_MESSAGE(((J2DPane*)*(void**)(menu + 4))->search(0x5464623031ULL), 0x65);
             fn_803BF9C4(menu);
         } else {
             *(s32*)(menu + 0xa0) = 0;
@@ -4503,7 +4503,7 @@ extern "C" void fn_803CDEE8(u8* p) {
             if (r != 0) {
                 if (p[0x114] == 0) {
                     *(s32*)(p + 0x80) = 0;
-                    lbl_8053AAF8[0xff] = 0;
+                    lbl_8053AAF8[GAME_CONTEXT_OFFSET(0xff)] = 0;
                     for (i = 0; i < 3; i++) {
                         fn_803B950C((u8*)gSaveSlots + i * 0xc8 + 0x20, (u8*)gSaveSlots + i * 0x9c4 + 0x280);
                     }
@@ -4698,7 +4698,7 @@ extern "C" void FileSelect_RefreshFiles(char* menu) {
     for (slot = 0; slot < 3; slot++) {
         u8* save = (u8*)gSaveSlots + slot * 0xc8;
         menu[0x115] &= ~(u8)(1 << slot);
-        if ((s32)lbl_8053AAF8[0xff] != 0) {
+        if ((s32)lbl_8053AAF8[GAME_CONTEXT_OFFSET(0xff)] != 0) {
             if (SaveSlot_IsChecksumValid(save + 0x20)) {
                 s64 savedAt = *(s64*)(save + 0x20);
                 if (isTimeSet(savedAt)) {
@@ -4722,7 +4722,7 @@ extern "C" void FileSelect_RefreshFiles(char* menu) {
                 }
                 FileSelect_SetFileNormalColors((u8*)menu, slot);
             } else {
-                FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(menu + 8))->search(sFairyTextNames[slot])), 0x11d, 0, 0, 0);
+                FORMAT_PANE_MESSAGE(((J2DPane*)*(void**)(menu + 8))->search(sFairyTextNames[slot]), 0x11d);
                 ((J2DPane*)*(void**)(menu + 8))->search(sLevelTextNames[slot])->hide();
                 ((J2DPane*)*(void**)(menu + 8))->search(sFairyTextNames[slot])->show();
                 ((J2DPane*)*(void**)(menu + 8))->search(sDateTextNames[slot])->hide();
@@ -4968,7 +4968,7 @@ extern "C" void fn_803CF504(u8* p) {
     menu->mMessageId = 0;
     menu->unk_07C = 0;
     menu->mPromptId = 0x117;
-    menu->mSelectedFile = (u8)lbl_80529DEC[0x23b];
+    menu->mSelectedFile = (u8)lbl_80529DEC[SHARED_FLAG_OFFSET(0x23b)];
     menu->mCursorFile = 0;
     menu->unk_0A8 = 0;
     menu->unk_113 = 0;
@@ -5122,7 +5122,7 @@ extern "C" u8* fn_803CFFBC(u8* p, s16 flags) {
         *(void**)(p + 0x54) = 0;
 
         {
-            void* obj = *(void**)(lbl_80529DEC + 0x30);
+            void* obj = *(void**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x30));
             ((DtorBase*)obj)->v1();
         }
         lbl_8053ADB0 = 0;
@@ -5140,7 +5140,7 @@ extern "C" void SpriteMgr_Reset(void* a);
 extern "C" u8 lbl_804AF86C[];
 extern "C" u8* gMsgMgr;
 static inline void setPaneFont(J2DPane* screen, u64 tag) {
-    JUTFont* font = *(JUTFont**)(gMsgMgr + 0x154);
+    JUTFont* font = *(JUTFont**)(gMsgMgr + MSG_MGR_FONT);
     ((J2DTextBox*)screen->search(tag))->setFont(font);
 }
 struct MenuCell {
@@ -5178,28 +5178,28 @@ extern "C" u8* fn_803D0264(u8* p) {
     __construct_array(p + 0xe8, __ct__Q28JUtility6TColorFv, 0, 4, 5);
     __construct_array(p + 0xfc, __ct__Q28JUtility6TColorFv, 0, 4, 5);
     getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 8));
-    lbl_8053AAF8[0xff] = 0;
+    lbl_8053AAF8[GAME_CONTEXT_OFFSET(0xff)] = 0;
     for (int i = 0; i < 3; i++) {
         fn_803B950C(gSaveSlots + i * 0xc8 + 0x20, gSaveSlots + i * 0x9c4 + 0x280);
     }
     fn_80403680(lbl_80529DEC);
-    if ((u8)lbl_80529DEC[0x242] == 0) {
-        lbl_80529DEC[0x242] = 1;
+    if ((u8)lbl_80529DEC[SHARED_FLAG_OFFSET(0x242)] == 0) {
+        lbl_80529DEC[SHARED_FLAG_OFFSET(0x242)] = 1;
         SpriteMgr_Reset(*(void**)((u8*)lbl_8053AB10 + 0x20));
-        SpriteMgr_LoadSch(*(void**)((u8*)lbl_8053AB10 + 0x20), (*(MenuResourceLookup**)(lbl_8053AAF8 + 0xa4))->find('SCH ', (const char*)base + 0x888), 0, 0, 0, 0);
-        SpriteMgr_LoadSch(*(void**)((u8*)lbl_8053AB10 + 0x20), (*(MenuResourceLookup**)(lbl_8053AAF8 + 0xa4))->find('SCH ', (const char*)base + 0x8a0), 0, 0, 0x7000, 0);
-        SpriteMgr_LoadScl(*(void**)((u8*)lbl_8053AB10 + 0x20), (*(MenuResourceLookup**)(lbl_8053AAF8 + 0xa4))->find('SCL ', (const char*)base + 0x8b8), 0, 0, 0, 0, 0);
-        SpriteMgr_LoadSch(*(void**)((u8*)lbl_8053AB10 + 0x20), (*(MenuResourceLookup**)(lbl_8053AAF8 + 0xa4))->find('SCH ', (const char*)base + 0x8d0), 0, 2, 0x4000, 0);
-        SpriteMgr_LoadScl(*(void**)((u8*)lbl_8053AB10 + 0x20), (*(MenuResourceLookup**)(lbl_8053AAF8 + 0xa4))->find('SCL ', (const char*)base + 0x8b8), 0, 2, 0, 0, 0);
-        SpriteMgr_LoadSch(*(void**)((u8*)lbl_8053AB10 + 0x20), (*(MenuResourceLookup**)(lbl_8053AAF8 + 0xa4))->find('SCH ', (const char*)base + 0x8e0), 0, 3, 0, 0);
-        SpriteMgr_LoadScl(*(void**)((u8*)lbl_8053AB10 + 0x20), (*(MenuResourceLookup**)(lbl_8053AAF8 + 0xa4))->find('SCL ', (const char*)base + 0x8b8), 0, 3, 0, 0, 0);
+        SpriteMgr_LoadSch(*(void**)((u8*)lbl_8053AB10 + 0x20), (*(MenuResourceLookup**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->find('SCH ', (const char*)base + 0x888), 0, 0, 0, 0);
+        SpriteMgr_LoadSch(*(void**)((u8*)lbl_8053AB10 + 0x20), (*(MenuResourceLookup**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->find('SCH ', (const char*)base + 0x8a0), 0, 0, 0x7000, 0);
+        SpriteMgr_LoadScl(*(void**)((u8*)lbl_8053AB10 + 0x20), (*(MenuResourceLookup**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->find('SCL ', (const char*)base + 0x8b8), 0, 0, 0, 0, 0);
+        SpriteMgr_LoadSch(*(void**)((u8*)lbl_8053AB10 + 0x20), (*(MenuResourceLookup**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->find('SCH ', (const char*)base + 0x8d0), 0, 2, 0x4000, 0);
+        SpriteMgr_LoadScl(*(void**)((u8*)lbl_8053AB10 + 0x20), (*(MenuResourceLookup**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->find('SCL ', (const char*)base + 0x8b8), 0, 2, 0, 0, 0);
+        SpriteMgr_LoadSch(*(void**)((u8*)lbl_8053AB10 + 0x20), (*(MenuResourceLookup**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->find('SCH ', (const char*)base + 0x8e0), 0, 3, 0, 0);
+        SpriteMgr_LoadScl(*(void**)((u8*)lbl_8053AB10 + 0x20), (*(MenuResourceLookup**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->find('SCL ', (const char*)base + 0x8b8), 0, 3, 0, 0, 0);
         *(*(u8**)((u8*)lbl_8053AB10 + 0x20) + 0x2364) = 1;
     }
     lbl_8053ADB0 = (u32)p;
     *(s32*)(p + 0x80) = 0;
     *(s32*)(p + 0x7c) = 0;
     *(s32*)(p + 0x84) = 0;
-    *(s32*)(p + 0xa4) = (u8)lbl_80529DEC[0x23b];
+    *(s32*)(p + 0xa4) = (u8)lbl_80529DEC[SHARED_FLAG_OFFSET(0x23b)];
     *(s32*)(p + 0xa0) = 0;
     *(s32*)(p + 0xa8) = 0;
     p[0x113] = 0;
@@ -5226,13 +5226,17 @@ extern "C" u8* fn_803D0264(u8* p) {
 
     *(J2DScreen**)(p + 4) = new J2DScreen();
     u8* archive = (u8*)lbl_80529DEC;
-    (*(J2DScreen**)(p + 4))->setPriority((const char*)base + 0x8f0, 0x1100000, *(JKRArchive**)((u8*)archive + 0x30));
+    (*(J2DScreen**)(p + 4))->setPriority((const char*)base + 0x8f0, 0x1100000, *(JKRArchive**)((u8*)archive + SHARED_STATE_OFFSET(0x30)));
     *(J2DScreen**)(p + 8) = new J2DScreen();
-    (*(J2DScreen**)(p + 8))->setPriority((const char*)base + 0x900, 0x1100000, *(JKRArchive**)((u8*)archive + 0x30));
+    (*(J2DScreen**)(p + 8))->setPriority((const char*)base + 0x900, 0x1100000, *(JKRArchive**)((u8*)archive + SHARED_STATE_OFFSET(0x30)));
     ((J2DPane*)*(void**)(p + 8))->search(0x5061636375723032ULL)->setAlpha(0x9c);
     ((J2DPane*)*(void**)(p + 8))->search(0x0050666375723035ULL)->setAlpha(0x9c);
     {
+#if defined(VERSION_G4SP01)
+        const ResTIMG* timg = (const ResTIMG*)(*(MenuResourceLookup**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->find('TIMG', (const char*)base + 0x918);
+#else
         const ResTIMG* timg = (const ResTIMG*)GetSharedArchiveResource('TIMG', (const char*)base + 0x918);
+#endif
         *(J2DPicture**)(p + 0x10) = new J2DPicture(timg);
     }
     (*(J2DPicture**)(p + 0x10))->setBlackWhite(JUtility::TColor(0xff), JUtility::TColor(0));
@@ -5256,15 +5260,14 @@ extern "C" u8* fn_803D0264(u8* p) {
     *(void**)(p + 0x34) = newMenuCell();
     PaneState_Init(*(void**)(p + 0x34), ((J2DPane*)*(void**)(p + 8))->search(0x5061636375723032ULL));
     {
-        int i = 0;
         const u64* k2;
-        const u64* k;
-        k = (const u64*)(base + 0x700);
+        const u64* k = (const u64*)(base + 0x700);
         k2 = (const u64*)(base + 0x718);
+        int i = 0;
         for (; i < 3; i++, k++, k2++) {
-            *(void**)(p + 0x38 + i * 4) = newMenuCell();
+            *(MenuCell**)(p + 0x38 + i * 4) = new MenuCell();
             PaneState_Init(*(void**)(p + 0x38 + i * 4), ((J2DPane*)*(void**)(p + 8))->search(*k));
-            *(void**)(p + 0x44 + i * 4) = newMenuCell();
+            *(MenuCell**)(p + 0x44 + i * 4) = new MenuCell();
             PaneState_Init(*(void**)(p + 0x44 + i * 4), ((J2DPane*)*(void**)(p + 8))->search(*k2));
         }
     }
@@ -5371,19 +5374,23 @@ extern "C" u8* fn_803D0264(u8* p) {
     p[0x1a2] = *((u8*)((J2DPane*)*(void**)(p + 8))->search(0x0050626163623034ULL) + 0xb2);
     p[0x1a3] = 0;
 
-    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x0000546164763031ULL)), 0xa4, 0, 0, 0);
-    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 4))->search(0x0000546261743031ULL)), 0xa5, 0, 0, 0);
-    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x0000547374723031ULL)), 0x118, 0, 0, 0);
-    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x000054636f703031ULL)), 0x119, 0, 0, 0);
-    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x00005464656c3031ULL)), 0x11a, 0, 0, 0);
-    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x0000546261633031ULL)), 0x11b, 0, 0, 0);
+    FORMAT_PANE_MESSAGE(((J2DPane*)*(void**)(p + 8))->search(0x0000546164763031ULL), 0xa4);
+    FORMAT_PANE_MESSAGE(((J2DPane*)*(void**)(p + 4))->search(0x0000546261743031ULL), 0xa5);
+    FORMAT_PANE_MESSAGE(((J2DPane*)*(void**)(p + 8))->search(0x0000547374723031ULL), 0x118);
+    FORMAT_PANE_MESSAGE(((J2DPane*)*(void**)(p + 8))->search(0x000054636f703031ULL), 0x119);
+    FORMAT_PANE_MESSAGE(((J2DPane*)*(void**)(p + 8))->search(0x00005464656c3031ULL), 0x11a);
+    FORMAT_PANE_MESSAGE(((J2DPane*)*(void**)(p + 8))->search(0x0000546261633031ULL), 0x11b);
 
     *(f32*)(p + 0x6c) = *(f32*)(p + 0x78) = *(f32*)(p + 0x68) = *(f32*)(p + 0x74) = *(f32*)(p + 0x64) = *(f32*)(p + 0x70) = lbl_80543458;
 
     ((J2DPane*)*(void**)(p + 4))->search(0x004e646174613036ULL)->hide();
     const u64* tags = (const u64*)(base + 0x3b0);
     hideMenuPane((J2DPane*)*(void**)(p + 4), tags, 0);
+#if defined(VERSION_G4SP01)
     hideMenuPane((J2DPane*)*(void**)(p + 4), tags, 1);
+#else
+    ((J2DPane*)*(void**)(p + 4))->search(((const u64*)(lbl_804765D0 + 0x3b0))[1])->hide();
+#endif
     ((J2DPane*)*(void**)(p + 4))->search(0x0050616476773130ULL)->hide();
     ((J2DPane*)*(void**)(p + 4))->search(0x0050616476773131ULL)->hide();
     ((J2DPane*)*(void**)(p + 4))->search(0x0050616476773132ULL)->hide();
@@ -5438,12 +5445,12 @@ extern "C" u8* fn_803D0264(u8* p) {
     if (*(s32*)((u8*)gSoundMgr + 0x58) != 0x100001a) {
         Sound_StartBgm(gSoundMgr, 0x100001a, 0, 0);
         Sound_SetMenuBgmLayer(gSoundMgr, 0x100001a, 0);
-        lbl_80529DEC[0x248] = 0;
+        lbl_80529DEC[SHARED_FLAG_OFFSET(0x248)] = 0;
     } else {
         u8* state = (u8*)lbl_80529DEC;
-        if (state[0x248] != 0) {
+        if (state[SHARED_FLAG_OFFSET(0x248)] != 0) {
             Sound_SetMenuBgmLayer(gSoundMgr, 0x100001a, 0);
-            state[0x248] = 0;
+            state[SHARED_FLAG_OFFSET(0x248)] = 0;
         }
     }
     return p;

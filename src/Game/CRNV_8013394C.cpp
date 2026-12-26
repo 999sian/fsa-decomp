@@ -100,9 +100,9 @@ static inline bool changeState(u8* self, s32 state) {
 #pragma opt_loop_invariants off
 extern "C" s32 fn_80133B58(void) {
     struct Result {
-        s32 ret;
-    } r, s;
-    r.ret = 1;
+        u32 ret;
+        Result() : ret(1) {}
+    } r;
     s32 id = fn_801F7A08(GetActorPool(), 0x43524e56);
     while (id != -1) {
         u8* actor = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
@@ -114,8 +114,7 @@ extern "C" s32 fn_80133B58(void) {
         }
         id = ActorPool_FindNextOfType(GetActorPool(), 0x43524e56, id);
     }
-    s = r;
-    return s.ret;
+    return r.ret;
 }
 #pragma pop
 extern "C" void v06__5ActorFv(void* this_);

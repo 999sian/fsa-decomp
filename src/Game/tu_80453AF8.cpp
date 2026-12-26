@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/J2D/J2DScreen.h"
 #include "JSystem/J2D/J2DPicture.h"
@@ -89,7 +90,7 @@ static inline void MenuLayout8045(T80454DEC* self, f32 off) {
         }
     }
 }
-#pragma opt_lifetimes on
+#pragma opt_lifetimes off
 extern "C" s32 fn_80453B14(T80454DEC* self) {
     s32 v;
     f32 off;
@@ -411,7 +412,7 @@ extern "C" u8* fn_80454DEC(u8* menuStorage) {
     *(void**)menuStorage = lbl_804B1DA8;
     lbl_8053AF48 = menuStorage;
     menu->screen = new J2DScreen;
-    setPriority__9J2DScreenFPCcUlP10JKRArchive(menu->screen, lbl_8049149C, 0x1100000, *(void**)(lbl_80529DEC+0x4c));
+    setPriority__9J2DScreenFPCcUlP10JKRArchive(menu->screen, lbl_8049149C, 0x1100000, *(void**)(lbl_80529DEC+SHARED_STATE_OFFSET(0x4c)));
     menu->left[0] = *(f32*)((u8*)getBounds__7J2DPaneFv(menu->screen->search(0x506b656e633031ULL)) + 0);
     menu->top[0] = *(f32*)((u8*)getBounds__7J2DPaneFv(menu->screen->search(0x506b656e633031ULL)) + 4);
     menu->right[0] = *(f32*)((u8*)getBounds__7J2DPaneFv(menu->screen->search(0x506b656e633032ULL)) + 0);

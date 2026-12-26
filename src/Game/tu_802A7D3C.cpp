@@ -27,7 +27,7 @@ struct ActorV {
 extern "C" u8* GetAreaManager(void);
 extern "C" u8* SpawnParticleEffect(u32 owner, Vec3* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 flag);
-extern "C" void fn_802D79E8(void* mgr, s32 room, s32 a, f32 x, f32 y);
+extern "C" void AreaManager_ShakeRoom(void* mgr, s32 room, s32 a, f32 x, f32 y);
 extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
 extern "C" void ReleaseEmitter(void* handle);
 extern "C" void detach__5ActorFv(void* this_);
@@ -77,7 +77,7 @@ extern "C" void fn_802A7D40(u8* this_) {
         }
         break;
     case 3:
-        fn_802D79E8(GetAreaManager(), *(s32*)(this_ + 4), 0, 4.0f, 0.0f);
+        AreaManager_ShakeRoom(GetAreaManager(), *(s32*)(this_ + 4), 0, 4.0f, 0.0f);
         fn_801F2B7C(this_, *(s32*)(this_ + 0x114), -1, 6);
         (*(s32*)(this_ + 0x234))--;
         if (*(s32*)(this_ + 0x234) == 0) {

@@ -1,4 +1,4 @@
-#include "types.h"
+#include "Navi/m_Do_hostIO.h"
 extern "C" void* fn_801148BC(s32);
 extern u8* lbl_802FB9B8;
 extern u8 lbl_802FB9BC[4];
@@ -58,7 +58,6 @@ extern "C" void fn_800126C4(void*);
 extern "C" void fn_8001A950(void);
 extern "C" void fn_8001A99C(void*, void*);
 extern "C" void fn_8001A970(void*);
-extern u8 lbl_8029FDB4[];
 extern "C" int fn_800636A0(void*, void*, int);
 extern "C" unsigned int fn_8001C554(void*, int*);
 extern "C" void* fn_8001E8B4(void* param_1, u32* param_2);
@@ -482,7 +481,7 @@ extern "C" s32 fn_8001A310(void* param_1) {
     if (ret == 1) {
         ((void (*)(void*))fn_8001A950)((u8*)param_1 + 0x1b0);
     }
-    fn_800126C4(lbl_8029FDB4);
+    fn_800126C4(&g_mDoHIO_root);
     return ret;
 }
 

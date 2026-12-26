@@ -1,5 +1,6 @@
 
 
+#include "Game/PalSceneLayout.h"
 #include "types.h"
 #include "dolphin/pad.h"
 #include "Game/FsaModeMenu.h"
@@ -393,7 +394,7 @@ extern "C" void fn_803DD760(void)
 }
 
 #pragma opt_strength_reduction off
-#pragma opt_common_subs off
+#pragma opt_loop_invariants off
 extern "C" void fn_803DD764(void* self_) {
     u8* self = (u8*)self_;
     DVDFileInfo fileInfo;
@@ -407,8 +408,9 @@ extern "C" void fn_803DD764(void* self_) {
             v -= 1;
             *(s16*)(self + 0x98) = v;
             if (v <= 0 && DVDOpen(lbl_80477898, &fileInfo) == 1) {
+                u8* g = lbl_80529DEC;
                 for (int i = 0; i < 32; i++) {
-                    *(u8*)(0x80700000 + i) = lbl_80529DEC[0x216 + i];
+                    *(u8*)(0x80700000 + i) = g[0x216 + i];
                 }
                 OSSetSaveRegion((void*)0x80700000, (void*)0x8070001f);
                 __PADDisableRecalibration(1);
@@ -419,7 +421,7 @@ extern "C" void fn_803DD764(void* self_) {
         }
     }
 }
-#pragma opt_common_subs reset
+#pragma opt_loop_invariants reset
 #pragma opt_strength_reduction reset
 extern "C" void fn_803DD8E8(void* self_)
 {
@@ -683,7 +685,7 @@ extern "C" void fn_803DE05C(FsaModeMenuContext* menu) {
                 Sound_StopBgm(gSoundMgr, 0x3c);
             }
             u8* savedSettings = lbl_80529DEC;
-            savedSettings[FSA_MODE_MENU_SAVED_MODE_OFFSET] = menu->selectedMode;
+            savedSettings[SHARED_FLAG_OFFSET(FSA_MODE_MENU_SAVED_MODE_OFFSET)] = menu->selectedMode;
             PlayMenuSound(gSoundMgr, 0xb, -1);
         } else {
             menu->paneTransitionFrame = 0;
@@ -1209,12 +1211,12 @@ extern "C" void fn_803DF624(u8* self) {
     }
     if (*(s32*)(self + 0x94) != 0) {
         u8* base = lbl_80529DEC;
-        if (*(s32*)(base + 0x1a0) > 0) {
-            *(s32*)(base + 0x1a0) -= 1;
+        if (*(s32*)(base + SHARED_STATE_OFFSET(0x1a0)) > 0) {
+            *(s32*)(base + SHARED_STATE_OFFSET(0x1a0)) -= 1;
         } else {
-            *(s32*)(base + 0x1a0) = 0;
+            *(s32*)(base + SHARED_STATE_OFFSET(0x1a0)) = 0;
         }
-        *(s32*)(self + 0x94) = *(s32*)(base + 0x1a0);
+        *(s32*)(self + 0x94) = *(s32*)(base + SHARED_STATE_OFFSET(0x1a0));
     }
 }
 
@@ -1222,7 +1224,7 @@ extern "C" void fn_803DF810(u8* self) {
     if (*(s32*)(self + 0x94) == 0 && *(s32*)(self + 0x84) != 7) {
         Sound_StartBgm((void*)gSoundMgr, 0x100001a, 0, 0);
         Sound_SetMenuBgmLayer((void*)gSoundMgr, 0x100001a, 0);
-        lbl_80529DEC[0x248] = 0;
+        lbl_80529DEC[SHARED_FLAG_OFFSET(0x248)] = 0;
     }
     (((FsaMenu*)gFsaModeMenu)->*(lbl_804B0568[*(s32*)(self + 0x84)]))();
     fn_803DCCA4(self);
@@ -1334,7 +1336,7 @@ static inline void fn_803DFF40_windowAlphas(u8* self, u64* tags) {
 void __dl__FPv(void*);
 // Mode-select menu destructor: stops its voice if one is playing, deletes its two helpers (+0x60,
 // +0x64), its two screens, its pane states and its picture, resets the shared object at
-// lbl_80529DEC + 0x2c and clears gFsaModeMenu.
+// lbl_80529DEC + SHARED_STATE_OFFSET(0x2c) and clears gFsaModeMenu.
 extern "C" void* FsaModeMenu_Destroy(u8* menu, s16 freeFlag) {
     void* obj;
     s32 i;
@@ -1414,7 +1416,7 @@ extern "C" void* FsaModeMenu_Destroy(u8* menu, s16 freeFlag) {
             ((FsaDisposable*)obj)->del(1);
         }
         *(void**)(menu + 0x10) = 0;
-        obj = *(void**)(lbl_80529DEC + 0x2c);
+        obj = *(void**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x2c));
         ((FsaDisposable*)obj)->v3();
         gFsaModeMenu = 0;
         if (freeFlag > 0) {
@@ -1446,22 +1448,22 @@ extern "C" void* fn_803DFF40(u8* self) {
     *(void**)self = __vt_FsaModeMenu;
     getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 8));
     fn_80158B3C(*(void**)((u8*)lbl_8053AB10 + 0x2c));
-    if (lbl_80529DEC[0x242] == 0) {
-        lbl_80529DEC[0x242] = 1;
+    if (lbl_80529DEC[SHARED_FLAG_OFFSET(0x242)] == 0) {
+        lbl_80529DEC[SHARED_FLAG_OFFSET(0x242)] = 1;
         SpriteMgr_Reset(*(void**)((u8*)lbl_8053AB10 + 0x20));
-        void* res = (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResource(0x53434820, names + 0x3e4);
+        void* res = (*(JKRArchive**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434820, names + 0x3e4);
         SpriteMgr_LoadSch(*(void**)((u8*)lbl_8053AB10 + 0x20), res, 0, 0, 0, 0);
-        res = (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResource(0x53434820, names + 0x3fc);
+        res = (*(JKRArchive**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434820, names + 0x3fc);
         SpriteMgr_LoadSch(*(void**)((u8*)lbl_8053AB10 + 0x20), res, 0, 0, 0x7000, 0);
-        res = (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResource(0x53434c20, names + 0x414);
+        res = (*(JKRArchive**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434c20, names + 0x414);
         SpriteMgr_LoadScl(*(void**)((u8*)lbl_8053AB10 + 0x20), res, 0, 0, 0, 0, 0);
-        res = (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResource(0x53434820, names + 0x42c);
+        res = (*(JKRArchive**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434820, names + 0x42c);
         SpriteMgr_LoadSch(*(void**)((u8*)lbl_8053AB10 + 0x20), res, 0, 2, 0x4000, 0);
-        res = (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResource(0x53434c20, names + 0x414);
+        res = (*(JKRArchive**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434c20, names + 0x414);
         SpriteMgr_LoadScl(*(void**)((u8*)lbl_8053AB10 + 0x20), res, 0, 2, 0, 0, 0);
-        res = (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResource(0x53434820, names + 0x43c);
+        res = (*(JKRArchive**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434820, names + 0x43c);
         SpriteMgr_LoadSch(*(void**)((u8*)lbl_8053AB10 + 0x20), res, 0, 3, 0, 0);
-        res = (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResource(0x53434c20, names + 0x414);
+        res = (*(JKRArchive**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434c20, names + 0x414);
         SpriteMgr_LoadScl(*(void**)((u8*)lbl_8053AB10 + 0x20), res, 0, 3, 0, 0, 0);
         *(u8*)(*(u8**)((u8*)lbl_8053AB10 + 0x20) + 0x2364) = 1;
     }
@@ -1481,9 +1483,9 @@ extern "C" void* fn_803DFF40(u8* self) {
     }
     *(J2DScreen**)(self + 0x4) = new J2DScreen();
     u8* tbl = lbl_80529DEC;
-    (*(J2DScreen**)(self + 0x4))->setPriority(names + 0x44c, 0x1100000, *(JKRArchive**)(tbl + 0x2c));
+    (*(J2DScreen**)(self + 0x4))->setPriority(names + 0x44c, 0x1100000, *(JKRArchive**)(tbl + SHARED_STATE_OFFSET(0x2c)));
     *(J2DScreen**)(self + 0x8) = new J2DScreen();
-    (*(J2DScreen**)(self + 0x8))->setPriority(names + 0x45c, 0x1100000, *(JKRArchive**)(tbl + 0x2c));
+    (*(J2DScreen**)(self + 0x8))->setPriority(names + 0x45c, 0x1100000, *(JKRArchive**)(tbl + SHARED_STATE_OFFSET(0x2c)));
     fn_803DFF40_child(self, 0x14, 0x8, 0x506d6f763031ULL);
     fn_803DFF40_child(self, 0x18, 0x4, 0x4e646174613038ULL);
     fn_803DFF40_child(self, 0x1c, 0x4, 0x576762636f3031ULL);
@@ -1511,19 +1513,19 @@ extern "C" void* fn_803DFF40(u8* self) {
     *(J2DPicture**)(self + 0x10) = new J2DPicture((const ResTIMG*)tmp);
     (*(J2DPicture**)(self + 0x10))->setBlackWhite(JUtility::TColor((u32)0xff), JUtility::TColor((u32)0));
     self[0xa2] = 0x9c;
-    { JUTFont* f = *(JUTFont**)(gMsgMgr + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546167623031ULL))->setFont(f); }
-    { JUTFont* f = *(JUTFont**)(gMsgMgr + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546167623032ULL))->setFont(f); }
-    { JUTFont* f = *(JUTFont**)(gMsgMgr + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546167623033ULL))->setFont(f); }
-    { JUTFont* f = *(JUTFont**)(gMsgMgr + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546167623034ULL))->setFont(f); }
-    { JUTFont* f = *(JUTFont**)(gMsgMgr + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546e6f703031ULL))->setFont(f); }
-    { JUTFont* f = *(JUTFont**)(gMsgMgr + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546e6f703032ULL))->setFont(f); }
-    { JUTFont* f = *(JUTFont**)(gMsgMgr + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546e6f703033ULL))->setFont(f); }
-    { JUTFont* f = *(JUTFont**)(gMsgMgr + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546e6f703034ULL))->setFont(f); }
-    { JUTFont* f = *(JUTFont**)(gMsgMgr + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546e6f703035ULL))->setFont(f); }
-    { JUTFont* f = *(JUTFont**)(gMsgMgr + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546e6f703036ULL))->setFont(f); }
-    { JUTFont* f = *(JUTFont**)(gMsgMgr + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546578703031ULL))->setFont(f); }
-    { JUTFont* f = *(JUTFont**)(gMsgMgr + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546261633031ULL))->setFont(f); }
-    { JUTFont* f = *(JUTFont**)(gMsgMgr + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x547374723031ULL))->setFont(f); }
+    { JUTFont* f = *(JUTFont**)(gMsgMgr + MSG_MGR_FONT); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546167623031ULL))->setFont(f); }
+    { JUTFont* f = *(JUTFont**)(gMsgMgr + MSG_MGR_FONT); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546167623032ULL))->setFont(f); }
+    { JUTFont* f = *(JUTFont**)(gMsgMgr + MSG_MGR_FONT); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546167623033ULL))->setFont(f); }
+    { JUTFont* f = *(JUTFont**)(gMsgMgr + MSG_MGR_FONT); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546167623034ULL))->setFont(f); }
+    { JUTFont* f = *(JUTFont**)(gMsgMgr + MSG_MGR_FONT); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546e6f703031ULL))->setFont(f); }
+    { JUTFont* f = *(JUTFont**)(gMsgMgr + MSG_MGR_FONT); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546e6f703032ULL))->setFont(f); }
+    { JUTFont* f = *(JUTFont**)(gMsgMgr + MSG_MGR_FONT); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546e6f703033ULL))->setFont(f); }
+    { JUTFont* f = *(JUTFont**)(gMsgMgr + MSG_MGR_FONT); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546e6f703034ULL))->setFont(f); }
+    { JUTFont* f = *(JUTFont**)(gMsgMgr + MSG_MGR_FONT); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546e6f703035ULL))->setFont(f); }
+    { JUTFont* f = *(JUTFont**)(gMsgMgr + MSG_MGR_FONT); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546e6f703036ULL))->setFont(f); }
+    { JUTFont* f = *(JUTFont**)(gMsgMgr + MSG_MGR_FONT); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546578703031ULL))->setFont(f); }
+    { JUTFont* f = *(JUTFont**)(gMsgMgr + MSG_MGR_FONT); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546261633031ULL))->setFont(f); }
+    { JUTFont* f = *(JUTFont**)(gMsgMgr + MSG_MGR_FONT); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x547374723031ULL))->setFont(f); }
     FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x547374723031ULL))->getStringPtr(), (char*)0x118, 0, 0, 0);
     FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546261633031ULL))->getStringPtr(), (char*)0x11b, 0, 0, 0);
     FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546e6f703033ULL))->getStringPtr(), (char*)0x93, 0, 0, 0);
@@ -1555,7 +1557,7 @@ extern "C" void* fn_803DFF40(u8* self) {
     *(u8*)(*(u8**)(*(u8**)(self + 0x54) + 4) + 0xb0) = 0;
     *(u8*)(*(u8**)(*(u8**)(self + 0x58) + 4) + 0xb0) = 0;
     *(s32*)(self + 0x84) = 0;
-    self[0x9e] = lbl_80529DEC[0x23a];
+    self[0x9e] = lbl_80529DEC[SHARED_FLAG_OFFSET(0x23a)];
     self[0x9f] = self[0x9e];
     *(s32*)(self + 0x80) = 0;
     *(s32*)(self + 0x88) = 0;

@@ -1,3 +1,4 @@
+#include "Game/PalMenuLayout.h"
 #include "types.h"
 #include "JSystem/JGeometry/Box.h"
 #include "JSystem/JUtility/TColor.h"
@@ -638,7 +639,7 @@ extern "C" void Hud_FadePlayerWindow(u8* this_, s32 player, u8 force) {
         (*(u8**)(lbl_8053AB10 + 0x20))[0x217 + player] = 1;
     } else {
         s32* counts = (s32*)lbl_80529DEC;
-        if (counts[0x36 + player] == 0) {
+        if (counts[HUD_HEALTH / 4 + player] == 0) {
             if (oldAlpha > lbl_80543A48) {
                 ((f32*)(this_ + 0x118))[player] = oldAlpha - lbl_80543A44;
                 if (((f32*)(this_ + 0x118))[player] <= lbl_80543A48) {
@@ -882,7 +883,7 @@ extern "C" void Hud_UpdateForceGemCounter(u8* this_, u32 player) {
     if (this_[0x257] & (u8)(1 << player)) {
         s32 count;
         s32 slot = 0;
-        s32 value = ((s32*)(lbl_80529DEC + 0xe8))[player];
+        s32 value = ((s32*)(lbl_80529DEC + HUD_FORCE_GEMS))[player];
         s32 j;
         s32 digit;
         void* tex;
@@ -929,13 +930,13 @@ extern "C" void Hud_UpdateForceGemCounter(u8* this_, u32 player) {
 // Update a player's HUD heart fills and show empty containers up to their health capacity.
 extern "C" void fn_80423804(u8* hud, u32 playerIndex) {
     enum { MAX_HEARTS = 8, QUARTERS_PER_HEART = 4, MAX_HEALTH = MAX_HEARTS * QUARTERS_PER_HEART };
-    enum { ACTIVE_PLAYERS = 0x256, DISPLAYED_HEALTH = 0xd8, PANE_VISIBLE = 0xb0 };
+    enum { ACTIVE_PLAYERS = 0x256, PANE_VISIBLE = 0xb0 };
     s32 remainingCapacity;
     s32 heartIndex;
     s32 remainingHealth;
     if (hud[ACTIVE_PLAYERS] & (u8)(1 << playerIndex)) {
         remainingCapacity = fn_80237810(playerIndex);
-        s32 displayedHealth = ((s32*)(lbl_80529DEC + DISPLAYED_HEALTH))[playerIndex];
+        s32 displayedHealth = ((s32*)(lbl_80529DEC + HUD_HEALTH))[playerIndex];
         remainingHealth = displayedHealth;
         if (remainingCapacity > MAX_HEALTH) {
             remainingCapacity = MAX_HEALTH;
@@ -1147,7 +1148,7 @@ extern "C" void fn_80424148(u8* this_, s32 i, u8 flag) {
         HudFadeOut(&((f32*)(this_ + 0x128))[i], lbl_80543A44, lbl_80543A40);
         HudFadeOut(&((f32*)(this_ + 0x138))[i], lbl_80543A44, lbl_80543A40);
         (*(u8**)(lbl_8053AB10 + 0x20))[0x217 + i] = 1;
-    } else if (HudCounts()[0x36 + i] == 0) {
+    } else if (HudCounts()[HUD_HEALTH / 4 + i] == 0) {
         HudFadeToward(&((f32*)(this_ + 0x108))[i], lbl_80543A44, lbl_80543A48);
         if ((*(u8**)(lbl_8053AB10 + 0x20))[0x148 + i]) {
             HudFadeIn(&((f32*)(this_ + 0x128))[i], lbl_80543A44, lbl_80543A6C, lbl_80543A4C);
@@ -1219,15 +1220,15 @@ extern "C" void fn_80425128(u8* this_) {
         bit = 1 << i;
         flag = (lbl_8053AAF8[0x82] & (u8)bit) != 0;
         if (flag != 0) {
-            ((u32*)lbl_80529DEC)[0x36 + i] = fn_80237774(i);
+            ((u32*)lbl_80529DEC)[HUD_HEALTH / 4 + i] = fn_80237774(i);
             for (j = 0; j < 4; j++) {
                 if (j != i && IsPlayerLinked(j) && GetPlayerLinkTargetIndex(j) == i) {
-                    ((u32*)lbl_80529DEC)[0x36 + j] = ((u32*)lbl_80529DEC)[0x36 + i];
+                    ((u32*)lbl_80529DEC)[HUD_HEALTH / 4 + j] = ((u32*)lbl_80529DEC)[HUD_HEALTH / 4 + i];
                 }
             }
             this_[0x256] |= (u8)bit;
             *(u32*)(this_ + 0x168 + i * 4) = 0;
-            ((u32*)lbl_80529DEC)[0x3a + i] = fn_80236100(i);
+            ((u32*)lbl_80529DEC)[HUD_FORCE_GEMS / 4 + i] = fn_80236100(i);
             this_[0x257] |= (u8)bit;
             *(u32*)(this_ + 0x178 + i * 4) = 0;
         }
@@ -1280,7 +1281,7 @@ extern "C" void fn_80425234(u8* this_, s32 i, s32 val, u8 flag) {
         fn_802362C4(k, val);
     }
     table = (u32*)lbl_80529DEC;
-    table[0x3a + k] = fn_80236100(k);
+    table[HUD_FORCE_GEMS / 4 + k] = fn_80236100(k);
     ((u32*)(this_ + 0x178))[k] = 0;
     this_[0x257] |= (u8)(1 << k);
 }
@@ -1290,7 +1291,7 @@ static inline void SyncLinkedCount(s32 i) {
     u8* table = lbl_80529DEC;
     for (int j = 0; j < 4; j++) {
         if (j != i && IsPlayerLinked(j) && GetPlayerLinkTargetIndex(j) == i) {
-            *(s32*)(table + j * 4 + 0xd8) = *(s32*)(table + i * 4 + 0xd8);
+            *(s32*)(table + j * 4 + HUD_HEALTH) = *(s32*)(table + i * 4 + HUD_HEALTH);
         }
     }
 }
@@ -1299,13 +1300,13 @@ extern "C" void fn_80230EB8(s32 i, s32 a);
 extern u8 lbl_8050DB0C[];
 
 // Displayed count of player i.
-static inline s32 ShownCount1(s32 i) { return ((s32*)(lbl_80529DEC + 0xd8))[i]; }
+static inline s32 ShownCount1(s32 i) { return ((s32*)(lbl_80529DEC + HUD_HEALTH))[i]; }
 
 // Steps player i's displayed count toward the real one by 2 every other frame.
 static inline void StepCount2(u8* this_, s32 i) {
     s32 shown;
     s32 over;
-    s32* count = &((s32*)(lbl_80529DEC + 0xe8))[i];
+    s32* count = &((s32*)(lbl_80529DEC + HUD_FORCE_GEMS))[i];
     shown = *count;
     if (shown < (s32)fn_80236100(i)) {
         ((s32*)(this_ + 0x178))[i] = ((s32*)(this_ + 0x178))[i] + 1;
@@ -1360,7 +1361,7 @@ static inline BOOL HudBitSet(u8 flags, u8 mask) { return (flags & mask) != 0; }
 
 // The counters the HUD currently shows (lbl_80529DEC).
 struct HudShownCounts {
-    u8 pad0[0xd8];
+    u8 pad0[HUD_HEALTH];
     s32 countD8[4];
     s32 countE8[4];
     u8 padF8[0x10];
@@ -1416,11 +1417,11 @@ extern "C" void fn_804253E0(u8* hud, s32 playerIndex) {
     if (ShownCount1(playerIndex) < (s32)fn_80237774(playerIndex)) {
         ((s32*)(hud + 0x168))[playerIndex] = ((s32*)(hud + 0x168))[playerIndex] + 1;
         if (((s32*)(hud + 0x168))[playerIndex] >= 10) {
-            ((s32*)(lbl_80529DEC + 0xd8))[playerIndex] = ((s32*)(lbl_80529DEC + 0xd8))[playerIndex] + 1;
+            ((s32*)(lbl_80529DEC + HUD_HEALTH))[playerIndex] = ((s32*)(lbl_80529DEC + HUD_HEALTH))[playerIndex] + 1;
             countsOnIncrease = lbl_80529DEC;
             for (increaseLinkIndex = 0; increaseLinkIndex < 4; increaseLinkIndex++) {
                 if (increaseLinkIndex != playerIndex && IsPlayerLinked(increaseLinkIndex) && GetPlayerLinkTargetIndex(increaseLinkIndex) == playerIndex) {
-                    *(s32*)(countsOnIncrease + increaseLinkIndex * 4 + 0xd8) = *(s32*)(countsOnIncrease + playerIndex * 4 + 0xd8);
+                    *(s32*)(countsOnIncrease + increaseLinkIndex * 4 + HUD_HEALTH) = *(s32*)(countsOnIncrease + playerIndex * 4 + HUD_HEALTH);
                 }
             }
             hud[0x256] |= (u8)(1 << playerIndex);
@@ -1428,19 +1429,19 @@ extern "C" void fn_804253E0(u8* hud, s32 playerIndex) {
             fn_80230EB8(playerIndex, 9);
             ((s16*)(hud + 0x1e8))[playerIndex] = *(s16*)(lbl_8050DB0C + 0x74) * *(s16*)(lbl_8050DB0C + 0x76) + 0x1e;
             ((s32*)(hud + 0x1b8))[playerIndex] = ((s32*)(hud + 0x1a8))[playerIndex];
-            ((s32*)(hud + 0x1a8))[playerIndex] = ((s32*)(lbl_80529DEC + 0xd8))[playerIndex];
+            ((s32*)(hud + 0x1a8))[playerIndex] = ((s32*)(lbl_80529DEC + HUD_HEALTH))[playerIndex];
             ((s32*)(hud + 0x1c8))[playerIndex] = fn_80237810(playerIndex);
         }
     } else if (ShownCount1(playerIndex) > (s32)fn_80237774(playerIndex)) {
         s32 playerBit = 1 << playerIndex;
-        lbl_80529DEC[0x24a] |= (u8)playerBit;
+        lbl_80529DEC[SHARED_FLAG_OFFSET(0x24a)] |= (u8)playerBit;
         ((s32*)(hud + 0x168))[playerIndex] = ((s32*)(hud + 0x168))[playerIndex] + 1;
         if (((s32*)(hud + 0x168))[playerIndex] >= 10) {
-            ((s32*)(lbl_80529DEC + 0xd8))[playerIndex] = ((s32*)(lbl_80529DEC + 0xd8))[playerIndex] - 1;
+            ((s32*)(lbl_80529DEC + HUD_HEALTH))[playerIndex] = ((s32*)(lbl_80529DEC + HUD_HEALTH))[playerIndex] - 1;
             countsOnDecrease = lbl_80529DEC;
             for (decreaseLinkIndex = 0; decreaseLinkIndex < 4; decreaseLinkIndex++) {
                 if (decreaseLinkIndex != playerIndex && IsPlayerLinked(decreaseLinkIndex) && GetPlayerLinkTargetIndex(decreaseLinkIndex) == playerIndex) {
-                    *(s32*)(countsOnDecrease + decreaseLinkIndex * 4 + 0xd8) = *(s32*)(countsOnDecrease + playerIndex * 4 + 0xd8);
+                    *(s32*)(countsOnDecrease + decreaseLinkIndex * 4 + HUD_HEALTH) = *(s32*)(countsOnDecrease + playerIndex * 4 + HUD_HEALTH);
                 }
             }
             hud[0x256] |= (u8)playerBit;
@@ -1448,7 +1449,7 @@ extern "C" void fn_804253E0(u8* hud, s32 playerIndex) {
         }
         ((s16*)(hud + 0x1e8))[playerIndex] = *(s16*)(lbl_8050DB0C + 0x74) * *(s16*)(lbl_8050DB0C + 0x76) + 0x1e;
         ((s32*)(hud + 0x1b8))[playerIndex] = ((s32*)(hud + 0x1a8))[playerIndex];
-        ((s32*)(hud + 0x1a8))[playerIndex] = ((s32*)(lbl_80529DEC + 0xd8))[playerIndex];
+        ((s32*)(hud + 0x1a8))[playerIndex] = ((s32*)(lbl_80529DEC + HUD_HEALTH))[playerIndex];
         ((s32*)(hud + 0x1c8))[playerIndex] = fn_80237810(playerIndex);
     } else {
         ((s32*)(hud + 0x168))[playerIndex] = 0;
@@ -1941,16 +1942,16 @@ extern "C" void* fn_80426DEC(u8* this_) {
     *(u8**)(p + 0xf0) = animator;
 
     *(u8**)(p + 4) = hudCtorScreen();
-    setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(p + 4), "main_bat.blo", 0x1100000, *(void**)(lbl_80529DEC + 0x4c));
+    setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(p + 4), "main_bat.blo", 0x1100000, *(void**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x4c)));
     u8* screens = p;
     for (s32 i = 0; i < 4; i++, screens += 4) {
         *(J2DScreen**)(screens + 8) = new J2DScreen();
-        setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(screens + 8), "main_hubuki.blo", 0x1100000, *(void**)(lbl_80529DEC + 0x4c));
+        setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(screens + 8), "main_hubuki.blo", 0x1100000, *(void**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x4c)));
         *(J2DScreen**)(screens + 0x2c) = new J2DScreen();
-        setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(screens + 0x2c), "main_diving.blo", 0x1100000, *(void**)(lbl_80529DEC + 0x20));
+        setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(screens + 0x2c), "main_diving.blo", 0x1100000, *(void**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x20)));
     }
     *(u8**)(p + 0x18) = hudCtorScreen();
-    setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(p + 0x18), "main_bat_ranking.blo", 0x1100000, *(void**)(lbl_80529DEC + 0x4c));
+    setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(p + 0x18), "main_bat_ranking.blo", 0x1100000, *(void**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x4c)));
 
     GetHeart(*(u8**)(p + 4), 0x5070316c693031ULL)[0xb0] = 0;
     GetHeart(*(u8**)(p + 4), 0x5070326c693031ULL)[0xb0] = 0;

@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JGeometry/Box.h"
 #define GAME_ACTOR_USE_SDK_VEC
@@ -24,7 +25,7 @@ extern const f32 lbl_80540B20;
 extern const f32 lbl_80540B24;
 extern const f32 lbl_80540B28;
 static inline void interactionVelocity(JGeometry::TVec3f& v, f32 x, f32 y, f32 z) { v.set(x,y,z); }
-struct InteractionRng { u8 pad[0xb4]; u32 seed; };
+struct InteractionRng { u8 pad[GAME_RNG_SEED]; u32 seed; };
 static inline f32 interactionRandStruct() {
     InteractionRng* r = (InteractionRng*)lbl_8053AAF8;
     r->seed = r->seed * 1664525u + 1013904223u;

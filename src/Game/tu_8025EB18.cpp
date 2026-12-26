@@ -47,7 +47,7 @@ void PlayPlayerSound(char*, s32);
 u8 Player_RequestState(char*, s32);
 void fn_80258BBC(char*);
 void fn_80259660(char*);
-bool fn_8025EB18(char*);
+bool Player_ResetBlockedCarryPosition(char*);
 void fn_8025F698(char*, u8);
 void fn_8026022C(char*);
 u8 fn_802604CC(char*);
@@ -66,8 +66,8 @@ u16 fn_802265FC(void*, s32);
 s32 GetPlayerRoom(s32);
 char* GetAreaManager();
 u16 getMapCellType(JGeometry::TVec3<f32>*, s32);
-u8 fn_802265DC(JGeometry::TVec3<f32>*, s32, s32);
-u8 fn_802684A4(char*, JGeometry::TVec3<f32>*, s32);
+u8 Tile_IsBlockedAt(JGeometry::TVec3<f32>*, s32, s32);
+u8 Player_RecordRoomRectHit(char*, JGeometry::TVec3<f32>*, s32);
 u8 fn_802412A4(char*);
 u8 fn_801F3744(char*, s32);
 u8 fn_8022B1F8(char*);
@@ -81,7 +81,7 @@ u8 fn_80230188(s32);
 u8 fn_80236AB4(s32);
 u8 fn_802354E4(s32);
 u8 fn_8022D894(s32);
-s32 fn_8022CAF8(s32);
+s32 GetPlayerFormation(s32);
 u8 IsPlayerLinked(s32);
 u8 fn_80236B50(s32);
 u8 fn_80239C9C(s32, JGeometry::TVec3<f32>*, s32);
@@ -189,53 +189,58 @@ extern const f32 lbl_80540160;
 extern const f32 lbl_80540164;
 extern const f32 lbl_80540168;
 
-extern "C" bool fn_8025EB18(char* p) {
-    u8 held = isCarriedByPlayer(p);
-    if (held && S32(p, 0x3b4) == 8 && GetPlayerRoom(S32(p, 0xd70)) < 8) {
-        JGeometry::TVec3<f32> pos = VEC(p, 0x2f4);
-        s32 room = GetPlayerRoom(S32(p, 0xd70));
-        char* a = GetAreaManager();
-        if (room < 8)
-            a += 0xcc;
+// Checks the player's next position (+0x2f4) against the map and, if it is blocked (a solid tile
+// that isn't one of the passable cell types, a room-rect hit, or the carrier actor refusing it),
+// snaps it back to the current position (+0x8) and returns true. When the player is carried from
+// the GBA area (room 8) by a TV-screen player, the position is first shifted between the two
+// screens' area origins.
+extern "C" bool Player_ResetBlockedCarryPosition(char* player) {
+    u8 carriedByPlayer = isCarriedByPlayer(player);
+    if (carriedByPlayer && S32(player, 0x3b4) == 8 && GetPlayerRoom(S32(player, 0xd70)) < 8) {
+        JGeometry::TVec3<f32> pos = VEC(player, 0x2f4);
+        s32 carrierRoom = GetPlayerRoom(S32(player, 0xd70));
+        char* carrierOrigin = GetAreaManager();
+        if (carrierRoom < 8)
+            carrierOrigin += 0xcc;
         else
-            a += 0xdc;
-        f32 ax = F32(a, 0);
-        f32 ay = F32(a, 4);
-        s32 id = S32(p, 0x3b4);
-        char* b = GetAreaManager();
-        if (id < 8)
-            b += 0xcc;
+            carrierOrigin += 0xdc;
+        f32 carrierX = F32(carrierOrigin, 0);
+        f32 carrierY = F32(carrierOrigin, 4);
+        s32 ownRoom = S32(player, 0x3b4);
+        char* ownOrigin = GetAreaManager();
+        if (ownRoom < 8)
+            ownOrigin += 0xcc;
         else
-            b += 0xdc;
-        f32 bx = F32(b, 0);
-        f32 by = F32(b, 4);
-        pos.x += ax - bx;
-        pos.y += ay - by;
-        u16 t = getMapCellType(&pos, GetPlayerRoom(S32(p, 0xd70)));
-        if ((fn_802265DC(&pos, GetPlayerRoom(S32(p, 0xd70)), 1) && t != 0xe && t != 0x39 && t != 0xd) ||
-            fn_802684A4(p, &pos, GetPlayerRoom(S32(p, 0xd70)))) {
-            F32(p, 0x2f4) = F32(p, 0x8);
-            F32(p, 0x2f8) = F32(p, 0xc);
+            ownOrigin += 0xdc;
+        f32 ownX = F32(ownOrigin, 0);
+        f32 ownY = F32(ownOrigin, 4);
+        pos.x += carrierX - ownX;
+        pos.y += carrierY - ownY;
+        u16 cellType = getMapCellType(&pos, GetPlayerRoom(S32(player, 0xd70)));
+        if ((Tile_IsBlockedAt(&pos, GetPlayerRoom(S32(player, 0xd70)), 1) && cellType != 0xe && cellType != 0x39 && cellType != 0xd) ||
+            Player_RecordRoomRectHit(player, &pos, GetPlayerRoom(S32(player, 0xd70)))) {
+            F32(player, 0x2f4) = F32(player, 0x8);
+            F32(player, 0x2f8) = F32(player, 0xc);
             return true;
         }
     } else {
-    u16 t2 = getMapCellType(&VEC(p, 0x2f4), S32(p, 0x3b4));
-    u8 held2 = isCarriedByPlayer(p);
-    if (held2) {
-        if ((fn_802265DC(&VEC(p, 0x2f4), S32(p, 0x3b4), 1) && t2 != 0xe && t2 != 0x39 && t2 != 0xd) ||
-            fn_802684A4(p, &VEC(p, 0x2f4), S32(p, 0x3b4))) {
-            F32(p, 0x2f4) = F32(p, 0x8);
-            F32(p, 0x2f8) = F32(p, 0xc);
-            return true;
+        u16 cellType = getMapCellType(&VEC(player, 0x2f4), S32(player, 0x3b4));
+        u8 carried = isCarriedByPlayer(player);
+        if (carried) {
+            if ((Tile_IsBlockedAt(&VEC(player, 0x2f4), S32(player, 0x3b4), 1) && cellType != 0xe && cellType != 0x39 && cellType != 0xd) ||
+                Player_RecordRoomRectHit(player, &VEC(player, 0x2f4), S32(player, 0x3b4))) {
+                F32(player, 0x2f4) = F32(player, 0x8);
+                F32(player, 0x2f8) = F32(player, 0xc);
+                return true;
+            }
+        } else {
+            char* carrier = ActorPool_GetByHandle(GetActorPool(), S32(player, 0xd68));
+            if (carrier && ((ItemBase*)carrier)->v17(S32(player, 0x3b4), (f32*)&VEC(player, 0x2f4))) {
+                F32(player, 0x2f4) = F32(player, 0x8);
+                F32(player, 0x2f8) = F32(player, 0xc);
+                return true;
+            }
         }
-    } else {
-    char* actor = ActorPool_GetByHandle(GetActorPool(), S32(p, 0xd68));
-    if (actor && ((ItemBase*)actor)->v17(S32(p, 0x3b4), (f32*)&VEC(p, 0x2f4))) {
-        F32(p, 0x2f4) = F32(p, 0x8);
-        F32(p, 0x2f8) = F32(p, 0xc);
-        return true;
-    }
-    }
     }
     return false;
 }
@@ -772,8 +777,8 @@ extern "C" void fn_8026022C(char* p) {
  b.add(VEC(p, 8));
  if((*(u8*)(p+0x1174))==0 && (*(u8*)(p+0xd64))==0 && (*(s32*)(p+0xd74))==0) {
  if(fn_8022BF68((*(s32*)(p+4)))) {
- if(!fn_802265DC(&b,(*(s32*)(p+0x3b4)),1) && !fn_802684A4(p,&b,(*(s32*)(p+0x3b4))) && !fn_8024B24C(p) &&
- (fn_802265DC(&a,(*(s32*)(p+0x3b4)),1) || fn_80272B4C(p,a))) { Player_RequestState(p,0x1a); }
+ if(!Tile_IsBlockedAt(&b,(*(s32*)(p+0x3b4)),1) && !Player_RecordRoomRectHit(p,&b,(*(s32*)(p+0x3b4))) && !fn_8024B24C(p) &&
+ (Tile_IsBlockedAt(&a,(*(s32*)(p+0x3b4)),1) || fn_80272B4C(p,a))) { Player_RequestState(p,0x1a); }
  else if(lbl_80540150==fn_80246F28(p)) {
  if(!((u8(*)())fn_8022B1F8)() && Player_RequestState(p,0x11)) { (*(u8*)(p+0xd64))=1; (*(s32*)(p+0xd68))=-1; (*(u32*)(p+0xd6c))='NULL'; }
  } else if(!((u8(*)())fn_8022B244)() || fn_802416C4(p)==5) {Player_RequestState(p,0x4f);}
@@ -829,13 +834,13 @@ extern "C" u8 fn_802604CC(char* p) {
         for (s32 i = 0; i < 4; i++) {
             if (i == S32(p, 4) || !Player_IsEnabled(i) || IsPlayerCarrying(i) || Player_IsBeingCarried(i) ||
                 fn_80233DA4(i) || fn_80230188(i) || fn_80236AB4(i) || fn_802354E4(i) || fn_8022D894(i)) continue;
-            if (S32(p, 0x3b4) == 8 && GetPlayerRoom(i) < 8 && fn_8022CAF8(i) != 4 && IsPlayerLinked(i)) continue;
+            if (S32(p, 0x3b4) == 8 && GetPlayerRoom(i) < 8 && GetPlayerFormation(i) != 4 && IsPlayerLinked(i)) continue;
             if (Player_GetFormation(p) != 4 && isSamePlayerGroup(S32(p, 4), i) && fn_80246F28(p) > lbl_80540150) continue;
             char* a = carryRoomOrigin(GetPlayerRoom(i));
             char* b = carryRoomOrigin(S32(p, 0x3b4));
             JGeometry::TVec2f v = (*(JGeometry::TVec2f*)(p + 8) - *(JGeometry::TVec2f*)b) + *(JGeometry::TVec2f*)a;
             if ((fn_802260DC((JGeometry::TVec3f*)&v, GetPlayerRoom(i), 1) ||
-                 fn_802684A4(p, (JGeometry::TVec3f*)&v, GetPlayerRoom(i))) &&
+                 Player_RecordRoomRectHit(p, (JGeometry::TVec3f*)&v, GetPlayerRoom(i))) &&
                 fn_802265FC(&v, GetPlayerRoom(i)) != 0x20) continue;
             a = carryRoomOrigin(GetPlayerRoom(i));
             char* target = (char*)GetPlayerPosition(i);
@@ -847,20 +852,20 @@ extern "C" u8 fn_802604CC(char* p) {
             a = carryRoomOrigin(GetPlayerRoom(i));
             v = mid + *(JGeometry::TVec2f*)a;
             if ((fn_802260DC((JGeometry::TVec3f*)&v, GetPlayerRoom(i), 1) ||
-                 fn_802684A4(p, (JGeometry::TVec3f*)&v, GetPlayerRoom(i))) &&
+                 Player_RecordRoomRectHit(p, (JGeometry::TVec3f*)&v, GetPlayerRoom(i))) &&
                 fn_802265FC(&v, GetPlayerRoom(i)) != 0x20) continue;
             s32 ownRoom = S32(p, 0x3b4);
             if (ownRoom != GetPlayerRoom(i)) {
                 b = carryRoomOrigin(S32(p, 0x3b4));
                 v = mid + *(JGeometry::TVec2f*)b;
                 if ((fn_802260DC((JGeometry::TVec3f*)&v, S32(p, 0x3b4), 1) ||
-                     fn_802684A4(p, (JGeometry::TVec3f*)&v, S32(p, 0x3b4))) &&
+                     Player_RecordRoomRectHit(p, (JGeometry::TVec3f*)&v, S32(p, 0x3b4))) &&
                     fn_802265FC(&v, GetPlayerRoom(i)) != 0x20) continue;
             }
             if (!carryPointOverlaps(i, S32(p, 0x3b4), base)) continue;
             if ((U8(lbl_8053AAF8, 0x82) & (u8)(1 << i)) ||
                 isSamePlayerGroup(S32(p, 4), i) ||
-                (U8(lbl_8053AAF8, 0x7e) && fn_8022CAF8(i) == 4) ||
+                (U8(lbl_8053AAF8, 0x7e) && GetPlayerFormation(i) == 4) ||
                 (S32(p, 0x3b4) == 8 && GetPlayerRoom(i) < 8)) {
                 if (!fn_80236B50(i) && !Player_CanRequestState(p, 0x19)) continue;
                 if (!Player_RequestState(p, 0x11)) continue;
@@ -1206,7 +1211,7 @@ u8 fn_80234ECC(s32);
 u8 fn_80234BC0(s32);
 void* SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
 u8 fn_80241E28(char*, s32, void*);
-void fn_80248004(char*, s32, s32);
+void Player_SetFormation(char*, s32, s32);
 void* fn_8023E2A0(s32);
 s32 fn_8023E190(s32);
 u8 fn_8022BC38(s32, s32, void*);
@@ -1333,7 +1338,7 @@ extern "C" void fn_80261750(Actor* this_) {
                         s32 room = S32(p, 0x3b4);
                         if (*(u8*)((s32)GetAreaManager() + 0x10000 + room + 0x31df)) {
                             if (Player_GetFormation(p) != 5 && Player_GetFormation(p) != 4) {
-                                fn_80248004(p, 5, 0);
+                                Player_SetFormation(p, 5, 0);
                             }
                         }
                     }
@@ -1897,7 +1902,7 @@ extern "C" void Player_StatePutDown(char* p) {
     F32(p, 0x2f8) = oy;
     F32(p, 0x2fc) = oz;
     VEC(p, 0x2f4).add(VEC(p, 0x8));
-    if (fn_8025EB18(p) && VEC(p, 0x35c).length() < lbl_80540188) {
+    if (Player_ResetBlockedCarryPosition(p) && VEC(p, 0x35c).length() < lbl_80540188) {
         const volatile Vec* pushDir = &lbl_8046B580[S32(p, 0x3dc)*5 + 3];
         f32 dx = pushDir->x;
         f32 dy = pushDir->y;
@@ -1942,7 +1947,7 @@ extern "C" void fn_802635D8(char* p) {
     F32(p, 0x2f8) = y;
     F32(p, 0x2fc) = z;
     VEC(p, 0x2f4).add(VEC(p, 8));
-    fn_8025EB18(p);
+    Player_ResetBlockedCarryPosition(p);
     fn_80268B3C(p);
 }
 #pragma opt_propagation reset
@@ -2008,7 +2013,7 @@ extern "C" void fn_80263860(char* p) {
         }
     }
     // Blocked: fall back to pose 1 and give the player a push if standing still
-    if (fn_8025EB18(p)) {
+    if (Player_ResetBlockedCarryPosition(p)) {
         p[0x3fd] = 1;
         p[0x459] = 0;
         const volatile JGeometry::TVec3<f32>& offset2 = lbl_8046B310[S32(p, 0x3dc) * 5 + U8(p, 0x3fd)];
@@ -2235,7 +2240,7 @@ extern "C" void Player_UpdateLift(char* player) {
         F32(player,0x2fc)=z;
         VEC(player, 0x2f4) += VEC(player, 0x8);
     }
-    fn_8025EB18(player);
+    Player_ResetBlockedCarryPosition(player);
     fn_80268B3C(player);
 }
 #pragma opt_propagation reset
@@ -2279,7 +2284,7 @@ extern "C" void fn_802636D4(char* p) {
     F32(p, 0x2f8) = y;
     F32(p, 0x2fc) = z;
     VEC(p, 0x2f4).add(VEC(p, 8));
-    fn_8025EB18(p);
+    Player_ResetBlockedCarryPosition(p);
     fn_80268B3C(p);
 }
 #endif
@@ -2316,7 +2321,7 @@ extern "C" void fn_802636D4(char* p) {
     }
     VEC(p, 0x2f4) = lbl_8046B400[U8(p, 0x3fd) + S32(p, 0x3dc) * 3];
     VEC(p, 0x2f4) += VEC(p, 0x8);
-    fn_8025EB18(p);
+    Player_ResetBlockedCarryPosition(p);
     fn_80268B3C(p);
 }
 

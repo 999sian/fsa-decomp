@@ -10,6 +10,7 @@ extern "C" const f32 lbl_80540670;
 #include "JSystem/JGeometry/Box.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "Game/ItemBase.h"
+#include "Game/RegionalOffsets.h"
 
 
 #include "dolphin/mtx.h"
@@ -38,7 +39,7 @@ extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u8 fn_802317F0(s32 i, s32 a, void* b, void* c, s32 d);
 extern "C" void* GetAreaManager();
 extern "C" void* GetStageTypeName();
-extern "C" void fn_802D79E8(void* mgr, s32 mode, f32 a, f32 b, s32 c);
+extern "C" void AreaManager_ShakeRoom(void* mgr, s32 mode, f32 a, f32 b, s32 c);
 extern "C" void fn_802A20F0(void* mgr, void* v, s32 a, s32 room, s32 c, s32 d);
 extern "C" void fn_802A1050(void* mgr, void* v);
 extern "C" void fn_8030C210(void* obj, void* v);
@@ -67,14 +68,14 @@ static inline void clearHouseFollowers(char* self, s32 countOffset, s32 handleOf
         if (actor) *(u8*)(actor + 0x11c) = 0;
     }
 }
-// Calls fn_802D79E8 for the house's room, then removes the house's actors.
+// Calls AreaManager_ShakeRoom for the house's room, then removes the house's actors.
 static inline void resetHouse(char* self) {
     char* entry;
     s32 mode;
     s32 index;
     u32 n = (*(u32*)(self + 0x90) >> 7) & 0x1f;
     if (n == 0) mode = 0; else mode = n + 7;
-    fn_802D79E8(GetAreaManager(), mode, 16.0f, 0.0f, 1);
+    AreaManager_ShakeRoom(GetAreaManager(), mode, 16.0f, 0.0f, 1);
     for (index = 0, entry = self; index < *(s32*)(self + 0x2a0); entry += 4, index++) {
         char* actor = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(entry + 0x26c));
         if (actor) *(u8*)(actor + 0x11c) = 0;
@@ -701,11 +702,11 @@ extern "C" void fn_802965BC(HousObj* house)
                 lowerModel = rodata->house2;
             }
             if (self->room < 8) {
-                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SMP ', lowerModel), &rec);
+                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('SMP ', lowerModel), &rec);
             }
             rec.mLayer++;
             if (self->room < 8) {
-                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SMP ', rodata->house1), &rec);
+                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('SMP ', rodata->house1), &rec);
             }
             rec.mLayer--;
         } else if (self->type == HOUS_ROOM) {
@@ -717,11 +718,11 @@ extern "C" void fn_802965BC(HousObj* house)
                 upperModel = rodata->room1Top;
             }
             if (self->room < 8) {
-                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SMP ', lowerModel), &rec);
+                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('SMP ', lowerModel), &rec);
             }
             rec.mLayer++;
             if (self->room < 8) {
-                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SMP ', upperModel), &rec);
+                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('SMP ', upperModel), &rec);
             }
             rec.mLayer--;
             pos.y += 48.0f;
@@ -733,21 +734,21 @@ extern "C" void fn_802965BC(HousObj* house)
                 upperModel = rodata->room1Bottom;
             }
             if (self->room < 8) {
-                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SMP ', lowerModel), &rec);
+                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('SMP ', lowerModel), &rec);
             }
             rec.mLayer++;
             if (self->room < 8) {
-                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SMP ', upperModel), &rec);
+                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('SMP ', upperModel), &rec);
             }
             rec.mLayer--;
         } else {
             lowerModel = rodata->house3;
             if (self->room < 8) {
-                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SMP ', lowerModel), &rec);
+                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('SMP ', lowerModel), &rec);
             }
             rec.mLayer++;
             if (self->room < 8) {
-                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SMP ', rodata->house31), &rec);
+                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('SMP ', rodata->house31), &rec);
             }
             rec.mLayer--;
         }
@@ -1137,8 +1138,8 @@ extern "C" void fn_80296A84(u8* this_) {
                 Actor_PlaySound(self, 0x3000f, 0);
                 vel->zero();
                 char* rng = (char*)lbl_8053AAF8;
-                *(u32*)(rng + 0xb4) = *(u32*)(rng + 0xb4) * 0x19660d + 0x3c6ef35f;
-                u32 bits = (*(u32*)(rng + 0xb4) >> 9) | 0x3f800000;
+                *(u32*)(rng + GAME_RNG_SEED) = *(u32*)(rng + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+                u32 bits = (*(u32*)(rng + GAME_RNG_SEED) >> 9) | 0x3f800000;
                 vel->z = 4.0f + (1.0f - 2.0f * (*(f32*)&bits - 1.0f));
                 for (s32 i = 0; i < 4; i++) {
                     if (GetPlayerRoom(i) == HouseRoom(self)) {
@@ -1282,7 +1283,7 @@ extern "C" void fn_80296A84(u8* this_) {
             pos->z = 0.0f;
             unstampHouseGrid(self);
             s32 dest = HouseRoom(self);
-            fn_802D79E8(GetAreaManager(), dest, 8.0f, 0.0f, 1);
+            AreaManager_ShakeRoom(GetAreaManager(), dest, 8.0f, 0.0f, 1);
             SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 1.0f, 0x263, 0, 0, 0, 0, 1);
             *(s32*)(self + 0x230) = 0;
             *(s32*)(self + 0x234) = 0x3c;
@@ -1511,7 +1512,7 @@ extern "C" void fn_80298C18(char* self) {
         destinationRoom = (*(u32*)(self + 0x90) >> 7) & 0x1f;
         destinationRoom = destinationRoom == 0 ? 0 : destinationRoom + 7;
         roomArrays = GetAreaManager();
-        fn_802D79E8(roomArrays, destinationRoom, lbl_80540688, lbl_80540674, 1);
+        AreaManager_ShakeRoom(roomArrays, destinationRoom, lbl_80540688, lbl_80540674, 1);
         if (house->push.x > lbl_805406F0) {
             house->pos.x += lbl_805406F0;
             house->push.x -= lbl_805406F0;
@@ -1601,7 +1602,7 @@ extern "C" void fn_80298C18(char* self) {
     }
 }
 #pragma opt_common_subs on
-extern "C" void fn_802D79E8(void* mgr, s32 mode, f32 a, f32 b, s32 c);
+extern "C" void AreaManager_ShakeRoom(void* mgr, s32 mode, f32 a, f32 b, s32 c);
 extern "C" void fn_802A20F0(void* mgr, void* v, s32 a, s32 room, s32 c, s32 d);
 extern "C" void fn_802A1050(void* mgr, void* v);
 extern "C" void fn_8030C210(void* obj, void* v);
@@ -1632,7 +1633,7 @@ extern "C" void fn_80298FC4(char* self) {
         destinationRoom = (*(u32*)(self + 0x90) >> 7) & 0x1f;
         destinationRoom = destinationRoom == 0 ? 0 : destinationRoom + 7;
         roomArrays = GetAreaManager();
-        fn_802D79E8(roomArrays, destinationRoom, lbl_80540688, lbl_80540674, 1);
+        AreaManager_ShakeRoom(roomArrays, destinationRoom, lbl_80540688, lbl_80540674, 1);
         if (house->push.x < lbl_805406F4) {
             house->pos.x -= lbl_805406F0;
             house->push.x += lbl_805406F0;
@@ -1741,7 +1742,7 @@ extern "C" void fn_80299374(char* self) {
         house->pushTimer += 1;
         destinationRoom = (*(u32*)(self + 0x90) >> 7) & 0x1f;
         destinationRoom = (destinationRoom == 0) ? 0 : destinationRoom + 7;
-        fn_802D79E8(GetAreaManager(), destinationRoom, lbl_80540688, lbl_80540674, 1);
+        AreaManager_ShakeRoom(GetAreaManager(), destinationRoom, lbl_80540688, lbl_80540674, 1);
 
         if (house->push.y > lbl_805406F0) {
             house->pos.y += lbl_805406F0;
@@ -1848,7 +1849,7 @@ extern "C" void fn_80299720(char* self) {
         house->pushTimer += 1;
         destinationRoom = (*(u32*)(self + 0x90) >> HOUSE_DESTINATION_SHIFT) & HOUSE_DESTINATION_MASK;
         destinationRoom = (destinationRoom == 0) ? 0 : destinationRoom + HOUSE_DESTINATION_ROOM_BIAS;
-        fn_802D79E8(GetAreaManager(), destinationRoom, lbl_80540688, lbl_80540674, 1);
+        AreaManager_ShakeRoom(GetAreaManager(), destinationRoom, lbl_80540688, lbl_80540674, 1);
 
         if (house->push.y < lbl_805406F4) {
             house->pos.y -= lbl_805406F0;
@@ -2589,7 +2590,11 @@ extern "C" void fn_8029B2EC(void* p) {
     *(f32*)((char*)p + 0x84) = -48.0f;
     *(f32*)((char*)p + 0x88) = 48.0f;
     *(f32*)((char*)p + 0x8c) = 48.0f;
+#if defined(VERSION_G4SP01)
+    *(s32*)((char*)p + 0xb8) = 2;
+#else
     *(s32*)((char*)p + 0xb8) = 1;
+#endif
     *(s32*)((char*)p + 0xbc) = 3;
     *(s32*)((char*)p + 0x1a4) = 4;
     *(s32*)((char*)p + 0x108) = 10000;

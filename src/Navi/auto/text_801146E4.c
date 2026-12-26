@@ -7,7 +7,7 @@ extern "C" void fn_801147B8();
 extern "C" void* lbl_802FF210;
 extern "C" int fn_800198DC();
 extern "C" void fn_801146EC();
-extern "C" int fn_80159C40(void*, void*, void*);
+extern "C" int JKRHeap_alloc(void*, void*, void*);
 extern "C" int fn_801146E4() {
     return 1;
 }
@@ -47,7 +47,7 @@ extern "C" int fn_801148BC(void* a, void* b) {
     if (b == 0) {
         return 0;
     }
-    return fn_80159C40(lbl_802FF218, b, a);
+    return JKRHeap_alloc(lbl_802FF218, b, a);
 }
 
 extern "C" int fn_80159CB4(void*, void*);

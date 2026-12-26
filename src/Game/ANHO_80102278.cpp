@@ -1,5 +1,6 @@
 // ANHO_80102278: .text 0x80102278-0x8010307C (actor ANHO)
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #define GAME_ACTOR_USE_SDK_VEC
 #include "JSystem/JGeometry/Vec.h"
@@ -313,7 +314,7 @@ struct AnhoRandom {
         return out.f - lbl_8053C1A8;
     }
 };
-struct AnhoGame { u8 pad[0xb4]; AnhoRandom rnd; };
+struct AnhoGame { u8 pad[GAME_RNG_SEED]; AnhoRandom rnd; };
 class AnhoVBase {
 public:
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();

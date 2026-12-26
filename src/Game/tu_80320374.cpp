@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
@@ -58,6 +59,7 @@ extern "C" s32 Game_CountActivePlayers(void*);
 extern "C" s32 fn_8022F340(s32);
 extern "C" s32 fn_80237810(s32);
 extern "C" s32 fn_802D7948(void*);
+extern "C" void fn_8023EE28(s32 player);
 extern "C" u8 lbl_8047182C[];
 extern "C" void Actor_DrawSprite(void*, void*, s32, void*, s32, f32, f32);
 extern "C" void Actor_SyncSpriteToGba(s32, s32, void*, s32, s32, s32, s32, s32, s32, s32);
@@ -76,8 +78,8 @@ static inline void dropDiagonal320374(JGeometry::TVec3f& velocity, const f32 y, 
 static inline f32 deathRandom320374() {
     char* random = lbl_8053AAF8;
     u32 bits;
-    *(u32*)(random+0xb4)=*(u32*)(random+0xb4)*0x19660d+0x3c6ef35f;
-    bits=(*(u32*)(random+0xb4)>>9)|0x3f800000;
+    *(u32*)(random+GAME_RNG_SEED)=*(u32*)(random+GAME_RNG_SEED)*0x19660d+0x3c6ef35f;
+    bits=(*(u32*)(random+GAME_RNG_SEED)>>9)|0x3f800000;
     return *(f32*)&bits-lbl_80541AEC;
 }
 #pragma opt_lifetimes off
@@ -171,7 +173,15 @@ extern "C" void fn_80320374(char* p) {
             if (fn_802DE814() == 1 || fn_80237810(fn_8022F340(*(s32*)(p + 0x23c))) != 16) kind = 6;
         }
         if (kind == 2) {
-            if (fn_802D7948(GetAreaManager()) != 0 || *(s32*)(p + 4) >= 8) kind = 6;
+            if (fn_802D7948(GetAreaManager()) != 0 || *(s32*)(p + 4) >= 8) {
+#if defined(VERSION_G4SP01)
+                if (H6(p,0x94) == 3) {
+                    detach__5ActorFv(p);
+                    return;
+                }
+#endif
+                kind = 6;
+            }
         }
     }
 
@@ -297,8 +307,8 @@ extern "C" void fn_80320374(char* p) {
 static inline f32 ItemRandom321200() {
     char* rng=lbl_8053AAF8;
     u32 bits;
-    *(u32*)(rng+0xb4)=*(u32*)(rng+0xb4)*0x19660d+0x3c6ef35f;
-    bits=(*(u32*)(rng+0xb4)>>9)|0x3f800000;
+    *(u32*)(rng+GAME_RNG_SEED)=*(u32*)(rng+GAME_RNG_SEED)*0x19660d+0x3c6ef35f;
+    bits=(*(u32*)(rng+GAME_RNG_SEED)>>9)|0x3f800000;
     return *(f32*)&bits-lbl_80541AEC;
 }
 
@@ -483,6 +493,13 @@ extern "C" void fn_80321200(char* p) {
         }
         return;
     }
+#if defined(VERSION_G4SP01)
+    if (H6(p,0x94) == 3 && (fn_802D7948(GetAreaManager()) != 0 || I6(p,4) >= 8)) {
+        fn_8023EE28(I6(p,0x23c));
+        detach__5ActorFv(p);
+        return;
+    }
+#endif
     V6(p,0xc)+=V6(p,0x3c);
     if (I6(p,0x2a8)>0) {
         ApproachClamped(&F6(p,0xc),F6(p,0x2b8),lbl_80541AD8,lbl_80541AEC);
@@ -828,7 +845,11 @@ extern "C" s32 fn_8032221C(char* actor, s32 room, f32* queryPosition) {
         }
         return 0;
     }
-    if (tileKind != 0 && tileKind != 3 && tileKind != 0xe && tileKind != 0xd && tileKind != 0x3b && tileKind != 4 && tileKind != 5 && tileKind != 6 && tileKind != 7 && tileKind != 2 && tileKind != 0x50 && tileKind != 0xc && tileKind != 0x27 && tileKind != 0x28 && tileKind != 0x29 && tileKind != 0x2a && tileKind != 0x2b && tileKind != 0x2c && tileKind != 0x2d && tileKind != 0x2e && tileKind != 0x2f && tileKind != 0x20 && tileKind != 0x39 && tileKind != 0x3a && tileKind != 0x4c && tileKind != 0x4d && tileKind != 0x4e && tileKind != 0x4f) {
+    if (tileKind != 0 && tileKind != 3 && tileKind != 0xe && tileKind != 0xd && tileKind != 0x3b && tileKind != 4 && tileKind != 5 && tileKind != 6 && tileKind != 7 && tileKind != 2 && tileKind != 0x50 && tileKind != 0xc &&
+#if defined(VERSION_G4SP01)
+        tileKind != 0x23 &&
+#endif
+        tileKind != 0x27 && tileKind != 0x28 && tileKind != 0x29 && tileKind != 0x2a && tileKind != 0x2b && tileKind != 0x2c && tileKind != 0x2d && tileKind != 0x2e && tileKind != 0x2f && tileKind != 0x20 && tileKind != 0x39 && tileKind != 0x3a && tileKind != 0x4c && tileKind != 0x4d && tileKind != 0x4e && tileKind != 0x4f) {
         if (getMapTileId(queryPosition, lookupRoom) == 0x3a || getMapTileId(queryPosition, lookupRoom) == 0x3d) {
             *(s32*)(actor + 0x274) = 0;
             return 0;
@@ -870,8 +891,8 @@ extern "C" void Roulette_UpdateSpin(char* p) {
             } else {
                 u32 bits;
                 char* rng = lbl_8053AAF8;
-                *(u32*)(rng + 0xb4) = *(u32*)(rng + 0xb4) * 0x19660d + 0x3c6ef35f;
-                bits = (*(u32*)(rng + 0xb4) >> 9) | 0x3f800000;
+                *(u32*)(rng + GAME_RNG_SEED) = *(u32*)(rng + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+                bits = (*(u32*)(rng + GAME_RNG_SEED) >> 9) | 0x3f800000;
                 *(s32*)(p + 0x24c) = (s32)(lbl_80541B38 * (*(f32*)&bits - lbl_80541AEC)) + 0x28;
                 *(s32*)(p + 0x268) = *(s32*)(p + 0x2b4) - *(s32*)(p + 0x24c) % 7;
                 if (*(s32*)(p + 0x268) < 0) {
@@ -1012,8 +1033,8 @@ extern "C" void fn_80322BC4(char* p) {
         u32 bits;
         char* rng = lbl_8053AAF8;
 
-        *(u32*)(rng + 0xb4) = *(u32*)(rng + 0xb4) * 0x19660d + 0x3c6ef35f;
-        bits = (*(u32*)(rng + 0xb4) >> 9) | 0x3f800000;
+        *(u32*)(rng + GAME_RNG_SEED) = *(u32*)(rng + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+        bits = (*(u32*)(rng + GAME_RNG_SEED) >> 9) | 0x3f800000;
         *(s32*)(p + 0x294) = buf[(s32)((f32)n * (*(f32*)&bits - lbl_80541AEC)) % n];
     }
 
@@ -1039,8 +1060,8 @@ extern "C" void fn_80322BC4(char* p) {
             u32 bits;
             char* rng = lbl_8053AAF8;
 
-            *(u32*)(rng + 0xb4) = *(u32*)(rng + 0xb4) * 0x19660d + 0x3c6ef35f;
-            bits = (*(u32*)(rng + 0xb4) >> 9) | 0x3f800000;
+            *(u32*)(rng + GAME_RNG_SEED) = *(u32*)(rng + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+            bits = (*(u32*)(rng + GAME_RNG_SEED) >> 9) | 0x3f800000;
             if (*(f32*)&bits - lbl_80541AEC >= chance) {
                 *(s32*)(p + 0x298) = 2;
             }
@@ -1104,14 +1125,14 @@ extern "C" void Roulette_StartSpin(char* self) {
     if (*(s32*)(self + 0x284) == 0) {
         u32 bits;
         game = lbl_8053AAF8;
-        *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
-        bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+        *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+        bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
         *(s32*)(self + 0x2b4) = (s32)(lbl_80541B38 * (*(f32*)&bits - lbl_80541AEC)) % 7;
     } else if (*(s32*)(self + 0x284) == 1) {
         u32 bits;
         game = lbl_8053AAF8;
-        *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
-        bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+        *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+        bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
         *(s32*)(self + 0x2b4) = (s32)(lbl_80541B38 * (*(f32*)&bits - lbl_80541AEC)) % 7;
     } else {
         *(s32*)(self + 0x2b4) = *(s32*)(self + 0x284);
@@ -1122,8 +1143,8 @@ extern "C" void Roulette_StartSpin(char* self) {
         *(s32*)(self + 0x260) = 0x14;
     } else {
         u32 bits;
-        *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
-        bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+        *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+        bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
         *(s32*)(self + 0x24c) = (s32)(lbl_80541B38 * (*(f32*)&bits - lbl_80541AEC)) + 0x28;
         *(s32*)(self + 0x268) = *(s32*)(self + 0x2b4) - *(s32*)(self + 0x24c) % 7;
         if (*(s32*)(self + 0x268) < 0) {
@@ -1144,7 +1165,7 @@ extern "C" s32 lbl_80471760[];
 extern "C" s32 sRouletteSlotPrizes[][7];
 extern "C" char* lbl_8053AAF8;
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_802D79E8(void* a, void* b, s32 c, f32 d, f32 e);
+extern "C" void AreaManager_ShakeRoom(void* a, void* b, s32 c, f32 d, f32 e);
 extern "C" u8 fn_801F2B7C(void* p, s32 a, s32 b, s32 c);
 extern "C" void fn_80236074(s32 a, s32 b, s32 c);
 extern "C" s32 SpawnParticleEffect(u32 id, void* p, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
@@ -1156,7 +1177,7 @@ extern "C" void fn_803232B8(char* p) {
     *(f32*)(p + 0x64) = lbl_80541B50;
     *(f32*)(p + 0x68) = lbl_80541B20;
     *(f32*)(p + 0x6c) = lbl_80541B20;
-    fn_802D79E8(GetAreaManager(), *(void**)(p + 4), 0, lbl_80541B54, lbl_80541AE0);
+    AreaManager_ShakeRoom(GetAreaManager(), *(void**)(p + 4), 0, lbl_80541B54, lbl_80541AE0);
     s32 flags;
     if (*(u8*)(lbl_8053AAF8 + 0x7f) == 0) {
         flags = fn_801F2B7C(p, 2, -1, 1);

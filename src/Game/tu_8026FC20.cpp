@@ -5,6 +5,7 @@
 #include "Game/Actor.h"
 #include "Game/PlayerForcedMovement.h"
 #include "Game/PlayerGallop.h"
+#include "Game/RegionalOffsets.h"
 extern "C" const f32 lbl_805402D4;
 extern "C" const f32 lbl_8054028C;
 extern "C" const f32 lbl_80540298;
@@ -145,7 +146,7 @@ inline void stopEmitter(char* p, s32 off) {
 
 inline void resetC74(char* p) {
     S32(p, 0xc74) = 0;
-    ((s16*)(lbl_80529DEC + 0x1f4))[S32(p, 0x4)] = 0;
+    ((s16*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x1f4)))[S32(p, 0x4)] = 0;
 }
 
 inline bool isDying(char* p) {
@@ -874,7 +875,8 @@ bool Player_TakeHit(char* p_, s32 id, s32 n_, Vec2f* pt, s32 action) {
             fn_8024E500(p);
         }
     }
-    if (action == 0x1b && U8(lbl_8053AAF8, 0x7f) != 0 && S32(lbl_80529DEC, 0x118) == 0 && S32(lbl_80529DEC, 0x11c) == 2) {
+    if (action == 0x1b && U8(lbl_8053AAF8, 0x7f) != 0 && S32(lbl_80529DEC, SHARED_STAGE) == 0 &&
+        S32(lbl_80529DEC, SHARED_STAGE_PART) == 2) {
         return false;
     }
     if (action != 0x11 && !(action == 0x12 || action == 0x13)) {
@@ -894,7 +896,11 @@ bool Player_TakeHit(char* p_, s32 id, s32 n_, Vec2f* pt, s32 action) {
     }
     S32(p, 0x11e4) = action;
     if (action == 0x12) {
+#if defined(VERSION_G4SJ01)
+        U8(p, 0x498) = 1;
+#else
         U8(p, 0x499) = 1;
+#endif
     }
     if (action == 0x12 || action == 0x13) {
         S32(p, 0xbfc) = 0;
@@ -1247,9 +1253,7 @@ bool fn_802728AC(char* p, const f32* box, s32 room, s32 id) {
     return 1;
 }
 #pragma push
-#pragma opt_lifetimes on
-#pragma opt_propagation off
-#pragma opt_strength_reduction off
+#pragma optimization_level 3
 bool fn_802729F0(char* p, s32 id) {
     for (int i = 0; i < 80; i++) {
         if (S32(p, 0xef0) >= 0 && S32(p, 0xef0) == id) {
@@ -1516,66 +1520,70 @@ hit:
     }
     return r;
 }
-bool fn_80272224(char* p, const f32* box, s32 room, s32 dir, u8 fx, u8 snd) {
-    if (!fn_802413F0(p)) {
+// Tests whether `box` (in room `room`, coming from direction `attackDir`) overlaps the player's
+// box at +0x5ec while the player stands on the ground facing it. On a hit it optionally spawns the
+// spark effects and plays the sound (only once per cooldown) and restarts the 5-frame cooldown.
+bool fn_80272224(char* player, const f32* box, s32 room, s32 attackDir, u8 spawnEffect, u8 playSound) {
+    if (!fn_802413F0(player)) {
         return 0;
     }
-    if (room != S32(p, 0x3b4)) {
+    if (room != S32(player, 0x3b4)) {
         return 0;
     }
-    if (F32(p, 0x10) > 0.0f) {
+    if (F32(player, 0x10) > 0.0f) {
         return 0;
     }
-    if (U8(p, 0xb98) == 0) {
+    if (U8(player, 0xb98) == 0) {
         return 0;
     }
-    if (Player_IsLinked(p) && Player_GetFormation(p) == 5) {
+    if (Player_IsLinked(player) && Player_GetFormation(player) == 5) {
         return 0;
     }
-    if (fn_80241200(p)) {
+    if (fn_80241200(player)) {
         return 0;
     }
-    if (dir < 0) {
+    if (attackDir < 0) {
         return 0;
     }
-    if (S32(p, 0x3ec) >= 0 && dir >= 0) {
-        switch (S32(p, 0x3ec)) {
+    // Only hits coming from the direction the player faces count.
+    if (S32(player, 0x3ec) >= 0 && attackDir >= 0) {
+        switch (S32(player, 0x3ec)) {
         case 0:
-            if (dir != 1) return 0;
+            if (attackDir != 1) return 0;
             break;
         case 1:
-            if (dir != 0) return 0;
+            if (attackDir != 0) return 0;
             break;
         case 2:
-            if (dir != 3) return 0;
+            if (attackDir != 3) return 0;
             break;
         case 3:
-            if (dir != 2) return 0;
+            if (attackDir != 2) return 0;
             break;
         }
     }
-    JGeometry::TBox2<f32>* pb = (JGeometry::TBox2<f32>*)(p + 0x5ec);
-    JGeometry::TBox2<f32> b(*pb);
-    const JGeometry::TBox2<f32>* o = (const JGeometry::TBox2<f32>*)box;
-    b.i.setMax(o->i);
-    b.f.setMin(o->f);
+    JGeometry::TBox2<f32>* playerBox = (JGeometry::TBox2<f32>*)(player + 0x5ec);
+    JGeometry::TBox2<f32> overlap(*playerBox);
+    const JGeometry::TBox2<f32>* other = (const JGeometry::TBox2<f32>*)box;
+    overlap.i.setMax(other->i);
+    overlap.f.setMin(other->f);
     bool hit = 0;
-    if (b.f.x >= b.i.x && b.f.y >= b.i.y) {
+    if (overlap.f.x >= overlap.i.x && overlap.f.y >= overlap.i.y) {
         hit = 1;
     }
     if (hit) {
-        if (fx == 1 && S32(p, 0x3f4) <= 0) {
-            JGeometry::TVec3<f32> v;
-            v.x = 0.5f * (pb->i.x - pb->f.x) + pb->f.x;
-            v.y = 0.5f * (pb->i.y - pb->f.y) + pb->f.y;
-            v.z = F32(p, 0x10);
-            SpawnParticleEffect(PTR(p, 0x3b4), &v, 0x117, 1, 1, 0, NULL, 1, 1.0f);
-            SpawnParticleEffect(PTR(p, 0x3b4), &v, 0x118, 1, 1, 0, NULL, 1, 1.0f);
+        if (spawnEffect == 1 && S32(player, 0x3f4) <= 0) {
+            JGeometry::TVec3<f32> center;
+            center.x = 0.5f * (playerBox->i.x - playerBox->f.x) + playerBox->f.x;
+            center.y = 0.5f * (playerBox->i.y - playerBox->f.y) + playerBox->f.y;
+            center.z = F32(player, 0x10);
+            SpawnParticleEffect(PTR(player, 0x3b4), &center, 0x117, 1, 1, 0, NULL, 1, 1.0f);
+            SpawnParticleEffect(PTR(player, 0x3b4), &center, 0x118, 1, 1, 0, NULL, 1, 1.0f);
         }
-        if (snd == 1 && S32(p, 0x3f4) <= 0) {
-            PlayPlayerSound(p, 0x20003);
+        if (playSound == 1 && S32(player, 0x3f4) <= 0) {
+            PlayPlayerSound(player, 0x20003);
         }
-        S32(p, 0x3f4) = 5;
+        S32(player, 0x3f4) = 5;
         return 1;
     }
     return 0;
@@ -2621,7 +2629,7 @@ void fn_80277F98(char* p) {
         } else {
             u8 t = U8(p, 0x3fa);
             if (t == 0) {
-                if (fn_80246D1C(p, 0x100) != NULL && S32(lbl_8053AAF8, 0x4c) == 7 && U8(lbl_80529DEC, 0x240) == 0) {
+                if (fn_80246D1C(p, 0x100) != NULL && S32(lbl_8053AAF8, 0x4c) == 7 && U8(lbl_80529DEC, SHARED_FLAG_OFFSET(0x240)) == 0) {
                     U8(p, 0x3fa) = 0x18;
                     PlayPlayerSound(p, 0x20032);
                 }
@@ -2655,9 +2663,9 @@ void fn_80277F98(char* p) {
         if (U8(p, 0xcfc) == 0) {
             U8(p, 0xcfc) = 1;
             if (fn_80239D38()) {
-                if (U8(lbl_80529DEC, 0x253) == 0) {
-                    S32(lbl_80529DEC, 0x1ac) = S32(gSoundMgr, 0x58);
-                    U8(lbl_80529DEC, 0x253) = 1;
+                if (U8(lbl_80529DEC, SHARED_FLAG_OFFSET(0x253)) == 0) {
+                    S32(lbl_80529DEC, SHARED_STATE_OFFSET(0x1ac)) = S32(gSoundMgr, 0x58);
+                    U8(lbl_80529DEC, SHARED_FLAG_OFFSET(0x253)) = 1;
                 }
                 if (PTR(gSoundMgr, 0x58) != NULL) {
                     Sound_StopBgm(gSoundMgr, 0x14);
@@ -2763,7 +2771,7 @@ void fn_80277F98(char* p) {
             } else {
                 S32(p, 0xd08) = -1;
             }
-        } else if (U8(p, 0xcfc) == 1 && U8(lbl_80529DEC, 0x240) == 0 && S32(lbl_8053AAF8, 0x4c) != 0xb) {
+        } else if (U8(p, 0xcfc) == 1 && U8(lbl_80529DEC, SHARED_FLAG_OFFSET(0x240)) == 0 && S32(lbl_8053AAF8, 0x4c) != 0xb) {
             if (S32(p, 0xd0c) <= 0 &&
                 (Player_IsButtonHeld(p, 0x100) != NULL || Player_IsButtonHeld(p, 0x200) != NULL || Player_IsButtonHeld(p, 0x20) != NULL)) {
                 f32 box[4];
@@ -4008,7 +4016,9 @@ void fn_8027C6C4(char* player) {
     fn_80276E5C(player);
     fn_802685D4(player);
 }
+#if !defined(VERSION_G4SJ01)
 extern "C" u8 fn_80234B24(s32);
+#endif
 inline bool anyBtn(char* p) {
     u8* s = (u8*)PTR(p, 0xbf0);
     for (s32 i = 0; i < 8; i++) {
@@ -4051,7 +4061,11 @@ void fn_802791B0(char* player) {
                     }
                 }
             }
+#if defined(VERSION_G4SJ01)
+            if (insideRoom) {
+#else
             if (insideRoom && (!Player_IsLinked(player) || Player_GetFormation(player) == 4 || fn_80234B24(Player_GetLinkTargetIndex(player)))) {
+#endif
                 goto updateAnimation;
             }
         }
@@ -4208,7 +4222,7 @@ void fn_80279824(char* player) {
 }
 extern "C" {
 u8 fn_8024B24C(char*);
-void fn_802D79E8(void* mgr, s32 a, s32 b, f32 x, f32 y);
+void AreaManager_ShakeRoom(void* mgr, s32 a, s32 b, f32 x, f32 y);
 void fn_80134DE4(void* game, s32 a, s32 b);
 void fn_802F601C(void*, void*, s32, s32, f32, f32);
 extern const JGeometry::TVec3<f32> lbl_8046BB78[];
@@ -4272,7 +4286,7 @@ void fn_8027CC90(char* p) {
             } else {
                 U8(p, 0x458) = 1;
                 S32(p, 0xbf4) = 10;
-                fn_802D79E8(GetAreaManager(), S32(p, 0x3b4), 0, 4.0f, 0.0f);
+                AreaManager_ShakeRoom(GetAreaManager(), S32(p, 0x3b4), 0, 4.0f, 0.0f);
                 fn_80134DE4(lbl_8053AAF8, 1, 0);
                 void* pp = p + 8;
                 if (S32(p, 0x3b4) < 8) {
@@ -4490,9 +4504,9 @@ void fn_8027A1E0(char* p) {
                 U8(p, 0x3fb) = 0;
                 PlayPlayerSound(p, 0x20010);
                 if (0.0f != F32(p, 0x348)) {
-                    fn_802D79E8(GetAreaManager(), S32(p, 0x3b4), 0, 4.0f, 0.0f);
+                    AreaManager_ShakeRoom(GetAreaManager(), S32(p, 0x3b4), 0, 4.0f, 0.0f);
                 } else {
-                    fn_802D79E8(GetAreaManager(), S32(p, 0x3b4), 0, 0.0f, 4.0f);
+                    AreaManager_ShakeRoom(GetAreaManager(), S32(p, 0x3b4), 0, 0.0f, 4.0f);
                 }
                 switch (S32(p, 0x3dc)) {
                 case 0:
@@ -4540,19 +4554,19 @@ void fn_8027A1E0(char* p) {
     }
 }
 extern "C" {
-u8 fn_802265DC(const JGeometry::TVec3<f32>&, void*, s32);
+u8 Tile_IsBlockedAt(const JGeometry::TVec3<f32>&, void*, s32);
 f32 fn_8022C82C(s32);
 extern const JGeometry::TVec3<f32> lbl_8046BBD8[];
 }
 inline bool wallAt(char* p, f32 x, f32 y) {
     void* obj = PTR(p, 0x3b4);
-    return fn_802265DC(JGeometry::TVec3<f32>(x, y, F32(p, 0x11bc)), obj, 1);
+    return Tile_IsBlockedAt(JGeometry::TVec3<f32>(x, y, F32(p, 0x11bc)), obj, 1);
 }
 inline bool wallAtX(char* p, f32 x) {
     void* obj = PTR(p, 0x3b4);
     f32 z = F32(p, 0x11bc);
     f32 y = F32(p, 0x11b8);
-    return fn_802265DC(JGeometry::TVec3<f32>(x, y, z), obj, 1);
+    return Tile_IsBlockedAt(JGeometry::TVec3<f32>(x, y, z), obj, 1);
 }
 inline void addPos(char* p, const JGeometry::TVec3<f32>& a) {
     JGeometry::TVec3<f32> v;

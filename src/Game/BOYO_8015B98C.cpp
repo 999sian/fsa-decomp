@@ -190,7 +190,7 @@ static inline bool isPlayerInRoom(s32 player, s32 room) {
     return playerRoom == room;
 }
 extern "C" void fn_80239914(f32* box, s32 room, s32 p);
-extern "C" s32 fn_8022CAF8(s32);
+extern "C" s32 GetPlayerFormation(s32);
 extern "C" bool fn_8022F478(s32);
 extern "C" bool fn_8023B0F4(s32, f32*, s32, s32, f32);
 extern "C" s32 Actor_FindOverlappingPlayer(void*, s32, s32, s32, s32);
@@ -287,7 +287,7 @@ extern "C" void fn_8015BC7C(char* this_) {
     for (s32 k = 0; k < 4; k++) {
         if (idx[k] >= 0) {
             ok = false;
-            if (fn_8022CAF8(idx[k]) != 4 && fn_8022CAF8(idx[k]) != 5) {
+            if (GetPlayerFormation(idx[k]) != 4 && GetPlayerFormation(idx[k]) != 5) {
                 ok = true;
             } else if (!fn_8022F478(idx[k])) {
                 ok = true;

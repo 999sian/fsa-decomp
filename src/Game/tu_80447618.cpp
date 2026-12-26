@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 struct fn_80447190_Obj {
     virtual void Release(int);
@@ -69,7 +70,7 @@ struct TagEntry {
     u64 tag1;
 };
 struct ArcHolder {
-    u8 pad[0x10];
+    u8 pad[SHARED_SCENE_ARCHIVE];
     JKRArchive* arc;
 };
 extern "C" {

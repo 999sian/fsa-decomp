@@ -44,9 +44,9 @@ extern "C" u8 fn_802353AC(s32 h);
 extern "C" u8 fn_80233DA4(s32 h);
 extern "C" u8 fn_80233EDC(s32 h);
 extern "C" u8 fn_80234E30(s32 h);
-extern "C" s32 fn_80248970(char* p);
+extern "C" s32 Player_GetGroupMemberCount(char* p);
 extern "C" void* fn_80309D6C(void* p, s32 a, s32 n);
-extern "C" void fn_80248004(char* p, s32 a, s32 b);
+extern "C" void Player_SetFormation(char* p, s32 a, s32 b);
 extern "C" u8 fn_80234134(void);
 extern "C" u8 fn_8022BC38(s32 a, s32 b, void* c);
 extern "C" void fn_80230FD0(s32 h, void* s);
@@ -304,19 +304,23 @@ extern "C" void fn_80286B74(char* p) {
     }
 }
 
-extern "C" void fn_80286E10(u8* p) {
-    s32 h29;
-    s32 h28;
-    s32 start;
-    s32 h;
-    if (*(s32*)(p + 0x1220) > 0) {
+// Per-frame check of the X button (0x400) for switching the controlled member: when nothing
+// blocks it (busy, linked, carried, airborne, in an action...) and the group has 2+ members,
+// in formation 4 it hands control to the next member that can stand at the current leader's
+// spot; in any other formation it switches the group to formation 4.
+extern "C" void Player_CheckLeaderSwitch(u8* player) {
+    s32 next;
+    s32 leader;
+    s32 startIndex;
+    s32 target;
+    if (*(s32*)(player + 0x1220) > 0) {
         return;
     }
-    if (p[0x1216] == 1) {
+    if (player[0x1216] == 1) {
         return;
     }
     for (s32 i = 0; i < 4; i++) {
-        if (isSamePlayerGroup(*(s32*)(p + 0x4), i)) {
+        if (isSamePlayerGroup(*(s32*)(player + 0x4), i)) {
             if (fn_80236B50(i)) {
                 return;
             }
@@ -325,85 +329,86 @@ extern "C" void fn_80286E10(u8* p) {
             }
         }
     }
-    if (Player_IsLinked((char*)p)) {
+    if (Player_IsLinked((char*)player)) {
         return;
     }
-    h = *(s32*)(p + 0x4);
-    if (Player_GetFormation((char*)p) == 4) {
-        h = fn_8022EA0C(*(s32*)(p + 0x4));
+    target = *(s32*)(player + 0x4);
+    if (Player_GetFormation((char*)player) == 4) {
+        target = fn_8022EA0C(*(s32*)(player + 0x4));
     }
-    if (fn_80230188(h)) {
+    if (fn_80230188(target)) {
         return;
     }
-    if (!(*(f32*)((u8*)GetPlayerPosition(h) + 0x8) <= lbl_80540410)) {
+    if (!(*(f32*)((u8*)GetPlayerPosition(target) + 0x8) <= lbl_80540410)) { /* on the ground */
         return;
     }
-    if (Player_IsBeingCarried(h)) {
+    if (Player_IsBeingCarried(target)) {
         return;
     }
-    if (fn_80234ECC(h)) {
+    if (fn_80234ECC(target)) {
         return;
     }
-    if (fn_80235274(h)) {
+    if (fn_80235274(target)) {
         return;
     }
-    if (fn_80234CF8(h)) {
+    if (fn_80234CF8(target)) {
         return;
     }
-    if (fn_80234C5C(h)) {
+    if (fn_80234C5C(target)) {
         return;
     }
-    if (fn_80235744(h)) {
+    if (fn_80235744(target)) {
         return;
     }
-    if (fn_802353AC(h)) {
+    if (fn_802353AC(target)) {
         return;
     }
-    if (fn_80233DA4(h)) {
+    if (fn_80233DA4(target)) {
         return;
     }
-    if (fn_80233EDC(h)) {
+    if (fn_80233EDC(target)) {
         return;
     }
-    if (fn_80234E30(h)) {
+    if (fn_80234E30(target)) {
         return;
     }
-    if (fn_80248970((char*)p) < 2) {
+    if (Player_GetGroupMemberCount((char*)player) < 2) {
         return;
     }
-    if (p[0x121e] != 0) {
+    if (player[0x121e] != 0) {
         return;
     }
-    if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(*(s32*)(p + 0x11ec)), 0x400) == 0) {
+    if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(*(s32*)(player + 0x11ec)), 0x400) == 0) {
         return;
     }
-    if (Player_GetFormation((char*)p) == 4) {
-        start = *(s32*)(p + 0x1224);
-        h28 = fn_8022EA0C(*(s32*)(p + 0x4));
+    if (Player_GetFormation((char*)player) == 4) {
+        /* 0x1224: index of the controlled member within the group */
+        startIndex = *(s32*)(player + 0x1224);
+        leader = fn_8022EA0C(*(s32*)(player + 0x4));
         do {
-            *(s32*)(p + 0x1224) = *(s32*)(p + 0x1224) + 1;
-            if (*(s32*)(p + 0x1224) >= fn_80248970((char*)p)) {
-                *(s32*)(p + 0x1224) = 0;
+            *(s32*)(player + 0x1224) = *(s32*)(player + 0x1224) + 1;
+            if (*(s32*)(player + 0x1224) >= Player_GetGroupMemberCount((char*)player)) {
+                *(s32*)(player + 0x1224) = 0;
             }
-            h29 = fn_8022EA0C(*(s32*)(p + 0x4));
-            if (fn_80234134() || Player_IsBeingCarried(h29)) {
+            next = fn_8022EA0C(*(s32*)(player + 0x4));
+            if (fn_80234134() || Player_IsBeingCarried(next)) {
                 continue;
             }
-            if (fn_8022BC38(h29, GetPlayerRoom((void*)h28), GetPlayerPosition(h28))) {
+            if (fn_8022BC38(next, GetPlayerRoom((void*)leader), GetPlayerPosition(leader))) {
                 break;
             }
-        } while (start != *(s32*)(p + 0x1224));
-        if (start == *(s32*)(p + 0x1224)) {
+        } while (startIndex != *(s32*)(player + 0x1224));
+        if (startIndex == *(s32*)(player + 0x1224)) {
             return;
         }
-        fn_80230FD0(h29, (void*)0x10010);
-        if (fn_8023ED8C(h28)) {
-            fn_8023ECF0(h28);
+        fn_80230FD0(next, (void*)0x10010);
+        if (fn_8023ED8C(leader)) {
+            fn_8023ECF0(leader);
             fn_8023105C();
-            fn_802310F8(h28);
+            fn_802310F8(leader);
         }
     } else {
-        fn_80248004((char*)p, 4, 1);
+        Player_SetFormation((char*)player, 4, 1);
     }
 }
 
@@ -444,7 +449,7 @@ void fn_80284328(char*); void fn_8025D7E4(char*); void fn_8025B218(char*); void 
 void fn_8025A9C0(char*); void fn_8025A04C(char*); void fn_80259660(char*); void fn_80258BA8(char*);
 void fn_80258880(char*); void fn_80283CEC(char*); void fn_80283848(char*); void fn_80282E6C(char*);
 void fn_80282A24(char*); void fn_8028286C(char*); void fn_80282094(char*); void fn_80281D50(char*);
-void fn_80281760(char*); void fn_802810E4(char*);
+void Player_StartFire(char*); void fn_802810E4(char*);
 // state update handlers
 void fn_802859C4(char*); void fn_802857F0(char*); void fn_80285690(char*); void Player_UpdateFollow(char*);
 void fn_8027D5F0(char*); void fn_8027CC90(char*); void fn_8027CB44(char*); void fn_8027C6C4(char*);
@@ -495,7 +500,7 @@ void HitPlayerGroup(s32 h, s32 a, void* pos, s32 b);
 s32 fn_8024189C(char* p);
 u8 fn_80241380(char* p);
 u8 fn_802431B8(char* p);
-u8 fn_802265DC(char* pos, s32 room, s32 a);
+u8 Tile_IsBlockedAt(char* pos, s32 room, s32 a);
 void fn_8029E508(void* map, void* pos, s32 h, s32 room);
 u8 fn_80246464(char* p);
 u8 fn_8025F590(char* p);
@@ -835,7 +840,7 @@ extern "C" void fn_802870C8(char* p) {
                 case 77: fn_8028286C(p); break;
                 case 78: fn_80282094(p); break;
                 case 79: fn_80281D50(p); break;
-                case 80: fn_80281760(p); break;
+                case 80: Player_StartFire(p); break;
                 case 81: fn_802810E4(p); break;
                 }
             }
@@ -992,7 +997,7 @@ extern "C" void fn_802870C8(char* p) {
     *(u8*)(p + 0x3c0) = 0;
     {
         u32 kind = getMapCellType(p + 0xd1c, *(s32*)(p + 0x3b4));
-        if (fn_802265DC(p + 0xd1c, *(s32*)(p + 0x3b4), 1) || (u16)kind == 3 || (u16)kind == 0xe) {
+        if (Tile_IsBlockedAt(p + 0xd1c, *(s32*)(p + 0x3b4), 1) || (u16)kind == 3 || (u16)kind == 0xe) {
             if (*(s32*)(p + 0x3b4) < 8) {
                 ((JGeometry::TVec3f*)(p + 0xd1c))->set(*(JGeometry::TVec3f*)(p + 0x2c4));
             } else {
@@ -1018,7 +1023,7 @@ extern "C" void fn_802870C8(char* p) {
         *(u8*)(p + 0xcad) = 0;
         *(u8*)(p + 0x403) = 0;
     }
-    fn_80286E10((u8*)p);
+    Player_CheckLeaderSwitch((u8*)p);
     if (*(u8*)(p + 0x1215) == 1) {
         if (*(s32*)(p + 0x1240) != 3) {
             Player_RequestState(p, 3);

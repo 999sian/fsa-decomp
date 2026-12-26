@@ -1,4 +1,4 @@
-#include "types.h"
+#include "Navi/m_Do_hostIO.h"
 struct VObj_800A1A64 {
     virtual void v0();
     virtual void v1();
@@ -54,6 +54,43 @@ extern f32 lbl_80300E40;
 extern "C" u8 fn_8017FCEC(void* self);
 extern "C" s32 fn_8017FC54(void* self);
 extern "C" void fn_80180144(void* self, f32* p);
+extern char lbl_802FD400[4], lbl_802FD404[4];
+extern void* lbl_802FEC9C;
+extern "C" void* fn_8015A90C(u32);
+extern "C" void* fn_80178E80(void*);
+extern "C" void* fn_8011FD10();
+extern "C" void fn_8011FD18(void*, char*, int, char*, ...);
+extern "C" void fn_80007AB8(char*, int, char*, ...);
+extern "C" void fn_80179030(void*, char*, u32, void*);
+extern "C" void fn_800C9D8C(u8*);
+extern "C" void fn_800CA3EC(u8*);
+extern "C" void fn_800C9C64(u8* self) {
+    static char name[] = "\x83\x47\x83\x89\x81\x5b\x89\xe6\x96\xca";
+    static char file[] = "d_fileError.cpp";
+    static char check[] = "mErr.screen != 0";
+    static char layout[] = "error.blo";
+    Unk802C56B4* hio = &lbl_802C56B4;
+    if (hio->unk4 < 0) {
+        hio->unk4 = fn_800126C8(&g_mDoHIO_root.subRoot, name, hio);
+    }
+    lbl_802C56B4.unk8++;
+    *(void**)(self + 4) = lbl_802FEC9C;
+    void* screen = fn_8015A90C(0x118);
+    if (screen) screen = fn_80178E80(screen);
+    *(void**)(self + 0xc) = screen;
+    if (!*(void**)(self + 0xc)) {
+        fn_8011FD18(fn_8011FD10(), file, 0x83, lbl_802FD400, check);
+        fn_80007AB8(file, 0x83, lbl_802FD404);
+    }
+    fn_80179030(*(void**)(self + 0xc), layout, 0x100000, *(void**)(self + 4));
+    fn_800C9D8C(self);
+    fn_800CA3EC(self);
+    self[0x15f] = 0;
+    self[0x15e] = lbl_802C56B4.unk24;
+    self[0x159] = 0;
+    self[0x160] = 0;
+}
+
 extern "C" void fn_800CA30C(void* param_1, void* self, f32 a, f32 b, f32 c, f32 d) {
     f32 buf[8];
     if (fn_8017FC54(self) & 2) {
@@ -103,9 +140,31 @@ extern "C" void fn_800CAB58(NaviState_800CAB58* p) {
 
 extern "C" void fn_800CAB90(void) {}
 
+extern "C" void fn_8002F544(s32);
+extern "C" void fn_800CAB94(u8* p) {
+    s32 second;
+    s32 first = fn_800CB450(p, *(s16*)(p + 0x15a), lbl_802C56B4.unk10, 0, 0, lbl_802C56B4.unkC, 40.0f);
+    if (first == 1) {
+        second = fn_800CB450(p, *(s16*)(p + 0x15a) - lbl_802C56B4.unk10, lbl_802C56B4.unk10, 4, 2, lbl_80300E40, lbl_80300E30);
+    }
+    (*(s16*)(p + 0x15a))++;
+    if (first == 1 && second == 1) {
+        *(s16*)(p + 0x15a) = 0;
+        if (p[0x15c]) {
+            p[0x160] = 0;
+        } else if (p[0x15d]) {
+            (*(u8**)(p + 0x134))[0xb0] = 1;
+            p[0x160] = 4;
+        } else {
+            p[0x160] = 3;
+        }
+        if (*(s32*)(p + 0x164) != -1) {
+            fn_8002F544(*(s32*)(p + 0x164));
+        }
+    }
+}
+
 extern Unk802C56B4 lbl_802C56B4;
-extern u8 lbl_8029FDB4[];
-extern "C" void fn_800127A0(void*, s8 = 0);
 extern "C" s32 fn_800CB450(void*, s16, u8, s32, s32, f32, f32);
 extern "C" void fn_8002F198(void);
 extern "C" void fn_800CACA4(u8* p) {
@@ -123,6 +182,33 @@ extern "C" void fn_800CACA4(u8* p) {
     }
 }
 
+extern u8 lbl_802BB0FC[];
+extern u8 g_naviPads[];
+extern "C" void fn_8002F458(int, int);
+extern "C" void dFileError_inputWait(u8 *self)
+{
+  u16 pressed = 0;
+  if (self[0x15f] && self[0x15e])
+  {
+    --self[0x15e];
+  }
+  for (int i = 0; i < 4; ++i)
+  {
+    u8 channel = i;
+    if ((1 << channel) & lbl_802BB0FC[0xec])
+    {
+      u8 *pad = (i * 0x50) + g_naviPads;
+      pressed |= ((pad[0x33] >> 4) & 1) | ((pad[0x32] & 1) | (((u32) pad[0x33]) >> 7));
+    }
+  }
+
+  if (pressed || (!self[0x15e]))
+  {
+    fn_8002F458(0xad, 0);
+    self[0x160] = 2;
+  }
+}
+
 extern "C" void fn_80060794(void*, void*, void*, void*);
 extern "C" void fn_800CB64C(u8* p) {
     char* base = lbl_802B7CA0 + 0x1424;
@@ -138,7 +224,7 @@ extern "C" void fn_800CB688(u8* p) {
     s8 idx = lbl_802C56B4.unk4;
     if (idx >= 0) {
         if (--lbl_802C56B4.unk8 == 0) {
-            fn_800127A0(lbl_8029FDB4 + 4, idx);
+            mDoHIO_deleteChild(&g_mDoHIO_root.subRoot, idx);
             lbl_802C56B4.unk4 = -1;
         }
     }

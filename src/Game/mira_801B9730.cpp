@@ -1,5 +1,6 @@
 // Game TU 801B9730-801BA65C (MIRA). Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
 // Only functions that re-verify byte-exact are included; the rest remain asm.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "Game/ItemBase.h"
 extern void* lbl_804A4808[];
@@ -174,7 +175,7 @@ extern const f32 lbl_8053EB8C;
 extern const f32 lbl_8053EB90;
 
 static inline s32 mira_rndPick(s32 a, s32 b) {
-    if (((MiraRandom*)(lbl_8053AAF8 + 0xb4))->get_ufloat_1() < lbl_8053EB8C) {
+    if (((MiraRandom*)(lbl_8053AAF8 + GAME_RNG_SEED))->get_ufloat_1() < lbl_8053EB8C) {
         return a;
     }
     return b;

@@ -211,6 +211,7 @@ static inline void saveResetBlock() {
 #pragma opt_common_subs off
 #pragma opt_lifetimes off
 extern "C" void fn_802B1BE0(s32 param_1, int reset, u32 code, u8 forceMenu) {
+    int i;
     __PADDisableRecalibration(0);
     JUTXfb::getManager()->clearIndex();
     fn_8008D8E4();
@@ -236,7 +237,9 @@ extern "C" void fn_802B1BE0(s32 param_1, int reset, u32 code, u8 forceMenu) {
     }
     LCDisable();
     lbl_80529DEC[0x21b] = 0xa5;
-    saveResetBlock();
+    for (i = 0; i < 32; ++i) {
+        *(u8*)(0x80700000 + i) = lbl_80529DEC[0x216 + i];
+    }
     OSResetSystem(reset, code, forceMenu);
     do {
         VIWaitForRetrace();
@@ -278,14 +281,13 @@ extern "C" u32 fn_802B1DCC(void) {
 #pragma opt_dead_code off
 #pragma opt_lifetimes off
 extern "C" void fn_802B1DE8(u8* p) {
-    int i = 0;
+    int i;
     lbl_80529DEC[0x21f] = 0;
     lbl_80529DEC[0x220] = 0;
     p[4] = 0;
     p[5] = 0;
-    while (i < 32) {
-        *(u8*)(0x80700000 + i) = lbl_80529DEC[0x216 + i];
-        i++;
+    for (i = 0; i < 32; ++i) {
+        ((u8*)0x80700000)[i] = (lbl_80529DEC + 0x216)[i];
     }
 }
 #pragma opt_lifetimes reset

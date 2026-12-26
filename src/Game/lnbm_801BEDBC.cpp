@@ -7,7 +7,7 @@
 extern "C" void* SpawnParticleEffect(u32 id, void* pos, u32 kind, u32 a, s32 b, u32 c, u32 d, u32 e, f32 scale);
 extern "C" void Actor_PlaySound(void* this_, u32 id, u32 c);
 extern "C" u32 getMapCellType(void* p);
-extern "C" u8 fn_802265DC(void* a, void* b, u32 c);
+extern "C" u8 Tile_IsBlockedAt(void* a, void* b, u32 c);
 extern "C" u8* fn_8020D58C(void);
 extern "C" u8 fn_8020D6AC(void* obj, void* a, void* b, u32 c, u32 d);
 extern "C" void ItemBase_Init(void* this_);
@@ -84,7 +84,7 @@ extern "C" BOOL fn_801BEE6C(void* raw, int id, f32* pos) {
     case 3: case 13: case 14: return FALSE;
     }
     result = TRUE;
-    if (!fn_802265DC(b, a, 0)) {
+    if (!Tile_IsBlockedAt(b, a, 0)) {
         room = *(u32*)((u8*)this_ + 0x90);
         u8* mgr = fn_8020D58C();
         if (!fn_8020D6AC(mgr + mgr[1] * 0x784 + 4, a, b, room, 0)) result = FALSE;

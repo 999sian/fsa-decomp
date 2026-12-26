@@ -151,14 +151,15 @@ void __OSDoHotReset(s32 code)
 }
 
 /**
- * @note Address: 0x800F03E0
- * @note Size: 0x2BC
+ * Shuts down, hot-resets or restarts the console: stops audio and the scheduler, runs the
+ * registered reset callbacks, then either hot-resets, reboots into the IPL/DOL, or clears the
+ * low-memory OS globals (shutdown).
  */
 void OSResetSystem(int reset, u32 resetCode, BOOL forceMenu)
 {
 	BOOL rc;
 	BOOL disableRecalibration;
-	u32 unk[3]; // dumb compiler
+	u32 stackPadding[3]; // unused; keeps the original stack frame size
 
 	OSDisableScheduler();
 	__OSStopAudioSystem();

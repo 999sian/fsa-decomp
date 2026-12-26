@@ -753,7 +753,8 @@ extern "C" void fn_801A17B8(void* this_) {
     JGeometry::TVec3<f32> pos2;
 
     pos2.set(*(JGeometry::TVec3<f32>*)&TENN(0xc));
-    ApproachClamped(&TENN(0x33c), 0.0f, 0.3f, 1.0f);
+    f32 limit = lbl_8053E4FC;
+    ApproachClamped(&TENN(0x33c), lbl_8053E4F0, lbl_8053E548, limit);
     ApproachClamped(&TENN(0x324), TENN(0x330), 0.2f, 0.1f);
     ApproachClamped(&TENN(0x328), TENN(0x334), 0.2f, 0.1f);
 
@@ -1206,7 +1207,7 @@ extern "C" void fn_801A17B8(void* this_) {
         TENN(0x248)++;
         TENN(0x248) &= 3;
     }
-    if (TENN(0x238) > 0) TENN(0x238)--;
+    if (TENN(0x238) > 0)  TENN(0x238)--;
     if (TENN(0x23c) > 0) TENN(0x23c)--;
     if (TENN(0x240) > 0) TENN(0x240)--;
     if (TENN(0x244) > 0) TENN(0x244)--;

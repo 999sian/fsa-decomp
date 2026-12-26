@@ -1,5 +1,6 @@
 // Functions imported from EverydaySimpleDev/FSA-Decomp (CC0).
 // TU 80187144-8018A8D8 (FGN2). Remaining functions are not yet decompiled.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "Game/ItemBase.h"
 #include "JSystem/JGeometry/Vec.h"
@@ -230,6 +231,23 @@ struct Fgn2Emitters {
     /* 0x2F4 */ void* glow[4];
     /* 0x304 */ void* trail[4];
 };
+// Deletes one effect and clears the handle that held it.
+static inline void fgn2DeleteEmitter(void** slot) {
+    void* e = *slot;
+    if (e != 0) {
+        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((void* (*)(void))fn_8018A5F0)(), e);
+        *slot = 0;
+    }
+}
+// Deletes the glow and trail effects of every player.
+static inline void fgn2DeleteAllEmitters(char* this_) {
+    s32 i;
+    char* q;
+    for (i = 0, q = this_; i < 4; i++, q += 4) {
+        fgn2DeleteEmitter((void**)(q + 0x2f4));
+        fgn2DeleteEmitter((void**)(q + 0x304));
+    }
+}
 // How long each animation frame lasts, per animation, and the effects of each player's orb.
 f32 fgn2Colors[4][3] = {{0.0f, 255.0f, 0.0f}, {255.0f, 0.0f, 0.0f}, {0.0f, 128.0f, 255.0f}, {200.0f, 0.0f, 200.0f}};
 s32 fgn2HurtFrameTimes[6] = {4, 4, 4, 4, 2, 4};
@@ -246,13 +264,13 @@ extern "C" void fn_80187530(char* this_) {
     f32 tmpbox[4];
     Vec one;
     f32 off[2];
-    f32 z;
     f32 dist;
+    f32 z;
     s32 quad;
     u16 ang;
+    s32 i;
     s32 hit;
     s32 k;
-    s32 i;
     __ct__Q29JGeometry8TVec3_f_Fv(&pos);
     __ct__Q29JGeometry8TVec3_f_Fv(&v54);
     fn_801546F4(box, this_ + 0x60);
@@ -400,7 +418,6 @@ extern "C" void fn_80187530(char* this_) {
         fn_8017EB1C(lbl_8053E014);
         if (*(s32*)(this_ + 0x238) != 0) break;
         i = 1;
-        {
         while (i < 4) {
             s32 h = fn_80154310('FGN2', fn_8015461C(this_), this_ + 0xc, (i << 4) | 1, -1, -1);
             if (h < 0) continue;
@@ -417,7 +434,6 @@ extern "C" void fn_80187530(char* this_) {
                 *(s32*)(o + 0x264) = 1;
             }
             i++;
-        }
         }
         *(s32*)(this_ + 0x23c) = 0;
         if (!lbl_80539FBC) {
@@ -514,7 +530,8 @@ extern "C" void fn_80187530(char* this_) {
         dx = *(f32*)(this_ + 0x2bc) - *(f32*)(this_ + 0xc);
         dy = *(f32*)(this_ + 0x2c0) - *(f32*)(this_ + 0x10);
         if (*(f32*)(this_ + 0x14) >= lbl_8053DFFC) {
-            s32 a = (s16)(fn_8015465C(dx, dy) + (s32)(lbl_8053E044 - lbl_8053E048 * fn_80154744()));
+            s32 a = fn_8015465C(dx, dy) + (s32)(lbl_8053E044 - lbl_8053E048 * fn_80154744());
+            a = (s16)a;
             if (*(s32*)(this_ + 0x250) != 0) a = fn_8015465C(dx, dy);
             if (*(s32*)(this_ + 0x23c) == 0) {
                 f32 r;
@@ -870,7 +887,11 @@ extern "C" void fn_80187530(char* this_) {
             *(s32*)(this_ + 0x230) = 0;
         }
         break;
-    case 29:
+    case 29: {
+        s32 i;
+        void* e;
+        char* q;
+        s32 a2;
         if (*(u32*)(this_ + 0x90) != 11) {
             for (i = 0; i < 4; i++) {
                 if (i != *(u16*)(this_ + 0x94)) {
@@ -896,17 +917,16 @@ extern "C" void fn_80187530(char* this_) {
         if (*(s32*)(this_ + 0x254) > 50 && fn_801F6758(this_ + 0xc, fn_8015461C(this_), lbl_8053DFE4)) {
             hit = 1;
             if (*(u32*)(this_ + 0x90) == 10 && *(u8*)(this_ + 0x2f0) != 0) {
-                s32 a2;
-                for (i = 0; i < 4; i++) {
-                    void* e = ((Fgn2Emitters*)this_)->glow[i];
+                for (i = 0, q = this_; i < 4; i++, q += 4) {
+                    e = *(void**)(q + 0x2f4);
                     if (e != 0) {
                         forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((void* (*)(void))fn_8018A5F0)(), e);
-                        ((Fgn2Emitters*)this_)->glow[i] = 0;
+                        *(void**)(q + 0x2f4) = 0;
                     }
-                    e = ((Fgn2Emitters*)this_)->trail[i];
+                    e = *(void**)(q + 0x304);
                     if (e != 0) {
                         forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((void* (*)(void))fn_8018A5F0)(), e);
-                        ((Fgn2Emitters*)this_)->trail[i] = 0;
+                        *(void**)(q + 0x304) = 0;
                     }
                 }
                 SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, fgn2BurstEffects[*(u16*)(this_ + 0x94)][0], lbl_8053DFF4, 1, 2, 0, 0, 1);
@@ -914,7 +934,7 @@ extern "C" void fn_80187530(char* this_) {
                 a2 = ((u16 (*)(f32, f32))fn_8015465C)(lbl_8053E09C - *(f32*)(this_ + 0xc), lbl_8053E038 - *(f32*)(this_ + 0x10));
                 a2 += 0xd000;
                 fn_801546BC(&v54);
-                for (i = 0; i < 7; i++) {
+                for (i = 0; i < 7; i++, a2 += 0x1000) {
                     s32 h = fn_80154310('FGN2', fn_8015461C(this_), this_ + 0xc, 0xc, -1, -1);
                     if (h >= 0) {
                         Actor_PlaySound(this_, 0x30037, 0);
@@ -978,16 +998,16 @@ extern "C" void fn_80187530(char* this_) {
         }
         if (hit || *(s32*)(this_ + 0x108) == 0) {
             char* o = fn_8015445C(*(s32*)(this_ + 0x274));
-            for (i = 0; i < 4; i++) {
-                void* e = ((Fgn2Emitters*)this_)->glow[i];
+            for (i = 0, q = this_; i < 4; i++, q += 4) {
+                e = *(void**)(q + 0x2f4);
                 if (e != 0) {
                     forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((void* (*)(void))fn_8018A5F0)(), e);
-                    ((Fgn2Emitters*)this_)->glow[i] = 0;
+                    *(void**)(q + 0x2f4) = 0;
                 }
-                e = ((Fgn2Emitters*)this_)->trail[i];
+                e = *(void**)(q + 0x304);
                 if (e != 0) {
                     forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((void* (*)(void))fn_8018A5F0)(), e);
-                    ((Fgn2Emitters*)this_)->trail[i] = 0;
+                    *(void**)(q + 0x304) = 0;
                 }
             }
             if (*(u32*)(this_ + 0x90) == 10) {
@@ -1005,6 +1025,7 @@ extern "C" void fn_80187530(char* this_) {
             fn_8018A598(this_, 0);
         }
         break;
+    }
     case 30:
         *(u16*)(this_ + 0x94) &= 3;
         *(s32*)(this_ + 0x2f4) = SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, fgn2OrbEffects[*(u16*)(this_ + 0x94)][0], lbl_8053E020, 1, 2, 0, 0, 1);
@@ -1110,15 +1131,15 @@ extern "C" void fn_80187530(char* this_) {
             fn_801544C8(o) != 10) {
             return;
         }
-        char* partner = o;
+        Fgn2Emitters* partner = (Fgn2Emitters*)o;
         if (*(s32*)(this_ + 0x230) == 0x12 || *(s32*)(this_ + 0x230) == 0x13) return;
         if (*(u8*)(o + 0x2ef) == 1) {
             f32 lim = lbl_8053E018;
             if (lbl_8053AB78 > 1) lim = lbl_8053E0A4;
-            *(s32*)(partner + 0x238) = 0;
-            *(s32*)(partner + 0x23c) = 0;
+            *(s32*)((char*)partner + 0x238) = 0;
+            *(s32*)((char*)partner + 0x23c) = 0;
             if (*(f32*)(this_ + 0x28c) >= lim) {
-                fn_8018A598(partner, 0);
+                fn_8018A598((char*)partner, 0);
                 if (*(s32*)(this_ + 0x268) >= 0) ((s32*)lbl_804C17A8)[*(s32*)(this_ + 0x268)] = 0;
                 *(s32*)(this_ + 0x268) = -1;
                 s32 left = lbl_8053AB78 - 1;
@@ -1142,8 +1163,8 @@ extern "C" void fn_80187530(char* this_) {
                     *(s32*)(this_ + 0x230) = 0x1c;
                 }
             } else {
-                *(u8*)(partner + 0x2ef) = 0;
-                *(s32*)(partner + 0x254) = 1;
+                *(u8*)((char*)partner + 0x2ef) = 0;
+                *(s32*)((char*)partner + 0x254) = 1;
                 Actor_PlaySound(this_, 0x3002b, 0);
                 *(s32*)(this_ + 0x230) = 13;
             }
@@ -1183,8 +1204,8 @@ extern "C" u16 fn_80189DEC(char* this_) {
     if (fn_80230188(cur) != 0 || fn_80236B50(cur) != 0 || lbl_8053AB78 == 1) {
     retry:
         rng = lbl_8053AAF8;
-        *(u32*)(rng + 0xb4) = *(u32*)(rng + 0xb4) * 0x19660d + 0x3c6ef35f;
-        bits = (*(u32*)(rng + 0xb4) >> 9) | 0x3f800000;
+        *(u32*)(rng + GAME_RNG_SEED) = *(u32*)(rng + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+        bits = (*(u32*)(rng + GAME_RNG_SEED) >> 9) | 0x3f800000;
         cand = (s32)(lbl_8053E050 * (*(f32*)&bits - lbl_8053DFF4));
         for (i = 0; i < 4; i++) {
             if (cand != cur && Player_IsEnabled(cand) != 0) {

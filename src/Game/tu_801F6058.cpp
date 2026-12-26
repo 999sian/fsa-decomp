@@ -1,5 +1,6 @@
 // TU 0x801f6058-0x801f68e0.
 // Function bodies from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
+#include "Game/RegionalOffsets.h"
 #include "Game/esd/types.h"
 
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 owner, void* pos, u32 param, s32 a, s32 b);
@@ -118,7 +119,7 @@ class JKRHeap;
 void* operator new[](unsigned long size, JKRHeap* heap, int align);
 extern const char lbl_8046A048[];
 
-#define TBL_RES (*(TblResMgr**)((char*)lbl_8053AAF8 + 0xa4))
+#define TBL_RES (*(TblResMgr**)((char*)lbl_8053AAF8 + GAME_UI_ARCHIVE))
 #define READ4(p) ((u8)(p)[1] << 16 | (u8)(p)[0] << 24 | (u8)(p)[2] << 8 | (u8)(p)[3])
 
 extern "C" void fn_801F62AC(Tbl* this_, JKRHeap* heap) {

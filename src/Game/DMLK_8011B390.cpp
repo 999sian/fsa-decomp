@@ -1,5 +1,6 @@
 #include "types.h"
 #include "Game/SinitPoolChain.h"
+#include "Game/RegionalOffsets.h"
 #define Vec SDKVec
 #include "JSystem/JGeometry/Vec.h"
 #undef Vec
@@ -67,23 +68,12 @@ struct DMLKResMgr {
     virtual void* getRes(s32 type, char* name);
 };
 
+extern "C" s32 fn_8011BDAC(u8* self) {
 #if defined(VERSION_G4SP01)
-extern "C" s32 fn_8011BDAC(u8* self) {
-    switch (*(s32*)(self + 0x238)) {
-    case 12:
-    case 13:
-    case 20:
-    case 21:
-    case 28:
-    case 34:
-        return 1;
-    default:
-        return 0;
-    }
-}
+    switch (*(s32*)(self + 0x23c)) {
 #else
-extern "C" s32 fn_8011BDAC(u8* self) {
     switch (*(s32*)(self + 0x238)) {
+#endif
     case 12:
     case 13:
     case 20:
@@ -95,7 +85,6 @@ extern "C" s32 fn_8011BDAC(u8* self) {
         return 0;
     }
 }
-#endif
 
 extern "C" s32 fn_8011BDE4(u8* this_) {
 #if defined(VERSION_G4SP01)
@@ -235,17 +224,22 @@ extern "C" void fn_8011C118(u8* this_) {
     fn_8010DF58(this_);
     DrawRec rec;
     rec.b2e = 0x40;
-    u8* p280 = *(u8**)(this_ + 0x280);
+#if defined(VERSION_G4SP01)
+    const int spriteOffset = 0x320;
+#else
+    const int spriteOffset = 0x280;
+#endif
+    u8* shadow = *(u8**)(this_ + spriteOffset);
     if (*(u32*)(this_ + 0x138) == 0) {
-        Actor_DrawShadow(*(s32*)(this_ + 4), this_ + 0xc, (u8*)&rec, 7, lbl_80464B84, p280, 0);
+        Actor_DrawShadow(*(s32*)(this_ + 4), this_ + 0xc, (u8*)&rec, 7, lbl_80464B84, shadow, 0);
     }
-    s32 id = *(s32*)(this_ + 0x280);
+    s32 id = *(s32*)(this_ + spriteOffset);
     u8* pos = this_ + 0xc;
     if (*(s32*)(this_ + 4) < 8) {
-        void* res = (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SOB ', lbl_80464B84);
+        void* res = (*(ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('SOB ', lbl_80464B84);
         fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, id, lbl_8053C7F8, lbl_8053C7F8, 0);
     }
-    Actor_SyncSpriteToGba(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, *(s32*)(this_ + 0x280), 0, 1, -1, 0, 0, 0);
+    Actor_SyncSpriteToGba(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, *(s32*)(this_ + spriteOffset), 0, 1, -1, 0, 0, 0);
 }
 
 extern "C" const f32 lbl_8053C844;
@@ -253,7 +247,7 @@ extern "C" const f32 lbl_8053C848;
 extern "C" const f32 lbl_8053C84C;
 extern "C" const f32 lbl_8053C850;
 extern "C" const f32 lbl_8053C854;
-extern "C" void fn_800FE8C0(u8* p);
+extern "C" void AnimSeq_Update(u8* p);
 extern "C" void fn_8011C308(u8* this_) {
     JGeometry::TVec3f v20;
     JGeometry::TVec3f v22;
@@ -405,13 +399,13 @@ extern "C" void fn_8011C308(u8* this_) {
     this_[0x284] = *(s32*)(this_ + 0x98);
     if (*(s32*)(this_ + 0x238) == 16) {
         if (this_[0x230] != 0) {
-            fn_800FE8C0(this_ + 0x278);
+            AnimSeq_Update(this_ + 0x278);
             this_[0x230] = 0;
         } else {
             this_[0x230] = 1;
         }
     } else {
-        fn_800FE8C0(this_ + 0x278);
+        AnimSeq_Update(this_ + 0x278);
     }
 }
 

@@ -102,6 +102,38 @@ inline bool ItemBase_inArea(const f32* bounds, const f32* pos) {
     return inside;
 }
 
+// Move direction passed to ItemBase_IsMoveBlocked (same values as RopeDirection).
+enum ItemBaseMoveDir {
+    ITEMBASE_MOVE_POS_X = 0,
+    ITEMBASE_MOVE_NEG_X = 1,
+    ITEMBASE_MOVE_POS_Y = 2,
+    ITEMBASE_MOVE_NEG_Y = 3
+};
+
+// ItemBase::m230 flag bits (set by the per-frame update, fn_801CDD58).
+enum ItemBaseFlag {
+    ITEMBASE_FLAG_HIT = 0x1,          // took a hit this frame (fn_801F3D94)
+    ITEMBASE_FLAG_EVENT_A = 0x2,      // v21() fired this frame, v25() ran
+    ITEMBASE_FLAG_EVENT_B = 0x4,      // v22() fired this frame, v26() ran
+    ITEMBASE_FLAG_FRAME_MASK = 0x1f,  // bits cleared at the start of every update
+    ITEMBASE_FLAG_NO_PUSH = 0x80,     // update calls fn_801F3D94 with 0 instead of 1
+    ITEMBASE_FLAG_NO_V24 = 0x100,     // skip v24() even when nothing happened
+    ITEMBASE_FLAG_FIXED_HEALTH = 0x200, // health (+0x108) is reset to m244 around the hit check
+    ITEMBASE_FLAG_STARTED = 0x400,    // v19() (first-update hook) has run
+    ITEMBASE_FLAG_DEPLETED = 0x800,   // v28() (health ran out) has run
+    ITEMBASE_FLAG_SKIP_BOMB_CHECK = 0x2000
+};
+
+struct ItemHitBounds {
+    f32 minX, minY, maxX, maxY;
+};
+
+enum ItemBombHit {
+    ITEM_BOMB_ACTOR_ID = 0x48424D42, // 'HBMB'
+    ITEM_BOMB_HIT_SOUND = 0x40005,
+    ITEM_BOMB_HIT_FRAMES = 180
+};
+
 class ItemBase {
 public:
     /* 0x00 */ virtual ~ItemBase();

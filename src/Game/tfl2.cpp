@@ -1,5 +1,6 @@
 // TU 0x802f184c-0x802f3b74 (actor TFL2).
 // Function bodies from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
+#include "Game/RegionalOffsets.h"
 #include "Game/esd/types.h"
 #include "Game/ItemBase.h"
 #include "JSystem/JGeometry/Vec.h"
@@ -80,7 +81,7 @@ static inline void tfl2SetVec(Vec* v, f32 x, f32 y, f32 z) {
 // Draws the platform model called `name` at `pos`
 static inline void tfl2DrawModel(u8* p, void* pos, const char* name, DrawRec* rec) {
     if (*(s32*)(p + 4) < 8) {
-        void* model = (*(JKRFileLoader**)(lbl_8053AAF8 + 0xa4))->getResource('SMP ', name);
+        void* model = (*(JKRFileLoader**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource('SMP ', name);
         fn_802F6CF4(lbl_8053AB10->x20, pos, model, rec);
     }
 }
@@ -147,7 +148,7 @@ extern "C" void fn_802F18AC(u8* p) {
     tfl2Set33(m, tfl2ScaleX[*(s32*)(p + 0x234)], 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
               tfl2ScaleY[*(s32*)(p + 0x234)]);
     rec.w18 = m;
-    void* texture = (*(JKRFileLoader**)(lbl_8053AAF8 + 0xa4))->getResource('TIMG', tfl2Texture);
+    void* texture = (*(JKRFileLoader**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource('TIMG', tfl2Texture);
     tfl2SetVec(&pos, *(f32*)(p + 0xc) + tfl2CenterX[*(s32*)(p + 0x234)],
                *(f32*)(p + 0x10) + tfl2CenterY[*(s32*)(p + 0x234)], *(f32*)(p + 0x14));
     if (*(s32*)(p + 4) < 8) {
@@ -260,7 +261,7 @@ extern "C" u8 fn_80234F68(s32);
 extern "C" u16 MapData_GetTile(void*,u32,s32);
 extern "C" void SpawnParticleEffect(u32,void*,s32,s32,s32,s32,s32,s32,f32);
 extern "C" void Actor_PlaySound(void*,u32,u32);
-extern "C" void fn_802D79E8(void*,s32,s32,f32,f32);
+extern "C" void AreaManager_ShakeRoom(void*,s32,s32,f32,f32);
 extern "C" const char* GetStageTypeName(void*);
 struct Tfl2Virtual {
 virtual void v0();
@@ -547,7 +548,7 @@ extern "C" void fn_802F25C0(u8* p) {
             if (*(f32*)(p + 0x248) <= -3.2f) {
                 *(f32*)(p + 0x248) = -3.2f;
                 *(s32*)(p + 0x230) = 8;
-                fn_802D79E8(GetAreaManager(), *(s32*)(p + 4), 1, 8.0f, 0.0f);
+                AreaManager_ShakeRoom(GetAreaManager(), *(s32*)(p + 4), 1, 8.0f, 0.0f);
                 JGeometry::TVec3<f32> v;
                 v.x = 64.0f + (48.0f + *(f32*)(p + 0xc));
                 v.y = 64.0f + *(f32*)(p + 0x10);

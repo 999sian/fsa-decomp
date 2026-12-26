@@ -1,4 +1,5 @@
 #define GAME_ACTOR_USE_SDK_VEC
+#include "Game/RegionalOffsets.h"
 #include "Game/Actor.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "Game/ItemBase.h"
@@ -204,7 +205,7 @@ extern "C" void fn_803410DC(u8* p) {
     case 10:
         if (*(s32*)(p + 0x234) <= 0) {
             if (((Actor*)p)->v13() == 0 || (((Actor*)p)->v13() != 0 && (u8)((Actor*)p)->v11() == 1)) {
-                if (((u8*)lbl_8053AAF8)[0x7f] == 1 && *(s32*)((u8*)gSoundMgr + 0x58) != 0x100000d) {
+                if (((u8*)lbl_8053AAF8)[0x7f] == 1 && *(s32*)((u8*)gSoundMgr + SOUND_CURRENT_BGM) != 0x100000d) {
                     Sound_StartBgm(gSoundMgr, 0x100000d, 0, 0);
                 }
                 *(f32*)(p + 0x250) = lbl_805422C0;

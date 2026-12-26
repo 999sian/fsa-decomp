@@ -1,4 +1,5 @@
 #define GAME_ACTOR_USE_SDK_VEC
+#include "Game/RegionalOffsets.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JGeometry/Box.h"
 #include "Game/SinitPoolChain.h"
@@ -21,7 +22,7 @@ struct FsaResourceManager {
 };
 
 struct FsaGameManager {
-    u8 mFlags[0xA4];                   // mFlags[0x7F] = barrier active gate
+    u8 mFlags[GAME_UI_ARCHIVE];                   // mFlags[0x7F] = barrier active gate
     FsaResourceManager* mResMgr;       // +0xA4
 };
 
@@ -270,7 +271,7 @@ extern "C" void fn_8031F190(BrryActor* this_) {
         this_->mAnimFrame++;
         if (this_->mAnimFrame >= 3) {
             this_->mAnimFrame = 0;
-            this_->mTimer = (s32)(60.0f * ((JMath::TRandom_fast_*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1()) + 60;
+            this_->mTimer = (s32)(60.0f * ((JMath::TRandom_fast_*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED))->get_ufloat_1()) + 60;
         }
     }
     for (s32 i = 0; i < 4; ++i) {

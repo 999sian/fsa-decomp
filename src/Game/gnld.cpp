@@ -1,6 +1,7 @@
 // TU 0x80329468-0x8032ab80 (actor GNLD).
 // Function bodies from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
 #include "Game/esd/types.h"
+#include "Game/RegionalOffsets.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JMath/JMath.h"
 
@@ -178,7 +179,7 @@ extern "C" void fn_80329468(char* this_) {
         pos[1] = y;
         pos[2] = z0;
         if (*(s32*)(this_ + 4) < 8) {
-            void* res = (*(GnldResMgr**)(lbl_8053AAF8 + 0xa4))->vf18(0x534f4220, lbl_80471930);
+            void* res = (*(GnldResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->vf18(0x534f4220, lbl_80471930);
             fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, 0x2a, lbl_80541D18, lbl_80541D18, &param);
         }
     }
@@ -227,8 +228,8 @@ extern const f32 lbl_80541D54;
 extern "C" u32 DirectionToAngle(void*);
 
 struct GnldRandomGame {
-    u8 pad00[0xb4];
-    JMARandFast mRandom; // 0xB4
+    u8 pad00[GAME_RNG_SEED];
+    JMARandFast mRandom;
 
     f32 randf() { return mRandom.get_ufloat_1(); }
 };
@@ -236,8 +237,8 @@ struct GnldRandomGame {
 
 // The same view of the game object, drawing through this file's own generator.
 struct GnldSpawnGame {
-    u8 pad00[0xb4];
-    GnldRandom mRandom; // 0xB4
+    u8 pad00[GAME_RNG_SEED];
+    GnldRandom mRandom;
 
     f32 randf() { return mRandom.get_ufloat_1(); }
 };
@@ -427,7 +428,7 @@ extern const f32 lbl_80541D70;
 extern const f32 lbl_80541D74;
 extern const f32 lbl_80541D78;
 
-#define GNLD_RND (((GnldRandom*)(lbl_8053AAF8 + 0xb4))->get_ufloat_1())
+#define GNLD_RND (((GnldRandom*)(lbl_8053AAF8 + GAME_RNG_SEED))->get_ufloat_1())
 
 union GnldRandomFloat {
     f32 f;
@@ -435,7 +436,7 @@ union GnldRandomFloat {
 };
 
 struct GnldGame {
-    u8 pad[0xb4];
+    u8 pad[GAME_RNG_SEED];
     u32 seed;
 };
 
@@ -531,27 +532,29 @@ static inline void GnldThrow(JGeometry::TVec3<f32>& vel, s32& ang) {
 
 #pragma opt_propagation off
 #pragma opt_common_subs off
-extern "C" void fn_8032A4FC(s32 id, s32 ang, u8 mode) {
-    char* a; char* b; f32 r;
-    a = ActorPool_GetByHandle(GetActorPool(), id);
-    if (a != 0) {
-        JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)(a + 0xc);
-        r = GNLD_RND;
+// Spawns a rupee just above the actor with the given handle, with a random value, and gives it
+// a velocity: thrown towards angle `ang` when `thrown` is set, otherwise scattered randomly.
+extern "C" void fn_8032A4FC(s32 handle, s32 ang, u8 thrown) {
+    char* source; char* rupee; f32 rand;
+    source = ActorPool_GetByHandle(GetActorPool(), handle);
+    if (source != 0) {
+        JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)(source + 0xc);
+        rand = GNLD_RND;
         pos.z = lbl_80541D10;
         pos.x += lbl_80541D14;
         pos.y += lbl_80541D44;
-        id = Actor_Spawn(GetActorPool(), 'RUPY', *(s32*)(a + 0x4), &pos, (u32)(lbl_80541D68 * r));
-        if (id >= 0) {
-            b = ActorPool_GetByHandle(GetActorPool(), id);
-            if (b != 0) {
-                if (mode) {
-                    JGeometry::TVec3<f32> v;
-                    GnldThrow(v, ang);
-                    *(JGeometry::TVec3<f32>*)(b + 0x3c) = v;
+        handle = Actor_Spawn(GetActorPool(), 'RUPY', *(s32*)(source + 0x4), &pos, (u32)(lbl_80541D68 * rand));
+        if (handle >= 0) {
+            rupee = ActorPool_GetByHandle(GetActorPool(), handle);
+            if (rupee != 0) {
+                if (thrown) {
+                    JGeometry::TVec3<f32> vel;
+                    GnldThrow(vel, ang);
+                    *(JGeometry::TVec3<f32>*)(rupee + 0x3c) = vel;
                 } else {
-                    JGeometry::TVec3<f32> v;
-                    GnldScatter(v);
-                    *(JGeometry::TVec3<f32>*)(b + 0x3c) = v;
+                    JGeometry::TVec3<f32> vel;
+                    GnldScatter(vel);
+                    *(JGeometry::TVec3<f32>*)(rupee + 0x3c) = vel;
                 }
             }
         }

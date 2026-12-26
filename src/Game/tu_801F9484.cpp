@@ -196,9 +196,20 @@ public:
     Elem m268[4];
     u8 _pad1[0x2e4 - 0x2b8];
 };
+// Several actor records grew in the localized PAL build.
+#if defined(VERSION_G4SP01)
+#define ACTOR_SIZE(ntsc, pal) pal
+#else
+#define ACTOR_SIZE(ntsc, pal) ntsc
+#endif
+
 struct SWDL : public ActorNV {
     SWDL();
-    u8 _pad[0x274 - sizeof(Actor)];
+#if defined(VERSION_G4SJ01)
+    u8 _pad[0x264 - sizeof(Actor)];
+#else
+    u8 _pad[ACTOR_SIZE(0x274, 0x27c) - sizeof(Actor)];
+#endif
 };
 class FGAL : public Actor {
 public:
@@ -311,7 +322,7 @@ public:
 };
 struct JWLK : public ActorNV {
     JWLK();
-    u8 _pad[0x290 - sizeof(Actor)];
+    u8 _pad[ACTOR_SIZE(0x290, 0x294) - sizeof(Actor)];
 };
 struct RBPN : public ActorNV {
     RBPN();
@@ -446,7 +457,7 @@ public:
     u8 _pad1[0x2c8 - 0x2a4];
     JGeometry::TVec3<f32> m2C8[4];
     JGeometry::TVec3<f32> m2F8[4];
-    u8 _pad2[0x3b8 - 0x328];
+    u8 _pad2[ACTOR_SIZE(0x3b8, 0x3bc) - 0x328];
     JGeometry::TVec3<f32> m3B8[4];
     u8 _pad3[0x408 - 0x3e8];
 };
@@ -456,7 +467,7 @@ struct SMRI : public ActorNV {
 };
 struct ELNK : public ActorNV {
     ELNK();
-    u8 _pad[0x270 - sizeof(Actor)];
+    u8 _pad[ACTOR_SIZE(0x270, 0x274) - sizeof(Actor)];
 };
 struct DTLK : public ActorNV {
     DTLK();
@@ -508,7 +519,7 @@ struct EZLD : public ActorNV {
 };
 struct ENPC : public ActorNV {
     ENPC();
-    u8 _pad[0x2a4 - sizeof(Actor)];
+    u8 _pad[ACTOR_SIZE(0x2a4, 0x2a8) - sizeof(Actor)];
 };
 class HBB2 : public Actor {
 public:
@@ -758,7 +769,7 @@ public:
 };
 struct FGN2 : public ActorNV {
     FGN2();
-    u8 _pad[0x318 - sizeof(Actor)];
+    u8 _pad[ACTOR_SIZE(0x318, 0x31c) - sizeof(Actor)];
 };
 struct WPPR : public ActorNV {
     WPPR();
@@ -1435,7 +1446,7 @@ struct DMGA : Base_8010E074 {
     u8 m230;
     u32 m234;
     f32 m238, m23C;
-    u8 m240[0x34];
+    u8 m240[ACTOR_SIZE(0x34, 0x74)];
     AnimSubRaw m274;
 };
 struct OPGA : Actor {
@@ -1451,6 +1462,9 @@ struct DMNR : Base_8010E074 {
     DMNR();
     u32 m230;
     f32 m234, m238;
+#if defined(VERSION_G4SP01)
+    u8 m23C_pal[0x40];
+#endif
     u32 m23C;
 };
 struct Dbms {
@@ -2044,7 +2058,7 @@ extern "C" s32 Actor_CreateByID(ActorMgr* mgr, s32 id, s32 owner, Vec* pos, u32 
             break;
         case 'FGAN':
             {
-                void* p = operator new(0x2e0, mgr->heap, 0);
+                void* p = operator new(ACTOR_SIZE(0x2e0, 0x2e4), mgr->heap, 0);
                 if (p) p = fn_80202444(p);
                 mgr->actors[i] = (Actor*)p;
             }
@@ -2156,7 +2170,7 @@ extern "C" s32 Actor_CreateByID(ActorMgr* mgr, s32 id, s32 owner, Vec* pos, u32 
             break;
         case 'SLGE':
             {
-                void* p = operator new(0x438, mgr->heap, 0);
+                void* p = operator new(ACTOR_SIZE(0x438, 0x440), mgr->heap, 0);
                 if (p) p = fn_801C2414(p);
                 mgr->actors[i] = (Actor*)p;
             }
@@ -2178,35 +2192,35 @@ extern "C" s32 Actor_CreateByID(ActorMgr* mgr, s32 id, s32 owner, Vec* pos, u32 
             break;
         case 'DMZL':
             {
-                void* p = operator new(0x388, mgr->heap, 0);
+                void* p = operator new(ACTOR_SIZE(0x388, 0x48c), mgr->heap, 0);
                 if (p) p = fn_80112070(p);
                 mgr->actors[i] = (Actor*)p;
             }
             break;
         case 'DMMD':
             {
-                void* p = operator new(0x2a4, mgr->heap, 0);
+                void* p = operator new(ACTOR_SIZE(0x2a4, 0x32c), mgr->heap, 0);
                 if (p) p = fn_801134DC(p);
                 mgr->actors[i] = (Actor*)p;
             }
             break;
         case 'DMCR':
             {
-                void* p = operator new(0x2f0, mgr->heap, 0);
+                void* p = operator new(ACTOR_SIZE(0x2f0, 0x340), mgr->heap, 0);
                 if (p) p = fn_80115590(p);
                 mgr->actors[i] = (Actor*)p;
             }
             break;
         case 'DMGF':
             {
-                void* p = operator new(0x330, mgr->heap, 0);
+                void* p = operator new(ACTOR_SIZE(0x330, 0x380), mgr->heap, 0);
                 if (p) p = fn_80116BE8(p);
                 mgr->actors[i] = (Actor*)p;
             }
             break;
         case 'DMSW':
             {
-                void* p = operator new(0x2ac, mgr->heap, 0);
+                void* p = operator new(ACTOR_SIZE(0x2ac, 0x2fc), mgr->heap, 0);
                 if (p) p = fn_801180D0(p);
                 mgr->actors[i] = (Actor*)p;
             }
@@ -2235,14 +2249,14 @@ extern "C" s32 Actor_CreateByID(ActorMgr* mgr, s32 id, s32 owner, Vec* pos, u32 
             break;
         case 'DMGL':
             {
-                void* p = operator new(0x294, mgr->heap, 0);
+                void* p = operator new(ACTOR_SIZE(0x294, 0x2a8), mgr->heap, 0);
                 if (p) p = fn_8011B0DC(p);
                 mgr->actors[i] = (Actor*)p;
             }
             break;
         case 'DMLK':
             {
-                void* p = operator new(0x290, mgr->heap, 0);
+                void* p = operator new(ACTOR_SIZE(0x290, 0x330), mgr->heap, 0);
                 if (p) p = fn_8011CC2C(p);
                 mgr->actors[i] = (Actor*)p;
             }
@@ -2496,7 +2510,7 @@ extern "C" s32 Actor_CreateByID(ActorMgr* mgr, s32 id, s32 owner, Vec* pos, u32 
             break;
         case 'RNBW':
             {
-                void* p = operator new(0x250, mgr->heap, 0);
+                void* p = operator new(ACTOR_SIZE(0x250, 0x258), mgr->heap, 0);
                 if (p) p = fn_8012A364(p);
                 mgr->actors[i] = (Actor*)p;
             }
@@ -2676,7 +2690,7 @@ extern "C" s32 Actor_CreateByID(ActorMgr* mgr, s32 id, s32 owner, Vec* pos, u32 
             break;
         case 'DCR2':
             {
-                void* p = operator new(0x414, mgr->heap, 0);
+                void* p = operator new(ACTOR_SIZE(0x414, 0x41c), mgr->heap, 0);
                 if (p) p = fn_8036C750(p);
                 mgr->actors[i] = (Actor*)p;
             }
@@ -2866,7 +2880,7 @@ extern "C" s32 Actor_CreateByID(ActorMgr* mgr, s32 id, s32 owner, Vec* pos, u32 
             break;
         case 'SPFR':
             {
-                void* p = operator new(0x28c, mgr->heap, 0);
+                void* p = operator new(ACTOR_SIZE(0x28c, 0x2f8), mgr->heap, 0);
                 if (p) p = fn_801336B4(p);
                 mgr->actors[i] = (Actor*)p;
             }
@@ -3000,6 +3014,8 @@ extern "C" s32 Actor_CreateByID(ActorMgr* mgr, s32 id, s32 owner, Vec* pos, u32 
     }
     return result;
 }
+
+#undef ACTOR_SIZE
 
 // Actor+0x60 / +0x70: two 4-float boxes (copied as two float pairs).
 struct ActorBox {

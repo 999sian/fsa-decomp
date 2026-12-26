@@ -1,6 +1,7 @@
 // TU 0x8042e964-0x80432638.
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
 // Remaining functions of this TU are not yet decompiled.
+#include "Game/PalMenuLayout.h"
 #include "types.h"
 #include "JSystem/JKernel/JKRHeap.h"
 
@@ -196,7 +197,7 @@ struct T8042_Random {
         return out.f - 1.0f;
     }
 };
-struct T8042_Game { u8 pad[0xb4]; T8042_Random rnd; };
+struct T8042_Game { u8 pad[GAME_RNG_SEED]; T8042_Random rnd; };
 extern "C" T8042_Game* lbl_8053AAF8;
 extern void* gMsgMgr;
 
@@ -310,149 +311,149 @@ f32 fn_80430518(void* self, u8 type, s32 count, f32 scale) {
     switch (type) {
     case 1: {
         JUTFont::TWidth w0;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(160, &w0);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(160, &w0);
         width += scale * (f32)(int)w0.w1;
         JUTFont::TWidth w1;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(70, &w1);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(70, &w1);
         width += scale * (f32)(int)w1.w1;
         JUTFont::TWidth w2;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(111, &w2);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(111, &w2);
         width += scale * (f32)(int)w2.w1;
         JUTFont::TWidth w3;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(114, &w3);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(114, &w3);
         width += scale * (f32)(int)w3.w1;
         JUTFont::TWidth w4;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(99, &w4);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(99, &w4);
         width += scale * (f32)(int)w4.w1;
         JUTFont::TWidth w5;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(101, &w5);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(101, &w5);
         width += scale * (f32)(int)w5.w1;
         JUTFont::TWidth w6;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(160, &w6);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(160, &w6);
         width += scale * (f32)(int)w6.w1;
         JUTFont::TWidth w7;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(71, &w7);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(71, &w7);
         width += scale * (f32)(int)w7.w1;
         JUTFont::TWidth w8;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(101, &w8);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(101, &w8);
         width += scale * (f32)(int)w8.w1;
         JUTFont::TWidth w9;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(109, &w9);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(109, &w9);
         width += scale * (f32)(int)w9.w1;
         if (count != 1) {
         JUTFont::TWidth w10;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(115, &w10);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(115, &w10);
         width += scale * (f32)(int)w10.w1;
         }
         break;
     }
     case 2: {
         JUTFont::TWidth w11;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(160, &w11);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(160, &w11);
         width += scale * (f32)(int)w11.w1;
         JUTFont::TWidth w12;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(67, &w12);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(67, &w12);
         width += scale * (f32)(int)w12.w1;
         JUTFont::TWidth w13;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(117, &w13);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(117, &w13);
         width += scale * (f32)(int)w13.w1;
         JUTFont::TWidth w14;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(99, &w14);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(99, &w14);
         width += scale * (f32)(int)w14.w1;
         JUTFont::TWidth w15;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(99, &w15);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(99, &w15);
         width += scale * (f32)(int)w15.w1;
         JUTFont::TWidth w16;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(111, &w16);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(111, &w16);
         width += scale * (f32)(int)w16.w1;
         if (count != 1) {
         JUTFont::TWidth w17;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(115, &w17);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(115, &w17);
         width += scale * (f32)(int)w17.w1;
         }
         break;
     }
     case 3: {
         JUTFont::TWidth w18;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(160, &w18);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(160, &w18);
         width += scale * (f32)(int)w18.w1;
         JUTFont::TWidth w19;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(98, &w19);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(98, &w19);
         width += scale * (f32)(int)w19.w1;
         JUTFont::TWidth w20;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(97, &w20);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(97, &w20);
         width += scale * (f32)(int)w20.w1;
         JUTFont::TWidth w21;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(100, &w21);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(100, &w21);
         width += scale * (f32)(int)w21.w1;
         JUTFont::TWidth w22;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(100, &w22);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(100, &w22);
         width += scale * (f32)(int)w22.w1;
         if (count == 1) {
         JUTFont::TWidth w23;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(121, &w23);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(121, &w23);
         width += scale * (f32)(int)w23.w1;
         } else {
         JUTFont::TWidth w24;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(105, &w24);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(105, &w24);
         width += scale * (f32)(int)w24.w1;
         JUTFont::TWidth w25;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(101, &w25);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(101, &w25);
         width += scale * (f32)(int)w25.w1;
         JUTFont::TWidth w26;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(115, &w26);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(115, &w26);
         width += scale * (f32)(int)w26.w1;
         }
         break;
     }
     case 4: {
         JUTFont::TWidth w27;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(160, &w27);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(160, &w27);
         width += scale * (f32)(int)w27.w1;
         JUTFont::TWidth w28;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(116, &w28);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(116, &w28);
         width += scale * (f32)(int)w28.w1;
         JUTFont::TWidth w29;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(105, &w29);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(105, &w29);
         width += scale * (f32)(int)w29.w1;
         JUTFont::TWidth w30;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(109, &w30);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(109, &w30);
         width += scale * (f32)(int)w30.w1;
         JUTFont::TWidth w31;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(101, &w31);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(101, &w31);
         width += scale * (f32)(int)w31.w1;
         if (count != 1) {
         JUTFont::TWidth w32;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(115, &w32);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(115, &w32);
         width += scale * (f32)(int)w32.w1;
         }
         break;
     }
     case 5: {
         JUTFont::TWidth w33;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(160, &w33);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(160, &w33);
         width += scale * (f32)(int)w33.w1;
         JUTFont::TWidth w34;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(115, &w34);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(115, &w34);
         width += scale * (f32)(int)w34.w1;
         JUTFont::TWidth w35;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(121, &w35);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(121, &w35);
         width += scale * (f32)(int)w35.w1;
         JUTFont::TWidth w36;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(115, &w36);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(115, &w36);
         width += scale * (f32)(int)w36.w1;
         JUTFont::TWidth w37;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(116, &w37);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(116, &w37);
         width += scale * (f32)(int)w37.w1;
         JUTFont::TWidth w38;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(101, &w38);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(101, &w38);
         width += scale * (f32)(int)w38.w1;
         JUTFont::TWidth w39;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(109, &w39);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(109, &w39);
         width += scale * (f32)(int)w39.w1;
         if (count != 1) {
         JUTFont::TWidth w40;
-        (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(115, &w40);
+        (*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->getWidthEntry(115, &w40);
         width += scale * (f32)(int)w40.w1;
         }
         break;
@@ -688,7 +689,7 @@ extern "C" void PaneState_Init(void* obj, void* pane);
 extern "C" u8 lbl_80529DEC[];
 extern "C" void* lbl_804AF86C[];
 extern void* gMsgMgr;
-static inline JUTFont* MessageFont() { return *(JUTFont**)((u8*)gMsgMgr+0x154); }
+static inline JUTFont* MessageFont() { return *(JUTFont**)((u8*)gMsgMgr+MSG_FONT_OFFSET); }
 
 void* fn_80431C38(void* this_, s16 flag) {
     if (this_ != 0) {
@@ -739,7 +740,7 @@ T80431_Helper* h = (T80431_Helper*)__nw__FUl(0x14);
 if(h) {
  h->vt = lbl_804B1600; lbl_8053AEC4 = (s32)h;
  h->screen = new J2DScreen;
- h->screen->setPriority(lbl_8048F390,0x1100000,*(JKRArchive**)(lbl_80529DEC+0x20));
+ h->screen->setPriority(lbl_8048F390,0x1100000,*(JKRArchive**)(lbl_80529DEC+SHARED_STATE_OFFSET(0x20)));
  h->objA = new T80431_Res;
  PaneState_Init(h->objA,h->screen->search('Pmmwk02'));
  h->objB = new T80431_Res;
@@ -750,7 +751,7 @@ if(h) {
 }
 self->helper=h;
 self->screen=new J2DScreen;
-self->screen->setPriority(lbl_8048F424,0x1100000,*(JKRArchive**)(lbl_80529DEC+0x20));
+self->screen->setPriority(lbl_8048F424,0x1100000,*(JKRArchive**)(lbl_80529DEC+SHARED_STATE_OFFSET(0x20)));
 self->objC = (Slot0*)new T80431_Res;
 PaneState_Init(self->objC,self->screen->search('Ndata01'));
 self->a[0] = (Slot0*)new T80431_Res;
@@ -812,7 +813,7 @@ extern "C" void fn_8042EF9C(T80431_Owner* self, char* out, s32 message, s32 coun
     char chunk[3];
     char padding[16];
     f32 widths[10];
-    char* resource = (char*)(*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa8))->getResource(0x3f3f3f3f, lbl_8048F3AC);
+    char* resource = (char*)(*(JKRArchive**)((u8*)lbl_8053AAF8 + GAME_CONTEXT_OFFSET(0xa8)))->getResource(0x3f3f3f3f, lbl_8048F3AC);
     char* table = resource + 0x20;
     MessageTable8042* mt = (MessageTable8042*)table;
     text = table + mt->header[1] + mt->entries[message].offset + 8;

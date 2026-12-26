@@ -1,4 +1,4 @@
-#include "types.h"
+#include "Navi/m_Do_hostIO.h"
 // Navi Trackers (framework.dol) code that had no source file yet.
 // .text 0x8006d2d0-0x8006f1b4 (29 functions). split_file divides it into the game's real files.
 
@@ -23,7 +23,7 @@ extern "C" void fn_8006D300(void) {
 }
 
 extern "C" void fn_80041268(void*, void*, s32);
-extern "C" void fn_8000E0F0(void*, void*, f32);
+extern "C" void mDoExt_btkAnm_entry(void*, void*, f32);
 extern "C" void fn_8000EBB8(void*);
 extern "C" void fn_80115914(f32*, void*);
 extern "C" void fn_801C61AC(void*, f32, f32, f32);
@@ -52,9 +52,9 @@ extern "C" int fn_8006D760(void)
 
 extern "C" BOOL fn_8006D93C(u8* p) {
     fn_80041268(*(void**)(p + 0x24c), p + 0x180, 5);
-    fn_8000E0F0(p + 0x254, *(u8**)(*(u8**)(p + 0x24c) + 4) + 0x58, *(f32*)(*(u8**)(p + 0x258) + 0x10));
+    mDoExt_btkAnm_entry(p + 0x254, *(u8**)(*(u8**)(p + 0x24c) + 4) + 0x58, *(f32*)(*(u8**)(p + 0x258) + 0x10));
     fn_8000EBB8(*(void**)(p + 0x24c));
-    fn_8000E0F0(p + 0x260, *(u8**)(*(u8**)(p + 0x250) + 4) + 0x58, *(f32*)(*(u8**)(p + 0x264) + 0x10));
+    mDoExt_btkAnm_entry(p + 0x260, *(u8**)(*(u8**)(p + 0x250) + 4) + 0x58, *(f32*)(*(u8**)(p + 0x264) + 0x10));
     fn_8000EBB8(*(void**)(p + 0x250));
     return TRUE;
 }
@@ -140,13 +140,11 @@ extern "C" void fn_8006EA60(u8* p) {
 }
 
 extern u8 lbl_802C2E44[];
-extern u8 lbl_8029FDB4[];
-extern "C" void fn_800127A0(void* p);
 extern "C" s32 fn_8006EA80(u8* p) {
     s8 b = (s8)lbl_802C2E44[4];
     if (b >= 0) {
         if (--*(s32*)&lbl_802C2E44[8] == 0) {
-            fn_800127A0(lbl_8029FDB4 + 4);
+            mDoHIO_deleteChild(&g_mDoHIO_root.subRoot, b);
             *(s8*)&lbl_802C2E44[4] = -1;
         }
     }

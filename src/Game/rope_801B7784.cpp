@@ -1,5 +1,6 @@
 // Game TU 801B7784-801B80C0 (ROPE). Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
 // Only functions that re-verify byte-exact are included; the rest remain asm.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "Game/ItemBase.h"
 #include "Game/Rope.h"
@@ -75,13 +76,13 @@ struct ROPE_Random {
         return out.f - 1.0f;
     }
 };
-struct ROPE_Game { u8 pad[0xb4]; ROPE_Random rnd; };
+struct ROPE_Game { u8 pad[GAME_RNG_SEED]; ROPE_Random rnd; };
 extern ROPE_Game* lbl_8053AAF8;
 extern int __float_max[];
 extern "C" u8 fn_801D0B44(void* actor, s32 idx);
 extern "C" f32* GetPlayerPosition(s32 idx);
 extern "C" f32 Enemy_PlayerDistSqXY(void* actor, s32 idx, void* pos);
-extern "C" u8 fn_801CFD68(void* actor, s32 dir, f32 d);
+extern "C" u8 ItemBase_IsMoveBlocked(void* actor, s32 dir, f32 d);
 extern "C" s32 fn_801CF720(void* actor, s32 dir);
 extern "C" s32 fn_801CF6B8(void* actor);
 
@@ -124,13 +125,13 @@ static inline void rope_searchTarget(Rope* rope) {
                 distSqY = Enemy_PlayerDistSqXY(rope, i, &rope->mPos);
                 if (100.0f < distSqY && distSqY < 14400.0f && distSqY < nearest) {
                     if (rope->mPos.y < GetPlayerPosition(i)[1]) {
-                        if (!fn_801CFD68(rope, ROPE_POSITIVE_Y, dy)) {
+                        if (!ItemBase_IsMoveBlocked(rope, ROPE_POSITIVE_Y, dy)) {
                             nearest = distSqY;
                             direction = ROPE_POSITIVE_Y;
                             found = 1;
                         }
                     } else {
-                        if (!fn_801CFD68(rope, ROPE_NEGATIVE_Y, dy)) {
+                        if (!ItemBase_IsMoveBlocked(rope, ROPE_NEGATIVE_Y, dy)) {
                             nearest = distSqY;
                             direction = ROPE_NEGATIVE_Y;
                             found = 1;
@@ -141,13 +142,13 @@ static inline void rope_searchTarget(Rope* rope) {
                 distSqX = Enemy_PlayerDistSqXY(rope, i, &rope->mPos);
                 if (100.0f < distSqX && distSqX < 14400.0f && distSqX < nearest) {
                     if (rope->mPos.x < GetPlayerPosition(i)[0]) {
-                        if (!fn_801CFD68(rope, ROPE_POSITIVE_X, dx)) {
+                        if (!ItemBase_IsMoveBlocked(rope, ROPE_POSITIVE_X, dx)) {
                             nearest = distSqX;
                             direction = ROPE_POSITIVE_X;
                             found = 1;
                         }
                     } else {
-                        if (!fn_801CFD68(rope, ROPE_NEGATIVE_X, dx)) {
+                        if (!ItemBase_IsMoveBlocked(rope, ROPE_NEGATIVE_X, dx)) {
                             nearest = distSqX;
                             direction = ROPE_NEGATIVE_X;
                             found = 1;

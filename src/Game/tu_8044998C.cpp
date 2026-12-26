@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "Game/SinitPoolChain.h"
 #include "Game/ResultsDigits.h"
@@ -360,7 +361,7 @@ extern "C" void* fn_8044A4D4(void** param_1) {
     *param_1 = lbl_804B1CC8;
     lbl_8053AF20 = (int)param_1;
     param_1[1] = new J2DScreen();
-    setPriority__9J2DScreenFPCcUlP10JKRArchive((J2DScreen*)param_1[1], lbl_80490DA8, 0x1100000, lbl_80529DEC[4]);
+    setPriority__9J2DScreenFPCcUlP10JKRArchive((J2DScreen*)param_1[1], lbl_80490DA8, 0x1100000, lbl_80529DEC[SHARED_SCENE_ARCHIVE / sizeof(void*)]);
     param_1[2] = new VObj2();
     PaneState_Init(param_1[2], (u32)((J2DScreenSearch*)param_1[1])->search(0x4e646174613030LL));
     param_1[3] = new VObj2();

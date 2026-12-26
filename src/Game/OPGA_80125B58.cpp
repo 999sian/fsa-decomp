@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "Game/Opga.h"
@@ -176,7 +177,7 @@ extern "C" void fn_80125CDC(u8* this_) {
                 virtual void v05();
                 virtual s32 v06(u32 a, void* b);
             };
-            Snd* snd = *(Snd**)((u8*)lbl_8053AAF8 + 0xa4);
+            Snd* snd = *(Snd**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
             s32 r = snd->v06(0x534F4220, lbl_80464EFC);
             fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos, r, p, lbl_8053CA7C, lbl_8053CA7C, 0);
         }

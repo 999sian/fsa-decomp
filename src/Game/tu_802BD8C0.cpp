@@ -1,4 +1,5 @@
 #define GAME_ACTOR_USE_SDK_VEC
+#include "Game/RegionalOffsets.h"
 #include "Game/Actor.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "Game/SinitPoolChain.h"
@@ -47,7 +48,7 @@ extern "C" void fn_802BD920(void)
 // Updates the room trigger and starts music when its activation condition is met.
 extern "C" void fn_802BD924(RoomTrigger* trigger) {
     if (trigger->mHasInitialMusic == 0) {
-        trigger->mInitialMusic = *(u32*)((u8*)gSoundMgr + 0x58);
+        trigger->mInitialMusic = *(u32*)((u8*)gSoundMgr + SOUND_CURRENT_BGM);
         trigger->mHasInitialMusic = 1;
         return;
     }
@@ -67,7 +68,7 @@ extern "C" void fn_802BD924(RoomTrigger* trigger) {
                         trigger->mState = RoomTrigger::FINISHED;
                     }
                     if (trigger->mMusicMode == RoomTrigger::PLAY_MUSIC_IF_CHANGED) {
-                        if (trigger->mInitialMusic != *(u32*)((u8*)gSoundMgr + 0x58)) {
+                        if (trigger->mInitialMusic != *(u32*)((u8*)gSoundMgr + SOUND_CURRENT_BGM)) {
                             fn_80138B7C(lbl_8053AAF8);
                             trigger->mMusicMode = RoomTrigger::MUSIC_STARTED;
                         }
@@ -110,7 +111,7 @@ extern "C" void fn_802BD924(RoomTrigger* trigger) {
                         trigger->mState = RoomTrigger::FINISHED;
                     }
                     if (trigger->mMusicMode == RoomTrigger::PLAY_MUSIC_IF_CHANGED) {
-                        if (trigger->mInitialMusic != *(u32*)((u8*)gSoundMgr + 0x58)) {
+                        if (trigger->mInitialMusic != *(u32*)((u8*)gSoundMgr + SOUND_CURRENT_BGM)) {
                             fn_80138B7C(lbl_8053AAF8);
                             trigger->mMusicMode = RoomTrigger::MUSIC_STARTED;
                         }

@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JMath/Inline.h"
 #include "JSystem/JGeometry/Vec.h"
@@ -36,7 +37,7 @@ extern "C" const f32 lbl_80541CE0;
 extern "C" const char lbl_80471918[];
 extern "C" void fn_80328DCC(u8* this_) {
     if (*(s32*)(this_ + 4) < 8) {
-        SobResMgr* mgr = *(SobResMgr**)(lbl_8053AAF8 + 0xA4);
+        SobResMgr* mgr = *(SobResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE);
         void* res = mgr->vf18('SOB ', lbl_80471918);
         fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xC, res, 0x17A, lbl_80541CE0, lbl_80541CE0, 0);
     }
@@ -60,7 +61,7 @@ extern "C" u8 HitPlayerGroup(s32 idx, s32 hit, f32* dst, s32 a3);
 extern "C" void fn_802399D8(s32 idx, f32* rect, s32 room, s32 handle);
 extern "C" u8 fn_80239718(s32 idx, s32 handle);
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_802D79E8(void* mgr, s32 room, s32 zero, f32 a, f32 b);
+extern "C" void AreaManager_ShakeRoom(void* mgr, s32 room, s32 zero, f32 a, f32 b);
 extern "C" s32 Actor_PlaySound(Actor* a, u32 code, u32 z);
 #pragma opt_propagation off
 // Crushing block: idle (0) until a player comes near in x, then falls (1), hurting players it
@@ -116,7 +117,7 @@ extern "C" void CrushBlock_Update(Actor* this_) {
     case 0: break;
     case 1:
         if (landed || hitPlayer == 1) {
-            fn_802D79E8(GetAreaManager(),*(s32*)(self+4),0,lbl_80541CF0,lbl_80541CF4);
+            AreaManager_ShakeRoom(GetAreaManager(),*(s32*)(self+4),0,lbl_80541CF0,lbl_80541CF4);
             Actor_PlaySound(this_,0x3000f,0);
             *(s32*)(self+0x230)=2; *(s32*)(self+0x234)=100;
         }

@@ -3,6 +3,7 @@
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 #include "Game/ItemBase.h"
+#include "Game/PalActorLayout.h"
 #include "std/math.h"
 
 struct PendingPositionRequest {
@@ -177,6 +178,10 @@ extern "C" u8 fn_80230188(s32);
 extern "C" s32 Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
 extern "C" s32 ClassifyBamAngleToQuadrant(u16 angle);
 extern "C" void* GetParticleSystem(void);
+#if defined(VERSION_G4SP01)
+extern "C" void fn_8013DC44(void*);
+extern "C" void fn_8013DC1C(void*);
+#endif
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
@@ -314,19 +319,28 @@ extern "C" void fn_8017C40C(char* this_) {
         fn_8017EB44((f32*)(this_ + 0xc));
         fn_8017EB1C(lbl_8053DD4C);
         (*(s32*)(this_ + 0x254))++;
-        if (*(s32*)(this_ + 0x254) < 100) {
+        if (*(s32*)(this_ + 0x254) < actorFrames(this_, 100)) {
             break;
         }
-        if (*(s32*)(this_ + 0x254) == 100) {
+        if (*(s32*)(this_ + 0x254) == actorFrames(this_, 100)) {
             Actor_PlaySound(this_, 0x40074, 0);
             SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 0x362, 0, 4, 0, 0, 1, lbl_8053DD38);
             SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 0x363, 0, 4, 0, 0, 1, lbl_8053DD38);
             SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 0x364, 0, 4, 0, 0, 1, lbl_8053DD38);
             SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 0x365, 0, 4, 0, 0, 1, lbl_8053DD38);
+#if !defined(VERSION_G4SP01)
             *(s32*)(this_ + 0x254) = 101;
+#endif
         }
+#if defined(VERSION_G4SP01)
+        *(s32*)(this_ + 0x254) = actorFrames(this_, 100) + 1;
+        if (PAL_ACTOR_50HZ() && *(s32*)(this_ + 0x250) % 5 == 0 && *(void**)(this_ + 0x2e0)) {
+            fn_8013DC44(*(void**)(this_ + 0x2e0));
+            fn_8013DC1C(*(void**)(this_ + 0x2e0));
+        }
+#endif
         (*(s32*)(this_ + 0x250))++;
-        if (*(s32*)(this_ + 0x250) < 300) {
+        if (*(s32*)(this_ + 0x250) < actorFrames(this_, 300)) {
             break;
         }
         Actor_PlaySound(this_, 0x40042, 0);
@@ -346,13 +360,13 @@ extern "C" void fn_8017C40C(char* this_) {
             }
             *(s32*)(this_ + 0x234) = lbl_804A125C[*(s32*)(this_ + 0x268)];
         }
-        ApproachClamped((f32*)(this_ + 0x290), lbl_8053DD54, lbl_8053DD58, lbl_8053DD50);
-        ApproachClamped((f32*)(this_ + 0x2b0), lbl_8053DD38, lbl_8053DD40, lbl_8053DD5C);
-        ApproachClamped((f32*)(this_ + 0x2ac), lbl_8053DD38, lbl_8053DD40, lbl_8053DD60);
+        ApproachClamped((f32*)(this_ + 0x290), lbl_8053DD54, lbl_8053DD58, actorStep(this_, lbl_8053DD50));
+        ApproachClamped((f32*)(this_ + 0x2b0), lbl_8053DD38, lbl_8053DD40, actorStep(this_, lbl_8053DD5C));
+        ApproachClamped((f32*)(this_ + 0x2ac), lbl_8053DD38, lbl_8053DD40, actorStep(this_, lbl_8053DD60));
         if (*(f32*)(this_ + 0x2ac) >= lbl_8053DD64 && *(f32*)(this_ + 0x290) >= lbl_8053DD68) {
             fn_8017EADC((f32*)(this_ + 0x2ac), (f32*)fn_8017EB0C(v28, lbl_8053DD38, lbl_8053DD38, lbl_8053DD38));
             *(f32*)(this_ + 0x290) = lbl_8053DD54;
-            *(s32*)(this_ + 0x238) = 100;
+            *(s32*)(this_ + 0x238) = actorFrames(this_, 100);
             *(s32*)(this_ + 0x230) = 3;
         }
         break;
@@ -610,10 +624,10 @@ extern "C" void fn_8017C40C(char* this_) {
             *(s32*)(this_ + 0x27c) = 1;
             Actor_PlaySound(this_, 0x40043, 0);
             if (o != 0) {
-                Vec saved = *(Vec*)(this_ + 0xc);
+                JGeometry::TVec3<f32> saved(*(JGeometry::TVec3<f32>*)(this_ + 0xc));
                 fn_8017EADC((f32*)(this_ + 0xc), (f32*)(o + 0xc));
                 Actor_FindNearestPlayer(this_, *(s32*)(this_ + 0x198), &ang, &idx, 0, 0, 0, 2);
-                fn_8017EADC((f32*)(this_ + 0xc), &saved.x);
+                fn_8017EADC((f32*)(this_ + 0xc), (f32*)&saved);
                 if (Game_CountActivePlayers(lbl_8053AAF8) <= 1) {
                     if (*(s32*)(this_ + 0x258) == 0) {
                         ang += *(u16*)(this_ + 0x2b8);
@@ -1238,6 +1252,10 @@ extern "C" void Fgan_Init(char* this_) {
         *(u32*)(this_ + 0x230) = 0x1b;
         break;
     }
+#if defined(VERSION_G4SP01)
+    *(void**)(this_ + 0x2e0) = 0;
+    *(void**)(this_ + 0x2e0) = GetParticleSystem();
+#endif
 }
 #pragma opt_strength_reduction reset
 #pragma opt_propagation reset

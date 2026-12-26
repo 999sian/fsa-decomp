@@ -1,4 +1,5 @@
 // TU 0x802ec1d4-0x802ec73c — Actor 'GEN3' (Table-Driven Multi-Actor Spawner).
+#include "Game/RegionalOffsets.h"
 #include "Game/esd/types.h"
 #include "Game/esd/Actor.h"
 
@@ -101,7 +102,7 @@ extern "C" void fn_802EC238(Gen3Actor* p) {
         if (p->mTimer == 0) {
             i = lbl_8046F450[p->mTypeIndex];
             Actor_CreateByID(GetActorPool(), p->mTargetFourCC, p->mRoomId, p->mPos, i, -1, -1);
-            if (*(u32*)(gSoundMgr + 0x58) != 0x1000021 && *(u8*)(lbl_8053AAF8 + 0x7f) == 1 &&
+            if (*(u32*)(gSoundMgr + SOUND_CURRENT_BGM) != 0x1000021 && *(u8*)(lbl_8053AAF8 + 0x7f) == 1 &&
                 p->mSuppressBgm == 0) {
                 Sound_StartBgm(gSoundMgr, 0x1000021, 1, 0);
             }

@@ -1,4 +1,4 @@
-#include "types.h"
+#include "Navi/m_Do_hostIO.h"
 extern "C" void fn_800737CC(u8* p, s32 mode);
 extern "C" s16 fn_80015CA4(u8* p);
 extern "C" void fn_80017FCC(u8* p);
@@ -27,7 +27,7 @@ struct Entry_80281230 { u16 a; u16 b; f32 f0; f32 f1; f32 f2; f32 f3; };
 extern Entry_80281230 lbl_80281230[];
 extern u16 lbl_802FCAD0[4];
 extern u8 lbl_802FCAA8[8];
-extern "C" void fn_80022438(void*, void*, s32, s32, f32, f32, f32, f32);
+extern "C" void dNpc_setAnm(void*, void*, s32, s32, f32, f32, f32, f32);
 struct StateObj_80072080;
 typedef BOOL (StateObj_80072080::*StateFunc_80072080)(int);
 struct StateObj_80072080 {
@@ -647,7 +647,7 @@ extern "C" BOOL fn_800738DC(u8* self, s32 idx)
         *(u16*)(self + 0x2de) = e->a;
         k = lbl_802FCAD0[*(u16*)(self + 0x2de)];
         *(u8*)(self + 0x2e7) = 0;
-        fn_80022438(*(void**)(self + 0x258), lbl_802FCAA8, k, e->b, f0, f1, e->f2, e->f3);
+        dNpc_setAnm(*(void**)(self + 0x258), lbl_802FCAA8, k, e->b, f0, f1, e->f2, e->f3);
     }
     return 0;
 }
@@ -871,8 +871,6 @@ extern "C" void fn_80075B40(void) {
 }
 
 extern "C" void fn_80076890(u8* p);
-extern "C" s32 fn_800126C8(void*, void*, void*);
-extern u8 lbl_8029FDB4[];
 extern u8 lbl_80281584[];
 extern "C" int fn_80076250(u8* p) {
 	*(u8**)(lbl_802BB0FC + 0x3c) = p;
@@ -896,7 +894,7 @@ extern "C" int fn_80076250(u8* p) {
 	*(f32*)(p + 0x2e8) = 1.0f;
 	*(f32*)(p + 0x3e4) = 0.0f;
 	if ((s8)lbl_802C4E74[4] < 0) {
-		lbl_802C4E74[4] = fn_800126C8(lbl_8029FDB4 + 4, lbl_80281584, lbl_802C4E74);
+		lbl_802C4E74[4] = fn_800126C8(&g_mDoHIO_root.subRoot, lbl_80281584, lbl_802C4E74);
 	}
 	*(s32*)(lbl_802C4E74 + 8) += 1;
 	return 4;

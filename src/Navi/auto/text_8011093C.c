@@ -1,4 +1,5 @@
-#include "types.h"
+#include "Navi/m_Do_hostIO.h"
+#include "Navi/d_staffRoll.h"
 struct VObj_800A1A64 {
     virtual void v0();
     virtual void v1();
@@ -23,33 +24,14 @@ extern "C" void fn_80060820(f32 a);
 extern "C" void fn_8002F308(s32 a);
 extern "C" void fn_8002F228(s32 a);
 extern "C" s32 fn_8002F2E0(s32 a);
-extern "C" s32 fn_8011171C(u8* self, s16 a, u8 b, u32 c, u32 d);
+extern "C" s32 StaffRollScreen_fadeFilter(u8* self, s16 a, u8 b, u32 c, u32 d);
 extern f32 lbl_8030134C;
-extern u8 lbl_802C5B7C[];
+extern u8 g_staffRollHIO[];
 extern void* lbl_802FF278;
 extern u8 lbl_802FF140;
 extern f32 lbl_80301340;
 extern "C" void fn_80060794(void*, void*, void*, void*);
 extern "C" f32 fn_801118D8(u8* self, u8 b, s16 a);
-struct Unk802C5B7C {
-    u8 pad0[4];
-    s8 unk4;
-    u8 pad5[3];
-    u32 unk8;
-};
-struct VObj_80111840A {
-    virtual void v0(s32);
-};
-struct VObj_80111840B {
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-};
 struct VObj_801116EC {
     virtual void m0();
     virtual void m1(s32 a);
@@ -60,6 +42,32 @@ struct VObj_801116EC {
     virtual void m6();
     virtual void m7(s32 a);
 };
+extern "C" void fn_8003ABDC(void*, u32, u32, s32, s32);
+extern "C" void fn_8003ABF0(void*, u32, s32, u32, s32, s32, s32, s32);
+#pragma push
+#pragma use_lmw_stmw off
+// Resets the credits to their start: the filter pane on the fade-in's first frame, the first messages
+// written into the lines of both pages, and the pages one below the other under their scroll position.
+extern "C" void StaffRollScreen_reset(StaffRollScreen* self) {
+    self->fadeFrame = 0;
+    StaffRollScreen_fadeFilter((u8*)self, self->fadeFrame, ((StaffRollHIO*)g_staffRollHIO)->fadeInFrames, NAVI_PON_CURVE_SQUARE, NAVI_PON_FADE_IN);
+    self->lastLineSet = 0;
+    self->page = 1;
+    self->messageNo = STAFF_ROLL_FIRST_MESSAGE;
+    self->lastMessageNo = STAFF_ROLL_LAST_MESSAGE;
+    fn_8003ABDC(self->message, 0, 0, 0, 0);
+    for (int page = 0; page < STAFF_ROLL_PAGE_NUM; page++) {
+        for (int line = 0; line < STAFF_ROLL_LINE_NUM; line++) {
+            fn_8003ABF0(self->message, (u32)self->lineBuffers[page][line], 0, (u32)self->linePanes[page][line], 0, self->messageNo, 0, 0);
+            self->messageNo++;
+        }
+    }
+    self->pageY[0] = 520.0f;
+    self->pageY[1] = 1040.0f;
+    self->pagePanes[0]->move(self->pageX[0], self->pageY[0]);
+    self->pagePanes[1]->move(self->pageX[1], self->pageY[1]);
+}
+#pragma pop
 extern "C" void fn_80111170(NaviState_8011093C* p) {
     (p->*lbl_8028F100[((u8*)p)[0x118]])();
 }
@@ -70,12 +78,12 @@ extern "C" void fn_801111A8(u8* self) {
         fn_80060820(lbl_8030134C);
         fn_8002F308(0x1e);
     }
-    iVar1 = fn_8011171C(self, *(s16*)(self + 0x116), lbl_802C5B7C[0xc], 0, 0);
+    iVar1 = StaffRollScreen_fadeFilter(self, *(s16*)(self + 0x116), g_staffRollHIO[0xc], 0, 0);
     *(s16*)(self + 0x116) = *(s16*)(self + 0x116) + 1;
     if (iVar1 == 1) {
         *(s16*)(self + 0x116) = 0;
         fn_8002F228(0x27);
-        self[0x11c] = lbl_802C5B7C[0xd];
+        self[0x11c] = g_staffRollHIO[0xd];
         self[0x118] = 1;
     }
 }
@@ -140,7 +148,7 @@ extern "C" void fn_80111718(void)
 {
 }
 
-extern "C" s32 fn_8011171C(u8* self, s16 a, u8 b, u32 c, u32 d) {
+extern "C" s32 StaffRollScreen_fadeFilter(u8* self, s16 a, u8 b, u32 c, u32 d) {
     f32 f;
     if (a < 0) {
         return 0;
@@ -168,20 +176,19 @@ extern "C" void fn_801117DC(u8* p) {
     }
 }
 
-extern u8 lbl_8029FDB4[];
-extern "C" void fn_800127A0(void*);
-extern "C" void fn_800127A0(void*, s8);
-extern "C" void fn_80111840(u8* p) {
-    VObj_80111840A* a = *(VObj_80111840A**)(p + 0xc);
-    if (a != nullptr) {
-        a->v0(1);
+// Deletes the staff roll's J2DScreen and frees the archive's resources. The last screen alive also takes the
+// tuning values off the HIO debug tool.
+extern "C" void StaffRollScreen_delete(StaffRollScreen* self) {
+    StaffRollJ2DScreen* screen = self->screen;
+    if (screen != nullptr) {
+        screen->destroy(1);
     }
-    (*(VObj_80111840B**)(p + 4))->v7();
-    s8 idx = ((Unk802C5B7C*)lbl_802C5B7C)->unk4;
-    if (idx >= 0) {
-        if (--((Unk802C5B7C*)lbl_802C5B7C)->unk8 == 0) {
-            fn_800127A0(lbl_8029FDB4 + 4, idx);
-            ((Unk802C5B7C*)lbl_802C5B7C)->unk4 = -1;
+    self->archive->removeResourceAll();
+    s8 childNo = ((StaffRollHIO*)g_staffRollHIO)->childNo;
+    if (childNo >= 0) {
+        if (--((StaffRollHIO*)g_staffRollHIO)->useCount == 0) {
+            mDoHIO_deleteChild(&g_mDoHIO_root.subRoot, childNo);
+            ((StaffRollHIO*)g_staffRollHIO)->childNo = -1;
         }
     }
 }

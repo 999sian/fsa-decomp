@@ -1,4 +1,4 @@
-#include "types.h"
+#include "Navi/m_Do_hostIO.h"
 struct VObj_800CC1C4 {
     virtual void v0();
     virtual void v1();
@@ -33,8 +33,6 @@ struct Unk_800CDA38 {
     s32 unk8;
 };
 
-extern u8 lbl_8029FDB4[];
-extern "C" void fn_800127A0(void*, s8 = 0);
 
 struct VObj_800A1A64 {
     virtual void v0();
@@ -65,6 +63,39 @@ extern "C" void fn_800CD6FC(u8* self);
 extern "C" void fn_800CD3C4(u8* self);
 extern "C" s32 fn_800CD8E4(u8* self, s16 i, u8 n, void* unused, s32 mode, f32 from, f32 to);
 extern "C" s32 fn_800CD7CC(u8* self, s16 i, u8 n, void* unused, s32 mode, f32 from, f32 to);
+extern char lbl_802889F0[];
+extern char lbl_802FD450[8], lbl_802FD458[4], lbl_802FD45C[4];
+extern void* lbl_802FEC74;
+extern "C" void* fn_8015A90C(u32);
+extern "C" void* fn_80178E80(void*);
+extern "C" void* fn_8011FD10();
+extern "C" void fn_8011FD18(void*, char*, int, char*, ...);
+extern "C" void fn_80007AB8(char*, int, char*, ...);
+extern "C" void fn_80179030(void*, char*, u32, void*);
+extern "C" void fn_800CC8BC(u8*);
+extern "C" void fn_800CCF80(u8*);
+extern "C" void fn_800CC7B4(u8* self) {
+    static char file[] = "d_event_bingo.cpp";
+    static char check[] = "debingo.screen != 0";
+    static char layout[] = "bingo.blo";
+    Unk_800CDA38* hio = (Unk_800CDA38*)lbl_802C5714;
+    if (hio->unk4 < 0) {
+        hio->unk4 = fn_800126C8(&g_mDoHIO_root.subRoot, lbl_802FD450, hio);
+    }
+    ((Unk_800CDA38*)lbl_802C5714)->unk8++;
+    *(void**)(self + 4) = lbl_802FEC74;
+    void* screen = fn_8015A90C(0x118);
+    if (screen) screen = fn_80178E80(screen);
+    *(void**)(self + 0xc) = screen;
+    if (!*(void**)(self + 0xc)) {
+        fn_8011FD18(fn_8011FD10(), file, 0x66, lbl_802FD458, check);
+        fn_80007AB8(file, 0x66, lbl_802FD45C);
+    }
+    fn_80179030(*(void**)(self + 0xc), layout, 0x100000, *(void**)(self + 4));
+    fn_800CC8BC(self);
+    fn_800CCF80(self);
+}
+
 extern "C" void fn_800CCF80(u8* self) {
     f32 scale = lbl_80300EF0;
     u8* tbl = lbl_802C5714;
@@ -177,6 +208,25 @@ extern "C" s32 fn_800CD7CC(u8* self, s16 i, u8 n, void* unused, s32 mode, f32 fr
     return 0;
 }
 
+extern "C" s32 fn_800CD8E4(u8* self, s16 i, u8 n, void* unused, s32 mode, f32 from, f32 to) {
+    if (i < 0) {
+        return 0;
+    }
+    if (i > n) {
+        return 1;
+    }
+    f32 t = fn_800CDAFC(self, n, i);
+    f32 d = t * (to - from);
+    (*(VObj_800CC1C4**)(self + 0x68))->SetPos(*(f32*)(self + 0x70) + (from + d), *(f32*)(self + 0x74));
+    if (mode != 2) {
+        if (mode == 1) {
+            t = lbl_80300EE4 - t;
+        }
+        (*(VObj_800CC1C4**)(self + 0x68))->SetAlpha((s32)((f32)*(u8*)(self + 0x6c) * t));
+    }
+    return 0;
+}
+
 extern "C" void fn_800CD9FC(u8* p) {
     char* base = lbl_802B7CA0 + 0x1424;
     fn_80060794(base, base + 0x204, base + 0x208, p + 8);
@@ -192,7 +242,7 @@ extern "C" void fn_800CDA38(u8* p) {
     s8 idx = g->unk4;
     if (idx >= 0) {
         if (--g->unk8 == 0) {
-            fn_800127A0(lbl_8029FDB4 + 4, idx);
+            mDoHIO_deleteChild(&g_mDoHIO_root.subRoot, idx);
             g->unk4 = -1;
         }
     }

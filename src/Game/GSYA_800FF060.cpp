@@ -1,5 +1,6 @@
 // GSYA_800FF060: .text 0x800FF060-0x8010089C (actor GSYA)
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #define Vec SDKVec
 #define PSVECMag SDK_PSVECMag
@@ -219,7 +220,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
                     p->state=2;p->timer=0;
                 }else{
                     s32 count=Game_CountActivePlayers(lbl_8053AAF8);
-                    p->chosen=(s32)((f32)count*((JMARandFast*)((u8*)lbl_8053AAF8+0xb4))->get_ufloat_1());
+                    p->chosen=(s32)((f32)count*((JMARandFast*)((u8*)lbl_8053AAF8+GAME_RNG_SEED))->get_ufloat_1());
                     if(p->chosen==4)p->chosen=3;
                     fn_803894BC(p->player,p->chosen+1);
                     fn_8038938C(p->player,p->timeFactor);
@@ -270,7 +271,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
             p->scores[0]=0;p->scores[1]=0;p->scores[2]=0;p->scores[3]=0;p->timeFactor=0;
             fn_80230534(0);fn_802308E0(p->player);fn_8022B278();
             fn_801F0D20(p,0x3a);
-            p->audio=*(s32*)(gSoundMgr+0x58);
+            p->audio=*(s32*)(gSoundMgr+SOUND_CURRENT_BGM);
             Sound_StartBgm(gSoundMgr,0x1000007,1,0);
             u32 flag=p->flag;
             if(flag)fn_802D8050(GetAreaManager(),flag,1,0xff);

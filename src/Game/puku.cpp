@@ -1,5 +1,6 @@
 // PUKU actor. TU 8017B140-8017C01C.
 // Functions: dtor, draw (slot 6, TODO), update (slot 3, TODO), tile check, init (slot 1).
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "Game/ItemBase.h"
 #include "JSystem/JGeometry/Vec.h"
@@ -19,7 +20,7 @@ struct PukuRandom {
         return out.f - 1.0f;
     }
 };
-struct PukuGame { u8 pad[0xb4]; PukuRandom rnd; };
+struct PukuGame { u8 pad[GAME_RNG_SEED]; PukuRandom rnd; };
 extern PukuGame* lbl_8053AAF8;
 
 // PUKU destructor
@@ -41,7 +42,7 @@ struct PukuResMgr {
     virtual void v3();
     virtual void* get(u32 type, const char* name);
 };
-struct PukuGameRes { u8 pad[0xa4]; PukuResMgr* res; };
+struct PukuGameRes { u8 pad[GAME_UI_ARCHIVE]; PukuResMgr* res; };
 extern "C" void fn_802F86CC(void* layer, void* pos, void* res, s32 id, f32 sx, f32 sy, DrawRec* rec);
 extern "C" void Actor_SyncSpriteToGba(void* a, s32 room, void* pos, s32 id, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
 extern u8* lbl_8053AB10;

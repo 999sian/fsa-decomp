@@ -456,23 +456,12 @@ extern "C" void fn_801D72C0(Tu6CECGroup* g, Tu6CECVec p) {
         if (id >= 0) {
             char* a = (char*)ActorPool_GetByHandle(GetActorPool(), id);
             if (a != 0) {
-                s16 ang = -(s16)(g->m54 + off);
                 JGeometry::TVec3<f32> d;
-                d.z = g->pos[2];
-                f32 radius = g->m5c;
-                f32 center = 0.0f;
-                f32 px = g->pos[0];
-                f32 py = g->pos[1];
-                f32 cs = JMASSin(ang);
-                f32 sn = JMASCos(ang);
-                f32 y = py + (center * cs + radius * sn);
-                f32 x = px + (center * sn - radius * cs);
-                d.x = x;
-                d.y = y;
+                tu6cec_orbit(d, g->pos, 0.0f, g->m5c, -(s16)(g->m54 + off));
                 d.sub(*(JGeometry::TVec3<f32>*)g->pos);
                 d.normalize();
                 d.scale(lbl_8053F18C);
-                *(JGeometry::TVec3<f32>*)(a + 0x3c) = JGeometry::TVec3<f32>(d.x, d.y, 0.0f);
+                *(JGeometry::TVec3<f32>*)(a + 0x3c) = JGeometry::TVec3<f32>(d.x, d.y, lbl_8053F150);
             }
         }
     }

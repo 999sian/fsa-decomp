@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JGeometry/Box.h"
@@ -67,11 +68,11 @@ extern "C" void fn_802CC21C(char* p) {
         if (player >= 0 || fn_801F2DB4(p, 0x48424d42, 0x4e554c4c, 0)) {
             fn_802A3948(lbl_8053AC98, p + 0xc, player, *(unsigned long*)(p + 4), 0xaf);
             {
-                void* resource = (*(JKRFileLoader**)(lbl_8053AAF8 + 0xa4))->getResource(0x53434820, lbl_8046D908);
+                void* resource = (*(JKRFileLoader**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434820, lbl_8046D908);
                 LoadBgCharData(*(void**)(lbl_8053AB10 + 0x20), (unsigned long)resource, 704, 0, 0x5c0, 0x40);
             }
             {
-                void* resource = (*(JKRFileLoader**)(lbl_8053AAF8 + 0xa4))->getResource(0x53434820, lbl_8046D908);
+                void* resource = (*(JKRFileLoader**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434820, lbl_8046D908);
                 LoadBgCharData(*(void**)(lbl_8053AB10 + 0x20), (unsigned long)resource, 768, 0, 0x7c0, 0x40);
             }
             *(int*)(p + 0x240) = 1;
@@ -101,11 +102,11 @@ extern "C" void fn_802CC21C(char* p) {
         if (player >= 0 || fn_801F2DB4(p, 0x48424d42, 0x4e554c4c, 0)) {
             fn_802A3884(lbl_8053AC98, p + 0xc, player, *(unsigned long*)(p + 4), 0xae);
             {
-                void* resource = (*(JKRFileLoader**)(lbl_8053AAF8 + 0xa4))->getResource(0x53434820, lbl_8046D908);
+                void* resource = (*(JKRFileLoader**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434820, lbl_8046D908);
                 LoadBgCharData(*(void**)(lbl_8053AB10 + 0x20), (unsigned long)resource, 576, 0, 0x5c0, 0x40);
             }
             {
-                void* resource = (*(JKRFileLoader**)(lbl_8053AAF8 + 0xa4))->getResource(0x53434820, lbl_8046D908);
+                void* resource = (*(JKRFileLoader**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434820, lbl_8046D908);
                 LoadBgCharData(*(void**)(lbl_8053AB10 + 0x20), (unsigned long)resource, 640, 0, 0x7c0, 0x40);
             }
             *(int*)(p + 0x240) = 3;

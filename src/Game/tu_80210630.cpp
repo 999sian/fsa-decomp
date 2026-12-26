@@ -67,41 +67,84 @@ extern "C" const float lbl_8053FAC8;
 extern "C" const double lbl_8053FAD0;
 extern "C" char* lbl_8053AB10;
 
-extern "C" void fn_80210630(Actor* p, bool flag, unsigned char a, unsigned char b, unsigned char c)
+extern "C" void fn_80210630(Actor* p, unsigned char flag, unsigned char a, unsigned char b, unsigned char c)
 {
-	u8* tex = (u8*)fn_804032E8(0x54494D47, lbl_804A61A8[p->field_98 + (flag ? 4 : 0)]);
-	LimtDrawParam prm;
-	float mtx[3][4];
-	float sz = (1.0f / 3.0f) * p->field_54.z;
-	float sy = (1.0f / 3.0f) * p->field_54.y;
-	float sx = (1.0f / 3.0f) * p->field_54.x;
+	struct Rec {
+		u8 ids[0x10];
+		s32 w10;
+		s32 w14;
+		void* w18;
+		u8 b1c, b1d, b1e, b1f, b20, b21, b22, b23, b24, b25, b26;
+		s32 w28;
+		u8 b2c, b2d, b2e;
+		s32 w30;
+		s32 w34;
+		s32 w38;
+	};
+	float sx, sy, sz;
+	void* tex = fn_804032E8(0x54494D47, lbl_804A61A8[p->field_98 + (flag ? 4 : 0)]);
+	Rec rec;
+	float mat[3][4];
+	rec.w10 = -1;
+	rec.w14 = -1;
+	for (u32 i = 0; (u8)i < 0x10; i += 8) {
+		rec.ids[(u8)i] = i;
+		rec.ids[(u8)(i + 1)] = i + 1;
+		rec.ids[(u8)(i + 2)] = i + 2;
+		rec.ids[(u8)(i + 3)] = i + 3;
+		rec.ids[(u8)(i + 4)] = i + 4;
+		rec.ids[(u8)(i + 5)] = i + 5;
+		rec.ids[(u8)(i + 6)] = i + 6;
+		rec.ids[(u8)(i + 7)] = i + 7;
+	}
+	sz = lbl_8053FAC4 * p->field_54.z;
+	sy = lbl_8053FAC4 * p->field_54.y;
+	sx = lbl_8053FAC4 * p->field_54.x;
+	rec.w14 = 0;
+	rec.b1c = 0;
+	float pz = p->field_0C.z;
+	rec.b1d = 0;
 	JGeometry::TVec3<f32> v(*(JGeometry::TVec3<f32>*)&p->field_0C);
-	float ox = lbl_8046A470[p->field_98];
-	float oy = lbl_8046A480[p->field_98];
 	s32 room = p->field_04;
-	prm.reset();
-	prm.m4C = a;
-	prm.m4D = b;
-	prm.mAlpha = c;
-	mtx[0][3] = 0.0f;
-	mtx[1][3] = 0.0f;
-	mtx[2][3] = 0.0f;
-	mtx[0][0] = sx;
-	mtx[0][1] = 0.0f;
-	mtx[0][2] = 0.0f;
-	mtx[1][0] = 0.0f;
-	mtx[1][1] = sy;
-	mtx[1][2] = 0.0f;
-	mtx[2][0] = 0.0f;
-	mtx[2][1] = 0.0f;
-	mtx[2][2] = sz;
-	prm.mMtx = mtx;
-	u16 w = *(u16*)(tex + 2);
-	v.x += sx * (0.5f * w - ox);
-	u16 h = *(u16*)(tex + 4);
-	v.y += sy * (0.5f * h - oy);
+	rec.w18 = 0;
+	rec.w10 = -1;
+	rec.b1e = 0;
+	rec.b1f = 1;
+	rec.b20 = 1;
+	rec.b21 = 0;
+	rec.b22 = 0;
+	rec.b23 = 0;
+	rec.b24 = 0;
+	rec.b25 = 0;
+	rec.b26 = 1;
+	rec.w28 = 3;
+	rec.b2c = 1;
+	rec.b2d = 0;
+	rec.b2e = 0;
+	rec.w30 = -1;
+	rec.w34 = 0;
+	rec.w38 = 2;
+	rec.b1c = a;
+	rec.b1d = b;
+	*(u8*)&rec.w14 = c;
+	mat[0][3] = lbl_8053FAC0;
+	mat[1][3] = lbl_8053FAC0;
+	mat[2][3] = lbl_8053FAC0;
+	mat[0][0] = sx;
+	mat[0][1] = lbl_8053FAC0;
+	mat[0][2] = lbl_8053FAC0;
+	mat[1][0] = lbl_8053FAC0;
+	mat[1][1] = sy;
+	mat[1][2] = lbl_8053FAC0;
+	mat[2][0] = lbl_8053FAC0;
+	mat[2][1] = lbl_8053FAC0;
+	mat[2][2] = sz;
+	rec.w18 = mat;
+	v.z = pz;
+	v.x = v.x + sx * (lbl_8053FAC8 * (float)*(unsigned short*)((char*)tex + 2) - lbl_8046A470[p->field_98]);
+	v.y = v.y + sy * (lbl_8053FAC8 * (float)*(unsigned short*)((char*)tex + 4) - lbl_8046A480[p->field_98]);
 	if (room < 8) {
-		fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), &v, tex, &prm);
+		fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), &v, tex, &rec);
 	}
 }
 

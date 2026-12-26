@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 #include "JSystem/JFramework/JFWSystem.h"
@@ -130,7 +131,7 @@ void main(void)
     gameHeap = create__12JKRSolidHeapFUlP7JKRHeapb(0x180000, JKRHeap::sRootHeap, false);
     void* solidHeap = gameHeap;
     gameHeap = create__10JKRExpHeapFUlP7JKRHeapb(0xffffffff, JKRHeap::sRootHeap, false);
-    void* audioContext = __nw__FUlP7JKRHeapi(0x90, gameHeap, 0);
+    void* audioContext = __nw__FUlP7JKRHeapi(SOUND_OFFSET(0x90), gameHeap, 0);
     if (audioContext != NULL) {
         audioContext = fn_8045A080(audioContext);
     }
@@ -142,7 +143,7 @@ void main(void)
     *(u8*)((u8*)JUTProcBar::getManager() + 0x130) = 0;
     void* loaderHeap = create__10JKRExpHeapFUlP7JKRHeapb(0x800, gameHeap, false);
     fn_80401FEC(OSGetThreadPriority(OSGetCurrentThread()) - 1, loaderHeap, 0);
-    void* bootScreen = __nw__FUlP7JKRHeapi(0x7c, gameHeap, 0);
+    void* bootScreen = __nw__FUlP7JKRHeapi(BOOT_SCREEN_STATE + 4, gameHeap, 0);
     if (bootScreen != NULL) {
         bootScreen = fn_804009CC(bootScreen);
     }
@@ -174,7 +175,7 @@ void main(void)
             }
         } while (fn_80401518(&lbl_8053ADE8) != 0);
 
-        if (lbl_8053AAF0[0x78] >= 4) {
+        if (lbl_8053AAF0[BOOT_SCREEN_STATE] >= 4) {
             JFWDisplay::getManager()->beginRender();
             if (lbl_80529DEC[0x251] == 0) {
                 fn_80136828(lbl_8053AAF8);
@@ -188,7 +189,7 @@ void main(void)
             JFWDisplay::getManager()->endRender();
             fn_803FFAA8(lbl_8053AAF0);
             u8* bootState = lbl_8053AAF0;
-            if ((bootState[0x78] >= 4) & 1) {
+            if ((bootState[BOOT_SCREEN_STATE] >= 4) & 1) {
                 ((void (*)(void*))fn_803FF2C4)(bootState);
                 void* gameContext = __nw__FUl(0x11c);
                 if (gameContext != NULL) fn_80139300();

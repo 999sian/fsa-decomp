@@ -55,12 +55,20 @@ extern "C" void fn_802CEBEC(void* this_, void* b, void* c) {
     fn_801F132C(this_, b, c, (char*)this_ + 0x23c);
 }
 
+#if defined(VERSION_G4SP01)
+enum { SCATTER_HEART_CHANCE = 30 };
+static inline bool isRupeeRoll(s32 roll) { return roll % 4 != 0; }
+#else
+enum { SCATTER_HEART_CHANCE = 60 };
+static inline bool isRupeeRoll(s32 roll) { return (roll & 1) != 0; }
+#endif
+
 // Spawns the breakable actor's configured reward, then deactivates it.
 extern "C" void Breakable_SpawnDrop(char* actor) {
     BreakableDropActor* drop = (BreakableDropActor*)actor;
     if (drop->dropMode == BREAKABLE_SCATTER_DROPS) {
         if (drop->dropKind == BREAKABLE_DROP_CHANCE_HEART) {
-            if (RandomInt(100) < 60) {
+            if (RandomInt(100) < SCATTER_HEART_CHANCE) {
                 Actor_CreateByID(GetActorPool(), 'HART', drop->room, &drop->position, 0, -1, -1);
             }
         } else if (drop->variant == BREAKABLE_VARIANT_TWO_HEARTS) {
@@ -96,7 +104,7 @@ extern "C" void Breakable_SpawnDrop(char* actor) {
             s32 roll = RandomInt(100);
             if (drop->variant == BREAKABLE_VARIANT_STANDARD) {
                 if (roll >= 40 && roll <= 60) {
-                    if (roll & 1) {
+                    if (isRupeeRoll(roll)) {
                         if (drop->position.z > 0.0f) {
                             Actor_CreateByID(GetActorPool(), 'RUPY', drop->room, &drop->position, 0x260a00, -1, -1);
                         } else {
@@ -107,7 +115,7 @@ extern "C" void Breakable_SpawnDrop(char* actor) {
                     }
                 }
             } else if (roll <= 10) {
-                if (roll & 1) {
+                if (isRupeeRoll(roll)) {
                     Actor_CreateByID(GetActorPool(), 'RUPY', drop->room, &drop->position, 0x260000, -1, -1);
                 } else {
                     Actor_CreateByID(GetActorPool(), 'HART', drop->room, &drop->position, 0, -1, -1);

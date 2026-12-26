@@ -1,4 +1,5 @@
 #define GAME_ACTOR_USE_SDK_VEC
+#include "Game/RegionalOffsets.h"
 #include "Game/Actor.h"
 #include "Game/ItemBase.h"
 #include "JSystem/JGeometry/Vec.h"
@@ -77,7 +78,7 @@ extern "C" void Tutl_Draw(u8* p) {
         }
         image = self->mTopFrame + topImages[self->mTopKind];
         if (self->mRoom < TUTL_GBA_ROOM) {
-            void* sprites = (*(FsaResourceManager**)(lbl_8053AAF8 + 0xA4))->getResource('SOB ', resourceName);
+            void* sprites = (*(FsaResourceManager**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource('SOB ', resourceName);
             fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &pos, sprites, image, lbl_80542720, lbl_80542720, &rec);
         }
     }
@@ -97,7 +98,7 @@ extern "C" void Tutl_Draw(u8* p) {
     }
     image = bodyImages[self->mBodyFrame] + TUTL_BODY_FIRST_IMAGE;
     if (self->mRoom < TUTL_GBA_ROOM) {
-        void* sprites = (*(FsaResourceManager**)(lbl_8053AAF8 + 0xA4))->getResource('SOB ', resourceName);
+        void* sprites = (*(FsaResourceManager**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource('SOB ', resourceName);
         fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &self->mPos, sprites, image, lbl_80542720, lbl_80542720, &rec);
     }
 }
@@ -120,8 +121,8 @@ extern "C" void fn_80353A50(u8* p) {
         *(s32*)(p + 0x244) &= 3;
         if (*(s32*)(p + 0x244) == 0) {
             u8* rng = lbl_8053AAF8;
-            *(u32*)(rng + 0xb4) = *(u32*)(rng + 0xb4) * 0x19660d + 0x3c6ef35f;
-            u32 bits = (*(u32*)(rng + 0xb4) >> 9) | 0x3f800000;
+            *(u32*)(rng + GAME_RNG_SEED) = *(u32*)(rng + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+            u32 bits = (*(u32*)(rng + GAME_RNG_SEED) >> 9) | 0x3f800000;
             *(s32*)(p + 0x240) = (s32)(lbl_80542728 * (*(f32*)&bits - lbl_80542720)) + 0x3c;
         } else {
             *(s32*)(p + 0x240) = 2;

@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "Game/ItemBase.h"
 #include "JSystem/JGeometry/Matrix.h"
 #include "types.h"
@@ -76,7 +77,7 @@ extern f32 lbl_8053C4DC;
 extern s32 lbl_80464328[];
 extern "C" void Actor_FindNearestPlayer(void* this_, void* p, u16* a, s32* b, f32* c, s32* d, s32 e, s32 f);
 extern "C" void* GetAreaManager();
-extern "C" void fn_802D79E8(void*, s32, s32, f32, f32);
+extern "C" void AreaManager_ShakeRoom(void*, s32, s32, f32, f32);
 extern "C" void* SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void* GetParticleSystem();
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
@@ -128,7 +129,7 @@ extern "C" s32 fn_8010C294(u8* actor, s32 nextState) {
         SHBL_neg2(bounceVelocity, *(JGeometry::TVec3<f32>*)(actor + 0x3c));
         *(JGeometry::TVec3<f32>*)(actor + 0x3c) = bounceVelocity;
         *(f32*)(actor + 0x44) = 1.0f;
-        fn_802D79E8(GetAreaManager(), *(s32*)(actor + 4), 0, 4.0f, 0.0f);
+        AreaManager_ShakeRoom(GetAreaManager(), *(s32*)(actor + 4), 0, 4.0f, 0.0f);
         u8* trailEmitter = *(u8**)(actor + 0x374);
         if (trailEmitter != 0) {
             *(u32*)(trailEmitter + 0xf4) |= 1;
@@ -255,7 +256,7 @@ extern "C" void fn_8010C6E4(u8* this_) {
     void* pos=this_+0xc;
     s32 frame=*(s32*)(this_+0x284)+0x165;
     if (*(s32*)(this_+4)<8) {
-        SHBLResourceMgr* resMgr=*(SHBLResourceMgr**)((u8*)lbl_8053AAF8+0xa4);
+        SHBLResourceMgr* resMgr=*(SHBLResourceMgr**)((u8*)lbl_8053AAF8+GAME_UI_ARCHIVE);
         void* sprite=resMgr->get('SOB ',lbl_80464334);
         fn_802F86CC(*(void**)((u8*)lbl_8053AB10+0x20),pos,sprite,frame,&rec,lbl_8053C4D4,lbl_8053C4D4);
     }

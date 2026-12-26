@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
@@ -49,8 +50,8 @@ extern "C" Actor* fn_801291A0(Actor* p, s16 n) {
 
 static inline f32 crgnRandomFrom(void* game, int multiplier) {
     u32* seed = (u32*)game;
-    seed[45] = seed[45] * multiplier + 0x3c6ef35f;
-    u32 bits = (seed[45] >> 9) | 0x3f800000;
+    seed[GAME_RNG_SEED / 4] = seed[GAME_RNG_SEED / 4] * multiplier + 0x3c6ef35f;
+    u32 bits = (seed[GAME_RNG_SEED / 4] >> 9) | 0x3f800000;
     return *(f32*)&bits - 1.0f;
 }
 

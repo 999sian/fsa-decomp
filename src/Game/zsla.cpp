@@ -1,5 +1,6 @@
 // TU 0x802223fc-0x80222cc4 (actor ZSLA).
 // Function bodies from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 
 extern "C" {
@@ -144,14 +145,14 @@ extern "C" void fn_8022249C(void* this_) {
 }
 
 
-// ---- fn_802224D0 / fn_80222668 / fn_80222730 / fn_802229EC ----
+// ---- fn_802224D0 / fn_80222668 / ZslaLaunchOktmRow / fn_802229EC ----
 #include "JSystem/JGeometry.h"
 
 union ZslaRandomFloat { f32 f; u32 s; };
 struct ZslaRandom {
     u32 seed;
 };
-struct ZslaGame { u8 pad[0xb4]; ZslaRandom rnd; };
+struct ZslaGame { u8 pad[GAME_RNG_SEED]; ZslaRandom rnd; };
 
 extern "C" {
 extern const f32 lbl_8053FE70;
@@ -227,7 +228,7 @@ void fn_802224D0(void* this_) {
     }
 }
 
-void fn_80222730(void* this_);
+void ZslaLaunchOktmRow(void* this_);
 
 void fn_80222668(void* this_, s32 state) {
     char* p = (char*)this_;
@@ -240,7 +241,7 @@ void fn_80222668(void* this_, s32 state) {
         AnmSeqCtrl_SetSeq(p + 0x270, 0x1b, 0, 0);
         break;
     case 6:
-        fn_80222730(this_);
+        ZslaLaunchOktmRow(this_);
         (*(s32*)(p + 0x2bc))++;
         break;
     case 7:
@@ -269,55 +270,56 @@ static inline void ZslaLaunchUp(char* a, f32 height) {
     *(s32*)(a + 0x23c) = (s32)(height * (one / *(f32*)(a + 0x40)));
 }
 #pragma opt_propagation off
-void fn_80222730(void* this_) {
+void ZslaLaunchOktmRow(void* zsla) {
+    // Launch a staggered row of OKTM actors from below the room bounds.
     f32 zero;
     f32 spreadX;
     f32 one;
     f32 two;
     f32 spreadY;
-    f32 baseY;
-    f32 x;
-    f32 height;
-    char* p = (char*)this_;
-    s32 room = *(s32*)(p + 0x4);
-    char* cfg = GetAreaManager();
-    f32* rect;
+    f32 spawnY;
+    f32 slotX;
+    f32 travelHeight;
+    char* actor = (char*)zsla;
+    s32 room = *(s32*)(actor + 0x4);
+    char* areaManager = GetAreaManager();
+    f32* bounds;
     if (room < 8) {
-        rect = (f32*)(cfg + 0xcc);
+        bounds = (f32*)(areaManager + 0xcc);
     } else {
-        rect = (f32*)(cfg + 0xdc);
+        bounds = (f32*)(areaManager + 0xdc);
     }
-    f32 halfW = 0.5f * (rect[2] - rect[0]);
-    height = 64.0f + (32.0f + (rect[3] - rect[1]));
-    baseY = rect[1] - 32.0f;
-    x = *(f32*)(p + 0xc) - 0.5f * halfW;
-    s32 n = (s32)(0.0625f * halfW) + 1;
+    f32 rowWidth = 0.5f * (bounds[2] - bounds[0]);
+    travelHeight = 64.0f + (32.0f + (bounds[3] - bounds[1]));
+    spawnY = bounds[1] - 32.0f;
+    slotX = *(f32*)(actor + 0xc) - 0.5f * rowWidth;
+    s32 spawnCount = (s32)(0.0625f * rowWidth) + 1;
     spreadY = 15.0f;
     two = 2.0f;
     one = 1.0f;
     spreadX = 7.0f;
     zero = 0.0f;
-    for (s32 i = 0; i < n; i++) {
-        ZslaRandomFloat uy;
-        ZslaGame* gy = lbl_8053AAF8;
-        gy->rnd.seed = gy->rnd.seed * 0x19660d + 0x3c6ef35f;
-        uy.s = (gy->rnd.seed >> 9) | 0x3f800000;
-        f32 dy = spreadY * (two * (uy.f - one) - one);
-        ZslaRandomFloat ux;
-        ZslaGame* gx = lbl_8053AAF8;
-        gx->rnd.seed = gx->rnd.seed * 0x19660d + 0x3c6ef35f;
-        ux.s = (gx->rnd.seed >> 9) | 0x3f800000;
-        f32 dx = spreadX * (two * (ux.f - one) - one);
-        JGeometry::TVec3<f32> pos(x + dx, baseY + dy, zero);
-        s32 id = Actor_CreateByID(GetActorPool(), 'OKTM', *(u32*)(p + 0x4), &pos, 5, -1, -1);
-        if (id >= 0) {
-            char* a = (char*)ActorPool_GetByHandle(GetActorPool(), id);
-            if (a != 0) {
-                *(s32*)(a + 0x98) = 2;
-                ZslaLaunchUp(a, height);
+    for (s32 i = 0; i < spawnCount; i++) {
+        ZslaRandomFloat randomY;
+        ZslaGame* gameY = lbl_8053AAF8;
+        gameY->rnd.seed = gameY->rnd.seed * 0x19660d + 0x3c6ef35f;
+        randomY.s = (gameY->rnd.seed >> 9) | 0x3f800000;
+        f32 dy = spreadY * (two * (randomY.f - one) - one);
+        ZslaRandomFloat randomX;
+        ZslaGame* gameX = lbl_8053AAF8;
+        gameX->rnd.seed = gameX->rnd.seed * 0x19660d + 0x3c6ef35f;
+        randomX.s = (gameX->rnd.seed >> 9) | 0x3f800000;
+        f32 dx = spreadX * (two * (randomX.f - one) - one);
+        JGeometry::TVec3<f32> pos(slotX + dx, spawnY + dy, zero);
+        s32 handle = Actor_CreateByID(GetActorPool(), 'OKTM', *(u32*)(actor + 0x4), &pos, 5, -1, -1);
+        if (handle >= 0) {
+            char* oktm = (char*)ActorPool_GetByHandle(GetActorPool(), handle);
+            if (oktm != 0) {
+                *(s32*)(oktm + 0x98) = 2;
+                ZslaLaunchUp(oktm, travelHeight);
             }
         }
-        x += 16.0f;
+        slotX += 16.0f;
     }
 }
 #pragma opt_propagation reset

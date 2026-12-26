@@ -9,7 +9,9 @@ struct JMathSinCosTable {
 extern "C" f32 sincosTable___5JMath[];
 static inline f32 fsaRotX(const f32 x, const f32 y, s32 a) {
     u32 idx = ((u32)a >> 4) & 0xffe;
-    return x * sincosTable___5JMath[idx + 1] - y * sincosTable___5JMath[idx];
+    f32 c = sincosTable___5JMath[idx + 1];
+    f32 s = sincosTable___5JMath[idx];
+    return x * c - y * s;
 }
 static inline f32 fsaRotXs(f32 x, f32 y, s16 a) {
     u32 idx = ((u16)a >> 4) & 0xffe;
@@ -21,7 +23,9 @@ static inline f32 fsaRotYs(f32 x, f32 y, s16 a) {
 }
 static inline f32 fsaRotY(const f32 x, const f32 y, s32 a) {
     u32 idx = ((u32)a >> 4) & 0xffe;
-    return x * sincosTable___5JMath[idx] + y * sincosTable___5JMath[idx + 1];
+    f32 c = sincosTable___5JMath[idx + 1];
+    f32 s = sincosTable___5JMath[idx];
+    return x * s + y * c;
 }
 static inline void fsaQuadVtx(f32 cx, f32 cy, f32 z, f32 x, f32 y, s32 a) {
     GXPosition3f32(cx + fsaRotX(x, y, a), z + (cy + fsaRotY(x, y, a)), z);
@@ -319,37 +323,33 @@ extern "C" void fn_801EA108(u8* param_1, f32* pos, s16 angle, f32 z) {
         oy = -oy;
     }
     a = -angle;
-    f32 rx = fsaRotXs(oy, ox, a);
-    f32 ry = fsaRotYs(oy, ox, a);
+    f32 rx = fsaRotXs(oy, ox, -angle);
+    f32 ry = fsaRotYs(oy, ox, -angle);
     cy = pos[1] + ry;
     cx = pos[0] + rx;
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     px = fsaRotX(-4.0f, -4.0f, a);
     py = fsaRotY(-4.0f, -4.0f, a);
     px = cx + px;
-    py = cy + py;
-    py = z + py;
+    py = z + (cy + py);
     GXPosition3f32(px, py, z);
     GXTexCoord2f32(u0, 0.0f);
     px = fsaRotX(4.0f, -4.0f, a);
     py = fsaRotY(4.0f, -4.0f, a);
     px = cx + px;
-    py = cy + py;
-    py = z + py;
+    py = z + (cy + py);
     GXPosition3f32(px, py, z);
     GXTexCoord2f32(u1, 0.0f);
     px = fsaRotX(4.0f, 4.0f, a);
     py = fsaRotY(4.0f, 4.0f, a);
     px = cx + px;
-    py = cy + py;
-    py = z + py;
+    py = z + (cy + py);
     GXPosition3f32(px, py, z);
     GXTexCoord2f32(u1, 1.0f);
     px = fsaRotX(-4.0f, 4.0f, a);
     py = fsaRotY(-4.0f, 4.0f, a);
     px = cx + px;
-    py = cy + py;
-    py = z + py;
+    py = z + (cy + py);
     GXPosition3f32(px, py, z);
     GXTexCoord2f32(u0, 1.0f);
 }

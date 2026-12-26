@@ -2,6 +2,8 @@
 // TU 0x8037e54c-0x8038de74.
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
 // Remaining functions of this TU are not yet decompiled.
+#include "Game/PalSceneLayout.h"
+#include <string.h>
 #include "types.h"
 #include "Game/MessageWindow.h"
 #include "Game/UiConfig.h"
@@ -9,7 +11,7 @@ extern "C" s32 fn_8022EA0C(s32);
 extern "C" void* GetAreaManager();
 extern "C" u8 isRoomSwitchSet(void*, u8);
 extern "C" s32 Game_CountActivePlayers(void*);
-extern "C" s32 fn_8022CAF8(s32);
+extern "C" s32 GetPlayerFormation(s32);
 extern "C" u32 GetPlayerCarriedType(s32);
 extern "C" s32 GetPlayerCarriedHandle(s32);
 extern "C" void fn_8023EE28(s32);
@@ -189,7 +191,10 @@ struct Mgr {
     s32 wf8;        // 0xf8
     s32 wfc[4];     // 0xfc
     u8 pad10c[0x114 - 0x10c];
-    void* sub[4];   // 0x114
+#if defined(VERSION_G4SP01)
+    PalMessageInfo message;
+#endif
+    void* sub[4];
 };
 extern Mgr* gMsgMgr;
 
@@ -208,7 +213,7 @@ struct CharFontVt {
 
 static inline s32 fn_8037F580_getw(char* buf, s32* idx) {
     s32 info;
-    CharFontVt* font = *(CharFontVt**)((u8*)gMsgMgr + 0x154);
+    CharFontVt* font = *(CharFontVt**)((u8*)gMsgMgr + MSG_MGR_FONT);
     font->v09(buf[*idx], &info);
     return ((u8*)&info)[1];
 }
@@ -226,7 +231,7 @@ static inline f32 fn_8037F580_skip(f32 acc, f32 scale, s32 w, s32* idx) {
 
 static inline s32 fn_80381560_getw(int ch) {
     s32 info;
-    CharFontVt* font = *(CharFontVt**)((u8*)gMsgMgr + 0x154);
+    CharFontVt* font = *(CharFontVt**)((u8*)gMsgMgr + MSG_MGR_FONT);
     font->v09(ch, &info);
     return ((u8*)&info)[1];
 }
@@ -676,7 +681,7 @@ extern "C" bool fn_8037E4BC() {
 extern "C" s32 fn_8037E54C(s32 p) {
     if (p >= 0 && p < 4) {
         s32 i = resolvePlayer(p);
-        if (*(s32*)(lbl_80529DEC + 0x118) >= 8 && *(s32*)(lbl_80529DEC + 0x11c) == 0) {
+        if (*(s32*)(lbl_80529DEC + SHARED_STAGE) >= 8 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 0) {
             return gMsgMgr->w4c[i];
         }
     }
@@ -752,17 +757,17 @@ extern "C" void* fn_8038D90C(void* this_, s16 flag) {
         *(void**)this_ = __vt__6MsgMgr;
         if (gMsgMgr != 0) {
             for (s32 i = 0; i < 4; i++) {
-                void* p = *(void**)((char*)this_ + 0x114 + 4 * i);
+                void* p = *(void**)((char*)this_ + MSG_MGR_SUB + 4 * i);
                 if (p != 0) {
                     ReleaseIfSet(p, 1);
-                    *(void**)((char*)this_ + 0x114 + 4 * i) = 0;
+                    *(void**)((char*)this_ + MSG_MGR_SUB + 4 * i) = 0;
                 }
             }
-            void* p154 = *(void**)((char*)this_ + 0x154);
+            void* p154 = *(void**)((char*)this_ + MSG_MGR_FONT);
             if (p154 != 0) {
                 ((Slot0*)p154)->slot0(1);
             }
-            *(void**)((char*)this_ + 0x154) = 0;
+            *(void**)((char*)this_ + MSG_MGR_FONT) = 0;
             void* p4 = *(void**)((char*)this_ + 0x4);
             if (p4 != 0) {
                 ((Slot0*)p4)->slot0(1);
@@ -918,7 +923,7 @@ e=(char*)inf+inf->size+8+inf->entries[textIndex].offset;
                     f2=flags16&2;
                     for(i=0;i<4;i++) {
                         if(i!=q && (lbl_8053AAF8->b82 & (u8)(1<<i))) {
-                            if(fn_8022CAF8(i)==4) fn_8022FBB8(fn_8022EA0C(i),p3); else fn_8022FBB8(i,p3);
+                            if(GetPlayerFormation(i)==4) fn_8022FBB8(fn_8022EA0C(i),p3); else fn_8022FBB8(i,p3);
                             ((u8*)gMsgMgr->sub[resolvePlayer(i)])[0x24]=9;
                             if(!f4 && !f2) fn_802308E0(i);
                         }
@@ -1083,7 +1088,7 @@ extern "C" u32 fn_80383EB0(s32 requester, s32 q) {
         }
         case 23: {
             u32 n = (u8)cmd[5];
-            u32* seed = (u32*)((u8*)lbl_8053AAF8 + 0xb4);
+            u32* seed = (u32*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
             *seed = *seed * 0x19660d + 0x3c6ef35f;
             union { u32 u; f32 f; } random;
             random.u = (*seed >> 9) | 0x3f800000;
@@ -1125,8 +1130,8 @@ extern "C" u32 fn_80383EB0(s32 requester, s32 q) {
         }
         case 33: {
             s32 yes = *(s32*)(cmd + 5), no = *(s32*)(cmd + 9);
-            s32 room = *(s32*)(lbl_80529DEC + 0x118);
-            s32 bit = *(s32*)(lbl_80529DEC + 0x11c);
+            s32 room = *(s32*)(lbl_80529DEC + SHARED_STAGE);
+            s32 bit = *(s32*)(lbl_80529DEC + SHARED_STAGE_PART);
             int set;
             if (room < 0 || room > 7) set = 0;
             else if (bit < 0 || bit > 3) set = 0;
@@ -1152,7 +1157,7 @@ extern "C" u32 fn_80383EB0(s32 requester, s32 q) {
         }
         case 44: {
             s32 yes = *(s32*)(cmd + 5), no = *(s32*)(cmd + 9);
-            if (fn_8022CAF8(player) != 4) p = yes; else p = no; break;
+            if (GetPlayerFormation(player) != 4) p = yes; else p = no; break;
         }
         case 48: {
             s32 yes = *(s32*)(cmd + 5), no = *(s32*)(cmd + 9);
@@ -1195,7 +1200,7 @@ extern u8 lbl_8050DB0C[];
 extern void* lbl_8053AED0;
 extern "C" void fn_8043DF8C(void* p, f32 x, f32 y);
 struct SubFlags { u16 pad : 9; u16 big : 1; u16 rest : 6; };
-#define POS(i) (((Vec2f*)((u8*)gMsgMgr + 0x124))[i])
+#define POS(i) (((Vec2f*)((u8*)gMsgMgr + MSG_MGR_POS))[i])
 extern "C" void fn_8037EB4C() {
     struct Local {
         static inline void draw(s32 i) {
@@ -1204,7 +1209,7 @@ extern "C" void fn_8037EB4C() {
             f32 s;
             u8* q;
             u8* sub;
-            sub = *(u8**)((u8*)gMsgMgr + 0x114 + i * 4);
+            sub = *(u8**)((u8*)gMsgMgr + MSG_MGR_SUB + i * 4);
             s = lbl_805430C4;
             if ((*(u16*)(sub + 0x28) >> 6) & 1) {
                 s = *(f32*)(lbl_8050DB0C + 0x38);
@@ -1877,7 +1882,7 @@ extern "C" f32 FormatChoiceMessage(char* out, u32 id, int num, char* out2, char*
             } else if (data[i + 2] == 3) {
                 int ch = num + '0';
                 JUTFont::TWidth tw;
-                (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(ch, &tw);
+                (*(JUTFont**)((u8*)gMsgMgr + MSG_MGR_FONT))->getWidthEntry(ch, &tw);
                 width += (s32)tw.w1;
                 width += fn_80381560(data[i + 5], num, lbl_805430E8);
             }
@@ -1885,12 +1890,12 @@ extern "C" f32 FormatChoiceMessage(char* out, u32 id, int num, char* out2, char*
         } else {
             s32 code = c & 0xff;
             i++;
-            if ((*(JUTFont**)((u8*)gMsgMgr + 0x154))->isLeadByte(code)) {
+            if ((*(JUTFont**)((u8*)gMsgMgr + MSG_MGR_FONT))->isLeadByte(code)) {
                 code <<= 8;
                 code |= (u8)data[i++];
             }
             JUTFont::TWidth tw;
-            (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(code, &tw);
+            (*(JUTFont**)((u8*)gMsgMgr + MSG_MGR_FONT))->getWidthEntry(code, &tw);
             width += (s32)tw.w1;
         }
     }
@@ -1969,14 +1974,14 @@ extern "C" f32 FormatChoiceMessage(char* out, u32 id, int num, char* out2, char*
                     strcat(out, chunk);
                 }
                 JUTFont::TWidth tw;
-                (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(ch, &tw);
+                (*(JUTFont**)((u8*)gMsgMgr + MSG_MGR_FONT))->getWidthEntry(ch, &tw);
                 width += (s32)tw.w1;
                 width += fn_8037F580(data[i + 5], num, out, &len, lbl_805430E8);
             }
             i += data[i + 1];
         } else {
             s32 code = c & 0xff;
-            if ((*(JUTFont**)((u8*)gMsgMgr + 0x154))->isLeadByte(code)) {
+            if ((*(JUTFont**)((u8*)gMsgMgr + MSG_MGR_FONT))->isLeadByte(code)) {
                 chunk[0] = data[i];
                 code <<= 8;
                 chunk[1] = data[i + 1];
@@ -2007,7 +2012,7 @@ extern "C" f32 FormatChoiceMessage(char* out, u32 id, int num, char* out2, char*
                 i++;
             }
             JUTFont::TWidth tw;
-            (*(JUTFont**)((u8*)gMsgMgr + 0x154))->getWidthEntry(code, &tw);
+            (*(JUTFont**)((u8*)gMsgMgr + MSG_MGR_FONT))->getWidthEntry(code, &tw);
             width += (s32)tw.w1;
         }
     }
@@ -2033,7 +2038,7 @@ public:
     virtual void* getRes(u32 type, const char* name);
 };
 struct GameStateRes {
-    u8 pad[0xa8];
+    u8 pad[GAME_CONTEXT_OFFSET(0xa8)];
     ResLoader* loader;
 };
 class MsgSub {
@@ -2060,7 +2065,10 @@ public:
     u8 padef[0x10c - 0xef];
     s32 m10c;                           // 0x10c
     s32 m110;                           // 0x110
-    MsgSub* mSub[4];                    // 0x114
+#if defined(VERSION_G4SP01)
+    PalMessageInfo mMessage;
+#endif
+    MsgSub* mSub[4];
     JGeometry::TVec3<f32> m124[4];      // 0x124
     JUTResFont* mFont;                  // 0x154
 };
@@ -2229,7 +2237,7 @@ extern "C" u8 fn_80389964(s32 unused, s32 self, u32 id, u16 flags) {
 
 
 extern "C" u8 fn_8022FB1C(s32 p, s32 a);
-extern "C" s32 fn_8022CAF8(s32 p);
+extern "C" s32 GetPlayerFormation(s32 p);
 extern "C" s32 fn_8022EA0C(s32 p);
 extern "C" u8 fn_8023061C(s32 p, s32 a);
 static inline void copyFlag(u8& out, u8 value) { out = value; }
@@ -2262,7 +2270,7 @@ extern "C" void fn_803895EC(s32 unused, s32 p, s32 a, u8 b, u8 c) {
             if (c) {
                 if (p == self) {
                     fn_8022FB1C(orig, a);
-                } else if (fn_8022CAF8(p) == 4) {
+                } else if (GetPlayerFormation(p) == 4) {
                     fn_8022FB1C(fn_8022EA0C(p), a);
                 } else {
                     fn_8022FB1C(p, a);
@@ -2940,7 +2948,7 @@ static inline void notifyOtherPlayers(s32 a, s32 p3, u16 flags) {
     s32 f2 = flags & 2;
     for (s32 i = 0; i < 4; i++) {
         if (i != q && (lbl_8053AAF8->b82 & (u8)(1 << i))) {
-            if (fn_8022CAF8(i) == 4) fn_8022FBB8(fn_8022EA0C(i), p3); else fn_8022FBB8(i, p3);
+            if (GetPlayerFormation(i) == 4) fn_8022FBB8(fn_8022EA0C(i), p3); else fn_8022FBB8(i, p3);
             ((u8*)gMsgMgr->sub[resolvePlayer(i)])[0x24] = 9;
             if (!f4 && !f2) fn_802308E0(i);
         }
@@ -3005,7 +3013,7 @@ extern f32 lbl_805430EC;
     if (mode == 1 && out2) { out2[len] = (ch); } \
     else if (mode == 2 && out3) { out3[len] = (ch); } \
     else { out[len] = (ch); }
-static inline JUTFont* msgFont() { return *(JUTFont**)((u8*)gMsgMgr + 0x154); }
+static inline JUTFont* msgFont() { return *(JUTFont**)((u8*)gMsgMgr + MSG_MGR_FONT); }
 // The unsigned value of a message character.
 static inline int charCode(const s8 c) { return (u8)c; }
 #pragma optimization_level 3
@@ -3091,6 +3099,16 @@ extern "C" f32 FormatMessageAndMeasure(char* out, u32 messageId, int count, char
     PUT_CH(byte);
     return width;
 }
+
+#if defined(VERSION_G4SP01)
+extern "C" f32 fn_80372A10(char* out, u32 id, u32 capacity, s32 count, char* out2, char* out3) {
+    gMsgMgr->message.capacity = capacity;
+    f32 width = FormatMessageAndMeasure(out, id, count, out2, out3);
+    gMsgMgr->message.length = strlen(out);
+    return width;
+}
+#endif
+
 static inline s32 messagePadding(const f32 value) {
     return (s32)(value / 2.0f + 0.5f);
 }

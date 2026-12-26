@@ -164,52 +164,60 @@ extern "C" BOOL fn_8028C364(u8* this_, u8 mode) {
     return TRUE;
 }
 
-extern "C" const f32 lbl_8046C1E0[][3];
-extern "C" const f32 lbl_8046C1B0[][3];
+extern "C" const f32 sYasiStepOffsets[][3];
+extern "C" const f32 sYasiProbeOffsets[][3];
 extern "C" u8 fn_801F2618(void*, void*, s32);
 extern "C" u8 fn_8023B0F4(int, void*, s32, s32, f32);
-extern "C" int fn_8022CAF8(int);
+extern "C" int GetPlayerFormation(int);
 extern "C" u8 fn_8022F478(int);
-extern "C" u8 fn_8028C518(u8* this_, u8 mode) {
-    s32 handle;
-    int i;
-    u8 result = 0;
-    JGeometry::TVec3f old(*(JGeometry::TVec3f*)(this_ + 0xc));
-    JGeometry::TVec3f delta;
-    JGeometry::TBox2f box;
-    s32 kind = *(u32*)(this_ + 0x90) & 3;
+extern "C" u8 Yasi_CheckPlayerClearance(u8* yasi, u8 direction) {
+    // Probe the next position for blocking players, then restore the actor's position.
+    s32 actorHandle;
+    int player;
+    u8 clear = 0;
+    Actor* actor = (Actor*)yasi;
+    JGeometry::TVec3f savedPos(*(JGeometry::TVec3f*)&actor->mPos);
+    JGeometry::TVec3f correction;
+    JGeometry::TBox2f bounds;
+    s32 kind = actor->field_90 & 3;
+
     if (kind == 3) return 1;
     if (kind == 0) {
-        ((JGeometry::TVec3f*)(this_ + 0x3c))->set(lbl_8046C1E0[mode][0], lbl_8046C1E0[mode][1], lbl_8046C1E0[mode][2]);
-        *(JGeometry::TVec3f*)(this_ + 0x18) += *(JGeometry::TVec3f*)(this_ + 0x3c);
+        ((JGeometry::TVec3f*)&actor->mVel)->set(sYasiStepOffsets[direction][0], sYasiStepOffsets[direction][1],
+                                                sYasiStepOffsets[direction][2]);
+        *(JGeometry::TVec3f*)&actor->mPrevPos += *(JGeometry::TVec3f*)&actor->mVel;
     }
-    ((JGeometry::TVec3f*)(this_ + 0x3c))->set(lbl_8046C1B0[mode][0], lbl_8046C1B0[mode][1], lbl_8046C1B0[mode][2]);
-    *(JGeometry::TVec3f*)(this_ + 0xc) += *(JGeometry::TVec3f*)(this_ + 0x3c);
-    delta.set(0.0f,0.0f,0.0f);
-    if (fn_801F2618(this_, &delta, 0)) {
-        switch(mode) {
-        case 0: if(delta.x >= 0.0f) result = 1; break;
-        case 1: if(delta.x <= 0.0f) result = 1; break;
-        case 2: if(delta.y >= 0.0f) result = 1; break;
-        case 3: if(delta.y <= 0.0f) result = 1; break;
+    ((JGeometry::TVec3f*)&actor->mVel)->set(sYasiProbeOffsets[direction][0], sYasiProbeOffsets[direction][1],
+                                            sYasiProbeOffsets[direction][2]);
+    *(JGeometry::TVec3f*)&actor->mPos += *(JGeometry::TVec3f*)&actor->mVel;
+    correction.set(0.0f, 0.0f, 0.0f);
+    if (fn_801F2618(yasi, &correction, 0)) {
+        switch (direction) {
+        case 0: if (correction.x >= 0.0f) clear = 1; break;
+        case 1: if (correction.x <= 0.0f) clear = 1; break;
+        case 2: if (correction.y >= 0.0f) clear = 1; break;
+        case 3: if (correction.y <= 0.0f) clear = 1; break;
         }
-    } else result = 1;
-    if (!result) {
-        box.set(*(JGeometry::TBox2f*)(this_ + 0x60));
-        result = 1;
-        box.addPos(*(JGeometry::TVec2<f32>*)(this_ + 0xc));
-        for(i=0;i<4;i++) {
-            if(fn_8023B0F4(i,&box,*(s32*)(this_+4),0,0.0f)) {
-                if(fn_8022CAF8(i)==5 && fn_8022F478(i)) continue;
-                handle = *(s32*)(this_+0x198);
-                int h = fn_80238CB4(i);
-                if(h != handle) result = 0;
+    } else {
+        clear = 1;
+    }
+
+    if (!clear) {
+        bounds.set(*(JGeometry::TBox2f*)&actor->field_60);
+        clear = 1;
+        bounds.addPos(*(JGeometry::TVec2<f32>*)&actor->mPos);
+        for (player = 0; player < 4; player++) {
+            if (fn_8023B0F4(player, &bounds, (s32)actor->mRoom, 0, 0.0f)) {
+                if (GetPlayerFormation(player) == 5 && fn_8022F478(player)) continue;
+                actorHandle = actor->field_198;
+                int playerHandle = fn_80238CB4(player);
+                if (playerHandle != actorHandle) clear = 0;
             }
         }
     }
-    *(JGeometry::TVec3f*)(this_+0xc) = old;
-    ((JGeometry::TVec3f*)(this_+0x3c))->set(0.0f,0.0f,0.0f);
-    return result;
+    *(JGeometry::TVec3f*)&actor->mPos = savedPos;
+    ((JGeometry::TVec3f*)&actor->mVel)->set(0.0f, 0.0f, 0.0f);
+    return clear;
 }
 
 extern "C" void fn_80239914(f32* rect, s32 room, s32 handle);
@@ -286,7 +294,7 @@ static inline u8 yasiKeepMove(u8* this_, f32 thr) {
     if ((*(u32*)(this_ + 0x90) & 3) != 0 && 19.9f == thr &&
         PSVECDistance((Vec*)(this_ + 0xc), (Vec*)(this_ + 0x230)) >= 7.9f &&
         *(s32*)(this_ + 0x248) != 0) {
-        if (!fn_8028C518(this_, *(s32*)(this_ + 0x248) - 1)) {
+        if (!Yasi_CheckPlayerClearance(this_, *(s32*)(this_ + 0x248) - 1)) {
             return 0;
         }
     }
@@ -318,7 +326,7 @@ extern "C" void fn_8028C7D0(u8* this_) {
             s16 a = getMapCellType(&v.x, *(s32*)(this_ + 0x4));
             if ((u16)getMapCellType((f32*)(this_ + 0xc), *(s32*)(this_ + 0x4)) == 0x50 && ((u16)a == 0 || (u16)a == 0x50)) {
                 JGeometry::TVec3f sv(*(JGeometry::TVec3f*)(this_ + 0x3c));
-                if (fn_8028C518(this_, (*(u32*)(this_ + 0x90) >> 2) & 3) == 1) {
+                if (Yasi_CheckPlayerClearance(this_, (*(u32*)(this_ + 0x90) >> 2) & 3) == 1) {
                     s32 x;
                     *(JGeometry::TVec3f*)(this_ + 0x3c) = sv;
                     *(f32*)(this_ + 0x230) = *(f32*)(this_ + 0xc);
@@ -458,7 +466,7 @@ extern "C" void fn_8028C7D0(u8* this_) {
                         return;
                     }
                 }
-                if (!fn_8028C518(this_, dir)) {
+                if (!Yasi_CheckPlayerClearance(this_, dir)) {
                     return;
                 }
                 if (this_[0x24c] == 1) {
@@ -574,7 +582,7 @@ extern "C" const f32 lbl_80540564;
 extern "C" const f32 lbl_80540568;
 extern "C" const char lbl_8046C120[];
 
-extern "C" u8 fn_8028C518(u8* p, u8 idx);
+extern "C" u8 Yasi_CheckPlayerClearance(u8* p, u8 idx);
 extern "C" void fn_8029E9EC(void* sys, const void* pos, s32 room, u32 id, s32 c, u8 idx);
 extern "C" void Actor_PlaySound(void* p, u32 a, s32 b);
 extern "C" void fn_8028D5D0(u8* actor) {
@@ -676,7 +684,7 @@ extern "C" void fn_8028D5D0(u8* actor) {
 
     *(JGeometry::TVec3<f32>*)(actor + 0x18) = *(JGeometry::TVec3<f32>*)(actor + 0x0C);
     savedVelocity = *(JGeometry::TVec3<f32>*)(actor + 0x3c);
-    if (!fn_8028C518(actor, (((Actor*)actor)->field_90 >> 2) & 3)) {
+    if (!Yasi_CheckPlayerClearance(actor, (((Actor*)actor)->field_90 >> 2) & 3)) {
         actor[0x11c] = 0;
         return;
     }

@@ -1,5 +1,6 @@
 // Functions imported from EverydaySimpleDev/FSA-Decomp (CC0).
 // TU 801AC8EC-801AE9C4 (DDGO). Remaining functions are not yet decompiled.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JParticle/JPAEmitter.h"
@@ -49,7 +50,7 @@ static inline void DdgoSetSpeed(char* t, f32 speed) {
     }
 }
 static inline f32 DdgoRandomF() {
-    u32* seed=(u32*)((char*)lbl_8053AAF8+0xb4);
+    u32* seed=(u32*)((char*)lbl_8053AAF8+GAME_RNG_SEED);
     *seed=*seed*0x19660d+0x3c6ef35f;
     u32 bits=(*seed>>9)|0x3f800000;
     return *(f32*)&bits-1.0f;
@@ -243,7 +244,7 @@ extern "C" void fn_801AC930(void* this_) {
         frame += 0x24;
         res = fn_804032E8('TIMG', lbl_804A3208[frame]);
     } else {
-        res = (*(DdgoResMgr**)((char*)lbl_8053AAF8 + 0xa4))->getRes('TIMG', lbl_804A3208[frame]);
+        res = (*(DdgoResMgr**)((char*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('TIMG', lbl_804A3208[frame]);
     }
     Actor_DrawTexture(this_, res, &rec, 7, 0.0f, -2.0f, 0.0f);
 }
@@ -655,7 +656,7 @@ extern "C" void fn_801AE32C(void* this_) {
     *(s32*)(t + 0x260) = -1;
     *(u8*)(t + 0x298) = 0;
 
-    seed = (u32*)((u8*)lbl_8053AAF8 + 0xb4);
+    seed = (u32*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
     *seed = *seed * 0x19660d + 0x3c6ef35f;
     bits = (*seed >> 9) | 0x3f800000;
     r = *(f32*)&bits;

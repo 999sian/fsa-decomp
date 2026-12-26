@@ -192,7 +192,7 @@ struct Rck2State : Actor {
     s32 direction;
 };
 extern const f32 lbl_80472190[4][2];
-extern "C" s32 fn_8022CAF8(s32);
+extern "C" s32 GetPlayerFormation(s32);
 extern "C" u8 fn_8022F9E4(s32, s32, s32, s32);
 extern "C" u8 isSamePlayerGroup(s32,s32);
 extern "C" u8 fn_8022F478(s32);
@@ -296,7 +296,7 @@ extern "C" void fn_8034CEB0(Rck2State* p) {
         if(p->counts[p->direction]>=2) {
             for(s32 i=0;i<4;i++) {
                 p->playerStates[i].position=*(JGeometry::TVec3<f32>*)GetPlayerPosition(i);
-                p->playerStates[i].mode=fn_8022CAF8(i);
+                p->playerStates[i].mode=GetPlayerFormation(i);
                 if(p->directions[i]==p->direction && count<2) {
                     if(fn_8022F9E4(i,p->field_198,1,0)) {
                         p->players[count]=i; count++;
@@ -325,8 +325,8 @@ extern "C" void fn_8034CEB0(Rck2State* p) {
             JGeometry::TVec3<f32>* out=positions;
             for(s32 i=0;i<4;i++) {
                 if(p->directions[i]==p->direction && p->playerStates[i].field_00==0) {
-                    if(p->playerStates[i].mode!=fn_8022CAF8(i)
-                        || (fn_8022CAF8(i)==4 && fn_8022F478(i)==1)) {
+                    if(p->playerStates[i].mode!=GetPlayerFormation(i)
+                        || (GetPlayerFormation(i)==4 && fn_8022F478(i)==1)) {
                         fn_80230C6C(i);return;
                     }
                     if(fn_802373EC(i)==7 && fn_8022C310(i)==1) {

@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JMath/JMath.h"
 #include "Game/SinitPoolChain.h"
@@ -7,7 +8,7 @@
 #undef GAME_ACTOR_USE_SDK_VEC
 
 struct PopoGame {
-    u8 pad[0xb4];
+    u8 pad[GAME_RNG_SEED];
     JMARandFast rnd;
 };
 extern PopoGame* lbl_8053AAF8;

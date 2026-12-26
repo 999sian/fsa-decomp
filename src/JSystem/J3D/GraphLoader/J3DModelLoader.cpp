@@ -55,53 +55,54 @@ J3DModelData* J3DModelLoaderDataBase::loadBinaryDisplayList(const void* stream, 
  */
 J3DModelData* J3DModelLoader::load(const void* stream, u32 flags)
 {
+	// Read the BMD blocks, then build the hierarchy and configure shape transforms.
 	JKRHeap::sCurrentHeap->getTotalFreeSize();
 	mModelData = new J3DModelData;
 	mModelData->clear();
 	const J3DFileHeader* header           = reinterpret_cast<const J3DFileHeader*>(stream);
 	mModelData->mBmd                      = (u8*)stream;
-	const J3DFileBlockBase* nextBlock     = header->getFirstBlock();
+	const J3DFileBlockBase* block     = header->getFirstBlock();
 	mModelData->mJointTree.mModelDataType = 0;
 	mMaterialTable                        = &mModelData->mMaterialTable;
-	for (u32 i = 0; i < header->mBlockCount; i++) {
-		switch (nextBlock->mBlockType) {
+	for (u32 blockIndex = 0; blockIndex < header->mBlockCount; blockIndex++) {
+		switch (block->mBlockType) {
 		case J3DFBT_Info:
-			readInformation((const J3DModelInfoBlock*)nextBlock, flags);
+			readInformation((const J3DModelInfoBlock*)block, flags);
 			break;
 		case J3DFBT_Vertex:
-			readVertex((const J3DVertexBlock*)nextBlock);
+			readVertex((const J3DVertexBlock*)block);
 			break;
 		case J3DFBT_Envelope:
-			readEnvelop((const J3DEnvelopeBlock*)nextBlock);
+			readEnvelop((const J3DEnvelopeBlock*)block);
 			break;
 		case J3DFBT_Draw:
-			readDraw((const J3DDrawBlock*)nextBlock);
+			readDraw((const J3DDrawBlock*)block);
 			break;
 		case J3DFBT_Joint:
-			readJoint((const J3DJointBlock*)nextBlock);
+			readJoint((const J3DJointBlock*)block);
 			break;
 		case J3DFBT_Material:
-			readMaterial((const J3DMaterialBlock*)nextBlock, flags);
+			readMaterial((const J3DMaterialBlock*)block, flags);
 			break;
 		case J3DFBT_MaterialV21:
-			readMaterial_v21((const J3DMaterialBlock_v21*)nextBlock, flags);
+			readMaterial_v21((const J3DMaterialBlock_v21*)block, flags);
 			break;
 		case J3DFBT_Shape:
-			readShape((const J3DShapeBlock*)nextBlock, flags);
+			readShape((const J3DShapeBlock*)block, flags);
 			break;
 		case J3DFBT_Texture:
-			readTexture((const J3DTextureBlock*)nextBlock);
+			readTexture((const J3DTextureBlock*)block);
 			break;
 		}
-		nextBlock = nextBlock->getNext();
+		block = block->getNext();
 	}
 	mModelData->init(mModelData->mJointTree.mHierarchy);
 	mModelData->mShapeTable.sortVcdVatCmd();
 	mModelData->mJointTree.findImportantMtxIndex();
 	setupBBoardInfo();
 	if (mModelData->mModelLoaderFlags & J3DMLF_NoMatrixTransform) {
-		for (u16 i = 0; i < mModelData->getShapeNum(); i++) {
-			mModelData->mShapeTable.getShapeNodePointer(i)->onFlag(J3DShape_NoMtx);
+		for (u16 shapeIndex = 0; shapeIndex < mModelData->getShapeNum(); shapeIndex++) {
+			mModelData->mShapeTable.getShapeNodePointer(shapeIndex)->onFlag(J3DShape_NoMtx);
 		}
 	}
 	return mModelData;

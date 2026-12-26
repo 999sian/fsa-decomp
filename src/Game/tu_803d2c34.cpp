@@ -1,11 +1,13 @@
 // TU 0x803d2c34-0x803d6434.
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
 // Remaining functions of this TU are not yet decompiled.
+#include "Game/PalSceneLayout.h"
 #include "types.h"
 #include "Game/MemCardMenu.h"
 
 #include <string.h>
 #include "JSystem/J2D/J2DScreen.h"
+#include "JSystem/JKernel/JKRArchive.h"
 #include "JSystem/J2D/J2DPicture.h"
 #include <dolphin/os.h>
 
@@ -290,7 +292,7 @@ void MemCardMenu::fn_803D2C9C() {
             self->f2177 = 0;
             self->f216d = 0x12;
             self->f216e = 1;
-            lbl_80529DEC[0x24c] = 1;
+            lbl_80529DEC[SHARED_FLAG_OFFSET(0x24c)] = 1;
         } else {
             self->f54 = 0x7c;
             self->f2177 = 0;
@@ -335,7 +337,7 @@ void MemCardMenu::fn_803D2E10() {
             self->f2177 = 0;
             self->f216d = 0x12;
             self->f216e = 1;
-            lbl_80529DEC[0x24c] = 1;
+            lbl_80529DEC[SHARED_FLAG_OFFSET(0x24c)] = 1;
             PlayMenuSound(gSoundMgr, 0xb, -1);
         } else {
             self->f2170 = 0;
@@ -354,7 +356,7 @@ void MemCardMenu::fn_803D2FFC() {
         self->f7c--;
     }
     if (self->f7c == 0) {
-        if (lbl_80529DEC[0x24d]) {
+        if (lbl_80529DEC[SHARED_FLAG_OFFSET(0x24d)]) {
             self->f216d = 0x19;
             self->f216c = 4;
         } else {
@@ -373,7 +375,7 @@ void MemCardMenu::fn_803D3060() {
         self->f2177 = 0;
         self->f216d = 0x14;
         self->f216e = 0;
-        lbl_80529DEC[0x24c] = 0;
+        lbl_80529DEC[SHARED_FLAG_OFFSET(0x24c)] = 0;
         self->f1b4 = 1;
         self->f7c = 0x5a;
     } else if (r == 2) {
@@ -381,7 +383,7 @@ void MemCardMenu::fn_803D3060() {
         self->f2177 = 0;
         self->f216d = 0x17;
         self->f216e = 0;
-        lbl_80529DEC[0x24c] = 0;
+        lbl_80529DEC[SHARED_FLAG_OFFSET(0x24c)] = 0;
     }
 }
 
@@ -414,7 +416,7 @@ void MemCardMenu::fn_803D3214() {
     if (r == 1) {
         self->f54 = 0x7a;
         self->f2177 = 0;
-        lbl_8053AAF8[0xff] = 1;
+        lbl_8053AAF8[GAME_CONTEXT_OFFSET(0xff)] = 1;
         gSaveSlots.entries[gSaveSlots.idx].time = OSGetTime();
         u8* e = (u8*)&gSaveSlots + gSaveSlots.idx * 0xc8;
         if (!(e[0x85] & 1)) {
@@ -429,14 +431,14 @@ void MemCardMenu::fn_803D3214() {
         gSaveSlots.id = serial;
         self->f216d = 0x11;
         self->f216e = 0;
-        lbl_80529DEC[0x24c] = 0;
+        lbl_80529DEC[SHARED_FLAG_OFFSET(0x24c)] = 0;
         self->f7c = 0x5a;
     } else if (r == 2) {
         self->f54 = 0x79;
         self->f2177 = 0;
         self->f216d = 0x17;
         self->f216e = 0;
-        lbl_80529DEC[0x24c] = 0;
+        lbl_80529DEC[SHARED_FLAG_OFFSET(0x24c)] = 0;
     }
 }
 
@@ -480,7 +482,7 @@ void MemCardMenu::fn_803D3460() {
             self->f2177 = 0;
             self->f216d = 0xf;
             self->f216e = 1;
-            lbl_80529DEC[0x24c] = 1;
+            lbl_80529DEC[SHARED_FLAG_OFFSET(0x24c)] = 1;
             PlayMenuSound(gSoundMgr, 0xb, -1);
         } else {
             self->f54 = 0x77;
@@ -517,7 +519,7 @@ void MemCardMenu::fn_803D4298() {
             PlayMenuSound(gSoundMgr, 0xb, -1);
         } else {
             self->f1b4 = 1;
-            if (lbl_80529DEC[0x24d]) {
+            if (lbl_80529DEC[SHARED_FLAG_OFFSET(0x24d)]) {
                 self->f18->f22 = 0;
                 self->f1c[0]->f22 = 0;
                 self->f1c[1]->f22 = 0;
@@ -780,7 +782,7 @@ void fn_803D5554(MemCardMenu* self) {
         self->slotPanes[i]->f26 = 0;
     }
     fn_803D49A4(self);
-    lbl_80529DEC[0x243] = 0;
+    lbl_80529DEC[SHARED_FLAG_OFFSET(0x243)] = 0;
 }
 
 void MemCardMenu::fn_803D4770() {
@@ -827,7 +829,8 @@ void MemCardMenu::fn_803D4770() {
             fn_80402940(self->f4c, t3, -200.0f, 0.0f, 0);
         }
     }
-    if (self->f84 > t4 + t5) {
+    t2 = t4 + t5;
+    if (self->f84 > t2) {
         c = fn_80402940(self->f18, t11, 26.0f, 0.0f, 0);
     } else {
         if (self->f84 > t4) {
@@ -1009,14 +1012,14 @@ void MemCardMenu::fn_803D3928() {
         self->f2177 = 0;
         self->f216d = 0xa;
         self->f216e = 0;
-        lbl_80529DEC[0x24c] = 0;
+        lbl_80529DEC[SHARED_FLAG_OFFSET(0x24c)] = 0;
         self->f7c = 0x5a;
     } else if (r == 2) {
         self->f54 = 0x75;
         self->f2177 = 0;
         self->f216d = 0x17;
         self->f216e = 0;
-        lbl_80529DEC[0x24c] = 0;
+        lbl_80529DEC[SHARED_FLAG_OFFSET(0x24c)] = 0;
     }
 }
 
@@ -1044,7 +1047,7 @@ void MemCardMenu::fn_803D39C8() {
             self->f216d = 9;
             fn_803B9DDC(&lbl_8051C1A0);
             self->f216e = 1;
-            lbl_80529DEC[0x24c] = 1;
+            lbl_80529DEC[SHARED_FLAG_OFFSET(0x24c)] = 1;
             PlayMenuSound(gSoundMgr, 0xb, -1);
         } else {
             self->f54 = 0x71;
@@ -1374,7 +1377,11 @@ extern "C" MemCardMenu* MemCardMenu_Init(MemCardMenu* menu, JKRArchive* archive,
 	menu->screen = new J2DScreen();
 	menu->screen->setPriority("save.blo", 0x1100000, archive);
 	((J2DPane*)menu->screen->search('Paccur02'))->setAlpha(0x9c);
+#if defined(VERSION_G4SP01)
+	void* blackTexture = (*(JKRArchive**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource('TIMG', "kk_black.bti");
+#else
 	void* blackTexture = GetSharedArchiveResource('TIMG', "kk_black.bti");
+#endif
 	menu->f08 = new J2DPicture((const ResTIMG*)blackTexture);
 	menu->f08->setBlackWhite(JUtility::TColor(0xff), JUtility::TColor(0));
 	menu->f0c = (J2DTextBox*)menu->screen->search('Tsave01');
@@ -1387,15 +1394,15 @@ extern "C" MemCardMenu* MemCardMenu_Init(MemCardMenu* menu, JKRArchive* archive,
 	menu->saveText.width[1] = ((MCBounds*)menu->f10)->x1 - ((MCBounds*)menu->f10)->x0;
 	menu->saveText.unk_70[1] = lbl_805434C0;
 	menu->saveText.unk_70[0] = lbl_805434C0;
-	menu->f0c->setFont(*(JUTFont**)((u8*)gMsgMgr + 0x154));
-	menu->f10->setFont(*(JUTFont**)((u8*)gMsgMgr + 0x154));
+	menu->f0c->setFont(*(JUTFont**)((u8*)gMsgMgr + MSG_MGR_FONT));
+	menu->f10->setFont(*(JUTFont**)((u8*)gMsgMgr + MSG_MGR_FONT));
 
-	JUTFont* font = *(JUTFont**)((u8*)gMsgMgr + 0x154);
+	JUTFont* font = *(JUTFont**)((u8*)gMsgMgr + MSG_MGR_FONT);
 	((J2DTextBox*)menu->screen->search('Tno01'))->setFont(font);
-	font = *(JUTFont**)((u8*)gMsgMgr + 0x154);
+	font = *(JUTFont**)((u8*)gMsgMgr + MSG_MGR_FONT);
 	((J2DTextBox*)menu->screen->search('Tyes01'))->setFont(font);
-	FormatMessageAndMeasure(((J2DTextBox*)menu->screen->search('Tyes01'))->getStringPtr(), MC_MESSAGE_YES, 0, 0, 0);
-	FormatMessageAndMeasure(((J2DTextBox*)menu->screen->search('Tno01'))->getStringPtr(), MC_MESSAGE_NO, 0, 0, 0);
+	FORMAT_PANE_MESSAGE(menu->screen->search('Tyes01'), MC_MESSAGE_YES);
+	FORMAT_PANE_MESSAGE(menu->screen->search('Tno01'), MC_MESSAGE_NO);
 
 	menu->f14 = new MCAlpha;
 	PaneState_Init(menu->f14, menu->screen->search('Psaback'));

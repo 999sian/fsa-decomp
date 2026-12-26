@@ -1,4 +1,4 @@
-#include "types.h"
+#include "Navi/m_Do_hostIO.h"
 struct VObj_800A1A64 {
     virtual void v0();
     virtual void v1();
@@ -17,7 +17,6 @@ extern char lbl_802B7CA0[];
 extern f32 lbl_80300B80;
 extern "C" void fn_80179CB4(void*, void*, f32, f32);
 extern "C" void fn_80060794(void*, void*, void*, void*);
-extern "C" void fn_800127A0(void*);
 extern "C" s32 fn_80020384(void*, s32);
 extern char lbl_802C54FC[];
 extern char lbl_802BB0FC[];
@@ -27,7 +26,6 @@ extern "C" void fn_80017FCC(void*);
 extern "C" s32 fn_80029794(void*, void*, s32);
 extern "C" s32 fn_800A4768(void*, s16, u8, s32, s32, f32, f32);
 extern "C" s32 fn_800A4A90(void*, s16, u8, s32, s32, f32, f32);
-extern char lbl_8029FDB4[];
 extern void* lbl_802FF278;
 extern "C" void fn_8002F458(s32, s32);
 extern "C" void fn_8002F544(s32);
@@ -111,6 +109,28 @@ extern "C" void fn_800A4204(u8* param_1) {
     }
 }
 
+extern "C" void fn_80178998(void*);
+extern "C" void fn_800A4490(u8* p) {
+    s32& frame = *(s32*)(p + 0x15c);
+    u8** panes = (u8**)(p + 0xe8);
+    frame++;
+    if (frame == 20) panes[15][0xb0] = 1;
+    if (frame == 40) panes[10][0xb0] = 1;
+    if (frame == 60) panes[5][0xb0] = 1;
+    if (frame == 80) panes[0][0xb0] = 1;
+    if (frame == 120) {
+        panes[0][0xb0] = 0;
+        panes[5][0xb0] = 0;
+        panes[10][0xb0] = 0;
+        panes[15][0xb0] = 0;
+    }
+    u8*& anim = *(u8**)(p + 0x158);
+    s16 length = *(s16*)(anim + 6);
+    if (length <= frame) frame -= length;
+    *(f32*)(anim + 8) = frame;
+    fn_80178998(*(void**)(p + 0x160));
+}
+
 extern "C" void fn_8002F458(s32, s32);
 extern "C" void fn_800C5510(void*);
 extern "C" void fn_800A4594(u8* param_1) {
@@ -179,11 +199,12 @@ extern "C" void fn_800A4C10(u8* param_1) {
     p = *(void**)(param_1 + 4);
     ((void (*)(void*))((*(void***)p)[9]))(p);
     u8* g = (u8*)lbl_802C54FC;
-    if (*(s8*)(g + 4) >= 0) {
+    s8 childNo = *(s8*)(g + 4);
+    if (childNo >= 0) {
         s32 n = *(s32*)(g + 8) - 1;
         *(s32*)(g + 8) = n;
         if (n == 0) {
-            fn_800127A0(lbl_8029FDB4 + 4);
+            mDoHIO_deleteChild(&g_mDoHIO_root.subRoot, childNo);
             *(s8*)(g + 4) = -1;
         }
     }

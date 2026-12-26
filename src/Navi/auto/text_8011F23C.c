@@ -983,7 +983,7 @@ extern "C" void fn_80123EC0(void* a, ...) {
     }
 }
 
-extern "C" void ChildRowActor_Draw(void* p) {
+extern "C" void fn_80123F9C(void* p) {
     fn_80123EC0((void*)&lbl_802FDDB0, p);
 }
 

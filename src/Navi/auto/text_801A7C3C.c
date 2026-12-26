@@ -1647,7 +1647,7 @@ extern "C" void* fn_801AFDA4(void* ptr, s16 param_2) {
     return ptr;
 }
 
-extern "C" u32 fn_801AFDEC(u8* p1, u8* p2) {
+extern "C" u32 J3DMaterialTable_removeMatColorAnimator(u8* p1, u8* p2) {
     u16 n = *(u16*)(p2 + 0x14);
     u32 ret = 0;
     u16 i;
@@ -1693,7 +1693,7 @@ extern "C" u32 fn_801AFE98(u8* p1, u8* p2) {
 }
 
 #pragma dont_inline on
-extern "C" s32 fn_801AFF54(u8* a, u8* p) {
+extern "C" s32 J3DMaterialTable_removeTexMtxAnimator(u8* a, u8* p) {
     u16 n;
     u16 i;
     u16 idx;

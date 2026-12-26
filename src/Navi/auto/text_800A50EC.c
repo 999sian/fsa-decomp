@@ -1,4 +1,4 @@
-#include "types.h"
+#include "Navi/m_Do_hostIO.h"
 struct VObj_800A1A64 {
     virtual void v0();
     virtual void v1();
@@ -26,14 +26,12 @@ extern "C" f32 fn_800B0624(u8* p, u8 a, u8 b, s32 c);
 extern "C" void fn_80179CB4(void*, void*, f32, f32);
 extern "C" void fn_8015FDA8(void*, void*);
 extern u8 lbl_802C5524[];
-extern u8 lbl_8029FDB4[];
 extern u8 lbl_802AE880[];
 extern u8 lbl_80287060[];
 extern "C" s32 fn_800A7C3C(u8* p);
 extern "C" void fn_801E10DC(void* p, void* q);
 extern "C" void fn_800ACF58(u8* p);
 extern "C" void fn_8015AB1C(void*);
-extern "C" void fn_800127A0(void*);
 extern "C" s32 fn_800AEE04(void* p, s32 a, u8 b, s32 c);
 extern "C" s32 fn_800AE784(void* p, s32 a, u8 b, f32 x, f32 y, s32 c, s32 d);
 extern "C" void fn_80017248(u8* base, u8 idx);
@@ -502,7 +500,7 @@ extern "C" void fn_800B0558(void* param_1) {
         s32 val = *(s32*)(lbl_802C5524 + 8) - 1;
         *(s32*)(lbl_802C5524 + 8) = val;
         if (val == 0) {
-            fn_800127A0((void*)(lbl_8029FDB4 + 4));
+            mDoHIO_deleteChild(&g_mDoHIO_root.subRoot, byte);
             *(s8*)(lbl_802C5524 + 4) = -1;
         }
     }

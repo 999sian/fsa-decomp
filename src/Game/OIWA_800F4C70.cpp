@@ -1,5 +1,6 @@
 // OIWA_800F4C70: .text 0x800F4C70-0x800F6820 (actor OIWA)
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JMath/JMath.h"
@@ -26,7 +27,7 @@ extern "C" void* fn_800F659C(void* this_, s16 freeFlag) {
 }
 
 extern "C" u32 getMapCellType(void* p);
-extern "C" u8 fn_802265DC(void* a, void* b, u32 c);
+extern "C" u8 Tile_IsBlockedAt(void* a, void* b, u32 c);
 
 extern "C" u8 fn_800F51D8(void* this_, s32 a, void* b) {
     struct H {
@@ -35,7 +36,7 @@ extern "C" u8 fn_800F51D8(void* this_, s32 a, void* b) {
             if (kind == 3 || kind == 14 || kind == 2) {
                 return 0;
             }
-            return fn_802265DC(p, (void*)r, 0);
+            return Tile_IsBlockedAt(p, (void*)r, 0);
         }
     };
     return H::check(a, b);
@@ -50,7 +51,7 @@ struct OiwaRandom {
         return out.f - 1.0f;
     }
 };
-struct OiwaGame { u8 pad[0xb4]; OiwaRandom rnd; };
+struct OiwaGame { u8 pad[GAME_RNG_SEED]; OiwaRandom rnd; };
 extern OiwaGame* lbl_8053AAF8;
 static inline f32 oiwaRand() {
     OiwaGame* game = lbl_8053AAF8;
@@ -124,7 +125,7 @@ extern "C" u8 fn_801F2B7C(void* this_, u32 a, s32 b, u32 c);
 extern "C" void Actor_PlaySound(void* actor, u32 msg, s32 arg);
 extern "C" void* SpawnParticleEffect(u32 id, void* pos, u32 kind, s32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_802D79E8(void* mgr, u32 room, s32 b, f32 x, f32 y);
+extern "C" void AreaManager_ShakeRoom(void* mgr, u32 room, s32 b, f32 x, f32 y);
 
 #define OIWA_POS(p) (*(JGeometry::TVec3<f32>*)((p) + 0xc))
 static inline bool oiwaIsZero(const JGeometry::TVec3<f32>& v) {
@@ -156,7 +157,7 @@ extern "C" void Oiwa_Update(char* rock) {
             Actor_PlaySound(rock, 0x30075, 0);
             SpawnParticleEffect(*(u32*)(rock + 4), rock + 0xc, 0x76, 0, 0, 0, 0, 1, 0.8f);
             SpawnParticleEffect(*(u32*)(rock + 4), rock + 0xc, 0x77, 0, 0, 0, 0, 1, 0.8f);
-            fn_802D79E8(GetAreaManager(), *(u32*)(rock + 4), 0, 4.0f, 0.0f);
+            AreaManager_ShakeRoom(GetAreaManager(), *(u32*)(rock + 4), 0, 4.0f, 0.0f);
             *(u8*)(rock + 0x11c) = 0;
         }
         break;
@@ -342,7 +343,7 @@ static inline void oiwaUpdate(char* this_) {
                 tile->y = tile->y + off[1];
                 s32 t = (u16)((u32(*)(void*, u32))getMapCellType)(tile, *(u32*)(this_ + 4));
                 if ((t == 3 || t == 0xe || t == 2) && !((OiwaActor*)this_)->v11()) {
-                    fn_802D79E8(GetAreaManager(), *(u32*)(this_ + 4), 0, 4.0f, 0.0f);
+                    AreaManager_ShakeRoom(GetAreaManager(), *(u32*)(this_ + 4), 0, 4.0f, 0.0f);
                     SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x76, 0, 0, 0, 0, 1, 0.8f);
                     *(s32*)(this_ + 0x240) = 1;
                     ((OiwaActor*)this_)->v10(0xff, 1);
@@ -630,7 +631,7 @@ extern "C" void fn_800F555C(char* this_) {
             fn_800F82CC(this_ + 0x3c, zero, 0.22f);
             f32 z = 0.0f;
             if (z == *(f32*)(this_ + 0x3c) && z == *(f32*)(this_ + 0x40)) {
-                fn_802D79E8(GetAreaManager(), *(u32*)(this_ + 4), 0, 4.0f, 0.0f);
+                AreaManager_ShakeRoom(GetAreaManager(), *(u32*)(this_ + 4), 0, 4.0f, 0.0f);
                 SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x3cf, 0, 0, 0, 0, 1, 1.2f);
                 Actor_PlaySound(this_, 0x4002c, 0);
                 fn_801F0D20(this_, 3);
@@ -654,7 +655,7 @@ extern "C" void fn_800F555C(char* this_) {
             *(s8*)(this_ + 0x233) = *(s8*)(this_ + 0x232);
             *(s8*)(this_ + 0x232) = -1;
             if (present == 1) {
-                fn_802D79E8(GetAreaManager(), *(u32*)(this_ + 4), 0, 2.0f, 0.0f);
+                AreaManager_ShakeRoom(GetAreaManager(), *(u32*)(this_ + 4), 0, 2.0f, 0.0f);
                 SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x3cf, 0, 0, 0, 0, 1, 1.2f);
                 Actor_PlaySound(this_, 0x4002c, 0);
             }

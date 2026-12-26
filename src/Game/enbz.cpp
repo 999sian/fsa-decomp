@@ -1,5 +1,6 @@
 // Functions imported from EverydaySimpleDev/FSA-Decomp (CC0).
 // TU 801A35AC-801A3C50 (ENBZ). Remaining functions are not yet decompiled.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 
 // from src/Game/fn_801A35AC_dtor.cpp
@@ -43,7 +44,7 @@ struct EnbzRandom {
 };
 
 struct EnbzGame {
-    u8 pad[0xb4];
+    u8 pad[GAME_RNG_SEED];
     EnbzRandom rnd;
 };
 

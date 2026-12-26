@@ -1,5 +1,6 @@
 // TU 0x801f68e0-0x801f9484.
 // Function bodies from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "float.h"
 #define GAME_ACTOR_USE_SDK_VEC
@@ -793,7 +794,7 @@ extern "C" void fn_801F871C(ActorPool* base) {
     for (u32 k = 0; k < 0x400; k++) base->mPending[k] = -1;
     bVar8 = 0;
     *(s32*)((u8*)base + 0x301c) = 0;
-    if ((((u8*)lbl_8053AAF8)[0x7f] != 0 && (fn_80239D38() != 0 || fn_80134CC8(lbl_8053AAF8) != 0)) || lbl_80529DEC[0x240] != 0) {
+    if ((((u8*)lbl_8053AAF8)[0x7f] != 0 && (fn_80239D38() != 0 || fn_80134CC8(lbl_8053AAF8) != 0)) || lbl_80529DEC[SHARED_FLAG_OFFSET(0x240)] != 0) {
         bVar8 = 1;
     }
     cVar13 = ((u8*)lbl_8053AAF8)[0x94];
@@ -972,14 +973,14 @@ static inline u8 getAreaKind(s32 param) {
     return base[param + 0x131df];
 }
 
-extern "C" s32 fn_801F7F58(ActorPool* pool, PoolActor* a, u32* types, s32 excludeId, f32 f) {
+extern "C" s32 fn_801F7F58(void* pool, PoolActor* a, u32* types, s32 excludeId, f32 f) {
     s32 result = -1;
     s32 i;
     PoolActor* p;
     u8 kind = getAreaKind(a->mParam);
-    s32 count = pool->mCount;
+    s32 count = ((ActorPool*)pool)->mCount;
     for (i = 0; i < count; i++) {
-        p = pool->mActors[i];
+        p = ((ActorPool*)pool)->mActors[i];
         if (p != NULL && p->mActive && p->mParam == a->mParam && excludeId != p->mId) {
             if (kind == 0 && __fabs(a->mZ - p->mZ) > f) {
                 continue;
@@ -1293,9 +1294,9 @@ extern "C" void fn_801F6A4C(void* pool) {
 				f32 ang = JMath::atanTable_.atan2_(dx, dy);
 				s32 ai = (s32)(ang * lbl_8053F80C);
 				unsigned int* rng = (unsigned int*)lbl_8053AAF8;
-				u32 seed = rng[0xb4/4] * 0x19660d + 0x3c6ef35f;
-				rng[0xb4/4] = seed;
-				u32 bits = (rng[0xb4/4] >> 9) | 0x3f800000;
+				u32 seed = rng[GAME_RNG_SEED/4] * 0x19660d + 0x3c6ef35f;
+				rng[GAME_RNG_SEED/4] = seed;
+				u32 bits = (rng[GAME_RNG_SEED/4] >> 9) | 0x3f800000;
 				f32 rf = *(f32*)&bits - lbl_8053F818;
 				s32 ri = (s32)(lbl_8053F810 - lbl_8053F814 * rf);
 				s32 si = ai + ri;
@@ -1488,8 +1489,8 @@ extern "C" ActorPoolFull* fn_801F8F6C(ActorPoolFull* self, s16 freeFlag) {
 extern "C" u8* fn_801F9078(u8* self, JKRHeap* heap) {
 	*(void***)self = lbl_804A5800;
 	bool flag = false;
-	s32 st = *(s32*)(lbl_80529DEC + 0x118);
-	if ((st == 9 && *(s32*)(lbl_80529DEC + 0x11c) == 3) || (st == 8 && *(s32*)(lbl_80529DEC + 0x11c) == 2)) {
+	s32 st = *(s32*)(lbl_80529DEC + SHARED_STAGE);
+	if ((st == 9 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 3) || (st == 8 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)) {
 		flag = true;
 	}
 	u32 n = flag ? 0x200 : 0x400;

@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
 
@@ -43,7 +44,7 @@ extern "C" u8 fn_802DEBF8(void);
 extern "C" void Sound_StartBgm(void* obj, u32 id, s32 a, s32 b);
 extern void* gSoundMgr;
 extern "C" void fn_802B3674(void) {
-    u32 mode = *(u32*)((char*)gSoundMgr + 0x60);
+    u32 mode = *(u32*)((char*)gSoundMgr + SOUND_MODE);
     u8 busy = fn_802DEBF8();
     if (busy == 0 && mode != 0 && mode != 0x1000021 && mode != 0x1000009 && mode - 0x1000018 > 1 && mode != 0x1000001 && mode != 0x100000d && mode != 0x1000007 && mode != 0x100002e && mode != 0x1000029 && mode != 0x1000024 && mode != 0x100000e) {
         Sound_StartBgm(gSoundMgr, 0x100000e, 0, 0);
@@ -273,7 +274,7 @@ static inline void TU2B3_updateEmitters(char* p) {
 extern "C" void fn_802B3AB8(char* this_) {
     u8 flag = 0;
     s32 n;
-    if ((*(u8*)(lbl_8053AAF8 + 0x7f) != 0 && ((fn_80236B50(0) && fn_80236B50(1) && fn_80236B50(2) && fn_80236B50(3)) || TU2B3_isDemo(lbl_8053AAF8))) || *(u8*)(lbl_80529DEC + 0x240) != 0) {
+    if ((*(u8*)(lbl_8053AAF8 + 0x7f) != 0 && ((fn_80236B50(0) && fn_80236B50(1) && fn_80236B50(2) && fn_80236B50(3)) || TU2B3_isDemo(lbl_8053AAF8))) || *(u8*)(lbl_80529DEC + SHARED_FLAG_OFFSET(0x240)) != 0) {
         flag = 1;
     }
 

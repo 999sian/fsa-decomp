@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/J2D/J2DScreen.h"
 #include "JSystem/J2D/J2DPane.h"
@@ -392,8 +393,8 @@ extern "C" void* fn_8043395C(void* this_) {
 
 	*(J2DScreen**)(self + 4) = new J2DScreen;
 	mgr = (u8*)lbl_80529DEC;
-	((J2DScreen*)*(void**)(self + 0x4))->setPriority("main_gba_window.blo", 0x01100000, *(JKRArchive**)(mgr + 0x20));
-	*(void**)(self + 0x10) = load__20J2DAnmLoaderDataBaseFPCv(JKRFileLoader::getGlbResource("main_gba_window.btk", *(JKRFileLoader**)(mgr + 0x20)));
+	((J2DScreen*)*(void**)(self + 0x4))->setPriority("main_gba_window.blo", 0x01100000, *(JKRArchive**)(mgr + SHARED_STATE_OFFSET(0x20)));
+	*(void**)(self + 0x10) = load__20J2DAnmLoaderDataBaseFPCv(JKRFileLoader::getGlbResource("main_gba_window.btk", *(JKRFileLoader**)(mgr + SHARED_STATE_OFFSET(0x20))));
 	((J2DScreen*)*(void**)(self + 0x4))->setAnimation((J2DAnmTextureSRTKey*)*(void**)(self + 0x10));
 
 	*(T80431_Res**)(self + 0x18) = new T80431_Res;
@@ -437,8 +438,8 @@ extern "C" void* fn_8043395C(void* this_) {
 	*(f32*)(self + 0x88) = *(f32*)(*(char**)(*(char**)(self + 0x18) + 4) + 0x2c) - *(f32*)(*(char**)(*(char**)(self + 0x18) + 4) + 0x24);
 
 	*(J2DScreen**)(self + 0x8) = new J2DScreen;
-	((J2DScreen*)*(void**)(self + 0x8))->setPriority("main_gba_window_s.blo", 0x01100000, *(JKRArchive**)(mgr + 0x20));
-	*(void**)(self + 0x14) = load__20J2DAnmLoaderDataBaseFPCv(JKRFileLoader::getGlbResource("main_gba_window_s.btk", *(JKRFileLoader**)(mgr + 0x20)));
+	((J2DScreen*)*(void**)(self + 0x8))->setPriority("main_gba_window_s.blo", 0x01100000, *(JKRArchive**)(mgr + SHARED_STATE_OFFSET(0x20)));
+	*(void**)(self + 0x14) = load__20J2DAnmLoaderDataBaseFPCv(JKRFileLoader::getGlbResource("main_gba_window_s.btk", *(JKRFileLoader**)(mgr + SHARED_STATE_OFFSET(0x20))));
 	((J2DScreen*)*(void**)(self + 0x8))->setAnimation((J2DAnmTextureSRTKey*)*(void**)(self + 0x14));
 
 	*(T80431_Res**)(self + 0x28) = new T80431_Res;
@@ -472,7 +473,7 @@ extern "C" void* fn_8043395C(void* this_) {
 	*(f32*)(self + 0x8c) = *(f32*)(*(char**)(*(char**)(self + 0x28) + 4) + 0x2c) - *(f32*)(*(char**)(*(char**)(self + 0x28) + 4) + 0x24);
 
 	*(J2DScreen**)(self + 0xc) = new J2DScreen;
-	((J2DScreen*)*(void**)(self + 0xc))->setPriority("main_diving.blo", 0x01100000, *(JKRArchive**)(mgr + 0x20));
+	((J2DScreen*)*(void**)(self + 0xc))->setPriority("main_diving.blo", 0x01100000, *(JKRArchive**)(mgr + SHARED_STATE_OFFSET(0x20)));
 	*(T80431_Res**)(self + 0x3c) = new T80431_Res;
 	PaneState_Init(*(void**)(self + 0x3c), ((J2DScreen*)*(void**)(self + 0xc))->search(0x004E646174613030ULL));
 

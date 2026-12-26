@@ -1,6 +1,7 @@
 // GNMA actor. TU 801AAC8C-801AC8EC.
 // Functions: draw (TODO), update (slot 3), state handlers (TODO), hit reaction
 // (TODO), dtor, init (TODO).
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JParticle/JPAEmitter.h"
 #include "Game/ItemBase.h"
@@ -96,16 +97,16 @@ extern "C" void fn_801AAE88(char* this_) {
 #pragma fp_contract off
 static inline f32 gnmaRand01() {
     char* game = lbl_8053AAF8;
-    *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
+    *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
     union { u32 bits; f32 value; } out;
-    out.bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+    out.bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
     return out.value - lbl_8053E754;
 }
 static inline s32 gnmaRandWalkTime() {
     char* game = lbl_8053AAF8;
-    *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
+    *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
     union { u32 bits; f32 value; } out;
-    out.bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+    out.bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
     return (s32)(lbl_8053E780 * (out.value - lbl_8053E754)) + 200;
 }
 // Starts walking in the direction at +0x260; fewer bodies left means faster.
@@ -590,7 +591,7 @@ extern "C" void fn_801AAC8C(char* p) {
         n = 3;
         scale = lbl_8053E74C;
     }
-    void* res = (*(GnmaResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('TIMG', lbl_804A3020[*(s32*)(p + 0x250)]);
+    void* res = (*(GnmaResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('TIMG', lbl_804A3020[*(s32*)(p + 0x250)]);
     Actor_DrawTexture(p, res, &rec, n, lbl_8053E744, scale, lbl_8053E744);
 }
 
@@ -698,7 +699,7 @@ extern "C" void Gnma_Init(char* this_) {
     gnma->mEmitters[0] = 0;
     gnma->mEmitters[1] = 0;
     gnma->field_B8 = 1;
-    gnma->mVariant = (s32)(lbl_8053E7B8 * ((GnmaRandom*)(lbl_8053AAF8 + 0xb4))->get_ufloat_1());
+    gnma->mVariant = (s32)(lbl_8053E7B8 * ((GnmaRandom*)(lbl_8053AAF8 + GAME_RNG_SEED))->get_ufloat_1());
     gnma->mVariant &= 3;
     if (gnma_cfgFlag(this_)) {
         gnma->mVariant &= 1;

@@ -1,6 +1,7 @@
 // TU 0x803a85e4-0x803a8dfc.
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
 // __ct__13Menu_803A8884Fv (ctor) is ~97.4%: this/string-base callee-saved regs swapped.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 
 // ---- from src/Game/fn_803A8600.cpp ----
@@ -195,7 +196,7 @@ Menu_803A8884::Menu_803A8884() {
     }
     menuTv = new Menu_803EE254();
     menuGba = new Menu_803FCBC4();
-    if (*(u32*)(gSoundMgr + 0x58) != 0x100001a) {
+    if (*(u32*)(gSoundMgr + SOUND_CURRENT_BGM) != 0x100001a) {
         Sound_StartBgm(gSoundMgr, 0x100001a, 0, 0);
         Sound_SetMenuBgmLayer(gSoundMgr, 0x100001a, 1);
         lbl_80529DEC[0x248] = 1;

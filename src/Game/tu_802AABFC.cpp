@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "Game/Actor.h"
 #include "JSystem/JKernel/JKRFileLoader.h"
 
@@ -85,7 +86,7 @@ extern "C" void fn_802AAC60(int* param_1)
     case 0:
         param_1[0x8e] = param_1[0x8e] - 1;
         if (param_1[0x8e] == 0) {
-            JKRFileLoader* obj = *(JKRFileLoader**)((u8*)lbl_8053AAF8 + 0xa4);
+            JKRFileLoader* obj = *(JKRFileLoader**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
             ret = (int)obj->getResource(0x53434820, lbl_8046C878);
             LoadBgCharData(*(int*)((u8*)lbl_8053AB10 + 0x20), ret, 0, 0, 0x40, 0xc0);
             param_1[0x8c] = 1;
@@ -115,7 +116,7 @@ extern "C" void fn_802AAC60(int* param_1)
     case 2:
         param_1[0x8e] = param_1[0x8e] - 1;
         if (param_1[0x8e] == 0) {
-            JKRFileLoader* obj = *(JKRFileLoader**)((u8*)lbl_8053AAF8 + 0xa4);
+            JKRFileLoader* obj = *(JKRFileLoader**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
             ret = (int)obj->getResource(0x53434820, lbl_8046C878);
             LoadBgCharData(*(int*)((u8*)lbl_8053AB10 + 0x20), ret, 0xc0, 0, 0x40, 0xc0);
             param_1[0x8c] = 3;
@@ -126,7 +127,7 @@ extern "C" void fn_802AAC60(int* param_1)
     case 3:
         param_1[0x8e] = param_1[0x8e] - 1;
         if (param_1[0x8e] == 0) {
-            JKRFileLoader* obj = *(JKRFileLoader**)((u8*)lbl_8053AAF8 + 0xa4);
+            JKRFileLoader* obj = *(JKRFileLoader**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
             ret = (int)obj->getResource(0x53434820, lbl_8046C878);
             LoadBgCharData(*(int*)((u8*)lbl_8053AB10 + 0x20), ret, 0x180, 0, 0x40, 0xc0);
             fn_802D7920(GetAreaManager(), 0);
@@ -152,7 +153,7 @@ extern "C" void fn_802AAEC0(int* param_1)
     param_1[0x8d] = param_1[0x24] & 0xff;
     if ((param_1[0x8d] == 0 && (u8)((Actor*)param_1)->v11()) ||
         (param_1[0x8d] != 0 && GetActorPool()[0x305c] == 1)) {
-        JKRFileLoader* obj = *(JKRFileLoader**)((u8*)lbl_8053AAF8 + 0xa4);
+        JKRFileLoader* obj = *(JKRFileLoader**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
         int ret = (int)obj->getResource(0x53434820, lbl_8046C878);
         LoadBgCharData(*(int*)((u8*)lbl_8053AB10 + 0x20), ret, 0x180, 0, 0x40, 0xc0);
         fn_802D7920(GetAreaManager(), 0);

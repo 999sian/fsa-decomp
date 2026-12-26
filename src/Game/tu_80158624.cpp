@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 
 extern "C" const f32 lbl_8053D43C;
@@ -514,7 +515,7 @@ extern "C" char* fn_801594E8(char* p, void* heap) {
     *(s32*)(p + 0x4) = -1;
     tex = (char*)__nw__FUlP7JKRHeapi(0x40, heap, 0);
     if (tex != 0) {
-        sub = *(VObj**)(lbl_8053AAF8 + 0xa4);
+        sub = *(VObj**)(lbl_8053AAF8 + GAME_UI_ARCHIVE);
         uVar2 = sub->v04(0x3f3f3f3f, lbl_80465E28);
         *(s32*)(tex + 0x28) = 0;
         storeTIMG__10JUTTextureFPC7ResTIMGUc(tex, uVar2, 0);

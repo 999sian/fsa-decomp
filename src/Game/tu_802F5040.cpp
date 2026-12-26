@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JKernel/JKRArchive.h"
 #include "Game/ItemBase.h"
@@ -203,7 +204,7 @@ extern "C" void fn_8013B438(void* mgr);
 extern "C" void* GetStageTypeName(void*);
 extern "C" void storeTIMG__10JUTTextureFPC7ResTIMGUc(char* self, const void* timg, u8 palette);
 extern "C" f32 lbl_80541560;
-extern "C" void fn_80432750(void* obj, u32 flag, f32 a, f32 b, f32 c, f32 d);
+extern "C" void fn_80432750(void* obj, BOOL showData, f32 left, f32 top, f32 width, f32 height);
 extern "C" void fn_80432638(void* obj);
 extern "C" u8 fn_80301D30(s32 i);
 extern "C" s32 fn_8030AAF4(s32 i);
@@ -635,164 +636,177 @@ extern "C" void fn_802F601C(Tu802F5040Effects* this_, f32* src, s32 type, f32* _
     }
 }
 #pragma opt_propagation reset
-extern "C" u8 fn_802F6298(u8* self, Vec* __restrict pos, s32 a, s32 b, s32 c, s32 d, u8* src) {
+// Queues a sprite draw for later (draw records with b22 set): stores the position, the four draw arguments
+// and a copy of the DrawRec (or a default one) in the next of 32 0x88-byte slots at +0xD324; a record's
+// matrix (w18) is copied into the slot. Returns TRUE if queued, FALSE if the queue is full.
+extern "C" u8 fn_802F6298(u8* self, Vec* __restrict pos, s32 arg0, s32 arg1, s32 texture, s32 arg3, u8* rec) {
     struct Quad {
         s32 v[4];
     };
-    BOOL ret = FALSE;
-    s32 n = *(s32*)(self + 0xe424);
-    if (n < 0x20) {
-        u8* e = self + n * 0x88 + 0xd324;
+    BOOL queued = FALSE;
+    s32 count = *(s32*)(self + 0xe424);
+    if (count < 0x20) {
+        u8* slot = self + count * 0x88 + 0xd324;
         u8 i;
-        *(Vec*)e = *pos;
-        *(s32*)(e + 0xc) = a;
-        *(s32*)(e + 0x10) = b;
-        *(s32*)(e + 0x14) = c;
-        *(s32*)(e + 0x18) = d;
-        if (src != NULL) {
-            *(Quad*)(e + 0x1c) = *(Quad*)src;
-            e[0x2c] = src[0x10];
-            e[0x2d] = src[0x11];
-            e[0x2e] = src[0x12];
-            e[0x2f] = src[0x13];
-            e[0x30] = src[0x14];
-            e[0x31] = src[0x15];
-            e[0x32] = src[0x16];
-            e[0x33] = src[0x17];
-            *(s32*)(e + 0x34) = *(s32*)(src + 0x18);
-            e[0x38] = src[0x1c];
-            e[0x39] = src[0x1d];
-            e[0x3a] = src[0x1e];
-            e[0x3b] = src[0x1f];
-            e[0x3c] = src[0x20];
-            e[0x3d] = src[0x21];
-            e[0x3e] = src[0x22];
-            e[0x3f] = src[0x23];
-            e[0x40] = src[0x24];
-            e[0x41] = src[0x25];
-            e[0x42] = src[0x26];
-            *(s32*)(e + 0x44) = *(s32*)(src + 0x28);
-            e[0x48] = src[0x2c];
-            e[0x49] = src[0x2d];
-            e[0x4a] = src[0x2e];
-            *(s32*)(e + 0x4c) = *(s32*)(src + 0x30);
-            *(s32*)(e + 0x50) = *(s32*)(src + 0x34);
-            *(s32*)(e + 0x54) = *(s32*)(src + 0x38);
-            e[0x3e] = 0;
-            if (*(u8**)(src + 0x18) != NULL) {
-                JMath::gekko_ps_copy12(e + 0x58, *(u8**)(src + 0x18));
-                *(u8**)(e + 0x34) = e + 0x58;
+        *(Vec*)slot = *pos;
+        *(s32*)(slot + 0xc) = arg0;
+        *(s32*)(slot + 0x10) = arg1;
+        *(s32*)(slot + 0x14) = texture;
+        *(s32*)(slot + 0x18) = arg3;
+        if (rec != NULL) {
+            // copy the 0x3C-byte DrawRec to slot+0x1C
+            *(Quad*)(slot + 0x1c) = *(Quad*)rec;
+            slot[0x2c] = rec[0x10];
+            slot[0x2d] = rec[0x11];
+            slot[0x2e] = rec[0x12];
+            slot[0x2f] = rec[0x13];
+            slot[0x30] = rec[0x14];
+            slot[0x31] = rec[0x15];
+            slot[0x32] = rec[0x16];
+            slot[0x33] = rec[0x17];
+            *(s32*)(slot + 0x34) = *(s32*)(rec + 0x18);
+            slot[0x38] = rec[0x1c];
+            slot[0x39] = rec[0x1d];
+            slot[0x3a] = rec[0x1e];
+            slot[0x3b] = rec[0x1f];
+            slot[0x3c] = rec[0x20];
+            slot[0x3d] = rec[0x21];
+            slot[0x3e] = rec[0x22];
+            slot[0x3f] = rec[0x23];
+            slot[0x40] = rec[0x24];
+            slot[0x41] = rec[0x25];
+            slot[0x42] = rec[0x26];
+            *(s32*)(slot + 0x44) = *(s32*)(rec + 0x28);
+            slot[0x48] = rec[0x2c];
+            slot[0x49] = rec[0x2d];
+            slot[0x4a] = rec[0x2e];
+            *(s32*)(slot + 0x4c) = *(s32*)(rec + 0x30);
+            *(s32*)(slot + 0x50) = *(s32*)(rec + 0x34);
+            *(s32*)(slot + 0x54) = *(s32*)(rec + 0x38);
+            slot[0x3e] = 0; // the queued copy draws directly (clear b22)
+            if (*(u8**)(rec + 0x18) != NULL) {
+                // keep the record's matrix in the slot itself
+                JMath::gekko_ps_copy12(slot + 0x58, *(u8**)(rec + 0x18));
+                *(u8**)(slot + 0x34) = slot + 0x58;
             }
         } else {
+            // default DrawRec (as DrawRec::reset)
             for (i = 0; i < 0x10; i++) {
-                e[i + 0x1c] = i;
+                slot[i + 0x1c] = i;
             }
-            *(s32*)(e + 0x2c) = -1;
-            *(s32*)(e + 0x30) = 0;
-            *(s32*)(e + 0x34) = 0;
-            e[0x38] = 0;
-            e[0x39] = 0;
-            e[0x3a] = 0;
-            e[0x3b] = 1;
-            e[0x3c] = 1;
-            e[0x3d] = 0;
-            e[0x3e] = 0;
-            e[0x3f] = 0;
-            e[0x40] = 0;
-            e[0x41] = 0;
-            e[0x42] = 1;
-            *(s32*)(e + 0x44) = 3;
-            e[0x48] = 1;
-            e[0x49] = 0;
-            e[0x4a] = 0;
-            *(s32*)(e + 0x4c) = -1;
-            *(s32*)(e + 0x50) = 0;
-            *(s32*)(e + 0x54) = 2;
+            *(s32*)(slot + 0x2c) = -1;
+            *(s32*)(slot + 0x30) = 0;
+            *(s32*)(slot + 0x34) = 0;
+            slot[0x38] = 0;
+            slot[0x39] = 0;
+            slot[0x3a] = 0;
+            slot[0x3b] = 1;
+            slot[0x3c] = 1;
+            slot[0x3d] = 0;
+            slot[0x3e] = 0;
+            slot[0x3f] = 0;
+            slot[0x40] = 0;
+            slot[0x41] = 0;
+            slot[0x42] = 1;
+            *(s32*)(slot + 0x44) = 3;
+            slot[0x48] = 1;
+            slot[0x49] = 0;
+            slot[0x4a] = 0;
+            *(s32*)(slot + 0x4c) = -1;
+            *(s32*)(slot + 0x50) = 0;
+            *(s32*)(slot + 0x54) = 2;
         }
-        ret = TRUE;
+        queued = TRUE;
         *(s32*)(self + 0xe424) = *(s32*)(self + 0xe424) + 1;
     }
-    return ret;
+    return queued;
 }
 
-extern "C" u8 fn_802F654C(u8* self, f32* __restrict pos, s32 a, s32 b, s32 c, s32 d, u8* src) {
+// Queues a sprite draw for later (draw records with b21 set): stores the position, the four draw arguments
+// and a copy of the DrawRec (or a default one) in the next of 32 0x88-byte slots at +0xC220; a record's
+// matrix (w18) is copied into the slot. Returns TRUE if queued, FALSE if the queue is full.
+// Same as fn_802F6298, which serves the b22 queue.
+extern "C" u8 fn_802F654C(u8* self, f32* __restrict pos, s32 arg0, s32 arg1, s32 texture, s32 arg3, u8* rec) {
     struct Quad {
         s32 v[4];
     };
-    BOOL ret = FALSE;
-    s32 n = *(s32*)(self + 0xd320);
-    if (n < 0x20) {
-        u8* e = self + n * 0x88 + 0xc220;
+    BOOL queued = FALSE;
+    s32 count = *(s32*)(self + 0xd320);
+    if (count < 0x20) {
+        u8* slot = self + count * 0x88 + 0xc220;
         u8 i;
-        *(Vec*)e = *(Vec*)pos;
-        *(s32*)(e + 0xc) = a;
-        *(s32*)(e + 0x10) = b;
-        *(s32*)(e + 0x14) = c;
-        *(s32*)(e + 0x18) = d;
-        if (src != NULL) {
-            *(Quad*)(e + 0x1c) = *(Quad*)src;
-            e[0x2c] = src[0x10];
-            e[0x2d] = src[0x11];
-            e[0x2e] = src[0x12];
-            e[0x2f] = src[0x13];
-            e[0x30] = src[0x14];
-            e[0x31] = src[0x15];
-            e[0x32] = src[0x16];
-            e[0x33] = src[0x17];
-            *(s32*)(e + 0x34) = *(s32*)(src + 0x18);
-            e[0x38] = src[0x1c];
-            e[0x39] = src[0x1d];
-            e[0x3a] = src[0x1e];
-            e[0x3b] = src[0x1f];
-            e[0x3c] = src[0x20];
-            e[0x3d] = src[0x21];
-            e[0x3e] = src[0x22];
-            e[0x3f] = src[0x23];
-            e[0x40] = src[0x24];
-            e[0x41] = src[0x25];
-            e[0x42] = src[0x26];
-            *(s32*)(e + 0x44) = *(s32*)(src + 0x28);
-            e[0x48] = src[0x2c];
-            e[0x49] = src[0x2d];
-            e[0x4a] = src[0x2e];
-            *(s32*)(e + 0x4c) = *(s32*)(src + 0x30);
-            *(s32*)(e + 0x50) = *(s32*)(src + 0x34);
-            *(s32*)(e + 0x54) = *(s32*)(src + 0x38);
-            e[0x3d] = 0;
-            if (*(u8**)(src + 0x18) != NULL) {
-                JMath::gekko_ps_copy12(e + 0x58, *(u8**)(src + 0x18));
-                *(u8**)(e + 0x34) = e + 0x58;
+        *(Vec*)slot = *(Vec*)pos;
+        *(s32*)(slot + 0xc) = arg0;
+        *(s32*)(slot + 0x10) = arg1;
+        *(s32*)(slot + 0x14) = texture;
+        *(s32*)(slot + 0x18) = arg3;
+        if (rec != NULL) {
+            // copy the 0x3C-byte DrawRec to slot+0x1C
+            *(Quad*)(slot + 0x1c) = *(Quad*)rec;
+            slot[0x2c] = rec[0x10];
+            slot[0x2d] = rec[0x11];
+            slot[0x2e] = rec[0x12];
+            slot[0x2f] = rec[0x13];
+            slot[0x30] = rec[0x14];
+            slot[0x31] = rec[0x15];
+            slot[0x32] = rec[0x16];
+            slot[0x33] = rec[0x17];
+            *(s32*)(slot + 0x34) = *(s32*)(rec + 0x18);
+            slot[0x38] = rec[0x1c];
+            slot[0x39] = rec[0x1d];
+            slot[0x3a] = rec[0x1e];
+            slot[0x3b] = rec[0x1f];
+            slot[0x3c] = rec[0x20];
+            slot[0x3d] = rec[0x21];
+            slot[0x3e] = rec[0x22];
+            slot[0x3f] = rec[0x23];
+            slot[0x40] = rec[0x24];
+            slot[0x41] = rec[0x25];
+            slot[0x42] = rec[0x26];
+            *(s32*)(slot + 0x44) = *(s32*)(rec + 0x28);
+            slot[0x48] = rec[0x2c];
+            slot[0x49] = rec[0x2d];
+            slot[0x4a] = rec[0x2e];
+            *(s32*)(slot + 0x4c) = *(s32*)(rec + 0x30);
+            *(s32*)(slot + 0x50) = *(s32*)(rec + 0x34);
+            *(s32*)(slot + 0x54) = *(s32*)(rec + 0x38);
+            slot[0x3d] = 0; // the queued copy draws directly (clear b21)
+            if (*(u8**)(rec + 0x18) != NULL) {
+                // keep the record's matrix in the slot itself
+                JMath::gekko_ps_copy12(slot + 0x58, *(u8**)(rec + 0x18));
+                *(u8**)(slot + 0x34) = slot + 0x58;
             }
         } else {
+            // default DrawRec (as DrawRec::reset)
             for (i = 0; i < 0x10; i++) {
-                e[i + 0x1c] = i;
+                slot[i + 0x1c] = i;
             }
-            *(s32*)(e + 0x2c) = -1;
-            *(s32*)(e + 0x30) = 0;
-            *(s32*)(e + 0x34) = 0;
-            e[0x38] = 0;
-            e[0x39] = 0;
-            e[0x3a] = 0;
-            e[0x3b] = 1;
-            e[0x3c] = 1;
-            e[0x3d] = 0;
-            e[0x3e] = 0;
-            e[0x3f] = 0;
-            e[0x40] = 0;
-            e[0x41] = 0;
-            e[0x42] = 1;
-            *(s32*)(e + 0x44) = 3;
-            e[0x48] = 1;
-            e[0x49] = 0;
-            e[0x4a] = 0;
-            *(s32*)(e + 0x4c) = -1;
-            *(s32*)(e + 0x50) = 0;
-            *(s32*)(e + 0x54) = 2;
+            *(s32*)(slot + 0x2c) = -1;
+            *(s32*)(slot + 0x30) = 0;
+            *(s32*)(slot + 0x34) = 0;
+            slot[0x38] = 0;
+            slot[0x39] = 0;
+            slot[0x3a] = 0;
+            slot[0x3b] = 1;
+            slot[0x3c] = 1;
+            slot[0x3d] = 0;
+            slot[0x3e] = 0;
+            slot[0x3f] = 0;
+            slot[0x40] = 0;
+            slot[0x41] = 0;
+            slot[0x42] = 1;
+            *(s32*)(slot + 0x44) = 3;
+            slot[0x48] = 1;
+            slot[0x49] = 0;
+            slot[0x4a] = 0;
+            *(s32*)(slot + 0x4c) = -1;
+            *(s32*)(slot + 0x50) = 0;
+            *(s32*)(slot + 0x54) = 2;
         }
-        ret = TRUE;
+        queued = TRUE;
         *(s32*)(self + 0xd320) = *(s32*)(self + 0xd320) + 1;
     }
-    return ret;
+    return queued;
 }
 
 extern "C" u8 lbl_8046F940[];
@@ -1184,9 +1198,10 @@ if(ent&&ent[0x23]&&!*(void**)(ent+0x18)&&!fn_802DCD0C(GetAreaManager())) {
 f32 x=pos[0],y=pos[1]-pos[2];u8* mgr=(u8*)GetAreaManager();
 bool inside=false;if(x>=*(f32*)(mgr+0xcc)&&y>=*(f32*)(mgr+0xd0)&&x<*(f32*)(mgr+0xd4)&&y<*(f32*)(mgr+0xd8))inside=true;
 if(inside){
-f32 unitU=lbl_80541510/w,unitV=lbl_80541510/h;
+f32 unitU=lbl_80541510/w;
 countX=lbl_80541514*w;countY=lbl_80541514*h;
 origin[0]-=f30;origin[1]-=f31;
+f32 unitV=lbl_80541510/h;
     GXClearVtxDesc();
     GXSetVtxDesc((GXAttr)9,(GXAttrType)1);
     GXSetVtxDesc((GXAttr)11,(GXAttrType)1);
@@ -1605,7 +1620,7 @@ extern "C" void SpriteMgr_LoadScl(u8* this_, u8* res, u32 srcOff, s32 slot, u32 
         if (JKRDecomp::checkCompressed(res)) {
             resSize = (res[4] << 24) | (res[5] << 16) | (res[6] << 8) | res[7];
         } else {
-            resSize = (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResSize(res);
+            resSize = (*(JKRArchive**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResSize(res);
         }
         if (resSize < 0) {
             len = 0x200;
@@ -1662,7 +1677,7 @@ static inline s32 ResourceSize802F(const u8* src) {
     if (JKRDecomp::checkCompressed((u8*)src)) {
         return (src[4] << 24) | (src[5] << 16) | (src[6] << 8) | src[7];
     }
-    return (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResSize(src);
+    return (*(JKRArchive**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResSize(src);
 }
 extern "C" void SpriteMgr_LoadSch(u8* this_, const u8* src, u32 a, s32 idx, u8* dst, u32 size) {
     int len;
@@ -1674,7 +1689,7 @@ extern "C" void SpriteMgr_LoadSch(u8* this_, const u8* src, u32 a, s32 idx, u8* 
             u32 packed = (header[0] << 24) | (header[1] << 16) | (header[2] << 8) | header[3];
             r = packed;
         } else {
-            JKRArchive* archive = *(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4);
+            JKRArchive* archive = *(JKRArchive**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
             u32 found = archive->getResSize(src);
             r = found;
         }
@@ -1727,7 +1742,7 @@ extern "C" void fn_802F99DC(Tu802F5040Tbl* this_, const u8* src, u32 a, s32 idx,
         if (JKRDecomp::checkCompressed((u8*)src)) {
             r = (src[4] << 24) | (src[5] << 16) | (src[6] << 8) | src[7];
         } else {
-            JKRArchive* obj = *(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4);
+            JKRArchive* obj = *(JKRArchive**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
             r = obj->getResSize(src);
         }
         if (r < 0) len = 0x2000;
@@ -1760,7 +1775,7 @@ extern "C" void fn_802F9BE8(u8* this_, const u8* src, s32 a, u32 start, u32 size
         if (checkCompressed__9JKRDecompFPUc((u8*)src) != 0) {
             r = (src[4] << 24) | (src[5] << 16) | (src[6] << 8) | src[7];
         } else {
-            r = (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResSize(src);
+            r = (*(JKRArchive**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResSize(src);
         }
         if (r < 0) len = 0x2000;
         else len = r;
@@ -1787,7 +1802,7 @@ extern "C" void fn_802F9DA8(u8* renderer, u8* resource, u32 srcOffset, s32 index
             // the unpacked size, from the compressed file's header
             resourceSize = (resource[4] << 24) | (resource[5] << 16) | (resource[6] << 8) | resource[7];
         } else {
-            resourceSize = (*(JKRArchive**)((u8*)lbl_8053AAF8+0xa4))->getResSize(resource);
+            resourceSize = (*(JKRArchive**)((u8*)lbl_8053AAF8+GAME_UI_ARCHIVE))->getResSize(resource);
         }
         if (resourceSize < 0) {
             len = SPRITE_PALETTE_SIZE;
@@ -1924,7 +1939,7 @@ extern "C" void fn_802FA3FC(void* mgr) {
     k = lbl_80541518;
     c = (s8)*(u8*)GetStageTypeName(GetAreaManager());
     const char* name = (const char*)(base + 0x1888);
-    res = ((Tu802F5040ResMgr*)*(void**)((u8*)lbl_8053AAF8 + 0xa4))->getResource(0x54494D47, name);
+    res = ((Tu802F5040ResMgr*)*(void**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x54494D47, name);
     *(s32*)(tex + 0x28) = 0;
     storeTIMG__10JUTTextureFPC7ResTIMGUc(tex, res, 0);
     tex[0x3b] &= 2;
@@ -3072,34 +3087,125 @@ extern "C" void fn_802FEE68(Tu802F5040Tbl* base) {
     } while (i >= 0);
 }
 #pragma opt_propagation reset
-extern "C" void fn_802FF0EC(u8* p) {
-    BOOL drew = FALSE;
-    s32 i;
-    for (i = 0; i < 4; i++) {
+// Draws the selection box around player i's sprite when it is the selected one (or all are).
+static inline bool SpriteSelectBox802F(u8* p, s32 i) {
+    if (p[0x214] != 0) {
+        s32 sel = *(s32*)(p + 0x230);
+        if (i == sel || sel == -1) {
+            fn_80432750(*(void**)(p + 0xfc), (-1 - sel) ? 0 : 1, (f32)*(s32*)(p + 0x21c), (f32)*(s32*)(p + 0x220), (f32)*(s32*)(p + 0x224), (f32)*(s32*)(p + 0x228));
+            return true;
+        }
+    }
+    return false;
+}
+// Fade effect level and alpha of player i's sprite.
+static inline void SpritePlayerFade802F(s32 i, u32& effect, s32& alpha) {
+    effect = 0;
+    alpha = 0xff;
+    if (fn_80301D30(i) == 1) {
+        effect = (u32)gPlayerFadeLevel[i] >> 1;
+    } else if (fn_80301D30(i) == 2) {
+        if (AnimTable_IsField0xe0LessThan3(lbl_8053AD30, fn_8030AAF4(i)) != 0 || ((s32*)lbl_80506D88)[i] == ((s32*)lbl_80506D98)[i]) {
+            alpha = (0x10 - gPlayerFadeLevel[i]) * 0x10;
+            if (alpha > 0xff) {
+                alpha = 0xff;
+            }
+        }
+    }
+}
+// Draws the four players' sprites; true when the selection box was drawn.
+static inline bool SpriteDrawPlayers802F(u8* p) {
+    bool drew = false;
+    for (s32 i = 0; i < 4; i++) {
         if (p[i + 0x148] != 0 && *(s32*)((u8*)lbl_8053AAF8 + 0x4c) != 0xc) {
             if (p[0x214] != 0) {
                 s32 sel = *(s32*)(p + 0x230);
                 if (i == sel || sel == -1) {
                     fn_80432750(*(void**)(p + 0xfc), (-1 - sel) ? 0 : 1, (f32)*(s32*)(p + 0x21c), (f32)*(s32*)(p + 0x220), (f32)*(s32*)(p + 0x224), (f32)*(s32*)(p + 0x228));
-                    drew = TRUE;
+                    drew = true;
                 }
             }
-            u32 effect = 0;
-            s32 alpha = 0xff;
-            if (fn_80301D30(i) == 1) {
-                effect = (u32)gPlayerFadeLevel[i] >> 1;
-            } else if (fn_80301D30(i) == 2) {
-                if (AnimTable_IsField0xe0LessThan3(lbl_8053AD30, fn_8030AAF4(i)) != 0 || ((s32*)lbl_80506D88)[i] == ((s32*)lbl_80506D98)[i]) {
-                    alpha = (0x10 - gPlayerFadeLevel[i]) * 0x10;
-                    if (alpha > 0xff) {
-                        alpha = 0xff;
-                    }
-                }
-            }
+            u32 effect;
+            s32 alpha;
+            SpritePlayerFade802F(i, effect, alpha);
             fn_802FB69C(p, i, *(s32*)(p + 0x11c + i * 4), p + 0x150 + i * 0x10, p + 0x190 + i * 0x10, *(bool*)(p + i + 0x210), effect, (u8)alpha);
         }
     }
-    if (drew) {
+    return drew;
+}
+static inline void SpriteSelectFrame802F(void* obj, u32 all, s32 x, s32 y, s32 w, s32 h) {
+    fn_80432750(obj, all, (f32)x, (f32)y, (f32)w, (f32)h);
+}
+#define SEL802F *(s32*)(p + 0x230)
+#define DRAW802F(NAME, TOP, BOX, AFTER) \
+static inline bool NAME(u8* p) { \
+    TOP \
+    bool drew = false; \
+    for (s32 i = 0; i < 4; i++) { \
+        if (p[i + 0x148] != 0 && *(s32*)((u8*)lbl_8053AAF8 + 0x4c) != 0xc) { \
+            if (p[0x214] != 0) { BOX } \
+            u32 effect; \
+            s32 alpha; \
+            SpritePlayerFade802F(i, effect, alpha); \
+            fn_802FB69C(p, i, *(s32*)(p + 0x11c + i * 4), p + 0x150 + i * 0x10, p + 0x190 + i * 0x10, *(bool*)(p + i + 0x210), effect, (u8)alpha); \
+        } \
+    } \
+    AFTER \
+}
+#define F802F (f32)*(s32*)(p + 0x21c), (f32)*(s32*)(p + 0x220), (f32)*(s32*)(p + 0x224), (f32)*(s32*)(p + 0x228)
+#define S802F *(s32*)(p + 0x21c), *(s32*)(p + 0x220), *(s32*)(p + 0x224), *(s32*)(p + 0x228)
+DRAW802F(SpriteDrawA, , s32 sel = SEL802F; if (i == sel || sel == -1) { SpriteSelectFrame802F(*(void**)(p + 0xfc), sel == -1, S802F); drew = true; }, return drew;)
+DRAW802F(SpriteDrawB, s32 sel;, sel = SEL802F; if (i == sel || sel == -1) { fn_80432750(*(void**)(p + 0xfc), (-1 - sel) ? 0 : 1, F802F); drew = true; }, return drew;)
+DRAW802F(SpriteDrawC, , if (i == SEL802F || SEL802F == -1) { SpriteSelectFrame802F(*(void**)(p + 0xfc), SEL802F == -1, S802F); drew = true; }, return drew;)
+DRAW802F(SpriteDrawD, , if (i == SEL802F || SEL802F == -1) { u32 all = SEL802F == -1; fn_80432750(*(void**)(p + 0xfc), all, F802F); drew = true; }, return drew;)
+DRAW802F(SpriteDrawE, , s32 sel = SEL802F; if (i == sel || sel == -1) { u32 all = sel == -1; fn_80432750(*(void**)(p + 0xfc), all, F802F); drew = true; }, return drew;)
+DRAW802F(SpriteDrawF, , if (i == SEL802F || SEL802F == -1) { fn_80432750(*(void**)(p + 0xfc), (-1 - SEL802F) ? 0 : 1, F802F); drew = true; }, return drew;)
+DRAW802F(SpriteDrawG, , if (i == SEL802F || SEL802F == -1) { SpriteSelectFrame802F(*(void**)(p + 0xfc), (-1 - SEL802F) ? 0 : 1, S802F); drew = true; }, return drew;)
+DRAW802F(SpriteDrawH, , s32 sel = SEL802F; if (i == sel || sel == -1) { SpriteSelectFrame802F(*(void**)(p + 0xfc), (-1 - sel) ? 0 : 1, S802F); drew = true; }, return drew;)
+static inline void SpriteSelectRect802F(void* obj, BOOL all, const s32* r) {
+    s32 x = r[0], y = r[1], w = r[2], h = r[3];
+    fn_80432750(obj, all, (f32)x, (f32)y, (f32)w, (f32)h);
+}
+static inline void SpriteSelectSel802F(u8* p, s32 sel) {
+    s32 x = *(s32*)(p + 0x21c), y = *(s32*)(p + 0x220), w = *(s32*)(p + 0x224), h = *(s32*)(p + 0x228);
+    fn_80432750(*(void**)(p + 0xfc), (-1 - sel) ? 0 : 1, (f32)x, (f32)y, (f32)w, (f32)h);
+}
+static inline void SpriteSelectAll802F(u8* p, BOOL all) {
+    s32 x = *(s32*)(p + 0x21c), y = *(s32*)(p + 0x220), w = *(s32*)(p + 0x224), h = *(s32*)(p + 0x228);
+    fn_80432750(*(void**)(p + 0xfc), all, (f32)x, (f32)y, (f32)w, (f32)h);
+}
+static inline void SpriteSelectRev802F(void* obj, f32 h, f32 w, f32 y, f32 x, BOOL all) {
+    fn_80432750(obj, all, x, y, w, h);
+}
+static inline void SpriteSelectRevS802F(void* obj, BOOL all, s32 h, s32 w, s32 y, s32 x) {
+    fn_80432750(obj, all, (f32)x, (f32)y, (f32)w, (f32)h);
+}
+static inline void SpriteDrawPlayer802F(u8* self, s32 player, s32 regs, u8* rect, u8* viewport, bool enabled, s32 effect, u8 opacity) {
+    fn_802FB69C(self, player, regs, rect, viewport, enabled, effect, opacity);
+}
+#define DRAWX802F(NAME, BOX) \
+static inline bool NAME(u8* p) { \
+    bool drew = false; \
+    for (s32 i = 0; i < 4; i++) { \
+        if (p[i + 0x148] != 0 && *(s32*)((u8*)lbl_8053AAF8 + 0x4c) != 0xc) { \
+            if (p[0x214] != 0) { s32 sel = SEL802F; if (i == sel || sel == -1) { BOX drew = true; } } \
+            u32 effect; \
+            s32 alpha; \
+            SpritePlayerFade802F(i, effect, alpha); \
+            SpriteDrawPlayer802F(p, i, *(s32*)(p + 0x11c + i * 4), p + 0x150 + i * 0x10, p + 0x190 + i * 0x10, *(bool*)(p + i + 0x210), effect, (u8)alpha); \
+        } \
+    } \
+    return drew; \
+}
+#define R802F(o) (f32)*(s32*)(p + o)
+#define I802F(o) *(s32*)(p + o)
+DRAWX802F(SpriteDrawI, SpriteSelectRect802F(*(void**)(p + 0xfc), (-1 - sel) ? 0 : 1, (s32*)(p + 0x21c));)
+DRAWX802F(SpriteDrawJ, SpriteSelectAll802F(p, (-1 - sel) ? 0 : 1);)
+DRAWX802F(SpriteDrawK, SpriteSelectSel802F(p, sel);)
+DRAWX802F(SpriteDrawL, SpriteSelectRev802F(*(void**)(p + 0xfc), R802F(0x228), R802F(0x224), R802F(0x220), R802F(0x21c), (-1 - sel) ? 0 : 1);)
+DRAWX802F(SpriteDrawM, SpriteSelectRevS802F(*(void**)(p + 0xfc), (-1 - sel) ? 0 : 1, I802F(0x228), I802F(0x224), I802F(0x220), I802F(0x21c));)
+extern "C" void fn_802FF0EC(u8* p) {
+    if (SpriteDrawPlayers802F(p)) {
         fn_80432638(*(void**)(p + 0xfc));
     }
     p[0xbf98] = 0;
@@ -3132,7 +3238,8 @@ extern "C" void fn_802FF3B0(u8* this_) {
 }
 
 extern "C" void fn_802FF3F0(u8* this_) {
-    struct R { s32 v[4]; };
+    struct V2 { u32 x, y; void set(u32 a, u32 b) { x = a; y = b; } };
+    struct R { V2 i, f; R() {} R(u32 a, u32 b, u32 c, u32 d) { i.set(a, b); f.set(c, d); } };
     s32 i;
     u8* p;
     u8* e;
@@ -3140,15 +3247,8 @@ extern "C" void fn_802FF3F0(u8* this_) {
         *(R*)(*(u8**)((u8*)lbl_8053AB10 + 0x24) + 0x144) = *(R*)(this_ + 0x24c);
     } else {
         struct RO { u8 pad[4]; u16 w; u16 h; };
-        struct VM { u8 pad[4]; RO* ro; };
-        RO* ro = ((VM*)sManager__8JUTVideo)->ro;
-        s32 h = ro->h;
-        s32 w = ro->w;
-        R rect;
-        rect.v[3] = h;
-        rect.v[2] = w;
-        rect.v[0] = 0;
-        rect.v[1] = 0;
+        struct VM { u8 pad[4]; RO* ro; u16 getW() const { return ro->w; } u16 getH() const { return ro->h; } };
+        R rect(0, 0, ((VM*)sManager__8JUTVideo)->getW(), ((VM*)sManager__8JUTVideo)->getH());
         u8* mgr = *(u8**)((u8*)lbl_8053AB10 + 0x24);
         *(R*)(mgr + 0x144) = rect;
     }
@@ -3444,10 +3544,10 @@ extern "C" void* fn_802FFDEC(u8* renderer, JKRHeap* heap) {
     for (filterIndex = 0; filterIndex < SPRITE_FILTER_TEXTURE_COUNT; filterIndex++) {
         sprintf(textureName, lbl_804711D4, filterIndex == 0 ? 1 : filterIndex);
         *(JUTTexture**)(renderer + SPRITE_FILTER_TEXTURES + filterIndex * 4) = new (heap, 0) JUTTexture(
-            (ResTIMG*)(*(Tu802F5040ResMgr**)((u8*)lbl_8053AAF8 + 0xa4))->getResource(0x3f3f3f3f, textureName));
+            (ResTIMG*)(*(Tu802F5040ResMgr**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x3f3f3f3f, textureName));
     }
     *(JUTTexture**)(renderer + SPRITE_CIRCLE_TEXTURE) = new (heap, 0) JUTTexture(
-        (ResTIMG*)(*(Tu802F5040ResMgr**)((u8*)lbl_8053AAF8 + 0xa4))->getResource(0x3f3f3f3f, lbl_804711E4));
+        (ResTIMG*)(*(Tu802F5040ResMgr**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x3f3f3f3f, lbl_804711E4));
     {
         void* gbaWindow = ::operator new(0xb0, heap, 0);
         if (gbaWindow != NULL) {

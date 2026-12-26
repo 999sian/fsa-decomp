@@ -1,6 +1,7 @@
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "Game/SinitPoolChain.h"
+#include "Game/RegionalOffsets.h"
 #include "JSystem/JGeometry/Box.h"
 
 struct SwbmDrawParam {
@@ -340,7 +341,7 @@ extern "C" void fn_80117600(char* this_) {
     JGeometry::TVec3f pos = *(JGeometry::TVec3f*)(this_ + 0xc);
     pos.y += lbl_8053C78C;
     if (*(s32*)(this_ + 4) < 8) {
-        void* res = (*(SwbmResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SOB ', lbl_80464AC0);
+        void* res = (*(SwbmResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('SOB ', lbl_80464AC0);
         fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &pos, res, 0x179, lbl_8053C754, lbl_8053C754, 0);
     }
 }

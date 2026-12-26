@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "Game/SinitPoolChain.h"
 #include "Game/Slk2.h"
@@ -75,15 +76,15 @@ struct TuRandom {
 
 static inline f32 tuRandStored(u32& bits) {
     u8* rng = (u8*)lbl_8053AAF8;
-    *(u32*)(rng + 0xb4) = *(u32*)(rng + 0xb4) * 0x19660d + 0x3c6ef35f;
-    bits = (*(u32*)(rng + 0xb4) >> 9) | 0x3f800000;
+    *(u32*)(rng + GAME_RNG_SEED) = *(u32*)(rng + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+    bits = (*(u32*)(rng + GAME_RNG_SEED) >> 9) | 0x3f800000;
     return *(f32*)&bits - lbl_8053EE68;
 }
 
 static inline f32 tuRand01() {
     u8* g = (u8*)lbl_8053AAF8;
-    *(u32*)(g + 0xb4) = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
-    u32 bits = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
+    *(u32*)(g + GAME_RNG_SEED) = *(u32*)(g + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+    u32 bits = (*(u32*)(g + GAME_RNG_SEED) >> 9) | 0x3f800000;
     return *(f32*)&bits - lbl_8053EE68;
 }
 extern "C" s32 fn_800FE2E4(void* slot, const JGeometry::TVec3f& pos, s32 room);
@@ -99,7 +100,7 @@ extern "C" void fn_801C5B08(Slk2* shadowLink, u8 updateFlag) {
         s32 targetPlayer;
         s32 nearestPlayer = Actor_FindPlayerInRange(shadowLink, &shadowLink->mPosX, shadowLink->mSightRadius);
         if (nearestPlayer < 0) {
-            if (((TuRandom*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1() < lbl_8053EE6C) {
+            if (((TuRandom*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED))->get_ufloat_1() < lbl_8053EE6C) {
                 Slk2_SetState(shadowLink, 0xf);
             } else {
                 Slk2_SetState(shadowLink, 0x11);
@@ -116,7 +117,7 @@ extern "C" void fn_801C5B08(Slk2* shadowLink, u8 updateFlag) {
                     roomIndex = shadowLink->mRoom;
                     u8* roomData = GetAreaManager();
                     if (roomData[0x10000 + roomIndex + 0x31df] != 0 && fn_801CC9F8(&shadowLink->mPosX, shadowLink->mRoom) == 0) {
-                        if (((TuRandom*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1() < lbl_8053EE70) {
+                        if (((TuRandom*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED))->get_ufloat_1() < lbl_8053EE70) {
                             shadowLink->mMoveAngle = SLK2_ANGLE_RIGHT;
                         } else {
                             shadowLink->mMoveAngle = SLK2_ANGLE_LEFT;
@@ -152,7 +153,7 @@ extern "C" void fn_801C5B08(Slk2* shadowLink, u8 updateFlag) {
                                 s16 railAngle;
                                 railAngle = fn_801D02E0(shadowLink, &railPoint);
                                 if (lbl_8053EE78 * JMAAbs((f32)(s16)(shadowLink->mMoveAngle - railAngle)) <= lbl_8053EE7C) {
-                                    if (((TuRandom*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1() < lbl_8053EE80) {
+                                    if (((TuRandom*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED))->get_ufloat_1() < lbl_8053EE80) {
                                         takeRailAction = 1;
                                     }
                                 }
@@ -186,7 +187,7 @@ extern "C" void fn_801C5EBC(u8* this_, s32 targetPlayer, u8 flag) {
     extern int __float_epsilon[];
     extern const f32 lbl_8053EE90;
     extern const f32 lbl_8053EE94;
-    struct TuGame { u8 pad[0xb4]; TuRandom rnd; };
+    struct TuGame { u8 pad[GAME_RNG_SEED]; TuRandom rnd; };
 
     Slk2* self = (Slk2*)this_;
     s32 room = self->mRoom;

@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 
 #include "JSystem/JGeometry/Vec.h"
@@ -8,7 +9,7 @@
 
 extern "C" void Actor_PlaySound(void* self, u32 id, s32 b);
 extern "C" u8 IsPlayerLinked(s32);
-extern "C" s32 fn_8022CAF8(s32);
+extern "C" s32 GetPlayerFormation(s32);
 extern "C" void* GetPlayerPosition(s32);
 extern "C" s32 GetPlayerLinkTargetIndex(s32);
 extern const f32 lbl_80542618;
@@ -720,7 +721,7 @@ extern "C" s32 fn_80350530(u8* self) {
         f32 dy;
         f32 dx2;
         f32 dy2;
-        if (IsPlayerLinked(i) == 1 && fn_8022CAF8(i) == 5) {
+        if (IsPlayerLinked(i) == 1 && GetPlayerFormation(i) == 5) {
             continue;
         }
         x = *(f32*)(self + 0xc);
@@ -793,7 +794,7 @@ extern "C" s32 fn_803506E0(u8* self) {
     flags = *(s32*)(self + 0x270);
     *(s32*)(self + 0x270) = 0;
     for (i = 0; i < 4; i++) {
-        if (IsPlayerLinked(i) == 1 && fn_8022CAF8(i) == 5) {
+        if (IsPlayerLinked(i) == 1 && GetPlayerFormation(i) == 5) {
             continue;
         }
         for (j = 0; j < 4; j++) {
@@ -856,7 +857,7 @@ extern "C" u8 fn_80230188(s32 i);
 extern "C" s32 fn_8022CCAC(s32 i);
 extern "C" u8 fn_8022F478(s32 i);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 i);
-extern "C" s32 fn_8022CAF8(s32 i);
+extern "C" s32 GetPlayerFormation(s32 i);
 extern "C" u8 fn_80235580(s32 i);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" void fn_8023DEDC(s32,const JGeometry::TVec3<f32>*);
@@ -1010,7 +1011,7 @@ extern "C" s32 fn_80350974(u8* self) {
         if (self[player + 0x283] == 1 && *(f32*)((u8*)GetPlayerPosition(player) + 8) <= lbl_805425D8 && self[0x288] == 0 &&
             (tmp.squared() <= lbl_80542614 * *(f32*)__float_epsilon) != true) {
             if ((u8)fn_8022F478(player) != 0) {
-                if (self[GetPlayerLinkTargetIndex(player) + 0x283] != 1 || (fn_8022CAF8(player) != 5 && fn_8022CAF8(player) != 4)) {
+                if (self[GetPlayerLinkTargetIndex(player) + 0x283] != 1 || (GetPlayerFormation(player) != 5 && GetPlayerFormation(player) != 4)) {
                     if (fn_80235580(player) != 1) continue;
                 }
             }
@@ -1280,7 +1281,7 @@ extern "C" void fn_8035151C(u8* self) {
             }
         }
         if(count>=4 || count==0) {
-            *(s32*)(self+0x258)=(s32)(lbl_80542650*((JMath::TRandom_fast_*)((u8*)lbl_8053AAF8+0xb4))->get_ufloat_1())+6;
+            *(s32*)(self+0x258)=(s32)(lbl_80542650*((JMath::TRandom_fast_*)((u8*)lbl_8053AAF8+GAME_RNG_SEED))->get_ufloat_1())+6;
         } else {
             s32* out=list;
             s32 j;
@@ -1288,7 +1289,7 @@ extern "C" void fn_8035151C(u8* self) {
             for(j=0;j<4;j++) {
                 if(flags[j]==1) { *out++=j; available++; }
             }
-            *(s32*)(self+0x258)=list[(s32)((f32)available*((JMath::TRandom_fast_*)((u8*)lbl_8053AAF8+0xb4))->get_ufloat_1())]+6;
+            *(s32*)(self+0x258)=list[(s32)((f32)available*((JMath::TRandom_fast_*)((u8*)lbl_8053AAF8+GAME_RNG_SEED))->get_ufloat_1())]+6;
         }
         *(s32*)(self+0x240)=*(s32*)(self+0x258);
         break;

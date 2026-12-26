@@ -1,6 +1,8 @@
 // Navi Trackers (framework.dol) code that had no source file yet.
 // .text 0x8014eae4-0x8014ebf4 (1 functions). split_file divides it into the game's real files.
 
+#include "types.h"
+
 extern "C" void fn_8014D95C(void* self);
 extern "C" void fn_8014E4C8(void* self);
 extern "C" void fn_80148088(s32 idx);

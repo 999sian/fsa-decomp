@@ -1,3 +1,4 @@
+#include "Game/PalSceneLayout.h"
 #include "Game/SinitPoolChain.h"
 #include "Game/TotalScreen.h"
 #include "types.h"
@@ -27,7 +28,7 @@ struct FsaNode {
 };
 
 static inline bool fsaSelectionFlag(const u8* data, u8 mask) {
-    return data[0x243] & mask;
+    return data[SHARED_FLAG_OFFSET(0x243)] & mask;
 }
 
 struct FsaVt15 {
@@ -634,7 +635,7 @@ extern "C" void fn_803D87C0(u8* screen) {
     firstShadowTag = sStageShadowTags[0];
     for (s32 player = 0; player < 4; player++) {
         playerBit = (u8)(1 << player);
-        stageCount = *(s32*)((u8*)playerStageCounts + 0x140);
+        stageCount = *(s32*)((u8*)playerStageCounts + SHARED_STATE_OFFSET(0x140));
         if (fsaSelectionFlag(selection, playerBit) & 1) {
             *(s16*)(screen + 0x68) = player;
             pane = (*(J2DPane**)(screen + 4))->search(*iconTag);
@@ -651,7 +652,7 @@ extern "C" void fn_803D87C0(u8* screen) {
         shadowTag = firstShadowTag;
         for (stage = 0; stage < 16; stage++) {
             if (stage < stageCount && (((u8*)lbl_8053AAF8)[0x82] & playerBit)) {
-                if ((selection[0x243] & playerBit) && stage == stageCount - 1) {
+                if ((selection[SHARED_FLAG_OFFSET(0x243)] & playerBit) && stage == stageCount - 1) {
                     *(s16*)(screen + 0x6a) = stage;
                     pane = (*(J2DPane**)(screen + 4))->search(*stageTag);
                     pane->hide();
@@ -708,7 +709,7 @@ extern "C" void fn_803D87C0(u8* screen) {
         PaneState_MoveFromCenter(*(u8**)(screen + 0x24 + paneIndex * 4), lbl_80543534, lbl_8054353C);
         *(u16*)(*(u8**)(screen + 0x24 + paneIndex * 4) + 0x22) = 0;
     }
-    selection[0x243] = 0;
+    selection[SHARED_FLAG_OFFSET(0x243)] = 0;
     Sound_StartBgm(gSoundMgr, 0x1000005, 1, 0);
 }
 
@@ -848,12 +849,12 @@ TotalScreen::TotalScreen() {
     mSaveFade = new J2DPicture(tex);
     mSaveFade->setBlackWhite(JUtility::TColor(0xff), JUtility::TColor(0));
 
-    font = *(JUTFont**)((u8*)gMsgMgr + 0x154);
+    font = *(JUTFont**)((u8*)gMsgMgr + MSG_MGR_FONT);
     ((J2DTextBox*)mScreen->search('Tno01'))->setFont(font);
-    font = *(JUTFont**)((u8*)gMsgMgr + 0x154);
+    font = *(JUTFont**)((u8*)gMsgMgr + MSG_MGR_FONT);
     ((J2DTextBox*)mScreen->search('Tyes01'))->setFont(font);
-    FormatMessageAndMeasure(((J2DTextBox*)mScreen->search('Tyes01'))->getStringPtr(), 0x10c, 0, 0, 0);
-    FormatMessageAndMeasure(((J2DTextBox*)mScreen->search('Tno01'))->getStringPtr(), 0x10d, 0, 0, 0);
+    FORMAT_PANE_MESSAGE(mScreen->search('Tyes01'), 0x10c);
+    FORMAT_PANE_MESSAGE(mScreen->search('Tno01'), 0x10d);
 
     mYes = new TotalPaneMover();
     PaneState_Init(mYes, mScreen->search('Pyesb04'));

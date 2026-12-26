@@ -1,4 +1,5 @@
 // TU 0x80442810-0x80442c64 — Sound Settings & One-Shot Audio Resource Loader Singleton.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JKernel/JKRHeap.h"
 
@@ -45,7 +46,7 @@ extern "C" void fn_80442810(SoundSettingsController* thisPtr) {
         }
         if (sInitBaa->mDone == 1 && sSeqArc->mDone == 1) {
             OSReport("audio data load end!!\n");
-            fn_80459AE4(*(u32*)(lbl_80529DEC + 0xc), *(u32*)(lbl_80529DEC + 0x4), 0x800000, sInitBaa->mData, sSeqArc->mData);
+            fn_80459AE4(*(u32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0xc)), *(u32*)(lbl_80529DEC + 0x4), 0x800000, sInitBaa->mData, sSeqArc->mData);
             JKRHeap::free(sInitBaa->mData, NULL);
             delete sInitBaa;
             delete sSeqArc;
@@ -80,10 +81,10 @@ extern "C" void* fn_804429B4(SoundSettingsController* this_) {
 
     if (OSGetSoundMode() == 0) {
         fn_804594E4(gSoundMgr, 0);
-        lbl_80529DEC[0x245] = 0;
+        lbl_80529DEC[SHARED_FLAG_OFFSET(0x245)] = 0;
     } else {
         fn_804594E4(gSoundMgr, 1);
-        lbl_80529DEC[0x245] = 1;
+        lbl_80529DEC[SHARED_FLAG_OFFSET(0x245)] = 1;
     }
 
     return this_;

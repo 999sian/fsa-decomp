@@ -349,7 +349,7 @@ extern "C" s32 fn_801F7884(void* mgr, u32 kind, s32 room);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" void fn_8036D858(void* actor, JGeometry::TVec3<f32>* pos);
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_802D79E8(void* mgr, s32 room, s32 a, f32 b, f32 c);
+extern "C" void AreaManager_ShakeRoom(void* mgr, s32 room, s32 a, f32 b, f32 c);
 extern "C" void fn_80134DE4(void* game, s32 a, s32 b);
 extern "C" void fn_802F601C(void* h, JGeometry::TVec3<f32>* pos, f32 a, f32 b, s32 c, JGeometry::TVec3<f32>* dir);
 extern void* lbl_8053AAF8;
@@ -394,10 +394,10 @@ extern "C" void fn_80223AD8(void* actor, s32 nextState) {
         case 0:
         case 1:
             effectOffset.set(0.0f, -8.0f, 0.0f);
-            fn_802D79E8(GetAreaManager(), *(s32*)(actorBytes + 0x4), 0, 0.0f, 4.0f);
+            AreaManager_ShakeRoom(GetAreaManager(), *(s32*)(actorBytes + 0x4), 0, 0.0f, 4.0f);
             break;
         default:
-            fn_802D79E8(GetAreaManager(), *(s32*)(actorBytes + 0x4), 0, 4.0f, 0.0f);
+            AreaManager_ShakeRoom(GetAreaManager(), *(s32*)(actorBytes + 0x4), 0, 4.0f, 0.0f);
             break;
         }
         fn_80134DE4(lbl_8053AAF8, 1, 0);

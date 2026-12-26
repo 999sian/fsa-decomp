@@ -76,7 +76,7 @@ int fn_80240818(Player*);
 int fn_8024AFF8(Player*);
 int fn_8024B24C(Player*);
 int fn_80248778(Player*);
-int fn_80248970(Player*);
+int Player_GetGroupMemberCount(Player*);
 int Player_IsLinked(Player*);
 int fn_8024C35C(Player*);
 int fn_80240DCC(Player*);
@@ -131,7 +131,7 @@ int fn_80241E28(Player*, int, const JGeometry::TVec3<f32>&);
 int fn_8025EDD4(Player*, int, const JGeometry::TVec3<f32>&);
 int fn_8024DA64(Player*, int, u8);
 int fn_8024D99C(Player*, const JGeometry::TVec3<f32>&, u8);
-void fn_80248004(Player*, int, int);
+void Player_SetFormation(Player*, int, int);
 void fn_8024B298(Player*, int, JGeometry::TVec2<f32>*);
 void fn_8025EE0C(Player*, int, const JGeometry::TVec3<f32>&);
 void fn_802408C8(Player*, int, const JGeometry::TVec3<f32>&);
@@ -672,10 +672,10 @@ int fn_8022C9AC(int index)
 void fn_8022CA6C(int index, int a0, int a1)
 {
     if (lbl_8053AC90 == NULL) return;
-    if (isPlayerEnabled(index)) fn_80248004(lbl_8053AC90->players[index], a0, a1);
+    if (isPlayerEnabled(index)) Player_SetFormation(lbl_8053AC90->players[index], a0, a1);
 }
 
-int fn_8022CAF8(int index)
+int GetPlayerFormation(int index)
 {
     if (lbl_8053AC90 == NULL) return 0;
     if (isPlayerEnabled(index)) return Player_GetFormation(lbl_8053AC90->players[index]);
@@ -847,7 +847,7 @@ static inline int lastLinkedPlayer(int target)
         if (lbl_8053AC90 == NULL) return -1;
         if (!Player_IsEnabled(target)) return target;
         if ((u8)IsPlayerLinked(target)) target = fn_8022EA0C(GetPlayerLinkTargetIndex(target));
-        else switch (fn_8022CAF8(target)) {
+        else switch (GetPlayerFormation(target)) {
         case 4: {
             int count;
             int scan;
@@ -1082,7 +1082,7 @@ int fn_8022E8D4(int index)
 int fn_8022E970(int index)
 {
     if (lbl_8053AC90 == NULL) return 0;
-    if (isPlayerEnabled(index)) return fn_80248970(lbl_8053AC90->players[index]);
+    if (isPlayerEnabled(index)) return Player_GetGroupMemberCount(lbl_8053AC90->players[index]);
     return 0;
 }
 
@@ -1871,9 +1871,9 @@ void Players_CheckPlayerCollisions(void)
             Player* b = q;
             if (q == NULL || !isPlayerEnabledP(j, q)) continue;
             if (PF(b, 0x1240, s32) == 3) continue;
-            if (fn_8022CAF8(j) != 4 && (u8)isSamePlayerGroup(i, j)) continue;
-            if ((u8)IsPlayerCarrying(i) && (u8)isSamePlayerGroup(fn_8023ECF0(i), j) && fn_8022CAF8(j) != 4) continue;
-            if ((u8)IsPlayerCarrying(j) && (u8)isSamePlayerGroup(fn_8023ECF0(j), i) && fn_8022CAF8(i) != 4) continue;
+            if (GetPlayerFormation(j) != 4 && (u8)isSamePlayerGroup(i, j)) continue;
+            if ((u8)IsPlayerCarrying(i) && (u8)isSamePlayerGroup(fn_8023ECF0(i), j) && GetPlayerFormation(j) != 4) continue;
+            if ((u8)IsPlayerCarrying(j) && (u8)isSamePlayerGroup(fn_8023ECF0(j), i) && GetPlayerFormation(i) != 4) continue;
             if ((u8)fn_80233EDC(j)) continue;
             if ((u8)fn_8022D75C(j)) continue;
             if ((u8)fn_802349EC(j)) continue;
@@ -1900,7 +1900,7 @@ void Players_CheckPlayerCollisions(void)
                 if (!fn_80233C9C(boxA, boxB)) break;
                 if (PF(a, 0xd70, s32) == j) break;
                 if (PF(b, 0xd70, s32) == i) break;
-                if (fn_8022CAF8(i) != 4) {
+                if (GetPlayerFormation(i) != 4) {
                     if ((u8)IsPlayerLinked(j) && PF(a, 0xd70, s32) == GetPlayerLinkTargetIndex(j)) break;
                     if ((u8)IsPlayerLinked(i) && PF(b, 0xd70, s32) == GetPlayerLinkTargetIndex(i)) break;
                 }
@@ -1931,7 +1931,7 @@ void Players_CheckPlayerCollisions(void)
                     fn_8023DFF4(i, &push);
                     boxA.addPos(*(JGeometry::TVec2<f32>*)&push);
                     PF(a, 0xafc, u8) = 1;
-                } else if (!((u8*)lbl_8053AAF8)[0x7e] && fn_8022CAF8(i) == 4) {
+                } else if (!((u8*)lbl_8053AAF8)[0x7e] && GetPlayerFormation(i) == 4) {
                     if (i != fn_80234004(i)) {
                         fn_8023DFF4(i, &push);
                         boxA.addPos(*(JGeometry::TVec2<f32>*)&push);
@@ -2238,12 +2238,14 @@ int fn_80234A88(int index)
     return 0;
 }
 
+#if !defined(VERSION_G4SJ01)
 int fn_80234B24(int index)
 {
     if (lbl_8053AC90 == NULL) return 0;
     if (isPlayerEnabled(index)) return fn_80240B00(lbl_8053AC90->players[index]);
     return 0;
 }
+#endif
 
 int fn_80234BC0(int index)
 {

@@ -275,7 +275,7 @@ extern "C" void fn_801E8B1C(void* p0, f32* pos, s32 a, s32 b, f32 scale, f32 til
     sk = scale * (u0 / (4.0f * tilt));
     sA = JMath::sincosTable_.mTable[ua >> 5].first;
     cA = JMath::sincosTable_.mTable[ua >> 5].second;
-    f32 scl = 2.0f * (u0 / JMath::sincosTable_.mTable[(u16)d >> 5].second);
+    f = fsobMiterScale(u0, d);
     s16 q = (s16)(d - 0x4000);
     cq = JMath::sincosTable_.mTable[(u16)(-q) >> 5].second;
     sq = JMath::sincosTable_.mTable[(u16)(-q) >> 5].first;
@@ -283,8 +283,8 @@ extern "C" void fn_801E8B1C(void* p0, f32* pos, s32 a, s32 b, f32 scale, f32 til
     f32 cs = cA * sq;
     cA = sA * sq + cA * cq;
     sA = sA * cq - cs;
-    cA *= scl;
-    sA *= scl;
+    cA *= f;
+    sA *= f;
     volatile PPCWGPipe* fifo = (volatile PPCWGPipe*)0xCC008000;
     fifo->f32 = px + sA;
     fifo->f32 = base + (py + cA);

@@ -1,4 +1,5 @@
 #define GAME_ACTOR_USE_SDK_VEC
+#include "Game/RegionalOffsets.h"
 #include "Game/Actor.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JGeometry/Box.h"
@@ -101,7 +102,7 @@ extern "C" const f32 sincosTable___5JMath[];
 // Draws the platform model called `name` at `pos`
 static inline void platformDrawModel(Actor* self, Vec* pos, const char* name, DrawRec* rec) {
     if ((s32)self->field_04 < 8) {
-        void* model = (*(JKRFileLoader**)((u8*)lbl_8053AAF8 + 0xa4))->getResource('SMP ', name);
+        void* model = (*(JKRFileLoader**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource('SMP ', name);
         fn_802F6CF4(*(void**)((u8*)lbl_8053AB10 + 0x20), pos, model, rec);
     }
 }
@@ -173,7 +174,7 @@ extern "C" void TrapDoor_Draw(Actor* self) {
     platformSet33(mtx, platformScaleX[*(s32*)((u8*)self + 0x234)], 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
                   platformScaleY[*(s32*)((u8*)self + 0x234)]);
     rec.w18 = mtx;
-    void* pitTexture = (*(JKRFileLoader**)((u8*)lbl_8053AAF8 + 0xa4))->getResource('TIMG', platformTexture);
+    void* pitTexture = (*(JKRFileLoader**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource('TIMG', platformTexture);
     platformSetVec(&pitCenter, self->field_0C.x + platformCenterX[*(s32*)((u8*)self + 0x234)],
                    self->field_0C.y + platformCenterY[*(s32*)((u8*)self + 0x234)], self->field_0C.z);
     if ((s32)self->field_04 < 8) {
@@ -287,7 +288,7 @@ u8 isRoomSwitchSet(void* mgr, s32 idx);
 u16 MapData_GetTile(void* mgr, s32 room, s32 key);
 void SpawnParticleEffect(s32 room, Vec* vec, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 f);
 void Actor_PlaySound(Actor* a, u32 id, s32 n);
-void fn_802D79E8(void* mgr, s32 room, s32 n, f32 a, f32 b);
+void AreaManager_ShakeRoom(void* mgr, s32 room, s32 n, f32 a, f32 b);
 char* GetStageTypeName(void* mgr);
 }
 static inline Box4 platformRoomBox(s32 room) {
@@ -654,7 +655,7 @@ extern "C" void fn_802ADC18(Actor* a) {
             if (*(f32*)(p + 0x248) <= -3.2f) {
                 *(f32*)(p + 0x248) = -3.2f;
                 *(s32*)(p + 0x230) = 8;
-                fn_802D79E8(GetAreaManager(), a->field_04, 1, lbl_80540944, lbl_805408C8);
+                AreaManager_ShakeRoom(GetAreaManager(), a->field_04, 1, lbl_80540944, lbl_805408C8);
                 v4.x = lbl_805408EC + (lbl_805408F0 + a->field_0C.x);
                 v4.y = lbl_805408EC + a->field_0C.y;
                 v4.z = lbl_805408C8;

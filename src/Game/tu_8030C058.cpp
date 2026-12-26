@@ -303,7 +303,7 @@ extern f32 lbl_80541710, lbl_80541714;
 extern u8* lbl_8053AAF8;
 extern "C" u8 Player_IsEnabled(s32);
 extern "C" s32 GetPlayerRoom(s32);
-extern "C" s32 fn_8022CAF8(s32);
+extern "C" s32 GetPlayerFormation(s32);
 extern "C" u8 fn_80234134(s32);
 extern "C" s32 fn_8022EA0C(s32);
 extern "C" f32* fn_8023E3B8(s32);
@@ -414,9 +414,9 @@ extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b)
             if (!Player_IsEnabled(i)) continue;
             s32 kind = GetPlayerRoom(i);
             f32* pos;
-            if (entry[0x20] && (fn_8022CAF8(0) != 4 || p[0x1e8] || fn_80234134(0))) {
-                if (i != 0 || (fn_8022CAF8(0) == 4 && !fn_80234134(0))) {
-                    if (!p[0x1e8] || fn_8022CAF8(0) != 4 || i != fn_8022EA0C(0)) continue;
+            if (entry[0x20] && (GetPlayerFormation(0) != 4 || p[0x1e8] || fn_80234134(0))) {
+                if (i != 0 || (GetPlayerFormation(0) == 4 && !fn_80234134(0))) {
+                    if (!p[0x1e8] || GetPlayerFormation(0) != 4 || i != fn_8022EA0C(0)) continue;
                 }
                 if (kind <= 8) { pos = fn_8023E3B8(i); x = pos[0]; y = pos[1]; }
                 else { pos = fn_8023E32C(i); x = pos[0]; y = pos[1]; }
@@ -522,24 +522,24 @@ extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b)
             diff[2] = old[1] - top;
             diff[3] = bottom - old[3];
             f32 high = cameraMax4(diff);
-            f32 low = lbl_805416C8;
+            f32 low = 0.0f;
             for (s32 k = 0; k < 4; k++) if (diff[k] < low) low = diff[k];
             for (s32 k = 0; k < 4; k++) {
-                if (diff[k] < lbl_805416C8) {
-                    if (*(s32*)(p + 0x1c4 + k * 4) == 0 || diff[k ^ 1] > lbl_805416C8) {
+                if (diff[k] < 0.0f) {
+                    if (*(s32*)(p + 0x1c4 + k * 4) == 0 || diff[k ^ 1] > 0.0f) {
                         if (diff[k ^ 1] < 0.1f) negative[k] = cfg[4] * diff[k] / low;
                         else negative[k] = cfg[3] * diff[k] / low;
-                    } else negative[k] = lbl_805416C8;
-                } else negative[k] = lbl_805416C8;
+                    } else negative[k] = 0.0f;
+                } else negative[k] = 0.0f;
                 if (*(s32*)(p + 0x1c4 + k * 4) > 0) --*(s32*)(p + 0x1c4 + k * 4);
             }
             f32 rate = cfg[3];
             s32 delay = *(s32*)(entry + 0x18);
             for (s32 k = 0; k < 4; k++) {
-                if (diff[k] > lbl_805416C8) {
+                if (diff[k] > 0.0f) {
                     positive[k] = rate * diff[k] / high;
                     if (*(s32*)(p + 0x1c4 + k * 4) < delay) *(s32*)(p + 0x1c4 + k * 4) = delay;
-                } else positive[k] = lbl_805416C8;
+                } else positive[k] = 0.0f;
             }
             f32 speed = cfg[7];
             left = cameraApproach(old[0], left, speed, -positive[0], negative[0]);

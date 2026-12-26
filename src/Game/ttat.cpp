@@ -1,5 +1,6 @@
 // Functions imported from EverydaySimpleDev/FSA-Decomp (CC0).
 // TU 801A908C-801AAC8C (TTAT). Remaining functions are not yet decompiled.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Ttat.h"
@@ -335,7 +336,7 @@ extern "C" void Ttat_UpdateParent(void* actor) {
         /* fall through */
     case TTAT_PICK_DIRECTION:
         {
-            u32* seed=(u32*)(lbl_8053AAF8+0xb4);
+            u32* seed=(u32*)(lbl_8053AAF8+GAME_RNG_SEED);
             union { u32 bits; f32 f; } random;
             *seed = *seed * 0x19660d + 0x3c6ef35f;
             random.bits = (*seed >> 9) | 0x3f800000;
@@ -567,7 +568,7 @@ struct TtatBox {
 };
 
 struct TtatRandom {
-    u8 pad0[0xb4];
+    u8 pad0[GAME_RNG_SEED];
     u32 seed;
 
     f32 get_ufloat_1() {
@@ -768,7 +769,7 @@ extern "C" void fn_801A90D4(void* this_) {
     r.b1d = 1;
     ttatRotScale(m, lbl_8053E6E0, (f32*)(t + 0x2b4), lbl_8053E6E0, &lbl_8053E6E8);
     r.w18 = m;
-    void* res = (*(TtatResMgr**)(lbl_8053AAF8 + 0xa4))->get('TIMG', lbl_804A2F2C[0x20]);
+    void* res = (*(TtatResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->get('TIMG', lbl_804A2F2C[0x20]);
     Actor_DrawTexture(this_, res, &r, lbl_8053E6E0, lbl_8053E6E0, lbl_8053E6E0, -1);
 }
 
@@ -782,7 +783,7 @@ extern "C" void fn_801A9374(void* this_) {
     r.b1d = 2;
     ttatRotScale(m, lbl_8053E6E0, (f32*)(t + 0x2b4), lbl_8053E6E0, &lbl_8053E6E8);
     r.w18 = m;
-    void* res = (*(TtatResMgr**)(lbl_8053AAF8 + 0xa4))->get('TIMG', lbl_804A2F2C[*(s32*)(t + 0x24c)]);
+    void* res = (*(TtatResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->get('TIMG', lbl_804A2F2C[*(s32*)(t + 0x24c)]);
     Actor_DrawTexture(this_, res, &r, lbl_8053E6E0, lbl_8053E6E0, lbl_8053E6E0, -1);
 }
 

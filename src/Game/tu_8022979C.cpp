@@ -1,4 +1,5 @@
 #define GAME_ACTOR_USE_SDK_VEC
+#include "Game/RegionalOffsets.h"
 #include "Game/Actor.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "Game/ItemBase.h"
@@ -64,7 +65,7 @@ struct SobDrawParam {
 
 static inline void drawSob(s32 room, const JGeometry::TVec3<f32>& pos, s32 id, void* prm) {
     if (room < 8) {
-        void* res = (*(SobResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SOB ', lbl_8046ADF0);
+        void* res = (*(SobResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('SOB ', lbl_8046ADF0);
         fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), (void*)&pos, res, id, lbl_8053FFD8, lbl_8053FFD8, (SobDrawParam*)prm);
     }
 }
@@ -237,7 +238,7 @@ extern "C" void fn_80229F1C(Actor* this_) {
         *(s32*)(p + 0x234) = ((*(u32*)(p + 0x230) >> 1) & 7) + 0x7d;
         idx = *(u32*)(p + 0x90) & 3;
         s32 r = fn_80237774(idx);
-        if (r == lbl_80529DEC[idx + 0x36]) {
+        if (r == lbl_80529DEC[idx + SHARED_STATE_OFFSET(0xd8) / 4]) {
             *(u8*)(p + 0x11c) = 0;
         }
         break;
@@ -261,8 +262,8 @@ extern "C" void fn_80229F1C(Actor* this_) {
         *(f32*)(p + 0x10) -= lbl_8053FFDC;
         *(s32*)(p + 0x234) = 0x1aa;
         u8* rng = lbl_8053AAF8;
-        *(u32*)(rng + 0xb4) = *(u32*)(rng + 0xb4) * 0x19660d + 0x3c6ef35f;
-        u32 bits = (*(u32*)(rng + 0xb4) >> 9) | 0x3f800000;
+        *(u32*)(rng + GAME_RNG_SEED) = *(u32*)(rng + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+        u32 bits = (*(u32*)(rng + GAME_RNG_SEED) >> 9) | 0x3f800000;
         if ((s32)(lbl_8053FFE0 * (*(f32*)&bits - lbl_8053FFD8)) == 0) {
             *(f32*)(p + 0xc) -= lbl_8053FFDC;
         } else {
@@ -478,12 +479,12 @@ extern "C" void Peff_Init(u8* p) {
     if (kind == 3) {
         // Random jitter of the position (inline linear congruential RNG returning [1,2)).
         u8* game = lbl_8053AAF8;
-        *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
-        u32 randBitsX = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+        *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+        u32 randBitsX = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
         *(f32*)(p + 0xc) += (f32)(s32)(lbl_8053FFEC * (*(f32*)&randBitsX - lbl_8053FFD8)) - lbl_8053FFE0;
         game = lbl_8053AAF8;
-        *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
-        u32 randBitsY = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+        *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+        u32 randBitsY = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
         *(f32*)(p + 0x10) += (f32)(s32)(lbl_8053FFEC * (*(f32*)&randBitsY - lbl_8053FFD8)) - lbl_8053FFF8;
     } else if (kind == 4) {
         *(f32*)(p + 0x14) += lbl_8053FFE8;

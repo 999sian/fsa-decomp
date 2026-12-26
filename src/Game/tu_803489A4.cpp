@@ -46,7 +46,7 @@ extern "C" s32 GetPlayerLinkTargetIndex(s32);
 extern "C" void ApproachClamped(f32*, f32, f32, f32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" s32 fn_8022E970(s32);
-extern "C" s32 fn_8022CAF8(s32);
+extern "C" s32 GetPlayerFormation(s32);
 extern "C" s32 fn_8022EA0C(s32);
 extern "C" u8 fn_801F2B7C(void*, s32, s32, s32);
 extern const f32 lbl_80542484;
@@ -106,7 +106,7 @@ extern "C" void fn_80348B40(u8* p) {
                     V(p,0x274)=V(p,0x268);
                     V(p,0x268)=*GetPlayerPosition(I(p,0x244));
                     s32 rank=fn_8022E970(I(p,0x244));
-                    switch (fn_8022CAF8(I(p,0x244))) {
+                    switch (GetPlayerFormation(I(p,0x244))) {
                     case 0:
                         switch(rank) {case 1:break;case 2:case 3:case 4:F(p,0x268)+=lbl_80542494*(rank-1);break;}
                         break;

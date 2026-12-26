@@ -42,7 +42,7 @@ extern "C" s32 Actor_FindPlayerInRange(void* this_, void* pos, f32 f);
 extern "C" void ItemBase_Init(void* this_);
 extern "C" void fn_801D2608(void* obj, void* tbl, s32 n);
 extern "C" void* fn_801D0F40(void* this_);
-extern "C" void fn_801EF574(void* tbl, s32 id, void* pos, void* param);
+extern "C" void Actor_DrawSpriteShadow(void* tbl, s32 id, void* pos, void* param);
 extern "C" void Actor_DrawSprite(void* this_, void* table, s32 id, void* data, f32 f1, f32 f2, s32 mode);
 extern "C" void fn_80307830(void* a, s32 b, void* pos, s32 id, s32 e, s32 f, s32 g, s32 h);
 extern void* lbl_8053AB10;
@@ -156,7 +156,7 @@ extern "C" void fn_80220F54(void* this_) {
     }
 
     if (S32(this_, 0x248) == 2) {
-        fn_801EF574(lbl_8046AAA0, S32(this_, 0x280), (char*)this_ + 0xc, buf);
+        Actor_DrawSpriteShadow(lbl_8046AAA0, S32(this_, 0x280), (char*)this_ + 0xc, buf);
     } else {
         Actor_DrawSprite(this_, lbl_8046AAA0, S32(this_, 0x280), buf, lbl_8053FE74, lbl_8053FE74, 7);
         fn_80307830(*(void**)((char*)this_ + 0x198), S32(this_, 4), (char*)this_ + 0xc, S32(this_, 0x280), 0, 1, 0, 4);

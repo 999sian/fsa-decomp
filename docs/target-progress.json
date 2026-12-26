@@ -3,74 +3,64 @@
     "name": "USA (Rev 0)",
     "id": "G4SE01",
     "code": [
-      3316444,
+      3830164,
       4442032
     ],
     "functions": [
-      10926,
+      11312,
       11558
     ],
-    "date": "2026-12-15",
+    "date": "2026-12-26",
     "executable": "main.dol",
     "partial": false,
-    "verification": "unknown"
+    "verification": "verified"
   },
   {
     "name": "Japan",
     "id": "G4SJ01",
     "code": [
-      2387420,
+      3595128,
       4444796
     ],
     "functions": [
-      8953,
+      11111,
       11560
     ],
-    "date": "2026-12-15",
+    "date": "2026-12-26",
     "executable": "main.dol",
-    "partial": true,
-    "unmeasured": {
-      "code": 4568,
-      "functions": 43
-    },
-    "local_revision": "04127f2c7b7897400f6715c6696bbe15f06e06d4",
-    "verification": "unknown"
+    "partial": false,
+    "verification": "verified"
   },
   {
     "name": "Europe",
     "id": "G4SP01",
     "code": [
-      2083068,
+      3643312,
       4550164
     ],
     "functions": [
-      8983,
+      11083,
       11586
     ],
-    "date": "2026-12-15",
+    "date": "2026-12-26",
     "executable": "main.dol",
-    "partial": true,
-    "unmeasured": {
-      "code": 4568,
-      "functions": 43
-    },
-    "local_revision": "04127f2c7b7897400f6715c6696bbe15f06e06d4",
-    "verification": "unknown"
+    "partial": false,
+    "verification": "verified"
   },
   {
     "name": "Navi Trackers (Japan)",
     "id": "G4SJ01_NT",
     "code": [
-      312136,
+      319224,
       2018048
     ],
     "functions": [
-      4178,
+      4217,
       8121
     ],
-    "date": "2026-10-30",
+    "date": "2026-12-26",
     "executable": "framework.dol",
     "partial": false,
-    "verification": "unknown"
+    "verification": "verified"
   }
 ]

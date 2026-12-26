@@ -1,5 +1,6 @@
 // Game TU 801E6D48-801E7BF4 (IPOT). Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
 // Only functions that re-verify byte-exact are included; the rest remain asm.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
 
@@ -180,7 +181,7 @@ extern "C" s32 fn_801E6FAC(char* p) {
 }
 
 #include "JSystem/JMath/JMath.h"
-struct IpotGame { u8 pad[0xb4]; JMARandFast rnd; };
+struct IpotGame { u8 pad[GAME_RNG_SEED]; JMARandFast rnd; };
 extern IpotGame* lbl_8053AAF8;
 
 
@@ -198,7 +199,7 @@ extern "C" u16 fn_80226998(JGeometry::TVec2<f32>* pos, s32 room);
 extern "C" u8 fn_801EE3C0(u16 tile);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 owner, void* pos, u32 param, s32 a, s32 b);
 extern "C" s32 Actor_Spawn(void* mgr, u32 id, s32 owner, void* pos, u32 param);
-extern "C" void fn_802D79E8(void* cfg, s32 id, s32 a, f32 x, f32 y);
+extern "C" void AreaManager_ShakeRoom(void* cfg, s32 id, s32 a, f32 x, f32 y);
 extern "C" void fn_80134DE4(void* game, s32 a, s32 b);
 extern "C" u32 SpawnParticleEffect(u32 id, void* pos, s32 type, s32 p4, u32 p5, u32 p6, u32 p7, u32 p8, f32 f);
 
@@ -302,7 +303,7 @@ extern "C" void Ipot_SetState(char* pot, s32 state) {
             *(f32*)(pot + 0x68) = right;
             *(f32*)(pot + 0x6c) = bottom;
         }
-        fn_802D79E8(GetAreaManager(), *(s32*)(pot + 0x4), 0, 8.0f, 0.0f);
+        AreaManager_ShakeRoom(GetAreaManager(), *(s32*)(pot + 0x4), 0, 8.0f, 0.0f);
         fn_80134DE4(lbl_8053AAF8, 2, 0);
         SpawnParticleEffect(*(s32*)(pot + 0x4), pot + 0xc, 0x59, 0, 0, 0, 0, 1, 2.0f);
         SpawnParticleEffect(*(s32*)(pot + 0x4), pot + 0xc, 0x5a, 0, 0, 0, 0, 1, 2.0f);

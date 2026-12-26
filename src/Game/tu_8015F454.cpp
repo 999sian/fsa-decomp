@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "Game/SinitPoolChain.h"
 #include <dolphin/gx.h>
@@ -324,7 +325,7 @@ extern "C" void* fn_801602E8(ScreenEffects* self, void* heap) {
     getTotalFreeSize__7JKRHeapFv(heap);
     JUTTexture* texture = (JUTTexture*)__nw__FUlP7JKRHeapi(sizeof(JUTTexture), heap, 0);
     if (texture != 0) {
-        FsaResMgr* resources = *(FsaResMgr**)((u8*)lbl_8053AAF8 + 0xa4);
+        FsaResMgr* resources = *(FsaResMgr**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
         void* image = resources->getRes('????', lbl_804661B0); // "circle.bti"
         texture->mEmbPalette = 0;
         storeTIMG__10JUTTextureFPC7ResTIMGUc((char*)texture, image, 0);
@@ -333,7 +334,7 @@ extern "C" void* fn_801602E8(ScreenEffects* self, void* heap) {
     self->lightTexture = texture;
     texture = (JUTTexture*)__nw__FUlP7JKRHeapi(sizeof(JUTTexture), heap, 0);
     if (texture != 0) {
-        FsaResMgr* resources = *(FsaResMgr**)((u8*)lbl_8053AAF8 + 0xa4);
+        FsaResMgr* resources = *(FsaResMgr**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
         void* image = resources->getRes('????', lbl_804661BC); // "circle2.bti"
         texture->mEmbPalette = 0;
         storeTIMG__10JUTTextureFPC7ResTIMGUc((char*)texture, image, 0);

@@ -1,4 +1,6 @@
+#include "Game/RegionalOffsets.h"
 #include "JSystem/J3D/J3DDrawBuffer.h"
+#include "Game/GbaLink.h"
 
 
 extern "C" s32 OSResumeThread(void* subObj);
@@ -146,46 +148,47 @@ static inline void setGameCode(u8* rom, const u8* id) {
     rom[i] = crc;
 }
 
+// Stamp client_thread.bin with the boot tick and disc ID, then start one link thread per port.
 extern "C" void fn_803007D0(void) {
     u8* program;
-    u32 len;
-    s32 stackEnd;
+    u32 programSize;
+    s32 stackTopOffset;
     u8* thread;
-    GbaChan* c;
-    u32 tick;
-    s32 i;
+    GbaChan* channel;
+    u32 bootTick;
+    s32 port;
 
     lbl_8053ACC4 = (u8*)DVDGetCurrentDiskID();
     GBAInit();
-    lbl_8053ACB8 = *(Unk8053ACB8**)(lbl_80529DEC + 0x58);
+    lbl_8053ACB8 = *(Unk8053ACB8**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x58));
     lbl_8053ACBC = (u8*)lbl_8053ACB8->vf18(0x3f3f3f3f, lbl_804711F0);
     lbl_8053ACC0 = (u8*)lbl_8053ACB8->vf30(lbl_8053ACB8->vf18(0x3f3f3f3f, lbl_804711F0));
-    tick = OSGetTick();
-    lbl_8053ACC8 = tick;
-    *(u32*)(lbl_8053ACBC + 0xc8) = tick;
+    bootTick = OSGetTick();
+    lbl_8053ACC8 = bootTick;
+    *(u32*)(lbl_8053ACBC + GBA_CLIENT_TICK_OFFSET) = bootTick;
     setGameCode(lbl_8053ACBC, lbl_8053ACC4);
 
-    c = lbl_804DB798;
+    channel = lbl_804DB798;
     thread = lbl_804D6B38[0];
-    i = 0;
-    stackEnd = 0x1000;
-    for (; i < 4; i++) {
-        len = (u32)lbl_8053ACC0;
+    port = 0;
+    stackTopOffset = sizeof(lbl_804D7798[0]);
+    for (; port < GBA_LINK_PORTS; port++) {
+        programSize = (u32)lbl_8053ACC0;
         program = lbl_8053ACBC;
-        memset(c, 0, sizeof(GbaChan));
-        c->chan = i;
-        c->cb = (void*)fn_80300A8C;
-        c->program = program;
-        c->programLen = len;
-        c->f_da = 0x1a;
-        c->f_dc = 1;
-        c->f_dd = 0;
-        c->f_de = 0;
-        OSInitMessageQueue(c->mq, &c->msg, 1);
-        OSCreateThread(thread, fn_80300E1C, c, lbl_804D7798[0] + stackEnd, sizeof(lbl_804D7798[0]), 8, 0);
+        memset(channel, 0, sizeof(GbaChan));
+        channel->chan = port;
+        channel->cb = (void*)fn_80300A8C;
+        channel->program = program;
+        channel->programLen = programSize;
+        channel->f_da = 0x1a;
+        channel->f_dc = 1;
+        channel->f_dd = 0;
+        channel->f_de = 0;
+        OSInitMessageQueue(channel->mq, &channel->msg, 1);
+        OSCreateThread(thread, fn_80300E1C, channel, lbl_804D7798[0] + stackTopOffset, sizeof(lbl_804D7798[0]), GBA_LINK_THREAD_PRIORITY, 0);
         OSResumeThread(thread);
-        c++;
-        stackEnd += sizeof(lbl_804D7798[0]);
+        channel++;
+        stackTopOffset += sizeof(lbl_804D7798[0]);
         thread += sizeof(lbl_804D6B38[0]);
     }
 }

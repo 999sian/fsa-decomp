@@ -140,8 +140,9 @@ extern "C" void fn_80403514(T34Mgr* p) {
             } else if (b < 0 || b > 3) {
                 set = FALSE;
             } else {
-                mask = 1 << bit;
+                mask = 1;
                 T34SaveSlot* slot = &gSaveSlots[cur];
+                mask <<= bit;
                 set = (mask & slot->flags) != 0;
             }
             if (!set) {

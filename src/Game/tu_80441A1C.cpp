@@ -1,3 +1,4 @@
+#include "Game/PalMenuLayout.h"
 #include "types.h"
 #include "Game/PaneState.h"
 struct MenuAnimParams80441 {
@@ -413,20 +414,18 @@ extern "C" void fn_80442254(Menu80441A1C* menu, s32 result, s32 player) {
     ((Unk80442254Vt*)menu->alphaPane->pane)->m7(0);
     menu->alphaPane->alphaFrame = 0;
     PaneState_MoveFromCenter(menu->movePane, 0.0f, -480.0f);
-    s32 idx0 = player - 1;
-    s32 z = 0;
-    menu->movePane->field22 = z;
+    menu->movePane->field22 = 0;
     menu->result = result;
-    menu->player = idx0;
+    menu->player = player - 1;
     menu->state = 1;
-    menu->timer = z;
-    const char* text = ((J2DTextBox*)(*(Unk80442254Vt2**)((u8*)menu + 0x4))->m13(idx0, 0x5477743031LL, z))->getStringPtr();
+    menu->timer = 0;
+    const char* text = ((J2DTextBox*)(*(Unk80442254Vt2**)((u8*)menu + 0x4))->m13(player - 1, 0x5477743031LL, 0))->getStringPtr();
     s32 idx = menu->player;
     u32 f = ((s32)((u8*)lbl_8053AAF8)[0x83] >> (idx << 1)) & 3;
     if (f == 1) {
-        FormatMessageAndMeasure(text, 0x3b, idx + 1, z, z);
+        FormatMessageAndMeasure(text, 0x3b, idx + 1, 0, 0);
     } else if (f == 2) {
-        FormatMessageAndMeasure(text, 0x3a, idx + 1, z, z);
+        FormatMessageAndMeasure(text, 0x3a, idx + 1, 0, 0);
     }
 }
 #pragma pop
@@ -468,9 +467,9 @@ extern "C" void* fn_8044243C(void* this_) {
         __ct__9J2DScreenFv(screen);
     }
     *(void**)(self + 4) = screen;
-    setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(self + 4), (const char*)lbl_8048FAF0, 0x1100000, *(void**)(lbl_80529DEC + 0x20));
+    setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(self + 4), (const char*)lbl_8048FAF0, 0x1100000, *(void**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x20)));
 
-    void* res = *(void**)((char*)gMsgMgr + 0x154);
+    void* res = *(void**)((char*)gMsgMgr + MSG_FONT_OFFSET);
     ((J2DScreenObjVt*)((J2DScreenSearchVt*)*(void**)(self + 4))->search(0x5477743031LL))->m37(res);
 
     obj = __nw__FUl(0x2c);

@@ -1,5 +1,6 @@
 // tu_8013C5C8: .text 0x8013C5C8-0x8013F9A8
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 // The file declares PSMTXCopy with void* params; keep the SDK header's prototype out of its way.
 #define PSMTXCopy PSMTXCopy_sdk
@@ -104,29 +105,26 @@ extern "C" void* dtor_8013C5C8(void* this_, s16 freeFlag) {
 extern "C" void fn_8013C628(u8* this_, u8* actor) {
     if ((*(u32*)(actor + 0xf4) & 1) == 0) {
         u8* g = (u8*)lbl_8053AAF8;
-        if (tu13_inPlay(g)) {
-            switch (*(s32*)(g + 0x4c)) {
-            default:
-                if (g[0x94] == 0) {
-                    s32 cnt = *(s32*)(this_ + 0xc) + 1;
-                    *(s32*)(this_ + 0xc) = cnt;
-                    switch (*(s32*)(this_ + 0x8)) {
-                    case 0:
-                        if (*(s32*)(this_ + 0xc) >= 8) {
-                            *(s32*)(this_ + 0xc) = 0;
-                            spawnPeff_8013C628(this_, 0);
-                        }
-                        break;
-                    case 1:
-                        if (*(s32*)(this_ + 0xc) >= 8) {
-                            *(s32*)(this_ + 0xc) = 0;
-                            spawnPeff_8013C628(this_, 0x30);
-                        }
-                        break;
-                    }
+        u8 hit = 0;
+        if (g[0x7f] != 0) {
+            hit = ((*(s32*)(g + 0x4c) == 7 || *(s32*)(g + 0x4c) == 8 || *(s32*)(g + 0x4c) == 9 || *(s32*)(g + 0x4c) == 0x16 || *(s32*)(g + 0x4c) == 0xa || *(s32*)(g + 0x4c) == 0xb) != 0);
+        } else {
+            hit = ((*(s32*)(g + 0x4c) == 7 || *(s32*)(g + 0x4c) == 8 || *(s32*)(g + 0x4c) == 9 || *(s32*)(g + 0x4c) == 0x16 || *(s32*)(g + 0x4c) == 0xa || *(s32*)(g + 0x4c) == 0xb || *(s32*)(g + 0x4c) == 0xc) != 0);
+        }
+        if (hit && *(s32*)(g + 0x4c) != 0xc && g[0x94] == 0) {
+            *(s32*)(this_ + 0xc) += 1;
+            switch (*(s32*)(this_ + 0x8)) {
+            case 0:
+                if (*(s32*)(this_ + 0xc) >= 8) {
+                    *(s32*)(this_ + 0xc) = 0;
+                    spawnPeff_8013C628(this_, 0);
                 }
                 break;
-            case 0xc:
+            case 1:
+                if (*(s32*)(this_ + 0xc) >= 8) {
+                    *(s32*)(this_ + 0xc) = 0;
+                    spawnPeff_8013C628(this_, 0x30);
+                }
                 break;
             }
         }
@@ -403,7 +401,7 @@ extern "C" void fn_8013DDEC(u8* this_) {
     tu13_addEmitter(set, 0x359, 0, 0);
     tu13_addEmitter(set, 0x35a, 0, 0);
     tu13_addEmitter(set, 0x35b, 0, 0);
-    res = *(ResMgr**)(lbl_80529DEC + 0x10);
+    res = *(ResMgr**)(lbl_80529DEC + SHARED_SCENE_ARCHIVE);
     if (res != 0) {
         for (i = 0; i < 5; i++) {
             void* tex = res->getRes(0x54494d47, ((EffTexSwap*)lbl_8049F118)[i].res);
@@ -454,7 +452,7 @@ extern "C" void* fn_8013F3E4(u8* this_, void* heap) {
     *(void**)(this_ + 0x4) = create__12JKRSolidHeapFUlP7JKRHeapb(-1, heap, 0);
     void* res = __nw__FUlP7JKRHeapi(0x14, *(void**)(this_ + 0x4), 0);
     if (res != 0) {
-        void* tex = (*(ResMgr**)((u8*)lbl_8053AAF8 + 0xa4))->load(0x3f3f3f3f, base + 0xb8);
+        void* tex = (*(ResMgr**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->load(0x3f3f3f3f, base + 0xb8);
         res = __ct__18JPAResourceManagerFPCvP7JKRHeap(res, tex, *(void**)(this_ + 0x4));
     }
     *(void**)(this_ + 0x8) = res;

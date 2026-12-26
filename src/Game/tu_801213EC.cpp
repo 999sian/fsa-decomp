@@ -151,7 +151,7 @@ u8 fn_80235448(s32);
 u8 fn_8023BCD4(s32);
 s32 GetPlayerRoom(s32);
 s32 fn_8023E10C(s32);
-s32 fn_8022CAF8(s32);
+s32 GetPlayerFormation(s32);
 u8 isSamePlayerGroup(s32, s32);
 s32 fn_8022E970(s32);
 s32 fn_8023AE34(const f32*, u32, f32*);
@@ -956,7 +956,7 @@ extern "C" void fn_8012309C(u8* self, u16* angleOut, s32* quadrantOut, f32* dist
     s32 idx = target;
     f32 offsetX = 0.0f;
     f32 offsetY = 0.0f;
-    switch (fn_8022CAF8(target)) {
+    switch (GetPlayerFormation(target)) {
     case 0:
         ((CompanionCalls*)self)->v39(&offsetX, &offsetY, &idx);
         break;
@@ -1029,7 +1029,7 @@ extern "C" void fn_80123394(u8* self, s32 arg, f32 a, f32 b, const f32 c, f32 un
     s32 e = 0;
     f32 dist = lbl_8053C9B4;
     ((ActorSlot38Calls*)self)->v38(&ang, &quad, &dist, &e, arg);
-    if (Game_CountActivePlayers(lbl_8053AAF8) == 1 && fn_8022CAF8(arg) == 5) {
+    if (Game_CountActivePlayers(lbl_8053AAF8) == 1 && GetPlayerFormation(arg) == 5) {
         d = lbl_8053CA00 * d;
     }
     if (dist >= d) {
@@ -1053,7 +1053,7 @@ extern "C" void fn_80123394(u8* self, s32 arg, f32 a, f32 b, const f32 c, f32 un
         s32 r27 = 0;
         if (((CompanionCalls*)self)->v47()) r27 = 12;
         s32 r29 = r27 + 8;
-        if (fn_8022CAF8(arg) != 4) {
+        if (GetPlayerFormation(arg) != 4) {
             r29 += (fn_8022E970(arg) - 1) * 12;
         }
         if (r29 >= 0x30) {

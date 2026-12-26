@@ -1,5 +1,6 @@
 // TU 0x803d6434-0x803d7098 (actor BFIN).
 // The dtor and init bodies were adapted from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
 
@@ -46,18 +47,18 @@ struct BfinRandom {
 struct BfinGame {
     u8 pad[0x82];
     u8 players;
-    u8 pad83[0xb4 - 0x83];
+    u8 pad83[GAME_RNG_SEED - 0x83];
     BfinRandom rnd;
 };
 extern BfinGame* lbl_8053AAF8;
 
 struct BfinShared {
-    u8 pad[0x64];
+    u8 pad[SHARED_STATE_OFFSET(0x64)];
     s32 winner;
     u8 pad68[0x140 - 0x68];
     s32 wins[0x1a];
     s32 x1a8;
-    u8 pad1ac[0x240 - 0x1ac];
+    u8 pad1ac[SHARED_FLAG_OFFSET(0x240) - SHARED_STATE_OFFSET(0x1ac)];
     u8 x240;
     u8 pad241[2];
     u8 mask;
@@ -344,7 +345,7 @@ extern "C" void fn_803D6D74(void* thisObj) {
 	*(u8*)(p + 0x242) = 0;
 	*(u8*)(p + 0x241) = 0;
 	*(u8*)(p + 0x11f) = 1;
-	*(s32*)((u8*)&lbl_80529DEC + 0x1a8) = -1;
+	*(s32*)((u8*)&lbl_80529DEC + SHARED_STATE_OFFSET(0x1a8)) = -1;
 }
 
 // Emits this file's static initializer (__sinit_bfin_cpp): it has no source of its own.

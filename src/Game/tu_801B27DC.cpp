@@ -64,7 +64,7 @@ extern "C" {
 void* GetActorPool(void);
 u8* ActorPool_GetByHandle(void* mgr, s32 id);
 void fn_8022ADE4(void);
-void fn_802D79E8(u8*, s32, s32, f32, f32);
+void AreaManager_ShakeRoom(u8*, s32, s32, f32, f32);
 void fn_802D79A4(u8*, s32, f32, f32, f32);
 u8 Player_IsEnabled(s32);
 void fn_800FDEA0(void*, void*, void*, s32*, void*, s32, f32);
@@ -123,8 +123,8 @@ static inline f32 limtRandom() {
 
 extern "C" void fn_801B29EC(u8* p) {
     JGeometry::TVec3<f32> q;
-    JGeometry::TVec3<f32> v2;
     LimtState s;
+    JGeometry::TVec3<f32> v2;
     JGeometry::TVec3<f32> pos;
     JGeometry::TVec3<f32> pos2;
     JGeometry::TVec3<f32> tmp;
@@ -152,7 +152,7 @@ extern "C" void fn_801B29EC(u8* p) {
     s.box[3] = b3;
     rm = me;
     u8* mg = GetAreaManager();
-    fn_802D79E8(mg, *(s32*)(p + 0x4), 0, lbl_8053E930, lbl_8053E934);
+    AreaManager_ShakeRoom(mg, *(s32*)(p + 0x4), 0, lbl_8053E930, lbl_8053E934);
     for (i = 0; i < 4; i++) {
         if (Player_IsEnabled(i)) {
             u8* mg2 = GetAreaManager();
@@ -233,7 +233,7 @@ extern "C" void fn_801B29EC(u8* p) {
                     }
                 }
             }
-            *(s32*)(p + 0x314) = (*(s32*)(p + 0x314) + 1);
+            (*(s32*)(p + 0x314))++;
             *(s32*)(p + 0x314) &= 3;
         }
     }

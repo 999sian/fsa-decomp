@@ -1,5 +1,6 @@
 // TU 0x802e2990-0x802e40a8 (actor GNL2).
 // Function bodies from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
+#include "Game/RegionalOffsets.h"
 #include "Game/esd/types.h"
 
 // ---- Gol2_SetField_0x2f4.cpp ----
@@ -102,7 +103,7 @@ extern "C" void fn_802E2998(u8* this_) {
     if (*(s32*)(this_ + 0x238) == 5) {
         DrawRec rec;
         *(s8*)&rec.b1d = -2;
-        void* tex = (*(Gnl2ResMgr**)(lbl_8053AAF8 + 0xa4))->vf18('TIMG', lbl_8046F0A4);
+        void* tex = (*(Gnl2ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->vf18('TIMG', lbl_8046F0A4);
         JGeometry::TVec3<f32> pos(80.0f + *(f32*)(this_ + 0xc), 48.0f + *(f32*)(this_ + 0x10), *(f32*)(this_ + 0x14));
         if (*(s32*)(this_ + 4) < 8) {
             fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), &pos, tex, &rec);
@@ -422,7 +423,7 @@ extern "C" void fn_802E2C28(u8* this_) {
             ((Gnl2Self*)this_)->vf30(0xff, 1);
         }
         if (fn_802DE7CC()) {
-            if (!gnl2StageFlag(*(s32*)(lbl_80529DEC + 0x118), *(s32*)(lbl_80529DEC + 0x11c))) {
+            if (!gnl2StageFlag(*(s32*)(lbl_80529DEC + SHARED_STAGE), *(s32*)(lbl_80529DEC + SHARED_STAGE_PART))) {
                 fn_8043D67C(lbl_8053AED0, 0x341, 0, 0);
             }
         }

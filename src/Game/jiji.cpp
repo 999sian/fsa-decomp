@@ -1,6 +1,7 @@
 // TU 0x8037b374-0x8037d784 (actor JIJI).
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
 // Remaining functions of this TU are not yet decompiled.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 
 struct JijiBlock {
@@ -122,7 +123,7 @@ struct JijiRandom {
         return out.f - 1.0f;
     }
 };
-struct JijiGame { u8 pad[0xb4]; JijiRandom rnd; };
+struct JijiGame { u8 pad[GAME_RNG_SEED]; JijiRandom rnd; };
 extern JijiGame* lbl_8053AAF8;
 
 struct JijiWork {
@@ -361,7 +362,7 @@ extern "C" u8 Talk_IsFinished(s32,s32);
 extern "C" void* SpawnParticleEffect(s32,void*,s32,s32,s32,s32,s32,s32,f32);
 extern "C" void fn_8015F8FC(void*,s32,void*,s32);
 extern "C" void* GetAreaManager();
-extern "C" void fn_802D79E8(void*,s32,s32,f32,f32);
+extern "C" void AreaManager_ShakeRoom(void*,s32,s32,f32,f32);
 extern "C" void* GetParticleSystem();
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*,void*);
 extern u8* lbl_8053AB10;
@@ -516,7 +517,7 @@ extern "C" void fn_8037BC30(u8* p) {
             break;
         }
         *(s32*)(p+0x244)=Talk_GetRequestingPlayer(*(s32*)(p+0x198));
-        if(*(s32*)(lbl_80529DEC+0x118)>=8 && *(s32*)(lbl_80529DEC+0x11c)==0)
+        if(*(s32*)(lbl_80529DEC+SHARED_STAGE)>=8 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==0)
             *(s32*)(p+0x250)=fn_8037E54C(*(s32*)(p+0x244));
         else if(*(u8*)(lbl_8050DB0C+4)) *(s32*)(p+0x250)=*(s16*)(lbl_8050DB0C+6);
         if(*(s32*)(p+0x244)<0) break;
@@ -538,7 +539,7 @@ extern "C" void fn_8037BC30(u8* p) {
             *(f32*)(p+0x3c)=0.0f;
             *(s32*)(p+0x230)=1;
             SpawnParticleEffect(*(s32*)(p+4),p+0xc,0x3cf,0,-1,0,0,1,1.5f);
-            fn_802D79E8(GetAreaManager(),*(s32*)(p+4),0,4.0f,0.0f);
+            AreaManager_ShakeRoom(GetAreaManager(),*(s32*)(p+4),0,4.0f,0.0f);
         }
         break;
     case 5:

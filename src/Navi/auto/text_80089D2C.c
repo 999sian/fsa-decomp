@@ -4,11 +4,20 @@
 
 extern "C" void fn_8008A15C(void);
 extern void fn_80022D74(int);
-extern void fn_8011AED8(int, int, int);
+extern "C" void fn_8011AED8(int, int, int, ...);
 extern void fn_801E10DC(int);
 extern u16 lbl_802BB8D0[];
 extern u32* lbl_80225C94[];
 extern int lbl_80284458[];
+
+extern "C" void fn_8008A040(u8* self) {
+    int data = (int)lbl_80284458;
+    fn_8011AED8(120, 80, data + 0x298, (char)(*(int*)(self + 0x210) == 0 ? 'O' : ' '), ((char**)(data + 0x170))[*(int*)(self + 0x234)]);
+    fn_8011AED8(120, 100, data + 0x2a4, (char)(*(int*)(self + 0x210) == 1 ? 'O' : ' '), ((char**)(data + 0x170))[*(int*)(self + 0x238)]);
+    fn_8011AED8(120, 120, data + 0x2b0, (char)(*(int*)(self + 0x210) == 2 ? 'O' : ' '), *(int*)(self + 0x23c));
+    fn_8011AED8(120, 140, data + 0x2bc, (char)(*(int*)(self + 0x210) == 3 ? 'O' : ' '), ((char**)(data + 0x28c))[*(int*)(self + 0x240)]);
+}
+
 void fn_8008AAD0(u32 param_1, int param_2)
 {
     u32 uVar1;
@@ -61,6 +70,31 @@ void fn_8008AAD0(u32 param_1, int param_2)
             uVar3 = uVar3 - 1;
         } while (uVar3 != 0);
     }
+}
+
+extern "C" void fn_80057AE0(s32);
+extern u8 lbl_802BB0FC[];
+extern "C" int fn_8008AB8C(int* self) {
+    self[131]=0; self[132]=0; self[133]=8; self[134]=0; self[135]=0; self[136]=0;
+    self[138]=1; self[139]=0; self[140]=0;
+    fn_80057AE0(self[140]);
+    int count;
+    self[144] = self[143] = self[142] = self[141] = count = 0;
+    u32* p = lbl_80225C94[self[135]];
+    u32 word;
+    while (!((word = *p) & 0x08000000)) {
+        if ((word & 0x01ff0000) == 0x01fe0000) {
+            lbl_802BB8D0[count+6] = word;
+            ++count;
+        }
+        ++p;
+    }
+    for (; count < 16; ++count) lbl_802BB8D0[6 + count] = 0;
+    for (int i = 0; i < 4; ++i) {
+        lbl_802BB0FC[0x1e8 + i * 0x4c] = 0;
+        lbl_802BB0FC[0x1e9 + i * 0x4c] = 0;
+    }
+    return 4;
 }
 
 int fn_8008ACE8(int param_1)

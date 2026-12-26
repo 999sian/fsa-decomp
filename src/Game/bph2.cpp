@@ -400,8 +400,8 @@ extern "C" void fn_8018AFFC(char* this_) {
     u8 hit;
     BOOL gba;
     char* obj;
-    f32 dy;
     f32 dx;
+    f32 dy;
 
     spC = -1;
     flag = 0;
@@ -571,9 +571,9 @@ extern "C" void fn_8018AFFC(char* this_) {
         *(f32*)(this_ + 0x288) = lbl_8053E144;
         *(s32*)(this_ + 0x230) = 2;
     case 2:
-        dx = *(f32*)(this_ + 0x2a4) - lbl_8053E14C;
-        ApproachClamped(this_ + 0x10, dx, lbl_8053E110, lbl_8053E0D0);
-        if (fn_8015436C(*(f32*)(this_ + 0x10) - dx) > lbl_8053E0D0) {
+        dy = *(f32*)(this_ + 0x2a4) - lbl_8053E14C;
+        ApproachClamped(this_ + 0x10, dy, lbl_8053E110, lbl_8053E0D0);
+        if (fn_8015436C(*(f32*)(this_ + 0x10) - dy) > lbl_8053E0D0) {
             *(s32*)(this_ + 0x238) = 0x28;
             break;
         }
@@ -726,9 +726,9 @@ extern "C" void fn_8018AFFC(char* this_) {
         Actor_PlaySound(this_, 0x40020, 0);
         fn_8018E8C0(&sp44.x, (f32*)(this_ + 0xc));
         *(f32*)(this_ + 0x10) -= *(f32*)(this_ + 0x14);
-        *(f32*)(this_ + 0x14) = 0.0f;
-        if (*(u8*)(this_ + 0x27a) == 1 && *(f32*)(this_ + 0x2ac) == 0.0f &&
-            *(f32*)(this_ + 0x2b0) == 0.0f) {
+        *(f32*)(this_ + 0x14) = lbl_8053E0C8;
+        if (*(u8*)(this_ + 0x27a) == 1 && *(f32*)(this_ + 0x2ac) == lbl_8053E0C8 &&
+            *(f32*)(this_ + 0x2b0) == lbl_8053E0C8) {
             *(f32*)(this_ + 0x2ac) = lbl_8053E158 * fn_801544FC((s16)*(s32*)(this_ + 0x25c));
             *(f32*)(this_ + 0x2b0) = lbl_8053E158 * fn_801544E4((s16)*(s32*)(this_ + 0x25c));
         }
@@ -983,8 +983,8 @@ extern "C" void fn_8018AFFC(char* this_) {
                 ApproachClamped(this_ + 0x2c4, sp44.x, lbl_8053E134, *(f32*)(this_ + 0x290));
                 ApproachClamped(this_ + 0x2c8, sp44.y, lbl_8053E134, *(f32*)(this_ + 0x290));
                 ApproachClamped(this_ + 0x2cc, sp44.z, lbl_8053E134, *(f32*)(this_ + 0x290));
-                dy = *(f32*)(this_ + 0x2c8) - sp44.y;
                 dx = *(f32*)(this_ + 0x2c4) - sp44.x;
+                dy = *(f32*)(this_ + 0x2c8) - sp44.y;
                 dz = *(f32*)(this_ + 0x2cc) - sp44.z;
                 if (fn_80154378(dx * dx + dy * dy + dz * dz) < lbl_8053E0EC) {
                     *(f32*)(this_ + 0x290) = lbl_8053E18C;
@@ -1313,7 +1313,7 @@ extern "C" void fn_8018AFFC(char* this_) {
         fn_8018A598(this_, 0);
         break;
     }
-    bph2_advanceAnim(this_); 
+    bph2_advanceAnim(this_);
     if (*(s32*)(this_ + 0x234) > 0) *(s32*)(this_ + 0x234) -= 1;
     if (*(s32*)(this_ + 0x238) > 0) *(s32*)(this_ + 0x238) -= 1;
     if (*(s32*)(this_ + 0x23c) > 0) *(s32*)(this_ + 0x23c) -= 1;

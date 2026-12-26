@@ -24,20 +24,7 @@ extern "C" void __construct_array(void* ptr, void* ctor, void* dtor, u32 size, u
 extern "C" void* Actor_ctor(void* this_);
 extern void* lbl_8049E610[];
 
-extern "C" void* fn_8012A364(void* this_) {
-    Actor_ctor(this_);
-    *(void**)this_ = lbl_8049E610;
-    *(s32*)((char*)this_ + 0x230) = 0;
-    *(s32*)((char*)this_ + 0x234) = -1;
-    *(s32*)((char*)this_ + 0x238) = 0;
-    *(s32*)((char*)this_ + 0x23c) = 0;
-    *(s32*)((char*)this_ + 0x240) = 0;
-    *(s32*)((char*)this_ + 0x244) = 0;
-    *(s32*)((char*)this_ + 0x248) = 0;
-    *(s32*)((char*)this_ + 0x24c) = 0;
-    return this_;
-}
-
+extern "C" void* GetParticleSystem(void);
 extern "C" void ReleaseEmitter(void* handle);
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* p);
@@ -57,11 +44,32 @@ enum {
 
 /* Rainbow platform. */
 struct RnbwActor : public Actor {
+#if defined(VERSION_G4SP01)
+    void* mParticleSystem;
+    s32 field_234;
+#endif
     /* 0x230 */ s32 mAppearedSwitch; /* room switch recording that the rainbow has appeared */
     /* 0x234 */ s32 mSoundTimer;     /* frames since RNBW_SOUND_APPEAR, -1 when not counting */
     /* 0x238 */ s32 mState;          /* RnbwState */
     /* 0x23C */ void* mEmitters[RNBW_EFFECT_COUNT];
 };
+
+extern "C" void* fn_8012A364(void* this_) {
+    Actor_ctor(this_);
+    *(void**)this_ = lbl_8049E610;
+    RnbwActor* actor = (RnbwActor*)this_;
+    actor->mAppearedSwitch = 0;
+    actor->mSoundTimer = -1;
+    actor->mState = RNBW_STATE_HIDDEN;
+    actor->mEmitters[0] = 0;
+    actor->mEmitters[1] = 0;
+    actor->mEmitters[2] = 0;
+    actor->mEmitters[3] = 0;
+    actor->mEmitters[4] = 0;
+    return this_;
+}
+
+enum { RNBW_EMITTER_SLOT = sizeof(RnbwActor) / sizeof(void*) - RNBW_EFFECT_COUNT };
 
 inline void releaseHandle(void*& h) { ReleaseEmitter(h); h = 0; }
 
@@ -70,8 +78,8 @@ static inline void rnbwReleaseEffects(RnbwActor* actor) {
     s32 i;
     void* none;
     for (i = 0, p = (void**)actor, none = 0; i < RNBW_EFFECT_COUNT; i++, p++) {
-        ReleaseEmitter(p[0x8f]);
-        p[0x8f] = none;
+        ReleaseEmitter(p[RNBW_EMITTER_SLOT]);
+        p[RNBW_EMITTER_SLOT] = none;
     }
 }
 
@@ -133,9 +141,9 @@ static inline void rnbwSpawn(Actor* actor, const u16* ids) {
     const u16* table = ids;
     void** hp = (void**)actor;
     for (; i < 5; i++, hp++, table++) {
-        if (hp[0x8f] == 0) {
+        if (hp[RNBW_EMITTER_SLOT] == 0) {
             u16 id = *table;
-            hp[0x8f] = rnbwEffect(id, actor);
+            hp[RNBW_EMITTER_SLOT] = rnbwEffect(id, actor);
         }
     }
 }
@@ -144,9 +152,9 @@ static inline void rnbwSpawn(const u16* ids, Actor* actor) {
     void** hp = (void**)actor;
     s32 i = 0;
     for (; i < 5; i++, hp++, table++) {
-        if (hp[0x8f] == 0) {
+        if (hp[RNBW_EMITTER_SLOT] == 0) {
             u16 id = *table;
-            hp[0x8f] = rnbwEffect(id, actor);
+            hp[RNBW_EMITTER_SLOT] = rnbwEffect(id, actor);
         }
     }
 }
@@ -155,9 +163,9 @@ static inline void rnbwUpdateSpawn(const u16* ids, Actor* actor) {
     const u16* table = ids;
     void** hp = (void**)actor;
     for (; i < 5; i++, hp++, table++) {
-        if (hp[0x8f] == 0) {
+        if (hp[RNBW_EMITTER_SLOT] == 0) {
             u16 id = *table;
-            hp[0x8f] = rnbwEffect(id, actor);
+            hp[RNBW_EMITTER_SLOT] = rnbwEffect(id, actor);
         }
     }
 }
@@ -166,9 +174,9 @@ static inline void rnbwUpdateSpawn(Actor* actor, const u16* ids) {
     void** hp = (void**)actor;
     s32 i = 0;
     for (; i < 5; i++, hp++, table++) {
-        if (hp[0x8f] == 0) {
+        if (hp[RNBW_EMITTER_SLOT] == 0) {
             u16 id = *table;
-            hp[0x8f] = rnbwEffect(id, actor);
+            hp[RNBW_EMITTER_SLOT] = rnbwEffect(id, actor);
         }
     }
 }
@@ -286,6 +294,11 @@ extern "C" void Rnbw_Init(RnbwActor* this_) {
     box[9] = box[1];
     box[10] = box[2];
     box[11] = box[3];
+#if defined(VERSION_G4SP01)
+    this_->mParticleSystem = 0;
+    this_->mParticleSystem = GetParticleSystem();
+    this_->field_234 = 0;
+#endif
 }
 #pragma optimization_level 4
 extern "C" void* fn_8012A2E0(RnbwActor* p, s16 flag) {

@@ -1,4 +1,5 @@
 #define GAME_ACTOR_USE_SDK_VEC
+#include "Game/RegionalOffsets.h"
 #include "Game/Actor.h"
 #include "JSystem/JGeometry/Box.h"
 
@@ -96,7 +97,7 @@ extern "C" void fn_8036CE58(Actor* this_) {
     u8* p = (u8*)this_;
     s32 id = *(s32*)(p + 0x24c) + 0x147;
     if (*(s32*)(p + 4) < 8) {
-        SobResMgr* mgr = *(SobResMgr**)(lbl_8053AAF8 + 0xa4);
+        SobResMgr* mgr = *(SobResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE);
         void* res = mgr->vf18('SOB ', lbl_80474EAC);
         fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), p + 0x24, res, id, 0, lbl_80542CE4, lbl_80542CE4);
     }

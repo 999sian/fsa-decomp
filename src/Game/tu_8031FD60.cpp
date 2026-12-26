@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
@@ -45,7 +46,7 @@ public:
 };
 
 static inline f32 rand01(void) {
-    u32* s = (u32*)(lbl_8053AAF8 + 0xb4);
+    u32* s = (u32*)(lbl_8053AAF8 + GAME_RNG_SEED);
     *s = *s * 0x19660du + 0x3c6ef35fu;
     u32 a = (*s >> 9) | 0x3f800000u;
     return *(f32*)&a - 1.0f;
@@ -76,8 +77,8 @@ extern "C" void fn_8031FDC0(void* this_) {
         if (*(u32*)(obj + 0x248) >= 2) {
             if (*(u8*)(obj + 0x254) == 0) {
                 u8* rng = lbl_8053AAF8;
-                *(u32*)(rng + 0xb4) = *(u32*)(rng + 0xb4) * 0x19660d + 0x3c6ef35f;
-                u32 bits = (*(u32*)(rng + 0xb4) >> 9) | 0x3f800000;
+                *(u32*)(rng + GAME_RNG_SEED) = *(u32*)(rng + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+                u32 bits = (*(u32*)(rng + GAME_RNG_SEED) >> 9) | 0x3f800000;
                 f32 r = *(f32*)&bits - 1.0f;
                 if (r <= *(f32*)(obj + 0x23c)) {
                     pos.x = pos.x + lbl_80541AA8;
@@ -98,8 +99,8 @@ extern "C" void fn_8031FDC0(void* this_) {
     }
     if (*(s32*)(obj + 0x240) <= 0) {
         u8* rng = lbl_8053AAF8;
-        *(u32*)(rng + 0xb4) = *(u32*)(rng + 0xb4) * 0x19660d + 0x3c6ef35f;
-        u32 bits = (*(u32*)(rng + 0xb4) >> 9) | 0x3f800000;
+        *(u32*)(rng + GAME_RNG_SEED) = *(u32*)(rng + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+        u32 bits = (*(u32*)(rng + GAME_RNG_SEED) >> 9) | 0x3f800000;
         *(s32*)(obj + 0x240) = *(u8*)(obj + 0x244) + (s32)((f32)(int)*(u8*)(obj + 0x245) * (*(f32*)&bits - 1.0f));
     } else {
         (*(s32*)(obj + 0x240))--;

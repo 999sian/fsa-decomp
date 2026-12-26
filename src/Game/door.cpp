@@ -57,7 +57,7 @@ void fn_8029DF80(void* map, s32 tile, s32 room, s32 a, s32 b, s32 c, s32 d);
 void fn_802A3948(void* map, void* pos, s32 a, s32 room, s32 id);
 s32 fn_8023AF14(void* box, s32 room, s32 a, f32 z);
 s32 fn_8023B8E4(void* box, s32 room, JGeometry::TVec2<f32>* pos, s32 a);
-s32 fn_8022CAF8(s32 player);
+s32 GetPlayerFormation(s32 player);
 u8 fn_8022F478(s32 player);
 u8 IsPlayerLinked(s32 player);
 s32 GetPlayerLinkTargetIndex(s32 player);
@@ -235,7 +235,7 @@ extern "C" void fn_802C59D8(char* p) {
             }
             switch (d->size) {
             case 0:
-                doorTiles2(room, tile, d->dir, sOpenTiles2[d->type][d->dir][0], sOpenTiles2[d->type][d->dir][1]);
+                fn_8029DEBC(lbl_8053AC98, room, tile, (d->dir >> 1) & 1, sOpenTiles2[d->type][d->dir][0], sOpenTiles2[d->type][d->dir][1]);
                 if (d->type == 0 && d->state == 3) {
                     if (d->dir == 0) {
                         DOOR_EFFECT(0x443, lbl_80540D00 + d->base.x, lbl_80540D00 + d->base.y, 0);
@@ -387,7 +387,7 @@ extern "C" void fn_802C59D8(char* p) {
         case 6:
             d->player = fn_8023AF14(&d->box, d->room, 0, lbl_80540D04);
             if (d->player >= 0) {
-                if (fn_8022CAF8(d->player) == 4) {
+                if (GetPlayerFormation(d->player) == 4) {
                     if (!fn_8022F478(d->player) && GetPlayerCarriedType(d->player) == 'KEY0') {
                         s32 handle = GetPlayerCarriedHandle(d->player);
                         char* key = ActorPool_GetByHandle(GetActorPool(), handle);
@@ -502,7 +502,7 @@ extern "C" void fn_802C59D8(char* p) {
         if (d->type == 0 && ((DoorStateVT*)p)->isTriggered()) {
             d->state = 6;
         } else {
-            s32 idx = fn_802D4C10(GetAreaManager(), d->room, d->tile);
+            idx = fn_802D4C10(GetAreaManager(), d->room, d->tile);
             if (idx != -1) {
                 fn_802D7D00(GetAreaManager(), d->room, idx, 0);
             }
@@ -560,6 +560,7 @@ extern "C" void fn_802C59D8(char* p) {
     case 5:
         d->unk11c = 0;
         break;
+
     case 6:
         switch (d->type) {
         case 0:
@@ -567,7 +568,14 @@ extern "C" void fn_802C59D8(char* p) {
                 d->state = 4;
             }
             break;
-        default:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
             break;
         }
         break;

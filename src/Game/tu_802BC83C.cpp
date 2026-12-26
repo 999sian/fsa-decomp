@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #define GAME_ACTOR_USE_SDK_VEC
 #include "JSystem/JGeometry/Vec.h"
@@ -134,7 +135,7 @@ extern "C" void fn_802BC9F8(u8* p) {
             SpawnParticleEffect(*(s32*)(p+4),p+0xc,lbl_80540BB8,0x254,0,0,0,0,1);
             SpawnParticleEffect(*(s32*)(p+4),p+0xc,lbl_80540BB8,0x255,0,0,0,0,1);
         }
-        s=(u32*)((u8*)lbl_8053AAF8+0xb4);
+        s=(u32*)((u8*)lbl_8053AAF8+GAME_RNG_SEED);
         *s=*s*0x19660d+0x3c6ef35f;
         bits=(*s>>9)|0x3f800000;
         *(u32*)(p+0x27c)=(s32)(lbl_80540BC4*(*(f32*)&bits-lbl_80540BB8))&7;
@@ -325,7 +326,7 @@ extern "C" void fn_802BD25C(Actor* actor) {
             } else {
                 *(u32*)((u8*)actor + 0x254) = (actor->field_90 >> 12 & 0xf) << 1;
                 if (*(s32*)((u8*)actor + 0x254) < 0x15) {
-                    u32* randomState = (u32*)((u8*)lbl_8053AAF8 + 0xb4);
+                    u32* randomState = (u32*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
                     u32 randomFloatBits;
                     *randomState = *randomState * 0x19660du + 0x3c6ef35fu;
                     randomFloatBits = (*randomState >> 9) | 0x3f800000u;

@@ -1,4 +1,5 @@
 #define GAME_ACTOR_USE_SDK_VEC
+#include "Game/RegionalOffsets.h"
 #include "Game/Actor.h"
 #include "JSystem/JKernel/JKRArchive.h"
 #include "Game/ItemBase.h"
@@ -19,11 +20,11 @@ struct Vec3f {
 
 extern "C" void* lbl_8053AAF8;
 
-/* 0x19660d/0x3c6ef35f LCG kept at lbl_8053AAF8+0xB4; returns a [0,1) float. */
+/* Advance the game RNG and return a [0,1) float. */
 static inline f32 rand01() {
     u8* s = (u8*)lbl_8053AAF8;
-    *(u32*)(s + 0xb4) = *(u32*)(s + 0xb4) * 0x19660du + 0x3c6ef35fu;
-    u32 a = (*(u32*)(s + 0xb4) >> 9) | 0x3f800000u;
+    *(u32*)(s + GAME_RNG_SEED) = *(u32*)(s + GAME_RNG_SEED) * 0x19660du + 0x3c6ef35fu;
+    u32 a = (*(u32*)(s + GAME_RNG_SEED) >> 9) | 0x3f800000u;
     return *(f32*)&a - 1.0f;
 }
 extern "C" u8 lbl_8046CAD0[];
@@ -105,19 +106,19 @@ extern "C" void fn_802B6DAC(Actor* p) {
 
         c = **(char**)((char*)p + 0x248);
         if ((s16)c == 'r' || c == 's' || c == 'y') {
-            mgr = *(void**)((char*)lbl_8053AAF8 + 0xa4);
+            mgr = *(void**)((char*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
             obj = ((JKRArchive*)mgr)->getResource(0x54494d47, (const char*) tbl + 0x30);
             Actor_DrawTexture(p, obj, 0.0f, -18.0f, 0.0f, &rec, 7);
         } else if (c == 'l' || c == 'x' || c == 'p') {
-            mgr = *(void**)((char*)lbl_8053AAF8 + 0xa4);
+            mgr = *(void**)((char*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
             obj = ((JKRArchive*)mgr)->getResource(0x54494d47, (const char*) tbl + 0x40);
             Actor_DrawTexture(p, obj, 0.0f, -18.0f, 0.0f, &rec, 7);
         } else if (c == 'u') {
-            mgr = *(void**)((char*)lbl_8053AAF8 + 0xa4);
+            mgr = *(void**)((char*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
             obj = ((JKRArchive*)mgr)->getResource(0x54494d47, (const char*) tbl + 0x50);
             Actor_DrawTexture(p, obj, 0.0f, -18.0f, 0.0f, &rec, 7);
         } else {
-            mgr = *(void**)((char*)lbl_8053AAF8 + 0xa4);
+            mgr = *(void**)((char*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
             obj = ((JKRArchive*)mgr)->getResource(0x54494d47, (const char*) tbl + 0x60);
             Actor_DrawTexture(p, obj, 0.0f, -18.0f, 0.0f, &rec, 7);
         }
@@ -131,7 +132,7 @@ extern "C" f32* GetPlayerPosition(s32);
 extern "C" s32 Player_GetFacingByIndex(s32);
 extern "C" u8 fn_8022F9E4(s32, s32, s32, s32);
 extern "C" void fn_802D7584(void*, s32, s32);
-extern "C" s32 fn_8022CAF8(s32);
+extern "C" s32 GetPlayerFormation(s32);
 extern "C" u8 fn_8022F478(s32);
 extern "C" void fn_80230C6C(s32);
 extern "C" s32 GetPlayerRoom(s32);
@@ -209,7 +210,7 @@ extern "C" void fn_802B7044(Actor* tile) {
         break;
     case TILE_LIFTED:
         if (tile->field_C4 != 0) {
-            if ((fn_8022CAF8(tile->field_C8) == 4 || fn_8022CAF8(tile->field_C8) == 5) && fn_8022F478(tile->field_C8)) {
+            if ((GetPlayerFormation(tile->field_C8) == 4 || GetPlayerFormation(tile->field_C8) == 5) && fn_8022F478(tile->field_C8)) {
                 fn_80230C6C(tile->field_C8);
             } else if (GetPlayerRoom(tile->field_C8) < 8) {
                 f32* pos = GetPlayerPos(tile->field_C8);

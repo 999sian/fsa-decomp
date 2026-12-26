@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "Game/SinitPoolChain.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 extern void* lbl_80557E40;
@@ -102,10 +103,10 @@ extern "C" void* fn_8039017C(void* this_, short flag) {
     if (this_ != 0) {
         *(void**)this_ = __vt__13Menu_8039027C;
         getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 0x8));
-        *(unsigned int*)(lbl_80529DEC + 0xf8) = 0;
-        *(unsigned int*)(lbl_80529DEC + 0xfc) = 0;
-        *(unsigned int*)(lbl_80529DEC + 0x100) = 0;
-        *(unsigned int*)(lbl_80529DEC + 0x104) = 0;
+        *(unsigned int*)(lbl_80529DEC + SHARED_STATE_OFFSET(0xf8)) = 0;
+        *(unsigned int*)(lbl_80529DEC + SHARED_STATE_OFFSET(0xfc)) = 0;
+        *(unsigned int*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x100)) = 0;
+        *(unsigned int*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x104)) = 0;
         void* p1 = *(void**)((u8*)this_ + 0x4);
         if (p1 != 0) {
             if (p1 != 0) {
@@ -120,7 +121,7 @@ extern "C" void* fn_8039017C(void* this_, short flag) {
             }
             *(void**)((u8*)this_ + 0x8) = 0;
         }
-        ((VObj*)*(void**)(lbl_80529DEC + 0x34))->v01();
+        ((VObj*)*(void**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x34)))->v01();
         lbl_8053AD80 = 0;
         if (flag > 0) {
             __dl__FPv(this_);
@@ -147,7 +148,7 @@ struct Menu_8041787C {
 };
 
 static inline void* getRes(u32 type, const char* name) {
-    return ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(type, name);
+    return ((TResMgr*)*(void**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->get(type, name);
 }
 
 // Creates the menu scene: registers itself as the current menu, loads the shared sprite resources once,
@@ -158,8 +159,8 @@ Menu_8039027C::Menu_8039027C() {
     standard = 0;
     handheld = 0;
     fn_80158B3C(*(void**)(lbl_8053AB10 + 0x2c));
-    if (lbl_80529DEC[0x242] == 0) {
-        lbl_80529DEC[0x242] = 1;
+    if (lbl_80529DEC[SHARED_FLAG_OFFSET(0x242)] == 0) {
+        lbl_80529DEC[SHARED_FLAG_OFFSET(0x242)] = 1;
         SpriteMgr_Reset(*(void**)(lbl_8053AB10 + 0x20));
         SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), getRes('SCH ', "gb_ch_obj_base_sch.szs"), 0, 0, 0, 0);
         SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), getRes('SCH ', "gb_ch_obj_tr_schE.szs"), 0, 0, 0x7000, 0);
@@ -175,7 +176,7 @@ Menu_8039027C::Menu_8039027C() {
     } else {
         handheld = new Menu_8041787C();
     }
-    if (*(u32*)(gSoundMgr + 0x58) != 0x100001a) {
+    if (*(u32*)(gSoundMgr + SOUND_CURRENT_BGM) != 0x100001a) {
         Sound_StartBgm(gSoundMgr, 0x100001a, 1, 0);
         Sound_SetMenuBgmLayer(gSoundMgr, 0x100001a, 1);
         lbl_80529DEC[0x248] = 1;
@@ -183,7 +184,7 @@ Menu_8039027C::Menu_8039027C() {
         Sound_SetMenuBgmLayer(gSoundMgr, 0x100001a, 1);
         lbl_80529DEC[0x248] = 1;
     }
-    if (!Sound_IsWaveArcLoaded(*(void**)(lbl_80529DEC + 0xc), 3)) {
+    if (!Sound_IsWaveArcLoaded(*(void**)(lbl_80529DEC + SHARED_STATE_OFFSET(0xc)), 3)) {
         Sound_LoadMenuWaveArcs(gSoundMgr);
     }
 }

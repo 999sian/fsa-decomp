@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include <math.h>
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
@@ -316,7 +317,7 @@ extern "C" void fn_802B848C(char* this_) {
 extern "C" void fn_802B8078(char* this_);
 #pragma opt_dead_code off
 extern "C" void fn_802B85EC(char* this_) {
-    if (*(u8*)((char*)lbl_8053AAF8 + 0xfe) == 0) {
+    if (*(u8*)((char*)lbl_8053AAF8 + GAME_FLAG_FE) == 0) {
         ((ActorSlot9*)this_)->slot9();
         return;
     }

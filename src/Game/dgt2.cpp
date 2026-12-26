@@ -1,5 +1,6 @@
 // Functions imported from EverydaySimpleDev/FSA-Decomp (CC0).
 // TU 8018EB94-801902C0 (DGT2). Remaining functions are not yet decompiled.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "Game/ItemBase.h"
 #include "JSystem/JGeometry/Vec.h"
@@ -163,7 +164,7 @@ extern "C" void fn_8018FBB8(void* dgt2) {
     *(s32*)(actorBytes + 0x3c4) = 0;
     *(s32*)(actorBytes + 0x3c8) = 0;
 
-    u32* randomSeed = (u32*)((u8*)lbl_8053AAF8 + 0xb4);
+    u32* randomSeed = (u32*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
     *randomSeed = *randomSeed * 0x19660du + 0x3c6ef35fu;
     u32 randomFloatBits = (*randomSeed >> 9) | 0x3f800000u;
     *(s32*)(actorBytes + 0x98) = (s32)(15.0f * (*(f32*)&randomFloatBits - 1.0f));
@@ -323,7 +324,7 @@ extern "C" void fn_8018F2DC(void* this_) {
                 *(s32*)(p + 0x238) = 8;
                 *(s32*)(p + 0x23c) = 8;
 
-                u32* seed = (u32*)((u8*)lbl_8053AAF8 + 0xb4);
+                u32* seed = (u32*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
                 *seed = *seed * 0x19660du + 0x3c6ef35fu;
                 u32 bits = (*seed >> 9) | 0x3f800000u;
                 if (*(f32*)&bits - lbl_8053E1E0 < lbl_8053E1DC) {
@@ -378,7 +379,7 @@ extern "C" void fn_8018F2DC(void* this_) {
 
         if (*(s32*)(p + 0x23c) == 0 && found == 0) {
             u16 v = 0;
-            u32* seed = (u32*)((u8*)lbl_8053AAF8 + 0xb4);
+            u32* seed = (u32*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
             *seed = *seed * 0x19660du + 0x3c6ef35fu;
             u32 bits = (*seed >> 9) | 0x3f800000u;
             *(s32*)(p + 0x23c) = (s32)(lbl_8053E1E8 * (*(f32*)&bits - lbl_8053E1E0)) + 0x1e;

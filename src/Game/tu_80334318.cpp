@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
@@ -160,13 +161,13 @@ extern "C" void fn_80334488(Actor* actor) {
             shadowPos[1] = y;
             shadowPos[2] = lbl_80541F70;
             if ((s32)actor->mRoom < 8) {
-                void* sprite = (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->v18('SOB ', lbl_80471AB8);
+                void* sprite = (*(ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->v18('SOB ', lbl_80471AB8);
                 fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), shadowPos, sprite, 0, &shadowDraw, lbl_80541F84, lbl_80541F84);
             }
         }
         s32 frame = *(s32*)(data + 0x24c) + 0x25;
         if ((s32)actor->mRoom < 8) {
-            void* sprite = (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->v18('SOB ', lbl_80471AC8);
+            void* sprite = (*(ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->v18('SOB ', lbl_80471AC8);
             fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &actor->mPos, sprite, frame, &spriteDraw, lbl_80541F84, lbl_80541F84);
         }
         fn_80307AC8(*(u32*)(data + 0x198), actor->mRoom, &actor->mPos, *(s32*)(data + 0x24c) + 0x25, 0, 0, -1);
@@ -179,13 +180,13 @@ extern "C" void fn_80334488(Actor* actor) {
             wideShadowPos[1] = y;
             wideShadowPos[2] = lbl_80541F70;
             if ((s32)actor->mRoom < 8) {
-                void* sprite = (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->v18('SOB ', lbl_80471AB8);
+                void* sprite = (*(ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->v18('SOB ', lbl_80471AB8);
                 fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), wideShadowPos, sprite, 3, &shadowDraw, lbl_80541F8C, lbl_80541F84);
             }
         }
         s32 frame = *(s32*)(data + 0x24c) + 0x27;
         if ((s32)actor->mRoom < 8) {
-            void* sprite = (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->v18('SOB ', lbl_80471AC8);
+            void* sprite = (*(ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->v18('SOB ', lbl_80471AC8);
             fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &actor->mPos, sprite, frame, &spriteDraw, lbl_80541F84, lbl_80541F84);
         }
         fn_80307AC8(*(u32*)(data + 0x198), actor->mRoom, &actor->mPos, *(s32*)(data + 0x24c) + 0x27, 0, 0, -1);
@@ -230,7 +231,7 @@ extern "C" void Actor_FindNearestPlayer(void* unused, s32 idx, u16* angOut, s32*
 extern "C" Vec* GetPlayerPosition();
 extern "C" u8 fn_801F2B7C(void* a, s32 b, s32 c, s32 d);
 extern "C" void ApproachClamped(f32* v, f32 target, f32 a, f32 b);
-extern "C" void fn_802D79E8(void* m, u32 room, s32 a, f32 b, f32 c);
+extern "C" void AreaManager_ShakeRoom(void* m, u32 room, s32 a, f32 b, f32 c);
 extern "C" void Actor_PlaySound(void* a, u32 b, s32 c);
 extern const f32 lbl_80541F90;
 extern const f32 lbl_80541F94;
@@ -397,9 +398,9 @@ extern "C" void fn_80334A04(u8* p) {
             *(s32*)(p + 0x230) = 0;
             *(s32*)(p + 0x244) = 0x28;
             if (*(u32*)(p + 0x90) & 1) {
-                fn_802D79E8(GetAreaManager(), *(u32*)(p + 4), 0, lbl_80541F74, lbl_80541F70);
+                AreaManager_ShakeRoom(GetAreaManager(), *(u32*)(p + 4), 0, lbl_80541F74, lbl_80541F70);
             } else {
-                fn_802D79E8(GetAreaManager(), *(u32*)(p + 4), 0, lbl_80541FB4, lbl_80541F70);
+                AreaManager_ShakeRoom(GetAreaManager(), *(u32*)(p + 4), 0, lbl_80541FB4, lbl_80541F70);
             }
             Actor_PlaySound(p, 0x3000f, 0);
         }

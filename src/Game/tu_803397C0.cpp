@@ -1,4 +1,5 @@
 #define GAME_ACTOR_USE_SDK_VEC
+#include "Game/RegionalOffsets.h"
 #include "Game/Actor.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JMath/JMath.h"
@@ -18,7 +19,7 @@ struct Tu803397C0Random {
     u32 seed;
 };
 struct Tu803397C0Game {
-    u8 pad[0xb4];
+    u8 pad[GAME_RNG_SEED];
     Tu803397C0Random rnd;
 };
 static inline f32 rand_80339820() {
@@ -136,7 +137,7 @@ struct ResMgr_80339AEC {
     virtual void* getRes(u32 type, const char* name);
 };
 static inline void* getRes_80339AEC(u32 type, const char* name) {
-    return (*(ResMgr_80339AEC**)(lbl_8053AAF8 + 0xa4))->getRes(type, name);
+    return (*(ResMgr_80339AEC**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes(type, name);
 }
 static inline void drawModel_80339AEC(u8* self, JGeometry::TVec3f* pos, const char* name, DrawRec* rec) {
     if (*(s32*)(self + 4) < 8) {
@@ -340,8 +341,8 @@ case 1: if(getMapCellType((f32*)(self+0xc), *(s32*)(self + 0x4))!=0x21) {*(u8*)(
 *(s32*)(self + 0x260)=getMapTileId((f32*)(self+0xc), *(s32*)(self + 0x4)); fn_802A381C(lbl_8053AC98, (f32*)(self+0xc), *(s32*)(self + 0x4), 0x79); break;
 case 2: {s32 room=*(s32*)(self+4);JGeometry::TVec3f pos;pos.set(*(f32*)(self+0xc)-lbl_80542114,*(f32*)(self+0x10),lbl_805420E8);fn_8029D8F0(lbl_8053AC98,(f32*)&pos,room,1,0);break;}
 case 3: {
-s32 y; s32 x;f32 dx; f32 zero; f32 step; f32 off; f32 dy; off=lbl_80542118; step=lbl_80542114; zero=lbl_805420E8;
-for(x=0;x<6;x++){dx=step*x;for(y=0;y<6;y++){dy=step*y;
+s32 y; s32 x;f32 dx; f32 zero; f32 step; f32 off; f32 dy; off=lbl_80542118; step=lbl_80542114;
+for(x=0;x<6;x++){dx=step*x;for(y=0;y<6;y++){dy=step*y;zero=lbl_805420E8;
 s32 room=*(s32*)(self+4);JGeometry::TVec3f pos;f32 by=*(f32*)(self+0x10)-off;f32 bx=*(f32*)(self+0xc)-off;pos.z=zero;pos.x=bx+dx;pos.y=by+dy;fn_802A381C(lbl_8053AC98,(f32*)&pos,room,0x1b0);
 s32 room2=*(s32*)(self+4)+1;JGeometry::TVec3f pos2;f32 bx2=*(f32*)(self+0xc)-off;f32 by2=*(f32*)(self+0x10)-off;pos2.z=zero;pos2.x=bx2+dx;pos2.y=by2+dy;fn_802A381C(lbl_8053AC98,(f32*)&pos2,room2,0);
 }}break;}
@@ -382,7 +383,7 @@ s32 count=*(s32*)((u8*)GetActorPool()+0x1008);
 for(s32 i=0;i<count;i++) {
 u8* obj=*((u8**)GetActorPool()+i+2);
 if(obj && *(u32*)(obj+0x1a0)==0x464c594f && obj) {
-int value; if(*(s32*)(obj+0x230)==0||*(s32*)(obj+0x230)==4) value=*(s32*)(obj+0x248); else value=0xfff; if(value<=best) {if(*(s32*)(obj+0x230)==0||*(s32*)(obj+0x230)==4) value=*(s32*)(obj+0x248); else value=0xfff; best=value;}
+int value; s32 state=*(s32*)(obj+0x230); if(state==0||state==4) value=*(s32*)(obj+0x248); else value=0xfff; if(value<=best) {if(state==0||state==4) value=*(s32*)(obj+0x248); else value=0xfff; best=value;}
 }}
 if(best==*(s32*)(self + 0x244)) {
 *(s32*)(self + 0x244)=*(s32*)(self + 0x26c)+*(s32*)(self + 0x274);

@@ -149,7 +149,7 @@ extern const JGeometry::TVec3<f32> lbl_8046B040[];
 extern const f32 lbl_80540130;
 extern const JGeometry::TVec3<f32> lbl_8046AFE0[];
 extern "C" void* GetAreaManager();
-extern "C" void fn_802D79E8(void* mgr, s32 id, s32 a, f32 f1, f32 f2);
+extern "C" void AreaManager_ShakeRoom(void* mgr, s32 id, s32 a, f32 f1, f32 f2);
 extern "C" void fn_80134DE4(void* game, s32 a, s32 b);
 extern "C" void fn_802F601C(void*, JGeometry::TVec3<f32>*, s32, JGeometry::TVec3<f32>*, f32, f32);
 extern u8* lbl_8053AB10;
@@ -863,10 +863,11 @@ extern "C" void fn_802586D0(u8* p) {
         flags = (fn_802415CC(p) << 12) | ((S32(p, 0x3dc) & 3) << 4) | (owner & 3) | 0x140;
         flags = Actor_CreateByID(GetActorPool(), 0x46495245, S32(p, 0x3b4), &pos, flags, -1, owner);
         if (ActorPool_GetByHandle(GetActorPool(), flags)) {
-            U8(p, 0x3fa)++;
-            fn_80268B3C(p);
+            S32(p, 0xb3c) = flags;
         }
     }
+    U8(p, 0x3fa)++;
+    fn_80268B3C(p);
 }
 #pragma opt_lifetimes reset
 extern "C" void fn_80258880(u8* p) {
@@ -1785,29 +1786,21 @@ static inline void Player_SetAnimSpeedLevel(u8* p) {
 }
 
 #pragma opt_propagation off
-extern "C" void fn_8025B22C(char* p) {
-    if (U8(p, 0x3fa) < 2) {
-        U8(p, 0x3fb) = 0;
-    } else if (U8(p, 0x3fa) < 4) {
-        U8(p, 0x3fb) = 1;
-    } else if (U8(p, 0x3fa) < 6) {
-        U8(p, 0x3fb) = 2;
-    } else {
-        U8(p, 0x3fb) = 3;
-    }
+extern "C" void fn_8025B22C(u8* p) {
+    Player_SetAnimSpeedLevel(p);
     if (U8(p, 0x3fa) == 6) {
-        if (fn_802415CC((u8*)p) >= 2) {
+        if (fn_802415CC(p) >= 2) {
             u32 owner = U32(p, 0x4);
-            S32(p, 0xb18) = Actor_CreateByID(GetActorPool(), 0x424F4D45, S32(p, 0x3b4), (u8*)p + 0x8, ((U32(p, 0x3e8) & 7) << 4) | (owner & 3) | 0x100, -1, owner);
+            S32(p, 0xb18) = Actor_CreateByID(GetActorPool(), 0x424F4D45, S32(p, 0x3b4), p + 0x8, ((U32(p, 0x3e8) & 7) << 4) | (owner & 3) | 0x100, -1, owner);
         } else {
             u32 owner = U32(p, 0x4);
-            S32(p, 0xb18) = Actor_CreateByID(GetActorPool(), 0x424F4D45, S32(p, 0x3b4), (u8*)p + 0x8, ((U32(p, 0x3e8) & 7) << 4) | (owner & 3), -1, owner);
+            S32(p, 0xb18) = Actor_CreateByID(GetActorPool(), 0x424F4D45, S32(p, 0x3b4), p + 0x8, ((U32(p, 0x3e8) & 7) << 4) | (owner & 3), -1, owner);
         }
     } else if (U8(p, 0x3fa) == 0x10) {
-        Player_RequestState((u8*)p, 0);
+        Player_RequestState(p, 0);
     }
     U8(p, 0x3fa)++;
-    fn_80268B3C((u8*)p);
+    fn_80268B3C(p);
 }
 #pragma opt_propagation reset
 extern "C" void fn_8025B35C(u8* p) {
@@ -2007,7 +2000,7 @@ extern "C" void fn_8025B3F0(u8* p) {
             } else {
                 SpawnParticleEffect(S32(p, 0x3b4), p + 0x5c0, 0x3cf, 0, 0, 0, 0, 1, lbl_805400C8);
             }
-            fn_802D79E8(GetAreaManager(), S32(p, 0x3b4), 0, lbl_805400E0, lbl_805400C4);
+            AreaManager_ShakeRoom(GetAreaManager(), S32(p, 0x3b4), 0, lbl_805400E0, lbl_805400C4);
             fn_80134DE4(lbl_8053AAF8, 2, 0);
         } else {
             if (S32(p, 0x3b4) < 8) {
@@ -2744,9 +2737,9 @@ extern "C" void fn_8025D7E4(u8* p) {
     F32(p, 0x34c) = x;
     PlayPlayerSound(p, 0x20010);
     if (*(volatile const f32*)&lbl_805400C4 != F32(p, 0x348)) {
-        fn_802D79E8(GetAreaManager(), S32(p, 0x3b4), 0, lbl_805400E0, *(volatile const f32*)&lbl_805400C4);
+        AreaManager_ShakeRoom(GetAreaManager(), S32(p, 0x3b4), 0, lbl_805400E0, *(volatile const f32*)&lbl_805400C4);
     } else {
-        fn_802D79E8(GetAreaManager(), S32(p, 0x3b4), 0, *(volatile const f32*)&lbl_805400C4, lbl_805400E0);
+        AreaManager_ShakeRoom(GetAreaManager(), S32(p, 0x3b4), 0, *(volatile const f32*)&lbl_805400C4, lbl_805400E0);
     }
     fn_80134DE4(lbl_8053AAF8, 1, 0);
     JGeometry::TVec3<f32> offset;
@@ -2801,7 +2794,7 @@ extern "C" void fn_80276E5C(void*);
 extern "C" void fn_802709C8(void*);
 extern "C" s32 fn_8023A1A4(s32);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32);
-extern "C" void fn_80248004(void*,s32,s32);
+extern "C" void Player_SetFormation(void*,s32,s32);
 extern "C" u8 fn_80224B88(void*,s32);
 extern "C" u8 fn_80224E88(void*,s32);
 extern "C" void fn_802A20F0(void*,void*,s32,s32,s32,s32);
@@ -2997,7 +2990,7 @@ extern "C" void fn_8025DACC(u8* p) {
                     if (U8(p, 0xce8) == 0 && S32(p, 0xbac) == 0) {
                         if (dashScanAhead8025_mm1(p, scan, bounds)) {
                             U8(p, 0xce8) = 1;
-                            fn_80248004(p, 5, 1);
+                            Player_SetFormation(p, 5, 1);
                             S32(p, 0xbac)++;
                         }
                     } else if (S32(p, 0xbac) == 2) {

@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "Game/SinitPoolChain.h"
@@ -253,7 +254,7 @@ extern "C" void fn_801545F0(void*, void*);
 extern "C" f32 fn_80154378(f32);
 extern "C" void fn_801F3D94(void*, s32);
 extern "C" void fn_8030C210(void*, void*);
-extern "C" void fn_802D79E8(u8*, s32, s32, f32, f32);
+extern "C" void AreaManager_ShakeRoom(u8*, s32, s32, f32, f32);
 extern "C" s32 DirectionToAngle(s32);
 extern "C" f32 fn_801544FC(s16);
 extern "C" f32 fn_801544E4(s16);
@@ -829,7 +830,7 @@ extern "C" void fn_8017FB10(u8* self) {
         ApproachClamped(self + 0x14, v50[2], 1.0f, 5.0f);
         if ((f32)fabs(*(f32*)(self + 0xc) - v50[0]) < 2.0f && (f32)fabs(*(f32*)(self + 0x14) - v50[2]) < 1.0f) {
             fn_80182674(v50, (f32*)(target + 0xc));
-            fn_802D79E8(GetAreaManager(), *(s32*)(self + 4), 0, 4.0f, 0.0f);
+            AreaManager_ShakeRoom(GetAreaManager(), *(s32*)(self + 4), 0, 4.0f, 0.0f);
             for (i = 0; i < 30; i++) {
                 s32 id2 = Actor_CreateByID(GetActorPool(), 'GROK', *(s32*)(self + 4), v50, 6, -1, -1);
                 if (id2 >= 0) {
@@ -956,7 +957,7 @@ extern "C" void fn_8017FB10(u8* self) {
                 *(s32*)(self + 0x238) = 240;
             }
             *(u32*)(self + 0xb0) = 0x9040304;
-            fn_802D79E8(GetAreaManager(), *(s32*)(self + 4), 0, 4.0f, 0.0f);
+            AreaManager_ShakeRoom(GetAreaManager(), *(s32*)(self + 4), 0, 4.0f, 0.0f);
             *(s32*)(self + 0x26c) = 0;
             *(s32*)(self + 0x234) = 0;
             *(s32*)(self + 0x24c) = 0;
@@ -1092,7 +1093,7 @@ extern "C" void fn_8017FB10(u8* self) {
                     }
                 }
             }
-            fn_802D79E8(GetAreaManager(), *(s32*)(self + 4), 0, 4.0f, 0.0f);
+            AreaManager_ShakeRoom(GetAreaManager(), *(s32*)(self + 4), 0, 4.0f, 0.0f);
         }
         if (*(s32*)(self + 0x234) == 0) {
             f32 off = 80.0f;
@@ -1445,7 +1446,7 @@ extern "C" void fn_801820B4(void* actor) {
             fn_80304C10(player, lbl_80466E74, 0x6017000, 1, 0);
         }
         {
-            void* archive = *(void**)(lbl_8053AAF8 + 0xa4);
+            void* archive = *(void**)(lbl_8053AAF8 + GAME_UI_ARCHIVE);
             void* tileData = ((GrokResources*)archive)->getResource(0x53434820, lbl_80466E74);
             SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), tileData, 0, 0, 0x7000, 0);
         }
@@ -1488,8 +1489,8 @@ extern "C" void fn_801820B4(void* actor) {
         f32 r;
         *(u8*)(grok + 0x1a8) = 0;
         u8* mgr = lbl_8053AAF8;
-        *(u32*)(mgr + 0xb4) = *(u32*)(mgr + 0xb4) * 0x19660d + 0x3c6ef35f;
-        bits = (*(u32*)(mgr + 0xb4) >> 9) | 0x3f800000;
+        *(u32*)(mgr + GAME_RNG_SEED) = *(u32*)(mgr + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+        bits = (*(u32*)(mgr + GAME_RNG_SEED) >> 9) | 0x3f800000;
         r = *(f32*)&bits - 1.0f;
         *(f32*)(grok + 0x30c) = 0.1f + 0.2f * r;
         *(s32*)(grok + 0x230) = 0x15;
@@ -1505,8 +1506,8 @@ extern "C" void fn_801820B4(void* actor) {
         u8* mgr = lbl_8053AAF8;
         u32 bits;
         f32 r;
-        *(u32*)(mgr + 0xb4) = *(u32*)(mgr + 0xb4) * 0x19660d + 0x3c6ef35f;
-        bits = (*(u32*)(mgr + 0xb4) >> 9) | 0x3f800000;
+        *(u32*)(mgr + GAME_RNG_SEED) = *(u32*)(mgr + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+        bits = (*(u32*)(mgr + GAME_RNG_SEED) >> 9) | 0x3f800000;
         r = *(f32*)&bits - 1.0f;
         *(s32*)(grok + 0x26c) = (s32)(2.99f * r) + 0x13;
         *(u8*)(grok + 0x1a8) = 0;
@@ -1529,8 +1530,8 @@ extern "C" void fn_801820B4(void* actor) {
         u8* mgr = lbl_8053AAF8;
         u32 bits;
         f32 r;
-        *(u32*)(mgr + 0xb4) = *(u32*)(mgr + 0xb4) * 0x19660d + 0x3c6ef35f;
-        bits = (*(u32*)(mgr + 0xb4) >> 9) | 0x3f800000;
+        *(u32*)(mgr + GAME_RNG_SEED) = *(u32*)(mgr + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+        bits = (*(u32*)(mgr + GAME_RNG_SEED) >> 9) | 0x3f800000;
         r = *(f32*)&bits - 1.0f;
         *(s32*)(grok + 0x26c) = (s32)(2.99f * r) + 0x10;
         *(u8*)(grok + 0x1a8) = 0;

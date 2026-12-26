@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "Game/SinitPoolChain.h"
 #include "JSystem/JGeometry/Vec.h"
 #define Vec ActorVec
@@ -89,7 +90,7 @@ extern "C" u8* lbl_8053AAF8;
 extern "C" u8* lbl_8053AB10;
 extern "C" void fn_802F745C(u8*, u8*, u32, s32);
 extern "C" void fn_80373434(u8* this_) {
-    JKRArchive* obj = *(JKRArchive**)(lbl_8053AAF8 + 0xa4);
+    JKRArchive* obj = *(JKRArchive**)(lbl_8053AAF8 + GAME_UI_ARCHIVE);
     const char* val = ((const char**)lbl_804AE560)[*(s32*)(this_ + 0x23c)];
     void* r = obj->getResource('TIMG', val);
     if (*(s32*)(this_ + 4) < 8) {

@@ -142,7 +142,7 @@ void *JKRSolidHeap::allocFromTail(u32 size, int alignment)
 
 void JKRSolidHeap::do_free(void *ptr)
 {
-#ifdef VERSION_G4SE01
+#ifndef VERSION_G4SJ01_NT
     JUTWarningConsole_f("free: cannot free memory block (%08x)\n", ptr);
 #endif
 }

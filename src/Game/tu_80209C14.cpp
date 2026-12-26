@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "Game/ItemBase.h"
 
 extern "C" void* fn_801D0F40(void* this_);
@@ -161,7 +162,7 @@ extern "C" void fn_80209D54(u8* this_) {
                 Actor_DrawShadow(*(s32*)(this_ + 4), this_ + 0xc, &rec, 7, lbl_8046A354, id, 0);
             }
             if (*(s32*)(this_ + 4) < 8) {
-                void* res = (*(ItemResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SOB ', lbl_8046A354);
+                void* res = (*(ItemResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('SOB ', lbl_8046A354);
                 fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, res, id, 1.0f, 1.0f, &rec);
             }
         }

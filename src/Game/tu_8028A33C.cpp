@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "JSystem/JGeometry/Vec.h"
 #define Vec ActorVec
 #include "Game/Actor.h"
@@ -63,7 +64,7 @@ extern "C" void fn_8028A39C(Actor* this_) {
     u8* p = (u8*)this_;
     s32 id = *(s32*)(p + 0x23c) + 0x147;
     if (*(s32*)(p + 4) < 8) {
-        SobResMgr* mgr = *(SobResMgr**)(lbl_8053AAF8 + 0xa4);
+        SobResMgr* mgr = *(SobResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE);
         void* res = mgr->vf18('SOB ', lbl_8046C0E8);
         fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), p + 0x24, res, id, 0, lbl_80540490, lbl_80540490);
     }

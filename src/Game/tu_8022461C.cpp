@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "Game/TileCollision.h"
 // TU 0x8022461c-0x80226fc8.
 // Function bodies from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
@@ -18,8 +19,8 @@ static const u16 lbl_8046AB04[13] = {0x270, 0x271, 0x272, 0x27d, 0x27f, 0x2a0, 0
 static const u16 lbl_8046AB20[5] = {0x262, 0x265, 0x267, 0x26a, 0x26d};
 extern char lbl_80529DEC[];
 
-// ---- fn_802265DC.cpp ----
-// fn_802265DC - trivial thin wrapper: tail-calls not-yet-seen fn_802260DC
+// ---- Tile_IsBlockedAt.cpp ----
+// Tile_IsBlockedAt - trivial thin wrapper: tail-calls not-yet-seen fn_802260DC
 // with its arguments unchanged and returns its result. Sibling of
 // fn_801CE800's fn_802265FC (extab_801ce800.s) - both sit in the same
 // 0x80226xxx cluster.
@@ -222,7 +223,7 @@ extern "C" BOOL Tile_IsSwimmable(f32* pos, s32 room) {
     return FALSE;
 }
 
-extern "C" s32 fn_802265DC(f32* pos, s32 room, u8 kind) {
+extern "C" s32 Tile_IsBlockedAt(f32* pos, s32 room, u8 kind) {
     return fn_802260DC(pos, room, kind);
 }
 
@@ -578,7 +579,7 @@ extern "C" BOOL IsFootstepEffectTileAt(f32* pos, s32 room) {
         }
         return FALSE;
     }
-    s32 stageIndex = *(s32*)(lbl_80529DEC + 0x12c) + *(s32*)(lbl_80529DEC + 0x128) * 4;
+    s32 stageIndex = *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x12c)) + *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x128)) * 4;
     if (stageIndex == 4 || stageIndex == 9) {
         for (i = 0; i < 13; i++) {
             if (tile == lbl_8046AAE8[i]) return TRUE;

@@ -2,6 +2,7 @@
 // Only functions that re-verify byte-exact are included; the rest remain asm.
 #include "types.h"
 #include "Game/ItemBase.h"
+#include "Game/RegionalOffsets.h"
 #include "JSystem/JMath/JMath.h"
 #include "JSystem/JGeometry.h"
 #include "JSystem/JKernel/JKRArchive.h"
@@ -524,7 +525,7 @@ extern "C" void fn_801D6554(u8* p) {
     fn_801D1D60(p + 0x270);
     fn_802D7440(GetAreaManager(), 0);
     for (player = 0; player < 4; player++) fn_80304C10(player, lbl_804694C0, 0x6017000, 1, 0);
-    void* archive = *(void**)((char*)lbl_8053AAF8 + 0xa4);
+    void* archive = *(void**)((char*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
     void* schedule = ((JKRArchive*)archive)->getResource('SCH ', lbl_804694C0);
     SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), schedule, 0, 0, 0x7000, 0);
 }
@@ -703,7 +704,7 @@ struct BogfRandom {
         return out.f - lbl_8053F0D8;
     }
 };
-struct BogfGame { u8 pad[0xb4]; BogfRandom rnd; };
+struct BogfGame { u8 pad[GAME_RNG_SEED]; BogfRandom rnd; };
 static inline f32 bogfRand() { return lbl_8053AAF8->rnd.get_ufloat_1(); }
 static inline f32 bogfRandFrom(BogfGame* game, int multiplier) {
     union { f32 f; u32 bits; } random;

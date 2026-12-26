@@ -1,7 +1,6 @@
-#include "types.h"
+#include "Navi/m_Do_hostIO.h"
 
 extern "C" void fn_8017A4F8(void* p);
-extern "C" void fn_800127A0(void* p);
 extern f64 lbl_80300F90;
 
 struct VObj_800D3274 {
@@ -97,13 +96,11 @@ extern "C" void fn_80179CB4(void*, void*, f32, f32);
 extern "C" void fn_80060794(void*, void*, void*, void*);
 extern "C" void fn_8015FDA8(void*, void*);
 extern "C" unsigned char lbl_802C5774[];
-extern char lbl_8029FDB4[];
 extern char lbl_802891D8[];
 extern s32 lbl_802FEC70;
 extern s32 lbl_802FD4E0;
 extern s32 lbl_802FD4E4;
 extern s32 lbl_802FD4EC;
-extern "C" u8 fn_800126C8(void*, void*, void*);
 extern "C" void* fn_8015A90C(u32 size);
 extern "C" void* fn_80178E80(void* self);
 extern "C" void* fn_8011FD10(void);
@@ -118,7 +115,7 @@ extern "C" void fn_800D0910(u8* p) {
     void* obj;
     s32 v;
     if ((s8)tbl[4] < 0) {
-        tbl[4] = fn_800126C8(lbl_8029FDB4 + 4, base + 0x140, tbl);
+        tbl[4] = fn_800126C8(&g_mDoHIO_root.subRoot, base + 0x140, tbl);
     }
     *(s32*)(lbl_802C5774 + 8) += 1;
     v = lbl_802FEC70;
@@ -338,7 +335,7 @@ extern "C" void fn_800D3274(u8* p) {
     if (c >= 0) {
         *(s32*)((u8*)lbl_802C5774 + 8) = *(s32*)((u8*)lbl_802C5774 + 8) - 1;
         if (*(s32*)((u8*)lbl_802C5774 + 8) == 0) {
-            fn_800127A0((u8*)lbl_8029FDB4 + 4);
+            mDoHIO_deleteChild(&g_mDoHIO_root.subRoot, c);
             ((s8*)lbl_802C5774)[4] = -1;
         }
     }

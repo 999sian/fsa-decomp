@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "Game/SinitPoolChain.h"
 #include "JSystem/JGeometry/Vec.h"
@@ -23,7 +24,7 @@ extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5,
 extern "C" void* GetActorPool(void);
 
 static inline f32 rand01(void) {
-    u32* s = (u32*)((u8*)lbl_8053AAF8 + 0xb4);
+    u32* s = (u32*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
     *s = *s * 0x19660du + 0x3c6ef35fu;
     u32 a = (*s >> 9) | 0x3f800000u;
     return *(f32*)&a - 1.0f;

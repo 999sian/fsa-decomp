@@ -1,4 +1,5 @@
 #define GAME_ACTOR_USE_SDK_VEC
+#include "Game/RegionalOffsets.h"
 #include "Game/Actor.h"
 #include "Game/TerrainSpriteActor.h"
 #include "JSystem/JGeometry/Vec.h"
@@ -87,7 +88,7 @@ extern "C" void fn_8031E144(Actor* actor) {
         tu31ERotMtx(shrinkMatrix, lbl_80541A20, shrinkYaw, lbl_80541A20, shrinkScale);
         draw.w18 = shrinkMatrix;
         if ((s32)actor->mRoom < 8) {
-            void* resourceManager = *(void**)((char*)lbl_8053AAF8 + 0xa4);
+            void* resourceManager = *(void**)((char*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
             void* spriteResource = ((FsaResourceManager*)resourceManager)->getResource('SOB ', spriteFile);
             fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &actor->mPos, spriteResource, spriteFrame, lbl_80541A24, lbl_80541A24, &draw);
         }
@@ -214,7 +215,7 @@ extern "C" void fn_8031E640(Actor* actor) {
             sprite->mFrameOffset = sprite->mFrameOffset + 1;
             sprite->mFrameOffset = sprite->mFrameOffset & 3;
             if (sprite->mFrameOffset == 0) {
-                u32* seed = (u32*)((u8*)lbl_8053AAF8 + 0xb4);
+                u32* seed = (u32*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
                 *seed = *seed * 0x19660du + 0x3c6ef35fu;
                 u32 bits = (*seed >> 9) | 0x3f800000u;
                 sprite->mFrameTimer = (s32)(lbl_80541A38 * (*(f32*)&bits - lbl_80541A24)) + 0x3c;
@@ -261,7 +262,7 @@ extern "C" void fn_8031EB28(Actor* p) {
     *(f32*)(c + 0x23c) = lbl_80541A20;
     *(u32*)(c + 0x25c) = 0;
 
-    u32* seed = (u32*)((u8*)lbl_8053AAF8 + 0xb4);
+    u32* seed = (u32*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
     *seed = *seed * 0x19660du + 0x3c6ef35fu;
     u32 bits = (*seed >> 9) | 0x3f800000u;
     *(s32*)(c + 0x24c) = (s32)(lbl_80541A38 * (*(f32*)&bits - one)) + 0x3c;

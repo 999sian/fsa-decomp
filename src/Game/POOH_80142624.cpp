@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "std/math.h"
 #include "JSystem/JGeometry/Vec.h"
@@ -68,7 +69,7 @@ struct PoohRandom {
     }
 };
 struct PoohGame {
-    u8 pad[0xb4];
+    u8 pad[GAME_RNG_SEED];
     PoohRandom rnd;
 };
 struct PoohSinCos {
@@ -135,7 +136,7 @@ extern "C" void fn_80142684(Actor* this_) {
             mtx[7] = 0.0f;
             mtx[11] = 0.0f;
             rec.w18 = mtx;
-            Actor_DrawTexture(this_, (*(PoohResMgr**)((u8*)lbl_8053AAF8+0xa4))->getResource(0x54494d47, lbl_8049F318[idx]), &rec, 7, 0.0f, -8.0f, 0.0f);
+            Actor_DrawTexture(this_, (*(PoohResMgr**)((u8*)lbl_8053AAF8+GAME_UI_ARCHIVE))->getResource(0x54494d47, lbl_8049F318[idx]), &rec, 7, 0.0f, -8.0f, 0.0f);
         } else {
             Actor_DrawSprite(this_, lbl_80465B50, *(s32*)((u8*)this_ + 0x25c) + 0x84, &rec, 7, 1.0f, 1.0f);
         }
@@ -338,9 +339,9 @@ extern "C" void Pooh_Init(Actor* this_) {
     *(f32*)(self + 0x270) = lbl_8053CF40;
     {
         u8* game = (u8*)lbl_8053AAF8;
-        u32 seed = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
-        *(u32*)(game + 0xb4) = seed;
-        u32 bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+        u32 seed = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+        *(u32*)(game + GAME_RNG_SEED) = seed;
+        u32 bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
         f32 random = *(f32*)&bits - lbl_8053CF30;
         *(s32*)(self + 0x23c) = (s32)(lbl_8053CF60 * random) + 60;
     }
@@ -356,17 +357,17 @@ extern "C" void Pooh_Init(Actor* this_) {
     case 2:
         {
         u8* game = (u8*)lbl_8053AAF8;
-        u32 seed = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
-        *(u32*)(game + 0xb4) = seed;
-        u32 bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+        u32 seed = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+        *(u32*)(game + GAME_RNG_SEED) = seed;
+        u32 bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
         f32 random = *(f32*)&bits - lbl_8053CF30;
         *(s32*)(self + 0x248) = (s32)random;
     }
         {
         u8* game = (u8*)lbl_8053AAF8;
-        u32 seed = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
-        *(u32*)(game + 0xb4) = seed;
-        u32 bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+        u32 seed = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+        *(u32*)(game + GAME_RNG_SEED) = seed;
+        u32 bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
         f32 random = *(f32*)&bits - lbl_8053CF30;
         *(s32*)(self + 0x238) = (s32)(lbl_8053CF58 * random) + 150;
     }

@@ -1,6 +1,7 @@
 // BZBR_80144134: .text 0x80144134-0x8014529C (actor BZBR)
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
 #define GAME_ACTOR_USE_SDK_VEC
+#include "Game/RegionalOffsets.h"
 #include "Game/Bzbr.h"
 #include "types.h"
 #include "Game/ItemBase.h"
@@ -42,7 +43,7 @@ struct BzbrRandom {
         return out.f - lbl_8053CFDC;
     }
 };
-struct BzbrGame { u8 pad[0xb4]; BzbrRandom rnd; };
+struct BzbrGame { u8 pad[GAME_RNG_SEED]; BzbrRandom rnd; };
 extern BzbrGame* lbl_8053AAF8;
 extern const f32 lbl_8053CFE0;
 extern const f32 lbl_8053CFE4;
@@ -129,7 +130,7 @@ extern "C" void fn_80144194(BzbrActor* actor) {
         spinDraw.w18 = spinMatrix;
         s32 spriteFrame = lbl_8049F408[actor->mAnimationFrame] + BzbrActor::SPRITE_BASE_FRAME;
         if ((s32)actor->mActor.mRoom < BzbrActor::HANDHELD_ROOM_START) {
-            void* spriteResource = (*(BzbrResMgr**)((u8*)lbl_8053AAF8 + 0xa4))->get(BzbrActor::SPRITE_RESOURCE_TYPE, lbl_80465B80);
+            void* spriteResource = (*(BzbrResMgr**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->get(BzbrActor::SPRITE_RESOURCE_TYPE, lbl_80465B80);
             fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &actor->mActor.mPos, spriteResource, spriteFrame, &spinDraw, 1.0f, 1.0f);
         }
     } else if (actor->mState != BzbrActor::RECOVERING) {

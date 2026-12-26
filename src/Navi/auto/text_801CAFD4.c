@@ -865,7 +865,7 @@ extern "C" void fn_801D2038(s32 chan) {
     }
 }
 
-extern "C" s32 AnmSeqCtrl_IsEndPass(s32 chan, void* buf) {
+extern "C" s32 fn_801D217C(s32 chan, void* buf) {
     u32 cmd;
     u32 err;
 
@@ -1436,13 +1436,14 @@ block_10:
 #pragma peephole reset
 extern "C" void fn_801D9850(void* base, u32 hi, u32 lo);
 extern "C" void fn_801D97E0(s32* fifo, s32 readPtr, s32 writePtr);
-extern "C" void GXInitFifoBase(s32* fifo, s32 base, s32 size) {
-    fifo[0] = base;
-    fifo[1] = base + size - 4;
+extern "C" void GXInitFifoBase(GXFifoObj* obj, void* base, u32 size) {
+    s32* fifo = (s32*)obj;
+    fifo[0] = (s32)base;
+    fifo[1] = (s32)base + size - 4;
     fifo[2] = size;
     fifo[7] = 0;
     fn_801D9850(fifo, size - 0x4000, (size >> 1) & ~0x1F);
-    fn_801D97E0(fifo, base, base);
+    fn_801D97E0(fifo, (s32)base, (s32)base);
 }
 
 extern "C" void fn_801D97E0(s32* fifo, s32 readPtr, s32 writePtr) {

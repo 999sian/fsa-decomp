@@ -2,7 +2,17 @@
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
 #include "Game/SinitPoolChain.h"
+#include "Game/RegionalOffsets.h"
 #include "JSystem/JGeometry/Box.h"
+
+enum {
+#if defined(VERSION_G4SP01)
+    SPFR_ANIM = 0x2bc,
+#else
+    SPFR_ANIM = 0x250,
+#endif
+    SPFR_EMITTER = SPFR_ANIM + 0x38
+};
 
 extern "C" void fn_8010DF58(void);
 extern "C" void* GetDemoState(void);
@@ -95,7 +105,7 @@ static inline s32 spfrTrySpawn(char* p, JGeometry::TBox2f& box2, JGeometry::TVec
 }
 
 static inline f32 spfrRand01() {
-    u32* s = (u32*)(lbl_8053AAF8 + 0xb4);
+    u32* s = (u32*)(lbl_8053AAF8 + GAME_RNG_SEED);
     *s = *s * 0x19660du + 0x3c6ef35fu;
     u32 a = (*s >> 9) | 0x3f800000u;
     return *(f32*)&a - lbl_8053CD00;
@@ -354,7 +364,7 @@ extern "C" void Spfr_SetState(char* p, s32 state) {
         break;
     case 5: {
         tmp5 = *(JGeometry::TVec3<f32>*)(p + 0xc);
-        *(s32*)(p + 0x288) = SpawnParticleEffect(*(void**)(p + 4), &tmp5, 0x184, 0, -1, 0, 0, 1, lbl_8053CD00);
+        *(s32*)(p + SPFR_EMITTER) = SpawnParticleEffect(*(void**)(p + 4), &tmp5, 0x184, 0, -1, 0, 0, 1, lbl_8053CD00);
         *(u8*)(p + 0x11d) = 1;
         Actor_PlaySound(p, 0x40090, 0);
         break;
@@ -392,8 +402,8 @@ extern "C" void Spfr_SetState(char* p, s32 state) {
         break;
     }
     case 10:
-        AnmSeqCtrl_SetSeq(p + 0x250, 1, 0, 0);
-        fn_801D1F14(p + 0x250, lbl_8053CCF0);
+        AnmSeqCtrl_SetSeq(p + SPFR_ANIM, 1, 0, 0);
+        fn_801D1F14(p + SPFR_ANIM, lbl_8053CCF0);
         Actor_PlaySound(p, 0x400ef, 0);
         break;
     case 12: {
@@ -403,8 +413,8 @@ extern "C" void Spfr_SetState(char* p, s32 state) {
         break;
     }
     case 13:
-        AnmSeqCtrl_SetSeq(p + 0x250, 0, 2, 0);
-        fn_801D1F14(p + 0x250, lbl_8053CCF0);
+        AnmSeqCtrl_SetSeq(p + SPFR_ANIM, 0, 2, 0);
+        fn_801D1F14(p + SPFR_ANIM, lbl_8053CCF0);
         fn_80119998(getInstance__10ScreenFadeFv(), 0x3c, 0, 2, 0, 0, 0, 0);
         fn_80138B7C(lbl_8053AAF8);
         fn_8037AE00(lbl_8053AD70);
@@ -450,8 +460,8 @@ extern "C" void Spfr_SetState(char* p, s32 state) {
         break;
     }
     case 16:
-        AnmSeqCtrl_SetSeq(p + 0x250, 1, 0, 0);
-        fn_801D1F14(p + 0x250, lbl_8053CCF0);
+        AnmSeqCtrl_SetSeq(p + SPFR_ANIM, 1, 0, 0);
+        fn_801D1F14(p + SPFR_ANIM, lbl_8053CCF0);
         Actor_PlaySound(p, 0x400ef, 0);
         break;
     case 17: {
@@ -460,12 +470,12 @@ extern "C" void Spfr_SetState(char* p, s32 state) {
         break;
     }
     case 18:
-        AnmSeqCtrl_SetSeq(p + 0x250, 0, 2, 0);
-        fn_801D1F14(p + 0x250, lbl_8053CCF0);
+        AnmSeqCtrl_SetSeq(p + SPFR_ANIM, 0, 2, 0);
+        fn_801D1F14(p + SPFR_ANIM, lbl_8053CCF0);
         break;
     case 19:
-        AnmSeqCtrl_SetSeq(p + 0x250, 0, 2, 0);
-        fn_801D1F14(p + 0x250, lbl_8053CCF0);
+        AnmSeqCtrl_SetSeq(p + SPFR_ANIM, 0, 2, 0);
+        fn_801D1F14(p + SPFR_ANIM, lbl_8053CCF0);
     case 20: {
         fn_8022FE80(0, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
         Talk_GetRequestingPlayer(*(void**)(p + 0x198));
@@ -478,7 +488,7 @@ extern "C" void Spfr_SetState(char* p, s32 state) {
         break;
     }
     case 21:
-        obj = *(char**)(p + 0x288);
+        obj = *(char**)(p + SPFR_EMITTER);
         if (obj != 0) {
             *(u32*)(obj + 0xf4) = *(u32*)(obj + 0xf4) | 1;
             *(s32*)(obj + 0x24) = 1;
@@ -598,7 +608,7 @@ extern "C" void Spfr_UpdateDemoCues(char* actor)
 extern "C" void fn_80132E18(void* param_1) {
     fn_8010DF58();
     SPFR_DrawParam param;
-    Actor_DrawSobSprite(param_1, lbl_80465270, *(s32*)((char*)param_1 + 0x260) + 0x2fb, &param, 0x407, 0, 0, lbl_8053CD00, lbl_8053CD00);
+    Actor_DrawSobSprite(param_1, lbl_80465270, *(s32*)((char*)param_1 + SPFR_ANIM + 0x10) + 0x2fb, &param, 0x407, 0, 0, lbl_8053CD00, lbl_8053CD00);
 }
 
 // Updates the SPFR event, including its player prompts, actor spawns, and attached effects.
@@ -643,7 +653,7 @@ extern "C" void fn_80132F60(char* event) {
         *(s32*)(event + 0x244) += 1;
         if (*(s32*)(event + 0x244) >= 0x28) {
             effectPosition = *(JGeometry::TVec3f*)(event + 0xc);
-            *(s32*)(event + 0x288) = SpawnParticleEffect(*(void**)(event + 4), &effectPosition, 0x184, 0, -1, 0, 0, 1, lbl_8053CD00);
+            *(s32*)(event + SPFR_EMITTER) = SpawnParticleEffect(*(void**)(event + 4), &effectPosition, 0x184, 0, -1, 0, 0, 1, lbl_8053CD00);
             *(u8*)(event + 0x11d) = 1;
             Actor_PlaySound(event, 0x40090, 0);
             Spfr_SetState(event, 2);
@@ -700,14 +710,14 @@ extern "C" void fn_80132F60(char* event) {
             rngMultiplier = 0x19660d;
             {
                 rngOwner = lbl_8053AAF8;
-                *(u32*)(rngOwner + 0xb4) = *(u32*)(rngOwner + 0xb4) * rngMultiplier + 0x3c6ef35f;
-                u32 bits = (*(u32*)(rngOwner + 0xb4) >> 9) | 0x3f800000;
+                *(u32*)(rngOwner + GAME_RNG_SEED) = *(u32*)(rngOwner + GAME_RNG_SEED) * rngMultiplier + 0x3c6ef35f;
+                u32 bits = (*(u32*)(rngOwner + GAME_RNG_SEED) >> 9) | 0x3f800000;
                 spawnPosition.x += (*(f32*)&bits - unitFloat) * spawnWidth;
             }
             {
                 rngOwner = lbl_8053AAF8;
-                *(u32*)(rngOwner + 0xb4) = *(u32*)(rngOwner + 0xb4) * rngMultiplier + 0x3c6ef35f;
-                u32 bits = (*(u32*)(rngOwner + 0xb4) >> 9) | 0x3f800000;
+                *(u32*)(rngOwner + GAME_RNG_SEED) = *(u32*)(rngOwner + GAME_RNG_SEED) * rngMultiplier + 0x3c6ef35f;
+                u32 bits = (*(u32*)(rngOwner + GAME_RNG_SEED) >> 9) | 0x3f800000;
                 spawnPosition.y += (*(f32*)&bits - unitFloat) * spawnHeight;
             }
             Actor_CreateByID(GetActorPool(), 0x534c5231, *(u32*)(event + 4), (f32*)&spawnPosition, 0x102, -1, -1);
@@ -743,11 +753,11 @@ extern "C" void fn_80132F60(char* event) {
     case 26:
         break;
     }
-    UpdateEmitterPosition(*(void**)(event + 0x288), event + 0xc, 0, -1, 1);
+    UpdateEmitterPosition(*(void**)(event + SPFR_EMITTER), event + 0xc, 0, -1, 1);
     if (*(u8*)(event + 0x230) != 0) {
         fn_80239914(&worldBounds, *(u32*)(event + 4), *(u32*)(event + 0x198));
     }
-    fn_801D1C18(event + 0x250);
+    fn_801D1C18(event + SPFR_ANIM);
     if (*(u8*)(event + 0x11d) != 0) {
         fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), event + 0xc);
     }
@@ -781,16 +791,16 @@ extern "C" void fn_801334CC(char* p) {
     *(f32*)(p + 0x84) = *(f32*)(p + 0x64);
     *(f32*)(p + 0x88) = *(f32*)(p + 0x68);
     *(f32*)(p + 0x8c) = *(f32*)(p + 0x6c);
-    fn_801D2608(p + 0x250, lbl_8049EB80, 3);
-    AnmSeqCtrl_SetSeq(p + 0x250, 0, 2, 0);
-    fn_801D1F14(p + 0x250, lbl_8053CCF0);
+    fn_801D2608(p + SPFR_ANIM, lbl_8049EB80, 3);
+    AnmSeqCtrl_SetSeq(p + SPFR_ANIM, 0, 2, 0);
+    fn_801D1F14(p + SPFR_ANIM, lbl_8053CCF0);
     *(f32*)(p + 0x14) = lbl_8053CD08;
     *(u8*)(p + 0x11d) = 0;
     if (*(s32*)(p + 0x238) == 1) {
         if ((u8)((Actor*)p)->v11()) {
             *(u8*)(p + 0x11d) = 1;
             pos = *(JGeometry::TVec3<f32>*)(p + 0xc);
-            *(s32*)(p + 0x288) = SpawnParticleEffect(*(void**)(p + 0x4), &pos, 0x184, 0, -1, 0, 0, 1, lbl_8053CD00);
+            *(s32*)(p + SPFR_EMITTER) = SpawnParticleEffect(*(void**)(p + 0x4), &pos, 0x184, 0, -1, 0, 0, 1, lbl_8053CD00);
             Spfr_SetState(p, 2);
         }
     }
@@ -799,10 +809,10 @@ extern "C" void fn_801334CC(char* p) {
 extern "C" void* fn_80133624(char* p, s16 flag) {
     if (p != 0) {
         *(void**)p = lbl_8049EB8C;
-        ReleaseEmitter(*(void**)(p + 0x288));
-        *(void**)(p + 0x288) = 0;
-        if (p + 0x250 != 0 && p + 0x274 != 0) {
-            *(void**)(p + 0x274) = lbl_8049CC34;
+        ReleaseEmitter(*(void**)(p + SPFR_EMITTER));
+        *(void**)(p + SPFR_EMITTER) = 0;
+        if (p + SPFR_ANIM != 0 && p + SPFR_ANIM + 0x24 != 0) {
+            *(void**)(p + SPFR_ANIM + 0x24) = lbl_8049CC34;
         }
         __dt__13Base_8010E074Fv(p, 0);
         if (flag > 0) {
@@ -823,8 +833,8 @@ extern "C" void* fn_801336B4(char* p) {
     *(s32*)(p + 0x244) = 0;
     *(s32*)(p + 0x248) = 0;
     *(s32*)(p + 0x24c) = 0;
-    fn_801D267C(p + 0x250);
-    *(void**)(p + 0x288) = 0;
+    fn_801D267C(p + SPFR_ANIM);
+    *(void**)(p + SPFR_EMITTER) = 0;
     return p;
 }
 

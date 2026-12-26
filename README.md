@@ -15,29 +15,29 @@ The US, Japanese and European builds share one source tree. A change can improve
 
 | Release | Code | Functions | Bytes left | Functions left | Build | Snapshot |
 | --- | ---: | ---: | ---: | ---: | --- | --- |
-| [USA (Rev 0)](docs/versions/G4SE01.md) | **74.66%** | 94.53% | 1,125,588 | 632 | Unverified | 2026-12-15 |
-| [Japan](docs/versions/G4SJ01.md) | **≥53.71%** | ≥77.45% | ≤2,057,376 | ≤2,607 | Partial | 2026-12-15 |
-| [Europe](docs/versions/G4SP01.md) | **≥45.78%** | ≥77.53% | ≤2,467,096 | ≤2,603 | Partial | 2026-12-15 |
-| [Navi Trackers (Japan)](docs/versions/G4SJ01_NT.md) | **15.47%** | 51.45% | 1,705,912 | 3,943 | Unverified | 2026-10-30 |
+| [USA (Rev 0)](docs/versions/G4SE01.md) | **86.23%** | 97.87% | 611,868 | 246 | Verified | 2026-12-26 |
+| [Japan](docs/versions/G4SJ01.md) | **80.88%** | 96.12% | 849,668 | 449 | Verified | 2026-12-26 |
+| [Europe](docs/versions/G4SP01.md) | **80.07%** | 95.66% | 906,852 | 503 | Verified | 2026-12-26 |
+| [Navi Trackers (Japan)](docs/versions/G4SJ01_NT.md) | **15.82%** | 51.93% | 1,698,824 | 3,904 | Verified | 2026-12-26 |
 
 ≥ marks a lower bound and ≤ an upper bound. Partial comparisons include unmeasured functions in the totals. Unverified means the snapshot has no recorded build verification.
 <!-- TARGETS_END -->
 
-Code progress counts matched bytes, so matching a large function contributes more than matching a small one. The figures come from local reports for the regional builds and the [published Navi Trackers results](https://github.com/999sian/fsa-decomp/commit/5466fea06c5f05ea49c8d055987622d57159a6e9).
+Code progress counts matched bytes, so matching a large function contributes more than matching a small one. Each target is measured against its own executable with objdiff. A verified retail checksum can include original objects for unfinished code.
 
 ### USA breakdown (`G4SE01`)
 
-Category snapshot from December 15, 2026.
+Category snapshot from December 26, 2026.
 
 <!-- PROGRESS_START -->
 | Category | Matched Code | Matched Functions | Linked Files | Progress |
 | :--- | :--- | :--- | :--- | :--- |
-| **Overall** | **74.66%** (3,316,444 / 4,442,032 B) | **94.53%** (10,926 / 11,558 fns) | **455 / 1007** | `███████████░░░░` |
-| **Game Code** | **69.10%** (2,467,244 / 3,570,768 B) | **91.32%** (6,186 / 6,774 fns) | **105 / 610** | `██████████░░░░░` |
-| **SDK Code** | **99.94%** (237,244 / 237,392 B) | **99.91%** (1,065 / 1,066 fns) | **174 / 179** | `███████████████` |
-| **JSystem Code** | **96.54%** (611,956 / 633,868 B) | **98.87%** (3,675 / 3,717 fns) | **176 / 218** | `██████████████░` |
+| **Overall** | **86.23%** (3,830,164 / 4,442,032 B) | **97.87%** (11,312 / 11,558 fns) | **455 / 970** | `█████████████░░` |
+| **Game Code** | **83.09%** (2,966,840 / 3,570,768 B) | **96.65%** (6,547 / 6,774 fns) | **105 / 575** | `████████████░░░` |
+| **SDK Code** | **99.94%** (237,244 / 237,392 B) | **99.91%** (1,065 / 1,066 fns) | **174 / 178** | `███████████████` |
+| **JSystem Code** | **98.77%** (626,080 / 633,868 B) | **99.54%** (3,700 / 3,717 fns) | **176 / 217** | `███████████████` |
 
-*Fuzzy code matching stands at **98.19%** (includes near-matches).*
+*Fuzzy code matching stands at **99.69%** (includes near-matches).*
 <!-- PROGRESS_END -->
 
 ## Target Releases

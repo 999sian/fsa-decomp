@@ -26,7 +26,7 @@ extern "C" void* fn_8015EABC(void* param_1, s16 param_2) {
     return param_1;
 }
 
-extern "C" void* fn_8015EB10(u8* param_1, u32 param_2, u32 param_3) {
+extern "C" void* JKRAramHeap_construct(u8* param_1, u32 param_2, u32 param_3) {
     fn_8015D050(param_1);
     *(void**)param_1 = lbl_80297A94;
     fn_801BE368(param_1 + 0x18);

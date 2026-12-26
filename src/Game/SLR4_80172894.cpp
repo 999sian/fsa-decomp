@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "Game/SinitPoolChain.h"
 #define GAME_ACTOR_USE_SDK_VEC
@@ -131,7 +132,7 @@ extern const f32 lbl_8053DAC0;
 extern char lbl_80466808[];
 extern "C" void Slr4_DrawScaled(void* this_);
 extern "C" void Actor_DrawSobSprite(void* this_, char* name, s32 id, DrawRec* rec, s32 a, s32 b, s32 c, f32 s0, f32 s1);
-extern "C" void fn_801EF574(void* a, void* b, f32* v, DrawRec* rec);
+extern "C" void Actor_DrawSpriteShadow(void* a, void* b, f32* v, DrawRec* rec);
 extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 struct PukuResMgr {
     virtual void v0();
@@ -141,7 +142,7 @@ struct PukuResMgr {
     virtual void* get(u32 type, const char* name);
 };
 struct PukuGameRes {
-    u8 pad[0xa4];
+    u8 pad[GAME_UI_ARCHIVE];
     PukuResMgr* res;
 };
 extern "C" void fn_802F86CC(void* layer, void* pos, void* res, s32 id, f32 sx, f32 sy, DrawRec* rec);
@@ -204,7 +205,7 @@ extern "C" void Slr4_Draw(void* this_) {
                     pos.x += view.a;
                     pos.y += view.b;
                 if ((s32)(*(u32*)(self + 0x90) & 0xff) != 6) {
-                    fn_801EF574(lbl_80466808, (void*)(*(s32*)(self + 0x280) + 0x226), (f32*)&pos, &rec);
+                    Actor_DrawSpriteShadow(lbl_80466808, (void*)(*(s32*)(self + 0x280) + 0x226), (f32*)&pos, &rec);
                 }
                 Actor_SyncSpriteToGba(*(void**)(self + 0x198), *(s32*)(self + 0x4), self + 0xc, *(s32*)(self + 0x280) + 0x318, (bool)useMtx, 2, -1, 0, 0, 0);
             } else {
@@ -272,8 +273,8 @@ extern const f32 lbl_8053DAC4,lbl_8053DAD4,lbl_8053DAD8,lbl_8053DADC,lbl_8053DAE
 extern s32 lbl_804A0920[];
 static inline f32 slr4Random() {
     char* rng=(char*)lbl_8053AAF8;
-    *(u32*)(rng+0xb4)=*(u32*)(rng+0xb4)*0x19660d+0x3c6ef35f;
-    u32 bits=(*(u32*)(rng+0xb4)>>9)|0x3f800000;
+    *(u32*)(rng+GAME_RNG_SEED)=*(u32*)(rng+GAME_RNG_SEED)*0x19660d+0x3c6ef35f;
+    u32 bits=(*(u32*)(rng+GAME_RNG_SEED)>>9)|0x3f800000;
     return *(f32*)&bits-1.0f;
 }
 
@@ -910,8 +911,8 @@ extern "C" void fn_80174B44(void* this_) {
     actor->mAnimDone = 0;
     // Face a random direction.
     rng = (char*)lbl_8053AAF8;
-    *(u32*)(rng + 0xb4) = *(u32*)(rng + 0xb4) * 0x19660d + 0x3c6ef35f;
-    bits = (*(u32*)(rng + 0xb4) >> 9) | 0x3f800000;
+    *(u32*)(rng + GAME_RNG_SEED) = *(u32*)(rng + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+    bits = (*(u32*)(rng + GAME_RNG_SEED) >> 9) | 0x3f800000;
     actor->field_98 = (s32)(lbl_8053DB30 * (*(f32*)&bits - lbl_8053DAC0)) & 3;
     actor->mStartPos.x = actor->mPos.x;
     actor->mStartPos.y = actor->mPos.y;
@@ -1016,89 +1017,94 @@ extern "C" void fn_80174B44(void* this_) {
 }
 
 #pragma opt_common_subs on
+// Keeps this SLR4's linked 'SLR4' part (handle at +0x238) alive and in step with it: spawns it when it is
+// gone, otherwise sets its display mode (+0x94) from our state and copies our position and direction to it.
 extern "C" void fn_80175024(void* this_) {
-    char* p = (char*)this_;
-    void* obj;
-    s32 a;
-    s32 id;
-    if ((s32)(*(u32*)(p + 0x90) & 0xff) != 6) {
-        id = *(s32*)(p + 0x238);
-        if (id >= 0) {
-            obj = slr4FindActor(id);
-            if (obj == 0) {
-                a = 7;
-                s32 currentRoom = *(s32*)(p + 0x4);
-                id = currentRoom;
+    char* self = (char*)this_;
+    void* part;
+    s32 spawnKind;
+    s32 handle;
+    if ((s32)(*(u32*)(self + 0x90) & 0xff) != 6) {
+        handle = *(s32*)(self + 0x238);
+        if (handle >= 0) {
+            part = slr4FindActor(handle);
+            if (part == 0) {
+                // respawn the part: kind 7 on a TV room, kind 8 (room 0) for a GBA room
+                spawnKind = 7;
+                s32 currentRoom = *(s32*)(self + 0x4);
+                handle = currentRoom;
                 if (currentRoom >= 8) {
-                    a = 8;
-                    id = 0;
+                    spawnKind = 8;
+                    handle = 0;
                 }
-                *(s32*)(p + 0x238) = Actor_CreateByID(GetActorPool(), 0x534c5234, id, p + 0xc, a, -1, -1);
-                id = *(s32*)(p + 0x238);
-                if (id >= 0) {
-                    obj = slr4FindActor(id);
-                    if (obj != 0) {
-                        *(s32*)((char*)obj + 0x114) = *(s32*)(p + 0x114);
-                        *(s32*)((char*)obj + 0x238) = *(s32*)(p + 0x198);
-                        *(s32*)((char*)obj + 0x23c) = *(s32*)(p + 0x23c);
+                *(s32*)(self + 0x238) = Actor_CreateByID(GetActorPool(), 0x534c5234 /* 'SLR4' */, handle, self + 0xc, spawnKind, -1, -1);
+                handle = *(s32*)(self + 0x238);
+                if (handle >= 0) {
+                    part = slr4FindActor(handle);
+                    if (part != 0) {
+                        *(s32*)((char*)part + 0x114) = *(s32*)(self + 0x114);
+                        *(s32*)((char*)part + 0x238) = *(s32*)(self + 0x198);
+                        *(s32*)((char*)part + 0x23c) = *(s32*)(self + 0x23c);
                     }
                 }
             } else {
-                switch (*(s32*)(p + 0x29c)) {
+                switch (*(s32*)(self + 0x29c)) {
                 case 2:
-                    if (*(s32*)(p + 0x264) >= 4) {
-                        if (*(f32*)(p + 0x3c) < lbl_8053DB48 && *(f32*)(p + 0x40) < lbl_8053DB48) {
-                            *(s16*)((char*)obj + 0x94) = 0;
-                            if (*(s32*)(p + 0x4) >= 8 && *(s32*)(p + 0x23c) == 1) {
-                                s32 dir = *(s32*)(p + 0x98);
-                                ((JGeometry::TBox2f*)(p + 0x60))->set(lbl_804A0A58[dir].a, lbl_804A0A58[dir].b, lbl_804A0A58[dir].c, lbl_804A0A58[dir].d);
+                    if (*(s32*)(self + 0x264) >= 4) {
+                        if (*(f32*)(self + 0x3c) < lbl_8053DB48 && *(f32*)(self + 0x40) < lbl_8053DB48) {
+                            // settled: hit players with our own hit type
+                            *(s16*)((char*)part + 0x94) = 0;
+                            if (*(s32*)(self + 0x4) >= 8 && *(s32*)(self + 0x23c) == 1) {
+                                s32 dir = *(s32*)(self + 0x98);
+                                ((JGeometry::TBox2f*)(self + 0x60))->set(lbl_804A0A58[dir].a, lbl_804A0A58[dir].b, lbl_804A0A58[dir].c, lbl_804A0A58[dir].d);
                             }
-                            fn_801F2B7C(p, -100, -1, 1);
+                            fn_801F2B7C(self, -100, -1, 1);
                         } else {
-                            fn_801F2B7C(p, 4, -1, 3);
-                            *(s16*)((char*)obj + 0x94) = 2;
+                            fn_801F2B7C(self, 4, -1, 3);
+                            *(s16*)((char*)part + 0x94) = 2;
                         }
                     } else {
-                        *(s16*)((char*)obj + 0x94) = 1;
+                        *(s16*)((char*)part + 0x94) = 1;
                     }
                 case 0:
                 case 1:
                 case 3:
-                    if (*(s32*)(p + 0x29c) != 2) {
-                        *(s16*)((char*)obj + 0x94) = 0;
+                    if (*(s32*)(self + 0x29c) != 2) {
+                        *(s16*)((char*)part + 0x94) = 0;
                     }
-                    if (*(s32*)(p + 0x29c) == 3) {
-                        *(s16*)((char*)obj + 0x94) = 1;
+                    if (*(s32*)(self + 0x29c) == 3) {
+                        *(s16*)((char*)part + 0x94) = 1;
                     }
                     {
-                        JGeometry::TVec3f v;
-                        if (*(u32*)((char*)obj + 0x90) == 7) {
-                            v.x = *(f32*)(p + 0xc);
-                            v.y = *(f32*)(p + 0x10);
-                            v.z = *(f32*)(p + 0x14);
+                        // follow our position, shifted by the screen scroll unless the part is kind 7
+                        JGeometry::TVec3f pos;
+                        if (*(u32*)((char*)part + 0x90) == 7) {
+                            pos.x = *(f32*)(self + 0xc);
+                            pos.y = *(f32*)(self + 0x10);
+                            pos.z = *(f32*)(self + 0x14);
                         } else {
-                            id = *(s32*)((char*)obj + 0x4);
-                            char* base = (char*)GetAreaManager();
-                            Box4* src;
-                            if (id < 8) {
-                                src = (Box4*)(base + 0xcc);
+                            handle = *(s32*)((char*)part + 0x4);
+                            char* area = (char*)GetAreaManager();
+                            Box4* scroll;
+                            if (handle < 8) {
+                                scroll = (Box4*)(area + 0xcc);
                             } else {
-                                src = (Box4*)(base + 0xdc);
+                                scroll = (Box4*)(area + 0xdc);
                             }
-                            Box4 box = *src;
-                            v.x = *(f32*)(p + 0xc);
-                            v.y = *(f32*)(p + 0x10);
-                            v.z = *(f32*)(p + 0x14);
-                            v.x += box.a;
-                            v.y += box.b;
+                            Box4 offset = *scroll;
+                            pos.x = *(f32*)(self + 0xc);
+                            pos.y = *(f32*)(self + 0x10);
+                            pos.z = *(f32*)(self + 0x14);
+                            pos.x += offset.a;
+                            pos.y += offset.b;
                         }
-                        *(JGeometry::TVec3f*)((char*)obj + 0xc) = v;
+                        *(JGeometry::TVec3f*)((char*)part + 0xc) = pos;
                     }
-                    *(u32*)((char*)obj + 0x98) = *(u32*)(p + 0x98);
+                    *(u32*)((char*)part + 0x98) = *(u32*)(self + 0x98);
                     break;
                 }
-                if (*(u32*)((char*)obj + 0x90) == 8) {
-                    *(s32*)((char*)obj + 0x280) = *(s32*)(p + 0x280);
+                if (*(u32*)((char*)part + 0x90) == 8) {
+                    *(s32*)((char*)part + 0x280) = *(s32*)(self + 0x280);
                 }
             }
         }
@@ -1111,7 +1117,7 @@ extern "C" void fn_801752D8(void* this_) {
     s32 i;
     s32 cnt;
     char* p = (char*)this_;
-    if (*(s32*)(p + 0x4) >= 8 && *(s32*)(p + 0x23c) == 1 && *(s32*)(lbl_80529DEC + 0x118) == 6) {
+    if (*(s32*)(p + 0x4) >= 8 && *(s32*)(p + 0x23c) == 1 && *(s32*)(lbl_80529DEC + SHARED_STAGE) == 6) {
         i = 0;
         cnt = 0;
         for (; i < 4; i++) {

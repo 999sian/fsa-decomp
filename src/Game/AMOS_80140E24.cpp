@@ -21,6 +21,21 @@ extern "C" f32 lbl_8053CEA0;
 extern "C" f32 lbl_8053CEA4;
 extern "C" u8 lbl_80465AC8[];
 extern "C" u8 lbl_80465ADC[];
+static inline void amosIdentityMtx(f32 m[3][4], f32 one) {
+    m[0][0] = one;
+    m[0][1] = 0.0f;
+    m[0][2] = 0.0f;
+    m[1][0] = 0.0f;
+    m[1][1] = one;
+    m[1][2] = 0.0f;
+    m[2][0] = 0.0f;
+    m[2][1] = 0.0f;
+    m[2][2] = one;
+}
+static inline void amosSetMode(s32& p5, s32& p6) {
+    p6 = 1;
+    p5 = 3;
+}
 extern "C" void fn_80140E84(void* this_) {
     DrawRec r;
     f32 m[3][4];
@@ -31,11 +46,12 @@ extern "C" void fn_80140E84(void* this_) {
     m[1][3] = lbl_8053CEA0;
     m[2][3] = lbl_8053CEA0;
     r.b20 = 0;
-    if (*(s32*)((u8*)this_ + 0x31c) != 0) {
+    s32 flag = *(s32*)((u8*)this_ + 0x31c);
+    if (flag != 0) {
         p6 = 1;
         p5 = 3;
     }
-    if (p6) {
+    if (flag != 0) {
         m[0][0] = one;
         m[0][1] = 0.0f;
         m[0][2] = 0.0f;
@@ -86,7 +102,7 @@ extern "C" s32 Player_GetFacingByIndex(s32);
 extern "C" void fn_801EE8F4(void*, void*, s32, s32);
 extern "C" u8* fn_8020D58C();
 extern "C" void fn_8020D7D0(void*, s32);
-extern "C" u8 fn_802265DC(void*, s32, s32);
+extern "C" u8 Tile_IsBlockedAt(void*, s32, s32);
 extern "C" u16 getMapTileId(void*, s32);
 extern "C" void* GetActorPool();
 extern "C" s32 fn_801F7818(void*, u32, s32, void*, s32);
@@ -288,7 +304,7 @@ b.set(*(JGeometry::TBox2f*)(this_+0x60));
             f32 half = 0.5f;
             center.set(half*(box.i.x-box.f.x)+box.f.x,
                        half*(box.i.y-box.f.y)+box.f.y);
-            if (fn_802265DC(this_+0xc, (*(s32*)(this_+0x4)), 0) == 1 || getMapTileId(this_+0xc, (*(s32*)(this_+0x4))) == 0x8f) {
+            if (Tile_IsBlockedAt(this_+0xc, (*(s32*)(this_+0x4)), 0) == 1 || getMapTileId(this_+0xc, (*(s32*)(this_+0x4))) == 0x8f) {
                 (*(JGeometry::TVec3f*)(this_+0x3c)).zero();
             } else if ((*(f32*)(this_+0x3c)) != lbl_8053CEA0 || (*(f32*)(this_+0x40)) != lbl_8053CEA0) {
                 u8* actors[1024];

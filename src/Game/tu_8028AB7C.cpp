@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JGeometry/Box.h"
 
@@ -495,12 +496,16 @@ extern "C" void fn_8028BA5C(u8* this_) {
     *(s32*)(this_ + 0x244) = (this_[0x234] == 1) ? 0x6e : 0;
 }
 
+// Platform init: sets a 16x16 hit box (-8..8), clears the state, and works out the home position
+// (+0x268) from the spawn tile or, when none is given, from the actor's position relative to its room.
+// The spawn parameter also picks the activation mode (+0x24c) and the player count it waits for
+// (+0x25c; 6 picks a random count of the active players).
 extern "C" void fn_8028BB14(u8* this_) {
-    f32 f31, f30, f2, f3;
-    u32 spawn, a, b, seed;
-    s32 n, cnt, v;
-    u8* tbl;
-    f32* pt;
+    f32 originX, originY, roomX, roomY;
+    u32 param, tileX, tileY, bits;
+    s32 room, playerCount, roomBits;
+    u8* area;
+    f32* offset;
 
     *(f32*)(this_ + 0x60) = lbl_805404F0;
     *(f32*)(this_ + 0x64) = lbl_805404F0;
@@ -517,42 +522,44 @@ extern "C" void fn_8028BB14(u8* this_) {
     *(s32*)(this_ + 0x274) = 0;
     *(s32*)(this_ + 0x278) = 0;
 
-    v = (*(u32*)(this_ + 0x90) >> 24) & 7;
-    n = v + 7;
-    if (v == 0) {
-        n = v;
+    // The room the spawn tile refers to (0, or 8-14 for a GBA room).
+    roomBits = (*(u32*)(this_ + 0x90) >> 24) & 7;
+    room = roomBits + 7;
+    if (roomBits == 0) {
+        room = roomBits;
     }
-    tbl = GetAreaManager();
-    pt = (f32*)((n < 8) ? tbl + 0xcc : tbl + 0xdc);
-    f31 = pt[0];
-    f30 = pt[1];
+    area = GetAreaManager();
+    offset = (f32*)((room < 8) ? area + 0xcc : area + 0xdc);
+    originX = offset[0];
+    originY = offset[1];
 
-    v = (*(u32*)(this_ + 0x90) >> 24) & 7;
-    n = v + 7;
-    if (v == 0) {
-        n = v;
+    roomBits = (*(u32*)(this_ + 0x90) >> 24) & 7;
+    room = roomBits + 7;
+    if (roomBits == 0) {
+        room = roomBits;
     }
-    if (n != 0) {
-        n = *(s32*)(this_ + 4);
-        tbl = GetAreaManager();
-        pt = (f32*)((n < 8) ? tbl + 0xcc : tbl + 0xdc);
-        f2 = pt[0];
-        f3 = pt[1];
+    if (room != 0) {
+        room = *(s32*)(this_ + 4);
+        area = GetAreaManager();
+        offset = (f32*)((room < 8) ? area + 0xcc : area + 0xdc);
+        roomX = offset[0];
+        roomY = offset[1];
     } else {
-        f3 = lbl_805404C0;
-        f2 = f3;
+        roomY = lbl_805404C0;
+        roomX = roomY;
     }
 
-    spawn = *(u32*)(this_ + 0x90);
-    a = (spawn >> 13) & 0x1F8;
-    if (a == 0 && ((spawn >> 5) & 0x1F8) == 0) {
-        *(f32*)(this_ + 0x268) = f31 + (*(f32*)(this_ + 0xc) - f2);
-        *(f32*)(this_ + 0x26c) = f30 + (*(f32*)(this_ + 0x10) - f3);
+    param = *(u32*)(this_ + 0x90);
+    tileX = (param >> 13) & 0x1F8;
+    if (tileX == 0 && ((param >> 5) & 0x1F8) == 0) {
+        *(f32*)(this_ + 0x268) = originX + (*(f32*)(this_ + 0xc) - roomX);
+        *(f32*)(this_ + 0x26c) = originY + (*(f32*)(this_ + 0x10) - roomY);
         *(f32*)(this_ + 0x270) = lbl_805404C0;
     } else {
-        b = (spawn >> 5) & 0x1F8;
-        *(f32*)(this_ + 0x268) = lbl_805404D8 + ((f32)a + f31);
-        *(f32*)(this_ + 0x26c) = lbl_805404D8 + ((f32)b + f30);
+        // Centre of the spawn tile (8 pixels per tile).
+        tileY = (param >> 5) & 0x1F8;
+        *(f32*)(this_ + 0x268) = lbl_805404D8 + ((f32)tileX + originX);
+        *(f32*)(this_ + 0x26c) = lbl_805404D8 + ((f32)tileY + originY);
         *(f32*)(this_ + 0x270) = lbl_805404C0;
     }
 
@@ -569,12 +576,13 @@ extern "C" void fn_8028BB14(u8* this_) {
     *(s32*)(this_ + 0x24c) = (*(u32*)(this_ + 0x90) >> 4) & 0xF;
     *(s32*)(this_ + 0x25c) = *(u32*)(this_ + 0x90) & 7;
     if (*(s32*)(this_ + 0x25c) == 6) {
-        cnt = Game_CountActivePlayers(lbl_8053AAF8);
-        if (cnt >= 2) {
-            u8* g = (u8*)lbl_8053AAF8;
-            *(u32*)(g + 0xb4) = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
-            seed = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
-            *(s32*)(this_ + 0x25c) = (s32)((f32)cnt * (*(f32*)&seed - lbl_805404CC)) + 1;
+        playerCount = Game_CountActivePlayers(lbl_8053AAF8);
+        if (playerCount >= 2) {
+            // Random 1..playerCount from the game's LCG.
+            u8* game = (u8*)lbl_8053AAF8;
+            *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+            bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
+            *(s32*)(this_ + 0x25c) = (s32)((f32)playerCount * (*(f32*)&bits - lbl_805404CC)) + 1;
         } else {
             *(s32*)(this_ + 0x25c) = 0;
         }

@@ -1,5 +1,6 @@
 // TU 0x8032ab80-0x8032df94 (actor RUPY).
 // Function bodies from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
+#include "Game/RegionalOffsets.h"
 #include "Game/esd/types.h"
 #include "JSystem/JGeometry/Vec.h"
 #define Vec ActorVec
@@ -251,16 +252,16 @@ struct RupyVec3 : JGeometry::TVec3f {
 
 static inline f32 rupyInitRand01() {
     u32* s = (u32*)lbl_8053AAF8;
-    s[45] = s[45] * 0x19660du + 0x3c6ef35fu;
-    u32 a = (s[45] >> 9) | 0x3f800000u;
+    s[GAME_RNG_SEED / 4] = s[GAME_RNG_SEED / 4] * 0x19660du + 0x3c6ef35fu;
+    u32 a = (s[GAME_RNG_SEED / 4] >> 9) | 0x3f800000u;
     return *(f32*)&a - lbl_80541D90;
 }
 
 // Fast LCG at lbl_8053AAF8+0xB4; returns a value in [0,1).
 static inline f32 rupyRand01() {
     u32* s = (u32*)lbl_8053AAF8;
-    s[45] = s[45] * 0x19660du + 0x3c6ef35fu;
-    u32 a = (s[45] >> 9) | 0x3f800000u;
+    s[GAME_RNG_SEED / 4] = s[GAME_RNG_SEED / 4] * 0x19660du + 0x3c6ef35fu;
+    u32 a = (s[GAME_RNG_SEED / 4] >> 9) | 0x3f800000u;
     return *(f32*)&a - 1.0f;
 }
 
@@ -850,7 +851,7 @@ extern "C" void fn_8032BFB0(char* p) {
         if (*(s32*)(p + 4) >= 8) {
             return;
         }
-        void* obj = (*(RupyResMgr**)((u8*)lbl_8053AAF8 + 0xa4))->get('SOB ', name);
+        void* obj = (*(RupyResMgr**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->get('SOB ', name);
         fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), p + 0xc, obj, id, &rec, lbl_80541D90, lbl_80541D90);
         return;
     }
@@ -985,8 +986,8 @@ extern "C" void fn_8032C664(u8* p) {
         }
         ApproachClamped(p + 0x298, lbl_80541DF0 * JMath::sincosTable_.mTable[(u16)*(s32*)(p + 0x270) >> 5].first + lbl_80541DB4, lbl_80541DE4, lbl_80541DE4);
 { RupyRandomBits bits1; u32* rng=(u32*)lbl_8053AAF8;
- rng[45]=rng[45]*0x19660dU+0x3c6ef35fU;
- bits1.word=(rng[45]>>9)|0x3f800000U;
+ rng[GAME_RNG_SEED / 4]=rng[GAME_RNG_SEED / 4]*0x19660dU+0x3c6ef35fU;
+ bits1.word=(rng[GAME_RNG_SEED / 4]>>9)|0x3f800000U;
         *(s32*)(p + 0x270) += (s32)(lbl_80541DF4 * (bits1.value-1.0f)) + 0x200;
 }
         for (i = 0; i < 4; i++) {
@@ -1150,8 +1151,8 @@ extern "C" void fn_8032C664(u8* p) {
         if (*(u16*)(p + 0x94) != 0x23 && *(u16*)(p + 0x94) != 0x24) {
             ApproachClamped(p + 0x298, lbl_80541DF0 * JMath::sincosTable_.mTable[(u16)*(s32*)(p + 0x270) >> 5].first + lbl_80541DB4, lbl_80541DE4, lbl_80541DE4);
 { RupyRandomBits bits2; u32* rng=(u32*)lbl_8053AAF8;
- rng[45]=rng[45]*0x19660dU+0x3c6ef35fU;
- bits2.word=(rng[45]>>9)|0x3f800000U;
+ rng[GAME_RNG_SEED / 4]=rng[GAME_RNG_SEED / 4]*0x19660dU+0x3c6ef35fU;
+ bits2.word=(rng[GAME_RNG_SEED / 4]>>9)|0x3f800000U;
             *(s32*)(p + 0x270) += (s32)(lbl_80541DF4 * (bits2.value-1.0f)) + 0x200;
 }
         }
@@ -1177,8 +1178,8 @@ extern "C" void fn_8032C664(u8* p) {
                 }
             }
 { RupyRandomBits bits3; u32* rng=(u32*)lbl_8053AAF8;
- rng[45]=rng[45]*0x19660dU+0x3c6ef35fU;
- bits3.word=(rng[45]>>9)|0x3f800000U;
+ rng[GAME_RNG_SEED / 4]=rng[GAME_RNG_SEED / 4]*0x19660dU+0x3c6ef35fU;
+ bits3.word=(rng[GAME_RNG_SEED / 4]>>9)|0x3f800000U;
             *(s32*)(p + 0x250) = (s32)(lbl_80541DFC * (bits3.value-1.0f)) + 0x3c;
 }
             if (((u8*)lbl_8053AAF8)[0x7e] == 1) {
@@ -1195,8 +1196,8 @@ extern "C" void fn_8032C664(u8* p) {
         break;
     case 0xe:
 { RupyRandomBits bits4; u32* rng=(u32*)lbl_8053AAF8;
- rng[45]=rng[45]*0x19660dU+0x3c6ef35fU;
- bits4.word=(rng[45]>>9)|0x3f800000U;
+ rng[GAME_RNG_SEED / 4]=rng[GAME_RNG_SEED / 4]*0x19660dU+0x3c6ef35fU;
+ bits4.word=(rng[GAME_RNG_SEED / 4]>>9)|0x3f800000U;
         *(s32*)(p + 0x250) = (s32)(lbl_80541DFC * (bits4.value-1.0f)) + 0x3c;
 }
         if (((u8*)lbl_8053AAF8)[0x7e] == 1) {
@@ -1220,7 +1221,7 @@ extern "C" void fn_8032C664(u8* p) {
             }
             dy = *(f32*)(p + 0x10) - *(f32*)(p + 0x14) - *(f32*)(o + 0x10);
             dx = *(f32*)(p + 0xc) - *(f32*)(o + 0xc);
-            if (std::sqrtf(dx * dx + dy * dy) < lbl_80541D98) {
+            if (rupyIsNear(dx, dy)) {
                 s32 j = *(s32*)(o + 0x26c);
                 if (j >= 0) {
                     u8* o2 = (u8*)ActorPool_GetByHandle(GetActorPool(), j);
@@ -1232,8 +1233,8 @@ extern "C" void fn_8032C664(u8* p) {
                 break;
             }
 { RupyRandomBits bits5; u32* rng=(u32*)lbl_8053AAF8;
- rng[45]=rng[45]*0x19660dU+0x3c6ef35fU;
- bits5.word=(rng[45]>>9)|0x3f800000U;
+ rng[GAME_RNG_SEED / 4]=rng[GAME_RNG_SEED / 4]*0x19660dU+0x3c6ef35fU;
+ bits5.word=(rng[GAME_RNG_SEED / 4]>>9)|0x3f800000U;
             *(s32*)(p + 0x258) += (s32)(lbl_80541DF4 * (bits5.value-1.0f)) + 0x200;
 }
             ApproachClamped(p + 0x14, lbl_80541D98 * JMath::sincosTable_.mTable[(u16)*(s32*)(p + 0x258) >> 5].first + lbl_80541DF8, lbl_80541DAC, lbl_80541DBC);
@@ -1279,8 +1280,8 @@ extern "C" void fn_8032C664(u8* p) {
             *(s32*)(p + 0x254) &= 3;
             if (*(s32*)(p + 0x254) == 0) {
 { RupyRandomBits bits6; u32* rng=(u32*)lbl_8053AAF8;
- rng[45]=rng[45]*0x19660dU+0x3c6ef35fU;
- bits6.word=(rng[45]>>9)|0x3f800000U;
+ rng[GAME_RNG_SEED / 4]=rng[GAME_RNG_SEED / 4]*0x19660dU+0x3c6ef35fU;
+ bits6.word=(rng[GAME_RNG_SEED / 4]>>9)|0x3f800000U;
                 *(s32*)(p + 0x250) = (s32)(lbl_80541DFC * (bits6.value-1.0f)) + 0x3c;
 }
             } else {
@@ -1321,7 +1322,7 @@ extern u32 lbl_80541D84;
 extern "C" u8* fn_8020D58C();
 extern "C" u8 fn_8020D6AC(void* slot, s32 room, void* pos, u32 id, RupyPt* ext);
 extern "C" u16 getMapCellType(void* pos, s32 room);
-extern "C" bool fn_802265DC(void* pos, s32 room, s32 a);
+extern "C" bool Tile_IsBlockedAt(void* pos, s32 room, s32 a);
 extern "C" u8 fn_8032D578(char* p, s32 room, void* pos) {
     RupyPt ext;
     *(u32*)&ext = *(u32*)&lbl_80541D80;
@@ -1336,7 +1337,7 @@ extern "C" u8 fn_8032D578(char* p, s32 room, void* pos) {
     if (t == 0x3b || t == 0x23) {
         ok = 0;
     } else {
-        ok = fn_802265DC(pos, room, 0);
+        ok = Tile_IsBlockedAt(pos, room, 0);
     }
     if (!ok) {
         *(u8*)(p + 0x283) = 0;

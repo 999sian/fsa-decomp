@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #define Vec SDKVec
 #define PSVECMag SDK_PSVECMag
@@ -190,7 +191,7 @@ extern "C" void fn_802896A8(Actor* lift)
     draw.b1d = -2;
     void* textureName = lbl_8053A198;
     if ((s32)lift->mRoom < 8) {
-        void* texture = (*(ObjSlots**)((u8*)lbl_8053AAF8 + 0xa4))->v4(0x54494d47, textureName);
+        void* texture = (*(ObjSlots**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->v4(0x54494d47, textureName);
         fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), &lift->mPos, texture, &draw);
     }
 }
@@ -282,7 +283,7 @@ extern "C" void fn_80289F6C(Actor* this_) {
         *(volatile u32*)(self + 0x90) |= 0x20000;
     }
     {
-        ObjSlots* o = *(ObjSlots**)((u8*)lbl_8053AAF8 + 0xa4);
+        ObjSlots* o = *(ObjSlots**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
         *(void**)(self + 0x240) = o->v4(0x3f3f3f3f, lbl_8053A198);
     }
     *(s32*)(self + 0x108) = 0;

@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JAudio/Interface/JAISound.h"
 #include "JSystem/JAudio/Interface/JAISoundParams.h"
@@ -283,7 +284,7 @@ extern "C" void* fn_80456334(WaveController* w, JAISoundID id, u32 x) {
     if (w->m31 == 0) {
         return NULL;
     }
-    if (gSoundMgr[0x89] != 0) {
+    if (gSoundMgr[SOUND_OFFSET(0x89)] != 0) {
         return NULL;
     }
     WaveSoundInfo* info = *(WaveSoundInfo**)(gSoundMgr + 0x40);
@@ -379,10 +380,10 @@ extern "C" void* fn_80456334(WaveController* w, JAISoundID id, u32 x) {
         break;
     }
     case 0x30001:
-        if (gSoundMgr[0x6b] != 0) {
+        if (gSoundMgr[SOUND_OFFSET(0x6b)] != 0) {
             return NULL;
         }
-        gSoundMgr[0x6b] = 3;
+        gSoundMgr[SOUND_OFFSET(0x6b)] = 3;
         break;
     case 0x3002f:
         if (w->mPos != NULL) {
@@ -392,7 +393,7 @@ extern "C" void* fn_80456334(WaveController* w, JAISoundID id, u32 x) {
             w->mSound.mSoundPos = NULL;
         }
         (*(JAISoundHandles**)(gSoundMgr + 0x28))->setPos(*w->mSound.mSoundPos);
-        gSoundMgr[0x75] = 1;
+        gSoundMgr[SOUND_OFFSET(0x75)] = 1;
         break;
     case 0x30025:
         seMgr->stopSoundID(JAISoundID(0x30025));
@@ -446,7 +447,7 @@ extern "C" void* fn_80456334(WaveController* w, JAISoundID id, u32 x) {
         }
         break;
     case 0x400d9: {
-        switch (*(s32*)(gSoundMgr + 0x70)) {
+        switch (*(s32*)(gSoundMgr + SOUND_OFFSET(0x70))) {
         case 0:
             id = JAISoundID(0x400d9);
             break;
@@ -469,7 +470,7 @@ extern "C" void* fn_80456334(WaveController* w, JAISoundID id, u32 x) {
             id = JAISoundID(0x400d9);
             break;
         }
-        u32* cycle = (u32*)(gSoundMgr + 0x70);
+        u32* cycle = (u32*)(gSoundMgr + SOUND_OFFSET(0x70));
         (*cycle)++;
         if (*cycle > 5) {
             *cycle = 0;

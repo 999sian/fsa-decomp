@@ -188,6 +188,13 @@ enum DmzlState {
     DMZL_STATE_IDLE = 62
 };
 
+// PAL adds a word before the demo state and 0x100 bytes before the position vectors.
+#if defined(VERSION_G4SP01)
+#define DMZL_OFFSET(offset) ((offset) + ((offset) < 0x27c ? 4 : 0x104))
+#else
+#define DMZL_OFFSET(offset) (offset)
+#endif
+
 /* Actor 'DMZL': Zelda in the cutscenes. */
 struct DmzlActor {
     /* 0x000 */ void* mVtable;
@@ -202,7 +209,7 @@ struct DmzlActor {
     /* 0x098 */ s32 mFacing;
     /* 0x09C */ u8 _pad9C[0x198 - 0x9C];
     /* 0x198 */ s32 mHandle;                    /* this actor's handle in the actor pool */
-    /* 0x19C */ u8 _pad19C[0x230 - 0x19C];
+    /* 0x19C */ u8 _pad19C[DMZL_OFFSET(0x230) - 0x19C];
     /* 0x230 */ u8 field_230;
     /* 0x231 */ u8 mCheckPlayers;               /* pass the bounds to fn_80239914 every frame */
     /* 0x234 */ s32 mType;                      /* which cutscenes she plays in, 0-3 */
@@ -217,23 +224,19 @@ struct DmzlActor {
     /* 0x268 */ u8 _pad268[0x274 - 0x268];
     /* 0x274 */ f32 mViewHalfHeight;            /* of the area the camera shows */
     /* 0x278 */ f32 mViewOffsetY;
-    /* 0x27C */ u8 _pad27C[0x2F4 - 0x27C];
+    /* 0x27C */ u8 _pad27C[DMZL_OFFSET(0x2F4) - DMZL_OFFSET(0x278) - sizeof(f32)];
     /* 0x2F4 */ DmzlAnim mAnim;
 };
 
 extern "C" void* fn_8010FA84(u8* this_) {
-#if defined(VERSION_G4SP01)
-    return *(void**)(this_ + 0x23c);
-#else
-    return *(void**)(this_ + 0x238);
-#endif
+    return *(void**)(this_ + DMZL_OFFSET(0x238));
 }
 
 extern char lbl_80464550[];
 extern "C" void fn_8010F478(u8* this_, s32 param_2);
 extern "C" void fn_8010FA8C(u8* this_) {
     void* a = GetDemoState();
-    s32 state = *(s32*)(this_ + 0x234);
+    s32 state = *(s32*)(this_ + DMZL_OFFSET(0x234));
     s32 v = *(s32*)((u8*)a + 8);
     switch (state) {
     case 0:
@@ -381,10 +384,10 @@ extern "C" void fn_8010FA8C(u8* this_) {
 
 extern "C" void fn_80110198(u8* this_) {
     fn_8010DF58(this_);
-    if (this_[0x230] == 0) {
-        if (*(s32*)(this_ + 0x2fc) >= 0x13) {
+    if (this_[DMZL_OFFSET(0x230)] == 0) {
+        if (*(s32*)(this_ + DMZL_OFFSET(0x2fc)) >= 0x13) {
             fn_8010F7EC(this_, 0x21b);
-        } else if (*(s32*)(this_ + 0x2fc) >= 0xf) {
+        } else if (*(s32*)(this_ + DMZL_OFFSET(0x2fc)) >= 0xf) {
             fn_8010F7EC(this_, 0x274);
         } else {
             fn_8010F7EC(this_, 0x9b);
@@ -432,20 +435,20 @@ static inline void DMZLSetBoxAlt(const f32 x0, const f32 y0, const f32 x1, const
 }
 
 extern "C" void fn_80110210(u8* this_) {
-    switch (*(s32*)(this_ + 0x238)) {
+    switch (*(s32*)(this_ + DMZL_OFFSET(0x238))) {
     case 38:
         fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), this_ + 0xc);
         break;
     case 39: case 40: case 41: {
         *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
 
-        DMZLSetBoxAlt(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10) + *(f32*)(this_ + 0x278) - *(f32*)(this_ + 0x274), *(f32*)(this_ + 0xc), *(f32*)(this_ + 0x274) + (*(f32*)(this_ + 0x10) + *(f32*)(this_ + 0x278)));
+        DMZLSetBoxAlt(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10) + *(f32*)(this_ + DMZL_OFFSET(0x278)) - *(f32*)(this_ + DMZL_OFFSET(0x274)), *(f32*)(this_ + 0xc), *(f32*)(this_ + DMZL_OFFSET(0x274)) + (*(f32*)(this_ + 0x10) + *(f32*)(this_ + DMZL_OFFSET(0x278))));
         break;
     }
     case 42: case 43: case 44: {
         *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
 
-        DMZLSetBoxAlt(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10) + *(f32*)(this_ + 0x278) - *(f32*)(this_ + 0x274), *(f32*)(this_ + 0xc), *(f32*)(this_ + 0x274) + (*(f32*)(this_ + 0x10) + *(f32*)(this_ + 0x278)));
+        DMZLSetBoxAlt(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10) + *(f32*)(this_ + DMZL_OFFSET(0x278)) - *(f32*)(this_ + DMZL_OFFSET(0x274)), *(f32*)(this_ + 0xc), *(f32*)(this_ + DMZL_OFFSET(0x274)) + (*(f32*)(this_ + 0x10) + *(f32*)(this_ + DMZL_OFFSET(0x278))));
         break;
     }
     case 45: case 46: case 47: {
@@ -458,7 +461,7 @@ extern "C" void fn_80110210(u8* this_) {
     case 48: case 49: case 50: case 51: case 52: {
         *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
 
-        DMZLSetBox(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10) - *(f32*)(this_ + 0x274), *(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10) + *(f32*)(this_ + 0x274));
+        DMZLSetBox(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10) - *(f32*)(this_ + DMZL_OFFSET(0x274)), *(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10) + *(f32*)(this_ + DMZL_OFFSET(0x274)));
         break;
     }
     case 53: case 54: case 55: case 56: case 57: case 58: {
@@ -468,8 +471,8 @@ extern "C" void fn_80110210(u8* this_) {
 
         JGeometry::TVec3<f32> tmp;
         JGeometry::setTVec3f((f32*)(this_ + 0x24), &tmp.x);
-        tmp.y += *(f32*)(this_ + 0x278);
-        DMZLSetBoxAlt(tmp.x, tmp.y - *(f32*)(this_ + 0x274), tmp.x, tmp.y + *(f32*)(this_ + 0x274));
+        tmp.y += *(f32*)(this_ + DMZL_OFFSET(0x278));
+        DMZLSetBoxAlt(tmp.x, tmp.y - *(f32*)(this_ + DMZL_OFFSET(0x274)), tmp.x, tmp.y + *(f32*)(this_ + DMZL_OFFSET(0x274)));
         break;
     }
     case 59: case 60:
@@ -481,7 +484,7 @@ extern "C" void fn_80110210(u8* this_) {
 extern "C" void fn_80110454(u8* cutsceneActor) {
     // Set the camera framing for each cutscene phase, then initialize its tracking target.
     Actor* actor = (Actor*)cutsceneActor;
-    switch (*(s32*)(cutsceneActor + 0x238)) {
+    switch (*(s32*)(cutsceneActor + DMZL_OFFSET(0x238))) {
     case 3: case 4: case 5: {
         *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
 
@@ -494,7 +497,7 @@ extern "C" void fn_80110454(u8* cutsceneActor) {
         *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
 
         JGeometry::TVec3<f32> focusPosition = *GetPlayerPosition(0);
-        focusPosition.y = DMZLShiftY(focusPosition.y, *(f32*)(cutsceneActor + 0x278));
+        focusPosition.y = DMZLShiftY(focusPosition.y, *(f32*)(cutsceneActor + DMZL_OFFSET(0x278)));
         DMZLSetBoxAlt(focusPosition.x, focusPosition.y - 96.0f, focusPosition.x, 96.0f + focusPosition.y);
         break;
     }
@@ -502,8 +505,8 @@ extern "C" void fn_80110454(u8* cutsceneActor) {
         *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
 
         JGeometry::TVec3<f32> focusPosition = *GetPlayerPosition(0);
-        fn_801CD950((f32*)(cutsceneActor + 0x278), lbl_8053C5D8, lbl_8053C550);
-        focusPosition.y = DMZLShiftY(focusPosition.y, *(f32*)(cutsceneActor + 0x278));
+        fn_801CD950((f32*)(cutsceneActor + DMZL_OFFSET(0x278)), lbl_8053C5D8, lbl_8053C550);
+        focusPosition.y = DMZLShiftY(focusPosition.y, *(f32*)(cutsceneActor + DMZL_OFFSET(0x278)));
         DMZLSetBoxAlt(focusPosition.x, focusPosition.y - 96.0f, focusPosition.x, 96.0f + focusPosition.y);
         break;
     }
@@ -532,7 +535,7 @@ extern "C" void fn_80110454(u8* cutsceneActor) {
     case 19: {
         *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
 
-        DMZLSetBox(*(f32*)(cutsceneActor + 0x2d0), *(f32*)(cutsceneActor + 0x2d4) - 80.0f, *(f32*)(cutsceneActor + 0x2d0), 80.0f + *(f32*)(cutsceneActor + 0x2d4));
+        DMZLSetBox(*(f32*)(cutsceneActor + DMZL_OFFSET(0x2d0)), *(f32*)(cutsceneActor + DMZL_OFFSET(0x2d4)) - 80.0f, *(f32*)(cutsceneActor + DMZL_OFFSET(0x2d0)), 80.0f + *(f32*)(cutsceneActor + DMZL_OFFSET(0x2d4)));
         break;
     }
     case 20: {
@@ -732,20 +735,20 @@ f32 sine,speed;
 s32 result,kind;
 register u8* p=this_;
 box.set(*(const JGeometry::TBox2<f32>*)(p+0x60));box.addPos(*(JGeometry::TVec2<f32>*)(p+0xc));
-if(*(s32*)(p+0x238)==1 || *(s32*)(p+0x238)==2)fn_80239914(&box,*(s32*)(p+4),*(s32*)(p+0x198));
+if(*(s32*)(p+DMZL_OFFSET(0x238))==1 || *(s32*)(p+DMZL_OFFSET(0x238))==2)fn_80239914(&box,*(s32*)(p+4),*(s32*)(p+0x198));
 fn_80110454(p);
-switch(*(u32*)(p+0x238)){
+switch(*(u32*)(p+DMZL_OFFSET(0x238))){
 case 1:
 Sound_StartBgm(gSoundMgr,0x100000e,0,0);
-if(*(s32*)(p+0x234)==1){fn_801186B0(GetDemoState(),1);break;}
-if(*(s32*)(p+0x234)==0){fn_801186B0(GetDemoState(),0);break;}
+if(*(s32*)(p+DMZL_OFFSET(0x234))==1){fn_801186B0(GetDemoState(),1);break;}
+if(*(s32*)(p+DMZL_OFFSET(0x234))==0){fn_801186B0(GetDemoState(),0);break;}
 kind=0;
-if(*(s32*)(p+0x234)!=1){
+if(*(s32*)(p+DMZL_OFFSET(0x234))!=1){
 Actor_FindNearestPlayer(p,*(s32*)(p+0x198),&angle,&quad,&dist,&out,0,2);
 s32 value=quad;
-if(value>=0 && !(dist>lbl_8053C5E0) && value>=0){*(s32*)(p+0x98)=value;s32 n=value+6;if(n!=*(s32*)(p+0x2fc)){AnmSeqCtrl_SetSeq(p+0x2f4,n,2,0);fn_801D1F14(p+0x2f4,lbl_8053C55C);}}
+if(value>=0 && !(dist>lbl_8053C5E0) && value>=0){*(s32*)(p+0x98)=value;s32 n=value+6;if(n!=*(s32*)(p+DMZL_OFFSET(0x2fc))){AnmSeqCtrl_SetSeq(p+DMZL_OFFSET(0x2f4),n,2,0);fn_801D1F14(p+DMZL_OFFSET(0x2f4),lbl_8053C55C);}}
 }else{kind=1;}
-s32 effect=lbl_8053C548[*(s32*)(p+0x234)];
+s32 effect=lbl_8053C548[*(s32*)(p+DMZL_OFFSET(0x234))];
 box2.set(*(JGeometry::TBox2<f32>*)(p+0x60));box2.addPos(*(JGeometry::TVec2<f32>*)(p+0xc));
 fn_8022FEB8(&box2,*(s32*)(p+4),*(s32*)(p+0x198),1,kind);
 result=Talk_GetRequestingPlayer(*(void**)(p+0x198));
@@ -755,60 +758,60 @@ if(!Player_IsEnabled(result)){result=-1;goto checked;}
 pos=*(JGeometry::TVec3<f32>*)(p+0xc);pos.y+=lbl_8053C570;
 s32 handle=*(s32*)(p+0x198),room=*(s32*)(p+4);argPos=pos;
 if(!fn_8038AD24(result,effect,handle,room,&argPos,0x20)){result=-1;goto checked;}
-*(s32*)(p+0x23c)=result;
-s32 anim2=GetOppositeDir(Player_GetFacingByIndex(*(s32*)(p+0x23c)))+6;
-AnmSeqCtrl_SetSeq(p+0x2f4,anim2,2,0);fn_801D1F14(p+0x2f4,lbl_8053C55C);
+*(s32*)(p+DMZL_OFFSET(0x23c))=result;
+s32 anim2=GetOppositeDir(Player_GetFacingByIndex(*(s32*)(p+DMZL_OFFSET(0x23c))))+6;
+AnmSeqCtrl_SetSeq(p+DMZL_OFFSET(0x2f4),anim2,2,0);fn_801D1F14(p+DMZL_OFFSET(0x2f4),lbl_8053C55C);
 for(i=0;i<4;i++)fn_80230C6C(i);
-checked:if(result>=0){switch (*(s32*)(p+0x234)) {case 0: case 1: fn_8010E7E8(p,2);break;case 2:fn_8010E2D4(p,2);break;case 3:break;} *(s32*)(p+0x238)=2;}break;
+checked:if(result>=0){switch (*(s32*)(p+DMZL_OFFSET(0x234))) {case 0: case 1: fn_8010E7E8(p,2);break;case 2:fn_8010E2D4(p,2);break;case 3:break;} *(s32*)(p+DMZL_OFFSET(0x238))=2;}break;
 case 2:
-fn_8022FF8C(*(s32*)(p+0x23c),&box,*(s32*)(p+4),*(s32*)(p+0x198),1,0);
-if(Talk_IsFinished(*(s32*)(p+0x23c),*(s32*)(p+0x198))){
-*(s32*)(p+0x23c)=-1;
-switch(*(s32*)(p+0x234)){
-case 0:switch (*(s32*)(p+0x234)) {case 0: case 1: fn_8010E7E8(p,13);break;case 2:fn_8010E2D4(p,13);break;case 3:break;} *(s32*)(p+0x238)=13; switch (*(s32*)(p+0x234)) {case 0: case 1: fn_8010E7E8(p,62);break;case 2:fn_8010E2D4(p,62);break;case 3:break;} *(s32*)(p+0x238)=62; break;
+fn_8022FF8C(*(s32*)(p+DMZL_OFFSET(0x23c)),&box,*(s32*)(p+4),*(s32*)(p+0x198),1,0);
+if(Talk_IsFinished(*(s32*)(p+DMZL_OFFSET(0x23c)),*(s32*)(p+0x198))){
+*(s32*)(p+DMZL_OFFSET(0x23c))=-1;
+switch(*(s32*)(p+DMZL_OFFSET(0x234))){
+case 0:switch (*(s32*)(p+DMZL_OFFSET(0x234))) {case 0: case 1: fn_8010E7E8(p,13);break;case 2:fn_8010E2D4(p,13);break;case 3:break;} *(s32*)(p+DMZL_OFFSET(0x238))=13; switch (*(s32*)(p+DMZL_OFFSET(0x234))) {case 0: case 1: fn_8010E7E8(p,62);break;case 2:fn_8010E2D4(p,62);break;case 3:break;} *(s32*)(p+DMZL_OFFSET(0x238))=62; break;
 case 1:break;
-default:switch (*(s32*)(p+0x234)) {case 0: case 1: fn_8010E7E8(p,1);break;case 2:fn_8010E2D4(p,1);break;case 3:break;} *(s32*)(p+0x238)=1;break;
+default:switch (*(s32*)(p+DMZL_OFFSET(0x234))) {case 0: case 1: fn_8010E7E8(p,1);break;case 2:fn_8010E2D4(p,1);break;case 3:break;} *(s32*)(p+DMZL_OFFSET(0x238))=1;break;
 }}break;
-case 4:*(f32*)(p+0x324)=lbl_8053C550;
-if(fn_801CD950((f32*)(p+0x10),GetPlayerPosition(0)->y-lbl_8053C554,lbl_8053C558)==0){AnmSeqCtrl_SetSeq(p+0x2f4,2,2,0);fn_801D1F14(p+0x2f4,lbl_8053C55C);*(f32*)(p+0x324)=lbl_8053C550;}break;
+case 4:*(f32*)(p+DMZL_OFFSET(0x324))=lbl_8053C550;
+if(fn_801CD950((f32*)(p+0x10),GetPlayerPosition(0)->y-lbl_8053C554,lbl_8053C558)==0){AnmSeqCtrl_SetSeq(p+DMZL_OFFSET(0x2f4),2,2,0);fn_801D1F14(p+DMZL_OFFSET(0x2f4),lbl_8053C55C);*(f32*)(p+DMZL_OFFSET(0x324))=lbl_8053C550;}break;
 case 5:fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(fn_803865B8(0)){fn_80388EEC(0);GetDemoState();fn_801183BC();}break;
 case 7:fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(fn_803865B8(0)){fn_80388EEC(0);GetDemoState();fn_801183BC();}break;
 case 9:fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(fn_803865B8(0)){fn_80388EEC(0);GetDemoState();fn_801183BC();}break;
-case 11:fn_801CD950((f32*)(p+0x10),GetPlayerPosition(0)->y-lbl_8053C5B0,lbl_8053C558);j=0;v=&a;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y <= *(f32*)(p+0x2e0)){v->y=*(f32*)(p+0x2e0);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+0x2e8);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+0x33c),255,-128,-128,1);}}break;
-case 12:fn_801CD950((f32*)(p+0x10),GetPlayerPosition(0)->y-lbl_8053C5B0,lbl_8053C558);j=0;v=&b;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y <= *(f32*)(p+0x2e0)){v->y=*(f32*)(p+0x2e0);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+0x2e8);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+0x33c),255,-128,-128,1);}}break;
-case 14:if(*(s32*)((u8*)GetDemoState()+8)>=30){j=0;v=&c;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y <= *(f32*)(p+0x2e0)){v->y=*(f32*)(p+0x2e0);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+0x2e8);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+0x33c),255,-128,-128,1);}}*(JGeometry::TVec3<f32>*)(p+0xc)+=*(JGeometry::TVec3<f32>*)(p+0x2e8);}break;
-case 15:j=0;v=&d;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y <= *(f32*)(p+0x2e0)){v->y=*(f32*)(p+0x2e0);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+0x2e8);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+0x33c),255,-128,-128,1);}}*(JGeometry::TVec3<f32>*)(p+0xc)+=*(JGeometry::TVec3<f32>*)(p+0x2e8);break;
-case 16:j=0;v=&e;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y <= *(f32*)(p+0x2e0)){v->y=*(f32*)(p+0x2e0);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+0x2e8);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+0x33c),255,-128,-128,1);}}*(JGeometry::TVec3<f32>*)(p+0xc)+=*(JGeometry::TVec3<f32>*)(p+0x2e8);if(*(f32*)(p+0x10)<=*(f32*)(p+0x28)){*(f32*)(p+0x10)=*(f32*)(p+0x28);AnmSeqCtrl_SetSeq(p+0x2f4,2,2,0);fn_801D1F14(p+0x2f4,lbl_8053C55C);}break;
+case 11:fn_801CD950((f32*)(p+0x10),GetPlayerPosition(0)->y-lbl_8053C5B0,lbl_8053C558);j=0;v=&a;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y <= *(f32*)(p+DMZL_OFFSET(0x2e0))){v->y=*(f32*)(p+DMZL_OFFSET(0x2e0));((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+DMZL_OFFSET(0x33c)),255,-128,-128,1);}}break;
+case 12:fn_801CD950((f32*)(p+0x10),GetPlayerPosition(0)->y-lbl_8053C5B0,lbl_8053C558);j=0;v=&b;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y <= *(f32*)(p+DMZL_OFFSET(0x2e0))){v->y=*(f32*)(p+DMZL_OFFSET(0x2e0));((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+DMZL_OFFSET(0x33c)),255,-128,-128,1);}}break;
+case 14:if(*(s32*)((u8*)GetDemoState()+8)>=30){j=0;v=&c;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y <= *(f32*)(p+DMZL_OFFSET(0x2e0))){v->y=*(f32*)(p+DMZL_OFFSET(0x2e0));((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+DMZL_OFFSET(0x33c)),255,-128,-128,1);}}*(JGeometry::TVec3<f32>*)(p+0xc)+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));}break;
+case 15:j=0;v=&d;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y <= *(f32*)(p+DMZL_OFFSET(0x2e0))){v->y=*(f32*)(p+DMZL_OFFSET(0x2e0));((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+DMZL_OFFSET(0x33c)),255,-128,-128,1);}}*(JGeometry::TVec3<f32>*)(p+0xc)+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));break;
+case 16:j=0;v=&e;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y <= *(f32*)(p+DMZL_OFFSET(0x2e0))){v->y=*(f32*)(p+DMZL_OFFSET(0x2e0));((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+DMZL_OFFSET(0x33c)),255,-128,-128,1);}}*(JGeometry::TVec3<f32>*)(p+0xc)+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));if(*(f32*)(p+0x10)<=*(f32*)(p+0x28)){*(f32*)(p+0x10)=*(f32*)(p+0x28);AnmSeqCtrl_SetSeq(p+DMZL_OFFSET(0x2f4),2,2,0);fn_801D1F14(p+DMZL_OFFSET(0x2f4),lbl_8053C55C);}break;
 case 17:fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(fn_803865B8(0)){fn_80388EEC(0);GetDemoState();fn_801183BC();}break;
-case 18:j=0;v=&f;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y >= *(f32*)(p+0x2e0)){v->y=*(f32*)(p+0x2e0);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+0x2e8);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+0x33c),255,-128,-128,1);}}break;
-case 21:if(fn_801D208C(p+0x2f4)){AnmSeqCtrl_SetSeq(p+0x2f4,19,2,0);fn_801D1F14(p+0x2f4,lbl_8053C55C);}break;
+case 18:j=0;v=&f;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y >= *(f32*)(p+DMZL_OFFSET(0x2e0))){v->y=*(f32*)(p+DMZL_OFFSET(0x2e0));((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+DMZL_OFFSET(0x33c)),255,-128,-128,1);}}break;
+case 21:if(fn_801D208C(p+DMZL_OFFSET(0x2f4))){AnmSeqCtrl_SetSeq(p+DMZL_OFFSET(0x2f4),19,2,0);fn_801D1F14(p+DMZL_OFFSET(0x2f4),lbl_8053C55C);}break;
 case 26:fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(fn_803865B8(0)){fn_80388EEC(0);GetDemoState();fn_801183BC();Sound_StartBgm(gSoundMgr,0x100001f,1,0);}break;
 case 31:fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(fn_803865B8(0)){fn_80388EEC(0);GetDemoState();fn_801183BC();}break;
-case 32:switch(*(s32*)(p+0x260)){case 0:case 90:case 110:case 130:
-switch(*(s32*)(p+0x2fc)){case 9:case 11:case 13:AnmSeqCtrl_SetSeq(p+0x2f4,10,0,0);break;default:AnmSeqCtrl_SetSeq(p+0x2f4,11,0,0);break;}
-fn_801D1F14(p+0x2f4,lbl_8053C55C);break;}
-++*(s32*)(p+0x260);break;
+case 32:switch(*(s32*)(p+DMZL_OFFSET(0x260))){case 0:case 90:case 110:case 130:
+switch(*(s32*)(p+DMZL_OFFSET(0x2fc))){case 9:case 11:case 13:AnmSeqCtrl_SetSeq(p+DMZL_OFFSET(0x2f4),10,0,0);break;default:AnmSeqCtrl_SetSeq(p+DMZL_OFFSET(0x2f4),11,0,0);break;}
+fn_801D1F14(p+DMZL_OFFSET(0x2f4),lbl_8053C55C);break;}
+++*(s32*)(p+DMZL_OFFSET(0x260));break;
 case 33:s32 elapsed=DMZLElapsed(GetDemoState(),lbl_80464550);f32 t=elapsed;dz=lbl_8053C560-lbl_8053C564*t;zero=lbl_8053C55C;
 for(s32 j=0;j<4;j++){g=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);g.z+=dz;if(g.z<=zero)g.z=zero;else g.y+=lbl_8053C560;((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,&g,0x3f,255,-128,-128,1);}break;
 case 35:
-*(f32*)(p+0x268)+=lbl_8053C578;
-fn_801CD950((f32*)(p+0x26c),lbl_8053C560,lbl_8053C57C);
-s16 ang=DMZLAngle(*(f32*)(p+0x27c)-*(f32*)(p+0xc),*(f32*)(p+0x280)-*(f32*)(p+0x10));
-sine=JMASSin(ang);speed=*(f32*)(p+0x26c);*(f32*)(p+0x3c)=speed*sine;
-*(f32*)(p+0x40)=*(f32*)(p+0x26c)*JMASCos(ang);
-s32 x=fn_801CD950((f32*)(p+0xc),*(f32*)(p+0x27c),*(f32*)(p+0x3c));
-s32 y=fn_801CD950((f32*)(p+0x10),*(f32*)(p+0x280),*(f32*)(p+0x40));
-fn_801CD950((f32*)(p+0x270),lbl_8053C57C,lbl_8053C584);
+*(f32*)(p+DMZL_OFFSET(0x268))+=lbl_8053C578;
+fn_801CD950((f32*)(p+DMZL_OFFSET(0x26c)),lbl_8053C560,lbl_8053C57C);
+s16 ang=DMZLAngle(*(f32*)(p+DMZL_OFFSET(0x27c))-*(f32*)(p+0xc),*(f32*)(p+DMZL_OFFSET(0x280))-*(f32*)(p+0x10));
+sine=JMASSin(ang);speed=*(f32*)(p+DMZL_OFFSET(0x26c));*(f32*)(p+0x3c)=speed*sine;
+*(f32*)(p+0x40)=*(f32*)(p+DMZL_OFFSET(0x26c))*JMASCos(ang);
+s32 x=fn_801CD950((f32*)(p+0xc),*(f32*)(p+DMZL_OFFSET(0x27c)),*(f32*)(p+0x3c));
+s32 y=fn_801CD950((f32*)(p+0x10),*(f32*)(p+DMZL_OFFSET(0x280)),*(f32*)(p+0x40));
+fn_801CD950((f32*)(p+DMZL_OFFSET(0x270)),lbl_8053C57C,lbl_8053C584);
 bool done;
 if(x==0 && y==0)done=true;else done=false;
-if(done){switch (*(s32*)(p+0x234)) {case 0: case 1: fn_8010E7E8(p,36);break;case 2:fn_8010E2D4(p,36);break;case 3:break;} *(s32*)(p+0x238)=36;}break;
-case 36:fn_801CD950((f32*)(p+0x270),lbl_8053C55C,lbl_8053C574);break;
+if(done){switch (*(s32*)(p+DMZL_OFFSET(0x234))) {case 0: case 1: fn_8010E7E8(p,36);break;case 2:fn_8010E2D4(p,36);break;case 3:break;} *(s32*)(p+DMZL_OFFSET(0x238))=36;}break;
+case 36:fn_801CD950((f32*)(p+DMZL_OFFSET(0x270)),lbl_8053C55C,lbl_8053C574);break;
 case 62:p[0x11d]=0;break;
 }}
 
 extern "C" void fn_80111CC0(u8* this_) {
     fn_8010DF78(this_);
-    switch (*(s32*)(this_ + 0x234)) {
+    switch (*(s32*)(this_ + DMZL_OFFSET(0x234))) {
     case 0:
     case 1:
         fn_80110E9C(this_);
@@ -819,9 +822,9 @@ extern "C" void fn_80111CC0(u8* this_) {
     case 3:
         break;
     }
-    fn_801D1C18(this_ + 0x2f4);
-    fn_801D1C18(this_ + 0x32c);
-    if (this_[0x230] != 0) {
+    fn_801D1C18(this_ + DMZL_OFFSET(0x2f4));
+    fn_801D1C18(this_ + DMZL_OFFSET(0x32c));
+    if (this_[DMZL_OFFSET(0x230)] != 0) {
         fn_8010F4DC(this_);
     }
 }
@@ -838,7 +841,7 @@ extern "C" void fn_80111D44(u8* this_) {
     list = (u8*)GetDemoState();
     it = (u8**)fn_8011871C(list, *(void**)(list + 0x10), 0x444d474c);
     if (it != *(u8***)((u8*)GetDemoState() + 0x14)) {
-        *(JGeometry::TVec3<f32>*)(this_ + 0x27c) = *(JGeometry::TVec3<f32>*)(*it + 0xc);
+        *(JGeometry::TVec3<f32>*)(this_ + DMZL_OFFSET(0x27c)) = *(JGeometry::TVec3<f32>*)(*it + 0xc);
     }
     cursor = *(u8***)((u8*)GetDemoState() + 0x10);
     tag = 0x444d0000;
@@ -850,11 +853,11 @@ extern "C" void fn_80111D44(u8* this_) {
         elem = *cursor;
         idx = *(s32*)(elem + 0x234);
         if (idx < 6) {
-            *(JGeometry::TVec3<f32>*)(this_ + 0x288 + idx * 12) = *(JGeometry::TVec3<f32>*)(elem + 0xc);
+            *(JGeometry::TVec3<f32>*)(this_ + DMZL_OFFSET(0x288) + idx * 12) = *(JGeometry::TVec3<f32>*)(elem + 0xc);
             cursor++;
         }
     } while (cursor != *(u8***)((u8*)GetDemoState() + 0x14));
-    *(JGeometry::TVec3<f32>*)(this_ + 0x2d0) = *(JGeometry::TVec3<f32>*)(this_ + 0xc);
+    *(JGeometry::TVec3<f32>*)(this_ + DMZL_OFFSET(0x2d0)) = *(JGeometry::TVec3<f32>*)(this_ + 0xc);
 }
 #pragma opt_propagation reset
 #pragma optimization_level reset
@@ -869,20 +872,20 @@ extern "C" void* lbl_80539EF8;
 extern "C" const f32 lbl_8053C55C;
 extern "C" void fn_80111E38(u8* this_) {
     fn_8010DF98(this_);
-    *(u32*)(this_ + 0x234) = *(u32*)(this_ + 0x90) & 0xff;
-    *(u32*)(this_ + 0x244) = (*(u32*)(this_ + 0x90) >> 8) & 0xf;
-    *(u32*)(this_ + 0x248) = (*(u32*)(this_ + 0x90) >> 12) & 0xf;
-    *(u32*)(this_ + 0x254) = (*(u32*)(this_ + 0x90) >> 17) & 0x1f;
-    *(u32*)(this_ + 0x250) = (*(u32*)(this_ + 0x90) >> 22) & 0x1f;
-    fn_801D2608(this_ + 0x2f4, lbl_8049D1A0, 0x1a);
-    AnmSeqCtrl_SetSeq(this_ + 0x2f4, 8, 2, 0);
-    fn_801D1F14(this_ + 0x2f4, lbl_8053C55C);
-    fn_801D2608(this_ + 0x32c, (void*)&lbl_80539EF8, 2);
-    AnmSeqCtrl_SetSeq(this_ + 0x32c, 0, 2, 0);
-    fn_801D1F14(this_ + 0x32c, lbl_8053C55C);
-    if (*(s32*)(this_ + 0x234) == 2) {
-        if (isRoomSwitchSet(GetAreaManager(), *(s32*)(this_ + 0x250))) {
-            switch (*(s32*)(this_ + 0x234)) {
+    *(u32*)(this_ + DMZL_OFFSET(0x234)) = *(u32*)(this_ + 0x90) & 0xff;
+    *(u32*)(this_ + DMZL_OFFSET(0x244)) = (*(u32*)(this_ + 0x90) >> 8) & 0xf;
+    *(u32*)(this_ + DMZL_OFFSET(0x248)) = (*(u32*)(this_ + 0x90) >> 12) & 0xf;
+    *(u32*)(this_ + DMZL_OFFSET(0x254)) = (*(u32*)(this_ + 0x90) >> 17) & 0x1f;
+    *(u32*)(this_ + DMZL_OFFSET(0x250)) = (*(u32*)(this_ + 0x90) >> 22) & 0x1f;
+    fn_801D2608(this_ + DMZL_OFFSET(0x2f4), lbl_8049D1A0, 0x1a);
+    AnmSeqCtrl_SetSeq(this_ + DMZL_OFFSET(0x2f4), 8, 2, 0);
+    fn_801D1F14(this_ + DMZL_OFFSET(0x2f4), lbl_8053C55C);
+    fn_801D2608(this_ + DMZL_OFFSET(0x32c), (void*)&lbl_80539EF8, 2);
+    AnmSeqCtrl_SetSeq(this_ + DMZL_OFFSET(0x32c), 0, 2, 0);
+    fn_801D1F14(this_ + DMZL_OFFSET(0x32c), lbl_8053C55C);
+    if (*(s32*)(this_ + DMZL_OFFSET(0x234)) == 2) {
+        if (isRoomSwitchSet(GetAreaManager(), *(s32*)(this_ + DMZL_OFFSET(0x250)))) {
+            switch (*(s32*)(this_ + DMZL_OFFSET(0x234))) {
             case 0:
             case 1:
                 fn_8010E7E8(this_, 0x3d);
@@ -894,7 +897,7 @@ extern "C" void fn_80111E38(u8* this_) {
             default:
                 break;
             }
-            *(s32*)(this_ + 0x238) = 0x3d;
+            *(s32*)(this_ + DMZL_OFFSET(0x238)) = 0x3d;
         } else {
             this_[0x11d] = 0;
         }
@@ -904,28 +907,28 @@ extern "C" void fn_80111E38(u8* this_) {
 extern "C" void* fn_80111F74(char* p, s16 freeFlag) {
     if (p != 0) {
         *(void**)p = lbl_8049D208;
-        ReleaseEmitter(*(void**)(p + 0x364));
-        *(s32*)(p + 0x364) = 0;
-        ReleaseEmitter(*(void**)(p + 0x368));
-        *(s32*)(p + 0x368) = 0;
-        ReleaseEmitter(*(void**)(p + 0x36c));
-        *(s32*)(p + 0x36c) = 0;
+        ReleaseEmitter(*(void**)(p + DMZL_OFFSET(0x364)));
+        *(s32*)(p + DMZL_OFFSET(0x364)) = 0;
+        ReleaseEmitter(*(void**)(p + DMZL_OFFSET(0x368)));
+        *(s32*)(p + DMZL_OFFSET(0x368)) = 0;
+        ReleaseEmitter(*(void**)(p + DMZL_OFFSET(0x36c)));
+        *(s32*)(p + DMZL_OFFSET(0x36c)) = 0;
         for (s32 i = 0; i < 4; i++) {
-            ReleaseEmitter(*(void**)(p + 0x370 + i * 4));
-            *(s32*)(p + 0x370 + i * 4) = 0;
+            ReleaseEmitter(*(void**)(p + DMZL_OFFSET(0x370) + i * 4));
+            *(s32*)(p + DMZL_OFFSET(0x370) + i * 4) = 0;
             if (i < 2) {
-                ReleaseEmitter(*(void**)(p + 0x380 + i * 4));
-                *(s32*)(p + 0x380 + i * 4) = 0;
+                ReleaseEmitter(*(void**)(p + DMZL_OFFSET(0x380) + i * 4));
+                *(s32*)(p + DMZL_OFFSET(0x380) + i * 4) = 0;
             }
         }
-        if (p + 0x32c != 0) {
-            if (p + 0x350 != 0) {
-                *(void**)(p + 0x350) = lbl_8049CC34;
+        if (p + DMZL_OFFSET(0x32c) != 0) {
+            if (p + DMZL_OFFSET(0x350) != 0) {
+                *(void**)(p + DMZL_OFFSET(0x350)) = lbl_8049CC34;
             }
         }
-        if (p + 0x2f4 != 0) {
-            if (p + 0x318 != 0) {
-                *(void**)(p + 0x318) = lbl_8049CC34;
+        if (p + DMZL_OFFSET(0x2f4) != 0) {
+            if (p + DMZL_OFFSET(0x318) != 0) {
+                *(void**)(p + DMZL_OFFSET(0x318)) = lbl_8049CC34;
             }
         }
         __dt__13Base_8010E074Fv(p, 0);
@@ -947,36 +950,36 @@ extern "C" void __construct_array(void*, void*, void*, long, long);
 extern "C" void* fn_80112070(u8* this_) {
     fn_8010E074(this_);
     *(void**)this_ = lbl_8049D208;
-    this_[0x230] = 0;
-    this_[0x231] = 0;
-    *(s32*)(this_ + 0x234) = 4;
-    *(s32*)(this_ + 0x238) = 1;
-    *(s32*)(this_ + 0x23c) = -1;
-    *(s32*)(this_ + 0x240) = 0;
-    *(s32*)(this_ + 0x244) = 0;
-    *(s32*)(this_ + 0x248) = 0;
-    *(s32*)(this_ + 0x24c) = 0;
-    *(s32*)(this_ + 0x250) = 0;
-    *(s32*)(this_ + 0x254) = 0;
-    *(s32*)(this_ + 0x258) = 0;
-    *(s32*)(this_ + 0x25c) = -1;
-    *(s32*)(this_ + 0x260) = 0;
-    *(s32*)(this_ + 0x264) = 0;
-    *(f32*)(this_ + 0x268) = lbl_8053C55C;
-    *(f32*)(this_ + 0x26c) = lbl_8053C55C;
-    *(f32*)(this_ + 0x270) = lbl_8053C5FC;
-    *(f32*)(this_ + 0x274) = lbl_8053C598;
-    *(f32*)(this_ + 0x278) = lbl_8053C55C;
-    __construct_array(this_ + 0x288, (void*)__ct__Q29JGeometry8TVec3_f_Fv, 0, 0xc, 7);
-    fn_801D267C(this_ + 0x2f4);
-    fn_801D267C(this_ + 0x32c);
-    *(s32*)(this_ + 0x364) = 0;
-    *(s32*)(this_ + 0x368) = 0;
-    *(s32*)(this_ + 0x36c) = 0;
+    this_[DMZL_OFFSET(0x230)] = 0;
+    this_[DMZL_OFFSET(0x231)] = 0;
+    *(s32*)(this_ + DMZL_OFFSET(0x234)) = 4;
+    *(s32*)(this_ + DMZL_OFFSET(0x238)) = 1;
+    *(s32*)(this_ + DMZL_OFFSET(0x23c)) = -1;
+    *(s32*)(this_ + DMZL_OFFSET(0x240)) = 0;
+    *(s32*)(this_ + DMZL_OFFSET(0x244)) = 0;
+    *(s32*)(this_ + DMZL_OFFSET(0x248)) = 0;
+    *(s32*)(this_ + DMZL_OFFSET(0x24c)) = 0;
+    *(s32*)(this_ + DMZL_OFFSET(0x250)) = 0;
+    *(s32*)(this_ + DMZL_OFFSET(0x254)) = 0;
+    *(s32*)(this_ + DMZL_OFFSET(0x258)) = 0;
+    *(s32*)(this_ + DMZL_OFFSET(0x25c)) = -1;
+    *(s32*)(this_ + DMZL_OFFSET(0x260)) = 0;
+    *(s32*)(this_ + DMZL_OFFSET(0x264)) = 0;
+    *(f32*)(this_ + DMZL_OFFSET(0x268)) = lbl_8053C55C;
+    *(f32*)(this_ + DMZL_OFFSET(0x26c)) = lbl_8053C55C;
+    *(f32*)(this_ + DMZL_OFFSET(0x270)) = lbl_8053C5FC;
+    *(f32*)(this_ + DMZL_OFFSET(0x274)) = lbl_8053C598;
+    *(f32*)(this_ + DMZL_OFFSET(0x278)) = lbl_8053C55C;
+    __construct_array(this_ + DMZL_OFFSET(0x288), (void*)__ct__Q29JGeometry8TVec3_f_Fv, 0, 0xc, 7);
+    fn_801D267C(this_ + DMZL_OFFSET(0x2f4));
+    fn_801D267C(this_ + DMZL_OFFSET(0x32c));
+    *(s32*)(this_ + DMZL_OFFSET(0x364)) = 0;
+    *(s32*)(this_ + DMZL_OFFSET(0x368)) = 0;
+    *(s32*)(this_ + DMZL_OFFSET(0x36c)) = 0;
     for (s32 i = 0; i < 4; i++) {
-        *(s32*)(this_ + 0x370 + i * 4) = 0;
+        *(s32*)(this_ + DMZL_OFFSET(0x370) + i * 4) = 0;
         if (i < 2) {
-            *(s32*)(this_ + 0x380 + i * 4) = 0;
+            *(s32*)(this_ + DMZL_OFFSET(0x380) + i * 4) = 0;
         }
     }
     return this_;
@@ -1255,26 +1258,26 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         break;
     }
     case 4:
-        AnmSeqCtrl_SetSeq(p + 0x2f4, 2, 2, 0);
-        fn_801D1F14(p + 0x2f4, lbl_8053C55C);
+        AnmSeqCtrl_SetSeq(p + DMZL_OFFSET(0x2f4), 2, 2, 0);
+        fn_801D1F14(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
         break;
     case 5:
-        AnmSeqCtrl_SetSeq(p + 0x2f4, 8, 2, 0);
-        fn_801D1F14(p + 0x2f4, lbl_8053C55C);
+        AnmSeqCtrl_SetSeq(p + DMZL_OFFSET(0x2f4), 8, 2, 0);
+        fn_801D1F14(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
         fn_8022FE80(0, *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
         Talk_GetRequestingPlayer(*(void**)(p + 0x198));
         v0.set(lbl_8053C55C, lbl_8053C570, lbl_8053C55C);
-        fn_8038BD08(0, lbl_8053C548[*(s32*)(p + 0x234)], *(s32*)(p + 4), &v0, 0x4022);
+        fn_8038BD08(0, lbl_8053C548[*(s32*)(p + DMZL_OFFSET(0x234))], *(s32*)(p + 4), &v0, 0x4022);
         GetDemoState();
         DemoState_PauseClock();
         break;
     case 6:
-        *(f32*)(p + 0x278) = lbl_8053C5A0;
+        *(f32*)(p + DMZL_OFFSET(0x278)) = lbl_8053C5A0;
         break;
     case 7:
-        AnmSeqCtrl_SetSeq(p + 0x2f4, 14, 0, 0);
-        fn_801D1F14(p + 0x2f4, lbl_8053C55C);
-        *(f32*)(p + 0x324) = lbl_8053C58C;
+        AnmSeqCtrl_SetSeq(p + DMZL_OFFSET(0x2f4), 14, 0, 0);
+        fn_801D1F14(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
+        *(f32*)(p + DMZL_OFFSET(0x324)) = lbl_8053C58C;
         fn_8022FE80(0, *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
         Talk_GetRequestingPlayer(*(void**)(p + 0x198));
         v1.set(lbl_8053C55C, lbl_8053C5A4, lbl_8053C55C);
@@ -1283,10 +1286,10 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         DemoState_PauseClock();
         break;
     case 8:
-        AnmSeqCtrl_SetSeq(p + 0x2f4, 12, 0, 0);
-        fn_801D1F14(p + 0x2f4, lbl_8053C55C);
-        *(f32*)(p + 0x324) = lbl_8053C58C;
-        *(f32*)(p + 0x278) = lbl_8053C5A8;
+        AnmSeqCtrl_SetSeq(p + DMZL_OFFSET(0x2f4), 12, 0, 0);
+        fn_801D1F14(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
+        *(f32*)(p + DMZL_OFFSET(0x324)) = lbl_8053C58C;
+        *(f32*)(p + DMZL_OFFSET(0x278)) = lbl_8053C5A8;
         break;
     case 9:
         fn_8022FE80(0, *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
@@ -1297,26 +1300,26 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         DemoState_PauseClock();
         break;
     case 10:
-        AnmSeqCtrl_SetSeq(p + 0x2f4, 13, 0, 0);
-        fn_801D1F14(p + 0x2f4, lbl_8053C55C);
-        *(f32*)(p + 0x324) = lbl_8053C58C;
+        AnmSeqCtrl_SetSeq(p + DMZL_OFFSET(0x2f4), 13, 0, 0);
+        fn_801D1F14(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
+        *(f32*)(p + DMZL_OFFSET(0x324)) = lbl_8053C58C;
         break;
     case 11: {
-        AnmSeqCtrl_SetSeq(p + 0x2f4, 3, 2, 0);
-        fn_801D1F14(p + 0x2f4, lbl_8053C55C);
-        ((JGeometry::TVec3<f32>*)(p + 0x2e8))->set(lbl_8053C55C, lbl_8053C5AC, lbl_8053C55C);
+        AnmSeqCtrl_SetSeq(p + DMZL_OFFSET(0x2f4), 3, 2, 0);
+        fn_801D1F14(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
+        ((JGeometry::TVec3<f32>*)(p + DMZL_OFFSET(0x2e8)))->set(lbl_8053C55C, lbl_8053C5AC, lbl_8053C55C);
         Vec* player = GetPlayerPosition(0);
-        *(f32*)(p + 0x2dc) = player->x;
-        *(f32*)(p + 0x2e0) = player->y;
-        *(f32*)(p + 0x2e4) = player->z;
-        *(f32*)(p + 0x2e0) -= lbl_8053C5B0;
+        *(f32*)(p + DMZL_OFFSET(0x2dc)) = player->x;
+        *(f32*)(p + DMZL_OFFSET(0x2e0)) = player->y;
+        *(f32*)(p + DMZL_OFFSET(0x2e4)) = player->z;
+        *(f32*)(p + DMZL_OFFSET(0x2e0)) -= lbl_8053C5B0;
         break;
     }
     case 12:
         fn_80119998(getInstance__10ScreenFadeFv(), 90, 0, 2, 0, 0, 60, 0);
         break;
     case 13:
-        fn_802D9FF4(GetAreaManager(), *(s32*)(p + 0x244), *(s32*)(p + 0x248));
+        fn_802D9FF4(GetAreaManager(), *(s32*)(p + DMZL_OFFSET(0x244)), *(s32*)(p + DMZL_OFFSET(0x248)));
         fn_802DA8DC(GetAreaManager());
         break;
     case 14: {
@@ -1333,22 +1336,22 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         pos5 = from4;
         pos5.y -= lbl_8053C588;
         ((JGeometry::TVec3<f32>*)(p + 0xc))->set(pos5);
-        AnmSeqCtrl_SetSeq(p + 0x2f4, 3, 2, 0);
-        fn_801D1F14(p + 0x2f4, lbl_8053C55C);
-        *(f32*)(p + 0x324) = lbl_8053C58C;
-        *(JGeometry::TVec3<f32>*)(p + 0x2dc) = dest3;
-        DMZLSetVelocity((JGeometry::TVec3<f32>*)(p + 0x2e8), dest3, from4, lbl_8053C5B8);
-        AnmSeqCtrl_SetSeq(p + 0x32c, 0, 2, 0);
-        fn_801D1F14(p + 0x32c, lbl_8053C55C);
+        AnmSeqCtrl_SetSeq(p + DMZL_OFFSET(0x2f4), 3, 2, 0);
+        fn_801D1F14(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
+        *(f32*)(p + DMZL_OFFSET(0x324)) = lbl_8053C58C;
+        *(JGeometry::TVec3<f32>*)(p + DMZL_OFFSET(0x2dc)) = dest3;
+        DMZLSetVelocity((JGeometry::TVec3<f32>*)(p + DMZL_OFFSET(0x2e8)), dest3, from4, lbl_8053C5B8);
+        AnmSeqCtrl_SetSeq(p + DMZL_OFFSET(0x32c), 0, 2, 0);
+        fn_801D1F14(p + DMZL_OFFSET(0x32c), lbl_8053C55C);
         break;
     }
     case 16: {
         JGeometry::setTVec3f((f32*)fn_8023E604(0), &pos6.x);
         pos6.y -= lbl_8053C5B4;
         ((JGeometry::TVec3<f32>*)(p + 0xc))->set(pos6);
-        AnmSeqCtrl_SetSeq(p + 0x2f4, 3, 2, 0);
-        fn_801D1F14(p + 0x2f4, lbl_8053C55C);
-        *(f32*)(p + 0x324) = lbl_8053C58C;
+        AnmSeqCtrl_SetSeq(p + DMZL_OFFSET(0x2f4), 3, 2, 0);
+        fn_801D1F14(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
+        *(f32*)(p + DMZL_OFFSET(0x324)) = lbl_8053C58C;
         JGeometry::setTVec3f((f32*)(p + 0x24), &dest7.x);
         JGeometry::setTVec3f((f32*)fn_8023E604(0), &from8.x);
         dest7.y += lbl_8053C588;
@@ -1357,16 +1360,16 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
             u16 a = fn_8023CBC0(i);
             fn_80230498(i, &from8, a, 255, -128, -128, 1);
         }
-        *(JGeometry::TVec3<f32>*)(p + 0x2dc) = dest7;
-        DMZLSetVelocity((JGeometry::TVec3<f32>*)(p + 0x2e8), dest7, from8, lbl_8053C5BC);
-        AnmSeqCtrl_SetSeq(p + 0x32c, 0, 2, 0);
-        fn_801D1F14(p + 0x32c, lbl_8053C55C);
+        *(JGeometry::TVec3<f32>*)(p + DMZL_OFFSET(0x2dc)) = dest7;
+        DMZLSetVelocity((JGeometry::TVec3<f32>*)(p + DMZL_OFFSET(0x2e8)), dest7, from8, lbl_8053C5BC);
+        AnmSeqCtrl_SetSeq(p + DMZL_OFFSET(0x32c), 0, 2, 0);
+        fn_801D1F14(p + DMZL_OFFSET(0x32c), lbl_8053C55C);
         break;
     }
     case 17:
-        AnmSeqCtrl_SetSeq(p + 0x2f4, 8, 2, 0);
-        fn_801D1F14(p + 0x2f4, lbl_8053C55C);
-        *(f32*)(p + 0x324) = lbl_8053C550;
+        AnmSeqCtrl_SetSeq(p + DMZL_OFFSET(0x2f4), 8, 2, 0);
+        fn_801D1F14(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
+        *(f32*)(p + DMZL_OFFSET(0x324)) = lbl_8053C550;
         fn_8022FE80(0, *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
         Talk_GetRequestingPlayer(*(void**)(p + 0x198));
         v9.set(lbl_8053C55C, lbl_8053C570, lbl_8053C55C);
@@ -1378,46 +1381,46 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         JGeometry::setTVec3f((f32*)(p + 0xc), &dest10.x);
         dest10.y += lbl_8053C5C0;
         JGeometry::TVec3<f32>* from = (JGeometry::TVec3<f32>*)GetPlayerPosition(0);
-        *(JGeometry::TVec3<f32>*)(p + 0x2dc) = dest10;
-        DMZLSetVelocity((JGeometry::TVec3<f32>*)(p + 0x2e8), dest10, *from, lbl_8053C5C4);
-        AnmSeqCtrl_SetSeq(p + 0x32c, 0, 2, 0);
-        fn_801D1F14(p + 0x32c, lbl_8053C55C);
+        *(JGeometry::TVec3<f32>*)(p + DMZL_OFFSET(0x2dc)) = dest10;
+        DMZLSetVelocity((JGeometry::TVec3<f32>*)(p + DMZL_OFFSET(0x2e8)), dest10, *from, lbl_8053C5C4);
+        AnmSeqCtrl_SetSeq(p + DMZL_OFFSET(0x32c), 0, 2, 0);
+        fn_801D1F14(p + DMZL_OFFSET(0x32c), lbl_8053C55C);
         break;
     }
     case 19: {
         GetDemoState();
         fn_801183BC();
-        AnmSeqCtrl_SetSeq(p + 0x2f4, 15, 0, 0);
-        fn_801D1F14(p + 0x2f4, lbl_8053C55C);
+        AnmSeqCtrl_SetSeq(p + DMZL_OFFSET(0x2f4), 15, 0, 0);
+        fn_801D1F14(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
         u8* mgr = (u8*)GetDemoState();
         mgr[2] = 1;
         Sound_StartBgm(gSoundMgr, 0x100001b, 0, 0);
         break;
     }
     case 21:
-        *(void**)(p + 0x364) = SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053C550, 0x309, 0, 0, 0, 0, 1);
-        *(void**)(p + 0x368) = SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053C550, 0x30a, 0, 0, 0, 0, 1);
+        *(void**)(p + DMZL_OFFSET(0x364)) = SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053C550, 0x309, 0, 0, 0, 0, 1);
+        *(void**)(p + DMZL_OFFSET(0x368)) = SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053C550, 0x30a, 0, 0, 0, 0, 1);
         SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053C550, 0x2e1, 0, 0, 0, 0, 1);
         SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053C550, 0x2e2, 0, 0, 0, 0, 1);
         SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053C550, 0x2e3, 0, 0, 0, 0, 1);
-        *(void**)(p + 0x36c) = SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053C550, 0x2ea, 0, 0, 0, 0, 1);
-        AnmSeqCtrl_SetSeq(p + 0x2f4, 21, 0, 0);
-        fn_801D1F14(p + 0x2f4, lbl_8053C55C);
+        *(void**)(p + DMZL_OFFSET(0x36c)) = SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053C550, 0x2ea, 0, 0, 0, 0, 1);
+        AnmSeqCtrl_SetSeq(p + DMZL_OFFSET(0x2f4), 21, 0, 0);
+        fn_801D1F14(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
         break;
     case 22:
-        AnmSeqCtrl_SetSeq(p + 0x2f4, 20, 2, 0);
-        fn_801D1F14(p + 0x2f4, lbl_8053C55C);
+        AnmSeqCtrl_SetSeq(p + DMZL_OFFSET(0x2f4), 20, 2, 0);
+        fn_801D1F14(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
         break;
     case 23:
-        DMZLStopEffect((void**)(p + 0x364));
-        DMZLStopEffect((void**)(p + 0x368));
-        DMZLStopEffect((void**)(p + 0x36c));
-        AnmSeqCtrl_SetSeq(p + 0x2f4, 24, 0, 0);
-        fn_801D1F14(p + 0x2f4, lbl_8053C55C);
+        DMZLStopEffect((void**)(p + DMZL_OFFSET(0x364)));
+        DMZLStopEffect((void**)(p + DMZL_OFFSET(0x368)));
+        DMZLStopEffect((void**)(p + DMZL_OFFSET(0x36c)));
+        AnmSeqCtrl_SetSeq(p + DMZL_OFFSET(0x2f4), 24, 0, 0);
+        fn_801D1F14(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
         break;
     case 25:
-        AnmSeqCtrl_SetSeq(p + 0x2f4, 22, 0, 0);
-        fn_801D1F14(p + 0x2f4, lbl_8053C55C);
+        AnmSeqCtrl_SetSeq(p + DMZL_OFFSET(0x2f4), 22, 0, 0);
+        fn_801D1F14(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
         break;
     case 26:
         fn_8022FE80(0, *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
@@ -1430,8 +1433,8 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
     case 28:
         DMZLSpawnEffect33B(p);
         Actor_PlaySound(p, 0x400b5, 0);
-        AnmSeqCtrl_SetSeq(p + 0x2f4, 13, 0, 0);
-        fn_801D1F14(p + 0x2f4, lbl_8053C55C);
+        AnmSeqCtrl_SetSeq(p + DMZL_OFFSET(0x2f4), 13, 0, 0);
+        fn_801D1F14(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
         break;
     case 30:
         DMZLSpawnEffect33B(p);
@@ -1455,7 +1458,7 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         DMZLSpawnEffectAtCenter(p);
         break;
     case 34:
-        p[0x230] = 1; 
+        p[DMZL_OFFSET(0x230)] = 1;
         break;
     case 62:
     default:
@@ -1465,7 +1468,7 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
 #pragma opt_strength_reduction reset
 #pragma opt_common_subs reset
 extern "C" void fn_8010F478(u8* this_, s32 param_2) {
-    switch (*(s32*)(this_ + 0x234)) {
+    switch (*(s32*)(this_ + DMZL_OFFSET(0x234))) {
     case 3:
     default:
         break;
@@ -1477,7 +1480,7 @@ extern "C" void fn_8010F478(u8* this_, s32 param_2) {
         fn_8010E2D4(this_, param_2);
         break;
     }
-    *(s32*)(this_ + 0x238) = param_2;
+    *(s32*)(this_ + DMZL_OFFSET(0x238)) = param_2;
 }
 
 extern "C" void fn_8010F4DC(u8* this_) {
@@ -1489,7 +1492,7 @@ extern "C" void fn_8010F4DC(u8* this_) {
     s32 n;
     f32 z;
 
-    *(f32*)(this_ + 0x268) = *(f32*)(this_ + 0x268) + lbl_8053C5C8;
+    *(f32*)(this_ + DMZL_OFFSET(0x268)) = *(f32*)(this_ + DMZL_OFFSET(0x268)) + lbl_8053C5C8;
     PSMTXTrans(m1, *(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10), *(f32*)(this_ + 0x14));
     v1.x = 1.0f;
     v1.y = 0.0f;
@@ -1510,16 +1513,16 @@ extern "C" void fn_8010F4DC(u8* this_) {
     v2.x = lbl_8053C55C;
     v2.y = lbl_8053C55C;
     v2.z = lbl_8053C550;
-    fn_8010F668(m2, (f32*)&v2, *(f32*)(this_ + 0x268));
+    fn_8010F668(m2, (f32*)&v2, *(f32*)(this_ + DMZL_OFFSET(0x268)));
     PSMTXConcat(m1, m2, m1);
 
-    n = *(s32*)(this_ + 0x240) + 1;
-    *(s32*)(this_ + 0x240) = n;
-    if (*(s32*)(this_ + 0x240) >= 0xc8) {
-        *(s32*)(this_ + 0x240) = 0;
+    n = *(s32*)(this_ + DMZL_OFFSET(0x240)) + 1;
+    *(s32*)(this_ + DMZL_OFFSET(0x240)) = n;
+    if (*(s32*)(this_ + DMZL_OFFSET(0x240)) >= 0xc8) {
+        *(s32*)(this_ + DMZL_OFFSET(0x240)) = 0;
     }
-    n = *(s32*)(this_ + 0x240);
-    z = *(f32*)(this_ + 0x270);
+    n = *(s32*)(this_ + DMZL_OFFSET(0x240));
+    z = *(f32*)(this_ + DMZL_OFFSET(0x270));
     e = (u8*)fn_801902C0();
     if (*(u32*)(e + 0x284) != 0 && e[0x2a4] == 0) {
         e[0x2a4] = 1;
@@ -1570,14 +1573,14 @@ extern "C" void fn_8010F7EC(u8* this_, s32 param) {
     SwbmDrawParam prm;
     Mtx m;
     prm.reset();
-    prm.m4D = *(u32*)(this_ + 0x24c);
-    if (*(s32*)(this_ + 0x238) == 0x2f) {
-        *(s32*)(this_ + 0x264) += 0x258;
-        if (*(s32*)(this_ + 0x264) >= 0x10000) {
-            *(s32*)(this_ + 0x264) -= 0x10000;
+    prm.m4D = *(u32*)(this_ + DMZL_OFFSET(0x24c));
+    if (*(s32*)(this_ + DMZL_OFFSET(0x238)) == 0x2f) {
+        *(s32*)(this_ + DMZL_OFFSET(0x264)) += 0x258;
+        if (*(s32*)(this_ + DMZL_OFFSET(0x264)) >= 0x10000) {
+            *(s32*)(this_ + DMZL_OFFSET(0x264)) -= 0x10000;
         }
         f32 zero = lbl_8053C55C;
-        f32 s = sincosTable___5JMath[(u16)*(s32*)(this_ + 0x264) >> 5].sin;
+        f32 s = sincosTable___5JMath[(u16)*(s32*)(this_ + DMZL_OFFSET(0x264)) >> 5].sin;
         s = lbl_8053C560 * s;
         m[0][3] = zero;
         m[1][3] = zero;
@@ -1594,14 +1597,14 @@ extern "C" void fn_8010F7EC(u8* this_, s32 param) {
         prm.mMtx = m;
     }
     if (param == 0x21b) {
-        Actor_DrawSobSprite(this_, lbl_8046464C, param + *(s32*)(this_ + 0x304), &prm, 0x407, 0, 0, 1.0f, 1.0f);
+        Actor_DrawSobSprite(this_, lbl_8046464C, param + *(s32*)(this_ + DMZL_OFFSET(0x304)), &prm, 0x407, 0, 0, 1.0f, 1.0f);
     } else {
-        Actor_DrawSobSprite(this_, lbl_80464660, param + *(s32*)(this_ + 0x304), &prm, 0x407, 0, 0, 1.0f, 1.0f);
+        Actor_DrawSobSprite(this_, lbl_80464660, param + *(s32*)(this_ + DMZL_OFFSET(0x304)), &prm, 0x407, 0, 0, 1.0f, 1.0f);
     }
 }
 
 extern "C" void fn_8010F9F0(u8* p) {
-    switch (*(s32*)(p + 0x234)) {
+    switch (*(s32*)(p + DMZL_OFFSET(0x234))) {
     case 0:
     case 1:
         fn_8010E7E8(p, 0x31);
@@ -1612,15 +1615,11 @@ extern "C" void fn_8010F9F0(u8* p) {
     case 3:
         break;
     }
-    *(s32*)(p + 0x238) = 0x31;
+    *(s32*)(p + DMZL_OFFSET(0x238)) = 0x31;
 }
 
 extern "C" s32 fn_8010FA54(u8* this_) {
-#if defined(VERSION_G4SP01)
-    switch (*(s32*)(this_ + 0x23c)) {
-#else
-    switch (*(s32*)(this_ + 0x238)) {
-#endif
+    switch (*(s32*)(this_ + DMZL_OFFSET(0x238))) {
     case 47:
     case 61:
     case 62:

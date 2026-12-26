@@ -1,6 +1,7 @@
 // Functions imported from EverydaySimpleDev/FSA-Decomp (CC0).
 // TU 80192038-80197070 (GNON). Remaining functions are not yet decompiled.
 #define GAME_ACTOR_USE_SDK_VEC
+#include "Game/RegionalOffsets.h"
 #include "Game/Gnon.h"
 #include "std/math.h"
 extern u8 lbl_804C1BD0[];
@@ -43,7 +44,7 @@ static JGeometry::TVec3<f32> sPlayerPositions[4];
 extern void* lbl_8053AAF8;
 extern "C" void fn_80134DE4(void* game, void* a, void* b);
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_802D79E8(void* mgr, void* a, void* b, f32 x, f32 y);
+extern "C" void AreaManager_ShakeRoom(void* mgr, void* a, void* b, f32 x, f32 y);
 
 struct GnonVec { f32 x, y, z; };
 struct GnonShared {
@@ -61,7 +62,7 @@ extern "C" void fn_80196D24(f32* v, f32 x, f32 y) { v[0] = x; v[1] = y; }
 extern "C" void fn_80196D30(void* a, void* b) { fn_80134DE4(lbl_8053AAF8, a, b); }
 extern "C" f32* fn_80196D60(f32* v, f32 x, f32 y, f32 z) { v[0] = x; v[1] = y; v[2] = z; return v; }
 extern "C" void fn_80196D70(f32* dst, const f32* src) { dst[0] = src[0]; dst[1] = src[1]; dst[2] = src[2]; }
-extern "C" void fn_80196D8C(void* a, void* b, f32 x, f32 y) { fn_802D79E8(GetAreaManager(), a, b, x, y); }
+extern "C" void fn_80196D8C(void* a, void* b, f32 x, f32 y) { AreaManager_ShakeRoom(GetAreaManager(), a, b, x, y); }
 
 struct ActorVt_gnon {
     virtual void v0();
@@ -654,7 +655,7 @@ extern "C" void fn_801968C8(char* actor) {
     *(s32*)(actor + 0x2f8) = -1;
     *(f32*)(actor + 0x2b0) = *(f32*)(actor + 0x2ac) = 255.0f;
     actor[0x2a5] = 0;
-    self->mMoveAngle = (s32)(65536.0f * gnonRandom((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4)));
+    self->mMoveAngle = (s32)(65536.0f * gnonRandom((JMARandFast*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED)));
     fn_80196D70((f32*)(actor + 0x2dc), (f32*)(actor + 0xc));
     fn_80196D70((f32*)(actor + 0x2e8), (f32*)(actor + 0xc));
     fn_80196D60((f32*)(actor + 0x54), 1.0f, 1.0f, 1.0f);
@@ -1766,7 +1767,7 @@ extern "C" void fn_80196020(char* this_, s32 idx) {
 }
 
 static inline f32 gnonRand01() {
-    return gnonRandom((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4));
+    return gnonRandom((JMARandFast*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED));
 }
 
 

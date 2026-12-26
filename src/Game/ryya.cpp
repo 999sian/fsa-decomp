@@ -1,6 +1,7 @@
 // Functions imported from EverydaySimpleDev/FSA-Decomp (CC0).
 // TU 801A6690-801A8194 (RYYA). Remaining functions are not yet decompiled.
 #define GAME_ACTOR_USE_SDK_VEC
+#include "Game/RegionalOffsets.h"
 #include "Game/Actor.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JGeometry/Box.h"
@@ -86,7 +87,7 @@ extern "C" void fn_80458508(void*,s32);
 extern "C" void fn_8022B1C8(void);
 extern "C" void fn_801A7C48(void*);
 static inline f32 ryyaRandom() {
-    return ((JMath::TRandom_fast_*)(lbl_8053AAF8+0xb4))->get_ufloat_1();
+    return ((JMath::TRandom_fast_*)(lbl_8053AAF8+GAME_RNG_SEED))->get_ufloat_1();
 }
 static inline void ryyaSetCycle(char* p, s32 st) {
     if (*(s32*)(p + 0x250) != st) {

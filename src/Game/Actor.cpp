@@ -3,6 +3,7 @@
 #define PSMTXScale SDK_PSMTXScale
 #define PSMTXConcat SDK_PSMTXConcat
 #define PSMTXIdentity SDK_PSMTXIdentity
+#include "Game/RegionalOffsets.h"
 #include "JSystem/JGeometry/Vec.h"
 #undef PSMTXIdentity
 #undef PSMTXConcat
@@ -88,7 +89,7 @@ void fn_802D7704(void* mgr, s32 a, u8 b, u32 c);
 void fn_802D7E04(void* mgr, u32 kind);
 void* isRoomSwitchSet(void* mgr, u32 kind);
 void fn_802D8050(void* mgr, u32 kind, u32 a, u32 b);
-u8 fn_802265DC(f32* b, int a, int c);
+u8 Tile_IsBlockedAt(f32* b, int a, int c);
 void* fn_8020D58C();
 u8 fn_8020D6AC(void* entry, int a, f32* b, s32 d, int e);
 void fn_801CB71C(void* a, void* b, int c, int d);
@@ -313,7 +314,7 @@ int Actor::v17(int a, f32* b) {
         static inline int check(Actor* self, u32 r, f32* p) {
             s32 region;
             int result = 1;
-            if (fn_802265DC(p, r, 0) == 0) {
+            if (Tile_IsBlockedAt(p, r, 0) == 0) {
                 region = self->field_198;
                 u8* base = static_cast<u8*>(fn_8020D58C());
                 if (fn_8020D6AC(base + 4 + base[1] * 0x784, r, p, region, 0) == 0) {
@@ -784,8 +785,8 @@ extern u32 lbl_80469EF8[];
 static inline f32 ActorRand37AC(unsigned int* base, int multiplier, const f32 one = lbl_8053F774)
 {
     union { unsigned int bits; f32 value; } out;
-    base[0xB4 / 4] = base[0xB4 / 4] * multiplier + 0x3C6EF35F;
-    out.bits = (base[0xB4 / 4] >> 9) | 0x3F800000;
+    base[GAME_RNG_SEED / 4] = base[GAME_RNG_SEED / 4] * multiplier + 0x3C6EF35F;
+    out.bits = (base[GAME_RNG_SEED / 4] >> 9) | 0x3F800000;
     return out.value - one;
 }
 u32 Actor_ApplyHit(Actor* actor, u32 damage, void* sourcePos, u32 effectOffset, u32 hitType, u32 playerIndex)
@@ -1315,31 +1316,51 @@ extern "C" void fn_801EF510(Actor* a) {
     fn_801F2DB4(a, 0x4E554C4C, 0x4E554C4C, &local);
 }
 
-extern "C" void fn_801EF574(void* a, void* b, f32* v, const void* rec) {
-    UnkDrawRec local;
-    *(u32*)&local.field_10=-1;
-    *(u32*)&local.field_14=-1;
-    for(u8 i=0;i<16;i++) local.field_00[i]=i;
-    *(u32*)&local.field_10=-1; *(u32*)&local.field_14=0;
-    local.field_18=0;
-    local.field_1C=0;local.field_1D=0;local.field_1E=0;local.field_1F=1;
-    local.field_20=1;local.field_21=0;local.field_22=0;local.field_23=0;
-    local.field_24=0;local.field_25=0;local.field_26=1;local.field_28=3;
-    local.field_2C=1;local.field_2D=0;local.field_2E=0;
-    local.field_30=-1;local.field_34=0;local.field_38=2;
-    if(rec) local=*(const UnkDrawRec*)rec;
-    local.field_10=0;
-    local.field_11=0;
-    local.field_12=0;
-    local.field_13 >>= 1;
-    local.field_28=1;
-    local.field_2E=0x3f;
-    local.field_1C=0;
-    *(s8*)&local.field_1D=-2;
-    local.field_20=0;
-    void* res=*(void**)((u8*)lbl_8053AAF8+0xa4);
-    void* name=(void*)((EffResMgr*)res)->load(0x534f4220,a);
-    fn_802F86CC(*(void**)((u8*)lbl_8053AB10+0x20),v,name,(u32)b,&local,lbl_8053F774,lbl_8053F774);
+extern "C" void Actor_DrawSpriteShadow(void* resourceKey, void* frame, f32* position, const void* drawSettings) {
+    // Draw the sprite in black at half the original alpha.
+    UnkDrawRec shadow;
+    *(u32*)&shadow.field_10 = -1;
+    *(u32*)&shadow.field_14 = -1;
+    for (u8 i = 0; i < 16; i++) {
+        shadow.field_00[i] = i;
+    }
+    *(u32*)&shadow.field_10 = -1; *(u32*)&shadow.field_14 = 0;
+    shadow.field_18 = 0;
+    shadow.field_1C = 0;
+    shadow.field_1D = 0;
+    shadow.field_1E = 0;
+    shadow.field_1F = 1;
+    shadow.field_20 = 1;
+    shadow.field_21 = 0;
+    shadow.field_22 = 0;
+    shadow.field_23 = 0;
+    shadow.field_24 = 0;
+    shadow.field_25 = 0;
+    shadow.field_26 = 1;
+    shadow.field_28 = 3;
+    shadow.field_2C = 1;
+    shadow.field_2D = 0;
+    shadow.field_2E = 0;
+    shadow.field_30 = -1;
+    shadow.field_34 = 0;
+    shadow.field_38 = 2;
+    
+    if (drawSettings) {
+        shadow = *(const UnkDrawRec*)drawSettings;
+    }
+
+    shadow.field_10 = 0;
+    shadow.field_11 = 0;
+    shadow.field_12 = 0;
+    shadow.field_13 >>= 1;
+    shadow.field_28 = 1;
+    shadow.field_2E = 0x3f;
+    shadow.field_1C = 0;
+    *(s8*)&shadow.field_1D = -2;
+    shadow.field_20 = 0;
+    void* resources = *(void**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
+    void* sprite = (void*)((EffResMgr*)resources)->load('SOB ', resourceKey);
+    fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), position, sprite, (u32)frame, &shadow, lbl_8053F774, lbl_8053F774);
 }
 
 /* --- 0x801F3604: detach from the area manager (no field_11C clear) ---------- */
@@ -1363,7 +1384,7 @@ extern "C" void fn_801F4694(const Actor* a) {
 }
 
 /* --- 0x801F320C: kind test against field_04 -------------------------------- */
-extern "C" u32 fn_801F320C(const Actor* a, u32 x) {
+extern "C" u32 Actor_IsPlayerInRoom(const Actor* a, u32 x) {
     s32 id = a->field_04;
     u32 r = 0;
     s32 k = GetPlayerRoom(x);
@@ -1566,6 +1587,177 @@ static inline bool v04Overlap(const JGeometry::TBox2<f32>& rect, const f32* p) {
     return box.intersect(other);
 }
 
+typedef JGeometry::TBox2<f32> V04Box;
+typedef JGeometry::TVec2<f32> V04Vec;
+static inline bool v04BoxesOverlap(const V04Box& a, const V04Box& b) {
+    V04Box box(a);
+    return box.intersect(b);
+}
+static inline bool v04A(const V04Box& rect, const f32* p) {
+    V04Box box(rect);
+    V04Box other(-12.0f, -28.0f, 12.0f, 12.0f);
+    other.addPos(p[0], p[1]);
+    other.i.y -= p[2];
+    other.f.y -= p[2];
+    return box.intersect(other);
+}
+static inline bool v04B(const V04Box& rect, const f32* p) {
+    V04Box other(-12.0f, -28.0f, 12.0f, 12.0f);
+    other.addPos(p[0], p[1]);
+    other.addPos(0.0f, -p[2]);
+    return v04BoxesOverlap(rect, other);
+}
+static inline bool v04C(const V04Box& rect, const f32* p) {
+    return v04BoxesOverlap(rect, V04Box(-12.0f + p[0], -28.0f + p[1] - p[2], 12.0f + p[0], 12.0f + p[1] - p[2]));
+}
+static inline void v04PlayerBox(V04Box& out, const f32* p) {
+    out.set(-12.0f + p[0], -28.0f + p[1] - p[2], 12.0f + p[0], 12.0f + p[1] - p[2]);
+}
+static inline bool v04D(const V04Box& rect, const f32* p) {
+    V04Box other;
+    v04PlayerBox(other, p);
+    return v04BoxesOverlap(rect, other);
+}
+static inline bool v04E(const V04Box& rect, const f32* p) {
+    V04Vec lo(-12.0f + p[0], -28.0f + p[1] - p[2]);
+    V04Vec hi(12.0f + p[0], 12.0f + p[1] - p[2]);
+    V04Box box(rect);
+    box.i.setMax(lo);
+    box.f.setMin(hi);
+    return box.isValid();
+}
+static inline bool v04F(const V04Box& rect, const f32* p) {
+    V04Vec i(rect.i);
+    i.setMax(V04Vec(-12.0f + p[0], -28.0f + p[1] - p[2]));
+    V04Vec f(rect.f);
+    f.setMin(V04Vec(12.0f + p[0], 12.0f + p[1] - p[2]));
+    return f.isAbove(i);
+}
+static inline bool v04G(const V04Box& rect, const f32* p) {
+    V04Box other(V04Vec(-12.0f + p[0], -28.0f + p[1] - p[2]), V04Vec(12.0f + p[0], 12.0f + p[1] - p[2]));
+    V04Box box(rect);
+    return box.intersect(other);
+}
+static inline bool v04H(const V04Box& rect, const f32* p) {
+    f32 x0 = rect.i.x;
+    f32 y0 = rect.i.y;
+    f32 x1 = rect.f.x;
+    f32 y1 = rect.f.y;
+    V04Box other(-12.0f + p[0], -28.0f + p[1] - p[2], 12.0f + p[0], 12.0f + p[1] - p[2]);
+    if (x0 <= other.i.x) x0 = other.i.x;
+    if (y0 <= other.i.y) y0 = other.i.y;
+    if (x1 >= other.f.x) x1 = other.f.x;
+    if (y1 >= other.f.y) y1 = other.f.y;
+    return x1 >= x0 && y1 >= y0 ? true : false;
+}
+
+static inline bool v04I(const V04Box& rect, const f32* p) {
+    f32 z = p[2];
+    V04Box box(rect);
+    V04Box other(-12.0f + p[0], -28.0f + p[1] - z, 12.0f + p[0], 12.0f + p[1] - z);
+    return box.intersect(other);
+}
+static inline bool v04J(const V04Box& rect, const f32* p) {
+    V04Box box(rect);
+    const f32& z = p[2];
+    V04Box other(-12.0f + p[0], -28.0f + p[1] - z, 12.0f + p[0], 12.0f + p[1] - z);
+    return box.intersect(other);
+}
+static inline bool v04K(const V04Box& rect, const f32* p, const f32 z) {
+    V04Box box(rect);
+    V04Box other(-12.0f + p[0], -28.0f + p[1] - z, 12.0f + p[0], 12.0f + p[1] - z);
+    return box.intersect(other);
+}
+static inline bool v04L(const V04Box& rect, const f32* p) {
+    V04Box box;
+    box.i = rect.i;
+    box.f.x = rect.f.x;
+    box.f.y = rect.f.y;
+    V04Box other(-12.0f + p[0], -28.0f + p[1] - p[2], 12.0f + p[0], 12.0f + p[1] - p[2]);
+    return box.intersect(other);
+}
+static inline bool v04M(const V04Box& rect, const f32* p) {
+    V04Box box;
+    box.i = rect.i;
+    V04Box other(-12.0f + p[0], -28.0f + p[1] - p[2], 12.0f + p[0], 12.0f + p[1] - p[2]);
+    box.f.x = rect.f.x;
+    box.f.y = rect.f.y;
+    return box.intersect(other);
+}
+static inline bool v04N(const V04Box& rect, const f32* p) {
+    V04Vec i(rect.i);
+    V04Box other(-12.0f + p[0], -28.0f + p[1] - p[2], 12.0f + p[0], 12.0f + p[1] - p[2]);
+    V04Vec f(rect.f);
+    i.setMax(other.i);
+    f.setMin(other.f);
+    return f.isAbove(i);
+}
+static inline bool v04O(const V04Box& rect, const f32* p) {
+    V04Box other(-12.0f + p[0], -28.0f + p[1] - p[2], 12.0f + p[0], 12.0f + p[1] - p[2]);
+    V04Vec f(rect.f);
+    V04Vec i(rect.i);
+    i.setMax(other.i);
+    f.setMin(other.f);
+    return f.isAbove(i);
+}
+
+static inline bool v04P(const V04Box& rect, const f32* p) {
+    V04Box box(rect);
+    f32 z = p[2];
+    V04Box other(-12.0f + p[0], -28.0f + p[1] - z, 12.0f + p[0], 12.0f + p[1] - z);
+    return box.intersect(other);
+}
+static inline bool v04Q(const V04Box& rect, const f32* p) {
+    V04Box box(rect);
+    V04Box other;
+    f32 z = p[2];
+    other.set(-12.0f + p[0], -28.0f + p[1] - z, 12.0f + p[0], 12.0f + p[1] - z);
+    return box.intersect(other);
+}
+static inline bool v04R(const V04Box& rect, const f32* p) {
+    V04Box other;
+    V04Vec i(rect.i);
+    f32 z = p[2];
+    V04Vec f(rect.f);
+    other.set(-12.0f + p[0], -28.0f + p[1] - z, 12.0f + p[0], 12.0f + p[1] - z);
+    i.setMax(other.i);
+    f.setMin(other.f);
+    return f.isAbove(i);
+}
+static inline bool v04S(const V04Box& rect, const f32* p) {
+    V04Box box(rect);
+    V04Box other;
+    JGeometry::TVec3<f32> pos;
+    pos.x = p[0];
+    pos.y = p[1];
+    pos.z = p[2];
+    other.set(-12.0f + pos.x, -28.0f + pos.y - pos.z, 12.0f + pos.x, 12.0f + pos.y - pos.z);
+    return box.intersect(other);
+}
+static inline void v04SetBox(V04Box& out, const f32 x, const f32 y, const f32 z) {
+    out.set(-12.0f + x, -28.0f + y - z, 12.0f + x, 12.0f + y - z);
+}
+static inline bool v04T(const V04Box& rect, const f32* p) {
+    V04Box box(rect);
+    V04Box other;
+    v04SetBox(other, p[0], p[1], p[2]);
+    return box.intersect(other);
+}
+static inline bool v04U(const V04Box& rect, const f32* p) {
+    V04Box other;
+    v04SetBox(other, p[0], p[1], p[2]);
+    V04Box box(rect);
+    return box.intersect(other);
+}
+static inline void v04SetBoxZ(V04Box& out, const f32* p, f32 z) {
+    out.set(-12.0f + p[0], -28.0f + p[1] - z, 12.0f + p[0], 12.0f + p[1] - z);
+}
+static inline bool v04V(const V04Box& rect, const f32* p) {
+    V04Box other;
+    v04SetBoxZ(other, p, p[2]);
+    return v04BoxesOverlap(rect, other);
+}
+
 /* --- v04 (0x801F5790): per-slot ground/overlap prologue --------------------- */
 void Actor::v04() {
     if (field_0C.z <= 16.0f && field_68 - field_60 > 0.0f && field_6C - field_64 > 0.0f) {
@@ -1734,7 +1926,7 @@ extern "C" u32 fn_801F132C(Actor* a, s32 b, s32 c, s32* d) {
 /* 0x19660d/0x3c6ef35f is the fast LCG the retail code keeps at
  * lbl_8053AAF8+0xB4; the caller only ever wants the [0,1) mantissa field. */
 static inline f32 v07Rand01() {
-    u32* s = (u32*)((u8*)lbl_8053AAF8 + 0xb4);
+    u32* s = (u32*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
     *s = *s * 0x19660du + 0x3c6ef35fu;
     u32 a = (*s >> 9) | 0x3f800000u;
     return *(f32*)&a - 1.0f;
@@ -1745,8 +1937,8 @@ static inline f32 v07Rand01() {
  * single shared `ok = 0`) - that is what puts the two `li r0, 0` blocks in
  * front of the value computation. */
 static inline s32 v07FlagTest() {
-    s32 x = *(s32*)(lbl_80529DEC + 0x118);
-    s32 y = *(s32*)(lbl_80529DEC + 0x11c);
+    s32 x = *(s32*)(lbl_80529DEC + SHARED_STAGE);
+    s32 y = *(s32*)(lbl_80529DEC + SHARED_STAGE_PART);
     s32 ok;
     if (x < 0 || x > 7) {
         ok = 0;
@@ -2834,7 +3026,7 @@ extern "C" void Actor_DrawShadow(s32 room, const f32* pos, const u8* actorDraw, 
         frame = lbl_8053F738[step] + 0x18f;
         terrainPos.set(pos[0], 0.1f + pos[1], pos[2]);
         if (room < ACTOR_TV_ROOM_COUNT) {
-            EffResMgr* resources = (EffResMgr*)*(void**)((u8*)lbl_8053AAF8 + 0xa4);
+            EffResMgr* resources = (EffResMgr*)*(void**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
             void* sprite = (void*)resources->load('SOB ', lbl_8046A020); // enemy_both2_sob.bin
             fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), &terrainPos, sprite, frame, &param, 1.0f, 1.0f);
         }
@@ -2863,7 +3055,7 @@ extern "C" void Actor_DrawShadow(s32 room, const f32* pos, const u8* actorDraw, 
         param.mMatrix = mtx;
         if (spriteFile != 0) {
             if (room < ACTOR_TV_ROOM_COUNT) {
-                EffResMgr* resources = (EffResMgr*)*(void**)((u8*)lbl_8053AAF8 + 0xa4);
+                EffResMgr* resources = (EffResMgr*)*(void**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
                 void* sprite = (void*)resources->load('SOB ', spriteFile);
                 fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), &spritePos, sprite, spriteFrame, &param, 1.0f, 1.0f);
             }
@@ -2876,7 +3068,7 @@ extern "C" void Actor_DrawShadow(s32 room, const f32* pos, const u8* actorDraw, 
         scaleX = lbl_80469FA8[shadowType];
         shadowPos.set(pos[0], pos[1], 0.0f);
         if (room < ACTOR_TV_ROOM_COUNT) {
-            EffResMgr* resources = (EffResMgr*)*(void**)((u8*)lbl_8053AAF8 + 0xa4);
+            EffResMgr* resources = (EffResMgr*)*(void**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
             void* sprite = (void*)resources->load('SOB ', lbl_8046A034); // kage_sob.bin
             fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), &shadowPos, sprite, shadowType, &param, scaleX, 1.0f);
         }
@@ -3060,7 +3252,7 @@ extern "C" s32 Actor_Spawn(void* mgr, u32 tag, u32 id, f32* pos, s32 n);
 extern "C" void fn_80138B7C(void* mgr);
 extern "C" void Sound_StopBgm(void* a, u32 b);
 
-struct V09Rng { u8 pad[0xB4]; u32 seed; };
+struct V09Rng { u8 pad[GAME_RNG_SEED]; u32 seed; };
 inline void v09Set(Vec* v, f32 x, f32 y, f32 z) { v->x = x; v->y = y; v->z = z; }
 inline f32 v09Rand01() {
     V09Rng* r = (V09Rng*)lbl_8053AAF8;
@@ -3326,7 +3518,7 @@ extern "C" void Actor_DrawSprite(Actor* __restrict actor, void* spriteKey, void*
          * present) extra `bge` this produces, so it is kept deliberately. */
         if (static_cast<s32>(actor->field_04) < 8) {
             UnkDrawObj* resources =
-                *reinterpret_cast<UnkDrawObj**>(static_cast<u8*>(lbl_8053AAF8) + 0xA4);
+                *reinterpret_cast<UnkDrawObj**>(static_cast<u8*>(lbl_8053AAF8) + GAME_UI_ARCHIVE);
             u32 spriteData = resources->v4('SOB ', spriteKey);
             fn_802F86CC(*reinterpret_cast<void**>(static_cast<u8*>(lbl_8053AB10) + 0x20),
                         &actor->field_0C, (void*)spriteData, (u32)frame, &drawParams, scaleX, scaleY);
@@ -3336,6 +3528,6 @@ extern "C" void Actor_DrawSprite(Actor* __restrict actor, void* spriteKey, void*
         JGeometry::TVec3<f32> position(*(JGeometry::TVec3<f32>*)&actor->field_0C);
         position.x += *reinterpret_cast<f32*>(roomManager + 0xCC);
         position.y += *reinterpret_cast<f32*>(roomManager + 0xD0);
-        fn_801EF574(spriteKey, frame, reinterpret_cast<f32*>(&position), &drawParams);
+        Actor_DrawSpriteShadow(spriteKey, frame, reinterpret_cast<f32*>(&position), &drawParams);
     }
 }

@@ -13,6 +13,9 @@ struct DMGLFadeFields {
     s32 fadeState;
     u8 unk_0x238[8];
     s32 fadeFrames;
+#if defined(VERSION_G4SP01)
+    s32 palTiming[5];
+#endif
     u8 red;
     u8 green;
     u8 blue;

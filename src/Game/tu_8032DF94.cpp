@@ -1,4 +1,5 @@
 #define GAME_ACTOR_USE_SDK_VEC
+#include "Game/RegionalOffsets.h"
 #include "Game/Actor.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "Game/ItemBase.h"
@@ -98,7 +99,7 @@ extern "C" void fn_8032DF94(Ry02* p) {
         mtx[2][2] = scale * r22;
         sprite = p->mFrame + lbl_804AB810[p->mKind];
         if ((s32)p->mRoom < 8) {
-            void* res = ((FsaResourceManager*)*(void**)((u8*)lbl_8053AAF8 + 0xa4))->getResource('SOB ', lbl_80471A50);
+            void* res = ((FsaResourceManager*)*(void**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource('SOB ', lbl_80471A50);
             fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), &p->mPos, res, sprite, &rec, lbl_80541E44, lbl_80541E44);
         }
         return;
@@ -114,7 +115,7 @@ extern "C" void fn_8032DF94(Ry02* p) {
         rec.b2d = 1;
         sprite = p->mFrame + lbl_804AB810[p->mKind];
         if ((s32)p->mRoom < 8) {
-            void* res = ((FsaResourceManager*)*(void**)((u8*)lbl_8053AAF8 + 0xa4))->getResource('SOB ', lbl_80471A50);
+            void* res = ((FsaResourceManager*)*(void**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource('SOB ', lbl_80471A50);
             fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), &p->mPos, res, sprite, &rec, lbl_80541E44, lbl_80541E44);
         }
     }
@@ -126,12 +127,6 @@ extern "C" f32 lbl_80541E54;
 extern "C" f32 lbl_80541E50;
 extern "C" f32 lbl_80541E48;
 extern "C" void fn_8032E3BC(Actor* p) {
-    struct H {
-        static inline void bob(Actor* p) {
-            f32 h = 4.0f * sincosTable___5JMath[(u16)*(s32*)((char*)p + 0x250) >> 5].sin + 24.0f;
-            ApproachClamped((char*)p + 0x14, h, 0.3f, 1.0f);
-        }
-    };
     s32 i1c = 0;
     u16 s8 = 0;
     s32 i18 = 0;
@@ -139,6 +134,7 @@ extern "C" void fn_8032E3BC(Actor* p) {
     u8 flag = 0;
     f32 box[4];
     s32 r29;
+    f32 h;
     f32 x;
     f32 y;
     y = p->field_0C.y;
@@ -182,12 +178,13 @@ extern "C" void fn_8032E3BC(Actor* p) {
     }
     switch (*(s32*)((char*)p + 0x230)) {
     case 0: {
-        H::bob(p);
+        h = 4.0f * sincosTable___5JMath[(u16)*(s32*)((char*)p + 0x250) >> 5].sin + 24.0f;
+        ApproachClamped((char*)p + 0x14, h, 0.3f, 1.0f);
         {
             char* g = (char*)lbl_8053AAF8;
-            u32 s = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
-            *(u32*)(g + 0xb4) = s;
-            u32 b = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
+            u32 s = *(u32*)(g + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+            *(u32*)(g + GAME_RNG_SEED) = s;
+            u32 b = (*(u32*)(g + GAME_RNG_SEED) >> 9) | 0x3f800000;
             *(s32*)((char*)p + 0x250) += (s32)(256.0f * (*(f32*)&b - 1.0f)) + 0x200;
         }
         {
@@ -312,9 +309,9 @@ extern "C" void fn_8032E3BC(Actor* p) {
         *(s32*)((char*)p + 0x24c) &= 3;
         if (*(s32*)((char*)p + 0x24c) == 0) {
             char* g = (char*)lbl_8053AAF8;
-            u32 seed = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
-            *(u32*)(g + 0xb4) = seed;
-            u32 bits = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
+            u32 seed = *(u32*)(g + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+            *(u32*)(g + GAME_RNG_SEED) = seed;
+            u32 bits = (*(u32*)(g + GAME_RNG_SEED) >> 9) | 0x3f800000;
             *(s32*)((char*)p + 0x240) = (s32)(60.0f * (*(f32*)&bits - 1.0f)) + 60;
         } else *(s32*)((char*)p + 0x240) = 2;
     }
@@ -378,9 +375,9 @@ extern "C" void Ry02_Init(Ry02* p) {
     p->mState = RY02_FLOATING;
     {
         char* game = (char*)lbl_8053AAF8;
-        u32 seed = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
-        *(u32*)(game + 0xb4) = seed;
-        u32 bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+        u32 seed = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+        *(u32*)(game + GAME_RNG_SEED) = seed;
+        u32 bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
         p->mCircleAngle = (s32)(65535.0f * (*(f32*)&bits - 1.0f));
     }
     switch (p->field_94) {
@@ -389,9 +386,9 @@ extern "C" void Ry02_Init(Ry02* p) {
         p->field_98 = 2;
         {
             char* game = (char*)lbl_8053AAF8;
-            u32 seed = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
-            *(u32*)(game + 0xb4) = seed;
-            u32 bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+            u32 seed = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+            *(u32*)(game + GAME_RNG_SEED) = seed;
+            u32 bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
             *(s32*)&p->field_98 |= (s32)(1.99f * (*(f32*)&bits - 1.0f));
         }
         break;
@@ -399,9 +396,9 @@ extern "C" void Ry02_Init(Ry02* p) {
         p->mPos.z = 24.0f;
         {
             char* game = (char*)lbl_8053AAF8;
-            u32 seed = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
-            *(u32*)(game + 0xb4) = seed;
-            u32 bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+            u32 seed = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+            *(u32*)(game + GAME_RNG_SEED) = seed;
+            u32 bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
             *(s32*)&p->field_98 |= (s32)(1.99f * (*(f32*)&bits - 1.0f));
         }
         break;

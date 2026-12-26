@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #define Vec SDKVec
 #include "JSystem/JGeometry/Vec.h"
@@ -68,7 +69,7 @@ extern "C" void fn_8034549C(char* this_) {
 
 extern "C" void ApproachClamped(f32* value, f32 target, f32 rate, f32 limit);
 extern "C" u8 fn_801F2618(Actor* this_, Vec* push, s32 flag);
-extern "C" u8 fn_802265DC(f32* pos, s32 room, s32 flag);
+extern "C" u8 Tile_IsBlockedAt(f32* pos, s32 room, s32 flag);
 extern "C" s32 fn_80346330(u8* this_);
 extern void* lbl_8053AAF8;
 extern const f32 lbl_805423B8;
@@ -90,14 +91,14 @@ extern const f32 lbl_805423F4;
 extern const f32 lbl_805423F8;
 static inline f32 tuRandUnit() {
     u8* g = (u8*)lbl_8053AAF8;
-    *(u32*)(g + 0xb4) = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
-    u32 bits = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
+    *(u32*)(g + GAME_RNG_SEED) = *(u32*)(g + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+    u32 bits = (*(u32*)(g + GAME_RNG_SEED) >> 9) | 0x3f800000;
     return *(f32*)&bits - lbl_805423A8;
 }
 static inline f32 tuRandLit() {
     u8* g = (u8*)lbl_8053AAF8;
-    *(u32*)(g + 0xb4) = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
-    u32 bits = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
+    *(u32*)(g + GAME_RNG_SEED) = *(u32*)(g + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+    u32 bits = (*(u32*)(g + GAME_RNG_SEED) >> 9) | 0x3f800000;
     return *(f32*)&bits - 1.0f;
 }
 static inline void tuSetSwimVel(u8* self, f32 speed) {
@@ -146,7 +147,7 @@ extern "C" void fn_80345744(u8* self) {
                 d.z = zero;
                 pos = (JGeometry::TVec3f*)(self + 0xc);
                 pos->add(d);
-                if (!fn_802265DC((f32*)pos, *(s32*)(self + 0x4), 0)) {
+                if (!Tile_IsBlockedAt((f32*)pos, *(s32*)(self + 0x4), 0)) {
                     break;
                 }
                 angle += 0x1000;
@@ -280,7 +281,7 @@ extern "C" void fn_80345744(u8* self) {
 extern "C" void Actor_FindNearestPlayer(void*, s32, u16*, s32*, f32*, s32*, s32, s32);
 extern "C" u8 fn_80233E40(s32);
 extern "C" u8 fn_8022B7C4(s32);
-extern "C" s32 fn_8022CAF8(s32);
+extern "C" s32 GetPlayerFormation(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" Vec* GetPlayerPosition(s32);
 extern "C" s32 ClassifyBamAngleToQuadrant(u16);
@@ -332,7 +333,7 @@ extern "C" s32 fn_80346330(u8* actor) {
     }
 
     for (playerIndex = 0; playerIndex < 4; playerIndex++) {
-        if (fn_8022CAF8(playerIndex) == 4 || fn_8022CAF8(playerIndex) == 5) {
+        if (GetPlayerFormation(playerIndex) == 4 || GetPlayerFormation(playerIndex) == 5) {
             continue;
         }
         if (*(s32*)(actor + 0x270) == playerIndex) {
@@ -378,8 +379,8 @@ extern "C" s32 Actor_CreateByID(void* mgr, u32 id, u32 room, void* pos, u32 arg,
 
 static inline f32 tuRandF() {
     u8* g = (u8*)lbl_8053AAF8;
-    *(u32*)(g + 0xb4) = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
-    u32 bits = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
+    *(u32*)(g + GAME_RNG_SEED) = *(u32*)(g + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+    u32 bits = (*(u32*)(g + GAME_RNG_SEED) >> 9) | 0x3f800000;
     return *(f32*)&bits - lbl_805423A8;
 }
 

@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "Game/ItemBase.h"
 #include "JSystem/JMath/Inline.h"
 #include "JSystem/JMath/JMath.h"
@@ -316,7 +317,7 @@ extern "C" void fn_80355610(char* this_) {
         rec.w18 = mtx;
         saved = *(JGeometry::TVec3f*)(this_ + 0xc);
         *(f32*)(this_ + 0x10) += 1.0f;
-        Actor_DrawTexture(this_, (*(MrtaResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('TIMG', name), &rec, 7, 0.0f, -1.0f, 0.0f);
+        Actor_DrawTexture(this_, (*(MrtaResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('TIMG', name), &rec, 7, 0.0f, -1.0f, 0.0f);
         *(JGeometry::TVec3f*)(this_ + 0xc) = saved;
         break;
     case 1:
@@ -336,7 +337,7 @@ extern "C" u8 fn_8023E8F0(s32);
 extern "C" u8 fn_8023188C(s32);
 extern "C" u8 fn_802319B4(s32, s32);
 extern "C" u8 fn_80234D94(s32);
-extern "C" s32 fn_8022CAF8(s32);
+extern "C" s32 GetPlayerFormation(s32);
 extern "C" u8 fn_8022F9E4(s32, s32, s32, s32);
 extern "C" u8 isSamePlayerGroup(s32,s32);
 extern "C" void fn_80230C6C(s32);
@@ -453,7 +454,7 @@ extern "C" void fn_803558A4(Mrta* this_) {
         if (this_->mSideCounts[this_->mSide] >= 4) {
             for (s32 i = 0; i < 4; i++) {
                 this_->mRecords[i].mPos = *(JGeometry::TVec3f*)GetPlayerPosition(i);
-                this_->mRecords[i].mPlayerState = fn_8022CAF8(i);
+                this_->mRecords[i].mPlayerState = GetPlayerFormation(i);
                 if (this_->mPlayerSides[i] == this_->mSide && carriers < 4) {
                     if (fn_8022F9E4(i, this_->field_198, 1, 0)) {
                         this_->mCarriers[carriers] = i;
@@ -483,7 +484,7 @@ extern "C" void fn_803558A4(Mrta* this_) {
             next = positions;
             for (s32 i = 0; i < 4; i++) {
                 if (this_->mPlayerSides[i] == this_->mSide && this_->mRecords[i].mReleased == 0 &&
-                    this_->mRecords[i].mPlayerState != fn_8022CAF8(i)) {
+                    this_->mRecords[i].mPlayerState != GetPlayerFormation(i)) {
                     fn_80230C6C(i);
                     return;
                 }

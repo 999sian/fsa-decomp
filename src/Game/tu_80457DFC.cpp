@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "JSystem/JAudio/Interface/JAISoundParams.h"
 #include "JSystem/JAudio/Interface/JAISound.h"
 #include "JSystem/JAudio/Interface/JAISoundHandles.h"
@@ -116,7 +117,7 @@ struct Unk804580DCBank {
 };
 
 struct Unk80458F9C {
-    char pad0[0x58];
+    char pad0[SOUND_CURRENT_BGM];
     u32 m58;
     u32 m5C;
     u32 m60;
@@ -191,9 +192,9 @@ static inline f32 calcVolume(const char* p, f32 dist) {
 
 static inline void startAudioSpecial(u8* self, u32 id) {
     if(self[4])return;
-    if(self[5]==1 && *(Unk80458F04Sound**)(self+0x84) && id==(*(Unk80458F04Sound**)(self+0x84))->mID)return;
-    ((JAISoundStarter*)*(void**)(self+0x30))->startSound(JAISoundID(id),(JAISoundHandle*)(self+0x84),0);
-    if(*(Unk80458F04Sound**)(self+0x84))(*(Unk80458F04Sound**)(self+0x84))->mMove.moveVolume(*(f32*)(self+0x50),0);
+    if(self[5]==1 && *(Unk80458F04Sound**)(self+SOUND_OFFSET(0x84)) && id==(*(Unk80458F04Sound**)(self+SOUND_OFFSET(0x84)))->mID)return;
+    ((JAISoundStarter*)*(void**)(self+0x30))->startSound(JAISoundID(id),(JAISoundHandle*)(self+SOUND_OFFSET(0x84)),0);
+    if(*(Unk80458F04Sound**)(self+SOUND_OFFSET(0x84)))(*(Unk80458F04Sound**)(self+SOUND_OFFSET(0x84)))->mMove.moveVolume(*(f32*)(self+SOUND_OFFSET(0x50)),0);
 }
 struct AudioContext { u8 pad[0x18]; JAUSoundObject* channels[4]; };
 
@@ -243,7 +244,7 @@ struct Unk80458F04 {
     u8 m5;
     char pad6[0x30 - 6];
     Unk80458F04Starter* m30;
-    char pad34[0x50 - 0x34];
+    char pad34[SOUND_OFFSET(0x50) - 0x34];
     f32 m50;
     char pad54[0x80 - 0x54];
     Unk80458F04Sound* m80;
@@ -296,7 +297,7 @@ extern "C" void fn_80457DFC(u8* this_, u8 v) {
 }
 
 extern "C" void fn_80457E04(u8* this_, u8 flag) {
-    if (this_[0x8c] == 0 && this_[0x8b] == 0) {
+    if (this_[SOUND_OFFSET(0x8c)] == 0 && this_[SOUND_OFFSET(0x8b)] == 0) {
         if (flag) {
             fn_80458744(this_, 3);
         } else {
@@ -309,10 +310,10 @@ extern "C" const f64 lbl_80543EB8;
 extern "C" s32 lbl_8053A26C;
 extern "C" f32 lbl_8053A268;
 extern "C" void fn_80457E54(u8* this_, u8 flag) {
-    this_[0x8c] = flag;
+    this_[SOUND_OFFSET(0x8c)] = flag;
     if (flag) {
         fn_80458744(this_, 2);
-        void* obj = *(void**)(this_ + 0x80);
+        void* obj = *(void**)(this_ + SOUND_OFFSET(0x80));
         if (obj != NULL) {
             f32* p = ((Unk80457E54Vt*)obj)->v8();
             if (p != NULL) {
@@ -335,7 +336,7 @@ extern "C" void fn_80457E54(u8* this_, u8 flag) {
         }
     } else {
         fn_80458744(this_, 0);
-        void* obj = *(void**)(this_ + 0x80);
+        void* obj = *(void**)(this_ + SOUND_OFFSET(0x80));
         if (obj != NULL) {
             f32* p = ((Unk80457E54Vt*)obj)->v8();
             if (p != NULL) {
@@ -349,12 +350,12 @@ extern "C" void fn_80457E54(u8* this_, u8 flag) {
 }
 
 extern "C" void fn_80457F60(u8* this_) {
-    this_[0x74] = 1;
+    this_[SOUND_OFFSET(0x74)] = 1;
 }
 
 extern "C" void fn_80457F6C(u8* this_) {
-    this_[0x74] = 0;
-    this_[0x6d] = 0xb4;
+    this_[SOUND_OFFSET(0x74)] = 0;
+    this_[SOUND_OFFSET(0x6d)] = 0xb4;
 }
 
 extern "C" s32 fn_80457F80(u8* this_, u32* param_2, s8 param_3) {
@@ -493,7 +494,7 @@ extern "C" void fn_8045815C(u8* this_, u8 mode) {
 }
 #pragma opt_dead_code reset
 extern "C" void Sound_SetMenuBgmLayer(u8* this_, s32 param_2, u8 param_3) {
-    Unk80458408Obj* obj = *(Unk80458408Obj**)(this_ + 0x80);
+    Unk80458408Obj* obj = *(Unk80458408Obj**)(this_ + SOUND_OFFSET(0x80));
     if (obj != NULL) {
         switch (param_2) {
         case 0x100001a:
@@ -529,7 +530,7 @@ extern "C" void Sound_SetMenuBgmLayer(u8* this_, s32 param_2, u8 param_3) {
 }
 
 extern "C" void fn_80458508(u8* this_, u8 mode) {
-    void* obj = *(void**)(this_ + 0x80);
+    void* obj = *(void**)(this_ + SOUND_OFFSET(0x80));
     if (obj != NULL) {
         f32* p = ((Unk80457E54Vt*)obj)->v8();
         if (p != NULL) {
@@ -583,7 +584,7 @@ extern "C" void fn_80458508(u8* this_, u8 mode) {
 }
 
 extern "C" void fn_80458658(u8* this_, bool flag) {
-    *(bool*)(this_ + 0x8a) = flag;
+    *(bool*)(this_ + SOUND_OFFSET(0x8a)) = flag;
     ((JAISeMgr*)*(void**)(this_ + 0x34))->getCategory(3)->pause(flag);
     ((JAISeMgr*)*(void**)(this_ + 0x34))->getCategory(4)->pause(flag);
     ((JAISeMgr*)*(void**)(this_ + 0x34))->getCategory(5)->pause(flag);
@@ -599,7 +600,7 @@ extern "C" void fn_80458658(u8* this_, bool flag) {
 }
 
 extern "C" void fn_8045873C(u8* this_, u8 v) {
-    this_[0x69] = v;
+    this_[SOUND_OFFSET(0x69)] = v;
 }
 
 #pragma dont_inline on
@@ -626,7 +627,7 @@ extern "C" void fn_80458744(void* this_, s32 mode) {
         c = lbl_804B1EA8[2];
         break;
     case 3:
-        switch (*(s32*)(self + 0x58)) {
+        switch (*(s32*)(self + SOUND_CURRENT_BGM)) {
         case 0x1000000:
         case 0x1000003:
         case 0x1000008:
@@ -687,13 +688,13 @@ extern "C" void fn_80458744(void* this_, s32 mode) {
         return;
     }
 apply:
-    *(f32*)(self + 0x4c) = a;
-    *(f32*)(self + 0x50) = b;
-    if (*(char**)(self + 0x80) != NULL) {
-        ((JAISoundParamsMove*)(*(char**)(self + 0x80) + 0x48))->moveVolume(*(f32*)(self + 0x4c) * *(f32*)(self + 0x54), lbl_8053A258);
+    *(f32*)(self + SOUND_OFFSET(0x4c)) = a;
+    *(f32*)(self + SOUND_OFFSET(0x50)) = b;
+    if (*(char**)(self + SOUND_OFFSET(0x80)) != NULL) {
+        ((JAISoundParamsMove*)(*(char**)(self + SOUND_OFFSET(0x80)) + 0x48))->moveVolume(*(f32*)(self + SOUND_OFFSET(0x4c)) * *(f32*)(self + SOUND_OFFSET(0x54)), lbl_8053A258);
     }
-    if (*(char**)(self + 0x84) != NULL) {
-        ((JAISoundParamsMove*)(*(char**)(self + 0x84) + 0x48))->moveVolume(*(f32*)(self + 0x50), lbl_8053A258);
+    if (*(char**)(self + SOUND_OFFSET(0x84)) != NULL) {
+        ((JAISoundParamsMove*)(*(char**)(self + SOUND_OFFSET(0x84)) + 0x48))->moveVolume(*(f32*)(self + SOUND_OFFSET(0x50)), lbl_8053A258);
     }
     ((JAISoundParamsMove*)(*(char**)(self + 0x34) + 0x1c))->moveVolume(c, 0);
 }
@@ -704,7 +705,7 @@ extern "C" void PlayMenuSound(u8* this_, u32 id, s8 mode) {
     u8* self=this_;
     AudioContext* context=(AudioContext*)this_;
     if(mode>=4)return;
-    if(id==0x48 && self[0x6a]==0)self[0x6a]=1;
+    if(id==0x48 && self[SOUND_OFFSET(0x6a)]==0)self[SOUND_OFFSET(0x6a)]=1;
     if(id==12)((JAISeMgr*)*(void**)(self+0x34))->stop(1);
     switch((s32)id) {
     case 0: case 1: case 2: case 3: case 8: case 11: case 12: case 13: case 14: case 15: case 16: case 17: case 29: case 31: case 32: case 33: case 34: case 35: case 36: case 37: case 40: case 41: case 42: case 43: case 44: case 46: case 47: case 48: case 49: case 50: case 51: case 52: case 53: case 54: case 55: case 57: case 58: case 59: case 60: case 61: case 62: case 63: case 64: case 65: case 66: case 67: case 68: case 69: case 70: case 71: case 72: case 73: case 74: case 75: case 76: case 77: case 79: case 80: case 82: case 83: case 84: case 85: case 86: case 87: case 88: case 89: case 90: case 91: case 92: case 93: case 94: case 95: case 96: case 97: case 98:
@@ -712,19 +713,19 @@ extern "C" void PlayMenuSound(u8* this_, u32 id, s8 mode) {
     }
     switch((s32)id) {
     case 10:
-        if(self[0x6c])return;
-        self[0x6c]=3;
+        if(self[SOUND_OFFSET(0x6c)])return;
+        self[SOUND_OFFSET(0x6c)]=3;
         break;
     case 3:
-        if(self[0x74])return;
-        if(self[0x6d])return;
+        if(self[SOUND_OFFSET(0x74)])return;
+        if(self[SOUND_OFFSET(0x6d)])return;
         if(((JAISoundHandles*)*(void**)(self+0x14))->getHandleSoundID(JAISoundID(3)))return;
         ((JAUSoundObject*)*(void**)(self+0x14))->stopSound(JAISoundID(0x42),0);
         ((JAUSoundObject*)*(void**)(self+0x14))->stopSound(JAISoundID(0x41),0);
         break;
     case 0x42:
-        if(self[0x74])return;
-        if(self[0x6d])return;
+        if(self[SOUND_OFFSET(0x74)])return;
+        if(self[SOUND_OFFSET(0x6d)])return;
         if(((JAISoundHandles*)*(void**)(self+0x14))->getHandleSoundID(JAISoundID(3)))return;
         if(((JAISoundHandles*)*(void**)(self+0x14))->getHandleSoundID(JAISoundID(0x41)))return;
         if(((JAISoundHandles*)*(void**)(self+0x14))->getHandleSoundID(JAISoundID(0x42)))return;
@@ -795,69 +796,69 @@ extern "C" void Sound_StartBgm(u8* this_, s32 id, u8 param_3, u8 param_4) {
     }
     switch (id) {
     case 0x1000028:
-        this_[0x89] = 1;
+        this_[SOUND_OFFSET(0x89)] = 1;
     case 0x1000019:
         param_3 = 1;
         break;
     case 0x100000c:
     case 0x100001c:
-        *(s32*)(this_ + 0x70) = 0;
+        *(s32*)(this_ + SOUND_OFFSET(0x70)) = 0;
         break;
     }
-    if (this_[0x68] == 1 && param_3 == 0 && *(void**)(this_ + 0x80) != NULL) {
-        if ((u32)id == *(u32*)(this_ + 0x58) && *(s32*)(this_ + 0x64) == -1) {
+    if (this_[SOUND_OFFSET(0x68)] == 1 && param_3 == 0 && *(void**)(this_ + SOUND_OFFSET(0x80)) != NULL) {
+        if ((u32)id == *(u32*)(this_ + SOUND_CURRENT_BGM) && *(s32*)(this_ + SOUND_OFFSET(0x64)) == -1) {
             return;
         }
-        if ((u32)id == *(u32*)(this_ + 0x5c)) {
+        if ((u32)id == *(u32*)(this_ + SOUND_OFFSET(0x5c))) {
             return;
         }
-        if (*(void**)(this_ + 0x80) != NULL) {
-            ((JAISound*)*(void**)(this_ + 0x80))->stop(lbl_8053A25C);
-            *(s32*)(this_ + 0x64) = 0;
+        if (*(void**)(this_ + SOUND_OFFSET(0x80)) != NULL) {
+            ((JAISound*)*(void**)(this_ + SOUND_OFFSET(0x80)))->stop(lbl_8053A25C);
+            *(s32*)(this_ + SOUND_OFFSET(0x64)) = 0;
         }
-        *(s32*)(this_ + 0x5c) = id;
-        *(s32*)(this_ + 0x60) = id;
-        this_[0x8d] = param_4;
+        *(s32*)(this_ + SOUND_OFFSET(0x5c)) = id;
+        *(s32*)(this_ + SOUND_MODE) = id;
+        this_[SOUND_OFFSET(0x8d)] = param_4;
     } else {
         u32 soundID = id;
-        ((Unk80458F04Starter*)*(void**)(this_ + 0x30))->startSound(&soundID, (Unk80458F04Sound**)(this_ + 0x80), 0);
-        fn_8045815C(this_, this_[0x8b]);
-        switch (*(s32*)(this_ + 0x5c)) {
+        ((Unk80458F04Starter*)*(void**)(this_ + 0x30))->startSound(&soundID, (Unk80458F04Sound**)(this_ + SOUND_OFFSET(0x80)), 0);
+        fn_8045815C(this_, this_[SOUND_OFFSET(0x8b)]);
+        switch (*(s32*)(this_ + SOUND_OFFSET(0x5c))) {
         case 0x100001a:
-            updateAudioTracksForStart((Unk80458408Obj*)*(void**)(this_ + 0x80), *(s32*)(this_ + 0x5c));
+            updateAudioTracksForStart((Unk80458408Obj*)*(void**)(this_ + SOUND_OFFSET(0x80)), *(s32*)(this_ + SOUND_OFFSET(0x5c)));
             break;
         case 0x100000d:
         case 0x100001c:
         case 0x1000021:
         case 0x1000024:
-            *(f32*)(this_ + 0x4c) = lbl_80543EB4;
+            *(f32*)(this_ + SOUND_OFFSET(0x4c)) = lbl_80543EB4;
             break;
         }
-        if (*(void**)(this_ + 0x80) != NULL) {
-            ((JAISoundParamsMove*)(*(char**)(this_ + 0x80) + 0x48))->moveVolume(*(f32*)(this_ + 0x4c) * *(f32*)(this_ + 0x54), 0);
+        if (*(void**)(this_ + SOUND_OFFSET(0x80)) != NULL) {
+            ((JAISoundParamsMove*)(*(char**)(this_ + SOUND_OFFSET(0x80)) + 0x48))->moveVolume(*(f32*)(this_ + SOUND_OFFSET(0x4c)) * *(f32*)(this_ + SOUND_OFFSET(0x54)), 0);
             if (param_4 != 0) {
-                u32 port = (u32)((Unk80458408Obj*)*(void**)(this_ + 0x80))->v6();
+                u32 port = (u32)((Unk80458408Obj*)*(void**)(this_ + SOUND_OFFSET(0x80)))->v6();
                 writePort__8JASTrackFUlUs((void*)port, 0, 1);
             }
         }
-        *(s32*)(this_ + 0x58) = id;
-        *(s32*)(this_ + 0x60) = id;
-        *(s32*)(this_ + 0x5c) = 0;
-        *(s32*)(this_ + 0x64) = -1;
+        *(s32*)(this_ + SOUND_CURRENT_BGM) = id;
+        *(s32*)(this_ + SOUND_MODE) = id;
+        *(s32*)(this_ + SOUND_OFFSET(0x5c)) = 0;
+        *(s32*)(this_ + SOUND_OFFSET(0x64)) = -1;
     }
-    this_[0x68] = 1;
+    this_[SOUND_OFFSET(0x68)] = 1;
 }
 
 extern "C" void Sound_Resume(u8* this_) {
-    this_[0x8e] = 0;
-    if (this_[0x8c]) {
+    this_[SOUND_OFFSET(0x8e)] = 0;
+    if (this_[SOUND_OFFSET(0x8c)]) {
         fn_80458744(this_, 2);
     } else {
         fn_80458744(this_, 0);
     }
     ((JAISeCategoryMgr*)(*(u8**)(this_ + 0x34) + 0x80))->pause(false);
     ((JAISeCategoryMgr*)(*(u8**)(this_ + 0x34) + 0xec))->pause(false);
-    if (this_[0x8a] == 1) {
+    if (this_[SOUND_OFFSET(0x8a)] == 1) {
         ((JAISoundParamsMove*)(*(u8**)(this_ + 0x34) + 0x88))->moveVolume(lbl_80543EB4, 3);
         ((JAISoundParamsMove*)(*(u8**)(this_ + 0x34) + 0xf4))->moveVolume(lbl_80543EB4, 3);
     } else {
@@ -875,7 +876,7 @@ extern "C" void Sound_Resume(u8* this_) {
 }
 
 extern "C" void fn_804593D4(char* this_) {
-    this_[0x8e] = 1;
+    this_[SOUND_OFFSET(0x8e)] = 1;
     fn_80458744(this_, 1);
     ((JAISeCategoryMgr*)(*(char**)(this_ + 0x34) + 0x80))->pause(true);
     ((JAISeCategoryMgr*)(*(char**)(this_ + 0x34) + 0xec))->pause(true);
@@ -902,31 +903,31 @@ extern "C" void fn_804594E4(void* self, u32 mode)
 
 extern "C" void fn_80459508(char* this_) {
     ((JAUSoundMgr*)*(void**)(this_ + 0x30))->stop();
-    *(f32*)(this_ + 0x4c) = lbl_80543EB4;
-    *(f32*)(this_ + 0x50) = lbl_80543EB4;
-    *(f32*)(this_ + 0x54) = lbl_80543EB4;
-    *(u32*)(this_ + 0x58) = 0;
-    *(u32*)(this_ + 0x5c) = 0;
-    *(u32*)(this_ + 0x60) = 0;
-    *(s32*)(this_ + 0x64) = -1;
-    *(u8*)(this_ + 0x68) = 0;
-    *(u8*)(this_ + 0x89) = 0;
-    *(u8*)(this_ + 0x69) = 0;
-    *(u8*)(this_ + 0x7c) = 0;
-    *(u8*)(this_ + 0x6a) = 0;
-    *(u8*)(this_ + 0x88) = 0;
-    *(u8*)(this_ + 0x8a) = 0;
-    *(u8*)(this_ + 0x8b) = 0;
-    *(u8*)(this_ + 0x8c) = 0;
-    *(u8*)(this_ + 0x8d) = 0;
-    *(u8*)(this_ + 0x8e) = 0;
-    *(u8*)(this_ + 0x75) = 0;
-    *(u32*)(this_ + 0x78) = 0;
+    *(f32*)(this_ + SOUND_OFFSET(0x4c)) = lbl_80543EB4;
+    *(f32*)(this_ + SOUND_OFFSET(0x50)) = lbl_80543EB4;
+    *(f32*)(this_ + SOUND_OFFSET(0x54)) = lbl_80543EB4;
+    *(u32*)(this_ + SOUND_CURRENT_BGM) = 0;
+    *(u32*)(this_ + SOUND_OFFSET(0x5c)) = 0;
+    *(u32*)(this_ + SOUND_MODE) = 0;
+    *(s32*)(this_ + SOUND_OFFSET(0x64)) = -1;
+    *(u8*)(this_ + SOUND_OFFSET(0x68)) = 0;
+    *(u8*)(this_ + SOUND_OFFSET(0x89)) = 0;
+    *(u8*)(this_ + SOUND_OFFSET(0x69)) = 0;
+    *(u8*)(this_ + SOUND_OFFSET(0x7c)) = 0;
+    *(u8*)(this_ + SOUND_OFFSET(0x6a)) = 0;
+    *(u8*)(this_ + SOUND_OFFSET(0x88)) = 0;
+    *(u8*)(this_ + SOUND_OFFSET(0x8a)) = 0;
+    *(u8*)(this_ + SOUND_OFFSET(0x8b)) = 0;
+    *(u8*)(this_ + SOUND_OFFSET(0x8c)) = 0;
+    *(u8*)(this_ + SOUND_OFFSET(0x8d)) = 0;
+    *(u8*)(this_ + SOUND_OFFSET(0x8e)) = 0;
+    *(u8*)(this_ + SOUND_OFFSET(0x75)) = 0;
+    *(u32*)(this_ + SOUND_OFFSET(0x78)) = 0;
     ((JASAudioReseter*)*(void**)(this_ + 0x2c))->resume();
 }
 
 extern "C" s32 fn_8045959C(u8* this_) {
-    if (this_[0x7c] == 0) {
+    if (this_[SOUND_OFFSET(0x7c)] == 0) {
         return 0;
     }
     return (((JASAudioReseter*)*(u32*)(this_ + 0x2c))->checkDone() != 0) + 1;
@@ -934,7 +935,7 @@ extern "C" s32 fn_8045959C(u8* this_) {
 
 extern "C" void fn_804595E4(u8* this_, bool b) {
     ((JASAudioReseter*)*(u32*)(this_ + 0x2c))->start(5, b);
-    this_[0x7c] = 1;
+    this_[SOUND_OFFSET(0x7c)] = 1;
 }
 
 extern "C" void fn_80459624(char* self, f32* pos, Mtx mtx, int idx)
@@ -1196,43 +1197,43 @@ extern "C" void fn_80459AE4(u8* audio, s32 audioHeap, u32 audioMemSize, void* au
     (*(JAISeMgr**)(audio + 0x34))->setSeqDataMgr((*(JAUSectionHeap**)(audio + 0x44))->sectionHeapData_.seSeqDataMgr_);
     (*(JAISeqMgr**)(audio + 0x38))->setSeqDataMgr((JAISeqDataMgr*)*(JAUSectionHeap**)(audio + 0x44));
     *(JAUSoundTable**)(*(u8**)(audio + 0x40) + 0xc) = (*(JAUSectionHeap**)(audio + 0x44))->getSoundTable();
-    *(f32*)(audio + 0x4c) = lbl_80543EB4;
-    *(f32*)(audio + 0x50) = lbl_80543EB4;
-    *(f32*)(audio + 0x54) = lbl_80543EB4;
-    *(u32*)(audio + 0x58) = 0;
-    *(u32*)(audio + 0x5c) = 0;
-    *(u32*)(audio + 0x60) = 0;
-    *(s32*)(audio + 0x64) = -1;
-    audio[0x68] = 0;
-    audio[0x89] = 0;
-    audio[0x69] = 0;
-    audio[0x7c] = 0;
-    audio[0x6a] = 0;
-    audio[0x88] = 0;
-    audio[0x8a] = 0;
-    audio[0x8b] = 0;
-    audio[0x8c] = 0;
-    audio[0x8d] = 0;
-    audio[0x8e] = 0;
-    audio[0x75] = 0;
-    *(u32*)(audio + 0x78) = 0;
+    *(f32*)(audio + SOUND_OFFSET(0x4c)) = lbl_80543EB4;
+    *(f32*)(audio + SOUND_OFFSET(0x50)) = lbl_80543EB4;
+    *(f32*)(audio + SOUND_OFFSET(0x54)) = lbl_80543EB4;
+    *(u32*)(audio + SOUND_CURRENT_BGM) = 0;
+    *(u32*)(audio + SOUND_OFFSET(0x5c)) = 0;
+    *(u32*)(audio + SOUND_MODE) = 0;
+    *(s32*)(audio + SOUND_OFFSET(0x64)) = -1;
+    audio[SOUND_OFFSET(0x68)] = 0;
+    audio[SOUND_OFFSET(0x89)] = 0;
+    audio[SOUND_OFFSET(0x69)] = 0;
+    audio[SOUND_OFFSET(0x7c)] = 0;
+    audio[SOUND_OFFSET(0x6a)] = 0;
+    audio[SOUND_OFFSET(0x88)] = 0;
+    audio[SOUND_OFFSET(0x8a)] = 0;
+    audio[SOUND_OFFSET(0x8b)] = 0;
+    audio[SOUND_OFFSET(0x8c)] = 0;
+    audio[SOUND_OFFSET(0x8d)] = 0;
+    audio[SOUND_OFFSET(0x8e)] = 0;
+    audio[SOUND_OFFSET(0x75)] = 0;
+    *(u32*)(audio + SOUND_OFFSET(0x78)) = 0;
     fn_80458744(audio, 0);
 }
 #pragma opt_lifetimes reset
 extern "C" void fn_8045A080(char* self)
 {
-    *(u32*)(self + 0x80) = 0;
-    *(u32*)(self + 0x84) = 0;
+    *(u32*)(self + SOUND_OFFSET(0x80)) = 0;
+    *(u32*)(self + SOUND_OFFSET(0x84)) = 0;
     gSoundMgr = self;
     *(u32*)(self + 0x30) = 0;
     *(u32*)(self + 0x34) = 0;
     *(u32*)(self + 0x38) = 0;
     *(u32*)(self + 0x0) = 0;
-    *(u8*)(self + 0x6b) = 0;
-    *(u32*)(self + 0x70) = 0;
-    *(u8*)(self + 0x6c) = 0;
-    *(u8*)(self + 0x6d) = 0;
-    *(u8*)(self + 0x74) = 0;
+    *(u8*)(self + SOUND_OFFSET(0x6b)) = 0;
+    *(u32*)(self + SOUND_OFFSET(0x70)) = 0;
+    *(u8*)(self + SOUND_OFFSET(0x6c)) = 0;
+    *(u8*)(self + SOUND_OFFSET(0x6d)) = 0;
+    *(u8*)(self + SOUND_OFFSET(0x74)) = 0;
     *(u8*)(self + 0x4) = 0;
     *(u8*)(self + 0x5) = 1;
     *(u8*)(self + 0x6) = 0;

@@ -1,5 +1,6 @@
 // BTBZ_8012CF5C: .text 0x8012CF5C-0x8012DAC0 (actor BTBZ)
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 
 extern "C" void v01__5ActorFv(void* this_);
@@ -110,7 +111,7 @@ static inline void BTBZ_hitPlayers(u8* this_) {
             pos[0] = x;
             pos[1] = y - lbl_8053CC2C;
             HitPlayerGroup(i, 1, pos, 1);
-            lbl_80529DEC[0x239] |= (u8)(1 << i);
+            lbl_80529DEC[SHARED_FLAG_OFFSET(0x239)] |= (u8)(1 << i);
         }
     }
 }

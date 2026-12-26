@@ -4,11 +4,9 @@
 #include "std/math.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "Game/ItemBase.h"
+#include "Game/RegionalOffsets.h"
+#include "Game/PalActorLayout.h"
 #include "JSystem/JParticle/JPAEmitter.h"
-
-#if defined(VERSION_G4SP01)
-extern "C" const f32 lbl_8053E3EC;
-#endif
 
 // from src/Game/Actor_SetVec2_0x0.cpp
 // Unnamed actor cluster, part 7/9. fn_8019C4F4 - trivial 2-float setter
@@ -82,9 +80,7 @@ struct VecCopy_8019 {
 extern "C" const f32 lbl_8053E3A0;
 extern "C" const f32 lbl_8053E3A8;
 extern "C" const f32 lbl_8053E3D0;
-#if !defined(VERSION_G4SP01)
 extern "C" const f32 lbl_8053E3EC;
-#endif
 extern "C" const f32 lbl_8053E3F0;
 extern "C" const f32 lbl_8053E3F4;
 extern "C" const f32 lbl_8053E3F8;
@@ -218,6 +214,11 @@ extern "C" void fn_80197550(u8* this_) {
     switch (*(s32*)(this_ + 0x90)) {
     case 0:
         fn_80198828(this_);
+#if defined(VERSION_G4SP01)
+        if (PAL_ACTOR_50HZ()) {
+            lbl_8053AB10[GRAPHICS_EXTRA_PARTICLE_TICK] = 1;
+        }
+#endif
         break;
     case 1:
         fn_80197EB0(this_);
@@ -245,7 +246,7 @@ extern "C" void fn_80197550(u8* this_) {
 // Update for a formation member of kind 3 (the GC-sprite one). It checks in once
 // (gFormationReadyCount), loops its 6-frame animation every 9 ticks, and follows the
 // shared gFormationPhase: at phase 2 it spawns its effects (members 0, 1 and 5 keep
-// their emitters at +0x304) and waits 480 ticks before moving the scene on to phase 3;
+// their emitters at +0x304) and waits eight seconds before moving the scene on to phase 3;
 // at phase 4 it lands and drops its emitters; at phase 5 it takes its place beside
 // the anchor (+0x280) and shows frame 8.
 extern "C" void FormationActor_UpdateGcMember(u8* this_) {
@@ -274,7 +275,7 @@ extern "C" void FormationActor_UpdateGcMember(u8* this_) {
                     SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, lbl_8053E370, gFormationGcEffectIds[effectBase + i], 0, 5, 0, 0, 1);
                 }
             }
-            *(s32*)(this_ + 0x238) = 0x1e0;
+            *(s32*)(this_ + 0x238) = actorFrames(this_, 0x1e0);
             *(s32*)(this_ + 0x230) = 0x51;
         }
         break;
@@ -395,7 +396,7 @@ extern "C" void fn_801979C4(u8* formationActor) {
         *(s32*)(formationActor + 0x248) += 1;
         Actor_PlaySound(formationActor, 0x5000b, 0);
         ApproachClamped((f32*)(formationActor + 0x270), lbl_8053E388, lbl_8053E374, lbl_8053E384);
-        if (*(s32*)(formationActor + 0x248) == 60) {
+        if (*(s32*)(formationActor + 0x248) == actorFrames(formationActor, 60)) {
             *(s32*)(formationActor + 0x24c) = 1;
             JPABaseEmitter* emitter = *(JPABaseEmitter**)(formationActor + 0x304);
             if (emitter) {
@@ -410,7 +411,7 @@ extern "C" void fn_801979C4(u8* formationActor) {
                 *(void**)(formationActor + 0x308) = 0;
             }
         }
-        if (*(s32*)(formationActor + 0x248) == 330) {
+        if (*(s32*)(formationActor + 0x248) == actorFrames(formationActor, 330)) {
             successorHandle = Actor_CreateByID(GetActorPool(), 0x5a4c4432, *(s32*)(formationActor + 4), formationActor + 0xc, (*(u16*)(formationActor + 0x94) << 4) | 3, -1, -1);
             if (successorHandle >= 0) {
                 u8* successor = (u8*)ActorPool_GetByHandle(GetActorPool(), successorHandle);
@@ -463,9 +464,9 @@ static inline void captureOrbitTarget(u8* p) {
                 --*(s32*)(p + 0x250);
                 if (*(s32*)(p + 0x250) < 0) *(s32*)(p + 0x250) = 0;
                 if ((u8)IsPlayerLinked(*(s32*)(p + 0x250))) {
-                    *(s32*)((u8*)lbl_80529DEC + 0x1a4) = GetPlayerLinkTargetIndex(*(s32*)(p + 0x250));
+                    *(s32*)((u8*)lbl_80529DEC + SHARED_STATE_OFFSET(0x1a4)) = GetPlayerLinkTargetIndex(*(s32*)(p + 0x250));
                 } else {
-                    *(s32*)((u8*)lbl_80529DEC + 0x1a4) = *(s32*)(p + 0x250);
+                    *(s32*)((u8*)lbl_80529DEC + SHARED_STATE_OFFSET(0x1a4)) = *(s32*)(p + 0x250);
                 }
                 *(s32*)(p + 0x238) = 50;
                 *(s32*)(p + 0x230) = 0x49;
@@ -660,13 +661,8 @@ extern "C" u32 fn_8019CEB4(void* thisPtr);
 extern "C" void fn_8019CEBC(void* thisPtr, u32 val);
 extern "C" void fn_8019CEC4(void* thisPtr, u32 val);
 extern "C" void fn_8019C4F4(void* thisPtr, f32 a, f32 b);
-#if defined(VERSION_G4SP01)
-extern "C" void fn_8019C500(char* obj, int flag);
-typedef char C500Arg;
-#else
 extern "C" void fn_8019C500(Pos_8019* this_, int flag);
-typedef Pos_8019 C500Arg;
-#endif
+
 extern "C" void fn_80198828(u8* this_) {
     JGeometry::TVec3<f32> v;
     u16 angle = 0;
@@ -752,7 +748,7 @@ extern "C" void fn_80198828(u8* this_) {
         }
         *(s32*)(this_ + 0x248) = 0;
         *(s32*)(this_ + 0x244) = 4;
-        *(s32*)(this_ + 0x234) = 0xb4;
+        *(s32*)(this_ + 0x234) = actorFrames(this_, 0xb4);
         *(s32*)(this_ + 0x230) = 1;
     case 1:
         fn_8017EB44(this_ + 0xc);
@@ -761,7 +757,7 @@ extern "C" void fn_80198828(u8* this_) {
         *(s32*)(this_ + 0x244) = *(s32*)(this_ + 0x244) - 1;
         if (*(s32*)(this_ + 0x244) <= 0) {
             *(s32*)(this_ + 0x244) = 0;
-            *(s32*)(this_ + 0x234) = 0x32;
+            *(s32*)(this_ + 0x234) = actorFrames(this_, 0x32);
             *(s32*)(this_ + 0x254) = sFaintFrames[*(s32*)(this_ + 0x244)];
             *(s32*)(this_ + 0x230) = 2;
         } else {
@@ -800,7 +796,7 @@ extern "C" void fn_80198828(u8* this_) {
         row = *(s32*)(this_ + 0x98) * 8;
         *(s32*)(this_ + 0x254) = row + *(s32*)(this_ + 0x244);
         *(s32*)(this_ + 0x248) = *(s32*)(this_ + 0x248) + 1;
-        if (*(s32*)(this_ + 0x248) < 0x32) break;
+        if (*(s32*)(this_ + 0x248) < actorFrames(this_, 0x32)) break;
         *(s32*)(this_ + 0x248) = 0;
         fn_8019CECC(&v.x, (f32*)(this_ + 0xc));
         v.y -= lbl_8053E38C;
@@ -811,18 +807,18 @@ extern "C" void fn_80198828(u8* this_) {
         fn_8017EB44(this_ + 0xc);
         fn_8017EB1C(lbl_8053E3F0);
         *(s32*)(this_ + 0x248) = *(s32*)(this_ + 0x248) + 1;
-        if (*(s32*)(this_ + 0x248) < 0x32) break;
+        if (*(s32*)(this_ + 0x248) < actorFrames(this_, 0x32)) break;
         *(s32*)(this_ + 0x248) = 0;
         *(s32*)(this_ + 0x230) = 5;
     case 5:
         *(s32*)(this_ + 0x248) = *(s32*)(this_ + 0x248) + 1;
-        if (*(s32*)(this_ + 0x248) < 0xc8) {
+        if (*(s32*)(this_ + 0x248) < actorFrames(this_, 0xc8)) {
             fn_8019CECC(&v.x, (f32*)(this_ + 0x280));
             fn_8017EB44(&v);
             fn_8017EB1C(lbl_8053E3F0);
             break;
         }
-        *(s32*)(this_ + 0x248) = 0xc8;
+        *(s32*)(this_ + 0x248) = actorFrames(this_, 0xc8);
         fn_8019CECC(&v.x, (f32*)(this_ + 0x280));
         v.y += lbl_8053E3EC;
         fn_8017EB44(&v);
@@ -899,7 +895,7 @@ extern "C" void fn_80198828(u8* this_) {
             if (*(s32*)(this_ + 0x244) > 2) *(s32*)(this_ + 0x244) = 0;
         }
         *(s32*)(this_ + 0x248) = *(s32*)(this_ + 0x248) + 1;
-        if (*(s32*)(this_ + 0x248) < 0x32) break;
+        if (*(s32*)(this_ + 0x248) < actorFrames(this_, 0x32)) break;
         *(s32*)(this_ + 0x248) = 0;
         *(s32*)(this_ + 0x230) = 0xa;
     case 0xa:
@@ -936,7 +932,7 @@ extern "C" void fn_80198828(u8* this_) {
             if (*(s32*)(this_ + 0x244) > 2) *(s32*)(this_ + 0x244) = 0;
         }
         *(s32*)(this_ + 0x248) = *(s32*)(this_ + 0x248) + 1;
-        if (*(s32*)(this_ + 0x248) < 0xb4) break;
+        if (*(s32*)(this_ + 0x248) < actorFrames(this_, 0xb4)) break;
         fn_801546BC(&v);
         v.y = lbl_8053E3D0;
         fn_8022FE80(fn_8022EA0C(0), fn_8015461C(this_), fn_801545E8(this_), 0, 0);
@@ -970,7 +966,7 @@ extern "C" void fn_80198828(u8* this_) {
             if (*(s32*)(this_ + 0x244) > 1) *(s32*)(this_ + 0x244) = 1;
         }
         *(s32*)(this_ + 0x248) = *(s32*)(this_ + 0x248) + 1;
-        if (*(s32*)(this_ + 0x248) < 0x64) break;
+        if (*(s32*)(this_ + 0x248) < actorFrames(this_, 0x64)) break;
         *(s32*)(this_ + 0x248) = 0;
         fn_8019CECC(&v.x, (f32*)(this_ + 0xc));
         v.y -= lbl_8053E38C;
@@ -988,7 +984,7 @@ extern "C" void fn_80198828(u8* this_) {
         *(s32*)(this_ + 0x328) = SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, lbl_8053E370, 0x298, 0, 0, 0, 0, 1);
         *(s32*)(this_ + 0x32c) = SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, lbl_8053E370, 0x299, 0, 0, 0, 0, 1);
         *(s32*)(this_ + 0x244) = 0;
-        *(s32*)(this_ + 0x24c) = 0x140;
+        *(s32*)(this_ + 0x24c) = actorFrames(this_, 0x140);
         *(s32*)(this_ + 0x98) = 3;
         *(s32*)(this_ + 0x230) = 0xf;
     case 0xf:
@@ -1006,7 +1002,7 @@ extern "C" void fn_80198828(u8* this_) {
     case 0x10:
         Actor_PlaySound(this_, 0x30057, 0);
         *(s32*)(this_ + 0x24c) = *(s32*)(this_ + 0x24c) - 1;
-        if (*(s32*)(this_ + 0x24c) < 0x28) {
+        if (*(s32*)(this_ + 0x24c) < actorFrames(this_, 0x28)) {
             *(s32*)(this_ + 0x98) = 2;
             *(s32*)(this_ + 0x244) = 0;
             Actor_PlaySound(this_, 0x400b6, 0);
@@ -1057,7 +1053,14 @@ extern "C" void fn_80198828(u8* this_) {
         *(s32*)(this_ + 0x248) = *(s32*)(this_ + 0x248) + 1;
         if (*(s32*)(this_ + 0x248) < 0xa) break;
         *(s32*)(this_ + 0x248) = 0;
-        *(s32*)(this_ + 0x24c) = 600;
+#if defined(VERSION_G4SP01)
+        if (PAL_ACTOR_50HZ()) {
+            *(s32*)(this_ + 0x24c) = 480;
+        } else
+#endif
+        {
+            *(s32*)(this_ + 0x24c) = 600;
+        }
         SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0x280, lbl_8053E370, 0x1c1, 0, 0, 0, 0, 1);
         *(s32*)(this_ + 0x330) = SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0x280, lbl_8053E370, 0x1c2, 0, 0, 0, 0, 1);
         *(s32*)(this_ + 0x334) = SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0x280, lbl_8053E370, 0x1c3, 0, 0, 0, 0, 1);
@@ -1130,7 +1133,7 @@ extern "C" void fn_80198828(u8* this_) {
         if (a == 0) break;
         if (fn_8018A590(a) != 2) break;
         *(f32*)(this_ + 0x26c) = lbl_8053E388;
-        fn_8019C500((C500Arg*)this_, 0);
+        fn_8019C500((Pos_8019*)this_, 0);
         *(s32*)(this_ + 0x230) = 0x16;
         break;
     case 0x16:
@@ -1613,7 +1616,7 @@ extern "C" void fn_80198828(u8* this_) {
         }
         row = *(s32*)(this_ + 0x98) * 8;
         *(s32*)(this_ + 0x254) = row + *(s32*)(this_ + 0x244);
-        fn_8019C500((C500Arg*)this_, 1);
+        fn_8019C500((Pos_8019*)this_, 1);
         *(s32*)(this_ + 0x244) = 0;
         *(s32*)(this_ + 0x248) = 0;
         *(s32*)(this_ + 0x24c) = 0;
@@ -1622,8 +1625,8 @@ extern "C" void fn_80198828(u8* this_) {
         *(s32*)(this_ + 0x238) = 0;
         *(s32*)(this_ + 0x23c) = 0;
         *(s32*)(this_ + 0x240) = 0;
-        *(s32*)(this_ + 0x234) = 0x46;
-        *(s32*)(this_ + 0x238) = 0x46;
+        *(s32*)(this_ + 0x234) = actorFrames(this_, 0x46);
+        *(s32*)(this_ + 0x238) = actorFrames(this_, 0x46);
         *(s32*)(this_ + 0x230) = 0x2f;
     case 0x2f:
         if (*(u8*)(this_ + 0x268) == 0) {
@@ -1655,7 +1658,7 @@ extern "C" void fn_80198828(u8* this_) {
             a = fn_8015445C(id);
             if (a) fn_8019CECC((f32*)(a + 0x280), (f32*)(this_ + 0x280));
             *(s32*)(this_ + 0x248) = *(s32*)(this_ + 0x248) + 1;
-            *(s32*)(this_ + 0x238) = 0x32;
+            *(s32*)(this_ + 0x238) = actorFrames(this_, 0x32);
             if (*(s32*)(this_ + 0x248) > 5) *(s32*)(this_ + 0x230) = 0x33;
         }
         break;
@@ -1663,18 +1666,18 @@ extern "C" void fn_80198828(u8* this_) {
         if (gFormationReadyCount < 6) break;
         *(s32*)(this_ + 0x248) = 0;
         *(s32*)(this_ + 0x238) = 0;
-        *(s32*)(this_ + 0x234) = 0x32;
+        *(s32*)(this_ + 0x234) = actorFrames(this_, 0x32);
         *(s32*)(this_ + 0x230) = 0x34;
         break;
     case 0x34:
         if (*(s32*)(this_ + 0x234) != 0) break;
         *(u8*)(this_ + 0x268) = 0;
-        *(s32*)(this_ + 0x234) = 0xf;
+        *(s32*)(this_ + 0x234) = actorFrames(this_, 0xf);
         if (*(s32*)(this_ + 0x98) == 2) {
             *(s32*)(this_ + 0x98) = 0;
         } else if (*(s32*)(this_ + 0x98) == 0) {
             *(s32*)(this_ + 0x98) = 3;
-            *(s32*)(this_ + 0x234) = 0x32;
+            *(s32*)(this_ + 0x234) = actorFrames(this_, 0x32);
             *(s32*)(this_ + 0x230) = 0x35;
         }
         *(s32*)(this_ + 0x254) = *(s32*)(this_ + 0x98) * 8;
@@ -1691,7 +1694,7 @@ extern "C" void fn_80198828(u8* this_) {
     case 0x36:
         if (gFormationReadyCount < 6) break;
         *(s32*)(this_ + 0x248) = *(s32*)(this_ + 0x248) + 1;
-        if (*(s32*)(this_ + 0x248) <= 0x3c) break;
+        if (*(s32*)(this_ + 0x248) <= actorFrames(this_, 0x3c)) break;
         gFormationReadyCount = 0;
         *(s32*)(this_ + 0x248) = 0;
         gFormationPhase = 2;
@@ -1867,53 +1870,71 @@ extern "C" void fn_80198828(u8* this_) {
         break;
     case 0x41:
         *(s32*)(this_ + 0x248) = *(s32*)(this_ + 0x248) + 1;
-        if (*(s32*)(this_ + 0x248) < 600) {
+        if (*(s32*)(this_ + 0x248) < actorFrames(this_, 600)) {
             fn_8019CECC(&v.x, (f32*)(this_ + 0xc));
             fn_8019CECC((f32*)(this_ + 0xc), (f32*)(this_ + 0x280));
             Actor_PlaySound(this_, 0x5000a, 0);
             fn_8019CECC((f32*)(this_ + 0xc), &v.x);
         }
-        if (*(s32*)(this_ + 0x248) == 600) {
-            if (*(void**)(this_ + 0x304)) {
-                fn_8017EAB4(*(void**)(this_ + 0x304));
-                *(void**)(this_ + 0x304) = 0;
+#if defined(VERSION_G4SP01)
+        // The 50 Hz sound cue precedes the emitter cutoff by 25 frames.
+        if (PAL_ACTOR_50HZ()) {
+            if (*(s32*)(this_ + 0x248) == 475) {
+                fn_8019CECC(&v.x, (f32*)(this_ + 0xc));
+                fn_8019CECC((f32*)(this_ + 0xc), (f32*)(this_ + 0x280));
+                Actor_PlaySound(this_, 0x5000e, 0);
+                fn_8019CECC((f32*)(this_ + 0xc), &v.x);
             }
+        } else if (*(s32*)(this_ + 0x248) == 600) {
             fn_8019CECC(&v.x, (f32*)(this_ + 0xc));
             fn_8019CECC((f32*)(this_ + 0xc), (f32*)(this_ + 0x280));
             Actor_PlaySound(this_, 0x5000e, 0);
             fn_8019CECC((f32*)(this_ + 0xc), &v.x);
         }
-        if (*(s32*)(this_ + 0x248) == 0x29e) {
-            fn_80196D30(0x14a, 0);
+#endif
+        if (*(s32*)(this_ + 0x248) == actorFrames(this_, 600)) {
+            if (*(void**)(this_ + 0x304)) {
+                fn_8017EAB4(*(void**)(this_ + 0x304));
+                *(void**)(this_ + 0x304) = 0;
+            }
+#if !defined(VERSION_G4SP01)
+            fn_8019CECC(&v.x, (f32*)(this_ + 0xc));
+            fn_8019CECC((f32*)(this_ + 0xc), (f32*)(this_ + 0x280));
+            Actor_PlaySound(this_, 0x5000e, 0);
+            fn_8019CECC((f32*)(this_ + 0xc), &v.x);
+#endif
         }
-        if (*(s32*)(this_ + 0x248) == 0x3de) {
+        if (*(s32*)(this_ + 0x248) == actorFrames(this_, 0x29e)) {
+            fn_80196D30(actorFrames(this_, 0x14a), 0);
+        }
+        if (*(s32*)(this_ + 0x248) == actorFrames(this_, 0x3de)) {
             gFormationPhase = 4;
             Actor_PlaySound(this_, 0x5000f, 0);
             fn_8018E8DC(1, 1, 0xff);
         }
-        if (*(s32*)(this_ + 0x248) == 1000) {
+        if (*(s32*)(this_ + 0x248) == actorFrames(this_, 1000)) {
             fn_8019CECC(&v.x, (f32*)(this_ + 0xc));
             fn_8019CECC((f32*)(this_ + 0xc), (f32*)(this_ + 0x280));
             Actor_PlaySound(this_, 0x50060, 0);
             fn_8019CECC((f32*)(this_ + 0xc), &v.x);
         }
-        if (*(s32*)(this_ + 0x248) < 0x5a0) break;
-        fn_80119998(getInstance__10ScreenFadeFv(), 0x64, 0, 2, 0, 0, 0x64, 0);
+        if (*(s32*)(this_ + 0x248) < actorFrames(this_, 0x5a0)) break;
+        fn_80119998(getInstance__10ScreenFadeFv(), actorFrames(this_, 0x64), 0, 2, 0, 0, actorFrames(this_, 0x64), 0);
         fn_80230498(0, (Vec_8019*)GetPlayerPosition(0), 0x3f, 0xff, -0x80, -0x80, 1);
-        *(s32*)(this_ + 0x238) = 200;
+        *(s32*)(this_ + 0x238) = actorFrames(this_, 200);
         *(s32*)(this_ + 0x248) = 0;
         *(s32*)(this_ + 0x230) = 0x42;
         break;
     case 0x42:
-        if (*(s32*)(this_ + 0x238) == 0x32) {
+        if (*(s32*)(this_ + 0x238) == actorFrames(this_, 0x32)) {
             gFormationPhase = 5;
             fn_8019CECC(&v.x, (f32*)(this_ + 0x280));
             v.y += lbl_8053E38C;
             fn_8019CECC((f32*)(this_ + 0xc), &v.x);
-            fn_8019C500((C500Arg*)this_, 0);
+            fn_8019C500((Pos_8019*)this_, 0);
         }
         if (*(s32*)(this_ + 0x238) != 0) {
-            if (*(s32*)(this_ + 0x238) < 0x32) {
+            if (*(s32*)(this_ + 0x238) < actorFrames(this_, 0x32)) {
                 fn_8019CECC(&v.x, (f32*)(this_ + 0x280));
                 v.y += lbl_8053E38C;
                 fn_8019CECC((f32*)(this_ + 0xc), &v.x);
@@ -1941,7 +1962,7 @@ extern "C" void fn_80198828(u8* this_) {
         fn_8019CECC((f32*)(this_ + 0xc), &v.x);
         fn_8017EC70(&v, lbl_8053E370);
         fn_8017EB1C(lbl_8053E3F0);
-        fn_8019C500((C500Arg*)this_, 0);
+        fn_8019C500((Pos_8019*)this_, 0);
         fn_8022FE80(fn_8022EA0C(0), fn_8015461C(this_), fn_801545E8(this_), 0, 0);
         if (!Talk_IsFinished(fn_8022EA0C(0), fn_801545E8(this_))) break;
         fn_8019CDE4(7, 3);
@@ -2014,7 +2035,7 @@ extern "C" void lbl_80529DEC();
 extern "C" {
 
 void fn_8019CEE8(u8 val) {
-	*(u8*)((char*)lbl_80529DEC + 0x24d) = val;
+	*(u8*)((char*)lbl_80529DEC + SHARED_FLAG_OFFSET(0x24d)) = val;
 }
 
 // fn_8019CEF8(this, a, b, c) - trivial 3-field setter.
@@ -2065,10 +2086,10 @@ extern u8 lbl_8053ABA8;
 
 struct Handles_tu_80197070 { u8 pad[0x304]; void* h[13]; };
 // TU_80197070 destructor
-extern void* lbl_804A2944[];
+extern void* __vt__4ZLD2[];
 extern "C" void* fn_8019C7EC(char* this_, s16 freeFlag) {
     if (this_ != 0) {
-        *(void**)this_ = lbl_804A2944;
+        *(void**)this_ = __vt__4ZLD2;
         for (int i = 0; i < 13; i++) {
             ReleaseEmitter(((Handles_tu_80197070*)this_)->h[i]);
         }
@@ -2076,6 +2097,11 @@ extern "C" void* fn_8019C7EC(char* this_, s16 freeFlag) {
             fn_802D7440(GetAreaManager(), 1);
             lbl_8053AB98 = 0;
             lbl_8053ABA8 = 0;
+#if defined(VERSION_G4SP01)
+            if (PAL_ACTOR_50HZ()) {
+                lbl_8053AB10[GRAPHICS_EXTRA_PARTICLE_TICK] = 0;
+            }
+#endif
         }
         __dt__5ActorFv(this_, 0);
         if (freeFlag > 0) {
@@ -2236,36 +2262,6 @@ extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" void fn_80230498(s32 i, Vec_8019* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
 struct Pos_8019 { u32 vt; s32 id; u8 pad[0x2a4 - 8]; Vec_8019 p[4]; };
 
-#if defined(VERSION_G4SP01)
-#pragma opt_propagation off
-extern "C" void fn_8019C500(char* obj, int flag)
-{
-    char* p;
-    int i;
-    int id;
-    float v[3];
-    i = 0;
-    p = obj;
-    do {
-        if (!Player_IsEnabled(i)) goto next;
-        id = *(int*)(obj + 4);
-        if (id != GetPlayerRoom(i)) goto next;
-        {
-                v[0] = *(float*)(p + 0x2a4);
-                v[1] = *(float*)(p + 0x2a8);
-                v[2] = *(float*)(p + 0x2ac);
-                if (flag == 0) {
-                    v[1] = lbl_8053E3EC + *(float*)(obj + 0x10);
-                }
-                fn_80230498(i, (Vec_8019*)v, 0x3f, 0xff, -0x80, -0x80, 1);
-        }
-next:
-        i++;
-        p += 0xc;
-    } while (i < 4);
-}
-#pragma opt_propagation reset
-#else
 extern "C" void fn_8019C500(Pos_8019* this_, int flag) {
     int id;
     u8* p;
@@ -2285,7 +2281,6 @@ extern "C" void fn_8019C500(Pos_8019* this_, int flag) {
         }
     }
 }
-#endif
 
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);

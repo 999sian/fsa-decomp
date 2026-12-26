@@ -2,6 +2,7 @@
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
 #include "types.h"
 #include "Game/ItemBase.h"
+#include "Game/RegionalOffsets.h"
 extern "C" void* fn_804032E8(u32 fourcc, u32 id);
 extern "C" void Actor_DrawTexture(void*, void*, f32, f32, f32, void*, s32);
 extern const f32 lbl_8053C038;
@@ -48,7 +49,7 @@ extern f32 lbl_8053C084;
 extern const f32 lbl_8053C088;
 extern const f32 lbl_8053C08C;
 extern const f32 lbl_8053BFE8;
-extern "C" void fn_802D79E8(void* mgr, s32 room, s32 a, f32 x, f32 y);
+extern "C" void AreaManager_ShakeRoom(void* mgr, s32 room, s32 a, f32 x, f32 y);
 extern "C" void fn_80134DE4(void* a, s32 b, s32 c);
 extern f32 lbl_8053C02C;
 extern f32 lbl_8053C030;
@@ -109,7 +110,7 @@ static inline f32 WRTC_random() {
     f32 one;
     f32 result;
     one = lbl_8053BFCC;
-    u32* rng = (u32*)((u8*)lbl_8053AAF8 + 0xb4);
+    u32* rng = (u32*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
     *rng = *rng * 0x19660d + 0x3c6ef35f;
     union { u32 u; f32 f; } value;
     value.u = (*rng >> 9) | 0x3f800000;
@@ -118,7 +119,7 @@ static inline f32 WRTC_random() {
 }
 
 static inline f32 WRTC_randomUnit() {
-    u32* rng = (u32*)((u8*)lbl_8053AAF8 + 0xb4);
+    u32* rng = (u32*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
     *rng = *rng * 0x19660d + 0x3c6ef35f;
     union { u32 u; f32 f; } value;
     value.u = (*rng >> 9) | 0x3f800000;
@@ -126,7 +127,7 @@ static inline f32 WRTC_randomUnit() {
 }
 
 static inline u32 WRTC_randomBits(void* game, int multiplier) {
-    u32* rng = (u32*)((u8*)game + 0xb4);
+    u32* rng = (u32*)((u8*)game + GAME_RNG_SEED);
     *rng = *rng * multiplier + 0x3c6ef35f;
     return (*rng >> 9) | 0x3f800000;
 }
@@ -642,14 +643,14 @@ extern "C" void WartPart_Init(void* this_) {
             union { u32 u; f32 f; } first;
             f32 one = lbl_8053BFCC;
             game = (char*)lbl_8053AAF8;
-            *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * multiplier + 0x3c6ef35f;
-            first.u = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+            *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * multiplier + 0x3c6ef35f;
+            first.u = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
             part->mPlayer = (s32)(playerCount * (first.f - one));
             part->mPlayerTag = part->mPlayer + 1;
             union { u32 u; f32 f; } second;
             game = (char*)lbl_8053AAF8;
-            *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * multiplier + 0x3c6ef35f;
-            second.u = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+            *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * multiplier + 0x3c6ef35f;
+            second.u = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
             if ((s32)(lbl_8053BFA0 * (second.f - one)) < 1) {
                 part->mPlayer = -1;
                 part->mPlayerTag = 0;
@@ -900,7 +901,7 @@ struct ActorVT11 {
 extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D7440(void* mgr, s32 a);
 extern "C" u16 getMapCellType(void*);
-extern "C" s32 fn_802265DC(void*, void*, s32);
+extern "C" s32 Tile_IsBlockedAt(void*, void*, s32);
 extern "C" void fn_802F601C(void*, void*, s32, s32, f32, f32);
 extern char* lbl_8053AB10;
 
@@ -918,21 +919,21 @@ extern "C" s32 fn_800FAB50(void* this_, s32 a, void* b) {
             if (kind == 3 || kind == 14 || kind == 2) {
                 return 0;
             }
-            return fn_802265DC(p, (void*)r, 0);
+            return Tile_IsBlockedAt(p, (void*)r, 0);
         }
     };
     return H::check(a, b);
 }
 
 extern "C" void fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
-extern "C" void fn_800FCCCC(void* this_);
+extern "C" void BossWart_UpdateIntro(void* this_);
 extern "C" void fn_800FC984(void* this_);
 extern "C" void fn_800FC4A8(void* this_);
 extern "C" void fn_800FC128(void* this_);
 extern "C" void fn_800FBD90(void* this_);
 extern "C" void fn_800FBA14(char* this_);
 extern "C" void fn_800FB32C(void* this_);
-extern "C" void fn_800FB070(u8* this_);
+extern "C" void WrtcUpdateState9(u8* this_);
 extern "C" void fn_801F6884(void* mgr);
 extern "C" void Sound_StartBgm(void* p, u32 a, s32 b, s32 c);
 extern "C" void fn_8030C210(void* cam, void* pos);
@@ -951,7 +952,7 @@ extern "C" void fn_800FABC0(char* wrtc) {
     }
     switch (*(u32*)(wrtc + 0x230)) {
     case 0:
-        fn_800FCCCC(wrtc);
+        BossWart_UpdateIntro(wrtc);
         break;
     case 1:
         *(u16*)(wrtc + 0x2b0) = 0;
@@ -992,7 +993,7 @@ extern "C" void fn_800FABC0(char* wrtc) {
             if (*(s32*)(wrtc + 0x234) > 100) {
                 *(s32*)(wrtc + 0x27c) = 1;
                 *(s32*)(wrtc + 0x230) = 2;
-                u32* randomSeed = (u32*)((char*)lbl_8053AAF8 + 0xb4);
+                u32* randomSeed = (u32*)((char*)lbl_8053AAF8 + GAME_RNG_SEED);
                 *randomSeed = *randomSeed * 0x19660d + 0x3c6ef35f;
                 u32 sampleBits = (*randomSeed >> 9) | 0x3f800000;
                 *(s32*)(wrtc + 0x234) = (s32)(100.0f * (*(f32*)&sampleBits - 1.0f)) + 200;
@@ -1064,7 +1065,7 @@ extern "C" void fn_800FABC0(char* wrtc) {
         }
         break;
     case 9:
-        fn_800FB070((u8*)wrtc);
+        WrtcUpdateState9((u8*)wrtc);
         break;
     }
     *(s32*)(wrtc + 0x258) += 1;
@@ -1081,77 +1082,78 @@ extern "C" void fn_800FABC0(char* wrtc) {
 extern "C" s32 fn_801F3D94(void* this_, s32 a);
 extern "C" u8 fn_801F2FAC(void* this_);
 extern "C" void SpawnParticleEffect(s32 id, void* p, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
-extern "C" void fn_800FB070(u8* this_) {
-    *(f32*)(this_ + 0x44) -= 0.3f;
-    *(JGeometry::TVec3<f32>*)(this_ + 0xc) += *(JGeometry::TVec3<f32>*)(this_ + 0x3c);
-    if (*(f32*)(this_ + 0x14) <= 0.0f) {
-        *(f32*)(this_ + 0x14) = 0.0f;
-        *(f32*)(this_ + 0x44) = 0.0f;
+extern "C" void WrtcUpdateState9(u8* wrtc) {
+    // Update motion and hit bounds until WRTC jumps back to state 6 after 280 frames.
+    *(f32*)(wrtc + 0x44) -= 0.3f;
+    *(JGeometry::TVec3<f32>*)(wrtc + 0xc) += *(JGeometry::TVec3<f32>*)(wrtc + 0x3c);
+    if (*(f32*)(wrtc + 0x14) <= 0.0f) {
+        *(f32*)(wrtc + 0x14) = 0.0f;
+        *(f32*)(wrtc + 0x44) = 0.0f;
     }
-    if (*(u8*)(this_ + 0x256) != 0) {
-        *(u8*)(this_ + 0x256) -= 1;
+    if (*(u8*)(wrtc + 0x256) != 0) {
+        *(u8*)(wrtc + 0x256) -= 1;
     }
-    if (*(u8*)(this_ + 0x278) == 3 || *(u8*)(this_ + 0x278) == 6) {
-        *(s32*)(this_ + 0xb0) = 0x10;
+    if (*(u8*)(wrtc + 0x278) == 3 || *(u8*)(wrtc + 0x278) == 6) {
+        *(s32*)(wrtc + 0xb0) = 0x10;
     } else {
-        *(s32*)(this_ + 0xb0) = 4;
+        *(s32*)(wrtc + 0xb0) = 4;
     }
-    f32 v = *(f32*)(this_ + 0x26c);
-    f32 a = -26.0f * v;
-    f32 b = -50.0f * v;
-    f32 c = 26.0f * v;
-    *(f32*)(this_ + 0x60) = a;
-    *(f32*)(this_ + 0x64) = b;
-    *(f32*)(this_ + 0x68) = c;
-    *(f32*)(this_ + 0x6c) = 0.0f;
-    *(f32*)(this_ + 0x80) = a;
-    *(f32*)(this_ + 0x84) = b;
-    *(f32*)(this_ + 0x88) = c;
-    *(f32*)(this_ + 0x8c) = 0.0f;
-    if ((u32)*(s32*)(this_ + 0x268) != 0) {
-        *(s32*)(this_ + 0x268) += 0x2000;
-        if ((u32)*(s32*)(this_ + 0x268) > 0x10000) {
-            *(s32*)(this_ + 0x268) = 0;
+    f32 scale = *(f32*)(wrtc + 0x26c);
+    f32 minX = -26.0f * scale;
+    f32 minY = -50.0f * scale;
+    f32 maxX = 26.0f * scale;
+    *(f32*)(wrtc + 0x60) = minX;
+    *(f32*)(wrtc + 0x64) = minY;
+    *(f32*)(wrtc + 0x68) = maxX;
+    *(f32*)(wrtc + 0x6c) = 0.0f;
+    *(f32*)(wrtc + 0x80) = minX;
+    *(f32*)(wrtc + 0x84) = minY;
+    *(f32*)(wrtc + 0x88) = maxX;
+    *(f32*)(wrtc + 0x8c) = 0.0f;
+    if ((u32)*(s32*)(wrtc + 0x268) != 0) {
+        *(s32*)(wrtc + 0x268) += 0x2000;
+        if ((u32)*(s32*)(wrtc + 0x268) > 0x10000) {
+            *(s32*)(wrtc + 0x268) = 0;
         }
     }
-    *(s32*)(this_ + 0x264) += 1;
-    if (fn_801F3D94(this_, 1) == 1) {
+    *(s32*)(wrtc + 0x264) += 1;
+    if (fn_801F3D94(wrtc, 1) == 1) {
         return;
     }
-    if (*(s32*)(this_ + 0x264) >= 0x118) {
-        *(s32*)(this_ + 0x264) = 0;
-        *(s32*)(this_ + 0x238) |= 1;
-        *(s32*)(this_ + 0x238) |= 4;
-        *(s32*)(this_ + 0xb0) = 4;
-        *(f32*)(this_ + 0x3c) = 0.0f;
-        *(f32*)(this_ + 0x40) = 0.0f;
-        *(f32*)(this_ + 0x44) = 10.0f;
-        *(s32*)(this_ + 0x230) = 6;
-        *(s32*)(this_ + 0x268) = 1;
-        *(s32*)(this_ + 0x264) = 0;
-        if (!(*(s32*)(this_ + 0x238) & 8)) {
-            f32 r = (f32)*(s32*)(this_ + 0x108) / 480.0f;
-            if (r < 0.4f) {
-                *(u8*)(this_ + 0x257) = 3;
+    if (*(s32*)(wrtc + 0x264) >= 0x118) {
+        *(s32*)(wrtc + 0x264) = 0;
+        *(s32*)(wrtc + 0x238) |= 1;
+        *(s32*)(wrtc + 0x238) |= 4;
+        *(s32*)(wrtc + 0xb0) = 4;
+        *(f32*)(wrtc + 0x3c) = 0.0f;
+        *(f32*)(wrtc + 0x40) = 0.0f;
+        *(f32*)(wrtc + 0x44) = 10.0f;
+        *(s32*)(wrtc + 0x230) = 6;
+        *(s32*)(wrtc + 0x268) = 1;
+        *(s32*)(wrtc + 0x264) = 0;
+        if (!(*(s32*)(wrtc + 0x238) & 8)) {
+            f32 healthRatio = (f32)*(s32*)(wrtc + 0x108) / 480.0f;
+            if (healthRatio < 0.4f) {
+                *(u8*)(wrtc + 0x257) = 3;
             } else {
-                *(u8*)(this_ + 0x257) = 2;
+                *(u8*)(wrtc + 0x257) = 2;
             }
         }
-        Actor_PlaySound(this_, 0x4002b, 0);
+        Actor_PlaySound(wrtc, 0x4002b, 0);
         return;
     }
-    if (fn_801F2FAC(this_) != 0) {
-        *(s32*)(this_ + 0xd8) = 0x14;
-        *(s32*)(this_ + 0xdc) = 0x14;
-        *(f32*)(this_ + 0x3c) = 0.0f;
-        *(f32*)(this_ + 0x40) = 0.0f;
-        *(f32*)(this_ + 0x44) = 0.0f;
-        *(s32*)(this_ + 0x268) = 1;
-        Actor_PlaySound(this_, 0x40005, 0);
-        SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 1.0f, 0x4eb, 0, 0, 0, 0, 1);
-        SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 1.0f, 0x4ec, 0, 0, 0, 0, 1);
-        if (*(s32*)(this_ + 0x108) <= 10) {
-            ((ActorVT*)this_)->slot9();
+    if (fn_801F2FAC(wrtc) != 0) {
+        *(s32*)(wrtc + 0xd8) = 0x14;
+        *(s32*)(wrtc + 0xdc) = 0x14;
+        *(f32*)(wrtc + 0x3c) = 0.0f;
+        *(f32*)(wrtc + 0x40) = 0.0f;
+        *(f32*)(wrtc + 0x44) = 0.0f;
+        *(s32*)(wrtc + 0x268) = 1;
+        Actor_PlaySound(wrtc, 0x40005, 0);
+        SpawnParticleEffect(*(s32*)(wrtc + 4), wrtc + 0xc, 1.0f, 0x4eb, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(*(s32*)(wrtc + 4), wrtc + 0xc, 1.0f, 0x4ec, 0, 0, 0, 0, 1);
+        if (*(s32*)(wrtc + 0x108) <= 10) {
+            ((ActorVT*)wrtc)->slot9();
         }
     }
 }
@@ -1228,7 +1230,7 @@ extern "C" void fn_800FB32C(void* part) {
             if (roomIndex < 8) {
                 fn_802F601C(*(void**)(lbl_8053AB10 + 0x20), partBytes + 0x290, 2, 0, impactScale, lbl_8053BFCC);
             }
-            fn_802D79E8(GetAreaManager(), *(s32*)(partBytes + 4), 0, lbl_8053BFF4, lbl_8053BFAC);
+            AreaManager_ShakeRoom(GetAreaManager(), *(s32*)(partBytes + 4), 0, lbl_8053BFF4, lbl_8053BFAC);
             fn_80134DE4(lbl_8053AAF8, 2, 0);
             SpawnParticleEffect(*(s32*)(partBytes + 4), partBytes + 0xc, lbl_8053BFCC, 0x4e6, 0, 0, 0, 0, 1);
             SpawnParticleEffect(*(s32*)(partBytes + 4), partBytes + 0xc, lbl_8053BFCC, 0x4e7, 0, 0, 0, 0, 1);
@@ -1305,7 +1307,7 @@ extern "C" void BossWart_Hop(void* this_, s32 hop) {
             f32 one;
             f32 random;
             f32 range;
-            u32* rng = (u32*)((u8*)lbl_8053AAF8 + 0xb4);
+            u32* rng = (u32*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
             one = lbl_8053BFCC;
             range = lbl_8053C088;
             *rng = *rng * 0x19660d + 0x3c6ef35f;
@@ -1427,7 +1429,7 @@ extern "C" void fn_800FBA14(char* this_) {
         if (room < 8) {
             fn_802F601C(*(void**)(lbl_8053AB10 + 0x20), p + 0x290, 2, 0, scale, lbl_8053BFCC);
         }
-        fn_802D79E8(GetAreaManager(), *(s32*)(p + 4), 0, lbl_8053BFA8, lbl_8053BFAC);
+        AreaManager_ShakeRoom(GetAreaManager(), *(s32*)(p + 4), 0, lbl_8053BFA8, lbl_8053BFAC);
         Actor_PlaySound(this_, 0x4002C, 0);
         fn_80134DE4(lbl_8053AAF8, 2, 0);
         SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, lbl_8053BFCC, 0x4e6, 0, 0, 0, 0, 1);
@@ -1733,87 +1735,88 @@ extern "C" void fn_800FC984(void* this_) {
     fn_801F3D94(this_, 1);
 }
 #pragma opt_propagation reset
-extern "C" void fn_800FCCCC(void* this_) {
-    u8* p = (u8*)this_;
-    s16 a = 0;
-    f32 c = 0.0f;
-    s32 b = 0;
-    s32 idx = 0;
-    *(s32*)(p + 0x234) = *(s32*)(p + 0x234) + 1;
-    switch (p[0x254]) {
+extern "C" void BossWart_UpdateIntro(void* actor) {
+    // Wait for the players, then raise Wart into his hovering fight position.
+    BossWart* wart = (BossWart*)actor;
+    s16 angle = 0;
+    f32 distance = 0.0f;
+    s32 quadrant = 0;
+    s32 playerIndex = 0;
+    wart->mTimer = wart->mTimer + 1;
+    switch (wart->mStep) {
     case 0:
-        *(s32*)(p + 0x27c) = 3;
-        *(f32*)(p + 0x25c) = 0.0f;
-        Actor_FindNearestPlayer(this_, *(void**)(p + 0x198), &a, &b, &c, &idx, 0, 0);
-        if (idx >= 0) {
-            f32* q = GetPlayerPosition(idx);
-            if (q[1] - *(f32*)(p + 0x10) < lbl_8053C0A8) {
-                p[0x254]++;
-                *(s32*)(p + 0x234) = 0;
+        wart->field_27C = 3;
+        wart->mBaseY = 0.0f;
+        Actor_FindNearestPlayer(actor, wart->mRoomHandle, &angle, &quadrant, &distance, &playerIndex, 0, 0);
+        if (playerIndex >= 0) {
+            f32* playerPos = GetPlayerPosition(playerIndex);
+            if (playerPos[1] - wart->mPosition.y < lbl_8053C0A8) {
+                wart->mStep++;
+                wart->mTimer = 0;
             }
         }
         break;
     case 1:
         if (fn_801F68E0(GetActorPool()) == 1) {
-            p[0x254]++;
-            *(s32*)(p + 0x234) = 0;
+            wart->mStep++;
+            wart->mTimer = 0;
         }
         break;
     case 2: {
-        u8* mgr = *(u8**)((u8*)lbl_8053AB10 + 0x30);
-        if (mgr[0x284] == 0) {
-            mgr[0x284] = 1;
-            *(f32*)(mgr + 0x28c) = 0.05f;
+        u8* fade = *(u8**)((u8*)lbl_8053AB10 + 0x30);
+        if (fade[0x284] == 0) {
+            fade[0x284] = 1;
+            *(f32*)(fade + 0x28c) = 0.05f;
         }
-        u8* o = *(u8**)((u8*)lbl_8053AB10 + 0x24);
-        f32 x = *(f32*)(p + 0xc);
-        f32 y = *(f32*)(p + 0x10) - lbl_8053BFF8;
-        if (o[0x7f5] == 0) {
-            o[0x7f4] = 1;
-            *(s32*)(o + 0x7f8) = 4;
-            *(f32*)(o + 0x7fc) = x;
-            *(f32*)(o + 0x800) = y;
-            *(f32*)(o + 0x804) = 0.0f;
-            o[0x7f6] = 0;
+        u8* camera = *(u8**)((u8*)lbl_8053AB10 + 0x24);
+        f32 focusX = wart->mPosition.x;
+        f32 focusY = wart->mPosition.y - lbl_8053BFF8;
+        if (camera[0x7f5] == 0) {
+            camera[0x7f4] = 1;
+            *(s32*)(camera + 0x7f8) = 4;
+            *(f32*)(camera + 0x7fc) = focusX;
+            *(f32*)(camera + 0x800) = focusY;
+            *(f32*)(camera + 0x804) = 0.0f;
+            camera[0x7f6] = 0;
         }
-        if (*(s32*)(p + 0x234) > 0xc8) {
-            *(s32*)(p + 0x27c) = 0;
+        if (wart->mTimer > 200) {
+            wart->field_27C = 0;
         }
-        if (*(s32*)(p + 0x234) > 0x15e) {
-            p[0x254]++;
-            *(s32*)(p + 0x234) = 0;
-            Actor_PlaySound(this_, 0x40028, 0);
+        if (wart->mTimer > 350) {
+            wart->mStep++;
+            wart->mTimer = 0;
+            Actor_PlaySound(actor, 0x40028, 0);
         }
         break;
     }
     case 3: {
-        u8* mgr = *(u8**)((u8*)lbl_8053AB10 + 0x30);
-        if (mgr[0x284] == 0) {
-            mgr[0x284] = 1;
-            *(f32*)(mgr + 0x28c) = 0.05f;
+        u8* fade = *(u8**)((u8*)lbl_8053AB10 + 0x30);
+        if (fade[0x284] == 0) {
+            fade[0x284] = 1;
+            *(f32*)(fade + 0x28c) = 0.05f;
         }
-        u8* o = *(u8**)((u8*)lbl_8053AB10 + 0x24);
-        f32 x = *(f32*)(p + 0xc);
-        f32 y = *(f32*)(p + 0x10) - lbl_8053BFF8;
-        if (o[0x7f5] == 0) {
-            o[0x7f4] = 1;
-            *(s32*)(o + 0x7f8) = 4;
-            *(f32*)(o + 0x7fc) = x;
-            *(f32*)(o + 0x800) = y;
-            *(f32*)(o + 0x804) = 0.0f;
-            o[0x7f6] = 0;
+        u8* camera = *(u8**)((u8*)lbl_8053AB10 + 0x24);
+        f32 focusX = wart->mPosition.x;
+        f32 focusY = wart->mPosition.y - lbl_8053BFF8;
+        if (camera[0x7f5] == 0) {
+            camera[0x7f4] = 1;
+            *(s32*)(camera + 0x7f8) = 4;
+            *(f32*)(camera + 0x7fc) = focusX;
+            *(f32*)(camera + 0x800) = focusY;
+            *(f32*)(camera + 0x804) = 0.0f;
+            camera[0x7f6] = 0;
         }
-        f32 v = *(f32*)(p + 0x25c) + lbl_8053C00C;
-        *(f32*)(p + 0x25c) = v;
-        if (*(f32*)(p + 0x25c) >= 10.0f) {
-            *(f32*)(p + 0x25c) = 10.0f;
+        f32 height = wart->mBaseY + lbl_8053C00C;
+        wart->mBaseY = height;
+        if (wart->mBaseY >= 10.0f) {
+            wart->mBaseY = 10.0f;
         }
-        *(u16*)(p + 0x260) = *(u16*)(p + 0x260) + 0x200;
-        *(f32*)(p + 0x14) = lbl_8053BFF4 * *(f32*)((u8*)sincosTable___5JMath + ((*(u16*)(p + 0x260) >> 2) & 0x3ff8)) + *(f32*)(p + 0x25c);
-        if (*(s32*)(p + 0x234) > 0x96) {
-            *(s32*)(p + 0x230) = 1;
-            p[0x254] = 0;
-            *(s32*)(p + 0x234) = 0x3e8;
+        wart->mBobAngle = wart->mBobAngle + 0x200;
+        wart->mPosition.z = lbl_8053BFF4 * *(f32*)((u8*)sincosTable___5JMath + ((wart->mBobAngle >> 2) & 0x3ff8)) + wart->mBaseY;
+        if (wart->mTimer > 150) {
+            wart->mState = BOSS_WART_STATE_FIGHT;
+            wart->mStep = 0;
+            wart->mTimer = 1000;
         }
         break;
     }
@@ -2075,7 +2078,7 @@ extern "C" void fn_800F87E4(void* this_) {
         f32 one;
         f32 random;
         f32 scale;
-        u32* rng = (u32*)((u8*)lbl_8053AAF8 + 0xb4);
+        u32* rng = (u32*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
         one = lbl_8053BFCC;
         scale = lbl_8053BFEC;
         *rng = *rng * 0x19660d + 0x3c6ef35f;
@@ -2113,7 +2116,7 @@ extern "C" void fn_800F87E4(void* this_) {
     f32 one;
     f32 random;
     f32 scale;
-    u32* rng = (u32*)((u8*)lbl_8053AAF8 + 0xb4);
+    u32* rng = (u32*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
     one = lbl_8053BFCC;
     scale = lbl_8053BFF4;
     *rng = *rng * 0x19660d + 0x3c6ef35f;

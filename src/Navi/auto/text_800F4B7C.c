@@ -1,9 +1,7 @@
-#include "types.h"
+#include "Navi/m_Do_hostIO.h"
 extern char lbl_802C5A84[];
 extern "C" s32 fn_801086F8(void* self, s16 a, u8 b, s32 c, s32 d, f32 e, f32 f);
-extern char lbl_8029FDB4[];
 extern char lbl_8028D72C[];
-extern "C" void fn_800127A0(void* p);
 extern "C" u8 fn_801081D0(char*);
 extern "C" void fn_800F4D3C(void*);
 extern "C" void fn_801080E8(void*);
@@ -137,7 +135,6 @@ extern "C" void fn_80179CB4(void*, void*, f32, f32);
 extern "C" void fn_8015FDA8(void*, void*);
 extern u8 lbl_8028D80C[];
 extern u32 lbl_802FECA4;
-extern "C" u8 fn_800126C8(void* a, void* b, void* c);
 extern "C" void fn_800F4D38(void* p);
 extern "C" void fn_800FFB98(void* p);
 extern "C" void fn_800FFBA4(void* p);
@@ -204,7 +201,7 @@ extern "C" void fn_800F4B7C(u8* p) {
 
 extern "C" void fn_800F4C70(u8* p) {
     if ((s8)lbl_802C5A84[4] < 0) {
-        lbl_802C5A84[4] = fn_800126C8(lbl_8029FDB4 + 4, lbl_8028D80C, lbl_802C5A84);
+        lbl_802C5A84[4] = fn_800126C8(&g_mDoHIO_root.subRoot, lbl_8028D80C, lbl_802C5A84);
     }
     *(s32*)(lbl_802C5A84 + 8) += 1;
     *(u32*)(p + 4) = lbl_802FECA4;
@@ -1592,7 +1589,7 @@ extern "C" void fn_80109960(void) {
         s32 n = *(s32*)(p + 0x8) - 1;
         *(s32*)(p + 0x8) = n;
         if (n == 0) {
-            fn_800127A0(lbl_8029FDB4 + 0x4);
+            mDoHIO_deleteChild(&g_mDoHIO_root.subRoot, flag);
             *(s8*)(p + 0x4) = -1;
         }
     }

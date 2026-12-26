@@ -1,5 +1,6 @@
 // Functions imported from EverydaySimpleDev/FSA-Decomp (CC0).
 // TU 80175684-801769D8 (STAL). Remaining functions are not yet decompiled.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
 extern "C" u8* GetAreaManager(void);
@@ -65,7 +66,7 @@ struct StalRandom {
         return out.f - 1.0f;
     }
 };
-struct StalGame { u8 pad[0xb4]; StalRandom rnd; };
+struct StalGame { u8 pad[GAME_RNG_SEED]; StalRandom rnd; };
 extern StalGame* lbl_8053AAF8;
 struct StalMgr { u8 flag(u32 i) { return mFlags[i]; } u8 pad[0x131df]; u8 mFlags[1]; };
 extern "C" u8* GetAreaManager(void);

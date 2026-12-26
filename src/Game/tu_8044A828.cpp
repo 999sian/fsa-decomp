@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/J2D/J2DPicture.h"
 #include "JSystem/J2D/J2DScreen.h"
@@ -210,7 +211,7 @@ extern "C" void* fn_8044B4B8(VObj** param_1) {
     lbl_8053AF28 = (int)param_1;
     J2DScreen* screen = new J2DScreen();
     param_1[1] = (VObj*)screen;
-    setPriority__9J2DScreenFPCcUlP10JKRArchive((J2DScreen*)param_1[1], lbl_80490F30, 0x1100000, *(void**)(lbl_80529DEC + 0x10));
+    setPriority__9J2DScreenFPCcUlP10JKRArchive((J2DScreen*)param_1[1], lbl_80490F30, 0x1100000, *(void**)(lbl_80529DEC + SHARED_SCENE_ARCHIVE));
     VObj* a = (VObj*)__nw__FUl(0x2c);
     if (a != 0) {
         *(void**)a = lbl_804AF86C;

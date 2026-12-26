@@ -96,7 +96,7 @@ extern void* lbl_804A46F4[];
 extern "C" void fn_801D0F40(void* p);
 extern "C" void __construct_array(void* ptr, void* ctor, void* dtor, u32 size, u32 n);
 extern "C" void __ct__Q29JGeometry8TVec2_f_Fv();
-extern "C" u8 fn_801F320C(void* a, s32 x);
+extern "C" u8 Actor_IsPlayerInRoom(void* a, s32 x);
 extern "C" u8 fn_801F329C(void* a, s32 x);
 extern "C" u8 ItemBase_IsPathBlocked(void* this_, void* a, void* b, s32 c);
 extern "C" void fn_801CD150(const JGeometry::TVec3<f32>* src, JGeometry::TVec3<f32>* dst);
@@ -192,10 +192,10 @@ extern "C" s32 fn_801D12CC(fn_801D1974_obj* this_) {
                     if (object->m2a8 >= 1) {
                         n = object->m2a8 - 1;
                         for (i = 0; i < n; i++) {
-                            s32 j = i + 1;
-                            fn_801D1974_obj* from = (fn_801D1974_obj*)((u8*)object + j * 8);
-                            object->trail().pts[i].x = from->m2ac[0].x;
-                            object->trail().pts[i].y = from->m2ac[0].y;
+                            PointTrail* from = (PointTrail*)((u8*)&object->trail() + (i + 1) * 8);
+                            JGeometry::TVec2<f32>& to = object->trail().pts[i];
+                            to.x = from->pts[0].x;
+                            to.y = from->pts[0].y;
                         }
                         object->m2a8 = n;
                     }
@@ -267,7 +267,7 @@ extern "C" s32 fn_801D183C(u8* this_, f32 radius) {
     s32 idx;
 
     idx = *(s32*)(this_ + 0x338);
-    if (idx >= 0 && idx < 4 && fn_801F320C(this_, idx)) {
+    if (idx >= 0 && idx < 4 && Actor_IsPlayerInRoom(this_, idx)) {
         idx = *(s32*)(this_ + 0x338);
         fn_8022E114(idx, &pos);
         if (fn_801F329C(this_, idx)) {

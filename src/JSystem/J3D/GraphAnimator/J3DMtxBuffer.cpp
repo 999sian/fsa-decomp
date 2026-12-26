@@ -162,7 +162,7 @@ int J3DMtxBuffer::createBumpMtxArray(J3DModelData* data, u32 viewNum)
 		u32 materialCount = data->getMaterialNum();
 		u16 v1            = 0;
 		for (u16 i = 0; i < materialCount; i++) {
-			J3DMaterial* material = data->getMaterialNodePointer(i);
+			J3DMaterial* material = data->mMaterialTable.mMaterials[i];
 			if (material->getNBTScale()->mHasScale == 1) {
 				bumpMtxCount += material->getShape()->countBumpMtxNum();
 				v1++;

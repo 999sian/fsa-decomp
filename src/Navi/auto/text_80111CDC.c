@@ -1,4 +1,4 @@
-#include "types.h"
+#include "Navi/m_Do_hostIO.h"
 
 extern u8 lbl_802C5BFC[];
 extern u8 lbl_802C5B90[];
@@ -135,17 +135,15 @@ extern "C" void fn_80114118(void) {
 
 extern u8 lbl_802B7CA0[];
 extern u8 lbl_802C5BFC[];
-extern u8 lbl_8029FDB4[];
-extern "C" void fn_80159C6C(void*, s32);
-extern "C" void fn_800127A0(void*);
+extern "C" void JKRHeap_free(void*, s32);
 extern "C" s32 fn_80114138(u8* p) {
     s32 i;
     *(s32*)(lbl_802B7CA0 + 0x13e4) = 0;
-    fn_80159C6C(*(void**)(p + 0x2d0), 0);
+    JKRHeap_free(*(void**)(p + 0x2d0), 0);
     *(void**)(p + 0x2d0) = 0;
     *(void**)(p + 0x2d4) = 0;
     for (i = 0; i < 8; i++) {
-        fn_80159C6C(*(void**)(p + 0x2d8), 0);
+        JKRHeap_free(*(void**)(p + 0x2d8), 0);
         *(void**)(p + 0x2d8) = 0;
         p += 4;
     }
@@ -153,7 +151,7 @@ extern "C" s32 fn_80114138(u8* p) {
     s8 b = *(s8*)(s + 4);
     if (b >= 0) {
         if (--*(s32*)(s + 8) == 0) {
-            fn_800127A0(lbl_8029FDB4 + 4);
+            mDoHIO_deleteChild(&g_mDoHIO_root.subRoot, b);
             *(s8*)(s + 4) = -1;
         }
     }

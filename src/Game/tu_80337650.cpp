@@ -1,4 +1,5 @@
 #define GAME_ACTOR_USE_SDK_VEC
+#include "Game/RegionalOffsets.h"
 #include "Game/Actor.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JGeometry/Box.h"
@@ -39,7 +40,7 @@ static inline s32 AnimIdleFirst(s32 kind) {
 }
 extern "C" void* GetAreaManager(void);
 extern "C" u8 fn_802DCD0C(void* mgr);
-extern "C" void fn_802D79E8(void* mgr, u32 room, s32 a, f32 x, f32 y);
+extern "C" void AreaManager_ShakeRoom(void* mgr, u32 room, s32 a, f32 x, f32 y);
 extern "C" u8 Talk_IsFinished(s32 i, s32 id);
 extern "C" void fn_80337A08(u8* this_);
 extern "C" void AnimKind_AdvanceFrame(u8* this_);
@@ -196,7 +197,7 @@ extern "C" void AnimKind_AdvanceFrame(u8* this_) {
         one = lbl_8054205C;
         range = lbl_80542058;
         // linear congruential step; the top 23 bits become a float in [1, 2)
-        u32* seed = (u32*)(lbl_8053AAF8 + 0xb4);
+        u32* seed = (u32*)(lbl_8053AAF8 + GAME_RNG_SEED);
         *seed = *seed * 0x19660du + 0x3c6ef35fu;
         u32 bits = (*seed >> 9) | 0x3f800000u;
         random = *(f32*)&bits;
@@ -474,7 +475,7 @@ extern "C" void fn_80337DEC(u8* this_) {
             *(s32*)(this_ + 0x238) = 0;
             switch (*(s32*)(this_ + 0x250)) {
             case 2:
-                fn_802D79E8(GetAreaManager(), *(u32*)(this_ + 4), 0, 4.0f, 0.0f);
+                AreaManager_ShakeRoom(GetAreaManager(), *(u32*)(this_ + 4), 0, 4.0f, 0.0f);
                 *(s32*)(this_ + 0x234) = AnimMoveFirst(*(s32*)(this_ + 0x250));
                 break;
             case 4:

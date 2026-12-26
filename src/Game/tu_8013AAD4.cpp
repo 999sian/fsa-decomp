@@ -2,6 +2,9 @@
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
 #include "types.h"
 #include "Game/GraphicsMgr.h"
+#include "Game/RegionalOffsets.h"
+#include "Game/PalActorLayout.h"
+#include "JSystem/JKernel/JKRFileLoader.h"
 
 #include <dolphin/gx.h>
 #include "JSystem/JUtility/JUTVideo.h"
@@ -512,12 +515,17 @@ extern "C" void fn_8013BB64(void* this_) {
 
 // ---- from Game/fn_8013BBBC.cpp
 
-extern "C" s32 fn_8013DC1C(void* subObj);
+extern "C" void fn_8013DC1C(void* subObj);
 
-// fn_8013BBBC(this) - another thin forwarder to the this->0x28 family:
-// fn_8013DC1C(this->0x28).
-extern "C" s32 fn_8013BBBC(void* this_) {
-    return fn_8013DC1C(*(void**)((char*)this_ + 0x28));
+extern "C" void fn_8013BBBC(void* this_) {
+    fn_8013DC1C(*(void**)((char*)this_ + 0x28));
+#if defined(VERSION_G4SP01)
+    if (PAL_ACTOR_50HZ() && ((u8*)lbl_8053AB10)[GRAPHICS_EXTRA_PARTICLE_TICK] &&
+        ((u8*)this_)[GRAPHICS_FRAME_COUNTER] % 5 == 0) {
+        fn_8013DC44(*(void**)((char*)this_ + 0x28));
+        fn_8013DC1C(*(void**)((char*)this_ + 0x28));
+    }
+#endif
 }
 
 #pragma opt_propagation off
@@ -539,29 +547,32 @@ extern "C" void fn_8013BBE0(u8* this_) {
     b7f = lbl_8053AAF8->b7f;
     if (!b7f || (((u32)__cntlzw(12 - (u32)(mode = lbl_8053AAF8->mode)) << 19) >> 24)) {
         this_[0x39] = 0;
-        return;
-    }
-    bool ev;
-    if (b7f) {
-        ev = evModeA(mode) != 0;
     } else {
-        ev = evModeB(mode) != 0;
-    }
-    if (!ev) {
-        this_[0x39] = 1;
-    } else {
-        u8 r = 0;
-        if (this_[0x38] >= 0xff) {
-            bool ok = true;
-            if (mode != 11 && !fn_80239D38()) {
-                ok = false;
-            }
-            if (ok) {
-                r = 1;
-            }
+        bool ev;
+        if (b7f) {
+            ev = evModeA(mode) != 0;
+        } else {
+            ev = evModeB(mode) != 0;
         }
-        this_[0x39] = r;
+        if (!ev) {
+            this_[0x39] = 1;
+        } else {
+            u8 r = 0;
+            if (this_[0x38] >= 0xff) {
+                bool ok = true;
+                if (mode != 11 && !fn_80239D38()) {
+                    ok = false;
+                }
+                if (ok) {
+                    r = 1;
+                }
+            }
+            this_[0x39] = r;
+        }
     }
+#if defined(VERSION_G4SP01)
+    ++this_[GRAPHICS_FRAME_COUNTER];
+#endif
 }
 #pragma opt_propagation reset
 // ---- from Game/fn_8013BE04.cpp
@@ -584,8 +595,15 @@ extern "C" void fn_8013BE04(void* this_) {
     fn_8013DDEC(*(void**)((char*)this_ + 0x28));
     fn_8015945C(*(void**)((char*)this_ + 0x2c));
     fn_801601E0(*(void**)((char*)this_ + 0x30));
+#if defined(VERSION_G4SP01)
+    *(u8*)((char*)this_ + 0x38) = 0;
+    *(u8*)((char*)this_ + 0x39) = 0;
+    ((u8*)this_)[GRAPHICS_EXTRA_PARTICLE_TICK] = 0;
+    ((u8*)this_)[GRAPHICS_FRAME_COUNTER] = 0;
+#else
     *(u8*)((char*)this_ + 0x39) = 0;
     *(u8*)((char*)this_ + 0x38) = 0;
+#endif
 }
 
 // ---- from Game/CutsceneManagerCue_dtor_8013BE60.cpp
@@ -652,6 +670,7 @@ extern "C" void* fn_801594E8(void* p, JKRHeap* heap);
 extern "C" void* fn_801602E8(void* p, JKRHeap* heap);
 extern "C" void* GetSharedArchiveResource(u32 type, const char* name);
 extern char lbl_80465970[];
+
 // Creates the graphics context, including its draw buffers, render subsystems, and black overlay.
 extern "C" void* fn_8013BFEC(u8* graphics, JKRHeap* heap) {
     *(void**)graphics = lbl_8049F108;
@@ -665,7 +684,11 @@ extern "C" void* fn_8013BFEC(u8* graphics, JKRHeap* heap) {
     heap->becomeCurrentHeap();
     *(J2DOrthoGraph**)(graphics + 0x10) = new (heap, 0) J2DOrthoGraph(0.0f, 0.0f, (f32)(s32)JUTVideo::getManager()->getFbWidth(), (f32)(s32)JUTVideo::getManager()->getEfbHeight(), -10000.0f, 10000.0f);
     *(J2DOrthoGraph**)(graphics + 0x14) = new (heap, 0) J2DOrthoGraph(0.0f, 0.0f, (f32)(s32)JUTVideo::getManager()->getFbWidth(), (f32)(s32)JUTVideo::getManager()->getEfbHeight(), -10000.0f, 10000.0f);
+#if defined(VERSION_G4SP01)
+    JUTFont* font = *(JUTFont**)((char*)gMsgMgr + 0x160);
+#else
     JUTFont* font = *(JUTFont**)((char*)gMsgMgr + 0x154);
+#endif
     *(J2DPrint**)(graphics + 0x18) = new (heap, 0) J2DPrint(font, 0.0f, (f32)(s32)font->getHeight());
     *(JUTTexture**)(graphics + 0x34) = new (heap, 0) JUTTexture((int)JUTVideo::getManager()->getFbWidth(), (int)JUTVideo::getManager()->getEfbHeight(), GX_TF_RGB565);
     void* subsystem = operator new(0xe464, heap, 0);
@@ -693,9 +716,17 @@ extern "C" void* fn_8013BFEC(u8* graphics, JKRHeap* heap) {
         subsystem = fn_801602E8(subsystem, heap);
     }
     *(void**)(graphics + 0x30) = subsystem;
+#if defined(VERSION_G4SP01)
+    const ResTIMG* blackTexture = (const ResTIMG*)(*(JKRFileLoader**)((char*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource('TIMG', lbl_80465970);
+#else
     void* blackTexture = GetSharedArchiveResource('TIMG', lbl_80465970);
+#endif
     *(J2DPicture**)(graphics + 0x1c) = new (heap, 0) J2DPicture((const ResTIMG*)blackTexture);
     (*(J2DPicture**)(graphics + 0x1c))->setBlackWhite(JUtility::TColor(0xff), JUtility::TColor(0));
+#if defined(VERSION_G4SP01)
+    graphics[GRAPHICS_EXTRA_PARTICLE_TICK] = 0;
+    graphics[GRAPHICS_FRAME_COUNTER] = 0;
+#endif
     return graphics;
 }
 

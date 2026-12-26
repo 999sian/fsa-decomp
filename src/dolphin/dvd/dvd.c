@@ -45,6 +45,15 @@ stateFunc LastState;
 static DVDBB2 BB2 ATTRIBUTE_ALIGN(32);
 static DVDDiskID CurrDiskID ATTRIBUTE_ALIGN(32);
 static DVDCommandBlock* executing;
+
+// PAL reports a fatal state when the stop-motor callback runs, not when
+// the command first fails. A command dequeued after a fatal error is still
+// failed immediately on every release.
+#ifdef VERSION_G4SP01
+enum { DEFER_FATAL_STATE = 1, FST_SIZE_ERROR_LINE = 653 };
+#else
+enum { DEFER_FATAL_STATE = 0, FST_SIZE_ERROR_LINE = 650 };
+#endif
 static DVDDiskID* IDShouldBe;
 static OSBootInfo* bootInfo;
 static BOOL autoInvalidation        = TRUE;
@@ -115,7 +124,7 @@ static void stateReadingFST()
 	LastState = (stateFunc)stateReadingFST;
 
 	if (bootInfo->FSTMaxLength < BB2.FSTLength) {
-		OSErrorLine(650, "DVDChangeDisk(): FST in the new disc is too big.   ");
+		OSErrorLine(FST_SIZE_ERROR_LINE, "DVDChangeDisk(): FST in the new disc is too big.   ");
 	}
 
 	DVDLowRead(bootInfo->FSTLocation, OSRoundUp32B(BB2.FSTLength), BB2.FSTPosition, cbForStateReadingFST);
@@ -129,7 +138,7 @@ static void cbForStateReadingFST(u32 p1)
 {
 	DVDCommandBlock* cmdBlock;
 	if (p1 == 0x10) {
-		executing->state = -1;
+		if (!DEFER_FATAL_STATE) executing->state = -1;
 		stateTimeout();
 	} else if ((p1 & 1) != 0) {
 		NumInternalRetry = 0;
@@ -154,8 +163,10 @@ static void cbForStateError(u32 intType)
 {
 	DVDCommandBlock* finished;
 
+	if (DEFER_FATAL_STATE) executing->state = -1;
+
 	if (intType == 16) {
-		executing->state = -1;
+		if (!DEFER_FATAL_STATE) executing->state = -1;
 		stateTimeout();
 		return;
 	}
@@ -285,13 +296,13 @@ static void cbForStateGettingError(u32 intType)
 	u32 resume;
 
 	if (intType == 16) {
-		executing->state = -1;
+		if (!DEFER_FATAL_STATE) executing->state = -1;
 		stateTimeout();
 		return;
 	}
 
 	if (intType & 2) {
-		executing->state = -1;
+		if (!DEFER_FATAL_STATE) executing->state = -1;
 		stateError(0x1234567);
 		return;
 	}
@@ -302,7 +313,7 @@ static void cbForStateGettingError(u32 intType)
 	errorCategory = CategorizeError(error);
 
 	if (errorCategory == 1) {
-		executing->state = -1;
+		if (!DEFER_FATAL_STATE) executing->state = -1;
 		stateError(error);
 		return;
 	}
@@ -351,7 +362,7 @@ static void cbForStateGettingError(u32 intType)
 		stateMotorStopped();
 		return;
 	} else {
-		executing->state = -1;
+		if (!DEFER_FATAL_STATE) executing->state = -1;
 		stateError(0x1234567);
 		return;
 	}
@@ -364,7 +375,7 @@ static void cbForStateGettingError(u32 intType)
 static void cbForUnrecoveredError(u32 p1)
 {
 	if (p1 == 16) {
-		executing->state = -1;
+		if (!DEFER_FATAL_STATE) executing->state = -1;
 		stateTimeout();
 		return;
 	}
@@ -384,14 +395,14 @@ static void cbForUnrecoveredError(u32 p1)
 void cbForUnrecoveredErrorRetry(u32 p1)
 {
 	if (p1 == 0x10) {
-		executing->state = -1;
+		if (!DEFER_FATAL_STATE) executing->state = -1;
 		__DVDStoreErrorCode(0x1234568);
 		DVDReset();
 		cbForStateError(0);
 		return;
 	}
 
-	executing->state = -1;
+	if (!DEFER_FATAL_STATE) executing->state = -1;
 
 	if ((p1 & 2) != 0) {
 		__DVDStoreErrorCode(0x1234567);
@@ -419,13 +430,13 @@ void stateGoToRetry()
 void cbForStateGoToRetry(u32 p1)
 {
 	if (p1 == 16) {
-		executing->state = -1;
+		if (!DEFER_FATAL_STATE) executing->state = -1;
 		stateTimeout();
 		return;
 	}
 
 	if (p1 & 2) {
-		executing->state = -1;
+		if (!DEFER_FATAL_STATE) executing->state = -1;
 		stateError(0x1234567);
 		return;
 	}
@@ -496,7 +507,7 @@ static void stateCheckID2a(DVDCommandBlock* cmdBlock)
 void cbForStateCheckID2a(u32 p1)
 {
 	if (p1 == 0x10) {
-		executing->state = -1;
+		if (!DEFER_FATAL_STATE) executing->state = -1;
 		__DVDStoreErrorCode(0x1234568);
 		DVDReset();
 		cbForStateError(0);
@@ -524,13 +535,13 @@ static void stateCheckID2(DVDCommandBlock* block)
 void cbForStateCheckID1(u32 p1)
 {
 	if (p1 == 16) {
-		executing->state = -1;
+		if (!DEFER_FATAL_STATE) executing->state = -1;
 		stateTimeout();
 		return;
 	}
 
 	if (p1 & 2) {
-		executing->state = -1;
+		if (!DEFER_FATAL_STATE) executing->state = -1;
 		stateError(0x1234567);
 		return;
 	}
@@ -550,7 +561,7 @@ void cbForStateCheckID1(u32 p1)
 void cbForStateCheckID2(u32 p1)
 {
 	if (p1 == 16) {
-		executing->state = -1;
+		if (!DEFER_FATAL_STATE) executing->state = -1;
 		stateTimeout();
 		return;
 	}
@@ -571,7 +582,7 @@ void cbForStateCheckID2(u32 p1)
 static void cbForStateCheckID3(u32 p1)
 {
 	if (p1 == 16) {
-		executing->state = -1;
+		if (!DEFER_FATAL_STATE) executing->state = -1;
 		stateTimeout();
 		return;
 	}
@@ -645,7 +656,7 @@ void stateCoverClosed_CMD(DVDCommandBlock* cmdBlock)
 void cbForStateCoverClosed(u32 p1)
 {
 	if (p1 == 16) {
-		executing->state = -1;
+		if (!DEFER_FATAL_STATE) executing->state = -1;
 		stateTimeout();
 		return;
 	}
@@ -736,7 +747,7 @@ void stateReady()
 			break;
 
 		case 5:
-			executing->state = -1;
+			if (!DEFER_FATAL_STATE) executing->state = -1;
 			stateError(CancelLastError);
 			break;
 		}
@@ -907,14 +918,14 @@ void cbForStateBusy(u32 p1)
 	DVDCommandBlock* finished;
 
 	if (p1 == 16) {
-		executing->state = -1;
+		if (!DEFER_FATAL_STATE) executing->state = -1;
 		stateTimeout();
 		return;
 	}
 
 	if ((CurrCommand == 3) || (CurrCommand == 15)) {
 		if (p1 & 2) {
-			executing->state = -1;
+			if (!DEFER_FATAL_STATE) executing->state = -1;
 			stateError(0x1234567);
 			return;
 		}
@@ -1030,7 +1041,7 @@ void cbForStateBusy(u32 p1)
 
 	} else {
 		if (CurrCommand == 14) {
-			executing->state = -1;
+			if (!DEFER_FATAL_STATE) executing->state = -1;
 			stateError(0x01234567);
 			return;
 		}

@@ -1,4 +1,5 @@
 #define GAME_ACTOR_USE_SDK_VEC
+#include "Game/RegionalOffsets.h"
 #include "Game/Actor.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "Game/SinitPoolDecls.h"
@@ -32,7 +33,7 @@ struct FsaResourceManager {
 };
 
 struct FsaGameManager {
-    u8 _pad00[0xA4];
+    u8 _pad00[GAME_UI_ARCHIVE];
     FsaResourceManager* mResMgr; // +0xA4
 };
 

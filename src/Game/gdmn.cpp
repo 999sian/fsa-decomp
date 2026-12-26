@@ -1,4 +1,5 @@
 // TU 80183544-80184040 — Actor 'GDMN' (Burrowing Ground Enemy, sibling of RDVR).
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JParticle/JPAEmitter.h"
 
@@ -146,7 +147,7 @@ static inline void gdmnStop(GdmnActor* this_) {
 }
 
 static inline s32 gdmnRand(s32 n) {
-    u32* seed = (u32*)(lbl_8053AAF8 + 0xb4);
+    u32* seed = (u32*)(lbl_8053AAF8 + GAME_RNG_SEED);
     *seed = *seed * 0x19660d + 0x3c6ef35f;
     u32 bits = (*seed >> 9) | 0x3f800000;
     return (f32)n * (*(f32*)&bits - 1.0f);

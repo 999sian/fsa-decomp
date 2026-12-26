@@ -1,5 +1,6 @@
 // CLOD_80105368: .text 0x80105368-0x80105DD4 (actor CLOD)
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JGeometry/Box.h"
@@ -158,7 +159,7 @@ extern "C" void fn_80105A34(char* p) {
     *(s32*)(p + 0x368) = (*(s32*)(p + 0x90) >> 22) & 0x1F;
     *(u32*)(p + 0x35c) = (u32)*(s32*)(p + 0x90) >> 27;
     for (s32 i = 0; i < 4; i++) {
-        *(void**)(p + i * 4 + 0x2f8) = (*(CLOD_ResMgr**)(lbl_8053AAF8 + 0xa4))->vf18(0x3f3f3f3f, lbl_8049CBB0[*(s32*)(p + 0x36c)][i]);
+        *(void**)(p + i * 4 + 0x2f8) = (*(CLOD_ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->vf18(0x3f3f3f3f, lbl_8049CBB0[*(s32*)(p + 0x36c)][i]);
     }
     switch (*(s32*)(p + 0x36c)) {
     case 1:

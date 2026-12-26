@@ -1,5 +1,6 @@
 // TU 0x802684a4-0x8026fc20.
 // SetField_0x98 from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
 static inline JGeometry::TVec2<f32>& playerSubXY(JGeometry::TVec2<f32>& v, const JGeometry::TVec2<f32>& b) {
@@ -93,7 +94,7 @@ inline bool rectContains(const HitRect& r, const Vec2f* p) {
     return in;
 }
 
-extern "C" u8 fn_802684A4(HitRectTable* t, const Vec2f* p, s32 type) {
+extern "C" u8 Player_RecordRoomRectHit(HitRectTable* t, const Vec2f* p, s32 type) {
     for (u32 i = 0; i < 80; i++) {
         if (t->ids[i] >= 0 && type == t->types[i] && rectContains(t->rects[i], p)) {
             t->hits[i] = t->ids[i];
@@ -290,7 +291,7 @@ extern "C" void fn_80268BC4(u8* p) {
             o = roomRect(room);
             (*(f32*)(p + 0xc)) += o->y0;
             room = GetPlayerRoom(*(s32*)(*(u8**)(p + 4) + 0xd70));
-            if ((u8)fn_802684A4((HitRectTable*)*(u8**)(p + 4), (Vec2f*)(p + 8), room)) {
+            if ((u8)Player_RecordRoomRectHit((HitRectTable*)*(u8**)(p + 4), (Vec2f*)(p + 8), room)) {
                 p[*(s32*)(p + 0x1c) + 0x28] = 1;
             } else {
                 fn_8026B81C(p, getMapCellType((JGeometry::TVec3<f32>*)(p + 8), GetPlayerRoom(*(s32*)(*(u8**)(p + 4) + 0xd70))));
@@ -298,7 +299,7 @@ extern "C" void fn_80268BC4(u8* p) {
             *(JGeometry::TVec3<f32>*)(p + 8) = saved;
         }
         HitRectTable* table = (HitRectTable*)*(u8**)(p + 4);
-        if ((u8)fn_802684A4(table, (Vec2f*)(p + 8), tableRoom(table))) {
+        if ((u8)Player_RecordRoomRectHit(table, (Vec2f*)(p + 8), tableRoom(table))) {
             p[*(s32*)(p + 0x1c) + 0x28] = 1;
         } else if (fn_8026FC20(*(void**)(p + 4)) <= 0 && !fn_802DCD0C(GetAreaManager())) {
             s32 room = *(s32*)(*(u8**)(p + 4) + 0x3b4);
@@ -386,7 +387,7 @@ extern "C" void fn_802348C4(s32, s32, void*);
 extern "C" s32 fn_80240888(void*);
 extern "C" u8 fn_80290070(void*, s32, void*, void*, s32);
 extern "C" u8 IsPlayerLinked(void*);
-extern "C" s32 fn_8022CAF8(void*);
+extern "C" s32 GetPlayerFormation(void*);
 extern "C" s32 fn_80234004(void*);
 extern "C" u8 fn_80247534(void*);
 extern "C" s32 ActorPool_FindNextOfType(void*, u32, s32);
@@ -396,7 +397,7 @@ extern "C" u8 fn_80270A8C(void*);
 extern "C" u8 fn_80240B34(void*);
 extern "C" u8 GetField_0x436(void*);
 extern "C" void PlayPlayerSound(void*, s32);
-extern "C" u8 fn_802265DC(void*, s32, s32);
+extern "C" u8 Tile_IsBlockedAt(void*, s32, s32);
 extern "C" u8 fn_802DEB58(void*);
 extern "C" u8 fn_80241230(void*);
 extern const f32 lbl_80540230;
@@ -615,7 +616,7 @@ warpScan:
             u8 type = w;
             if (type == 4) {
                 if (IsPlayerLinked(*(void**)(pl + 4))) continue;
-                if (!IsPlayerLinked(*(void**)(owner_69574(self) + 4)) && fn_8022CAF8(*(void**)(owner_69574(self) + 4)) == 4) {
+                if (!IsPlayerLinked(*(void**)(owner_69574(self) + 4)) && GetPlayerFormation(*(void**)(owner_69574(self) + 4)) == 4) {
                     void* t = *(void**)(owner_69574(self) + 4);
                     s32 n = fn_80248778(owner_69574(self));
                     s32 m = fn_80234004(t);
@@ -880,7 +881,7 @@ latchDone:
         }
     }
     if (fn_80241230(owner_69574(self)) && !(*(f32*)(owner_69574(self) + 0x10) <= lbl_80540228)) goto end;
-    if (allGround_69574(self) && !fn_802265DC(owner_69574(self) + 8, *(s32*)(owner_69574(self) + 0x3b4), 1)) {
+    if (allGround_69574(self) && !Tile_IsBlockedAt(owner_69574(self) + 8, *(s32*)(owner_69574(self) + 0x3b4), 1)) {
         ((JGeometry::TVec3<f32>*)(owner_69574(self) + 0xd1c))->set(*(JGeometry::TVec3<f32>*)(owner_69574(self) + 8));
         *(f32*)(owner_69574(self) + 0xd24) = lbl_80540228;
         goto end;
@@ -1555,7 +1556,7 @@ extern "C" void fn_8026E68C(u8* moveContext, u16 direction) {
     }
     if (!fn_80240670(*(void**)(moveContext + 4)) &&
         (fn_8026EB1C(moveContext, direction) || fn_8024F5E4(*(void**)(moveContext + 4)) || fn_80240F28(*(void**)(moveContext + 4)) ||
-         (lbl_8053AAF8[0x7f] && *(s32*)(lbl_80529DEC + 0x118) == 2 && *(s32*)(lbl_80529DEC + 0x11c) == 1))) {
+         (lbl_8053AAF8[0x7f] && *(s32*)(lbl_80529DEC + SHARED_STAGE) == 2 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 1))) {
         Vec2f landingPos;
         landingPos.x = *(f32*)(moveContext + 8);
         landingPos.y = *(f32*)(moveContext + 0xc);

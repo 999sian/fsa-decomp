@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JGeometry/Box.h"
 #include "JSystem/JParticle/JPAEmitter.h"
@@ -102,7 +103,7 @@ extern "C" void fn_80326C5C(char* self) {
             if (motion->wanderTimer != 0) {
                 motion->turnAngle += 0x100;
             } else {
-                rng = (u32*)((char*)lbl_8053AAF8 + 0xb4);
+                rng = (u32*)((char*)lbl_8053AAF8 + GAME_RNG_SEED);
                 seed = *rng * 0x19660d + 0x3c6ef35f;
                 *rng = seed;
                 pauseBits = (*rng >> 9) | 0x3f800000;
@@ -113,13 +114,13 @@ extern "C" void fn_80326C5C(char* self) {
                 motion->targetVY = lbl_80541C28;
             }
         } else if (motion->wanderTimer == 0) {
-            rng = (u32*)((char*)lbl_8053AAF8 + 0xb4);
+            rng = (u32*)((char*)lbl_8053AAF8 + GAME_RNG_SEED);
             seed = *rng * 0x19660d + 0x3c6ef35f;
             *rng = seed;
             turnBits = (*rng >> 9) | 0x3f800000;
             turnRoll = *(f32*)&turnBits - lbl_80541C30;
             motion->turnAngle += (s32)(lbl_80541C4C * turnRoll);
-            rng = (u32*)((char*)lbl_8053AAF8 + 0xb4);
+            rng = (u32*)((char*)lbl_8053AAF8 + GAME_RNG_SEED);
             seed = *rng * 0x19660d + 0x3c6ef35f;
             *rng = seed;
             moveBits = (*rng >> 9) | 0x3f800000;
@@ -239,16 +240,16 @@ extern "C" void fn_8032722C(void* thisPtr) {
 	*(s32*)(p + 0x23c) = 10;
 	{
 		char* g = (char*)lbl_8053AAF8;
-		u32 s = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
-		*(u32*)(g + 0xb4) = s;
-		u32 b = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
+		u32 s = *(u32*)(g + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+		*(u32*)(g + GAME_RNG_SEED) = s;
+		u32 b = (*(u32*)(g + GAME_RNG_SEED) >> 9) | 0x3f800000;
 		*(s32*)(p + 0x240) = (s32)(30.0f * (*(f32*)&b - 1.0f)) + 0x1e;
 	}
 	{
 		char* g = (char*)lbl_8053AAF8;
-		u32 s = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
-		*(u32*)(g + 0xb4) = s;
-		u32 b = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
+		u32 s = *(u32*)(g + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+		*(u32*)(g + GAME_RNG_SEED) = s;
+		u32 b = (*(u32*)(g + GAME_RNG_SEED) >> 9) | 0x3f800000;
 		*(s32*)(p + 0x248) = (s32)(32768.0f * (*(f32*)&b - 1.0f));
 	}
 	*(s32*)(p + 0x230) = 0;

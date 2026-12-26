@@ -2,6 +2,14 @@
 #define GAME_PLAYER_WARP_H
 
 // Player fields used while a player is moved from one room to another.
+enum PlayerCarryOffset {
+    CARRY_ACTOR_HANDLE = 0xd68,
+    CARRY_PLAYER_INDEX = 0xd70,
+    CARRY_TV_ORIGIN = 0xcc,
+    CARRY_GBA_ORIGIN = 0xdc,
+    CARRY_FIRST_GBA_ROOM = 8
+};
+
 enum PlayerWarpOffset {
     WARP_PLAYER_INDEX = 0x4,
     WARP_POSITION = 0x8,
@@ -147,6 +155,18 @@ struct PlayerAreaTransition {
 };
 
 // Values of the player's facing (0x3dc).
+enum PlayerFireOffset {
+    FIRE_PLAYER_INDEX = 0x4,
+    FIRE_PLAYER_POS = 0x8,
+    FIRE_FACING_OFFSET = 0x344,
+    FIRE_PLAYER_ROOM = 0x3b4,
+    FIRE_PLAYER_FACING = 0x3dc,
+    FIRE_ACTOR_INDEX = 0xb28,
+    FIRE_EMITTER = 0x132c,
+    FIRE_CALLBACK = 0x1330,
+    FIRE_SECOND_EMITTER = 0x135c,
+};
+
 enum PlayerFacing {
     PLAYER_FACING_RIGHT = 0,
     PLAYER_FACING_LEFT = 1,

@@ -82,7 +82,6 @@ extern "C" void* fn_8002F294(const void* data, JKRHeap* heap) {
 #pragma opt_common_subs off
 extern "C" void* fn_8002F34C(const void* data, JKRHeap* heap) {
     char* base = (char*)data;
-    JASDrumSet* drum;
     if (heap == 0) {
         heap = JASDram;
     }
@@ -178,7 +177,7 @@ extern "C" void* fn_8002F34C(const void* data, JKRHeap* heap) {
                 break;
             }
             case 0x50657263: {
-                drum = new (heap, 0) JASDrumSet;
+                JASDrumSet* drum = new (heap, 0) JASDrumSet;
                 long percCount = *p++;
                 for (unsigned long j = 0; j < percCount; j++) {
                     unsigned long percOff = *p++;

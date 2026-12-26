@@ -42,10 +42,10 @@ extern "C" void* fn_800637F0(void* a, u8* p, int n);
 extern "C" void fn_8015AB1C(void* ptr);
 extern "C" int fn_800636F4(s32, void*, s32);
 extern "C" void fn_8000DDAC(void*, void*, s32);
-extern "C" void fn_80010CE4(void*);
+extern "C" void mDoExt_McaMorf_updateDL(void*);
 extern "C" void fn_801AFE98(void*, void*);
 extern "C" void fn_8000EBB8(void*);
-extern "C" void fn_80022438(void*, void*, s32, s32, f32, f32, f32, f32);
+extern "C" void dNpc_setAnm(void*, void*, s32, s32, f32, f32, f32, f32);
 extern u8 lbl_802FF17C;
 extern s32 lbl_802FF170;
 extern s32 lbl_802FC910;
@@ -1253,7 +1253,7 @@ extern "C" int fn_8006A5D0(void* param_1, int param_2) {
         f32 f4 = *(f32*)(data + 0x10);
         
         void* ptr = *(void**)((u8*)param_1 + 0x24c);
-        ((void (*)(void*, s32, u16, u16))fn_80022438)(ptr, 0, idx_val, data_1);
+        ((void (*)(void*, s32, u16, u16))dNpc_setAnm)(ptr, 0, idx_val, data_1);
         
         void* ptr2 = *(void**)((u8*)param_1 + 0x24c);
         f32 f0 = *(f32*)((u8*)ptr2 + 0x1c);
@@ -1344,7 +1344,7 @@ extern "C" int fn_8006AF78(void* param_1) {
         f32 f0 = *(f32*)((u8*)*(void**)((u8*)param_1 + 0x254) + 0x10);
         int i0 = (int)f0;
         fn_8000DDAC((void*)((u8*)param_1 + 0x250), (void*)((u8*)p3 + 0x58), i0);
-        fn_80010CE4(*(void**)((u8*)param_1 + 0x24c));
+        mDoExt_McaMorf_updateDL(*(void**)((u8*)param_1 + 0x24c));
         
         void* p_24c_2 = *(void**)((u8*)param_1 + 0x24c);
         p2 = *(void**)((u8*)p_24c_2 + 4);
@@ -1620,7 +1620,7 @@ extern "C" void fn_8006C950(u8* param_1) {
     p = param_1;
     for (i = 0; i <= 5; i++) {
         if (*tbl >= 0) {
-            fn_80022438(*(void**)(p + 0x270), base, *tbl, 0, lbl_80300460, lbl_8030046C, lbl_80300460, lbl_80300464);
+            dNpc_setAnm(*(void**)(p + 0x270), base, *tbl, 0, lbl_80300460, lbl_8030046C, lbl_80300460, lbl_80300464);
             param_1[0x318] |= 1 << i;
         }
         p += 4;
@@ -1637,7 +1637,7 @@ extern "C" void fn_8006C9F4(u8* p) {
     for (i = 0; i <= 7; i++) {
         val = lbl_802802A8[i];
         if (val >= 0) {
-            fn_80022438(*(void**)(p + 0x270 + i * 4), lbl_80280248, val, 0, lbl_80300460, lbl_80300448, lbl_80300460, lbl_80300464);
+            dNpc_setAnm(*(void**)(p + 0x270 + i * 4), lbl_80280248, val, 0, lbl_80300460, lbl_80300448, lbl_80300460, lbl_80300464);
             *(u32*)(p + 0x308) = *(u32*)(p + 0x308) | (1 << i);
         }
     }
@@ -1651,7 +1651,7 @@ extern "C" void fn_8006CA98(u8* p) {
     for (i = 0; i <= 7; i++) {
         val = lbl_802802C8[i];
         if (val >= 0) {
-            fn_80022438(*(void**)(p + 0x270 + i * 4), lbl_80280248, val, 0, lbl_80300460, lbl_80300448, lbl_80300460, lbl_80300464);
+            dNpc_setAnm(*(void**)(p + 0x270 + i * 4), lbl_80280248, val, 0, lbl_80300460, lbl_80300448, lbl_80300460, lbl_80300464);
             *(u32*)(p + 0x308) = *(u32*)(p + 0x308) | (1 << i);
         }
     }

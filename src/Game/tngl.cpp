@@ -2,6 +2,7 @@
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
 // Remaining functions of this TU are not yet decompiled.
 #include "types.h"
+#include "Game/RegionalOffsets.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JGeometry/Box.h"
 
@@ -195,9 +196,9 @@ extern "C" void fn_803D9AA4(u8* this_) {
         if (*(s32*)(this_ + 0x238) == 0) {
             lbl_8053AEC8[0x59] = this_[0x250];
             this_[0x250] = 0xff;
-            if (lbl_80529DEC[0x24f] != 0) lbl_80529DEC[0x24f]--;
-            else lbl_80529DEC[0x24f] = 0;
-            fn_8043D67C(lbl_8053AED0, 0x33a, 0, lbl_80529DEC[0x24f]);
+            if (lbl_80529DEC[SHARED_FLAG_OFFSET(0x24f)] != 0) lbl_80529DEC[SHARED_FLAG_OFFSET(0x24f)]--;
+            else lbl_80529DEC[SHARED_FLAG_OFFSET(0x24f)] = 0;
+            fn_8043D67C(lbl_8053AED0, 0x33a, 0, lbl_80529DEC[SHARED_FLAG_OFFSET(0x24f)]);
             this_[0x11c] = 0;
         }
         break;

@@ -927,25 +927,27 @@ extern "C" void fn_8003FBA4(s16 param_1, s16 param_2, s16 param_3, f32 factor) {
 }
 
 extern s16 lbl_802FEFBC[3];
-extern "C" void fn_8003FC40(s16 param_1, s16 param_2, s16 param_3, f32 factor) {
-    f32 d1 = (f32)param_1 * factor;
-    f32 d2 = (f32)param_2 * factor;
-    f32 d3 = (f32)param_3 * factor;
+// Stores an environment colour offset: red, green and blue, each scaled by ratio.
+extern "C" void fn_8003FC40(s16 red, s16 green, s16 blue, f32 ratio) {
+    f32 scaledRed = (f32)red * ratio;
+    f32 scaledGreen = (f32)green * ratio;
+    f32 scaledBlue = (f32)blue * ratio;
 
-    lbl_802FEFBC[0] = (s16)(s32)d1;
-    lbl_802FEFBC[1] = (s16)(s32)d2;
-    lbl_802FEFBC[2] = (s16)(s32)d3;
+    lbl_802FEFBC[0] = (s16)(s32)scaledRed;
+    lbl_802FEFBC[1] = (s16)(s32)scaledGreen;
+    lbl_802FEFBC[2] = (s16)(s32)scaledBlue;
 }
 
-extern s16 lbl_802FEFC4[3];
-extern "C" void fn_8003FCDC(s16 param_1, s16 param_2, s16 param_3, f32 factor) {
-    f32 d1 = (f32)param_1 * factor;
-    f32 d2 = (f32)param_2 * factor;
-    f32 d3 = (f32)param_3 * factor;
+extern s16 sBgAddColAmb[3];
+// Sets the color added to the background's ambient light: red, green and blue, each scaled by ratio.
+extern "C" void dKy_bg_addcol_amb_set(s16 red, s16 green, s16 blue, f32 ratio) {
+    f32 scaledRed = (f32)red * ratio;
+    f32 scaledGreen = (f32)green * ratio;
+    f32 scaledBlue = (f32)blue * ratio;
 
-    lbl_802FEFC4[0] = (s16)(s32)d1;
-    lbl_802FEFC4[1] = (s16)(s32)d2;
-    lbl_802FEFC4[2] = (s16)(s32)d3;
+    sBgAddColAmb[0] = (s16)(s32)scaledRed;
+    sBgAddColAmb[1] = (s16)(s32)scaledGreen;
+    sBgAddColAmb[2] = (s16)(s32)scaledBlue;
 }
 
 extern s16 lbl_802FEFCC[3];

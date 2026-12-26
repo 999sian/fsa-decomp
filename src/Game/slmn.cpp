@@ -1,5 +1,6 @@
 // TU 0x80207d84-0x80208e5c (actor SLMN).
 // Function bodies from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 
 #include "JSystem/JGeometry/Vec.h"
@@ -336,7 +337,7 @@ struct SlmnRandom {
         return out.f - lbl_8053F8F8;
     }
 };
-struct SlmnGame { u8 pad[0xb4]; SlmnRandom rnd; };
+struct SlmnGame { u8 pad[GAME_RNG_SEED]; SlmnRandom rnd; };
 extern SlmnGame* lbl_8053AAF8;
 extern const f32 lbl_8053F8FC;
 extern const f32 lbl_8053F908;

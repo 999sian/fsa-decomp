@@ -29,6 +29,9 @@ struct GameContext {
     /* 0x82 */ u8 activePlayerMask;
     u8 pad_0x83[0x15];
     /* 0x98 */ JKRHeap* gameHeap;
+#if defined(VERSION_G4SP01)
+    JKRHeap* palHeap;
+#endif
     /* 0x9c */ JKRHeap* resourceHeap;
     /* 0xa0 */ void* soundState;
     /* 0xa4 */ TuVtable7* uiArchive;

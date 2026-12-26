@@ -448,7 +448,7 @@ extern "C" BOOL fn_802C2154(u8* p) {
 }
 
 extern "C" u8 fn_802DE7CC(void);
-extern "C" s32 fn_8022CAF8(s32 player);
+extern "C" s32 GetPlayerFormation(s32 player);
 extern "C" u8 IsPlayerLinked(s32 player);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 player);
 extern "C" u8 fn_802D46D8(void* mgr, s32 a, s32 b, s32 c);
@@ -475,7 +475,7 @@ extern "C" s32 fn_802C2300(char* p, u32 flags) {
         slot = 3;
     }
     kind = slot;
-    if (fn_8022CAF8(kind) == 4) {
+    if (GetPlayerFormation(kind) == 4) {
         if (fn_8022F478(kind)) {
             return 0;
         }

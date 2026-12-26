@@ -150,7 +150,7 @@ struct THPPlayerState {
     s64 retraceCount;
     s32 prevCount;
     s32 curCount;
-    s32 mD8;
+    s32 mD8; // videoDecodeCount: decoded frames ahead (-1 per frame shown, +1 per decode)
     f32 curVolume;
     f32 targetVolume;
     f32 deltaVolume;
@@ -300,9 +300,9 @@ extern "C" s32 fn_80428A28();
 extern "C" void fn_80428A88();
 extern "C" void fn_80428C38(u8 v);
 extern "C" s32 fn_80428C6C();
-extern "C" void fn_80428CBC(u32 retraceCount);
-extern "C" u8 fn_80428F74();
-extern "C" u8 fn_804290B4();
+extern "C" void THPPlayerPostRetrace(u32 retraceCount);
+extern "C" u8 THPPlayerShouldAdvanceFrame();
+extern "C" u8 THPPlayerIsStartField();
 extern "C" void fn_80429120();
 extern "C" s32 fn_804291F0(u8* buffer);
 extern "C" s32 fn_80429400();
@@ -369,7 +369,7 @@ extern "C" u8 fn_8042E22C();
 extern "C" void fn_8042E250(u32 a);
 extern "C" void fn_8042E278();
 extern "C" u8 fn_8042E29C(u32 a);
-extern "C" void* fn_8042E2C4(u32 a);
+extern "C" void* THPPopDecodedTextureSet(u32 a);
 extern "C" void fn_8042E2EC(u32 a);
 extern "C" void* fn_8042E314(u32 a);
 extern "C" void fn_8042E33C(u32 a);
@@ -578,7 +578,7 @@ extern "C" s32 fn_8042829C() {
             ActivePlayer.playAudioBuffer = 0;
             ActivePlayer.mF0 = 0;
             ActivePlayer.mF4 = 0;
-            lbl_8053AE90 = (void*)VISetPostRetraceCallback((VIRetraceCallback)fn_80428CBC);
+            lbl_8053AE90 = (void*)VISetPostRetraceCallback((VIRetraceCallback)THPPlayerPostRetrace);
             fn_80428A28();
             lbl_8053AEB8 = 2;
             break;
@@ -860,30 +860,35 @@ extern "C" s32 fn_80428C6C() {
 }
 
 #pragma opt_lifetimes off
-extern "C" void fn_80428CBC(u32 retraceCount) {
+// VI post-retrace callback: chains to the previous callback, then advances movie playback by one field:
+// pops the next decoded frame when it is due (kept in step with audio), recycles the frame that was shown,
+// and marks the movie as finished on its last frame when not looping.
+extern "C" void THPPlayerPostRetrace(u32 retraceCount) {
     THPTextureSet* textureSet;
     if (lbl_8053AE90) {
         ((VIRetraceCallback)lbl_8053AE90)(retraceCount);
     }
-    textureSet = (THPTextureSet*)0xFFFFFFFF;
-    if (ActivePlayer.open && ActivePlayer.state == 2) {
+    textureSet = (THPTextureSet*)0xFFFFFFFF; // "no new frame this field"
+    if (ActivePlayer.open && ActivePlayer.state == 2 /* playing */) {
         if (ActivePlayer.dvdError || ActivePlayer.videoError) {
-            ActivePlayer.state = ActivePlayer.internalState = 5;
+            ActivePlayer.state = ActivePlayer.internalState = 5; // error
             return;
         }
         ActivePlayer.retraceCount++;
         if (ActivePlayer.retraceCount == 0) {
-            if (fn_804290B4()) {
+            // first field: wait for the proper field to start on
+            if (THPPlayerIsStartField()) {
                 if (ActivePlayer.audioExist) {
+                    // mF0: frames shown, mF4: audio frames played; video may lead by at most one
                     if (ActivePlayer.mF0 - ActivePlayer.mF4 <= 1) {
-                        textureSet = (THPTextureSet*)fn_8042E2C4(0);
+                        textureSet = (THPTextureSet*)THPPopDecodedTextureSet(0);
                         ActivePlayer.mD8--;
                         ActivePlayer.mF0++;
                     } else {
                         ActivePlayer.internalState = 2;
                     }
                 } else {
-                    textureSet = (THPTextureSet*)fn_8042E2C4(0);
+                    textureSet = (THPTextureSet*)THPPopDecodedTextureSet(0);
                 }
             } else {
                 ActivePlayer.retraceCount = -1;
@@ -892,46 +897,47 @@ extern "C" void fn_80428CBC(u32 retraceCount) {
             if (ActivePlayer.retraceCount == 1) {
                 ActivePlayer.internalState = 2;
             }
-            if (fn_80428F74()) {
+            if (THPPlayerShouldAdvanceFrame()) {
                 if (ActivePlayer.audioExist) {
                     if (ActivePlayer.mF0 - ActivePlayer.mF4 <= 1) {
-                        textureSet = (THPTextureSet*)fn_8042E2C4(0);
+                        textureSet = (THPTextureSet*)THPPopDecodedTextureSet(0);
                         ActivePlayer.mD8--;
                         ActivePlayer.mF0++;
                     }
                 } else {
-                    textureSet = (THPTextureSet*)fn_8042E2C4(0);
+                    textureSet = (THPTextureSet*)THPPopDecodedTextureSet(0);
                 }
             }
         }
+        // a new frame arrived: hand the one on screen back and display the new one
         if (textureSet && textureSet != (THPTextureSet*)0xFFFFFFFF) {
             if (ActivePlayer.dispTextureSet) {
                 fn_80429894(ActivePlayer.dispTextureSet);
             }
             ActivePlayer.dispTextureSet = textureSet;
         }
-        if (!(ActivePlayer.playFlag & 1)) {
+        if (!(ActivePlayer.playFlag & 1 /* loop */)) {
             if (ActivePlayer.audioExist) {
-                u32 frame = ActivePlayer.mF4 + ActivePlayer.initReadFrame;
-                if (frame == ActivePlayer.header.numFrames && ActivePlayer.playAudioBuffer == 0) {
-                    ActivePlayer.state = ActivePlayer.internalState = 3;
+                u32 audioFrame = ActivePlayer.mF4 + ActivePlayer.initReadFrame;
+                if (audioFrame == ActivePlayer.header.numFrames && ActivePlayer.playAudioBuffer == 0) {
+                    ActivePlayer.state = ActivePlayer.internalState = 3; // finished
                 }
             } else {
-                u32 frame;
+                u32 videoFrame;
                 if (ActivePlayer.dispTextureSet) {
-                    frame = ActivePlayer.dispTextureSet->frameNumber + ActivePlayer.initReadFrame;
+                    videoFrame = ActivePlayer.dispTextureSet->frameNumber + ActivePlayer.initReadFrame;
                 } else {
-                    frame = ActivePlayer.initReadFrame - 1;
+                    videoFrame = ActivePlayer.initReadFrame - 1;
                 }
-                if (frame == ActivePlayer.header.numFrames - 1 && textureSet == 0) {
-                    ActivePlayer.state = ActivePlayer.internalState = 3;
+                if (videoFrame == ActivePlayer.header.numFrames - 1 && textureSet == 0) {
+                    ActivePlayer.state = ActivePlayer.internalState = 3; // finished
                 }
             }
         }
     }
 }
 #pragma opt_lifetimes reset
-extern "C" u8 fn_80428F74() {
+extern "C" u8 THPPlayerShouldAdvanceFrame() {
     if (ActivePlayer.videoInfo[2] & 1) {
         if (VIGetNextField() == 0) {
             return 1;
@@ -955,7 +961,7 @@ extern "C" u8 fn_80428F74() {
     return 0;
 }
 
-extern "C" u8 fn_804290B4() {
+extern "C" u8 THPPlayerIsStartField() {
     if (ActivePlayer.videoInfo[2] & 1) {
         if (VIGetNextField() == 0) {
             return 1;
@@ -1892,7 +1898,7 @@ extern "C" void fn_8042B430(void* block, s32 off)
     f64 q = __psq_l(qtab, 0, 0, 0);
     f64 v = __ps_mul(__psq_l(blk, 0, 0, 5), q);
     u32 hi = *(u32*)(blk + 0xc) | *(u32*)(blk + 0x8);
-    s32 n = 8;
+    s32 n = 4;
     if (hi == 0 && *(u32*)(blk + 0x4) == 0) {
         __psq_st(__ps_merge00(v, v), out + 8, 0, 0, 0);
         __psq_st(__ps_merge00(v, v), out + 0x10, 0, 0, 0);
@@ -1979,9 +1985,9 @@ extern "C" void fn_8042BD84(u8* info, s16* block) {
         u32 code;
         cnt = *(s32*)(info + 0x6a4);
         tmp = 33 - cnt;
-        sh = cnt - 1;
         cw = *(u32*)(info + 0x6a0);
         v = t - tmp;
+        sh = cnt - 1;
         if (v <= 0) {
             u32 c1 = cw << sh;
             *(s32*)(info + 0x6a4) = cnt + t;
@@ -2028,9 +2034,9 @@ extern "C" void fn_8042BD84(u8* info, s16* block) {
                 k += run;
                 cnt = *(s32*)(info + 0x6a4);
                 tmp = 33 - cnt;
-                sh = cnt - 1;
                 cw = *(u32*)(info + 0x6a0);
                 v = size - tmp;
+                sh = cnt - 1;
                 if (v <= 0) {
                     u32 c1 = cw << sh;
                     *(s32*)(info + 0x6a4) = cnt + size;
@@ -2087,7 +2093,7 @@ extern "C" s32 fn_8042BF54(u8* info, void* h) {
  u32* p;
  if(cnt<=28) {
   code=idx;
-  value=tab[code]; len=lengths[code];
+  value=tab[idx]; len=lengths[idx];
   if(value!=255) {
    cnt+=len; *(s32*)(info+0x6a4)=cnt; return value;
   }
@@ -2223,7 +2229,7 @@ extern "C" void fn_8042C1CC(u8* info, s16* block) {
         tmp = 33-cnt;
         sh = cnt-1;
         cw = *(u32*)(info + 0x6a0);
-        v = t-tmp;
+        v = (s32)((u32)t-tmp);
         if (v <= 0) {
             code = cw << sh;
             *(s32*)(info + 0x6a4) = cnt + t;
@@ -3208,7 +3214,7 @@ extern "C" u8 fn_8042E29C(u32 a) { return fn_8042858C(lbl_8053AE7C, a); }
 #pragma dont_inline off
 
 #pragma dont_inline on
-extern "C" void* fn_8042E2C4(u32 a) { return fn_8042ACCC((VideoThreadObj*)lbl_8053AE80, a); }
+extern "C" void* THPPopDecodedTextureSet(u32 a) { return fn_8042ACCC((VideoThreadObj*)lbl_8053AE80, a); }
 #pragma dont_inline off
 
 #pragma dont_inline on

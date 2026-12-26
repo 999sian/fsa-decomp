@@ -16,7 +16,7 @@ extern "C" void Actor_FindNearestPlayer(void* this_, void* room, s16* a, s32* di
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" void fn_80239914(void* box, u32 room, u32 id);
 extern "C" void Sound_StartBgm(void* a, u32 b, s32 c, s32 d);
-extern "C" void fn_802D79E8(void* mgr, u32 room, s32 b, f32 x, f32 y);
+extern "C" void AreaManager_ShakeRoom(void* mgr, u32 room, s32 b, f32 x, f32 y);
 extern "C" void fn_80134DE4(void* a, s32 b, s32 c);
 extern u8 lbl_80463C30[];
 extern s16 lbl_8049C3B8[];
@@ -115,65 +115,68 @@ extern "C" void Sibt_Draw(Actor* this_) {
 #pragma opt_propagation reset
 
 #pragma opt_propagation off
-extern "C" void fn_801045D8(Actor* this_) {
-    f32 y = (f32)lbl_8049C3B8[2] + (*(f32*)((u8*)this_ + 0x10) + 16.0f * (f32)(lbl_8049C3B8[0] + sDoorOffsetY[*(s32*)((u8*)this_ + 0x238)]) + sEntranceOffsetY[*(s32*)((u8*)this_ + 0x238)]);
+// SIBT update: opens the door when a player comes near (sliding it down with a rumble), keeps the
+// entrance solid while it is closed, and starts the stage's BGM when one was requested.
+extern "C" void Sibt_Update(Actor* this_) {
+    SibtActor* actor = (SibtActor*)this_;
+    f32 y = (f32)lbl_8049C3B8[2] + (actor->field_0C.y + 16.0f * (f32)(lbl_8049C3B8[0] + sDoorOffsetY[actor->mStyle]) + sEntranceOffsetY[actor->mStyle]);
 
-    switch (*(s32*)((u8*)this_ + 0x234)) {
+    switch (actor->mMode) {
     case 0:
-        *(u8*)((u8*)this_ + 0x244) = 1;
+        actor->mSolid = 1;
         break;
     case 1:
-        *(u8*)((u8*)this_ + 0x244) = 0;
+        actor->mSolid = 0;
         break;
     case 2:
-        if (*(u8*)((u8*)this_ + 0x245) == 0) {
-            s16 a = 0;
+        if (actor->mDoorState == 0) {
+            s16 angle = 0;
             f32 dist = 0.0f;
             s32 dir = 0;
             s32 player = 0;
-            Actor_FindNearestPlayer(this_, *(void**)((u8*)this_ + 0x198), &a, &dir, &dist, &player, 0, 0);
+            Actor_FindNearestPlayer(this_, *(void**)((u8*)this_ + 0x198), &angle, &dir, &dist, &player, 0, 0);
             if (player >= 0 && ((f32*)GetPlayerPosition(player))[1] - y < 80.0f) {
                 this_->v10(0xff, 1);
-                *(u8*)((u8*)this_ + 0x245) = 1;
+                actor->mDoorState = 1;
             }
-        } else if (*(u8*)((u8*)this_ + 0x245) == 1) {
-            *(f32*)((u8*)this_ + 0x240) -= 0.2f;
-            if (*(f32*)((u8*)this_ + 0x240) < -24.0f) {
-                *(u8*)((u8*)this_ + 0x244) = 0;
+        } else if (actor->mDoorState == 1) {
+            actor->mDoorOffsetY -= 0.2f;
+            if (actor->mDoorOffsetY < -24.0f) {
+                actor->mSolid = 0;
             }
-            if (*(f32*)((u8*)this_ + 0x240) < -40.0f) {
-                *(f32*)((u8*)this_ + 0x240) = -40.0f;
-                *(u8*)((u8*)this_ + 0x245) = 2;
+            if (actor->mDoorOffsetY < -40.0f) {
+                actor->mDoorOffsetY = -40.0f;
+                actor->mDoorState = 2;
             }
-            fn_802D79E8(GetAreaManager(), *(u32*)((u8*)this_ + 4), 0, 1.0f, 0.0f);
+            AreaManager_ShakeRoom(GetAreaManager(), *(u32*)((u8*)this_ + 4), 0, 1.0f, 0.0f);
             fn_80134DE4(lbl_8053AAF8, 1, 0);
         } else {
-            *(f32*)((u8*)this_ + 0x240) = -40.0f;
-            *(u8*)((u8*)this_ + 0x244) = 0;
+            actor->mDoorOffsetY = -40.0f;
+            actor->mSolid = 0;
         }
         break;
     }
 
-    if (*(u8*)((u8*)this_ + 0x244) != 0) {
+    if (actor->mSolid != 0) {
         f32 box[4];
-        f32 y0, x0, x1, x;
-        x = *(f32*)((u8*)this_ + 0xc);
-        y0 = y - 32.0f;
-        x1 = 32.0f + x;
-        x0 = x - 32.0f;
-        box[1] = y0;
-        box[0] = x0;
-        box[2] = x1;
+        f32 top, left, right, x;
+        x = actor->field_0C.x;
+        top = y - 32.0f;
+        right = 32.0f + x;
+        left = x - 32.0f;
+        box[1] = top;
+        box[0] = left;
+        box[2] = right;
         box[3] = 32.0f + y;
         fn_80239914(box, *(u32*)((u8*)this_ + 4), *(u32*)((u8*)this_ + 0x198));
     }
-    if (*(u8*)((u8*)this_ + 0x246) != 0) {
-        if (*(u8*)((u8*)this_ + 0x246) == 1) {
-            Sound_StartBgm(gSoundMgr, sBgmIds[*(s32*)((u8*)this_ + 0x238)], 0, 0);
-        } else if (*(u8*)((u8*)this_ + 0x246) == 2) {
-            Sound_StartBgm(gSoundMgr, sBgmIds[*(s32*)((u8*)this_ + 0x238)], 1, 0);
+    if (actor->mBgmRequest != 0) {
+        if (actor->mBgmRequest == 1) {
+            Sound_StartBgm(gSoundMgr, sBgmIds[actor->mStyle], 0, 0);
+        } else if (actor->mBgmRequest == 2) {
+            Sound_StartBgm(gSoundMgr, sBgmIds[actor->mStyle], 1, 0);
         }
-        *(u8*)((u8*)this_ + 0x246) = 0;
+        actor->mBgmRequest = 0;
     }
 }
 #pragma opt_propagation reset

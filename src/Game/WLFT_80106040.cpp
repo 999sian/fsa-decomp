@@ -1,5 +1,6 @@
 // WLFT_80106040: .text 0x80106040-0x80106ADC (actor WLFT)
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
 
@@ -49,8 +50,8 @@ extern const f32 lbl_8053C280;
 
 extern "C" void fn_8010666C(u8* this_) {
     v01__5ActorFv(this_);
-    *(void**)(this_ + 0x230) = (*(WLFT_ResMgr**)(lbl_8053AAF8 + 0xA4))->vf18('????', lbl_80539EC8[0]);
-    *(void**)(this_ + 0x234) = (*(WLFT_ResMgr**)(lbl_8053AAF8 + 0xA4))->vf18('????', lbl_80463FC4);
+    *(void**)(this_ + 0x230) = (*(WLFT_ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->vf18('????', lbl_80539EC8[0]);
+    *(void**)(this_ + 0x234) = (*(WLFT_ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->vf18('????', lbl_80463FC4);
     *(s32*)(this_ + 0x29C) = *(u32*)(this_ + 0x90) & 0xF;
     *(s32*)(this_ + 0x2A0) = (*(u32*)(this_ + 0x90) >> 4) & 0xF;
     *(f32*)(this_ + 0x60) = lbl_8053C284;
@@ -367,7 +368,7 @@ extern "C" void fn_801060A0(WLFT* lift) {
     ((volatile WLFT_DrawParam*)&secondaryDraw)->c = (s32)secondaryMatrix;
     const char* textureName = lbl_80539EC8[0];
     if (*(s32*)((u8*)lift + 4) < 8) {
-        void* texture = (*(WLFT_ResMgr**)(lbl_8053AAF8 + 0xA4))->vf18('TIMG', textureName);
+        void* texture = (*(WLFT_ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->vf18('TIMG', textureName);
         fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), (u8*)lift + 0xc, texture, &lift->m238);
     }
 }

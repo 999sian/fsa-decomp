@@ -1,4 +1,5 @@
 #define GAME_ACTOR_USE_SDK_VEC
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "Game/Actor.h"
 #include "JSystem/JMath/Inline.h"
@@ -81,7 +82,7 @@ extern "C" Actor* fn_80146BC8(Actor* p, s16 n) {
 
 extern "C" void Actor_DrawSobSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 a, s32 b, s32 c, f32 s0, f32 s1);
 extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
-extern "C" void fn_801EF574(const char* name, s32 id, Vec* pos, DrawRec* rec);
+extern "C" void Actor_DrawSpriteShadow(const char* name, s32 id, Vec* pos, DrawRec* rec);
 extern "C" void fn_802F86CC(void* mgr, void* pos, void* res, s32 id, f32 sx, f32 sy, DrawRec* rec);
 extern const char lbl_80465BD8[];
 extern const char lbl_80465BEC[];
@@ -109,7 +110,7 @@ extern "C" void Oktm_Draw(char* this_) {
             pos.z = actorPos->z;
             pos.x += *(f32*)&scrollPtr->x;
             pos.y += *(f32*)&scrollPtr->y;
-            fn_801EF574(lbl_80465BD8, 0x25, &pos, &rec);
+            Actor_DrawSpriteShadow(lbl_80465BD8, 0x25, &pos, &rec);
             Actor_DrawSobSprite(this_, lbl_80465BEC, 0x317, &rec, 1, 0, 0, 1.0f, 1.0f);
         } else {
             Actor_DrawSobSprite(this_, lbl_80465BD8, 0x25, &rec, 1, 0, 0, 1.0f, 1.0f);
@@ -123,7 +124,7 @@ extern "C" void Oktm_Draw(char* this_) {
     case 5: {
         s32 spriteId = *(s32*)(this_ + 0x24c) + 0x4c;
         if (*(s32*)(this_ + 0x4) < 8) {
-            void* sprites = ((ResMgrFsa*)(*(ResMgr**)(lbl_8053AAF8 + 0xa4)))->vf18('SOB ', lbl_80465BEC);
+            void* sprites = ((ResMgrFsa*)(*(ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE)))->vf18('SOB ', lbl_80465BEC);
             fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, sprites, spriteId, 1.0f, 1.0f, &rec);
         }
         break;

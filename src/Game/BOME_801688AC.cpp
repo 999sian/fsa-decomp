@@ -1,3 +1,4 @@
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "Game/SinitPoolChain.h"
 #define GAME_ACTOR_USE_SDK_VEC
@@ -56,7 +57,7 @@ u8 Player_IsBeingCarried(s32 idx);
 u8 isSamePlayerGroup(s32 idx, s32 other);
 u8 fn_80235580(s32 idx);
 u8 fn_8023B0F4(s32 idx, void* box, s32 a2, s32 a3, f32 f);
-s32 fn_8022CAF8(s32 idx);
+s32 GetPlayerFormation(s32 idx);
 s32 fn_8022E23C(s32 idx, void* p);
 void fn_8022CC20(s32 idx);
 u8 IsPlayerLinked(s32 idx);
@@ -244,7 +245,7 @@ extern "C" s32 fn_80168C38(char* this_) {
         }
     }
     if (found >= 0) {
-        if (fn_8022CAF8(found) != 4) {
+        if (GetPlayerFormation(found) != 4) {
     for (i = 0; i < 4; i++) {
         if (isSamePlayerGroup(i, found) == 1) {
             *(u8*)(this_ + 0x261) = 1;
@@ -273,7 +274,7 @@ extern "C" void fn_80168E78(char* this_) {
     prm.m60 = 0x11;
     s32 id = *(s32*)(this_ + 0x250) + 0x69;
     if (*(s32*)(this_ + 4) < 8) {
-        void* res = (*(SwbmResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SOB ', lbl_80466350);
+        void* res = (*(SwbmResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('SOB ', lbl_80466350);
         fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, res, id, 1.0f, 1.0f, &prm);
     }
     Actor_SyncSpriteToGba(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, *(s32*)(this_ + 0x250) + 0x69, 0, 2,
@@ -387,7 +388,7 @@ vel.zero();((JGeometry::TVec3<f32>*)(p+0x364))->zero();
 if(!fn_8022C274(idx))*(s32*)(p+0x244)=1;
 s32 otherRoom=*(s32*)(p+8);
 if(otherRoom!=GetPlayerRoom(*(s32*)(p+0x90))||fn_802373EC(*(s32*)(p+0x90))!=3)*(s32*)(p+0x244)=1;
-if(fn_8022CAF8(*(s32*)(p+0x90))==4&&fn_8022F478(*(s32*)(p+0x90))==1)*(s32*)(p+0x244)=1;
+if(GetPlayerFormation(*(s32*)(p+0x90))==4&&fn_8022F478(*(s32*)(p+0x90))==1)*(s32*)(p+0x244)=1;
 if((u8)fn_80168C38((char*)p)==1||*(s32*)(p+0x254)!=0){
 vel.scale(lbl_8053D8F8);
 if(*(s32*)(p+0x254)==0)*(s32*)(p+0x254)=1;
@@ -403,7 +404,7 @@ dir.normalize();if(*(s32*)(p+0x25c)!=0){*(f32*)(p+0x3c)=lbl_8053D8E4*dir.x;*(f32
 }
 break;
 case 1:
-if(fn_8022BC38(*(s32*)(p+0x90),*(s32*)(p+4),&pos)==1&&(fn_8022D75C(idx)!=1||(fn_8022CAF8(*(s32*)(p+0x90))==4&&idx!=*(s32*)(p+0x90)))){
+if(fn_8022BC38(*(s32*)(p+0x90),*(s32*)(p+4),&pos)==1&&(fn_8022D75C(idx)!=1||(GetPlayerFormation(*(s32*)(p+0x90))==4&&idx!=*(s32*)(p+0x90)))){
 JGeometry::TVec2<f32> dir;
 f32* v=(f32*)GetPlayerPosition(*(s32*)(p+0x90));dir=*(JGeometry::TVec2<f32>*)(v)-*(JGeometry::TVec2<f32>*)(p+0xc);
 if(p[0x260]==1){p[0x11c]=0;}

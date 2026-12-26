@@ -2,6 +2,7 @@
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
 // Remaining functions of this TU are not yet decompiled.
 #include "types.h"
+#include "Game/RegionalOffsets.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JUtility/TColor.h"
 #include "JSystem/JMath/JMath.h"
@@ -404,7 +405,7 @@ extern "C" void fn_803939E0(SCRE* this_) {
 }
 
 // ---- SCRE_Init: init
-struct SCRE_Save { u8 pad[0x1f4]; u16 arr[4]; };
+struct SCRE_Save { u8 pad[SHARED_STATE_OFFSET(0x1f4)]; u16 arr[4]; };
 extern SCRE_Save lbl_80529DEC;
 extern u8* lbl_8053AAF8;
 extern "C" u8 fn_802DE814(void);

@@ -416,48 +416,53 @@ extern "C" void fn_8008DADC(u32 *param_1) {
     *(u16 *)((char *)param_1 + 0xc) = 0;
 }
 
-extern "C" u32 fn_8008DDB0(float *param_1, u32 param_2);
-extern "C" s32 JUTGamePad_CStick_update(f32 *param_1, s8 param_2, s8 param_3, s32 param_4, s32 param_5, u32 param_6) {
-    s32 uVar3;
+extern "C" u32 JUTGamePad_CStick_getButton(float *param_1, u32 param_2);
+// JUTGamePad::CStick::update: converts a raw stick reading into a normalised position (x, y),
+// magnitude (clamped to 1, optionally rescaling the position) and s16 angle, then returns the
+// stick's direction-button bits. The stick's range depends on the clamp mode and which stick it is.
+// Layout of stick: f32 x, f32 y, f32 value, s16 angle, s8 rawX, s8 rawY.
+extern "C" s32 JUTGamePad_CStick_update(f32 *stick, s8 rawX, s8 rawY, s32 stickMode, s32 whichStick, u32 buttons) {
+    s32 range;
 
     switch (JUTGamePad_sClampMode) {
     case 1:
-        uVar3 = param_5 == 0 ? 0x36 : 0x2a;
+        range = whichStick == 0 ? 0x36 : 0x2a;
         break;
     case 2:
-        uVar3 = param_5 == 0 ? 0x26 : 0x1d;
+        range = whichStick == 0 ? 0x26 : 0x1d;
         break;
     default:
-        uVar3 = param_5 == 0 ? 0x45 : 0x39;
+        range = whichStick == 0 ? 0x45 : 0x39;
         break;
     }
-    *(s8 *)((char *)param_1 + 0xe) = param_2;
-    *(s8 *)((char *)param_1 + 0xf) = param_3;
-    param_1[0] = (f32)param_2 / (f32)uVar3;
-    param_1[1] = (f32)param_3 / (f32)uVar3;
-    param_1[2] = dolsqrtfull(param_1[0] * param_1[0] + param_1[1] * param_1[1]);
-    if (param_1[2] > 1.0f) {
-        if (param_4 == 1) {
-            param_1[0] = param_1[0] / param_1[2];
-            param_1[1] = param_1[1] / param_1[2];
+    *(s8 *)((char *)stick + 0xe) = rawX;
+    *(s8 *)((char *)stick + 0xf) = rawY;
+    stick[0] = (f32)rawX / (f32)range;
+    stick[1] = (f32)rawY / (f32)range;
+    stick[2] = dolsqrtfull(stick[0] * stick[0] + stick[1] * stick[1]);
+    if (stick[2] > 1.0f) {
+        if (stickMode == 1) {
+            stick[0] = stick[0] / stick[2];
+            stick[1] = stick[1] / stick[2];
         }
-        param_1[2] = 1.0f;
+        stick[2] = 1.0f;
     }
-    if (param_1[2] > 0.0f) {
-        if (0.0f == param_1[1]) {
-            if (param_1[0] > 0.0f) {
-                *(s16 *)(param_1 + 3) = 0x4000;
+    if (stick[2] > 0.0f) {
+        if (0.0f == stick[1]) {
+            if (stick[0] > 0.0f) {
+                *(s16 *)(stick + 3) = 0x4000;
             } else {
-                *(s16 *)(param_1 + 3) = -0x4000;
+                *(s16 *)(stick + 3) = -0x4000;
             }
         } else {
-            *(s16 *)(param_1 + 3) = (s16)(10430.378f * (f32)atan2(param_1[0], -param_1[1]));
+            // radians to 0x10000-per-turn angle units
+            *(s16 *)(stick + 3) = (s16)(10430.378f * (f32)atan2(stick[0], -stick[1]));
         }
     }
-    return fn_8008DDB0(param_1, param_6 >> (param_5 == 0 ? 0x18 : 0x10));
+    return JUTGamePad_CStick_getButton(stick, buttons >> (whichStick == 0 ? 0x18 : 0x10));
 }
 
-extern "C" u32 fn_8008DDB0(float *param_1, u32 param_2) {
+extern "C" u32 JUTGamePad_CStick_getButton(float *param_1, u32 param_2) {
     u32 result = param_2 & 0xf;
 
     if (-lbl_80539DA4 < param_1[0] && param_1[0] < lbl_80539DA4) {

@@ -12,7 +12,7 @@ extern "C" Actor* ActorPool_GetByHandle(u32 a, u32 b);
 extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" s32 fn_8022E970(s32 i);
-extern "C" s32 fn_8022CAF8(s32 i);
+extern "C" s32 GetPlayerFormation(s32 i);
 extern "C" f32 lbl_805424D0;
 extern "C" f32 lbl_805424D4;
 extern "C" void fn_80349914(u8* param_1, f32* param_2) {
@@ -21,7 +21,7 @@ extern "C" void fn_80349914(u8* param_1, f32* param_2) {
 	param_2[1] = pfVar2[1];
 	param_2[2] = pfVar2[2];
 	s32 iVar3 = fn_8022E970(*(s32*)(param_1 + 0x27c));
-	s32 iVar4 = fn_8022CAF8(*(s32*)(param_1 + 0x27c));
+	s32 iVar4 = GetPlayerFormation(*(s32*)(param_1 + 0x27c));
 	switch (iVar4) {
 	case 0:
 		if (iVar3 != 1 && iVar3 >= 1 && iVar3 < 5) {
@@ -204,12 +204,7 @@ extern "C" void fn_80349B18(FobeGroup* self) {
 		}
 		self->mState = 4;
 		if (allStopped == 1) {
-			for (s32 i = 0; i < 14; i++) {
-				Fobe* child = self->getChild(i);
-				if (child != 0) {
-					child->field_265 = 1;
-				}
-			}
+			fobeMarkAll(self);
 		}
 	}
 	if (self->mState != 0) {

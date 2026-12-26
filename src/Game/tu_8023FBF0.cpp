@@ -1,5 +1,6 @@
 // TU 0x8023FBF0-0x80255F4C: player object (0x1250-byte Link actor) accessors and helpers.
 // Small bodies originally from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JGeometry/Box.h"
@@ -77,7 +78,7 @@ struct GameRandom {
     }
 };
 
-inline f32 gameRnd() { return ((GameRandom*)(lbl_8053AAF8 + 0xb4))->get_ufloat_1(); }
+inline f32 gameRnd() { return ((GameRandom*)(lbl_8053AAF8 + GAME_RNG_SEED))->get_ufloat_1(); }
 
 inline s32 playerIdx(char* p) {
     s32 linked = S32(p, 0xd60);
@@ -228,7 +229,7 @@ inline s32 countSharingT(const char* p) {
 
 extern "C" char* GetAreaManager(void);
 extern "C" s32 fn_80234004(s32);
-extern "C" s32 fn_8022CAF8(s32);
+extern "C" s32 GetPlayerFormation(s32);
 
 // padActive() with the linked-player table walk expanded inline (no other helpers needed).
 inline bool padCheck(char* p) {
@@ -277,7 +278,7 @@ inline bool padCheck(char* p) {
     if (c < 2) {
         r = 5;
     } else if (S32(p, 0xd60) >= 0) {
-        r = fn_8022CAF8(S32(p, 0xd60));
+        r = GetPlayerFormation(S32(p, 0xd60));
     } else {
         r = S32(p, 0x120c);
     }
@@ -373,7 +374,7 @@ extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*,
     }
 #define DELETE_JPA(p, off) DELETE_EMITTER(PTR(p, off))
 
-extern "C" s32 fn_8022CAF8(s32);
+extern "C" s32 GetPlayerFormation(s32);
 
 inline s32 getMode(char* p) {
     if (countSharing(p) <= 1) {
@@ -381,7 +382,7 @@ inline s32 getMode(char* p) {
     }
     s32 linked = S32(p, 0xd60);
     if (linked >= 0) {
-        return fn_8022CAF8(linked);
+        return GetPlayerFormation(linked);
     }
     return S32(p, 0x120c);
 }
@@ -423,7 +424,7 @@ inline s32 getModeH(const char* p) {
     }
     s32 linked = S32(p, 0xd60);
     if (linked >= 0) {
-        return fn_8022CAF8(linked);
+        return GetPlayerFormation(linked);
     }
     return S32(p, 0x120c);
 }
@@ -495,7 +496,7 @@ void PlayTimedStateMusic(void);
 bool IsPlayerCarrying(s32);
 bool Player_IsBeingCarried(s32);
 bool fn_80270C88(char*);
-void fn_80248004(char*, s32, s32);
+void Player_SetFormation(char*, s32, s32);
 bool fn_80236890(void);
 bool fn_802D7804(char*, s32, s32);
 bool fn_8028FBA0(char*);
@@ -508,7 +509,7 @@ void* fn_804033D4(s32);
 char* GetAreaManager(void);
 s32 Actor_CreateByID(void* mgr, u32 id, void* owner, void* pos, u32 param, s32 a, s32 b);
 void fn_8024D134(char*);
-s32 fn_8022CAF8(s32);
+s32 GetPlayerFormation(s32);
 bool fn_8025F500(char*);
 void* GetActorPool(void);
 s32 ActorPool_FindNextOfType(void*, u32, s32);
@@ -662,7 +663,7 @@ inline bool actionReady(char* p) {
         t = 5;
     } else {
         if (S32(p, 0xd60) >= 0) {
-            t = fn_8022CAF8(S32(p, 0xd60));
+            t = GetPlayerFormation(S32(p, 0xd60));
         } else {
             t = S32(p, 0x120c);
         }
@@ -855,7 +856,7 @@ inline s32 getModeConst(const s32* p) {
     if (countSharingConst(p) <= 1) {
         return 5;
     }
-    return p[0xd60 / 4] >= 0 ? fn_8022CAF8(p[0xd60 / 4]) : p[0x120c / 4];
+    return p[0xd60 / 4] >= 0 ? GetPlayerFormation(p[0xd60 / 4]) : p[0x120c / 4];
 }
 inline s32 linkIdxConst(const s32* p) {
     return p[0xd60 / 4] >= 0 ? fn_80234004(p[0xd60 / 4]) : p[0x1224 / 4];
@@ -909,7 +910,7 @@ inline s32 countSharingCached(const char* p) {
 inline s32 getModeCached(const char* p) {
     if (countSharingCached(p) <= 1) return 5;
     s32 linked = S32(p, 0xd60);
-    if (linked >= 0) return fn_8022CAF8(linked);
+    if (linked >= 0) return GetPlayerFormation(linked);
     return S32(p, 0x120c);
 }
 inline s32 countSharingOwnerCached(const char* p) {
@@ -936,7 +937,7 @@ inline s32 countSharingOwnerCached(const char* p) {
 inline s32 getModeOwnerCached(const char* p) {
     if (countSharingOwnerCached(p) <= 1) return 5;
     s32 linked = S32(p, 0xd60);
-    if (linked >= 0) return fn_8022CAF8(linked);
+    if (linked >= 0) return GetPlayerFormation(linked);
     return S32(p, 0x120c);
 }
 inline BOOL isLinkOwnerCached(char* p) {
@@ -970,7 +971,7 @@ inline s32 countSharingInto(const char* p, s32& linked, s32& me) {
 inline s32 getModeInto(const char* p, s32& linked, s32& me) {
     if (countSharingInto(p, linked, me) <= 1) return 5;
     s32 target = S32(p, 0xd60);
-    if (target >= 0) return fn_8022CAF8(target);
+    if (target >= 0) return GetPlayerFormation(target);
     return S32(p, 0x120c);
 }
 inline BOOL isLinkOwnerOrdered(char* p) {
@@ -1085,7 +1086,7 @@ inline s32 getMode3(char* p) {
     }
     s32 linked = S32(p, 0xd60);
     if (linked >= 0) {
-        return fn_8022CAF8(linked);
+        return GetPlayerFormation(linked);
     }
     return S32(p, 0x120c);
 }
@@ -1095,7 +1096,7 @@ inline s32 getMode2(char* p) {
     }
     s32 linked = S32(p, 0xd60);
     if (linked >= 0) {
-        return fn_8022CAF8(linked);
+        return GetPlayerFormation(linked);
     }
     return S32(p, 0x120c);
 }
@@ -1156,7 +1157,7 @@ inline s32 getModeLO(char* p, s32& me) {
     }
     s32 linked = S32(p, 0xd60);
     if (linked >= 0) {
-        return fn_8022CAF8(linked);
+        return GetPlayerFormation(linked);
     }
     return S32(p, 0x120c);
 }
@@ -1259,7 +1260,7 @@ void fn_8024051C(char* p) {
     if (cnt2(p) <= 1) {
         mode = 5;
     } else if (S32(p, 0xd60) >= 0) {
-        mode = fn_8022CAF8(S32(p, 0xd60));
+        mode = GetPlayerFormation(S32(p, 0xd60));
     } else {
         mode = S32(p, 0x120c);
     }
@@ -1311,7 +1312,7 @@ void fn_802408C8(char* p, s32 a, const JGeometry::TVec3<f32>& v) {
         return;
     }
     if (fn_8030B110(PTR(p, 0xbec), a, v) && !fn_80270A8C(p) && U8(p, 0xce8) == 0) {
-        fn_80248004(p, 5, 0);
+        Player_SetFormation(p, 5, 0);
         if (getMode3(p) == 5) {
             PlayerTrail* t = (PlayerTrail*)p;
             for (int i = 0; i < 0x31; i++) {
@@ -1951,7 +1952,7 @@ inline s32 countSharing6(char* p) {
     }
     s32 linked = S32(p, 0xd60);
     if (linked >= 0) {
-        return fn_8022CAF8(linked);
+        return GetPlayerFormation(linked);
     }
     return S32(p, 0x120c);
 }
@@ -2201,7 +2202,7 @@ inline s32 getModeB(char* p) {
     }
     s32 linked = S32(p, 0xd60);
     if (linked >= 0) {
-        return fn_8022CAF8(linked);
+        return GetPlayerFormation(linked);
     }
     return S32(p, 0x120c);
 }
@@ -2245,7 +2246,7 @@ inline bool padActive3(char* p) {
     }
     s32 linked = S32(p, 0xd60);
     if (linked >= 0) {
-        return fn_8022CAF8(linked);
+        return GetPlayerFormation(linked);
     }
     return S32(p, 0x120c);
 }
@@ -2332,7 +2333,7 @@ inline s32 getMode4(char* p) {
     }
     s32 linked = S32(p, 0xd60);
     if (linked >= 0) {
-        return fn_8022CAF8(linked);
+        return GetPlayerFormation(linked);
     }
     return S32(p, 0x120c);
 }
@@ -2390,7 +2391,7 @@ inline s32 getMode5(char* p, s32& me) {
     }
     s32 linked = S32(p, 0xd60);
     if (linked >= 0) {
-        return fn_8022CAF8(linked);
+        return GetPlayerFormation(linked);
     }
     return S32(p, 0x120c);
 }
@@ -2612,7 +2613,7 @@ void fn_8024762C(char* player) {
             SpawnParticleEffect(S32(player, 0x3b4), player + 8, lbl_80540030, 0x503, 1, 1, 0, 0, 1);
         }
     }
-    if ((U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(player, 0x4))) && S32(gSoundMgr, 0x58) == 0x1000019) {
+    if ((U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(player, 0x4))) && S32(gSoundMgr, SOUND_CURRENT_BGM) == 0x1000019) {
         s32 playerIndex;
         for (playerIndex = 0; playerIndex < 4; playerIndex++) {
             if (fn_8023C36C(playerIndex) > 0) {
@@ -2655,7 +2656,7 @@ BOOL Player_StartTimedState(char* player) {
     }
     mode = getMode3(player);
     if (mode == 4) {
-        fn_80248004(player, 5, 1);
+        Player_SetFormation(player, 5, 1);
     }
     mode = getMode2(player);
     if (mode == 4) {
@@ -2727,7 +2728,7 @@ extern "C" void fn_80230FD0(s32, s32);
 extern "C" void fn_80238244(s32);
 extern "C" s32 Game_CountActivePlayers(void*);
 // Change the shared player formation and resync positions and trail history when leaving a linked formation.
-void fn_80248004(char* player, s32 formation, s32 playFeedback) {
+void Player_SetFormation(char* player, s32 formation, s32 playFeedback) {
     s32 index;
     s32 sharingCount = countSharing3(player);
     if (sharingCount > 1 && U8(player, 0x1216) != 1 && U8(player, 0xcfe) != 1 &&
@@ -2878,7 +2879,7 @@ void fn_802520C0(char* player, s32* direction) {
             F32(player, TRANSITION_PREVIOUS_Z) = F32(player, TRANSITION_Z);
         }
         U8(player, TRANSITION_TRAIL_LOCKED) = 0;
-        fn_80248004(player, TRANSITION_FORMATION, 0);
+        Player_SetFormation(player, TRANSITION_FORMATION, 0);
         U8(player, TRANSITION_TRAIL_LOCKED) = 0;
         if (U8(player, TRANSITION_TRAIL_LOCKED) == 0) {
             if (U8(player, TRANSITION_FIELD_454) != 0) {
@@ -3066,7 +3067,7 @@ inline s32 getMode2R(char* p, s32& me) {
     }
     s32 linked = S32(p, 0xd60);
     if (linked >= 0) {
-        return fn_8022CAF8(linked);
+        return GetPlayerFormation(linked);
     }
     return S32(p, 0x120c);
 }
@@ -3085,7 +3086,7 @@ s32 Player_GetFormation(const char* p) {
     }
     s32 linked = S32(p, 0xd60);
     if (linked >= 0) {
-        return fn_8022CAF8(linked);
+        return GetPlayerFormation(linked);
     }
     return S32(p, 0x120c);
 }
@@ -3111,7 +3112,7 @@ s32 fn_802487FC(const char* p) {
     } else {
         s32 linked = S32(p, 0xd60);
         if (linked >= 0) {
-            mode = fn_8022CAF8(linked);
+            mode = GetPlayerFormation(linked);
         } else {
             mode = S32(p, 0x120c);
         }
@@ -3143,7 +3144,7 @@ s32 fn_802487FC(const char* p) {
     }
     return c;
 }
-s32 fn_80248970(const char* p) {
+s32 Player_GetGroupMemberCount(const char* p) {
     s32 c;
     s32 i;
     s32 linked;
@@ -3353,7 +3354,7 @@ extern "C" void fn_802490A8(char* p) {
             if (!U8(lbl_8053AAF8, 0x7e)) fn_80134FE0(lbl_8053AAF8, 1);
             S32(p, 0x1230) = Actor_CreateByID(GetActorPool(), 'FORM', PTR(p, 0x3b4), p + 8, S32(p, 4) & 3, -1, -1);
         } else {
-            fn_80248004(p, 5, 1);
+            Player_SetFormation(p, 5, 1);
         }
         return;
     }
@@ -3361,25 +3362,25 @@ extern "C" void fn_802490A8(char* p) {
         if ((!padActive6(p) ? 0 : PADF(fn_80309D6C, 8)) &&
             !(!padActive6(p) ? 0 : PADF(fn_80309D24, 1)) &&
             !(!padActive6(p) ? 0 : PADF(fn_80309D24, 2))) {
-            fn_80248004(p, 2, 1);
+            Player_SetFormation(p, 2, 1);
             return;
         }
         if ((!padActive6(p) ? 0 : PADF(fn_80309D6C, 1)) &&
             !(!padActive6(p) ? 0 : PADF(fn_80309D24, 8)) &&
             !(!padActive6(p) ? 0 : PADF(fn_80309D24, 4))) {
-            fn_80248004(p, 3, 1);
+            Player_SetFormation(p, 3, 1);
             return;
         }
         if ((!padActive6(p) ? 0 : PADF(fn_80309D6C, 4)) &&
             !(!padActive6(p) ? 0 : PADF(fn_80309D24, 1)) &&
             !(!padActive6(p) ? 0 : PADF(fn_80309D24, 2))) {
-            fn_80248004(p, 1, 1);
+            Player_SetFormation(p, 1, 1);
             return;
         }
         if ((!padActive6(p) ? 0 : PADF(fn_80309D6C, 2)) &&
             !(!padActive6(p) ? 0 : PADF(fn_80309D24, 8)) &&
             !(!padActive6(p) ? 0 : PADF(fn_80309D24, 4))) {
-            fn_80248004(p, 0, 1);
+            Player_SetFormation(p, 0, 1);
             return;
         }
     }
@@ -3393,10 +3394,10 @@ extern "C" void fn_802490A8(char* p) {
     if (!(u8)fn_8030A308(lbl_8053AD30, fn_8030AAF4(S32(p, 0x11ec))) && stick && !blocked &&
         F32(stick, 0x60) > lbl_80540044) {
         s16 angle = *(s16*)(stick + 0x64);
-        if (angle < -0x7000 || angle >= 0x7000) fn_80248004(p, 2, 1);
-        else if (angle >= -0x5000 && angle < -0x3000) fn_80248004(p, 3, 1);
-        else if (angle >= -0x1000 && angle < 0x1000) fn_80248004(p, 1, 1);
-        else if (angle >= 0x3000 && angle < 0x5000) fn_80248004(p, 0, 1);
+        if (angle < -0x7000 || angle >= 0x7000) Player_SetFormation(p, 2, 1);
+        else if (angle >= -0x5000 && angle < -0x3000) Player_SetFormation(p, 3, 1);
+        else if (angle >= -0x1000 && angle < 0x1000) Player_SetFormation(p, 1, 1);
+        else if (angle >= 0x3000 && angle < 0x5000) Player_SetFormation(p, 0, 1);
     }
 }
 #pragma opt_lifetimes reset
@@ -3444,7 +3445,7 @@ bool fn_8024B108(char* p, s32 a) {
                 S32(p, 0x11f0) = 5;
             }
         }
-        fn_80248004(p, 4, 0);
+        Player_SetFormation(p, 4, 0);
         DELETE_JPA(p, 0x1388);
         return 1;
     }
@@ -4559,8 +4560,8 @@ extern "C" f32 lbl_80540084;
 extern "C" char lbl_8046AE28[];
 extern "C" char lbl_8046AE58[];
 extern "C" s32 fn_8022D7F8(s32);
-extern "C" u8 fn_802265DC(JGeometry::TVec3<f32>*, s32, s32);
-extern "C" u8 fn_802684A4(char*, JGeometry::TVec3<f32>*, s32);
+extern "C" u8 Tile_IsBlockedAt(JGeometry::TVec3<f32>*, s32, s32);
+extern "C" u8 Player_RecordRoomRectHit(char*, JGeometry::TVec3<f32>*, s32);
 extern "C" u8 fn_8022D894(s32);
 extern "C" s32 Player_GetFacingByIndex(s32);
 extern "C" s32 fn_80238EDC(s32);
@@ -4598,7 +4599,7 @@ inline s32 getGrabMode(char* p) {
     }
     s32 linked = S32(p, 0xd60);
     if (linked >= 0) {
-        return fn_8022CAF8(linked);
+        return GetPlayerFormation(linked);
     }
     return S32(p, 0x120c);
 }
@@ -4632,7 +4633,7 @@ inline s32 getGrabModeRef(char* p, s32& target) {
     }
     s32 linked = S32(p, 0xd60);
     if (linked >= 0) {
-        return fn_8022CAF8(linked);
+        return GetPlayerFormation(linked);
     }
     return S32(p, 0x120c);
 }
@@ -4731,7 +4732,7 @@ u8 fn_8024F63C(char* p) {
 
     tmp.set(*(JGeometry::TVec3<f32>*)(lbl_8046AE28 + S32(p, 0x3dc) * 12));
     tmp += V3(p, 0x8);
-    if (fn_802265DC(&tmp, S32(p, 0x3b4), 1) || fn_802684A4(p, &tmp, S32(p, 0x3b4))) {
+    if (Tile_IsBlockedAt(&tmp, S32(p, 0x3b4), 1) || Player_RecordRoomRectHit(p, &tmp, S32(p, 0x3b4))) {
             S32(p, 0xdac) = -1;
             S32(p, 0xda8) = 0;
             return 0;
@@ -4868,14 +4869,14 @@ inline s32 countSharing50090Q(const char* p, s32& linked, s32& me) {
 inline s32 sharingMode50090Q(const char* p, s32& linked, s32& me) {
     if (countSharing50090Q(p,linked,me) <= 1) return 5;
     s32 index = S32(p,0xd60);
-    if (index >= 0) return fn_8022CAF8(index);
+    if (index >= 0) return GetPlayerFormation(index);
     return S32(p,0x120c);
 }
 
 inline s32 sharingMode50090R(const char* p, s32& linked, s32& me) {
     if (countSharing50090R(p,linked,me) <= 1) return 5;
     s32 index = S32(p,0xd60);
-    if (index >= 0) return fn_8022CAF8(index);
+    if (index >= 0) return GetPlayerFormation(index);
     return S32(p,0x120c);
 }
 
@@ -5183,7 +5184,7 @@ static inline void playerTrackMotion(f32& acc, f32 motion) {
 // The sharing mode of this player's group: 5 when it is alone.
 static inline s32 playerShareMode(char* p) {
     if (countSharingH(p) <= 1) return 5;
-    if (S32(p, 0xd60) >= 0) return fn_8022CAF8(S32(p, 0xd60));
+    if (S32(p, 0xd60) >= 0) return GetPlayerFormation(S32(p, 0xd60));
     return S32(p, 0x120c);
 }
 // Whether this player moves with the one it is linked to.
@@ -5698,7 +5699,7 @@ void fn_80254744(char* p) {
             S32(p, 0xd60) = -1;
             S32(p, 0x11ec) = S32(p, 0x4);
         } else {
-            s32 v = S32(lbl_80529DEC, 0x64);
+            s32 v = S32(lbl_80529DEC, SHARED_STATE_OFFSET(0x64));
             if (v < 0 || v >= 3) {
                 S32(p, 0xd60) = 0;
             } else {

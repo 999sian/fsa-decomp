@@ -1,5 +1,6 @@
 // CNON_80107360: .text 0x80107360-0x80108414 (actor CNON)
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "Game/ItemBase.h"
@@ -143,7 +144,7 @@ extern "C" void fn_80107458(CNON* this_) {
     s32 id = this_->m240() + 0x14c;
     JGeometry::TVec3f* pos = &this_->mPos;
     if (this_->m04 < 8) {
-        void* res = (*(CNON_ResMgr**)((u8*)lbl_8053AAF8 + 0xA4))->vf18('SOB ', lbl_80463FEC);
+        void* res = (*(CNON_ResMgr**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->vf18('SOB ', lbl_80463FEC);
         fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, id, lbl_8053C2D4, lbl_8053C2D4, &rec);
     }
     Actor_SyncSpriteToGba(this_->m198, this_->m04, &this_->mPos, this_->m240() + 0x14c, 0, 1, -1, 0, 0, 0);
@@ -156,7 +157,7 @@ struct CNON_Box {
 };
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 c);
 extern "C" void fn_801F0D20(void* this_, s32 id);
-extern "C" s32 fn_8022CAF8(s32);
+extern "C" s32 GetPlayerFormation(s32);
 extern "C" u8 fn_8023B0F4(s32, CNON_Box*, s32, s32, f32);
 extern "C" u8 fn_8023162C(s32, void*);
 extern "C" void fn_80231590(s32, void*);
@@ -203,7 +204,7 @@ static inline s32 CNON_findPlayer(CNON* this_) {
     box.x1 += x;
     box.y1 += y;
     for (s32 i = 0; i < 4; i++) {
-        if (((*((u8*)lbl_8053AAF8 + 0x82) & (u8)(1 << i)) || fn_8022CAF8(i) == 4)
+        if (((*((u8*)lbl_8053AAF8 + 0x82) & (u8)(1 << i)) || GetPlayerFormation(i) == 4)
             && fn_8023B0F4(i, &box, this_->m04, 0, lbl_8053C2F0) && this_->m26C < 0
             && fn_8023162C(i, this_->m198))
         {
@@ -306,7 +307,7 @@ static inline s32 CNON_findPlayerBox(CNON* this_, CNON_Box& box) {
     box.x1 += x;
     box.y1 += y;
     for (s32 i = 0; i < 4; i++) {
-        if (((*((u8*)lbl_8053AAF8 + 0x82) & (u8)(1 << i)) || fn_8022CAF8(i) == 4)
+        if (((*((u8*)lbl_8053AAF8 + 0x82) & (u8)(1 << i)) || GetPlayerFormation(i) == 4)
             && fn_8023B0F4(i, &box, this_->m04, 0, lbl_8053C2F0) && this_->m26C < 0
             && fn_8023162C(i, this_->m198))
         {

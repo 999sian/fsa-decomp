@@ -167,9 +167,8 @@ J3DMaterial* J3DMaterialFactory_v21::create(J3DMaterial* material, int idx, u32 
 	for (u8 i = 0; i < tevStageNum; i++) {
 		J3DMaterialInitData_v21* data = &mInitData[mMatRemapTable[idx]];
 		material->mTevBlock->setTevStage(i, newTevStage(idx, i));
-		u16 swapIdx = data->mTevSwapModeInfoIndex[i];
-		if (swapIdx != 0xffff) {
-			material->mTevBlock->getTevStage(i)->setTexSel(mTevSwapModeInfo[swapIdx].mTexSel);
+		if (data->mTevSwapModeInfoIndex[i] != 0xffff) {
+			material->mTevBlock->getTevStage(i)->setTexSel(mTevSwapModeInfo[data->mTevSwapModeInfoIndex[i]].mTexSel);
 			material->mTevBlock->getTevStage(i)->setRasSel(mTevSwapModeInfo[data->mTevSwapModeInfoIndex[i]].mRasSel);
 		}
 	}

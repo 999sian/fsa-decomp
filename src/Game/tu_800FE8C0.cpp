@@ -126,30 +126,32 @@ inline void advance(AnimSeq* a, const u8* seq) {
 }
 
 #pragma opt_propagation on
-extern "C" void fn_800FE8C0(AnimSeq* a) {
-    if (a->op != a->prevOp) {
-        // copied as u32: read as s32 it shares the compare's register with the table base swapped
-        *(u32*)&a->prevOp = *(u32*)&a->op;
-        a->timer = 0;
-        a->idx = 0;
-        a->flags &= ~0x20;
+// Restart on an opcode change, then select the directional sprite frame and advance its timer.
+extern "C" void AnimSeq_Update(AnimSeq* anim) {
+    const u32 finished = 0x20;
+
+    if (anim->op != anim->prevOp) {
+        *(u32*)&anim->prevOp = *(u32*)&anim->op;
+        anim->timer = 0;
+        anim->idx = 0;
+        anim->flags &= ~finished;
     }
-    advance(a, selectFrame(a));
+    advance(anim, selectFrame(anim));
 }
 // ---- from Game/fn_800FEB78.cpp
 
 
 // fn_800FEB78(this, opcode): a "SetOpcode" trigger for the same class as
-// fn_800FE8C0 (the event-script player generalized from the
+// AnimSeq_Update (the event-script player generalized from the
 // rupee-container's fn_800FA6B0) - sets this->0x0=opcode, this->0x4=0xa
 // (a sentinel guaranteed not to equal any real opcode, forcing
-// fn_800FE8C0's state-change reset on its next call), and this->0xc=0,
-// then calls fn_800FE8C0(this) once immediately.
+// AnimSeq_Update's state-change reset on its next call), and this->0xc=0,
+// then calls AnimSeq_Update(this) once immediately.
 extern "C" void fn_800FEB78(void* this_, s32 opcode) {
     *(s32*)((char*)this_ + 0x0) = opcode;
     *(s32*)((char*)this_ + 0x4) = 0xa;
     *(u8*)((char*)this_ + 0xc) = 0;
-    fn_800FE8C0((AnimSeq*)this_);
+    AnimSeq_Update((AnimSeq*)this_);
 }
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

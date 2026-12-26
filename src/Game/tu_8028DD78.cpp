@@ -157,7 +157,7 @@ extern "C" void fn_80230BF4(s32, s32);
 extern "C" void fn_80230FD0(s32, s32);
 extern "C" void fn_802303FC(s32, JGeometry::TVec3<f32>*, u8);
 extern "C" void fn_8022E088(s32, s32, JGeometry::TVec3<f32>*);
-extern "C" u8 fn_802265DC(JGeometry::TVec3<f32>*, s32, s32);
+extern "C" u8 Tile_IsBlockedAt(JGeometry::TVec3<f32>*, s32, s32);
 extern "C" u16 fn_8023CBC0(s32);
 extern "C" void fn_80230498(s32, JGeometry::TVec3<f32>*, s32, s32, s32, s32, s32);
 extern "C" void fn_8043A608(void*);
@@ -429,7 +429,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
                     fn_8022E088(i, 1, &dir);
                     break;
                 }
-                if (rasnKind(this_) >= 4 && fn_802265DC(&dir, GetPlayerRoom(i), 1)) {
+                if (rasnKind(this_) >= 4 && Tile_IsBlockedAt(&dir, GetPlayerRoom(i), 1)) {
                     cur.set(old.x, old.y, old.z);
                 }
                 fn_802303FC(i, &cur, *(s32*)(this_ + 0x268));

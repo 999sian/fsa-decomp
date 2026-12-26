@@ -39,72 +39,6 @@ extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" void fn_801BD8C0(void* obj, const JGeometry::TVec3<f32>& pos, s32 angle);
 extern const f32 lbl_8053EC70;
 
-static inline s16 ezmrGetSpeed(u8* this_) {
-    s32 sw = *(s32*)(this_ + 0x2f0);
-    s16 v = *(s16*)(this_ + 0x2f8);
-    if (sw != 0 && isRoomSwitchSet(GetAreaManager(), sw)) {
-        v = -v;
-    }
-    return v;
-}
-
-#pragma push
-#pragma opt_lifetimes off
-extern "C" void fn_801BD198(u8* this_) {
-    struct L {
-        static inline s16 speed(u8* t) {
-            s16 v = *(s16*)(t + 0x2f8);
-            s32 sw = *(s32*)(t + 0x2f0);
-            if (sw != 0) {
-                if (isRoomSwitchSet(GetAreaManager(), sw)) {
-                    v = -v;
-                }
-            }
-            return v;
-        }
-    };
-    *(s16*)(this_ + 0x2fa) += ezmrGetSpeed(this_);
-    if (L::speed(this_) < 0) {
-        *(s16*)(this_ + 0x2fc) = *(s16*)(this_ + 0x2fa) - 0x4000;
-    } else {
-        *(s16*)(this_ + 0x2fc) = *(s16*)(this_ + 0x2fa) + 0x4000;
-    }
-    u32 idx = (u16)*(s16*)(this_ + 0x2fa) >> 5;
-    JGeometry::TVec3<f32> pos(*(Vec*)(this_ + 0xc));
-    f32 dx = JMath::sincosTable_.mTable[idx].first;
-    dx *= lbl_8053EC70;
-    f32 dy = JMath::sincosTable_.mTable[idx].second * lbl_8053EC70;
-    pos.x += (f32)*(s32*)(this_ + 0x2f4) * dx;
-    pos.y += (f32)*(s32*)(this_ + 0x2f4) * dy;
-    u8* p = this_;
-    for (s32 i = 0; i < *(s32*)(this_ + 0x2a8); i++) {
-        fn_801BD8C0(ActorPool_GetByHandle(GetActorPool(), *(s32*)(p + 0x2ac)), pos, *(s16*)(this_ + 0x2fc));
-        pos.x += dx;
-        pos.y += dy;
-        p += 4;
-    }
-}
-#pragma pop
-extern "C" void* fn_801BD640(void* this_) {
-    fn_801D0F40(this_);
-    *(void**)this_ = lbl_804A3F90;
-    *(s32*)((char*)this_ + 0x2a8) = 0;
-    *(u8*)((char*)this_ + 0x2ec) = 0;
-    *(s32*)((char*)this_ + 0x2f0) = 0;
-    *(s32*)((char*)this_ + 0x2f4) = 0;
-    *(s16*)((char*)this_ + 0x2f8) = 0;
-    *(s16*)((char*)this_ + 0x2fa) = 0;
-    *(s16*)((char*)this_ + 0x2fc) = 0;
-    return this_;
-}
-
-extern "C" void ItemBase_Init(void* this_);
-extern "C" void fn_801D0E58(void* this_);
-extern "C" u16 DirectionToAngle(s32 dir);
-extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 owner, void* pos, u32 param, s32 a, s32 b);
-extern const f32 lbl_8053EC80;
-extern const f32 lbl_8053EC84;
-
 struct EzmrActor {
     u8 pad00[0x4];
     s32 mRoom; // 0x04
@@ -124,6 +58,77 @@ struct EzmrActor {
 static inline f32 ezmrScale(f32 value, f32 scale) {
     return value * scale;
 }
+
+static inline s16 ezmrGetSpeed(u8* this_) {
+    s32 sw = *(s32*)(this_ + 0x2f0);
+    s16 v = *(s16*)(this_ + 0x2f8);
+    if (sw != 0 && isRoomSwitchSet(GetAreaManager(), sw)) {
+        v = -v;
+    }
+    return v;
+}
+
+#pragma opt_propagation off
+extern "C" void fn_801BD198(EzmrActor* this_) {
+    s16 turn1;
+    s16 turn2;
+    s32 i;
+    u8* p;
+    s32 sw2;
+    s32 sw1;
+    EzmrActor* self;
+    sw1 = this_->mSwitch;
+    self = this_;
+    turn1 = this_->mSpeed;
+    if (sw1 != 0 && isRoomSwitchSet(GetAreaManager(), sw1)) {
+        turn1 = -turn1;
+    }
+    self->mAngle += turn1;
+    sw2 = self->mSwitch;
+    turn2 = self->mSpeed;
+    if (sw2 != 0 && isRoomSwitchSet(GetAreaManager(), sw2)) {
+        turn2 = -turn2;
+    }
+    if (turn2 < 0) {
+        self->mBallAngle = self->mAngle - 0x4000;
+    } else {
+        self->mBallAngle = self->mAngle + 0x4000;
+    }
+    f32 cosine = JMath::sincosTable_.mTable[(u16)self->mAngle >> 5].second;
+    f32 stepX = JMath::sincosTable_.mTable[(u16)self->mAngle >> 5].first;
+    stepX *= 16.0f;
+    f32 stepY = ezmrScale(cosine, 16.0f);
+    JGeometry::TVec3<f32> pos = self->mPos;
+    pos.x += (f32)self->mGap * stepX;
+    pos.y += (f32)self->mGap * stepY;
+    p = (u8*)self;
+    for (i = 0; i < self->mNumBalls; i++) {
+        fn_801BD8C0(ActorPool_GetByHandle(GetActorPool(), *(s32*)(p + 0x2ac)), pos, self->mBallAngle);
+        pos.x += stepX;
+        pos.y += stepY;
+        p += 4;
+    }
+}
+#pragma opt_propagation reset
+extern "C" void* fn_801BD640(void* this_) {
+    fn_801D0F40(this_);
+    *(void**)this_ = lbl_804A3F90;
+    *(s32*)((char*)this_ + 0x2a8) = 0;
+    *(u8*)((char*)this_ + 0x2ec) = 0;
+    *(s32*)((char*)this_ + 0x2f0) = 0;
+    *(s32*)((char*)this_ + 0x2f4) = 0;
+    *(s16*)((char*)this_ + 0x2f8) = 0;
+    *(s16*)((char*)this_ + 0x2fa) = 0;
+    *(s16*)((char*)this_ + 0x2fc) = 0;
+    return this_;
+}
+
+extern "C" void ItemBase_Init(void* this_);
+extern "C" void fn_801D0E58(void* this_);
+extern "C" u16 DirectionToAngle(s32 dir);
+extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 owner, void* pos, u32 param, s32 a, s32 b);
+extern const f32 lbl_8053EC80;
+extern const f32 lbl_8053EC84;
 
 #pragma opt_propagation off
 // EZMR init: decodes the spawn parameter (ball count, start direction, speed, rotation sense, gap,

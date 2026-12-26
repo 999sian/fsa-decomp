@@ -48,7 +48,12 @@ extern "C" void fn_802F3FE4(TbgnActor* p) {
     TbgnVec pos;
     u32 sw = p->mSpawnParam;
     p->mTileScanIndex = 0;
-    for (y = 0; y < 32; y++) {
+#if defined(VERSION_G4SJ01)
+    const int mainRoomRows = 24;
+#else
+    const int mainRoomRows = 32;
+#endif
+    for (y = 0; y < mainRoomRows; y++) {
         for (x = 0; x < 32; x++) {
             tile = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), 0, p->mTileScanIndex) & 0x3FF;
             if (tile == 0x41) {

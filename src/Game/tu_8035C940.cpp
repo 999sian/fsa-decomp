@@ -453,52 +453,55 @@ extern "C" void* fn_8035D6F4(u8* this_, s16 freeFlag) {
 }
 
 
+// Draw: picks the sprite for the current draw mode (+0x240). Mode 2 draws the airborne sprite
+// (flattened onto the ground while +0x272 is set) plus a shadow that shrinks and fades with height.
 extern "C" void fn_8035D7BC(char* this_) {
-    char* base = (char*)lbl_80472718;
-    char* p = this_;
-    s32 state = *(s32*)(p + 0x240);
-    if (state == 0) {
-        Actor_DrawSprite(p, base + 0xa4, lbl_80542954, lbl_80542954,
-                    *(s32*)(p + 0x250) + *(s32*)(p + 0x248), 0, 7);
-    } else if (state == 1) {
-        Actor_DrawSprite(p, base + 0xb8, lbl_80542954, lbl_80542954,
-                    *(s32*)(p + 0x250) + *(s32*)(p + 0x248), 0, 7);
-    } else if (state == 2) {
-        JGeometry::TVec3<f32> saved = *(JGeometry::TVec3<f32>*)(p + 0xc);
+    char* tables = (char*)lbl_80472718;
+    char* actor = this_;
+    s32 drawMode = *(s32*)(actor + 0x240);
+    if (drawMode == 0) {
+        Actor_DrawSprite(actor, tables + 0xa4, lbl_80542954, lbl_80542954,
+                    *(s32*)(actor + 0x250) + *(s32*)(actor + 0x248), 0, 7);
+    } else if (drawMode == 1) {
+        Actor_DrawSprite(actor, tables + 0xb8, lbl_80542954, lbl_80542954,
+                    *(s32*)(actor + 0x250) + *(s32*)(actor + 0x248), 0, 7);
+    } else if (drawMode == 2) {
+        JGeometry::TVec3<f32> savedPos = *(JGeometry::TVec3<f32>*)(actor + 0xc);
         DrawRec rec;
-        if (*(s8*)(p + 0x272) != 0) {
-            *(f32*)(p + 0x10) = *(f32*)(p + 0x10) - *(f32*)(p + 0x14);
-            *(f32*)(p + 0x14) = 0.0f;
+        if (*(s8*)(actor + 0x272) != 0) {
+            *(f32*)(actor + 0x10) = *(f32*)(actor + 0x10) - *(f32*)(actor + 0x14);
+            *(f32*)(actor + 0x14) = 0.0f;
             rec.b1d = -1;
         }
-        Actor_DrawSprite(p, base + 0xcc, lbl_80542954, lbl_80542954,
-                    *(s32*)(p + 0x250) + *(s32*)(p + 0x248), &rec, -1);
-        *(JGeometry::TVec3<f32>*)(p + 0xc) = saved;
-        f32 s = (512.0f - ((*(f32*)(p + 0x14)) - 13.0f)) / 512.0f;
-        f32 m[3][4];
+        Actor_DrawSprite(actor, tables + 0xcc, lbl_80542954, lbl_80542954,
+                    *(s32*)(actor + 0x250) + *(s32*)(actor + 0x248), &rec, -1);
+        *(JGeometry::TVec3<f32>*)(actor + 0xc) = savedPos;
+        f32 shadowScale = (512.0f - ((*(f32*)(actor + 0x14)) - 13.0f)) / 512.0f;
+        f32 scaleMtx[3][4];
         f32 zero = 0.0f;
-        m[0][1] = zero;
-        m[0][2] = zero;
-        m[1][0] = zero;
-        m[1][2] = zero;
-        m[0][0] = s;
-        m[1][1] = s;
-        m[2][0] = zero;
-        m[2][1] = zero;
-        m[2][2] = s;
-        m[0][3] = zero;
-        m[1][3] = zero;
-        m[2][3] = zero;
-        rec.w18 = m;
+        scaleMtx[0][1] = zero;
+        scaleMtx[0][2] = zero;
+        scaleMtx[1][0] = zero;
+        scaleMtx[1][2] = zero;
+        scaleMtx[0][0] = shadowScale;
+        scaleMtx[1][1] = shadowScale;
+        scaleMtx[2][0] = zero;
+        scaleMtx[2][1] = zero;
+        scaleMtx[2][2] = shadowScale;
+        scaleMtx[0][3] = zero;
+        scaleMtx[1][3] = zero;
+        scaleMtx[2][3] = zero;
+        rec.w18 = scaleMtx;
         rec.b1d = 0;
-        if ((*(f32*)(p + 0x14)) < 268.0f) {
-            ((u8*)&rec.w10)[3] = (u8)(268.0f - (*(f32*)(p + 0x14)));
+        // shadow alpha: fades out as the height (+0x14) approaches 268
+        if ((*(f32*)(actor + 0x14)) < 268.0f) {
+            ((u8*)&rec.w10)[3] = (u8)(268.0f - (*(f32*)(actor + 0x14)));
         } else {
             ((u8*)&rec.w10)[3] = 0;
         }
-        s32 frame = *(s32*)(p + 0x250) + *(s32*)(p + 0x248);
-        if (*(u32*)(p + 0x138) == 0) {
-            Actor_DrawShadow(*(s32*)(p + 4), p + 0xc, &rec, 0x407, base + 0xcc, frame, 0);
+        s32 frame = *(s32*)(actor + 0x250) + *(s32*)(actor + 0x248);
+        if (*(u32*)(actor + 0x138) == 0) {
+            Actor_DrawShadow(*(s32*)(actor + 4), actor + 0xc, &rec, 0x407, tables + 0xcc, frame, 0);
         }
     }
 }

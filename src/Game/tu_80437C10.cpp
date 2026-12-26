@@ -1,4 +1,5 @@
 #define GAME_ACTOR_USE_SDK_VEC
+#include "Game/RegionalOffsets.h"
 #include "Game/Actor.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "Game/TlwpDrawParam.h"
@@ -56,7 +57,7 @@ static inline void markerRotMtx(f32 m[3][4], f32 ax, f32 ay, f32 az, f32& s) {
     m[1][3] = lbl_80543C08;
     m[2][3] = lbl_80543C08;
 }
-static inline bool isMarkerOn(u8 mask) { return (lbl_80529DEC[0x236] & mask) != 0; }
+static inline bool isMarkerOn(u8 mask) { return (lbl_80529DEC[SHARED_STATE_OFFSET(0x236)] & mask) != 0; }
 #pragma opt_lifetimes off
 #pragma opt_lifetimes on
 // Draws the "kk_gbaOut" marker of each player whose marker bit is set this frame (texture _01 or _02
@@ -77,15 +78,15 @@ extern "C" void DrawGbaOutMarkers(u8* self) {
             if (self[0x240 + player] == 0) {
                 void* tex = GetSharedArchiveResource('TIMG', sGbaOutMarkerTex01[player]);
                 s32 room = *(s32*)(self + 4);
-                void* pos = lbl_80529DEC + player * 12 + 0x1c4;
+                void* pos = lbl_80529DEC + player * 12 + SHARED_STATE_OFFSET(0x1c4);
                 if (room < 8) fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), pos, tex, &param);
             } else if (self[0x240 + player] == 1) {
                 void* tex = GetSharedArchiveResource('TIMG', sGbaOutMarkerTex02[player]);
                 s32 room = *(s32*)(self + 4);
-                void* pos = lbl_80529DEC + player * 12 + 0x1c4;
+                void* pos = lbl_80529DEC + player * 12 + SHARED_STATE_OFFSET(0x1c4);
                 if (room < 8) fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), pos, tex, &param);
             }
-            lbl_80529DEC[0x236] &= ~mask;
+            lbl_80529DEC[SHARED_STATE_OFFSET(0x236)] &= ~mask;
         } else {
             self[0x240 + player] = 0xff;
         }
@@ -101,15 +102,15 @@ extern "C" void UpdateGbaOutMarkers(u8* self) {
     *(f32*)(self + 0x10) = playerPos[1];
     *(f32*)(self + 0x14) = playerPos[2];
     for (int player = 0; player < 4; player++) {
-        u8* marker = lbl_80529DEC + player * 12; // position at +0x1c4
-        if (lbl_80529DEC[0x236] & (u8)(1 << player)) {
+        u8* marker = lbl_80529DEC + player * 12;
+        if (lbl_80529DEC[SHARED_STATE_OFFSET(0x236)] & (u8)(1 << player)) {
             JGeometry::TVec3f pos;
             JGeometry::TVec3f screenPos;
             JGeometry::TVec3f copy;
             JGeometry::TVec3f effectPos;
             JGeometry::TVec3f newPos;
-            pos = *(JGeometry::TVec3f*)(marker + 0x1c4);
-            Camera_ProjectToScreen(*(void**)((u8*)lbl_8053AB10 + 0x24), marker + 0x1c4, 0, 0, &screenPos);
+            pos = *(JGeometry::TVec3f*)(marker + SHARED_STATE_OFFSET(0x1c4));
+            Camera_ProjectToScreen(*(void**)((u8*)lbl_8053AB10 + 0x24), marker + SHARED_STATE_OFFSET(0x1c4), 0, 0, &screenPos);
             // *(u16*)(renderMode + 6): the EFB height
             if (self[0x240 + player] == 0xff) {
                 if (screenPos.y > lbl_80543C0C * (f32)(s32)*(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 6)) {
@@ -130,17 +131,17 @@ extern "C" void UpdateGbaOutMarkers(u8* self) {
             }
             copy = pos;
             newPos = copy;
-            ((JGeometry::TVec3f*)(marker + 0x1c4))->set(newPos);
+            ((JGeometry::TVec3f*)(marker + SHARED_STATE_OFFSET(0x1c4)))->set(newPos);
             if (*(s32*)(self + 4) < 8) {
-                fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), marker + 0x1c4);
+                fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), marker + SHARED_STATE_OFFSET(0x1c4));
             }
             if (*(void**)(self + 0x230 + player * 4) == 0) {
-                *(void**)(self + 0x230 + player * 4) = SpawnParticleEffect(*(u32*)(self + 4), marker + 0x1c4, sGbaOutMarkerEffectIds[player], 1, 1, 0, 0, 1, *(f32*)(lbl_8050DB0C + 0x30));
+                *(void**)(self + 0x230 + player * 4) = SpawnParticleEffect(*(u32*)(self + 4), marker + SHARED_STATE_OFFSET(0x1c4), sGbaOutMarkerEffectIds[player], 1, 1, 0, 0, 1, *(f32*)(lbl_8050DB0C + 0x30));
                 *(u32*)((u8*)*(void**)(self + 0x230 + player * 4) + 0xf4) |= 0x40; // JPABaseEmitter::mFlags
             } else {
-                UpdateEmitterPosition(*(void**)(self + 0x230 + player * 4), marker + 0x1c4, 1, 1, 1);
+                UpdateEmitterPosition(*(void**)(self + 0x230 + player * 4), marker + SHARED_STATE_OFFSET(0x1c4), 1, 1, 1);
             }
-            effectPos = *(JGeometry::TVec3f*)(marker + 0x1c4);
+            effectPos = *(JGeometry::TVec3f*)(marker + SHARED_STATE_OFFSET(0x1c4));
             fn_8043E7CC(lbl_8053AED0, effectPos);
         } else if (*(void**)(self + 0x230 + player * 4)) {
             void* emitterMgr = *(void**)((u8*)GetParticleSystem() + 0xc);

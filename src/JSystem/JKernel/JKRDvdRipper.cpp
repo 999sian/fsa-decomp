@@ -297,12 +297,15 @@ int JKRDecompressFromDVD(JKRDvdFile *file, void *p2, u32 p3, u32 inMaxDest, u32 
     return result;
 }
 
+// Decodes a Yaz0 stream from src into dest while it is being streamed from disc: refills the
+// source buffer as it runs out, skips the first fileOffset bytes (kept in the ring buffer refBuf
+// so back-references still work) and stops after maxDest bytes. Returns 0, or -1 on bad data.
 int decompSZS_subroutine(u8 *src, u8 *dest)
 {
     u8 *endPtr;
     s32 validBitCount = 0;
     s32 currCodeByte = 0;
-    u32 ts = 0;
+    u32 bytesWritten = 0;
 
     if (src[0] != 'Y' || src[1] != 'a' || src[2] != 'z' || src[3] != '0')
     {
@@ -335,13 +338,14 @@ int decompSZS_subroutine(u8 *src, u8 *dest)
         }
         if (currCodeByte & 0x80)
         {
+            // literal byte
             if (fileOffset != 0)
             {
                 if (readCount >= fileOffset)
                 {
                     *dest = *src;
                     dest++;
-                    ts++;
+                    bytesWritten++;
                     if (dest == endPtr)
                     {
                         break;
@@ -359,7 +363,7 @@ int decompSZS_subroutine(u8 *src, u8 *dest)
                 *dest = *src;
                 dest++;
                 src++;
-                ts++;
+                bytesWritten++;
                 if (dest == endPtr)
                 {
                     break;
@@ -369,6 +373,7 @@ int decompSZS_subroutine(u8 *src, u8 *dest)
         }
         else
         {
+            // back-reference: 12-bit distance, 4-bit length (0 = extra length byte)
             u32 dist = src[1] | (src[0] & 0x0f) << 8;
             s32 numBytes = src[0] >> 4;
             src += 2;
@@ -402,7 +407,7 @@ int decompSZS_subroutine(u8 *src, u8 *dest)
                     {
                         *dest = *copySource;
                         dest++;
-                        ts++;
+                        bytesWritten++;
                         if (dest == endPtr)
                         {
                             break;
@@ -428,7 +433,7 @@ int decompSZS_subroutine(u8 *src, u8 *dest)
                 {
                     *dest = *copySource;
                     dest++;
-                    ts++;
+                    bytesWritten++;
                     if (dest == endPtr)
                     {
                         break;
@@ -442,7 +447,7 @@ int decompSZS_subroutine(u8 *src, u8 *dest)
         currCodeByte <<= 1;
         validBitCount--;
     } while (dest < endPtr);
-    *tsPtr = ts;
+    *tsPtr = bytesWritten;
     return 0;
 }
 

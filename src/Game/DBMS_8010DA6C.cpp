@@ -1,4 +1,5 @@
 // DBMS_8010DA6C: .text 0x8010DA6C-0x8010DF44 — Actor 'DBMS' (Animated Stage Object).
+#include "Game/RegionalOffsets.h"
 #include "types.h"
 
 extern "C" void v06__5ActorFv(void* this_);
@@ -89,7 +90,7 @@ extern "C" void fn_8010DAEC(DbmsActor* this_) {
     s32 id = this_->mAnimSub.mAnimOffset + 0x386;
     void* pos = &this_->mPosX;
     if (this_->mRoomId < 8) {
-        void* res = (*(DBMS_ResMgr**)(lbl_8053AAF8 + 0xA4))->vf18('SOB ', lbl_80464348);
+        void* res = (*(DBMS_ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->vf18('SOB ', lbl_80464348);
         fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, id, lbl_8053C500, lbl_8053C500, 0);
     }
     Actor_SyncSpriteToGba(this_->mRoomHandle, this_->mRoomId, &this_->mPosX,
