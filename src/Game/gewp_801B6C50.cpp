@@ -19,7 +19,7 @@ extern "C" void __dl__FPv(void* this_);
 extern void* lbl_804A39DC[];
 extern "C" {
 }
-extern void* lbl_8053AB10[2];
+extern void* gGraphicsMgr[2];
 
 extern "C" void fn_801B6C50(void) {}
 
@@ -65,7 +65,7 @@ extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F68E0(void* reg);
 extern "C" void* fn_801F6884(void* reg);
 extern "C" JPABaseEmitter* SpawnParticleEffect(u32 room, JGeometry::TVec3<f32>* pos, u32 kind, u32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
-extern "C" s32 fn_8022EA0C(s32 p);
+extern "C" s32 ResolveLinkedPlayerIndex(s32 p);
 extern "C" void ApproachClamped(f32* p, f32 target, f32 a, f32 b);
 extern "C" void fn_8022FE80(s32 a, u32 room, void* b, s32 c, s32 d);
 extern "C" u8 fn_8038AD24(s32 a, u32 b, void* c, u32 d, JGeometry::TVec3<f32> pos, s32 flags);
@@ -76,14 +76,14 @@ extern "C" void fn_80237524(s32 a, s32 b);
 extern "C" void fn_80384C58(s32 a, void* b);
 extern "C" void Actor_PlaySound(void* this_, s32 a, s32 b);
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_802D9FF4(void* p, s32 a, s32 b);
+extern "C" void AreaManager_SetDestination(void* p, s32 a, s32 b);
 extern "C" void fn_802D6AAC(void* p, s32 a);
 extern "C" void fn_802372F8(s32 i, s32 a, s32 b);
 extern "C" void fn_80136798(void* obj, s32 id, s32 arg);
 extern u8 lbl_8053AAA0;
 extern u8 lbl_8053AB98;
 extern u8 lbl_8053ABE8;
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern s32 lbl_804A39A0[];
 
 struct Gewp {
@@ -111,7 +111,7 @@ struct Gewp {
     JPABaseEmitter* eff[4];
 };
 
-#define GEWP_ROOT ((GewpRoot*)lbl_8053AB10[0])
+#define GEWP_ROOT ((GewpRoot*)gGraphicsMgr[0])
 
 // GEWP update (vtable slot 3)
 extern "C" void fn_801B6C54(Gewp* p) {
@@ -150,26 +150,26 @@ extern "C" void fn_801B6C54(Gewp* p) {
         p->timers[1] = 120;
         p->state = 1;
     case 1:
-        GEWP_ROOT->request(fn_8022EA0C(0));
+        GEWP_ROOT->request(ResolveLinkedPlayerIndex(0));
         ApproachClamped(&p->x260, 136.0f, 0.5f, 5.0f);
         if (p->timers[1] == 0) {
             JGeometry::TVec3<f32> v;
             v.x = v.y = v.z = 0.0f;
             v.y = -10.0f;
-            fn_8022FE80(fn_8022EA0C(0), p->room, p->x198, 0, 0);
+            fn_8022FE80(ResolveLinkedPlayerIndex(0), p->room, p->x198, 0, 0);
             u32 player;
             void* room;
             room = p->x198;
             player = p->room;
-            if (fn_8038AD24(fn_8022EA0C(0), 0x240, room, player, v, 0x4102)) {
+            if (fn_8038AD24(ResolveLinkedPlayerIndex(0), 0x240, room, player, v, 0x4102)) {
                 p->state = 2;
             }
         }
         break;
     case 2:
-        GEWP_ROOT->request(fn_8022EA0C(0));
-        fn_8022FE80(fn_8022EA0C(0), p->room, p->x198, 0, 0);
-        if (fn_803865B8(fn_8022EA0C(0))) {
+        GEWP_ROOT->request(ResolveLinkedPlayerIndex(0));
+        fn_8022FE80(ResolveLinkedPlayerIndex(0), p->room, p->x198, 0, 0);
+        if (fn_803865B8(ResolveLinkedPlayerIndex(0))) {
             for (s32 i = 0; i < 4; i++) {
                 if (p->eff[i] != 0) {
                     GewpEffMgr* m = GetParticleSystem();
@@ -207,11 +207,11 @@ extern "C" void fn_801B6C54(Gewp* p) {
                 p->state = 3;
                 break;
             }
-            fn_80384C58(fn_8022EA0C(0), p->x198);
+            fn_80384C58(ResolveLinkedPlayerIndex(0), p->x198);
         }
         break;
     case 3:
-        GEWP_ROOT->request(fn_8022EA0C(0));
+        GEWP_ROOT->request(ResolveLinkedPlayerIndex(0));
         if (p->timers[1] == 0) {
             ApproachClamped(&p->x260, p->x25c, 0.5f, 5.0f);
             if ((f32)__fabs(p->x260 - p->x25c) < 1.0f) {
@@ -224,10 +224,10 @@ extern "C" void fn_801B6C54(Gewp* p) {
         }
         break;
     case 4:
-        GEWP_ROOT->request(fn_8022EA0C(0));
+        GEWP_ROOT->request(ResolveLinkedPlayerIndex(0));
         Actor_PlaySound(p, 0x3008e, 0);
         if (p->timers[1] == 0) {
-            fn_802D9FF4(GetAreaManager(), p->x250, p->x254);
+            AreaManager_SetDestination(GetAreaManager(), p->x250, p->x254);
             fn_80119468(getInstance__10ScreenFadeFv(), 0, 1);
             fn_802D6AAC(GetAreaManager(), 2);
             for (index = 0; index < 4; index++) {
@@ -239,9 +239,9 @@ extern "C" void fn_801B6C54(Gewp* p) {
         }
         break;
     case 5:
-        GEWP_ROOT->request(fn_8022EA0C(0));
+        GEWP_ROOT->request(ResolveLinkedPlayerIndex(0));
         if (p->timers[0] == 0) {
-            fn_80136798(lbl_8053AAF8, 0xd, 0);
+            fn_80136798(gGameContext, 0xd, 0);
             p->b11c = 0;
         }
         GEWP_ROOT->x20->b216 = 1;
@@ -338,7 +338,7 @@ extern "C" void fn_801B73B8(u8* this_) {
 }
 
 extern "C" u8 fn_801B7550(void) {
-	void* p1 = lbl_8053AB10[0];
+	void* p1 = gGraphicsMgr[0];
 	void* p2 = *(void**)((char*)p1 + 0x2c);
 	return *(u8*)((char*)p2 + 0xc);
 }

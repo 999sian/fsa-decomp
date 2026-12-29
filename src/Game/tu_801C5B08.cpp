@@ -34,7 +34,7 @@ struct Unk801C5B08 {
     u8 unk_59B[0x5AC - 0x59B];
     f32 field_5AC;
 };
-extern "C" s16 fn_801D0280(void* p, s32 idx);
+extern "C" s16 Actor_AngleToPlayerRecord(void* p, s32 idx);
 extern "C" u8 fn_801CC9F8(void* p, s32 idx);
 extern "C" u8* GetAreaManager(void);
 extern "C" u8 fn_801C5340(void);
@@ -49,7 +49,7 @@ extern "C" void* GetCurrentSlotPtr(void* p);
 extern "C" void Rail_GetNodePos(JGeometry::TVec3f* out, void* slot, s32 room);
 extern "C" u8 fn_800FD5E8(void* slot, s32 room);
 extern "C" s32 fn_801D02E0(void* p, void* pos);
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern const f32 lbl_8053EE68;
 extern const f32 lbl_8053EE6C;
 extern const f32 lbl_8053EE70;
@@ -75,14 +75,14 @@ struct TuRandom {
 };
 
 static inline f32 tuRandStored(u32& bits) {
-    u8* rng = (u8*)lbl_8053AAF8;
+    u8* rng = (u8*)gGameContext;
     *(u32*)(rng + GAME_RNG_SEED) = *(u32*)(rng + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
     bits = (*(u32*)(rng + GAME_RNG_SEED) >> 9) | 0x3f800000;
     return *(f32*)&bits - lbl_8053EE68;
 }
 
 static inline f32 tuRand01() {
-    u8* g = (u8*)lbl_8053AAF8;
+    u8* g = (u8*)gGameContext;
     *(u32*)(g + GAME_RNG_SEED) = *(u32*)(g + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
     u32 bits = (*(u32*)(g + GAME_RNG_SEED) >> 9) | 0x3f800000;
     return *(f32*)&bits - lbl_8053EE68;
@@ -100,7 +100,7 @@ extern "C" void fn_801C5B08(Slk2* shadowLink, u8 updateFlag) {
         s32 targetPlayer;
         s32 nearestPlayer = Actor_FindPlayerInRange(shadowLink, &shadowLink->mPosX, shadowLink->mSightRadius);
         if (nearestPlayer < 0) {
-            if (((TuRandom*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED))->get_ufloat_1() < lbl_8053EE6C) {
+            if (((TuRandom*)((u8*)gGameContext + GAME_RNG_SEED))->get_ufloat_1() < lbl_8053EE6C) {
                 Slk2_SetState(shadowLink, 0xf);
             } else {
                 Slk2_SetState(shadowLink, 0x11);
@@ -117,13 +117,13 @@ extern "C" void fn_801C5B08(Slk2* shadowLink, u8 updateFlag) {
                     roomIndex = shadowLink->mRoom;
                     u8* roomData = GetAreaManager();
                     if (roomData[0x10000 + roomIndex + 0x31df] != 0 && fn_801CC9F8(&shadowLink->mPosX, shadowLink->mRoom) == 0) {
-                        if (((TuRandom*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED))->get_ufloat_1() < lbl_8053EE70) {
+                        if (((TuRandom*)((u8*)gGameContext + GAME_RNG_SEED))->get_ufloat_1() < lbl_8053EE70) {
                             shadowLink->mMoveAngle = SLK2_ANGLE_RIGHT;
                         } else {
                             shadowLink->mMoveAngle = SLK2_ANGLE_LEFT;
                         }
                     } else {
-                        shadowLink->mMoveAngle = fn_801D0280(shadowLink, targetPlayer);
+                        shadowLink->mMoveAngle = Actor_AngleToPlayerRecord(shadowLink, targetPlayer);
                         s32 angleJitter = RandomInt(0x4001) - 0x2000;
                         shadowLink->mMoveAngle += angleJitter;
                     }
@@ -153,7 +153,7 @@ extern "C" void fn_801C5B08(Slk2* shadowLink, u8 updateFlag) {
                                 s16 railAngle;
                                 railAngle = fn_801D02E0(shadowLink, &railPoint);
                                 if (lbl_8053EE78 * JMAAbs((f32)(s16)(shadowLink->mMoveAngle - railAngle)) <= lbl_8053EE7C) {
-                                    if (((TuRandom*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED))->get_ufloat_1() < lbl_8053EE80) {
+                                    if (((TuRandom*)((u8*)gGameContext + GAME_RNG_SEED))->get_ufloat_1() < lbl_8053EE80) {
                                         takeRailAction = 1;
                                     }
                                 }
@@ -181,9 +181,9 @@ extern "C" void fn_801C5EBC(u8* this_, s32 targetPlayer, u8 flag) {
     extern u8 fn_801CC9F8(void*, s32);
     extern void fn_801D11FC(void*);
     extern s32 RandomInt(s32);
-    extern u8 fn_801CFA70(void*, void*, void*, s32);
-    extern void fn_801CD930(void*, s32, s32);
-    extern void* lbl_8053AAF8;
+    extern u8 ItemBase_TestRoomSegment(void*, void*, void*, s32);
+    extern void ApproachAngleS16(void*, s32, s32);
+    extern void* gGameContext;
     extern int __float_epsilon[];
     extern const f32 lbl_8053EE90;
     extern const f32 lbl_8053EE94;
@@ -204,7 +204,7 @@ extern "C" void fn_801C5EBC(u8* this_, s32 targetPlayer, u8 flag) {
                 self->mMoveAngle = SLK2_ANGLE_RIGHT;
                 break;
             default:
-                if (((TuGame*)lbl_8053AAF8)->rnd.get_ufloat_1() < lbl_8053EE70) {
+                if (((TuGame*)gGameContext)->rnd.get_ufloat_1() < lbl_8053EE70) {
                     self->mMoveAngle = SLK2_ANGLE_RIGHT;
                 } else {
                     self->mMoveAngle = SLK2_ANGLE_LEFT;
@@ -221,15 +221,15 @@ extern "C" void fn_801C5EBC(u8* this_, s32 targetPlayer, u8 flag) {
             self->mTurnInterval = RandomInt(21) + 20;
             f32* targetPos = (f32*)(this_ + targetPlayer * 0xc + 0x1ac); // self->mPlayerPos[targetPlayer]
             if (isSideView != 0 && fn_801CC9F8(&self->mPosX, self->mRoom) == 0) {
-                // Keep going left or right while something stands between him and the target (fn_801CFA70).
+                // Keep going left or right while something stands between him and the target (ItemBase_TestRoomSegment).
                 if (lbl_8053EE78 * JMAAbs((f32)(s16)(self->mMoveAngle - SLK2_ANGLE_LEFT)) < lbl_8053EE80 &&
-                    fn_801CFA70(this_, &self->mPosX, targetPos, self->mRoom) == 1) {
+                    ItemBase_TestRoomSegment(this_, &self->mPosX, targetPos, self->mRoom) == 1) {
                     self->mMoveAngle = SLK2_ANGLE_LEFT;
                 } else if (lbl_8053EE78 * JMAAbs((f32)(s16)(self->mMoveAngle - SLK2_ANGLE_RIGHT)) < lbl_8053EE80 &&
-                           fn_801CFA70(this_, &self->mPosX, targetPos, self->mRoom) == 1) {
+                           ItemBase_TestRoomSegment(this_, &self->mPosX, targetPos, self->mRoom) == 1) {
                     self->mMoveAngle = SLK2_ANGLE_RIGHT;
-                } else if (((TuGame*)lbl_8053AAF8)->rnd.get_ufloat_1() < lbl_8053EE7C) {
-                    TuGame* game = (TuGame*)lbl_8053AAF8;
+                } else if (((TuGame*)gGameContext)->rnd.get_ufloat_1() < lbl_8053EE7C) {
+                    TuGame* game = (TuGame*)gGameContext;
                     if (game->rnd.get_ufloat_1() < lbl_8053EE70) {
                         self->mMoveAngle = SLK2_ANGLE_RIGHT;
                     } else {
@@ -253,7 +253,7 @@ extern "C" void fn_801C5EBC(u8* this_, s32 targetPlayer, u8 flag) {
                 }
                 s32 spread = RandomInt(0x4001) - 0x2000;
                 awayAngle += spread;
-                fn_801CD930(&self->mMoveAngle, awayAngle, 0xaaa);
+                ApproachAngleS16(&self->mMoveAngle, awayAngle, 0xaaa);
             }
         }
     }
@@ -365,6 +365,6 @@ extern "C" void fn_801C6784(void* p) {
             self->field_33C = -0x4000;
         }
     } else {
-        self->field_33C = fn_801D0280(p, self->field_590);
+        self->field_33C = Actor_AngleToPlayerRecord(p, self->field_590);
     }
 }

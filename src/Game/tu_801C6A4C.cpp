@@ -7,8 +7,8 @@ extern "C" void fn_800FEB78(void* anim, s32 mode);
 extern "C" void Actor_PlaySound(void* actor, u32 id, s32 arg);
 extern "C" u8 fn_801CAED4(void* actor, s32 target);
 extern "C" u8 fn_801D0B44(void* actor, s32 target);
-extern "C" s32 fn_801D0280(void* actor, s32 target);
-extern "C" void fn_801CD930(void* dir, s32 target, s32 speed);
+extern "C" s32 Actor_AngleToPlayerRecord(void* actor, s32 target);
+extern "C" void ApproachAngleS16(void* dir, s32 target, s32 speed);
 extern "C" void Slk2_SetState(void* actor, s32 state);
 extern "C" s16 DirectionToAngle(s32 v);
 extern "C" f32 Enemy_PlayerDistSqXY(void* actor, s32 target, void* pos);
@@ -27,7 +27,7 @@ struct Rnd {
     }
 };
 struct RndGame { u8 pad[GAME_RNG_SEED]; Rnd rnd; };
-extern RndGame* lbl_8053AAF8;
+extern RndGame* gGameContext;
 
 struct EnemyAiActor {
     /* 0x000 */ void* mVtable;
@@ -84,7 +84,7 @@ extern "C" void fn_801C6A4C(EnemyAiActor* this_) {
             limit = 0x14;
             Actor_PlaySound(this_, 0x400D0, 0);
             if (this_->mTargetPlayer >= 0 && !fn_801CAED4(this_, this_->mTargetPlayer) && fn_801D0B44(this_, this_->mTargetPlayer)) {
-                fn_801CD930(&this_->mAimAngle, fn_801D0280(this_, this_->mTargetPlayer), 0x500);
+                ApproachAngleS16(&this_->mAimAngle, Actor_AngleToPlayerRecord(this_, this_->mTargetPlayer), 0x500);
             }
         }
         if (this_->mComboCount >= limit) {
@@ -131,7 +131,7 @@ extern "C" void Slk2_UpdateCloseIn(EnemyAiActor* this_) {
             if (abilities & SLK2_CAN_MOVING_SPIN) {
                 switch (RandomInt(6)) {
                 case 0: {
-                    RndGame* g = lbl_8053AAF8;
+                    RndGame* g = gGameContext;
                     if (g->rnd.get_ufloat_1() < 0.6f) {
                         Slk2_SetState(this_, SLK2_STATE_ATTACK_23);
                     } else {
@@ -150,7 +150,7 @@ extern "C" void Slk2_UpdateCloseIn(EnemyAiActor* this_) {
             } else if (abilities & SLK2_CAN_SPIN) {
                 switch (RandomInt(3)) {
                 case 0: {
-                    RndGame* g = lbl_8053AAF8;
+                    RndGame* g = gGameContext;
                     if (g->rnd.get_ufloat_1() < 0.6f) {
                         Slk2_SetState(this_, SLK2_STATE_ATTACK_23);
                     } else {
@@ -163,7 +163,7 @@ extern "C" void Slk2_UpdateCloseIn(EnemyAiActor* this_) {
                     break;
                 }
             } else if (canCloseIn) {
-                RndGame* g = lbl_8053AAF8;
+                RndGame* g = gGameContext;
                 if (g->rnd.get_ufloat_1() < 0.6f) {
                     Slk2_SetState(this_, SLK2_STATE_ATTACK_23);
                 } else {
@@ -181,7 +181,7 @@ extern "C" void Slk2_UpdateCloseIn(EnemyAiActor* this_) {
         giveUp = TRUE;
     }
     if (giveUp) {
-        RndGame* g = lbl_8053AAF8;
+        RndGame* g = gGameContext;
         if (g->rnd.get_ufloat_1() < 0.7f) {
             Slk2_SetState(this_, SLK2_STATE_0F);
         } else {

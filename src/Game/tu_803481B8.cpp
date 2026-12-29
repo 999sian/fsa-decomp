@@ -23,8 +23,8 @@ extern "C" void fn_80348218(void) {}
 
 extern "C" u8 fn_802DEBA0();
 extern "C" void Actor_PlaySound(void*,s32,s32);
-extern "C" void fn_801F0D20(void*,s32);
-extern "C" void fn_802D8050(char*,s32,u8,u8);
+extern "C" void Actor_PlayJingle(void*,s32);
+extern "C" void setRoomSwitch(char*,s32,u8,u8);
 extern "C" u8* fn_801902C0();
 // Opens the castle's gate, door or window when its switch is turned on, sets the flag that says it is open,
 // and has the scene draw its model that far open.
@@ -48,22 +48,22 @@ extern "C" void fn_8034821C(Spbg* part) {
         switch (part->mKind) {
         case SPBG_GATE:
             if (part->mOpenFrames >= SPBG_GATE_FRAMES) {
-                if (!isRoomSwitchSet(GetAreaManager(), part->mOpenedFlag)) fn_802D8050(GetAreaManager(), part->mOpenedFlag, 1, 255);
+                if (!isRoomSwitchSet(GetAreaManager(), part->mOpenedFlag)) setRoomSwitch(GetAreaManager(), part->mOpenedFlag, 1, 255);
                 part->mOpenFrames = SPBG_GATE_FRAMES;
             }
             if (part->mOpenFrames < SPBG_GATE_FRAMES) {
                 ++part->mOpenFrames;
-                if (part->mOpenFrames == SPBG_GATE_FRAMES && !fn_802DEBA0()) fn_801F0D20(part, SPBG_SOUND_CHIME);
+                if (part->mOpenFrames == SPBG_GATE_FRAMES && !fn_802DEBA0()) Actor_PlayJingle(part, SPBG_SOUND_CHIME);
             }
             break;
         case SPBG_DOOR:
             if (part->mOpenFrames >= SPBG_DOOR_FRAMES) {
-                if (!isRoomSwitchSet(GetAreaManager(), part->mOpenedFlag)) fn_802D8050(GetAreaManager(), part->mOpenedFlag, 1, 255);
+                if (!isRoomSwitchSet(GetAreaManager(), part->mOpenedFlag)) setRoomSwitch(GetAreaManager(), part->mOpenedFlag, 1, 255);
                 part->mOpenFrames = SPBG_DOOR_FRAMES;
             }
             if (part->mOpenFrames < SPBG_DOOR_FRAMES) {
                 ++part->mOpenFrames;
-                if (part->mOpenFrames == SPBG_DOOR_FRAMES && !fn_802DEBA0()) fn_801F0D20(part, SPBG_SOUND_CHIME);
+                if (part->mOpenFrames == SPBG_DOOR_FRAMES && !fn_802DEBA0()) Actor_PlayJingle(part, SPBG_SOUND_CHIME);
             }
             break;
         case SPBG_WINDOW:
@@ -75,7 +75,7 @@ extern "C" void fn_8034821C(Spbg* part) {
                     }
                     ++part->mOpenFrames;
                     if (part->mOpenFrames >= SPBG_WINDOW_CHIME_FRAME && part->mChimePlayed == 0) {
-                        fn_801F0D20(part, SPBG_SOUND_CHIME);
+                        Actor_PlayJingle(part, SPBG_SOUND_CHIME);
                         part->mChimePlayed = 1;
                     }
                     if (part->mOpenFrames >= SPBG_WINDOW_FRAMES) {

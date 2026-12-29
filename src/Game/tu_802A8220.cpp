@@ -36,18 +36,18 @@ extern "C" void fn_802A8280(void)
 
 #include "JSystem/JMath/JMath.h"
 #include "JSystem/JGeometry/Vec.h"
-extern "C" u8* lbl_8053AAF8;
-extern "C" u8* lbl_8053AB10;
+extern "C" u8* gGameContext;
+extern "C" u8* gGraphicsMgr;
 extern "C" void* gSoundMgr;
 extern "C" u8* GetAreaManager();
-extern "C" void fn_801F0D20(void*,s32);
+extern "C" void Actor_PlayJingle(void*,s32);
 extern "C" void PlayMenuSound(void*,s32,s32);
 extern "C" s32 Game_CountActivePlayers(void*);
 extern "C" void* GetActorPool();
 extern "C" s32 Actor_CreateByID(void*,u32,u32,void*,u32,s32,s32);
 extern "C" Actor* ActorPool_GetByHandle(void*,s32);
 extern "C" s32 Actor_Spawn(void*,u32,u32,void*,u32);
-extern "C" void fn_802D8050(void*,u32,u8,u8);
+extern "C" void setRoomSwitch(void*,u32,u8,u8);
 extern "C" const f32 sincosTable___5JMath[];
 extern "C" const f32 lbl_80540840,lbl_80540844,lbl_80540848,lbl_8054084C,lbl_80540850,lbl_80540854,lbl_80540858,lbl_8054085C,lbl_80540860,lbl_80540864,lbl_80540868,lbl_8054086C,lbl_80540870;
 
@@ -74,11 +74,11 @@ static inline f32 SpawnRandomFrom(SpawnGame* game, int multiplier) {
     union { f32 f; u32 s; } out;
     game->seed=game->seed*multiplier+0x3c6ef35f;
     out.s=(game->seed>>9)|0x3f800000;
-    return out.f-1.0f;
+    return out.f-lbl_80540858;
 }
 
 static inline f32 SpawnRandom() {
-    return SpawnRandomFrom((SpawnGame*)lbl_8053AAF8,0x19660d);
+    return SpawnRandomFrom((SpawnGame*)gGameContext,0x19660d);
 }
 
 static inline void SpawnSetPos(Vec* pos, f32 x, f32 y, f32 z) {
@@ -112,35 +112,10 @@ static inline f32* SpawnRoomBox(s32 room) {
 }
 
 #pragma opt_propagation on
+#pragma inline_max_size(4000)
+#pragma inline_max_total_size(20000)
 extern "C" void fn_802A8284(ActorExt* a) {
-    f32* box=SpawnRoomBox(a->field_04);
-    Vec pos;
-    switch((s32)a->m230) {
-    case 0: {
-        if(a->m244==3||a->m244==12){fn_801F0D20(a,3);a->m230=1;break;}
-        if(!(u8)a->v11())break;
-        u32 param=0;
-        u32 id;
-        if((s32)a->m248>0)--a->m248;
-        if(a->m24C>0)--a->m24C;
-        if(a->m24C!=0) {
-            if(a->m244==0||a->m244==1||a->m244==11||a->m244==13){ u8* camera=*(u8**)(lbl_8053AB10+0x24);if(!camera[0x7f4])camera[0x7f5]=1; }
-            return;
-        }
-        if(a->m244==0||a->m244==1||a->m244==11||a->m244==13){ u8* camera=*(u8**)(lbl_8053AB10+0x24);if(!camera[0x7f4])camera[0x7f5]=1; }
-        switch(a->m244) {
-        case 0:case 6:case 7:fn_801F0D20(a,3);a->m230=1;break;
-        case 5:a->m240=128;PlayMenuSound(gSoundMgr,6,-1);a->m230=3;break;
-        case 1:a->m240=8;PlayMenuSound(gSoundMgr,6,-1);a->m230=3;break;
-        case 2:a->m240=8;PlayMenuSound(gSoundMgr,6,-1);param=3;id=0x48424d42;break;
-        case 4:a->m240=8;PlayMenuSound(gSoundMgr,6,-1);param=0x50000;id=0x534c5231;break;
-        case 10:a->m240=1;id=0x534c5231;param=0x30000;param|=0x102;break;
-        case 8:a->m240=2;PlayMenuSound(gSoundMgr,6,-1);param=1;id=0x48494e4f;break;
-        case 9:a->m240=8;PlayMenuSound(gSoundMgr,6,-1);param=4;id=0x5354414c;break;
-        case 11:PlayMenuSound(gSoundMgr,6,-1);
-        case 13:param=0;id=0x524f5045;break;
-        }
-        if(a->m244==2||a->m244==4||(u32)(a->m244-8)<=3||a->m244==13) {
+    struct Ring { static inline void spawn(ActorExt* a,Vec& pos,u32 param,const u32& id) {
             for(s32 i=0;i<a->m240;i++) {
                 if(a->m244==8) {
                     if(i==0) {
@@ -157,8 +132,9 @@ extern "C" void fn_802A8284(ActorExt* a) {
                     SpawnPosAround(&pos,a,radius);
                 } else {
                     s32 idx=((u16)(i*0x2000)>>5);
-                    f32 y=32.0f*sincosTable___5JMath[idx*2+1]+a->field_0C.y;
-                    f32 x=32.0f*sincosTable___5JMath[idx*2]+a->field_0C.x;
+                    f32 y=lbl_80540868*sincosTable___5JMath[idx*2+1]+a->field_0C.y;
+                    f32 x=a->field_0C.x;
+                    x=lbl_80540868*sincosTable___5JMath[idx*2]+x;
                     pos.z=1000.0f;pos.x=x;pos.y=y;
                 }
                 if(SpawnRoomIsSide(a->field_04)) {pos.y=a->field_0C.y;pos.z=0.0f;}
@@ -169,28 +145,8 @@ extern "C" void fn_802A8284(ActorExt* a) {
                     JGeometry::setTVec3f((f32*)&velocity,(f32*)&spawned->field_3C);}
                 }
             }
-            a->m248=40;a->m230=4;
-        }
-        break;
-    }
-    case 1:
-        switch(a->m238) {
-        case 1:
-            if(Game_CountActivePlayers(lbl_8053AAF8)==2)a->m240=80;
-            if(Game_CountActivePlayers(lbl_8053AAF8)>2){a->m240=80;a->m234=2;}break;
-        case 2:
-            if(Game_CountActivePlayers(lbl_8053AAF8)==2)a->m240=240;
-            if(Game_CountActivePlayers(lbl_8053AAF8)>2){a->m240=240;a->m234=2;}break;
-        case 3:
-            if(Game_CountActivePlayers(lbl_8053AAF8)>1) {
-                a->m240=255;
-                if(Game_CountActivePlayers(lbl_8053AAF8)>2)a->m234=Game_CountActivePlayers(lbl_8053AAF8)-1;
-            }break;
-        }
-        a->m230=2;
-    case 2: {
-        { u8* camera=*(u8**)(lbl_8053AB10+0x24);if(!camera[0x7f4])camera[0x7f5]=1; }
-        pos.x=a->field_0C.x;pos.y=a->field_0C.y;pos.z=a->field_0C.z;
+    } };
+    struct Wave { static inline void spawn(ActorExt* a,Vec& pos,f32* box) {
         for(s32 i=0;i<2;i++) {
             if(SpawnRoomIsSide(a->field_04)) {
                 if(a->m244==6||a->m244==7||a->m244==12){
@@ -211,7 +167,7 @@ extern "C" void fn_802A8284(ActorExt* a) {
             s32 pick=100.0f*SpawnRandom();
             s32 type;
             if(pick<5)type=2;else if(pick<20)type=1;else type=0;
-            Actor_Spawn(GetActorPool(),0x52555059,a->field_04,&pos,type);
+            Actor_Spawn(GetActorPool(),'RUPY',a->field_04,&pos,type);
             ++a->m23C;
             if((s32)a->m23C>=a->m240)break;
         }
@@ -227,33 +183,89 @@ extern "C" void fn_802A8284(ActorExt* a) {
                 } else {
                     SpawnPosInBox(&pos,box);
                 }
-                if(a->m244==7){Actor_CreateByID(GetActorPool(),0x4c504c4b,a->field_04,&a->field_0C,0x400,-1,-1);break;}
-                Actor_Spawn(GetActorPool(),0x52555059,a->field_04,&pos,4);
+                if(a->m244==7){Actor_CreateByID(GetActorPool(),'LPLK',a->field_04,&a->field_0C,0x400,-1,-1);break;}
+                Actor_Spawn(GetActorPool(),'RUPY',a->field_04,&pos,4);
             }
         }
-        break;
     }
-    case 3: {
-        if(a->m244==1){ u8* camera=*(u8**)(lbl_8053AB10+0x24);if(!camera[0x7f4])camera[0x7f5]=1; }
+    static inline void drop(ActorExt* a,Vec& pos,f32* box) {
         SpawnPosInBox(&pos,box);
         s32 room=a->field_04;
         if(*(u8*)((u32)GetAreaManager()+0x131df+room)) {pos.y=a->field_0C.y;pos.z=0.0f;}
         if((s32)a->m248==0){
             if(a->m244==1){
-                s32 handle=Actor_CreateByID(GetActorPool(),0x48424d42,a->field_04,&pos,3,-1,-1);
+                s32 handle=Actor_CreateByID(GetActorPool(),'HBMB',a->field_04,&pos,3,-1,-1);
                 if(handle>=0){
                     Actor* spawned=ActorPool_GetByHandle(GetActorPool(),handle);
                     if(spawned){Vec velocity;velocity.x=0.0f;velocity.y=0.0f;velocity.z=1.0f;
                     JGeometry::setTVec3f((f32*)&velocity,(f32*)&spawned->field_3C);}
                 }
                 a->m248=30;
-            }else Actor_CreateByID(GetActorPool(),0x504f504f,a->field_04,&pos,1,-1,-1);
+            }else Actor_CreateByID(GetActorPool(),'POPO',a->field_04,&pos,1,-1,-1);
             ++a->m23C;
+        }
+    } };
+    f32* box=SpawnRoomBox(a->field_04);
+    Vec pos;
+    switch((s32)a->m230) {
+    case 0: {
+        if(a->m244==3||a->m244==12){Actor_PlayJingle(a,3);a->m230=1;break;}
+        if(!(u8)a->v11())break;
+        u32 param=0;
+        u32 id;
+        if((s32)a->m248>0)--a->m248;
+        if(a->m24C>0)--a->m24C;
+        if(a->m24C!=0) {
+            if(a->m244==0||a->m244==1||a->m244==11||a->m244==13){ u8* camera=*(u8**)(gGraphicsMgr+0x24);if(!camera[0x7f4])camera[0x7f5]=1; }
+            return;
+        }
+        if(a->m244==0||a->m244==1||a->m244==11||a->m244==13){ u8* camera=*(u8**)(gGraphicsMgr+0x24);if(!camera[0x7f4])camera[0x7f5]=1; }
+        switch(a->m244) {
+        case 0:case 6:case 7:Actor_PlayJingle(a,3);a->m230=1;break;
+        case 5:a->m240=128;PlayMenuSound(gSoundMgr,6,-1);a->m230=3;break;
+        case 1:a->m240=8;PlayMenuSound(gSoundMgr,6,-1);a->m230=3;break;
+        case 2:a->m240=8;PlayMenuSound(gSoundMgr,6,-1);param=3;id='HBMB';break;
+        case 4:a->m240=8;PlayMenuSound(gSoundMgr,6,-1);param=0x50000;id='SLR1';break;
+        case 10:a->m240=1;id='SLR1';param=0x30000;param|=0x102;break;
+        case 8:a->m240=2;PlayMenuSound(gSoundMgr,6,-1);param=1;id='HINO';break;
+        case 9:a->m240=8;PlayMenuSound(gSoundMgr,6,-1);param=4;id='STAL';break;
+        case 11:PlayMenuSound(gSoundMgr,6,-1);
+        case 13:param=0;id='ROPE';break;
+        }
+        if(a->m244==2||a->m244==4||(u32)(a->m244-8)<=3||a->m244==13) {
+            Ring::spawn(a,pos,param,id);
+            a->m248=40;a->m230=4;
         }
         break;
     }
+    case 1:
+        switch(a->m238) {
+        case 1:
+            if(Game_CountActivePlayers(gGameContext)==2)a->m240=80;
+            if(Game_CountActivePlayers(gGameContext)>2){a->m240=80;a->m234=2;}break;
+        case 2:
+            if(Game_CountActivePlayers(gGameContext)==2)a->m240=240;
+            if(Game_CountActivePlayers(gGameContext)>2){a->m240=240;a->m234=2;}break;
+        case 3:
+            if(Game_CountActivePlayers(gGameContext)>1) {
+                a->m240=255;
+                if(Game_CountActivePlayers(gGameContext)>2)a->m234=Game_CountActivePlayers(gGameContext)-1;
+            }break;
+        }
+        a->m230=2;
+    case 2: {
+        { u8* camera=*(u8**)(gGraphicsMgr+0x24);if(!camera[0x7f4])camera[0x7f5]=1; }
+        pos.x=a->field_0C.x;pos.y=a->field_0C.y;pos.z=a->field_0C.z;
+        Wave::spawn(a,pos,box);
+        break;
+    }
+    case 3: {
+        if(a->m244==1){ u8* camera=*(u8**)(gGraphicsMgr+0x24);if(!camera[0x7f4])camera[0x7f5]=1; }
+        Wave::drop(a,pos,box);
+        break;
+    }
     case 4:
-        if(a->m244==11||a->m244==13){ u8* camera=*(u8**)(lbl_8053AB10+0x24);if(!camera[0x7f4])camera[0x7f5]=1; }
+        if(a->m244==11||a->m244==13){ u8* camera=*(u8**)(gGraphicsMgr+0x24);if(!camera[0x7f4])camera[0x7f5]=1; }
         if((s32)a->m248==0)a->detach();
         break;
     }
@@ -261,7 +273,7 @@ extern "C" void fn_802A8284(ActorExt* a) {
         if((s32)a->m248>0)--a->m248;
         if(a->m24C>0)--a->m24C;
         if(a->m230!=4 && (s32)a->m23C>=a->m240){
-            fn_802D8050(GetAreaManager(),(a->field_90>>22)&31,1,255);
+            setRoomSwitch(GetAreaManager(),(a->field_90>>22)&31,1,255);
             a->detach();
         }
     }

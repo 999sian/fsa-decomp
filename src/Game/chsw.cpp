@@ -39,7 +39,7 @@ void Chsw_EmptyHook(void) {}
 // [[reference_fsa_virtual_dispatch_codegen_trick]] for why these
 // calls go through real `virtual` members rather than manual casts.
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_802D8050(void*, s32, s32, s32);
+extern "C" void setRoomSwitch(void*, s32, s32, s32);
 
 struct ActorVT {
     virtual void v0();
@@ -70,10 +70,10 @@ extern "C" void fn_802EECB4(void* this_) {
             u8 mode2 = *(u8*)((char*)this_ + 0x23d);
             if (mode2 == 0) {
                 void* configRecord = GetAreaManager();
-                fn_802D8050(configRecord, *(u16*)((char*)this_ + 0x240), 1, 0xff);
+                setRoomSwitch(configRecord, *(u16*)((char*)this_ + 0x240), 1, 0xff);
             } else if (mode2 == 1) {
                 void* configRecord = GetAreaManager();
-                fn_802D8050(configRecord, *(u16*)((char*)this_ + 0x240), 0, 0xff);
+                setRoomSwitch(configRecord, *(u16*)((char*)this_ + 0x240), 0, 0xff);
             }
             if (*(u8*)((char*)this_ + 0x23c) == 1) {
                 ((ActorVT*)this_)->slot7();

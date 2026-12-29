@@ -82,9 +82,9 @@ extern "C" void Carrot_Draw(Actor* this_) {
     }
 }
 
-extern "C" u8* lbl_8053AAF8;
+extern "C" u8* gGameContext;
 extern "C" s32 GetAreaManager(void);
-extern "C" BOOL fn_801F2618(void* p, s32 a, s32 b);
+extern "C" BOOL Actor_ResolveTerrainCollision(void* p, s32 a, s32 b);
 extern "C" BOOL fn_80233DA4(s32 id);
 extern "C" BOOL fn_8023B0F4(s32 id, f32 t, f32* box, s32 room, s32 c);
 extern "C" Vec* GetPlayerPosition(s32 id);
@@ -93,7 +93,7 @@ extern "C" BOOL fn_8022F478(s32 id);
 extern "C" BOOL IsPlayerLinked(s32 id);
 
 static inline BOOL IsPlayerBitSet(s32 id) {
-    return (lbl_8053AAF8[0x82] & (u8)(1 << id)) != 0;
+    return (gGameContext[0x82] & (u8)(1 << id)) != 0;
 }
 
 static inline void OffsetBox(f32* box, f32 x, f32 y) {
@@ -107,8 +107,8 @@ extern "C" BOOL Player_IsBeingCarried(s32 id);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 id);
 extern "C" BOOL fn_8023EBB8(s32 id);
 extern "C" void fn_80230C6C(s32 id);
-extern "C" BOOL fn_8023C830(s32 id);
-extern "C" void fn_80230FD0(s32 id, s32 v);
+extern "C" BOOL TryStartPlayerTimedState(s32 id);
+extern "C" void PlayPlayerSoundByIndex(s32 id, s32 v);
 extern "C" BOOL Player_IsEnabled(s32 id);
 extern "C" s32 GetActorPool(void);
 extern "C" void ApproachClamped(f32* v, f32 cur, f32 target, f32 step);
@@ -131,7 +131,7 @@ extern "C" void Carrot_Update(Carrot* self) {
             carrot->field_3C.z = lbl_80542438;
             carrot->field_3C.y += lbl_80542440;
             JMathInlineVEC::PSVECAdd(&carrot->field_0C, &carrot->field_3C, &carrot->field_0C);
-            if ((u8)fn_801F2618(carrot, 0, 0) == 1) {
+            if ((u8)Actor_ResolveTerrainCollision(carrot, 0, 0) == 1) {
                 carrot->field_3C.x = -carrot->field_3C.x;
                 if (carrot->field_3C.y <= lbl_8054243C) {
                     carrot->field_3C.z = lbl_80542438;
@@ -152,7 +152,7 @@ extern "C" void Carrot_Update(Carrot* self) {
                 }
             }
             JMathInlineVEC::PSVECAdd(&carrot->field_0C, &carrot->field_3C, &carrot->field_0C);
-            if ((u8)fn_801F2618(carrot, 0, 0) == 1) {
+            if ((u8)Actor_ResolveTerrainCollision(carrot, 0, 0) == 1) {
                 carrot->field_3C.x = -carrot->field_3C.x;
                 carrot->field_3C.y = -carrot->field_3C.y;
             }
@@ -201,10 +201,10 @@ extern "C" void Carrot_Update(Carrot* self) {
             if ((u8)fn_80233DA4(carrot->player) == 1) {
                 extendedPickup = 1;
             }
-            if ((u8)fn_8023C830(carrot->player) == 1) {
+            if ((u8)TryStartPlayerTimedState(carrot->player) == 1) {
                 carrot->field_B0 = 0;
                 if (extendedPickup == 1) {
-                    fn_80230FD0(carrot->player, 0x20049);
+                    PlayPlayerSoundByIndex(carrot->player, 0x20049);
                 }
                 if (carrot->launchMode != 0) {
                     carrot->state = Carrot::Collected;

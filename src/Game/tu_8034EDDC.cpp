@@ -230,14 +230,14 @@ extern "C" void fn_8034EE3C(u8* enemy) {
 extern "C" u32 SpawnParticleEffect(u32 owner, void* pos, u16 id, s32 a, f32 f, s32 b, s32 c, s32 d, s32 e);
 extern "C" void* GetActorPool(void);
 extern "C" void Actor_CreateByID(void* mgr, u32 id, s32 kind, void* pos, s32 a, s32 b, s32 c);
-extern "C" void fn_801F0D20(void* self, s32 a);
+extern "C" void Actor_PlayJingle(void* self, s32 a);
 extern "C" s32 GetPlayerRoom(s32 player);
 extern "C" u8 fn_8022F478(s32 i);
 extern "C" s32 fn_80350974(u8* self);
-extern "C" s32 fn_803506E0(u8* self);
+extern "C" s32 Block_GetPushDirFromPlayers(u8* self);
 extern "C" s32 fn_80350530(u8* self);
-extern "C" s32 fn_803502CC(u8* self);
-extern "C" void fn_8035001C(u8* self, u32 kind);
+extern "C" s32 BlockEnemy_ResolveTerrainCollision(u8* self);
+extern "C" void BlockEnemy_SetDirectionalVelocity(u8* self, u32 kind);
 extern const f32 lbl_80542608;
 extern const f32 lbl_8054260C;
 extern const f32 lbl_80542610;
@@ -316,7 +316,7 @@ extern "C" void fn_8034F43C(u8* self) {
                 SpawnParticleEffect(kind, self + 0xc, 0x503, 1, lbl_805425E8, 0, 0, 0, 1);
             }
             Actor_PlaySound(self, 0x30003, 0);
-            fn_801F0D20(self, 0x42);
+            Actor_PlayJingle(self, 0x42);
             *(s32*)(self + 0x25c) = 0;
             if (*(s32*)(self + 0x258) == 0xb) {
                 *(s32*)(self + 0x230) = 7;
@@ -422,7 +422,7 @@ extern "C" void fn_8034F43C(u8* self) {
                 dir = *(s32*)(self + 0x268);
                 break;
             case 5:
-                dir = fn_803506E0(self);
+                dir = Block_GetPushDirFromPlayers(self);
                 break;
             case 6: case 7: case 8: case 9:
                 if (self[0x281] != 1 || self[0x280] != 1) {
@@ -444,11 +444,11 @@ extern "C" void fn_8034F43C(u8* self) {
                 break;
             }
         }
-        fn_8035001C(self, dir);
+        BlockEnemy_SetDirectionalVelocity(self, dir);
         if (*(s32*)(self + 0x268) != -1) {
             JGeometry::TVec3f old = *(JGeometry::TVec3f*)(self + 0xc);
             ((JGeometry::TVec3f*)(self + 0xc))->add(*(JGeometry::TVec3f*)(self + 0x3c));
-            if ((u8)fn_803502CC(self) == 1) {
+            if ((u8)BlockEnemy_ResolveTerrainCollision(self) == 1) {
                 *(f32*)(self + 0x3c) = *(f32*)(self + 0x40) = *(f32*)(self + 0x44) = lbl_805425D8;
                 *(s32*)(self + 0x230) = 0;
                 if (*(s32*)(self + 0x258) != 0xc) {
@@ -487,7 +487,7 @@ extern "C" void fn_8034F43C(u8* self) {
         break;
     case 1:
     case 3:
-        if ((u8)fn_803502CC(self) == 1) {
+        if ((u8)BlockEnemy_ResolveTerrainCollision(self) == 1) {
             *(f32*)(self + 0x3c) = *(f32*)(self + 0x40) = *(f32*)(self + 0x44) = lbl_805425D8;
             *(JGeometry::TVec3f*)(self + 0xc) = *(JGeometry::TVec3f*)(self + 0x234);
             if (*(s32*)(self + 0x258) <= 4 || (*(s32*)(self + 0x258) >= 0x10 && *(s32*)(self + 0x258) <= 0x14)) {
@@ -546,7 +546,7 @@ extern "C" void fn_8034F43C(u8* self) {
         break;
     case 2:
         if (self[0x281] == 1 && *(s32*)(self + 0x244) == 0) {
-            fn_8035001C(self, *(s32*)(self + 0x268));
+            BlockEnemy_SetDirectionalVelocity(self, *(s32*)(self + 0x268));
             if (near == 1 && self[0x288] == 0) {
                 Actor_PlaySound(self, 0x30009, 0);
             }
@@ -605,35 +605,38 @@ extern "C" void fn_8034F43C(u8* self) {
     *(JGeometry::TVec3f*)(self + 0x294) = *(JGeometry::TVec3f*)(self + 0x3c);
 }
 
-extern "C" void fn_8035001C(u8* self, u32 kind) {
-    JGeometry::TVec3<f32>* vel = (JGeometry::TVec3<f32>*)(self + 0x3c);
-    switch (kind) {
-    case 0:
-        vel->set(0.5f * (f32)*(s32*)(self + 0x260), 0.0f, 0.0f);
+extern "C" void BlockEnemy_SetDirectionalVelocity(u8* enemy, u32 direction) {
+    // Apply the full step on each moving axis, including both axes on diagonals.
+    JGeometry::TVec3<f32>* velocity = (JGeometry::TVec3<f32>*)(enemy + 0x3c);
+    enum Direction { PosX, NegX, PosY, NegY, PosXPosY, NegXPosY, PosXNegY, NegXNegY };
+
+    switch (direction) {
+    case PosX:
+        velocity->set(0.5f * (f32)*(s32*)(enemy + 0x260), 0.0f, 0.0f);
         break;
-    case 1:
-        vel->set(0.5f * -(f32)*(s32*)(self + 0x260), 0.0f, 0.0f);
+    case NegX:
+        velocity->set(0.5f * -(f32)*(s32*)(enemy + 0x260), 0.0f, 0.0f);
         break;
-    case 2:
-        vel->set(0.0f, 0.5f * (f32)*(s32*)(self + 0x260), 0.0f);
+    case PosY:
+        velocity->set(0.0f, 0.5f * (f32)*(s32*)(enemy + 0x260), 0.0f);
         break;
-    case 3:
-        vel->set(0.0f, 0.5f * -(f32)*(s32*)(self + 0x260), 0.0f);
+    case NegY:
+        velocity->set(0.0f, 0.5f * -(f32)*(s32*)(enemy + 0x260), 0.0f);
         break;
-    case 4:
-        vel->set(0.5f * (f32)*(s32*)(self + 0x260), 0.5f * (f32)*(s32*)(self + 0x260), 0.0f);
+    case PosXPosY:
+        velocity->set(0.5f * (f32)*(s32*)(enemy + 0x260), 0.5f * (f32)*(s32*)(enemy + 0x260), 0.0f);
         break;
-    case 5:
-        vel->set(0.5f * -(f32)*(s32*)(self + 0x260), 0.5f * (f32)*(s32*)(self + 0x260), 0.0f);
+    case NegXPosY:
+        velocity->set(0.5f * -(f32)*(s32*)(enemy + 0x260), 0.5f * (f32)*(s32*)(enemy + 0x260), 0.0f);
         break;
-    case 6:
-        vel->set(0.5f * (f32)*(s32*)(self + 0x260), 0.5f * -(f32)*(s32*)(self + 0x260), 0.0f);
+    case PosXNegY:
+        velocity->set(0.5f * (f32)*(s32*)(enemy + 0x260), 0.5f * -(f32)*(s32*)(enemy + 0x260), 0.0f);
         break;
-    case 7:
-        vel->set(0.5f * -(f32)*(s32*)(self + 0x260), 0.5f * -(f32)*(s32*)(self + 0x260), 0.0f);
+    case NegXNegY:
+        velocity->set(0.5f * -(f32)*(s32*)(enemy + 0x260), 0.5f * -(f32)*(s32*)(enemy + 0x260), 0.0f);
         break;
     default:
-        vel->x = vel->y = vel->z = 0.0f;
+        velocity->x = velocity->y = velocity->z = 0.0f;
         break;
     }
 }
@@ -656,55 +659,56 @@ extern "C" s32 fn_80350274(s32 param_1, s32 param_2, s32 param_3) {
     return 1;
 }
 
-extern "C" s32 fn_801F2618(void* this_, s32 a, s32 b);
-extern "C" s32 fn_803502CC(u8* self) {
-    f32 x0 = *(f32*)(self + 0x80);
-    f32 y0 = *(f32*)(self + 0x84);
-    f32 x1 = *(f32*)(self + 0x88);
-    f32 y1 = *(f32*)(self + 0x8c);
-    JGeometry::TBox2f* box = (JGeometry::TBox2f*)(self + 0x80);
+extern "C" s32 Actor_ResolveTerrainCollision(void* this_, s32 a, s32 b);
+extern "C" s32 BlockEnemy_ResolveTerrainCollision(u8* block) {
+    // Test each edge or component separately, restoring the block's terrain box even on a hit.
+    f32 savedLeft = *(f32*)(block + 0x80);
+    f32 savedTop = *(f32*)(block + 0x84);
+    f32 savedRight = *(f32*)(block + 0x88);
+    f32 savedBottom = *(f32*)(block + 0x8c);
+    JGeometry::TBox2f* box = (JGeometry::TBox2f*)(block + 0x80);
 
-    if (*(s32*)(self + 0x258) == 4) {
+    if ((*(s32*)(block + 0x258)) == 4) {
         for (s32 i = 0; i < 4; i++) {
             box->set(((JGeometry::TBox2f*)sSquareEdgeBoxes)[i]);
-            if (*(s32*)(self + 0x268) == 0 || *(s32*)(self + 0x268) == 1) {
-                *(f32*)(self + 0x8c) -= lbl_80542604;
+            if ((*(s32*)(block + 0x268)) == 0 || (*(s32*)(block + 0x268)) == 1) {
+                *(f32*)(block + 0x8c) -= lbl_80542604;
             } else {
-                *(f32*)(self + 0x84) += *(f32*)(self + 0x290);
-                *(f32*)(self + 0x8c) += *(f32*)(self + 0x290);
+                *(f32*)(block + 0x84) += (*(f32*)(block + 0x290));
+                *(f32*)(block + 0x8c) += (*(f32*)(block + 0x290));
             }
-            if ((u8)fn_801F2618(self, 0, 0) == 1) {
-                *(f32*)(self + 0x80) = x0;
-                *(f32*)(self + 0x84) = y0;
-                *(f32*)(self + 0x88) = x1;
-                *(f32*)(self + 0x8c) = y1;
+            if ((u8)Actor_ResolveTerrainCollision(block, 0, 0) == 1) {
+                *(f32*)(block + 0x80) = savedLeft;
+                *(f32*)(block + 0x84) = savedTop;
+                *(f32*)(block + 0x88) = savedRight;
+                *(f32*)(block + 0x8c) = savedBottom;
                 return 1;
             }
         }
-    } else if (*(s32*)(self + 0x258) >= 0x10 && *(s32*)(self + 0x258) <= 0x14) {
+    } else if ((*(s32*)(block + 0x258)) >= 0x10 && (*(s32*)(block + 0x258)) <= 0x14) {
         for (s32 i = 0; i < 2; i++) {
-            box->set(((JGeometry::TBox2f(*)[2])sShapeBoxPairs)[*(s32*)(self + 0x258) - 0x10][i]);
-            if (*(s32*)(self + 0x268) == 0 || *(s32*)(self + 0x268) == 1) {
-                *(f32*)(self + 0x8c) -= lbl_80542604;
+            box->set(((JGeometry::TBox2f(*)[2])sShapeBoxPairs)[(*(s32*)(block + 0x258)) - 0x10][i]);
+            if ((*(s32*)(block + 0x268)) == 0 || (*(s32*)(block + 0x268)) == 1) {
+                *(f32*)(block + 0x8c) -= lbl_80542604;
             } else {
-                *(f32*)(self + 0x84) += *(f32*)(self + 0x290);
-                *(f32*)(self + 0x8c) += *(f32*)(self + 0x290);
+                *(f32*)(block + 0x84) += (*(f32*)(block + 0x290));
+                *(f32*)(block + 0x8c) += (*(f32*)(block + 0x290));
             }
-            if ((u8)fn_801F2618(self, 0, 0) == 1) {
-                *(f32*)(self + 0x80) = x0;
-                *(f32*)(self + 0x84) = y0;
-                *(f32*)(self + 0x88) = x1;
-                *(f32*)(self + 0x8c) = y1;
+            if ((u8)Actor_ResolveTerrainCollision(block, 0, 0) == 1) {
+                *(f32*)(block + 0x80) = savedLeft;
+                *(f32*)(block + 0x84) = savedTop;
+                *(f32*)(block + 0x88) = savedRight;
+                *(f32*)(block + 0x8c) = savedBottom;
                 return 1;
             }
         }
     } else {
-        return fn_801F2618(self, 0, 0);
+        return Actor_ResolveTerrainCollision(block, 0, 0);
     }
-    *(f32*)(self + 0x80) = x0;
-    *(f32*)(self + 0x84) = y0;
-    *(f32*)(self + 0x88) = x1;
-    *(f32*)(self + 0x8c) = y1;
+    *(f32*)(block + 0x80) = savedLeft;
+    *(f32*)(block + 0x84) = savedTop;
+    *(f32*)(block + 0x88) = savedRight;
+    *(f32*)(block + 0x8c) = savedBottom;
     return 0;
 }
 
@@ -759,90 +763,93 @@ extern "C" s32 fn_80350530(u8* self) {
 
 extern const f32 lbl_80542614;
 extern const f32 lbl_80542620;
-extern u8 lbl_8053AD40;
-static f32 lbl_8050AED8[8];
+extern u8 sBlockSideOffsetsInit;
+static f32 sBlockSideOffsets[8];
 
-extern "C" s32 fn_803506E0(u8* self) {
+/* Finds which sides of the block (+x, -x, +y, -y, 32 units out) have a grounded player at them; a side
+   already touched gets a wider radius that grows with +0x260. Opposite sides cancel out. Stores and
+   returns the push direction: 0-3 for one side, 4-7 for two adjacent sides, -1 for none. */
+extern "C" s32 Block_GetPushDirFromPlayers(u8* self) {
     const f32* tbl;
-    s32 bit;
-    s32 j;
-    s32 flags;
-    s32 i;
-    s32 m;
+    s32 sideBit;
+    s32 side;
+    s32 prevSides;
+    s32 player;
+    s32 wasTouching;
     f32 x;
     f32 y;
-    f32 r2;
+    f32 radiusSq;
     f32 dx;
     f32 dy;
-    f32 dx2;
-    f32 dy2;
-    f32* p;
+    f32 dxSq;
+    f32 dySq;
+    f32* playerPos;
     s32 idx;
 
-    if (!*(s8*)&lbl_8053AD40) {
-        lbl_8050AED8[0] = 32.0f;
-        lbl_8050AED8[1] = 0.0f;
-        lbl_8050AED8[2] = -32.0f;
-        lbl_8050AED8[3] = 0.0f;
-        lbl_8050AED8[4] = 0.0f;
-        lbl_8050AED8[5] = 32.0f;
-        lbl_8050AED8[6] = 0.0f;
-        lbl_8050AED8[7] = -32.0f;
-        lbl_8053AD40 = 1;
+    if (!*(s8*)&sBlockSideOffsetsInit) {
+        sBlockSideOffsets[0] = 32.0f;
+        sBlockSideOffsets[1] = 0.0f;
+        sBlockSideOffsets[2] = -32.0f;
+        sBlockSideOffsets[3] = 0.0f;
+        sBlockSideOffsets[4] = 0.0f;
+        sBlockSideOffsets[5] = 32.0f;
+        sBlockSideOffsets[6] = 0.0f;
+        sBlockSideOffsets[7] = -32.0f;
+        sBlockSideOffsetsInit = 1;
     }
 
-    flags = *(s32*)(self + 0x270);
+    prevSides = *(s32*)(self + 0x270);
     *(s32*)(self + 0x270) = 0;
-    for (i = 0; i < 4; i++) {
-        if (IsPlayerLinked(i) == 1 && GetPlayerFormation(i) == 5) {
+    for (player = 0; player < 4; player++) {
+        if (IsPlayerLinked(player) == 1 && GetPlayerFormation(player) == 5) {
             continue;
         }
-        for (j = 0; j < 4; j++) {
-            bit = 1 << j;
-            x = lbl_8050AED8[j*2];
-            y = lbl_8050AED8[j*2+1];
+        for (side = 0; side < 4; side++) {
+            sideBit = 1 << side;
+            x = sBlockSideOffsets[side*2];
+            y = sBlockSideOffsets[side*2+1];
             x += *(f32*)(self + 0xc);
             y += *(f32*)(self + 0x10);
-            r2 = lbl_80542618;
-            m = flags & bit;
-            if (m != 0) {
-                r2 = lbl_8054261C + (f32)*(s32*)(self + 0x260);
-                r2 = r2 * r2;
+            radiusSq = lbl_80542618;
+            wasTouching = prevSides & sideBit;
+            if (wasTouching != 0) {
+                radiusSq = lbl_8054261C + (f32)*(s32*)(self + 0x260);
+                radiusSq = radiusSq * radiusSq;
             }
-            p = (f32*)GetPlayerPosition(i);
-            dx = x - p[0];
-            dy = y - p[1];
-            dx2 = dx * dx;
-            dy2 = dy * dy;
-            if (dx2 + dy2 < r2) {
-                if (0.0f == ((f32*)GetPlayerPosition(i))[2]) {
-                    if (m == 0) {
+            playerPos = (f32*)GetPlayerPosition(player);
+            dx = x - playerPos[0];
+            dy = y - playerPos[1];
+            dxSq = dx * dx;
+            dySq = dy * dy;
+            if (dxSq + dySq < radiusSq) {
+                if (0.0f == ((f32*)GetPlayerPosition(player))[2]) {
+                    if (wasTouching == 0) {
                         Actor_PlaySound(self, 0x30009, 0);
                     }
-                    *(s32*)(self + 0x270) |= bit;
+                    *(s32*)(self + 0x270) |= sideBit;
                 }
             }
         }
     }
 
-    flags = *(s32*)(self + 0x270);
-    if ((flags & 1) && ((flags >> 1) & 1)) flags &= 12;
-    if (((flags >> 2) & 1) && ((flags >> 3) & 1)) flags &= 3;
-    if (flags == 1) {
+    prevSides = *(s32*)(self + 0x270);
+    if ((prevSides & 1) && ((prevSides >> 1) & 1)) prevSides &= 12;
+    if (((prevSides >> 2) & 1) && ((prevSides >> 3) & 1)) prevSides &= 3;
+    if (prevSides == 1) {
         *(s32*)(self + 0x268) = 0;
-    } else if (flags == 2) {
+    } else if (prevSides == 2) {
         *(s32*)(self + 0x268) = 1;
-    } else if (flags == 4) {
+    } else if (prevSides == 4) {
         *(s32*)(self + 0x268) = 2;
-    } else if (flags == 8) {
+    } else if (prevSides == 8) {
         *(s32*)(self + 0x268) = 3;
-    } else if (flags == 5) {
+    } else if (prevSides == 5) {
         *(s32*)(self + 0x268) = 4;
-    } else if (flags == 6) {
+    } else if (prevSides == 6) {
         *(s32*)(self + 0x268) = 5;
-    } else if (flags == 9) {
+    } else if (prevSides == 9) {
         *(s32*)(self + 0x268) = 6;
-    } else if (flags == 10) {
+    } else if (prevSides == 10) {
         *(s32*)(self + 0x268) = 7;
     } else {
         *(s32*)(self + 0x268) = -1;
@@ -1162,7 +1169,7 @@ extern const f32 lbl_80542654;
 extern const f32 lbl_80542658;
 extern "C" s32 ActorPool_FindNextOfType(void* mgr, u32 code, s32 idx);
 extern "C" u8* ActorPool_GetByHandle(void* mgr, s32 idx);
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern "C" void fn_8035151C(u8* self) {
     s32 st;
     s32 i;
@@ -1281,7 +1288,7 @@ extern "C" void fn_8035151C(u8* self) {
             }
         }
         if(count>=4 || count==0) {
-            *(s32*)(self+0x258)=(s32)(lbl_80542650*((JMath::TRandom_fast_*)((u8*)lbl_8053AAF8+GAME_RNG_SEED))->get_ufloat_1())+6;
+            *(s32*)(self+0x258)=(s32)(lbl_80542650*((JMath::TRandom_fast_*)((u8*)gGameContext+GAME_RNG_SEED))->get_ufloat_1())+6;
         } else {
             s32* out=list;
             s32 j;
@@ -1289,7 +1296,7 @@ extern "C" void fn_8035151C(u8* self) {
             for(j=0;j<4;j++) {
                 if(flags[j]==1) { *out++=j; available++; }
             }
-            *(s32*)(self+0x258)=list[(s32)((f32)available*((JMath::TRandom_fast_*)((u8*)lbl_8053AAF8+GAME_RNG_SEED))->get_ufloat_1())]+6;
+            *(s32*)(self+0x258)=list[(s32)((f32)available*((JMath::TRandom_fast_*)((u8*)gGameContext+GAME_RNG_SEED))->get_ufloat_1())]+6;
         }
         *(s32*)(self+0x240)=*(s32*)(self+0x258);
         break;

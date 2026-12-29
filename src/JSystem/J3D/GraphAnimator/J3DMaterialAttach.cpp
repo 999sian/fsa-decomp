@@ -731,10 +731,11 @@ static inline J3DErrType ensureTexMtxAnimator(J3DMaterialTable* table, J3DAnmTex
 }
 
 #pragma opt_lifetimes on
-J3DErrType J3DMaterialTable::entryTexMtxAnimator(J3DAnmTextureSRTKey* anm)
+J3DErrType J3DMaterialTable::entryTexMtxAnimator(J3DAnmTextureSRTKey* animation)
 {
-	u16 count = anm->getUpdateMaterialNum();
-	J3DErrType result = ensureTexMtxAnimator(this, anm);
+	// Bind each texture transform to its material and copy the rotation center.
+	u16 materialCount = animation->getUpdateMaterialNum();
+	J3DErrType result = ensureTexMtxAnimator(this, animation);
 	if (result != JET_Success) {
 		return result;
 	}
@@ -743,32 +744,32 @@ J3DErrType J3DMaterialTable::entryTexMtxAnimator(J3DAnmTextureSRTKey* anm)
 		return JET_LockedModelData;
 	}
 
-	for (u16 i = 0; i < count; i++) {
-		u16 matID = anm->getUpdateMaterialID(i);
+	for (u16 i = 0; i < materialCount; i++) {
+		u16 matID = animation->getUpdateMaterialID(i);
 		if (matID != 0xffff) {
-			J3DMaterial* mat       = getMaterialNodePointer(matID);
-			J3DMaterialAnm* matanm = mat->getMaterialAnm();
-			u8 texmtxid            = anm->getUpdateTexMtxID(i);
+			J3DMaterial* material = getMaterialNodePointer(matID);
+			J3DMaterialAnm* materialAnm = material->getMaterialAnm();
+			u8 texMtxID = animation->getUpdateTexMtxID(i);
 
-			if (!matanm) {
+			if (!materialAnm) {
 				result = JET_NoMatAnm;
 				continue;
 			}
 
-			if (texmtxid != 255) {
-				if (mat->mTexGenBlock->getTexCoord(texmtxid)) {
-					mat->mTexGenBlock->getTexCoord(texmtxid)->setTexGenMtx(texmtxid * 3 + GX_TEXMTX0);
+			if (texMtxID != 255) {
+				if (material->mTexGenBlock->getTexCoord(texMtxID)) {
+					material->mTexGenBlock->getTexCoord(texMtxID)->setTexGenMtx(texMtxID * 3 + GX_TEXMTX0);
 				}
-				J3DTexMtx* mtx      = mat->mTexGenBlock->getTexMtx(texmtxid);
-				J3DTexMtxInfo& info = mtx->getTexMtxInfo();
-				setTexMtxCalcType(info, anm->getTexMtxCalcType());
-				info.mCenter.x = anm->_40[i].x;
-				info.mCenter.y = anm->_40[i].y;
-				info.mCenter.z = anm->_40[i].z;
+				J3DTexMtx* texMtx = material->mTexGenBlock->getTexMtx(texMtxID);
+				J3DTexMtxInfo& info = texMtx->getTexMtxInfo();
+				setTexMtxCalcType(info, animation->getTexMtxCalcType());
+				info.mCenter.x = animation->mSrtCenter[i].x;
+				info.mCenter.y = animation->mSrtCenter[i].y;
+				info.mCenter.z = animation->mSrtCenter[i].z;
 
-				J3DTexMtxAnm newanm(anm, i, 1);
+				J3DTexMtxAnm texMtxAnm(animation, i, 1);
 
-				matanm->setTexMtxAnm(texmtxid, &newanm);
+				materialAnm->setTexMtxAnm(texMtxID, &texMtxAnm);
 			}
 		}
 	}

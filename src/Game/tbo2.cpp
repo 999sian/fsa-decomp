@@ -48,9 +48,9 @@ extern const f32 lbl_805414D0;
 extern const f32 lbl_805414D4;
 extern const f32 lbl_805414D8;
 extern const char lbl_8046F928[];
-extern char* lbl_8053AAF8;
-extern char* lbl_8053AB10;
-extern "C" void fn_802F86CC(void* map, Tbo2Vec* pos, void* res, f32 a, f32 b, s32 id, s32 c);
+extern char* gGameContext;
+extern char* gGraphicsMgr;
+extern "C" void Map_DrawSpriteFrame(void* map, Tbo2Vec* pos, void* res, f32 a, f32 b, s32 id, s32 c);
 extern "C" void Actor_SyncSpriteToGba(u32 callerID, u32 ownerID, Tbo2Vec* pos, s32 effectRef, s32 flag,
                             s32 mode, s32 targetPlayerIdx, s32 kind, s32 stackArg9, s32 stackArg10);
 
@@ -58,8 +58,8 @@ extern "C" void Actor_SyncSpriteToGba(u32 callerID, u32 ownerID, Tbo2Vec* pos, s
 extern "C" void fn_802F4420(Tbo2Actor* p) {
     Tbo2Vec a(p->mPosX, p->mPosY - lbl_805414D0, lbl_805414D4);
     if (p->mRoomId < 8) {
-        void* res = (*(Tbo2ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->get(0x534f4220, lbl_8046F928);
-        fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &a, res, lbl_805414D8, lbl_805414D8, 0x21, 0);
+        void* res = (*(Tbo2ResMgr**)(gGameContext + GAME_UI_ARCHIVE))->get(0x534f4220, lbl_8046F928);
+        Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), &a, res, lbl_805414D8, lbl_805414D8, 0x21, 0);
     }
     Tbo2Vec b(p->mPosX, p->mPosY - lbl_805414D0, lbl_805414D4);
     Actor_SyncSpriteToGba(p->mRoomHandle, p->mRoomId, &b, 0x21, 0, 2, -1, 0, 0, 0);
@@ -67,7 +67,7 @@ extern "C" void fn_802F4420(Tbo2Actor* p) {
 
 extern const f32 lbl_805414DC;
 extern const f32 lbl_805414E0;
-extern "C" void fn_80239914(Tbo2Box* box, u32 room, u32 id);
+extern "C" void Players_RegisterArea(Tbo2Box* box, u32 room, u32 id);
 extern "C" u8* fn_8020D58C();
 extern "C" void fn_8020D7D0(void* slot, u32 id);
 
@@ -84,7 +84,7 @@ extern "C" void fn_802F4510(Tbo2Actor* p) {
     box.min.y += y;
     box.max.x += x;
     box.max.y += y;
-    fn_80239914(&box, p->mRoomId, p->mRoomHandle);
+    Players_RegisterArea(&box, p->mRoomId, p->mRoomHandle);
     u32 id = p->mRoomHandle;
     u8* mgr = fn_8020D58C();
     fn_8020D7D0(mgr + 4 + mgr[0] * 0x784, id);

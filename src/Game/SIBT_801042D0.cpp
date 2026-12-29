@@ -8,13 +8,13 @@ extern f32 lbl_80463E74[];
 extern const f64 lbl_8053C200;
 
 extern void* lbl_8049CB04[];
-extern "C" void* lbl_8053AAF8;
+extern "C" void* gGameContext;
 extern "C" void* GetAreaManager(void);
 extern "C" void fn_80138B7C(void* mgr);
 extern "C" void __dt__5ActorFv(Actor* self, s32 flag);
 extern "C" void Actor_FindNearestPlayer(void* this_, void* room, s16* a, s32* dir, f32* dist, s32* player, s32 b, s32 c);
 extern "C" void* GetPlayerPosition(s32 i);
-extern "C" void fn_80239914(void* box, u32 room, u32 id);
+extern "C" void Players_RegisterArea(void* box, u32 room, u32 id);
 extern "C" void Sound_StartBgm(void* a, u32 b, s32 c, s32 d);
 extern "C" void AreaManager_ShakeRoom(void* mgr, u32 room, s32 b, f32 x, f32 y);
 extern "C" void fn_80134DE4(void* a, s32 b, s32 c);
@@ -30,7 +30,7 @@ extern const f32 lbl_8053C21C;
 extern const f32 lbl_8053C220;
 extern const f32 lbl_8053C224;
 extern "C" void Actor_DrawTexture(Actor* this_, void* res, u8* idx, s32 n, f32 a, f32 b, f32 c);
-extern "C" void* fn_804032E8(u32 type, const char* name);
+extern "C" void* Archive10_GetResource(u32 type, const char* name);
 extern const char* lbl_8049CA98[];
 
 #pragma pool_strings off
@@ -95,20 +95,20 @@ extern "C" void Sibt_Draw(Actor* this_) {
     rec.b1d = -1;
     rec.b24 = 1;
     rec.b21 = 1;
-    void* tex = fn_804032E8('TIMG', sBaseTextures[actor->mStyle]);
+    void* tex = Archive10_GetResource('TIMG', sBaseTextures[actor->mStyle]);
     Actor_DrawTexture(actor, tex, rec.ids, -1, lbl_8053C1F8, lbl_8053C1F8, lbl_8053C1F8);
     if (actor->mMode != 1) {
         actor->field_0C.y += lbl_8053C1FC * (f32)(lbl_8049C3B8[0] + sDoorOffsetY[actor->mStyle]) + actor->mDoorOffsetY;
         if (actor->mDoorOffsetY < lbl_8053C200) rec.b1d = 1;
         else rec.b1d = 0;
-        tex = fn_804032E8('TIMG', sDoorTextures[actor->mStyle]);
+        tex = Archive10_GetResource('TIMG', sDoorTextures[actor->mStyle]);
         Actor_DrawTexture(actor, tex, rec.ids, -1, lbl_8053C1F8, lbl_8053C1F8, lbl_8053C1F8);
         actor->field_0C.y = pos.y;
     }
     if (actor->mStyle == 5 && actor->mMode == 0) rec.b1d = 0;
     else rec.b1d = 2;
     actor->field_0C.y += lbl_8053C1FC * ((f32)lbl_8049C3B8[1] + sTopOffsetY[actor->mStyle]);
-    tex = fn_804032E8('TIMG', sTopTextures[actor->mStyle]);
+    tex = Archive10_GetResource('TIMG', sTopTextures[actor->mStyle]);
     Actor_DrawTexture(actor, tex, rec.ids, -1, lbl_8053C1F8, lbl_8053C1F8, lbl_8053C1F8);
     actor->field_0C.y = pos.y;
 }
@@ -149,7 +149,7 @@ extern "C" void Sibt_Update(Actor* this_) {
                 actor->mDoorState = 2;
             }
             AreaManager_ShakeRoom(GetAreaManager(), *(u32*)((u8*)this_ + 4), 0, 1.0f, 0.0f);
-            fn_80134DE4(lbl_8053AAF8, 1, 0);
+            fn_80134DE4(gGameContext, 1, 0);
         } else {
             actor->mDoorOffsetY = -40.0f;
             actor->mSolid = 0;
@@ -168,7 +168,7 @@ extern "C" void Sibt_Update(Actor* this_) {
         box[0] = left;
         box[2] = right;
         box[3] = 32.0f + y;
-        fn_80239914(box, *(u32*)((u8*)this_ + 4), *(u32*)((u8*)this_ + 0x198));
+        Players_RegisterArea(box, *(u32*)((u8*)this_ + 4), *(u32*)((u8*)this_ + 0x198));
     }
     if (actor->mBgmRequest != 0) {
         if (actor->mBgmRequest == 1) {
@@ -184,11 +184,11 @@ extern "C" Actor* fn_80104894(Actor* p, s16 n) {
     if (p != NULL) {
         *(void**)p = lbl_8049CB04;
         if (*(s32*)((u8*)p + 0x234) == 2) {
-            s32 kind = *(s32*)((u8*)lbl_8053AAF8 + 0x4c);
+            s32 kind = *(s32*)((u8*)gGameContext + 0x4c);
             if (kind != 9 && kind != 0xb) {
                 u8* mgr = (u8*)GetAreaManager();
                 *(s32*)(mgr + 0x1328c) = 0;
-                fn_80138B7C(lbl_8053AAF8);
+                fn_80138B7C(gGameContext);
             }
         }
         __dt__5ActorFv(p, 0);

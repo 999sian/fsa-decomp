@@ -37,7 +37,7 @@ struct AreaMapColumn {
 };
 
 extern "C" {
-extern char* lbl_8053AAF8;
+extern char* gGameContext;
 extern void* gSoundMgr;
 extern void* lbl_8053AC98;
 extern const f32 lbl_805405A8;
@@ -102,10 +102,10 @@ bool fn_80303750(s32);
 bool fn_80301CD0(char*);
 void fn_8030BD3C(void*, s32);
 void fn_803037D4(s32, s32);
-void fn_8045815C(void*, s32);
+void FsaAudio_SetMusicEffect(void*, s32);
 void fn_8029E508(void*, void*, s32, s32);
-extern "C" void fn_8030C210(void* cam, JGeometry::TVec3<f32>* pos);
-extern u8* lbl_8053AB10;
+extern "C" void Camera_AddFocusPoint(void* cam, JGeometry::TVec3<f32>* pos);
+extern u8* gGraphicsMgr;
 extern f32 lbl_80540640;
 s32 fn_80241544(char*);
 
@@ -226,11 +226,11 @@ inline void fn_80290E90_inline(char* p) {
         ResetPlayerFade(S32(p, 0x4));
     }
     U8(p, 0x400) = 0;
-    if (U8(lbl_8053AAF8, 0x7e) == 0 && (u8)fn_80240670(p) == 0) {
+    if (U8(gGameContext, 0x7e) == 0 && (u8)fn_80240670(p) == 0) {
         if (S32(p, 0xce4) < 8) {
-            fn_8045815C(gSoundMgr, 0);
+            FsaAudio_SetMusicEffect(gSoundMgr, 0);
         } else if (S32(p, 0xce4) == 8) {
-            fn_8045815C(gSoundMgr, 1);
+            FsaAudio_SetMusicEffect(gSoundMgr, 1);
         }
     }
 }
@@ -625,11 +625,11 @@ void fn_80290E90(char* p) {
         ResetPlayerFade(S32(p, 0x4));
     }
     U8(p, 0x400) = 0;
-    if (U8(lbl_8053AAF8, 0x7e) == 0 && (u8)fn_80240670(p) == 0) {
+    if (U8(gGameContext, 0x7e) == 0 && (u8)fn_80240670(p) == 0) {
         if (S32(p, 0xce4) < 8) {
-            fn_8045815C(gSoundMgr, 0);
+            FsaAudio_SetMusicEffect(gSoundMgr, 0);
         } else if (S32(p, 0xce4) == 8) {
-            fn_8045815C(gSoundMgr, 1);
+            FsaAudio_SetMusicEffect(gSoundMgr, 1);
         }
     }
 }
@@ -844,67 +844,69 @@ void fn_8029185C(char* p) {
 }
 
 #pragma opt_propagation off
-void fn_80291910(char* p) {
-    if (U8(p, 0x3fc) < 0x3c) {
-        U8(p, 0x3fc)++;
+// Wait 60 frames, then spin through the air until landing selects the next state.
+void Player_UpdateDelayedAirborneSpin(char* player) {
+    // Wait for the warp, then turn every four frames until the player lands.
+    if (U8(player, WARP_FRAMES) < WARP_SPIN_START_FRAME) {
+        U8(player, WARP_FRAMES)++;
     }
-    if (S32(p, 0xce4) != S32(p, 0xce0) && !(u8)fn_80240670(p) && fn_80303750(S32(p, 0x4))) {
+    if (S32(player, WARP_DESTINATION_ROOM) != S32(player, WARP_SOURCE_ROOM) && !(u8)fn_80240670(player) && fn_80303750(S32(player, WARP_PLAYER_INDEX))) {
         return;
     }
-    if (U8(p, 0x3fc) < 0x3c) {
+    if (U8(player, WARP_FRAMES) < WARP_SPIN_START_FRAME) {
         return;
     }
-    if (U8(p, 0x3fc) == 0x3c) {
-        if (S32(p, 0xce0) == 8) {
-            JGeometry::TVec3<f32> position;
-            position.x = F32(p, 0x8);
-            position.y = F32(p, 0xc);
-            position.z = F32(p, 0x10);
-            position.y += 32.0f;
-            position.z += 16.0f;
-            SpawnParticleEffect(S32(p, 0x3b4), &position, 0x17d, 1, 0, 0, NULL, 1, 1.0f);
-            PlayPlayerSound(p, 0x20020);
+    if (U8(player, WARP_FRAMES) == WARP_SPIN_START_FRAME) {
+        if (S32(player, WARP_SOURCE_ROOM) == CARRY_FIRST_GBA_ROOM) {
+            JGeometry::TVec3<f32> effectPos;
+            effectPos.x = F32(player, WARP_POSITION_X);
+            effectPos.y = F32(player, WARP_POSITION_Y);
+            effectPos.z = F32(player, WARP_POSITION_Z);
+            effectPos.y += 32.0f;
+            effectPos.z += 16.0f;
+            SpawnParticleEffect(S32(player, WARP_ROOM), &effectPos, WARP_SPIN_EFFECT, 1, 0, 0, NULL, 1, 1.0f);
+            PlayPlayerSound(player, WARP_SPIN_EFFECT_SOUND);
         }
-        PlayPlayerSound(p, 0x2002f);
-        PlayPlayerSound(p, 0x20021);
-        fn_80241454(p, 1);
+        PlayPlayerSound(player, WARP_SPIN_SOUND_A);
+        PlayPlayerSound(player, WARP_SPIN_SOUND_B);
+        fn_80241454(player, 1);
     }
-    VEC(p, 0x8) += VEC(p, 0x344);
-    F32(p, 0x34c) -= 0.25f;
-    if (F32(p, 0x34c) < -4.0f) {
-        F32(p, 0x34c) = -4.0f;
+    VEC(player, WARP_POSITION) += VEC(player, WARP_VELOCITY);
+    F32(player, WARP_VELOCITY_Z) -= 0.25f;
+    if (F32(player, WARP_VELOCITY_Z) < -4.0f) {
+        F32(player, WARP_VELOCITY_Z) = -4.0f;
     }
-    if (F32(p, 0x34c) < 0.0f && F32(p, 0x10) <= 0.0f) {
-        F32(p, 0x10) = 0.0f;
-        U8(p, 0x124d) = 0;
-        bool result;
-        if (fn_8024189C(p) <= 0) {
-            result = Player_RequestState(p, 0x33);
-        } else if (U8(p, 0xcf0) == 1) {
-            result = Player_RequestState(p, 0x3e);
+    if (F32(player, WARP_VELOCITY_Z) < 0.0f && F32(player, WARP_POSITION_Z) <= 0.0f) {
+        F32(player, WARP_POSITION_Z) = 0.0f;
+        U8(player, WARP_STATE_LOCKED) = 0;
+        bool stateAccepted;
+        if (fn_8024189C(player) <= 0) {
+            stateAccepted = Player_RequestState(player, 0x33);
+        } else if (U8(player, WARP_LAND_IN_STATE_3E) == 1) {
+            stateAccepted = Player_RequestState(player, 0x3e);
         } else {
-            result = Player_RequestState(p, 0);
+            stateAccepted = Player_RequestState(player, PLAYER_STATE_NORMAL);
         }
-        if ((u8)result == 1) {
-            S32(p, 0x3dc) = 2;
-            S32(p, 0x3e8) = 2;
+        if ((u8)stateAccepted == 1) {
+            S32(player, WARP_FACING) = PLAYER_FACING_DOWN;
+            S32(player, WARP_DIRECTION) = PLAYER_DIR_DOWN;
         }
         return;
     }
-    U8(p, 0x3fc)++;
-    s32 state = (U8(p, 0x3fc) >> 2) & 3;
-    if (state == 0) {
-        S32(p, 0x3dc) = 2;
-        S32(p, 0x3e8) = 2;
-    } else if (state == 1) {
-        S32(p, 0x3dc) = 1;
-        S32(p, 0x3e8) = 1;
-    } else if (state == 2) {
-        S32(p, 0x3dc) = 3;
-        S32(p, 0x3e8) = 3;
+    U8(player, WARP_FRAMES)++;
+    s32 spinPhase = (U8(player, WARP_FRAMES) >> 2) & 3;
+    if (spinPhase == 0) {
+        S32(player, WARP_FACING) = PLAYER_FACING_DOWN;
+        S32(player, WARP_DIRECTION) = PLAYER_DIR_DOWN;
+    } else if (spinPhase == 1) {
+        S32(player, WARP_FACING) = PLAYER_FACING_LEFT;
+        S32(player, WARP_DIRECTION) = PLAYER_DIR_LEFT;
+    } else if (spinPhase == 2) {
+        S32(player, WARP_FACING) = PLAYER_FACING_UP;
+        S32(player, WARP_DIRECTION) = PLAYER_DIR_UP;
     } else {
-        S32(p, 0x3dc) = 0;
-        S32(p, 0x3e8) = 0;
+        S32(player, WARP_FACING) = PLAYER_FACING_RIGHT;
+        S32(player, WARP_DIRECTION) = PLAYER_DIR_RIGHT;
     }
 }
 #pragma opt_propagation reset
@@ -1285,7 +1287,7 @@ void fn_802929FC(char* player) {
     if (S32(player, WARP_ROOM) < WARP_TV_ROOM_COUNT) {
         JGeometry::TVec3<f32> focus = VEC(player, WARP_POSITION);
         focus.y -= lbl_80540640;
-        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), &focus);
+        Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), &focus);
     }
     if (U8(player, WARP_FRAMES) == WARP_DEPART_VANISH_FRAME) {
         if (S32(player, WARP_KIND) != WARP_KIND_NO_EFFECT_1E && S32(player, WARP_KIND) != WARP_KIND_NO_EFFECT_1F) {
@@ -1362,7 +1364,7 @@ extern "C" void fn_80292ECC(char* player) {
     if (S32(player, WARP_ROOM) < WARP_TV_ROOM_COUNT) {
         JGeometry::TVec3<f32> focus = VEC(player, WARP_POSITION);
         focus.y -= lbl_80540640;
-        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), &focus);
+        Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), &focus);
     }
     if (U8(player, WARP_FRAMES) < WARP_ARRIVE_EFFECT_FRAME) U8(player, WARP_FRAMES)++;
     if ((S32(player, WARP_DESTINATION_ROOM) == S32(player, WARP_SOURCE_ROOM) || (u8)fn_80240670(player) || !fn_80303750(S32(player, WARP_PLAYER_INDEX))) &&
@@ -1441,14 +1443,14 @@ void fn_802932BC(char* p) {
     }
 }
 
-extern "C" void fn_8030C210(void* cam, JGeometry::TVec3<f32>* pos);
-extern u8* lbl_8053AB10;
+extern "C" void Camera_AddFocusPoint(void* cam, JGeometry::TVec3<f32>* pos);
+extern u8* gGraphicsMgr;
 extern f32 lbl_80540640;
 void fn_80293398(char* p) {
     if (S32(p, 0x3b4) < 8) {
         JGeometry::TVec3<f32> pos = VEC(p, 0x8);
         pos.y -= lbl_80540640;
-        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), &pos);
+        Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), &pos);
     }
     U8(p, 0x3fc)++;
     if (U8(p, 0x3fc) >= 0x3c || S32(p, 0xcf4) == 0x1f) {
@@ -1502,7 +1504,7 @@ extern "C" void fn_802935A4(char* self)
 	if (*(s32*)(self + 0x3b4) < 8) {
 		JGeometry::TVec3<f32> vec = VEC(self, 0x8);
 		vec.y -= lbl_80540640;
-		fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), &vec);
+		Camera_AddFocusPoint(*(void**)((char*)gGraphicsMgr + 0x24), &vec);
 	}
 	if (*(u8*)(self + 0x3fc) < 0x3c) {
 		*(u8*)(self + 0x3fc) += 1;

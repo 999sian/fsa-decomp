@@ -27,7 +27,7 @@ extern "C" void* GetActorPool(void);
 extern "C" void* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void*, s32);
 extern "C" void fn_802A3884(void*, void*, s32, u32, u16);
-extern void* lbl_8053AB10;
+extern void* gGraphicsMgr;
 extern const u32 lbl_8046C828[];
 
 
@@ -70,9 +70,9 @@ extern "C" void fn_802A6BC0(void) {}
 
 #include "JSystem/JGeometry/Box.h"
 extern "C" s32 fn_801F8108(void* p, u32 id, s32 n, f32 range = 32.0f);
-extern "C" s32 fn_8023AF14(void* box, u32 room, s32 flag, f32 offset = 0.0f);
+extern "C" s32 FindPlayerInBox(void* box, u32 room, s32 flag, f32 offset = 0.0f);
 extern "C" void* GetPlayerPosition(s32);
-extern "C" u8 fn_8023513C(s32);
+extern "C" u8 Player_IsInState39ByIndex(s32);
 extern "C" u8 fn_802353AC(s32);
 extern "C" u8 fn_80233DA4(s32);
 extern "C" u8 fn_80235004(s32);
@@ -82,7 +82,7 @@ extern "C" void Actor_PlaySound(void*, u32, void*);
 extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" void fn_802302C4(s32, s32, s32);
 extern "C" u8 fn_80230188(s32);
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern const u32 lbl_8046C838[];
 extern const f32 lbl_805407F0;
 extern const f32 lbl_805407F4;
@@ -108,7 +108,7 @@ extern "C" void fn_802A6BC4(Tu2A6A4CActor* self) {
     box.f.x = *(f32*)(p + 0x68); box.f.y = *(f32*)(p + 0x6c);
     box.addPos(x, y);
     if (fn_801F8108(p, 'TBO2', -1, lbl_805407F0) >= 0) return;
-    player = fn_8023AF14(&box, *(s32*)(p + 4), 1, lbl_805407F4);
+    player = FindPlayerInBox(&box, *(s32*)(p + 4), 1, lbl_805407F4);
     kind = 0;
     actor = -1;
     if (self->field_234 != 7) {
@@ -135,22 +135,22 @@ extern "C" void fn_802A6BC4(Tu2A6A4CActor* self) {
     case 1:
         if ((u8)self->v11()) {
             self->field_244 = fn_80226AE0(p + 0xc, *(s32*)(p + 4));
-self->field_258 = MapData_GetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(p + 4), self->field_244) & 0x3ff;
+self->field_258 = MapData_GetTile(*(void**)((u8*)gGraphicsMgr + 0x20), *(s32*)(p + 4), self->field_244) & 0x3ff;
             self->v19(player); *(u8*)(p + 0x11c) = 0; break;
         }
         self->field_244 = fn_80226AE0(p + 0xc, *(s32*)(p + 4));
-self->field_258 = MapData_GetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(p + 4), self->field_244) & 0x3ff;
+self->field_258 = MapData_GetTile(*(void**)((u8*)gGraphicsMgr + 0x20), *(s32*)(p + 4), self->field_244) & 0x3ff;
         if (self->field_258 == 0x12 || self->field_258 == 0x50 || self->field_258 == 0x14 ||
             self->field_258 == 0x52 || self->field_258 == 0x15a || self->field_258 == 0x41) self->field_230 = 2;
         break;
     case 2:
         if (player >= 0) {
             if (self->field_234 != 4 && self->field_234 != 7) {
-            if (fn_8023513C(player) == 1 || fn_802353AC(player) == 1 ||
+            if (Player_IsInState39ByIndex(player) == 1 || fn_802353AC(player) == 1 ||
                 fn_80233DA4(player) == 1 || fn_80235004(player) == 1) break;
             kind = self->v13();
             if (!isRoomSwitchSet(GetAreaManager(), kind)) {
-                if (((u8*)lbl_8053AAF8)[0x7e] == 1) {
+                if (((u8*)gGameContext)[0x7e] == 1) {
                     found = false;
                     kind = *(s32*)((u8*)GetActorPool() + 0x1008);
                     i = 0;
@@ -273,13 +273,13 @@ extern "C" void TileSwitch_ResolveTile(Tu2A6A4CActor* self) {
     }
     if ((u8)self->v11()) {
         self->field_244 = fn_80226AE0(&self->mPos, self->mRoom);
-        self->field_258 = MapData_GetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), self->mRoom, self->field_244) & 0x3ff;
+        self->field_258 = MapData_GetTile(*(void**)((u8*)gGraphicsMgr + 0x20), self->mRoom, self->field_244) & 0x3ff;
         self->v19(-1);
         self->field_11C = 0;
         return;
     }
     self->field_244 = fn_80226AE0(&self->mPos, self->mRoom);
-    self->field_258 = MapData_GetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), self->mRoom, self->field_244) & 0x3ff;
+    self->field_258 = MapData_GetTile(*(void**)((u8*)gGraphicsMgr + 0x20), self->mRoom, self->field_244) & 0x3ff;
     if (self->field_258 != 0x12 && self->field_258 != 0x50 &&
         self->field_258 != 0x52 && self->field_258 != 0x41 &&
         self->field_258 != 0x43 && self->field_258 != 0x68 &&

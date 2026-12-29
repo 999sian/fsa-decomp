@@ -71,6 +71,11 @@ private:
     static void unlock() { OSUnlockMutex(&mMutex); }
 };
 
+enum JKRAramDirection {
+    JKR_MAIN_TO_ARAM = 0,
+    JKR_ARAM_TO_MAIN = 1
+};
+
 inline BOOL JKRAramPcs(int direction, u32 source, u32 destination, u32 length,
                        JKRAramBlock *block)
 {

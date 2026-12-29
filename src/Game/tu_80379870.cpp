@@ -90,8 +90,8 @@ extern "C" u8 fn_803798D0(void* this_) {
 }
 
 extern "C" u8 fn_803798D0(void* this_);
-extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
-extern "C" void fn_80239914(f32* rect, s32 a, void* b);
+extern "C" u8 Actor_ResolveTerrainCollision(void* this_, s32 a, s32 b);
+extern "C" void Players_RegisterArea(f32* rect, s32 a, void* b);
 extern f32 lbl_80475340[];
 struct Quad {
     f32 v[4];
@@ -113,7 +113,7 @@ extern "C" void fn_80379A90(Actor* this_) {
             Vec saved;
             JGeometry::setTVec3f((f32*)&this_->field_0C, (f32*)&saved);
             ok = 0;
-            if (fn_801F2618(this_, 0, 0)) {
+            if (Actor_ResolveTerrainCollision(this_, 0, 0)) {
                 ok = 1;
             }
             JGeometry::setTVec3f((f32*)&saved, (f32*)&this_->field_0C);
@@ -127,7 +127,7 @@ extern "C" void fn_80379A90(Actor* this_) {
         const JGeometry::TBox2<f32>* table = (const JGeometry::TBox2<f32>*)lbl_80475340;
         rect.set(table[idx]);
         rect.addPos(*(JGeometry::TVec2<f32>*)&this_->field_0C);
-        fn_80239914((f32*)&rect, *(s32*)((u8*)this_ + 0x4), *(void**)((u8*)this_ + 0x198));
+        Players_RegisterArea((f32*)&rect, *(s32*)((u8*)this_ + 0x4), *(void**)((u8*)this_ + 0x198));
     }
 }
 #pragma opt_propagation reset

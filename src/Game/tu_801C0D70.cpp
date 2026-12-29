@@ -16,7 +16,7 @@ extern "C" void fn_802D7440(void* p, s32 v);
 extern "C" void fn_802D6BC8(void* p, s32 v);
 extern "C" void fn_80138B7C(void* p);
 extern "C" void fn_8022ADCC(void);
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern "C" void fn_8021C468(void* obj);
 
 extern "C" void* fn_801C0D70(void) {
@@ -58,11 +58,12 @@ struct ActorGroup {
 	/* 0x10 */ s32 ids[16];
 	/* 0x50 */ s32 target;
 
-	void* get(s32 i) { return ActorPool_GetByHandle(GetActorPool(), ids[i]); }
+	void* get(s32 i) const { return ActorPool_GetByHandle(GetActorPool(), ids[i]); }
 
-	u16 countFlagged() {
-		s32 n = 0;
-		for (s32 i = 0; i < count; i++) {
+	u16 countFlagged() const {
+		int i;
+		u32 n = 0;
+		for (i = 0; i < count; i++) {
 			void* obj = get(i);
 			if (obj != 0 && (*(u32*)((char*)obj + 0x230) & 0x8000)) {
 				n++;
@@ -71,31 +72,39 @@ struct ActorGroup {
 		return n;
 	}
 
-	bool isDone() { return (u32)countFlagged() >= (u32)goal; }
+	void activate() {
+		for (int i = 0; i < count; i++) {
+			void* obj = get(i);
+			if (obj != 0) {
+				*(s32*)((char*)obj + 0x568) = 1;
+			}
+		}
+	}
+
+	void finish(bool done) {
+		for (int i = 0; i < count; i++) {
+			void* obj = get(i);
+			if (obj != 0) {
+				if (flags & 0x8) {
+					fn_801C27A8(obj);
+				}
+				if ((flags & 0x10) && done) {
+					fn_801C272C(obj);
+				}
+				if (flags & 0x20) {
+					fn_801C26FC(obj);
+				}
+			}
+		}
+		flags &= ~0x28;
+		if (done) {
+			flags &= ~0x10;
+		}
+	}
 };
 
 extern "C" void fn_801C0DCC(u16* this_) {
-	struct Group {
-		u16 flags;
-		u16 goal;
-		u16 x4[4];
-		s32 count;
-		s32 ids[16];
-		s32 target;
-		void* get(s32 i) { return ActorPool_GetByHandle(GetActorPool(), ids[i]); }
-		u16 countFlagged() {
-			u16 n = 0;
-			for (s32 i = 0; i < count; i++) {
-				void* obj = get(i);
-				if (obj != 0 && (*(u32*)((char*)obj + 0x230) & 0x8000)) {
-					n++;
-				}
-			}
-			return n;
-		}
-		bool isDone() { return (u32)countFlagged() >= (u32)goal; }
-	};
-	Group* self = (Group*)this_;
+	ActorGroup* self = (ActorGroup*)this_;
 	if (self->flags & 0x100) {
 		if (fn_801186B0(GetDemoState(), 0xf)) {
 			s32 idx = self->target;
@@ -106,12 +115,7 @@ extern "C" void fn_801C0DCC(u16* this_) {
 				}
 			}
 			fn_801F7AB8(GetActorPool(), 0x48424d42, -1);
-			for (s32 i = 0; i < self->count; i++) {
-				void* obj = self->get(i);
-				if (obj != 0) {
-					*(s32*)((char*)obj + 0x568) = 1;
-				}
-			}
+			self->activate();
 			self->flags &= ~0x40;
 			self->flags |= 0x400;
 			self->flags &= ~0x100;
@@ -124,25 +128,8 @@ extern "C" void fn_801C0DCC(u16* this_) {
 		}
 	}
 	if (self->flags & 0x38) {
-		u32 done = self->isDone();
-		for (s32 i = 0; i < self->count; i++) {
-			void* obj = self->get(i);
-			if (obj != 0) {
-				if (self->flags & 0x8) {
-					fn_801C27A8(obj);
-				}
-				if ((self->flags & 0x10) && done) {
-					fn_801C272C(obj);
-				}
-				if (self->flags & 0x20) {
-					fn_801C26FC(obj);
-				}
-			}
-		}
-		self->flags &= ~0x28;
-		if (done) {
-			self->flags &= ~0x10;
-		}
+		u32 n = self->countFlagged();
+		self->finish(n >= self->goal);
 	}
 }
 extern int __float_epsilon[];
@@ -276,7 +263,7 @@ extern "C" void fn_801C1374(u16* this_, u8 param_2) {
             this_[0] |= 0x200;
         }
         fn_802D7440(GetAreaManager(), 1);
-        fn_80138B7C(lbl_8053AAF8);
+        fn_80138B7C(gGameContext);
         fn_802D6BC8(GetAreaManager(), 0);
         if (!(u8)(((u32)*(s32*)((char*)this_ + 0x50) >> 31) ^ 1)) {
             fn_8022ADCC();
@@ -314,7 +301,7 @@ extern "C" void fn_802D7440(void* p, s32 v);
 extern "C" void fn_802D6BC8(void* p, s32 v);
 extern "C" void fn_80138B7C(void* p);
 extern "C" void fn_8022ADCC(void);
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern "C" u16 fn_801C14A8(char* this_, void* param_2) {
     void** arr = (void**)(this_ + 0x10);
     arr[*(s32*)(this_ + 0xc)] = param_2;

@@ -118,13 +118,13 @@ extern "C" void fn_801200F8(void)
 class GateRegistry;
 extern "C" GateRegistry* fn_80131F0C(void);
 extern "C" u8* fn_80131E30(GateRegistry*, s32);
-extern "C" void fn_801D2608(void*, void*, s32);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void*, void*, s32);
 extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
 extern "C" void fn_801D1F14(void*, f32);
 extern u8 lbl_8049DF40[];
 extern f32 lbl_8053C964;
 extern "C" void fn_80120118(EZZR* p) {
-    fn_801D2608(p->field_230, lbl_8049DF40, 14);
+    AnmSeqCtrl_SetSequenceTable(p->field_230, lbl_8049DF40, 14);
     AnmSeqCtrl_SetSeq(p->field_230, 7, 2, 0);
     fn_801D1F14(p->field_230, lbl_8053C964);
 }
@@ -136,11 +136,11 @@ extern "C" void fn_80121D68(void*);
 extern "C" s32 fn_8012285C(void*);
 extern "C" s32 Player_GetFacingByIndex(s32);
 extern "C" void* GetActorPool(void);
-extern "C" s32 fn_801F7A08(void*, u32);
+extern "C" s32 ActorPool_FindFirstOfType(void*, u32);
 extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" s32 ActorPool_FindNextOfType(void*, u32, s32);
 extern "C" u8* GetAreaManager(void);
-extern "C" void fn_802D8050(void*, s32, s32, s32);
+extern "C" void setRoomSwitch(void*, s32, s32, s32);
 extern "C" void fn_80131EE4(void);
 extern "C" void* fn_801283E8(void);
 extern "C" void fn_80127ED8(void*, void*);
@@ -206,7 +206,7 @@ extern "C" void EZZR_EnterState(EZZR* self, s32 state) {
         JGeometry::TVec3f nextEnd, curEnd;
         curEnd = *(JGeometry::TVec3f*)&self->field_0C;
         nextEnd = *(JGeometry::TVec3f*)&self->field_0C;
-        s32 handle = fn_801F7A08(GetActorPool(), 'RAIL');
+        s32 handle = ActorPool_FindFirstOfType(GetActorPool(), 'RAIL');
         while (handle != -1) {
             void* rail = ActorPool_GetByHandle(GetActorPool(), handle);
             if (rail == 0) {
@@ -242,7 +242,7 @@ extern "C" void EZZR_EnterState(EZZR* self, s32 state) {
         *(s32*)((u8*)self + 0x3c8) = 0;
         break;
     case 15:
-        fn_802D8050(GetAreaManager(), self->v13(), 1, 0xff);
+        setRoomSwitch(GetAreaManager(), self->v13(), 1, 0xff);
         *((u8*)self + 0x11e) = 0;
         *((u8*)self + 0x11d) = 0;
         *((u8*)self + 0x11c) = 0;
@@ -268,7 +268,7 @@ extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u8 fn_8038AD24(s32, u16, s32, s32, JGeometry::TVec3f*, s32);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern "C" s32 ClassifyBamAngleToQuadrant(u32 ang);
-extern "C" s32 fn_801CD950(f32*, f32, f32);
+extern "C" s32 ApproachByStep(f32*, f32, f32);
 extern "C" void fn_80122730(void*, s32, s32, s32);
 extern "C" void fn_8023061C(s32, s32);
 extern "C" s32 fn_801F778C(void*, u32, Vec*, f32*);
@@ -285,7 +285,7 @@ extern "C" void fn_80122548(void*);
 extern "C" s32 fn_801216D0(void*, s32);
 extern "C" void fn_80122148(void*);
 extern void* lbl_8053AD70;
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern f32 lbl_8053C968;
 extern f32 lbl_8053C96C;
 extern f32 lbl_8053C970;
@@ -325,11 +325,11 @@ static inline bool EZZR_MoveToGate(EZZR* p) {
     sx = 0.7f * JMath::sincosTable_.sinShort(ang);
     sy = 0.7f * JMath::sincosTable_.cosShort(ang);
     bool done = true;
-    if (fn_801CD950(&p->field_0C.x, t.x, sx) != 0 && 0.0f != sx) {
+    if (ApproachByStep(&p->field_0C.x, t.x, sx) != 0 && 0.0f != sx) {
         done = false;
     }
     if (((EzzrMgr*)GetAreaManager())->flag(p->field_04) == 0) {
-        if (fn_801CD950(&p->field_0C.y, t.y, sy) != 0 && 0.0f != sy) {
+        if (ApproachByStep(&p->field_0C.y, t.y, sy) != 0 && 0.0f != sy) {
             done = false;
         }
     }
@@ -493,7 +493,7 @@ extern "C" void fn_80120570(EZZR* p) {
             }
             break;
         }
-        if (Game_CountActivePlayers(lbl_8053AAF8) > 1) {
+        if (Game_CountActivePlayers(gGameContext) > 1) {
             p->v37(fn_8012285C(p), lbl_8053C98C, lbl_8053C990, lbl_8053C994, lbl_8053C998, lbl_8053C99C);
         } else {
             p->v37(fn_8012285C(p), lbl_8053C98C, lbl_8053C990, lbl_8053C994, lbl_8053C998, lbl_8053C9A0);

@@ -6,11 +6,11 @@
 
 extern "C" char lbl_804A7908[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
-extern "C" u8* lbl_8053AAF8;
-extern "C" u8* lbl_8053AB10;
+extern "C" u8* gGameContext;
+extern "C" u8* gGraphicsMgr;
 extern "C" f32 lbl_80540490;
 extern "C" const char lbl_8046C0E8[];
-extern "C" void fn_802F86CC(void*, void*, void*, s32, s32, f32, f32);
+extern "C" void Map_DrawSpriteFrame(void*, void*, void*, s32, s32, f32, f32);
 extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 extern "C" char lbl_804CFF68[];
 extern "C" void __ct__17JASGenericMemPoolFv(void*);
@@ -64,9 +64,9 @@ extern "C" void fn_8028A39C(Actor* this_) {
     u8* p = (u8*)this_;
     s32 id = *(s32*)(p + 0x23c) + 0x147;
     if (*(s32*)(p + 4) < 8) {
-        SobResMgr* mgr = *(SobResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE);
+        SobResMgr* mgr = *(SobResMgr**)(gGameContext + GAME_UI_ARCHIVE);
         void* res = mgr->vf18('SOB ', lbl_8046C0E8);
-        fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), p + 0x24, res, id, 0, lbl_80540490, lbl_80540490);
+        Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), p + 0x24, res, id, 0, lbl_80540490, lbl_80540490);
     }
     Actor_SyncSpriteToGba(*(void**)(p + 0x198), *(s32*)(p + 4), p + 0x24, *(s32*)(p + 0x23c) + 0x147, 0, 1, -1, 0, 0, 0);
 }
@@ -84,15 +84,15 @@ struct PeswActor : Actor {
 /* First player grabbing the actor `handle`, with the point 16 units in front of them in the box; -1 none. */
 extern "C" s32 fn_80239470(void* box, s32 room, s32 handle);
 /* Gives every player the box as one of the areas actor `handle` takes up. */
-extern "C" void fn_80239914(void* box, s32 room, s32 handle);
+extern "C" void Players_RegisterArea(void* box, s32 room, s32 handle);
 extern "C" Vec* GetPlayerPosition(s32 idx);
 /* Adds v to the push a player receives this frame. */
-extern "C" void fn_8023DFF4(s32 idx, Vec* v);
+extern "C" void Player_AddDisplacement(s32 idx, Vec* v);
 /* Scripted control of a player: release it, ask if it can be taken, take it, set its position and frame. */
 extern "C" u8 fn_80230224(s32 idx, s32 b);
 extern "C" u8 fn_802300EC(s32 idx);
 extern "C" void fn_80230AD4(s32 idx);
-extern "C" void fn_80230498(s32 idx, Vec* pos, s32 frame, s32 a, s32 b, s32 c, s32 d);
+extern "C" void SetPlayerPoseAtPosition(s32 idx, Vec* pos, s32 frame, s32 a, s32 b, s32 c, s32 d);
 /* Plays a sound effect at an actor. */
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 c);
 // PESW update (v03): the switch comes out while a player grabs it and slides back when they let go, until it's
@@ -133,18 +133,18 @@ extern "C" void fn_8028A460(PeswActor* this_) {
             posePos.y += 8.0f;
             // The timer starts at 30, so only the last pose is ever shown.
             if (p->mHoldTimer >= 0x70) {
-                fn_80230498(p->mHeldPlayer, (Vec*)&posePos, 0x2e2, 0xff, -0x80, -0x80, 1);
+                SetPlayerPoseAtPosition(p->mHeldPlayer, (Vec*)&posePos, 0x2e2, 0xff, -0x80, -0x80, 1);
             } else if (p->mHoldTimer >= 0x68) {
-                fn_80230498(p->mHeldPlayer, (Vec*)&posePos, 0x2e3, 0xff, -0x80, -0x80, 1);
+                SetPlayerPoseAtPosition(p->mHeldPlayer, (Vec*)&posePos, 0x2e3, 0xff, -0x80, -0x80, 1);
             } else {
-                fn_80230498(p->mHeldPlayer, (Vec*)&posePos, 0x2e4, 0xff, -0x80, -0x80, 1);
+                SetPlayerPoseAtPosition(p->mHeldPlayer, (Vec*)&posePos, 0x2e4, 0xff, -0x80, -0x80, 1);
             }
         }
     }
 
     player = fn_80239470(box, p->mRoom, p->field_198);
     if (player >= 0) {
-        fn_80239914(box, p->mRoom, p->field_198);
+        Players_RegisterArea(box, p->mRoom, p->field_198);
         // Keep the player centered on the switch.
         pos = GetPlayerPosition(player);
         offsetX = pos->x;
@@ -153,7 +153,7 @@ extern "C" void fn_8028A460(PeswActor* this_) {
             push.x = offsetX;
             push.y = 0.0f;
             push.z = 0.0f;
-            fn_8023DFF4(player, (Vec*)&push);
+            Player_AddDisplacement(player, (Vec*)&push);
         }
         if (p->mPressed != 0) {
             p->mDepth = 8.0f;
@@ -187,7 +187,7 @@ extern "C" void fn_8028A460(PeswActor* this_) {
                     p->mStandPos = *(JGeometry::TVec3f*)&p->mPos;
                     p->mStandPos.y += 16.0f;
                     playerPos = *(JGeometry::TVec3f*)GetPlayerPosition(player);
-                    fn_8023DFF4(player, (Vec*)&(p->mStandPos - playerPos));
+                    Player_AddDisplacement(player, (Vec*)&(p->mStandPos - playerPos));
                 }
                 p->mDepth += 0.25f;
                 p->mVel.x = 0.0f;

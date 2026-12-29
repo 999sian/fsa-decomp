@@ -39,10 +39,10 @@ extern "C" u8 fn_802E4C74(char* p, Blz2Vec* pos) {
 }
 
 // ---- VtableForward_802E4D20.cpp ----
-extern "C" void fn_801F35AC(void* this_);
+extern "C" void Actor_Deactivate(void* this_);
 
 // fn_802E4D20 - BLZ2: virtual-call wrapper (slot 21, byte offset 0x54)
-// + fn_801F35AC. See [[reference_fsa_virtual_dispatch_codegen_trick]]
+// + Actor_Deactivate. See [[reference_fsa_virtual_dispatch_codegen_trick]]
 // for why this calls through a real `virtual` member rather than a
 // manual cast.
 struct ActorSlot21 {
@@ -71,7 +71,7 @@ struct ActorSlot21 {
 
 extern "C" void fn_802E4D20(void* this_) {
     ((ActorSlot21*)this_)->slot21();
-    fn_801F35AC(this_);
+    Actor_Deactivate(this_);
 }
 
 // ---- Blz2_dtor_802E5724.cpp ----
@@ -113,7 +113,7 @@ struct Blz2Globals {
     u8 pad0[0x2c];
     void* m2c;
 };
-extern Blz2Globals* lbl_8053AB10;
+extern Blz2Globals* gGraphicsMgr;
 extern "C" void* SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void LightRenderer_DrawShadow(void* mgr, s32 room, void* pos, Blz2Color color, f32 size);
 
@@ -127,7 +127,7 @@ extern "C" void fn_802E4E6C(u8* self) {
                 SpawnParticleEffect(*(s32*)(self + 4), &pos, 1.0f, 0x54d, 1, 0, 0, 0, 1);
                 s32 tex = *(s32*)(self + 4);
                 Blz2Color c(0, 0, 0, 0x80);
-                LightRenderer_DrawShadow(lbl_8053AB10->m2c, tex, &pos, c, 32.0f);
+                LightRenderer_DrawShadow(gGraphicsMgr->m2c, tex, &pos, c, 32.0f);
                 pos.y += 16.0f;
             }
             pos.y = *(f32*)(self + 0x10);
@@ -140,13 +140,13 @@ extern "C" void fn_8020D7D0(void* a, u32 b);
 extern "C" void* fn_8020D58C(void);
 extern "C" void fn_801F2718(void* self, u32 kind);
 extern "C" void* GetActorPool(void);
-extern "C" u8 fn_801F2B7C(void* self, u32 a, s32 b, s32 c);
-extern "C" void fn_80239914(void* box, u32 room, u32 handle);
+extern "C" u8 Actor_HitOverlappingPlayers(void* self, u32 a, s32 b, s32 c);
+extern "C" void Players_RegisterArea(void* box, u32 room, u32 handle);
 extern "C" u8 fn_80234CF8(s32 a);
 extern "C" void Actor_PlaySound(void* self, u32 a, u32 b);
 extern "C" void* Actor_CreateByID(void* mgr, u32 id, u32 room, void* pos, u32 flag, s32 a, s32 b);
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_802D8050(void* mgr, u32 v, s32 a, s32 b);
+extern "C" void setRoomSwitch(void* mgr, u32 v, s32 a, s32 b);
 static inline void blz2CreateGrid(u8* self, JGeometry::TVec3<f32>& pos, s32& i, s32& j) {
     ((ActorSlot21*)self)->slot21();
     for (i = 0; i < *(s32*)(self + 0x2f4); i++) {
@@ -230,7 +230,7 @@ extern "C" void fn_802E4FD8(u8* self) {
         break;
     case 2:
         if (*(u16*)(self + 0x94) == 2 || (*(s32*)(self + 0x2fc) == 2 && ((ActorSlot21*)self)->v11() == 1)) {
-            fn_802D8050(GetAreaManager(), *(u32*)(self + 0x308), 1, 255);
+            setRoomSwitch(GetAreaManager(), *(u32*)(self + 0x308), 1, 255);
             ((ActorSlot21*)self)->slot21();
             const f32 spacing = 16.0f;
             q = self;
@@ -262,10 +262,10 @@ extern "C" void fn_802E4FD8(u8* self) {
                     }
                     box.set(*(JGeometry::TBox2<f32>*)(self + 0x60));
                     box.addPos(*(f32*)(self + 0xc), *(f32*)(self + 0x10));
-                    fn_801F2B7C(self, *(u32*)(self + 0x114), -1, 7);
+                    Actor_HitOverlappingPlayers(self, *(u32*)(self + 0x114), -1, 7);
                     box = *(JGeometry::TBox2<f32>*)(self + 0x80);
                     box.addPos(*(f32*)(self + 0xc), *(f32*)(self + 0x10));
-                    fn_80239914(&box, *(u32*)(self + 4), *(u32*)(self + 0x198));
+                    Players_RegisterArea(&box, *(u32*)(self + 4), *(u32*)(self + 0x198));
                     i++;
                     *(f32*)(self + 0x10) += spacing;
                 }
@@ -303,7 +303,7 @@ extern "C" void fn_802E4FD8(u8* self) {
         else if (*(s32*)(self + 0x304) == 52) Actor_PlaySound(self, 0x30061, 0);
         break;
     case 6:
-        if (fn_801F2B7C(self, *(u32*)(self + 0x114), -1, 7)) {
+        if (Actor_HitOverlappingPlayers(self, *(u32*)(self + 0x114), -1, 7)) {
             if (!fn_80234CF8(0)) *(s32*)(self + 0x304) = 1;
             else *(s32*)(self + 0x304) = 0;
         }

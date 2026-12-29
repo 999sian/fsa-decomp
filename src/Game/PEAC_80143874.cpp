@@ -11,7 +11,7 @@ struct PopoGame {
     u8 pad[GAME_RNG_SEED];
     JMARandFast rnd;
 };
-extern PopoGame* lbl_8053AAF8;
+extern PopoGame* gGameContext;
 
 extern "C" void Actor_DrawSprite(void* actor, const char* file, s32 idx, s32 a, s32 b, f32 sx, f32 sy);
 extern const char lbl_80465B68[];
@@ -35,19 +35,19 @@ extern "C" void fn_801438D4(u8* this_) {
 
 extern "C" s32 fn_801F3D94(void*, s32);
 extern "C" u8 fn_801F305C(void*);
-extern "C" u8 fn_801F2618(void*, void*, u8);
-extern "C" u8 fn_801F2B7C(void*, s32, s32, s32);
+extern "C" u8 Actor_ResolveTerrainCollision(void*, void*, u8);
+extern "C" u8 Actor_HitOverlappingPlayers(void*, s32, s32, s32);
 extern "C" u8 Player_IsEnabled(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" u8 fn_80230188(s32);
-extern "C" u8 fn_8022DCD8(s32);
+extern "C" u8 Player_IsGrabbed(s32);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
-extern "C" u8 fn_801F23BC(void*, s32, void*, void*, void*, f32*, f32*, s32);
+extern "C" u8 Actor_SweepTerrainCollision(void*, s32, void*, void*, void*, f32*, f32*, s32);
 // Advance PEAC's patrol and chase states and animate its walk cycle.
 extern "C" void fn_80143914(u8* actorBytes) {
     Peac* enemy = (Peac*)actorBytes;
     if (fn_801F3D94(enemy, 1) != 0 || fn_801F305C(enemy)) {
-        fn_801F2618(enemy, 0, 0);
+        Actor_ResolveTerrainCollision(enemy, 0, 0);
         enemy->mTimers[Peac::HOLD_TIMER] = 0;
         if (enemy->mState != Peac::WAITING) {
             enemy->mTimers[Peac::STATE_TIMER] = 10;
@@ -62,8 +62,8 @@ extern "C" void fn_80143914(u8* actorBytes) {
     }
     if (enemy->mTimers[Peac::HOLD_TIMER] != 0) return;
     *(JGeometry::TVec3f*)&enemy->mPos += *(JGeometry::TVec3f*)&enemy->mVel;
-    fn_801F2B7C(enemy, -100, -1, 1);
-    u8 hitTerrain = fn_801F2618(enemy, 0, 0);
+    Actor_HitOverlappingPlayers(enemy, -100, -1, 1);
+    u8 hitTerrain = Actor_ResolveTerrainCollision(enemy, 0, 0);
     switch (enemy->mState) {
     case Peac::WAITING:
         enemy->mTimers[Peac::ANIMATION_TIMER] = 2;
@@ -75,14 +75,14 @@ extern "C" void fn_80143914(u8* actorBytes) {
             case Peac::RIGHT: enemy->mVel.x = 1.0f; break;
             case Peac::LEFT: enemy->mVel.x = -1.0f; break;
             }
-            PopoGame* game = lbl_8053AAF8;
+            PopoGame* game = gGameContext;
             enemy->mTimers[Peac::STATE_TIMER] = 20 + (s32)(100.0f * game->rnd.get_ufloat_1());
             enemy->mState = Peac::PATROLLING;
         }
         break;
     case Peac::PATROLLING:
         if (hitTerrain || enemy->mTimers[Peac::STATE_TIMER] == 0) {
-            PopoGame* game = lbl_8053AAF8;
+            PopoGame* game = gGameContext;
             enemy->mTimers[Peac::STATE_TIMER] = 20 + (s32)(50.0f * game->rnd.get_ufloat_1());
             enemy->mState = Peac::WAITING;
         }
@@ -92,15 +92,15 @@ extern "C" void fn_80143914(u8* actorBytes) {
             enemyRoom = (s32)enemy->mRoom;
             if (enemyRoom != GetPlayerRoom(i)) continue;
             if (fn_80230188(i)) continue;
-            if (fn_8022DCD8(i)) continue;
+            if (Player_IsGrabbed(i)) continue;
             if (!((f32)__fabs(GetPlayerPosition(i)->x - enemy->mPos.x) < 200.0f)) continue;
             if (!((f32)__fabs(GetPlayerPosition(i)->y - enemy->mPos.y) < 40.0f)) continue;
             f32 collisionPosition[3], collisionNormal[3];
-            if (!fn_801F23BC(actorBytes, (s32)enemy->mRoom, actorBytes + 0xc, GetPlayerPosition(i), actorBytes + 0x80, collisionPosition, collisionNormal, 0)) {
+            if (!Actor_SweepTerrainCollision(actorBytes, (s32)enemy->mRoom, actorBytes + 0xc, GetPlayerPosition(i), actorBytes + 0x80, collisionPosition, collisionNormal, 0)) {
                 enemy->mTimers[Peac::ANIMATION_TIMER] = 0;
                 enemy->mVel.x = 2.0f;
                 if (GetPlayerPosition(i)->x < enemy->mPos.x) enemy->mVel.x = -2.0f;
-                PopoGame* game = lbl_8053AAF8;
+                PopoGame* game = gGameContext;
                 enemy->mTimers[Peac::STATE_TIMER] = 50 + (s32)(100.0f * game->rnd.get_ufloat_1());
                 enemy->mState = Peac::CHASING;
                 break;
@@ -109,7 +109,7 @@ extern "C" void fn_80143914(u8* actorBytes) {
         break;
     case Peac::CHASING:
         if (hitTerrain || enemy->mTimers[Peac::STATE_TIMER] == 0) {
-            PopoGame* game = lbl_8053AAF8;
+            PopoGame* game = gGameContext;
             enemy->mTimers[Peac::STATE_TIMER] = (s32)(50.0f * game->rnd.get_ufloat_1());
             enemy->mState = Peac::WAITING;
         }
@@ -133,7 +133,7 @@ extern "C" void fn_80143DD8(u8* this_) {
     *(f32*)(this_ + 0x88) = 8.0f;
     *(f32*)(this_ + 0x8c) = 8.0f;
     *(s32*)(this_ + 0x98) = 0;
-    PopoGame* g = lbl_8053AAF8;
+    PopoGame* g = gGameContext;
     s32 r = (s32)(2.0f * g->rnd.get_ufloat_1());
     switch (r) {
     case 0:
@@ -145,7 +145,7 @@ extern "C" void fn_80143DD8(u8* this_) {
         break;
     }
     *(s32*)(this_ + 0x234) = 0;
-    PopoGame* g2 = lbl_8053AAF8;
+    PopoGame* g2 = gGameContext;
     *(s32*)(this_ + 0x238) = (s32)(50.0f * g2->rnd.get_ufloat_1());
     *(s32*)(this_ + 0x23c) = 0;
     *(s32*)(this_ + 0x240) = 0;

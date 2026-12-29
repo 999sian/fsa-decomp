@@ -9,9 +9,9 @@ struct Actor;
 extern "C" f32 sincosTable___5JMath[];
 extern const f32 lbl_80541C28, lbl_80541C30, lbl_80541C34, lbl_80541C38, lbl_80541C3C, lbl_80541C40, lbl_80541C44, lbl_80541C48, lbl_80541C4C, lbl_80541C50, lbl_80541C54, lbl_80541C58;
 extern "C" void ApproachClamped(f32* v, f32 target, f32 rate, f32 limit);
-extern "C" s32 fn_8023AF14(f32* box, s32 room, f32 f, s32 flag);
+extern "C" s32 FindPlayerInBox(f32* box, s32 room, f32 f, s32 flag);
 extern "C" f32* GetPlayerPosition(s32 i);
-extern "C" void fn_8023C830(s32 i);
+extern "C" void TryStartPlayerTimedState(s32 i);
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 
@@ -19,7 +19,7 @@ extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5,
 extern "C" char lbl_804AB4C0[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" void ReleaseEmitter(void*);
-extern "C" void* lbl_8053AAF8;
+extern "C" void* gGameContext;
 extern "C" s32 SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
 extern "C" char lbl_80471888[];
 extern "C" void Actor_DrawSprite(void* this_, void* name, s32 id, void* ids, s32 flag, f32 f, f32 g);
@@ -103,7 +103,7 @@ extern "C" void fn_80326C5C(char* self) {
             if (motion->wanderTimer != 0) {
                 motion->turnAngle += 0x100;
             } else {
-                rng = (u32*)((char*)lbl_8053AAF8 + GAME_RNG_SEED);
+                rng = (u32*)((char*)gGameContext + GAME_RNG_SEED);
                 seed = *rng * 0x19660d + 0x3c6ef35f;
                 *rng = seed;
                 pauseBits = (*rng >> 9) | 0x3f800000;
@@ -114,13 +114,13 @@ extern "C" void fn_80326C5C(char* self) {
                 motion->targetVY = lbl_80541C28;
             }
         } else if (motion->wanderTimer == 0) {
-            rng = (u32*)((char*)lbl_8053AAF8 + GAME_RNG_SEED);
+            rng = (u32*)((char*)gGameContext + GAME_RNG_SEED);
             seed = *rng * 0x19660d + 0x3c6ef35f;
             *rng = seed;
             turnBits = (*rng >> 9) | 0x3f800000;
             turnRoll = *(f32*)&turnBits - lbl_80541C30;
             motion->turnAngle += (s32)(lbl_80541C4C * turnRoll);
-            rng = (u32*)((char*)lbl_8053AAF8 + GAME_RNG_SEED);
+            rng = (u32*)((char*)gGameContext + GAME_RNG_SEED);
             seed = *rng * 0x19660d + 0x3c6ef35f;
             *rng = seed;
             moveBits = (*rng >> 9) | 0x3f800000;
@@ -133,7 +133,7 @@ extern "C" void fn_80326C5C(char* self) {
         pos.set(*(f32*)(actor+0xc), *(f32*)(actor+0x10));
         box.addPos(pos);
         room = *(s32*)(actor + 0x4);
-        playerIndex = fn_8023AF14((f32*)&box, *(s32*)(actor+4), lbl_80541C28, 1);
+        playerIndex = FindPlayerInBox((f32*)&box, *(s32*)(actor+4), lbl_80541C28, 1);
         if (playerIndex < 0) {
             goto tail;
         }
@@ -155,7 +155,7 @@ extern "C" void fn_80326C5C(char* self) {
         goto tail;
     }
     case 1:
-        fn_8023C830(motion->player);
+        TryStartPlayerTimedState(motion->player);
         motion->lifeTimer = 1000;
         motion->chaseFrames += 1;
         goto chase;
@@ -239,14 +239,14 @@ extern "C" void fn_8032722C(void* thisPtr) {
 	*(f32*)(p + 0x260) = 10.0f;
 	*(s32*)(p + 0x23c) = 10;
 	{
-		char* g = (char*)lbl_8053AAF8;
+		char* g = (char*)gGameContext;
 		u32 s = *(u32*)(g + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
 		*(u32*)(g + GAME_RNG_SEED) = s;
 		u32 b = (*(u32*)(g + GAME_RNG_SEED) >> 9) | 0x3f800000;
 		*(s32*)(p + 0x240) = (s32)(30.0f * (*(f32*)&b - 1.0f)) + 0x1e;
 	}
 	{
-		char* g = (char*)lbl_8053AAF8;
+		char* g = (char*)gGameContext;
 		u32 s = *(u32*)(g + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
 		*(u32*)(g + GAME_RNG_SEED) = s;
 		u32 b = (*(u32*)(g + GAME_RNG_SEED) >> 9) | 0x3f800000;

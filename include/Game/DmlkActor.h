@@ -34,7 +34,7 @@ enum DmlkState {
     DMLK_STATE_ENTER = 22,        /* comes down to mHomePos */
     DMLK_STATE_HOP_ASIDE = 23,
     DMLK_STATE_HOP_ASIDE_LANDED = 24,
-    DMLK_STATE_HOP_UNTIL_HIT = 25, /* hops in place until fn_801F2B7C */
+    DMLK_STATE_HOP_UNTIL_HIT = 25, /* hops in place until Actor_HitOverlappingPlayers */
     DMLK_STATE_HOP_BACK = 26,
 
     /* mScene 1, cutscene 2 */

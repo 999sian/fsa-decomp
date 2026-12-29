@@ -21,8 +21,8 @@ extern "C" u8 lbl_80529DEC[];
 extern "C" u8 lbl_804AF86C[];
 extern "C" void PaneState_Init(void*, void*);
 
-extern "C" void fn_8013B490(void*);
-extern u8* lbl_8053AB10;
+extern "C" void Graphics_SetOrthoPort(void*);
+extern u8* gGraphicsMgr;
 extern f32 lbl_80543D88;
 struct J2DGrafContext;
 typedef void (*fn_80445D24_VFn)(void*, void*, int);
@@ -37,7 +37,7 @@ struct fn_804460AC_Obj {
     virtual void Release(int);
 };
 
-extern "C" u8* lbl_8053AED0;
+extern "C" u8* gHud;
 extern "C" f32 Hud_GetTopSlideOffset(u8*);
 extern "C" f32 Hud_GetBottomSlideOffset(u8*);
 extern "C" void PaneState_MoveFromCenter(void*, f32, f32);
@@ -49,13 +49,13 @@ extern "C" void fn_804455E0(fn_804461D0_Self* self) {
     int i;
     for (i = 0; i < 4; i++) {
         if (i < 2) {
-            PaneState_MoveFromCenter(self->a[i], lbl_80543D88, Hud_GetTopSlideOffset(lbl_8053AED0));
-            PaneState_MoveFromCenter(self->b[i], lbl_80543D88, Hud_GetTopSlideOffset(lbl_8053AED0));
-            PaneState_MoveFromCenter(self->c[i], lbl_80543D88, Hud_GetTopSlideOffset(lbl_8053AED0));
+            PaneState_MoveFromCenter(self->a[i], lbl_80543D88, Hud_GetTopSlideOffset(gHud));
+            PaneState_MoveFromCenter(self->b[i], lbl_80543D88, Hud_GetTopSlideOffset(gHud));
+            PaneState_MoveFromCenter(self->c[i], lbl_80543D88, Hud_GetTopSlideOffset(gHud));
         } else {
-            PaneState_MoveFromCenter(self->a[i], lbl_80543D88, Hud_GetBottomSlideOffset(lbl_8053AED0));
-            PaneState_MoveFromCenter(self->b[i], lbl_80543D88, Hud_GetBottomSlideOffset(lbl_8053AED0));
-            PaneState_MoveFromCenter(self->c[i], lbl_80543D88, Hud_GetBottomSlideOffset(lbl_8053AED0));
+            PaneState_MoveFromCenter(self->a[i], lbl_80543D88, Hud_GetBottomSlideOffset(gHud));
+            PaneState_MoveFromCenter(self->b[i], lbl_80543D88, Hud_GetBottomSlideOffset(gHud));
+            PaneState_MoveFromCenter(self->c[i], lbl_80543D88, Hud_GetBottomSlideOffset(gHud));
         }
         if (self->g & (u8)(1 << i)) {
             if (!self->screen->search(lbl_8048FC08[i * 24 + 23])->isVisible()) {
@@ -113,9 +113,9 @@ extern "C" void fn_804455E0(fn_804461D0_Self* self) {
 }
 extern "C" void fn_80445CDC(void* self_) {
     u8* self = (u8*)self_;
-    fn_8013B490(lbl_8053AB10);
+    Graphics_SetOrthoPort(gGraphicsMgr);
     f32 f = lbl_80543D88;
-    draw__9J2DScreenFffPC14J2DGrafContext(*(J2DScreen**)(self + 4), f, f, *(const J2DGrafContext**)(lbl_8053AB10 + 0x10));
+    draw__9J2DScreenFffPC14J2DGrafContext(*(J2DScreen**)(self + 4), f, f, *(const J2DGrafContext**)(gGraphicsMgr + 0x10));
 }
 
 extern "C" void fn_80445D24(fn_804461D0_Self* self) {

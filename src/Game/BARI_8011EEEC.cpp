@@ -18,7 +18,17 @@ static inline void stopEmitter(JPABaseEmitter* e) {
 }
 
 extern "C" JPABaseEmitter* SpawnParticleEffect(u32 id, void* pos, s32 type, s32 p4, s32 p5, u32 p6, u32 p7, u32 p8, f32 f);
-extern "C" void fn_8013CAA4(JPABaseEmitter* e, f32 angle);
+extern "C" void SetParticleEmitterAngle(JPABaseEmitter* e, f32 angle);
+
+enum BariState {
+    BARI_ACTIVE,
+    BARI_DISABLING,
+    BARI_DISABLED,
+    BARI_BREAKING,
+    BARI_REMOVED
+};
+
+enum { BARI_BREAK_FRAMES = 55 };
 
 struct Bari {
     /* 0x000 */ void* vtbl;
@@ -56,9 +66,9 @@ struct Bari {
 };
 
 extern "C" void* GetAreaManager();
-extern "C" void fn_802D8050(void* cfg, s32 id, s32 a, s32 b);
+extern "C" void setRoomSwitch(void* cfg, s32 id, s32 a, s32 b);
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 a);
-extern "C" void fn_801F0D20(void* this_, s32 a);
+extern "C" void Actor_PlayJingle(void* this_, s32 a);
 extern "C" void detach__5ActorFv(void* this_);
 
 struct BVec {
@@ -114,32 +124,33 @@ struct BariVt {
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
     virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
     virtual void v8(); virtual void v9(); virtual void v10();
-    virtual u8 v11();
+    virtual u8 v11(); // Actor::v11: is the actor's room switch (v13) set?
+    u8 isSwitchSet() { return v11(); }
 };
 
 extern "C" void v03__5ActorFv(void* this_);
 extern "C" u8 fn_801F2DB4(void* this_, u32 a, u32 b, s32 c);
-extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
-extern "C" void fn_80239914(void* box, u32 a, u32 b);
-extern "C" void fn_80230FD0(s32 player, s32 id);
+extern "C" u8 Actor_HitOverlappingPlayers(void* this_, s32 a, s32 b, s32 c);
+extern "C" void Players_RegisterArea(void* box, u32 a, u32 b);
+extern "C" void PlayPlayerSoundByIndex(s32 player, s32 id);
 
-extern "C" void fn_8011EEEC(Bari* p);
-extern "C" void fn_8011F314(Bari* p);
-extern "C" void fn_8011F5C0(Bari* p, s32 state);
+extern "C" void Bari_PlayOffEffects(Bari* p);
+extern "C" void Bari_SpawnBarrierEffects(Bari* p);
+extern "C" void Bari_SetState(Bari* p, s32 state);
 
 // Plays the particle effects of the barrier going out, when it's switched off or broken: one on each post, and
 // on the strong variant one on each beam too. A vertical barrier has its post effects turned 90 degrees, and
 // uses the normal ones even when it's strong.
-extern "C" void fn_8011EEEC(Bari* p) {
+extern "C" void Bari_PlayOffEffects(Bari* p) {
     switch (p->mOrientation) {
     case BARI_VERTICAL: {
         JPABaseEmitter* postEffectA = createA(p, BARI_EFFECT_POST_OFF);
         JPABaseEmitter* postEffectB = createB(p, BARI_EFFECT_POST_OFF);
         if (postEffectA != 0) {
-            fn_8013CAA4(postEffectA, 1.5707964f);
+            SetParticleEmitterAngle(postEffectA, 1.5707964f);
         }
         if (postEffectB != 0) {
-            fn_8013CAA4(postEffectB, 1.5707964f);
+            SetParticleEmitterAngle(postEffectB, 1.5707964f);
         }
         break;
     }
@@ -158,170 +169,176 @@ extern "C" void fn_8011EEEC(Bari* p) {
     }
 }
 
-extern "C" void fn_8011F314(Bari* p) {
+// Arrange three beams between the two posts and rotate all five effects for vertical barriers.
+extern "C" void Bari_SpawnBarrierEffects(Bari* barrier) {
+    enum { BeamEffect = 200, PostEffect = 201 };
     s32 i;
     for (i = 0; i < 3; i++) {
-        p->mEmitters[i] = SpawnParticleEffect(p->mRoomId, &p->mPos, 200, 0, 0, 0, 0, 1, 1.0f);
+        barrier->mEmitters[i] = SpawnParticleEffect(barrier->mRoomId, &barrier->mPos, BeamEffect, 0, 0, 0, 0, 1, 1.0f);
     }
-    p->mPostEmitterA = SpawnParticleEffect(p->mRoomId, &p->mPos, 201, 0, 0, 0, 0, 1, 1.0f);
-    p->mPostEmitterB = SpawnParticleEffect(p->mRoomId, &p->mPos, 201, 0, 0, 0, 0, 1, 1.0f);
-    JGeometry::TVec3<f32> a(p->mPos);
-    JGeometry::TVec3<f32> b(p->mPos);
-    switch (p->mOrientation) {
-    case 1:
+    barrier->mPostEmitterA = SpawnParticleEffect(barrier->mRoomId, &barrier->mPos, PostEffect, 0, 0, 0, 0, 1, 1.0f);
+    barrier->mPostEmitterB = SpawnParticleEffect(barrier->mRoomId, &barrier->mPos, PostEffect, 0, 0, 0, 0, 1, 1.0f);
+    JGeometry::TVec3<f32> beamPos(barrier->mPos);
+    JGeometry::TVec3<f32> postPos(barrier->mPos);
+    switch (barrier->mOrientation) {
+    case BARI_VERTICAL:
         for (i = 0; i < 3; i++) {
-            a.x = p->mPos.x + 16.0f * (i - 1);
-            p->mEmitters[i]->setGlobalTranslation(a);
-            fn_8013CAA4(p->mEmitters[i], 1.5707964f);
+            beamPos.x = barrier->mPos.x + 16.0f * (i - 1);
+            barrier->mEmitters[i]->setGlobalTranslation(beamPos);
+            SetParticleEmitterAngle(barrier->mEmitters[i], 1.5707964f);
         }
-        b.y -= 32.0f;
-        p->mPostEmitterA->setGlobalTranslation(b);
-        fn_8013CAA4(p->mPostEmitterA, 1.5707964f);
-        b.y += 64.0f;
-        p->mPostEmitterB->setGlobalTranslation(b);
-        fn_8013CAA4(p->mPostEmitterB, 1.5707964f);
+        postPos.y -= 32.0f;
+        barrier->mPostEmitterA->setGlobalTranslation(postPos);
+        SetParticleEmitterAngle(barrier->mPostEmitterA, 1.5707964f);
+        postPos.y += 64.0f;
+        barrier->mPostEmitterB->setGlobalTranslation(postPos);
+        SetParticleEmitterAngle(barrier->mPostEmitterB, 1.5707964f);
         break;
-    case 0:
+    case BARI_HORIZONTAL:
     default:
         for (i = 0; i < 3; i++) {
-            a.y = p->mPos.y + 16.0f * (i - 1);
-            p->mEmitters[i]->setGlobalTranslation(a);
+            beamPos.y = barrier->mPos.y + 16.0f * (i - 1);
+            barrier->mEmitters[i]->setGlobalTranslation(beamPos);
         }
-        b.x -= 32.0f;
-        p->mPostEmitterA->setGlobalTranslation(b);
-        b.x += 64.0f;
-        p->mPostEmitterB->setGlobalTranslation(b);
+        postPos.x -= 32.0f;
+        barrier->mPostEmitterA->setGlobalTranslation(postPos);
+        postPos.x += 64.0f;
+        barrier->mPostEmitterB->setGlobalTranslation(postPos);
         break;
     }
 }
 
-extern "C" void fn_8011F5C0(Bari* p, s32 state) {
-    p->mState = state;
+// Switches the barrier to a new BariState: shows or hides its beam and post effects, turns its collision on or
+// off, plays the going-out effects and sound, and mirrors the change in its room switch (mSwitchFlagId).
+extern "C" void Bari_SetState(Bari* barrier, s32 state) {
+    barrier->mState = state;
     switch (state) {
-    case 0:
-        p->mCollisionMask = 0xa040304;
-        if (p->mToggleable) {
-            p->mEmitters[0]->clearStatus(JPAEMIT_StopDraw);
-            p->mEmitters[1]->clearStatus(JPAEMIT_StopDraw);
-            p->mEmitters[2]->clearStatus(JPAEMIT_StopDraw);
-            p->mPostEmitterA->clearStatus(JPAEMIT_StopDraw);
-            p->mPostEmitterB->clearStatus(JPAEMIT_StopDraw);
-            s32 id = p->mSwitchFlagId;
-            if (id > 0) {
-                fn_802D8050(GetAreaManager(), id, 0, 0xff);
+    case BARI_ACTIVE:
+        barrier->mCollisionMask = 0xa040304;
+        if (barrier->mToggleable) {
+            barrier->mEmitters[0]->clearStatus(JPAEMIT_StopDraw);
+            barrier->mEmitters[1]->clearStatus(JPAEMIT_StopDraw);
+            barrier->mEmitters[2]->clearStatus(JPAEMIT_StopDraw);
+            barrier->mPostEmitterA->clearStatus(JPAEMIT_StopDraw);
+            barrier->mPostEmitterB->clearStatus(JPAEMIT_StopDraw);
+            s32 switchId = barrier->mSwitchFlagId;
+            if (switchId > 0) {
+                setRoomSwitch(GetAreaManager(), switchId, 0, 0xff);
             }
         }
         break;
-    case 1:
-        fn_8011EEEC(p);
-        p->mEmitters[0]->setStatus(JPAEMIT_StopDraw);
-        p->mEmitters[1]->setStatus(JPAEMIT_StopDraw);
-        p->mEmitters[2]->setStatus(JPAEMIT_StopDraw);
-        p->mPostEmitterA->setStatus(JPAEMIT_StopDraw);
-        p->mPostEmitterB->setStatus(JPAEMIT_StopDraw);
-        p->mBreakTimer = 0;
+    case BARI_DISABLING:
+        Bari_PlayOffEffects(barrier);
+        barrier->mEmitters[0]->setStatus(JPAEMIT_StopDraw);
+        barrier->mEmitters[1]->setStatus(JPAEMIT_StopDraw);
+        barrier->mEmitters[2]->setStatus(JPAEMIT_StopDraw);
+        barrier->mPostEmitterA->setStatus(JPAEMIT_StopDraw);
+        barrier->mPostEmitterB->setStatus(JPAEMIT_StopDraw);
+        barrier->mBreakTimer = 0;
         break;
-    case 2: {
-        Actor_PlaySound(p, 0x50011, 0);
-        p->mCollisionMask = 0;
-        s32 id = p->mSwitchFlagId;
-        if (id > 0) {
-            fn_802D8050(GetAreaManager(), id, 1, 0xff);
+    case BARI_DISABLED: {
+        Actor_PlaySound(barrier, 0x50011, 0);
+        barrier->mCollisionMask = 0;
+        s32 switchId = barrier->mSwitchFlagId;
+        if (switchId > 0) {
+            setRoomSwitch(GetAreaManager(), switchId, 1, 0xff);
         }
         break;
     }
-    case 3:
-        if (!p->mStrongVariant) {
-            Actor_PlaySound(p, 0x50011, 0);
+    case BARI_BREAKING:
+        if (!barrier->mStrongVariant) {
+            Actor_PlaySound(barrier, 0x50011, 0);
         }
-        p->mBreakTimer = 0;
-        fn_8011EEEC(p);
+        barrier->mBreakTimer = 0;
+        Bari_PlayOffEffects(barrier);
         for (s32 i = 0; i < 3; i++) {
-            stopEmitter(p->mEmitters[i]);
+            stopEmitter(barrier->mEmitters[i]);
         }
-        stopEmitter(p->mPostEmitterA);
-        stopEmitter(p->mPostEmitterB);
+        stopEmitter(barrier->mPostEmitterA);
+        stopEmitter(barrier->mPostEmitterB);
         break;
-    case 4: {
-        s32 id = p->mSwitchFlagId;
-        if (id > 0) {
-            fn_802D8050(GetAreaManager(), id, 1, 0xff);
+    case BARI_REMOVED: {
+        s32 switchId = barrier->mSwitchFlagId;
+        if (switchId > 0) {
+            setRoomSwitch(GetAreaManager(), switchId, 1, 0xff);
         }
-        if (!p->mStrongVariant) {
-            fn_801F0D20(p, 3);
+        if (!barrier->mStrongVariant) {
+            Actor_PlayJingle(barrier, 3);
         }
-        detach__5ActorFv(p);
+        detach__5ActorFv(barrier);
         break;
     }
     }
 }
 
-// BARI update (vtable slot 3)
-extern "C" void fn_8011F850(Bari* p) {
-    v03__5ActorFv(p);
-    f32 box[4];
-    box[0] = p->mBounds80[0];
-    box[1] = p->mBounds80[1];
-    box[2] = p->mBounds80[2];
-    box[3] = p->mBounds80[3];
-    box[0] += p->mPos.x;
-    box[1] += p->mPos.y;
-    box[2] += p->mPos.x;
-    box[3] += p->mPos.y;
-    switch (p->mState) {
-    case 0: {
-        Actor_PlaySound(p, 0x50010, 0);
-        if (((BariVt*)p)->v11()) {
-            if (p->mToggleable) {
-                fn_8011F5C0(p, 1);
+// Per-frame update of the barrier (vtable slot 3). While active it hums, hurts players touching it and
+// reports its area to them. When its room switch is set a toggleable barrier goes out (and comes back on
+// once the switch clears); any other barrier breaks and removes itself.
+extern "C" void Bari_Update(Bari* barrier) {
+    v03__5ActorFv(barrier);
+    f32 hitBox[4];
+    hitBox[0] = barrier->mBounds80[0];
+    hitBox[1] = barrier->mBounds80[1];
+    hitBox[2] = barrier->mBounds80[2];
+    hitBox[3] = barrier->mBounds80[3];
+    hitBox[0] += barrier->mPos.x;
+    hitBox[1] += barrier->mPos.y;
+    hitBox[2] += barrier->mPos.x;
+    hitBox[3] += barrier->mPos.y;
+    switch (barrier->mState) {
+    case BARI_ACTIVE: {
+        Actor_PlaySound(barrier, 0x50010, 0);
+        if (((BariVt*)barrier)->isSwitchSet()) {
+            if (barrier->mToggleable) {
+                Bari_SetState(barrier, BARI_DISABLING);
             } else {
-                fn_8011F5C0(p, 3);
+                Bari_SetState(barrier, BARI_BREAKING);
             }
             break;
         }
-        if (fn_801F2DB4(p, 'NULL', 'NULL', 0)) {
-            p->mDamageTimer = 0;
+        if (fn_801F2DB4(barrier, 'NULL', 'NULL', 0)) {
+            barrier->mDamageTimer = 0;
         }
-        u8 hit = fn_801F2B7C(p, p->mHitType, -1, 10);
-        if (!hit) {
-            fn_80239914(box, p->mRoomId, p->mRoomHandle);
+        u8 hitPlayers = Actor_HitOverlappingPlayers(barrier, barrier->mHitType, -1, 10);
+        if (!hitPlayers) {
+            Players_RegisterArea(hitBox, barrier->mRoomId, barrier->mRoomHandle);
         } else {
-            for (s32 i = 0; i < 4; i++) {
-                if (hit & (1 << i)) {
-                    fn_80230FD0(i, 0x20042);
+            for (s32 player = 0; player < 4; player++) {
+                if (hitPlayers & (1 << player)) {
+                    PlayPlayerSoundByIndex(player, 0x20042);
                 }
             }
         }
         break;
     }
-    case 1:
-        if (!p->mStrongVariant) {
-            fn_8011F5C0(p, 2);
+    case BARI_DISABLING:
+        if (!barrier->mStrongVariant) {
+            Bari_SetState(barrier, BARI_DISABLED);
         } else {
-            p->mBreakTimer++;
-            if (p->mBreakTimer >= 55) {
-                p->mBreakTimer = 0;
-                fn_8011F5C0(p, 2);
+            barrier->mBreakTimer++;
+            if (barrier->mBreakTimer >= BARI_BREAK_FRAMES) {
+                barrier->mBreakTimer = 0;
+                Bari_SetState(barrier, BARI_DISABLED);
             }
         }
         break;
-    case 2:
-        if (!((BariVt*)p)->v11()) {
-            fn_8011F5C0(p, 0);
+    case BARI_DISABLED:
+        if (!((BariVt*)barrier)->isSwitchSet()) {
+            Bari_SetState(barrier, BARI_ACTIVE);
         }
         break;
-    case 3:
-        if (p->mStrongVariant) {
-            p->mBreakTimer++;
-            if (p->mBreakTimer == 55) {
-                Actor_PlaySound(p, 0x50011, 0);
-                fn_8011F5C0(p, 4);
+    case BARI_BREAKING:
+        if (barrier->mStrongVariant) {
+            barrier->mBreakTimer++;
+            if (barrier->mBreakTimer == BARI_BREAK_FRAMES) {
+                Actor_PlaySound(barrier, 0x50011, 0);
+                Bari_SetState(barrier, BARI_REMOVED);
             }
-        } else if (p->mEmitters[0]->isEnableDeleteEmitter()) {
-            fn_8011F5C0(p, 4);
+        } else if (barrier->mEmitters[0]->isEnableDeleteEmitter()) {
+            Bari_SetState(barrier, BARI_REMOVED);
         }
         break;
-    case 4:
+    case BARI_REMOVED:
         break;
     }
 }
@@ -373,9 +390,9 @@ extern "C" void fn_8011FAF0(Bari* p) {
     p->mFieldB8 = 1;
     p->mFieldBC = 3;
     p->mCollisionMask = 0xa040304;
-    fn_8011F314(p);
+    Bari_SpawnBarrierEffects(p);
     if (((BariVt*)p)->v11()) {
-        fn_8011F5C0(p, 1);
+        Bari_SetState(p, 1);
     }
 }
 

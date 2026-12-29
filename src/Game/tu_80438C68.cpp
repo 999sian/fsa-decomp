@@ -76,34 +76,34 @@ struct Slot0 {
 };
 
 extern "C" void* GetParticleSystem(void);
-extern "C" void* lbl_804B17A0[];
-extern "C" void* lbl_8053AEC8;
+extern "C" void* __vt__8GameOver[];
+extern "C" void* gGameOver;
 extern "C" void __dl__FPv(void* p);
 extern "C" f32 lbl_80543C40;
 extern "C" f32 lbl_80543C44;
 extern "C" void* GetActorPool(void);
-extern "C" u32 fn_8022EA0C(u32 a);
+extern "C" u32 ResolveLinkedPlayerIndex(u32 a);
 extern "C" void* GetPlayerPosition(u32 i);
 extern "C" s32 GetPlayerRoom(u32 i);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, s32 id, void* pos, u32 arg5, s32 arg6, s32 arg7);
 extern "C" u8 fn_8022ADB0(void);
 extern "C" void fn_8022ADE4(void);
-extern "C" void fn_8043D67C(void* a, s32 b, s32 c, u8 d);
+extern "C" void Hud_ShowMessage(void* a, s32 b, s32 c, u8 d);
 extern "C" void Sound_StopBgm(void* a, u32 b);
 extern "C" void fn_802B7CD8(void* p);
-extern "C" void* lbl_8053AED0;
+extern "C" void* gHud;
 extern "C" void* gSoundMgr;
 extern "C" u8 lbl_80529DEC[];
-extern "C" void* lbl_8053AAF8;
-extern "C" void* lbl_8053AB10;
-extern "C" u8 lbl_8050DB0C[];
+extern "C" void* gGameContext;
+extern "C" void* gGraphicsMgr;
+extern "C" u8 gMenuSettings[];
 extern "C" void fn_8022ADCC(void);
 extern "C" s32 ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" void* SpawnParticleEffect(u32 a, void* pos, s32 id, s32 b, s32 c, s32 d, s32 e, s32 f, f32 scale);
 extern "C" void PlayMenuSound(void* mgr, u32 p, s32 v);
 extern "C" void* Pad_IsTriggered(void* a, u32 b, s32 c);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* a, void* p);
-extern "C" void* lbl_8053AD30;
+extern "C" void* gPadState;
 extern "C" f32 lbl_80543C48;
 extern "C" f32 lbl_80543C4C;
 extern "C" f32 lbl_80543C50;
@@ -115,7 +115,7 @@ extern "C" f32 lbl_80543C64;
 extern "C" f32 lbl_80543C68;
 extern "C" void fn_80438C68(u8* p) {
     struct L {
-        static inline void* pos(u32 i) { return GetPlayerPosition(fn_8022EA0C(i)); }
+        static inline void* pos(u32 i) { return GetPlayerPosition(ResolveLinkedPlayerIndex(i)); }
     };
     switch (p[0x58]) {
     case 0:
@@ -143,7 +143,7 @@ extern "C" void fn_80438C68(u8* p) {
             s32 n;
             s32 off;
             s32 i;
-            fn_8043D67C(lbl_8053AED0, 0x33a, 0, lbl_80529DEC[SHARED_FLAG_OFFSET(0x24f)]);
+            Hud_ShowMessage(gHud, 0x33a, 0, lbl_80529DEC[SHARED_FLAG_OFFSET(0x24f)]);
             *(s32*)(p + 0x38) += 1;
             p[0x58] = 3;
             p[0x40] = 5;
@@ -211,7 +211,7 @@ extern "C" u32 fn_80438E94(u8* p) {
     switch (p[0x40]) {
     case 0:
         if (p[0x5a] == 0xff) {
-            if (((u8*)lbl_8053AAF8)[0x7f] == 1) {
+            if (((u8*)gGameContext)[0x7f] == 1) {
                 if (lbl_80529DEC[SHARED_FLAG_OFFSET(0x24f)] != 0) {
                     *(s32*)(p + 0x48) = 0;
                     p[0x5a] = 1;
@@ -219,7 +219,7 @@ extern "C" u32 fn_80438E94(u8* p) {
             } else {
                 p[0x5a] = 0;
             }
-            p[0x5b] = ((u8*)(*(void**)((u8*)lbl_8053AB10 + 0x2c)))[0xc];
+            p[0x5b] = ((u8*)(*(void**)((u8*)gGraphicsMgr + 0x2c)))[0xc];
         }
         if (p[0x5a] != 0) {
             fn_80438C68(p);
@@ -330,7 +330,7 @@ extern "C" u32 fn_80438E94(u8* p) {
         break;
     case 3:
         if (*(s32*)(p + 0x44) == -2) {
-            if (Pad_IsTriggered(lbl_8053AD30, 0x1100, -1) != 0) {
+            if (Pad_IsTriggered(gPadState, 0x1100, -1) != 0) {
                 f32 vec[3];
                 vec[0] = 0.0f; vec[1] = 0.0f; vec[2] = 0.0f;
                 if (*(void**)(p + 0x2c) == 0) {
@@ -353,7 +353,7 @@ extern "C" u32 fn_80438E94(u8* p) {
         }
         break;
     case 4:
-        if ((s32)p[0x42] < *(s16*)(lbl_8050DB0C + 0x5c)) {
+        if ((s32)p[0x42] < *(s16*)(gMenuSettings + 0x5c)) {
             p[0x42] += 1;
         } else {
         *(s32*)(p + 0x3c) += 1;
@@ -382,7 +382,7 @@ extern "C" u32 fn_80438E94(u8* p) {
         break;        }
         break;
     case 6:
-        if ((s32)p[0x42] < *(s16*)(lbl_8050DB0C + 0x5e)) {
+        if ((s32)p[0x42] < *(s16*)(gMenuSettings + 0x5e)) {
             p[0x42] += 1;
         } else {
             lbl_80529DEC[SHARED_STATE_OFFSET(0x237)] = 7;
@@ -417,17 +417,17 @@ extern "C" u32 fn_80438E94(u8* p) {
         *(void**)(p + 0x30)=0;
     }
 
-    if (*(s16*)(p + 0x54) < *(s16*)(lbl_8050DB0C + 0x9c)) {
+    if (*(s16*)(p + 0x54) < *(s16*)(gMenuSettings + 0x9c)) {
         *(s16*)(p + 0x54) += 1;
     } else if (*(f32*)(p + 0x4c) > 0.0f) {
-        *(f32*)(p + 0x4c) = *(f32*)(p + 0x4c) - 255.0f / (f32)*(s16*)(lbl_8050DB0C + 0x9e);
+        *(f32*)(p + 0x4c) = *(f32*)(p + 0x4c) - 255.0f / (f32)*(s16*)(gMenuSettings + 0x9e);
         if (*(f32*)(p + 0x4c) <= 0.0f) {
             p[0x5d] = 0;
             *(f32*)(p + 0x4c) = 0.0f;
         }
     }
     if (p[0x40] == 5) {
-        ((u8*)*(void**)((u8*)lbl_8053AB10 + 0x2c))[0xc] = p[0x5b];
+        ((u8*)*(void**)((u8*)gGraphicsMgr + 0x2c))[0xc] = p[0x5b];
         if (p[0x5f] == 0) {
             fn_8022ADCC();
         }
@@ -439,15 +439,15 @@ extern "C" u32 fn_80438E94(u8* p) {
         p[0x5c] = 0;
     } else {
         if ((u32)(u8)(s32)*(f32*)(p + 0x4c) < p[0x5b]) {
-            ((u8*)*(void**)((u8*)lbl_8053AB10 + 0x2c))[0xc] = (u8)(s32)*(f32*)(p + 0x4c);
+            ((u8*)*(void**)((u8*)gGraphicsMgr + 0x2c))[0xc] = (u8)(s32)*(f32*)(p + 0x4c);
         }
         p[0x5c] = (u8)(s32)(255.0f - *(f32*)(p + 0x4c));
     }
     if (*(s16*)(p + 0x56) > 0) {
-        if (*(s16*)(p + 0x56) < *(s16*)(lbl_8050DB0C + 0x98)) {
+        if (*(s16*)(p + 0x56) < *(s16*)(gMenuSettings + 0x98)) {
             *(s16*)(p + 0x56) += 1;
         } else if (*(f32*)(p + 0x50) < 255.0f) {
-            *(f32*)(p + 0x50) = *(f32*)(p + 0x50) + 255.0f / (f32)*(s16*)(lbl_8050DB0C + 0x9a);
+            *(f32*)(p + 0x50) = *(f32*)(p + 0x50) + 255.0f / (f32)*(s16*)(gMenuSettings + 0x9a);
             if (*(f32*)(p + 0x50) > 255.0f) {
                 *(f32*)(p + 0x50) = 255.0f;
             }
@@ -459,20 +459,20 @@ extern "C" u32 fn_80438E94(u8* p) {
 extern "C" f32 lbl_80543C78;
 extern "C" f32 lbl_80543C7C;
 extern "C" f32 lbl_80543C80;
-extern "C" void* lbl_8053AB10;
+extern "C" void* gGraphicsMgr;
 extern "C" u8* lbl_8053ADC8;
-extern "C" void fn_8013B490(void* p);
+extern "C" void Graphics_SetOrthoPort(void* p);
 extern "C" f64 lbl_80543C70;
 extern "C" void fn_804399A0(u8* param_1)
 {
-    fn_8013B490(lbl_8053AB10);
+    Graphics_SetOrthoPort(gGraphicsMgr);
     FsaVObj* obj = *(FsaVObj**)(param_1 + 0x34);
     obj->v9((s32)*(f32*)(param_1 + 0x50));
     obj = *(FsaVObj**)(param_1 + 0x34);
     obj->v59(0, 0, 0, lbl_80543C78, lbl_80543C78, lbl_80543C7C, lbl_80543C80);
     *(f32*)(*(u8**)(param_1 + 8) + 8) = (f32)*(s32*)(param_1 + 0x3c);
     (*(J2DPane**)(param_1 + 4))->search(0x004e646174613031ULL)->animationTransform();
-    (*(J2DScreen**)(param_1 + 4))->draw(lbl_80543C44, lbl_80543C44, *(J2DGrafContext**)((u8*)lbl_8053AB10 + 0x10));
+    (*(J2DScreen**)(param_1 + 4))->draw(lbl_80543C44, lbl_80543C44, *(J2DGrafContext**)((u8*)gGraphicsMgr + 0x10));
     if (*(u8*)(param_1 + 0x40) == 3) {
         *(u8*)((u8*)lbl_8053ADC8 + 0x20) = 1;
         *(u8*)((u8*)lbl_8053ADC8 + 0x21) = 0;
@@ -519,149 +519,122 @@ static inline void* getEmitterManager() {
     return *(void**)((u8*)GetParticleSystem() + 0xc);
 }
 
-struct T80439B28 {
-    void* vtbl;
-    Slot0* a;
-    Slot0* b;
-    void* emitters[8];
-    void* emitter2c;
-    void* emitter30;
-    Slot0* c;
+// What GetParticleSystem() returns.
+struct ParticleSystem {
+    void deleteEmitter(JPABaseEmitter*& emitter) { mEmitterManager->forceDeleteEmitter(emitter); }
+
+    /* 0x00 */ u8 unk_0x00[0xc];
+    /* 0x0C */ JPAEmitterManager* mEmitterManager;
 };
 
-static inline void fn_80439B28_body(u8* p) {
-    int i;
-    u8* q;
-    *(void**)p = lbl_804B17A0;
-    void* p1 = *(void**)(p + 4);
-    if (p1 != 0) {
-        ((Slot0*)p1)->slot0(1);
-    }
-    *(void**)(p + 4) = 0;
-    void* p2 = *(void**)(p + 8);
-    if (p2 != 0) {
-        ((Slot0*)p2)->slot0(1);
-    }
-    *(void**)(p + 8) = 0;
-    void* p3 = *(void**)(p + 0x34);
-    if (p3 != 0) {
-        ((Slot0*)p3)->slot0(1);
-    }
-    *(void**)(p + 0x34) = 0;
-    for (i = 0, q = p; i < 8; i++, q += 4) {
-        if (*(void**)(q + 0xc) != 0) {
-            void* manager = *(void**)((u8*)GetParticleSystem() + 0xc);
-            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, *(void**)(q + 0xc));
-            *(void**)(q + 0xc) = 0;
-        }
-    }
-    if (*(void**)(p + 0x2c) != 0) {
-        void* manager = *(void**)((u8*)GetParticleSystem() + 0xc);
-        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, *(void**)(p + 0x2c));
-        *(void**)(p + 0x2c) = 0;
-    }
-    if (*(void**)(p + 0x30) != 0) {
-        void* manager = *(void**)((u8*)GetParticleSystem() + 0xc);
-        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, *(void**)(p + 0x30));
-        *(void**)(p + 0x30) = 0;
-    }
-    lbl_8053AEC8 = 0;
-}
+// Game over screen ("gameover.blo"); gGameOver is its only instance.
+class GameOver {
+public:
+    virtual ~GameOver();
 
-extern "C" void** fn_80439B28(void** this_, s16 flag) {
-    int i;
-    u8* q;
-    void* zero;
-    u8* p = (u8*)this_;
-    if (p != 0) {
-        *(void**)p = lbl_804B17A0;
-        void* p1 = *(void**)(p + 4);
-        if (p1 != 0) {
-            ((Slot0*)p1)->slot0(1);
-        }
-        *(void**)(p + 4) = 0;
-        void* p2 = *(void**)(p + 8);
-        if (p2 != 0) {
-            ((Slot0*)p2)->slot0(1);
-        }
-        *(void**)(p + 8) = 0;
-        void* p3 = *(void**)(p + 0x34);
-        if (p3 != 0) {
-            ((Slot0*)p3)->slot0(1);
-        }
-        zero = 0;
-        *(void**)(p + 0x34) = zero;
-        for (i = 0, q = p; i < 8; i++, q += 4) {
-            if (*(void**)(q + 0xc) != 0) {
-                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(getEmitterManager(), *(void**)(q + 0xc));
-                *(void**)(q + 0xc) = zero;
-            }
-        }
-        if (*(void**)(p + 0x2c) != 0) {
-            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(getEmitterManager(), *(void**)(p + 0x2c));
-            *(void**)(p + 0x2c) = 0;
-        }
-        if (*(void**)(p + 0x30) != 0) {
-            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(getEmitterManager(), *(void**)(p + 0x30));
-            *(void**)(p + 0x30) = 0;
-        }
-        lbl_8053AEC8 = 0;
-        if (flag > 0) {
-            __dl__FPv(p);
+    /* 0x04 */ J2DScreen* mScreen;
+    /* 0x08 */ J2DAnmTransform* mAnm;
+    /* 0x0C */ JPABaseEmitter* mEmitters[8];
+    /* 0x2C */ JPABaseEmitter* mEmitter2C;
+    /* 0x30 */ JPABaseEmitter* mEmitter30;
+    /* 0x34 */ J2DPicture* mBlack;
+    /* 0x38 */ s32 mReviveCount;       // times the players were revived instead
+    /* 0x3C */ s32 mAnmFrame;
+    /* 0x40 */ u8 mState;
+    /* 0x41 */ u8 mPblkMaxAlpha;       // alpha the layout gives the 'Pblk' pane
+    /* 0x42 */ u8 mTimer;              // also the 'Pblk' pane's alpha while it fades in
+    /* 0x44 */ s32 mTnglHandle;        // the 'TNGL' actor; -1: not created yet, -2: gone
+    /* 0x48 */ u32 mTnglParam;
+    /* 0x4C */ f32 mSceneAlpha;        // 255 to 0
+    /* 0x50 */ f32 mBlackAlpha;        // 0 to 255, alpha of mBlack
+    /* 0x54 */ s16 mSceneFadeDelay;
+    /* 0x56 */ s16 mBlackFadeDelay;    // counts once it is above 0
+    /* 0x58 */ u8 mReviveStep;
+    /* 0x59 */ u8 mReviveChoice;       // set by the 'TNGL' actor; 0xff: none yet
+    /* 0x5A */ u8 mCanRevive;          // 0xff: not checked yet
+    /* 0x5B */ u8 mSavedSceneAlpha;
+    /* 0x5C */ u8 mFadeAmount;         // 255 - mSceneAlpha
+    /* 0x5D */ u8 unk_0x5D;
+    /* 0x5E */ u8 unk_0x5E;
+    /* 0x5F */ u8 unk_0x5F;
+};
+
+GameOver::~GameOver() {
+    delete mScreen;
+    mScreen = NULL;
+    delete mAnm;
+    mAnm = NULL;
+    delete mBlack;
+    mBlack = NULL;
+    for (int i = 0; i < 8; i++) {
+        if (mEmitters[i] != NULL) {
+            ((ParticleSystem*)GetParticleSystem())->deleteEmitter(mEmitters[i]);
+            mEmitters[i] = NULL;
         }
     }
-    return this_;
+    if (mEmitter2C != NULL) {
+        ((ParticleSystem*)GetParticleSystem())->deleteEmitter(mEmitter2C);
+        mEmitter2C = NULL;
+    }
+    if (mEmitter30 != NULL) {
+        ((ParticleSystem*)GetParticleSystem())->deleteEmitter(mEmitter30);
+        mEmitter30 = NULL;
+    }
+    gGameOver = NULL;
 }
 
 extern "C" void setPriority__9J2DScreenFPCcUlP10JKRArchive(void* self, const char* name, u32 flags, void* archive);
-extern "C" void* fn_80403084(u32 id, const char* name);
+extern "C" void* UI_GetArchive4CResource(u32 id, const char* name);
 extern "C" void* GetSharedArchiveResource(u32 id, const char* name);
 extern "C" void* load__20J2DAnmLoaderDataBaseFPCv(const void* data);
-extern "C" char lbl_8048F6D0[];
-extern "C" void* fn_80439C78(void** this_) {
-    u8* p = (u8*)this_;
-    const char* names = lbl_8048F6D0;
+extern "C" char sGameOverRodata[];
+/* Constructor of the game over screen: loads its layout, animation and black fade picture from
+   the archives, attaches the animation and resets the state. sGameOverRodata holds the file
+   names: +0xc "gameover.blo", +0x1c "gameover.bck", +0x2c "kk_black.bti". */
+extern "C" void* GameOver_Construct(void** this_) {
+    GameOver* self = (GameOver*)this_;
+    const char* names = sGameOverRodata;
 
-    *(void**)p = lbl_804B17A0;
-    lbl_8053AEC8 = p;
-    *(J2DScreen**)(p + 4) = new J2DScreen();
-    setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(p + 4), names + 0xc, 0x1100000, *(void**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x4c)));
+    *(void**)self = __vt__8GameOver;
+    gGameOver = self;
+    self->mScreen = new J2DScreen();
+    setPriority__9J2DScreenFPCcUlP10JKRArchive(self->mScreen, names + 0xc, 0x1100000, *(void**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x4c)));
     OSInitFastCast();
-    *(void**)(p + 8) = load__20J2DAnmLoaderDataBaseFPCv(fn_80403084('SCRN', names + 0x1c));
-    (*(J2DScreen**)(p + 4))->search(0x004e646174613031ULL)->setAnimation(*(J2DAnmTransform**)(p + 8));
-    *(s32*)(p + 0x3c) = 0;
-    *(s32*)(p + 0xc) = 0;
-    *(s32*)(p + 0x10) = 0;
-    *(s32*)(p + 0x14) = 0;
-    *(s32*)(p + 0x18) = 0;
-    *(s32*)(p + 0x1c) = 0;
-    *(s32*)(p + 0x20) = 0;
-    *(s32*)(p + 0x24) = 0;
-    *(s32*)(p + 0x28) = 0;
-    *(s32*)(p + 0x2c) = 0;
-    *(s32*)(p + 0x30) = 0;
-    const ResTIMG* img = (const ResTIMG*)GetSharedArchiveResource('TIMG', names + 0x2c);
-    *(J2DPicture**)(p + 0x34) = new J2DPicture(img);
-    (*(J2DPicture**)(p + 0x34))->setBlackWhite(JUtility::TColor(0xff), JUtility::TColor(0));
-    *(f32*)(p + 0x4c) = 255.0f;
-    *(f32*)(p + 0x50) = 0.0f;
-    *(s16*)(p + 0x54) = 0;
-    *(s16*)(p + 0x56) = 0;
-    *(u8*)(p + 0x40) = 0;
-    *(u8*)(p + 0x42) = 0;
-    (*(J2DScreen**)(p + 4))->search('Pblk')->hide();
-    *(u8*)(p + 0x41) = (*(J2DScreen**)(p + 4))->search('Pblk')->getAlpha();
-    *(u8*)(p + 0x5b) = 0;
-    *(s32*)(p + 0x44) = -1;
-    *(s32*)(p + 0x48) = 0;
-    *(u8*)(p + 0x58) = 0;
-    *(u8*)(p + 0x59) = 0xff;
-    *(u8*)(p + 0x5a) = 0xff;
-    *(s32*)(p + 0x38) = 0;
-    *(u8*)(p + 0x5c) = 0;
-    *(u8*)(p + 0x5d) = 0;
-    *(u8*)(p + 0x5e) = 0;
-    *(u8*)(p + 0x5f) = 0;
+    self->mAnm = (J2DAnmTransform*)load__20J2DAnmLoaderDataBaseFPCv(UI_GetArchive4CResource('SCRN', names + 0x1c));
+    self->mScreen->search(0x004e646174613031ULL /* 'Ndata01' */)->setAnimation(self->mAnm);
+    self->mAnmFrame = 0;
+    self->mEmitters[0] = 0;
+    self->mEmitters[1] = 0;
+    self->mEmitters[2] = 0;
+    self->mEmitters[3] = 0;
+    self->mEmitters[4] = 0;
+    self->mEmitters[5] = 0;
+    self->mEmitters[6] = 0;
+    self->mEmitters[7] = 0;
+    self->mEmitter2C = 0;
+    self->mEmitter30 = 0;
+    const ResTIMG* blackImage = (const ResTIMG*)GetSharedArchiveResource('TIMG', names + 0x2c);
+    self->mBlack = new J2DPicture(blackImage);
+    self->mBlack->setBlackWhite(JUtility::TColor(0xff), JUtility::TColor(0));
+    self->mSceneAlpha = 255.0f;
+    self->mBlackAlpha = 0.0f;
+    self->mSceneFadeDelay = 0;
+    self->mBlackFadeDelay = 0;
+    self->mState = 0;
+    self->mTimer = 0;
+    self->mScreen->search('Pblk')->hide();
+    self->mPblkMaxAlpha = self->mScreen->search('Pblk')->getAlpha();
+    self->mSavedSceneAlpha = 0;
+    self->mTnglHandle = -1;
+    self->mTnglParam = 0;
+    self->mReviveStep = 0;
+    self->mReviveChoice = 0xff;
+    self->mCanRevive = 0xff;
+    self->mReviveCount = 0;
+    self->mFadeAmount = 0;
+    self->unk_0x5D = 0;
+    self->unk_0x5E = 0;
+    self->unk_0x5F = 0;
     return this_;
 }
 

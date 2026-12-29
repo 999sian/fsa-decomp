@@ -16,7 +16,7 @@ extern "C" void fn_801E4D74(u8* this_) {
 }
 
 extern "C" u8* GetActorPool();
-extern "C" s32 fn_801F7818(u8* this_, u32 fourcc, s32 room, u8** list, s32 max);
+extern "C" s32 ActorPool_ListOfTypeInRoom(u8* this_, u32 fourcc, s32 room, u8** list, s32 max);
 extern "C" s32 ActorPool_GetByHandle(u8* a, s32 id);
 extern "C" void fn_801D7874(u8* p);
 extern "C" void fn_801D7830(u8* p);
@@ -65,7 +65,7 @@ extern "C" void fn_801E4D88(u8* this_) {
     JGeometry::TVec3<f32> zero;
     JGeometry::TVec3<f32> zero2;
     JGeometry::TVec3<f32> movePos;
-    count = fn_801F7818(GetActorPool(), 0x48424D42, *(s32*)(this_ + 4), list, -1);
+    count = ActorPool_ListOfTypeInRoom(GetActorPool(), 0x48424D42, *(s32*)(this_ + 4), list, -1);
     for (cleanupIndex = 0, p = this_; cleanupIndex < 16; cleanupIndex++, p += 0x14) {
         if (p[0x30c] == 0) continue;
         i = *(s32*)(p+0x308);
@@ -174,7 +174,7 @@ extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" void fn_801D789C(u8* p);
 extern "C" s32 fn_80230188(s32 i);
 extern "C" void fn_80230224(s32 i, s32 b);
-extern "C" s32 fn_801D08B4(u8* this_, s32 i, u8* pos, f32 range);
+extern "C" s32 Actor_IsPlayerInRange(u8* this_, s32 i, u8* pos, f32 range);
 extern "C" f32* GetPlayerPosition(s32 i);
 extern "C" void fn_80236074(s32 i, s32 a, s32 b);
 extern "C" void fn_801EB00C(u8* a, f32* b, f32* c);
@@ -185,10 +185,10 @@ extern "C" void fn_80230AD4(s32 i);
 extern "C" s32 Player_GetFacingByIndex(s32 i);
 extern "C" void fn_8021BD18(u8* p, s32 v);
 extern "C" void fn_8021BCBC(u8* p);
-extern "C" void fn_80230498(s32 i, f32* v, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void SetPlayerPoseAtPosition(s32 i, f32* v, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_8022CB94(s32 i);
 extern "C" s32 HitPlayerGroup(s32 i, s32 b, f32* p, s32 d);
-extern "C" void fn_8023DFF4(s32 i, f32* v);
+extern "C" void Player_AddDisplacement(s32 i, f32* v);
 extern "C" void ReleasePlayerHeld(s32 i);
 // Bogf_UpdateVortexPlayers: what the boss's vortex does to the players. It pulls in those in range, and lifts
 // and spins those who reach the middle, who lose rupees all the while. Once they're at the top it throws them
@@ -231,7 +231,7 @@ clear_slot:
             continue;
         }
         if (!slot->mPlayers[0].mCaught &&
-            !(u8)fn_801D08B4((u8*)bogf, j, (u8*)&bogf->mPos, bogf->mVortexRadius)) continue;
+            !(u8)Actor_IsPlayerInRange((u8*)bogf, j, (u8*)&bogf->mPos, bogf->mVortexRadius)) continue;
         bogfDy = bogf->mPos.y - bogf->mPrevPos.y;
         bogfDx = bogf->mPos.x - bogf->mPrevPos.x;
         f32* pos = GetPlayerPosition(j);
@@ -262,7 +262,7 @@ clear_slot:
                 if ((bogf->mFlags & BOGF_FLAG_VORTEX_ON) && !(u8)fn_80236BEC(j)) {
                     pull.x += bogfDx;
                     pull.y += bogfDy;
-                    fn_8023DFF4(j, &pull.x);
+                    Player_AddDisplacement(j, &pull.x);
                     ReleasePlayerHeld(j);
                 }
             } else {
@@ -271,7 +271,7 @@ clear_slot:
                 newPos.z = playerPos.z;
                 newPos.add(pull);
                 fn_8021BCBC((u8*)&slot->mPlayers[0].mSpinFrame);
-                fn_80230498(j, &newPos.x, slot->mPlayers[0].mSpinFrame, 255, -128, -128, 0);
+                SetPlayerPoseAtPosition(j, &newPos.x, slot->mPlayers[0].mSpinFrame, 255, -128, -128, 0);
                 fn_8022CB94(j);
                 dropped = 0;
                 thrown = 0;
@@ -297,7 +297,7 @@ clear_slot:
             }
         } else if ((bogf->mFlags & BOGF_FLAG_VORTEX_ON) && !(GetPlayerPosition(j)[2] >= bogf->mVortexTop) &&
                    !(u8)fn_80236BEC(j)) {
-            fn_8023DFF4(j, &pull.x);
+            Player_AddDisplacement(j, &pull.x);
             ReleasePlayerHeld(j);
         }
     }
@@ -312,7 +312,7 @@ extern "C" f32 lbl_8053F590;
 extern "C" f32 lbl_8053F594;
 extern "C" f32 lbl_8053F598;
 extern "C" s32 Actor_FindPlayerInRange(u8* this_, u8* pos, f32 range);
-extern "C" s16 fn_801D0280(const u8* this_, s32 idx = -1);
+extern "C" s16 Actor_AngleToPlayerRecord(const u8* this_, s32 idx = -1);
 extern "C" void fn_801E5BA8(u8* this_, BombActor* actor, BombThrowDir* dir, u8 flag) {
     JGeometry::TVec2<f32> v;
     s32 id = actor->mHandle;
@@ -331,7 +331,7 @@ extern "C" void fn_801E5BA8(u8* this_, BombActor* actor, BombThrowDir* dir, u8 f
         } else {
             s32 idx = Actor_FindPlayerInRange(this_, this_ + 0xc, lbl_8053F594);
             if (idx >= 0 && this_[idx * 0x18 + 0x2a8] == 0) {
-                u16 ang = fn_801D0280(this_, idx);
+                u16 ang = Actor_AngleToPlayerRecord(this_, idx);
                 v.set(JMath::sincosTable_.mTable[ang >> 5].first, JMath::sincosTable_.mTable[ang >> 5].second);
             } else {
                 v.set(dir[0], dir[1]);

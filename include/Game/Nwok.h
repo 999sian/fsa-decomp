@@ -26,6 +26,18 @@ struct NwokActor : Actor {
     /* 0x28C */ u8 field_28C[4];
     /* 0x290 */ JGeometry::TVec3f mCarryPos[4]; /* per player: last position while carried */
     /* 0x2C0 */ s32 mMessage;
+
+    /* mLevel is the next "chickens remaining" notice to give; field_28C[0..2] are set once
+       each one has been shown. */
+    enum { LAST_NOTICE = 2, MSG_CHICKENS_REMAINING = 0x42a };
+};
+
+/* 'NIWA': a chicken, as far as the pen looks at it. */
+struct NiwaActor : Actor {
+    /* 0x230 */ u8 unk_230[0x2C];
+    /* 0x25C */ s32 mPlayer;           /* the player it counts for */
+    /* 0x260 */ u8 unk_260[0x48];
+    /* 0x2A8 */ u8 mInPen;
 };
 
 #endif

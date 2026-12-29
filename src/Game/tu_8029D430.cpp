@@ -57,7 +57,7 @@ extern "C" u8 isSamePlayerGroup(s32 p, s32 q);
 extern "C" u8 fn_8023B0F4(s32 player, Box* box, s32 room, s32 a, f32 f);
 extern "C" void HitPlayerGroup(s32 player, s32 a, Vec3* pos, s32 b);
 extern "C" u8 fn_801F2B20(void* this_, s32 a);
-extern u8* lbl_8053AAF8;
+extern u8* gGameContext;
 
 // THCL update (vtable slot 3)
 extern "C" void fn_8029D4A8(ThclActor* this_) {
@@ -75,7 +75,7 @@ extern "C" void fn_8029D4A8(ThclActor* this_) {
     box.x1 += this_->mPos.x;
     box.y1 += this_->mPos.y;
     s32 val;
-    if (lbl_8053AAF8[0x7f] != 0) {
+    if (gGameContext[0x7f] != 0) {
         val = 0;
     } else {
         val = this_->mHitType;

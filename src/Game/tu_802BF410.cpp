@@ -2,7 +2,7 @@
 
 extern "C" void* GetAreaManager(void);
 extern "C" void MapData_SetTile(void* mgr, s32 id, s32 n, s32 flag);
-extern "C" void* lbl_8053AB10;
+extern "C" void* gGraphicsMgr;
 static const u16 sTileFlags[] = {0x20, 0x360, 0x370, 0x361, 0x371};
 static const u16 sUpperTiles[] = {0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f, 0xa0, 0xa1, 0xa2, 0xa3, 0xfff};
 static const u16 sLowerTiles[] = {0x28, 0x29, 0x2a, 0x2b, 0x2c, 0x2d, 0x2e, 0x2f, 0xb0, 0xb1, 0xb2, 0xb3, 0x100f};
@@ -11,7 +11,7 @@ extern "C" f32 lbl_80540C30;
 extern "C" f32 lbl_80540C34;
 extern "C" u16 fn_802D7B34(void* cfg, s32 room, s32 n);
 extern "C" void fn_802D7BE8(void* cfg, s32 room, s32 n, s32 k);
-extern "C" void fn_801F0D20(Actor* this_, s32 state);
+extern "C" void Actor_PlayJingle(Actor* this_, s32 state);
 extern "C" void SpawnParticleEffect(s32 id, void* pos, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern "C" void Actor_PlaySound(Actor* this_, s32 a, s32 b);
 
@@ -70,10 +70,10 @@ extern "C" void TileSetter_Trigger(Actor* this_) {
     if (*(s32*)(self + 0x248) == 0) {
         switch (*(s32*)(self + 0x234)) {
         case 0:
-            MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4), *(s32*)(self + 0x24c), 0x30);
+            MapData_SetTile(*(void**)((u8*)gGraphicsMgr + 0x20), *(s32*)(self + 0x4), *(s32*)(self + 0x24c), 0x30);
             break;
         case 1:
-            MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4), *(s32*)(self + 0x24c),
+            MapData_SetTile(*(void**)((u8*)gGraphicsMgr + 0x20), *(s32*)(self + 0x4), *(s32*)(self + 0x24c),
                         sTileFlags[*(s32*)(self + 0x23c)]);
             break;
         case 2: {
@@ -92,7 +92,7 @@ extern "C" void TileSetter_Trigger(Actor* this_) {
                     fn_802D7BE8(GetAreaManager(), *(s32*)(self + 0x4), *(s32*)(self + 0x254), lowerTile - 0xa6);
                 }
                 layerOffset = layer;
-                MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4) + layerOffset, cell,
+                MapData_SetTile(*(void**)((u8*)gGraphicsMgr + 0x20), *(s32*)(self + 0x4) + layerOffset, cell,
                             sLowerTiles[*(s32*)(self + 0x240)]);
                 // the cell above, across the 16x16 block boundary if needed
                 if ((cell & 0x100) != ((cell - 0x10) & 0x100)) {
@@ -100,39 +100,39 @@ extern "C" void TileSetter_Trigger(Actor* this_) {
                 } else {
                     cell -= 0x10;
                 }
-                MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4) + layerOffset, cell,
+                MapData_SetTile(*(void**)((u8*)gGraphicsMgr + 0x20), *(s32*)(self + 0x4) + layerOffset, cell,
                             sUpperTiles[*(s32*)(self + 0x240)]);
             } else {
-                MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4) + (u8)layer, cell,
+                MapData_SetTile(*(void**)((u8*)gGraphicsMgr + 0x20), *(s32*)(self + 0x4) + (u8)layer, cell,
                             sTilePairs[pairIndex][1]);
                 if ((cell & 0x100) != ((cell - 0x10) & 0x100)) {
                     cell -= 0x110;
                 } else {
                     cell -= 0x10;
                 }
-                MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4) + (u8)layer, cell,
+                MapData_SetTile(*(void**)((u8*)gGraphicsMgr + 0x20), *(s32*)(self + 0x4) + (u8)layer, cell,
                             sTilePairs[pairIndex][0]);
             }
-            MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4), *(s32*)(self + 0x24c), 0x17);
+            MapData_SetTile(*(void**)((u8*)gGraphicsMgr + 0x20), *(s32*)(self + 0x4), *(s32*)(self + 0x24c), 0x17);
             break;
         }
         case 3:
             switch (*(s32*)(self + 0x244)) {
             case 0:
             case 3:
-                fn_801F0D20(this_, 3);
+                Actor_PlayJingle(this_, 3);
                 break;
             case 1:
-                fn_801F0D20(this_, 0x42);
+                Actor_PlayJingle(this_, 0x42);
                 break;
             case 2:
-                fn_801F0D20(this_, 6);
+                Actor_PlayJingle(this_, 6);
                 break;
             case 4:
-                fn_801F0D20(this_, 0x61);
+                Actor_PlayJingle(this_, 0x61);
                 break;
             case 5:
-                fn_801F0D20(this_, 0x61);
+                Actor_PlayJingle(this_, 0x61);
                 this_->detach();
                 break;
             }
@@ -156,13 +156,13 @@ extern "C" void fn_802D4874(void* cfg, s32 room, u16 tile, void* a, void* b);
 extern "C" void fn_802D4768(void* cfg, s32 room, u16 tile, void* a, void* b);
 extern "C" u8 fn_802D4ADC(void* cfg, s32 room, u16 tile);
 extern "C" void MapData_SetTile(void* mgr, s32 id, s32 n, s32 flag);
-extern "C" s32 fn_80226BC4(f32* pos, s32 n);
-extern "C" void* lbl_8053AB10;
+extern "C" s32 Map_GetTileIndexAtPosition(f32* pos, s32 n);
+extern "C" void* gGraphicsMgr;
 extern "C" f32 lbl_80540C30;
 extern "C" f32 lbl_80540C34;
 extern "C" u16 fn_802D7B34(void* cfg, s32 room, s32 n);
 extern "C" void fn_802D7BE8(void* cfg, s32 room, s32 n, s32 k);
-extern "C" void fn_801F0D20(Actor* this_, s32 state);
+extern "C" void Actor_PlayJingle(Actor* this_, s32 state);
 extern "C" void SpawnParticleEffect(s32 id, void* pos, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern "C" void Actor_PlaySound(Actor* this_, s32 a, s32 b);
 extern "C" void fn_802BF7CC(Actor* this_) {
@@ -183,14 +183,14 @@ extern "C" void fn_802BF7CC(Actor* this_) {
     y = *(f32*)(self + 0x10);
     pos[0] = *(f32*)(self + 0xc);
     pos[1] = y;
-    *(s32*)(self + 0x24c) = fn_80226BC4(pos, *(s32*)(self + 0x4));
+    *(s32*)(self + 0x24c) = Map_GetTileIndexAtPosition(pos, *(s32*)(self + 0x4));
     *(s32*)(self + 0x248) = 0;
 
     switch (*(s32*)(self + 0x234)) {
     case 0:
         fn_802D4874(GetAreaManager(), *(s32*)(self + 0x4), (u16)*(s32*)(self + 0x24c), self + 0x250, self + 0x258);
         if (fn_802D4ADC(GetAreaManager(), *(s32*)(self + 0x4), (u16)*(s32*)(self + 0x24c)) == 1) {
-            MapData_SetTile(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4), *(s32*)(self + 0x24c), 0x10);
+            MapData_SetTile(*(void**)((u8*)gGraphicsMgr + 0x20), *(s32*)(self + 0x4), *(s32*)(self + 0x24c), 0x10);
             self[0x11c] = 0;
         }
         break;

@@ -20,7 +20,7 @@ extern "C" void* fn_802EB21C(void* this_, short how) {
     return this_;
 }
 
-// fn_802EB27C - TKRA: releases every linked actor that is in state 3;
+// Tkra_ReleaseLinkedActors - TKRA: releases every linked actor that is in state 3;
 // returns whether any was found.
 extern "C" void* GetActorPool();
 extern "C" void* ActorPool_GetByHandle(void* reg, s32 id);
@@ -40,12 +40,12 @@ extern "C" void fn_8037AE30(void*);
 extern "C" s32 Game_CountActivePlayers(void*);
 extern "C" s32 fn_801F6058(void*, s32);
 extern "C" s32 RandomInt(s32);
-extern "C" void fn_80230FD0(s32, s32);
+extern "C" void PlayPlayerSoundByIndex(s32, s32);
 extern "C" void fn_802A3948(void*, void*, s32, s32, s32);
 extern "C" s32 fn_802D4C10(TkraG*, s32, u16);
 extern "C" void fn_802D7D00(TkraG*, s32, s32, s32);
 extern "C" void* SpawnParticleEffect(s32 id, void* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
-extern u8* lbl_8053AAF8;
+extern u8* gGameContext;
 extern void* lbl_8053AD70;
 extern void* lbl_8053AC98;
 extern u8 lbl_80529DEC[];
@@ -57,7 +57,7 @@ extern const f32 lbl_805413BC;
 extern "C" void* GetActorPool();
 static inline u8 tkraCanOpen(char* p) {
     u8 ok = 0;
-    if (lbl_8053AAF8[0x7e] == 1) {
+    if (gGameContext[0x7e] == 1) {
         if (fn_802308E0(*(s32*)(p + 0x240)) == 1) {
             ok = 1;
         }
@@ -71,7 +71,7 @@ struct TkraObj {
     u8 pad[0x24c];
     s32 ids[4];
 };
-extern "C" u8 fn_802EB27C(TkraObj* p) {
+extern "C" u8 Tkra_ReleaseLinkedActors(TkraObj* p) {
     u8 found = 0;
     for (s32 i = 0; i < 4; i++) {
         s32 v = p->ids[i];
@@ -103,7 +103,7 @@ extern "C" u8 fn_802EB314(char* chest) {
     f32 spawnOffsetX;
     opened = 0;
     canOpen = 0;
-    if (lbl_8053AAF8[0x7e] == 1) {
+    if (gGameContext[0x7e] == 1) {
         if (fn_802308E0(*(s32*)(chest + TKRARewardFields::OPENING_PLAYER)) == 1) {
             canOpen = 1;
         }
@@ -112,7 +112,7 @@ extern "C" u8 fn_802EB314(char* chest) {
         canOpen = 1;
     }
     if (canOpen == 1) {
-        if (lbl_8053AAF8[0x7e] == 1) {
+        if (gGameContext[0x7e] == 1) {
             s32 upgradeEnabled;
             s32 stageGroup = *(s32*)(lbl_80529DEC + SHARED_STAGE);
             s32 stageIndex = *(s32*)(lbl_80529DEC + SHARED_STAGE_PART);
@@ -130,12 +130,12 @@ extern "C" u8 fn_802EB314(char* chest) {
             if (upgradeEnabled != 0) {
                 rewardId = *(s32*)(chest + TKRARewardFields::REWARD_ID);
                 if (rewardId <= 2 || rewardId == 0x2f) {
-                    s32 playerCount = Game_CountActivePlayers(lbl_8053AAF8);
+                    s32 playerCount = Game_CountActivePlayers(gGameContext);
                     if (*(s32*)(chest + TKRARewardFields::OPENING_PLAYER) == fn_801F6058(GetActorPool(), playerCount - 1)) {
                         upgradeChance = 20;
-                        if (Game_CountActivePlayers(lbl_8053AAF8) == 3) {
+                        if (Game_CountActivePlayers(gGameContext) == 3) {
                             upgradeChance = 30;
-                        } else if (Game_CountActivePlayers(lbl_8053AAF8) == 4) {
+                        } else if (Game_CountActivePlayers(gGameContext) == 4) {
                             upgradeChance = 50;
                         }
                         if (RandomInt(100) <= upgradeChance) {
@@ -157,7 +157,7 @@ extern "C" u8 fn_802EB314(char* chest) {
             spawnPos.z = playerPos.z;
             rewardId = *(s32*)(chest + TKRARewardFields::REWARD_ID);
             if (rewardId >= TKRARewardFields::GROUP_REWARD_MIN) {
-                if (lbl_8053AAF8[0x7e] == 1) {
+                if (gGameContext[0x7e] == 1) {
                     if ((u8)IsPlayerLinked(playerIndex) == 1) {
                         if (*(s32*)(chest + TKRARewardFields::LINK_TARGET_PLAYER) == GetPlayerLinkTargetIndex(playerIndex)) {
                             if (playerIndex == *(s32*)(chest + TKRARewardFields::OPENING_PLAYER)) {
@@ -207,7 +207,7 @@ extern "C" u8 fn_802EB314(char* chest) {
             }
         }
         if (*(s32*)(chest + TKRARewardFields::OPEN_MODE) == TKRARewardFields::TILE_CHEST) {
-            fn_80230FD0(*(s32*)(chest + TKRARewardFields::OPENING_PLAYER), 0x20013);
+            PlayPlayerSoundByIndex(*(s32*)(chest + TKRARewardFields::OPENING_PLAYER), 0x20013);
             fn_802A3948(lbl_8053AC98, chest + TKRARewardFields::TILE_POSITION_X, 0, *(s32*)(chest + TKRARewardFields::ROOM), 0x10);
             tileFlagIndex = fn_802D4C10(GetAreaManager(), *(s32*)(chest + TKRARewardFields::ROOM), *(u32*)(chest + TKRARewardFields::TILE_ID));
             if (tileFlagIndex != -1) {
@@ -234,7 +234,7 @@ void Tkra_EmptyHook(void) {}
 #include "JSystem/JGeometry/Vec.h"
 struct TkraG { u8 pad[0x131df]; u8 arr[4]; };
 extern "C" TkraG* GetAreaManager(void);
-extern "C" u32 fn_80226BC4(f32* pos, s32 room);
+extern "C" u32 Map_GetTileIndexAtPosition(f32* pos, s32 room);
 extern "C" u8 fn_802D49A8(void* g, s32 room, u16 idx);
 extern const f32 lbl_805413B0;
 extern const f32 lbl_805413B4;
@@ -249,21 +249,21 @@ extern const f32 lbl_805413E8;
 
 #include "JSystem/JGeometry/Box.h"
 #include "Game/ItemBase.h"
-extern "C" s32 fn_8023AF14(void*, s32, s32, f32);
+extern "C" s32 FindPlayerInBox(void*, s32, s32, f32);
 extern "C" u16 MapData_GetTile(void*, s32, u32);
 extern "C" s32 Player_GetFacingByIndex(s32);
-extern "C" void fn_8022FEB8(void*, s32, s32, s32, s32);
+extern "C" void Players_OfferInteractionInArea(void*, s32, s32, s32, s32);
 extern "C" bool IsPlayerLinked(s32);
 extern "C" s32 GetPlayerLinkTargetIndex(s32);
 extern "C" bool IsPlayerCarrying(s32);
-extern "C" s32 fn_8022EA0C(s32);
-extern "C" s32 fn_8030AAF4(s32);
-extern "C" u32 fn_80309D6C(void*, s32, u32);
+extern "C" s32 ResolveLinkedPlayerIndex(s32);
+extern "C" s32 PlayerIndexToPadChannel(s32);
+extern "C" u32 Pad_GetTriggeredButtons(void*, s32, u32);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" s32 Actor_CreateByID(void*, u32, s32, JGeometry::TVec3f*, u32, s32, s32);
-extern char* lbl_8053AB10;
-extern void* lbl_8053AD30;
+extern char* gGraphicsMgr;
+extern void* gPadState;
 
 struct TKRA {
     virtual void v0();
@@ -329,10 +329,10 @@ extern "C" void fn_802EB90C(TkraChest* this_) {
     }
     box.set(*(JGeometry::TBox2f*)&chest->left);
     box.addPos(x, y);
-    chest->openingPlayer = fn_8023AF14(&box, chest->room, 0, 0.0f);
+    chest->openingPlayer = FindPlayerInBox(&box, chest->room, 0, 0.0f);
     switch (chest->state) {
     case TKRA_WAIT_FOR_CHEST:
-        if ((u16)MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), chest->room, chest->tile) == TKRA_CHEST_TILE) {
+        if ((u16)MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), chest->room, chest->tile) == TKRA_CHEST_TILE) {
             chest->state = TKRA_CLOSED;
         }
         break;
@@ -355,7 +355,7 @@ extern "C" void fn_802EB90C(TkraChest* this_) {
             chest->bottom = 18.0f;
             box.set(*(JGeometry::TBox2f*)&chest->left);
             box.addPos(x, y);
-            fn_8022FEB8(&box, chest->room, chest->handle, 1, 1);
+            Players_OfferInteractionInArea(&box, chest->room, chest->handle, 1, 1);
         }
         chest->openingLeader = chest->openingPlayer;
         if (IsPlayerLinked(chest->openingPlayer)) {
@@ -363,8 +363,8 @@ extern "C" void fn_802EB90C(TkraChest* this_) {
         }
         // 0x100: the A button
         if (isFacing == 1 && !IsPlayerCarrying(chest->openingPlayer) &&
-            chest->openingPlayer == fn_8022EA0C(chest->openingPlayer) &&
-            fn_80309D6C(lbl_8053AD30, fn_8030AAF4(chest->openingLeader), 0x100) != 0 &&
+            chest->openingPlayer == ResolveLinkedPlayerIndex(chest->openingPlayer) &&
+            Pad_GetTriggeredButtons(gPadState, PlayerIndexToPadChannel(chest->openingLeader), 0x100) != 0 &&
             ((TKRA*)chest)->open()) {
             chest->active = 0;
         }
@@ -450,7 +450,7 @@ extern "C" void fn_802EBDCC(char* this_) {
         *(f32*)(this_ + 0x6c) = lbl_805413CC;
     }
     JGeometry::TVec2<f32> p(*(f32*)(this_ + 0x25c), *(f32*)(this_ + 0x260));
-    *(u32*)(this_ + 0x23c) = fn_80226BC4((f32*)&p, *(s32*)(this_ + 0x4));
+    *(u32*)(this_ + 0x23c) = Map_GetTileIndexAtPosition((f32*)&p, *(s32*)(this_ + 0x4));
     if (fn_802D49A8(GetAreaManager(), *(s32*)(this_ + 0x4), *(u32*)(this_ + 0x23c)) == 1) {
         this_[0x11c] = 0;
     }

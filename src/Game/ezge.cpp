@@ -7,7 +7,7 @@ void detach__5ActorFv(void* this_);
 u8 ItemBase_ShootAtNearestPlayer(void* this_, u32 id, f32 a, f32 b);
 void Actor_PlaySound(void* this_, u32 a, s32 b);
 void ItemBase_Init(void* this_);
-extern u8* lbl_8053AAF8;
+extern u8* gGameContext;
 }
 void operator delete(void* p);
 extern void* lbl_804A6660[];
@@ -105,7 +105,7 @@ extern "C" void fn_8021D2FC(FbgeActor* this_) {
 // FBGE init (vtable slot 1)
 extern "C" void fn_8021D3AC(FbgeActor* this_) {
     ItemBase_Init(this_);
-    if (lbl_8053AAF8[0x7e] != 0) {
+    if (gGameContext[0x7e] != 0) {
         if ((this_->mSpawnParam >> 1) & 1) {
             this_->mActiveFlag = 0;
             return;

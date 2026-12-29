@@ -87,7 +87,7 @@ extern "C" s32 GetPlayerRoom(s32 player);
 extern "C" void fn_8022E088(s32 player, s32 index, JGeometry::TVec3f* out);
 extern "C" void fn_8022DF48(s32 player);
 extern "C" void Player_ApplyPlatformMove(s32 player, JGeometry::TVec3f* delta);
-extern "C" void fn_802D8050(void* mgr, s32 id, s32 state, s32 flag);
+extern "C" void setRoomSwitch(void* mgr, s32 id, s32 state, s32 flag);
 extern const f32 lbl_8053CB3C;
 
 
@@ -240,7 +240,7 @@ extern "C" void Rnbw_Update(RnbwActor* this_) {
         }
         {
             appearedSwitch = this_->mAppearedSwitch;
-            if (appearedSwitch >= 0) fn_802D8050(GetAreaManager(), appearedSwitch, 1, 0xff);
+            if (appearedSwitch >= 0) setRoomSwitch(GetAreaManager(), appearedSwitch, 1, 0xff);
         }
         break;
     }

@@ -162,7 +162,7 @@ extern "C" s32 fn_801BFA50(char* this_) {
 
 extern "C" void ItemBase_Init(void* this_);
 extern "C" s32 RandomInt(s32 n);
-extern "C" void fn_801D2608(void* obj, void* tbl, s32 n);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void* obj, void* tbl, s32 n);
 extern "C" void AnmSeqCtrl_SetSeq(void* obj, s32 a, s32 b, s32 c);
 extern u8 lbl_8053A128[8];
 extern const f32 lbl_8053ED80;
@@ -208,13 +208,13 @@ extern "C" void fn_801C097C(char* this_) {
     *(s32*)(this_ + 0x250) = RandomInt(0x37) + 6;
     *(f32*)(this_ + 0x254) = lbl_8053ED34;
     *(f32*)(this_ + 0x258) = lbl_8053ED34;
-    fn_801D2608(this_ + 0x270, lbl_8053A128, 2);
+    AnmSeqCtrl_SetSequenceTable(this_ + 0x270, lbl_8053A128, 2);
     AnmSeqCtrl_SetSeq(this_ + 0x270, 0, 0, 0);
 }
 
 extern "C" void fn_801D22A0(void* obj, s32 a, s32 b);
 extern "C" void Actor_PlaySound(void* this_, u32 id, u32 c);
-extern "C" s16 fn_801D0280(void* this_, s32 id);
+extern "C" s16 Actor_AngleToPlayerRecord(void* this_, s32 id);
 extern const f32 lbl_8053ED68;
 
 static inline void tndrSetRoute(char* this_) {
@@ -260,7 +260,7 @@ extern "C" void fn_801C0438(char* this_, s32 st) {
     case 4:
         fn_801D22A0(this_ + 0x270, 1, 2);
         *(f32*)(this_ + 0x258) = lbl_8053ED68;
-        *(s16*)(this_ + 0x2b2) = fn_801D0280(this_, *(s32*)(this_ + 0x2a8));
+        *(s16*)(this_ + 0x2b2) = Actor_AngleToPlayerRecord(this_, *(s32*)(this_ + 0x2a8));
         break;
     case 5: {
         fn_801D22A0(this_ + 0x270, 1, 2);
@@ -386,7 +386,7 @@ extern "C" void Tndr_UpdateOrbit(char* this_) {
     tndr->orbitY = op[1];
 }
 #pragma opt_dead_code reset
-extern "C" void fn_801D01A0(void* this_, void* target, f32 maxd, f32* out);
+extern "C" void Actor_CalcStepToPos(void* this_, void* target, f32 maxd, f32* out);
 extern const f64 lbl_8053ED50;
 extern const f32 lbl_8053ED40;
 extern const f32 lbl_8053ED44;
@@ -424,7 +424,7 @@ extern "C" void fn_801BFD08(char* this_) {
     switch (*(s32*)(this_ + 0x248)) {
     case 2:
     case 5:
-        fn_801D01A0(this_, this_ + 0x2b8, FLT_MAX, v);
+        Actor_CalcStepToPos(this_, this_ + 0x2b8, FLT_MAX, v);
         *(f32*)(this_ + 0x3c) = v[0];
         *(f32*)(this_ + 0x40) = v[1];
         if (*(s32*)(this_ + 0x248) == 5) {
@@ -466,10 +466,10 @@ extern "C" s32 Actor_FindPlayerInRange(void* this_, void* pos, f32 f);
 extern "C" u8 fn_80230188(s32 i);
 extern "C" u8 fn_801D0B44(void* this_, s32 id);
 extern "C" u8 isSamePlayerGroup(u32 i, s32 b);
-extern "C" s32 fn_802265FC(void* a, s32 b);
+extern "C" s32 Map_GetTerrainAtPosition(void* a, s32 b);
 static inline u16 tndrTileAt(f32 x, f32 y, s32 room) {
     JGeometry::TVec2<f32> pos(x, y);
-    return fn_802265FC(&pos, room);
+    return Map_GetTerrainAtPosition(&pos, room);
 }
 // Updates TNDR's target selection and transitions between rising, pursuing, charging, and descending.
 extern "C" void fn_801BFF04(TndrBehavior* tndr) {

@@ -415,40 +415,41 @@ void JAISeMgr::mixOut()
 bool JAISeMgr::startSound(JAISoundID soundID, JAISoundHandle *handle,
                           const JGeometry::TVec3f *pos)
 {
+    // Stop any sound on the handle before trying to allocate its replacement.
     if (handle && *handle)
     {
         (*handle)->stop();
     }
 
-    JAISoundInfo *pSoundInfo = JASGlobalInstance<JAISoundInfo>::getInstance();
-   
+    JAISoundInfo *soundInfo = JASGlobalInstance<JAISoundInfo>::getInstance();
+
     int categoryIndex;
-    u32 prio;
-    if (pSoundInfo != NULL)
+    u32 priority;
+    if (soundInfo != NULL)
     {
-        categoryIndex = pSoundInfo->getCategory(soundID);
-        prio = pSoundInfo->getPriority(soundID);
+        categoryIndex = soundInfo->getCategory(soundID);
+        priority = soundInfo->getPriority(soundID);
     }
     else
     {
         categoryIndex = soundID.mId.mBytes.mGroupId;
-        prio = 0;
+        priority = 0;
     }
-    JAISe *pJAISe = newSe_(categoryIndex, prio);
-    if (pJAISe == NULL)
+    JAISe *effect = newSe_(categoryIndex, priority);
+    if (effect == NULL)
     {
         JASReport("cannot new Se %08x.", (u32)soundID);
         return false;
     }
-    JAIAudience *pAudience = getAudience(categoryIndex);
-    pJAISe->JAISeMgr_startID_(soundID, pos, pAudience);
-    if (pSoundInfo != NULL)
+    JAIAudience *audience = getAudience(categoryIndex);
+    effect->JAISeMgr_startID_(soundID, pos, audience);
+    if (soundInfo != NULL)
     {
-        pSoundInfo->getSeInfo(soundID, pJAISe);
+        soundInfo->getSeInfo(soundID, effect);
     }
     if (handle != NULL)
     {
-        pJAISe->attachHandle(handle);
+        effect->attachHandle(handle);
     }
     return true;
 }

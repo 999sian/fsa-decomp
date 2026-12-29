@@ -8,16 +8,16 @@
 #include "Game/Actor.h"
 #include "Game/ItemBase.h"
 
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 #include "JSystem/JMath/JMath.h"
-extern void* lbl_8053AB10;
+extern void* gGraphicsMgr;
 extern void* gSoundMgr;
 extern u16 lbl_8053A110[4];
-extern "C" void fn_8030C210(void*, void*);
+extern "C" void Camera_AddFocusPoint(void*, void*);
 extern "C" void ApproachClamped(f32*, f32, f32, f32);
 extern "C" void fn_801F3D94(void*, s32);
 extern "C" void fn_801EF510(void*);
-extern "C" u8 fn_801F2618(void*, s32, s32);
+extern "C" u8 Actor_ResolveTerrainCollision(void*, s32, s32);
 extern "C" s32 Actor_FindOverlappingPlayer(void*, s32, s32, s32, s32);
 extern "C" u8 fn_80237948(s32, f32*);
 extern "C" void Sound_StartBgm(void*, u32, s32, s32);
@@ -50,7 +50,7 @@ static inline void DdgoSetSpeed(char* t, f32 speed) {
     }
 }
 static inline f32 DdgoRandomF() {
-    u32* seed=(u32*)((char*)lbl_8053AAF8+GAME_RNG_SEED);
+    u32* seed=(u32*)((char*)gGameContext+GAME_RNG_SEED);
     *seed=*seed*0x19660d+0x3c6ef35f;
     u32 bits=(*seed>>9)|0x3f800000;
     return *(f32*)&bits-1.0f;
@@ -115,7 +115,7 @@ struct Ddgo {
     u8 flag;         // 0x298
 };
 
-extern "C" void fn_801AE5AC(void* this_) {
+extern "C" void Ddgo_AdvanceAnimation(void* this_) {
     Ddgo* t = (Ddgo*)this_;
 
     if (t->subState != 0) {
@@ -195,10 +195,10 @@ extern "C" void fn_801AC8EC(char* this_) {
     }
 }
 
-extern "C" void* fn_804032E8(u32 type, const char* name);
+extern "C" void* Archive10_GetResource(u32 type, const char* name);
 extern "C" void Actor_DrawTexture(void* this_, void* res, void* rec, s32 n, f32 a, f32 b, f32 c);
 extern const char* lbl_804A3208[];
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 
 class DdgoResMgr {
 public:
@@ -242,9 +242,9 @@ extern "C" void fn_801AC930(void* this_) {
     rec.w18 = mtx;
     if (*(s32*)(t + 0x294) == 1) {
         frame += 0x24;
-        res = fn_804032E8('TIMG', lbl_804A3208[frame]);
+        res = Archive10_GetResource('TIMG', lbl_804A3208[frame]);
     } else {
-        res = (*(DdgoResMgr**)((char*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('TIMG', lbl_804A3208[frame]);
+        res = (*(DdgoResMgr**)((char*)gGameContext + GAME_UI_ARCHIVE))->getRes('TIMG', lbl_804A3208[frame]);
     }
     Actor_DrawTexture(this_, res, &rec, 7, 0.0f, -2.0f, 0.0f);
 }
@@ -254,7 +254,7 @@ extern "C" void __dl__FPv(void* this_);
 extern "C" void ReleaseEmitter(void* handle);
 extern "C" void* GetActorPool(void);
 extern "C" char* ActorPool_GetByHandle(void* mgr, s32 handle);
-extern s32 lbl_8053ABE0;
+extern s32 sDdgoIntroCount;
 
 struct Handles_ddgo { u8 pad[0x29c]; void* h[2]; };
 // DDGO destructor
@@ -275,7 +275,7 @@ extern "C" void* fn_801ACC14(char* this_, s16 freeFlag) {
             }
         }
         if (*(s32*)(this_ + 0x234) == 2) {
-            lbl_8053ABE0--;
+            sDdgoIntroCount--;
         }
         __dt__5ActorFv(this_, 0);
         if (freeFlag > 0) {
@@ -287,7 +287,7 @@ extern "C" void* fn_801ACC14(char* this_, s16 freeFlag) {
 
 extern "C" void* SpawnParticleEffect(u32 id, void* pos, f32 scale, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
 extern "C" void UpdateEmitterPosition(void* em, void* pos, s32 a, s32 b, s32 c);
-extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
+extern "C" u8 Actor_HitOverlappingPlayers(void* this_, s32 a, s32 b, s32 c);
 extern "C" u8 fn_801F2B20(void* this_, u32 v);
 extern "C" u16 getMapCellType(f32* p, s32 room);
 extern "C" u8 fn_8022517C(f32* p, s32 room);
@@ -402,7 +402,7 @@ extern "C" void Ddgo_UpdateFlame(char* t) {
             s32 dir = *(s32*)(t + 0x98);
             ((JGeometry::TBox2<f32>*)(t + 0x60))->set(scale * sDdgoFlameBoxes[dir][0], scale * sDdgoFlameBoxes[dir][1],
                                                       scale * sDdgoFlameBoxes[dir][2], scale * sDdgoFlameBoxes[dir][3]);
-            fn_801F2B7C(t, *(s32*)(t + 0x114), -1, 9);
+            Actor_HitOverlappingPlayers(t, *(s32*)(t + 0x114), -1, 9);
             fn_801F2B20(t, 5);
             *(JGeometry::TVec3f*)cell = *(JGeometry::TVec3f*)(t+0xc);
 
@@ -455,7 +455,7 @@ extern "C" void fn_801ACFF4(char* t) {
     y=*(f32*)(t+0x10); x=*(f32*)(t+0xc);
     left=*(f32*)(t+0x60);top=*(f32*)(t+0x64);right=*(f32*)(t+0x68);bottom=*(f32*)(t+0x6c);
     f32 p[3], q[3];
-    fn_8030C210(*(void**)((char*)lbl_8053AB10+0x24),t+0xc);
+    Camera_AddFocusPoint(*(void**)((char*)gGraphicsMgr+0x24),t+0xc);
     left+=x; top+=y; right+=x; bottom+=y;
     f32 bodyScale=1.0f;
     if (*(s32*)(t+0x294)==1) bodyScale=1.75f;
@@ -468,9 +468,9 @@ extern "C" void fn_801ACFF4(char* t) {
     *(f32*)(t+0x278)=*(f32*)(t+0x274);
     ((JGeometry::TVec3f*)(t+0xc))->add(*(JGeometry::TVec3f*)(t+0x3c));
     if (*(s32*)(t+0x244)==0 && (*(s32*)(t+0x230)==2 || *(s32*)(t+0x230)==5))
-        fn_801F2B7C(t,-100,-1,1);
+        Actor_HitOverlappingPlayers(t,-100,-1,1);
     fn_801EF510(t);
-    u8 hit=fn_801F2618(t,0,0);
+    u8 hit=Actor_ResolveTerrainCollision(t,0,0);
     y=0.5f*(left-right)+right;
     x=0.5f*(top-bottom)+bottom;
     for (s32 i=0;i<4;i++) {
@@ -521,7 +521,7 @@ extern "C" void fn_801ACFF4(char* t) {
         p[0]=*(f32*)(t+0xc); p[1]=*(f32*)(t+0x10);p[2]=*(f32*)(t+0x14);
         DdgoSetSpeed(t,16.0f);
         ((JGeometry::TVec3f*)(t+0xc))->add(*(JGeometry::TVec3f*)(t+0x268));
-        if(fn_801F2618(t,0,0)) *(s32*)(t+0x98)^=1;
+        if(Actor_ResolveTerrainCollision(t,0,0)) *(s32*)(t+0x98)^=1;
         *(f32*)(t+0xc)=p[0];*(f32*)(t+0x10)=p[1];*(f32*)(t+0x14)=p[2];
         if (*(s32*)(t+0x294)==1) {
             s32 dir=DdgoOldDirection(t);
@@ -585,7 +585,7 @@ extern "C" void fn_801ACFF4(char* t) {
                 s32 param=7;
                 if(*(s32*)(t+0x294)==1)param=13;
                 DdgoDropBomb(t,param);
-                fn_80134DE4(lbl_8053AAF8,1,0);
+                fn_80134DE4(gGameContext,1,0);
             } else Actor_PlaySound(t,0x40005,0);
         }
         if(*(s32*)(t+0x23c)==0) {
@@ -605,7 +605,7 @@ extern "C" void fn_801ACFF4(char* t) {
         if(*(u8*)(t+0x298)) {*(s32*)(t+0x250)=0;*(s32*)(t+0x230)=1;} break;
     case 10:
         DdgoHalt(t);*(s32*)(t+0x23c)=30;DdgoChangeState(t,0);
-        fn_801AE5AC(t);*(s32*)(t+0x230)=11;
+        Ddgo_AdvanceAnimation(t);*(s32*)(t+0x230)=11;
     case 11:
         if(*(s32*)(t+0x23c)==0) {
             if(*(s32*)(t+0x290)!=0)*(s32*)(t+0x244)=100;
@@ -613,110 +613,86 @@ extern "C" void fn_801ACFF4(char* t) {
         }
         break;
     }
-    if(*(s32*)(t+0x230)!=11)fn_801AE5AC(t);
+    if(*(s32*)(t+0x230)!=11)Ddgo_AdvanceAnimation(t);
 }
-extern "C" void fn_801AE5AC(void* this_);
+extern "C" void Ddgo_AdvanceAnimation(void* this_);
 extern void* gSoundMgr;
 extern "C" void Sound_StopBgm(void* a, u32 b);
-extern "C" void fn_801AE32C(void* this_) {
-    char* t = (char*)this_;
+extern "C" void Ddgo_Init(void* actor) {
+    // Set up collision, choose a facing direction and start the variant's initial action.
+    char* ddgo = (char*)actor;
+    Ddgo* animation = (Ddgo*)actor;
+    s32* variant = (s32*)(ddgo + 0x234);
+    s32* action = (s32*)(ddgo + 0x230);
+    s32* direction = (s32*)(ddgo + 0x98);
     u32* seed;
     u32 bits;
-    f32 r;
+    f32 randomFloat;
 
-    *(f32*)(t + 0x60) = -8.0f;
-    *(f32*)(t + 0x64) = -8.0f;
-    *(f32*)(t + 0x68) = 8.0f;
-    *(f32*)(t + 0x6c) = 8.0f;
-    *(f32*)(t + 0x80) = -8.0f;
-    *(f32*)(t + 0x84) = -8.0f;
-    *(f32*)(t + 0x88) = 8.0f;
-    *(f32*)(t + 0x8c) = 8.0f;
-    *(s32*)(t + 0x234) = *(u32*)(t + 0x90) & 0xf;
-    *(s32*)(t + 0x294) = (*(u32*)(t + 0x90) >> 4) & 0xf;
-    *(s32*)(t + 0x24c) = 0;
-    *(s32*)(t + 0x250) = 0;
-    *(s32*)(t + 0x254) = 0;
-    *(s32*)(t + 0x238) = 0;
-    *(s32*)(t + 0x23c) = 0;
-    *(s32*)(t + 0x240) = 0;
-    *(s32*)(t + 0x244) = 0;
-    *(s32*)(t + 0x248) = 0;
-    *(s32*)(t + 0x29c) = 0;
-    *(s32*)(t + 0x2a0) = 0;
-    *(f32*)(t + 0x274) = 1.0f;
-    *(f32*)(t + 0x278) = 1.0f;
-    *(f32*)(t + 0x27c) = 1.0f;
-    *(f32*)(t + 0x280) = 1.0f;
-    *(f32*)(t + 0x284) = 1.0f;
-    *(f32*)(t + 0x288) = 1.0f;
-    *(s32*)(t + 0x264) = -1;
-    *(s32*)(t + 0x28c) = 0;
-    *(s32*)(t + 0x290) = -1;
-    *(s32*)(t + 0x260) = -1;
-    *(u8*)(t + 0x298) = 0;
+    *(f32*)(ddgo + 0x60) = -8.0f;
+    *(f32*)(ddgo + 0x64) = -8.0f;
+    *(f32*)(ddgo + 0x68) = 8.0f;
+    *(f32*)(ddgo + 0x6c) = 8.0f;
+    *(f32*)(ddgo + 0x80) = -8.0f;
+    *(f32*)(ddgo + 0x84) = -8.0f;
+    *(f32*)(ddgo + 0x88) = 8.0f;
+    *(f32*)(ddgo + 0x8c) = 8.0f;
+    *variant = *(u32*)(ddgo + 0x90) & 0xf;
+    *(s32*)(ddgo + 0x294) = (*(u32*)(ddgo + 0x90) >> 4) & 0xf;
+    animation->counter = 0;
+    *(s32*)(ddgo + 0x250) = 0;
+    *(s32*)(ddgo + 0x254) = 0;
+    animation->subState = 0;
+    *(s32*)(ddgo + 0x23c) = 0;
+    *(s32*)(ddgo + 0x240) = 0;
+    *(s32*)(ddgo + 0x244) = 0;
+    *(s32*)(ddgo + 0x248) = 0;
+    *(s32*)(ddgo + 0x29c) = 0;
+    *(s32*)(ddgo + 0x2a0) = 0;
+    *(f32*)(ddgo + 0x274) = 1.0f;
+    *(f32*)(ddgo + 0x278) = 1.0f;
+    *(f32*)(ddgo + 0x27c) = 1.0f;
+    *(f32*)(ddgo + 0x280) = 1.0f;
+    *(f32*)(ddgo + 0x284) = 1.0f;
+    *(f32*)(ddgo + 0x288) = 1.0f;
+    *(s32*)(ddgo + 0x264) = -1;
+    animation->base = 0;
+    animation->state = -1;
+    *(s32*)(ddgo + 0x260) = -1;
+    animation->flag = 0;
 
-    seed = (u32*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
+    seed = (u32*)((u8*)gGameContext + GAME_RNG_SEED);
     *seed = *seed * 0x19660d + 0x3c6ef35f;
     bits = (*seed >> 9) | 0x3f800000;
-    r = *(f32*)&bits;
-    *(s32*)(t + 0x98) = (s32)(4.0f * (r - 1.0f));
-    *(s32*)(t + 0x98) = *(s32*)(t + 0x98) & 3;
+    randomFloat = *(f32*)&bits;
+    *direction = (s32)(4.0f * (randomFloat - 1.0f));
+    *direction = *direction & 3;
 
-    if (*(s32*)(t + 0x290) != 0) {
-        *(s32*)(t + 0x290) = 0;
-        *(u8*)(t + 0x298) = 0;
-        *(s32*)(t + 0x238) = 0;
-        *(s32*)(t + 0x24c) = 0;
-        switch (*(s32*)(t + 0x290)) {
-        case 0:
-            *(s32*)(t + 0x28c) = 0;
-            break;
-        case 1:
-            *(s32*)(t + 0x28c) = 0xc;
-            *(s32*)(t + 0x258) = *(s32*)(t + 0x28c);
-            break;
-        case 2:
-            *(s32*)(t + 0x28c) = 0x18;
-            break;
-        case 3:
-            *(s32*)(t + 0x28c) = 0x20;
-            break;
-        case 4:
-            *(s32*)(t + 0x28c) = 0x24;
-            break;
-        }
+    DdgoChangeState(ddgo, 0);
+    Ddgo_AdvanceAnimation(actor);
+    DdgoHalt(ddgo);
+    *(s32*)(ddgo + 0x108) = 10000;
+    *(s32*)(ddgo + 0x25c) = 3;
+
+    if (*variant == 0 || *variant == 2) {
+        *(s32*)(ddgo + 0xb8) = 1;
+        *(s32*)(ddgo + 0xb0) = 0xa040004;
     }
 
-    fn_801AE5AC(this_);
-    *(f32*)(t + 0x270) = 0.0f;
-    *(f32*)(t + 0x26c) = 0.0f;
-    *(f32*)(t + 0x268) = 0.0f;
-    *(f32*)(t + 0x44) = 0.0f;
-    *(f32*)(t + 0x40) = 0.0f;
-    *(f32*)(t + 0x3c) = 0.0f;
-    *(s32*)(t + 0x108) = 10000;
-    *(s32*)(t + 0x25c) = 3;
-
-    if (*(s32*)(t + 0x234) == 0 || *(s32*)(t + 0x234) == 2) {
-        *(s32*)(t + 0xb8) = 1;
-        *(s32*)(t + 0xb0) = 0xa040004;
-    }
-
-    switch (*(s32*)(t + 0x234)) {
+    switch (*variant) {
     case 0:
-        *(s32*)(t + 0x230) = 1;
+        *action = 1;
         break;
     case 1:
-        *(s32*)(t + 0x230) = 0xc;
+        *action = 0xc;
         break;
     case 2:
-        if (lbl_8053ABE0 == 0) {
+        if (sDdgoIntroCount == 0) {
             Sound_StopBgm(gSoundMgr, 0x3c);
-            *(s32*)(t + 0x230) = 0;
-            lbl_8053ABE0++;
+            *action = 0;
+            sDdgoIntroCount++;
         } else {
-            *(s32*)(t + 0x230) = 1;
+            *action = 1;
         }
         break;
     }

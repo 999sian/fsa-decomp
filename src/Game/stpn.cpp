@@ -15,7 +15,7 @@ extern "C" void fn_802AC09C(void* actor);
 extern "C" void fn_80134FBC(void* obj, s32 on);
 extern "C" void fn_80458658(void* obj, s32 on);
 extern "C" void __dt__5ActorFv(void* this_, int how);
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern void* gSoundMgr;
 extern void* lbl_804AA2D8[];
 
@@ -27,7 +27,7 @@ static inline void stpnRelease() {
             fn_802AC09C(a);
         }
     }
-    fn_80134FBC(lbl_8053AAF8, 0);
+    fn_80134FBC(gGameContext, 0);
     fn_80458658(gSoundMgr, 0);
 }
 
@@ -43,7 +43,7 @@ extern "C" void fn_802ED140(void* this_) {
         }
         off += 4;
     }
-    fn_80134FBC(lbl_8053AAF8, 0);
+    fn_80134FBC(gGameContext, 0);
     fn_80458658(gSoundMgr, 0);
     *(u8*)((char*)this_ + 0x11c) = 0;
 }
@@ -72,9 +72,9 @@ extern "C" void* fn_802ED1F4(void* this_, s16 how) {
 }
 
 extern "C" void fn_802ED2BC(void* this_) {
-    if (*((u8*)lbl_8053AAF8 + 0x7e) == 0) {
+    if (*((u8*)gGameContext + 0x7e) == 0) {
         *(s32*)((char*)this_ + 0x230) = 100;
-        fn_80134FBC(lbl_8053AAF8, 1);
+        fn_80134FBC(gGameContext, 1);
         fn_80458658(gSoundMgr, 1);
     } else {
         *(u8*)((char*)this_ + 0x11c) = 0;

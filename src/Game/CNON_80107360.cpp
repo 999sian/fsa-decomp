@@ -16,12 +16,12 @@ extern void* lbl_8049CC34[];
 extern "C" void* __ct__5ActorFv(void* this_);
 extern "C" void fn_801D267C(void*);
 extern "C" void SpawnParticleEffect(s32 id, JGeometry::TVec3f* pos, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, f32 g);
-extern "C" void fn_80230FD0(s32 h, s32 id);
+extern "C" void PlayPlayerSoundByIndex(s32 h, s32 id);
 extern "C" void fn_80134DE4(void* game, s32 a, s32 b);
-extern "C" void fn_801D2608(void*, void*, s32);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void*, void*, s32);
 extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
 extern "C" void fn_801D1F14(void*, f32);
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern u8 lbl_80539ED0[8];
 extern const f32 lbl_8053C2C0;
 extern const f32 lbl_8053C2D4;
@@ -92,7 +92,7 @@ public:
         case 1:
             break;
         case 2:
-            fn_80230FD0(m26C, 0x20035);
+            PlayPlayerSoundByIndex(m26C, 0x20035);
             break;
         case 3:
             break;
@@ -111,8 +111,8 @@ extern "C" int fn_80107360(CNON* this_) {
     if (this_->m04 == 0) {
         SpawnParticleEffect(this_->m04, &pos, 0x5a, 0, 1, 0, 0, 1, lbl_8053C2D4);
     }
-    fn_80230FD0(this_->m26C, 0x20036);
-    fn_80134DE4(lbl_8053AAF8, 1, 0);
+    PlayPlayerSoundByIndex(this_->m26C, 0x20036);
+    fn_80134DE4(gGameContext, 1, 0);
     this_->setState(3);
     return 1;
 }
@@ -126,10 +126,10 @@ public:
     virtual void vf14();
     virtual void* vf18(u32 type, const char* name);
 };
-extern "C" void fn_802F86CC(void*, void*, void*, s32, f32, f32, DrawRec*);
+extern "C" void Map_DrawSpriteFrame(void*, void*, void*, s32, f32, f32, DrawRec*);
 extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 extern const char lbl_80463FEC[];
-extern u8* lbl_8053AB10;
+extern u8* gGraphicsMgr;
 
 extern "C" void fn_80107458(CNON* this_) {
     if (this_->v3C() != 0) {
@@ -144,8 +144,8 @@ extern "C" void fn_80107458(CNON* this_) {
     s32 id = this_->m240() + 0x14c;
     JGeometry::TVec3f* pos = &this_->mPos;
     if (this_->m04 < 8) {
-        void* res = (*(CNON_ResMgr**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->vf18('SOB ', lbl_80463FEC);
-        fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, id, lbl_8053C2D4, lbl_8053C2D4, &rec);
+        void* res = (*(CNON_ResMgr**)((u8*)gGameContext + GAME_UI_ARCHIVE))->vf18('SOB ', lbl_80463FEC);
+        Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), pos, res, id, lbl_8053C2D4, lbl_8053C2D4, &rec);
     }
     Actor_SyncSpriteToGba(this_->m198, this_->m04, &this_->mPos, this_->m240() + 0x14c, 0, 1, -1, 0, 0, 0);
 }
@@ -156,7 +156,7 @@ struct CNON_Box {
     f32 x0, y0, x1, y1;
 };
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 c);
-extern "C" void fn_801F0D20(void* this_, s32 id);
+extern "C" void Actor_PlayJingle(void* this_, s32 id);
 extern "C" s32 GetPlayerFormation(s32);
 extern "C" u8 fn_8023B0F4(s32, CNON_Box*, s32, s32, f32);
 extern "C" u8 fn_8023162C(s32, void*);
@@ -204,7 +204,7 @@ static inline s32 CNON_findPlayer(CNON* this_) {
     box.x1 += x;
     box.y1 += y;
     for (s32 i = 0; i < 4; i++) {
-        if (((*((u8*)lbl_8053AAF8 + 0x82) & (u8)(1 << i)) || GetPlayerFormation(i) == 4)
+        if (((*((u8*)gGameContext + 0x82) & (u8)(1 << i)) || GetPlayerFormation(i) == 4)
             && fn_8023B0F4(i, &box, this_->m04, 0, lbl_8053C2F0) && this_->m26C < 0
             && fn_8023162C(i, this_->m198))
         {
@@ -307,7 +307,7 @@ static inline s32 CNON_findPlayerBox(CNON* this_, CNON_Box& box) {
     box.x1 += x;
     box.y1 += y;
     for (s32 i = 0; i < 4; i++) {
-        if (((*((u8*)lbl_8053AAF8 + 0x82) & (u8)(1 << i)) || GetPlayerFormation(i) == 4)
+        if (((*((u8*)gGameContext + 0x82) & (u8)(1 << i)) || GetPlayerFormation(i) == 4)
             && fn_8023B0F4(i, &box, this_->m04, 0, lbl_8053C2F0) && this_->m26C < 0
             && fn_8023162C(i, this_->m198))
         {
@@ -360,7 +360,7 @@ extern "C" void fn_80107660(CNON* this_) {
         if (!this_->m269) {
             SpawnParticleEffect(this_->m04, &this_->mPos, 0x503, 0, 0, 0, 0, 1, lbl_8053C2F4);
             Actor_PlaySound(this_, 0x30003, 0);
-            fn_801F0D20(this_, 0x42);
+            Actor_PlayJingle(this_, 0x42);
         }
         this_->m269 = 1;
     }
@@ -375,7 +375,7 @@ extern "C" void fn_80107660(CNON* this_) {
             case 1:
                 break;
             case 2:
-                fn_80230FD0(this_->m26C, 0x20035);
+                PlayPlayerSoundByIndex(this_->m26C, 0x20035);
                 break;
             case 3:
                 break;
@@ -481,7 +481,7 @@ extern "C" void fn_80107F38(CNON* this_) {
     this_->m80[3] = lbl_8053C2C0;
     this_->m108 = 0;
     this_->mB0 = 0x50303;
-    fn_801D2608(this_->m230, lbl_80539ED0, 1);
+    AnmSeqCtrl_SetSequenceTable(this_->m230, lbl_80539ED0, 1);
     AnmSeqCtrl_SetSeq(this_->m230, 0, 2, 0);
     fn_801D1F14(this_->m230, lbl_8053C2C0);
     this_->m288 = this_->mPos.x;

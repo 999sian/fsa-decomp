@@ -10,7 +10,7 @@ extern "C" void* SpawnParticleEffect(s32 id, void* pos, f32 scale, u16 kind, s32
 extern "C" void fn_801CB71C(void* a, void* b, u32 c, u32 d);
 extern "C" const f32 lbl_8053F5AC;
 extern "C" u32 fn_801DA938(void* p);
-extern "C" void* fn_804032E8(u32 id, u32 v);
+extern "C" void* Archive10_GetResource(u32 id, u32 v);
 extern "C" u8 fn_801DA904(void* p);
 extern "C" void LinkMgr_Get();
 extern "C" u8 fn_801DAD2C();
@@ -60,7 +60,7 @@ struct LimtDrawParam {
     s32 m68;
 };
 extern "C" void fn_801E5FC8(u8* this_) {
-    void* p = fn_804032E8(0x49434542, fn_801DA938(this_ + 0x2a8));
+    void* p = Archive10_GetResource(0x49434542, fn_801DA938(this_ + 0x2a8));
     if (p != 0) {
         LimtDrawParam prm;
         prm.reset();

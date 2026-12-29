@@ -256,8 +256,8 @@ struct Unk80458F04 {
 extern "C" const f32 lbl_80543EB0;
 extern "C" const f32 lbl_80543EB4;
 extern "C" const f64 lbl_80543EB8;
-extern "C" s32 lbl_8053A26C;
-extern "C" f32 lbl_8053A268;
+extern "C" s32 gMusicEffectTempoFrames;
+extern "C" f32 gMusicEffectTempo;
 extern "C" void fn_80458744(void*, s32);
 extern "C" f32 lbl_804B1E60[];
 extern "C" f32 lbl_804B1E84[];
@@ -307,8 +307,8 @@ extern "C" void fn_80457E04(u8* this_, u8 flag) {
 }
 
 extern "C" const f64 lbl_80543EB8;
-extern "C" s32 lbl_8053A26C;
-extern "C" f32 lbl_8053A268;
+extern "C" s32 gMusicEffectTempoFrames;
+extern "C" f32 gMusicEffectTempo;
 extern "C" void fn_80457E54(u8* this_, u8 flag) {
     this_[SOUND_OFFSET(0x8c)] = flag;
     if (flag) {
@@ -318,8 +318,8 @@ extern "C" void fn_80457E54(u8* this_, u8 flag) {
             f32* p = ((Unk80457E54Vt*)obj)->v8();
             if (p != NULL) {
                 f32 d;
-                u32 n = lbl_8053A26C;
-                f32 v = lbl_8053A268;
+                u32 n = gMusicEffectTempoFrames;
+                f32 v = gMusicEffectTempo;
                 if (n == 0) {
                     p[0] = v;
                     p[1] = lbl_80543EB0;
@@ -410,26 +410,28 @@ extern "C" u32 Sound_IsWaveArcLoaded(char* this_, u8 idx) {
 }
 
 #pragma opt_dead_code off
-extern "C" void fn_8045815C(u8* this_, u8 mode) {
-    Unk80458F04* self = (Unk80458F04*)this_;
-    JAITempoMgr* out;
-    JAISound* obj;
+// Turns the music effect on or off (slower tempo, half pitch, full reverb, port 0 of every track set to
+// the mode). Some pieces (and anything while certain jingles play) are left untouched.
+extern "C" void FsaAudio_SetMusicEffect(u8* this_, u8 enable) {
+    Unk80458F04* audio = (Unk80458F04*)this_;
+    JAITempoMgr* tempo;
+    JAISound* seq;
     s32 i;
 
-    self->m8B = mode;
-    if (self->m80 != NULL || self->m84 != NULL) {
+    audio->m8B = enable;
+    if (audio->m80 != NULL || audio->m84 != NULL) {
         JAISoundID id(-1);
-        if (self->m80 != NULL) {
-            id = JAISoundID(((JAISound*)self->m80)->getID());
+        if (audio->m80 != NULL) {
+            id = JAISoundID(((JAISound*)audio->m80)->getID());
         }
-        if (self->m84 != NULL) {
-            id = JAISoundID(((JAISound*)self->m84)->getID());
+        if (audio->m84 != NULL) {
+            id = JAISoundID(((JAISound*)audio->m84)->getID());
         }
         if (id == 0x1000002 || id == 0x1000023 || id == 0x100002D || id == 0x1000001) {
             return;
         }
-        if (self->m80 != NULL) {
-            id = self->m80->mID;
+        if (audio->m80 != NULL) {
+            id = audio->m80->mID;
         }
         switch ((s32)(u32)id) {
         case 0x100000d:
@@ -438,57 +440,57 @@ extern "C" void fn_8045815C(u8* this_, u8 mode) {
         default:
             break;
         }
-        if (mode != 0) {
-            if (self->m80 != NULL) {
-                out = ((JAISound*)self->m80)->getTempoMgr();
-                if (out != NULL) {
-                    u32 a = lbl_8053A26C;
-                    f32 b = lbl_8053A268;
-                    if (a == 0) {
-                        out->mTempo = b;
-                        out->mTransition._0 = lbl_80543EB0;
-                        out->mTransition.mCount = 0;
-                        out->mTransition._4 = lbl_80543EB0;
+        if (enable != 0) {
+            if (audio->m80 != NULL) {
+                tempo = ((JAISound*)audio->m80)->getTempoMgr();
+                if (tempo != NULL) {
+                    u32 frames = gMusicEffectTempoFrames;
+                    f32 target = gMusicEffectTempo;
+                    if (frames == 0) {
+                        tempo->mTempo = target;
+                        tempo->mTransition._0 = lbl_80543EB0;
+                        tempo->mTransition.mCount = 0;
+                        tempo->mTransition._4 = lbl_80543EB0;
                     } else {
-                        out->mTransition.set(b, out->mTempo, a);
+                        tempo->mTransition.set(target, tempo->mTempo, frames);
                     }
                 }
             }
         } else {
-            if (self->m80 != NULL) {
-                out = ((JAISound*)self->m80)->getTempoMgr();
-                if (out != NULL) {
-                    out->mTempo = lbl_80543EB4;
-                    out->mTransition._0 = lbl_80543EB0;
-                    out->mTransition.mCount = 0;
-                    out->mTransition._4 = lbl_80543EB0;
+            if (audio->m80 != NULL) {
+                tempo = ((JAISound*)audio->m80)->getTempoMgr();
+                if (tempo != NULL) {
+                    tempo->mTempo = lbl_80543EB4;
+                    tempo->mTransition._0 = lbl_80543EB0;
+                    tempo->mTransition.mCount = 0;
+                    tempo->mTransition._4 = lbl_80543EB0;
                 }
             }
         }
-        if (mode != 0) {
-            self->m80->mMove.movePitch(lbl_80543EC4, 0);
+        if (enable != 0) {
+            audio->m80->mMove.movePitch(lbl_80543EC4, 0);
         } else {
-            self->m80->mMove.movePitch(lbl_80543EB4, 0);
+            audio->m80->mMove.movePitch(lbl_80543EB4, 0);
         }
-        if (mode != 0) {
-            self->m80->mMove.moveFxMix(lbl_80543EB4, 0);
+        if (enable != 0) {
+            audio->m80->mMove.moveFxMix(lbl_80543EB4, 0);
         } else {
-            self->m80->mMove.moveFxMix(lbl_80543EB0, 0);
+            audio->m80->mMove.moveFxMix(lbl_80543EB0, 0);
         }
-        if (self->m84 != NULL) {
-            obj = (JAISound*)((JAISound*)self->m84)->asSeq();
+        if (audio->m84 != NULL) {
+            seq = (JAISound*)((JAISound*)audio->m84)->asSeq();
         } else {
-            obj = (JAISound*)((JAISound*)self->m80)->asSeq();
+            seq = (JAISound*)((JAISound*)audio->m80)->asSeq();
         }
-        if (obj != NULL) {
-            JASThreadingModel::InterruptsDisable<JAISound>::Lock lock(*obj);
+        if (seq != NULL) {
+            JASThreadingModel::InterruptsDisable<JAISound>::Lock lock(*seq);
             for (i = 0; i < 16; i++) {
-                JASTrack* track = obj->getChildTrack(i);
+                JASTrack* track = seq->getChildTrack(i);
                 if (track != NULL) {
-                    writePort__8JASTrackFUlUs(track, 0, mode);
+                    writePort__8JASTrackFUlUs(track, 0, enable);
                 }
             }
-            self->m8B = mode;
+            audio->m8B = enable;
         }
     }
 }
@@ -529,7 +531,7 @@ extern "C" void Sound_SetMenuBgmLayer(u8* this_, s32 param_2, u8 param_3) {
     }
 }
 
-extern "C" void fn_80458508(u8* this_, u8 mode) {
+extern "C" void Sound_SetBgmTempoMode(u8* this_, u8 mode) {
     void* obj = *(void**)(this_ + SOUND_OFFSET(0x80));
     if (obj != NULL) {
         f32* p = ((Unk80457E54Vt*)obj)->v8();
@@ -555,8 +557,8 @@ extern "C" void fn_80458508(u8* this_, u8 mode) {
             }
             case 2: {
                 f32 d;
-                u32 n = lbl_8053A26C;
-                f32 v = lbl_8053A268;
+                u32 n = gMusicEffectTempoFrames;
+                f32 v = gMusicEffectTempo;
                 if (n == 0) {
                     p[0] = v;
                     p[1] = lbl_80543EB0;
@@ -784,69 +786,70 @@ extern "C" void Sound_StopBgm(Unk80458F9C* self, u32 fadeout)
     self->m60 = 0;
 }
 
-extern "C" void fn_8045815C(u8* this_, u8 mode);
-extern "C" u32 lbl_8053A25C;
+extern "C" void FsaAudio_SetMusicEffect(u8* this_, u8 mode);
+extern "C" u32 gMusicChangeFadeFrames;
 extern "C" void writePort__8JASTrackFUlUs(void* a, u32 b, u16 c);
-extern "C" void Sound_StartBgm(u8* this_, s32 id, u8 param_3, u8 param_4) {
-    if (this_[0x4] != 0) {
+// Starts background music musicId (or fades out the current track and queues musicId as mNextMusic
+// unless forceRestart is set). If setTrackPort is nonzero, writes 1 to track port 0 on start.
+extern "C" void Sound_StartBgm(u8* this_, s32 musicId, u8 forceRestart, u8 setTrackPort) {
+    FsaAudio* audio = (FsaAudio*)this_;
+    if (audio->mDisabled != 0) {
         return;
     }
-    if ((u32)id == 0xffffffff) {
+    if ((u32)musicId == 0xffffffff) {
         return;
     }
-    switch (id) {
+    switch (musicId) {
     case 0x1000028:
-        this_[SOUND_OFFSET(0x89)] = 1;
+        audio->mObjectSoundsBlocked = 1;
     case 0x1000019:
-        param_3 = 1;
+        forceRestart = 1;
         break;
     case 0x100000c:
     case 0x100001c:
-        *(s32*)(this_ + SOUND_OFFSET(0x70)) = 0;
+        audio->mSound400D9Step = 0;
         break;
     }
-    if (this_[SOUND_OFFSET(0x68)] == 1 && param_3 == 0 && *(void**)(this_ + SOUND_OFFSET(0x80)) != NULL) {
-        if ((u32)id == *(u32*)(this_ + SOUND_CURRENT_BGM) && *(s32*)(this_ + SOUND_OFFSET(0x64)) == -1) {
+    if (audio->mMusicActive == 1 && forceRestart == 0 && audio->mMusic.sound_ != NULL) {
+        if ((u32)musicId == audio->mCurrentMusic && audio->mMusicChangeTimer == FSA_MUSIC_CHANGE_NONE) {
             return;
         }
-        if ((u32)id == *(u32*)(this_ + SOUND_OFFSET(0x5c))) {
+        if ((u32)musicId == audio->mNextMusic) {
             return;
         }
-        if (*(void**)(this_ + SOUND_OFFSET(0x80)) != NULL) {
-            ((JAISound*)*(void**)(this_ + SOUND_OFFSET(0x80)))->stop(lbl_8053A25C);
-            *(s32*)(this_ + SOUND_OFFSET(0x64)) = 0;
+        if (audio->mMusic.sound_ != NULL) {
+            audio->mMusic.sound_->stop(gMusicChangeFadeFrames);
+            audio->mMusicChangeTimer = 0;
         }
-        *(s32*)(this_ + SOUND_OFFSET(0x5c)) = id;
-        *(s32*)(this_ + SOUND_MODE) = id;
-        this_[SOUND_OFFSET(0x8d)] = param_4;
+        audio->mNextMusic = musicId;
+        audio->mRequestedMusic = musicId;
+        audio->mMusicPortValue = setTrackPort;
     } else {
-        u32 soundID = id;
-        ((Unk80458F04Starter*)*(void**)(this_ + 0x30))->startSound(&soundID, (Unk80458F04Sound**)(this_ + SOUND_OFFSET(0x80)), 0);
-        fn_8045815C(this_, this_[SOUND_OFFSET(0x8b)]);
-        switch (*(s32*)(this_ + SOUND_OFFSET(0x5c))) {
+        audio->mSoundMgr->startSound(JAISoundID(musicId), &audio->mMusic, 0);
+        FsaAudio_SetMusicEffect(this_, audio->mMusicEffect);
+        switch ((s32)audio->mNextMusic) {
         case 0x100001a:
-            updateAudioTracksForStart((Unk80458408Obj*)*(void**)(this_ + SOUND_OFFSET(0x80)), *(s32*)(this_ + SOUND_OFFSET(0x5c)));
+            updateAudioTracksForStart((Unk80458408Obj*)audio->mMusic.sound_, audio->mNextMusic);
             break;
         case 0x100000d:
         case 0x100001c:
         case 0x1000021:
         case 0x1000024:
-            *(f32*)(this_ + SOUND_OFFSET(0x4c)) = lbl_80543EB4;
+            audio->mMusicVolume = 1.0f;
             break;
         }
-        if (*(void**)(this_ + SOUND_OFFSET(0x80)) != NULL) {
-            ((JAISoundParamsMove*)(*(char**)(this_ + SOUND_OFFSET(0x80)) + 0x48))->moveVolume(*(f32*)(this_ + SOUND_OFFSET(0x4c)) * *(f32*)(this_ + SOUND_OFFSET(0x54)), 0);
-            if (param_4 != 0) {
-                u32 port = (u32)((Unk80458408Obj*)*(void**)(this_ + SOUND_OFFSET(0x80)))->v6();
-                writePort__8JASTrackFUlUs((void*)port, 0, 1);
+        if (audio->mMusic.sound_ != NULL) {
+            audio->mMusic.sound_->getAuxiliary().moveVolume(audio->mMusicVolume * audio->mMusicDuck, 0);
+            if (setTrackPort != 0) {
+                audio->mMusic.sound_->getTrack()->writePort(0, 1);
             }
         }
-        *(s32*)(this_ + SOUND_CURRENT_BGM) = id;
-        *(s32*)(this_ + SOUND_MODE) = id;
-        *(s32*)(this_ + SOUND_OFFSET(0x5c)) = 0;
-        *(s32*)(this_ + SOUND_OFFSET(0x64)) = -1;
+        audio->mCurrentMusic = musicId;
+        audio->mRequestedMusic = musicId;
+        audio->mNextMusic = 0;
+        audio->mMusicChangeTimer = FSA_MUSIC_CHANGE_NONE;
     }
-    this_[SOUND_OFFSET(0x68)] = 1;
+    audio->mMusicActive = 1;
 }
 
 extern "C" void Sound_Resume(u8* this_) {
@@ -895,7 +898,7 @@ extern "C" void fn_804593D4(char* this_) {
 extern "C" const f32 lbl_80543EB0;
 extern "C" const f32 lbl_80543EB4;
 extern "C" void* gSoundMgr;
-extern "C" char* lbl_8053AAF8;
+extern "C" char* gGameContext;
 extern "C" void fn_804594E4(void* self, u32 mode)
 {
     JASDriver::setOutputMode(mode);
@@ -987,11 +990,11 @@ extern "C" void fn_80459674(u8* this_) {
             audio->mMusic.sound_->getAuxiliary().moveVolume(audio->mMusicVolume * audio->mMusicDuck, lbl_8053A254);
     }
     if (audio->mMusicActive && audio->mMusicChangeTimer >= 0) {
-        if ((u32)audio->mMusicChangeTimer >= lbl_8053A25C) {
+        if ((u32)audio->mMusicChangeTimer >= gMusicChangeFadeFrames) {
             if (audio->mDisabled == 0) {
                 JAISoundID id = audio->mNextMusic;
                 audio->mSoundMgr->startSound(id, &audio->mMusic, 0);
-                fn_8045815C(this_, audio->mMusicEffect);
+                FsaAudio_SetMusicEffect(this_, audio->mMusicEffect);
                 switch ((s32)audio->mNextMusic) {
                 case 0x100001a:
                     if (audio->mMusic.sound_) {
@@ -1079,6 +1082,7 @@ public:
     u8 pad[0x5c];
 };
 #include "JSystem/JKernel/JKRArchive.h"
+#include "Game/FsaAudience.h"
 extern "C" u32 lbl_8053A220;
 extern "C" u32 lbl_8053A224;
 extern "C" int lbl_8053A228;
@@ -1245,7 +1249,7 @@ extern "C" void fn_8045A080(char* self)
 #pragma dont_inline on
 extern "C" u8 fn_8045A0D8()
 {
-    return *(u8*)(lbl_8053AAF8 + 0x96);
+    return *(u8*)(gGameContext + 0x96);
 }
 #pragma dont_inline reset
 
@@ -1281,65 +1285,107 @@ extern "C" void** fn_8045A338(void** p, short del) {
 
 extern "C" const f32 lbl_80543ED0;
 extern "C" int __float_epsilon[];
-extern "C" void fn_8045A3D8(char* p, JASSoundParams* out, Unk8045A3D8Src* obj, s32 index) {
-    char* item = obj->channels[index];
-    if (item == 0) {
+// Computes 3D spatialization parameters (distance attenuation, Dolby surround Z, stereo pan,
+// and distance-based FX mix) for one listener channel of an audible sound and combines them
+// with the base sound parameters into the audible's outer params.
+extern "C" void FsaAudience_MixChannelOut(char* audiencePtr, JASSoundParams* baseParams, Unk8045A3D8Src* audible, s32 channelIndex) {
+    enum {
+        AUDIBLE_FX_MIX_BIT = 1,
+        AUDIBLE_VOLUME_BIT = 2,
+        AUDIBLE_PAN_LOCKED = 1,
+        AUDIBLE_PAN_ACTIVE = 2,
+        MAX_STEREO_PLAYERS = 2
+    };
+    struct AudibleChannel {
+        /* 0x00 */ f32 mParams[5];
+        /* 0x14 */ f32 mRelX;
+        /* 0x18 */ f32 mRelY;
+        /* 0x1C */ f32 mRelZ;
+        /* 0x20 */ f32 mDistance;
+    };
+    struct AudienceSettings {
+        /* 0x00 */ void* vtable;
+        /* 0x04 */ f32 mMaxDistance;
+        /* 0x08 */ f32 mMinDistance;
+        /* 0x0C */ f32 mMinVolume;
+        /* 0x10 */ f32 mDolbyNearZ;
+        /* 0x14 */ f32 mDolbyFarZ;
+        /* 0x18 */ f32 mMaxDolby;
+        /* 0x1C */ f32 mCenterDolby;
+        /* 0x20 */ f32 mMinDolby;
+        /* 0x24 */ f32 mMinFxMix;
+        /* 0x28 */ f32 mMaxFxMix;
+        /* 0x2C */ f32 mPanScale;
+        /* 0x30 */ f32 mSpeedOfSound;
+        /* 0x34 */ f32 mMaxDopplerRatio;
+        /* 0x38 */ u32 mMaxPriority;
+        /* 0x3C */ f32 mDolbyNearSlope;
+        /* 0x40 */ f32 mDolbyFarSlope;
+        /* 0x44 */ f32 mVolumeSlope;
+        /* 0x48 */ f32 mPrioritySlope;
+        /* 0x4C */ f32 mFxMixSlope;
+        /* 0x50 */ s32 mNumPlayers;
+    };
+
+    AudienceSettings* audience = (AudienceSettings*)audiencePtr;
+    AudibleChannel* channel = (AudibleChannel*)audible->channels[channelIndex];
+    if (channel == NULL) {
         return;
     }
 
-    JASSoundParams params;
-    if ((obj->m10 >> 2) & 1) {
-        params.mVolume = calcVolume(p, *(f32*)(item + 0x20));
+    JASSoundParams spatialParams;
+    if ((audible->m10 >> AUDIBLE_VOLUME_BIT) & 1) {
+        spatialParams.mVolume = calcVolume(audiencePtr, channel->mDistance);
     } else {
-        params.mVolume = 1.0f;
+        spatialParams.mVolume = 1.0f;
     }
 
-    if (obj->bits.dolby) {
+    if (audible->bits.dolby) {
         f32 dolby;
-        if (*(f32*)(item + 0x1c) > *(f32*)(p + 0x14)) {
-            dolby = *(f32*)(p + 0x18);
-        } else if (*(f32*)(item + 0x1c) < *(f32*)(p + 0x10)) {
-            dolby = *(f32*)(p + 0x20);
-        } else if (*(f32*)(item + 0x1c) < 0.0f) {
-            dolby = *(f32*)(p + 0x3c) * *(f32*)(item + 0x1c) + *(f32*)(p + 0x1c);
+        if (channel->mRelZ > audience->mDolbyFarZ) {
+            dolby = audience->mMaxDolby;
+        } else if (channel->mRelZ < audience->mDolbyNearZ) {
+            dolby = audience->mMinDolby;
+        } else if (channel->mRelZ < 0.0f) {
+            dolby = audience->mDolbyNearSlope * channel->mRelZ + audience->mCenterDolby;
         } else {
-            dolby = *(f32*)(p + 0x40) * *(f32*)(item + 0x1c) + *(f32*)(p + 0x1c);
+            dolby = audience->mDolbyFarSlope * channel->mRelZ + audience->mCenterDolby;
         }
-        params.mDolby = dolby;
+        spatialParams.mDolby = dolby;
     } else {
-        params.mDolby = *(f32*)(p + 0x1c);
+        spatialParams.mDolby = audience->mCenterDolby;
     }
 
-    if (obj->bits.pan) {
-        int locked = obj->bits.flags & 1;
-        if (!locked || (locked && (obj->bits.flags & 2))) {
-            if (*(s32*)(p + 0x50) > 2) {
-                params.mPan = (index & 1) ? 1.0f : 0.0f;
+    if (audible->bits.pan) {
+        int panLocked = audible->bits.flags & AUDIBLE_PAN_LOCKED;
+        if (!panLocked || (panLocked && (audible->bits.flags & AUDIBLE_PAN_ACTIVE))) {
+            if (audience->mNumPlayers > MAX_STEREO_PLAYERS) {
+                spatialParams.mPan = (channelIndex & 1) ? 1.0f : 0.0f;
             } else {
-                f32 pan = *(f32*)(item + 0x20) <= 32.0f * *(f32*)__float_epsilon ? 0.0f : *(f32*)(item + 0x14) / *(f32*)(item + 0x20);
-                params.mPan = pan * *(f32*)(p + 0x2c) + 0.5f;
+                f32 pan = channel->mDistance <= 32.0f * *(f32*)__float_epsilon ? 0.0f : channel->mRelX / channel->mDistance;
+                spatialParams.mPan = pan * audience->mPanScale + 0.5f;
             }
-            obj->bits.flags |= 2;
+            audible->bits.flags |= AUDIBLE_PAN_ACTIVE;
         } else {
-            params.mPan = 0.5f;
+            spatialParams.mPan = 0.5f;
         }
     }
 
-    params.mPitch = 1.0f;
+    spatialParams.mPitch = 1.0f;
 
     f32 fxMix;
-    if ((obj->m10 >> 1) & 1) {
-        if (*(f32*)(item + 0x20) > *(f32*)(p + 0x4)) {
-            fxMix = *(f32*)(p + 0x28);
-        } else if (*(f32*)(item + 0x20) < *(f32*)(p + 0x8)) {
-            fxMix = *(f32*)(p + 0x24);
+    if ((audible->m10 >> AUDIBLE_FX_MIX_BIT) & 1) {
+        if (channel->mDistance > audience->mMaxDistance) {
+            fxMix = audience->mMaxFxMix;
+        } else if (channel->mDistance < audience->mMinDistance) {
+            fxMix = audience->mMinFxMix;
         } else {
-            fxMix = *(f32*)(p + 0x4c) * (*(f32*)(item + 0x20) - *(f32*)(p + 0x8)) + *(f32*)(p + 0x24);
+            fxMix = audience->mFxMixSlope * (channel->mDistance - audience->mMinDistance) + audience->mMinFxMix;
         }
     } else {
         fxMix = 0.0f;
     }
-    params.mFxMix = fxMix;
-    obj->v1(index)->combine(*out, params);
+    spatialParams.mFxMix = fxMix;
+    audible->v1(channelIndex)->combine(*baseParams, spatialParams);
 }
 

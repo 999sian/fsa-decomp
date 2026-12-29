@@ -13,11 +13,11 @@ extern "C" u8 isRoomSwitchSet(void* mgr, u32 idx);
 extern "C" void* SpawnParticleEffect(u32 a, void* b, f32 c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i);
 extern "C" void Actor_PlaySound(void* this_, u32 a, s32 b);
 
-extern "C" void* lbl_8053AB10;
+extern "C" void* gGraphicsMgr;
 extern "C" void LightRenderer_DrawShadow(void* mgr, u32 room, JGeometry::TVec3<f32>* pos, GXColor col, f32 t);
 #include "JSystem/JUtility/TColor.h"
 static inline void drawShadow802B(u32 room, JGeometry::TVec3<f32>* pos, f32 size, u8 alpha) {
-    LightRenderer_DrawShadow(*(void**)((u8*)lbl_8053AB10 + 0x2c), room, pos, JUtility::TColor(0, 0, 0, alpha), size);
+    LightRenderer_DrawShadow(*(void**)((u8*)gGraphicsMgr + 0x2c), room, pos, JUtility::TColor(0, 0, 0, alpha), size);
 }
 // Draws the actor's shadow: its size (0x250) shrinks while the area's dark flag is set or the
 // actor is off (0x24c == 0), and grows back to full size (0x254) when on. Modes 0/2 draw a faint
@@ -67,7 +67,7 @@ extern "C" void Actor802B_DrawShadow(void* this_) {
     }
     case 2: {
         if (*(u8*)(p + 0x248) == 1) {
-            u8* mgr = (u8*)*(void**)((u8*)lbl_8053AB10 + 0x2c);
+            u8* mgr = (u8*)*(void**)((u8*)gGraphicsMgr + 0x2c);
             mgr[0xd] = 1;
             f32 size = *(f32*)(p + 0x250);
             JGeometry::TVec3<f32> pos(8.0f + *(f32*)(p + 0xc), 8.0f + *(f32*)(p + 0x10), 0.0f);
@@ -76,7 +76,7 @@ extern "C" void Actor802B_DrawShadow(void* this_) {
         break;
     }
     case 3: {
-        u8* mgr = (u8*)*(void**)((u8*)lbl_8053AB10 + 0x2c);
+        u8* mgr = (u8*)*(void**)((u8*)gGraphicsMgr + 0x2c);
         mgr[0xd] = 1;
         f32 size = *(f32*)(p + 0x250);
         JGeometry::TVec3<f32> pos(*(f32*)(p + 0xc), *(f32*)(p + 0x10) - 4.0f, *(f32*)(p + 0x14));

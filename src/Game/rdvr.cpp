@@ -12,15 +12,15 @@ extern "C" void* fn_80212AC0(void);
 extern "C" void fn_80212AF0(void* registry, void* posPtr);
 extern "C" void fn_801F5790(void* this_);
 extern "C" void Actor_DrawSprite(void* actor, const char* file, s32 idx, f32 sx, f32 sy, s32 a, s32 b);
-extern void** lbl_8053AB10;
-extern "C" void fn_8018330C(u32* out);
+extern void** gGraphicsMgr;
+extern "C" void Graphics_GetPackedColor(u32* out);
 extern "C" void* GetAreaManager(void);
 extern "C" s32 fn_801F3D94(void* this_, s32 a);
-extern "C" void fn_801F2618(void* this_, s32, s32);
+extern "C" void Actor_ResolveTerrainCollision(void* this_, s32, s32);
 extern "C" u8 fn_801F305C(void* this_);
 extern "C" void ApproachClamped(f32* v, f32 target, f32 a, f32 b);
 extern "C" void Actor_FindNearestPlayer(void* this_, void*, u16*, s32, f32*, s32*, s32, s32);
-extern "C" void fn_801F2B7C(void* this_, s32, s32, s32);
+extern "C" void Actor_HitOverlappingPlayers(void* this_, s32, s32, s32);
 extern "C" void fn_801F714C(u16* a, u16 target, s32 b, s32 step);
 extern "C" JPABaseEmitter* SpawnParticleEffect(s32 id, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, f32 g);
 
@@ -151,12 +151,12 @@ extern "C" void fn_8018299C(RDVR* this_) {
     s32 hit = -1;
     if (fn_801F3D94(this_, 1)) {
         this_->syncChild();
-        fn_801F2618(this_, 0, 0);
+        Actor_ResolveTerrainCollision(this_, 0, 0);
         return;
     }
     if (this_->mIsSurfaced != 0 && fn_801F305C(this_)) {
         this_->syncChild();
-        fn_801F2618(this_, 0, 0);
+        Actor_ResolveTerrainCollision(this_, 0, 0);
         return;
     }
     ApproachClamped(&this_->mVel.x, this_->mTargetVelX, 0.3f, 1.0f);
@@ -165,9 +165,9 @@ extern "C" void fn_8018299C(RDVR* this_) {
     fn_80212AF0(fn_80212AC0(), &this_->mPos);
     Actor_FindNearestPlayer(this_, this_->mRoomHandle, &angle, 0, &f, &hit, 0, 0);
     if (this_->mIsSurfaced != 0) {
-        fn_801F2B7C(this_, -100, -1, 1);
+        Actor_HitOverlappingPlayers(this_, -100, -1, 1);
     }
-    fn_801F2618(this_, 0, 0);
+    Actor_ResolveTerrainCollision(this_, 0, 0);
     switch (this_->mState) {
     case 0:
         if (this_->mWaitSwitchFlag == 1) {
@@ -304,7 +304,7 @@ extern "C" void fn_801831E0(RDVR* this_) {
     this_->mColorB = 0;
     if (*((u8*)GetAreaManager() + 0x131f2) == 1) {
         u8 c[4];
-        fn_8018330C((u32*)c);
+        Graphics_GetPackedColor((u32*)c);
         this_->mColorBytes[0] = c[0];
         this_->mColorBytes[1] = c[1];
         this_->mColorBytes[2] = c[2];
@@ -326,8 +326,8 @@ extern "C" void fn_801831E0(RDVR* this_) {
     this_->mState = 0;
 }
 
-extern "C" void fn_8018330C(u32* out) {
-    *out = ((u32*)lbl_8053AB10[0xb])[1];
+extern "C" void Graphics_GetPackedColor(u32* out) {
+    *out = ((u32*)gGraphicsMgr[0xb])[1];
 }
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

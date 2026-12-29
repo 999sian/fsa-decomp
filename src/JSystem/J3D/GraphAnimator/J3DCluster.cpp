@@ -72,12 +72,15 @@ void J3DDeformer::deform(J3DVertexBuffer* vtxbuffer, u16 index)
 	}
 }
 
-/**
- * @note Address: 0x8006A7FC
- * @note Size: 0x26C
- */
-void J3DDeformer::deform_VtxPosF32(J3DVertexBuffer* i_buffer, J3DCluster* i_cluster, J3DClusterKey* i_key, f32* i_weights)
+/* Blend cluster keys into the vertex buffer after applying each position's axis sign bits. */
+void J3DDeformer::deform_VtxPosF32(J3DVertexBuffer* i_buffer, J3DCluster* i_cluster, J3DClusterKey* i_keys, f32* i_weights)
 {
+	enum {
+		flipX = 0x8000,
+		flipY = 0x4000,
+		flipZ = 0x2000,
+		axisFlags = flipX | flipY | flipZ
+	};
 	J3DClusterKey* key;
 	int posNum        = i_cluster->mPosNum;
 	int keyNum        = i_cluster->mKeyNum;
@@ -85,8 +88,8 @@ void J3DDeformer::deform_VtxPosF32(J3DVertexBuffer* i_buffer, J3DCluster* i_clus
 	f32* deformVtxPos = mDeformData->getVtxPos();
 	u16* posDstIdx    = i_cluster->mPosDstIdx;
 
-	for (int i = 0; i < posNum; i++) {
-		int index              = posDstIdx[i] * 3;
+	for (int posIdx = 0; posIdx < posNum; posIdx++) {
+		int index              = posDstIdx[posIdx] * 3;
 		vtxPosArray[index]     = 0.0f;
 		vtxPosArray[index + 1] = 0.0f;
 		vtxPosArray[index + 2] = 0.0f;
@@ -94,24 +97,24 @@ void J3DDeformer::deform_VtxPosF32(J3DVertexBuffer* i_buffer, J3DCluster* i_clus
 
 	f32 sign[2] = { 1.0f, -1.0f };
 
-	for (u16 i = 0; i < posNum; i++) {
-		int index = i_cluster->mPosDstIdx[i] * 3;
-		for (u16 j = 0; j < keyNum; j++) {
-			int flag;
-			int vtx;
-			key  = &i_key[j];
-			flag = vtx = key->mPosFlag[i];
-			vtx &= ~0xE000;
-			vtx *= 3;
-			f32 deform0 = deformVtxPos[vtx];
-			f32 deform1 = deformVtxPos[vtx + 1];
-			f32 deform2 = deformVtxPos[vtx + 2];
-			deform0 *= sign[((flag & 0x8000) >> 0xF)];
-			deform1 *= sign[((flag & 0x4000) >> 0xE)];
-			deform2 *= sign[((flag & 0x2000) >> 0xD)];
-			vtxPosArray[index] += deform0 * i_weights[j];
-			vtxPosArray[index + 1] += deform1 * i_weights[j];
-			vtxPosArray[index + 2] += deform2 * i_weights[j];
+	for (u16 posIdx = 0; posIdx < posNum; posIdx++) {
+		int index = i_cluster->mPosDstIdx[posIdx] * 3;
+		for (u16 keyIdx = 0; keyIdx < keyNum; keyIdx++) {
+			int packedPosition;
+			int sourceOffset;
+			key  = &i_keys[keyIdx];
+			packedPosition = sourceOffset = key->mPosFlag[posIdx];
+			sourceOffset &= ~axisFlags;
+			sourceOffset *= 3;
+			f32 keyX = deformVtxPos[sourceOffset];
+			f32 keyY = deformVtxPos[sourceOffset + 1];
+			f32 keyZ = deformVtxPos[sourceOffset + 2];
+			keyX *= sign[((packedPosition & flipX) >> 0xF)];
+			keyY *= sign[((packedPosition & flipY) >> 0xE)];
+			keyZ *= sign[((packedPosition & flipZ) >> 0xD)];
+			vtxPosArray[index] += keyX * i_weights[keyIdx];
+			vtxPosArray[index + 1] += keyY * i_weights[keyIdx];
+			vtxPosArray[index + 2] += keyZ * i_weights[keyIdx];
 		}
 	}
 }

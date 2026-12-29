@@ -64,55 +64,53 @@ void JPAVolumeCube(JPAEmitterWorkData* workData)
 
 void JPAVolumeSphere(JPAEmitterWorkData* workData)
 {
-    s16 phi;   // r0
-    s16 theta; // r4
+    // Sample a spherical shell at random or along latitude rings and derive the emission directions.
+    s16 latitude;
+    s16 azimuth;
     if (workData->mEmitter->checkDynFlag(JPADYN_FixedInterval)) {
-
-        u16 preTheta = (workData->mVolumeAngleNum << 16) / (workData->mVolumeAngleMax - 1);
-        phi          = u16((workData->mVolumeX << 15) / (workData->mDivNumber - 1) + 0x4000);
-        theta        = f32(preTheta) * workData->mVolumeSweep + 32768.0f;
+        u16 baseAzimuth = (workData->mVolumeAngleNum << 16) / (workData->mVolumeAngleMax - 1);
+        latitude = u16((workData->mVolumeX << 15) / (workData->mDivNumber - 1) + 0x4000);
+        azimuth = f32(baseAzimuth) * workData->mVolumeSweep + 32768.0f;
         workData->mVolumeAngleNum++;
         if (workData->mVolumeAngleNum == workData->mVolumeAngleMax) {
-
             workData->mVolumeAngleNum = 0;
             workData->mVolumeX++;
             if (workData->mVolumeX * 2 < workData->mDivNumber) {
-                // a ternary makes much more sense here
-                int angleMax;
+                int nextRingCount;
                 switch (workData->mVolumeAngleMax) {
                 default:
-                    angleMax = workData->mVolumeAngleMax + 4;
+                    nextRingCount = workData->mVolumeAngleMax + 4;
                     break;
                 case 1:
-                    angleMax = workData->mVolumeAngleMax + 3;
+                    nextRingCount = workData->mVolumeAngleMax + 3;
                 }
-                workData->mVolumeAngleMax = angleMax;
+                workData->mVolumeAngleMax = nextRingCount;
             } else {
-                int angleMax;
+                int nextRingCount;
                 switch (workData->mVolumeAngleMax) {
                 default:
-                    angleMax = workData->mVolumeAngleMax - 4;
+                    nextRingCount = workData->mVolumeAngleMax - 4;
                     break;
                 case 4:
-                    angleMax = 1;
+                    nextRingCount = 1;
                 }
-                workData->mVolumeAngleMax = angleMax;
+                workData->mVolumeAngleMax = nextRingCount;
             }
         }
     } else {
-        phi          = workData->mEmitter->getRandS16() >> 1;
-        s16 preTheta = workData->mEmitter->getRandS16();
-        theta        = workData->mVolumeSweep * f32(preTheta);
+        latitude = workData->mEmitter->getRandS16() >> 1;
+        s16 baseAzimuth = workData->mEmitter->getRandS16();
+        azimuth = workData->mVolumeSweep * f32(baseAzimuth);
     }
 
-    f32 factor = workData->mEmitter->getRandF32();
+    f32 radiusFraction = workData->mEmitter->getRandF32();
     if (workData->mEmitter->checkDynFlag(JPADYN_FixedDensity)) {
-        factor = 1.0f - factor * factor * factor;
+        radiusFraction = 1.0f - radiusFraction * radiusFraction * radiusFraction;
     }
 
-    f32 rad = workData->mVolumeSize * (workData->mVolumeMinRad + (factor * (1.0f - workData->mVolumeMinRad)));
+    f32 radius = workData->mVolumeSize * (workData->mVolumeMinRad + (radiusFraction * (1.0f - workData->mVolumeMinRad)));
 
-    workData->mVolumePos.set((rad * JMASCos(phi)) * JMASSin(theta), -rad * JMASSin(phi), (rad * JMASCos(phi)) * JMASCos(theta));
+    workData->mVolumePos.set((radius * JMASCos(latitude)) * JMASSin(azimuth), -radius * JMASSin(latitude), (radius * JMASCos(latitude)) * JMASCos(azimuth));
     workData->mVelOmni.mul(workData->mVolumePos, workData->mGlobalScl);
     workData->mVelAxis.set(workData->mVolumePos.x, 0.0f, workData->mVolumePos.z);
 }

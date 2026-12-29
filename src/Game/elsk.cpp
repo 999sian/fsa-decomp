@@ -33,12 +33,12 @@ void Emsk_EmptyHook(void) {}
 struct ElskPair { u32 a; u32 b; };
 extern const ElskPair lbl_8046F610[3];
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_802D9FF4(void* rec, u32 a, u32 b);
+extern "C" void AreaManager_SetDestination(void* rec, u32 a, u32 b);
 extern "C" void fn_80136798(void* obj, int id, int arg);
-extern void* lbl_8053AAF8[2];
+extern void* gGameContext[2];
 
 static inline void elskNotify(u32 a, s32 i) {
-    fn_802D9FF4(GetAreaManager(), a, lbl_8046F610[i].b);
+    AreaManager_SetDestination(GetAreaManager(), a, lbl_8046F610[i].b);
 }
 
 // EMSK update (vtable slot 3)
@@ -47,7 +47,7 @@ extern "C" void fn_802EF4AC(EmskActor* this_) {
     if (this_->mCountdown == 0) {
         s32 i = this_->mTableIndex;
         elskNotify(lbl_8046F610[i].a, i);
-        fn_80136798(lbl_8053AAF8[0], 0xf, 0);
+        fn_80136798(gGameContext[0], 0xf, 0);
     }
 }
 

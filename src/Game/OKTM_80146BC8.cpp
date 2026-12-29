@@ -27,9 +27,9 @@ extern "C" void* GetAreaManager(void);
 
 extern "C" char lbl_8049F5D8[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
-extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
+extern "C" u8 Actor_ResolveTerrainCollision(void* this_, s32 a, s32 b);
 extern "C" u8 fn_801F2A10(void* this_, s32 a, s32 b, s32 c, s32 d);
-extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
+extern "C" u8 Actor_HitOverlappingPlayers(void* this_, s32 a, s32 b, s32 c);
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 flag);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
@@ -83,11 +83,11 @@ extern "C" Actor* fn_80146BC8(Actor* p, s16 n) {
 extern "C" void Actor_DrawSobSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 a, s32 b, s32 c, f32 s0, f32 s1);
 extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void Actor_DrawSpriteShadow(const char* name, s32 id, Vec* pos, DrawRec* rec);
-extern "C" void fn_802F86CC(void* mgr, void* pos, void* res, s32 id, f32 sx, f32 sy, DrawRec* rec);
+extern "C" void Map_DrawSpriteFrame(void* mgr, void* pos, void* res, s32 id, f32 sx, f32 sy, DrawRec* rec);
 extern const char lbl_80465BD8[];
 extern const char lbl_80465BEC[];
-extern u8* lbl_8053AAF8;
-extern u8* lbl_8053AB10;
+extern u8* gGameContext;
+extern u8* gGraphicsMgr;
 #pragma opt_propagation off
 // OKTM draw: draws the projectile's sprite for its kind (spawn param at +0x90), faded by the
 // alpha at +0x248 and animated by the frame at +0x24C. Kind 0 on the GBA screens (room 8) also
@@ -124,8 +124,8 @@ extern "C" void Oktm_Draw(char* this_) {
     case 5: {
         s32 spriteId = *(s32*)(this_ + 0x24c) + 0x4c;
         if (*(s32*)(this_ + 0x4) < 8) {
-            void* sprites = ((ResMgrFsa*)(*(ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE)))->vf18('SOB ', lbl_80465BEC);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, sprites, spriteId, 1.0f, 1.0f, &rec);
+            void* sprites = ((ResMgrFsa*)(*(ResMgr**)(gGameContext + GAME_UI_ARCHIVE)))->vf18('SOB ', lbl_80465BEC);
+            Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), this_ + 0xc, sprites, spriteId, 1.0f, 1.0f, &rec);
         }
         break;
     }
@@ -151,7 +151,7 @@ extern "C" void fn_80146F58(char* this_) {
                 *(u8*)(this_ + 0x11c) = 0;
                 break;
             }
-            r29 = fn_801F2618(this_, 0, 0);
+            r29 = Actor_ResolveTerrainCollision(this_, 0, 0);
         }
         if (*(u32*)(this_ + 0x90) == 2 || *(u32*)(this_ + 0x90) == 3) {
             r30 = -1;
@@ -160,7 +160,7 @@ extern "C" void fn_80146F58(char* this_) {
             *(s32*)(this_ + 0x230) = 1;
             break;
         }
-        if (r29 == 0 && !fn_801F2B7C(this_, *(s32*)(this_ + 0x114), -1, 1)) {
+        if (r29 == 0 && !Actor_HitOverlappingPlayers(this_, *(s32*)(this_ + 0x114), -1, 1)) {
             break;
         }
         if (*(s32*)(this_ + 0x90) == 1 || *(s32*)(this_ + 0x90) == 5) {

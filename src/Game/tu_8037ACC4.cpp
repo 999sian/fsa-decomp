@@ -6,7 +6,7 @@ extern void* lbl_80558260;
 extern void* lbl_80558268;
 extern void* lbl_80558098;
 extern void* lbl_804CA240[];
-extern void* lbl_8053AAF8[2];
+extern void* gGameContext[2];
 extern void* gCollectMenu;
 extern void* lbl_8053AF48;
 extern void* lbl_8053AD70;
@@ -124,16 +124,16 @@ extern "C" u32 fn_8044F680(void*);
 extern "C" u32 fn_80453B14(void*);
 extern "C" u32 fn_8044F664(void);
 extern "C" u32 fn_80453AF8(void);
-extern "C" void* lbl_8053AAF8[2];
+extern "C" void* gGameContext[2];
 #pragma global_optimizer off
 extern "C" int fn_8037AEAC(void* self_) {
     u8* self = (u8*)self_;
     int ret;
-    if (*((u8*)lbl_8053AAF8[0] + 0x7f)) ret = fn_8044F680(gCollectMenu);
+    if (*((u8*)gGameContext[0] + 0x7f)) ret = fn_8044F680(gCollectMenu);
     else ret = fn_80453B14(lbl_8053AF48);
     int state;
     if (lbl_8053AD70 != 0) {
-        if (*((u8*)lbl_8053AAF8[0] + 0x7f) != 0) state = fn_8044F664();
+        if (*((u8*)gGameContext[0] + 0x7f) != 0) state = fn_8044F664();
         else state = fn_80453AF8();
     } else state = 9;
     if (state != 9) self[0xc] = 0;
@@ -159,14 +159,14 @@ extern "C" void fn_8037AF80(void)
 
 extern "C" void fn_8044A2D4(void*);
 extern "C" void fn_8044CA00(void*);
-extern void* lbl_8053AAF8[2];
+extern void* gGameContext[2];
 extern "C" void fn_80452350(void* subObj);
-extern "C" void fn_80454A6C(void* subObj);
+extern "C" void ContinueMenu_Reset(void* subObj);
 extern "C" void fn_8037AFC0(void* this_) {
-    if (*(u8*)((char*)lbl_8053AAF8[0] + 0x7f) != 0) {
+    if (*(u8*)((char*)gGameContext[0] + 0x7f) != 0) {
         fn_80452350(*(void**)((char*)this_ + 0x4));
     } else {
-        fn_80454A6C(*(void**)((char*)this_ + 0x8));
+        ContinueMenu_Reset(*(void**)((char*)this_ + 0x8));
     }
 }
 

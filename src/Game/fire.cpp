@@ -28,12 +28,12 @@ extern "C" u8 fn_801EE3C0(u16 a);
 extern "C" void fn_80226CA8(s32 a, s32 b, f32* c);
 extern "C" u16 getMapCellType(void* a, s32 b);
 extern "C" void* GetAreaManager(void);
-extern u16 lbl_8046CB88[];
+extern u16 gTerrainByTileId[];
 extern f32 lbl_80540B50;
 extern f32 lbl_80540B54;
 extern f32 lbl_80540B58;
 extern const f32 lbl_80540B5C;
-extern void* lbl_8053AB10;
+extern void* gGraphicsMgr;
 extern f32 lbl_80540B60;
 extern f32 lbl_80540B64;
 extern f32 lbl_80540B68;
@@ -72,7 +72,7 @@ extern "C" u8 fn_802BA558(FireSpreadState* fire, int roomOrCell, JGeometry::TVec
         if (fire->spreadCooldown == 0) {
             roomOrCell = fn_80226AE0(&targetPosition, fire->mRoom);
             cellIndex = roomOrCell;
-            fire->tileId = MapData_GetTile(*(void**)((char*)lbl_8053AB10 + 0x20), fire->mRoom, cellIndex);
+            fire->tileId = MapData_GetTile(*(void**)((char*)gGraphicsMgr + 0x20), fire->mRoom, cellIndex);
             if (fn_801EE3C0(fire->tileId) == 1) {
                 fn_80226CA8(cellIndex, fire->mRoom, &tileCenter.x);
                 tileCenter.x += 8.0f;
@@ -100,7 +100,7 @@ extern "C" u8 fn_802BA558(FireSpreadState* fire, int roomOrCell, JGeometry::TVec
                 fire->v19(tileCenter, 1);
                 return 0;
             }
-            fire->tileType = lbl_8046CB88[tileId];
+            fire->tileType = gTerrainByTileId[tileId];
             tileType = fire->tileType;
             if (tileType == 0 || tileType == 0x61) {
                 goto reject;
@@ -192,16 +192,18 @@ extern "C" void fn_802BAA00(char* p) { *(u8*)(p + 0x11c) = 0; }
 extern "C" void* GetAreaManager(void);
 #pragma opt_propagation off
 extern "C" void fn_802BAA0C(char* p, const f32* v) {
-    f32 h;
     f32 v3;
     f32 v2;
     f32 v1;
     f32 v0;
-    f32 nb;
+    f32 h;
+    f32 bottom;
     f32 na;
+    f32 nb;
     h = 0.5f;
     f32 x = h * (v[0] - v[2]) + v[2];
-    f32 y = h * (v[1] - v[3]) + v[3];
+    bottom = v[3];
+    f32 y = h * (v[1] - bottom) + bottom;
     ((JGeometry::TVec3<f32>*)(p + 0xc))->set(x, y, 0.0f);
     f32* w = (f32*)v;
     v0 = w[0];
@@ -435,81 +437,83 @@ extern f32 lbl_80540B50;
 extern f32 lbl_80540B64;
 extern f32 lbl_80540B78;
 extern f32 lbl_80540B7C;
-extern void* lbl_8053AB10;
+extern void* gGraphicsMgr;
 extern "C" u8 fn_8022CCAC(void* p);
 extern "C" u8 fn_80230188(void* p);
 extern "C" void Actor_SyncSpriteToGba(void* a, s32 b, void* c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i, s32 j);
 #include "JSystem/JUtility/TColor.h"
 extern "C" void LightRenderer_DrawShadow(void* mgr, s32 room, JGeometry::TVec3<f32>* pos, GXColor color, f32 size);
 static inline void drawShadow(s32 room, JGeometry::TVec3<f32>* pos, f32 size, u8 alpha = 0x80) {
-    LightRenderer_DrawShadow(*(void**)((char*)lbl_8053AB10 + 0x2c), room, pos, JUtility::TColor(0, 0, 0, alpha), size);
+    LightRenderer_DrawShadow(*(void**)((char*)gGraphicsMgr + 0x2c), room, pos, JUtility::TColor(0, 0, 0, alpha), size);
 }
-extern "C" void fn_802BB1F8(char* p) {
-    s32 type;
-    s32 a;
-    s32 n;
-    s32 k;
+// Sync the fire sprite in GBA rooms or draw its direction-adjusted shadow on the TV.
+extern "C" void Fire_DrawShadowOrSyncGbaSprite(char* fire) {
+    enum { FIRST_GBA_ROOM = 8, OFFSET_FRAME_BASE = 0xF1, CENTERED_FRAME_BASE = 0x109 };
+    s32 fireType;
+    s32 flipX;
+    s32 room;
+    s32 direction;
 
-    type = *(s32*)(p + 0x264);
-    if (type == 5) {
+    fireType = ((FireSpreadState*)fire)->fireType;
+    if (fireType == 5) {
         return;
     }
-    if (type == 6) {
+    if (fireType == 6) {
         return;
     }
-    JGeometry::TVec3<f32> v(*(JGeometry::TVec3<f32>*)(p + 0xc));
-    a = *(s32*)(p + 0x268) == 2 ? 1 : 0;
-    n = *(s32*)(p + 4);
-    if (n >= 8) {
-        if (type == 0 || type == 3 || type == 4 || type == 5) {
-            Actor_SyncSpriteToGba(*(void**)(p + 0x198), n, p + 0xc, 0x109 + *(s32*)(p + 0x26c) + *(s32*)(p + 0x270), a != 0, 2, -1, 1, 0, 0);
+    JGeometry::TVec3<f32> drawPos(*(JGeometry::TVec3<f32>*)(fire + 0xc));
+    flipX = *(s32*)(fire + 0x268) == 2 ? 1 : 0;
+    room = (s32)((FireSpreadState*)fire)->mRoom;
+    if (room >= FIRST_GBA_ROOM) {
+        if (fireType == 0 || fireType == 3 || fireType == 4 || fireType == 5) {
+            Actor_SyncSpriteToGba(*(void**)(fire + 0x198), room, fire + 0xc, CENTERED_FRAME_BASE + *(s32*)(fire + 0x26c) + *(s32*)(fire + 0x270), flipX != 0, 2, -1, 1, 0, 0);
             return;
         }
-        if (type == 1) {
-            if (fn_8022CCAC(*(void**)(p + 0x260))) {
+        if (fireType == 1) {
+            if (fn_8022CCAC(*(void**)(fire + 0x260))) {
                 return;
             }
-            if (fn_80230188(*(void**)(p + 0x260))) {
+            if (fn_80230188(*(void**)(fire + 0x260))) {
                 return;
             }
         }
-        k = *(s32*)(p + 0x98);
-        switch (k) {
+        direction = (s32)((FireSpreadState*)fire)->field_98;
+        switch (direction) {
         case 0:
-            v.x -= lbl_80540B64;
+            drawPos.x -= lbl_80540B64;
             break;
         case 1:
-            v.x += lbl_80540B64;
+            drawPos.x += lbl_80540B64;
             break;
         case 2:
-            v.y -= lbl_80540B64;
+            drawPos.y -= lbl_80540B64;
             break;
         case 3:
-            v.y += lbl_80540B64;
+            drawPos.y += lbl_80540B64;
             break;
         }
-        Actor_SyncSpriteToGba(*(void**)(p + 0x198), *(s32*)(p + 4), &v, 0xf1 + *(s32*)(p + 0x26c) + *(s32*)(p + 0x270), a != 0, 2, -1, 1, 0, 0);
+        Actor_SyncSpriteToGba(*(void**)(fire + 0x198), (s32)((FireSpreadState*)fire)->mRoom, &drawPos, OFFSET_FRAME_BASE + *(s32*)(fire + 0x26c) + *(s32*)(fire + 0x270), flipX != 0, 2, -1, 1, 0, 0);
         return;
     } else {
-        k = *(s32*)(p + 0x98);
-        switch (k) {
+        direction = (s32)((FireSpreadState*)fire)->field_98;
+        switch (direction) {
         case 0:
-            v.x -= lbl_80540B78;
-            v.y -= lbl_80540B50;
+            drawPos.x -= lbl_80540B78;
+            drawPos.y -= lbl_80540B50;
             break;
         case 1:
-            v.x += lbl_80540B78;
-            v.y -= lbl_80540B50;
+            drawPos.x += lbl_80540B78;
+            drawPos.y -= lbl_80540B50;
             break;
         case 2:
-            v.y -= lbl_80540B50;
+            drawPos.y -= lbl_80540B50;
             break;
         case 3:
         default:
             break;
         }
     }
-    drawShadow(*(s32*)(p + 4), &v, lbl_80540B7C);
+    drawShadow((s32)((FireSpreadState*)fire)->mRoom, &drawPos, lbl_80540B7C);
 }
 
 extern f32 lbl_80540B58;
@@ -517,14 +521,14 @@ extern f32 lbl_80540B80;
 extern f32 lbl_80540B84;
 extern f32 lbl_80540B88;
 extern f32 lbl_80540B8C;
-extern char* lbl_8053AAF8;
-extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
-extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
+extern char* gGameContext;
+extern "C" u8 Actor_ResolveTerrainCollision(void* this_, s32 a, s32 b);
+extern "C" u8 Actor_HitOverlappingPlayers(void* this_, s32 a, s32 b, s32 c);
 extern "C" u8 fn_801F2B20(void* this_, s32 a);
 extern "C" void ApproachClamped(f32* v, f32 target, f32 a, f32 b);
 extern "C" s32 fn_80239A74(f32* box, s32 room, s32 dir, s32 a, s32 b);
-extern "C" void fn_8030C210(void* a, void* b);
-extern "C" void fn_80230FD0(s32 i, s32 v);
+extern "C" void Camera_AddFocusPoint(void* a, void* b);
+extern "C" void PlayPlayerSoundByIndex(s32 i, s32 v);
 extern "C" void fn_802BB468(char* p) {
     s32 t;
     s32 r30;
@@ -654,7 +658,7 @@ extern "C" void fn_802BB468(char* p) {
         t = *(s32*)(p + 0x264);
         if (t != 2 && (u32)(t - 3) > 2) {
             r30 = *(s32*)(p + 0x114);
-            if (((u8*)lbl_8053AAF8)[0x7f] == 1) {
+            if (((u8*)gGameContext)[0x7f] == 1) {
                 r30 = 0;
             }
             if (t == 1) {
@@ -665,7 +669,7 @@ extern "C" void fn_802BB468(char* p) {
                     goto tail;
                 }
             }
-            if (fn_801F2B7C(p, r30, *(s32*)(p + 0x260), 0x16) || fn_801F2B20(p, 5)) {
+            if (Actor_HitOverlappingPlayers(p, r30, *(s32*)(p + 0x260), 0x16) || fn_801F2B20(p, 5)) {
                 if (*(s32*)(p + 0x264) == 0) {
                     if (*(s32*)(p + 4) < 8) {
                         *(u8*)(p + 0x11c) = 0;
@@ -674,11 +678,11 @@ extern "C" void fn_802BB468(char* p) {
                         *(s32*)(p + 0x26c) = 0;
                         *(s32*)(p + 0x270) = 0;
                     }
-                } else if (fn_801F2618(p, 0, 0)) {
+                } else if (Actor_ResolveTerrainCollision(p, 0, 0)) {
                     ((FireActorInterface*)p)->v20();
                 }
             } else {
-                if (fn_801F2618(p, 0, 0)) {
+                if (Actor_ResolveTerrainCollision(p, 0, 0)) {
                     ((FireActorInterface*)p)->v20();
                 }
                 if (*(u8*)(p + 0x11c) != 0 && *(s32*)(p + 0x264) == 0 && *(s32*)(p + 0x268) == 2 &&
@@ -696,7 +700,7 @@ extern "C" void fn_802BB468(char* p) {
                         *(f32*)(p + 0xc) += lbl_80540B64;
                         break;
                     }
-                    if (fn_801F2618(p, 0, 0)) {
+                    if (Actor_ResolveTerrainCollision(p, 0, 0)) {
                         ((FireActorInterface*)p)->v20();
                     }
                     if (*(s32*)(p + 0x254) == 0) {
@@ -713,13 +717,13 @@ extern "C" void fn_802BB468(char* p) {
             t = *(s32*)(p + 0x264);
             if ((t == 3 || t == 4) && r30 >= 0) {
                 SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, 0x19d, 0, 0, 0, 0, 1, *(f32*)(p + 0x28c));
-                fn_80230FD0(r30, 0x20050);
+                PlayPlayerSoundByIndex(r30, 0x20050);
                 *(s32*)(p + 0x25c) = 5;
                 *(s32*)(p + 0x238) = 5;
             } else if (t != 5 && *(u8*)(p + 0x293) == 0) {
-                fn_801F2B7C(p, -0x64, -1, 1);
+                Actor_HitOverlappingPlayers(p, -0x64, -1, 1);
             }
-            if (fn_801F2618(p, 0, 0)) {
+            if (Actor_ResolveTerrainCollision(p, 0, 0)) {
                 if (*(s32*)(p + 0x264) == 3 || *(s32*)(p + 0x264) == 4) {
                     SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, 0x19d, 0, 0, 0, 0, 1, *(f32*)(p + 0x28c));
                     Actor_PlaySound(p, 0x3002e, 0);
@@ -752,7 +756,7 @@ extern "C" void fn_802BB468(char* p) {
         if (*(s32*)(p + 0x264) == 5 && *(u8*)(p + 0x11c) != 0) {
             *(s32*)(p + 0x270) = 0;
             if (*(s32*)(p + 0x280) == 0) {
-                if (fn_801F2618(p, 0, 0)) {
+                if (Actor_ResolveTerrainCollision(p, 0, 0)) {
                     ((FireActorInterface*)p)->v20();
                 }
                 ((Actor*)p)->v07();
@@ -779,7 +783,7 @@ extern "C" void fn_802BB468(char* p) {
     }
 
     if (*(s32*)(p + 0x264) == 0) {
-        fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), p + 0xc);
+        Camera_AddFocusPoint(*(void**)((char*)gGraphicsMgr + 0x24), p + 0xc);
     }
     if (*(s32*)(p + 0x254) != 0) {
         *(s32*)(p + 0x254) = *(s32*)(p + 0x254) - 1;

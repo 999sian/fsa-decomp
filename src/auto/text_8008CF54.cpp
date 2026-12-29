@@ -26,7 +26,7 @@ static inline f32 dolsqrtfull(f32 mag) {
 
 extern "C" void fn_8008E364(u32);
 extern "C" u32 fn_8008E4A4(u32);
-extern "C" void fn_8008DF30(int, int);
+extern "C" void JUTGamePad_CRumble_stopMotor(int, int);
 extern "C" void PADControlMotor(s32, u32);
 extern "C" BOOL PADRecalibrate(u32);
 extern "C" int OSGetResetSwitchState(void);
@@ -35,12 +35,12 @@ extern "C" u8 JUTGamePad_sResetOccurred;
 extern "C" u32 lbl_8053A93C;
 extern "C" u32 lbl_8053A940;
 extern "C" u32 lbl_8053A954;
-extern "C" u32 lbl_8053A938;
+extern "C" u32 JUTGamePad_CRumble_mEnabled;
 extern "C" float lbl_8053B8A0;
 extern "C" float lbl_80539DA4;
 extern "C" float lbl_80539DA0;
-extern "C" u8 lbl_8053A934[4];
-extern "C" u32 lbl_80499470[];
+extern "C" u8 JUTGamePad_CRumble_mStatus[4];
+extern "C" u32 JUTGamePad_CRumble_sChannelMask[];
 extern "C" u8 lbl_8053A920;
 extern "C" u8 lbl_8053A924[4];
 extern "C" u32 lbl_8053A948;
@@ -487,41 +487,41 @@ extern "C" u32 JUTGamePad_CStick_getButton(float *param_1, u32 param_2) {
 extern "C" void fn_8008DE64(u32 *param_1, int param_2) {
     short idx = *(short *)(param_2 + 0x7c);
     if (idx >= 0 && idx < 4) {
-        lbl_8053A934[idx] = 0;
-        fn_8008DF30(*(short *)(param_2 + 0x7c), 1);
+        JUTGamePad_CRumble_mStatus[idx] = 0;
+        JUTGamePad_CRumble_stopMotor(*(short *)(param_2 + 0x7c), 1);
     }
     param_1[0] = 0;
     param_1[1] = 0;
     param_1[2] = 0;
     param_1[3] = 0;
     param_1[4] = 0;
-    lbl_8053A938 = 0xf0000000;
+    JUTGamePad_CRumble_mEnabled = 0xf0000000;
 }
 
-extern "C" void fn_8008DED8(int param_1) {
-    u32 mask = lbl_80499470[param_1];
-    if ((lbl_8053A938 & mask) != 0) {
+extern "C" void JUTGamePad_CRumble_startMotor(int param_1) {
+    u32 mask = JUTGamePad_CRumble_sChannelMask[param_1];
+    if ((JUTGamePad_CRumble_mEnabled & mask) != 0) {
         PADControlMotor(param_1, 1);
-        lbl_8053A934[param_1] = 1;
+        JUTGamePad_CRumble_mStatus[param_1] = 1;
     }
 }
 
-extern "C" void fn_8008DF30(int param_1, int param_2)
+extern "C" void JUTGamePad_CRumble_stopMotor(int param_1, int param_2)
 {
-    u32 mask = lbl_80499470[param_1];
-    if ((lbl_8053A938 & mask) != 0) {
+    u32 mask = JUTGamePad_CRumble_sChannelMask[param_1];
+    if ((JUTGamePad_CRumble_mEnabled & mask) != 0) {
         u8 mode = (u8)param_2 ? 2 : 0;
         PADControlMotor(param_1, mode);
-        lbl_8053A934[param_1] = 0;
+        JUTGamePad_CRumble_mStatus[param_1] = 0;
     }
 }
 
 static inline bool isRumbleEnabled(u32 channel) {
-    return (lbl_8053A938 & channel) ? true : false;
+    return (JUTGamePad_CRumble_mEnabled & channel) ? true : false;
 }
 
 static inline bool isRumbleEnabledPort(int port) {
-    return isRumbleEnabled(lbl_80499470[port]);
+    return isRumbleEnabled(JUTGamePad_CRumble_sChannelMask[port]);
 }
 
 static inline bool getNumBit(u8 *data, int bit) {
@@ -529,43 +529,47 @@ static inline bool getNumBit(u8 *data, int bit) {
     return numBit != 0;
 }
 
-extern "C" void JUTGamePad_CRumble_update(u32 *param_1, s16 param_2) {
-    if (!isRumbleEnabledPort(param_2)) {
-        param_1[0] = 0;
-        param_1[1] = 0;
-        param_1[2] = 0;
-        param_1[3] = 0;
-        param_1[4] = 0;
+// JUTGamePad::CRumble::update: advances a port's rumble pattern by one frame,
+// driving the controller motor from the on/hard-stop bitmaps (or continuously
+// when mFrameCount is 0) and stopping once mFrame reaches mLength.
+extern "C" void JUTGamePad_CRumble_update(u32 *self, s16 port) {
+    JUTGamePad::CRumble *rumble = (JUTGamePad::CRumble *)self;
+    if (!isRumbleEnabledPort(port)) {
+        rumble->mFrame = 0;
+        rumble->mLength = 0;
+        rumble->mData = NULL;
+        rumble->mFrameCount = 0;
+        rumble->_10 = NULL;
     }
-    if (param_1[1] != 0) {
-        if (param_1[0] >= param_1[1]) {
-            fn_8008DF30(param_2, 1);
-            param_1[1] = 0;
+    if (rumble->mLength != 0) {
+        if (rumble->mFrame >= rumble->mLength) {
+            JUTGamePad_CRumble_stopMotor(port, 1);
+            rumble->mLength = 0;
         } else {
-            if (param_1[3] == 0) {
-                if (lbl_8053A934[param_2] == 0) {
-                    fn_8008DED8(param_2);
+            if (rumble->mFrameCount == 0) {
+                if (JUTGamePad_CRumble_mStatus[port] == 0) {
+                    JUTGamePad_CRumble_startMotor(port);
                 }
                 return;
             }
-            bool enable = getNumBit((u8 *)param_1[2], param_1[0] % param_1[3]);
-            u32 status = lbl_8053A934[param_2] != 0;
-            if (enable && status == 0) {
-                fn_8008DED8(param_2);
+            bool enable = getNumBit(rumble->mData, rumble->mFrame % rumble->mFrameCount);
+            u32 isRunning = JUTGamePad_CRumble_mStatus[port] != 0;
+            if (enable && isRunning == 0) {
+                JUTGamePad_CRumble_startMotor(port);
             } else if (!enable) {
-                u8 *stopData = (u8 *)param_1[4];
-                bool hardstop = false;
-                if (stopData != 0) {
-                    hardstop = getNumBit(stopData, param_1[0] % param_1[3]);
+                u8 *stopData = rumble->_10;
+                bool hardStop = false;
+                if (stopData != NULL) {
+                    hardStop = getNumBit(stopData, rumble->mFrame % rumble->mFrameCount);
                 }
-                if (status != 0) {
-                    fn_8008DF30(param_2, hardstop);
-                } else if (hardstop) {
-                    fn_8008DF30(param_2, 1);
+                if (isRunning != 0) {
+                    JUTGamePad_CRumble_stopMotor(port, hardStop);
+                } else if (hardStop) {
+                    JUTGamePad_CRumble_stopMotor(port, 1);
                 }
             }
         }
-        param_1[0]++;
+        rumble->mFrame++;
     }
 }
 
@@ -605,8 +609,8 @@ extern "C" void fn_8008E1FC(u32 *param_1, u8 *param_2, s32 param_3, u32 param_4)
 extern "C" void fn_8008E2B8(u32 param_1, s16 param_2) {
     *(u32*)(param_1 + 4) = 0;
     
-    u32 mask = lbl_80499470[param_2];
-    u32 val = lbl_8053A938;
+    u32 mask = JUTGamePad_CRumble_sChannelMask[param_2];
+    u32 val = JUTGamePad_CRumble_mEnabled;
     u32 result = val & mask;
     u32 test = (-(s32)result) | result;
     
@@ -615,7 +619,7 @@ extern "C" void fn_8008E2B8(u32 param_1, s16 param_2) {
     }
     
     PADControlMotor(param_2, 2);
-    lbl_8053A934[param_2] = 0;
+    JUTGamePad_CRumble_mStatus[param_2] = 0;
 }
 
 extern "C" int fn_8008E328(int param_1)
@@ -636,10 +640,10 @@ extern "C" void fn_8008E364(u32 param_1)
 {
     s32 i;
     for (i = 0; i < 4; i++) {
-        if ((lbl_8053A938 & lbl_80499480[i]) == 0) {
-            if (lbl_8053A934[i] != 0 && (lbl_8053A938 & lbl_80499470[i]) != 0) {
+        if ((JUTGamePad_CRumble_mEnabled & lbl_80499480[i]) == 0) {
+            if (JUTGamePad_CRumble_mStatus[i] != 0 && (JUTGamePad_CRumble_mEnabled & JUTGamePad_CRumble_sChannelMask[i]) != 0) {
                 PADControlMotor(i, 0);
-                lbl_8053A934[i] = 0;
+                JUTGamePad_CRumble_mStatus[i] = 0;
             }
             u8* obj = (u8*)fn_8008E328(i);
             if (obj != 0) {
@@ -647,7 +651,7 @@ extern "C" void fn_8008E364(u32 param_1)
             }
         }
     }
-    lbl_8053A938 = param_1 & 0xf0000000;
+    JUTGamePad_CRumble_mEnabled = param_1 & 0xf0000000;
 }
 
 extern "C" void fn_8008E488(void *param_1, u32 param_2, u32 param_3, u32 param_4) {

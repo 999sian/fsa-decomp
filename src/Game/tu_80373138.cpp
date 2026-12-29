@@ -12,12 +12,12 @@ extern "C" char lbl_804AE574[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" const f32 lbl_80542E50;
 extern "C" const f32 lbl_80542E54;
-extern "C" s32 lbl_80475024[];
+extern "C" s32 sPswbPoseDurations[];
 extern "C" u8 fn_8023077C(void);
 extern "C" u8 fn_80230534(s32 i);
 extern "C" Vec* GetPlayerPosition(s32 i);
-extern "C" void fn_80230498(s32 i, Vec* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" void fn_80230FD0(s32 i, s32 id);
+extern "C" void SetPlayerPoseAtPosition(s32 i, Vec* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void PlayPlayerSoundByIndex(s32 i, s32 id);
 extern "C" Actor* fn_80373138(Actor* this_, s16 del) {
     if (this_ != 0) {
         *(void**)this_ = lbl_804AE574;
@@ -29,75 +29,6 @@ extern "C" Actor* fn_80373138(Actor* this_, s16 del) {
     return this_;
 }
 
-extern "C" void fn_80373198(Actor* this_) {
-    u8* p = (u8*)this_;
-    s32 i;
-    s32 state = *(s32*)(p + 0x24c);
-    if (state < 0) {
-        return;
-    }
-    if (state < 4) {
-        if (!fn_8023077C()) {
-            return;
-        }
-        *(s32*)(p + 0x24c) = 4;
-        *(s32*)(p + 0x248) = 0x32;
-        *(s32*)(p + 0x250) = 0;
-        for (i = 0; i < 4; i++) {
-            Vec* src = GetPlayerPosition(i);
-            JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)src;
-            fn_80230498(i, (Vec*)&(pos + JGeometry::TVec3<f32>(lbl_80542E50, lbl_80542E54, lbl_80542E50)), 0x2e2, 0xff, -0x80, -0x80, 1);
-        }
-        return;
-    }
-    if (*(s32*)(p + 0x250) == 0 && *(s32*)(p + 0x248) > 0x1e) {
-        for (i = 0; i < 4; i++) {
-            Vec* src = GetPlayerPosition(i);
-            JGeometry::TVec3<f32> v = *(JGeometry::TVec3<f32>*)src;
-            fn_80230498(i, (Vec*)&v, 0x2e2, 0xff, -0x80, -0x80, 1);
-        }
-        return;
-    }
-    if (*(s32*)(p + 0x250) < 0xd) {
-    if (*(s32*)(p + 0x248) == 0) {
-    *(s32*)(p + 0x250) += 1;
-    *(s32*)(p + 0x248) = lbl_80475024[*(s32*)(p + 0x250)];
-    for (i = 0; i < 4; i++) {
-        Vec* src = GetPlayerPosition(i);
-        JGeometry::TVec3<f32> v = *(JGeometry::TVec3<f32>*)src;
-        fn_80230498(i, (Vec*)&v, *(s32*)(p + 0x250) + 0xdb, 0xff, -0x80, -0x80, 1);
-        if (*(s32*)(p + 0x250) == 1) {
-            fn_80230FD0(i, 0x10001);
-        }
-    }
-    if (*(s32*)(p + 0x250) == 0xd) {
-        *(s32*)(p + 0x248) = 0x19;
-    }
-    }
-    } else {
-        if (*(s32*)(p + 0x248) == 0) {
-            if (fn_80230534(0)) {
-                *(s32*)(p + 0x24c) = -1;
-            }
-        } else if (*(s32*)(p + 0x248) == 0xf) {
-            this_->v10(0xff, 1);
-        }
-    }
-}
-
-extern "C" char lbl_804AE560[];
-extern "C" u8* lbl_8053AAF8;
-extern "C" u8* lbl_8053AB10;
-extern "C" void fn_802F745C(u8*, u8*, u32, s32);
-extern "C" void fn_80373434(u8* this_) {
-    JKRArchive* obj = *(JKRArchive**)(lbl_8053AAF8 + GAME_UI_ARCHIVE);
-    const char* val = ((const char**)lbl_804AE560)[*(s32*)(this_ + 0x23c)];
-    void* r = obj->getResource('TIMG', val);
-    if (*(s32*)(this_ + 4) < 8) {
-        fn_802F745C(*(u8**)(lbl_8053AB10 + 0x20), this_ + 0xc, (u32)r, 0);
-    }
-}
-
 /* 'PSWB': a wide switch that all four players have to pull at once ("4hippari_switch" in its textures). They
  * grab it, or each other in a chain, and pull the same way. */
 struct PswbActor : Actor {
@@ -107,23 +38,93 @@ struct PswbActor : Actor {
     /* 0x244 */ f32 mPull;                       /* how far it's pulled, 0 to 14 */
     /* 0x248 */ s32 mPoseTimer;                  /* frames left of this step of the players' poses */
     /* 0x24C */ s32 mPoseState;                  /* -1 none, 0 waiting to take the players' control, 4 posing them */
-    /* 0x250 */ s32 mPoseStep;                   /* 0-13, see fn_80373198 */
+    /* 0x250 */ s32 mPoseStep;                   /* 0-13, see Pswb_UpdatePlayerPoses */
     /* 0x254 */ u8 mActivated;                   /* 1 once the poses have been started */
 };
+
+// Pose all four players after the pull and activate the switch during the final pose.
+extern "C" void Pswb_UpdatePlayerPoses(Actor* actor) {
+    PswbActor* sw = (PswbActor*)actor;
+    s32 player;
+    s32 state = sw->mPoseState;
+    if (state < 0) {
+        return;
+    }
+    if (state < 4) {
+        if (!fn_8023077C()) {
+            return;
+        }
+        sw->mPoseState = 4;
+        sw->mPoseTimer = 50;
+        sw->mPoseStep = 0;
+        for (player = 0; player < 4; player++) {
+            Vec* playerPos = GetPlayerPosition(player);
+            JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)playerPos;
+            SetPlayerPoseAtPosition(player, (Vec*)&(pos + JGeometry::TVec3<f32>(lbl_80542E50, lbl_80542E54, lbl_80542E50)), 0x2e2, 0xff, -0x80, -0x80, 1);
+        }
+        return;
+    }
+    if (sw->mPoseStep == 0 && sw->mPoseTimer > 30) {
+        for (player = 0; player < 4; player++) {
+            Vec* playerPos = GetPlayerPosition(player);
+            JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)playerPos;
+            SetPlayerPoseAtPosition(player, (Vec*)&pos, 0x2e2, 0xff, -0x80, -0x80, 1);
+        }
+        return;
+    }
+    if (sw->mPoseStep < 13) {
+        if (sw->mPoseTimer == 0) {
+            sw->mPoseStep += 1;
+            sw->mPoseTimer = sPswbPoseDurations[sw->mPoseStep];
+            for (player = 0; player < 4; player++) {
+                Vec* playerPos = GetPlayerPosition(player);
+                JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)playerPos;
+                SetPlayerPoseAtPosition(player, (Vec*)&pos, sw->mPoseStep + 0xdb, 0xff, -0x80, -0x80, 1);
+                if (sw->mPoseStep == 1) {
+                    PlayPlayerSoundByIndex(player, 0x10001);
+                }
+            }
+            if (sw->mPoseStep == 13) {
+                sw->mPoseTimer = 25;
+            }
+        }
+    } else {
+        if (sw->mPoseTimer == 0) {
+            if (fn_80230534(0)) {
+                sw->mPoseState = -1;
+            }
+        } else if (sw->mPoseTimer == 15) {
+            actor->v10(0xff, 1);
+        }
+    }
+}
+
+extern "C" char lbl_804AE560[];
+extern "C" u8* gGameContext;
+extern "C" u8* gGraphicsMgr;
+extern "C" void fn_802F745C(u8*, u8*, u32, s32);
+extern "C" void fn_80373434(u8* this_) {
+    JKRArchive* obj = *(JKRArchive**)(gGameContext + GAME_UI_ARCHIVE);
+    const char* val = ((const char**)lbl_804AE560)[*(s32*)(this_ + 0x23c)];
+    void* r = obj->getResource('TIMG', val);
+    if (*(s32*)(this_ + 4) < 8) {
+        fn_802F745C(*(u8**)(gGraphicsMgr + 0x20), this_ + 0xc, (u32)r, 0);
+    }
+}
 
 /* First player grabbing the actor `handle`, with the point 16 units in front of them in the box; -1 none. */
 extern "C" s32 fn_80239470(f32* box, s32 room, s32 handle);
 /* How many players are pulling the actor `handle`, or 0 if they don't all face the same way. */
 extern "C" s32 fn_80238A68(s32 handle);
 /* Gives every player the box as one of the areas actor `handle` takes up. */
-extern "C" void fn_80239914(f32* box, s32 room, s32 handle);
+extern "C" void Players_RegisterArea(f32* box, s32 room, s32 handle);
 /* Plays a sound effect at an actor. */
 extern "C" void Actor_PlaySound(Actor* this_, s32 id, s32 arg);
 /* How far down the box is moved for each mFrame: 0, 0, 5, 8, 11. */
 extern "C" f32 lbl_80474F98[];
 #pragma opt_lifetimes off
 // PSWB update (v03): the switch comes out while all four players pull it and slides back otherwise, until it's
-// pulled all the way. Then it stays out and takes the players' control to pose them; fn_80373198 runs the
+// pulled all the way. Then it stays out and takes the players' control to pose them; Pswb_UpdatePlayerPoses runs the
 // poses and activates the switch (v10) near their end.
 extern "C" void fn_803734B4(PswbActor* this_) {
     PswbActor* p = this_;
@@ -137,7 +138,7 @@ extern "C" void fn_803734B4(PswbActor* this_) {
     if (p->mPoseTimer > 0) {
         p->mPoseTimer -= 1;
     }
-    fn_80373198(this_);
+    Pswb_UpdatePlayerPoses(this_);
 
     pullers = 0;
     box[0] = -32.0f;
@@ -179,7 +180,7 @@ extern "C" void fn_803734B4(PswbActor* this_) {
     box[3] += offsetY;
 
     if (pullers == 4) {
-        fn_80239914(box, p->mRoom, p->field_198);
+        Players_RegisterArea(box, p->mRoom, p->field_198);
         if (p->mPulledOut != 0) {
             p->mPull = 14.0f;
         } else if (p->mPull >= 11.0f) {
@@ -196,7 +197,7 @@ extern "C" void fn_803734B4(PswbActor* this_) {
                         p->mPoseStep = 0;
                         for (i = 0; i < 4; i++) {
                             JGeometry::TVec3<f32> playerPos = *(JGeometry::TVec3<f32>*)GetPlayerPosition(i);
-                            fn_80230498(i, (ActorVec*)&static_cast<const JGeometry::TVec3<f32>&>(playerPos + JGeometry::TVec3<f32>(0.0f, 7.0f, 0.0f)), 0x2e2, 0xff, -0x80, -0x80, 1);
+                            SetPlayerPoseAtPosition(i, (ActorVec*)&static_cast<const JGeometry::TVec3<f32>&>(playerPos + JGeometry::TVec3<f32>(0.0f, 7.0f, 0.0f)), 0x2e2, 0xff, -0x80, -0x80, 1);
                         }
                     } else {
                         p->mPoseState = 0;

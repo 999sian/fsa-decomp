@@ -22,7 +22,7 @@ extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr, u32 param, s32 p6, s32 p7);
 extern "C" void SpawnParticleEffect(u32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void Actor_PlaySound(void* this_, s32 p1, s32 p2);
-extern "C" u32 fn_804032E8(u32 tag, const void* id);
+extern "C" u32 Archive10_GetResource(u32 tag, const void* id);
 
 // The picture of each kind of object.
 static const char* sTexNames[81] = {
@@ -135,13 +135,13 @@ static const char* sCoverTexNames[3] = {
 extern "C" void fn_802F745C(void* mgr, void* pos, u32 tex, void* rec);
 extern "C" void PSMTXIdentity(f32 (*m)[4]);
 extern "C" u8 lbl_80540E28[8];
-extern "C" char* lbl_8053AB10;
+extern "C" char* gGraphicsMgr;
 extern "C" const f32 lbl_80540E30;
 
 static inline void fn_802CDD9C_draw(char* this_, void* pos, u32 tex, void* rec)
 {
     if ((s32)(*(u32*)(this_ + 0x4) + *(u8*)(this_ + 0x259)) < 8) {
-        fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), pos, tex, rec);
+        fn_802F745C(*(void**)(gGraphicsMgr + 0x20), pos, tex, rec);
     }
 }
 
@@ -243,17 +243,17 @@ extern "C" void fn_802CDD9C(char* this_)
 
         if (*(s32*)(this_ + 0x234) == 0x22) {
             if ((u8)((Actor*)this_)->v11() == 1) {
-                tex = fn_804032E8('TIMG', "en_8_3_koware.bti");
+                tex = Archive10_GetResource('TIMG', "en_8_3_koware.bti");
                 fn_802CDD9C_draw(this_, this_ + 0xc, tex, &rec);
                 return;
             } else {
-                tex = fn_804032E8('TIMG', sTexNames[*(s32*)(this_ + 0x234)]);
+                tex = Archive10_GetResource('TIMG', sTexNames[*(s32*)(this_ + 0x234)]);
                 fn_802CDD9C_draw(this_, this_ + 0xc, tex, &rec);
                 return;
             }
         } else {
             s32 t;
-            tex = fn_804032E8('TIMG', sTexNames[*(s32*)(this_ + 0x234)]);
+            tex = Archive10_GetResource('TIMG', sTexNames[*(s32*)(this_ + 0x234)]);
             fn_802CDD9C_draw(this_, this_ + 0xc, tex, &rec);
             cddResetDrawRec(rec);
             rec.b1c = lbl_80540E28[*(s32*)(this_ + 0x238)] + 1;
@@ -264,41 +264,41 @@ extern "C" void fn_802CDD9C(char* this_)
                 ((u8*)&rec.w10)[3] = 0x96;
                 rec.b2c = 0;
                 rec.b24 = 0;
-                tex = fn_804032E8('TIMG', sLightTexNames[*(s32*)(this_ + 0x234)]);
+                tex = Archive10_GetResource('TIMG', sLightTexNames[*(s32*)(this_ + 0x234)]);
                 fn_802CDD9C_draw(this_, this_ + 0xc, tex, &rec);
             } else if (t == 0x15) {
                 rec.b2d = 1;
-                tex = fn_804032E8('TIMG', "rouya_a.bti");
+                tex = Archive10_GetResource('TIMG', "rouya_a.bti");
                 fn_802CDD9C_draw(this_, this_ + 0xc, tex, &rec);
             } else if (t == 0x31) {
-                tex = fn_804032E8('TIMG', "tent_a.bti");
+                tex = Archive10_GetResource('TIMG', "tent_a.bti");
                 fn_802CDD9C_draw(this_, this_ + 0xc, tex, &rec);
             } else if (t == 0x33) {
                 rec.b24 = 1;
-                tex = fn_804032E8('TIMG', "kairo_ue.bti");
+                tex = Archive10_GetResource('TIMG', "kairo_ue.bti");
                 f32 y = *(f32*)(this_ + 0x10) - lbl_80540E30;
                 v.x = *(f32*)(this_ + 0xc);
                 v.y = y;
                 v.z = lbl_80540E34;
                 fn_802CDD9C_draw(this_, &v, tex, &rec);
             } else if (t == 0x34) {
-                tex = fn_804032E8('TIMG', "naporu_tent_a.bti");
+                tex = Archive10_GetResource('TIMG', "naporu_tent_a.bti");
                 fn_802CDD9C_draw(this_, this_ + 0xc, tex, &rec);
             } else if (t >= 0x37 && t <= 0x39) {
                 rec.b2c = 0;
                 rec.b24 = 1;
-                tex = fn_804032E8('TIMG', sCoverTexNames[*(s32*)(this_ + 0x234) - 0x37]);
+                tex = Archive10_GetResource('TIMG', sCoverTexNames[*(s32*)(this_ + 0x234) - 0x37]);
                 fn_802CDD9C_draw(this_, this_ + 0xc, tex, &rec);
             } else if (t == 0x3e) {
-                tex = fn_804032E8('TIMG', "piramid_s_kabuse.bti");
+                tex = Archive10_GetResource('TIMG', "piramid_s_kabuse.bti");
                 fn_802CDD9C_draw(this_, this_ + 0xc, tex, &rec);
             } else if (t == 0x42) {
                 rec.b24 = 1;
-                tex = fn_804032E8('TIMG', "kanban_hidari_a.bti");
+                tex = Archive10_GetResource('TIMG', "kanban_hidari_a.bti");
                 fn_802CDD9C_draw(this_, this_ + 0xc, tex, &rec);
             } else if (t == 0x43) {
                 rec.b24 = 1;
-                tex = fn_804032E8('TIMG', "kanban_migi_a.bti");
+                tex = Archive10_GetResource('TIMG', "kanban_migi_a.bti");
                 fn_802CDD9C_draw(this_, this_ + 0xc, tex, &rec);
             }
         }
@@ -306,43 +306,47 @@ extern "C" void fn_802CDD9C(char* this_)
 }
 
 static inline void fn_802CE508_spawn(char* this_);
-extern "C" void fn_802CE508(char* this_) {
-    Vec v;
-    switch (*(s32*)(this_ + 0x230)) {
+// Update of a background picture object (drawn by fn_802CDD9C). State 0: hidden until its room switch is set
+// (or it has no switch, spawn param >> 27 == 0), then it shows. State 1: shown; modes (+0x240) 2 and 3 hide
+// it again when the switch clears, mode 4 locks it in state 2 once the switch is set. When the +0x258 flag
+// is on, each change plays a puff: a 'KMRI' actor on the GBA screens, two particle effects on the TV.
+extern "C" void BgPicture_Update(char* obj) {
+    Vec puffPos;
+    switch (*(s32*)(obj + 0x230)) {
     case 0:
-        if ((*(u32*)(this_ + 0x90) >> 27) == 0 || (u8)((Actor*)this_)->v11() == 1) {
-            if (*(u8*)(this_ + 0x258)) {
-                if (*(s32*)(this_ + 0x4) >= 8) {
-                    v.x = lbl_80540E38 + *(f32*)(this_ + 0xc);
-                    v.y = lbl_80540E38 + *(f32*)(this_ + 0x10);
-                    v.z = lbl_80540E34;
-                    Actor_CreateByID(GetActorPool(), 0x4b4d5249, *(u32*)(this_ + 0x4) + *(u8*)(this_ + 0x259), &v, 0, -1, -1);
+        if ((*(u32*)(obj + 0x90) >> 27) == 0 || (u8)((Actor*)obj)->v11() == 1) {
+            if (*(u8*)(obj + 0x258)) {
+                if (*(s32*)(obj + 0x4) >= 8) {
+                    puffPos.x = lbl_80540E38 + *(f32*)(obj + 0xc);
+                    puffPos.y = lbl_80540E38 + *(f32*)(obj + 0x10);
+                    puffPos.z = lbl_80540E34;
+                    Actor_CreateByID(GetActorPool(), 'KMRI', *(u32*)(obj + 0x4) + *(u8*)(obj + 0x259), &puffPos, 0, -1, -1);
                 } else {
-                    SpawnParticleEffect(*(u32*)(this_ + 0x4) + *(u8*)(this_ + 0x259), this_ + 0xc, lbl_80540E3C, 0x564, 0, 0, 0, 0, 1);
-                    SpawnParticleEffect(*(u32*)(this_ + 0x4) + *(u8*)(this_ + 0x259), this_ + 0xc, lbl_80540E40, 0x503, 1, 0, 0, 0, 1);
+                    SpawnParticleEffect(*(u32*)(obj + 0x4) + *(u8*)(obj + 0x259), obj + 0xc, lbl_80540E3C, 0x564, 0, 0, 0, 0, 1);
+                    SpawnParticleEffect(*(u32*)(obj + 0x4) + *(u8*)(obj + 0x259), obj + 0xc, lbl_80540E40, 0x503, 1, 0, 0, 0, 1);
                 }
-                Actor_PlaySound(this_, 0x30003, 0);
+                Actor_PlaySound(obj, 0x30003, 0);
             }
-            *(s32*)(this_ + 0x230) = 1;
+            *(s32*)(obj + 0x230) = 1;
         }
         break;
     case 1:
-        if ((*(s32*)(this_ + 0x240) == 2 || *(s32*)(this_ + 0x240) == 3) && !(u8)((Actor*)this_)->v11()) {
-            if (*(u8*)(this_ + 0x258)) {
-                if (*(s32*)(this_ + 0x4) >= 8) {
-                    v.x = lbl_80540E38 + *(f32*)(this_ + 0xc);
-                    v.y = lbl_80540E38 + *(f32*)(this_ + 0x10);
-                    v.z = lbl_80540E34;
-                    Actor_CreateByID(GetActorPool(), 0x4b4d5249, *(u32*)(this_ + 0x4) + *(u8*)(this_ + 0x259), &v, 0, -1, -1);
+        if ((*(s32*)(obj + 0x240) == 2 || *(s32*)(obj + 0x240) == 3) && !(u8)((Actor*)obj)->v11()) {
+            if (*(u8*)(obj + 0x258)) {
+                if (*(s32*)(obj + 0x4) >= 8) {
+                    puffPos.x = lbl_80540E38 + *(f32*)(obj + 0xc);
+                    puffPos.y = lbl_80540E38 + *(f32*)(obj + 0x10);
+                    puffPos.z = lbl_80540E34;
+                    Actor_CreateByID(GetActorPool(), 'KMRI', *(u32*)(obj + 0x4) + *(u8*)(obj + 0x259), &puffPos, 0, -1, -1);
                 } else {
-                    SpawnParticleEffect(*(u32*)(this_ + 0x4) + *(u8*)(this_ + 0x259), this_ + 0xc, lbl_80540E3C, 0x564, 0, 0, 0, 0, 1);
-                    SpawnParticleEffect(*(u32*)(this_ + 0x4) + *(u8*)(this_ + 0x259), this_ + 0xc, lbl_80540E40, 0x503, 1, 0, 0, 0, 1);
+                    SpawnParticleEffect(*(u32*)(obj + 0x4) + *(u8*)(obj + 0x259), obj + 0xc, lbl_80540E3C, 0x564, 0, 0, 0, 0, 1);
+                    SpawnParticleEffect(*(u32*)(obj + 0x4) + *(u8*)(obj + 0x259), obj + 0xc, lbl_80540E40, 0x503, 1, 0, 0, 0, 1);
                 }
-                Actor_PlaySound(this_, 0x30003, 0);
+                Actor_PlaySound(obj, 0x30003, 0);
             }
-            *(s32*)(this_ + 0x230) = 0;
-        } else if (*(s32*)(this_ + 0x240) == 4 && (u8)((Actor*)this_)->v11() == 1) {
-            *(s32*)(this_ + 0x230) = 2;
+            *(s32*)(obj + 0x230) = 0;
+        } else if (*(s32*)(obj + 0x240) == 4 && (u8)((Actor*)obj)->v11() == 1) {
+            *(s32*)(obj + 0x230) = 2;
         }
         break;
     }

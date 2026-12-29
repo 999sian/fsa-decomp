@@ -32,7 +32,7 @@ extern "C" {
 void Pnp2_EmptyHook(void) {}
 }
 
-extern "C" void fn_801F0D20(void* this_, u32 id);
+extern "C" void Actor_PlayJingle(void* this_, u32 id);
 extern const u32 lbl_80541250[2];
 
 // SEN2 update (vtable slot 3)
@@ -40,7 +40,7 @@ extern "C" void fn_802E7698(Sen2Actor* this_) {
     s32 t = this_->mDelayTimer;
     if (t == 0) {
         if (this_->mSilentFlag == 0) {
-            fn_801F0D20(this_, lbl_80541250[this_->mTableIndex]);
+            Actor_PlayJingle(this_, lbl_80541250[this_->mTableIndex]);
         }
         this_->mActiveFlag = 0;
     } else {

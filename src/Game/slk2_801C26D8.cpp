@@ -6,6 +6,7 @@
 #include "Game/Actor.h"
 #include "JSystem/JGeometry.h"
 #include "Game/ItemBase.h"
+#include "Game/Slk2.h"
 extern void* lbl_804A46F4[];
 extern void* lbl_804A4808[];
 extern void* lbl_8049CC34[];
@@ -23,7 +24,7 @@ extern "C" u8 fn_801C11F0(void* rec);
 extern "C" s32 Actor_FindPlayerInRange(void* this_, f32 r, void* pos);
 extern "C" u8 fn_801D0D50(void* this_, s32 idx, void* pos, f32 r);
 extern "C" void fn_801C1440(void* rec, u32 v);
-extern "C" void dtor_80214F9C(void* p, s32 flag);
+extern "C" void __dt__15Slk2EffectGroupFv(void* p, s32 flag);
 extern void* lbl_804A43E8[];
 extern const f32 lbl_8053EE08;
 struct Slk2Param {
@@ -38,7 +39,7 @@ extern const f32 lbl_8053EE14;
 extern const f32 lbl_8053EE20;
 extern const f32 lbl_8053EE28;
 extern const f32 lbl_8053EE50;
-extern "C" void fn_80214900(void* this_);
+extern "C" void Slk2EffectGroup_Stop(void* this_);
 extern "C" s32 RandomInt(s32 n);
 extern void* lbl_8053AC98;
 extern "C" void fn_801C12B8(void* rec);
@@ -55,7 +56,7 @@ extern "C" void Slk2_ResetBlock0x0(void* p);
 extern "C" void fn_80217128(void* p);
 extern "C" void fn_80218A8C(void* p);
 extern "C" void ResetFlagBlock3c_Zero(void* p);
-extern "C" void fn_80217484(void* p);
+extern "C" void TurnTimer_Reset(void* p);
 
 extern "C" void fn_801C26D8(void* this_) { Slk2_SetState(this_, 0xd); }
 
@@ -95,9 +96,9 @@ extern "C" void fn_801C27F0(void* this_) {
 }
 
 extern const f32 lbl_8053EE04;
-extern char* lbl_8053AB10;
-extern void* lbl_8053AED0;
-extern "C" void fn_8030C210(void* cam, void* pos);
+extern char* gGraphicsMgr;
+extern void* gHud;
+extern "C" void Camera_AddFocusPoint(void* cam, void* pos);
 extern "C" void fn_8043E7CC(void* a, void* b);
 extern "C" void fn_801C283C(u8* this_) {
     switch (*(s32*)(this_ + 0x248)) {
@@ -118,14 +119,14 @@ extern "C" void fn_801C283C(u8* this_) {
     case 0xb:
     case 0xc:
         if (*(u32*)(this_ + 0x230) & 0x2000) {
-            char* a = *(char**)(lbl_8053AB10 + 0x30);
+            char* a = *(char**)(gGraphicsMgr + 0x30);
             if (*(u8*)(a + 0x284) == 0) {
                 *(u8*)(a + 0x284) = 1;
                 *(f32*)(a + 0x28c) = lbl_8053EE04;
             }
             f32 x = *(f32*)(this_ + 0xc);
             f32 y = *(f32*)(this_ + 0x10);
-            char* cam = *(char**)(lbl_8053AB10 + 0x24);
+            char* cam = *(char**)(gGraphicsMgr + 0x24);
             if (*(u8*)(cam + 0x7f5) == 0) {
                 *(u8*)(cam + 0x7f4) = 1;
                 *(s32*)(cam + 0x7f8) = 4;
@@ -137,9 +138,9 @@ extern "C" void fn_801C283C(u8* this_) {
         }
         break;
     default:
-        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), this_ + 0xc);
+        Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), this_ + 0xc);
         {
-            char* cam = *(char**)(lbl_8053AB10 + 0x24);
+            char* cam = *(char**)(gGraphicsMgr + 0x24);
             if (*(u8*)(cam + 0x179) == 0) {
                 *(u8*)(cam + 0x178) = 1;
             }
@@ -148,7 +149,7 @@ extern "C" void fn_801C283C(u8* this_) {
     }
     JGeometry::TVec3<f32> tmp(*(JGeometry::TVec3<f32>*)(this_ + 0xc));
     JGeometry::TVec3<f32> pos(tmp);
-    fn_8043E7CC(lbl_8053AED0, &pos);
+    fn_8043E7CC(gHud, &pos);
 }
 
 extern "C" void fn_801C2960(u8* this_) {
@@ -188,7 +189,7 @@ extern "C" void fn_801C2960(u8* this_) {
     }
 }
 
-extern "C" void fn_801CE32C(void* this_);
+extern "C" void ItemBase_UpdatePhysics(void* this_);
 extern "C" void fn_801CE5D4(void* this_);
 extern "C" void fn_80214CE4(void* this_);
 extern "C" void fn_80214994(void* this_);
@@ -199,7 +200,7 @@ extern "C" void fn_802A381C(void* a, void* b, void* c, s32 d);
 extern "C" void Actor_PlaySound(void* this_, s32 a, s32 b);
 static inline void slk2UpdateMove(u8* p, BOOL moving, u32 flags) {
     if (!moving) {
-        fn_801CE32C(p);
+        ItemBase_UpdatePhysics(p);
     } else if (!(flags & 2)) {
         fn_801CE5D4(p);
     }
@@ -222,7 +223,7 @@ extern "C" void fn_801C2A84(u8* this_) {
     }
     u32 flags = *(u32*)(this_ + 0x230);
     if (!((-(flags & 7) | (flags & 7)) >> 31)) {
-        fn_801CE32C(this_);
+        ItemBase_UpdatePhysics(this_);
     } else if (!(flags & 2)) {
         fn_801CE5D4(this_);
     }
@@ -352,7 +353,7 @@ extern "C" void fn_801C2E70(u8* this_) {
     fn_80216A8C(this_ + 0x528);
 }
 
-extern "C" void fn_801D01A0(u8* this_, void* src, f32* out, f32 r);
+extern "C" void Actor_CalcStepToPos(u8* this_, void* src, f32* out, f32 r);
 extern "C" u8 fn_801D0DD4(u8* this_);
 extern "C" void fn_802188B0(void* p);
 extern "C" void fn_801C71BC(u8* this_);
@@ -374,7 +375,7 @@ extern "C" void fn_802146A4(void* p);
 extern "C" void Slk2_UpdateCloseIn(u8* this_);
 extern "C" void fn_801C6BA8(u8* this_);
 extern "C" void fn_801C6A4C(u8* this_);
-extern u8* lbl_8053AAF8;
+extern u8* gGameContext;
 extern "C" u8 fn_801D183C(u8* this_, f32 r);
 extern "C" void fn_801C1224(void* rec, void* p);
 extern "C" void* GetAreaManager(void);
@@ -419,7 +420,7 @@ extern "C" void fn_801C2ED4(u8* this_, u8 flag) {
     if (flag && (u8)((Actor*)this_)->v17(*(s32*)(this_ + 4), (f32*)(this_ + 0xc))) {
         *(f32*)(this_ + 0xc) = *(f32*)(this_ + 0x18);
         *(f32*)(this_ + 0x10) = *(f32*)(this_ + 0x1c);
-        fn_801D01A0(this_, this_ + 0x32c, delta, lbl_8053EE14);
+        Actor_CalcStepToPos(this_, this_ + 0x32c, delta, lbl_8053EE14);
         *(f32*)(this_ + 0xc) += delta[0];
         *(f32*)(this_ + 0x10) += delta[1];
     }
@@ -532,7 +533,7 @@ extern "C" void fn_801C2ED4(u8* this_, u8 flag) {
         }
         break;
     case 12:
-        if ((*(u32*)(this_ + 0x230) & 0x2000) && *((u8*)lbl_8053AED0 + 0x10a) == 0) {
+        if ((*(u32*)(this_ + 0x230) & 0x2000) && *((u8*)gHud + 0x10a) == 0) {
             *(u16*)fn_801C0D70() |= 0x20;
         }
         break;
@@ -702,7 +703,7 @@ extern "C" void fn_801C2ED4(u8* this_, u8 flag) {
     case 40:
         if (*(s32*)(this_ + 0x24c) >= *(s32*)(this_ + 0x250)) {
             if ((*(u32*)(this_ + 0x524) & 8) && *(u8*)(this_ + 0x597) == 0) {
-                u8* g = lbl_8053AAF8;
+                u8* g = gGameContext;
                 *(u32*)(g + GAME_RNG_SEED) = *(u32*)(g + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
                 u32 bits = (*(u32*)(g + GAME_RNG_SEED) >> 9) | 0x3f800000;
                 if (*(f32*)&bits - lbl_8053EE28 < lbl_8053EE2C && fn_801D183C(this_, lbl_8053EE30)) {
@@ -778,7 +779,7 @@ extern "C" void fn_801C2ED4(u8* this_, u8 flag) {
     *(s32*)(this_ + 0x98) = ClassifyBamAngleToQuadrant((u16)*(s16*)(this_ + 0x33c));
 }
 
-extern "C" void fn_801C50A8(void* this_, s32 state);
+extern "C" void Slk2_ExitState(void* this_, s32 state);
 extern "C" void fn_800FEB78(void* this_, s32 opcode);
 
 static inline u8 slk2CheckReach(void* this_, f32 r) {
@@ -828,7 +829,7 @@ static inline s32 slk2RandRange(s32 lo, s32 hi) {
 
 #pragma auto_inline off
 extern "C" void fn_80214740(void* p, s32 room, void* pos, s32 flag);
-extern "C" void fn_8043D67C(void* a, s32 b, s32 c, s32 d);
+extern "C" void Hud_ShowMessage(void* a, s32 b, s32 c, s32 d);
 extern "C" void Sound_StartBgm(void* a, s32 b, s32 c, s32 d);
 extern "C" void fn_802D6BC8(void* a, s32 b);
 extern "C" void fn_801F6884(void* a);
@@ -847,7 +848,7 @@ extern const f32 lbl_8053EE54;
 extern const f32 lbl_8053EE58;
 extern "C" void Slk2_SetState(void* this_, s32 state) {
     u8* p = (u8*)this_;
-    fn_801C50A8(this_, state);
+    Slk2_ExitState(this_, state);
     switch (state) {
     case 2:
         *(s32*)(p + 0x250) = 1;
@@ -949,7 +950,7 @@ extern "C" void Slk2_SetState(void* this_, s32 state) {
         break;
     case 0xc:
         if (*(u32*)(p + 0x230) & 0x2000) {
-            fn_8043D67C(lbl_8053AED0, 0x19b, 0, 0);
+            Hud_ShowMessage(gHud, 0x19b, 0, 0);
             Sound_StartBgm(gSoundMgr, 0x100000d, 1, 0);
             fn_802D6BC8(GetAreaManager(), 1);
         }
@@ -987,13 +988,13 @@ extern "C" void Slk2_SetState(void* this_, s32 state) {
             fn_8021425C(p + 0x358, 0, (*(u32*)(p + 0x90) >> 8) & 0xf, p + 0xc, *(s32*)(p + 4));
             SetCurrentSlotIndex(p + 0x358, 0);
             *(s32*)(p + 0x250) = RandomInt(0x1a) + 5;
-            fn_80217484(p + 0x550);
+            TurnTimer_Reset(p + 0x550);
         } else if (state == 0x10) {
             *(s32*)(p + 0x250) = slk2RandRange(lbl_8046A748[*(s32*)(p + 0x564)].unk6, lbl_8046A748[*(s32*)(p + 0x564)].unk8);
             *(u32*)(p + 0x230) &= ~0x800000;
         } else if (state == 0xf) {
             *(s32*)(p + 0x250) = RandomInt(0x10) + 0xf;
-            fn_80217484(p + 0x550);
+            TurnTimer_Reset(p + 0x550);
         }
         *(f32*)(p + 0x258) = lbl_8053EE08;
         slk2SetAnim(p, 0);
@@ -1233,9 +1234,9 @@ extern "C" void Slk2_SetState(void* this_, s32 state) {
         *(u16*)((u8*)fn_801C0D70() + 6) += 1;
         if (fn_801C1314(fn_801C0D70())) {
             *(u32*)(p + 0x230) |= 0x8000000;
-            fn_80134DE4(lbl_8053AAF8, 0xa0, 0);
+            fn_80134DE4(gGameContext, 0xa0, 0);
         } else if (*(u32*)(p + 0x230) & 0x10000) {
-            fn_80134DE4(lbl_8053AAF8, 3, 0);
+            fn_80134DE4(gGameContext, 3, 0);
         }
         break;
     case 0x2a:
@@ -1302,98 +1303,105 @@ extern "C" void Slk2_SetState(void* this_, s32 state) {
 }
 #pragma auto_inline reset
 
-extern "C" void fn_801C50A8(void* this_, s32 state) {
-    u8* p = (u8*)this_;
-    f32 b;
-    f32 a;
+extern "C" void Slk2_ExitState(void* actor, s32 nextState) {
+    // Restore Shadow Link's bounds, flags and saved position as needed when leaving a state.
+    Slk2* link = (Slk2*)actor;
+    f32 upper;
+    f32 lower;
 
-    *(u32*)(p + 0x230) &= ~0x40000;
-    *(u8*)(p + 0x55c) = 0;
-    if (state != 0x12 && *(s32*)(p + 0x248) != 0x12 && state != 0x13 && *(s32*)(p + 0x248) != 0x13 && state != 0x14 && *(s32*)(p + 0x248) != 0x14 && state != 0x15 && *(s32*)(p + 0x248) != 0x15 && state != 0x16 && *(s32*)(p + 0x248) != 0x16 && state != 0x17 && *(s32*)(p + 0x248) != 0x17 && state != 0x18 && *(s32*)(p + 0x248) != 0x18) {
-        *(u8*)(p + 0x55d) = 0;
+    link->mFlags &= ~0x40000;
+    link->mStateFrames = 0;
+    if (nextState != 0x12 && link->mState != 0x12 &&
+        nextState != 0x13 && link->mState != 0x13 &&
+        nextState != 0x14 && link->mState != 0x14 &&
+        nextState != 0x15 && link->mState != 0x15 &&
+        nextState != 0x16 && link->mState != 0x16 &&
+        nextState != 0x17 && link->mState != 0x17 &&
+        nextState != 0x18 && link->mState != 0x18) {
+        link->field_55D = 0;
     }
-    if (*(s32*)(p + 0x248) == 0x11) {
-        *(u8*)(p + 0x598) = 0;
+    if (link->mState == SLK2_STATE_11) {
+        link->field_598 = 0;
     }
-    a = 1.0f;
-    b = -1.0f;
-    *(f32*)(p + 0x52c) = a;
-    *(f32*)(p + 0x530) = a;
-    *(f32*)(p + 0x534) = b;
-    *(f32*)(p + 0x538) = b;
-    switch (*(s32*)(p + 0x248)) {
+    lower = 1.0f;
+    upper = -1.0f;
+    link->mBounds52C[0] = lower;
+    link->mBounds52C[1] = lower;
+    link->mBounds52C[2] = upper;
+    link->mBounds52C[3] = upper;
+    switch (link->mState) {
     case 0x10:
-        fn_80214900(p + 0x4ec);
-        *(u32*)(p + 0x230) &= ~0x800000;
+        Slk2EffectGroup_Stop((u8*)link + 0x4ec);
+        link->mFlags &= ~0x800000;
         break;
-    case 0x11:
-        *(u32*)(p + 0x230) &= ~0x1000;
+    case SLK2_STATE_11:
+        link->mFlags &= ~0x1000;
         break;
     case 0x14:
-        a = -8.0f;
-        b = 8.0f;
-        *(u32*)(p + 0x230) &= ~0x100;
-        *(f32*)(p + 0x60) = a;
-        *(f32*)(p + 0x64) = a;
-        *(f32*)(p + 0x68) = b;
-        *(f32*)(p + 0x6c) = b;
-        *(f32*)(p + 0x70) = *(f32*)(p + 0x60);
-        *(f32*)(p + 0x74) = *(f32*)(p + 0x64);
-        *(f32*)(p + 0x78) = *(f32*)(p + 0x68);
-        *(f32*)(p + 0x7c) = *(f32*)(p + 0x6c);
-        *(f32*)(p + 0x80) = a;
-        *(f32*)(p + 0x84) = a;
-        *(f32*)(p + 0x88) = b;
-        *(f32*)(p + 0x8c) = b;
+        lower = -8.0f;
+        upper = 8.0f;
+        link->mFlags &= ~0x100;
+        link->mBounds[0][0] = lower;
+        link->mBounds[0][1] = lower;
+        link->mBounds[0][2] = upper;
+        link->mBounds[0][3] = upper;
+        link->mBounds[1][0] = link->mBounds[0][0];
+        link->mBounds[1][1] = link->mBounds[0][1];
+        link->mBounds[1][2] = link->mBounds[0][2];
+        link->mBounds[1][3] = link->mBounds[0][3];
+        link->mBounds[2][0] = lower;
+        link->mBounds[2][1] = lower;
+        link->mBounds[2][2] = upper;
+        link->mBounds[2][3] = upper;
         break;
     case 0x17:
     case 0x18:
     case 0x19:
-        a = -8.0f;
-        b = 8.0f;
-        *(u32*)(p + 0x230) &= ~0x1100;
-        *(f32*)(p + 0x60) = a;
-        *(f32*)(p + 0x64) = a;
-        *(f32*)(p + 0x68) = b;
-        *(f32*)(p + 0x6c) = b;
-        *(f32*)(p + 0x70) = *(f32*)(p + 0x60);
-        *(f32*)(p + 0x74) = *(f32*)(p + 0x64);
-        *(f32*)(p + 0x78) = *(f32*)(p + 0x68);
-        *(f32*)(p + 0x7c) = *(f32*)(p + 0x6c);
-        *(u32*)(p + 0x230) |= 0x40000;
-        if (*(s32*)(p + 0x248) == 0x17) {
-            *(u8*)(p + 0x59b) = 6;
+        lower = -8.0f;
+        upper = 8.0f;
+        link->mFlags &= ~0x1100;
+        link->mBounds[0][0] = lower;
+        link->mBounds[0][1] = lower;
+        link->mBounds[0][2] = upper;
+        link->mBounds[0][3] = upper;
+        link->mBounds[1][0] = link->mBounds[0][0];
+        link->mBounds[1][1] = link->mBounds[0][1];
+        link->mBounds[1][2] = link->mBounds[0][2];
+        link->mBounds[1][3] = link->mBounds[0][3];
+        link->mFlags |= 0x40000;
+        if (link->mState == 0x17) {
+            link->field_59B = 6;
             break;
         }
-        if (*(s32*)(p + 0x248) == 0x19) {
-            *(s32*)(p + 0x560) = RandomInt(4);
+        if (link->mState == 0x19) {
+            link->field_560 = RandomInt(4);
         }
-            *(s32*)(p + 4) = *(s32*)(p + 0x57c);
-            *(JGeometry::TVec3f*)(p + 0xc) = *(JGeometry::TVec3f*)(p + 0x580);
-            *(JGeometry::TVec3f*)(p + 0x18) = *(JGeometry::TVec3f*)(p + 0x580);
-            break;
+        link->mRoom = link->mSavedRoom;
+        *(JGeometry::TVec3f*)&link->mPosX = *(JGeometry::TVec3f*)&link->mSavedPos;
+        *(JGeometry::TVec3f*)&link->mPrevPos = *(JGeometry::TVec3f*)&link->mSavedPos;
+        break;
     case 0x20:
-        *(u32*)(p + 0x230) &= ~0x80000;
+        link->mFlags &= ~0x80000;
         break;
     case 0x21:
-        *(u32*)(p + 0x230) &= ~0x4000000;
+        link->mFlags &= ~0x4000000;
         break;
     case 0x12:
     case 0x13:
     case 0x15:
     case 0x16:
     case 0x2f:
-        a = -8.0f;
-        b = 8.0f;
-        *(u32*)(p + 0x230) &= ~0x100;
-        *(f32*)(p + 0x60) = a;
-        *(f32*)(p + 0x64) = a;
-        *(f32*)(p + 0x68) = b;
-        *(f32*)(p + 0x6c) = b;
-        *(f32*)(p + 0x70) = *(f32*)(p + 0x60);
-        *(f32*)(p + 0x74) = *(f32*)(p + 0x64);
-        *(f32*)(p + 0x78) = *(f32*)(p + 0x68);
-        *(f32*)(p + 0x7c) = *(f32*)(p + 0x6c);
+        lower = -8.0f;
+        upper = 8.0f;
+        link->mFlags &= ~0x100;
+        link->mBounds[0][0] = lower;
+        link->mBounds[0][1] = lower;
+        link->mBounds[0][2] = upper;
+        link->mBounds[0][3] = upper;
+        link->mBounds[1][0] = link->mBounds[0][0];
+        link->mBounds[1][1] = link->mBounds[0][1];
+        link->mBounds[1][2] = link->mBounds[0][2];
+        link->mBounds[1][3] = link->mBounds[0][3];
         break;
     }
 }
@@ -1514,7 +1522,7 @@ extern "C" void* fn_801C5680(void* this_, s16 freeFlag) {
         char* p = (char*)this_;
         *(void**)p = lbl_804A43E8;
         fn_801C1440(fn_801C0D70(), *(u32*)(p + 0x198));
-        dtor_80214F9C(p + 0x4ec, -1);
+        __dt__15Slk2EffectGroupFv(p + 0x4ec, -1);
         if (this_ != 0) {
             *(void**)p = lbl_804A46F4;
             if (this_ != 0) {
@@ -1544,7 +1552,7 @@ extern "C" void* fn_801C573C(void* this_) {
     fn_80217128(p + 0x528);
     fn_80218A8C(p + 0x540);
     ResetFlagBlock3c_Zero(p + 0x548);
-    fn_80217484(p + 0x550);
+    TurnTimer_Reset(p + 0x550);
     *(u8*)(p + 0x55c) = 0;
     *(u8*)(p + 0x55d) = 0;
     *(u8*)(p + 0x55e) = 0;

@@ -79,7 +79,7 @@ struct Slr4Actor : public Actor {
     /* 0x2C0 */ s32 mHelpers[4];    // handles of actors that die with it, -1: none
 };
 
-extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
+extern "C" u8 Actor_HitOverlappingPlayers(void* this_, s32 a, s32 b, s32 c);
 extern f32 Slr4_DirOffsets[];
 extern Box4 Slr4_HitBoxes[];
 extern const f32 lbl_8053DAC0;
@@ -88,7 +88,7 @@ extern "C" s32 Actor_FindOverlappingPlayer(void* this_, s32 a, s32 b, s32 c, s32
 extern "C" void fn_801EF510(void* this_);
 extern "C" u8 fn_80235448(void);
 extern "C" u8 fn_80237948(s32 idx, f32* pos);
-extern "C" void fn_80230FD0(s32 idx, s32 id);
+extern "C" void PlayPlayerSoundByIndex(s32 idx, s32 id);
 extern "C" s32 SpawnParticleEffect(u32 id, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, f32 g);
 extern "C" void* GetAreaManager(void);
 extern Box4 lbl_804A0A58[];
@@ -145,9 +145,9 @@ struct PukuGameRes {
     u8 pad[GAME_UI_ARCHIVE];
     PukuResMgr* res;
 };
-extern "C" void fn_802F86CC(void* layer, void* pos, void* res, s32 id, f32 sx, f32 sy, DrawRec* rec);
-extern void* lbl_8053AAF8;
-extern u8* lbl_8053AB10;
+extern "C" void Map_DrawSpriteFrame(void* layer, void* pos, void* res, s32 id, f32 sx, f32 sy, DrawRec* rec);
+extern void* gGameContext;
+extern u8* gGraphicsMgr;
 extern const f32 lbl_8053DAB8;
 extern const f32 lbl_8053DABC;
 extern const f32 lbl_8053DAC0;
@@ -246,20 +246,20 @@ extern "C" void Slr4_DrawScaled(void* this_) {
         rec.w18 = mtx;
         register u32 id = *(s32*)(p + 0x280) + 0x3fd;
         if (*(s32*)(p + 4) < 8) {
-            void* res = ((PukuGameRes*)lbl_8053AAF8)->res->get('SOB ', lbl_80466808);
-            fn_802F86CC(*(void**)((char*)lbl_8053AB10 + 0x20), p + 0xc, res, id, 1.0f, 1.0f, &rec);
+            void* res = ((PukuGameRes*)gGameContext)->res->get('SOB ', lbl_80466808);
+            Map_DrawSpriteFrame(*(void**)((char*)gGraphicsMgr + 0x20), p + 0xc, res, id, 1.0f, 1.0f, &rec);
         }
     }
 }
 
-extern "C" void fn_8030C210(void* a, void* b);
+extern "C" void Camera_AddFocusPoint(void* a, void* b);
 extern "C" void fn_8043E7CC(void* a, ...);
 extern "C" void fn_801752D8(void* this_);
 extern "C" void fn_80175024(void* this_);
 extern "C" s32 fn_801F3D94(void* this_, s32 a);
-extern "C" void fn_801F2618(void* this_, s32 a, s32 b);
+extern "C" void Actor_ResolveTerrainCollision(void* this_, s32 a, s32 b);
 extern "C" void Slr4_UpdateTriggerHit(void* this_);
-extern void* lbl_8053AED0;
+extern void* gHud;
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern "C" s32 ClassifyBamAngleToQuadrant(u16);
 extern "C" void ApproachClamped(void*,f32,f32,f32);
@@ -272,7 +272,7 @@ extern void* gSoundMgr;
 extern const f32 lbl_8053DAC4,lbl_8053DAD4,lbl_8053DAD8,lbl_8053DADC,lbl_8053DAE0,lbl_8053DAE4,lbl_8053DAE8,lbl_8053DAEC,lbl_8053DAF0,lbl_8053DAF4,lbl_8053DAF8,lbl_8053DAFC,lbl_8053DB08,lbl_8053DB0C;
 extern s32 lbl_804A0920[];
 static inline f32 slr4Random() {
-    char* rng=(char*)lbl_8053AAF8;
+    char* rng=(char*)gGameContext;
     *(u32*)(rng+GAME_RNG_SEED)=*(u32*)(rng+GAME_RNG_SEED)*0x19660d+0x3c6ef35f;
     u32 bits=(*(u32*)(rng+GAME_RNG_SEED)>>9)|0x3f800000;
     return *(f32*)&bits-1.0f;
@@ -293,14 +293,14 @@ extern "C" void fn_80172DC4(void* this_) {
     f32 distance=0.0f;
     JGeometry::TVec3f pos;
     if(lbl_8053AB60==1) { (*(f32*)(p+0xc))=(*(f32*)(p+0x2b4)); (*(f32*)(p+0x10))=(*(f32*)(p+0x2b8)); (*(f32*)(p+0x14))=(*(f32*)(p+0x2bc)); return; }
-    fn_8030C210(*(void**)(lbl_8053AB10+0x24),p+0xc);
+    Camera_AddFocusPoint(*(void**)(gGraphicsMgr+0x24),p+0xc);
     JGeometry::TVec3f save((*(JGeometry::TVec3f*)(p+0xc)));
-    ((void(*)(void*,JGeometry::TVec3f))fn_8043E7CC)(lbl_8053AED0,(*(JGeometry::TVec3f*)(p+0xc)));
+    ((void(*)(void*,JGeometry::TVec3f))fn_8043E7CC)(gHud,(*(JGeometry::TVec3f*)(p+0xc)));
     if((s32)((*(u32*)(p+0x90))&0xff)==7 || (s32)((*(u32*)(p+0x90))&0xff)==8) { Slr4_UpdateTriggerHit(p);return; }
     if((*(s32*)(p+0x230))!=8 && (*(s32*)(p+0x230))!=9) fn_801752D8(p);
     fn_80175024(p);
     if(fn_801F3D94(p,1)) {
-        fn_801F2618(p,0,0);
+        Actor_ResolveTerrainCollision(p,0,0);
         if((*(s32*)(p+0x23c))==0) { (*(s32*)(p+0x250))=20;return; }
         (*(s32*)(p+0x254))=1;(*(s32*)(p+0x250))=60;
     }
@@ -331,7 +331,7 @@ extern "C" void fn_80172DC4(void* this_) {
                 (*(JGeometry::TVec3f*)(p+0x2a8)).zero();(*(s32*)(p+0x258))=40;(*(s32*)(p+0x24c))=0;
                 if((*(u32*)(p+0x90))!=4 && (*(u32*)(p+0x90))!=5 && (*(u32*)(p+0x90))!=6 && (*(s32*)(p+0x230))==0) (*(s32*)(p+0x230))=1;
                 if((*(u32*)(p+0x90))==2 || (*(u32*)(p+0x90))==3) {
-                    if((*(s32*)(p+0x23c))==0 && *((u8*)lbl_8053AAF8+0x7f)==1) Sound_StartBgm(gSoundMgr,0x1000021,0,0);
+                    if((*(s32*)(p+0x23c))==0 && *((u8*)gGameContext+0x7f)==1) Sound_StartBgm(gSoundMgr,0x1000021,0,0);
                     (*(u32*)(p+0x90))+=2;(*(s32*)(p+0x240))=0;(*(s32*)(p+0x264))=0;(*(s32*)(p+0x250))=20;(*(s32*)(p+0x288))=2;
                     if((*(u8*)(p+0x2a5))==1) Actor_PlaySound(p,0x5001f,0);
                     (*(s32*)(p+0x230))=2;
@@ -388,23 +388,23 @@ extern "C" void fn_80172DC4(void* this_) {
             (*(s32*)(p+0x24c))=0;
             if((*(u32*)(p+0x90))!=4 && (*(u32*)(p+0x90))!=5 && (*(u32*)(p+0x90))!=6 && (*(s32*)(p+0x230))==0) (*(s32*)(p+0x230))=1;
             if((*(u32*)(p+0x90))==2 || (*(u32*)(p+0x90))==3) {
-                if((*(s32*)(p+0x23c))==0 && *((u8*)lbl_8053AAF8+0x7f)==1) Sound_StartBgm(gSoundMgr,0x1000021,0,0);
+                if((*(s32*)(p+0x23c))==0 && *((u8*)gGameContext+0x7f)==1) Sound_StartBgm(gSoundMgr,0x1000021,0,0);
                 (*(u32*)(p+0x90))+=2;(*(s32*)(p+0x240))=0;(*(s32*)(p+0x264))=0;(*(s32*)(p+0x250))=20;(*(s32*)(p+0x288))=2;
                 if((*(u8*)(p+0x2a5))==1) Actor_PlaySound(p,0x5001f,0);
                 (*(s32*)(p+0x230))=2;
             }
             (*(s32*)(p+0x26c))=150;
-            fn_801F2618(p,0,0);
+            Actor_ResolveTerrainCollision(p,0,0);
             if((*(s32*)(p+0x23c))==0) return;
         }
     ApproachClamped(p+0x3c,(*(f32*)(p+0x2a8)),lbl_8053DAD4,lbl_8053DAC0);
     ApproachClamped(p+0x40,(*(f32*)(p+0x2ac)),lbl_8053DAD4,lbl_8053DAC0);
     (*(JGeometry::TVec3f*)(p+0xc)).add((*(JGeometry::TVec3f*)(p+0x3c)));
     Actor_FindNearestPlayer(p,(*(s32*)(p+0x198)),&angle,&direction,&distance,0,0,0);
-    if((*(s32*)(p+0x29c))!=2 || (*(s32*)(p+0x264))<4) fn_801F2B7C(p,-100,-1,1);
-    else if((s32)((*(u32*)(p+0x90))&0xff)==6) fn_801F2B7C(p,4,-1,3);
+    if((*(s32*)(p+0x29c))!=2 || (*(s32*)(p+0x264))<4) Actor_HitOverlappingPlayers(p,-100,-1,1);
+    else if((s32)((*(u32*)(p+0x90))&0xff)==6) Actor_HitOverlappingPlayers(p,4,-1,3);
     }
-    u8 collision=((u8(*)(void*,s32,s32))fn_801F2618)(p,0,0);
+    u8 collision=((u8(*)(void*,s32,s32))Actor_ResolveTerrainCollision)(p,0,0);
     switch((*(s32*)(p+0x230))) {
     case 0:
         if((*(s32*)(p+0x278))>0) --(*(s32*)(p+0x278));
@@ -413,7 +413,7 @@ extern "C" void fn_80172DC4(void* this_) {
             if(((*(u32*)(p+0x90))==2 || (*(u32*)(p+0x90))==3) && (*(s32*)(p+0x290))==-1 && (*(u8*)(p+0x2a5))==1) {
                 (*(s32*)(p+0x288))=2;Actor_PlaySound(p,0x5001f,0);
             }
-            if((*(s32*)(p+0x23c))==0 && *((u8*)lbl_8053AAF8+0x7f)==1) Sound_StartBgm(gSoundMgr,0x1000021,0,0);
+            if((*(s32*)(p+0x23c))==0 && *((u8*)gGameContext+0x7f)==1) Sound_StartBgm(gSoundMgr,0x1000021,0,0);
             (*(u32*)(p+0x90))=4;(*(s32*)(p+0x230))=2;break;
         }
         if((*(u32*)(p+0x90))==2 || (*(u32*)(p+0x90))==3) {
@@ -597,9 +597,9 @@ extern "C" void Slr4_UpdateTriggerHit(void* this_) {
             void* obj = ActorPool_GetByHandle(GetActorPool(), handle);
             if (obj != 0 && *(s32*)((char*)obj + 0xd8) == 0) {
                 if (*(u16*)(p + 0x94) == 0) {
-                    fn_801F2B7C(p, *(s32*)(p + 0x114), -1, 1);
+                    Actor_HitOverlappingPlayers(p, *(s32*)(p + 0x114), -1, 1);
                 } else {
-                    fn_801F2B7C(p, 4, -1, 3);
+                    Actor_HitOverlappingPlayers(p, 4, -1, 3);
                 }
             }
         }
@@ -626,7 +626,7 @@ extern "C" void Slr4_UpdateTriggerHit(void* this_) {
                 v.set(t * (x0 - x1) + x1, t * (y0 - y1) + y1);
             }
             if (!fn_80237948(slot, (f32*)&v)) continue;
-            fn_80230FD0(slot, 0x20002);
+            PlayPlayerSoundByIndex(slot, 0x20002);
             handle = *(s32*)(p + 0x238);
             if (handle < 0) continue;
             {
@@ -646,13 +646,13 @@ extern "C" void Slr4_UpdateTriggerHit(void* this_) {
 extern "C" void* ActorPool_GetByHandle(void* a, s32 b);
 extern "C" void Actor_PlaySound(void* this_, u32 id, s32 b);
 extern "C" void Sound_StartBgm(void* a, u32 b, s32 c, s32 d);
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern void* gSoundMgr;
 extern "C" s32 Actor_FindOverlappingPlayer(void* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" void fn_801EF510(void* this_);
 extern "C" u8 fn_80235448(void);
 extern "C" u8 fn_80237948(s32 idx, f32* pos);
-extern "C" void fn_80230FD0(s32 idx, s32 id);
+extern "C" void PlayPlayerSoundByIndex(s32 idx, s32 id);
 extern "C" s32 SpawnParticleEffect(u32 id, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, f32 g);
 extern f32 Slr4_DirOffsets[];
 extern Box4 Slr4_HitBoxes[];
@@ -665,7 +665,7 @@ extern "C" void fn_801744E4(void* this_) {
         *(s32*)(p + 0x240) = 0;
         *(s32*)(p + 0x264) = 0;
         *(s32*)(p + 0x250) = 0x14;
-        if (*(s32*)(p + 0x23c) == 0 && *(u8*)((char*)lbl_8053AAF8 + 0x7f) == 1) {
+        if (*(s32*)(p + 0x23c) == 0 && *(u8*)((char*)gGameContext + 0x7f) == 1) {
             Sound_StartBgm(gSoundMgr, 0x1000021, 0, 0);
         }
         *(s32*)(p + 0x288) = 2;
@@ -699,9 +699,9 @@ extern "C" void* fn_80174600(void* this_, s16 flag) {
         s32 mode = *(u32*)(p + 0x90) & 0xff;
         if (mode != 7 && mode != 8) {
             if (mode != 6) {
-                s32 st = *(s32*)((char*)lbl_8053AAF8 + 0x4c);
+                s32 st = *(s32*)((char*)gGameContext + 0x4c);
                 if (st != 9 && st != 0xb && *(s32*)(p + 0x108) != 0) {
-                    fn_80138B7C(lbl_8053AAF8);
+                    fn_80138B7C(gGameContext);
                 }
             }
             s32 id = *(s32*)(p + 0x238);
@@ -910,7 +910,7 @@ extern "C" void fn_80174B44(void* this_) {
     }
     actor->mAnimDone = 0;
     // Face a random direction.
-    rng = (char*)lbl_8053AAF8;
+    rng = (char*)gGameContext;
     *(u32*)(rng + GAME_RNG_SEED) = *(u32*)(rng + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
     bits = (*(u32*)(rng + GAME_RNG_SEED) >> 9) | 0x3f800000;
     actor->field_98 = (s32)(lbl_8053DB30 * (*(f32*)&bits - lbl_8053DAC0)) & 3;
@@ -922,7 +922,7 @@ extern "C" void fn_80174B44(void* this_) {
     value = actor->field_90 & 0xff;
     if (value != SLR4_TYPE_PART && value != SLR4_TYPE_PART_GBA && value != SLR4_TYPE_6) {
         value = actor->field_90 & 0xff;
-        if (value != SLR4_TYPE_PATROL && value != SLR4_TYPE_PATROL_2 && actor->mVariant == 0 && *(u8*)((char*)lbl_8053AAF8 + 0x7f) == 1) {
+        if (value != SLR4_TYPE_PATROL && value != SLR4_TYPE_PATROL_2 && actor->mVariant == 0 && *(u8*)((char*)gGameContext + 0x7f) == 1) {
             Sound_StartBgm(gSoundMgr, 0x1000021, 0, 0);
         }
         actor->mHealth = lbl_804A0AF8[actor->field_90 & 0xff] << 1;
@@ -1058,9 +1058,9 @@ extern "C" void fn_80175024(void* this_) {
                                 s32 dir = *(s32*)(self + 0x98);
                                 ((JGeometry::TBox2f*)(self + 0x60))->set(lbl_804A0A58[dir].a, lbl_804A0A58[dir].b, lbl_804A0A58[dir].c, lbl_804A0A58[dir].d);
                             }
-                            fn_801F2B7C(self, -100, -1, 1);
+                            Actor_HitOverlappingPlayers(self, -100, -1, 1);
                         } else {
-                            fn_801F2B7C(self, 4, -1, 3);
+                            Actor_HitOverlappingPlayers(self, 4, -1, 3);
                             *(s16*)((char*)part + 0x94) = 2;
                         }
                     } else {

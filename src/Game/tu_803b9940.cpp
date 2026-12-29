@@ -6,7 +6,7 @@
 extern "C" s32 fn_8004377C(void* mutex);
 extern "C" void OSUnlockMutex(void* mutex);
 
-extern "C" u32 fn_803B9940(char* this_, s32 arg) {
+extern "C" u32 SaveCard_GetStatus(char* this_, s32 arg) {
     u32 r;
     if (fn_8004377C(this_ + 0x1fd4) != 0) {
     switch (*(u32*)(this_ + 0x1fd0)) {
@@ -252,7 +252,7 @@ extern "C" void fn_803B9DDC(char* this_) {
 
 // ---- from src/Game/MutexNotify_803B9E2C.cpp ----
 extern "C" s32 fn_802B1DCC(void* obj);
-extern "C" u32 fn_803B9940(char* this_, s32 arg);
+extern "C" u32 SaveCard_GetStatus(char* this_, s32 arg);
 extern "C" s32 fn_80056048(s32 arg);
 extern "C" void OSLockMutex(void* mutex);
 extern "C" void OSUnlockMutex(void* mutex);
@@ -270,12 +270,12 @@ extern "C" void fn_803B9E2C(char* this_) {
         return;
     }
 
-    if (fn_803B9940(this_, 0) == 0xe) {
+    if (SaveCard_GetStatus(this_, 0) == 0xe) {
         return;
     }
 
     if (fn_80056048(0) != 0) {
-        if (fn_803B9940(this_, 0) == 0) {
+        if (SaveCard_GetStatus(this_, 0) == 0) {
             OSLockMutex(this_ + 0x1fd4);
             *(u8*)(this_ + 0x1ff5) = 0;
             *(s32*)(this_ + 0x1fcc) = 5;
@@ -288,7 +288,7 @@ extern "C" void fn_803B9E2C(char* this_) {
     if (fn_80056048(0) != 0) {
         return;
     }
-    if (fn_803B9940(this_, 0) == 0) {
+    if (SaveCard_GetStatus(this_, 0) == 0) {
         return;
     }
     OSLockMutex(this_ + 0x1fd4);
@@ -544,7 +544,7 @@ extern "C" void* fn_803BAA1C(void* this_, s16 freeFlag) {
 }
 
 // ---- from src/Game/fn_803BAA64.cpp ----
-extern char lbl_8051C1A0[];
+extern char gSaveCardManager[];
 extern u8 lbl_80510E60[0x1000];
 
 extern "C" void* OSGetCurrentThread(void);
@@ -554,13 +554,13 @@ extern "C" void fn_803B9F40(void* obj);
 
 // fn_803BAA64 - helper: sets up a stack context struct via
 // fn_800855CC(buf, OSGetCurrentThread(), 0) and
-// __dt__9JKRThreadFv(buf, -1), then calls fn_803B9F40(&lbl_8051C1A0). Returns
+// __dt__9JKRThreadFv(buf, -1), then calls fn_803B9F40(&gSaveCardManager). Returns
 // 0.
 extern "C" s32 fn_803BAA64(void) {
     char buf[0x88];
     fn_800855CC(buf, OSGetCurrentThread(), 0);
     __dt__9JKRThreadFv(buf, -1);
-    fn_803B9F40(lbl_8051C1A0);
+    fn_803B9F40(gSaveCardManager);
     return 0;
 }
 

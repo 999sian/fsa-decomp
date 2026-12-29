@@ -62,11 +62,11 @@ struct ZoomVT {
     virtual void v8(); virtual void v9();
     virtual void notify(s32 a, s32 b);
 };
-extern char* lbl_8053AB10;
-#define ZOOM_TARGET (*(ZoomTarget**)(lbl_8053AB10 + 0x24))
+extern char* gGraphicsMgr;
+#define ZOOM_TARGET (*(ZoomTarget**)(gGraphicsMgr + 0x24))
 extern const u32 lbl_8046F260[];
-extern "C" s32 fn_8023AF14(ZoomBox* box, u32 room, s32 a, f32 f);
-extern "C" void fn_801F0D20(void* this_, u32 id);
+extern "C" s32 FindPlayerInBox(ZoomBox* box, u32 room, s32 a, f32 f);
+extern "C" void Actor_PlayJingle(void* this_, u32 id);
 extern "C" u8 fn_8023077C();
 extern "C" u8 fn_80230534(s32 a);
 extern "C" void detach__5ActorFv(void* this_);
@@ -86,7 +86,7 @@ extern "C" void fn_802E69B0(ZoomActor* p) {
         box.min.y += y;
         box.max.x += x;
         box.max.y += y;
-        if (fn_8023AF14(&box, p->mRoomId, 0, 0.0f) >= 0 &&
+        if (FindPlayerInBox(&box, p->mRoomId, 0, 0.0f) >= 0 &&
             ZOOM_TARGET->tryRequest() == true) {
             if (p->mSpawnParam >> 27) {
                 ((ZoomVT*)p)->notify(0xff, 1);
@@ -94,7 +94,7 @@ extern "C" void fn_802E69B0(ZoomActor* p) {
             p->mState = 1;
             p->mHoldTimer = p->mHoldDuration;
             if (p->mSoundIndex != 0) {
-                fn_801F0D20(p, lbl_8046F260[p->mSoundIndex]);
+                Actor_PlayJingle(p, lbl_8046F260[p->mSoundIndex]);
             }
         }
         break;
@@ -103,11 +103,11 @@ extern "C" void fn_802E69B0(ZoomActor* p) {
         if (p->mSkipPlayerLock == 0) {
             if (fn_8023077C() == 1) {
                 p->mState = 2;
-                fn_801F0D20(p, 0x3c);
+                Actor_PlayJingle(p, 0x3c);
             }
         } else {
             p->mState = 2;
-            fn_801F0D20(p, 0x3c);
+            Actor_PlayJingle(p, 0x3c);
         }
         break;
     case 2:

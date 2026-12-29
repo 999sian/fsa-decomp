@@ -29,16 +29,16 @@ struct ZLD3_Vec;
 extern "C" u8 Player_IsEnabled(s32 player);
 extern "C" s32 GetPlayerRoom(s32 player);
 extern "C" ZLD3_Vec* GetPlayerPosition(s32 player);
-extern "C" void fn_80230498(s32 i, void* p, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void SetPlayerPoseAtPosition(s32 i, void* p, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void ApproachClamped(f32* p, f32 a, f32 b, f32 c);
 extern "C" void fn_80230BF4(s32 player, s32 a);
 extern "C" void fn_801B2000(u8* this_, s32 mode, f32 depth);
 extern "C" void fn_801B2138(void* thisObj, s32 param);
 extern char* gSoundMgr;
-extern "C" void fn_802D8050(void* mgr, s32 a, s32 b, s32 c);
+extern "C" void setRoomSwitch(void* mgr, s32 a, s32 b, s32 c);
 extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119998(void* p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
-extern u8* lbl_8053AB10;
+extern u8* gGraphicsMgr;
 
 struct ZLD3_Rect {
     f32 x0, y0, x1, y1;
@@ -52,7 +52,7 @@ static inline ZLD3_Rect* ZLD3_getRoomRect(u8* mgr, s32 room) {
 }
 
 static inline void ZLD3_setCamZoom() {
-    u8* p = *(u8**)(lbl_8053AB10 + 0x30);
+    u8* p = *(u8**)(gGraphicsMgr + 0x30);
     if (p[0x284] == 0) {
         p[0x284] = 1;
         *(f32*)(p + 0x28C) = 0.05f;
@@ -60,7 +60,7 @@ static inline void ZLD3_setCamZoom() {
 }
 
 static inline void ZLD3_setCamTarget(const JGeometry::TVec3f& pos) {
-    u8* cam = *(u8**)(lbl_8053AB10 + 0x24);
+    u8* cam = *(u8**)(gGraphicsMgr + 0x24);
     if (cam[0x7F5] == 0) {
         cam[0x7F4] = 1;
         *(s32*)(cam + 0x7F8) = 4;
@@ -70,7 +70,7 @@ static inline void ZLD3_setCamTarget(const JGeometry::TVec3f& pos) {
 }
 
 static inline void ZLD3_setCamRect(const ZLD3_Rect& rect) {
-    u8* cam = *(u8**)(lbl_8053AB10 + 0x24);
+    u8* cam = *(u8**)(gGraphicsMgr + 0x24);
     if (cam[0x7F5] == 0) {
         cam[0x7F4] = 1;
         *(s32*)(cam + 0x7F8) = 5;
@@ -83,7 +83,7 @@ static inline void ZLD3_setCamRect(const ZLD3_Rect& rect) {
 }
 
 static inline void ZLD3_setCamLock(const JGeometry::TVec3f& pos) {
-    u8* cam = *(u8**)(lbl_8053AB10 + 0x24);
+    u8* cam = *(u8**)(gGraphicsMgr + 0x24);
     if (cam[0x840] == 0) {
         cam[0x840] = 1;
         *(f32*)(cam + 0x844) = *(f32*)(cam + 0x84C) = pos.x;
@@ -109,7 +109,7 @@ extern "C" u8 Talk_IsFinished(s32 a, s32 handle);
 static inline u8 ZLD3_startMessage(s32 id, s32 room, s32 handle, const JGeometry::TVec3f& pos) {
     return fn_8038AD24(0, id, handle, room, JGeometry::TVec3f(pos), 0x4102);
 }
-extern "C" void fn_802D9FF4(void* mgr, s32 a, s32 b);
+extern "C" void AreaManager_SetDestination(void* mgr, s32 a, s32 b);
 extern "C" void fn_802DBD60(void* mgr);
 extern "C" void fn_801B0A68(u8* this_) {
     ZLD3_Rect rect = *ZLD3_getRoomRect((u8*)GetAreaManager(), *(s32*)(this_ + 4));
@@ -145,7 +145,7 @@ extern "C" void fn_801B0A68(u8* this_) {
                 if (room == GetPlayerRoom(i)) {
                     pos.set(*(JGeometry::TVec3f*)GetPlayerPosition(i));
                     pos.x = 16.0f * i + 4840.0f;
-                    fn_80230498(i, &pos, 0x3E, 0xFF, -0x80, -0x80, 1);
+                    SetPlayerPoseAtPosition(i, &pos, 0x3E, 0xFF, -0x80, -0x80, 1);
                     *(f32*)(this_ + 0x268) = ((JGeometry::TVec3f*)GetPlayerPosition(i))->y;
                     fn_80230BF4(i, 2);
                 }
@@ -237,7 +237,7 @@ extern "C" void fn_801B0A68(u8* this_) {
         *(s32*)(this_ + 0x244) = 0;
         Actor_PlaySound(this_, 0x400B5, 0);
         SpawnParticleEffect(*(s32*)(this_ + 4), &pos, 0x33B, 0, 1, 0, 0, 1, 1.0f);
-        fn_802D8050(GetAreaManager(), 1, 1, 0xFF);
+        setRoomSwitch(GetAreaManager(), 1, 1, 0xFF);
         *(s32*)(this_ + 0x230) = 6;
     case 6:
         *(s32*)(this_ + 0x244) += 1;
@@ -325,7 +325,7 @@ extern "C" void fn_801B0A68(u8* this_) {
             break;
         }
         fn_80119998(getInstance__10ScreenFadeFv(), 0x64, 0, 1, 0, 0, 0x65, 0);
-        fn_802D8050(GetAreaManager(), 0x10, 1, 0xFF);
+        setRoomSwitch(GetAreaManager(), 0x10, 1, 0xFF);
         *(s32*)(this_ + 0x244) = 0x64;
         *(s32*)(this_ + 0x230) = 14;
     case 14:
@@ -336,7 +336,7 @@ extern "C" void fn_801B0A68(u8* this_) {
         if (*(s32*)(this_ + 0x244) >= 0) {
             break;
         }
-        fn_802D9FF4(GetAreaManager(), 8, 0);
+        AreaManager_SetDestination(GetAreaManager(), 8, 0);
         fn_802DBD60(GetAreaManager());
         *(u8*)(this_ + 0x11C) = 0;
         break;
@@ -387,7 +387,7 @@ extern "C" void fn_801B0A68(u8* this_) {
         if (*(s32*)(this_ + 0x234) != 0) {
             break;
         }
-        fn_802D9FF4(GetAreaManager(), 9, 0);
+        AreaManager_SetDestination(GetAreaManager(), 9, 0);
         fn_802DBD60(GetAreaManager());
         *(u8*)(this_ + 0x11C) = 0;
         break;
@@ -457,7 +457,7 @@ extern "C" void fn_801B0A68(u8* this_) {
         if (*(s32*)(this_ + 0x238) == 0) {
             fn_801F6884(GetActorPool());
             Sound_StartBgm(gSoundMgr, 0x1000022, 0, 0);
-            fn_802D9FF4(GetAreaManager(), 9, 2);
+            AreaManager_SetDestination(GetAreaManager(), 9, 2);
             fn_802DBD60(GetAreaManager());
             *(u8*)(this_ + 0x11C) = 0;
         } else {
@@ -485,7 +485,7 @@ struct ZLD3_Vec {
 extern "C" u8 Player_IsEnabled(s32 player);
 extern "C" s32 GetPlayerRoom(s32 player);
 extern "C" ZLD3_Vec* GetPlayerPosition(s32 player);
-extern "C" void fn_80230498(s32 i, void* p, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void SetPlayerPoseAtPosition(s32 i, void* p, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void ApproachClamped(f32* p, f32 a, f32 b, f32 c);
 extern "C" void fn_80230BF4(s32 player, s32 a);
 extern "C" void fn_802303FC(s32 player, void* pos, s32 a);
@@ -506,7 +506,7 @@ extern "C" void fn_801B2000(u8* this_, s32 mode, f32 depth) {
                     if (*(u8*)(this_ + 0x258) == 1) {
                         *(f32*)(q + 0x28C) = y;
                     }
-                    fn_80230498(i, q + 0x288, 0x3E, 0xFF, -0x80, -0x80, 1);
+                    SetPlayerPoseAtPosition(i, q + 0x288, 0x3E, 0xFF, -0x80, -0x80, 1);
                 } else {
                     ApproachClamped((f32*)(q + 0x28C), y, 0.3f, 1.0f);
                     fn_80230BF4(i, 2);
@@ -592,7 +592,7 @@ extern "C" void fn_801B2138(void* thisObj, s32 param) {
 extern char* gSoundMgr;
 extern "C" s32 Sound_StopBgm(void* mgr, s32 id);
 extern "C" u8 isRoomSwitchSet(void* mgr, s32 id);
-extern "C" void fn_802D8050(void* mgr, s32 a, s32 b, s32 c);
+extern "C" void setRoomSwitch(void* mgr, s32 a, s32 b, s32 c);
 extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119998(void* p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
 
@@ -644,7 +644,7 @@ extern "C" void fn_801B2394(u8* this_) {
             *(s32*)(this_ + 0x230) = 0;
         } else {
             *(s32*)(this_ + 0x90) = 2;
-            fn_802D8050(GetAreaManager(), 1, 1, 0xFF);
+            setRoomSwitch(GetAreaManager(), 1, 1, 0xFF);
             *(s32*)(this_ + 0x230) = 0x14;
         }
         break;

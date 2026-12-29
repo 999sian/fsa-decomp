@@ -10,4 +10,14 @@ enum {
     INTRO_READY_NEXT_STATE = 6
 };
 
+enum MenuMainMode {
+    MENU_MAIN_WAIT = 0,
+    MENU_MAIN_FADE_IN = 1,
+    MENU_MAIN_INTRO = 2,
+    MENU_MAIN_FIRST_BAR = 3,
+    MENU_MAIN_SECOND_BAR = 4,
+    MENU_MAIN_FADE_OUT = 5,
+    MENU_MAIN_RESTORE_ALPHA = 6
+};
+
 #endif

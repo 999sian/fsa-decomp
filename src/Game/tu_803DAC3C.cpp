@@ -103,7 +103,7 @@ extern s32 gSoundMgr;
 extern char lbl_80477898[];
 extern void* lbl_8053ACA8;
 extern u8 lbl_80529DEC[];
-extern u8 lbl_8050DB0C[];
+extern u8 gMenuSettings[];
 u8 fn_80457F80(s32, u32*, s32);
 void OSSetSaveRegion(void*, void*);
 void OSSetBootDol(u32);
@@ -232,8 +232,8 @@ extern "C" void fn_803DCCA4(u8* menu)
     f32 alphaScale;
     if (*(s32*)(menu + 0x90) != 0) {
         *(s32*)(menu + 0x90) = *(s32*)(menu + 0x90) + 1;
-        alphaScale = (f32)*(s32*)(menu + 0x90) / (f32)*(s16*)(lbl_8050DB0C + 0x12e);
-        if (*(s32*)(menu + 0x90) >= *(s16*)(lbl_8050DB0C + 0x12e)) {
+        alphaScale = (f32)*(s32*)(menu + 0x90) / (f32)*(s16*)(gMenuSettings + 0x12e);
+        if (*(s32*)(menu + 0x90) >= *(s16*)(gMenuSettings + 0x12e)) {
             *(s32*)(menu + 0x90) = 0;
         }
         if (menu[0x9e] != 0 && menu[0x9f] != 0) {
@@ -393,24 +393,48 @@ extern "C" void fn_803DD760(void)
 {
 }
 
+// The 32 bytes of the shared state that survive a restart, kept at 0x80700000.
+struct FsaRestartState {
+    /* 0x000 */ u8 m000[0x216];
+    /* 0x216 */ u8 mResetData[32];
+
+    u8 getResetByte(int i) const { return mResetData[i]; }
+};
+static inline void setRestartByte(int i, u8 value) {
+    *(u8*)(0x80700000 + i) = value;
+}
 #pragma opt_strength_reduction off
-#pragma opt_loop_invariants off
+#pragma opt_common_subs off
 extern "C" void fn_803DD764(void* self_) {
     u8* self = (u8*)self_;
     DVDFileInfo fileInfo;
     u32 arg;
-    *(f32*)(self + 0x7c) += 10.0f;
-    if (*(f32*)(self + 0x7c) >= 255.0f) {
-        *(f32*)(self + 0x7c) = 255.0f;
+    f32& fade = *(f32*)(self + 0x7c);
+    fade += 10.0f;
+    if (fade >= 255.0f) {
+        fade = 255.0f;
         arg = 0xb;
-        if (fn_80457F80(gSoundMgr, &arg, -2) != 0) {
-            s16 v = *(s16*)(self + 0x98);
-            v -= 1;
-            *(s16*)(self + 0x98) = v;
-            if (v <= 0 && DVDOpen(lbl_80477898, &fileInfo) == 1) {
-                u8* g = lbl_80529DEC;
-                for (int i = 0; i < 32; i++) {
-                    *(u8*)(0x80700000 + i) = g[0x216 + i];
+        if (fn_80457F80(gSoundMgr, &arg, -2)) {
+            s16& countdown = *(s16*)(self + 0x98);
+            if (--countdown <= 0 && DVDOpen(lbl_80477898, &fileInfo) == 1) {
+                struct ResetByte {
+                    u8 mValue;
+                    ResetByte& operator=(const ResetByte& other) {
+                        mValue = other.mValue;
+                        return *this;
+                    }
+                };
+                struct ResetData {
+                    ResetByte mBytes[32];
+                };
+                struct ResetGameInfo {
+                    u8 m000[0x216];
+                    ResetData mResetData;
+                    ResetByte& getResetByte(int i) { return mResetData.mBytes[i]; }
+                };
+                for (int i = 0; i < 32; ++i) {
+                    ResetByte& b = ((ResetGameInfo*)lbl_80529DEC)->getResetByte(i);
+                    *(u8*)(i - 0x7f900000) = b.mValue;
                 }
                 OSSetSaveRegion((void*)0x80700000, (void*)0x8070001f);
                 __PADDisableRecalibration(1);
@@ -421,7 +445,7 @@ extern "C" void fn_803DD764(void* self_) {
         }
     }
 }
-#pragma opt_loop_invariants reset
+#pragma opt_common_subs reset
 #pragma opt_strength_reduction reset
 extern "C" void fn_803DD8E8(void* self_)
 {
@@ -470,6 +494,11 @@ static const u64 sBattlePaneTags[20] = { 0 };
 static const u64 sUnusedPaneTags[16] = { 0 };
 static const u64 sStartPaneTags[5] = { 0 };
 static const u64 sBackPaneTags[5] = { 0 };
+// lbl_80477880 / lbl_8047788C / lbl_80477898: the message ids shown for each mode, and the
+// executable the menu restarts into. fn_803DFF40's file names follow them in the pool.
+static const s32 sModeHelpMessageIds[3] = { 0x34, 0x35, 0x36 };
+static const s32 sModeTitleMessageIds[3] = { 0xf3, 0xf4, 0xf3 };
+static const char sBootDolPath[] = "/DOL/framework.dol";
 
 // Layout of lbl_804774C8: the pane tags of each menu part.
 struct FsaPaneTagTable {
@@ -492,85 +521,88 @@ static inline void animateMenuPaneRow(u8* self) {
         fn_80402B10(*(void**)(cur + 0x14), 0x14, lbl_80543604, 0, lbl_80543614);
     }
 }
-#pragma opt_propagation off
+#pragma opt_lifetimes off
 extern "C" void fn_803DD970(u8* self)
 {
-    s32 k;
-    void** q;
-    u8 r28 = 0;
-    u8 r27 = 0;
+    s32 start;
+    void** row;
+    u8 ok1;
+    u8 ok2;
     s32 j;
+    s32 windowIndex;
+    s32 startIndex;
+    s32 backIndex;
+    const u64* windowTag;
     s32 i;
-    s32 buf[2];
-    s32 t;
-    f32 f31;
-    f32 f30;
-    f32 phase;
+    s32 modeIndex;
+    const u64* startTag;
+    const u64* backTag;
+    const u64* tag;
+    const u64* modeTag;
+    f32 windowFade;
     void* obj;
+    void* startObj;
+    void* backObj;
+    s32 sel[2];
 
-    *(s16*)(self + 0x9c) = *(s16*)(self + 0x9c) + 1;
-    {
-        s32* p = buf;
-        for (s32 v = 0; v < 2; v++) {
-            if (self[0x9e] != v) {
-                *p = v;
-                p++;
-            }
-        }
+    s16 frame = *(s16*)(self + 0x9c);
+    s32 n = 0;
+    *(s16*)(self + 0x9c) = frame + 1;
+    s32* out = &sel[n];
+    ok1 = 0;
+    ok2 = 0;
+    for (; n < 2; n++) {
+        if (self[0x9e] != n) *out++ = n;
     }
     if (*(s16*)(self + 0x9c) > 0) {
-        r28 = fn_80402B10(*(void**)(self + 0x14), 0x14, lbl_80543604, 0, lbl_80543614);
-        u8* cur;
-        int index;
-        cur = self + 4;
-        for (index = 1; index < 7; index++, cur += 4) {
+        ok1 = fn_80402B10(*(void**)(self + 0x14), 0x14, lbl_80543604, 0, lbl_80543614);
+        s32 m;
+        u8* cur = self + 4;
+        for (m = 1; m < 7; m++, cur += 4) {
             fn_80402B10(*(void**)(cur + 0x14), 0x14, lbl_80543604, 0, lbl_80543614);
         }
-        t = *(s16*)(self + 0x9c);
+        s32 t = *(s16*)(self + 0x9c);
         if (t > 20) {
             t = 20;
         }
-        f31 = 1.0f - (f32)(t * t) / lbl_80543618;
-        const u64* pair = sWindowPaneTags;
-        for (s32 n = 0; n < 50; n++) {
-            if (n == 0) {
+        windowFade = 1.0f - (f32)(t * t) / lbl_80543618;
+        windowTag = sWindowPaneTags;
+        for (windowIndex = 0; windowIndex < 50; windowIndex++, windowTag++) {
+            if (windowIndex == 0) {
                 obj = *(void**)(self + 0x8);
-                obj = ((J2DScreen*)obj)->search(*pair);
-                ((J2DPane*)obj)->setAlpha((u8)(f31 * (f32)self[0xa3 + n]));
+                obj = ((J2DScreen*)obj)->search(*windowTag);
+                ((J2DPane*)obj)->setAlpha((u8)(windowFade * (f32)self[0xa3 + windowIndex]));
             } else {
                 obj = *(void**)(self + 0x4);
-                obj = ((J2DScreen*)obj)->search(*pair);
-                ((J2DPane*)obj)->setAlpha((u8)(f31 * (f32)self[0xa3 + n]));
+                obj = ((J2DScreen*)obj)->search(*windowTag);
+                ((J2DPane*)obj)->setAlpha((u8)(windowFade * (f32)self[0xa3 + windowIndex]));
             }
-            pair++;
         }
     }
-    q = (void**)self;
-    for (j = 0, k = 10; j < 2; j++, k += 5, q++) {
-        if (*(s16*)(self + 0x9c) > k) {
-            fn_80402940(*(void**)((u8*)q + 0x50), 0x14, lbl_80543604, 0, lbl_8054361C);
-            t = *(s16*)(self + 0x9c) - k;
+    row = (void**)self;
+    for (j = 0, start = 10; j < 2; j++, start += 5, row++) {
+        if (*(s16*)(self + 0x9c) > start) {
+            fn_80402940(*(void**)((u8*)row + 0x50), 0x14, lbl_80543604, 0, lbl_8054361C);
+            s32 t = *(s16*)(self + 0x9c) - start;
             if (t > 20) {
                 t = 20;
             }
-            phase = (f32)(t * t) / lbl_80543618;
+            f32 phase = (f32)(t * t) / lbl_80543618;
             if (j == 0) {
-                f30 = lbl_805435E8 - phase;
-                const u64* pair = sStartPaneTags;
-                for (i = 0; i < 5; i++) {
-                    obj = *(void**)(self + 0x4);
-                    obj = ((J2DScreen*)obj)->search(*pair);
-                    ((J2DPane*)obj)->setAlpha((u8)(f30 * (f32)self[0x110 + i]));
-                    pair++;
+                f32 fade = lbl_805435E8 - phase;
+                startTag = sStartPaneTags;
+                for (startIndex = 0; startIndex < 5; startIndex++, startTag++) {
+                    startObj = *(void**)(self + 0x4);
+                    startObj = ((J2DScreen*)startObj)->search(*startTag);
+                    ((J2DPane*)startObj)->setAlpha((u8)(fade * (f32)self[0x110 + startIndex]));
                 }
             } else {
-                f30 = lbl_805435E8 - phase;
-                const u64* pair = sBackPaneTags;
-                for (i = 0; i < 5; i++) {
-                    obj = *(void**)(self + 0x4);
-                    obj = ((J2DScreen*)obj)->search(*pair);
-                    ((J2DPane*)obj)->setAlpha((u8)(f30 * (f32)self[0x115 + i]));
-                    pair++;
+                f32 fade = lbl_805435E8 - phase;
+                backTag = sBackPaneTags;
+                for (backIndex = 0; backIndex < 5; backIndex++, backTag++) {
+                    backObj = *(void**)(self + 0x4);
+                    backObj = ((J2DScreen*)backObj)->search(*backTag);
+                    ((J2DPane*)backObj)->setAlpha((u8)(fade * (f32)self[0x115 + backIndex]));
                 }
             }
         }
@@ -579,53 +611,50 @@ extern "C" void fn_803DD970(u8* self)
         fn_80402940(*(void**)(self + 0x34 + self[0x9e] * 4), 0x14, lbl_80543620 - *(f32*)(self + 0x6c + self[0x9e] * 4), 0, lbl_80543604);
         fn_80402940(*(void**)(self + 0x44 + self[0x9e] * 4), 0x14, lbl_80543620 - *(f32*)(self + 0x6c + self[0x9e] * 4), 0, lbl_80543604);
     }
-    for (s32 delay=5;delay<6;delay++) if (*(s16*)(self + 0x9c) > delay) {
-        r28 = fn_80402B10(*(void**)(self + 0x34 + buf[0] * 4), 0x14, lbl_80543614, 0, lbl_80543604);
-        fn_80402B10(*(void**)(self + 0x44 + buf[0] * 4), 0x14, lbl_80543614, 0, lbl_80543604);
-        t = *(s16*)(self + 0x9c) - 5;
-        if (t > 20) {
-            t = 20;
-        }
-        f30 = (f32)(t * t) / lbl_80543618;
-        switch (buf[0]) {
-        case 0: {
-            const u64* pair = sAdventurePaneTags;
-            for (s32 i = 0; i < 17; i++) {
-                obj = *(void**)(self + 0x4);
-                obj = ((J2DScreen*)obj)->search(*pair);
-                ((J2DPane*)obj)->setAlpha((u8)(f30 * (f32)self[0xdb + i]));
-                pair++;
+    for (s32 n = 0; n < 1; n++) {
+        if (*(s16*)(self + 0x9c) > n * 5 + 5) {
+            ok1 = fn_80402B10(*(void**)(self + 0x34 + sel[n] * 4), 0x14, lbl_80543614, 0, lbl_80543604);
+            fn_80402B10(*(void**)(self + 0x44 + sel[n] * 4), 0x14, lbl_80543614, 0, lbl_80543604);
+            s32 t = *(s16*)(self + 0x9c) - (n * 5 + 5);
+            if (t > 20) {
+                t = 20;
             }
-            break;
-        }
-        case 1: {
-            const u64* pair = sBattlePaneTags;
-            for (s32 i = 0; i < 20; i++) {
-                obj = *(void**)(self + 0x4);
-                obj = ((J2DScreen*)obj)->search(*pair);
-                ((J2DPane*)obj)->setAlpha((u8)(f30 * (f32)self[0xec + i]));
-                pair++;
+            f32 fade = (f32)(t * t) / lbl_80543618;
+            switch (sel[n]) {
+            case 0:
+                tag = sAdventurePaneTags;
+                for (i = 0; i < 17; i++, tag++) {
+                    obj = *(void**)(self + 0x4);
+                    obj = ((J2DScreen*)obj)->search(*tag);
+                    ((J2DPane*)obj)->setAlpha((u8)(fade * (f32)self[0xdb + i]));
+                }
+                break;
+            case 1:
+                tag = sBattlePaneTags;
+                for (i = 0; i < 20; i++, tag++) {
+                    obj = *(void**)(self + 0x4);
+                    obj = ((J2DScreen*)obj)->search(*tag);
+                    ((J2DPane*)obj)->setAlpha((u8)(fade * (f32)self[0xec + i]));
+                }
+                break;
             }
-            break;
-        }
         }
     }
     if (*(s16*)(self + 0x9c) > 15) {
-        r27 = fn_80402940(*(void**)(self + 0x30), 0xf, lbl_8054361C, 0, lbl_80543604);
-        t = *(s16*)(self + 0x9c) - 15;
+        ok2 = fn_80402940(*(void**)(self + 0x30), 0xf, lbl_8054361C, 0, lbl_80543604);
+        s32 t = *(s16*)(self + 0x9c) - 15;
         if (t > 15) {
             t = 15;
         }
-        f30 = (f32)(t * t) / lbl_80543624;
-        const u64* pair = sModePaneTags;
-        for (s32 i = 0; i < 6; i++) {
+        f32 fade = (f32)(t * t) / lbl_80543624;
+        modeTag = sModePaneTags;
+        for (modeIndex = 0; modeIndex < 6; modeIndex++, modeTag++) {
             obj = *(void**)(self + 0x4);
-            obj = ((J2DScreen*)obj)->search(*pair);
-            ((J2DPane*)obj)->setAlpha((u8)(f30 * (f32)self[0xd5 + i]));
-            pair++;
+            obj = ((J2DScreen*)obj)->search(*modeTag);
+            ((J2DPane*)obj)->setAlpha((u8)(fade * (f32)self[0xd5 + modeIndex]));
         }
     }
-    if (r28 && r27) {
+    if (ok1 && ok2) {
         *(u8*)(*(u8**)(*(u8**)(self + 0x14) + 4) + 0xb0) = 0;
         *(u8*)(*(u8**)(*(u8**)(self + 0x18) + 4) + 0xb0) = 0;
         *(u8*)(*(u8**)(*(u8**)(self + 0x1c) + 4) + 0xb0) = 0;
@@ -642,9 +671,9 @@ extern "C" void fn_803DD970(u8* self)
         *(s32*)(self + 0x90) = 1;
     }
 }
-#pragma opt_propagation reset
-extern "C" s32 lbl_8053AD30;
-extern "C" s32 lbl_8053AAF8;
+#pragma opt_lifetimes reset
+extern "C" s32 gPadState;
+extern "C" s32 gGameContext;
 extern "C" s32 gSoundMgr;
 extern "C" u8 lbl_80529DEC[];
 extern "C" const f32 lbl_80543620;
@@ -670,14 +699,14 @@ extern "C" void fn_803DE05C(FsaModeMenuContext* menu) {
             return;
         }
     }
-    if ((u32)Pad_IsTriggered(lbl_8053AD30, PAD_BUTTON_A | PAD_BUTTON_START, 1) != 0) {
+    if ((u32)Pad_IsTriggered(gPadState, PAD_BUTTON_A | PAD_BUTTON_START, 1) != 0) {
         menu->inputDelay = 3;
         if (menu->selectedAction == 0) {
             if (menu->selectedMode == 0) {
-                ((u8*)lbl_8053AAF8)[0x7f] = 1;
+                ((u8*)gGameContext)[0x7f] = 1;
                 menu->nextScreen = 3;
             } else if (menu->selectedMode == 1) {
-                ((u8*)lbl_8053AAF8)[0x7f] = 0;
+                ((u8*)gGameContext)[0x7f] = 0;
                 menu->nextScreen = 3;
             } else if (menu->selectedMode == 2) {
                 menu->transitionProgress = lbl_80543604;
@@ -724,7 +753,7 @@ extern "C" void fn_803DE05C(FsaModeMenuContext* menu) {
             menu->transitionState = FSA_MODE_MENU_PANE_RESET;
             PlayMenuSound(gSoundMgr, 0xc, -1);
         }
-    } else if ((u32)Pad_IsTriggered(lbl_8053AD30, PAD_BUTTON_B, 1) != 0) {
+    } else if ((u32)Pad_IsTriggered(gPadState, PAD_BUTTON_B, 1) != 0) {
         menu->paneTransitionFrame = 0;
         menu->inputDelay = 3;
 
@@ -761,14 +790,14 @@ extern "C" void fn_803DE05C(FsaModeMenuContext* menu) {
         *(u8*)(*(u8**)((u8*)menu->cursorPane + 4) + 0xb0) = 0;
         menu->transitionState = FSA_MODE_MENU_PANE_RESET;
         PlayMenuSound(gSoundMgr, 0xc, -1);
-    } else if ((u32)Pad_IsRepeated(lbl_8053AD30, 2, 1) != 0) {
+    } else if ((u32)Pad_IsRepeated(gPadState, 2, 1) != 0) {
         if (menu->selectedAction == 0) {
             menu->selectedAction = 1;
             menu->cursorMoveFrame = 1;
             menu->cursorBlinkFrame = FSA_MODE_MENU_CURSOR_BLINK_HALF_PERIOD;
             PlayMenuSound(gSoundMgr, 0x26, -1);
         }
-    } else if ((u32)Pad_IsRepeated(lbl_8053AD30, 1, 1) != 0) {
+    } else if ((u32)Pad_IsRepeated(gPadState, 1, 1) != 0) {
         if (menu->selectedAction == 1) {
             menu->selectedAction = 0;
             menu->cursorMoveFrame = 1;
@@ -792,14 +821,23 @@ extern "C" void fn_803DE58C(u8* self)
     u8 ok1;
     u8 ok2;
     s32 i;
+    s32 j;
+    s32 k;
+    const u64* adventureTag;
+    const u64* battleTag;
+    const u64* modeTag;
+    const u64* windowTag;
+    const u64* rowTag;
+    void* obj;
     s32 sel[2];
 
     s16 frame = *(s16*)(self + 0x9c);
-    s32* q = sel;
+    s32 n = 0;
     *(s16*)(self + 0x9c) = frame + 1;
+    s32* q = &sel[n];
     ok1 = 0;
     ok2 = 0;
-    for (s32 n = 0; n < 2; n++) {
+    for (; n < 2; n++) {
         if (self[0x9e] != n) *q++ = n;
     }
     for (s32 n = 0; n < 1; n++) {
@@ -815,17 +853,17 @@ extern "C" void fn_803DE58C(u8* self)
             switch (sel[n]) {
             case 0: {
                 f32 fade = lbl_805435E8 - rate;
-                const u64* tag = sAdventurePaneTags;
-                for (i = 0; i < 17; i++, tag++) {
-                    (*(J2DScreen**)(self + 4))->search(*tag)->setAlpha((u8)(fade * (f32)self[0xdb + i]));
+                adventureTag = sAdventurePaneTags;
+                for (i = 0; i < 17; i++, adventureTag++) {
+                    (*(J2DScreen**)(self + 4))->search(*adventureTag)->setAlpha((u8)(fade * (f32)self[0xdb + i]));
                 }
                 break;
             }
             case 1: {
                 f32 fade = lbl_805435E8 - rate;
-                const u64* tag = sBattlePaneTags;
-                for (i = 0; i < 20; i++, tag++) {
-                    (*(J2DScreen**)(self + 4))->search(*tag)->setAlpha((u8)(fade * (f32)self[0xec + i]));
+                battleTag = sBattlePaneTags;
+                for (i = 0; i < 20; i++, battleTag++) {
+                    (*(J2DScreen**)(self + 4))->search(*battleTag)->setAlpha((u8)(fade * (f32)self[0xec + i]));
                 }
                 break;
             }
@@ -843,16 +881,16 @@ extern "C" void fn_803DE58C(u8* self)
             c = 15;
         }
         f32 fade = lbl_805435E8 - (f32)(c * c) / lbl_80543624;
-        const u64* tag = sModePaneTags;
-        for (i = 0; i < 6; i++, tag++) {
-            (*(J2DScreen**)(self + 4))->search(*tag)->setAlpha((u8)(fade * (f32)self[0xd5 + i]));
+        modeTag = sModePaneTags;
+        for (i = 0; i < 6; i++, modeTag++) {
+            (*(J2DScreen**)(self + 4))->search(*modeTag)->setAlpha((u8)(fade * (f32)self[0xd5 + i]));
         }
     }
     if (*(s16*)(self + 0x9c) > 0) {
         ok1 = fn_80402B10(*(void**)(self + 0x14), 0x14, lbl_80543614, 0, lbl_80543604);
+        s32 n;
         u8* p = self + 4;
-        s32 n = 1;
-        for (; n < 7; n++, p += 4) {
+        for (n = 1; n < 7; n++, p += 4) {
             fn_80402B10(*(void**)(p + 0x14), 0x14, lbl_80543614, 0, lbl_80543604);
         }
         s32 c = *(s16*)(self + 0x9c);
@@ -860,12 +898,12 @@ extern "C" void fn_803DE58C(u8* self)
             c = 20;
         }
         f32 fade = (f32)(c * c) / lbl_80543618;
-        const u64* tag = sWindowPaneTags;
-        for (s32 j = 0; j < 50; j++, tag++) {
+        windowTag = sWindowPaneTags;
+        for (j = 0; j < 50; j++, windowTag++) {
             if (j == 0) {
-                (*(J2DScreen**)(self + 8))->search(*tag)->setAlpha((u8)(fade * (f32)self[0xa3 + j]));
+                (*(J2DScreen**)(self + 8))->search(*windowTag)->setAlpha((u8)(fade * (f32)self[0xa3 + j]));
             } else {
-                (*(J2DScreen**)(self + 4))->search(*tag)->setAlpha((u8)(fade * (f32)self[0xa3 + j]));
+                (*(J2DScreen**)(self + 4))->search(*windowTag)->setAlpha((u8)(fade * (f32)self[0xa3 + j]));
             }
         }
     }
@@ -878,14 +916,18 @@ extern "C" void fn_803DE58C(u8* self)
             }
             f32 fade = (f32)(c * c) / lbl_80543618;
             if (i == 0) {
-                s32 j = 0;
-                const u64* tag = sStartPaneTags;
-                for (; j < 5; j++, tag++) {
-                    (*(J2DScreen**)(self + 4))->search(*tag)->setAlpha((u8)(fade * (f32)self[0x110 + j]));
+                rowTag = sStartPaneTags;
+                for (k = 0; k < 5; k++, rowTag++) {
+                    obj = *(void**)(self + 4);
+                    obj = ((J2DScreen*)obj)->search(*rowTag);
+                    ((J2DPane*)obj)->setAlpha((u8)(fade * (f32)self[0x110 + k]));
                 }
             } else {
-                for (s32 j = 0; j < 5; j++) {
-                    (*(J2DScreen**)(self + 4))->search(sBackPaneTags[j])->setAlpha((u8)(fade * (f32)self[0x115 + j]));
+                rowTag = sBackPaneTags;
+                for (k = 0; k < 5; k++, rowTag++) {
+                    obj = *(void**)(self + 4);
+                    obj = ((J2DScreen*)obj)->search(*rowTag);
+                    ((J2DPane*)obj)->setAlpha((u8)(fade * (f32)self[0x115 + k]));
                 }
             }
         }
@@ -930,7 +972,7 @@ extern "C" void fn_803DEC44(u8* self)
             *(s32*)(self + 0x88) = 0;
         }
     }
-    if ((u32)Pad_IsTriggered(lbl_8053AD30, 0x1100, 1) != 0) {
+    if ((u32)Pad_IsTriggered(gPadState, 0x1100, 1) != 0) {
         if (self[0x9e] == 3) {
             self[0x9f] = self[0x9e];
             *(s32*)(self + 0x68) = 5;
@@ -993,10 +1035,10 @@ extern "C" void fn_803DEC44(u8* self)
             *(s32*)(self + 0x90) = 1;
         }
         PlayMenuSound(gSoundMgr, 0xb, -1);
-    } else if ((u32)Pad_IsTriggered(lbl_8053AD30, 0x200, 1) != 0) {
+    } else if ((u32)Pad_IsTriggered(gPadState, 0x200, 1) != 0) {
         *(s32*)(self + 0x68) = 1;
         PlayMenuSound(gSoundMgr, 0xc, -1);
-    } else if ((u32)Pad_IsRepeated(lbl_8053AD30, 4, 1) != 0) {
+    } else if ((u32)Pad_IsRepeated(gPadState, 4, 1) != 0) {
         self[0x9f] = self[0x9e];
         if (self[0x9e] < 3) {
             self[0x9e] = self[0x9e] + 1;
@@ -1014,7 +1056,7 @@ extern "C" void fn_803DEC44(u8* self)
         }
         *(s32*)(self + 0x90) = 1;
         PlayMenuSound(gSoundMgr, 0x26, -1);
-    } else if ((u32)Pad_IsRepeated(lbl_8053AD30, 8, 1) != 0) {
+    } else if ((u32)Pad_IsRepeated(gPadState, 8, 1) != 0) {
         self[0x9f] = self[0x9e];
         if (self[0x9e] != 0) {
             self[0x9e] = self[0x9e] - 1;
@@ -1118,7 +1160,7 @@ extern "C" void FsaMenu_UpdateOpening(u8* self) {
         *(s32*)(self + 0x90) = 1;
     }
 }
-extern void* lbl_8053AB10;
+extern void* gGraphicsMgr;
 extern void* lbl_8053AED8;
 struct FsaMenu {
     void fn_803DD19C();
@@ -1161,7 +1203,7 @@ FsaMenuStateFn lbl_804B0628[8] = {
     &FsaMenu::fn_803DD19C,
     &FsaMenu::fn_803DD19C,
 };
-void fn_8013B490(void*);
+void Graphics_SetOrthoPort(void*);
 void fn_80427D2C(void*, s32, s32, s32, s32);
 void fn_80440EE8(void*);
 extern const float lbl_80543634;
@@ -1187,13 +1229,13 @@ u8 fn_804286A0(void);
 u8 fn_802B1DCC(void*);
 extern "C" void fn_803DF624(u8* self) {
     (((FsaMenu*)gFsaModeMenu)->*(lbl_804B0628[*(s32*)(self + 0x84)]))();
-    fn_8013B490(lbl_8053AB10);
-    ((J2DScreen*)*(void**)(self + 0x8))->draw(lbl_80543604, lbl_80543604, *(J2DGrafContext**)((u8*)lbl_8053AB10 + 0x10));
+    Graphics_SetOrthoPort(gGraphicsMgr);
+    ((J2DScreen*)*(void**)(self + 0x8))->draw(lbl_80543604, lbl_80543604, *(J2DGrafContext**)((u8*)gGraphicsMgr + 0x10));
     if (self[0xa0] == 2) {
         fn_80427D2C(*(void**)(self + 0x64), 0x32, 0x9f, -0x164, -0x11b);
     }
-    fn_8013B490(lbl_8053AB10);
-    ((J2DScreen*)*(void**)(self + 0x4))->draw(lbl_80543604, lbl_80543604, *(J2DGrafContext**)((u8*)lbl_8053AB10 + 0x10));
+    Graphics_SetOrthoPort(gGraphicsMgr);
+    ((J2DScreen*)*(void**)(self + 0x4))->draw(lbl_80543604, lbl_80543604, *(J2DGrafContext**)((u8*)gGraphicsMgr + 0x10));
     fn_80440EE8(lbl_8053AED8);
     if (*(s32*)(self + 0x84) == 5) {
         FsaVirtObj* obj = *(FsaVirtObj**)(self + 0x10);
@@ -1264,48 +1306,50 @@ extern "C" void fn_803DF810(u8* self) {
 }
 
 #pragma opt_propagation off
-extern "C" void fn_803DF9E8(u8* self) {
-    u8* p;
+extern "C" void FsaModeMenu_ResetChoices(u8* self) {
+    // Position the choices and prompt offscreen and clear the previous selection graphics.
+    u8* choice;
     s32 i;
-    *(s32*)(self + 0x88) = 0;
-    *(s32*)(self + 0x8c) = 0;
-    *(s32*)(self + 0x90) = 0;
-    *(s16*)(self + 0x9c) = 0;
-    *(f32*)(self + 0x7c) = lbl_80543604;
-    *(f32*)(self + 0x78) = lbl_80543604;
-    *(s16*)(self + 0x9a) = 0;
-    *(s16*)(self + 0x98) = 0x3c;
-    self[0xa1] = 0;
-    for (i = 0, p = self; i < 2; i++, p += 4) {
-        *(u8*)(*(u8**)(*(u8**)(p + 0x34) + 4) + 0xb0) = 1;
-        PaneState_MoveFromCenter(*(void**)(p + 0x34), lbl_80543614, lbl_80543604);
-        *(s16*)((u8*)*(void**)(p + 0x34) + 0x20) = 0;
-        *(u8*)(*(u8**)(*(u8**)(p + 0x44) + 4) + 0xb0) = 1;
-        PaneState_MoveFromCenter(*(void**)(p + 0x44), lbl_80543614, lbl_80543604);
-        *(s16*)((u8*)*(void**)(p + 0x44) + 0x20) = 0;
+
+    ((FsaModeMenuContext*)self)->cursorMoveFrame = 0;
+    ((FsaModeMenuContext*)self)->cursorBlinkFrame = 0;
+    ((FsaModeMenuContext*)self)->unk_0x90 = 0;
+    ((FsaModeMenuContext*)self)->paneTransitionFrame = 0;
+    ((FsaModeMenuContext*)self)->transitionProgress = lbl_80543604;
+    ((FsaModeMenuContext*)self)->unk_0x78 = lbl_80543604;
+    ((FsaModeMenuContext*)self)->unk_0x9a = 0;
+    ((FsaModeMenuContext*)self)->unk_0x98 = 60;
+    ((FsaModeMenuContext*)self)->unk_0xa1 = 0;
+    for (i = 0, choice = self; i < 2; i++, choice += 4) {
+        ((FsaModeMenuContext*)choice)->choicePanes[0]->pane->show();
+        PaneState_MoveFromCenter(((FsaModeMenuContext*)choice)->choicePanes[0], lbl_80543614, lbl_80543604);
+        ((FsaModeMenuContext*)choice)->choicePanes[0]->field20 = 0;
+        ((FsaModeMenuContext*)choice)->choiceOverlayPanes[0]->pane->show();
+        PaneState_MoveFromCenter(((FsaModeMenuContext*)choice)->choiceOverlayPanes[0], lbl_80543614, lbl_80543604);
+        ((FsaModeMenuContext*)choice)->choiceOverlayPanes[0]->field20 = 0;
     }
-    *(u8*)(*(u8**)(*(u8**)(self + 0x30) + 4) + 0xb0) = 1;
-    PaneState_MoveFromCenter(*(void**)(self + 0x30), lbl_80543604, lbl_8054361C);
-    *(s16*)((u8*)*(void**)(self + 0x30) + 0x22) = 0;
-    PaneState_MoveFromCenter(*(void**)(self + 0x5c), lbl_80543604, lbl_8054362C);
-    *(s16*)((u8*)*(void**)(self + 0x5c) + 0x22) = 0;
-    *(u8*)(*(u8**)(*(u8**)(self + 0x40) + 4) + 0xb0) = 0;
-    *(u8*)(*(u8**)(*(u8**)(self + 0x14) + 4) + 0xb0) = 0;
-    *(u8*)(*(u8**)(*(u8**)(self + 0x18) + 4) + 0xb0) = 0;
-    *(u8*)(*(u8**)(*(u8**)(self + 0x1c) + 4) + 0xb0) = 0;
-    *(u8*)(*(u8**)(*(u8**)(self + 0x20) + 4) + 0xb0) = 0;
-    *(u8*)(*(u8**)(*(u8**)(self + 0x24) + 4) + 0xb0) = 0;
-    *(u8*)(*(u8**)(*(u8**)(self + 0x28) + 4) + 0xb0) = 0;
-    *(u8*)(*(u8**)(*(u8**)(self + 0x2c) + 4) + 0xb0) = 0;
-    *(u8*)(*(u8**)(*(u8**)(self + 0x50) + 4) + 0xb0) = 0;
-    *(u8*)(*(u8**)(*(u8**)(self + 0x54) + 4) + 0xb0) = 0;
-    *(u8*)(*(u8**)(*(u8**)(self + 0x58) + 4) + 0xb0) = 0;
-    (*(J2DScreen**)(self + 0x8))->search(0x50696d3031ULL)->setAlpha(0);
-    (*(J2DScreen**)(self + 0x8))->search(0x50696d3032ULL)->setAlpha(0);
-    (*(J2DScreen**)(self + 0x8))->search(0x50696d3131ULL)->setAlpha(0);
-    (*(J2DScreen**)(self + 0x8))->search(0x50696d3132ULL)->setAlpha(0);
-    *(s32*)(self + 0x84) = 0;
-    *(s32*)(self + 0x68) = 2;
+    ((FsaModeMenuContext*)self)->promptPane->pane->show();
+    PaneState_MoveFromCenter(((FsaModeMenuContext*)self)->promptPane, lbl_80543604, lbl_8054361C);
+    ((FsaModeMenuContext*)self)->promptPane->field22 = 0;
+    PaneState_MoveFromCenter(((FsaModeMenuContext*)self)->pane5c, lbl_80543604, lbl_8054362C);
+    ((FsaModeMenuContext*)self)->pane5c->field22 = 0;
+    ((FsaModeMenuContext*)self)->pane40->pane->hide();
+    ((FsaModeMenuContext*)self)->backdropPanes[0]->pane->hide();
+    ((FsaModeMenuContext*)self)->backdropPanes[1]->pane->hide();
+    ((FsaModeMenuContext*)self)->backdropPanes[2]->pane->hide();
+    ((FsaModeMenuContext*)self)->backdropPanes[3]->pane->hide();
+    ((FsaModeMenuContext*)self)->backdropPanes[4]->pane->hide();
+    ((FsaModeMenuContext*)self)->backdropPanes[5]->pane->hide();
+    ((FsaModeMenuContext*)self)->backdropPanes[6]->pane->hide();
+    ((FsaModeMenuContext*)self)->footerPanes[0]->pane->hide();
+    ((FsaModeMenuContext*)self)->footerPanes[1]->pane->hide();
+    ((FsaModeMenuContext*)self)->cursorPane->pane->hide();
+    ((FsaModeMenuContext*)self)->screen->search(FSA_MODE_MENU_PIM_01)->setAlpha(0);
+    ((FsaModeMenuContext*)self)->screen->search(FSA_MODE_MENU_PIM_02)->setAlpha(0);
+    ((FsaModeMenuContext*)self)->screen->search(FSA_MODE_MENU_PIM_11)->setAlpha(0);
+    ((FsaModeMenuContext*)self)->screen->search(FSA_MODE_MENU_PIM_12)->setAlpha(0);
+    ((FsaModeMenuContext*)self)->transitionState = 0;
+    ((FsaModeMenuContext*)self)->nextScreen = 2;
 }
 #pragma opt_propagation reset
 extern "C" u8 __vt_FsaModeMenu[];
@@ -1443,29 +1487,28 @@ extern "C" void* fn_803DFF40(u8* self) {
     f32 a;
     f32 b;
     s32 i;
-    u64* p;
-    char* names = (char*)&lbl_804774C8[0];
+    const u64* p;
     *(void**)self = __vt_FsaModeMenu;
     getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 8));
-    fn_80158B3C(*(void**)((u8*)lbl_8053AB10 + 0x2c));
+    fn_80158B3C(*(void**)((u8*)gGraphicsMgr + 0x2c));
     if (lbl_80529DEC[SHARED_FLAG_OFFSET(0x242)] == 0) {
         lbl_80529DEC[SHARED_FLAG_OFFSET(0x242)] = 1;
-        SpriteMgr_Reset(*(void**)((u8*)lbl_8053AB10 + 0x20));
-        void* res = (*(JKRArchive**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434820, names + 0x3e4);
-        SpriteMgr_LoadSch(*(void**)((u8*)lbl_8053AB10 + 0x20), res, 0, 0, 0, 0);
-        res = (*(JKRArchive**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434820, names + 0x3fc);
-        SpriteMgr_LoadSch(*(void**)((u8*)lbl_8053AB10 + 0x20), res, 0, 0, 0x7000, 0);
-        res = (*(JKRArchive**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434c20, names + 0x414);
-        SpriteMgr_LoadScl(*(void**)((u8*)lbl_8053AB10 + 0x20), res, 0, 0, 0, 0, 0);
-        res = (*(JKRArchive**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434820, names + 0x42c);
-        SpriteMgr_LoadSch(*(void**)((u8*)lbl_8053AB10 + 0x20), res, 0, 2, 0x4000, 0);
-        res = (*(JKRArchive**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434c20, names + 0x414);
-        SpriteMgr_LoadScl(*(void**)((u8*)lbl_8053AB10 + 0x20), res, 0, 2, 0, 0, 0);
-        res = (*(JKRArchive**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434820, names + 0x43c);
-        SpriteMgr_LoadSch(*(void**)((u8*)lbl_8053AB10 + 0x20), res, 0, 3, 0, 0);
-        res = (*(JKRArchive**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434c20, names + 0x414);
-        SpriteMgr_LoadScl(*(void**)((u8*)lbl_8053AB10 + 0x20), res, 0, 3, 0, 0, 0);
-        *(u8*)(*(u8**)((u8*)lbl_8053AB10 + 0x20) + 0x2364) = 1;
+        SpriteMgr_Reset(*(void**)((u8*)gGraphicsMgr + 0x20));
+        void* res = (*(JKRArchive**)((u8*)gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434820, "gb_ch_obj_base_sch.szs");
+        SpriteMgr_LoadSch(*(void**)((u8*)gGraphicsMgr + 0x20), res, 0, 0, 0, 0);
+        res = (*(JKRArchive**)((u8*)gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434820, "gb_ch_obj_tr_schE.szs");
+        SpriteMgr_LoadSch(*(void**)((u8*)gGraphicsMgr + 0x20), res, 0, 0, 0x7000, 0);
+        res = (*(JKRArchive**)((u8*)gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434c20, "cu_cl_obj_base_scl.szs");
+        SpriteMgr_LoadScl(*(void**)((u8*)gGraphicsMgr + 0x20), res, 0, 0, 0, 0, 0);
+        res = (*(JKRArchive**)((u8*)gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434820, "player_sch.szs");
+        SpriteMgr_LoadSch(*(void**)((u8*)gGraphicsMgr + 0x20), res, 0, 2, 0x4000, 0);
+        res = (*(JKRArchive**)((u8*)gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434c20, "cu_cl_obj_base_scl.szs");
+        SpriteMgr_LoadScl(*(void**)((u8*)gGraphicsMgr + 0x20), res, 0, 2, 0, 0, 0);
+        res = (*(JKRArchive**)((u8*)gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434820, "gals_sch.szs");
+        SpriteMgr_LoadSch(*(void**)((u8*)gGraphicsMgr + 0x20), res, 0, 3, 0, 0);
+        res = (*(JKRArchive**)((u8*)gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434c20, "cu_cl_obj_base_scl.szs");
+        SpriteMgr_LoadScl(*(void**)((u8*)gGraphicsMgr + 0x20), res, 0, 3, 0, 0, 0);
+        *(u8*)(*(u8**)((u8*)gGraphicsMgr + 0x20) + 0x2364) = 1;
     }
     {
         void* q = operator new(0x84);
@@ -1483,9 +1526,9 @@ extern "C" void* fn_803DFF40(u8* self) {
     }
     *(J2DScreen**)(self + 0x4) = new J2DScreen();
     u8* tbl = lbl_80529DEC;
-    (*(J2DScreen**)(self + 0x4))->setPriority(names + 0x44c, 0x1100000, *(JKRArchive**)(tbl + SHARED_STATE_OFFSET(0x2c)));
+    (*(J2DScreen**)(self + 0x4))->setPriority("gamemode.blo", 0x1100000, *(JKRArchive**)(tbl + SHARED_STATE_OFFSET(0x2c)));
     *(J2DScreen**)(self + 0x8) = new J2DScreen();
-    (*(J2DScreen**)(self + 0x8))->setPriority(names + 0x45c, 0x1100000, *(JKRArchive**)(tbl + SHARED_STATE_OFFSET(0x2c)));
+    (*(J2DScreen**)(self + 0x8))->setPriority("gamemode_movie.blo", 0x1100000, *(JKRArchive**)(tbl + SHARED_STATE_OFFSET(0x2c)));
     fn_803DFF40_child(self, 0x14, 0x8, 0x506d6f763031ULL);
     fn_803DFF40_child(self, 0x18, 0x4, 0x4e646174613038ULL);
     fn_803DFF40_child(self, 0x1c, 0x4, 0x576762636f3031ULL);
@@ -1506,10 +1549,10 @@ extern "C" void* fn_803DFF40(u8* self) {
     fn_803DFF40_child(self, 0x54, 0x4, 0x50626163623034ULL);
     fn_803DFF40_child(self, 0x58, 0x4, 0x5061636375723032ULL);
     *(void**)(self + 0x5c) = *(void**)((u8*)lbl_8053AED8 + 0x8);
-    tmp = GetSharedArchiveResource(0x54494d47, names + 0x470);
+    tmp = GetSharedArchiveResource(0x54494d47, "kk_kettei_01.bti");
     fn_80440D78(lbl_8053AED8, tmp);
-    fn_80440CE4(lbl_8053AED8, GetSharedArchiveResource(0x54494d47, names + 0x484));
-    tmp = GetSharedArchiveResource(0x54494d47, names + 0x498);
+    fn_80440CE4(lbl_8053AED8, GetSharedArchiveResource(0x54494d47, "kk_modoru_01.bti"));
+    tmp = GetSharedArchiveResource(0x54494d47, "kk_black.bti");
     *(J2DPicture**)(self + 0x10) = new J2DPicture((const ResTIMG*)tmp);
     (*(J2DPicture**)(self + 0x10))->setBlackWhite(JUtility::TColor((u32)0xff), JUtility::TColor((u32)0));
     self[0xa2] = 0x9c;
@@ -1567,31 +1610,31 @@ extern "C" void* fn_803DFF40(u8* self) {
     *(s16*)(self + 0x98) = 0x3c;
     self[0xa0] = 0;
     self[0xa1] = 0;
-    p = (u64*)&names[i = 0];
-    for (; i < 50; i++) {
+    p = sWindowPaneTags;
+    for (i = 0; i < 50; i++) {
         if (i == 0) {
             self[0xa3 + i] = (*(J2DScreen**)(self + 0x8))->search(p[i])->getAlpha();
         } else {
             self[0xa3 + i] = (*(J2DScreen**)(self + 0x4))->search(p[i])->getAlpha();
         }
     }
-    p = (u64*)(names + 0x190);
+    p = sModePaneTags;
     for (i = 0; i < 6; i++) {
         self[0xd5 + i] = (*(J2DScreen**)(self + 0x4))->search(p[i])->getAlpha();
     }
-    p = (u64*)(names + 0x1c0);
+    p = sAdventurePaneTags;
     for (i = 0; i < 17; i++) {
         self[0xdb + i] = (*(J2DScreen**)(self + 0x4))->search(p[i])->getAlpha();
     }
-    p = (u64*)(names + 0x248);
+    p = sBattlePaneTags;
     for (i = 0; i < 20; i++) {
         self[0xec + i] = (*(J2DScreen**)(self + 0x4))->search(p[i])->getAlpha();
     }
-    p = (u64*)(names + 0x368);
+    p = sStartPaneTags;
     for (i = 0; i < 5; i++) {
         self[0x110 + i] = (*(J2DScreen**)(self + 0x4))->search(p[i])->getAlpha();
     }
-    p = (u64*)(names + 0x390);
+    p = sBackPaneTags;
     for (i = 0; i < 5; i++) {
         self[0x115 + i] = (*(J2DScreen**)(self + 0x4))->search(p[i])->getAlpha();
     }

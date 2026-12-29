@@ -31,7 +31,7 @@ extern "C" void fn_8029BD84(void* this_) {
 
 #include "Game/PushBlock.h"
 
-extern "C" void fn_80239914(f32* box, s32 room, s32 handle);
+extern "C" void Players_RegisterArea(f32* box, s32 room, s32 handle);
 
 extern "C" u16 getMapTileId(const Vec* pos, s32 room);
 extern "C" void fn_802A3948(void* mgr, Vec* pos, s32 flag, s32 room, s32 id);
@@ -58,7 +58,7 @@ extern "C" void fn_8029BDC0(PushBlock* block) {
     worldBounds[1] += block->mPos.y;
     worldBounds[2] += block->mPos.x;
     worldBounds[3] += block->mPos.y;
-    fn_80239914(worldBounds, block->mRoom, block->field_198);
+    Players_RegisterArea(worldBounds, block->mRoom, block->field_198);
 
     if (PSVECDistance((SDKVec*)&block->mPos, &block->mMoveStart) >= 15.9f) {
         if (block->mPos.x <= 15.5f + block->field_24.x && block->mPos.x >= block->field_24.x - 15.5f) {

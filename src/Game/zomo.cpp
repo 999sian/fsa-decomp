@@ -52,8 +52,8 @@ extern "C" {
 void Zomo_EmptyHook(void) {}
 }
 
-extern char* lbl_8053AB10;
-#define ZOMO_TARGET (*(ZomoTarget**)(lbl_8053AB10 + 0x24))
+extern char* gGraphicsMgr;
+#define ZOMO_TARGET (*(ZomoTarget**)(gGraphicsMgr + 0x24))
 
 // ZOMO update (vtable slot 3)
 extern "C" void fn_802EC7A0(ZomoActor* this_) {

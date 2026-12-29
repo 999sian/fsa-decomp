@@ -52,7 +52,7 @@ extern "C" {
 void Dmyk_EmptyHook(void) {}
 }
 
-extern "C" u8 fn_80388EEC(void* handle);
+extern "C" u8 Talk_TryFinish(void* handle);
 
 struct ActorSlot9 {
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
@@ -63,7 +63,7 @@ struct ActorSlot9 {
 // DMYK update (vtable slot 3)
 extern "C" void fn_802F3BD8(DmykActor* this_) {
     void* handle = (void*)this_->mNibbleB;
-    if ((u8)fn_80388EEC(handle) != 0) {
+    if ((u8)Talk_TryFinish(handle) != 0) {
         ((ActorSlot9*)this_)->slot9();
     }
 }

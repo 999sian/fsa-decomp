@@ -60,14 +60,14 @@ struct YasiMgr {
 extern const char lbl_8046E100[];
 extern "C" const f32 lbl_80540ECC;
 extern "C" const f32 lbl_80540EE0;
-extern "C" u32 lbl_8053AB10;
+extern "C" u32 gGraphicsMgr;
 extern "C" int SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
 extern "C" void UpdateEmitterPosition(s32, void*, s32, s32, s32);
 extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*, void*);
 extern "C" f32* GetPlayerPos(s32);
 extern "C" s32 GetPlayerRoom(s32);
-extern "C" u8 fn_8023BCD4(s32);
+extern "C" u8 GetPlayerDrawAlpha(s32);
 extern "C" s32 GetPlayerDrawSubLayer(s32 holder);
 extern "C" s32 GetPlayerDrawLayer(s32 holder);
 extern "C" s32 Actor_DrawSobSprite(void* p, const char* name, s32 id, void* param, s32 a, s32 b, s32 c, f32 f1, f32 f2);
@@ -93,9 +93,9 @@ extern "C" void fn_802D14DC(VObj_802D* p) {
     p->m7();
 }
 
-extern "C" void fn_801F132C(void*, int, int, void*);
+extern "C" void Actor_IsBlockedAtWithCooldown(void*, int, int, void*);
 extern "C" void fn_802D1508(char* this_, int a, int b) {
-    fn_801F132C(this_, a, b, this_ + 0x248);
+    Actor_IsBlockedAtWithCooldown(this_, a, b, this_ + 0x248);
 }
 
 extern "C" s32 RandomInt(s32);
@@ -199,7 +199,7 @@ extern "C" void fn_802D152C(char* p) {
                 pos.y=F32(p,0x10)+*y1;
                 pos.z=0.0f;
                 tile1=fn_80226AE0(&pos,S32(p,4));
-                MapData_GetTile(*(void**)(lbl_8053AB10+0x20),S32(p,4),tile1);
+                MapData_GetTile(*(void**)(gGraphicsMgr+0x20),S32(p,4),tile1);
                 fn_80226CA8(tile1,S32(p,4),&tilePos);
                 tilePos.x+=8.0f;
                 tilePos.y+=8.0f;
@@ -220,7 +220,7 @@ extern "C" void fn_802D152C(char* p) {
                 pos.y=F32(p,0x10)+*y;
                 pos.z=0.0f;
                 tile=fn_80226AE0(&pos,S32(p,4));
-                MapData_GetTile(*(void**)(lbl_8053AB10+0x20),S32(p,4),tile);
+                MapData_GetTile(*(void**)(gGraphicsMgr+0x20),S32(p,4),tile);
                 fn_80226CA8(tile,S32(p,4),&tilePos);
                 tilePos.x+=8.0f;
                 tilePos.y+=8.0f;
@@ -261,28 +261,28 @@ extern "C" void fn_802D1DB4(char* p) {
     if (*(s32*)(p + 0x234) == 1) {
         u32 id = *(u32*)(p + 4);
         Rgba802D c(0, 0, 0, 0x80);
-        LightRenderer_DrawShadow(*(void**)(lbl_8053AB10 + 0x2c), id, p + 0xc, c, lbl_80540EE0);
+        LightRenderer_DrawShadow(*(void**)(gGraphicsMgr + 0x2c), id, p + 0xc, c, lbl_80540EE0);
     }
 }
 
 extern "C" f32* GetPlayerPos(s32);
 extern "C" s32 GetPlayerRoom(s32);
-extern "C" u8 fn_8023BCD4(s32);
-extern "C" u8 fn_801F2618(void*, s32, s32);
-extern "C" u8 fn_801F2B7C(void*, s32, s32, s32);
+extern "C" u8 GetPlayerDrawAlpha(s32);
+extern "C" u8 Actor_ResolveTerrainCollision(void*, s32, s32);
+extern "C" u8 Actor_HitOverlappingPlayers(void*, s32, s32, s32);
 extern "C" u8 fn_801F2B20(void*, s32);
 extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*, void*);
 extern "C" void UpdateEmitterPosition(s32, void*, s32, s32, s32);
 extern "C" void* GetActorPool(void);
-extern "C" s32 fn_801F7818(void*, u32, s32, void*, s32);
+extern "C" s32 ActorPool_ListOfTypeInRoom(void*, u32, s32, void*, s32);
 extern "C" u32 getMapTileId(void*, s32);
 extern "C" void fn_802A381C(void*, void*, s32, s32);
-extern "C" void fn_8030C210(void*, void*);
-extern "C" u8* lbl_8053AAF8;
+extern "C" void Camera_AddFocusPoint(void*, void*);
+extern "C" u8* gGameContext;
 extern "C" u32 lbl_8053AC98;
 extern "C" const f32 lbl_80540F00;
-extern "C" s32 fn_801F7818(void*, u32, s32, void*, s32);
+extern "C" s32 ActorPool_ListOfTypeInRoom(void*, u32, s32, void*, s32);
 extern "C" void* GetActorPool(void);
 extern "C" u32 lbl_8053ADF8;
 extern "C" const f32 lbl_80540EE4;
@@ -316,7 +316,7 @@ extern "C" void fn_802D1FEC(void* this_) {
         *(f32*)(p + 0x10) = v[1];
         *(f32*)(p + 0x14) = v[2];
         *(s32*)(p + 4) = GetPlayerRoom(*(s32*)(p + 0xc8));
-        *(u8*)(p + 0x254) = fn_8023BCD4(*(s32*)(p + 0xc8));
+        *(u8*)(p + 0x254) = GetPlayerDrawAlpha(*(s32*)(p + 0xc8));
         if (*(s32*)(p + 0x234) == 1) {
             *(s32*)(p + 0x250) -= 1;
             if (*(s32*)(p + 0x250) == 0) {
@@ -335,12 +335,12 @@ extern "C" void fn_802D1FEC(void* this_) {
     } else {
         s32 id;
         s32 mode = *(s32*)(p + 0x114);
-        if (lbl_8053AAF8[0x7f] != 0) mode = 0;
+        if (gGameContext[0x7f] != 0) mode = 0;
         id = *(s32*)(p + 4);
         if (((YasiMgr*)GetAreaManager())->flag(id) == 0) {
             *(f32*)(p + 0x44) += lbl_80540EE4;
             *(JGeometry::TVec3<f32>*)(p + 0xc) += *(JGeometry::TVec3<f32>*)(p + 0x3c);
-            if (*(f32*)(p + 0x14) < 0.0f || fn_801F2618(p, 0, 0)) {
+            if (*(f32*)(p + 0x14) < 0.0f || Actor_ResolveTerrainCollision(p, 0, 0)) {
                 if (*(f32*)(p + 0x14) < 0.0f) {
                     if ((u16)getMapTileId(p + 0xc, *(s32*)(p + 4)) == 0x90) {
                         fn_802A381C((void*)lbl_8053AC98, p + 0xc, *(s32*)(p + 4), 0x91);
@@ -350,7 +350,7 @@ extern "C" void fn_802D1FEC(void* this_) {
                     }
                 }
                 if (*(s32*)(p + 0x234) == 2) {
-                    s32 n = fn_801F7818(GetActorPool(), 0x424c5a32, *(s32*)(p + 4), buf, -1);
+                    s32 n = ActorPool_ListOfTypeInRoom(GetActorPool(), 0x424c5a32, *(s32*)(p + 4), buf, -1);
                     for (s32 i = 0; i < n; i++) {
                         if (buf[i] != NULL) {
                             if (buf[i] != NULL) {
@@ -361,7 +361,7 @@ extern "C" void fn_802D1FEC(void* this_) {
                 }
                 ((VObj_802D*)p)->m7();
             } else {
-                if (fn_801F2B7C(p, mode, *(s32*)(p + 0xc8), 1) || fn_801F2B20(p, 0)) {
+                if (Actor_HitOverlappingPlayers(p, mode, *(s32*)(p + 0xc8), 1) || fn_801F2B20(p, 0)) {
                     ((VObj_802D*)p)->m7();
                 }
             }
@@ -374,12 +374,12 @@ extern "C" void fn_802D1FEC(void* this_) {
             }
             *(f32*)(p + 0x40) += lbl_80540F04;
             *(JGeometry::TVec3<f32>*)(p + 0xc) += *(JGeometry::TVec3<f32>*)(p + 0x3c);
-            if (fn_801F2B7C(p, mode, *(s32*)(p + 0xc8), 1) ||
-                fn_801F2B20(p, 0) || fn_801F2618(p, 0, 0)) {
+            if (Actor_HitOverlappingPlayers(p, mode, *(s32*)(p + 0xc8), 1) ||
+                fn_801F2B20(p, 0) || Actor_ResolveTerrainCollision(p, 0, 0)) {
                 ((VObj_802D*)p)->m7();
             }
         }
-        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), p + 0xc);
+        Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), p + 0xc);
     }
     if (*(s32*)(p + 0x234) == 1) {
         f32 oldX;

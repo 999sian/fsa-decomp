@@ -1,6 +1,7 @@
 // TU 0x80210d90-0x80212ac0 (actor RUSA).
 // Function bodies from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
 #include "types.h"
+#include "Game/Rusa.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JMath/JMath.h"
 
@@ -20,13 +21,13 @@ extern void* lbl_8049CC34[];
 extern const f32 lbl_8053FAFC;
 extern const f32 lbl_8053FB00;
 extern const f32 lbl_8053FAF8;
-extern const f32 lbl_8053FB14;
+extern const f32 sRusaMoveSpeed;
 extern void* lbl_804A6270[];
 extern "C" void fn_801D0F40(char* p);
 extern "C" void fn_800FE3EC(char* a, u8 b, JGeometry::TVec3f pos, void* c);
 
 
-extern "C" void fn_802110A8(char* p);
+extern "C" void Rusa_UpdateMovement(char* p);
 
 
 
@@ -35,7 +36,7 @@ extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F76F0(void* mgr, u32 id, void* owner, void* pos, s32 arg);
 extern "C" char* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_802D8050(void* cr, s32 id, s32 on, s32 v);
+extern "C" void setRoomSwitch(void* cr, s32 id, s32 on, s32 v);
 extern "C" void Actor_DetachFromArea(char* p);
 extern "C" void fn_80212ECC(char* p);
 
@@ -72,14 +73,14 @@ static inline void Rusa_Finish(char* p) {
         }
         s32 sw = *(s32*)(p + 0x2b8);
         if (sw != 0) {
-            fn_802D8050(GetAreaManager(), sw, 1, 0xff);
+            setRoomSwitch(GetAreaManager(), sw, 1, 0xff);
         }
         break;
     }
     case 6: {
         s32 sw = *(s32*)(p + 0x2b8);
         if (sw != 0) {
-            fn_802D8050(GetAreaManager(), sw, 0, 0xff);
+            setRoomSwitch(GetAreaManager(), sw, 0, 0xff);
         }
         break;
     }
@@ -97,10 +98,10 @@ static inline void Rusa_Finish(char* p) {
 
 
 extern const f32 lbl_8053FB08;
-extern "C" void fn_800FDEA0(char* a, JGeometry::TVec3f pos, f32 s, void* vel, s32 b, s32 c, s32 d);
+extern "C" void RailRing_CalcVelocity(char* a, JGeometry::TVec3f pos, f32 s, void* vel, s32 b, s32 c, s32 d);
 extern "C" u8 fn_801D0B44(char* p, s32 i);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32 idx);
-extern "C" void fn_801D00B4(char* p, s32 id, JGeometry::TVec2<f32>* out, f32 s);
+extern "C" void Actor_CalcStepToTarget(char* p, s32 id, JGeometry::TVec2<f32>* out, f32 s);
 
 static inline u8 Rusa_Contains(char* p, const JGeometry::TVec3f* v) {
     u8 r = 0;
@@ -132,10 +133,10 @@ static inline u8 Rusa_AnyPlayerContains(char* p) {
 
 extern "C" s32 fn_802373EC(s32 i);
 extern "C" s32 fn_8023725C(s32 i);
-extern "C" u8 fn_8023513C(s32 i);
-extern "C" void fn_8023DFF4(s32 i, JGeometry::TVec3f* v);
+extern "C" u8 Player_IsInState39ByIndex(s32 i);
+extern "C" void Player_AddDisplacement(s32 i, JGeometry::TVec3f* v);
 extern "C" void ReleasePlayerHeld(s32 i);
-extern "C" void fn_80230FD0(s32 i, u32 flag);
+extern "C" void PlayPlayerSoundByIndex(s32 i, u32 flag);
 
 
 extern const f32 lbl_8053FB10;
@@ -182,13 +183,13 @@ static inline void Rusa_Exit(char* p) {
         }
         v = *(s32*)(p + 0x2b8);
         if (v != 0) {
-            fn_802D8050(GetAreaManager(), v, 1, 0xff);
+            setRoomSwitch(GetAreaManager(), v, 1, 0xff);
         }
         break;
     case 6:
         v = *(s32*)(p + 0x2b8);
         if (v != 0) {
-            fn_802D8050(GetAreaManager(), v, 0, 0xff);
+            setRoomSwitch(GetAreaManager(), v, 0, 0xff);
         }
         break;
     }
@@ -246,14 +247,14 @@ extern "C" void fn_80210D90(char* p) {
         }
         s32 sw = *(s32*)(p + 0x2b8);
         if (sw != 0) {
-            fn_802D8050(GetAreaManager(), sw, 1, 0xff);
+            setRoomSwitch(GetAreaManager(), sw, 1, 0xff);
         }
         break;
     }
     case 6: {
         s32 sw = *(s32*)(p + 0x2b8);
         if (sw != 0) {
-            fn_802D8050(GetAreaManager(), sw, 0, 0xff);
+            setRoomSwitch(GetAreaManager(), sw, 0, 0xff);
         }
         break;
     }
@@ -321,53 +322,54 @@ extern "C" void fn_80211078(char* p) {
     *(f32*)(p + 0x3c) = z;
     *(f32*)(p + 0x40) = z;
     *(f32*)(p + 0x44) = z;
-    fn_802110A8(p);
+    Rusa_UpdateMovement(p);
 }
 
-// near-match (99%): loop counter init is li instead of mr
-extern "C" void fn_802110A8(char* p) {
-    if (!(*(u32*)(p + 0x230) & 0x8000)) {
+// Follow the rail or pursue a player, moving the linked actor by the same amount.
+extern "C" void Rusa_UpdateMovement(char* actor) {
+    RusaMovement* rusa = (RusaMovement*)actor;
+    if (!(rusa->mFlags & RusaMovement::MoveEnabled)) {
         return;
     }
-    if (*(s32*)(p + 0x248) == 0) {
+    if (rusa->field_248 == 0) {
         return;
     }
-    if (*(u8*)(p + 0x2bc) != 0) {
-        fn_800FDEA0(p + 0x2c0, *(JGeometry::TVec3f*)(p + 0xc), lbl_8053FB14, p + 0x3c, 0, 0, 0x200);
+    if (rusa->mFollowRail != 0) {
+        RailRing_CalcVelocity(rusa->mRailData, rusa->mPos, sRusaMoveSpeed, &rusa->mVelocity, 0, 0, RusaMovement::MaxRailTurn);
     } else {
-        if (Rusa_AnyPlayerContains(p)) {
-            *(s32*)(p + 0x3ac) = -1;
-            *(u8*)(p + 0x3b0) = 0;
+        if (Rusa_AnyPlayerContains(actor)) {
+            rusa->mTargetPlayer = -1;
+            rusa->mRetargetTimer = 0;
             return;
         }
-        if (*(u8*)(p + 0x3b0) != 0) {
-            (*(u8*)(p + 0x3b0))--;
+        if (rusa->mRetargetTimer != 0) {
+            rusa->mRetargetTimer--;
         }
-        s32 id = Actor_FindPlayerInRange(p, p + 0xc, 0.0f);
-        s32 cur = *(s32*)(p + 0x3ac);
-        if (id != cur) {
-            if (id < 0) {
-                *(s32*)(p + 0x3ac) = -1;
-                *(u8*)(p + 0x3b0) = 0;
-            } else if (cur < 0) {
-                *(s32*)(p + 0x3ac) = id;
-                *(u8*)(p + 0x3b0) = 0x2d;
-            } else if (*(u8*)(p + 0x3b0) == 0) {
-                *(s32*)(p + 0x3ac) = id;
-                *(u8*)(p + 0x3b0) = 0x2d;
+        s32 player = Actor_FindPlayerInRange(actor, &rusa->mPos, 0.0f);
+        s32 current = rusa->mTargetPlayer;
+        if (player != current) {
+            if (player < 0) {
+                rusa->mTargetPlayer = -1;
+                rusa->mRetargetTimer = 0;
+            } else if (current < 0) {
+                rusa->mTargetPlayer = player;
+                rusa->mRetargetTimer = RusaMovement::RetargetDelay;
+            } else if (rusa->mRetargetTimer == 0) {
+                rusa->mTargetPlayer = player;
+                rusa->mRetargetTimer = RusaMovement::RetargetDelay;
             }
         }
-        if (*(s32*)(p + 0x3ac) >= 0) {
-            JGeometry::TVec2<f32> v;
-            fn_801D00B4(p, *(s32*)(p + 0x3ac), &v, lbl_8053FB14);
-            *(f32*)(p + 0x3c) = v.x;
-            *(f32*)(p + 0x40) = v.y;
+        if (rusa->mTargetPlayer >= 0) {
+            JGeometry::TVec2<f32> velocity;
+            Actor_CalcStepToTarget(actor, rusa->mTargetPlayer, &velocity, sRusaMoveSpeed);
+            rusa->mVelocity.x = velocity.x;
+            rusa->mVelocity.y = velocity.y;
         }
     }
-    if (*(s32*)(p + 0x38c) >= 0 && ((JGeometry::TVec3f*)(p + 0x3c))->isZero() == false) {
-        char* a = ActorPool_GetByHandle(GetActorPool(), *(s32*)(p + 0x38c));
-        if (a != 0) {
-            *(JGeometry::TVec3f*)(a + 0xc) = *(JGeometry::TVec3f*)(a + 0xc) + *(JGeometry::TVec3f*)(p + 0x3c);
+    if (rusa->mLinkedActorHandle >= 0 && rusa->mVelocity.isZero() == false) {
+        RusaMovement* linked = (RusaMovement*)ActorPool_GetByHandle(GetActorPool(), rusa->mLinkedActorHandle);
+        if (linked != 0) {
+            linked->mPos = linked->mPos + rusa->mVelocity;
         }
     }
 }
@@ -487,7 +489,7 @@ extern "C" void fn_8021148C(char* p) {
             if (*(u32*)(p + 0x230) & 0x20000) {
                 s32 sw = *(s32*)(p + 0x2b4);
                 if (sw != 0) {
-                    fn_802D8050(GetAreaManager(), sw, 1, 0xff);
+                    setRoomSwitch(GetAreaManager(), sw, 1, 0xff);
                 }
                 detach__5ActorFv(p);
             }
@@ -531,7 +533,7 @@ extern "C" void Rusa_PushPlayers(char* __restrict rusa) {
     }
     for (s32 player = 0; player < 4; player++) {
         if (fn_801D0B44(rusa, player) && Rusa_Contains(rusa, GetPlayerPosition(player))) {
-            if (fn_802373EC(player) == 1 && fn_8023725C(player) == 2 && fn_8023513C(player)) {
+            if (fn_802373EC(player) == 1 && fn_8023725C(player) == 2 && Player_IsInState39ByIndex(player)) {
                 continue;
             }
             const JGeometry::TVec3f* pos = GetPlayerPosition(player);
@@ -560,9 +562,9 @@ extern "C" void Rusa_PushPlayers(char* __restrict rusa) {
                     }
                 }
             }
-            fn_8023DFF4(player, &pull);
+            Player_AddDisplacement(player, &pull);
             ReleasePlayerHeld(player);
-            fn_80230FD0(player, 0x20045);
+            PlayPlayerSoundByIndex(player, 0x20045);
         }
     }
 }
@@ -600,7 +602,7 @@ extern "C" void fn_80212288(char* rusa) {
     *(s32*)(rusa + 0x2a8) = rusaClamp(*(u32*)(rusa + 0x90) & 7, 2);
     switch (*(s32*)(rusa + 0x2a8)) {
     case 0:
-        *(f32*)(rusa + 0x390) = lbl_8053FB14;
+        *(f32*)(rusa + 0x390) = sRusaMoveSpeed;
         *(f32*)(rusa + 0x394) = lbl_8053FB04;
         break;
     case 1:
@@ -631,7 +633,7 @@ extern "C" void fn_80212288(char* rusa) {
         break;
     default:
         *(f32*)(rusa + 0x3a4) = lbl_8053FB10;
-        *(f32*)(rusa + 0x3a8) = lbl_8053FB14;
+        *(f32*)(rusa + 0x3a8) = sRusaMoveSpeed;
         break;
     }
     if ((*(u32*)(rusa + 0x90) >> 25) & 1) {
@@ -643,16 +645,16 @@ extern "C" void fn_80212288(char* rusa) {
     *(s32*)(rusa + 0x2b8) = (*(u32*)(rusa + 0x90) >> 15) & 0x1f;
     *(s32*)(rusa + 0x2b4) = (*(u32*)(rusa + 0x90) >> 20) & 0x1f;
     *(s32*)(rusa + 0x2b0) = *(u32*)(rusa + 0x90) >> 27;
-    *(f32*)(rusa + 0x60) = lbl_8053FB14;
-    *(f32*)(rusa + 0x64) = lbl_8053FB14;
+    *(f32*)(rusa + 0x60) = sRusaMoveSpeed;
+    *(f32*)(rusa + 0x64) = sRusaMoveSpeed;
     *(f32*)(rusa + 0x68) = lbl_8053FB40;
     *(f32*)(rusa + 0x6c) = lbl_8053FB40;
     *(f32*)(rusa + 0x70) = *(f32*)(rusa + 0x60);
     *(f32*)(rusa + 0x74) = *(f32*)(rusa + 0x64);
     *(f32*)(rusa + 0x78) = *(f32*)(rusa + 0x68);
     *(f32*)(rusa + 0x7c) = *(f32*)(rusa + 0x6c);
-    *(f32*)(rusa + 0x80) = lbl_8053FB14;
-    *(f32*)(rusa + 0x84) = lbl_8053FB14;
+    *(f32*)(rusa + 0x80) = sRusaMoveSpeed;
+    *(f32*)(rusa + 0x84) = sRusaMoveSpeed;
     *(f32*)(rusa + 0x88) = lbl_8053FB40;
     *(f32*)(rusa + 0x8c) = lbl_8053FB40;
     *(s32*)(rusa + 0xb0) = 0;
@@ -677,9 +679,9 @@ extern "C" void fn_80212288(char* rusa) {
         }
         s32 switchId = *(s32*)(rusa + 0x2b8);
         if (switchId != 0) {
-            fn_802D8050(GetAreaManager(), switchId, 1, 0xff);
+            setRoomSwitch(GetAreaManager(), switchId, 1, 0xff);
         }
-        *(f32*)(rusa + 0x398) = lbl_8053FB14;
+        *(f32*)(rusa + 0x398) = sRusaMoveSpeed;
     } else {
         *(s32*)(rusa + 0x248) = 0;
         *(f32*)(rusa + 0x54) = 0.0f;
@@ -786,7 +788,7 @@ extern "C" char* fn_80212800(char* p) {
     *(f32*)(p + 0x39c) = 0.0f;
     *(f32*)(p + 0x3a0) = 0.0f;
     *(f32*)(p + 0x3a4) = 0.0f;
-    *(f32*)(p + 0x3a8) = lbl_8053FB14;
+    *(f32*)(p + 0x3a8) = sRusaMoveSpeed;
     *(s32*)(p + 0x3ac) = -1;
     *(u8*)(p + 0x3b0) = 0;
     *(u8*)(p + 0x2c2) = 0;

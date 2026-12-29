@@ -11,14 +11,14 @@ extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" void* GetParticleSystem();
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*, void*);
 extern "C" u8 lbl_80529DEC[];
-extern "C" u8 lbl_8050DB0C[];
+extern "C" u8 gMenuSettings[];
 extern "C" const u16 sGbaOutMarkerEffectIds[4];
-extern "C" void* lbl_8053AB10;
-extern "C" void* lbl_8053AED0;
+extern "C" void* gGraphicsMgr;
+extern "C" void* gHud;
 extern "C" void* sManager__8JUTVideo;
 extern "C" void* GetPlayerPosition(s32);
 extern "C" void Camera_ProjectToScreen(void*, void*, s32, s32, void*);
-extern "C" void fn_8030C210(void*, void*);
+extern "C" void Camera_AddFocusPoint(void*, void*);
 extern "C" void* SpawnParticleEffect(u32, void*, u16, s32, s32, s32, s32, s32, f32);
 extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
 extern "C" void fn_8043E7CC(void*, JGeometry::TVec3f);
@@ -72,19 +72,19 @@ extern "C" void DrawGbaOutMarkers(u8* self) {
             param.color = 2;
             param.palette = 2;
             param.f2d = 1;
-            f32 scale = *(f32*)(lbl_8050DB0C + 0x30);
+            f32 scale = *(f32*)(gMenuSettings + 0x30);
             markerRotMtx(mtx, lbl_80543C08, lbl_80543C08, lbl_80543C08, scale);
             param.c = mtx;
             if (self[0x240 + player] == 0) {
                 void* tex = GetSharedArchiveResource('TIMG', sGbaOutMarkerTex01[player]);
                 s32 room = *(s32*)(self + 4);
                 void* pos = lbl_80529DEC + player * 12 + SHARED_STATE_OFFSET(0x1c4);
-                if (room < 8) fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), pos, tex, &param);
+                if (room < 8) fn_802F745C(*(void**)((u8*)gGraphicsMgr + 0x20), pos, tex, &param);
             } else if (self[0x240 + player] == 1) {
                 void* tex = GetSharedArchiveResource('TIMG', sGbaOutMarkerTex02[player]);
                 s32 room = *(s32*)(self + 4);
                 void* pos = lbl_80529DEC + player * 12 + SHARED_STATE_OFFSET(0x1c4);
-                if (room < 8) fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), pos, tex, &param);
+                if (room < 8) fn_802F745C(*(void**)((u8*)gGraphicsMgr + 0x20), pos, tex, &param);
             }
             lbl_80529DEC[SHARED_STATE_OFFSET(0x236)] &= ~mask;
         } else {
@@ -110,39 +110,39 @@ extern "C" void UpdateGbaOutMarkers(u8* self) {
             JGeometry::TVec3f effectPos;
             JGeometry::TVec3f newPos;
             pos = *(JGeometry::TVec3f*)(marker + SHARED_STATE_OFFSET(0x1c4));
-            Camera_ProjectToScreen(*(void**)((u8*)lbl_8053AB10 + 0x24), marker + SHARED_STATE_OFFSET(0x1c4), 0, 0, &screenPos);
+            Camera_ProjectToScreen(*(void**)((u8*)gGraphicsMgr + 0x24), marker + SHARED_STATE_OFFSET(0x1c4), 0, 0, &screenPos);
             // *(u16*)(renderMode + 6): the EFB height
             if (self[0x240 + player] == 0xff) {
                 if (screenPos.y > lbl_80543C0C * (f32)(s32)*(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 6)) {
                     self[0x240 + player] = 0;
-                    pos.y += *(f32*)(lbl_8050DB0C + 0x34);
+                    pos.y += *(f32*)(gMenuSettings + 0x34);
                 } else {
                     self[0x240 + player] = 1;
-                    pos.y -= *(f32*)(lbl_8050DB0C + 0x34);
+                    pos.y -= *(f32*)(gMenuSettings + 0x34);
                 }
             } else {
                 if (screenPos.y > lbl_80543C10 * (f32)(s32)*(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 6)) {
                     self[0x240 + player] = 0;
-                    pos.y += *(f32*)(lbl_8050DB0C + 0x34);
+                    pos.y += *(f32*)(gMenuSettings + 0x34);
                 } else if (screenPos.y < lbl_80543C14 * (f32)(s32)*(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 6)) {
                     self[0x240 + player] = 1;
-                    pos.y -= *(f32*)(lbl_8050DB0C + 0x34);
+                    pos.y -= *(f32*)(gMenuSettings + 0x34);
                 }
             }
             copy = pos;
             newPos = copy;
             ((JGeometry::TVec3f*)(marker + SHARED_STATE_OFFSET(0x1c4)))->set(newPos);
             if (*(s32*)(self + 4) < 8) {
-                fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), marker + SHARED_STATE_OFFSET(0x1c4));
+                Camera_AddFocusPoint(*(void**)((u8*)gGraphicsMgr + 0x24), marker + SHARED_STATE_OFFSET(0x1c4));
             }
             if (*(void**)(self + 0x230 + player * 4) == 0) {
-                *(void**)(self + 0x230 + player * 4) = SpawnParticleEffect(*(u32*)(self + 4), marker + SHARED_STATE_OFFSET(0x1c4), sGbaOutMarkerEffectIds[player], 1, 1, 0, 0, 1, *(f32*)(lbl_8050DB0C + 0x30));
+                *(void**)(self + 0x230 + player * 4) = SpawnParticleEffect(*(u32*)(self + 4), marker + SHARED_STATE_OFFSET(0x1c4), sGbaOutMarkerEffectIds[player], 1, 1, 0, 0, 1, *(f32*)(gMenuSettings + 0x30));
                 *(u32*)((u8*)*(void**)(self + 0x230 + player * 4) + 0xf4) |= 0x40; // JPABaseEmitter::mFlags
             } else {
                 UpdateEmitterPosition(*(void**)(self + 0x230 + player * 4), marker + SHARED_STATE_OFFSET(0x1c4), 1, 1, 1);
             }
             effectPos = *(JGeometry::TVec3f*)(marker + SHARED_STATE_OFFSET(0x1c4));
-            fn_8043E7CC(lbl_8053AED0, effectPos);
+            fn_8043E7CC(gHud, effectPos);
         } else if (*(void**)(self + 0x230 + player * 4)) {
             void* emitterMgr = *(void**)((u8*)GetParticleSystem() + 0xc);
             forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(emitterMgr, *(void**)(self + 0x230 + player * 4));

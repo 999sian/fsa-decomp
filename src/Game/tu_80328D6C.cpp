@@ -29,17 +29,17 @@ extern "C" Actor* fn_80328D6C(Actor* param_1, s16 param_2)
     return param_1;
 }
 
-extern "C" void fn_802F86CC(void*, void*, void*, s32, f32, f32, s32);
+extern "C" void Map_DrawSpriteFrame(void*, void*, void*, s32, f32, f32, s32);
 extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
-extern "C" u8* lbl_8053AAF8;
-extern "C" u8* lbl_8053AB10;
+extern "C" u8* gGameContext;
+extern "C" u8* gGraphicsMgr;
 extern "C" const f32 lbl_80541CE0;
 extern "C" const char lbl_80471918[];
 extern "C" void fn_80328DCC(u8* this_) {
     if (*(s32*)(this_ + 4) < 8) {
-        SobResMgr* mgr = *(SobResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE);
+        SobResMgr* mgr = *(SobResMgr**)(gGameContext + GAME_UI_ARCHIVE);
         void* res = mgr->vf18('SOB ', lbl_80471918);
-        fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xC, res, 0x17A, lbl_80541CE0, lbl_80541CE0, 0);
+        Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), this_ + 0xC, res, 0x17A, lbl_80541CE0, lbl_80541CE0, 0);
     }
     Actor_SyncSpriteToGba(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xC, 0x17A, 0, 2, -1, 0, 0, 0);
 }
@@ -52,7 +52,7 @@ extern "C" const f32 lbl_80541CF4;
 extern "C" const f32 lbl_80541CF8;
 extern "C" const f32 lbl_80541CFC;
 extern "C" const f32 lbl_80541D00;
-extern "C" u8 fn_801F2618(Actor* a, f32* out, u32 c);
+extern "C" u8 Actor_ResolveTerrainCollision(Actor* a, f32* out, u32 c);
 extern "C" u8 Player_IsEnabled(s32 idx);
 extern "C" u8 Player_IsBeingCarried(s32 idx);
 extern "C" void* GetPlayerPosition(s32 idx);
@@ -89,7 +89,7 @@ extern "C" void CrushBlock_Update(Actor* this_) {
     self[0x23A] = 0;
     self[0x23B] = 0;
     JMathInlineVEC::PSVECAdd(pos, vel, pos);
-    landed = fn_801F2618(this_, 0, 0);
+    landed = Actor_ResolveTerrainCollision(this_, 0, 0);
     for (i=0;i<4;i++) {
         if (Player_IsEnabled(i) && !Player_IsBeingCarried(i)) {
             if (((f32*)GetPlayerPosition(i))[1] > pos->y &&

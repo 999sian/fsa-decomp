@@ -284,64 +284,61 @@ static BOOL CheckCancel(u32 resume)
 	return FALSE;
 }
 
-/**
- * @note Address: 0x800DD0D4
- * @note Size: 0x294
- */
+// Choose retry, cover handling or fatal recovery from the drive error response.
 static void cbForStateGettingError(u32 intType)
 {
 	u32 error;
-	u32 status;
+	u32 driveStatus;
 	u32 errorCategory;
-	u32 resume;
+	u32 resumePoint;
 
-	if (intType == 16) {
-		if (!DEFER_FATAL_STATE) executing->state = -1;
+	if (intType == DVD_INT_TIMEOUT) {
+		if (!DEFER_FATAL_STATE) executing->state = DVD_STATE_FATAL_ERROR;
 		stateTimeout();
 		return;
 	}
 
-	if (intType & 2) {
-		if (!DEFER_FATAL_STATE) executing->state = -1;
-		stateError(0x1234567);
+	if (intType & DVD_INT_DEVICE_ERROR) {
+		if (!DEFER_FATAL_STATE) executing->state = DVD_STATE_FATAL_ERROR;
+		stateError(DVD_ERROR_INTERNAL);
 		return;
 	}
 
 	error  = __DIRegs[DI_MM_BUF];
-	status = error & 0xff000000;
+	driveStatus = error & 0xff000000;
 
 	errorCategory = CategorizeError(error);
 
-	if (errorCategory == 1) {
-		if (!DEFER_FATAL_STATE) executing->state = -1;
+	if (errorCategory == DVD_ERROR_CATEGORY_FATAL) {
+		if (!DEFER_FATAL_STATE) executing->state = DVD_STATE_FATAL_ERROR;
 		stateError(error);
 		return;
 	}
 
-	if ((errorCategory == 2) || (errorCategory == 3)) {
-		resume = 0;
+	if ((errorCategory == DVD_ERROR_CATEGORY_STOP_MOTOR) || (errorCategory == DVD_ERROR_CATEGORY_RETRY_COMMAND)) {
+		resumePoint = DVD_RESUME_NONE;
 	} else {
-		if (status == 0x01000000)
-			resume = 4;
-		else if (status == 0x02000000)
-			resume = 6;
-		else if (status == 0x03000000)
-			resume = 3;
+		if (driveStatus == DVD_DRIVE_COVER_OPEN)
+			resumePoint = DVD_RESUME_COVER_OPEN;
+		else if (driveStatus == DVD_DRIVE_COVER_CLOSED)
+			resumePoint = DVD_RESUME_COVER_CLOSED;
+		else if (driveStatus == DVD_DRIVE_NO_DISK)
+			resumePoint = DVD_RESUME_NO_DISK;
 		else
-			resume = 5;
+			resumePoint = DVD_RESUME_FATAL;
 	}
 
-	if (CheckCancel(resume))
+	if (CheckCancel(resumePoint))
 		return;
 
-	if (errorCategory == 2) {
+	if (errorCategory == DVD_ERROR_CATEGORY_STOP_MOTOR) {
 		__DVDStoreErrorCode(error);
 		stateGoToRetry();
 		return;
 	}
 
-	if (errorCategory == 3) {
-		if ((error & 0x00ffffff) == 0x00031100) {
+	if (errorCategory == DVD_ERROR_CATEGORY_RETRY_COMMAND) {
+		if ((error & 0x00ffffff) == DVD_ERROR_UNRECOVERED_READ) {
 			DVDLowSeek(executing->offset, cbForUnrecoveredError);
 		} else {
 			LastState(executing);
@@ -349,21 +346,21 @@ static void cbForStateGettingError(u32 intType)
 		return;
 	}
 
-	if (status == 0x01000000) {
-		executing->state = 5;
+	if (driveStatus == DVD_DRIVE_COVER_OPEN) {
+		executing->state = DVD_STATE_COVER_OPEN;
 		stateMotorStopped();
 		return;
-	} else if (status == 0x02000000) {
-		executing->state = 3;
+	} else if (driveStatus == DVD_DRIVE_COVER_CLOSED) {
+		executing->state = DVD_STATE_COVER_CLOSED;
 		stateCoverClosed();
 		return;
-	} else if (status == 0x03000000) {
-		executing->state = 4;
+	} else if (driveStatus == DVD_DRIVE_NO_DISK) {
+		executing->state = DVD_STATE_NO_DISK;
 		stateMotorStopped();
 		return;
 	} else {
-		if (!DEFER_FATAL_STATE) executing->state = -1;
-		stateError(0x1234567);
+		if (!DEFER_FATAL_STATE) executing->state = DVD_STATE_FATAL_ERROR;
+		stateError(DVD_ERROR_INTERNAL);
 		return;
 	}
 }
@@ -1357,26 +1354,30 @@ void DVDResume()
 }
 
 /**
+ * Cancels a DVD command. A command still in the waiting queue, or one stopped by a drive error the
+ * user has to fix, is cancelled at once; one in progress is only marked, and `callback` runs when the
+ * drive is done with it. Returns FALSE if a cancel is already under way or the drive state is changing.
+ *
  * @note Address: 0x800DEEBC
  * @note Size: 0x27C
  */
 BOOL DVDCancelAsync(DVDCommandBlock* block, DVDCBCallback callback)
 {
 	BOOL enabled;
-	DVDLowCallback old;
-	u32 tmp; // dumb ass compiler
+	DVDLowCallback clearedCallback;
+	u32 unused; // needed to match the stack frame
 
 	enabled = OSDisableInterrupts();
 
 	switch (block->state) {
-	case -1:
-	case 0:
-	case 10:
+	case DVD_STATE_FATAL_ERROR:
+	case DVD_STATE_END:
+	case DVD_STATE_CANCELED:
 		if (callback)
-			(*callback)(0, block);
+			(*callback)(DVD_RESULT_GOOD, block);
 		break;
 
-	case 1:
+	case DVD_STATE_BUSY:
 		if (Canceling) {
 			OSRestoreInterrupts(enabled);
 			return FALSE;
@@ -1384,28 +1385,28 @@ BOOL DVDCancelAsync(DVDCommandBlock* block, DVDCBCallback callback)
 
 		Canceling      = TRUE;
 		CancelCallback = callback;
-		if (block->command == 4 || block->command == 1) {
+		if (block->command == DVD_COMMAND_BSREAD || block->command == DVD_COMMAND_READ) {
 			DVDLowBreak();
 		}
 		break;
 
-	case 2:
+	case DVD_STATE_WAITING:
 		__DVDDequeueWaitingQueue(block);
-		block->state = 10;
+		block->state = DVD_STATE_CANCELED;
 		if (block->callback)
-			(block->callback)(-3, block);
+			(block->callback)(DVD_RESULT_CANCELED, block);
 		if (callback)
-			(*callback)(0, block);
+			(*callback)(DVD_RESULT_GOOD, block);
 		break;
 
-	case 3:
+	case DVD_STATE_COVER_CLOSED:
 		switch (block->command) {
-		case 5:
-		case 4:
-		case 13:
-		case 15:
+		case DVD_COMMAND_READID:
+		case DVD_COMMAND_BSREAD:
+		case DVD_COMMAND_AUDIO_BUFFER_CONFIG:
+		case DVD_COMMAND_BS_CHANGE_DISK:
 			if (callback)
-				(*callback)(0, block);
+				(*callback)(DVD_RESULT_GOOD, block);
 			break;
 
 		default:
@@ -1419,35 +1420,36 @@ BOOL DVDCancelAsync(DVDCommandBlock* block, DVDCBCallback callback)
 		}
 		break;
 
-	case 4:
-	case 5:
-	case 6:
-	case 7:
-	case 11:
-		old = DVDLowClearCallback();
-		if (old != cbForStateMotorStopped) {
+	case DVD_STATE_NO_DISK:
+	case DVD_STATE_COVER_OPEN:
+	case DVD_STATE_WRONG_DISK:
+	case DVD_STATE_MOTOR_STOPPED:
+	case DVD_STATE_RETRY:
+		clearedCallback = DVDLowClearCallback();
+		if (clearedCallback != cbForStateMotorStopped) {
 			OSRestoreInterrupts(enabled);
 			return FALSE;
 		}
 
-		if (block->state == 4)
-			ResumeFromHere = 3;
-		if (block->state == 5)
-			ResumeFromHere = 4;
-		if (block->state == 6)
-			ResumeFromHere = 1;
-		if (block->state == 11)
-			ResumeFromHere = 2;
-		if (block->state == 7)
-			ResumeFromHere = 7;
+		// The next command starts by dealing with the condition this one was stopped by.
+		if (block->state == DVD_STATE_NO_DISK)
+			ResumeFromHere = DVD_RESUME_NO_DISK;
+		if (block->state == DVD_STATE_COVER_OPEN)
+			ResumeFromHere = DVD_RESUME_COVER_OPEN;
+		if (block->state == DVD_STATE_WRONG_DISK)
+			ResumeFromHere = DVD_RESUME_WRONG_DISK;
+		if (block->state == DVD_STATE_RETRY)
+			ResumeFromHere = DVD_RESUME_RETRY;
+		if (block->state == DVD_STATE_MOTOR_STOPPED)
+			ResumeFromHere = DVD_RESUME_MOTOR_STOPPED;
 
 		executing    = &DummyCommandBlock;
-		block->state = 10;
+		block->state = DVD_STATE_CANCELED;
 		if (block->callback) {
-			(block->callback)(-3, block);
+			(block->callback)(DVD_RESULT_CANCELED, block);
 		}
 		if (callback) {
-			(callback)(0, block);
+			(callback)(DVD_RESULT_GOOD, block);
 		}
 		stateReady();
 		break;

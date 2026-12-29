@@ -29,7 +29,7 @@ struct Gen3Actor {
     /* 0x244 */ s32 mSuppressBgm;    // Unpacked from (spawnParam >> 24) & 1
     /* 0x248 */ s32 mRemainingCount;
     /* 0x24C */ s32 mTimer;
-    /* 0x250 */ u32 mTargetFourCC;   // Looked up from lbl_8046F398[mTypeIndex]
+    /* 0x250 */ u32 mTargetFourCC;   // Looked up from gGen3SpawnTypes[mTypeIndex]
 };
 
 extern "C" void* fn_802EC1D4(Gen3Actor* this_, short how) {
@@ -47,97 +47,122 @@ extern "C" {
 void Gen3_EmptyHook(void) {}
 }
 
-extern const u32 lbl_8046F450[];
+extern const u32 gGen3SpawnParams[];
 extern const f32 lbl_805413F0;
 extern char* gSoundMgr;
-extern char* lbl_8053AAF8;
+extern char* gGameContext;
 extern "C" void* GetActorPool();
 extern "C" s32 ActorPool_FindNextOfType(void* reg, u32 fourCC, s32 prev);
 extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr, u32 param, s32 p6, s32 p7);
 extern "C" void SpawnParticleEffect(f32 scale, u32 owner, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void Sound_StartBgm(void* obj, u32 id, s32 a, s32 b);
-extern "C" void fn_801F35AC(void* this_);
+extern "C" void Actor_Deactivate(void* this_);
 
-// GEN3 update (vtable slot 3)
-extern "C" void fn_802EC238(Gen3Actor* p) {
-    s32 i;
-    s32 id;
-    switch (p->mState) {
-    case 0:
-        if (((Gen3VT*)p)->check()) {
-            p->mState = 1;
-            p->mTimer = 1;
+// Updates the 'GEN3' spawner state machine: waits for its room switch, plays a smoke effect
+// (skipping the wave if 30 instances of the target actor already exist in repeat mode), spawns the
+// target actor and starts battle BGM in adventure mode unless suppressed, then deactivates or waits
+// for the switch to clear.
+extern "C" void Gen3_Update(Gen3Actor* spawner) {
+    enum Gen3State {
+        STATE_WAIT_SWITCH = 0,
+        STATE_PRE_SPAWN = 1,
+        STATE_SPAWN = 2,
+        STATE_WAIT_RESET = 4
+    };
+    enum Gen3RepeatMode {
+        REPEAT_ONCE = 0,
+        REPEAT_ON_TRIGGER = 1
+    };
+    enum {
+        MAX_ACTIVE_INSTANCES = 30,
+        GBA_ROOM_START = 8,
+        GBA_SMOKE_ACTOR_ID = 'KMRI',
+        GBA_SMOKE_PARAM = 3,
+        TV_SMOKE_EFFECT_ID = 0x35C,
+        PRE_SPAWN_DELAY = 2,
+        BGM_BATTLE = 0x1000021,
+        GAME_CTX_ADVENTURE_MODE = 0x7F
+    };
+
+    s32 countOrParam;
+    s32 actorHandle;
+    switch (spawner->mState) {
+    case STATE_WAIT_SWITCH:
+        if (((Gen3VT*)spawner)->check()) {
+            spawner->mState = STATE_PRE_SPAWN;
+            spawner->mTimer = 1;
         }
         break;
-    case 1:
-        p->mTimer = p->mTimer - 1;
-        if (p->mTimer == 0) {
-            i = 0;
-            if (p->mRepeatMode == 1) {
-                id = -1;
-                for (; i < 30; i++) {
-                    s32 r = ActorPool_FindNextOfType(GetActorPool(), p->mTargetFourCC, id);
-                    id = r;
-                    if (r < 0) {
-                        goto spawn;
+    case STATE_PRE_SPAWN:
+        spawner->mTimer = spawner->mTimer - 1;
+        if (spawner->mTimer == 0) {
+            countOrParam = 0;
+            if (spawner->mRepeatMode == REPEAT_ON_TRIGGER) {
+                actorHandle = -1;
+                for (; countOrParam < MAX_ACTIVE_INSTANCES; countOrParam++) {
+                    s32 nextHandle = ActorPool_FindNextOfType(GetActorPool(), spawner->mTargetFourCC, actorHandle);
+                    actorHandle = nextHandle;
+                    if (nextHandle < 0) {
+                        goto spawn_smoke;
                     }
                 }
-                p->mRemainingCount = p->mTotalCount;
-                p->mState = 4;
+                spawner->mRemainingCount = spawner->mTotalCount;
+                spawner->mState = STATE_WAIT_RESET;
                 break;
             }
-        spawn:
-            i = p->mRoomId;
-            if (i >= 8) {
-                Actor_CreateByID(GetActorPool(), 'KMRI', i, p->mPos, 3, -1, -1);
+        spawn_smoke:
+            countOrParam = spawner->mRoomId;
+            if (countOrParam >= GBA_ROOM_START) {
+                Actor_CreateByID(GetActorPool(), GBA_SMOKE_ACTOR_ID, countOrParam, spawner->mPos, GBA_SMOKE_PARAM, -1, -1);
             } else {
-                SpawnParticleEffect(lbl_805413F0, i, p->mPos, 0x35c, 1, 1, 0, 0, 1);
+                SpawnParticleEffect(lbl_805413F0, countOrParam, spawner->mPos, TV_SMOKE_EFFECT_ID, 1, 1, 0, 0, 1);
             }
         }
-        p->mState = 2;
-        p->mTimer = 2;
+        spawner->mState = STATE_SPAWN;
+        spawner->mTimer = PRE_SPAWN_DELAY;
         break;
-    case 2:
-        p->mTimer = p->mTimer - 1;
-        if (p->mTimer == 0) {
-            i = lbl_8046F450[p->mTypeIndex];
-            Actor_CreateByID(GetActorPool(), p->mTargetFourCC, p->mRoomId, p->mPos, i, -1, -1);
-            if (*(u32*)(gSoundMgr + SOUND_CURRENT_BGM) != 0x1000021 && *(u8*)(lbl_8053AAF8 + 0x7f) == 1 &&
-                p->mSuppressBgm == 0) {
-                Sound_StartBgm(gSoundMgr, 0x1000021, 1, 0);
+    case STATE_SPAWN:
+        spawner->mTimer = spawner->mTimer - 1;
+        if (spawner->mTimer == 0) {
+            countOrParam = gGen3SpawnParams[spawner->mTypeIndex];
+            Actor_CreateByID(GetActorPool(), spawner->mTargetFourCC, spawner->mRoomId, spawner->mPos, countOrParam, -1, -1);
+            if (*(u32*)(gSoundMgr + SOUND_CURRENT_BGM) != BGM_BATTLE &&
+                *(u8*)(gGameContext + GAME_CTX_ADVENTURE_MODE) == 1 &&
+                spawner->mSuppressBgm == 0) {
+                Sound_StartBgm(gSoundMgr, BGM_BATTLE, 1, 0);
             }
-            p->mTimer = p->mSpawnInterval;
-            p->mRemainingCount = p->mRemainingCount - 1;
-            if (p->mRemainingCount == 0) {
-                s32 mode = p->mRepeatMode;
-                if (mode == 0) {
-                    fn_801F35AC(p);
-                } else if (mode == 1) {
-                    p->mRemainingCount = p->mTotalCount;
-                    p->mState = 4;
+            spawner->mTimer = spawner->mSpawnInterval;
+            spawner->mRemainingCount = spawner->mRemainingCount - 1;
+            if (spawner->mRemainingCount == 0) {
+                s32 repeatMode = spawner->mRepeatMode;
+                if (repeatMode == REPEAT_ONCE) {
+                    Actor_Deactivate(spawner);
+                } else if (repeatMode == REPEAT_ON_TRIGGER) {
+                    spawner->mRemainingCount = spawner->mTotalCount;
+                    spawner->mState = STATE_WAIT_RESET;
                 }
             } else {
-                p->mState = 1;
+                spawner->mState = STATE_PRE_SPAWN;
             }
         }
         break;
-    case 4:
-        if (!((Gen3VT*)p)->check()) {
-            p->mState = 0;
+    case STATE_WAIT_RESET:
+        if (!((Gen3VT*)spawner)->check()) {
+            spawner->mState = STATE_WAIT_SWITCH;
         }
         break;
     }
 }
 
 extern "C" {
-extern u32 lbl_8046F398[0x2e];
+extern u32 gGen3SpawnTypes[0x2e];
 
 // GEN3 init (vtable slot 1)
 void Gen3_SetParams(Gen3Actor* p) {
     u32 typeIdx = p->mSpawnParam & 0x7f;
     p->mTypeIndex = typeIdx;
     u32 idx = p->mTypeIndex;
-    p->mTargetFourCC = lbl_8046F398[idx];
+    p->mTargetFourCC = gGen3SpawnTypes[idx];
     p->mSpawnInterval = (p->mSpawnParam >> 7) & 0x1ff;
     p->mTotalCount = (p->mSpawnParam >> 16) & 0xf;
     p->mRepeatMode = (p->mSpawnParam >> 20) & 0xf;

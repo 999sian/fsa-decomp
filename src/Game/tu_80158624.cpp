@@ -15,11 +15,11 @@ static inline void GXTexCoord2f32(f32 s, f32 t) {
     *(volatile f32*)0xCC008000 = t;
 }
 
-extern "C" char* lbl_8053AAF8;
+extern "C" char* gGameContext;
 extern "C" void* GetAreaManager(void);
 extern "C" u8 fn_802DCD0C(void* room);
 
-extern "C" char* lbl_8053AB10;
+extern "C" char* gGraphicsMgr;
 extern "C" void fn_8013B438(char* p);
 extern "C" const f32 lbl_8053D430;
 extern "C" const f32 lbl_8053D434;
@@ -73,7 +73,7 @@ extern "C" void fn_80158624(LightRenderer* renderer, const f32* apex, f32 radius
     if (renderer->mAmbientAlpha < 0xff) {
         u32 tevColor;
 
-        fn_8013B438(lbl_8053AB10);
+        fn_8013B438(gGraphicsMgr);
         GXClearVtxDesc();
         GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
         GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
@@ -172,7 +172,7 @@ extern "C" void fn_80158B3C(char* p) {
 }
 
 
-extern "C" char* lbl_8053AB10;
+extern "C" char* gGraphicsMgr;
 extern "C" void fn_8013B438(char* p);
 extern "C" void load__10JUTTextureF11_GXTexMapID(char* self, s32 id);
 extern "C" void GXClearVtxDesc(void);
@@ -211,7 +211,7 @@ extern "C" void LightRenderer_DrawShadow(LightRenderer* renderer, s32 room, f32 
             return;
         }
     }
-    fn_8013B438(lbl_8053AB10);
+    fn_8013B438(gGraphicsMgr);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
@@ -328,7 +328,7 @@ extern "C" void fn_80158E88(void) {
 
 extern "C" u8* sManager__8JUTVideo;
 extern "C" u32 lbl_80543F28;
-extern "C" void fn_8013B460(void* this_);
+extern "C" void Graphics_SetViewportOrthoPort(void* this_);
 #pragma push
 #pragma opt_propagation off
 // Draws the full-screen lighting overlay: writes the ambient alpha into the framebuffer's alpha,
@@ -343,7 +343,7 @@ extern "C" void LightRenderer_DrawOverlay(LightRenderer* renderer) {
     }
     width = (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 0x4) + 0x4);
     height = (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 0x4) + 0x6);
-    fn_8013B460(lbl_8053AB10);
+    Graphics_SetViewportOrthoPort(gGraphicsMgr);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
@@ -418,7 +418,7 @@ extern "C" void LightRenderer_DrawOverlay(LightRenderer* renderer) {
 extern "C" void fn_80159330(char* p) {
     struct Local {
         static inline bool isMode(s32 m) {
-            return *(s32*)(lbl_8053AAF8 + 0x4c) == m;
+            return *(s32*)(gGameContext + 0x4c) == m;
         }
         static inline u8 isEnd() {
             u8 r = isMode(0xc);
@@ -430,8 +430,8 @@ extern "C" void fn_80159330(char* p) {
     if (end) {
         return;
     }
-    s32 kind = *(s32*)(lbl_8053AAF8 + 0x4c);
-    if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
+    s32 kind = *(s32*)(gGameContext + 0x4c);
+    if (*(u8*)(gGameContext + 0x7f) != 0) {
         u8 selected = 0;
         if (kind == 7) goto set;
         if (kind == 8) goto set;
@@ -464,7 +464,7 @@ extern "C" void fn_80159330(char* p) {
             goto fin;
         }
     }
-    if (*(u8*)(lbl_8053AAF8 + 0x94) == 0 && *(u8*)(lbl_8053AAF8 + 0x96) == 0) {
+    if (*(u8*)(gGameContext + 0x94) == 0 && *(u8*)(gGameContext + 0x96) == 0) {
         *(u8*)(p + 0xd) = 0;
     }
 fin:
@@ -483,7 +483,7 @@ extern "C" void fn_8015945C(char* p) {
 
 extern "C" char lbl_804A0160[];
 extern "C" char lbl_80465E28[];
-extern "C" char* lbl_8053AAF8;
+extern "C" char* gGameContext;
 extern "C" void __dt__10JUTTextureFv(char* p, s32 flag);
 extern "C" void __dl__FPv(void* p);
 extern "C" void* __nw__FUlP7JKRHeapi(u32 size, void* heap, s32 align);
@@ -515,7 +515,7 @@ extern "C" char* fn_801594E8(char* p, void* heap) {
     *(s32*)(p + 0x4) = -1;
     tex = (char*)__nw__FUlP7JKRHeapi(0x40, heap, 0);
     if (tex != 0) {
-        sub = *(VObj**)(lbl_8053AAF8 + GAME_UI_ARCHIVE);
+        sub = *(VObj**)(gGameContext + GAME_UI_ARCHIVE);
         uVar2 = sub->v04(0x3f3f3f3f, lbl_80465E28);
         *(s32*)(tex + 0x28) = 0;
         storeTIMG__10JUTTextureFPC7ResTIMGUc(tex, uVar2, 0);

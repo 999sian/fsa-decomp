@@ -21,19 +21,19 @@ extern "C" f32 lbl_80541A44;
 extern "C" f32 lbl_80541A48;
 extern "C" f32 lbl_80541A4C;
 extern "C" f32 lbl_80541A50;
-extern "C" void* lbl_8053AAF8;
+extern "C" void* gGameContext;
 extern "C" s32 SpawnParticleEffect(void* p, void* q, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
 extern "C" void Actor_PlaySound(Actor* p, s32 a, s32 b);
 extern "C" s32 getMapCellType(s32 a);
 extern "C" char lbl_80471718[];
 extern "C" char lbl_8047172C[];
-extern "C" char* lbl_8053AB10;
+extern "C" char* gGraphicsMgr;
 extern "C" double sin(double);
 extern "C" double cos(double);
 extern "C" void PSMTXIdentity(f32 m[3][4]);
 extern "C" void Actor_DrawSprite(void* actor, const char* file, s32 idx, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void Actor_DrawShadow(s32 idx, void* pos, DrawRec* rec, u32 mask, const char* name, s32 id, s32 p7);
-extern "C" void fn_802F86CC(void* mgr, void* pos, void* res, s32 id, f32 sx, f32 sy, DrawRec* prm);
+extern "C" void Map_DrawSpriteFrame(void* mgr, void* pos, void* res, s32 id, f32 sx, f32 sy, DrawRec* prm);
 extern "C" void Actor_SyncSpriteToGba(void* a, s32 room, void* pos, s32 id, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a10);
 struct FsaResourceManager {
     virtual void v00();
@@ -88,9 +88,9 @@ extern "C" void fn_8031E144(Actor* actor) {
         tu31ERotMtx(shrinkMatrix, lbl_80541A20, shrinkYaw, lbl_80541A20, shrinkScale);
         draw.w18 = shrinkMatrix;
         if ((s32)actor->mRoom < 8) {
-            void* resourceManager = *(void**)((char*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
+            void* resourceManager = *(void**)((char*)gGameContext + GAME_UI_ARCHIVE);
             void* spriteResource = ((FsaResourceManager*)resourceManager)->getResource('SOB ', spriteFile);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &actor->mPos, spriteResource, spriteFrame, lbl_80541A24, lbl_80541A24, &draw);
+            Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), &actor->mPos, spriteResource, spriteFrame, lbl_80541A24, lbl_80541A24, &draw);
         }
         return;
     }
@@ -124,7 +124,7 @@ extern "C" const f32 lbl_80541A2C;
 extern "C" const f32 lbl_80541A30;
 extern "C" const f32 lbl_80541A34;
 extern "C" char lbl_80471708[];
-extern "C" void fn_80239914(void* box, s32 room, void* handle);
+extern "C" void Players_RegisterArea(void* box, s32 room, void* handle);
 extern "C" void fn_8020D8C0(void* a, void* box, s32 room, void* handle);
 extern "C" void* fn_8020D58C();
 extern "C" s32 fn_8023AB94(void* box, s32 room, void* pos);
@@ -134,7 +134,7 @@ extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5,
 extern "C" s32 Actor_Spawn(void* mgr, u32 tag, u32 id, f32* pos, s32 n);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" void* GetAreaManager();
-extern "C" void fn_802D8050(void* mgr, u32 kind, u32 a, u32 b);
+extern "C" void setRoomSwitch(void* mgr, u32 kind, u32 a, u32 b);
 extern "C" void fn_8031E640(Actor* actor) {
     // Handle terrain sprite hits, timed rupee drops, shrink effects, and animation.
     char* actorBytes = (char*)actor;
@@ -146,7 +146,7 @@ extern "C" void fn_8031E640(Actor* actor) {
     worldBounds.addPos(probePosition);
     switch (sprite->mState) {
     case TERRAIN_SPRITE_IDLE: {
-        fn_80239914(&worldBounds, *(s32*)(actorBytes + 4), *(void**)(actorBytes + 0x198));
+        Players_RegisterArea(&worldBounds, *(s32*)(actorBytes + 4), *(void**)(actorBytes + 0x198));
         void* actorHandle = *(void**)(actorBytes + 0x198);
         s32 room = *(s32*)(actorBytes + 4);
         u8* hitRectManager = (u8*)fn_8020D58C();
@@ -166,7 +166,7 @@ extern "C" void fn_8031E640(Actor* actor) {
         break;
     }
     case TERRAIN_SPRITE_BREAK_DELAY: {
-        fn_80239914(&worldBounds, *(s32*)(actorBytes + 4), *(void**)(actorBytes + 0x198));
+        Players_RegisterArea(&worldBounds, *(s32*)(actorBytes + 4), *(void**)(actorBytes + 0x198));
         sprite->mBreakTimer = sprite->mBreakTimer - 1;
         if (sprite->mBreakTimer <= 0) {
             s32 spawnVariant = sprite->mSpawnVariant;
@@ -179,7 +179,7 @@ extern "C" void fn_8031E640(Actor* actor) {
             s32 rupeeHandle = Actor_Spawn(GetActorPool(), 'RUPY', *(u32*)(actorBytes + 4), (f32*)(actorBytes + 0xc), rupeeVariant);
             s32 breakFlag = sprite->mBreakFlag;
             if (breakFlag > 0) {
-                fn_802D8050(GetAreaManager(), breakFlag, 1, 0xff);
+                setRoomSwitch(GetAreaManager(), breakFlag, 1, 0xff);
             }
             if (rupeeHandle >= 0) {
                 Actor* rupee = (Actor*)ActorPool_GetByHandle(GetActorPool(), rupeeHandle);
@@ -215,7 +215,7 @@ extern "C" void fn_8031E640(Actor* actor) {
             sprite->mFrameOffset = sprite->mFrameOffset + 1;
             sprite->mFrameOffset = sprite->mFrameOffset & 3;
             if (sprite->mFrameOffset == 0) {
-                u32* seed = (u32*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
+                u32* seed = (u32*)((u8*)gGameContext + GAME_RNG_SEED);
                 *seed = *seed * 0x19660du + 0x3c6ef35fu;
                 u32 bits = (*seed >> 9) | 0x3f800000u;
                 sprite->mFrameTimer = (s32)(lbl_80541A38 * (*(f32*)&bits - lbl_80541A24)) + 0x3c;
@@ -262,7 +262,7 @@ extern "C" void fn_8031EB28(Actor* p) {
     *(f32*)(c + 0x23c) = lbl_80541A20;
     *(u32*)(c + 0x25c) = 0;
 
-    u32* seed = (u32*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
+    u32* seed = (u32*)((u8*)gGameContext + GAME_RNG_SEED);
     *seed = *seed * 0x19660du + 0x3c6ef35fu;
     u32 bits = (*seed >> 9) | 0x3f800000u;
     *(s32*)(c + 0x24c) = (s32)(lbl_80541A38 * (*(f32*)&bits - one)) + 0x3c;
@@ -292,7 +292,7 @@ extern "C" void fn_8031EB28(Actor* p) {
         y = lbl_80541A50;
         ((JGeometry::TBox2<f32>*)(c + 0x80))->set(a, a, b, b);
         ((JGeometry::TBox2<f32>*)(c + 0x60))->set(x, x, y, y);
-        if (((u8*)lbl_8053AAF8)[0x7f] == 0) {
+        if (((u8*)gGameContext)[0x7f] == 0) {
             p->detach();
         }
     }

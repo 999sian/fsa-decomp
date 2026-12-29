@@ -50,17 +50,17 @@ extern "C" void* Hrmn_InitSlotStateType0xc(void*);
 extern "C" void* Game_CountActivePlayers(void* game);
 extern "C" void* Hrmn_InitSlotStateType3(void* obj);
 extern s32 lbl_8046A590[];
-extern void* lbl_8053AED0;
+extern void* gHud;
 extern u8 gSaveSlots[];
 
-extern u8* lbl_8053AAF8;
+extern u8* gGameContext;
 
 extern "C" u8 IsPlayerLinked(s32 idx);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 idx);
 extern "C" u16 fn_8023CBC0(s32 v);
 extern "C" u8 isSamePlayerGroup(s32 idx, s32 other);
 extern "C" void* GetPlayerPosition(s32 idx);
-extern "C" void fn_80230498(s32 idx, void* vec, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void SetPlayerPoseAtPosition(s32 idx, void* vec, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" u8 fn_802308E0(s32 idx);
 extern "C" void fn_8021BFA8(void* p);
 
@@ -87,9 +87,9 @@ static inline void Hrmn_stepLineUp(HrmnLineUp* lineUp, s32 player, s32 place) {
         if (isSamePlayerGroup(i, player)) {
             JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)GetPlayerPosition(player));
             if (place < 0) {
-                fn_80230498(i, &pos, currentFrame, 0xff, -0x80, -0x80, 1);
+                SetPlayerPoseAtPosition(i, &pos, currentFrame, 0xff, -0x80, -0x80, 1);
             } else if (lineUp->mFramesLeft == HRMN_LINE_UP_FRAMES) {
-                fn_80230498(i, &pos, currentFrame, 0xff, -0x80, -0x80, 1);
+                SetPlayerPoseAtPosition(i, &pos, currentFrame, 0xff, -0x80, -0x80, 1);
             } else {
                 u8* room = (u8*)GetAreaManager();
                 f32 targetY = *(f32*)(room + 0xd0) + rowY;
@@ -98,7 +98,7 @@ static inline void Hrmn_stepLineUp(HrmnLineUp* lineUp, s32 player, s32 place) {
                 Hrmn_approachTo(pos.x, targetX, framesLeft);
                 Hrmn_approachTo(pos.y, targetY, framesLeft);
                 Hrmn_approachTo(pos.z, 0.0f, framesLeft);
-                fn_80230498(i, &pos, *(s32*)&lineUp->mPose.value + HRMN_LINE_UP_POSE, 0xff, -0x80, -0x80, 1);
+                SetPlayerPoseAtPosition(i, &pos, *(s32*)&lineUp->mPose.value + HRMN_LINE_UP_POSE, 0xff, -0x80, -0x80, 1);
             }
         }
     }
@@ -205,7 +205,7 @@ extern "C" void fn_80215B6C(HrmnTable* t, int idx) {
     if (id >= 0 && id < 4) {
         s32 v = lbl_8046A590[id];
         if (v > 0) {
-            fn_8043D874(lbl_8053AED0, t->mEntry[idx].mA, v, 0);
+            fn_8043D874(gHud, t->mEntry[idx].mA, v, 0);
         }
     }
 }
@@ -288,7 +288,7 @@ extern "C" void fn_80215ECC(const HrmnTable* t) {
 }
 
 extern "C" void fn_80215F30(HrmnTable* t) {
-    s32 mode = *(s32*)(lbl_8053AAF8 + 0x4c);
+    s32 mode = *(s32*)(gGameContext + 0x4c);
     if (mode != 9 && mode != 0xb) {
         t->mA0 = RandomInt(10);
     }
@@ -336,7 +336,7 @@ extern "C" void fn_802160F4(HrmnTable* t) {
     t->mA0 = 0;
 }
 
-HrmnTable::HrmnTable() : mCount((s32)Game_CountActivePlayers(lbl_8053AAF8)) {
+HrmnTable::HrmnTable() : mCount((s32)Game_CountActivePlayers(gGameContext)) {
     reset();
 }
 

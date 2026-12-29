@@ -146,7 +146,8 @@ void J2DTextBoxEx::drawSelf(f32 x, f32 y, Mtx* mtx)
 
 void J2DTextBoxEx::draw(f32 x, f32 y)
 {
-    Mtx newMtx;
+    // Draw the string at the requested origin and reset the TEV stages and position matrix.
+    Mtx identity;
 
     if (isVisible()) {
         JUTFont* font = nullptr;
@@ -193,15 +194,16 @@ void J2DTextBoxEx::draw(f32 x, f32 y)
                 GXSetTevDirect((GXTevStageID)i);
             }
 
-            PSMTXIdentity(newMtx);
-            GXLoadPosMtxImm(newMtx, GX_PNMTX0);
+            PSMTXIdentity(identity);
+            GXLoadPosMtxImm(identity, GX_PNMTX0);
         }
     }
 }
 
-void J2DTextBoxEx::draw(f32 x, f32 y, f32 p3, J2DTextBoxHBinding hb)
+void J2DTextBoxEx::draw(f32 x, f32 y, f32 width, J2DTextBoxHBinding horizontalBinding)
 {
-    Mtx newMtx;
+    // Draw wrapped text within the supplied width, then reset the TEV stages and position matrix.
+    Mtx identity;
 
     if (isVisible()) {
         JUTFont* font = nullptr;
@@ -235,7 +237,7 @@ void J2DTextBoxEx::draw(f32 x, f32 y, f32 p3, J2DTextBoxHBinding hb)
                     alpha = mColorAlpha;
                 }
 
-                print.printReturn(mStringPtr, p3, 0.0f, hb, J2DVBIND_Top, 0.0f, -mFontSize.y, alpha);
+                print.printReturn(mStringPtr, width, 0.0f, horizontalBinding, J2DVBIND_Top, 0.0f, -mFontSize.y, alpha);
             }
 
             for (int i = 0; i < GX_MAX_TEVSWAP; i++) {
@@ -248,8 +250,8 @@ void J2DTextBoxEx::draw(f32 x, f32 y, f32 p3, J2DTextBoxHBinding hb)
                 GXSetTevDirect((GXTevStageID)i);
             }
 
-            PSMTXIdentity(newMtx);
-            GXLoadPosMtxImm(newMtx, GX_PNMTX0);
+            PSMTXIdentity(identity);
+            GXLoadPosMtxImm(identity, GX_PNMTX0);
         }
     }
 }

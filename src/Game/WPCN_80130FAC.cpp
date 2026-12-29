@@ -55,7 +55,7 @@ extern "C" char* fn_80131AF0(char* p) {
     return p;
 }
 
-extern "C" void fn_801D2608(void*, const char*, int);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void*, const char*, int);
 extern "C" void AnmSeqCtrl_SetSeq(void*, int, int, int);
 extern "C" void fn_801D1F14(void*, f32);
 extern const f32 lbl_8053CCE8;
@@ -80,7 +80,7 @@ extern "C" void fn_80131984(char* p) {
     *(f32*)(p + 0x8c) = lbl_8053CCA0;
     *(s32*)(p + 0x108) = 0;
     *(s32*)(p + 0xb0) = 0x50303;
-    fn_801D2608(p + 0x230, lbl_80539F48, 1);
+    AnmSeqCtrl_SetSequenceTable(p + 0x230, lbl_80539F48, 1);
     AnmSeqCtrl_SetSeq(p + 0x230, 0, 2, 0);
     fn_801D1F14(p + 0x230, lbl_8053CCA0);
     *(f32*)(p + 0x284) = *(f32*)(p + 0xc);
@@ -165,23 +165,23 @@ extern const f32 lbl_8053CCDC;
 extern const f32 lbl_8053CCB4;
 extern const f32 lbl_8053CCE0;
 extern const f32 lbl_8053CCCC;
-extern char* lbl_8053AAF8;
+extern char* gGameContext;
 extern void* lbl_8053AD70;
-extern char* lbl_8053AB10;
-extern "C" void fn_80230FD0(s32 player, u32 id);
+extern char* gGraphicsMgr;
+extern "C" void PlayPlayerSoundByIndex(s32 player, u32 id);
 extern "C" void fn_80134DE4(void* game, s32 a, s32 b);
 extern "C" void fn_8037AE00(void* p);
 extern "C" void fn_8037AE30(void* p);
 extern "C" WpcnVec* fn_8023E32C(s32 i);
 extern "C" WpcnVec* GetPlayerPosition(s32 i);
 extern "C" u8 fn_80230360(s32 i);
-extern "C" void fn_80230498(s32 i, const WpcnVec& pos, s32 id, s32 a, s32 b, s32 c, s32 d);
+extern "C" void SetPlayerPoseAtPosition(s32 i, const WpcnVec& pos, s32 id, s32 a, s32 b, s32 c, s32 d);
 extern "C" u16 fn_8023CBC0(s32 i);
-extern "C" void fn_802F601C(void* mgr, WpcnVec* pos, s32 a, s32 b, f32 c, f32 d);
+extern "C" void SpriteMgr_AddWarpEffect(void* mgr, WpcnVec* pos, s32 a, s32 b, f32 c, f32 d);
 extern "C" s32 SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_80230534(s32 i);
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_802D9FF4(void* mgr, s32 a, s32 b);
+extern "C" void AreaManager_SetDestination(void* mgr, s32 a, s32 b);
 extern "C" void fn_80136798(void* game, s32 a, s32 b);
 extern "C" void fn_8023077C(void);
 
@@ -196,59 +196,62 @@ static inline void wpcnGatherPlayers(char* p) {
     *(s32*)(p + 0x278) = 0;
 skip:
     for (i = 0; i < 4; i++) {
-        fn_80230498(i, *(WpcnVec*)(p + 0x290), 0xb0, 0, -0x80, -0x80, 1);
+        SetPlayerPoseAtPosition(i, *(WpcnVec*)(p + 0x290), 0xb0, 0, -0x80, -0x80, 1);
     }
 }
 
 #pragma opt_common_subs off
-extern "C" void fn_80130FAC(char* p, s32 state) {
-    s32 i;
-    *(s32*)(p + 0x268) = state;
-    switch (*(s32*)(p + 0x268)) {
-    case 1:
-        fn_80230FD0(*(s32*)(p + 0x26c), 0x20035);
+extern "C" void WpcnEnterState(char* cannon, s32 nextState) {
+    // Set up player motion, sounds and effects when the warp cannon changes nextState.
+    s32 player;
+    WpcnMotion& motion = *(WpcnMotion*)(cannon + 0x268);
+
+    motion.state = nextState;
+    switch (motion.state) {
+    case WPCN_BOUNCE:
+        PlayPlayerSoundByIndex(motion.player, 0x20035);
         break;
-    case 2:
-        *(f32*)(p + 0x27c) = lbl_8053CCDC;
-        fn_80230FD0(0, 0x20036);
-        fn_80134DE4(lbl_8053AAF8, 1, 0);
+    case WPCN_GROUP_BOUNCE:
+        motion.playerStep = lbl_8053CCDC;
+        PlayPlayerSoundByIndex(0, 0x20036);
+        fn_80134DE4(gGameContext, 1, 0);
         fn_8037AE00(lbl_8053AD70);
         break;
-    case 3:
-        *(WpcnVec*)(p + 0x290) = *fn_8023E32C(0);
-        wpcnGatherPlayers(p);
+    case WPCN_GATHER:
+        *(WpcnVec*)(cannon + 0x290) = *fn_8023E32C(0);
+        wpcnGatherPlayers(cannon);
         break;
-    case 4:
-        for (i = 0; i < 4; i++) {
-            s32 id = fn_8023CBC0(i);
-            fn_80230498(i, *GetPlayerPosition(i), id, 0xff, -0x80, -0x80, 1);
+    case WPCN_LAUNCH:
+        for (player = 0; player < 4; player++) {
+            s32 poseID = fn_8023CBC0(player);
+            SetPlayerPoseAtPosition(player, *GetPlayerPosition(player), poseID, 0xff, -0x80, -0x80, 1);
         }
-        for (i = 0; i < 4; i++) {
-            fn_80230FD0(i, 0x10003);
+        for (player = 0; player < 4; player++) {
+            PlayPlayerSoundByIndex(player, 0x10003);
         }
-        *(f32*)(p + 0x27c) = lbl_8053CCB4;
-        fn_802F601C(*(void**)(lbl_8053AB10 + 0x20), (WpcnVec*)(p + 0x290), 1, 0, lbl_8053CCA8, lbl_8053CCE0);
-        SpawnParticleEffect(0, p + 0x290, lbl_8053CCA8, 0x17d, 1, 0, 0, 0, 1);
+        motion.playerStep = lbl_8053CCB4;
+        SpriteMgr_AddWarpEffect(*(void**)(gGraphicsMgr + 0x20), (WpcnVec*)(cannon + 0x290), 1, 0, lbl_8053CCA8, lbl_8053CCE0);
+        SpawnParticleEffect(0, cannon + 0x290, lbl_8053CCA8, 0x17d, 1, 0, 0, 0, 1);
         break;
-    case 6:
+    case WPCN_WARP:
         fn_80230534(0);
-        fn_802D9FF4(GetAreaManager(), *(s32*)(p + 0x270), *(s32*)(p + 0x274));
-        fn_80136798(lbl_8053AAF8, 0xd, 0);
+        AreaManager_SetDestination(GetAreaManager(), motion.destination[0], motion.destination[1]);
+        fn_80136798(gGameContext, 0xd, 0);
         fn_8037AE30(lbl_8053AD70);
         break;
-    case 7:
+    case WPCN_DESCEND:
         fn_8023077C();
-        *(s32*)(p + 0x278) = 0;
-        for (i = 0; i < 4; i++) {
-            WpcnVec pos(*GetPlayerPosition(i));
-            pos.z = lbl_8053CCCC;
-            fn_80230498(i, pos, 0xb0, 0xff, -0x80, -0x80, 1);
+        motion.waitFrames = 0;
+        for (player = 0; player < 4; player++) {
+            WpcnVec startPos(*GetPlayerPosition(player));
+            startPos.z = lbl_8053CCCC;
+            SetPlayerPoseAtPosition(player, startPos, 0xb0, 0xff, -0x80, -0x80, 1);
         }
-        *(f32*)(p + 0x27c) = lbl_8053CCA0;
+        motion.playerStep = lbl_8053CCA0;
         break;
-    case 8:
+    case WPCN_DONE:
         fn_80230534(0);
-        *(u8*)(p + 0x11c) = 0;
+        *(u8*)(cannon + 0x11c) = 0;
         break;
     }
 }
@@ -268,7 +271,7 @@ extern const f32 lbl_8053CCE4;
 extern "C" u8 fn_8023B0F4(s32 i, WpcnBox* box, s32 room, s32 a, f32 r);
 extern "C" u8 fn_80230188(s32 i);
 extern "C" void fn_802308E0(s32 i);
-extern "C" s32 fn_801CD950(f32* v, f32 target, f32 step);
+extern "C" s32 ApproachByStep(f32* v, f32 target, f32 step);
 extern "C" char* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_801D1C18(void* p);
 
@@ -281,7 +284,7 @@ extern "C" {
 
 static inline s32 wpcnFindPlayer(char* p, WpcnBox& box) {
     for (s32 i = 0; i < 4; ++i) {
-        if ((*(u8*)(lbl_8053AAF8 + 0x82) & (u8)(1 << i)) &&
+        if ((*(u8*)(gGameContext + 0x82) & (u8)(1 << i)) &&
             fn_8023B0F4(i, &box, *(s32*)(p + 4), 0, lbl_8053CCD4) &&
             !fn_80230188(i) && *(s32*)(p + 0x26c) < 0) {
             return i;
@@ -311,10 +314,10 @@ extern "C" void fn_801313BC(char* cannon) {
         s32 playerIndex = wpcnFindPlayer(cannon, box);
         if (playerIndex >= 0) {
             motion.player = playerIndex;
-            fn_80130FAC(cannon, WPCN_BOUNCE);
+            WpcnEnterState(cannon, WPCN_BOUNCE);
         }
         if (wpcnAllReady()) {
-            fn_80130FAC(cannon, WPCN_GROUP_BOUNCE);
+            WpcnEnterState(cannon, WPCN_GROUP_BOUNCE);
         }
         break;
     }
@@ -345,19 +348,19 @@ extern "C" void fn_801313BC(char* cannon) {
         }
         if (bounceFinished) {
             motion.player = -1;
-            fn_80130FAC(cannon, WPCN_WAIT);
+            WpcnEnterState(cannon, WPCN_WAIT);
         }
         break;
     }
     case WPCN_GROUP_BOUNCE: {
-        fn_801CD950(&motion.playerStep, lbl_8053CCC4, lbl_8053CCC8);
+        ApproachByStep(&motion.playerStep, lbl_8053CCC4, lbl_8053CCC8);
         WpcnVec pos;
         s32 playerIndex = 0;
         WpcnVec* posPtr = &pos;
         for (; playerIndex < 4; playerIndex++) {
             *posPtr = *GetPlayerPosition(playerIndex);
             posPtr->y -= *&motion.playerStep;
-            fn_80230498(playerIndex, *posPtr, 0xb0, 0xff, -0x80, -0x80, 1);
+            SetPlayerPoseAtPosition(playerIndex, *posPtr, 0xb0, 0xff, -0x80, -0x80, 1);
         }
         {
             bool bounced;
@@ -394,7 +397,7 @@ extern "C" void fn_801313BC(char* cannon) {
             }
 
             if (bounced) {
-                fn_80130FAC(cannon, WPCN_GATHER);
+                WpcnEnterState(cannon, WPCN_GATHER);
             }
         }
         break;
@@ -402,57 +405,57 @@ extern "C" void fn_801313BC(char* cannon) {
     case WPCN_GATHER:
         (motion.waitFrames)++;
         if (motion.waitFrames >= 60) {
-            fn_80130FAC(cannon, WPCN_LAUNCH);
+            WpcnEnterState(cannon, WPCN_LAUNCH);
         }
         break;
     case WPCN_LAUNCH: {
-        fn_801CD950(&motion.playerStep, lbl_8053CCC4, lbl_8053CCD0);
+        ApproachByStep(&motion.playerStep, lbl_8053CCC4, lbl_8053CCD0);
         WpcnVec pos;
         player = 0;
         f32* height = &pos.z;
         for (; player < 4; player++) {
             pos = *GetPlayerPosition(player);
-            fn_801CD950(height, lbl_8053CCD4, *&motion.playerStep);
-            fn_80230498(player, pos, 0xb0, 0xff, -0x80, -0x80, 1);
+            ApproachByStep(height, lbl_8053CCD4, *&motion.playerStep);
+            SetPlayerPoseAtPosition(player, pos, 0xb0, 0xff, -0x80, -0x80, 1);
         }
         if (GetPlayerPosition(0)->z >= lbl_8053CCCC) {
-            fn_80130FAC(cannon, WPCN_WARP);
+            WpcnEnterState(cannon, WPCN_WARP);
         }
         break;
     }
     case WPCN_LAUNCH_FADE: {
-        fn_801CD950(&motion.playerStep, lbl_8053CCC4, lbl_8053CCD0);
+        ApproachByStep(&motion.playerStep, lbl_8053CCC4, lbl_8053CCD0);
         WpcnVec pos;
         player = 0;
         f32* height = &pos.z;
         for (; player < 4; player++) {
             pos = *GetPlayerPosition(player);
-            fn_801CD950(height, lbl_8053CCD4, *&motion.playerStep);
-            fn_80230498(player, pos, 0xb0, 0xff, -0x80, -0x80, 1);
+            ApproachByStep(height, lbl_8053CCD4, *&motion.playerStep);
+            SetPlayerPoseAtPosition(player, pos, 0xb0, 0xff, -0x80, -0x80, 1);
         }
         if (*(f32*)(getInstance__10ScreenFadeFv() + 0x14) >= lbl_8053CCE4) {
-            fn_80130FAC(cannon, WPCN_WARP);
+            WpcnEnterState(cannon, WPCN_WARP);
         }
         break;
     }
     case WPCN_WARP:
-        fn_80130FAC(cannon, WPCN_DESCEND);
+        WpcnEnterState(cannon, WPCN_DESCEND);
         break;
     case WPCN_DESCEND: {
         u8 landed = 0;
-        fn_801CD950(&motion.playerStep, lbl_8053CCC4, lbl_8053CCC8);
+        ApproachByStep(&motion.playerStep, lbl_8053CCC4, lbl_8053CCC8);
         WpcnVec pos;
         s32 playerIndex = 0;
         f32* height = &pos.z;
         for (; playerIndex < 4; playerIndex++) {
             pos = *GetPlayerPosition(playerIndex);
-            if (fn_801CD950(height, lbl_8053CCA0, *&motion.playerStep) == 0) {
+            if (ApproachByStep(height, lbl_8053CCA0, *&motion.playerStep) == 0) {
                 landed = 1;
             }
-            fn_80230498(playerIndex, pos, 0xb0, 0xff, -0x80, -0x80, 1);
+            SetPlayerPoseAtPosition(playerIndex, pos, 0xb0, 0xff, -0x80, -0x80, 1);
         }
         if (landed) {
-            fn_80130FAC(cannon, WPCN_DONE);
+            WpcnEnterState(cannon, WPCN_DONE);
         }
         break;
     }

@@ -16,9 +16,9 @@ public:
     void v06();
 };
 
-extern "C" void fn_801D2608(void*, void*, s32);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void*, void*, s32);
 extern "C" void* GetAreaManager();
-extern "C" void fn_802D8050(void*, s32, s32, s32);
+extern "C" void setRoomSwitch(void*, s32, s32, s32);
 
 struct OpgaVT {
     virtual void v00();
@@ -48,13 +48,13 @@ extern void* lbl_8049E330[];
 extern void* lbl_8049E340[];
 extern u8 lbl_80464EE8[];
 extern u8 lbl_80464EFC[];
-extern void* lbl_8053AAF8;
-extern void* lbl_8053AB10;
+extern void* gGameContext;
+extern void* gGraphicsMgr;
 extern const f32 lbl_8053CA80;
 extern const f32 lbl_8053CA84;
 extern const f32 lbl_8053CA88;
 extern "C" void Actor_DrawSobSprite(void*, void*, s32, void*, s32, f32, f32, s32, s32);
-extern "C" void fn_802F86CC(void*, void*, s32, void*, f32, f32, s32);
+extern "C" void Map_DrawSpriteFrame(void*, void*, s32, void*, f32, f32, s32);
 extern "C" void* fn_80125B58(u8* this_, s16 freeFlag) {
     if (this_ != 0) {
         *(void**)this_ = __vt__4OPGA;
@@ -177,9 +177,9 @@ extern "C" void fn_80125CDC(u8* this_) {
                 virtual void v05();
                 virtual s32 v06(u32 a, void* b);
             };
-            Snd* snd = *(Snd**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
+            Snd* snd = *(Snd**)((u8*)gGameContext + GAME_UI_ARCHIVE);
             s32 r = snd->v06(0x534F4220, lbl_80464EFC);
-            fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos, r, p, lbl_8053CA7C, lbl_8053CA7C, 0);
+            Map_DrawSpriteFrame(*(void**)((u8*)gGraphicsMgr + 0x20), &pos, r, p, lbl_8053CA7C, lbl_8053CA7C, 0);
         }
     }
 }
@@ -189,12 +189,12 @@ extern const f32 lbl_8053CA8C;
 extern "C" void v03__5ActorFv(void* this_);
 extern "C" s32 Talk_GetRequestingPlayer(s32 handle);
 extern "C" u8 fn_802300EC(void);
-extern "C" void fn_8022FEB8(f32* box, s32 room, s32 handle, s32 a, s32 b);
+extern "C" void Players_OfferInteractionInArea(f32* box, s32 room, s32 handle, s32 a, s32 b);
 extern "C" void fn_8022FF8C(s32 a, f32* box, s32 room, s32 handle, s32 b, s32 c);
 extern "C" u8 Talk_IsFinished(s32 a, s32 b);
 extern "C" u8 fn_8038AD24(s32 a, u16 kind, s32 handle, s32 room, JGeometry::TVec3f p, s32 e);
-extern "C" void fn_80239914(f32* box, s32 room, s32 handle);
-extern "C" void fn_8030C210(void* a, void* b);
+extern "C" void Players_RegisterArea(f32* box, s32 room, s32 handle);
+extern "C" void Camera_AddFocusPoint(void* a, void* b);
 extern "C" void fn_801D1C18(void* p);
 inline s32 opgaSpawn(u8* this_, u16 kind) {
     f32 b8[4];
@@ -206,7 +206,7 @@ inline s32 opgaSpawn(u8* this_, u16 kind) {
     b8[1] += ((OPGA_Vec*)(this_ + 0xc))->y;
     b8[2] += ((OPGA_Vec*)(this_ + 0xc))->x;
     b8[3] += ((OPGA_Vec*)(this_ + 0xc))->y;
-    fn_8022FEB8(b8, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
+    Players_OfferInteractionInArea(b8, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
     s32 player = Talk_GetRequestingPlayer(*(s32*)(this_ + 0x198));
     if (player < 0) return -1;
     if (!fn_802300EC()) return -1;
@@ -230,7 +230,7 @@ inline void opgaChangeState(u8* p, s32 state) {
         break;
     case 2: {
         s32 n = *(s32*)(p + 0x240);
-        if (n > 0) fn_802D8050(GetAreaManager(), n, 1, 0xff);
+        if (n > 0) setRoomSwitch(GetAreaManager(), n, 1, 0xff);
     } break;
     }
 }
@@ -274,10 +274,10 @@ extern "C" void fn_80125EFC(OpgaUpdateState* actor) {
         break;
     }
     if (actor->spawnState != OPGA_WAITING_FOR_TRIGGER) {
-        fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), &actor->position);
+        Camera_AddFocusPoint(*(void**)((u8*)gGraphicsMgr + 0x24), &actor->position);
     }
     if (actor->checksPlayerBounds != 0) {
-        fn_80239914(worldBounds, actor->room, actor->roomHandle);
+        Players_RegisterArea(worldBounds, actor->room, actor->roomHandle);
     }
     s32 animation = actor->animation;
     if (animation >= 0) {
@@ -291,7 +291,7 @@ extern "C" void fn_80125EFC(OpgaUpdateState* actor) {
     else *(f32*)(&actor->primaryAnimation.pad[0x30]) = lbl_8053CA7C;
     fn_801D1C18(&actor->primaryAnimation);
     fn_801D1C18(&actor->secondaryAnimation);
-    fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), &actor->position);
+    Camera_AddFocusPoint(*(void**)((u8*)gGraphicsMgr + 0x24), &actor->position);
 }
 
 extern "C" void fn_8012639C(u8* this_) {
@@ -311,10 +311,10 @@ extern "C" void fn_8012639C(u8* this_) {
     *(f32*)(this_ + 0x88) = *(f32*)(this_ + 0x68);
     *(f32*)(this_ + 0x8c) = *(f32*)(this_ + 0x6c);
     *(s32*)(this_ + 0x98) = 2;
-    fn_801D2608(this_ + 0x244, lbl_8049E330, 4);
+    AnmSeqCtrl_SetSequenceTable(this_ + 0x244, lbl_8049E330, 4);
     AnmSeqCtrl_SetSeq(this_ + 0x244, 2, 2, 0);
     fn_801D1F14(this_ + 0x244, lbl_8053CA70);
-    fn_801D2608(this_ + 0x27c, lbl_8049E340, 4);
+    AnmSeqCtrl_SetSequenceTable(this_ + 0x27c, lbl_8049E340, 4);
     AnmSeqCtrl_SetSeq(this_ + 0x27c, 0, 0, 0);
     fn_801D1F14(this_ + 0x27c, lbl_8053CA70);
     *(u8*)(this_ + 0x11d) = 0;
@@ -333,7 +333,7 @@ extern "C" void fn_8012639C(u8* this_) {
         case 2: {
             s32 n = *(s32*)(this_ + 0x240);
             if (n > 0) {
-                fn_802D8050(GetAreaManager(), n, 1, 0xff);
+                setRoomSwitch(GetAreaManager(), n, 1, 0xff);
             }
         } break;
         }

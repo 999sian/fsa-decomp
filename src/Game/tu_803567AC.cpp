@@ -154,12 +154,12 @@ static const MovingSpriteEntry sMovingSprites[11] = {
 extern "C" float lbl_805427E4;
 extern "C" void Actor_DrawSprite(void* this_, const char* file, int sprite, int p4, int p5, float f6, float f7);
 extern "C" void fn_80307AC8(void* obj, unsigned int id, void* pos, int kind, unsigned int a, unsigned int b, int c);
-extern "C" u8* lbl_8053AAF8;
+extern "C" u8* gGameContext;
 extern "C" u8 fn_801F6758(void* pos, u32 room, f32 r);
 
 static f32 tu803567AC_rnd() {
     union { f32 f; u32 s; } out;
-    u32* seed = (u32*)(lbl_8053AAF8 + GAME_RNG_SEED);
+    u32* seed = (u32*)(gGameContext + GAME_RNG_SEED);
     *seed = *seed * 0x19660d + 0x3c6ef35f;
     out.s = (*seed >> 9) | 0x3f800000;
     return out.f - 1.0f;
@@ -186,13 +186,13 @@ extern "C" float lbl_805427F4;
 extern "C" float lbl_805427F8;
 extern "C" float lbl_805427FC;
 extern "C" float lbl_80542800;
-extern "C" void fn_80239914(void* box, u32 room, u32 h);
+extern "C" void Players_RegisterArea(void* box, u32 room, u32 h);
 extern "C" int fn_8023A30C(void);
-extern "C" void fn_8022FEB8(void* box, u32 room, u32 h, s32 a, s32 b);
+extern "C" void Players_OfferInteractionInArea(void* box, u32 room, u32 h, s32 a, s32 b);
 extern "C" s32 Talk_GetRequestingPlayer(u32 h);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u8 fn_802300EC(s32 i);
-extern "C" u8 fn_8038C678(s32 id, s32 kind, u32 h, u32 room, void* pos, s32 c);
+extern "C" u8 Msg_TryShowForPlayer(s32 id, s32 kind, u32 h, u32 room, void* pos, s32 c);
 extern "C" int fn_802DCD0C(void);
 extern "C" u8 Talk_IsFinished(s32 id, u32 h);
 extern "C" float lbl_805427E0;
@@ -227,7 +227,7 @@ extern "C" void fn_80356B60(char* this_) {
         box.addPos(*(JGeometry::TVec2<f32>*)(this_ + 0xc));
     }
     if (*(s32*)(this_ + 0x230) != 2) {
-        fn_80239914(&box, *(u32*)(this_ + 4), *(u32*)(this_ + 0x198));
+        Players_RegisterArea(&box, *(u32*)(this_ + 4), *(u32*)(this_ + 0x198));
     }
     *(JGeometry::TVec3f*)(this_ + 0xc) += *(JGeometry::TVec3f*)(this_ + 0x3c);
 
@@ -238,19 +238,19 @@ extern "C" void fn_80356B60(char* this_) {
             *(s32*)(this_ + 0x230) = 3;
             break;
         }
-        fn_8022FEB8(&box, *(u32*)(this_ + 4), *(u32*)(this_ + 0x198), 1, 0);
+        Players_OfferInteractionInArea(&box, *(u32*)(this_ + 4), *(u32*)(this_ + 0x198), 1, 0);
         *(s32*)(this_ + 0x24c) = Talk_GetRequestingPlayer(*(u32*)(this_ + 0x198));
         if (*(s32*)(this_ + 0x24c) >= 0 && 0.0f == *(f32*)((char*)GetPlayerPosition(*(s32*)(this_ + 0x24c)) + 8) && fn_802300EC(*(s32*)(this_ + 0x24c))) {
             u32 handle = *(u32*)(this_ + 0x198);
             u32 room = *(u32*)(this_ + 4);
             tmp = *(JGeometry::TVec3f*)(this_ + 0xc);
-            if (fn_8038C678(*(s32*)(this_ + 0x24c), *(s32*)(this_ + 0x264), handle, room, &tmp, 0)) {
+            if (Msg_TryShowForPlayer(*(s32*)(this_ + 0x24c), *(s32*)(this_ + 0x264), handle, room, &tmp, 0)) {
                 *(s32*)(this_ + 0x230) = 4;
             }
         }
         break;
     case 1:
-        fn_8022FEB8(&box, *(u32*)(this_ + 4), *(u32*)(this_ + 0x198), 1, 0);
+        Players_OfferInteractionInArea(&box, *(u32*)(this_ + 4), *(u32*)(this_ + 0x198), 1, 0);
         *(s32*)(this_ + 0x24c) = Talk_GetRequestingPlayer(*(u32*)(this_ + 0x198));
         if (*(s32*)(this_ + 0x24c) >= 0) {
             if (!(0.0f == *(f32*)((char*)GetPlayerPosition(*(s32*)(this_ + 0x24c)) + 8) && fn_802300EC(*(s32*)(this_ + 0x24c)))) {
@@ -259,7 +259,7 @@ extern "C" void fn_80356B60(char* this_) {
             u32 handle = *(u32*)(this_ + 0x198);
             u32 room = *(u32*)(this_ + 4);
             tmp2 = *(JGeometry::TVec3f*)(this_ + 0xc);
-            if (fn_8038C678(*(s32*)(this_ + 0x24c), *(s32*)(this_ + 0x264), handle, room, &tmp2, 0)) {
+            if (Msg_TryShowForPlayer(*(s32*)(this_ + 0x24c), *(s32*)(this_ + 0x264), handle, room, &tmp2, 0)) {
                 *(s32*)(this_ + 0x230) = 4;
                 break;
             }
@@ -322,7 +322,7 @@ extern "C" void fn_80356B60(char* this_) {
         }
         break;
     case 4:
-        fn_8022FEB8(&box, *(u32*)(this_ + 4), *(u32*)(this_ + 0x198), 1, 0);
+        Players_OfferInteractionInArea(&box, *(u32*)(this_ + 4), *(u32*)(this_ + 0x198), 1, 0);
         if (Talk_IsFinished(*(s32*)(this_ + 0x24c), *(u32*)(this_ + 0x198))) {
             if (*(s32*)(this_ + 0x254) == 1) *(s32*)(this_ + 0x230) = 0;
             else *(s32*)(this_ + 0x230) = 1;
@@ -374,7 +374,7 @@ extern "C" void fn_80356B60(char* this_) {
         break;
         }
         if (*(s32*)(this_ + 0x238) == 0) {
-            u8* g = lbl_8053AAF8;
+            u8* g = gGameContext;
             u32* seed = (u32*)(g + GAME_RNG_SEED);
             union { f32 f; u32 s; } out;
             *seed = *seed * 0x19660d + 0x3c6ef35f;
@@ -401,11 +401,11 @@ extern "C" void MovingActor_Init(char* this_) {
     *(s32*)(this_ + 0x108) = 10000;
     *(s32*)(this_ + 0x23c) = 0;
     *(JGeometry::TVec3f*)(this_ + 0x26c) = *(JGeometry::TVec3f*)(this_ + 0x24);
-    game = lbl_8053AAF8;
+    game = gGameContext;
     *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
     rnd.s = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
     *(f32*)(this_ + 0xc) = *(f32*)(this_ + 0xc) + (f32)((s32)(7.0f * (rnd.f - 1.0f)) - 3);
-    game = lbl_8053AAF8;
+    game = gGameContext;
     *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
     rnd.s = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
     *(f32*)(this_ + 0x10) = *(f32*)(this_ + 0x10) + (f32)((s32)(7.0f * (rnd.f - 1.0f)) - 3);

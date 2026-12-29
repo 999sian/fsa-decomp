@@ -42,12 +42,12 @@ struct ResMgr803239A0 {
     virtual void* getRes(u32 type, const char* name);
 };
 
-extern "C" void* lbl_8053AAF8;
-extern "C" void* lbl_8053AB10;
+extern "C" void* gGameContext;
+extern "C" void* gGraphicsMgr;
 extern "C" const f32 lbl_80541B70;
 extern "C" char lbl_8047184C[];
 extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
-extern "C" void fn_802F86CC(void*, void*, void*, f32, f32, s32, void*);
+extern "C" void Map_DrawSpriteFrame(void*, void*, void*, f32, f32, s32, void*);
 extern "C" void* fn_8020D58C(void);
 extern "C" u8 fn_8020D6AC(void* slot, s32 room, void* pos, s32 id, void* ext);
 extern "C" s32 getMapCellType(void* pos, s32 room);
@@ -67,8 +67,8 @@ extern "C" void fn_803239A0(char* this_) {
     rec.b1c = 0;
     rec.b20 = 0;
     if (*(u16*)(this_ + 0x94) == 1 && *(s32*)(this_ + 4) < 8) {
-        void* res = (*(ResMgr803239A0**)((char*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes(0x534F4220, lbl_8047184C);
-        fn_802F86CC(*(void**)((char*)lbl_8053AB10 + 0x20), this_ + 0xc, res, lbl_80541B70, lbl_80541B70, 0xe7, &rec);
+        void* res = (*(ResMgr803239A0**)((char*)gGameContext + GAME_UI_ARCHIVE))->getRes(0x534F4220, lbl_8047184C);
+        Map_DrawSpriteFrame(*(void**)((char*)gGraphicsMgr + 0x20), this_ + 0xc, res, lbl_80541B70, lbl_80541B70, 0xe7, &rec);
     }
     Actor_SyncSpriteToGba(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, 0xe7, 0, 2, -1, 0, 0, 0);
 }
@@ -80,7 +80,7 @@ extern "C" void* SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s
 extern "C" s32 fn_801F26CC(void*, void*);
 extern "C" void* GetActorPool();
 extern "C" void* ActorPool_GetByHandle(void*, s32);
-extern "C" s32 fn_801F2618(void*, void*, u32);
+extern "C" s32 Actor_ResolveTerrainCollision(void*, void*, u32);
 extern "C" u8 fn_801F2A10(void*, u32, u32, u32, u32);
 extern "C" void* Actor_CreateByID(void*, u32, s32, void*, void*, s32, s32);
 extern "C" void Actor_PlaySound(void*, u32, void*);
@@ -93,7 +93,7 @@ extern "C" u8 Player_IsEnabled(s32);
 extern "C" u8 isSamePlayerGroup(s32, u32);
 extern "C" u8 fn_8023B190(s32, void*, s32);
 extern "C" void HitPlayerGroup(s32, s32, void*, s32);
-extern "C" void fn_8030C210(void*, void*);
+extern "C" void Camera_AddFocusPoint(void*, void*);
 extern "C" void ApproachClamped(void*, f32, f32, f32);
 extern "C" char lbl_80471840[];
 
@@ -190,7 +190,7 @@ extern "C" void fn_80323B68(char* this_) {
         *(u8*)(this_ + 0x268) = 0;
         JGeometry::TVec3<f32> collision;
         collision.zero();
-        s32 hit = fn_801F2618(this_, &collision, 0) & 0xff;
+        s32 hit = Actor_ResolveTerrainCollision(this_, &collision, 0) & 0xff;
         if ((*(u8*)(this_ + 0x26a) == 0 && fn_801F2A10(this_, *(u32*)(this_ + 0x90), *(u32*)(this_ + 0x98), 0, 0)) || *(s32*)(this_ + 0x108) == 0 || hit) {
             spawnHitMark(this_);
             if (hit) {
@@ -263,7 +263,7 @@ extern "C" void fn_80323B68(char* this_) {
                     JGeometry::TVec2<f32> center;
                     center.x = box.f.x + 0.5f * (box.i.x - box.f.x);
                     center.y = box.f.y + 0.5f * (box.i.y - box.f.y);
-                    if (*(u16*)(this_ + 0x94) == 0 && ((u8*)lbl_8053AAF8)[0x7f] == 0) {
+                    if (*(u16*)(this_ + 0x94) == 0 && ((u8*)gGameContext)[0x7f] == 0) {
                         HitPlayerGroup(i, 1, &center, 1); *(u8*)(this_ + 0x11c) = 0;
                     } else {
                         HitPlayerGroup(i, 0, &center, 11); *(u8*)(this_ + 0x11c) = 0;
@@ -273,7 +273,7 @@ extern "C" void fn_80323B68(char* this_) {
             }
         }
         if (*(s32*)(this_ + 0x24c) != *(s32*)(this_ + 0x25c)) *(s32*)(this_ + 0x24c) = *(s32*)(this_ + 0x25c);
-        if (*(s32*)(this_ + 4) < 8) fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), this_ + 0xc);
+        if (*(s32*)(this_ + 4) < 8) Camera_AddFocusPoint(*(void**)((u8*)gGraphicsMgr + 0x24), this_ + 0xc);
         break;
     }
     case 1: {
@@ -514,7 +514,7 @@ extern "C" void Projectile_Init(char* self) {
         if (stage2[room + 0x31df] == 0) {
             {
             /* random [0,1) from the game's LCG */
-            char* game = (char*)lbl_8053AAF8;
+            char* game = (char*)gGameContext;
             *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
             u32 bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
             f32 rand = *(f32*)&bits - lbl_80541B70;
@@ -523,14 +523,14 @@ extern "C" void Projectile_Init(char* self) {
         } else {
             u32 multiplier = 0x19660d;
             {
-            char* game = (char*)lbl_8053AAF8;
+            char* game = (char*)gGameContext;
             *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * multiplier + 0x3c6ef35f;
             u32 bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
             f32 rand = *(f32*)&bits - lbl_80541B70;
             *(f32*)(self + 0x270) = lbl_80541BB8 + lbl_80541BBC * rand;
             }
             {
-            char* game = (char*)lbl_8053AAF8;
+            char* game = (char*)gGameContext;
             *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * multiplier + 0x3c6ef35f;
             u32 bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
             f32 rand = *(f32*)&bits - lbl_80541B70;

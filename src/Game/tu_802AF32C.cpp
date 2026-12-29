@@ -55,11 +55,11 @@ struct PukuResMgr {
     virtual void* get(u32 type, const char* name);
 };
 struct PukuGameRes { u8 pad[GAME_UI_ARCHIVE]; PukuResMgr* res; };
-extern "C" PukuGameRes* lbl_8053AAF8;
-extern "C" void* lbl_8053AB10;
+extern "C" PukuGameRes* gGameContext;
+extern "C" void* gGraphicsMgr;
 extern "C" char sEnemyBoth2SobName_8046CA50[];
 extern "C" char lbl_804668A8[];
-extern "C" void fn_802F86CC(void* layer, void* pos, void* res, s32 id, f32 sx, f32 sy, DrawRec* rec);
+extern "C" void Map_DrawSpriteFrame(void* layer, void* pos, void* res, s32 id, f32 sx, f32 sy, DrawRec* rec);
 extern "C" void Actor_SyncSpriteToGba(void* a, s32 room, void* pos, s32 id, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
 
 
@@ -95,8 +95,8 @@ extern "C" void EnemyBoth2_Draw(Actor* thisObj) {
 	} else {
 		s32 frame = *(s32*)(self + 0x234) + 0x70;
 		if (*(s32*)(self + 4) < 8) {
-			void* sprite = lbl_8053AAF8->res->get('SOB ', sEnemyBoth2SobName_8046CA50);
-			fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), self + 0xc, sprite, frame, 1.0f, 1.0f, &rec);
+			void* sprite = gGameContext->res->get('SOB ', sEnemyBoth2SobName_8046CA50);
+			Map_DrawSpriteFrame(*(void**)((u8*)gGraphicsMgr + 0x20), self + 0xc, sprite, frame, 1.0f, 1.0f, &rec);
 		}
 		Actor_SyncSpriteToGba(*(void**)(self + 0x198), *(s32*)(self + 4), self + 0xc, *(s32*)(self + 0x234) + 0x70, flipped != 0, 2, -1, 1, 0, 0);
 	}

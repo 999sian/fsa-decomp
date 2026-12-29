@@ -11,7 +11,7 @@
 #include "Game/Syky.h"
 extern "C" u8 IsPlayerLinked(s32);
 extern "C" void fn_802372F8(s32,s32,s32);
-extern "C" void fn_80458508(void*,s32);
+extern "C" void Sound_SetBgmTempoMode(void*,s32);
 extern "C" void fn_80138B7C(void*);
 extern "C" void fn_8022B17C();
 
@@ -69,13 +69,13 @@ extern const f32 lbl_8053E4AC;
 extern const f32 lbl_8053E4B0;
 extern const f32 lbl_8053E4B4;
 extern const f32 lbl_8053E4B8;
-extern void* lbl_8053AED0;
+extern void* gHud;
 extern "C" s32 fn_801A6108(s32 handle, JGeometry::TBox2<f32>* box, JGeometry::TVec2<f32>* ofs);
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, s32 room, void* pos, s32 flags, s32 c, s32 d);
 extern "C" s32 fn_8023AE34(JGeometry::TBox2<f32>* box, s32 room, JGeometry::TVec2<f32>* out);
 extern "C" void fn_8043D874(void* mgr, s32 idx, s32 id, s32 flag);
-extern "C" void fn_801F0D20(void* this_, s32 a);
+extern "C" void Actor_PlayJingle(void* this_, s32 a);
 extern "C" void fn_8019F3AC(u8* p);
 extern "C" void fn_8019EE74(u8* p);
 extern "C" void fn_8019EC04(u8* p);
@@ -85,15 +85,15 @@ extern const f32 lbl_8053E47C;
 extern const f32 lbl_8053E480;
 extern const f32 lbl_8053E484;
 extern const f32 lbl_8053E488;
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern const f32 lbl_8053E468;
-extern void* lbl_8053AB10;
-extern "C" void fn_802F86CC(void* this_, Vec* pos, s32 a, s32 id, f32 x, f32 y, DrawRec* rec);
+extern void* gGraphicsMgr;
+extern "C" void Map_DrawSpriteFrame(void* this_, Vec* pos, s32 a, s32 id, f32 x, f32 y, DrawRec* rec);
 struct SykyResMgr { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual s32 get(u32 type, const char* name); };
 
-/* 0x19660d/0x3c6ef35f LCG at lbl_8053AAF8+0xB4, mantissa read as [0,1) */
+/* 0x19660d/0x3c6ef35f LCG at gGameContext+0xB4, mantissa read as [0,1) */
 static inline f32 sykyRand01() {
-    u32* s = (u32*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
+    u32* s = (u32*)((u8*)gGameContext + GAME_RNG_SEED);
     *s = 0x19660du * *s + 0x3c6ef35fu;
     u32 a = (*s >> 9) | 0x3f800000u;
     return *(f32*)&a - lbl_8053E460;
@@ -186,8 +186,8 @@ extern "C" void Syky_DrawRotatedSprite(u8* self) {
     ((u8*)&rec.w10)[3] = (u8)*(f32*)(self + 0x298);
     s32 frame = frameBase + *(s32*)(self + 0x264);
     if (*(s32*)(self + 4) < 8) {
-        s32 sprite = (*(SykyResMgr**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->get('SOB ', lbl_80468480);
-        fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), (Vec*)(self + 0xc), sprite, frame, lbl_8053E460, lbl_8053E460, &rec);
+        s32 sprite = (*(SykyResMgr**)((u8*)gGameContext + GAME_UI_ARCHIVE))->get('SOB ', lbl_80468480);
+        Map_DrawSpriteFrame(*(void**)((u8*)gGraphicsMgr + 0x20), (Vec*)(self + 0xc), sprite, frame, lbl_8053E460, lbl_8053E460, &rec);
     }
 }
 
@@ -239,17 +239,17 @@ extern "C" void fn_8019E910(u8* actor) {
         }
         switch (*(s32*)(actor + 0x230)) {
         case SYKY_DEBRIS_LAUNCH:
-            *(f32*)(actor + 0x2a0) = lbl_8053E474 - lbl_8053E478 * sykyRandFrom(lbl_8053AAF8);
-            *(f32*)(actor + 0x2a4) = lbl_8053E474 - lbl_8053E478 * sykyRandFrom(lbl_8053AAF8);
-            *(f32*)(actor + 0x44) = lbl_8053E47C + lbl_8053E480 * sykyRandFrom(lbl_8053AAF8);
-            *(f32*)(actor + 0x290) = lbl_8053E484 + lbl_8053E46C * sykyRandFrom(lbl_8053AAF8);
+            *(f32*)(actor + 0x2a0) = lbl_8053E474 - lbl_8053E478 * sykyRandFrom(gGameContext);
+            *(f32*)(actor + 0x2a4) = lbl_8053E474 - lbl_8053E478 * sykyRandFrom(gGameContext);
+            *(f32*)(actor + 0x44) = lbl_8053E47C + lbl_8053E480 * sykyRandFrom(gGameContext);
+            *(f32*)(actor + 0x290) = lbl_8053E484 + lbl_8053E46C * sykyRandFrom(gGameContext);
             *(s32*)(actor + 0x230) = SYKY_DEBRIS_RISE;
             break;
         case SYKY_DEBRIS_RISE:
             *(f32*)(actor + 0x44) -= lbl_8053E460; // gravity
             if (*(f32*)(actor + 0x14) <= lbl_8053E464) {
                 *(f32*)(actor + 0x14) = lbl_8053E464;
-                *(f32*)(actor + 0x44) = lbl_8053E474 + lbl_8053E488 * sykyRandFrom(lbl_8053AAF8);
+                *(f32*)(actor + 0x44) = lbl_8053E474 + lbl_8053E488 * sykyRandFrom(gGameContext);
                 *(s32*)(actor + 0x230) = SYKY_DEBRIS_FALL;
             }
             break;
@@ -342,8 +342,8 @@ extern "C" void fn_8019EE74(u8* actor) {
     JMathInlineVEC::PSVECAdd((Vec*)(arrow + 0xc), (Vec*)(arrow + 0x3c), (Vec*)(arrow + 0xc));
     switch (*(s32*)(arrow + 0x230)) {
     case SYKY_FLIGHT_START:
-        *(s32*)(arrow + 0x238) = (s32)(lbl_8053E4AC * sykyRandFrom(lbl_8053AAF8)) + SYKY_FLIGHT_CYCLE_MIN_FRAMES;
-        *(s32*)(arrow + 0x23c) = (s32)(lbl_8053E4B0 * sykyRandFrom(lbl_8053AAF8)) + SYKY_FLIGHT_TURN_MIN_FRAMES;
+        *(s32*)(arrow + 0x238) = (s32)(lbl_8053E4AC * sykyRandFrom(gGameContext)) + SYKY_FLIGHT_CYCLE_MIN_FRAMES;
+        *(s32*)(arrow + 0x23c) = (s32)(lbl_8053E4B0 * sykyRandFrom(gGameContext)) + SYKY_FLIGHT_TURN_MIN_FRAMES;
         *(f32*)(arrow + 0x2a0) = lbl_8053E494;
         if (*(s32*)(arrow + 0x98) != 0) {
             *(f32*)(arrow + 0x2a0) = lbl_8053E498;
@@ -360,7 +360,7 @@ extern "C" void fn_8019EE74(u8* actor) {
             *(s32*)(arrow + 0xb0) = 7;
             *(s32*)(arrow + 0x248) = fn_8023AE34(&hitBox, *(s32*)(arrow + 0x4), &contactPosition);
             if (*(s32*)(arrow + 0x268) == 1) {
-                fn_8043D874(lbl_8053AED0, *(s32*)(arrow + 0x248), 0x12c, 0);
+                fn_8043D874(gHud, *(s32*)(arrow + 0x248), 0x12c, 0);
                 randomMultiplier = 0x19660d;
                 splitActorId = SYKY_ACTOR_ID;
                 for (splitIndex = 0; splitIndex < SYKY_SPLIT_ARROW_COUNT; splitIndex++) {
@@ -368,20 +368,20 @@ extern "C" void fn_8019EE74(u8* actor) {
                     spawnPosition.x = *(f32*)(arrow + 0xc);
                     spawnPosition.y = *(f32*)(arrow + 0x10);
                     spawnPosition.z = *(f32*)(arrow + 0x14);
-                    spawnPosition.x = spawnPosition.x + (lbl_8053E4B4 - lbl_8053E4A8 * sykyRandFrom(lbl_8053AAF8, randomMultiplier));
-                    spawnPosition.y = spawnPosition.y + (lbl_8053E4B4 - lbl_8053E4A8 * sykyRandFrom(lbl_8053AAF8, randomMultiplier));
+                    spawnPosition.x = spawnPosition.x + (lbl_8053E4B4 - lbl_8053E4A8 * sykyRandFrom(gGameContext, randomMultiplier));
+                    spawnPosition.y = spawnPosition.y + (lbl_8053E4B4 - lbl_8053E4A8 * sykyRandFrom(gGameContext, randomMultiplier));
                     Actor_CreateByID(GetActorPool(), splitActorId, *(s32*)(arrow + 0x4), &spawnPosition, 4, -1, -1);
                 }
             } else {
-                fn_8043D874(lbl_8053AED0, *(s32*)(arrow + 0x248), 0x14, 0);
+                fn_8043D874(gHud, *(s32*)(arrow + 0x248), 0x14, 0);
             }
             *(s32*)(arrow + 0x240) = 2;
-            fn_801F0D20(arrow, 4);
+            Actor_PlayJingle(arrow, 4);
             return;
         }
         if (*(s32*)(arrow + 0x268) == 1 && *(s32*)(arrow + 0x23c) != 0) {
             if (*(s32*)(arrow + 0x23c) == 1) {
-                if (sykyRandFrom(lbl_8053AAF8) < lbl_8053E4B8) {
+                if (sykyRandFrom(gGameContext) < lbl_8053E4B8) {
                     *(s32*)(arrow + 0x98) ^= 1;
                     *(f32*)(arrow + 0x2a0) = lbl_8053E494;
                     if (*(s32*)(arrow + 0x98) != 0) {
@@ -406,7 +406,7 @@ extern "C" void fn_8019EE74(u8* actor) {
         *(s32*)(arrow + 0x264) += 1;
         *(s32*)(arrow + 0x264) &= 3;
         if (*(s32*)(arrow + 0x264) == 0) {
-            *(s32*)(arrow + 0x238) = (s32)(lbl_8053E4AC * sykyRandFrom(lbl_8053AAF8)) + SYKY_FLIGHT_CYCLE_MIN_FRAMES;
+            *(s32*)(arrow + 0x238) = (s32)(lbl_8053E4AC * sykyRandFrom(gGameContext)) + SYKY_FLIGHT_CYCLE_MIN_FRAMES;
         } else {
             *(s32*)(arrow + 0x238) = 2;
         }
@@ -425,9 +425,9 @@ extern "C" void fn_8019EE74(u8* actor) {
     }
 }
 
-extern "C" void fn_80239914(void*,s32,s32);
+extern "C" void Players_RegisterArea(void*,s32,s32);
 extern "C" s32 GetPlayerRoom(s32);
-extern "C" void fn_8022FEB8(void*,s32,s32,s32,s32);
+extern "C" void Players_OfferInteractionInArea(void*,s32,s32,s32,s32);
 extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u8 fn_802300EC(s32);
 extern "C" u8 fn_8038AD24(s32,s32,s32,s32,void*,s32);
@@ -456,6 +456,35 @@ static inline u16 sykyFacingAngle(const f32 x, const f32 y) {
     f32 radians=JMath::atanTable_.atan2_(x,y);
     return (u16)(s32)(radians*lbl_8053E4C4);
 }
+/* Remembers each player's movement and mode, then switches them to the archery ones. */
+static inline void sykySavePlayers(SykySavedPlayers* saved) {
+    for (int i = 0; i < 4; i++) {
+        saved->movement[i] = fn_802373EC(i);
+        saved->mode[i] = fn_8023725C(i);
+        fn_802372F8(i, 4, 1);
+    }
+}
+static inline void sykyRestorePlayers(SykySavedPlayers* saved) {
+    for (int i = 0; i < 4; i++) {
+        if (!IsPlayerLinked(i)) {
+            fn_802372F8(i, saved->movement[i], saved->mode[i]);
+        }
+    }
+}
+static inline bool sykySharesPlayerRoom(u8* p, int player) {
+    s32 room = *(s32*)(p + 4);
+    return room == GetPlayerRoom(player);
+}
+/* Creates a flying target of the given kind, facing `direction`. */
+static inline void sykySpawnTarget(void* pos, s32 kind, int direction) {
+    int id = Actor_CreateByID(GetActorPool(), 0x53594B59, 0, pos, kind, -1, -1);
+    if (id >= 0) {
+        u8* target = ActorPool_GetByHandle(GetActorPool(), id);
+        if (target) {
+            *(s32*)(target + 0x98) = direction;
+        }
+    }
+}
 
 extern const f32 lbl_8053E4BC;
 extern const f32 lbl_8053E4C0;
@@ -473,22 +502,22 @@ extern "C" void fn_8019F3AC(u8* p) {
  JGeometry::TVec3<f32> copy0,copy1,copy4,copy6;
  JGeometry::TVec3<f32> dir0,dir1,dir2,dir6;
  f32 dist0,dist1,dist2,dist6;
- int direction,id,i,count;
+ int direction,i,count;
  marker=(*(JGeometry::TVec3<f32>*)(p+0xc));
  spawn.set(*(JGeometry::TVec3<f32>*)(p+0xc));
  marker.y-=lbl_8053E4BC;
  saved=(*(JGeometry::TVec3<f32>*)(p+0xc));
  box.set(*(JGeometry::TBox2<f32>*)(p+0x60));
  box.addPos(*(JGeometry::TVec2<f32>*)&spawn);
- fn_80239914(&box,(*(s32*)(p+4)),(*(s32*)(p+0x198)));
+ Players_RegisterArea(&box,(*(s32*)(p+4)),(*(s32*)(p+0x198)));
  box=*(JGeometry::TBox2<f32>*)(p+0x70);
  box.addPos(*(JGeometry::TVec2<f32>*)(p+0xc));
  switch((*(s32*)(p+0x230))){
  case 0:{
    count=0;
-   for(i=0;i<4;i++){s32 room=(*(s32*)(p+4));if(room!=GetPlayerRoom(i)){count=1;break;}}
+   for(i=0;i<4;i++)if(!sykySharesPlayerRoom(p,i)){count=1;break;}
    if(count){
-     fn_8022FEB8(&box,(*(s32*)(p+4)),(*(s32*)(p+0x198)),1,0);
+     Players_OfferInteractionInArea(&box,(*(s32*)(p+4)),(*(s32*)(p+0x198)),1,0);
      (*(s32*)(p+0x250))=Talk_GetRequestingPlayer((*(s32*)(p+0x198)));
      if((*(s32*)(p+0x250))<0 || !fn_802300EC((*(s32*)(p+0x250))))break;
      s32 handle=(*(s32*)(p+0x198));s32 room=(*(s32*)(p+4));copy0=marker;
@@ -503,7 +532,7 @@ extern "C" void fn_8019F3AC(u8* p) {
 }
      (*(s32*)(p+0x230))=8;
    }else{
-     fn_8022FEB8(&box,(*(s32*)(p+4)),(*(s32*)(p+0x198)),1,0);
+     Players_OfferInteractionInArea(&box,(*(s32*)(p+4)),(*(s32*)(p+0x198)),1,0);
      (*(s32*)(p+0x250))=Talk_GetRequestingPlayer((*(s32*)(p+0x198)));
      if((*(s32*)(p+0x250))<0)break;
      s32 handle=(*(s32*)(p+0x198));s32 room=(*(s32*)(p+4));copy1=marker;
@@ -520,7 +549,7 @@ extern "C" void fn_8019F3AC(u8* p) {
    }
  }break;
  case 1:
-   fn_8022FEB8(&box,(*(s32*)(p+4)),(*(s32*)(p+0x198)),1,0);
+   Players_OfferInteractionInArea(&box,(*(s32*)(p+4)),(*(s32*)(p+0x198)),1,0);
    if(fn_803865B8((*(s32*)(p+0x250)))){
      switch(fn_8037EFB4((*(s32*)(p+0x250)))){
        case 0:fn_8038470C((*(s32*)(p+0x250)),0x335);(*(s32*)(p+0x230))=2;break;
@@ -528,9 +557,9 @@ extern "C" void fn_8019F3AC(u8* p) {
      }
    }break;
  case 2:
-   fn_8022FEB8(&box,(*(s32*)(p+4)),(*(s32*)(p+0x198)),1,0);
+   Players_OfferInteractionInArea(&box,(*(s32*)(p+4)),(*(s32*)(p+0x198)),1,0);
    if(Talk_IsFinished((*(s32*)(p+0x250)),(*(s32*)(p+0x198)))){
-     fn_80230534(0);fn_801F0D20(p,0x3a);
+     fn_80230534(0);Actor_PlayJingle(p,0x3a);
      Sound_StartBgm(gSoundMgr,0x1000007,1,0);fn_8022B194();
      (*(s32*)(p+0x98))=2;(*(s32*)(p+0x24c))=0;(*(s32*)(p+0x250))=0;(*(s32*)(p+0x254))=0;(*(s32*)(p+0x258))=0;(*(s32*)(p+0x25c))=0;(*(s32*)(p+0x260))=0;
      (*(s32*)(p+0x23c))=120;(*(s32*)(p+0x240))=0;(*(s32*)(p+0x244))=0;
@@ -548,13 +577,13 @@ extern "C" void fn_8019F3AC(u8* p) {
    spawn.set(*(JGeometry::TVec3<f32>*)(p+0xc));
    (*(f32*)(p+0xc))=lbl_8053E4C8;(*(f32*)(p+0x10))=lbl_8053E4CC;
    box=*(JGeometry::TBox2<f32>*)(p+0x70);box.addPos(*(JGeometry::TVec2<f32>*)(p+0xc));
-   fn_80239914(&box,(*(s32*)(p+4)),(*(s32*)(p+0x198)));
+   Players_RegisterArea(&box,(*(s32*)(p+4)),(*(s32*)(p+0x198)));
    (*(JGeometry::TVec3<f32>*)(p+0xc)).set(spawn);
    for(i=0,count=0;i<4;i++)if(Player_IsEnabled(i) && GetPlayerRoom(i)<8)count=1;
    if(!count){
      u8* mgr=(u8*)GetAreaManager();
      camera=*(JGeometry::TBox2<f32>*)(mgr+0xcc);
-     u8* c=*(u8**)((u8*)lbl_8053AB10+0x24);
+     u8* c=*(u8**)((u8*)gGraphicsMgr+0x24);
      if(c[0x7f5]==0){
        c[0x7f4]=1;*(s32*)(c+0x7f8)=5;
        *(f32*)(c+0x808)=camera.i.x;*(f32*)(c+0x80c)=camera.i.y;
@@ -562,7 +591,7 @@ extern "C" void fn_8019F3AC(u8* p) {
        c[0x7f6]=0;
      }
      if((*(s32*)(p+0x260))==0){
-       for(int i=0;i<4;i++){((SykySavedPlayers*)p)->movement[i]=fn_802373EC(i);((SykySavedPlayers*)p)->mode[i]=fn_8023725C(i);fn_802372F8(i,4,1);}
+       sykySavePlayers((SykySavedPlayers*)p);
        (*(s32*)(p+0x260))=1;
      }
    }
@@ -576,34 +605,31 @@ extern "C" void fn_8019F3AC(u8* p) {
        (*(s32*)(p+0x2ac))=-1;
        if(!fn_801F68E0(GetActorPool()))break;
        for(int i=0;i<4;i++)fn_80230C6C(i);
-       fn_801F0D20(p,0x3b);fn_80458508(gSoundMgr,0);
+       Actor_PlayJingle(p,0x3b);Sound_SetBgmTempoMode(gSoundMgr,0);
        (*(s32*)(p+0x98))=2;(*(s32*)(p+0x24c))=0;(*(s32*)(p+0x250))=0;(*(s32*)(p+0x254))=0;(*(s32*)(p+0x258))=0;(*(s32*)(p+0x25c))=0;
        (*(s32*)(p+0x23c))=0;(*(s32*)(p+0x240))=0;(*(s32*)(p+0x244))=0;(*(u8*)(p+0x28c))=0;(*(s32*)(p+0x230))=4;break;
      }
    }
    if((*(s32*)(p+0x258))==0){
-     count=0;for(i=0;i<4;i++)if(gShotCounts[i]>=5||IsPlayerLinked(i))count++;
-     if(count>=4){fn_801F0D20(p,0x3f);fn_80458508(gSoundMgr,1);(*(s32*)(p+0x258))=1;}
+     for(i=0,count=0;i<4;i++)if(gShotCounts[i]>=5||IsPlayerLinked(i))count++;
+     if(count>=4){Actor_PlayJingle(p,0x3f);Sound_SetBgmTempoMode(gSoundMgr,1);(*(s32*)(p+0x258))=1;}
    }
    if((*(s32*)(p+0x23c))==0){
      if(sykyRand01()<lbl_8053E484){spawn.x=lbl_8053E48C;direction=1;}
      else{spawn.x=lbl_8053E490;direction=0;}
      spawn.y=lbl_8053E4D0;
-     id=Actor_CreateByID(GetActorPool(),0x53594B59,0,&spawn,1,-1,-1);
-     if(id>=0){u8* obj=ActorPool_GetByHandle(GetActorPool(),id);if(obj)*(s32*)(obj+0x98)=direction;}
+     sykySpawnTarget(&spawn,1,direction);
      (*(s32*)(p+0x23c))=120;
    }
    if((*(s32*)(p+0x240))==0){
      spawn.x=lbl_8053E48C;spawn.y=lbl_8053E4D4;
-     id=Actor_CreateByID(GetActorPool(),0x53594B59,0,&spawn,2,-1,-1);
-     if(id>=0){u8* obj=ActorPool_GetByHandle(GetActorPool(),id);if(obj)*(s32*)(obj+0x98)=1;}
+     sykySpawnTarget(&spawn,2,1);
      (*(s32*)(p+0x240))=60;(*(s32*)(p+0x250))++;
      if((*(s32*)(p+0x250))>=3){(*(s32*)(p+0x250))=0;(*(s32*)(p+0x240))=(s32)(lbl_8053E4D8*sykyRand01())+90;}
    }
    if((*(s32*)(p+0x244))==0){
      spawn.x=lbl_8053E490;spawn.y=lbl_8053E4DC;
-     id=Actor_CreateByID(GetActorPool(),0x53594B59,0,&spawn,3,-1,-1);
-     if(id>=0){u8* obj=ActorPool_GetByHandle(GetActorPool(),id);if(obj)*(s32*)(obj+0x98)=0;}
+     sykySpawnTarget(&spawn,3,0);
      (*(s32*)(p+0x244))=100;(*(s32*)(p+0x254))++;
      if((*(s32*)(p+0x254))>=3)(*(s32*)(p+0x254))=0;
    }
@@ -623,11 +649,11 @@ extern "C" void fn_8019F3AC(u8* p) {
    fn_8022FE80((*(s32*)(p+0x2ac)),GetPlayerRoom((*(s32*)(p+0x2ac))),(*(s32*)(p+0x198)),0,0);
    if(fn_803865B8((*(s32*)(p+0x2ac))) && fn_80384C58((*(s32*)(p+0x2ac)),(*(s32*)(p+0x198)))){
      fn_801F6884(GetActorPool());
-     for(int i=0;i<4;i++)if(!IsPlayerLinked(i))fn_802372F8(i,((SykySavedPlayers*)p)->movement[i],((SykySavedPlayers*)p)->mode[i]);
-     fn_80138B7C(lbl_8053AAF8);((Actor*)p)->v10(0xff,1);fn_8022B17C();(*(s32*)(p+0x230))=6;
+     sykyRestorePlayers((SykySavedPlayers*)p);
+     fn_80138B7C(gGameContext);((Actor*)p)->v10(0xff,1);fn_8022B17C();(*(s32*)(p+0x230))=6;
    }break;
  case 6:{
-   fn_8022FEB8(&box,(*(s32*)(p+4)),(*(s32*)(p+0x198)),1,0);
+   Players_OfferInteractionInArea(&box,(*(s32*)(p+4)),(*(s32*)(p+0x198)),1,0);
    (*(s32*)(p+0x250))=Talk_GetRequestingPlayer((*(s32*)(p+0x198)));
    if((*(s32*)(p+0x250))<0 || !fn_802300EC((*(s32*)(p+0x250))))break;
    s32 handle=(*(s32*)(p+0x198));s32 room=(*(s32*)(p+4));copy6=marker;
@@ -643,10 +669,10 @@ extern "C" void fn_8019F3AC(u8* p) {
    (*(s32*)(p+0x230))=7;
  }break;
  case 7:
-   fn_8022FEB8(&box,(*(s32*)(p+4)),(*(s32*)(p+0x198)),1,0);
+   Players_OfferInteractionInArea(&box,(*(s32*)(p+4)),(*(s32*)(p+0x198)),1,0);
    if(Talk_IsFinished((*(s32*)(p+0x250)),(*(s32*)(p+0x198)))){(*(s32*)(p+0x98))=2;(*(s32*)(p+0x230))=6;}break;
  case 8:
-   fn_8022FEB8(&box,(*(s32*)(p+4)),(*(s32*)(p+0x198)),1,0);
+   Players_OfferInteractionInArea(&box,(*(s32*)(p+4)),(*(s32*)(p+0x198)),1,0);
    if(Talk_IsFinished((*(s32*)(p+0x250)),(*(s32*)(p+0x198))))(*(s32*)(p+0x230))=0;break;
  }
  for(int i=0;i<4;i++)if(((s32*)(p+0x238))[i]>0)((s32*)(p+0x238))[i]--;
@@ -659,11 +685,11 @@ extern "C" void __dt__5ActorFv(void* this_, s16 freeFlag);
 extern "C" void __dl__FPv(void* p);
 extern "C" void fn_8022B17C(void);
 extern "C" void fn_80138B7C(void* p);
-extern "C" void fn_80458508(void* p, s32 x);
+extern "C" void Sound_SetBgmTempoMode(void* p, s32 x);
 extern "C" u8 IsPlayerLinked(s32 i);
 extern "C" void fn_802372F8(s32 i, s32 a, s32 b);
 extern void* lbl_804A2B18[];
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern "C" void* fn_801A024C(u8* this_, s16 freeFlag) {
     s32 i;
     u8* cur;
@@ -673,9 +699,9 @@ extern "C" void* fn_801A024C(u8* this_, s16 freeFlag) {
             s32 state = *(s32*)(this_ + 0x230);
             if (state == 3 || state == 4) {
                 fn_8022B17C();
-                if (*(s32*)((u8*)lbl_8053AAF8 + 0x4c) != 9) {
-                    fn_80138B7C(lbl_8053AAF8);
-                    fn_80458508(gSoundMgr, 0);
+                if (*(s32*)((u8*)gGameContext + 0x4c) != 9) {
+                    fn_80138B7C(gGameContext);
+                    Sound_SetBgmTempoMode(gSoundMgr, 0);
                 }
                 for (i = 0, cur = this_; i < 4; i++, cur += 4) {
                     if (IsPlayerLinked(i) == 0) {

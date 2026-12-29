@@ -65,13 +65,13 @@ extern "C" void* fn_801D0F40(void* this_);
 extern "C" void* GetAreaManager(void);
 extern "C" void AreaManager_ShakeRoom(void* mgr, s32 id, s32 a, f32 x, f32 y);
 extern "C" void fn_80134DE4(void* game, s32 a, s32 b);
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern "C" void Actor_PlaySound(void* this_, s32 p1, s32 p2);
 extern "C" void fn_801DAD88(void* mgr);
 extern "C" void fn_801DAF3C(void* mgr, void* p);
 extern "C" void detach__5ActorFv(void* this_);
 extern "C" void ItemBase_Init(void* this_);
-extern "C" void fn_801D2608(void* ctrl, void* seqs, s32 num);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void* ctrl, void* seqs, s32 num);
 extern "C" void AnmSeqCtrl_SetSeq(void* ctrl, s32 seq, s32 mode, bool keep);
 extern "C" void fn_801D1D60(void* ctrl);
 extern void* lbl_8053A150[2];
@@ -87,7 +87,7 @@ extern "C" void fn_801DC7D0(u8* this_) {
         break;
     case 1:
         AreaManager_ShakeRoom(GetAreaManager(), *(s32*)(this_ + 0x4), 0, lbl_8053F360, lbl_8053F364);
-        fn_80134DE4(lbl_8053AAF8, 1, 0);
+        fn_80134DE4(gGameContext, 1, 0);
         if (*(s32*)(this_ + 0x24c) >= 60) {
             Actor_PlaySound(this_, 0x40055, 0);
             *(u16*)((u8*)LinkMgr_Get() + 0x84) &= ~1;
@@ -126,7 +126,7 @@ extern "C" void fn_801DC89C(u8* this_) {
     *(s32*)(this_ + 0x250) = -1;
     *(f32*)(this_ + 0x254) = lbl_8053F344;
     *(f32*)(this_ + 0x258) = lbl_8053F344;
-    fn_801D2608(this_ + 0x270, lbl_8053A150, 2);
+    AnmSeqCtrl_SetSequenceTable(this_ + 0x270, lbl_8053A150, 2);
     AnmSeqCtrl_SetSeq(this_ + 0x270, 0, 2, false);
     fn_801D1D60(this_ + 0x270);
     fn_801DAF3C(LinkMgr_Get(), *(void**)(this_ + 0x198));
@@ -229,7 +229,7 @@ static inline void BoitTossUp(JGeometry::TVec3<f32>& vel) {
     f32 two;
     f32 x;
     f32 y;
-    BoitGame* gy = (BoitGame*)lbl_8053AAF8;
+    BoitGame* gy = (BoitGame*)gGameContext;
     gy->rnd.seed = gy->rnd.seed * 0x19660d + 0x3c6ef35f;
     uy.s = (gy->rnd.seed >> 9) | 0x3f800000;
     rand = uy.f;
@@ -240,7 +240,7 @@ static inline void BoitTossUp(JGeometry::TVec3<f32>& vel) {
     f32 zero = lbl_8053F344;
     rand -= one;
     y = y - two * rand;
-    BoitGame* gx = (BoitGame*)lbl_8053AAF8;
+    BoitGame* gx = (BoitGame*)gGameContext;
     gx->rnd.seed = gx->rnd.seed * 0x19660d + 0x3c6ef35f;
     ux.s = (gx->rnd.seed >> 9) | 0x3f800000;
     x = ux.f;
@@ -266,7 +266,7 @@ static inline void BoitScatter(JGeometry::TVec3<f32>& vel) {
     f32 x;
     f32 y;
     f32 z;
-    gz = (BoitGame*)lbl_8053AAF8;
+    gz = (BoitGame*)gGameContext;
     gz->rnd.seed = gz->rnd.seed * 0x19660d + 0x3c6ef35f;
     uz.s = (gz->rnd.seed >> 9) | 0x3f800000;
     one = lbl_8053F340;
@@ -276,14 +276,14 @@ static inline void BoitScatter(JGeometry::TVec3<f32>& vel) {
     rand = uz.f;
     rand -= one;
     z = z * rand + z;
-    gy = (BoitGame*)lbl_8053AAF8;
+    gy = (BoitGame*)gGameContext;
     gy->rnd.seed = gy->rnd.seed * 0x19660d + 0x3c6ef35f;
     uy.s = (gy->rnd.seed >> 9) | 0x3f800000;
     rand = uy.f;
     rand -= one;
     rand = two * rand - one;
     y = spread * rand;
-    gx = (BoitGame*)lbl_8053AAF8;
+    gx = (BoitGame*)gGameContext;
     gx->rnd.seed = gx->rnd.seed * 0x19660d + 0x3c6ef35f;
     ux.s = (gx->rnd.seed >> 9) | 0x3f800000;
     randX = ux.f;

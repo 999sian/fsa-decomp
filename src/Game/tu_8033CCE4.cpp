@@ -23,8 +23,8 @@ extern "C" {
 extern const f32 lbl_805421B0;
 extern char lbl_804AC2D8[];
 void __dt__5ActorFv(void*, s32);
-extern const JGeometry::TVec3f lbl_80471E28[];
-bool fn_801F2618(void*, JGeometry::TVec3f*, int);
+extern const Vec sHeavyBlockMoveOffsets[];
+bool Actor_ResolveTerrainCollision(void*, JGeometry::TVec3f*, int);
 bool fn_8023B0F4(int, f32*, int, f32, int);
 int GetPlayerFormation(int);
 bool fn_8022F478(int);
@@ -33,14 +33,14 @@ s32 CountPlayersStandingOn(s32);
 s32 fn_80238BC4(s32);
 void fn_80238E08(s32);
 void* GetAreaManager(void);
-void fn_802D7584(void*, s32, u8);
+void AreaManager_SetActorFlag(void*, s32, u8);
 void Actor_PlaySound(void*, s32, s32);
 s32 SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
-void fn_8022FEB8(f32*, s32, s32, s32, s32);
+void Players_OfferInteractionInArea(f32*, s32, s32, s32, s32);
 s32 Talk_GetRequestingPlayer(s32);
 f32* GetPlayerPosition(s32);
 bool fn_802300EC(s32);
-bool fn_8038C678(s32, s32, s32, s32, void*, s32);
+bool Msg_TryShowForPlayer(s32, s32, s32, s32, void*, s32);
 s32 Player_GetFacingByIndex(s32);
 }
 
@@ -91,7 +91,7 @@ struct UnkObj8033D4CC {
 extern "C" void fn_8033D4CC(UnkObj8033D4CC* self);
 extern "C" int __float_epsilon[];
 extern "C" const f32 lbl_805421C4;
-extern "C" s32 lbl_804ABC80[];
+extern "C" s32 sHeavyBlockFrameDurations[];
 
 struct UnkObj8033D264 {
     u8 pad0[4];
@@ -123,7 +123,7 @@ typedef f32 Mtx[3][4];
 extern "C" void PSMTXIdentity(Mtx m);
 extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 mode, f32 a, f32 b);
 extern "C" void Actor_SyncSpriteToGba(void* h, s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
-extern "C" void* fn_804032E8(u32 tag, const char* name);
+extern "C" void* Archive10_GetResource(u32 tag, const char* name);
 extern "C" void Actor_DrawTexture(void* this_, void* res, DrawRec* rec, s32 n, f32 a, f32 b, f32 c);
 extern "C" s32 lbl_804ABCA0[][4];
 extern "C" f32 lbl_805421A0;
@@ -133,7 +133,7 @@ extern "C" f32 lbl_805421AC;
 extern "C" f32 lbl_805421B4;
 // Draw the pyramid decoration for its current state and update its GBA sprite when present.
 extern "C" void fn_8033CD44(PyramidDecoration* decoration) {
-    u8* resourceData = (u8*)lbl_80471E28;
+    u8* resourceData = (u8*)sHeavyBlockMoveOffsets;
     const char* archiveName;
     s32 spriteId;
     s32 state = decoration->mDrawState;
@@ -209,7 +209,7 @@ extern "C" void fn_8033CD44(PyramidDecoration* decoration) {
         return;
     }
     case 4: {
-        void* texture = fn_804032E8('TIMG', (const char*)(resourceData + PYRAMID_DECORATION_TEXTURE_NAME));
+        void* texture = Archive10_GetResource('TIMG', (const char*)(resourceData + PYRAMID_DECORATION_TEXTURE_NAME));
         Actor_DrawTexture(decoration, texture, NULL, 7, 0.0f, 0.0f, 0.0f);
         return;
     }
@@ -218,18 +218,22 @@ extern "C" void fn_8033CD44(PyramidDecoration* decoration) {
     }
 }
 
-extern "C" bool fn_8033D264(UnkObj8033D264* self, u8 dir) {
+#pragma opt_propagation off
+extern "C" bool HeavyBlock_CanMove(UnkObj8033D264* self, u8 dir) {
+    f32 vy;
+    JGeometry::TVec3f saved;
+    JGeometry::TVec3f out;
+    JGeometry::TBox2f rect;
     s32 h;
     bool result = false;
-    JGeometry::TVec3f saved;
-    const JGeometry::TVec3f& off = lbl_80471E28[dir];
     saved = self->mPos;
-    self->mOffset.x = off.x;
-    self->mOffset.y = off.y;
-    self->mOffset.z = off.z;
-    self->mPos.add(self->mOffset);
-    JGeometry::TVec3f out(0.0f, 0.0f, 0.0f);
-    if (fn_801F2618(self, &out, 0)) {
+    self->mOffset.x = sHeavyBlockMoveOffsets[dir].x;
+    vy = sHeavyBlockMoveOffsets[dir].y;
+    self->mOffset.y = vy;
+    self->mOffset.z = sHeavyBlockMoveOffsets[dir].z;
+    self->mPos += self->mOffset;
+    out.set(0.0f, 0.0f, 0.0f);
+    if (Actor_ResolveTerrainCollision(self, &out, 0)) {
         switch (dir) {
         case 0:
             if (out.x >= 0.0f) result = true;
@@ -248,18 +252,11 @@ extern "C" bool fn_8033D264(UnkObj8033D264* self, u8 dir) {
         result = true;
     }
     if (!result) {
-        f32 rect[4];
-        rect[0] = self->mRect[0];
-        rect[1] = self->mRect[1];
-        rect[2] = self->mRect[2];
-        rect[3] = self->mRect[3];
-        rect[0] += self->mPos.x;
-        rect[1] += self->mPos.y;
-        rect[2] += self->mPos.x;
-        rect[3] += self->mPos.y;
+        rect.set(*(JGeometry::TBox2f*)self->mRect);
+        rect.addPos(*(JGeometry::TVec2<f32>*)&self->mPos);
         result = true;
         for (int i = 0; i < 4; i++) {
-            if (fn_8023B0F4(i, rect, self->unk4, 0.0f, 0)) {
+            if (fn_8023B0F4(i, (f32*)&rect, self->unk4, 0.0f, 0)) {
                 if (GetPlayerFormation(i) != 5 || !fn_8022F478(i)) {
                     h = self->unk198;
                     s32 r = fn_80238CB4(i);
@@ -272,7 +269,7 @@ extern "C" bool fn_8033D264(UnkObj8033D264* self, u8 dir) {
     self->mOffset.set(0.0f, 0.0f, 0.0f);
     return result;
 }
-
+#pragma opt_propagation reset
 extern f32 lbl_805421C8;
 extern char lbl_804AC2D8[];
 void __dt__5ActorFv(void*, s32);
@@ -294,17 +291,17 @@ s32 CountPlayersStandingOn(s32);
 s32 fn_80238BC4(s32);
 void fn_80238E08(s32);
 void* GetAreaManager(void);
-void fn_802D7584(void*, s32, u8);
+void AreaManager_SetActorFlag(void*, s32, u8);
 void Actor_PlaySound(void*, s32, s32);
 s32 SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
-void fn_8022FEB8(f32*, s32, s32, s32, s32);
+void Players_OfferInteractionInArea(f32*, s32, s32, s32, s32);
 s32 Talk_GetRequestingPlayer(s32);
 f32* GetPlayerPosition(s32);
 bool fn_802300EC(s32);
-bool fn_8038C678(s32, s32, s32, s32, void*, s32);
+bool Msg_TryShowForPlayer(s32, s32, s32, s32, void*, s32);
 s32 Player_GetFacingByIndex(s32);
 extern f32 lbl_805421A0;
-bool fn_8033D264(void*, u8);
+bool HeavyBlock_CanMove(void*, u8);
 // Handle a coordinated push, return the object toward its anchor, or open its interaction prompt.
 extern "C" void fn_8033D4CC(UnkObj8033D4CC* object) {
     JGeometry::TVec3f probeOffset;
@@ -320,7 +317,7 @@ extern "C" void fn_8033D4CC(UnkObj8033D4CC* object) {
             probeOffset.y = lbl_804A79E0[pushDirection].y;
             probeOffset.z = lbl_804A79E0[pushDirection].z;
             object->mPos.add(probeOffset);
-            bool blocked = fn_801F2618(object, NULL, 0);
+            bool blocked = Actor_ResolveTerrainCollision(object, NULL, 0);
             if (blocked) {
                 object->mPos = originalPosition;
                 return;
@@ -334,12 +331,12 @@ extern "C" void fn_8033D4CC(UnkObj8033D4CC* object) {
                 }
             }
             if (object->m260 == 2) {
-                if (!fn_8033D264((UnkObj8033D264*)object, (u8)pushDirection)) {
+                if (!HeavyBlock_CanMove((UnkObj8033D264*)object, (u8)pushDirection)) {
                     return;
                 }
             }
             if (object->m264 == 0) {
-                fn_802D7584(GetAreaManager(), object->m16c, (u8)(pushDirection + 1));
+                AreaManager_SetActorFlag(GetAreaManager(), object->m16c, (u8)(pushDirection + 1));
             }
             if (pushDirection >= 0 && pushDirection < 4) {
                 fn_80238E08(object->mHandle);
@@ -434,7 +431,7 @@ extern "C" void fn_8033D4CC(UnkObj8033D4CC* object) {
                 return;
             }
         }
-        fn_8022FEB8((f32*)&promptBounds, object->room, object->mHandle, 1, 0);
+        Players_OfferInteractionInArea((f32*)&promptBounds, object->room, object->mHandle, 1, 0);
         object->m258 = Talk_GetRequestingPlayer(object->mHandle);
         if (object->m258 < 0) {
             return;
@@ -448,7 +445,7 @@ extern "C" void fn_8033D4CC(UnkObj8033D4CC* object) {
         s32 roomHandle = object->mHandle;
         s32 room = object->room;
         promptPosition = object->mPos;
-        if (!fn_8038C678(object->m258, object->m268, roomHandle, room, &promptPosition, 0)) {
+        if (!Msg_TryShowForPlayer(object->m258, object->m268, roomHandle, room, &promptPosition, 0)) {
             return;
         }
         object->m234 = 1;
@@ -464,13 +461,13 @@ extern f32 lbl_805421E4;
 extern f32 lbl_805421E8;
 void* fn_8020D58C(s32);
 extern "C" void fn_8020D7D0(void*, s32);
-extern "C" void fn_80239914(f32*, s32, s32);
+extern "C" void Players_RegisterArea(f32*, s32, s32);
 extern "C" void ReleaseEmitter(s32);
-void fn_801F0D20(void*, s32, s32);
+void Actor_PlayJingle(void*, s32, s32);
 extern "C" void UpdateEmitterPosition(s32, s32, s32, s32, s32 last = 1);
 s32 Talk_IsFinished(s32, s32);
 extern "C" u8* fn_8020D58C(void);
-extern "C" void fn_801F0D20(void* this_, s32 n);
+extern "C" void Actor_PlayJingle(void* this_, s32 n);
 extern "C" void fn_8033DA78(UnkObj8033D4CC* this_) {
     JGeometry::TBox2<f32> box;
     JGeometry::TVec3f tmp2;
@@ -484,7 +481,7 @@ extern "C" void fn_8033DA78(UnkObj8033D4CC* this_) {
     f32 t;
     box.set(*(JGeometry::TBox2<f32>*)this_->mRect);
     box.addPos(*(JGeometry::TVec2<f32>*)&this_->mPos);
-    fn_80239914((f32*)&box, this_->room, this_->mHandle);
+    Players_RegisterArea((f32*)&box, this_->room, this_->mHandle);
     if (this_->m25c != 0 && this_->m25c != 2) {
         s32 h = this_->mHandle;
         u8* p = fn_8020D58C();
@@ -520,7 +517,7 @@ extern "C" void fn_8033DA78(UnkObj8033D4CC* this_) {
             if (((this_->mSpawnParam >> 16) & 1) == 0 && PSVECDistance(&this_->mPos, &this_->mAnchor) >= (f32)(this_->m260 * 16) - lbl_805421C8) {
                 this_->m244 = -1;
                 ((Actor*)this_)->v10(0xff, 1);
-                if (this_->m25c != 4) fn_801F0D20(this_, 3);
+                if (this_->m25c != 4) Actor_PlayJingle(this_, 3);
             } else {
                 this_->m244 = 8;
                 this_->m248 = 30;
@@ -529,14 +526,14 @@ extern "C" void fn_8033DA78(UnkObj8033D4CC* this_) {
             box2.set(*(JGeometry::TBox2<f32>*)this_->mRect);
     box2.addPos(*(JGeometry::TVec2<f32>*)&this_->mPos);
             if (this_->m25c == 0 || this_->m25c == 2) {
-                fn_8022FEB8((f32*)&box2, this_->room, this_->mHandle, 1, 0);
+                Players_OfferInteractionInArea((f32*)&box2, this_->room, this_->mHandle, 1, 0);
                 this_->m258 = Talk_GetRequestingPlayer(this_->mHandle);
                 if (this_->m258 >= 0) {
                     if (lbl_805421B0 == GetPlayerPosition(this_->m258)[2] && fn_802300EC(this_->m258)) {
                         s32 handle = this_->mHandle;
                         s32 room = this_->room;
                         tmp2 = this_->mPos;
-                        if (fn_8038C678(this_->m258, this_->m268, handle, room, &tmp2, 0)) {
+                        if (Msg_TryShowForPlayer(this_->m258, this_->m268, handle, room, &tmp2, 0)) {
                             this_->m234 = 1;
                             this_->m254 = Player_GetFacingByIndex(this_->m258);
                             this_->m254 ^= 1;
@@ -555,7 +552,7 @@ extern "C" void fn_8033DA78(UnkObj8033D4CC* this_) {
                 else {
                     saved = this_->mVel;
                     u8 flag;
-                    if (this_->m260 == 2 && 19.9f == f30 && PSVECDistance(pos, &this_->mPrev) >= lbl_805421C4 && this_->m26c != 0 && !fn_8033D264((UnkObj8033D264*)this_, (u8)(this_->m26c - 1))) flag = 0;
+                    if (this_->m260 == 2 && 19.9f == f30 && PSVECDistance(pos, &this_->mPrev) >= lbl_805421C4 && this_->m26c != 0 && !HeavyBlock_CanMove((UnkObj8033D264*)this_, (u8)(this_->m26c - 1))) flag = 0;
                     else {
                         this_->mVel = saved;
                         flag = 1;
@@ -569,14 +566,14 @@ extern "C" void fn_8033DA78(UnkObj8033D4CC* this_) {
                 box3.set(*(JGeometry::TBox2<f32>*)this_->mRect);
     box3.addPos(*(JGeometry::TVec2<f32>*)pos);
                 if (this_->m25c == 0 || this_->m25c == 2) {
-                    fn_8022FEB8((f32*)&box3, this_->room, this_->mHandle, 1, 0);
+                    Players_OfferInteractionInArea((f32*)&box3, this_->room, this_->mHandle, 1, 0);
                     this_->m258 = Talk_GetRequestingPlayer(this_->mHandle);
                     if (this_->m258 >= 0) {
                         if (lbl_805421B0 == GetPlayerPosition(this_->m258)[2] && fn_802300EC(this_->m258)) {
                             s32 handle = this_->mHandle;
                             s32 room = this_->room;
                             tmp3 = this_->mPos;
-                            if (fn_8038C678(this_->m258, this_->m268, handle, room, &tmp3, 0)) {
+                            if (Msg_TryShowForPlayer(this_->m258, this_->m268, handle, room, &tmp3, 0)) {
                                 this_->m234 = 1;
                                 this_->m254 = Player_GetFacingByIndex(this_->m258);
                                 this_->m254 ^= 1;
@@ -588,7 +585,7 @@ extern "C" void fn_8033DA78(UnkObj8033D4CC* this_) {
         }
         break;
     case 1:
-        fn_8022FEB8((f32*)&box, this_->room, this_->mHandle, 1, 0);
+        Players_OfferInteractionInArea((f32*)&box, this_->room, this_->mHandle, 1, 0);
         if ((u8)Talk_IsFinished(this_->m258, this_->mHandle)) {
             this_->m234 = 0;
             this_->m254 = 2;
@@ -600,7 +597,7 @@ extern "C" void fn_8033DA78(UnkObj8033D4CC* this_) {
         if (this_->m24c <= 0) {
             this_->m250++;
             this_->m250 &= 3;
-            this_->m24c = lbl_804ABC80[this_->m250];
+            this_->m24c = sHeavyBlockFrameDurations[this_->m250];
         }
     }
 }
@@ -613,80 +610,83 @@ extern "C" const f32 lbl_805421FC;
 extern "C" const f32 lbl_80542200;
 extern "C" const f32 lbl_80542204;
 extern "C" const f32 lbl_80542208;
-extern "C" u8 fn_8028D4DC(void* a, s32 b, s32 c);
-extern "C" void fn_8033E188(UnkObj8033D4CC* self) {
-    self->m25c = (self->mSpawnParam >> 12) & 0xf;
-    switch (self->m25c) {
-    case 0:
-    case 1:
-    case 5:
-        self->mPos.add(JGeometry::TVec3f(0.0f, 8.0f, 0.0f));
-        self->mRect[0] = -15.0f;
-        self->mRect[1] = -23.0f;
-        self->mRect[2] = 15.0f;
-        self->mRect[3] = 7.0f;
-        self->mRect2[0] = -15.0f;
-        self->mRect2[1] = -23.0f;
-        self->mRect2[2] = 15.0f;
-        self->mRect2[3] = 7.0f;
-        self->m1a4 = 2;
-        self->m260 = 2;
+extern "C" u8 Actor_ApplySavedPush(void* a, s32 b, s32 c);
+// Set up a heavy block that several players push together: its kind picks the size, the collision boxes
+// and how many players it takes; a push saved on an earlier visit is applied again.
+extern "C" void HeavyPushBlock_Init(HeavyPushBlock* block) {
+    block->mKind = (block->mSpawnParam >> HEAVY_BLOCK_KIND_SHIFT) & HEAVY_BLOCK_KIND_MASK;
+    switch (block->mKind) {
+    case HEAVY_BLOCK_SMALL_CREATURE:
+    case HEAVY_BLOCK_SMALL_1:
+    case HEAVY_BLOCK_SMALL_5:
+        block->mPos.add(JGeometry::TVec3f(0.0f, 8.0f, 0.0f));
+        block->mRect[0] = -15.0f;
+        block->mRect[1] = -23.0f;
+        block->mRect[2] = 15.0f;
+        block->mRect[3] = 7.0f;
+        block->mRect2[0] = -15.0f;
+        block->mRect2[1] = -23.0f;
+        block->mRect2[2] = 15.0f;
+        block->mRect2[3] = 7.0f;
+        block->m1a4 = 2;
+        block->mRequiredPlayers = 2;
         break;
-    case 2:
-    case 3:
-    case 6:
-        self->mPos.add(JGeometry::TVec3f(0.0f, 16.0f, 0.0f));
-        self->mRect[0] = -31.0f;
-        self->mRect[1] = -47.0f;
-        self->mRect[2] = 31.0f;
-        self->mRect[3] = 15.0f;
-        self->mRect2[0] = -31.0f;
-        self->mRect2[1] = -47.0f;
-        self->mRect2[2] = 31.0f;
-        self->mRect2[3] = 15.0f;
-        self->m1a4 = 4;
-        self->m260 = 4;
+    case HEAVY_BLOCK_LARGE_CREATURE:
+    case HEAVY_BLOCK_LARGE_3:
+    case HEAVY_BLOCK_LARGE_6:
+        block->mPos.add(JGeometry::TVec3f(0.0f, 16.0f, 0.0f));
+        block->mRect[0] = -31.0f;
+        block->mRect[1] = -47.0f;
+        block->mRect[2] = 31.0f;
+        block->mRect[3] = 15.0f;
+        block->mRect2[0] = -31.0f;
+        block->mRect2[1] = -47.0f;
+        block->mRect2[2] = 31.0f;
+        block->mRect2[3] = 15.0f;
+        block->m1a4 = 4;
+        block->mRequiredPlayers = 4;
         break;
-    case 4:
-        self->mRect[0] = -31.0f;
-        self->mRect[1] = -31.0f;
-        self->mRect[2] = 31.0f;
-        self->mRect[3] = 31.0f;
-        self->mRect2[0] = -31.0f;
-        self->mRect2[1] = -31.0f;
-        self->mRect2[2] = 31.0f;
-        self->mRect2[3] = 31.0f;
-        self->m1a4 = 4;
-        self->m260 = 4;
+    case HEAVY_BLOCK_PYRAMID:
+        block->mRect[0] = -31.0f;
+        block->mRect[1] = -31.0f;
+        block->mRect[2] = 31.0f;
+        block->mRect[3] = 31.0f;
+        block->mRect2[0] = -31.0f;
+        block->mRect2[1] = -31.0f;
+        block->mRect2[2] = 31.0f;
+        block->mRect2[3] = 31.0f;
+        block->m1a4 = 4;
+        block->mRequiredPlayers = 4;
         break;
     }
 
-    self->mAnchor = self->mPos;
-    self->mVel.set(0.0f, 0.0f, 0.0f);
-    self->m244 = 0;
-    self->m248 = 0;
-    self->m0b8 = 2;
-    self->m234 = 0;
-    self->m250 = 0;
-    self->m24c = lbl_804ABC80[0];
-    self->m254 = 2;
-    self->m258 = -1;
-    self->m272 = 0;
-    self->m268 = (self->mSpawnParam & 0xfff) + 0x12b;
-    self->m265 = 0;
-    self->m264 = (self->mSpawnParam >> 17) & 1;
-    if (self->m264 == 0 && fn_8028D4DC(&self->mPos, self->m260 - 1, self->m16c)) {
-        self->m265 = 1;
-        ((Actor*)self)->v10(0xff, 1);
+    block->mAnchor = block->mPos;
+    block->mVel.set(0.0f, 0.0f, 0.0f);
+    block->mRestTimer = 0;
+    block->mReturnDelay = 0;
+    block->m0b8 = 2;
+    block->mIsTalking = 0;
+    block->mFrameIndex = 0;
+    block->mFrameTimer = sHeavyBlockFrameDurations[0];
+    block->mFacing = 2;
+    block->mTalkingPlayer = -1;
+    block->mIsMoving = 0;
+    block->mMessageId = (block->mSpawnParam & HEAVY_BLOCK_MESSAGE_MASK) + HEAVY_BLOCK_FIRST_MESSAGE;
+    block->mAlreadyPushed = 0;
+    block->mNotSaved = (block->mSpawnParam >> HEAVY_BLOCK_NOT_SAVED_SHIFT) & 1;
+    if (block->mNotSaved == 0 &&
+        Actor_ApplySavedPush(&block->mPos, block->mRequiredPlayers - 1, block->mPlacementIndex)) {
+        block->mAlreadyPushed = 1;
+        ((Actor*)block)->v10(0xff, 1);
     }
 
-    self->mPrev = self->mPos;
-    self->m270 = 1;
-    if (self->m25c == 0 || self->m25c == 2) {
-        self->m270 = 0;
+    block->mPrev = block->mPos;
+    block->mKeepsDirection = 1;
+    if (block->mKind == HEAVY_BLOCK_SMALL_CREATURE || block->mKind == HEAVY_BLOCK_LARGE_CREATURE) {
+        block->mKeepsDirection = 0;
     }
-    self->m26c = 0;
-    self->m271 = 0;
-    self->m230 = 0;
+    block->mFirstDirection = 0;
+    block->mPushInterrupted = 0;
+    block->mEmitter = 0;
 }
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

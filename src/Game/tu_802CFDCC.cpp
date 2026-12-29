@@ -84,8 +84,8 @@ enum {
     FOURCC_SOB = 0x534F4220, // 'SOB ' (Sprite Object Binary resource type)
 };
 
-extern FsaGameManager* lbl_8053AAF8;
-extern FsaRenderManager* lbl_8053AB10;
+extern FsaGameManager* gGameContext;
+extern FsaRenderManager* gGraphicsMgr;
 extern "C" const char lbl_8046E040[];
 extern "C" s32 lbl_8046DFD0[];
 
@@ -104,25 +104,25 @@ extern "C" const f32 lbl_80540E78;
 extern "C" const f32 lbl_80540E80;
 extern "C" const f32 lbl_80540E7C;
 extern "C" const f32 lbl_80540E84;
-extern "C" void fn_802F86CC(u32 sobRenderer, Vec* pos, u32 sobResource, s32 spriteId,
+extern "C" void Map_DrawSpriteFrame(u32 sobRenderer, Vec* pos, u32 sobResource, s32 spriteId,
                             f32 scaleX, f32 scaleY, SobDrawParams* drawParams);
 #include "dolphin/gx/GXStruct.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 
 extern "C" void LightRenderer_DrawShadow(u32 mgr, s32 room, Vec* pos, GXColor color, f32 size);
 static inline void drawShadowCF(s32 room, const JGeometry::TVec3f& pos, f32 size, u8 alpha = 0x80) {
-    LightRenderer_DrawShadow(lbl_8053AB10->mFxMgr, room, (Vec*)&pos, JUtility::TColor(0, 0, 0, alpha), size);
+    LightRenderer_DrawShadow(gGraphicsMgr->mFxMgr, room, (Vec*)&pos, JUtility::TColor(0, 0, 0, alpha), size);
 }
 static inline void drawSobCF(Actor* actor, const JGeometry::TVec3f& pos, s32 spriteId, SobDrawParams& drawParams) {
     if ((s32)actor->field_04 < 8) {
-        fn_802F86CC(lbl_8053AB10->mSobRenderer, (Vec*)&pos,
-                    lbl_8053AAF8->mResMgr->getResource(FOURCC_SOB, lbl_8046E040), spriteId, 1.0f, 1.0f, &drawParams);
+        Map_DrawSpriteFrame(gGraphicsMgr->mSobRenderer, (Vec*)&pos,
+                    gGameContext->mResMgr->getResource(FOURCC_SOB, lbl_8046E040), spriteId, 1.0f, 1.0f, &drawParams);
     }
 }
 extern "C" void* GetActorPool();
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
-extern "C" s32 fn_801F7A08(void* a, u32 b);
-extern "C" void fn_801F35AC(Actor* a);
+extern "C" s32 ActorPool_FindFirstOfType(void* a, u32 b);
+extern "C" void Actor_Deactivate(Actor* a);
 extern "C" void ApproachClamped(void* a, f32 b, f32 c, f32 d);
 extern "C" s32 RandomInt(s32 n);
 extern "C" u8 fn_802DE764(s32 a, s32 b, s32 c);
@@ -249,7 +249,7 @@ extern "C" void fn_802D010C(Actor* actor) {
                         spawner->field_274[spawner->field_240] = Actor_CreateByID(GetActorPool(), 'HNRY', spawner->field_04, &spawner->field_258.x, spawnParam, -1, -1);
                         break;
                     case 16:
-                        if (fn_801F7A08(GetActorPool(), 'BMTY') < 0) {
+                        if (ActorPool_FindFirstOfType(GetActorPool(), 'BMTY') < 0) {
                             spawner->field_274[spawner->field_240] = Actor_CreateByID(GetActorPool(), 'BMTY', spawner->field_04, &spawner->field_258.x, 0x14, -1, -1);
                         }
                         break;
@@ -272,7 +272,7 @@ extern "C" void fn_802D010C(Actor* actor) {
                     spawner->field_254 = 0;
                 }
                 if (spawner->field_234[spawner->field_254] == 16) {
-                    if (fn_801F7A08(GetActorPool(), 'BMTY') < 0) {
+                    if (ActorPool_FindFirstOfType(GetActorPool(), 'BMTY') < 0) {
                         uniqueBombAllowed = 1;
                     }
                 }
@@ -309,7 +309,7 @@ extern "C" void fn_802D010C(Actor* actor) {
             }
         }
         if (spawner->field_674 >= spawner->field_244 - 1) {
-            fn_801F35AC(spawner);
+            Actor_Deactivate(spawner);
         }
         break;
     }

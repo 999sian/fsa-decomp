@@ -3,11 +3,11 @@
 #include "Game/Actor.h"
 #include "JSystem/JGeometry/Box.h"
 
-extern "C" void fn_80230498(s32, const JGeometry::TVec3f&, s32, s32, s32, s32, s32);
+extern "C" void SetPlayerPoseAtPosition(s32, const JGeometry::TVec3f&, s32, s32, s32, s32, s32);
 extern "C" char lbl_804AE230[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
-extern "C" u8* lbl_8053AAF8;
-extern "C" u8* lbl_8053AB10;
+extern "C" u8* gGameContext;
+extern "C" u8* gGraphicsMgr;
 extern "C" f32 lbl_80542CE4;
 extern "C" f32 lbl_80542CD8;
 extern "C" f32 lbl_80542CDC;
@@ -19,17 +19,17 @@ extern "C" f32 lbl_80542CF4;
 extern "C" f32 lbl_80542CF8;
 extern "C" f32 lbl_80542CFC;
 extern "C" f32 lbl_80542D00;
-extern "C" void fn_8036CBBC(Actor*);
+extern "C" void Psw2_UpdateCheerDemo(Actor*);
 extern "C" s32 fn_80239470(void*, u32, void*);
-extern "C" void fn_80239914(void*, u32, void*);
+extern "C" void Players_RegisterArea(void*, u32, void*);
 extern "C" void* GetPlayerPosition(s32);
-extern "C" void fn_8023DFF4(s32, const JGeometry::TVec3f&);
+extern "C" void Player_AddDisplacement(s32, const JGeometry::TVec3f&);
 extern "C" u8 fn_8023077C(void);
 extern "C" void Actor_PlaySound(Actor*, s32, s32);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" const char lbl_80474EAC[];
-extern "C" void fn_802F86CC(void*, void*, void*, s32, s32, f32, f32);
+extern "C" void Map_DrawSpriteFrame(void*, void*, void*, s32, s32, f32, f32);
 extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 
 class SobResMgr {
@@ -50,45 +50,49 @@ extern "C" Actor* fn_8036CB5C(Actor* p, s16 n) {
 }
 
 extern "C" u8 fn_80230534(s32);
-extern "C" void fn_80230FD0(s32, s32);
-extern "C" s32 lbl_80474E70[];
-extern "C" void fn_8036CBBC(Actor* this_) {
-    u8* p = (u8*)this_;
-    JGeometry::TVec3f pos;
-    JGeometry::TVec3f hold;
-    JGeometry::TVec3f next;
+extern "C" void PlayPlayerSoundByIndex(s32, s32);
+extern "C" s32 sPsw2CheerStepFrames[];
+// Once the switch group is solved, takes control of all four players and plays their cheer:
+// a raised pose for 20 frames, then the 13 cheer steps (timed by sPsw2CheerStepFrames), then
+// hands control back. 0x25c is the demo state (<4 waiting, 4 running, -1 done), 0x258 the
+// timer the caller counts down, 0x260 the current step.
+extern "C" void Psw2_UpdateCheerDemo(Actor* this_) {
+    u8* sw = (u8*)this_;
+    JGeometry::TVec3f raisedPos;
+    JGeometry::TVec3f holdPos;
+    JGeometry::TVec3f stepPos;
     s32 i;
-    if (*(s32*)(p+0x25c) >= 0) {
-        if (*(s32*)(p+0x25c) < 4) {
+    if (*(s32*)(sw+0x25c) >= 0) {
+        if (*(s32*)(sw+0x25c) < 4) {
             if (fn_8023077C()) {
-                *(s32*)(p+0x25c) = 4;
-                *(s32*)(p+0x258) = 50;
-                *(s32*)(p+0x260) = 0;
-                for (i=0;i<4;i++) {
-                    pos = *(JGeometry::TVec3f*)GetPlayerPosition(i);
-                    fn_80230498(i,pos+JGeometry::TVec3f(0.0f,7.0f,0.0f),0x2e2,0xff,-0x80,-0x80,1);
+                *(s32*)(sw+0x25c) = 4;
+                *(s32*)(sw+0x258) = 50;
+                *(s32*)(sw+0x260) = 0;
+                for (i = 0; i < 4; i++) {
+                    raisedPos = *(JGeometry::TVec3f*)GetPlayerPosition(i);
+                    SetPlayerPoseAtPosition(i, raisedPos + JGeometry::TVec3f(0.0f, 7.0f, 0.0f), 0x2e2, 0xff, -0x80, -0x80, 1);
                 }
             }
-        } else if (*(s32*)(p+0x260)==0 && *(s32*)(p+0x258)>30) {
-            for (i=0;i<4;i++) {
-                hold = *(JGeometry::TVec3f*)GetPlayerPosition(i);
-                fn_80230498(i,hold,0x2e2,0xff,-0x80,-0x80,1);
+        } else if (*(s32*)(sw+0x260) == 0 && *(s32*)(sw+0x258) > 30) {
+            for (i = 0; i < 4; i++) {
+                holdPos = *(JGeometry::TVec3f*)GetPlayerPosition(i);
+                SetPlayerPoseAtPosition(i, holdPos, 0x2e2, 0xff, -0x80, -0x80, 1);
             }
-        } else if (*(s32*)(p+0x260)<13) {
-            if (*(s32*)(p+0x258)==0) {
-                ++*(s32*)(p+0x260);
-                *(s32*)(p+0x258) = lbl_80474E70[*(s32*)(p+0x260)];
-                for(i=0;i<4;i++) {
-                    next = *(JGeometry::TVec3f*)GetPlayerPosition(i);
-                    fn_80230498(i,next,*(s32*)(p+0x260)+0xdb,0xff,-0x80,-0x80,1);
-                    if (*(s32*)(p+0x260)==1) fn_80230FD0(i,0x10001);
+        } else if (*(s32*)(sw+0x260) < 13) {
+            if (*(s32*)(sw+0x258) == 0) {
+                ++*(s32*)(sw+0x260);
+                *(s32*)(sw+0x258) = sPsw2CheerStepFrames[*(s32*)(sw+0x260)];
+                for (i = 0; i < 4; i++) {
+                    stepPos = *(JGeometry::TVec3f*)GetPlayerPosition(i);
+                    SetPlayerPoseAtPosition(i, stepPos, *(s32*)(sw+0x260) + 0xdb, 0xff, -0x80, -0x80, 1);
+                    if (*(s32*)(sw+0x260) == 1) PlayPlayerSoundByIndex(i, 0x10001);
                 }
-                if (*(s32*)(p+0x260)==13) *(s32*)(p+0x258)=25;
+                if (*(s32*)(sw+0x260) == 13) *(s32*)(sw+0x258) = 25;
             }
-        } else if (*(s32*)(p+0x258)==0) {
-            if (fn_80230534(0)) *(s32*)(p+0x25c)=-1;
-        } else if (*(s32*)(p+0x258)==15) {
-            this_->v10(0xff,1);
+        } else if (*(s32*)(sw+0x258) == 0) {
+            if (fn_80230534(0)) *(s32*)(sw+0x25c) = -1;
+        } else if (*(s32*)(sw+0x258) == 15) {
+            this_->v10(0xff, 1);
         }
     }
 }
@@ -97,9 +101,9 @@ extern "C" void fn_8036CE58(Actor* this_) {
     u8* p = (u8*)this_;
     s32 id = *(s32*)(p + 0x24c) + 0x147;
     if (*(s32*)(p + 4) < 8) {
-        SobResMgr* mgr = *(SobResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE);
+        SobResMgr* mgr = *(SobResMgr**)(gGameContext + GAME_UI_ARCHIVE);
         void* res = mgr->vf18('SOB ', lbl_80474EAC);
-        fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), p + 0x24, res, id, 0, lbl_80542CE4, lbl_80542CE4);
+        Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), p + 0x24, res, id, 0, lbl_80542CE4, lbl_80542CE4);
     }
     Actor_SyncSpriteToGba(*(void**)(p + 0x198), *(s32*)(p + 4), p + 0x24, *(s32*)(p + 0x24c) + 0x147, 0, 1, -1, 0, 0, 0);
 }
@@ -138,14 +142,14 @@ extern "C" void fn_8036CF1C(Actor* pressureSwitch) {
     pressureSwitch->mVel.y = 0.0f;
     pressureSwitch->mVel.z = 0.0f;
     if (*(s32*)(actorBytes + 0x258) > 0) --*(s32*)(actorBytes + 0x258);
-    fn_8036CBBC(pressureSwitch);
+    Psw2_UpdateCheerDemo(pressureSwitch);
     s32 playerIndex = fn_80239470(&contactBox, pressureSwitch->mRoom, *(void**)(actorBytes + 0x198));
     if (playerIndex >= 0) {
-        fn_80239914(&contactBox, pressureSwitch->mRoom, *(void**)(actorBytes + 0x198));
+        Players_RegisterArea(&contactBox, pressureSwitch->mRoom, *(void**)(actorBytes + 0x198));
         f32 horizontalOffset = pressureSwitch->mPos.x - ((JGeometry::TVec3f*)GetPlayerPosition(playerIndex))->x;
         if (__fabsf(horizontalOffset) >= 2.0f) {
             JGeometry::TVec3f recenterOffset(horizontalOffset, 0.0f, 0.0f);
-            fn_8023DFF4(playerIndex, recenterOffset);
+            Player_AddDisplacement(playerIndex, recenterOffset);
         }
         if (*(u8*)(actorBytes + 0x250) != 0) {
             *(f32*)(actorBytes + 0x254) = 8.0f;
@@ -167,7 +171,7 @@ extern "C" void fn_8036CF1C(Actor* pressureSwitch) {
                         *(s32*)(actorBytes + 0x260) = 0;
                         for (s32 effectPlayer = 0; effectPlayer < 4; effectPlayer++) {
                             effectPos = *(JGeometry::TVec3f*)GetPlayerPosition(effectPlayer);
-                            fn_80230498(effectPlayer, effectPos + JGeometry::TVec3f(0.0f, 7.0f, 0.0f), 0x2e2, 0xff, -0x80, -0x80, 1);
+                            SetPlayerPoseAtPosition(effectPlayer, effectPos + JGeometry::TVec3f(0.0f, 7.0f, 0.0f), 0x2e2, 0xff, -0x80, -0x80, 1);
                         }
                     } else *(s32*)(actorBytes + 0x25c) = 0;
                 }
@@ -177,7 +181,7 @@ extern "C" void fn_8036CF1C(Actor* pressureSwitch) {
                 *(JGeometry::TVec3f*)(actorBytes + 0x240) = *(JGeometry::TVec3f*)(actorBytes + 0xc);
                 *(f32*)(actorBytes + 0x244) += 16.0f;
                 triggeringPlayerPos = *(JGeometry::TVec3f*)GetPlayerPosition(playerIndex);
-                fn_8023DFF4(playerIndex, *(JGeometry::TVec3f*)(actorBytes + 0x240) - triggeringPlayerPos);
+                Player_AddDisplacement(playerIndex, *(JGeometry::TVec3f*)(actorBytes + 0x240) - triggeringPlayerPos);
             }
             *(f32*)(actorBytes + 0x254) += 0.25f;
             pressureSwitch->mVel.x = 0.0f;

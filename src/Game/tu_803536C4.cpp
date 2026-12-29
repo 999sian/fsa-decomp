@@ -13,17 +13,17 @@ struct FsaResourceManager {
     virtual void* getResource(u32 fourccType, const char* fileName); // slot 6 (+0x18)
 };
 
-extern "C" void fn_802F86CC(void*, void*, void*, s32, f32, f32, DrawRec*);
+extern "C" void Map_DrawSpriteFrame(void*, void*, void*, s32, f32, f32, DrawRec*);
 extern "C" s32 lbl_80472240[];
 extern f32 lbl_80542710;
 extern f32 lbl_80542714;
 extern f32 lbl_80542718;
 extern f32 lbl_8054271C;
-extern u8* lbl_8053AB10;
+extern u8* gGraphicsMgr;
 
 
 extern "C" char lbl_804ACC68[];
-extern u8* lbl_8053AAF8;
+extern u8* gGameContext;
 extern const f32 lbl_80542720;
 extern const f32 lbl_80542724;
 extern const f32 lbl_80542728;
@@ -78,8 +78,8 @@ extern "C" void Tutl_Draw(u8* p) {
         }
         image = self->mTopFrame + topImages[self->mTopKind];
         if (self->mRoom < TUTL_GBA_ROOM) {
-            void* sprites = (*(FsaResourceManager**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource('SOB ', resourceName);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &pos, sprites, image, lbl_80542720, lbl_80542720, &rec);
+            void* sprites = (*(FsaResourceManager**)(gGameContext + GAME_UI_ARCHIVE))->getResource('SOB ', resourceName);
+            Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), &pos, sprites, image, lbl_80542720, lbl_80542720, &rec);
         }
     }
     switch (self->mColor) {
@@ -98,8 +98,8 @@ extern "C" void Tutl_Draw(u8* p) {
     }
     image = bodyImages[self->mBodyFrame] + TUTL_BODY_FIRST_IMAGE;
     if (self->mRoom < TUTL_GBA_ROOM) {
-        void* sprites = (*(FsaResourceManager**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource('SOB ', resourceName);
-        fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &self->mPos, sprites, image, lbl_80542720, lbl_80542720, &rec);
+        void* sprites = (*(FsaResourceManager**)(gGameContext + GAME_UI_ARCHIVE))->getResource('SOB ', resourceName);
+        Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), &self->mPos, sprites, image, lbl_80542720, lbl_80542720, &rec);
     }
 }
 #pragma opt_propagation reset
@@ -120,7 +120,7 @@ extern "C" void fn_80353A50(u8* p) {
         *(s32*)(p + 0x244) += 1;
         *(s32*)(p + 0x244) &= 3;
         if (*(s32*)(p + 0x244) == 0) {
-            u8* rng = lbl_8053AAF8;
+            u8* rng = gGameContext;
             *(u32*)(rng + GAME_RNG_SEED) = *(u32*)(rng + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
             u32 bits = (*(u32*)(rng + GAME_RNG_SEED) >> 9) | 0x3f800000;
             *(s32*)(p + 0x240) = (s32)(lbl_80542728 * (*(f32*)&bits - lbl_80542720)) + 0x3c;

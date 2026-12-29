@@ -28,13 +28,13 @@ void Glbs_EmptyHook(void) {}
 // ---- RoomBitfieldWriteback_802E9170.cpp ----
 extern "C" void* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void*, u32);
-extern "C" void fn_802D7F84(void*, u32, u32);
+extern "C" void AreaManager_SetSwitch(void*, u32, u32);
 
 // fn_802E9170 - GLBS: setParams. Calls GetAreaManager then
 // isRoomSwitchSet with a bitfield extracted from this->0x90; if the query
 // returns true, reads a value via own virtual slot 15 (byte offset
 // 0x3c) and writes it back to the room config via GetAreaManager
-// + fn_802D7F84(value, 1). See
+// + AreaManager_SetSwitch(value, 1). See
 // [[reference_fsa_virtual_dispatch_codegen_trick]] for why this calls
 // through a real `virtual` member rather than a manual cast.
 struct ActorSlot15 {
@@ -60,7 +60,7 @@ extern "C" void fn_802E9170(void* this_) {
     if ((u8)isRoomSwitchSet(configRecord, field) != 0) {
         u32 val = ((ActorSlot15*)this_)->slot15();
         void* configRecord2 = GetAreaManager();
-        fn_802D7F84(configRecord2, val, 1);
+        AreaManager_SetSwitch(configRecord2, val, 1);
     }
 }
 

@@ -16,13 +16,13 @@ extern char __vt__13Menu_8039027C[];
 extern u8 lbl_80529DEC[];
 extern "C" void getTotalFreeSize__7JKRHeapFv(void* heap);
 extern "C" void __dl__FPv(void* p);
-extern u8* lbl_8053AAF8;
+extern u8* gGameContext;
 extern u8* lbl_8053ADF8;
 extern u8* lbl_8053AE00;
 extern "C" void fn_8040F480(void*);
 extern "C" void fn_80416BD0(void*);
 extern u8* lbl_8053AD80;
-extern u8* lbl_8053AB10;
+extern u8* gGraphicsMgr;
 extern u8* gSoundMgr;
 extern char lbl_80475670[];
 struct TResMgr {
@@ -47,7 +47,7 @@ extern "C" int fn_8040F474(void);
 extern "C" int fn_80414F6C(void);
 extern "C" int fn_8039003C(void) {
     if (lbl_8053AD80 != 0) {
-        if (*(u8*)(lbl_8053AAF8 + 0x7f)) {
+        if (*(u8*)(gGameContext + 0x7f)) {
             return fn_8040F474();
         } else {
             return fn_80414F6C();
@@ -71,7 +71,7 @@ extern "C" void fn_80390088(void)
 extern "C" void fn_804108B4(void*);
 extern "C" void fn_804170B0__10TU80414F6CFv(void*);
 extern "C" void fn_803900C8(void) {
-    if (*(u8*)(lbl_8053AAF8 + 0x7f)) {
+    if (*(u8*)(gGameContext + 0x7f)) {
         fn_804108B4(lbl_8053ADF8);
     } else {
         fn_804170B0__10TU80414F6CFv(lbl_8053AE00);
@@ -92,7 +92,7 @@ extern "C" void fn_80390108(void)
 extern "C" void fn_80411230(void*);
 extern "C" void fn_804170EC(void*);
 extern "C" void fn_8039013C(void) {
-    if (*(u8*)(lbl_8053AAF8 + 0x7f)) {
+    if (*(u8*)(gGameContext + 0x7f)) {
         fn_80411230(lbl_8053ADF8);
     } else {
         fn_804170EC(lbl_8053AE00);
@@ -148,7 +148,7 @@ struct Menu_8041787C {
 };
 
 static inline void* getRes(u32 type, const char* name) {
-    return ((TResMgr*)*(void**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->get(type, name);
+    return ((TResMgr*)*(void**)(gGameContext + GAME_UI_ARCHIVE))->get(type, name);
 }
 
 // Creates the menu scene: registers itself as the current menu, loads the shared sprite resources once,
@@ -158,20 +158,20 @@ Menu_8039027C::Menu_8039027C() {
     lbl_8053AD80 = (u8*)this;
     standard = 0;
     handheld = 0;
-    fn_80158B3C(*(void**)(lbl_8053AB10 + 0x2c));
+    fn_80158B3C(*(void**)(gGraphicsMgr + 0x2c));
     if (lbl_80529DEC[SHARED_FLAG_OFFSET(0x242)] == 0) {
         lbl_80529DEC[SHARED_FLAG_OFFSET(0x242)] = 1;
-        SpriteMgr_Reset(*(void**)(lbl_8053AB10 + 0x20));
-        SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), getRes('SCH ', "gb_ch_obj_base_sch.szs"), 0, 0, 0, 0);
-        SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), getRes('SCH ', "gb_ch_obj_tr_schE.szs"), 0, 0, 0x7000, 0);
-        SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), getRes('SCL ', "cu_cl_obj_base_scl.szs"), 0, 0, 0, 0, 0);
-        SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), getRes('SCH ', "player_sch.szs"), 0, 2, 0, 0);
-        SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), getRes('SCL ', "cu_cl_obj_base_scl.szs"), 0, 2, 0, 0, 0);
-        SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), getRes('SCH ', "gals_sch.szs"), 0, 3, 0, 0);
-        SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), getRes('SCL ', "cu_cl_obj_base_scl.szs"), 0, 3, 0, 0, 0);
-        *((u8*)*(void**)(lbl_8053AB10 + 0x20) + 0x2364) = 1;
+        SpriteMgr_Reset(*(void**)(gGraphicsMgr + 0x20));
+        SpriteMgr_LoadSch(*(void**)(gGraphicsMgr + 0x20), getRes('SCH ', "gb_ch_obj_base_sch.szs"), 0, 0, 0, 0);
+        SpriteMgr_LoadSch(*(void**)(gGraphicsMgr + 0x20), getRes('SCH ', "gb_ch_obj_tr_schE.szs"), 0, 0, 0x7000, 0);
+        SpriteMgr_LoadScl(*(void**)(gGraphicsMgr + 0x20), getRes('SCL ', "cu_cl_obj_base_scl.szs"), 0, 0, 0, 0, 0);
+        SpriteMgr_LoadSch(*(void**)(gGraphicsMgr + 0x20), getRes('SCH ', "player_sch.szs"), 0, 2, 0, 0);
+        SpriteMgr_LoadScl(*(void**)(gGraphicsMgr + 0x20), getRes('SCL ', "cu_cl_obj_base_scl.szs"), 0, 2, 0, 0, 0);
+        SpriteMgr_LoadSch(*(void**)(gGraphicsMgr + 0x20), getRes('SCH ', "gals_sch.szs"), 0, 3, 0, 0);
+        SpriteMgr_LoadScl(*(void**)(gGraphicsMgr + 0x20), getRes('SCL ', "cu_cl_obj_base_scl.szs"), 0, 3, 0, 0, 0);
+        *((u8*)*(void**)(gGraphicsMgr + 0x20) + 0x2364) = 1;
     }
-    if (lbl_8053AAF8[0x7f] != 0) {
+    if (gGameContext[0x7f] != 0) {
         standard = new Menu_804122F4();
     } else {
         handheld = new Menu_8041787C();

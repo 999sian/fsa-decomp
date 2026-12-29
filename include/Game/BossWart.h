@@ -50,18 +50,25 @@ struct BossWart {
     /* 0x264 */ s32 field_264;
     /* 0x268 */ s32 mFlashTimer;
     /* 0x26C */ f32 mScale;
-    /* 0x270 */ u8 _pad270[0x27C - 0x270];
+    /* 0x270 */ f32 mEyeOpacity;
+    /* 0x274 */ f32 mEyeTint;
+    /* 0x278 */ u8 mEyeFrame;
+    /* 0x279 */ u8 _pad279[3];
     /* 0x27C */ s32 field_27C; // 3 while the intro waits, 0 once it is under way
     /* 0x280 */ u8 _pad280[0x284 - 0x280];
     /* 0x284 */ s16 mArmTimers[2]; // an arm swings around the boss while its timer runs
     /* 0x288 */ s32 mArmHandles[2]; // ActorPool handles of the two arm parts
     /* 0x290 */ u8 _pad290[0x2AC - 0x290];
     /* 0x2AC */ u8 mPartCount; // small parts still attached
+    /* 0x2AD */ u8 _pad2AD[0x2B2 - 0x2AD];
+    /* 0x2B2 */ u16 mArmAngles[2]; // direction each arm is held out in while it swings
 };
 
 // WRTC: a part of the boss (small part or arm), as far as the boss uses it.
 struct BossWartPart {
-    /* 0x00 */ u8 _pad00[0xC];
+    /* 0x00 */ u8 _pad00[4];
+    /* 0x04 */ u32 mRoom;
+    /* 0x08 */ u8 _pad08[4];
     /* 0x0C */ Vec mPosition;
     /* 0x18 */ u8 _pad18[0x3C - 0x18];
     /* 0x3C */ Vec mVelocity;
@@ -89,6 +96,21 @@ struct BossWartPart {
     /* 0x24A */ u8 _pad24A[2];
     /* 0x24C */ u16 mStartDelay; // frames to wait after the boss starts
     /* 0x24E */ u16 mBounceFrames;
+    /* 0x250 */ u8 _pad250[0x278 - 0x250];
+    /* 0x278 */ u8 mSpriteFrame;
+    /* 0x279 */ u8 mAnimStep;
+    /* 0x27A */ u8 mFrameTimer;
+    /* 0x27B */ u8 _pad27B;
+    /* 0x27C */ s32 mAnimation;
+    /* 0x280 */ s32 mPreviousAnimation;
+};
+
+enum {
+    WART_PART_ANIM_END = 0xFF,
+    WART_PART_ANIM_FORWARD = 0,
+    WART_PART_ANIM_REVERSE = 1,
+    WART_PART_ANIM_TO_FRAME_6 = 2,
+    WART_PART_ANIM_TO_FRAME_3 = 8,
 };
 
 enum BossWartPartKind {

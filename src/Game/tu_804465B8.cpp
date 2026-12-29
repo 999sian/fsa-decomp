@@ -145,15 +145,15 @@ struct FsaVObj {
     virtual void set(void* tex, int flag);
 };
 
-extern "C" void fn_8013B490(void*);
-extern u8* lbl_8053AB10;
+extern "C" void Graphics_SetOrthoPort(void*);
+extern u8* gGraphicsMgr;
 extern f32 lbl_80543D90;
 struct J2DGrafContext;
 extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(J2DScreen*, f32, f32, const J2DGrafContext*);
 extern "C" f32 Hud_GetTopSlideOffset(void*);
 extern "C" f32 Hud_GetBottomSlideOffset(void*);
 extern "C" void PaneState_MoveFromCenter(void*, f32, f32);
-extern "C" u8* lbl_8053AED0;
+extern "C" u8* gHud;
 #pragma opt_propagation on
 extern "C" void fn_804465B8(Obj804465B8* self) {
     void* tex;
@@ -165,11 +165,11 @@ extern "C" void fn_804465B8(Obj804465B8* self) {
 
     for (int i = 0; i < 4; i++) {
         if (i < 2) {
-            PaneState_MoveFromCenter(self->a[i], lbl_80543D90, Hud_GetTopSlideOffset(lbl_8053AED0));
-            PaneState_MoveFromCenter(self->b[i], lbl_80543D90, Hud_GetTopSlideOffset(lbl_8053AED0));
+            PaneState_MoveFromCenter(self->a[i], lbl_80543D90, Hud_GetTopSlideOffset(gHud));
+            PaneState_MoveFromCenter(self->b[i], lbl_80543D90, Hud_GetTopSlideOffset(gHud));
         } else {
-            PaneState_MoveFromCenter(self->a[i], lbl_80543D90, Hud_GetBottomSlideOffset(lbl_8053AED0));
-            PaneState_MoveFromCenter(self->b[i], lbl_80543D90, Hud_GetBottomSlideOffset(lbl_8053AED0));
+            PaneState_MoveFromCenter(self->a[i], lbl_80543D90, Hud_GetBottomSlideOffset(gHud));
+            PaneState_MoveFromCenter(self->b[i], lbl_80543D90, Hud_GetBottomSlideOffset(gHud));
         }
         if (self->flags[8] & (u8)(1 << i)) {
             if (!self->screen->search(lbl_80490038[i].tag0)->isVisible()) {
@@ -234,9 +234,9 @@ extern "C" void fn_804465B8(Obj804465B8* self) {
 #pragma opt_propagation reset
 extern "C" void fn_80446D68(void* self_) {
     u8* self = (u8*)self_;
-    fn_8013B490(lbl_8053AB10);
+    Graphics_SetOrthoPort(gGraphicsMgr);
     f32 f = lbl_80543D90;
-    draw__9J2DScreenFffPC14J2DGrafContext(*(J2DScreen**)(self + 4), f, f, *(const J2DGrafContext**)(lbl_8053AB10 + 0x10));
+    draw__9J2DScreenFffPC14J2DGrafContext(*(J2DScreen**)(self + 4), f, f, *(const J2DGrafContext**)(gGraphicsMgr + 0x10));
 }
 
 // Clear the player panel flags, reset the digit textures to zero, and hide the display panes.

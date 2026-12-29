@@ -30,8 +30,8 @@ struct JASOscillator
         f32 mPan;    // 08
         f32 mFxMix;  // 0c
         f32 mDolby;  // 10
-        f32 _14;     // 14
-        f32 _18;     // 18
+        f32 _14;     // 14: vibrato depth (scales the channel's vibrato LFO on pitch)
+        f32 _18;     // 18: tremolo depth (scales the channel's tremolo LFO on volume)
     };
 
     struct Data

@@ -93,7 +93,7 @@ extern "C" void* fn_80438540(LimtActor* this_, s16 freeFlag) {
 
 extern "C" void* GetSharedArchiveResource(u32 type, const char* name);
 extern "C" void fn_802F745C(void* mgr, void* pos, void* tex, LimtDrawParam* prm);
-extern "C" char* lbl_8053AB10;
+extern "C" char* gGraphicsMgr;
 extern const char* lbl_804B1738[];
 
 // LIMT draw (vtable slot 6)
@@ -122,7 +122,7 @@ extern "C" void fn_804385A0(LimtActor* this_) {
     prm.mMtx = mtx;
     void* tex = GetSharedArchiveResource('TIMG', lbl_804B1738[this_->mCountStep]);
     if (this_->mRoomId < 8) {
-        fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), &this_->mPos, tex, &prm);
+        fn_802F745C(*(void**)(gGraphicsMgr + 0x20), &this_->mPos, tex, &prm);
     }
 }
 
@@ -134,72 +134,83 @@ extern "C" void ApproachClamped(f32* p, f32 a, f32 b, f32 c);
 
 static inline void limtKill(LimtActor* p) { p->mActiveFlag = 0; }
 
-// LIMT update (vtable slot 3)
-extern "C" void fn_8043875C(LimtActor* this_) {
-    for (int i = 0; i < 3; i++) {
-        if (this_->mTimers[i] > 0) {
-            this_->mTimers[i]--;
+// Updates a LIMT countdown overlay: follows its target actor or player, pulses its scale faster as
+// mCountStep drops from 4 to 0, and deactivates once the target disappears or the countdown finishes.
+extern "C" void Limt_Update(LimtActor* limt) {
+    enum {
+        LIMT_STATE_INIT = 0,
+        LIMT_STATE_FOLLOW = 1,
+        LIMT_TIMER_COUNT = 3,
+        LIMT_PLAYER_COUNT = 4,
+        LIMT_STEP_COUNT = 5,
+        LIMT_MAX_STEP = LIMT_STEP_COUNT - 1,
+        LIMT_PULSE_FRAMES_PER_STEP = 10,
+        LIMT_PARAM_MODE_MASK = 0xF
+    };
+    for (int i = 0; i < LIMT_TIMER_COUNT; i++) {
+        if (limt->mTimers[i] > 0) {
+            limt->mTimers[i]--;
         }
     }
-    this_->mPos.add(this_->mVel);
-    LimtActor* target;
-    f32 x, y, z;
-    switch (this_->mState) {
-    case 0:
-        this_->mState = 1;
-    case 1:
-        if ((this_->mSpawnParam & 0xF) == 0) {
-            LimtActor* t = ActorPool_GetByHandle(GetActorPool(), this_->mTargetId);
-            target = t;
-            if (t == NULL || this_->mCountStep < 0) {
-                limtKill(this_);
+    limt->mPos.add(limt->mVel);
+    LimtActor* targetActor;
+    f32 posX, posY, posZ;
+    switch (limt->mState) {
+    case LIMT_STATE_INIT:
+        limt->mState = LIMT_STATE_FOLLOW;
+    case LIMT_STATE_FOLLOW:
+        if ((limt->mSpawnParam & LIMT_PARAM_MODE_MASK) == 0) {
+            LimtActor* found = ActorPool_GetByHandle(GetActorPool(), limt->mTargetId);
+            targetActor = found;
+            if (found == NULL || limt->mCountStep < 0) {
+                limtKill(limt);
                 break;
             }
         } else {
-            s32 id = this_->mTargetId;
-            if (id < 0 || id > 3 || !Player_IsEnabled(id) || this_->mCountStep < 0) {
-                limtKill(this_);
+            s32 playerIdx = limt->mTargetId;
+            if (playerIdx < 0 || playerIdx > LIMT_PLAYER_COUNT - 1 || !Player_IsEnabled(playerIdx) || limt->mCountStep < 0) {
+                limtKill(limt);
                 break;
             }
         }
-        if ((this_->mSpawnParam & 0xF) == 0) {
-            x = target->mPos.x;
-            y = target->mPos.y;
-            z = target->mPos.z;
+        if ((limt->mSpawnParam & LIMT_PARAM_MODE_MASK) == 0) {
+            posX = targetActor->mPos.x;
+            posY = targetActor->mPos.y;
+            posZ = targetActor->mPos.z;
         } else {
-            JGeometry::TVec3<f32>* v = GetPlayerPosition(this_->mTargetId);
-            x = v->x;
-            y = v->y;
-            z = v->z;
+            JGeometry::TVec3<f32>* playerPos = GetPlayerPosition(limt->mTargetId);
+            posX = playerPos->x;
+            posY = playerPos->y;
+            posZ = playerPos->z;
         }
-        y += this_->mOffsetY;
-        s32 n = this_->mCountStep;
-        if (n >= 0 && n < 5) {
-            y -= (f32)(4 - n);
-            if (this_->mTimers[0] == 0) {
-                f32 sc = this_->mBaseScaleX;
-                sc *= 0.3f * (f32)(5 - n) + 1.0f;
-                if (n != 0) {
-                    this_->mTimers[0] = n * 10;
+        posY += limt->mOffsetY;
+        s32 step = limt->mCountStep;
+        if (step >= 0 && step < LIMT_STEP_COUNT) {
+            posY -= (f32)(LIMT_MAX_STEP - step);
+            if (limt->mTimers[0] == 0) {
+                f32 pulseScale = limt->mBaseScaleX;
+                pulseScale *= 0.3f * (f32)(LIMT_STEP_COUNT - step) + 1.0f;
+                if (step != 0) {
+                    limt->mTimers[0] = step * LIMT_PULSE_FRAMES_PER_STEP;
                 }
-                this_->mScaleX = sc;
-                this_->mScaleY = sc;
-                this_->mScaleZ = sc;
+                limt->mScaleX = pulseScale;
+                limt->mScaleY = pulseScale;
+                limt->mScaleZ = pulseScale;
             }
-            if (this_->mCountStep == 0) {
-                this_->mScaleX = 0.5f;
-                this_->mScaleY = 0.5f;
-                this_->mScaleZ = 0.5f;
-                this_->mBaseScaleX = 0.5f;
-                this_->mBaseScaleY = 0.5f;
-                this_->mBaseScaleZ = 0.5f;
+            if (limt->mCountStep == 0) {
+                limt->mScaleX = 0.5f;
+                limt->mScaleY = 0.5f;
+                limt->mScaleZ = 0.5f;
+                limt->mBaseScaleX = 0.5f;
+                limt->mBaseScaleY = 0.5f;
+                limt->mBaseScaleZ = 0.5f;
             }
-            ApproachClamped(&this_->mScaleX, this_->mBaseScaleX, 0.2f, 0.4f);
-            this_->mScaleY = this_->mScaleX;
+            ApproachClamped(&limt->mScaleX, limt->mBaseScaleX, 0.2f, 0.4f);
+            limt->mScaleY = limt->mScaleX;
         }
-        this_->mPos.x = x;
-        this_->mPos.y = y;
-        this_->mPos.z = z;
+        limt->mPos.x = posX;
+        limt->mPos.y = posY;
+        limt->mPos.z = posZ;
         break;
     }
 }

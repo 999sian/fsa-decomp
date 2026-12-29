@@ -120,15 +120,15 @@ extern "C" void fn_80108AEC(ShtmActor* this_) {
 
 extern "C" void v03__5ActorFv(void* this_);
 extern "C" void fn_801D1C18(void*);
-extern "C" void fn_80239914(void*, s32, void*);
-extern "C" void fn_8022FEB8(void*, s32, void*, s32, s32);
+extern "C" void Players_RegisterArea(void*, s32, void*);
+extern "C" void Players_OfferInteractionInArea(void*, s32, void*, s32, s32);
 extern "C" s32 Talk_GetRequestingPlayer(void*);
 extern "C" u8 fn_802300EC(void);
 extern "C" u8 IsPlayerLinked(s32);
 extern "C" s32 GetPlayerLinkTargetIndex(s32);
-extern "C" s32 fn_8030AAF4(s32);
-extern "C" u32 fn_80309D6C(void*, s32, u32);
-extern void* lbl_8053AD30;
+extern "C" s32 PlayerIndexToPadChannel(s32);
+extern "C" u32 Pad_GetTriggeredButtons(void*, s32, u32);
+extern void* gPadState;
 extern "C" u8 fn_8038AD24(s32, u32, void*, s32, JGeometry::TVec3f, s32);
 extern "C" u8 fn_803865B8(s32);
 extern "C" s32 fn_8037EFB4(s32);
@@ -174,8 +174,8 @@ extern "C" void fn_80108C34(ShtmActor* shopItem) {
     worldBounds.y1 += shopItem->mPos.y;
     switch (shopItem->mState) {
     case SHOP_WAIT_FOR_BUYER: {
-        fn_80239914(&worldBounds, shopItem->mRoomId, shopItem->mRoomHandle);
-        fn_8022FEB8(&worldBounds, shopItem->mRoomId, shopItem->mRoomHandle, 0, 0);
+        Players_RegisterArea(&worldBounds, shopItem->mRoomId, shopItem->mRoomHandle);
+        Players_OfferInteractionInArea(&worldBounds, shopItem->mRoomId, shopItem->mRoomHandle, 0, 0);
         s32 controllerPlayer;
         s32 nearbyPlayer = Talk_GetRequestingPlayer(shopItem->mRoomHandle);
         if (nearbyPlayer >= 0 && fn_802300EC()) {
@@ -183,7 +183,7 @@ extern "C" void fn_80108C34(ShtmActor* shopItem) {
             if (IsPlayerLinked(nearbyPlayer)) {
                 controllerPlayer = GetPlayerLinkTargetIndex(nearbyPlayer);
             }
-            if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(controllerPlayer), 0x120)) {
+            if (Pad_GetTriggeredButtons(gPadState, PlayerIndexToPadChannel(controllerPlayer), 0x120)) {
                 void* roomHandle = shopItem->mRoomHandle;
                 s32 roomId = shopItem->mRoomId;
                 if (fn_8038AD24(nearbyPlayer, lbl_8046403C[0], roomHandle, roomId, shopItem->mPromptPos, 0x28)) {
@@ -195,7 +195,7 @@ extern "C" void fn_80108C34(ShtmActor* shopItem) {
         break;
     }
     case SHOP_OFFER_OPEN:
-        fn_8022FEB8(&worldBounds, shopItem->mRoomId, shopItem->mRoomHandle, 1, 0);
+        Players_OfferInteractionInArea(&worldBounds, shopItem->mRoomId, shopItem->mRoomHandle, 1, 0);
         if (fn_803865B8(shopItem->mBuyerPlayer)) {
             switch (fn_8037EFB4(shopItem->mBuyerPlayer)) {
             case 0: {
@@ -324,14 +324,14 @@ extern "C" void fn_80108C34(ShtmActor* shopItem) {
         }
         break;
     case SHOP_DECLINED:
-        fn_8022FEB8(&worldBounds, shopItem->mRoomId, shopItem->mRoomHandle, 1, 0);
+        Players_OfferInteractionInArea(&worldBounds, shopItem->mRoomId, shopItem->mRoomHandle, 1, 0);
         if (Talk_IsFinished(shopItem->mBuyerPlayer, shopItem->mRoomHandle)) {
             shopItem->mState = SHOP_WAIT_FOR_BUYER;
             shopItem->mBuyerPlayer = -1;
         }
         break;
     case SHOP_CANNOT_AFFORD:
-        fn_8022FEB8(&worldBounds, shopItem->mRoomId, shopItem->mRoomHandle, 1, 0);
+        Players_OfferInteractionInArea(&worldBounds, shopItem->mRoomId, shopItem->mRoomHandle, 1, 0);
         if (Talk_IsFinished(shopItem->mBuyerPlayer, shopItem->mRoomHandle)) {
             shopItem->mState = SHOP_WAIT_FOR_BUYER;
             shopItem->mBuyerPlayer = -1;
@@ -346,7 +346,7 @@ extern "C" void fn_80108C34(ShtmActor* shopItem) {
 }
 
 extern "C" void v01__5ActorFv(void* this_);
-extern "C" void fn_801D2608(void*, void*, s32);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void*, void*, s32);
 extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
 extern "C" void fn_801D1F14(void*, f32);
 extern void* lbl_8049CDA0[];
@@ -372,7 +372,7 @@ extern "C" void fn_801091EC(ShtmActor* this_) {
     this_->mPromptPos.y = this_->mPos.y;
     this_->mPromptPos.z = this_->mPos.z;
     this_->mPromptPos.y -= lbl_8053C374;
-    fn_801D2608(&this_->mAnimSub, lbl_8049CDA0, 8);
+    AnmSeqCtrl_SetSequenceTable(&this_->mAnimSub, lbl_8049CDA0, 8);
     AnmSeqCtrl_SetSeq(&this_->mAnimSub, this_->mItemIndex, 2, 0);
     fn_801D1F14(&this_->mAnimSub, lbl_8053C378);
 }

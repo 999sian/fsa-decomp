@@ -144,51 +144,52 @@ static BOOL VISetRegs(void)
  */
 static void __VIRetraceHandler(__OSInterrupt interrupt, OSContext* context)
 {
-	OSContext exceptionContext;
-	u16 viReg;
-	u32 inter = 0;
+	// Acknowledge display interrupts and handle position callbacks separately from retrace updates.
+	OSContext callbackContext;
+	u16 displayInterrupt;
+	u32 pendingInterrupts = 0;
 
-	viReg = __VIRegs[VI_DISP_INT_0];
-	if (viReg & 0x8000) {
-		__VIRegs[VI_DISP_INT_0] = (u16)(viReg & ~0x8000);
-		inter |= 1;
+	displayInterrupt = __VIRegs[VI_DISP_INT_0];
+	if (displayInterrupt & 0x8000) {
+		__VIRegs[VI_DISP_INT_0] = (u16)(displayInterrupt & ~0x8000);
+		pendingInterrupts |= 1;
 	}
 
-	viReg = __VIRegs[VI_DISP_INT_1];
-	if (viReg & 0x8000) {
-		__VIRegs[VI_DISP_INT_1] = (u16)(viReg & ~0x8000);
-		inter |= 2;
+	displayInterrupt = __VIRegs[VI_DISP_INT_1];
+	if (displayInterrupt & 0x8000) {
+		__VIRegs[VI_DISP_INT_1] = (u16)(displayInterrupt & ~0x8000);
+		pendingInterrupts |= 2;
 	}
 
-	viReg = __VIRegs[VI_DISP_INT_2];
-	if (viReg & 0x8000) {
-		__VIRegs[VI_DISP_INT_2] = (u16)(viReg & ~0x8000);
-		inter |= 4;
+	displayInterrupt = __VIRegs[VI_DISP_INT_2];
+	if (displayInterrupt & 0x8000) {
+		__VIRegs[VI_DISP_INT_2] = (u16)(displayInterrupt & ~0x8000);
+		pendingInterrupts |= 4;
 	}
 
-	viReg = __VIRegs[VI_DISP_INT_3];
-	if (viReg & 0x8000) {
-		__VIRegs[VI_DISP_INT_3] = (u16)(viReg & ~0x8000);
-		inter |= 8;
+	displayInterrupt = __VIRegs[VI_DISP_INT_3];
+	if (displayInterrupt & 0x8000) {
+		__VIRegs[VI_DISP_INT_3] = (u16)(displayInterrupt & ~0x8000);
+		pendingInterrupts |= 8;
 	}
 
-	if ((inter & 4) || (inter & 8)) {
-		OSClearContext(&exceptionContext);
-		OSSetCurrentContext(&exceptionContext);
+	if ((pendingInterrupts & 4) || (pendingInterrupts & 8)) {
+		OSClearContext(&callbackContext);
+		OSSetCurrentContext(&callbackContext);
 		if (PositionCallback) {
 			s16 x, y;
 			__VIGetCurrentPosition(&x, &y);
 			(*PositionCallback)(x, y);
 		}
-		OSClearContext(&exceptionContext);
+		OSClearContext(&callbackContext);
 		OSSetCurrentContext(context);
 		return;
 	}
 
 	retraceCount++;
 
-	OSClearContext(&exceptionContext);
-	OSSetCurrentContext(&exceptionContext);
+	OSClearContext(&callbackContext);
+	OSSetCurrentContext(&callbackContext);
 	if (PreCB) {
 		(*PreCB)(retraceCount);
 	}
@@ -201,12 +202,12 @@ static void __VIRetraceHandler(__OSInterrupt interrupt, OSContext* context)
 	}
 
 	if (PostCB) {
-		OSClearContext(&exceptionContext);
+		OSClearContext(&callbackContext);
 		(*PostCB)(retraceCount);
 	}
 
 	OSWakeupThread(&retraceQueue);
-	OSClearContext(&exceptionContext);
+	OSClearContext(&callbackContext);
 	OSSetCurrentContext(context);
 }
 

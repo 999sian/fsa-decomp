@@ -11,7 +11,7 @@ extern "C" void dtor_80084580(void* this_);
 extern void* lbl_804A9BC8[];
 extern "C" void* GetAreaManager(void);
 extern "C" char* fn_802D9C7C(void* a, u32 b, u32 c);
-extern "C" u32 fn_804032E8(u32 tag, char* buf);
+extern "C" u32 Archive10_GetResource(u32 tag, char* buf);
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern const char lbl_8046E9F8[];
 extern u32 lbl_8053ACB0;
@@ -52,7 +52,7 @@ struct Box4 {
 
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
-extern "C" s32 fn_801F7818(void* mgr, u32 name, u32 room, void* list, s32 max);
+extern "C" s32 ActorPool_ListOfTypeInRoom(void* mgr, u32 name, u32 room, void* list, s32 max);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 room, f32* pos, u32 param, s32 a, s32 b);
 extern "C" void detach__5ActorFv(void* actor);
 extern u16 lbl_8046E9D8[][4];
@@ -85,7 +85,7 @@ void fn_802E20D8(u8* generator)
                     *entry = -1;
                     if (--lbl_8053ACB0 == 0) {
                         u8* generators[1024];
-                        s32 count = fn_801F7818(GetActorPool(), 0x47454e32, *(u32*)(generator + 4), generators, -1);
+                        s32 count = ActorPool_ListOfTypeInRoom(GetActorPool(), 0x47454e32, *(u32*)(generator + 4), generators, -1);
                         for (s32 j = 0; j < count; j++) {
                             u8* actor = generators[j];
                             if (actor != 0) {
@@ -192,7 +192,7 @@ extern "C" void fn_802E2548(u8* param_1)
   u32 key = 0x42202020;
   sprintf(buf, lbl_8046E9F8, name, v / 10, v % 10);
   key += ((name[0] - 0x20) << 16) + ((name[1] - 0x20) << 8) + (name[2] - 0x20);
-  *(u32*)(param_1 + 0x244) = fn_804032E8(key, buf);
+  *(u32*)(param_1 + 0x244) = Archive10_GetResource(key, buf);
   *(u32*)(param_1 + 0x248) = 0;
   *(u32*)(param_1 + 0x23c) = (*(u32*)(param_1 + 0x90) >> 16) & 7;
   *(u16*)(param_1 + 0x24c) = 0;

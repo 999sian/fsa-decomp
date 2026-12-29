@@ -16,8 +16,8 @@ extern "C" u8 fn_802DCD0C();
 extern "C" u16 fn_80226998(f32* pos, void* room);
 extern "C" s32 fn_801F3D94(void* this_, s32 a);
 extern "C" u8 fn_801F305C(void* this_);
-extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
-extern "C" void fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
+extern "C" u8 Actor_ResolveTerrainCollision(void* this_, s32 a, s32 b);
+extern "C" void Actor_HitOverlappingPlayers(void* this_, s32 a, s32 b, s32 c);
 extern "C" void ApproachClamped(void* vec, f32 a, f32 b, f32 c);
 
 // ---- from Game/fn_801549B0_dtor.cpp
@@ -138,7 +138,7 @@ struct TktaRandom {
     }
 };
 struct TktaGame { u8 pad[GAME_RNG_SEED]; TktaRandom rnd; };
-extern TktaGame* lbl_8053AAF8;
+extern TktaGame* gGameContext;
 extern "C" void Actor_FindNearestPlayer(void* this_, u32 a, u16* ang, s32* out, s32 b, s32 c, s32 d, s32 e);
 extern const f32 lbl_8053D33C;
 extern const f32 lbl_8053D348;
@@ -172,12 +172,12 @@ extern "C" void fn_80154C30(void* actor) {
     }
 
     if (fn_801F3D94(actor, 1) != 0) {
-        fn_801F2618(actor, 0, 0);
+        Actor_ResolveTerrainCollision(actor, 0, 0);
         return;
     }
     if (*(s32*)(hopper + 0x230) == 0 && fn_801F305C(actor)) {
         *(s32*)(hopper + 0x238) = 0;
-        fn_801F2618(actor, 0, 0);
+        Actor_ResolveTerrainCollision(actor, 0, 0);
         return;
     }
     if (*(s32*)(hopper + 0x234) > 0) {
@@ -192,8 +192,8 @@ extern "C" void fn_80154C30(void* actor) {
     ApproachClamped(hopper + 0x3c, *(f32*)(hopper + 0x258), lbl_8053D338, lbl_8053D334);
     ApproachClamped(hopper + 0x40, *(f32*)(hopper + 0x25c), lbl_8053D338, lbl_8053D334);
     ((JGeometry::TVec3<f32>*)(hopper + 0xc))->add(*(JGeometry::TVec3<f32>*)(hopper + 0x3c));
-    fn_801F2B7C(actor, -100, -1, 1);
-    hitWall = fn_801F2618(actor, 0, 0);
+    Actor_HitOverlappingPlayers(actor, -100, -1, 1);
+    hitWall = Actor_ResolveTerrainCollision(actor, 0, 0);
 
     switch (*(s32*)(hopper + 0x230)) {
     case 0:
@@ -205,11 +205,11 @@ extern "C" void fn_80154C30(void* actor) {
             } else {
                 *(f32*)(hopper + 0x44) = lbl_8053D340;
             }
-            f32 steeringRoll = lbl_8053AAF8->rnd.get();
+            f32 steeringRoll = gGameContext->rnd.get();
             if (steeringRoll < lbl_8053D344) {
                 Actor_FindNearestPlayer(actor, *(u32*)(hopper + 0x198), &heading, &playerQuadrant, 0, 0, 0, 0);
             } else {
-                TktaGame* game = lbl_8053AAF8;
+                TktaGame* game = gGameContext;
                 heading = (s32)(lbl_8053D348 * game->rnd.get());
             }
             *(f32*)(hopper + 0x258) = lbl_8053D34C * JMath::sincosTable_.sinShort(heading);
@@ -250,9 +250,9 @@ extern "C" void fn_80154C30(void* actor) {
             *(f32*)(hopper + 0x44) = lbl_8053D330;
             *(f32*)(hopper + 0x14) = lbl_8053D330;
             *(u32*)(hopper + 0xb0) = 0x11101;
-            *(s32*)(hopper + 0x238) = (s32)(lbl_8053D358 * lbl_8053AAF8->rnd.get()) + 50;
+            *(s32*)(hopper + 0x238) = (s32)(lbl_8053D358 * gGameContext->rnd.get()) + 50;
             if ((*(u32*)(hopper + 0x90) & 1) && *(s32*)(hopper + 0x108) < 8) {
-                TktaGame* game = lbl_8053AAF8;
+                TktaGame* game = gGameContext;
                 *(s32*)(hopper + 0x238) = (s32)(lbl_8053D354 * game->rnd.get()) + 4;
             }
             *(s32*)(hopper + 0x230) = 0;
@@ -267,67 +267,69 @@ extern const f32 lbl_8053D368;
 extern const f32 lbl_8053D36C;
 extern const f32 lbl_8053D370;
 
-extern "C" void fn_8015512C(char* this_) {
-    *(s32*)(this_ + 0x240) = 0;
-    *(s32*)(this_ + 0x244) = 0;
-    *(s32*)(this_ + 0x248) = 0;
-    *(s32*)(this_ + 0x234) = 0;
-    *(s32*)(this_ + 0x238) = 0;
-    *(s32*)(this_ + 0x23c) = 0;
-    *(u32*)(this_ + 0x90) &= 7;
-    if (!(*(u32*)(this_ + 0x90) & 1)) {
-        *(f32*)(this_ + 0x60) = lbl_8053D35C;
-        *(f32*)(this_ + 0x64) = lbl_8053D35C;
-        *(f32*)(this_ + 0x68) = lbl_8053D33C;
-        *(f32*)(this_ + 0x6c) = lbl_8053D33C;
-        *(f32*)(this_ + 0x80) = lbl_8053D360;
-        *(f32*)(this_ + 0x84) = lbl_8053D360;
-        *(f32*)(this_ + 0x88) = lbl_8053D354;
-        *(f32*)(this_ + 0x8c) = lbl_8053D354;
-        *(s32*)(this_ + 0x108) = 4;
+// Set size-dependent bounds and either wait or jump away from the nearest player.
+extern "C" void TKTA_Init(char* hopper) {
+    *(s32*)(hopper + 0x240) = 0;
+    *(s32*)(hopper + 0x244) = 0;
+    *(s32*)(hopper + 0x248) = 0;
+    *(s32*)(hopper + 0x234) = 0;
+    *(s32*)(hopper + 0x238) = 0;
+    *(s32*)(hopper + 0x23c) = 0;
+    *(u32*)(hopper + 0x90) &= 7;
+    if (!(*(u32*)(hopper + 0x90) & 1)) {
+        *(f32*)(hopper + 0x60) = lbl_8053D35C;
+        *(f32*)(hopper + 0x64) = lbl_8053D35C;
+        *(f32*)(hopper + 0x68) = lbl_8053D33C;
+        *(f32*)(hopper + 0x6c) = lbl_8053D33C;
+        *(f32*)(hopper + 0x80) = lbl_8053D360;
+        *(f32*)(hopper + 0x84) = lbl_8053D360;
+        *(f32*)(hopper + 0x88) = lbl_8053D354;
+        *(f32*)(hopper + 0x8c) = lbl_8053D354;
+        *(s32*)(hopper + 0x108) = 4;
     } else {
-        *(f32*)(this_ + 0x54) = lbl_8053D364;
-        *(f32*)(this_ + 0x58) = lbl_8053D364;
-        *(f32*)(this_ + 0x5c) = lbl_8053D364;
-        *(f32*)(this_ + 0x60) = lbl_8053D360;
-        *(f32*)(this_ + 0x64) = lbl_8053D360;
-        *(f32*)(this_ + 0x68) = lbl_8053D354;
-        *(f32*)(this_ + 0x6c) = lbl_8053D354;
-        *(f32*)(this_ + 0x80) = lbl_8053D368;
-        *(f32*)(this_ + 0x84) = lbl_8053D368;
-        *(f32*)(this_ + 0x88) = lbl_8053D36C;
-        *(f32*)(this_ + 0x8c) = lbl_8053D36C;
-        *(s32*)(this_ + 0x108) = 8;
+        *(f32*)(hopper + 0x54) = lbl_8053D364;
+        *(f32*)(hopper + 0x58) = lbl_8053D364;
+        *(f32*)(hopper + 0x5c) = lbl_8053D364;
+        *(f32*)(hopper + 0x60) = lbl_8053D360;
+        *(f32*)(hopper + 0x64) = lbl_8053D360;
+        *(f32*)(hopper + 0x68) = lbl_8053D354;
+        *(f32*)(hopper + 0x6c) = lbl_8053D354;
+        *(f32*)(hopper + 0x80) = lbl_8053D368;
+        *(f32*)(hopper + 0x84) = lbl_8053D368;
+        *(f32*)(hopper + 0x88) = lbl_8053D36C;
+        *(f32*)(hopper + 0x8c) = lbl_8053D36C;
+        *(s32*)(hopper + 0x108) = 8;
     }
-    *(f32*)(this_ + 0x258) = lbl_8053D330;
-    *(f32*)(this_ + 0x25c) = lbl_8053D330;
-    *(f32*)(this_ + 0x260) = lbl_8053D330;
-    *(f32*)(this_ + 0x3c) = lbl_8053D330;
-    *(f32*)(this_ + 0x40) = lbl_8053D330;
-    *(f32*)(this_ + 0x44) = lbl_8053D330;
-    *(u16*)(this_ + 0x254) = 0xffffu;
-    if (*(u32*)(this_ + 0x90) == 4 || *(u32*)(this_ + 0x90) == 5) {
-        u16 ang;
-        s32 hit;
-        ang = (s32)(lbl_8053D348 * lbl_8053AAF8->rnd.get());
-        Actor_FindNearestPlayer(this_, *(u32*)(this_ + 0x198), &ang, &hit, 0, 0, 0, 0);
-        if (hit >= 0) {
-            ang += 0x8000;
+    *(f32*)(hopper + 0x258) = lbl_8053D330;
+    *(f32*)(hopper + 0x25c) = lbl_8053D330;
+    *(f32*)(hopper + 0x260) = lbl_8053D330;
+    *(f32*)(hopper + 0x3c) = lbl_8053D330;
+    *(f32*)(hopper + 0x40) = lbl_8053D330;
+    *(f32*)(hopper + 0x44) = lbl_8053D330;
+    *(u16*)(hopper + 0x254) = 0xffffu;
+    if (*(u32*)(hopper + 0x90) == 4 ||
+        *(u32*)(hopper + 0x90) == 5) {
+        u16 heading;
+        s32 playerIndex;
+        heading = (s32)(lbl_8053D348 * gGameContext->rnd.get());
+        Actor_FindNearestPlayer(hopper, *(u32*)(hopper + 0x198), &heading, &playerIndex, 0, 0, 0, 0);
+        if (playerIndex >= 0) {
+            heading += 0x8000;
         }
-        *(f32*)(this_ + 0x258) = lbl_8053D34C * JMath::sincosTable_.sinShort(ang);
-        *(f32*)(this_ + 0x25c) = lbl_8053D34C * JMath::sincosTable_.cosShort(ang);
-        *(f32*)(this_ + 0x44) = lbl_8053D33C;
-        *(s32*)(this_ + 0x238) = 0;
-        *(u32*)(this_ + 0x90) &= 1;
-        *(u32*)(this_ + 0xb0) = 0;
-        *(s32*)(this_ + 0x250) = 2;
-        *(s32*)(this_ + 0x230) = 1;
+        *(f32*)(hopper + 0x258) = lbl_8053D34C * JMath::sincosTable_.sinShort(heading);
+        *(f32*)(hopper + 0x25c) = lbl_8053D34C * JMath::sincosTable_.cosShort(heading);
+        *(f32*)(hopper + 0x44) = lbl_8053D33C;
+        *(s32*)(hopper + 0x238) = 0;
+        *(u32*)(hopper + 0x90) &= 1;
+        *(u32*)(hopper + 0xb0) = 0;
+        *(s32*)(hopper + 0x250) = 2;
+        *(s32*)(hopper + 0x230) = 1;
     } else {
-        TktaGame* gm = lbl_8053AAF8;
-        *(s32*)(this_ + 0x238) = (s32)(lbl_8053D370 * gm->rnd.get()) + 20;
-        *(s32*)(this_ + 0x250) = 0;
-        *(u32*)(this_ + 0xb0) = 0x11101;
-        *(s32*)(this_ + 0x230) = 0;
+        TktaGame* game = gGameContext;
+        *(s32*)(hopper + 0x238) = (s32)(lbl_8053D370 * game->rnd.get()) + 20;
+        *(s32*)(hopper + 0x250) = 0;
+        *(u32*)(hopper + 0xb0) = 0x11101;
+        *(s32*)(hopper + 0x230) = 0;
     }
 }
 

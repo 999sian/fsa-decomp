@@ -81,10 +81,11 @@ public:
     /* 0x03C */ union { Vec field_3C; Vec mVel; };
     /* 0x048 */ union { Vec field_48; Vec mScale; };
     /* 0x054 */ Vec field_54;
-    /* 0x060 */ f32 field_60;
-    /* 0x064 */ f32 field_64;
-    /* 0x068 */ f32 field_68;
-    /* 0x06C */ f32 field_6C;
+    /* hit box, relative to mPos */
+    /* 0x060 */ union { f32 field_60; f32 mHitBoxMinX; };
+    /* 0x064 */ union { f32 field_64; f32 mHitBoxMinY; };
+    /* 0x068 */ union { f32 field_68; f32 mHitBoxMaxX; };
+    /* 0x06C */ union { f32 field_6C; f32 mHitBoxMaxY; };
     /* 0x070 */ Vec field_70;
     /* 0x07C */ Vec field_7C;
     /* 0x088 */ f32 field_88;
@@ -175,6 +176,46 @@ public:
     /* 0x1A8 */ u8 field_1A8;
     /* 0x1AC */ Vec field_1AC[4];          /* each element zeroed by the ctor */
     /* 0x1DC */ ActorSub1DC field_1DC;
+};
+
+struct EnemyBoth2Actor : Actor {
+    enum { Shrink = 5, FixedEffect = 6, VariableEffect = 7, EffectDelay = 10 };
+
+    /* 0x230 */ s32 state;
+    /* 0x234 */ u8 unk_234[0x14];
+    /* 0x248 */ s32 effectTimer;
+};
+
+enum TerrainCellBounds {
+    CELL_SIZE_PIXELS = 16,
+    CELL_MIDPOINT = CELL_SIZE_PIXELS / 2,
+    CELL_TOP_HALF = 0x28,
+    CELL_BOTTOM_HALF,
+    CELL_LEFT_HALF,
+    CELL_RIGHT_HALF,
+    CELL_TOP_HALF_ALT,
+    CELL_BOTTOM_HALF_ALT,
+    CELL_LEFT_HALF_ALT,
+    CELL_RIGHT_HALF_ALT
+};
+
+struct BallSpawner : Actor {
+    enum { BallID = 0x42414C4C, OffsetShots = 5 };
+    /* 0x230 */ Vec origin;
+    /* 0x23C */ f32 positiveChance;
+    /* 0x240 */ s32 timer;
+    /* 0x244 */ u8 minDelay;
+    /* 0x245 */ u8 delayRange;
+    /* 0x246 */ u8 offsetShotsLeft;
+    /* 0x247 */ u8 pattern;
+    /* 0x248 */ u8 direction;
+};
+
+struct ImupPickup : Actor {
+    enum { WaitingForPickup, WaitingForTalk };
+    /* 0x230 */ s32 state;
+    /* 0x234 */ s32 delay;
+    /* 0x238 */ s32 playerIndex;
 };
 
 #endif

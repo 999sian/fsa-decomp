@@ -287,25 +287,22 @@ static const char* parse_format(const char* format_string, va_list* arg, print_f
 	return ((const char*)s + 1);
 }
 
-/**
- * @note Address: 0x800C8E3C
- * @note Size: 0x258
- */
-static char* long2str(s32 num, char* buff, print_format format)
+// Write the formatted integer backwards from buffer_end and return its first character's address.
+static char* long2str(s32 num, char* buffer_end, print_format format)
 {
-	u32 unsigned_num, base;
-	char* p;
-	int n, digits;
-	int minus    = 0;
-	unsigned_num = num;
-	minus        = 0;
+	u32 magnitude, base;
+	char* cursor;
+	int digit, digits;
+	int negative = 0;
+	magnitude = num;
+	negative = 0;
 
-	p      = buff;
-	*--p   = 0;
+	cursor = buffer_end;
+	*--cursor = 0;
 	digits = 0;
 
 	if (!num && !format.precision && !(format.alternate_form && format.conversion_char == 'o')) {
-		return p;
+		return cursor;
 	}
 
 	switch (format.conversion_char) {
@@ -314,85 +311,85 @@ static char* long2str(s32 num, char* buff, print_format format)
 		base = 10;
 
 		if (num < 0) {
-			unsigned_num = -unsigned_num;
-			minus        = 1;
+			magnitude = -magnitude;
+			negative = 1;
 		}
 		break;
 
 	case 'o':
-		base                = 8;
+		base = 8;
 		format.sign_options = only_minus;
 		break;
 
 	case 'u':
-		base                = 10;
+		base = 10;
 		format.sign_options = only_minus;
 		break;
 
 	case 'x':
 	case 'X':
-		base                = 16;
+		base = 16;
 		format.sign_options = only_minus;
 		break;
 	}
 
 	do {
-		n = unsigned_num % base;
-		unsigned_num /= base;
+		digit = magnitude % base;
+		magnitude /= base;
 
-		if (n < 10) {
-			n += '0';
+		if (digit < 10) {
+			digit += '0';
 		} else {
-			n -= 10;
+			digit -= 10;
 
 			if (format.conversion_char == 'x') {
-				n += 'a';
+				digit += 'a';
 			} else {
-				n += 'A';
+				digit += 'A';
 			}
 		}
 
-		*--p = n;
+		*--cursor = digit;
 		++digits;
-	} while (unsigned_num != 0);
+	} while (magnitude != 0);
 
-	if (base == 8 && format.alternate_form && *p != '0') {
-		*--p = '0';
+	if (base == 8 && format.alternate_form && *cursor != '0') {
+		*--cursor = '0';
 		++digits;
 	}
 
 	if (format.justification_options == zero_fill) {
 		format.precision = format.field_width;
 
-		if (minus || format.sign_options != only_minus)
+		if (negative || format.sign_options != only_minus)
 			--format.precision;
 
 		if (base == 16 && format.alternate_form)
 			format.precision -= 2;
 	}
 
-	if (buff - p + format.precision > 509)
+	if (buffer_end - cursor + format.precision > 509)
 		return (0);
 
 	while (digits < format.precision) {
-		*--p = '0';
+		*--cursor = '0';
 		++digits;
 	}
 
 	if (base == 16 && format.alternate_form) {
-		*--p = format.conversion_char;
-		*--p = '0';
+		*--cursor = format.conversion_char;
+		*--cursor = '0';
 	}
 
-	if (minus) {
-		*--p = '-';
+	if (negative) {
+		*--cursor = '-';
 	} else if (format.sign_options == sign_always) {
-		*--p = '+';
+		*--cursor = '+';
 	} else if (format.sign_options == space_holder) {
-		*--p = ' ';
+		*--cursor = ' ';
 	}
 
-	return p;
+	return cursor;
 }
 
 // printf helper: writes the 64-bit integer num backwards into the buffer ending at pBuf,

@@ -13,8 +13,8 @@ extern "C" void __dt__5ActorFv(void* this_, int flag);
 #ifndef dtor_80084580
 #define dtor_80084580(p) (::operator delete(p))
 #endif
-extern "C" s32 fn_8022DCD8(s32 player);
-extern "C" void fn_8022DD74(s32 player);
+extern "C" s32 Player_IsGrabbed(s32 player);
+extern "C" void Player_ReleaseGrab(s32 player);
 extern void* lbl_8049C578[];
 
 extern "C" void* fn_800F7C4C(void* this_, s16 freeFlag) {
@@ -22,9 +22,9 @@ extern "C" void* fn_800F7C4C(void* this_, s16 freeFlag) {
         *(void**)this_ = lbl_8049C578;
         char* p = (char*)this_;
         s32 player = *(s32*)(p + 0x238);
-        if ((u8)fn_8022DCD8(player) != 0) {
+        if ((u8)Player_IsGrabbed(player) != 0) {
             player = *(s32*)(p + 0x238);
-            fn_8022DD74(player);
+            Player_ReleaseGrab(player);
         }
         __dt__5ActorFv(this_, 0);
         if (freeFlag > 0) {
@@ -90,7 +90,7 @@ struct LplkRandom {
     }
 };
 struct LplkGame { u8 pad[GAME_RNG_SEED]; LplkRandom rnd; };
-extern LplkGame* lbl_8053AAF8;
+extern LplkGame* gGameContext;
 static inline void LplkApplyGravity(u8* self, f32 gravity) {
     *(f32*)(self+0x44) -= gravity;
 }
@@ -102,7 +102,7 @@ static inline s32 LplkRupeeKind(u8* item) {
 }
 static inline f32 LplkRand() {
     u32 multiplier = 0x19660d;
-    LplkGame* game = lbl_8053AAF8;
+    LplkGame* game = gGameContext;
     union {f32 f; u32 u;} value;
     game->rnd.seed = game->rnd.seed * multiplier + 0x3c6ef35f;
     value.u = (game->rnd.seed >> 9) | 0x3f800000;
@@ -110,8 +110,8 @@ static inline f32 LplkRand() {
 }
 extern const f32 lbl_8053BF34;
 extern const f32 lbl_8053BF38;
-extern const u16 lbl_80539E70[4];
-extern "C" void fn_801CD150(void* src, void* dst);
+extern const u16 sLplkKindEffect[4];
+extern "C" void Area_TvToGbaPos(void* src, void* dst);
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_Spawn(void* base, u32 fourCC, s32 room, void* pos, s32 kind);
 extern "C" char* ActorPool_GetByHandle(void* base, s32 id);
@@ -136,7 +136,7 @@ static inline void LplkScatter(JGeometry::TVec3<f32>& vel) {
     f32 x;
     f32 y;
     f32 z;
-    gz = lbl_8053AAF8;
+    gz = gGameContext;
     gz->rnd.seed = gz->rnd.seed * 0x19660d + 0x3c6ef35f;
     uz.u = (gz->rnd.seed >> 9) | 0x3f800000;
     one = lbl_8053BF30;
@@ -145,13 +145,13 @@ static inline void LplkScatter(JGeometry::TVec3<f32>& vel) {
     randZ = uz.f;
     randZ -= one;
     z = z * randZ + z;
-    gy = lbl_8053AAF8;
+    gy = gGameContext;
     gy->rnd.seed = gy->rnd.seed * 0x19660d + 0x3c6ef35f;
     uy.u = (gy->rnd.seed >> 9) | 0x3f800000;
     randY = uy.f;
     randY -= one;
     y = half - randY;
-    gx = lbl_8053AAF8;
+    gx = gGameContext;
     gx->rnd.seed = gx->rnd.seed * 0x19660d + 0x3c6ef35f;
     ux.u = (gx->rnd.seed >> 9) | 0x3f800000;
     randX = ux.f;
@@ -163,28 +163,31 @@ static inline void LplkScatter(JGeometry::TVec3<f32>& vel) {
 }
 
 #pragma opt_propagation off
-extern "C" void fn_800F6820(char* this_) {
+/* LPLK dies: lets go of the player it holds, drops the rupees it stole (+0x244) as RUPY actors
+   scattered upwards (bigger rupees, and in the GBA world, when spawn flag 0x1000 is set), plays its
+   effect and is removed. */
+extern "C" void Lplk_Die(char* this_) {
     s32 kind;
     int room;
     JGeometry::TVec3<f32> pos;
-    BOOL big;
+    BOOL inGba;
     kind = *(s32*)(this_ + 0x4);
-    if ((u8)fn_8022DCD8(*(s32*)(this_ + 0x238)) != 0) {
-        fn_8022DD74(*(s32*)(this_ + 0x238));
+    if ((u8)Player_IsGrabbed(*(s32*)(this_ + 0x238)) != 0) {
+        Player_ReleaseGrab(*(s32*)(this_ + 0x238));
     }
     if (*(u32*)(this_ + 0x90) & 0x1000) {
-        big = TRUE;
-        fn_801CD150(this_ + 0xc, &pos);
+        inGba = TRUE;
+        Area_TvToGbaPos(this_ + 0xc, &pos);
         kind = 8;
     } else {
-        big = FALSE;
+        inGba = FALSE;
         pos.x = *(f32*)(this_ + 0xc);
         pos.y = *(f32*)(this_ + 0x10);
         pos.z = *(f32*)(this_ + 0x14);
     }
     room = kind;
     while (*(s32*)(this_ + 0x244) > 0) {
-        if (big == 0) {
+        if (inGba == 0) {
             if (*(s32*)(this_ + 0x244) >= 200) {
                 kind = 3;
                 *(s32*)(this_ + 0x244) -= 50;
@@ -210,17 +213,17 @@ extern "C" void fn_800F6820(char* this_) {
                 *(s32*)(this_ + 0x244) -= 20;
             }
         }
-        s32 id = Actor_Spawn(GetActorPool(), 'RUPY', room, &pos, kind);
-        if (id >= 0) {
-            char* a = ActorPool_GetByHandle(GetActorPool(), id);
-            if (a != 0) {
-                JGeometry::TVec3<f32> v;
-                LplkScatter(v);
-                *(JGeometry::TVec3<f32>*)(a + 0x3c) = v;
+        s32 rupeeId = Actor_Spawn(GetActorPool(), 'RUPY', room, &pos, kind);
+        if (rupeeId >= 0) {
+            char* rupee = ActorPool_GetByHandle(GetActorPool(), rupeeId);
+            if (rupee != 0) {
+                JGeometry::TVec3<f32> vel;
+                LplkScatter(vel);
+                *(JGeometry::TVec3<f32>*)(rupee + 0x3c) = vel;
             }
         }
     }
-    SpawnParticleEffect(*(s32*)(this_ + 0x4), this_ + 0xc, lbl_80539E70[*(u8*)(this_ + 0x234)], 0, 0, 0, 0, 1, lbl_8053BF30);
+    SpawnParticleEffect(*(s32*)(this_ + 0x4), this_ + 0xc, sLplkKindEffect[*(u8*)(this_ + 0x234)], 0, 0, 0, 0, 1, lbl_8053BF30);
     *(s32*)(this_ + 0x18c) = 0;
     v07__5ActorFv(this_);
 }
@@ -289,11 +292,11 @@ extern "C" s32 GetPlayerLinkTargetIndex(s32);
 extern "C" s32 fn_80236228(s32);
 extern "C" void fn_802362C4(s32,s32);
 extern "C" void* Actor_CreateByID(void*,u32,s32,void*,s32,s32,s32);
-extern "C" void fn_8023DFF4(s32,void*);
+extern "C" void Player_AddDisplacement(s32,void*);
 extern "C" void HitPlayerGroup(s32,s32,void*,s32);
 extern "C" u32 fn_8022C5EC(s32,s32);
-extern "C" void fn_801F2B7C(void*,s32,s32,s32);
-extern "C" void fn_801F2618(void*,s32,s32);
+extern "C" void Actor_HitOverlappingPlayers(void*,s32,s32,s32);
+extern "C" void Actor_ResolveTerrainCollision(void*,s32,s32);
 extern const u8 lbl_80539E78[8];
 extern const s32 lbl_8049C558[];
 extern const s32 lbl_8049C548[];
@@ -347,13 +350,13 @@ if((*(s32*)(self+0x240))<=0){++self[0x235];self[0x235]&=3;if(self[0x235]==0){(*(
 if(target!=-1 && dist<lbl_8053BF60 && grounded==true){
 (*(s32*)(self+0x230))=1;(*(s32*)(self+0x240))=0;
 SpawnParticleEffect((*(s32*)(self+0x4)),self+0xc,0x3dc,0,0,0,0,1,lbl_8053BF30);
-SpawnParticleEffect((*(s32*)(self+0x4)),self+0xc,lbl_80539E70[self[0x234]],0,0,0,0,1,lbl_8053BF30);
+SpawnParticleEffect((*(s32*)(self+0x4)),self+0xc,sLplkKindEffect[self[0x234]],0,0,0,0,1,lbl_8053BF30);
 Actor_PlaySound(self,0x50023,0);}break;
 case 1:
 *(u32*)(self+0xb0)=0x11101;
 if(fn_801F3D94(self,1)!=0)break;if(fn_801F305C(self))break;
 ++(*(s32*)(self+0x240));if((*(s32*)(self+0x230))==2){self[0x235]=lbl_80539E78[(*(s32*)(self+0x240))/2];if(self[0x235]==255){self[0x235]=0;(*(s32*)(self+0x240))=0;}}else if((*(s32*)(self+0x230))==3){if((*(s32*)(self+0x240))==6){++self[0x235];if(self[0x235]==7)--self[0x235];(*(s32*)(self+0x240))=0;}}else{if((*(s32*)(self+0x240))==6){++self[0x235];if(self[0x235]==7)self[0x235]=0;(*(s32*)(self+0x240))=0;}}
-if(target!=-1 && dist<lbl_8053BF64 && !(u8)fn_8022DCD8(target)){
+if(target!=-1 && dist<lbl_8053BF64 && !(u8)Player_IsGrabbed(target)){
 *(u16*)(self+0x23e)=angle;
 absX=__fabsf((*(f32*)(self+0xc))-GetPlayerPosition(target)->x);
 dy=GetPlayerPosition(target)->y;absY=(*(f32*)(self+0x10));absY-=dy;absY=__fabsf(absY);
@@ -381,14 +384,14 @@ priority=(*(s32*)(self+0x108));
 if(fn_801F305C(self)){
 (*(s32*)(self+0x248))+=priority-(*(s32*)(self+0x108));(*(s32*)(self+0x108))=priority;
 if(fn_80236228(player)>20){fn_802362C4(player,-20);Actor_CreateByID(GetActorPool(),'GOLD',(*(s32*)(self+0x4)),self+0xc,20,-1,-1);}
-if((*(s32*)(self+0x248))>20)fn_8022DD74((*(s32*)(self+0x238)));}
+if((*(s32*)(self+0x248))>20)Player_ReleaseGrab((*(s32*)(self+0x238)));}
 fn_801F3D94(self,1);
 ++(*(s32*)(self+0x240));if((*(s32*)(self+0x230))==2){self[0x235]=lbl_80539E78[(*(s32*)(self+0x240))/2];if(self[0x235]==255){self[0x235]=0;(*(s32*)(self+0x240))=0;}}else if((*(s32*)(self+0x230))==3){if((*(s32*)(self+0x240))==6){++self[0x235];if(self[0x235]==7)--self[0x235];(*(s32*)(self+0x240))=0;}}else{if((*(s32*)(self+0x240))==6){++self[0x235];if(self[0x235]==7)self[0x235]=0;(*(s32*)(self+0x240))=0;}}
 (*(f32*)(self+0x254))=(*(f32*)(self+0xc))-GetPlayerPosition((*(s32*)(self+0x238)))->x;(*(f32*)(self+0x258))=(*(f32*)(self+0x10))-GetPlayerPosition((*(s32*)(self+0x238)))->y;(*(f32*)(self+0x25c))=(*(f32*)(self+0x14))-GetPlayerPosition((*(s32*)(self+0x238)))->z;
-fn_8023DFF4((*(s32*)(self+0x238)),self+0x254);
+Player_AddDisplacement((*(s32*)(self+0x238)),self+0x254);
 amount=lbl_8049C548[self[0x234]];
 if(((*(s32*)(self+0x24c))&31)==0 && fn_80236228(player)-amount>0){fn_802362C4(player,-amount);(*(s32*)(self+0x244))+=amount;}
-if(!(u8)fn_8022DCD8((*(s32*)(self+0x238)))){
+if(!(u8)Player_IsGrabbed((*(s32*)(self+0x238)))){
 (*(s32*)(self+0x230))=3;(*(s32*)(self+0x240))=0;pos2.x=(*(f32*)(self+0xc));pos2.y=(*(f32*)(self+0x10));HitPlayerGroup((*(s32*)(self+0x238)),0,&pos2,1);}
 if(target!=-1){(*(f32*)(self+0x254))=(*(f32*)(self+0xc))-GetPlayerPosition(target)->x;(*(f32*)(self+0x258))=(*(f32*)(self+0x10))-GetPlayerPosition(target)->y;(*(f32*)(self+0x25c))=(*(f32*)(self+0x14))-GetPlayerPosition(target)->z;((JGeometry::TVec3<f32>*)(self+0x254))->normalize();}
 speed=lbl_8053BF7C;px=(*(f32*)(self+0x254));px=speed*px+(*(f32*)(self+0xc));(*(f32*)(self+0xc))=px;py=(*(f32*)(self+0x258));py=speed*py+(*(f32*)(self+0x10));(*(f32*)(self+0x10))=py;
@@ -404,7 +407,7 @@ case 3:
 oldV=(*(f32*)(self+0x44));
 if(fn_801F3D94(self,1)!=0 || fn_801F305C(self)){(*(f32*)(self+0x44))=oldV;}
 else{
-fn_801F2B7C(self,-100,-1,1);
+Actor_HitOverlappingPlayers(self,-100,-1,1);
 ++(*(s32*)(self+0x240));if((*(s32*)(self+0x230))==2){self[0x235]=lbl_80539E78[(*(s32*)(self+0x240))/2];if(self[0x235]==255){self[0x235]=0;(*(s32*)(self+0x240))=0;}}else if((*(s32*)(self+0x230))==3){if((*(s32*)(self+0x240))==6){++self[0x235];if(self[0x235]==7)--self[0x235];(*(s32*)(self+0x240))=0;}}else{if((*(s32*)(self+0x240))==6){++self[0x235];if(self[0x235]==7)self[0x235]=0;(*(s32*)(self+0x240))=0;}}
 if(self[0x235]!=0){
 if(0.0f==(*(f32*)(self+0x14)) && self[0x235]!=0){
@@ -418,7 +421,7 @@ if((s32)(lbl_8053BF38*LplkRand())<1){
 zero=0.0f;vertical=(*(f32*)(self+0x44))-lbl_8053BF80;(*(f32*)(self+0x44))=vertical;height=(*(f32*)(self+0x14))+(*(f32*)(self+0x44));(*(f32*)(self+0x14))=height;
 if((*(f32*)(self+0x14))<=0.0f){(*(f32*)(self+0x14))=0.0f;(*(f32*)(self+0x44))=0.0f;self[0x235]=0;}break;
 }
-fn_801F2618(self,0,0);
+Actor_ResolveTerrainCollision(self,0,0);
 }
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

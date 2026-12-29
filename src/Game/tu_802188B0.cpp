@@ -9,7 +9,7 @@ u16* fn_801C0D70();
 u8 fn_801C5348(void* actor, f32 range);
 void* GetActorPool();
 void* Actor_CreateByID(void* mgr, u32 id, u32 owner, void* pos, s32 a, s32 b, s32 c);
-s32 fn_801F7818(void* mgr, u32 id, u32 owner, void** out, s32 max);
+s32 ActorPool_ListOfTypeInRoom(void* mgr, u32 id, u32 owner, void** out, s32 max);
 }
 
 struct Slk2HostActor {
@@ -63,7 +63,7 @@ extern "C" void fn_802188B0(HbmbSpawner* s) {
 extern "C" bool fn_802189AC(HbmbSpawner* s) {
     bool found = false;
     void* list[0x400];
-    s32 n = fn_801F7818(GetActorPool(), 'HBMB', s->mActor->mRoomId, list, -1);
+    s32 n = ActorPool_ListOfTypeInRoom(GetActorPool(), 'HBMB', s->mActor->mRoomId, list, -1);
     for (s32 i = 0; i < n; i++) {
         Slk2HostActor* h = (Slk2HostActor*)list[i];
         if (h != NULL && h->mActiveFlag != 0 && h->mSubType != 1 && h->mBombPhase < 5) {

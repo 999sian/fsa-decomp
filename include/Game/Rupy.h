@@ -32,7 +32,7 @@ struct Rupy : Actor {
     /* 0x27F */ u8 mBouncesStraight;  // the first bounce goes straight up (RUPY_PARAM_BOUNCE_STRAIGHT)
     /* 0x280 */ u8 mHasLandingSound;  // still has to play RUPY_LANDING_SOUND
     /* 0x281 */ u8 field_281[0x3];
-    /* 0x284 */ f32 mHitX;            // what fn_801F2618 says about the hit; 0 on an axis without one
+    /* 0x284 */ f32 mHitX;            // what Actor_ResolveTerrainCollision says about the hit; 0 on an axis without one
     /* 0x288 */ f32 mHitY;
     /* 0x28C */ f32 mHitZ;
     /* 0x290 */ u8 field_290[0x2A8 - 0x290];
@@ -108,13 +108,13 @@ enum {
 
     // mLifetime of a rupee that just came out
     RUPY_SHAKEN_LIFETIME = 805,
-    RUPY_SHAKEN_LIFETIME_ALT = 985,   // when lbl_8053AAF8's byte 0x7E is 1
+    RUPY_SHAKEN_LIFETIME_ALT = 985,   // when gGameContext's byte 0x7E is 1
 
     RUPY_FIRST_BIG_KIND = 4,          // from here on (100 and up) picking it up shows a message
 
     // Can't be collected in its first five frames, while mLifetime is above this.
     RUPY_COLLECTIBLE_LIFETIME = 800,
-    RUPY_COLLECTIBLE_LIFETIME_ALT = 980   // when lbl_8053AAF8's byte 0x7E is 1
+    RUPY_COLLECTIBLE_LIFETIME_ALT = 980   // when gGameContext's byte 0x7E is 1
 };
 
 #endif

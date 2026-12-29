@@ -102,7 +102,7 @@ void fn_800FDE38(void* ringArray)
 }
 
 #pragma opt_deadcode off
-extern "C" u8 fn_800FDEA0(RailRing* ring, const RailVec* pos, f32* vel, s32* id, s16* angOut, s32 maxTurn, f32 speed) {
+extern "C" u8 RailRing_CalcVelocity(RailRing* ring, const RailVec* pos, f32* vel, s32* id, s16* angOut, s32 maxTurn, f32 speed) {
     RailVec target;
     RailVec p = *pos;
     s32 ang;
@@ -363,12 +363,13 @@ extern "C" u8 fn_800FE2E4(RailRing* ring, const RailVec* pos, s32 id) {
 
 extern "C" u8 fn_801F71E8(void* pool, u8 type, void** out, s32* count, s32 max);
 extern "C" void* GetActorPool(void);
-extern "C" BOOL fn_800FE3EC(RailRing* ring, s32 type, RailVec* pos, s32 id) {
+// Validate the rail's node order and select the nearest node in this room within 10000 units.
+extern "C" BOOL fn_800FE3EC(RailRing* ring, s32 railId, RailVec* pos, s32 room) {
     s32 count;
-    void* found[0x31];
+    void* actors[0x31];
     s32 i;
 
-    ring->m0 = type;
+    ring->m0 = railId;
     ring->mSize = 0;
     ring->mCur = 0;
     ring->mDir = 0;
@@ -377,18 +378,18 @@ extern "C" BOOL fn_800FE3EC(RailRing* ring, s32 type, RailVec* pos, s32 id) {
         ring->mNodes[j] = NULL;
     }
 
-    u8 ok = fn_801F71E8(GetActorPool(), ring->m0, found, &count, 0x31);
+    u8 allCollected = fn_801F71E8(GetActorPool(), ring->m0, actors, &count, 0x31);
     ring->mSize = count;
-    if (!ok || ring->mSize == 0) {
+    if (!allCollected || ring->mSize == 0) {
         return FALSE;
     }
 
     for (i = 0; i < ring->mSize; i++) {
-        u8 idx = (((RailNode*)found[i])->mFlags >> 16) & 0xff;
-        if (idx >= ring->mSize || ring->mNodes[idx] != NULL) {
+        u8 nodeIndex = (((RailNode*)actors[i])->mFlags >> 16) & 0xff;
+        if (nodeIndex >= ring->mSize || ring->mNodes[nodeIndex] != NULL) {
             return FALSE;
         }
-        ring->mNodes[idx] = (RailNode*)found[i];
+        ring->mNodes[nodeIndex] = (RailNode*)actors[i];
     }
 
     for (i = 0; i < ring->mSize; i++) {
@@ -397,22 +398,22 @@ extern "C" BOOL fn_800FE3EC(RailRing* ring, s32 type, RailVec* pos, s32 id) {
         }
     }
 
-    RailVec p = *pos;
-    f32 best = lbl_8053C0D8;
+    RailVec origin = *pos;
+    f32 nearestDistance = lbl_8053C0D8;
     for (u16 k = 0; k < ring->mSize; k++) {
-        s32 nodeId;
-        u8 idx = k;
-        if (idx == 0xff) {
-            nodeId = ring->mNodes[ring->mCur]->mId;
+        s32 nodeRoom;
+        u8 nodeIndex = k;
+        if (nodeIndex == 0xff) {
+            nodeRoom = ring->mNodes[ring->mCur]->mId;
         } else {
-            nodeId = ring->mNodes[idx]->mId;
+            nodeRoom = ring->mNodes[nodeIndex]->mId;
         }
-        if (id == nodeId) {
-            RailVec d = ring->mNodes[k]->mPos;
-            d.sub(p);
-            f32 mag = PSVECMag(&d);
-            if (mag < best) {
-                best = mag;
+        if (room == nodeRoom) {
+            RailVec delta = ring->mNodes[k]->mPos;
+            delta.sub(origin);
+            f32 distance = PSVECMag(&delta);
+            if (distance < nearestDistance) {
+                nearestDistance = distance;
                 ring->mCur = k;
             }
         }

@@ -51,21 +51,18 @@ void OSCreateAlarm(OSAlarm* alarm)
 	alarm->tag     = 0;
 }
 
-/**
- * @note Address: 0x800EBB1C
- * @note Size: 0x250
- */
+/* Queue the alarm after any with the same deadline and reset the timer if it becomes the head. */
 static void InsertAlarm(OSAlarm* alarm, OSTime fire, OSAlarmHandler handler)
 {
 	OSAlarm* next;
 	OSAlarm* prev;
 
 	if (alarm->period > 0) {
-		OSTime time = __OSGetSystemTime();
+		OSTime now = __OSGetSystemTime();
 
 		fire = alarm->start;
-		if (alarm->start < time) {
-			fire += alarm->period * ((time - alarm->start) / alarm->period + 1);
+		if (alarm->start < now) {
+			fire += alarm->period * ((now - alarm->start) / alarm->period + 1);
 		}
 	}
 

@@ -9,12 +9,24 @@ struct BreakableDropActor {
     u32 room;
     u8 unk_0x008[4];
     JGeometry::TVec3<f32> position;
-    u8 unk_0x018[0x11c - 0x18];
+    u8 unk_0x018[0x3c - 0x18];
+    JGeometry::TVec3<f32> velocity;
+    u8 unk_0x048[0xc4 - 0x48];
+    u8 carried;
+    u8 unk_0x0C5[3];
+    s32 playerIndex;
+    u8 unk_0x0CC[0x114 - 0xcc];
+    s32 hitType;
+    u8 unk_0x118[4];
     u8 active;
     u8 unk_0x11d[0x230 - 0x11d];
     s32 dropKind;
     s32 dropMode;
     s32 variant;
+    s32 unk_0x23C;
+    s32 effectTimer;
+    u8 drawAlpha;
+    u8 sideViewInitialized;
 };
 
 enum {

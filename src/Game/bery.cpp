@@ -38,13 +38,13 @@ extern "C" void* fn_8038F720(void* this_, s16 freeFlag) {
 extern "C" s32 fn_8022F340(s32 p);
 extern "C" void* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void* mgr, s32 id);
-extern "C" void fn_802D8050(void* mgr, s32 id, s32 a, s32 b);
+extern "C" void setRoomSwitch(void* mgr, s32 id, s32 a, s32 b);
 extern "C" s32 fn_802373EC(s32 player);
 extern "C" s32 fn_8023725C(s32 player);
 extern "C" void fn_8038470C(s32 player, s32 msg);
 extern "C" u8 Talk_IsFinished(s32 player, void* p);
 extern "C" void* GetActorPool(void);
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern "C" s32 Actor_CreateByID(void* mgr, u32 kind, s32 room, void* pos, u32 param, s32 a, s32 b);
 
 #include "JSystem/JGeometry.h"
@@ -116,10 +116,10 @@ extern const f32 lbl_80543150;
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
 
 static inline u32 beryLevel(s32 p) {
-    return (((BeryGameState*)lbl_8053AAF8)->m83 >> (p * 2)) & 3;
+    return (((BeryGameState*)gGameContext)->m83 >> (p * 2)) & 3;
 }
 static inline u8 beryLevel2(s32 p) {
-    return (((BeryGameState*)lbl_8053AAF8)->m83 >> (fn_8022F340(p) * 2)) & 3;
+    return (((BeryGameState*)gGameContext)->m83 >> (fn_8022F340(p) * 2)) & 3;
 }
 
 #pragma opt_common_subs off
@@ -289,7 +289,7 @@ extern "C" void fn_8038DE74(Bery* this_) {
             this_->mState = 5;
             if (this_->mItemId[fn_8022F340(this_->mPlayer)] != 0) {
                 s32 id = this_->mItemId[fn_8022F340(this_->mPlayer)];
-                fn_802D8050(GetAreaManager(), id, 1, 0xff);
+                setRoomSwitch(GetAreaManager(), id, 1, 0xff);
             }
         } else {
             this_->mKind = 0;
@@ -383,7 +383,7 @@ extern "C" void fn_8038E0A0(BeryFull* this_) {
 extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" u8 fn_8022F478(s32 i);
 extern "C" u8 fn_80236B50(s32 i);
-extern "C" void fn_80239914(f32* box, s32 room, void* p);
+extern "C" void Players_RegisterArea(f32* box, s32 room, void* p);
 extern "C" s32 Game_CountActivePlayers(void* p);
 extern const f32 lbl_80543104;
 extern const f32 lbl_80543108;
@@ -400,14 +400,14 @@ extern "C" void fn_8022FF8C(s32, void*, s32, void*, s32, s32);
 extern "C" u8 fn_8023B0F4(s32, void*, s32, s32, f32);
 extern "C" s32 Talk_GetRequestingPlayer(void*);
 extern "C" u8 fn_8038AD24(s32,s32,void*,s32,void*,s32);
-extern "C" void fn_8022FEB8(void*,s32,void*,s32,s32);
+extern "C" void Players_OfferInteractionInArea(void*,s32,void*,s32,s32);
 extern "C" u8 fn_803865B8(s32);
 extern "C" int fn_80237810(s32);
 extern "C" s32 fn_80237774(s32);
 extern "C" void fn_80236554(s32,s32,s32);
 extern "C" void Actor_PlaySound(void*,s32,s32);
 extern "C" u8 fn_80236E3C(s32);
-extern "C" void fn_80230498(s32,void*,s32,s32,s32,s32,s32);
+extern "C" void SetPlayerPoseAtPosition(s32,void*,s32,s32,s32,s32,s32);
 extern "C" u8 fn_8023061C(s32,s32);
 extern "C" void fn_80230EB8(s32,s32);
 extern "C" void* ActorPool_GetByHandle(void*,s32);
@@ -429,7 +429,7 @@ static inline u8 beryInRoom(BeryFull* a, s32 p) {
 }
 static inline void berySetSwitch(BeryFull* actor) {
     s32 id = actor->mSw[fn_8022F340(actor->mPlayer)];
-    fn_802D8050(GetAreaManager(), id, 1, 255);
+    setRoomSwitch(GetAreaManager(), id, 1, 255);
 }
 static inline void beryHealPlayer(BeryFull* actor) {
     s32 n = fn_80237810(fn_8022F340(actor->mPlayer));
@@ -451,7 +451,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
     JGeometry::TVec3f playerPos;
     if (this_->m248 != 1) {
         if (this_->mParam != 3) {
-            if (Game_CountActivePlayers(lbl_8053AAF8) > 1 && this_->mRoom >= 8) {
+            if (Game_CountActivePlayers(gGameContext) > 1 && this_->mRoom >= 8) {
                 for (i = 0; i < 4; i++) {
                     if (beryInRoom(this_, i) && !fn_8022F478(i) && !fn_80236B50(i) && (&this_->m24C)[fn_8022F340(i)] == 0) {
                         fn_803037D4(fn_8022F340(i), 0x11);
@@ -463,7 +463,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
             box.i.x = this_->m60; box.i.y = this_->m64; box.f.x = this_->m68; box.f.y = this_->m6C;
             box.i.x += this_->mPos.x; box.i.y += this_->mPos.y;
             box.f.x += this_->mPos.x; box.f.y += this_->mPos.y;
-            fn_80239914((f32*)&box, this_->mRoom, this_->m198);
+            Players_RegisterArea((f32*)&box, this_->mRoom, this_->m198);
         }
         JGeometry::TBox2f nearBox(-24.0f, -24.0f, 24.0f, 24.0f);
         nearBox.addPos(*(JGeometry::TVec2f*)((u8*)this_ + 0x24));
@@ -473,7 +473,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
         case 0: {
             for (s32 k = 0; k < 4; k++) {
                 if (this_->m238 != k && lbl_80543114 == GetPlayerPosition(k)->z && !IsPlayerCarrying(k) && !Player_IsBeingCarried(k) && !fn_80236B50(k)) {
-                    if (!((u8*)lbl_8053AAF8)[0x7f] && fn_80237060(fn_8022F340(k)) >= 2) {
+                    if (!((u8*)gGameContext)[0x7f] && fn_80237060(fn_8022F340(k)) >= 2) {
                         if (fn_8023725C(fn_8022F340(k)) >= 2 || fn_8023725C(fn_8022F340(k)) == 0) continue;
                     }
                     fn_8022FF8C(k, &nearBox, this_->mRoom, this_->m198, 0, 1);
@@ -500,7 +500,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
             break;
         }
         case 1:
-            fn_8022FEB8(&nearBox, this_->mRoom, this_->m198, 0, 1);
+            Players_OfferInteractionInArea(&nearBox, this_->mRoom, this_->m198, 0, 1);
             if (fn_803865B8(this_->mPlayer)) {
                 switch ((s32)this_->mParam) {
                 case 0:
@@ -530,10 +530,10 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                     break;
                 }
             }
-            fn_80230498(this_->mPlayer, GetPlayerPosition(this_->mPlayer), 0x3f, 255, -128, -128, 1);
+            SetPlayerPoseAtPosition(this_->mPlayer, GetPlayerPosition(this_->mPlayer), 0x3f, 255, -128, -128, 1);
             break;
         case 2:
-            fn_8022FEB8(&nearBox, this_->mRoom, this_->m198, 0, 1);
+            Players_OfferInteractionInArea(&nearBox, this_->mRoom, this_->m198, 0, 1);
             if (Talk_IsFinished(this_->mPlayer, this_->m198)) {
                 beryHealPlayer(this_);
                 tailRoom = this_->mRoom;
@@ -590,7 +590,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                 else if (this_->m264 < 18) anim = 0x334;
                 else anim = 0x3f;
             }
-            fn_80230498(this_->mPlayer, GetPlayerPosition(this_->mPlayer), anim, 255, -128, -128, 1);
+            SetPlayerPoseAtPosition(this_->mPlayer, GetPlayerPosition(this_->mPlayer), anim, 255, -128, -128, 1);
             if (this_->m264 >= 10) {
                 this_->mStart += this_->mStep;
                 if (this_->mStart.z <= 0.0f) {
@@ -666,7 +666,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                     } else this_->m264 = 100;
                 }
             }
-            fn_80230498(this_->mPlayer, &playerPos, a11 + 0xe9, 255, -128, -128, 1);
+            SetPlayerPoseAtPosition(this_->mPlayer, &playerPos, a11 + 0xe9, 255, -128, -128, 1);
             this_->m264++;
             break;
         }
@@ -681,7 +681,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                     *(u32*)(e + 0xf4) |= 1; *(s32*)(e + 0x24) = 1; this_->m2A4 = 0;
                 }
                 if (fn_8023061C(this_->mPlayer, 0) == 1) {
-                    if (!((u8*)lbl_8053AAF8)[0x7f]) detach__5ActorFv(this_);
+                    if (!((u8*)gGameContext)[0x7f]) detach__5ActorFv(this_);
                     else {
                         this_->mState = 13; Actor_PlaySound(this_, 0x40090, 0);
                         beryHealPlayer(this_);
@@ -710,7 +710,7 @@ state_done:
             }
         }
     }
-    if (this_->mParam != 3 && Game_CountActivePlayers(lbl_8053AAF8) > 1) {
+    if (this_->mParam != 3 && Game_CountActivePlayers(gGameContext) > 1) {
         u8 present[4];
         present[0] = 0; present[1] = 0; present[2] = 0; present[3] = 0;
         active = present;
@@ -719,7 +719,7 @@ state_done:
             if (beryEq(tailRoom, GetPlayerRoom(j)) && !fn_8022F478(j) && !fn_80236B50(j)) active[fn_8022F340(j)] = 1;
         }
         p = (u8*)this_;
-        for (s32 k = 0; k < Game_CountActivePlayers(lbl_8053AAF8); active++, p += 4, k++) {
+        for (s32 k = 0; k < Game_CountActivePlayers(gGameContext); active++, p += 4, k++) {
             if (!*active && *(s32*)(p + 0x24c) == 1) { fn_803037D4(k, 0x12); *(s32*)(p + 0x24c) = 0; }
         }
     }

@@ -30,11 +30,11 @@ struct Box {
 };
 
 extern "C" u8* GetAreaManager(void);
-extern "C" void fn_802D9FF4(void* mgr, s32 a, s32 b);
+extern "C" void AreaManager_SetDestination(void* mgr, s32 a, s32 b);
 extern "C" void fn_80136798(void* game, s32 id, s32 arg);
 extern "C" s32 fn_80237810(s32 player);
 extern "C" void fn_8023764C(s32 player, s32 v);
-extern "C" void fn_8022CA6C(s32 player, s32 a, s32 b);
+extern "C" void SetPlayerFormation(s32 player, s32 a, s32 b);
 extern "C" u8 Player_IsEnabled(s32 player);
 extern "C" s32 GetPlayerRoom(s32 player);
 extern "C" u8 fn_80230188(s32 player);
@@ -46,57 +46,59 @@ extern "C" void Actor_PlaySound(void* this_, s32 id, s32 flag);
 extern "C" void SpawnParticleEffect(u32 owner, Vec3* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" u8 IsPlayerLinked(s32 player);
 extern "C" u8 fn_80236A18(s32 player);
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern u8 lbl_80529DEC[];
 
 #pragma opt_propagation off
-extern "C" void fn_8033F4AC(u8* this_) {
-    u8 hit = 0;
-    s32 i;
-    if (this_[0x23c] == 1) {
-        fn_802D9FF4(GetAreaManager(), *(s32*)(this_ + 0x234), *(s32*)(this_ + 0x238));
-        fn_80136798(lbl_8053AAF8, 0x10, 1);
-        for (i = 0; i < 4; i++) {
-            fn_8023764C(i, fn_80237810(i) - 4);
-            fn_8022CA6C(i, 0, 1);
+// Damage vulnerable players every 300 frames and handle a pending area transition on the next update.
+extern "C" void PeriodicDamage_Update(u8* actor) {
+    enum { damageTimer = 0x230, transitionPending = 0x23c, damageInterval = 300 };
+    u8 anyHit = 0;
+    s32 player;
+    if (actor[transitionPending] == 1) {
+        AreaManager_SetDestination(GetAreaManager(), *(s32*)(actor + 0x234), *(s32*)(actor + 0x238));
+        fn_80136798(gGameContext, 0x10, 1);
+        for (player = 0; player < 4; player++) {
+            fn_8023764C(player, fn_80237810(player) - 4);
+            SetPlayerFormation(player, 0, 1);
         }
-        this_[0x11c] = 0;
+        actor[0x11c] = 0;
         return;
     }
-    if (*(s32*)(this_ + 0x230) <= 0) {
-        for (i = 0; i < 4; i++) {
-            if (Player_IsEnabled(i) && GetPlayerRoom(i) < 8 && !fn_80230188(i) && !fn_8022F478(i) &&
-                !fn_80236D14(i)) {
-                Vec3* p = GetPlayerPosition(i);
-                Vec2 v;
-                v.x = p->x;
-                v.y = p->y;
-                v.x += 0.1f;
-                v.y = v.y - 0.1f;
-                HitPlayerGroup(i, 1, &v, 1);
-                lbl_80529DEC[SHARED_FLAG_OFFSET(0x239)] |= (u8)(1 << i);
-                hit = 1;
+    if (*(s32*)(actor + damageTimer) <= 0) {
+        for (player = 0; player < 4; player++) {
+            if (Player_IsEnabled(player) && GetPlayerRoom(player) < 8 && !fn_80230188(player) && !fn_8022F478(player) &&
+                !fn_80236D14(player)) {
+                Vec3* playerPos = GetPlayerPosition(player);
+                Vec2 hitOrigin;
+                hitOrigin.x = playerPos->x;
+                hitOrigin.y = playerPos->y;
+                hitOrigin.x += 0.1f;
+                hitOrigin.y = hitOrigin.y - 0.1f;
+                HitPlayerGroup(player, 1, &hitOrigin, 1);
+                lbl_80529DEC[SHARED_FLAG_OFFSET(0x239)] |= (u8)(1 << player);
+                anyHit = 1;
             }
         }
-        *(s32*)(this_ + 0x230) = 300;
+        *(s32*)(actor + damageTimer) = damageInterval;
     }
-    if (hit) {
-        Box r = *(Box*)(GetAreaManager() + 0xcc);
-        f32 x = 0.5f * (r.x0 - r.x1) + r.x1;
-        f32 y = 0.5f * (r.y0 - r.y1) + r.y1;
-        Actor_PlaySound(this_, 0x30036, 0);
-        Vec3 pos;
-        pos.x = x;
-        pos.y = y;
-        pos.z = 0.0f;
-        SpawnParticleEffect(*(u32*)(this_ + 4), &pos, 0x1bc, 2, 2, 0, 0, 1, 1.0f);
+    if (anyHit) {
+        Box bounds = *(Box*)(GetAreaManager() + 0xcc);
+        f32 x = 0.5f * (bounds.x0 - bounds.x1) + bounds.x1;
+        f32 y = 0.5f * (bounds.y0 - bounds.y1) + bounds.y1;
+        Actor_PlaySound(actor, 0x30036, 0);
+        Vec3 effectPos;
+        effectPos.x = x;
+        effectPos.y = y;
+        effectPos.z = 0.0f;
+        SpawnParticleEffect(*(u32*)(actor + 4), &effectPos, 0x1bc, 2, 2, 0, 0, 1, 1.0f);
     }
-    for (i = 0; i < 4; i++) {
-        if (!IsPlayerLinked(i) && fn_80236A18(i) && Player_IsEnabled(i)) {
-            this_[0x23c] = 1;
+    for (player = 0; player < 4; player++) {
+        if (!IsPlayerLinked(player) && fn_80236A18(player) && Player_IsEnabled(player)) {
+            actor[transitionPending] = 1;
         }
     }
-    (*(s32*)(this_ + 0x230))--;
+    (*(s32*)(actor + damageTimer))--;
 }
 #pragma opt_propagation reset
 extern "C" void fn_8033F748(u8* this_) {

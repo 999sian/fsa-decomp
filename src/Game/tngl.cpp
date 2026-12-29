@@ -8,7 +8,7 @@
 
 extern "C" s32 fn_80237060(s32 arg);
 extern "C" s32 GetPlayerRoom(s32 player);
-extern "C" s32 fn_8022EA0C(s32 arg);
+extern "C" s32 ResolveLinkedPlayerIndex(s32 arg);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
 extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 
@@ -59,12 +59,12 @@ extern "C" s32 Talk_IsFinished(s32 handle, void* room);
 extern "C" s32 Game_CountActivePlayers(void* game);
 extern "C" void fn_80384C58(s32 handle, void* room);
 extern "C" s32 Talk_GetRequestingPlayer(void* room);
-extern "C" void fn_8022FEB8(void* box, s32 room, void* handle, s32 a, s32 b);
+extern "C" void Players_OfferInteractionInArea(void* box, s32 room, void* handle, s32 a, s32 b);
 extern "C" u8 fn_8038BD08(s32 handle, s32 id, s32 room, void* v, s32 n);
 extern "C" f32 lbl_80543590;
 extern "C" f32 lbl_80543594;
-extern "C" u8* lbl_8053AB10;
-extern "C" u8* lbl_8053AAF8;
+extern "C" u8* gGraphicsMgr;
+extern "C" u8* gGameContext;
 
 // Animation frames played in states 7 to 10, and how long each frame of state 10 stays.
 extern "C" {
@@ -75,12 +75,12 @@ s32 lbl_804B0420[9] = {0, 2, 3, 4, 5, 6, 7, 8, 9};
 s32 lbl_804B0444[10] = {32, 2, 2, 2, 2, 2, 2, 2, 2, 32};
 }
 extern "C" u8 lbl_80529DEC[];
-extern "C" u8* lbl_8053AEC8;
-extern "C" void* lbl_8053AED0;
+extern "C" u8* gGameOver;
+extern "C" void* gHud;
 extern "C" u8 lbl_8053AAA0;
 extern "C" u8 lbl_8053AB98;
 extern "C" u8 lbl_8053ABE8;
-extern "C" void fn_8043D67C(void*, s32, s32, s32);
+extern "C" void Hud_ShowMessage(void*, s32, s32, s32);
 extern "C" s32 lbl_8053A210[2];
 #pragma opt_propagation off
 extern "C" void fn_803D9AA4(u8* this_) {
@@ -112,7 +112,7 @@ extern "C" void fn_803D9AA4(u8* this_) {
         break;
     }
     case 1: {
-        (*(u8**)(lbl_8053AB10 + 0x24))[0x17d] = 1;
+        (*(u8**)(gGraphicsMgr + 0x24))[0x17d] = 1;
         {
             u8* q;
             int i;
@@ -139,7 +139,7 @@ extern "C" void fn_803D9AA4(u8* this_) {
         JGeometry::TBox2<f32> box;
         box.set(*(JGeometry::TBox2<f32>*)(this_ + 0x60));
         box.addPos(*(JGeometry::TVec2<f32>*)(this_ + 0xc));
-        fn_8022FEB8(&box, *(s32*)(this_ + 4), *(void**)(this_ + 0x198), 0, 0);
+        Players_OfferInteractionInArea(&box, *(s32*)(this_ + 4), *(void**)(this_ + 0x198), 0, 0);
         *(s32*)(this_ + 0x244) = Talk_GetRequestingPlayer(*(void**)(this_ + 0x198));
         if (*(s32*)(this_ + 0x244) >= 0) {
             s32 room = *(s32*)(this_ + 4);
@@ -150,15 +150,15 @@ extern "C" void fn_803D9AA4(u8* this_) {
         break;
     }
     case 2:
-        (*(u8**)(lbl_8053AB10 + 0x24))[0x17d] = 1;
+        (*(u8**)(gGraphicsMgr + 0x24))[0x17d] = 1;
         if (!(u8)Talk_IsFinished(*(s32*)(this_ + 0x244), *(void**)(this_ + 0x198))) break;
-        if (Game_CountActivePlayers(lbl_8053AAF8) == 1)
+        if (Game_CountActivePlayers(gGameContext) == 1)
             Actor_PlaySound(this_, 0x5006c, 0);
         fn_80384C58(*(s32*)(this_ + 0x244), *(void**)(this_ + 0x198));
         *(s32*)(this_ + 0x238) = 0x15e;
         *(s32*)(this_ + 0x23c) = 0x5a;
         for (int i = 0; i < 4; i++) {
-            if ((u32)(bool)(lbl_8053AAF8[0x82] & (u8)(1 << i)) == 1) {
+            if ((u32)(bool)(gGameContext[0x82] & (u8)(1 << i)) == 1) {
                 if (fn_80237774(i) < fn_80237810(i) - 4) {
                     fn_80236554(i, fn_80237810(i) - fn_80237774(i) - 4, 1);
                 }
@@ -167,8 +167,8 @@ extern "C" void fn_803D9AA4(u8* this_) {
         *(s32*)(this_ + 0x230) = 3;
         break;
     case 3:
-        (*(u8**)(lbl_8053AB10 + 0x24))[0x17d] = 1;
-        if (*(s32*)(this_ + 0x23c) == 0x1e && Game_CountActivePlayers(lbl_8053AAF8) > 1)
+        (*(u8**)(gGraphicsMgr + 0x24))[0x17d] = 1;
+        if (*(s32*)(this_ + 0x23c) == 0x1e && Game_CountActivePlayers(gGameContext) > 1)
             Actor_PlaySound(this_, 0x5006c, 0);
         if (*(s32*)(this_ + 0x23c) == 0) {
             u8* q = this_;
@@ -192,13 +192,13 @@ extern "C" void fn_803D9AA4(u8* this_) {
         }
         break;
     case 4:
-        (*(u8**)(lbl_8053AB10 + 0x24))[0x17d] = 1;
+        (*(u8**)(gGraphicsMgr + 0x24))[0x17d] = 1;
         if (*(s32*)(this_ + 0x238) == 0) {
-            lbl_8053AEC8[0x59] = this_[0x250];
+            gGameOver[0x59] = this_[0x250];
             this_[0x250] = 0xff;
             if (lbl_80529DEC[SHARED_FLAG_OFFSET(0x24f)] != 0) lbl_80529DEC[SHARED_FLAG_OFFSET(0x24f)]--;
             else lbl_80529DEC[SHARED_FLAG_OFFSET(0x24f)] = 0;
-            fn_8043D67C(lbl_8053AED0, 0x33a, 0, lbl_80529DEC[SHARED_FLAG_OFFSET(0x24f)]);
+            Hud_ShowMessage(gHud, 0x33a, 0, lbl_80529DEC[SHARED_FLAG_OFFSET(0x24f)]);
             this_[0x11c] = 0;
         }
         break;
@@ -316,7 +316,7 @@ extern "C" void fn_803DA2F4(u8* this_) {
     *(u8*)(this_ + 0x251) = 0;
     *(u8*)(this_ + 0x11F) = 1;
     if (*(s32*)(this_ + 0x90) == 0) {
-        s32 p = fn_8022EA0C(0);
+        s32 p = ResolveLinkedPlayerIndex(0);
         if (p >= 0) {
             GetPlayerRoom(p);
             JGeometry::TVec3<f32>* v = GetPlayerPosition(p);

@@ -49,8 +49,8 @@ static DtorChain sChain8;
 
 extern "C" u8* GetAreaManager(void);
 extern "C" void fn_801CE010(void*, void*);
-extern "C" void fn_8030C210(void*, void*);
-extern u8* lbl_8053AB10;
+extern "C" void Camera_AddFocusPoint(void*, void*);
+extern u8* gGraphicsMgr;
 extern f32 lbl_8053FC40;
 extern "C" bool IsGbaRoom(s32 id);
 extern "C" u8 fn_8022BA58(s32 room, f32* pos);
@@ -82,7 +82,7 @@ extern "C" void fn_8021827C(u8* p) {
             if (b[0] < lo && hi < b[2]) in = true;
             if (in) {
                 fn_801CE010(p, buf);
-                fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), buf);
+                Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), buf);
             }
         }
     }
@@ -106,7 +106,7 @@ extern "C" void fn_8021835C(u8* p) {
                 ok = true;
             }
         } else {
-            if (fn_8030C2A8(*(u8**)(lbl_8053AB10 + 0x24), &lo.x) && fn_8030C2A8(*(u8**)(lbl_8053AB10 + 0x24), &hi.x)) {
+            if (fn_8030C2A8(*(u8**)(gGraphicsMgr + 0x24), &lo.x) && fn_8030C2A8(*(u8**)(gGraphicsMgr + 0x24), &hi.x)) {
                 ok = true;
             }
         }
@@ -173,7 +173,7 @@ extern "C" u32 fn_80218538(const u8* __restrict this_) {
         if (fn_8022B978(*(s32*)(p + 4), pt[0], 0)) ret = 1;
     } else {
         ok = false;
-        cam = *(u8**)(lbl_8053AB10 + 0x24);
+        cam = *(u8**)(gGraphicsMgr + 0x24);
         v[0] = pt[0][0];
         v[1] = pt[0][1];
         v[2] = 0.0f;

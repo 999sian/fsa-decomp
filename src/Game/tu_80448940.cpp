@@ -5,8 +5,8 @@
 #include "Game/SinitPoolChain.h"
 
 
-extern "C" void fn_8013B490(void*);
-extern unsigned char* lbl_8053AB10;
+extern "C" void Graphics_SetOrthoPort(void*);
+extern unsigned char* gGraphicsMgr;
 extern float lbl_80543DA8;
 struct J2DGrafContext;
 struct J2DScreen;
@@ -19,7 +19,7 @@ struct fn_80449494_Obj {
     virtual void Release(int);
 };
 
-extern u8* lbl_8053AED0;
+extern u8* gHud;
 extern "C" f32 Hud_GetTopSlideOffset(u8*);
 extern "C" f32 Hud_GetBottomSlideOffset(u8*);
 extern "C" void PaneState_MoveFromCenter(void*, f32, f32);
@@ -27,14 +27,14 @@ extern "C" void PaneState_MoveFromCenter(void*, f32, f32);
 extern "C" void fn_80448940(u8* self) {
     J2DPane* pane;
     void* handle;
-    PaneState_MoveFromCenter(*(void**)(self + 8), lbl_80543DA8, Hud_GetTopSlideOffset(lbl_8053AED0));
+    PaneState_MoveFromCenter(*(void**)(self + 8), lbl_80543DA8, Hud_GetTopSlideOffset(gHud));
     for (int i = 0; i < 4; ++i) {
         if (i < 2) {
-            PaneState_MoveFromCenter(*(void**)(self + 0xc + i * 4), lbl_80543DA8, Hud_GetTopSlideOffset(lbl_8053AED0));
-            PaneState_MoveFromCenter(*(void**)(self + 0x1c + i * 4), lbl_80543DA8, Hud_GetTopSlideOffset(lbl_8053AED0));
+            PaneState_MoveFromCenter(*(void**)(self + 0xc + i * 4), lbl_80543DA8, Hud_GetTopSlideOffset(gHud));
+            PaneState_MoveFromCenter(*(void**)(self + 0x1c + i * 4), lbl_80543DA8, Hud_GetTopSlideOffset(gHud));
         } else {
-            PaneState_MoveFromCenter(*(void**)(self + 0xc + i * 4), lbl_80543DA8, Hud_GetBottomSlideOffset(lbl_8053AED0));
-            PaneState_MoveFromCenter(*(void**)(self + 0x1c + i * 4), lbl_80543DA8, Hud_GetBottomSlideOffset(lbl_8053AED0));
+            PaneState_MoveFromCenter(*(void**)(self + 0xc + i * 4), lbl_80543DA8, Hud_GetBottomSlideOffset(gHud));
+            PaneState_MoveFromCenter(*(void**)(self + 0x1c + i * 4), lbl_80543DA8, Hud_GetBottomSlideOffset(gHud));
         }
         if (self[0x32] & (u8)(1 << i)) {
             if (((u8*)(*(J2DScreen**)(self + 4))->search(lbl_80490940[i * 14 + 6]))[0xb0] == 0) {
@@ -101,9 +101,9 @@ extern "C" void fn_80448940(u8* self) {
 #pragma opt_propagation reset
 extern "C" void fn_80449070(void* self_) {
     u8* self = (u8*)self_;
-    fn_8013B490(lbl_8053AB10);
+    Graphics_SetOrthoPort(gGraphicsMgr);
     f32 f = lbl_80543DA8;
-    draw__9J2DScreenFffPC14J2DGrafContext(*(J2DScreen**)(self + 4), f, f, *(const J2DGrafContext**)(lbl_8053AB10 + 0x10));
+    draw__9J2DScreenFffPC14J2DGrafContext(*(J2DScreen**)(self + 4), f, f, *(const J2DGrafContext**)(gGraphicsMgr + 0x10));
 }
 
 extern "C" void fn_804490B8(void* display) {
@@ -146,7 +146,7 @@ extern "C" void fn_804490B8(void* display) {
 }
 extern "C" void __dl__FPv(void*);
 extern "C" u8 lbl_804B1C90[];
-extern u8* lbl_8053AF18;
+extern u8* gMinigameScoreHud;
 extern "C" void* fn_80449494(void* param_1, short param_2) {
     void* result = param_1;
 
@@ -178,7 +178,7 @@ extern "C" void* fn_80449494(void* param_1, short param_2) {
             ptr++;
         } while (i < 4);
 
-        lbl_8053AF18 = 0;
+        gMinigameScoreHud = 0;
 
         if (param_2 > 0) {
             __dl__FPv(result);
@@ -198,7 +198,7 @@ extern "C" void* fn_804495B8(void* param_1) {
     void** result = (void**)param_1;
 
     *result = (void*)lbl_804B1C90;
-    lbl_8053AF18 = (u8*)result;
+    gMinigameScoreHud = (u8*)result;
 
     J2DScreen* screen = new J2DScreen();
     result[1] = screen;

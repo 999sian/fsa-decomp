@@ -627,10 +627,18 @@ void J3DTevBlock4::initialize()
 	mRegOffset = 0;
 }
 
+// Resets this 16-stage J3D TEV block to defaults: clears texture indices and display-list
+// offsets, initializes TEV/konst colors and selectors, and assigns BP register IDs to all 16 stages.
 void J3DTevBlock16::initialize()
 {
+	enum {
+		INVALID_TEX_INDEX = 0xffff,
+		BP_TEV_COLOR_ENV_BASE = 0xc0,
+		BP_TEV_ALPHA_ENV_BASE = 0xc1,
+	};
+
 	for (int i = 0; i < 8; i++) {
-		mTexIndices[i] = 0xffff;
+		mTexIndices[i] = INVALID_TEX_INDEX;
 	}
 	mStageNum = 1;
 	for (int i = 0; i < 3; i++) {
@@ -638,24 +646,24 @@ void J3DTevBlock16::initialize()
 		*((u32*)&mColors[i] + 1) = *((u32*)&j3dDefaultTevColor + 1);
 	}
 	for (int i = 0; i < 4; i++) {
-		GXColor c = j3dDefaultTevKColor;
-		mKColors[i] = c;
+		GXColor defaultKColor = j3dDefaultTevKColor;
+		mKColors[i] = defaultKColor;
 	}
 	for (int i = 0; i < 16; i++) {
-		mKColorSels[i] = 0xc;
+		mKColorSels[i] = GX_TEV_KCSEL_K0;
 	}
 	for (int i = 0; i < 16; i++) {
-		mKAlphaSels[i] = 0x1c;
+		mKAlphaSels[i] = GX_TEV_KASEL_K0_A;
 	}
 	for (int i = 0; i < 16; i++) {
-		mStages[i].mBPCommand1 = 0xc0 + i * 2;
-		mStages[i].mBPCommand2 = 0xc1 + i * 2;
+		mStages[i].mBPCommand1 = BP_TEV_COLOR_ENV_BASE + i * 2;
+		mStages[i].mBPCommand2 = BP_TEV_ALPHA_ENV_BASE + i * 2;
 	}
 	mTexNoOffset = 0;
 	mRegOffset = 0;
 }
 
-extern "C" void fn_800D36E0(u32* param_1) {
+extern "C" void initialize__15J3DTevBlockNullFv(u32* param_1) {
     param_1[1] = 0;
 }
 
@@ -2527,46 +2535,47 @@ struct TevBlock800DCDD4 {
     /* 0x130 */ u32 indTevStage[16];
 };
 
-extern "C" void fn_800DCDD4(TevBlock800DCDD4* block, Unk800DCDD4Src* src) {
-    block->tevStageNum = src->m38();
+extern "C" void TevBlock16_CopyFrom(TevBlock800DCDD4* block, Unk800DCDD4Src* source) {
+    // Copy TEV state while preserving each stage's register addresses at bytes 0 and 4.
+    block->tevStageNum = source->m38();
     for (u32 i = 0; i < 8; i++) {
-        block->texNo[i] = src->m20(i);
+        block->texNo[i] = source->m20(i);
     }
     for (u32 i = 0; i < 16; i++) {
-        block->tevOrder[i] = *src->m23(i);
+        block->tevOrder[i] = *source->m23(i);
     }
     for (u32 i = 0; i < 16; i++) {
-        u8* s = src->m41(i);
-        block->tevStage[i].b[1] = s[1];
-        block->tevStage[i].b[2] = s[2];
-        block->tevStage[i].b[3] = s[3];
-        block->tevStage[i].b[5] = s[5];
-        block->tevStage[i].b[6] = s[6];
-        block->tevStage[i].b[7] = s[7];
-        block->indTevStage[i] = *src->m49(i);
+        u8* stageData = source->m41(i);
+        block->tevStage[i].b[1] = stageData[1];
+        block->tevStage[i].b[2] = stageData[2];
+        block->tevStage[i].b[3] = stageData[3];
+        block->tevStage[i].b[5] = stageData[5];
+        block->tevStage[i].b[6] = stageData[6];
+        block->tevStage[i].b[7] = stageData[7];
+        block->indTevStage[i] = *source->m49(i);
     }
     for (u32 i = 0; i < 4; i++) {
-        s16* s = src->m26(i);
-        block->tevColor[i].r = s[0];
-        block->tevColor[i].g = s[1];
-        block->tevColor[i].b = s[2];
-        block->tevColor[i].a = s[3];
+        s16* color = source->m26(i);
+        block->tevColor[i].r = color[0];
+        block->tevColor[i].g = color[1];
+        block->tevColor[i].b = color[2];
+        block->tevColor[i].a = color[3];
     }
     for (u32 i = 0; i < 4; i++) {
-        u8* s = src->m29(i);
-        block->tevKColor[i].r = s[0];
-        block->tevKColor[i].g = s[1];
-        block->tevKColor[i].b = s[2];
-        block->tevKColor[i].a = s[3];
+        u8* color = source->m29(i);
+        block->tevKColor[i].r = color[0];
+        block->tevKColor[i].g = color[1];
+        block->tevKColor[i].b = color[2];
+        block->tevKColor[i].a = color[3];
     }
     for (u32 i = 0; i < 16; i++) {
-        block->kColorSel[i] = src->m32(i);
+        block->kColorSel[i] = source->m32(i);
     }
     for (u32 i = 0; i < 16; i++) {
-        block->kAlphaSel[i] = src->m35(i);
+        block->kAlphaSel[i] = source->m35(i);
     }
     for (u32 i = 0; i < 4; i++) {
-        block->swapTable[i] = *src->m46(i);
+        block->swapTable[i] = *source->m46(i);
     }
 }
 

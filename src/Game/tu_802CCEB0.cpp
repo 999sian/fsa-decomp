@@ -6,7 +6,7 @@
 #include "JSystem/JGeometry/Vec.h"
 
 extern void* lbl_8053AC98;
-extern "C" s32 fn_8023AF14(f32* box, s32 room, f32 r, s32 flag);
+extern "C" s32 FindPlayerInBox(f32* box, s32 room, f32 r, s32 flag);
 extern "C" s32 fn_8023B8E4(f32* box, s32 room, f32* pos, s32 flag);
 extern "C" u8 fn_8023A51C(s32 i);
 extern "C" u8 fn_8023AAF8(s32 i, f32* box, s32 room, void* out);
@@ -55,9 +55,9 @@ extern "C" void fn_802CCF14(u8* p) {
     box[2] += pos.x;
     box[3] += pos.y;
     if (*(s32*)(p + 0x238) == 3) {
-        hit = fn_8023AF14(box, *(s32*)(p + 4), 100.0f, 0);
+        hit = FindPlayerInBox(box, *(s32*)(p + 4), 100.0f, 0);
     } else {
-        hit = fn_8023AF14(box, *(s32*)(p + 4), 0.0f, 0);
+        hit = FindPlayerInBox(box, *(s32*)(p + 4), 0.0f, 0);
     }
     near = fn_8023B8E4(box, *(s32*)(p + 4), &pos.x, 1);
     *(s32*)(p + 0x108) = 0xc8;

@@ -84,7 +84,7 @@ extern "C" void Actor_PlaySound(void* a, s32 code, s32 z);
 extern "C" void Actor_FindNearestPlayer(void* a, u32 b, u32 c, u32 d, u32 e, void* f, u32 g, u32 h);
 extern "C" u8 fn_8023A51C(s32 i);
 extern "C" s32 Actor_CreateByID(u32 mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
-extern "C" u8* lbl_8053AAF8;
+extern "C" u8* gGameContext;
 extern "C" f32 lbl_805424E0;
 extern "C" const f32 lbl_805424E8;
 extern "C" const f32 lbl_805424EC;
@@ -204,7 +204,12 @@ extern "C" void fn_80349B18(FobeGroup* self) {
 		}
 		self->mState = 4;
 		if (allStopped == 1) {
-			fobeMarkAll(self);
+			for (s32 i = 0; i < 14; i++) {
+				Fobe* child = self->getChild(i);
+				if (child != 0) {
+					child->field_265 = 1;
+				}
+			}
 		}
 	}
 	if (self->mState != 0) {
@@ -264,7 +269,7 @@ extern "C" void fn_80349B18(FobeGroup* self) {
 			}
 		}
 		if (allReady == 1) {
-			self->mTimer = (s32)(lbl_805424E8 * fobeRandom(lbl_8053AAF8, 0x19660d)) + 180;
+			self->mTimer = (s32)(lbl_805424E8 * fobeRandom(gGameContext, 0x19660d)) + 180;
 			self->mState = 2;
 		} else if (noneWaiting == 1) {
 			Actor_FindNearestPlayer(self, self->field_198, 0, 0, 0, &self->mTarget, 0, 0);
@@ -296,7 +301,7 @@ extern "C" void fn_80349B18(FobeGroup* self) {
 			Fobe* child = self->getChild(i);
 			if (child != 0 && child->mState == 2) {
 				found = 1;
-				self->mTimer = (s32)(lbl_805424E8 * fobeRandom(lbl_8053AAF8, 0x19660d)) + 180;
+				self->mTimer = (s32)(lbl_805424E8 * fobeRandom(gGameContext, 0x19660d)) + 180;
 				break;
 			}
 		}
@@ -312,6 +317,7 @@ extern "C" void fn_80349B18(FobeGroup* self) {
 		break;
 	}
 	case 4: {
+		s32 startAngle;
 		u8 noneAlive = 1;
 		u8 allDone = 1;
 		for (s32 i = 0; i < 14; i++) {
@@ -330,10 +336,10 @@ extern "C" void fn_80349B18(FobeGroup* self) {
 			JGeometry::TVec3f pos;
 			pos.x = pos.y = pos.z = lbl_805424F4;
 			fn_80349914((u8*)self, &pos.x);
-			s16 startAngle = (s32)(lbl_805424F8 * fobeRandom(lbl_8053AAF8, 0x19660d));
+			startAngle = (s16)(lbl_805424F8 * fobeRandom(gGameContext, 0x19660d));
 			for (s32 i = 0; i < 14; i++) {
-				u32 id = fobeSpawnRupee((u8*)self, &pos.x, i);
-				Actor* rupee = ActorPool_GetByHandle(GetActorPool(), id);
+				Actor* rupee = ActorPool_GetByHandle(GetActorPool(),
+					Actor_CreateByID(GetActorPool(), 0x52555059, self->mRoom, &pos.x, ((i & 1) ? 2 : 1) | 0x1000000, -1, -1));
 				if (rupee != 0) {
 					s16 angle = startAngle + (i * 0x10000) / 14;
 					JGeometry::TVec3f vel;

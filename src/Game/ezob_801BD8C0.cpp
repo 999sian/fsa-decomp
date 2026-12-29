@@ -11,14 +11,14 @@ extern void* lbl_804A4038[];
 extern "C" void UpdateEmitterPosition(void* h, void* pos, u32 a, u32 b, u32 c);
 extern "C" int fn_801CB7CC(void* arg);
 extern "C" void LightRenderer_DrawShadow(void* obj, u32 id, void* pos, GXColor color, f32 f);
-extern u8* lbl_8053AB10;
+extern u8* gGraphicsMgr;
 extern const f32 lbl_8053EC8C;
 extern const f32 lbl_8053EC90;
 extern const f32 lbl_8053EC94;
 extern const f32 lbl_8053EC98;
 extern const f32 lbl_8053EC9C;
 extern const u16 lbl_8053EC88[2];
-extern "C" u8 fn_801F2B7C(void* this_, u32 a, s32 b, u32 c);
+extern "C" u8 Actor_HitOverlappingPlayers(void* this_, u32 a, s32 b, u32 c);
 extern "C" JPABaseEmitter* SpawnParticleEffect(u32 id, f32* pos, u32 kind, u32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
 extern "C" void ItemBase_Init(void* this_);
 extern "C" void ReleaseEmitter(void* handle);
@@ -74,11 +74,11 @@ extern "C" void fn_801BD8C0(EZOB* this_, const JGeometry::TVec3<f32>& pos, void*
 extern "C" void fn_801BD978(EZOB* this_) {
     u32 id = this_->mId;
     JUtility::TColor color(0, 0, 0, 0x80);
-    LightRenderer_DrawShadow(*(void**)(lbl_8053AB10 + 0x2c), id, &this_->mPos, color, lbl_8053EC8C);
+    LightRenderer_DrawShadow(*(void**)(gGraphicsMgr + 0x2c), id, &this_->mPos, color, lbl_8053EC8C);
 }
 
 extern "C" void fn_801BD9D0(EZOB* this_) {
-    this_->mHitResult = fn_801F2B7C(this_, this_->mHitType, -1, 1);
+    this_->mHitResult = Actor_HitOverlappingPlayers(this_, this_->mHitType, -1, 1);
     if (this_->mSpawnParam == 0) {
         SpawnParticleEffect(this_->mId, &this_->mPos.x, 0x54d, 1, 1, 0, 0, 1, lbl_8053EC90);
     }

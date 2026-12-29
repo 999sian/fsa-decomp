@@ -6,10 +6,10 @@
 #include "dolphin/gx.h"
 
 extern "C" f64 __fsel(f64, f64, f64);
-extern "C" void* fn_804032E8(u32, const void*);
+extern "C" void* Archive10_GetResource(u32, const void*);
 extern "C" void Actor_DrawShadow(s32, void*, DrawRec*, u32, void*, u32, void*);
 extern "C" void Actor_DrawTexture(void*, void*, DrawRec*, s32, f32, f32, f32);
-extern "C" f32 fn_802F5FF4(f32);
+extern "C" f32 SpriteDraw_HeightToScale(f32);
 extern "C" const void* gGufuTextureNames[];
 extern "C" f32 lbl_8053F0B8;
 extern "C" f32 lbl_8053F0BC;
@@ -22,7 +22,7 @@ extern "C" const f32 lbl_8053F724; // -12.0f
 // Draws the gufu enemy on the TV: its e_gufu_N texture stretched along z by its squash value; in
 // state 5 also its shadow, and the sprite scaled with its height.
 extern "C" void Gufu_DrawTV(u8* __restrict self) {
-    void* texture = fn_804032E8('TIMG', gGufuTextureNames[*(s32*)(self + 0x280)]);
+    void* texture = Archive10_GetResource('TIMG', gGufuTextureNames[*(s32*)(self + 0x280)]);
     DrawRec rec;
     f32 mtx[3][4];
     rec.b1f = 0;
@@ -45,8 +45,8 @@ extern "C" void Gufu_DrawTV(u8* __restrict self) {
         if (*(u32*)(self + 0x138) == 0) {
             Actor_DrawShadow(*(s32*)(self + 4), self + 0xc, &rec, mask, 0, 0, texture);
         }
-        f32 ratio = lbl_8053F718 / fn_802F5FF4(lbl_8053F0B8);
-        f32 scale = fn_802F5FF4(*(f32*)(self + 0x14));
+        f32 ratio = lbl_8053F718 / SpriteDraw_HeightToScale(lbl_8053F0B8);
+        f32 scale = SpriteDraw_HeightToScale(*(f32*)(self + 0x14));
         scale *= ratio;
         mtx[0][0] *= scale;
         mtx[1][0] *= scale;

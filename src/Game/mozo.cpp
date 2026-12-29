@@ -9,16 +9,16 @@
 extern "C" double sin(double);
 extern "C" double cos(double);
 extern "C" void Actor_DrawSprite(void* actor, const char* file, s32 idx, void* rec, f32 sx, f32 sy, s32 mode);
-extern "C" void fn_802F86CC(void* map, void* pos, void* res, s32 idx, void* rec, f32 sx, f32 sy);
-extern u8* lbl_8053AAF8;
+extern "C" void Map_DrawSpriteFrame(void* map, void* pos, void* res, s32 idx, void* rec, f32 sx, f32 sy);
+extern u8* gGameContext;
 extern const f32 lbl_8053D7F8;
-extern char* lbl_8053AB10;
+extern char* gGraphicsMgr;
 extern "C" void ApproachClamped(void* p, f32 a, f32 b, f32 c);
 extern "C" s32 fn_801F3D94(void* this_, s32 a);
 extern "C" u8 fn_801F305C(void* this_);
-extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
+extern "C" u8 Actor_ResolveTerrainCollision(void* this_, s32 a, s32 b);
 extern "C" void Actor_PlaySound(void* this_, u32 code, s32 z);
-extern "C" void fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
+extern "C" void Actor_HitOverlappingPlayers(void* this_, s32 a, s32 b, s32 c);
 extern "C" u16 getMapCellType(void* p, s32 room);
 extern "C" void* SpawnParticleEffect(s32 map, void* pos, f32 f, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void detach__5ActorFv(void* this_);
@@ -59,7 +59,7 @@ static inline void mozoRotMtx(f32 m[3][4], f32 ax, f32& ay, f32 az, f32& s) {
 }
 
 static inline f32 mozoRand01() {
-    u8* g = lbl_8053AAF8;
+    u8* g = gGameContext;
     u32 x = *(u32*)(g + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
     *(u32*)(g + GAME_RNG_SEED) = x;
     u32 bits = (*(u32*)(g + GAME_RNG_SEED) >> 9) | 0x3f800000;
@@ -81,8 +81,8 @@ extern "C" void fn_80166BD0(u8* this_) {
         drawRec.w18 = mtx;
         s32 spriteFrame = *(s32*)(this_ + 0x250) + 0x9d; // variant + first MOZO frame
         if (*(s32*)(this_ + 4) < 8) { // room on the TV, not a GBA
-            void* sprites = (*(MozoResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->get('SOB ', "enemy_gc_sob.bin");
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, sprites, spriteFrame, &drawRec, 1.0f, 1.0f);
+            void* sprites = (*(MozoResMgr**)(gGameContext + GAME_UI_ARCHIVE))->get('SOB ', "enemy_gc_sob.bin");
+            Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), this_ + 0xc, sprites, spriteFrame, &drawRec, 1.0f, 1.0f);
         }
     } else {
         Actor_DrawSprite(this_, "enemy_gc_sob.bin", *(s32*)(this_ + 0x250) + 0x9d, 0, 1.0f, 1.0f, 0);
@@ -101,7 +101,7 @@ extern "C" void fn_80166EC4(u8* this_) {
             *(s32*)(c + 0x24) = 1;
             *(void**)(this_ + 0x26c) = 0;
         }
-        fn_801F2618(this_, 0, 0);
+        Actor_ResolveTerrainCollision(this_, 0, 0);
         return;
     }
     if (*(s32*)(this_ + 0x234) > 0) *(s32*)(this_ + 0x234) -= 1;
@@ -123,8 +123,8 @@ extern "C" void fn_80166EC4(u8* this_) {
             *(f32*)(this_ + 0x260) = 0.0f;
             *(s32*)(this_ + 0x230) = 3;
         } else {
-            fn_801F2B7C(this_, -100, -1, 1);
-            r31 = fn_801F2618(this_, 0, 0);
+            Actor_HitOverlappingPlayers(this_, -100, -1, 1);
+            r31 = Actor_ResolveTerrainCollision(this_, 0, 0);
         }
     }
     switch (*(s32*)(this_ + 0x230)) {

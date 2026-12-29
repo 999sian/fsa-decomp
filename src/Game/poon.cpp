@@ -3,6 +3,7 @@
 #include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
+#include "JSystem/JGeometry/Box.h"
 #include "JSystem/JMath/JMath.h"
 #include "std/math.h"
 
@@ -74,10 +75,10 @@ struct PoonResMgr {
 
 extern "C" double sin(double);
 extern "C" double cos(double);
-extern char* lbl_8053AAF8;
-extern char* lbl_8053AB10;
+extern char* gGameContext;
+extern char* gGraphicsMgr;
 extern const char sEnemyGcSobFile[];
-extern "C" void fn_802F86CC(void* map, void* pos, void* res, s32 id, PoonDrawParam* prm, f32 a, f32 b);
+extern "C" void Map_DrawSpriteFrame(void* map, void* pos, void* res, s32 id, PoonDrawParam* prm, f32 a, f32 b);
 extern "C" void Actor_DrawSprite(void* actor, const char* file, s32 idx, s32 a, s32 b, f32 sx, f32 sy);
 
 static inline f32 poonSin(f32 x) { return sin(x); }
@@ -125,8 +126,8 @@ extern "C" void Poon_Draw(char* poon) {
         s32 frame = *(s32*)(poon + 0x250) + 0x92;
         // rooms 0-7 are on the TV
         if (*(s32*)(poon + 0x4) < 8) {
-            void* sprites = (*(PoonResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->get('SOB ', sEnemyGcSobFile);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), poon + 0xc, sprites, frame, &prm, 1.0f, 1.0f);
+            void* sprites = (*(PoonResMgr**)(gGameContext + GAME_UI_ARCHIVE))->get('SOB ', sEnemyGcSobFile);
+            Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), poon + 0xc, sprites, frame, &prm, 1.0f, 1.0f);
         }
     } else {
         Actor_DrawSprite(poon, sEnemyGcSobFile, *(s32*)(poon + 0x250) + 0x92, 0, 0, 1.0f, 1.0f);
@@ -138,11 +139,11 @@ extern "C" u16 getMapCellType(void* p, s32 room);
 extern "C" u8 fn_802DE9A0(void);
 extern "C" s32 fn_801F3D94(char* this_, s32 a);
 extern "C" u8 fn_801F2DB4(char* this_, u32 a, u32 b, s32 c);
-extern "C" void fn_801F2618(char* this_, s32 a, s32 b);
+extern "C" void Actor_ResolveTerrainCollision(char* this_, s32 a, s32 b);
 extern "C" s32 Actor_FindOverlappingPlayer(char* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" void ApproachClamped(void* p, f32 a, f32 b, f32 c);
 extern "C" void Actor_FindNearestPlayer(char* this_, s32 h, s16* a, s32* b, f32* c, s32 d, s32 e, s32 f);
-extern "C" u8 fn_801F2B7C(char* this_, s32 a, s32 b, s32 c);
+extern "C" u8 Actor_HitOverlappingPlayers(char* this_, s32 a, s32 b, s32 c);
 extern "C" u8 fn_80237948(s32 a, void* v);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* a, s32 b);
@@ -150,237 +151,192 @@ extern "C" void Actor_PlaySound(char* this_, s32 a, s32 b);
 extern "C" void SpawnParticleEffect(s32 a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
 extern "C" void detach__5ActorFv(void* this_);
 extern "C" double sqrt(double);
-static inline f32 poonSqrt(f32 x) {
-    if (x > 0.0f) {
-        f64 g = __frsqrte(x);
-        g = 0.5 * g * (3.0 - g * g * x);
-        g = 0.5 * g * (3.0 - g * g * x);
-        g = 0.5 * g * (3.0 - g * g * x);
-        x = x * g;
-    } else if (x < 0.0 || isnan(x)) {
-        x = NAN;
-    }
-    return x;
+
+static inline f32 poonSinAt(s16 angle) {
+    return ((const f32*)JMath::sincosTable_.mTable)[((u16)angle >> 5) * 2];
+}
+static inline f32 poonCosAt(s16 angle) {
+    return ((const f32*)JMath::sincosTable_.mTable)[((u16)angle >> 5) * 2 + 1];
 }
 
-static inline void poonTickPair(char* p) {
-    if (*(s32*)(p + 0x234) > 0) {
-        --*(s32*)(p + 0x234);
-    }
-    if (*(s32*)(p + 0x238) > 0) {
-        --*(s32*)(p + 0x238);
-    }
+static inline void poonGetCenter(const JGeometry::TBox2f* box, JGeometry::TVec2f* point, const f32 half = 0.5f) {
+    point->x = half * (box->i.x - box->f.x) + box->f.x;
+    point->y = half * (box->i.y - box->f.y) + box->f.y;
 }
-
-static inline void poonTickTimers(char* p) {
-    for (int i = 0; i < 4; i++, p += 4) {
-        if (*(s32*)(p + 0x234) > 0) {
-            --*(s32*)(p + 0x234);
-        }
-    }
+// A random turn of up to an eighth of a circle either way.
+static inline f32 poonRandom() {
+    return ((JMARandFast*)(gGameContext + GAME_RNG_SEED))->get_ufloat_1();
 }
-
-#pragma opt_propagation reset
-static inline JGeometry::TVec2f poonCenter(const JGeometry::TVec3f& pos, const f32* bounds) {
-    f32 x0 = bounds[0] + pos.x;
-    f32 y0 = bounds[1] + pos.y;
-    f32 x1 = bounds[2] + pos.x;
-    f32 y1 = bounds[3] + pos.y;
-    return JGeometry::TVec2f((x0 - x1) * 0.5f + x1, (y0 - y1) * 0.5f + y1);
+static inline s32 poonRandomTurn() {
+    return (s32)(4096.0f - 8192.0f * poonRandom());
 }
-#pragma opt_strength_reduction reset
-#pragma peephole off
-extern "C" void fn_80167C94(char* this_) {
+extern "C" void fn_80167C94(char* poon) {
     s32 i;
-    s32 r29;
-    u16 ang = 0;
-    s32 flag = 0;
-    f32 fv = 0.0f;
-    if (*(s32*)(this_ + 0x230) != 2) {
-        if (*(s32*)(this_ + 0x23c) != 0) {
-            *(f32*)(this_ + 0x260) = *(f32*)(this_ + 0xc);
-            *(f32*)(this_ + 0x264) = *(f32*)(this_ + 0x10);
-            *(f32*)(this_ + 0x268) = *(f32*)(this_ + 0x14);
-            *(f32*)(this_ + 0x260) = (f32)((s32)*(f32*)(this_ + 0x260) & 0xfff8);
-            *(f32*)(this_ + 0x264) = (f32)((s32)*(f32*)(this_ + 0x264) & 0xfff8);
-            *(f32*)(this_ + 0x260) = -16.0f * *(f32*)(sincosTable___5JMath + ((*(u32*)(this_ + 0x24c) >> 2) & 0x3ff8)) + *(f32*)(this_ + 0x260);
-            *(f32*)(this_ + 0x264) = -16.0f * *(f32*)(sincosTable___5JMath + ((*(u32*)(this_ + 0x24c) >> 2) & 0x3ff8) + 4) + *(f32*)(this_ + 0x264);
-            r29 = (u16)getMapCellType(this_ + 0x260, *(s32*)(this_ + 4));
-            if ((u32)(r29 - 2) <= 1 || r29 == 0xe) {
-                if (fn_802DE9A0() == 1 && r29 == 0xe) {
-                    *(u8*)(this_ + 0x25c) = 1;
+    s32 handle;
+    u16 angle = 0;
+    s32 direction = 0;
+    f32 distance = 0.0f;
+
+    if (*(s32*)(poon + 0x230) != 2) {
+        if (*(s32*)(poon + 0x23c) != 0) {
+            *(f32*)(poon + 0x260) = *(f32*)(poon + 0xc);
+            *(f32*)(poon + 0x264) = *(f32*)(poon + 0x10);
+            *(f32*)(poon + 0x268) = *(f32*)(poon + 0x14);
+            *(f32*)(poon + 0x260) = (f32)((s32)*(f32*)(poon + 0x260) & 0xfff8);
+            *(f32*)(poon + 0x264) = (f32)((s32)*(f32*)(poon + 0x264) & 0xfff8);
+            *(f32*)(poon + 0x260) += -16.0f * poonSinAt(*(s32*)(poon + 0x24c));
+            *(f32*)(poon + 0x264) += -16.0f * poonCosAt(*(s32*)(poon + 0x24c));
+            s32 cell = getMapCellType(poon + 0x260, *(s32*)(poon + 4));
+            if (cell == 2 || cell == 3 || cell == 0xe) {
+                if (fn_802DE9A0() == 1 && cell == 0xe) {
+                    *(u8*)(poon + 0x25c) = 1;
                 }
-                *(s32*)(this_ + 0xd8) = 0;
-                *(s32*)(this_ + 0xdc) = 0;
-                *(f32*)(this_ + 0x44) = 0.0f;
-                *(f32*)(this_ + 0x40) = 0.0f;
-                *(f32*)(this_ + 0x3c) = 0.0f;
-                *(f32*)(this_ + 0x274) = 0.0f;
-                *(f32*)(this_ + 0x270) = 0.0f;
-                *(f32*)(this_ + 0x26c) = 0.0f;
-                *(f32*)(this_ + 0x258) = 0.0f;
-                *(s32*)(this_ + 0x234) = 0;
-                *(s32*)(this_ + 0x238) = 0x1e;
-                *(s32*)(this_ + 0x230) = 2;
+                *(s32*)(poon + 0xd8) = 0;
+                *(s32*)(poon + 0xdc) = 0;
+                *(f32*)(poon + 0x44) = 0.0f;
+                *(f32*)(poon + 0x40) = 0.0f;
+                *(f32*)(poon + 0x3c) = 0.0f;
+                *(f32*)(poon + 0x274) = 0.0f;
+                *(f32*)(poon + 0x270) = 0.0f;
+                *(f32*)(poon + 0x26c) = 0.0f;
+                *(f32*)(poon + 0x258) = 0.0f;
+                *(s32*)(poon + 0x234) = 0;
+                *(s32*)(poon + 0x238) = 30;
+                *(s32*)(poon + 0x230) = 2;
             }
         }
-        if (fn_801F3D94(this_, 1) != 0 || fn_801F2DB4(this_, 0x4e554c4c, 0x4e554c4c, 0) != 0) {
-            *(s32*)(this_ + 0x23c) = 0x14;
-            fn_801F2618(this_, 0, 0);
+        if (fn_801F3D94(poon, 1) != 0 || fn_801F2DB4(poon, 'NULL', 'NULL', 0)) {
+            *(s32*)(poon + 0x23c) = 20;
+            Actor_ResolveTerrainCollision(poon, 0, 0);
             return;
-        } else {
-            ApproachClamped(this_ + 0x3c, *(f32*)(this_ + 0x26c), 0.1f, *(f32*)(this_ + 0x278));
-            ApproachClamped(this_ + 0x40, *(f32*)(this_ + 0x270), 0.1f, *(f32*)(this_ + 0x27c));
-            ((JGeometry::TVec3f*)(this_ + 0xc))->add(*(JGeometry::TVec3f*)(this_ + 0x3c));
-            Actor_FindNearestPlayer(this_, *(s32*)(this_ + 0x198), (s16*)&ang, &flag, &fv, 0, 0, 0);
-            if (fn_801F2B7C(this_, -100, -1, 1) && *(s32*)(this_ + 0x230) == 0) {
-                *(f32*)(this_ + 0x3c) = -2.0f * *(f32*)(sincosTable___5JMath + (((u16)ang >> 2) & 0x3ff8));
-                *(f32*)(this_ + 0x40) = -2.0f * *(f32*)(sincosTable___5JMath + (((u16)ang >> 2) & 0x3ff8) + 4);
-                *(f32*)(this_ + 0x26c) = 0.0f;
-                *(f32*)(this_ + 0x270) = 0.0f;
-                *(f32*)(this_ + 0x274) = 0.0f;
-                *(s32*)(this_ + 0x248) = 0;
-                *(s32*)(this_ + 0x230) = 1;
-            }
-            fn_801F2618(this_, 0, 0);
+        }
+        ApproachClamped(poon + 0x3c, *(f32*)(poon + 0x26c), 0.1f, *(f32*)(poon + 0x278));
+        ApproachClamped(poon + 0x40, *(f32*)(poon + 0x270), 0.1f, *(f32*)(poon + 0x27c));
+        ((JGeometry::TVec3f*)(poon + 0xc))->add(*(JGeometry::TVec3f*)(poon + 0x3c));
+        Actor_FindNearestPlayer(poon, *(s32*)(poon + 0x198), (s16*)&angle, &direction, &distance, 0, 0, 0);
+        if (Actor_HitOverlappingPlayers(poon, -100, -1, 1) && *(s32*)(poon + 0x230) == 0) {
+            *(f32*)(poon + 0x3c) = -2.0f * poonSinAt(angle);
+            *(f32*)(poon + 0x40) = -2.0f * poonCosAt(angle);
+            *(f32*)(poon + 0x26c) = 0.0f;
+            *(f32*)(poon + 0x270) = 0.0f;
+            *(f32*)(poon + 0x274) = 0.0f;
+            *(s32*)(poon + 0x248) = 0;
+            *(s32*)(poon + 0x230) = 1;
+        }
+        Actor_ResolveTerrainCollision(poon, 0, 0);
+    }
+
+    for (i = 0; i < 4; i++) {
+        if (*(s32*)(poon + i * 4 + 0x234) > 0) {
+            (*(s32*)(poon + i * 4 + 0x234))--;
         }
     }
-    {
-        s32* t = (s32*)(this_ + 0x234);
-        for (i = 0; i < 2; i++, t += 2) {
-            if (t[0] > 0) { t[0]--; }
-            if (t[1] > 0) { t[1]--; }
-        }
-    }
-    switch (*(s32*)(this_ + 0x230)) {
+
+    switch (*(s32*)(poon + 0x230)) {
     case 0: {
-        if (*(s32*)(this_ + 0x238) == 0) {
-            *(f32*)(this_ + 0x26c) = 0.5f * *(f32*)(sincosTable___5JMath + (((u16)ang >> 2) & 0x3ff8));
-            *(f32*)(this_ + 0x270) = 0.5f * *(f32*)(sincosTable___5JMath + (((u16)ang >> 2) & 0x3ff8) + 4);
-            if (flag < 0) {
-                *(f32*)(this_ + 0x274) = 0.0f;
-                *(f32*)(this_ + 0x270) = 0.0f;
-                *(f32*)(this_ + 0x26c) = 0.0f;
+        if (*(s32*)(poon + 0x238) == 0) {
+            *(f32*)(poon + 0x26c) = 0.5f * poonSinAt(angle);
+            *(f32*)(poon + 0x270) = 0.5f * poonCosAt(angle);
+            if (direction < 0) {
+                *(f32*)(poon + 0x274) = 0.0f;
+                *(f32*)(poon + 0x270) = 0.0f;
+                *(f32*)(poon + 0x26c) = 0.0f;
             }
-            *(s32*)(this_ + 0x238) = 0x1e;
+            *(s32*)(poon + 0x238) = 30;
         }
-        r29 = *(s32*)(this_ + 0x9c);
-        void* o;
-        if (r29 >= 0 && (o = ActorPool_GetByHandle(GetActorPool(), r29)) != 0) {
-            f32 angle = JMath::atanTable_.atan2_(*(f32*)((char*)o + 0xc) - *(f32*)(this_ + 0xc), *(f32*)((char*)o + 0x10) - *(f32*)(this_ + 0x10));
-            angle *= 10430.378f;
-            ang = angle;
-            *(f32*)(this_ + 0x3c) = -2.0f * *(f32*)(sincosTable___5JMath + (((u16)ang >> 2) & 0x3ff8));
-            *(f32*)(this_ + 0x40) = -2.0f * *(f32*)(sincosTable___5JMath + (((u16)ang >> 2) & 0x3ff8) + 4);
-            *(f32*)(this_ + 0x274) = 0.0f;
-            *(f32*)(this_ + 0x270) = 0.0f;
-            *(f32*)(this_ + 0x26c) = 0.0f;
-            *(s32*)(this_ + 0x248) = 0;
-            if (*(s32*)(this_ + 0x240) == 0) {
-                Actor_PlaySound(this_, 0x400d4, 0);
-                *(s32*)(this_ + 0x240) = 8;
+        handle = *(s32*)(poon + 0x9c);
+        void* other;
+        if (handle >= 0 && (other = ActorPool_GetByHandle(GetActorPool(), handle)) != 0) {
+            f32 toOther = JMath::atanTable_.atan2_(*(f32*)((char*)other + 0xc) - *(f32*)(poon + 0xc), *(f32*)((char*)other + 0x10) - *(f32*)(poon + 0x10));
+            toOther *= 10430.378f;
+            angle = toOther;
+            *(f32*)(poon + 0x3c) = -2.0f * poonSinAt(angle);
+            *(f32*)(poon + 0x40) = -2.0f * poonCosAt(angle);
+            *(f32*)(poon + 0x274) = 0.0f;
+            *(f32*)(poon + 0x270) = 0.0f;
+            *(f32*)(poon + 0x26c) = 0.0f;
+            *(s32*)(poon + 0x248) = 0;
+            if (*(s32*)(poon + 0x240) == 0) {
+                Actor_PlaySound(poon, 0x400d4, 0);
+                *(s32*)(poon + 0x240) = 8;
             }
-            *(s32*)(this_ + 0x230) = 1;
+            *(s32*)(poon + 0x230) = 1;
         } else {
             for (i = 0; i < 4; i++) {
-                r29 = Actor_FindOverlappingPlayer(this_, 0, 0, 1, i);
-                if (r29 >= 0) {
-                    JGeometry::TVec3f pos(*(JGeometry::TVec3f*)(this_ + 0xc));
-                    f32 x0, y0, x1, y1;
-                    const f32 half = 0.5f;
-                    x0 = *(f32*)(this_ + 0x60);
-                    x1 = *(f32*)(this_ + 0x68);
-                    y0 = *(f32*)(this_ + 0x64);
-                    y1 = *(f32*)(this_ + 0x6c);
-                    f32 px = pos.x, py = pos.y;
-                    x0 += px;
-                    x1 += px;
-                    y0 += py;
-                    y1 += py;
+                s32 player = Actor_FindOverlappingPlayer(poon, 0, 0, 1, i);
+                if (player >= 0) {
+                    JGeometry::TVec3f pos(*(JGeometry::TVec3f*)(poon + 0xc));
                     JGeometry::TVec2f center;
-                    f32 dx = x0 - x1;
-                    f32 dy = y0 - y1;
-                    center.set(half * dx + x1, half * dy + y1);
-                    if (fn_80237948(r29, &center) && *(s32*)(this_ + 0x240) == 0) {
-                        ((void (*)(s32,void*,s32,s32,s32,s32,s32,s32,f32))SpawnParticleEffect)(*(s32*)(this_ + 4), this_ + 0xc, 0x117, 0, 1, 0, 0, 1, 1.0f);
-                        ((void (*)(s32,void*,s32,s32,s32,s32,s32,s32,f32))SpawnParticleEffect)(*(s32*)(this_ + 4), this_ + 0xc, 0x118, 0, 1, 0, 0, 1, 1.0f);
-                        Actor_PlaySound(this_, 0x400d4, 0);
-                        *(s32*)(this_ + 0x240) = 8;
+                    JGeometry::TBox2f box;
+                    box.set(*(JGeometry::TBox2f*)(poon + 0x60));
+                    box.addPos(pos.x, pos.y);
+                    poonGetCenter(&box, &center);
+                    if (fn_80237948(player, &center) && *(s32*)(poon + 0x240) == 0) {
+                        ((void (*)(s32,void*,s32,s32,s32,s32,s32,s32,f32))SpawnParticleEffect)(*(s32*)(poon + 4), poon + 0xc, 0x117, 0, 1, 0, 0, 1, 1.0f);
+                        ((void (*)(s32,void*,s32,s32,s32,s32,s32,s32,f32))SpawnParticleEffect)(*(s32*)(poon + 4), poon + 0xc, 0x118, 0, 1, 0, 0, 1, 1.0f);
+                        Actor_PlaySound(poon, 0x400d4, 0);
+                        *(s32*)(poon + 0x240) = 8;
                     }
-                    ang += (s32)(4096.0f - 8192.0f * ((JMARandFast*)(lbl_8053AAF8 + 0xb4))->get_ufloat_1());
-                    *(f32*)(this_ + 0x3c) = -6.0f * *(f32*)(sincosTable___5JMath + (((u16)ang >> 2) & 0x3ff8));
-                    *(f32*)(this_ + 0x40) = -6.0f * *(f32*)(sincosTable___5JMath + (((u16)ang >> 2) & 0x3ff8) + 4);
-                    *(f32*)(this_ + 0x26c) = 0.0f;
-                    *(f32*)(this_ + 0x270) = 0.0f;
-                    *(f32*)(this_ + 0x274) = 0.0f;
-                    *(s32*)(this_ + 0x248) = r29 + 1;
-                    *(s32*)(this_ + 0x24c) = (u16)ang;
-                    *(s32*)(this_ + 0x230) = 1;
+                    angle += poonRandomTurn();
+                    *(f32*)(poon + 0x3c) = -6.0f * poonSinAt(angle);
+                    *(f32*)(poon + 0x40) = -6.0f * poonCosAt(angle);
+                    *(f32*)(poon + 0x26c) = 0.0f;
+                    *(f32*)(poon + 0x270) = 0.0f;
+                    *(f32*)(poon + 0x274) = 0.0f;
+                    *(s32*)(poon + 0x248) = player + 1;
+                    *(s32*)(poon + 0x24c) = angle;
+                    *(s32*)(poon + 0x230) = 1;
                 }
             }
         }
-    } break;
-    case 1: {
-        if (*(s32*)(this_ + 0x248) != 0) {
-            *(s32*)(this_ + 0x23c) = 10;
+        break;
+    }
+    case 1:
+        if (*(s32*)(poon + 0x248) != 0) {
+            *(s32*)(poon + 0x23c) = 10;
         }
-        if (*(f32*)(this_ + 0x3c) < 0.2f && *(f32*)(this_ + 0x40) < 0.2f) {
-            *(s32*)(this_ + 0x230) = 0;
+        if (*(f32*)(poon + 0x3c) < 0.2f && *(f32*)(poon + 0x40) < 0.2f) {
+            *(s32*)(poon + 0x230) = 0;
         }
-    } break;
+        break;
     case 2: {
-        ApproachClamped(this_ + 0xc, *(f32*)(this_ + 0x260), 0.2f, 1.0f);
-        ApproachClamped(this_ + 0x10, *(f32*)(this_ + 0x264), 0.2f, 1.0f);
-        {
-            f32 dx = *(f32*)(this_ + 0xc) - *(f32*)(this_ + 0x260);
-            f32 dy = *(f32*)(this_ + 0x10) - *(f32*)(this_ + 0x264);
-            if (*(s32*)(this_ + 0x238) == 0) {
-            f32 d2 = dx * dx + dy * dy;
-            if (d2 > 0.0f) {
-                f64 g = __frsqrte(d2);
-                g = 0.5 * g * (3.0 - g * g * d2);
-                g = 0.5 * g * (3.0 - g * g * d2);
-                g = 0.5 * g * (3.0 - g * g * d2);
-                d2 = d2 * g;
-            } else if (d2 < 0.0) {
-                d2 = NAN;
-            } else if (isnan(d2)) {
-                d2 = NAN;
+        ApproachClamped(poon + 0xc, *(f32*)(poon + 0x260), 0.2f, 1.0f);
+        ApproachClamped(poon + 0x10, *(f32*)(poon + 0x264), 0.2f, 1.0f);
+        f32 dx = *(f32*)(poon + 0xc) - *(f32*)(poon + 0x260);
+        f32 dy = *(f32*)(poon + 0x10) - *(f32*)(poon + 0x264);
+        if (*(s32*)(poon + 0x238) == 0 && std::sqrtf(dx * dx + dy * dy) < 2.0f) {
+            if (*(s32*)(poon + 0x250) != 3) {
+                Actor_PlaySound(poon, 0x4001a, 0);
             }
-            if (d2 < 2.0f) {
-                if (*(s32*)(this_ + 0x250) != 3) {
-                    Actor_PlaySound(this_, 0x4001a, 0);
+            *(s32*)(poon + 0x250) = 3;
+            *(f32*)(poon + 0x258) += 0.1f;
+            *(f32*)(poon + 0x254) -= 0.02f;
+            if (*(f32*)(poon + 0x254) < 0.1f) {
+                if (*(u8*)(poon + 0x25c) == 1) {
+                    ((void (*)(s32,void*,s32,s32,s32,s32,s32,s32,f32))SpawnParticleEffect)(*(s32*)(poon + 4), poon + 0xc, 0x2a9, -1, 1, 0, 0, 1, 1.0f);
+                    ((void (*)(s32,void*,s32,s32,s32,s32,s32,s32,f32))SpawnParticleEffect)(*(s32*)(poon + 4), poon + 0xc, 0x2aa, -1, 0, 0, 0, 1, 1.0f);
+                    Actor_PlaySound(poon, 0x5005f, 0);
                 }
-                *(s32*)(this_ + 0x250) = 3;
-                *(f32*)(this_ + 0x258) += 0.1f;
-                *(f32*)(this_ + 0x254) -= 0.02f;
-                if (*(f32*)(this_ + 0x254) < 0.1f) {
-                    if (*(u8*)(this_ + 0x25c) == 1) {
-                        ((void (*)(s32,void*,s32,s32,s32,s32,s32,s32,f32))SpawnParticleEffect)(*(s32*)(this_ + 4), this_ + 0xc, 0x2a9, -1, 1, 0, 0, 1, 1.0f);
-                        ((void (*)(s32,void*,s32,s32,s32,s32,s32,s32,f32))SpawnParticleEffect)(*(s32*)(this_ + 4), this_ + 0xc, 0x2aa, -1, 0, 0, 0, 1, 1.0f);
-                        Actor_PlaySound(this_, 0x5005f, 0);
-                    }
-                    detach__5ActorFv(this_);
-                }
-                break;
+                detach__5ActorFv(poon);
             }
+            break;
+        }
+        if (*(s32*)(poon + 0x234) == 0) {
+            *(s32*)(poon + 0x234) = 3;
+            *(s32*)(poon + 0x250) += 1;
+            if (*(s32*)(poon + 0x250) > 2) {
+                *(s32*)(poon + 0x250) = 0;
             }
         }
-        if (*(s32*)(this_ + 0x234) == 0) {
-            *(s32*)(this_ + 0x234) = 3;
-            *(s32*)(this_ + 0x250) += 1;
-            if (*(s32*)(this_ + 0x250) > 2) {
-                *(s32*)(this_ + 0x250) = 0;
-            }
-        }
+        break;
     }
-    break;
     }
-    if (*(s32*)(this_ + 0x230) != 2 && *(s32*)(this_ + 0x234) == 0) {
-        *(s32*)(this_ + 0x234) = 6;
-        *(s32*)(this_ + 0x250) += 1;
-        if (*(s32*)(this_ + 0x250) > 2) {
-            *(s32*)(this_ + 0x250) = 0;
+
+    if (*(s32*)(poon + 0x230) != 2 && *(s32*)(poon + 0x234) == 0) {
+        *(s32*)(poon + 0x234) = 6;
+        *(s32*)(poon + 0x250) += 1;
+        if (*(s32*)(poon + 0x250) > 2) {
+            *(s32*)(poon + 0x250) = 0;
         }
     }
 }

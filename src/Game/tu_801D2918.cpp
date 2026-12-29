@@ -25,7 +25,7 @@ extern "C" BOOL fn_801D2918(Knockback* k) {
     return done;
 }
 
-extern "C" void fn_801D2978(Knockback* k, const JGeometry::TVec2<f32>& a, const JGeometry::TVec2<f32>& b,
+extern "C" void Knockback_Start(Knockback* k, const JGeometry::TVec2<f32>& a, const JGeometry::TVec2<f32>& b,
                             s32 timer, f32 speed) {
     k->mVel.set(a.x - b.x, a.y - b.y);
     k->mVel.normalize();

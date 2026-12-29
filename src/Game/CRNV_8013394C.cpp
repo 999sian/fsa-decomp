@@ -61,7 +61,7 @@ extern "C" void fn_801339EC(u8* this_) {
 }
 
 extern "C" void* GetActorPool(void);
-extern "C" s32 fn_801F7A08(void* pool, s32 type);
+extern "C" s32 ActorPool_FindFirstOfType(void* pool, s32 type);
 extern "C" void* ActorPool_GetByHandle(void* reg, s32 id);
 extern "C" s32 ActorPool_FindNextOfType(void* pool, s32 type, s32 afterId);
 extern "C" void ReleaseEmitter(void* p);
@@ -96,27 +96,24 @@ static inline bool changeState(u8* self, s32 state) {
     return true;
 }
 
-#pragma push
-#pragma opt_loop_invariants off
+#pragma opt_common_subs off
 extern "C" s32 fn_80133B58(void) {
-    struct Result {
-        u32 ret;
-        Result() : ret(1) {}
-    } r;
-    s32 id = fn_801F7A08(GetActorPool(), 0x43524e56);
-    while (id != -1) {
+    struct Result { BOOL success; } result;
+    result.success = TRUE;
+    const s32 type = 'CRNV';
+    for (s32 id = ActorPool_FindFirstOfType(GetActorPool(), type); id != -1;
+         id = ActorPool_FindNextOfType(GetActorPool(), type, id)) {
         u8* actor = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
         if (actor == NULL) {
             break;
         }
         if (!changeState(actor, 2)) {
-            r.ret = 0;
+            result.success = FALSE;
         }
-        id = ActorPool_FindNextOfType(GetActorPool(), 0x43524e56, id);
     }
-    return r.ret;
+    return result.success;
 }
-#pragma pop
+#pragma opt_common_subs reset
 extern "C" void v06__5ActorFv(void* this_);
 extern "C" void Actor_DrawSobSprite(void* this_, const char* name, s32 id, void* rec, s32 a, s32 b, s32 c, f32 s0, f32 s1);
 extern const char lbl_804652D8[];
@@ -129,14 +126,14 @@ extern "C" void fn_80133C6C(u8* this_) {
 }
 
 extern "C" void v03__5ActorFv(void*);
-extern "C" void fn_8022FEB8(void*,s32,s32,s32,s32);
+extern "C" void Players_OfferInteractionInArea(void*,s32,s32,s32,s32);
 extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" bool fn_802300EC(s32);
 extern "C" bool fn_8038AD24(s32,s32,s32,s32,const JGeometry::TVec3f&,s32);
 extern "C" void fn_8022FF8C(s32,void*,s32,s32,s32,s32);
 extern "C" bool Talk_IsFinished(s32,s32);
-extern "C" void fn_801CD950(f32*,f32,f32);
-extern "C" void fn_80239914(void*,s32,s32);
+extern "C" void ApproachByStep(f32*,f32,f32);
+extern "C" void Players_RegisterArea(void*,s32,s32);
 extern "C" void fn_801D1C18(void*);
 extern s32 lbl_804652A4[];
 extern f32 lbl_8053CD38, lbl_8053CD3C, lbl_8053CD40, lbl_8053CD44;
@@ -159,7 +156,7 @@ JGeometry::TBox2f box2;
 JGeometry::TVec3f pos;
 box2.set(*(JGeometry::TBox2f*)(p+0x60));
 box2.i.x += *(f32*)(p+0xc); box2.i.y += *(f32*)(p+0x10); box2.f.x += *(f32*)(p+0xc); box2.f.y += *(f32*)(p+0x10);
-fn_8022FEB8(&box2,*(s32*)(p+4),*(s32*)(p+0x198),1,0);
+Players_OfferInteractionInArea(&box2,*(s32*)(p+4),*(s32*)(p+0x198),1,0);
 r=Talk_GetRequestingPlayer(*(s32*)(p+0x198));
 if(r<0 || r>=4) return -1;
 if(!fn_802300EC(r)) return -1;
@@ -191,8 +188,8 @@ extern "C" void fn_80133DD0(u8* self) {
         if (Talk_IsFinished(crnv->mTalkingPlayer, crnv->mHandle)) crnvSetState(self, CRNV_STATE_WAITING);
         break;
     case CRNV_STATE_RISING:
-        fn_801CD950(&crnv->mRiseSpeed, lbl_8053CD38, lbl_8053CD3C);
-        fn_801CD950(&crnv->mPos.z, lbl_8053CD40, crnv->mRiseSpeed);
+        ApproachByStep(&crnv->mRiseSpeed, lbl_8053CD38, lbl_8053CD3C);
+        ApproachByStep(&crnv->mPos.z, lbl_8053CD40, crnv->mRiseSpeed);
         fn_801339EC(self);
         if (crnv->mPos.z >= lbl_8053CD44) crnvSetState(self, CRNV_STATE_GONE);
         break;
@@ -200,13 +197,13 @@ extern "C" void fn_80133DD0(u8* self) {
     default:
         break;
     }
-    fn_80239914(&hitBox, crnv->mRoom, crnv->mHandle); // tells the players about its area
+    Players_RegisterArea(&hitBox, crnv->mRoom, crnv->mHandle); // tells the players about its area
     fn_801D1C18(crnv->mAnimation);
 }
 #pragma opt_propagation reset
 
 extern "C" void v01__5ActorFv(void* this_);
-extern "C" void fn_801D2608(void*, void*, s32);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void*, void*, s32);
 extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
 extern "C" void fn_801D1F14(void*, f32);
 extern "C" s32 SpawnParticleEffect(s32 id, void* p, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
@@ -230,7 +227,7 @@ extern "C" void fn_8013416C(u8* param_1)
     *(f32*)(param_1 + 0x84) = *(f32*)(param_1 + 0x64);
     *(f32*)(param_1 + 0x88) = *(f32*)(param_1 + 0x68);
     *(f32*)(param_1 + 0x8c) = *(f32*)(param_1 + 0x6c);
-    fn_801D2608(param_1 + 0x240, lbl_80539F50, 1);
+    AnmSeqCtrl_SetSequenceTable(param_1 + 0x240, lbl_80539F50, 1);
     AnmSeqCtrl_SetSeq(param_1 + 0x240, 0, 2, 0);
     fn_801D1F14(param_1 + 0x240, lbl_8053CD34);
     if (*(u32*)(param_1 + 0x278) == 0) {

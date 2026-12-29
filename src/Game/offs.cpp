@@ -31,14 +31,14 @@ void Offs_EmptyHook(void) {}
 // own vtable slot 13 (byte offset 0x34, the shared "am I active"
 // check) at each leaf. Outer switch on this->0x230 (0/1); state 0
 // further dispatches on this->0x234 (0-4), each variant calling
-// GetAreaManager + fn_802D8050(this->0x238, mode, 0xff) with a
+// GetAreaManager + setRoomSwitch(this->0x238, mode, 0xff) with a
 // different mode-selection/state-write pattern per sub-case; state 1
 // dispatches on the same field (0 or 2 only) and resets this->0x230
 // to 0 on gate failure. See
 // [[reference_fsa_virtual_dispatch_codegen_trick]] for why the gate
 // calls through a real `virtual` member rather than a manual cast.
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_802D8050(void*, s32, s32, s32);
+extern "C" void setRoomSwitch(void*, s32, s32, s32);
 
 struct ActorSlot13 {
     virtual void v0();
@@ -64,28 +64,28 @@ extern "C" void fn_802E1BA4(void* this_) {
         case 0:
             if (((ActorSlot13*)this_)->slot13() != 0) {
                 void* cr = GetAreaManager();
-                fn_802D8050(cr, *(s32*)((char*)this_ + 0x238), 0, 0xff);
+                setRoomSwitch(cr, *(s32*)((char*)this_ + 0x238), 0, 0xff);
                 *(s32*)((char*)this_ + 0x230) = 1;
             }
             break;
         case 1:
             if (((ActorSlot13*)this_)->slot13() != 0) {
                 void* cr = GetAreaManager();
-                fn_802D8050(cr, *(s32*)((char*)this_ + 0x238), 0, 0xff);
+                setRoomSwitch(cr, *(s32*)((char*)this_ + 0x238), 0, 0xff);
             } else {
                 void* cr = GetAreaManager();
-                fn_802D8050(cr, *(s32*)((char*)this_ + 0x238), *(u8*)((char*)this_ + 0x23c), 0xff);
+                setRoomSwitch(cr, *(s32*)((char*)this_ + 0x238), *(u8*)((char*)this_ + 0x23c), 0xff);
             }
             break;
         case 2:
             if (((ActorSlot13*)this_)->slot13() != 0) {
                 if (*(u8*)((char*)this_ + 0x23c) != 0) {
                     void* cr = GetAreaManager();
-                    fn_802D8050(cr, *(s32*)((char*)this_ + 0x238), 0, 0xff);
+                    setRoomSwitch(cr, *(s32*)((char*)this_ + 0x238), 0, 0xff);
                     *(u8*)((char*)this_ + 0x23c) = 0;
                 } else {
                     void* cr = GetAreaManager();
-                    fn_802D8050(cr, *(s32*)((char*)this_ + 0x238), 1, 0xff);
+                    setRoomSwitch(cr, *(s32*)((char*)this_ + 0x238), 1, 0xff);
                     *(u8*)((char*)this_ + 0x23c) = 1;
                 }
                 *(s32*)((char*)this_ + 0x230) = 1;
@@ -94,16 +94,16 @@ extern "C" void fn_802E1BA4(void* this_) {
         case 3:
             if (((ActorSlot13*)this_)->slot13() != 0) {
                 void* cr = GetAreaManager();
-                fn_802D8050(cr, *(s32*)((char*)this_ + 0x238), 0, 0xff);
+                setRoomSwitch(cr, *(s32*)((char*)this_ + 0x238), 0, 0xff);
             } else {
                 void* cr = GetAreaManager();
-                fn_802D8050(cr, *(s32*)((char*)this_ + 0x238), 1, 0xff);
+                setRoomSwitch(cr, *(s32*)((char*)this_ + 0x238), 1, 0xff);
             }
             break;
         case 4:
             if (((ActorSlot13*)this_)->slot13() != 0) {
                 void* cr = GetAreaManager();
-                fn_802D8050(cr, *(s32*)((char*)this_ + 0x238), 0, 0xff);
+                setRoomSwitch(cr, *(s32*)((char*)this_ + 0x238), 0, 0xff);
             }
             break;
         default:

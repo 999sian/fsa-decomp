@@ -80,16 +80,16 @@ struct FsaVObj {
     virtual void v76(u32* a, u32* b);
 };
 
-extern "C" void fn_8013B490(void* this_);
+extern "C" void Graphics_SetOrthoPort(void* this_);
 extern u8 lbl_80529DEC[];
-extern void* lbl_8053AB10;
-extern u8 lbl_8050DB0C[];
+extern void* gGraphicsMgr;
+extern u8 gMenuSettings[];
 extern void* lbl_8053AD68;
 extern "C" void fn_80128C58(s32 val);
 extern "C" void fn_8013A884(u32* color);
 extern "C" void fn_803B7DCC(u8* this_) {
     if (*(s32*)(lbl_80529DEC + 0x118) != 8 || *(s32*)(lbl_80529DEC + 0x11c) != 3) {
-        fn_8013B490(lbl_8053AB10);
+        Graphics_SetOrthoPort(gGraphicsMgr);
         FsaVObj* obj = *(FsaVObj**)(this_ + 4);
         obj->v9(this_[0x296]);
         obj = *(FsaVObj**)(this_ + 4);
@@ -97,7 +97,7 @@ extern "C" void fn_803B7DCC(u8* this_) {
     }
 }
 
-extern "C" void* lbl_8053AB10;
+extern "C" void* gGraphicsMgr;
 extern "C" void* lbl_8053ADC8;
 extern "C" void* sManager__8JUTVideo;
 extern "C" void fn_8013B414(void* this_, f32* rect, s32 n);
@@ -108,7 +108,7 @@ extern "C" void fn_803B7E64(u8* this_) {
     u16 w;
     u16 h;
 
-    fn_8013B490(lbl_8053AB10);
+    Graphics_SetOrthoPort(gGraphicsMgr);
     if (this_[0x294] == 3 || this_[0x294] == 4) {
         ((u8*)lbl_8053ADC8)[0x20] = 1;
         ((u8*)lbl_8053ADC8)[0x21] = 2;
@@ -124,7 +124,7 @@ extern "C" void fn_803B7E64(u8* this_) {
     rect[1] = 0.0f;
     rect[2] = (f32)(s32)w;
     rect[3] = (f32)(s32)h;
-    fn_8013B414(lbl_8053AB10, rect, 1);
+    fn_8013B414(gGraphicsMgr, rect, 1);
 }
 
 extern "C" void fn_803B7F6C(u8* this_) {
@@ -151,10 +151,10 @@ extern "C" void fn_803B7F6C(u8* this_) {
             } else {
                 *(s32*)(this_ + 0x288) = 0;
             }
-            *(u8*)(*(u8**)((u8*)lbl_8053AB10 + 0x20) + 0x235c) = 0;
-            *(u8*)(*(u8**)((u8*)lbl_8053AB10 + 0x20) + 0x235d) = 0;
-            *(u8*)(*(u8**)((u8*)lbl_8053AB10 + 0x20) + 0x235e) = 0;
-            *(u8*)(*(u8**)((u8*)lbl_8053AB10 + 0x20) + 0x235f) = 0;
+            *(u8*)(*(u8**)((u8*)gGraphicsMgr + 0x20) + 0x235c) = 0;
+            *(u8*)(*(u8**)((u8*)gGraphicsMgr + 0x20) + 0x235d) = 0;
+            *(u8*)(*(u8**)((u8*)gGraphicsMgr + 0x20) + 0x235e) = 0;
+            *(u8*)(*(u8**)((u8*)gGraphicsMgr + 0x20) + 0x235f) = 0;
             fn_80128C58(0xff);
             u32 color = 0xffffff00;
             fn_8013A884(&color);
@@ -165,7 +165,7 @@ extern "C" void fn_803B7F6C(u8* this_) {
         case 1:
             *(s32*)(this_ + 0x280) -= 1;
             if (*(s32*)(this_ + 0x280) > 0) {
-                *(s32*)(this_ + 0x280) = *(s16*)(lbl_8050DB0C + 0x80);
+                *(s32*)(this_ + 0x280) = *(s16*)(gMenuSettings + 0x80);
                 this_[0x295] = 2;
                 this_[0x29b] = 1;
             }
@@ -256,10 +256,10 @@ extern "C" void fn_803B8188(u8* this_) {
     } else {
         Sound_StartBgm(gSoundMgr, 0x100002f, 1, 0);
     }
-    *(u8*)(*(u8**)((u8*)lbl_8053AB10 + 0x20) + 0x235c) = 0;
-    *(u8*)(*(u8**)((u8*)lbl_8053AB10 + 0x20) + 0x235d) = 0;
-    *(u8*)(*(u8**)((u8*)lbl_8053AB10 + 0x20) + 0x235e) = 0;
-    *(u8*)(*(u8**)((u8*)lbl_8053AB10 + 0x20) + 0x235f) = 0;
+    *(u8*)(*(u8**)((u8*)gGraphicsMgr + 0x20) + 0x235c) = 0;
+    *(u8*)(*(u8**)((u8*)gGraphicsMgr + 0x20) + 0x235d) = 0;
+    *(u8*)(*(u8**)((u8*)gGraphicsMgr + 0x20) + 0x235e) = 0;
+    *(u8*)(*(u8**)((u8*)gGraphicsMgr + 0x20) + 0x235f) = 0;
     fn_80128C58(0xff);
     u32 color = 0xffffff00;
     fn_8013A884(&color);
@@ -348,7 +348,7 @@ extern "C" void fn_8045B46C(void* self, s32 a, s32 b, s32 c, s32 d);
 extern "C" void __ct__14WaveControllerFlll(void* self, void* a, s32 b, s32 c);
 extern u8 lbl_80476520[];
 extern u8 lbl_80476534[];
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern const f32 lbl_80543440;
 struct WaveControllerValue {
     u8 storage[0x60];
@@ -380,7 +380,7 @@ extern "C" void* StageScreen_ctor(u8* this_) {
     *(s32*)(this_ + 0x290) = -1;
     getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 0x8));
     gStageScreen = (s32)this_;
-    FsaVObj* resMgr = *(FsaVObj**)((u8*)lbl_8053AAF8 + 0xa8);
+    FsaVObj* resMgr = *(FsaVObj**)((u8*)gGameContext + 0xa8);
     resMgr->v4('????', lbl_80476520);
     for (i = 0; i < 50; i++) {
         *(s32*)(this_ + i * 4 + 0x24) = 0; // emitter slots

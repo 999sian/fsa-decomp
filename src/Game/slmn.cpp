@@ -200,54 +200,57 @@ static inline void slmnSpawn(char* this_) {
     }
 }
 
-extern "C" void fn_8020896C(char* this_) {
-    ItemBase_Init(this_);
-    *(s32*)(this_ + 0x2ac) = *(u32*)(this_ + 0x90) & 3;
-    if (*(s32*)(this_ + 0x2ac) >= 2 || *(s32*)(this_ + 0x2ac) < 0) {
-        *(s32*)(this_ + 0x2ac) = RandomInt(2);
+// Choose the line axis and spawn all four parts immediately for trigger mode zero.
+extern "C" void Slmn_Init(char* actor) {
+    ItemBase_Init(actor);
+    *(s32*)(actor + 0x2ac) = *(u32*)(actor + 0x90) & 3;
+    if (*(s32*)(actor + 0x2ac) >= 2 || *(s32*)(actor + 0x2ac) < 0) {
+        *(s32*)(actor + 0x2ac) = RandomInt(2);
     }
-    s32 kind = (*(u32*)(this_ + 0x90) >> 4) & 3;
-    if (kind > 3) {
-        kind = 3;
-    } else if (kind < 0) {
-        kind = 0;
+    s32 triggerMode = (*(u32*)(actor + 0x90) >> 4) & 3;
+    if (triggerMode > 3) {
+        triggerMode = 3;
+    } else if (triggerMode < 0) {
+        triggerMode = 0;
     }
-    *(s32*)(this_ + 0x340) = kind;
-    *(u8*)(this_ + 0x344) = *(u32*)(this_ + 0x90) >> 8;
-    f32 hi = lbl_8053F910;
-    f32 lo = lbl_8053F8F8;
-    *(f32*)(this_ + 0x60) = lo;
-    *(f32*)(this_ + 0x64) = lo;
-    *(f32*)(this_ + 0x68) = hi;
-    *(f32*)(this_ + 0x6c) = hi;
-    *(f32*)(this_ + 0x70) = *(f32*)(this_ + 0x60);
-    *(f32*)(this_ + 0x74) = *(f32*)(this_ + 0x64);
-    *(f32*)(this_ + 0x78) = *(f32*)(this_ + 0x68);
-    *(f32*)(this_ + 0x7c) = *(f32*)(this_ + 0x6c);
-    *(f32*)(this_ + 0x80) = lo;
-    *(f32*)(this_ + 0x84) = lo;
-    *(f32*)(this_ + 0x88) = hi;
-    *(f32*)(this_ + 0x8c) = hi;
-    *(s32*)(this_ + 0xb0) = 0;
-    *(s32*)(this_ + 0x98) = 2;
-    *(u32*)(this_ + 0x230) |= 0x380;
-    *(s32*)(this_ + 0x108) = 1000;
-    *(s32*)(this_ + 0x244) = *(s32*)(this_ + 0x108);
-    if (*(s32*)(this_ + 0x340) == 0) {
-        *(s32*)(this_ + 0x248) = 2;
-        *(s32*)(this_ + 0x250) = RandomInt(0x79) + 0x3c;
-        slmnSpawn(this_);
+    *(s32*)(actor + 0x340) = triggerMode;
+    *(u8*)(actor + 0x344) = *(u32*)(actor + 0x90) >> 8;
+
+    f32 negativeOne = lbl_8053F910;
+    f32 positiveOne = lbl_8053F8F8;
+    *(f32*)(actor + 0x60) = positiveOne;
+    *(f32*)(actor + 0x64) = positiveOne;
+    *(f32*)(actor + 0x68) = negativeOne;
+    *(f32*)(actor + 0x6c) = negativeOne;
+    *(f32*)(actor + 0x70) = *(f32*)(actor + 0x60);
+    *(f32*)(actor + 0x74) = *(f32*)(actor + 0x64);
+    *(f32*)(actor + 0x78) = *(f32*)(actor + 0x68);
+    *(f32*)(actor + 0x7c) = *(f32*)(actor + 0x6c);
+    *(f32*)(actor + 0x80) = positiveOne;
+    *(f32*)(actor + 0x84) = positiveOne;
+    *(f32*)(actor + 0x88) = negativeOne;
+    *(f32*)(actor + 0x8c) = negativeOne;
+    *(s32*)(actor + 0xb0) = 0;
+    *(s32*)(actor + 0x98) = 2;
+    *(u32*)(actor + 0x230) |= 0x380;
+    *(s32*)(actor + 0x108) = 1000;
+    *(s32*)(actor + 0x244) = *(s32*)(actor + 0x108);
+
+    if (*(s32*)(actor + 0x340) == 0) {
+        *(s32*)(actor + 0x248) = 2;
+        *(s32*)(actor + 0x250) = RandomInt(0x79) + 0x3c;
+        slmnSpawn(actor);
     } else {
-        *(s32*)(this_ + 0x248) = 0;
-        *(s32*)(this_ + 0x250) = -1;
+        *(s32*)(actor + 0x248) = 0;
+        *(s32*)(actor + 0x250) = -1;
     }
-    *(s32*)(this_ + 0x24c) = 0;
-    *(f32*)(this_ + 0x254) = lbl_8053F8E0;
-    *(f32*)(this_ + 0x258) = lbl_8053F8E0;
+    *(s32*)(actor + 0x24c) = 0;
+    *(f32*)(actor + 0x254) = lbl_8053F8E0;
+    *(f32*)(actor + 0x258) = lbl_8053F8E0;
 }
 
 extern "C" void fn_80207A60(void* this_);
-extern "C" u8 fn_801D08B4(void* this_, s32 player, void* pos, f32 r);
+extern "C" u8 Actor_IsPlayerInRange(void* this_, s32 player, void* pos, f32 r);
 extern "C" u8 fn_801D0B44(void* this_, s32 player);
 extern "C" u8 fn_801D0D50(void* this_, s32 player, void* pos, f32 r);
 
@@ -259,7 +262,7 @@ static inline u8 slmnCheckTrack(char* this_, u8 go, f32 r) {
                         go = TRUE;
                         break;
                     }
-                } else if (fn_801D08B4(this_, i, this_ + 0xc, r)) {
+                } else if (Actor_IsPlayerInRange(this_, i, this_ + 0xc, r)) {
                     *(u8*)(this_ + 0x345) |= (1 << i);
                 }
             }
@@ -275,7 +278,7 @@ static inline u8 slmnCheck(char* this_, u8 go) {
         case 1:
 
             for (s32 j = go; j < 4; j++) {
-                if (fn_801D08B4(this_, j, this_ + 0xc, r)) {
+                if (Actor_IsPlayerInRange(this_, j, this_ + 0xc, r)) {
                     go = TRUE;
                     break;
                 }
@@ -338,7 +341,7 @@ struct SlmnRandom {
     }
 };
 struct SlmnGame { u8 pad[GAME_RNG_SEED]; SlmnRandom rnd; };
-extern SlmnGame* lbl_8053AAF8;
+extern SlmnGame* gGameContext;
 extern const f32 lbl_8053F8FC;
 extern const f32 lbl_8053F908;
 extern const f32 lbl_8053F90C;
@@ -386,7 +389,7 @@ static inline s32 slmnPickDir(char* this_, f32* pos) {
         return RandomInt(4);
     }
     u8 flag = FALSE;
-    if (lbl_8053AAF8->rnd.get_ufloat_1() < lbl_8053F8FC) {
+    if (gGameContext->rnd.get_ufloat_1() < lbl_8053F8FC) {
         flag = TRUE;
     }
     return Actor_GetDirToPlayer(this_, pos, player, flag);
@@ -493,7 +496,7 @@ extern "C" void Slmn_SetState(char* this_, s32 state) {
             dir = RandomInt(4);
         } else {
             u8 flag = FALSE;
-            if (lbl_8053AAF8->rnd.get_ufloat_1() < lbl_8053F8FC) flag = TRUE;
+            if (gGameContext->rnd.get_ufloat_1() < lbl_8053F8FC) flag = TRUE;
             dir = Actor_GetDirToPlayer(this_, center, player, flag);
         }
         {

@@ -82,7 +82,7 @@ extern f32 lbl_8053F398;
 extern f32 lbl_8053F39C;
 extern f32 lbl_8053F3A0;
 extern "C" u8 fn_801DA904(void* p);
-extern "C" s32 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
+extern "C" s32 Actor_HitOverlappingPlayers(void* this_, s32 a, s32 b, s32 c);
 extern "C" s32 fn_801DD1AC(u8* this_) {
     long result = 0;
     if (!(*(u32*)(this_ + 0x230) & 0x1000)) {
@@ -156,7 +156,7 @@ extern "C" s32 fn_801DD28C(u8* this_) {
         *(f32*)(this_ + 0x64) = y0;
         *(f32*)(this_ + 0x68) = x1;
         *(f32*)(this_ + 0x6c) = y1;
-        result = fn_801F2B7C(this_, *(s32*)(this_ + 0x114), -1, 1);
+        result = Actor_HitOverlappingPlayers(this_, *(s32*)(this_ + 0x114), -1, 1);
         *(f32*)(this_ + 0x60) = sx0;
         *(f32*)(this_ + 0x64) = sy0;
         *(f32*)(this_ + 0x68) = sx1;

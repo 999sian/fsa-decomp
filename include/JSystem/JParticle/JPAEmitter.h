@@ -63,6 +63,12 @@ enum JPAEmitterFlags
     JPAEMIT_Unk10 = 0x200,
 };
 
+enum JPAParticleStatus {
+    JPAPART_Delete = 0x02,
+    JPAPART_FollowEmitter = 0x20,
+    JPAPART_IgnoreFields = 0x40,
+};
+
 struct JPABaseParticle
 {
     void init_p(JPAEmitterWorkData *);

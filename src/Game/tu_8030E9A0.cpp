@@ -155,9 +155,9 @@ extern "C" void fn_803513C0(void*);
 extern "C" void fn_803511F0(void*);
 extern "C" void* SpawnParticleEffect(s32,void*,s32,s32,s32,s32,s32,s32,f32);
 extern "C" void Actor_PlaySound(void*,u32,s32);
-extern "C" u16 fn_802265FC(void*,s32);
-extern "C" s32 fn_801F2618(void*,s32,s32);
-extern "C" u8 fn_8022DB04(s32);
+extern "C" u16 Map_GetTerrainAtPosition(void*,s32);
+extern "C" s32 Actor_ResolveTerrainCollision(void*,s32,s32);
+extern "C" u8 IsPlayerPushing(s32);
 extern "C" s32 fn_80238CB4(s32);
 extern "C" void fn_80239878(s32,void*,s32,s32);
 extern "C" u8 fn_8023B0F4(s32,void*,s32,s32,f32);
@@ -167,7 +167,7 @@ extern "C" s32 fn_80239040(s32);
 extern "C" u8 fn_80233DA4(s32);
 extern "C" u8 Player_IsEnabled(s32);
 extern "C" u8 fn_80239C00(s32,void*,s32);
-extern "C" u8 fn_8022F9E4(s32,s32,s32,s32);
+extern "C" u8 TryPlayerPickUpActor(s32,s32,s32,s32);
 extern "C" u8 fn_80230188(s32);
 extern "C" u8 fn_8022D75C(s32);
 extern "C" void* fn_8022C52C(s32,s32);
@@ -183,7 +183,7 @@ static inline bool SmriCheckGround(SmriActor* p) {
     box.addPos(*(JGeometry::TVec2<f32>*)&p->field_0C);
     JGeometry::TVec2<f32> center;
     center.set(half*(box.i.x-box.f.x)+box.f.x, half*(box.i.y-box.f.y)+box.f.y);
-    s32 kind=fn_802265FC(&center,p->field_04);
+    s32 kind=Map_GetTerrainAtPosition(&center,p->field_04);
     if(kind==3 || (u32)(kind-13)<=1 || kind==0x3b){
         p->field_3C.x=lbl_8054173C;
         p->field_3C.y=lbl_8054173C;
@@ -211,7 +211,7 @@ static inline void SmriWakePartnerRef(SmriActor* p, s32& index) {
 static inline void SmriPlayerBox(SmriActor* p, JGeometry::TBox2f& box) {
     for(s32 i=0;i<4;i++){
         if(p->players[i]==1){
-            if(fn_8022DB04(i)) {
+            if(IsPlayerPushing(i)) {
                 s32 handle=p->field_198;
                 s32 cur=fn_80238CB4(i);
                 if(cur!=handle) continue;
@@ -254,14 +254,14 @@ extern "C" void fn_8030EDBC(SmriActor* p) {
  saved=*(JGeometry::TVec3f*)&p->field_0C;
  delta.set(lbl_80471368[player*3],lbl_80471368[player*3+1],lbl_80471368[player*3+2]);
  *(JGeometry::TVec3f*)&p->field_0C+=delta;
- if((u8)fn_801F2618(p,0,0)){*(JGeometry::TVec3f*)&p->field_0C=saved;break;}
+ if((u8)Actor_ResolveTerrainCollision(p,0,0)){*(JGeometry::TVec3f*)&p->field_0C=saved;break;}
  *(JGeometry::TVec3f*)&p->field_0C=saved;
  if(fn_80239558(&pb,p->field_04,p->field_198)>=0 && !fn_80233DA4(fn_80239040(p->field_198))){
  p->field_3C.x=lbl_80471368[player*3]; p->field_3C.y=lbl_80471368[player*3+1]; p->field_3C.z=lbl_80471368[player*3+2];
  p->state=3;p->direction=player;p->timer=1;p->tick=0;
  }
  }else{
- for(s32 i=0;i<4;i++)if(Player_IsEnabled(i)&&fn_80239C00(i,&pb,p->field_04)&&fn_8022F9E4(i,p->field_198,1,0)){
+ for(s32 i=0;i<4;i++)if(Player_IsEnabled(i)&&fn_80239C00(i,&pb,p->field_04)&&TryPlayerPickUpActor(i,p->field_198,1,0)){
  p->state=4;p->timer=0;p->players[0]=0;p->players[1]=0;p->players[2]=0;p->players[3]=0;break;
  }
  }}break;}
@@ -272,7 +272,7 @@ extern "C" void fn_8030EDBC(SmriActor* p) {
  if((p->tick&31)==0)Actor_PlaySound(p,0x30004,0);
  p->tick++;
  if(SmriCheckGround(p)){
- if(!(u8)fn_801F2618(p,0,0)){
+ if(!(u8)Actor_ResolveTerrainCollision(p,0,0)){
  p->timer--;if(p->timer>0)break;
  s32 player=fn_80239040(p->field_198);
  if(player>=0 && !fn_80230188(player)&&!fn_8022D75C(player)&&fn_8022C52C(player,lbl_80471398[p->direction])){
@@ -288,7 +288,7 @@ extern "C" void fn_8030EDBC(SmriActor* p) {
  case 5:
  *(JGeometry::TVec3f*)&p->field_0C+=*(JGeometry::TVec3f*)&p->field_3C;
  if(p->timer==0)p->field_3C.z-=lbl_80541750;else p->field_3C.z-=lbl_80541754;
- fn_801F2618(p,0,0);
+ Actor_ResolveTerrainCollision(p,0,0);
  if(p->field_0C.z<lbl_8054173C && p->field_3C.z<lbl_8054173C && SmriCheckGround(p)){
  p->field_0C.z=lbl_8054173C;p->field_3C.z=lbl_8054173C;p->field_3C.x*=lbl_80541758;p->field_3C.y*=lbl_80541758;
  if(p->timer==0){p->field_3C.z=lbl_8054175C;p->timer++;}else{p->field_3C.z=lbl_8054173C;p->field_3C.y=lbl_8054173C;p->field_3C.x=lbl_8054173C;p->state=2;p->timer=0;}
@@ -320,7 +320,7 @@ extern "C" const f32 lbl_8054176C;
 extern "C" const f32 lbl_80541770;
 extern "C" const f32 lbl_80541774;
 extern "C" s32 Player_GetFacingByIndex(void*);
-extern "C" s32 fn_801F2618(void*, s32, s32);
+extern "C" s32 Actor_ResolveTerrainCollision(void*, s32, s32);
 #pragma opt_propagation off
 extern "C" void fn_8030F9E4(u8* this_) {
     f32 vy;
@@ -353,7 +353,7 @@ extern "C" void fn_8030F9E4(u8* this_) {
     *(s32*)(this_ + 0x250) = 0;
     *(s32*)(this_ + 0x254) = 0;
     s32 i = 0;
-    while (fn_801F2618(this_, 0, 0) & 0xff) {
+    while (Actor_ResolveTerrainCollision(this_, 0, 0) & 0xff) {
         const f32* v = &lbl_80471368[(Player_GetFacingByIndex(*(void**)(this_ + 0x110)) ^ 1) * 3];
         vy = v[1];
         vx = v[0];

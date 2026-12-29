@@ -17,8 +17,8 @@ struct WarpActor : Actor {
 #define F32(p,o) (*(f32*)((u8*)(p)+(o)))
 #define V3(p,o) (*(JGeometry::TVec3<f32>*)((u8*)(p)+(o)))
 #define EMIT(p,o) (*(JPABaseEmitter**)((u8*)(p)+(o)))
-extern "C" u8* lbl_8053AB10;
-extern "C" void* lbl_8053AAF8;
+extern "C" u8* gGraphicsMgr;
+extern "C" void* gGameContext;
 extern "C" const u16 lbl_805420A0[4];
 extern "C" u8 Player_IsEnabled(s32);
 extern "C" u8 Player_IsBeingCarried(s32);
@@ -27,14 +27,14 @@ extern "C" u8 fn_80236B50(s32);
 extern "C" u8 fn_8023077C();
 extern "C" s32 fn_8022E970(s32);
 extern "C" u8 fn_80234A88(s32);
-extern "C" void fn_8022CA6C(s32,s32,s32);
+extern "C" void SetPlayerFormation(s32,s32,s32);
 extern "C" u8 IsPlayerLinked(s32);
 extern "C" s32 GetPlayerLinkTargetIndex(s32);
 extern "C" s32 fn_8022E8D4(s32);
-extern "C" void fn_80230498(s32,void*,s32,u8,s8,s8,s32);
+extern "C" void SetPlayerPoseAtPosition(s32,void*,s32,u8,s8,s8,s32);
 extern "C" void ApproachClamped(void*,f32,f32,f32);
 extern "C" void* GetAreaManager();
-extern "C" void fn_802D9FF4(void*,s32,s32);
+extern "C" void AreaManager_SetDestination(void*,s32,s32);
 extern "C" void fn_80136798(void*,s32,s32);
 extern "C" u32 SpawnParticleEffect(u32, void*, s32, s32, s32, s32, s32, s32, f32);
 inline void stopWarpEmitter(JPABaseEmitter*& e) {
@@ -88,7 +88,7 @@ extern "C" void fn_80338AE4(WarpActor* p) {
     left += xOrigin;
     right += xOrigin;
     Actor_PlaySound(actor,0x5003b,0);
-    u8* settings = *(u8**)(lbl_8053AB10+0x2c);
+    u8* settings = *(u8**)(gGraphicsMgr+0x2c);
     if (settings[0xc] > 0x80) {
         u32 alpha = settings[0xc]-1;
         if((u8)alpha <= 0x80) alpha=0x80;
@@ -102,8 +102,8 @@ extern "C" void fn_80338AE4(WarpActor* p) {
                 ApproachClamped(&firstPos,16.0f*(f32)actor->rank[j]+(F32(actor,0xc)-24.0f),0.02f,10.0f);
             }
             if(S32(actor,0x230)==3)
-                fn_80230498(j,&firstPos,0x3cf,(u8)(S32(actor,0x244)*255/50),-128,-128,1);
-            else fn_80230498(j,&firstPos,0x3cf,255,-128,-128,1);
+                SetPlayerPoseAtPosition(j,&firstPos,0x3cf,(u8)(S32(actor,0x244)*255/50),-128,-128,1);
+            else SetPlayerPoseAtPosition(j,&firstPos,0x3cf,255,-128,-128,1);
         }
     }
     if(S32(actor,0x230)!=0 && S32(actor,0x230)!=1) F32(actor,0x40) -= 0.05f;
@@ -133,10 +133,10 @@ extern "C" void fn_80338AE4(WarpActor* p) {
             for(s32 i=0;i<4;i++) {
                 activatePos = *(JGeometry::TVec3<f32>*)GetPlayerPosition(i);
                 if(fn_8022E970(i)>1 && fn_80234A88(i)) {
-                    fn_8022CA6C(i,5,1);
+                    SetPlayerFormation(i,5,1);
                     actor->linked[i]=1;
                 }
-                fn_80230498(i,&activatePos,0x3cd,255,-128,-128,1);
+                SetPlayerPoseAtPosition(i,&activatePos,0x3cd,255,-128,-128,1);
             }
             S32(actor,0x240)=50;
             S32(actor,0x230)=1;
@@ -172,7 +172,7 @@ extern "C" void fn_80338AE4(WarpActor* p) {
                 }
                 s32 effect=0x3cd;
                 if(S32(actor,0x240)<=46) effect=0x3ce;
-                fn_80230498(i,&movePos,effect,255,-128,-128,1);
+                SetPlayerPoseAtPosition(i,&movePos,effect,255,-128,-128,1);
             }
         }
         break;
@@ -190,8 +190,8 @@ extern "C" void fn_80338AE4(WarpActor* p) {
         Actor_PlaySound(actor,0x5003a,0);
         S32(actor,0x244)--;
         if(S32(actor,0x244)<=0) {
-            fn_802D9FF4(GetAreaManager(),S32(actor,0x238),S32(actor,0x23c));
-            fn_80136798(lbl_8053AAF8,15,0);
+            AreaManager_SetDestination(GetAreaManager(),S32(actor,0x238),S32(actor,0x23c));
+            fn_80136798(gGameContext,15,0);
             stopWarpEmitter(EMIT(actor,0x264));
             stopWarpEmitter(EMIT(actor,0x268));
             for(s32 i=0;i<4;i++) stopWarpEmitter(actor->emitters[i]);

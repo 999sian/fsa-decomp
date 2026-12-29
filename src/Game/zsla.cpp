@@ -156,11 +156,11 @@ struct ZslaGame { u8 pad[GAME_RNG_SEED]; ZslaRandom rnd; };
 
 extern "C" {
 extern const f32 lbl_8053FE70;
-extern ZslaGame* lbl_8053AAF8;
+extern ZslaGame* gGameContext;
 void fn_80221408(void* this_);
 void fn_80221334(void* this_);
 void fn_802212AC(void* this_);
-void fn_802216E8(void* this_, s32 t);
+void EnemyBase_CheckTrigger(void* this_, s32 t);
 void fn_8022149C(void* this_, s32 a);
 void fn_802217C8(void* this_);
 void AnmSeqCtrl_SetSeq(void* anim, s32 idx, s32 a, s32 b);
@@ -190,7 +190,7 @@ void fn_802224D0(void* this_) {
         }
         break;
     case 4:
-        fn_802216E8(this_, 0x78);
+        EnemyBase_CheckTrigger(this_, 0x78);
         if (*(f32*)(p + 0x14) <= 0.0f) {
             if (*(u32*)(p + 0x230) & 0x2000) {
                 fn_80222668(this_, 5);
@@ -257,7 +257,7 @@ static inline void ZslaLaunchUp(char* a, f32 height) {
     f32 one;
     f32 vx;
     ZslaRandomFloat u;
-    ZslaGame* g = lbl_8053AAF8;
+    ZslaGame* g = gGameContext;
     g->rnd.seed = g->rnd.seed * 0x19660d + 0x3c6ef35f;
     u.s = (g->rnd.seed >> 9) | 0x3f800000;
     r = u.f;
@@ -301,12 +301,12 @@ void ZslaLaunchOktmRow(void* zsla) {
     zero = 0.0f;
     for (s32 i = 0; i < spawnCount; i++) {
         ZslaRandomFloat randomY;
-        ZslaGame* gameY = lbl_8053AAF8;
+        ZslaGame* gameY = gGameContext;
         gameY->rnd.seed = gameY->rnd.seed * 0x19660d + 0x3c6ef35f;
         randomY.s = (gameY->rnd.seed >> 9) | 0x3f800000;
         f32 dy = spreadY * (two * (randomY.f - one) - one);
         ZslaRandomFloat randomX;
-        ZslaGame* gameX = lbl_8053AAF8;
+        ZslaGame* gameX = gGameContext;
         gameX->rnd.seed = gameX->rnd.seed * 0x19660d + 0x3c6ef35f;
         randomX.s = (gameX->rnd.seed >> 9) | 0x3f800000;
         f32 dx = spreadX * (two * (randomX.f - one) - one);

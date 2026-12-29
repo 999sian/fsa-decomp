@@ -21,6 +21,23 @@ enum PlayerForcedMovementOffset {
     FORCED_MOVE_CONTACT_LOCK_Y = 0xb4,
 };
 
+enum PlayerSpinOffset {
+    SPIN_PLAYER_INDEX = 0x4,
+    SPIN_POSITION = 0x8,
+    SPIN_MAP = 0x3b4,
+    SPIN_DIRECTION = 0x3dc,
+    SPIN_ANIM_TIMER = 0x3fa,
+    SPIN_ANIM_FRAME = 0x3fb,
+    SPIN_COMPLETED_TURNS = 0x11b0,
+    SPIN_ANGLE = 0x11c0
+};
+
+enum PlayerSpinTiming {
+    SPIN_LOOP_START = 10,
+    SPIN_LOOP_END = 33,
+    SPIN_ANGLE_STEP = 0xaaa
+};
+
 enum PlayerReboundOffset {
     REBOUND_Z = 0x10,
     REBOUND_VELOCITY = 0x344,

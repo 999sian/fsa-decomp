@@ -32,10 +32,6 @@ static inline void amosIdentityMtx(f32 m[3][4], f32 one) {
     m[2][1] = 0.0f;
     m[2][2] = one;
 }
-static inline void amosSetMode(s32& p5, s32& p6) {
-    p6 = 1;
-    p5 = 3;
-}
 extern "C" void fn_80140E84(void* this_) {
     DrawRec r;
     f32 m[3][4];
@@ -46,23 +42,12 @@ extern "C" void fn_80140E84(void* this_) {
     m[1][3] = lbl_8053CEA0;
     m[2][3] = lbl_8053CEA0;
     r.b20 = 0;
-    s32 flag = *(s32*)((u8*)this_ + 0x31c);
-    if (flag != 0) {
+    if (*(s32*)((u8*)this_ + 0x31c) != 0) {
         p6 = 1;
         p5 = 3;
     }
-    if (flag != 0) {
-        m[0][0] = one;
-        m[0][1] = 0.0f;
-        m[0][2] = 0.0f;
-        m[1][0] = 0.0f;
-        m[1][1] = one;
-        m[1][2] = 0.0f;
-        m[2][0] = 0.0f;
-        m[2][1] = 0.0f;
-        m[2][2] = one;
-        r.w18 = m;
-    }
+    amosIdentityMtx(m, one);
+    r.w18 = m;
     u16 sVar1 = *(u16*)((u8*)this_ + 0x94);
     if (sVar1 == 3 || (u16)(sVar1 - 4) <= 1 || sVar1 == 7) {
         Actor_DrawSobSprite(this_, lbl_80465AC8, (u8*)*(void**)((u8*)this_ + 0x318) + 0x444, &r, 3, p6, 0, 1.0f, 1.0f);
@@ -77,13 +62,13 @@ extern "C" void fn_80140E84(void* this_) {
 #include "sdk/stl/math.h"
 #include "std/math.h"
 extern "C" int fn_801F3D94(void* this_, int = 1);
-extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
+extern "C" u8 Actor_ResolveTerrainCollision(void* this_, s32 a, s32 b);
 extern "C" u8 fn_801F305C(void* this_);
 extern "C" s32 Actor_FindOverlappingPlayer(void* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" u8 fn_80237948(s32 a, void* b);
 extern "C" void SpawnParticleEffect(s32 obj, void* pos, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 v);
-extern "C" void fn_80239914(void* a, s32 b, s32 c);
+extern "C" void Players_RegisterArea(void* a, s32 b, s32 c);
 extern "C" void fn_801EF510(void* this_);
 extern "C" f32 lbl_8053CEA8;
 extern "C" f32 lbl_8053CEB4;
@@ -96,7 +81,7 @@ extern "C" f32 lbl_8053CEB0;
 extern "C" u8 Player_IsEnabled(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
-extern "C" void fn_801F2B7C(void*, s32, s32, s32);
+extern "C" void Actor_HitOverlappingPlayers(void*, s32, s32, s32);
 extern "C" void Actor_FindNearestPlayer(void*, s32, s32, s32*, s32, s32*, s32, s32);
 extern "C" s32 Player_GetFacingByIndex(s32);
 extern "C" void fn_801EE8F4(void*, void*, s32, s32);
@@ -105,16 +90,21 @@ extern "C" void fn_8020D7D0(void*, s32);
 extern "C" u8 Tile_IsBlockedAt(void*, s32, s32);
 extern "C" u16 getMapTileId(void*, s32);
 extern "C" void* GetActorPool();
-extern "C" s32 fn_801F7818(void*, u32, s32, void*, s32);
+extern "C" s32 ActorPool_ListOfTypeInRoom(void*, u32, s32, void*, s32);
 extern "C" s32 fn_80239558(void*, s32, s32);
 extern "C" s32 fn_80239470(void*, s32, s32);
 extern "C" u8 fn_800FE3EC(void*, s32, void*, s32);
-extern "C" void fn_800FDEA0(void*, void*, void*, void*, void*, s32, f32);
+extern "C" void RailRing_CalcVelocity(void*, void*, void*, void*, void*, s32, f32);
 extern "C" void* fn_801F8108(void*, u32, s32, f32);
 extern "C" void* ActorPool_GetByHandle(void*, void*);
 extern "C" void fn_801BEDBC(void*);
 extern f32 lbl_8053CEC4, lbl_8053CECC, lbl_8053CEE8;
-extern const JGeometry::TVec3f lbl_80465A98[4];
+static const Vec sPushVelocity[4] = {
+    { 0.5f, 0.0f, 0.0f },
+    { -0.5f, 0.0f, 0.0f },
+    { 0.0f, 0.5f, 0.0f },
+    { 0.0f, -0.5f, 0.0f },
+};
 static inline void AMOSsetDirection(JGeometry::TVec3f* dst, const JGeometry::TVec3f& src) {
     dst->x = src.x;
     f32 y = src.y;
@@ -134,7 +124,7 @@ extern "C" void fn_80141064(u8* this_) {
     box.i.x=(*(f32*)(this_+0x60)); box.i.y=(*(f32*)(this_+0x64)); box.f.x=(*(f32*)(this_+0x68)); box.f.y=(*(f32*)(this_+0x6c));
     box.addPos((*(f32*)(this_+0xc)), (*(f32*)(this_+0x10)));
     if (fn_801F3D94(this_, 1)) {
-        fn_801F2618(this_, 0, 0);
+        Actor_ResolveTerrainCollision(this_, 0, 0);
         return;
     }
     if ((*(s32*)(this_+0x2f8)) == 2 || (*(s32*)(this_+0x2f8)) == 5) {
@@ -145,7 +135,7 @@ extern "C" void fn_80141064(u8* this_) {
                     (*(s32*)(this_+0x2f8)) = 2;
                 }
                 if ((*(s32*)(this_+0x108)) <= 0) Actor_PlaySound(this_, 0x400a1, 0);
-                fn_801F2618(this_, 0, 0);
+                Actor_ResolveTerrainCollision(this_, 0, 0);
                 return;
             }
         } else {
@@ -166,7 +156,7 @@ extern "C" void fn_80141064(u8* this_) {
     }
     switch ((*(s32*)(this_+0x2f8))) {
     case 0:
-        fn_80239914(&box, (*(s32*)(this_+0x4)), (*(s32*)(this_+0x198)));
+        Players_RegisterArea(&box, (*(s32*)(this_+0x4)), (*(s32*)(this_+0x198)));
         fn_801EF510(this_);
         if ((*(u16*)(this_+0x94)) == 2) {
             if ((u8)((Actor*)this_)->v11()) {
@@ -198,7 +188,7 @@ extern "C" void fn_80141064(u8* this_) {
         --(*(s32*)(this_+0x2fc));
         box = (*(JGeometry::TBox2f*)(this_+0x60));
         box.addPos(*(JGeometry::TVec2f*)(this_+0xc));
-        fn_80239914(&box, (*(s32*)(this_+0x4)), (*(s32*)(this_+0x198)));
+        Players_RegisterArea(&box, (*(s32*)(this_+0x4)), (*(s32*)(this_+0x198)));
         if (!((*(s32*)(this_+0x2fc)) & 2)) (*(s32*)(this_+0x318)) ^= 1;
         if ((*(s32*)(this_+0x2fc)) < 0) {
             (*(s32*)(this_+0xb8)) = 1;
@@ -234,10 +224,10 @@ extern "C" void fn_80141064(u8* this_) {
                     (*(JGeometry::TVec3f*)(this_+0x3c)).zero();
                     box = (*(JGeometry::TBox2f*)(this_+0x60));
                     box.addPos(*(JGeometry::TVec2f*)(this_+0xc));
-                    fn_80239914(&box, (*(s32*)(this_+0x4)), (*(s32*)(this_+0x198)));
+                    Players_RegisterArea(&box, (*(s32*)(this_+0x4)), (*(s32*)(this_+0x198)));
                     fn_801EF510(this_);
-                    fn_801F2B7C(this_, -100, -1, 1);
-                    fn_801F2618(this_, 0, 0);
+                    Actor_HitOverlappingPlayers(this_, -100, -1, 1);
+                    Actor_ResolveTerrainCollision(this_, 0, 0);
                     return;
                 }
             }
@@ -248,8 +238,8 @@ extern "C" void fn_80141064(u8* this_) {
             (*(f32*)(this_+0x40)) = pos.y;
             (*(f32*)(this_+0x44)) = z;
         }
-        fn_801F2B7C(this_, -100, -1, 1);
-        fn_801F2618(this_, 0, 0);
+        Actor_HitOverlappingPlayers(this_, -100, -1, 1);
+        Actor_ResolveTerrainCollision(this_, 0, 0);
         break;
     case 3: {
         room = (*(s32*)(this_+0x198));
@@ -259,7 +249,7 @@ extern "C" void fn_80141064(u8* this_) {
         if ((int)(*(u16*)(this_+0x94)) == 6 || (int)(*(u16*)(this_+0x94)) == 7) {
             box = (*(JGeometry::TBox2f*)(this_+0x60));
             box.addPos(*(JGeometry::TVec2f*)(this_+0xc));
-            fn_80239914(&box, (*(s32*)(this_+0x4)), (*(s32*)(this_+0x198)));
+            Players_RegisterArea(&box, (*(s32*)(this_+0x4)), (*(s32*)(this_+0x198)));
             return;
         }
         if (PSVECDistance(&(*(JGeometry::TVec3f*)(this_+0xc)), &(*(JGeometry::TVec3f*)(this_+0x320))) >= lbl_8053CEC0) {
@@ -270,12 +260,12 @@ extern "C" void fn_80141064(u8* this_) {
             JGeometry::TBox2f b;
 b.set(*(JGeometry::TBox2f*)(this_+0x60));
             b.addPos(*(JGeometry::TVec2f*)(this_+0xc));
-            fn_80239914(&b, (*(s32*)(this_+0x4)), (*(s32*)(this_+0x198)));
+            Players_RegisterArea(&b, (*(s32*)(this_+0x4)), (*(s32*)(this_+0x198)));
             (*(JGeometry::TVec3f*)(this_+0x18)) = (*(JGeometry::TVec3f*)(this_+0xc));
             (*(s32*)(this_+0x300)) = 8;
             return;
         }
-        if (((*(f32*)(this_+0x3c)) != lbl_8053CEA0 || (*(f32*)(this_+0x40)) != lbl_8053CEA0) && fn_801F2618(this_,0,0)) {
+        if (((*(f32*)(this_+0x3c)) != lbl_8053CEA0 || (*(f32*)(this_+0x40)) != lbl_8053CEA0) && Actor_ResolveTerrainCollision(this_,0,0)) {
             (*(f32*)(this_+0xc)) = ((s32((*(f32*)(this_+0xc))) + 4) / 8) * 8;
             (*(f32*)(this_+0x10)) = ((s32((*(f32*)(this_+0x10))) + 4) / 8) * 8;
             (*(JGeometry::TVec3f*)(this_+0x320)) = (*(JGeometry::TVec3f*)(this_+0xc));
@@ -283,7 +273,7 @@ b.set(*(JGeometry::TBox2f*)(this_+0x60));
             JGeometry::TBox2f b;
 b.set(*(JGeometry::TBox2f*)(this_+0x60));
             b.addPos(*(JGeometry::TVec2f*)(this_+0xc));
-            fn_80239914(&b, (*(s32*)(this_+0x4)), (*(s32*)(this_+0x198)));
+            Players_RegisterArea(&b, (*(s32*)(this_+0x4)), (*(s32*)(this_+0x198)));
             (*(JGeometry::TVec3f*)(this_+0x18)) = (*(JGeometry::TVec3f*)(this_+0xc));
             (*(s32*)(this_+0x300)) = 8;
             (*(JGeometry::TVec3f*)(this_+0x3c)).zero();
@@ -308,7 +298,7 @@ b.set(*(JGeometry::TBox2f*)(this_+0x60));
                 (*(JGeometry::TVec3f*)(this_+0x3c)).zero();
             } else if ((*(f32*)(this_+0x3c)) != lbl_8053CEA0 || (*(f32*)(this_+0x40)) != lbl_8053CEA0) {
                 u8* actors[1024];
-                s32 count = fn_801F7818(GetActorPool(), 0x414d4f53, (*(s32*)(this_+0x4)), actors, -1);
+                s32 count = ActorPool_ListOfTypeInRoom(GetActorPool(), 0x414d4f53, (*(s32*)(this_+0x4)), actors, -1);
                 for (s32 i=0; i<count; i++) {
                     u8* other=actors[i];
                     if (other && other) {
@@ -333,10 +323,10 @@ b.set(*(JGeometry::TBox2f*)(this_+0x60));
         JGeometry::TBox2f b;
 b.set(*(JGeometry::TBox2f*)(this_+0x60));
         b.addPos(*(JGeometry::TVec2f*)(this_+0xc));
-        fn_80239914(&b, (*(s32*)(this_+0x4)), (*(s32*)(this_+0x198)));
+        Players_RegisterArea(&b, (*(s32*)(this_+0x4)), (*(s32*)(this_+0x198)));
         if ((*(s32*)(this_+0x300)) > 0) --(*(s32*)(this_+0x300));
         else if ((*(s32*)(this_+0x300)) == 0 && (*(JGeometry::TVec3f*)(this_+0x3c)).isZero()) {
-            s32 dir=-1;
+            int dir=-1;
             (*(s32*)(this_+0x310)) = fn_80239558(&b, (*(s32*)(this_+0x4)), (*(s32*)(this_+0x198)));
             if ((*(s32*)(this_+0x310)) >= 0) {
                 dir = Player_GetFacingByIndex((*(s32*)(this_+0x310)));
@@ -353,16 +343,10 @@ b.set(*(JGeometry::TBox2f*)(this_+0x60));
                 }
             }
             if (dir >= 0 && dir < 4) {
-const JGeometry::TVec3f* table = lbl_80465A98;
-const f32* direction = (const f32*)&table[dir];
-*(s32*)(this_+0x30c) = 0;
-*(f32*)(this_+0x3c) = table[dir].x;
-direction++;
-f32 z;
-f32 y = *direction++;
-z = *direction;
-*(f32*)(this_+0x40) = y;
-*(f32*)(this_+0x44) = z;
+                *(s32*)(this_+0x30c) = 0;
+                *(f32*)(this_+0x3c) = sPushVelocity[dir].x;
+                *(f32*)(this_+0x40) = sPushVelocity[dir].y;
+                *(f32*)(this_+0x44) = sPushVelocity[dir].z;
                 (*(JGeometry::TVec3f*)(this_+0x320)).set((*(JGeometry::TVec3f*)(this_+0xc)));
             }
         }
@@ -394,11 +378,11 @@ z = *direction;
             vel.setAll(0.0f);
             s32 room=(*(s32*)(this_+0x4));
                         s16 result;
-            ((void(*)(void*,JGeometry::TVec3f,void*,void*,void*,s32,f32))fn_800FDEA0)(this_+0x230,(*(JGeometry::TVec3f*)(this_+0xc)),&vel,&room,&result,0x200,0.3f);
+            ((void(*)(void*,JGeometry::TVec3f,void*,void*,void*,s32,f32))RailRing_CalcVelocity)(this_+0x230,(*(JGeometry::TVec3f*)(this_+0xc)),&vel,&room,&result,0x200,0.3f);
             (*(f32*)(this_+0x3c))=vel.x; (*(f32*)(this_+0x40))=vel.y; (*(f32*)(this_+0x44))=lbl_8053CEBC;
         }
-        fn_801F2B7C(this_,-100,-1,1);
-        fn_801F2618(this_,0,0);
+        Actor_HitOverlappingPlayers(this_,-100,-1,1);
+        Actor_ResolveTerrainCollision(this_,0,0);
         void* obj = fn_801F8108(this_,0x4c4e424d,-1,lbl_8053CEC4);
         if(obj) {
             obj = ActorPool_GetByHandle(GetActorPool(),obj);

@@ -117,7 +117,7 @@ struct TlwpData {
     s32 timer[3][4];  // 0xb8
     s32 kind[3];      // 0xe8
 };
-extern TlwpData lbl_804A37E0;
+extern TlwpData gTlwpData;
 
 static u16 sTlwpEmitterIds[20] = {
     0x51f, 0x520, 0x521, 0x522, 0x523, 0x524, 0x525, 0x526, 0x527, 0x528,
@@ -147,90 +147,91 @@ static inline void tlwpLerp(TlwpVec* v, const TlwpRect* r, f32 t, f32 z) {
     tlwpSet(v, r->x0 + t * (r->x1 - r->x0), r->y0 + t * (r->y1 - r->y0), z);
 }
 
-extern "C" void fn_801B6170(char* p) {
-    *(f32*)(p + 0x60) = lbl_8053EA7C;
-    *(f32*)(p + 0x64) = lbl_8053EA7C;
-    *(f32*)(p + 0x68) = lbl_8053EA80;
-    *(f32*)(p + 0x6c) = lbl_8053EA80;
-    *(f32*)(p + 0x80) = lbl_8053EA84;
-    *(f32*)(p + 0x84) = lbl_8053EA84;
-    *(f32*)(p + 0x88) = lbl_8053EA3C;
-    *(f32*)(p + 0x8c) = lbl_8053EA3C;
-    *(s32*)(p + 0x240) = 0;
-    *(s32*)(p + 0x244) = 0;
-    *(s32*)(p + 0x248) = 0;
-    *(s32*)(p + 0x234) = 0;
-    *(s32*)(p + 0x238) = 0;
-    *(s32*)(p + 0x23c) = 0;
-    *(s32*)(p + 0x294) = 0;
-    *(s32*)(p + 0x298) = 0;
-    *(s32*)(p + 0x29c) = 0;
-    *(s32*)(p + 0x2a0) = 0;
-    *(s32*)(p + 0x2a4) = 0;
-    *(s32*)(p + 0x2a8) = 0;
-    *(s32*)(p + 0x2ac) = 0;
-    *(s32*)(p + 0x2b0) = 0;
-    *(s32*)(p + 0x2b4) = 0;
-    *(s32*)(p + 0x2b8) = 0;
-    *(s32*)(p + 0x2bc) = 0;
-    *(s32*)(p + 0x2c0) = 0;
-    *(s32*)(p + 0x2c4) = 0;
-    *(s32*)(p + 0x2c8) = 0;
-    *(s32*)(p + 0x2cc) = 0;
-    *(s32*)(p + 0x2d0) = 0;
-    *(s32*)(p + 0x2d4) = 0;
-    *(s32*)(p + 0x2d8) = 0;
-    *(s32*)(p + 0x2dc) = 0;
-    *(s32*)(p + 0x2e0) = 0;
-    *(s32*)(p + 0x2e4) = 0;
-    *(s32*)(p + 0x2e8) = 0;
-    *(s32*)(p + 0x2ec) = 0;
+/* Initialize the warp and spawn its particles for mode and variant zero. */
+extern "C" void Tlwp_Init(char* actor) {
+    *(f32*)(actor + 0x60) = lbl_8053EA7C;
+    *(f32*)(actor + 0x64) = lbl_8053EA7C;
+    *(f32*)(actor + 0x68) = lbl_8053EA80;
+    *(f32*)(actor + 0x6c) = lbl_8053EA80;
+    *(f32*)(actor + 0x80) = lbl_8053EA84;
+    *(f32*)(actor + 0x84) = lbl_8053EA84;
+    *(f32*)(actor + 0x88) = lbl_8053EA3C;
+    *(f32*)(actor + 0x8c) = lbl_8053EA3C;
+    *(s32*)(actor + 0x240) = 0;
+    *(s32*)(actor + 0x244) = 0;
+    *(s32*)(actor + 0x248) = 0;
+    *(s32*)(actor + 0x234) = 0;
+    *(s32*)(actor + 0x238) = 0;
+    *(s32*)(actor + 0x23c) = 0;
+    *(s32*)(actor + 0x294) = 0;
+    *(s32*)(actor + 0x298) = 0;
+    *(s32*)(actor + 0x29c) = 0;
+    *(s32*)(actor + 0x2a0) = 0;
+    *(s32*)(actor + 0x2a4) = 0;
+    *(s32*)(actor + 0x2a8) = 0;
+    *(s32*)(actor + 0x2ac) = 0;
+    *(s32*)(actor + 0x2b0) = 0;
+    *(s32*)(actor + 0x2b4) = 0;
+    *(s32*)(actor + 0x2b8) = 0;
+    *(s32*)(actor + 0x2bc) = 0;
+    *(s32*)(actor + 0x2c0) = 0;
+    *(s32*)(actor + 0x2c4) = 0;
+    *(s32*)(actor + 0x2c8) = 0;
+    *(s32*)(actor + 0x2cc) = 0;
+    *(s32*)(actor + 0x2d0) = 0;
+    *(s32*)(actor + 0x2d4) = 0;
+    *(s32*)(actor + 0x2d8) = 0;
+    *(s32*)(actor + 0x2dc) = 0;
+    *(s32*)(actor + 0x2e0) = 0;
+    *(s32*)(actor + 0x2e4) = 0;
+    *(s32*)(actor + 0x2e8) = 0;
+    *(s32*)(actor + 0x2ec) = 0;
     lbl_8053ABF8 = 0;
-    *(f32*)(p + 0x25c) = lbl_8053EA10;
-    *(s32*)(p + 0x250) = (*(u32*)(p + 0x90) >> 4) & 0xf;
-    *(s32*)(p + 0x254) = *(u32*)(p + 0x90) & 0xf;
-    if (*(s32*)(p + 0x250) == 0 && *(s32*)(p + 0x254) == 0) {
-        char* cfg = GetAreaManager();
-        TlwpRect r = *(TlwpRect*)(cfg + 0xcc);
-        TlwpVec v;
-        TlwpVec* pos = (TlwpVec*)(p + 0xc);
-        f32 t;
+    *(f32*)(actor + 0x25c) = lbl_8053EA10;
+    *(s32*)(actor + 0x250) = (*(u32*)(actor + 0x90) >> 4) & 0xf;
+    *(s32*)(actor + 0x254) = *(u32*)(actor + 0x90) & 0xf;
+    if (*(s32*)(actor + 0x250) == 0 && *(s32*)(actor + 0x254) == 0) {
+        char* area = GetAreaManager();
+        TlwpRect bounds = *(TlwpRect*)(area + 0xcc);
+        TlwpVec effectPos;
+        TlwpVec* position = (TlwpVec*)(actor + 0xc);
+        f32 fraction;
         f32 z;
         f32 y;
         f32 x;
         f32 top;
-        x = pos->x;
-        v.x = x;
-        y = pos->y;
-        v.y = y;
-        z = pos->z;
-        t = lbl_8053EA88;
-        top = r.y0;
-        v.x = r.x0 + t * (r.x1 - r.x0);
-        v.y = top + t * (r.y1 - top);
-        v.z = z;
-        v.x = x;
-        v.y = y;
-        v.z = z;
-        v.x += lbl_8053EA8C;
-        v.y += lbl_8053EA90;
-        for (s32 i = 0; i < 20; i++) {
-            *(s32*)(p + i * 4 + 0x2a0) = SpawnParticleEffect(*(s32*)(p + 0x4), &v, lbl_804A37E0.ids[i], 0, 0, 0, 0, 1, lbl_8053EA10);
+        x = position->x;
+        effectPos.x = x;
+        y = position->y;
+        effectPos.y = y;
+        z = position->z;
+        fraction = lbl_8053EA88;
+        top = bounds.y0;
+        effectPos.x = bounds.x0 + fraction * (bounds.x1 - bounds.x0);
+        effectPos.y = top + fraction * (bounds.y1 - top);
+        effectPos.z = z;
+        effectPos.x = x;
+        effectPos.y = y;
+        effectPos.z = z;
+        effectPos.x += lbl_8053EA8C;
+        effectPos.y += lbl_8053EA90;
+        for (s32 i = 0; i < TLWP_EMITTER_COUNT; i++) {
+            *(s32*)(actor + i * 4 + 0x2a0) = SpawnParticleEffect(*(s32*)(actor + 0x4), &effectPos, gTlwpData.ids[i], 0, 0, 0, 0, 1, lbl_8053EA10);
         }
     }
-    *(s32*)(p + 0x24c) = 0;
-    *(TlwpVec*)(p + 0x264) = *(TlwpVec*)(p + 0xc);
-    *(TlwpVec*)(p + 0x270) = *(TlwpVec*)(p + 0xc);
-    *(TlwpVec*)(p + 0x27c) = *(TlwpVec*)(p + 0xc);
-    *(TlwpVec*)(p + 0x288) = *(TlwpVec*)(p + 0xc);
-    *(f32*)(p + 0x258) = lbl_8053EA18;
-    *(u16*)(p + 0x260) = 0;
-    if (*(s32*)(p + 0x250) == 0) {
+    *(s32*)(actor + 0x24c) = 0;
+    *(TlwpVec*)(actor + 0x264) = *(TlwpVec*)(actor + 0xc);
+    *(TlwpVec*)(actor + 0x270) = *(TlwpVec*)(actor + 0xc);
+    *(TlwpVec*)(actor + 0x27c) = *(TlwpVec*)(actor + 0xc);
+    *(TlwpVec*)(actor + 0x288) = *(TlwpVec*)(actor + 0xc);
+    *(f32*)(actor + 0x258) = lbl_8053EA18;
+    *(u16*)(actor + 0x260) = 0;
+    if (*(s32*)(actor + 0x250) == 0) {
         lbl_8053A118 = 3;
-        *(s32*)(p + 0x230) = 0;
+        *(s32*)(actor + 0x230) = 0;
     } else {
-        *(f32*)(p + 0x14) = lbl_8053EA58;
-        *(s32*)(p + 0x230) = 8;
+        *(f32*)(actor + 0x14) = lbl_8053EA58;
+        *(s32*)(actor + 0x230) = 8;
     }
 }
 
@@ -276,7 +277,7 @@ extern "C" void ApproachClamped(f32* v, f32 target, f32 a, f32 b);
 extern "C" u8 Player_IsEnabled(s32 id);
 extern "C" s32 GetPlayerRoom(s32 id);
 extern "C" TlwpVec* GetPlayerPosition(s32 id);
-extern "C" void fn_80230498(s32 player, TlwpVec* pos, s32 id, s32 a, s32 b, s32 c, s32 d);
+extern "C" void SetPlayerPoseAtPosition(s32 player, TlwpVec* pos, s32 id, s32 a, s32 b, s32 c, s32 d);
 extern "C" void Actor_PlaySound(void* target, u32 effectId, s32 flag);
 
 // Moves the warp actors into position, then carries the players in the same room through the transition.
@@ -332,7 +333,7 @@ extern "C" void fn_801B5228(char* warpActor) {
                     if (Player_IsEnabled(playerIndex)) {
                         actorRoom = *(s32*)(warpActor + 0x4);
                         if (actorRoom == GetPlayerRoom(playerIndex)) {
-                            fn_80230498(playerIndex, (TlwpVec*)(arrivalCursor + 0x264), 0x3e, 0xff, -0x80, -0x80, 1);
+                            SetPlayerPoseAtPosition(playerIndex, (TlwpVec*)(arrivalCursor + 0x264), 0x3e, 0xff, -0x80, -0x80, 1);
                         }
                     }
                 }
@@ -355,7 +356,7 @@ extern "C" void fn_801B5228(char* warpActor) {
                         actorRoom = *(s32*)(warpActor + 0x4);
                         if (actorRoom == GetPlayerRoom(playerIndex)) {
                             ApproachClamped((f32*)(exitCursor + 0x26c), warpZ, lbl_8053EA28, *(f32*)(warpActor + 0x25c));
-                            fn_80230498(playerIndex, (TlwpVec*)(exitCursor + 0x264), 0xb0, 0xff, -0x80, -0x80, 1);
+                            SetPlayerPoseAtPosition(playerIndex, (TlwpVec*)(exitCursor + 0x264), 0xb0, 0xff, -0x80, -0x80, 1);
                         }
                     }
                 }
@@ -376,12 +377,12 @@ extern "C" void fn_801B5228(char* warpActor) {
 
 
 extern "C" {
-extern char* lbl_8053AAF8;
-extern void* lbl_8053AD30;
+extern char* gGameContext;
+extern void* gPadState;
 extern u8 lbl_80529DEC[];
 void* Pad_IsTriggered(void*, s32, s32);
 void Actor_FindNearestPlayer(void*, s32, void*, void*, void*, void*, s32, s32);
-void fn_8022FEB8(void*, s32, s32, s32, s32);
+void Players_OfferInteractionInArea(void*, s32, s32, s32, s32);
 s32 Talk_GetRequestingPlayer(s32);
 u8 fn_802300EC(s32);
 u8 fn_8038AD24(s32, s32, s32, s32, JGeometry::TVec3f, s32);
@@ -394,7 +395,7 @@ s32 Game_CountActivePlayers(void*);
 void* GetActorPool();
 s32 fn_801F68E0(void*);
 s32 GetPlayerLinkTargetIndex(s32);
-void fn_8022CA6C(s32, s32, s32);
+void SetPlayerFormation(s32, s32, s32);
 u8 fn_80236B50(s32);
 void fn_8023764C(s32, s32);
 s32 ClassifyBamAngleToQuadrant(u16);
@@ -414,7 +415,7 @@ static inline u16 tlwpAngle(f32 dx, f32 dy) {
 }
 
 static inline u8 tlwpReady() {
-    if ((u8)lbl_8053AAF8[0x7e] != 0) return 1;
+    if ((u8)gGameContext[0x7e] != 0) return 1;
     return 0;
 }
 // Moves a player towards the target; true once it has arrived.
@@ -442,6 +443,8 @@ extern "C" void fn_801B56A0(char* p) {
     s32 collisionFlags;
     s32 extra;
     f32 collisionFloat;
+    s32 i;
+    s32 count;
     bool ready;
     TlwpSave* save = (TlwpSave*)((u8*)&gSaveSlots + gSaveSlots.cur * 0xc8);
     box.i.x = *(f32*)(p + 0x60);
@@ -452,12 +455,12 @@ extern "C" void fn_801B56A0(char* p) {
     box.addPos(*(JGeometry::TVec2f*)(p + 0xc));
     u8 mask = 1 << *(s32*)(p + 0x254);
     if (!(mask & save->mask)) return;
-    if ((u8)lbl_8053AAF8[0x7e] == 0) {
+    if ((u8)gGameContext[0x7e] == 0) {
         ready = false;
         return;
     }
     if (*(s32*)(p + 0x230) == 5 || *(s32*)(p + 0x230) == 6 || *(s32*)(p + 0x230) == 7) {
-        if (Pad_IsTriggered(lbl_8053AD30, 0x1000, -1)) {
+        if (Pad_IsTriggered(gPadState, 0x1000, -1)) {
             lbl_8053A118 = 0x309;
             *(s32*)(p + 0x230) = 7;
         }
@@ -469,7 +472,7 @@ extern "C" void fn_801B56A0(char* p) {
         *(s32*)(p + 0x298) = SpawnParticleEffect(*(s32*)(p + 4), (TlwpVec*)(p + 0xc), 0x48c, 0, 0, 0, 0, 1, lbl_8053EA10);
         *(s32*)(p + 0x230) = 1;
     case 1:
-        fn_8022FEB8(&box, *(s32*)(p + 4), *(s32*)(p + 0x198), 0, 0);
+        Players_OfferInteractionInArea(&box, *(s32*)(p + 4), *(s32*)(p + 0x198), 0, 0);
         *(s32*)(p + 0x244) = Talk_GetRequestingPlayer(*(s32*)(p + 0x198));
         if (*(s32*)(p + 0x244) < 0) break;
         if (!fn_802300EC(*(s32*)(p + 0x244))) break;
@@ -492,14 +495,14 @@ extern "C" void fn_801B56A0(char* p) {
         }
         break;
     case 3: {
-        s32 i = 0;
-        s32 count = 0;
-        for (; i < Game_CountActivePlayers(lbl_8053AAF8); i++) {
+        i = 0;
+        count = 0;
+        for (; i < Game_CountActivePlayers(gGameContext); i++) {
             f32 dx = GetPlayerPosition(i)->x - *(f32*)(p + 0xc);
             f32 dy = GetPlayerPosition(i)->y - *(f32*)(p + 0x10);
             if (std::sqrtf(dx * dx + dy * dy) > lbl_8053EA68) count++;
         }
-        if (count >= Game_CountActivePlayers(lbl_8053AAF8)) *(s32*)(p + 0x230) = 1;
+        if (count >= Game_CountActivePlayers(gGameContext)) *(s32*)(p + 0x230) = 1;
         break;
     }
     case 4: {
@@ -515,7 +518,7 @@ extern "C" void fn_801B56A0(char* p) {
                 if (room == GetPlayerRoom(i)) {
                     *(TlwpVec*)(q + 0x264) = *GetPlayerPosition(i);
                     *(f32*)(q + 0x26c) = lbl_8053EA18;
-                    if (GetPlayerLinkTargetIndex(i) < 0) fn_8022CA6C(i, 5, 0);
+                    if (GetPlayerLinkTargetIndex(i) < 0) SetPlayerFormation(i, 5, 0);
                     if (fn_80236B50(i)) fn_8023764C(i, 1);
                 }
             }
@@ -524,32 +527,37 @@ extern "C" void fn_801B56A0(char* p) {
         *(s32*)(p + 0x230) = 5;
     }
     case 5: {
-        char* q;
-        s32 i;
-        s32 count;
-        i = 0;
-        count = i;
-        target = *(TlwpVec*)(p + 0xc);
-        for (q = p; i < 4; i++, q += 0xc) {
-            if (Player_IsEnabled(i)) {
-                if (i != 0) target.y -= lbl_8053EA6C;
-                ApproachClamped((f32*)(q + 0x264), target.x, lbl_8053EA28, lbl_8053EA10);
-                ApproachClamped((f32*)(q + 0x268), target.y, lbl_8053EA28, lbl_8053EA10);
-                f32 dx = *(f32*)(q + 0x264) - target.x;
-                f32 dy = *(f32*)(q + 0x268) - target.y;
-                if (std::sqrtf(dx * dx + dy * dy) < lbl_8053EA10) {
-                    count++;
-                    fn_80230498(i, (TlwpVec*)(q + 0x264), 0x3f, 0xff, -0x80, -0x80, 1);
-                } else {
-                    u16 angle = tlwpAngle(dx, dy);
-                    fn_80230BF4(i, ClassifyBamAngleToQuadrant(angle));
-                    fn_802303FC(i, q + 0x264, 0xff);
+        f32 dx, dy;
+        struct MovePlayers {
+            static void run(char* p, s32& i, s32& count, TlwpVec& target, f32& dx, f32& dy) {
+                char* q;
+
+                target = *(TlwpVec*)(p + 0xc);
+                i = 0;
+                count = i;
+                for (q = p; i < 4; i++, q += 0xc) {
+                    if (Player_IsEnabled(i)) {
+                        if (i != 0) target.y -= lbl_8053EA6C;
+                        ApproachClamped((f32*)(q + 0x264), target.x, lbl_8053EA28, lbl_8053EA10);
+                        ApproachClamped((f32*)(q + 0x268), target.y, lbl_8053EA28, lbl_8053EA10);
+                        dx = *(f32*)(q + 0x264) - target.x;
+                        dy = *(f32*)(q + 0x268) - target.y;
+                        if (std::sqrtf(dx * dx + dy * dy) < lbl_8053EA10) {
+                            count++;
+                            SetPlayerPoseAtPosition(i, (TlwpVec*)(q + 0x264), 0x3f, 0xff, -0x80, -0x80, 1);
+                        } else {
+                            u16 angle = tlwpAngle(dx, dy);
+                            fn_80230BF4(i, ClassifyBamAngleToQuadrant(angle));
+                            fn_802303FC(i, q + 0x264, 0xff);
+                        }
+                    } else {
+                        count++;
+                    }
                 }
-            } else {
-                count++;
+                if (count >= 4) *(s32*)(p + 0x230) = 6;
             }
-        }
-        if (count >= 4) *(s32*)(p + 0x230) = 6;
+        };
+        MovePlayers::run(p, i, count, target, dx, dy);
         break;
     }
     case 6: {
@@ -566,17 +574,22 @@ extern "C" void fn_801B56A0(char* p) {
                     if (i != 0) target.y -= lbl_8053EA6C;
                     ApproachClamped((f32*)(q + 0x264), target.x, lbl_8053EA28, lbl_8053EA10);
                     ApproachClamped((f32*)(q + 0x268), target.y, lbl_8053EA28, lbl_8053EA10);
-                    f32 ex = *(f32*)(q + 0x264) - target.x;
-                    f32 ey = *(f32*)(q + 0x268) - target.y;
-                    f32 dx = fabs(ex);
-                    f32 dy = fabs(ey);
-                    if (std::sqrtf(dx * dx + dy * dy) < lbl_8053EA60) {
+                    const TlwpVec& current = *(TlwpVec*)(q + 0x264);
+                    struct Distance {
+                        static f32 calc(f32 tx, f32 cx, f32 ty, f32 cy) {
+                            f32 dx = cx - tx;
+                            f32 dy = cy - ty;
+                            dx = fabs(dx); dy = fabs(dy);
+                            return std::sqrtf(dx * dx + dy * dy);
+                        }
+                    };
+                    if (Distance::calc(target.x, current.x, target.y, current.y) < lbl_8053EA60) {
                         arrived = true;
                     }
                     if (*(s32*)(p + 0x240) == 0) {
-                        fn_80230498(i, (TlwpVec*)(q + 0x264), 0x3c, 0xff, -0x80, -0x80, 1);
+                        SetPlayerPoseAtPosition(i, (TlwpVec*)(q + 0x264), 0x3c, 0xff, -0x80, -0x80, 1);
                     } else {
-                        fn_80230498(i, (TlwpVec*)(q + 0x264), 0x3e, 0xff, -0x80, -0x80, 1);
+                        SetPlayerPoseAtPosition(i, (TlwpVec*)(q + 0x264), 0x3e, 0xff, -0x80, -0x80, 1);
                     }
                 }
             }
@@ -585,7 +598,7 @@ extern "C" void fn_801B56A0(char* p) {
         ++*(s32*)(p + 0x240);
         if (*(s32*)(p + 0x240) > 1) {
             f32 offset = lbl_8053EA74;
-            for (s32 i = 0; i < 3; i++) {
+            for (i = 0; i < 3; i++) {
                 target = *(TlwpVec*)(p + 0xc);
                 target.x += offset;
                 offset += lbl_8053EA78;
@@ -598,7 +611,7 @@ extern "C" void fn_801B56A0(char* p) {
     case 7:
         if (lbl_8053A118 == 0x309) {
             s32 index = *(s32*)(p + 0x254);
-            fn_801365E8(lbl_8053AAF8, sTlwpWarpStages[index], sTlwpWarpKinds[index], 0);
+            fn_801365E8(gGameContext, sTlwpWarpStages[index], sTlwpWarpKinds[index], 0);
         }
         break;
     }

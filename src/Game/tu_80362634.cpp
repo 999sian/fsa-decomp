@@ -1,35 +1,6 @@
 
 
 #include "types.h"
-extern "C" char memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr[];
-extern "C" char __init__memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr;
-extern "C" void __dt__50JASMemPool_MultiThreaded_Q28JASTrack11TChannelMgrFv(void*);
-extern "C" char memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack[];
-extern "C" char __init__memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack;
-extern "C" void __dt__35JASMemPool_MultiThreaded_8JASTrackFv(void*);
-extern "C" char memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel[];
-extern "C" char __init__memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel;
-extern "C" void __dt__38JASMemPool_MultiThreaded_10JASChannelFv(void*);
-extern "C" char memPool___37JASPoolAllocObject_15JASPoolObj3_FSA[];
-extern "C" char __init__memPool___37JASPoolAllocObject_15JASPoolObj3_FSA;
-extern "C" void __dt__29JASMemPool_15JASPoolObj3_FSAFv(void*);
-extern "C" char memPool___37JASPoolAllocObject_15JASPoolObj4_FSA[];
-extern "C" char __init__memPool___37JASPoolAllocObject_15JASPoolObj4_FSA;
-extern "C" void __dt__29JASMemPool_15JASPoolObj4_FSAFv(void*);
-extern "C" char memPool___30JASPoolAllocObject_9JAIStream[];
-extern "C" char __init__memPool___30JASPoolAllocObject_9JAIStream;
-extern "C" void __dt__22JASMemPool_9JAIStreamFv(void*);
-extern "C" char memPool___35JASPoolAllocObject_13JAISoundChild[];
-extern "C" char __init__memPool___35JASPoolAllocObject_13JAISoundChild;
-extern "C" void __dt__27JASMemPool_13JAISoundChildFv(void*);
-extern "C" char memPool___27JASPoolAllocObject_6JAISeq[];
-extern "C" char __init__memPool___27JASPoolAllocObject_6JAISeq;
-extern "C" void __dt__19JASMemPool_6JAISeqFv(void*);
-extern "C" char memPool___26JASPoolAllocObject_5JAISe[];
-extern "C" char __init__memPool___26JASPoolAllocObject_5JAISe;
-extern "C" void __dt__18JASMemPool_5JAISeFv(void*);
-extern "C" void __ct__17JASGenericMemPoolFv(void*);
-extern "C" void __register_global_object(void*, void*, void*);
 extern "C" u32 lbl_804ADB60[];
 
 
@@ -128,10 +99,6 @@ static const s8 lbl_80474A30[0x1c] = {
 static const f32 lbl_80474A4C[4] = {0.9f, 1.0f, 0.8f, 0.7f};
 extern "C" const s32 lbl_80474BC4[];
 #include "JSystem/JGeometry/Vec.h"
-extern "C" s8 lbl_8053AD50;
-extern "C" s8 lbl_8053AD51;
-extern "C" JGeometry::TVec3<f32> lbl_8050C0B8[3];
-extern "C" JGeometry::TVec3<f32> lbl_8050C0DC[3];
 extern "C" const s32 lbl_80474A5C[];
 #include "JSystem/JMath/JMath.h"
 #include "Game/ItemBase.h"
@@ -160,7 +127,7 @@ extern "C" const f32 lbl_80542B10;
 
 extern "C" void* GetParticleSystem(void);
 extern "C" void* GetActorPool(void);
-extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
+extern "C" u8 Actor_ResolveTerrainCollision(void* this_, s32 a, s32 b);
 extern "C" const s32 lbl_80474B58[];
 extern "C" const s32 lbl_80474B68[];
 extern "C" f32 lbl_80542B28;
@@ -169,9 +136,9 @@ extern "C" f32 lbl_80542B58;
 extern "C" f32 lbl_80542BBC;
 extern "C" f32 lbl_80542BC0;
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
-extern "C" void* fn_804032E8(u32 type, const char* name);
+extern "C" void* Archive10_GetResource(u32 type, const char* name);
 extern "C" void fn_802F745C(void* mgr, void* pos, void* tex, void* prm);
-extern "C" void* lbl_8053AB10;
+extern "C" void* gGraphicsMgr;
 extern "C" const char lbl_80474C10[];
 extern "C" const s32 lbl_80474B88[];
 extern "C" const s32 lbl_80474BA0[];
@@ -185,10 +152,10 @@ extern "C" f32 lbl_80542B70;
 extern "C" void* SpawnParticleEffect(u32 id, void* pos, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119958(void);
-extern "C" s32 fn_8030AAF4(s32);
-extern "C" u32 fn_80309D6C(void*, s32, u32);
-extern void* lbl_8053AD30;
-extern void* lbl_8053AAF8;
+extern "C" s32 PlayerIndexToPadChannel(s32);
+extern "C" u32 Pad_GetTriggeredButtons(void*, s32, u32);
+extern void* gPadState;
+extern void* gGameContext;
 extern "C" void fn_8013670C(void*, s32);
 extern "C" const u16 lbl_80542AF0[4];
 extern "C" f32 lbl_80542AF8;
@@ -224,7 +191,7 @@ static inline void fn_80362C44_endRoomEmitters(EtcEmitters* self, void* pos) {
 
 static u32 fn_80362C44_findPlayer() {
     for (s32 i = 0; i < 4; i++) {
-        u32 found = fn_80309D6C(lbl_8053AD30, fn_8030AAF4(i), 0x100);
+        u32 found = Pad_GetTriggeredButtons(gPadState, PlayerIndexToPadChannel(i), 0x100);
         if (found != 0) {
             return found;
         }
@@ -232,10 +199,126 @@ static u32 fn_80362C44_findPlayer() {
     return 0;
 }
 
-struct Unk80365AB8;
+struct Unk80365AB8 {
+    void fn_803653EC();
+    void fn_80365274();
+    void fn_80365220();
+    void fn_8036509C();
+    void fn_80364F60();
+    void fn_80364D0C();
+    void Etc_UpdatePathAnimation();
+    void fn_80364900();
+    void fn_803645B4();
+    void Etc_SpawnFallingRupee();
+    void fn_80363FFC_walkAroundCircle();
+    void fn_80363F7C();
+    void fn_80363880();
+    void fn_80363664();
+    void Etc_WanderAroundHome();
+    void fn_8036335C();
+    void fn_80362C44();
+    void fn_80364F00();
+    void fn_80362B74();
+    void Etc_DrawSprite();
+    void fn_80362B14();
+    void fn_803628D4();
+};
 typedef void (Unk80365AB8::*Unk80365AB8Func)();
-extern Unk80365AB8Func lbl_804ADDE8[];
-extern Unk80365AB8Func lbl_804ADC38[];
+
+// Update handlers, indexed by the kind at +0x234.
+Unk80365AB8Func lbl_804ADC38[18] = {
+    &Unk80365AB8::fn_803653EC,
+    &Unk80365AB8::fn_80365274,
+    &Unk80365AB8::fn_80365220,
+    &Unk80365AB8::fn_8036509C,
+    &Unk80365AB8::fn_80364F60,
+    &Unk80365AB8::fn_80364D0C,
+    &Unk80365AB8::Etc_UpdatePathAnimation,
+    &Unk80365AB8::fn_80364900,
+    &Unk80365AB8::fn_803645B4,
+    &Unk80365AB8::Etc_SpawnFallingRupee,
+    &Unk80365AB8::fn_80363FFC_walkAroundCircle,
+    &Unk80365AB8::fn_80363F7C,
+    &Unk80365AB8::fn_80363880,
+    &Unk80365AB8::fn_80363664,
+    &Unk80365AB8::Etc_WanderAroundHome,
+    &Unk80365AB8::fn_8036335C,
+    &Unk80365AB8::fn_80362C44,
+    &Unk80365AB8::fn_80364F00,
+};
+
+// Draw handlers, indexed by the same kind.
+Unk80365AB8Func lbl_804ADDE8[18] = {
+    &Unk80365AB8::fn_80362B74,
+    &Unk80365AB8::Etc_DrawSprite,
+    &Unk80365AB8::fn_80362B14,
+    &Unk80365AB8::Etc_DrawSprite,
+    &Unk80365AB8::Etc_DrawSprite,
+    &Unk80365AB8::Etc_DrawSprite,
+    &Unk80365AB8::Etc_DrawSprite,
+    &Unk80365AB8::fn_803628D4,
+    &Unk80365AB8::Etc_DrawSprite,
+    &Unk80365AB8::Etc_DrawSprite,
+    &Unk80365AB8::Etc_DrawSprite,
+    &Unk80365AB8::Etc_DrawSprite,
+    &Unk80365AB8::Etc_DrawSprite,
+    &Unk80365AB8::Etc_DrawSprite,
+    &Unk80365AB8::Etc_DrawSprite,
+    &Unk80365AB8::Etc_DrawSprite,
+    &Unk80365AB8::Etc_DrawSprite,
+    &Unk80365AB8::Etc_DrawSprite,
+};
+
+extern "C" const s8 lbl_80542A80[];
+extern "C" const s8 lbl_80542A84[];
+extern "C" const s8 lbl_80542A88[];
+extern "C" const s8 lbl_80542A90[];
+extern "C" const s8 lbl_80542A94[];
+extern "C" const s8 lbl_80542A9C[];
+extern "C" const s8 lbl_80542AA0[];
+extern "C" const s8 lbl_80542AA8[];
+extern "C" const s8 lbl_80542AAC[];
+extern "C" const s8 lbl_80542AB0[];
+extern "C" const s8 lbl_80542AB4[];
+extern "C" const s8 lbl_80542ABC[];
+extern "C" const s8 lbl_80542AC0[];
+extern "C" const s8 lbl_80542AC4[];
+extern "C" const s8 lbl_80542ACC[];
+extern "C" u8 lbl_80542AC8[4];
+
+// Bounce heights of kind 6, by variant.
+static const f32* sBounceTables[4] = {
+    lbl_804744F8, lbl_8047450C, lbl_80474520, lbl_80474534,
+};
+
+// Frame durations and frame numbers of the looping animations.
+static const s8* sAnimDurations[14] = {
+    lbl_80542A80, lbl_80542A84, lbl_80474810, lbl_80542A88, lbl_80542A90, lbl_80542A94, lbl_80542A9C,
+    lbl_80542AA0, lbl_80542AA8, lbl_8047481C, lbl_80542AAC, lbl_80542AB0, lbl_80542AB4, lbl_80542ABC,
+};
+static const s8* sAnimFrames[8] = {
+    lbl_80542AC0, lbl_80542AC4, lbl_80474834, (const s8*)lbl_80542AC8, lbl_80474840, lbl_80542ACC,
+};
+
+// Velocities by the direction at +0x23c.
+static JGeometry::TVec3<f32> sWalkVelocities[4] = {
+    JGeometry::TVec3<f32>(0.0f, 1.3f, 0.0f),
+    JGeometry::TVec3<f32>(0.0f, -1.3f, 0.0f),
+    JGeometry::TVec3<f32>(-1.3f, 0.0f, 0.0f),
+    JGeometry::TVec3<f32>(1.3f, 0.0f, 0.0f),
+};
+static JGeometry::TVec3<f32> sSlowVelocities[4] = {
+    JGeometry::TVec3<f32>(0.0f, 0.3f, 0.0f),
+    JGeometry::TVec3<f32>(0.0f, -0.3f, 0.0f),
+    JGeometry::TVec3<f32>(-0.3f, 0.0f, 0.0f),
+    JGeometry::TVec3<f32>(0.3f, 0.0f, 0.0f),
+};
+static JGeometry::TVec3<f32> sUnitVelocities[4] = {
+    JGeometry::TVec3<f32>(0.0f, 1.0f, 0.0f),
+    JGeometry::TVec3<f32>(0.0f, -1.0f, 0.0f),
+    JGeometry::TVec3<f32>(-1.0f, 0.0f, 0.0f),
+    JGeometry::TVec3<f32>(1.0f, 0.0f, 0.0f),
+};
 extern "C" f32 lbl_80542BD4;
 extern "C" f32 lbl_80542B0C;
 extern "C" f32 lbl_80542BC4;
@@ -262,17 +345,27 @@ extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5,
 
 
 
+static bool fn_80364340_isBadPos(Vec* p, Vec& v1);
+
+static inline bool fn_80365B5C_isBadPos(Vec* p) {
+    Vec check;
+    return fn_80364340_isBadPos(p, check);
+}
+
 static bool fn_80364340_isBadPos(Vec* p, Vec& v1) {
-    if (p->x < lbl_80542B20 || p->x > lbl_80542B24) {
+    f32 y;
+    f32 x = p->x;
+    if (x < lbl_80542B20 || x > lbl_80542B24) {
         return true;
     }
-    if (p->y < lbl_80542B28 || p->y > lbl_80542B2C) {
+    y = p->y;
+    if (y < lbl_80542B28 || y > lbl_80542B2C) {
         return true;
     }
-    if (p->x + p->y < lbl_80542B30) {
+    if (x + y < lbl_80542B30) {
         return true;
     }
-    if (p->x > lbl_80542B34 && p->y < lbl_80542B38) {
+    if (x > lbl_80542B34 && y < lbl_80542B38) {
         return true;
     }
     v1.x = lbl_80542B3C;
@@ -350,95 +443,59 @@ extern "C" void fn_80362634(char* self) {
 }
 
 #pragma opt_propagation off
-extern "C" void fn_80362680(char* self) {
-    const char* names = (const char*)lbl_80474320;
-    struct {
-        u8 unk_0x0[16];
-        s32 unk_0x10;
-        s32 unk_0x14;
-        void* unk_0x18;
-        u8 unk_0x1c;
-        u8 unk_0x1d;
-        u8 unk_0x1e;
-        u8 unk_0x1f;
-        u8 unk_0x20;
-        u8 unk_0x21[5];
-        u8 unk_0x26;
-        s32 unk_0x28;
-        u8 unk_0x2c;
-        u8 unk_0x2d[2];
-        s32 unk_0x30;
-        s32 unk_0x34;
-        s32 unk_0x38;
-    } p;
-    f32 vecs[12];
-    s32 i;
+// Default draw handler for EETC (ending/credits NPC) actors. Configures sprite
+// layering, Z-compare, translucency, and optional horizontal flip, then draws
+// the current frame from the actor's selected enemy SOB sprite bank.
+extern "C" void Etc_DrawSprite(char* self) {
+    enum {
+        OFF_KIND = 0x234,
+        OFF_SUBTYPE = 0x238,
+        OFF_SPRITE_BANK = 0x258,
+        OFF_ANIM_FRAME = 0x264,
+        OFF_BASE_FRAME = 0x26c,
+        OFF_FLIP_X = 0x278,
+        RODATA_ENEMY_GC_SOB = 0x8b4,    // "enemy_gc_sob.bin"
+        RODATA_ENEMY_BOTH_SOB = 0x8c8,  // "enemy_both_sob.bin"
+        RODATA_ENEMY_BOTH2_SOB = 0x8dc, // "enemy_both2_sob.bin"
+        SHADOW_SPRITE = 7,
+        TRANSLUCENT_ALPHA = 0x66
+    };
+    const char* rodataBase = (const char*)lbl_80474320;
+    DrawRec drawRec;
+    f32 flipMtx[12];
 
-    p.unk_0x10 = -1;
-    p.unk_0x14 = -1;
-    for (i = 0; (u8)i < 0x10; i += 8) {
-        p.unk_0x0[(u8)i] = (u8)i;
-        p.unk_0x0[(u8)(i + 1)] = (u8)(i + 1);
-        p.unk_0x0[(u8)(i + 2)] = (u8)(i + 2);
-        p.unk_0x0[(u8)(i + 3)] = (u8)(i + 3);
-        p.unk_0x0[(u8)(i + 4)] = (u8)(i + 4);
-        p.unk_0x0[(u8)(i + 5)] = (u8)(i + 5);
-        p.unk_0x0[(u8)(i + 6)] = (u8)(i + 6);
-        p.unk_0x0[(u8)(i + 7)] = (u8)(i + 7);
-    }
-    p.unk_0x10 = -1;
-    p.unk_0x14 = 0;
-    p.unk_0x18 = NULL;
-    p.unk_0x1c = 0;
-    p.unk_0x1d = 0;
-    p.unk_0x1e = 0;
-    p.unk_0x1f = 1;
-    p.unk_0x20 = 1;
-    p.unk_0x21[0] = 0;
-    p.unk_0x21[1] = 0;
-    p.unk_0x21[2] = 0;
-    p.unk_0x21[3] = 0;
-    p.unk_0x21[4] = 0;
-    p.unk_0x26 = 1;
-    p.unk_0x28 = 3;
-    p.unk_0x2c = 1;
-    p.unk_0x2d[0] = 0;
-    p.unk_0x2d[1] = 0;
-    p.unk_0x30 = -1;
-    p.unk_0x34 = 0;
-    p.unk_0x38 = 2;
-    p.unk_0x1f = 0;
+    drawRec.b1f = 0;
 
-    if (*(s32*)(self + 0x234) == 0x10 || *(s32*)(self + 0x234) == 8) {
-        p.unk_0x1d = 1;
+    if (*(s32*)(self + OFF_KIND) == 0x10 || *(s32*)(self + OFF_KIND) == 8) {
+        drawRec.mSubLayer = 1;
     }
-    if (*(s32*)(self + 0x234) == 4) {
-        if (*(s32*)(self + 0x238) == 0x1d || *(s32*)(self + 0x238) == 0x1e) {
-            p.unk_0x26 = 0;
+    if (*(s32*)(self + OFF_KIND) == 4) {
+        if (*(s32*)(self + OFF_SUBTYPE) == 0x1d || *(s32*)(self + OFF_SUBTYPE) == 0x1e) {
+            drawRec.b26 = 0;
         }
-        if (*(s32*)(self + 0x238) >= 0x26 && *(s32*)(self + 0x238) <= 0x29) {
-            *((u8*)&p.unk_0x10 + 3) = 0x66;
+        if (*(s32*)(self + OFF_SUBTYPE) >= 0x26 && *(s32*)(self + OFF_SUBTYPE) <= 0x29) {
+            *((u8*)&drawRec.w10 + 3) = TRANSLUCENT_ALPHA;
         }
     }
-    if (*(u8*)(self + 0x278) == 1) {
-        f32 b;
-        f32 c;
-        f32 a;
-        a = lbl_80542B0C;
-        b = lbl_80542B10;
-        c = lbl_80542B5C;
-        vecs[3] = a; vecs[7] = a; vecs[11] = a;
-        vecs[0] = c; vecs[1] = a; vecs[2] = a;
-        vecs[4] = a; vecs[5] = b; vecs[6] = a;
-        vecs[8] = a; vecs[9] = a; vecs[10] = b;
-        p.unk_0x18 = vecs;
+    if (*(u8*)(self + OFF_FLIP_X) == 1) {
+        f32 one;
+        f32 negOne;
+        f32 zero;
+        zero = lbl_80542B0C;
+        one = lbl_80542B10;
+        negOne = lbl_80542B5C;
+        flipMtx[3] = zero;  flipMtx[7] = zero;  flipMtx[11] = zero;
+        flipMtx[0] = negOne; flipMtx[1] = zero;  flipMtx[2] = zero;
+        flipMtx[4] = zero;  flipMtx[5] = one;   flipMtx[6] = zero;
+        flipMtx[8] = zero;  flipMtx[9] = zero;  flipMtx[10] = one;
+        drawRec.mMatrix = flipMtx;
     }
-    if (*(s32*)(self + 0x258) == 0) {
-        Actor_DrawSprite(self, names + 0x8b4, *(s32*)(self + 0x26c) + *(s32*)(self + 0x264), (s32)&p, 7, lbl_80542B10, lbl_80542B10);
-    } else if (*(s32*)(self + 0x258) == 1) {
-        Actor_DrawSprite(self, names + 0x8c8, *(s32*)(self + 0x26c) + *(s32*)(self + 0x264), (s32)&p, 7, lbl_80542B10, lbl_80542B10);
-    } else if (*(s32*)(self + 0x258) == 2) {
-        Actor_DrawSprite(self, names + 0x8dc, *(s32*)(self + 0x26c) + *(s32*)(self + 0x264), (s32)&p, 7, lbl_80542B10, lbl_80542B10);
+    if (*(s32*)(self + OFF_SPRITE_BANK) == 0) {
+        Actor_DrawSprite(self, rodataBase + RODATA_ENEMY_GC_SOB, *(s32*)(self + OFF_BASE_FRAME) + *(s32*)(self + OFF_ANIM_FRAME), (s32)&drawRec, SHADOW_SPRITE, lbl_80542B10, lbl_80542B10);
+    } else if (*(s32*)(self + OFF_SPRITE_BANK) == 1) {
+        Actor_DrawSprite(self, rodataBase + RODATA_ENEMY_BOTH_SOB, *(s32*)(self + OFF_BASE_FRAME) + *(s32*)(self + OFF_ANIM_FRAME), (s32)&drawRec, SHADOW_SPRITE, lbl_80542B10, lbl_80542B10);
+    } else if (*(s32*)(self + OFF_SPRITE_BANK) == 2) {
+        Actor_DrawSprite(self, rodataBase + RODATA_ENEMY_BOTH2_SOB, *(s32*)(self + OFF_BASE_FRAME) + *(s32*)(self + OFF_ANIM_FRAME), (s32)&drawRec, SHADOW_SPRITE, lbl_80542B10, lbl_80542B10);
     }
 }
 #pragma opt_propagation reset
@@ -475,9 +532,9 @@ extern "C" void fn_803628D4(char* self) {
 }
 #pragma opt_propagation reset
 extern "C" void fn_80362B14(char* self) {
-    void* tex = fn_804032E8(0x54494d47, lbl_80474C10);
+    void* tex = Archive10_GetResource(0x54494d47, lbl_80474C10);
     if (*(s32*)(self + 4) < 8) {
-        fn_802F745C(*(void**)((char*)lbl_8053AB10 + 0x20), self + 0xc, tex, NULL);
+        fn_802F745C(*(void**)((char*)gGraphicsMgr + 0x20), self + 0xc, tex, NULL);
     }
 }
 
@@ -576,7 +633,7 @@ extern "C" void fn_80362C44(char* self) {
         if (*(f32*)(self + 0x2f8) >= 80.0f) {
             JGeometry::TVec3<f32> v;
             *(s32*)(self + 0x248) = 0x12c;
-            *(f32*)(self + 0x250) = *(u8*)(*(char**)((char*)lbl_8053AB10 + 0x2c) + 0xc);
+            *(f32*)(self + 0x250) = *(u8*)(*(char**)((char*)gGraphicsMgr + 0x2c) + 0xc);
             *(f32*)(self + 0x254) = *(f32*)(self + 0x250) / *(s32*)(self + 0x248);
             v.set(512.0f * (s32)(*(f32*)(self + 0xc) / 512.0f) + 256.0f,
                   384.0f * (s32)(*(f32*)(self + 0x10) / 384.0f) + 192.0f, 0.0f);
@@ -603,11 +660,11 @@ extern "C" void fn_80362C44(char* self) {
                 *(f32*)(self + 0x254) = 0.0f;
             }
         }
-        *(u8*)(*(char**)((char*)lbl_8053AB10 + 0x2c) + 0xc) = (s32)*(f32*)(self + 0x250);
+        *(u8*)(*(char**)((char*)gGraphicsMgr + 0x2c) + 0xc) = (s32)*(f32*)(self + 0x250);
         if (*(s32*)(self + 0x248) == 0) {
             getInstance__10ScreenFadeFv();
             fn_80119958();
-            *(u8*)(*(char**)((char*)lbl_8053AB10 + 0x2c) + 0xc) = 0;
+            *(u8*)(*(char**)((char*)gGraphicsMgr + 0x2c) + 0xc) = 0;
             (*(s32*)(self + 0x238))++;
             *(s32*)(self + 0x244) = 0;
             *(s32*)(self + 0x248) = 0x1f4;
@@ -615,7 +672,7 @@ extern "C" void fn_80362C44(char* self) {
         break;
     case 6:
         (*(s32*)(self + 0x244))++;
-        *(u8*)(*(char**)((char*)lbl_8053AB10 + 0x2c) + 0xc) = 0;
+        *(u8*)(*(char**)((char*)gGraphicsMgr + 0x2c) + 0xc) = 0;
         if (*(s32*)(self + 0x248) == 0) {
             handled = TRUE;
             if (fn_80362C44_findPlayer() != 0) {
@@ -624,15 +681,15 @@ extern "C" void fn_80362C44(char* self) {
         }
         break;
     case 7:
-        *(u8*)(*(char**)((char*)lbl_8053AB10 + 0x2c) + 0xc) = 0;
+        *(u8*)(*(char**)((char*)gGraphicsMgr + 0x2c) + 0xc) = 0;
         handled = TRUE;
         forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)GetParticleSystem() + 0xc), *(void**)(self + 0x304));
         forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)GetParticleSystem() + 0xc), *(void**)(self + 0x308));
-        fn_8013670C(lbl_8053AAF8, 1);
+        fn_8013670C(gGameContext, 1);
         (*(s32*)(self + 0x238))++;
         break;
     default:
-        *(u8*)(*(char**)((char*)lbl_8053AB10 + 0x2c) + 0xc) = 0;
+        *(u8*)(*(char**)((char*)gGraphicsMgr + 0x2c) + 0xc) = 0;
         handled = TRUE;
         break;
     }
@@ -713,7 +770,7 @@ extern "C" void fn_80363664(char* self) {
             s32 prev = *(s32*)(self + 0x26c);
             do {
                 *(s32*)(self + 0x23c) = RandomInt(4);
-                f32* v = &lbl_8050C088[*(s32*)(self + 0x23c) * 3];
+                f32* v = &sUnitVelocities[*(s32*)(self + 0x23c)].x;
                 *(f32*)(self + 0x3c) = v[0];
                 *(f32*)(self + 0x40) = v[1];
                 *(f32*)(self + 0x44) = v[2];
@@ -732,7 +789,7 @@ extern "C" void fn_80363664(char* self) {
     if (JMathInlineVEC::PSVECSquareMag((Vec*)(self + 0x3c)) <= lbl_80542B6C * *(f32*)__float_epsilon) {
         return;
     }
-    if (fn_801F2618(self, 0, 0)) {
+    if (Actor_ResolveTerrainCollision(self, 0, 0)) {
         f32 zero = lbl_80542B0C;
         *(f32*)(self + 0x44) = zero;
         *(f32*)(self + 0x40) = zero;
@@ -771,6 +828,31 @@ static inline void fn_80363880_findTarget(char* p) {
         *(int*)(p + 0x258) = 0;
         break;
     }
+}
+
+// Points the direction at +0x23c towards the owl at index +0x24c, if it is close enough.
+static inline void fn_80365B5C_faceOwl(char* self) {
+    s32 index = *(s32*)(self + 0x24c);
+    char* owl = ((char**)((char*)GetActorPool() + 8))[index];
+    if (owl == NULL) {
+        *(s32*)(self + 0x24c) = -1;
+    } else if (PSVECDistance((Vec*)(self + 0xc), (Vec*)(owl + 0xc)) >= 80.0f) {
+        *(s32*)(self + 0x23c) = 0;
+    } else {
+        f32 angle = JMath::atanTable_.atan2_(*(f32*)(owl + 0x10) - *(f32*)(self + 0x10), *(f32*)(owl + 0xc) - *(f32*)(self + 0xc));
+        *(s16*)(self + 0x240) = (s16)(angle * lbl_80542B50);
+        u16 ang = *(s16*)(self + 0x240);
+        if (ang >= 0x2000 && ang < 0x6000) *(s32*)(self + 0x23c) = 0;
+        else if (ang >= 0x6000 && ang < 0xa000) *(s32*)(self + 0x23c) = 2;
+        else if (ang >= 0xa000 && ang < 0xe000) *(s32*)(self + 0x23c) = 1;
+        else *(s32*)(self + 0x23c) = 3;
+    }
+}
+
+// Creates a random rupee at the actor's position.
+static inline void fn_80365B5C_spawnRupee(char* self) {
+    u32 type = RandomInt(8) | 0x30000;
+    Actor_CreateByID(GetActorPool(), 0x52555059, *(u32*)(self + 0x4), (f32*)(self + 0xc), type, -1, -1);
 }
 
 #pragma opt_strength_reduction on
@@ -883,7 +965,7 @@ extern "C" void fn_80363FFC_walkAroundCircle(char* self) {
 
     if (0.0f == *(volatile f32*)(self + 0x44) && 0.0f == *(f32*)(self + 0x14)) {
         // on the ground: hop if the cell ahead is tile 0x1a8
-        *(u16*)(self + 0x27a) = MapData_GetTile(*(void**)((char*)lbl_8053AB10 + 0x20), *(u32*)(self + 4), ((((u32)aheadY & 0x100) << 1) | ((u32)aheadX & 0x100) | ((u32)aheadY & 0xf0) | ((u32)aheadX >> 4 & 0xf))) & 0x3ff;
+        *(u16*)(self + 0x27a) = MapData_GetTile(*(void**)((char*)gGraphicsMgr + 0x20), *(u32*)(self + 4), ((((u32)aheadY & 0x100) << 1) | ((u32)aheadX & 0x100) | ((u32)aheadY & 0xf0) | ((u32)aheadX >> 4 & 0xf))) & 0x3ff;
         if (*(u16*)(self + 0x27a) == 0x1a8) {
             *(s32*)(self + 0x264) = 0;
             *(f32*)(self + 0x44) = 3.0f;
@@ -928,9 +1010,9 @@ extern "C" void fn_80363FFC_walkAroundCircle(char* self) {
             *(f32*)(self + 0x40) = 0.0f;
             *(f32*)(self + 0x3c) = 0.0f;
         } else {
-            *(volatile f32*)(self + 0x3c) = lbl_8050C028[0];
-            *(volatile f32*)(self + 0x40) = ((volatile f32*)lbl_8050C028)[1];
-            *(volatile f32*)(self + 0x44) = ((volatile f32*)lbl_8050C028)[2];
+            *(volatile f32*)(self + 0x3c) = sWalkVelocities[0].x;
+            *(volatile f32*)(self + 0x40) = ((volatile f32*)sWalkVelocities)[1];
+            *(volatile f32*)(self + 0x44) = ((volatile f32*)sWalkVelocities)[2];
         }
     }
     JMathInlineVEC::PSVECAdd((Vec*)(self + 0xc), (Vec*)(self + 0x3c), (Vec*)(self + 0xc));
@@ -946,29 +1028,48 @@ extern "C" void fn_80363FFC_walkAroundCircle(char* self) {
     }
 }
 #pragma opt_propagation reset
-extern "C" void fn_80364340(char* self) {
-    if (*(s32*)(self + 0x248) == 0) {
-        JGeometry::TVec3<f32> offs;
-        JGeometry::TVec3<f32> saved = *(JGeometry::TVec3<f32>*)(self + 0xc);
-        JGeometry::TVec3<f32> spawn;
-        Vec check;
-        JGeometry::TVec3<f32> temp;
-        offs.x = (f32)RandomInt(0x17c) - lbl_80542BB4;
-        offs.y = (f32)RandomInt(0x17c) - lbl_80542BB8;
-        offs.z = lbl_80542B0C;
-        ((JGeometry::TVec3<f32>*)(self + 0xc))->add(offs);
-        if (fn_80364340_isBadPos((Vec*)(self + 0xc), check)) {
-            *(JGeometry::TVec3<f32>*)(self + 0xc) = saved;
+// EETC kind 9 update: when the spawn timer reaches 0, picks a random offset in [-190..189, -140..239]
+// around the spawner; if the point is inside the valid arena bounds, resets the timer to 60..109 frames
+// and spawns a falling 'RUPY' (Force Gem) 100 units above that point (otherwise retries next frame).
+extern "C" void Etc_SpawnFallingRupee(char* self) {
+    struct RupeeSpawnerActor {
+        /* 0x000 */ u8 pad0[0x4];
+        /* 0x004 */ u32 room;
+        /* 0x008 */ u8 pad8[0x4];
+        /* 0x00c */ JGeometry::TVec3<f32> pos;
+        /* 0x018 */ u8 pad18[0x248 - 0x18];
+        /* 0x248 */ s32 spawnTimer;
+    };
+    enum {
+        SPAWN_RANGE_XY = 0x17c,      // 380 units across X and Y
+        SPAWN_DELAY_RANDOM = 50,
+        SPAWN_DELAY_MIN = 60,
+        RUPEE_KIND_COUNT = 8,
+        RUPEE_SPAWN_FLAGS = 0x250000
+    };
+    RupeeSpawnerActor* spawner = (RupeeSpawnerActor*)self;
+    if (spawner->spawnTimer == 0) {
+        JGeometry::TVec3<f32> offset;
+        JGeometry::TVec3<f32> savedPos = spawner->pos;
+        JGeometry::TVec3<f32> spawnPos;
+        Vec checkPoint;
+        JGeometry::TVec3<f32> candidatePos;
+        offset.x = (f32)RandomInt(SPAWN_RANGE_XY) - lbl_80542BB4; // -190.0f
+        offset.y = (f32)RandomInt(SPAWN_RANGE_XY) - lbl_80542BB8; // -140.0f
+        offset.z = lbl_80542B0C;                                  // 0.0f
+        spawner->pos.add(offset);
+        if (fn_80364340_isBadPos((Vec*)&spawner->pos, checkPoint)) {
+            spawner->pos = savedPos;
             return;
         }
-        *(s32*)(self + 0x248) = RandomInt(0x32) + 0x3c;
-        offs.z = lbl_80542B4C;
-        *(JGeometry::TVec3<f32>*)(self + 0xc) = saved;
-        u32 type = RandomInt(8) | 0x250000;
-        temp = *(JGeometry::TVec3<f32>*)(self + 0xc);
-        temp.add(offs);
-        spawn = temp;
-        Actor_CreateByID(GetActorPool(), 0x52555059, *(u32*)(self + 4), (f32*)&spawn, type, -1, -1);
+        spawner->spawnTimer = RandomInt(SPAWN_DELAY_RANDOM) + SPAWN_DELAY_MIN;
+        offset.z = lbl_80542B4C; // 100.0f drop height
+        spawner->pos = savedPos;
+        u32 rupeeParam = RandomInt(RUPEE_KIND_COUNT) | RUPEE_SPAWN_FLAGS;
+        candidatePos = spawner->pos;
+        candidatePos.add(offset);
+        spawnPos = candidatePos;
+        Actor_CreateByID(GetActorPool(), 'RUPY', spawner->room, (f32*)&spawnPos, rupeeParam, -1, -1);
     }
 }
 
@@ -1033,7 +1134,7 @@ extern "C" void fn_803645B4(char* self) {
         }
     } else {
         JMathInlineVEC::PSVECAdd((Vec*)(self + 0xc), (Vec*)(self + 0x3c), (Vec*)(self + 0xc));
-        fn_801F2618(self, 0, 0);
+        Actor_ResolveTerrainCollision(self, 0, 0);
         targetIdx = *(s32*)(self + 0x24c);
         ActorList80362634* __restrict list = (ActorList80362634*)GetActorPool();
         char* rupee = list->actors[targetIdx];
@@ -1114,79 +1215,101 @@ extern "C" void fn_80364900(char* self) {
 }
 
 #pragma opt_propagation off
-extern "C" void fn_80364A88(char* self) {
-    char* tbl = (char*)lbl_80474320;
-    if (*(s32*)(self + 0x248) == 0) {
-        f32 mag = PSVECMag((Vec*)(self + 0x3c));
-        JMathInlineVEC::PSVECAdd((Vec*)(self + 0xc), (Vec*)(self + 0x3c), (Vec*)(self + 0xc));
-        *(f32*)(self + 0x2f8) += mag;
-        if (*(f32**)(self + 0x2f4) != 0) {
-            if (*(f32*)(self + 0x2f8) >= **(f32**)(self + 0x2f4)) {
+extern "C" void Etc_UpdatePathAnimation(char* self) {
+    // Follow the segment lengths, changing sprites at each turn and idling at the end.
+    struct PathActor {
+        char pad00[0xc];
+        Vec pos;
+        char pad18[0x3c - 0x18];
+        Vec velocity;
+        char pad48[0x238 - 0x48];
+        s32 variant;
+        s32 segment;
+        char pad240[8];
+        s32 state;
+        char pad24C[0x10];
+        s32 frameTimer;
+        s32 idleDelay;
+        s32 spriteOffset;
+        s32 frame;
+        s32 spriteBase;
+        char pad270[0x2f4 - 0x270];
+        f32* length;
+        f32 distance;
+    };
+    PathActor* actor = (PathActor*)self;
+    char* tables = (char*)lbl_80474320;
+    if (actor->state == 0) {
+        f32 speed = PSVECMag(&actor->velocity);
+        JMathInlineVEC::PSVECAdd(&actor->pos, &actor->velocity, &actor->pos);
+        actor->distance += speed;
+        if (actor->length != 0) {
+            if (actor->distance >= *actor->length) {
                 f32 zero = lbl_80542B0C;
-                *(f32*)(self + 0x2f8) = zero;
-                *(s32*)(self + 0x2f4) += 4;
-                *(s32*)(self + 0x23c) += 1;
-                if (*(s32*)(self + 0x23c) == 1) {
-                    const s32* __restrict base = (const s32*)(tbl + 0x228);
-                    *(f32*)(self + 0x3c) = zero;
-                    *(f32*)(self + 0x40) = -1.0f * mag;
-                    *(f32*)(self + 0x44) = zero;
-                    *(s32*)(self + 0x26c) = base[*(s32*)(self + 0x238) * 4 + 1];
-                } else if (*(s32*)(self + 0x23c) == 2) {
-                    const s32* __restrict base = (const s32*)(tbl + 0x228);
-                    *(f32*)(self + 0x3c) = mag;
-                    *(f32*)(self + 0x40) = zero;
-                    *(f32*)(self + 0x44) = zero;
-                    *(s32*)(self + 0x26c) = base[*(s32*)(self + 0x238) * 4 + 3];
-                } else if (*(s32*)(self + 0x23c) == 3) {
-                    const s32* __restrict base = (const s32*)(tbl + 0x228);
-                    *(f32*)(self + 0x3c) = zero;
-                    *(f32*)(self + 0x40) = mag;
-                    *(f32*)(self + 0x44) = zero;
-                    *(s32*)(self + 0x26c) = base[*(s32*)(self + 0x238) * 4];
-                } else if (*(s32*)(self + 0x23c) == 4) {
-                    const s32* __restrict base = (const s32*)(tbl + 0x228);
-                    *(f32*)(self + 0x3c) = mag;
-                    *(f32*)(self + 0x40) = zero;
-                    *(f32*)(self + 0x44) = zero;
-                    *(s32*)(self + 0x26c) = base[*(s32*)(self + 0x238) * 4 + 3];
+                actor->distance = zero;
+                actor->length++;
+                actor->segment += 1;
+                if (actor->segment == 1) {
+                    const s32* __restrict sprites = (const s32*)(tables + 0x228);
+                    actor->velocity.x = zero;
+                    actor->velocity.y = -1.0f * speed;
+                    actor->velocity.z = zero;
+                    actor->spriteBase = sprites[actor->variant * 4 + 1];
+                } else if (actor->segment == 2) {
+                    const s32* __restrict sprites = (const s32*)(tables + 0x228);
+                    actor->velocity.x = speed;
+                    actor->velocity.y = zero;
+                    actor->velocity.z = zero;
+                    actor->spriteBase = sprites[actor->variant * 4 + 3];
+                } else if (actor->segment == 3) {
+                    const s32* __restrict sprites = (const s32*)(tables + 0x228);
+                    actor->velocity.x = zero;
+                    actor->velocity.y = speed;
+                    actor->velocity.z = zero;
+                    actor->spriteBase = sprites[actor->variant * 4];
+                } else if (actor->segment == 4) {
+                    const s32* __restrict sprites = (const s32*)(tables + 0x228);
+                    actor->velocity.x = speed;
+                    actor->velocity.y = zero;
+                    actor->velocity.z = zero;
+                    actor->spriteBase = sprites[actor->variant * 4 + 3];
                 } else {
-                    const s32* __restrict base = (const s32*)(tbl + 0x228);
-                    *(s32*)(self + 0x26c) = base[*(s32*)(self + 0x238) + 16];
-                    *(s32*)(self + 0x260) = 0xf;
-                    *(s32*)(self + 0x25c) = 0xf;
-                    if (*(s32*)(self + 0x238) == 1) {
-                        *(s32*)(self + 0x264) = 1;
+                    const s32* __restrict sprites = (const s32*)(tables + 0x228);
+                    actor->spriteBase = sprites[actor->variant + 16];
+                    actor->idleDelay = 0xf;
+                    actor->frameTimer = 0xf;
+                    if (actor->variant == 1) {
+                        actor->spriteOffset = 1;
                     } else {
-                        *(s32*)(self + 0x264) = 0;
+                        actor->spriteOffset = 0;
                     }
                     f32 stop = lbl_80542B0C;
-                    *(f32*)(self + 0x44) = stop;
-                    *(f32*)(self + 0x40) = stop;
-                    *(f32*)(self + 0x3c) = stop;
-                    *(s32*)(self + 0x2f4) = 0;
+                    actor->velocity.z = stop;
+                    actor->velocity.y = stop;
+                    actor->velocity.x = stop;
+                    actor->length = 0;
                 }
             }
-            if (*(s32*)(self + 0x25c) != 0) {
+            if (actor->frameTimer != 0) {
                 return;
             }
-            *(s32*)(self + 0x268) += 1;
-            if (*(s32*)(self + 0x268) >= 4) {
-                *(s32*)(self + 0x268) = 0;
+            actor->frame += 1;
+            if (actor->frame >= 4) {
+                actor->frame = 0;
             }
-            if (*(s32*)(self + 0x238) == 1) {
-                const s32* __restrict frames = (const s32*)(tbl + 0x758);
-                *(s32*)(self + 0x25c) = frames[*(s32*)(self + 0x268)];
+            if (actor->variant == 1) {
+                const s32* __restrict durations = (const s32*)(tables + 0x758);
+                actor->frameTimer = durations[actor->frame];
             } else {
-                const s32* __restrict frames = (const s32*)(tbl + 0x768);
-                *(s32*)(self + 0x25c) = frames[*(s32*)(self + 0x268)];
+                const s32* __restrict durations = (const s32*)(tables + 0x768);
+                actor->frameTimer = durations[actor->frame];
             }
-            const s32* __restrict frames = (const s32*)(tbl + 0x748);
-            *(s32*)(self + 0x264) = frames[*(s32*)(self + 0x268)];
+            const s32* __restrict frames = (const s32*)(tables + 0x748);
+            actor->spriteOffset = frames[actor->frame];
         } else {
-            if (*(s32*)(self + 0x238) != 1 && *(s32*)(self + 0x25c) == 0) {
-                *(s32*)(self + 0x25c) = *(s32*)(self + 0x260);
-                *(s32*)(self + 0x264) ^= 1;
+            if (actor->variant != 1 && actor->frameTimer == 0) {
+                actor->frameTimer = actor->idleDelay;
+                actor->spriteOffset ^= 1;
             }
         }
     }
@@ -1449,12 +1572,11 @@ extern "C" void fn_803653EC(char* self) {
         switch (*(s32*)(self + 0x238) & 3) {
         case 0: {
             *(s32*)(self + 0x26c) = 913;
-            if (!lbl_8053AD50) {
-                lbl_8050C0B8[0] = JGeometry::TVec3<f32>(-16.0f,16.0f,0.0f);
-                lbl_8050C0B8[1] = JGeometry::TVec3<f32>(16.0f,16.0f,0.0f);
-                lbl_8050C0B8[2] = JGeometry::TVec3<f32>(0.0f,32.0f,0.0f);
-                lbl_8053AD50 = 1;
-            }
+            static JGeometry::TVec3<f32> lbl_8050C0B8[3] = {
+                JGeometry::TVec3<f32>(-16.0f, 16.0f, 0.0f),
+                JGeometry::TVec3<f32>(16.0f, 16.0f, 0.0f),
+                JGeometry::TVec3<f32>(0.0f, 32.0f, 0.0f),
+            };
             for (s32 i = 0; i < 3; i++) {
                 *(JGeometry::TVec3<f32>*)(self + 0x2a0 + i * 12) = *(JGeometry::TVec3<f32>*)(self + 12) + lbl_8050C0B8[i];
                 *(JGeometry::TVec3<f32>*)(self + 0x2c4 + i * 12) = JGeometry::TVec3<f32>(
@@ -1488,12 +1610,11 @@ extern "C" void fn_803653EC(char* self) {
         }
         case 3: {
             *(s32*)(self + 0x26c) = 913;
-            if (!lbl_8053AD51) {
-                lbl_8050C0DC[0] = JGeometry::TVec3<f32>(16.0f,0.0f,0.0f);
-                lbl_8050C0DC[1] = JGeometry::TVec3<f32>(0.0f,16.0f,0.0f);
-                lbl_8050C0DC[2] = JGeometry::TVec3<f32>(16.0f,16.0f,0.0f);
-                lbl_8053AD51 = 1;
-            }
+            static JGeometry::TVec3<f32> lbl_8050C0DC[3] = {
+                JGeometry::TVec3<f32>(16.0f, 0.0f, 0.0f),
+                JGeometry::TVec3<f32>(0.0f, 16.0f, 0.0f),
+                JGeometry::TVec3<f32>(16.0f, 16.0f, 0.0f),
+            };
             for (s32 i = 0; i < 3; i++) {
                 *(JGeometry::TVec3<f32>*)(self + 0x2a0 + i * 12) = *(JGeometry::TVec3<f32>*)(self + 12) + lbl_8050C0DC[i];
                 *(JGeometry::TVec3<f32>*)(self + 0x2c4 + i * 12) = JGeometry::TVec3<f32>(
@@ -1554,13 +1675,63 @@ extern "C" f32 lbl_80542BF4;
 extern "C" f32 lbl_80542BF8;
 extern "C" f32 lbl_80542BFC;
 
+static inline s32 fn_80365B5C_getActorCount() {
+    return ((ActorList80362634*)GetActorPool())->count;
+}
+
+// Kind 5: forgets the owl and the direction; returns how many actors there are to search.
+static inline s32 fn_80365B5C_resetOwl(char* self) {
+    *(s32*)(self + 0x24c) = -1;
+    s32 count = ((ActorList80362634*)GetActorPool())->count;
+    *(s32*)(self + 0x23c) = 0;
+    return count;
+}
+
+static inline char* fn_80365B5C_getActor(s32 index) {
+    return ((char**)((char*)GetActorPool() + 8))[index];
+}
+
+static inline JGeometry::TVec3<f32> fn_80365B5C_offsetPos(char* self, const JGeometry::TVec3<f32>& offset) {
+    return *(JGeometry::TVec3<f32>*)(self + 0xc) + offset;
+}
+
+// Kind 12: remembers the home position and looks for a target.
+static inline void fn_80365B5C_initTarget(char* self) {
+    *(s32*)(self + 0x24c) = -1;
+    *(JGeometry::TVec3<f32>*)(self + 0x27c) = *(JGeometry::TVec3<f32>*)(self + 0xc);
+    fn_80363880_findTarget(self);
+    *(s32*)(self + 0x23c) = 0;
+}
+
+static inline void fn_80365B5C_faceTarget(char* self, char* obj) {
+    fn_80363880_aim(self, *(f32*)(obj + 0x10) - *(f32*)(self + 0x10), *(f32*)(obj + 0xc) - *(f32*)(self + 0xc), 0.5f);
+    f32 radians = JMath::atanTable_.atan2_(*(f32*)(self + 0x40), *(f32*)(self + 0x3c));
+    u16 ang = (s32)(radians * lbl_80542B50);
+    if (ang >= 0x2000 && ang < 0x6000) *(s32*)(self + 0x23c) = 0;
+    else if (ang >= 0x6000 && ang < 0xa000) *(s32*)(self + 0x23c) = 2;
+    else if (ang >= 0xa000 && ang < 0xe000) *(s32*)(self + 0x23c) = 1;
+    else *(s32*)(self + 0x23c) = 3;
+}
+
+// Remembers the first active owl of the actor pool at +0x2fc.
+static inline s32 fn_80365B5C_findActiveOwl(char* self) {
+    s32 i;
+    s32 count = fn_80365B5C_getActorCount();
+    for (i = 0; i < count; i++) {
+        char* obj = ((ActorList80362634*)GetActorPool())->actors[i];
+        if (obj != NULL && *(u32*)(obj + 0x1a0) == 0x454f574c && *(u8*)(obj + 0x11c) == 1) {
+            *(char**)(self + 0x2fc) = obj;
+            break;
+        }
+    }
+    return i;
+}
+
 extern "C" f32 lbl_80542BE0;
 #pragma opt_common_subs off
 #pragma opt_common_subs off
-extern "C" void fn_80365B5C(Actor* actor){
-char* self=(char*)actor;
-int i;
-const u32* effects=lbl_804ADB60+0xea;
+extern "C" void fn_80365B5C(char* self){
+s32 i;
 
 *(s32*)(self+0x234)=((Actor*)self)->field_90&0x1f;
 *(s32*)(self+0x238)=(((Actor*)self)->field_90>>5)&0x7f;
@@ -1583,22 +1754,22 @@ const u32* effects=lbl_804ADB60+0xea;
 *(char**)(self+0x310)=0;
 *(char**)(self+0x314)=0;
 *(char**)(self+0x318)=0;
-switch(*(s32*)(self+0x234)){
+s32 kind=*(s32*)(self+0x234);switch(kind){
 case 0:
 *(s32*)(self+0x248)=0xd0;*(s32*)(self+0x238)=-1;*(s32*)(self+0x258)=2;*(s32*)(self+0x26c)=0x38b;*(s32*)(self+0x260)=8;*(s32*)(self+0x25c)=8;
 *(f32*)(self+0x3c)=-0.75f;*(f32*)(self+0x40)=0.0f;*(f32*)(self+0x44)=0.0f;
-char* p=self;char* ids=self;for(i=0;i<3;i++){
-*(JGeometry::TVec3<f32>*)(p+0x2a0)=*(JGeometry::TVec3<f32>*)(self+0xc)+JGeometry::TVec3<f32>(16.0f*i+20.0f,0.0f,0.0f);*(JGeometry::TVec3<f32>*)(p+0x27c)=*(JGeometry::TVec3<f32>*)(p+0x2a0);
-((JGeometry::TVec3<f32>*)(p+0x2c4))->z=0.0f;((JGeometry::TVec3<f32>*)(p+0x2c4))->y=0.0f;((JGeometry::TVec3<f32>*)(p+0x2c4))->x=0.0f;
-*(s32*)(ids+0x2e8)=0x38b;p+=12;ids+=4;
+for(i=0;i<3;i++){
+*(JGeometry::TVec3<f32>*)(self+0x2a0+i*12)=fn_80365B5C_offsetPos(self,JGeometry::TVec3<f32>(16.0f*i+20.0f,0.0f,0.0f));*(JGeometry::TVec3<f32>*)(self+0x27c+i*12)=*(JGeometry::TVec3<f32>*)(self+0x2a0+i*12);
+((JGeometry::TVec3<f32>*)(self+0x2c4+i*12))->z=0.0f;((JGeometry::TVec3<f32>*)(self+0x2c4+i*12))->y=0.0f;((JGeometry::TVec3<f32>*)(self+0x2c4+i*12))->x=0.0f;
+*(s32*)(self+0x2e8+i*4)=0x38b;
 }break;
 case 1:*(s32*)(self+0x238)=0;*(s32*)(self+0x258)=2;*(s32*)(self+0x26c)=0x3ad;*(s32*)(self+0x260)=8;*(s32*)(self+0x25c)=8;*(s32*)(self+0x248)=100;*(f32*)(self+0x40)=0.25f;break;
 case 3:*(s32*)(self+0x238)=0;*(s32*)(self+0x258)=3;*(s32*)(self+0x26c)=0xd5;*(s32*)(self+0x248)=0x86;*(s32*)(self+0x260)=8;*(char**)(self+0x300)=(char*)SpawnParticleEffect(((Actor*)self)->field_04,self+0xc,1.0f,0x555,-1,0,0,0,1);break;
 case 4:case 17:
-if(*(s32*)(self+0x234)==4){
+if(kind==4){
 *(s32*)(self+0x26c)=lbl_804745B8[*(s32*)(self+0x238)];
-*(char**)(self+0x270)=(char*)lbl_804ADB60[0xdc+lbl_80474868[*(s32*)(self+0x238)]];
-*(char**)(self+0x274)=(char*)effects[lbl_80474914[*(s32*)(self+0x238)]];
+*(char**)(self+0x270)=(char*)sAnimDurations[lbl_80474868[*(s32*)(self+0x238)]];
+*(char**)(self+0x274)=(char*)sAnimFrames[lbl_80474914[*(s32*)(self+0x238)]];
 if(*(s32*)(self+0x238)==29||*(s32*)(self+0x238)==30){*(s32*)(self+0x25c)=**(s8**)(self+0x270);*(s32*)(self+0x264)=**(s8**)(self+0x274);}
 else{*(s32*)(self+0x268)=RandomInt(lbl_80542AE0[lbl_80474914[*(s32*)(self+0x238)]]);
 *(s32*)(self+0x25c)=RandomInt((*(s8**)(self+0x270))[*(s32*)(self+0x268)]+1);
@@ -1608,92 +1779,51 @@ if(*(s32*)(self+0x238)>=4 && *(s32*)(self+0x238)<=7) *(s32*)(self+0x25c)=RandomI
 if(*(s32*)(self+0x238)==4) *(bool*)(self+0x278)=RandomInt(2)!=0;
 }else{
 *(s32*)(self+0x26c)=lbl_804747AC[*(s32*)(self+0x238)];
-*(char**)(self+0x270)=(char*)lbl_804ADB60[0xdc+lbl_804748E8[*(s32*)(self+0x238)]];
-*(char**)(self+0x274)=(char*)effects[lbl_80474994[*(s32*)(self+0x238)]];
+*(char**)(self+0x270)=(char*)sAnimDurations[lbl_804748E8[*(s32*)(self+0x238)]];
+*(char**)(self+0x274)=(char*)sAnimFrames[lbl_80474994[*(s32*)(self+0x238)]];
 *(s32*)(self+0x268)=RandomInt(lbl_80542AE0[lbl_80474994[*(s32*)(self+0x238)]]);
 *(s32*)(self+0x25c)=RandomInt((*(s8**)(self+0x270))[*(s32*)(self+0x268)]+1);
 *(s32*)(self+0x264)=(*(s8**)(self+0x274))[*(s32*)(self+0x268)];
 if(((Actor*)self)->field_90&0x80000000) *(s32*)(self+0x258)=3;else *(s32*)(self+0x258)=lbl_80474A30[*(s32*)(self+0x238)];
 }break;
 case 5:{
-*(s32*)(self+0x24c)=-1;s32 count=((ActorList80362634*)GetActorPool())->count;*(s32*)(self+0x23c)=0;
+s32 count=fn_80365B5C_resetOwl(self);
 for(i=0;i<count;i++){char* obj=((ActorList80362634*)GetActorPool())->actors[i];
 if(obj && *(u32*)(obj+0x1a0)==0x454f574c){
-*(s32*)(self+0x24c)=i;s32 idx=*(s32*)(self+0x24c);obj=((char**)((char*)GetActorPool()+8))[idx];
-if(!obj) *(s32*)(self+0x24c)=-1;
-else if(PSVECDistance((Vec*)(self+0xc),(Vec*)(obj+0xc))>=80.0f) *(s32*)(self+0x23c)=0;
-else {
-
-*(s16*)(self+0x240)=(s16)(JMath::atanTable_.atan2_(*(f32*)(obj+0x10)-*(f32*)(self+0x10),*(f32*)(obj+0xc)-*(f32*)(self+0xc))*10430.3779296875f);
-u16 ang=*(s16*)(self+0x240);if(ang>=0x2000 && ang<0x6000) *(s32*)(self+0x23c)=0;else if(ang>=0x6000 && ang<0xa000) *(s32*)(self+0x23c)=2;else if(ang>=0xa000 && ang<0xe000) *(s32*)(self+0x23c)=1;else *(s32*)(self+0x23c)=3;
-}
+*(s32*)(self+0x24c)=i;
+fn_80365B5C_faceOwl(self);
 *(s32*)(self+0x26c)=lbl_80474320[*(s32*)(self+0x238)*4+*(s32*)(self+0x23c)];s32 rate=lbl_80474450[*(s32*)(self+0x238)*2];*(s32*)(self+0x260)=rate;*(s32*)(self+0x25c)=rate;*(s32*)(self+0x258)=lbl_80474450[*(s32*)(self+0x238)*2+1];break;
 }}
 *(s32*)(self+0x26c)=lbl_80474320[*(s32*)(self+0x238)*4+*(s32*)(self+0x23c)];s32 rate=lbl_80474450[*(s32*)(self+0x238)*2];*(s32*)(self+0x260)=rate;*(s32*)(self+0x25c)=rate;*(s32*)(self+0x258)=lbl_80474450[*(s32*)(self+0x238)*2+1];break;}
 case 6:
 *(s32*)(self+0x23c)=0;*(f32*)(self+0x3c)=lbl_80474A4C[*(s32*)(self+0x238)];*(f32*)(self+0x40)=0.0f;*(f32*)(self+0x44)=0.0f;*(s32*)(self+0x248)=32;
-*(char**)(self+0x2f4)=(char*)lbl_804ADB60[0xd8+*(s32*)(self+0x238)];*(f32*)(self+0x2f8)=0.0f;*(s32*)(self+0x26c)=lbl_80474548[*(s32*)(self+0x238)*4+3];*(s32*)(self+0x264)=1;*(s32*)(self+0x258)=0;break;
+*(char**)(self+0x2f4)=(char*)sBounceTables[*(s32*)(self+0x238)];*(f32*)(self+0x2f8)=0.0f;*(s32*)(self+0x26c)=lbl_80474548[*(s32*)(self+0x238)*4+3];*(s32*)(self+0x264)=1;*(s32*)(self+0x258)=0;break;
 case 7:
 *(f32*)(self+0x44)=0.0f;*(f32*)(self+0x40)=0.0f;*(f32*)(self+0x3c)=0.0f;
 if((*(s32*)(self+0x238)&1)==0){*(f32*)(self+0x3c)=0.800000011920929f;*(s32*)(self+0x264)=0;*(s32*)(self+0x23c)=3;}else{*(f32*)(self+0x3c)=-0.800000011920929f;*(s32*)(self+0x264)=5;*(s32*)(self+0x23c)=2;}
 *(s32*)(self+0x238)=0;*(s32*)(self+0x26c)=0x38e;*(s32*)(self+0x25c)=4;*(s32*)(self+0x258)=0;break;
 case 8:*(s32*)(self+0x238)=0;*(s32*)(self+0x26c)=0x3a9;*(s32*)(self+0x258)=0;*(f32*)(self+0x80)=-8.0f;*(f32*)(self+0x84)=-8.0f;*(f32*)(self+0x88)=8.0f;*(f32*)(self+0x8c)=8.0f;break;
 case 9:{
-*(s32*)(self+0x238)=0;*(s32*)(self+0x258)=3;*(s32*)(self+0x248)=RandomInt(60);
+*(s32*)(self+0x238)=0;*(s32*)(self+0x258)=3;*(s32*)(self+0x248)=RandomInt(60);JGeometry::TVec3<f32> offset;JGeometry::TVec3<f32> saved(*(JGeometry::TVec3<f32>*)(self+0xc));
 *(f32*)(self+0x80)=-4.0f;*(f32*)(self+0x84)=-4.0f;*(f32*)(self+0x88)=4.0f;*(f32*)(self+0x8c)=4.0f;
-f32 offX=190.0f;f32 offY=140.0f;f32 zero=0.0f;f32 minX=lbl_80542B20;JGeometry::TVec3<f32> offset;JGeometry::TVec3<f32> saved(*(JGeometry::TVec3<f32>*)(self+0xc));Vec check;
 for(i=0;i<60;i++){
-offset.x=(f32)RandomInt(0x17c)-offX;offset.y=(f32)RandomInt(0x118)-offY;offset.z=zero;
+offset.x=(f32)RandomInt(0x17c)-190.0f;offset.y=(f32)RandomInt(0x118)-140.0f;offset.z=0.0f;
 (*(JGeometry::TVec3<f32>*)(self+0xc)).add(offset);
-bool bad;do{
-    if (((Vec*)(self+0xc))->x < minX || ((Vec*)(self+0xc))->x > lbl_80542B24) {
-        bad=true;break;
-    }
-    if (((Vec*)(self+0xc))->y < lbl_80542B28 || ((Vec*)(self+0xc))->y > lbl_80542B2C) {
-        bad=true;break;
-    }
-    if (((Vec*)(self+0xc))->x + ((Vec*)(self+0xc))->y < lbl_80542B30) {
-        bad=true;break;
-    }
-    if (((Vec*)(self+0xc))->x > lbl_80542B34 && ((Vec*)(self+0xc))->y < lbl_80542B38) {
-        bad=true;break;
-    }
-    check.x = lbl_80542B3C;
-    check.y = lbl_80542B38;
-    check.z = 0.0f;
-    if (PSVECDistance((Vec*)(self+0xc), &check) < lbl_80542B40) {
-        bad=true;break;
-    }
-    check.x = lbl_80542B44;
-    check.y = lbl_80542B48;
-    check.z = 0.0f;
-    if (PSVECDistance((Vec*)(self+0xc), &check) < lbl_80542B40) {
-        bad=true;break;
-    }
-    bad=false;
-}while(0);if(bad){*(JGeometry::TVec3<f32>*)(self+0xc)=saved;i--;}else{
-u32 type=RandomInt(8)|0x30000;Actor_CreateByID(GetActorPool(),0x52555059,((Actor*)self)->field_04,(f32*)(self+0xc),type,-1,-1);*(JGeometry::TVec3<f32>*)(self+0xc)=saved;}
+if(fn_80365B5C_isBadPos((Vec*)(self+0xc))){*(JGeometry::TVec3<f32>*)(self+0xc)=saved;i--;}else{
+fn_80365B5C_spawnRupee(self);*(JGeometry::TVec3<f32>*)(self+0xc)=saved;}
 }break;}
 case 10:{
 *(s32*)(self+0x23c)=3;if(*(s32*)(self+0x238)==0) *(s32*)(self+0x26c)=0x32f;else *(s32*)(self+0x26c)=0x33b;
 *(s32*)(self+0x26c)+=lbl_80474598[*(s32*)(self+0x23c)];*(char**)(self+0x270)=(char*)lbl_80542A78;*(char**)(self+0x274)=(char*)lbl_80542A7C;*(s32*)(self+0x25c)=**(s8**)(self+0x270);*(s32*)(self+0x264)=**(s8**)(self+0x274);*(s32*)(self+0x258)=0;
-{const f32* v=&lbl_8050C028[*(s32*)(self+0x23c)*3];*(f32*)(self+0x3c)=v[0];*(f32*)(self+0x40)=v[1];*(f32*)(self+0x44)=v[2];}break;}
+{f32* v=&sWalkVelocities[*(s32*)(self+0x23c)].x;*(f32*)(self+0x3c)=v[0];*(f32*)(self+0x40)=v[1];*(f32*)(self+0x44)=v[2];}break;}
 case 11:*(s32*)(self+0x238)=0;*(s32*)(self+0x26c)=0x375;*(s32*)(self+0x25c)=7;*(s32*)(self+0x258)=0;*(f32*)(self+0x3c)=0.0f;*(f32*)(self+0x40)=0.5f;*(f32*)(self+0x44)=0.0f;break;
 case 12:{
-*(s32*)(self+0x24c)=-1;*(JGeometry::TVec3<f32>*)(self+0x27c)=*(JGeometry::TVec3<f32>*)(self+0xc);
-s32 count=((ActorList80362634*)GetActorPool())->count;
-for(i=0;i<count;i++){char* obj=((ActorList80362634*)GetActorPool())->actors[i];
-if(!obj || *(u32*)(obj+0x1a0)!=0x454f574c || *(u8*)(obj+0x11c)!=1 || *(s32*)(obj+0x278)!=0) continue;
-if(!(PSVECDistance((Vec*)(self+0xc),(Vec*)(obj+0xc))<100.0f))break;
-*(s32*)(self+0x24c)=i;JGeometry::TVec3<f32> target(*(JGeometry::TVec3<f32>*)(obj+0xc));
-fn_80363880_aim(self,*(f32*)(obj+0x10)-*(f32*)(self+0x10),*(f32*)(obj+0xc)-*(f32*)(self+0xc),0.800000011920929f);
-f32 radians=JMath::atanTable_.atan2_(*(f32*)(self+0x40),*(f32*)(self+0x3c));u16 ang=(s32)(radians*10430.3779296875f);if(ang>=0x2000 && ang<0x6000) *(s32*)(self+0x23c)=0;else if(ang>=0x6000 && ang<0xa000) *(s32*)(self+0x23c)=2;else if(ang>=0xa000 && ang<0xe000) *(s32*)(self+0x23c)=1;else *(s32*)(self+0x23c)=3;*(s32*)(self+0x26c)=lbl_80474858[*(s32*)(self+0x23c)];*(char**)(self+0x270)=(char*)lbl_80542AD8;*(char**)(self+0x274)=(char*)lbl_80542AC8;*(s32*)(self+0x25c)=**(s8**)(self+0x270);*(s32*)(self+0x264)=**(s8**)(self+0x274);*(s32*)(self+0x258)=0;break;
-}
-*(s32*)(self+0x23c)=0;s32 idx=*(s32*)(self+0x24c);
-if(idx>=0){char* obj=((char**)((char*)GetActorPool()+8))[idx];if(obj){Vec* tp=(Vec*)(obj+0xc);JGeometry::TVec3<f32> target(*(JGeometry::TVec3<f32>*)tp);
+fn_80365B5C_initTarget(self);
+s32 idx=*(s32*)(self+0x24c);
+if(idx>=0){char* obj=fn_80365B5C_getActor(idx);if(obj){Vec* tp=(Vec*)(obj+0xc);JGeometry::TVec3<f32> target(*(JGeometry::TVec3<f32>*)tp);
 if(PSVECDistance((Vec*)(self+0xc),tp)>=60.0f){
 *(s32*)(self+0x24c)=-1;*(f32*)(self+0x44)=0.0f;*(f32*)(self+0x40)=0.0f;*(f32*)(self+0x3c)=0.0f;*(s32*)(self+0x264)=1;*(s32*)(self+0x268)=0;
-}else{fn_80363880_aim(self,*(f32*)(obj+0x10)-*(f32*)(self+0x10),*(f32*)(obj+0xc)-*(f32*)(self+0xc),0.5f);f32 radians=JMath::atanTable_.atan2_(*(f32*)(self+0x40),*(f32*)(self+0x3c));u16 ang=(s32)(radians*10430.3779296875f);if(ang>=0x2000 && ang<0x6000) *(s32*)(self+0x23c)=0;else if(ang>=0x6000 && ang<0xa000) *(s32*)(self+0x23c)=2;else if(ang>=0xa000 && ang<0xe000) *(s32*)(self+0x23c)=1;else *(s32*)(self+0x23c)=3;}
+}else{fn_80365B5C_faceTarget(self,obj);}
 }}
 *(s32*)(self+0x26c)=lbl_80474858[*(s32*)(self+0x23c)];*(char**)(self+0x270)=(char*)lbl_80542AD8;*(char**)(self+0x274)=(char*)lbl_80542AC8;*(s32*)(self+0x25c)=**(s8**)(self+0x270);*(s32*)(self+0x264)=**(s8**)(self+0x274);*(s32*)(self+0x268)=0;*(s32*)(self+0x258)=0;break;}
 case 13:{
@@ -1704,14 +1834,13 @@ case 13:{
 case 14:{
 *(JGeometry::TVec3<f32>*)(self+0x27c)=*(JGeometry::TVec3<f32>*)(self+0xc);*(s16*)(self+0x240)=RandomInt(0x10000);
 *(f32*)(self+0x3c)=0.30000001192092896f*JMACosShort(*(s16*)(self+0x240));*(f32*)(self+0x40)=0.30000001192092896f*JMASinShort(*(s16*)(self+0x240));
-f32 radians=JMath::atanTable_.atan2_(*(f32*)(self+0x40),*(f32*)(self+0x3c));u16 ang=(s32)(radians*10430.3779296875f);if(ang>=0x2000 && ang<0x6000) *(s32*)(self+0x23c)=0;else if(ang>=0x6000 && ang<0xa000) *(s32*)(self+0x23c)=2;else if(ang>=0xa000 && ang<0xe000) *(s32*)(self+0x23c)=1;else *(s32*)(self+0x23c)=3;*(s32*)(self+0x248)=RandomInt(20)+64;*(s32*)(self+0x26c)=lbl_804745A8[*(s32*)(self+0x23c)];*(s32*)(self+0x260)=12;*(s32*)(self+0x25c)=12;*(s32*)(self+0x258)=2;break;}
+f32 radians=JMath::atanTable_.atan2_(*(f32*)(self+0x40),*(f32*)(self+0x3c));u16 ang=(s32)(radians*lbl_80542B50);if(ang>=0x2000 && ang<0x6000) *(s32*)(self+0x23c)=0;else if(ang>=0x6000 && ang<0xa000) *(s32*)(self+0x23c)=2;else if(ang>=0xa000 && ang<0xe000) *(s32*)(self+0x23c)=1;else *(s32*)(self+0x23c)=3;*(s32*)(self+0x248)=RandomInt(20)+64;*(s32*)(self+0x26c)=lbl_804745A8[*(s32*)(self+0x23c)];*(s32*)(self+0x260)=12;*(s32*)(self+0x25c)=12;*(s32*)(self+0x258)=2;break;}
 case 16:{
 *(f32*)(self+0xc)-=48.0f;*(s32*)(self+0x238)=0;*(f32*)(self+0x44)=0.0f;*(f32*)(self+0x40)=0.0f;*(f32*)(self+0x3c)=0.0f;
 *(s32*)(self+0x26c)=0xa3;*(s32*)(self+0x248)=240;*(s32*)(self+0x260)=7;*(s32*)(self+0x258)=2;
-JGeometry::TVec3<f32> pos(lbl_80542B04*(s32)(*(f32*)(self+0xc)*lbl_80542B08)+lbl_80542B00,lbl_80542AFC*(s32)(*(f32*)(self+0x10)/lbl_80542AFC)+lbl_80542AF8,0.0f);
-{char* q=self;for(i=0;i<4;i++){*(void**)(q+0x30c)=SpawnParticleEffect(((Actor*)self)->field_04,&pos,1.0f,lbl_80542AE8[i],0,0,0,0,1);q+=4;}}
-s32 count=((ActorList80362634*)GetActorPool())->count;
-for(i=0;i<count;i++){char* obj=((ActorList80362634*)GetActorPool())->actors[i];if(obj && *(u32*)(obj+0x1a0)==0x454f574c && *(u8*)(obj+0x11c)==1){*(char**)(self+0x2fc)=obj;break;}}break;}
+JGeometry::TVec3<f32> pos(512.0f*(s32)(*(f32*)(self+0xc)/512.0f)+256.0f,384.0f*(s32)(*(f32*)(self+0x10)/384.0f)+192.0f,0.0f);
+for(i=0;i<4;i++){const u16& id=lbl_80542AE8[i];*(void**)(self+0x30c+i*4)=((void*(*)(u32,void*,u16,s32,s32,s32,s32,s32,f32))SpawnParticleEffect)(((Actor*)self)->field_04,(f32*)&pos.x,id,0,0,0,0,1,1.0f);}
+fn_80365B5C_findActiveOwl(self);break;}
 }
 }
 #pragma opt_common_subs reset
@@ -1764,190 +1893,4 @@ extern "C" void* fn_80366D44(void* this_, short how) {
     return this_;
 }
 
-extern "C" f32 lbl_80542C00;
-extern "C" f32 lbl_80542C04;
-#pragma opt_propagation off
-extern "C" void fn_80366E60(void) {
-    char* registrations = (char*)lbl_8050C028;
-    const u32* b = lbl_804ADB60;
-    lbl_804ADB60[54] = b[0];
-    lbl_804ADB60[55] = b[1];
-    lbl_804ADB60[56] = b[2];
-    u32* first = lbl_804ADB60 + 54;
-    first[3] = b[3];
-    first[4] = b[4];
-    first[5] = b[5];
-    first[6] = b[6];
-    first[7] = b[7];
-    first[8] = b[8];
-    first[9] = b[9];
-    first[10] = b[10];
-    first[11] = b[11];
-    first[12] = b[12];
-    first[13] = b[13];
-    first[14] = b[14];
-    first[15] = b[15];
-    first[16] = b[16];
-    first[17] = b[17];
-    first[18] = b[18];
-    first[19] = b[19];
-    first[20] = b[20];
-    first[21] = b[21];
-    first[22] = b[22];
-    first[23] = b[23];
-    first[24] = b[24];
-    first[25] = b[25];
-    first[26] = b[26];
-    first[27] = b[27];
-    first[28] = b[28];
-    first[29] = b[29];
-    first[30] = b[30];
-    first[31] = b[31];
-    first[32] = b[32];
-    first[33] = b[33];
-    first[34] = b[34];
-    first[35] = b[35];
-    first[36] = b[36];
-    first[37] = b[37];
-    first[38] = b[38];
-    first[39] = b[39];
-    first[40] = b[40];
-    first[41] = b[41];
-    first[42] = b[42];
-    first[43] = b[43];
-    first[44] = b[44];
-    first[45] = b[45];
-    first[46] = b[46];
-    first[47] = b[47];
-    first[48] = b[48];
-    first[49] = b[49];
-    first[50] = b[50];
-    first[51] = b[51];
-    first[52] = b[52];
-    first[53] = b[53];
-    lbl_804ADB60[162] = b[108];
-    lbl_804ADB60[163] = b[109];
-    lbl_804ADB60[164] = b[110];
-    u32* second = lbl_804ADB60 + 162;
-    second[3] = b[111];
-    second[4] = b[112];
-    second[5] = b[113];
-    second[6] = b[114];
-    second[7] = b[115];
-    second[8] = b[116];
-    second[9] = b[117];
-    second[10] = b[118];
-    second[11] = b[119];
-    second[12] = b[120];
-    second[13] = b[121];
-    second[14] = b[122];
-    second[15] = b[123];
-    second[16] = b[124];
-    second[17] = b[125];
-    second[18] = b[126];
-    second[19] = b[127];
-    second[20] = b[128];
-    second[21] = b[129];
-    second[22] = b[130];
-    second[23] = b[131];
-    second[24] = b[132];
-    second[25] = b[133];
-    second[26] = b[134];
-    second[27] = b[135];
-    second[28] = b[136];
-    second[29] = b[137];
-    second[30] = b[138];
-    second[31] = b[139];
-    second[32] = b[140];
-    second[33] = b[141];
-    second[34] = b[142];
-    second[35] = b[143];
-    second[36] = b[144];
-    second[37] = b[145];
-    second[38] = b[146];
-    second[39] = b[147];
-    second[40] = b[148];
-    second[41] = b[149];
-    second[42] = b[150];
-    second[43] = b[151];
-    second[44] = b[152];
-    second[45] = b[153];
-    second[46] = b[154];
-    second[47] = b[155];
-    second[48] = b[156];
-    second[49] = b[157];
-    second[50] = b[158];
-    second[51] = b[159];
-    second[52] = b[160];
-    second[53] = b[161];
-    JGeometry::TVec3<f32>* dirs = (JGeometry::TVec3<f32>*)registrations;
-    dirs[0] = JGeometry::TVec3<f32>(lbl_80542B0C, lbl_80542BB0, lbl_80542B0C);
-    dirs[1] = JGeometry::TVec3<f32>(lbl_80542B0C, lbl_80542C00, lbl_80542B0C);
-    dirs[2] = JGeometry::TVec3<f32>(lbl_80542C00, lbl_80542B0C, lbl_80542B0C);
-    dirs[3] = JGeometry::TVec3<f32>(lbl_80542BB0, lbl_80542B0C, lbl_80542B0C);
-    JGeometry::TVec3<f32>* dirs2 = (JGeometry::TVec3<f32>*)(registrations + 0x30);
-    dirs2[0] = JGeometry::TVec3<f32>(lbl_80542B0C, lbl_80542B80, lbl_80542B0C);
-    dirs2[1] = JGeometry::TVec3<f32>(lbl_80542B0C, lbl_80542C04, lbl_80542B0C);
-    dirs2[2] = JGeometry::TVec3<f32>(lbl_80542C04, lbl_80542B0C, lbl_80542B0C);
-    dirs2[3] = JGeometry::TVec3<f32>(lbl_80542B80, lbl_80542B0C, lbl_80542B0C);
-    JGeometry::TVec3<f32>* dirs3 = (JGeometry::TVec3<f32>*)(registrations + 0x60);
-    dirs3[0] = JGeometry::TVec3<f32>(lbl_80542B0C, lbl_80542B10, lbl_80542B0C);
-    dirs3[1] = JGeometry::TVec3<f32>(lbl_80542B0C, lbl_80542B5C, lbl_80542B0C);
-    dirs3[2] = JGeometry::TVec3<f32>(lbl_80542B5C, lbl_80542B0C, lbl_80542B0C);
-    dirs3[3] = JGeometry::TVec3<f32>(lbl_80542B10, lbl_80542B0C, lbl_80542B0C);
-    if (!__init__memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr) {
-        __ct__17JASGenericMemPoolFv(memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr);
-        __register_global_object(memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr,
-                                 __dt__50JASMemPool_MultiThreaded_Q28JASTrack11TChannelMgrFv, registrations + 0xd8);
-        __init__memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr = 1;
-    }
-    if (!__init__memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack) {
-        __ct__17JASGenericMemPoolFv(memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack);
-        __register_global_object(memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack,
-                                 __dt__35JASMemPool_MultiThreaded_8JASTrackFv, registrations + 0xe4);
-        __init__memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack = 1;
-    }
-    if (!__init__memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel) {
-        __ct__17JASGenericMemPoolFv(memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel);
-        __register_global_object(memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel,
-                                 __dt__38JASMemPool_MultiThreaded_10JASChannelFv, registrations + 0xf0);
-        __init__memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel = 1;
-    }
-    if (!__init__memPool___37JASPoolAllocObject_15JASPoolObj3_FSA) {
-        __ct__17JASGenericMemPoolFv(memPool___37JASPoolAllocObject_15JASPoolObj3_FSA);
-        __register_global_object(memPool___37JASPoolAllocObject_15JASPoolObj3_FSA,
-                                 __dt__29JASMemPool_15JASPoolObj3_FSAFv, registrations + 0xfc);
-        __init__memPool___37JASPoolAllocObject_15JASPoolObj3_FSA = 1;
-    }
-    if (!__init__memPool___37JASPoolAllocObject_15JASPoolObj4_FSA) {
-        __ct__17JASGenericMemPoolFv(memPool___37JASPoolAllocObject_15JASPoolObj4_FSA);
-        __register_global_object(memPool___37JASPoolAllocObject_15JASPoolObj4_FSA,
-                                 __dt__29JASMemPool_15JASPoolObj4_FSAFv, registrations + 0x108);
-        __init__memPool___37JASPoolAllocObject_15JASPoolObj4_FSA = 1;
-    }
-    if (!__init__memPool___30JASPoolAllocObject_9JAIStream) {
-        __ct__17JASGenericMemPoolFv(memPool___30JASPoolAllocObject_9JAIStream);
-        __register_global_object(memPool___30JASPoolAllocObject_9JAIStream,
-                                 __dt__22JASMemPool_9JAIStreamFv, registrations + 0x114);
-        __init__memPool___30JASPoolAllocObject_9JAIStream = 1;
-    }
-    if (!__init__memPool___35JASPoolAllocObject_13JAISoundChild) {
-        __ct__17JASGenericMemPoolFv(memPool___35JASPoolAllocObject_13JAISoundChild);
-        __register_global_object(memPool___35JASPoolAllocObject_13JAISoundChild,
-                                 __dt__27JASMemPool_13JAISoundChildFv, registrations + 0x120);
-        __init__memPool___35JASPoolAllocObject_13JAISoundChild = 1;
-    }
-    if (!__init__memPool___27JASPoolAllocObject_6JAISeq) {
-        __ct__17JASGenericMemPoolFv(memPool___27JASPoolAllocObject_6JAISeq);
-        __register_global_object(memPool___27JASPoolAllocObject_6JAISeq,
-                                 __dt__19JASMemPool_6JAISeqFv, registrations + 0x12c);
-        __init__memPool___27JASPoolAllocObject_6JAISeq = 1;
-    }
-    if (!__init__memPool___26JASPoolAllocObject_5JAISe) {
-        __ct__17JASGenericMemPoolFv(memPool___26JASPoolAllocObject_5JAISe);
-        __register_global_object(memPool___26JASPoolAllocObject_5JAISe,
-                                 __dt__18JASMemPool_5JAISeFv, registrations + 0x138);
-        __init__memPool___26JASPoolAllocObject_5JAISe = 1;
-    }
-}
-#pragma opt_propagation reset
+#include "JSystem/JAudio/JASFakeMatchFSA.h"

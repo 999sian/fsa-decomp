@@ -48,88 +48,90 @@ extern "C" {
 void Gsck_EmptyHook(void) {}
 }
 
-extern char* lbl_8053AB10;
+extern char* gGraphicsMgr;
 extern "C" void* GetAreaManager(void);
-extern "C" u8 fn_802D7F40(void* rec, u32 sw);
-extern "C" void fn_802D7F84(void* rec, u32 sw, s32 on);
+extern "C" u8 AreaManager_IsSwitchSet(void* rec, u32 sw);
+extern "C" void AreaManager_SetSwitch(void* rec, u32 sw, s32 on);
 extern "C" u8 fn_8023077C();
 extern "C" GsckVec* GetPlayerPosition(s32 player);
-extern "C" void fn_8030C210(void* obj, GsckVec pos);
-extern "C" void fn_80230498(s32 player, GsckVec pos, s32 id, s32 a, s32 b, s32 c, s32 d);
-extern "C" void fn_80230FD0(s32 player, s32 id);
+extern "C" void Camera_AddFocusPoint(void* obj, GsckVec pos);
+extern "C" void SetPlayerPoseAtPosition(s32 player, GsckVec pos, s32 id, s32 a, s32 b, s32 c, s32 d);
+extern "C" void PlayPlayerSoundByIndex(s32 player, s32 id);
 extern "C" u8 fn_80230534(s32 a);
-extern "C" void fn_801F0D20(void* this_, s32 id);
+extern "C" void Actor_PlayJingle(void* this_, s32 id);
 extern "C" void detach__5ActorFv(void* this_);
 
-// GSCK update (vtable slot 3)
-extern "C" void fn_802F4B50(GsckActor* p) {
-    s32 i;
-    u32 swDone;
+// GSCK update (vtable slot 3): once its three switches are set (and its own "done" switch isn't),
+// waits for the players to be free, then poses every player through a 13-step countdown, and
+// finally sets the done switch and removes itself.
+extern "C" void Gsck_Update(GsckActor* gsck) {
+    s32 player;
+    u32 doneSwitch;
     u32 params;
-    u32 sw2;
-    u32 sw3;
-    params = p->mSpawnParam;
-    swDone = (params >> 7) & 0x1f;
-    switch (p->mState) {
+    u32 switch2;
+    u32 switch3;
+    params = gsck->mSpawnParam;
+    doneSwitch = (params >> 7) & 0x1f;
+    switch (gsck->mState) {
     case 0: {
-        sw2 = (params >> 17) & 0x1f;
-        sw3 = (params >> 12) & 0x1f;
-        if (fn_802D7F40(GetAreaManager(), (params >> 22) & 0x1f) &&
-            fn_802D7F40(GetAreaManager(), sw2) &&
-            fn_802D7F40(GetAreaManager(), sw3)) {
-            if (!fn_802D7F40(GetAreaManager(), swDone)) {
+        switch2 = (params >> 17) & 0x1f;
+        switch3 = (params >> 12) & 0x1f;
+        if (AreaManager_IsSwitchSet(GetAreaManager(), (params >> 22) & 0x1f) &&
+            AreaManager_IsSwitchSet(GetAreaManager(), switch2) &&
+            AreaManager_IsSwitchSet(GetAreaManager(), switch3)) {
+            if (!AreaManager_IsSwitchSet(GetAreaManager(), doneSwitch)) {
                 if (fn_8023077C()) {
-                    p->mState = 2;
-                    p->mCountStep = 0;
-                    p->mStepTimer = 30;
+                    gsck->mState = 2;
+                    gsck->mCountStep = 0;
+                    gsck->mStepTimer = 30;
                 } else {
-                    p->mState = 1;
+                    gsck->mState = 1;
                 }
             } else {
-                detach__5ActorFv(p);
+                detach__5ActorFv(gsck);
             }
         }
         break;
     }
     case 1:
         if (fn_8023077C()) {
-            p->mState = 2;
-            p->mCountStep = 0;
-            p->mStepTimer = 30;
+            gsck->mState = 2;
+            gsck->mCountStep = 0;
+            gsck->mStepTimer = 30;
         }
         break;
     case 2:
-        for (i = 0; i < 4; i++) {
-            fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), *GetPlayerPosition(i));
+        for (player = 0; player < 4; player++) {
+            Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), *GetPlayerPosition(player));
         }
-        p->mStepTimer = p->mStepTimer - 1;
-        if (p->mStepTimer == 0) {
-            p->mCountStep = p->mCountStep + 1;
-            for (i = 0; i < 4; i++) {
-                fn_80230498(i, *GetPlayerPosition(i), p->mCountStep + 0xdb, 0xff, -0x80, -0x80, 1);
-                if (p->mCountStep == 1) {
-                    fn_80230FD0(i, 0x10001);
+        gsck->mStepTimer = gsck->mStepTimer - 1;
+        if (gsck->mStepTimer == 0) {
+            gsck->mCountStep = gsck->mCountStep + 1;
+            for (player = 0; player < 4; player++) {
+                SetPlayerPoseAtPosition(player, *GetPlayerPosition(player), gsck->mCountStep + 0xdb, 0xff, -0x80, -0x80, 1);
+                if (gsck->mCountStep == 1) {
+                    PlayPlayerSoundByIndex(player, 0x10001);
                 }
             }
-            p->mStepTimer = 2;
-            if (p->mCountStep == 13) {
-                p->mState = 3;
-                p->mStepTimer = 10;
+            gsck->mStepTimer = 2;
+            if (gsck->mCountStep == 13) {
+                gsck->mState = 3;
+                gsck->mStepTimer = 10;
             }
         }
         break;
     case 3:
-        for (i = 0; i < 4; i++) {
-            fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), *GetPlayerPosition(i));
+        for (player = 0; player < 4; player++) {
+            Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), *GetPlayerPosition(player));
         }
-        if (p->mStepTimer == 0) {
+        if (gsck->mStepTimer == 0) {
             if (fn_80230534(0)) {
-                fn_802D7F84(GetAreaManager(), swDone, 1);
-                fn_801F0D20(p, 3);
-                detach__5ActorFv(p);
+                AreaManager_SetSwitch(GetAreaManager(), doneSwitch, 1);
+                Actor_PlayJingle(gsck, 3);
+                detach__5ActorFv(gsck);
             }
         } else {
-            p->mStepTimer = p->mStepTimer - 1;
+            gsck->mStepTimer = gsck->mStepTimer - 1;
         }
         break;
     }

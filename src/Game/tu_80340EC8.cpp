@@ -6,7 +6,7 @@
 
 
 extern "C" char lbl_804AC4D0[];
-extern "C" void* lbl_8053AAF8;
+extern "C" void* gGameContext;
 extern "C" void fn_80138B7C(void* mgr);
 extern "C" void __dt__5ActorFv(Actor* self, s32 flag);
 extern f32 lbl_805422E0;
@@ -53,16 +53,16 @@ extern "C" void fn_80340EC8(u8* p) {
 
 extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F68E0(void);
-extern "C" void fn_802D8050(s32, s32, s32, s32);
+extern "C" void setRoomSwitch(s32, s32, s32, s32);
 extern "C" void Sound_StartBgm(void*, s32, s32, s32);
 extern "C" void* gSoundMgr;
-extern "C" void* lbl_8053AB10;
+extern "C" void* gGraphicsMgr;
 extern "C" void* SpawnParticleEffect(u32 id, void* pos, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern "C" void Actor_PlaySound(void* self, s32 id, s32 flag);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 handle);
 extern "C" void fn_801F6884(void* mgr);
-extern "C" void fn_8030C210(void* cam, void* pos);
+extern "C" void Camera_AddFocusPoint(void* cam, void* pos);
 extern "C" u8 lbl_804AC4B8[];
 extern "C" u8 lbl_804AC4C4[];
 extern const f32 lbl_805422C8;
@@ -72,12 +72,12 @@ extern const f32 lbl_805422D4;
 extern "C" void fn_803410DC(u8* p) {
     ((JGeometry::TVec3<f32>*)(p + 0xc))->add(*(JGeometry::TVec3<f32>*)(p + 0x3c));
     if (*(u8*)(p + 0x255) == 1 && *(s32*)(p + 0x230) > 1) {
-        u8* sub = *(u8**)((u8*)lbl_8053AB10 + 0x30);
+        u8* sub = *(u8**)((u8*)gGraphicsMgr + 0x30);
         if (sub[0x284] == 0) {
             sub[0x284] = 1;
             *(f32*)(sub + 0x28c) = lbl_805422C8;
         }
-        u8* cam = *(u8**)((u8*)lbl_8053AB10 + 0x24);
+        u8* cam = *(u8**)((u8*)gGraphicsMgr + 0x24);
         f32 x = *(f32*)(p + 0xc);
         f32 y = *(f32*)(p + 0x10) - *(f32*)(p + 0x14);
         if (cam[0x7f5] == 0) {
@@ -105,10 +105,10 @@ extern "C" void fn_803410DC(u8* p) {
             }
             s32 n = *(s32*)(p + 0x248);
             if (n > 0) {
-                fn_802D8050(GetAreaManager(), n, 1, 0xff);
+                setRoomSwitch(GetAreaManager(), n, 1, 0xff);
             }
         }
-        if (((u8*)lbl_8053AAF8)[0x7f] == 1) {
+        if (((u8*)gGameContext)[0x7f] == 1) {
             Sound_StartBgm(gSoundMgr, 0x100000d, 0, 0);
         }
         *(s32*)(p + 0x230) = 2;
@@ -185,8 +185,8 @@ extern "C" void fn_803410DC(u8* p) {
     case 9:
         if (ActorPool_GetByHandle(GetActorPool(), *(s32*)(p + 0x244)) == NULL) {
             if (*(u8*)(p + 0x254) == 0 && *(s32*)(p + 0x240) <= 0) {
-                if (((u8*)lbl_8053AAF8)[0x7f] == 1) {
-                    fn_80138B7C(lbl_8053AAF8);
+                if (((u8*)gGameContext)[0x7f] == 1) {
+                    fn_80138B7C(gGameContext);
                 }
                 *(u8*)(p + 0x11c) = 0;
             } else {
@@ -196,8 +196,8 @@ extern "C" void fn_803410DC(u8* p) {
                 *(s32*)(p + 0x244) = -1;
                 *(s32*)(p + 0x234) = 300;
                 *(s32*)(p + 0x230) = 10;
-                if (((u8*)lbl_8053AAF8)[0x7f] == 1 && ((Actor*)p)->v13() != 0 && !(u8)((Actor*)p)->v11()) {
-                    fn_80138B7C(lbl_8053AAF8);
+                if (((u8*)gGameContext)[0x7f] == 1 && ((Actor*)p)->v13() != 0 && !(u8)((Actor*)p)->v11()) {
+                    fn_80138B7C(gGameContext);
                 }
             }
         }
@@ -205,7 +205,7 @@ extern "C" void fn_803410DC(u8* p) {
     case 10:
         if (*(s32*)(p + 0x234) <= 0) {
             if (((Actor*)p)->v13() == 0 || (((Actor*)p)->v13() != 0 && (u8)((Actor*)p)->v11() == 1)) {
-                if (((u8*)lbl_8053AAF8)[0x7f] == 1 && *(s32*)((u8*)gSoundMgr + SOUND_CURRENT_BGM) != 0x100000d) {
+                if (((u8*)gGameContext)[0x7f] == 1 && *(s32*)((u8*)gSoundMgr + SOUND_CURRENT_BGM) != 0x100000d) {
                     Sound_StartBgm(gSoundMgr, 0x100000d, 0, 0);
                 }
                 *(f32*)(p + 0x250) = lbl_805422C0;
@@ -236,7 +236,7 @@ extern "C" void fn_803410DC(u8* p) {
         v.x = x;
         v.y = y;
         v.z = lbl_805422C0;
-        fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), &v);
+        Camera_AddFocusPoint(*(void**)((u8*)gGraphicsMgr + 0x24), &v);
     }
     if (*(s32*)(p + 0x230) == 8) {
         *(s32*)(p + 0x23c) = 0x330;
@@ -286,7 +286,7 @@ extern "C" void fn_803418B8(Actor* p) {
         *(s32*)((u8*)p + 0x238) = 0;
         *(u32*)((u8*)p + 0x234) = *(u32*)((u8*)p + 0x90) & 0x7f;
     }
-    if (((u8*)lbl_8053AAF8)[0x7f] == 0) {
+    if (((u8*)gGameContext)[0x7f] == 0) {
         s32 idx = *(s32*)((u8*)p + 0x4);
         u8* base = (u8*)GetAreaManager();
         if ((base + idx + 0x10000)[0x31df] == 1) {
@@ -295,7 +295,7 @@ extern "C" void fn_803418B8(Actor* p) {
         }
     }
     *(f32*)((u8*)p + 0x250) = lbl_805422C4;
-    if (isRoomSwitchSet(GetAreaManager(), *(s32*)((u8*)p + 0x248)) == 0 && ((u8*)lbl_8053AAF8)[0x7f] == 1) {
+    if (isRoomSwitchSet(GetAreaManager(), *(s32*)((u8*)p + 0x248)) == 0 && ((u8*)gGameContext)[0x7f] == 1) {
         *(u8*)((u8*)p + 0x255) = 1;
     } else {
         *(u8*)((u8*)p + 0x255) = 0;
@@ -305,10 +305,10 @@ extern "C" void fn_803418B8(Actor* p) {
 extern "C" Actor* fn_80341A00(Actor* p, s16 n) {
     if (p != NULL) {
         *(void**)p = lbl_804AC4D0;
-        if (((u8*)lbl_8053AAF8)[0x7f] == 1) {
-            s32 kind = *(s32*)((u8*)lbl_8053AAF8 + 0x4c);
+        if (((u8*)gGameContext)[0x7f] == 1) {
+            s32 kind = *(s32*)((u8*)gGameContext + 0x4c);
             if (kind != 9 && kind != 0xb) {
-                fn_80138B7C(lbl_8053AAF8);
+                fn_80138B7C(gGameContext);
             }
         }
         __dt__5ActorFv(p, 0);

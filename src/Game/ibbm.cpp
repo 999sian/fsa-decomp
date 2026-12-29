@@ -148,8 +148,8 @@ struct IbbmActor {
 };
 
 extern "C" {
-extern void* lbl_8053AB10;
-extern void* lbl_8053AED0;
+extern void* gGraphicsMgr;
+extern void* gHud;
 void fn_80210630(void* this_, s32 a, s32 b, s32 c, s32 d);
 void fn_80210A30(void* this_, IbbmRect* out);
 void fn_8030C058(void* dl, IbbmRect* r);
@@ -157,18 +157,18 @@ void* GetActorPool();
 s32 fn_801F82CC(void* mgr, void* actor, u8 layer, f32 radius);
 void* ActorPool_GetByHandle(void* base, s32 id);
 void fn_801CB538(u32 id, void* pos, u32 a, u32 b);
-s32 fn_801CD950(f32* value, f32 target, f32 step);
+s32 ApproachByStep(f32* value, f32 target, f32 step);
 void fn_80210990(void* this_, s32 dir, IbbmRect* out);
 u8 fn_80210A6C(void* this_);
 void fn_80341CB0(u32 room, void* pos);
 void* GetAreaManager(void);
-void fn_802D8050(void* mgr, s32 a, s32 b, s32 c);
+void setRoomSwitch(void* mgr, s32 a, s32 b, s32 c);
 void detach__5ActorFv(void* this_);
 f32 fn_80210AF8(s32 dir);
 f32 fn_80210B34(s32 dir);
 void UpdateEmitterPosition(void* h, JGeometry::TVec3<f32>* pos, u32 a, u32 b, u32 c);
 void ItemBase_Init(void* this_);
-void fn_8043D67C(void* mgr, s32 id, s32 a, s32 b);
+void Hud_ShowMessage(void* mgr, s32 id, s32 a, s32 b);
 void Actor_PlaySound(void* this_, s32 p1, s32 p2);
 s32 SpawnParticleEffect(u32 id, void* pos, s32 kind, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e);
 
@@ -192,7 +192,7 @@ void fn_8020FED4(void* this_) {
     r.y0 = r.y0 + p->mPosY;
     r.x1 = r.x1 + p->mPosX;
     r.y1 = r.y1 + p->mPosY;
-    fn_8030C058(*(void**)((char*)lbl_8053AB10 + 0x24), &r);
+    fn_8030C058(*(void**)((char*)gGraphicsMgr + 0x24), &r);
 }
 
 s32 fn_8020FF4C(void* this_) {
@@ -224,7 +224,7 @@ void fn_80210014(void* this_) {
         break;
     case 1:
         if (3.0f != p->mScale.x) {
-            fn_801CD950(&p->mScale.x, 3.0f, 0.004f);
+            ApproachByStep(&p->mScale.x, 3.0f, 0.004f);
             p->mScale.y = p->mScale.x;
             p->mScale.z = p->mScale.x;
             fn_80210990(this_, p->mDirection, &p->mBounds60);
@@ -239,7 +239,7 @@ void fn_80210014(void* this_) {
             fn_80341CB0(p->mRoomId, &p->mPosX);
             s32 flag = p->mSwitchFlagId;
             if (flag != 0) {
-                fn_802D8050(GetAreaManager(), flag, 1, 0xff);
+                setRoomSwitch(GetAreaManager(), flag, 1, 0xff);
             }
             detach__5ActorFv(this_);
         }
@@ -279,7 +279,7 @@ void fn_802101C0(void* this_) {
     p->mTargetId = -1;
     p->mSpeedX = 0.0f;
     p->mSpeedY = 0.0f;
-    fn_8043D67C(lbl_8053AED0, p->mSoundEffectId, 0, 0);
+    Hud_ShowMessage(gHud, p->mSoundEffectId, 0, 0);
     f32 y = p->mScale.y * fn_80210AF8(p->mDirection) + p->mPosY;
     f32 x = p->mScale.x * fn_80210B34(p->mDirection) + p->mPosX;
     JGeometry::TVec3<f32> pos(x, y, 0.0f);

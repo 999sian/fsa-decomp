@@ -13,7 +13,7 @@ extern "C" s32 fn_8023B2B0(s32);
 extern "C" s32 Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
 extern "C" s32 DirectionToAngle(s32);
 extern "C" void fn_801F714C(u16*, u16, s32, s32);
-extern "C" f32 fn_801EE4F0();
+extern "C" f32 Actor_GetEffectScale();
 
 extern "C" u8* GetAreaManager(void);
 extern "C" void* GetPlayerPosition(s32);
@@ -27,8 +27,6 @@ extern "C" s32 fn_8023B5B4(s32 id);
 extern "C" void fn_80235B68(s32 id, s32 h);
 extern "C" void fn_801F3780(void* a, s32 v);
 extern "C" s32 ClassifyBamAngleToQuadrant(u16 angle);
-extern const f32 lbl_8053E5E4;
-extern const f32 lbl_8053E5E8;
 
 class SayaActor {
 public:
@@ -38,12 +36,10 @@ public:
     virtual void v38(); virtual void v3C(); virtual void v40(); virtual void v44();
 };
 
-extern "C" void fn_801F4694(void* this_);
+extern "C" void Actor_PlayDefeatSounds(void* this_);
 extern s32 gLastTouchingPlayer;
 extern s8 lbl_8053ABC8;
-extern f32 lbl_8053E5D0;
 extern f32 lbl_8053E5D4;
-extern f32 lbl_8053E5D8;
 extern u8 lbl_804C6640[0x30];
 
 struct SayaCfg {
@@ -68,7 +64,7 @@ static inline void Saya_setTarget(u8* this_, s32 id) {
     *(s32*)(this_ + 0xD8) = 0;
     *(s32*)(this_ + 0xDC) = 0;
     *(s32*)(this_ + 0xA4) = 0;
-    fn_801F4694(this_);
+    Actor_PlayDefeatSounds(this_);
     if (*(s32*)(this_ + 4) >= 8) {
         *(s32*)(this_ + 0xA8) = 0x1E;
     } else {
@@ -123,12 +119,12 @@ extern "C" void fn_801A3CFC(Actor* actor) {
         lbl_8053ABC8 = 1;
     }
     *(ActorDrawParam*)actor->field_120 = param;
-    if (actor->mAttachedTo >= 0 && lbl_8053E5D0 != actor->mScale.x) {
+    if (actor->mAttachedTo >= 0 && 1.0f != actor->mScale.x) {
         param.field_30 = 8;
         PSMTXScale((f32(*)[4])lbl_804C6640, actor->mScale.x, actor->mScale.y, actor->mScale.y);
-        ((f32(*)[4])lbl_804C6640)[0][3] = lbl_8053E5D4;
-        ((f32(*)[4])lbl_804C6640)[1][3] = lbl_8053E5D4;
-        ((f32(*)[4])lbl_804C6640)[2][3] = lbl_8053E5D4;
+        ((f32(*)[4])lbl_804C6640)[0][3] = 0.0f;
+        ((f32(*)[4])lbl_804C6640)[1][3] = 0.0f;
+        ((f32(*)[4])lbl_804C6640)[2][3] = 0.0f;
         param.mMatrix = (f32(*)[4])lbl_804C6640;
         *(ActorDrawParam*)actor->field_120 = param;
     } else {
@@ -136,13 +132,13 @@ extern "C" void fn_801A3CFC(Actor* actor) {
             PSMTXTrans((f32(*)[4])lbl_804C6640, 0.0f, 0.0f, 0.0f);
             if (actor->mStunTimer < 100) {
                 if ((actor->mStunTimer & 2) == 0) {
-                    ((f32(*)[4])lbl_804C6640)[0][3] = lbl_8053E5D0; // 1.0
-                    ((f32(*)[4])lbl_804C6640)[1][3] = lbl_8053E5D4; // 0.0
-                    ((f32(*)[4])lbl_804C6640)[2][3] = lbl_8053E5D4;
+                    ((f32(*)[4])lbl_804C6640)[0][3] = 1.0f;
+                    ((f32(*)[4])lbl_804C6640)[1][3] = 0.0f;
+                    ((f32(*)[4])lbl_804C6640)[2][3] = 0.0f;
                 } else {
-                    ((f32(*)[4])lbl_804C6640)[0][3] = lbl_8053E5D8; // -1.0
-                    ((f32(*)[4])lbl_804C6640)[1][3] = lbl_8053E5D4;
-                    ((f32(*)[4])lbl_804C6640)[2][3] = lbl_8053E5D4;
+                    ((f32(*)[4])lbl_804C6640)[0][3] = -1.0f;
+                    ((f32(*)[4])lbl_804C6640)[1][3] = 0.0f;
+                    ((f32(*)[4])lbl_804C6640)[2][3] = 0.0f;
                 }
             }
             param.mMatrix = (f32(*)[4])lbl_804C6640;
@@ -167,7 +163,7 @@ struct SayaRandom {
     }
 };
 struct SayaGame { u8 pad[GAME_RNG_SEED]; SayaRandom rnd; };
-extern SayaGame* lbl_8053AAF8;
+extern SayaGame* gGameContext;
 extern const f32 lbl_8053E5E0;
 #pragma opt_propagation off
 #pragma opt_lifetimes off
@@ -222,7 +218,7 @@ extern "C" s32 Saya_HandlePlayerAttack(void* actor, void* hitBox, void* contactP
             if (*(f32*)((u8*)actor+0x14)==lbl_8053E5D4) {
                 union { f32 f; u32 s; } randomBits;
                 f32 one = 1.0f;
-                SayaRandom* random = &lbl_8053AAF8->rnd;
+                SayaRandom* random = &gGameContext->rnd;
                 random->seed = random->seed * 0x19660d + 0x3c6ef35f;
                 randomBits.s = (random->seed >> 9) | 0x3f800000;
                 f32 randomFraction = randomBits.f;
@@ -244,7 +240,7 @@ extern "C" s32 Saya_HandlePlayerAttack(void* actor, void* hitBox, void* contactP
         case 3:
             ((Actor*)attack)->field_11C=0;
             *(s32*)((u8*)actor+0x10c)=playerIndex;
-            fn_801F4694(actor);
+            Actor_PlayDefeatSounds(actor);
             ((SayaActor*)actor)->v24();
             break;
         }
@@ -411,7 +407,7 @@ extern "C" s32 Saya_HandlePlayerTouch(u8* this_, void* box, void* ofs) {
             // On the ground: hop up with a random height.
             union { f32 f; u32 s; } bits;
             f32 one = 1.0f;
-            SayaRandom* rnd = &lbl_8053AAF8->rnd;
+            SayaRandom* rnd = &gGameContext->rnd;
             rnd->seed = rnd->seed * 0x19660d + 0x3c6ef35f;
             bits.s = (rnd->seed >> 9) | 0x3f800000;
             f32 r = bits.f;
@@ -461,7 +457,7 @@ extern "C" s32 Saya_HandlePlayerTouch(u8* this_, void* box, void* ofs) {
         break;
     case 3:
         *(s32*)(this_ + 0x10C) = player;
-        fn_801F4694(this_);
+        Actor_PlayDefeatSounds(this_);
         ((SayaActor*)this_)->v24();
         break;
     }
@@ -603,10 +599,10 @@ extern "C" s32 Saya_UpdateHop(u8* work) {
     if (actor->field_D4 == LaunchPending) {
         switch (hopMode) {
         case 1:
-            launchVelocity = 5.0f + lbl_8053AAF8->rnd.get_sfloat_1();
+            launchVelocity = 5.0f + gGameContext->rnd.get_sfloat_1();
             break;
         case 2:
-            launchVelocity = 2.0f + lbl_8053AAF8->rnd.get_sfloat_1();
+            launchVelocity = 2.0f + gGameContext->rnd.get_sfloat_1();
             break;
         case 3:
             if ((s32)actor->mHealth - 10 <= 0) {
@@ -639,12 +635,13 @@ static inline f32 getSway(u8* actor) { return 3.5f - (s32)(*(s32*)(actor + 0x198
 
 
 #pragma opt_common_subs on
-extern "C" s32 fn_801A5400(u8* this_, void* a4, void* a5) {
+extern "C" s32 fn_801A5400(void* self, void* a4, void* a5) {
+    u8* other;
+    s32 result;
+    s32 heading;
+    u8* this_ = (u8*)self;
     s32 id;
     s32 kind;
-    s32 heading;
-    s32 result;
-    u8* other;
     if ((*(u32*)(this_ + 0xB0) & 0xFF) == 0) return 0;
     result = 0;
     id = fn_8023AE34(a4, *(s32*)(this_ + 4), a5);
@@ -725,25 +722,25 @@ extern "C" s32 fn_801A5400(u8* this_, void* a4, void* a5) {
                 switch (*(s32*)(other + 0x98)) {
                 case 0: {
                     s32 r = *(s32*)(other + 4);
-                    f32 scale = ((f32 (*)(void*))fn_801EE4F0)(this_);
+                    f32 scale = ((f32 (*)(void*))Actor_GetEffectScale)(this_);
                     SpawnParticleEffect(r, this_ + 0xC, 375, 1, 1, 0, 0, 1, scale);
                     break;
                 }
                 case 1: {
                     s32 r = *(s32*)(other + 4);
-                    f32 scale = ((f32 (*)(void*))fn_801EE4F0)(this_);
+                    f32 scale = ((f32 (*)(void*))Actor_GetEffectScale)(this_);
                     SpawnParticleEffect(r, this_ + 0xC, 374, 1, 1, 0, 0, 1, scale);
                     break;
                 }
                 case 2: {
                     s32 r = *(s32*)(other + 4);
-                    f32 scale = ((f32 (*)(void*))fn_801EE4F0)(this_);
+                    f32 scale = ((f32 (*)(void*))Actor_GetEffectScale)(this_);
                     SpawnParticleEffect(r, this_ + 0xC, 373, 1, 1, 0, 0, 1, scale);
                     break;
                 }
                 case 3: {
                     s32 r = *(s32*)(other + 4);
-                    f32 scale = ((f32 (*)(void*))fn_801EE4F0)(this_);
+                    f32 scale = ((f32 (*)(void*))Actor_GetEffectScale)(this_);
                     SpawnParticleEffect(r, this_ + 0xC, 376, 1, 1, 0, 0, 1, scale);
                     break;
                 }
@@ -917,7 +914,7 @@ extern "C" s32 fn_801A5400(u8* this_, void* a4, void* a5) {
             case 10: case 17:
                 break;
             default:
-                ((SayaActor*)this_)->v24();
+                ((SayaActor*)self)->v24();
                 break;
             }
             *(s32*)(this_ + 0xA0) = -1;
@@ -944,11 +941,11 @@ extern "C" s32 fn_801A6108(void* this_, void* a4, void* a5) {
 
 static u8 lbl_804C6640[0x30];
 
-extern "C" f32 fn_801EE4F0(void);
+extern "C" f32 Actor_GetEffectScale(void);
 extern "C" void* SpawnParticleEffect(s32 id, void* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" u8 fn_802242F4(void* this_);
 extern "C" u8 fn_801F305C(void* this_);
-extern "C" void fn_801F2618(void* this_, s32 a, s32 b);
+extern "C" void Actor_ResolveTerrainCollision(void* this_, s32 a, s32 b);
 
 struct SayaOfs;
 struct SayaBox {
@@ -981,7 +978,7 @@ extern "C" s32 Saya_Update(u8* this_) {
     countdown = *(s32*)(this_ + 0xA8);
     if (countdown != 0) {
         if (countdown == 0x1E) {
-            f32 scale = fn_801EE4F0();
+            f32 scale = Actor_GetEffectScale();
             if (scale < 1.0f) {
                 scale = 1.0f;
             }
@@ -1032,7 +1029,7 @@ extern "C" s32 Saya_Update(u8* this_) {
                 *(JGeometry::TVec3<f32>*)(this_ + 0x3C) = JGeometry::TVec3<f32>(0.0f, 0.0f, 0.0f);
             }
             result = 2;
-            fn_801F2618(this_, 0, 0);
+            Actor_ResolveTerrainCollision(this_, 0, 0);
         }
     }
     if (result > 1) {

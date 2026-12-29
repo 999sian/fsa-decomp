@@ -61,6 +61,7 @@ JKRDvdArchive::~JKRDvdArchive() {
 CW_FORCE_STRINGS(JKRDvdArchive_cpp, __FILE__, "isMounted()", "mMountCount == 1")
 #endif
 
+// Load the archive index and reserve a size cache if any file is compressed.
 bool JKRDvdArchive::open(long entryNum)
 {
     mArcInfoBlock = nullptr;
@@ -72,67 +73,67 @@ bool JKRDvdArchive::open(long entryNum)
     mDvdFile = new (JKRGetSystemHeap(), 0) JKRDvdFile(entryNum);
     if (mDvdFile == nullptr)
     {
-        mMountMode = 0;
-        return 0;
+        mMountMode = UNKNOWN_MOUNT_MODE;
+        return false;
     }
-    SDIFileEntry *mem = (SDIFileEntry *)JKRAllocFromSysHeap(32, 32); // NOTE: unconfirmed if this struct was used here
-    if (mem == nullptr)
+    SArcHeader *header = (SArcHeader *)JKRAllocFromSysHeap(sizeof(SArcHeader), 32);
+    if (header == nullptr)
     {
-        mMountMode = 0;
+        mMountMode = UNKNOWN_MOUNT_MODE;
     }
     else
     {
-        JKRDvdToMainRam(entryNum, (u8 *)mem, EXPAND_SWITCH_DECOMPRESS, 32, nullptr, JKRDvdRipper::ALLOC_DIR_TOP, 0, &mCompression, nullptr);
-        DCInvalidateRange(mem, 32);
+        JKRDvdToMainRam(entryNum, (u8 *)header, EXPAND_SWITCH_DECOMPRESS, sizeof(SArcHeader), nullptr, JKRDvdRipper::ALLOC_DIR_TOP, 0, &mCompression, nullptr);
+        DCInvalidateRange(header, sizeof(SArcHeader));
         int alignment = mMountDirection == MOUNT_DIRECTION_HEAD ? 32 : -32;
 
-        mArcInfoBlock = (SArcDataInfo *)JKRAllocFromHeap(mHeap, mem->mSize, alignment);
+        mArcInfoBlock = (SArcDataInfo *)JKRAllocFromHeap(mHeap, header->file_data_offset, alignment);
         if (mArcInfoBlock == nullptr) {
-            mMountMode = 0;
+            mMountMode = UNKNOWN_MOUNT_MODE;
         }
         else {
-            JKRDvdToMainRam(entryNum, (u8 *)mArcInfoBlock, EXPAND_SWITCH_DECOMPRESS, mem->mSize, nullptr, JKRDvdRipper::ALLOC_DIR_TOP, 32, nullptr, nullptr);
-            DCInvalidateRange(mArcInfoBlock, mem->mSize);
+            JKRDvdToMainRam(entryNum, (u8 *)mArcInfoBlock, EXPAND_SWITCH_DECOMPRESS, header->file_data_offset, nullptr, JKRDvdRipper::ALLOC_DIR_TOP, sizeof(SArcHeader), nullptr, nullptr);
+            DCInvalidateRange(mArcInfoBlock, header->file_data_offset);
 
             mDirectories = (SDIDirEntry *)((u8 *)mArcInfoBlock + mArcInfoBlock->node_offset);
             mFileEntries = (SDIFileEntry *)((u8 *)mArcInfoBlock + mArcInfoBlock->file_entry_offset);
             mStrTable = (const char *)((u8 *)mArcInfoBlock + mArcInfoBlock->string_table_offset);
             mExpandSizes = nullptr;
 
-            u8 compressedFiles = 0; // maybe a check for if the last file is compressed?
+            u8 compressionFlags = 0;
 
             SDIFileEntry *fileEntry = mFileEntries;
             for (int i = 0; i < mArcInfoBlock->num_file_entries; i++)
             {
                 u8 flag = fileEntry->mFlag >> 24;
-                if ((flag & 1)) {
-                    compressedFiles |= (flag & JKRARCHIVE_ATTR_COMPRESSION);
+                if (flag & JKRARCHIVE_ATTR_FILE) {
+                    compressionFlags |= (flag & JKRARCHIVE_ATTR_COMPRESSION);
                 }
                 fileEntry++;
             }
 
-            if(compressedFiles != 0) {
-                mExpandSizes = (u32 *)JKRAllocFromHeap(mHeap, mArcInfoBlock->num_file_entries << 2, abs(alignment));
+            if (compressionFlags != 0) {
+                mExpandSizes = (u32 *)JKRAllocFromHeap(mHeap, mArcInfoBlock->num_file_entries * sizeof(u32), abs(alignment));
                 if (mExpandSizes == nullptr)
                 {
                     JKRFreeToSysHeap(mArcInfoBlock);
-                    mMountMode = 0;
+                    mMountMode = UNKNOWN_MOUNT_MODE;
                     goto cleanup;
                 }
-                memset(mExpandSizes, 0, mArcInfoBlock->num_file_entries << 2);
+                memset(mExpandSizes, 0, mArcInfoBlock->num_file_entries * sizeof(u32));
             }
-            _64 = mem->mDataOffset + mem->mSize; // End of data offset?
+            _64 = header->header_length + header->file_data_offset;
         }
     }
-    cleanup:
-    if (mem != nullptr)
+cleanup:
+    if (header != nullptr)
     {
-        JKRFreeToSysHeap(mem);
+        JKRFreeToSysHeap(header);
     }
-    if (mMountMode == 0)
+    if (mMountMode == UNKNOWN_MOUNT_MODE)
     {
 #line 397
-        JUT_REPORT_MSG(":::Cannot alloc memory [%s][%d]\n", __FILE__, __LINE__); // TODO: macro
+        JUT_REPORT_MSG(":::Cannot alloc memory [%s][%d]\n", __FILE__, __LINE__);
         if (mDvdFile != nullptr)
         {
             delete mDvdFile;

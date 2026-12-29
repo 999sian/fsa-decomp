@@ -24,7 +24,10 @@ void __CARDCheckSum(void* ptr, int length, u16* checksum, u16* checksumInv)
 }
 
 /**
- * @note Address: 0x800D757C
+ * Checks that the card's ID block is intact and belongs to this console: its device and size, its
+ * checksums, the serial number (the console's flash ID scrambled with the format time) and the font encoding.
+ *
+ * @note Address: 0x800551C4
  * @note Size: 0x284
  */
 static s32 VerifyID(CARDControl* card)
@@ -42,11 +45,13 @@ static s32 VerifyID(CARDControl* card)
 		return CARD_RESULT_BROKEN;
 	}
 
+	// the checksums cover everything before themselves
 	__CARDCheckSum(id, sizeof(CARDID) - sizeof(u32), &checksum, &checksumInv);
 	if (id->checkSum != checksum || id->checkSumInv != checksumInv) {
 		return CARD_RESULT_BROKEN;
 	}
 
+	// the format time, stored after the 12 serial bytes, seeds the generator that scrambled them
 	rand   = *(OSTime*)&id->serial[12];
 	sramEx = __OSLockSramEx();
 
@@ -113,9 +118,10 @@ static s32 VerifyDir(CARDControl* card, int* outCurrent)
 	return errors;
 }
 
-/**
- * @note Address: 0x800D7A40
- * @note Size: 0x284
+/*
+ * Validates both memory card FAT copies (checksums and free-block counts),
+ * selects the active FAT block if both are valid (copying the newer over the older),
+ * outputs the selected/failing index via outCurrent, and returns the error count.
  */
 static s32 VerifyFAT(CARDControl* card, int* outCurrent)
 {

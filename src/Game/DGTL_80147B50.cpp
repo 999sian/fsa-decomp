@@ -155,19 +155,19 @@ extern "C" u16 gDgtlTailColorEffects[][2];
 extern "C" const f32 lbl_8053D0B4;
 extern "C" const f32 lbl_8053D110;
 extern "C" const f32 lbl_8053D114;
-extern "C" u8* lbl_8053AAF8;
+extern "C" u8* gGameContext;
 extern "C" const f32 lbl_8053D0B0;
 extern "C" const f32 lbl_8053D0F8;
 extern "C" const f32 lbl_8053D108;
 extern "C" const f32 lbl_8053D10C;
 extern "C" s32 Actor_FindOverlappingPlayer(void* a, f32* b, u32* c, u32 e, s32 d);
-extern "C" s32 fn_8022EA0C(s32 a);
+extern "C" s32 ResolveLinkedPlayerIndex(s32 a);
 extern "C" u8 fn_801F2FAC(void* a);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 room, void* pos, s32 a, s32 b, s32 c);
 extern "C" void fn_80134DE4(u8* a, s32 b, s32 c);
-extern "C" u32 fn_804032E8(u32 tag, void* name);
+extern "C" u32 Archive10_GetResource(u32 tag, void* name);
 extern "C" void Actor_DrawTexture(void* this_, u32 id, void* param, s32 n, f32 a, f32 b, f32 c);
 extern "C" void Actor_DrawSobSprite(void* this_, void* name, s32 id, f32 a, f32 b, s32 c, s32 d, s32 e, s32 f);
 extern "C" char lbl_80465D30[];
@@ -237,7 +237,7 @@ extern "C" void fn_80147B50(void* this_) {
         f32 ang = (f32)*(u16*)(p + 0x2ba) / lbl_8053D0B8;
         fn_80147B50_rotMtx(mtx, zero, ang, zero, 1.0f);
         param.c = mtx;
-        u32 id = fn_804032E8(0x44454754, lbl_8049F698[8 + *(s32*)(p + 0x278)]);
+        u32 id = Archive10_GetResource(0x44454754, lbl_8049F698[8 + *(s32*)(p + 0x278)]);
         Actor_DrawTexture(this_, id, &param, -1, 0.0f, 0.0f, 0.0f);
 
         char* pa = p + 0x30;
@@ -254,7 +254,7 @@ extern "C" void fn_80147B50(void* this_) {
             f32 sc = lbl_8053D0B4 - lbl_8053D0BC * (f32)r24;
             fn_80147B50_rotMtx(mtx, zero, a2, zero, sc);
             param.c = mtx;
-            id = fn_804032E8(0x44454754, lbl_8049F698[3 + *(s32*)(p + 0x25c)]);
+            id = Archive10_GetResource(0x44454754, lbl_8049F698[3 + *(s32*)(p + 0x25c)]);
             Actor_DrawTexture(this_, id, &param, -1, 0.0f, 0.0f, 0.0f);
         }
 
@@ -268,7 +268,7 @@ extern "C" void fn_80147B50(void* this_) {
         f32 ang2 = (f32)*(u16*)(p + 0x284) / lbl_8053D0B8;
         fn_80147B50_rotMtx(mtx, zero, ang2, zero, 1.0f);
         param.c = mtx;
-        id = fn_804032E8(0x44454754, lbl_8049F698[lbl_80539F60[*(s32*)(p + 0x258)]]);
+        id = Archive10_GetResource(0x44454754, lbl_8049F698[lbl_80539F60[*(s32*)(p + 0x258)]]);
         Actor_DrawTexture(this_, id, &param, -1, 0.0f, 0.0f, 0.0f);
     }
 }
@@ -281,13 +281,13 @@ extern "C" void fn_802D7440(void* p, s32 x);
 extern "C" void* GetAreaManager(void);
 extern "C" u8 fn_80237948(s32 a, void* b);
 extern "C" void fn_801EF510(void* this_);
-extern "C" void fn_801F2B7C(void* a, s32 b, s32 c, s32 d);
+extern "C" void Actor_HitOverlappingPlayers(void* a, s32 b, s32 c, s32 d);
 extern "C" s32 fn_801F3D94(void* a, s32 b);
-extern "C" u8 fn_801F2618(void* a, s32 b, s32 c);
+extern "C" u8 Actor_ResolveTerrainCollision(void* a, s32 b, s32 c);
 extern "C" s32 Game_CountActivePlayers(void*);
 extern "C" void ApproachClamped(f32* p, f32 a, f32 b, f32 c);
 extern "C" void fn_801F714C(void* p, s32 a, s32 b, s32 c);
-extern "C" s32 fn_801F7818(void*, u32, s32, void*, s32);
+extern "C" s32 ActorPool_ListOfTypeInRoom(void*, u32, s32, void*, s32);
 extern "C" s32 fn_801F68E0(void*);
 extern "C" void fn_801F6884(void*);
 extern "C" void fn_8022ADE4(void);
@@ -295,15 +295,15 @@ extern "C" void fn_8022ADCC(void);
 extern "C" void Sound_StartBgm(void*, s32, s32, s32);
 extern "C" void Actor_FindNearestPlayer(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
 extern "C" void* GetPlayerPosition(s32 i);
-extern "C" u8 fn_801F23BC(void* a, u32 id, void* f0C, void* f18, void* p80, f32* out1, f32* out2, u32 c);
+extern "C" u8 Actor_SweepTerrainCollision(void* a, u32 id, void* f0C, void* f18, void* p80, f32* out1, f32* out2, u32 c);
 extern "C" u8 Player_IsEnabled(s32);
 extern "C" u8 IsPlayerLinked(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" u8 fn_80230188(s32);
-extern "C" u8 fn_8022DCD8(s32);
+extern "C" u8 Player_IsGrabbed(s32);
 extern "C" s32 fn_801A4F5C(s32, f32*, f32*);
 extern "C" s32 Actor_Spawn(void* mgr, u32 tag, u32 id, f32* pos, s32 n);
-extern "C" u8* lbl_8053AB10;
+extern "C" u8* gGraphicsMgr;
 extern "C" void* gSoundMgr;
 extern "C" s32 lbl_8049F678[];
 extern s32 lbl_8053AB30;
@@ -328,7 +328,7 @@ struct DgtlBox {
 };
 
 static inline f32 dgtlRandom() {
-    u8* g = lbl_8053AAF8;
+    u8* g = gGameContext;
     *(u32*)(g + GAME_RNG_SEED) = *(u32*)(g + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
     u32 bits = (*(u32*)(g + GAME_RNG_SEED) >> 9) | 0x3f800000;
     return *(f32*)&bits - lbl_8053D0B4;
@@ -417,17 +417,17 @@ extern "C" void fn_8014821C(char* this_) {
         }
         fn_801EF510(this_);
         if (*(s32*)(this_ + 0x274) > 0) {
-            fn_801F2B7C(this_, *(s32*)(this_ + 0x114), -1, 2);
+            Actor_HitOverlappingPlayers(this_, *(s32*)(this_ + 0x114), -1, 2);
         }
         if (fn_801F3D94(this_, 0) != 0) {
             *(s32*)(this_ + 0x25c) = 4;
-            if (Game_CountActivePlayers(lbl_8053AAF8) > 1) {
+            if (Game_CountActivePlayers(gGameContext) > 1) {
                 *(s32*)(this_ + 0x270) += 1;
                 if (*(s32*)(this_ + 0x270) == 0x14) {
                     i = 0;
                     while (*(s32*)(this_ + 0x280) == *(s32*)(this_ + 0x278) && i < 100) {
                         f32 r;
-                        n = Game_CountActivePlayers(lbl_8053AAF8);
+                        n = Game_CountActivePlayers(gGameContext);
                         i++;
                         r = dgtlRandom();
                         *(s32*)(this_ + 0x280) = (s32)(r * (f32)n);
@@ -450,7 +450,7 @@ extern "C" void fn_8014821C(char* this_) {
             *(u16*)(this_ + 0x284) += 0x1000;
             *(s32*)(this_ + 0x98) = dgtlIndexFromAngle(*(u16*)(this_ + 0x284));
             *(u16*)(this_ + 0x286) = *(u16*)(this_ + 0x284);
-            fn_801F2618(this_, 0, 0);
+            Actor_ResolveTerrainCollision(this_, 0, 0);
             return;
         }
     }
@@ -458,7 +458,7 @@ extern "C" void fn_8014821C(char* this_) {
     switch (*(s32*)(this_ + 0x230)) {
     case 0:
         id = lbl_8053AB38;
-        n = fn_801F7818(GetActorPool(), 0x4447544c, id, list0, -1);
+        n = ActorPool_ListOfTypeInRoom(GetActorPool(), 0x4447544c, id, list0, -1);
         for (i = 0; i < n; i++) {
             char* e = list0[i];
             if (e != 0) {
@@ -479,7 +479,7 @@ extern "C" void fn_8014821C(char* this_) {
         lbl_8053AB34 = 1;
         *(s32*)(this_ + 0x26c) = 0;
         id = lbl_8053AB38;
-        n = fn_801F7818(GetActorPool(), 0x4447544c, id, list1, -1);
+        n = ActorPool_ListOfTypeInRoom(GetActorPool(), 0x4447544c, id, list1, -1);
         for (i = 0; i < n; i++) {
             char* e = list1[i];
             if (e != 0) {
@@ -491,7 +491,7 @@ extern "C" void fn_8014821C(char* this_) {
         }
         *(s32*)(this_ + 0x230) = 2;
     case 2:
-        a = *(char**)(lbl_8053AB10 + 0x24);
+        a = *(char**)(gGraphicsMgr + 0x24);
         if (*(u8*)(a + 0x7f5) == 0) {
             *(u8*)(a + 0x7f4) = 1;
             *(s32*)(a + 0x7f8) = 4;
@@ -500,7 +500,7 @@ extern "C" void fn_8014821C(char* this_) {
             *(f32*)(a + 0x804) = *(f32*)(this_ + 0x14);
             *(u8*)(a + 0x7f6) = 0;
         }
-        a = *(char**)(lbl_8053AB10 + 0x30);
+        a = *(char**)(gGraphicsMgr + 0x30);
         if (*(u8*)(a + 0x284) == 0) {
             *(u8*)(a + 0x284) = 1;
             *(f32*)(a + 0x28c) = lbl_8053D0E0;
@@ -543,7 +543,7 @@ extern "C" void fn_8014821C(char* this_) {
         ApproachClamped((f32*)(this_ + 0x3c), *(f32*)(this_ + 0x2a0), *(f32*)(this_ + 0x288), *(f32*)(this_ + 0x28c));
         ApproachClamped((f32*)(this_ + 0x40), *(f32*)(this_ + 0x2a4), *(f32*)(this_ + 0x288), *(f32*)(this_ + 0x28c));
         ((JGeometry::TVec3f*)(this_ + 0xc))->add(*(JGeometry::TVec3f*)(this_ + 0x3c));
-        if (fn_801F2618(this_, 0, 0)) {
+        if (Actor_ResolveTerrainCollision(this_, 0, 0)) {
             *(u16*)(this_ + 0x284) += 0x8000;
             *(s32*)(this_ + 0x98) = dgtlIndexFromAngle(*(u16*)(this_ + 0x284));
             if (*(s32*)(this_ + 0x29c) == *(s32*)(this_ + 0x98)) {
@@ -569,10 +569,10 @@ extern "C" void fn_8014821C(char* this_) {
             who = -1;
             Actor_FindNearestPlayer(this_, *(s32*)(this_ + 0x198), &ang, &who, 0, 0, *(s32*)(this_ + 0x280), 2);
             if (who >= 0 && *(s32*)(this_ + 0x280) >= 0 && *(s32*)(this_ + 0x280) < 4 &&
-                !fn_801F23BC(this_, *(s32*)(this_ + 4), this_ + 0xc, GetPlayerPosition(*(s32*)(this_ + 0x280)), this_ + 0x80, 0, 0, 0)) {
+                !Actor_SweepTerrainCollision(this_, *(s32*)(this_ + 4), this_ + 0xc, GetPlayerPosition(*(s32*)(this_ + 0x280)), this_ + 0x80, 0, 0, 0)) {
                 *(u16*)(this_ + 0x286) = ang;
             } else if (*(s32*)(this_ + 0x23c) == 0) {
-                if (Game_CountActivePlayers(lbl_8053AAF8) > 1) {
+                if (Game_CountActivePlayers(gGameContext) > 1) {
                     s32 rm;
                     s32 k;
                     for (k = 0; k < 4; k++) {
@@ -582,7 +582,7 @@ extern "C" void fn_8014821C(char* this_) {
                         rm = *(s32*)(this_ + 4);
                         if (rm != GetPlayerRoom(k)) continue;
                         if (fn_80230188(k)) continue;
-                        if (fn_8022DCD8(k)) continue;
+                        if (Player_IsGrabbed(k)) continue;
                         *(s32*)(this_ + 0x280) = k;
                         break;
                     }
@@ -744,7 +744,7 @@ extern "C" void fn_8014821C(char* this_) {
                 pos.y += lbl_8053D0F8 - lbl_8053D0FC * dgtlRandom();
                 Actor_CreateByID(GetActorPool(), 0x48415254, *(s32*)(this_ + 4), &pos, 0, -1, -1);
             }
-            fn_80134DE4(lbl_8053AAF8, 2, 0);
+            fn_80134DE4(gGameContext, 2, 0);
             if (--lbl_8053AB30 == 0) {
                 fn_802D7440(GetAreaManager(), 1);
                 fn_8022ADCC();
@@ -776,14 +776,14 @@ extern "C" void fn_8014821C(char* this_) {
         }
         *(u32*)(this_ + 0xb0) = 0;
         if (*(s32*)(this_ + 0x90) == 2 && lbl_80539F58 < 0) {
-            if (Game_CountActivePlayers(lbl_8053AAF8) > 1) {
+            if (Game_CountActivePlayers(gGameContext) > 1) {
                 Actor_CreateByID(GetActorPool(), 0x474f4c44, *(s32*)(this_ + 4), this_ + 0xc, 0x1e, -1, -1);
                 Actor_CreateByID(GetActorPool(), 0x52555059, *(s32*)(this_ + 4), this_ + 0xc, 5, -1, -1);
             }
             *(u8*)(this_ + 0x11c) = 0;
         }
         if (*(s32*)(this_ + 0x90) == 3 && lbl_80539F5C < 0) {
-            if (Game_CountActivePlayers(lbl_8053AAF8) > 1) {
+            if (Game_CountActivePlayers(gGameContext) > 1) {
                 Actor_CreateByID(GetActorPool(), 0x474f4c44, *(s32*)(this_ + 4), this_ + 0xc, 0x1e, -1, -1);
                 Actor_CreateByID(GetActorPool(), 0x52555059, *(s32*)(this_ + 4), this_ + 0xc, 5, -1, -1);
             }
@@ -853,7 +853,7 @@ extern "C" s32 fn_80149AEC(char* this_) {
     ((DgtlObj*)this_)->hitFlags = 0x08040000;
     for (i = 0; i < 4; ++i) {
         s32 player = Actor_FindOverlappingPlayer(this_, 0, 0, 1, i);
-        if (player >= 0 && (player == ((DgtlObj*)this_)->tailColor || fn_8022EA0C(player) == ((DgtlObj*)this_)->tailColor) && fn_801F2FAC(this_) && ((DgtlObj*)this_)->actorHealth != 10000) {
+        if (player >= 0 && (player == ((DgtlObj*)this_)->tailColor || ResolveLinkedPlayerIndex(player) == ((DgtlObj*)this_)->tailColor) && fn_801F2FAC(this_) && ((DgtlObj*)this_)->actorHealth != 10000) {
             ((DgtlObj*)this_)->blockedCount = 0;
             ((DgtlObj*)this_)->pos.z = lbl_8053D0B0;
             ((DgtlObj*)this_)->velocity.z = lbl_8053D0B0;
@@ -893,7 +893,7 @@ extern "C" s32 fn_80149AEC(char* this_) {
                 ((DgtlObj*)this_)->bodyEff[i] = 0;
             }
         }
-        fn_80134DE4(lbl_8053AAF8, 168, 0);
+        fn_80134DE4(gGameContext, 168, 0);
         ((DgtlObj*)this_)->state = DGTL_STATE_DYING;
     } else {
         if (((DgtlObj*)this_)->health == 1) ((DgtlObj*)this_)->speed = lbl_8053D10C;
@@ -978,7 +978,7 @@ extern "C" s32 Dgtl_UpdateTailChange(char* this_) {
     tries = 0;
     while (self->prevTailColor == self->tailColor && tries < 100) {
         tries++;
-        u8* game = lbl_8053AAF8;
+        u8* game = gGameContext;
         *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
         u32 bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
         f32 random = *(f32*)&bits; /* in [1, 2) */
@@ -1175,7 +1175,7 @@ extern "C" void fn_8014A5F4(char* this_) {
     obj->eff[0] = 0;
     obj->eff[1] = 0;
 
-    game = lbl_8053AAF8;
+    game = gGameContext;
     *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
     bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
     random = *(f32*)&bits;

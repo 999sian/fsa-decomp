@@ -27,7 +27,7 @@ struct EffArgs {
 extern "C" void fn_801158B8(u8* this_ = 0);
 extern "C" void fn_8010DF58(void*);
 extern "C" void fn_802F745C(void* mgr, f32* pos, void* tgt, EffArgs* args);
-extern void* lbl_8053AB10;
+extern void* gGraphicsMgr;
 extern f32 lbl_8053C730;
 extern "C" void PSMTXTrans(f32 m[3][4], f32 x, f32 y, f32 z);
 extern f32 lbl_8053C6D4;
@@ -39,8 +39,8 @@ extern const f32 lbl_8053C6DC;
 extern f32 lbl_8053C6E0;
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 i);
 extern "C" void fn_80115BC4(const char* p, const JGeometry::TVec3<f32>* a, JGeometry::TVec3<f32>* b);
-extern "C" void fn_8023DFF4(s32 i, JGeometry::TVec3<f32>* pos);
-extern "C" void fn_80230498(s32 i, JGeometry::TVec3<f32>* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void Player_AddDisplacement(s32 i, JGeometry::TVec3<f32>* pos);
+extern "C" void SetPlayerPoseAtPosition(s32 i, JGeometry::TVec3<f32>* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_801D1C18(void* p);
 extern "C" void fn_8010E074(void*);
 extern "C" void fn_801D267C(void*);
@@ -53,15 +53,15 @@ extern "C" void __dl__FPv(void*);
 extern "C" void fn_8010DF78(void);
 extern "C" void* GetDemoState(void);
 extern "C" void fn_801183BC(void);
-extern "C" void fn_8030C210(void* a, void* b);
+extern "C" void Camera_AddFocusPoint(void* a, void* b);
 extern "C" void Actor_PlaySound(void* p, s32 a, s32 b);
 extern "C" void fn_8022FE80(s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" u8 fn_803865B8(s32 a);
-extern "C" void fn_80388EEC(s32 a);
+extern "C" void Talk_TryFinish(s32 a);
 extern "C" void UpdateEmitterPosition(void* p, void* a, s32 b, s32 c, s32 d);
 extern "C" void fn_801EB418(void* a, void* b);
 extern "C" u8 fn_801EB648(void* a);
-extern "C" void fn_801CD950(void* p, f32 a, f32 b);
+extern "C" void ApproachByStep(void* p, f32 a, f32 b);
 extern s16 lbl_8053AA88;
 extern s8 lbl_8053AA8A;
 extern f32 lbl_8053C704;
@@ -124,7 +124,7 @@ extern "C" void fn_801158B8(u8* this_) {
     pos.z = 0.0f;
     void* tgt = *(void**)(this_ + 0x32c);
     if (*(s32*)(this_ + 4) < 8) {
-        fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos.x, tgt, &args);
+        fn_802F745C(*(void**)((u8*)gGraphicsMgr + 0x20), &pos.x, tgt, &args);
     }
 }
 
@@ -140,9 +140,9 @@ extern "C" s32 fn_80115A7C(char* p) {
         f32 dx2 = dx * dx;
         f32 dy2 = dy * dy;
         if (JMAFastSqrt(dx2 + dy2) <= lbl_8053C6DC) {
-            fn_80230498(i, &a, *(s32*)(p + 0x280) + 0x3b5, (s32)lbl_8053C6E0, -0x80, -0x80, 1);
+            SetPlayerPoseAtPosition(i, &a, *(s32*)(p + 0x280) + 0x3b5, (s32)lbl_8053C6E0, -0x80, -0x80, 1);
         } else {
-            fn_8023DFF4(i, &a);
+            Player_AddDisplacement(i, &a);
         }
     }
     fn_801D1C18(p + 0x270);
@@ -232,7 +232,7 @@ extern "C" void fn_80115D8C(char* p, JGeometry::TVec3<f32>* __restrict a, JGeome
                 dir.set(0.0f, 0.1f);
             } else {
                 f32 len = dir.length();
-                fn_801CD950(&len, 20.0f, 0.9f);
+                ApproachByStep(&len, 20.0f, 0.9f);
                 dir.normalize();
                 dir.scale(len);
             }
@@ -271,17 +271,17 @@ static inline void startStage(s32 stage, s32 area) {
 extern "C" void DMGF_SetState(DMGFActor* self, s32 state) {
     extern void EffectRing_Start(void*, s32, void*);
     extern void fn_80134DE4(void*, s32, s32);
-    extern void* lbl_8053AAF8;
+    extern void* gGameContext;
     extern void* GetDemoState(void);
     extern void DemoState_PauseClock(void);
-    extern void fn_80230FD0(s32, s32);
+    extern void PlayPlayerSoundByIndex(s32, s32);
     extern s32 SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
     extern void Actor_PlaySound(void*, s32, s32);
     extern void ReleaseEmitter(void*);
     extern s32 getInstance__10ScreenFadeFv(void);
     extern void fn_80119998(s32, s32, s32, s32, s32, s32, s32, s32);
     extern void* GetActorPool(void);
-    extern u32 fn_801F7A08(void*, u32);
+    extern u32 ActorPool_FindFirstOfType(void*, u32);
     extern u32 ActorPool_GetByHandle(void*, u32);
     extern void fn_802B3A3C(void);
     extern u8 fn_8038BD08(s32, s32, s32, void*, s32);
@@ -294,7 +294,7 @@ extern "C" void DMGF_SetState(DMGFActor* self, s32 state) {
         break;
     case DMGF_STATE_1:
         self->mEffectRingTargetAlpha = lbl_8053C6E0;
-        fn_80134DE4(lbl_8053AAF8, 5, 0);
+        fn_80134DE4(gGameContext, 5, 0);
         break;
     case DMGF_STATE_2:
         GetDemoState();
@@ -303,7 +303,7 @@ extern "C" void DMGF_SetState(DMGFActor* self, s32 state) {
     case DMGF_SINK:
         self->mVel.y = 0.0f;
         for (s32 player = 0; player < 4; player++) {
-            fn_80230FD0(player, 0x10003);
+            PlayPlayerSoundByIndex(player, 0x10003);
         }
         break;
     case DMGF_PULL:
@@ -327,7 +327,7 @@ extern "C" void DMGF_SetState(DMGFActor* self, s32 state) {
         break;
     case DMGF_FLOAT:
         fn_80119998(getInstance__10ScreenFadeFv(), 0x78, 0, 1, 0, 0, 0x46, 0);
-        handle = fn_801F7A08(GetActorPool(), 'SWEV');
+        handle = ActorPool_FindFirstOfType(GetActorPool(), 'SWEV');
         if (ActorPool_GetByHandle(GetActorPool(), handle)) {
             fn_802B3A3C();
         }
@@ -352,7 +352,7 @@ extern "C" void DMGF_SetState(DMGFActor* self, s32 state) {
     case DMGF_NEXT_STAGE:
         currentSlot()->setFlag(1);
         startStage(0, 0);
-        fn_80136798(lbl_8053AAF8, 6, 0);
+        fn_80136798(gGameContext, 6, 0);
         break;
     case DMGF_TALK:
     case DMGF_STATE_11:
@@ -461,7 +461,7 @@ extern "C" void fn_80116458(u8* this_) {
         if (tgt != 0) {
             f32* pos = (f32*)(this_ + 0xc);
             if (*(s32*)(this_ + 4) < 8) {
-                fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), pos, tgt, &args);
+                fn_802F745C(*(void**)((u8*)gGraphicsMgr + 0x20), pos, tgt, &args);
             }
         }
     }
@@ -473,16 +473,16 @@ extern "C" void fn_8011661C(u8* this_) {
     DMGFActor* actor = (DMGFActor*)this_;
     fn_8010DF78(); // Actor's own update; takes this_, still in r3
     if (actor->mState >= DMGF_STATE_2 && actor->mState <= DMGF_TALK) {
-        u8* screen = *(u8**)((u8*)lbl_8053AB10 + 0x30);
+        u8* screen = *(u8**)((u8*)gGraphicsMgr + 0x30);
         if (screen[0x284] == 0) {
             f32 value = 0.05f;
             screen[0x284] = 1;
             *(f32*)(screen + 0x28c) = value;
         }
         // keep it in view, and look at it
-        fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), &actor->mPos);
+        Camera_AddFocusPoint(*(void**)((u8*)gGraphicsMgr + 0x24), &actor->mPos);
         JGeometry::TVec3<f32> focus = actor->mPos;
-        DMGFCameraFocus* camera = *(DMGFCameraFocus**)((u8*)lbl_8053AB10 + 0x24);
+        DMGFCameraFocus* camera = *(DMGFCameraFocus**)((u8*)gGraphicsMgr + 0x24);
         if (camera->mLocked == 0) {
             camera->mRequested = 1;
             camera->mKind = DMGF_CAMERA_FOCUS_KIND;
@@ -504,9 +504,9 @@ extern "C" void fn_8011661C(u8* this_) {
     case DMGF_SINK:
         // speed up slowly (to 0.4); slow down if it's more than 24 above where it started
         if (actor->mStartPos.y - actor->mPos.y <= lbl_8053C710) {
-            fn_801CD950(&actor->mVel.y, lbl_8053C714, lbl_8053C718);
+            ApproachByStep(&actor->mVel.y, lbl_8053C714, lbl_8053C718);
         } else {
-            fn_801CD950(&actor->mVel.y, lbl_8053C6D0, lbl_8053C71C);
+            ApproachByStep(&actor->mVel.y, lbl_8053C6D0, lbl_8053C71C);
         }
         // 48 below where it started, the cutscene goes on
         if (actor->mPos.y - actor->mStartPos.y >= lbl_8053C720) {
@@ -573,7 +573,7 @@ extern "C" void fn_8011661C(u8* this_) {
         fn_8022FE80(0, actor->mRoom, actor->mHandle, 1, 0);
         // once the message has been read, close it and let the cutscene go on
         if (fn_803865B8(0)) {
-            fn_80388EEC(0);
+            Talk_TryFinish(0);
             GetDemoState();
             fn_801183BC();
         }
@@ -594,8 +594,8 @@ extern "C" void fn_8011661C(u8* this_) {
 
 extern "C" char lbl_8049D930[];
 extern "C" void fn_8010DF98(void*);
-extern "C" s32 fn_804032E8(u32 tag, u32 id);
-extern "C" void fn_801D2608(void*, void*, s32);
+extern "C" s32 Archive10_GetResource(u32 tag, u32 id);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void*, void*, s32);
 extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
 extern "C" void fn_801D1F14(void*, f32);
 extern "C" s32 lbl_80539F08;
@@ -608,23 +608,23 @@ public:
     virtual s32 vf18(u32 type, const char* name);
 };
 extern "C" char lbl_80464A14[];
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern f32 lbl_8053C704;
 extern f32 lbl_8053C6D0;
 extern "C" void fn_801169E8(char* p) {
     fn_8010DF98(p);
     u32* ids = (u32*)lbl_8049D930;
     for (s32 i = 0; i < 4; i++) {
-        *(s32*)(p + 0x31c + i * 4) = fn_804032E8(0x54494D47, ids[i]);
+        *(s32*)(p + 0x31c + i * 4) = Archive10_GetResource(0x54494D47, ids[i]);
     }
-    *(s32*)(p + 0x32c) = (*(DMGF_ResMgr**)((char*)lbl_8053AAF8 + 0xa4))->vf18(0x3f3f3f3f, lbl_80464A14);
+    *(s32*)(p + 0x32c) = (*(DMGF_ResMgr**)((char*)gGameContext + 0xa4))->vf18(0x3f3f3f3f, lbl_80464A14);
     *(f32*)(p + 0x14) = 20.0f;
     *(f32*)(p + 0x3c) = *(f32*)(p + 0x40) = *(f32*)(p + 0x44) = 0.0f;
     *(u8*)(p + 0x11d) = 0;
-    fn_801D2608(p + 0x238, &lbl_80539F08, 1);
+    AnmSeqCtrl_SetSequenceTable(p + 0x238, &lbl_80539F08, 1);
     AnmSeqCtrl_SetSeq(p + 0x238, 0, 2, 0);
     fn_801D1F14(p + 0x238, 0.0f);
-    fn_801D2608(p + 0x270, &lbl_80539F08, 1);
+    AnmSeqCtrl_SetSequenceTable(p + 0x270, &lbl_80539F08, 1);
     AnmSeqCtrl_SetSeq(p + 0x270, 0, 2, 0);
     fn_801D1F14(p + 0x270, 0.0f);
     *(JGeometry::TVec3<f32>*)(p + 0x308) = *(JGeometry::TVec3<f32>*)(p + 0xc);

@@ -79,7 +79,7 @@ struct Tu80390818_Game {
     u8 pad50[0x7F - 0x50];
     u8 b7F;
 };
-extern Tu80390818_Game* lbl_8053AAF8;
+extern Tu80390818_Game* gGameContext;
 
 static inline bool Tu80390818_inModeA(Tu80390818_Game* g) {
     bool r = false;
@@ -96,7 +96,7 @@ static inline bool Tu80390818_inModeB(Tu80390818_Game* g) {
     return r;
 }
 static inline bool Tu80390818_isShared() {
-    Tu80390818_Game* g = lbl_8053AAF8;
+    Tu80390818_Game* g = gGameContext;
     if (g->b7F) {
         return Tu80390818_inModeA(g) != 0;
     } else {
@@ -106,14 +106,14 @@ static inline bool Tu80390818_isShared() {
 
 extern "C" void* GetActorPool(void);
 extern "C" u8* ActorPool_GetByHandle(void* mgr, s32 id);
-extern "C" u8 fn_802EB27C(u8* actor);
+extern "C" u8 Tkra_ReleaseLinkedActors(u8* actor);
 
 static inline u8* Tu80390818_getActor(s32 id) {
     return ActorPool_GetByHandle(GetActorPool(), id);
 }
 
 static inline bool Tu80390818_isSharedMode() {
-    Tu80390818_Game* g = lbl_8053AAF8;
+    Tu80390818_Game* g = gGameContext;
     return g->b7F
         ? (u8)(g->mode == 7 || g->mode == 8 || g->mode == 9 || g->mode == 0x16 || g->mode == 10 || g->mode == 11) != 0
         : (u8)(g->mode == 7 || g->mode == 8 || g->mode == 9 || g->mode == 0x16 || g->mode == 10 || g->mode == 11 || g->mode == 12) != 0;
@@ -123,7 +123,7 @@ static inline void Tu80390818_releaseActor(s32 id) {
     if (Tu80390818_isSharedMode() == true) {
         u8* a = ActorPool_GetByHandle(GetActorPool(), id);
         if (a != 0 && *(u32*)(a + 0x1A0) == 'TKRA') {
-            fn_802EB27C(a);
+            Tkra_ReleaseLinkedActors(a);
         }
     }
 }
@@ -135,16 +135,16 @@ static inline bool Tu80390818_modeB(const Tu80390818_Game* g) {
     return g->mode == 7 || g->mode == 8 || g->mode == 9 || g->mode == 0x16 || g->mode == 10 || g->mode == 11 || g->mode == 12;
 }
 static inline bool Tu80390818_shared2() {
-    if (lbl_8053AAF8->b7F) {
-        return Tu80390818_modeA(lbl_8053AAF8) != 0;
+    if (gGameContext->b7F) {
+        return Tu80390818_modeA(gGameContext) != 0;
     }
-    return Tu80390818_modeB(lbl_8053AAF8) != 0;
+    return Tu80390818_modeB(gGameContext) != 0;
 }
 static inline void Tu80390818_release2(s32 id) {
     if (Tu80390818_shared2() == true) {
         u8* a = ActorPool_GetByHandle(GetActorPool(), id);
         if (a != 0 && *(u32*)(a + 0x1A0) == 'TKRA') {
-            fn_802EB27C(a);
+            Tkra_ReleaseLinkedActors(a);
         }
     }
 }
@@ -158,36 +158,37 @@ static inline u8 Tu80390818_inModeBU8(Tu80390818_Game* g) {
     return g->mode == 7 || g->mode == 8 || g->mode == 9 || g->mode == 0x16 || g->mode == 10 || g->mode == 11 || g->mode == 12;
 }
 static inline bool Tu80390818_isSharedModeU8() {
-    Tu80390818_Game* g = lbl_8053AAF8;
+    Tu80390818_Game* g = gGameContext;
     if (g->b7F) {
         return Tu80390818_inModeAU8(g);
     }
     return Tu80390818_inModeBU8(g);
 }
 
-extern "C" s32 fn_803908D0(Tu80390818* t) {
-    s32 id;
-    s32 i;
-    for (i = 0; i < 4; i++) {
-        id = t->m48->m180[i];
-        if (id >= 0) {
+extern "C" s32 MessageWindow_TryClearLinkedActors(Tu80390818* windows) {
+    // Clear each player's TV and GBA handles, stopping if a shared TKRA release fails.
+    s32 handle;
+    s32 player;
+    for (player = 0; player < 4; player++) {
+        handle = windows->tvWindow->linkedActors[player];
+        if (handle >= 0) {
             if (Tu80390818_isSharedModeU8() == true) {
-                u8* a = Tu80390818_getActor(id);
-                if (a != 0 && *(u32*)(a + 0x1A0) == 'TKRA' && !fn_802EB27C(a)) {
+                u8* actor = Tu80390818_getActor(handle);
+                if (actor != 0 && *(u32*)(actor + 0x1A0) == 'TKRA' && !Tkra_ReleaseLinkedActors(actor)) {
                     return 0;
                 }
             }
-            t->m48->m180[i] = -1;
+            windows->tvWindow->linkedActors[player] = -1;
         }
-        id = t->m4C->m180[i];
-        if (id >= 0) {
+        handle = windows->gbaWindow->linkedActors[player];
+        if (handle >= 0) {
             if (Tu80390818_isSharedModeU8() == true) {
-                u8* a = Tu80390818_getActor(id);
-                if (a != 0 && *(u32*)(a + 0x1A0) == 'TKRA' && !fn_802EB27C(a)) {
+                u8* actor = Tu80390818_getActor(handle);
+                if (actor != 0 && *(u32*)(actor + 0x1A0) == 'TKRA' && !Tkra_ReleaseLinkedActors(actor)) {
                     return 0;
                 }
             }
-            t->m4C->m180[i] = -1;
+            windows->gbaWindow->linkedActors[player] = -1;
         }
     }
     return 1;
@@ -300,7 +301,7 @@ extern "C" u16 fn_80390C6C(Tu80390818* t) {
     return t->m26;
 }
 
-extern "C" s32 fn_80390E40(Tu80390818* t, s32 v, u8 force) {
+extern "C" s32 MsgSub_TrySetMessageId(Tu80390818* t, s32 v, u8 force) {
     if (t->m24 == 0 || force) {
         t->m20 = v;
         return 1;
@@ -315,7 +316,7 @@ extern "C" void fn_80396F94(Tu80390818_Sub*);
 extern "C" void fn_80396884(Tu80390818_Sub*);
 extern "C" void fn_803944EC(Tu80390818_Sub*, f32);
 extern u8 lbl_8053AD04[8];
-extern u8 lbl_8050DB0C[];
+extern u8 gMenuSettings[];
 extern f32 lbl_80543168;
 
 struct Tu80390818_Vec {
@@ -333,7 +334,7 @@ struct Tu80390818_Top {
     u8 pad0[0x24];
     Tu80390818_Inner* m24;
 };
-extern Tu80390818_Top* lbl_8053AB10;
+extern Tu80390818_Top* gGraphicsMgr;
 
 extern "C" void fn_80390E68(Tu80390818* t) {
     u8 b = 0;
@@ -417,7 +418,7 @@ extern "C" void MsgSub_Update(Tu80390818* message) {
         Tu80390818_Vec anchor;
         u8 layout;
         if (message->flags & MESSAGE_WINDOW_USE_CONFIGURED_SCALE) {
-            fn_803944EC(message->tvWindow, *(f32*)(lbl_8050DB0C + 0x38));
+            fn_803944EC(message->tvWindow, *(f32*)(gMenuSettings + 0x38));
         } else {
             fn_803944EC(message->tvWindow, lbl_80543168);
         }
@@ -474,104 +475,105 @@ extern "C" void MsgSub_Update(Tu80390818* message) {
     }
     message->previousState = message->state;
     if (message->state == MESSAGE_WINDOW_TV_OPEN || message->state == MESSAGE_WINDOW_TV_PREPARE || message->state == MESSAGE_WINDOW_TV_ACTIVE) {
-        if (lbl_8053AB10->m24->m179 == 0) {
-            lbl_8053AB10->m24->m17B = 1;
+        if (gGraphicsMgr->m24->m179 == 0) {
+            gGraphicsMgr->m24->m17B = 1;
         }
     }
 }
 
 #pragma optimization_level 3
 #pragma opt_strength_reduction off
-extern "C" void fn_803913E0(Tu80390818* t) {
-    s32 i;
-    t->m08 = 0;
-    t->m25 = 0;
-    t->m26 = 0;
-    t->m41 = 0;
-    t->m40 = 1;
-    t->m10 = 0;
-    t->m14 = 0;
-    t->m42 = 0;
-    t->m43 = 0;
-    i = 0;
+// Clear a message window's progress (keeping its message code and state) before it shows the next
+// message, and release the actors linked to both its TV and GBA windows (TKRA ones in shared mode).
+extern "C" void MessageWindow_ResetForNextMessage(Tu80390818* window) {
+    s32 slot;
+    window->m08 = 0;
+    window->previousState = 0;
+    window->m26 = 0;
+    window->m41 = 0;
+    window->messageResult = 1;
+    window->m10 = 0;
+    window->m14 = 0;
+    window->m42 = 0;
+    window->textReadCount = 0;
+    slot = 0;
     do {
-        s32 id = t->m48->m180[i];
-        if (id >= 0) {
+        s32 handle = window->tvWindow->linkedActors[slot];
+        if (handle >= 0) {
             if (Tu80390818_isShared() == true) {
-                u8* a = ActorPool_GetByHandle(GetActorPool(), id);
-                if (a != 0 && *(u32*)(a + 0x1A0) == 'TKRA') {
-                    fn_802EB27C(a);
+                u8* actor = ActorPool_GetByHandle(GetActorPool(), handle);
+                if (actor != 0 && *(u32*)(actor + 0x1A0) == 'TKRA') {
+                    Tkra_ReleaseLinkedActors(actor);
                 }
             }
-            t->m48->m180[i] = -1;
+            window->tvWindow->linkedActors[slot] = -1;
         }
-        id = t->m4C->m180[i];
-        if (id >= 0) {
+        handle = window->gbaWindow->linkedActors[slot];
+        if (handle >= 0) {
             if (Tu80390818_isShared() == true) {
-                u8* a = ActorPool_GetByHandle(GetActorPool(), id);
-                if (a != 0 && *(u32*)(a + 0x1A0) == 'TKRA') {
-                    fn_802EB27C(a);
+                u8* actor = ActorPool_GetByHandle(GetActorPool(), handle);
+                if (actor != 0 && *(u32*)(actor + 0x1A0) == 'TKRA') {
+                    Tkra_ReleaseLinkedActors(actor);
                 }
             }
-            t->m4C->m180[i] = -1;
+            window->gbaWindow->linkedActors[slot] = -1;
         }
-        i++;
-    } while (i < 4);
-}
-#pragma optimization_level 4
-#pragma opt_strength_reduction on
-extern "C" void fn_80391678(Tu80390818* t) {
-    s32 id;
-    s32 i;
-    t->m08 = 0;
-    t->m20 = 0;
-    t->m24 = 0;
-    t->m25 = t->m24;
-    t->m26 = 0;
-    t->m41 = 0;
-    t->m40 = 1;
-    t->m28 = 0;
-    t->m10 = 0;
-    t->m14 = 0;
-    t->m42 = 0;
-    t->m43 = 0;
-    t->m3C = 0;
-    t->m3E = 0;
-    t->m34 = 0;
-    t->m38 = 0;
-    t->m30 = -1;
-    t->m50 = 0.0f;
-    t->m54 = 0.0f;
-    t->m58 = 0.0f;
-    t->m44 = 0;
-    if (gMsgMgr->mED != 0 && t->m18 == gMsgMgr->m110) {
-        gMsgMgr->mED = 0;
-    }
-    for (i = 0; i < 4; i++) {
-        id = t->m48->m180[i];
-        if (id >= 0) {
-            if (Tu80390818_shared2() == true) {
-                u8* a = ActorPool_GetByHandle(GetActorPool(), id);
-                if (a != 0 && *(u32*)(a + 0x1A0) == 'TKRA') {
-                    fn_802EB27C(a);
-                }
-            }
-            t->m48->m180[i] = -1;
-        }
-        id = t->m4C->m180[i];
-        if (id >= 0) {
-            if (Tu80390818_shared2() == true) {
-                u8* a = ActorPool_GetByHandle(GetActorPool(), id);
-                if (a != 0 && *(u32*)(a + 0x1A0) == 'TKRA') {
-                    fn_802EB27C(a);
-                }
-            }
-            t->m4C->m180[i] = -1;
-        }
-    }
+        slot++;
+    } while (slot < 4);
 }
 #pragma optimization_level 3
-#pragma opt_strength_reduction off
+#pragma opt_strength_reduction on
+// Reset the message and release linked TKRA actors for both displays in shared mode.
+extern "C" void MessageWindow_Reset(Tu80390818* window) {
+    s32 handle;
+    s32 slot;
+    window->m08 = 0;
+    window->messageCode = 0;
+    window->state = MESSAGE_WINDOW_IDLE;
+    window->previousState = window->state;
+    window->m26 = 0;
+    window->m41 = 0;
+    window->messageResult = 1;
+    window->flags = 0;
+    window->m10 = 0;
+    window->m14 = 0;
+    window->m42 = 0;
+    window->textReadCount = 0;
+    window->m3C = 0;
+    window->m3E = 0;
+    window->m34 = 0;
+    window->m38 = 0;
+    window->speakerHandle = -1;
+    window->positionX = 0.0f;
+    window->m54 = 0.0f;
+    window->m58 = 0.0f;
+    window->windowType = 0;
+    if (gMsgMgr->mED != 0 && window->playerIndex == gMsgMgr->m110) {
+        gMsgMgr->mED = 0;
+    }
+    for (slot = 0; slot < 4; slot++) {
+        handle = window->tvWindow->m180[slot];
+        if (handle >= 0) {
+            if (Tu80390818_isSharedModeU8() == true) {
+                u8* actor = Tu80390818_getActor(handle);
+                if (actor != 0 && *(u32*)(actor + 0x1A0) == 'TKRA') {
+                    Tkra_ReleaseLinkedActors(actor);
+                }
+            }
+            window->tvWindow->m180[slot] = -1;
+        }
+        handle = window->gbaWindow->m180[slot];
+        if (handle >= 0) {
+            if (Tu80390818_isSharedModeU8() == true) {
+                u8* actor = Tu80390818_getActor(handle);
+                if (actor != 0 && *(u32*)(actor + 0x1A0) == 'TKRA') {
+                    Tkra_ReleaseLinkedActors(actor);
+                }
+            }
+            window->gbaWindow->m180[slot] = -1;
+        }
+    }
+}
 // ---- from src/Game/Dtor_lbl804AF490_80391974.cpp ----
 // fn_80391974 - actor@lbl_804AF490: destructor. Reinstalls the base
 // vtable, calls own virtual slot 0 (byte offset 0x8) on this->0x48 and

@@ -8,21 +8,17 @@
 #include "JSystem/JGeometry/Vec.h"
 #undef PSMTXCopy
 
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern "C" void* GetPlayerPosition(u32 id);
 extern "C" void* GetPlayerRoom(u32 id);
 extern "C" void* GetActorPool(void);
 extern "C" void Actor_CreateByID(void*, u32, void*, void*, u32, s32, s32);
 extern "C" u8 fn_80134CC8(void*);
-static inline void spawnPeff_8013C628(u8* self, u32 kind) {
-    u32 id = *(u32*)(self + 0x4);
-    void* a = GetPlayerPosition(id);
-    void* b = GetPlayerRoom(*(u32*)(self + 0x4));
-    void* m = GetActorPool();
-    Actor_CreateByID(m, 0x50454646, b, a, (id & 3) | kind, -1, id);
+static inline void spawnPeff_8013C628(void* room, void* pos, u32 id, u32 kind) {
+    Actor_CreateByID(GetActorPool(), 0x50454646, room, pos, (id & 3) | kind, -1, id);
 }
 extern "C" void fn_8013B438(void*);
-extern "C" void fn_8013B490(void*);
+extern "C" void Graphics_SetOrthoPort(void*);
 extern "C" void PSMTXIdentity(f32 (*m)[4]);
 extern "C" void PSMTXCopy(const void*, void*);
 extern "C" void C_MTXLightOrtho(f32 (*m)[4], f32 t, f32 b, f32 l, f32 r, f32 sS, f32 sT, f32 tS, f32 tT);
@@ -30,7 +26,7 @@ extern "C" void draw__17JPAEmitterManagerFPC11JPADrawInfoUc(void*, const void*, 
 extern "C" void capture__10JUTTextureFii9_GXTexFmtbUc(void*, s32, s32, u8, u8, u8);
 extern "C" void GXSetAlphaUpdate(u8);
 extern "C" u8* sManager__8JUTVideo;
-extern u8* lbl_8053AB10;
+extern u8* gGraphicsMgr;
 
 namespace JGeometry {
 template <typename T> struct TVec3;
@@ -44,7 +40,23 @@ struct EffVec3 {
         z = z_;
     }
 };
-struct JPAEmitterCallBack;
+struct JPAEmitterCallBack {
+    virtual ~JPAEmitterCallBack() = 0;
+    virtual void execute(JPABaseEmitter*);
+    virtual void executeAfter(JPABaseEmitter*);
+    virtual void draw(JPABaseEmitter*);
+    virtual void drawAfter(JPABaseEmitter*);
+};
+struct EffDrawCallBack : public JPAEmitterCallBack {
+    virtual ~EffDrawCallBack();
+    virtual void draw(JPABaseEmitter*);
+    virtual void drawAfter(JPABaseEmitter*);
+};
+struct EffExecCallBack : public JPAEmitterCallBack {
+    virtual ~EffExecCallBack();
+    virtual void executeAfter(JPABaseEmitter*);
+};
+static EffDrawCallBack sEffDrawCallBack;
 struct JPAParticleCallBack;
 class JPAEmitterManager {
 public:
@@ -104,29 +116,33 @@ extern "C" void* dtor_8013C5C8(void* this_, s16 freeFlag) {
 
 extern "C" void fn_8013C628(u8* this_, u8* actor) {
     if ((*(u32*)(actor + 0xf4) & 1) == 0) {
-        u8* g = (u8*)lbl_8053AAF8;
-        u8 hit = 0;
-        if (g[0x7f] != 0) {
-            hit = ((*(s32*)(g + 0x4c) == 7 || *(s32*)(g + 0x4c) == 8 || *(s32*)(g + 0x4c) == 9 || *(s32*)(g + 0x4c) == 0x16 || *(s32*)(g + 0x4c) == 0xa || *(s32*)(g + 0x4c) == 0xb) != 0);
-        } else {
-            hit = ((*(s32*)(g + 0x4c) == 7 || *(s32*)(g + 0x4c) == 8 || *(s32*)(g + 0x4c) == 9 || *(s32*)(g + 0x4c) == 0x16 || *(s32*)(g + 0x4c) == 0xa || *(s32*)(g + 0x4c) == 0xb || *(s32*)(g + 0x4c) == 0xc) != 0);
+        u8* g = (u8*)gGameContext;
+        if (!tu13_inPlay(g)) return;
+
+        // Share the pause exit so MWCC keeps the separate mode-12 branch.
+        if (*(s32*)(g + 0x4c) == 0xc) goto paused;
+        while (g[0x94]) {
+        paused:
+            return;
         }
-        if (hit && *(s32*)(g + 0x4c) != 0xc && g[0x94] == 0) {
-            *(s32*)(this_ + 0xc) += 1;
-            switch (*(s32*)(this_ + 0x8)) {
-            case 0:
-                if (*(s32*)(this_ + 0xc) >= 8) {
-                    *(s32*)(this_ + 0xc) = 0;
-                    spawnPeff_8013C628(this_, 0);
-                }
-                break;
-            case 1:
-                if (*(s32*)(this_ + 0xc) >= 8) {
-                    *(s32*)(this_ + 0xc) = 0;
-                    spawnPeff_8013C628(this_, 0x30);
-                }
-                break;
+
+        // Spawn the selected player effect every eight active frames.
+        *(s32*)(this_ + 0xc) += 1;
+        switch (*(s32*)(this_ + 0x8)) {
+        case 0:
+            if (*(s32*)(this_ + 0xc) >= 8) {
+                *(s32*)(this_ + 0xc) = 0;
+                u32 id = *(u32*)(this_ + 4);
+                spawnPeff_8013C628(GetPlayerRoom(*(u32*)(this_ + 4)), GetPlayerPosition(id), id, 0);
             }
+            break;
+        case 1:
+            if (*(s32*)(this_ + 0xc) >= 8) {
+                *(s32*)(this_ + 0xc) = 0;
+                u32 id = *(u32*)(this_ + 4);
+                spawnPeff_8013C628(GetPlayerRoom(*(u32*)(this_ + 4)), GetPlayerPosition(id), id, 0x30);
+            }
+            break;
         }
     }
 }
@@ -180,11 +196,11 @@ extern "C" void fn_8013D5D4(u8* this_) {
         s32 getEfbHeight() const { return mRenderMode->efbHeight; }
     };
     Info info;
-    fn_8013B490(lbl_8053AB10);
+    Graphics_SetOrthoPort(gGraphicsMgr);
     Info info2;
-    PSMTXCopy(*(u8**)(lbl_8053AB10 + 0x10) + 0x80, info.mCamMtx);
+    PSMTXCopy(*(u8**)(gGraphicsMgr + 0x10) + 0x80, info.mCamMtx);
     info.setOrtho(0.0f, ((Video*)sManager__8JUTVideo)->getEfbHeight(), 0.0f, ((Video*)sManager__8JUTVideo)->getFbWidth());
-    if (!fn_80134CC8(lbl_8053AAF8)) {
+    if (!fn_80134CC8(gGameContext)) {
         draw__17JPAEmitterManagerFPC11JPADrawInfoUc(*(void**)(this_ + 0xc), &info, 2);
     }
     draw__17JPAEmitterManagerFPC11JPADrawInfoUc(*(void**)(this_ + 0xc), &info, 8);
@@ -208,31 +224,29 @@ extern "C" void __sinit_tu_8013C5C8_cpp_8013D6E4(u8* this_) {
         s32 getFbWidth() const { return mRenderMode->fbWidth; }
         s32 getEfbHeight() const { return mRenderMode->efbHeight; }
     };
-    if (fn_80134CC8(lbl_8053AAF8)) {
+    if (fn_80134CC8(gGameContext)) {
         return;
     }
-    Info src = *(Info*)(*(u8**)(lbl_8053AB10 + 0x24) + 0xe4);
+    Info src = *(Info*)(*(u8**)(gGraphicsMgr + 0x24) + 0xe4);
     Info info;
-    fn_8013B438(lbl_8053AB10);
+    fn_8013B438(gGraphicsMgr);
     draw__17JPAEmitterManagerFPC11JPADrawInfoUc(*(void**)(this_ + 0xc), &src, 0);
     draw__17JPAEmitterManagerFPC11JPADrawInfoUc(*(void**)(this_ + 0xc), &src, 3);
-    capture__10JUTTextureFii9_GXTexFmtbUc(*(void**)(lbl_8053AB10 + 0x34), 0, 0, **(u8**)(*(u8**)(lbl_8053AB10 + 0x34) + 0x20), 0, 0);
-    fn_8013B490(lbl_8053AB10);
+    capture__10JUTTextureFii9_GXTexFmtbUc(*(void**)(gGraphicsMgr + 0x34), 0, 0, **(u8**)(*(u8**)(gGraphicsMgr + 0x34) + 0x20), 0, 0);
+    Graphics_SetOrthoPort(gGraphicsMgr);
     Info info2;
-    PSMTXCopy(*(u8**)(lbl_8053AB10 + 0x10) + 0x80, info.mCamMtx);
+    PSMTXCopy(*(u8**)(gGraphicsMgr + 0x10) + 0x80, info.mCamMtx);
     info.setOrtho(0.0f, ((Video*)sManager__8JUTVideo)->getEfbHeight(), 0.0f, ((Video*)sManager__8JUTVideo)->getFbWidth());
     draw__17JPAEmitterManagerFPC11JPADrawInfoUc(*(void**)(this_ + 0xc), &info, 5);
-    fn_8013B438(lbl_8053AB10);
+    fn_8013B438(gGraphicsMgr);
     GXSetAlphaUpdate(0);
     draw__17JPAEmitterManagerFPC11JPADrawInfoUc(*(void**)(this_ + 0xc), &src, 1);
 }
 
-#include "JSystem/JAudio/JASFakeMatchFSA.h"
-
-extern u8* lbl_8053AB10;
+extern u8* gGraphicsMgr;
 extern "C" u8 fn_80134CC8(void*);
 extern "C" void fn_8013B438(void*);
-extern "C" void fn_8013B490(void*);
+extern "C" void Graphics_SetOrthoPort(void*);
 extern "C" void PSMTXIdentity(f32 (*m)[4]);
 extern "C" void C_MTXLightOrtho(f32 (*m)[4], f32 t, f32 b, f32 l, f32 r, f32 sS, f32 sT, f32 tS, f32 tT);
 extern "C" void draw__17JPAEmitterManagerFPC11JPADrawInfoUc(void*, const void*, u8);
@@ -258,7 +272,7 @@ struct EffMgr_ {
 extern "C" void calc__17JPAEmitterManagerFUc(void*, u8);
 extern "C" u8* GetAreaManager(void);
 extern "C" u8 fn_802DCD0C(void*);
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern "C" void clearResourceManager__17JPAEmitterManagerFUc(void*, u8);
 extern "C" void destroy__7JKRHeapFv(void*);
 extern "C" void __dt__18JPAEmitterCallBackFv(void*, s32);
@@ -267,7 +281,7 @@ extern void* lbl_8049F178[];
 extern void* lbl_8049F184[];
 
 extern "C" void* GetParticleSystem(void) {
-    return *(void**)(lbl_8053AB10 + 0x28);
+    return *(void**)(gGraphicsMgr + 0x28);
 }
 
 struct RGB3 { u8 r, g, b; };
@@ -308,13 +322,8 @@ struct EffEmitterSet {
 // Shared effect callback: a function-local static object (vtable lbl_8049F15C,
 // dtor fn_8013C86C) registered for destruction on first use.
 static inline JPAEmitterCallBack* tu13_effCallBack() {
-    if (!lbl_8053AB1C) {
-        lbl_8053AB20 = __vt__18JPAEmitterCallBack;
-        lbl_8053AB20 = lbl_8049F15C;
-        __register_global_object(&lbl_8053AB20, (void*)fn_8013C86C, lbl_804BEC44);
-        lbl_8053AB1C = 1;
-    }
-    return (JPAEmitterCallBack*)&lbl_8053AB20;
+    static EffExecCallBack cb;
+    return &cb;
 }
 
 static inline void tu13_addEmitter(EffEmitterSet* set, u16 id, u8 group, s32 flag) {
@@ -338,7 +347,7 @@ extern "C" void fn_8013DC1C(void* this_) {
 
 extern "C" void fn_8013DC44(u8* this_) {
     bool run = false;
-    if (tu13_inPlay((u8*)lbl_8053AAF8) && *(s32*)((u8*)lbl_8053AAF8 + 0x4c) != 0xc) {
+    if (tu13_inPlay((u8*)gGameContext) && *(s32*)((u8*)gGameContext + 0x4c) != 0xc) {
         if (fn_802DCD0C(GetAreaManager()) == 0) {
             run = true;
         }
@@ -346,7 +355,7 @@ extern "C" void fn_8013DC44(u8* this_) {
         run = true;
     }
     if (run) {
-        if (*(s32*)((u8*)lbl_8053AAF8 + 0x4c) != 0xb) {
+        if (*(s32*)((u8*)gGameContext + 0x4c) != 0xb) {
             calc__17JPAEmitterManagerFUc(*(void**)(this_ + 0xc), 0);
             calc__17JPAEmitterManagerFUc(*(void**)(this_ + 0xc), 1);
             calc__17JPAEmitterManagerFUc(*(void**)(this_ + 0xc), 2);
@@ -452,7 +461,7 @@ extern "C" void* fn_8013F3E4(u8* this_, void* heap) {
     *(void**)(this_ + 0x4) = create__12JKRSolidHeapFUlP7JKRHeapb(-1, heap, 0);
     void* res = __nw__FUlP7JKRHeapi(0x14, *(void**)(this_ + 0x4), 0);
     if (res != 0) {
-        void* tex = (*(ResMgr**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->load(0x3f3f3f3f, base + 0xb8);
+        void* tex = (*(ResMgr**)((u8*)gGameContext + GAME_UI_ARCHIVE))->load(0x3f3f3f3f, base + 0xb8);
         res = __ct__18JPAResourceManagerFPCvP7JKRHeap(res, tex, *(void**)(this_ + 0x4));
     }
     *(void**)(this_ + 0x8) = res;
@@ -463,7 +472,7 @@ extern "C" void* fn_8013F3E4(u8* this_, void* heap) {
     }
     *(void**)(this_ + 0xc) = em;
     entryResourceManager__17JPAEmitterManagerFP18JPAResourceManagerUc(*(void**)(this_ + 0xc), *(void**)(this_ + 0x8), 0);
-    swapTexture__18JPAResourceManagerFPC7ResTIMGPCc(*(void**)(this_ + 0x8), *(void**)(*(u8**)(lbl_8053AB10 + 0x34) + 0x20), base + 0xe8);
+    swapTexture__18JPAResourceManagerFPC7ResTIMGPCc(*(void**)(this_ + 0x8), *(void**)(*(u8**)(gGraphicsMgr + 0x34) + 0x20), base + 0xe8);
     adjustSize__12JKRSolidHeapFv(*(void**)(this_ + 0x4));
     this_[0x4110] = 200;
     this_[0x4111] = 250;
@@ -483,7 +492,7 @@ extern "C" void* fn_8013F3E4(u8* this_, void* heap) {
 extern "C" void fn_8013F584(void) {}
 
 extern "C" void fn_8013F588(void* this_, void* emitter) {
-    fn_8013C958(*(void**)(lbl_8053AB10 + 0x28), emitter);
+    fn_8013C958(*(void**)(gGraphicsMgr + 0x28), emitter);
 }
 
 extern "C" void PSMTXScale(f32 (*m)[4], f32 x, f32 y, f32 z);
@@ -497,7 +506,7 @@ extern "C" void fn_8013F5B0(void* this_, u8* p) {
     Vec v;
     f32 a[3][4];
     f32 s[3][4];
-    u8* obj = (u8*)*(void**)((u8*)*(void**)((u8*)*(void**)(lbl_8053AB10 + 0x28) + 0xc) + 0x20);
+    u8* obj = (u8*)*(void**)((u8*)*(void**)((u8*)*(void**)(gGraphicsMgr + 0x28) + 0xc) + 0x20);
     JMath::gekko_ps_copy12(a, obj + 0x184);
     PSMTXScale(s, lbl_8053CE04, lbl_8053CE20, lbl_8053CE20);
     PSMTXConcat(a, s, a);
@@ -510,7 +519,7 @@ extern "C" void fn_8013F5B0(void* this_, u8* p) {
 }
 
 extern "C" void fn_8013F6BC(void) {
-    u8* p = lbl_8053AB10;
+    u8* p = gGraphicsMgr;
     u8* src = (u8*)*(void**)(p + 0x28);
     src = (u8*)*(void**)(src + 0xc);
     src = (u8*)*(void**)(src + 0x20) + 0x184;
@@ -528,90 +537,8 @@ extern "C" void* fn_8013F6F8(void* this_, s16 freeFlag) {
     return this_;
 }
 
-extern "C" char lbl_804BEC38[];
-extern "C" char __vt__18JPAEmitterCallBack[];
-extern "C" void __ct__17JASGenericMemPoolFv(void*);
-extern "C" void __register_global_object(void*, void*, void*);
-extern "C" char memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr[];
-extern "C" void __dt__50JASMemPool_MultiThreaded_Q28JASTrack11TChannelMgrFv(void*);
-extern "C" char __init__memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr;
-extern "C" char memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack[];
-extern "C" void __dt__35JASMemPool_MultiThreaded_8JASTrackFv(void*);
-extern "C" char __init__memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack;
-extern "C" char memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel[];
-extern "C" void __dt__38JASMemPool_MultiThreaded_10JASChannelFv(void*);
-extern "C" char __init__memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel;
-extern "C" char memPool___37JASPoolAllocObject_15JASPoolObj3_FSA[];
-extern "C" void __dt__29JASMemPool_15JASPoolObj3_FSAFv(void*);
-extern "C" char __init__memPool___37JASPoolAllocObject_15JASPoolObj3_FSA;
-extern "C" char memPool___37JASPoolAllocObject_15JASPoolObj4_FSA[];
-extern "C" void __dt__29JASMemPool_15JASPoolObj4_FSAFv(void*);
-extern "C" char __init__memPool___37JASPoolAllocObject_15JASPoolObj4_FSA;
-extern "C" char memPool___30JASPoolAllocObject_9JAIStream[];
-extern "C" void __dt__22JASMemPool_9JAIStreamFv(void*);
-extern "C" char __init__memPool___30JASPoolAllocObject_9JAIStream;
-extern "C" char memPool___35JASPoolAllocObject_13JAISoundChild[];
-extern "C" void __dt__27JASMemPool_13JAISoundChildFv(void*);
-extern "C" char __init__memPool___35JASPoolAllocObject_13JAISoundChild;
-extern "C" char memPool___27JASPoolAllocObject_6JAISeq[];
-extern "C" void __dt__19JASMemPool_6JAISeqFv(void*);
-extern "C" char __init__memPool___27JASPoolAllocObject_6JAISeq;
-extern "C" char memPool___26JASPoolAllocObject_5JAISe[];
-extern "C" void __dt__18JASMemPool_5JAISeFv(void*);
-extern "C" char __init__memPool___26JASPoolAllocObject_5JAISe;
-extern "C" void* lbl_8053AB18;
-extern "C" void* lbl_8049F184[];
-extern "C" void fn_8013F758(void) {
-    u32 base = (u32)lbl_804BEC38;
-    lbl_8053AB18 = __vt__18JPAEmitterCallBack;
-    lbl_8053AB18 = lbl_8049F184;
-    __register_global_object(&lbl_8053AB18, (void*)fn_8013F6F8, (void*)(base + 0x0));
-    if (__init__memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr == 0) {
-        __ct__17JASGenericMemPoolFv(memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr);
-        __register_global_object(memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr, __dt__50JASMemPool_MultiThreaded_Q28JASTrack11TChannelMgrFv, (void*)(base + 0x18));
-        __init__memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr = 1;
-    }
-    if (__init__memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack == 0) {
-        __ct__17JASGenericMemPoolFv(memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack);
-        __register_global_object(memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack, __dt__35JASMemPool_MultiThreaded_8JASTrackFv, (void*)(base + 0x24));
-        __init__memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack = 1;
-    }
-    if (__init__memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel == 0) {
-        __ct__17JASGenericMemPoolFv(memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel);
-        __register_global_object(memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel, __dt__38JASMemPool_MultiThreaded_10JASChannelFv, (void*)(base + 0x30));
-        __init__memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel = 1;
-    }
-    if (__init__memPool___37JASPoolAllocObject_15JASPoolObj3_FSA == 0) {
-        __ct__17JASGenericMemPoolFv(memPool___37JASPoolAllocObject_15JASPoolObj3_FSA);
-        __register_global_object(memPool___37JASPoolAllocObject_15JASPoolObj3_FSA, __dt__29JASMemPool_15JASPoolObj3_FSAFv, (void*)(base + 0x3c));
-        __init__memPool___37JASPoolAllocObject_15JASPoolObj3_FSA = 1;
-    }
-    if (__init__memPool___37JASPoolAllocObject_15JASPoolObj4_FSA == 0) {
-        __ct__17JASGenericMemPoolFv(memPool___37JASPoolAllocObject_15JASPoolObj4_FSA);
-        __register_global_object(memPool___37JASPoolAllocObject_15JASPoolObj4_FSA, __dt__29JASMemPool_15JASPoolObj4_FSAFv, (void*)(base + 0x48));
-        __init__memPool___37JASPoolAllocObject_15JASPoolObj4_FSA = 1;
-    }
-    if (__init__memPool___30JASPoolAllocObject_9JAIStream == 0) {
-        __ct__17JASGenericMemPoolFv(memPool___30JASPoolAllocObject_9JAIStream);
-        __register_global_object(memPool___30JASPoolAllocObject_9JAIStream, __dt__22JASMemPool_9JAIStreamFv, (void*)(base + 0x54));
-        __init__memPool___30JASPoolAllocObject_9JAIStream = 1;
-    }
-    if (__init__memPool___35JASPoolAllocObject_13JAISoundChild == 0) {
-        __ct__17JASGenericMemPoolFv(memPool___35JASPoolAllocObject_13JAISoundChild);
-        __register_global_object(memPool___35JASPoolAllocObject_13JAISoundChild, __dt__27JASMemPool_13JAISoundChildFv, (void*)(base + 0x60));
-        __init__memPool___35JASPoolAllocObject_13JAISoundChild = 1;
-    }
-    if (__init__memPool___27JASPoolAllocObject_6JAISeq == 0) {
-        __ct__17JASGenericMemPoolFv(memPool___27JASPoolAllocObject_6JAISeq);
-        __register_global_object(memPool___27JASPoolAllocObject_6JAISeq, __dt__19JASMemPool_6JAISeqFv, (void*)(base + 0x6c));
-        __init__memPool___27JASPoolAllocObject_6JAISeq = 1;
-    }
-    if (__init__memPool___26JASPoolAllocObject_5JAISe == 0) {
-        __ct__17JASGenericMemPoolFv(memPool___26JASPoolAllocObject_5JAISe);
-        __register_global_object(memPool___26JASPoolAllocObject_5JAISe, __dt__18JASMemPool_5JAISeFv, (void*)(base + 0x78));
-        __init__memPool___26JASPoolAllocObject_5JAISe = 1;
-    }
-}
+// The TU static initializer is compiler-generated from sEffDrawCallBack,
+// tu13_effCallBack's local static EffExecCallBack, and JASFakeMatchFSA.h at EOF.
 
 extern "C" void deleteAllParticle__14JPABaseEmitterFv(void*);
 
@@ -672,7 +599,7 @@ extern "C" void fn_8010F668(f32 (*m)[4], Vec3_* axis, f32 rad);
 extern "C" void JPASetRMtxfromMtx__FPA4_CfPA4_f(f32 (*src)[4], void* dst);
 
 extern const f32 lbl_8053CE08;
-extern "C" u8 fn_8013CAA4(u8* this_, f32 angle) {
+extern "C" u8 SetParticleEmitterAngle(u8* this_, f32 angle) {
     int ret = 0;
     if (this_ != 0) {
         f32 m[3][4];
@@ -697,8 +624,8 @@ extern "C" void PSMTXIdentity(f32 (*m)[4]);
 extern "C" void C_MTXLightOrtho(f32 (*m)[4], f32 t, f32 b, f32 l, f32 r, f32 sS, f32 sT, f32 tS, f32 tT);
 extern "C" void draw__17JPAEmitterManagerFPC11JPADrawInfoUc(void*, const void*, u8);
 extern "C" u8 fn_80134CC8(void*);
-extern "C" void fn_8013B490(void*);
-extern void* lbl_8053AAF8;
+extern "C" void Graphics_SetOrthoPort(void*);
+extern void* gGameContext;
 struct RenderMode_ { u32 tvMode; u16 fbWidth; u16 efbHeight; };
 class JUTVideo {
 public:
@@ -719,13 +646,13 @@ struct DrawInfo_ {
 };
 
 extern "C" void fn_8013DB2C(u8* this_) {
-    if (fn_80134CC8(lbl_8053AAF8)) {
+    if (fn_80134CC8(gGameContext)) {
         return;
     }
     DrawInfo_ info;
-    fn_8013B490(lbl_8053AB10);
+    Graphics_SetOrthoPort(gGraphicsMgr);
     DrawInfo_ info2;
-    PSMTXCopy((u8*)*(void**)(lbl_8053AB10 + 0x10) + 0x80, info.mCamMtx);
+    PSMTXCopy((u8*)*(void**)(gGraphicsMgr + 0x10) + 0x80, info.mCamMtx);
     info.setOrtho(0.0f, JUTVideo::sManager->getEfbHeight(), 0.0f, JUTVideo::sManager->getFbWidth());
     draw__17JPAEmitterManagerFPC11JPADrawInfoUc(*(void**)(this_ + 0xc), &info, 4);
 }
@@ -736,21 +663,21 @@ extern "C" void fn_8013B438(void*);
 
 extern "C" void fn_8013D908(u8* this_) {
     DrawInfoPOD_ info;
-    DrawInfoPOD_* src = (DrawInfoPOD_*)((u8*)*(void**)(lbl_8053AB10 + 0x24) + 0xe4);
+    DrawInfoPOD_* src = (DrawInfoPOD_*)((u8*)*(void**)(gGraphicsMgr + 0x24) + 0xe4);
     info.cam = src->cam;
     info.prj = src->prj;
-    fn_8013B438(lbl_8053AB10);
+    fn_8013B438(gGraphicsMgr);
     draw__17JPAEmitterManagerFPC11JPADrawInfoUc(*(void**)(this_ + 0xc), &info, 7);
 }
 
 extern "C" void fn_8013DA10(u8* this_) {
     DrawInfoPOD_ info;
     DrawInfoPOD_* src;
-    if (fn_80134CC8(lbl_8053AAF8) == 0) {
-        src = (DrawInfoPOD_*)((u8*)*(void**)(lbl_8053AB10 + 0x24) + 0xe4);
+    if (fn_80134CC8(gGameContext) == 0) {
+        src = (DrawInfoPOD_*)((u8*)*(void**)(gGraphicsMgr + 0x24) + 0xe4);
         info.cam = src->cam;
         info.prj = src->prj;
-        fn_8013B438(lbl_8053AB10);
+        fn_8013B438(gGraphicsMgr);
         GXSetAlphaUpdate(0);
         draw__17JPAEmitterManagerFPC11JPADrawInfoUc(*(void**)(this_ + 0xc), &info, 9);
     }
@@ -772,7 +699,7 @@ extern "C" u8 UpdateEmitterPosition(u8* this_, const f32* pos, s32 a, s32 b, u8 
         f32 x = pos[0];
         f32 y = pos[1] + off;
         f32 z = pos[2] + off;
-        f32 g = fn_802F5E9C(*(void**)(lbl_8053AB10 + 0x20), pos);
+        f32 g = fn_802F5E9C(*(void**)(gGraphicsMgr + 0x20), pos);
         f32 d = g - pos[2];
         z += d;
         ((EffVec3*)(this_ + 0xa4))->set(x, y, z);
@@ -802,7 +729,7 @@ extern "C" u8* SpawnParticleEffect(s32 mode, const f32* pos, f32 scale, u16 effe
             }
             f32 off = (f32)((dy << 10) + (dz << 7));
             tu13_setVec(v, pos[0], pos[1] + off, pos[2] + off);
-            f32 h = fn_802F5E9C(*(void**)(lbl_8053AB10 + 0x20), pos);
+            f32 h = fn_802F5E9C(*(void**)(gGraphicsMgr + 0x20), pos);
             v[2] = v[2] + (h - pos[2]);
             switch (effect) {
             case 0x558: case 0x559: case 0x55a: case 0x55b: case 0x55c: case 0x55d: case 0x55e:
@@ -858,7 +785,7 @@ extern "C" u8* SpawnParticleEffect(s32 mode, const f32* pos, f32 scale, u16 effe
                 group = 0;
                 break;
             }
-            u8* g = (u8*)lbl_8053AAF8;
+            u8* g = (u8*)gGameContext;
             if (tu13_inPlay(g) && *(s32*)(g + 0x4c) != 0xc) {
                 if (GetAreaManager()[0x131f1] != 0) {
                     switch (effect) {
@@ -902,7 +829,7 @@ extern "C" u8* SpawnParticleEffect(s32 mode, const f32* pos, f32 scale, u16 effe
                 }
             }
             if (group == 0xff) {
-                EffSlotTable* tbl = *(EffSlotTable**)(lbl_8053AB10 + 0x28);
+                EffSlotTable* tbl = *(EffSlotTable**)(gGraphicsMgr + 0x28);
                 for (s32 i = 0; i < 0x400; i++) {
                     EffSlot& s = tbl->slots[i];
                     if (s.used == 0) {
@@ -915,13 +842,13 @@ extern "C" u8* SpawnParticleEffect(s32 mode, const f32* pos, f32 scale, u16 effe
                     }
                 }
             } else {
-                if ((*(JPAResourceManager**)(*(u8**)(lbl_8053AB10 + 0x28) + 0x8))->getResUserWork(effect) & 1) {
-                    callback = (JPAEmitterCallBack*)&lbl_8053AB18;
+                if ((*(JPAResourceManager**)(*(u8**)(gGraphicsMgr + 0x28) + 0x8))->getResUserWork(effect) & 1) {
+                    callback = &sEffDrawCallBack;
                 }
-                if (((*(JPAResourceManager**)(*(u8**)(lbl_8053AB10 + 0x28) + 0x8))->getResUserWork(effect) & 2) && group != 5) {
+                if (((*(JPAResourceManager**)(*(u8**)(gGraphicsMgr + 0x28) + 0x8))->getResUserWork(effect) & 2) && group != 5) {
                     group = 1;
                 }
-                em = (u8*)(*(JPAEmitterManager**)(*(u8**)(lbl_8053AB10 + 0x28) + 0xc))->createSimpleEmitterID(
+                em = (u8*)(*(JPAEmitterManager**)(*(u8**)(gGraphicsMgr + 0x28) + 0xc))->createSimpleEmitterID(
                     *(JGeometry::TVec3<f32>*)v, effect, group, 0, callback, pcb);
             }
             if (em != 0) {
@@ -978,7 +905,7 @@ extern "C" u8* SpawnParticleEffect(s32 mode, const f32* pos, f32 scale, u16 effe
             case 0x116:
             case 0x24e: case 0x24f: case 0x250: case 0x251:
             case 0x3d3: case 0x3d4:
-                em = (u8*)(*(JPAEmitterManager**)(*(u8**)(lbl_8053AB10 + 0x28) + 0xc))->createSimpleEmitterID(
+                em = (u8*)(*(JPAEmitterManager**)(*(u8**)(gGraphicsMgr + 0x28) + 0xc))->createSimpleEmitterID(
                     *(JGeometry::TVec3<f32>*)pos, effect, 6, 0, cb, pcb);
                 break;
             case 0x15b:
@@ -993,3 +920,4 @@ extern "C" u8* SpawnParticleEffect(s32 mode, const f32* pos, f32 scale, u16 effe
     }
     return em;
 }
+#include "JSystem/JAudio/JASFakeMatchFSA.h"

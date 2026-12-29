@@ -63,66 +63,63 @@ extern "C" void* fn_80207548(void* this_, s16 freeFlag) {
 
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
-extern "C" s32 fn_801CB434(s32 a, f32* b, s32 c);
+extern "C" s32 SpawnRupee(s32 a, f32* b, s32 c);
 extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" f32* GetPlayerPosition(s32 i);
-
-static inline bool isPlayerInArea(s32 area, s32 player) {
-    return area == GetPlayerRoom(player);
-}
-
-static inline bool isPlayerInActorArea(const Actor* actor, s32 player) {
-    s32 area = actor->field_04;
-    return area == GetPlayerRoom(player);
-}
 
 static inline Actor* getActor(s32 id) {
     return (Actor*)ActorPool_GetByHandle(GetActorPool(), id);
 }
 
-static inline s32 findActorAt(s32 area, JGeometry::TVec3f* pos) {
-    return fn_801CB434(area, &pos->x, 1);
-}
+#include "Game/ActorGroup.h"
 
-static inline s32 findActorNear(const Actor* actor, JGeometry::TVec3f* pos) {
-    return findActorAt(actor->field_04, pos);
-}
-
-extern "C" void fn_802075D8(Layout_80207548* this_, u16 idx) {
-    bool allSet = true;
-
-    this_->entries[idx].m20 = 1;
-    for (int i = 0; i < 4; i++) {
-        if (i != idx && this_->entries[i].m20 == 0) {
-            allSet = false;
-        }
-    }
-    if (this_->m2A8 != 0 && (this_->m2A9 & (1 << idx))) {
-        JGeometry::TVec3f vel;
-        JGeometry::TVec3f v(this_->field_0C);
-        Actor* obj = (Actor*)ActorPool_GetByHandle(GetActorPool(), this_->entries[idx].m00);
-        if (obj != 0) {
-            v.x = obj->field_0C.x;
-            v.y = obj->field_0C.y;
-            v.z = obj->field_0C.z;
-        }
-        s32 id = findActorAt(this_->field_04, &v);
-        s32 kind = this_->entries[idx].m08;
-        if (kind >= 0 && kind < 4) {
-            if (isPlayerInActorArea(this_, kind) && (u8)this_->v17(this_->field_04, (f32*)&v)) {
-                Actor* a = getActor(id);
-                if (a != 0) {
-                    JGeometry::TVec2f dir(GetPlayerPosition(kind)[0] - v.x, GetPlayerPosition(kind)[1] - v.y);
-                    dir.normalize();
-                    dir.scale(2.0f);
-                    vel.set(dir.x, dir.y, a->field_3C.z);
-                    *(JGeometry::TVec3f*)&a->field_3C = vel;
-                }
+// Leaves a rupee at pos. If the player who hit the member is in this room, the rupee flies towards them.
+static inline void dropRupeeTowardsPlayer(ActorGroup* group, u16 memberIndex, s32& player, JGeometry::TVec3f& pos,
+                                          JGeometry::TVec3f& velocity) {
+    s32 room;
+    s32 rupeeHandle;
+    rupeeHandle = SpawnRupee(group->mRoom, (f32*)&pos, 1);
+    player = group->mMembers[(s32)memberIndex].mHitPlayer;
+    if (player >= 0 && player < 4) {
+        room = group->mRoom;
+        if (room == GetPlayerRoom(player) && (u8)group->v17(group->mRoom, (f32*)&pos)) {
+            Actor* rupee = getActor(rupeeHandle);
+            if (rupee != 0) {
+                JGeometry::TVec2f dir(GetPlayerPosition(player)[0] - pos.x, GetPlayerPosition(player)[1] - pos.y);
+                dir.normalize();
+                dir.scale(2.0f);
+                velocity.set(dir.x, dir.y, rupee->mVel.z);
+                *(JGeometry::TVec3f*)&rupee->mVel = velocity;
             }
         }
     }
-    if (allSet) {
-        detach__5ActorFv(this_);
+}
+
+// A member of the group is gone. If the players hit all four together, the members picked for it
+// leave a rupee behind. The group itself goes away with its last member.
+extern "C" void ActorGroup_OnMemberGone(ActorGroup* group, u16 memberIndex) {
+    bool allGone = true;
+
+    group->mMembers[(s32)memberIndex].mIsGone = 1;
+    for (int i = 0; i < ACTOR_GROUP_SIZE; i++) {
+        if (i != memberIndex && group->mMembers[i].mIsGone == 0) {
+            allGone = false;
+        }
+    }
+    if (group->mAllHitTogether != 0 && (group->mRupeeMask & (1 << memberIndex))) {
+        JGeometry::TVec3f velocity;
+        JGeometry::TVec3f pos(group->mPos);
+        Actor* member = (Actor*)ActorPool_GetByHandle(GetActorPool(), group->mMembers[(s32)memberIndex].mHandle);
+        if (member != 0) {
+            pos.x = member->mPos.x;
+            pos.y = member->mPos.y;
+            pos.z = member->mPos.z;
+        }
+        s32 player;
+        dropRupeeTowardsPlayer(group, memberIndex, player, pos, velocity);
+    }
+    if (allGone) {
+        detach__5ActorFv(group);
     }
 }
 
@@ -178,48 +175,67 @@ extern "C" void* fn_80207AC0(char* p) {
 
 extern "C" s32 Game_CountActivePlayers(void* mgr);
 extern "C" s32 RandomInt(s32 n);
-extern char* lbl_8053AAF8;
+extern char* gGameContext;
 extern const u8 lbl_8053F8C8[4];
 
-extern "C" void fn_80207830(char* p, u16 idx, s32 a, s32 b, f32* pos, s32 c) {
-    s32 one;
-    Layout_80207548* lo = (Layout_80207548*)(p + idx * 0x24);
-    if (lo->entries[0].m04 != 0) {
+extern "C" void fn_80207830(Layout_80207548* p, u16 idx, s32 a, s32 b, const f32* __restrict pos, s32 c) {
+    struct PoolHelper {
+        static inline void step(Layout_80207548& obj, s32 (&pool)[4], s32& count, s32*& q) {
+            s32 v;
+            v = pool[RandomInt(count)];
+            obj.m2A9 |= 1 << v;
+            erase(pool, count, q, v);
+        }
+        static inline void erase(s32* pool, s32& count, s32*& q, s32 v) {
+            bool found;
+            found = false;
+            q = pool;
+            if (count > 0) {
+                for (s32 j = 0; j < count; j++, q++) {
+                    if (!found) {
+                        if (v == *q) {
+                            found = true;
+                        }
+                    } else {
+                        q[-1] = *q;
+                    }
+                }
+                if (found) {
+                    count--;
+                }
+            }
+        }
+    };
+    if (p->entries[idx].m04 != 0) {
         return;
     }
-    f32 z, y, x;
-    lo->entries[0].m04 = 1;
-    lo->entries[0].m08 = a;
-    x = pos[0];
-    y = pos[1];
-    lo->entries[0].m0C = b;
-    z = pos[2];
-    lo->entries[0].m10[0] = x;
-    lo->entries[0].m10[1] = y;
-    lo->entries[0].m10[2] = z;
-    lo->entries[0].m1C = c;
-    Layout_80207548* o = (Layout_80207548*)p;
+    p->entries[idx].m04 = 1;
+    p->entries[idx].m08 = a;
+    p->entries[idx].m0C = b;
+    p->entries[idx].m10[0] = pos[0];
+    p->entries[idx].m10[1] = pos[1];
+    p->entries[idx].m10[2] = pos[2];
+    p->entries[idx].m1C = c;
     bool noneSet;
-    s32 i, j, remaining, n, v;
+    s32 i, remaining, n;
     s32* q;
-    bool flag;
-    one = n = 1;
+    bool allSet;
     s32 pool[4];
-    flag = noneSet = true;
+    allSet = noneSet = true;
     for (i = 0; i < 4; i++) {
         if (i != idx) {
-            if (o->entries[i].m04 != 0) {
+            if (p->entries[i].m04 != 0) {
                 noneSet = false;
             } else {
-                flag = false;
+                allSet = false;
             }
         }
     }
     if (noneSet) {
-        *(u8*)(p + 0x2aa) = lbl_8053F8C8[Game_CountActivePlayers(lbl_8053AAF8) - 1];
-    } else if (flag && *(u8*)(p + 0x2aa) != 0) {
-        *(u8*)(p + 0x2a8) = one;
-        switch (Game_CountActivePlayers(lbl_8053AAF8)) {
+        p->m2AA = lbl_8053F8C8[Game_CountActivePlayers(gGameContext) - 1];
+    } else if (allSet && p->m2AA != 0) {
+        p->m2A8 = n = 1;
+        switch (Game_CountActivePlayers(gGameContext)) {
         case 3:
             n = 2;
             break;
@@ -233,24 +249,7 @@ extern "C" void fn_80207830(char* p, u16 idx, s32 a, s32 b, f32* pos, s32 c) {
         pool[3] = 3;
         remaining = 4;
         for (i = 0; i < n; i++) {
-            v = pool[RandomInt(remaining)];
-            *(u8*)(p + 0x2a9) |= 1 << v;
-            flag = false;
-            q = pool;
-            if (remaining > 0) {
-                for (j = 0; j < remaining; j++, q++) {
-                    if (!flag) {
-                        if (v == *q) {
-                            flag = true;
-                        }
-                    } else {
-                        q[-1] = *q;
-                    }
-                }
-                if (flag) {
-                    remaining--;
-                }
-            }
+            PoolHelper::step(*p, pool, remaining, q);
         }
         ((Obj_80207548*)p)->v40();
     }

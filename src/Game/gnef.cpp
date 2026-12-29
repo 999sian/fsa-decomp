@@ -97,7 +97,7 @@ extern "C" void* fn_802EE630(void* this_, short how) {
 // ---- fn_802ED834: draw
 #include "Game/ItemBase.h"
 #include "JSystem/JGeometry/Vec.h"
-extern u8* lbl_8053AB10;
+extern u8* gGraphicsMgr;
 extern "C" void fn_802F745C(void*, void*, void*, DrawRec*);
 
 extern "C" void fn_802ED834(u8* this_) {
@@ -111,7 +111,7 @@ extern "C" void fn_802ED834(u8* this_) {
         s32 id = *(s32*)(this_ + 4);
         void* res = *(void**)(this_ + 0x2cc);
         if (id < 8) {
-            fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, res, &rec);
+            fn_802F745C(*(void**)(gGraphicsMgr + 0x20), this_ + 0xc, res, &rec);
         }
     }
 }
@@ -122,7 +122,7 @@ extern "C" s32 fn_801F68E0(void);
 extern "C" void Sound_StartBgm(void*, int, int, int);
 extern "C" void fn_8022ADE4(void);
 extern u8* gSoundMgr;
-extern u8* lbl_8053AAF8;
+extern u8* gGameContext;
 // ---- fn_802EE704: link to WARP / SLR4 actors
 class GnefActor {
 public:
@@ -159,7 +159,7 @@ struct GnefSlot {
     u8 f;
 };
 extern void* lbl_804AA330[];
-extern "C" void* fn_804032E8(u32 type, void* name);
+extern "C" void* Archive10_GetResource(u32 type, void* name);
 extern "C" s32 SpawnParticleEffect(s32 id, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, f32 g);
 
 class GnefSelf {
@@ -241,19 +241,19 @@ static const u16 sFinishEffects[4 * 5] = {
     0x4c5, 0x4c6, 0x4c7, 0x4c8, 0x4c9,
     0x4c0, 0x4c1, 0x4c2, 0x4c3, 0x4c4,
 };
-extern "C" void fn_802D8050(void*, s32, s32, s32);
+extern "C" void setRoomSwitch(void*, s32, s32, s32);
 extern "C" u8 isRoomSwitchSet(void*, s32);
 extern "C" void fn_801F6884(void);
-extern "C" void fn_8022CA6C(s32, s32, s32);
-extern "C" u8 fn_802ED538(u8*);
+extern "C" void SetPlayerFormation(s32, s32, s32);
+extern "C" u8 Gnef_UpdatePlayerPull(u8*);
 extern "C" void Actor_PlaySound(void*, s32, s32);
-extern "C" void fn_8045815C(void*, s32);
+extern "C" void FsaAudio_SetMusicEffect(void*, s32);
 extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*, void*);
 extern "C" void UpdateEmitterPosition(s32, void*, s32, s32, s32);
 
 static inline void gnefCamera(GnefSelf* self) {
-    u8* s = *(u8**)(lbl_8053AB10 + 0x24);
+    u8* s = *(u8**)(gGraphicsMgr + 0x24);
     if (!s[0x7f5]) {
         s[0x7f4] = 1;
         *(s32*)(s + 0x7f8) = 4;
@@ -264,7 +264,7 @@ static inline void gnefCamera(GnefSelf* self) {
     }
 }
 static inline void gnefView() {
-    u8* s = *(u8**)(lbl_8053AB10 + 0x30);
+    u8* s = *(u8**)(gGraphicsMgr + 0x30);
     if (!s[0x284]) {
         s[0x284] = 1;
         *(f32*)(s + 0x28c) = lbl_8054141C;
@@ -321,7 +321,7 @@ extern "C" void fn_802ED984(GnefSelf* self) {
         gnefView();
         self->m250--;
         if (self->m250 <= 0) {
-            fn_802D8050(GetAreaManager(), self->m90 & 31, 1, 255);
+            setRoomSwitch(GetAreaManager(), self->m90 & 31, 1, 255);
             self->m250 = 180;
             self->m24C++;
         }
@@ -370,12 +370,12 @@ extern "C" void fn_802ED984(GnefSelf* self) {
         gnefView();
         self->m250--;
         if (self->m250 <= 0) {
-            fn_802D8050(GetAreaManager(), self->m25C, 1, 255);
+            setRoomSwitch(GetAreaManager(), self->m25C, 1, 255);
             GetActorPool();
             fn_801F6884();
             s32 i;
             for (i = 0; i < 4; i++) {
-                fn_8022CA6C(i, 5, 0);
+                SetPlayerFormation(i, 5, 0);
             }
             i = self->m260;
             gnefSetLink(i, 0);
@@ -388,15 +388,15 @@ extern "C" void fn_802ED984(GnefSelf* self) {
     case 7:
         if (self->m279) {
             if (self->m276) {
-                fn_802D8050(GetAreaManager(), self->m25C, 0, 255);
+                setRoomSwitch(GetAreaManager(), self->m25C, 0, 255);
                 self->m250 = 124;
                 self->m24C++;
                 Actor_PlaySound(self, 0x5005c, 0);
             }
         } else {
-            if (fn_802ED538((u8*)self)) {
+            if (Gnef_UpdatePlayerPull((u8*)self)) {
                 gnefStop(self->mHandles[3]);
-                if (lbl_8053AAF8[0x7e] == 1) fn_8045815C(gSoundMgr, 1);
+                if (gGameContext[0x7e] == 1) FsaAudio_SetMusicEffect(gSoundMgr, 1);
                 self->m279 = 1;
             } else {
                 Actor_PlaySound(self, 0x5005b, 0);
@@ -432,7 +432,7 @@ extern "C" void fn_802ED984(GnefSelf* self) {
             s32 index = self->m254 * 3;
             self->mHandles[4] = gnefSpawn(self, &self->m268, sTravelEffects[index], 0);
             self->mHandles[5] = gnefSpawn(self, &self->m268, sTravelEffects[index + 1], 0);
-            self->m2CC = fn_804032E8('TIMG', (void*)sFanTsumeTextures[self->m254]);
+            self->m2CC = Archive10_GetResource('TIMG', (void*)sFanTsumeTextures[self->m254]);
             *(f32*)((u8*)self + 0x44) = lbl_80541420;
             self->m24C++;
         }
@@ -464,7 +464,7 @@ extern "C" void fn_802ED984(GnefSelf* self) {
     case 13:
         self->m250--;
         if (self->m250 <= 0) {
-            fn_802D8050(GetAreaManager(), self->m90 >> 27, 1, 255);
+            setRoomSwitch(GetAreaManager(), self->m90 >> 27, 1, 255);
             self->m2CC = 0;
             self->m24C++;
         }
@@ -530,7 +530,7 @@ extern "C" void fn_802EE704(GnefObj* this_) {
     }
 }
 #pragma opt_propagation reset
-// ---- fn_802ED538: pull players toward the fan
+// ---- Gnef_UpdatePlayerPull: pull players toward the fan
 #include "JSystem/JMath/JMath.h"
 extern "C" u8 Player_IsEnabled(s32);
 extern "C" s32 GetPlayerRoom(s32);
@@ -541,7 +541,7 @@ extern "C" u8 fn_8022D534(s32);
 extern "C" u8 fn_802300EC(s32);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern "C" void fn_80230AD4(s32);
-extern "C" void fn_8022CA6C(s32, s32, s32);
+extern "C" void SetPlayerFormation(s32, s32, s32);
 extern "C" u8 fn_8022D75C(s32);
 extern "C" void fn_802303FC(s32, void*, s32);
 extern "C" void fn_80230224(s32, s32);
@@ -580,52 +580,53 @@ struct GnefPull {
 };
 
 #pragma opt_lifetimes off
-extern "C" u8 fn_802ED538(u8* this_) {
-    GnefPull* pull = (GnefPull*)this_;
-    u8 result = 1;
-    for (s32 i = 0; i < 4; i++, pull = (GnefPull*)((u8*)pull + 0x14)) {
-        if (Player_IsEnabled(i) && GetPlayerRoom(i) == gnefRoom(this_) && !fn_80236B50(i)
-            && !Player_IsBeingCarried(i) && !fn_80230188(i) && !fn_8022D534(i) && !pull->active
-            && fn_802300EC(i))
+// Pull eligible players toward the fan and report when no player remains in its room.
+extern "C" u8 Gnef_UpdatePlayerPull(u8* fan) {
+    GnefPull* pull = (GnefPull*)fan;
+    u8 roomEmpty = 1;
+    for (s32 player = 0; player < 4; player++, pull = (GnefPull*)((u8*)pull + 0x14)) {
+        if (Player_IsEnabled(player) && GetPlayerRoom(player) == gnefRoom(fan) && !fn_80236B50(player)
+            && !Player_IsBeingCarried(player) && !fn_80230188(player) && !fn_8022D534(player) && !pull->active
+            && fn_802300EC(player))
         {
-            JGeometry::TVec3f* pp = GetPlayerPosition(i);
-            f32 px = pp->x;
-            f32 py = pp->y;
-            if (lbl_80541400 == pp->z) {
-                f32 dx = *(f32*)(this_ + 0xc) - px;
-                f32 dy = (lbl_80541404 + *(f32*)(this_ + 0x10)) - py;
-                pull->pos = *GetPlayerPosition(i);
+            JGeometry::TVec3f* playerPos = GetPlayerPosition(player);
+            f32 playerX = playerPos->x;
+            f32 playerY = playerPos->y;
+            if (0.0f == playerPos->z) {
+                f32 dx = *(f32*)(fan + 0xc) - playerX;
+                f32 dy = (32.0f + *(f32*)(fan + 0x10)) - playerY;
+                pull->pos = *GetPlayerPosition(player);
                 pull->dist = gnefSqrt(dx * dx + dy * dy);
-                f32 angle = JMAAtan2Radian(-dx, -dy);
-                angle *= lbl_80541410;
-                pull->angle = angle;
+                f32 pullAngle = JMAAtan2Radian(-dx, -dy);
+                pullAngle *= 10430.3779296875f;
+                pull->angle = pullAngle;
                 pull->active = 1;
-                fn_80230AD4(i);
-                fn_8022CA6C(i, 5, 0);
+                fn_80230AD4(player);
+                SetPlayerFormation(player, 5, 0);
             }
         }
-        if (pull->active && fn_80230188(i) && !fn_8022D75C(i)) {
-            f32 step;
-            f32 dist;
-            dist = pull->dist;
-            step = lbl_80541414;
-            if (dist > step) {
-                pull->dist = dist - step;
+        if (pull->active && fn_80230188(player) && !fn_8022D75C(player)) {
+            f32 pullStep;
+            f32 distance;
+            distance = pull->dist;
+            pullStep = 4.0f;
+            if (distance > pullStep) {
+                pull->dist = distance - pullStep;
             } else {
-                pull->dist = lbl_80541400;
+                pull->dist = 0.0f;
             }
-            pull->pos.x = pull->dist * JMASinShort(pull->angle) + *(f32*)(this_ + 0xc);
-            pull->pos.y = pull->dist * JMACosShort(pull->angle) + (lbl_80541404 + *(f32*)(this_ + 0x10));
-            fn_802303FC(i, &pull->pos, 0xff);
-            if (pull->dist < lbl_80541418) {
-                fn_80230224(i, 0);
+            pull->pos.x = pull->dist * JMASinShort(pull->angle) + *(f32*)(fan + 0xc);
+            pull->pos.y = pull->dist * JMACosShort(pull->angle) + (32.0f + *(f32*)(fan + 0x10));
+            fn_802303FC(player, &pull->pos, 0xff);
+            if (pull->dist < 1.0f) {
+                fn_80230224(player, 0);
             }
         }
-        if (GetPlayerRoom(i) == gnefRoom(this_)) {
-            result = 0;
+        if (GetPlayerRoom(player) == gnefRoom(fan)) {
+            roomEmpty = 0;
         }
     }
-    return result;
+    return roomEmpty;
 }
 #pragma opt_lifetimes reset
 // ---- fn_802EE830: init
@@ -660,7 +661,7 @@ extern "C" void fn_802EE830(GnefSelf* this_) {
         this_->m2CC = 0;
         this_->m24C = 0x10;
     } else {
-        this_->m2CC = fn_804032E8('TIMG', (void*)sFanTextures[this_->m254]);
+        this_->m2CC = Archive10_GetResource('TIMG', (void*)sFanTextures[this_->m254]);
         this_->mHandles[0] = SpawnParticleEffect(this_->m04, &this_->x, 0x4e, 0, 0, 0, 0, 1, lbl_80541418);
     }
     for (int i = 0; i < 4; i++) {

@@ -38,6 +38,23 @@ extern "C" void* lbl_804AEED0[];
 class Jiji : public Actor {
 public:
     Jiji();
+
+    // Animation handlers, one per character variant (see lbl_804AEC48).
+    void fn_8037B3A8();
+    void fn_8037B3E0();
+    void fn_8037B488();
+    void fn_8037B4D0();
+    void fn_8037B554();
+    void fn_8037B5B4();
+    void fn_8037B5FC();
+    void fn_8037B634();
+    void fn_8037B67C();
+    void fn_8037B6C4();
+    void fn_8037B70C();
+    void fn_8037B744();
+    void fn_8037B78C();
+    void fn_8037B7BC();
+    void fn_8037B7EC();
 };
 
 Jiji::Jiji() : Actor() {
@@ -47,69 +64,24 @@ Jiji::Jiji() : Actor() {
 }
 
 typedef void (Jiji::*JijiAction)();
-extern JijiAction lbl_804AEC48[];
-extern "C" void __sinit_jiji_cpp(void);
-#pragma opt_propagation off
-extern "C" void fn_8037CE5C(void) {
-    const JijiAction* src = (JijiAction*)lbl_804AE9C0;
-    JijiAction* dst = lbl_804AEC48;
-    *(dst+0) = *(src+0);
-    *(dst+1) = *(src+1);
-    *(dst+2) = *(src+2);
-    *(dst+3) = *(src+3);
-    *(dst+4) = *(src+4);
-    *(dst+5) = *(src+5);
-    *(dst+6) = *(src+6);
-    *(dst+7) = *(src+7);
-    *(dst+8) = *(src+8);
-    *(dst+9) = *(src+9);
-    *(dst+10) = *(src+10);
-    *(dst+11) = *(src+11);
-    *(dst+12) = *(src+12);
-    *(dst+13) = *(src+13);
-    *(dst+14) = *(src+14);
-    *(dst+15) = *(src+15);
-    *(dst+16) = *(src+16);
-    *(dst+17) = *(src+17);
-    *(dst+18) = *(src+18);
-    *(dst+19) = *(src+19);
-    *(dst+20) = *(src+20);
-    *(dst+21) = *(src+21);
-    *(dst+22) = *(src+22);
-    *(dst+23) = *(src+23);
-    *(dst+24) = *(src+24);
-    *(dst+25) = *(src+25);
-    *(dst+26) = *(src+26);
-    *(dst+27) = *(src+27);
-    *(dst+28) = *(src+28);
-    *(dst+29) = *(src+29);
-    *(dst+30) = *(src+30);
-    *(dst+31) = *(src+31);
-    *(dst+32) = *(src+32);
-    *(dst+33) = *(src+33);
-    *(dst+34) = *(src+34);
-    *(dst+35) = *(src+35);
-    *(dst+36) = *(src+36);
-    *(dst+37) = *(src+37);
-    *(dst+38) = *(src+38);
-    *(dst+39) = *(src+39);
-    *(dst+40) = *(src+40);
-    *(dst+41) = *(src+41);
-    *(dst+42) = *(src+42);
-    *(dst+43) = *(src+43);
-    *(dst+44) = *(src+44);
-    *(dst+45) = *(src+45);
-    *(dst+46) = *(src+46);
-    *(dst+47) = *(src+47);
-    *(dst+48) = *(src+48);
-    *(dst+49) = *(src+49);
-    *(dst+50) = *(src+50);
-    *(dst+51) = *(src+51);
-    *(dst+52) = *(src+52);
-    *(dst+53) = *(src+53);
-    __sinit_jiji_cpp();
-}
-#pragma opt_propagation reset
+// Animation handler of each variant (+0x258). Being member-function pointers, they are
+// copied into place at startup by the file's compiler-generated static initializer.
+JijiAction lbl_804AEC48[54] = {
+    &Jiji::fn_8037B7BC, &Jiji::fn_8037B6C4, &Jiji::fn_8037B78C, &Jiji::fn_8037B7BC,
+    &Jiji::fn_8037B67C, &Jiji::fn_8037B7BC, &Jiji::fn_8037B634, &Jiji::fn_8037B78C,
+    &Jiji::fn_8037B5FC, &Jiji::fn_8037B7BC, &Jiji::fn_8037B5B4, &Jiji::fn_8037B7BC,
+    &Jiji::fn_8037B744, &Jiji::fn_8037B554, &Jiji::fn_8037B7EC, &Jiji::fn_8037B744,
+    &Jiji::fn_8037B7BC, &Jiji::fn_8037B7BC, &Jiji::fn_8037B7BC, &Jiji::fn_8037B7BC,
+    &Jiji::fn_8037B7BC, &Jiji::fn_8037B7BC, &Jiji::fn_8037B7BC, &Jiji::fn_8037B67C,
+    &Jiji::fn_8037B7BC, &Jiji::fn_8037B634, &Jiji::fn_8037B4D0, &Jiji::fn_8037B488,
+    &Jiji::fn_8037B3E0, &Jiji::fn_8037B7BC, &Jiji::fn_8037B7BC, &Jiji::fn_8037B7BC,
+    &Jiji::fn_8037B70C, &Jiji::fn_8037B70C, &Jiji::fn_8037B3A8, &Jiji::fn_8037B7EC,
+    &Jiji::fn_8037B7EC, &Jiji::fn_8037B7EC, &Jiji::fn_8037B7EC, &Jiji::fn_8037B7EC,
+    &Jiji::fn_8037B7EC, &Jiji::fn_8037B7EC, &Jiji::fn_8037B7BC, &Jiji::fn_8037B7BC,
+    &Jiji::fn_8037B7BC, &Jiji::fn_8037B7BC, &Jiji::fn_8037B7BC, &Jiji::fn_8037B7BC,
+    &Jiji::fn_8037B7BC, &Jiji::fn_8037B7BC, &Jiji::fn_8037B7BC, &Jiji::fn_8037B7BC,
+    &Jiji::fn_8037B7BC, &Jiji::fn_8037B7BC,
+};
 // ---- JIJI small state helpers (0x8037B374-0x8037B7EC) ----
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JMath/JMath.h"
@@ -124,7 +96,7 @@ struct JijiRandom {
     }
 };
 struct JijiGame { u8 pad[GAME_RNG_SEED]; JijiRandom rnd; };
-extern JijiGame* lbl_8053AAF8;
+extern JijiGame* gGameContext;
 
 struct JijiWork {
     u8 pad0[0xc];
@@ -155,13 +127,13 @@ extern u8 lbl_8053A200[4];
 extern u8 lbl_8053A204[2][4];
 extern u8 lbl_8053A20C[2];
 
-extern "C" void fn_8037B374(JijiWork* w, const JGeometry::TVec3<f32>* pos, s32 n) {
+extern "C" void Jiji_SetPositionAndDirection(JijiWork* w, const JGeometry::TVec3<f32>* pos, s32 n) {
     w->pos = *pos;
     w->m248 = n / 3;
     w->m273 = 1;
 }
 
-extern "C" void fn_8037B3A8(JijiWork* w) {
+extern "C" void fn_8037B3A8__4JijiFv(JijiWork* w) {
     if (w->m234 <= 0) {
         w->m238 = w->m238 + 1;
         w->m238 = w->m238 & 1;
@@ -169,12 +141,12 @@ extern "C" void fn_8037B3A8(JijiWork* w) {
     }
 }
 
-extern "C" void fn_8037B3E0(JijiWork* w) {
+extern "C" void fn_8037B3E0__4JijiFv(JijiWork* w) {
     if (w->m248 < 3) {
         if (w->m234 == 10) {
             w->m238 = 1;
         } else if (w->m234 <= 0) {
-            w->m234 = (s32)(50.0f * lbl_8053AAF8->rnd.get_ufloat_1()) + 40;
+            w->m234 = (s32)(50.0f * gGameContext->rnd.get_ufloat_1()) + 40;
             w->m238 = 0;
         }
     } else {
@@ -183,7 +155,7 @@ extern "C" void fn_8037B3E0(JijiWork* w) {
     }
 }
 
-extern "C" void fn_8037B488(JijiWork* w) {
+extern "C" void fn_8037B488__4JijiFv(JijiWork* w) {
     if (w->m234 == 25) {
         w->m238 = 1;
     } else if (w->m234 == 10) {
@@ -194,7 +166,7 @@ extern "C" void fn_8037B488(JijiWork* w) {
     }
 }
 
-extern "C" void fn_8037B4D0(JijiWork* w) {
+extern "C" void fn_8037B4D0__4JijiFv(JijiWork* w) {
     if (w->m234 == 35) {
         w->m238 = 1;
     } else if (w->m234 == 20) {
@@ -229,7 +201,7 @@ extern "C" void fn_8037B4D0(JijiWork* w) {
         }                                        \
     }
 
-extern "C" void fn_8037B554(JijiWork* w) {
+extern "C" void fn_8037B554__4JijiFv(JijiWork* w) {
     if (w->m234 <= 0) {
         w->m23C = w->m23C + 1;
         w->m23C = w->m23C & 3;
@@ -238,15 +210,15 @@ extern "C" void fn_8037B554(JijiWork* w) {
     }
 }
 
-JIJI_CYCLE4(fn_8037B5B4, lbl_8053A1F8, lbl_8053A1FC)
-JIJI_CYCLE2(fn_8037B5FC, lbl_8053A1F4)
-JIJI_CYCLE4(fn_8037B634, lbl_8053A1EC, lbl_8053A1F0)
-JIJI_CYCLE4(fn_8037B67C, lbl_8053A1E4, lbl_8053A1E8)
-JIJI_CYCLE4(fn_8037B6C4, lbl_8053A1DC, lbl_8053A1E0)
-JIJI_CYCLE2(fn_8037B70C, lbl_8053A1D8)
-JIJI_CYCLE4(fn_8037B744, lbl_8053A1D0, lbl_8053A1D4)
+JIJI_CYCLE4(fn_8037B5B4__4JijiFv, lbl_8053A1F8, lbl_8053A1FC)
+JIJI_CYCLE2(fn_8037B5FC__4JijiFv, lbl_8053A1F4)
+JIJI_CYCLE4(fn_8037B634__4JijiFv, lbl_8053A1EC, lbl_8053A1F0)
+JIJI_CYCLE4(fn_8037B67C__4JijiFv, lbl_8053A1E4, lbl_8053A1E8)
+JIJI_CYCLE4(fn_8037B6C4__4JijiFv, lbl_8053A1DC, lbl_8053A1E0)
+JIJI_CYCLE2(fn_8037B70C__4JijiFv, lbl_8053A1D8)
+JIJI_CYCLE4(fn_8037B744__4JijiFv, lbl_8053A1D0, lbl_8053A1D4)
 
-extern "C" void fn_8037B78C(JijiWork* w) {
+extern "C" void fn_8037B78C__4JijiFv(JijiWork* w) {
     if (w->m234 <= 0) {
         w->m234 = w->m23C;
         w->m238 = w->m238 + 1;
@@ -254,7 +226,7 @@ extern "C" void fn_8037B78C(JijiWork* w) {
     }
 }
 
-extern "C" void fn_8037B7BC(JijiWork* w) {
+extern "C" void fn_8037B7BC__4JijiFv(JijiWork* w) {
     if (w->m234 <= 0) {
         w->m234 = w->m23C;
         w->m238 = w->m238 + 1;
@@ -262,7 +234,7 @@ extern "C" void fn_8037B7BC(JijiWork* w) {
     }
 }
 
-extern "C" void fn_8037B7EC(JijiWork* w) {
+extern "C" void fn_8037B7EC__4JijiFv(JijiWork* w) {
     w->m238 = 0;
 }
 
@@ -346,28 +318,28 @@ static inline void jijiBoxTranslate(JGeometry::TBox2<f32>* b,u8* p) {
 extern f32 lbl_8054304C;
 extern "C" void Actor_GetNearestPlayerDir(void*, JGeometry::TVec3<f32>*, f32*, s32);
 
-extern "C" void fn_80239914(void*, s32, s32);
+extern "C" void Players_RegisterArea(void*, s32, s32);
 extern "C" u8 fn_80303750(s32);
 extern "C" u8 fn_8022C8EC(s32);
 extern "C" u8 fn_8022B160();
-extern "C" void fn_8022FEB8(void*,s32,s32,s32,s32);
-extern "C" s32 fn_8023AF14(void*,s32,s32,f32);
+extern "C" void Players_OfferInteractionInArea(void*,s32,s32,s32,s32);
+extern "C" s32 FindPlayerInBox(void*,s32,s32,f32);
 extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" s32 fn_8037E54C(s32);
 extern "C" f32* GetPlayerPosition(s32);
 extern "C" u8 fn_802300EC(s32);
-extern "C" u8 fn_8038C678(s32,s32,s32,s32,const JGeometry::TVec3<f32>&,s32);
+extern "C" u8 Msg_TryShowForPlayer(s32,s32,s32,s32,const JGeometry::TVec3<f32>&,s32);
 extern "C" void fn_8022FF8C(s32,void*,s32,s32,s32,s32);
 extern "C" u8 Talk_IsFinished(s32,s32);
 extern "C" void* SpawnParticleEffect(s32,void*,s32,s32,s32,s32,s32,s32,f32);
-extern "C" void fn_8015F8FC(void*,s32,void*,s32);
+extern "C" void ScreenEffects_Start(void*,s32,void*,s32);
 extern "C" void* GetAreaManager();
 extern "C" void AreaManager_ShakeRoom(void*,s32,s32,f32,f32);
 extern "C" void* GetParticleSystem();
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*,void*);
-extern u8* lbl_8053AB10;
+extern u8* gGraphicsMgr;
 extern u8 lbl_80529DEC[];
-extern u8 lbl_8050DB0C[];
+extern u8 gMenuSettings[];
 extern JijiAction lbl_804AEC48[];
 static inline void jijiFace(u8* p,s32 player) {
     if (*(s32*)(p+0x24c)) {
@@ -458,7 +430,7 @@ extern "C" void fn_8037BC30(u8* p) {
     box.set(*(JGeometry::TBox2<f32>*)(p+0x60));
     jijiBoxTranslate(&box,p);
     if(*(s32*)(p+0x230)!=3 && *(s32*)(p+0x230)!=4)
-        fn_80239914(&box,*(s32*)(p+4),*(s32*)(p+0x198));
+        Players_RegisterArea(&box,*(s32*)(p+4),*(s32*)(p+0x198));
     if(*(s32*)(p+0x258)==4 && *(u8*)(p+0x273)==1) {
         *(u8*)(p+0x273)=0;
         --*(s32*)(p+0x234);
@@ -488,7 +460,7 @@ extern "C" void fn_8037BC30(u8* p) {
         break;
     case 3:
         for(s32 i=0;i<4;i++) {
-            if((u8)((*((u8*)lbl_8053AAF8+0x82)&(u8)(1<<i))!=0)==1) {
+            if((u8)((*((u8*)gGameContext+0x82)&(u8)(1<<i))!=0)==1) {
                 active++;
                 if(!fn_80303750(i) || !fn_8022C8EC(i)) ready++;
             }
@@ -501,7 +473,7 @@ extern "C" void fn_8037BC30(u8* p) {
             pos4.y+=32.0f;
             pos4.z+=16.0f;
             SpawnParticleEffect(*(s32*)(p+4),&pos4,0x17d,1,0,0,0,1,1.0f);
-            fn_8015F8FC(*(void**)(lbl_8053AB10+0x30),*(s32*)(p+4),&pos4,3);
+            ScreenEffects_Start(*(void**)(gGraphicsMgr+0x30),*(s32*)(p+4),&pos4,3);
         }
         *(s32*)(p+0x230)=1;
         break;
@@ -509,22 +481,22 @@ extern "C" void fn_8037BC30(u8* p) {
         jijiFace(p,0);
         if(fn_8022B160()) break;
         if(*(s32*)(p+0x268)==0)
-            fn_8022FEB8(&box,*(s32*)(p+4),*(s32*)(p+0x198),1,0);
+            Players_OfferInteractionInArea(&box,*(s32*)(p+4),*(s32*)(p+0x198),1,0);
         else if(*(u8*)(p+0x272)==1)
-            fn_8022FEB8(&range,*(s32*)(p+4),*(s32*)(p+0x198),0,0);
+            Players_OfferInteractionInArea(&range,*(s32*)(p+4),*(s32*)(p+0x198),0,0);
         else {
-            if(fn_8023AF14(&range,*(s32*)(p+4),0,500.0f)==-1) *(u8*)(p+0x272)=1;
+            if(FindPlayerInBox(&range,*(s32*)(p+4),0,500.0f)==-1) *(u8*)(p+0x272)=1;
             break;
         }
         *(s32*)(p+0x244)=Talk_GetRequestingPlayer(*(s32*)(p+0x198));
         if(*(s32*)(lbl_80529DEC+SHARED_STAGE)>=8 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==0)
             *(s32*)(p+0x250)=fn_8037E54C(*(s32*)(p+0x244));
-        else if(*(u8*)(lbl_8050DB0C+4)) *(s32*)(p+0x250)=*(s16*)(lbl_8050DB0C+6);
+        else if(*(u8*)(gMenuSettings+4)) *(s32*)(p+0x250)=*(s16*)(gMenuSettings+6);
         if(*(s32*)(p+0x244)<0) break;
         if(GetPlayerPosition(*(s32*)(p+0x244))[2]!=0.0f) break;
         if(!fn_802300EC(*(s32*)(p+0x244))) break;
         {s32 handle=*(s32*)(p+0x198);s32 room=*(s32*)(p+4);posCall=*(JGeometry::TVec3<f32>*)(p+0xc);
-        if(!fn_8038C678(*(s32*)(p+0x244),*(s32*)(p+0x250),handle,room,posCall,16)) break;}
+        if(!Msg_TryShowForPlayer(*(s32*)(p+0x244),*(s32*)(p+0x250),handle,room,posCall,16)) break;}
         *(s32*)(p+0x24c)=0;
         jijiFace(p,*(s32*)(p+0x244)+1);
         *(s32*)(p+0x230)=5;
@@ -561,7 +533,7 @@ extern "C" void fn_8037BC30(u8* p) {
             pos6.set(*(JGeometry::TVec3<f32>*)(p+0xc));
             pos6.y+=32.0f; pos6.z+=16.0f;
             SpawnParticleEffect(*(s32*)(p+4),&pos6,0x17d,1,0,0,0,1,1.0f);
-            fn_8015F8FC(*(void**)(lbl_8053AB10+0x30),*(s32*)(p+4),p+0xc,3);
+            ScreenEffects_Start(*(void**)(gGraphicsMgr+0x30),*(s32*)(p+4),p+0xc,3);
         }
         if(*(void**)(p+0x278)) {
             void* mgr=*(void**)((u8*)GetParticleSystem()+0xc);

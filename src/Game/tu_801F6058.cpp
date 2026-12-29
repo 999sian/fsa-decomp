@@ -9,7 +9,7 @@ extern "C" void fn_80230224(s32 idx, s32 on);
 extern "C" void fn_8037AE30(void* obj);
 extern "C" s32 fn_80236228(s32 idx);
 extern void* lbl_8053AD70;
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern const u16 gDirectionAngles[4];
 
 extern "C" u32 fn_801F6058(char* this_, s32 idx) {
@@ -26,7 +26,7 @@ extern "C" void fn_801F6068(Rank* this_) {
 	s32 n = 0;
 	s32 i; s32 j; s32 best; s32 k;
 	for (i = 0; i < 4; i++) {
-		if (*((u8*)lbl_8053AAF8 + 0x82) & (u8)(1 << i)) {
+		if (*((u8*)gGameContext + 0x82) & (u8)(1 << i)) {
 			this_->score[i] = fn_80236228(i);
 			n++;
 			this_->order[i] = i;
@@ -119,7 +119,7 @@ class JKRHeap;
 void* operator new[](unsigned long size, JKRHeap* heap, int align);
 extern const char lbl_8046A048[];
 
-#define TBL_RES (*(TblResMgr**)((char*)lbl_8053AAF8 + GAME_UI_ARCHIVE))
+#define TBL_RES (*(TblResMgr**)((char*)gGameContext + GAME_UI_ARCHIVE))
 #define READ4(p) ((u8)(p)[1] << 16 | (u8)(p)[0] << 24 | (u8)(p)[2] << 8 | (u8)(p)[3])
 
 extern "C" void fn_801F62AC(Tbl* this_, JKRHeap* heap) {

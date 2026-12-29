@@ -211,6 +211,7 @@ JKRHeap *JKRHeap::findFromRoot(void *ptr)
     return sRootHeap->findAllHeap(ptr);
 }
 
+// Return the innermost heap in this subtree whose address range contains memory, or nullptr if outside this heap.
 JKRHeap *JKRHeap::find(void *memory) const
 {
     if ((mStartAddress <= memory) && (memory < mEndAddress))
@@ -231,6 +232,8 @@ JKRHeap *JKRHeap::find(void *memory) const
     return nullptr;
 }
 
+// Searches all child heaps in this subtree regardless of parent bounds (for heaps backed by
+// external memory), returning the innermost heap containing memory, or nullptr if none matches.
 JKRHeap *JKRHeap::findAllHeap(void *memory) const
 {
     if (mHeapTree.getNumChildren() != 0)

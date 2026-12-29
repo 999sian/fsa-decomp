@@ -42,14 +42,14 @@ void Swt4_Draw(void) {}
 extern "C" void* GetAreaManager();
 extern "C" u8 isRoomSwitchSet(void*, u32);
 extern "C" s32 fn_802D7E1C(void*, u32);
-extern "C" void fn_802D8050(void*, u32, s32, s32);
+extern "C" void setRoomSwitch(void*, u32, s32, s32);
 extern "C" void fn_8022E2D8(s32);
-extern "C" void fn_801F0D20(void*, s32);
+extern "C" void Actor_PlayJingle(void*, s32);
 extern "C" u8 fn_8023077C();
 extern "C" void* GetPlayerPosition(s32);
-extern "C" void fn_80230498(s32, void*, s32, s32, s32, s32, s32);
-extern "C" void fn_8030C210(void*, void*);
-extern "C" void fn_80230FD0(s32, s32);
+extern "C" void SetPlayerPoseAtPosition(s32, void*, s32, s32, s32, s32, s32);
+extern "C" void Camera_AddFocusPoint(void*, void*);
+extern "C" void PlayPlayerSoundByIndex(s32, s32);
 extern "C" void fn_80230E1C(s32, s32);
 extern "C" u8 fn_80230534(s32);
 struct Swt4ActorList {
@@ -58,8 +58,8 @@ struct Swt4ActorList {
     s32 count;
 };
 extern "C" u8* GetActorPool();
-extern u8* lbl_8053AAF8;
-extern u8* lbl_8053AB10;
+extern u8* gGameContext;
+extern u8* gGraphicsMgr;
 #define SWT4_S32(p, o) (*(s32*)((u8*)(p) + (o)))
 #define SWT4_U32(p, o) (*(u32*)((u8*)(p) + (o)))
 #define SWT4_PTR(p, o) (*(u8**)((u8*)(p) + (o)))
@@ -75,7 +75,7 @@ extern "C" void fn_802A96B0(Swt4* p) {
     s32 n = 0;
     s32 i;
     s32 j;
-    s32 slots[4];
+    int slots[4];
     switch (p->state) {
     case 0: {
         valid = 1;
@@ -89,11 +89,11 @@ extern "C" void fn_802A96B0(Swt4* p) {
         }
         if (n != 4) break;
         s32 conflict = 0;
-        if (lbl_8053AAF8[0x7e] == 1) {
+        if (gGameContext[0x7e] == 1) {
             for (i=0;i<3;i++) {
                 if (slots[i] != 0xff) {
                     for (j=i+1;j<4;j++) {
-                        if (slots[j]!=0xff && p->switchId[j]!=p->switchId[i] && slots[i]==slots[j]) conflict=1;
+                        if (slots[j]!=0xff && p->switchId[i]!=p->switchId[j] && slots[i]==slots[j]) conflict=1;
                     }
                 } else conflict=1;
             }
@@ -101,7 +101,7 @@ extern "C" void fn_802A96B0(Swt4* p) {
             for (i=0;i<3;i++) {
                 if (slots[i] != 0xff) {
                     for (j=i+1;j<4;j++) {
-                        if (slots[j]!=0xff && p->switchId[j]!=p->switchId[i] && slots[i]==slots[j]) conflict=1;
+                        if (slots[j]!=0xff && p->switchId[i]!=p->switchId[j] && slots[i]==slots[j]) conflict=1;
                     }
                 } else conflict=1;
             }
@@ -110,11 +110,11 @@ extern "C" void fn_802A96B0(Swt4* p) {
         if(p->mode==3) {
             fn_8022E2D8(15); p->v10(0xff,1); p->state=1; break;
         }
-        if(lbl_8053AAF8[0x7f]==0 || valid==-1) {
+        if(gGameContext[0x7f]==0 || valid==-1) {
             fn_8022E2D8(15); p->v10(0xff,1);
-            for(i=0;i<4;i++) fn_802D8050(GetAreaManager(),p->switchId[i],1,0xff);
+            for(i=0;i<4;i++) setRoomSwitch(GetAreaManager(),p->switchId[i],1,0xff);
             if(p->mode!=0) {
-                if(p->mode==2) fn_801F0D20(p,3);
+                if(p->mode==2) Actor_PlayJingle(p,3);
                 p->field_11C=0;
             } else p->state=1;
             break;
@@ -124,10 +124,12 @@ extern "C" void fn_802A96B0(Swt4* p) {
                 JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                 pos.x = ((s32)pos.x / 16)*16+8;
                 pos.y = ((s32)pos.y / 16)*16+8;
-                fn_80230498(i,&pos,0xe8,0xff,-128,-128,1);
+                SetPlayerPoseAtPosition(i,&pos,0xe8,0xff,-128,-128,1);
             }
             p->state=3; p->frame=0; p->timer=30;
-        } else p->state=2;
+        } else {
+            p->state=2;
+        }
         break;
     }
     case 1: case 6: default:
@@ -146,8 +148,8 @@ extern "C" void fn_802A96B0(Swt4* p) {
                         JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                         pos.x=((s32)pos.x/16)*16+8;
                         pos.y=((s32)pos.y/16)*16+8;
-                        fn_80230498(i,&pos,0xe8,0xff,-128,-128,1);
-                        fn_8030C210(SWT4_PTR(lbl_8053AB10,0x24),&pos);
+                        SetPlayerPoseAtPosition(i,&pos,0xe8,0xff,-128,-128,1);
+                        Camera_AddFocusPoint(SWT4_PTR(gGraphicsMgr,0x24),&pos);
                     }
                 }
             }
@@ -158,23 +160,23 @@ extern "C" void fn_802A96B0(Swt4* p) {
     case 3:
         for(i=0;i<4;i++) {
             JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
-            fn_8030C210(SWT4_PTR(lbl_8053AB10,0x24),&pos);
+            Camera_AddFocusPoint(SWT4_PTR(gGraphicsMgr,0x24),&pos);
         }
         p->timer--;
         if(p->timer==0) {
             p->frame++;
             for(i=0;i<4;i++) {
                 JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
-                fn_80230498(i,&pos,p->frame+0xdb,0xff,-128,-128,1);
-                if(p->frame==1) fn_80230FD0(i,0x10001);
+                SetPlayerPoseAtPosition(i,&pos,p->frame+0xdb,0xff,-128,-128,1);
+                if(p->frame==1) PlayPlayerSoundByIndex(i,0x10001);
             }
             p->timer=2;
             if(p->frame==13) {
                 p->state=4; p->timer=10;
                 if(p->mode==4) {
-                    if((u32)(lbl_8053AAF8[0x83]&3)==1) {
+                    if((u32)(gGameContext[0x83]&3)==1) {
                         p->timer=120; p->delay=60;
-                        for(s32 k=0;k<4;k++) if((u32)((lbl_8053AAF8[0x82]&(u8)(1<<k))!=0)==1) fn_80230E1C(k,0);
+                        for(s32 k=0;k<4;k++) if((u32)((gGameContext[0x82]&(u8)(1<<k))!=0)==1) fn_80230E1C(k,0);
                     } else { p->timer=80; p->delay=40; }
                 }
             }
@@ -182,25 +184,25 @@ extern "C" void fn_802A96B0(Swt4* p) {
         break;
     case 4:
         if(p->mode==4) {
-            SWT4_PTR(lbl_8053AB10,0x20)[0x216]=1;
+            SWT4_PTR(gGraphicsMgr,0x20)[0x216]=1;
             if(p->timer==p->delay) p->v10(0xff,1);
         } else {
             for(i=0;i<4;i++) {
                 JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
-                fn_8030C210(SWT4_PTR(lbl_8053AB10,0x24),&pos);
+                Camera_AddFocusPoint(SWT4_PTR(gGraphicsMgr,0x24),&pos);
             }
         }
         if(p->timer==0) {
             p->v10(0xff,1);
-            for(i=0;i<4;i++) fn_802D8050(GetAreaManager(),p->switchId[i],1,0xff);
+            for(i=0;i<4;i++) setRoomSwitch(GetAreaManager(),p->switchId[i],1,0xff);
             p->state=5; p->timer=15;
-            if(p->mode==2) fn_801F0D20(p,3);
+            if(p->mode==2) Actor_PlayJingle(p,3);
         } else p->timer--;
         break;
     case 5:
         for(i=0;i<4;i++) {
             JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
-            fn_8030C210(SWT4_PTR(lbl_8053AB10,0x24),&pos);
+            Camera_AddFocusPoint(SWT4_PTR(gGraphicsMgr,0x24),&pos);
         }
         if(p->timer==0) {
             if(fn_80230534(0)) {

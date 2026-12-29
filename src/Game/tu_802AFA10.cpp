@@ -23,7 +23,7 @@ enum YajiConstants {
     YAJI_Z_SORT_PRIORITY = -3,         // Sub-layer Z-bias so ground arrow draws beneath actors
 };
 
-// Resource manager interface located at *(lbl_8053AAF8 + 0xA4)
+// Resource manager interface located at *(gGameContext + 0xA4)
 struct FsaResourceManager {
     virtual void v00();
     virtual void v01();
@@ -125,18 +125,17 @@ struct YajiActor : public Actor {
     /* 0x25C */ s32 mPlayerInZone;   // Non-zero while player overlaps trigger zone
 };
 
-extern FsaGameManager* lbl_8053AAF8;
-extern FsaRenderManager* lbl_8053AB10;
+extern FsaGameManager* gGameContext;
+extern FsaRenderManager* gGraphicsMgr;
 extern const char lbl_8046CA68[]; // "enemy_both_sob.bin"
 extern f32 lbl_80540970;          // 1.0f
 
-extern "C" void fn_802F86CC(u32 sobRenderer, Vec* pos, u32 sobResource, s32 spriteId,
+extern "C" void Map_DrawSpriteFrame(u32 sobRenderer, Vec* pos, u32 sobResource, s32 spriteId,
                             f32 scaleX, f32 scaleY, SobDrawParams* drawParams);
 extern "C" void fn_80307AC8(s32 gbaActorHandle, s32 layerId, Vec* pos, s32 spriteId,
                             s32 on, s32 modeFlags, s32 targetPlayer);
 
-#define Yaji_Draw          fn_802AFA70
-#define SobRenderer_Draw   fn_802F86CC
+#define SobRenderer_Draw   Map_DrawSpriteFrame
 #define GbaEffect_Dispatch fn_80307AC8
 
 extern "C" Actor* fn_802AFA10(Actor* p, s16 n) {
@@ -150,48 +149,50 @@ extern "C" Actor* fn_802AFA10(Actor* p, s16 n) {
     return p;
 }
 
-extern "C" void Yaji_Draw(YajiActor* this_) {
+// Draws the directional guide arrow ('YAJI') from enemy_both_sob.bin on TV (rooms 0..7) and syncs
+// it to GBA, using fixed alpha in constant mode or pulsing alpha when visible in trigger-pulse modes.
+extern "C" void Yaji_Draw(YajiActor* arrow) {
     SobDrawParams drawParams;
     drawParams.renderFlags[1] = YAJI_Z_SORT_PRIORITY;
 
-    switch (this_->mMode) {
+    switch (arrow->mMode) {
     case YAJI_MODE_CONSTANT: {
         drawParams.primaryColor.rgba.a = YAJI_CONSTANT_ALPHA;
-        s32 spriteId = this_->mDirection + YAJI_SPRITE_BASE_ID;
-        if ((s32)this_->field_04 < MAX_TV_LAYER_ID) {
-            u32 sobRes = lbl_8053AAF8->mResMgr->getResource(FOURCC_SOB, lbl_8046CA68);
-            SobRenderer_Draw(lbl_8053AB10->mSobRenderer, &this_->field_0C, sobRes, spriteId,
-                             lbl_80540970, lbl_80540970, &drawParams);
+        s32 spriteId = arrow->mDirection + YAJI_SPRITE_BASE_ID;
+        if ((s32)arrow->mRoom < MAX_TV_LAYER_ID) {
+            u32 sobRes = gGameContext->mResMgr->getResource(FOURCC_SOB, "enemy_both_sob.bin");
+            SobRenderer_Draw(gGraphicsMgr->mSobRenderer, &arrow->mPos, sobRes, spriteId,
+                             1.0f, 1.0f, &drawParams);
         }
-        GbaEffect_Dispatch(this_->field_198, this_->field_04, &this_->field_0C,
-                           this_->mDirection + YAJI_SPRITE_BASE_ID, 0, 0, -1);
+        GbaEffect_Dispatch(arrow->field_198, arrow->mRoom, &arrow->mPos,
+                           arrow->mDirection + YAJI_SPRITE_BASE_ID, 0, 0, -1);
         break;
     }
     case YAJI_MODE_TRIGGER_PULSE_A:
     case YAJI_MODE_TRIGGER_PULSE_B:
-        if (this_->mIsVisible != 0) {
-            drawParams.primaryColor.rgba.a = this_->mAlpha;
-            s32 spriteId = this_->mDirection + YAJI_SPRITE_BASE_ID;
-            if ((s32)this_->field_04 < MAX_TV_LAYER_ID) {
-                u32 sobRes = lbl_8053AAF8->mResMgr->getResource(FOURCC_SOB, lbl_8046CA68);
-                SobRenderer_Draw(lbl_8053AB10->mSobRenderer, &this_->field_0C, sobRes, spriteId,
-                                 lbl_80540970, lbl_80540970, &drawParams);
+        if (arrow->mIsVisible != 0) {
+            drawParams.primaryColor.rgba.a = arrow->mAlpha;
+            s32 spriteId = arrow->mDirection + YAJI_SPRITE_BASE_ID;
+            if ((s32)arrow->mRoom < MAX_TV_LAYER_ID) {
+                u32 sobRes = gGameContext->mResMgr->getResource(FOURCC_SOB, "enemy_both_sob.bin");
+                SobRenderer_Draw(gGraphicsMgr->mSobRenderer, &arrow->mPos, sobRes, spriteId,
+                                 1.0f, 1.0f, &drawParams);
             }
-            GbaEffect_Dispatch(this_->field_198, this_->field_04, &this_->field_0C,
-                               this_->mDirection + YAJI_SPRITE_BASE_ID, 0, 0, -1);
+            GbaEffect_Dispatch(arrow->field_198, arrow->mRoom, &arrow->mPos,
+                               arrow->mDirection + YAJI_SPRITE_BASE_ID, 0, 0, -1);
         }
         break;
     }
 }
 
 extern const s32 lbl_80540968[2];
-extern "C" s32 fn_8023AF14(f32*, u32, s32, f32);
+extern "C" s32 FindPlayerInBox(f32*, u32, s32, f32);
 extern "C" void Actor_PlaySound(void*, u32, s32);
-extern "C" void fn_801F0D20(void*, s32);
-extern "C" void fn_8043D67C(void*, s32, s32, s32);
+extern "C" void Actor_PlayJingle(void*, s32);
+extern "C" void Hud_ShowMessage(void*, s32, s32, s32);
 extern "C" void fn_8043E7CC(void*, JGeometry::TVec3f);
-extern "C" void fn_8030C210(void*, Vec*);
-extern void* lbl_8053AED0;
+extern "C" void Camera_AddFocusPoint(void*, Vec*);
+extern void* gHud;
 
 inline void yajiStartPulse(YajiActor* p) {
     p->mIsVisible = 1;
@@ -199,7 +200,7 @@ inline void yajiStartPulse(YajiActor* p) {
     p->mFadeDirection = 0;
     Actor_PlaySound(p, 0x30025, 0);
     p->mSubState = 1;
-    if (p->mSuppressSfx == 0) fn_8043D67C(lbl_8053AED0, 0x199, 0, 0);
+    if (p->mSuppressSfx == 0) Hud_ShowMessage(gHud, 0x199, 0, 0);
 }
 inline void yajiAdvancePulse(YajiActor* p) {
     if (p->mFadeDirection == 0) {
@@ -234,7 +235,7 @@ extern "C" void fn_802AFCE8(YajiActor* arrow) {
     triggerBounds[1] += centerY;
     triggerBounds[2] += centerX;
     triggerBounds[3] += centerY;
-    s32 playerIndex = fn_8023AF14(triggerBounds, arrow->field_04, 0, 0.0f);
+    s32 playerIndex = FindPlayerInBox(triggerBounds, arrow->field_04, 0, 0.0f);
     switch (arrow->mMode) {
     case YAJI_MODE_CONSTANT:
         arrow->mBlinkTimer--;
@@ -254,9 +255,9 @@ extern "C" void fn_802AFCE8(YajiActor* arrow) {
             break;
         case 1: {
             arrow->mAlpha += lbl_80540968[arrow->mFadeDirection];
-            fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), &arrow->field_0C);
+            Camera_AddFocusPoint(*(void**)((char*)gGraphicsMgr + 0x24), &arrow->field_0C);
             JGeometry::TVec3f worldPosition(arrow->field_0C);
-            fn_8043E7CC(lbl_8053AED0, worldPosition);
+            fn_8043E7CC(gHud, worldPosition);
             if ((u8)arrow->v11()) {
                 yajiAdvancePulse(arrow);
                 if (playerIndex < 0) {
@@ -276,7 +277,7 @@ extern "C" void fn_802AFCE8(YajiActor* arrow) {
         case 0:
             if (playerIndex >= 0) {
                 arrow->mSubState = 1;
-                fn_801F0D20(arrow, 6);
+                Actor_PlayJingle(arrow, 6);
             }
             break;
         case 1:
@@ -291,9 +292,9 @@ extern "C" void fn_802AFCE8(YajiActor* arrow) {
             break;
         case 1: {
             arrow->mAlpha += lbl_80540968[arrow->mFadeDirection];
-            fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), &arrow->field_0C);
+            Camera_AddFocusPoint(*(void**)((char*)gGraphicsMgr + 0x24), &arrow->field_0C);
             JGeometry::TVec3f worldPosition(arrow->field_0C);
-            fn_8043E7CC(lbl_8053AED0, worldPosition);
+            fn_8043E7CC(gHud, worldPosition);
             if ((u8)arrow->v11()) {
                 yajiAdvancePulse(arrow);
             } else yajiStopPulse(arrow);

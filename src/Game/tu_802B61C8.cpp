@@ -23,12 +23,12 @@ extern "C" u16 getMapCellType(Vec*);
 extern "C" void* SpawnParticleEffect(u32, void*, f32, s32, s32, s32, s32, s32, s32);
 extern "C" void Actor_PlaySound(Actor*, u32, s32);
 extern "C" void* GetPlayerPosition(s32 i);
-extern "C" s32 fn_8023AF14(void* a, void* b, f32 c, s32 d);
+extern "C" s32 FindPlayerInBox(void* a, void* b, f32 c, s32 d);
 extern "C" void ApproachClamped(void* p, f32 a, f32 b, f32 c);
 extern "C" s32 fn_801F3D94(void* this_, s32 a);
 extern "C" u8 fn_801F305C(void* this_);
-extern "C" u8 fn_801F2618(void* this_, void* out, s32 a);
-extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
+extern "C" u8 Actor_ResolveTerrainCollision(void* this_, void* out, s32 a);
+extern "C" u8 Actor_HitOverlappingPlayers(void* this_, s32 a, s32 b, s32 c);
 extern "C" u8 fn_801F2B20(void* this_, u32 a);
 extern "C" const f32 lbl_80540A40;
 extern "C" const f32 lbl_80540A44;
@@ -81,7 +81,7 @@ extern "C" void fn_802B6394(SSTNWork* actor) {
         JGeometry::TVec3f playerPos;
         box.set(actor->mPlayerBox);
         box.addPos(actor->mPos.x, actor->mPos.y);
-        actor->mTargetPlayer = fn_8023AF14(&box, (void*)actor->mRoom, lbl_80540A38, 0);
+        actor->mTargetPlayer = FindPlayerInBox(&box, (void*)actor->mRoom, lbl_80540A38, 0);
         if (actor->mTargetPlayer >= 0) {
             actor->mTargetVelocity.z = lbl_80540A38;
             actor->mTargetVelocity.y = lbl_80540A38;
@@ -160,12 +160,12 @@ extern "C" void fn_802B6394(SSTNWork* actor) {
         positionBeforeCollision = actor->mPos;
         if (fn_801F3D94(actor, 1) != 0 || fn_801F305C(actor)) {
             ((ItemBase*)actor)->v07();
-        } else if (fn_801F2618(actor, 0, 0)) {
+        } else if (Actor_ResolveTerrainCollision(actor, 0, 0)) {
             actor->mPos = positionBeforeCollision;
             ((ItemBase*)actor)->v07();
         } else if (actor->mPos.z < lbl_80540A38) {
             ((ItemBase*)actor)->v07();
-        } else if (fn_801F2B7C(actor, actor->mHitType, -1, 4) || fn_801F2B20(actor, 0)) {
+        } else if (Actor_HitOverlappingPlayers(actor, actor->mHitType, -1, 4) || fn_801F2B20(actor, 0)) {
             ((ItemBase*)actor)->v07();
         }
         break;

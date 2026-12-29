@@ -3,33 +3,43 @@
 
 #include "types.h"
 
-struct PaneState;
+#include "Game/PaneState.h"
+class J2DScreen;
 
 struct FsaModeMenuContext {
-    u8 unk_0x00[0x14];
+    u8 unk_0x00[8];
+    J2DScreen* screen;
+    u8 unk_0x0c[8];
     PaneState* backdropPanes[7];
     PaneState* promptPane;
     PaneState* choicePanes[2];
-    u8 unk_0x3c[8];
+    u8 unk_0x3c[4];
+    PaneState* pane40;
     PaneState* choiceOverlayPanes[2];
     u8 unk_0x4c[4];
     PaneState* footerPanes[2];
     PaneState* cursorPane;
-    u8 unk_0x5c[8];
+    PaneState* pane5c;
+    u8 unk_0x60[4];
     u8* animation;
     s32 nextScreen;
     f32 choiceCenterY[2];
-    u8 unk_0x74[8];
+    u8 unk_0x74[4];
+    f32 unk_0x78;
     f32 transitionProgress;
     s32 selectedAction;
     s32 transitionState;
     s32 cursorMoveFrame;
     s32 cursorBlinkFrame;
-    u8 unk_0x90[0xc];
+    s32 unk_0x90;
+    u8 unk_0x94[4];
+    s16 unk_0x98;
+    s16 unk_0x9a;
     s16 paneTransitionFrame;
     u8 selectedMode;
     u8 unk_0x9f;
     u8 inputDelay;
+    u8 unk_0xa1;
 };
 
 enum {

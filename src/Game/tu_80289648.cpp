@@ -18,8 +18,8 @@
 extern "C" void fn_802F745C(void* a, void* b, void* c, DrawRec* d);
 extern "C" void PSMTXTrans(f32 m[3][4], f32 x, f32 y, f32 z);
 extern "C" const f32 sincosTable___5JMath[];
-extern "C" void* lbl_8053AAF8;
-extern "C" void* lbl_8053AB10;
+extern "C" void* gGameContext;
+extern "C" void* gGraphicsMgr;
 extern "C" void* lbl_8053A198;
 
 
@@ -44,32 +44,6 @@ static inline void tuSetBox(u8* self, f32 x0, f32 y0, f32 x1, f32 y1) {
     *(f32*)(self + 0x64) = y0;
     *(f32*)(self + 0x68) = x1;
     *(f32*)(self + 0x6c) = y1;
-}
-
-static inline void tuBoxCenter(const JGeometry::TBox2f* box, JGeometry::TVec3f& c) {
-    f32 y1, x1, y, x;
-    c.z = 0.0f;
-    x1 = box->f.x;
-    x = box->i.x;
-    y1 = box->f.y;
-    y = box->i.y;
-    x = 0.5f * (x - x1) + x1;
-    y = 0.5f * (y - y1) + y1;
-    c.x = x;
-    c.y = y;
-}
-
-static inline void tuBoxCenterZ(const JGeometry::TBox2f* box, JGeometry::TVec3f& c, const f32 z) {
-    f32 y1, x1, y, x;
-    c.z = z;
-    x1 = box->f.x;
-    x = box->i.x;
-    y1 = box->f.y;
-    y = box->i.y;
-    x = 0.5f * (x - x1) + x1;
-    y = 0.5f * (y - y1) + y1;
-    c.x = x;
-    c.y = y;
 }
 
 static inline void tuBoxCenter2(const JGeometry::TBox2f* box, JGeometry::TVec3f& c) {
@@ -191,8 +165,8 @@ extern "C" void fn_802896A8(Actor* lift)
     draw.b1d = -2;
     void* textureName = lbl_8053A198;
     if ((s32)lift->mRoom < 8) {
-        void* texture = (*(ObjSlots**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->v4(0x54494d47, textureName);
-        fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), &lift->mPos, texture, &draw);
+        void* texture = (*(ObjSlots**)((u8*)gGameContext + GAME_UI_ARCHIVE))->v4(0x54494d47, textureName);
+        fn_802F745C(*(void**)((u8*)gGraphicsMgr + 0x20), &lift->mPos, texture, &draw);
     }
 }
 
@@ -238,8 +212,9 @@ extern "C" void fn_80289A88(Actor* this_) {
     }
 
     JGeometry::TVec3f oldC;
-    tuBoxCenterZ((JGeometry::TBox2f*)(self + 0x60), oldC, 0.0f);
-    switch ((s32)((*(u32*)(self + 0x90) >> 12) & 0x1f)) {
+    tuBoxCenter2((JGeometry::TBox2f*)(self + 0x60), oldC);
+    s32 dir = (u16)(*(u32*)(self + 0x90) >> 12) & 0x1f;
+    switch (dir) {
     case 0:
         tuSetBox(self, 0.0f, 3.0f, *(f32*)(self + 0x238), *(f32*)(self + 0x23c) - 3.0f);
         break;
@@ -269,7 +244,7 @@ extern "C" void fn_80289A88(Actor* this_) {
     }
 }
 
-extern "C" void* lbl_8053AAF8;
+extern "C" void* gGameContext;
 extern "C" void* lbl_8053A198;
 extern "C" void fn_80289F6C(Actor* this_) {
     u8* self = (u8*)this_;
@@ -283,7 +258,7 @@ extern "C" void fn_80289F6C(Actor* this_) {
         *(volatile u32*)(self + 0x90) |= 0x20000;
     }
     {
-        ObjSlots* o = *(ObjSlots**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
+        ObjSlots* o = *(ObjSlots**)((u8*)gGameContext + GAME_UI_ARCHIVE);
         *(void**)(self + 0x240) = o->v4(0x3f3f3f3f, lbl_8053A198);
     }
     *(s32*)(self + 0x108) = 0;

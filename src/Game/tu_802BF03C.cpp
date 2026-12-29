@@ -36,7 +36,7 @@ extern "C" void fn_802BF09C(void) {}
 
 extern "C" s32 RandomInt(s32 n);
 extern "C" u8* GetAreaManager(void);
-extern "C" void fn_802D8050(void* mgr, u32 id, s32 a, s32 b);
+extern "C" void setRoomSwitch(void* mgr, u32 id, s32 a, s32 b);
 extern "C" void detach__5ActorFv(void* this_);
 
 static const u32 lbl_8046D460[4] = {0x16, 0x11, 0xc, 0x7};
@@ -47,7 +47,7 @@ extern "C" void fn_802BF0A0(RandomSwitchActor* this_) {
         if ((this_->mSpawnParam >> 27) == 0 || this_->s11() == 1) {
             s32 r = RandomInt(100) & 3;
             u32 id = (this_->mSpawnParam >> lbl_8046D460[r]) & 0x1f;
-            fn_802D8050(GetAreaManager(), id, 1, 0xff);
+            setRoomSwitch(GetAreaManager(), id, 1, 0xff);
             s32 mode = this_->mCompletionMode;
             if (mode == 0) {
                 detach__5ActorFv(this_);

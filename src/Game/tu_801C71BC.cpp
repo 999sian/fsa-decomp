@@ -21,7 +21,7 @@ extern "C" u8 fn_801CC9F8(void* p, s32 room);
 extern "C" u16 getMapCellType(void* p, s32 room);
 extern "C" u8 fn_801CAEF4(char* this_, void* p, s32 room);
 extern "C" void fn_801C9234(char* this_, f32* out);
-extern "C" void* lbl_8053AAF8;
+extern "C" void* gGameContext;
 extern "C" f32 lbl_8053EEF4;
 extern "C" f32 lbl_8053EF04;
 extern "C" f32 lbl_8053EED4;
@@ -109,11 +109,11 @@ extern "C" u8 fn_801C5340(void);
 extern "C" u8 fn_801C53C4(char* this_);
 extern "C" BOOL Slk2_CheckReachedTarget(char* this_);
 extern "C" s32 Actor_FindPlayerInRange(void* p, void* pos, f32 radius);
-extern "C" s32 fn_801D0280(void* p, s32 id = -1);
+extern "C" s32 Actor_AngleToPlayerRecord(void* p, s32 id = -1);
 extern "C" u8 fn_801D0DD4(void* p);
 extern "C" u8 TileMgr_TrySwapPairTile(void* p, void* pos, s32 room);
 extern "C" u8 fn_801CCB1C(void* p, s32 room);
-extern "C" void fn_801CD930(void* p, s32 v, s32 n);
+extern "C" void ApproachAngleS16(void* p, s32 v, s32 n);
 #pragma opt_lifetimes off
 static inline void getSlotNeighbours(char* this_, u8* prev, u8* next) {
     u32 c;
@@ -158,7 +158,7 @@ static inline u8 checkAbove(char* this_) {
 }
 
 static inline void faceRandomSide(char* this_) {
-    JMARandFast* rnd = (JMARandFast*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
+    JMARandFast* rnd = (JMARandFast*)((u8*)gGameContext + GAME_RNG_SEED);
     if (rnd->get_ufloat_1() < lbl_8053EED8) {
         *(s16*)(this_ + 0x33c) = 0x4000;
     } else {
@@ -200,7 +200,7 @@ static inline bool isTargetAhead(char* this_) {
     bool ahead = false;
     s32 target = Actor_FindPlayerInRange(this_, this_ + 0xc, lbl_8053EEDC);
     if (target >= 0) {
-        s16 toTarget = fn_801D0280(this_, target);
+        s16 toTarget = Actor_AngleToPlayerRecord(this_, target);
         f32 angle = (s16)(*(s16*)(this_ + 0x33c) - toTarget);
         angle = __fabsf(angle);
         if (lbl_8053EEE0 * angle <= lbl_8053EEE4) {
@@ -234,7 +234,7 @@ extern "C" void fn_801C7370(char* slk2, u8 refreshTarget) {
             return;
         }
         if (*(u8*)(slk2 + 0x55c) >= 0x1e && *(u8*)(slk2 + 0x55d) == 1) {
-            rnd = (JMARandFast*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
+            rnd = (JMARandFast*)((u8*)gGameContext + GAME_RNG_SEED);
             if (rnd->get_ufloat_1() < 0.5f) {
                 *(u8*)(slk2 + 0x55d) = 0;
             }
@@ -278,7 +278,7 @@ extern "C" void fn_801C7370(char* slk2, u8 refreshTarget) {
             if (*(u32*)(slk2 + 0x524) & 0x40) {
                 return;
             }
-            rnd = (JMARandFast*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
+            rnd = (JMARandFast*)((u8*)gGameContext + GAME_RNG_SEED);
             if (!(rnd->get_ufloat_1() < lbl_8053EED8)) {
                 return;
             }
@@ -293,7 +293,7 @@ extern "C" void fn_801C7370(char* slk2, u8 refreshTarget) {
     }
     targetAngle = fn_801D02E0(slk2, slk2 + 0x32c);
     if (*(u32*)(slk2 + 0x230) & SLK2_TURN_GRADUALLY) {
-        fn_801CD930(slk2 + 0x33c, targetAngle, SLK2_TURN_STEP);
+        ApproachAngleS16(slk2 + 0x33c, targetAngle, SLK2_TURN_STEP);
     } else {
         *(s16*)(slk2 + 0x33c) = targetAngle;
     }
@@ -572,7 +572,7 @@ extern "C" void fn_801C7F98(char* tender) {
         if (&forwardCandidate != 0) {
             forwardCandidate = nextIndex;
         }
-        JMARandFast* rnd = (JMARandFast*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
+        JMARandFast* rnd = (JMARandFast*)((u8*)gGameContext + GAME_RNG_SEED);
         if (rnd->get_ufloat_1() < 0.5f) {
             candidateNode = forwardCandidate;
             s32 room = *(s32*)(tender + TENDER_RAIL_ROOM);
@@ -628,7 +628,7 @@ extern "C" void Tender_StepOffUnstandableNode(char*);
 extern "C" void fn_800FE2E4(void*, void*, s32);
 extern "C" f32 lbl_8053EF00;
 static inline f32 tndrRandom() {
-    return ((JMARandFast*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED))->get_ufloat_1();
+    return ((JMARandFast*)((u8*)gGameContext + GAME_RNG_SEED))->get_ufloat_1();
 }
 
 // Picks the rail node the tender goes on from: the nearest one in its room, then possibly a neighbour of it.
@@ -692,7 +692,7 @@ extern "C" void fn_801C844C(char* tender) {
         Tender_StepOffUnstandableNode(tender);
         return;
     }
-    JMARandFast* rnd = (JMARandFast*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
+    JMARandFast* rnd = (JMARandFast*)((u8*)gGameContext + GAME_RNG_SEED);
     if (!(rnd->get_ufloat_1() < 0.4f)) return;
 
     originalNode = ((u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS))[TENDER_RAIL_CURRENT_NODE];
@@ -707,7 +707,7 @@ extern "C" void fn_801C844C(char* tender) {
     if (&backwardNode != 0) backwardNode = node;
     if (&forwardNode != 0) forwardNode = nextIndex;
 
-    if (((JMARandFast*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED))->get_ufloat_1() < 0.5f) {
+    if (((JMARandFast*)((u8*)gGameContext + GAME_RNG_SEED))->get_ufloat_1() < 0.5f) {
         s32 curRoom = *(s32*)(tender + TENDER_RAIL_ROOM);
         if (curRoom == Rail_GetNodeRoom(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), backwardNode)) {
             backwardPosition = Rail_GetNodePos(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), backwardNode);
@@ -785,7 +785,7 @@ extern "C" void Tender_StepOffUnstandableNode(char* tender) {
                 railSlot[TENDER_RAIL_CURRENT_NODE] = node;
             }
         } else {
-            rnd = (JMARandFast*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
+            rnd = (JMARandFast*)((u8*)gGameContext + GAME_RNG_SEED);
             if (rnd->get_ufloat_1() < 0.5f) {
                 const JGeometry::TVec3f& backwardPos = Rail_GetNodePos(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), backwardNode);
                 if (fn_801CCB1C((void*)&backwardPos, *(s32*)(tender + TENDER_RAIL_ROOM))) {
@@ -947,9 +947,9 @@ extern "C" void fn_801C8C84(char* tender, s32 advance, s32 skipJitter) {
         railPosition = *(JGeometry::TVec3<f32>*)(tender + 0x32c);
         randomScale = 2.0f;
         jitterRange = 16.0f;
-        gameState = (u8*)lbl_8053AAF8;
+        gameState = (u8*)gGameContext;
         *(f32*)(tender + 0x32c) += (randomScale * ((JMARandFast*)(gameState + GAME_RNG_SEED))->get_ufloat_1() - 1.0f) * jitterRange;
-        gameState = (u8*)lbl_8053AAF8;
+        gameState = (u8*)gGameContext;
         *(f32*)(tender + 0x330) += (randomScale * ((JMARandFast*)(gameState + GAME_RNG_SEED))->get_ufloat_1() - 1.0f) * jitterRange;
         if (fn_801CAEF4(tender, tender + 0x32c, *(s32*)(tender + 4))) {
             *(f32*)(tender + 0x32c) = railPosition.x;
@@ -1102,7 +1102,7 @@ extern "C" void Tender_FindSidestep(char* tender, f32* dir) {
     ((JGeometry::TVec2<f32>*)dir)->scale(8.0f);
 }
 
-extern "C" void* lbl_8053AAF8;
+extern "C" void* gGameContext;
 extern "C" void Rail_Step(void* p, s32 n);
 extern "C" s32 Rail_GetNodeRoom(void* p, u8 n);
 extern "C" u8 fn_801C976C(char* this_) {
@@ -1111,7 +1111,7 @@ extern "C" u8 fn_801C976C(char* this_) {
     getSlotNeighbours(this_, &prev, &next);
     u8 x;
     s32 cur;
-    if (((JMARandFast*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED))->get_ufloat_1() < lbl_8053EED8) {
+    if (((JMARandFast*)((u8*)gGameContext + GAME_RNG_SEED))->get_ufloat_1() < lbl_8053EED8) {
         x = next;
         cur = *(s32*)(this_ + 4);
         if (cur != Rail_GetNodeRoom(GetCurrentSlotPtr(this_ + 0x358), x)) {

@@ -11,7 +11,7 @@
 extern "C" void Player_DrawWarpFade(void* this_);
 extern "C" void fn_801D3DAC(void* this_, void* p2);
 extern "C" bool IsGbaRoom(s32 id);
-extern "C" void fn_801CD150(void* src, void* dst);
+extern "C" void Area_TvToGbaPos(void* src, void* dst);
 extern "C" void Actor_SyncSpriteToGba(s32 a, s32 b, void* c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i, s32 j);
 extern "C" void fn_801D3CBC(void* this_) {
     s32 state = *(s32*)((u8*)this_ + 0x248);
@@ -42,7 +42,7 @@ extern "C" void fn_801D3CBC(void* this_) {
     }
     fn_801D3DAC(this_, (void*)arg);
     if ((*(u32*)((u8*)this_ + 0x230) & 0x10000) != 0 && !IsGbaRoom(*(s32*)((u8*)this_ + 4))) {
-        fn_801CD150((u8*)this_ + 0xc, buf);
+        Area_TvToGbaPos((u8*)this_ + 0xc, buf);
         Actor_SyncSpriteToGba(*(s32*)((u8*)this_ + 0x198), 8, buf, 0x176, 0, 2, -1, 0, 0, 0);
     }
 }
@@ -50,17 +50,17 @@ extern "C" void fn_801D3CBC(void* this_) {
 extern "C" void* GetAreaManager();
 extern "C" void Actor_DrawShadow(s32 idx, f32* pos, u8* p3, u32 mask, u8* p5, u32 p6, u8* p7);
 extern "C" void Actor_DrawSpriteShadow(u8* a, void* b, u8* c, u8* d);
-extern "C" void fn_801CD0D0(void* a, u8* b);
-extern "C" void fn_802F86CC(void* mgr, void* pos, void* name, void* p3, void* rec, f32 f1, f32 f2);
+extern "C" void Area_GbaToTvPos(void* a, u8* b);
+extern "C" void Map_DrawSpriteFrame(void* mgr, void* pos, void* name, void* p3, void* rec, f32 f1, f32 f2);
 extern "C" void Actor_DrawSprite(void* a, void* p2, void* p3, const void* p4, u32 p5, f32 f6, f32 f7);
-extern "C" void fn_80307830(void* h, s32 room, void* pos, void* p3, u32 a, u32 b, u32 c, u32 k);
+extern "C" void Actor_SyncSmallSpriteToGba(void* h, s32 room, void* pos, void* p3, u32 a, u32 b, u32 c, u32 k);
 extern u8 lbl_80469488[];
 extern s32 lbl_8053EDF8;
 extern s32 lbl_8053EDFC;
 extern f32 lbl_8053F0A0;
 extern f32 lbl_8053F0A4;
-extern void* lbl_8053AAF8;
-extern void* lbl_8053AB10;
+extern void* gGameContext;
+extern void* gGraphicsMgr;
 
 // Draws the player sprite, crossfades sprite variants during transitions, and updates the GBA representation.
 extern "C" void fn_801D3DAC(void* __restrict player, void* spriteFrame) {
@@ -106,12 +106,12 @@ extern "C" void fn_801D3DAC(void* __restrict player, void* spriteFrame) {
                 Actor_DrawShadow(*(s32*)((u8*)player + 4), (f32*)((u8*)player + 0xc), draw.ids, 7, lbl_80469488, (u32)spriteFrame, NULL);
             }
             if (*(s32*)((u8*)player + 4) < 8) {
-                JKRFileLoader* resourceLoader = *(JKRFileLoader**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
+                JKRFileLoader* resourceLoader = *(JKRFileLoader**)((u8*)gGameContext + GAME_UI_ARCHIVE);
                 void* spriteResource = resourceLoader->getResource('SOB ', (const char*)lbl_80469488);
-                fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), (u8*)player + 0xc, spriteResource, spriteFrame, &draw, lbl_8053F0A4, lbl_8053F0A4);
+                Map_DrawSpriteFrame(*(void**)((u8*)gGraphicsMgr + 0x20), (u8*)player + 0xc, spriteResource, spriteFrame, &draw, lbl_8053F0A4, lbl_8053F0A4);
             }
             if (*(s32*)((u8*)player + 4) == 8) {
-                fn_801CD0D0((u8*)player + 0xc, gbaPosition);
+                Area_GbaToTvPos((u8*)player + 0xc, gbaPosition);
                 Actor_DrawSpriteShadow(lbl_80469488, spriteFrame, gbaPosition, draw.ids);
             }
         } else {
@@ -122,7 +122,7 @@ extern "C" void fn_801D3DAC(void* __restrict player, void* spriteFrame) {
     if (*(s32*)((u8*)player + 0x248) == 0x29) {
         gbaPlayerType = 4;
     }
-    fn_80307830(*(void**)((u8*)player + 0x198), *(s32*)((u8*)player + 4), (u8*)player + 0xc, spriteFrame, 0, 1, 0, gbaPlayerType);
+    Actor_SyncSmallSpriteToGba(*(void**)((u8*)player + 0x198), *(s32*)((u8*)player + 4), (u8*)player + 0xc, spriteFrame, 0, 1, 0, gbaPlayerType);
 }
 
 extern s32 lbl_8053EE00;
@@ -192,9 +192,9 @@ extern "C" void Player_DrawWarpFade(void* __restrict player) {
             rec.ids[7] = *(s32*)((u8*)player + 0x560) + 0xc;
         }
         {
-            JKRFileLoader* resourceLoader = *(JKRFileLoader**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
+            JKRFileLoader* resourceLoader = *(JKRFileLoader**)((u8*)gGameContext + GAME_UI_ARCHIVE);
             void* spriteResource = resourceLoader->getResource('SOB ', (const char*)lbl_80469488);
-            fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), pos, spriteResource, (void*)frame, &rec, lbl_8053F0A4, lbl_8053F0A4);
+            Map_DrawSpriteFrame(*(void**)((u8*)gGraphicsMgr + 0x20), pos, spriteResource, (void*)frame, &rec, lbl_8053F0A4, lbl_8053F0A4);
         }
     }
 }

@@ -10,7 +10,7 @@ extern "C" void fn_801E2D88(void*);
 extern "C" s32 fn_802375B0(s32);
 extern "C" s32 Player_IsAvailable(s32);
 extern "C" s32 Game_CountActivePlayers(void*);
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u8 fn_802308E0(s32);
 extern "C" u8 fn_8038AD24(s32,s32,s32,s32,void*,s32);
@@ -18,7 +18,7 @@ extern "C" void fn_8023061C(s32,s32);
 extern "C" u8 fn_801D0DD4(void*);
 extern "C" s32 Actor_FindPlayerInRange(void*,void*,f32);
 extern "C" s32 Actor_GetDirToPlayer(void*,void*,s32,s32);
-extern "C" void fn_801CD950(void*,f32,f32);
+extern "C" void ApproachByStep(void*,f32,f32);
 extern "C" u8 fn_803865B8(s32);
 extern "C" s32 fn_8037EFB4(s32);
 extern "C" s32 fn_80236228(s32);
@@ -41,8 +41,8 @@ extern "C" void Thnk_SetState(void* this_, s32 state);
 extern "C" void fn_8021FDB8(void* this_);
 extern "C" const f32 lbl_8053F488;
 extern "C" const f32 lbl_8053F4AC;
-extern "C" s32 fn_801F750C(void* mgr, void* a, s32 b);
-extern "C" s32 fn_801F7464(void* mgr, void* a, s32 b);
+extern "C" s32 ActorPool_FindRupeeKind8To11(void* mgr, void* a, s32 b);
+extern "C" s32 ActorPool_FindRupeeKind4To7(void* mgr, void* a, s32 b);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" s32 RandomInt(s32 n);
 extern "C" u8 IsGbaRoom(s32 owner);
@@ -76,7 +76,7 @@ static inline u8 thnkShouldReset(void* this_) {
     return hit;
 }
 
-extern "C" void fn_801E1300(void* this_);
+extern "C" void Thnk_UpdateRupeeTarget(void* this_);
 extern "C" s32 GetPlayerRoom(s32 idx);
 extern "C" u8 fn_801CD290(s32 owner);
 extern "C" s32 GetOppositeDir(s32 owner);
@@ -194,8 +194,8 @@ static inline void* thnkFindTarget(ThnkWork* self) {
     }
     return found;
 }
-extern "C" void fn_801D01A0(void* this_, void* pos, void* out, f32 speed = 0.0f);
-extern "C" void fn_801D00B4(void* this_, s32 idx, void* out, f32 speed = 0.0f);
+extern "C" void Actor_CalcStepToPos(void* this_, void* pos, void* out, f32 speed = 0.0f);
+extern "C" void Actor_CalcStepToTarget(void* this_, s32 idx, void* out, f32 speed = 0.0f);
 #pragma opt_propagation off
 extern "C" void fn_801DE7AC(ThnkWork* self) {
     u8 paused = fn_801CCF7C();
@@ -210,15 +210,15 @@ extern "C" void fn_801DE7AC(ThnkWork* self) {
             vel[0] = 0.0f;
             vel[1] = 0.0f;
             if (self->mFlags & 0x4000) {
-                fn_801D01A0(self, self->mGoal, vel, self->mSpeed);
+                Actor_CalcStepToPos(self, self->mGoal, vel, self->mSpeed);
             } else if (self->mFlags & THNK_TARGET_PLAYER) {
                 if (self->mPlayer >= 0) {
-                    fn_801D00B4(self, self->mPlayer, vel, self->mSpeed);
+                    Actor_CalcStepToTarget(self, self->mPlayer, vel, self->mSpeed);
                 }
             } else {
                 ThnkWork* found = (ThnkWork*)thnkFindTarget(self);
                 if (found != 0) {
-                    fn_801D01A0(self, &found->mPosX, vel, self->mSpeed);
+                    Actor_CalcStepToPos(self, &found->mPosX, vel, self->mSpeed);
                 }
             }
             self->mVelX = vel[0];
@@ -289,7 +289,7 @@ static inline u8 thnkPlayerActive(s32 player) {
 }
 static inline u8 thnkPlayerValid(s32 player) {
     u8 valid = 0;
-    if (thnkPlayerActive(player) && player < Game_CountActivePlayers(lbl_8053AAF8)) valid = 1;
+    if (thnkPlayerActive(player) && player < Game_CountActivePlayers(gGameContext)) valid = 1;
     return valid;
 }
 #pragma opt_common_subs reset
@@ -381,11 +381,90 @@ static inline void thnkStartWander(void* this_) {
     }
     }
 }
-static inline f32 thnkCarryHeight(char* p) {
+// The height to come down to: higher when a player or an actor is to be picked up.
+static inline f32 thnkCarryHeight(char* p, s32& first, s32& second) {
     f32 height = lbl_8053F498;
-    if (*(u32*)(p + 0x230) & 0x20000) height = lbl_8053F4A0;
-    else if (thnkHasTarget(p)) height = lbl_8053F4A0;
+    if (*(u32*)(p + 0x230) & 0x20000) {
+        height = lbl_8053F4A0;
+    } else {
+        first = *(s32*)(p + 0x2ac);
+        if (first >= 0 && ActorPool_GetByHandle(GetActorPool(), first)) {
+            height = lbl_8053F4A0;
+        } else {
+            second = *(s32*)(p + 0x2b0);
+            if (second >= 0 && ActorPool_GetByHandle(GetActorPool(), second)) height = lbl_8053F4A0;
+        }
+    }
     return height;
+}
+// Back to flying when high enough, else climb first.
+static inline void thnkFlyOrClimb(void* this_) {
+    char* p = (char*)this_;
+    if (*(f32*)(p + 0x14) >= 30.0f) {
+        *(f32*)(p + 0x14) = 30.0f;
+        Thnk_SetState(this_, 1);
+    } else {
+        Thnk_SetState(this_, 4);
+    }
+}
+static inline u8 thnkIsBehind(char* p, f32 x) {
+    u8 hit = 0;
+    switch (*(s32*)(p + 0x98)) {
+    case 0:
+        if (x < *(f32*)(p + 0xc) - lbl_8053F4AC) hit = 1;
+        break;
+    case 1:
+        if (lbl_8053F4AC + *(f32*)(p + 0xc) < x) hit = 1;
+        break;
+    }
+    return hit;
+}
+static inline u8 thnkIsInLeftHalf(char* p) {
+    u8 result = 0;
+    f32 x = *(f32*)(p + 0xc);
+    s32 room = *(s32*)(p + 4);
+    char* field = thnkFieldAt(room);
+    if (x < lbl_8053F4A8 * (*(f32*)field + *(f32*)(field + 8))) result = 1;
+    return result;
+}
+// Leaves the field through the side it's farther from.
+static inline void thnkLeaveField(void* this_) {
+    char* p = (char*)this_;
+    *(u32*)(p + 0x230) |= 0x4000;
+    *(f32*)(p + 0x2c8) = *(f32*)(p + 0x10);
+    char* field = thnkFieldAt(*(s32*)(p + 4));
+    f32 upper = lbl_8053F4A4 + *(f32*)(field + 0x8);
+    f32 lower = *(f32*)field - lbl_8053F4A4;
+    if (thnkIsInLeftHalf(p) && lower < *(f32*)(p + 0xc)) {
+        *(f32*)(p + 0x2c4) = upper;
+    } else {
+        *(f32*)(p + 0x2c4) = lower;
+    }
+    switch (*(s32*)(p + 0x248)) {
+    case 0xd:
+        if (*(f32*)(p + 0xc) < *(f32*)(p + 0x2c4)) {
+            *(s32*)(p + 0x98) = 0;
+        } else {
+            *(s32*)(p + 0x98) = 1;
+        }
+        thnkFlyOrClimb(this_);
+        break;
+    case 7:
+        if (thnkIsBehind(p, upper)) {
+            *(f32*)(p + 0x2c4) = upper;
+        } else {
+            *(f32*)(p + 0x2c4) = lower;
+        }
+        Thnk_SetState(this_, 5);
+        break;
+    default:
+        if (thnkIsBehind(p, *(f32*)(p + 0x2c4))) {
+            Thnk_SetState(this_, 5);
+        } else {
+            thnkFlyOrClimb(this_);
+        }
+        break;
+    }
 }
 extern "C" void fn_801DEA70(void* this_) {
     char* const p = (char*)this_;
@@ -421,7 +500,7 @@ extern "C" void fn_801DEA70(void* this_) {
             valid=0;
             active=0;
             if(fn_802375B0(player)==0 && (u8)Player_IsAvailable(player))active=1;
-            if((u8)(active & 0xff) && player<Game_CountActivePlayers(lbl_8053AAF8))valid=1;
+            if((u8)(active & 0xff) && player<Game_CountActivePlayers(gGameContext))valid=1;
             if(!valid)break;
             room=*(s32*)(p+4);
             s32 playerRoom=GetPlayerRoom(*(s32*)(p+0x2a8));
@@ -444,13 +523,8 @@ extern "C" void fn_801DEA70(void* this_) {
         }
         break;
     case 2: {
-        f32 height=lbl_8053F498;
-        if(*(u32*)(p+0x230)&0x20000)height=lbl_8053F4A0;
-        else {
-            s32 i=*(s32*)(p+0x2ac);
-            if(i>=0 && ActorPool_GetByHandle(GetActorPool(),i))height=lbl_8053F4A0;
-            else {s32 j=*(s32*)(p+0x2b0);if(j>=0 && ActorPool_GetByHandle(GetActorPool(),j))height=lbl_8053F4A0;}
-        }
+        s32 first,second;
+        f32 height=thnkCarryHeight(p,first,second);
         if(*(f32*)(p+0x14)<=height){*(f32*)(p+0x14)=height;Thnk_SetState(this_,3);}
         break;
     }
@@ -463,9 +537,7 @@ extern "C" void fn_801DEA70(void* this_) {
     case 5:
         if(*(s32*)(p+0x24c)>1 && AnmSeqCtrl_IsEndStop(p+0x270)) {
             *(s32*)(p+0x98)=GetOppositeDir(*(s32*)(p+0x98));
-            f32 limit=lbl_8053F4A4;
-            if(*(f32*)(p+0x14)>=limit){*(f32*)(p+0x14)=limit;Thnk_SetState(this_,1);}
-            else Thnk_SetState(this_,4);
+            thnkFlyOrClimb(this_);
         }break;
     case 6:
         if(*(s32*)(p+0x24c)>1 && AnmSeqCtrl_IsEndStop(p+0x270)){
@@ -489,91 +561,11 @@ extern "C" void fn_801DEA70(void* this_) {
             if(dir!=*(s32*)(p+0x98)){*(s32*)(p+0x98)=dir;AnmSeqCtrl_SetSeq(p+0x270,*(s32*)(p+0x98)+8,0,0);}
         }}break;
     case 13:
-        if(*(s32*)(p+0x24c)>1 && AnmSeqCtrl_IsEndStop(p+0x270)){
-        *(u32*)(p + 0x230) |= 0x4000;
-        *(f32*)(p + 0x2c8) = *(f32*)(p + 0x10);
-        {
-            f32 lower;
-            f32 upper;
-            f32 pos;
-            char* field = thnkFieldAt(*(s32*)(p + 4));
-            upper = lbl_8053F4A4 + *(f32*)(field + 0x8);
-            pos = *(f32*)(p + 0xc);
-            lower = *(f32*)field - lbl_8053F4A4;
-            if (thnkIsLeft(pos,*(s32*)(p+4)) && lower < *(f32*)(p + 0xc)) {
-                *(f32*)(p + 0x2c4) = upper;
-            } else {
-                *(f32*)(p + 0x2c4) = lower;
-            }
-            switch (*(s32*)(p + 0x248)) {
-            case 0xd:
-                if (*(f32*)(p + 0xc) < *(f32*)(p + 0x2c4)) {
-                    *(s32*)(p + 0x98) = 0;
-                } else {
-                    *(s32*)(p + 0x98) = 1;
-                }
-                if (*(f32*)(p + 0x14) >= 30.0f) {
-                    *(f32*)(p + 0x14) = 30.0f;
-                    Thnk_SetState(this_, 1);
-                } else {
-                    Thnk_SetState(this_, 4);
-                }
-                break;
-            case 7: {
-                u8 hit = 0;
-                switch (*(s32*)(p + 0x98)) {
-                case 0:
-                    if (upper < *(f32*)(p + 0xc) - lbl_8053F4AC) {
-                        hit = 1;
-                    }
-                    break;
-                case 1:
-                    if (lbl_8053F4AC + *(f32*)(p + 0xc) < upper) {
-                        hit = 1;
-                    }
-                    break;
-                }
-                if (hit) {
-                    *(f32*)(p + 0x2c4) = upper;
-                } else {
-                    *(f32*)(p + 0x2c4) = lower;
-                }
-                Thnk_SetState(this_, 5);
-                break;
-            }
-            default: {
-                f32 cur = *(f32*)(p + 0x2c4);
-                u8 hit = 0;
-                switch (*(s32*)(p + 0x98)) {
-                case 0:
-                    if (cur < *(f32*)(p + 0xc) - lbl_8053F4AC) {
-                        hit = 1;
-                    }
-                    break;
-                case 1:
-                    if (lbl_8053F4AC + *(f32*)(p + 0xc) < cur) {
-                        hit = 1;
-                    }
-                    break;
-                }
-                if (hit) {
-                    Thnk_SetState(this_, 5);
-                } else {
-                    if (*(f32*)(p + 0x14) >= 30.0f) {
-                        *(f32*)(p + 0x14) = 30.0f;
-                        Thnk_SetState(this_, 1);
-                    } else {
-                        Thnk_SetState(this_, 4);
-                    }
-                }
-                break;
-            }
-            }
-        }
-        }break;
+        if(*(s32*)(p+0x24c)>1 && AnmSeqCtrl_IsEndStop(p+0x270))thnkLeaveField(this_);
+        break;
     case 14:
         if(lbl_8053F480!=*(f32*)(p+0x54)){
-            fn_801CD950(p+0x54,lbl_8053F480,lbl_8053F4B0);
+            ApproachByStep(p+0x54,lbl_8053F480,lbl_8053F4B0);
             *(f32*)(p+0x58)=*(f32*)(p+0x54);*(f32*)(p+0x5c)=*(f32*)(p+0x54);
         }else Thnk_SetState(this_,0);
         break;
@@ -587,98 +579,14 @@ extern "C" void fn_801DEA70(void* this_) {
     case 16:
         if(fn_803865B8(*(s32*)(p+0x2a8)) && fn_80384C58(*(s32*)(p+0x2a8),*(s32*)(p+0x198))){
             fn_8023061C(*(s32*)(p+0x2a8),0);
-        *(u32*)(p + 0x230) |= 0x4000;
-        *(f32*)(p + 0x2c8) = *(f32*)(p + 0x10);
-        {
-            f32 pos;
-            f32 lower;
-            f32 upper;
-            char* field = thnkFieldAt(*(s32*)(p + 4));
-            upper = lbl_8053F4A4 + *(f32*)(field + 0x8);
-            pos = *(f32*)(p + 0xc);
-            lower = *(f32*)field - lbl_8053F4A4;
-            if (thnkIsLeft(pos,*(s32*)(p+4)) && lower < *(f32*)(p + 0xc)) {
-                *(f32*)(p + 0x2c4) = upper;
-            } else {
-                *(f32*)(p + 0x2c4) = lower;
-            }
-            switch (*(s32*)(p + 0x248)) {
-            case 0xd:
-                if (*(f32*)(p + 0xc) < *(f32*)(p + 0x2c4)) {
-                    *(s32*)(p + 0x98) = 0;
-                } else {
-                    *(s32*)(p + 0x98) = 1;
-                }
-                if (*(f32*)(p + 0x14) >= 30.0f) {
-                    *(f32*)(p + 0x14) = 30.0f;
-                    Thnk_SetState(this_, 1);
-                } else {
-                    Thnk_SetState(this_, 4);
-                }
-                break;
-            case 7: {
-                u8 hit = 0;
-                switch (*(s32*)(p + 0x98)) {
-                case 0:
-                    if (upper < *(f32*)(p + 0xc) - lbl_8053F4AC) {
-                        hit = 1;
-                    }
-                    break;
-                case 1:
-                    if (lbl_8053F4AC + *(f32*)(p + 0xc) < upper) {
-                        hit = 1;
-                    }
-                    break;
-                }
-                if (hit) {
-                    *(f32*)(p + 0x2c4) = upper;
-                } else {
-                    *(f32*)(p + 0x2c4) = lower;
-                }
-                Thnk_SetState(this_, 5);
-                break;
-            }
-            default: {
-                f32 cur = *(f32*)(p + 0x2c4);
-                u8 hit = 0;
-                switch (*(s32*)(p + 0x98)) {
-                case 0:
-                    if (cur < *(f32*)(p + 0xc) - lbl_8053F4AC) {
-                        hit = 1;
-                    }
-                    break;
-                case 1:
-                    if (lbl_8053F4AC + *(f32*)(p + 0xc) < cur) {
-                        hit = 1;
-                    }
-                    break;
-                }
-                if (hit) {
-                    Thnk_SetState(this_, 5);
-                } else {
-                    if (*(f32*)(p + 0x14) >= 30.0f) {
-                        *(f32*)(p + 0x14) = 30.0f;
-                        Thnk_SetState(this_, 1);
-                    } else {
-                        Thnk_SetState(this_, 4);
-                    }
-                }
-                break;
-            }
-            }
-        }
+            thnkLeaveField(this_);
         }break;
     case 17:
         if(fn_803865B8(*(s32*)(p+0x2a8)) && fn_80384C58(*(s32*)(p+0x2a8),*(s32*)(p+0x198)))Thnk_SetState(this_,18);
         break;
     case 18:{
-        f32 height=lbl_8053F498;
-        if(*(u32*)(p+0x230)&0x20000)height=lbl_8053F4A0;
-        else {
-            s32 i=*(s32*)(p+0x2ac);
-            if(i>=0 && ActorPool_GetByHandle(GetActorPool(),i))height=lbl_8053F4A0;
-            else {s32 j=*(s32*)(p+0x2b0);if(j>=0 && ActorPool_GetByHandle(GetActorPool(),j))height=lbl_8053F4A0;}
-        }
+        s32 first,second;
+        f32 height=thnkCarryHeight(p,first,second);
         if(*(f32*)(p+0x14)<=height) {
             *(f32*)(p+0x14)=height;
             fn_80237524(*(s32*)(p+0x2a8),0x180);
@@ -688,87 +596,9 @@ extern "C" void fn_801DEA70(void* this_) {
             *(u32*)(p+0x230)|=0x80000;
             fn_801E1AB4(this_,1);
             Actor_PlaySound(this_,0x5001b,0);
-        *(u32*)(p + 0x230) |= 0x4000;
-        *(f32*)(p + 0x2c8) = *(f32*)(p + 0x10);
-        {
-            f32 pos;
-            f32 lower;
-            f32 upper;
-            char* field = thnkFieldAt(*(s32*)(p + 4));
-            upper = lbl_8053F4A4 + *(f32*)(field + 0x8);
-            pos = *(f32*)(p + 0xc);
-            lower = *(f32*)field - lbl_8053F4A4;
-            if (thnkIsLeft(pos,*(s32*)(p+4)) && lower < *(f32*)(p + 0xc)) {
-                *(f32*)(p + 0x2c4) = upper;
-            } else {
-                *(f32*)(p + 0x2c4) = lower;
-            }
-            switch (*(s32*)(p + 0x248)) {
-            case 0xd:
-                if (*(f32*)(p + 0xc) < *(f32*)(p + 0x2c4)) {
-                    *(s32*)(p + 0x98) = 0;
-                } else {
-                    *(s32*)(p + 0x98) = 1;
-                }
-                if (*(f32*)(p + 0x14) >= 30.0f) {
-                    *(f32*)(p + 0x14) = 30.0f;
-                    Thnk_SetState(this_, 1);
-                } else {
-                    Thnk_SetState(this_, 4);
-                }
-                break;
-            case 7: {
-                u8 hit = 0;
-                switch (*(s32*)(p + 0x98)) {
-                case 0:
-                    if (upper < *(f32*)(p + 0xc) - lbl_8053F4AC) {
-                        hit = 1;
-                    }
-                    break;
-                case 1:
-                    if (lbl_8053F4AC + *(f32*)(p + 0xc) < upper) {
-                        hit = 1;
-                    }
-                    break;
-                }
-                if (hit) {
-                    *(f32*)(p + 0x2c4) = upper;
-                } else {
-                    *(f32*)(p + 0x2c4) = lower;
-                }
-                Thnk_SetState(this_, 5);
-                break;
-            }
-            default: {
-                f32 cur = *(f32*)(p + 0x2c4);
-                u8 hit = 0;
-                switch (*(s32*)(p + 0x98)) {
-                case 0:
-                    if (cur < *(f32*)(p + 0xc) - lbl_8053F4AC) {
-                        hit = 1;
-                    }
-                    break;
-                case 1:
-                    if (lbl_8053F4AC + *(f32*)(p + 0xc) < cur) {
-                        hit = 1;
-                    }
-                    break;
-                }
-                if (hit) {
-                    Thnk_SetState(this_, 5);
-                } else {
-                    if (*(f32*)(p + 0x14) >= 30.0f) {
-                        *(f32*)(p + 0x14) = 30.0f;
-                        Thnk_SetState(this_, 1);
-                    } else {
-                        Thnk_SetState(this_, 4);
-                    }
-                }
-                break;
-            }
-            }
+            thnkLeaveField(this_);
         }
-        }break;
+        break;
     }
     }
     fn_801E2D88(this_);
@@ -1010,7 +840,7 @@ extern "C" void fn_801DF9D8(void* this_, void* obj) {
     }
 }
 
-extern "C" s32 fn_801F732C(void* mgr, void* a, f32 f, void* p5, void* p6, s32 c);
+extern "C" s32 ActorPool_FindRupeeInRadius(void* mgr, void* a, f32 f, void* p5, void* p6, s32 c);
 extern f32 lbl_8053F4B4, lbl_8053F4B8, lbl_8053F498, lbl_8053F4A0;
 extern "C" void fn_8020CF7C(void*);
 extern "C" void fn_801E1AB4(void*, u8);
@@ -1057,14 +887,14 @@ extern "C" void fn_801E002C(void* this_, void* obj) {
             if(!(*(u32*)(p+0x230)&0x20000) && fn_80218538(this_)) Actor_PlaySound(this_,0x40070,0);
             if(!(*(volatile u32*)(p+0x230)&0x2000)) {
                 *(s32*)(p+0x2b8)=*(s32*)(p+0x2ac);
-                *(s32*)(p+0x2ac)=fn_801F750C(GetActorPool(),*(void**)(p+4),*(s32*)(p+0x2b8));
+                *(s32*)(p+0x2ac)=ActorPool_FindRupeeKind8To11(GetActorPool(),*(void**)(p+4),*(s32*)(p+0x2b8));
                 if(*(s32*)(p+0x2ac)>=0) {
                     *(s32*)(p+0x2b0)=-1;
                     *(s32*)(p+0x2b4)=-1;
                 } else {
-                    *(s32*)(p+0x2b0)=fn_801F7464(GetActorPool(),*(void**)(p+4),-1);
+                    *(s32*)(p+0x2b0)=ActorPool_FindRupeeKind4To7(GetActorPool(),*(void**)(p+4),-1);
                     if(*(s32*)(p+0x2b0)>=0) *(s32*)(p+0x2b4)=-1;
-                    else *(s32*)(p+0x2b4)=fn_801F732C(GetActorPool(),*(void**)(p+4),lbl_8053F4B4,p+0xc,p+0xc,*(s32*)(p+0x2b8));
+                    else *(s32*)(p+0x2b4)=ActorPool_FindRupeeInRadius(GetActorPool(),*(void**)(p+4),lbl_8053F4B4,p+0xc,p+0xc,*(s32*)(p+0x2b8));
                 }
                 found = 0;
 idx=*(s32*)(p+0x2ac);
@@ -1462,8 +1292,8 @@ static inline s32 thnkCollectRooms(s32* rooms) {
     for(s32 i=count;i<4;++i) {
         room=GetPlayerRoom(i);
         if(IsGbaRoom(room) && room!=8 && !fn_801E3250(room,0)) {
-            if(fn_801F750C(GetActorPool(),(void*)room,-1)>=0 ||
-               fn_801F7464(GetActorPool(),(void*)room,-1)>=0) {
+            if(ActorPool_FindRupeeKind8To11(GetActorPool(),(void*)room,-1)>=0 ||
+               ActorPool_FindRupeeKind4To7(GetActorPool(),(void*)room,-1)>=0) {
                 *rooms++=room;
                 ++count;
             }
@@ -1627,67 +1457,70 @@ checkInteraction:
     }
 
     if (work->mPlayer == -1 && (work->mFlags & 0x20000) == 0) {
-        fn_801E1300(self);
+        Thnk_UpdateRupeeTarget(self);
     }
 }
 
 extern "C" void Thnk_SetState(void* this_, s32 state);
-extern "C" s32 fn_801F750C(void* mgr, void* a, s32 b);
-extern "C" s32 fn_801F7464(void* mgr, void* a, s32 b);
-extern "C" s32 fn_801F732C(void* mgr, void* a, f32 f, void* p5, void* p6, s32 c);
-extern "C" u8 fn_801CC910(void* obj);
-extern "C" u8 fn_801CC960(void* obj);
-extern "C" u8 fn_801CC9B0(void* obj);
+extern "C" s32 ActorPool_FindRupeeKind8To11(void* mgr, void* a, s32 b);
+extern "C" s32 ActorPool_FindRupeeKind4To7(void* mgr, void* a, s32 b);
+extern "C" s32 ActorPool_FindRupeeInRadius(void* mgr, void* a, f32 f, void* p5, void* p6, s32 c);
+extern "C" u8 Actor_IsRupeeKind8To11(void* obj);
+extern "C" u8 Actor_IsRupeeKind4To7(void* obj);
+extern "C" u8 Actor_IsRupee(void* obj);
 extern f32 lbl_8053F4B4;
-extern "C" void fn_801E1300(void* this_) {
+/* Keeps THNK's rupee target valid: it tracks at most one of a kind-8..11 rupee (+0x2ac), a kind-4..7
+   rupee (+0x2b0) or any rupee nearby (+0x2b4), in that order of preference. With no target it looks for
+   one; if the target is gone it looks again. Then falls back to state 7 when it should reset. */
+extern "C" void Thnk_UpdateRupeeTarget(void* this_) {
     char* p = (char*)this_;
-    u8 flag = 0;
-    s32 idx;
-    void* obj;
+    u8 lost = 0;
+    s32 handle;
+    void* rupee;
 
-    idx = *(s32*)(p + 0x2ac);
-    if (idx >= 0) {
-        obj = ActorPool_GetByHandle(GetActorPool(), idx);
-        if (obj == 0 || fn_801CC910(obj) == 0) {
-            flag = 1;
+    handle = *(s32*)(p + 0x2ac);
+    if (handle >= 0) {
+        rupee = ActorPool_GetByHandle(GetActorPool(), handle);
+        if (rupee == 0 || Actor_IsRupeeKind8To11(rupee) == 0) {
+            lost = 1;
         }
-    } else if ((idx = *(s32*)(p + 0x2b0)) >= 0) {
-        obj = ActorPool_GetByHandle(GetActorPool(), idx);
-        if (obj == 0 || fn_801CC960(obj) == 0) {
-            flag = 1;
+    } else if ((handle = *(s32*)(p + 0x2b0)) >= 0) {
+        rupee = ActorPool_GetByHandle(GetActorPool(), handle);
+        if (rupee == 0 || Actor_IsRupeeKind4To7(rupee) == 0) {
+            lost = 1;
         }
-    } else if ((idx = *(s32*)(p + 0x2b4)) >= 0) {
-        obj = ActorPool_GetByHandle(GetActorPool(), idx);
-        if (obj == 0 || fn_801CC9B0(obj) == 0) {
-            flag = 1;
+    } else if ((handle = *(s32*)(p + 0x2b4)) >= 0) {
+        rupee = ActorPool_GetByHandle(GetActorPool(), handle);
+        if (rupee == 0 || Actor_IsRupee(rupee) == 0) {
+            lost = 1;
         }
     } else {
-        *(s32*)(p + 0x2ac) = fn_801F750C(GetActorPool(), *(void**)(p + 4), *(s32*)(p + 0x2b8));
+        *(s32*)(p + 0x2ac) = ActorPool_FindRupeeKind8To11(GetActorPool(), *(void**)(p + 4), *(s32*)(p + 0x2b8));
         if (*(s32*)(p + 0x2ac) >= 0) {
             *(s32*)(p + 0x2b0) = -1;
             *(s32*)(p + 0x2b4) = -1;
         } else {
-            *(s32*)(p + 0x2b0) = fn_801F7464(GetActorPool(), *(void**)(p + 4), -1);
+            *(s32*)(p + 0x2b0) = ActorPool_FindRupeeKind4To7(GetActorPool(), *(void**)(p + 4), -1);
             if (*(s32*)(p + 0x2b0) >= 0) {
                 *(s32*)(p + 0x2b4) = -1;
             } else {
-                *(s32*)(p + 0x2b4) = fn_801F732C(GetActorPool(), *(void**)(p + 4), lbl_8053F4B4, p + 0xc, p + 0xc, *(s32*)(p + 0x2b8));
+                *(s32*)(p + 0x2b4) = ActorPool_FindRupeeInRadius(GetActorPool(), *(void**)(p + 4), lbl_8053F4B4, p + 0xc, p + 0xc, *(s32*)(p + 0x2b8));
             }
         }
     }
-    if (flag == 0) {
+    if (lost == 0) {
         return;
     }
-    *(s32*)(p + 0x2ac) = fn_801F750C(GetActorPool(), *(void**)(p + 4), *(s32*)(p + 0x2b8));
+    *(s32*)(p + 0x2ac) = ActorPool_FindRupeeKind8To11(GetActorPool(), *(void**)(p + 4), *(s32*)(p + 0x2b8));
     if (*(s32*)(p + 0x2ac) >= 0) {
         *(s32*)(p + 0x2b0) = -1;
         *(s32*)(p + 0x2b4) = -1;
     } else {
-        *(s32*)(p + 0x2b0) = fn_801F7464(GetActorPool(), *(void**)(p + 4), -1);
+        *(s32*)(p + 0x2b0) = ActorPool_FindRupeeKind4To7(GetActorPool(), *(void**)(p + 4), -1);
         if (*(s32*)(p + 0x2b0) >= 0) {
             *(s32*)(p + 0x2b4) = -1;
         } else {
-            *(s32*)(p + 0x2b4) = fn_801F732C(GetActorPool(), *(void**)(p + 4), lbl_8053F4B4, p + 0xc, p + 0xc, *(s32*)(p + 0x2b8));
+            *(s32*)(p + 0x2b4) = ActorPool_FindRupeeInRadius(GetActorPool(), *(void**)(p + 4), lbl_8053F4B4, p + 0xc, p + 0xc, *(s32*)(p + 0x2b8));
         }
     }
     if (thnkShouldReset(this_)) Thnk_SetState(this_, 7);
@@ -2021,7 +1854,7 @@ extern "C" void fn_801E2004(void* this_) {
 
 extern "C" void ItemBase_Init(void* this_);
 extern "C" s32 RandomInt(s32 kind);
-extern "C" void fn_801D2608(void* p, void* data, s32 n);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void* p, void* data, s32 n);
 extern f32 lbl_8053F4C0;
 extern f32 lbl_8053F4C4;
 extern char lbl_804A51A0[];
@@ -2048,7 +1881,7 @@ extern "C" void fn_801E2080(void* this_) {
     *(s32*)(p + 0x250) = -1;
     *(f32*)(p + 0x254) = zero;
     *(f32*)(p + 0x258) = zero;
-    fn_801D2608(p + 0x270, lbl_804A51A0, 0x11);
+    AnmSeqCtrl_SetSequenceTable(p + 0x270, lbl_804A51A0, 0x11);
     AnmSeqCtrl_SetSeq(p + 0x270, 0, 2, 0);
 }
 

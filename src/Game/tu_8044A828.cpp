@@ -14,7 +14,7 @@ extern "C" {
 extern void* lbl_804B1D00[];
 extern int lbl_8053AF28;
 extern void __dl__FPv(void* obj);
-extern void fn_8013B490(void*);
+extern void Graphics_SetOrthoPort(void*);
 extern void draw__9J2DScreenFffPC14J2DGrafContext(J2DScreen*, f32, f32, const J2DGrafContext*);
 }
 struct J2DScreenVT {
@@ -35,7 +35,7 @@ struct J2DScreenVT {
     virtual void m14() = 0;
     virtual u32 m15(u32, u32, u32) = 0;
 };
-extern u8* lbl_8053AB10;
+extern u8* gGraphicsMgr;
 extern f32 lbl_80543DB8;
 extern u32 lbl_804B1CD8[];
 extern u32 lbl_80490DB8[];
@@ -44,14 +44,14 @@ extern "C" void* GetSharedArchiveResource(u32 tag, u32 name);
 
 extern "C" f32 Hud_GetTopSlideOffset(void* a);
 extern "C" void PaneState_MoveFromCenter(void* a, f32 b, f32 c);
-extern "C" void* lbl_8053AED0;
+extern "C" void* gHud;
 #pragma opt_propagation on
 extern "C" void fn_8044A828(u8* self) {
     J2DPane* pane;
     void* handle;
 
     for (int i = 0; i < 2; i++) {
-        PaneState_MoveFromCenter(*(void**)(self + 8 + i * 4), lbl_80543DB8, Hud_GetTopSlideOffset(lbl_8053AED0));
+        PaneState_MoveFromCenter(*(void**)(self + 8 + i * 4), lbl_80543DB8, Hud_GetTopSlideOffset(gHud));
     }
     if (self[0x14] & 1) {
         if (((u8*)(*(J2DPane**)(self + 4))->search(*(const u64*)(lbl_80490DB8 + 16)))[0xb0] == 0) {
@@ -133,9 +133,9 @@ extern "C" void fn_8044A828(u8* self) {
 #pragma opt_propagation reset
 extern "C" void fn_8044AF90(void* self_) {
     u8* self = (u8*)self_;
-    fn_8013B490(lbl_8053AB10);
+    Graphics_SetOrthoPort(gGraphicsMgr);
     f32 f = lbl_80543DB8;
-    draw__9J2DScreenFffPC14J2DGrafContext(*(J2DScreen**)(self + 4), f, f, *(const J2DGrafContext**)(lbl_8053AB10 + 0x10));
+    draw__9J2DScreenFffPC14J2DGrafContext(*(J2DScreen**)(self + 4), f, f, *(const J2DGrafContext**)(gGraphicsMgr + 0x10));
 }
 
 extern "C" void fn_8044AFD8(void* panel) {

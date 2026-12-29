@@ -2,7 +2,7 @@
 #include "types.h"
 
 extern "C" void* GetActorPool(void);
-extern "C" s32 fn_801F7A08(void* mgr, u32 id);
+extern "C" s32 ActorPool_FindFirstOfType(void* mgr, u32 id);
 extern "C" u8* ActorPool_GetByHandle(void* mgr, s32 handle);
 
 class OpglActor {
@@ -35,7 +35,7 @@ public:
 };
 
 extern "C" BOOL fn_80131D98(void) {
-    s32 h = fn_801F7A08(GetActorPool(), 'OPGL');
+    s32 h = ActorPool_FindFirstOfType(GetActorPool(), 'OPGL');
     if (h < 0) {
         return FALSE;
     }

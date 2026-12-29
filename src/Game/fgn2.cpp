@@ -21,7 +21,7 @@ extern "C" void* fn_8018A6AC(void) {
 }
 
 // Small (inline-style) accessors.
-extern char* lbl_8053AAF8;
+extern char* gGameContext;
 extern "C" void* GetParticleSystem(void* a);
 extern "C" void* GetActorPool(void);
 extern "C" void* fn_801F6884(void* mgr);
@@ -38,7 +38,7 @@ extern "C" void fn_8018A5C8(char* p, u8 v) { *(u8*)(p + 0xbb) = v; }
 extern "C" void fn_8018A5D0(char* p) { *(u32*)(p + 0xf4) &= ~4; }
 extern "C" void fn_8018A5E0(char* p) { *(u32*)(p + 0xf4) |= 4; }
 extern "C" void* fn_8018A5F0(void* a) { return *(void**)((char*)GetParticleSystem(a) + 0xc); }
-extern "C" BOOL fn_8018A614(s32 bit) { return (*(u8*)(lbl_8053AAF8 + 0x82) & (u8)(1 << bit)) != 0; }
+extern "C" BOOL fn_8018A614(s32 bit) { return (*(u8*)(gGameContext + 0x82) & (u8)(1 << bit)) != 0; }
 extern "C" void* fn_8018A63C(void) { return fn_801F6884(GetActorPool()); }
 extern "C" void* fn_8018A660(void) { return fn_801F68E0(GetActorPool()); }
 extern "C" void Vec3_Copy(f32* dst, const f32* src) { dst[0] = src[0]; dst[1] = src[1]; dst[2] = src[2]; }
@@ -62,7 +62,7 @@ extern "C" void fn_80187144(ActorVt_fgn2* this_) {
     this_->setShadow(*(s8*)((char*)this_ + 0x2ee), 8.0f, -16.0f);
 }
 
-extern "C" void* fn_804032E8(u32, const char*);
+extern "C" void* Archive10_GetResource(u32, const char*);
 extern "C" void Actor_DrawTexture(void*, void*, DrawRec*, s32, f32, f32, f32);
 extern const char lbl_804A1960[];
 extern const f32 lbl_8053DFE8, lbl_8053DFEC, lbl_8053DFF0, lbl_8053DFF4, lbl_8053DFF8;
@@ -88,12 +88,12 @@ extern "C" void fn_801871A0(char* actor) {
     switch (*(s32*)(actor + 0x278)) {
     case 0: {
         const char* const* textureNames = (const char* const*)(effectData + 0xb0);
-        texture = fn_804032E8('FGAN', textureNames[*(s32*)(actor + 0x26c)]);
+        texture = Archive10_GetResource('FGAN', textureNames[*(s32*)(actor + 0x26c)]);
         break;
     }
     case 1: {
         const char* const* textureNames = (const char* const*)(effectData + 0xf0);
-        texture = fn_804032E8('FGAN', textureNames[*(s32*)(actor + 0x26c)]);
+        texture = Archive10_GetResource('FGAN', textureNames[*(s32*)(actor + 0x26c)]);
         const f32 (*textureOffsets)[2] = (const f32 (*)[2])(effectData + 0xc8);
         offsetX = textureOffsets[*(s32*)(actor + 0x26c)][0];
         offsetY = textureOffsets[*(s32*)(actor + 0x26c)][1];
@@ -101,13 +101,13 @@ extern "C" void fn_801871A0(char* actor) {
     }
     case 2: {
         const char* const* textureNames = (const char* const*)(effectData + 0x104);
-        texture = fn_804032E8('FGAN', textureNames[*(s32*)(actor + 0x26c)]);
+        texture = Archive10_GetResource('FGAN', textureNames[*(s32*)(actor + 0x26c)]);
         offsetY = lbl_8053DFEC;
         break;
     }
     case 3: {
         const char* const* textureNames = (const char* const*)(effectData + 0x124);
-        texture = fn_804032E8('FGAN', textureNames[*(s32*)(actor + 0x26c)]);
+        texture = Archive10_GetResource('FGAN', textureNames[*(s32*)(actor + 0x26c)]);
         break;
     }
     }
@@ -219,10 +219,10 @@ extern "C" void fn_8017EAB4(void*);
 extern "C" u8 fn_801F6758(void*, s32, f32);
 extern "C" void fn_80154590(void*, f32, f32, f32, f32);
 extern "C" s32 fn_80154510(void*);
-extern "C" u8 fn_801F2B7C(void*, s32, s32, s32);
+extern "C" u8 Actor_HitOverlappingPlayers(void*, s32, s32, s32);
 extern "C" s32 Actor_FindOverlappingPlayer(void*, s32, s32, s32, s32);
 extern "C" void fn_8023B6CC(s32);
-extern "C" void fn_80230FD0(s32, s32);
+extern "C" void PlayPlayerSoundByIndex(s32, s32);
 extern "C" s32 fn_801F2718(void*, u32);
 extern "C" u32 fn_801544C8(char*);
 // FGN2's effect handles: one glow and one trail emitter per player.
@@ -242,10 +242,18 @@ static inline void fgn2DeleteEmitter(void** slot) {
 // Deletes the glow and trail effects of every player.
 static inline void fgn2DeleteAllEmitters(char* this_) {
     s32 i;
-    char* q;
-    for (i = 0, q = this_; i < 4; i++, q += 4) {
-        fgn2DeleteEmitter((void**)(q + 0x2f4));
-        fgn2DeleteEmitter((void**)(q + 0x304));
+    void* e;
+    for (i = 0; i < 4; i++, this_ += 4) {
+        e = *(void**)(this_ + 0x2f4);
+        if (e != 0) {
+            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((void* (*)(void))fn_8018A5F0)(), e);
+            *(void**)(this_ + 0x2f4) = 0;
+        }
+        e = *(void**)(this_ + 0x304);
+        if (e != 0) {
+            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((void* (*)(void))fn_8018A5F0)(), e);
+            *(void**)(this_ + 0x304) = 0;
+        }
     }
 }
 // How long each animation frame lasts, per animation, and the effects of each player's orb.
@@ -270,7 +278,9 @@ extern "C" void fn_80187530(char* this_) {
     u16 ang;
     s32 i;
     s32 hit;
+    char* o;
     s32 k;
+    char* other;
     __ct__Q29JGeometry8TVec3_f_Fv(&pos);
     __ct__Q29JGeometry8TVec3_f_Fv(&v54);
     fn_801546F4(box, this_ + 0x60);
@@ -519,7 +529,8 @@ extern "C" void fn_80187530(char* this_) {
         *(s32*)(this_ + 0x278) = 2;
         *(s32*)(this_ + 0x230) = 9;
     case 9: {
-        f32 dy;
+        int a;
+    f32 dy;
         f32 dx;
         ApproachClamped((f32*)(this_ + 0x290), lbl_8053E01C, lbl_8053DFF4, lbl_8053E040);
         if (*(s32*)(this_ + 0x234) == 0) {
@@ -530,7 +541,7 @@ extern "C" void fn_80187530(char* this_) {
         dx = *(f32*)(this_ + 0x2bc) - *(f32*)(this_ + 0xc);
         dy = *(f32*)(this_ + 0x2c0) - *(f32*)(this_ + 0x10);
         if (*(f32*)(this_ + 0x14) >= lbl_8053DFFC) {
-            s32 a = fn_8015465C(dx, dy) + (s32)(lbl_8053E044 - lbl_8053E048 * fn_80154744());
+            a = fn_8015465C(dx, dy) + (s32)(lbl_8053E044 - lbl_8053E048 * fn_80154744());
             a = (s16)a;
             if (*(s32*)(this_ + 0x250) != 0) a = fn_8015465C(dx, dy);
             if (*(s32*)(this_ + 0x23c) == 0) {
@@ -653,7 +664,7 @@ extern "C" void fn_80187530(char* this_) {
         *(s32*)(this_ + 0x26c) = 0;
         *(s32*)(this_ + 0x234) = fgn2TurnFrameTimes[*(s32*)(this_ + 0x26c)];
         if (*(s32*)(this_ + 0x274) >= 0) {
-            char* o = fn_8015445C(*(s32*)(this_ + 0x274));
+            o = fn_8015445C(*(s32*)(this_ + 0x274));
             *(s32*)(this_ + 0x278) = 1;
             if (o != 0) {
                 fn_801546D0(&save, this_ + 0xc);
@@ -818,7 +829,7 @@ extern "C" void fn_80187530(char* this_) {
             Vec3_Copy(&pos.x, (f32*)(this_ + 0xc));
             *(f32*)(this_ + 0x10) -= *(f32*)(this_ + 0x14);
             *(f32*)(this_ + 0x14) = lbl_8053DFE8;
-            fn_801F2B7C(this_, fn_80154510(this_), -1, 6);
+            Actor_HitOverlappingPlayers(this_, fn_80154510(this_), -1, 6);
             Vec3_Copy((f32*)(this_ + 0xc), &pos.x);
         }
         break;
@@ -888,10 +899,10 @@ extern "C" void fn_80187530(char* this_) {
         }
         break;
     case 29: {
-        s32 i;
-        void* e;
-        char* q;
-        s32 a2;
+        s32 h;
+        char* spawned;
+        char* shooter;
+        char* owner;
         if (*(u32*)(this_ + 0x90) != 11) {
             for (i = 0; i < 4; i++) {
                 if (i != *(u16*)(this_ + 0x94)) {
@@ -917,33 +928,32 @@ extern "C" void fn_80187530(char* this_) {
         if (*(s32*)(this_ + 0x254) > 50 && fn_801F6758(this_ + 0xc, fn_8015461C(this_), lbl_8053DFE4)) {
             hit = 1;
             if (*(u32*)(this_ + 0x90) == 10 && *(u8*)(this_ + 0x2f0) != 0) {
-                for (i = 0, q = this_; i < 4; i++, q += 4) {
-                    e = *(void**)(q + 0x2f4);
-                    if (e != 0) {
-                        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((void* (*)(void))fn_8018A5F0)(), e);
+                for (i = 0; i < 4; i++) {
+                    char* q = this_ + i * 4;
+                    if (*(void**)(q + 0x2f4) != 0) {
+                        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((void* (*)(void))fn_8018A5F0)(), *(void**)(q + 0x2f4));
                         *(void**)(q + 0x2f4) = 0;
                     }
-                    e = *(void**)(q + 0x304);
-                    if (e != 0) {
-                        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((void* (*)(void))fn_8018A5F0)(), e);
+                    if (*(void**)(q + 0x304) != 0) {
+                        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((void* (*)(void))fn_8018A5F0)(), *(void**)(q + 0x304));
                         *(void**)(q + 0x304) = 0;
                     }
                 }
                 SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, fgn2BurstEffects[*(u16*)(this_ + 0x94)][0], lbl_8053DFF4, 1, 2, 0, 0, 1);
                 SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, fgn2BurstEffects[*(u16*)(this_ + 0x94)][1], lbl_8053DFF4, 1, 2, 0, 0, 1);
-                a2 = ((u16 (*)(f32, f32))fn_8015465C)(lbl_8053E09C - *(f32*)(this_ + 0xc), lbl_8053E038 - *(f32*)(this_ + 0x10));
+                s32 a2 = ((u16 (*)(f32, f32))fn_8015465C)(lbl_8053E09C - *(f32*)(this_ + 0xc), lbl_8053E038 - *(f32*)(this_ + 0x10));
                 a2 += 0xd000;
                 fn_801546BC(&v54);
                 for (i = 0; i < 7; i++, a2 += 0x1000) {
-                    s32 h = fn_80154310('FGN2', fn_8015461C(this_), this_ + 0xc, 0xc, -1, -1);
+                    h = fn_80154310('FGN2', fn_8015461C(this_), this_ + 0xc, 0xc, -1, -1);
                     if (h >= 0) {
                         Actor_PlaySound(this_, 0x30037, 0);
-                        char* o = fn_8015445C(h);
-                        if (o != 0) {
-                            fn_8018A5A8(o, *(u16*)(this_ + 0x94));
+                        spawned = fn_8015445C(h);
+                        if (spawned != 0) {
+                            fn_8018A5A8(spawned, *(u16*)(this_ + 0x94));
                             v54.x = lbl_8053E018 * fn_801544FC((s16)a2);
                             v54.y = lbl_8053E018 * fn_801544E4((s16)a2);
-                            fn_8017EAF8(o, &v54);
+                            fn_8017EAF8(spawned, &v54);
                         }
                     }
                 }
@@ -958,23 +968,23 @@ extern "C" void fn_80187530(char* this_) {
             if (k >= 0 &&
                 (*(u16*)(this_ + 0x94) == k || *(u16*)(this_ + 0x94) == GetPlayerLinkTargetIndex(k) || k == GetPlayerLinkTargetIndex(*(u16*)(this_ + 0x94))) &&
                 *(u32*)(this_ + 0x90) == 10) {
-                char* o = fn_8015445C(*(s32*)(this_ + 0x274));
-                if (o != 0) {
+                shooter = fn_8015445C(*(s32*)(this_ + 0x274));
+                if (shooter != 0) {
                     f32 dx;
                     f32 dz;
                     *(u16*)(this_ + 0x94) = k;
                     (*(s32*)(this_ + 0x250))++;
-                    *(f32*)(o + 0x28c) += lbl_8053E0A0 * (f32)*(s32*)(this_ + 0x250);
-                    if (*(f32*)(o + 0x28c) > 5.0f) *(f32*)(o + 0x28c) = 5.0f;
+                    *(f32*)(shooter + 0x28c) += lbl_8053E0A0 * (f32)*(s32*)(this_ + 0x250);
+                    if (*(f32*)(shooter + 0x28c) > 5.0f) *(f32*)(shooter + 0x28c) = 5.0f;
                     *(s32*)(this_ + 0xd8) = 0;
                     fn_8023B6CC(k);
-                    dx = fn_801544DC(o)[0] - *(f32*)(this_ + 0xc);
-                    dz = lbl_8053DFE0 + fn_801544DC(o)[2];
-                    ang = fn_8015465C(dx, fn_801544DC(o)[1] - dz - *(f32*)(this_ + 0x10));
-                    fn_80230FD0(k, 0x20038);
+                    dx = fn_801544DC(shooter)[0] - *(f32*)(this_ + 0xc);
+                    dz = lbl_8053DFE0 + fn_801544DC(shooter)[2];
+                    ang = fn_8015465C(dx, fn_801544DC(shooter)[1] - dz - *(f32*)(this_ + 0x10));
+                    PlayPlayerSoundByIndex(k, 0x20038);
                     SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, lbl_80539FC0[*(u16*)(this_ + 0x94)], lbl_8053DFF4, 1, 2, 0, 0, 1);
-                    *(f32*)(this_ + 0x3c) = *(f32*)(o + 0x28c) * fn_801544FC((s16)ang);
-                    *(f32*)(this_ + 0x40) = *(f32*)(o + 0x28c) * fn_801544E4((s16)ang);
+                    *(f32*)(this_ + 0x3c) = *(f32*)(shooter + 0x28c) * fn_801544FC((s16)ang);
+                    *(f32*)(this_ + 0x40) = *(f32*)(shooter + 0x28c) * fn_801544E4((s16)ang);
                     *(u8*)(this_ + 0x2ef) = 1;
                     *(s32*)(this_ + 0x238) = 30;
                     *(s32*)(this_ + 0x23c) = 100;
@@ -983,7 +993,7 @@ extern "C" void fn_80187530(char* this_) {
             }
         }
         if (!hit) {
-            if (*(s32*)(this_ + 0x23c) == 0 && fn_801F2B7C(this_, -100, -1, 1)) {
+            if (*(s32*)(this_ + 0x23c) == 0 && Actor_HitOverlappingPlayers(this_, -100, -1, 1)) {
                 Actor_PlaySound(this_, 0x40042, 0);
                 Actor_PlaySound(this_, 0x30037, 0);
                 hit = 1;
@@ -997,16 +1007,15 @@ extern "C" void fn_80187530(char* this_) {
             }
         }
         if (hit || *(s32*)(this_ + 0x108) == 0) {
-            char* o = fn_8015445C(*(s32*)(this_ + 0x274));
-            for (i = 0, q = this_; i < 4; i++, q += 4) {
-                e = *(void**)(q + 0x2f4);
-                if (e != 0) {
-                    forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((void* (*)(void))fn_8018A5F0)(), e);
+            owner = fn_8015445C(*(s32*)(this_ + 0x274));
+            for (i = 0; i < 4; i++) {
+                char* q = this_ + i * 4;
+                if (*(void**)(q + 0x2f4) != 0) {
+                    forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((void* (*)(void))fn_8018A5F0)(), *(void**)(q + 0x2f4));
                     *(void**)(q + 0x2f4) = 0;
                 }
-                e = *(void**)(q + 0x304);
-                if (e != 0) {
-                    forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((void* (*)(void))fn_8018A5F0)(), e);
+                if (*(void**)(q + 0x304) != 0) {
+                    forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((void* (*)(void))fn_8018A5F0)(), *(void**)(q + 0x304));
                     *(void**)(q + 0x304) = 0;
                 }
             }
@@ -1017,9 +1026,9 @@ extern "C" void fn_80187530(char* this_) {
                 SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, 0x36e, lbl_8053DFF4, 1, 2, 0, 0, 1);
                 SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, 0x36f, lbl_8053DFF4, 1, 2, 0, 0, 1);
             }
-            if (o != 0) {
-                *(f32*)(o + 0x28c) = lbl_8053E024;
-                *(s32*)(o + 0x274) = -1;
+            if (owner != 0) {
+                *(f32*)(owner + 0x28c) = lbl_8053E024;
+                *(s32*)(owner + 0x274) = -1;
                 *(s32*)(this_ + 0x274) = -1;
             }
             fn_8018A598(this_, 0);
@@ -1040,15 +1049,13 @@ extern "C" void fn_80187530(char* this_) {
             UpdateEmitterPosition(*(char**)(this_ + 0x304), this_ + 0xc, 1, 2, 1);
             fn_8018A5C8(*(char**)(this_ + 0x304), *(f32*)(this_ + 0x290));
         }
-        if (fn_801F2B7C(this_, -100, -1, 1)) {
-            void* e = *(void**)(this_ + 0x2f4);
-            if (e != 0) {
-                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((void* (*)(void))fn_8018A5F0)(), e);
+        if (Actor_HitOverlappingPlayers(this_, -100, -1, 1)) {
+            if (*(void**)(this_ + 0x2f4) != 0) {
+                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((void* (*)(void))fn_8018A5F0)(), *(void**)(this_ + 0x2f4));
                 *(void**)(this_ + 0x2f4) = 0;
             }
-            e = *(void**)(this_ + 0x304);
-            if (e != 0) {
-                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((void* (*)(void))fn_8018A5F0)(), e);
+            if (*(void**)(this_ + 0x304) != 0) {
+                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((void* (*)(void))fn_8018A5F0)(), *(void**)(this_ + 0x304));
                 *(void**)(this_ + 0x304) = 0;
             }
             SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, 0x36e, lbl_8053E020, 1, 2, 0, 0, 1);
@@ -1116,15 +1123,15 @@ extern "C" void fn_80187530(char* this_) {
     if (*(s32*)(this_ + 0x230) == 15 || *(s32*)(this_ + 0x230) == 16 || *(s32*)(this_ + 0x230) == 18 || *(s32*)(this_ + 0x230) == 19) {
         z = *(f32*)(this_ + 0x14);
         s32 h;
-        char* o;
         *(f32*)(this_ + 0x10) -= z;
         *(f32*)(this_ + 0x14) = lbl_8053DFE8;
         h = fn_801F2718(this_, 'FGN2');
         *(f32*)(this_ + 0x14) = z;
         *(f32*)(this_ + 0x10) += *(f32*)(this_ + 0x14);
         if (h < 0) return;
-        o = fn_8015445C(h);
-        if (o == 0) return;
+        other = fn_8015445C(h);
+        if (other == 0) return;
+        char* o = other;
         if ((*(u16*)(this_ + 0x94) != fn_8018A590(o) &&
              *(u16*)(this_ + 0x94) != GetPlayerLinkTargetIndex(fn_8018A590(o)) &&
              fn_8018A590(o) != GetPlayerLinkTargetIndex(*(u16*)(this_ + 0x94))) ||
@@ -1172,18 +1179,18 @@ extern "C" void fn_80187530(char* this_) {
     }
 }
 #pragma opt_propagation reset
-extern "C" s32 fn_8022EA0C(s32 idx);
+extern "C" s32 ResolveLinkedPlayerIndex(s32 idx);
 extern "C" u8 Player_IsEnabled(s32 idx);
 extern "C" s32 GetPlayerRoom(s32 idx);
 extern "C" u8 fn_80230188(s32 idx);
 extern "C" u8 fn_80236B50(s32 idx);
-extern "C" u8 fn_8022DCD8(s32 idx);
+extern "C" u8 Player_IsGrabbed(s32 idx);
 extern s32 lbl_8053AB78;
 extern const f32 lbl_8053DFF4;
 extern const f32 lbl_8053E050;
 #pragma opt_propagation off
 extern "C" u16 fn_80189DEC(char* this_) {
-    s32 cur = fn_8022EA0C(*(u16*)(this_ + 0x94));
+    s32 cur = ResolveLinkedPlayerIndex(*(u16*)(this_ + 0x94));
     char* p = this_;
     s32 h;
     s32 i;
@@ -1203,14 +1210,14 @@ extern "C" u16 fn_80189DEC(char* this_) {
     }
     if (fn_80230188(cur) != 0 || fn_80236B50(cur) != 0 || lbl_8053AB78 == 1) {
     retry:
-        rng = lbl_8053AAF8;
+        rng = gGameContext;
         *(u32*)(rng + GAME_RNG_SEED) = *(u32*)(rng + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
         bits = (*(u32*)(rng + GAME_RNG_SEED) >> 9) | 0x3f800000;
         cand = (s32)(lbl_8053E050 * (*(f32*)&bits - lbl_8053DFF4));
         for (i = 0; i < 4; i++) {
             if (cand != cur && Player_IsEnabled(cand) != 0) {
                 h = *(s32*)(p + 0x4);
-                if (h == GetPlayerRoom(cand) && fn_8022EA0C(cand) == cand && fn_80230188(cand) == 0 && fn_80236B50(cand) == 0 && fn_8022DCD8(cand) == 0) {
+                if (h == GetPlayerRoom(cand) && ResolveLinkedPlayerIndex(cand) == cand && fn_80230188(cand) == 0 && fn_80236B50(cand) == 0 && Player_IsGrabbed(cand) == 0) {
                     *(s16*)(p + 0x94) = cand;
                     if (lbl_8053AB78 == 1) {
                         *(s32*)(p + 0x27c) = *(u16*)(p + 0x94);

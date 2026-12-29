@@ -13,7 +13,7 @@ extern "C" u8* sManager__8JUTVideo;
 extern "C" void UpdateEmitterPosition(void* obj, void* p, s32 a, s32 b, s32 c);
 extern "C" void fn_8022FE80(s32 a, s32 b, void* c, s32 d, s32 e);
 extern "C" u8 fn_803865B8(s32 a);
-extern "C" void fn_80388EEC(s32 a);
+extern "C" void Talk_TryFinish(s32 a);
 extern "C" u8 fn_8038BD08(s32 a, s32 b, s32 c, void* d, s32 e);
 extern "C" void detach__5ActorFv(void* this_);
 extern "C" void __dt__5ActorFv(Actor*, s32);
@@ -154,7 +154,7 @@ extern "C" void fn_80367888(u8* actor)
         *(JGeometry::TVec3<f32>*)(actor + 0xc) = *(JGeometry::TVec3<f32>*)(actor + 0x244) + JGeometry::TVec3<f32>(lbl_80542C1C * JMath::sincosTable_.sinShort(*(s16*)(actor + 0x240)), lbl_80542C20 * JMath::sincosTable_.sinShort(*(s16*)(actor + 0x240) * 2), lbl_80542C24);
         fn_8022FE80(0, *(s32*)(actor + 4), *(void**)(actor + 0x198), 1, 0);
         if (fn_803865B8(0)) {
-            fn_80388EEC(0);
+            Talk_TryFinish(0);
             *(s32*)(actor + 0x238) = *(s32*)(actor + 0x238) + 1;
         }
         break;
@@ -182,7 +182,7 @@ extern "C" void fn_80367888(u8* actor)
     case 4:
         fn_8022FE80(0, *(s32*)(actor + 4), *(void**)(actor + 0x198), 1, 0);
         if (fn_803865B8(0)) {
-            fn_80388EEC(0);
+            Talk_TryFinish(0);
             (*(Tu80367888Owner**)(actor + 0x254))->setState(10);
             *(s32*)(actor + 0x238) = *(s32*)(actor + 0x238) + 1;
         }

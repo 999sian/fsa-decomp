@@ -7,10 +7,10 @@
 
 extern "C" u8* GetAreaManager(void);
 extern "C" u16 MapData_GetTile(void* mgr, s32 room, s32 idx);
-extern char* lbl_8053AB10;
-extern char* lbl_8053AAF8;
-extern const u16 lbl_8046CB88[];
-extern const f32 lbl_8053FF50;
+extern char* gGraphicsMgr;
+extern char* gGameContext;
+extern const u16 gTerrainByTileId[];
+extern const f32 sStage7TerrainBoundaryY;
 static const u16 lbl_8046AAB0[12] = {0x95, 0x96, 0x97, 0x98, 0xa4, 0xa5, 0xa6, 0xa7, 0xb4, 0xb5, 0xb6, 0xb7};
 static const u16 sSwimmableTileKinds[9] = {0xd, 0x3b, 0x3c, 0x3d, 0x5c, 0x5d, 0x5e, 0x5f, 0x3e};
 static const u16 sShallowWaterTileKinds[5] = {0x39, 0x58, 0x59, 0x5a, 0x5b};
@@ -22,7 +22,7 @@ extern char lbl_80529DEC[];
 // ---- Tile_IsBlockedAt.cpp ----
 // Tile_IsBlockedAt - trivial thin wrapper: tail-calls not-yet-seen fn_802260DC
 // with its arguments unchanged and returns its result. Sibling of
-// fn_801CE800's fn_802265FC (extab_801ce800.s) - both sit in the same
+// fn_801CE800's Map_GetTerrainAtPosition (extab_801ce800.s) - both sit in the same
 // 0x80226xxx cluster.
 extern "C" s32 fn_802260DC(f32* pos, s32 room, u8 kind);
 static inline BOOL tileTableHas5(u16 tile, const u16* p) {
@@ -62,25 +62,25 @@ extern "C" BOOL Tile_IsShallowWater(f32* pos, s32 room) {
             else if (x >= 0x200) x = 0x1ff;
             if (y < 0) y = 0;
             else if (y >= 0x200) y = 0x1ff;
-            return MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room,
+            return MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), room,
                 ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
         }
         static inline u32 tileKindAt(const f32* pos, u32 room) {
-            u16 kind = lbl_8046CB88[tileAtOrdered(pos, room)];
+            u16 kind = gTerrainByTileId[tileAtOrdered(pos, room)];
             u8 (*regions)[0x10000] = (u8 (*)[0x10000])GetAreaManager();
             if (regions[1][room + 0x31df] != 0) {
                 if (kind == 0) return 2;
                 if (kind == 0x61) return 0;
                 return kind;
             }
-            if (kind == 0xe && (u8)lbl_8053AAF8[0x7f] != 0) {
+            if (kind == 0xe && (u8)gGameContext[0x7f] != 0) {
                 if (*(s32*)(GetAreaManager() + 4) == 7 && *(s32*)(GetAreaManager() + 8) == 2) goto special;
                 if (*(s32*)(GetAreaManager() + 4) == 7 && *(s32*)(GetAreaManager() + 8) == 3) {
                     s32 cellX = *(s32*)(GetAreaManager() + 0x14);
                     u8* stage = GetAreaManager();
                     u8* map = GetAreaManager();
                     s32 cell = ((TileStageMap*)map)->cells[*(s32*)(stage + 0x18)][cellX];
-                    if (cell == 0x10 && pos[1] > lbl_8053FF50) goto special;
+                    if (cell == 0x10 && pos[1] > sStage7TerrainBoundaryY) goto special;
                 }
             }
             goto normal;
@@ -100,9 +100,9 @@ extern "C" BOOL Tile_IsShallowWater(f32* pos, s32 room) {
 }
 
 // Whether the map tile under `pos` in `room` is one of the nine tile kinds in sSwimmableTileKinds.
-// The kind comes from the tile id through lbl_8046CB88; outside the room's rectangle it is 0xf,
-// and stage 7 areas 2 and 3 (the latter only on cell kind 0x10 past lbl_8053FF50) turn kind
-// 0xe into 0x51 in the alternate mode (lbl_8053AAF8[0x7f]).
+// The kind comes from the tile id through gTerrainByTileId; outside the room's rectangle it is 0xf,
+// and stage 7 areas 2 and 3 (the latter only on cell kind 0x10 past sStage7TerrainBoundaryY) turn kind
+// 0xe into 0x51 in the alternate mode (gGameContext[0x7f]).
 extern "C" BOOL fn_802258D4(f32* pos, s32 room) {
     struct TileRect { f32 x0, y0, x1, y1; };
     struct TileStageMap {
@@ -125,25 +125,25 @@ extern "C" BOOL fn_802258D4(f32* pos, s32 room) {
             else if (x >= 0x200) x = 0x1ff;
             if (y < 0) y = 0;
             else if (y >= 0x200) y = 0x1ff;
-            return MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room,
+            return MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), room,
                 ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
         }
         static inline u32 tileKindAt(const f32* pos, u32 room) {
-            u16 kind = lbl_8046CB88[tileAtOrdered(pos, room)];
+            u16 kind = gTerrainByTileId[tileAtOrdered(pos, room)];
             u8 (*regions)[0x10000] = (u8 (*)[0x10000])GetAreaManager();
             if (regions[1][room + 0x31df] != 0) {
                 if (kind == 0) return 2;
                 if (kind == 0x61) return 0;
                 return kind;
             }
-            if (kind == 0xe && (u8)lbl_8053AAF8[0x7f] != 0) {
+            if (kind == 0xe && (u8)gGameContext[0x7f] != 0) {
                 if (*(s32*)(GetAreaManager() + 4) == 7 && *(s32*)(GetAreaManager() + 8) == 2) goto special;
                 if (*(s32*)(GetAreaManager() + 4) == 7 && *(s32*)(GetAreaManager() + 8) == 3) {
                     s32 cellX = *(s32*)(GetAreaManager() + 0x14);
                     u8* stage = GetAreaManager();
                     u8* map = GetAreaManager();
                     s32 cell = ((TileStageMap*)map)->cells[*(s32*)(stage + 0x18)][cellX];
-                    if (cell == 0x10 && pos[1] > lbl_8053FF50) goto special;
+                    if (cell == 0x10 && pos[1] > sStage7TerrainBoundaryY) goto special;
                 }
             }
             goto normal;
@@ -186,25 +186,25 @@ extern "C" BOOL Tile_IsSwimmable(f32* pos, s32 room) {
             else if (x >= 0x200) x = 0x1ff;
             if (y < 0) y = 0;
             else if (y >= 0x200) y = 0x1ff;
-            return MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room,
+            return MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), room,
                 ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
         }
         static inline u32 tileKindAt(const f32* pos, u32 room) {
-            u16 kind = lbl_8046CB88[tileAtOrdered(pos, room)];
+            u16 kind = gTerrainByTileId[tileAtOrdered(pos, room)];
             u8 (*regions)[0x10000] = (u8 (*)[0x10000])GetAreaManager();
             if (regions[1][room + 0x31df] != 0) {
                 if (kind == 0) return 2;
                 if (kind == 0x61) return 0;
                 return kind;
             }
-            if (kind == 0xe && (u8)lbl_8053AAF8[0x7f] != 0) {
+            if (kind == 0xe && (u8)gGameContext[0x7f] != 0) {
                 if (*(s32*)(GetAreaManager() + 4) == 7 && *(s32*)(GetAreaManager() + 8) == 2) goto special;
                 if (*(s32*)(GetAreaManager() + 4) == 7 && *(s32*)(GetAreaManager() + 8) == 3) {
                     s32 cellX = *(s32*)(GetAreaManager() + 0x14);
                     u8* stage = GetAreaManager();
                     u8* map = GetAreaManager();
                     s32 cell = ((TileStageMap*)map)->cells[*(s32*)(stage + 0x18)][cellX];
-                    if (cell == 0x10 && pos[1] > lbl_8053FF50) goto special;
+                    if (cell == 0x10 && pos[1] > sStage7TerrainBoundaryY) goto special;
                 }
             }
             goto normal;
@@ -227,7 +227,8 @@ extern "C" s32 Tile_IsBlockedAt(f32* pos, s32 room, u8 kind) {
     return fn_802260DC(pos, room, kind);
 }
 
-extern "C" u32 fn_802265FC(f32* pos, s32 room) {
+extern "C" u32 Map_GetTerrainAtPosition(f32* pos, s32 room) {
+    // Resolve the terrain at a room position, including stage-specific overrides.
     struct TileRect { f32 x0, y0, x1, y1; };
     struct TileStageMap {
         u8 pad[0x60];
@@ -235,44 +236,44 @@ extern "C" u32 fn_802265FC(f32* pos, s32 room) {
     };
     struct Lookup {
         static inline u16 tileAtOrdered(const f32* pos, u32 room) {
-            u8* g = GetAreaManager();
-            const TileRect r = *(TileRect*)(((s32)room < 8) ? g + 0xcc : g + 0xdc);
+            u8* area = GetAreaManager();
+            const TileRect bounds = *(TileRect*)(((s32)room < 8) ? area + 0xcc : area + 0xdc);
             f32 x0;
-            f32 px = pos[0];
-            x0 = r.x0;
-            u8 in = (px >= x0 && pos[1] >= r.y0 && px < r.x1 && pos[1] < r.y1);
-            if (!in) return 0xf;
-            s32 x = px - x0;
-            s32 y = pos[1] - r.y0;
+            f32 worldX = pos[0];
+            x0 = bounds.x0;
+            u8 inside = (worldX >= x0 && pos[1] >= bounds.y0 && worldX < bounds.x1 && pos[1] < bounds.y1);
+            if (!inside) return 0xf;
+            s32 x = worldX - x0;
+            s32 y = pos[1] - bounds.y0;
             if (x < 0) x = 0;
             else if (x >= 0x200) x = 0x1ff;
             if (y < 0) y = 0;
             else if (y >= 0x200) y = 0x1ff;
-            return MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room,
+            return MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), room,
                 ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
         }
         static inline u32 tileKindAt(const f32* pos, u32 room) {
-            u16 tile = lbl_8046CB88[tileAtOrdered(pos, room)];
+            u16 terrain = gTerrainByTileId[tileAtOrdered(pos, room)];
             u8 (*regions)[0x10000] = (u8 (*)[0x10000])GetAreaManager();
             if (regions[1][room + 0x31df] != 0) {
-                if (tile == 0) return 2;
-                return tile == 0x61 ? 0 : tile;
+                if (terrain == 0) return 2;
+                return terrain == 0x61 ? 0 : terrain;
             }
-            if (tile == 0xe && (u8)lbl_8053AAF8[0x7f] != 0) {
+            if (terrain == 0xe && (u8)gGameContext[0x7f] != 0) {
                 if (*(s32*)(GetAreaManager() + 4) == 7 && *(s32*)(GetAreaManager() + 8) == 2) goto special;
                 if (*(s32*)(GetAreaManager() + 4) == 7 && *(s32*)(GetAreaManager() + 8) == 3) {
                     s32 x = *(s32*)(GetAreaManager() + 0x14);
-                    u8* g2 = GetAreaManager();
-                    u8* h = GetAreaManager();
-                    s32 value = ((TileStageMap*)h)->cells[*(s32*)(g2 + 0x18)][x];
-                    if (value == 0x10 && pos[1] > lbl_8053FF50) goto special;
+                    u8* areaManager = GetAreaManager();
+                    u8* stageMap = GetAreaManager();
+                    s32 cellId = ((TileStageMap*)stageMap)->cells[*(s32*)(areaManager + 0x18)][x];
+                    if (cellId == 0x10 && pos[1] > sStage7TerrainBoundaryY) goto special;
                 }
             }
             goto normal;
         special:
             return 0x51;
         normal:
-            return tile;
+            return terrain;
         }
     };
     return Lookup::tileKindAt(pos, room);
@@ -283,9 +284,9 @@ extern "C" u32 fn_802265FC(f32* pos, s32 room) {
 struct TileRect { f32 x0, y0, x1, y1; };
 extern "C" u8* GetAreaManager(void);
 extern "C" u16 MapData_GetTile(void* mgr, s32 room, s32 idx);
-extern char* lbl_8053AB10;
-extern char* lbl_8053AAF8;
-extern const u16 lbl_8046CB88[];
+extern char* gGraphicsMgr;
+extern char* gGameContext;
+extern const u16 gTerrainByTileId[];
 
 static inline s32 tileClamp(s32 v) {
     if (v < 0) {
@@ -314,7 +315,7 @@ static inline s32 tileClampI(s32 v) {
 }
 
 static inline u16 tileRead(s32 room, s32 x, s32 y) {
-    return MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room,
+    return MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), room,
                        (x & 0x100) | ((y << 1) & 0x200) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
 }
 
@@ -332,7 +333,7 @@ static inline u16 tileAtOrdered(const f32* pos, u32 room) {
     else if (x >= 0x200) x = 0x1ff;
     if (y < 0) y = 0;
     else if (y >= 0x200) y = 0x1ff;
-    return MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room,
+    return MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), room,
         ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
 }
 
@@ -365,7 +366,7 @@ extern "C" BOOL fn_80224A04(f32* pos, s32 room) {
         else if (x >= 0x200) x = 0x1ff;
         if (y < 0) y = 0;
         else if (y >= 0x200) y = 0x1ff;
-        return MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room,
+        return MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), room,
             ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
     }
         }
@@ -395,7 +396,7 @@ extern "C" BOOL fn_80224B88(f32* pos, s32 room) {
         else if (x >= 0x200) x = 0x1ff;
         if (y < 0) y = 0;
         else if (y >= 0x200) y = 0x1ff;
-        return MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room,
+        return MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), room,
             ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
     }
         }
@@ -428,7 +429,7 @@ extern "C" BOOL fn_80224D0C(f32* pos, s32 room) {
         else if (x >= 0x200) x = 0x1ff;
         if (y < 0) y = 0;
         else if (y >= 0x200) y = 0x1ff;
-        return MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room,
+        return MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), room,
             ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
     }
         }
@@ -461,7 +462,7 @@ extern "C" BOOL fn_80224E88(f32* pos, s32 room) {
                 else if (x >= 0x200) x = 0x1ff;
                 if (y < 0) y = 0;
                 else if (y >= 0x200) y = 0x1ff;
-                tile = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room,
+                tile = MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), room,
                     ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
             }
             return tile;
@@ -496,7 +497,7 @@ extern "C" BOOL fn_80225000(f32* pos, s32 room) {
         else if (x >= 0x200) x = 0x1ff;
         if (y < 0) y = 0;
         else if (y >= 0x200) y = 0x1ff;
-        return MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room,
+        return MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), room,
             ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
     }
         }
@@ -529,7 +530,7 @@ extern "C" BOOL fn_8022517C(f32* pos, s32 room) {
                 else if (x >= 0x200) x = 0x1ff;
                 if (y < 0) y = 0;
                 else if (y >= 0x200) y = 0x1ff;
-                tile = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room,
+                tile = MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), room,
                     ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
             }
             return tile;
@@ -548,14 +549,14 @@ extern "C" BOOL fn_8022517C(f32* pos, s32 room) {
 
 #pragma opt_common_subs off
 // Whether the map tile under `pos` in `room` is one where the player's steps raise
-// effect 0xD7. Only some stages have such tiles: in adventure mode (lbl_8053AAF8's byte
+// effect 0xD7. Only some stages have such tiles: in adventure mode (gGameContext's byte
 // 0x7F) stage 7 areas 0 and 2 (side-view rooms use their own list there); otherwise the
 // stages whose stage * 4 + area (lbl_80529DEC +0x128/+0x12C) is 4 or 9.
 extern "C" BOOL IsFootstepEffectTileAt(f32* pos, s32 room) {
     u16 tile = tileAtOrdered(pos, room);
     s32 i;
 
-    if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
+    if (*(u8*)(gGameContext + 0x7f) != 0) {
         // area manager +0x4: stage, +0x8: area
         if (*(s32*)(GetAreaManager() + 4) == 7 && *(s32*)(GetAreaManager() + 8) == 0) {
             for (i = 0; i < 13; i++) {
@@ -609,7 +610,7 @@ extern "C" BOOL fn_8022486C(f32* pos, s32 room) {
         else if (x >= 0x200) x = 0x1ff;
         if (y < 0) y = 0;
         else if (y >= 0x200) y = 0x1ff;
-        return MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room,
+        return MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), room,
             ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
     }
         }
@@ -642,7 +643,7 @@ extern "C" u32 fn_80226AE0(f32* pos, s32 room) {
     return ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf);
 }
 
-extern "C" u32 fn_80226BC4(f32* pos, s32 room) {
+extern "C" u32 Map_GetTileIndexAtPosition(f32* pos, s32 room) {
     u8* g = GetAreaManager();
     TileRect r = *(TileRect*)((room < 8) ? g + 0xcc : g + 0xdc);
     s32 x = pos[0] - r.x0;
@@ -678,7 +679,7 @@ extern "C" u16 getMapTileId(f32* pos, u32 room) {
         else if (x >= 0x200) x = 0x1ff;
         if (y < 0) y = 0;
         else if (y >= 0x200) y = 0x1ff;
-        return MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room,
+        return MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), room,
             ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
     }
         }
@@ -704,7 +705,7 @@ extern "C" u16 fn_80226998(f32* pos, u32 room) {
         else if (x >= 0x200) x = 0x1ff;
         if (y < 0) y = 0;
         else if (y >= 0x200) y = 0x1ff;
-        return MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room,
+        return MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), room,
             ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
     }
         }
@@ -748,7 +749,7 @@ extern "C" BOOL fn_80225EF4(f32* pos, s32 room) {
         else if (x >= 0x200) x = 0x1ff;
         if (y < 0) y = 0;
         else if (y >= 0x200) y = 0x1ff;
-        return MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room,
+        return MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), room,
             ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
     }
         }
@@ -768,21 +769,21 @@ struct TileStageMap {
 };
 
 static inline u32 tileKindAt(const f32* pos, u32 room) {
-    u16 tile = lbl_8046CB88[tileAtOrdered(pos, room)];
+    u16 tile = gTerrainByTileId[tileAtOrdered(pos, room)];
     u8 (*regions)[0x10000] = (u8 (*)[0x10000])GetAreaManager();
     if (regions[1][room + 0x31df] != 0) {
         if (tile == 0) return 2;
         if (tile == 0x61) return 0;
         return tile;
     }
-    if (tile == 0xe && (u8)lbl_8053AAF8[0x7f] != 0) {
+    if (tile == 0xe && (u8)gGameContext[0x7f] != 0) {
         if (*(s32*)(GetAreaManager() + 4) == 7 && *(s32*)(GetAreaManager() + 8) == 2) goto special;
         if (*(s32*)(GetAreaManager() + 4) == 7 && *(s32*)(GetAreaManager() + 8) == 3) {
             s32 x = *(s32*)(GetAreaManager() + 0x14);
             u8* g2 = GetAreaManager();
             u8* h = GetAreaManager();
             s32 value = ((TileStageMap*)h)->cells[*(s32*)(g2 + 0x18)][x];
-            if (value == 0x10 && pos[1] > lbl_8053FF50) goto special;
+            if (value == 0x10 && pos[1] > sStage7TerrainBoundaryY) goto special;
         }
     }
     goto normal;
@@ -830,53 +831,58 @@ struct Tu8022G {
     s32 f14;
     s32 f18;
 };
-extern const u16 lbl_8046CB88[0x400];
-extern char* lbl_8053AAF8;
-extern const f32 lbl_8053FF50;
+extern const u16 gTerrainByTileId[0x400];
+extern char* gGameContext;
+extern const f32 sStage7TerrainBoundaryY;
 
 #define TG() ((Tu8022G*)GetAreaManager())
+// Returns the terrain/cell type at world position `pos` in `room`, applying
+// side-view room remapping (0 -> 2, 0x61 -> 0) and Stage 7 alternate-mode
+// overrides (0xE -> 0x51). Uses fallback tile 0xF when outside room bounds.
 extern "C" u32 getMapCellType(f32* pos, s32 room) {
     struct Lookup {
+        // Reads the 10-bit map tile ID at `pos` from the room's TV (< 8) or GBA (>= 8) bounds.
         static inline u16 tileAtOrdered(const f32* pos, u32 room) {
-            u8* g = GetAreaManager();
-            const TileRect r = *(TileRect*)(((s32)room < 8) ? g + 0xcc : g + 0xdc);
-            f32 x0;
-            f32 px = pos[0];
-            x0 = r.x0;
-            u8 in = (px >= x0 && pos[1] >= r.y0 && px < r.x1 && pos[1] < r.y1);
-            if (!in) return 0xf;
-            s32 x = px - x0;
-            s32 y = pos[1] - r.y0;
-            if (x < 0) x = 0;
-            else if (x >= 0x200) x = 0x1ff;
-            if (y < 0) y = 0;
-            else if (y >= 0x200) y = 0x1ff;
-            return MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room,
-                ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
+            u8* areaMgr = GetAreaManager();
+            const TileRect bounds = *(TileRect*)(((s32)room < 8) ? areaMgr + 0xcc : areaMgr + 0xdc);
+            f32 left;
+            f32 worldX = pos[0];
+            left = bounds.x0;
+            u8 inside = (worldX >= left && pos[1] >= bounds.y0 && worldX < bounds.x1 && pos[1] < bounds.y1);
+            if (!inside) return 0xf;
+            s32 localX = worldX - left;
+            s32 localY = pos[1] - bounds.y0;
+            if (localX < 0) localX = 0;
+            else if (localX >= 0x200) localX = 0x1ff;
+            if (localY < 0) localY = 0;
+            else if (localY >= 0x200) localY = 0x1ff;
+            return MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), room,
+                ((localY & 0x100) << 1) | (localX & 0x100) | (localY & 0xf0) | ((localX >> 4) & 0xf)) & 0x3ff;
         }
+        // Looks up the terrain type for the tile at `pos` and applies room/stage overrides.
         static inline u32 tileKindAt(const f32* pos, u32 room) {
-            u16 tile = lbl_8046CB88[tileAtOrdered(pos, room)];
+            u16 terrain = gTerrainByTileId[tileAtOrdered(pos, room)];
             u8 (*regions)[0x10000] = (u8 (*)[0x10000])GetAreaManager();
             if (regions[1][room + 0x31df] != 0) {
-                if (tile == 0) return 2;
-                if (tile == 0x61) return 0;
-                return tile;
+                if (terrain == 0) return 2;
+                if (terrain == 0x61) return 0;
+                return terrain;
             }
-            if (tile == 0xe && (u8)lbl_8053AAF8[0x7f] != 0) {
+            if (terrain == 0xe && (u8)gGameContext[0x7f] != 0) {
                 if (*(s32*)(GetAreaManager() + 4) == 7 && *(s32*)(GetAreaManager() + 8) == 2) goto special;
                 if (*(s32*)(GetAreaManager() + 4) == 7 && *(s32*)(GetAreaManager() + 8) == 3) {
-                    s32 x = *(s32*)(GetAreaManager() + 0x14);
-                    u8* g2 = GetAreaManager();
-                    u8* h = GetAreaManager();
-                    s32 value = ((TileStageMap*)h)->cells[*(s32*)(g2 + 0x18)][x];
-                    if (value == 0x10 && pos[1] > lbl_8053FF50) goto special;
+                    s32 cellX = *(s32*)(GetAreaManager() + 0x14);
+                    u8* areaMgr = GetAreaManager();
+                    u8* stageMap = GetAreaManager();
+                    s32 cellId = ((TileStageMap*)stageMap)->cells[*(s32*)(areaMgr + 0x18)][cellX];
+                    if (cellId == 0x10 && pos[1] > sStage7TerrainBoundaryY) goto special;
                 }
             }
             goto normal;
         special:
             return 0x51;
         normal:
-            return tile;
+            return terrain;
         }
     };
     return Lookup::tileKindAt(pos, room);

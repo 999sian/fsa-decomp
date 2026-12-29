@@ -10,8 +10,8 @@ extern const f32 lbl_80541F40;
 extern const f32 lbl_80541F44;
 extern const f32 lbl_80541F48;
 extern const f32 lbl_80541F4C;
-extern char* lbl_8053AB10;
-extern u8* lbl_8053AAF8;
+extern char* gGraphicsMgr;
+extern u8* gGameContext;
 extern char sBallShadowFile[];
 extern char sBallSpriteFile[];
 
@@ -46,7 +46,7 @@ struct Tu80333E8CSelf {
 
 
 extern "C" char lbl_804AB968[];
-extern "C" void fn_801F2B7C(void* this_, u32 a, u32 b, u32 c);
+extern "C" void Actor_HitOverlappingPlayers(void* this_, u32 a, u32 b, u32 c);
 extern "C" void Actor_PlaySound(void* this_, u32 a, u32 b);
 extern "C" double __fabs(double x);
 extern const f32 lbl_80541F50;
@@ -122,7 +122,7 @@ extern "C" BOOL fn_803339B8(void* this_, s32 room, const JGeometry::TVec3f* pos)
     return 0;
 }
 
-extern "C" void fn_802F86CC(void* mgr, void* pos, void* res, s32 id, f32 sx, f32 sy, void* rec);
+extern "C" void Map_DrawSpriteFrame(void* mgr, void* pos, void* res, s32 id, f32 sx, f32 sy, void* rec);
 extern "C" s32 fn_80307AC8(u32 caller, s32 room, void* pos, s32 id, s32 on, s32 b, s32 target);
 // Draws a BALL on the TV: its shadow (kage_sob.bin) below it, then the ball itself in
 // its roll frame, small or big, and also shows it on the players' Game Boy Advances.
@@ -141,13 +141,13 @@ extern "C" void Ball_Draw(void* this_) {
         f32 z = lbl_80541F40;
         shadowPos.x = x; shadowPos.y = y; shadowPos.z = z;
         if (ball->mRoom < BALL_GBA_ROOM) {
-            sprites = ((Tu80333958ResMgr*)*(u8**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->get('SOB ', sBallShadowFile);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &shadowPos, sprites, BALL_SHADOW_IMAGE_SMALL, lbl_80541F44, lbl_80541F44, &rec);
+            sprites = ((Tu80333958ResMgr*)*(u8**)(gGameContext + GAME_UI_ARCHIVE))->get('SOB ', sBallShadowFile);
+            Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), &shadowPos, sprites, BALL_SHADOW_IMAGE_SMALL, lbl_80541F44, lbl_80541F44, &rec);
         }
         image = ball->mRollFrame + BALL_SMALL_FIRST_IMAGE;
         if (ball->mRoom < BALL_GBA_ROOM) {
-            sprites = ((Tu80333958ResMgr*)*(u8**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->get('SOB ', sBallSpriteFile);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &ball->mPos, sprites, image, lbl_80541F44, lbl_80541F44, 0);
+            sprites = ((Tu80333958ResMgr*)*(u8**)(gGameContext + GAME_UI_ARCHIVE))->get('SOB ', sBallSpriteFile);
+            Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), &ball->mPos, sprites, image, lbl_80541F44, lbl_80541F44, 0);
         }
         fn_80307AC8(ball->mGbaHandle, ball->mRoom, &ball->mPos, ball->mRollFrame + BALL_SMALL_FIRST_IMAGE, 0, 0, -1);
     } else {
@@ -160,13 +160,13 @@ extern "C" void Ball_Draw(void* this_) {
         f32 z = lbl_80541F40;
         shadowPos.x = x; shadowPos.y = y; shadowPos.z = z;
         if (ball->mRoom < BALL_GBA_ROOM) {
-            sprites = ((Tu80333958ResMgr*)*(u8**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->get('SOB ', sBallShadowFile);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &shadowPos, sprites, BALL_SHADOW_IMAGE_BIG, lbl_80541F4C, lbl_80541F44, &rec);
+            sprites = ((Tu80333958ResMgr*)*(u8**)(gGameContext + GAME_UI_ARCHIVE))->get('SOB ', sBallShadowFile);
+            Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), &shadowPos, sprites, BALL_SHADOW_IMAGE_BIG, lbl_80541F4C, lbl_80541F44, &rec);
         }
         image = ball->mRollFrame + BALL_BIG_FIRST_IMAGE;
         if (ball->mRoom < BALL_GBA_ROOM) {
-            sprites = ((Tu80333958ResMgr*)*(u8**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->get('SOB ', sBallSpriteFile);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &ball->mPos, sprites, image, lbl_80541F44, lbl_80541F44, 0);
+            sprites = ((Tu80333958ResMgr*)*(u8**)(gGameContext + GAME_UI_ARCHIVE))->get('SOB ', sBallSpriteFile);
+            Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), &ball->mPos, sprites, image, lbl_80541F44, lbl_80541F44, 0);
         }
         fn_80307AC8(ball->mGbaHandle, ball->mRoom, &ball->mPos, ball->mRollFrame + BALL_BIG_FIRST_IMAGE, 0, 0, -1);
     }
@@ -174,7 +174,7 @@ extern "C" void Ball_Draw(void* this_) {
 
 extern "C" void fn_80333E8C(void* this_) {
     char* p = (char*)this_;
-    fn_801F2B7C(this_, -0x64, -1, 1);
+    Actor_HitOverlappingPlayers(this_, -0x64, -1, 1);
     if (((Tu80333E8CSelf*)this_)->v13()) {
         return;
     }

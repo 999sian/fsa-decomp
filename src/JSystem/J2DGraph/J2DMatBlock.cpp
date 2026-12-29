@@ -113,6 +113,8 @@ J2DTevBlock1::~J2DTevBlock1()
     }
 }
 
+// Resets the one-stage TEV block to the J2D defaults: no texture, palette or font,
+// default order, colors, stage, konst selections (0xff = default 1), swap tables and indirect stage.
 void J2DTevBlock1::initialize()
 {
     mTexIndices[0] = -1;
@@ -130,15 +132,16 @@ void J2DTevBlock1::initialize()
     }
 
     for (int i = 0; i < 1; i++) {
-        mKColorSels[i] = 255;
-        mKAlphaSels[i] = 255;
+        mKColorSels[i] = 0xff;
+        mKAlphaSels[i] = 0xff;
     }
 
+    // Each swap table packs its R/G/B/A channel selections as 2 bits apiece.
     for (int i = 0; i < 3; i++) {
-        const J2DTevSwapModeTableInfo& info = j2dDefaultTevSwapModeTable;
-        u8 green = info.mG;
+        const J2DTevSwapModeTableInfo& defaultSwap = j2dDefaultTevSwapModeTable;
+        u8 green = defaultSwap.mG;
         green &= 0xff;
-        mSwapModeTables[i]._00 = (info.mR << 6) + ((green & 0xff) << 4) + (info.mB << 2) + info.mA;
+        mSwapModeTables[i]._00 = (defaultSwap.mR << 6) + ((green & 0xff) << 4) + (defaultSwap.mB << 2) + defaultSwap.mA;
     }
     mSwapModeTables[3].setTevSwapModeTableInfo(j2dDefaultTevSwapModeTable);
 
@@ -353,11 +356,14 @@ bool J2DTevBlock1::setPalette(u32 index, const ResTLUT* lut)
 
 void J2DTevBlock1::shiftDeleteFlag(u8 flag, bool direction) { mUndeleteFlag = mUndeleteFlag & 0x80; }
 
+// Loads this single-stage TEV block into GX: texture 0, TEV order, colour registers,
+// stage 0 colour/alpha combiners, konstant colours, swap modes and indirect stage 0.
 void J2DTevBlock1::setGX()
 {
     loadTexture(GX_TEXMAP0, 0);
     GXSetTevOrder(GX_TEVSTAGE0, mOrders[0].getTexCoord(), mOrders[0].getTexMap(), mOrders[0].getColor());
 
+    // mColors[0..2] map to GX_TEVREG0..2; mColors[3] maps to GX_TEVPREV.
     for (int i = 0; i < 4; i++) {
         GXSetTevColorS10(i != 3 ? GXTevRegID(i + 1) : GX_TEVPREV, mColors[i]);
     }
@@ -371,6 +377,7 @@ void J2DTevBlock1::setGX()
                     mStages[0].getCClamp(), GXTevRegID(mStages[0].getCReg()));
     GXSetTevAlphaOp(GX_TEVSTAGE0, (GXTevOp)mStages[0].getAOp(), GXTevBias(mStages[0].getABias()), GXTevScale(mStages[0].getAScale()),
                     mStages[0].getAClamp(), GXTevRegID(mStages[0].getAReg()));
+    // 0xff marks an unset konstant selector, which falls back to constant 1.
     GXSetTevKColorSel(GX_TEVSTAGE0, mKColorSels[0] != 0xff ? GXTevKColorSel(mKColorSels[0]) : GX_TEV_KCSEL_1);
     GXSetTevKAlphaSel(GX_TEVSTAGE0, mKAlphaSels[0] != 0xff ? GXTevKAlphaSel(mKAlphaSels[0]) : GX_TEV_KASEL_1);
     for (int i = 0; i < 4; i++) {

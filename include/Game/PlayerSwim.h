@@ -19,6 +19,9 @@ enum PlayerSwimOffset {
     SWIM_STROKE_FRAME = 0x3ff, // 0 when no stroke is being made
     SWIM_BUBBLE_METER = 0x402, // fills at random; a bubble comes out when it is full
     SWIM_SINK_SPEED = 0x410,   // added to Y every frame in the side view
+    SWIM_NO_CONTROL = 0x454,
+    SWIM_TIME_LEFT = 0xbe4,    // frames until a player with limited time is sent out of the water
+    SWIM_TIME_LIMITED = 0xbe8,
     SWIM_CARRIED_BY_LINK = 0x1215, // set: the player just takes over the position of its link target
 };
 

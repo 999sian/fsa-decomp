@@ -12,7 +12,7 @@ public:
 #include "JSystem/JGeometry/Box.h"
 #include "Game/ItemBase.h"
 extern "C" unsigned char sincosTable___5JMath[];
-extern "C" void* lbl_8053AB10;
+extern "C" void* gGraphicsMgr;
 extern "C" u32 gFormationLiftTextures[2];
 extern "C" char sFormationLiftHoleTexture[];
 extern "C" void fn_802F745C(void*, const void*, void*, DrawRec*);
@@ -56,7 +56,8 @@ struct Unk8035A1D4 {
     void state4();
 };
 typedef void (Unk8035A1D4::*Unk8035A1D4Func)();
-static Unk8035A1D4Func lbl_804AD30C[] = {
+// States 2 and 3 share a handler. The compiler initializes this table at startup.
+static Unk8035A1D4Func sUnk8035A1D4StateHandlers[] = {
     &Unk8035A1D4::state0, &Unk8035A1D4::state1, &Unk8035A1D4::state2,
     &Unk8035A1D4::state2, &Unk8035A1D4::state4,
 };
@@ -70,12 +71,12 @@ extern "C" const f32 lbl_80542880;
 extern "C" const f32 lbl_80542884;
 extern "C" const f32 lbl_8054288C;
 extern "C" u8* lbl_8053AC98;
-extern "C" u8* lbl_8053AAF8;
+extern "C" u8* gGameContext;
 extern "C" const f32 lbl_80542890;
 extern "C" const f32 lbl_80542894;
 extern "C" const f32 lbl_80542898;
 // Tile types of a closed (0) and an open (1) panel.
-extern "C" const u16 lbl_80542868[2] = { 0x360, 0xc };
+extern "C" const u16 sFormationLiftPanelTiles[2] = { 0x360, 0xc };
 extern "C" const f32 lbl_80542870;
 extern "C" const f32 lbl_8054289C;
 extern "C" const f32 lbl_805428A0;
@@ -101,7 +102,7 @@ extern "C" void fn_801F317C(u8* self, f32* out);
 extern "C" u8* fn_801902C0(void);
 extern "C" void fn_8022E088(void*, s32, Vec8035A860*);
 extern "C" void fn_8035AA54(u8* self);
-extern "C" void fn_801F0D20(u8* self, s32 i);
+extern "C" void Actor_PlayJingle(u8* self, s32 i);
 extern "C" bool fn_8022D75C(void*);
 extern "C" bool fn_80230188(void*);
 extern "C" bool IsPlayerLinked(void*);
@@ -147,7 +148,7 @@ static inline void spawnGridWithCooldown(u8* self, s32 state, s32& k) {
     vec = *(JGeometry::TVec3f*)(self + 0xc) + JGeometry::TVec3f(*(f32*)(self + 0x60), *(f32*)(self + 0x64), lbl_8054286C);
     saved = vec;
     *(s32*)(self + 0x258) = state;
-    u32 idx = lbl_80542868[state];
+    u32 idx = sFormationLiftPanelTiles[state];
     for (k = 0; k < 6; ++k) {
         for (s32 j = 0; j < 6; ++j) {
             fn_802A381C(lbl_8053AC98, (Vec8035A860*)&vec, *(s32*)(self + 4), idx);
@@ -197,6 +198,38 @@ static inline void spawnGridIndex(u8* self, u32 idx, s32 state) {
         vec.x += lbl_80542870;
     }
 }
+static inline void spawnGridInto(u8* self, s32& idx, s32 state) {
+    JGeometry::TVec3f vec;
+    JGeometry::TVec3f saved;
+    vec = *(JGeometry::TVec3f*)(self + 0xc) + JGeometry::TVec3f(*(f32*)(self + 0x60), *(f32*)(self + 0x64), lbl_8054286C);
+    saved = vec;
+    *(s32*)(self + 0x258) = state;
+    idx = sFormationLiftPanelTiles[state];
+    for (s32 i = 0; i < 6; ++i) {
+        for (s32 j = 0; j < 6; ++j) {
+            fn_802A381C(lbl_8053AC98, (Vec8035A860*)&vec, *(s32*)(self + 4), idx);
+            vec.y += lbl_80542870;
+        }
+        vec.y = saved.y;
+        vec.x += lbl_80542870;
+    }
+}
+typedef void (*SetTileFunc)(u8*, Vec8035A860*, u32, u16);
+static inline void spawnGridTile(u8* self, u16 idx, s32 state) {
+    JGeometry::TVec3f vec;
+    JGeometry::TVec3f saved;
+    vec = *(JGeometry::TVec3f*)(self + 0xc) + JGeometry::TVec3f(*(f32*)(self + 0x60), *(f32*)(self + 0x64), lbl_8054286C);
+    saved = vec;
+    *(s32*)(self + 0x258) = state;
+    for (s32 i = 0; i < 6; ++i) {
+        for (s32 j = 0; j < 6; ++j) {
+            ((SetTileFunc)fn_802A381C)(lbl_8053AC98, (Vec8035A860*)&vec, *(s32*)(self + 4), idx);
+            vec.y += lbl_80542870;
+        }
+        vec.y = saved.y;
+        vec.x += lbl_80542870;
+    }
+}
 static inline void applyRotationCounter803597EC(u8* self, s32& i) {
     s16 ang;
     f32 d;
@@ -208,7 +241,7 @@ static inline void applyRotationCounter803597EC(u8* self, s32& i) {
             f32 sn = JMath::sincosTable_.mTable[(u16)ang >> 5].first;
             an = __fabsf(sn);
             cs = lbl_8054288C * (sn * an);
-            if (*(u8*)(lbl_8053AAF8 + 0x7e) != 0 && (s32)((*(u32*)(self + 0x90) >> 7) & 0x1f) >= 2) {
+            if (*(u8*)(gGameContext + 0x7e) != 0 && (s32)((*(u32*)(self + 0x90) >> 7) & 0x1f) >= 2) {
                 cs = cs * lbl_80542890;
             }
             if (*(u8*)(self + 0x244) == 0) {
@@ -238,7 +271,7 @@ static inline void fillPanelTiles(u8* self, s32 state) {
     vec = *(JGeometry::TVec3f*)(self + 0xc) + JGeometry::TVec3f(*(f32*)(self + 0x60), *(f32*)(self + 0x64), lbl_8054286C);
     saved = vec;
     *(s32*)(self + 0x258) = state;
-    u32 idx = lbl_80542868[state];
+    u32 idx = sFormationLiftPanelTiles[state];
     for (s32 i = 0; i < 6; ++i) {
         for (s32 j = 0; j < 6; ++j) {
             fn_802A381C(lbl_8053AC98, (Vec8035A860*)&vec, *(s32*)(self + 4), idx);
@@ -257,7 +290,7 @@ static inline void closePanelTiles(u8* self, s32 state) {
     vec = *(JGeometry::TVec3f*)(self + 0xc) + JGeometry::TVec3f(*(f32*)(self + 0x60), *(f32*)(self + 0x64), lbl_8054286C);
     saved = vec;
     *(s32*)(self + 0x258) = state;
-    idx = lbl_80542868[state];
+    idx = sFormationLiftPanelTiles[state];
     for (column = 0; column < 6; ++column) {
         for (row = 0; row < 6; ++row) {
             fn_802A381C(lbl_8053AC98, (Vec8035A860*)&vec, *(s32*)(self + 4), idx);
@@ -276,7 +309,7 @@ static inline void openPanelTiles(u8* self, s32 state) {
     vec = *(JGeometry::TVec3f*)(self + 0xc) + JGeometry::TVec3f(*(f32*)(self + 0x60), *(f32*)(self + 0x64), lbl_8054286C);
     saved = vec;
     *(s32*)(self + 0x258) = state;
-    idx = lbl_80542868[state];
+    idx = sFormationLiftPanelTiles[state];
     for (column = 0; column < 6; ++column) {
         for (row = 0; row < 6; ++row) {
             fn_802A381C(lbl_8053AC98, (Vec8035A860*)&vec, *(s32*)(self + 4), idx);
@@ -431,14 +464,8 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
                 *(volatile f32*)&h->field_0C.z + *(volatile f32*)&h->field_3C.z < lbl_80542878) {
                 dv1 = *(JGeometry::TVec3f*)&h->field_0C;
                 dv1 -= *(JGeometry::TVec3f*)(self + 0xc);
-                f32 x0 = *(f32*)(self + 0x60);
-                f32 y0 = *(f32*)(self + 0x64);
-                f32 x1 = *(f32*)(self + 0x68);
-                f32 y1 = *(f32*)(self + 0x6c);
-                bool inside = false;
-                if (dv1.x >= x0 && dv1.y >= y0 && dv1.x < x1 && dv1.y < y1) {
-                    inside = true;
-                }
+                JGeometry::TBox2f edges = *(JGeometry::TBox2f*)(self + 0x60);
+                bool inside = dv1.x >= edges.i.x && dv1.y >= edges.i.y && dv1.x < edges.f.x && dv1.y < edges.f.y;
                 if (inside) {
                     (*(Actor**)(self + 0x25c + i * 4))->v16();
                     *(Actor**)(self + 0x25c + i * 4) = 0;
@@ -466,7 +493,7 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
     }
     if (((s8)self[0x24a] | (s8)self[0x24b] | (s8)self[0x24c] | (s8)self[0x24d]) != 0 &&
         lbl_8054286C != *(f32*)(self + 0x240)) {
-        fn_801F0D20(self, 3);
+        Actor_PlayJingle(self, 3);
     }
     for (i = 0; i < 4; i++) {
         if (!Player_IsEnabled(i)) continue;
@@ -478,7 +505,7 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
         f32 sn = JMath::sincosTable_.sinShort(*(s16*)(self + 0x230));
         size = __fabsf(sn);
         f32 push = lbl_8054288C * (sn * size);
-        if (lbl_8053AAF8[0x7e] != 0 && (s32)((*(u32*)(self + 0x90) >> 7) & 0x1f) >= 2) {
+        if (gGameContext[0x7e] != 0 && (s32)((*(u32*)(self + 0x90) >> 7) & 0x1f) >= 2) {
             push = push * lbl_80542890;
         }
         if (self[0x244] == 0) {
@@ -591,7 +618,6 @@ turn:
 }
 #pragma opt_lifetimes reset
 extern "C" void state2__11Unk8035A1D4Fv(u8* self) {
-    u32 idx;
     Vec8035A860 cv;
     f32 box[4];
     f32 v8[2];
@@ -642,7 +668,7 @@ extern "C" void state2__11Unk8035A1D4Fv(u8* self) {
     }
     if (((s8)self[0x24a] | (s8)self[0x24b] | (s8)self[0x24c] | (s8)self[0x24d]) != 0 &&
         lbl_8054286C != *(f32*)(self + 0x240)) {
-        fn_801F0D20(self, 3);
+        Actor_PlayJingle(self, 3);
     }
     s32 rot;
     applyRotationCounter803597EC(self, rot);
@@ -661,7 +687,7 @@ extern "C" void state2__11Unk8035A1D4Fv(u8* self) {
         }
     }
     if (lbl_8054286C != *(f32*)(self + 0x240)) {
-        if (lbl_8053AAF8[0x7e] == 0) {
+        if (gGameContext[0x7e] == 0) {
             if (*(f32*)(self + 0x240) > lbl_8054286C) {
                 *(f32*)(self + 0x240) = lbl_8054289C;
             } else {
@@ -711,12 +737,28 @@ extern "C" void state2__11Unk8035A1D4Fv(u8* self) {
         SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 0x3df, 0, 0, 0, 0, 1, lbl_80542878);
         SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 0x3e0, 0, 0, 0, 0, 1, lbl_80542878);
         SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 0x3e1, 0, 0, 0, 0, 1, lbl_80542878);
+        struct L {
+            static inline void grid(u8* self, s32 state) {
+                JGeometry::TVec3f vec;
+                JGeometry::TVec3f saved;
+                vec = *(JGeometry::TVec3f*)(self + 0xc) + JGeometry::TVec3f(*(f32*)(self + 0x60), *(f32*)(self + 0x64), lbl_8054286C);
+                saved = vec;
+                *(s32*)(self + 0x258) = state;
+                for (s32 i = 0; i < 6; ++i) {
+                    for (s32 j = 0; j < 6; ++j) {
+                        ((SetTileFunc)fn_802A381C)(lbl_8053AC98, (Vec8035A860*)&vec, *(s32*)(self + 4), sFormationLiftPanelTiles[state]);
+                        vec.y += lbl_80542870;
+                    }
+                    vec.y = saved.y;
+                    vec.x += lbl_80542870;
+                }
+            }
+        };
         self[0x245] = 1;
-        idx = lbl_80542868[1];
-        spawnGridIndex(self, idx, 1);
+        L::grid(self, 1);
     }
 }
-extern "C" void fn_801F0D20(u8* self, s32 i);
+extern "C" void Actor_PlayJingle(u8* self, s32 i);
 extern "C" bool fn_8022D75C(void*);
 extern "C" bool fn_80230188(void*);
 extern "C" bool IsPlayerLinked(void*);
@@ -746,7 +788,7 @@ extern "C" void state1__11Unk8035A1D4Fv(u8* actor) {
     if (*(s32*)(self + 0x254) != 0) {
         *(s32*)(self + 0x254) -= 1;
         if (*(s32*)(self + 0x254) == 0) {
-            fn_801F0D20(self, 3);
+            Actor_PlayJingle(self, 3);
         }
     }
     for (i = 0; i < 4; i++) {
@@ -781,7 +823,7 @@ extern "C" void state1__11Unk8035A1D4Fv(u8* actor) {
     }
     if (playerFlags != 0) {
         if (*(s16*)(self + 0x238) == 0 && lbl_8054286C != *(f32*)(self + 0x240)) {
-            spawnGridTimed(self, lbl_80542868[1], 1, 30, playerFlags);
+            spawnGridTimed(self, sFormationLiftPanelTiles[1], 1, 30, playerFlags);
         }
         if (*(f32*)(self + 0x240) > lbl_8054286C) {
             *(s16*)(self + 0x238) = 0x200;
@@ -845,8 +887,8 @@ extern "C" void FormationLift_Draw(u8* self)
     if ((s32)(*(u32*)(self + 0x90) & 0x7f) == 1) rec.b24 = 1;
     u32 textureName = gFormationLiftTextures[*(u32*)(self + 0x90) & 0x7f];
     if (*(s32*)(self + 4) < 8) {
-        void* texture = (*(ResMgr8035B0E0**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->vf18('TIMG', textureName);
-        fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), self + 0xc, texture, &rec);
+        void* texture = (*(ResMgr8035B0E0**)(gGameContext + GAME_UI_ARCHIVE))->vf18('TIMG', textureName);
+        fn_802F745C(*(void**)((u8*)gGraphicsMgr + 0x20), self + 0xc, texture, &rec);
     }
     if ((s32)((*(u32*)(self + 0x90) >> 7) & 0x1f) < 2) {
         *(s8*)&rec.b1c = -1;
@@ -864,18 +906,18 @@ extern "C" void FormationLift_Draw(u8* self)
         mtx[2][1] = lbl_8054286C;
         mtx[2][2] = 1.5f;
         rec.w18 = mtx;
-        void* texture = (*(ResMgr8035B0E0**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->vf18('TIMG', (u32)sFormationLiftHoleTexture);
+        void* texture = (*(ResMgr8035B0E0**)(gGameContext + GAME_UI_ARCHIVE))->vf18('TIMG', (u32)sFormationLiftHoleTexture);
         JGeometry::TVec3<f32> groundPos;
         groundPos.set(*(f32*)(self + 0xc), *(f32*)(self + 0x10), lbl_8054286C);
         if (*(s32*)(self + 4) < 8) {
-            fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), &groundPos, texture, &rec);
+            fn_802F745C(*(void**)((u8*)gGraphicsMgr + 0x20), &groundPos, texture, &rec);
         }
     }
 }
 #pragma optimization_level reset
 extern "C" void fn_8035A1D4(Unk8035A1D4* self) {
     u32 v = *(u32*)((u8*)self + 0x90);
-    (self->*lbl_804AD30C[(v >> 7) & 0x1f])();
+    (self->*sUnk8035A1D4StateHandlers[(v >> 7) & 0x1f])();
 }
 
 extern "C" const f32 lbl_805428AC;
@@ -922,7 +964,7 @@ extern "C" void state0__11Unk8035A1D4Fv(u8* self) {
 
     flags = (s8)p[0x24a] | (s8)p[0x24b] | (s8)p[0x24c] | (s8)p[0x24d];
     if (flags != 0 && lbl_8054286C != *(f32*)(p + 0x240)) {
-        fn_801F0D20(p, 3);
+        Actor_PlayJingle(p, 3);
     }
 
     applyRotationCounter803597EC(p, a);
@@ -1016,7 +1058,7 @@ extern "C" void fn_8035A860(u8* self, void* obj, f32 speed) {
     }
 }
 #pragma opt_propagation reset
-extern "C" u8* lbl_8053AAF8;
+extern "C" u8* gGameContext;
 extern "C" s32 GetPlayerFormation(s32);
 // All four corner flags are set and the tilt speed is small.
 static inline u8 isPressedAndResting(u8* self) {
@@ -1035,12 +1077,12 @@ extern "C" void fn_8035AA54(u8* self) {
     s32 flipped = 0;
     u8 resting = isPressedAndResting(self);
     u8 flip = resting;
-    if (lbl_8053AAF8[0x7e] == 0) {
+    if (gGameContext[0x7e] == 0) {
         flip = resting & (GetPlayerFormation(0) == 1);
     }
     if (*(f32*)(self + 0x240) != 0.0f) {
         if (flip || *(s32*)(self + 0x250) > 0) {
-            if (lbl_8053AAF8[0x7e] == 0) {
+            if (gGameContext[0x7e] == 0) {
                 if (*(f32*)(self + 0x240) > 0.0f) {
                     *(f32*)(self + 0x240) = -1500.0f;
                 } else {
@@ -1055,7 +1097,7 @@ extern "C" void fn_8035AA54(u8* self) {
             }
             flipped = 1;
         } else {
-            if (lbl_8053AAF8[0x7e] == 0) {
+            if (gGameContext[0x7e] == 0) {
                 if (*(f32*)(self + 0x240) > 0.0f) {
                     *(f32*)(self + 0x240) = 1500.0f;
                 } else {
@@ -1147,29 +1189,80 @@ extern "C" s32 fn_8035AE9C(u8* self, void* obj) {
 
 extern "C" u32 gFormationLiftTextures[2];
 extern "C" u32 gFormationLiftTextures[2];
-extern "C" void fn_8035B0E0(u8* self) {
-    *(void**)(self + 0x234) = (*(ResMgr8035B0E0**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->vf18(0x3f3f3f3f, gFormationLiftTextures[*(u32*)(self + 0x90) & 0x7f]);
-    ((JGeometry::TBox2f*)(self + 0x60))->set(-(*(u16**)(self + 0x234))[1] / 2, -(*(u16**)(self + 0x234))[2] / 2, (*(u16**)(self + 0x234))[1] / 2, (*(u16**)(self + 0x234))[2] / 2);
-    *(s32*)(self + 0x108) = 0;
-    *(s16*)(self + 0x230) = 0;
-    *(s16*)(self + 0x238) = 0;
-    *(s16*)(self + 0x23a) = 0;
-    *(s16*)(self + 0x23c) = 0;
-    *(s16*)(self + 0x23e) = 24;
-    *(f32*)(self + 0x240) = lbl_8054286C;
-    self[0x244] = 0;
-    self[0x245] = 0;
-    self[0x24e] = 0;
-    for (int i = 0; i < 4; i++) {
-        self[0x246 + i] = 0;
-        self[0x24a + i] = 0;
+// Initialize a FormationLift tilting panel actor: load its variant texture (spawnParam bits 0-6)
+// from the UI archive, set its centered 2D bounding box to half the texture's width/height, zero
+// its tilt physics, per-player contact arrays, and tracked-actor slots, and stamp the 6x6 closed
+// panel tiles under the lift onto the map.
+extern "C" void FormationLift_Init(u8* self) {
+    struct TextureHeader {
+        /* 0x00 */ u16 formatAndAlpha;
+        /* 0x02 */ u16 width;
+        /* 0x04 */ u16 height;
+    };
+    struct FormationLift {
+        /* 0x000 */ u8 pad0[0x60];
+        /* 0x060 */ JGeometry::TBox2f bounds;
+        /* 0x070 */ u8 pad70[0x90 - 0x70];
+        /* 0x090 */ u32 spawnParam;
+        /* 0x094 */ u8 pad94[0x108 - 0x94];
+        /* 0x108 */ s32 drawPriority;
+        /* 0x10c */ u8 pad10c[0x230 - 0x10c];
+        /* 0x230 */ s16 tiltAngle;
+        /* 0x232 */ u8 pad232[2];
+        /* 0x234 */ void* texture;
+        /* 0x238 */ s16 angularVel;
+        /* 0x23a */ s16 angularAccel;
+        /* 0x23c */ s16 wobbleAngle;
+        /* 0x23e */ s16 wobbleStep;
+        /* 0x240 */ f32 torque;
+        /* 0x244 */ u8 isFlipped;
+        /* 0x245 */ u8 trackFlag;
+        /* 0x246 */ u8 playerStandSide[4];
+        /* 0x24a */ u8 playerPressSide[4];
+        /* 0x24e */ u8 ignoreDeadzone;
+        /* 0x24f */ u8 pad24f;
+        /* 0x250 */ s32 tipDelayTimer;
+        /* 0x254 */ s32 tileCooldown;
+        /* 0x258 */ s32 panelTileState;
+        /* 0x25c */ s32 trackedSlots[8]; // 0..3: carried 'YASI' actors; 4 (+0x26c): hitWobbleTimer
+    };
+    enum {
+        RES_TYPE_ANY = 0x3f3f3f3f, // '????' wildcard resource type
+        VARIANT_MASK = 0x7f,
+        INITIAL_WOBBLE_STEP = 24,
+        PLAYER_COUNT = 4,
+        TRACKED_SLOT_COUNT = 8,
+        PANEL_STATE_CLOSED = 0
+    };
+    FormationLift* lift = (FormationLift*)self;
+
+    lift->texture = (*(ResMgr8035B0E0**)(gGameContext + GAME_UI_ARCHIVE))
+        ->vf18(RES_TYPE_ANY, gFormationLiftTextures[lift->spawnParam & VARIANT_MASK]);
+    lift->bounds.set(
+        -(*(TextureHeader**)&lift->texture)->width / 2,
+        -(*(TextureHeader**)&lift->texture)->height / 2,
+        (*(TextureHeader**)&lift->texture)->width / 2,
+        (*(TextureHeader**)&lift->texture)->height / 2);
+    lift->drawPriority = 0;
+    lift->tiltAngle = 0;
+    lift->angularVel = 0;
+    lift->angularAccel = 0;
+    lift->wobbleAngle = 0;
+    lift->wobbleStep = INITIAL_WOBBLE_STEP;
+    lift->torque = lbl_8054286C;
+    lift->isFlipped = 0;
+    lift->trackFlag = 0;
+    lift->ignoreDeadzone = 0;
+    for (int player = 0; player < PLAYER_COUNT; player++) {
+        lift->playerStandSide[player] = 0;
+        lift->playerPressSide[player] = 0;
     }
-    *(s32*)(self + 0x250) = 0;
-    *(s32*)(self + 0x26c) = 0;
-    for (int i = 0; i < 8; i++) {
-        *(s32*)(self + 0x25c + i * 4) = 0;
+    lift->tipDelayTimer = 0;
+    *(s32*)(self + 0x26c) = 0; // hitWobbleTimer (overlaps trackedSlots[4])
+    for (int slot = 0; slot < TRACKED_SLOT_COUNT; slot++) {
+        lift->trackedSlots[slot] = 0;
     }
-    spawnGridState(self, lbl_80542868[0], 0);
+    spawnGridState(self, sFormationLiftPanelTiles[PANEL_STATE_CLOSED], PANEL_STATE_CLOSED);
 }
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

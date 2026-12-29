@@ -9,9 +9,9 @@ extern "C" double cos(double x);
 extern const f32 lbl_805419BC;
 extern "C" s32 lbl_804AB130[];
 extern "C" char lbl_804716F0[];
-extern "C" u8* lbl_8053AB10;
-extern "C" u8* lbl_8053AAF8;
-extern "C" void fn_802F86CC(void* a, void* b, void* c, s32 d, DrawRec* e, f32 f, f32 g);
+extern "C" u8* gGraphicsMgr;
+extern "C" u8* gGameContext;
+extern "C" void Map_DrawSpriteFrame(void* a, void* b, void* c, s32 d, DrawRec* e, f32 f, f32 g);
 extern "C" void Actor_DrawSprite(Actor* p, void* b, s32 c, DrawRec* d, s32 e, f32 f, f32 g);
 extern "C" void Actor_SyncSpriteToGba(void* a, s32 b, void* c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i, s32 j);
 extern "C" s32 GetPlayerDrawSubLayer(s32 a);
@@ -30,7 +30,7 @@ struct FsaResourceManager {
 
 
 extern "C" char lbl_804AB170[];
-extern const f32 lbl_805419B8;
+extern const f32 sEnemyBoth2Zero;
 extern "C" u16 getMapCellType(void* pos);
 extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" Actor* fn_8031C050(Actor* p, s16 n) {
@@ -71,12 +71,12 @@ extern "C" void fn_8031C0B0(Actor* actor) {
         PSMTXIdentity(modelMatrix);
         yaw = *(f32*)(enemy + 0x23c);
         scale = *(f32*)(enemy + 0x238);
-        sinX = sin(lbl_805419B8);
+        sinX = sin(sEnemyBoth2Zero);
         sinY = sin(yaw);
-        sinZ = sin(lbl_805419B8);
-        cosX = cos(lbl_805419B8);
+        sinZ = sin(sEnemyBoth2Zero);
+        cosX = cos(sEnemyBoth2Zero);
         cosY = cos(yaw);
-        cosZ = cos(lbl_805419B8);
+        cosZ = cos(sEnemyBoth2Zero);
         draw.w18 = modelMatrix;
         cosXCosZ = cosX * cosZ;
         sinXSinY = sinX * sinY;
@@ -92,15 +92,15 @@ extern "C" void fn_8031C0B0(Actor* actor) {
         modelMatrix[2][2] = scale * (cosX * cosY);
         spriteFrame = *(s32*)(enemy + 0x254) + lbl_804AB130[*(s32*)(enemy + 0x268)];
         if (*(s32*)(enemy + 4) < 8) {
-            void* spriteResource = ((FsaResourceManager*)*(void**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource('SOB ', lbl_804716F0);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), enemy + 0xc, spriteResource, spriteFrame, &draw, lbl_805419BC, lbl_805419BC);
+            void* spriteResource = ((FsaResourceManager*)*(void**)(gGameContext + GAME_UI_ARCHIVE))->getResource('SOB ', lbl_804716F0);
+            Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), enemy + 0xc, spriteResource, spriteFrame, &draw, lbl_805419BC, lbl_805419BC);
         }
         return;
     }
     if (state != 2) {
         draw.b1d = 0;
         draw.w30 = 0x11;
-        if (*(f32*)(enemy + 0x14) > lbl_805419B8) {
+        if (*(f32*)(enemy + 0x14) > sEnemyBoth2Zero) {
             draw.b1c = 1;
         }
         originalPosition = *(JGeometry::TVec3<f32>*)(enemy + 0xc);
@@ -117,8 +117,8 @@ extern "C" void fn_8031C0B0(Actor* actor) {
         draw.b2d = 1;
         spriteFrame = *(s32*)(enemy + 0x254) + lbl_804AB130[*(s32*)(enemy + 0x268)];
         if (*(s32*)(enemy + 4) < 8) {
-            void* spriteResource = ((FsaResourceManager*)*(void**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource('SOB ', lbl_804716F0);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), enemy + 0xc, spriteResource, spriteFrame, &draw, lbl_805419BC, lbl_805419BC);
+            void* spriteResource = ((FsaResourceManager*)*(void**)(gGameContext + GAME_UI_ARCHIVE))->getResource('SOB ', lbl_804716F0);
+            Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), enemy + 0xc, spriteResource, spriteFrame, &draw, lbl_805419BC, lbl_805419BC);
         }
         Actor_SyncSpriteToGba(*(void**)(enemy + 0x198), *(s32*)(enemy + 4), enemy + 0xc,
             *(s32*)(enemy + 0x254) + lbl_804AB130[*(s32*)(enemy + 0x268)], 0, 2, -1, 0, 0, 0);
@@ -131,19 +131,19 @@ extern const f32 lbl_805419C0, lbl_805419C4, lbl_805419C8, lbl_805419CC, lbl_805
     lbl_805419FC, lbl_80541A00, lbl_80541A04, lbl_80541A08, lbl_80541A0C;
 extern "C" const s32 lbl_804716E0[];
 extern "C" s32 lbl_804AB160[];
-extern "C" void* lbl_8053AED0;
+extern "C" void* gHud;
 extern "C" u8* GetAreaManager(void);
 extern "C" void* GetActorPool();
 extern "C" void detach__5ActorFv(Actor* p);
 extern "C" void* Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
 extern "C" void SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
 extern "C" void Actor_FindNearestPlayer(Actor* p, void* h, u16* a, s32* b, f32* c, s32* d, u32 e, u32 f);
-extern "C" void fn_801F0D20(Actor*, s32);
+extern "C" void Actor_PlayJingle(Actor*, s32);
 extern "C" void Actor_PlaySound(Actor*, s32, s32);
 extern "C" void ApproachClamped(void*, f32, f32, f32);
-extern "C" u8 fn_801F2618(Actor*, s32, s32);
+extern "C" u8 Actor_ResolveTerrainCollision(Actor*, s32, s32);
 extern "C" void Actor_DetachFromArea(Actor*);
-extern "C" s32 fn_8023AF14(void*, s32, s32, f32);
+extern "C" s32 FindPlayerInBox(void*, s32, s32, f32);
 extern "C" u8 fn_8023A51C(s32);
 extern "C" f32* fn_8023A478(s32);
 extern "C" s32 fn_8023A240(void);
@@ -161,19 +161,19 @@ extern "C" u8 fn_8023EBB8(s32);
 extern "C" u8 fn_80233DA4(s32);
 extern "C" u8 fn_802308E0(s32);
 extern "C" u8 fn_80233E40(s32);
-extern "C" void fn_80230498(s32, void*, s32, s32, s32, s32, s32);
+extern "C" void SetPlayerPoseAtPosition(s32, void*, s32, s32, s32, s32, s32);
 extern "C" u8 IsPlayerLinked(s32);
 extern "C" s32 GetPlayerLinkTargetIndex(s32);
 extern "C" u8 Player_IsEnabled(s32);
-extern "C" void fn_8043D67C(void*, s32, s32, s32);
+extern "C" void Hud_ShowMessage(void*, s32, s32, s32);
 extern "C" void fn_8043D874(void*, s32, s32, s32);
-extern "C" void fn_8030C210(void*, void*);
+extern "C" void Camera_AddFocusPoint(void*, void*);
 extern "C" u8 fn_802DEB58(void);
 extern "C" u8 fn_802DE9A0(void);
 
 inline f32 actorRandomUnit() {
     union { u32 bits; f32 value; } out;
-    u32* seed = (u32*)(lbl_8053AAF8 + GAME_RNG_SEED);
+    u32* seed = (u32*)(gGameContext + GAME_RNG_SEED);
     *seed = *seed * 0x19660d + 0x3c6ef35f;
     out.bits = (*seed >> 9) | 0x3f800000;
     return out.value - lbl_805419BC;
@@ -193,7 +193,7 @@ inline u8 actorRoomMode(u32 room) {
 }
 
 inline void actorSetLightPos(void* mgr, const JGeometry::TVec3<f32>& pos) {
-    fn_8030C210(mgr, (void*)&pos);
+    Camera_AddFocusPoint(mgr, (void*)&pos);
 }
 
 inline s32 actorRandomInt(f32 range) {
@@ -269,7 +269,7 @@ extern "C" void fn_8031C598(Actor* p) {
     a2c = 0;
     ang = 0;
     a28 = 0;
-    dist = lbl_805419B8;
+    dist = sEnemyBoth2Zero;
     JGeometry::TVec2<f32> old2(*(f32*)(self + 0xc), *(f32*)(self + 0x10));
     (*(JGeometry::TVec3<f32>*)(self + 0x288)).set(*(JGeometry::TVec3<f32>*)(self + 0xc));
     JGeometry::TBox2f box;
@@ -285,7 +285,7 @@ extern "C" void fn_8031C598(Actor* p) {
         (*(JGeometry::TVec3<f32>*)(self + 0xc)).add(*(JGeometry::TVec3<f32>*)(self + 0x3c));
     }
     if (*(u16*)(self + 0x94) == 3 && *(s32*)(self + 0x230) != 7 && *(s32*)(self + 0x230) != 6) {
-        fn_801F2618(p, 0, 0);
+        Actor_ResolveTerrainCollision(p, 0, 0);
     }
 
     if (*(s32*)(self + 0x230) == 0 || *(s32*)(self + 0x230) == 3 || *(s32*)(self + 0x230) == 4 ||
@@ -303,43 +303,43 @@ extern "C" void fn_8031C598(Actor* p) {
                 }
             }
         }
-        if (found && *(f32*)(self + 0x44) <= lbl_805419B8 && *(f32*)(self + 0x14) <= lbl_805419B8) {
+        if (found && *(f32*)(self + 0x44) <= sEnemyBoth2Zero && *(f32*)(self + 0x14) <= sEnemyBoth2Zero) {
             *(f32*)(self + 0x44) = lbl_805419C8;
             switch (fn_8023A240()) {
             case 0:
                 *(JGeometry::TVec3<f32>*)(self + 0x3c) =
-                    JGeometry::TVec3<f32>(lbl_805419CC, lbl_805419B8, *(f32*)(self + 0x44));
+                    JGeometry::TVec3<f32>(lbl_805419CC, sEnemyBoth2Zero, *(f32*)(self + 0x44));
                 break;
             case 1:
                 *(JGeometry::TVec3<f32>*)(self + 0x3c) =
-                    JGeometry::TVec3<f32>(lbl_805419D0, lbl_805419B8, *(f32*)(self + 0x44));
+                    JGeometry::TVec3<f32>(lbl_805419D0, sEnemyBoth2Zero, *(f32*)(self + 0x44));
                 break;
             case 2:
                 *(JGeometry::TVec3<f32>*)(self + 0x3c) =
-                    JGeometry::TVec3<f32>(lbl_805419B8, lbl_805419CC, *(f32*)(self + 0x44));
+                    JGeometry::TVec3<f32>(sEnemyBoth2Zero, lbl_805419CC, *(f32*)(self + 0x44));
                 break;
             case 3:
                 *(JGeometry::TVec3<f32>*)(self + 0x3c) =
-                    JGeometry::TVec3<f32>(lbl_805419B8, lbl_805419D0, *(f32*)(self + 0x44));
+                    JGeometry::TVec3<f32>(sEnemyBoth2Zero, lbl_805419D0, *(f32*)(self + 0x44));
                 break;
             }
             *(JGeometry::TVec3<f32>*)(self + 0x27c) = *(JGeometry::TVec3<f32>*)(self + 0x3c);
             *(u16*)(self + 0x94) = 3;
         }
-        if (*(f32*)(self + 0x14) > lbl_805419B8) {
+        if (*(f32*)(self + 0x14) > sEnemyBoth2Zero) {
             *(f32*)(self + 0x44) -= lbl_805419D4;
-        } else if (*(f32*)(self + 0x14) <= lbl_805419B8 && *(f32*)(self + 0x44) < lbl_805419B8) {
-            *(f32*)(self + 0x14) = lbl_805419B8;
-            *(f32*)(self + 0x44) = lbl_805419B8;
-            *(f32*)(self + 0x40) = lbl_805419B8;
-            *(f32*)(self + 0x3c) = lbl_805419B8;
+        } else if (*(f32*)(self + 0x14) <= sEnemyBoth2Zero && *(f32*)(self + 0x44) < sEnemyBoth2Zero) {
+            *(f32*)(self + 0x14) = sEnemyBoth2Zero;
+            *(f32*)(self + 0x44) = sEnemyBoth2Zero;
+            *(f32*)(self + 0x40) = sEnemyBoth2Zero;
+            *(f32*)(self + 0x3c) = sEnemyBoth2Zero;
             *(u16*)(self + 0x94) = 0;
             if (*(u8*)(self + 0x278) == 1) {
-                fn_801F0D20(p, 0x42);
+                Actor_PlayJingle(p, 0x42);
                 *(u8*)(self + 0x278) = 0;
             }
         }
-        hit = fn_8023AF14(&box, *(s32*)(self + 4), 0, *(f32*)(self + 0x14));
+        hit = FindPlayerInBox(&box, *(s32*)(self + 4), 0, *(f32*)(self + 0x14));
         Actor_FindNearestPlayer(p, *(void**)(self + 0x198), &ang, &a28, &dist, &a2c, 0, 0);
         if (hit < 0) {
             for (j = 0; j < 4; j++) {
@@ -363,9 +363,9 @@ extern "C" void fn_8031C598(Actor* p) {
                     JGeometry::TVec3<f32> playerPos(*GetPlayerPosition(hit));
                     JGeometry::TVec3<f32> spawn(playerPos.x, playerPos.y - lbl_805419D8, playerPos.z);
                     if (fn_80233E40(hit)) {
-                        fn_80230498(hit, &playerPos, 0x336, 255, -128, -128, 1);
+                        SetPlayerPoseAtPosition(hit, &playerPos, 0x336, 255, -128, -128, 1);
                     } else {
-                        fn_80230498(hit, &playerPos, 0xed, 255, -128, -128, 1);
+                        SetPlayerPoseAtPosition(hit, &playerPos, 0xed, 255, -128, -128, 1);
                     }
                     Actor_CreateByID(GetActorPool(), 0x494d5550, *(s32*)(self + 4), &spawn,
                         (*(u32*)(self + 0x90) & 3) + 0xa00000 + (hit << 24) + (hit << 26) + 4, -1, -1);
@@ -397,10 +397,10 @@ extern "C" void fn_8031C598(Actor* p) {
             }
             break;
         case 1:
-            *(f32*)(self + 0x44) = lbl_805419B8;
-            *(f32*)(self + 0x40) = lbl_805419B8;
-            *(f32*)(self + 0x3c) = lbl_805419B8;
-            *(f32*)(self + 0x14) = lbl_805419B8;
+            *(f32*)(self + 0x44) = sEnemyBoth2Zero;
+            *(f32*)(self + 0x40) = sEnemyBoth2Zero;
+            *(f32*)(self + 0x3c) = sEnemyBoth2Zero;
+            *(f32*)(self + 0x14) = sEnemyBoth2Zero;
             *(s32*)(self + 0x244) = 30;
             *(f32*)(self + 0x44) = lbl_805419E0;
             *(s32*)(self + 0x230) = 2;
@@ -409,9 +409,9 @@ extern "C" void fn_8031C598(Actor* p) {
             if (IsPlayerLinked(*(s32*)(self + 0x264)) == 1) {
                 player = GetPlayerLinkTargetIndex(*(s32*)(self + 0x264));
             }
-            fn_8043D874(lbl_8053AED0, player, lbl_804AB160[*(s32*)(self + 0x268)], 0);
-            if (GetPlayerRoom(player) >= 8 && *(lbl_8053AAF8 + 0x7e) == 1) {
-                fn_8043D67C(lbl_8053AED0, 0x194 - (*(u32*)(self + 0x90) & 3), player, 0);
+            fn_8043D874(gHud, player, lbl_804AB160[*(s32*)(self + 0x268)], 0);
+            if (GetPlayerRoom(player) >= 8 && *(gGameContext + 0x7e) == 1) {
+                Hud_ShowMessage(gHud, 0x194 - (*(u32*)(self + 0x90) & 3), player, 0);
             }
             Actor_DetachFromArea(p);
             *(f32*)(self + 0x44) -= lbl_805419D4;
@@ -438,21 +438,21 @@ extern "C" void fn_8031C598(Actor* p) {
             if ((*(JGeometry::TVec3<f32>*)(self + 0x3c)).squared() > lbl_805419C0) {
                 (*(JGeometry::TVec3<f32>*)(self + 0xc)).add(*(JGeometry::TVec3<f32>*)(self + 0x3c));
             } else {
-                *(f32*)(self + 0x44) = lbl_805419B8;
-                *(f32*)(self + 0x40) = lbl_805419B8;
-                *(f32*)(self + 0x3c) = lbl_805419B8;
+                *(f32*)(self + 0x44) = sEnemyBoth2Zero;
+                *(f32*)(self + 0x40) = sEnemyBoth2Zero;
+                *(f32*)(self + 0x3c) = sEnemyBoth2Zero;
             }
-            fn_801F2618(p, 0, 0);
+            Actor_ResolveTerrainCollision(p, 0, 0);
             break;
         case 4:
             actorBob9(p);
-            if (*(f32*)(self + 0x14) <= lbl_805419B8 && *(f32*)(self + 0x44) <= lbl_805419B8) {
+            if (*(f32*)(self + 0x14) <= sEnemyBoth2Zero && *(f32*)(self + 0x44) <= sEnemyBoth2Zero) {
                 if (actorRoomMode(*(s32*)(self + 4)) == 0) {
                     if (*(u16*)(self + 0x94) == 1) {
                         *(u16*)(self + 0x94) = 0;
                     }
-                    *(f32*)(self + 0x14) = lbl_805419B8;
-                    *(f32*)(self + 0x44) = lbl_805419B8;
+                    *(f32*)(self + 0x14) = sEnemyBoth2Zero;
+                    *(f32*)(self + 0x44) = sEnemyBoth2Zero;
                     if (dist < lbl_805419F8 || *(s32*)(self + 0x250) != 0) {
                         *(u16*)(self + 0x274) = *(u16*)(self + 0x276);
                         lim = actorRoomRectArr(*(s32*)(self + 4));
@@ -466,7 +466,7 @@ extern "C" void fn_8031C598(Actor* p) {
                                 JGeometry::TVec3<f32>(0.0f, *(f32*)(self + 0x280), 0.0f);
                         } else {
                             (*(JGeometry::TVec3<f32>*)(self + 0xc)).add(*(JGeometry::TVec3<f32>*)(self + 0x27c));
-                            fn_801F2618(p, 0, 0);
+                            Actor_ResolveTerrainCollision(p, 0, 0);
                         }
                         if (lim.v[0] - lbl_80541A00 > *(f32*)(self + 0xc) ||
                             lbl_80541A00 + lim.v[2] < *(f32*)(self + 0xc) ||
@@ -491,27 +491,27 @@ extern "C" void fn_8031C598(Actor* p) {
                             *(f32*)(self + 0x280) = lbl_805419D0 * JMASCos(*(u16*)(self + 0x274));
                         }
                     } else {
-                        *(f32*)(self + 0x27c) = lbl_805419B8;
-                        *(f32*)(self + 0x280) = lbl_805419B8;
-                        *(f32*)(self + 0x284) = lbl_805419B8;
+                        *(f32*)(self + 0x27c) = sEnemyBoth2Zero;
+                        *(f32*)(self + 0x280) = sEnemyBoth2Zero;
+                        *(f32*)(self + 0x284) = sEnemyBoth2Zero;
                         *(s32*)(self + 0x230) = 3;
-                        fn_801F2618(p, 0, 0);
+                        Actor_ResolveTerrainCollision(p, 0, 0);
                     }
                 } else {
                     if (*(s32*)(self + 0x270) != *(s32*)(self + 4)) {
                         *(s32*)(self + 0x270) = *(s32*)(self + 4);
-                        *(f32*)(self + 0x27c) = lbl_805419B8;
+                        *(f32*)(self + 0x27c) = sEnemyBoth2Zero;
                         *(f32*)(self + 0x280) = lbl_805419D0 * JMASCos(*(u16*)(self + 0x276));
                     }
                     if (*(u16*)(self + 0x94) == 1) {
                         *(u16*)(self + 0x94) = 0;
                     }
-                    *(f32*)(self + 0x14) = lbl_805419B8;
-                    *(f32*)(self + 0x44) = lbl_805419B8;
+                    *(f32*)(self + 0x14) = sEnemyBoth2Zero;
+                    *(f32*)(self + 0x44) = sEnemyBoth2Zero;
                     if (dist < lbl_805419F8 || *(s32*)(self + 0x174) != 0) {
                         *(u16*)(self + 0x274) = *(u16*)(self + 0x276);
                         (*(JGeometry::TVec3<f32>*)(self + 0xc)).add(*(JGeometry::TVec3<f32>*)(self + 0x27c));
-                        fn_801F2618(p, 0, 0);
+                        Actor_ResolveTerrainCollision(p, 0, 0);
                         if (*(s32*)(self + 0x174) == 0 || *(s32*)(self + 0x244) == 0) {
                             *(u16*)(self + 0x274) = ang + 0x8000;
                             if (actorVecEpsilonEquals2(*(JGeometry::TVec3<f32>*)(self + 0x288),
@@ -528,11 +528,11 @@ extern "C" void fn_8031C598(Actor* p) {
                             *(f32*)(self + 0x280) = lbl_805419D0;
                         }
                     } else {
-                        *(f32*)(self + 0x27c) = lbl_805419B8;
-                        *(f32*)(self + 0x280) = lbl_805419B8;
-                        *(f32*)(self + 0x284) = lbl_805419B8;
+                        *(f32*)(self + 0x27c) = sEnemyBoth2Zero;
+                        *(f32*)(self + 0x280) = sEnemyBoth2Zero;
+                        *(f32*)(self + 0x284) = sEnemyBoth2Zero;
                         *(s32*)(self + 0x230) = 3;
-                        fn_801F2618(p, 0, 0);
+                        Actor_ResolveTerrainCollision(p, 0, 0);
                     }
                 }
             }
@@ -541,14 +541,14 @@ extern "C" void fn_8031C598(Actor* p) {
         case 6:
         case 7:
             (*(JGeometry::TVec3<f32>*)(self + 0xc)).add(*(JGeometry::TVec3<f32>*)(self + 0x27c));
-            fn_801F2618(p, 0, 0);
+            Actor_ResolveTerrainCollision(p, 0, 0);
             if (*(s32*)(self + 0x248) <= 0) {
-                *(f32*)(self + 0x44) = lbl_805419B8;
-                *(f32*)(self + 0x40) = lbl_805419B8;
-                *(f32*)(self + 0x3c) = lbl_805419B8;
-                *(f32*)(self + 0x284) = lbl_805419B8;
-                *(f32*)(self + 0x280) = lbl_805419B8;
-                *(f32*)(self + 0x27c) = lbl_805419B8;
+                *(f32*)(self + 0x44) = sEnemyBoth2Zero;
+                *(f32*)(self + 0x40) = sEnemyBoth2Zero;
+                *(f32*)(self + 0x3c) = sEnemyBoth2Zero;
+                *(f32*)(self + 0x284) = sEnemyBoth2Zero;
+                *(f32*)(self + 0x280) = sEnemyBoth2Zero;
+                *(f32*)(self + 0x27c) = sEnemyBoth2Zero;
                 if (*(s32*)(self + 0x230) == 7) {
                     bool done = false;
                     s32 effect1;
@@ -568,7 +568,7 @@ extern "C" void fn_8031C598(Actor* p) {
                         *(f32*)(self + 0x238) -= lbl_80541A08;
                     }
                     if (done == true) {
-                        *(f32*)(self + 0x238) = lbl_805419B8;
+                        *(f32*)(self + 0x238) = sEnemyBoth2Zero;
                         SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, lbl_805419BC, effect1, -1, 1, 0, 0, 1);
                         SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, lbl_805419BC, effect2, 0, 0, 0, 0, 1);
                     }
@@ -596,7 +596,7 @@ extern "C" void fn_8031C598(Actor* p) {
                 *(s32*)(self + 0x268) = *(u32*)(self + 0x90) & 3;
                 *(s32*)(self + 0x230) = 10;
                 *(s32*)(self + 0x24c) = 30;
-                fn_801F0D20(p, 0x42);
+                Actor_PlayJingle(p, 0x42);
             }
             break;
         case 10:
@@ -607,21 +607,21 @@ extern "C" void fn_8031C598(Actor* p) {
             break;
         }
     } else {
-        *(f32*)(self + 0x27c) = lbl_805419B8;
-        *(f32*)(self + 0x280) = lbl_805419B8;
+        *(f32*)(self + 0x27c) = sEnemyBoth2Zero;
+        *(f32*)(self + 0x280) = sEnemyBoth2Zero;
         if (*(s32*)(self + 0x230) == 4) {
             *(s32*)(self + 0x268) = *(u32*)(self + 0x90) & 3;
             *(s32*)(self + 0x230) = 3;
         }
-        fn_801F2618(p, 0, 0);
+        Actor_ResolveTerrainCollision(p, 0, 0);
     }
 
     if ((*(JGeometry::TVec3<f32>*)(self + 0x3c)).squared() > lbl_805419C0) {
         SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, lbl_80541A0C, 0x345, 0, 0, 0, 0, 1);
     }
     if (*(s32*)(self + 0x230) != 8 && *(s32*)(self + 0x230) != 9 && *(s32*)(self + 4) < 8) {
-        actorSetLightPos(*(void**)(lbl_8053AB10 + 0x24),
-            JGeometry::TVec3<f32>(*(f32*)(self + 0xc), *(f32*)(self + 0x10) - *(f32*)(self + 0x14), lbl_805419B8));
+        actorSetLightPos(*(void**)(gGraphicsMgr + 0x24),
+            JGeometry::TVec3<f32>(*(f32*)(self + 0xc), *(f32*)(self + 0x10) - *(f32*)(self + 0x14), sEnemyBoth2Zero));
     }
     ++*(s32*)(self + 0x240);
     if (*(s32*)(self + 0x230) == 4 || *(s32*)(self + 0x230) == 7 || *(s32*)(self + 0x230) == 6) {
@@ -647,47 +647,48 @@ extern "C" void fn_8031C598(Actor* p) {
     if (*(s32*)(self + 0x250) > 0) --*(s32*)(self + 0x250);
 }
 
-extern "C" s32 fn_8031DAB0(Actor* p, s32 unused, void* pos) {
-    u8* self = (u8*)p;
-    s32 kind = (u16)getMapCellType(pos);
+extern "C" s32 EnemyBoth2_CheckTerrain(Actor* actor, s32 unused, void* cellPos) {
+    // Start terrain effects and test which half of a split cell blocks movement.
+    EnemyBoth2Actor* enemy = (EnemyBoth2Actor*)actor;
+    s32 cellType = (u16)getMapCellType(cellPos);
 
-    if (kind == 3) {
-        *(f32*)(self + 0x44) = lbl_805419B8;
-        *(f32*)(self + 0x40) = lbl_805419B8;
-        *(f32*)(self + 0x3c) = lbl_805419B8;
-        *(s32*)(self + 0x230) = 5;
+    if (cellType == 3) {
+        enemy->mVel.z = sEnemyBoth2Zero;
+        enemy->mVel.y = sEnemyBoth2Zero;
+        enemy->mVel.x = sEnemyBoth2Zero;
+        enemy->state = EnemyBoth2Actor::Shrink;
         return 0;
     }
-    if (kind == 0xe) {
-        if (*(s32*)(self + 0x230) != 7) {
-            *(s32*)(self + 0x248) = 10;
-            *(s32*)(self + 0x230) = 7;
+    if (cellType == 0xe) {
+        if (enemy->state != EnemyBoth2Actor::VariableEffect) {
+            enemy->effectTimer = EnemyBoth2Actor::EffectDelay;
+            enemy->state = EnemyBoth2Actor::VariableEffect;
         }
         return 0;
     }
-    if (kind == 0xd) {
-        if (*(s32*)(self + 0x230) != 6) {
-            *(s32*)(self + 0x248) = 10;
-            *(s32*)(self + 0x230) = 6;
+    if (cellType == 0xd) {
+        if (enemy->state != EnemyBoth2Actor::FixedEffect) {
+            enemy->effectTimer = EnemyBoth2Actor::EffectDelay;
+            enemy->state = EnemyBoth2Actor::FixedEffect;
         }
         return 0;
     }
-    if (kind != 0 && kind != 0x27 && kind != 2 &&
-        (kind != 0x28 || (s32)*(f32*)(self + 0x10) % 16 <= 8) &&
-        (kind != 0x29 || (s32)*(f32*)(self + 0x10) % 16 >= 8) &&
-        (kind != 0x2c || (s32)*(f32*)(self + 0x10) % 16 <= 8) &&
-        (kind != 0x2d || (s32)*(f32*)(self + 0x10) % 16 >= 8) &&
-        (kind != 0x2a || (s32)*(f32*)(self + 0xc) % 16 <= 8) &&
-        (kind != 0x2b || (s32)*(f32*)(self + 0xc) % 16 >= 8) &&
-        (kind != 0x2e || (s32)*(f32*)(self + 0xc) % 16 <= 8) &&
-        (kind != 0x2f || (s32)*(f32*)(self + 0xc) % 16 >= 8)) {
+    if (cellType != 0 && cellType != 0x27 && cellType != 2 &&
+        (cellType != CELL_TOP_HALF || (s32)enemy->mPos.y % CELL_SIZE_PIXELS <= CELL_MIDPOINT) &&
+        (cellType != CELL_BOTTOM_HALF || (s32)enemy->mPos.y % CELL_SIZE_PIXELS >= CELL_MIDPOINT) &&
+        (cellType != CELL_TOP_HALF_ALT || (s32)enemy->mPos.y % CELL_SIZE_PIXELS <= CELL_MIDPOINT) &&
+        (cellType != CELL_BOTTOM_HALF_ALT || (s32)enemy->mPos.y % CELL_SIZE_PIXELS >= CELL_MIDPOINT) &&
+        (cellType != CELL_LEFT_HALF || (s32)enemy->mPos.x % CELL_SIZE_PIXELS <= CELL_MIDPOINT) &&
+        (cellType != CELL_RIGHT_HALF || (s32)enemy->mPos.x % CELL_SIZE_PIXELS >= CELL_MIDPOINT) &&
+        (cellType != CELL_LEFT_HALF_ALT || (s32)enemy->mPos.x % CELL_SIZE_PIXELS <= CELL_MIDPOINT) &&
+        (cellType != CELL_RIGHT_HALF_ALT || (s32)enemy->mPos.x % CELL_SIZE_PIXELS >= CELL_MIDPOINT)) {
         return 1;
     }
     return 0;
 }
 
-extern "C" u8* lbl_8053AAF8;
-extern const f32 lbl_805419B8;
+extern "C" u8* gGameContext;
+extern const f32 sEnemyBoth2Zero;
 extern const f32 lbl_805419BC;
 extern const f32 lbl_80541A10;
 extern const f32 lbl_80541A14;
@@ -720,22 +721,22 @@ extern "C" void fn_8031DD28(Actor* p) {
     *(f32*)(self + 0x290) = *(f32*)(self + 0x14);
     *(s32*)(self + 0x260) = 100;
     *(f32*)(self + 0x238) = lbl_805419BC;
-    *(f32*)(self + 0x23c) = lbl_805419B8;
+    *(f32*)(self + 0x23c) = sEnemyBoth2Zero;
     *(u8*)(self + 0x278) = 0;
     *(u32*)(self + 0x270) = *(u32*)(self + 0x4);
     *(f32*)(self + 0x234) = lbl_80541A10;
 
     {
-        u8* rng = lbl_8053AAF8;
+        u8* rng = gGameContext;
         *(u32*)(rng + GAME_RNG_SEED) = *(u32*)(rng + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
         bits = (*(u32*)(rng + GAME_RNG_SEED) >> 9) | 0x3f800000;
     }
     *(s32*)(self + 0x25c) = (s32)(lbl_80541A14 * (*(f32*)&bits - lbl_805419BC));
 
     *(u32*)(self + 0xb0) = 0x2000a;
-    *(f32*)(self + 0x29c) = lbl_805419B8;
-    *(f32*)(self + 0x298) = lbl_805419B8;
-    *(f32*)(self + 0x294) = lbl_805419B8;
+    *(f32*)(self + 0x29c) = sEnemyBoth2Zero;
+    *(f32*)(self + 0x298) = sEnemyBoth2Zero;
+    *(f32*)(self + 0x294) = sEnemyBoth2Zero;
     *(u32*)(self + 0x26c) = 0;
 
     mode = *(u16*)(self + 0x94);
@@ -754,12 +755,12 @@ extern "C" void fn_8031DD28(Actor* p) {
         break;
     }
 
-    *(f32*)(self + 0x27c) = lbl_805419B8;
-    *(f32*)(self + 0x280) = lbl_805419B8;
-    *(f32*)(self + 0x284) = lbl_805419B8;
-    *(f32*)(self + 0x3c) = lbl_805419B8;
-    *(f32*)(self + 0x40) = lbl_805419B8;
-    *(f32*)(self + 0x44) = lbl_805419B8;
+    *(f32*)(self + 0x27c) = sEnemyBoth2Zero;
+    *(f32*)(self + 0x280) = sEnemyBoth2Zero;
+    *(f32*)(self + 0x284) = sEnemyBoth2Zero;
+    *(f32*)(self + 0x3c) = sEnemyBoth2Zero;
+    *(f32*)(self + 0x40) = sEnemyBoth2Zero;
+    *(f32*)(self + 0x44) = sEnemyBoth2Zero;
     *(u32*)(self + 0xb8) = 1;
     *(f32*)(self + 0x80) = lbl_80541A18;
     *(f32*)(self + 0x84) = lbl_80541A18;
@@ -770,7 +771,7 @@ extern "C" void fn_8031DD28(Actor* p) {
     *(f32*)(self + 0x68) = lbl_80541A1C;
     *(f32*)(self + 0x6c) = lbl_80541A1C;
 
-    if (*(lbl_8053AAF8 + 0x7f) == 0) {
+    if (*(gGameContext + 0x7f) == 0) {
         detach__5ActorFv(p);
     } else {
         *(u8*)(self + 0x194) = 1;

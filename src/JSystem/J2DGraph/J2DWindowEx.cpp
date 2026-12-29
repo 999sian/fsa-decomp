@@ -385,53 +385,56 @@ void J2DWindowEx::drawContents(const JGeometry::TBox2<f32>& p1)
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_CLR_RGBA, GX_RGBA4, 0);
 }
 
-void J2DWindowEx::drawFrameTexture(f32 x, f32 y, f32 width, f32 height, u16 p5, u16 p6, u16 p7, u16 p8, J2DMaterial* material, bool p10)
+// Draws one frame quad using the given material and fixed-point UVs, applying the material's
+// alpha and parent pane alpha modulation when vertex-color or channel material alpha is used.
+void J2DWindowEx::drawFrameTexture(f32 x, f32 y, f32 width, f32 height, u16 maxU, u16 maxV, u16 minU, u16 minV, J2DMaterial* material,
+                                   bool loadMaterial)
 {
     if (material != nullptr && material->isVisible()) {
-        f32 dVar15 = x + width;
-        f32 dVar14 = y + height;
-        if (p10) {
+        f32 right  = x + width;
+        f32 bottom = y + height;
+        if (loadMaterial) {
             material->setGX();
         }
-        JUTColor aTStack_84(0xffffffff);
+        JUTColor color(0xffffffff);
         J2DPane* parentPane = getParentPane();
-        if (material->getColorBlock()->getColorChan(1)->getMatSrc() == 1) {
+        if (material->getColorBlock()->getColorChan(1)->getMatSrc() == GX_SRC_VTX) {
             if (material->getMaterialAlphaCalc() == 1) {
-                u8 uVar11 = 0xff;
-                if (material->getColorBlock()->getMatColor(0) != 0) {
-                    uVar11 = material->getColorBlock()->getMatColor(0)->a;
+                u8 alpha = 0xff;
+                if (material->getColorBlock()->getMatColor(0) != nullptr) {
+                    alpha = material->getColorBlock()->getMatColor(0)->a;
                 }
                 if (parentPane != nullptr && mIsInfluencedAlpha != 0) {
-                    uVar11 = ((uVar11 * parentPane->mColorAlpha) / 0xff);
+                    alpha = ((alpha * parentPane->mColorAlpha) / 0xff);
                 }
-                aTStack_84 = JUTColor((u32)uVar11 | 0xffffff00);
+                color = JUTColor((u32)alpha | 0xffffff00);
             }
-        } else if (parentPane != nullptr && mIsInfluencedAlpha != 0 && p10) {
+        } else if (parentPane != nullptr && mIsInfluencedAlpha != 0 && loadMaterial) {
             u8 matColorAlpha = material->getColorBlock()->getMatColor(0)->a;
             matColorAlpha    = matColorAlpha * parentPane->mColorAlpha / 0xff;
             GXSetChanMatColor(GX_ALPHA0, JUtility::TColor(matColorAlpha));
         }
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_CLR_RGBA, GX_F32, 0);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
         GXBegin(GX_QUADS, GX_VTXFMT0, 4);
 
-        f32 zero = 0.0f;
-        GXPosition3f32(x, y, zero);
-        GXColor1u32(aTStack_84);
-        GXTexCoord2u16(p7, p8);
+        f32 z = 0.0f;
+        GXPosition3f32(x, y, z);
+        GXColor1u32(color);
+        GXTexCoord2u16(minU, minV);
 
-        GXPosition3f32(dVar15, y, zero);
-        GXColor1u32(aTStack_84);
-        GXTexCoord2u16(p5, p8);
+        GXPosition3f32(right, y, z);
+        GXColor1u32(color);
+        GXTexCoord2u16(maxU, minV);
 
-        GXPosition3f32(dVar15, dVar14, zero);
-        GXColor1u32(aTStack_84);
-        GXTexCoord2u16(p5, p6);
+        GXPosition3f32(right, bottom, z);
+        GXColor1u32(color);
+        GXTexCoord2u16(maxU, maxV);
 
-        GXPosition3f32(x, dVar14, zero);
-        GXColor1u32(aTStack_84);
-        GXTexCoord2u16(p7, p6);
+        GXPosition3f32(x, bottom, z);
+        GXColor1u32(color);
+        GXTexCoord2u16(minU, maxV);
         GXEnd();
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_CLR_RGBA, GX_RGBA4, 0);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
     }
 }
 

@@ -60,33 +60,36 @@ void J2DPictureEx::initialize(u32 matFlag)
     mAnmVtxColor   = nullptr;
 }
 
+// Builds a picture pane from a screen (.blo) PIC2 block: the block header (type, size), the pane part
+// (makePaneExStream), then the picture parameters (material, texture indices, texture coordinates, corner
+// colours). The material comes from the screen's `materials` table, and the stream ends up past the block.
 J2DPictureEx::J2DPictureEx(J2DPane* parent, JSURandomInputStream* input, u32 flags, J2DMaterial* materials)
 {
     mAnmVisibility   = nullptr;
     mAnmVtxColor     = nullptr;
-    int origPosition = input->getPosition();
+    int blockStart = input->getPosition();
 
-    u32 info[2];
-    input->read(info, 8);
-    mBloBlockType = info[0];
+    u32 blockHeader[2]; // type, size
+    input->read(blockHeader, 8);
+    mBloBlockType = blockHeader[0];
 
-    int newPosition = input->getPosition();
-    u32 nextInfo[2];
-    input->peek(nextInfo, 8);
+    int paneStart = input->getPosition();
+    u32 paneHeader[2]; // type, size
+    input->peek(paneHeader, 8);
     makePaneExStream(parent, input);
-    input->seek(newPosition + nextInfo[1], SEEK_SET);
-    J2DScrnBlockPictureParameter trailer;
-    input->read(&trailer, sizeof(J2DScrnBlockPictureParameter));
-    mMaterialNum = trailer.mMaterialNum;
-    mMaterialID  = trailer.mMaterialID;
+    input->seek(paneStart + paneHeader[1], SEEK_SET);
+    J2DScrnBlockPictureParameter params;
+    input->read(&params, sizeof(J2DScrnBlockPictureParameter));
+    mMaterialNum = params.mMaterialNum;
+    mMaterialID  = params.mMaterialID;
 
     for (int i = 0; i < 4; i++) {
-        _170[i]       = trailer._08[i];
-        mTexCoords[i] = trailer.mTexCoords[i];
-        mCornerColors[i] = trailer.mCornerColor[i];
+        _170[i]       = params._08[i];
+        mTexCoords[i] = params.mTexCoords[i];
+        mCornerColors[i] = params.mCornerColor[i];
     }
 
-    input->seek(origPosition + info[1], SEEK_SET);
+    input->seek(blockStart + blockHeader[1], SEEK_SET);
     mMaterial = nullptr;
     if (mMaterialID != 0xFFFF) {
         mMaterial                    = &(materials[mMaterialID]);

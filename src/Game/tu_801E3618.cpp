@@ -23,7 +23,7 @@ extern "C" f64 lbl_8053F528;
 extern "C" char* GetAreaManager();
 extern "C" u8 IsGbaRoom(void* obj);
 extern "C" s32 Box2_GetPushInside(const f32* a, const f32* b, f32* out);
-extern "C" s32 fn_801F2B7C(u8* p, s32 a, s32 b, s32 c);
+extern "C" s32 Actor_HitOverlappingPlayers(u8* p, s32 a, s32 b, s32 c);
 extern "C" void Actor_PlaySound(char* this_, s32 a, s32 b);
 extern "C" void fn_801D5D84(char* this_, s32 a);
 extern "C" void* GetActorPool(void);
@@ -33,7 +33,7 @@ extern "C" u8 Actor_ApplyHit(void* p, s32 a, JGeometry::TVec3f* d, s32 b, s32 c,
 extern "C" void fn_801D63D0(char* p);
 extern "C" void fn_801E4D54(char* p);
 extern "C" void fn_80217A74(char* p);
-extern "C" void fn_801F3128(char* p, f32* out);
+extern "C" void Actor_GetHitBoxCenter(char* p, f32* out);
 extern "C" void fn_801D6D38(char* p, f32* d);
 extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" f32 lbl_8053F54C;
@@ -51,31 +51,18 @@ static inline f32 tu801E3618_invSqrt(f32 x) {
     return y;
 }
 
-#pragma opt_propagation off
-static inline void roomBoxOf(u8* p, f32& x1, f32& y1, f32& x2, f32& y2) {
-    x1 = *(f32*)(p + 0x5e0);
-    y1 = *(f32*)(p + 0x5e4);
-    x2 = lbl_8053F510 * (f32)*(u8*)(p + 0x5e8) + x1;
-    y2 = lbl_8053F510 * (f32)*(u8*)(p + 0x5e9) + y1;
-}
 extern "C" u8 fn_801E3618(u8* p, void* obj, f32* pos) {
     u8 flag;
     s32 idx;
     int ret = 0;
-    f32 y2;
-    f32 x2;
-    f32 x1;
-    f32 y1;
+    JGeometry::TBox2f screen;
 
     u8 inRoom = IsGbaRoom(obj);
     flag = 1;
     if (inRoom) {
-        x1 = *(f32*)(p + 0x5e0);
-        y1 = *(f32*)(p + 0x5e4);
-        f32 w = *(u8*)(p + 0x5e8);
-        f32 h = *(u8*)(p + 0x5e9);
-        x2 = x1 + lbl_8053F510 * w;
-        y2 = y1 + lbl_8053F510 * h;
+        screen.set(*(f32*)(p + 0x5e0), *(f32*)(p + 0x5e4),
+                   *(f32*)(p + 0x5e0) + lbl_8053F510 * *(u8*)(p + 0x5e8),
+                   *(f32*)(p + 0x5e4) + lbl_8053F510 * *(u8*)(p + 0x5e9));
     } else {
         idx = *(s32*)(p + 0x5d8);
         u8* base = (u8*)GetAreaManager();
@@ -86,20 +73,14 @@ extern "C" u8 fn_801E3618(u8* p, void* obj, f32* pos) {
             q = (f32*)(base + 0xdc);
         }
         if (*(u32*)(p + 0x230) & 0x2000) {
-            x1 = lbl_8053F514 + q[0];
-            y1 = lbl_8053F518 + q[1];
-            x2 = q[2] - lbl_8053F514;
-            y2 = q[3] - lbl_8053F51C;
+            screen.set(lbl_8053F514 + q[0], lbl_8053F518 + q[1], q[2] - lbl_8053F514, q[3] - lbl_8053F51C);
         } else {
-            x1 = lbl_8053F518 + q[0];
-            y1 = lbl_8053F520 + q[1];
-            x2 = q[2] - lbl_8053F518;
-            y2 = q[3] - lbl_8053F524;
+            screen.set(lbl_8053F518 + q[0], lbl_8053F520 + q[1], q[2] - lbl_8053F518, q[3] - lbl_8053F524);
         }
     }
     f32 px = pos[0];
     f32 py;
-    if (px < x1 || (py = pos[1]) < y1 || px >= x2 || py >= y2) {
+    if (px < screen.i.x || (py = pos[1]) < screen.i.y || px >= screen.f.x || py >= screen.f.y) {
         flag = 0;
     }
     if (!flag) {
@@ -107,7 +88,7 @@ extern "C" u8 fn_801E3618(u8* p, void* obj, f32* pos) {
     }
     return ret;
 }
-#pragma opt_propagation reset
+
 // Keeps the object's hit box (+0x80) inside the visible screen area: the GBA room's bounds, or the
 // TV camera view minus a margin. Moves the object back by the overlap, stores the push direction
 // (normalized) at +0x264 and returns whether it had to be pushed. Skipped in states 0-4, 6-8 and
@@ -188,13 +169,13 @@ extern "C" s32 fn_801E3A4C(u8* p) {
     if (ok && (*(u32*)(p + 0x230) & 0x2000) && IsGbaRoom(*(void**)(p + 4))) {
         if (*(f32*)(p + 0x68) - *(f32*)(p + 0x60) > lbl_8053F530 &&
             *(f32*)(p + 0x6c) - *(f32*)(p + 0x64) > lbl_8053F530) {
-            ret = fn_801F2B7C(p, *(s32*)(p + 0x114), -1, 1);
+            ret = Actor_HitOverlappingPlayers(p, *(s32*)(p + 0x114), -1, 1);
         }
     }
     return ret;
 }
 
-extern "C" void* lbl_8053AAF8;
+extern "C" void* gGameContext;
 extern "C" f32 lbl_8053F540;
 extern "C" f32 lbl_8053F544;
 extern "C" f32 lbl_8053F548;
@@ -247,7 +228,7 @@ extern "C" u8 fn_801E3B2C(char* item) {
     if (canTakeHit && state != 0x13 && (*(u32*)(item + 0x230) & 0x2000) &&
         *(f32*)(item + 0x68) - *(f32*)(item + 0x60) > lbl_8053F530 &&
         *(f32*)(item + 0x6c) - *(f32*)(item + 0x64) > lbl_8053F530) {
-        if (*((u8*)lbl_8053AAF8 + 0x7e) != 0 && !IsGbaRoom(*(void**)(item + 4)) &&
+        if (*((u8*)gGameContext + 0x7e) != 0 && !IsGbaRoom(*(void**)(item + 4)) &&
             *(s32*)(item + 0x248) != 0xb && *(u8*)(item + 0x5d1) == 0) {
             Actor_GetHitBox(item, proximityBox);
             proximityBox[0] -= lbl_8053F540;
@@ -299,7 +280,7 @@ extern "C" u8 fn_801E3B2C(char* item) {
                 }
             }
         } else {
-            if (*((u8*)lbl_8053AAF8 + 0x7e) != 0 && *(s32*)(item + 0x248) != 0xb) {
+            if (*((u8*)gGameContext + 0x7e) != 0 && *(s32*)(item + 0x248) != 0xb) {
                 return 0;
             }
             if (*(s32*)(item + 0x248) != 9) {
@@ -349,64 +330,67 @@ extern "C" u8 fn_801E3B2C(char* item) {
 
 #pragma opt_propagation off
 #pragma opt_common_subs on
-extern "C" u8 fn_801E4094(char* this_) {
-    u8 ret = 0;
-    s32 state = *(s32*)(this_ + 0x248);
-    u8 ok = 1;
+extern "C" u8 fn_801E4094(char* bogf) {
+    // Check an enlarged box for a bomb, then count accepted hits toward state 6.
+    ItemHitBounds& bounds = *(ItemHitBounds*)(bogf + 0x60);
+    u8& bombHits = *(u8*)(bogf + 0x5cd);
+    u8 hitApplied = 0;
+    s32 state = (s32)((ItemBase*)bogf)->m248;
+    u8 canCheckBomb = 1;
     switch (state) {
     case 0: case 1: case 2: case 3: case 4:
     case 6: case 7: case 8:
     case 21: case 22: case 23: case 24: case 25: case 26:
-        ok = 0;
+        canCheckBomb = 0;
         break;
     }
-    if (ok && !(*(u32*)(this_ + 0x230) & 0x2000)) {
-        f32 x1, y1, x2, y2;
-        x2 = *(f32*)(this_ + 0x68);
-        x1 = *(f32*)(this_ + 0x60);
-        if (x2 - x1 > lbl_8053F530) {
-            y2 = *(f32*)(this_ + 0x6c);
-            y1 = *(f32*)(this_ + 0x64);
-            if (y2 - y1 > lbl_8053F530) {
-                f32 value = *(volatile f32*)(this_ + 0x60);
-                value *= 1.5f;
-                *(f32*)(this_ + 0x60) = value;
-                *(f32*)(this_ + 0x64) *= 1.5f;
-                *(f32*)(this_ + 0x68) *= 1.5f;
-                *(f32*)(this_ + 0x6c) *= 1.5f;
-                s32 id = fn_801F82CC(GetActorPool(), this_, *(u8*)(this_ + 0x195), lbl_8053F550);
-                *(f32*)(this_ + 0x60) = x1;
-                *(f32*)(this_ + 0x64) = y1;
-                *(f32*)(this_ + 0x68) = x2;
-                *(f32*)(this_ + 0x6c) = y2;
-                if (id >= 0 && id != *(s32*)(this_ + 0x198)) {
-                    char* obj = ActorPool_GetByHandle(GetActorPool(), id);
-                    if (obj != 0 && *(u32*)(obj + 0x1a0) == 0x48424D42 && *(u16*)(obj + 0x94) == 1) {
-                        JGeometry::TVec3f d(*(JGeometry::TVec3f*)(this_ + 0xc));
-                        d.sub(*(JGeometry::TVec3f*)(obj + 0x3c));
-                        ret = Actor_ApplyHit(this_, 0, &d, 2, *(s32*)(obj + 0x168), *(s32*)(obj + 0x110));
-                        if (ret) {
-                            *(u8*)(obj + 0x164) = 1;
+    if (canCheckBomb && !(((ItemBase*)bogf)->m230 & ITEMBASE_FLAG_SKIP_BOMB_CHECK)) {
+        f32 minX, minY, maxX, maxY;
+        maxX = bounds.maxX;
+        minX = bounds.minX;
+        if (maxX - minX > lbl_8053F530) {
+            maxY = bounds.maxY;
+            minY = bounds.minY;
+            if (maxY - minY > lbl_8053F530) {
+                f32 scaledMinX = *(volatile f32*)&bounds.minX;
+                scaledMinX *= 1.5f;
+                bounds.minX = scaledMinX;
+                bounds.minY *= 1.5f;
+                bounds.maxX *= 1.5f;
+                bounds.maxY *= 1.5f;
+                s32 hitHandle = fn_801F82CC(GetActorPool(), bogf, *(u8*)(bogf + 0x195), lbl_8053F550);
+                bounds.minX = minX;
+                bounds.minY = minY;
+                bounds.maxX = maxX;
+                bounds.maxY = maxY;
+                if (hitHandle >= 0 && hitHandle != *(s32*)(bogf + 0x198)) {
+                    char* bomb = ActorPool_GetByHandle(GetActorPool(), hitHandle);
+                    if (bomb != 0 && *(u32*)(bomb + 0x1a0) == ITEM_BOMB_ACTOR_ID && *(u16*)(bomb + 0x94) == 1) {
+                        JGeometry::TVec3f sourcePos(*(JGeometry::TVec3f*)(bogf + 0xc));
+                        sourcePos.sub(*(JGeometry::TVec3f*)(bomb + 0x3c));
+                        hitApplied = Actor_ApplyHit(bogf, 0, &sourcePos, 2, *(s32*)(bomb + 0x168), *(s32*)(bomb + 0x110));
+                        if (hitApplied) {
+                            *(u8*)(bomb + 0x164) = 1;
                             f32 zero = 0.0f;
-                            *(s32*)(this_ + 0xf8) = 0;
-                            *(f32*)(this_ + 0x3c) = zero;
-                            *(f32*)(this_ + 0x40) = zero;
-                            *(f32*)(this_ + 0x44) = zero;
-                            *(s32*)(this_ + 0xd8) = 0xb4;
-                            *(s32*)(this_ + 0xdc) = 0xb4;
-                            *(f32*)(this_ + 0x254) = zero;
-                            fn_801D63D0(this_);
-                            Actor_PlaySound(this_, 0x40005, 0);
-                            fn_801E4D54(this_);
-                            fn_80217A74(this_ + 0x448);
-                            f32 out[2];
-                            JGeometry::TVec2f pt;
-                            fn_801F3128(this_, out);
-                            pt.set(out[0] - *(f32*)(obj + 0xc), out[1] - (*(f32*)(obj + 0x10) - *(f32*)(obj + 0x14)));
-                            fn_801D6D38(this_ + 0x52c, (f32*)&pt);
-                            *(u8*)(this_ + 0x5cd) += 1;
-                            if ((s32)*(u8*)(this_ + 0x5cd) >= (s32)*(u8*)(this_ + 0x5cc)) {
-                                fn_801D5D84(this_, 6);
+                            *(s32*)(bogf + 0xf8) = 0;
+                            *(f32*)(bogf + 0x3c) = zero;
+                            *(f32*)(bogf + 0x40) = zero;
+                            *(f32*)(bogf + 0x44) = zero;
+                            *(s32*)(bogf + 0xd8) = ITEM_BOMB_HIT_FRAMES;
+                            *(s32*)(bogf + 0xdc) = ITEM_BOMB_HIT_FRAMES;
+                            ((ItemBase*)bogf)->m254 = zero;
+                            fn_801D63D0(bogf);
+                            Actor_PlaySound(bogf, ITEM_BOMB_HIT_SOUND, 0);
+                            fn_801E4D54(bogf);
+                            fn_80217A74(bogf + 0x448);
+                            f32 center[2];
+                            JGeometry::TVec2f offsetFromBomb;
+                            Actor_GetHitBoxCenter(bogf, center);
+                            offsetFromBomb.set(center[0] - *(f32*)(bomb + 0xc), center[1] - (*(f32*)(bomb + 0x10) - *(f32*)(bomb + 0x14)));
+                            fn_801D6D38(bogf + 0x52c, (f32*)&offsetFromBomb);
+                            bombHits += 1;
+                            if ((s32)bombHits >= (s32)*(u8*)(bogf + 0x5cc)) {
+                                fn_801D5D84(bogf, 6);
                             }
                         }
                     }
@@ -414,7 +398,7 @@ extern "C" u8 fn_801E4094(char* this_) {
             }
         }
     }
-    return ret;
+    return hitApplied;
 }
 #pragma opt_common_subs reset
 #pragma opt_propagation reset

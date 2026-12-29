@@ -1,6 +1,24 @@
 #ifndef GAME_TLWP_DRAW_PARAM_H
 #define GAME_TLWP_DRAW_PARAM_H
 #include "types.h"
+enum { TLWP_EMITTER_COUNT = 20 };
+
+struct TlwpState {
+    s32 state; // 0x230
+    s32 unk234[3];
+    s32 unk240[3];
+    s32 unk24c;
+    s32 mode;
+    s32 variant;
+    f32 unk258;
+    f32 unk25c;
+    u16 unk260;
+    u8 pad262[2];
+    f32 positions[4][3];
+    s32 unk294[3];
+    s32 emitters[TLWP_EMITTER_COUNT];
+};
+
 struct TlwpDrawKey {
     s32 a, b;
     TlwpDrawKey() { a = -1; b = -1; }

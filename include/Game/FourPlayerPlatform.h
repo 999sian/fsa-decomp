@@ -13,7 +13,12 @@ struct FourPlayerPlatform {
     f32 riseHeight;
     s32 holdTimer;
     s32 effectState;
-    s32 effectTimer;
+    s32 effectTimer; // Index into sPlatformPoseDurations during the pose sequence.
+    enum {
+        StartPose = 0x2E2,
+        PoseBase = 0xDB,
+        LastPoseIndex = 13
+    };
     u8 reachedTop;
 };
 

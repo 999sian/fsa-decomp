@@ -1,4 +1,5 @@
 #include "Game/PalMenuLayout.h"
+#include "Game/HudPanelOverlap.h"
 #include "types.h"
 #include <math.h>
 static inline void fn_8043E80C_pair(u8* self, u32 off, u32 c1, u32 c2) {
@@ -39,7 +40,7 @@ struct Fn8043D644_Obj {
 typedef void (Fn8043D644_Obj::*Fn8043D644_Fn)();
 
 extern "C" {
-const char* lbl_804B1810[4] = {
+const char* gMainRankTextureNames[4] = {
     "kk_mainRank_01.bti",
     "kk_mainRank_02.bti",
     "kk_mainRank_03.bti",
@@ -57,7 +58,8 @@ const char* lbl_804B1820[32] = {
     "w07_01.bti", "w07_02.bti", "w07_03.bti", "w07_04.bti",
     "w08_01.bti", "w08_02.bti", "w08_03.bti", "w08_04.bti",
 };
-Fn8043D644_Fn lbl_804B18D0[4] = {
+// Static initialization copies the four menu handlers here before registering the JAS pools.
+Fn8043D644_Fn gMenuStateHandlers8043D644[4] = {
     &Fn8043D644_Obj::fn_8043D034,
     &Fn8043D644_Obj::fn_8043CF40,
     &Fn8043D644_Obj::fn_8043CEA0,
@@ -69,11 +71,11 @@ const char* lbl_804B1900[8] = {
 };
 }
 extern "C" void* GetSharedArchiveResource(u32 type, const char* name);
-extern "C" void* fn_804032E8(u32 type, const char* name);
+extern "C" void* Archive10_GetResource(u32 type, const char* name);
 extern "C" void fn_803837A4(void* dst, u32 a, f32 b, f32 c, u32 d, u32 e);
 extern "C" void Camera_ProjectToScreen(void* a, void* b, u32 c, u32 d, void* out);
 extern "C" void PaneState_MoveFromCenter(void* p, f32 a, f32 b);
-extern void* lbl_8053AB10;
+extern void* gGraphicsMgr;
 extern void* sManager__8JUTVideo;
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 i);
 extern "C" char* getStringPtr__10J2DTextBoxCFv(void* self);
@@ -90,10 +92,10 @@ extern const f32 lbl_80543C8C;
 extern const f32 lbl_80543C90;
 extern const f32 lbl_80543CB8;
 extern const f32 lbl_80543CBC;
-extern u8 lbl_8050DB0C[];
+extern u8 gMenuSettings[];
 extern u8 lbl_80529DEC[];
-extern void* lbl_8053AED0;
-extern "C" void fn_8013B490(void* p);
+extern void* gHud;
+extern "C" void Graphics_SetOrthoPort(void* p);
 extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(void* screen, f32 x, f32 y, void* ctx);
 
 struct Fn8043EED8_Obj {
@@ -179,9 +181,9 @@ extern const f32 lbl_80543CE8;
 extern const f32 lbl_80543CEC;
 
 
-extern void* lbl_8053AED0;
+extern void* gHud;
 extern "C" void fn_8043DF8C(void* p, f32 x, f32 y);
-extern char* lbl_8053AAF8;
+extern char* gGameContext;
 extern s32 lbl_8053AEF0;
 extern u8 lbl_80529DEC[];
 extern u8 gSaveSlots[];
@@ -208,8 +210,8 @@ extern const f32 lbl_80543CD8;
 extern const f32 lbl_80543CDC;
 extern const f32 lbl_80543CE0;
 extern const f32 lbl_80543CE4;
-extern void* lbl_8053AB10;
-extern "C" void fn_8013B490(void* p);
+extern void* gGraphicsMgr;
+extern "C" void Graphics_SetOrthoPort(void* p);
 extern "C" void fn_8044A06C(void* p);
 extern "C" void fn_80445D24(void* p);
 extern "C" void fn_80448334(void* p);
@@ -221,7 +223,7 @@ extern "C" void fn_80446DB0(void* p);
 extern "C" void fn_804263A8(void* p);
 extern "C" void fn_80443688(s32 p);
 extern "C" void fn_8043A0E8(u8 param_1) {
-    if (((u8*)lbl_8053AAF8)[0x7f] != 0 && (*(u32*)(gSaveSlots + 0x28 + 0xc8 * *(s32*)(gSaveSlots + 0x10)) & 1) == 0 &&
+    if (((u8*)gGameContext)[0x7f] != 0 && (*(u32*)(gSaveSlots + 0x28 + 0xc8 * *(s32*)(gSaveSlots + 0x10)) & 1) == 0 &&
         *(s32*)(lbl_80529DEC + SHARED_STAGE) == 0 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 0) {
         if (param_1 == 0) {
             return;
@@ -230,11 +232,11 @@ extern "C" void fn_8043A0E8(u8 param_1) {
     if (*(s32*)(lbl_80529DEC + SHARED_STAGE) == 10 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2) {
         return;
     }
-    *((u8*)lbl_8053AED0 + 0xdd) = 0xf;
+    *((u8*)gHud + 0xdd) = 0xf;
 }
 
 extern "C" void fn_8043A170(u32 param_1, u8 param_2) {
-    if (((u8*)lbl_8053AAF8)[0x7f] != 0 && (*(u32*)(gSaveSlots + 0x28 + 0xc8 * *(s32*)(gSaveSlots + 0x10)) & 1) == 0 &&
+    if (((u8*)gGameContext)[0x7f] != 0 && (*(u32*)(gSaveSlots + 0x28 + 0xc8 * *(s32*)(gSaveSlots + 0x10)) & 1) == 0 &&
         *(s32*)(lbl_80529DEC + SHARED_STAGE) == 0 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 0) {
         if (param_2 == 0) {
             return;
@@ -243,7 +245,7 @@ extern "C" void fn_8043A170(u32 param_1, u8 param_2) {
     if (*(s32*)(lbl_80529DEC + SHARED_STAGE) == 10 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2) {
         return;
     }
-    *((u8*)lbl_8053AED0 + 0xdd) = *((u8*)lbl_8053AED0 + 0xdd) | (u8)(1 << param_1);
+    *((u8*)gHud + 0xdd) = *((u8*)gHud + 0xdd) | (u8)(1 << param_1);
 }
 
 extern "C" void fn_8043A208(u8* param_1, f32 param_2, f32 param_3, f32 param_4, f32 param_5) {
@@ -293,10 +295,10 @@ extern "C" void fn_8043A268(u8* param_1, s32 param_2, s32 param_3, s16 param_4, 
         (param_2 == 6 && param_3 == 2) || (param_2 == 7 && param_3 == 1)) {
         return;
     }
-    if (((u8*)lbl_8053AAF8)[0x7f] != 0 && param_2 < 8 && param_3 < 4) {
+    if (((u8*)gGameContext)[0x7f] != 0 && param_2 < 8 && param_3 < 4) {
         s32 idx = param_3 + param_2 * 4;
         if (idx != 0) {
-            uVar1 = fn_804032E8(0x54494D47, lbl_804B1820[idx]);
+            uVar1 = Archive10_GetResource(0x54494D47, lbl_804B1820[idx]);
         } else {
             uVar1 = GetSharedArchiveResource(0x54494D47, lbl_804B1820[idx]);
         }
@@ -337,12 +339,12 @@ extern "C" void fn_8043A450(void* param_1, s32 param_2, s32 param_3) {
         (param_2 == 6 && param_3 == 2) || (param_2 == 7 && param_3 == 1)) {
         return;
     }
-    if (((u8*)lbl_8053AAF8)[0x7f] == 0) return;
+    if (((u8*)gGameContext)[0x7f] == 0) return;
     if (param_2 >= 8) return;
     if (param_3 >= 4) return;
     s32 idx = param_3 + param_2 * 4;
     if (idx != 0) {
-        uVar1 = fn_804032E8(0x54494D47, lbl_804B1820[idx]);
+        uVar1 = Archive10_GetResource(0x54494D47, lbl_804B1820[idx]);
     } else {
         uVar1 = GetSharedArchiveResource(0x54494D47, lbl_804B1820[idx]);
     }
@@ -360,7 +362,7 @@ extern "C" void fn_8043A608(void* param_1) {
 }
 
 // Fade the two panes together and draw the overlay until its frame counter resets.
-extern "C" void fn_8043A638(u8* overlay) {
+extern "C" void Hud_DrawAreaTitle(u8* overlay) {
     struct PaneAlpha {
         virtual void v02();
         virtual void v03();
@@ -374,16 +376,16 @@ extern "C" void fn_8043A638(u8* overlay) {
     f32 offsetX = lbl_80543C88;
     f32 offsetY = offsetX;
     s16 delayFrames;
-    s16 fadeInFrames = *(s16*)(lbl_8050DB0C + 0x22a);
-    s16 holdFrames = *(s16*)(lbl_8050DB0C + 0x22c);
-    s16 fadeOutFrames = *(s16*)(lbl_8050DB0C + 0x22e);
+    s16 fadeInFrames = *(s16*)(gMenuSettings + 0x22a);
+    s16 holdFrames = *(s16*)(gMenuSettings + 0x22c);
+    s16 fadeOutFrames = *(s16*)(gMenuSettings + 0x22e);
     if (*(s16*)(overlay + 0x106) != 0) {
-        ((u8*)lbl_8053AED0)[0xdc] |= 0x1;
-        ((u8*)lbl_8053AED0)[0xdc] |= 0x2;
-        ((u8*)lbl_8053AED0)[0xdc] |= 0x4;
-        ((u8*)lbl_8053AED0)[0xdc] |= 0x8;
+        ((u8*)gHud)[0xdc] |= 0x1;
+        ((u8*)gHud)[0xdc] |= 0x2;
+        ((u8*)gHud)[0xdc] |= 0x4;
+        ((u8*)gHud)[0xdc] |= 0x8;
         if (overlay[0x10d] == 0) {
-            delayFrames = *(s16*)(lbl_8050DB0C + 0x2e6) + 0x50;
+            delayFrames = *(s16*)(gMenuSettings + 0x2e6) + 0x50;
             s16 frame = *(s16*)(overlay + 0x106);
             if (frame < delayFrames) {
                 ((PaneAlpha*)(*(J2DScreen**)(overlay + 8))->search(0x5064663031ULL))->setAlpha(0);
@@ -406,8 +408,8 @@ extern "C" void fn_8043A638(u8* overlay) {
             if (*(s32*)(lbl_80529DEC + SHARED_STAGE) == 8 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 3) {
                 offsetY = lbl_80543C90;
             }
-            offsetX += (f32)*(s16*)(lbl_8050DB0C + 0x2e2);
-            offsetY += (f32)*(s16*)(lbl_8050DB0C + 0x2e4);
+            offsetX += (f32)*(s16*)(gMenuSettings + 0x2e2);
+            offsetY += (f32)*(s16*)(gMenuSettings + 0x2e4);
             (*(J2DScreen**)(overlay + 8))->search(0x507730313031ULL)->move(*(f32*)(overlay + 0xec) + offsetX, *(f32*)(overlay + 0xf0) + offsetY);
         } else {
             s16 frame = *(s16*)(overlay + 0x106);
@@ -432,8 +434,8 @@ extern "C" void fn_8043A638(u8* overlay) {
             }
             (*(J2DScreen**)(overlay + 8))->search(0x507730313031ULL)->move(*(f32*)(overlay + 0xf4), *(f32*)(overlay + 0xf8));
         }
-        fn_8013B490(lbl_8053AB10);
-        draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(overlay + 8), lbl_80543C88, lbl_80543C88, *(void**)((u8*)lbl_8053AB10 + 0x10));
+        Graphics_SetOrthoPort(gGraphicsMgr);
+        draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(overlay + 8), lbl_80543C88, lbl_80543C88, *(void**)((u8*)gGraphicsMgr + 0x10));
     }
 }
 
@@ -457,7 +459,7 @@ extern "C" void fn_8043ABCC(u8* param_1, s32 param_2) {
     void* uVar1;
     s32 idx = param_2 & ~(param_2 >> 31);
     if (idx != 1) {
-        uVar1 = fn_804032E8(0x54494D47, lbl_804B1900[idx]);
+        uVar1 = Archive10_GetResource(0x54494D47, lbl_804B1900[idx]);
     } else {
         uVar1 = GetSharedArchiveResource(0x54494D47, lbl_804B1900[idx]);
     }
@@ -470,7 +472,7 @@ extern "C" void fn_8043ABCC(u8* param_1, s32 param_2) {
     param_1[0x10d] = 0;
 }
 
-extern "C" void fn_8043ACE4(u8* self){
+extern "C" void Hud_DrawRanks(u8* self){
 static JUtility::TColor colors[4] = {JUtility::TColor(242,73,18,255),JUtility::TColor(242,73,18,255),JUtility::TColor(242,73,18,255),JUtility::TColor(216,255,161,255)};
 s32 i;
 J2DPicture* picture;
@@ -478,7 +480,7 @@ f32 alpha;
 if(self[0x253]){
 for(i=0;i<self[0x253];i++){
 alpha=(f32)self[0x24e+i]/255.0f;
-fn_8013B490(lbl_8053AB10);
+Graphics_SetOrthoPort(gGraphicsMgr);
 switch(*(s32*)(self+i*4+0x1d0)){
 case 1:
 (*(J2DPicture**)(self+0x280))->setBlackWhite(JUtility::TColor(0,0,0,0),JUtility::TColor(0,0,0,255));
@@ -523,7 +525,7 @@ self[0x253]=0;
 }
 }
 
-extern "C" void fn_8043BB84(u8* self)
+extern "C" void Hud_DrawNumbers(u8* self)
 {
     static JUtility::TColor colors[6] = {
         JUtility::TColor(255,210,0,255), JUtility::TColor(180,255,0,255),
@@ -536,7 +538,7 @@ extern "C" void fn_8043BB84(u8* self)
     if(self[0x252]) {
         for(i=0;i<self[0x252];i++) {
             alpha=(f32)self[0x244+i]/255.0f;
-            fn_8013B490(lbl_8053AB10);
+            Graphics_SetOrthoPort(gGraphicsMgr);
             alpha=200.0f*alpha;
             for(j=0;j<5;j++) {
                 switch(self[0x1f4+i+j*10]) {
@@ -629,42 +631,43 @@ extern "C" void fn_8043BB84(u8* self)
 }
 
 #pragma opt_strength_reduction off
-extern "C" s32 fn_8043CB24(FsaMenuNumber* self, s32 value, u8 p3, u8 p4, u8 p5, u8 p6, f32 f1, f32 f2, f32 f3) {
-    u8 n = self->used;
-    if (n < 10) {
-        int count = p5;
-        self->x[n] = f1 - 0.5f * (19.0f * (f32)(count % 2) * f3) - 16.0f * (f32)(p5 / 2) * f3;
-        self->y[self->used] = f2 - 0.5f * (19.0f * f3);
-        self->scale[self->used] = f3;
-        self->type[self->used] = p3;
-        self->count[self->used] = p5;
-        self->digits[0][self->used] = 0xff;
-        self->digits[1][self->used] = 0xff;
-        self->digits[2][self->used] = 0xff;
-        self->digits[3][self->used] = 0xff;
-        self->digits[4][self->used] = 0xff;
-        int pow = 1;
-        u8 flag = 0;
-        if (p6) flag = 1;
-        for (int i=0; i<count; i++) pow *= 10;
-        if (value > pow-1) value=pow-1;
-        if (value<0) value=0;
-        pow /= 10;
-        u8* d=(u8*)self;
-        for (int i=count-1; i>0; i--) {
-            int digit=value/pow;
-            value-=digit*pow;
-            if (!flag && digit==0) d[self->used+0x1f4]=0xff;
+extern "C" s32 QueueMenuNumber(FsaMenuNumber* self, s32 value, u8 type, u8 level, u8 digitCount, u8 showLeadingZeros, f32 centerX, f32 centerY, f32 scale) {
+    // Clamp the value to the requested width and queue its digits centered on the given point.
+    u8 slot = self->used;
+    if (slot < MENU_NUMBER_CAPACITY) {
+        int count = digitCount;
+        self->x[slot] = centerX - 0.5f * (19.0f * (f32)(count % 2) * scale) - 16.0f * (f32)(digitCount / 2) * scale;
+        self->y[self->used] = centerY - 0.5f * (19.0f * scale);
+        self->scale[self->used] = scale;
+        self->type[self->used] = type;
+        self->count[self->used] = digitCount;
+        self->digits[0][self->used] = MENU_NUMBER_BLANK;
+        self->digits[1][self->used] = MENU_NUMBER_BLANK;
+        self->digits[2][self->used] = MENU_NUMBER_BLANK;
+        self->digits[3][self->used] = MENU_NUMBER_BLANK;
+        self->digits[4][self->used] = MENU_NUMBER_BLANK;
+        int divisor = 1;
+        u8 showDigit = 0;
+        if (showLeadingZeros) showDigit = 1;
+        for (int i = 0; i < count; i++) divisor *= 10;
+        if (value > divisor - 1) value = divisor - 1;
+        if (value < 0) value = 0;
+        divisor /= 10;
+        u8* row = (u8*)self;
+        for (int i = count - 1; i > 0; i--) {
+            int digit = value / divisor;
+            value -= digit * divisor;
+            if (!showDigit && digit == 0) row[self->used + 0x1f4] = MENU_NUMBER_BLANK;
             else {
-                if (!flag) flag=1;
-                d[self->used+0x1f4]=digit;
+                if (!showDigit) showDigit = 1;
+                row[self->used + 0x1f4] = digit;
             }
-            d+=10;
-            pow/=10;
+            row += MENU_NUMBER_CAPACITY;
+            divisor /= 10;
         }
-        self->digits[count-1][self->used]=value;
-        if (p4>5) p4=5;
-        self->level[self->used]=p4;
+        self->digits[count - 1][self->used] = value;
+        if (level > MENU_NUMBER_MAX_LEVEL) level = MENU_NUMBER_MAX_LEVEL;
+        self->level[self->used] = level;
         self->used++;
         return 1;
     }
@@ -689,7 +692,7 @@ void Fn8043D644_Obj::fn_8043CDA0() {
 		fn_80402940(*(void**)(self + 0x40 + i * 4), 0xb, x, y, 0);
 	}
 	if (done) {
-		u8* game = (u8*)lbl_8053AED0;
+		u8* game = (u8*)gHud;
 		game[0x10a] = 0;
 		*(u32*)(game + 0xfc) = 0;
 		*(u32*)(game + 0xe8) = 0;
@@ -701,7 +704,7 @@ void Fn8043D644_Obj::fn_8043CDA0() {
 void Fn8043D644_Obj::fn_8043CEA0() {
     u8* self = (u8*)this;
     *(s16*)(self + 0x104) = *(s16*)(self + 0x104) - 1;
-    if (*(s32*)(lbl_8053AAF8 + 0x4c) != 7) {
+    if (*(s32*)(gGameContext + 0x4c) != 7) {
         *(s16*)(self + 0x104) = 0;
     }
     if (*(s16*)(self + 0x104) > 0) {
@@ -760,7 +763,7 @@ extern "C" void fn_8043D034__14Fn8043D644_ObjFv(u8* self) {
 	s32 player;
 	int i;
 
-	if (((u8*)lbl_8053AED0)[0x10a] != 0) {
+	if (((u8*)gHud)[0x10a] != 0) {
 		*(s16*)(*(u8**)(self + 0x40) + 0x22) = 0;
 		*(s16*)(*(u8**)(self + 0x44) + 0x22) = 0;
 		*(s16*)(*(u8**)(self + 0x48) + 0x22) = 0;
@@ -773,7 +776,7 @@ extern "C" void fn_8043D034__14Fn8043D644_ObjFv(u8* self) {
 		*(s16*)(*(u8**)(self + 0x64) + 0x22) = 0;
 		*(s16*)(*(u8**)(self + 0x68) + 0x22) = 0;
 		*(s16*)(*(u8**)(self + 0x6c) + 0x22) = 0;
-		fn_803837A4(self + 0x78, *(u32*)(((u8*)lbl_8053AED0) + 0xe8), *(f32*)(*(u8**)(self + 0x70) + 0x18), lbl_80543CCC, *(u32*)(((u8*)lbl_8053AED0) + 0xfc), *(u32*)(((u8*)lbl_8053AED0) + 0x100));
+		fn_803837A4(self + 0x78, *(u32*)(((u8*)gHud) + 0xe8), *(f32*)(*(u8**)(self + 0x70) + 0x18), lbl_80543CCC, *(u32*)(((u8*)gHud) + 0xfc), *(u32*)(((u8*)gHud) + 0x100));
 		for (i = 0; i < 2; i++) {
 			strcpy(getStringPtr__10J2DTextBoxCFv(*(void**)((u8*)*(void**)(self + 0x70 + i * 4) + 4)), (char*)(self + 0x78));
 		}
@@ -781,15 +784,15 @@ extern "C" void fn_8043D034__14Fn8043D644_ObjFv(u8* self) {
 		worldOrigin.x = lbl_80543C88;
 		worldOrigin.y = lbl_80543C88;
 		worldOrigin.z = lbl_80543C88;
-		Camera_ProjectToScreen(*(void**)((u8*)lbl_8053AB10 + 0x24), &worldOrigin, 0, 0, &screenOrigin);
+		Camera_ProjectToScreen(*(void**)((u8*)gGraphicsMgr + 0x24), &worldOrigin, 0, 0, &screenOrigin);
 		worldUp.x = lbl_80543C88;
 		worldUp.y = lbl_80543CC0;
 		worldUp.z = lbl_80543C88;
-		Camera_ProjectToScreen(*(void**)((u8*)lbl_8053AB10 + 0x24), &worldUp, 0, 0, &screenUp);
+		Camera_ProjectToScreen(*(void**)((u8*)gGraphicsMgr + 0x24), &worldUp, 0, 0, &screenUp);
 		band = (screenUp.y - screenOrigin.y) + ((f32)(s32)*(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 6) - *(f32*)(*(u8**)(self + 0x64) + 0xc));
 		self[0x10c] = 0;
 		for (player = 0; player < 4; player++) {
-			Camera_ProjectToScreen(*(void**)((u8*)lbl_8053AB10 + 0x24), GetPlayerPosition(player), 0, 0, &screenPlayer);
+			Camera_ProjectToScreen(*(void**)((u8*)gGraphicsMgr + 0x24), GetPlayerPosition(player), 0, 0, &screenPlayer);
 			playerBand[player] = 0;
 			if (screenPlayer.x > lbl_80543C88 && screenPlayer.x < (f32)(s32)*(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 4)) {
 				if (screenPlayer.y > lbl_80543C88 && screenPlayer.y < (f32)(s32)*(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 6)) {
@@ -818,14 +821,14 @@ extern "C" void fn_8043D034__14Fn8043D644_ObjFv(u8* self) {
 }
 #pragma opt_lifetimes reset
 extern "C" void fn_8043D39C(u8* self) {
-    if (((u8*)lbl_8053AAF8)[0x7f] != 0) {
+    if (((u8*)gGameContext)[0x7f] != 0) {
         fn_8041F5FC(*(void**)(self + 0x290));
     } else {
         fn_80425F24(*(void**)(self + 0x294));
     }
-    if (((u8*)lbl_8053AAF8)[GAME_FLAG_FE] == 1) {
+    if (((u8*)gGameContext)[GAME_FLAG_FE] == 1) {
         if (*(s32*)(self + 0xe4) != 0) {
-            fn_8013B490(lbl_8053AB10);
+            Graphics_SetOrthoPort(gGraphicsMgr);
             *(s32*)(self + 0xe4) -= 1;
             s32 n = *(s32*)(self + 0xe0);
             u8 tens = n / 10;
@@ -862,17 +865,17 @@ extern "C" f32 Hud_GetBottomSlideOffset(u8* param_1) {
     return ret;
 }
 
-extern void* lbl_8053AB10;
-extern "C" void fn_8013B490(void* p);
+extern void* gGraphicsMgr;
+extern "C" void Graphics_SetOrthoPort(void* p);
 extern "C" void fn_8043D5F0(u8* param_1) {
-    fn_8013B490(lbl_8053AB10);
+    Graphics_SetOrthoPort(gGraphicsMgr);
     *(u8*)(*(u8**)(param_1 + 4) + 0x100) = 1;
-    (*(J2DScreen**)(param_1 + 4))->draw(lbl_80543C88, lbl_80543C88, *(J2DGrafContext**)((u8*)lbl_8053AB10 + 0x10));
+    (*(J2DScreen**)(param_1 + 4))->draw(lbl_80543C88, lbl_80543C88, *(J2DGrafContext**)((u8*)gGraphicsMgr + 0x10));
 }
 
 extern "C" void fn_8043D644(Fn8043D644_Obj* self) {
     u8 idx = *(u8*)((u8*)self + 0x10b);
-    (self->*lbl_804B18D0[idx])();
+    (self->*gMenuStateHandlers8043D644[idx])();
 }
 
 extern "C" void* GetAreaManager(void);
@@ -883,7 +886,7 @@ extern void* gSoundMgr;
 static inline bool tu8043_isFlagSet(u8 flags, u8 bit) {
     return flags & bit;
 }
-extern "C" s32 fn_8043D67C(u8* param_1, u32 param_2, u32 param_3, u32 param_4) {
+extern "C" s32 Hud_ShowMessage(u8* param_1, u32 param_2, u32 param_3, u32 param_4) {
     char name[8];
     if (param_1[0x10a] != 0) {
         return 0;
@@ -932,7 +935,7 @@ extern "C" s32 fn_8043D67C(u8* param_1, u32 param_2, u32 param_3, u32 param_4) {
 }
 
 extern "C" void fn_8043D834(u8* self) {
-    if (((u8*)lbl_8053AAF8)[0x7f] != 0) {
+    if (((u8*)gGameContext)[0x7f] != 0) {
         fn_8041E58C(*(void**)(self + 0x290));
     } else {
         fn_80425128(*(void**)(self + 0x294));
@@ -940,7 +943,7 @@ extern "C" void fn_8043D834(u8* self) {
 }
 
 extern "C" void fn_8043D874(u8* param_1, s32 i, s32 val, u8 flag) {
-    u8* game = (u8*)lbl_8053AAF8;
+    u8* game = (u8*)gGameContext;
     if (game[0x7f] != 0) {
         fn_8041E708(*(void**)(param_1 + 0x290), i, val, flag);
     } else {
@@ -948,13 +951,13 @@ extern "C" void fn_8043D874(u8* param_1, s32 i, s32 val, u8 flag) {
     }
 }
 
-extern "C" s32 fn_8022EA0C(s32 i);
+extern "C" s32 ResolveLinkedPlayerIndex(s32 i);
 extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 i);
 extern "C" s32 fn_80237810(s32 i);
 extern "C" s32 fn_802373EC(s32 i);
 extern "C" u8 Player_IsEnabled(s32 i);
-extern "C" void fn_804408F0(const JGeometry::TVec3<f32>* v);
+extern "C" void Hud_MarkOverlapAtWorldPos(const JGeometry::TVec3<f32>* v);
 extern "C" u8 fn_8037E4BC(void);
 extern "C" void fn_804257E4(void* p);
 extern "C" void fn_8041EDB0(void* p);
@@ -969,55 +972,58 @@ extern "C" void PrologueText_Update(void* p);
 extern "C" void fn_80443638(void* p);
 extern "C" void reset__7RupyNumFv(void* p);
 #pragma opt_common_subs off
-extern "C" void fn_8043D8B4(u8* self) {
-    if (((u8*)lbl_8053AAF8)[0x7e] == 0) {
-        for (int i = 0; i < 4; i++) {
-            if (((u8*)lbl_8053AAF8)[0x82] & (u8)(1 << i)) {
-                s32 k = fn_8022EA0C(i);
-                if (GetPlayerRoom(k) < 8) {
-                    JGeometry::TVec3<f32> tmp = *GetPlayerPosition(k);
-                    fn_804408F0(&tmp);
+/* Per-frame HUD update: marks the panels each on-screen (TV) player stands behind, stores every
+ * active player's two per-player HUD values in the shared state, then updates the HUD widgets of
+ * the current mode (0x7F set: the full widget set, else the alternate HUD at +0x294). */
+extern "C" void Hud_Update(u8* hud) {
+    if (((u8*)gGameContext)[0x7e] == 0) {
+        for (int player = 0; player < 4; player++) {
+            if (((u8*)gGameContext)[0x82] & (u8)(1 << player)) {
+                s32 leader = ResolveLinkedPlayerIndex(player);
+                if (GetPlayerRoom(leader) < 8) {
+                    JGeometry::TVec3<f32> pos = *GetPlayerPosition(leader);
+                    Hud_MarkOverlapAtWorldPos(&pos);
                 }
-                ((s32*)lbl_80529DEC)[SHARED_STATE_OFFSET(0xc8) / 4 + i] = fn_80237810(i);
-                ((s32*)lbl_80529DEC)[SHARED_STATE_OFFSET(0xf8) / 4 + i] = fn_802373EC(i);
+                ((s32*)lbl_80529DEC)[SHARED_STATE_OFFSET(0xc8) / 4 + player] = fn_80237810(player);
+                ((s32*)lbl_80529DEC)[SHARED_STATE_OFFSET(0xf8) / 4 + player] = fn_802373EC(player);
             }
         }
     } else {
-        for (int i = 0; i < 4; i++) {
-            if (Player_IsEnabled(i) && GetPlayerRoom(i) < 8) {
-                JGeometry::TVec3<f32> tmp = *GetPlayerPosition(i);
-                fn_804408F0(&tmp);
+        for (int player = 0; player < 4; player++) {
+            if (Player_IsEnabled(player) && GetPlayerRoom(player) < 8) {
+                JGeometry::TVec3<f32> pos = *GetPlayerPosition(player);
+                Hud_MarkOverlapAtWorldPos(&pos);
             }
-            if (((u8*)lbl_8053AAF8)[0x82] & (u8)(1 << i)) {
-                ((s32*)lbl_80529DEC)[SHARED_STATE_OFFSET(0xc8) / 4 + i] = fn_80237810(i);
-                ((s32*)lbl_80529DEC)[SHARED_STATE_OFFSET(0xf8) / 4 + i] = fn_802373EC(i);
+            if (((u8*)gGameContext)[0x82] & (u8)(1 << player)) {
+                ((s32*)lbl_80529DEC)[SHARED_STATE_OFFSET(0xc8) / 4 + player] = fn_80237810(player);
+                ((s32*)lbl_80529DEC)[SHARED_STATE_OFFSET(0xf8) / 4 + player] = fn_802373EC(player);
             }
         }
     }
-    if (((u8*)lbl_8053AAF8)[0x7e] != 0 && fn_8037E4BC()) {
-        ((u8*)lbl_8053AED0)[0xdc] |= 4;
-        ((u8*)lbl_8053AED0)[0xdc] |= 8;
+    if (((u8*)gGameContext)[0x7e] != 0 && fn_8037E4BC()) {
+        ((HudPanelOverlap*)gHud)->mOverlapMask |= HudPanelOverlap::BOTTOM_LEFT;
+        ((HudPanelOverlap*)gHud)->mOverlapMask |= HudPanelOverlap::BOTTOM_RIGHT;
     }
-    if (((u8*)lbl_8053AAF8)[0x7f] != 0) {
-        fn_8041EDB0(*(void**)(self + 0x290));
-        if (*(void**)(self + 0x2b0) != 0) fn_8044998C(*(void**)(self + 0x2b0));
-        if (*(void**)(self + 0x29c) != 0) fn_804455E0(*(void**)(self + 0x29c));
-        if (*(void**)(self + 0x2a8) != 0) CounterHud_Update(*(void**)(self + 0x2a8));
-        if (*(void**)(self + 0x2b4) != 0) fn_8044A828(*(void**)(self + 0x2b4));
-        if (*(void**)(self + 0x2ac) != 0) fn_80448940(*(void**)(self + 0x2ac));
-        if (*(void**)(self + 0x2a4) != 0) CounterHud2_Update(*(void**)(self + 0x2a4));
-        if (*(void**)(self + 0x2a0) != 0) fn_804465B8(*(void**)(self + 0x2a0));
-        if (*(void**)(self + 0x2b8) != 0) PrologueText_Update(*(void**)(self + 0x2b8));
+    if (((u8*)gGameContext)[0x7f] != 0) {
+        fn_8041EDB0(*(void**)(hud + 0x290));
+        if (*(void**)(hud + 0x2b0) != 0) fn_8044998C(*(void**)(hud + 0x2b0));
+        if (*(void**)(hud + 0x29c) != 0) fn_804455E0(*(void**)(hud + 0x29c));
+        if (*(void**)(hud + 0x2a8) != 0) CounterHud_Update(*(void**)(hud + 0x2a8));
+        if (*(void**)(hud + 0x2b4) != 0) fn_8044A828(*(void**)(hud + 0x2b4));
+        if (*(void**)(hud + 0x2ac) != 0) fn_80448940(*(void**)(hud + 0x2ac));
+        if (*(void**)(hud + 0x2a4) != 0) CounterHud2_Update(*(void**)(hud + 0x2a4));
+        if (*(void**)(hud + 0x2a0) != 0) fn_804465B8(*(void**)(hud + 0x2a0));
+        if (*(void**)(hud + 0x2b8) != 0) PrologueText_Update(*(void**)(hud + 0x2b8));
     } else {
-        fn_804257E4(*(void**)(self + 0x294));
+        fn_804257E4(*(void**)(hud + 0x294));
     }
-    if (*(void**)(self + 0x2bc) != 0) reset__7RupyNumFv(*(void**)(self + 0x2bc));
-    self[0x255] = 0;
-    if (*(void**)(self + 0x298) != 0) fn_80443638((void*)lbl_8053AEF0);
-    if (((u8*)lbl_8053AAF8)[0x85] != 0) {
-        self[0x257] = 1;
+    if (*(void**)(hud + 0x2bc) != 0) reset__7RupyNumFv(*(void**)(hud + 0x2bc));
+    hud[0x255] = 0;
+    if (*(void**)(hud + 0x298) != 0) fn_80443638((void*)lbl_8053AEF0);
+    if (((u8*)gGameContext)[0x85] != 0) {
+        hud[0x257] = 1;
     } else {
-        self[0x257] = 0;
+        hud[0x257] = 0;
     }
 }
 #pragma opt_common_subs reset
@@ -1080,7 +1086,7 @@ extern "C" void fn_8043DB58(u8* param_1) {
 		virtual void v54();
 		virtual void v55(s32 a, f32 b, s32 c, f32 d, s32 e);
 	};
-	fn_8013B490(lbl_8053AB10);
+	Graphics_SetOrthoPort(gGraphicsMgr);
 	if (param_1[0x256] != 0xff) {
 		switch (param_1[0x256]) {
 		case 0:
@@ -1102,145 +1108,86 @@ extern "C" void fn_8043DB58(u8* param_1) {
 	}
 }
 
-extern u8 lbl_8050DB0C[];
-extern "C" void fn_8041F720(void* p);
+extern u8 gMenuSettings[];
+extern "C" void PlayerHud_Draw(void* p);
 extern "C" void fn_8044A024(void* p);
 extern "C" void fn_80445CDC(void* p);
-extern "C" void fn_804482EC(void* p);
+extern "C" void CounterHud_Draw(void* p);
 extern "C" void fn_8044AF90(void* p);
 extern "C" void fn_80449070(void* p);
 extern "C" void fn_80447958(void* p);
 extern "C" void fn_80446D68(void* p);
 extern "C" void PrologueText_Draw(void* p);
 extern "C" void fn_80425F6C(void* p);
-extern "C" void fn_8043BB84(u8* p);
-extern "C" void fn_8043ACE4(u8* p);
-extern "C" void fn_8043A638(u8* p);
+extern "C" void Hud_DrawNumbers(u8* p);
+extern "C" void Hud_DrawRanks(u8* p);
+extern "C" void Hud_DrawAreaTitle(u8* p);
 extern "C" void fn_804435E4(void* p);
 extern "C" void draw__7RupyNumFv(void* p);
 extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(void* screen, f32 x, f32 y, void* ctx);
 extern const f64 lbl_80543C98;
 #pragma inline_depth(0)
-extern "C" void fn_8043DC98(u8* param_1) {
-    struct VObj {
-        virtual void v00();
-        virtual void v01();
-        virtual void v02();
-        virtual void v03();
-        virtual void v04();
-        virtual void v05();
-        virtual void v06();
-        virtual void v07();
-        virtual void v08();
-        virtual void v09();
-        virtual void v10();
-        virtual void v11();
-        virtual void v12();
-        virtual void v13();
-        virtual void v14();
-        virtual void v15();
-        virtual void v16();
-        virtual void v17();
-        virtual void v18();
-        virtual void v19();
-        virtual void v20();
-        virtual void v21();
-        virtual void v22();
-        virtual void v23();
-        virtual void v24();
-        virtual void v25();
-        virtual void v26();
-        virtual void v27();
-        virtual void v28();
-        virtual void v29();
-        virtual void v30();
-        virtual void v31();
-        virtual void v32();
-        virtual void v33();
-        virtual void v34();
-        virtual void v35();
-        virtual void v36();
-        virtual void v37();
-        virtual void v38();
-        virtual void v39();
-        virtual void v40();
-        virtual void v41();
-        virtual void v42();
-        virtual void v43();
-        virtual void v44();
-        virtual void v45();
-        virtual void v46();
-        virtual void v47();
-        virtual void v48();
-        virtual void v49();
-        virtual void v50();
-        virtual void v51();
-        virtual void v52();
-        virtual void v53();
-        virtual void v54();
-        virtual void v55();
-        virtual void v56();
-        virtual void v57(s32, f32, s32, f32, s32, f32, f32);
-    };
-    typedef void* (*VFn15)(void*, u32, u32, u32);
-    typedef void (*VFn4)(void*, f32, f32);
-    u8* game = (u8*)lbl_8053AAF8;
+// Draw the active HUD panels, clear overlap flags and composite the queued overlays.
+extern "C" void Hud_Draw(u8* hud) {
+    u8* game = (u8*)gGameContext;
     if (game[0x7f] != 0) {
-        fn_8041F720(*(void**)(param_1 + 0x290));
-        if (*(void**)(param_1 + 0x2b0) != NULL) {
-            fn_8044A024(*(void**)(param_1 + 0x2b0));
+        PlayerHud_Draw(*(void**)(hud + 0x290));
+        if (*(void**)(hud + 0x2b0) != NULL) {
+            fn_8044A024(*(void**)(hud + 0x2b0));
         }
-        if (*(void**)(param_1 + 0x29c) != NULL) {
-            fn_80445CDC(*(void**)(param_1 + 0x29c));
+        if (*(void**)(hud + 0x29c) != NULL) {
+            fn_80445CDC(*(void**)(hud + 0x29c));
         }
-        if (*(void**)(param_1 + 0x2a8) != NULL) {
-            fn_804482EC(*(void**)(param_1 + 0x2a8));
+        if (*(void**)(hud + 0x2a8) != NULL) {
+            CounterHud_Draw(*(void**)(hud + 0x2a8));
         }
-        if (*(void**)(param_1 + 0x2b4) != NULL) {
-            fn_8044AF90(*(void**)(param_1 + 0x2b4));
+        if (*(void**)(hud + 0x2b4) != NULL) {
+            fn_8044AF90(*(void**)(hud + 0x2b4));
         }
-        if (*(void**)(param_1 + 0x2ac) != NULL) {
-            fn_80449070(*(void**)(param_1 + 0x2ac));
+        if (*(void**)(hud + 0x2ac) != NULL) {
+            fn_80449070(*(void**)(hud + 0x2ac));
         }
-        if (*(void**)(param_1 + 0x2a4) != NULL) {
-            fn_80447958(*(void**)(param_1 + 0x2a4));
+        if (*(void**)(hud + 0x2a4) != NULL) {
+            fn_80447958(*(void**)(hud + 0x2a4));
         }
-        if (*(void**)(param_1 + 0x2a0) != NULL) {
-            fn_80446D68(*(void**)(param_1 + 0x2a0));
+        if (*(void**)(hud + 0x2a0) != NULL) {
+            fn_80446D68(*(void**)(hud + 0x2a0));
         }
-        if (*(void**)(param_1 + 0x2b8) != NULL) {
-            PrologueText_Draw(*(void**)(param_1 + 0x2b8));
+        if (*(void**)(hud + 0x2b8) != NULL) {
+            PrologueText_Draw(*(void**)(hud + 0x2b8));
         }
     } else {
-        fn_80425F6C(*(void**)(param_1 + 0x294));
+        fn_80425F6C(*(void**)(hud + 0x294));
     }
-    if (*(void**)(param_1 + 0x2bc) != NULL) {
-        draw__7RupyNumFv(*(void**)(param_1 + 0x2bc));
+    if (*(void**)(hud + 0x2bc) != NULL) {
+        draw__7RupyNumFv(*(void**)(hud + 0x2bc));
     }
-    ((u8*)lbl_8053AED0)[0xdc] &= ~0x01;
-    ((u8*)lbl_8053AED0)[0xdc] &= ~0x02;
-    ((u8*)lbl_8053AED0)[0xdc] &= ~0x04;
-    ((u8*)lbl_8053AED0)[0xdc] &= ~0x08;
-    ((u8*)lbl_8053AED0)[0xdc] &= ~0x01;
-    ((u8*)lbl_8053AED0)[0xdc] &= ~0x02;
-    ((u8*)lbl_8053AED0)[0xdc] &= ~0x04;
-    ((u8*)lbl_8053AED0)[0xdc] &= ~0x08;
-    fn_8013B490(lbl_8053AB10);
-    fn_8043BB84(param_1);
-    fn_8043ACE4(param_1);
-    fn_8043A638(param_1);
-    if (*(void**)(param_1 + 0x10) != NULL && *(u8*)(param_1 + 0x254) != 0) {
-        ((VObj*)*(void**)(param_1 + 0x10))->v57(0, *(f32*)(param_1 + 0x1c0), 0, *(f32*)(param_1 + 0x1c4), 0, *(f32*)(param_1 + 0x1c8), *(f32*)(param_1 + 0x1cc));
-        *(u8*)(param_1 + 0x254) = 0;
+    ((HudPanelOverlap*)gHud)->mOverlapMask &= ~HudPanelOverlap::TOP_LEFT;
+    ((HudPanelOverlap*)gHud)->mOverlapMask &= ~HudPanelOverlap::TOP_RIGHT;
+    ((HudPanelOverlap*)gHud)->mOverlapMask &= ~HudPanelOverlap::BOTTOM_LEFT;
+    ((HudPanelOverlap*)gHud)->mOverlapMask &= ~HudPanelOverlap::BOTTOM_RIGHT;
+    ((HudPanelOverlap*)gHud)->mOverlapMask &= ~HudPanelOverlap::TOP_LEFT;
+    ((HudPanelOverlap*)gHud)->mOverlapMask &= ~HudPanelOverlap::TOP_RIGHT;
+    ((HudPanelOverlap*)gHud)->mOverlapMask &= ~HudPanelOverlap::BOTTOM_LEFT;
+    ((HudPanelOverlap*)gHud)->mOverlapMask &= ~HudPanelOverlap::BOTTOM_RIGHT;
+    Graphics_SetOrthoPort(gGraphicsMgr);
+    Hud_DrawNumbers(hud);
+    Hud_DrawRanks(hud);
+    Hud_DrawAreaTitle(hud);
+    if (*(void**)(hud + 0x10) != NULL && *(u8*)(hud + 0x254) != 0) {
+        J2DPicture* picture = *(J2DPicture**)(hud + 0x10);
+        picture->draw(*(f32*)(hud + 0x1c0), *(f32*)(hud + 0x1c4),
+                      *(f32*)(hud + 0x1c8), *(f32*)(hud + 0x1cc), false, false, false);
+        *(u8*)(hud + 0x254) = 0;
     }
-    if (*(u32*)(param_1 + 0x298) != 0) {
+    if (*(u32*)(hud + 0x298) != 0) {
         fn_804435E4((void*)lbl_8053AEF0);
     }
-    if (*(u8*)(param_1 + 0x257) != 0) {
-        fn_8013B490(lbl_8053AB10);
-        J2DPane* pane = (*(J2DScreen**)(param_1 + 0xc))->search(0x004E646174613035ULL);
-        pane->move(*(f32*)(param_1 + 0x110) + (f32)*(s16*)(lbl_8050DB0C + 0x2a2), *(f32*)(param_1 + 0x114) + (f32)*(s16*)(lbl_8050DB0C + 0x2a4));
-        draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(param_1 + 0xc), lbl_80543C88, lbl_80543C88, *(void**)((u8*)lbl_8053AB10 + 0x10));
+    if (*(u8*)(hud + 0x257) != 0) {
+        Graphics_SetOrthoPort(gGraphicsMgr);
+        J2DPane* pane = (*(J2DScreen**)(hud + 0xc))->search(0x004E646174613035ULL);
+        pane->move(*(f32*)(hud + 0x110) + (f32)*(s16*)(gMenuSettings + 0x2a2), *(f32*)(hud + 0x114) + (f32)*(s16*)(gMenuSettings + 0x2a4));
+        draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(hud + 0xc), lbl_80543C88, lbl_80543C88, *(void**)((u8*)gGraphicsMgr + 0x10));
     }
 }
 #pragma inline_depth(8)
@@ -1281,21 +1228,21 @@ extern "C" void fn_8043DF8C(void* hud, f32 screenX, f32 screenY) {
     JGeometry::TVec3<f32> screenOrigin;
     JGeometry::TVec3<f32> screenOffset;
     JGeometry::TVec3<f32> worldOrigin(0.0f, 0.0f, 0.0f);
-    Camera_ProjectToScreen(*(void**)((u8*)lbl_8053AB10 + 0x24), &worldOrigin, 0, 0, &screenOrigin);
+    Camera_ProjectToScreen(*(void**)((u8*)gGraphicsMgr + 0x24), &worldOrigin, 0, 0, &screenOrigin);
     JGeometry::TVec3<f32> worldOffset(lbl_80543CC0, 0.0f, 0.0f);
-    Camera_ProjectToScreen(*(void**)((u8*)lbl_8053AB10 + 0x24), &worldOffset, 0, 0, &screenOffset);
+    Camera_ProjectToScreen(*(void**)((u8*)gGraphicsMgr + 0x24), &worldOffset, 0, 0, &screenOffset);
     f32 screenRadius = screenOffset.x - screenOrigin.x;
-    if (!fn_8043DF8C_hit(93.0f, 61.5f + Hud_GetTopSlideOffset((u8*)lbl_8053AED0), screenX, screenY, screenRadius)) {
-        ((HudPanelOverlap*)lbl_8053AED0)->mOverlapMask |= HudPanelOverlap::TOP_LEFT;
+    if (!fn_8043DF8C_hit(93.0f, 61.5f + Hud_GetTopSlideOffset((u8*)gHud), screenX, screenY, screenRadius)) {
+        ((HudPanelOverlap*)gHud)->mOverlapMask |= HudPanelOverlap::TOP_LEFT;
     }
-    if (!fn_8043DF8C_hit(514.0f, 61.5f + Hud_GetTopSlideOffset((u8*)lbl_8053AED0), screenX, screenY, screenRadius)) {
-        ((HudPanelOverlap*)lbl_8053AED0)->mOverlapMask |= HudPanelOverlap::TOP_RIGHT;
+    if (!fn_8043DF8C_hit(514.0f, 61.5f + Hud_GetTopSlideOffset((u8*)gHud), screenX, screenY, screenRadius)) {
+        ((HudPanelOverlap*)gHud)->mOverlapMask |= HudPanelOverlap::TOP_RIGHT;
     }
-    if (!fn_8043DF8C_hit(93.0f, 407.5f + Hud_GetBottomSlideOffset((u8*)lbl_8053AED0), screenX, screenY, screenRadius)) {
-        ((HudPanelOverlap*)lbl_8053AED0)->mOverlapMask |= HudPanelOverlap::BOTTOM_LEFT;
+    if (!fn_8043DF8C_hit(93.0f, 407.5f + Hud_GetBottomSlideOffset((u8*)gHud), screenX, screenY, screenRadius)) {
+        ((HudPanelOverlap*)gHud)->mOverlapMask |= HudPanelOverlap::BOTTOM_LEFT;
     }
-    if (!fn_8043DF8C_hit(514.0f, 407.5f + Hud_GetBottomSlideOffset((u8*)lbl_8053AED0), screenX, screenY, screenRadius)) {
-        ((HudPanelOverlap*)lbl_8053AED0)->mOverlapMask |= HudPanelOverlap::BOTTOM_RIGHT;
+    if (!fn_8043DF8C_hit(514.0f, 407.5f + Hud_GetBottomSlideOffset((u8*)gHud), screenX, screenY, screenRadius)) {
+        ((HudPanelOverlap*)gHud)->mOverlapMask |= HudPanelOverlap::BOTTOM_RIGHT;
     }
 }
 
@@ -1303,24 +1250,24 @@ extern "C" void fn_8043DF8C(void* hud, f32 screenX, f32 screenY) {
 extern "C" void fn_8043E398(void* hud, void* worldMin, void* worldMax)
 {
     Vec screenMin, screenMax;
-    Camera_ProjectToScreen(*(void**)((u8*)lbl_8053AB10 + 0x24), worldMin, 0, 0, &screenMin);
-    Camera_ProjectToScreen(*(void**)((u8*)lbl_8053AB10 + 0x24), worldMax, 0, 0, &screenMax);
+    Camera_ProjectToScreen(*(void**)((u8*)gGraphicsMgr + 0x24), worldMin, 0, 0, &screenMin);
+    Camera_ProjectToScreen(*(void**)((u8*)gGraphicsMgr + 0x24), worldMax, 0, 0, &screenMax);
     f64 height = __fabs(screenMax.y - screenMin.y);
     f64 width = __fabs(screenMax.x - screenMin.x);
     f32 radius = (f32)width >= (f32)height ? (f32)width : (f32)height;
     f32 centerX = (screenMin.x + screenMax.x) / 2.0f;
     f32 centerY = (screenMin.y + screenMax.y) / 2.0f;
-    if (!fn_8043DF8C_hit(93.0f, 61.5f + Hud_GetTopSlideOffset((u8*)lbl_8053AED0), centerX, centerY, radius)) {
-        *((u8*)lbl_8053AED0 + 0xdc) |= 1;
+    if (!fn_8043DF8C_hit(93.0f, 61.5f + Hud_GetTopSlideOffset((u8*)gHud), centerX, centerY, radius)) {
+        *((u8*)gHud + 0xdc) |= 1;
     }
-    if (!fn_8043DF8C_hit(514.0f, 61.5f + Hud_GetTopSlideOffset((u8*)lbl_8053AED0), centerX, centerY, radius)) {
-        *((u8*)lbl_8053AED0 + 0xdc) |= 2;
+    if (!fn_8043DF8C_hit(514.0f, 61.5f + Hud_GetTopSlideOffset((u8*)gHud), centerX, centerY, radius)) {
+        *((u8*)gHud + 0xdc) |= 2;
     }
-    if (!fn_8043DF8C_hit(93.0f, 407.5f + Hud_GetBottomSlideOffset((u8*)lbl_8053AED0), centerX, centerY, radius)) {
-        *((u8*)lbl_8053AED0 + 0xdc) |= 4;
+    if (!fn_8043DF8C_hit(93.0f, 407.5f + Hud_GetBottomSlideOffset((u8*)gHud), centerX, centerY, radius)) {
+        *((u8*)gHud + 0xdc) |= 4;
     }
-    if (!fn_8043DF8C_hit(514.0f, 407.5f + Hud_GetBottomSlideOffset((u8*)lbl_8053AED0), centerX, centerY, radius)) {
-        *((u8*)lbl_8053AED0 + 0xdc) |= 8;
+    if (!fn_8043DF8C_hit(514.0f, 407.5f + Hud_GetBottomSlideOffset((u8*)gHud), centerX, centerY, radius)) {
+        *((u8*)gHud + 0xdc) |= 8;
     }
 }
 
@@ -1328,7 +1275,7 @@ extern "C" void* fn_80440928(f32 a, f32 b);
 #pragma dont_inline on
 extern "C" void fn_8043E7CC(void* a, void* b) {
     f32 pos[6];
-    Camera_ProjectToScreen(*(void**)((u8*)lbl_8053AB10 + 0x24), b, 0, 0, pos);
+    Camera_ProjectToScreen(*(void**)((u8*)gGraphicsMgr + 0x24), b, 0, 0, pos);
     fn_80440928(pos[0], pos[1]);
 }
 #pragma dont_inline reset
@@ -1426,7 +1373,7 @@ extern "C" void fn_8043EDF8(u8* param_1) {
     param_1[0xdd] = 0;
     param_1[0xdc] = 0;
     param_1[0x255] = 0;
-    if (((u8*)lbl_8053AAF8)[0x7f] != 0) {
+    if (((u8*)gGameContext)[0x7f] != 0) {
         fn_8041FC2C(*(void**)(param_1 + 0x290));
         if (*(u32*)(param_1 + 0x2b0) != 0) {
             fn_8044A06C(*(void**)(param_1 + 0x2b0));
@@ -1584,7 +1531,7 @@ extern "C" void* fn_8043EED8(u8* hud, s16 deleteFlag) {
         if (component) { if (component) component->v02(1);
             *(void**)(hud + 0x10) = 0;
         }
-        lbl_8053AED0 = 0;
+        gHud = 0;
         if (deleteFlag > 0) {
             delete hud;
         }
@@ -1610,8 +1557,8 @@ extern "C" void setPriority__9J2DScreenFPCcUlP10JKRArchive(void* self, const cha
 extern "C" void PaneState_Init(void* a, void* b);
 extern "C" u8 lbl_80529DEC[];
 extern "C" u8 lbl_8048F710[];
-extern "C" void* lbl_8053AED0;
-extern "C" char* lbl_8053AAF8;
+extern "C" void* gHud;
+extern "C" char* gGameContext;
 extern u8* gMsgMgr;
 extern u8 lbl_804AF86C[];
 extern const f32 lbl_80543D28;
@@ -1644,7 +1591,7 @@ extern "C" void* fn_8043F504(u8* self) {
     u8* slot;
     const ResTIMG* image;
     *(u8**)self = lbl_804B1920;
-    lbl_8053AED0 = self;
+    gHud = self;
     lbl_80529DEC[SHARED_FLAG_OFFSET(0x24a)] = 0;
     self[0xdd] = 0;
     self[0xdc] = 0;
@@ -1664,7 +1611,7 @@ extern "C" void* fn_8043F504(u8* self) {
     *(u32*)(self + 0x2b4) = 0;
     *(u32*)(self + 0x2b8) = 0;
     *(u32*)(self + 0x2bc) = 0;
-    if (((u8*)lbl_8053AAF8)[0x7f] != 0) {
+    if (((u8*)gGameContext)[0x7f] != 0) {
         *(void**)(self + 0x290) = new MenuPart<0x29c, fn_80420574>();
         if (*(s32*)(lbl_80529DEC + SHARED_STAGE) == 9 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 3) {
             *(void**)(self + 0x298) = new MenuPart<0x18, fn_80443760>();
@@ -1760,13 +1707,13 @@ extern "C" void* fn_8043F504(u8* self) {
     *(J2DPicture**)(self + 0x278) = new J2DPicture(image);
     image = (const ResTIMG*)GetSharedArchiveResource('TIMG', (names + 0x320));
     *(J2DPicture**)(self + 0x27c) = new J2DPicture(image);
-    image = (const ResTIMG*)GetSharedArchiveResource('TIMG', ((const char**)lbl_804B1810)[0]);
+    image = (const ResTIMG*)GetSharedArchiveResource('TIMG', ((const char**)gMainRankTextureNames)[0]);
     *(J2DPicture**)(self + 0x280) = new J2DPicture(image);
-    image = (const ResTIMG*)GetSharedArchiveResource('TIMG', ((const char**)lbl_804B1810)[1]);
+    image = (const ResTIMG*)GetSharedArchiveResource('TIMG', ((const char**)gMainRankTextureNames)[1]);
     *(J2DPicture**)(self + 0x284) = new J2DPicture(image);
-    image = (const ResTIMG*)GetSharedArchiveResource('TIMG', ((const char**)lbl_804B1810)[2]);
+    image = (const ResTIMG*)GetSharedArchiveResource('TIMG', ((const char**)gMainRankTextureNames)[2]);
     *(J2DPicture**)(self + 0x288) = new J2DPicture(image);
-    image = (const ResTIMG*)GetSharedArchiveResource('TIMG', ((const char**)lbl_804B1810)[3]);
+    image = (const ResTIMG*)GetSharedArchiveResource('TIMG', ((const char**)gMainRankTextureNames)[3]);
     *(J2DPicture**)(self + 0x28c) = new J2DPicture(image);
     image = (const ResTIMG*)GetSharedArchiveResource('TIMG', (names + 0x334));
     *(J2DPicture**)(self + 0x14) = new J2DPicture(image);
@@ -1814,8 +1761,8 @@ extern "C" void* fn_8043F504(u8* self) {
     *(f32*)(self + 0x1bc) = lbl_80543CCC;
     self[0x251] = 255; *(u32*)(self + 0x1dc) = 0;
     self[0x253] = 0;
-    if (((u8*)lbl_8053AAF8)[0x7f] && *(s32*)(lbl_80529DEC+SHARED_STAGE) == 8 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART) == 3) {
-        image = (const ResTIMG*)fn_804032E8('TIMG', (names + 0x384));
+    if (((u8*)gGameContext)[0x7f] && *(s32*)(lbl_80529DEC+SHARED_STAGE) == 8 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART) == 3) {
+        image = (const ResTIMG*)Archive10_GetResource('TIMG', (names + 0x384));
         *(J2DPicture**)(self + 0x10) = new J2DPicture(image);
     } else *(void**)(self + 0x10) = 0;
     *(f32*)(self + 0x1c0) = lbl_80543C88;
@@ -1829,10 +1776,10 @@ extern "C" void* fn_8043F504(u8* self) {
     *(u32*)(self + 0x1ec) = 1; self[0x1f3] = 0;
     return self;
 }
-extern "C" void fn_804408F0(const JGeometry::TVec3<f32>* self) {
-    ((void (*)(void*, JGeometry::TVec3<f32>))fn_8043E7CC)(lbl_8053AED0, *self);
+extern "C" void Hud_MarkOverlapAtWorldPos(const JGeometry::TVec3<f32>* self) {
+    ((void (*)(void*, JGeometry::TVec3<f32>))fn_8043E7CC)(gHud, *self);
 }
 #pragma inline_depth(8)
-extern "C" void* fn_80440928(f32 a, f32 b) { return ((void* (*)(void*, f32, f32))fn_8043DF8C)(lbl_8053AED0, a, b); }
+extern "C" void* fn_80440928(f32 a, f32 b) { return ((void* (*)(void*, f32, f32))fn_8043DF8C)(gHud, a, b); }
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

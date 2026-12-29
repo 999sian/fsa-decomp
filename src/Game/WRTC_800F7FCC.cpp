@@ -3,12 +3,12 @@
 #include "types.h"
 #include "Game/ItemBase.h"
 #include "Game/RegionalOffsets.h"
-extern "C" void* fn_804032E8(u32 fourcc, u32 id);
+extern "C" void* Archive10_GetResource(u32 fourcc, u32 id);
 extern "C" void Actor_DrawTexture(void*, void*, f32, f32, f32, void*, s32);
 extern const f32 lbl_8053C038;
 extern const f32 lbl_8053C03C;
 extern const f32 lbl_8053C040;
-extern const u32 lbl_8049C5D0[];
+extern const u32 gBossWartEyeTextureNames[];
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JGeometry/Box.h"
 #include "Game/BossWart.h"
@@ -18,7 +18,7 @@ extern const f32 lbl_8053BFA4;
 extern f32 lbl_8053BFA8;
 extern f32 lbl_8053BFB8;
 extern "C" u8 Player_IsEnabled(s32 idx);
-extern "C" u32 fn_8022EA0C(s32 idx);
+extern "C" u32 ResolveLinkedPlayerIndex(s32 idx);
 extern "C" s32 GetPlayerRoom(s32 idx);
 extern "C" f32* GetPlayerPosition(s32 idx);
 extern "C" const f32 sincosTable___5JMath[];
@@ -40,10 +40,10 @@ extern const f32 lbl_8053BFF0;
 extern const f32 lbl_8053BFC0;
 extern const f32 lbl_8053BFC4;
 extern "C" s32 Actor_FindOverlappingPlayer(void* p, s32 a, s32 b, s32 c, s32 d);
-extern "C" void fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
+extern "C" void Actor_HitOverlappingPlayers(void* this_, s32 a, s32 b, s32 c);
 extern f32 lbl_8053BFC8;
 extern "C" void fn_800FA1A4(void* this_);
-extern "C" u8 fn_801F2618(void* this_, void* out, s32 flag);
+extern "C" u8 Actor_ResolveTerrainCollision(void* this_, void* out, s32 flag);
 extern "C" void BossWart_Hop(void* p, s32 x);
 extern f32 lbl_8053C084;
 extern const f32 lbl_8053C088;
@@ -55,11 +55,11 @@ extern f32 lbl_8053C02C;
 extern f32 lbl_8053C030;
 extern f32 lbl_8053C034;
 extern const f32 lbl_8053BFAC;
-extern "C" void* lbl_8053AAF8;
+extern "C" void* gGameContext;
 extern "C" const s16 gWartPartFormationOffsets[48 * 2];
 extern "C" const s16 gWartArmOffsets[];
 extern "C" s32 Game_CountActivePlayers(void* game);
-extern "C" void fn_800FA6B0(void* p);
+extern "C" void WRTC_UpdateSpriteAnimation(void* p);
 extern "C" void Sound_StopBgm(void* p, s32 x);
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
@@ -110,7 +110,7 @@ static inline f32 WRTC_random() {
     f32 one;
     f32 result;
     one = lbl_8053BFCC;
-    u32* rng = (u32*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
+    u32* rng = (u32*)((u8*)gGameContext + GAME_RNG_SEED);
     *rng = *rng * 0x19660d + 0x3c6ef35f;
     union { u32 u; f32 f; } value;
     value.u = (*rng >> 9) | 0x3f800000;
@@ -119,7 +119,7 @@ static inline f32 WRTC_random() {
 }
 
 static inline f32 WRTC_randomUnit() {
-    u32* rng = (u32*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
+    u32* rng = (u32*)((u8*)gGameContext + GAME_RNG_SEED);
     *rng = *rng * 0x19660d + 0x3c6ef35f;
     union { u32 u; f32 f; } value;
     value.u = (*rng >> 9) | 0x3f800000;
@@ -206,7 +206,7 @@ extern "C" void fn_800F802C(void* this_) {
             self[0xc] = 0;
         }
         for (s32 i = 0; i < 4; i++) {
-            if (Player_IsEnabled(i) && (s32)fn_8022EA0C(i) == i && !(self[0x16] & (1 << i)) && GetPlayerRoom(i) == 0) {
+            if (Player_IsEnabled(i) && (s32)ResolveLinkedPlayerIndex(i) == i && !(self[0x16] & (1 << i)) && GetPlayerRoom(i) == 0) {
                 JGeometry::TVec2<f32> d;
                 d.x = GetPlayerPosition(i)[0] - *(f32*)self;
                 d.y = GetPlayerPosition(i)[1] - *(f32*)(self + 4);
@@ -244,9 +244,9 @@ extern "C" void fn_800F89FC(void* this_) {
 // 2-stage counter/threshold wait (this->0x238 against this->0x24c,
 // gated by the this->0x246 stage flag) before setting its own phase
 // to 1, stashing this->0xb0=0x80004, and playing effect 0x40029.
-// If this->0x248!=1, instead calls fn_800F8BAC. Regardless of mode,
+// If this->0x248!=1, instead calls BossWartPart_UpdateArm. Regardless of mode,
 // afterward checks the cached owner's +0x2ad byte flag (1 in the
-// phase-dispatch path, 2 in the fn_800F8BAC path) and conditionally
+// phase-dispatch path, 2 in the BossWartPart_UpdateArm path) and conditionally
 // invokes own vtable slot 9 (byte offset 0x24). See
 // [[reference_fsa_virtual_dispatch_codegen_trick]] for why this calls
 // through a real `virtual` member rather than a manual cast.
@@ -254,7 +254,7 @@ extern "C" void* SpatialRegistry_GetBase(void);
 extern "C" void* ActorPool_GetByHandle(void* base, u32 id);
 extern "C" void fn_800F953C(void* this_);
 extern "C" void fn_800F9170(void* this_);
-extern "C" void fn_800F8BAC(void* this_);
+extern "C" void BossWartPart_UpdateArm(void* this_);
 // Actor_PlaySound declared above
 
 struct ActorVT {
@@ -314,7 +314,7 @@ extern "C" void fn_800F8A30(void* this_) {
             ((ActorVT*)this_)->slot9();
         }
     } else {
-        fn_800F8BAC(this_);
+        BossWartPart_UpdateArm(this_);
         void* owner = *(void**)((char*)this_ + 0x240);
         if (*(u8*)((char*)owner + 0x2ad) == 2) {
             ((ActorVT*)this_)->slot9();
@@ -322,134 +322,146 @@ extern "C" void fn_800F8A30(void* this_) {
     }
 }
 
-extern "C" void fn_800F8BAC(void* this_) {
-    void fn_80239914(void* box, u32 room, u32 handle);
-    u8 fn_801F2740(void* this_, s32 a);
-    void fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
-    s32 Actor_FindOverlappingPlayer(void* this_, s32 a, s32 b, s32 c, s32 d);
-    struct WrtcOwner {
-        u8 pad0[0xc];
-        f32 x, y, z;
-        u8 pad18[0x284 - 0x18];
-        s16 m284[2];
-        u8 pad288[0x2ac - 0x288];
-        u8 m2ac;
-        u8 pad2ad[0x2b2 - 0x2ad];
-        u16 m2b2;
-        u16 m2b4;
+// Updates one of Wart's two arm parts: while its boss arm timer is active it tracks the swinging
+// tip of the arm chain; once released it falls under gravity, slides across the floor, bounces off
+// walls, damages players while fast, and blocks or gets nudged by players once slowed down.
+extern "C" void BossWartPart_UpdateArm(void* actor) {
+    void Players_RegisterArea(void* box, u32 room, u32 handle);
+    u8 Actor_GetOverlappingPlayerMask(void* actor, s32 playerMask);
+    void Actor_HitOverlappingPlayers(void* actor, s32 damage, s32 playerMask, s32 flags);
+    s32 Actor_FindOverlappingPlayer(void* actor, s32 a, s32 b, s32 c, s32 d);
+    enum {
+        WALL_BOUNCE_SOUND = 0x4002D,
+        WALL_SOUND_COOLDOWN_FRAMES = 30,
+    };
+    struct BossWartArmOwner {
+        /* 0x000 */ u8 pad000[0xC];
+        /* 0x00C */ f32 mPosX, mPosY, mPosZ;
+        /* 0x018 */ u8 pad018[0x284 - 0x18];
+        /* 0x284 */ s16 mArmTimers[2];
+        /* 0x288 */ u8 pad288[0x2AC - 0x288];
+        /* 0x2AC */ u8 mPartCount;
+        /* 0x2AD */ u8 pad2AD[0x2B2 - 0x2AD];
+        /* 0x2B2 */ u16 mLeftArmAngle;
+        /* 0x2B4 */ u16 mRightArmAngle;
 
-        s32 getLevel() const { return (m2ac >> 1) + 1; }
-        JGeometry::TVec3<f32> getHandPos(s8 idx) const {
-            f32 k;
-            s16 ang;
-            if ((u8)idx == 0) {
-                k = 20.0f + (f32)(getLevel() * 20);
-                ang = m2b2;
+        int getArmChainLength() const { return (mPartCount >> 1) + 1; }
+        JGeometry::TVec3<f32> getArmTargetPos(s8 armIndex) const {
+            f32 radius;
+            s16 angle;
+            if ((u8)armIndex == 0) {
+                radius = 20.0f + (f32)(getArmChainLength() * 20);
+                angle = mLeftArmAngle;
             } else {
-                k = (f32)(getLevel() * -20) - 20.0f;
-                ang = m2b4;
+                radius = (f32)(getArmChainLength() * -20) - 20.0f;
+                angle = mRightArmAngle;
             }
-            JGeometry::TVec3<f32> res;
-            res.x = k * WRTC_sinShort(ang) + x;
-            res.y = k * WRTC_cosShort(ang) + y;
-            res.z = 10.0f + z;
-            return res;
+            JGeometry::TVec3<f32> pos;
+            pos.x = radius * WRTC_sinShort(angle) + mPosX;
+            pos.y = radius * WRTC_cosShort(angle) + mPosY;
+            pos.z = 10.0f + mPosZ;
+            return pos;
         }
     };
-    struct WrtcSub {
-        u8 pad0[4];
-        u32 mRoomId;
-        u8 pad8[4];
-        JGeometry::TVec3<f32> mPos;
-        u8 pad18[0x3c - 0x18];
-        JGeometry::TVec3<f32> mVel;
-        u8 pad48[0x198 - 0x48];
-        u32 mRoomHandle;
-        u8 pad19c[0x240 - 0x19c];
-        WrtcOwner* mOwner;
-        u8 pad244[3];
-        s8 mIdx;
-        u8 pad248;
-        bool m249;
-        u8 m24a;
+    struct BossWartArmPart {
+        /* 0x000 */ u8 pad000[0x4];
+        /* 0x004 */ u32 mRoomId;
+        /* 0x008 */ u8 pad008[0x4];
+        /* 0x00C */ JGeometry::TVec3<f32> mPosition;
+        /* 0x018 */ u8 pad018[0x3C - 0x18];
+        /* 0x03C */ JGeometry::TVec3<f32> mVelocity;
+        /* 0x048 */ u8 pad048[0x198 - 0x48];
+        /* 0x198 */ u32 mRoomHandle;
+        /* 0x19C */ u8 pad19C[0x240 - 0x19C];
+        /* 0x240 */ BossWartArmOwner* mOwner;
+        /* 0x244 */ u8 pad244[3];
+        /* 0x247 */ s8 mArmIndex;
+        /* 0x248 */ u8 pad248;
+        /* 0x249 */ bool mDrawDepthOverride;
+        /* 0x24A */ u8 mWallSoundCooldown;
     };
-    struct H {
-        static inline f32 quantize(f32 v) {
-            return 0.0001f * (f32)(s32)(10000.0f * v);
+    struct ArmMath {
+        static inline f32 quantizeStep(f32 delta) {
+            return 0.0001f * (f32)(s32)(10000.0f * delta);
         }
-        static inline void lerpVec(f32* p1, const f32* p2, f32 scl) {
-            f32 dx = quantize(p2[0] - p1[0]);
-            p1[0] += dx * scl;
-            f32 dy = quantize(p2[1] - p1[1]);
-            p1[1] += dy * scl;
-            f32 dz = quantize(p2[2] - p1[2]);
-            p1[2] += dz * scl;
+        static inline void lerpPosition(f32* cur, const f32* target, f32 factor) {
+            f32 dx = quantizeStep(target[0] - cur[0]);
+            cur[0] += dx * factor;
+            f32 dy = quantizeStep(target[1] - cur[1]);
+            cur[1] += dy * factor;
+            f32 dz = quantizeStep(target[2] - cur[2]);
+            cur[2] += dz * factor;
         }
-        static inline f32 dot(WrtcSub* self, const JGeometry::TVec3<f32>& b) {
-            f32 d = self->mVel.x * b.x + self->mVel.y * b.y;
-            return d + self->mVel.z * b.z;
+        static inline f32 velocityDot(BossWartArmPart* arm, const JGeometry::TVec3<f32>& normal) {
+            f32 d = arm->mVelocity.x * normal.x + arm->mVelocity.y * normal.y;
+            return d + arm->mVelocity.z * normal.z;
         }
     };
-    WrtcSub* self = (WrtcSub*)this_;
-    WrtcOwner* owner = self->mOwner;
-    if (owner->m284[(u8)self->mIdx] != 0) {
+    BossWartArmPart* arm = (BossWartArmPart*)actor;
+    BossWartArmOwner* boss = arm->mOwner;
+    if (boss->mArmTimers[(u8)arm->mArmIndex] != 0) {
         JGeometry::TVec3<f32> targetPos;
-        targetPos.set(owner->getHandPos(self->mIdx));
-        f32 scl = 0.36f - 0.032f * (f32)owner->getLevel();
-        self->m249 = true;
-        self->mVel.set(self->mPos);
-        H::lerpVec((f32*)&self->mPos, (const f32*)&targetPos, scl);
-        self->mVel.sub(self->mPos);
-        self->mVel.scale(-0.5f);
+        targetPos.set(boss->getArmTargetPos(arm->mArmIndex));
+        int chainLinks = boss->mPartCount;
+        arm->mDrawDepthOverride = true;
+        chainLinks = (chainLinks >> 1) + 1;
+        f32 lerpFactor = 0.36f - 0.032f * (f32)chainLinks;
+        arm->mVelocity.set(arm->mPosition);
+        ArmMath::lerpPosition((f32*)&arm->mPosition, (const f32*)&targetPos, lerpFactor);
+        arm->mVelocity.sub(arm->mPosition);
+        arm->mVelocity.scale(-0.5f);
     } else {
-        self->mVel.z -= 0.2f;
-        self->mPos.add(self->mVel);
-        if (self->mPos.z <= 0.0f) {
-            self->mPos.z = 0.0f;
-            self->mVel.z = 0.0f;
-            self->mVel.x *= 0.99f;
-            self->mVel.y *= 0.99f;
+        arm->mVelocity.z -= 0.2f;
+        arm->mPosition.add(arm->mVelocity);
+        if (arm->mPosition.z <= 0.0f) {
+            arm->mPosition.z = 0.0f;
+            arm->mVelocity.z = 0.0f;
+            arm->mVelocity.x *= 0.99f;
+            arm->mVelocity.y *= 0.99f;
         }
-        JGeometry::TVec3<f32> n;
-        if (fn_801F2618(this_, &n, 0)) {
-            f32 k = 2.0f * H::dot(self, n);
-            self->mVel.x -= k * n.x;
-            self->mVel.y -= k * n.y;
-            self->mVel.z -= k * n.z;
-            if (self->m24a == 0) {
-                Actor_PlaySound(this_, 0x4002d, 0);
-                self->m24a = 1;
+        JGeometry::TVec3<f32> wallNormal;
+        if (Actor_ResolveTerrainCollision(actor, &wallNormal, 0)) {
+            f32 reflectionScale = 2.0f * ArmMath::velocityDot(arm, wallNormal);
+            arm->mVelocity.x -= reflectionScale * wallNormal.x;
+            arm->mVelocity.y -= reflectionScale * wallNormal.y;
+            arm->mVelocity.z -= reflectionScale * wallNormal.z;
+            if (arm->mWallSoundCooldown == 0) {
+                Actor_PlaySound(actor, WALL_BOUNCE_SOUND, 0);
+                arm->mWallSoundCooldown = 1;
             }
         }
     }
-    if (self->m24a != 0) {
-        self->m24a++;
-        if (self->m24a >= 30) {
-            self->m24a = 0;
+    if (arm->mWallSoundCooldown != 0) {
+        arm->mWallSoundCooldown++;
+        if (arm->mWallSoundCooldown >= WALL_SOUND_COOLDOWN_FRAMES) {
+            arm->mWallSoundCooldown = 0;
         }
     }
-    if (__fabsf(self->mVel.x) < 1.0f && __fabsf(self->mVel.y) < 1.0f) {
-        JGeometry::TBox2<f32> box(self->mPos.x - 10.0f, self->mPos.y - 10.0f, self->mPos.x + 10.0f, self->mPos.y + 10.0f);
-        fn_80239914(&box, self->mRoomId, self->mRoomHandle);
-        if (fn_801F2740(this_, -1)) {
-            self->mVel.x = 0.0f;
-            self->mVel.y = 0.0f;
+    if (__fabsf(arm->mVelocity.x) < 1.0f && __fabsf(arm->mVelocity.y) < 1.0f) {
+        JGeometry::TBox2<f32> blockArea(
+            arm->mPosition.x - 10.0f, arm->mPosition.y - 10.0f,
+            arm->mPosition.x + 10.0f, arm->mPosition.y + 10.0f
+        );
+        Players_RegisterArea(&blockArea, arm->mRoomId, arm->mRoomHandle);
+        if (Actor_GetOverlappingPlayerMask(actor, -1)) {
+            arm->mVelocity.x = 0.0f;
+            arm->mVelocity.y = 0.0f;
         }
     } else {
-        fn_801F2B7C(this_, 2, -1, 1);
+        Actor_HitOverlappingPlayers(actor, 2, -1, 1);
     }
-    if (__fabsf(self->mVel.x) < 1.0f && __fabsf(self->mVel.y) < 1.0f) {
-        s32 hit = Actor_FindOverlappingPlayer(this_, 0, 0, 1, -1);
-        if (hit >= 0) {
-            JGeometry::TVec3<f32> dir(0.0f, 0.0f, 0.0f);
-            dir.x = GetPlayerPosition(hit)[0] - self->mPos.x;
-            dir.y = GetPlayerPosition(hit)[1] - self->mPos.y;
-            dir.normalize();
-            dir.scale(-1.0f);
-            self->mVel.x = 1.5f * dir.x;
-            self->mVel.y = 1.5f * dir.y;
-            JGeometry::TVec2<f32> p2(self->mPos.x, self->mPos.y);
-            HitPlayerGroup(hit, 0, (f32*)&p2, 0x10);
+    if (__fabsf(arm->mVelocity.x) < 1.0f && __fabsf(arm->mVelocity.y) < 1.0f) {
+        s32 playerIdx = Actor_FindOverlappingPlayer(actor, 0, 0, 1, -1);
+        if (playerIdx >= 0) {
+            JGeometry::TVec3<f32> pushDir(0.0f, 0.0f, 0.0f);
+            pushDir.x = GetPlayerPosition(playerIdx)[0] - arm->mPosition.x;
+            pushDir.y = GetPlayerPosition(playerIdx)[1] - arm->mPosition.y;
+            pushDir.normalize();
+            pushDir.scale(-1.0f);
+            arm->mVelocity.x = 1.5f * pushDir.x;
+            arm->mVelocity.y = 1.5f * pushDir.y;
+            JGeometry::TVec2<f32> armPos2D(arm->mPosition.x, arm->mPosition.y);
+            HitPlayerGroup(playerIdx, 0, (f32*)&armPos2D, 0x10);
         }
     }
 }
@@ -523,10 +535,19 @@ extern const f32 lbl_8053C024;
 extern const f32 lbl_8053C004;
 extern const f32 lbl_8053C000;
 extern "C" s16 lbl_8049C3B8[];
-static inline void WRTC_approachTo(f32& cur,f32 target,f32 k) {
-    f32 d=(f32)(s32)(10000.0f*(target-cur))*0.0001f;
-    cur=d*k+cur;
+static inline f32 WRTC_quantizeStep(f32 v) {
+    return 0.0001f*(f32)(s32)(10000.0f*v);
 }
+
+static inline void WRTC_lerpVec(f32* cur,const f32* target,f32 k) {
+    f32 dx=WRTC_quantizeStep(target[0]-cur[0]);
+    cur[0]=dx*k+cur[0];
+    f32 dy=WRTC_quantizeStep(target[1]-cur[1]);
+    cur[1]=dy*k+cur[1];
+    f32 dz=WRTC_quantizeStep(target[2]-cur[2]);
+    cur[2]=dz*k+cur[2];
+}
+
 static inline void WRTC_moveTowards(u8* self,const JGeometry::TVec3f& out,f32 k) {
     if(fn_801F3D94(self,1)==0){
         s32 idx=Actor_FindOverlappingPlayer(self,0,0,1,-1);
@@ -534,11 +555,16 @@ static inline void WRTC_moveTowards(u8* self,const JGeometry::TVec3f& out,f32 k)
             JGeometry::TVec2f pos(*(f32*)(self+0xc),*(f32*)(self+0x10));
             HitPlayerGroup(idx,0,(f32*)&pos,0x10);
         }
-        WRTC_approachTo(*(f32*)(self+0xc),out.x,k);
-        WRTC_approachTo(*(f32*)(self+0x10),out.y,k);
-        WRTC_approachTo(*(f32*)(self+0x14),out.z,k);
-        fn_801F2B7C(self,2,-1,1);
+        WRTC_lerpVec((f32*)(self+0xc),&out.x,k);
+        Actor_HitOverlappingPlayers(self,2,-1,1);
     }
+}
+
+static inline f32 WRTC_sinAngle(s16 v) {
+    return JMath::sincosTable_.mTable[(u16)v >> 5].first;
+}
+static inline f32 WRTC_cosAngle(s16 v) {
+    return JMath::sincosTable_.mTable[(u16)v >> 5].second;
 }
 
 static inline JGeometry::TVec3f WRTC_linePosition(u8* p,s32 n) {
@@ -546,12 +572,10 @@ static inline JGeometry::TVec3f WRTC_linePosition(u8* p,s32 n) {
     register f32 radius;
     if(n&1){radius=20.0f+(f32)(((n>>1)+1)*20);angle=(s16)*(u16*)(p+0x2b2);}
     else {radius=(f32)(((n>>1)+1)*-20)-20.0f;angle=(s16)*(u16*)(p+0x2b4);}
-    s32 index=(u16)angle;
-    index >>= 5;
-    f32 sn=JMath::sincosTable_.mTable[index].first;
-    f32 cs=JMath::sincosTable_.mTable[index].second;
-    f32 x=sn*radius+*(f32*)(p+0xc);
-    f32 y=cs*radius+*(f32*)(p+0x10);
+    f32 sn=WRTC_sinAngle(angle);
+    f32 cs=WRTC_cosAngle(angle);
+    f32 x=radius*sn+*(f32*)(p+0xc);
+    f32 y=radius*cs+*(f32*)(p+0x10);
     f32 z=lbl_8053BFFC+*(f32*)(p+0x14);
     p[0x2ac]++;
     JGeometry::TVec3f result(x,y,z);
@@ -576,7 +600,7 @@ extern "C" void fn_800F953C(void* this_) {
         s32 n=p[0x2ac];
         const JGeometry::TVec3f& v=WRTC_linePosition(p,n);
         out=v;
-        int half=(n>>1)+1;
+        s32 half=(n>>1)+1;
         k=(0.001f*(f32)lbl_8049C3B8[8]+0.36f)-(0.001f*(f32)lbl_8049C3B8[9]+0.032f)*(f32)half;
         *(u8*)(self+0x249)=1;
     }else if(state==1){
@@ -634,7 +658,7 @@ extern "C" void WartPart_Init(void* this_) {
             }
             part->mStartDelay = part->mStartDelay + step;
         }
-        f32 playerCount = Game_CountActivePlayers(lbl_8053AAF8);
+        f32 playerCount = Game_CountActivePlayers(gGameContext);
         if (lbl_8053BFCC == playerCount) {
             part->mPlayer = -1;
             part->mPlayerTag = 0;
@@ -642,13 +666,13 @@ extern "C" void WartPart_Init(void* this_) {
             multiplier = 0x19660d;
             union { u32 u; f32 f; } first;
             f32 one = lbl_8053BFCC;
-            game = (char*)lbl_8053AAF8;
+            game = (char*)gGameContext;
             *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * multiplier + 0x3c6ef35f;
             first.u = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
             part->mPlayer = (s32)(playerCount * (first.f - one));
             part->mPlayerTag = part->mPlayer + 1;
             union { u32 u; f32 f; } second;
-            game = (char*)lbl_8053AAF8;
+            game = (char*)gGameContext;
             *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * multiplier + 0x3c6ef35f;
             second.u = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
             if ((s32)(lbl_8053BFA0 * (second.f - one)) < 1) {
@@ -660,34 +684,35 @@ extern "C" void WartPart_Init(void* this_) {
 }
 
 #pragma opt_propagation off
-extern "C" void fn_800F9F54(u8* self) {
-    f32 xs;
+extern "C" void BossWart_DrawEye(BossWart* boss) {
+    // Squash and stretch the eye in opposite directions during a hit flash.
+    f32 scaleX;
     f32 zero;
-    f32 zs;
+    f32 scaleZ;
     f32 scale;
-    f32 x;
-    f32 sin = sincosTable___5JMath[((u16)*(u32*)(self + 0x268) >> 5) * 2];
-    x = lbl_8053BFC4 * sin;
-    f32 z = lbl_8053C038 * sin;
-    DrawRec r;
-    f32 m[3][4];
+    f32 stretchX;
+    f32 pulse = sincosTable___5JMath[((u16)boss->mFlashTimer >> 5) * 2];
+    stretchX = lbl_8053BFC4 * pulse;
+    f32 stretchZ = lbl_8053C038 * pulse;
+    DrawRec draw;
+    f32 matrix[3][4];
     zero = 0.0f;
-    m[0][3] = zero;
-    m[1][3] = zero;
-    m[2][3] = zero;
-    scale = *(f32*)(self + 0x26c);
-    zs = scale + z;
-    xs = scale + x;
-    WRTC_scaleMtx(m, xs, scale, zs);
-    r.w18 = m;
-    ((u8*)&r.w14)[0] = (u8)(s32)(lbl_8053C03C * *(f32*)(self + 0x274));
-    ((u8*)&r.w14)[1] = (u8)(s32)(lbl_8053C03C * *(f32*)(self + 0x274));
-    ((u8*)&r.w14)[2] = (u8)(s32)(lbl_8053C03C * *(f32*)(self + 0x274));
-    ((u8*)&r.w10)[3] = (u8)(s32)(lbl_8053C03C * *(f32*)(self + 0x270));
-    if (*(u32*)(self + 0x238) & 2) r.w30 = 13;
-    else if (*(u32*)(self + 0x238) & 4) r.w30 = 17;
-    void* res = fn_804032E8(0x57415254, lbl_8049C5D0[self[0x278]]);
-    Actor_DrawTexture(self, res, 0.0f, lbl_8053C040 * (*(f32*)(self + 0x26c) + z), 0.0f, &r, 5);
+    matrix[0][3] = zero;
+    matrix[1][3] = zero;
+    matrix[2][3] = zero;
+    scale = boss->mScale;
+    scaleZ = scale + stretchZ;
+    scaleX = scale + stretchX;
+    WRTC_scaleMtx(matrix, scaleX, scale, scaleZ);
+    draw.w18 = matrix;
+    ((u8*)&draw.w14)[0] = (u8)(s32)(lbl_8053C03C * boss->mEyeTint);
+    ((u8*)&draw.w14)[1] = (u8)(s32)(lbl_8053C03C * boss->mEyeTint);
+    ((u8*)&draw.w14)[2] = (u8)(s32)(lbl_8053C03C * boss->mEyeTint);
+    ((u8*)&draw.w10)[3] = (u8)(s32)(lbl_8053C03C * boss->mEyeOpacity);
+    if (boss->mFlags & 2) draw.w30 = 13;
+    else if (boss->mFlags & BOSS_WART_HOPPING) draw.w30 = 17;
+    void* texture = Archive10_GetResource('WART', gBossWartEyeTextureNames[boss->mEyeFrame]);
+    Actor_DrawTexture(boss, texture, 0.0f, lbl_8053C040 * (boss->mScale + stretchZ), 0.0f, &draw, 5);
 }
 #pragma opt_propagation reset
 // Keeps the boss's two arm parts apart: if they touch they swap velocities and
@@ -740,90 +765,91 @@ extern "C" void fn_800FA1A4(void* this_) {
     }
 }
 
-extern "C" u8 lbl_8049C61C[];
-extern "C" u8 lbl_8049C628[];
-extern "C" u8 lbl_80539E80[8];
-extern "C" u8 lbl_80539E88[8];
-extern "C" u8 lbl_80539E90[4];
-extern "C" u8 lbl_80539E94[4];
-extern "C" u8 lbl_80539E98[8];
-extern "C" u8 lbl_80539EA0[8];
+extern "C" u8 sWartPartForwardFrames[];
+extern "C" u8 sWartPartForwardDurations[];
+extern "C" u8 sWartPartReverseFrames[8];
+extern "C" u8 sWartPartReverseDurations[8];
+extern "C" u8 sWartPartToFrame6Frames[4];
+extern "C" u8 sWartPartToFrame6Durations[4];
+extern "C" u8 sWartPartToFrame3Frames[8];
+extern "C" u8 sWartPartToFrame3Durations[8];
 extern "C" void Actor_PlaySound(void*, u32, s32);
 #pragma opt_propagation off
-extern "C" void fn_800FA6B0(void* p)
+// Advance a Wart part's sprite sequence and play sounds at the marked steps.
+extern "C" void WRTC_UpdateSpriteAnimation(void* actor)
 {
-    u8* self = (u8*)p;
+    BossWartPart* part = (BossWartPart*)actor;
 
-    s32 previous = *(s32*)(self + 0x280);
-    if (previous != *(s32*)(self + 0x27c)) {
-        *(s32*)(self + 0x280) = *(s32*)(self + 0x27c);
-        self[0x27a] = 0;
-        self[0x279] = 0;
+    s32 previous = part->mPreviousAnimation;
+    if (previous != part->mAnimation) {
+        part->mPreviousAnimation = part->mAnimation;
+        part->mFrameTimer = 0;
+        part->mAnimStep = 0;
     }
-    switch (*(u32*)(self + 0x27c)) {
-    case 0:
-        self[0x278] = lbl_8049C61C[self[0x279]];
-        if (self[0x278] == 0xff) {
-            self[0x278] = 3;
-            self[0x27a] = 0;
-        } else if (self[0x27a] == lbl_8049C628[self[0x279]]) {
-            self[0x27a] = 0;
-            self[0x279]++;
+    switch ((u32)part->mAnimation) {
+    case WART_PART_ANIM_FORWARD:
+        part->mSpriteFrame = sWartPartForwardFrames[part->mAnimStep];
+        if (part->mSpriteFrame == WART_PART_ANIM_END) {
+            part->mSpriteFrame = 3;
+            part->mFrameTimer = 0;
+        } else if (part->mFrameTimer == sWartPartForwardDurations[part->mAnimStep]) {
+            part->mFrameTimer = 0;
+            part->mAnimStep++;
         }
-        if (self[0x27a] == 0 && (self[0x279] == 0 || self[0x279] == 6)) {
-            Actor_PlaySound(self, 0x40026, 0);
-        }
-        break;
-    case 1:
-        self[0x278] = lbl_80539E80[self[0x279]];
-        if (self[0x278] == 0xff) {
-            self[0x278] = 0;
-            self[0x27a] = 0;
-        } else if (self[0x27a] == lbl_80539E88[self[0x279]]) {
-            self[0x27a] = 0;
-            self[0x279]++;
-        }
-        if (self[0x27a] == 0 && self[0x279] == 0) {
-            Actor_PlaySound(self, 0x40027, 0);
+        if (part->mFrameTimer == 0 && (part->mAnimStep == 0 || part->mAnimStep == 6)) {
+            Actor_PlaySound(part, 0x40026, 0);
         }
         break;
-    case 2:
-        self[0x278] = lbl_80539E90[self[0x279]];
-        if (self[0x278] == 0xff) {
-            self[0x278] = 6;
-            self[0x27a] = 0;
-        } else if (self[0x27a] == lbl_80539E94[self[0x279]]) {
-            self[0x27a] = 0;
-            self[0x279]++;
+    case WART_PART_ANIM_REVERSE:
+        part->mSpriteFrame = sWartPartReverseFrames[part->mAnimStep];
+        if (part->mSpriteFrame == WART_PART_ANIM_END) {
+            part->mSpriteFrame = 0;
+            part->mFrameTimer = 0;
+        } else if (part->mFrameTimer == sWartPartReverseDurations[part->mAnimStep]) {
+            part->mFrameTimer = 0;
+            part->mAnimStep++;
+        }
+        if (part->mFrameTimer == 0 && part->mAnimStep == 0) {
+            Actor_PlaySound(part, 0x40027, 0);
+        }
+        break;
+    case WART_PART_ANIM_TO_FRAME_6:
+        part->mSpriteFrame = sWartPartToFrame6Frames[part->mAnimStep];
+        if (part->mSpriteFrame == WART_PART_ANIM_END) {
+            part->mSpriteFrame = 6;
+            part->mFrameTimer = 0;
+        } else if (part->mFrameTimer == sWartPartToFrame6Durations[part->mAnimStep]) {
+            part->mFrameTimer = 0;
+            part->mAnimStep++;
         }
         break;
     case 3:
-        self[0x278] = 0;
+        part->mSpriteFrame = 0;
         break;
     case 4:
-        self[0x278] = 7;
+        part->mSpriteFrame = 7;
         break;
     case 5:
-        self[0x278] = 8;
+        part->mSpriteFrame = 8;
         break;
     case 6:
-        self[0x278] = 9;
+        part->mSpriteFrame = 9;
         break;
     case 7:
-        self[0x278] = 0xa;
+        part->mSpriteFrame = 0xa;
         break;
-    case 8:
-        self[0x278] = lbl_80539E98[self[0x279]];
-        if (self[0x278] == 0xff) {
-            self[0x278] = 3;
-            self[0x27a] = 0;
-        } else if (self[0x27a] == lbl_80539EA0[self[0x279]]) {
-            self[0x27a] = 0;
-            self[0x279]++;
+    case WART_PART_ANIM_TO_FRAME_3:
+        part->mSpriteFrame = sWartPartToFrame3Frames[part->mAnimStep];
+        if (part->mSpriteFrame == WART_PART_ANIM_END) {
+            part->mSpriteFrame = 3;
+            part->mFrameTimer = 0;
+        } else if (part->mFrameTimer == sWartPartToFrame3Durations[part->mAnimStep]) {
+            part->mFrameTimer = 0;
+            part->mAnimStep++;
         }
         break;
     }
-    self[0x27a]++;
+    part->mFrameTimer++;
 }
 #pragma opt_propagation reset
 extern "C" void Actor_ApplyHit(void*, s32, void*, s32, s32, s32);
@@ -902,8 +928,8 @@ extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D7440(void* mgr, s32 a);
 extern "C" u16 getMapCellType(void*);
 extern "C" s32 Tile_IsBlockedAt(void*, void*, s32);
-extern "C" void fn_802F601C(void*, void*, s32, s32, f32, f32);
-extern char* lbl_8053AB10;
+extern "C" void SpriteMgr_AddWarpEffect(void*, void*, s32, s32, f32, f32);
+extern char* gGraphicsMgr;
 
 extern "C" void fn_800FAAE0(char* this_) {
     fn_802D7440(GetAreaManager(), 0);
@@ -925,7 +951,7 @@ extern "C" s32 fn_800FAB50(void* this_, s32 a, void* b) {
     return H::check(a, b);
 }
 
-extern "C" void fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
+extern "C" void Actor_HitOverlappingPlayers(void* this_, s32 a, s32 b, s32 c);
 extern "C" void BossWart_UpdateIntro(void* this_);
 extern "C" void fn_800FC984(void* this_);
 extern "C" void fn_800FC4A8(void* this_);
@@ -936,7 +962,7 @@ extern "C" void fn_800FB32C(void* this_);
 extern "C" void WrtcUpdateState9(u8* this_);
 extern "C" void fn_801F6884(void* mgr);
 extern "C" void Sound_StartBgm(void* p, u32 a, s32 b, s32 c);
-extern "C" void fn_8030C210(void* cam, void* pos);
+extern "C" void Camera_AddFocusPoint(void* cam, void* pos);
 // Updates WRTC's encounter state, camera, and animation each frame.
 extern "C" void fn_800FABC0(char* wrtc) {
     ((JGeometry::TBox2<f32>*)(wrtc + 0x70))->set(-21.0f, -35.0f + *(f32*)(wrtc + 0x14), 22.0f, -2.0f + *(f32*)(wrtc + 0x14));
@@ -945,9 +971,9 @@ extern "C" void fn_800FABC0(char* wrtc) {
     }
     if (!(*(u32*)(wrtc + 0x238) & 1)) {
         if (*(u32*)(wrtc + 0x238) & 0x10) {
-            fn_801F2B7C(wrtc, 4, -1, 6);
+            Actor_HitOverlappingPlayers(wrtc, 4, -1, 6);
         } else {
-            fn_801F2B7C(wrtc, 1, -1, 6);
+            Actor_HitOverlappingPlayers(wrtc, 1, -1, 6);
         }
     }
     switch (*(u32*)(wrtc + 0x230)) {
@@ -962,12 +988,12 @@ extern "C" void fn_800FABC0(char* wrtc) {
         *(f32*)(wrtc + 0x14) = 5.0f * sincosTable___5JMath[(((u32)*(u16*)(wrtc + 0x260) & 0xffff) >> 5) * 2] + *(f32*)(wrtc + 0x25c);
         switch (*(u8*)(wrtc + 0x254)) {
         case 0: {
-            char* cameraTransition = *(char**)(lbl_8053AB10 + 0x30);
+            char* cameraTransition = *(char**)(gGraphicsMgr + 0x30);
             if (*(u8*)(cameraTransition + 0x284) == 0) {
                 *(u8*)(cameraTransition + 0x284) = 1;
                 *(f32*)(cameraTransition + 0x28c) = 0.05f;
             }
-            char* camera = *(char**)(lbl_8053AB10 + 0x24);
+            char* camera = *(char**)(gGraphicsMgr + 0x24);
             f32 focusX;
             f32 focusY;
             focusY = *(f32*)(wrtc + 0x10) - 20.0f;
@@ -993,7 +1019,7 @@ extern "C" void fn_800FABC0(char* wrtc) {
             if (*(s32*)(wrtc + 0x234) > 100) {
                 *(s32*)(wrtc + 0x27c) = 1;
                 *(s32*)(wrtc + 0x230) = 2;
-                u32* randomSeed = (u32*)((char*)lbl_8053AAF8 + GAME_RNG_SEED);
+                u32* randomSeed = (u32*)((char*)gGameContext + GAME_RNG_SEED);
                 *randomSeed = *randomSeed * 0x19660d + 0x3c6ef35f;
                 u32 sampleBits = (*randomSeed >> 9) | 0x3f800000;
                 *(s32*)(wrtc + 0x234) = (s32)(100.0f * (*(f32*)&sampleBits - 1.0f)) + 200;
@@ -1070,13 +1096,13 @@ extern "C" void fn_800FABC0(char* wrtc) {
     }
     *(s32*)(wrtc + 0x258) += 1;
     *(u8*)(wrtc + 0x2ac) = 0;
-    fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), wrtc + 0xc);
-    char* camera = *(char**)(lbl_8053AB10 + 0x24);
+    Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), wrtc + 0xc);
+    char* camera = *(char**)(gGraphicsMgr + 0x24);
     if (*(u8*)(camera + 0x179) == 0) {
         *(u8*)(camera + 0x178) = 1;
     }
     fn_800F802C(wrtc + 0x290);
-    fn_800FA6B0(wrtc);
+    WRTC_UpdateSpriteAnimation(wrtc);
 }
 
 extern "C" s32 fn_801F3D94(void* this_, s32 a);
@@ -1228,10 +1254,10 @@ extern "C" void fn_800FB32C(void* part) {
                 break;
             }
             if (roomIndex < 8) {
-                fn_802F601C(*(void**)(lbl_8053AB10 + 0x20), partBytes + 0x290, 2, 0, impactScale, lbl_8053BFCC);
+                SpriteMgr_AddWarpEffect(*(void**)(gGraphicsMgr + 0x20), partBytes + 0x290, 2, 0, impactScale, lbl_8053BFCC);
             }
             AreaManager_ShakeRoom(GetAreaManager(), *(s32*)(partBytes + 4), 0, lbl_8053BFF4, lbl_8053BFAC);
-            fn_80134DE4(lbl_8053AAF8, 2, 0);
+            fn_80134DE4(gGameContext, 2, 0);
             SpawnParticleEffect(*(s32*)(partBytes + 4), partBytes + 0xc, lbl_8053BFCC, 0x4e6, 0, 0, 0, 0, 1);
             SpawnParticleEffect(*(s32*)(partBytes + 4), partBytes + 0xc, lbl_8053BFCC, 0x4e7, 0, 0, 0, 0, 1);
             SpawnParticleEffect(*(s32*)(partBytes + 4), partBytes + 0xc, lbl_8053BFCC, 0x4e8, 0, 0, 0, 0, 1);
@@ -1247,7 +1273,7 @@ extern "C" void fn_800FB32C(void* part) {
         position->z = lbl_8053BFAC;
     }
 
-    if (fn_801F2618(part, &wallNormal, 0)) {
+    if (Actor_ResolveTerrainCollision(part, &wallNormal, 0)) {
         WrtcVec* reflected = (WrtcVec*)(partBytes + 0x3c);
         f32 normalSpeed = WRTC_velocityDot(reflected, wallNormal);
         f32 reflectionScale = lbl_8053BFF0 * normalSpeed;
@@ -1307,7 +1333,7 @@ extern "C" void BossWart_Hop(void* this_, s32 hop) {
             f32 one;
             f32 random;
             f32 range;
-            u32* rng = (u32*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
+            u32* rng = (u32*)((u8*)gGameContext + GAME_RNG_SEED);
             one = lbl_8053BFCC;
             range = lbl_8053C088;
             *rng = *rng * 0x19660d + 0x3c6ef35f;
@@ -1427,11 +1453,11 @@ extern "C" void fn_800FBA14(char* this_) {
             break;
         }
         if (room < 8) {
-            fn_802F601C(*(void**)(lbl_8053AB10 + 0x20), p + 0x290, 2, 0, scale, lbl_8053BFCC);
+            SpriteMgr_AddWarpEffect(*(void**)(gGraphicsMgr + 0x20), p + 0x290, 2, 0, scale, lbl_8053BFCC);
         }
         AreaManager_ShakeRoom(GetAreaManager(), *(s32*)(p + 4), 0, lbl_8053BFA8, lbl_8053BFAC);
         Actor_PlaySound(this_, 0x4002C, 0);
-        fn_80134DE4(lbl_8053AAF8, 2, 0);
+        fn_80134DE4(gGameContext, 2, 0);
         SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, lbl_8053BFCC, 0x4e6, 0, 0, 0, 0, 1);
         SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, lbl_8053BFCC, 0x4e7, 0, 0, 0, 0, 1);
         SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, lbl_8053BFCC, 0x4e8, 0, 0, 0, 0, 1);
@@ -1522,7 +1548,7 @@ extern "C" void fn_800FBD90(void* actor) {
         *(JGeometry::TVec3<f32>*)(bossBytes + 0xc) += *(JGeometry::TVec3<f32>*)(bossBytes + 0x3c);
         Actor_PlaySound(bossBytes, 0x4002e, 0);
         JGeometry::TVec3<f32> normal;
-        if (fn_801F2618(bossBytes, &normal, 0)) {
+        if (Actor_ResolveTerrainCollision(bossBytes, &normal, 0)) {
             WrtcVec* vel = (WrtcVec*)(bossBytes + 0x3c);
             f32 dot = WRTC_velocityDot(vel, normal);
             f32 reflectionScale = lbl_8053BFF0 * dot;
@@ -1763,12 +1789,12 @@ extern "C" void BossWart_UpdateIntro(void* actor) {
         }
         break;
     case 2: {
-        u8* fade = *(u8**)((u8*)lbl_8053AB10 + 0x30);
+        u8* fade = *(u8**)((u8*)gGraphicsMgr + 0x30);
         if (fade[0x284] == 0) {
             fade[0x284] = 1;
             *(f32*)(fade + 0x28c) = 0.05f;
         }
-        u8* camera = *(u8**)((u8*)lbl_8053AB10 + 0x24);
+        u8* camera = *(u8**)((u8*)gGraphicsMgr + 0x24);
         f32 focusX = wart->mPosition.x;
         f32 focusY = wart->mPosition.y - lbl_8053BFF8;
         if (camera[0x7f5] == 0) {
@@ -1790,12 +1816,12 @@ extern "C" void BossWart_UpdateIntro(void* actor) {
         break;
     }
     case 3: {
-        u8* fade = *(u8**)((u8*)lbl_8053AB10 + 0x30);
+        u8* fade = *(u8**)((u8*)gGraphicsMgr + 0x30);
         if (fade[0x284] == 0) {
             fade[0x284] = 1;
             *(f32*)(fade + 0x28c) = 0.05f;
         }
-        u8* camera = *(u8**)((u8*)lbl_8053AB10 + 0x24);
+        u8* camera = *(u8**)((u8*)gGraphicsMgr + 0x24);
         f32 focusX = wart->mPosition.x;
         f32 focusY = wart->mPosition.y - lbl_8053BFF8;
         if (camera[0x7f5] == 0) {
@@ -1892,7 +1918,7 @@ extern "C" void fn_800FCF80(u8* this_) {
     *(s32*)(this_ + 0x27c) = 0;
     Actor_PlaySound(this_, 0x40026, 0);
     *(s32*)(this_ + 0x280) = 9;
-    fn_800FA6B0(this_);
+    WRTC_UpdateSpriteAnimation(this_);
     Sound_StopBgm(gSoundMgr, 0x3c);
     s32 off;
     s32 n;
@@ -1963,106 +1989,75 @@ extern "C" void fn_800F8210(WRTCEff* e, s32 n, const f32* pos, u8 kind) {
     default: s = 1.0f; break;
     }
     if (n < 8) {
-        fn_802F601C(*(void**)(lbl_8053AB10 + 0x20), e, 2, 0, s, 4.0f);
+        SpriteMgr_AddWarpEffect(*(void**)(gGraphicsMgr + 0x20), e, 2, 0, s, 4.0f);
     }
 }
 
-extern "C" s8 fn_800F82CC(f32* p1, const f32* p2, f32 step) {
-    u8 n = WRTC_stepToward(&p1[0], p2[0], step);
-    n += WRTC_stepToward(&p1[1], p2[1], step);
-    n += WRTC_stepToward(&p1[2], p2[2], step);
-    return n == 3;
+extern "C" s8 WRTC_stepVecToward(f32* value, const f32* target, f32 step) {
+    // Step each axis independently and report when all three reach the target.
+    u8 reached = WRTC_stepToward(&value[0], target[0], step);
+    reached += WRTC_stepToward(&value[1], target[1], step);
+    reached += WRTC_stepToward(&value[2], target[2], step);
+    return reached == 3;
 }
 
 extern "C" const f32 sincosTable___5JMath[];
-extern "C" const u32 lbl_8049C648[];
-extern "C" u8 lbl_80463A58[];
+extern "C" const u32 sWartChildTextureNames[];
+extern "C" u8 sWrtcEnemyBothSobFile[];
 extern "C" void Actor_DrawSobSprite(void* a, void* p2, void* p3, void* p4, void* p5, s32 p6, u8 p7, f32 f6, f32 f7);
 extern "C" void Actor_DrawTexture(void* a, void* res, f32 x, f32 y, f32 z, void* rec, s32 n);
-extern "C" void* fn_804032E8(u32 fourcc, u32 id);
-extern "C" void fn_800F8548(void* this_) {
-    char* p = (char*)this_;
-    f32 lo = 0.0f;
-    f32 hi = lo;
-    if (*(s32*)(p + 0x234) == 2) {
-        f32 s = __fabsf(*(f32*)((u8*)sincosTable___5JMath + (((u32)(*(u16*)(p + 0x244) + 0x4000) >> 2) & 0x3ff8)));
-        lo = 0.1f * s;
-        hi = -0.1f * s;
+extern "C" void* Archive10_GetResource(u32 fourcc, u32 id);
+// Draws one of Wart's parts: an arm as a 1.5x sprite from enemy_both_sob.bin, a small part as
+// its player-coloured wart_child texture, squashed while it bounces (phase 2).
+extern "C" void BossWartPart_Draw(void* this_) {
+    BossWartPart* part = (BossWartPart*)this_;
+    f32 stretchX = 0.0f;
+    f32 stretchZ = stretchX;
+    if (part->mPhase == 2) {
+        f32 s = __fabsf(*(f32*)((u8*)sincosTable___5JMath + (((u32)(part->mBounceAngle + 0x4000) >> 2) & 0x3ff8)));
+        stretchX = 0.1f * s;
+        stretchZ = -0.1f * s;
     }
-    u8 rec[0x3C];
-    u8* idx = rec;
-    *(s32*)(rec + 0x10) = -1;
-    *(s32*)(rec + 0x14) = -1;
-    for (u32 i = 0; (u8)i < 0x10; i += 8) {
-        idx[(u8)i] = i;
-        idx[(u8)(i + 1)] = i + 1;
-        idx[(u8)(i + 2)] = i + 2;
-        idx[(u8)(i + 3)] = i + 3;
-        idx[(u8)(i + 4)] = i + 4;
-        idx[(u8)(i + 5)] = i + 5;
-        idx[(u8)(i + 6)] = i + 6;
-        idx[(u8)(i + 7)] = i + 7;
-    }
-    *(s32*)(rec + 0x10) = -1;
-    *(s32*)(rec + 0x14) = 0;
-    *(s32*)(rec + 0x18) = 0;
-    rec[0x1C] = 0;
-    rec[0x1D] = 0;
-    rec[0x1E] = 0;
-    rec[0x1F] = 1;
-    rec[0x20] = 1;
-    rec[0x21] = 0;
-    rec[0x22] = 0;
-    rec[0x23] = 0;
-    rec[0x24] = 0;
-    rec[0x25] = 0;
-    rec[0x26] = 1;
-    *(s32*)(rec + 0x28) = 3;
-    rec[0x2C] = 1;
-    rec[0x2D] = 0;
-    rec[0x2E] = 0;
-    *(s32*)(rec + 0x30) = -1;
-    *(s32*)(rec + 0x34) = 0;
-    *(s32*)(rec + 0x38) = 2;
-    f32 m[3][4];
-    m[0][3] = 0.0f;
-    m[1][3] = 0.0f;
-    m[2][3] = 0.0f;
-    if (*(u8*)(p + 0x248) == 2) {
-        m[0][0] = 1.5f;
-        m[0][1] = 0.0f;
-        m[0][2] = 0.0f;
-        m[1][0] = 0.0f;
-        m[1][1] = 1.5f;
-        m[1][2] = 0.0f;
-        m[2][0] = 0.0f;
-        m[2][1] = 0.0f;
-        m[2][2] = 1.5f;
-        *(u32*)(rec + 0x18) = (u32)m;
-        Actor_DrawSobSprite(this_, lbl_80463A58, (void*)0x25, rec, 0, 0, 0, 1.0f, 1.0f);
+    DrawRec rec;
+    f32 mtx[3][4];
+    mtx[0][3] = 0.0f;
+    mtx[1][3] = 0.0f;
+    mtx[2][3] = 0.0f;
+    if (part->mKind == WART_PART_ARM) {
+        mtx[0][0] = 1.5f;
+        mtx[0][1] = 0.0f;
+        mtx[0][2] = 0.0f;
+        mtx[1][0] = 0.0f;
+        mtx[1][1] = 1.5f;
+        mtx[1][2] = 0.0f;
+        mtx[2][0] = 0.0f;
+        mtx[2][1] = 0.0f;
+        mtx[2][2] = 1.5f;
+        *(u32*)&rec.mMatrix = (u32)mtx;
+        Actor_DrawSobSprite(this_, sWrtcEnemyBothSobFile, (void*)0x25, &rec, 0, 0, 0, 1.0f, 1.0f);
     } else {
-        m[0][1] = 0.0f;
-        m[0][2] = 0.0f;
-        m[0][0] = 1.0f + lo;
-        m[1][0] = 0.0f;
-        m[1][1] = 1.0f;
-        m[1][2] = 0.0f;
-        m[2][0] = 0.0f;
-        m[2][1] = 0.0f;
-        m[2][2] = 1.0f + hi;
-        *(u32*)(rec + 0x18) = (u32)m;
-        if (*(u8*)(p + 0x249) != 0) {
-            *(s32*)(rec + 0x30) = 15;
+        mtx[0][1] = 0.0f;
+        mtx[0][2] = 0.0f;
+        mtx[0][0] = 1.0f + stretchX;
+        mtx[1][0] = 0.0f;
+        mtx[1][1] = 1.0f;
+        mtx[1][2] = 0.0f;
+        mtx[2][0] = 0.0f;
+        mtx[2][1] = 0.0f;
+        mtx[2][2] = 1.0f + stretchZ;
+        *(u32*)&rec.mMatrix = (u32)mtx;
+        if (part->mDrawDepthOverride != 0) {
+            rec.w30 = 15;
         }
-        void* res;
-        if (*(s32*)(p + 0x234) == 2) {
-            s32 n = *(s32*)(p + 0x23c);
-            res = fn_804032E8(0x57415254, lbl_8049C648[(n + 1) * 2 + 1]);
+        void* texture;
+        if (part->mPhase == 2) {
+            s32 player = part->mPlayer;
+            texture = Archive10_GetResource('WART', sWartChildTextureNames[(player + 1) * 2 + 1]);
         } else {
-            s32 n = *(s32*)(p + 0x23c);
-            res = fn_804032E8(0x57415254, lbl_8049C648[(n + 1) * 2]);
+            s32 player = part->mPlayer;
+            texture = Archive10_GetResource('WART', sWartChildTextureNames[(player + 1) * 2]);
         }
-        Actor_DrawTexture(this_, res, 0.0f, 0.0f, 0.0f, rec, 0);
+        Actor_DrawTexture(this_, texture, 0.0f, 0.0f, 0.0f, &rec, 0);
     }
 }
 
@@ -2078,7 +2073,7 @@ extern "C" void fn_800F87E4(void* this_) {
         f32 one;
         f32 random;
         f32 scale;
-        u32* rng = (u32*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
+        u32* rng = (u32*)((u8*)gGameContext + GAME_RNG_SEED);
         one = lbl_8053BFCC;
         scale = lbl_8053BFEC;
         *rng = *rng * 0x19660d + 0x3c6ef35f;
@@ -2103,9 +2098,9 @@ extern "C" void fn_800F87E4(void* this_) {
         amplitude = lbl_8053BFA4;
         base = lbl_8053BFF0;
         z = lbl_8053BFA0;
-        rz.u = WRTC_randomBits(lbl_8053AAF8, 0x19660d);
-        ry.u = WRTC_randomBits(lbl_8053AAF8, 0x19660d);
-        rx.u = WRTC_randomBits(lbl_8053AAF8, 0x19660d);
+        rz.u = WRTC_randomBits(gGameContext, 0x19660d);
+        ry.u = WRTC_randomBits(gGameContext, 0x19660d);
+        rx.u = WRTC_randomBits(gGameContext, 0x19660d);
         random = rz.f;
         random = random - one;
         vel.set(base - amplitude * (rx.f - one),
@@ -2116,7 +2111,7 @@ extern "C" void fn_800F87E4(void* this_) {
     f32 one;
     f32 random;
     f32 scale;
-    u32* rng = (u32*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
+    u32* rng = (u32*)((u8*)gGameContext + GAME_RNG_SEED);
     one = lbl_8053BFCC;
     scale = lbl_8053BFF4;
     *rng = *rng * 0x19660d + 0x3c6ef35f;

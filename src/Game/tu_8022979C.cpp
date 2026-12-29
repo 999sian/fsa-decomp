@@ -5,11 +5,11 @@
 #include "Game/ItemBase.h"
 #include "Game/SinitPoolChain.h"
 
-extern "C" u8* lbl_8053AAF8;
-extern "C" u8* lbl_8053AB10;
+extern "C" u8* gGameContext;
+extern "C" u8* gGraphicsMgr;
 extern "C" char lbl_8046ADF0[];
 extern "C" const f32 lbl_8053FFD8;
-extern "C" void fn_802F86CC(void* mgr, void* pos, void* res, s32 id, f32 sx, f32 sy, struct SobDrawParam* prm);
+extern "C" void Map_DrawSpriteFrame(void* mgr, void* pos, void* res, s32 id, f32 sx, f32 sy, struct SobDrawParam* prm);
 extern "C" void Actor_SyncSpriteToGba(void* p, s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 
 extern "C" f32* GetPlayerPosition(u32 idx);
@@ -65,8 +65,8 @@ struct SobDrawParam {
 
 static inline void drawSob(s32 room, const JGeometry::TVec3<f32>& pos, s32 id, void* prm) {
     if (room < 8) {
-        void* res = (*(SobResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('SOB ', lbl_8046ADF0);
-        fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), (void*)&pos, res, id, lbl_8053FFD8, lbl_8053FFD8, (SobDrawParam*)prm);
+        void* res = (*(SobResMgr**)(gGameContext + GAME_UI_ARCHIVE))->getRes('SOB ', lbl_8046ADF0);
+        Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), (void*)&pos, res, id, lbl_8053FFD8, lbl_8053FFD8, (SobDrawParam*)prm);
     }
 }
 
@@ -211,7 +211,7 @@ extern "C" const f32 lbl_8053FFF4;
 
 static inline u8 playerLinkState(u32 idx) {
     s32 slot = fn_8022F340(idx);
-    return (lbl_8053AAF8[0x83] >> (slot << 1)) & 3;
+    return (gGameContext[0x83] >> (slot << 1)) & 3;
 }
 
 extern "C" void fn_80229F1C(Actor* this_) {
@@ -261,7 +261,7 @@ extern "C" void fn_80229F1C(Actor* this_) {
     case 3: {
         *(f32*)(p + 0x10) -= lbl_8053FFDC;
         *(s32*)(p + 0x234) = 0x1aa;
-        u8* rng = lbl_8053AAF8;
+        u8* rng = gGameContext;
         *(u32*)(rng + GAME_RNG_SEED) = *(u32*)(rng + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
         u32 bits = (*(u32*)(rng + GAME_RNG_SEED) >> 9) | 0x3f800000;
         if ((s32)(lbl_8053FFE0 * (*(f32*)&bits - lbl_8053FFD8)) == 0) {
@@ -441,10 +441,10 @@ extern "C" void fn_80229F1C(Actor* this_) {
 
 extern "C" u8 IsPlayerLinked(u32 idx);
 extern "C" f32* GetPlayerPosition(u32 idx);
-extern "C" u8* lbl_8053AAF8;
-extern "C" u8* lbl_8053AB10;
+extern "C" u8* gGameContext;
+extern "C" u8* gGraphicsMgr;
 extern "C" char lbl_8046ADF0[];
-extern "C" void fn_802F86CC(void* mgr, void* pos, void* res, s32 id, f32 sx, f32 sy, struct SobDrawParam* prm);
+extern "C" void Map_DrawSpriteFrame(void* mgr, void* pos, void* res, s32 id, f32 sx, f32 sy, struct SobDrawParam* prm);
 extern "C" void Actor_SyncSpriteToGba(void* p, s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 
 extern "C" const f32 lbl_8053FFD8;
@@ -478,11 +478,11 @@ extern "C" void Peff_Init(u8* p) {
     kind = (*(u32*)(p + 0x90) >> 2) & 0x3f;
     if (kind == 3) {
         // Random jitter of the position (inline linear congruential RNG returning [1,2)).
-        u8* game = lbl_8053AAF8;
+        u8* game = gGameContext;
         *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
         u32 randBitsX = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
         *(f32*)(p + 0xc) += (f32)(s32)(lbl_8053FFEC * (*(f32*)&randBitsX - lbl_8053FFD8)) - lbl_8053FFE0;
-        game = lbl_8053AAF8;
+        game = gGameContext;
         *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
         u32 randBitsY = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
         *(f32*)(p + 0x10) += (f32)(s32)(lbl_8053FFEC * (*(f32*)&randBitsY - lbl_8053FFD8)) - lbl_8053FFF8;

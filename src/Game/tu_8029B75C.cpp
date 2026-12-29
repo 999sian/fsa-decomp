@@ -71,7 +71,7 @@ extern "C" void fn_8029B7BC(void) {
 extern "C" int GetPlayerRoom(int);
 extern "C" int Player_GetFacingByIndex(int);
 extern "C" f32* GetPlayerPosition(int);
-extern "C" bool fn_8022DB04(int);
+extern "C" bool IsPlayerPushing(int);
 extern "C" void fn_8029B7C0(void* this_) {
     s32 owner;
     s32 count;
@@ -97,7 +97,7 @@ extern "C" void fn_8029B7C0(void* this_) {
         owner = *(s32*)(self + 4);
         int room = GetPlayerRoom(i);
         if (room != owner) continue;
-        if (fn_8022DB04(i)) {
+        if (IsPlayerPushing(i)) {
             s32 mode = (*(u32*)(self + 0x90) >> 17) & 3;
             if (Player_GetFacingByIndex(i) == mode) {
                 f32* pos = GetPlayerPosition(i);

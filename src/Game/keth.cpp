@@ -51,7 +51,7 @@ struct KethRandom {
     }
 };
 struct KethGame { u8 pad[GAME_RNG_SEED]; KethRandom rnd; };
-extern KethGame* lbl_8053AAF8;
+extern KethGame* gGameContext;
 
 static inline f32 kethRandFrom(void* __restrict game, int multiplier = 0x19660d) {
     unsigned int* base = (unsigned int*)game;
@@ -154,7 +154,7 @@ extern "C" char* ActorPool_GetByHandle(void*, s32);
 extern "C" u8 fn_801F2DB4(void*, u32, u32, s32);
 extern "C" void Actor_FindNearestPlayer(void*, void*, u16*, s32*, f32*, s32*, s32, s32);
 extern "C" void ApproachClamped(f32*, f32, f32, f32);
-extern "C" void fn_801F2B7C(void*, s32, s32, s32);
+extern "C" void Actor_HitOverlappingPlayers(void*, s32, s32, s32);
 extern "C" void fn_801F714C(u16*, u16, s32, s32);
 extern "C" f32* GetPlayerPosition(s32);
 extern "C" void Actor_PlaySound(void*, u32, s32);
@@ -195,7 +195,7 @@ extern "C" void fn_8015CCF8(char* this_) {
     }
     if (fn_801F3D94(this_, 1)) return;
     if (fn_801F2FAC(this_)) {
-        if (*(u8*)(this_ + 0x25e) == 1 && kethRandFrom(lbl_8053AAF8) < 0.5f)
+        if (*(u8*)(this_ + 0x25e) == 1 && kethRandFrom(gGameContext) < 0.5f)
             Actor_CreateByID(GetActorPool(), 'HART', *(s32*)(this_ + 4), this_ + 0xc, 0, -1, -1);
         return;
     }
@@ -210,7 +210,7 @@ extern "C" void fn_8015CCF8(char* this_) {
             room = -1;
     }
     if (room < 0 && fn_801F2DB4(this_, 'NULL', 'NULL', 0)) {
-        if (*(u8*)(this_ + 0x25e) == 1 && kethRandFrom(lbl_8053AAF8) < 0.5f)
+        if (*(u8*)(this_ + 0x25e) == 1 && kethRandFrom(gGameContext) < 0.5f)
             Actor_CreateByID(GetActorPool(), 'HART', *(s32*)(this_ + 4), this_ + 0xc, 0, -1, -1);
         return;
     }
@@ -226,7 +226,7 @@ extern "C" void fn_8015CCF8(char* this_) {
     ApproachClamped((f32*)(this_ + 0x3c), *(f32*)(this_ + 0x274), 0.3f, 1.0f);
     ApproachClamped((f32*)(this_ + 0x40), *(f32*)(this_ + 0x278), 0.3f, 1.0f);
     ((JGeometry::TVec3<f32>*)(this_ + 0xc))->add(*(JGeometry::TVec3<f32>*)(this_ + 0x3c));
-    fn_801F2B7C(this_, -100, -1, 1);
+    Actor_HitOverlappingPlayers(this_, -100, -1, 1);
     switch (*(s32*)(this_ + 0x230)) {
     case 0: {
         changed = 0;
@@ -247,7 +247,7 @@ extern "C" void fn_8015CCF8(char* this_) {
             if (*(s32*)(this_ + 0x238) == 0 && index >= 0 && distance < 60.0f) {
                 *(u16*)(this_ + 0x268) = angle + 0x8000;
                 changed = 1;
-                *(s32*)(this_ + 0x238) = (s32)(50.0f * kethRandFrom(lbl_8053AAF8)) + 50;
+                *(s32*)(this_ + 0x238) = (s32)(50.0f * kethRandFrom(gGameContext)) + 50;
                 *(s32*)(this_ + 0x230) = 1;
             }
         } else {
@@ -257,16 +257,16 @@ extern "C" void fn_8015CCF8(char* this_) {
                 *(f32*)(this_ + 0x10) < GetPlayerPosition(player)[1] &&
                 (f32)fabs(*(f32*)(this_ + 0x10) - GetPlayerPosition(player)[1]) < 128.0f) {
                 changed = 1;
-                *(s32*)(this_ + 0x238) = (s32)(10.0f * kethRandFrom(lbl_8053AAF8)) + 10;
+                *(s32*)(this_ + 0x238) = (s32)(10.0f * kethRandFrom(gGameContext)) + 10;
                 if (*(f32*)(this_ + 0xc) > GetPlayerPosition(player)[0]) {
-                    *(s32*)(this_ + 0x244) = (s32)(4096.0f * kethRandFrom(lbl_8053AAF8)) + 0x1000;
+                    *(s32*)(this_ + 0x244) = (s32)(4096.0f * kethRandFrom(gGameContext)) + 0x1000;
                     *(u16*)(this_ + 0x25c) = 0x8000;
                 } else {
-                    *(s32*)(this_ + 0x244) = 0xf000 - (s32)(4096.0f * kethRandFrom(lbl_8053AAF8));
+                    *(s32*)(this_ + 0x244) = 0xf000 - (s32)(4096.0f * kethRandFrom(gGameContext));
                     *(u16*)(this_ + 0x25c) = 0x8001;
                 }
                 *(f32*)(this_ + 0x26c) = GetPlayerPosition(player)[1] - 32.0f;
-                *(s32*)(this_ + 0x23c) = (s32)(50.0f * kethRandFrom(lbl_8053AAF8)) + 50;
+                *(s32*)(this_ + 0x23c) = (s32)(50.0f * kethRandFrom(gGameContext)) + 50;
                 *(s32*)(this_ + 0x230) = 2;
             }
         }
@@ -286,7 +286,7 @@ extern "C" void fn_8015CCF8(char* this_) {
             *(s32*)(this_ + 0x234) = 6;
             if (*(s32*)(this_ + 0x238) == 0 && *(s32*)(this_ + 0x258) == 2 &&
                 !((KethVT*)this_)->canMove(*(s32*)(this_ + 4), this_ + 0xc)) {
-                *(s32*)(this_ + 0x238) = (s32)(20.0f * kethRandFrom(lbl_8053AAF8)) + 20;
+                *(s32*)(this_ + 0x238) = (s32)(20.0f * kethRandFrom(gGameContext)) + 20;
                 *(f32*)(this_ + 0x274) = 0.0f;
                 *(f32*)(this_ + 0x278) = 0.0f;
                 *(f32*)(this_ + 0x27c) = 0.0f;
@@ -314,7 +314,7 @@ extern "C" void fn_8015CCF8(char* this_) {
             *(s32*)(this_ + 0x234) = 6;
         }
         if (*(s32*)(this_ + 0x23c) == 0 && ((KethVT*)this_)->canMove(*(s32*)(this_ + 4), this_ + 0xc) == 1) {
-            *(s32*)(this_ + 0x238) = (s32)(20.0f * kethRandFrom(lbl_8053AAF8)) + 20;
+            *(s32*)(this_ + 0x238) = (s32)(20.0f * kethRandFrom(gGameContext)) + 20;
             *(f32*)(this_ + 0x274) = 0.0f;
             *(f32*)(this_ + 0x278) = 0.0f;
             *(f32*)(this_ + 0x27c) = 0.0f;
@@ -327,12 +327,11 @@ extern "C" void fn_8015CCF8(char* this_) {
         ApproachClamped((f32*)(this_ + 0x26c), *(f32*)(this_ + 0x270), 0.3f, 0.5f);
         {
             f32* table = sincosTable___5JMath;
-            u16 a = *(u16*)(this_ + 0x268) + *(s32*)(this_ + 0x244);
-            f32 sx = table[(a >> 5)*2];
-            f32 cy = table[(a >> 5)*2+1];
+            u16 a = *(u16*)(this_ + 0x268);
+            a += *(s32*)(this_ + 0x244);
             f32 r = *(f32*)(this_ + 0x26c);
-            sx = r * sx;
-            cy = r * cy;
+            f32 sx = r * table[(a >> 5)*2];
+            f32 cy = r * table[(a >> 5)*2+1];
             *(f32*)(this_ + 0xc) = *(f32*)(this_ + 0x280) + sx;
             *(f32*)(this_ + 0x10) = *(f32*)(this_ + 0x284) + cy;
         }
@@ -386,16 +385,16 @@ extern "C" void fn_8015D844(char* actorData) {
     }
     (u32&)keese->mKind = keese->mSpawnParam & 0xf;
     if (keese->mKind == KETH_KIND_HOVERING) {
-        *(s32*)(actorData + 0x24c) = (s32)(1.99f * kethRandFrom(lbl_8053AAF8));
-        if (kethRandFrom(lbl_8053AAF8) < 0.5f) {
-            *(s32*)(actorData + 0x254) = -((s32)(512.0f * kethRandFrom(lbl_8053AAF8)) + 0x200);
+        *(s32*)(actorData + 0x24c) = (s32)(1.99f * kethRandFrom(gGameContext));
+        if (kethRandFrom(gGameContext) < 0.5f) {
+            *(s32*)(actorData + 0x254) = -((s32)(512.0f * kethRandFrom(gGameContext)) + 0x200);
         } else {
-            *(s32*)(actorData + 0x254) = (s32)(512.0f * kethRandFrom(lbl_8053AAF8)) + 0x200;
+            *(s32*)(actorData + 0x254) = (s32)(512.0f * kethRandFrom(gGameContext)) + 0x200;
         }
     }
     if (keese->mKind == KETH_KIND_SCATTERED) {
-        keese->mPos.x += (f32)((s32)(9.0f * kethRandFrom(lbl_8053AAF8)) - 4);
-        keese->mPos.y += (f32)((s32)(9.0f * kethRandFrom(lbl_8053AAF8)) - 4);
+        keese->mPos.x += (f32)((s32)(9.0f * kethRandFrom(gGameContext)) - 4);
+        keese->mPos.y += (f32)((s32)(9.0f * kethRandFrom(gGameContext)) - 4);
         *(JGeometry::TVec3<f32>*)(actorData + 0x24) = keese->mPos;
     }
     *(f32*)(actorData + 0x26c) = 0.0f;

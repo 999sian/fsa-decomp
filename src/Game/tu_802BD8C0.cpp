@@ -8,13 +8,13 @@
 extern "C" u16 getMapTileId(void* a, s32 b);
 extern "C" void* GetAreaManager(void);
 extern "C" void* GetActorPool(void);
-extern "C" void fn_801F0D20(void*, s32);
+extern "C" void Actor_PlayJingle(void*, s32);
 extern "C" void fn_80138B7C(void*);
 extern "C" f32* GetPlayerPosition(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" u8 fn_801F75B4(void*, s32, f32*);
 extern void* gSoundMgr;
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern const f32 lbl_80540BE0;
 extern const f32 lbl_80540BE4;
 extern const f32 lbl_80540BE8;
@@ -62,18 +62,18 @@ extern "C" void fn_802BD924(RoomTrigger* trigger) {
                 if (trigger->mRepeatMode == RoomTrigger::TRIGGER_ONCE || (trigger->mRepeatMode == RoomTrigger::TRACK_CONDITION && !(u8)trigger->v11())) {
                     trigger->v10(0xff, 1);
                     if (trigger->mCondition == 0) {
-                        fn_801F0D20(trigger, 3);
+                        Actor_PlayJingle(trigger, 3);
                     }
                     if (trigger->mRepeatMode == RoomTrigger::TRIGGER_ONCE) {
                         trigger->mState = RoomTrigger::FINISHED;
                     }
                     if (trigger->mMusicMode == RoomTrigger::PLAY_MUSIC_IF_CHANGED) {
                         if (trigger->mInitialMusic != *(u32*)((u8*)gSoundMgr + SOUND_CURRENT_BGM)) {
-                            fn_80138B7C(lbl_8053AAF8);
+                            fn_80138B7C(gGameContext);
                             trigger->mMusicMode = RoomTrigger::MUSIC_STARTED;
                         }
                     } else if (trigger->mMusicMode == RoomTrigger::PLAY_MUSIC_ON_ACTIVATION) {
-                        fn_80138B7C(lbl_8053AAF8);
+                        fn_80138B7C(gGameContext);
                         trigger->mMusicMode = RoomTrigger::MUSIC_STARTED;
                     }
                 }
@@ -105,18 +105,18 @@ extern "C" void fn_802BD924(RoomTrigger* trigger) {
                 if (trigger->mRepeatMode == RoomTrigger::TRIGGER_ONCE || (trigger->mRepeatMode == RoomTrigger::TRACK_CONDITION && !(u8)trigger->v11())) {
                     trigger->v10(0xff, 1);
                     if (trigger->mCondition == 2 || trigger->mCondition == 4 || trigger->mCondition == 6 || trigger->mCondition == 8) {
-                        fn_801F0D20(trigger, 3);
+                        Actor_PlayJingle(trigger, 3);
                     }
                     if (trigger->mRepeatMode == RoomTrigger::TRIGGER_ONCE) {
                         trigger->mState = RoomTrigger::FINISHED;
                     }
                     if (trigger->mMusicMode == RoomTrigger::PLAY_MUSIC_IF_CHANGED) {
                         if (trigger->mInitialMusic != *(u32*)((u8*)gSoundMgr + SOUND_CURRENT_BGM)) {
-                            fn_80138B7C(lbl_8053AAF8);
+                            fn_80138B7C(gGameContext);
                             trigger->mMusicMode = RoomTrigger::MUSIC_STARTED;
                         }
                     } else if (trigger->mMusicMode == RoomTrigger::PLAY_MUSIC_ON_ACTIVATION) {
-                        fn_80138B7C(lbl_8053AAF8);
+                        fn_80138B7C(gGameContext);
                         trigger->mMusicMode = RoomTrigger::MUSIC_STARTED;
                     }
                 }

@@ -123,9 +123,9 @@ static inline bool roomSlotMatches(char* mgr, s32 i, JGeometry::TVec2<f32>& pos,
     return false;
 }
 
-extern char* lbl_8053AAF8;
+extern char* gGameContext;
 inline RoomArrays* roomArrays() {
-    return *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    return *(RoomArrays**)(*(char**)(gGameContext + 4) + 0x0C);
 }
 // Clears what the rooms remember about the one being left.
 static inline void clearRoomHistory() {
@@ -173,7 +173,7 @@ static inline int roomTileLeft(s32 i) {
 static inline int roomTileRight(s32 i) {
     return ((i + 1) & 0xf) != 0 ? i + 1 : i + 0xf1;
 }
-extern char* lbl_8053AB10;
+extern char* gGraphicsMgr;
 extern u8 gSaveSlots[];
 extern u8 lbl_80529DEC[];
 extern const u32 lbl_8046E1CC[];
@@ -225,15 +225,15 @@ void* GetPlayerPosition(s32);
 void fn_801F7B18();
 void* GetPlayerPosition(s32);
 s32 fn_8023CBC0(s32);
-s32 fn_8023BCD4(s32);
+s32 GetPlayerDrawAlpha(s32);
 void* fn_8023E604(s32);
-s32 fn_80230498(s32, const void*, s32, s32, s32, s32, s32);
+s32 SetPlayerPoseAtPosition(s32, const void*, s32, s32, s32, s32, s32);
   u8 fn_802DCE5C(char*, s32);
   void fn_802DEE2C(void);
   void fn_8023F78C(void);
   void fn_8023F728(void);
       void fn_8043D834(void*);
-          u32 MapData_GetTile(void*, s32, s32);
+                      u32 MapData_GetTile(void*, s32, s32);
     u32 fn_802DED40(s32, s32);
     void LoadBgCharData(void*, void*, int, int, int, int);
   }
@@ -246,7 +246,7 @@ struct FsaActorList {
     u8* getActor(s32 index) const { return actors[index]; }
 };
 static inline u8 getRoomTransitionFlag() {
-    char* manager = *(char**)(lbl_8053AB10 + 0x24);
+    char* manager = *(char**)(gGraphicsMgr + 0x24);
     return *(u8*)(manager + 0x1e8);
 }
 static inline FsaActorList* getActorList() {
@@ -271,50 +271,50 @@ extern "C" u8 fn_802D39FC(char* p) {
 }
 
 extern "C" u8 GbaLink_GetState(s32);
-extern "C" void fn_8043D67C(void*, s32, s32, s32);
+extern "C" void Hud_ShowMessage(void*, s32, s32, s32);
 extern "C" void fn_8043EDE8(void*, s32);
 extern "C" s32 Actor_CreateByID(void*, u32, u32, f32*, u32, s32, s32);
-extern void* lbl_8053AED0;
+extern void* gHud;
 #pragma opt_propagation off
 template <s32 fps>
 static inline void announceStageTime(char* p) {
     s32 framesLeft = *(s32*)(p + 0xc4);
     if (framesLeft == 30 * fps) {
-        if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
-            fn_8043D67C(lbl_8053AED0, 0x146, 0, 0);
+        if (*(u8*)(gGameContext + 0x7f) != 0) {
+            Hud_ShowMessage(gHud, 0x146, 0, 0);
         } else {
-            fn_8043D67C(lbl_8053AED0, 0x195, 0, 0);
+            Hud_ShowMessage(gHud, 0x195, 0, 0);
         }
         PlayMenuSound(gSoundMgr, 0x30, -1);
     } else if (framesLeft == 11 * fps) {
-        if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
-            fn_8043D67C(lbl_8053AED0, 0x147, 0, 0);
+        if (*(u8*)(gGameContext + 0x7f) != 0) {
+            Hud_ShowMessage(gHud, 0x147, 0, 0);
         } else {
-            fn_8043D67C(lbl_8053AED0, 0x196, 0, 0);
+            Hud_ShowMessage(gHud, 0x196, 0, 0);
         }
         PlayMenuSound(gSoundMgr, 0x30, -1);
     } else if (framesLeft == 5 * fps) {
-        fn_8043EDE8(lbl_8053AED0, framesLeft / fps);
+        fn_8043EDE8(gHud, framesLeft / fps);
         PlayMenuSound(gSoundMgr, 0x31, -1);
     } else if (framesLeft == 4 * fps) {
-        fn_8043EDE8(lbl_8053AED0, framesLeft / fps);
+        fn_8043EDE8(gHud, framesLeft / fps);
         PlayMenuSound(gSoundMgr, 0x32, -1);
     } else if (framesLeft == 3 * fps) {
-        fn_8043EDE8(lbl_8053AED0, framesLeft / fps);
+        fn_8043EDE8(gHud, framesLeft / fps);
         PlayMenuSound(gSoundMgr, 0x33, -1);
     } else if (framesLeft == 2 * fps) {
-        fn_8043EDE8(lbl_8053AED0, framesLeft / fps);
+        fn_8043EDE8(gHud, framesLeft / fps);
         PlayMenuSound(gSoundMgr, 0x34, -1);
     } else if (framesLeft == fps) {
-        fn_8043EDE8(lbl_8053AED0, framesLeft / fps);
+        fn_8043EDE8(gHud, framesLeft / fps);
         PlayMenuSound(gSoundMgr, 0x35, -1);
     } else if (framesLeft == 0) {
         f32 pos[3];
-        pos[0] = -*(f32*)(*(char**)(lbl_8053AB10 + 0x24) + 0x10);
-        pos[1] = -*(f32*)(*(char**)(lbl_8053AB10 + 0x24) + 0x20);
+        pos[0] = -*(f32*)(*(char**)(gGraphicsMgr + 0x24) + 0x10);
+        pos[1] = -*(f32*)(*(char**)(gGraphicsMgr + 0x24) + 0x20);
         pos[2] = 0.0f;
         pos[2] = 0.0f;
-        if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
+        if (*(u8*)(gGameContext + 0x7f) != 0) {
             Actor_CreateByID(GetActorPool(), 'TUTM', 0, pos, 0, -1, -1);
             *(s32*)(p + 0xc4) = 10 * 60 * fps;
         } else {
@@ -328,14 +328,14 @@ static inline void announceStageTime(char* p) {
 // seconds left, counts the last 5 seconds aloud, and at zero spawns the time-up actor at the
 // screen centre ('TUTM', which restarts the timer at 10 minutes, or 'TUGF').
 extern "C" void Stage_UpdateTimeLimit(char* p) {
-    u8 paused = *(u8*)(lbl_8053AAF8 + 0x94);
-    if (*(u8*)(lbl_8053AAF8 + 0x96) != 0) {
+    u8 paused = *(u8*)(gGameContext + 0x94);
+    if (*(u8*)(gGameContext + 0x96) != 0) {
         paused = 1;
     }
-    if (*(u8*)(lbl_8053AAF8 + 0x7e) == 0 && GbaLink_GetState(0)) {
+    if (*(u8*)(gGameContext + 0x7e) == 0 && GbaLink_GetState(0)) {
         paused = 1;
     }
-    if (*(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0xc) + 0x131f0) == 1) {
+    if (*(u8*)(*(char**)(*(char**)(gGameContext + 4) + 0xc) + 0x131f0) == 1) {
         if (*(s32*)(p + 0xc4) != 0 && paused == 0) {
             *(s32*)(p + 0xc4) -= 1;
 #if defined(VERSION_G4SP01)
@@ -350,7 +350,7 @@ extern "C" void Stage_UpdateTimeLimit(char* p) {
 }
 #pragma opt_propagation on
 extern "C" u8* fn_80403328(const char*);
-extern "C" void fn_80134DC0();
+extern "C" void fn_80134DC0(void*);
 extern const char* lbl_804A9710[][4];
 extern const char* lbl_804A9830[][4];
 extern const char lbl_8046E7B8[];
@@ -369,14 +369,46 @@ static inline void ParseRoomField(s32* field, u8* text, s32& index) {
 }
 
 static inline u32 IsPadConnected(int i) {
-    return (*(u8*)(lbl_8053AAF8+0x82) & (u8)(1<<i))!=0;
+    return (*(u8*)(gGameContext+0x82) & (u8)(1<<i))!=0;
+}
+
+static inline u32 IsPadConnectedPtr(const char* gc, int i) {
+    return (*(const u8*)(gc+0x82) & (u8)(1<<i))!=0;
 }
 
 static inline int UpdateAndCountPads() {
-    fn_80134DC0();
+    fn_80134DC0(gGameContext);
     int count=0;
     for (int i=0;i<4;++i) {
         if (IsPadConnected(i)==1) count++;
+    }
+    return count;
+}
+
+static inline int CountActivePads(const char* gc) {
+    int count=0;
+    for (int i=0;i<4;++i) {
+        if (IsPadConnectedPtr(gc, i)==1) count++;
+    }
+    return count;
+}
+
+static inline int UpdateAndCountPadsGcFirst() {
+    fn_80134DC0(gGameContext);
+    const char* gc = gGameContext;
+    int count=0;
+    for (int i=0;i<4;++i) {
+        if (IsPadConnectedPtr(gc, i)==1) count++;
+    }
+    return count;
+}
+
+static inline int UpdateAndCountPadsGcSecond() {
+    fn_80134DC0(gGameContext);
+    int count=0;
+    const char* gc = gGameContext;
+    for (int i=0;i<4;++i) {
+        if (IsPadConnectedPtr(gc, i)==1) count++;
     }
     return count;
 }
@@ -389,35 +421,38 @@ extern "C" void fn_802D3D48(char* p) {
     s32 index;
     s32 column;
     u8* text;
-    *(s32*)(*(char**)(*(char**)(lbl_8053AAF8+4)+0xC)+0x1328C)=0;
+    *(s32*)(*(char**)(*(char**)(gGameContext+4)+0xC)+0x1328C)=0;
     for (s32 i=0;i<10;i++)
         for (u32 j=0;j<10;j++)
             ((RoomArrays*)p)->roomNumbers[i][j]=255;
     index=0;
     column=0;
-    if (*(u8*)(lbl_8053AAF8+0x7F)==1) {
-        if (*(u8*)(lbl_8053AAF8+0x7E)==1)
+    if (*(u8*)(gGameContext+0x7F)==1) {
+        if (*(u8*)(gGameContext+0x7E)==1)
             text=fn_80403328(lbl_804A9710[*(s32*)(p+4)][*(s32*)(p+8)]);
         else
             text=fn_80403328(lbl_804A9830[*(s32*)(p+4)][*(s32*)(p+8)]);
         u8* scan=text;
         for (;;) { if (*scan==0x2Cu) break; index++; scan++; }
-        *(s32*)(p+0x14)=text[index+1]-'0';
+        ++index;
+        *(s32*)(p+0x14)=text[index]-'0';
         *(s32*)(p+0xC)=*(s32*)(p+0x14);
-        *(s32*)(p+0x18)=text[index+3]-'0';
+        index+=2;
+        *(s32*)(p+0x18)=text[index]-'0';
         *(s32*)(p+0x10)=*(s32*)(p+0x18);
-        index+=5;
+        index+=2;
         ParseRoomField((s32*)(p+0x34), text, index);
         *(s32*)(p+0x38)=*(s32*)(p+0x34);
-        *(s32*)(p+0x3C)=text[index+2]-'0';
-        index+=4;
+        index+=2;
+        *(s32*)(p+0x3C)=text[index]-'0';
+        index+=2;
         ParseRoomField((s32*)(p+0x40), text, index);
         index+=2;
         ParseRoomField((s32*)(p+0x44), text, index);
         bool flag;
-        if (*(u8*)(lbl_8053AAF8+0x7F)==0) flag=false;
+        if (*(u8*)(gGameContext+0x7F)==0) flag=false;
         else {
-            char* room=*(char**)(*(char**)(lbl_8053AAF8+4)+0xC);
+            char* room=*(char**)(*(char**)(gGameContext+4)+0xC);
             if (*(s32*)(room+4)==8 && *(s32*)(room+8)==3) flag=true;
             else flag=false;
         }
@@ -432,9 +467,10 @@ extern "C" void fn_802D3D48(char* p) {
             *(s32*)(p+0x50)+=(u8)(text[index+1]-'0');
             ++index;
         }
-        *(s32*)(p+0x54)=text[index+2]-'0';
+        index+=2;
+        *(s32*)(p+0x54)=text[index]-'0';
         if (*(s32*)(p+0x54)<2 || *(s32*)(p+0x54)>=8) *(s32*)(p+0x54)=5;
-        index+=4;
+        index+=2;
         *(s32*)(p+0x58)=text[index]-'0';
         for (;;) {
             if (text[index]==0xDu && text[index+1]==0xAu) {index+=2;break;}
@@ -465,13 +501,26 @@ extern "C" void fn_802D3D48(char* p) {
             }
         }
     } else {
-        int count=UpdateAndCountPads();
-        int shift;
-        int two;
-        two=0;
-        shift=0;
-        for (int i=0;i<count;i++,shift+=2) {
-            if (((*(u8*)(lbl_8053AAF8+0x83)>>shift)&3u)==2u) two++;
+        struct Local {
+            static inline u32 isPad(const u8* gc, int i) {
+                return (gc[0x82] & (u8)(1 << i)) != 0;
+            }
+            static inline int countPads(const u8*& gcOut) {
+                fn_80134DC0(gGameContext);
+                int count = 0;
+                const u8* gc = (const u8*)gGameContext;
+                for (int i = 0; i < 4; ++i) {
+                    if (isPad(gc, i) == 1) count++;
+                }
+                gcOut = gc;
+                return count;
+            }
+        };
+        const u8* gc;
+        const int count = Local::countPads(gc);
+        int two = 0;
+        for (int i = 0; i < count; ++i) {
+            if (((gc[0x83] >> (2 * i)) & 3u) == 2u) two++;
         }
         s32 line=*(s32*)(p+8)+*(s32*)(p+4)*4;
         if (two!=0) text=fn_80403328(lbl_8046E7B8);
@@ -503,8 +552,9 @@ extern "C" void fn_802D3D48(char* p) {
         cursor+=2;
         ParseRoomField((s32*)(p+0x34), text, cursor);
         *(s32*)(p+0x38)=*(s32*)(p+0x34);
-        *(s32*)(p+0x3C)=text[cursor+2]-'0';
-        cursor+=4;
+        cursor+=2;
+        *(s32*)(p+0x3C)=text[cursor]-'0';
+        cursor+=2;
         ParseRoomField((s32*)(p+0x40), text, cursor);
         cursor+=2;
         *(s32*)(p+0x48)=text[cursor]-'0';
@@ -522,11 +572,14 @@ extern "C" void fn_802D3D48(char* p) {
             *(s32*)(p+0x50)+=(u8)(text[cursor+1]-'0');
             ++cursor;
         }
-        *(s32*)(p+0x4C)=text[cursor+2]-'0';
+        cursor+=2;
+        *(s32*)(p+0x4C)=text[cursor]-'0';
         if (*(s32*)(p+0x4C)!=1 && *(s32*)(p+0x4C)!=2) *(s32*)(p+0x4C)=1;
-        *(s32*)(p+0x54)=text[cursor+4]-'0';
+        cursor+=2;
+        *(s32*)(p+0x54)=text[cursor]-'0';
         if (*(s32*)(p+0x54)<2 || *(s32*)(p+0x54)>=8) *(s32*)(p+0x54)=5;
-        *(s32*)(p+0x58)=text[cursor+6]-'0';
+        cursor+=2;
+        *(s32*)(p+0x58)=text[cursor]-'0';
     }
 }
 #pragma opt_propagation reset
@@ -537,7 +590,7 @@ extern "C" bool fn_802D46D8(char*, u32 index, u32 bit, u8 set) {
         u32 flags = roomArrays()->flags2D48[index][word];
         return (mask & flags) != 0;
     }
-    RoomArrays* p = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    RoomArrays* p = *(RoomArrays**)(*(char**)(gGameContext + 4) + 0x0C);
     p->flags2D48[index][word] |= lbl_8046E1CC[bit % 32];
     return true;
 }
@@ -611,10 +664,10 @@ extern "C" bool fn_802D49A8(char* p, s32 x, u16 value) {
     }
     u64 flags;
     if (x < 8) {
-        RoomArrays* rooms = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+        RoomArrays* rooms = *(RoomArrays**)(*(char**)(gGameContext + 4) + 0x0C);
         flags = rooms->flags1048[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)][0];
     } else {
-        RoomArrays* rooms = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+        RoomArrays* rooms = *(RoomArrays**)(*(char**)(gGameContext + 4) + 0x0C);
         flags = rooms->flags1048[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)][x - 7];
     }
     if ((mask & flags) != 0) {
@@ -643,9 +696,9 @@ extern "C" bool fn_802D4ADC(char* p, s32 x, u16 v) {
             }
             u64 word;
             if (x < 8) {
-                word = (*(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C))->flags1048[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)][0];
+                word = (*(RoomArrays**)(*(char**)(gGameContext + 4) + 0x0C))->flags1048[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)][0];
             } else {
-                word = (*(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C))->flags1048[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)][x - 7];
+                word = (*(RoomArrays**)(*(char**)(gGameContext + 4) + 0x0C))->flags1048[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)][x - 7];
             }
             if ((mask & word) != 0) {
                 return true;
@@ -668,16 +721,16 @@ extern "C" s32 fn_802D4C10(char*, s32 index, u16 value) {
     return -1;
 }
 
-extern "C" void MapData_SetTile(void* mgr, s32 room, s32 idx, u16 value);
+extern "C" void MapData_SetTile(void* mgr, s32 room, s32 idx, s32 value);
 extern "C" void fn_802DEC40(s32 index, s32 digit, u32 value);
-extern "C" void fn_8029EC84(void* p, u32 p2, u32 p3, u32 p4, u32 p5, u32 p6);
+extern "C" void TileMgr_ReplaceVerticalTilePair(void* p, u32 p2, u32 p3, u32 p4, u32 p5, u32 p6);
 extern "C" void fn_8029DEBC(void* p, u32 a, s32 room, s32 flag, s32 c, s32 value);
 extern "C" void fn_8029DF80(void* p, s32 x, u32 y, s32 a, s32 b, s32 c, s32 d);
 extern "C" void fn_8029DD50(void* p, s32 a, s32 room, s32 flag, s32 c, s32 v1, s32 v2, s32 v3);
 extern "C" void fn_8029DB2C(void* p, u32 a, u32 room, s32 flag, u32 v1, u32 v2, u32 v3, u32 v4, u16 v5, u16 v6);
 extern "C" void fn_802D4CCC(char* p, s32 room) {
     extern void* lbl_8053AC98;
-    extern const u16 lbl_8046CB88[];
+    extern const u16 gTerrainByTileId[];
     extern const u16 lbl_8046E190[][2];
     extern const char lbl_8046E7D4[];
     u16 t;
@@ -694,7 +747,7 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
     u16 td2;
     u16 tr2;
     u64 bit;
-    s32 i;
+    int i;
     s32 m;
     s32 n;
     s32 skip;
@@ -702,20 +755,20 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
     RoomArrays* ra = roomArrays();
     u64 flags = room < 8 ? ra->flags1048[*(s32*)((char*)ra + 0x18)][*(s32*)((char*)ra + 0x14)][0]
                          : ra->flags1048[*(s32*)((char*)ra + 0x18)][*(s32*)((char*)ra + 0x14)][room - 7];
-    bit = 1;
     state = (RoomTileState*)(p + 0x10000);
-    state->flags31B8[room] = 0;
+    bit = 1;
     m = 0;
     n = 0;
+    state->flags31B8[room] = 0;
     state->values31DF[room] = 0;
     if (room < 8) {
         for (i = 0; i < 0x800; i++) {
-            t = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room, i);
+            t = MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), room, i);
             if (t == 0x17 || t == 0x16) {
                 u32 d = fn_802DED40(room + 1, n);
                 roomArrays()->values2948[0][0x3c - n * 4] = i;
                 if ((u16)d == 0) {
-                    s32 v = (u16)MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room + 1, i);
+                    s32 v = (u16)MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), room + 1, i);
                     switch (v) {
                     case 0x28: case 0x29: case 0x2a: case 0x2b: case 0x2c: case 0x2d: case 0x2e: case 0x2f:
                         fn_802DEC40(room, n, v - 0x26);
@@ -731,7 +784,7 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
                         break;
                     }
                 } else {
-                    fn_8029EC84(lbl_8053AC98, i, room, 1, lbl_8046E190[(u16)d][0], lbl_8046E190[(u16)d][1]);
+                    TileMgr_ReplaceVerticalTilePair(lbl_8053AC98, i, room, 1, lbl_8046E190[(u16)d][0], lbl_8046E190[(u16)d][1]);
                     n++;
                 }
             } else if (t == 0x30 || t == 0x10 || t == 0xaa || t == 0x68 || t == 0x19c || t == 0x19d
@@ -744,74 +797,74 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
                 if ((flags & bit) != 0) {
                     switch (t) {
                     case 0x30:
-                        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x10);
+                        MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x10);
                         break;
                     case 0xaa:
                         fn_8029DEBC(lbl_8053AC98, room, i, 0, 0xbc, 0xbd);
                         break;
                     case 0x68:
-                        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x12);
+                        MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x12);
                         break;
                     case 0x19c:
-                        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x19e);
+                        MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x19e);
                         break;
                     case 0x19d:
-                        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x19f);
+                        MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x19f);
                         break;
                     case 0x80:
-                        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x9e);
+                        MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x9e);
                         break;
                     case 0x81:
                     case 0xe5:
-                        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x9d);
+                        MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x9d);
                         break;
                     case 0x9b:
                         fn_8029DF80(lbl_8053AC98, (i & 0x100) != ((i - 0x10) & 0x100) ? i - 0x110 : i - 0x10, room, 0x6e, 0x6f, 0x7e, 0x7f);
                         break;
                     case 0xfa:
-                        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x5a);
+                        MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x5a);
                         break;
                     case 0xdc:
-                        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x9e);
+                        MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x9e);
                         break;
                     case 0xdd:
-                        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x20);
+                        MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x20);
                         break;
                     case 0x3eb:
-                        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x3e0);
+                        MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x3e0);
                         break;
                     }
                 }
                 bit <<= 1;
                 m++;
             } else {
-                if (lbl_8046CB88[t] == 2 || lbl_8046CB88[t] == 0x3b) {
+                if (gTerrainByTileId[t] == 2 || gTerrainByTileId[t] == 0x3b) {
                     p[room + 0x131DF] = 1;
                 }
             }
         }
         {
-            void* res = (*(JKRArchive**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434820, lbl_8046E7D4);
-            LoadBgCharData(*(void**)(lbl_8053AB10 + 0x20), res, 0x180, 0, 0x40, 0xc0);
+            void* res = (*(JKRArchive**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434820, lbl_8046E7D4);
+            LoadBgCharData(*(void**)(gGraphicsMgr + 0x20), res, 0x180, 0, 0x40, 0xc0);
         }
         if (*(u8*)((char*)roomArrays() + 0x171) == 0) {
             {
-                void* res = (*(JKRArchive**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434820, lbl_8046E7D4);
-                LoadBgCharData(*(void**)(lbl_8053AB10 + 0x20), res, 0x2c0, 0, 0x5c0, 0x40);
+                void* res = (*(JKRArchive**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434820, lbl_8046E7D4);
+                LoadBgCharData(*(void**)(gGraphicsMgr + 0x20), res, 0x2c0, 0, 0x5c0, 0x40);
             }
             {
-                void* res = (*(JKRArchive**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434820, lbl_8046E7D4);
-                LoadBgCharData(*(void**)(lbl_8053AB10 + 0x20), res, 0x300, 0, 0x7c0, 0x40);
+                void* res = (*(JKRArchive**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434820, lbl_8046E7D4);
+                LoadBgCharData(*(void**)(gGraphicsMgr + 0x20), res, 0x300, 0, 0x7c0, 0x40);
             }
         }
     } else {
         for (i = 0; i < 0x800; i++) {
-            t = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room, i);
+            t = MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), room, i);
             if (t == 0x17 || t == 0x16) {
                 u32 d = fn_802DED40(room, n);
                 roomValueColumn(0x3c - n * 4)[(room - 7) * 64] = i;
                 if ((u16)d == 0) {
-                    s32 v = (u16)MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room + 8, i);
+                    s32 v = (u16)MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), room + 8, i);
                     switch (v) {
                     case 0x28: case 0x29: case 0x2a: case 0x2b: case 0x2c: case 0x2d: case 0x2e: case 0x2f:
                         fn_802DEC40(room, n, v - 0x26);
@@ -827,7 +880,7 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
                         break;
                     }
                 } else {
-                    fn_8029EC84(lbl_8053AC98, i, room, 8, lbl_8046E190[(u16)d][0], lbl_8046E190[(u16)d][1]);
+                    TileMgr_ReplaceVerticalTilePair(lbl_8053AC98, i, room, 8, lbl_8046E190[(u16)d][0], lbl_8046E190[(u16)d][1]);
                     n++;
                 }
             } else if (t == 0x26 || t == 0x27 || t == 0x36 || t == 0x37) {
@@ -860,9 +913,9 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
                 }
                 (roomValueColumn(m) + 1)[(room - 7) * 64] = other;
                 if ((flags & bit) != 0) {
-                    u16 tile = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room, other);
-                    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, tile);
-                    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, other, 0x20);
+                    u32 tile = MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), room, other);
+                    MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, (u16)tile);
+                    MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, other, 0x20);
                 }
                 bit <<= 2;
                 m += 2;
@@ -888,12 +941,12 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
                 down2 = roomTileDown(down);
                 right = roomTileRight(i);
                 right2 = roomTileRight(right);
-                tu = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room, up);
-                td = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room, down);
-                tl = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room, left);
-                tr = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room, right);
-                td2 = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room, down2);
-                tr2 = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room, right2);
+                tu = MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), room, up);
+                td = MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), room, down);
+                tl = MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), room, left);
+                tr = MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), room, right);
+                td2 = MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), room, down2);
+                tr2 = MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), room, right2);
                 if (t == 0x300) {
                     if (tl != 0x30a) skip = 1;
                 } else if (t == 0x310) {
@@ -954,44 +1007,44 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
                         case 0x6b:
                         case 0x70:
                         case 0x75:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x79);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x79);
                             break;
                         case 0x68:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x12);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x12);
                             break;
                         case 0x6a:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x50);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x50);
                             break;
                         case 0x71:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x7b);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x7b);
                             break;
                         case 0x72:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x7c);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x7c);
                             break;
                         case 0x5f:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x83);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x83);
                             break;
                         case 0xfa:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x5a);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x5a);
                             break;
                         case 0x74:
                         case 0x146:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x7d);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x7d);
                             break;
                         case 0xae:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0xaf);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0xaf);
                             break;
                         case 0x19c:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x19e);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x19e);
                             break;
                         case 0x19d:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x19f);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x19f);
                             break;
                         case 0x30:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x10);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x10);
                             break;
                         case 0x10:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x10);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x10);
                             break;
                         case 0xaa:
                             fn_8029DEBC(lbl_8053AC98, room, i, 0, 0xbc, 0xbd);
@@ -1001,81 +1054,81 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
                         case 0x44:
                         case 0x4e:
                         case 0x4f:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x11);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x11);
                             break;
                         case 0x43:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x50);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x50);
                             break;
                         case 0x45:
                         case 0x47:
                         case 0x49:
                         case 0x99:
                         case 0x9a:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x15);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x15);
                             break;
                         case 0x46:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x14);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x14);
                             break;
                         case 0x48:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x52);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x52);
                             break;
                         case 1:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x3e0);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x3e0);
                             break;
                         case 0x20:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x20);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x20);
                             break;
                         case 0x12:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x13);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x13);
                             break;
                         case 0x14:
                         case 0x52:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x15);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x15);
                             break;
                         case 0x50:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x51);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x51);
                             break;
                         case 0x76:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x77);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x77);
                             break;
                         case 0x3a:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x3b);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x3b);
                             break;
                         case 0x3f:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x3e);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x3e);
                             break;
                         case 0xbf:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0xbe);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0xbe);
                             break;
                         case 0xac:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x35);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x35);
                             break;
                         case 2:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0xb8);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0xb8);
                             break;
                         case 0x81:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x9d);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x9d);
                             break;
                         case 0x80:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x9e);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x9e);
                             break;
                         case 0xdc:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x9e);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x9e);
                             break;
                         case 0xdd:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x20);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x20);
                             break;
                         case 0xea:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x252);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x252);
                             break;
                         case 0xeb:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x253);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x253);
                             break;
                         case 0xec:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x254);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x254);
                             break;
                         case 0xf9:
-                            MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x25b);
+                            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, i, 0x25b);
                             break;
                         case 0x2e0:
                         case 0x348:
@@ -1200,7 +1253,7 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
                                     }
                                 }
                             };
-                            char* root = *(char**)(lbl_8053AAF8 + 4);
+                            char* root = *(char**)(gGameContext + 4);
                             RoomBit::setFlag((char*)*(u32*)(root + 0x0C), root, room, m, 0);
                             break;
                         }
@@ -1210,7 +1263,7 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
                     m++;
                 }
             } else {
-                if (lbl_8046CB88[t] == 2 || lbl_8046CB88[t] == 0x3b) {
+                if (gTerrainByTileId[t] == 2 || gTerrainByTileId[t] == 0x3b) {
                     p[room + 0x131DF] = 1;
                 }
             }
@@ -1219,11 +1272,11 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
 }
 
 extern "C" char* GetAreaManager() {
-    return *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    return *(char**)(*(char**)(gGameContext + 4) + 0x0C);
 }
 
 extern "C" void fn_802D6AAC(char*, u8 value) {
-    char* p = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    char* p = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
     *(u8*)(p + 0x131F9) = value;
 }
 
@@ -1253,17 +1306,17 @@ extern "C" void fn_802D6B24(char* p, s32 bit, u8 set) {
 }
 
 extern "C" void fn_802D6BC8(char*, u8 value) {
-    char* p = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    char* p = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
     *(u8*)(p + 0x131F4) = value;
 }
 
 extern "C" void fn_802D6BE0(char*, u8 value) {
-    char* p = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    char* p = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
     *(u8*)(p + 0x131F3) = value;
 }
 
 extern "C" void fn_802D6BF8(char*, u8 value) {
-    char* p = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    char* p = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
     *(u8*)(p + 0x131F2) = value;
 }
 
@@ -1300,24 +1353,45 @@ static inline bool roomPositionMatchesP(const JGeometry::TVec2<f32>* a, const JG
     return same;
 }
 extern "C" void fn_802D6C10(char* unused, JGeometry::TVec2<f32>* pos, u32 id) {
-    for (s32 i = 0; i < 8; i++) {
-        if (id == roomArrays()->owners13188[i]) {
-            if (roomPositionEquals(roomArrays()->positions13148[i], *pos)) {
-                roomArrays()->positions130E8[i].set(lbl_8054111C, lbl_8054111C);
-                roomArrays()->owners13128[i] = -1;
-                roomArrays()->positions13148[i].set(lbl_8054111C, lbl_8054111C);
-                roomArrays()->owners13188[i] = -1;
-                return;
-            }
+    struct Slot {
+        RoomArrays* rooms;
+        const JGeometry::TVec2<f32>* p;
+        bool same;
+        bool matches(s32 index, const JGeometry::TVec2<f32>* pos) {
+            p = &rooms->positions13148[index];
+            same = false;
+            f32 eps = 32.0f * FLT_EPSILON;
+            if (roomOffsetIsZero(p->x - pos->x, eps) && roomOffsetIsZero(p->y - pos->y, eps)) same = true;
+            return same;
         }
+    };
+    for (s32 i = 0; i < 8; ++i) {
+        Slot slot;
+        slot.rooms = roomArrays();
+        if (id != slot.rooms->owners13188[i]) continue;
+        if (!slot.matches(i, pos)) continue;
+        roomArrays()->positions130E8[i].set(lbl_8054111C, lbl_8054111C);
+        roomArrays()->owners13128[i] = -1;
+        roomArrays()->positions13148[i].set(lbl_8054111C, lbl_8054111C);
+        roomArrays()->owners13188[i] = -1;
+        return;
     }
 }
 
-extern "C" BOOL fn_802D6D70(void* unused, const JGeometry::TVec2<f32>* a, const JGeometry::TVec2<f32>* b, s32 owner, u32 key) {
+extern "C" BOOL AreaManager_RegisterDroppedKey(void* unused, const JGeometry::TVec2<f32>* a, const JGeometry::TVec2<f32>* b, s32 owner, u32 key) {
     bool found = false;
     for (s32 i = 0; i < 8; i++) {
-        char* mgr = *(char**)(lbl_8053AAF8 + 4);
-        bool same = roomPositionMatches2((*(RoomArrays**)(mgr + 0xC))->positions13148[i], *b);
+        char* mgr = *(char**)(gGameContext + 4);
+        struct Slot {
+            static bool matches(RoomArrays* rooms, s32 index, const JGeometry::TVec2<f32>& pos) {
+                bool same = false;
+                const JGeometry::TVec2<f32>& p = rooms->positions13148[index];
+                f32 eps = 32.0f * FLT_EPSILON;
+                if (roomOffsetIsZero(p.x - pos.x, eps) && roomOffsetIsZero(p.y - pos.y, eps)) same = true;
+                return same;
+            }
+        };
+        bool same = Slot::matches(*(RoomArrays**)(mgr + 0xC), i, *b);
         if (same) {
             if (key == ((RoomArrays*)*(u32*)(mgr + 0xC))->owners13188[i]) {
                 found = true;
@@ -1390,7 +1464,7 @@ insert:
 #pragma opt_common_subs reset
 #pragma opt_loop_invariants reset
 extern "C" bool fn_802D72BC(char*, s32 bit) {
-    char* p = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    char* p = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
     return (((u32*)(p + 0x12FE8))[bit / 32] & (1U << (bit % 32))) != 0;
 }
 
@@ -1423,39 +1497,39 @@ extern "C" void fn_802D73CC(char* p, s32 bit, u8 set) {
 
 extern "C" void fn_802D7440(char*, u8 value) {
     if (value == 1) {
-        u8 mode = *(u8*)(lbl_8053AAF8 + 0x7F);
+        u8 mode = *(u8*)(gGameContext + 0x7F);
         u8 enabled;
         if (mode != 0)
             enabled = gSaveSlots[*(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7C];
         else
             enabled = gSaveSlots[*(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7D];
         if (enabled != 1) {
-            char* p = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+            char* p = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
             *(u8*)(p + 0x131F0) = 0;
         } else if (mode != 0) {
-            if (*(u8*)(lbl_8053AAF8 + 0x7E) == 1) {
-                char* p = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+            if (*(u8*)(gGameContext + 0x7E) == 1) {
+                char* p = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
                 *(u8*)(p + 0x131F0) = 1;
             } else {
-                char* p = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+                char* p = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
                 *(u8*)(p + 0x131F0) = 0;
             }
         } else {
-            char* p = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+            char* p = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
             *(u8*)(p + 0x131F0) = 1;
         }
     } else {
-        char* p = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+        char* p = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
         *(u8*)(p + 0x131F0) = 0;
     }
 }
 
 extern "C" void fn_802D752C(char*, u8 value) {
-    char* p = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    char* p = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
     *(u8*)(p + 0x131EF) = value;
 }
 
-extern "C" u8 fn_802D7544(char* p, s32 index) {
+extern "C" u8 AreaManager_GetActorFlag(char* p, s32 index) {
     if (index >= 0 && index < 256) {
         char* base = p + 0x10000;
         char* rowp = base + *(s32*)(p + 0x18) * 0xa00;
@@ -1470,7 +1544,7 @@ extern "C" u8 fn_802D7544(char* p, s32 index) {
 }
 
 #pragma opt_propagation off
-extern "C" void fn_802D7584(char* p, s32 index, u8 value) {
+extern "C" void AreaManager_SetActorFlag(char* p, s32 index, u8 value) {
     if (index >= 0 && index < 256) {
         char* base = p + 0x10000;
         char* rowp = base + *(s32*)(p + 0x18) * 0xa00;
@@ -1523,17 +1597,17 @@ extern "C" void fn_802D7704(char* p, s32 bit, u8 value, s32 index) {
 }
 
 extern "C" void fn_802D7790(char*, s32 index, u32 mask) {
-    char* p = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    char* p = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
     ((u16*)(p + 0x131B8))[index] &= mask ^ 0xFF;
 }
 
 extern "C" void fn_802D77BC(char*, s32 index, u32 mask) {
-    char* p = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    char* p = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
     ((u16*)(p + 0x131B8))[index] |= mask;
 }
 
 extern "C" void fn_802D77E4(char*, s32 index, u16 value) {
-    char* p = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    char* p = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
     ((u16*)(p + 0x131B8))[index] = value;
 }
 
@@ -1544,55 +1618,55 @@ extern "C" bool fn_802D7804(RoomArrays* p, s32 index, u16 mask) {
 }
 #pragma scheduling reset
 extern "C" void fn_802D782C(char*, u8 value) {
-    char* p = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    char* p = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
     *(u8*)(p + 0x131DE) = value;
 }
 
 extern "C" void fn_802D7844(char*, u8 value, s32 index) {
     if (index >= 0 && index < 4) {
-        u8* p = (u8*)*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+        u8* p = (u8*)*(char**)(*(char**)(gGameContext + 4) + 0x0C);
         p[0x131D8 + index] = value;
     }
 }
 
 extern "C" void fn_802D7870(char*, u16 value) {
-    char* p = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    char* p = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
     *(u16*)(p + 0x131DC) = value;
 }
 
 extern "C" bool fn_802D7888(char*, s32 bit) {
-    char* p = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    char* p = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
     return ((1U << bit) & *(u32*)(p + 0x174)) != 0;
 }
 
 extern "C" void fn_802D78B4(char*, s32 bit, u8 set) {
     if (set) {
-        char* p = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+        char* p = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
         *(u32*)(p + 0x174) |= 1U << bit;
     } else {
-        char* p = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+        char* p = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
         *(u32*)(p + 0x174) &= (1U << bit) ^ 0xFFFFFFFF;
     }
 }
 
 extern "C" void fn_802D790C(char*, u8 value) {
-    char* p = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    char* p = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
     *(u8*)(p + 0x171) = value;
 }
 
 extern "C" void fn_802D7920(char*, u8 value) {
-    char* p = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    char* p = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
     *(u8*)(p + 0x170) = value;
 }
 
 extern "C" void fn_802D7934(char*, s32 value) {
-    char* p = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    char* p = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
     *(s32*)(p + 0x5C) = value;
 }
 
 extern "C" s32 fn_802D7948(char*) {
     s32 value;
-    char* p = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    char* p = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
     value = *(s32*)(p + 0x5C);
     if (value == 0)
         return *(s32*)(p + 0x58);
@@ -1600,10 +1674,10 @@ extern "C" s32 fn_802D7948(char*) {
 }
 
 extern "C" void fn_802D7970(char*, s32 value) {
-    char* p = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    char* p = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
     *(s32*)(p + 0x34) = value;
     if (value < 17) {
-        p = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+        p = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
         *(s32*)(p + 0x1328C) = 0;
     }
 }
@@ -1639,10 +1713,10 @@ extern "C" void AreaManager_ShakeRoom(char* p, s32 index, u8 value, f32 a, f32 b
 
 extern "C" u64 fn_802D7AC4(char* p, s32 index) {
     if (index < 8) {
-        RoomArrays* rooms = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+        RoomArrays* rooms = *(RoomArrays**)(*(char**)(gGameContext + 4) + 0x0C);
         return rooms->flags1048[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)][0];
     }
-    RoomArrays* rooms = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    RoomArrays* rooms = *(RoomArrays**)(*(char**)(gGameContext + 4) + 0x0C);
     return rooms->flags1048[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)][index - 7];
 }
 
@@ -1653,7 +1727,7 @@ extern "C" u32 fn_802D7B34(char* p, s32 index, s32 digit) {
     idx = index < 8 ? 0 : index - 7;
     shift = 60 - digit * 4;
     u64 mask = (u64)15 << shift;
-    RoomArrays* rooms = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    RoomArrays* rooms = *(RoomArrays**)(*(char**)(gGameContext + 4) + 0x0C);
     u64 value = rooms->flags1048[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)][idx];
     return (mask & value) >> shift;
 }
@@ -1663,13 +1737,13 @@ extern "C" void fn_802D7BE8(char* p, s32 index, s32 digit, u32 value) {
     {
         s32 shift = 60 - digit * 4;
         u64 mask = (u64)15 << shift;
-        RoomArrays* rooms = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+        RoomArrays* rooms = *(RoomArrays**)(*(char**)(gGameContext + 4) + 0x0C);
         rooms->flags1048[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)][idx] &= mask ^ (u64)-1;
     }
     {
         s32 shift = 60 - digit * 4;
         u64 mask = (u64)value << shift;
-        RoomArrays* rooms = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+        RoomArrays* rooms = *(RoomArrays**)(*(char**)(gGameContext + 4) + 0x0C);
         rooms->flags1048[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)][idx] |= mask;
     }
 }
@@ -1678,27 +1752,27 @@ extern "C" void fn_802D7D00(char* p, s32 index, s32 bit, u8 set) {
     index = index < 8 ? 0 : index - 7;
     if (set) {
         u64 mask = (u64)1 << bit;
-        RoomArrays* rooms = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+        RoomArrays* rooms = *(RoomArrays**)(*(char**)(gGameContext + 4) + 0x0C);
         rooms->flags1048[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)][index] |= mask;
     } else {
         u64 mask = (u64)1 << bit;
-        RoomArrays* rooms = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+        RoomArrays* rooms = *(RoomArrays**)(*(char**)(gGameContext + 4) + 0x0C);
         rooms->flags1048[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)][index] &= mask ^ (u64)-1;
     }
 }
 
 extern "C" u8 fn_802D7E04(char*, s32 index) {
-    char* p = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    char* p = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
     return (p + index)[0x308];
 }
 
 extern "C" u8 fn_802D7E1C(char*, s32 index) {
-    char* p = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    char* p = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
     return (p + index)[0x328];
 }
 
 extern "C" void fn_802D7E34(char*, s32 index) {
-    RoomArrays* p = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    RoomArrays* p = *(RoomArrays**)(*(char**)(gGameContext + 4) + 0x0C);
     if (p->counters308[index] < 255)
         ++p->counters308[index];
 }
@@ -1709,52 +1783,52 @@ extern "C" u8 fn_802D7E5C(char*, u8 index, s32 bit) {
 
 extern "C" void fn_802D7EB0(char*, u8 index, s32 bit, u8 set) {
     if (set) {
-        char* p = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+        char* p = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
         RoomMaskEntry* e = (RoomMaskEntry*)(p + 0x3C8);
         e[index].flags |= 1 << bit;
     } else {
-        char* p = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+        char* p = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
         RoomMaskEntry* e = (RoomMaskEntry*)(p + 0x3C8);
         e[index].flags &= (1U << bit) ^ 0xFFFFFFFF;
     }
 }
 
 #pragma peephole on
-extern "C" bool fn_802D7F40(char* p, s32 bit) {
+extern "C" bool AreaManager_IsSwitchSet(char* p, s32 bit) {
     u32 mask = 1U << bit;
     u32 flags = roomArrays()->flags348[*(u32*)(p + 4) & 0x0FFFFFFF][*(u32*)(p + 8) & 0x3FFFFFFF];
     return (mask & flags) != 0;
 }
-extern "C" void fn_802D7F84(char* p, s32 bit, u8 set) {
+extern "C" void AreaManager_SetSwitch(char* p, s32 bit, u8 set) {
     if (set) {
-        char* base = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+        char* base = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
         u32(*grid)[4] = (u32(*)[4])(base + 0x348);
         grid[*(s32*)(p + 4)][*(s32*)(p + 8)] |= 1U << bit;
     } else {
-        char* base = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+        char* base = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
         u32(*grid)[4] = (u32(*)[4])(base + 0x348);
         grid[*(s32*)(p + 4)][*(s32*)(p + 8)] &= (1U << bit) ^ 0xFFFFFFFF;
     }
 }
 
 extern "C" bool isRoomSwitchSet(char* p, s32 bit) {
-    RoomArrays* rooms = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    RoomArrays* rooms = *(RoomArrays**)(*(char**)(gGameContext + 4) + 0x0C);
     return ((1U << bit) & rooms->flags178[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)]) != 0;
 }
 
-extern "C" void fn_802D8050(char* p, s32 bit, u8 set, u8 value) {
+extern "C" void setRoomSwitch(char* p, s32 bit, u8 set, u8 value) {
     if (set) {
-        RoomArrays* base = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+        RoomArrays* base = *(RoomArrays**)(*(char**)(gGameContext + 4) + 0x0C);
         base->flags178[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)] |= 1U << bit;
-        base = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+        base = *(RoomArrays**)(*(char**)(gGameContext + 4) + 0x0C);
         if (base->counters308[bit] < 255)
             ++base->counters308[bit];
-        base = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+        base = *(RoomArrays**)(*(char**)(gGameContext + 4) + 0x0C);
         base->values328[bit] = value;
     } else {
-        RoomArrays* base = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+        RoomArrays* base = *(RoomArrays**)(*(char**)(gGameContext + 4) + 0x0C);
         base->flags178[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)] &= (1U << bit) ^ 0xFFFFFFFF;
-        base = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+        base = *(RoomArrays**)(*(char**)(gGameContext + 4) + 0x0C);
         base->values328[bit] = 255;
     }
 }
@@ -1770,8 +1844,8 @@ struct RoomActorRecord8328 {
 };
 inline f32 tileToWorld8328(u16 tile, f32 origin) { return 8.0f * tile + origin; }
 inline bool roomSpecial8328() {
-    if (*(u8*)(lbl_8053AAF8+0x7f)==0) return false;
-    char* g = *(char**)(lbl_8053AAF8+4);
+    if (*(u8*)(gGameContext+0x7f)==0) return false;
+    char* g = *(char**)(gGameContext+4);
     char* stage = *(char**)(g+0xc);
     if ((*(s32*)(stage+4)==9 && *(s32*)(stage+8)==3)
         || *(s32*)(*(char* volatile*)(g+0xc)+4)>=13) return true;
@@ -1781,7 +1855,7 @@ inline bool stagePair8328(s32 stage, s32 part) {
     return *(s32*)(lbl_80529DEC+SHARED_STAGE)==stage && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==part;
 }
 inline bool swordStage8328() {
-    if (*(u8*)(lbl_8053AAF8+0x7f)==0) return false;
+    if (*(u8*)(gGameContext+0x7f)==0) return false;
     if ((*(s32*)(lbl_80529DEC+SHARED_STAGE)==0 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==2)||(*(s32*)(lbl_80529DEC+SHARED_STAGE)==1 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==2)||(*(s32*)(lbl_80529DEC+SHARED_STAGE)==2 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==2)||(*(s32*)(lbl_80529DEC+SHARED_STAGE)==3 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==2)
       ||(*(s32*)(lbl_80529DEC+SHARED_STAGE)==4 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==2)||(*(s32*)(lbl_80529DEC+SHARED_STAGE)==5 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==2)||(*(s32*)(lbl_80529DEC+SHARED_STAGE)==6 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==2)||(*(s32*)(lbl_80529DEC+SHARED_STAGE)==7 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==1)
       ||(*(s32*)(lbl_80529DEC+SHARED_STAGE)==10 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==2)) return true;
@@ -1797,7 +1871,7 @@ extern "C" char* fn_802D8128(char* p, s32 index) {
             const char* name;
             s32 col = *(s32*)(p + 8);
             s32 row = *(s32*)(p + 4);
-            if (*(u8*)(lbl_8053AAF8 + 0x7F) == 1)
+            if (*(u8*)(gGameContext + 0x7F) == 1)
                 name = lbl_804A9530[row][col];
             else
                 name = lbl_80541128;
@@ -1821,7 +1895,7 @@ extern "C" char* fn_802D8228(char* p, s32 index) {
             const char* name;
             s32 col = *(s32*)(p + 8);
             s32 row = *(s32*)(p + 4);
-            if (*(u8*)(lbl_8053AAF8 + 0x7F) == 1)
+            if (*(u8*)(gGameContext + 0x7F) == 1)
                 name = lbl_804A9530[row][col];
             else
                 name = lbl_80541128;
@@ -1837,7 +1911,7 @@ extern "C" char* fn_802D8228(char* p, s32 index) {
     return 0;
 }
 #pragma opt_propagation on
-extern "C" u8* fn_804032E8(u32, const char*);
+extern "C" u8* Archive10_GetResource(u32, const char*);
 extern "C" char* fn_801E9AFC();
 extern "C" void fn_801EA384(char*, u8);
 extern "C" void* TzokManager_Get();
@@ -1882,7 +1956,7 @@ extern "C" void fn_802D8328(char* p, u8 reset, u8 flag) {
         *(u16*)((char*)roomArrays()+0x131dc)=0;
         s32 col=*(s32*)(p+8), row=*(s32*)(p+4);
         
-        if (*(u8*)(lbl_8053AAF8+0x7f)==1) data=(u8*)lbl_804A9530[row][col];
+        if (*(u8*)(gGameContext+0x7f)==1) data=(u8*)lbl_804A9530[row][col];
         else data=(u8*)lbl_80541128;
         s32 cellIndex=*(s32*)(p+0x18)*10;
         u8* cellp=(u8*)p; cellp+=cellIndex; s32 roomNo=(cellp+*(s32*)(p+0x14))[0x60];
@@ -1892,7 +1966,7 @@ extern "C" void fn_802D8328(char* p, u8 reset, u8 flag) {
         sprintf(buf,lbl_8046E820,(char*)data,roomNo/10,roomNo%10);
         char* name=(char*)data;
         tag += ((name[0]-0x20)<<16) + ((name[1]-0x20)<<8) + (name[2]-0x20);
-        data=fn_804032E8(tag,buf);
+        data=Archive10_GetResource(tag,buf);
         count=0;
         s32 ids[1025];
         fn_801EA384(fn_801E9AFC(),reset);
@@ -1956,7 +2030,7 @@ extern "C" void fn_802D8328(char* p, u8 reset, u8 flag) {
         }
         char* mgr=fn_801E9AFC();
         fn_801EA594(mgr+*(u8*)(mgr+0xf0)*0x78);
-        if (*(u8*)(lbl_8053AAF8+0x7f)!=0 && !roomSpecial8328()
+        if (*(u8*)(gGameContext+0x7f)!=0 && !roomSpecial8328()
             && !(*(s32*)(lbl_80529DEC+SHARED_STAGE)==0 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==1) && !(*(s32*)(lbl_80529DEC+SHARED_STAGE)==0 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==3) && !(*(s32*)(lbl_80529DEC+SHARED_STAGE)==1 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==3)
             && !(*(s32*)(lbl_80529DEC+SHARED_STAGE)==2 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==3) && !(*(s32*)(lbl_80529DEC+SHARED_STAGE)==3 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==3) && !(*(s32*)(lbl_80529DEC+SHARED_STAGE)==4 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==3)
             && !(*(s32*)(lbl_80529DEC+SHARED_STAGE)==5 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==1) && !(*(s32*)(lbl_80529DEC+SHARED_STAGE)==5 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==3) && !(*(s32*)(lbl_80529DEC+SHARED_STAGE)==6 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==1)
@@ -1976,7 +2050,7 @@ extern "C" void fn_802D8328(char* p, u8 reset, u8 flag) {
             pos.set(*(f32*)(p+0xcc),*(f32*)(p+0xd0),0.0f);
         Actor_CreateByID(GetActorPool(),0x5442474e,0,(f32*)&pos,number,-1,-1);
     }
-    if (*(u8*)(lbl_8053AAF8+0x7f)==1 && !swordStage8328()) {
+    if (*(u8*)(gGameContext+0x7f)==1 && !swordStage8328()) {
         JGeometry::TVec3<f32> pos;
             pos.set(*(f32*)(p+0xcc),*(f32*)(p+0xd0),0.0f);
         Actor_CreateByID(GetActorPool(),0x5357444c,0,(f32*)&pos,0,-1,-1);
@@ -2021,7 +2095,7 @@ extern "C" void fn_802D8328(char* p, u8 reset, u8 flag) {
 }
 #pragma opt_lifetimes reset
 static inline char* RoomMapRenderer802D() {
-    return *(char**)(lbl_8053AB10 + 0x20);
+    return *(char**)(gGraphicsMgr + 0x20);
 }
 static inline char* RoomExtraPath802D(char* p, s32 index, const char* format, s32 offset) {
     s32 y;
@@ -2032,7 +2106,7 @@ static inline char* RoomExtraPath802D(char* p, s32 index, const char* format, s3
             const char* name;
             s32 col = *(s32*)(p + 8);
             s32 row = *(s32*)(p + 4);
-            if (*(u8*)(lbl_8053AAF8 + 0x7F) == 1) name = lbl_804A9530[row][col];
+            if (*(u8*)(gGameContext + 0x7F) == 1) name = lbl_804A9530[row][col];
             else name = lbl_80541128;
             char* cell = p + y * 10;
             char* cell2 = cell + x;
@@ -2062,7 +2136,7 @@ extern "C" void fn_802D8D50(char* room, u8 backupLayers) {
     formatBase = lbl_8046E148;
     mapName = lbl_80540FDC;
     roomNumber = 0;
-    *(s32*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0xc) + 0x5c) = 0;
+    *(s32*)(*(char**)(*(char**)(gGameContext + 4) + 0xc) + 0x5c) = 0;
     {
         s32 col;
         s32 row;
@@ -2072,7 +2146,7 @@ extern "C" void fn_802D8D50(char* room, u8 backupLayers) {
             if (y >= 0 && y < 10) {
                 col = *(s32*)(room + 8);
                 row = *(s32*)(room + 4);
-                if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
+                if (*(u8*)(gGameContext + 0x7f) == 1) {
                     mapName = lbl_804A9530[row][col];
                 } else {
                     mapName = lbl_80541128;
@@ -2106,10 +2180,10 @@ extern "C" void fn_802D8D50(char* room, u8 backupLayers) {
     fn_802D4CCC(room, 0);
 
     bool skipExtraLayers;
-    if (*(u8*)(lbl_8053AAF8 + 0x7f) == 0) {
+    if (*(u8*)(gGameContext + 0x7f) == 0) {
         skipExtraLayers = false;
     } else {
-        char* gameState = *(char**)(lbl_8053AAF8 + 4);
+        char* gameState = *(char**)(gGameContext + 4);
         if ((*(s32*)(*(char**)(gameState + 0xc) + 4) == 9 && *(s32*)(*(char**)(gameState + 0xc) + 8) == 3) ||
             *(s32*)((char*)roomArrays() + 4) >= 0xd) {
             skipExtraLayers = true;
@@ -2153,29 +2227,29 @@ extern "C" void AreaManager_LoadBgResources(char* p) {
     char buf[32];
     char cl[32];
     char cl2[32];
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434820, resourceName); LoadBgCharData(*(void**)(lbl_8053AB10 + 0x20), res, 0, 0, 24576, 0); }
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434820, &fmt[0x760]); LoadBgCharData(*(void**)(lbl_8053AB10 + 0x20), res, 0, 1, 24576, 0); }
+    { void* res = (*(JKRArchive**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434820, resourceName); LoadBgCharData(*(void**)(gGraphicsMgr + 0x20), res, 0, 0, 24576, 0); }
+    { void* res = (*(JKRArchive**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434820, &fmt[0x760]); LoadBgCharData(*(void**)(gGraphicsMgr + 0x20), res, 0, 1, 24576, 0); }
     s32 index = *(s32*)(p + 0x40);
     if (index >= 0 && index < 28)
         name = lbl_804A9660[index];
     else
         name = lbl_8054106C;
     if (*(const u8*)name == 'u')
-        *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0xC) + 0x131F1) = 1;
+        *(u8*)(*(char**)(*(char**)(gGameContext + 4) + 0xC) + 0x131F1) = 1;
     sprintf(buf, fmt + 0x770, name);
     sprintf(cl, fmt + 0x728, name);
     sprintf(cl2, fmt + 0x74C, name);
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434820, buf); LoadBgCharData(*(void**)(lbl_8053AB10 + 0x20), res, 0, 0, 0, 0); }
+    { void* res = (*(JKRArchive**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434820, buf); LoadBgCharData(*(void**)(gGraphicsMgr + 0x20), res, 0, 0, 0, 0); }
     if (*(const u8*)name == 'c') {
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434820, fmt + 0x780); LoadBgCharData(*(void**)(lbl_8053AB10 + 0x20), res, 0, 1, 0, 0); }
+    { void* res = (*(JKRArchive**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434820, fmt + 0x780); LoadBgCharData(*(void**)(gGraphicsMgr + 0x20), res, 0, 1, 0, 0); }
     } else {
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434820, buf); LoadBgCharData(*(void**)(lbl_8053AB10 + 0x20), res, 0, 1, 0, 0); }
+    { void* res = (*(JKRArchive**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434820, buf); LoadBgCharData(*(void**)(gGraphicsMgr + 0x20), res, 0, 1, 0, 0); }
     }
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434C20, cl); fn_802F9DA8(*(void**)(lbl_8053AB10 + 0x20), res, 0, 0, 0, 0, 0); }
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434C20, cl2); fn_802F9DA8(*(void**)(lbl_8053AB10 + 0x20), res, 0, 1, 0, 0, 0); }
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434C20, cl2); fn_802F9DA8(*(void**)(lbl_8053AB10 + 0x20), res, 0, 2, 0, 0, 0); }
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53504C20, fmt + 0x790); fn_802F9BE8(*(void**)(lbl_8053AB10 + 0x20),res,0,0,0); }
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434820, fmt + 0x7A0); SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), res, 0, 0, 0, 0); }
+    { void* res = (*(JKRArchive**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434C20, cl); fn_802F9DA8(*(void**)(gGraphicsMgr + 0x20), res, 0, 0, 0, 0, 0); }
+    { void* res = (*(JKRArchive**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434C20, cl2); fn_802F9DA8(*(void**)(gGraphicsMgr + 0x20), res, 0, 1, 0, 0, 0); }
+    { void* res = (*(JKRArchive**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434C20, cl2); fn_802F9DA8(*(void**)(gGraphicsMgr + 0x20), res, 0, 2, 0, 0, 0); }
+    { void* res = (*(JKRArchive**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53504C20, fmt + 0x790); fn_802F9BE8(*(void**)(gGraphicsMgr + 0x20),res,0,0,0); }
+    { void* res = (*(JKRArchive**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434820, fmt + 0x7A0); SpriteMgr_LoadSch(*(void**)(gGraphicsMgr + 0x20), res, 0, 0, 0, 0); }
     index = *(s32*)(p + 0x44);
     const char* other;
     if (index >= 0 && index < 16)
@@ -2183,13 +2257,13 @@ extern "C" void AreaManager_LoadBgResources(char* p) {
     else
         other = lbl_805410DC;
     sprintf(buf, fmt + 0x7B8, other);
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434820, buf); SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), res, 0, 0, 28672, 0); }
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434C20, fmt + 0x7D0); SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), res, 0, 0, 0, 0, 0); }
+    { void* res = (*(JKRArchive**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434820, buf); SpriteMgr_LoadSch(*(void**)(gGraphicsMgr + 0x20), res, 0, 0, 28672, 0); }
+    { void* res = (*(JKRArchive**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434C20, fmt + 0x7D0); SpriteMgr_LoadScl(*(void**)(gGraphicsMgr + 0x20), res, 0, 0, 0, 0, 0); }
     bool skip;
-    if (*(u8*)(lbl_8053AAF8 + 0x7F) == 0) {
+    if (*(u8*)(gGameContext + 0x7F) == 0) {
         skip = false;
     } else {
-        char* g4 = *(char**)(lbl_8053AAF8 + 4);
+        char* g4 = *(char**)(gGameContext + 4);
         if ((*(s32*)(*(char**)(g4 + 0xC) + 4) == 9 && *(s32*)(*(char**)(g4 + 0xC) + 8) == 3) ||
             *(s32*)(*(char* volatile*)(g4 + 0xC) + 4) >= 13)
             skip = true;
@@ -2197,25 +2271,25 @@ extern "C" void AreaManager_LoadBgResources(char* p) {
             skip = false;
     }
     if ((u8)skip == 1) {
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434820, fmt + 0x7E8); SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), res, 0, 1, 0, 0); }
+    { void* res = (*(JKRArchive**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434820, fmt + 0x7E8); SpriteMgr_LoadSch(*(void**)(gGraphicsMgr + 0x20), res, 0, 1, 0, 0); }
     } else {
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434820, fmt + 0x7F8); SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), res, 0, 1, 0, 0); }
+    { void* res = (*(JKRArchive**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434820, fmt + 0x7F8); SpriteMgr_LoadSch(*(void**)(gGraphicsMgr + 0x20), res, 0, 1, 0, 0); }
     }
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434C20, fmt + 0x7D0); SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), res, 0, 1, 0, 0, 0); }
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434820, fmt + 0x808); SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), res, 0, 2, 0, 0); }
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434820, fmt + 0x818); SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), res, 0, 2, 16384, 0); }
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434C20, fmt + 0x7D0); SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), res, 0, 2, 0, 0, 0); }
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434820, fmt + 0x828); SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), res, 0, 3, 0, 0); }
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434C20, fmt + 0x7D0); SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), res, 0, 3, 0, 0, 0); }
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434C20, fmt + 0x838); SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), res, 0, 4, 0, 0, 0); }
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434C20, fmt + 0x838); SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), res, 0, 5, 0, 0, 0); }
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434C20, fmt + 0x838); SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), res, 0, 6, 0, 0, 0); }
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434C20, fmt + 0x838); SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), res, 0, 7, 0, 0, 0); }
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434C20, fmt + 0x838); SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), res, 0, 8, 0, 0, 0); }
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434C20, fmt + 0x838); SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), res, 0, 9, 0, 0, 0); }
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434C20, fmt + 0x838); SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), res, 0, 10, 0, 0, 0); }
-    { void* res = (*(JKRArchive**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434C20, fmt + 0x838); SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), res, 0, 11, 0, 0, 0); }
-    *(u8*)(*(char**)(lbl_8053AB10 + 0x20) + 0x2364) = 1;
+    { void* res = (*(JKRArchive**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434C20, fmt + 0x7D0); SpriteMgr_LoadScl(*(void**)(gGraphicsMgr + 0x20), res, 0, 1, 0, 0, 0); }
+    { void* res = (*(JKRArchive**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434820, fmt + 0x808); SpriteMgr_LoadSch(*(void**)(gGraphicsMgr + 0x20), res, 0, 2, 0, 0); }
+    { void* res = (*(JKRArchive**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434820, fmt + 0x818); SpriteMgr_LoadSch(*(void**)(gGraphicsMgr + 0x20), res, 0, 2, 16384, 0); }
+    { void* res = (*(JKRArchive**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434C20, fmt + 0x7D0); SpriteMgr_LoadScl(*(void**)(gGraphicsMgr + 0x20), res, 0, 2, 0, 0, 0); }
+    { void* res = (*(JKRArchive**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434820, fmt + 0x828); SpriteMgr_LoadSch(*(void**)(gGraphicsMgr + 0x20), res, 0, 3, 0, 0); }
+    { void* res = (*(JKRArchive**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434C20, fmt + 0x7D0); SpriteMgr_LoadScl(*(void**)(gGraphicsMgr + 0x20), res, 0, 3, 0, 0, 0); }
+    { void* res = (*(JKRArchive**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434C20, fmt + 0x838); SpriteMgr_LoadScl(*(void**)(gGraphicsMgr + 0x20), res, 0, 4, 0, 0, 0); }
+    { void* res = (*(JKRArchive**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434C20, fmt + 0x838); SpriteMgr_LoadScl(*(void**)(gGraphicsMgr + 0x20), res, 0, 5, 0, 0, 0); }
+    { void* res = (*(JKRArchive**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434C20, fmt + 0x838); SpriteMgr_LoadScl(*(void**)(gGraphicsMgr + 0x20), res, 0, 6, 0, 0, 0); }
+    { void* res = (*(JKRArchive**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434C20, fmt + 0x838); SpriteMgr_LoadScl(*(void**)(gGraphicsMgr + 0x20), res, 0, 7, 0, 0, 0); }
+    { void* res = (*(JKRArchive**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434C20, fmt + 0x838); SpriteMgr_LoadScl(*(void**)(gGraphicsMgr + 0x20), res, 0, 8, 0, 0, 0); }
+    { void* res = (*(JKRArchive**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434C20, fmt + 0x838); SpriteMgr_LoadScl(*(void**)(gGraphicsMgr + 0x20), res, 0, 9, 0, 0, 0); }
+    { void* res = (*(JKRArchive**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434C20, fmt + 0x838); SpriteMgr_LoadScl(*(void**)(gGraphicsMgr + 0x20), res, 0, 10, 0, 0, 0); }
+    { void* res = (*(JKRArchive**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434C20, fmt + 0x838); SpriteMgr_LoadScl(*(void**)(gGraphicsMgr + 0x20), res, 0, 11, 0, 0, 0); }
+    *(u8*)(*(char**)(gGraphicsMgr + 0x20) + 0x2364) = 1;
 }
 #pragma opt_propagation reset
 static inline const char* stageVariantName(char* p) {
@@ -2237,13 +2311,13 @@ extern "C" const char* GetStageTypeName(char* p) {
 }
 
 extern "C" const char* fn_802D9C7C(char*, s32 a, s32 b) {
-    if (*(u8*)(lbl_8053AAF8 + 0x7F) == 1)
+    if (*(u8*)(gGameContext + 0x7F) == 1)
         return lbl_804A9530[a][b];
     return lbl_80541128;
 }
 
 extern "C" void fn_802D9CB0(char*) {
-    fn_8030C85C(*(void**)(lbl_8053AB10 + 0x24));
+    fn_8030C85C(*(void**)(gGraphicsMgr + 0x24));
 }
 
 extern "C" void fn_802D3D48(char*);
@@ -2299,21 +2373,21 @@ extern "C" void AreaManager_InitFloor(char* area) {
     fn_801F7B18();
     fn_8016A3AC();
     fn_8016A330();
-    fn_80158B3C(*(void**)(lbl_8053AB10 + 0x2c));
+    fn_80158B3C(*(void**)(gGraphicsMgr + 0x2c));
     AreaManager_LoadBgResources(area);
     fn_802D8D50(area, 0);
     fn_802D8328(area, 1, 0);
-    char* camera = *(char**)(lbl_8053AB10 + 0x24);
+    char* camera = *(char**)(gGraphicsMgr + 0x24);
     *(f32*)(camera + 0x154) = *(f32*)(area + 0xcc);
     *(f32*)(camera + 0x158) = *(f32*)(area + 0xd0);
     *(f32*)(camera + 0x15c) = *(f32*)(area + 0xd4);
     *(f32*)(camera + 0x160) = *(f32*)(area + 0xd8);
     JGeometry::TVec3<f32> scroll(*(f32*)(area + 0xcc), *(f32*)(area + 0xd0), 0.0f);
-    *(JGeometry::TVec3<f32>*)(*(char**)(lbl_8053AB10 + 0x20) + 0x2368) = scroll;
+    *(JGeometry::TVec3<f32>*)(*(char**)(gGraphicsMgr + 0x20) + 0x2368) = scroll;
 }
 #pragma opt_common_subs reset
 static inline void resetRoomTimer(char* room) {
-    if (*(u8*)(lbl_8053AAF8 + 0x7F) == 1) {
+    if (*(u8*)(gGameContext + 0x7F) == 1) {
 #if defined(VERSION_G4SP01)
         if (fn_801365A8() == 1 && fn_80045948() != 1) {
             *(s32*)(room + 0xC4) = 10 * 60 * 50;
@@ -2343,13 +2417,13 @@ extern "C" void fn_802D9FE8(char* p, s32 a, s32 b) {
     *(s32*)(p + 0x20) = b;
 }
 
-extern "C" void fn_802D9FF4(char* p, s32 a, s32 b) {
+extern "C" void AreaManager_SetDestination(char* p, s32 a, s32 b) {
     *(s32*)(p + 0x24) = a;
     *(s32*)(p + 0x28) = b;
 }
 
 extern "C" u8 fn_802DA000(char*) {
-    return *(u8*)(*(char**)(lbl_8053AB10 + 0x24) + 0x1E8);
+    return *(u8*)(*(char**)(gGraphicsMgr + 0x24) + 0x1E8);
 }
 
 #pragma opt_lifetimes off
@@ -2468,25 +2542,25 @@ extern "C" void fn_802DA010(char* room) {
     *(s32*)(room + 0x14) = *(s32*)(room + 0x24);
     *(s32*)(room + 0x18) = *(s32*)(room + 0x28);
     fn_801F7E88(GetActorPool());
-    *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131EF) = 0;
-    u8 useLongTimer = *(u8*)(lbl_8053AAF8 + 0x7F);
+    *(u8*)(*(char**)(*(char**)(gGameContext + 4) + 0x0C) + 0x131EF) = 0;
+    u8 useLongTimer = *(u8*)(gGameContext + 0x7F);
     u8 entryEnabled = (useLongTimer ? *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7C) : *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7D)) == 1;
     if (entryEnabled == 1) {
         if ((useLongTimer ? *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7C) : *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7D)) != 1) {
-            *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F0) = 0;
+            *(u8*)(*(char**)(*(char**)(gGameContext + 4) + 0x0C) + 0x131F0) = 0;
         } else if (useLongTimer != 0) {
-            if (*(u8*)(lbl_8053AAF8 + 0x7E) == 1) {
-                *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F0) = 1;
+            if (*(u8*)(gGameContext + 0x7E) == 1) {
+                *(u8*)(*(char**)(*(char**)(gGameContext + 4) + 0x0C) + 0x131F0) = 1;
             } else {
-                *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F0) = 0;
+                *(u8*)(*(char**)(*(char**)(gGameContext + 4) + 0x0C) + 0x131F0) = 0;
             }
         } else {
-            *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F0) = 1;
+            *(u8*)(*(char**)(*(char**)(gGameContext + 4) + 0x0C) + 0x131F0) = 1;
         }
     } else {
-        *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F0) = 0;
+        *(u8*)(*(char**)(*(char**)(gGameContext + 4) + 0x0C) + 0x131F0) = 0;
     }
-    RoomArrays* rooms = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    RoomArrays* rooms = *(RoomArrays**)(*(char**)(gGameContext + 4) + 0x0C);
     rooms->flags178[*(s32*)(room + 0x18)][*(s32*)(room + 0x14)] &= ROOM_FLAGS_KEEP_ON_ENTRY;
     clearRoomHistory();
     fn_8038D454();
@@ -2497,22 +2571,22 @@ extern "C" void fn_802DA010(char* room) {
     fn_80308D0C();
     resetRoomTimer(room);
     fn_8013C8CC(GetParticleSystem());
-    *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131DE) = 0;
+    *(u8*)(*(char**)(*(char**)(gGameContext + 4) + 0x0C) + 0x131DE) = 0;
     placeRoomPlayers(room);
     fn_8022BD70();
     fn_8037AE30(lbl_8053AD70);
     fn_802D8328(room, 0, 0);
     {
-        char* tracking = *(char**)(lbl_8053AB10 + 0x24);
+        char* tracking = *(char**)(gGraphicsMgr + 0x24);
         *(f32*)(tracking + 0x154) = *(f32*)(room + 0xCC);
         *(f32*)(tracking + 0x158) = *(f32*)(room + 0xD0);
         *(f32*)(tracking + 0x15C) = *(f32*)(room + 0xD4);
         *(f32*)(tracking + 0x160) = *(f32*)(room + 0xD8);
     }
     roomOrigin.set(*(f32*)(room + 0xCC), *(f32*)(room + 0xD0), lbl_8054111C);
-    JGeometry::setTVec3f(&roomOrigin.x, (f32*)(*(char**)(lbl_8053AB10 + 0x20) + 0x2368));
+    JGeometry::setTVec3f(&roomOrigin.x, (f32*)(*(char**)(gGraphicsMgr + 0x20) + 0x2368));
     f32* firstPlayerPos = (f32*)GetPlayerPosition(0);
-    u8* tracking = *(u8**)(lbl_8053AB10 + 0x24);
+    u8* tracking = *(u8**)(gGraphicsMgr + 0x24);
     if (tracking[0x840] == 0) {
         tracking[0x840] = 1;
         *(f32*)(tracking + 0x844) = *(f32*)(tracking + 0x84C) = firstPlayerPos[0];
@@ -2537,7 +2611,7 @@ extern "C" u8 fn_802DA630(char* p) {
         for (i = 0; i < 4; i++) {
             v = *(JGeometry::TVec3<f32>*)GetPlayerPosition(i);
             v.x += offset;
-            fn_80230498(i, &v, (u16)fn_8023CBC0(i), 0xff, -0x80, -0x80, 1);
+            SetPlayerPoseAtPosition(i, &v, (u16)fn_8023CBC0(i), 0xff, -0x80, -0x80, 1);
         }
         count = getActorList()->getCount();
         for (i = 0; i < count; i++) {
@@ -2588,7 +2662,7 @@ extern "C" void fn_802DA788(char* p) {
         fn_801F7CAC(GetActorPool());
         fn_801F6204(GetActorPool(), 0);
         fn_80308D0C();
-        *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131DE) = 0;
+        *(u8*)(*(char**)(*(char**)(gGameContext + 4) + 0x0C) + 0x131DE) = 0;
         fn_8013C8CC(GetParticleSystem());
         L::place(p);
         fn_8022BD70();
@@ -2597,7 +2671,7 @@ extern "C" void fn_802DA788(char* p) {
     }
 }
 
-#pragma opt_common_subs on
+#pragma opt_lifetimes off
 extern "C" void fn_802DA8DC(char* p) {
     JGeometry::TVec3<f32> camera;
     *(s32*)(p + 0x14) = *(s32*)(p + 0x24);
@@ -2608,23 +2682,30 @@ extern "C" void fn_802DA8DC(char* p) {
     clearStageOwners();
     ((u8*)roomArrays())[0x171] = 1;
     *(s32*)((char*)roomArrays() + 0x174) = 0;
-    int tile = 0;
-    for (int i = 0; i < 16; i += 8, tile += 8) {
-        int plane = tile + 0x131DF;
-        for (int k = 0; k < 8; k++) {
-            (&((RoomArrays*)p)->flags131B8[i])[k] = 0;
-            (&p[plane])[k] = 0;
+    struct Tiles {
+        static inline void clear(char* p, int& i) {
+            for (char* row = p; i < 16; row += 16, i += 8) {
+                int plane;
+                u16* tiles = (u16*)(row + 0x131B8);
+                plane = i + 0x131DF;
+                for (int k = 0; k < 8; k++) {
+                    tiles[k] = 0;
+                    (&p[plane])[k] = 0;
+                }
+            }
         }
-    }
+    };
+    int tile = 0;
+    Tiles::clear(p, tile);
     ((u8*)roomArrays())[0x131DE] = 0;
     ((u8*)roomArrays())[0x131EF] = 0;
-    u8 flag = *(u8*)(lbl_8053AAF8 + 0x7F);
+    u8 flag = *(u8*)(gGameContext + 0x7F);
     u8 ok = (flag ? *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7C) : *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7D)) == 1;
     if (ok == 1) {
         if ((flag ? *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7C) : *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7D)) != 1) {
             ((u8*)roomArrays())[0x131F0] = 0;
         } else if (flag != 0) {
-            if (*(u8*)(lbl_8053AAF8 + 0x7E) == 1) {
+            if (*(u8*)(gGameContext + 0x7E) == 1) {
                 ((u8*)roomArrays())[0x131F0] = 1;
             } else {
                 ((u8*)roomArrays())[0x131F0] = 0;
@@ -2651,24 +2732,24 @@ extern "C" void fn_802DA8DC(char* p) {
     ((u8*)roomArrays())[0x131DE] = 0;
     fn_8023F78C();
     fn_8023F728();
-    fn_8043D834(lbl_8053AED0);
+    fn_8043D834(gHud);
     placeRoomPlayers(p);
     fn_8022BD70();
     fn_8037AE30(lbl_8053AD70);
     fn_802D8328(p, 0, 0);
     {
-        char* a = *(char**)(lbl_8053AB10 + 0x24);
+        char* a = *(char**)(gGraphicsMgr + 0x24);
         *(f32*)(a + 0x154) = *(f32*)(p + 0xCC);
         *(f32*)(a + 0x158) = *(f32*)(p + 0xD0);
         *(f32*)(a + 0x15C) = *(f32*)(p + 0xD4);
         *(f32*)(a + 0x160) = *(f32*)(p + 0xD8);
     }
     camera.set(*(f32*)(p + 0xCC), *(f32*)(p + 0xD0), lbl_8054111C);
-    JGeometry::setTVec3f(&camera.x, (f32*)(*(char**)(lbl_8053AB10 + 0x20) + 0x2368));
+    JGeometry::setTVec3f(&camera.x, (f32*)(*(char**)(gGraphicsMgr + 0x20) + 0x2368));
     resetRoomTimer(p);
     fn_8023F78C();
     f32* pos = (f32*)GetPlayerPosition(0);
-    u8* a = *(u8**)(lbl_8053AB10 + 0x24);
+    u8* a = *(u8**)(gGraphicsMgr + 0x24);
     if (a[0x840] == 0) {
         a[0x840] = 1;
         *(f32*)(a + 0x844) = *(f32*)(a + 0x84C) = pos[0];
@@ -2678,7 +2759,7 @@ extern "C" void fn_802DA8DC(char* p) {
         *(f32*)(a + 0x1D8) = lbl_8054115C;
     }
 }
-#pragma opt_common_subs reset
+#pragma opt_lifetimes reset
 extern "C" void fn_802DB6F0(char* p) {
     extern const f32 lbl_80541158;
     extern const f32 lbl_8054115C;
@@ -2687,25 +2768,25 @@ extern "C" void fn_802DB6F0(char* p) {
     *(s32*)(p + 0x14) = *(s32*)(p + 0x24);
     *(s32*)(p + 0x18) = *(s32*)(p + 0x28);
     fn_801F7E88(GetActorPool());
-    *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131EF) = 0;
-    u8 flag = *(u8*)(lbl_8053AAF8 + 0x7F);
+    *(u8*)(*(char**)(*(char**)(gGameContext + 4) + 0x0C) + 0x131EF) = 0;
+    u8 flag = *(u8*)(gGameContext + 0x7F);
     u8 ok = (flag ? *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7C) : *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7D)) == 1;
     if (ok == 1) {
         if ((flag ? *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7C) : *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7D)) != 1) {
-            *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F0) = 0;
+            *(u8*)(*(char**)(*(char**)(gGameContext + 4) + 0x0C) + 0x131F0) = 0;
         } else if (flag != 0) {
-            if (*(u8*)(lbl_8053AAF8 + 0x7E) == 1) {
-                *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F0) = 1;
+            if (*(u8*)(gGameContext + 0x7E) == 1) {
+                *(u8*)(*(char**)(*(char**)(gGameContext + 4) + 0x0C) + 0x131F0) = 1;
             } else {
-                *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F0) = 0;
+                *(u8*)(*(char**)(*(char**)(gGameContext + 4) + 0x0C) + 0x131F0) = 0;
             }
         } else {
-            *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F0) = 1;
+            *(u8*)(*(char**)(*(char**)(gGameContext + 4) + 0x0C) + 0x131F0) = 1;
         }
     } else {
-        *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F0) = 0;
+        *(u8*)(*(char**)(*(char**)(gGameContext + 4) + 0x0C) + 0x131F0) = 0;
     }
-    RoomArrays* base = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    RoomArrays* base = *(RoomArrays**)(*(char**)(gGameContext + 4) + 0x0C);
     base->flags178[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)] &= 0xFFFF0000;
     clearRoomHistory();
     fn_8038D454();
@@ -2716,26 +2797,26 @@ extern "C" void fn_802DB6F0(char* p) {
     fn_80308D0C();
     resetRoomTimer(p);
     fn_8013C8CC(GetParticleSystem());
-    *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131DE) = 0;
+    *(u8*)(*(char**)(*(char**)(gGameContext + 4) + 0x0C) + 0x131DE) = 0;
     placeRoomPlayers(p);
     fn_8022BD70();
     fn_8037AE30(lbl_8053AD70);
     fn_802D8328(p, 0, 0);
     {
-        char* a = *(char**)(lbl_8053AB10 + 0x24);
+        char* a = *(char**)(gGraphicsMgr + 0x24);
         *(f32*)(a + 0x154) = *(f32*)(p + 0xCC);
         *(f32*)(a + 0x158) = *(f32*)(p + 0xD0);
         *(f32*)(a + 0x15C) = *(f32*)(p + 0xD4);
         *(f32*)(a + 0x160) = *(f32*)(p + 0xD8);
     }
     w.set(*(f32*)(p + 0xCC), *(f32*)(p + 0xD0), lbl_8054111C);
-    JGeometry::setTVec3f(&w.x, (f32*)(*(char**)(lbl_8053AB10 + 0x20) + 0x2368));
+    JGeometry::setTVec3f(&w.x, (f32*)(*(char**)(gGraphicsMgr + 0x20) + 0x2368));
     resetRoomTimer(p);
     for (int i = 0; i < 4; i++) {
-        fn_80230498(i, fn_8023E604(i), (u16)fn_8023CBC0(i), fn_8023BCD4(i), -0x80, -0x80, 1);
+        SetPlayerPoseAtPosition(i, fn_8023E604(i), (u16)fn_8023CBC0(i), GetPlayerDrawAlpha(i), -0x80, -0x80, 1);
     }
     f32* pos = (f32*)fn_8023E604(0);
-    u8* a = *(u8**)(lbl_8053AB10 + 0x24);
+    u8* a = *(u8**)(gGraphicsMgr + 0x24);
     if (a[0x840] == 0) {
         a[0x840] = 1;
         *(f32*)(a + 0x844) = *(f32*)(a + 0x84C) = pos[0];
@@ -2753,7 +2834,7 @@ extern "C" void fn_8022ADCC();
 extern "C" void fn_8022ADE4();
 extern "C" void fn_8023F6C4();
 extern "C" void fn_8023077C();
-extern "C" void fn_8022F9E4(s32,s32,s32,s32);
+extern "C" void TryPlayerPickUpActor(s32,s32,s32,s32);
 #pragma opt_lifetimes off
 extern "C" void fn_802DBD60(char* p) {
     *(s32*)(p + 0x14) = *(s32*)(p + 0x24);
@@ -2761,7 +2842,7 @@ extern "C" void fn_802DBD60(char* p) {
     fn_801F7E88(GetActorPool());
     ((u8*)roomArrays())[0x131EF] = 0;
     u8 enabled;
-    if (*(u8*)(lbl_8053AAF8 + 0x7F) != 0) {
+    if (*(u8*)(gGameContext + 0x7F) != 0) {
         const u8* data = gSaveSlots;
         s32 index = *(s32*)(data + 0x10);
         enabled = data[index * 0xc8 + 0x7c];
@@ -2772,7 +2853,7 @@ extern "C" void fn_802DBD60(char* p) {
     }
     enabled = enabled == 1;
     if (enabled == 1) {
-        if (*(u8*)(lbl_8053AAF8 + 0x7F) != 0) {
+        if (*(u8*)(gGameContext + 0x7F) != 0) {
             const u8* data = gSaveSlots;
             s32 index = *(s32*)(data + 0x10);
             enabled = data[index * 0xc8 + 0x7c];
@@ -2783,8 +2864,8 @@ extern "C" void fn_802DBD60(char* p) {
         }
         if (enabled != 1) {
             ((u8*)roomArrays())[0x131F0] = 0;
-        } else if (*(u8*)(lbl_8053AAF8 + 0x7F) != 0) {
-            if (*(u8*)(lbl_8053AAF8 + 0x7E) == 1) {
+        } else if (*(u8*)(gGameContext + 0x7F) != 0) {
+            if (*(u8*)(gGameContext + 0x7E) == 1) {
                 ((u8*)roomArrays())[0x131F0] = 1;
             } else {
                 ((u8*)roomArrays())[0x131F0] = 0;
@@ -2812,7 +2893,7 @@ extern "C" void fn_802DBD60(char* p) {
         ((u8*)roomArrays())[0x131F3] = 0;
         ((u8*)roomArrays())[0x131F4] = 0;
         ((u8*)roomArrays())[0x131F5] = 0;
-        fn_80158B3C(*(void**)(lbl_8053AB10 + 0x2C));
+        fn_80158B3C(*(void**)(gGraphicsMgr + 0x2C));
         for (int i = 0; i < 4; i++) {
             if (Player_IsEnabled(i) != 0) {
                 fn_80235918(i);
@@ -2825,7 +2906,7 @@ extern "C" void fn_802DBD60(char* p) {
         if (v < 0x11) {
             *(s32*)((u8*)roomArrays() + 0x1328C) = 0;
         }
-        fn_80138B7C(lbl_8053AAF8);
+        fn_80138B7C(gGameContext);
         fn_8022ADCC();
         fn_8016A3AC();
         fn_8016A330();
@@ -2839,12 +2920,12 @@ extern "C" void fn_802DBD60(char* p) {
                 fn_80304C10(i, name, 0x6017000, 1, 0);
             }
             sprintf(name, lbl_80489968, stageVariantName(p));
-            void* res = (*(JKRArchive**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource('SCH ', name);
-            SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), res, 0, 0, 0x7000, 0);
+            void* res = (*(JKRArchive**)(gGameContext + GAME_UI_ARCHIVE))->getResource('SCH ', name);
+            SpriteMgr_LoadSch(*(void**)(gGraphicsMgr + 0x20), res, 0, 0, 0x7000, 0);
         }
 #endif
     } else if (mode == 3) {
-        fn_80158B3C(*(void**)(lbl_8053AB10 + 0x2C));
+        fn_80158B3C(*(void**)(gGraphicsMgr + 0x2C));
         char* b = (char*)roomArrays();
         if (*(s32*)(b + 4) != 7 || *(s32*)(b + 8) != 3) {
             fn_8022ADE4();
@@ -2870,13 +2951,13 @@ extern "C" void fn_802DBD60(char* p) {
         vec.z = 0.0f;
         Actor_CreateByID(GetActorPool(), 'GLWP', 0, (f32*)&vec, 0x100, -1, -1);
     }
-    char* m = *(char**)(lbl_8053AB10 + 0x24);
+    char* m = *(char**)(gGraphicsMgr + 0x24);
     *(f32*)(m + 0x154) = *(f32*)(p + 0xCC);
     *(f32*)(m + 0x158) = *(f32*)(p + 0xD0);
     *(f32*)(m + 0x15C) = *(f32*)(p + 0xD4);
     *(f32*)(m + 0x160) = *(f32*)(p + 0xD8);
     JGeometry::TVec3<f32> position(*(f32*)(p + 0xCC), *(f32*)(p + 0xD0), 0.0f);
-    *(JGeometry::TVec3<f32>*)(*(char**)(lbl_8053AB10 + 0x20) + 0x2368) = position;
+    *(JGeometry::TVec3<f32>*)(*(char**)(gGraphicsMgr + 0x20) + 0x2368) = position;
     resetRoomTimer(p);
     fn_8023F78C();
     u8 state = ((u8*)roomArrays())[0x131F9];
@@ -2887,10 +2968,10 @@ extern "C" void fn_802DBD60(char* p) {
     }
     for (int i = 0; i < 4; i++) {
         s32 value = ((RoomArrays*)p)->owners131A8[i];
-        if (value >= 0) fn_8022F9E4(i, value, 0, 1);
+        if (value >= 0) TryPlayerPickUpActor(i, value, 0, 1);
     }
     f32* player = (f32*)GetPlayerPosition(0);
-    u8* camera = *(u8**)(lbl_8053AB10 + 0x24);
+    u8* camera = *(u8**)(gGraphicsMgr + 0x24);
     if (!camera[0x840]) {
         camera[0x840] = 1;
         *(f32*)(camera + 0x844) = *(f32*)(camera + 0x84c) = player[0];
@@ -2902,12 +2983,12 @@ extern "C" void fn_802DBD60(char* p) {
 }
 #pragma opt_lifetimes reset
 extern "C" u8 fn_802DCD0C(char*) {
-    return *(u8*)(*(char**)(lbl_8053AB10 + 0x24) + 0x1E8);
+    return *(u8*)(*(char**)(gGraphicsMgr + 0x24) + 0x1E8);
 }
 
 extern "C" u8 fn_802DCD1C(char* p, const s32* direction) {
     s32 result = 0;
-    if (*(u8*)(*(char**)(lbl_8053AB10 + 0x24) + 0x1E8) == 0) {
+    if (*(u8*)(*(char**)(gGraphicsMgr + 0x24) + 0x1E8) == 0) {
         if (direction[0] > 0)
             ++*(s32*)(p + 0x14);
         else if (direction[0] < 0)
@@ -2920,7 +3001,7 @@ extern "C" u8 fn_802DCD1C(char* p, const s32* direction) {
         fn_801F7E88(GetActorPool());
         fn_802D8D50(p, 1);
         fn_802D8328(p, 0, 0);
-        fn_8030C928(*(void**)(lbl_8053AB10 + 0x24), (const f32*)(p + 0xCC));
+        fn_8030C928(*(void**)(gGraphicsMgr + 0x24), (const f32*)(p + 0xCC));
         result = 1;
     }
     return result;
@@ -2930,7 +3011,7 @@ extern "C" void fn_802DCDF4(char* p) {
     fn_801F7CAC(GetActorPool());
     fn_801F6204(GetActorPool(), 0);
     fn_80308D0C();
-    char* base = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    char* base = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
     *(u8*)(base + 0x131DE) = 0;
     fn_8013C8CC(GetParticleSystem());
     *(u8*)(p + 0xC9) = 0;
@@ -2939,10 +3020,10 @@ extern "C" void fn_802DCDF4(char* p) {
 extern "C" u8 fn_802DCE5C(char* room, s32 stepAddress) {
     // When no transition is active, clear the old room history and start a one-cell move.
     u32 started = 0;
-    if (*(u8*)(*(char**)(lbl_8053AB10 + 0x24) + 0x1E8) == 0) {
-        *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131EF) = 0;
+    if (*(u8*)(*(char**)(gGraphicsMgr + 0x24) + 0x1E8) == 0) {
+        *(u8*)(*(char**)(*(char**)(gGameContext + 4) + 0x0C) + 0x131EF) = 0;
         u8 profileMode;
-        if (*(u8*)(lbl_8053AAF8 + 0x7F) != 0) {
+        if (*(u8*)(gGameContext + 0x7F) != 0) {
             profileMode = *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7C);
         } else {
             profileMode = *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7D);
@@ -2950,26 +3031,26 @@ extern "C" u8 fn_802DCE5C(char* room, s32 stepAddress) {
         u32 modeEnabled = profileMode == 1;
         if (modeEnabled == 1) {
             u8 currentMode;
-            if (*(u8*)(lbl_8053AAF8 + 0x7F) != 0) {
+            if (*(u8*)(gGameContext + 0x7F) != 0) {
                 currentMode = *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7C);
             } else {
                 currentMode = *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7D);
             }
             if (currentMode != 1) {
-                *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F0) = 0;
-            } else if (*(u8*)(lbl_8053AAF8 + 0x7F) != 0) {
-                if (*(u8*)(lbl_8053AAF8 + 0x7E) == 1) {
-                    *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F0) = 1;
+                *(u8*)(*(char**)(*(char**)(gGameContext + 4) + 0x0C) + 0x131F0) = 0;
+            } else if (*(u8*)(gGameContext + 0x7F) != 0) {
+                if (*(u8*)(gGameContext + 0x7E) == 1) {
+                    *(u8*)(*(char**)(*(char**)(gGameContext + 4) + 0x0C) + 0x131F0) = 1;
                 } else {
-                    *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F0) = 0;
+                    *(u8*)(*(char**)(*(char**)(gGameContext + 4) + 0x0C) + 0x131F0) = 0;
                 }
             } else {
-                *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F0) = 1;
+                *(u8*)(*(char**)(*(char**)(gGameContext + 4) + 0x0C) + 0x131F0) = 1;
             }
         } else {
-            *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F0) = 0;
+            *(u8*)(*(char**)(*(char**)(gGameContext + 4) + 0x0C) + 0x131F0) = 0;
         }
-        char* roomEntry = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + *(s32*)(room + 0x18) * 0x28;
+        char* roomEntry = *(char**)(*(char**)(gGameContext + 4) + 0x0C) + *(s32*)(room + 0x18) * 0x28;
         roomEntry += *(s32*)(room + 0x14) * 4;
         *(u32*)(roomEntry + 0x178) &= ROOM_FLAGS_KEEP_ON_ENTRY;
         clearRoomHistory();
@@ -2990,11 +3071,11 @@ extern "C" u8 fn_802DCE5C(char* room, s32 stepAddress) {
         fn_80231424();
         fn_801F7E88(GetActorPool());
         fn_802D8D50(room, 1);
-        *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F3) = 0;
-        *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F4) = 0;
+        *(u8*)(*(char**)(*(char**)(gGameContext + 4) + 0x0C) + 0x131F3) = 0;
+        *(u8*)(*(char**)(*(char**)(gGameContext + 4) + 0x0C) + 0x131F4) = 0;
         fn_802D8328(room, 0, 0);
-        *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F2) = 0;
-        fn_8030C9E4(*(char**)(lbl_8053AB10 + 0x24), room + 0xCC);
+        *(u8*)(*(char**)(*(char**)(gGameContext + 4) + 0x0C) + 0x131F2) = 0;
+        fn_8030C9E4(*(char**)(gGraphicsMgr + 0x24), room + 0xCC);
         started = 1;
     }
     return (u8)started;
@@ -3007,7 +3088,7 @@ extern "C" u8 fn_802DD3D4(char* p, s32* param_2) {
     u32 result = 0;
     u32 mask = 0xf;
     *(u8*)(p + 0xc9) = 0;
-    if (*(u8*)(*(char**)(lbl_8053AB10 + 0x24) + 0x1e8) == 0) {
+    if (*(u8*)(*(char**)(gGraphicsMgr + 0x24) + 0x1e8) == 0) {
         s32 count = *(s32*)((char*)GetActorPool() + 0x1008);
         s32 off;
         s32 i;
@@ -3064,11 +3145,11 @@ extern "C" void AreaManager_UpdateScreenEffects(char* area) {
 
     f32 shakeX = *(f32*)(area + 0xf0);
     f32 shakeY = *(f32*)(area + 0xf4);
-    if (*(s32*)(lbl_8053AAF8 + 0x5c) & 2) {
+    if (*(s32*)(gGameContext + 0x5c) & 2) {
         shakeY = -shakeY;
         shakeX = -shakeX;
     }
-    char* camera = *(char**)(lbl_8053AB10 + 0x24);
+    char* camera = *(char**)(gGraphicsMgr + 0x24);
     *(f32*)(camera + 0x1dc) = shakeX;
     *(f32*)(camera + 0x1e0) = shakeY;
     *(f32*)(camera + 0x1e4) = 0.0f;
@@ -3077,7 +3158,7 @@ extern "C" void AreaManager_UpdateScreenEffects(char* area) {
         if (Player_IsEnabled(player)) {
             s32 playerShakeX = (s32)*(f32*)(area + GetPlayerRoom(player) * 8 + 0xf0);
             s32 playerShakeY = (s32)*(f32*)(area + GetPlayerRoom(player) * 8 + 0xf4);
-            if (*(s32*)(lbl_8053AAF8 + 0x5c) & 2) {
+            if (*(s32*)(gGameContext + 0x5c) & 2) {
                 playerShakeY = -playerShakeY;
                 playerShakeX = -playerShakeX;
             }
@@ -3101,13 +3182,13 @@ extern "C" void AreaManager_UpdateScreenEffects(char* area) {
         }
     }
 
-    if (*(s32*)(lbl_8053AAF8 + 0x4c) == 7) {
+    if (*(s32*)(gGameContext + 0x4c) == 7) {
         bool paused;
-        if (*(u8*)(lbl_8053AAF8 + 0x7f) == 0) {
+        if (*(u8*)(gGameContext + 0x7f) == 0) {
             paused = false;
         } else {
             char* state;
-            char* scene = *(char**)(lbl_8053AAF8 + 0x4);
+            char* scene = *(char**)(gGameContext + 0x4);
             state = *(char* volatile*)(scene + 0xc);
             if (*(s32*)(state + 0x4) == 9 && *(s32*)(state + 0x8) == 3) goto active;
             if (*(s32*)(*(char* volatile*)(scene + 0xc) + 0x4) >= 0xd) {
@@ -3117,7 +3198,7 @@ active:
                 paused = false;
             }
         }
-        if (!paused && *(u8*)(*(char**)(lbl_8053AB10 + 0x24) + 0x1e8) == 0) {
+        if (!paused && *(u8*)(*(char**)(gGraphicsMgr + 0x24) + 0x1e8) == 0) {
             Stage_UpdateTimeLimit(area);
         }
     }
@@ -3146,35 +3227,33 @@ extern "C" void fn_802D8D50(char* p, u8 v);
 extern "C" void fn_802D8328(char* p, u8 a, u8 b);
 extern "C" void fn_80134D14(void* p, u8 v);
 extern "C" void fn_8023F1D4(int, void*, int, int, u8);
-extern "C" u32 fn_8030AAF4(s32 i);
+extern "C" u32 PlayerIndexToPadChannel(s32 i);
 extern "C" u8 fn_8030A308(void* a, u32 b);
 extern "C" void GbaLink_QueueStageFiles(s32 i);
 extern "C" void fn_80134FE0(void*,u8);
 extern "C" void fn_80134FBC(void*,u8);
 extern "C" u8 fn_803B8EBC(s32);
-extern void* lbl_8053AD30;
-static inline void clearRoomTilesA(char* p) {
-    int tile = 0;
-    for (int i = 0; i < 16; i += 8, tile += 8) {
-        int plane = i + 0x131DF;
-        for (int k = 0; k < 8; k++) {
-            ((u16*)(p + 0x131B8 + tile * 2))[k] = 0;
-            (&p[plane])[k] = 0;
-        }
-    }
-}
+extern void* gPadState;
+#pragma opt_lifetimes off
 extern "C" void fn_802DD808(char* p) {
+    struct Save {
+        static inline u32 flags() {
+            const u8* data = gSaveSlots;
+            s32 index = *(s32*)(data + 0x10);
+            return *(u32*)(data + index * 0xC8 + 0x28);
+        }
+    };
     *(s32*)((char*)roomArrays() + 0x1328C) = 0;
     fn_802DEE2C();
-    resetStageFlags();
+    clearStageFlags();
     clearStageOwners();
     for (int i = 0; i < 16; i++) {
         ((JGeometry::TVec2<f32>*)(p + 0xF0))[i].set(0.0f, 0.0f);
     }
     fn_802D3D48(p);
     for (int i = 0; i < 4; i++) {
-        if (IsPadConnected(i) == 1 && fn_8030A308(lbl_8053AD30, fn_8030AAF4(i)) == 1) {
-            if (*(u8*)(lbl_8053AAF8 + 0x7F) == 0 || *(s32*)(lbl_80529DEC + SHARED_STAGE) != 10
+        if (IsPadConnected(i) == 1 && fn_8030A308(gPadState, PlayerIndexToPadChannel(i)) == 1) {
+            if (*(u8*)(gGameContext + 0x7F) == 0 || *(s32*)(lbl_80529DEC + SHARED_STAGE) != 10
                 || *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) != 2) {
                 GbaLink_QueueStageFiles(i);
             }
@@ -3184,11 +3263,25 @@ extern "C" void fn_802DD808(char* p) {
     ((u8*)roomArrays())[0x170] = 1;
     ((u8*)roomArrays())[0x171] = 1;
     *(s32*)((char*)roomArrays() + 0x174) = 0;
-    clearRoomTilesA(p);
+    struct Tiles {
+        static inline void clear(char* p) {
+            int i = 0;
+            for (char* row = p; i < 16; row += 16, i += 8) {
+                int plane;
+                u16* tiles = (u16*)(row + 0x131B8);
+                plane = i + 0x131DF;
+                for (int k = 0; k < 8; k++) {
+                    tiles[k] = 0;
+                    (&p[plane])[k] = 0;
+                }
+            }
+        }
+    };
+    Tiles::clear(p);
     ((u8*)roomArrays())[0x131DE] = 0;
     ((u8*)roomArrays())[0x131EF] = 0;
     u8 v;
-    if (*(u8*)(lbl_8053AAF8 + 0x7F) != 0) {
+    if (*(u8*)(gGameContext + 0x7F) != 0) {
         v = *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7C);
     } else {
         v = *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7D);
@@ -3196,15 +3289,15 @@ extern "C" void fn_802DD808(char* p) {
     u32 enabled = v == 1;
     if (enabled == 1) {
         u8 v2;
-        if (*(u8*)(lbl_8053AAF8 + 0x7F) != 0) {
+        if (*(u8*)(gGameContext + 0x7F) != 0) {
             v2 = *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7C);
         } else {
             v2 = *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x7D);
         }
         if (v2 != 1) {
             ((u8*)roomArrays())[0x131F0] = 0;
-        } else if (*(u8*)(lbl_8053AAF8 + 0x7F) != 0) {
-            if (*(u8*)(lbl_8053AAF8 + 0x7E) == 1) {
+        } else if (*(u8*)(gGameContext + 0x7F) != 0) {
+            if (*(u8*)(gGameContext + 0x7E) == 1) {
                 ((u8*)roomArrays())[0x131F0] = 1;
             } else {
                 ((u8*)roomArrays())[0x131F0] = 0;
@@ -3221,7 +3314,7 @@ extern "C" void fn_802DD808(char* p) {
     ((u8*)roomArrays())[0x131F4] = 0;
     ((u8*)roomArrays())[0x131F9] = 0;
     ((u8*)roomArrays())[0x131F5] = 0;
-    fn_80134D14(lbl_8053AAF8, 0);
+    fn_80134D14(gGameContext, 0);
     AreaManager_LoadBgResources(p);
     fn_802D8D50(p, 0);
     placeRoomPlayers(p);
@@ -3236,13 +3329,13 @@ extern "C" void fn_802DD808(char* p) {
     spawnGBA[1] = 0.0f;
     spawnGBA[2] = 0.0f;
     Actor_CreateByID(GetActorPool(), 'GBAO', 0, spawnGBA, 0, -1, -1);
-    char* m = *(char**)(lbl_8053AB10 + 0x24);
+    char* m = *(char**)(gGraphicsMgr + 0x24);
     *(f32*)(m + 0x154) = *(f32*)(p + 0xCC);
     *(f32*)(m + 0x158) = *(f32*)(p + 0xD0);
     *(f32*)(m + 0x15C) = *(f32*)(p + 0xD4);
     *(f32*)(m + 0x160) = *(f32*)(p + 0xD8);
     JGeometry::TVec3<f32> camera(*(f32*)(p + 0xCC), *(f32*)(p + 0xD0), 0.0f);
-    *(JGeometry::TVec3<f32>*)(*(char**)(lbl_8053AB10 + 0x20) + 0x2368) = camera;
+    *(JGeometry::TVec3<f32>*)(*(char**)(gGraphicsMgr + 0x20) + 0x2368) = camera;
     resetRoomTimer(p);
     for (int i = 0; i < 4; i++) {
         *(f32*)(p + 0x1323C + i * 4) = 0.0f;
@@ -3251,19 +3344,20 @@ extern "C" void fn_802DD808(char* p) {
         ((RoomArrays*)p)->values1326C[i] = 0.0f;
         ((RoomArrays*)p)->values1327C[i] = 0;
     }
-    fn_80134FE0(lbl_8053AAF8, 0);
-    fn_80134FBC(lbl_8053AAF8, 0);
+    fn_80134FE0(gGameContext, 0);
+    fn_80134FBC(gGameContext, 0);
     for (int i = 0; i < 4; i++) {
         ((RoomArrays*)p)->values131D8[i] = 0;
     }
-    if (*(u32*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x28) & 0x1000) *(u8*)(p + 0x131F7) |= 1;
-    if (*(u32*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x28) & 0x20000) *(u8*)(p + 0x131F7) |= 2;
-    if (*(u32*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x28) & 0x100000) *(u8*)(p + 0x131F7) |= 4;
-    if (*(u32*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xC8 + 0x28) & 0x1000000) *(u8*)(p + 0x131F7) |= 8;
+    if (Save::flags() & 0x1000) *(u8*)(p + 0x131F7) |= 1;
+    if (Save::flags() & 0x20000) *(u8*)(p + 0x131F7) |= 2;
+    if (Save::flags() & 0x100000) *(u8*)(p + 0x131F7) |= 4;
+    if (Save::flags() & 0x1000000) *(u8*)(p + 0x131F7) |= 8;
     for (int i = 0; i < 8; i++) {
         if (fn_803B8EBC(i)) *(u8*)(p + 0x131F8) |= (u8)(1 << i);
     }
 }
+#pragma opt_lifetimes reset
 #pragma opt_loop_invariants reset
 extern "C" void* fn_802DE604(void* p, s16 freeFlag) {
     if (p != 0) {
@@ -3308,9 +3402,9 @@ extern "C" void* fn_802DE64C(char* p) {
 }
 
 extern "C" bool fn_802DE764(s32 a, s32 b, s32 c) {
-    if (*(u8*)(lbl_8053AAF8 + 0x7F) == 0)
+    if (*(u8*)(gGameContext + 0x7F) == 0)
         return false;
-    char* p = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    char* p = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
     if (a == *(s32*)(p + 4) && b == *(s32*)(p + 8)
         && c == (u8)(p + *(s32*)(p + 0x18) * 10)[*(s32*)(p + 0x14) + 0x60])
         return true;
@@ -3318,16 +3412,16 @@ extern "C" bool fn_802DE764(s32 a, s32 b, s32 c) {
 }
 
 extern "C" bool fn_802DE7CC() {
-    if (*(u8*)(lbl_8053AAF8 + 0x7F) == 0)
+    if (*(u8*)(gGameContext + 0x7F) == 0)
         return false;
-    char* p = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    char* p = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
     if (*(s32*)(p + 4) == 0 && *(s32*)(p + 8) == 0)
         return true;
     return false;
 }
 
 extern "C" bool fn_802DE814(void) {
-    if (*(u8*)(lbl_8053AAF8 + 0x7F) == 0)
+    if (*(u8*)(gGameContext + 0x7F) == 0)
         return false;
     s32 state = *(s32*)(lbl_80529DEC + SHARED_STAGE);
     if ((state == 0 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)
@@ -3344,9 +3438,9 @@ extern "C" bool fn_802DE814(void) {
 }
 
 extern "C" bool fn_802DE93C() {
-    if (*(u8*)(lbl_8053AAF8 + 0x7F) != 0) {
+    if (*(u8*)(gGameContext + 0x7F) != 0) {
         char* p;
-        char* q = *(char**)(lbl_8053AAF8 + 4);
+        char* q = *(char**)(gGameContext + 4);
         p = *(char**)(q + 0xC);
         if (*(s32*)(p + 4) == 4 && *(s32*)(p + 8) == 0)
             goto yes;
@@ -3361,8 +3455,8 @@ yes:
 }
 
 extern "C" bool fn_802DE9A0() {
-    if (*(u8*)(lbl_8053AAF8 + 0x7F) != 0) {
-        char* q = *(char**)(lbl_8053AAF8 + 4);
+    if (*(u8*)(gGameContext + 0x7F) != 0) {
+        char* q = *(char**)(gGameContext + 4);
         if ((*(s32*)(*(char**)(q + 0xC) + 4) == 2 && *(s32*)(*(char**)(q + 0xC) + 8) == 3) ||
             (*(s32*)(*(u32*)(q + 0xC) + 4) == 7 && *(s32*)(*(u32*)(q + 0xC) + 8) == 1))
             return true;
@@ -3376,8 +3470,8 @@ extern "C" bool fn_802DE9A0() {
 
 extern "C" bool fn_802DEA34() {
     char* p;
-    if (*(u8*)(lbl_8053AAF8 + 0x7F) != 0) {
-        char* root = *(char**)(lbl_8053AAF8 + 4);
+    if (*(u8*)(gGameContext + 0x7F) != 0) {
+        char* root = *(char**)(gGameContext + 4);
         p = *(char**)(root + 0x0C);
         if (*(s32*)(p + 4) == 6 && *(s32*)(p + 8) == 0)
             return true;
@@ -3393,9 +3487,9 @@ extern "C" bool fn_802DEA34() {
 }
 
 extern "C" bool fn_802DEABC() {
-    if (*(u8*)(lbl_8053AAF8 + 0x7F) != 0) {
+    if (*(u8*)(gGameContext + 0x7F) != 0) {
         char* p;
-        char* root = *(char**)(lbl_8053AAF8 + 4);
+        char* root = *(char**)(gGameContext + 4);
         p = *(char**)(root + 0x0C);
         if (*(s32*)(p + 4) == 7 && *(s32*)(p + 8) == 0)
             return true;
@@ -3411,9 +3505,9 @@ extern "C" bool fn_802DEABC() {
 }
 
 extern "C" bool fn_802DEB58() {
-    if (*(u8*)(lbl_8053AAF8 + 0x7F) == 0)
+    if (*(u8*)(gGameContext + 0x7F) == 0)
         return false;
-    char* p = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    char* p = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
     if (*(s32*)(p + 4) == 3 && *(s32*)(p + 8) == 1)
         return true;
     return false;
@@ -3422,9 +3516,9 @@ extern "C" bool fn_802DEB58() {
 extern "C" bool fn_802DEBA0() {
     char* p;
     char* root;
-    if (*(u8*)(lbl_8053AAF8 + 0x7F) == 0)
+    if (*(u8*)(gGameContext + 0x7F) == 0)
         return false;
-    root = *(char**)(lbl_8053AAF8 + 4);
+    root = *(char**)(gGameContext + 4);
     p = *(char* volatile*)(root + 0x0C);
     if ((*(s32*)(p + 4) == 9 && *(s32*)(p + 8) == 3) ||
         *(s32*)(*(char* volatile*)(root + 0x0C) + 4) >= 13)
@@ -3433,9 +3527,9 @@ extern "C" bool fn_802DEBA0() {
 }
 
 extern "C" bool fn_802DEBF8() {
-    if (*(u8*)(lbl_8053AAF8 + 0x7F) == 0)
+    if (*(u8*)(gGameContext + 0x7F) == 0)
         return false;
-    char* p = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    char* p = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
     if (*(s32*)(p + 4) == 8 && *(s32*)(p + 8) == 3)
         return true;
     return false;
@@ -3448,11 +3542,11 @@ extern "C" void fn_802DEC40(s32 index, s32 digit, u32 value) {
             RoomArrays* rooms = *(RoomArrays**)(root + 0x0C);
             rooms->flags1048[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)][idx] &= mask ^ (u64)-1;
             mask = (u64)value << shift;
-            rooms = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+            rooms = *(RoomArrays**)(*(char**)(gGameContext + 4) + 0x0C);
             rooms->flags1048[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)][idx] |= mask;
         }
     };
-    char* root = *(char**)(lbl_8053AAF8 + 4);
+    char* root = *(char**)(gGameContext + 4);
     index = index < 8 ? 0 : index - 7;
     s32 shift = 60 - digit * 4;
     RoomDigit::set((char*)*(u32*)(root + 0x0C), root, index, shift, value);
@@ -3464,7 +3558,7 @@ extern "C" u32 fn_802DED40(s32 index, s32 digit) {
     char* p;
     char* root;
     s32 shift;
-    root = *(char**)(lbl_8053AAF8 + 4);
+    root = *(char**)(gGameContext + 4);
     p = (char*)*(u32*)(root + 0x0C);
     idx = index < 8 ? 0 : index - 7;
     shift = 60 - digit * 4;
@@ -3475,7 +3569,7 @@ extern "C" u32 fn_802DED40(s32 index, s32 digit) {
 }
 #pragma opt_propagation reset
 extern "C" u8 fn_802DEDFC(s32 value) {
-    char* p = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    char* p = *(char**)(*(char**)(gGameContext + 4) + 0x0C);
     return fn_802DCE5C(p, value);
 }
 

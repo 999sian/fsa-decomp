@@ -9,7 +9,7 @@ extern "C" void fn_801D2264(void* obj, s32 a, u32 b);
 extern "C" void fn_801CE4BC(void* this_);
 extern "C" void ItemBase_Init(void* this_);
 extern "C" s32 RandomInt(s32 n);
-extern "C" void fn_801D2608(void* obj, void* tbl, u32 n);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void* obj, void* tbl, u32 n);
 extern "C" void AnmSeqCtrl_SetSeq(void* obj, s32 a, u32 b, u32 c);
 extern "C" void fn_801D1D60(void* obj);
 extern u8 lbl_80469168[];
@@ -77,7 +77,7 @@ struct ROPE_Random {
     }
 };
 struct ROPE_Game { u8 pad[GAME_RNG_SEED]; ROPE_Random rnd; };
-extern ROPE_Game* lbl_8053AAF8;
+extern ROPE_Game* gGameContext;
 extern int __float_max[];
 extern "C" u8 fn_801D0B44(void* actor, s32 idx);
 extern "C" f32* GetPlayerPosition(s32 idx);
@@ -191,7 +191,7 @@ extern "C" void fn_801B78DC(Rope* rope, u8 blocked) {
             rope->mStateDuration += ROPE_WALL_TURN_DELAY;
         } else if (rope->mStateTimer >= rope->mStateDuration) {
             if (state == ROPE_MOVE) {
-                if (lbl_8053AAF8->rnd.get() < 0.35f) {
+                if (gGameContext->rnd.get() < 0.35f) {
                     rope_startWait(rope);
                 } else {
                     rope_startMove(rope);
@@ -220,7 +220,7 @@ extern "C" void fn_801B7D34(u8* this_) {
     *(s32*)(this_ + 0x24c) = 0;
     *(f32*)(this_ + 0x254) = 0.0f;
     *(f32*)(this_ + 0x258) = 0.0f;
-    fn_801D2608(this_ + 0x270, lbl_804A3A58, 4);
+    AnmSeqCtrl_SetSequenceTable(this_ + 0x270, lbl_804A3A58, 4);
     AnmSeqCtrl_SetSeq(this_ + 0x270, *(s32*)(this_ + 0x98), 2, 0);
     fn_801D1D60(this_ + 0x270);
 }

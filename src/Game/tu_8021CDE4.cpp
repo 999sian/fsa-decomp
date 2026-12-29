@@ -44,8 +44,8 @@ struct Slk2RailActor {
 extern "C" {
 extern const StateInfo_8021CDE4 lbl_8046A748[];
 u8 IsGbaRoom(u32 id);
-void fn_801CD150(const Vec_8021CDE4& src, void* dst);
-void fn_801CD0D0(void* src, void* dst);
+void Area_TvToGbaPos(const Vec_8021CDE4& src, void* dst);
+void Area_GbaToTvPos(void* src, void* dst);
 void Slk2_SetState(void* actor, s32 anim);
 void fn_8021425C(void* slots, u8 idx, u32 a, const JGeometry::TVec3<f32>& v, u32 b);
 void SetCurrentSlotIndex(void* slots, u8 idx);
@@ -53,7 +53,7 @@ void* GetCurrentSlotPtr(void* slots);
 Vec_8021CDE4 Rail_GetNodePos(void* slot, s32 alpha);
 
 inline void SetTarget_8021CDE4(Slk2RailActor* p) {
-    fn_801CD150(Vec_8021CDE4(p->mSavedPos.x, 24.0f + p->mSavedPos.y, 0.0f), &p->mGoalPos);
+    Area_TvToGbaPos(Vec_8021CDE4(p->mSavedPos.x, 24.0f + p->mSavedPos.y, 0.0f), &p->mGoalPos);
 }
 
 void fn_8021CDE4(void* this_, s32 state) {
@@ -67,7 +67,7 @@ void fn_8021CDE4(void* this_, s32 state) {
             SetTarget_8021CDE4(p);
         } else {
             p->mGoalMode = 0;
-            fn_801CD150(p->mPos, &p->mGoalPos);
+            Area_TvToGbaPos(p->mPos, &p->mGoalPos);
         }
         p->mRailStepCount = 8;
         p->mSavedRoomId = p->mRoomId;
@@ -87,7 +87,7 @@ void fn_8021CDE4(void* this_, s32 state) {
         } else if (cur == 1) {
             p->mGoalMode = 1;
             p->mRailStepCount = 0;
-            fn_801CD0D0(&p->mPos, &p->mGoalPos);
+            Area_GbaToTvPos(&p->mPos, &p->mGoalPos);
             p->mSavedRoomId = p->mRoomId;
             p->mSavedPos.x = p->mPos.x;
             p->mSavedPos.y = p->mPos.y;

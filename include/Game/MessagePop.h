@@ -36,7 +36,7 @@ struct MsgPop2 {
 
 enum {
     MSG_POP_FADE_IN_FRAMES = 10,
-    MSG_POP_DURATIONS = 0x286, /* s16[5] in the menu settings (lbl_8050DB0C): frames of each step of the bounce */
+    MSG_POP_DURATIONS = 0x286, /* s16[5] in the menu settings (gMenuSettings): frames of each step of the bounce */
 };
 
 #endif

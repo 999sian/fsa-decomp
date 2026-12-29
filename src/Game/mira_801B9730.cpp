@@ -39,7 +39,7 @@ extern "C" void* fn_801BA3FC(void* this_) {
 }
 
 extern "C" void fn_801CE2BC(void* this_, void* arg);
-extern "C" void fn_801CE32C(void* this_);
+extern "C" void ItemBase_UpdatePhysics(void* this_);
 
 static inline bool mira_canAct(char* p) {
     return *(s32*)(p + 0x248) == 3 ||
@@ -54,7 +54,7 @@ extern "C" void fn_801B9900(void* this_, void* arg) {
 
 extern "C" void fn_801B9960(void* this_) {
     if (mira_canAct((char*)this_)) {
-        fn_801CE32C(this_);
+        ItemBase_UpdatePhysics(this_);
     }
 }
 
@@ -74,7 +74,7 @@ extern "C" void* SpawnParticleEffect(u32 id, f32* pos, u32 kind, u32 a, u32 b, u
 
 
 extern const f32 lbl_8053EB70;
-extern char* lbl_8053AB10;
+extern char* gGraphicsMgr;
 
 extern "C" void fn_801B99C0(void* this_) {
     char* p = (char*)this_;
@@ -82,7 +82,7 @@ extern "C" void fn_801B99C0(void* this_) {
         v07__5ActorFv(this_);
         char* e = (char*)SpawnParticleEffect(*(u32*)(p + 0x4), (f32*)(p + 0xc), 0x32b, 1, 1, 0, 0, 1, lbl_8053EB70);
         if (e != 0) {
-            MiraRGB c = *(MiraRGB*)(*(char**)(lbl_8053AB10 + 0x2c) + 4);
+            MiraRGB c = *(MiraRGB*)(*(char**)(gGraphicsMgr + 0x2c) + 4);
             e[0xb8] = c.r;
             e[0xb9] = c.g;
             e[0xba] = c.b;
@@ -94,7 +94,7 @@ extern "C" void fn_801B99C0(void* this_) {
 
 extern "C" void ItemBase_Init(void* this_);
 extern "C" s32 RandomInt(s32 n);
-extern "C" void fn_801D2608(void* obj, void* tbl, u32 n);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void* obj, void* tbl, u32 n);
 extern "C" void AnmSeqCtrl_SetSeq(void* obj, u32 a, u32 b, u32 c);
 extern "C" void fn_801D1D60(void* obj);
 extern u8 lbl_804A3BB8[];
@@ -125,7 +125,7 @@ extern "C" void fn_801BA320(void* this_) {
     *(s32*)(p + 0x250) = RandomInt(0x3d) + 0x3c;
     *(f32*)(p + 0x254) = lbl_8053EB7C;
     *(f32*)(p + 0x258) = lbl_8053EB7C;
-    fn_801D2608(p + 0x270, lbl_804A3BB8, 0x10);
+    AnmSeqCtrl_SetSequenceTable(p + 0x270, lbl_804A3BB8, 0x10);
     AnmSeqCtrl_SetSeq(p + 0x270, *(u32*)(p + 0x98), 2, 0);
     fn_801D1D60(p + 0x270);
 }
@@ -144,7 +144,7 @@ extern "C" void fn_801B97C0(char* this_) {
 extern "C" s32 fn_801CF1B0(void* this_, s32 flag, f32 a, f32 b);
 extern "C" s32 Actor_FindPlayerInRange(void* this_, void* pos, f32 r);
 extern "C" u8 AnmSeqCtrl_IsEndStop(void* anim);
-extern "C" void fn_801CD150(void* src, void* dst);
+extern "C" void Area_TvToGbaPos(void* src, void* dst);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* base, s32 id);
 extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr, u32 param, s32 p6, s32 p7);
@@ -170,12 +170,12 @@ struct MiraRandom {
 
 extern "C" void fn_801D22A0(void* obj, u32 a, u32 b);
 extern "C" void Actor_PlaySound(void* target, s32 soundId, s32 flag);
-extern char* lbl_8053AAF8;
+extern char* gGameContext;
 extern const f32 lbl_8053EB8C;
 extern const f32 lbl_8053EB90;
 
 static inline s32 mira_rndPick(s32 a, s32 b) {
-    if (((MiraRandom*)(lbl_8053AAF8 + GAME_RNG_SEED))->get_ufloat_1() < lbl_8053EB8C) {
+    if (((MiraRandom*)(gGameContext + GAME_RNG_SEED))->get_ufloat_1() < lbl_8053EB8C) {
         return a;
     }
     return b;
@@ -298,7 +298,7 @@ extern "C" void fn_801B9DD4(char* mira, s32 nextState) {
         *(u32*)(mira + 0xb0) = 0;
         *(u32*)(mira + 0x230) |= 0x300;
         *(u32*)(mira + 0x108) = 1;
-        MiraRGB effectColor = *(MiraRGB*)(*(char**)(lbl_8053AB10 + 0x2c) + 4);
+        MiraRGB effectColor = *(MiraRGB*)(*(char**)(gGraphicsMgr + 0x2c) + 4);
         MiraEmitter* emitters[3];
         SpawnParticleEffect(*(u32*)(mira + 0x4), (f32*)(mira + 0xc), 0x329, 0, 0, 0, 0, 1, lbl_8053EB70);
         emitters[0] = (MiraEmitter*)SpawnParticleEffect(*(u32*)(mira + 0x4), (f32*)(mira + 0xc), 0x32a, 0, 0, 0, 0, 1, lbl_8053EB70);
@@ -411,7 +411,7 @@ extern "C" void fn_801B9A5C(char* mira, u8 wasHit) {
     case 3:
         if (*(s32*)(mira + 0x24c) >= 180) {
             f32 spawnPos[3];
-            fn_801CD150(mira + 0xc, spawnPos);
+            Area_TvToGbaPos(mira + 0xc, spawnPos);
             s32 handle = Actor_CreateByID(GetActorPool(), 'STAL', 8, spawnPos, 3, *(s32*)(mira + 0x16c), -1);
             if (handle >= 0) {
                 char* stal = (char*)ActorPool_GetByHandle(GetActorPool(), handle);

@@ -16,7 +16,7 @@ struct PendingPositionRequest {
     JGeometry::TVec3<f32> position;
 };
 
-extern void* lbl_8053AB10;
+extern void* gGraphicsMgr;
 extern f32 lbl_8053DDC8;
 extern const f32 lbl_8053DD28;
 extern "C" u8 fn_8030C2A8(void* mgr, f32* vec);
@@ -50,7 +50,7 @@ extern "C" void fn_8017C01C(ActorVt_tu8017C01C* this_) {
 
 extern const f32 lbl_8053DD2C;
 extern const f32 lbl_8053DD30;
-extern "C" void* fn_804032E8(u32, const char*);
+extern "C" void* Archive10_GetResource(u32, const char*);
 extern "C" void Actor_DrawTexture(void*, void*, DrawRec*, s32, f32, f32, f32);
 #pragma opt_propagation off
 // Draws the FGAN sprite and, for spawn variant zero, its translucent shadow.
@@ -75,12 +75,12 @@ extern "C" void fn_8017C078(char* actor) {
     switch (*(s32*)(actor + 0x27c)) {
     case 0: {
         const char* const* textureNames = (const char* const*)(resourceTableBase + 0x80);
-        texture = fn_804032E8('FGAN', textureNames[*(s32*)(actor + 0x268)]);
+        texture = Archive10_GetResource('FGAN', textureNames[*(s32*)(actor + 0x268)]);
         break;
     }
     case 1: {
         const char* const* textureNames = (const char* const*)(resourceTableBase + 0xc0);
-        texture = fn_804032E8('FGAN', textureNames[*(s32*)(actor + 0x268)]);
+        texture = Archive10_GetResource('FGAN', textureNames[*(s32*)(actor + 0x268)]);
         const f32 (*spriteOffsets)[2] = (const f32 (*)[2])(resourceTableBase + 0x98);
         offsetX = spriteOffsets[*(s32*)(actor + 0x268)][0];
         offsetY = spriteOffsets[*(s32*)(actor + 0x268)][1];
@@ -88,13 +88,13 @@ extern "C" void fn_8017C078(char* actor) {
     }
     case 2: {
         const char* const* textureNames = (const char* const*)(resourceTableBase + 0xd4);
-        texture = fn_804032E8('FGAN', textureNames[*(s32*)(actor + 0x268)]);
+        texture = Archive10_GetResource('FGAN', textureNames[*(s32*)(actor + 0x268)]);
         offsetY = lbl_8053DD2C;
         break;
     }
     case 3: {
         const char* const* textureNames = (const char* const*)(resourceTableBase + 0xf4);
-        texture = fn_804032E8('FGAN', textureNames[*(s32*)(actor + 0x268)]);
+        texture = Archive10_GetResource('FGAN', textureNames[*(s32*)(actor + 0x268)]);
         break;
     }
     }
@@ -152,7 +152,7 @@ extern "C" f32 fn_801544FC(s16 angle);
 extern "C" f32 fn_801544E4(s16 angle);
 extern "C" void fn_80154590(void*, f32, f32, f32, f32);
 extern "C" char* fn_8016A3AC(void);
-extern "C" void fn_8030C210(void*, void*);
+extern "C" void Camera_AddFocusPoint(void*, void*);
 extern "C" s32 fn_801F3D94(void*, s32);
 extern "C" u8 fn_801F2FAC(void*);
 extern "C" void ApproachClamped(f32*, f32, f32, f32);
@@ -165,13 +165,13 @@ extern "C" void fn_8022ADE4(void);
 extern "C" void fn_8013A884(void*);
 extern "C" s32 Game_CountActivePlayers(void*);
 extern "C" void Actor_FindNearestPlayer(void*, s32, u16*, s32*, f32*, s32*, s32, s32);
-extern "C" u8 fn_801F2B7C(void*, s32, s32, s32);
+extern "C" u8 Actor_HitOverlappingPlayers(void*, s32, s32, s32);
 extern "C" u8 fn_801F6758(void* pos, f32 r, s32 room);
 extern "C" s32 Actor_FindOverlappingPlayer(void*, s32, s32, s32, s32);
 extern "C" s32 fn_801F2718(void*, u32);
 extern "C" s32 GetPlayerLinkTargetIndex(void);
 extern "C" void fn_8023B6CC(s32);
-extern "C" void fn_80230FD0(s32, s32);
+extern "C" void PlayPlayerSoundByIndex(s32, s32);
 extern "C" u8 Player_IsEnabled(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" u8 fn_80230188(s32);
@@ -200,7 +200,7 @@ extern "C" u8 fn_8017ECC0(void);
 extern "C" void* fn_8017ECF4(void* thisPtr, u8 a, u8 b, u8 c, u8 d);
 extern "C" void fn_8017ED08(void);
 extern void* gSoundMgr;
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern u16 lbl_80539F90[4];
 extern const f32 lbl_8053DD5C;
 extern const f32 lbl_8053DD20, lbl_8053DD24, lbl_8053DD34, lbl_8053DD38, lbl_8053DD3C, lbl_8053DD40;
@@ -209,14 +209,25 @@ extern const f32 lbl_8053DD60, lbl_8053DD64, lbl_8053DD68, lbl_8053DD6C, lbl_805
 extern const f32 lbl_8053DD78, lbl_8053DD7C, lbl_8053DD80, lbl_8053DD84, lbl_8053DD88, lbl_8053DD8C;
 extern const f32 lbl_8053DD90, lbl_8053DD94, lbl_8053DD98, lbl_8053DD9C, lbl_8053DDA0, lbl_8053DDA4;
 extern const f32 lbl_8053DDA8, lbl_8053DDAC, lbl_8053DDB0, lbl_8053DDB4, lbl_8053DDB8;
+static inline void advanceFganIntro(char* actor, s32 frame) {
+    *(s32*)(actor + 0x254) = frame + 1;
+#if defined(VERSION_G4SP01)
+    if (PAL_ACTOR_50HZ() && *(s32*)(actor + 0x250) % 5 == 0 && *(void**)(actor + 0x2e0)) {
+        fn_8013DC44(*(void**)(actor + 0x2e0));
+        fn_8013DC1C(*(void**)(actor + 0x2e0));
+    }
+#endif
+}
+
 #pragma inline_max_size(4000)
 #pragma inline_max_total_size(20000)
 extern "C" void fn_8017C40C(char* this_) {
     f32 box[4];
     f32 v5c[3];
     f32 v50[3];
-    f32 v28[3];
+    Vec saved;
     f32 tmpBox[4];
+    f32 v28[3];
     f32 v20[2];
     f32 dist;
     f32 z;
@@ -250,7 +261,7 @@ extern "C" void fn_8017C40C(char* this_) {
     }
     fn_8017EADC(v5c, (f32*)(this_ + 0xc));
     v5c[1] -= lbl_8053DD3C;
-    fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), v5c);
+    Camera_AddFocusPoint(*(void**)((char*)gGraphicsMgr + 0x24), v5c);
     if (*(s32*)(this_ + 0x234) > 0) (*(s32*)(this_ + 0x234))--;
     if (*(s32*)(this_ + 0x238) > 0) (*(s32*)(this_ + 0x238))--;
     if (*(s32*)(this_ + 0x23c) > 0) (*(s32*)(this_ + 0x23c))--;
@@ -296,8 +307,10 @@ extern "C" void fn_8017C40C(char* this_) {
         fn_8017EACC(*(void**)(this_ + 0x2dc), 0x9f, 0x7f, 0xff);
     }
     switch (*(s32*)(this_ + 0x230)) {
-    case 0:
-        fn_8017EC38((u32*)box, (u32*)fn_8017EC5C((JGeometry::TBox2<f32>*)tmpBox, lbl_8053DD44, lbl_8053DD44, lbl_8053DD48, lbl_8053DD48));
+    case 0: {
+        f32 low = lbl_8053DD44;
+        f32 high = lbl_8053DD48;
+        fn_8017EC38((u32*)box, (u32*)fn_8017EC5C((JGeometry::TBox2<f32>*)tmpBox, low, low, high, high));
         fn_80154558(&box[0], v20);
         fn_80154558(&box[2], v20);
         if (*(s32*)(this_ + 0x250) == 0) {
@@ -315,6 +328,7 @@ extern "C" void fn_8017C40C(char* this_) {
         *(s32*)(this_ + 0x250) = 0;
         *(s32*)(this_ + 0x254) = 0;
         *(s32*)(this_ + 0x230) = 1;
+    }
     case 1:
         fn_8017EB44((f32*)(this_ + 0xc));
         fn_8017EB1C(lbl_8053DD4C);
@@ -328,17 +342,8 @@ extern "C" void fn_8017C40C(char* this_) {
             SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 0x363, 0, 4, 0, 0, 1, lbl_8053DD38);
             SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 0x364, 0, 4, 0, 0, 1, lbl_8053DD38);
             SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 0x365, 0, 4, 0, 0, 1, lbl_8053DD38);
-#if !defined(VERSION_G4SP01)
-            *(s32*)(this_ + 0x254) = 101;
-#endif
         }
-#if defined(VERSION_G4SP01)
-        *(s32*)(this_ + 0x254) = actorFrames(this_, 100) + 1;
-        if (PAL_ACTOR_50HZ() && *(s32*)(this_ + 0x250) % 5 == 0 && *(void**)(this_ + 0x2e0)) {
-            fn_8013DC44(*(void**)(this_ + 0x2e0));
-            fn_8013DC1C(*(void**)(this_ + 0x2e0));
-        }
-#endif
+        advanceFganIntro(this_, actorFrames(this_, 100));
         (*(s32*)(this_ + 0x250))++;
         if (*(s32*)(this_ + 0x250) < actorFrames(this_, 300)) {
             break;
@@ -460,15 +465,15 @@ extern "C" void fn_8017C40C(char* this_) {
         dx = *(f32*)(this_ + 0x2a0) - *(f32*)(this_ + 0xc);
         dy = *(f32*)(this_ + 0x2a4) - *(f32*)(this_ + 0x10);
         if (*(f32*)(this_ + 0x14) >= lbl_8053DD7C) {
-            s32 a = lbl_8053DD80 - lbl_8053DD84 * fn_80154744();
+            handle = lbl_8053DD80 - lbl_8053DD84 * fn_80154744();
             if (*(s32*)(this_ + 0x250) != 0) {
-                a = (u16)(a + fn_8015465C(dx, dy));
+                handle = (handle + fn_8015465C(dx, dy)) & 0xffff;
             }
             if (*(s32*)(this_ + 0x23c) == 0) {
                 f32 r;
-                angle = (s16)a;
-                *(f32*)(this_ + 0x294) = lbl_8053DD74 * fn_801544FC(angle);
-                *(f32*)(this_ + 0x298) = lbl_8053DD74 * fn_801544E4(angle);
+                angle = handle;
+                *(f32*)(this_ + 0x294) = lbl_8053DD74 * fn_801544FC((s16)angle);
+                *(f32*)(this_ + 0x298) = lbl_8053DD74 * fn_801544E4((s16)angle);
                 r = fn_80154744();
                 *(s32*)(this_ + 0x23c) = lbl_8053DD34 * r + lbl_8053DD34;
             }
@@ -478,7 +483,7 @@ extern "C" void fn_8017C40C(char* this_) {
                 fn_801546BC(this_ + 0x294);
                 *(s32*)(this_ + 0x250) = 1;
             }
-        } else if (Game_CountActivePlayers(lbl_8053AAF8) <= 1) {
+        } else if (Game_CountActivePlayers(gGameContext) <= 1) {
             *(s32*)(this_ + 0x250) = 0;
             if (*(s32*)(this_ + 0x248) == 0) {
                 Actor_FindNearestPlayer(this_, *(s32*)(this_ + 0x198), &ang, &idx, 0, 0, 0, 1);
@@ -535,7 +540,7 @@ extern "C" void fn_8017C40C(char* this_) {
             fn_8017EADC(v5c, (f32*)(this_ + 0xc));
             *(f32*)(this_ + 0x10) -= *(f32*)(this_ + 0x14);
             *(f32*)(this_ + 0x14) = lbl_8053DD28;
-            fn_801F2B7C(this_, *(s32*)(this_ + 0x114), -1, 6);
+            Actor_HitOverlappingPlayers(this_, *(s32*)(this_ + 0x114), -1, 6);
             fn_8017EADC((f32*)(this_ + 0xc), v5c);
         }
         break;
@@ -574,9 +579,10 @@ extern "C" void fn_8017C40C(char* this_) {
         break;
     }
     case 0xb: {
-        s16 a = (s16)(s32)(lbl_8053DDA4 + (lbl_8053DDA8 - lbl_8053DD80 * fn_80154744()));
-        *(f32*)(this_ + 0x294) = lbl_8053DDAC * fn_801544FC(a);
-        *(f32*)(this_ + 0x298) = lbl_8053DDAC * fn_801544E4(a);
+        handle = lbl_8053DDA4 + (lbl_8053DDA8 - lbl_8053DD80 * fn_80154744());
+        angle = handle;
+        *(f32*)(this_ + 0x294) = lbl_8053DDAC * fn_801544FC((s16)angle);
+        *(f32*)(this_ + 0x298) = lbl_8053DDAC * fn_801544E4((s16)angle);
         *(s32*)(this_ + 0x230) = 0xc;
     }
     case 0xc:
@@ -624,11 +630,11 @@ extern "C" void fn_8017C40C(char* this_) {
             *(s32*)(this_ + 0x27c) = 1;
             Actor_PlaySound(this_, 0x40043, 0);
             if (o != 0) {
-                JGeometry::TVec3<f32> saved(*(JGeometry::TVec3<f32>*)(this_ + 0xc));
+                JGeometry::setTVec3f((f32*)(this_ + 0xc), &saved.x);
                 fn_8017EADC((f32*)(this_ + 0xc), (f32*)(o + 0xc));
                 Actor_FindNearestPlayer(this_, *(s32*)(this_ + 0x198), &ang, &idx, 0, 0, 0, 2);
                 fn_8017EADC((f32*)(this_ + 0xc), (f32*)&saved);
-                if (Game_CountActivePlayers(lbl_8053AAF8) <= 1) {
+                if (Game_CountActivePlayers(gGameContext) <= 1) {
                     if (*(s32*)(this_ + 0x258) == 0) {
                         ang += *(u16*)(this_ + 0x2b8);
                     } else {
@@ -847,10 +853,20 @@ extern "C" void fn_8017C40C(char* this_) {
             Actor_FindNearestPlayer(this_, *(s32*)(this_ + 0x198), &a, 0, 0, 0, 0, 1);
             a += 0xd000;
             for (i = 0; i < 7; i++) {
-                o = (char*)Actor_CreateByID(GetActorPool(), 'FGAN', *(s32*)(this_ + 4), this_ + 0xc, 0xb, -1, -1);
+                struct Spawn {
+                    static inline char* lookup(s32 id) {
+                        char* actor = (char*)ActorPool_GetByHandle(GetActorPool(), id);
+                        return actor;
+                    }
+                    static inline char* create(char* self) {
+                        s32 id = (s32)Actor_CreateByID(GetActorPool(), 'FGAN', *(s32*)(self + 4), self + 0xc, 0xb, -1, -1);
+                        return (char*)id;
+                    }
+                };
+                o = Spawn::create(this_);
                 if (o != 0) {
                     Actor_PlaySound(this_, 0x30037, 0);
-                    o = (char*)ActorPool_GetByHandle(GetActorPool(), (s32)o);
+                    o = Spawn::lookup((s32)o);
                     if (o != 0) {
                         *(u16*)(o + 0x94) = *(s32*)(this_ + 0x24c);
                         v50[0] = lbl_8053DD50 * fn_801544FC(a);
@@ -886,19 +902,20 @@ extern "C" void fn_8017C40C(char* this_) {
                 if (*(f32*)(b + 0x28c) < lbl_8053DD50) {
                     *(s32*)(this_ + 0xd8) = 0;
                     fn_8023B6CC(hit);
-                    fn_80230FD0(hit, 0x20038);
-                    if (*(s32*)(this_ + 0x24c) >= Game_CountActivePlayers(lbl_8053AAF8)) {
+                    PlayPlayerSoundByIndex(hit, 0x20038);
+                    if (*(s32*)(this_ + 0x24c) >= Game_CountActivePlayers(gGameContext)) {
                         f32 dy;
                         f32 dx;
                         dx = *(f32*)(b + 0xc) - *(f32*)(this_ + 0xc);
                         dy = *(f32*)(b + 0x10) - (lbl_8053DD20 + *(f32*)(b + 0x14)) - *(f32*)(this_ + 0x10);
-                        *(s32*)(this_ + 0x24c) = Game_CountActivePlayers(lbl_8053AAF8) - 1;
+                        *(s32*)(this_ + 0x24c) = Game_CountActivePlayers(gGameContext) - 1;
                         ang = fn_8015465C(dx, dy);
                         *(f32*)(this_ + 0x3c) = *(f32*)(b + 0x28c) * fn_801544FC(ang);
                         *(f32*)(this_ + 0x40) = *(f32*)(b + 0x28c) * fn_801544E4(ang);
                         *(f32*)(b + 0x28c) += lbl_8053DDB8 * *(s32*)(this_ + 0x250);
-                        if (*(f32*)(b + 0x28c) > lbl_8053DD50) {
-                            *(f32*)(b + 0x28c) = lbl_8053DD50;
+                        
+                        if (*(f32*)(b + 0x28c) > 5.0f) {
+                            *(f32*)(b + 0x28c) = 5.0f;
                         }
                         SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, lbl_80539F90[*(s32*)(this_ + 0x24c)], 1, 2, 0, 0, 1, lbl_8053DD38);
                         *(u8*)(this_ + 0x2bb) = lbl_80539F88[4];
@@ -906,7 +923,13 @@ extern "C" void fn_8017C40C(char* this_) {
                         *(s32*)(this_ + 0x23c) = 0x64;
                         break;
                     }
-                    if (Player_IsEnabled(*(s32*)(this_ + 0x24c)) && ((room = *(s32*)(this_ + 4)), room == GetPlayerRoom(*(s32*)(this_ + 0x24c))) &&
+                    struct Room {
+                        static inline s32 get(char* self) {
+                            s32 room = *(s32*)(self + 4);
+                            return room;
+                        }
+                    };
+                    if (Player_IsEnabled(*(s32*)(this_ + 0x24c)) && (Room::get(this_) == GetPlayerRoom(*(s32*)(this_ + 0x24c))) &&
                         !fn_80230188(*(s32*)(this_ + 0x24c))) {
                         Actor_FindNearestPlayer(this_, *(s32*)(this_ + 0x198), &ang, 0, 0, 0, *(s32*)(this_ + 0x24c), 2);
                         *(u8*)(this_ + 0x2bb) = lbl_80539F88[*(s32*)(this_ + 0x24c)];
@@ -924,7 +947,7 @@ extern "C" void fn_8017C40C(char* this_) {
             }
         }
         dead = 0;
-        if (*(s32*)(this_ + 0x23c) == 0 && fn_801F2B7C(this_, -100, -1, 1)) {
+        if (*(s32*)(this_ + 0x23c) == 0 && Actor_HitOverlappingPlayers(this_, -100, -1, 1)) {
             Actor_PlaySound(this_, 0x40042, 0);
             Actor_PlaySound(this_, 0x30037, 0);
             dead = 1;
@@ -968,7 +991,7 @@ extern "C" void fn_8017C40C(char* this_) {
             UpdateEmitterPosition(*(void**)(this_ + 0x2cc), this_ + 0xc, 1, 2, 1);
             *(u8*)(*(char**)(this_ + 0x2cc) + 0xbb) = (u8)*(f32*)(this_ + 0x290);
         }
-        if (fn_801F2B7C(this_, -100, -1, 1)) {
+        if (Actor_HitOverlappingPlayers(this_, -100, -1, 1)) {
             if (*(void**)(this_ + 0x2bc) != 0) {
                 void* mgr = *(void**)((u8*)GetParticleSystem() + 0xc);
                 forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, *(void**)(this_ + 0x2bc));
@@ -1094,7 +1117,7 @@ extern "C" void* fn_8017E640(char* this_, s16 freeFlag) {
         }
         ReleaseEmitter(((void**)this_)[0xb7]);
         if (*(u32*)(this_ + 0x90) == 0) {
-            u8* q = *(u8**)((char*)lbl_8053AB10 + 0x2c);
+            u8* q = *(u8**)((char*)gGraphicsMgr + 0x2c);
             q[4] = 0xff;
             q[5] = 0xff;
             q[6] = 0xff;
@@ -1270,7 +1293,7 @@ extern "C" void fn_8017EACC(void* thisPtr, u8 a, u8 b, u8 c) {
     *(u8*)((char*)thisPtr + 0xbe) = c;
 }
 
-extern void* lbl_8053AB10;
+extern void* gGraphicsMgr;
 extern f32 lbl_8053DDC8;
 extern "C" u8 fn_8030C2A8(void* mgr, f32* vec);
 
@@ -1288,7 +1311,7 @@ extern "C" void* fn_8017EB0C(void* thisObj, f32 x, f32 y, f32 z) {
 }
 
 extern "C" u32 fn_8017EB1C(f32 value) {
-    void* p = *(void**)((char*)lbl_8053AB10 + 0x30);
+    void* p = *(void**)((char*)gGraphicsMgr + 0x30);
     if (*(u8*)((char*)p + 0x284) == 0) {
         *(u8*)((char*)p + 0x284) = 1;
         *(f32*)((char*)p + 0x28c) = value;
@@ -1312,12 +1335,12 @@ static inline s32 requestPosition(PendingPositionRequest* request, const f32* po
 }
 
 extern "C" u8 fn_8017EB44(const f32* pos) {
-    return requestPosition(*(PendingPositionRequest**)((char*)lbl_8053AB10 + 0x24), pos);
+    return requestPosition(*(PendingPositionRequest**)((char*)gGraphicsMgr + 0x24), pos);
 }
 extern "C" u32 fn_8017EB94(const f32* param_1) {
     JGeometry::TVec3<f32> v1;
     JGeometry::TVec3<f32> v0;
-    void* p = *(void**)((char*)lbl_8053AB10 + 0x24);
+    void* p = *(void**)((char*)gGraphicsMgr + 0x24);
     u32 result = 0;
     v0.set(param_1[0], param_1[1], lbl_8053DD28);
     if (fn_8030C2A8(p, (f32*)&v0)) {
@@ -1345,7 +1368,7 @@ extern "C" JGeometry::TBox2<f32>* fn_8017EC5C(JGeometry::TBox2<f32>* box, f32 x0
 
 extern "C" u8 fn_8017EC70(const f32* pos, f32 val) {
     s32 ret = 0;
-    char* p = *(char**)((char*)lbl_8053AB10 + 0x24);
+    char* p = *(char**)((char*)gGraphicsMgr + 0x24);
     if (*(u8*)(p + 0x840) == 0) {
         f32 c, y, x;
         x = pos[0];
@@ -1365,7 +1388,7 @@ extern "C" u8 fn_8017EC70(const f32* pos, f32 val) {
 
 extern "C" u8 fn_8017ECC0(void) {
     u32 result = 0;
-    void* p = *(void**)((char*)lbl_8053AB10 + 0x24);
+    void* p = *(void**)((char*)gGraphicsMgr + 0x24);
     if (*(u8*)((char*)p + 0x179) == 0) {
         *(u8*)((char*)p + 0x178) = result = 1;
     }
@@ -1386,9 +1409,9 @@ extern "C" void* fn_8017ECF4(void* thisPtr, u8 a, u8 b, u8 c, u8 d) {
 }
 
 extern void* fn_8053AB10_ptr;
-extern void* lbl_8053AB10;
+extern void* gGraphicsMgr;
 extern "C" void fn_8017ED08(void) {
-    void* p = *(void**)((char*)lbl_8053AB10 + 0x20);
+    void* p = *(void**)((char*)gGraphicsMgr + 0x20);
     *(u8*)((char*)p + 0x216) = 1;
 }
 

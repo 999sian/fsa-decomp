@@ -20,7 +20,7 @@ extern "C" void __register_global_object(void* obj, void (*dtor)(void*), void* h
 
 extern "C" void* __nw__FUl(u32 size);
 extern "C" void __ct__10J2DPictureFPC7ResTIMG(void* self, const void* res);
-extern u8* lbl_8053AAF8;
+extern u8* gGameContext;
 extern u32 lbl_80539F10;
 
 namespace JGadget {
@@ -99,7 +99,7 @@ extern "C" void DemoState_PauseClock(u8* self)
     ScreenFade::getInstance()->mPaused = 1;
 }
 
-extern "C" BOOL fn_801184F0(u8* self, u8 arg)
+extern "C" BOOL DemoState_End(u8* self, u8 arg)
 {
     u8** dst;
     u8** it;
@@ -138,7 +138,7 @@ extern "C" BOOL fn_801186B0(u8* self, u32 param)
     return 0;
 }
 
-extern "C" u8** fn_8011871C(u8* self, u8** param_2, u32 param_3)
+extern "C" u8** DemoState_FindActor(u8* self, u8** param_2, u32 param_3)
 {
     u8** begin = *(u8***)(self + 0x10);
     u8** end;
@@ -325,8 +325,8 @@ extern "C" void* fn_801189B0(PtrVector* vector, void* position, u32 count) {
 // once all report finished, ends the demo and clears the actor list.
 extern "C" void DemoState_Update(u8* self)
 {
-    extern u8* lbl_8053AED0;
-    extern u32 lbl_8053AB10;
+    extern u8* gHud;
+    extern u32 gGraphicsMgr;
     extern f32 lbl_8053C79C;
     extern const f32 lbl_8053C798;
     extern u8 lbl_804BC504[];
@@ -368,12 +368,12 @@ extern "C" void DemoState_Update(u8* self)
     u32 n;
 
     if (demo->mActive != 0) {
-        lbl_8053AED0[0xdd] &= 0xfe;
-        lbl_8053AED0[0xdd] &= ~0x02;
-        lbl_8053AED0[0xdd] &= ~0x04;
-        lbl_8053AED0[0xdd] &= ~0x08;
+        gHud[0xdd] &= 0xfe;
+        gHud[0xdd] &= ~0x02;
+        gHud[0xdd] &= ~0x04;
+        gHud[0xdd] &= ~0x08;
         if (demo->mForceFadeFlag != 0) {
-            u8* camera = *(u8**)(lbl_8053AB10 + 0x30);
+            u8* camera = *(u8**)(gGraphicsMgr + 0x30);
             if (camera[0x284] == 0) {
                 camera[0x284] = 1;
                 *(f32*)(camera + 0x28c) = 1.0f;
@@ -515,13 +515,13 @@ extern "C" void fn_80119468(u32 a, u32 b, s32 c)
     fn_80119998(a, v, 0, c, 0, 2, 0, b);
 }
 
-extern "C" void fn_8013B490(u32 a);
-extern u32 lbl_8053AB10;
+extern "C" void Graphics_SetOrthoPort(u32 a);
+extern u32 gGraphicsMgr;
 extern const f32 lbl_8053C798;
 extern u8* sManager__8JUTVideo;
 extern "C" void ScreenFade_Draw(u8* self) {
     if (self[0] != 0 && *(s32*)(self + 0x24) != 2 && lbl_8053C798 != *(f32*)(self + 0x14)) {
-        fn_8013B490(lbl_8053AB10);
+        Graphics_SetOrthoPort(gGraphicsMgr);
         switch (*(s32*)(self + 0x24)) {
         case 1:
             (*(J2DPicture**)(self + 0x2c))->setBlackWhite(JUtility::TColor(0xffffffff), JUtility::TColor(0));
@@ -549,7 +549,7 @@ extern "C" void ScreenFade_Update(u8* self)
     f32 pos[3];
     s32 gameState;
 
-    gameState = *(s32*)(lbl_8053AAF8 + 0x4c);
+    gameState = *(s32*)(gGameContext + 0x4c);
     switch (gameState) {
     case 0x16:
     case 9:
@@ -749,7 +749,7 @@ static inline J2DPicture* newFadePicture(const ResTIMG* image) {
 #pragma opt_propagation on
 extern "C" void fn_80119D48(u8* self) {
     if (*(J2DPicture**)(self + 0x2c) == NULL) {
-        *(J2DPicture**)(self + 0x2c) = newFadePicture((const ResTIMG*)(*(JKRFileLoader**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x3f3f3f3f, (const char*)lbl_80539F10));
+        *(J2DPicture**)(self + 0x2c) = newFadePicture((const ResTIMG*)(*(JKRFileLoader**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x3f3f3f3f, (const char*)lbl_80539F10));
     }
 }
 #pragma opt_propagation reset

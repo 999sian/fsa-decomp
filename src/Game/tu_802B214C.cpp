@@ -16,7 +16,7 @@ extern "C" const f32 lbl_80540A04;
 extern "C" const f32 lbl_80540A08;
 extern "C" u8 sincosTable___5JMath[];
 extern "C" void ApproachClamped(void* p, f32 target, f32 a, f32 b);
-extern "C" u8 fn_801F2B7C(Actor* a, s32 b, s32 c, s32 d);
+extern "C" u8 Actor_HitOverlappingPlayers(Actor* a, s32 b, s32 c, s32 d);
 
 struct Color4 {
     Color4(u8 r_, u8 g_, u8 b_, u8 a_) { r = r_; g = g_; b = b_; a = a_; }
@@ -98,7 +98,7 @@ extern "C" u8 fn_802B21AC(Actor* param_1, int param_2, f32* param_3)
     return (u8)ret;
 }
 
-extern "C" u8 fn_801F2618(Actor* a, Vec* out, u32 c);
+extern "C" u8 Actor_ResolveTerrainCollision(Actor* a, Vec* out, u32 c);
 /* Moves a skull one step along the wall it follows. mWallDir always points at the wall: it turns at an inner
    corner (wall ahead) and at an outer corner (the wall ended), and stays where it was if it is boxed in. */
 extern "C" void fn_802B21EC(Actor* actor)
@@ -120,11 +120,11 @@ extern "C" void fn_802B21EC(Actor* actor)
 
     self->mBoxedIn = 0;
     *pos += *vel;
-    hitAhead = fn_801F2618(actor, &aheadNormal, 0);
+    hitAhead = Actor_ResolveTerrainCollision(actor, &aheadNormal, 0);
     if (lbl_805409DC != wallDir->x) {
         self->mBoxedIn = 1;
         *pos += *wallDir;
-        hitWall = fn_801F2618(actor, &wallNormal, 0);
+        hitWall = Actor_ResolveTerrainCollision(actor, &wallNormal, 0);
         if (hitAhead == 1 && lbl_805409DC != aheadNormal.y) {
             if (wallDir->x > lbl_805409DC) {
                 if (!(vel->y > lbl_805409DC)) {
@@ -160,7 +160,7 @@ extern "C" void fn_802B21EC(Actor* actor)
             step *= cornerSteps;
             step += *wallDir;
             *pos += step;
-            hitAround = fn_801F2618(actor, 0, 0);
+            hitAround = Actor_ResolveTerrainCollision(actor, 0, 0);
             if (!hitAround) {
                 *pos = startPos;
                 *vel = startVel;
@@ -173,7 +173,7 @@ extern "C" void fn_802B21EC(Actor* actor)
     } else if (lbl_805409DC != wallDir->y) {
         self->mBoxedIn = 1;
         *pos += *wallDir;
-        hitWall = fn_801F2618(actor, &wallNormal, 0);
+        hitWall = Actor_ResolveTerrainCollision(actor, &wallNormal, 0);
         if (hitAhead == 1 && lbl_805409DC != aheadNormal.x) {
             if (wallDir->y > lbl_805409DC) {
                 if (!(vel->x > lbl_805409DC)) {
@@ -209,7 +209,7 @@ extern "C" void fn_802B21EC(Actor* actor)
             step *= cornerSteps;
             step += *wallDir;
             *pos += step;
-            hitAround = fn_801F2618(actor, 0, 0);
+            hitAround = Actor_ResolveTerrainCollision(actor, 0, 0);
             if (!hitAround) {
                 *pos = startPos;
                 *vel = startVel;
@@ -230,7 +230,7 @@ extern "C" void fn_802B21EC(Actor* actor)
 extern "C" char lbl_8046CA80[];
 extern "C" const f32 lbl_805409D8;
 extern "C" f32 lbl_805409E8;
-extern "C" u8* lbl_8053AB10;
+extern "C" u8* gGraphicsMgr;
 extern "C" void Actor_DrawSprite(Actor* a, const char* tbl, s32 id, void* rec, s32 p5, f32 f1, f32 f2);
 extern "C" void LightRenderer_DrawShadow(void* mgr, u32 id, void* pos, Color4 col, f32 radius);
 extern "C" void Actor_SyncSpriteToGba(u32 callerID, u32 ownerID, void* pos, s32 effectRef, s32 flag, s32 mode, s32 targetPlayerIdx, s32 kind, s32 stackArg9, s32 stackArg10);
@@ -243,7 +243,7 @@ extern "C" void fn_802B2728(Actor* param_1)
         Actor_DrawSprite(param_1, lbl_8046CA80, *(s32*)((u8*)param_1 + 0x258) + 0x78, NULL, 1, lbl_805409D8, lbl_805409D8);
         u32 room = param_1->field_04;
         Color4 c(0, 0, 0, 0x80);
-        LightRenderer_DrawShadow(*(void**)(lbl_8053AB10 + 0x2c), room, &param_1->field_0C, c, lbl_805409E8);
+        LightRenderer_DrawShadow(*(void**)(gGraphicsMgr + 0x2c), room, &param_1->field_0C, c, lbl_805409E8);
         Actor_SyncSpriteToGba(*(u32*)((u8*)param_1 + 0x198), param_1->field_04, &param_1->field_0C, *(s32*)((u8*)param_1 + 0x258) + 0x78, 0, 2, -1, 0, 0, 0);
     }
 }
@@ -300,7 +300,7 @@ timerReset:
             *(f32*)(p + 0x64) = lbl_805409F0;
             *(f32*)(p + 0x68) = lbl_805409F4;
             *(f32*)(p + 0x6c) = lbl_805409F4;
-            if (fn_801F2B7C(param_1, *(s32*)(p + 0x114), -1, 1)) {
+            if (Actor_HitOverlappingPlayers(param_1, *(s32*)(p + 0x114), -1, 1)) {
                 *(s32*)(p + 0x248) ^= 1;
                 *(s32*)(p + 0x254) = 0x28;
             }
@@ -312,7 +312,7 @@ timerReset:
         ApproachClamped(p + 0x40, *(f32*)(p + 0x264), lbl_805409F8, *(f32*)(p + 0x26c));
         ApproachClamped(p + 0x26c, lbl_805409D8, lbl_805409FC, lbl_805409FC);
         *pos += *vel;
-        if (fn_801F2618(param_1, &hit, 0)) {
+        if (Actor_ResolveTerrainCollision(param_1, &hit, 0)) {
             if (hit.x != lbl_805409DC) {
                 if (hit.x >= lbl_805409DC) { *(f32*)(p+0x260)=lbl_805409D8; } else { *(f32*)(p+0x260)=lbl_805409E0; }
             }
@@ -320,7 +320,7 @@ timerReset:
                 if (hit.y >= lbl_805409DC) { *(f32*)(p+0x264)=lbl_805409D8; } else { *(f32*)(p+0x264)=lbl_805409E0; }
             }
         }
-        if (fn_801F2B7C(param_1, *(s32*)(p + 0x114), -1, 1)) {
+        if (Actor_HitOverlappingPlayers(param_1, *(s32*)(p + 0x114), -1, 1)) {
             if (*(f32*)(p + 0x260) >= lbl_805409DC) { *(f32*)(p+0x260)=lbl_805409E0; } else { *(f32*)(p+0x260)=lbl_805409D8; }
             if (*(f32*)(p + 0x264) >= lbl_805409DC) { *(f32*)(p+0x264)=lbl_805409E0; } else { *(f32*)(p+0x264)=lbl_805409D8; }
         }
@@ -340,7 +340,7 @@ timerReset:
             switch (*(s32*)(p+0x230)) {
             case 0:
                 *pos += *vel;
-                if (fn_801F2618(param_1, (JGeometry::TVec3<f32>*)(p+0x270), 0)==1) {
+                if (Actor_ResolveTerrainCollision(param_1, (JGeometry::TVec3<f32>*)(p+0x270), 0)==1) {
                     *(s32*)(p+0x230)=1;
                     ((JGeometry::TVec3<f32>*)(p+0x270))->normalize();
                     *(JGeometry::TVec3<f32>*)(p+0x270) *= lbl_805409E0;
@@ -356,7 +356,7 @@ timerReset:
                 break;
             case 1:
                 fn_802B21EC(param_1);
-                fn_801F2B7C(param_1, *(s32*)(p+0x114), -1, 1);
+                Actor_HitOverlappingPlayers(param_1, *(s32*)(p+0x114), -1, 1);
                 break;
             }
         }

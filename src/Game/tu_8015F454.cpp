@@ -12,12 +12,12 @@ extern "C" void fn_80457E04(u8* this_, u8 flag);
 extern "C" char lbl_804A03A8[];
 extern "C" char lbl_804661B0[];
 extern "C" char lbl_804661BC[];
-extern "C" void* lbl_8053AAF8;
-extern "C" void* lbl_8053AB10;
+extern "C" void* gGameContext;
+extern "C" void* gGraphicsMgr;
 // Makes the graphics manager's full-screen ortho graph the current one.
-extern "C" void fn_8013B490(void* graphicsMgr);
+extern "C" void Graphics_SetOrthoPort(void* graphicsMgr);
 // GX state for a quad with one texture: texture * TEVREG0 + TEVREG1, alpha blended.
-extern "C" void fn_8013B1E8(void* graphicsMgr);
+extern "C" void Graphics_SetupTexturedDraw(void* graphicsMgr);
 extern "C" void load__10JUTTextureF11_GXTexMapID(u8* self, s32 id);
 extern "C" const float lbl_8053D638;
 extern "C" const float lbl_8053D640;
@@ -33,7 +33,7 @@ extern "C" const float lbl_8053D664;
 extern "C" const float lbl_8053D668;
 extern "C" const float lbl_8053D66C;
 extern "C" u8* sManager__8JUTVideo;
-extern "C" void fn_8013B460(void* this_);
+extern "C" void Graphics_SetViewportOrthoPort(void* this_);
 extern "C" void Camera_ProjectToScreen(void* obj, f32* pos, s32 b, s32 c, f32* out);
 struct FsaResMgr {
     virtual ~FsaResMgr() {}
@@ -58,8 +58,8 @@ extern "C" void fn_8015F454(void* texture, const JGeometry::TBox2f& screenBox, c
     f32 t0 = texelBox.i.y;
     f32 s1 = texelBox.f.x;
     f32 t1 = texelBox.f.y;
-    fn_8013B490(lbl_8053AB10);
-    fn_8013B1E8(lbl_8053AB10);
+    Graphics_SetOrthoPort(gGraphicsMgr);
+    Graphics_SetupTexturedDraw(gGraphicsMgr);
     ((JUTTexture*)texture)->load(GX_TEXMAP0);
     if (mask != 0) {
         GXClearVtxDesc();
@@ -161,7 +161,7 @@ struct ScreenEffects {
 
 // Starts a screen effect at a world position, in the first free slot. Only rooms shown on the TV (0-7)
 // have screen effects. Returns whether it was started.
-extern "C" u8 fn_8015F8FC(ScreenEffects* self, s32 room, const JGeometry::TVec3f& pos, s32 type) {
+extern "C" u8 ScreenEffects_Start(ScreenEffects* self, s32 room, const JGeometry::TVec3f& pos, s32 type) {
     BOOL started = FALSE;
     if (room < 8) {
         for (int i = 0; i < 32; i++) {
@@ -193,7 +193,7 @@ extern "C" u8 fn_8015F8FC(ScreenEffects* self, s32 room, const JGeometry::TVec3f
 
 // Draw the black bars at the top and bottom of the screen.
 static inline void drawLetterbox(f32 sq, const JUtility::TColor& col) {
-    fn_8013B460(lbl_8053AB10);
+    Graphics_SetViewportOrthoPort(gGraphicsMgr);
     f32 bh = 48.0f * sq;
     J2DFillBox(0.0f, 0.0f, (f32)(int)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 4), bh, col);
     J2DFillBox(0.0f, (f32)(int)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6) - bh,
@@ -225,8 +225,8 @@ extern "C" void fn_8015F9C0(ScreenEffects* self) {
                         alpha = 2.0f - alpha;
                     }
                     alpha *= 159.0f;
-                    Camera_ProjectToScreen(*(void**)((u8*)lbl_8053AB10 + 0x24), (f32*)&self->pos[i], 0, 0, (f32*)&zoomOutPos);
-                    fn_8015F454(*(u8**)((u8*)lbl_8053AB10 + 0x34), JGeometry::TBox2f(0.0f, 0.0f, w, h),
+                    Camera_ProjectToScreen(*(void**)((u8*)gGraphicsMgr + 0x24), (f32*)&self->pos[i], 0, 0, (f32*)&zoomOutPos);
+                    fn_8015F454(*(u8**)((u8*)gGraphicsMgr + 0x34), JGeometry::TBox2f(0.0f, 0.0f, w, h),
                         JGeometry::TBox2f(zoom * (zoomOutPos.x - 20.0f), zoom * (zoomOutPos.y - 15.0f), zoom * (20.0f + zoomOutPos.x) + (1.0f - zoom) * w, zoom * (15.0f + zoomOutPos.y) + (1.0f - zoom) * h),
                         JUtility::TColor(0xff, 0xff, 0xff, (u8)alpha), 0, 0, 0, 0);
                     break;
@@ -239,8 +239,8 @@ extern "C" void fn_8015F9C0(ScreenEffects* self) {
                         alpha = 2.0f - alpha;
                     }
                     alpha *= 159.0f;
-                    Camera_ProjectToScreen(*(void**)((u8*)lbl_8053AB10 + 0x24), (f32*)&self->pos[i], 0, 0, (f32*)&zoomInPos);
-                    fn_8015F454(*(u8**)((u8*)lbl_8053AB10 + 0x34), JGeometry::TBox2f(0.0f, 0.0f, w, h),
+                    Camera_ProjectToScreen(*(void**)((u8*)gGraphicsMgr + 0x24), (f32*)&self->pos[i], 0, 0, (f32*)&zoomInPos);
+                    fn_8015F454(*(u8**)((u8*)gGraphicsMgr + 0x34), JGeometry::TBox2f(0.0f, 0.0f, w, h),
                         JGeometry::TBox2f(zoom * (zoomInPos.x - 20.0f), zoom * (zoomInPos.y - 15.0f), zoom * (20.0f + zoomInPos.x) + (1.0f - zoom) * w, zoom * (15.0f + zoomInPos.y) + (1.0f - zoom) * h),
                         JUtility::TColor(0xff, 0xff, 0xff, (u8)alpha), 0, 0, 0, 0);
                     break;
@@ -248,13 +248,13 @@ extern "C" void fn_8015F9C0(ScreenEffects* self) {
                 case SCREEN_EFFECT_LENS: {
                     // The 20 world units around the position, as wide as they are on screen, fill a circle
                     // of 160 pixels with a 4 pixel rim.
-                    Camera_ProjectToScreen(*(void**)((u8*)lbl_8053AB10 + 0x24), (f32*)&JGeometry::TVec3f(self->pos[i].x, self->pos[i].y, 6.0f + self->pos[i].z), 1, 0, (f32*)&lensPos);
-                    Camera_ProjectToScreen(*(void**)((u8*)lbl_8053AB10 + 0x24), (f32*)&JGeometry::TVec3f(20.0f + self->pos[i].x, 20.0f + self->pos[i].y, 6.0f + self->pos[i].z), 1, 0, (f32*)&lensSize);
+                    Camera_ProjectToScreen(*(void**)((u8*)gGraphicsMgr + 0x24), (f32*)&JGeometry::TVec3f(self->pos[i].x, self->pos[i].y, 6.0f + self->pos[i].z), 1, 0, (f32*)&lensPos);
+                    Camera_ProjectToScreen(*(void**)((u8*)gGraphicsMgr + 0x24), (f32*)&JGeometry::TVec3f(20.0f + self->pos[i].x, 20.0f + self->pos[i].y, 6.0f + self->pos[i].z), 1, 0, (f32*)&lensSize);
                     lensSize.sub(lensPos);
                     fn_8015F454((u8*)self->maskTexture,
                         JGeometry::TBox2f(lensPos.x - 80.0f - 4.0f, lensPos.y - 80.0f - 4.0f, 80.0f + lensPos.x + 4.0f, 80.0f + lensPos.y + 4.0f),
                         JGeometry::TBox2f(-256.0f, -256.0f, 256.0f, 256.0f), JUtility::TColor(0xffffffff), 0, 0, 0, 0);
-                    fn_8015F454(*(u8**)((u8*)lbl_8053AB10 + 0x34),
+                    fn_8015F454(*(u8**)((u8*)gGraphicsMgr + 0x34),
                         JGeometry::TBox2f(lensPos.x - 80.0f, lensPos.y - 80.0f, 80.0f + lensPos.x, 80.0f + lensPos.y),
                         JGeometry::TBox2f(lensPos.x - lensSize.x, lensPos.y - lensSize.y, lensPos.x + lensSize.x, lensPos.y + lensSize.y),
                         JUtility::TColor(0xffffffff), 0, (u8*)self->maskTexture, 1, 0);
@@ -325,7 +325,7 @@ extern "C" void* fn_801602E8(ScreenEffects* self, void* heap) {
     getTotalFreeSize__7JKRHeapFv(heap);
     JUTTexture* texture = (JUTTexture*)__nw__FUlP7JKRHeapi(sizeof(JUTTexture), heap, 0);
     if (texture != 0) {
-        FsaResMgr* resources = *(FsaResMgr**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
+        FsaResMgr* resources = *(FsaResMgr**)((u8*)gGameContext + GAME_UI_ARCHIVE);
         void* image = resources->getRes('????', lbl_804661B0); // "circle.bti"
         texture->mEmbPalette = 0;
         storeTIMG__10JUTTextureFPC7ResTIMGUc((char*)texture, image, 0);
@@ -334,7 +334,7 @@ extern "C" void* fn_801602E8(ScreenEffects* self, void* heap) {
     self->lightTexture = texture;
     texture = (JUTTexture*)__nw__FUlP7JKRHeapi(sizeof(JUTTexture), heap, 0);
     if (texture != 0) {
-        FsaResMgr* resources = *(FsaResMgr**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
+        FsaResMgr* resources = *(FsaResMgr**)((u8*)gGameContext + GAME_UI_ARCHIVE);
         void* image = resources->getRes('????', lbl_804661BC); // "circle2.bti"
         texture->mEmbPalette = 0;
         storeTIMG__10JUTTextureFPC7ResTIMGUc((char*)texture, image, 0);

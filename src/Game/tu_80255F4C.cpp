@@ -32,8 +32,8 @@ extern "C" u8 sincosTable___5JMath[];
 extern "C" f32 lbl_805400A0;
 extern "C" f32 lbl_805400A4;
 extern "C" u32 lbl_804A6F48[];
-extern "C" char* lbl_8053AAF8;
-extern "C" char* lbl_8053AB10;
+extern "C" char* gGameContext;
+extern "C" char* gGraphicsMgr;
 extern "C" void* fn_802F745C(void* a, void* b, void* c, void* d);
 
 
@@ -89,8 +89,8 @@ extern "C" void fn_80255FAC(Actor* param_1) {
     rec.b1d = -2;
     u32 name = lbl_804A6F48[*(u32*)(p + 0x90) & 0x7f];
     if (*(s32*)(p + 0x4) < 8) {
-        void* tex = (*(ResMgrView**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('TIMG', name);
-        fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), p + 0xc, tex, &rec);
+        void* tex = (*(ResMgrView**)(gGameContext + GAME_UI_ARCHIVE))->getRes('TIMG', name);
+        fn_802F745C(*(void**)(gGraphicsMgr + 0x20), p + 0xc, tex, &rec);
     }
 }
 
@@ -98,8 +98,210 @@ extern "C" void fn_80256410(Actor* param_1);
 extern "C" s32 fn_802565BC(Actor* a, s32 arg);
 extern "C" void Player_ApplyPlatformMove(s32 player, const JGeometry::TVec3<f32>& v);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
-extern "C" void fn_8023DFF4(s32 player, const JGeometry::TVec3<f32>& v);
+extern "C" void Player_AddDisplacement(s32 player, const JGeometry::TVec3<f32>& v);
 extern "C" f32 lbl_805400A8;
+extern "C" f64 __psq_l(const void* ptr, s32 offset, s32 w, s32 i);
+extern "C" void __psq_st(f64 v, void* ptr, s32 offset, s32 w, s32 i);
+
+static inline void mp_zfirst_direct(Actor* a, int count) {
+    u8* p = (u8*)a;
+    for (int i = 0; i < count; i++) {
+        if ((u8)fn_802565BC(a, i) != 0) {
+            if ((*(u32*)(p + 0x90) >> 27) == 0 || a->v11() == 1) {
+                Player_ApplyPlatformMove(i, *(JGeometry::TVec3<f32>*)(p + 0xc) - *(JGeometry::TVec3<f32>*)(p + 0x18));
+                if ((*(s32*)(p + 0x90) & 0x7f) < 6) {
+                    JGeometry::TVec3<f32> v;
+                    JGeometry::TVec3<f32> v2;
+                    v = *(JGeometry::TVec3<f32>*)(p + 0xc) - *GetPlayerPosition(i);
+                    v.z = 0.0f;
+                    f32 angle = JMath::atanTable_.atan2_(v.y, v.x);
+                    angle *= 10430.378f;
+                    s32 ang = (s32)angle;
+                    f32 len = ((JGeometry::TVec2<f32>*)&v)->length();
+                    ang -= 0x40;
+                    const f32* trig = (const f32*)&JMath::sincosTable_.mTable[(u16)ang >> 5];
+                    const f32 cosine = trig[1];
+                    const f32 sine = trig[0];
+                    v2.x = len * cosine;
+                    v2.y = len * sine;
+                    v2.z = 0.0f;
+                    JGeometry::TVec3<f32> tmp;
+                    tmp.z = v2.z;
+                    __psq_st(__psq_l(&v2, 0, 0, 0), &tmp, 0, 0, 0);
+                    tmp -= v;
+                    JGeometry::TVec3<f32> ret;
+                    ret.z = tmp.z;
+                    __psq_st(__psq_l(&tmp, 0, 0, 0), &ret, 0, 0, 0);
+                    Player_AddDisplacement(i, ret);
+                }
+            }
+        }
+    }
+}
+
+static inline void mp_xyfirst_direct(Actor* a, int count) {
+    u8* p = (u8*)a;
+    for (int i = 0; i < count; i++) {
+        if ((u8)fn_802565BC(a, i) != 0) {
+            if ((*(u32*)(p + 0x90) >> 27) == 0 || a->v11() == 1) {
+                Player_ApplyPlatformMove(i, *(JGeometry::TVec3<f32>*)(p + 0xc) - *(JGeometry::TVec3<f32>*)(p + 0x18));
+                if ((*(s32*)(p + 0x90) & 0x7f) < 6) {
+                    JGeometry::TVec3<f32> v;
+                    JGeometry::TVec3<f32> v2;
+                    v = *(JGeometry::TVec3<f32>*)(p + 0xc) - *GetPlayerPosition(i);
+                    v.z = 0.0f;
+                    f32 angle = JMath::atanTable_.atan2_(v.y, v.x);
+                    angle *= 10430.378f;
+                    s32 ang = (s32)angle;
+                    f32 len = ((JGeometry::TVec2<f32>*)&v)->length();
+                    ang -= 0x40;
+                    const f32* trig = (const f32*)&JMath::sincosTable_.mTable[(u16)ang >> 5];
+                    const f32 cosine = trig[1];
+                    const f32 sine = trig[0];
+                    v2.x = len * cosine;
+                    v2.y = len * sine;
+                    v2.z = 0.0f;
+                    JGeometry::TVec3<f32> tmp;
+                    __psq_st(__psq_l(&v2, 0, 0, 0), &tmp, 0, 0, 0);
+                    tmp.z = v2.z;
+                    tmp -= v;
+                    JGeometry::TVec3<f32> ret;
+                    __psq_st(__psq_l(&tmp, 0, 0, 0), &ret, 0, 0, 0);
+                    ret.z = tmp.z;
+                    Player_AddDisplacement(i, ret);
+                }
+            }
+        }
+    }
+}
+
+static inline void mp_zfirst_only_tmp(Actor* a, int count) {
+    u8* p = (u8*)a;
+    for (int i = 0; i < count; i++) {
+        if ((u8)fn_802565BC(a, i) != 0) {
+            if ((*(u32*)(p + 0x90) >> 27) == 0 || a->v11() == 1) {
+                Player_ApplyPlatformMove(i, *(JGeometry::TVec3<f32>*)(p + 0xc) - *(JGeometry::TVec3<f32>*)(p + 0x18));
+                if ((*(s32*)(p + 0x90) & 0x7f) < 6) {
+                    JGeometry::TVec3<f32> v;
+                    JGeometry::TVec3<f32> v2;
+                    v = *(JGeometry::TVec3<f32>*)(p + 0xc) - *GetPlayerPosition(i);
+                    v.z = 0.0f;
+                    f32 angle = JMath::atanTable_.atan2_(v.y, v.x);
+                    angle *= 10430.378f;
+                    s32 ang = (s32)angle;
+                    f32 len = ((JGeometry::TVec2<f32>*)&v)->length();
+                    ang -= 0x40;
+                    const f32* trig = (const f32*)&JMath::sincosTable_.mTable[(u16)ang >> 5];
+                    const f32 cosine = trig[1];
+                    const f32 sine = trig[0];
+                    v2.x = len * cosine;
+                    v2.y = len * sine;
+                    v2.z = 0.0f;
+                    JGeometry::TVec3<f32> tmp;
+                    tmp.z = v2.z;
+                    __psq_st(__psq_l(&v2, 0, 0, 0), &tmp, 0, 0, 0);
+                    tmp -= v;
+                    JGeometry::TVec3<f32> ret(tmp);
+                    Player_AddDisplacement(i, ret);
+                }
+            }
+        }
+    }
+}
+
+static inline JGeometry::TVec3<f32> subZ(const JGeometry::TVec3<f32>& a, const JGeometry::TVec3<f32>& b) {
+    JGeometry::TVec3<f32> tmp;
+    tmp.z = a.z;
+    __psq_st(__psq_l(&a, 0, 0, 0), &tmp, 0, 0, 0);
+    tmp -= b;
+    return tmp;
+}
+
+static inline void mp_subZ_no_p(Actor* a, int count) {
+    for (int i = 0; i < count; i++) {
+        if ((u8)fn_802565BC(a, i) != 0) {
+            if ((*(u32*)((u8*)a + 0x90) >> 27) == 0 || a->v11() == 1) {
+                Player_ApplyPlatformMove(i, *(JGeometry::TVec3<f32>*)((u8*)a + 0xc) - *(JGeometry::TVec3<f32>*)((u8*)a + 0x18));
+                if ((*(s32*)((u8*)a + 0x90) & 0x7f) < 6) {
+                    JGeometry::TVec3<f32> v;
+                    JGeometry::TVec3<f32> v2;
+                    v = *(JGeometry::TVec3<f32>*)((u8*)a + 0xc) - *GetPlayerPosition(i);
+                    v.z = 0.0f;
+                    f32 angle = JMath::atanTable_.atan2_(v.y, v.x);
+                    angle *= 10430.378f;
+                    s32 ang = (s32)angle;
+                    f32 len = ((JGeometry::TVec2<f32>*)&v)->length();
+                    ang -= 0x40;
+                    const f32* trig = (const f32*)&JMath::sincosTable_.mTable[(u16)ang >> 5];
+                    const f32 cosine = trig[1];
+                    const f32 sine = trig[0];
+                    v2.x = len * cosine;
+                    v2.y = len * sine;
+                    v2.z = 0.0f;
+                    Player_AddDisplacement(i, subZ(v2, v));
+                }
+            }
+        }
+    }
+}
+
+static inline void mp_subZ_with_p(Actor* a, int count) {
+    u8* p = (u8*)a;
+    for (int i = 0; i < count; i++) {
+        if ((u8)fn_802565BC(a, i) != 0) {
+            if ((*(u32*)(p + 0x90) >> 27) == 0 || a->v11() == 1) {
+                Player_ApplyPlatformMove(i, *(JGeometry::TVec3<f32>*)(p + 0xc) - *(JGeometry::TVec3<f32>*)(p + 0x18));
+                if ((*(s32*)(p + 0x90) & 0x7f) < 6) {
+                    JGeometry::TVec3<f32> v;
+                    JGeometry::TVec3<f32> v2;
+                    v = *(JGeometry::TVec3<f32>*)(p + 0xc) - *GetPlayerPosition(i);
+                    v.z = 0.0f;
+                    f32 angle = JMath::atanTable_.atan2_(v.y, v.x);
+                    angle *= 10430.378f;
+                    s32 ang = (s32)angle;
+                    f32 len = ((JGeometry::TVec2<f32>*)&v)->length();
+                    ang -= 0x40;
+                    const f32* trig = (const f32*)&JMath::sincosTable_.mTable[(u16)ang >> 5];
+                    const f32 cosine = trig[1];
+                    const f32 sine = trig[0];
+                    v2.x = len * cosine;
+                    v2.y = len * sine;
+                    v2.z = 0.0f;
+                    Player_AddDisplacement(i, subZ(v2, v));
+                }
+            }
+        }
+    }
+}
+
+static inline void mp_no_p_std(Actor* a, int count) {
+    for (int i = 0; i < count; i++) {
+        if ((u8)fn_802565BC(a, i) != 0) {
+            if ((*(u32*)((u8*)a + 0x90) >> 27) == 0 || a->v11() == 1) {
+                Player_ApplyPlatformMove(i, *(JGeometry::TVec3<f32>*)((u8*)a + 0xc) - *(JGeometry::TVec3<f32>*)((u8*)a + 0x18));
+                if ((*(s32*)((u8*)a + 0x90) & 0x7f) < 6) {
+                    JGeometry::TVec3<f32> v;
+                    JGeometry::TVec3<f32> v2;
+                    v = *(JGeometry::TVec3<f32>*)((u8*)a + 0xc) - *GetPlayerPosition(i);
+                    v.z = 0.0f;
+                    f32 angle = JMath::atanTable_.atan2_(v.y, v.x);
+                    angle *= 10430.378f;
+                    s32 ang = (s32)angle;
+                    f32 len = ((JGeometry::TVec2<f32>*)&v)->length();
+                    ang -= 0x40;
+                    const f32* trig = (const f32*)&JMath::sincosTable_.mTable[(u16)ang >> 5];
+                    const f32 cosine = trig[1];
+                    const f32 sine = trig[0];
+                    v2.x = len * cosine;
+                    v2.y = len * sine;
+                    v2.z = 0.0f;
+                    Player_AddDisplacement(i, v2 - v);
+                }
+            }
+        }
+    }
+}
+
 // Carries along the players standing on the object: its movement, and its turn for the round kinds.
 static inline void movePlayers(Actor* a, int count) {
     u8* p = (u8*)a;
@@ -123,7 +325,7 @@ static inline void movePlayers(Actor* a, int count) {
                     v2.x = len * cosine;
                     v2.y = len * sine;
                     v2.z = 0.0f;
-                    fn_8023DFF4(i, v2 - v);
+                    Player_AddDisplacement(i, v2 - v);
                 }
             }
         }
@@ -131,10 +333,43 @@ static inline void movePlayers(Actor* a, int count) {
 }
 
 extern "C" void fn_802561D0(Actor* a) {
-    if ((*(u32*)((u8*)a + 0x90) >> 27) == 0 || a->v11() == 1) {
+    struct Local {
+        static inline void moveOne(Actor* a, int i) {
+            u8* p = (u8*)a;
+            if ((*(u32*)(p + 0x90) >> 27) == 0 || a->v11() == 1) {
+                Player_ApplyPlatformMove(i, *(JGeometry::TVec3<f32>*)(p + 0xc) - *(JGeometry::TVec3<f32>*)(p + 0x18));
+                if ((*(s32*)(p + 0x90) & 0x7f) < 6) {
+                    JGeometry::TVec3<f32> v;
+                    JGeometry::TVec3<f32> v2;
+                    v = *(JGeometry::TVec3<f32>*)(p + 0xc) - *GetPlayerPosition(i);
+                    v.z = 0.0f;
+                    f32 angle = JMath::atanTable_.atan2_(v.y, v.x);
+                    angle *= 10430.378f;
+                    s32 ang = (s32)angle;
+                    f32 len = ((JGeometry::TVec2<f32>*)&v)->length();
+                    ang -= 0x40;
+                    f32 c;
+                    f32 s;
+                    s = len * JMath::sincosTable_.sinShort(ang);
+                    c = len * JMath::sincosTable_.cosShort(ang);
+                    v2.x = c;
+                    v2.y = s;
+                    v2.z = 0.0f;
+                    Player_AddDisplacement(i, v2 - v);
+                }
+            }
+        }
+    };
+    u8* p = (u8*)a;
+    int i;
+    if ((*(u32*)(p + 0x90) >> 27) == 0 || a->v11() == 1) {
         fn_80256410(a);
     }
-    movePlayers(a, 4);
+    for (i = 0; i < 4; i++) {
+        if ((u8)fn_802565BC(a, i) != 0) {
+            Local::moveOne(a, i);
+        }
+    }
 }
 
 extern "C" u8 sincosTable___5JMath[];
@@ -211,6 +446,31 @@ static inline f32 planeSquaredD(const JGeometry::TVec3<f32>& v) {
 static inline f32 planeLengthD(const JGeometry::TVec3<f32>& v) {
     return JGeometry::TUtilf::sqrt(planeSquaredD(v));
 }
+// Binary angle of a vector in the XY plane.
+static inline s32 planeAngle(const JGeometry::TVec3<f32>& v) {
+    f32 angle = JMath::atanTable_.atan2_(v.y, v.x);
+    angle *= 10430.378f;
+    return (s32)angle;
+}
+// Same, with the coordinates by value. The (f32) casts keep the sum from becoming an fmadds.
+static inline f32 sumOfSquares(f32 y, f32 x) { return (f32)(x * x) + (f32)(y * y); }
+static inline f32 planeSquared(const JGeometry::TVec3<f32>& v) { return sumOfSquares(v.y, v.x); }
+static inline f32 planeLength(const JGeometry::TVec3<f32>& v) { return JGeometry::TUtilf::sqrt(planeSquared(v)); }
+// Colour of a palette entry of the image.
+static inline u16 paletteColor(const ResTIMG* image, u8 index) {
+    return *(const u16*)((const u8*)image + image->mPaletteOffset + index * 2);
+}
+// Palette index (3 bits) of a texel of an 8x8-tiled CI4 image.
+static inline u32 texelIndex(const ResTIMG* image, s32 x, s32 y) {
+    s32 width = (u16)(image->mSizeX + 7) & ~7;
+    s32 offset = (x & 7) + ((y & 7) << 3) + (((x >> 3) + (y >> 3) * (width >> 3)) << 6);
+    u8 packed = ((const u8*)image)[image->mImageDataOffset + (offset >> 1)];
+    u32 index = (packed >> 4) & 7;
+    if (x & 1) {
+        index = packed & 7;
+    }
+    return index;
+}
 #pragma opt_common_subs off
 // Byte-pair offset of a texel in an 8x8-tiled CI4 image.
 static inline s32 ci4TexelOffset(s32 x, s32 y, s32 width) {
@@ -265,11 +525,11 @@ extern "C" s32 fn_802565BC(Actor* a, s32 arg) {
         fn_8022E088(arg, i, &d);
         d -= *(JGeometry::TVec3<f32>*)(p + 0xc);
         d.z = 0.0f;
-        f32 angle = JMath::atanTable_.atan2_(d.y, d.x);
-        angle *= 10430.378f;
-        s32 ang = (s32)angle;
-        ang -= *(s16*)(p + 0x238);
-        f32 len = planeLengthD(d);
+        f32 angle;
+        s32 turn = (s32)((angle = JMath::atanTable_.atan2_(d.y, d.x)) *= 10430.378f);
+        s32 ang = turn - *(s16*)(p + 0x238);
+        const f32 dx = d.x;
+        f32 len = JGeometry::TUtilf::sqrt((f32)(dx * dx) + (f32)(d.y * d.y));
         d.z = 0.0f;
         const f32* trig = (const f32*)&JMath::sincosTable_.mTable[(u16)ang >> 5];
         d.x = len * trig[1];
@@ -284,9 +544,39 @@ extern "C" s32 fn_802565BC(Actor* a, s32 arg) {
         }
         if (inside) {
             const ResTIMG* image = *(ResTIMG**)(p + 0x23c);
-            s32 halfW = *(u16*)((u8*)image + 2) / 2;
-            s32 halfH = *(u16*)((u8*)image + 4) / 2;
-            u8 hit = textureHit(image, (s32)d.x + halfW, (s32)d.y + halfH);
+            s32 y = (s32)d.y + *(u16*)((u8*)image + 4) / 2;
+            s32 x = (s32)d.x + *(u16*)((u8*)image + 2) / 2;
+            u8 hit = 0;
+            if (x >= 0 && x < image->mSizeX && y >= 0 && y < image->mSizeY) {
+                switch (image->mTextureFormat) {
+                case 8:
+                    switch (image->mLutFormat) {
+                    case 2: {
+                        u32 index;
+                        s32 tileX = x >> 3;
+                        s32 tileY = y >> 3;
+                        s32 width = (image->mSizeX + 7) & 0xfff8;
+                        s32 offset = (x & 7) + ((y & 7) << 3) + ((tileX + tileY * (width >> 3)) << 6);
+                        const u8* data = (const u8*)image;
+                        u8 packed = data[image->mImageDataOffset + (offset >> 1)];
+                        index = (packed >> 4) & 7;
+                        if (x & 1) {
+                            index = packed & 7;
+                        }
+                        index = (u8)index * 2;
+                        u16 color = *(u16*)((u8*)image + image->mPaletteOffset + index);
+                        if ((color & 0x8000) || (color & 0xf000) == 0x7000) {
+                            hit = 1;
+                        }
+                        break;
+                    }
+                    case 1:
+                        hit = 1;
+                        break;
+                    }
+                    break;
+                }
+            }
             if (hit) {
                 fn_8022DF48(arg);
                 return 1;
@@ -299,7 +589,7 @@ extern "C" s32 fn_802565BC(Actor* a, s32 arg) {
 #pragma opt_common_subs reset
 #pragma dont_inline reset
 
-extern char* lbl_8053AAF8;
+extern char* gGameContext;
 extern u32 lbl_804A6F48[];
 extern f32 lbl_805400B4;
 #pragma opt_propagation off
@@ -308,7 +598,7 @@ extern "C" void fn_80256888(Actor* param_1) {
     if (((*(volatile u32*)(p + 0x90) >> 17) & 0x1f) == 0) {
         *(u32*)(p + 0x90) |= 0x20000;
     }
-    ResMgrView* mgr = *(ResMgrView**)(lbl_8053AAF8 + GAME_UI_ARCHIVE);
+    ResMgrView* mgr = *(ResMgrView**)(gGameContext + GAME_UI_ARCHIVE);
     *(void**)(p + 0x23c) = mgr->getRes(0x3f3f3f3f, lbl_804A6F48[*(u32*)(p + 0x90) & 0x7f]);
     u16 a = *(u16*)(*(char**)(p + 0x23c) + 0x2);
     u16 b = *(u16*)(*(char**)(p + 0x23c) + 0x4);

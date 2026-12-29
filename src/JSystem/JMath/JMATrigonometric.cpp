@@ -16,7 +16,8 @@ namespace JMath {
 
         return ret;
     }
-    f32 TAtanTable<1024, f32>::atan2_(f32 y, f32 x) const {
+f32 TAtanTable<1024, f32>::atan2_(f32 y, f32 x) const {
+        // Choose the upper or lower half-plane lookup for the signed angle in radians.
         return (y >= 0.0f ? calc(y, x) : calcInverse(y, x));
     }
 }

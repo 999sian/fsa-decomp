@@ -74,20 +74,21 @@ void J2DGrafContext::setup2D()
     GXSetVtxDesc(GX_VA_TEX0, GX_NONE);
 }
 
+/* Clip the scissor rectangle to GX bounds and round its edges outward to whole pixels. */
 void J2DGrafContext::setScissor()
 {
-    JGeometry::TBox2f hardBounds(0, 0, 1024, 1024);
-    JGeometry::TBox2f newBounds(mScissorBounds);
+    JGeometry::TBox2f gxBounds(0, 0, 1024, 1024);
+    JGeometry::TBox2f scissor(mScissorBounds);
 
-    mScissorBounds.intersect(hardBounds);
-    newBounds.absolute();
+    mScissorBounds.intersect(gxBounds);
+    scissor.absolute();
 
-    if (newBounds.intersect(hardBounds)) {
-        newBounds.i.x = (u32)newBounds.i.x;
-        newBounds.i.y = (u32)newBounds.i.y;
-        newBounds.f.x = ceil(newBounds.f.x);
-        newBounds.f.y = ceil(newBounds.f.y);
-        GXSetScissor(newBounds.i.x, newBounds.i.y, newBounds.getWidth(), newBounds.getHeight());
+    if (scissor.intersect(gxBounds)) {
+        scissor.i.x = (u32)scissor.i.x;
+        scissor.i.y = (u32)scissor.i.y;
+        scissor.f.x = ceil(scissor.f.x);
+        scissor.f.y = ceil(scissor.f.y);
+        GXSetScissor(scissor.i.x, scissor.i.y, scissor.getWidth(), scissor.getHeight());
     } else {
         GXSetScissor(0, 0, 0, 0);
     }

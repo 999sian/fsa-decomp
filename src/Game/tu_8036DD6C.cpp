@@ -20,22 +20,22 @@ extern "C" void* fn_8036DD6C(void* this_, s16 param_2) {
 
 extern "C" void fn_8036DDCC(void) {}
 
-extern "C" u32 fn_80226BC4(f32* pos, s32 room);
+extern "C" u32 Map_GetTileIndexAtPosition(f32* pos, s32 room);
 extern "C" u16 MapData_GetTile(void* mgr, s32 room, s32 idx);
 extern "C" u8 fn_8023A51C(s32 i);
 extern "C" s32 fn_802373EC(s32 i);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" void SpawnParticleEffect(s32 id, void* pos, f32 scale, u16 kind, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 a);
-extern u8* lbl_8053AB10;
+extern u8* gGraphicsMgr;
 extern const u16 lbl_80542D38[4];
 extern const f32 lbl_80542D40;
 extern const f32 lbl_80542D44;
 extern const f32 lbl_80542D48;
 #pragma opt_propagation off
 extern "C" void fn_8036DDD0(u8* this_) {
-    u32 tile = fn_80226BC4((f32*)(this_ + 0x244), *(s32*)(this_ + 4));
-    u16 kind = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), *(s32*)(this_ + 4), tile) & 0x3ff;
+    u32 tile = Map_GetTileIndexAtPosition((f32*)(this_ + 0x244), *(s32*)(this_ + 4));
+    u16 kind = MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), *(s32*)(this_ + 4), tile) & 0x3ff;
     s32 i;
     if (kind != *(u16*)(this_ + 0x240)) {
         this_[0x250] = 1;
@@ -104,8 +104,8 @@ extern "C" void Leaf_Init(u8* this_) {
     } else if (tileKind == LEAF_TILE_TOP_RIGHT) {
         JGeometry::TVec2<f32> left;
         left.set(leaf->mPos.x - lbl_80542D4C, leaf->mPos.y);
-        tile = fn_80226BC4((f32*)&left, leaf->mRoom);
-        tileKind = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), leaf->mRoom, tile) & LEAF_TILE_MASK;
+        tile = Map_GetTileIndexAtPosition((f32*)&left, leaf->mRoom);
+        tileKind = MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), leaf->mRoom, tile) & LEAF_TILE_MASK;
         if (tileKind == LEAF_TILE_TOP_LEFT) {
             leaf->mActive = 0;
             return;
@@ -117,8 +117,8 @@ extern "C" void Leaf_Init(u8* this_) {
     } else if (tileKind == LEAF_TILE_BOTTOM_LEFT) {
         JGeometry::TVec2<f32> above;
         above.set(leaf->mPos.x, leaf->mPos.y - lbl_80542D4C);
-        tile = fn_80226BC4((f32*)&above, leaf->mRoom);
-        tileKind = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), leaf->mRoom, tile) & LEAF_TILE_MASK;
+        tile = Map_GetTileIndexAtPosition((f32*)&above, leaf->mRoom);
+        tileKind = MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), leaf->mRoom, tile) & LEAF_TILE_MASK;
         if (tileKind == LEAF_TILE_TOP_LEFT) {
             leaf->mActive = 0;
             return;
@@ -132,16 +132,16 @@ extern "C" void Leaf_Init(u8* this_) {
         // bottom right
         JGeometry::TVec2<f32> left;
         left.set(leaf->mPos.x - lbl_80542D4C, leaf->mPos.y);
-        tile = fn_80226BC4((f32*)&left, leaf->mRoom);
-        tileKind = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), leaf->mRoom, tile) & LEAF_TILE_MASK;
+        tile = Map_GetTileIndexAtPosition((f32*)&left, leaf->mRoom);
+        tileKind = MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), leaf->mRoom, tile) & LEAF_TILE_MASK;
         if (tileKind == LEAF_TILE_BOTTOM_LEFT) {
             leaf->mActive = 0;
             return;
         }
         JGeometry::TVec2<f32> aboveLeft;
         aboveLeft.set(leaf->mPos.x - 16.0f, leaf->mPos.y - 16.0f);
-        tile = fn_80226BC4((f32*)&aboveLeft, leaf->mRoom);
-        tileKind = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), leaf->mRoom, tile) & LEAF_TILE_MASK;
+        tile = Map_GetTileIndexAtPosition((f32*)&aboveLeft, leaf->mRoom);
+        tileKind = MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), leaf->mRoom, tile) & LEAF_TILE_MASK;
         if (tileKind == LEAF_TILE_TOP_RIGHT) {
             leaf->mActive = 0;
             return;

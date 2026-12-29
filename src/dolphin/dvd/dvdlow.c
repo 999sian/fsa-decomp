@@ -329,10 +329,11 @@ static void WaitBeforeRead(void* addr, u32 length, u32 offset, DVDLowCallback ca
  */
 WEAKFUNC BOOL DVDLowRead(void* addr, u32 length, u32 offset, DVDLowCallback callback)
 {
-	OSTime diff;
-	u32 prev;
+	// Apply the drive workaround by spacing nearby cached reads or seeking twice.
+	OSTime elapsedTicks;
+	u32 prevLastBlock;
 
-	__DIRegs[6] = length;
+	__DIRegs[DI_DMA_LENGTH] = length;
 	Curr.addr   = addr;
 	Curr.length = length;
 	Curr.offset = offset;
@@ -346,13 +347,13 @@ WEAKFUNC BOOL DVDLowRead(void* addr, u32 length, u32 offset, DVDLowCallback call
 			if (!HitCache(&Curr, &Prev)) {
 				DoJustRead(addr, length, offset, callback);
 			} else {
-				prev = (Prev.offset + Prev.length - 1) >> 15;
-				if (prev == Curr.offset >> 15 || prev + 1 == Curr.offset >> 15) {
-					diff = __OSGetSystemTime() - LastReadFinished;
-					if (OSMillisecondsToTicks(5) < diff) {
+				prevLastBlock = (Prev.offset + Prev.length - 1) >> 15;
+				if (prevLastBlock == Curr.offset >> 15 || prevLastBlock + 1 == Curr.offset >> 15) {
+					elapsedTicks = __OSGetSystemTime() - LastReadFinished;
+					if (OSMillisecondsToTicks(5) < elapsedTicks) {
 						DoJustRead(addr, length, offset, callback);
 					} else {
-						WaitBeforeRead(addr, length, offset, callback, OSMillisecondsToTicks(5) - diff + OSMicrosecondsToTicks(500));
+						WaitBeforeRead(addr, length, offset, callback, OSMillisecondsToTicks(5) - elapsedTicks + OSMicrosecondsToTicks(500));
 					}
 				} else {
 					SeekTwiceBeforeRead(addr, length, offset, callback);

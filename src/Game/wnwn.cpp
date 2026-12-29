@@ -59,7 +59,7 @@ struct WnwnGame {
     WnwnRandom rnd;
     f32 getRandom() { return rnd.get_ufloat_1(); }
 };
-extern WnwnGame* lbl_8053AAF8;
+extern WnwnGame* gGameContext;
 extern "C" u16 DirectionToAngle(s32 dir);
 
 extern const f32 lbl_8053DF48;
@@ -109,7 +109,7 @@ struct WnwnActorList {
 };
 
 static inline f32 wnwnRandom() {
-    return lbl_8053AAF8->getRandom();
+    return gGameContext->getRandom();
 }
 static inline f32 wnwnSqrt(f32 mag) {
     if (mag > 0.0f) {
@@ -158,7 +158,7 @@ extern "C" void fn_80186D24(char* this_) {
     *(s32*)(this_ + 0x240) = 0;
     *(s32*)(this_ + 0x244) = 0;
     *(s32*)(this_ + 0x248) = 0;
-    *(s32*)(this_ + 0x98) = (s32)(lbl_8053DFD8 * lbl_8053AAF8->rnd.get_ufloat_1());
+    *(s32*)(this_ + 0x98) = (s32)(lbl_8053DFD8 * gGameContext->rnd.get_ufloat_1());
     *(s16*)(this_ + 0x272) = DirectionToAngle(*(s32*)(this_ + 0x98));
     *(s32*)(this_ + 0x264) = (*(s32*)(this_ + 0x98) << 1) + *(s32*)(this_ + 0x24c);
     *(f32*)(this_ + 0x288) = *(f32*)(this_ + 0x28c) = *(f32*)(this_ + 0x290) = lbl_8053DF44;
@@ -266,8 +266,8 @@ extern "C" s32 Actor_FindOverlappingPlayer(void* this_, s32 a, s32 b, s32 c, s32
 extern "C" u8 fn_80237948(s32 a, void* b);
 extern "C" s32 SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
 extern "C" void Actor_PlaySound(void* a, s32 b, s32 c);
-extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
-extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
+extern "C" u8 Actor_HitOverlappingPlayers(void* this_, s32 a, s32 b, s32 c);
+extern "C" u8 Actor_ResolveTerrainCollision(void* this_, s32 a, s32 b);
 extern "C" s32 fn_8023AA18(void* box, s32 room, void* pos);
 extern "C" s32 ClassifyBamAngleToQuadrant(u32 ang);
 extern "C" u8 Player_IsEnabled(s32 i);
@@ -282,7 +282,7 @@ extern "C" u8 fn_8022F478(s32 i);
 extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F7664(void* list, void* pos, s32 a);
 extern "C" char* ActorPool_GetByHandle(void* list, s32 id);
-extern "C" s32 fn_802265FC(void* pos, s32 room);
+extern "C" s32 Map_GetTerrainAtPosition(void* pos, s32 room);
 extern "C" u8 fn_801F6758(void* pos, f32 range, s32 room);
 extern "C" u8 fn_801F2B20(void* this_, s32 a);
 static inline s32 wnwnTargetId(char* this_) {
@@ -349,7 +349,7 @@ extern "C" void fn_80184FC0(char* this_) {
         }
     }
 
-    if (fn_801F2B7C(this_, WN_S32(0x114), WN_S32(0x260), 6) && WN_S32(0x230) == 8 && WN_S32(0x238) == 0) {
+    if (Actor_HitOverlappingPlayers(this_, WN_S32(0x114), WN_S32(0x260), 6) && WN_S32(0x230) == 8 && WN_S32(0x238) == 0) {
         WN_F32(0x3c) *= lbl_8053DF50;
         WN_F32(0x40) *= lbl_8053DF50;
         WN_F32(0x288) = WN_F32(0x28c) = WN_F32(0x290) = lbl_8053DF44;
@@ -361,7 +361,7 @@ extern "C" void fn_80184FC0(char* this_) {
     }
 
     if (WN_S32(0x230) == 7 || WN_S32(0x230) == 8) {
-        fn_801F2618(this_, 0, 0);
+        Actor_ResolveTerrainCollision(this_, 0, 0);
     }
 
     if (WN_S32(0x260) < 0) {
@@ -536,7 +536,7 @@ extern "C" void fn_80184FC0(char* this_) {
         break;
     }
     case 7:
-        if (WN_S32(0x248) == 0 && Game_CountActivePlayers(lbl_8053AAF8) > 1) {
+        if (WN_S32(0x248) == 0 && Game_CountActivePlayers(gGameContext) > 1) {
             for (int i = 0; i < 4; i++) {
                 if (i != WN_S32(0x260) && Player_IsEnabled(i) && !fn_8022F478(i) &&
                     wnwnPlayerInRoom(i, WN_S32(4))) {
@@ -657,7 +657,7 @@ extern "C" void fn_80184FC0(char* this_) {
         by1 += p.y;
         c9.x = lbl_8053DF4C * (bx0 - bx1) + bx1;
         c9.y = lbl_8053DF4C * (by0 - by1) + by1;
-        if (((u16)fn_802265FC(&c9, WN_S32(4)) == 0xc || fn_801F6758(&w->pos, lbl_8053DFBC, WN_S32(4))) &&
+        if (((u16)Map_GetTerrainAtPosition(&c9, WN_S32(4)) == 0xc || fn_801F6758(&w->pos, lbl_8053DFBC, WN_S32(4))) &&
             WN_S32(0x258) == 0) {
             WN_S32(0x258) = 1;
             WN_S32(0x238) = 100;

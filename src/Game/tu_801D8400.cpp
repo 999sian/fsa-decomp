@@ -92,14 +92,14 @@ extern "C" s32 fn_801DA0FC(void) {
 }
 
 #include "JSystem/JGeometry/Vec.h"
-extern char* lbl_8053AB10;
+extern char* gGraphicsMgr;
 extern const f32 lbl_8053F1D0;
 extern const f32 lbl_8053F1D4;
 extern const f32 lbl_8053F1D8;
 extern const f32 lbl_8053F1DC;
 extern const f32 lbl_8053F1E0;
 extern "C" void fn_801CDD58(void* this_);
-extern "C" void fn_8030C210(void* obj, void* pos);
+extern "C" void Camera_AddFocusPoint(void* obj, void* pos);
 extern "C" void* fn_801D0F40(void* this_);
 extern "C" void fn_801DAA24(void* p);
 extern "C" void __construct_array(void* ptr, void* ctor, void* dtor, u32 size, u32 n);
@@ -130,7 +130,7 @@ struct Slot11 {
 
 extern "C" void fn_801D8430(char* p) {
     if (((Slot11*)p)->slot9(lbl_8053F1CC, lbl_8053F1D0, lbl_8053F1D4)) {
-        char* cam = *(char**)(lbl_8053AB10 + 0x24);
+        char* cam = *(char**)(gGraphicsMgr + 0x24);
         if (*(u8*)(cam + 0x840) == 0) {
             *(u8*)(cam + 0x840) = 1;
             *(f32*)(cam + 0x844) = *(f32*)(cam + 0x84c) = *(f32*)(p + 0xc);
@@ -139,7 +139,7 @@ extern "C" void fn_801D8430(char* p) {
             *(f32*)(cam + 0x1d4) = lbl_8053F1DC;
             *(f32*)(cam + 0x1d8) = lbl_8053F1DC;
         }
-        *(u8*)(*(char**)(lbl_8053AB10 + 0x20) + 0x216) = 1;
+        *(u8*)(*(char**)(gGraphicsMgr + 0x20) + 0x216) = 1;
     } else {
         fn_801CDD58(p);
     }
@@ -152,12 +152,12 @@ extern "C" void fn_801D84E4(char* p) {
     case 1:
     case 2:
     case 3: {
-        char* a = *(char**)(lbl_8053AB10 + 0x30);
+        char* a = *(char**)(gGraphicsMgr + 0x30);
         if (*(u8*)(a + 0x284) == 0) {
             *(u8*)(a + 0x284) = 1;
             *(f32*)(a + 0x28c) = lbl_8053F1E0;
         }
-        char* cam = *(char**)(lbl_8053AB10 + 0x24);
+        char* cam = *(char**)(gGraphicsMgr + 0x24);
         if (*(u8*)(cam + 0x7f5) == 0) {
             *(u8*)(cam + 0x7f4) = 1;
             *(s32*)(cam + 0x7f8) = 4;
@@ -169,8 +169,8 @@ extern "C" void fn_801D84E4(char* p) {
         break;
     }
     default: {
-        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), p + 0xc);
-        char* cam = *(char**)(lbl_8053AB10 + 0x24);
+        Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), p + 0xc);
+        char* cam = *(char**)(gGraphicsMgr + 0x24);
         if (*(u8*)(cam + 0x179) == 0) {
             *(u8*)(cam + 0x178) = 1;
         }
@@ -313,9 +313,9 @@ extern "C" void AreaManager_ShakeRoom(void*,s32,s32,f32,f32);
 extern "C" void fn_80134DE4(void*,s32,s32);
 extern "C" void fn_801E6234(void*);
 extern "C" void t84UpdateWalk(char*);
-extern "C" BOOL fn_801D95F4(char*);
+extern "C" BOOL TryThrowBOIBAtPlayer(char*);
 extern "C" s32 Actor_FindPlayerInDirection(void*,JGeometry::TVec3<f32>*,s16);
-extern char* lbl_8053AAF8;
+extern char* gGameContext;
 extern const f32 lbl_8053F1F0;
 extern const f32 lbl_8053F1F4;
 extern const f32 lbl_8053F1F8;
@@ -327,7 +327,7 @@ extern const f32 lbl_8053F20C;
 extern const f32 lbl_8053F210;
 extern const f32 lbl_8053F214;
 #pragma auto_inline off
-inline f32 t84Random() { return ((JMARandFast*)(lbl_8053AAF8+GAME_RNG_SEED))->get_ufloat_1(); }
+inline f32 t84Random() { return ((JMARandFast*)(gGameContext+GAME_RNG_SEED))->get_ufloat_1(); }
 
 static inline void t84PickTarget(char* p) {
     if (*(u8*)(p + 0x33f) == 3) {
@@ -488,7 +488,7 @@ extern "C" void fn_801D8B28(char* p) {
         if(F(p,0x10)>=F(p,0x2d0)) {
             F(p,0x10)=F(p,0x2d0);
             AreaManager_ShakeRoom(GetAreaManager(),I(p,4),0,lbl_8053F1FC,lbl_8053F1CC);
-            fn_80134DE4(lbl_8053AAF8,2,0);
+            fn_80134DE4(gGameContext,2,0);
             t84SetState(p,9);
         }
         break;
@@ -519,7 +519,7 @@ extern "C" void fn_801D8B28(char* p) {
             if(t84NeedTurn(p)) t84SetState(p,12);else t84SetState(p,11);
             B(p,0x33e)=0;
         } else if(I(p,0x24c)==10) {
-            u8 spawned = fn_801D95F4(p);
+            u8 spawned = TryThrowBOIBAtPlayer(p);
             if(spawned) {
                 B(p,0x33e)++;
                 Actor_PlaySound(p,0x30035,0);
@@ -534,7 +534,7 @@ extern "C" void fn_801D8B28(char* p) {
         if(F(p,0x10)>=F(p,0x2d0)) {
             F(p,0x10)=F(p,0x2d0);
             AreaManager_ShakeRoom(GetAreaManager(),I(p,4),0,lbl_8053F214,lbl_8053F1CC);
-            fn_80134DE4(lbl_8053AAF8,2,0);
+            fn_80134DE4(gGameContext,2,0);
             t84SetState(p,17);
         }
         break;
@@ -560,25 +560,29 @@ extern "C" void fn_801D8B28(char* p) {
 }
 extern "C" s32 RandomInt(s32 n);
 
-extern "C" void fn_801D85B0(char* p) {
-    switch (*(s32*)(p + 0x248)) {
-    case 0xb:
-    case 0xc:
+// Pick a new destination, accounting for the facing flip at the end of a turn.
+extern "C" void t84Retarget(char* boss) {
+    // A turn flips facing on completion, so set the opposite direction while it runs.
+    enum { Walk = 11, Turn = 12, FacePositiveX = 0x2000 };
+
+    switch (*(s32*)(boss + 0x248)) {
+    case Walk:
+    case Turn:
     case 0xd:
     case 0xe:
-        if (*(s32*)(p + 0x248) == 0xc) {
-            t84PickTarget(p);
-            if (t84TargetLeft(p)) {
-                *(u32*)(p + 0x230) &= ~0x2000;
+        if (*(s32*)(boss + 0x248) == Turn) {
+            t84PickTarget(boss);
+            if (t84TargetLeft(boss)) {
+                *(u32*)(boss + 0x230) &= ~FacePositiveX;
             } else {
-                *(u32*)(p + 0x230) |= 0x2000;
+                *(u32*)(boss + 0x230) |= FacePositiveX;
             }
         } else {
-            t84PickTarget(p);
-            if (t84NeedTurn(p)) {
-                t84SetState(p, 0xc);
+            t84PickTarget(boss);
+            if (t84NeedTurn(boss)) {
+                t84SetState(boss, Turn);
             } else {
-                t84SetState(p, 0xb);
+                t84SetState(boss, Walk);
             }
         }
         break;
@@ -915,21 +919,34 @@ static inline void t84Normalize(JGeometry::TVec2<f32>& vec) {
     vec.scale(t84InvSqrt(squared));
 }
 
+static inline void t84FindPlayerTo(char* p, int& found) {
+    s32 pl;
+    found = -1;
+    JGeometry::TVec3<f32> v;
+    t84FrontPos(p, &v);
+    s16 ang = t84FaceAngle(p);
+    pl = Actor_FindPlayerInDirection(p, &v, ang);
+    if (pl >= 0) {
+        f32 dy = GetPlayerPosition(pl)->y - v.y;
+        f32 a = JMAAtan2Radian(GetPlayerPosition(pl)->x - v.x, dy);
+        s16 d = ang - (s16)(a * lbl_8053F208);
+        if (lbl_8053F20C * JGeometry::TUtilf::abs(d) <= lbl_8053F1F0) {
+            found = pl;
+        }
+    }
+}
+
 #pragma opt_propagation off
 #pragma opt_lifetimes off
-extern "C" BOOL fn_801D95F4(char* p) {
-    s32 pl;
-    JGeometry::TVec3<f32> pos;
-    JGeometry::TVec2<f32> dir;
+#pragma inline_max_size(4000)
+#pragma inline_max_total_size(20000)
+static inline void t84SpawnThrowTo2a(char* p, JGeometry::TVec3<f32>& pos, JGeometry::TVec2<f32>& dir, char*& a, BOOL& ok) {
     f32 rx, ry;
-    BOOL ok = FALSE;
-    char* a;
-    t84FrontPos(p, &pos);
     int id = Actor_CreateByID(GetActorPool(), 0x424f4942, *(s32*)(p + 4), &pos, 0, -1, -1);
     if (id >= 0 && (a = ActorPool_GetByHandle(GetActorPool(), id)) != NULL) {
-        pl = t84FindPlayer(p);
-        if (pl >= 0) {
-            dir.set(GetPlayerPosition(pl)->x - pos.x, GetPlayerPosition(pl)->y - pos.y);
+        t84FindPlayerTo(p, id);
+        if (id >= 0) {
+            dir.set(GetPlayerPosition(id)->x - pos.x, GetPlayerPosition(id)->y - pos.y);
             if (dir.squared() <= JGeometry::TUtilf::epsilon()) {
                 dir.set(1.0f, 0.0f);
             } else {
@@ -938,20 +955,32 @@ extern "C" BOOL fn_801D95F4(char* p) {
         } else {
             s32 angle = (*(u32*)(p + 0x230) & 0x2000) ? 0x2000 : -0x2000;
             s16 ang = -angle;
-            rx = t84RotX(0.0f, 1.0f, ang);
-            ry = t84RotY(0.0f, 1.0f, ang);
-            dir.set(rx, ry);
+            u32 idx = (u16)ang >> 5;
+            f32 x = lbl_8053F1CC;
+            dir.x = x * JMath::sincosTable_.mTable[idx].second - lbl_8053F1D8 * JMath::sincosTable_.mTable[idx].first;
+            dir.y = x * JMath::sincosTable_.mTable[idx].first + lbl_8053F1D8 * JMath::sincosTable_.mTable[idx].second;
         }
         s16 r = -(s16)(RandomInt(0xe39) - 0x71c);
-        rx = dir.x * JMASCos(r) - dir.y * JMASSin(r);
-        ry = dir.x * JMASSin(r) + dir.y * JMASCos(r);
+        u32 ridx = (u16)r >> 5;
+        rx = dir.x * JMath::sincosTable_.mTable[ridx].second - dir.y * JMath::sincosTable_.mTable[ridx].first;
+        ry = dir.x * JMath::sincosTable_.mTable[ridx].first + dir.y * JMath::sincosTable_.mTable[ridx].second;
         rx *= 2.4f;
         ry *= 2.4f;
         JGeometry::TVec3<f32> vel(rx, ry, 0.0f);
         *(JGeometry::TVec3<f32>*)(a + 0x3c) = vel;
         ok = TRUE;
     }
-    return ok;
+}
+
+extern "C" BOOL TryThrowBOIBAtPlayer(char* thrower) {
+    // Launch BOIB with random spread, using the facing direction if no player is found.
+    JGeometry::TVec3<f32> spawnPos;
+    JGeometry::TVec2<f32> aim;
+    BOOL launched = FALSE;
+    char* projectile;
+    t84FrontPos(thrower, &spawnPos);
+    t84SpawnThrowTo2a(thrower, spawnPos, aim, projectile, launched);
+    return launched;
 }
 #pragma opt_lifetimes reset
 #pragma opt_propagation reset

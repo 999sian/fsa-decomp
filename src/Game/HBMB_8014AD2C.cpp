@@ -15,7 +15,7 @@ extern "C" f32 lbl_8053D170;
 extern "C" f32 lbl_8053D174;
 extern "C" f32 lbl_8053D19C;
 extern "C" f32 lbl_8053D1A0;
-extern "C" u8* lbl_8053AAF8;
+extern "C" u8* gGameContext;
 extern "C" s32 lbl_8049F760[];
 extern "C" char lbl_80465D48[];
 extern "C" bool fn_80236B50(s32 idx);
@@ -62,7 +62,7 @@ static inline f32 dolsqrtfull(f32 mag) {
     }
 }
 
-extern "C" s32 fn_801F7818(void* mgr, u32 name, u32 id, void* list, s32 max);
+extern "C" s32 ActorPool_ListOfTypeInRoom(void* mgr, u32 name, u32 id, void* list, s32 max);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 
 extern "C" char lbl_8049F784[];
@@ -72,48 +72,64 @@ extern "C" void ReleaseEmitter(void* p);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* a, s32 b);
 extern "C" void UpdateEmitterPosition(void* a, void* b, s8 c, s32 d, s32 e);
-extern "C" BOOL fn_8014AD2C(u8* this_, s32 room, f32* pos) {
-    int roomLater = room;
-    s32 kind = ((u16 (*)(f32*, s32))getMapCellType)(pos, roomLater);
-    s32 sub = ((u16 (*)(f32*, s32))getMapTileId)(pos, roomLater);
+// Whether the map tile at pos stops a moving bomb. A bomb that goes over a ledge keeps its "crossing a ledge"
+// flag (+0x264) set until it reaches one of the tiles that clear it, and nothing blocks it meanwhile.
+extern "C" BOOL Bomb_IsBlockedByTile(u8* bomb, s32 room, f32* pos) {
+    enum { CROSSING_LEDGE = 0x264 };                               // bomb field
+    enum { AREA_FLAG_170 = 0x170, AREA_TOGGLE_BLOCK_STATE = 0x171 }; // area manager fields
+    enum {
+        CELL_LEDGE_FIRST = 0x10, // eight kinds, 0x10-0x17
+        CELL_BLOCKS_IF_FLAG_170 = 0x22,
+        CELL_BLOCKS_IN_STATE_0 = 0x25,
+        CELL_BLOCKS_IN_STATE_1 = 0x26
+    };
+    int roomIndex = room;
+    s32 cellType = ((u16 (*)(f32*, s32))getMapCellType)(pos, roomIndex);
+    s32 tileId = ((u16 (*)(f32*, s32))getMapTileId)(pos, roomIndex);
 
-    if ((u32)(kind - 0x10) <= 7 || (sub >= 0x140 && sub <= 0x15f)) {
-        *(s32*)(this_ + 0x264) = 1;
+    if ((u32)(cellType - CELL_LEDGE_FIRST) <= 7 || (tileId >= 0x140 && tileId <= 0x15f)) {
+        *(s32*)(bomb + CROSSING_LEDGE) = 1;
         return 0;
     }
-    if (kind == 3) {
-        *(s32*)(this_ + 0x264) = 0;
+    if (cellType == 3) {
+        *(s32*)(bomb + CROSSING_LEDGE) = 0;
         return 0;
     }
-    if (kind == 0xe) {
-        *(s32*)(this_ + 0x264) = 0;
+    if (cellType == 0xe) {
+        *(s32*)(bomb + CROSSING_LEDGE) = 0;
         return 0;
     }
-    if (kind == 0xd || kind == 0x3b) {
-        *(s32*)(this_ + 0x264) = 0;
+    if (cellType == 0xd || cellType == 0x3b) {
+        *(s32*)(bomb + CROSSING_LEDGE) = 0;
         return 0;
     }
-    if (kind != 0x0 && kind != 0x4 && kind != 0x5 && kind != 0x6 && kind != 0x7 && kind != 0x2 && kind != 0x50 &&
-        kind != 0xc && kind != 0x27 && kind != 0x28 && kind != 0x29 && kind != 0x2a && kind != 0x2b && kind != 0x2c &&
-        kind != 0x2d && kind != 0x2e && kind != 0x2f && kind != 0x20 && kind != 0x39 && kind != 0x3a && kind != 0x4c &&
-        kind != 0x4d && kind != 0x4e && kind != 0x4f && kind != 0x24 && kind != 0x23) {
-        if (((u16 (*)(f32*, s32))getMapTileId)(pos, roomLater) == 0x3a || ((u16 (*)(f32*, s32))getMapTileId)(pos, roomLater) == 0x3d) {
-            *(s32*)(this_ + 0x264) = 0;
+    // None of these cell types ever block a bomb.
+    if (cellType != 0x0 && cellType != 0x4 && cellType != 0x5 && cellType != 0x6 && cellType != 0x7 &&
+        cellType != 0x2 && cellType != 0x50 && cellType != 0xc && cellType != 0x27 && cellType != 0x28 &&
+        cellType != 0x29 && cellType != 0x2a && cellType != 0x2b && cellType != 0x2c && cellType != 0x2d &&
+        cellType != 0x2e && cellType != 0x2f && cellType != 0x20 && cellType != 0x39 && cellType != 0x3a &&
+        cellType != 0x4c && cellType != 0x4d && cellType != 0x4e && cellType != 0x4f && cellType != 0x24 &&
+        cellType != 0x23) {
+        if (((u16 (*)(f32*, s32))getMapTileId)(pos, roomIndex) == 0x3a ||
+            ((u16 (*)(f32*, s32))getMapTileId)(pos, roomIndex) == 0x3d) {
+            *(s32*)(bomb + CROSSING_LEDGE) = 0;
             return 0;
         }
-        if (kind == 0x25) {
-            if (*(s32*)(this_ + 0x264) == 0 && ((u8*)GetAreaManager())[0x171] == 0) {
+        // Two sets of blocks take turns being solid, depending on the area's state.
+        if (cellType == CELL_BLOCKS_IN_STATE_0) {
+            if (*(s32*)(bomb + CROSSING_LEDGE) == 0 && ((u8*)GetAreaManager())[AREA_TOGGLE_BLOCK_STATE] == 0) {
                 return 1;
             }
             return 0;
         }
-        if (kind == 0x26) {
-            if (*(s32*)(this_ + 0x264) == 0 && ((u8*)GetAreaManager())[0x171] == 1) {
+        if (cellType == CELL_BLOCKS_IN_STATE_1) {
+            if (*(s32*)(bomb + CROSSING_LEDGE) == 0 && ((u8*)GetAreaManager())[AREA_TOGGLE_BLOCK_STATE] == 1) {
                 return 1;
             }
             return 0;
         }
-        if (*(s32*)(this_ + 0x264) == 0 && (kind != 0x22 || ((u8*)GetAreaManager())[0x170] == 1)) {
+        if (*(s32*)(bomb + CROSSING_LEDGE) == 0 &&
+            (cellType != CELL_BLOCKS_IF_FLAG_170 || ((u8*)GetAreaManager())[AREA_FLAG_170] == 1)) {
             return 1;
         }
     }
@@ -249,20 +265,20 @@ extern "C" void fn_8014AFB4(u8* bomb) {
 
 extern "C" f32* GetPlayerPos(s32 player);
 extern "C" s32 GetPlayerRoom(s32 player);
-extern "C" u8 fn_801F2618(void* this_, void* out, s32 a);
+extern "C" u8 Actor_ResolveTerrainCollision(void* this_, void* out, s32 a);
 extern "C" void ApproachClamped(f32* p, f32 target, f32 rate, f32 max);
-extern "C" void fn_80230FD0(s32 player, s32 code);
+extern "C" void PlayPlayerSoundByIndex(s32 player, s32 code);
 extern "C" u8 Player_IsEnabled(s32 player);
 extern "C" u8 fn_80239C00(s32 player, void* box, s32 room);
-extern "C" u8 fn_8022F9E4(s32 player, void* draw, s32 a, s32 b);
+extern "C" u8 TryPlayerPickUpActor(s32 player, void* draw, s32 a, s32 b);
 extern "C" void fn_802A381C(void* mgr, void* pos, s32 room, s32 id);
-extern "C" void fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
+extern "C" void Actor_HitOverlappingPlayers(void* this_, s32 a, s32 b, s32 c);
 extern "C" u8 fn_801F2B20(void* this_, s32 a);
-extern "C" s32 fn_8023AF14(void* box, s32 room, f32 range, s32 a);
-extern "C" u8 fn_801F2740(void* this_, s32 a);
+extern "C" s32 FindPlayerInBox(void* box, s32 room, f32 range, s32 a);
+extern "C" u8 Actor_GetOverlappingPlayerMask(void* this_, s32 a);
 extern "C" u8 IsPlayerLinked(s32 player);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 player);
-extern "C" void fn_801F3128(void* this_, void* pos);
+extern "C" void Actor_GetHitBoxCenter(void* this_, void* pos);
 extern "C" void HitPlayerGroup(s32 player, s32 type, void* pos, s32 a);
 extern "C" u8 fn_801F2DB4(void* this_, u32 a, u32 b, void* c);
 extern "C" s32 fn_801F2718(void* this_, u32 name);
@@ -271,7 +287,7 @@ extern "C" s32 fn_801A4D1C(void* draw, void* box, void* pos);
 extern "C" s32 fn_801A6108(void* draw, void* box, void* pos);
 extern "C" s32 fn_801A46FC(void* draw, void* box, void* pos);
 extern "C" s32 Actor_FindOverlappingPlayer(void* this_, s32 a, s32 b, s32 c, s32 d);
-extern "C" u16 fn_802265FC(f32* pos, s32 room);
+extern "C" u16 Map_GetTerrainAtPosition(f32* pos, s32 room);
 extern "C" u8 fn_802DEB58(void);
 extern "C" BOOL fn_8014D6DC(u8* this_);
 
@@ -445,7 +461,7 @@ extern "C" void fn_8014B49C(u8* this_) {
             JGeometry::TVec3f saved;
             saved.set(*(JGeometry::TVec3f*)(this_ + 0xc));
             *(f32*)(this_ + 0x10) += 8.0f;
-            if (fn_801F2618(this_, 0, 0)) {
+            if (Actor_ResolveTerrainCollision(this_, 0, 0)) {
                 landed = 1;
                 *(f32*)(this_ + 0x44) = 0.0f;
                 *(f32*)(this_ + 0x40) = 0.0f;
@@ -458,7 +474,7 @@ extern "C" void fn_8014B49C(u8* this_) {
         }
         *(f32*)(this_ + 0x14) = 0.0f;
         if (*(s32*)(this_ + 0x260) >= 0) {
-            fn_80230FD0(*(s32*)(this_ + 0x260), 0x20006);
+            PlayPlayerSoundByIndex(*(s32*)(this_ + 0x260), 0x20006);
         } else {
             Actor_PlaySound(this_, 0x30077, 0);
         }
@@ -473,8 +489,8 @@ extern "C" void fn_8014B49C(u8* this_) {
         *(s32*)(this_ + 0x254) = 0;
         if (*(u32*)(this_ + 0x90) == 3 && *(s32*)(this_ + 0x250) == 0) {
             *(f32*)(this_ + 0x44) = 5.0f;
-            *(f32*)(this_ + 0x3c) = JMath::sincosTable_.sinShort((s16)(65536.0f * ((HBMBGame*)lbl_8053AAF8)->getRandom()));
-            *(f32*)(this_ + 0x40) = JMath::sincosTable_.cosShort((s16)(65536.0f * ((HBMBGame*)lbl_8053AAF8)->getRandom()));
+            *(f32*)(this_ + 0x3c) = JMath::sincosTable_.sinShort((s16)(65536.0f * ((HBMBGame*)gGameContext)->getRandom()));
+            *(f32*)(this_ + 0x40) = JMath::sincosTable_.cosShort((s16)(65536.0f * ((HBMBGame*)gGameContext)->getRandom()));
             *(f32*)(this_ + 0x3c) = 0.0f;
             *(f32*)(this_ + 0x40) = 0.0f;
             *(f32*)(this_ + 0x44) = 0.0f;
@@ -527,14 +543,14 @@ extern "C" void fn_8014B49C(u8* this_) {
                 }
             }
             if (!(*(f32*)(this_ + 0x3c) == zero && *(f32*)(this_ + 0x40) == zero && *(f32*)(this_ + 0x44) == zero) && *(s32*)(this_ + 0x90) != 6 && *(s32*)(this_ + 0x230) != 10) {
-                fn_801F2618(this_, 0, 0);
+                Actor_ResolveTerrainCollision(this_, 0, 0);
             }
         } else {
             *(f32*)(this_ + 0x40) += 0.15f;
             if (*(f32*)(this_ + 0x40) > 10.0f) {
                 *(f32*)(this_ + 0x40) = 10.0f;
             }
-            if (fn_801F2618(this_, hitB, 0)) {
+            if (Actor_ResolveTerrainCollision(this_, hitB, 0)) {
                 if (__fabsf(hitB[1] - -1.0f) < 0.001f) {
                     *(f32*)(this_ + 0x44) = 0.0f;
                     *(f32*)(this_ + 0x40) = 0.0f;
@@ -545,7 +561,7 @@ extern "C" void fn_8014B49C(u8* this_) {
             }
         }
         for (i = 0; i < 4; i++) {
-            if (Player_IsEnabled(i) && fn_80239C00(i, &box, *(s32*)(this_ + 4)) && fn_8022F9E4(i, *(void**)(this_ + 0x198), 1, 0)) {
+            if (Player_IsEnabled(i) && fn_80239C00(i, &box, *(s32*)(this_ + 4)) && TryPlayerPickUpActor(i, *(void**)(this_ + 0x198), 1, 0)) {
                 *(s32*)(this_ + 0x244) = 5;
                 *(s32*)(this_ + 0x240) = 5;
                 *(s32*)(this_ + 0x254) = 0;
@@ -595,19 +611,19 @@ extern "C" void fn_8014B49C(u8* this_) {
                     }
                 }
                 if (*(s32*)(this_ + 0x90) != 6) {
-                    fn_801F2618(this_, 0, 0);
+                    Actor_ResolveTerrainCollision(this_, 0, 0);
                 }
             }
             if (*(f32*)(this_ + 0x14) < 0.0f && *(f32*)(this_ + 0x44) < 0.0f) {
                 if (*(s32*)(this_ + 0x26c) == 0 && *(f32*)(this_ + 0x14) < 2.0f && (*(f32*)(this_ + 0x3c) != zero || *(f32*)(this_ + 0x40) != zero)) {
-                    if (fn_802265FC(&centre.x, *(s32*)(this_ + 4)) == 0x50) {
+                    if (Map_GetTerrainAtPosition(&centre.x, *(s32*)(this_ + 4)) == 0x50) {
                         *(s32*)(this_ + 0x26c) = 1;
                     }
                 }
                 *(f32*)(this_ + 0x14) = 0.0f;
                 *(f32*)(this_ + 0x44) = 0.0f;
                 if (*(s32*)(this_ + 0x260) >= 0) {
-                    fn_80230FD0(*(s32*)(this_ + 0x260), 0x20006);
+                    PlayPlayerSoundByIndex(*(s32*)(this_ + 0x260), 0x20006);
                 } else {
                     Actor_PlaySound(this_, 0x30077, 0);
                 }
@@ -641,7 +657,7 @@ extern "C" void fn_8014B49C(u8* this_) {
             if (*(f32*)(this_ + 0x40) < 10.0f) {
                 *(f32*)(this_ + 0x40) += 0.15f;
             }
-            if (fn_801F2618(this_, hitA, 0)) {
+            if (Actor_ResolveTerrainCollision(this_, hitA, 0)) {
                 if (__fabsf(hitA[1] - -1.0f) < 0.001f) {
                     if (*(s32*)(this_ + 0x25c) < 2) {
                         *(f32*)(this_ + 0x3c) *= 0.1f;
@@ -678,7 +694,7 @@ extern "C" void fn_8014B49C(u8* this_) {
             if (*(s32*)(this_ + 0x90) == 8 || *(s32*)(this_ + 0x90) == 9) {
                 ((JGeometry::TBox2f*)(this_ + 0x60))->set(-32.0f, -32.0f, 32.0f, 32.0f);
             }
-            fn_801F2B7C(this_, hitType, -1, 5);
+            Actor_HitOverlappingPlayers(this_, hitType, -1, 5);
             fn_801F2B20(this_, 0);
         }
         if (*(s32*)(this_ + 0x90) != 0xb) {
@@ -790,7 +806,7 @@ extern "C" void fn_8014B49C(u8* this_) {
             if (*(s32*)(this_ + 0x234) != 0) {
                 break;
             }
-            if (fn_8023AF14(&box, *(s32*)(this_ + 4), 200.0f, 0) >= 0) {
+            if (FindPlayerInBox(&box, *(s32*)(this_ + 4), 200.0f, 0) >= 0) {
                 break;
             }
             s32 param = 2;
@@ -835,7 +851,7 @@ extern "C" void fn_8014B49C(u8* this_) {
         (*(s32*)(this_ + 0x230) == 1 || *(s32*)(this_ + 0x230) == 2 || *(s32*)(this_ + 0x230) == 3 || (*(s32*)(this_ + 0x230) == 10 && *(s32*)(this_ + 0x258) == 1))) {
         if (((*(f32*)(this_ + 0x14) != zero && *(s32*)(this_ + 0x90) != 6) || (*(f32*)(this_ + 0x14) != zero && *(f32*)(this_ + 0x14) < 8.0f && *(s32*)(this_ + 0x90) == 6)) &&
             *(s32*)(this_ + 0x240) == 0 && *(s32*)(this_ + 0x244) == 0) {
-            u8 mask = fn_801F2740(this_, -1);
+            u8 mask = Actor_GetOverlappingPlayerMask(this_, -1);
             u8 other = 0;
             if (mask != 0) {
                 i = 0;
@@ -860,7 +876,7 @@ extern "C" void fn_8014B49C(u8* this_) {
                             }
                         }
                         if (other == 1) {
-                            fn_801F3128(this_, &centre);
+                            Actor_GetHitBoxCenter(this_, &centre);
                             HitPlayerGroup(i, hitType, &centre, 5);
                             hit = 1;
                         }
@@ -1109,7 +1125,7 @@ extern "C" void fn_8014CFBC(u8* self) {
     case 2:
         *(f32*)(self + 0x274) = 0.0f;
     case 4:
-        if (lbl_8053AAF8[0x7f] == 0) {
+        if (gGameContext[0x7f] == 0) {
             *(u8*)(self + 0x11f) = 1;
         }
         *(f32*)(self + 0x60) = -10.0f;
@@ -1160,7 +1176,7 @@ extern "C" void fn_8014D330(u8* bomb) {
     *(f32*)(bomb + 0x3c) = zero;
     *(s32*)(bomb + 0xb0) = 0;
     AreaManager_ShakeRoom(GetAreaManager(), *(u32*)(bomb + 4), 0, lbl_8053D1A4, lbl_8053D128);
-    fn_80134DE4(lbl_8053AAF8, 1, 0);
+    fn_80134DE4(gGameContext, 1, 0);
     *(u16*)(bomb + 0x94) = 1;
     if (*(u32*)(bomb + 0x90) == 8 || *(u32*)(bomb + 0x90) == 9) {
         *(f32*)(bomb + 0x27c) = lbl_8053D174;
@@ -1213,7 +1229,7 @@ extern "C" void fn_8014D330(u8* bomb) {
     *(s32*)(bomb + 0x230) = 5;
 }
 #pragma opt_propagation reset
-extern "C" u16 fn_802265FC(f32* pos, s32 room);
+extern "C" u16 Map_GetTerrainAtPosition(f32* pos, s32 room);
 extern "C" u8 fn_802DE9A0(void);
 extern "C" u8 fn_802DEB58(void);
 extern "C" f32 lbl_8053D128;
@@ -1231,7 +1247,7 @@ extern "C" BOOL fn_8014D6DC(u8* this_) {
     box.addPos(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10));
     pos[0] = box.f.x + 0.5f * (box.i.x - box.f.x);
     pos[1] = box.f.y + 0.5f * (box.i.y - box.f.y);
-    u16 kind = fn_802265FC(pos, *(s32*)(this_ + 4));
+    u16 kind = Map_GetTerrainAtPosition(pos, *(s32*)(this_ + 4));
     if (kind == 3) {
         *(f32*)(this_ + 0x284) = *(f32*)(this_ + 0xc);
         *(f32*)(this_ + 0x288) = *(f32*)(this_ + 0x10);
@@ -1274,7 +1290,7 @@ extern "C" void fn_8014D868(u8* this_, f32* pos) {
     f32* pos2 = pos;
     u8** entry;
     s32 i;
-    count = fn_801F7818(GetActorPool(), 0x57415250, *(u32*)(this_ + 4), list, -1);
+    count = ActorPool_ListOfTypeInRoom(GetActorPool(), 0x57415250, *(u32*)(this_ + 4), list, -1);
     entry = list;
     for (i = 0; i < count; i++) {
         if (*entry != 0 && *entry != 0) {

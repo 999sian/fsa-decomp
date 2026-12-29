@@ -19,8 +19,8 @@ extern "C" bool Player_IsLinked(void*);
 extern "C" u8 Player_RequestState(void*, s32);
 extern const f32 lbl_80540228;
 extern f32 lbl_80540254;
-extern "C" u8* lbl_8053AAF8;
-extern "C" s32 fn_8024FF84();
+extern "C" u8* gGameContext;
+extern "C" s32 Player_GetPushedActorHandle();
 extern "C" u16 getMapCellType(JGeometry::TVec3<f32>*, s32);
 extern "C" void* GetActorPool();
 extern "C" void* Actor_CreateByID(void*, u32, s32, JGeometry::TVec3<f32>*, s32, s32, s32);
@@ -37,9 +37,9 @@ extern "C" u8 fn_802DCD0C(void*);
 extern "C" void fn_80269574(u8*);
 extern "C" void fn_8026B81C(u8*, u16);
 extern "C" void fn_8026C350(u8*, u16);
-extern "C" void fn_8026E1E0(u8*);
+extern "C" void PlayerMapCollision_UpdateWallPush(u8*);
 extern "C" u8* GetAreaManager();
-extern "C" u16 fn_802265FC(struct Vec2f*, s32);
+extern "C" u16 Map_GetTerrainAtPosition(struct Vec2f*, s32);
 extern "C" u16 getMapTileId(struct Vec2f*, s32);
 extern "C" u8 Player_GetField_0xce8(void*);
 extern "C" u8 fn_8025F418(void*);
@@ -125,9 +125,9 @@ extern "C" void fn_802685D4(u8* player) {
     }
     {
         JGeometry::TVec2<f32> currentXPreviousY(*(f32*)(player + 8), *(f32*)(player + 0x30));
-        if (fn_802265FC((Vec2f*)&currentXPreviousY, *(s32*)(player + 0x3b4)) == 1) {
+        if (Map_GetTerrainAtPosition((Vec2f*)&currentXPreviousY, *(s32*)(player + 0x3b4)) == 1) {
             JGeometry::TVec2<f32> previousXCurrentY(*(f32*)(player + 0x2c), *(f32*)(player + 0xc));
-            if (fn_802265FC((Vec2f*)&previousXCurrentY, *(s32*)(player + 0x3b4)) == 1) {
+            if (Map_GetTerrainAtPosition((Vec2f*)&previousXCurrentY, *(s32*)(player + 0x3b4)) == 1) {
                 JGeometry::TVec2<f32> offsetFromPrevious = playerDifferenceXY(*(f32*)(player + 8), *(f32*)(player + 0xc), *(JGeometry::TVec2<f32>*)(player + 0x2c));
                 if (offsetFromPrevious.squared() >= 25.0f) {
                     offsetFromPrevious.normalize();
@@ -139,7 +139,7 @@ extern "C" void fn_802685D4(u8* player) {
             }
         }
         JGeometry::TVec2<f32> currentXY(*(f32*)(player + 8), *(f32*)(player + 0xc));
-        if (fn_802265FC((Vec2f*)&currentXY, *(s32*)(player + 0x3b4)) == 1) {
+        if (Map_GetTerrainAtPosition((Vec2f*)&currentXY, *(s32*)(player + 0x3b4)) == 1) {
             JGeometry::TVec2<f32> offsetFromPrevious = playerDifferenceXY(*(f32*)(player + 8), *(f32*)(player + 0xc), *(JGeometry::TVec2<f32>*)(player + 0x2c));
             if (offsetFromPrevious.squared() >= 25.0f) {
                 offsetFromPrevious.normalize();
@@ -314,7 +314,7 @@ extern "C" void fn_80268BC4(u8* p) {
     }
     fn_80269574(p);
     if (*(s32*)(p + 0xb0) <= 1) {
-        fn_8026E1E0(p);
+        PlayerMapCollision_UpdateWallPush(p);
     }
     } while (p[0x9a] == 1 && *(s32*)(p + 0xb0) < 100);
     u8 hit = 0;
@@ -325,7 +325,7 @@ extern "C" void fn_80268BC4(u8* p) {
         *(f32*)(pl + 0xc90) = reset;
         *(f32*)(pl + 0xc94) = reset;
         *(f32*)(pl + 0xc98) = reset;
-    } else if (!lbl_8053AAF8[0x96]) {
+    } else if (!gGameContext[0x96]) {
         p[0x99] = p[0x98];
         p[0x98] = 0;
     }
@@ -375,7 +375,7 @@ extern "C" void fn_8026947C(Obj8026942C* o, JGeometry::TVec3<f32>* out) {
     }
 }
 
-extern "C" u8 fn_80240F28(void*);
+extern "C" u8 Player_IsInState39(void*);
 extern "C" s32 fn_802415CC(void*);
 extern "C" u8 fn_80240670(void*);
 extern "C" void* fn_8022F340(void*);
@@ -417,7 +417,7 @@ static inline JGeometry::TVec2<f32> diffXY_69574(f32 x, f32 y, const JGeometry::
     JGeometry::TVec2<f32> v(x, y);
     return subXY_69574(v, o);
 }
-static inline u16 tileAt_69574(const JGeometry::TVec2<f32>& p, s32 room) { return fn_802265FC((Vec2f*)&p, room); }
+static inline u16 tileAt_69574(const JGeometry::TVec2<f32>& p, s32 room) { return Map_GetTerrainAtPosition((Vec2f*)&p, room); }
 static inline u8 roomFlagB_69574(u8* pl) {
     s32 room = *(s32*)(pl + 0x3b4);
     u8* g = GetAreaManager();
@@ -425,7 +425,7 @@ static inline u8 roomFlagB_69574(u8* pl) {
 }
 extern const JGeometry::TVec3<f32> lbl_8046BA08[];
 
-static inline u8* owner_69574(u8* p) { return *(u8**)(p + 4); }
+#define owner_69574(p) (*(u8**)((p) + 4))
 static inline u8 roomFlag_69574(u8* pl) {
     s32 room = *(s32*)(pl + 0x3b4);
     return *(u8*)((u32)GetAreaManager() + 0x131df + room);
@@ -485,7 +485,7 @@ static inline u8 respawn_69574(u8* pl, s32 kind) {
 #define isCarried_69574(p)                                                                                             \
     (Player_GetFormation(owner_69574(p)) == 5 && fn_80240670(owner_69574(p)) &&                                                \
      fn_80234950(fn_8022F340(*(void**)(owner_69574(p) + 4))))
-#define isRiding_69574(p) (fn_80240F28(owner_69574(p)) && fn_802415CC(owner_69574(p)) >= 2)
+#define isRiding_69574(p) (Player_IsInState39(owner_69574(p)) && fn_802415CC(owner_69574(p)) >= 2)
 static inline u8 roomFlagAt_69574(s32 idx) { return GetAreaManager()[idx]; }
 static inline f32 sqrt_69574(f32 x) {
     if (x <= lbl_80540228) return x;
@@ -513,8 +513,12 @@ static inline u8 canLinkAtP_69574(u8* pl, const JGeometry::TVec3<f32>* pos) {
 static inline void linkAtP_69574(u8* pl, const JGeometry::TVec3<f32>* pos) {
     ((LinkFn_69574)fn_802348C4)(Player_GetLinkTargetIndex(pl), *(s32*)(pl + 0x3b4), *pos);
 }
-static inline u8 canLinkHere_69574(u8* pl) { return canLinkAt_69574(pl, posRef_69574(pl)); }
-static inline void linkHere_69574(u8* pl) { linkAt_69574(pl, posRef_69574(pl)); }
+static inline u8 canLinkSelf_69574(u8* pl) {
+    return fn_8022BC38(Player_GetLinkTargetIndex(pl), *(s32*)(pl + 0x3b4), posOf_69574(pl));
+}
+static inline void linkSelf_69574(u8* pl) {
+    fn_802348C4(Player_GetLinkTargetIndex(pl), *(s32*)(pl + 0x3b4), posOf_69574(pl));
+}
 static inline void copyXY_69574(JGeometry::TVec2<f32>& out, const JGeometry::TVec2<f32>& in) {
     out.x = in.x;
     out.y = in.y;
@@ -522,6 +526,7 @@ static inline void copyXY_69574(JGeometry::TVec2<f32>& out, const JGeometry::TVe
 
 #pragma push
 #pragma opt_deadstores off
+#pragma opt_propagation off
 extern "C" void fn_80269574(u8* self)
 {
     JGeometry::TVec3<f32> warpPos;
@@ -529,6 +534,7 @@ extern "C" void fn_80269574(u8* self)
     JGeometry::TVec3<f32> push;
     JGeometry::TVec3<f32> tilePos;
     s32 i;
+
 
     for (i = 0; i < 8; i++) {
         if (self[0x38 + i] == 1) goto probesDone;
@@ -545,12 +551,14 @@ probesDone:
     if (!isRiding_69574(self) && !roomFlag_69574(owner_69574(self)) && isBusy_69574(self) != 1 &&
         owner_69574(self)[0x1216] != 1 && *(s32*)(owner_69574(self) + 0x1228) <= 0 && !isCarried_69574(self) &&
         Player_IsLinked(owner_69574(self)) && Player_GetFormation(owner_69574(self)) != 4) {
-        for (i = 0; i < 8; i++) {
-            if (!self[0x68 + i] && !self[0x88 + i] && !self[0x38 + i]) goto linkDone;
+        for (s32 j = 0; j < 8; j++) {
+            if (!self[0x68 + j] && !self[0x88 + j] && !self[0x38 + j]) goto linkDone;
         }
-        if (canLinkAt_69574(owner_69574(self), *(JGeometry::TVec3<f32>*)(owner_69574(self) + 8))) {
+        u8* player = owner_69574(self);
+        if (canLinkSelf_69574(player)) {
             fn_802381B8((void*)Player_GetLinkTargetIndex(owner_69574(self)));
-            linkAt_69574(owner_69574(self), *(JGeometry::TVec3<f32>*)(owner_69574(self) + 8));
+            player = owner_69574(self);
+            linkSelf_69574(player);
         }
     }
 linkDone:
@@ -603,7 +611,7 @@ warpScan:
         }
     }
     {
-        s32 idx = -1;
+        int idx = -1;
         for (;;) {
             s32 r = ActorPool_FindNextOfType(GetActorPool(), 0x57415250, idx);
             idx = r;
@@ -645,7 +653,7 @@ warpScan:
                     ox = oy = lbl_80540228;
                     k += 7;
                 }
-                if (k >= 8 && lbl_8053AAF8[0x7e] && !fn_80247534(owner_69574(self))) {
+                if (k >= 8 && gGameContext[0x7e] && !fn_80247534(owner_69574(self))) {
                     u8* o = owner_69574(self);
                     if (fn_80290070(o, 0, o + 8, o + 0xd1c, 9)) {
                         *(s32*)(self + 0xbc) = 0;
@@ -671,7 +679,7 @@ warpScan:
                 warpPos.x += org[0];
                 org = roomOrigin_69574(k);
                 warpPos.y += org[1];
-                if (k >= 8 && lbl_8053AAF8[0x7e] && !fn_80247534(owner_69574(self))) {
+                if (k >= 8 && gGameContext[0x7e] && !fn_80247534(owner_69574(self))) {
                     u8* o = owner_69574(self);
                     if (fn_80290070(o, 0, o + 8, o + 0xd1c, 9)) {
                         *(s32*)(self + 0xbc) = 0;
@@ -695,7 +703,7 @@ warpScan:
         goto end;
     }
 relink:
-    if (fn_80240F28(owner_69574(self))) goto afterRelink;
+    if (Player_IsInState39(owner_69574(self))) goto afterRelink;
     if (roomFlag_69574(owner_69574(self))) goto afterRelink;
     if (isBusy_69574(self) == 1) goto afterRelink;
     if (owner_69574(self)[0x1216] == 1) goto afterRelink;
@@ -705,10 +713,13 @@ relink:
         for (i = 0; i < 8; i++) {
             if (!self[0x68 + i] && !self[0x88 + i] && !self[0x38 + i]) goto afterRelink;
         }
-        canLinkAt_69574(owner_69574(self), *(JGeometry::TVec3<f32>*)(owner_69574(self) + 8));
-    } else if (*(s32*)(self + 0xb0) <= 1) {
+        canLinkSelf_69574(owner_69574(self));
+    } else {
+        s32 tries = *(s32*)(self + 0xb0);
+        u8* pl = owner_69574(self);
+        if (tries > 1) goto afterRelink;
         if ((self[0x88] == 1 || self[0x68] == 1) && self[0x89] == 0 && self[0x69] == 0) {
-            s32 x = (s32)*(f32*)(owner_69574(self) + 8);
+            s32 x = (s32)*(f32*)(pl + 8);
             if (!(x & 8)) {
                 *(f32*)(owner_69574(self) + 8) = (f32)(x / 16 * 16 + 8);
                 owner_69574(self)[0x3c1] = 1;
@@ -738,7 +749,9 @@ relink:
     }
 afterRelink:
     if (roomFlag_69574(owner_69574(self))) {
-        probe.set(lbl_8046BA88[2][0], lbl_8046BA88[2][1], lbl_8046BA88[2][2]);
+        probe.x = lbl_8046BA88[2][0];
+        probe.y = lbl_8046BA88[2][1];
+        probe.z = lbl_8046BA88[2][2];
         probe.add(*(JGeometry::TVec3<f32>*)(owner_69574(self) + 8));
         probe.z += lbl_80540260;
         u16 t = getMapTileId((Vec2f*)&probe, *(s32*)(owner_69574(self) + 0x3b4));
@@ -844,11 +857,15 @@ latchDone:
             (!fn_80241230(owner_69574(self)) && allHits_69574(self)) || *(s32*)(self + 0xa8) >= 0x3c) {
             respawn_69574(owner_69574(self), 0x22);
         } else {
-            for (i = 0; i < 8; i++) {
+            u32 row = 0;
+            for (s32 i = 0; i < 8; row += sizeof(JGeometry::TVec3<f32>), ++i) {
                 if (self[0x38 + i]) {
+                    const JGeometry::TVec3<f32>* offset = (const JGeometry::TVec3<f32>*)(row + (const u8*)lbl_8046BA08);
+                    f32 x = offset->x;
                     self[0x48 + i] = 1;
+                    f32 y = offset->y;
                     self[0x9a] = 1;
-                    push.set(lbl_8046BA08[i].x, lbl_8046BA08[i].y, lbl_8046BA08[i].z);
+                    push.set(x, y, offset->z);
                     if (self[0xb7]) {
                         push.scale(lbl_8054026C);
                     }
@@ -1082,7 +1099,7 @@ static inline void ladder_8026C350(u8* p) {
 extern "C" u8 fn_80270C88(void*);
 extern "C" void fn_80272160(void*, s32, void*, s32);
 extern "C" void fn_802A3948(void*, void*, s32, s32, s32);
-extern "C" void fn_80230FD0(s32, u32);
+extern "C" void PlayPlayerSoundByIndex(s32, u32);
 extern "C" void SpawnParticleEffect(s32, Vec*, f32, s32, s32, s32, s32, s32, s32);
 extern "C" void* lbl_8053AC98;
 extern "C" void fn_8026C350(u8* p, u16 param) {
@@ -1298,7 +1315,7 @@ extern "C" void fn_8026C350(u8* p, u16 param) {
         setHitAt_8026C350(p, 0x38);
         break;
     case 0x4C: case 0x4D: case 0x4E: case 0x4F:
-        if ((Player_GetFormation(*(void**)(p + 4)) != 4 && ((bool)(lbl_8053AAF8[0x82] & (u8)(1 << *(s32*)(*(u8**)(p + 4) + 4))) == true)) ||
+        if ((Player_GetFormation(*(void**)(p + 4)) != 4 && ((bool)(gGameContext[0x82] & (u8)(1 << *(s32*)(*(u8**)(p + 4) + 4))) == true)) ||
             (Player_GetFormation(*(void**)(p + 4)) == 4 && fn_80240888(*(void**)(p + 4)) == fn_80248778(*(void**)(p + 4)))) {
             if (k - 0x4c != playerNo_8026C350(*(u8**)(p + 4)) && !fn_80270A8C(*(void**)(p + 4)) &&
                 !fn_80241230(*(void**)(p + 4)) && fn_802413F0(*(void**)(p + 4)) &&
@@ -1321,7 +1338,7 @@ extern "C" void fn_8026C350(u8* p, u16 param) {
         break;
     case 0x52:
         setHitAt_8026C350(p, 0x38);
-        if (*(s32*)(p + 0xb0) <= 1 && fn_80240F28(*(void**)(p + 4))) {
+        if (*(s32*)(p + 0xb0) <= 1 && Player_IsInState39(*(void**)(p + 4))) {
             fn_802A3948(lbl_8053AC98, p + 8, *(s32*)(*(u8**)(p + 4) + 4), tableRoom(*(HitRectTable**)(p + 4)), 0x9d);
             s32 room = *(s32*)(*(u8**)(p + 4) + 0x3b4);
             if (room >= 8) {
@@ -1334,9 +1351,9 @@ extern "C" void fn_8026C350(u8* p, u16 param) {
         break;
     case 0x53:
         setHitAt_8026C350(p, 0x38);
-        if (*(s32*)(p + 0xb0) <= 1 && fn_80240F28(*(void**)(p + 4))) {
+        if (*(s32*)(p + 0xb0) <= 1 && Player_IsInState39(*(void**)(p + 4))) {
             fn_802A3948(lbl_8053AC98, p + 8, *(s32*)(*(u8**)(p + 4) + 4), tableRoom(*(HitRectTable**)(p + 4)), 0x3e0);
-            fn_80230FD0(*(s32*)(*(u8**)(p + 4) + 4), 0x20025);
+            PlayPlayerSoundByIndex(*(s32*)(*(u8**)(p + 4) + 4), 0x20025);
             s32 room = *(s32*)(*(u8**)(p + 4) + 0x3b4);
             if (room >= 8) {
                 Actor_CreateByID(GetActorPool(), 'KMRI', room, (JGeometry::TVec3<f32>*)(p + 8), 0, -1, -1);
@@ -1435,54 +1452,92 @@ extern "C" u8 fn_802412A4(void*);
 extern "C" u8 fn_8023EAC4(void*);
 extern "C" f32 fn_80247330();
 extern "C" f32 fn_8024712C();
-extern "C" u8 fn_80250090(void*);
+extern "C" u8 Player_UpdatePlayerPush(void*);
 extern "C" u8 fn_80241478(void*);
-extern "C" void fn_8026E1E0(u8* p) {
-    if (fn_80240670(*(void**)(p + 4)) && (fn_802412A4(*(void**)(p + 4)) || *(s32*)(*(u8**)(p + 4) + 0x1218) > 0)) {
-        *(s32*)(p + 0xa0) = 0;
-        *(s32*)(p + 0xa4) = 0;
+// Updates the player's wall-push and release timers from solid-wall hits, facing, and move
+// input; clears active push targets after 5 frames of not pushing.
+extern "C" void PlayerMapCollision_UpdateWallPush(u8* collisionPtr) {
+    enum {
+        PLAYER_DIR_RIGHT = 0, // +X
+        PLAYER_DIR_LEFT = 1,  // -X
+        PLAYER_DIR_DOWN = 2,  // -Y
+        PLAYER_DIR_UP = 3,    // +Y
+        WALL_PUSH_MAX_FRAMES = 20,
+        WALL_RELEASE_MAX_FRAMES = 5,
+    };
+    struct PlayerPushFields {
+        /* 0x0000 */ u8 pad_0000[0x0004];
+        /* 0x0004 */ void* mPlayerIndex;
+        /* 0x0008 */ f32 mPosX;
+        /* 0x000C */ f32 mPosY;
+        /* 0x0010 */ f32 mPosZ;
+        /* 0x0014 */ u8 pad_0014[0x03DC - 0x0014];
+        /* 0x03DC */ s32 mFacingDir;
+        /* 0x03E0 */ u8 pad_03E0[0x0D94 - 0x03E0];
+        /* 0x0D94 */ s32 mPushBlockHandle; // 'BLCK' actor handle, or -1
+        /* 0x0D98 */ s32 mPushTargetKind;  // 0 none, 3 pushing another player
+        /* 0x0D9C */ s32 mPushPlayerIndex; // index of player being pushed, or -1
+        /* 0x0DA0 */ u8 pad_0DA0[0x1218 - 0x0DA0];
+        /* 0x1218 */ s32 mField1218;
+    };
+    struct MapCollision {
+        /* 0x00 */ u8 pad_00[0x04];
+        /* 0x04 */ PlayerPushFields* mPlayer;
+        /* 0x08 */ u8 pad_08[0x38 - 0x08];
+        /* 0x38 */ u8 mSolidWallHits[4];
+        /* 0x3C */ u8 pad_3C[0xA0 - 0x3C];
+        /* 0xA0 */ s32 mWallPushTimer;
+        /* 0xA4 */ s32 mWallReleaseTimer;
+    };
+
+    MapCollision* col = (MapCollision*)collisionPtr;
+
+    if (fn_80240670(col->mPlayer) && (fn_802412A4(col->mPlayer) || col->mPlayer->mField1218 > 0)) {
+        col->mWallPushTimer = 0;
+        col->mWallReleaseTimer = 0;
     } else {
-        if (fn_8023EAC4(*(void**)(*(u8**)(p + 4) + 4))) {
-            *(s32*)(p + 0xa0) = 0;
-            *(s32*)(p + 0xa4) = 0;
-        } else if (*(f32*)(*(u8**)(p + 4) + 0x10) > lbl_80540228) {
-            *(s32*)(p + 0xa0) = 0;
-            *(s32*)(p + 0xa4) = 0;
-        } else if (p[0x38] == 1 && *(s32*)(*(u8**)(p + 4) + 0x3dc) == 0 && fn_80247330() > lbl_80540228) {
-            *(s32*)(p + 0xa0) = *(s32*)(p + 0xa0) + 1;
-            if (*(s32*)(p + 0xa0) > 0x14) {
-                *(s32*)(p + 0xa0) = 0x14;
+        if (fn_8023EAC4(col->mPlayer->mPlayerIndex)) {
+            col->mWallPushTimer = 0;
+            col->mWallReleaseTimer = 0;
+        } else if (col->mPlayer->mPosZ > 0.0f) {
+            col->mWallPushTimer = 0;
+            col->mWallReleaseTimer = 0;
+        } else if (col->mSolidWallHits[PLAYER_DIR_RIGHT] == 1 && col->mPlayer->mFacingDir == PLAYER_DIR_RIGHT && fn_80247330() > 0.0f) {
+            // Note: fn_80247330/fn_8024712C take Player* in r3, which still holds col->mPlayer from mFacingDir.
+            col->mWallPushTimer = col->mWallPushTimer + 1;
+            if (col->mWallPushTimer > WALL_PUSH_MAX_FRAMES) {
+                col->mWallPushTimer = WALL_PUSH_MAX_FRAMES;
             }
-            *(s32*)(p + 0xa4) = 0;
-        } else if (p[0x39] == 1 && *(s32*)(*(u8**)(p + 4) + 0x3dc) == 1 && fn_80247330() < lbl_80540228) {
-            *(s32*)(p + 0xa0) = *(s32*)(p + 0xa0) + 1;
-            if (*(s32*)(p + 0xa0) > 0x14) {
-                *(s32*)(p + 0xa0) = 0x14;
+            col->mWallReleaseTimer = 0;
+        } else if (col->mSolidWallHits[PLAYER_DIR_LEFT] == 1 && col->mPlayer->mFacingDir == PLAYER_DIR_LEFT && fn_80247330() < 0.0f) {
+            col->mWallPushTimer = col->mWallPushTimer + 1;
+            if (col->mWallPushTimer > WALL_PUSH_MAX_FRAMES) {
+                col->mWallPushTimer = WALL_PUSH_MAX_FRAMES;
             }
-            *(s32*)(p + 0xa4) = 0;
-        } else if (p[0x3a] == 1 && *(s32*)(*(u8**)(p + 4) + 0x3dc) == 2 && fn_8024712C() < lbl_80540228) {
-            *(s32*)(p + 0xa0) = *(s32*)(p + 0xa0) + 1;
-            if (*(s32*)(p + 0xa0) > 0x14) {
-                *(s32*)(p + 0xa0) = 0x14;
+            col->mWallReleaseTimer = 0;
+        } else if (col->mSolidWallHits[PLAYER_DIR_DOWN] == 1 && col->mPlayer->mFacingDir == PLAYER_DIR_DOWN && fn_8024712C() < 0.0f) {
+            col->mWallPushTimer = col->mWallPushTimer + 1;
+            if (col->mWallPushTimer > WALL_PUSH_MAX_FRAMES) {
+                col->mWallPushTimer = WALL_PUSH_MAX_FRAMES;
             }
-            *(s32*)(p + 0xa4) = 0;
-        } else if (p[0x3b] == 1 && *(s32*)(*(u8**)(p + 4) + 0x3dc) == 3 && fn_8024712C() > lbl_80540228) {
-            *(s32*)(p + 0xa0) = *(s32*)(p + 0xa0) + 1;
-            if (*(s32*)(p + 0xa0) > 0x14) {
-                *(s32*)(p + 0xa0) = 0x14;
+            col->mWallReleaseTimer = 0;
+        } else if (col->mSolidWallHits[PLAYER_DIR_UP] == 1 && col->mPlayer->mFacingDir == PLAYER_DIR_UP && fn_8024712C() > 0.0f) {
+            col->mWallPushTimer = col->mWallPushTimer + 1;
+            if (col->mWallPushTimer > WALL_PUSH_MAX_FRAMES) {
+                col->mWallPushTimer = WALL_PUSH_MAX_FRAMES;
             }
-            *(s32*)(p + 0xa4) = 0;
-        } else if (fn_80250090(*(void**)(p + 4))) {
-            *(s32*)(p + 0xa0) = 0x14;
-            *(s32*)(p + 0xa4) = 0;
-        } else if (!fn_80241478(*(void**)(p + 4))) {
-            *(s32*)(p + 0xa4) = *(s32*)(p + 0xa4) + 1;
-            if (*(s32*)(p + 0xa4) >= 5) {
-                *(s32*)(p + 0xa4) = 5;
-                *(s32*)(p + 0xa0) = 0;
-                *(s32*)(*(u8**)(p + 4) + 0xd94) = -1;
-                *(s32*)(*(u8**)(p + 4) + 0xd9c) = -1;
-                *(s32*)(*(u8**)(p + 4) + 0xd98) = 0;
+            col->mWallReleaseTimer = 0;
+        } else if (Player_UpdatePlayerPush(col->mPlayer)) {
+            col->mWallPushTimer = WALL_PUSH_MAX_FRAMES;
+            col->mWallReleaseTimer = 0;
+        } else if (!fn_80241478(col->mPlayer)) {
+            col->mWallReleaseTimer = col->mWallReleaseTimer + 1;
+            if (col->mWallReleaseTimer >= WALL_RELEASE_MAX_FRAMES) {
+                col->mWallReleaseTimer = WALL_RELEASE_MAX_FRAMES;
+                col->mWallPushTimer = 0;
+                col->mPlayer->mPushBlockHandle = -1;
+                col->mPlayer->mPushPlayerIndex = -1;
+                col->mPlayer->mPushTargetKind = 0;
             }
         }
     }
@@ -1533,13 +1588,13 @@ extern "C" u8 fn_8026E5F8(u8* p, Vec2f* pos) {
 #pragma opt_propagation reset
 extern "C" void fn_802381B8(void*);
 extern "C" u8 fn_80241230(void*);
-extern "C" u8 fn_80240F28(void*);
+extern "C" u8 Player_IsInState39(void*);
 extern "C" s32 fn_802415CC(void*);
 extern "C" u8 fn_8024F5E4(void*);
 extern "C" u8 fn_8026EB1C(u8* p, u16 param);
-extern "C" u16 fn_802265FC(Vec2f*, s32);
+extern "C" u16 Map_GetTerrainAtPosition(Vec2f*, s32);
 extern "C" u16 fn_80226998(Vec2f*, s32);
-extern "C" u8* lbl_8053AAF8;
+extern "C" u8* gGameContext;
 extern "C" u8 lbl_80529DEC[];
 extern Vec2f lbl_8046B9C8[];
 // Searches for a valid landing tile in the requested direction and queues the player's move.
@@ -1550,13 +1605,13 @@ extern "C" void fn_8026E68C(u8* moveContext, u16 direction) {
         moveContext[*(s32*)(moveContext + 0x1c) + 0x38] = 1;
         return;
     }
-    if (fn_80240F28(*(void**)(moveContext + 4)) && fn_802415CC(*(void**)(moveContext + 4)) >= 2) {
+    if (Player_IsInState39(*(void**)(moveContext + 4)) && fn_802415CC(*(void**)(moveContext + 4)) >= 2) {
         moveContext[*(s32*)(moveContext + 0x1c) + 0x38] = 1;
         return;
     }
     if (!fn_80240670(*(void**)(moveContext + 4)) &&
-        (fn_8026EB1C(moveContext, direction) || fn_8024F5E4(*(void**)(moveContext + 4)) || fn_80240F28(*(void**)(moveContext + 4)) ||
-         (lbl_8053AAF8[0x7f] && *(s32*)(lbl_80529DEC + SHARED_STAGE) == 2 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 1))) {
+        (fn_8026EB1C(moveContext, direction) || fn_8024F5E4(*(void**)(moveContext + 4)) || Player_IsInState39(*(void**)(moveContext + 4)) ||
+         (gGameContext[0x7f] && *(s32*)(lbl_80529DEC + SHARED_STAGE) == 2 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 1))) {
         Vec2f landingPos;
         landingPos.x = *(f32*)(moveContext + 8);
         landingPos.y = *(f32*)(moveContext + 0xc);
@@ -1573,7 +1628,7 @@ extern "C" void fn_8026E68C(u8* moveContext, u16 direction) {
             if (!rectContains(*bounds, &landingPos)) {
                 break;
             }
-            u16 tileKind = fn_802265FC(&landingPos, *(s32*)(*(u8**)(moveContext + 4) + 0x3b4));
+            u16 tileKind = Map_GetTerrainAtPosition(&landingPos, *(s32*)(*(u8**)(moveContext + 4) + 0x3b4));
             if (tileKind == 0 || tileKind == 3 || tileKind == 0xd || tileKind == 0x39 || tileKind == 0x3a) {
                 foundLanding = true;
             }
@@ -1591,7 +1646,7 @@ extern "C" void fn_8026E68C(u8* moveContext, u16 direction) {
                     if (!rectContains(*bounds, &landingPos)) {
                         return;
                     }
-                    u16 tileKind = fn_802265FC(&landingPos, *(s32*)(*(u8**)(moveContext + 4) + 0x3b4));
+                    u16 tileKind = Map_GetTerrainAtPosition(&landingPos, *(s32*)(*(u8**)(moveContext + 4) + 0x3b4));
                     if (tileKind == 0 || tileKind == 3 || tileKind == 0xd || tileKind == 0x39 || tileKind == 0x3a) {
                         foundLanding = true;
                     }
@@ -1634,9 +1689,9 @@ extern "C" void fn_8026E68C(u8* moveContext, u16 direction) {
     }
 }
 
-extern "C" u8 fn_80250D30(void*);
+extern "C" u8 Player_IsPushing(void*);
 extern "C" u8 fn_8026EB1C(u8* p, u16 param) {
-    if (!fn_80250D30(*(void**)(p + 4))) {
+    if (!Player_IsPushing(*(void**)(p + 4))) {
         return 0;
     }
     switch (param) {
@@ -1683,7 +1738,7 @@ extern "C" void fn_8026EC88(u8* p, s32 param) {
     }
     bool ok;
     s32 dir;
-    if (fn_80250D30(*(void**)(p + 4)) && (dir = *(s32*)(*(u8**)(p + 4) + 0x3dc), *(s32*)(p + 0x1c) == dir) && ((s32 (*)(void*))fn_8024FF84)(*(void**)(p + 4)) < 0) {
+    if (Player_IsPushing(*(void**)(p + 4)) && (dir = *(s32*)(*(u8**)(p + 4) + 0x3dc), *(s32*)(p + 0x1c) == dir) && ((s32 (*)(void*))Player_GetPushedActorHandle)(*(void**)(p + 4)) < 0) {
         JGeometry::TVec3<f32> off;
         JGeometry::TVec3<f32> v = *(JGeometry::TVec3<f32>*)(p + 8);
         JGeometry::TVec3<f32>* o = &lbl_8046B998[*(s32*)(*(u8**)(p + 4) + 0x3dc)];
@@ -1722,7 +1777,7 @@ extern "C" void fn_8026EE60(u8* p) {
     *(s32*)(p + 0xac) = 1;
     bool ok;
     s32 dir;
-    if (fn_80250D30(*(void**)(p + 4)) && (dir = *(s32*)(*(u8**)(p + 4) + 0x3dc), *(s32*)(p + 0x1c) == dir) && ((s32 (*)(void*))fn_8024FF84)(*(void**)(p + 4)) < 0) {
+    if (Player_IsPushing(*(void**)(p + 4)) && (dir = *(s32*)(*(u8**)(p + 4) + 0x3dc), *(s32*)(p + 0x1c) == dir) && ((s32 (*)(void*))Player_GetPushedActorHandle)(*(void**)(p + 4)) < 0) {
         JGeometry::TVec3<f32> off;
         JGeometry::TVec3<f32> v = *(JGeometry::TVec3<f32>*)(p + 8);
         JGeometry::TVec3<f32>* o = &lbl_8046B998[*(s32*)(*(u8**)(p + 4) + 0x3dc)];
@@ -1761,7 +1816,7 @@ extern "C" void fn_8026F000(u8* p) {
         *(s32*)(p + 0xac) = 1;
         bool ok;
         s32 dir;
-        if (fn_80250D30(*(void**)(p + 4)) && (dir = *(s32*)(*(u8**)(p + 4) + 0x3dc), *(s32*)(p + 0x1c) == dir) && ((s32 (*)(void*))fn_8024FF84)(*(void**)(p + 4)) < 0) {
+        if (Player_IsPushing(*(void**)(p + 4)) && (dir = *(s32*)(*(u8**)(p + 4) + 0x3dc), *(s32*)(p + 0x1c) == dir) && ((s32 (*)(void*))Player_GetPushedActorHandle)(*(void**)(p + 4)) < 0) {
             JGeometry::TVec3<f32> off;
             JGeometry::TVec3<f32> v = *(JGeometry::TVec3<f32>*)(p + 8);
             JGeometry::TVec3<f32>* o = &lbl_8046B998[*(s32*)(*(u8**)(p + 4) + 0x3dc)];
@@ -1804,7 +1859,7 @@ extern "C" void fn_8026F1C4(u8* p) {
         *(s32*)(p + 0xac) = 1;
         bool ok;
         s32 dir;
-        if (fn_80250D30(*(void**)(p + 4)) && (dir = *(s32*)(*(u8**)(p + 4) + 0x3dc), *(s32*)(p + 0x1c) == dir) && ((s32 (*)(void*))fn_8024FF84)(*(void**)(p + 4)) < 0) {
+        if (Player_IsPushing(*(void**)(p + 4)) && (dir = *(s32*)(*(u8**)(p + 4) + 0x3dc), *(s32*)(p + 0x1c) == dir) && ((s32 (*)(void*))Player_GetPushedActorHandle)(*(void**)(p + 4)) < 0) {
             JGeometry::TVec3<f32> off;
             JGeometry::TVec3<f32> v = *(JGeometry::TVec3<f32>*)(p + 8);
             JGeometry::TVec3<f32>* o = &lbl_8046B998[*(s32*)(*(u8**)(p + 4) + 0x3dc)];
@@ -1847,7 +1902,7 @@ extern "C" void fn_8026F388(u8* p) {
         *(s32*)(p + 0xac) = 1;
         bool ok;
         s32 dir;
-        if (fn_80250D30(*(void**)(p + 4)) && (dir = *(s32*)(*(u8**)(p + 4) + 0x3dc), *(s32*)(p + 0x1c) == dir) && ((s32 (*)(void*))fn_8024FF84)(*(void**)(p + 4)) < 0) {
+        if (Player_IsPushing(*(void**)(p + 4)) && (dir = *(s32*)(*(u8**)(p + 4) + 0x3dc), *(s32*)(p + 0x1c) == dir) && ((s32 (*)(void*))Player_GetPushedActorHandle)(*(void**)(p + 4)) < 0) {
             JGeometry::TVec3<f32> off;
             JGeometry::TVec3<f32> v = *(JGeometry::TVec3<f32>*)(p + 8);
             JGeometry::TVec3<f32>* o = &lbl_8046B998[*(s32*)(*(u8**)(p + 4) + 0x3dc)];
@@ -1890,7 +1945,7 @@ extern "C" void fn_8026F54C(u8* p) {
         *(s32*)(p + 0xac) = 1;
         s32 dir;
         bool ok;
-        if (fn_80250D30(*(void**)(p + 4)) && (dir = *(s32*)(*(u8**)(p + 4) + 0x3dc), *(s32*)(p + 0x1c) == dir) && ((s32 (*)(void*))fn_8024FF84)(*(void**)(p + 4)) < 0) {
+        if (Player_IsPushing(*(void**)(p + 4)) && (dir = *(s32*)(*(u8**)(p + 4) + 0x3dc), *(s32*)(p + 0x1c) == dir) && ((s32 (*)(void*))Player_GetPushedActorHandle)(*(void**)(p + 4)) < 0) {
             JGeometry::TVec3<f32> off;
             JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)(p + 8);
             u8* pl2 = *(u8**)(p + 4);
@@ -1932,58 +1987,101 @@ extern "C" void fn_8026F54C(u8* p) {
 }
 #pragma opt_propagation reset
 
-extern "C" void fn_8026F710(u8* p) {
+// Resets all per-direction terrain/hazard collision flags, push timers, offsets, and
+// the owning player's 5x16 room-rect hit table (+0xef0) back to their initial state.
+extern "C" void PlayerMapCollision_Reset(u8* collision) {
+    enum {
+        COL_PLAYER_PTR = 0x04,
+        COL_OFFSET_X = 0x14,
+        COL_OFFSET_Y = 0x18,
+        COL_PROBE_DIR = 0x1c,
+        COL_OPEN_FLOOR_HITS = 0x20,
+        COL_HIT_FLAGS_28 = 0x28,
+        COL_HIT_FLAGS_30 = 0x30,
+        COL_SOLID_WALL_HITS = 0x38,
+        COL_PREV_HIT_FLAGS_48 = 0x40,
+        COL_HIT_FLAGS_48 = 0x48,
+        COL_TILE_20_HITS = 0x50,
+        COL_TILE_02_HITS = 0x58,
+        COL_TILE_60_HITS = 0x60,
+        COL_PIT_HITS = 0x68,
+        COL_HIT_FLAGS_70 = 0x70,
+        COL_WATER_HITS = 0x78,
+        COL_HIT_FLAGS_80 = 0x80,
+        COL_HAZARD_PIT_HITS = 0x88,
+        COL_FLAG_98 = 0x98,
+        COL_FLAG_99 = 0x99,
+        COL_FLAG_9A = 0x9a,
+        COL_WALL_PUSH_TIMER = 0xa0,
+        COL_WALL_RELEASE_TIMER = 0xa4,
+        COL_FIELD_A8 = 0xa8,
+        COL_BLOCK_PUSH_FLAG = 0xac,
+        COL_FIELD_B0 = 0xb0,
+        COL_FLAG_B4 = 0xb4,
+        COL_PREV_FLAG_B4 = 0xb5,
+        COL_FLAG_B6 = 0xb6,
+        COL_FLAG_B7 = 0xb7,
+        COL_LEDGE_FLAG = 0xb8,
+        COL_FLAG_B9 = 0xb9,
+        COL_FLAG_BA = 0xba,
+        COL_FIELD_BC = 0xbc,
+        PLAYER_ROOM_RECT_HITS = 0xef0,
+        DIR_COUNT = 8,
+        HIT_GROUP_COUNT = 5,
+        HIT_GROUP_SLOTS = 16
+    };
+
     s32 i;
-    u32 j;
-    for (i = 0; i < 8; i++) {
-        p[0x48 + i] = 0;
-        p[0x30 + i] = 0;
+    u32 slot;
+    for (i = 0; i < DIR_COUNT; i++) {
+        collision[COL_HIT_FLAGS_48 + i] = 0;
+        collision[COL_HIT_FLAGS_30 + i] = 0;
     }
-    p[0xb4] = 0;
-    p[0xb6] = 0;
-    for (i = 0; i < 8; i++) {
-        p[0x40 + i] = p[0x48 + i];
-        p[0x48 + i] = 0;
-        p[0x30 + i] = 0;
+    collision[COL_FLAG_B4] = 0;
+    collision[COL_FLAG_B6] = 0;
+    for (i = 0; i < DIR_COUNT; i++) {
+        collision[COL_PREV_HIT_FLAGS_48 + i] = collision[COL_HIT_FLAGS_48 + i];
+        collision[COL_HIT_FLAGS_48 + i] = 0;
+        collision[COL_HIT_FLAGS_30 + i] = 0;
     }
-    for (i = 0; i < 5; i++) {
-        for (j = 0; j < 16; j++) {
-            *(s32*)(*(u8**)(p + 4) + i * 0x40 + j * 4 + 0xef0) = -1;
+    for (i = 0; i < HIT_GROUP_COUNT; i++) {
+        for (slot = 0; slot < HIT_GROUP_SLOTS; slot++) {
+            *(s32*)(*(u8**)(collision + COL_PLAYER_PTR) + i * 0x40 + slot * 4 + PLAYER_ROOM_RECT_HITS) = -1;
         }
     }
-    p[0xb5] = p[0xb4];
-    p[0xb4] = 0;
-    p[0xb6] = 0;
-    p[0xb7] = 0;
-    p[0xb8] = 0;
-    p[0xb9] = 0;
-    p[0xba] = 0;
-    *(s32*)(p + 0xac) = 0;
-    p[0x9a] = 0;
-    *(s32*)(p + 0x1c) = 0;
-    for (i = 0; i < 8; i++) {
-        p[i + 0x20] = 0;
-        p[i + 0x28] = 0;
-        p[i + 0x38] = 0;
-        p[i + 0x50] = 0;
-        p[i + 0x58] = 0;
-        p[i + 0x60] = 0;
-        p[i + 0x68] = 0;
-        p[i + 0x70] = 0;
-        p[i + 0x78] = 0;
-        p[i + 0x80] = 0;
-        p[i + 0x88] = 0;
+    collision[COL_PREV_FLAG_B4] = collision[COL_FLAG_B4];
+    collision[COL_FLAG_B4] = 0;
+    collision[COL_FLAG_B6] = 0;
+    collision[COL_FLAG_B7] = 0;
+    collision[COL_LEDGE_FLAG] = 0;
+    collision[COL_FLAG_B9] = 0;
+    collision[COL_FLAG_BA] = 0;
+    *(s32*)(collision + COL_BLOCK_PUSH_FLAG) = 0;
+    collision[COL_FLAG_9A] = 0;
+    *(s32*)(collision + COL_PROBE_DIR) = 0;
+    for (i = 0; i < DIR_COUNT; i++) {
+        collision[i + COL_OPEN_FLOOR_HITS] = 0;
+        collision[i + COL_HIT_FLAGS_28] = 0;
+        collision[i + COL_SOLID_WALL_HITS] = 0;
+        collision[i + COL_TILE_20_HITS] = 0;
+        collision[i + COL_TILE_02_HITS] = 0;
+        collision[i + COL_TILE_60_HITS] = 0;
+        collision[i + COL_PIT_HITS] = 0;
+        collision[i + COL_HIT_FLAGS_70] = 0;
+        collision[i + COL_WATER_HITS] = 0;
+        collision[i + COL_HIT_FLAGS_80] = 0;
+        collision[i + COL_HAZARD_PIT_HITS] = 0;
     }
-    p[0x98] = 0;
-    p[0x99] = 0;
-    *(s32*)(p + 0xa0) = 0;
-    *(s32*)(p + 0xa4) = 0;
-    *(s32*)(p + 0xa8) = 0;
-    *(s32*)(p + 0xbc) = 0;
-    *(s32*)(p + 0xb0) = 0;
-    *(s32*)(p + 0xac) = 0;
-    *(f32*)(p + 0x14) = 0.0f;
-    *(f32*)(p + 0x18) = 0.0f;
+    collision[COL_FLAG_98] = 0;
+    collision[COL_FLAG_99] = 0;
+    *(s32*)(collision + COL_WALL_PUSH_TIMER) = 0;
+    *(s32*)(collision + COL_WALL_RELEASE_TIMER) = 0;
+    *(s32*)(collision + COL_FIELD_A8) = 0;
+    *(s32*)(collision + COL_FIELD_BC) = 0;
+    *(s32*)(collision + COL_FIELD_B0) = 0;
+    *(s32*)(collision + COL_BLOCK_PUSH_FLAG) = 0;
+    *(f32*)(collision + COL_OFFSET_X) = 0.0f;
+    *(f32*)(collision + COL_OFFSET_Y) = 0.0f;
 }
 
 struct Obj8026F998 {

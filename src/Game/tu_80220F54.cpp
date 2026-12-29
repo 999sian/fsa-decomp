@@ -28,24 +28,24 @@ extern "C" void AnmSeqCtrl_SetSeq(void* obj, s32 a, s32 b, s32 c);
 extern "C" void fn_801D22A0(void* obj, s32 a, s32 b);
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 c);
 extern "C" void fn_801CE2BC(void* this_);
-extern "C" void fn_801D01A0(void* this_, void* pos, void* out, f32 f);
+extern "C" void Actor_CalcStepToPos(void* this_, void* pos, void* out, f32 f);
 extern "C" void detach__5ActorFv(void* this_);
-extern "C" void fn_8030C210(void* obj, JGeometry::TVec3<f32> pos);
+extern "C" void Camera_AddFocusPoint(void* obj, JGeometry::TVec3<f32> pos);
 extern "C" void* GetAreaManager();
 extern "C" void SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" s32 fn_801CD30C(s32 dir);
-extern "C" void fn_801CB434(s32 room, void* pos, s32 c);
+extern "C" void SpawnRupee(s32 room, void* pos, s32 c);
 extern "C" void Actor_DetachFromArea(void* this_);
 extern "C" s32 DirectionToAngle(s32 dir);
 extern "C" void fn_801CBB98(void* base, void* pos, s16 ang, void* out, f32 f);
 extern "C" s32 Actor_FindPlayerInRange(void* this_, void* pos, f32 f);
 extern "C" void ItemBase_Init(void* this_);
-extern "C" void fn_801D2608(void* obj, void* tbl, s32 n);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void* obj, void* tbl, s32 n);
 extern "C" void* fn_801D0F40(void* this_);
 extern "C" void Actor_DrawSpriteShadow(void* tbl, s32 id, void* pos, void* param);
 extern "C" void Actor_DrawSprite(void* this_, void* table, s32 id, void* data, f32 f1, f32 f2, s32 mode);
-extern "C" void fn_80307830(void* a, s32 b, void* pos, s32 id, s32 e, s32 f, s32 g, s32 h);
-extern void* lbl_8053AB10;
+extern "C" void Actor_SyncSmallSpriteToGba(void* a, s32 b, void* pos, s32 id, s32 e, s32 f, s32 g, s32 h);
+extern void* gGraphicsMgr;
 extern void* lbl_8046AAA0[];
 extern void* lbl_804A6990[];
 extern void* lbl_804A6A00[];
@@ -159,12 +159,12 @@ extern "C" void fn_80220F54(void* this_) {
         Actor_DrawSpriteShadow(lbl_8046AAA0, S32(this_, 0x280), (char*)this_ + 0xc, buf);
     } else {
         Actor_DrawSprite(this_, lbl_8046AAA0, S32(this_, 0x280), buf, lbl_8053FE74, lbl_8053FE74, 7);
-        fn_80307830(*(void**)((char*)this_ + 0x198), S32(this_, 4), (char*)this_ + 0xc, S32(this_, 0x280), 0, 1, 0, 4);
+        Actor_SyncSmallSpriteToGba(*(void**)((char*)this_ + 0x198), S32(this_, 4), (char*)this_ + 0xc, S32(this_, 0x280), 0, 1, 0, 4);
     }
 }
 
 extern "C" void fn_80221114(void* this_) {
-    fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), JGeometry::TVec3<f32>(F32(this_, 0xc), F32(this_, 0x10), lbl_8053FE78));
+    Camera_AddFocusPoint(*(void**)((char*)gGraphicsMgr + 0x24), JGeometry::TVec3<f32>(F32(this_, 0xc), F32(this_, 0x10), lbl_8053FE78));
 }
 
 extern "C" void fn_80221160(void* this_) {
@@ -190,7 +190,7 @@ extern "C" void fn_80221210(void* this_) {
 
 extern "C" void fn_80221250(void* this_) {
     f32 out[2];
-    fn_801D01A0(this_, (char*)this_ + 0x2b0, out, F32(this_, 0x254));
+    Actor_CalcStepToPos(this_, (char*)this_ + 0x2b0, out, F32(this_, 0x254));
     F32(this_, 0x3c) = out[0];
     F32(this_, 0x40) = out[1];
     VCALL(this_, 31);
@@ -227,7 +227,7 @@ extern "C" void fn_80221334(char* this_) {
 extern "C" void fn_80221408(void* this_) {
     s32 t = S32(this_, 0x24c);
     if (t >= 0xa0) {
-        fn_801CB434(S32(this_, 4), (char*)this_ + 0xc, 0);
+        SpawnRupee(S32(this_, 4), (char*)this_ + 0xc, 0);
         VCALL(this_, 07);
     } else if (t % 8 == 0) {
         S32(this_, 0x98) = fn_801CD30C(S32(this_, 0x98));
@@ -318,7 +318,7 @@ extern "C" void Znlj_GetTargetPosition(void* this_) {
 struct ItemFl { u8 pad[0x230]; u32 flags; };
 static inline BOOL isDone(char* p) { return (((ItemFl*)p)->flags & 0x2000) != 0; }
 
-extern "C" void fn_802216E8(char* this_, s32 n) {
+extern "C" void EnemyBase_CheckTrigger(char* this_, s32 n) {
     if (*(volatile u32*)(this_ + 0x230) & 0x2000) return;
     switch (*(u8*)(this_ + 0x2ac)) {
     case 0:
@@ -365,7 +365,7 @@ extern "C" void fn_802217C8(void* this_) {
     U8(p, 0x194) = 1;
     F32(p, 0x2b0) = F32(p, 0xc);
     F32(p, 0x2b4) = F32(p, 0x10);
-    fn_801D2608(p + 0x270, lbl_804A6990, 0x1c);
+    AnmSeqCtrl_SetSequenceTable(p + 0x270, lbl_804A6990, 0x1c);
 }
 
 extern "C" void* fn_802218C8(void* this_) {

@@ -11,7 +11,8 @@ enum {
     TTAT_CHILD_COUNT = 4,
     TTAT_PAUSE_FRAMES = 50,
     TTAT_REMOVE_INTERVAL = 10,
-    TTAT_QUARTER_TURN = 0x4000
+    TTAT_QUARTER_TURN = 0x4000,
+    TTAT_FIXED_TEXTURE = 32  // last entry of sTtatTextureNames, drawn in states 0 and 5
 };
 
 struct Ttat : Actor {
@@ -25,7 +26,7 @@ struct Ttat : Actor {
         s32 removalIndex;
     };
     s32 orbitStep;
-    s32 unk_24C;
+    s32 textureIndex;
     s32 remaining;
     s32 soundTimer;
     s32 part;

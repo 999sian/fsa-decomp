@@ -24,8 +24,8 @@ extern "C" void fn_8035286C(void)
     return;
 }
 
-extern "C" char* lbl_8053AB10;
-extern "C" char* lbl_8053AAF8;
+extern "C" char* gGraphicsMgr;
+extern "C" char* gGameContext;
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
@@ -36,15 +36,15 @@ extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5,
 #define B(p,o) (*(u8*)((char*)(p)+(o)))
 #define V(p,o) (*(JGeometry::TVec3<f32>*)((char*)(p)+(o)))
 extern "C" void* lbl_8053AD70;
-extern "C" void* lbl_8053AED0;
+extern "C" void* gHud;
 extern "C" void fn_80134FC4(void*,s32);
 extern "C" void fn_80134FBC(void*,s32);
 extern "C" void fn_8037AE00(void*);
 extern "C" void fn_8037AE30(void*);
 extern "C" void fn_8030C380(void*,void*);
 extern "C" void Actor_PlaySound(void*,s32,s32);
-extern "C" s32 fn_801F7A08(void*,u32);
-extern "C" void fn_8043D67C(void*,s32,s32,s32);
+extern "C" s32 ActorPool_FindFirstOfType(void*,u32);
+extern "C" void Hud_ShowMessage(void*,s32,s32,s32);
 extern "C" void fn_8043D874(void*,s32,s32,s32);
 extern "C" u8 IsPlayerLinked(s32);
 extern "C" void* GetAreaManager();
@@ -55,7 +55,7 @@ struct TurtleGame {
 
     f32 randf() { return mRandom.get_ufloat_1(); }
 };
-#define gTurtleGame ((TurtleGame*)lbl_8053AAF8)
+#define gTurtleGame ((TurtleGame*)gGameContext)
 extern "C" u32 __cvt_fp2unsigned(f64);
 
 // Spawns the 'TUTL' actors one after another while the screen is tinted, then
@@ -112,20 +112,20 @@ static inline void detachIdlePickups()
 extern "C" void fn_80352870(TutlSpawner* self)
 {
     if (self->mState != 0 && self->mState != 7) {
-        char* sub = *(char**)(lbl_8053AB10 + 0x30);
+        char* sub = *(char**)(gGraphicsMgr + 0x30);
         if (B(sub,0x284) == 0) {
             B(sub,0x284) = 1;
             F(sub,0x28c) = 0.05f;
         }
-        B(*(char**)(lbl_8053AB10+0x20),0x216)=1;
-        B(*(char**)(lbl_8053AB10+0x24),0x17d)=1;
+        B(*(char**)(gGraphicsMgr+0x20),0x216)=1;
+        B(*(char**)(gGraphicsMgr+0x24),0x17d)=1;
     }
     switch(self->mState) {
     case 0:
-        fn_80134FC4(lbl_8053AAF8,1);
+        fn_80134FC4(gGameContext,1);
         fn_8037AE00(lbl_8053AD70);
-        fn_80134FBC(lbl_8053AAF8,1);
-        fn_8030C380(*(void**)(lbl_8053AB10+0x24),&self->mPathEnd);
+        fn_80134FBC(gGameContext,1);
+        fn_8030C380(*(void**)(gGraphicsMgr+0x24),&self->mPathEnd);
         self->mPathHeight=self->mPathStart.y-self->mPathEnd.y;
         self->mAreaHeight=self->mAreaBottom-self->mAreaTop;
         self->mSlope=self->mPathHeight/self->mAreaHeight;
@@ -226,17 +226,17 @@ extern "C" void fn_80352870(TutlSpawner* self)
         break;
     }
     case 6:
-        if(fn_801F7A08(GetActorPool(),'TUTL')<0) {
+        if(ActorPool_FindFirstOfType(GetActorPool(),'TUTL')<0) {
             Actor_PlaySound(self,0x5001b,0);
-            fn_80134FC4(lbl_8053AAF8,0);
+            fn_80134FC4(gGameContext,0);
             fn_8037AE30(lbl_8053AD70);
-            fn_8043D67C(lbl_8053AED0,0x148,0,0);
+            Hud_ShowMessage(gHud,0x148,0,0);
             for(s32 i=0;i<4;i++) {
-                u8 enabled=(B(lbl_8053AAF8,0x82)&(u8)(1<<i))!=0;
+                u8 enabled=(B(gGameContext,0x82)&(u8)(1<<i))!=0;
                 if(enabled==1 && !IsPlayerLinked(i))
-                    fn_8043D874(lbl_8053AED0,i,-300,1);
+                    fn_8043D874(gHud,i,-300,1);
             }
-            fn_80134FBC(lbl_8053AAF8,0);
+            fn_80134FBC(gGameContext,0);
             self->mTimer=60;
             self->mState=7;
             self->mRedStep=((f32)(self->mEndColor>>24)-self->mRed)/60.0f;
@@ -265,7 +265,7 @@ extern "C" void fn_80352870(TutlSpawner* self)
     if(self->mTimer>0) self->mTimer--;
 }
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_8018330C(u32* out);
+extern "C" void Graphics_GetPackedColor(u32* out);
 #pragma peephole reset
 #pragma opt_propagation reset
 #pragma scheduling reset
@@ -280,7 +280,7 @@ extern "C" void fn_8035335C(void* this_) {
     mgr = (char*)GetAreaManager();
     *(JGeometry::TBox2f*)(p + 0x26c) = *(JGeometry::TBox2f*)(mgr + 0xcc);
     *(u32*)(p + 0x230) = 0;
-    fn_8018330C(&buf);
+    Graphics_GetPackedColor(&buf);
     *(u32*)(p + 0x23c) = buf;
     *(u32*)(p + 0x240) = *(u32*)(p + 0x23c);
     *(f32*)(p + 0x244) = (u8)(*(u32*)(p + 0x23c) >> 24);

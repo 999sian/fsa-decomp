@@ -11,7 +11,8 @@
 struct SYaz0Header
 {
     u32 signature;
-    u32 length;
+    u32 length; // Uncompressed size in bytes
+    u8 reserved[8];
 };
 
 class JKRDMCommand {

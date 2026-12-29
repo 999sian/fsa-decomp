@@ -31,30 +31,7 @@ struct HinoRandom {
     }
 };
 struct HinoGame { u8 pad[GAME_RNG_SEED]; HinoRandom rnd; };
-extern HinoGame* lbl_8053AAF8;
-
-// Same draw as HinoRandom::get_ufloat_1, written with a bit-cast temporary.
-static inline f32 hinoRandF() {
-    HinoRandom* r = &lbl_8053AAF8->rnd;
-    r->seed = r->seed * 0x19660d + 0x3c6ef35f;
-    u32 bits = (r->seed >> 9) | 0x3f800000u;
-    return *(f32*)&bits - lbl_8053D1D0;
-}
-static inline f32 hinoRandF2() {
-    u32* seed = (u32*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
-    *seed = *seed * 0x19660d + 0x3c6ef35f;
-    u32 bits = (*seed >> 9) | 0x3f800000u;
-    return *(f32*)&bits - lbl_8053D1D0;
-}
-struct HinoRandom2 {
-    u32 seed;
-    f32 get() {
-        seed = 0x19660d * seed + 0x3c6ef35f;
-        u32 bits = (seed >> 9) | 0x3f800000u;
-        return *(f32*)&bits - lbl_8053D1D0;
-    }
-};
-#define HINO_RAND3() (((HinoRandom2*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED))->get())
+extern HinoGame* gGameContext;
 
 struct HinoRect {
     f32 x0;
@@ -142,7 +119,7 @@ extern "C" const f32 lbl_8053D238;
 extern "C" const f32 lbl_8053D23C;
 extern "C" const f32 lbl_8053D240;
 extern "C" void* GetPlayerPosition(s32 i);
-extern "C" u8 fn_801F2618(void* this_, void* out, s32 a);
+extern "C" u8 Actor_ResolveTerrainCollision(void* this_, void* out, s32 a);
 extern "C" int fn_8022F784(int index, int a0, const JGeometry::TVec3<f32>& a1);
 extern "C" s32 fn_801F3D94(void* a, u8 b);
 extern "C" void Actor_FindNearestPlayer(void*, s32, u16*, s32*, f32*, s32*, s32, s32);
@@ -153,7 +130,7 @@ extern "C" void ApproachClamped(f32* p, f32 a, f32 b, f32 c);
 extern "C" s32 fn_80237774(s32 i);
 extern "C" s32 fn_80236228(s32 i);
 extern "C" u8 fn_80236BEC(s32 i);
-extern "C" void fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
+extern "C" void Actor_HitOverlappingPlayers(void* this_, s32 a, s32 b, s32 c);
 extern "C" u8 fn_801F6758(void*, f32, s32);
 extern "C" void* GetAreaManager(void);
 extern "C" void* fn_8022C5EC(s32 i, s32 a);
@@ -161,7 +138,7 @@ extern "C" s32 Actor_Spawn(void* mgr, u32 tag, s32 room, void* pos, s32 n);
 extern "C" void fn_802362C4(s32 i, s32 n);
 extern "C" u8 fn_80236B50(s32 i);
 extern "C" u8 fn_80230188(s32 i);
-extern "C" u8 fn_8022DCD8(s32 i);
+extern "C" u8 Player_IsGrabbed(s32 i);
 extern "C" u8 fn_8022F478(s32 i);
 extern "C" u8 fn_8022D534(s32 i);
 extern "C" u8 fn_8022F8AC(s32 i, s32 a);
@@ -214,7 +191,7 @@ static inline int hinoReleaseGrabbed(HinoActor* self) {
         self->mPos.x = t[0];
         self->mPos.y = t[1];
         self->mPos.z = t[2];
-        if (fn_801F2618(self, 0, 0)) {
+        if (Actor_ResolveTerrainCollision(self, 0, 0)) {
             f32 ang = JMath::atanTable_.atan2_(ox - self->mPos.x, oy - self->mPos.y);
             s32 idx = (s32)(ang * lbl_8053D1E8);
             v.x = lbl_8053D1EC * JMath::sincosTable_.sinShort(idx);
@@ -231,14 +208,15 @@ static inline int hinoReleaseGrabbed(HinoActor* self) {
 }
 
 static inline f32 hinoRandom() {
-    return lbl_8053AAF8->rnd.get_ufloat_1();
+    return gGameContext->rnd.get_ufloat_1();
 }
 
-struct HinoGameRandom {
-    u8 pad[GAME_RNG_SEED];
-    JMath::TRandom_fast_ rnd;
-};
-#define HINO_RANDOM() (((HinoGameRandom*)lbl_8053AAF8)->rnd.get_ufloat_1())
+static inline f32 hinoRandomFrom(HinoGame* game, int multiplier) {
+    union { f32 f; u32 s; } out;
+    game->rnd.seed = game->rnd.seed * multiplier + 0x3c6ef35f;
+    out.s = (game->rnd.seed >> 9) | 0x3f800000;
+    return out.f - lbl_8053D1D0;
+}
 
 static inline s16 hinoDirAngle(s32 dir) {
     return (u16)(dir << 15);
@@ -266,7 +244,7 @@ static inline bool hinoThrowGrabbed(HinoActor* self) {
         self->mPos.x = t[0];
         self->mPos.y = t[1];
         self->mPos.z = t[2];
-        if (fn_801F2618(self, 0, 0)) {
+        if (Actor_ResolveTerrainCollision(self, 0, 0)) {
             f32 ang = JMath::atanTable_.atan2_(ox - self->mPos.x, oy - self->mPos.y);
             s32 idx = (s32)(ang * lbl_8053D1E8);
             v.x = lbl_8053D1EC * JMath::sincosTable_.sinShort(idx);
@@ -323,7 +301,7 @@ extern "C" void fn_8014DD14(HinoActor* self) {
         dead = 0;
     }
     if (fn_801F3D94(self, dead) != 0 && self->mPriority <= 0) {
-        fn_801F2618(self, 0, 0);
+        Actor_ResolveTerrainCollision(self, 0, 0);
         return;
     }
 
@@ -416,13 +394,13 @@ extern "C" void fn_8014DD14(HinoActor* self) {
 
     if (self->mState != 8 && self->mState != 9) {
         if (self->mState == 5) {
-            fn_801F2B7C(self, 4, -1, 3);
+            Actor_HitOverlappingPlayers(self, 4, -1, 3);
         } else {
-            fn_801F2B7C(self, self->mHitType, -1, 1);
+            Actor_HitOverlappingPlayers(self, self->mHitType, -1, 1);
         }
     }
 
-    hit = fn_801F2618(self, 0, 0);
+    hit = Actor_ResolveTerrainCollision(self, 0, 0);
     blocked = hit;
     switch (self->mState) {
     case 0:
@@ -454,7 +432,7 @@ extern "C" void fn_8014DD14(HinoActor* self) {
                 if (self->mStep == 0) {
                     self->mCount++;
                     if (self->mCount > 2) {
-                        ang += (s16)(lbl_8053D1FC - lbl_8053D200 * lbl_8053AAF8->rnd.get_ufloat_1());
+                        ang += (s16)(lbl_8053D1FC - lbl_8053D200 * gGameContext->rnd.get_ufloat_1());
                         self->mCount = 0;
                     }
                 }
@@ -467,7 +445,7 @@ extern "C" void fn_8014DD14(HinoActor* self) {
         if (self->mAnim != 0x1c && self->mAnim != 0x1d) {
             if ((self->mTimer3 == 0 && dir == self->mDir && dist < lbl_8053D204) || self->mField258 != 0) {
                 self->mField258 = 0;
-                if (dist > lbl_8053D208 && lbl_8053AAF8->rnd.get_ufloat_1() < lbl_8053D1DC) {
+                if (dist > 120.0f && hinoRandomFrom(gGameContext, 0x19660d) < 0.5f) {
                     self->mCount = 0;
                     self->mState = 6;
                 } else {
@@ -526,7 +504,7 @@ extern "C" void fn_8014DD14(HinoActor* self) {
     case 5:
         if (self->mTimer2 == 0 || blocked) {
             self->mTimer0 = 0;
-            if (lbl_8053AAF8->rnd.get_ufloat_1() < lbl_8053D1DC) {
+            if (gGameContext->rnd.get_ufloat_1() < lbl_8053D1DC) {
                 self->mDir ^= 1;
                 self->mStep = 4;
                 self->mTimer0 = 8;
@@ -588,8 +566,8 @@ extern "C" void fn_8014DD14(HinoActor* self) {
                 if (rock != 0) {
                     s32 ang = DirectionToAngle(self->mDir);
                     f32 speed;
-                    speed = lbl_8053D20C + lbl_8053D20C * lbl_8053AAF8->rnd.get_ufloat_1();
-                    ang += (s32)(lbl_8053D224 - lbl_8053D228 * lbl_8053AAF8->rnd.get_ufloat_1());
+                    speed = lbl_8053D20C + lbl_8053D20C * hinoRandomFrom(gGameContext, 0x19660d);
+                    ang += (s32)(lbl_8053D224 - lbl_8053D228 * hinoRandomFrom(gGameContext, 0x19660d));
                     vel.x = speed * JMath::sincosTable_.sinShort(ang);
                     vel.y = speed * JMath::sincosTable_.cosShort(ang);
                     vel.z = 3.0f;
@@ -680,11 +658,11 @@ extern "C" void fn_8014DD14(HinoActor* self) {
                 s32 ang = DirectionToAngle(self->mDir);
                 s32 n;
                 s32 i = 0;
-                n = (s32)(lbl_8053D234 * lbl_8053AAF8->rnd.get_ufloat_1());
+                n = (s32)(lbl_8053D234 * hinoRandomFrom(gGameContext, 0x19660d));
                 ang -= (s16)(0x1000 - (self->mCount << 13));
-                ang -= (s32)(lbl_8053D238 - lbl_8053D23C * lbl_8053AAF8->rnd.get_ufloat_1());
-                vel.x = lbl_8053D1D0 + lbl_8053D240 * lbl_8053AAF8->rnd.get_ufloat_1();
-                vel.y = lbl_8053D1D0 + lbl_8053D240 * lbl_8053AAF8->rnd.get_ufloat_1();
+                ang -= (s32)(lbl_8053D238 - lbl_8053D23C * hinoRandomFrom(gGameContext, 0x19660d));
+                vel.x = lbl_8053D1D0 + lbl_8053D240 * hinoRandomFrom(gGameContext, 0x19660d);
+                vel.y = lbl_8053D1D0 + lbl_8053D240 * hinoRandomFrom(gGameContext, 0x19660d);
                 vel.z = lbl_8053D20C;
                 for (; i < 8; i++) {
                     if (self->mGrabId >= 0 && fn_80236228(self->mGrabId) >= sRupeeValues[n]) {
@@ -711,7 +689,7 @@ extern "C" void fn_8014DD14(HinoActor* self) {
             }
         }
         if (self->mGrabId >= 0) {
-            if (fn_80236B50(self->mGrabId) || fn_80230188(self->mGrabId) || fn_8022DCD8(self->mGrabId) ||
+            if (fn_80236B50(self->mGrabId) || fn_80230188(self->mGrabId) || Player_IsGrabbed(self->mGrabId) ||
                 fn_8022F478(self->mGrabId) || fn_80237774(self->mGrabId) <= 0 || fn_8022D534(self->mGrabId)) {
                 if (hinoReleaseGrabbed(self)) {
                     self->mGrabId = -1;
@@ -751,7 +729,7 @@ extern "C" void fn_8014DD14(HinoActor* self) {
                     self->mPos.x = t[0];
                     self->mPos.y = t[1];
                     self->mPos.z = t[2];
-                    if (fn_801F2618(self, 0, 0)) {
+                    if (Actor_ResolveTerrainCollision(self, 0, 0)) {
                         vel.z = lbl_8053D1D4;
                         vel.y = lbl_8053D1D4;
                         vel.x = lbl_8053D1D4;
@@ -830,7 +808,7 @@ extern "C" f32 lbl_8053D1E0;
 extern "C" f32 lbl_8053D1E4;
 extern "C" f32 lbl_8053D1E8;
 extern "C" void* GetPlayerPosition(s32 i);
-extern "C" u8 fn_801F2618(void* this_, void* out, s32 a);
+extern "C" u8 Actor_ResolveTerrainCollision(void* this_, void* out, s32 a);
 extern "C" void __dt__5ActorFv(void* this_, s32 in);
 extern "C" int fn_8022F784(int index, int a0, const JGeometry::TVec3<f32>& a1);
 extern "C" void* fn_8014F7FC(u8* this_, int flag) {
@@ -861,7 +839,7 @@ extern "C" void* fn_8014F7FC(u8* this_, int flag) {
             *(f32*)(self + 0xc) = t[0];
             *(f32*)(self + 0x10) = t[1];
             *(f32*)(self + 0x14) = t[2];
-            if (fn_801F2618(self, 0, 0)) {
+            if (Actor_ResolveTerrainCollision(self, 0, 0)) {
                 f32 ang = JMath::atanTable_.atan2_(ox - *(f32*)(self + 0xc), oy - *(f32*)(self + 0x10));
                 s32 idx = (s32)(ang * lbl_8053D1E8);
                 v.x = lbl_8053D1EC * JMath::sincosTable_.sinShort(idx);
@@ -934,7 +912,7 @@ extern "C" void fn_8014F9FC(u8* this_) {
     one = lbl_8053D1D0;
     *(s32*)(this_ + 0x98) = 2;
     lim = lbl_8053D1DC;
-    HinoRandom* rnd = &lbl_8053AAF8->rnd;
+    HinoRandom* rnd = &gGameContext->rnd;
     rnd->seed = rnd->seed * 0x19660d + 0x3c6ef35f;
     union {
         f32 f;

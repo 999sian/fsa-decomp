@@ -48,20 +48,20 @@ struct FagnRandom {
     }
 };
 struct FagnGame { u8 pad[GAME_RNG_SEED]; FagnRandom rnd; };
-extern FagnGame* lbl_8053AAF8;
+extern FagnGame* gGameContext;
 
 // FAGN init (vtable slot 1)
 
 
 extern "C" s32 fn_801F3D94(void* self, s32 a);
 extern "C" u8 fn_801F305C(void* self);
-extern "C" u8 fn_801F2618(void* self, void* a, u8 b);
+extern "C" u8 Actor_ResolveTerrainCollision(void* self, void* a, u8 b);
 extern "C" void ApproachClamped(f32* v, f32 target, f32 rate, f32 step);
-extern "C" u8 fn_801F2B7C(void* self, s32 a, s32 holder, s32 b);
+extern "C" u8 Actor_HitOverlappingPlayers(void* self, s32 a, s32 holder, s32 b);
 extern "C" void Actor_FindNearestPlayer(void* self, s32 room, s16* ang, s32* dir, f32* dist, s32* player, s32 b, s32 c);
-extern "C" u16 fn_802265FC(JGeometry::TVec2<f32>* pos, s32 room);
+extern "C" u16 Map_GetTerrainAtPosition(JGeometry::TVec2<f32>* pos, s32 room);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32 idx);
-extern "C" u8 fn_801F23BC(void* self, s32 room, void* pos, void* target, void* box, s32 a, s32 b, s32 c);
+extern "C" u8 Actor_SweepTerrainCollision(void* self, s32 room, void* pos, void* target, void* box, s32 a, s32 b, s32 c);
 extern "C" void Actor_PlaySound(void* self, u32 se, s32 b);
 extern const s32 lbl_804A1808[];
 extern const s32 lbl_804A1848[];
@@ -74,7 +74,7 @@ static inline void fagnFall(char* this_) {
         *(f32*)(this_ + 0x14) = 0.0f;
         *(f32*)(this_ + 0x44) = 0.0f;
     }
-    fn_801F2618(this_, 0, 0);
+    Actor_ResolveTerrainCollision(this_, 0, 0);
 }
 
 static inline void fagnSetDir(char* this_, f32 a, f32 b) {
@@ -129,9 +129,9 @@ extern "C" void fn_801840E0(char* this_) {
     ApproachClamped((f32*)(this_ + 0x40), *(f32*)(this_ + 0x25c), 0.1f, *(f32*)(this_ + 0x250));
     ((JGeometry::TVec3f*)(this_ + 0xc))->add(*(JGeometry::TVec3f*)(this_ + 0x3c));
     fn_80212AF0(fn_80212AC0(), this_ + 0xc);
-    fn_801F2B7C(this_, -100, -1, 1);
+    Actor_HitOverlappingPlayers(this_, -100, -1, 1);
     Actor_FindNearestPlayer(this_, *(s32*)(this_ + 0x198), &ang, &dir, &dist, &player, 0, 0);
-    u8 hitWall = fn_801F2618(this_, 0, 0);
+    u8 hitWall = Actor_ResolveTerrainCollision(this_, 0, 0);
     bx0 += px;
     bx1 += px;
     by0 += py;
@@ -139,7 +139,7 @@ extern "C" void fn_801840E0(char* this_) {
     JGeometry::TVec2<f32> c;
     c.x = 0.5f * (bx0 - bx1) + bx1;
     c.y = 0.5f * (by0 - by1) + by1;
-    u16 ground = fn_802265FC(&c, *(s32*)(this_ + 0x4));
+    u16 ground = Map_GetTerrainAtPosition(&c, *(s32*)(this_ + 0x4));
     *(f32*)(this_ + 0x250) = 1.0f;
     if (ground == 0x50) {
         *(f32*)(this_ + 0x250) = 0.01f;
@@ -155,7 +155,7 @@ extern "C" void fn_801840E0(char* this_) {
         if (*(s32*)(this_ + 0x23c) == 0 && *(s32*)(this_ + 0x98) == dir
             && ((!(*(s32*)(this_ + 0x98) & 2) && fagnAbs(GetPlayerPosition(player)->y - *(f32*)(this_ + 0x10)) < 24.0f)
                 || ((*(s32*)(this_ + 0x98) & 2) && fagnAbs(GetPlayerPosition(player)->x - *(f32*)(this_ + 0xc)) < 24.0f))) {
-            if (!fn_801F23BC(this_, *(s32*)(this_ + 0x4), this_ + 0xc, GetPlayerPosition(player), this_ + 0x80, 0, 0, 0)) {
+            if (!Actor_SweepTerrainCollision(this_, *(s32*)(this_ + 0x4), this_ + 0xc, GetPlayerPosition(player), this_ + 0x80, 0, 0, 0)) {
                 *(s32*)(this_ + 0x230) = 2;
                 break;
             }
@@ -167,13 +167,13 @@ extern "C" void fn_801840E0(char* this_) {
                 *(f32*)(this_ + 0x40) = 0.0f;
                 *(f32*)(this_ + 0x3c) = 0.0f;
             }
-            FagnGame* randomGame0 = lbl_8053AAF8;
+            FagnGame* randomGame0 = gGameContext;
             union { f32 f; u32 s; } random0;
             randomGame0->rnd.seed = randomGame0->rnd.seed * 0x19660d + 0x3c6ef35f;
             random0.s = (randomGame0->rnd.seed >> 9) | 0x3f800000;
             *(s32*)(this_ + 0x238) = (s32)(100.0f * (random0.f - 1.0f)) + 50;
             if (!hitWall) {
-                FagnGame* randomGame1 = lbl_8053AAF8;
+                FagnGame* randomGame1 = gGameContext;
                 union { f32 f; u32 s; } random1;
                 randomGame1->rnd.seed = randomGame1->rnd.seed * 0x19660d + 0x3c6ef35f;
                 random1.s = (randomGame1->rnd.seed >> 9) | 0x3f800000;
@@ -191,7 +191,7 @@ extern "C" void fn_801840E0(char* this_) {
             }
             if (turn) {
                 if (!(*(s32*)(this_ + 0x98) & 2)) {
-                    FagnGame* randomGame2 = lbl_8053AAF8;
+                    FagnGame* randomGame2 = gGameContext;
                     union { f32 f; u32 s; } random2;
                     randomGame2->rnd.seed = randomGame2->rnd.seed * 0x19660d + 0x3c6ef35f;
                     random2.s = (randomGame2->rnd.seed >> 9) | 0x3f800000;
@@ -201,7 +201,7 @@ extern "C" void fn_801840E0(char* this_) {
                         *(s32*)(this_ + 0x98) = 3;
                     }
                 } else {
-                    FagnGame* randomGame3 = lbl_8053AAF8;
+                    FagnGame* randomGame3 = gGameContext;
                     union { f32 f; u32 s; } random3;
                     randomGame3->rnd.seed = randomGame3->rnd.seed * 0x19660d + 0x3c6ef35f;
                     random3.s = (randomGame3->rnd.seed >> 9) | 0x3f800000;
@@ -307,7 +307,7 @@ extern "C" void fn_801840E0(char* this_) {
                 *(f32*)(this_ + 0x44) = 0.0f;
                 *(f32*)(this_ + 0x40) = 0.0f;
                 *(f32*)(this_ + 0x3c) = 0.0f;
-                FagnGame* randomGame4 = lbl_8053AAF8;
+                FagnGame* randomGame4 = gGameContext;
                 union { f32 f; u32 s; } random4;
                 randomGame4->rnd.seed = randomGame4->rnd.seed * 0x19660d + 0x3c6ef35f;
                 random4.s = (randomGame4->rnd.seed >> 9) | 0x3f800000;
@@ -347,7 +347,7 @@ extern "C" void fn_80184A50(char* this_) {
     *(s32*)(this_ + 0x234) = 0;
     *(s32*)(this_ + 0x238) = 0;
     *(s32*)(this_ + 0x23c) = 0;
-    FagnGame* g = lbl_8053AAF8;
+    FagnGame* g = gGameContext;
     *(s32*)(this_ + 0x98) = (s32)(3.99f * g->rnd.get_ufloat_1());
     *(s32*)(this_ + 0x24c) = *(s32*)(this_ + 0x98) * 4;
     *(f32*)(this_ + 0x260) = 0.0f;

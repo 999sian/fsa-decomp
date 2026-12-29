@@ -33,7 +33,7 @@ struct Tu80390818_Sub {
     s32 m174;
     s32 m178;
     s32 m17C;
-    s32 m180[4];
+    union { s32 m180[4]; s32 linkedActors[4]; }; // actor handles per player, -1 when none
     s16 m190;
     s16 m192;
     u8 pad194[0x19E - 0x194];

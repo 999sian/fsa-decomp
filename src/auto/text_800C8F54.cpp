@@ -320,6 +320,12 @@ public:
     virtual void v15();
     virtual void v16(u32, void*);
 };
+class J3DIndBlockNull : public J3DIndBlock {
+public:
+    J3DIndBlockNull() {}
+
+    virtual void v2();
+};
 class J3DPEBlock {
 public:
     virtual void v2();
@@ -358,7 +364,10 @@ struct J3DCurrentMtxInfo {
 };
 
 struct J3DCurrentMtx {
-    J3DCurrentMtx() : mMtxIdxRegA(0x3CF3CF00), mMtxIdxRegB(0x00F3CF3C) {}
+    J3DCurrentMtx() {
+        mMtxIdxRegA = 0x3CF3CF00;
+        mMtxIdxRegB = 0x00F3CF3C;
+    }
 
     u32 mMtxIdxRegA; // _00
     u32 mMtxIdxRegB; // _04
@@ -388,7 +397,16 @@ public:
 
     void initialize();
 
-    u8 m04[0x3c];
+    u8 m04[0xC];
+    u32 mMaterialMode;
+    u16 mIndex;
+    u8 m16[0xE];
+    J3DColorBlock* mColorBlock;
+    J3DTexGenBlock* mTexGenBlock;
+    J3DTevBlock* mTevBlock;
+    J3DIndBlock* mIndBlock;
+    J3DPEBlock* mPEBlock;
+    u8 m38[8];
     J3DCurrentMtx mCurrentMtx; // _40
     void* mSharedDLObj;        // _48
 };
@@ -452,7 +470,38 @@ public:
     u16 mMaterialNum;    // _00
     void* mInitData;     // _04
     u16* mMatRemapTable; // _08
-    void* unk_0C[27];    // _0C
+    union {
+        void* unk_0C[27]; // _0C
+        struct {
+            void* mIndInitData;          // _0C
+            GXColor* mMaterialColors;    // _10
+            u8* mNumColorChans;          // _14
+            void* mColorChanInfo;        // _18
+            GXColor* mAmbientColors;     // _1C
+            void* mLightInfo;            // _20
+            u8* mTexGenNums;             // _24
+            void* mTexCoordInfo;         // _28
+            void* mTexCoord2Info;        // _2C
+            void* mTexMtxInfo;           // _30
+            void* mTexMtxInfo2;          // _34
+            u16* mTextureRemapTable;     // _38
+            GXCullMode* mCullModeInfo;   // _3C
+            void* mTevOrderInfo;         // _40
+            GXColorS10* mTevColors;      // _44
+            GXColor* mTevKColors;        // _48
+            u8* mTevStageNums;           // _4C
+            void* mTevStageInfo;         // _50
+            void* mTevSwapModeInfo;      // _54
+            void* mTevSwapModeTableInfo; // _58
+            void* mFogInfo;              // _5C
+            void* mAlphaCompInfo;        // _60
+            void* mBlendInfo;            // _64
+            void* mZModeInfo;            // _68
+            u8* mZCompareInfo;           // _6C
+            u8* mDitherInfo;             // _70
+            void* mNBTScaleInfo;         // _74
+        };
+    };
     void* mDisplayLists; // _78
     void* mPatchInfo;    // _7C
     void* mCurrMtxInfo;  // _80
@@ -473,22 +522,22 @@ T* JSUConvertOffsetToPtr(const void* ptr, const void* offset)
 extern "C" void* fn_800CBEC0(const void* base, const void* offset);
 extern "C" void* fn_800CBED8(const void* base, const void* offset);
 extern "C" void* fn_800CBEF0(const void* base, const void* offset);
-extern "C" J3DMaterial* fn_800CA7F0(const J3DMaterialFactory* self, J3DMaterial* material, int idx, u32 flags);
+extern "C" J3DMaterial* J3DMaterialFactory_createLockedMaterial(const J3DMaterialFactory* self, J3DMaterial* material, int idx, u32 flags);
 extern "C" J3DMaterial* fn_800C92E8(const J3DMaterialFactory* self, J3DMaterial* material, int idx, u32 flags);
 extern "C" J3DMaterial* fn_800C9D20(const J3DMaterialFactory* self, J3DMaterial* material, int idx, u32 flags);
 extern "C" char __vt__11J3DMaterial[];
 extern "C" char __vt__17J3DLockedMaterial[];
 extern "C" char __vt__13J3DColorBlock[];
-extern "C" char lbl_8049ABFC[];
+extern "C" char __vt__17J3DColorBlockNull[];
 extern "C" char __vt__14J3DTexGenBlock[];
-extern "C" char lbl_8049AB90[];
+extern "C" char __vt__18J3DTexGenBlockNull[];
 extern "C" char __vt__11J3DTevBlock[];
-extern "C" char lbl_8049AAB4[];
-extern "C" void fn_800D36E0(void* tev);
+extern "C" char __vt__15J3DTevBlockNull[];
+extern "C" void initialize__15J3DTevBlockNullFv(void* tev);
 extern "C" char __vt__11J3DIndBlock[];
 extern "C" char __vt__15J3DIndBlockNull[];
 extern "C" char __vt__10J3DPEBlock[];
-extern "C" char lbl_8049AA38[];
+extern "C" char __vt__14J3DPEBlockNull[];
 
 struct J3DNBTScaleInfo {
     u8 mHasScale;
@@ -510,7 +559,7 @@ struct J3DNBTScale : public J3DNBTScaleInfo {
 };
 extern u32 j3dDefaultTexCoordInfo[];
 extern "C" void fn_800CB194(u32* out, u8* p, s32 idx, s32 b);
-extern "C" char lbl_8049AA38[];
+extern "C" char __vt__14J3DPEBlockNull[];
 extern "C" char __vt__10J3DPEBlock[];
 extern "C" void* fn_800CC070(const void* base, const void* offset);
 extern "C" void* fn_800CC058(const void* base, const void* offset);
@@ -533,7 +582,7 @@ extern "C" u32 calcSizeTexGenBlock__11J3DMaterialFUl(u32);
 extern "C" u32 calcSizeTevBlock__11J3DMaterialFi(int);
 extern "C" u32 calcSizeIndBlock__11J3DMaterialFi(int);
 extern "C" u32 calcSizePEBlock__11J3DMaterialFUlUl(u32, u32);
-extern "C" s32 fn_800CAEC8(void* self, void* mat, s32 idx, u32 flags);
+extern "C" s32 calcSizeLockedMaterial__18J3DMaterialFactoryCFP11J3DMaterialiUl(void* self, void* mat, s32 idx, u32 flags);
 extern "C" void* createColorBlock__11J3DMaterialFUl(u32);
 extern "C" void* createIndBlock__11J3DMaterialFi(int);
 extern "C" void* createPEBlock__11J3DMaterialFUlUl(u32, u32);
@@ -570,10 +619,10 @@ extern "C" TevColorWords fn_800CB360(const J3DMaterialFactory* self, int idx, in
 struct J3DTevStageInfo {
     u8 _00[0x14];
 };
-extern "C" void* fn_800CB4C0(void* out, u8* e);
+extern "C" void* __ct__11J3DTevStageFRC15J3DTevStageInfo(void* out, u8* e);
 struct J3DTevStage {
     J3DTevStage();
-    J3DTevStage(const J3DTevStageInfo& info); // fn_800CB4C0
+    J3DTevStage(const J3DTevStageInfo& info);
 
     u8 _00[8];
 };
@@ -595,42 +644,76 @@ extern "C" void __ct__10J3DGXColorFv(void* self);
 
 #include <types.h>
 
+// Initializes the material factory by resolving each relative offset in a MAT3
+// J3DMaterialBlock into a pointer to its corresponding material data table
+// (matching the layout of J3DMaterialFactory in J3DMaterialFactory.h).
 J3DMaterialFactory::J3DMaterialFactory(const J3DMaterialBlock& block)
 {
+    enum TableIndex {
+        TABLE_IND_INIT_DATA = 0,
+        TABLE_MATERIAL_COLORS = 1,
+        TABLE_NUM_COLOR_CHANS = 2,
+        TABLE_COLOR_CHAN_INFO = 3,
+        TABLE_AMBIENT_COLORS = 4,
+        TABLE_LIGHT_INFO = 5,
+        TABLE_TEX_GEN_NUMS = 6,
+        TABLE_TEX_COORD_INFO = 7,
+        TABLE_TEX_COORD2_INFO = 8,
+        TABLE_TEX_MTX_INFO = 9,
+        TABLE_TEX_MTX_INFO2 = 10,
+        TABLE_TEXTURE_REMAP = 11,
+        TABLE_CULL_MODE_INFO = 12,
+        TABLE_TEV_ORDER_INFO = 13,
+        TABLE_TEV_COLORS = 14,
+        TABLE_TEV_KCOLORS = 15,
+        TABLE_TEV_STAGE_NUMS = 16,
+        TABLE_TEV_STAGE_INFO = 17,
+        TABLE_TEV_SWAP_MODE_INFO = 18,
+        TABLE_TEV_SWAP_MODE_TABLE_INFO = 19,
+        TABLE_FOG_INFO = 20,
+        TABLE_ALPHA_COMP_INFO = 21,
+        TABLE_BLEND_INFO = 22,
+        TABLE_ZMODE_INFO = 23,
+        TABLE_ZCOMPARE_INFO = 24,
+        TABLE_DITHER_INFO = 25,
+        TABLE_NBT_SCALE_INFO = 26
+    };
+
     mMaterialNum = block.mNumMaterials;
-    mInitData = fn_800CC070(&block, block.mMatEntryDataOffset);
+    mInitData = fn_800CC070(&block, block.mMatEntryDataOffset); // JSUConvertOffsetToPtr<J3DMaterialInitData>
     mMatRemapTable = JSUConvertOffsetToPtr<u16>(&block, block.mMatRemapTableOffset);
+    // Indirect texture data is only present if the offset lies more than 4 bytes past the string table.
     if (block.mIndTextureInfoOffset != NULL && (u32)block.mIndTextureInfoOffset - (u32)block.mStringTableOffset > 4) {
-        unk_0C[0] = fn_800CC058(&block, block.mIndTextureInfoOffset);
+        unk_0C[TABLE_IND_INIT_DATA] = fn_800CC058(&block, block.mIndTextureInfoOffset); // JSUConvertOffsetToPtr<J3DIndInitData>
     } else {
-        unk_0C[0] = NULL;
+        unk_0C[TABLE_IND_INIT_DATA] = NULL;
     }
-    unk_0C[12] = JSUConvertOffsetToPtr<GXCullMode>(&block, block.mCullModeInfoOffset);
-    unk_0C[1] = JSUConvertOffsetToPtr<GXColor>(&block, block.mMatColorsOffset);
-    unk_0C[2] = JSUConvertOffsetToPtr<u8>(&block, block.mNumColorChansOffset);
-    unk_0C[3] = fn_800CC040(&block, block.mColorChanInfoOffset);
-    unk_0C[4] = JSUConvertOffsetToPtr<GXColor>(&block, block.mAmbientColorOffset);
-    unk_0C[5] = fn_800CC028(&block, block.mLightInfoOffset);
-    unk_0C[6] = JSUConvertOffsetToPtr<u8>(&block, block.mNumTexCoordsOffset);
-    unk_0C[7] = fn_800CC010(&block, block.mTexCoordInfoOffset);
-    unk_0C[8] = fn_800CBFF8(&block, block.mTexCoord2InfoOffset);
-    unk_0C[9] = fn_800CBFE0(&block, block.mTexMtxInfoOffset);
-    unk_0C[10] = fn_800CBFE0(&block, block.mTexMtxInfo2Offset);
-    unk_0C[11] = JSUConvertOffsetToPtr<u16>(&block, block.mTextureRemapTableOffset);
-    unk_0C[13] = fn_800CBFC8(&block, block.mTevOrderInfoOffset);
-    unk_0C[14] = JSUConvertOffsetToPtr<GXColorS10>(&block, block.mTevColorsOffset);
-    unk_0C[15] = JSUConvertOffsetToPtr<GXColor>(&block, block.mTevKColorsOffset);
-    unk_0C[16] = JSUConvertOffsetToPtr<u8>(&block, block.mNumTevStagesOffset);
-    unk_0C[17] = fn_800CBFB0(&block, block.mTevStageInfoOffset);
-    unk_0C[18] = fn_800CBF98(&block, block.mTevSwapModeInfoOffset);
-    unk_0C[19] = fn_800CBF80(&block, block.mTevSwapModeTableInfoOffset);
-    unk_0C[20] = fn_800CBF68(&block, block.mFogInfoOffset);
-    unk_0C[21] = fn_800CBF50(&block, block.mAlphaCompInfoOffset);
-    unk_0C[22] = fn_800CBF38(&block, block.mBlendInfoOffset);
-    unk_0C[23] = fn_800CBF20(&block, block.mZModeInfoOffset);
-    unk_0C[24] = JSUConvertOffsetToPtr<u8>(&block, block.mZCompareInfoOffset);
-    unk_0C[25] = JSUConvertOffsetToPtr<u8>(&block, block.mDitherInfoOffset);
-    unk_0C[26] = fn_800CBF08(&block, block.mNBTScaleInfoOffset);
+    unk_0C[TABLE_CULL_MODE_INFO] = JSUConvertOffsetToPtr<GXCullMode>(&block, block.mCullModeInfoOffset);
+    unk_0C[TABLE_MATERIAL_COLORS] = JSUConvertOffsetToPtr<GXColor>(&block, block.mMatColorsOffset);
+    unk_0C[TABLE_NUM_COLOR_CHANS] = JSUConvertOffsetToPtr<u8>(&block, block.mNumColorChansOffset);
+    unk_0C[TABLE_COLOR_CHAN_INFO] = fn_800CC040(&block, block.mColorChanInfoOffset); // JSUConvertOffsetToPtr<J3DColorChanInfo>
+    unk_0C[TABLE_AMBIENT_COLORS] = JSUConvertOffsetToPtr<GXColor>(&block, block.mAmbientColorOffset);
+    unk_0C[TABLE_LIGHT_INFO] = fn_800CC028(&block, block.mLightInfoOffset); // JSUConvertOffsetToPtr<J3DLightInfo>
+    unk_0C[TABLE_TEX_GEN_NUMS] = JSUConvertOffsetToPtr<u8>(&block, block.mNumTexCoordsOffset);
+    unk_0C[TABLE_TEX_COORD_INFO] = fn_800CC010(&block, block.mTexCoordInfoOffset); // JSUConvertOffsetToPtr<J3DTexCoordInfo>
+    unk_0C[TABLE_TEX_COORD2_INFO] = fn_800CBFF8(&block, block.mTexCoord2InfoOffset); // JSUConvertOffsetToPtr<J3DTexCoord2Info>
+    unk_0C[TABLE_TEX_MTX_INFO] = fn_800CBFE0(&block, block.mTexMtxInfoOffset); // JSUConvertOffsetToPtr<J3DTexMtxInfo>
+    unk_0C[TABLE_TEX_MTX_INFO2] = fn_800CBFE0(&block, block.mTexMtxInfo2Offset); // JSUConvertOffsetToPtr<J3DTexMtxInfo>
+    unk_0C[TABLE_TEXTURE_REMAP] = JSUConvertOffsetToPtr<u16>(&block, block.mTextureRemapTableOffset);
+    unk_0C[TABLE_TEV_ORDER_INFO] = fn_800CBFC8(&block, block.mTevOrderInfoOffset); // JSUConvertOffsetToPtr<J3DTevOrderInfo>
+    unk_0C[TABLE_TEV_COLORS] = JSUConvertOffsetToPtr<GXColorS10>(&block, block.mTevColorsOffset);
+    unk_0C[TABLE_TEV_KCOLORS] = JSUConvertOffsetToPtr<GXColor>(&block, block.mTevKColorsOffset);
+    unk_0C[TABLE_TEV_STAGE_NUMS] = JSUConvertOffsetToPtr<u8>(&block, block.mNumTevStagesOffset);
+    unk_0C[TABLE_TEV_STAGE_INFO] = fn_800CBFB0(&block, block.mTevStageInfoOffset); // JSUConvertOffsetToPtr<J3DTevStageInfo>
+    unk_0C[TABLE_TEV_SWAP_MODE_INFO] = fn_800CBF98(&block, block.mTevSwapModeInfoOffset); // JSUConvertOffsetToPtr<J3DTevSwapModeInfo>
+    unk_0C[TABLE_TEV_SWAP_MODE_TABLE_INFO] = fn_800CBF80(&block, block.mTevSwapModeTableInfoOffset); // JSUConvertOffsetToPtr<J3DTevSwapModeTableInfo>
+    unk_0C[TABLE_FOG_INFO] = fn_800CBF68(&block, block.mFogInfoOffset); // JSUConvertOffsetToPtr<J3DFogInfo>
+    unk_0C[TABLE_ALPHA_COMP_INFO] = fn_800CBF50(&block, block.mAlphaCompInfoOffset); // JSUConvertOffsetToPtr<J3DAlphaCompInfo>
+    unk_0C[TABLE_BLEND_INFO] = fn_800CBF38(&block, block.mBlendInfoOffset); // JSUConvertOffsetToPtr<J3DBlendInfo>
+    unk_0C[TABLE_ZMODE_INFO] = fn_800CBF20(&block, block.mZModeInfoOffset); // JSUConvertOffsetToPtr<J3DZModeInfo>
+    unk_0C[TABLE_ZCOMPARE_INFO] = JSUConvertOffsetToPtr<u8>(&block, block.mZCompareInfoOffset);
+    unk_0C[TABLE_DITHER_INFO] = JSUConvertOffsetToPtr<u8>(&block, block.mDitherInfoOffset);
+    unk_0C[TABLE_NBT_SCALE_INFO] = fn_800CBF08(&block, block.mNBTScaleInfoOffset); // JSUConvertOffsetToPtr<J3DNBTScaleInfo>
     mDisplayLists = NULL;
     mPatchInfo = NULL;
     mCurrMtxInfo = NULL;
@@ -668,7 +751,7 @@ J3DMaterial* J3DMaterialFactory::create(J3DMaterial* material, MaterialType type
         material = fn_800C92E8(this, material, idx, flags);
         break;
     case LOCKED:
-        material = fn_800CA7F0(this, material, idx, flags);
+        material = J3DMaterialFactory_createLockedMaterial(this, material, idx, flags);
         break;
     case PATCHED:
         material = fn_800C9D20(this, material, idx, flags);
@@ -729,7 +812,7 @@ extern "C" J3DMaterial* fn_800C92E8(const J3DMaterialFactory* self, J3DMaterial*
     u32 indOrderCopy, indOrder, indScale, indStageCopy, indStage;
     u16 chanCopy[2], zCopy[2], z[2], chan[2];
     u8 kselCopy[4], ksel[4];
-    if (self->mDisplayLists != 0) return fn_800CA7F0(self,material,idx,flags);
+    if (self->mDisplayLists != 0) return J3DMaterialFactory_createLockedMaterial(self,material,idx,flags);
     u32 stages=self->countStages(idx);
     nTev=(flags>>16)&0x1f;
     if (stages>nTev) nTev=stages;
@@ -919,6 +1002,37 @@ struct J3DGXColorS10 {
 struct J3DGXColor {
     J3DGXColor();
     u8 r, g, b, a;
+};
+
+class J3DColorBlockNull : public J3DColorBlock {
+public:
+    J3DColorBlockNull() {}
+
+    virtual void v2();
+};
+
+class J3DTexGenBlockNull : public J3DTexGenBlock {
+public:
+    J3DTexGenBlockNull() {}
+
+    virtual void v2();
+};
+
+class J3DTevBlockNull : public J3DTevBlock {
+public:
+    J3DTevBlockNull() { initialize(); }
+
+    virtual void v2();
+    void initialize();
+
+    u32 mTevStageOffset; // _04
+};
+
+class J3DPEBlockNull : public J3DPEBlock {
+public:
+    J3DPEBlockNull() {}
+
+    virtual void v2();
 };
 
 class J3DTexGenBlockPatched : public J3DTexGenBlock {
@@ -1130,92 +1244,51 @@ void J3DMaterialFactory::modifyPatchedCurrentMtx(J3DMaterial* material, int idx)
         coord[4].getTexGenMtx(), coord[5].getTexGenMtx(), coord[6].getTexGenMtx(), coord[7].getTexGenMtx());
 }
 
-#pragma opt_propagation off
-extern "C" J3DMaterial* fn_800CA7F0(const J3DMaterialFactory* self, J3DMaterial* material, int index, u32 flags)
+#pragma opt_propagation on
+#pragma opt_lifetimes on
+extern "C" J3DMaterial* J3DMaterialFactory_createLockedMaterial(const J3DMaterialFactory* factory, J3DMaterial* material, int materialIndex, u32 flags)
 {
-    u8* data;
-    int idx = index;
+    // Bind the locked material to its patch offsets and prebuilt display list.
+    struct Patch {
+        static const J3DMaterialPatchInfo* get(const J3DMaterialFactory* factory, int index) {
+            const J3DMaterialPatchInfo* patch;
+            index *= (int)sizeof(J3DMaterialPatchInfo);
+            patch = (const J3DMaterialPatchInfo*)factory->mPatchInfo;
+            patch = (const J3DMaterialPatchInfo*)((u32)patch + index);
+            return patch;
+        }
+    };
     if (material == NULL) {
-        material = (J3DMaterial*)operator new(0x4c);
-        if (material != NULL) {
-            *(void**)material = __vt__11J3DMaterial;
-            *(volatile u32*)((u8*)material + 0x40) = 0x3CF3CF00;
-            *(volatile u32*)((u8*)material + 0x44) = 0x00F3CF3C;
-            material->initialize();
-            *(void**)material = __vt__17J3DLockedMaterial;
-            ((J3DLockedMaterial*)material)->initialize();
-        }
-        void** blk = (void**)operator new(4);
-        if (blk != NULL) {
-            *blk = __vt__13J3DColorBlock;
-            *blk = lbl_8049ABFC;
-        }
-            *(void***)((u8*)material + 0x24) = blk;
-        void** tex = (void**)operator new(4);
-        if (tex != NULL) {
-            *tex = __vt__14J3DTexGenBlock;
-            *tex = lbl_8049AB90;
-        }
-            *(void***)((u8*)material + 0x28) = tex;
-        void** tev = (void**)operator new(8);
-        if (tev != NULL) {
-            *tev = __vt__11J3DTevBlock;
-            *tev = lbl_8049AAB4;
-            fn_800D36E0(tev);
-        }
-            *(void***)((u8*)material + 0x2c) = tev;
-        void** ind = (void**)operator new(4);
-        if (ind != NULL) {
-            *ind = __vt__11J3DIndBlock;
-            *ind = __vt__15J3DIndBlockNull;
-        }
-            *(void***)((u8*)material + 0x30) = ind;
-        void** pe = (void**)operator new(4);
-        if (pe != NULL) {
-            *pe = __vt__10J3DPEBlock;
-            *pe = lbl_8049AA38;
-        }
-            *(void***)((u8*)material + 0x34) = pe;
-        const u8* __restrict modes = self->mPEModes;
-        *(u16*)((u8*)material + 0x14) = idx;
-        *(u32*)((u8*)material + 0x10) = modes[idx];
+        material = new J3DLockedMaterial;
+        *(void**)((u8*)material + 0x24) = new J3DColorBlockNull;
+        *(void**)((u8*)material + 0x28) = new J3DTexGenBlockNull;
+        *(void**)((u8*)material + 0x2c) = new J3DTevBlockNull;
+        *(void**)((u8*)material + 0x30) = new J3DIndBlockNull;
+        *(void**)((u8*)material + 0x34) = new J3DPEBlockNull;
+        *(u16*)((u8*)material + 0x14) = materialIndex;
+        *(u32*)((u8*)material + 0x10) = factory->mPEModes[materialIndex];
     }
-    data = (u8*)self->mCurrMtxInfo + idx * 8;
-    *(u32*)((u8*)material + 0x40) = ((u32*)data)[0];
-    *(u32*)((u8*)material + 0x44) = ((u32*)data)[1];
-    { const J3DMaterialPatchInfo* __restrict patch = (J3DMaterialPatchInfo*)self->mPatchInfo + idx;
-    (*(J3DColorBlock**)((u8*)material + 0x24))->v31(patch->color);
-    }
-    { const J3DMaterialPatchInfo* __restrict patch = (J3DMaterialPatchInfo*)self->mPatchInfo + idx;
-    (*(J3DColorBlock**)((u8*)material + 0x24))->v32(patch->colorSize);
-    }
-    { const J3DMaterialPatchInfo* __restrict patch = (J3DMaterialPatchInfo*)self->mPatchInfo + idx;
-    (*(J3DTexGenBlock**)((u8*)material + 0x28))->v25(patch->texGen);
-    }
-    { const J3DMaterialPatchInfo* __restrict patch = (J3DMaterialPatchInfo*)self->mPatchInfo + idx;
-    (*(J3DTevBlock**)((u8*)material + 0x2c))->v52(patch->tev);
-    }
-    { const J3DMaterialPatchInfo* __restrict patch = (J3DMaterialPatchInfo*)self->mPatchInfo + idx;
-    (*(J3DTevBlock**)((u8*)material + 0x2c))->v53(patch->tevSize);
-    }
-    { const J3DMaterialPatchInfo* __restrict patch = (J3DMaterialPatchInfo*)self->mPatchInfo + idx;
-    (*(J3DPEBlock**)((u8*)material + 0x34))->v29(patch->pe);
-    }
+    *(J3DCurrentMtxInfo*)&material->mCurrentMtx = ((J3DCurrentMtxInfo*)factory->mCurrMtxInfo)[materialIndex];
+    (*(J3DColorBlock**)((u8*)material + 0x24))->v31(((J3DMaterialPatchInfo*)factory->mPatchInfo)[materialIndex].color);
+    (*(J3DColorBlock**)((u8*)material + 0x24))->v32(Patch::get(factory, materialIndex)->colorSize);
+    (*(J3DTexGenBlock**)((u8*)material + 0x28))->v25(Patch::get(factory, materialIndex)->texGen);
+    (*(J3DTevBlock**)((u8*)material + 0x2c))->v52(Patch::get(factory, materialIndex)->tev);
+    (*(J3DTevBlock**)((u8*)material + 0x2c))->v53(Patch::get(factory, materialIndex)->tevSize);
+    (*(J3DPEBlock**)((u8*)material + 0x34))->v29(Patch::get(factory, materialIndex)->pe);
     if (*(void**)((u8*)material + 0x48) == NULL) {
-        void** dl = (void**)operator new(0x10);
-        if (dl != NULL) {
-            dl[0] = NULL;
-            dl[1] = NULL;
-            dl[2] = NULL;
-            dl[3] = NULL;
+        void** displayList = (void**)operator new(0x10);
+        if (displayList != NULL) {
+            displayList[0] = NULL;
+            displayList[1] = NULL;
+            displayList[2] = NULL;
+            displayList[3] = NULL;
         }
-        *(void***)((u8*)material + 0x48) = dl;
-        u32* piVar3 = (u32*)((u8*)self->mDisplayLists + idx * 8);
-        (*(J3DDisplayListObj**)((u8*)material + 0x48))->setSingleDisplayList((void*)(piVar3[0] + (u32)piVar3), piVar3[1]);
+        *(void***)((u8*)material + 0x48) = displayList;
+        u32* entry = (u32*)factory->mDisplayLists + materialIndex * 2;
+        (*(J3DDisplayListObj**)((u8*)material + 0x48))->setSingleDisplayList((void*)(entry[0] + (u32)entry), entry[1]);
     }
     return material;
 }
-#pragma opt_propagation reset
 extern "C" void fn_800CAAA8(void) {
 }
 
@@ -1289,49 +1362,61 @@ static inline u32 getMaterialTexGenNum(const J3DMaterialFactory* self, int idx)
     return 0;
 }
 
-extern "C" u32 fn_800CAB34(const J3DMaterialFactory* self, J3DMaterial* material, int idx, u32 flags) {
+// Returns the bytes needed to build material idx: the J3DMaterial itself (unless one is passed in), its
+// color, tex gen, TEV, indirect and pixel blocks sized by the load flags, and a J3DTexMtx for each of
+// the 8 texture matrix slots in use. With display lists the material is a locked one, sized elsewhere.
+extern "C" u32 calcSizeNormalMaterial__18J3DMaterialFactoryCFP11J3DMaterialiUl(const J3DMaterialFactory* self, J3DMaterial* material, int idx, u32 flags) {
+    enum {
+        MATERIAL_SIZE = 0x4c,
+        TEX_MTX_SIZE = 0x94,
+        INIT_DATA_SIZE = 0x14c,
+        INIT_TEX_MTX_INDEX = 0x48, // u16 per slot in the init data
+        NO_INDEX = 0xffff,
+        FLAG_INDIRECT = 0x01000000
+    };
     u32 size = 0;
     if (self->mDisplayLists != NULL) {
-        return fn_800CAEC8((void*)self, material, idx, flags);
+        return calcSizeLockedMaterial__18J3DMaterialFactoryCFP11J3DMaterialiUl((void*)self, material, idx, flags);
     }
     u32 tevStageNum = getMaterialTevStageNum(countMaterialStages(self, idx), flags);
     u32 texGenNum = getMaterialTexGenNum(self, idx);
     u32 texGenFlags = getMaterialTexGenFlag(texGenNum, flags);
     u32 colorFlags = getMaterialColorFlag(flags);
     u32 peFlags = getMaterialPEFlag(flags);
-    u32 indFlag = (flags & 0x01000000) ? 1 : 0;
+    u32 indFlag = (flags & FLAG_INDIRECT) ? 1 : 0;
     if (material == NULL) {
-        size = 0x4c;
+        size = MATERIAL_SIZE;
     }
     size += calcSizeColorBlock__11J3DMaterialFUl(colorFlags);
     size += calcSizeTexGenBlock__11J3DMaterialFUl(texGenFlags);
     size += calcSizeTevBlock__11J3DMaterialFi((u16)tevStageNum);
     size += calcSizeIndBlock__11J3DMaterialFi(indFlag);
-    size += calcSizePEBlock__11J3DMaterialFUlUl(peFlags, ((u8*)self->mInitData)[self->mMatRemapTable[idx] * 0x14c]);
-    u8* cur = (u8*)self->mInitData + self->mMatRemapTable[idx] * 0x14c;
-    if (*(u16*)(cur + 0x48) != 0xffff) {
-        size += 0x94;
+    // the init data's first byte is the pixel engine mode
+    size += calcSizePEBlock__11J3DMaterialFUlUl(peFlags, ((u8*)self->mInitData)[self->mMatRemapTable[idx] * INIT_DATA_SIZE]);
+    u8* initData = (u8*)self->mInitData + self->mMatRemapTable[idx] * INIT_DATA_SIZE;
+    if (*(u16*)(initData + INIT_TEX_MTX_INDEX) != NO_INDEX) {
+        size += TEX_MTX_SIZE;
     }
-    if (*(u16*)(cur + 0x4a) != 0xffff) {
-        size += 0x94;
+    if (*(u16*)(initData + INIT_TEX_MTX_INDEX + 2) != NO_INDEX) {
+        size += TEX_MTX_SIZE;
     }
-    if (*(u16*)(cur + 0x4c) != 0xffff) {
-        size += 0x94;
+    if (*(u16*)(initData + INIT_TEX_MTX_INDEX + 4) != NO_INDEX) {
+        size += TEX_MTX_SIZE;
     }
-    if (*(u16*)(cur + 0x4e) != 0xffff) {
-        size += 0x94;
+    if (*(u16*)(initData + INIT_TEX_MTX_INDEX + 6) != NO_INDEX) {
+        size += TEX_MTX_SIZE;
     }
-    if (*(u16*)(cur + 0x50) != 0xffff) {
-        size += 0x94;
+    if (*(u16*)(initData + INIT_TEX_MTX_INDEX + 8) != NO_INDEX) {
+        size += TEX_MTX_SIZE;
     }
-    if (*(u16*)(cur + 0x52) != 0xffff) {
-        size += 0x94;
+    if (*(u16*)(initData + INIT_TEX_MTX_INDEX + 10) != NO_INDEX) {
+        size += TEX_MTX_SIZE;
     }
-    if (*(u16*)(cur + 0x54) != 0xffff) {
-        size += 0x94;
+    if (*(u16*)(initData + INIT_TEX_MTX_INDEX + 12) != NO_INDEX) {
+        size += TEX_MTX_SIZE;
     }
-    if (*(u16*)(cur + 0x56) != 0xffff) {
-        size += 0x94;
+    if (*(u16*)(initData + INIT_TEX_MTX_INDEX + 14) != NO_INDEX) {
+        size += TEX_MTX_SIZE;
     }
     return size;
 }
@@ -1340,7 +1425,7 @@ extern "C" u32 calcSizeColorBlock__11J3DMaterialFUl(u32);
 extern "C" u32 calcSizeIndBlock__11J3DMaterialFi(int);
 extern "C" u32 calcSizePEBlock__11J3DMaterialFUlUl(u32, u32);
 #pragma opt_propagation off
-extern "C" u32 fn_800CAD8C(u8* p, void* mat, int idx, u32 flags) {
+extern "C" u32 calcSizePatchedMaterial__18J3DMaterialFactoryCFP11J3DMaterialiUl(u8* p, void* mat, int idx, u32 flags) {
     u32 baseSize = 0;
     if (mat == NULL) {
         baseSize = 0x4c;
@@ -1379,7 +1464,7 @@ extern "C" u32 fn_800CAD8C(u8* p, void* mat, int idx, u32 flags) {
     return size;
 }
 #pragma opt_propagation reset
-extern "C" s32 fn_800CAEC8(void* self, void* mat, s32 idx, u32 flags) {
+extern "C" s32 calcSizeLockedMaterial__18J3DMaterialFactoryCFP11J3DMaterialiUl(void* self, void* mat, s32 idx, u32 flags) {
     s32 result = 0;
     if (mat == 0) {
         result = 100;
@@ -1495,7 +1580,7 @@ struct FsaTevColorS10 {
 extern u32 lbl_80543F08;
 extern u32 lbl_80543F0C;
 extern u32 lbl_8053BC78;
-extern "C" void* fn_800CB4C0(void* out, u8* e);
+extern "C" void* __ct__11J3DTevStageFRC15J3DTevStageInfo(void* out, u8* e);
 extern "C" void __ct__11J3DTevStageFv(void* self);
 extern "C" TevColorWords fn_800CB360(const J3DMaterialFactory* self, int idx, int no) {
     u32 defaultColor[2];
@@ -1544,7 +1629,7 @@ extern J3DTevSwapModeInfo j3dDefaultTevSwapMode;
 extern const J3DTevSwapModeTableInfo j3dDefaultTevSwapModeTable;
 extern u32 j3dDefaultIndTexOrderNull;
 extern "C" void setTevStageInfo__11J3DTevStageFRC15J3DTevStageInfo(void* self, const void* info);
-extern "C" void* fn_800CB4C0(void* out, u8* e) {
+extern "C" void* __ct__11J3DTevStageFRC15J3DTevStageInfo(void* out, u8* e) {
     u8* p = (u8*)out;
     setTevStageInfo__11J3DTevStageFRC15J3DTevStageInfo(out, e);
     p[7] = (p[7] & ~0x0C) | (j3dDefaultTevSwapMode.mTexSel << 2);
@@ -1724,7 +1809,7 @@ extern "C" u32 fn_800CBC48(void) {
 
 extern "C" void** fn_800CBC54(void** param_1, short param_2) {
     if (param_1 != NULL) {
-        *param_1 = lbl_8049AA38;
+        *param_1 = __vt__14J3DPEBlockNull;
         if (param_1 != NULL) {
             *param_1 = __vt__10J3DPEBlock;
         }
@@ -1750,11 +1835,11 @@ extern "C" u32 fn_800CBCDC(void) {
     return 0x54564E4C;
 }
 
-extern "C" char lbl_8049AAB4[];
+extern "C" char __vt__15J3DTevBlockNull[];
 extern "C" char __vt__11J3DTevBlock[];
 extern "C" void** fn_800CBCE8(void** param_1, short param_2) {
     if (param_1 != NULL) {
-        *param_1 = lbl_8049AAB4;
+        *param_1 = __vt__15J3DTevBlockNull;
         if (param_1 != NULL) {
             *param_1 = __vt__11J3DTevBlock;
         }
@@ -1880,14 +1965,14 @@ extern "C" u32 fn_800CBDF0(void) {
     return 0x54474E4C;
 }
 
-extern "C" char lbl_8049ABFC[];
+extern "C" char __vt__17J3DColorBlockNull[];
 extern "C" char __vt__13J3DColorBlock[];
 extern "C" void __dl__FPv(void*);
-extern "C" char lbl_8049AB90[];
+extern "C" char __vt__18J3DTexGenBlockNull[];
 extern "C" char __vt__14J3DTexGenBlock[];
 extern "C" void** fn_800CBDFC(void** param_1, short param_2) {
     if (param_1 != NULL) {
-        *param_1 = lbl_8049AB90;
+        *param_1 = __vt__18J3DTexGenBlockNull;
         if (param_1 != NULL) {
             *param_1 = __vt__14J3DTexGenBlock;
         }
@@ -1904,7 +1989,7 @@ extern "C" u32 fn_800CBE58(void) {
 
 extern "C" void** fn_800CBE64(void** param_1, short param_2) {
     if (param_1 != NULL) {
-        *param_1 = lbl_8049ABFC;
+        *param_1 = __vt__17J3DColorBlockNull;
         if (param_1 != NULL) {
             *param_1 = __vt__13J3DColorBlock;
         }

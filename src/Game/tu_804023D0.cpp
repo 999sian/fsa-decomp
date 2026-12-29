@@ -38,7 +38,7 @@ struct ResourceState {
 };
 
 extern ResourceState lbl_80529DEC;
-extern u8* lbl_8053AAF8;
+extern u8* gGameContext;
 extern const u32 lbl_8048C160[];
 extern const u32 lbl_8048C170[];
 extern const f32 lbl_80543868;
@@ -72,7 +72,7 @@ extern "C" s32 fn_8040245C(PaneState* state, s16 duration, u8 startAlpha, u8 end
     return 0;
 }
 
-extern "C" s32 fn_80402628(PaneState* state, s16 duration, u8 startAlpha, u8 endAlpha) {
+extern "C" s32 PaneState_FadeAlpha(PaneState* state, s16 duration, u8 startAlpha, u8 endAlpha) {
     if (state->alphaFrame < duration - 1) {
         ++state->alphaFrame;
         state->pane->setAlpha(((f32)state->alphaFrame / (f32)duration) *
@@ -232,7 +232,7 @@ extern "C" u32 fn_80403070(s32 index) {
     return lbl_8048C160[index];
 }
 
-extern "C" void* fn_80403084(u32 type, const char* name) {
+extern "C" void* UI_GetArchive4CResource(u32 type, const char* name) {
     return lbl_80529DEC.archive4C->getResource(type, name);
 }
 
@@ -268,7 +268,7 @@ extern "C" s32 fn_80403284(const char* name) {
     return lbl_80529DEC.archive10->getResSize(lbl_80529DEC.archive10->getResource(0x3F3F3F3F, name));
 }
 
-extern "C" void* fn_804032E8(u32 type, const char* name) {
+extern "C" void* Archive10_GetResource(u32 type, const char* name) {
     return lbl_80529DEC.archive10->getResource(type, name);
 }
 
@@ -277,7 +277,7 @@ extern "C" void* fn_80403328(const char* name) {
 }
 
 extern "C" s32 fn_8040336C(s32 index) {
-    if (lbl_8053AAF8[0x7F] != 0) {
+    if (gGameContext[0x7F] != 0) {
         if (lbl_80529DEC.stage == 0 && lbl_80529DEC.room == 0) {
             return 0;
         }
@@ -287,7 +287,7 @@ extern "C" s32 fn_8040336C(s32 index) {
 }
 
 extern "C" s32 fn_804033D4(s32 index) {
-    if (lbl_8053AAF8[0x7F] != 0) {
+    if (gGameContext[0x7F] != 0) {
         return lbl_80529DEC.settings78[index];
     }
     return lbl_80529DEC.settingsA8[index];

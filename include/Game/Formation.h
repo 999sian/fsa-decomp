@@ -27,8 +27,38 @@ enum FormationOffset {
     FORMATION_TALK_PLAYER = 0x3a4,
     FORMATION_TALKING = 0x3a8,      // u8
     FORMATION_TALK_COOLDOWN = 0x3ac,
+
+    FORMATION_VELOCITY = 0x3c,
+    FORMATION_STATE = 0x230,        // index of the per-frame handler
+    FORMATION_LAYOUT = 0x234,       // FormationLayout
+    FORMATION_CAMERA_POSITION = 0x244,
+    FORMATION_CAMERA_VELOCITY = 0x250,
+    FORMATION_VIEW_HALF_HEIGHT = 0x25c,
+    FORMATION_VIEW_HALF_HEIGHT_SPEED = 0x260,
+    FORMATION_LEADER_POSITION = 0x324,
+    FORMATION_WALK_FRAME_TIMER = 0x360,
+    FORMATION_WALK_FRAME = 0x364,
+    FORMATION_LEADER_SPRITE = 0x368,
+    FORMATION_LEADER_FRAME_TIMER = 0x36c,
+    FORMATION_LEADER_FRAME = 0x370,
+    FORMATION_PLAYER_FRAME_TIMERS = 0x374,
+    FORMATION_PLAYER_FRAMES = 0x384,
+    FORMATION_LESSON_STEP = 0x394,  // how many formations the players have copied
+    FORMATION_LEADER_VISIBLE = 0x399, // u8
+    FORMATION_JIJI_ACTORS = 0x3b0,  // the 'JIJI' actors that stand in for the members
+};
+
+enum {
+    FORMATION_STATE_IDLE = 11,      // only changes layout and talks
+    FORMATION_DIRECTION_LEFT = 1,
 };
 
 enum { FORMATION_MEMBER_COUNT = 4 };
+
+// Values of FORMATION_TIMER, which counts down from the moment a new layout is chosen.
+enum {
+    FORMATION_TIMER_START = 0x80,
+    FORMATION_TIMER_ARRIVED = 0x76 // 10 frames later the members are in place
+};
 
 #endif

@@ -15,7 +15,7 @@ struct Lsti : Actor {
     /* 0x248 */ s32 mBlinkTimer;     // frames left of blinking after it appears
     /* 0x24C */ s32 mAlpha;
     /* 0x250 */ s32 mFadingOut;      // direction of the blink: 1 down, 0 up
-    /* 0x254 */ s32 mLifetime;       // counts down when lbl_8053AAF8's byte 0x7F is 0
+    /* 0x254 */ s32 mLifetime;       // counts down when gGameContext's byte 0x7F is 0
     /* 0x258 */ s32 mIgnoreWallTimer;
     /* 0x25C */ s32 mPickupPlayer;
     /* 0x260 */ s32 mPickupLeader;   // the player mPickupPlayer is linked to, or themselves

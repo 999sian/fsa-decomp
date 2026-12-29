@@ -7,7 +7,7 @@
 
 struct JMathSinCos { f32 sin; f32 cos; };
 extern "C" JMathSinCos sincosTable___5JMath[];
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern s32 lbl_8053AB88;
 
 // Copy the actor position (+0xc) into dst.
@@ -164,7 +164,7 @@ extern "C" void fn_8018FBB8(void* dgt2) {
     *(s32*)(actorBytes + 0x3c4) = 0;
     *(s32*)(actorBytes + 0x3c8) = 0;
 
-    u32* randomSeed = (u32*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
+    u32* randomSeed = (u32*)((u8*)gGameContext + GAME_RNG_SEED);
     *randomSeed = *randomSeed * 0x19660du + 0x3c6ef35fu;
     u32 randomFloatBits = (*randomSeed >> 9) | 0x3f800000u;
     *(s32*)(actorBytes + 0x98) = (s32)(15.0f * (*(f32*)&randomFloatBits - 1.0f));
@@ -248,9 +248,9 @@ extern "C" void fn_8018EB94(void* this_) {
 
 extern "C" s32 fn_801F3D94(void* a, s32 b);
 extern "C" u8 fn_801F305C(void* a);
-extern "C" u8 fn_801F2618(void* a, s32 b, s32 c);
+extern "C" u8 Actor_ResolveTerrainCollision(void* a, s32 b, s32 c);
 extern "C" void ApproachClamped(void* v, f32 a, f32 b, f32 c);
-extern "C" void fn_801F2B7C(void* a, s32 hit, s32 b, s32 c);
+extern "C" void Actor_HitOverlappingPlayers(void* a, s32 hit, s32 b, s32 c);
 extern "C" void Actor_PlaySound(void* a, s32 flags, s32 b);
 extern "C" s32 SpawnParticleEffect(s32 room, void* v, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
 extern "C" void UpdateEmitterPosition(void* h, void* pos, s32 a, s32 b, s32 c);
@@ -296,7 +296,7 @@ extern "C" void fn_8018F2DC(void* this_) {
         for (i = 0, q = p; i < 3; i++, q += 0xc) {
             *(JGeometry::TVec3<f32>*)(p + 0xc) = *(JGeometry::TVec3<f32>*)(q + 0x288);
             if (fn_801F3D94(p, 1) != 0 || fn_801F305C(p)) {
-                fn_801F2618(p, 0, 0);
+                Actor_ResolveTerrainCollision(p, 0, 0);
                 found = 1;
                 break;
             }
@@ -310,8 +310,8 @@ extern "C" void fn_8018F2DC(void* this_) {
 
             ((JGeometry::TVec3<f32>*)(p + 0xc))->add(*(JGeometry::TVec3<f32>*)(p + 0x3c));
 
-            fn_801F2B7C(p, *(s32*)(p + 0x114), -1, 1);
-            if (fn_801F2618(p, 0, 0) && *(s32*)(p + 0x238) == 0) {
+            Actor_HitOverlappingPlayers(p, *(s32*)(p + 0x114), -1, 1);
+            if (Actor_ResolveTerrainCollision(p, 0, 0) && *(s32*)(p + 0x238) == 0) {
                 *(s32*)(p + 0x98) = *(s32*)(p + 0x98) + 8;
                 *(s32*)(p + 0x98) = *(s32*)(p + 0x98) & 0xf;
                 if (*(s32*)(p + 0x264) == *(s32*)(p + 0x98)) {
@@ -324,7 +324,7 @@ extern "C" void fn_8018F2DC(void* this_) {
                 *(s32*)(p + 0x238) = 8;
                 *(s32*)(p + 0x23c) = 8;
 
-                u32* seed = (u32*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
+                u32* seed = (u32*)((u8*)gGameContext + GAME_RNG_SEED);
                 *seed = *seed * 0x19660du + 0x3c6ef35fu;
                 u32 bits = (*seed >> 9) | 0x3f800000u;
                 if (*(f32*)&bits - lbl_8053E1E0 < lbl_8053E1DC) {
@@ -379,7 +379,7 @@ extern "C" void fn_8018F2DC(void* this_) {
 
         if (*(s32*)(p + 0x23c) == 0 && found == 0) {
             u16 v = 0;
-            u32* seed = (u32*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
+            u32* seed = (u32*)((u8*)gGameContext + GAME_RNG_SEED);
             *seed = *seed * 0x19660du + 0x3c6ef35fu;
             u32 bits = (*seed >> 9) | 0x3f800000u;
             *(s32*)(p + 0x23c) = (s32)(lbl_8053E1E8 * (*(f32*)&bits - lbl_8053E1E0)) + 0x1e;

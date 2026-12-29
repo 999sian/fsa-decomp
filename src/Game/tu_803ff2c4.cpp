@@ -78,15 +78,15 @@ extern "C" bool Sound_IsWaveArcLoaded(void*,int);
 extern "C" void* fn_80401BA4(void*,int,int,u32);
 extern "C" const ResTIMG* fn_80403244(u32,const char*);
 extern "C" u32 SIProbe(s32);
-extern "C" u32 fn_8030AAF4(int);
-extern "C" u32 fn_80309D24(void*,u32,u32);
-extern "C" u32 fn_80309D6C(void*,u32,u32);
+extern "C" u32 PlayerIndexToPadChannel(int);
+extern "C" u32 Pad_GetHeldButtons(void*,u32,u32);
+extern "C" u32 Pad_GetTriggeredButtons(void*,u32,u32);
 extern "C" void fn_803B9B3C(void*);
 extern "C" int fn_803B9A24(void*);
 extern "C" void OSReport(const char*,...);
 extern u8 lbl_80479AC0[];
-extern u8 lbl_8051C1A0[];
-extern void* lbl_8053AD30;
+extern u8 gSaveCardManager[];
+extern void* gPadState;
 extern "C" u32 OSGetResetCode();
 extern "C" u32 VIGetDTVStatus();
 extern "C" void OSSetProgressiveMode(u32);
@@ -316,7 +316,7 @@ extern "C" void fn_803FFAA8(void* this_) {
   if(SIProbe(0)==0x40000) {*(s16*)(p+0x74)=0;cfg[0x238]=1;}
   else if(*(s16*)(p+0x74)>0) {
    --*(s16*)(p+0x74);
-   if(*(s16*)(p+0x74)<=0&&(OSGetProgressiveMode()==1||fn_80309D24(lbl_8053AD30,fn_8030AAF4(0),0x200)!=0)) {cfg[0x238]=2;*(s16*)(p+0x72)=0;}
+   if(*(s16*)(p+0x74)<=0&&(OSGetProgressiveMode()==1||Pad_GetHeldButtons(gPadState,PlayerIndexToPadChannel(0),0x200)!=0)) {cfg[0x238]=2;*(s16*)(p+0x72)=0;}
   } else {cfg[0x238]=255;lbl_80529DEC[0x226]=1;OSSetProgressiveMode(0);*(s16*)(p+0x72)=0;}
  }
  switch(*(s16*)(p+0x6c)) {
@@ -353,8 +353,8 @@ extern "C" void fn_803FFAA8(void* this_) {
   {BootTask* l=*(BootTask**)(p+92);if(l) l->destroy(1);}
   p[0x79]=4;p[0x78]=1;
  }
- if(p[0x78]==1) {fn_803B9B3C(lbl_8051C1A0);p[0x78]=2;}
- else if(p[0x78]==2&&fn_803B9A24(lbl_8051C1A0)!=0) p[0x78]=3;
+ if(p[0x78]==1) {fn_803B9B3C(gSaveCardManager);p[0x78]=2;}
+ else if(p[0x78]==2&&fn_803B9A24(gSaveCardManager)!=0) p[0x78]=3;
  if(*(s16*)(p+0x6c)>=4&&p[0x78]==3) p[0x78]=4;
  switch(cfg[0x238]) {
  case 2:
@@ -362,9 +362,9 @@ extern "C" void fn_803FFAA8(void* this_) {
   if(*(f32*)(p+0x68)>=255.0f) {*(f32*)(p+0x68)=255.0f;cfg[0x238]=3;} break;
  case 3:
   ++*(s16*)(p+0x72);
-  if(fn_80309D6C(lbl_8053AD30,fn_8030AAF4(0),0x100)!=0||*(s16*)(p+0x72)>=600) cfg[0x238]=4;
-  else if(fn_80309D6C(lbl_8053AD30,fn_8030AAF4(0),2)!=0) {p[0x76]=1;*(s16*)(p+0x70)=30;}
-  else if(fn_80309D6C(lbl_8053AD30,fn_8030AAF4(0),1)!=0) {p[0x76]=0;*(s16*)(p+0x70)=30;}
+  if(Pad_GetTriggeredButtons(gPadState,PlayerIndexToPadChannel(0),0x100)!=0||*(s16*)(p+0x72)>=600) cfg[0x238]=4;
+  else if(Pad_GetTriggeredButtons(gPadState,PlayerIndexToPadChannel(0),2)!=0) {p[0x76]=1;*(s16*)(p+0x70)=30;}
+  else if(Pad_GetTriggeredButtons(gPadState,PlayerIndexToPadChannel(0),1)!=0) {p[0x76]=0;*(s16*)(p+0x70)=30;}
   ++*(s16*)(p+0x70);if(*(s16*)(p+0x70)>60) *(s16*)(p+0x70)=0;
   break;
  case 4:

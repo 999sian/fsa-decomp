@@ -63,54 +63,57 @@ static inline f32 waveRandomPitch(JMath::TRandom_fast_* random, f32 half, f32 wi
     return 1.0f + (value - half * (1.0f - epsilon));
 }
 extern "C" void writePort__8JASTrackFUlUs(void* a, u32 b, u16 c);
-extern "C" void fn_80455CA4(u8* p, void** snd, const f32* __restrict src, u32* id) {
-    if (src[0] < 0.0f) {
-        ((JAISoundParamsMove*)((u8*)*snd + 0x48))->movePan(0.0f, 0);
-        ((JAISoundParamsMove*)((u8*)*snd + 0x48))->moveVolume(0.4f, 0);
+// Pans a started sound by its source's screen position (0..1 on each axis): off screen it is
+// quiet (0.4), near an edge it fades from 0.4 up to full volume, and inside it plays at full
+// volume (0.35 in the quieter sound mode) unless it is one of the sounds that keep their own.
+extern "C" void WaveController_ApplyScreenPan(WaveController* ctrl, void** handle, const f32* __restrict screenPos, u32* soundId) {
+    if (screenPos[0] < 0.0f) {
+        ((JAISoundParamsMove*)((u8*)*handle + 0x48))->movePan(0.0f, 0);
+        ((JAISoundParamsMove*)((u8*)*handle + 0x48))->moveVolume(0.4f, 0);
         return;
     }
-    if (src[0] > 1.0f) {
-        ((JAISoundParamsMove*)((u8*)*snd + 0x48))->movePan(1.0f, 0);
-        ((JAISoundParamsMove*)((u8*)*snd + 0x48))->moveVolume(0.4f, 0);
+    if (screenPos[0] > 1.0f) {
+        ((JAISoundParamsMove*)((u8*)*handle + 0x48))->movePan(1.0f, 0);
+        ((JAISoundParamsMove*)((u8*)*handle + 0x48))->moveVolume(0.4f, 0);
         return;
     }
-    if (src[1] < 0.0f) {
-        ((JAISoundParamsMove*)((u8*)*snd + 0x48))->movePan(src[0], 0);
-        ((JAISoundParamsMove*)((u8*)*snd + 0x48))->moveVolume(0.4f, 0);
+    if (screenPos[1] < 0.0f) {
+        ((JAISoundParamsMove*)((u8*)*handle + 0x48))->movePan(screenPos[0], 0);
+        ((JAISoundParamsMove*)((u8*)*handle + 0x48))->moveVolume(0.4f, 0);
         return;
     }
-    if (src[1] > 1.0f) {
-        ((JAISoundParamsMove*)((u8*)*snd + 0x48))->movePan(src[0], 0);
-        ((JAISoundParamsMove*)((u8*)*snd + 0x48))->moveVolume(0.4f, 0);
+    if (screenPos[1] > 1.0f) {
+        ((JAISoundParamsMove*)((u8*)*handle + 0x48))->movePan(screenPos[0], 0);
+        ((JAISoundParamsMove*)((u8*)*handle + 0x48))->moveVolume(0.4f, 0);
         return;
     }
-    if (src[0] < 0.1f || src[1] < 0.1f) {
-        f32 m = (src[0] <= src[1]) ? src[0] : src[1];
-        f32 v = 0.4f + 10.0f * m;
-        if (v > 1.0f) {
-            v = 1.0f;
+    if (screenPos[0] < 0.1f || screenPos[1] < 0.1f) {
+        f32 edge = (screenPos[0] <= screenPos[1]) ? screenPos[0] : screenPos[1];
+        f32 volume = 0.4f + 10.0f * edge;
+        if (volume > 1.0f) {
+            volume = 1.0f;
         }
-        ((JAISoundParamsMove*)((u8*)*snd + 0x48))->moveVolume(v, 0);
-        ((JAISoundParamsMove*)((u8*)*snd + 0x48))->movePan(src[0], 0);
+        ((JAISoundParamsMove*)((u8*)*handle + 0x48))->moveVolume(volume, 0);
+        ((JAISoundParamsMove*)((u8*)*handle + 0x48))->movePan(screenPos[0], 0);
         return;
     }
-    if (src[0] > 0.9f || src[1] > 0.9f) {
-        f32 m = (src[0] >= src[1]) ? src[0] : src[1];
-        f32 v = 0.4f + 10.0f * (1.0f - m);
-        if (v > 1.0f) {
-            v = 1.0f;
+    if (screenPos[0] > 0.9f || screenPos[1] > 0.9f) {
+        f32 edge = (screenPos[0] >= screenPos[1]) ? screenPos[0] : screenPos[1];
+        f32 volume = 0.4f + 10.0f * (1.0f - edge);
+        if (volume > 1.0f) {
+            volume = 1.0f;
         }
-        ((JAISoundParamsMove*)((u8*)*snd + 0x48))->moveVolume(v, 0);
-        ((JAISoundParamsMove*)((u8*)*snd + 0x48))->movePan(src[0], 0);
+        ((JAISoundParamsMove*)((u8*)*handle + 0x48))->moveVolume(volume, 0);
+        ((JAISoundParamsMove*)((u8*)*handle + 0x48))->movePan(screenPos[0], 0);
         return;
     }
-    ((JAISoundParamsMove*)((u8*)*snd + 0x48))->movePan(src[0], 0);
-    if (((u8*)id)[1] != 0) {
-        if (*id != 0x30009 && *id != 0x30051 && *id != 0x3004b && *id != 0x5006d && p[0x44] != 1) {
+    ((JAISoundParamsMove*)((u8*)*handle + 0x48))->movePan(screenPos[0], 0);
+    if (((u8*)soundId)[1] != 0) {
+        if (*soundId != 0x30009 && *soundId != 0x30051 && *soundId != 0x3004b && *soundId != 0x5006d && ctrl->m44 != 1) {
             if (gSoundMgr[6] == 1) {
-                ((JAISoundParamsMove*)((u8*)*snd + 0x48))->moveVolume(0.35f, 0);
+                ((JAISoundParamsMove*)((u8*)*handle + 0x48))->moveVolume(0.35f, 0);
             } else {
-                ((JAISoundParamsMove*)((u8*)*snd + 0x48))->moveVolume(1.0f, 0);
+                ((JAISoundParamsMove*)((u8*)*handle + 0x48))->moveVolume(1.0f, 0);
             }
         }
     }
@@ -210,7 +213,7 @@ extern "C" void fn_80456120(u8* p) {
     ((VObj*)p)->v1();
 }
 
-extern "C" void fn_80456154(u8* p) {
+extern "C" void SoundSource_UpdatePositionAndTimers(u8* p) {
     f32* src = *(f32**)(p + 0x34);
     if (src != NULL) {
         *(f32*)(p + 0x38) = src[0];
@@ -552,7 +555,7 @@ extern "C" void* fn_80456334(WaveController* w, JAISoundID id, u32 x) {
                             id == 0x5003b || id == 0x30032 || cat == 6) {
                             ((JAISoundParamsMove*)((u8*)h->sound_ + 0x48))->movePan(0.5f, 0);
                         } else {
-                            ((PanFn)fn_80455CA4)((u8*)w, (void**)h, out, id);
+                            ((PanFn)WaveController_ApplyScreenPan)((u8*)w, (void**)h, out, id);
                         }
                     } else {
                         ((JAISoundParamsMove*)((u8*)h->sound_ + 0x48))->movePan(0.5f, 0);
@@ -608,7 +611,7 @@ extern "C" void* fn_80456334(WaveController* w, JAISoundID id, u32 x) {
                     id == 0x5003b || id == 0x30032 || cat == 6) {
                     ((JAISoundParamsMove*)((u8*)h->sound_ + 0x48))->movePan(0.5f, 0);
                 } else {
-                    ((PanFn)fn_80455CA4)((u8*)w, (void**)h, out, id);
+                    ((PanFn)WaveController_ApplyScreenPan)((u8*)w, (void**)h, out, id);
                 }
             } else {
                 ((JAISoundParamsMove*)((u8*)h->sound_ + 0x48))->movePan(0.5f, 0);
@@ -657,7 +660,7 @@ extern "C" void* fn_80456334(WaveController* w, JAISoundID id, u32 x) {
                         ((JAISoundParamsMove*)((u8*)h->sound_ + 0x48))->movePan(out.x, 0);
                     }
                 } else {
-                    ((PanFn)fn_80455CA4)((u8*)w, (void**)h, out, id);
+                    ((PanFn)WaveController_ApplyScreenPan)((u8*)w, (void**)h, out, id);
                 }
             } else {
                 ((JAISoundParamsMove*)((u8*)h->sound_ + 0x48))->movePan(0.5f, 0);

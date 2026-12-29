@@ -76,46 +76,47 @@ extern "C" void fn_80310F50(void* this_, s32 p2, s32 p3, s32 p4) {
     *(s32*)((u8*)this_ + 0x230) = 1;
 }
 
-extern "C" void fn_80310FC8(u8* this_) {
-    if (*(s32*)(this_ + 0x230) >= 2) {
-        Vec saved;
-        JGeometry::setTVec3f((f32*)(this_ + 0xc), (f32*)&saved);
-        JGeometry::setTVec3f((f32*)(this_ + 0x248), (f32*)(this_ + 0xc));
+extern "C" void Gmbl_DrawPrize(u8* prize) {
+    // Draw at the animated prize position on both screens, then restore the actor position.
+    if (*(s32*)(prize + 0x230) >= 2) {
+        Vec savedPos;
+        JGeometry::setTVec3f((f32*)(prize + 0xc), (f32*)&savedPos);
+        JGeometry::setTVec3f((f32*)(prize + 0x248), (f32*)(prize + 0xc));
         DrawRec rec;
-        Mtx mtx;
-        rec.b1d = 1;
-        rec.b1c = 1;
+        Mtx scaleMatrix;
+        rec.mSubLayer = 1;
+        rec.mLayer = 1;
         rec.b1f = 0;
-        if (*(s32*)(this_ + 0x238) == 4) {
-            PSMTXScale(mtx, lbl_80541798, lbl_80541798, lbl_80541798);
-            rec.w18 = mtx;
-            Actor_DrawSprite(this_, (void*)lbl_80471460, 0x45a, rec.ids, -1, lbl_8054179C, lbl_8054179C);
-            Actor_SyncSpriteToGba(*(void**)(this_ + 0x198), *(void**)(this_ + 4), this_ + 0xc, 0x11, 1, 2, -1, 1, 0, 0);
+        if (*(s32*)(prize + 0x238) == 4) {
+            PSMTXScale(scaleMatrix, lbl_80541798, lbl_80541798, lbl_80541798);
+            rec.mMatrix = scaleMatrix;
+            Actor_DrawSprite(prize, (void*)lbl_80471460, 0x45a, rec.ids, -1, lbl_8054179C, lbl_8054179C);
+            Actor_SyncSpriteToGba(*(void**)(prize + 0x198), *(void**)(prize + 4), prize + 0xc, 0x11, 1, 2, -1, 1, 0, 0);
         } else {
-            Actor_DrawSprite(this_, (void*)lbl_80471474, lbl_8047144C[*(s32*)(this_ + 0x238)], rec.ids, -1, lbl_8054179C, lbl_8054179C);
-            Actor_SyncSpriteToGba(*(void**)(this_ + 0x198), *(void**)(this_ + 4), this_ + 0xc, lbl_8047144C[*(s32*)(this_ + 0x238)], 0, 2, -1, 1, 0, 0);
+            Actor_DrawSprite(prize, (void*)lbl_80471474, lbl_8047144C[*(s32*)(prize + 0x238)], rec.ids, -1, lbl_8054179C, lbl_8054179C);
+            Actor_SyncSpriteToGba(*(void**)(prize + 0x198), *(void**)(prize + 4), prize + 0xc, lbl_8047144C[*(s32*)(prize + 0x238)], 0, 2, -1, 1, 0, 0);
         }
-        JGeometry::setTVec3f((f32*)&saved, (f32*)(this_ + 0xc));
+        JGeometry::setTVec3f((f32*)&savedPos, (f32*)(prize + 0xc));
     }
 }
 
-extern "C" s32 fn_8022EA0C(s32 h);
-extern "C" s32 fn_8023AF14(f32* box, u32 room, f32 f, s32 flag);
+extern "C" s32 ResolveLinkedPlayerIndex(s32 h);
+extern "C" s32 FindPlayerInBox(f32* box, u32 room, f32 f, s32 flag);
 extern "C" s32 Player_GetFacingByIndex(s32 h);
 extern "C" u8 IsPlayerCarrying(s32 h);
 extern "C" void fn_8022F340(s32 h);
-extern "C" u32 fn_8030AAF4(void);
-extern "C" void* fn_80309D6C(void* a, u32 b, s32 c);
+extern "C" u32 PlayerIndexToPadChannel(void);
+extern "C" void* Pad_GetTriggeredButtons(void* a, u32 b, s32 c);
 extern "C" u8 fn_802300EC(s32 h);
 extern "C" void fn_802308E0(s32 h);
-extern "C" void fn_80230FD0(s32 h, s32 id);
+extern "C" void PlayPlayerSoundByIndex(s32 h, s32 id);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* a, s32 b);
 extern "C" void Gmbl_OnPrizeCollected(void* a, s32 b);
 extern "C" void* GetPlayerPosition(s32 h);
-extern "C" void fn_80230498(s32 h, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void SetPlayerPoseAtPosition(s32 h, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_802362C4(s32 h, s32 id);
-extern void* lbl_8053AD30;
+extern void* gPadState;
 // Prize from the gambling game: waits until its owner touches it (state 1), then the
 // player holds it up for 90 frames while it rises (state 2), paying out the prize amount.
 extern "C" void GmblPrize_Update(u8* this_) {
@@ -132,16 +133,16 @@ extern "C" void GmblPrize_Update(u8* this_) {
         box[1] += *(f32*)(this_ + 0x10);
         box[2] += *(f32*)(this_ + 0xc);
         box[3] += *(f32*)(this_ + 0x10);
-        s32 player = fn_8022EA0C(*(s32*)(this_ + 0x234));
-        if (player == fn_8023AF14(box, *(u32*)(this_ + 4), lbl_805417A0, 0)) {
+        s32 player = ResolveLinkedPlayerIndex(*(s32*)(this_ + 0x234));
+        if (player == FindPlayerInBox(box, *(u32*)(this_ + 4), lbl_805417A0, 0)) {
             if (Player_GetFacingByIndex(player) == 3 && IsPlayerCarrying(player) == 0) {
                 fn_8022F340(player);
-                void* slot = fn_80309D6C(lbl_8053AD30, fn_8030AAF4(), 0x100);
+                void* slot = Pad_GetTriggeredButtons(gPadState, PlayerIndexToPadChannel(), 0x100);
                 if (slot != 0 && fn_802300EC(player) == 1) {
                     *(s32*)(this_ + 0x234) = player;
                     fn_802308E0(*(s32*)(this_ + 0x234));
                     fn_802A3948(lbl_8053AC98, this_ + 0xc, 0, *(u32*)(this_ + 4), 0x10);
-                    fn_80230FD0(*(s32*)(this_ + 0x234), 0x20013);
+                    PlayPlayerSoundByIndex(*(s32*)(this_ + 0x234), 0x20013);
                     void* gmbl = ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x23c));
                     if (gmbl != 0 && *(s32*)((u8*)gmbl + 0x1a0) == 'GMBL') {
                         Gmbl_OnPrizeCollected(gmbl, *(s32*)(this_ + 0x238));
@@ -154,7 +155,7 @@ extern "C" void GmblPrize_Update(u8* this_) {
                     *(f32*)(this_ + 0x250) = z;
                     *(s32*)(this_ + 0x244) = 0;
                     *(u8*)(this_ + 0x254) = 1;
-                    fn_80230498(*(s32*)(this_ + 0x234), &playerPos, *(s32*)(this_ + 0x244) + 0xed, 0xff, -0x80, -0x80, 1);
+                    SetPlayerPoseAtPosition(*(s32*)(this_ + 0x234), &playerPos, *(s32*)(this_ + 0x244) + 0xed, 0xff, -0x80, -0x80, 1);
                     fn_802362C4(*(s32*)(this_ + 0x234), ((s32*)sGmblPrizeAmounts)[*(s32*)(this_ + 0x238)]);
                     *(s32*)(this_ + 0x240) = 90;
                     *(s32*)(this_ + 0x230) = 2;
@@ -175,14 +176,14 @@ extern "C" void GmblPrize_Update(u8* this_) {
             return;
         case 0x48:
             if (*(u8*)(this_ + 0x254) != 0) {
-                fn_80230FD0(*(s32*)(this_ + 0x234), 0x10008);
+                PlayPlayerSoundByIndex(*(s32*)(this_ + 0x234), 0x10008);
             }
         case 0x4c:
         case 0x50:
             *(f32*)(this_ + 0x24c) = *(f32*)(this_ + 0x24c) - lbl_805417A8;
             if (*(u8*)(this_ + 0x254) != 0) {
                 *(s32*)(this_ + 0x244) = *(s32*)(this_ + 0x244) + 1;
-                fn_80230498(*(s32*)(this_ + 0x234), GetPlayerPosition(*(s32*)(this_ + 0x234)), *(s32*)(this_ + 0x244) + 0xed, 0xff, -0x80, -0x80, 1);
+                SetPlayerPoseAtPosition(*(s32*)(this_ + 0x234), GetPlayerPosition(*(s32*)(this_ + 0x234)), *(s32*)(this_ + 0x244) + 0xed, 0xff, -0x80, -0x80, 1);
             }
             break;
         }

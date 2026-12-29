@@ -179,9 +179,9 @@ extern "C" void fn_802D6BE0(void*, s32);
 extern "C" u8 isRoomSwitchSet(void*, s32);
 extern "C" void Actor_SetClearFlag(void*);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
-extern char* lbl_8053AAF8;
+extern char* gGameContext;
 extern char lbl_80529DEC[];
-extern char* lbl_8053AB10;
+extern char* gGraphicsMgr;
 extern u8 lbl_8053A1A0[5];
 extern const f32 lbl_80540A1C;
 
@@ -274,7 +274,7 @@ static inline void TU2B3_updateEmitters(char* p) {
 extern "C" void fn_802B3AB8(char* this_) {
     u8 flag = 0;
     s32 n;
-    if ((*(u8*)(lbl_8053AAF8 + 0x7f) != 0 && ((fn_80236B50(0) && fn_80236B50(1) && fn_80236B50(2) && fn_80236B50(3)) || TU2B3_isDemo(lbl_8053AAF8))) || *(u8*)(lbl_80529DEC + SHARED_FLAG_OFFSET(0x240)) != 0) {
+    if ((*(u8*)(gGameContext + 0x7f) != 0 && ((fn_80236B50(0) && fn_80236B50(1) && fn_80236B50(2) && fn_80236B50(3)) || TU2B3_isDemo(gGameContext))) || *(u8*)(lbl_80529DEC + SHARED_FLAG_OFFSET(0x240)) != 0) {
         flag = 1;
     }
 
@@ -304,7 +304,7 @@ extern "C" void fn_802B3AB8(char* this_) {
     if (*(s32*)(this_ + 0x274) != 0) {
         u8* m = (u8*)fn_8016A3AC();
         m[0x1ee] = 0xff;
-        if (*(s32*)(lbl_8053AAF8 + 0x4c) != 0xb) {
+        if (*(s32*)(gGameContext + 0x4c) != 0xb) {
             TU2B3_startSound(this_, 0x3001f);
         }
         TU2B3_setFlag(0x1c4);
@@ -374,7 +374,7 @@ extern "C" void fn_802B3AB8(char* this_) {
     n = *(u8*)(this_ + 0x2d5);
     *(u8*)(fn_8016A3AC() + 0x1ef) = n;
 
-    char* cam = *(char**)(lbl_8053AB10 + 0x24);
+    char* cam = *(char**)(gGraphicsMgr + 0x24);
     *(f32*)(this_ + 0x254) = -*(f32*)(cam + 0x10);
     *(f32*)(this_ + 0x258) = -*(f32*)(cam + 0x20);
     *(f32*)(this_ + 0x25c) = lbl_80540A1C;
@@ -399,7 +399,7 @@ extern "C" void fn_802B3AB8(char* this_) {
     case 2:
         switch (*(s32*)(this_ + 0x240)) {
         case 0:
-            fn_80138B7C(lbl_8053AAF8);
+            fn_80138B7C(gGameContext);
             *(s32*)(this_ + 0x240) = 12;
             break;
         case 12:
@@ -635,7 +635,7 @@ extern "C" void fn_802B3AB8(char* this_) {
             if (!flag) {
                 (*(s32*)(this_ + 0x24c))--;
                 if (*(s32*)(this_ + 0x24c) == 0) {
-                    if (*(s32*)(lbl_8053AAF8 + 0x4c) != 0xb) {
+                    if (*(s32*)(gGameContext + 0x4c) != 0xb) {
                         TU2B3_startSound(this_, 0x30031);
                     }
                     SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0x254, 0x488, 1, 0, 0, 0, 1, 1.0f);
@@ -820,7 +820,7 @@ extern "C" void fn_802B3AB8(char* this_) {
                     *(s32*)(e + 0x24) = 1;
                     *(char**)(this_ + 0x238) = NULL;
                 }
-                fn_80138B7C(lbl_8053AAF8);
+                fn_80138B7C(gGameContext);
             }
             TU2B3_setColor(this_);
             break;
@@ -836,7 +836,7 @@ extern "C" void fn_802B3AB8(char* this_) {
         *(s32*)(this_ + 0x2e4) = 0xaf;
         *(s32*)(this_ + 0x2e8) = 0xff;
         fn_802D6BF8(GetAreaManager(), 1);
-        if (*(s32*)(lbl_8053AAF8 + 0x4c) != 0xb) {
+        if (*(s32*)(gGameContext + 0x4c) != 0xb) {
             TU2B3_startSound(this_, 0x30030);
         }
         TU2B3_updateEmitters(this_);
@@ -846,7 +846,7 @@ extern "C" void fn_802B3AB8(char* this_) {
     }
 
     if (*(s32*)(this_ + 0x290) != 0 || *(s32*)(this_ + 0x294) != 0) {
-        if (*(s32*)(this_ + 0x294) != 0 && *(s32*)(lbl_8053AAF8 + 0x4c) != 0xb) {
+        if (*(s32*)(this_ + 0x294) != 0 && *(s32*)(gGameContext + 0x4c) != 0xb) {
             TU2B3_startSound(this_, 0x30032);
         }
         UpdateEmitterPosition(*(void**)(this_ + 0x23c), this_ + 0x254, 1, 1, 1);
@@ -885,7 +885,7 @@ extern "C" void Sound_StopBgm(void*, s32);
 extern "C" u8 fn_801B7550(void);
 extern "C" s32 RandomInt(s32);
 extern "C" void* SpawnParticleEffect(u32, void*, u32, u32, u32, u32, u32, u32, f32);
-extern "C" void fn_8018330C(void*);
+extern "C" void Graphics_GetPackedColor(void*);
 extern "C" void fn_802D7440(void*, s32);
 extern "C" u8 AreaManager_IsActorClearFlagSet(void*, s32);
 extern const f32 lbl_80540A20;
@@ -996,7 +996,7 @@ extern "C" void fn_802B5360(char* p) {
     *(s32*)(p + 0x244) = 0;
     switch (*(s32*)(p + 0x260)) {
     case 1:
-        fn_80138B7C(lbl_8053AAF8);
+        fn_80138B7C(gGameContext);
         break;
     case 2:
         Sound_StartBgm(gSoundMgr, 0x1000004, 0, 0);
@@ -1007,7 +1007,7 @@ extern "C" void fn_802B5360(char* p) {
     }
     if (*(s32*)(p + 0x264) != 0) {
         p[0x2d0] = fn_8016A3AC()[0x1ec];
-        p[0x2d1] = (s32)(*(u8*)(*(char**)(lbl_8053AB10 + 0x2c) + 0xc) * 0x2f) / 0xff;
+        p[0x2d1] = (s32)(*(u8*)(*(char**)(gGraphicsMgr + 0x2c) + 0xc) * 0x2f) / 0xff;
     } else {
         p[0x2d0] = fn_8016A3AC()[0x1ec];
     }
@@ -1133,7 +1133,7 @@ extern "C" void fn_802B5360(char* p) {
             *(void**)(p + 0x23c) = 0;
         }
     }
-    fn_8018330C(&c);
+    Graphics_GetPackedColor(&c);
     *(Rgba802B*)(p + 0x2dc) = c;
     *(s32*)(p + 0x2e0) = *(u32*)(p + 0x2dc) >> 24;
     *(s32*)(p + 0x2e4) = (*(u32*)(p + 0x2dc) >> 16) & 0xff;
@@ -1144,7 +1144,7 @@ extern "C" void fn_802B5360(char* p) {
     *(s32*)(p + 0x308) = 0xff;
     *(s32*)(p + 0x30c) = 0;
     *(s32*)(p + 0x310) = fn_801B7550();
-    char* cam = *(char**)(lbl_8053AB10 + 0x24);
+    char* cam = *(char**)(gGraphicsMgr + 0x24);
     *(f32*)(p + 0x254) = -*(f32*)(cam + 0x10);
     *(f32*)(p + 0x258) = -*(f32*)(cam + 0x20);
     *(f32*)(p + 0x25c) = lbl_80540A1C;

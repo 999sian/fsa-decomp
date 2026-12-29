@@ -48,14 +48,14 @@ extern "C" void fn_8037D800(u8* this_) {
 
 extern "C" u8* GetAreaManager(void);
 extern "C" s32 fn_8023B8E4(f32* box, s32 room, f32* pt, s32 flag);
-extern "C" s32 fn_8023AF14(f32* box, s32 room, f32 r, s32 flag);
+extern "C" s32 FindPlayerInBox(f32* box, s32 room, f32 r, s32 flag);
 extern "C" s32 fn_80236B50(s32 x);
 extern "C" s32 fn_802375B0(s32 x);
 extern "C" void fn_80230EB8(s32 x, s32 y);
 extern "C" void fn_80237524(s32 x, s32 y);
-extern "C" void fn_8030C210(void* mgr, f32* vec);
-extern void* lbl_8053AAF8;
-extern void* lbl_8053AB10;
+extern "C" void Camera_AddFocusPoint(void* mgr, f32* vec);
+extern void* gGameContext;
+extern void* gGraphicsMgr;
 
 // In side-view rooms, up is -y; elsewhere height is z.
 static inline u8 isSideViewRoom(s32 room) {
@@ -132,8 +132,8 @@ extern "C" void fn_8037D8F4(MagicJar* jar) {
     pickupBox.set(jar->mPickupBox);
     pickupBox.addPos(previousPos);
     reachingPlayer = fn_8023B8E4((f32*)&pickupBox, jar->mRoom, (f32*)&previousPos, 1);
-    if (((u8*)lbl_8053AAF8)[0x7f] != 0) {
-        touchingPlayer = fn_8023AF14((f32*)&pickupBox, jar->mRoom, 0.0f, 0);
+    if (((u8*)gGameContext)[0x7f] != 0) {
+        touchingPlayer = FindPlayerInBox((f32*)&pickupBox, jar->mRoom, 0.0f, 0);
         if (touchingPlayer >= 0 && (u8)fn_80236B50(touchingPlayer) != 0) {
             touchingPlayer = -1;
         }
@@ -141,7 +141,7 @@ extern "C" void fn_8037D8F4(MagicJar* jar) {
             reachingPlayer = -1;
         }
     } else {
-        touchingPlayer = fn_8023AF14((f32*)&pickupBox, jar->mRoom, 0.0f, 1);
+        touchingPlayer = FindPlayerInBox((f32*)&pickupBox, jar->mRoom, 0.0f, 1);
     }
     if (touchingPlayer >= 0) {
         if (fn_802375B0(touchingPlayer) == MAGIC_METER_MAX) {
@@ -161,7 +161,7 @@ extern "C" void fn_8037D8F4(MagicJar* jar) {
     }
     if (jar->mRoom < 8) {
         screenPos.set(jar->mPos.x, jar->mPos.y - jar->mPos.z, 0.0f);
-        fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), (f32*)&screenPos);
+        Camera_AddFocusPoint(*(void**)((u8*)gGraphicsMgr + 0x24), (f32*)&screenPos);
     }
 }
 

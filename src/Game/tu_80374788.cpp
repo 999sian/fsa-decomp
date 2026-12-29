@@ -4,6 +4,7 @@
 #define Vec ActorVec
 #include "Game/Actor.h"
 #include "Game/ItemBase.h"
+#include "Game/ColorPushBlock.h"
 
 
 extern "C" char lbl_804AE620[];
@@ -29,101 +30,89 @@ static inline void drawTypeSprite(Actor* actor, DrawRec* rec, s32 idx) {
 }
 #pragma push
 extern "C" void fn_803747E8(Actor* this_) {
-    s32 idx;
     DrawRec rec;
-    idx = 0;
-    if (*(s32*)((char*)this_ + 0x240) != 0) {
-        idx = *(s32*)((char*)this_ + 0x240) + 3;
-        drawTypeSprite(this_, &rec, idx);
+    s32 idx = 0;
+    s32 type = *(s32*)((char*)this_ + 0x240);
+    if (type) {
+        idx = type + 3;
     }
+    drawTypeSprite(this_, &rec, idx);
     fn_80307AC8(*(void**)((char*)this_ + 0x198), this_->field_04, (char*)this_ + 0xc, idx + 0x45, 0, 0, -1);
 }
 #pragma pop
 extern "C" f32 const lbl_80542EDC;
-extern "C" u8 fn_801F2618(Actor* actor, s32 delta, s32 flags);
-static inline void blockSetVelocity(Actor* actor, const JGeometry::TVec3f& velocity) {
-    f32 x = velocity.x;
-    f32 y = velocity.y;
-    actor->field_3C.x = x;
-    f32 z = velocity.z;
-    actor->field_3C.y = y;
-    actor->field_3C.z = z;
-}
-extern "C" const JGeometry::TVec3f lbl_804750F0[];
-extern "C" u8 fn_8023B0F4(s32, void*, u32, s32, f32);
-extern "C" s32 GetPlayerFormation(s32);
-extern "C" u8 fn_8022F478(s32);
-extern "C" s32 fn_80238CB4(s32);
+extern "C" u8 Actor_ResolveTerrainCollision(Actor* actor, s32 delta, s32 flags);
+extern "C" const Vec lbl_804750F0[];
+extern "C" bool fn_8023B0F4(int, void*, int, f32, int);
+extern "C" int GetPlayerFormation(int);
+extern "C" bool fn_8022F478(int);
+extern "C" int fn_80238CB4(int);
 #pragma push
-#pragma opt_lifetimes on
-extern "C" u8 fn_80374964(Actor* p, u8 dir) {
-    int i;
-    u8 ok = 0;
-    JGeometry::TVec3f& pos = *(JGeometry::TVec3f*)&p->field_0C;
-    JGeometry::TVec3f saved(pos);
-    const JGeometry::TVec3f& velocity = lbl_804750F0[dir];
-    f32 x = velocity.x;
-    f32 y = velocity.y;
-    p->field_3C.x = x;
-    f32 z = velocity.z;
-    p->field_3C.y = y;
-    p->field_3C.z = z;
-    pos.add(*(JGeometry::TVec3f*)&p->field_3C);
+#pragma opt_propagation off
+extern "C" bool fn_80374964(Actor* p, u8 dir) {
+    f32 vy;
+    JGeometry::TVec3f saved;
     JGeometry::TVec3f delta;
-    delta.set(lbl_80542EDC, lbl_80542EDC, lbl_80542EDC);
-    if (fn_801F2618(p, (s32)&delta, 0)) {
+    JGeometry::TBox2f box;
+    s32 handle;
+    bool ok = false;
+    saved = *(JGeometry::TVec3f*)&p->field_0C;
+    p->field_3C.x = lbl_804750F0[dir].x;
+    vy = lbl_804750F0[dir].y;
+    p->field_3C.y = vy;
+    p->field_3C.z = lbl_804750F0[dir].z;
+    *(JGeometry::TVec3f*)&p->field_0C += *(JGeometry::TVec3f*)&p->field_3C;
+    delta.set(0.0f, 0.0f, 0.0f);
+    if (Actor_ResolveTerrainCollision(p, (s32)&delta, 0)) {
         switch (dir) {
-        case 0: if (delta.x >= lbl_80542EDC) ok = 1; break;
-        case 1: if (delta.x <= lbl_80542EDC) ok = 1; break;
-        case 2: if (delta.y >= lbl_80542EDC) ok = 1; break;
-        case 3: if (delta.y <= lbl_80542EDC) ok = 1; break;
+        case 0: if (delta.x >= 0.0f) ok = true; break;
+        case 1: if (delta.x <= 0.0f) ok = true; break;
+        case 2: if (delta.y >= 0.0f) ok = true; break;
+        case 3: if (delta.y <= 0.0f) ok = true; break;
         }
     } else {
-        ok = 1;
+        ok = true;
     }
     if (!ok) {
-        ok = 1;
-        JGeometry::TBox2f box;
         box.set(*(JGeometry::TBox2f*)&p->field_60);
         box.addPos(*(JGeometry::TVec2f*)&p->field_0C);
-        for (i = 0; i < 4; ++i) {
-            if (fn_8023B0F4(i, &box, p->field_04, 0, lbl_80542EDC) &&
-                (GetPlayerFormation(i) != 5 || !fn_8022F478(i))) {
-                s32 handle = p->field_198;
-                if (fn_80238CB4(i) != handle) ok = 0;
+        ok = true;
+        for (int i = 0; i < 4; i++) {
+            if (fn_8023B0F4(i, &box, p->field_04, 0.0f, 0)) {
+                if (GetPlayerFormation(i) != 5 || !fn_8022F478(i)) {
+                    handle = p->field_198;
+                    s32 r = fn_80238CB4(i);
+                    if (r != handle) ok = false;
+                }
             }
         }
     }
-    pos = saved;
-    p->field_3C.x = lbl_80542EDC;
-    p->field_3C.y = lbl_80542EDC;
-    p->field_3C.z = lbl_80542EDC;
+    *(JGeometry::TVec3f*)&p->field_0C = saved;
+    ((JGeometry::TVec3f*)&p->field_3C)->set(0.0f, 0.0f, 0.0f);
     return ok;
 }
 #pragma pop
 extern "C" f32 lbl_80542EE0;
 extern "C" f32 lbl_80542EE4;
 extern "C" f32 lbl_80542EE8;
-extern "C" void fn_80239914(f32* box, s32 room, s32 handle);
+extern "C" void Players_RegisterArea(f32* box, s32 room, s32 handle);
 extern "C" u8* fn_8020D58C(s32 a);
 extern "C" void fn_8020D7D0(u8* rec, s32 handle);
 extern "C" const f32 lbl_80542EDC;
 extern "C" const f32 lbl_80542EEC;
 extern "C" const f32 lbl_80542EFC;
 extern "C" const f32 lbl_80542F00;
-extern "C" u8 fn_801F2618(Actor*,s32,s32);
-extern "C" u8 fn_80374964(Actor*,u8);
+extern "C" u8 Actor_ResolveTerrainCollision(Actor*,s32,s32);
 extern "C" u16 getMapCellType(void*,s32);
 extern "C" s32 CountPlayersStandingOn(s32);
 extern "C" s32 fn_80238BC4(s32);
 extern "C" s32 fn_80239558(void*,s32,s32);
 extern "C" void* GetAreaManager();
-extern "C" void fn_802D7584(void*,s32,u8);
+extern "C" void AreaManager_SetActorFlag(void*,s32,u8);
 extern "C" void fn_80238E08(s32);
 extern "C" void Actor_PlaySound(Actor*,s32,s32);
 extern "C" JGeometry::TVec3f lbl_804A79E0[];
-extern "C" const JGeometry::TVec3f lbl_804750C0[];
-static inline f32 blockVelocityY(const JGeometry::TVec3f* velocity) { return velocity->y; }
+extern "C" const Vec lbl_804750C0[];
 
 extern "C" void fn_80374BAC(Actor* this_) {
     u8* p = (u8*)this_;
@@ -141,7 +130,7 @@ extern "C" void fn_80374BAC(Actor* this_) {
         ((f32*)&bounds)[2] += lbl_80542ED8;
         ((f32*)&bounds)[3] += lbl_80542ED8;
     }
-    fn_80239914((f32*)&bounds, *(s32*)(p + 4), *(s32*)(p + 0x198));
+    Players_RegisterArea((f32*)&bounds, *(s32*)(p + 4), *(s32*)(p + 0x198));
     if (*(s32*)(p + 0x244) != 0) {
         ((f32*)&bounds)[0] -= lbl_80542EE4;
         ((f32*)&bounds)[1] -= lbl_80542EE4;
@@ -164,7 +153,7 @@ extern "C" void fn_80374BAC(Actor* this_) {
         return;
     }
     if (PSVECDistance(&(*(JGeometry::TVec3f*)(p + 0xc)), &(*(JGeometry::TVec3f*)(p + 0x230))) >= lbl_80542EEC) {
-        if (!fn_801F2618(this_, 0, 0)) {
+        if (!Actor_ResolveTerrainCollision(this_, 0, 0)) {
             probe = (*(JGeometry::TVec3f*)(p + 0x3c));
             probe.normalize();
             probe.scale(lbl_80542EFC);
@@ -225,17 +214,19 @@ extern "C" void fn_80374BAC(Actor* this_) {
     if (direction != (s32)(*(u32*)(p + 0x90) & 3)) return;
     if (!fn_80374964(this_, direction)) return;
     if (*(u8*)(p + 0x248) == 0) {
-        fn_802D7584(GetAreaManager(), *(s32*)(p + 0x16c), direction + 1);
+        AreaManager_SetActorFlag(GetAreaManager(), *(s32*)(p + 0x16c), direction + 1);
     }
     (*(JGeometry::TVec3f*)(p + 0xc)).add(step);
-    if (fn_801F2618(this_, 0, 0)) {
+    if (Actor_ResolveTerrainCollision(this_, 0, 0)) {
         (*(JGeometry::TVec3f*)(p + 0xc)) = savedPos;
         return;
     }
     (*(JGeometry::TVec3f*)(p + 0xc)) = savedPos;
     if (direction >= 0 && direction < 4) {
     fn_80238E08(*(s32*)(p + 0x198));
-    (*(JGeometry::TVec3f*)(p + 0x3c)).set(lbl_804750C0[direction]);
+    this_->field_3C.x = lbl_804750C0[direction].x;
+    this_->field_3C.y = lbl_804750C0[direction].y;
+    this_->field_3C.z = lbl_804750C0[direction].z;
     probe = (*(JGeometry::TVec3f*)(p + 0x3c));
     probe.normalize();
     probe.scale(lbl_80542EFC);
@@ -254,89 +245,92 @@ extern "C" void fn_80374BAC(Actor* this_) {
 extern "C" void* GetActorPool(void);
 extern "C" s32 ActorPool_FindNextOfType(void* a, u32 b, s32 c);
 extern "C" void* ActorPool_GetByHandle(void* a, s32 b);
-extern "C" u8 fn_8028D4DC(void* a, s32 b, s32 c);
-extern "C" u8* lbl_8053AAF8;
+extern "C" u8 Actor_ApplySavedPush(void* a, s32 b, s32 c);
+extern "C" u8* gGameContext;
 extern "C" const f32 lbl_80542EDC;
 extern "C" const f32 lbl_80542F10;
 extern "C" const f32 lbl_80542F14;
 extern "C" const f32 lbl_80542F18;
-extern "C" void fn_803754E8(Actor* this_) {
-    s32 mask;
-    u8* p = (u8*)this_;
-    s32 idx;
-    s32 mode;
+// Sets up a 'BCK2' push block: picks the color of the player who can push it, centers it on its tile, and
+// if it was already pushed (on an earlier visit, or by its spawn parameter) leaves it where it ended up.
+extern "C" void ColorPushBlock_Init(Actor* this_) {
+    s32 usedColors;
+    ColorPushBlock* block = (ColorPushBlock*)this_;
+    s32 otherHandle;
+    s32 color;
     union {
         u32 i;
         f32 f;
     } bits;
-    f32 fx;
-    f32 fy;
+    f32 centerX;
+    f32 centerY;
 
-    *(f32*)(p + 0x3c) = lbl_80542EDC;
-    *(f32*)(p + 0x40) = lbl_80542EDC;
-    *(f32*)(p + 0x44) = lbl_80542EDC;
-    mode = (*(u32*)(p + 0x90) >> 2) & 7;
-    if (mode == 5) {
-        mask = 0;
-        idx = -1;
+    block->mVelX = lbl_80542EDC;
+    block->mVelY = lbl_80542EDC;
+    block->mVelZ = lbl_80542EDC;
+    color = (block->mSpawnParam >> COLOR_BLOCK_COLOR_SHIFT) & COLOR_BLOCK_COLOR_MASK;
+    if (color == COLOR_BLOCK_RANDOM) {
+        usedColors = 0;
+        otherHandle = -1;
         while (true) {
-            idx = ActorPool_FindNextOfType(GetActorPool(), 0x42434B32, idx);
-            if (idx < 0) {
+            otherHandle = ActorPool_FindNextOfType(GetActorPool(), 'BCK2', otherHandle);
+            if (otherHandle < 0) {
                 break;
             }
-            if (idx == *(s32*)(p + 0x198)) {
+            if (otherHandle == block->mHandle) {
                 continue;
             }
-            void* o = ActorPool_GetByHandle(GetActorPool(), idx);
-            if (o != 0 && *(s32*)((u8*)o + 0x240) != 0) {
-                mask |= 1 << *(s32*)((u8*)o + 0x240);
+            void* other = ActorPool_GetByHandle(GetActorPool(), otherHandle);
+            if (other != 0 && ((ColorPushBlock*)other)->mColor != COLOR_BLOCK_ANY_PLAYER) {
+                usedColors |= 1 << ((ColorPushBlock*)other)->mColor;
             }
         }
+        // Draw colors 1 to 4 until one is free; any will do when all four are taken.
         f32 one;
         f32 range;
         range = lbl_80542F10;
         one = lbl_80542ED8;
         for (;;) {
-            u8* rng = lbl_8053AAF8;
-            *(u32*)(rng + GAME_RNG_SEED) = *(u32*)(rng + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
-            bits.i = (*(u32*)(rng + GAME_RNG_SEED) >> 9) | 0x3f800000;
-            *(s32*)(p + 0x240) = (s32)(range * (bits.f - one) + one);
-            if ((mask & 0x1e) == 0x1e) {
+            u8* game = gGameContext;
+            *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+            bits.i = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
+            block->mColor = (s32)(range * (bits.f - one) + one);
+            if ((usedColors & COLOR_BLOCK_ALL_COLORS) == COLOR_BLOCK_ALL_COLORS) {
                 break;
             }
-            if (((1 << *(s32*)(p + 0x240)) & mask) == 0) {
+            if (((1 << block->mColor) & usedColors) == 0) {
                 break;
             }
         }
     } else {
-        *(s32*)(p + 0x240) = mode;
+        block->mColor = color;
     }
-    fx = (f32)((s32)*(f32*)(p + 0xc) / 16 * 16 + 8);
-    *(f32*)(p + 0x24) = fx;
-    *(f32*)(p + 0xc) = fx;
-    fy = (f32)((s32)*(f32*)(p + 0x10) / 16 * 16 + 8);
-    *(f32*)(p + 0x28) = fy;
-    *(f32*)(p + 0x10) = fy;
-    JGeometry::setTVec3f((f32*)(p + 0xc), (f32*)(p + 0x230));
-    *(f32*)(p + 0x60) = lbl_80542F14;
-    *(f32*)(p + 0x64) = lbl_80542F14;
-    *(f32*)(p + 0x68) = lbl_80542F18;
-    *(f32*)(p + 0x6c) = lbl_80542F18;
-    *(f32*)(p + 0x80) = lbl_80542F14;
-    *(f32*)(p + 0x84) = lbl_80542F14;
-    *(f32*)(p + 0x88) = lbl_80542F18;
-    *(f32*)(p + 0x8c) = lbl_80542F18;
-    *(s32*)(p + 0x1a4) = 1;
-    *(s32*)(p + 0xb8) = 2;
-    *(s32*)(p + 0x244) = 0;
-    *(u8*)(p + 0x248) = (*(u32*)(p + 0x90) >> 5) & 1;
-    if (*(u8*)(p + 0x248) == 0 && fn_8028D4DC(p + 0xc, 0, *(s32*)(p + 0x16c)) != 0) {
-        *(s32*)(p + 0x244) = 1;
+    centerX = (f32)((s32)block->mPosX / 16 * 16 + 8);
+    block->mStartX = centerX;
+    block->mPosX = centerX;
+    centerY = (f32)((s32)block->mPosY / 16 * 16 + 8);
+    block->mStartY = centerY;
+    block->mPosY = centerY;
+    JGeometry::setTVec3f(&block->mPosX, block->mMoveStart);
+    block->mRect[0] = lbl_80542F14;
+    block->mRect[1] = lbl_80542F14;
+    block->mRect[2] = lbl_80542F18;
+    block->mRect[3] = lbl_80542F18;
+    block->mRect2[0] = lbl_80542F14;
+    block->mRect2[1] = lbl_80542F14;
+    block->mRect2[2] = lbl_80542F18;
+    block->mRect2[3] = lbl_80542F18;
+    block->unk_0x1a4 = 1;
+    block->unk_0x0b8 = 2;
+    block->mPushed = 0;
+    block->mNotSaved = (block->mSpawnParam >> COLOR_BLOCK_NOT_SAVED_SHIFT) & 1;
+    if (block->mNotSaved == 0 && Actor_ApplySavedPush(&block->mPosX, 0, block->mPlacementIndex) != 0) {
+        block->mPushed = 1;
         this_->v10(0xff, 1);
-        *(s32*)(p + 0x240) = 0;
+        block->mColor = COLOR_BLOCK_ANY_PLAYER;
     }
-    if (((*(u32*)(p + 0x90) >> 8) & 0xf) != 0) {
-        *(s32*)(p + 0x244) = 1;
+    if (((block->mSpawnParam >> COLOR_BLOCK_STARTS_PUSHED_SHIFT) & COLOR_BLOCK_STARTS_PUSHED_MASK) != 0) {
+        block->mPushed = 1;
     }
 }
 

@@ -43,7 +43,7 @@ struct AgbwVT {
     virtual void v10();
     virtual u8 check();
 };
-extern void* lbl_8053AB10;
+extern void* gGraphicsMgr;
 
 extern "C" void fn_802EF104(void* this_) {
     switch (*(s32*)((char*)this_ + 0x230)) {
@@ -55,7 +55,7 @@ extern "C" void fn_802EF104(void* this_) {
         break;
     case 1:
         if (*(s32*)((char*)this_ + 0x23c) != 0) {
-            *(u8*)(*(char**)((char*)lbl_8053AB10 + 0x20) + 0x216) = 1;
+            *(u8*)(*(char**)((char*)gGraphicsMgr + 0x20) + 0x216) = 1;
             *(s32*)((char*)this_ + 0x23c) = *(s32*)((char*)this_ + 0x23c) - 1;
         } else {
             *(s32*)((char*)this_ + 0x230) = 0;

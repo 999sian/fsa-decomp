@@ -30,11 +30,11 @@ extern "C" f32 lbl_80542528;
 extern "C" f32 lbl_8054252C;
 extern "C" f32 lbl_80542530;
 extern "C" f32 lbl_80542534;
-extern "C" const s32 lbl_80472158[3] = { 10, 5, 1 };
-extern "C" void* lbl_8053AED0;
+extern "C" const s32 sNwokRemainingNotices[3] = { 10, 5, 1 };
+extern "C" void* gHud;
 extern "C" void* gSoundMgr;
-extern "C" void fn_8043D67C(void* snd, s32 a, s32 b, s32 c = 0);
-extern "C" void fn_80458508(void* obj, s32 a);
+extern "C" void Hud_ShowMessage(void* snd, s32 a, s32 b, s32 c = 0);
+extern "C" void Sound_SetBgmTempoMode(void* obj, s32 a);
 extern "C" void* GetActorPool(void);
 extern "C" s32 ActorPool_FindNextOfType(void* pool, u32 type, s32 afterId);
 extern "C" void* ActorPool_GetByHandle(void* reg, s32 id);
@@ -66,52 +66,56 @@ extern "C" Actor* fn_8034AA40(Actor* p, s16 n) {
     return p;
 }
 
-extern "C" s32 fn_8034AAA0(u8* self) {
-    JGeometry::TBox2f box;
-    f32 tmp[4];
-    s32 idx = -1;
+// Counts grounded, free 'NIWA' chickens inside the pen bounds (pos + [24..88, 8..72]),
+// marks each as in-pen and tallies per-player scores in mScores[4]. Triggers the
+// "chickens remaining" HUD notices (10, 5, 1) and speeds up BGM at the final notice.
+extern "C" s32 Nwok_CountChickens(u8* self) {
+    NwokActor* pen = (NwokActor*)self;
+    JGeometry::TBox2f penBox;
+    f32 penRect[4];
+    s32 handle = -1;
     s32 count = 0;
 
-    tmp[0] = lbl_80542528;
-    tmp[1] = lbl_8054252C;
-    tmp[2] = lbl_80542530;
-    tmp[3] = lbl_80542534;
-    box = *(JGeometry::TBox2f*)tmp;
-    box.addPos(*(JGeometry::TVec2<f32>*)(self + 0xc));
+    penRect[0] = lbl_80542528; // 24.0f
+    penRect[1] = lbl_8054252C; // 8.0f
+    penRect[2] = lbl_80542530; // 88.0f
+    penRect[3] = lbl_80542534; // 72.0f
+    penBox = *(JGeometry::TBox2f*)penRect;
+    penBox.addPos(*(JGeometry::TVec2<f32>*)&pen->mPos);
 
-    *(s32*)(self + 0x274) = 0;
-    *(s32*)(self + 0x278) = 0;
-    *(s32*)(self + 0x27c) = 0;
-    *(s32*)(self + 0x280) = 0;
+    pen->mScores[0] = 0;
+    pen->mScores[1] = 0;
+    pen->mScores[2] = 0;
+    pen->mScores[3] = 0;
 
     while (1) {
-        idx = ActorPool_FindNextOfType(GetActorPool(), 0x4e495741, idx);
-        if (idx < 0) {
+        handle = ActorPool_FindNextOfType(GetActorPool(), 'NIWA', handle);
+        if (handle < 0) {
             break;
         }
-        u8* p = (u8*)ActorPool_GetByHandle(GetActorPool(), idx);
-        if (p != NULL && *(s32*)(self + 4) == *(s32*)(p + 4) && *(f32*)(p + 0x14) < lbl_8054252C) {
+        NiwaActor* chicken = (NiwaActor*)ActorPool_GetByHandle(GetActorPool(), handle);
+        if (chicken != NULL && (s32)pen->mRoom == (s32)chicken->mRoom && chicken->mPos.z < lbl_8054252C) {
             u8 inside = 0;
-            if (*(f32*)(p + 0xc) >= box.i.x && *(f32*)(p + 0x10) >= box.i.y && *(f32*)(p + 0xc) < box.f.x && *(f32*)(p + 0x10) < box.f.y) {
+            if (chicken->mPos.x >= penBox.i.x && chicken->mPos.y >= penBox.i.y && chicken->mPos.x < penBox.f.x && chicken->mPos.y < penBox.f.y) {
                 inside = 1;
             }
-            if (inside == 1 && p[0xc4] == 0) {
+            if (inside == 1 && chicken->field_C4 == 0) {
                 count++;
-                p[0x2a8] = 1;
-                (*(s32*)(self + 0x274 + *(s32*)(p + 0x25c) * 4))++;
+                chicken->mInPen = 1;
+                pen->mScores[chicken->mPlayer]++;
             }
         }
     }
 
-    s32 quota = lbl_80472158[*(s32*)(self + 0x25c)];
-    if (quota >= *(s32*)(self + 0x24c) - count && self[0x28c + *(s32*)(self + 0x25c)] == 0) {
-        fn_8043D67C(lbl_8053AED0, 0x42a, 0, quota);
-        self[0x28c + *(s32*)(self + 0x25c)] = 1;
-        if (*(s32*)(self + 0x25c) == 2) {
-            fn_80458508(gSoundMgr, 1);
+    s32 quota = sNwokRemainingNotices[pen->mLevel];
+    if (quota >= pen->mGoal - count && pen->field_28C[pen->mLevel] == 0) {
+        Hud_ShowMessage(gHud, NwokActor::MSG_CHICKENS_REMAINING, 0, quota);
+        pen->field_28C[pen->mLevel] = 1;
+        if (pen->mLevel == NwokActor::LAST_NOTICE) {
+            Sound_SetBgmTempoMode(gSoundMgr, 1);
         }
-        if (*(s32*)(self + 0x25c) < 2) {
-            (*(s32*)(self + 0x25c))++;
+        if (pen->mLevel < NwokActor::LAST_NOTICE) {
+            pen->mLevel++;
         }
     }
     return count;
@@ -164,7 +168,7 @@ extern "C" void Nwok_BounceThrownPlayers(u8* self) {
                 inside = 1;
             }
             if (inside == 1) {
-                fn_8043D67C(lbl_8053AED0, 0x410, 0, 0);
+                Hud_ShowMessage(gHud, 0x410, 0, 0);
                 switch (*(s32*)(self + 0x260 + i * 4)) {
                 case 0: /* thrown toward +x: pushed back toward -x */
                     knockback.x = lbl_80542548;
@@ -211,13 +215,13 @@ extern "C" void fn_8034AFE8(u8* p) {
 }
 #pragma opt_propagation reset
 #include "JSystem/JMath/JMath.h"
-extern "C" u8* lbl_8053AAF8;
+extern "C" u8* gGameContext;
 extern "C" u8* lbl_8053AF08;
-extern "C" void* lbl_8053AB10;
-extern "C" void fn_80239914(void*,s32,s32);
+extern "C" void* gGraphicsMgr;
+extern "C" void Players_RegisterArea(void*,s32,s32);
 extern "C" u8* fn_8020D58C(void);
 extern "C" void fn_8020D8C0(void*,void*,s32,s32);
-extern "C" void fn_8022FEB8(void*,s32,s32,s32,s32);
+extern "C" void Players_OfferInteractionInArea(void*,s32,s32,s32,s32);
 extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u8 fn_802300EC(s32);
 extern "C" u8 fn_8038AD24(s32,s32,s32,s32,const JGeometry::TVec3f&,s32);
@@ -231,7 +235,7 @@ extern "C" u8 Talk_IsFinished(s32,s32);
 extern "C" void* GetAreaManager(void);
 extern "C" void fn_801F6884(void*);
 extern "C" s32 fn_801F68E0(void*);
-extern "C" void fn_801F0D20(void*,s32);
+extern "C" void Actor_PlayJingle(void*,s32);
 extern "C" void Sound_StartBgm(void*,u32,s32,s32);
 extern "C" void fn_8022ADE4(void);
 extern "C" void fn_8022ADCC(void);
@@ -244,12 +248,12 @@ extern "C" u8 IsPlayerLinked(s32);
 extern "C" s32 GetPlayerLinkTargetIndex(s32);
 extern "C" s32 Actor_CreateByID(void*,u32,u32,void*,u32,s32,s32);
 extern "C" void fn_8043D874(void*,s32,s32,s32);
-extern "C" void fn_8030C210(void*,void*);
+extern "C" void Camera_AddFocusPoint(void*,void*);
 extern "C" f32 lbl_80542560;
 extern "C" f32 lbl_80542564;
 extern "C" void fn_8022FF8C(s32,void*,s32,s32,s32,s32);
 #pragma inline_depth(8)
-static inline u8 nwokEnabled(s32 i){u8 mask=1<<i;return (lbl_8053AAF8[0x82]&mask)!=0;}
+static inline u8 nwokEnabled(s32 i){u8 mask=1<<i;return (gGameContext[0x82]&mask)!=0;}
 static inline bool nwokHasChicken(u8* self,JGeometry::TBox2f& tmp,JGeometry::TBox2f& box){
 tmp.i.x=lbl_80542528;tmp.i.y=lbl_8054252C;tmp.f.x=lbl_80542530;tmp.f.y=lbl_80542534;
 box=tmp;box.addPos(*(JGeometry::TVec2<f32>*)(self+0xc));
@@ -270,7 +274,7 @@ u8 inside=0;if(*(f32*)(obj+0xc)>=box.i.x&&*(f32*)(obj+0x10)>=box.i.y&&*(f32*)(ob
 }}}
 }
 static inline f32 nwokRandom() {
-    return ((JMARandFast*)(lbl_8053AAF8+GAME_RNG_SEED))->get_ufloat_1();
+    return ((JMARandFast*)(gGameContext+GAME_RNG_SEED))->get_ufloat_1();
 }
 /* Shows player `i`'s score. */
 static inline void nwokShowScore(s32 i,s32 score) {
@@ -299,7 +303,7 @@ static inline void nwokAddOwnRect(u8* self,JGeometry::TBox2f* box) {
 static inline s32 nwokBestPlayer(NwokActor* self, s32* choices) {
     s32 best = self->mScores[0];
     s32 count = 0;
-    if (Game_CountActivePlayers(lbl_8053AAF8) == 1) {
+    if (Game_CountActivePlayers(gGameContext) == 1) {
         return 0;
     }
     for (s32 i = 1; i < 4; i++) {
@@ -342,14 +346,14 @@ extern "C" void fn_8034B088(NwokActor* self) {
                 nwokShowScore(i, self->mScores[i]);
             }
         }
-        count = fn_8034AAA0((u8*)self);
+        count = Nwok_CountChickens((u8*)self);
     }
     box.i.x = self->field_60;
     box.i.y = self->field_64;
     box.f.x = self->field_68;
     box.f.y = self->field_6C;
     box.addPos(*(JGeometry::TVec2<f32>*)&self->field_0C);
-    fn_80239914(&box, self->field_04, self->field_198);
+    Players_RegisterArea(&box, self->field_04, self->field_198);
     nwokAddOwnRect((u8*)self, &box);
     Nwok_BounceThrownPlayers((u8*)self);
 
@@ -360,7 +364,7 @@ extern "C" void fn_8034B088(NwokActor* self) {
             self->mState = 4;
             break;
         }
-        fn_8022FEB8(&box, self->field_04, self->field_198, 1, 0);
+        Players_OfferInteractionInArea(&box, self->field_04, self->field_198, 1, 0);
         self->mPlayer = Talk_GetRequestingPlayer(self->field_198);
         if (self->mPlayer >= 0 && fn_802300EC(self->mPlayer)) {
             s32 handle = self->field_198;
@@ -371,7 +375,7 @@ extern "C" void fn_8034B088(NwokActor* self) {
         }
         break;
     case 1:
-        fn_8022FEB8(&box, self->field_04, self->field_198, 1, 0);
+        Players_OfferInteractionInArea(&box, self->field_04, self->field_198, 1, 0);
         if (fn_803865B8(self->mPlayer)) {
             switch (fn_8037EFB4(self->mPlayer)) {
             case 0:
@@ -411,7 +415,7 @@ extern "C" void fn_8034B088(NwokActor* self) {
         if (state == 5) {
             box = nwokRoomBox(self->field_04);
         }
-        fn_8022FEB8(&box, self->field_04, self->field_198, 1, 0);
+        Players_OfferInteractionInArea(&box, self->field_04, self->field_198, 1, 0);
         if (!Talk_IsFinished(self->mPlayer, self->field_198)) {
             break;
         }
@@ -419,7 +423,7 @@ extern "C" void fn_8034B088(NwokActor* self) {
         switch (self->mState) {
         case 3:
         case 5:
-            fn_801F0D20(self, 0x3a);
+            Actor_PlayJingle(self, 0x3a);
             Sound_StartBgm(gSoundMgr, 0x1000007, 1, 0);
             fn_8022ADE4();
             self->mState = 6;
@@ -436,7 +440,7 @@ extern "C" void fn_8034B088(NwokActor* self) {
             self->mState = 0;
             break;
         case 12:
-            fn_8022FEB8(&box, self->field_04, self->field_198, 1, 0);
+            Players_OfferInteractionInArea(&box, self->field_04, self->field_198, 1, 0);
             if (Talk_IsFinished(self->mPlayer, self->field_198)) {
                 fn_801F6884(GetActorPool());
                 self->mState = 11;
@@ -449,7 +453,7 @@ extern "C" void fn_8034B088(NwokActor* self) {
             break;
         }
         box = nwokRoomBox(self->field_04);
-        fn_8022FEB8(&box, self->field_04, self->field_198, 0, 0);
+        Players_OfferInteractionInArea(&box, self->field_04, self->field_198, 0, 0);
         self->mPlayer = Talk_GetRequestingPlayer(self->field_198);
         if (self->mPlayer < 0) {
             break;
@@ -464,9 +468,9 @@ extern "C" void fn_8034B088(NwokActor* self) {
     }
     case 6:
         if (count >= self->mGoal) {
-            fn_801F0D20(self, 0x3b);
-            fn_80458508(gSoundMgr, 0);
-            fn_80138B7C(lbl_8053AAF8);
+            Actor_PlayJingle(self, 0x3b);
+            Sound_SetBgmTempoMode(gSoundMgr, 0);
+            fn_80138B7C(gGameContext);
             nwokTally((u8*)self, tallyTmp, tallyBox);
             for (s32 i = 0; i < 4; i++) {
                 fn_802D7844(GetAreaManager(), self->field_284[i], i);
@@ -478,7 +482,7 @@ extern "C" void fn_8034B088(NwokActor* self) {
         } else {
             self->field_270 = count;
             self->field_248++;
-            fn_8022FEB8(&box, self->field_04, self->field_198, 1, 0);
+            Players_OfferInteractionInArea(&box, self->field_04, self->field_198, 1, 0);
             self->mPlayer = Talk_GetRequestingPlayer(self->field_198);
             if (self->mPlayer >= 0 && fn_802300EC(self->mPlayer)) {
                 fn_8038938C(self->mPlayer, self->field_270);
@@ -505,7 +509,7 @@ extern "C" void fn_8034B088(NwokActor* self) {
         if (count < self->mGoal) {
             self->field_248++;
         }
-        fn_8022FEB8(&box, self->field_04, self->field_198, 1, 0);
+        Players_OfferInteractionInArea(&box, self->field_04, self->field_198, 1, 0);
         if (fn_803865B8(self->mPlayer)) {
             switch (self->mState) {
             case 7:
@@ -545,7 +549,7 @@ extern "C" void fn_8034B088(NwokActor* self) {
         box = nwokRoomBox(self->field_04);
         switch (self->mKind) {
         case 0:
-            fn_8022FEB8(&box, self->field_04, self->field_198, 0, 0);
+            Players_OfferInteractionInArea(&box, self->field_04, self->field_198, 0, 0);
             break;
         case 1:
             fn_8022FF8C(self->field_254, &box, self->field_04, self->field_198, 0, 0);
@@ -577,25 +581,25 @@ extern "C" void fn_8034B088(NwokActor* self) {
             box = nwokRoomBox(self->field_04);
             restrictArea = 0;
         }
-        fn_8022FEB8(&box, self->field_04, self->field_198, restrictArea, 0);
+        Players_OfferInteractionInArea(&box, self->field_04, self->field_198, restrictArea, 0);
         if (!fn_803865B8(self->mPlayer)) {
             break;
         }
         switch (self->mKind) {
         case 0:
-            if (self->field_258 < Game_CountActivePlayers(lbl_8053AAF8)) {
+            if (self->field_258 < Game_CountActivePlayers(gGameContext)) {
                 fn_803894BC(self->mPlayer, self->field_258 + 1);
                 fn_8038938C(self->mPlayer, self->mScores[self->field_258]);
                 fn_80389254(self->mPlayer, self->mScores[self->field_258] * 100);
                 if (self->mScores[self->field_258] > 0) {
                     if (fn_8038470C(self->mPlayer, 0x427) == 1) {
-                        fn_8043D874(lbl_8053AED0, self->field_258, self->mScores[self->field_258] * 100, 0);
+                        fn_8043D874(gHud, self->field_258, self->mScores[self->field_258] * 100, 0);
                         self->field_258++;
                     }
                 } else if (fn_8038470C(self->mPlayer, 0x428) == 1) {
                     self->field_258++;
                 }
-            } else if (self->field_258 == Game_CountActivePlayers(lbl_8053AAF8)) {
+            } else if (self->field_258 == Game_CountActivePlayers(gGameContext)) {
                 if (fn_8038470C(self->mPlayer, 0x429) == 1) {
                     self->field_258++;
                 }
@@ -631,7 +635,7 @@ extern "C" void fn_8034B088(NwokActor* self) {
         break;
     }
     case 11:
-        fn_8022FEB8(&box, self->field_04, self->field_198, 1, 0);
+        Players_OfferInteractionInArea(&box, self->field_04, self->field_198, 1, 0);
         self->mPlayer = Talk_GetRequestingPlayer(self->field_198);
         if (self->mPlayer < 0) {
             break;
@@ -705,14 +709,14 @@ extern "C" void fn_8034B088(NwokActor* self) {
         y -= self->field_0C.z;
         x = self->field_0C.x;
         camera.set(x, y, lbl_8054254C);
-        fn_8030C210(((void**)lbl_8053AB10)[9], &camera);
+        Camera_AddFocusPoint(((void**)gGraphicsMgr)[9], &camera);
     }
 }
 #pragma opt_propagation reset
 extern "C" void* GetActorPool(void);
 extern "C" s32 ActorPool_FindNextOfType(void* mgr, u32 code, s32 idx);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
-extern "C" u8* lbl_8053AAF8;
+extern "C" u8* gGameContext;
 extern "C" void fn_8034C358(void) {
     s32 list[30];
     s32 idx = -1;
@@ -726,7 +730,7 @@ extern "C" void fn_8034C358(void) {
             count++;
         }
     }
-    u8* g = lbl_8053AAF8;
+    u8* g = gGameContext;
     *(u32*)(g + GAME_RNG_SEED) = *(u32*)(g + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
     u32 bits = (*(u32*)(g + GAME_RNG_SEED) >> 9) | 0x3f800000;
     void* mgr = GetActorPool();

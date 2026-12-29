@@ -81,7 +81,7 @@ extern "C" void fn_801461E4(void* this_) {
     }
 }
 
-extern "C" s32 fn_8023AF14(f32* box, u32 room, s32 a, f32 f);
+extern "C" s32 FindPlayerInBox(f32* box, u32 room, s32 a, f32 f);
 extern "C" s32 fn_8023B8E4(f32* box, u32 room, f32* pt, s32 flag);
 extern "C" s32 fn_8023B768(f32* box, u32 room, f32* pt);
 extern "C" s32 fn_80237810(s32 i);
@@ -90,13 +90,13 @@ extern "C" void fn_80230EB8(s32 i, s32 a);
 extern "C" void fn_80236554(s32 i, s32 a, s32 b);
 extern "C" s32 fn_801F2718(void* a, u32 code);
 extern "C" void Actor_PlaySound(void* a, u32 code, u32 z);
-extern "C" void fn_8030C210(void* a, void* b);
+extern "C" void Camera_AddFocusPoint(void* a, void* b);
 extern "C" const f32 lbl_8053D04C;
 extern "C" const f32 lbl_8053D054;
 extern "C" const f32 lbl_8053D058;
 extern "C" const f32 lbl_8053D05C;
-extern "C" u32 lbl_8053AAF8;
-extern "C" u32 lbl_8053AB10;
+extern "C" u32 gGameContext;
+extern "C" u32 gGraphicsMgr;
 extern "C" s32 lbl_8053AB9C;
 extern "C" s32 lbl_8053ABEC;
 extern "C" u8 sincosTable___5JMath[];
@@ -125,7 +125,7 @@ extern "C" void fn_80146364(Heart* heart) {
         velocity->z -= lbl_8053D04C;
         if (velocity->z < lbl_8053D050) {
             heart->mDriftDirection = 0;
-            u8* gameState = (u8*)lbl_8053AAF8;
+            u8* gameState = (u8*)gGameContext;
             *(u32*)(gameState + GAME_RNG_SEED) = *(u32*)(gameState + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
             u32 randomFloatBits = (*(u32*)(gameState + GAME_RNG_SEED) >> 9) | 0x3f800000;
             if (*(f32*)&randomFloatBits - lbl_8053D048 < lbl_8053D054) {
@@ -156,7 +156,7 @@ extern "C" void fn_80146364(Heart* heart) {
         velocity->y += lbl_8053D04C;
         if (velocity->y > lbl_8053D050) {
             heart->mDriftDirection = 0;
-            register u8* gameState = (u8*)lbl_8053AAF8;
+            register u8* gameState = (u8*)gGameContext;
             *(u32*)(gameState + GAME_RNG_SEED) = *(u32*)(gameState + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
             u32 randomFloatBits = (*(u32*)(gameState + GAME_RNG_SEED) >> 9) | 0x3f800000;
             if (*(f32*)&randomFloatBits - lbl_8053D048 < lbl_8053D054) {
@@ -199,10 +199,10 @@ extern "C" void fn_80146364(Heart* heart) {
         pickupBounds[2] += previousPosition[0];
         pickupBounds[3] += previousPosition[1];
         s32 checkHeight = 1;
-        if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
+        if (*(u8*)(gGameContext + 0x7f) != 0) {
             checkHeight = 0;
         }
-        s32 touchingPlayer = fn_8023AF14(pickupBounds, heart->mRoom, checkHeight, lbl_8053D050);
+        s32 touchingPlayer = FindPlayerInBox(pickupBounds, heart->mRoom, checkHeight, lbl_8053D050);
         long overlappingPlayer = fn_8023B8E4(pickupBounds, heart->mRoom, previousPosition, 1);
         if (0 > overlappingPlayer) {
             fn_8023B768(pickupBounds, heart->mRoom, previousPosition);
@@ -233,7 +233,7 @@ extern "C" void fn_80146364(Heart* heart) {
     }
     if ((s32)heart->mRoom < 8) {
         ((JGeometry::TVec3f*)&renderPos)->set(position->x, position->y - position->z, lbl_8053D050);
-        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), &renderPos);
+        Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), &renderPos);
     }
 }
 

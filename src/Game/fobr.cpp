@@ -35,9 +35,9 @@ public:
 
 extern "C" void Actor_DrawSprite(u8* this_, void* lbl, s32 idx, void* args, u32 mask, f32 a, f32 b);
 extern "C" void Actor_DrawShadow(s32 idx, f32* pos, void* args, u32 mask, void* lbl, u32 p6, u8* p7);
-extern "C" void fn_802F86CC(void* mgr, f32* pos, void* name, u32 id, void* args, f32 a, f32 b);
+extern "C" void Map_DrawSpriteFrame(void* mgr, f32* pos, void* name, u32 id, void* args, f32 a, f32 b);
 extern char lbl_8046A384[];
-extern void* lbl_8053AB10;
+extern void* gGraphicsMgr;
 extern "C" void* GetActorPool();
 extern "C" s32 fn_801F82CC(void* mgr, u8* this_, u8 kind, f32 radius);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
@@ -127,7 +127,7 @@ extern "C" void fn_8020B500(u8* param_1) {
     *(s32*)(param_1 + 0x248) = 1;
 }
 
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern "C" void fn_8020B558(u8* this_) {
     if (*(s32*)(this_ + 0x248) != 0) {
         FobrArgs args;
@@ -167,9 +167,9 @@ extern "C" void fn_8020B558(u8* this_) {
                 Actor_DrawShadow(*(s32*)(this_ + 4), (f32*)(this_ + 0xc), &args, 7, lbl_8046A384, iVar6, 0);
             }
             if (*(s32*)(this_ + 4) < 8) {
-                FobrResMgr* m = (FobrResMgr*)*(void**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
+                FobrResMgr* m = (FobrResMgr*)*(void**)((u8*)gGameContext + GAME_UI_ARCHIVE);
                 void* name = (void*)m->load(0x534F4220, lbl_8046A384);
-                fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), (f32*)(this_ + 0xc), name, iVar6, &args, lbl_8053F9B8, lbl_8053F9B8);
+                Map_DrawSpriteFrame(*(void**)((u8*)gGraphicsMgr + 0x20), (f32*)(this_ + 0xc), name, iVar6, &args, lbl_8053F9B8, lbl_8053F9B8);
             }
         }
     }
@@ -177,18 +177,18 @@ extern "C" void fn_8020B558(u8* this_) {
 
 extern "C" void* GetActorPool();
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
-extern "C" void fn_802075D8(void*, u16);
+extern "C" void ActorGroup_OnMemberGone(void*, u16);
 extern "C" void v07__5ActorFv(void*);
 extern "C" void fn_8020B74C(u8* this_) {
     void* actor = ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x2A8));
     if (actor != 0) {
-        fn_802075D8(actor, *(u16*)(this_ + 0x94));
+        ActorGroup_OnMemberGone(actor, *(u16*)(this_ + 0x94));
     }
     v07__5ActorFv(this_);
 }
 
 extern "C" void* GetAreaManager();
-extern "C" void fn_8030C210(void* mgr, f32* pos);
+extern "C" void Camera_AddFocusPoint(void* mgr, f32* pos);
 extern "C" const f32 lbl_8053F9D0;
 #pragma gen_fsel on
 extern "C" void fn_8020B798(u8* param_1) {
@@ -208,7 +208,7 @@ extern "C" void fn_8020B798(u8* param_1) {
         vec[2] = lbl_8053F9C4;
         f32 t = lbl_8053F9D0 + box[1];
         vec[1] = t >= y ? t : y;
-        fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), vec);
+        Camera_AddFocusPoint(*(void**)((u8*)gGraphicsMgr + 0x24), vec);
     }
 }
 #pragma gen_fsel off
@@ -343,7 +343,7 @@ extern "C" void fn_8020BCE4(char* this_) {
 }
 
 extern "C" void ItemBase_Init(void* this_);
-extern "C" void fn_801D2608(void* p, void* tbl, s32 n);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void* p, void* tbl, s32 n);
 extern "C" void AnmSeqCtrl_SetSeq(void* p, s32 a, s32 b, s32 c);
 extern "C" void* GetAreaManager(void);
 extern "C" const f32 lbl_8053F9DC;
@@ -378,7 +378,7 @@ extern "C" void fn_8020BD00(void* this_) {
     *(s32*)(p + 0x250) = -1;
     *(f32*)(p + 0x254) = 0.0f;
     *(f32*)(p + 0x258) = 0.0f;
-    fn_801D2608(p + 0x270, lbl_8053A170, 1);
+    AnmSeqCtrl_SetSequenceTable(p + 0x270, lbl_8053A170, 1);
     AnmSeqCtrl_SetSeq(p + 0x270, 0, 2, 0);
     kind = *(s32*)(p + 0x4);
     record = (char*)GetAreaManager();

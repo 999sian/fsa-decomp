@@ -134,14 +134,14 @@ struct NZMI_Random {
     }
 };
 struct NZMI_Game { u8 pad[GAME_RNG_SEED]; NZMI_Random rnd; };
-extern NZMI_Game* lbl_8053AAF8;
-static inline s32 NZMI_rand(f32 r) { return r * lbl_8053AAF8->rnd.get(); }
+extern NZMI_Game* gGameContext;
+static inline s32 NZMI_rand(f32 r) { return r * gGameContext->rnd.get(); }
 static inline f32 NZMI_randg(NZMI_Game* g, f32 r) { return r * g->rnd.get(); }
 
 extern "C" s32 fn_801F3D94(void* this_, s32 a);
 extern "C" u8 fn_801F305C(void* this_);
-extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
-extern "C" u8 fn_801F2B7C(void* this_, u32 a, s32 b, u32 c);
+extern "C" u8 Actor_ResolveTerrainCollision(void* this_, s32 a, s32 b);
+extern "C" u8 Actor_HitOverlappingPlayers(void* this_, u32 a, s32 b, u32 c);
 extern "C" u8 v17__5ActorFiPf(void* this_, s32 room, void* pos);
 extern "C" void Actor_FindNearestPlayer(void* this_, void* room, s16* a, s32* dir, f32* dist, s32* player, s32 b, s32 c);
 extern "C" void Actor_PlaySound(void* this_, u32 id, s32 c);
@@ -153,7 +153,7 @@ static inline void NZMI_move(NZMI_Actor* this_) {
 }
 
 static inline void NZMI_restartWander(NZMI_Actor* this_) {
-    this_->mStateDuration = (s32)(50.0f * lbl_8053AAF8->rnd.get()) + 0x32;
+    this_->mStateDuration = (s32)(50.0f * gGameContext->rnd.get()) + 0x32;
     this_->mState = 1;
     this_->mStateTimer = 0;
 }
@@ -197,7 +197,7 @@ static inline void NZMI_face(NZMI_Actor* this_) {
 // NZMI update (vtable slot 3)
 extern "C" void fn_800F3E08(NZMI_Actor* this_) {
     if (fn_801F3D94(this_, 1) != 0 || fn_801F305C(this_)) {
-        fn_801F2618(this_, 0, 0);
+        Actor_ResolveTerrainCollision(this_, 0, 0);
         return;
     }
     this_->mFrameTick += 1;
@@ -210,11 +210,11 @@ extern "C" void fn_800F3E08(NZMI_Actor* this_) {
     }
     bool hit;
     if (this_->mIsLargeVariant != 0) {
-        hit = fn_801F2B7C(this_, this_->mHitType, -1, 4);
+        hit = Actor_HitOverlappingPlayers(this_, this_->mHitType, -1, 4);
     } else {
-        hit = fn_801F2B7C(this_, this_->mHitType, -1, 1);
+        hit = Actor_HitOverlappingPlayers(this_, this_->mHitType, -1, 1);
     }
-    u8 wall = fn_801F2618(this_, 0, 0);
+    u8 wall = Actor_ResolveTerrainCollision(this_, 0, 0);
     if (wall && v17__5ActorFiPf(this_, this_->mRoomId, &this_->mPosX) == 1) {
         this_->vf24();
         return;
@@ -244,7 +244,7 @@ extern "C" void fn_800F3E08(NZMI_Actor* this_) {
         this_->mStateTimer += 1;
         if (this_->mStateTimer == this_->mStateDuration) {
             this_->mStateDuration = NZMI_rand(80.0f) + 10;
-            this_->mDirIndex = NZMI_randg(lbl_8053AAF8, 4.0f);
+            this_->mDirIndex = NZMI_randg(gGameContext, 4.0f);
             this_->mState = 0;
             Actor_PlaySound(this_, 0x400A6, 0);
             this_->mStateTimer = 0;

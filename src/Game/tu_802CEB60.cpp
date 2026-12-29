@@ -1,11 +1,13 @@
 #include "types.h"
+#define GAME_ACTOR_USE_SDK_VEC
+#include "Game/Actor.h"
 #include "Game/ItemBase.h"
 #include "Game/BreakableDrop.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 
 typedef JGeometry::TVec3<f32> YasiVec;
-extern "C" f32 lbl_80540E48;
+extern "C" f32 sBreakableZero;
 extern "C" f32 lbl_80540E58;
 extern "C" f32 lbl_80540E5C;
 extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr, u32 param, s32 p6, s32 p7);
@@ -15,14 +17,14 @@ extern "C" u8 fn_802DEB58();
 extern "C" u8 fn_802DEBF8();
 extern "C" s32 RandomInt(s32 range);
 extern "C" void Breakable_SpawnDrop(char* p);
-extern "C" BOOL fn_802CF598(char* p);
+extern "C" BOOL Breakable_BurnInBlaze(char* p);
 extern "C" void* GetActorPool();
 extern "C" void Actor_PlaySound(void* a, u32 code, u32 z);
 extern "C" s32 SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
 
 void operator delete(void* p);
 extern "C" void __dt__5ActorFv(void* this_, int how);
-extern "C" void fn_801F132C(void* a, void* b, void* c, void* d);
+extern "C" void Actor_IsBlockedAtWithCooldown(void* a, void* b, void* c, void* d);
 extern "C" char lbl_804A92D0[];
 
 struct Vt802CEBC0 {
@@ -52,7 +54,7 @@ extern "C" void fn_802CEBC0(Vt802CEBC0* p) {
 }
 
 extern "C" void fn_802CEBEC(void* this_, void* b, void* c) {
-    fn_801F132C(this_, b, c, (char*)this_ + 0x23c);
+    Actor_IsBlockedAtWithCooldown(this_, b, c, (char*)this_ + 0x23c);
 }
 
 #if defined(VERSION_G4SP01)
@@ -148,7 +150,7 @@ extern "C" void Breakable_Break(char* p) {
     BreakableDropActor* drop = (BreakableDropActor*)p;
     if ((s32)drop->room >= 8) {
         YasiVec pos(drop->position);
-        pos.z = lbl_80540E48;
+        pos.z = sBreakableZero;
         Actor_CreateByID(GetActorPool(), 'KMRI', drop->room, &pos, 4, -1, -1);
         if (drop->variant == BREAKABLE_VARIANT_STANDARD) {
             Actor_PlaySound(p, 0x30006, 0);
@@ -170,7 +172,7 @@ extern "C" void Breakable_Break(char* p) {
                 Actor_PlaySound(p, 0x5003f, 0);
             }
         } else {
-            fn_802CF598(p);
+            Breakable_BurnInBlaze(p);
             SpawnParticleEffect(drop->room, &drop->position, lbl_80540E5C, 0x357, 0, 0, 0, 0, 1);
             Actor_PlaySound(p, 0x30006, 0);
             drop->dropMode = 2;
@@ -221,7 +223,7 @@ static inline f32* roomOffset(s32 room) {
     return (f32*)(base + 0xdc);
 }
 
-extern "C" BOOL fn_802CF598(char* p) {
+extern "C" BOOL Breakable_BurnInBlaze(char* p) {
     f32 x0 = *(f32*)(p + 0x60);
     f32 y0 = *(f32*)(p + 0x64);
     f32 x1 = *(f32*)(p + 0x68);
@@ -300,63 +302,64 @@ extern "C" BOOL fn_802CF598(char* p) {
 
 extern "C" YasiVec* GetPlayerPos(s32);
 extern "C" s32 GetPlayerRoom(s32);
-extern "C" u8 fn_8023BCD4(s32);
-extern "C" u8 fn_801F2618(void*, s32, s32);
-extern "C" u8 fn_801F2B7C(void*, s32, s32, s32);
+extern "C" u8 GetPlayerDrawAlpha(s32);
+extern "C" u8 Actor_ResolveTerrainCollision(void*, s32, s32);
+extern "C" u8 Actor_HitOverlappingPlayers(void*, s32, s32, s32);
 extern "C" u8 fn_801F2B20(void*, s32);
 extern "C" s32 fn_80226AE0(void*, s32);
 extern "C" void fn_802D7310(void*, s32, u8);
-extern "C" f32 lbl_80540E60;
-extern "C" f32 lbl_80540E64;
-extern char* lbl_8053AAF8;
-extern "C" void fn_802CF814(char* p) {
-    if (*(s32*)(p + 0x238) != 2) {
-        *(u8*)(p + 0x244) = 0xff;
-        if (*(u8*)(p + 0xc4) != 0) {
-            YasiVec* h = GetPlayerPos(*(s32*)(p + 0xc8));
-            YasiVec* pos = (YasiVec*)(p + 0xc);
-            pos->x = h->x;
-            pos->y = h->y;
-            pos->z = h->z;
-            *(s32*)(p + 4) = GetPlayerRoom(*(s32*)(p + 0xc8));
-            *(u8*)(p + 0x244) = fn_8023BCD4(*(s32*)(p + 0xc8));
+extern "C" f32 sBreakableGravityZ;
+extern "C" f32 sBreakableGravityY;
+extern char* gGameContext;
+/* Follow the carrier, test for impacts in flight, or clear the area bit when the effect expires. */
+extern "C" void BreakableDrop_Update(BreakableDropActor* drop) {
+    if (drop->variant != BREAKABLE_VARIANT_EFFECT) {
+        drop->drawAlpha = 0xff;
+        if (drop->carried != 0) {
+            YasiVec* carrierPos = GetPlayerPos(drop->playerIndex);
+            YasiVec* pos = &drop->position;
+            pos->x = carrierPos->x;
+            pos->y = carrierPos->y;
+            pos->z = carrierPos->z;
+            drop->room = GetPlayerRoom(drop->playerIndex);
+            drop->drawAlpha = GetPlayerDrawAlpha(drop->playerIndex);
         } else {
-            s32 room = *(s32*)(p + 4);
-            char* base = (char*)((u32)GetAreaManager() + 0x10000) + room;
-            if (*(u8*)(base + 0x31df) == 0) {
-                *(f32*)(p + 0x44) += lbl_80540E60;
-                *(YasiVec*)(p + 0xc) += *(YasiVec*)(p + 0x3c);
-                s32 hit = *(s32*)(p + 0x114);
-                if (*(u8*)(lbl_8053AAF8 + 0x7f)) hit = 0;
-                if (*(f32*)(p + 0x14) < lbl_80540E48 || fn_801F2618(p, 0, 0)) {
-                    ((Vt802CEBC0*)p)->m7();
-                } else if (fn_801F2B7C(p, hit, *(s32*)(p + 0xc8), 1) || fn_801F2B20(p, 0)) {
-                    ((Vt802CEBC0*)p)->m7();
+            s32 room = drop->room;
+            char* roomFlags = (char*)((u32)GetAreaManager() + 0x10000) + room;
+            if (*(u8*)(roomFlags + 0x31df) == 0) {
+                drop->velocity.z += sBreakableGravityZ;
+                drop->position += drop->velocity;
+                s32 hitType = drop->hitType;
+                if (*(u8*)(gGameContext + 0x7f)) hitType = 0;
+                if (drop->position.z < sBreakableZero || Actor_ResolveTerrainCollision(drop, 0, 0)) {
+                    ((Vt802CEBC0*)drop)->m7();
+                } else if (Actor_HitOverlappingPlayers(drop, hitType, drop->playerIndex, 1) || fn_801F2B20(drop, 0)) {
+                    ((Vt802CEBC0*)drop)->m7();
                 }
             } else {
-                if (*(u8*)(p + 0x245) == 0) {
-                    *(f32*)(p + 0x10) -= *(f32*)(p + 0x14);
-                    *(f32*)(p + 0x14) = 0.0f;
-                    *(f32*)(p + 0x44) = 0.0f;
-                    *(u8*)(p + 0x245) = 1;
+                if (drop->sideViewInitialized == 0) {
+                    drop->position.y -= drop->position.z;
+                    drop->position.z = 0.0f;
+                    drop->velocity.z = 0.0f;
+                    drop->sideViewInitialized = 1;
                 }
-                *(f32*)(p + 0x40) += lbl_80540E64;
-                *(YasiVec*)(p + 0xc) += *(YasiVec*)(p + 0x3c);
-                s32 hit = *(s32*)(p + 0x114);
-                if (*(u8*)(lbl_8053AAF8 + 0x7f)) hit = 0;
-                if (fn_801F2618(p, 0, 0)) {
-                    ((Vt802CEBC0*)p)->m7();
-                } else if (fn_801F2B7C(p, hit, *(s32*)(p + 0xc8), 1) || fn_801F2B20(p, 0)) {
-                    ((Vt802CEBC0*)p)->m7();
+                drop->velocity.y += sBreakableGravityY;
+                drop->position += drop->velocity;
+                s32 hitType = drop->hitType;
+                if (*(u8*)(gGameContext + 0x7f)) hitType = 0;
+                if (Actor_ResolveTerrainCollision(drop, 0, 0)) {
+                    ((Vt802CEBC0*)drop)->m7();
+                } else if (Actor_HitOverlappingPlayers(drop, hitType, drop->playerIndex, 1) || fn_801F2B20(drop, 0)) {
+                    ((Vt802CEBC0*)drop)->m7();
                 }
             }
         }
     } else {
-        --*(s32*)(p + 0x240);
-        if (*(s32*)(p + 0x240) == 0) {
-            s32 bit = fn_80226AE0(p + 0xc, *(s32*)(p + 4));
-            fn_802D7310(GetAreaManager(), bit, 0);
-            *(u8*)(p + 0x11c) = 0;
+        --drop->effectTimer;
+        if (drop->effectTimer == 0) {
+            s32 areaBit = fn_80226AE0(&drop->position, drop->room);
+            fn_802D7310(GetAreaManager(), areaBit, 0);
+            drop->active = 0;
         }
     }
 }

@@ -51,20 +51,22 @@ void *JASTaskThread::allocCallStack(JASTaskCb taskCb, void *p)
     return stack;
 }
 
-int JASTaskThread::sendCmdMsg(JASTaskCb cb, const void *src, u32 size)
+// Queues a call of taskCb on this thread, with a copy of the size bytes at src as its argument.
+// Returns 0 if the command heap or the message queue is full.
+int JASTaskThread::sendCmdMsg(JASTaskCb taskCb, const void *src, u32 size)
 {
-    void *stack = allocCallStack(cb, src, size);
-    if (stack == NULL)
+    void *callStack = allocCallStack(taskCb, src, size);
+    if (callStack == NULL)
     {
         return 0;
     }
 
-    BOOL msg = sendMessage(stack);
-    if (msg == FALSE)
+    BOOL sent = sendMessage(callStack);
+    if (sent == FALSE)
     {
-        JASKernel::getCommandHeap()->free(stack);
+        JASKernel::getCommandHeap()->free(callStack);
     }
-    return msg;
+    return sent;
 }
 
 int JASTaskThread::sendCmdMsg(JASTaskCb cb, void *p)

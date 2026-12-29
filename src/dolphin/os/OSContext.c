@@ -506,14 +506,11 @@ ASM void OSInitContext(register OSContext* context, register u32 pc, register u3
 #endif // clang-format on
 }
 
-/**
- * @note Address: 0x800ED24C
- * @note Size: 0x2A8
- */
+/* Print the saved registers and follow up to 16 stack frames from the saved stack pointer. */
 void OSDumpContext(OSContext* context)
 {
 	u32 i;
-	u32* p;
+	u32* frame;
 
 	OSReport("------------------------- Context 0x%08x -------------------------\n", context);
 
@@ -531,14 +528,14 @@ void OSDumpContext(OSContext* context)
 	}
 
 	if (context->state & OS_CONTEXT_STATE_FPSAVED) {
-		OSContext* currentContext;
-		OSContext fpuContext;
-		BOOL enabled;
+		OSContext* previousContext;
+		OSContext scratchContext;
+		BOOL interruptsEnabled;
 
-		enabled        = OSDisableInterrupts();
-		currentContext = OSGetCurrentContext();
-		OSClearContext(&fpuContext);
-		OSSetCurrentContext(&fpuContext);
+		interruptsEnabled = OSDisableInterrupts();
+		previousContext   = OSGetCurrentContext();
+		OSClearContext(&scratchContext);
+		OSSetCurrentContext(&scratchContext);
 
 		OSReport("\n\nFPRs----------\n");
 		for (i = 0; i < 32; i += 2) {
@@ -549,14 +546,14 @@ void OSDumpContext(OSContext* context)
 			OSReport("ps%d \t= 0x%x \t ps%d \t= 0x%x\n", i, (u32)context->psf[i], i + 1, (u32)context->psf[i + 1]);
 		}
 
-		OSClearContext(&fpuContext);
-		OSSetCurrentContext(currentContext);
-		OSRestoreInterrupts(enabled);
+		OSClearContext(&scratchContext);
+		OSSetCurrentContext(previousContext);
+		OSRestoreInterrupts(interruptsEnabled);
 	}
 
 	OSReport("\nAddress:      Back Chain    LR Save\n");
-	for (i = 0, p = (u32*)context->gpr[1]; p && (u32)p != 0xffffffff && i++ < 16; p = (u32*)*p) {
-		OSReport("0x%08x:   0x%08x    0x%08x\n", p, p[0], p[1]);
+	for (i = 0, frame = (u32*)context->gpr[1]; frame && (u32)frame != 0xffffffff && i++ < 16; frame = (u32*)*frame) {
+		OSReport("0x%08x:   0x%08x    0x%08x\n", frame, frame[0], frame[1]);
 	}
 }
 

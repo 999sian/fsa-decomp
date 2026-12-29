@@ -56,7 +56,7 @@ extern "C" void fn_8013B414(void* a, f32* b, s32 c);
 extern const char lbl_805433C0;
 extern const char lbl_805433C4;
 extern char lbl_8047641C[];
-extern "C" void fn_802F86CC(void* mgr, void* pos, void* res, s32 id, DrawRec* rec, f32 sx, f32 sy);
+extern "C" void Map_DrawSpriteFrame(void* mgr, void* pos, void* res, s32 id, DrawRec* rec, f32 sx, f32 sy);
 
 struct SprMgr_803A8F5C {
     virtual void v08();
@@ -142,7 +142,7 @@ struct MsgGame {
     u8 pad[GAME_RNG_SEED];
     MsgRandom rnd;
 };
-extern MsgGame* lbl_8053AAF8;
+extern MsgGame* gGameContext;
 
 extern "C" void __dl__FPv(void* p);
 
@@ -158,8 +158,8 @@ struct VObj_803A8DFC {
 };
 
 extern "C" s32 fn_8037EFB4(s32 idx);
-extern "C" void fn_8013B490(void* p);
-extern void* lbl_8053AB10;
+extern "C" void Graphics_SetOrthoPort(void* p);
+extern void* gGraphicsMgr;
 // .sdata2 constants of this TU (0.0f, 800.0f, 640.0f); referenced by label until
 // the whole TU's literal pool can be emitted in order.
 extern const f32 lbl_805433C8;
@@ -168,12 +168,12 @@ extern const f32 lbl_805433DC;
 extern s32 lbl_804AF888[];
 
 extern "C" f32* getBounds__7J2DPaneFv(void* this_);
-extern "C" s32 fn_80388EEC(s32 idx);
+extern "C" s32 Talk_TryFinish(s32 idx);
 extern "C" void PlayMenuSound(void* obj, s32 id, s32 v);
 extern void* gSoundMgr;
-extern u8 lbl_8050DB0C[];
+extern u8 gMenuSettings[];
 extern u8 gSaveSlots[];
-extern void* lbl_8053AD30;
+extern void* gPadState;
 extern void* sManager__8JUTVideo;
 extern const f32 lbl_805433E8;
 extern const f32 lbl_805433CC;
@@ -275,9 +275,9 @@ struct FVec3 {
 
 struct Menu_803B2FB0;
 extern "C" void fn_803B2FB0(Menu_803B2FB0*);
-extern "C" u32 fn_80309D6C(void*, s32, s32);
+extern "C" u32 Pad_GetTriggeredButtons(void*, s32, s32);
 extern "C" u32 Pad_IsTriggered(void*, s32, s32);
-extern "C" s32 fn_8030AAF4(s32);
+extern "C" s32 PlayerIndexToPadChannel(s32);
 extern "C" void fn_803B236C(void*);
 extern "C" void* GetParticleSystem(void);
 extern "C" void* SpawnParticleEffect(u32, FVec3*, u32, u32, u32, u32, u32, u32, f32);
@@ -328,7 +328,7 @@ extern "C" void fn_803A8F5C(char* p) {
     s32 d;
     void* res;
     s32 j;
-    fn_8013B490(lbl_8053AB10);
+    Graphics_SetOrthoPort(gGraphicsMgr);
     if (*(u8*)(p + 0x4c0) >= 2) {
         q = p;
         for (i = 0; i < *(s32*)(p + 0x454); i++) {
@@ -408,14 +408,14 @@ extern "C" void fn_803A8F5C(char* p) {
             q += 4;
         }
     }
-    ((J2DScreen**)(p + 4))[*(s32*)(p + 0x450)]->draw(lbl_805433C8, lbl_805433C8, *(const J2DGrafContext**)((char*)lbl_8053AB10 + 0x10));
+    ((J2DScreen**)(p + 4))[*(s32*)(p + 0x450)]->draw(lbl_805433C8, lbl_805433C8, *(const J2DGrafContext**)((char*)gGraphicsMgr + 0x10));
     {
         f32 box[4];
         box[0] = lbl_805433C8;
         box[1] = lbl_805433C8;
         box[2] = lbl_805433CC;
         box[3] = lbl_805433D0;
-        fn_8013B414(lbl_8053AB10, box, 1);
+        fn_8013B414(gGraphicsMgr, box, 1);
     }
     pos = p;
     q = p;
@@ -428,8 +428,8 @@ extern "C" void fn_803A8F5C(char* p) {
             rec.b1c = 0xff;
         }
         d = *(s32*)(pos + 0x3c0);
-        res = ((SprMgr_803A8F5C*)*(void**)((char*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->v18(0x534f4220, lbl_8047641C);
-        fn_802F86CC(*(void**)((char*)lbl_8053AB10 + 0x20), q + 0x2f0, res, d, &rec, 1.0f, 1.0f);
+        res = ((SprMgr_803A8F5C*)*(void**)((char*)gGameContext + GAME_UI_ARCHIVE))->v18(0x534f4220, lbl_8047641C);
+        Map_DrawSpriteFrame(*(void**)((char*)gGraphicsMgr + 0x20), q + 0x2f0, res, d, &rec, 1.0f, 1.0f);
         if (*(u8*)(p + 0x4db) & ((1 << j) & 0xff)) {
             DrawRec rec2;
             if (*(u8*)(p + 0x4db) & ((1 << (j + 4)) & 0xff)) {
@@ -444,18 +444,18 @@ extern "C" void fn_803A8F5C(char* p) {
                 rec2.b1c = 0xff;
             }
             d = *(s32*)(pos + 0x3c0);
-            res = ((SprMgr_803A8F5C*)*(void**)((char*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->v18(0x534f4220, lbl_8047641C);
-            fn_802F86CC(*(void**)((char*)lbl_8053AB10 + 0x20), q + 0x2f0, res, d, &rec2, 1.0f, 1.0f);
+            res = ((SprMgr_803A8F5C*)*(void**)((char*)gGameContext + GAME_UI_ARCHIVE))->v18(0x534f4220, lbl_8047641C);
+            Map_DrawSpriteFrame(*(void**)((char*)gGraphicsMgr + 0x20), q + 0x2f0, res, d, &rec2, 1.0f, 1.0f);
         }
         pos += 4;
         q += 12;
     }
-    fn_8013B490(lbl_8053AB10);
-    ((J2DScreen**)(p + 0x10))[*(s32*)(p + 0x450)]->draw(lbl_805433C8, lbl_805433C8, *(const J2DGrafContext**)((char*)lbl_8053AB10 + 0x10));
-    ((J2DScreen*)*(void**)(p + 0x20))->draw(lbl_805433C8, lbl_805433C8, *(const J2DGrafContext**)((char*)lbl_8053AB10 + 0x10));
+    Graphics_SetOrthoPort(gGraphicsMgr);
+    ((J2DScreen**)(p + 0x10))[*(s32*)(p + 0x450)]->draw(lbl_805433C8, lbl_805433C8, *(const J2DGrafContext**)((char*)gGraphicsMgr + 0x10));
+    ((J2DScreen*)*(void**)(p + 0x20))->draw(lbl_805433C8, lbl_805433C8, *(const J2DGrafContext**)((char*)gGraphicsMgr + 0x10));
     if (*(u8*)(p + 0x4c0) == 3 || *(u8*)(p + 0x4c0) == 4) {
-        *((u8*)lbl_8053AB10 + 0x20) = 1;
-        *((u8*)lbl_8053AB10 + 0x21) = 4;
+        *((u8*)gGraphicsMgr + 0x20) = 1;
+        *((u8*)gGraphicsMgr + 0x21) = 4;
     }
     (*(VPane_803A8F5C**)(p + 0x170))->setAlpha(*(u8*)(p + 0x4c2));
     (*(VPane_803A8F5C**)(p + 0x170))->drawRect(0, 0, 0, lbl_805433C8, lbl_805433C8, lbl_805433D8, lbl_805433DC);
@@ -463,13 +463,13 @@ extern "C" void fn_803A8F5C(char* p) {
 
 extern "C" void fn_803A97A0(void* this_) {
     char* p = (char*)this_;
-    fn_8013B490(lbl_8053AB10);
+    Graphics_SetOrthoPort(gGraphicsMgr);
     if (*(u8*)(p + 0x4c0) >= 2) {
         (*(VObj_803A8DFC**)(p + 0x16c))->setAlpha(0xff - *(u8*)(p + 0x4c2));
     } else {
         (*(VObj_803A8DFC**)(p + 0x16c))->setAlpha(0);
     }
-    (*(J2DScreen**)(p + 0x1c))->draw(lbl_805433C8, lbl_805433C8, *(const J2DGrafContext**)((char*)lbl_8053AB10 + 0x10));
+    (*(J2DScreen**)(p + 0x1c))->draw(lbl_805433C8, lbl_805433C8, *(const J2DGrafContext**)((char*)gGraphicsMgr + 0x10));
 }
 
 extern u8 lbl_80529DEC[];
@@ -480,7 +480,7 @@ extern const f32 lbl_80543428;
 extern const f32 lbl_80543430;
 extern const f64 lbl_805433E0;
 extern const f64 lbl_805433B8;
-extern "C" s32 fn_80388EEC(s32 i);
+extern "C" s32 Talk_TryFinish(s32 i);
 extern "C" void PlayMenuSound(void* a, s32 b, s32 c);
 extern u8 lbl_80476270[];
 extern void* gSoundMgr;
@@ -488,9 +488,9 @@ extern void* lbl_8053AD68;
 extern "C" void fn_80128C58(u8 a);
 extern "C" void fn_8013A884(void* color);
 struct Menu_Intro;
-extern "C" void fn_803AA8F8(Menu_Intro* ip);
-extern "C" void fn_803AA1F8(Menu_Intro* p);
-extern "C" void fn_803A9AB8(Menu_Intro* p);
+extern "C" void Menu_AnimateIntroPanes(Menu_Intro* ip);
+extern "C" void Menu_UpdateFirstBarInput(Menu_Intro* p);
+extern "C" void Menu_UpdateSecondBarInput(Menu_Intro* p);
 
 struct AnmFrame {
     u8 pad0[6];
@@ -600,73 +600,74 @@ struct Menu_Intro {
     u8 m4dd;
 };
 
-extern "C" void fn_803A9830(Menu_Main* p) {
-    switch (p->mode) {
+extern "C" void Menu_UpdateMain(Menu_Main* menu) {
+    // Advance the menu fades and input states while looping the active screen animation.
+    switch (menu->mode) {
     case 0:
-        p->timer--;
-        if (p->timer == 0) {
-            p->mode = 1;
+        menu->timer--;
+        if (menu->timer == 0) {
+            menu->mode = 1;
         }
         break;
     case 1:
-        p->alpha += 2;
-        if (p->alpha >= 0xfe) {
-            p->alpha = 0xff;
-            p->mode = 2;
-            p->m4c1 = 1;
-            *(u8*)(*(u8**)((u8*)lbl_8053AB10 + 0x20) + 0x235c) = 0;
-            *(u8*)(*(u8**)((u8*)lbl_8053AB10 + 0x20) + 0x235d) = 0;
-            *(u8*)(*(u8**)((u8*)lbl_8053AB10 + 0x20) + 0x235e) = 0;
-            *(u8*)(*(u8**)((u8*)lbl_8053AB10 + 0x20) + 0x235f) = 0;
+        menu->alpha += 2;
+        if (menu->alpha >= 0xfe) {
+            menu->alpha = 0xff;
+            menu->mode = 2;
+            menu->m4c1 = 1;
+            *(u8*)(*(u8**)((u8*)gGraphicsMgr + 0x20) + 0x235c) = 0;
+            *(u8*)(*(u8**)((u8*)gGraphicsMgr + 0x20) + 0x235d) = 0;
+            *(u8*)(*(u8**)((u8*)gGraphicsMgr + 0x20) + 0x235e) = 0;
+            *(u8*)(*(u8**)((u8*)gGraphicsMgr + 0x20) + 0x235f) = 0;
             fn_80128C58(0xff);
-            u32 color = 0xffffff00;
-            fn_8013A884(&color);
+            u32 transparentWhite = 0xffffff00;
+            fn_8013A884(&transparentWhite);
         }
         break;
     case 2:
-        fn_803AA8F8((Menu_Intro*)p);
+        Menu_AnimateIntroPanes((Menu_Intro*)menu);
         break;
     case 3:
-        fn_803AA1F8((Menu_Intro*)p);
+        Menu_UpdateFirstBarInput((Menu_Intro*)menu);
         break;
     case 4:
-        fn_803A9AB8((Menu_Intro*)p);
+        Menu_UpdateSecondBarInput((Menu_Intro*)menu);
         break;
     case 6:
-        if (p->alpha >= 0xf5) {
-            p->alpha = 0xff;
+        if (menu->alpha >= 0xf5) {
+            menu->alpha = 0xff;
             if (lbl_80529DEC[SHARED_FLAG_OFFSET(0x24d)] == 1) {
-                p->mode = 5;
-                for (s32 i = 0; i < 4; i++) {
-                    EffHandle* h = p->handles[i];
-                    if (h != 0) {
-                        h->flags |= 1;
-                        h->m24 = 1;
-                        p->handles[i] = 0;
+                menu->mode = 5;
+                for (s32 slot = 0; slot < 4; slot++) {
+                    EffHandle* emitter = menu->handles[slot];
+                    if (emitter != 0) {
+                        emitter->flags |= JPAEMIT_StopEmitting;
+                        emitter->m24 = 1;
+                        menu->handles[slot] = 0;
                     }
                 }
             } else {
-                p->mode = 9;
+                menu->mode = 9;
             }
         } else {
-            p->alpha += 10;
+            menu->alpha += 10;
         }
         break;
     case 5:
-        if (p->alpha <= 10) {
-            p->alpha = 0;
+        if (menu->alpha <= 10) {
+            menu->alpha = 0;
             *(u8*)((u8*)lbl_8053AD68 + 0x1d) = 1;
         } else {
-            p->alpha -= 10;
+            menu->alpha -= 10;
         }
         break;
     }
-    p->frame++;
-    if (p->frame >= p->anms[p->cur]->maxFrame) {
-        p->frame = 0;
+    menu->frame++;
+    if (menu->frame >= menu->anms[menu->cur]->maxFrame) {
+        menu->frame = 0;
     }
-    p->anms[p->cur]->frame = p->frame;
-    p->screens[p->cur]->animation();
+    menu->anms[menu->cur]->frame = menu->frame;
+    menu->screens[menu->cur]->animation();
 }
 
 static inline void IntroUpdateBars(Menu_Intro* p) {
@@ -677,14 +678,14 @@ static inline void IntroUpdateBars(Menu_Intro* p) {
         f32 dy;
         if (p->total[i] < -500) {
             f32 ratio = -75000.0f / (f32)p->m434;
-            f32 height = (f32)*(s16*)(lbl_8050DB0C + 0x2b0);
+            f32 height = (f32)*(s16*)(gMenuSettings + 0x2b0);
             dy = ratio * height / 3000.0f;
         } else if (p->total[i] > 3000) {
             f32 ratio = 450000.0f / (f32)p->m434;
-            f32 height = (f32)*(s16*)(lbl_8050DB0C + 0x2b0);
+            f32 height = (f32)*(s16*)(gMenuSettings + 0x2b0);
             dy = ratio * height / 3000.0f;
         } else {
-            dy = (f32)*(s16*)(lbl_8050DB0C + 0x2b0) * (150.0f * (f32)p->total[i] / (f32)p->m434) / 3000.0f;
+            dy = (f32)*(s16*)(gMenuSettings + 0x2b0) * (150.0f * (f32)p->total[i] / (f32)p->m434) / 3000.0f;
         }
         f32 x = p->bars[i]->getBounds()->i.x;
         p->bars[i]->move(x, p->y3f0 - dy);
@@ -696,7 +697,7 @@ static inline void IntroUpdateBars(Menu_Intro* p) {
     }
 }
 
-extern "C" void fn_803A9AB8(Menu_Intro* p) {
+extern "C" void Menu_UpdateSecondBarInput(Menu_Intro* p) {
     if (p->m4c8 != 0xff) {
         s32 n = 0;
         p->m444--;
@@ -730,7 +731,7 @@ extern "C" void fn_803A9AB8(Menu_Intro* p) {
                 p->m3d0[i] = 0;
             }
         } else if (p->m3c0[i] == 0xc3) {
-            if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(i), 0x100)) {
+            if (Pad_GetTriggeredButtons(gPadState, PlayerIndexToPadChannel(i), 0x100)) {
                 p->m3d0[i]++;
                 p->m3c0[i] = 0xc4;
                 u32 msg = 0x20032;
@@ -757,7 +758,7 @@ extern "C" void fn_803A9AB8(Menu_Intro* p) {
             }
         }
     }
-    if (Pad_IsTriggered(lbl_8053AD30, 0x1100, -1)) {
+    if (Pad_IsTriggered(gPadState, 0x1100, -1)) {
         u8* game = gSaveSlots;
         u8* entry = game + *(s32*)(game + 0x10) * 0xc8;
         *(s32*)(entry + 0x30) = p->m320[0] + p->m320[1] + p->m320[2] + p->m320[3] + *(s32*)(entry + 0x30);
@@ -792,6 +793,9 @@ extern "C" void fn_803A9AB8(Menu_Intro* p) {
 
 extern const u64 lbl_80476310[][2];
 extern "C" void* fn_80403104(u32,const char*);
+// Results screen. m4c1: state (index of the per-frame handler); m4c3/m4c5: player
+// animation step and its frame count, m4c4/m4c6: the same for the winner animation
+// (sWinnerTimes = lbl_804AF8CC); ids[0..m4c8]: the winning players, m4c8 0xff: none.
 struct Menu_Join {
     u8 pad0[0x174];
     MsgSinkObj2* sinks[4];      // 0x174
@@ -912,7 +916,7 @@ extern "C" void fn_803AB494(char* p) {
                     (*(J2DPane**)(p + 0x60 + i * 4))->show();
                 }
                 (*(J2DPane**)(p + 0x30 + i * 4))->show();
-                f32 y = (f32)*(s16*)(lbl_8050DB0C + 0x2ae) + (365.0f + (*(J2DPane**)(p + 0x158 + i * 4))->getBounds()->i.y);
+                f32 y = (f32)*(s16*)(gMenuSettings + 0x2ae) + (365.0f + (*(J2DPane**)(p + 0x158 + i * 4))->getBounds()->i.y);
                 if (rank[i] != 0) {
                     y += 15.0f;
                 }
@@ -973,7 +977,7 @@ extern "C" void fn_803B35F8(void* this_, u32 flag);
 
 extern void* gSoundMgr;
 
-extern void* lbl_8053AD30;
+extern void* gPadState;
 extern "C" u32 Pad_IsTriggered(void* p, s32 a, s32 b);
 
 
@@ -1201,25 +1205,26 @@ extern "C" void fn_803ABCEC(Menu_Slide* p) {
     }
 }
 
+// The results screen as its score count-up sees it.
 struct Menu_Score {
     u8 pad0[0x158];
-    J2DPane* rects[4];          // 0x158
+    J2DPane* rects[4];          // 0x158: score panes
     u8 pad168[0x1a8 - 0x168];
-    EffHandle* effs[4];         // 0x1a8
+    EffHandle* effs[4];         // 0x1a8: sparkle while a score counts up
     u8 pad1b8[0x320 - 0x1b8];
-    s32 disp[4];                // 0x320
+    s32 disp[4];                // 0x320: score shown, steps toward the real one
     u8 pad330[0x3c0 - 0x330];
-    s32 state[4];               // 0x3c0
+    s32 state[4];               // 0x3c0: per-player animation state
     u8 pad3d0[0x438 - 0x3d0];
-    s32 doneCount;              // 0x438
+    s32 doneCount;              // 0x438: scores settled as of last frame
     u8 pad43c[0x454 - 0x43c];
-    s32 count;                  // 0x454
+    s32 count;                  // 0x454: players
     u8 pad458[0x4ac - 0x458];
-    u8 ids[4];                  // 0x4ac
+    u8 ids[4];                  // 0x4ac: winning players
     u8 pad4b0[0x4c1 - 0x4b0];
-    u8 m4c1;
+    u8 m4c1;                    // state (index of the per-frame handler)
     u8 pad4c2[0x4c8 - 0x4c2];
-    u8 m4c8;
+    u8 m4c8;                    // index of the last winner in ids, 0xff: none
 };
 
 struct GameInfo {
@@ -1230,69 +1235,72 @@ struct GameInfo {
     s32 m190[4];                // 0x190
 };
 
-extern "C" void fn_803AC6FC(Menu_Score* p) {
-    s32 done = 0;
-    s32 best = -999999;
-    s32 n = 0;
+// One frame of the results screen's score count: each shown score steps by 2 toward the
+// player's real score (with a sparkle while it rises). When all have settled, picks the
+// players with the top score as winners, starts their animation and plays the fanfare.
+extern "C" void ResultsMenu_CountUpScores(Menu_Score* menu) {
+    s32 settled = 0;
+    s32 bestScore = -999999;
+    s32 winner = 0;
     s32 i;
-    for (i = 0; i < p->count; i++) {
-        if (p->disp[i] < ((GameInfo*)lbl_80529DEC)->score[i]) {
-            if (p->effs[i] == 0) {
-                FVec3 v(p->rects[i]->mGlobalBounds.i.x + p->rects[i]->mBounds.getWidth() / 2, 0.0f, 0.0f);
-                p->effs[i] = (EffHandle*)SpawnParticleEffect(0, &v, 0x3dd, 0, 0, 0, 0, 1, 1.0f);
+    for (i = 0; i < menu->count; i++) {
+        if (menu->disp[i] < ((GameInfo*)lbl_80529DEC)->score[i]) {
+            if (menu->effs[i] == 0) {
+                FVec3 effectPos(menu->rects[i]->mGlobalBounds.i.x + menu->rects[i]->mBounds.getWidth() / 2, 0.0f, 0.0f);
+                menu->effs[i] = (EffHandle*)SpawnParticleEffect(0, &effectPos, 0x3dd, 0, 0, 0, 0, 1, 1.0f);
             }
-            p->disp[i] += 2;
-            if (p->disp[i] >= ((GameInfo*)lbl_80529DEC)->score[i]) {
-                EffHandle* h = p->effs[i];
-                if (h != 0) {
-                    h->flags |= 1;
-                    h->m24 = 1;
-                    p->effs[i] = 0;
+            menu->disp[i] += 2;
+            if (menu->disp[i] >= ((GameInfo*)lbl_80529DEC)->score[i]) {
+                EffHandle* effect = menu->effs[i];
+                if (effect != 0) {
+                    effect->flags |= 1;
+                    effect->m24 = 1;
+                    menu->effs[i] = 0;
                 }
-                p->disp[i] = ((GameInfo*)lbl_80529DEC)->score[i];
-                done++;
+                menu->disp[i] = ((GameInfo*)lbl_80529DEC)->score[i];
+                settled++;
             }
-        } else if (p->disp[i] > ((GameInfo*)lbl_80529DEC)->score[i]) {
-            p->disp[i] -= 2;
-            if (p->disp[i] <= ((GameInfo*)lbl_80529DEC)->score[i]) {
-                p->disp[i] = ((GameInfo*)lbl_80529DEC)->score[i];
-                done++;
+        } else if (menu->disp[i] > ((GameInfo*)lbl_80529DEC)->score[i]) {
+            menu->disp[i] -= 2;
+            if (menu->disp[i] <= ((GameInfo*)lbl_80529DEC)->score[i]) {
+                menu->disp[i] = ((GameInfo*)lbl_80529DEC)->score[i];
+                settled++;
             }
         } else {
-            done++;
+            settled++;
         }
     }
-    if (done >= p->count) {
-        for (s32 j = 0; j < p->count; j++) {
-            s32 t = ((GameInfo*)lbl_80529DEC)->score[j];
-            if (best < t) {
-                p->m4c8 = 0;
-                best = t;
-                p->ids[p->m4c8] = j;
-            } else if (best == t) {
-                p->m4c8++;
-                p->ids[p->m4c8] = j;
+    if (settled >= menu->count) {
+        for (s32 player = 0; player < menu->count; player++) {
+            s32 score = ((GameInfo*)lbl_80529DEC)->score[player];
+            if (bestScore < score) {
+                menu->m4c8 = 0;
+                bestScore = score;
+                menu->ids[menu->m4c8] = player;
+            } else if (bestScore == score) {
+                menu->m4c8++;
+                menu->ids[menu->m4c8] = player;
             }
         }
-        for (i = 0; i < p->count; i++) {
-            if (p->m4c8 != 0xff && i == p->ids[n]) {
-                p->state[i] = 0x3e;
-                if (p->m4c8 > n) {
-                    n++;
+        for (i = 0; i < menu->count; i++) {
+            if (menu->m4c8 != 0xff && i == menu->ids[winner]) {
+                menu->state[i] = 0x3e;
+                if (menu->m4c8 > winner) {
+                    winner++;
                 }
             }
         }
-        if (p->m4c8 != 0xff) {
+        if (menu->m4c8 != 0xff) {
             PlayMenuSound(gSoundMgr, 0xf, -1);
             PlayMenuSound(gSoundMgr, 0x2a, -1);
         } else {
             PlayMenuSound(gSoundMgr, 0x2d, -1);
         }
-        p->doneCount = 0;
-        p->m4c1 = 0x1e;
+        menu->doneCount = 0;
+        menu->m4c1 = 0x1e;
     } else {
-        if (done != p->doneCount) {
-            p->doneCount = done;
+        if (settled != menu->doneCount) {
+            menu->doneCount = settled;
             PlayMenuSound(gSoundMgr, 0x10, -1);
         }
         PlayMenuSound(gSoundMgr, 0xe, -1);
@@ -1302,7 +1310,7 @@ extern "C" void fn_803AC6FC(Menu_Score* p) {
 // Slides the current results panes out and the next pane in, with A to skip the transition.
 extern "C" void fn_803AC998(Menu_Slide* p) {
     p->timer--;
-    if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1) != 0) {
+    if (Pad_IsTriggered(gPadState, 0x100, -1) != 0) {
         if (p->timer >= 60) {
             if (p->cur < 2) {
                 PANE(0x98)->hide();
@@ -1464,7 +1472,7 @@ extern "C" void fn_803ACDA4(Menu_Hits* menu) {
             if (results->m4c8 == 0) {
                 *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x64)) = menu->ids[0];
             } else {
-                s32 randomPlayer = (s32)(3.0f * lbl_8053AAF8->rnd.get_ufloat_1());
+                s32 randomPlayer = (s32)(3.0f * gGameContext->rnd.get_ufloat_1());
                 if (randomPlayer >= 3) {
                     randomPlayer = 2;
                 }
@@ -1483,10 +1491,13 @@ extern "C" void fn_803ACDA4(Menu_Hits* menu) {
     }
 }
 
-extern "C" void fn_803AD220(Menu_Slide* p) {
+// Results intro step 0x19: counts the timer down while the first banner (pane 0x9C) slides 150 units up and out and
+// the second (pane 0x98) slides back in, with a sound at each swap. Pressing A (0x100) skips it. At 0 the timer
+// restarts at 150, every row goes to state 0x3E and the intro moves on to step 0x1A.
+extern "C" void IntroSwapBanner(Menu_Slide* p) {
     p->timer--;
-    if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1) != 0) {
-        if (p->timer >= 0x3c) {
+    if (Pad_IsTriggered(gPadState, 0x100, -1) != 0) {
+        if (p->timer >= 60) {
             PANE(0x9c)->hide();
             { f32 x = PANE(0x9c)->getBounds()->i.x; PANE(0x9c)->move(x, PY(0x404)); }
             PANE(0x98)->show();
@@ -1495,28 +1506,28 @@ extern "C" void fn_803AD220(Menu_Slide* p) {
         }
         p->timer = 0;
     }
-    s32 t = p->timer;
-    if (t == 0) {
-        p->timer = 0x96;
+    s32 timer = p->timer;
+    if (timer == 0) {
+        p->timer = 150;
         p->m4c4 = 0;
         p->m4c6 = 0;
-        for (s32 i = 0; i < p->count; i++) {
-            p->state[i] = 0x3e;
+        for (s32 row = 0; row < p->count; row++) {
+            p->state[row] = 0x3e;
         }
         p->m4c1 = 0x1a;
-    } else if (t >= 0x8a) {
-        f32 off = -150.0f * ((f32)(12 - (t - 0x8a)) / 12.0f);
-        { f32 x = PANE(0x9c)->getBounds()->i.x; PANE(0x9c)->move(x, PY(0x404) + off); }
-        if (p->timer == 0x8a) {
+    } else if (timer >= 138) {
+        f32 slide = -150.0f * ((f32)(12 - (timer - 138)) / 12.0f);
+        { f32 x = PANE(0x9c)->getBounds()->i.x; PANE(0x9c)->move(x, PY(0x404) + slide); }
+        if (p->timer == 138) {
             PANE(0x9c)->hide();
             PANE(0x98)->show();
-            { f32 x = PANE(0x98)->getBounds()->i.x; PANE(0x98)->move(x, PY(0x408) + off); }
+            { f32 x = PANE(0x98)->getBounds()->i.x; PANE(0x98)->move(x, PY(0x408) + slide); }
         }
-    } else if (t >= 0x80) {
+    } else if (timer >= 128) {
         f32 x = PANE(0x98)->getBounds()->i.x;
-        f32 off = -150.0f * ((f32)(t - 0x80) / 12.0f);
-        PANE(0x98)->move(x, PY(0x408) + off);
-        if (p->timer == 0x80) {
+        f32 slide = -150.0f * ((f32)(timer - 128) / 12.0f);
+        PANE(0x98)->move(x, PY(0x408) + slide);
+        if (p->timer == 128) {
             { f32 x = PANE(0x9c)->getBounds()->i.x; PANE(0x9c)->move(x, PY(0x404)); }
             PlayMenuSound(gSoundMgr, 0x2c, -1);
         }
@@ -1600,7 +1611,7 @@ extern "C" void fn_803AD4B0(Menu_Hits* menu) {
 // When the timer runs out, the menu entries are reset and the menu moves to state 0x17.
 extern "C" void fn_803AD894(Menu_Slide* p) {
     p->timer--;
-    if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1) != 0) {
+    if (Pad_IsTriggered(gPadState, 0x100, -1) != 0) {
         if (p->timer >= 0x3c) {
             if (PANE(0x94)->isVisible()) {
                 PANE(0x94)->hide();
@@ -1659,41 +1670,44 @@ extern "C" void fn_803AD894(Menu_Slide* p) {
     }
 }
 
-extern "C" void fn_803ADC0C(Menu_Slide* p) {
+// Results intro step: counts the timer down while banner pane 0x94 slides 150 units up and out and pane 0xA0
+// slides back in its place, with a sound when it lands. Pressing A (0x100) skips it. At 0 the timer restarts at
+// 150, every row goes to state 0x3E and the intro moves on to step 0x15.
+extern "C" void IntroSwapBannerToA0(Menu_Slide* p) {
     p->timer--;
-    if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1) != 0) {
-        if (p->timer >= 0x3c) {
+    if (Pad_IsTriggered(gPadState, 0x100, -1) != 0) {
+        if (p->timer >= 60) {
             PANE(0x94)->hide();
             PANE(0xa0)->show();
-            { f32 x = PANE(0x94)->getBounds()->i.x; PANE(0x94)->move(x, PY(0x400)); }
-            { f32 x = PANE(0xa0)->getBounds()->i.x; PANE(0xa0)->move(x, PY(0x410)); }
+            MOVE_TO(0x94, 0x400, );
+            MOVE_TO(0xa0, 0x410, );
             PlayMenuSound(gSoundMgr, 0x2c, -1);
         }
         p->timer = 0;
     }
-    s32 t = p->timer;
-    if (t == 0) {
-        p->timer = 0x96;
+    s32 timer = p->timer;
+    if (timer == 0) {
+        p->timer = 150;
         p->m4c4 = 0;
         p->m4c6 = 0;
-        for (s32 i = 0; i < p->count; i++) {
-            p->state[i] = 0x3e;
+        for (s32 row = 0; row < p->count; row++) {
+            p->state[row] = 0x3e;
         }
         p->m4c1 = 0x15;
-    } else if (t >= 0x8a) {
-        f32 off = -150.0f * ((f32)(12 - (t - 0x8a)) / 12.0f);
-        { f32 x = PANE(0x94)->getBounds()->i.x; PANE(0x94)->move(x, PY(0x400) + off); }
-        if (p->timer == 0x8a) {
+    } else if (timer >= 138) {
+        f32 slide = -150.0f * ((f32)(12 - (timer - 138)) / 12.0f);
+        MOVE_TO(0x94, 0x400, + slide);
+        if (p->timer == 138) {
             PANE(0x94)->hide();
             PANE(0xa0)->show();
-            { f32 x = PANE(0xa0)->getBounds()->i.x; PANE(0xa0)->move(x, PY(0x410) + off); }
+            MOVE_TO(0xa0, 0x410, + slide);
         }
-    } else if (t >= 0x80) {
-        f32 x = PANE(0xa0)->getBounds()->i.x;
-        f32 off = -150.0f * ((f32)(t - 0x80) / 12.0f);
-        PANE(0xa0)->move(x, PY(0x410) + off);
-        if (p->timer == 0x80) {
-            { f32 x = PANE(0xa0)->getBounds()->i.x; PANE(0xa0)->move(x, PY(0x410)); }
+    } else if (timer >= 128) {
+        f32 paneX = PANE(0xa0)->getBounds()->i.x;
+        f32 slide = -150.0f * ((f32)(timer - 128) / 12.0f);
+        PANE(0xa0)->move(paneX, PY(0x410) + slide);
+        if (p->timer == 128) {
+            MOVE_TO(0xa0, 0x410, );
             PlayMenuSound(gSoundMgr, 0x2c, -1);
         }
     }
@@ -1783,7 +1797,7 @@ extern "C" void fn_803ADE9C(Menu_Coin* coinMenu) {
             coinMenu->doneCount = 0;
             coinMenu->timer = 0x96;
             u8 hasBonus = 0;
-            for (s32 i = 0; i < Game_CountActivePlayers(lbl_8053AAF8); i++) {
+            for (s32 i = 0; i < Game_CountActivePlayers(gGameContext); i++) {
                 if (fn_80403070(fn_80403414(i)) > 0) {
                     hasBonus = 1;
                 }
@@ -1839,65 +1853,72 @@ extern "C" void fn_803ADE9C(Menu_Coin* coinMenu) {
     }
 }
 
-extern "C" void fn_803AE308(Menu_Slide* p) {
+// Results intro step: counts the timer down while banner pane 0x90 slides 150 units up and out and pane 0x94
+// slides back in its place, with a sound at each swap. Pressing A (0x100) skips it. At 0 the timer restarts at
+// 150, every row goes to state 0x3E and the intro moves on to step 0x13.
+extern "C" void IntroSwapBannerTo94(Menu_Slide* p) {
     p->timer--;
-    if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1) != 0) {
-        if (p->timer >= 0x3c) {
+    if (Pad_IsTriggered(gPadState, 0x100, -1) != 0) {
+        if (p->timer >= 60) {
             PANE(0x90)->hide();
-            { f32 x = PANE(0x90)->getBounds()->i.x; PANE(0x90)->move(x, PY(0x3fc)); }
+            MOVE_TO(0x90, 0x3fc, );
             PANE(0x94)->show();
-            { f32 x = PANE(0x94)->getBounds()->i.x; PANE(0x94)->move(x, PY(0x400)); }
+            MOVE_TO(0x94, 0x400, );
             PlayMenuSound(gSoundMgr, 0x2c, -1);
         }
         p->timer = 0;
     }
-    s32 t = p->timer;
-    if (t == 0) {
-        p->timer = 0x96;
+    s32 timer = p->timer;
+    if (timer == 0) {
+        p->timer = 150;
         p->m4c4 = 0;
         p->m4c6 = 0;
-        for (s32 i = 0; i < p->count; i++) {
-            p->state[i] = 0x3e;
+        for (s32 row = 0; row < p->count; row++) {
+            p->state[row] = 0x3e;
         }
         p->m4c1 = 0x13;
-    } else if (t >= 0x8a) {
-        f32 off = -150.0f * ((f32)(12 - (t - 0x8a)) / 12.0f);
-        { f32 x = PANE(0x90)->getBounds()->i.x; PANE(0x90)->move(x, PY(0x3fc) + off); }
-        if (p->timer == 0x8a) {
+    } else if (timer >= 138) {
+        f32 slide = -150.0f * ((f32)(12 - (timer - 138)) / 12.0f);
+        MOVE_TO(0x90, 0x3fc, + slide);
+        if (p->timer == 138) {
             PANE(0x90)->hide();
             PANE(0x94)->show();
-            { f32 x = PANE(0x94)->getBounds()->i.x; PANE(0x94)->move(x, PY(0x400) + off); }
+            MOVE_TO(0x94, 0x400, + slide);
         }
-    } else if (t >= 0x80) {
-        f32 x = PANE(0x94)->getBounds()->i.x;
-        f32 off = -150.0f * ((f32)(t - 0x80) / 12.0f);
-        PANE(0x94)->move(x, PY(0x400) + off);
-        if (p->timer == 0x80) {
-            { f32 x = PANE(0x90)->getBounds()->i.x; PANE(0x90)->move(x, PY(0x3fc)); }
+    } else if (timer >= 128) {
+        f32 paneX = PANE(0x94)->getBounds()->i.x;
+        f32 slide = -150.0f * ((f32)(timer - 128) / 12.0f);
+        PANE(0x94)->move(paneX, PY(0x400) + slide);
+        if (p->timer == 128) {
+            MOVE_TO(0x90, 0x3fc, );
             PlayMenuSound(gSoundMgr, 0x2c, -1);
         }
     }
 }
 
-// fn_803AA8F8 calls these handlers; the original has it before them, so it never inlined them.
+// Menu_AnimateIntroPanes calls these handlers; the original has it before them, so it never inlined them.
 #pragma auto_inline off
-extern "C" void fn_803AE598(Menu_Join* p) {
-    BOOL done = FALSE;
-    if (p->m4c8 != 0xff) {
-        s32 lim = lbl_804AF8CC[p->m4c4];
-        if (lim != -1) {
-            if (p->m4c6 >= lim) {
-                p->m4c4++;
+// Results state 0x11: steps the animation of the players who came first in the last ranking and moves on
+// to state 0x12 when it ends, or at once with no winner.
+extern "C" void Results_UpdateRankWinnerAnim(Menu_Join* menu) {
+    enum { NO_WINNER = 0xff, NEXT_STATE = 0x12 };
+
+    BOOL animationFinished = FALSE;
+    if (menu->m4c8 != NO_WINNER) {
+        s32 frameLimit = lbl_804AF8CC[menu->m4c4];
+        if (frameLimit != -1) {
+            if (menu->m4c6 >= frameLimit) {
+                menu->m4c4++;
             }
-            p->m4c6++;
+            menu->m4c6++;
         }
-        if (updateJoin(p)) {
-            done = TRUE;
+        if (updateJoin(menu)) {
+            animationFinished = TRUE;
         }
     }
-    if (p->m4c8 == 0xff || done) {
-        p->m4c8 = 0xff;
-        p->m4c1 = 0x12;
+    if (menu->m4c8 == NO_WINNER || animationFinished) {
+        menu->m4c8 = NO_WINNER;
+        menu->m4c1 = NEXT_STATE;
     }
 }
 
@@ -1923,7 +1944,7 @@ struct Menu_Rank {
     u8 pad458[0x4ac - 0x458];
     u8 ids[4];                  // 0x4ac, the players tied for first place
     u8 pad4b0[0x4c1 - 0x4b0];
-    u8 m4c1;                    // step of the results sequence, see fn_803AA8F8
+    u8 m4c1;                    // step of the results sequence, see Menu_AnimateIntroPanes
     u8 pad4c2[0x4c8 - 0x4c2];
     u8 m4c8;                    // index of the last entry in ids, or MENU_RANK_NO_WINNER
 };
@@ -2047,69 +2068,76 @@ extern "C" void fn_803AE810(Menu_Rank* rankMenu) {
     }
 }
 
-extern "C" void fn_803AEC78(Menu_Slide* p) {
+// Results intro step: counts the timer down while banner pane 0x8C slides 150 units up and out and pane 0x90
+// slides back in its place, with a sound when it lands. Pressing A (0x100) skips it. At 0 the timer restarts at
+// 150, every row goes to state 0x3E and the intro moves on to step 0x10.
+extern "C" void IntroSwapBannerTo90(Menu_Slide* p) {
     p->timer--;
-    if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1) != 0) {
-        if (p->timer >= 0x3c) {
+    if (Pad_IsTriggered(gPadState, 0x100, -1) != 0) {
+        if (p->timer >= 60) {
             PANE(0x8c)->hide();
             PANE(0x90)->show();
-            { f32 x = PANE(0x8c)->getBounds()->i.x; PANE(0x8c)->move(x, PY(0x3f8)); }
-            { f32 x = PANE(0x90)->getBounds()->i.x; PANE(0x90)->move(x, PY(0x3fc)); }
+            MOVE_TO(0x8c, 0x3f8, );
+            MOVE_TO(0x90, 0x3fc, );
             PlayMenuSound(gSoundMgr, 0x2c, -1);
         }
         p->timer = 0;
     }
-    s32 t = p->timer;
-    if (t == 0) {
-        p->timer = 0x96;
+    s32 timer = p->timer;
+    if (timer == 0) {
+        p->timer = 150;
         p->m4c4 = 0;
         p->m4c6 = 0;
-        for (s32 i = 0; i < p->count; i++) {
-            p->state[i] = 0x3e;
+        for (s32 row = 0; row < p->count; row++) {
+            p->state[row] = 0x3e;
         }
         p->m4c1 = 0x10;
-    } else if (t >= 0x8a) {
-        f32 off = -150.0f * ((f32)(12 - (t - 0x8a)) / 12.0f);
-        { f32 x = PANE(0x8c)->getBounds()->i.x; PANE(0x8c)->move(x, PY(0x3f8) + off); }
-        if (p->timer == 0x8a) {
+    } else if (timer >= 138) {
+        f32 slide = -150.0f * ((f32)(12 - (timer - 138)) / 12.0f);
+        MOVE_TO(0x8c, 0x3f8, + slide);
+        if (p->timer == 138) {
             PANE(0x8c)->hide();
             PANE(0x90)->show();
-            { f32 x = PANE(0x90)->getBounds()->i.x; PANE(0x90)->move(x, PY(0x3fc) + off); }
+            MOVE_TO(0x90, 0x3fc, + slide);
         }
-    } else if (t >= 0x80) {
-        f32 x = PANE(0x90)->getBounds()->i.x;
-        f32 off = -150.0f * ((f32)(t - 0x80) / 12.0f);
-        PANE(0x90)->move(x, PY(0x3fc) + off);
-        if (p->timer == 0x80) {
-            { f32 x = PANE(0x90)->getBounds()->i.x; PANE(0x90)->move(x, PY(0x3fc)); }
+    } else if (timer >= 128) {
+        f32 paneX = PANE(0x90)->getBounds()->i.x;
+        f32 slide = -150.0f * ((f32)(timer - 128) / 12.0f);
+        PANE(0x90)->move(paneX, PY(0x3fc) + slide);
+        if (p->timer == 128) {
+            MOVE_TO(0x90, 0x3fc, );
             PlayMenuSound(gSoundMgr, 0x2c, -1);
         }
     }
 }
 
-extern "C" void fn_803AEF08(Menu_Join* p) {
-    BOOL done = FALSE;
-    if (p->m4c8 != 0xff) {
-        s32 lim = lbl_804AF8CC[p->m4c4];
-        if (lim != -1) {
-            if (p->m4c6 >= lim) {
-                p->m4c4++;
+// Results state 0x0E: steps the winners' animation and moves on to state 0x0F
+// when it ends; with no winner, waits out the timer, plays sound 0x2D and moves on.
+extern "C" void Results_UpdateWinnerAnim(Menu_Join* menu) {
+    enum { NO_WINNER = 0xff, NEXT_STATE = 0xf, RESULTS_DELAY_FRAMES = 150 };
+
+    BOOL animationFinished = FALSE;
+    if (menu->m4c8 != NO_WINNER) {
+        s32 frameLimit = lbl_804AF8CC[menu->m4c4];
+        if (frameLimit != -1) {
+            if (menu->m4c6 >= frameLimit) {
+                menu->m4c4++;
             }
-            p->m4c6++;
+            menu->m4c6++;
         }
-        if (updateJoin(p)) {
-            done = TRUE;
+        if (updateJoin(menu)) {
+            animationFinished = TRUE;
         }
-        if (done) {
-            p->m4c8 = 0xff;
-            p->m4c1 = 0xf;
+        if (animationFinished) {
+            menu->m4c8 = NO_WINNER;
+            menu->m4c1 = NEXT_STATE;
         }
     } else {
-        p->timer--;
-        if (p->timer == 0) {
+        menu->timer--;
+        if (menu->timer == 0) {
             PlayMenuSound(gSoundMgr, 0x2d, -1);
-            p->timer = 0x96;
-            p->m4c1 = 0xf;
+            menu->timer = RESULTS_DELAY_FRAMES;
+            menu->m4c1 = NEXT_STATE;
         }
     }
 }
@@ -2282,7 +2310,7 @@ extern "C" void Menu_SpinRoulette(void* this_) {
 // is set up with a random length of 150 + (sum of the players' scores % 9) + 0..99 frames.
 extern "C" void Menu_ShowRouletteBanner(Menu_Slide* p) {
     p->timer--;
-    if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1) != 0) {
+    if (Pad_IsTriggered(gPadState, 0x100, -1) != 0) {
         if (p->timer >= 0x3c) {
             PANE(0x8c)->hide();
             { f32 x = PANE(0x8c)->getBounds()->i.x; PANE(0x8c)->move(x, PY(0x3f8)); }
@@ -2297,7 +2325,7 @@ extern "C" void Menu_ShowRouletteBanner(Menu_Slide* p) {
             scoreSum += p->disp[i];
         }
         union { f32 f; u32 bits; } random;
-        MsgGame* game = lbl_8053AAF8;
+        MsgGame* game = gGameContext;
         game->rnd.seed = game->rnd.seed * 0x19660d + 0x3c6ef35f;
         random.bits = (game->rnd.seed >> 9) | 0x3f800000;
         p->timer = 0x96 + scoreSum % 9 + (s32)(100.0f * (random.f - 1.0f));
@@ -2321,23 +2349,26 @@ extern "C" void Menu_ShowRouletteBanner(Menu_Slide* p) {
     }
 }
 #pragma opt_lifetimes reset
-extern "C" void fn_803AFA78(Menu_Join* p) {
-    BOOL done = FALSE;
-    if (p->m4c8 != 0xff) {
-        s32 lim = lbl_804AF8CC[p->m4c4];
-        if (lim != -1) {
-            if (p->m4c6 >= lim) {
-                p->m4c4++;
+// Results state 0x0A: steps the winners' animation using lbl_804AF8CC frame thresholds and advances to state 0x0F once finished or when there is no winner.
+extern "C" void Results_UpdateFirstWinnerAnim(Menu_Join* menu) {
+    enum { NO_WINNER = 0xff, NEXT_STATE = 0xf };
+
+    BOOL animationFinished = FALSE;
+    if (menu->m4c8 != NO_WINNER) {
+        s32 frameLimit = lbl_804AF8CC[menu->m4c4];
+        if (frameLimit != -1) {
+            if (menu->m4c6 >= frameLimit) {
+                menu->m4c4++;
             }
-            p->m4c6++;
+            menu->m4c6++;
         }
-        if (updateJoin(p)) {
-            done = TRUE;
+        if (updateJoin(menu)) {
+            animationFinished = TRUE;
         }
     }
-    if (p->m4c8 == 0xff || done) {
-        p->m4c8 = 0xff;
-        p->m4c1 = 0xf;
+    if (menu->m4c8 == NO_WINNER || animationFinished) {
+        menu->m4c8 = NO_WINNER;
+        menu->m4c1 = NEXT_STATE;
     }
 }
 #pragma auto_inline reset
@@ -2452,41 +2483,44 @@ extern "C" void fn_803AFCF0(Menu_Rank* rankMenu) {
     }
 }
 
-extern "C" void fn_803B0158(Menu_Slide* p) {
+// Results intro step: counts the timer down while banner pane 0x70 slides 150 units up and out and pane 0x8C
+// slides back in its place, with a sound at each swap. Pressing A (0x100) skips it. At 0 the timer restarts at
+// 150, every row goes to state 0x3E and the intro moves on to step 9.
+extern "C" void IntroSwapBannerTo8C(Menu_Slide* p) {
     p->timer--;
-    if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1) != 0) {
-        if (p->timer >= 0x3c) {
+    if (Pad_IsTriggered(gPadState, 0x100, -1) != 0) {
+        if (p->timer >= 60) {
             PANE(0x70)->hide();
             PANE(0x8c)->show();
-            { f32 x = PANE(0x70)->getBounds()->i.x; PANE(0x70)->move(x, PY(0x3f4)); }
-            { f32 x = PANE(0x8c)->getBounds()->i.x; PANE(0x8c)->move(x, PY(0x3f8)); }
+            MOVE_TO(0x70, 0x3f4, );
+            MOVE_TO(0x8c, 0x3f8, );
             PlayMenuSound(gSoundMgr, 0x2c, -1);
         }
         p->timer = 0;
     }
-    s32 t = p->timer;
-    if (t == 0) {
-        p->timer = 0x96;
+    s32 timer = p->timer;
+    if (timer == 0) {
+        p->timer = 150;
         p->m4c4 = 0;
         p->m4c6 = 0;
-        for (s32 i = 0; i < p->count; i++) {
-            p->state[i] = 0x3e;
+        for (s32 row = 0; row < p->count; row++) {
+            p->state[row] = 0x3e;
         }
         p->m4c1 = 9;
-    } else if (t >= 0x8a) {
-        f32 off = -150.0f * ((f32)(12 - (t - 0x8a)) / 12.0f);
-        { f32 x = PANE(0x70)->getBounds()->i.x; PANE(0x70)->move(x, PY(0x3f4) + off); }
-        if (p->timer == 0x8a) {
+    } else if (timer >= 138) {
+        f32 slide = -150.0f * ((f32)(12 - (timer - 138)) / 12.0f);
+        MOVE_TO(0x70, 0x3f4, + slide);
+        if (p->timer == 138) {
             PANE(0x70)->hide();
             PANE(0x8c)->show();
-            { f32 x = PANE(0x8c)->getBounds()->i.x; PANE(0x8c)->move(x, PY(0x3f8) + off); }
+            MOVE_TO(0x8c, 0x3f8, + slide);
         }
-    } else if (t >= 0x80) {
-        f32 x = PANE(0x8c)->getBounds()->i.x;
-        f32 off = -150.0f * ((f32)(t - 0x80) / 12.0f);
-        PANE(0x8c)->move(x, PY(0x3f8) + off);
-        if (p->timer == 0x80) {
-            { f32 x = PANE(0x70)->getBounds()->i.x; PANE(0x70)->move(x, PY(0x3f4)); }
+    } else if (timer >= 128) {
+        f32 paneX = PANE(0x8c)->getBounds()->i.x;
+        f32 slide = -150.0f * ((f32)(timer - 128) / 12.0f);
+        PANE(0x8c)->move(paneX, PY(0x3f8) + slide);
+        if (p->timer == 128) {
+            MOVE_TO(0x70, 0x3f4, );
             PlayMenuSound(gSoundMgr, 0x2c, -1);
         }
     }
@@ -2525,9 +2559,9 @@ struct MsgSinkObj : MsgSinkHolder {
     virtual void send(void* msg);
 };
 
-extern "C" s32 fn_8030AAF4(s32 a);
-extern "C" u32 fn_80309D24(void* p, s32 a, s32 b);
-extern "C" void fn_8015F8FC(void* p, s32 a, void* b, s32 c);
+extern "C" s32 PlayerIndexToPadChannel(s32 a);
+extern "C" u32 Pad_GetHeldButtons(void* p, s32 a, s32 b);
+extern "C" void ScreenEffects_Start(void* p, s32 a, void* b, s32 c);
 
 struct TagPair {
     u64 tag[2];
@@ -2581,18 +2615,18 @@ static inline void IntroSetAlphasC(Menu_Intro* p, const u64* tags, const u8* alp
 }
 
 extern TagPair lbl_804762D0[];
-extern u8 lbl_8050DB0C[];
+extern u8 gMenuSettings[];
 extern "C" u8 fn_80389BF0(s32 idx, s32 id);
 
 extern const u8 lbl_80476208[];
 
 // Slide the title up and stagger the player panels downward as the intro fades out.
 extern "C" void fn_803B03E8(Menu_Intro* intro) {
-    s32 titleStart = *(s16*)(lbl_8050DB0C + 0x260);
-    s32 titleDuration = *(s16*)(lbl_8050DB0C + 0x262);
-    s32 panelStart = *(s16*)(lbl_8050DB0C + 0x264);
-    s32 panelDuration = *(s16*)(lbl_8050DB0C + 0x266);
-    s32 panelDelay = *(s16*)(lbl_8050DB0C + 0x268);
+    s32 titleStart = *(s16*)(gMenuSettings + 0x260);
+    s32 titleDuration = *(s16*)(gMenuSettings + 0x262);
+    s32 panelStart = *(s16*)(gMenuSettings + 0x264);
+    s32 panelDuration = *(s16*)(gMenuSettings + 0x266);
+    s32 panelDelay = *(s16*)(gMenuSettings + 0x268);
     s32 endFrame = panelDuration + panelStart + panelDelay * (intro->count - 1);
     if (endFrame < titleDuration + titleStart) {
         endFrame = titleDuration + titleStart;
@@ -2640,17 +2674,17 @@ extern "C" void fn_803B0978(Menu_Intro* p) {
     s32 first;
     s32 dist;
     s32 period;
-    dist = *(s16*)(lbl_8050DB0C + 0x256);
-    first = *(s16*)(lbl_8050DB0C + 0x252);
-    s32 second = *(s16*)(lbl_8050DB0C + 0x254);
-    period = *(s16*)(lbl_8050DB0C + 0x258);
+    dist = *(s16*)(gMenuSettings + 0x256);
+    first = *(s16*)(gMenuSettings + 0x252);
+    s32 second = *(s16*)(gMenuSettings + 0x254);
+    period = *(s16*)(gMenuSettings + 0x258);
     firstSq = first * first;
     secondSq = second * second;
     end = first + second;
     f32 span = lbl_80543428 + (f32)dist;
     done = 0;
     for (s32 i = 0; i < p->count; i++) {
-        if (p->ready[i] == 0xff && (u8)fn_80388EEC(i) != 0) {
+        if (p->ready[i] == 0xff && (u8)Talk_TryFinish(i) != 0) {
             p->m460[i] = 0;
             f32 x = p->screens[p->cur]->search(sIntroPanelTags[i][2])->getBounds()->i.x;
             p->screens[p->cur]->search(sIntroPanelTags[i][2])->move(x, p->y420);
@@ -2711,9 +2745,9 @@ extern "C" void fn_803B0FD4(Menu_Intro* intro) {
     f32 riseOrOpacity;
     f32 riseX;
     intro->timer++;
-    riseFrames = *(s16*)(lbl_8050DB0C + INTRO_READY_RISE_FRAMES_OFFSET);
-    fallFrames = *(s16*)(lbl_8050DB0C + INTRO_READY_FALL_FRAMES_OFFSET);
-    riseDistance = *(s16*)(lbl_8050DB0C + INTRO_READY_RISE_DISTANCE_OFFSET);
+    riseFrames = *(s16*)(gMenuSettings + INTRO_READY_RISE_FRAMES_OFFSET);
+    fallFrames = *(s16*)(gMenuSettings + INTRO_READY_FALL_FRAMES_OFFSET);
+    riseDistance = *(s16*)(gMenuSettings + INTRO_READY_RISE_DISTANCE_OFFSET);
     animationEnd = riseFrames + fallFrames;
     if (intro->timer <= animationEnd) {
         if (intro->timer <= riseFrames) {
@@ -2777,17 +2811,17 @@ extern "C" void fn_803B14F8(Menu_Intro* p) {
     s32 first;
     s32 dist;
     s32 period;
-    dist = *(s16*)(lbl_8050DB0C + 0x256);
-    first = *(s16*)(lbl_8050DB0C + 0x252);
-    s32 second = *(s16*)(lbl_8050DB0C + 0x254);
-    period = *(s16*)(lbl_8050DB0C + 0x258);
+    dist = *(s16*)(gMenuSettings + 0x256);
+    first = *(s16*)(gMenuSettings + 0x252);
+    s32 second = *(s16*)(gMenuSettings + 0x254);
+    period = *(s16*)(gMenuSettings + 0x258);
     firstSq = first * first;
     secondSq = second * second;
     end = first + second;
     f32 span = lbl_80543428 + (f32)dist;
     done = 0;
     for (s32 i = 0; i < p->count; i++) {
-        if (p->selected[i] == 0xff && (u8)fn_80388EEC(i) != 0) {
+        if (p->selected[i] == 0xff && (u8)Talk_TryFinish(i) != 0) {
             p->m460[i] = 0;
             f32 x = p->screens[p->cur]->search(sIntroPanelTags[i][2])->getBounds()->i.x;
             p->screens[p->cur]->search(sIntroPanelTags[i][2])->move(x, p->y420);
@@ -2854,13 +2888,13 @@ extern "C" void fn_803B1B60(Menu_Intro* p) {
         p->timer--;
     }
     t = p->timer;
-    a = *(s16*)(lbl_8050DB0C + 0x244);
-    s32 d = *(s16*)(lbl_8050DB0C + 0x24a);
-    b = *(s16*)(lbl_8050DB0C + 0x246);
-    c = *(s16*)(lbl_8050DB0C + 0x248);
-    e = *(s16*)(lbl_8050DB0C + 0x24c);
-    f = *(s16*)(lbl_8050DB0C + 0x24e);
-    g = *(s16*)(lbl_8050DB0C + 0x250);
+    a = *(s16*)(gMenuSettings + 0x244);
+    s32 d = *(s16*)(gMenuSettings + 0x24a);
+    b = *(s16*)(gMenuSettings + 0x246);
+    c = *(s16*)(gMenuSettings + 0x248);
+    e = *(s16*)(gMenuSettings + 0x24c);
+    f = *(s16*)(gMenuSettings + 0x24e);
+    g = *(s16*)(gMenuSettings + 0x250);
     start1 = 0x96 - a;
     end2 = 0x96 - d;
     start2 = end2 - a;
@@ -2966,7 +3000,7 @@ extern "C" void fn_803B236C(void* this_) {
             for(s32 k=0;k<n;k++) {
                 if(k!=*(s16*)(self+0x45c)) { *out++=k;cnt++; }
             }
-            s32 idx=(s32)((f32)cnt*lbl_8053AAF8->rnd.get_ufloat_1());
+            s32 idx=(s32)((f32)cnt*gGameContext->rnd.get_ufloat_1());
             *(s16*)(self+0x45c)=self[0x4ac+arr[idx]];
         } else *(s16*)(self+0x45c)=self[0x4ac];
         cnt=0;
@@ -2974,11 +3008,11 @@ extern "C" void fn_803B236C(void* this_) {
         for(s32 k=0;k<4;k++) {
             if(k!=*(s16*)(self+0x45e)) { *out++=k;cnt++; }
         }
-        s32 idx=(s32)((f32)cnt*lbl_8053AAF8->rnd.get_ufloat_1());
+        s32 idx=(s32)((f32)cnt*gGameContext->rnd.get_ufloat_1());
         *(s16*)(self+0x45e)=arr[idx];
-        *(f32*)(self+0x244)=lbl_80543434*lbl_8053AAF8->rnd.get_ufloat_1()+lbl_80476368[*(s16*)(self+0x45e)];
-        *(f32*)(self+0x248)=lbl_80543434*lbl_8053AAF8->rnd.get_ufloat_1()+lbl_80476378[*(s16*)(self+0x45e)];
-        f32 scale=lbl_805433E8*lbl_8053AAF8->rnd.get_ufloat_1()+lbl_80543438;
+        *(f32*)(self+0x244)=lbl_80543434*gGameContext->rnd.get_ufloat_1()+lbl_80476368[*(s16*)(self+0x45e)];
+        *(f32*)(self+0x248)=lbl_80543434*gGameContext->rnd.get_ufloat_1()+lbl_80476378[*(s16*)(self+0x45e)];
+        f32 scale=lbl_805433E8*gGameContext->rnd.get_ufloat_1()+lbl_80543438;
         { s32 slot=findMenuEmitter(menu);
     if(slot!=-1) {
         FVec3 pos(lbl_8054343C+menu->position.x,lbl_8054343C+menu->position.y,lbl_805433C8);
@@ -3035,8 +3069,8 @@ extern "C" void fn_803B236C(void* this_) {
             }
         }
         if(*(s16*)(self+0x45a)<=0) {
-            *(s16*)(self+0x458)=*(s16*)(lbl_8050DB0C+0x50);
-            *(s16*)(self+0x45a)=(lbl_8053AAF8->rnd.get_ufloat_1()*(f32)*(s16*)(lbl_8050DB0C+0x52));
+            *(s16*)(self+0x458)=*(s16*)(gMenuSettings+0x50);
+            *(s16*)(self+0x45a)=(gGameContext->rnd.get_ufloat_1()*(f32)*(s16*)(gMenuSettings+0x52));
         } else {
             *(s16*)(self+0x458)=20;
             (*(s16*)(self+0x45a))--;
@@ -3065,7 +3099,7 @@ struct Menu_803B2FB0 {
 extern "C" void fn_803B2FB0(Menu_803B2FB0* p) {
     s32 i;
     for (i = 0; i < p->count; i++) {
-        if (fn_80309D24(lbl_8053AD30, fn_8030AAF4(i), 0x40) != 0) {
+        if (Pad_GetHeldButtons(gPadState, PlayerIndexToPadChannel(i), 0x40) != 0) {
             if (!((p->flags[i].v >> 1) & 1)) {
                 u8 cnt = 0;
                 for (s32 k = 0; k < p->count; k++) {
@@ -3097,7 +3131,7 @@ extern "C" void fn_803B2FB0(Menu_803B2FB0* p) {
     }
     for (s32 k = 0; k < p->count; k++) {
         if (p->order[k] != 0xff) {
-            fn_8015F8FC(*(void**)((u8*)lbl_8053AB10 + 0x30), 0, p->icons[p->order[k]], 5);
+            ScreenEffects_Start(*(void**)((u8*)gGraphicsMgr + 0x30), 0, p->icons[p->order[k]], 5);
         }
     }
 }
@@ -3181,43 +3215,45 @@ extern "C" void fn_803B31AC(void* this_) {
         || *(u8*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x237)) == 8) {
         return;
     }
-    fn_8013B490(lbl_8053AB10);
+    Graphics_SetOrthoPort(gGraphicsMgr);
     (*(VPane_803B31AC**)(p + 0x170))->setAlpha(*(u8*)(p + 0x4c2));
     (*(VPane_803B31AC**)(p + 0x170))->drawRect(0, 0, 0, lbl_805433C8, lbl_805433C8, lbl_805433D8, lbl_805433DC);
 }
 
-extern "C" void fn_803B3358(void* this_, u32 kind) {
+// Does nothing: for each of the eight kinds it loops over the entries counted at +0x454 with an empty body
+// (the retail build compiled out whatever these loops did).
+extern "C" void fn_803B3358(void* self, u32 kind) {
     switch (kind) {
     case 0:
-        for (s32 i = 0; i < *(s32*)((u8*)this_ + 0x454); i++) {
+        for (s32 i = 0; i < *(s32*)((u8*)self + 0x454); i++) {
         }
         break;
     case 1:
-        for (s32 i = 0; i < *(s32*)((u8*)this_ + 0x454); i++) {
+        for (s32 i = 0; i < *(s32*)((u8*)self + 0x454); i++) {
         }
         break;
     case 2:
-        for (s32 i = 0; i < *(s32*)((u8*)this_ + 0x454); i++) {
+        for (s32 i = 0; i < *(s32*)((u8*)self + 0x454); i++) {
         }
         break;
     case 3:
-        for (s32 i = 0; i < *(s32*)((u8*)this_ + 0x454); i++) {
+        for (s32 i = 0; i < *(s32*)((u8*)self + 0x454); i++) {
         }
         break;
     case 4:
-        for (s32 i = 0; i < *(s32*)((u8*)this_ + 0x454); i++) {
+        for (s32 i = 0; i < *(s32*)((u8*)self + 0x454); i++) {
         }
         break;
     case 5:
-        for (s32 i = 0; i < *(s32*)((u8*)this_ + 0x454); i++) {
+        for (s32 i = 0; i < *(s32*)((u8*)self + 0x454); i++) {
         }
         break;
     case 6:
-        for (s32 i = 0; i < *(s32*)((u8*)this_ + 0x454); i++) {
+        for (s32 i = 0; i < *(s32*)((u8*)self + 0x454); i++) {
         }
         break;
     case 7:
-        for (s32 i = 0; i < *(s32*)((u8*)this_ + 0x454); i++) {
+        for (s32 i = 0; i < *(s32*)((u8*)self + 0x454); i++) {
         }
         break;
     }
@@ -3654,7 +3690,7 @@ extern void* sManager__8JUTVideo;
 extern "C" void fn_803B6768(u8* screen) {
     s32 playerCount = 0;
     for (s32 player = 0; player < 4; player++) {
-        if (lbl_8053AAF8->pad[0x82] & (u8)(1 << player)) playerCount++;
+        if (gGameContext->pad[0x82] & (u8)(1 << player)) playerCount++;
     }
     switch (playerCount) {
     case 2:
@@ -3727,7 +3763,7 @@ extern "C" void fn_803B6768(u8* screen) {
         *(u8*)(screen + 0x4b8 + i) = 0xff;
         *(u8*)(screen + 0x4bc + i) = 0xff;
         *(s16*)((u8*)playerShorts + 0x460) = 0;
-        if (((u8*)lbl_8053AAF8)[0x82] & (u8)(1 << i)) {
+        if (((u8*)gGameContext)[0x82] & (u8)(1 << i)) {
             J2DPane* pane = *(J2DPane**)((u8*)playerWords + 0x158);
             f32 x0;
             f32 width = *(f32*)((u8*)pane + 0x28) - *(f32*)((u8*)pane + 0x20);
@@ -3786,10 +3822,10 @@ extern "C" void fn_803B6768(u8* screen) {
     } else {
         Sound_StartBgm(gSoundMgr, 0x1000005, 1, 0);
     }
-    *(u8*)(*(u8**)((u8*)lbl_8053AB10 + 0x20) + 0x235c) = 0;
-    *(u8*)(*(u8**)((u8*)lbl_8053AB10 + 0x20) + 0x235d) = 0;
-    *(u8*)(*(u8**)((u8*)lbl_8053AB10 + 0x20) + 0x235e) = 0;
-    *(u8*)(*(u8**)((u8*)lbl_8053AB10 + 0x20) + 0x235f) = 0;
+    *(u8*)(*(u8**)((u8*)gGraphicsMgr + 0x20) + 0x235c) = 0;
+    *(u8*)(*(u8**)((u8*)gGraphicsMgr + 0x20) + 0x235d) = 0;
+    *(u8*)(*(u8**)((u8*)gGraphicsMgr + 0x20) + 0x235e) = 0;
+    *(u8*)(*(u8**)((u8*)gGraphicsMgr + 0x20) + 0x235f) = 0;
     fn_80128C58(0xff);
     u32 fadeColor = -0x100;
     fn_8013A884(&fadeColor);
@@ -4078,9 +4114,9 @@ return p;
 #include "dolphin/os/OSFastCast.h"
 extern const f32 lbl_805433CC, lbl_805433D0, lbl_805433D4, lbl_805433E8, lbl_805433EC, lbl_805433F0, lbl_805433F4, lbl_805433F8, lbl_805433FC, lbl_80543400;
 extern u8 gSaveSlots[];
-extern "C" u32 fn_80309D6C(void*, s32, s32);
+extern "C" u32 Pad_GetTriggeredButtons(void*, s32, s32);
 extern "C" void fn_803B236C(void*);
-extern "C" void fn_803AA1F8(Menu_Intro* p) {
+extern "C" void Menu_UpdateFirstBarInput(Menu_Intro* p) {
     if (p->m4c8 != 0xff) {
         s32 n = 0;
         p->m444--;
@@ -4114,7 +4150,7 @@ extern "C" void fn_803AA1F8(Menu_Intro* p) {
                 p->m3d0[i] = 0;
             }
         } else if (p->m3c0[i] == 0xc3) {
-            if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(i), 0x100)) {
+            if (Pad_GetTriggeredButtons(gPadState, PlayerIndexToPadChannel(i), 0x100)) {
                 p->m3d0[i]++;
                 p->m3c0[i] = 0xc4;
                 u32 msg = 0x20032;
@@ -4141,7 +4177,7 @@ extern "C" void fn_803AA1F8(Menu_Intro* p) {
             }
         }
     }
-    if (Pad_IsTriggered(lbl_8053AD30, 0x1100, -1)) {
+    if (Pad_IsTriggered(gPadState, 0x1100, -1)) {
         u8* game = gSaveSlots;
         u8* entry = game + *(s32*)(game + 0x10) * 0xc8;
         *(s32*)(entry + 0x30) = p->m320[0] + p->m320[1] + p->m320[2] + p->m320[3] + *(s32*)(entry + 0x30);
@@ -4283,7 +4319,7 @@ static inline void IntroFadeOut(Menu_Intro* p) {
 }
 
 #pragma push
-extern "C" void fn_803AA8F8(Menu_Intro* p) {
+extern "C" void Menu_AnimateIntroPanes(Menu_Intro* p) {
     switch (p->m4c1) {
     case 0x00:
     case 0x05:
@@ -4307,13 +4343,13 @@ extern "C" void fn_803AA8F8(Menu_Intro* p) {
         fn_803B03E8(p);
         break;
     case 0x08:
-        fn_803B0158((Menu_Slide*)p);
+        IntroSwapBannerTo8C((Menu_Slide*)p);
         break;
     case 0x09:
         fn_803AFCF0((Menu_Rank*)p);
         break;
     case 0x0A:
-        fn_803AFA78((Menu_Join*)p);
+        Results_UpdateFirstWinnerAnim((Menu_Join*)p);
         break;
     case 0x0B:
         Menu_ShowRouletteBanner((Menu_Slide*)p);
@@ -4325,25 +4361,25 @@ extern "C" void fn_803AA8F8(Menu_Intro* p) {
         fn_803AF1B0((Menu_Rank*)p);
         break;
     case 0x0E:
-        fn_803AEF08((Menu_Join*)p);
+        Results_UpdateWinnerAnim((Menu_Join*)p);
         break;
     case 0x0F:
-        fn_803AEC78((Menu_Slide*)p);
+        IntroSwapBannerTo90((Menu_Slide*)p);
         break;
     case 0x10:
         fn_803AE810((Menu_Rank*)p);
         break;
     case 0x11:
-        fn_803AE598((Menu_Join*)p);
+        Results_UpdateRankWinnerAnim((Menu_Join*)p);
         break;
     case 0x12:
-        fn_803AE308((Menu_Slide*)p);
+        IntroSwapBannerTo94((Menu_Slide*)p);
         break;
     case 0x13:
         fn_803ADE9C((Menu_Coin*)p);
         break;
     case 0x14:
-        fn_803ADC0C((Menu_Slide*)p);
+        IntroSwapBannerToA0((Menu_Slide*)p);
         break;
     case 0x15:
         IntroCountUp(p);
@@ -4358,7 +4394,7 @@ extern "C" void fn_803AA8F8(Menu_Intro* p) {
         IntroFadeIn(p);
         break;
     case 0x19:
-        fn_803AD220((Menu_Slide*)p);
+        IntroSwapBanner((Menu_Slide*)p);
         break;
     case 0x1A:
         fn_803ACDA4((Menu_Hits*)p);
@@ -4370,7 +4406,7 @@ extern "C" void fn_803AA8F8(Menu_Intro* p) {
         fn_803AC998((Menu_Slide*)p);
         break;
     case 0x1D:
-        fn_803AC6FC((Menu_Score*)p);
+        ResultsMenu_CountUpScores((Menu_Score*)p);
         break;
     case 0x1E:
         fn_803AC154((Menu_Join*)p);
@@ -4414,14 +4450,14 @@ extern "C" void fn_803AA8F8(Menu_Intro* p) {
         f32 dy;
         if (p->total[i] < -500) {
             f32 ratio = -75000.0f / (f32)p->m434;
-            f32 height = (f32)*(s16*)(lbl_8050DB0C + 0x2b0);
+            f32 height = (f32)*(s16*)(gMenuSettings + 0x2b0);
             dy = ratio * height / 3000.0f;
         } else if (p->total[i] > 3000) {
             f32 ratio = 450000.0f / (f32)p->m434;
-            f32 height = (f32)*(s16*)(lbl_8050DB0C + 0x2b0);
+            f32 height = (f32)*(s16*)(gMenuSettings + 0x2b0);
             dy = ratio * height / 3000.0f;
         } else {
-            dy = (f32)*(s16*)(lbl_8050DB0C + 0x2b0) * (150.0f * (f32)p->total[i] / (f32)p->m434) / 3000.0f;
+            dy = (f32)*(s16*)(gMenuSettings + 0x2b0) * (150.0f * (f32)p->total[i] / (f32)p->m434) / 3000.0f;
         }
         f32 x = p->bars[i]->getBounds()->i.x;
         p->bars[i]->move(x, p->y3f0 - dy);

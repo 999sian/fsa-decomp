@@ -35,7 +35,7 @@ extern "C" void ReleaseEmitter(void* handle);
 extern void* lbl_8049D020[];
 extern void* lbl_8049CC34[];
 extern "C" void v01__5ActorFv(void* this_);
-extern "C" void fn_801D2608(void* p, void* sym, s32 n);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void* p, void* sym, s32 n);
 extern "C" void AnmSeqCtrl_SetSeq(void* p, s32 a, s32 b, s32 c);
 extern "C" void fn_801D1F14(void* p, f32 f);
 extern "C" s32 fn_8010C294(u8* this_, s32 mode);
@@ -64,12 +64,12 @@ public:
     virtual void* get(u32 type, const void* name);
 };
 extern "C" void Actor_DrawShadow(s32 idx, f32* pos, u8* p3, u32 mask, u8* p5, u32 p6, u8* p7);
-extern "C" void fn_802F86CC(void* a, void* b, void* c, u32 d, void* e, f32 f, f32 g);
+extern "C" void Map_DrawSpriteFrame(void* a, void* b, void* c, u32 d, void* e, f32 f, f32 g);
 extern f32 lbl_8053C4E0;
 extern f32 lbl_8053C4D8;
-extern void* lbl_8053AAF8;
-extern void* lbl_8053AB10;
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
+extern void* gGraphicsMgr;
+extern void* gGameContext;
 extern void* lbl_80464334[];
 extern f32 lbl_8053C494;
 extern f32 lbl_8053C4A8;
@@ -82,7 +82,7 @@ extern "C" void* SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, 
 extern "C" void* GetParticleSystem();
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
 extern "C" void Actor_PlaySound(void* this_, s32 a, s32 b);
-extern "C" void fn_801F0D20(void* this_, s32 a);
+extern "C" void Actor_PlayJingle(void* this_, s32 a);
 extern "C" void* GetActorPool();
 extern "C" s32 Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
 extern "C" s32 Actor_Spawn(void* mgr, u32 tag, s32 room, void* pos, s32 n);
@@ -190,7 +190,7 @@ extern "C" s32 fn_8010C294(u8* actor, s32 nextState) {
         *(f32*)(actor + 0x14) = 0.0f;
         switch (*(s32*)(actor + 0x234)) {
         case 1:
-            fn_801F0D20(actor, 3);
+            Actor_PlayJingle(actor, 3);
             Actor_CreateByID(GetActorPool(), 'KEY0', *(s32*)(actor + 4), actor + 0xc, 0x60000000, -1, -1);
             break;
         case 0:
@@ -256,9 +256,9 @@ extern "C" void fn_8010C6E4(u8* this_) {
     void* pos=this_+0xc;
     s32 frame=*(s32*)(this_+0x284)+0x165;
     if (*(s32*)(this_+4)<8) {
-        SHBLResourceMgr* resMgr=*(SHBLResourceMgr**)((u8*)lbl_8053AAF8+GAME_UI_ARCHIVE);
+        SHBLResourceMgr* resMgr=*(SHBLResourceMgr**)((u8*)gGameContext+GAME_UI_ARCHIVE);
         void* sprite=resMgr->get('SOB ',lbl_80464334);
-        fn_802F86CC(*(void**)((u8*)lbl_8053AB10+0x20),pos,sprite,frame,&rec,lbl_8053C4D4,lbl_8053C4D4);
+        Map_DrawSpriteFrame(*(void**)((u8*)gGraphicsMgr+0x20),pos,sprite,frame,&rec,lbl_8053C4D4,lbl_8053C4D4);
     }
 }
 #pragma opt_propagation reset
@@ -278,15 +278,15 @@ extern "C" void fn_801F2DB4(void* this_, u32 a, s32 b, u32 c);
 #define V(p,o) (*(JGeometry::TVec3<f32>*)((u8*)(p)+(o)))
 extern f32 lbl_8053C498,lbl_8053C49C,lbl_8053C4AC,lbl_8053C4B0,lbl_8053C4B4,lbl_8053C4B8;
 extern f32 lbl_8053C4C0,lbl_8053C4C8,lbl_8053C4CC,lbl_8053C4D0,lbl_8053C4E8,lbl_8053C4EC;
-extern "C" s32 fn_801CD930(s16*,s16,s16);
-extern "C" s32 fn_801CD950(f32*,f32,f32);
+extern "C" s32 ApproachAngleS16(s16*,s16,s16);
+extern "C" s32 ApproachByStep(f32*,f32,f32);
 extern "C" void UpdateEmitterPosition(void*,void*,s32,s32,s32);
-extern "C" u8 fn_801F2B7C(void*,s32,s32,s32);
-extern "C" u8 fn_801F2618(void*,void*,s32);
+extern "C" u8 Actor_HitOverlappingPlayers(void*,s32,s32,s32);
+extern "C" u8 Actor_ResolveTerrainCollision(void*,void*,s32);
 extern "C" u8 fn_801F2B20(void*,s32);
-extern "C" void fn_80239914(void*,s32,s32);
+extern "C" void Players_RegisterArea(void*,s32,s32);
 extern "C" void fn_800FE3EC(void*,s32,JGeometry::TVec3<f32>*,s32);
-extern "C" void fn_800FDEA0(void*,void*,void*,s32*,s16*,s32,f32);
+extern "C" void RailRing_CalcVelocity(void*,void*,void*,s32*,s16*,s32,f32);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPos(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" u8 AnmSeqCtrl_IsEndStop(void*);
@@ -362,9 +362,9 @@ extern "C" void fn_8010CA44(u8* p) {
             if(cosine[((u16)diff>>5)*2]>=0.0f)
                 step=100+(s32)JGeometry::TUtilf::abs(lbl_8053C4C0*JMath::sincosTable_.sinShort(diff));
             else step=700;
-            fn_801CD930(&S(p,0x230),(s16)angle,step);
-            if(distance>=lbl_8053C4C4) fn_801CD950(&F(p,0x264),lbl_8053C4B8,lbl_8053C4C8);
-            else fn_801CD950(&F(p,0x264),lbl_8053C4CC,lbl_8053C4D0);
+            ApproachAngleS16(&S(p,0x230),(s16)angle,step);
+            if(distance>=lbl_8053C4C4) ApproachByStep(&F(p,0x264),lbl_8053C4B8,lbl_8053C4C8);
+            else ApproachByStep(&F(p,0x264),lbl_8053C4CC,lbl_8053C4D0);
             f32 speed=F(p,0x264);
             f32 sine=JMath::sincosTable_.sinShort(S(p,0x230));
             sine=speed*sine;
@@ -388,9 +388,9 @@ extern "C" void fn_8010CA44(u8* p) {
         F(p,0x70)=F(p,0x60);F(p,0x74)=F(p,0x64);F(p,0x78)=F(p,0x68);F(p,0x7c)=F(p,0x6c);
         F(p,0x80)=F(p,0x60);F(p,0x84)=F(p,0x64);F(p,0x88)=F(p,0x68);F(p,0x8c)=F(p,0x6c);
         fn_801F2DB4(p,0x4e554c4c,0x4e554c4c,0);
-        if(fn_801F2B7C(p,-100,-1,1)) fn_8010C294(p,7);
+        if(Actor_HitOverlappingPlayers(p,-100,-1,1)) fn_8010C294(p,7);
         {
-            if(fn_801F2618(p,&probe2,0)) fn_8010C294(p,5);
+            if(Actor_ResolveTerrainCollision(p,&probe2,0)) fn_8010C294(p,5);
         }
         break;
     }
@@ -410,32 +410,32 @@ extern "C" void fn_8010CA44(u8* p) {
             velocity.set(0.0f,0.0f,0.0f);
             room=I(p,4);
             pos=V(p,0xc);
-            fn_800FDEA0(p+0x2ac,&pos,&velocity,&room,&angle,0x200,lbl_8053C494);
+            RailRing_CalcVelocity(p+0x2ac,&pos,&velocity,&room,&angle,0x200,lbl_8053C494);
             F(p,0x3c)=velocity.x;F(p,0x40)=velocity.y;F(p,0x44)=velocity.z;
             V(p,0xc)+=V(p,0x3c);
             SHBL_updateTrail(p);
             Actor_PlaySound(p,0x3007b,0);
         }
         fn_801F2DB4(p,0x4e554c4c,0x4e554c4c,0);
-        fn_801F2B7C(p,-100,-1,1);
+        Actor_HitOverlappingPlayers(p,-100,-1,1);
         break;
     case 5:
-        fn_801CD950(&F(p,0x44),lbl_8053C4AC,lbl_8053C4B0);
+        ApproachByStep(&F(p,0x44),lbl_8053C4AC,lbl_8053C4B0);
         V(p,0xc)+=V(p,0x3c);
         if(SHBL_ground(p)) fn_8010C294(p,6);
         break;
     case 6:
         F(p,0x26c)=0.0f;
         fn_801F2DB4(p,0x4e554c4c,0x4e554c4c,0);
-        fn_80239914(&box,I(p,4),I(p,0x198));
+        Players_RegisterArea(&box,I(p,4),I(p,0x198));
         I(p,0x244)++;
         if(I(p,0x244)>=180) fn_8010C294(p,0);
         break;
     case 7: {
         I(p,0x248)++;
-        if(I(p,0x248)>60) {fn_801F2B7C(p,-100,-1,1);I(p,0x248)=60;}
-        if(fn_801F2618(p,&probe7,0)) {fn_8010C294(p,5);break;}
-        if(fn_801CD950(&F(p,0x264),lbl_8053C4E8,lbl_8053C4EC)==0) fn_8010C294(p,2);
+        if(I(p,0x248)>60) {Actor_HitOverlappingPlayers(p,-100,-1,1);I(p,0x248)=60;}
+        if(Actor_ResolveTerrainCollision(p,&probe7,0)) {fn_8010C294(p,5);break;}
+        if(ApproachByStep(&F(p,0x264),lbl_8053C4E8,lbl_8053C4EC)==0) fn_8010C294(p,2);
         f32 speed=F(p,0x264);
         f32 sine=JMath::sincosTable_.sinShort(S(p,0x230));
         sine=speed*sine;
@@ -471,28 +471,28 @@ extern "C" void fn_8010CA44(u8* p) {
         } else fn_8010C294(p,9);
         break;
     case 9: {
-        if(fn_801F2B7C(p,I(p,0x114),I(p,0x23c),1) || fn_801F2B20(p,0) || fn_801F2618(p,&probe9,0)) {
+        if(Actor_HitOverlappingPlayers(p,I(p,0x114),I(p,0x23c),1) || fn_801F2B20(p,0) || Actor_ResolveTerrainCollision(p,&probe9,0)) {
             fn_8010C294(p,10);break;
         }
-        fn_801CD950(&F(p,0x44),lbl_8053C4AC,lbl_8053C4B0);
+        ApproachByStep(&F(p,0x44),lbl_8053C4AC,lbl_8053C4B0);
         V(p,0xc)+=V(p,0x3c);
         if(SHBL_ground(p)) fn_8010C294(p,10);
         break;
     }
     case 10:
-        fn_80239914(&box,I(p,4),I(p,0x198));
+        Players_RegisterArea(&box,I(p,4),I(p,0x198));
         if(AnmSeqCtrl_IsEndStop(p+0x274)) {
-            fn_801CD950(&F(p,0x44),lbl_8053C4AC,lbl_8053C4B0);
+            ApproachByStep(&F(p,0x44),lbl_8053C4AC,lbl_8053C4B0);
             V(p,0xc)+=V(p,0x3c);
             if(SHBL_ground(p)) fn_8010C294(p,11);
         }
         break;
     case 11:
-        fn_80239914(&box,I(p,4),I(p,0x198));
+        Players_RegisterArea(&box,I(p,4),I(p,0x198));
         break;
     case 12:
         B(p,0x11d)=0;
-        fn_80239914(&box,I(p,4),I(p,0x198));
+        Players_RegisterArea(&box,I(p,4),I(p,0x198));
         I(p,0x250)++;
         if(I(p,0x250)>=90) fn_8010C294(p,13);
         break;
@@ -540,7 +540,7 @@ extern "C" void fn_8010D55C(u8* this_) {
     *(s32*)(this_ + 0x114) = 2;
     *(s32*)(this_ + 0x240) = *(s32*)(this_ + 0x98);
     *(s32*)(this_ + 0xb0) = 0xa040304;
-    fn_801D2608(this_ + 0x274, lbl_80539EE8, 2);
+    AnmSeqCtrl_SetSequenceTable(this_ + 0x274, lbl_80539EE8, 2);
     AnmSeqCtrl_SetSeq(this_ + 0x274, 0, 2, 0);
     fn_801D1F14(this_ + 0x274, lbl_8053C490);
     if (*(s32*)(this_ + 0x258) > 0) {

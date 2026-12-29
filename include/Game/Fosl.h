@@ -23,7 +23,10 @@ enum FoslState {
     FOSL_STATE_SHRINK = 12       /* shrinks to nothing, then it's removed together with the leader */
 };
 
+enum { FOSL_SPRITE_BASE = 0x2C9 };
+
 enum FoslFlags {
+    FOSL_FLAG_DRAW_TV_ONLY = 0x80,
     FOSL_FLAG_DISMISSED = 0x2000,    /* it must go: only FLEE, VANISH and SHRINK can follow */
     FOSL_FLAG_HOP_ORDERED = 0x4000,
     FOSL_FLAG_JUMP_ORDERED = 0x8000
@@ -37,20 +40,31 @@ enum FoslDirection {
 };
 
 struct Fosl {
-    /* 0x000 */ u8 unk_0x000[0xC];
+    /* 0x000 */ u8 unk_0x000[4];
+    /* 0x004 */ s32 mRoom;
+    /* 0x008 */ u8 unk_0x008[4];
     /* 0x00C */ JGeometry::TVec3<f32> mPos;
-    /* 0x018 */ u8 unk_0x018[0x48];
+    /* 0x018 */ u8 unk_0x018[0x3C];
+    /* 0x054 */ JGeometry::TVec3<f32> mDrawScale;   /* zero: not drawn */
     /* 0x060 */ JGeometry::TBox2<f32> mBox60;
     /* 0x070 */ JGeometry::TBox2<f32> mBox70;
     /* 0x080 */ u8 unk_0x080[0x18];
     /* 0x098 */ s32 mDirection;           /* FoslDirection */
-    /* 0x09C */ u8 unk_0x09C[0x194];
+    /* 0x09C */ u8 unk_0x09C[0x9C];
+    /* 0x138 */ u32 field_138;
+    /* 0x13C */ u8 unk_0x13C[0xF4];
     /* 0x230 */ u32 mFlags;               /* FoslFlags */
     /* 0x234 */ u8 unk_0x234[0x14];
     /* 0x248 */ s32 mState;               /* FoslState */
     /* 0x24C */ s32 mStateTimer;
     /* 0x250 */ u8 unk_0x250[0x20];
-    /* 0x270 */ u8 mAnimation[0x38];      /* AnmSeqCtrl (tu_801D1C18.cpp) */
+    /* 0x270 */ union {
+        u8 mAnimation[0x38];
+        struct {
+            u8 unk_0x270[0x10];
+            s32 mSpriteOffset;
+        } mAnimDraw;
+    };      /* AnmSeqCtrl (tu_801D1C18.cpp) */
     /* 0x2A8 */ s32 mLeader;              /* handle of the SLMN actor */
     /* 0x2AC */ s32 mOrderedDirection;    /* FoslDirection */
     /* 0x2B0 */ u8 mOrderedHops;

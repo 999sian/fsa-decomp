@@ -47,7 +47,9 @@ struct BpohActor : BPOHV {
     /* 0x11C */ u8 mActiveFlag;
     /* 0x11D */ u8 _pad11D[0x188 - 0x11d];
     /* 0x188 */ s32 mField188;
-    /* 0x18C */ u8 _pad18C[0x1a8 - 0x18c];
+    /* 0x18C */ u8 _pad18C[0x196 - 0x18c];
+    /* 0x196 */ u8 mField196;
+    /* 0x197 */ u8 _pad197[0x1a8 - 0x197];
     /* 0x1A8 */ u8 mField1A8;
     /* 0x1A9 */ u8 _pad1A9[0x230 - 0x1a9];
     /* 0x230 */ s32 mState;
@@ -137,7 +139,7 @@ static inline f32 dolsqrtfull(f32 mag) {
     }
 }
 
-extern char* lbl_8053AB10;
+extern char* gGraphicsMgr;
 extern const float lbl_8053D6C4;
 struct BpohRandom {
     u32 seed;
@@ -153,20 +155,20 @@ struct BpohGame {
     BpohRandom rnd;
     f32 randf() { return rnd.get_ufloat_1(); }
 };
-extern BpohGame* lbl_8053AAF8;
-extern "C" s32 lbl_8053AB58;
+extern BpohGame* gGameContext;
+extern "C" s32 gBpohDefeated;
 extern s32 lbl_804A0430[];
 static inline f32 bpohRand() {
-    return lbl_8053AAF8->randf();
+    return gGameContext->randf();
 }
 extern const float lbl_8053D6C0;
 extern "C" u8 fn_8030C2A8(void*, void*);
-extern char* lbl_8053AB10;
+extern char* gGraphicsMgr;
 static inline bool bpohInView(f32 x0, f32 y0, f32 x1, f32 y1) {
     BpohVec a;
     BpohVec b;
     bool inside = false;
-    void* cam = *(void**)(lbl_8053AB10 + 0x24);
+    void* cam = *(void**)(gGraphicsMgr + 0x24);
     a.x = x0;
     a.y = y0;
     a.z = lbl_8053D6C0;
@@ -198,7 +200,7 @@ static inline bool bpohInView(void* cam, f32 x0, f32 y0, f32 x1, f32 y1) {
     return inside;
 }
 
-extern "C" void fn_8030C210(void*, void*);
+extern "C" void Camera_AddFocusPoint(void*, void*);
 extern "C" u8 fn_8030C2A8(void*, void*);
 extern "C" void* SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void UpdateEmitterPosition(void* h, void* pos, s32 a, s32 b, s32 c);
@@ -212,13 +214,13 @@ extern "C" u8 fn_801F2FAC(void* a);
 extern "C" void fn_8022ADE4(void);
 extern "C" void fn_801F6204(void* mgr, s32 a);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
-extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
+extern "C" u8 Actor_HitOverlappingPlayers(void* this_, s32 a, s32 b, s32 c);
 extern "C" s32 Game_CountActivePlayers(void* p);
-extern "C" void fn_802F601C(void* handle, void* pos, f32 a, f32 b, s32 c, s32 d);
-extern "C" s32 fn_801F7818(void* mgr, u32 name, s32 room, void* list, s32 max);
+extern "C" void SpriteMgr_AddWarpEffect(void* handle, void* pos, f32 a, f32 b, s32 c, s32 d);
+extern "C" s32 ActorPool_ListOfTypeInRoom(void* mgr, u32 name, s32 room, void* list, s32 max);
 extern "C" u8 fn_801F6758(void*, f32, s32);
 extern "C" void JPAGetXYZRotateMtx__FsssPA4_f(s16, s16, s16, void*);
-extern "C" void fn_80161F98(char* this_, s32 arg, s32 param3);
+extern "C" void BPOH_UpdateColorFade(char* this_, s32 arg, s32 param3);
 extern const f32 lbl_8053D6E8;
 extern const f32 lbl_8053D6EC;
 extern const f32 lbl_8053D6F0;
@@ -252,7 +254,7 @@ struct BPOHVt {
 
 extern "C" void Actor_PlaySound(void*, u32, u32);
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_802D8050(void*, void*, s32, s32);
+extern "C" void setRoomSwitch(void*, void*, s32, s32);
 extern "C" void ReleaseEmitter(void*);
 extern "C" void fn_802D7440(void*, s32);
 extern "C" void fn_8022ADCC(void);
@@ -264,7 +266,7 @@ extern const float lbl_8053D6D0;
 extern const float lbl_8053D6BC;
 extern const float lbl_8053D6C4;
 extern "C" const u8 lbl_804661E0[];
-extern "C" void* fn_804032E8(u32 type, const char* name);
+extern "C" void* Archive10_GetResource(u32 type, const char* name);
 extern "C" void storeTIMG__10JUTTextureFPC7ResTIMGUc(char* self, const void* timg, u8 palette);
 extern "C" void load__10JUTTextureF11_GXTexMapID(char* self, s32 id);
 extern "C" void __dt__10JUTTextureFv(void* self, s32 flags);
@@ -283,15 +285,15 @@ extern "C" void fn_801618D0(char* this_, f32* pos, u8* ent) {
     f32 zero, x0, one, y, z1, x1, z0;
 
 
-    timg = fn_804032E8(0x42504F48, names + 0x60);
+    timg = Archive10_GetResource(0x42504F48, names + 0x60);
     *(void**)(tex0 + 0x28) = nullptr;
     storeTIMG__10JUTTextureFPC7ResTIMGUc(tex0, timg, 0);
     tex0[0x3b] &= 2;
-    timg = fn_804032E8(0x42504F48, names + 0x74);
+    timg = Archive10_GetResource(0x42504F48, names + 0x74);
     *(void**)(tex1 + 0x28) = nullptr;
     storeTIMG__10JUTTextureFPC7ResTIMGUc(tex1, timg, 0);
     tex1[0x3b] &= 2;
-    timg = fn_804032E8(0x42504F48, names + 0x84);
+    timg = Archive10_GetResource(0x42504F48, names + 0x84);
     *(void**)(tex2 + 0x28) = nullptr;
     storeTIMG__10JUTTextureFPC7ResTIMGUc(tex2, timg, 0);
     tex2[0x3b] &= 2;
@@ -405,34 +407,41 @@ extern "C" void fn_80161F20(char* this_) {
     ((BPOHV*)this_)->setAnim(7, lbl_8053D6C0, lbl_8053D6D0);
     s32 p = *(s32*)(this_ + 0x270);
     if (p != 0) {
-        fn_802D8050(GetAreaManager(), (void*)p, 1, 0xff);
+        setRoomSwitch(GetAreaManager(), (void*)p, 1, 0xff);
     }
 }
 
-extern "C" void fn_80161F98(char* this_, s32 arg, s32 param3) {
-    BpohActor* self = (BpohActor*)this_;
-    if (self->mCurColor != arg) {
-        if (self->mCurColor < 0) {
-            self->mColors[0].set(*(const GXColor*)(lbl_804661E0 + arg * 12));
-            self->mColors[1].set(((const BpohColorSet*)lbl_804661E0)[arg].c[1]);
-            self->mColors[2].set(((const BpohColorSet*)lbl_804661E0)[arg].c[2]);
+// Transition the Big Poe's 3 TEV colors (mColors[0..2]) toward preset `presetIndex` in
+// lbl_804661E0 (BpohColorSet[8]). On first call (mCurColor < 0) copies the preset immediately;
+// on subsequent changes sets a `fadeFrames`-frame countdown and steps linearly each frame.
+extern "C" void BPOH_UpdateColorFade(char* actorRaw, s32 presetIndex, s32 fadeFrames) {
+    enum {
+        BPOH_TEV_COLOR_COUNT = 3,
+        BPOH_COLOR_SET_BYTES = 12
+    };
+    BpohActor* actor = (BpohActor*)actorRaw;
+    if (actor->mCurColor != presetIndex) {
+        if (actor->mCurColor < 0) {
+            actor->mColors[0].set(*(const GXColor*)(lbl_804661E0 + presetIndex * BPOH_COLOR_SET_BYTES));
+            actor->mColors[1].set(((const BpohColorSet*)lbl_804661E0)[presetIndex].c[1]);
+            actor->mColors[2].set(((const BpohColorSet*)lbl_804661E0)[presetIndex].c[2]);
         }
-        self->mCurColor = arg;
-        if (self->mFadeTimer < 0) {
-            self->mFadeTimer = 0;
+        actor->mCurColor = presetIndex;
+        if (actor->mFadeTimer < 0) {
+            actor->mFadeTimer = 0;
         } else {
-            self->mFadeTimer = param3;
+            actor->mFadeTimer = fadeFrames;
         }
-    } else if (self->mFadeTimer > 0) {
-        f32 a = 1.0f / self->mFadeTimer;
-        f32 b = 1.0f - a;
-        for (s32 i = 0; i < 3; i++) {
-            self->mColors[i].r = (f32)self->mColors[i].r * b + a * (f32)((const BpohColorSet*)lbl_804661E0)[self->mCurColor].c[i].r;
-            self->mColors[i].g = (f32)self->mColors[i].g * b + a * (f32)((const BpohColorSet*)lbl_804661E0)[self->mCurColor].c[i].g;
-            self->mColors[i].b = (f32)self->mColors[i].b * b + a * (f32)((const BpohColorSet*)lbl_804661E0)[self->mCurColor].c[i].b;
-            self->mColors[i].a = (f32)self->mColors[i].a * b + a * (f32)((const BpohColorSet*)lbl_804661E0)[self->mCurColor].c[i].a;
+    } else if (actor->mFadeTimer > 0) {
+        f32 targetWeight = 1.0f / actor->mFadeTimer;
+        f32 currentWeight = 1.0f - targetWeight;
+        for (s32 colorIndex = 0; colorIndex < BPOH_TEV_COLOR_COUNT; colorIndex++) {
+            actor->mColors[colorIndex].r = (f32)actor->mColors[colorIndex].r * currentWeight + targetWeight * (f32)((const BpohColorSet*)lbl_804661E0)[actor->mCurColor].c[colorIndex].r;
+            actor->mColors[colorIndex].g = (f32)actor->mColors[colorIndex].g * currentWeight + targetWeight * (f32)((const BpohColorSet*)lbl_804661E0)[actor->mCurColor].c[colorIndex].g;
+            actor->mColors[colorIndex].b = (f32)actor->mColors[colorIndex].b * currentWeight + targetWeight * (f32)((const BpohColorSet*)lbl_804661E0)[actor->mCurColor].c[colorIndex].b;
+            actor->mColors[colorIndex].a = (f32)actor->mColors[colorIndex].a * currentWeight + targetWeight * (f32)((const BpohColorSet*)lbl_804661E0)[actor->mCurColor].c[colorIndex].a;
         }
-        self->mFadeTimer--;
+        actor->mFadeTimer--;
     }
 }
 
@@ -506,13 +515,13 @@ extern "C" void fn_80162628(BpohActor* this_) {
 
     this_->mPriority = 10000;
     if (this_->mType == 0) {
-        char* cam = *(char**)(lbl_8053AB10 + 0x24);
+        char* cam = *(char**)(gGraphicsMgr + 0x24);
         if (*(u8*)(cam + 0x179) == 0) {
             *(u8*)(cam + 0x178) = 1;
         }
     }
     if (this_->mType == 2) {
-        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), &this_->mPos);
+        Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), &this_->mPos);
     }
     ax += px;
     ay += py;
@@ -520,7 +529,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
     by += py;
 
     if (this_->v9(0.0f, 0.0f, 50.0f)) {
-        char* cam = *(char**)(lbl_8053AB10 + 0x24);
+        char* cam = *(char**)(gGraphicsMgr + 0x24);
         if (*(u8*)(cam + 0x840) == 0) {
             *(u8*)(cam + 0x840) = 1;
             *(f32*)(cam + 0x844) = *(f32*)(cam + 0x84c) = this_->mPos.x;
@@ -528,7 +537,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
             *(f32*)(cam + 0x854) = lbl_8053D6C4;
             *(f32*)(cam + 0x1d8) = *(f32*)(cam + 0x1d4) = lbl_8053D6F4;
         }
-        char* snd = *(char**)(lbl_8053AB10 + 0x30);
+        char* snd = *(char**)(gGraphicsMgr + 0x30);
         if (*(u8*)(snd + 0x284) == 0) {
             *(u8*)(snd + 0x284) = 1;
             *(f32*)(snd + 0x28c) = lbl_8053D6F8;
@@ -556,9 +565,9 @@ extern "C" void fn_80162628(BpohActor* this_) {
     }
 
     if (this_->mType == 0) {
-        fn_80161F98((char*)this_, this_->mColorIdx, this_->mTimers[0]);
+        BPOH_UpdateColorFade((char*)this_, this_->mColorIdx, this_->mTimers[0]);
         if (this_->mState != 0 && this_->mState != 1) {
-            fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), &this_->mPos);
+            Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), &this_->mPos);
         }
         if (this_->mLife > 0 && this_->mState != 6 && this_->mState != 7) {
             ApproachClamped(&this_->mScale, this_->mScaleTarget, lbl_8053D704, this_->mScaleStep);
@@ -623,7 +632,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
         }
         break;
     case 1: {
-        char* cam = *(char**)(lbl_8053AB10 + 0x24);
+        char* cam = *(char**)(gGraphicsMgr + 0x24);
         if (*(u8*)(cam + 0x7f5) == 0) {
             *(u8*)(cam + 0x7f4) = 1;
             *(s32*)(cam + 0x7f8) = 4;
@@ -631,7 +640,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
             *(u8*)(cam + 0x7f6) = 0;
         }
         if (this_->mColorIdx == 1 && this_->mTimers[0] == 1) {
-            fn_802D8050(GetAreaManager(), (void*)((this_->mSpawnParam >> 7) & 0x1f), 0, 0xff);
+            setRoomSwitch(GetAreaManager(), (void*)((this_->mSpawnParam >> 7) & 0x1f), 0, 0xff);
         }
         if (this_->mTimers[1] == 0) {
             this_->mColorIdx++;
@@ -720,7 +729,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
                 other->mHome.x += lbl_8053D724 * (f32)this_->mLife * JMASSin(this_->mAngle);
                 other->mHome.y += lbl_8053D724 * (f32)this_->mLife * JMASCos(this_->mAngle);
             }
-            fn_801F2B7C(this_, this_->mHitType, -1, 9);
+            Actor_HitOverlappingPlayers(this_, this_->mHitType, -1, 9);
             if (this_->mTimers[2] == 0) {
                 this_->mAngleF = this_->mAngle;
                 ApproachClamped(&this_->mAngleF, lbl_8053D6C0, lbl_8053D730, lbl_8053D74C);
@@ -740,7 +749,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
         if (this_->mColorIdx == 3) {
             Actor_PlaySound(this_, 0x40020, 0);
         }
-        if (Game_CountActivePlayers(lbl_8053AAF8) > 1 && this_->mColorIdx == 3 &&
+        if (Game_CountActivePlayers(gGameContext) > 1 && this_->mColorIdx == 3 &&
             !isRoomSwitchSet(GetAreaManager(), (this_->mSpawnParam >> (27 - this_->mPointIdx * 5)) & 0x1f)) {
             this_->mTimers[2] = 0;
             this_->mCount248 = 60;
@@ -791,7 +800,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
         ApproachClamped(&this_->mScale, this_->mScaleTarget, lbl_8053D6BC, lbl_8053D6C4);
         if (this_->mScale < lbl_8053D704 * (f32)this_->mLife + lbl_8053D72C) {
             if (this_->mRoom < 8) {
-                fn_802F601C(*(void**)(lbl_8053AB10 + 0x20), &this_->mPos, lbl_8053D6C4, lbl_8053D6C4, 2, 0);
+                SpriteMgr_AddWarpEffect(*(void**)(gGraphicsMgr + 0x20), &this_->mPos, lbl_8053D6C4, lbl_8053D6C4, 2, 0);
             }
             Actor_PlaySound(this_, 0x40021, 0);
             u32 param = 0;
@@ -825,7 +834,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
         break;
     case 9:
         this_->mTarget = this_->mHome;
-        lbl_8053AB58 = 1;
+        gBpohDefeated = 1;
         this_->mScale = lbl_8053D704;
         this_->mScaleTarget = lbl_8053D6C4;
         this_->mScaleStep = lbl_8053D744;
@@ -837,7 +846,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
     case 10:
         ApproachClamped(&this_->mScale, this_->mScaleTarget, lbl_8053D72C, this_->mScaleStep);
         if ((f32)__fabs(this_->mScale - this_->mScaleTarget) < lbl_8053D72C) {
-            s32 count = fn_801F7818(GetActorPool(), 'POOH', this_->mRoom, list, -1);
+            s32 count = ActorPool_ListOfTypeInRoom(GetActorPool(), 'POOH', this_->mRoom, list, -1);
             for (int i = 0; i < count; i++) {
                 BpohActor* o = list[i];
                 if (o != 0 && o != 0) {
@@ -860,7 +869,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
             this_->mTimers[0] = 3;
         }
         ((JGeometry::TVec3f*)&this_->mPos)->add(*(JGeometry::TVec3f*)&this_->mVel);
-        fn_801F2B7C(this_, this_->mHitType, -1, 9);
+        Actor_HitOverlappingPlayers(this_, this_->mHitType, -1, 9);
         if (this_->mEmitter != 0) {
             UpdateEmitterPosition(this_->mEmitter, &this_->mHome, 1, 1, 1);
             JPAGetXYZRotateMtx__FsssPA4_f(0, this_->mAngle, -0x8000, this_->mEmitter + 0x68);
@@ -880,7 +889,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
         this_->mTimers[2] = 500;
         this_->mState = 15;
     case 15:
-        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), &this_->mPos);
+        Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), &this_->mPos);
         if (this_->mTimers[1] == 0) {
             this_->mVelTargetY = lbl_8053D75C;
             if (this_->mPos.z > 0.0f) {
@@ -913,92 +922,95 @@ extern "C" void fn_80162628(BpohActor* this_) {
     }
 }
 
-extern "C" f32 lbl_804A0410[];
-extern "C" s32 lbl_8053AB58;
-extern "C" void fn_80163E80(char* p)
+extern "C" f32 sBpohPointOffsets[];
+extern "C" s32 gBpohDefeated;
+/* Initialise a BPOH (boss ghost) actor: hit box, timers, movement state and its four
+ * patrol points around the spawn position; the spawn parameter's low two bits pick the
+ * variant (0 = boss, 1 = projectile, 2 = defeat sequence), which sets the starting state. */
+extern "C" void BPOH_Init(BpohActor* bpoh)
 {
-    *(u16*)(p + 0x94) = 0;
-    *(f32*)(p + 0x60) = -60.0f;
-    *(f32*)(p + 0x64) = -60.0f;
-    *(f32*)(p + 0x68) = 60.0f;
-    *(f32*)(p + 0x6c) = 60.0f;
-    *(s32*)(p + 0x244) = 0;
-    *(s32*)(p + 0x248) = 0;
-    *(s32*)(p + 0x24c) = 0;
-    *(s32*)(p + 0x250) = 0;
-    *(s32*)(p + 0x234) = 0;
-    *(s32*)(p + 0x238) = 0;
-    *(s32*)(p + 0x23c) = 0;
-    *(s32*)(p + 0x240) = 0;
-    *(s32*)(p + 0x258) = 0;
-    *(s32*)(p + 0x25c) = 5;
-    *(f32*)(p + 0x27c) = 1.0f;
-    *(f32*)(p + 0x280) = 1.0f;
-    *(f32*)(p + 0x284) = 0.4f;
-    *(f32*)(p + 0x274) = 0.0f;
-    *(f32*)(p + 0x278) = 0.05f;
-    *(s32*)(p + 0x254) = 0;
-    *(f32*)(p + 0x2a8) = 0.0f;
-    *(f32*)(p + 0x2a4) = 0.0f;
-    *(f32*)(p + 0x2a0) = 0.0f;
-    *(f32*)(p + 0x294) = *(f32*)(p + 0xc);
-    *(f32*)(p + 0x298) = *(f32*)(p + 0x10);
-    *(f32*)(p + 0x29c) = *(f32*)(p + 0x14);
-    *(f32*)(p + 0x2ac) = *(f32*)(p + 0xc);
-    *(f32*)(p + 0x2b0) = *(f32*)(p + 0x10);
-    *(f32*)(p + 0x2b4) = *(f32*)(p + 0x14);
-    *(s32*)(p + 0x260) = 0;
-    *(f32*)(p + 0x288) = 0.0f;
-    *(f32*)(p + 0x28c) = 0.0f;
-    lbl_8053AB58 = 0;
-    *(s32*)(p + 0x2e8) = 0;
-    *(f32*)(p + 0x2b8) = *(f32*)(p + 0xc);
-    *(f32*)(p + 0x2bc) = *(f32*)(p + 0x10);
-    *(f32*)(p + 0x2c0) = *(f32*)(p + 0x14);
-    *(f32*)(p + 0x2b8) = *(f32*)(p + 0x2b8) + lbl_804A0410[0];
-    *(f32*)(p + 0x2bc) = *(f32*)(p + 0x2bc) + lbl_804A0410[1];
-    *(f32*)(p + 0x2c4) = *(f32*)(p + 0xc);
-    *(f32*)(p + 0x2c8) = *(f32*)(p + 0x10);
-    *(f32*)(p + 0x2cc) = *(f32*)(p + 0x14);
-    *(f32*)(p + 0x2c4) = *(f32*)(p + 0x2c4) + lbl_804A0410[2];
-    *(f32*)(p + 0x2c8) = *(f32*)(p + 0x2c8) + lbl_804A0410[3];
-    *(f32*)(p + 0x2d0) = *(f32*)(p + 0xc);
-    *(f32*)(p + 0x2d4) = *(f32*)(p + 0x10);
-    *(f32*)(p + 0x2d8) = *(f32*)(p + 0x14);
-    *(f32*)(p + 0x2d0) = *(f32*)(p + 0x2d0) + lbl_804A0410[4];
-    *(f32*)(p + 0x2d4) = *(f32*)(p + 0x2d4) + lbl_804A0410[5];
-    *(f32*)(p + 0x2dc) = *(f32*)(p + 0xc);
-    *(f32*)(p + 0x2e0) = *(f32*)(p + 0x10);
-    *(f32*)(p + 0x2e4) = *(f32*)(p + 0x14);
-    *(f32*)(p + 0x2dc) = *(f32*)(p + 0x2dc) + lbl_804A0410[6];
-    *(f32*)(p + 0x2e0) = *(f32*)(p + 0x2e0) + lbl_804A0410[7];
-    *(s32*)(p + 0x2ec) = -1;
-    *(s32*)(p + 0x2f0) = -1;
-    *(s32*)(p + 0x2f4) = 0;
-    *(s32*)(p + 0x2f8) = 0;
-    *(s32*)(p + 0x2fc) = 0;
-    *(s32*)(p + 0x26c) = -1;
-    *(u16*)(p + 0x290) = 0;
-    *(s32*)(p + 0x270) = (*(u32*)(p + 0x90) >> 2) & 0x1f;
-    *(u8*)(p + 0x196) = 1;
-    *(s32*)(p + 0x268) = *(u32*)(p + 0x90) & 3;
-    *(s32*)(p + 0x108) = 10000;
-    switch (*(s32*)(p + 0x268)) {
+    bpoh->mField94 = 0;
+    bpoh->mBox[0] = -60.0f;
+    bpoh->mBox[1] = -60.0f;
+    bpoh->mBox[2] = 60.0f;
+    bpoh->mBox[3] = 60.0f;
+    bpoh->mAnimIdx = 0;
+    bpoh->mCount248 = 0;
+    bpoh->mCount24C = 0;
+    bpoh->mField250 = 0;
+    bpoh->mTimers[0] = 0;
+    bpoh->mTimers[1] = 0;
+    bpoh->mTimers[2] = 0;
+    bpoh->mTimers[3] = 0;
+    bpoh->mColorIdx = 0;
+    bpoh->mLife = 5;
+    bpoh->mScale = 1.0f;
+    bpoh->mScaleTarget = 1.0f;
+    bpoh->mScaleStep = 0.4f;
+    bpoh->mSpeed = 0.0f;
+    bpoh->mSpeedTarget = 0.05f;
+    bpoh->mPointIdx = 0;
+    bpoh->mField2A8 = 0.0f;
+    bpoh->mVelTargetY = 0.0f;
+    bpoh->mVelTargetX = 0.0f;
+    bpoh->mTarget.x = bpoh->mPos.x;
+    bpoh->mTarget.y = bpoh->mPos.y;
+    bpoh->mTarget.z = bpoh->mPos.z;
+    bpoh->mHome.x = bpoh->mPos.x;
+    bpoh->mHome.y = bpoh->mPos.y;
+    bpoh->mHome.z = bpoh->mPos.z;
+    bpoh->mField260 = 0;
+    bpoh->mField288 = 0.0f;
+    bpoh->mAngleF = 0.0f;
+    gBpohDefeated = 0;
+    bpoh->mEmitter = 0;
+    bpoh->mPoints[0].x = bpoh->mPos.x;
+    bpoh->mPoints[0].y = bpoh->mPos.y;
+    bpoh->mPoints[0].z = bpoh->mPos.z;
+    bpoh->mPoints[0].x = bpoh->mPoints[0].x + sBpohPointOffsets[0];
+    bpoh->mPoints[0].y = bpoh->mPoints[0].y + sBpohPointOffsets[1];
+    bpoh->mPoints[1].x = bpoh->mPos.x;
+    bpoh->mPoints[1].y = bpoh->mPos.y;
+    bpoh->mPoints[1].z = bpoh->mPos.z;
+    bpoh->mPoints[1].x = bpoh->mPoints[1].x + sBpohPointOffsets[2];
+    bpoh->mPoints[1].y = bpoh->mPoints[1].y + sBpohPointOffsets[3];
+    bpoh->mPoints[2].x = bpoh->mPos.x;
+    bpoh->mPoints[2].y = bpoh->mPos.y;
+    bpoh->mPoints[2].z = bpoh->mPos.z;
+    bpoh->mPoints[2].x = bpoh->mPoints[2].x + sBpohPointOffsets[4];
+    bpoh->mPoints[2].y = bpoh->mPoints[2].y + sBpohPointOffsets[5];
+    bpoh->mPoints[3].x = bpoh->mPos.x;
+    bpoh->mPoints[3].y = bpoh->mPos.y;
+    bpoh->mPoints[3].z = bpoh->mPos.z;
+    bpoh->mPoints[3].x = bpoh->mPoints[3].x + sBpohPointOffsets[6];
+    bpoh->mPoints[3].y = bpoh->mPoints[3].y + sBpohPointOffsets[7];
+    bpoh->mCurColor = -1;
+    bpoh->mFadeTimer = -1;
+    *(u32*)&bpoh->mColors[0] = 0;
+    *(u32*)&bpoh->mColors[1] = 0;
+    *(u32*)&bpoh->mColors[2] = 0;
+    bpoh->mChildId = -1;
+    bpoh->mAngle = 0;
+    bpoh->mSwitchId = (bpoh->mSpawnParam >> 2) & 0x1f;
+    bpoh->mField196 = 1;
+    bpoh->mType = bpoh->mSpawnParam & 3;
+    bpoh->mPriority = 10000;
+    switch (bpoh->mType) {
     case 0:
         fn_802D7440(GetAreaManager(), 0);
-        *(s32*)(p + 0x230) = 0;
+        bpoh->mState = 0;
         break;
     case 1:
-        *(u16*)(p + 0x290) = 0x8000;
-        *(f32*)(p + 0x60) = -12.0f;
-        *(f32*)(p + 0x64) = -12.0f;
-        *(f32*)(p + 0x68) = 12.0f;
-        *(f32*)(p + 0x6c) = 12.0f;
-        *(f32*)(p + 0x288) = 1.0f;
-        *(s32*)(p + 0x230) = 12;
+        bpoh->mAngle = 0x8000;
+        bpoh->mBox[0] = -12.0f;
+        bpoh->mBox[1] = -12.0f;
+        bpoh->mBox[2] = 12.0f;
+        bpoh->mBox[3] = 12.0f;
+        bpoh->mField288 = 1.0f;
+        bpoh->mState = 12;
         break;
     case 2:
-        *(s32*)(p + 0x230) = 14;
+        bpoh->mState = 14;
         break;
     }
 }

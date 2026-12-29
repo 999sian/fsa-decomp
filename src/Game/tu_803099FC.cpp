@@ -19,9 +19,9 @@
 #endif
 #include "JSystem/JGeometry/Util.h"
 
-// ---- Pad/controller state for the four players (singleton lbl_8053AD30) ----
+// ---- Pad/controller state for the four players (singleton gPadState) ----
 // Slot indices 0..3 map to themselves; anything else is the "no player"
-// sentinel -999 (fn_8030AAF4, inlined everywhere).
+// sentinel -999 (PlayerIndexToPadChannel, inlined everywhere).
 struct PadState {
     void* vtbl;       // 0x00
     u32 hold[4];      // 0x04
@@ -94,14 +94,14 @@ extern "C" u32 fn_80309A78(PadState* s, s32 i, u32 mask) {
     return s->f84[i] & mask;
 }
 
-extern char* lbl_8053AAF8;
+extern char* gGameContext;
 extern "C" s32 Game_CountActivePlayers(void* game);
 
 #define PAD_ANY(NAME, FIELD)                                         \
     extern "C" u32 NAME(PadState* s, u32 mask, s32 n) {             \
         s32 cnt;                                                     \
         if (n == -1) {                                               \
-            cnt = Game_CountActivePlayers(lbl_8053AAF8);                         \
+            cnt = Game_CountActivePlayers(gGameContext);                         \
         } else {                                                     \
             cnt = n;                                                 \
         }                                                            \
@@ -124,7 +124,7 @@ PAD_ANY(Pad_IsRepeated, f34)
 PAD_ANY(fn_80309B74, hold)
 PAD_ANY(Pad_IsTriggered, f24)
 
-extern "C" u32 fn_80309D24(PadState* s, s32 i, u32 mask) {
+extern "C" u32 Pad_GetHeldButtons(PadState* s, s32 i, u32 mask) {
     if (i == -999) {
         return 0;
     }
@@ -138,7 +138,7 @@ extern "C" u32 fn_80309D48(PadState* s, s32 i, u32 mask) {
     return s->f34[i] & mask;
 }
 
-extern "C" u32 fn_80309D6C(PadState* s, s32 i, u32 mask) {
+extern "C" u32 Pad_GetTriggeredButtons(PadState* s, s32 i, u32 mask) {
     if (i == -999) {
         return 0;
     }
@@ -440,23 +440,23 @@ extern "C" void fn_8030A43C(PadState* s) {
                 switch (JUTGamePad_mPadStatus[slot].m0a) {
                 case 0:
                     lbl_8053AD38[i] = 1;
-                    if (((*(u32*)(pad + 0x18) & 1) && fn_80136320(lbl_8053AAF8)) || *(f32*)(pad + 0x48) < lbl_80541688) {
+                    if (((*(u32*)(pad + 0x18) & 1) && fn_80136320(gGameContext)) || *(f32*)(pad + 0x48) < lbl_80541688) {
                         s->hold[i] |= 1;
                     }
-                    if (((*(u32*)(pad + 0x18) & 2) && fn_80136320(lbl_8053AAF8)) || *(f32*)(pad + 0x48) > lbl_8054168C) {
+                    if (((*(u32*)(pad + 0x18) & 2) && fn_80136320(gGameContext)) || *(f32*)(pad + 0x48) > lbl_8054168C) {
                         s->hold[i] |= 2;
                     }
-                    if (((*(u32*)(pad + 0x18) & 4) && fn_80136320(lbl_8053AAF8)) || *(f32*)(pad + 0x4c) < lbl_80541688) {
+                    if (((*(u32*)(pad + 0x18) & 4) && fn_80136320(gGameContext)) || *(f32*)(pad + 0x4c) < lbl_80541688) {
                         s->hold[i] |= 4;
                     }
-                    if (((*(u32*)(pad + 0x18) & 8) && fn_80136320(lbl_8053AAF8)) || *(f32*)(pad + 0x4c) > lbl_8054168C) {
+                    if (((*(u32*)(pad + 0x18) & 8) && fn_80136320(gGameContext)) || *(f32*)(pad + 0x4c) > lbl_8054168C) {
                         s->hold[i] |= 8;
                     }
                     if ((*(u32*)(pad + 0x18) & 0x400) ||
-                        ((*(u32*)(pad + 0x18) & 1) && !fn_80136320(lbl_8053AAF8)) ||
-                        ((*(u32*)(pad + 0x18) & 2) && !fn_80136320(lbl_8053AAF8)) ||
-                        ((*(u32*)(pad + 0x18) & 4) && !fn_80136320(lbl_8053AAF8)) ||
-                        ((*(u32*)(pad + 0x18) & 8) && !fn_80136320(lbl_8053AAF8))) {
+                        ((*(u32*)(pad + 0x18) & 1) && !fn_80136320(gGameContext)) ||
+                        ((*(u32*)(pad + 0x18) & 2) && !fn_80136320(gGameContext)) ||
+                        ((*(u32*)(pad + 0x18) & 4) && !fn_80136320(gGameContext)) ||
+                        ((*(u32*)(pad + 0x18) & 8) && !fn_80136320(gGameContext))) {
                         s->hold[i] |= 0x400;
                     }
                     if (*(u32*)(pad + 0x18) & 0x800) {
@@ -520,7 +520,7 @@ extern "C" void fn_8030A43C(PadState* s) {
     fn_8030A078(s);
 }
 
-extern "C" s32 fn_8030AAF4(s32 i) {
+extern "C" s32 PlayerIndexToPadChannel(s32 i) {
     if (i == 0) {
         return 0;
     }
@@ -560,14 +560,14 @@ extern "C" void fn_8030AB38(PadState* s) {
 }
 
 extern void* lbl_804AA8C8[];
-extern PadState* lbl_8053AD30;
+extern PadState* gPadState;
 
 extern "C" void __dl__FPv(void* p);
 struct PadState;
 extern "C" PadState* fn_8030ABFC(PadState* s, s16 how) {
     if (s) {
         s->vtbl = lbl_804AA8C8;
-        lbl_8053AD30 = 0;
+        gPadState = 0;
         if (how > 0) {
             __dl__FPv(s);
         }
@@ -577,7 +577,7 @@ extern "C" PadState* fn_8030ABFC(PadState* s, s16 how) {
 
 extern "C" void fn_8030AC4C(PadState* s) {
     s->vtbl = lbl_804AA8C8;
-    lbl_8053AD30 = s;
+    gPadState = s;
 }
 
 static u8 lbl_805076E8[0x10];

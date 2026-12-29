@@ -58,7 +58,7 @@ void* GetActorPool(void);
 void* ActorPool_GetByHandle(void* mgr, s32 id);
 bool fn_8025F418(char*);
 void fn_80231194(s32);
-extern char* lbl_8053AAF8;
+extern char* gGameContext;
 bool fn_8025F448(void);
 void fn_8025FEDC(char*);
 void fn_8025F698(char*, s32);
@@ -74,13 +74,13 @@ bool Player_FindAttackBoxOverlap(void*, void*, void*, void*);
 u8 fn_80256F44(void*, void*, void*, void*);
 bool fn_802573E0(void*, void*, void*, void*);
 u8 Player_CheckAttackBoxHit(char*, JGeometry::TBox2<f32>*, f32*, s32, s32);
-u8 fn_80273FB8(char*, const JGeometry::TBox2<f32>*, s32, f32*);
+u8 Player_CheckGallopHit(char*, const JGeometry::TBox2<f32>*, s32, f32*);
 s32 fn_80241864(char*);
 s32 fn_80241544(char*);
-u8 fn_80246464(char*);
+u8 Player_IsAttackHeld(char*);
 void UpdateEmitterPosition(void*,void*,s32,s32,s32);
-void fn_80276E5C(char*);
-void fn_80276BB8(char*);
+void Player_SetFacingBoxesFromDir(char*);
+void Player_SetReversedFacingBoxes(char*);
 bool fn_80241200(char*);
 s32 Player_GetFormation(char*);
 s32 fn_80248778(char*);
@@ -99,11 +99,11 @@ void fn_8024E46C(char*);
 void fn_8024E3D8(char*);
 void fn_8024E344(char*);
 u8 Player_GetField_0xce8(char*);
-void fn_8024B298(char*, s32, f32*);
+void Player_GetCollisionProbePosition(char*, s32, f32*);
 u8 fn_80274238(char*, const JGeometry::TBox2<f32>*, s32, f32*, s32);
-s32 fn_8024FF84(char*);
+s32 Player_GetPushedActorHandle(char*);
 s32 fn_8024FF6C(char*);
-bool fn_80250D30(char*);
+bool Player_IsPushing(char*);
 bool fn_8024FEFC(char*);
 extern const Vec2f lbl_8046BD68[];
 extern const Vec2f lbl_8046BD48[];
@@ -651,7 +651,7 @@ inline void addLife(char* p, s32 n, u8 flag) {
     if (U8(p, 0xd35) != 0) {
         return;
     }
-    if (U8(lbl_8053AAF8, 0x7f) == 0 && (U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(p, 0x4)))) {
+    if (U8(gGameContext, 0x7f) == 0 && (U8(gGameContext, 0x82) & (u8)(1 << S32(p, 0x4)))) {
         if (S32(p, 0xbfc) <= 0 || isDying(p)) {
             return;
         }
@@ -675,23 +675,23 @@ inline void addLife(char* p, s32 n, u8 flag) {
 u8 fn_80236890(void);
 u8 isSamePlayerGroup(s32, s32);
 s32 fn_802417CC(char*);
-u8 fn_80243194(char*, s32);
+extern "C" u8 fn_80243194(char*, s32);
 void fn_802363DC(s32);
 u8 fn_80239D38(void);
-s32 fn_801F7A08(void*, s32);
+s32 ActorPool_FindFirstOfType(void*, s32);
 u8 fn_80236B50(s32);
 u8 fn_80236AB4(s32);
 void fn_80236350(s32);
-inline u8 isStage7() { return S32(lbl_8053AAF8, 0x4c) == 7; }
+inline u8 isStage7() { return S32(gGameContext, 0x4c) == 7; }
 /* Per-frame player respawn/forced-state check: revives a downed player at
  * their respawn point (0xd10) with reduced life, handles the pending 0xd35
  * state, and in stage 7 counts down 0x494 before triggering every linked
  * player's event once no 'TNGL' actor remains. */
 void fn_8027057C(char* player) {
-    if (U8(lbl_8053AAF8, 0x7f) == 0 && (U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(player, 0x4)))) {
+    if (U8(gGameContext, 0x7f) == 0 && (U8(gGameContext, 0x82) & (u8)(1 << S32(player, 0x4)))) {
         return;
     }
-    if (U8(lbl_8053AAF8, 0x7e) != 0 && fn_80236890()) {
+    if (U8(gGameContext, 0x7e) != 0 && fn_80236890()) {
         return;
     }
     if (U8(player, 0xd2d) == 1) {
@@ -707,7 +707,7 @@ void fn_8027057C(char* player) {
             S32(player, 0x3b4) = 0;
             U8(player, 0xcfc) = 0;
         }
-    } else if (U8(player, 0xcfd) == 1 && F32(player, 0x10) <= 0.0f && F32(player, 0x1c) > 0.0f && U8(lbl_8053AAF8, 0x7e) != 0) {
+    } else if (U8(player, 0xcfd) == 1 && F32(player, 0x10) <= 0.0f && F32(player, 0x1c) > 0.0f && U8(gGameContext, 0x7e) != 0) {
         for (s32 i = 0; i < 4; i++) {
             if (fn_80243194(player, i)) {
                 fn_802363DC(i);
@@ -721,11 +721,11 @@ void fn_8027057C(char* player) {
         }
     } else {
         u8 stage7 = isStage7();
-        if (stage7 && U8(lbl_8053AAF8, 0x7f) != 0 && U8(lbl_8053AAF8, 0x7e) != 0 && !((u8(*)(char*))fn_8025F448)(player) &&
+        if (stage7 && U8(gGameContext, 0x7f) != 0 && U8(gGameContext, 0x7e) != 0 && !((u8(*)(char*))fn_8025F448)(player) &&
             !fn_80239D38() && S32(player, 0x494) > 0) {
             S32(player, 0x494)--;
             if (S32(player, 0x494) == 0) {
-                if (fn_801F7A08(GetActorPool(), 'TNGL') >= 0) {
+                if (ActorPool_FindFirstOfType(GetActorPool(), 'TNGL') >= 0) {
                     S32(player, 0x494) = 1;
                 } else {
                     U8(player, 0xcfc) = 0;
@@ -743,7 +743,7 @@ void fn_80270DDC(char* p, s32 n, u8 flag) {
     if (U8(p, 0xd35) != 0) {
         return;
     }
-    if (U8(lbl_8053AAF8, 0x7f) == 0 && (U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(p, 0x4)))) {
+    if (U8(gGameContext, 0x7f) == 0 && (U8(gGameContext, 0x82) & (u8)(1 << S32(p, 0x4)))) {
         if (S32(p, 0xbfc) <= 0 || isDying(p)) {
             return;
         }
@@ -783,8 +783,8 @@ u8 fn_80240670(char*);
 u8 fn_80240B70(char*);
 void fn_80236468(s32, s32);
 s32 fn_8024189C(char*);
-void fn_8043D67C(void*, s32, s32, s32);
-extern void* lbl_8053AED0;
+void Hud_ShowMessage(void*, s32, s32, s32);
+extern void* gHud;
 void fn_80134DE4(void* game, s32 a, s32 b);
 u8 fn_8022B1F8(void);
 u8 fn_8022B244(void);
@@ -864,9 +864,9 @@ bool Player_TakeHit(char* p_, s32 id, s32 n_, Vec2f* pt, s32 action) {
     if (isDying(p)) {
         return false;
     }
-    if (n >= 4 && U8(lbl_8053AAF8, 0x7f) == 0) {
+    if (n >= 4 && U8(gGameContext, 0x7f) == 0) {
         u8 v;
-        if (U8(lbl_8053AAF8, 0x7f) != 0) {
+        if (U8(gGameContext, 0x7f) != 0) {
             v = U8(gSaveSlots + S32(gSaveSlots, 0x10) * 0xc8, 0x7e);
         } else {
             v = U8(gSaveSlots + S32(gSaveSlots, 0x10) * 0xc8, 0x7f);
@@ -875,7 +875,7 @@ bool Player_TakeHit(char* p_, s32 id, s32 n_, Vec2f* pt, s32 action) {
             fn_8024E500(p);
         }
     }
-    if (action == 0x1b && U8(lbl_8053AAF8, 0x7f) != 0 && S32(lbl_80529DEC, SHARED_STAGE) == 0 &&
+    if (action == 0x1b && U8(gGameContext, 0x7f) != 0 && S32(lbl_80529DEC, SHARED_STAGE) == 0 &&
         S32(lbl_80529DEC, SHARED_STAGE_PART) == 2) {
         return false;
     }
@@ -918,13 +918,13 @@ bool Player_TakeHit(char* p_, s32 id, s32 n_, Vec2f* pt, s32 action) {
     if (n > 0) {
         S32(p, 0x488) = 4;
     }
-    if ((U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(p, 0x4))) && n >= 4 && fn_8024189C(p) > 0) {
-        fn_8043D67C(lbl_8053AED0, 0x18f, S32(p, 0x4), 0);
+    if ((U8(gGameContext, 0x82) & (u8)(1 << S32(p, 0x4))) && n >= 4 && fn_8024189C(p) > 0) {
+        Hud_ShowMessage(gHud, 0x18f, S32(p, 0x4), 0);
     }
     if (n >= 4) {
-        fn_80134DE4(lbl_8053AAF8, 2, 0);
+        fn_80134DE4(gGameContext, 2, 0);
     } else if (n >= 1) {
-        fn_80134DE4(lbl_8053AAF8, 1, 0);
+        fn_80134DE4(gGameContext, 1, 0);
     }
     if (action == 0x16) {
         if (fn_80240B5C(p)) {
@@ -1207,10 +1207,10 @@ bool fn_80272768(char* p, const f32* box, s32 room, s32 id) {
     if (room != S32(p, 0x3b4)) {
         return 0;
     }
-    if (fn_8024FF84(p) >= 0 && id != fn_8024FF84(p)) {
+    if (Player_GetPushedActorHandle(p) >= 0 && id != Player_GetPushedActorHandle(p)) {
         return 0;
     }
-    if (!fn_80250D30(p)) {
+    if (!Player_IsPushing(p)) {
         return 0;
     }
     f32 x = F32(p, 0x8);
@@ -1252,7 +1252,6 @@ bool fn_802728AC(char* p, const f32* box, s32 room, s32 id) {
     }
     return 1;
 }
-#pragma push
 #pragma optimization_level 3
 bool fn_802729F0(char* p, s32 id) {
     for (int i = 0; i < 80; i++) {
@@ -1263,7 +1262,7 @@ bool fn_802729F0(char* p, s32 id) {
     }
     return 0;
 }
-#pragma pop
+#pragma optimization_level reset
 BOOL fn_80272B4C(PlayerAreas* pa, const f32* pt) {
     for (int i = 0; i < 0x50; i++) {
         if (pa->mId[i] >= 0 && fn_802413F0((char*)pa) && pa->mOwner[i] == S32(pa, 0x3b4)) {
@@ -1294,7 +1293,7 @@ BOOL fn_80272C20(char* p, const f32* box, s32 a, s32 b) {
     y1 += 2.5f;
     for (s32 i = 0; i < 8; i++) {
         JGeometry::TVec2<f32> pt;
-        fn_8024B298(p, i, &pt.x);
+        Player_GetCollisionProbePosition(p, i, &pt.x);
         bool in = (pt.x >= x0 && pt.y >= y0 && pt.x < x1 && pt.y < y1);
         if (!in) {
             goto add;
@@ -1476,49 +1475,52 @@ bool fn_80273518(char* player, const JGeometry::TBox2<f32>* targetBox, s32 targe
 }
 #pragma opt_lifetimes reset
 s32 fn_80241864(char*);
-bool fn_802724E0(char* p, const JGeometry::TBox2<f32>* box, s32 room) {
-    if (!fn_802413F0(p)) {
+// Returns whether the player can be picked up (state 0x19) and touches `box`, given in room `room`'s
+// coordinates. Both boxes are made room-relative first, so a player on a TV room (below 8) can also be
+// tested against room 8. A dying player with no health left qualifies without the state check if +0xcfc is set.
+bool Player_CanBePickedUpInBox(char* player, const JGeometry::TBox2<f32>* box, s32 room) {
+    if (!fn_802413F0(player)) {
         return 0;
     }
-    if (room != S32(p, 0x3b4) && (S32(p, 0x3b4) >= 8 || room != 8)) {
+    if (room != S32(player, 0x3b4) && (S32(player, 0x3b4) >= 8 || room != 8)) {
         return 0;
     }
-    if (F32(p, 0x10) > 0.0f) {
+    if (F32(player, 0x10) > 0.0f) {
         return 0;
     }
-    bool ok;
-    if (isDying(p)) {
-        ok = 0;
-        if (fn_80241864(p) <= 0 && U8(p, 0xcfc) != 0) {
-            ok = 1;
+    bool isDowned;
+    if (isDying(player)) {
+        isDowned = 0;
+        if (fn_80241864(player) <= 0 && U8(player, 0xcfc) != 0) {
+            isDowned = 1;
         }
-        if (ok) {
-            goto hit;
+        if (isDowned) {
+            goto testOverlap;
         }
     }
-    if (!Player_CanRequestState(p, 0x19)) {
+    if (!Player_CanRequestState(player, 0x19)) {
         return 0;
     }
-hit:
-    JGeometry::TBox2<f32> b(*box);
-    f32* o = roomOffset(room);
-    JGeometry::TVec2<f32> n;
-    n.x = -o[0];
-    n.y = -o[1];
-    b.addPos(n);
-    JGeometry::TBox2<f32> m(*(JGeometry::TBox2<f32>*)(p + 0x4d0));
-    f32* o2 = roomOffset(S32(p, 0x3b4));
-    JGeometry::TVec2<f32> n2;
-    n2.x = -o2[0];
-    n2.y = -o2[1];
-    m.addPos(n2);
-    m.i.setMax(b.i);
-    m.f.setMin(b.f);
-    bool r = 0;
-    if (m.f.x >= m.i.x && m.f.y >= m.i.y) {
-        r = 1;
+testOverlap:
+    JGeometry::TBox2<f32> targetBox(*box);
+    f32* targetOrigin = roomOffset(room);
+    JGeometry::TVec2<f32> targetOffset;
+    targetOffset.x = -targetOrigin[0];
+    targetOffset.y = -targetOrigin[1];
+    targetBox.addPos(targetOffset);
+    JGeometry::TBox2<f32> overlap(*(JGeometry::TBox2<f32>*)(player + 0x4d0));
+    f32* playerOrigin = roomOffset(S32(player, 0x3b4));
+    JGeometry::TVec2<f32> playerOffset;
+    playerOffset.x = -playerOrigin[0];
+    playerOffset.y = -playerOrigin[1];
+    overlap.addPos(playerOffset);
+    overlap.i.setMax(targetBox.i);
+    overlap.f.setMin(targetBox.f);
+    bool overlaps = 0;
+    if (overlap.f.x >= overlap.i.x && overlap.f.y >= overlap.i.y) {
+        overlaps = 1;
     }
-    return r;
+    return overlaps;
 }
 // Tests whether `box` (in room `room`, coming from direction `attackDir`) overlaps the player's
 // box at +0x5ec while the player stands on the ground facing it. On a hit it optionally spawns the
@@ -1680,25 +1682,28 @@ inline BOOL areaCheckB(char* p, const f32* box, s32 room, u8 force, f32 h) {
     return areaTailB(p, box, h);
 }
 bool fn_802730D8(char* p, const f32* box, s32 room, u8 force, f32 h) { return areaCheck(p, box, room, force, h); }
-bool fn_802732C4(char* p, const f32* box, s32 room) {
-    if ((u8)isBusy(p)) {
+// Returns true if the player is vulnerable (not invulnerable/busy, +0x42c clear,
+// in `room`, not dying, +0x454 clear, grounded unless the room allows airborne hits,
+// and active) and their body box (+0x4c0) overlaps `box`.
+bool Player_IsVulnerableInBox(char* player, const f32* box, s32 room) {
+    if ((u8)isBusy(player)) {
         return 0;
     }
-    if (U8(p, 0x42c) != 0) {
+    if (U8(player, 0x42c) != 0) {
         return 0;
     }
-    if (room != S32(p, 0x3b4)) {
+    if (room != S32(player, 0x3b4)) {
         return 0;
     }
-    if (isDying(p)) {
+    if (isDying(player)) {
         return 0;
     }
-    if (Player_GetField_0x454(p)) {
+    if (Player_GetField_0x454(player)) {
         return 0;
     }
-    return areaTail(p, box, 0.0f);
+    return areaTail(player, box, 0.0f);
 }
-BOOL fn_80272DCC(char* p, const f32* box, s32 a, s32 b) {
+BOOL Player_RegisterArea(char* p, const f32* box, s32 a, s32 b) {
     if (GetBusyLocked(p)) {
         return 0;
     }
@@ -1828,30 +1833,39 @@ inline u8 hitCheck8(char* p, const f32* box, s32 room) {
     }
     return areaTail(p, box, 8.0f);
 }
-u8 fn_80273FB8(char* p, const JGeometry::TBox2<f32>* bx, s32 room, f32* out) {
-    const f32* box = (const f32*)bx;
-    U8(p, 0x492) = 0;
-    if (!fn_802413F0(p)) {
+// Tests whether a galloping player's body box overlaps `targetBox` (in room `room`, within
+// 8.0f height). Marks +0x492 so damage queries treat the hit as a gallop trample (power 4),
+// and writes the hit position in world coordinates to `hitPos` when it connects.
+u8 Player_CheckGallopHit(char* player, const JGeometry::TBox2<f32>* targetBox, s32 room, f32* hitPos) {
+    enum {
+        GALLOP_POS_X = 0x8,
+        GALLOP_POS_Y = 0xc,
+        GALLOP_ROOM = 0x3b4,
+        GALLOP_HIT_ACTIVE = 0x492,
+    };
+    const f32* box = (const f32*)targetBox;
+    U8(player, GALLOP_HIT_ACTIVE) = 0;
+    if (!fn_802413F0(player)) {
         return 0;
     }
-    if (room != S32(p, 0x3b4)) {
+    if (room != S32(player, GALLOP_ROOM)) {
         return 0;
     }
-    BOOL r = 0;
-    if (fn_80247BD4(p) > 0) {
-        r = areaCheckB(p, box, room, 0, 8.0f);
-        if ((u8)r == 1) {
-            out[0] = F32(p, 0x8);
-            out[1] = F32(p, 0xc);
+    BOOL hit = 0;
+    if (fn_80247BD4(player) > 0) {
+        hit = areaCheckB(player, box, room, 0, 8.0f);
+        if ((u8)hit == 1) {
+            hitPos[0] = F32(player, GALLOP_POS_X);
+            hitPos[1] = F32(player, GALLOP_POS_Y);
         }
-        U8(p, 0x492) = 1;
+        U8(player, GALLOP_HIT_ACTIVE) = 1;
     }
-    if ((u8)r == 1) {
-        f32* o = roomOffset(room);
-        out[0] += o[0];
-        out[1] += o[1];
+    if ((u8)hit == 1) {
+        f32* origin = roomOffset(room);
+        hitPos[0] += origin[0];
+        hitPos[1] += origin[1];
     }
-    return (u8)r;
+    return (u8)hit;
 }
 u8 fn_80273E7C(char* p, const JGeometry::TBox2<f32>* box, s32 room, f32* out, s32 arg) {
     if (!fn_802413F0(p)) {
@@ -1895,71 +1909,72 @@ u8 fn_80274238(char* p, const JGeometry::TBox2<f32>* box, s32 room, f32* out, s3
         out[1] += o2[1];
     }
     if (!(u8)r) {
-        r = fn_80273FB8(p, box, room, out);
+        r = Player_CheckGallopHit(p, box, room, out);
     }
     return (u8)r;
 }
 u8 fn_8023434C(s32);
-void fn_802765C0(char*);
+void Player_SetAttackBoxesFromSpinAngle(char*);
 inline bool isSolo(char* p) { return Player_GetFormation(p) == 3 && !fn_8023434C(S32(p, 0x4)); }
-void fn_80274728(char* p) {
-    if (Player_GetFormation(p) == 3 && !fn_8023434C(S32(p, 0x4))) {
-        U8(p, 0x3fa)++;
-    } else if (U8(p, 0x3fa) >= 0xe && U8(p, 0x3fa) < 0x25) {
-        U8(p, 0x3fa) += 2;
-        if (U8(p, 0x3fa) > 0x25) {
-            U8(p, 0x3fa) = 0x25;
+void Player_UpdateRepeatedSpin(char* player) {
+    // Advance the spin animation and rotate the attack boxes relative to the starting direction.
+    if (Player_GetFormation(player) == 3 && !fn_8023434C(S32(player, SPIN_PLAYER_INDEX))) {
+        U8(player, SPIN_ANIM_TIMER)++;
+    } else if (U8(player, SPIN_ANIM_TIMER) >= 0xe && U8(player, SPIN_ANIM_TIMER) < 0x25) {
+        U8(player, SPIN_ANIM_TIMER) += 2;
+        if (U8(player, SPIN_ANIM_TIMER) > 0x25) {
+            U8(player, SPIN_ANIM_TIMER) = 0x25;
         }
     } else {
-        U8(p, 0x3fa)++;
+        U8(player, SPIN_ANIM_TIMER)++;
     }
-    S16(p, 0x11c0) = 0;
-    if (U8(p, 0x3fa) < 6) {
-        U8(p, 0x3fb) = 8;
-    } else if (U8(p, 0x3fa) < 8) {
-        U8(p, 0x3fb) = 9;
-    } else if (U8(p, 0x3fa) < 9) {
-        U8(p, 0x3fb) = 10;
-    } else if (U8(p, 0x3fa) < 10) {
-        U8(p, 0x3fb) = 0;
-    } else if (U8(p, 0x3fa) < 0x1f) {
-        U8(p, 0x3fb) = ((U8(p, 0x3fa) - 10) / 3 + 1) & 7;
-        S16(p, 0x11c0) = (U8(p, 0x3fa) - 10) * 0xaaa;
-    } else if (U8(p, 0x3fa) < 0x21) {
-        U8(p, 0x3fb) = ((U8(p, 0x3fa) - 10) / 3 + 1) & 7;
-        S16(p, 0x11c0) = (U8(p, 0x3fa) - 10) * 0xaaa;
+    S16(player, SPIN_ANGLE) = 0;
+    if (U8(player, SPIN_ANIM_TIMER) < 6) {
+        U8(player, SPIN_ANIM_FRAME) = 8;
+    } else if (U8(player, SPIN_ANIM_TIMER) < 8) {
+        U8(player, SPIN_ANIM_FRAME) = 9;
+    } else if (U8(player, SPIN_ANIM_TIMER) < 9) {
+        U8(player, SPIN_ANIM_FRAME) = 10;
+    } else if (U8(player, SPIN_ANIM_TIMER) < SPIN_LOOP_START) {
+        U8(player, SPIN_ANIM_FRAME) = 0;
+    } else if (U8(player, SPIN_ANIM_TIMER) < 0x1f) {
+        U8(player, SPIN_ANIM_FRAME) = ((U8(player, SPIN_ANIM_TIMER) - SPIN_LOOP_START) / 3 + 1) & 7;
+        S16(player, SPIN_ANGLE) = (U8(player, SPIN_ANIM_TIMER) - SPIN_LOOP_START) * SPIN_ANGLE_STEP;
+    } else if (U8(player, SPIN_ANIM_TIMER) < SPIN_LOOP_END) {
+        U8(player, SPIN_ANIM_FRAME) = ((U8(player, SPIN_ANIM_TIMER) - SPIN_LOOP_START) / 3 + 1) & 7;
+        S16(player, SPIN_ANGLE) = (U8(player, SPIN_ANIM_TIMER) - SPIN_LOOP_START) * SPIN_ANGLE_STEP;
     } else {
-        fn_802A20F0(lbl_8053AC98, p + 0x8, S32(p, 0x4), PTR(p, 0x3b4), 0, 1);
-        S32(p, 0x11b0)++;
-        s32 lim;
-        if (Player_GetFormation(p) == 3 && !fn_8023434C(S32(p, 0x4))) {
-            lim = 6;
+        fn_802A20F0(lbl_8053AC98, player + SPIN_POSITION, S32(player, SPIN_PLAYER_INDEX), PTR(player, SPIN_MAP), 0, 1);
+        S32(player, SPIN_COMPLETED_TURNS)++;
+        s32 turnLimit;
+        if (Player_GetFormation(player) == 3 && !fn_8023434C(S32(player, SPIN_PLAYER_INDEX))) {
+            turnLimit = 6;
         } else {
-            lim = 12;
+            turnLimit = 12;
         }
-        if (S32(p, 0x11b0) < lim) {
-            U8(p, 0x3fa) = 10;
-            U8(p, 0x3fb) = 0;
+        if (S32(player, SPIN_COMPLETED_TURNS) < turnLimit) {
+            U8(player, SPIN_ANIM_TIMER) = SPIN_LOOP_START;
+            U8(player, SPIN_ANIM_FRAME) = 0;
         } else {
-            U8(p, 0x3fb) = 11;
-            Player_RequestState(p, 0xc);
+            U8(player, SPIN_ANIM_FRAME) = 11;
+            Player_RequestState(player, 0xc);
         }
-        S16(p, 0x11c0) = 0;
+        S16(player, SPIN_ANGLE) = 0;
     }
-    switch (S32(p, 0x3dc)) {
+    switch (S32(player, SPIN_DIRECTION)) {
     case 0:
         break;
     case 1:
-        S16(p, 0x11c0) += 0x8000;
+        S16(player, SPIN_ANGLE) += 0x8000;
         break;
     case 2:
-        S16(p, 0x11c0) += 0x4000;
+        S16(player, SPIN_ANGLE) += 0x4000;
         break;
     case 3:
-        S16(p, 0x11c0) -= 0x4000;
+        S16(player, SPIN_ANGLE) -= 0x4000;
         break;
     }
-    fn_802765C0(p);
+    Player_SetAttackBoxesFromSpinAngle(player);
 }
 // Spin attack: advances the swing frame (+0x3FA) and sets the sword sprite (+0x3FB) and the
 // sword angle (+0x11C0) for it: a wind-up, then a full turn (slower, 0xAAA per frame, for a lone
@@ -2040,11 +2055,11 @@ void Player_UpdateSpinAttackSwing(char* player) {
     if (*(u8*)((s32)GetAreaManager() + 0x10000 + room + 0x31df) != 0) {
         S16(player, 0x11c0) = -S16(player, 0x11c0);
     }
-    fn_802765C0(player);
+    Player_SetAttackBoxesFromSpinAngle(player);
 }
 
 extern "C" void UpdateEmitterPosition(void*,void*,s32,s32,s32);
-extern "C" void fn_80276BB8(char*);
+extern "C" void Player_SetReversedFacingBoxes(char*);
 void fn_80274CB8(char* p) {
     f32 epsilon;
     f32 eps;
@@ -2226,7 +2241,7 @@ void fn_80274CB8(char* p) {
             PTR(self,0x128c)=0;
         }
     }
-    if(!fn_80246464(self)) {
+    if(!Player_IsAttackHeld(self)) {
         if(Player_GetFormation(self)==4) {
             int value=fn_80248778(self);
             s32 current=fn_80240888(self);
@@ -2237,8 +2252,8 @@ void fn_80274CB8(char* p) {
             if(Player_RequestState(self,9)) S32(self,0x11ac)=1;
         } else Player_RequestState(self,10);
     }
-    if(U8(self,0x403)<0xa8) fn_80276E5C(self);
-    else fn_80276BB8(self);
+    if(U8(self,0x403)<0xa8) Player_SetFacingBoxesFromDir(self);
+    else Player_SetReversedFacingBoxes(self);
 }
 
 void fn_80276538(char* p) {
@@ -2458,7 +2473,7 @@ s32 fn_80241920(char*);
 s32 fn_80236228(s32);
 s32 Game_CountActivePlayers(void*);
 s32 fn_801F6718(void*, s32, s32, void*, s32, s32);
-void* fn_80246D1C(char*, s32);
+void* Player_CheckPadButtons(char*, s32);
 void Sound_StopBgm(void*, s32);
 extern void* gSoundMgr;
 Vec* GetPlayerPos(s32);
@@ -2471,7 +2486,7 @@ u8 fn_8022BC38(s32, s32, void*);
 Vec* GetPlayerPosition(s32);
 u8 fn_80234D94(s32);
 u8 fn_8023B0F4(s32, void*, s32, s32, f32);
-extern u8* lbl_8053AB10;
+extern u8* gGraphicsMgr;
 extern const f32 lbl_805402F0, lbl_805402F4, lbl_805402C0, lbl_805402C4, lbl_805402D8, lbl_80540300;
 extern const f64 lbl_805402F8;
 }
@@ -2494,13 +2509,13 @@ inline u8 hitAnySlot(char* s) {
     return 0;
 }
 inline bool hitInMask(char* p) {
-    return U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(p, 0x4));
+    return U8(gGameContext, 0x82) & (u8)(1 << S32(p, 0x4));
 }
 
 void fn_80277F98(char* p) {
     u16 g = getMapCellType(p + 8, PTR(p, 0x3b4));
     s32 h;
-    if (S32(lbl_8053AAF8, 0x4c) != 0xb && U8(p, 0xcfc) == 1 && !((u8(*)(char*))fn_8025F448)(p)) {
+    if (S32(gGameContext, 0x4c) != 0xb && U8(p, 0xcfc) == 1 && !((u8(*)(char*))fn_8025F448)(p)) {
         if (g == 3 || g == 0xe || g == 0x3a) {
             SpawnParticleEffect(PTR(p, 0x3b4), p + 0x8, 0x503, 1, 1, 0, 0, 1, lbl_80540288);
             if (S32(p, 0x3b4) < 8) {
@@ -2519,9 +2534,9 @@ void fn_80277F98(char* p) {
             SpawnParticleEffect(PTR(p, 0x3b4), p + 0x8, 0x503, 1, 1, 0, 0, 1, lbl_80540288);
         }
     }
-    if (U8(lbl_8053AAF8, 0x7e) == 0 && !fn_80240670(p)) {
+    if (U8(gGameContext, 0x7e) == 0 && !fn_80240670(p)) {
         s32 no = S32(p, 0x4);
-        char* cam = *(char**)(lbl_8053AB10 + 0x24);
+        char* cam = *(char**)(gGraphicsMgr + 0x24);
         if (U8(cam, 0x7f5) == 0) {
             U8(cam, 0x7f4) = 1;
             S32(cam, 0x7f8) = no;
@@ -2541,8 +2556,8 @@ void fn_80277F98(char* p) {
         if (U8(p, 0x3fc) == 0x6a) {
             bool on = hitInMask(p);
             if (on) {
-                if (U8(lbl_8053AAF8, 0x7f) != 0) {
-                    if (U8(lbl_8053AAF8, 0x7e) != 0) {
+                if (U8(gGameContext, 0x7f) != 0) {
+                    if (U8(gGameContext, 0x7e) != 0) {
                         s32 n = fn_80241920(p) / 2;
                         if (n > 2000) {
                             n = 2000;
@@ -2551,13 +2566,13 @@ void fn_80277F98(char* p) {
                         fn_8024E694(p, n, 0);
                         s32 d = old - fn_80241920(p);
                         if (d == 0) {
-                            fn_8043D67C(lbl_8053AED0, 0x19a, S32(p, 0x4), 0);
+                            Hud_ShowMessage(gHud, 0x19a, S32(p, 0x4), 0);
                         } else {
-                            fn_8043D67C(lbl_8053AED0, 0x198, S32(p, 0x4), d);
+                            Hud_ShowMessage(gHud, 0x198, S32(p, 0x4), d);
                         }
                     }
                 } else {
-                    fn_8043D67C(lbl_8053AED0, 0x19a, S32(p, 0x4), 0);
+                    Hud_ShowMessage(gHud, 0x19a, S32(p, 0x4), 0);
                 }
             }
         }
@@ -2567,17 +2582,17 @@ void fn_80277F98(char* p) {
             U8(p, 0x498) = 0;
         } else if (U8(p, 0x499) == 0 && U8(p, 0xd2d) == 0 && S32(p, 0x494) == 0) {
             u8 stage7 = isStage7();
-            if (stage7 && U8(lbl_8053AAF8, 0x7f) != 0 && U8(lbl_8053AAF8, 0x7e) != 0) {
+            if (stage7 && U8(gGameContext, 0x7f) != 0 && U8(gGameContext, 0x7e) != 0) {
                 s32 cnt = 1;
                 for (s32 i = 0; i < 4; i++) {
-                    if ((U8(lbl_8053AAF8, 0x82) & (u8)(1 << i)) && !fn_80243194(p, i)) {
+                    if ((U8(gGameContext, 0x82) & (u8)(1 << i)) && !fn_80243194(p, i)) {
                         s32 m = fn_80236228(i);
                         if (fn_80241920(p) < m) {
                             cnt++;
                         }
                     }
                 }
-                if (cnt >= Game_CountActivePlayers(lbl_8053AAF8)) {
+                if (cnt >= Game_CountActivePlayers(gGameContext)) {
                     cnt = 4;
                 }
                 switch (cnt) {
@@ -2594,7 +2609,7 @@ void fn_80277F98(char* p) {
                     S32(p, 0x494) = 0xb4;
                     break;
                 }
-                if (!Player_IsLinked(p) && S32(p, 0x49c) < 0 && fn_801F7A08(GetActorPool(), 'BLZD') < 0) {
+                if (!Player_IsLinked(p) && S32(p, 0x49c) < 0 && ActorPool_FindFirstOfType(GetActorPool(), 'BLZD') < 0) {
                     switch (cnt) {
                     case 1:
                         S32(p, 0x49c) = fn_801F6718(GetActorPool(), S32(p, 0x4), S32(p, 0x3b4), p + 0x8, 0, 3);
@@ -2629,7 +2644,7 @@ void fn_80277F98(char* p) {
         } else {
             u8 t = U8(p, 0x3fa);
             if (t == 0) {
-                if (fn_80246D1C(p, 0x100) != NULL && S32(lbl_8053AAF8, 0x4c) == 7 && U8(lbl_80529DEC, SHARED_FLAG_OFFSET(0x240)) == 0) {
+                if (Player_CheckPadButtons(p, 0x100) != NULL && S32(gGameContext, 0x4c) == 7 && U8(lbl_80529DEC, SHARED_FLAG_OFFSET(0x240)) == 0) {
                     U8(p, 0x3fa) = 0x18;
                     PlayPlayerSound(p, 0x20032);
                 }
@@ -2771,7 +2786,7 @@ void fn_80277F98(char* p) {
             } else {
                 S32(p, 0xd08) = -1;
             }
-        } else if (U8(p, 0xcfc) == 1 && U8(lbl_80529DEC, SHARED_FLAG_OFFSET(0x240)) == 0 && S32(lbl_8053AAF8, 0x4c) != 0xb) {
+        } else if (U8(p, 0xcfc) == 1 && U8(lbl_80529DEC, SHARED_FLAG_OFFSET(0x240)) == 0 && S32(gGameContext, 0x4c) != 0xb) {
             if (S32(p, 0xd0c) <= 0 &&
                 (Player_IsButtonHeld(p, 0x100) != NULL || Player_IsButtonHeld(p, 0x200) != NULL || Player_IsButtonHeld(p, 0x20) != NULL)) {
                 f32 box[4];
@@ -2789,7 +2804,7 @@ void fn_80277F98(char* p) {
                     Player_WalkWithStick(p, lbl_80540300);
                 }
                 for (s32 i = 0; i < 4; i++) {
-                    if (i != S32(p, 0x4) && (U8(lbl_8053AAF8, 0x82) & (u8)(1 << i)) &&
+                    if (i != S32(p, 0x4) && (U8(gGameContext, 0x82) & (u8)(1 << i)) &&
                         fn_8023B0F4(i, box, S32(p, 0x3b4), 0, lbl_8054028C)) {
                         S32(p, 0xd08) = i;
                         PlayPlayerSound(p, 0x2004b);
@@ -2881,7 +2896,7 @@ void fn_80279F94(char* p) {
 }
 void fn_80279FE8(char* p) {
     U8(p, 0x3fc)++;
-    if (U8(lbl_8053AAF8, 0x7f) != 0) {
+    if (U8(gGameContext, 0x7f) != 0) {
         if (U8(p, 0x3fc) >= 0x78) {
             Player_RequestState(p, 0);
         }
@@ -3004,51 +3019,74 @@ void fn_8027B304(char* player) {
     }
     S16(player, 0x11c0) = 0;
 }
-void fn_8027BA2C(char* p) {
-    switch (S32(p, 0x11ac)) {
-    case 1: S32(p, 0xbf4) = 8; break;
-    case 2: S32(p, 0xbf4) = 6; break;
-    case 3: S32(p, 0xbf4) = 4; break;
-    case 4: S32(p, 0xbf4) = 8; break;
-    default: S32(p, 0xbf4) = 4; break;
+// Enters the player's spin attack state: sets attack power from the spin tier, plays voice/slash
+// sounds, clears the sword combo buffer, initializes the Cross-formation spin orbit center from
+// the player index and room view mode, resets the spin angle, and spawns the spin trail emitter.
+void Player_EnterSpinAttack(char* player) {
+    enum {
+        SPIN_PLAYER_INDEX = 0x4,
+        SPIN_POS = 0x8,
+        SPIN_ROOM = 0x3b4,
+        SPIN_ATTACK_ACTIVE = 0x458,
+        SPIN_ATTACK_POWER = 0xbf4,
+        SPIN_CHARGE_LEVEL = 0x11ac,
+        SPIN_CENTER = 0x11b4,
+        SPIN_CENTER_X = 0x11b4,
+        SPIN_CENTER_Y = 0x11b8,
+        SPIN_ANGLE = 0x11c0,
+        SPIN_TRAIL_EMITTER = 0x12bc,
+        SPIN_SFX_VOICE = 0x10001,
+        SPIN_SFX_SLASH = 0x20001,
+        SPIN_SFX_WHOOSH = 0x2000e,
+        SPIN_EFFECT_TRAIL = 0x26a,
+        AREA_SIDE_VIEW_HI = 0x10000,
+        AREA_SIDE_VIEW_LO = 0x31df
+    };
+
+    switch (S32(player, SPIN_CHARGE_LEVEL)) {
+    case 1: S32(player, SPIN_ATTACK_POWER) = 8; break;
+    case 2: S32(player, SPIN_ATTACK_POWER) = 6; break;
+    case 3: S32(player, SPIN_ATTACK_POWER) = 4; break;
+    case 4: S32(player, SPIN_ATTACK_POWER) = 8; break;
+    default: S32(player, SPIN_ATTACK_POWER) = 4; break;
     }
-    U8(p, 0x458) = 1;
-    Player_UpdateFacing(p);
-    PlayPlayerSound(p, 0x10001);
-    PlayPlayerSound(p, 0x20001);
-    PlayPlayerSound(p, 0x2000e);
-    clearCombo(p);
-    PlayerOfs* po = (PlayerOfs*)p;
-    *(JGeometry::TVec3<f32>*)(p + 0x11b4) = po->pos;
-    switch (S32(p, 0x4)) {
+    U8(player, SPIN_ATTACK_ACTIVE) = 1;
+    Player_UpdateFacing(player);
+    PlayPlayerSound(player, SPIN_SFX_VOICE);
+    PlayPlayerSound(player, SPIN_SFX_SLASH);
+    PlayPlayerSound(player, SPIN_SFX_WHOOSH);
+    clearCombo(player);
+    PlayerOfs* playerPos = (PlayerOfs*)player;
+    *(JGeometry::TVec3<f32>*)(player + SPIN_CENTER) = playerPos->pos;
+    switch (S32(player, SPIN_PLAYER_INDEX)) {
     case 0: {
-        char* base = (char*)PTR(p, 0x3b4);
-        if (*(u8*)((s32)GetAreaManager() + 0x10000 + base + 0x31df) != 0) {
-            F32(p, 0x11b8) -= 4.0f;
+        char* roomOffset = (char*)PTR(player, SPIN_ROOM);
+        if (*(u8*)((s32)GetAreaManager() + AREA_SIDE_VIEW_HI + roomOffset + AREA_SIDE_VIEW_LO) != 0) {
+            F32(player, SPIN_CENTER_Y) -= 4.0f;
         } else {
-            F32(p, 0x11b8) += 16.0f;
+            F32(player, SPIN_CENTER_Y) += 16.0f;
         }
         break;
     }
     case 1:
-        F32(p, 0x11b4) += 16.0f;
+        F32(player, SPIN_CENTER_X) += 16.0f;
         break;
     case 2:
-        F32(p, 0x11b4) -= 16.0f;
+        F32(player, SPIN_CENTER_X) -= 16.0f;
         break;
     case 3: {
-        char* base = (char*)PTR(p, 0x3b4);
-        if (*(u8*)((s32)GetAreaManager() + 0x10000 + base + 0x31df) != 0) {
-            F32(p, 0x11b8) += 4.0f;
+        char* roomOffset = (char*)PTR(player, SPIN_ROOM);
+        if (*(u8*)((s32)GetAreaManager() + AREA_SIDE_VIEW_HI + roomOffset + AREA_SIDE_VIEW_LO) != 0) {
+            F32(player, SPIN_CENTER_Y) += 4.0f;
         } else {
-            F32(p, 0x11b8) -= 16.0f;
+            F32(player, SPIN_CENTER_Y) -= 16.0f;
         }
         break;
     }
     }
-    S16(p, 0x11c0) = 0;
-    if (PTR(p, 0x12bc) == NULL) {
-        PTR(p, 0x12bc) = SpawnParticleEffect(PTR(p, 0x3b4), p + 0x8, 0x26a, 0, 1, 0, NULL, 1, 1.0f);
+    S16(player, SPIN_ANGLE) = 0;
+    if (PTR(player, SPIN_TRAIL_EMITTER) == NULL) {
+        PTR(player, SPIN_TRAIL_EMITTER) = SpawnParticleEffect(PTR(player, SPIN_ROOM), player + SPIN_POS, SPIN_EFFECT_TRAIL, 0, 1, 0, NULL, 1, 1.0f);
     }
 }
 inline void setOfs30c(char* p, f32 x, f32 y) {
@@ -3063,10 +3101,10 @@ inline void setOfs30c(char* p, f32 x, f32 y) {
 // Sets the box at `off` to the square that reaches `r` from the player to each side.
 #define setBoxAround(p, off, r) setBox(p, off, po_->pos.x - (r), po_->pos.y - (r), (r) + po_->pos.x, (r) + po_->pos.y)
 extern "C" {
-void* fn_80246D1C(char*, s32);
+void* Player_CheckPadButtons(char*, s32);
 u8 fn_8022AF5C(void);
-void fn_8043D67C(void*, s32, s32, s32);
-extern void* lbl_8053AED0;
+void Hud_ShowMessage(void*, s32, s32, s32);
+extern void* gHud;
 }
 // Animates the player's gallop (state 0x0B) and sets its speed: each stride starts fast and slows down, and
 // being spurred on (B) makes it quicker. Then moves the player's boxes along with them.
@@ -3094,7 +3132,7 @@ void fn_8027439C(char* player) {
             U8(player, GALLOP_ANIM_TIMER) = 0;
             U8(player, GALLOP_ANIM_FRAME) = 0;
             if (U8(player, GALLOP_SHOW_MESSAGE) == 1) {
-                fn_8043D67C(lbl_8053AED0, GALLOP_MESSAGE, S32(player, GALLOP_PLAYER_INDEX), 0);
+                Hud_ShowMessage(gHud, GALLOP_MESSAGE, S32(player, GALLOP_PLAYER_INDEX), 0);
                 U8(player, GALLOP_SHOW_MESSAGE) = 0;
             }
         }
@@ -3119,7 +3157,7 @@ void fn_8027439C(char* player) {
         }
     } else {
         void* spurPressed;
-        if (S32(player, GALLOP_AUTO_SPUR_TIME) > 0 || ((spurPressed = fn_80246D1C(player, GALLOP_SPUR_BUTTON)) != NULL && !fn_8022AF5C())) {
+        if (S32(player, GALLOP_AUTO_SPUR_TIME) > 0 || ((spurPressed = Player_CheckPadButtons(player, GALLOP_SPUR_BUTTON)) != NULL && !fn_8022AF5C())) {
             U8(player, GALLOP_SPURRED) = 1;
         }
         if (U8(player, GALLOP_SPURRED) == 1) {
@@ -3251,8 +3289,8 @@ void fn_80276078(char* player) {
         }
     }
 }
-extern "C" u8 fn_80246464(char*);
-extern "C" void fn_80276E5C(char*);
+extern "C" u8 Player_IsAttackHeld(char*);
+extern "C" void Player_SetFacingBoxesFromDir(char*);
 inline void setOfs30c2(char* p, f32 x, f32 y) {
     PlayerOfs* po = (PlayerOfs*)p;
     JGeometry::TVec3<f32>* v = (JGeometry::TVec3<f32>*)(p + 0x30c);
@@ -3261,7 +3299,7 @@ inline void setOfs30c2(char* p, f32 x, f32 y) {
 }
 inline void endState(char* p, u8 n) {
     if (U8(p, 0x3fa) >= n) {
-        if (fn_80246464(p)) {
+        if (Player_IsAttackHeld(p)) {
             Player_RequestState(p, 8);
         } else {
             Player_RequestState(p, 0);
@@ -3318,7 +3356,7 @@ void fn_802756E4(char* p) {
             U8(p, 0x3fb) = 3;
         }
         endState(p, 7);
-        fn_80276E5C(p);
+        Player_SetFacingBoxesFromDir(p);
         break;
     case 3:
         if (U8(p, 0x3fa) < 2) {
@@ -3331,7 +3369,7 @@ void fn_802756E4(char* p) {
             U8(p, 0x3fb) = 3;
         }
         endState(p, 15);
-        fn_80276E5C(p);
+        Player_SetFacingBoxesFromDir(p);
         break;
     case 4:
         if (U8(p, 0x3fa) < 6) {
@@ -3348,13 +3386,13 @@ void fn_802756E4(char* p) {
             U8(p, 0x3fb) = 5;
         }
         endState(p, 30);
-        fn_80276E5C(p);
+        Player_SetFacingBoxesFromDir(p);
         break;
     }
     switch (S32(p, 0x45c)) {
     case 0:
     case 1:
-        fn_80276E5C(p);
+        Player_SetFacingBoxesFromDir(p);
         s16 a2 = ang;
         if (a2 <= -0x7000) {
             setOfs30c2(p, -16.0f, 0.0f);
@@ -3379,7 +3417,7 @@ void fn_802756E4(char* p) {
     case 2:
     case 3:
     case 4:
-        fn_80276E5C(p);
+        Player_SetFacingBoxesFromDir(p);
         break;
     }
 }
@@ -3408,7 +3446,7 @@ inline void faceDown(char* p, s32 d) {
     S32(p, 0x3f0) = d;
 }
 // Set the player's forward boxes and interaction point from the facing angle.
-void fn_802765C0(char* player) {
+void Player_SetAttackBoxesFromSpinAngle(char* player) {
     s16 facingAngle = S16(player, 0x11c0);
     if (facingAngle < -0x7000) {
         faceLeft(player, 1);
@@ -3450,66 +3488,71 @@ void fn_802765C0(char* player) {
         faceLeft(player, 1);
     }
 }
-void fn_80276BB8(char* p) {
-    switch (S32(p, 0x3dc)) {
-    case 0: faceLeft(p, 1); break;
-    case 1: faceRight(p, 0); break;
-    case 2: faceUp(p, 3); break;
-    case 3: faceDown(p, 2); break;
+// Set the player's forward boxes facing opposite to the 4-way direction at 0x3dc.
+void Player_SetReversedFacingBoxes(char* player) {
+    switch (S32(player, 0x3dc)) {
+    case 0: faceLeft(player, 1); break;
+    case 1: faceRight(player, 0); break;
+    case 2: faceUp(player, 3); break;
+    case 3: faceDown(player, 2); break;
     }
 }
-void fn_80276E5C(char* p) {
-    switch (S32(p, 0x3dc)) {
-    case 0: faceRight(p, 0); break;
-    case 1: faceLeft(p, 1); break;
-    case 2: faceDown(p, 2); break;
-    case 3: faceUp(p, 3); break;
+// Set the player's forward boxes and interaction point from the 4-way direction at 0x3dc.
+void Player_SetFacingBoxesFromDir(char* player) {
+    switch (S32(player, 0x3dc)) {
+    case 0: faceRight(player, 0); break;
+    case 1: faceLeft(player, 1); break;
+    case 2: faceDown(player, 2); break;
+    case 3: faceUp(player, 3); break;
     }
 }
-void fn_80279CFC(char* p) {
-    S32(p, 0x464) = 0x3c;
-    U8(p, 0x458) = 0;
-    s32 k = S32(p, 0x11e4);
-    if (k == 7 || (u32)(k - 8) <= 1 || k == 0x1c) {
-        if (PTR(p, 0x135c) == NULL) {
-            switch (S32(p, 0x3dc)) {
+/* Enter player state 15: reset its timer, and coming from states 7, 8, 9 or 0x1c spawn the two
+ * facing-specific effects (unless already alive, at 0x135c and 0x132c) with their sounds;
+ * other previous states only play a sound. */
+void Player_EnterState15(char* player) {
+    S32(player, 0x464) = 0x3c;
+    U8(player, 0x458) = 0;
+    s32 prevState = S32(player, 0x11e4);
+    if (prevState == 7 || (u32)(prevState - 8) <= 1 || prevState == 0x1c) {
+        if (PTR(player, 0x135c) == NULL) {
+            switch (S32(player, 0x3dc)) { // facing: right, left, down, up
             case 0:
-                PTR(p, 0x135c) = SpawnParticleEffect(PTR(p, 0x3b4), p + 0x8, 0x248, 0, 0, 0, NULL, 1, 1.0f);
+                PTR(player, 0x135c) = SpawnParticleEffect(PTR(player, 0x3b4), player + 0x8, 0x248, 0, 0, 0, NULL, 1, 1.0f);
                 break;
             case 1:
-                PTR(p, 0x135c) = SpawnParticleEffect(PTR(p, 0x3b4), p + 0x8, 0x247, 0, 0, 0, NULL, 1, 1.0f);
+                PTR(player, 0x135c) = SpawnParticleEffect(PTR(player, 0x3b4), player + 0x8, 0x247, 0, 0, 0, NULL, 1, 1.0f);
                 break;
             case 2:
-                PTR(p, 0x135c) = SpawnParticleEffect(PTR(p, 0x3b4), p + 0x8, 0x246, 0, -1, 0, NULL, 1, 1.0f);
+                PTR(player, 0x135c) = SpawnParticleEffect(PTR(player, 0x3b4), player + 0x8, 0x246, 0, -1, 0, NULL, 1, 1.0f);
                 break;
             case 3:
-                PTR(p, 0x135c) = SpawnParticleEffect(PTR(p, 0x3b4), p + 0x8, 0x249, 0, 0, 0, NULL, 1, 1.0f);
+                PTR(player, 0x135c) = SpawnParticleEffect(PTR(player, 0x3b4), player + 0x8, 0x249, 0, 0, 0, NULL, 1, 1.0f);
                 break;
             }
         }
-        if (PTR(p, 0x132c) == NULL) {
-            switch (S32(p, 0x3dc)) {
+        if (PTR(player, 0x132c) == NULL) {
+            switch (S32(player, 0x3dc)) {
             case 0:
-                PTR(p, 0x132c) = SpawnParticleEffect(PTR(p, 0x3b4), p + 0x8, 0x244, 0, 0, 0, p + 0x1330, 1, 1.0f);
+                PTR(player, 0x132c) = SpawnParticleEffect(PTR(player, 0x3b4), player + 0x8, 0x244, 0, 0, 0, player + 0x1330, 1, 1.0f);
                 break;
             case 1:
-                PTR(p, 0x132c) = SpawnParticleEffect(PTR(p, 0x3b4), p + 0x8, 0x243, 0, 0, 0, p + 0x1330, 1, 1.0f);
+                PTR(player, 0x132c) = SpawnParticleEffect(PTR(player, 0x3b4), player + 0x8, 0x243, 0, 0, 0, player + 0x1330, 1, 1.0f);
                 break;
             case 2:
-                PTR(p, 0x132c) = SpawnParticleEffect(PTR(p, 0x3b4), p + 0x8, 0x242, 0, -1, 0, p + 0x1330, 1, 1.0f);
+                PTR(player, 0x132c) = SpawnParticleEffect(PTR(player, 0x3b4), player + 0x8, 0x242, 0, -1, 0, player + 0x1330, 1, 1.0f);
                 break;
             case 3:
-                PTR(p, 0x132c) = SpawnParticleEffect(PTR(p, 0x3b4), p + 0x8, 0x245, 0, 0, 0, p + 0x1330, 1, 1.0f);
+                PTR(player, 0x132c) = SpawnParticleEffect(PTR(player, 0x3b4), player + 0x8, 0x245, 0, 0, 0, player + 0x1330, 1, 1.0f);
                 break;
             }
         }
-        PlayPlayerSound(p, 0x10014);
-        PlayPlayerSound(p, 0x2004c);
-    } else if (k == 3) {
-        PlayPlayerSound(p, 0x10016);
-        PlayPlayerSound(p, 0x2004d);
+        PlayPlayerSound(player, 0x10014);
+        PlayPlayerSound(player, 0x2004c);
+    } else if (prevState == 3) {
+        PlayPlayerSound(player, 0x10016);
+        PlayPlayerSound(player, 0x2004d);
     } else {
-        PlayPlayerSound(p, 0x10004);
+        PlayPlayerSound(player, 0x10004);
     }
 }
 extern const Vec2f lbl_8046BCA8[];
@@ -3758,8 +3801,8 @@ void fn_8027C4FC(char* p) {
 }
 void fn_8027C6B8(char* p) { U8(p, 0x436) = 0; }
 extern "C" {
-f32 fn_8022C76C(s32);
-u8 fn_80246464(char*);
+f32 Player_GetStickYByIndex(s32);
+u8 Player_IsAttackHeld(char*);
 }
 struct RoomRect { f32 x0, y0, x1, y1; };
 inline bool rectIn(const RoomRect& r, const JGeometry::TVec2<f32>& v) {
@@ -3791,7 +3834,7 @@ inline void stopVel(char* p) {
     F32(p, 0x34c) = 0.0f;
 }
 inline void landVel(char* p) {
-    if (fn_80246464(p)) {
+    if (Player_IsAttackHeld(p)) {
         if (Player_RequestState(p, 8)) {
             stopVel(p);
         }
@@ -3807,7 +3850,7 @@ void fn_80274CB8(char*);
 u8 fn_8022486C(void*, void*);
 s8 fn_8024EE0C(char*);
 s8 fn_8024EE14(char*);
-extern u8* lbl_8053AB10;
+extern u8* gGraphicsMgr;
 extern const JGeometry::TVec3<f32> lbl_8046BBA8[];
 }
 void fn_8027BE74(char* p) {
@@ -3822,9 +3865,9 @@ void fn_8027BE74(char* p) {
             U8(p, 0x43d) = 3;
         }
         if (U8(p, 0x403) < 0xa8) {
-            fn_80276E5C(p);
+            Player_SetFacingBoxesFromDir(p);
         } else {
-            fn_80276BB8(p);
+            Player_SetReversedFacingBoxes(p);
         }
         fn_80274CB8(p);
         fn_80268B3C(p);
@@ -3933,7 +3976,7 @@ void fn_8027BE74(char* p) {
     if (S32(p, 0x40c) < 30) {
         S32(p, 0x40c)++;
     } else {
-        char* g = *(char**)(lbl_8053AB10 + 0x24);
+        char* g = *(char**)(gGraphicsMgr + 0x24);
         if (U8(g, 0x7f4) == 0) {
             U8(g, 0x7f5) = 1;
         }
@@ -3999,9 +4042,9 @@ void fn_8027C6C4(char* player) {
     }
     if (U8(player, REBOUND_FRAMES) >= 15) {
         char* roomIndex = (char*)PTR(player, REBOUND_ROOM);
-        if (*(u8*)((s32)GetAreaManager() + 0x10000 + roomIndex + 0x31df) != 0 && fn_8022C76C(S32(player, FORCED_MOVE_PLAYER_INDEX)) != 0.0f) {
+        if (*(u8*)((s32)GetAreaManager() + 0x10000 + roomIndex + 0x31df) != 0 && Player_GetStickYByIndex(S32(player, FORCED_MOVE_PLAYER_INDEX)) != 0.0f) {
             JGeometry::TVec3<f32> floorProbe;
-            fn_8024B298(player, 2, &floorProbe.x);
+            Player_GetCollisionProbePosition(player, 2, &floorProbe.x);
             floorProbe.y += 2.0f;
             if (getMapCellType(&floorProbe, PTR(player, REBOUND_ROOM)) != 2) {
                 landVel(player);
@@ -4013,7 +4056,7 @@ void fn_8027C6C4(char* player) {
     } else {
         U8(player, REBOUND_FRAMES)++;
     }
-    fn_80276E5C(player);
+    Player_SetFacingBoxesFromDir(player);
     fn_802685D4(player);
 }
 #if !defined(VERSION_G4SJ01)
@@ -4224,12 +4267,12 @@ extern "C" {
 u8 fn_8024B24C(char*);
 void AreaManager_ShakeRoom(void* mgr, s32 a, s32 b, f32 x, f32 y);
 void fn_80134DE4(void* game, s32 a, s32 b);
-void fn_802F601C(void*, void*, s32, s32, f32, f32);
+void SpriteMgr_AddWarpEffect(void*, void*, s32, s32, f32, f32);
 extern const JGeometry::TVec3<f32> lbl_8046BB78[];
 }
 inline void quake(void* pos, s32 room) {
     if (room < 8) {
-        fn_802F601C(*(void**)(lbl_8053AB10 + 0x20), pos, 1, 0, 1.0f, 1.0f);
+        SpriteMgr_AddWarpEffect(*(void**)(gGraphicsMgr + 0x20), pos, 1, 0, 1.0f, 1.0f);
     }
 }
 void fn_8027CC90(char* p) {
@@ -4287,10 +4330,10 @@ void fn_8027CC90(char* p) {
                 U8(p, 0x458) = 1;
                 S32(p, 0xbf4) = 10;
                 AreaManager_ShakeRoom(GetAreaManager(), S32(p, 0x3b4), 0, 4.0f, 0.0f);
-                fn_80134DE4(lbl_8053AAF8, 1, 0);
+                fn_80134DE4(gGameContext, 1, 0);
                 void* pp = p + 8;
                 if (S32(p, 0x3b4) < 8) {
-                    fn_802F601C(*(void**)(lbl_8053AB10 + 0x20), pp, 1, 0, 1.0f, 1.0f);
+                    SpriteMgr_AddWarpEffect(*(void**)(gGraphicsMgr + 0x20), pp, 1, 0, 1.0f, 1.0f);
                 }
                 PlayPlayerSound(p, 0x20024);
                 SpawnParticleEffect(PTR(p, 0x3b4), p + 8, 0x23d, 0, 0, 0, NULL, 1, 1.0f);
@@ -4370,8 +4413,8 @@ inline void reviveLife(char* p) {
     }
 }
 void fn_8027776C(char* p) {
-    if (U8(lbl_8053AAF8, 0x7e) == 0) {
-        char* a = (char*)ActorPool_GetByHandle(GetActorPool(), fn_801F7A08(GetActorPool(), 'TNGL'));
+    if (U8(gGameContext, 0x7e) == 0) {
+        char* a = (char*)ActorPool_GetByHandle(GetActorPool(), ActorPool_FindFirstOfType(GetActorPool(), 'TNGL'));
         if (a != NULL) {
             if (a == NULL) {
                 return;
@@ -4433,7 +4476,7 @@ void fn_8027A1E0(char* p) {
         *(JGeometry::TVec3<f32>*)(p + 8) += v;
         if (F32(p, 0x10) <= 0.0f) {
             PlayPlayerSound(p, 0x40076);
-            if (fn_80246D1C(p, 0x100) != NULL) {
+            if (Player_CheckPadButtons(p, 0x100) != NULL) {
                 F32(p, 0x34c) = 2.0f;
                 PlayPlayerSound(p, 0x2004a);
             }
@@ -4491,7 +4534,7 @@ void fn_8027A1E0(char* p) {
     if (U8(p, 0x3fd) == 1) {
         for (s32 i = 0; i < 8; i++) {
             JGeometry::TVec3<f32> v;
-            fn_8024B298(p, i, &v.x);
+            Player_GetCollisionProbePosition(p, i, &v.x);
             v.sub(v, *(JGeometry::TVec3<f32>*)(p + 8));
             v.scale(2.0f, v);
             v.add(v, *(JGeometry::TVec3<f32>*)(p + 8));
@@ -4555,7 +4598,7 @@ void fn_8027A1E0(char* p) {
 }
 extern "C" {
 u8 Tile_IsBlockedAt(const JGeometry::TVec3<f32>&, void*, s32);
-f32 fn_8022C82C(s32);
+f32 Player_GetStickXByIndex(s32);
 extern const JGeometry::TVec3<f32> lbl_8046BBD8[];
 }
 inline bool wallAt(char* p, f32 x, f32 y) {
@@ -4593,29 +4636,29 @@ static inline void getDisplacement(JGeometry::TVec3<f32>& d, JGeometry::TVec3<f3
 
 void fn_8027AAD0(char* p) {
     s32 a;
-    fn_80274728(p);
+    Player_UpdateRepeatedSpin(p);
     Player_UpdateFacing(p);
     if (Player_GetFormation(p) == 3 && !fn_8023434C(S32(p, 0x4))) {
-        if (fn_8022C82C(S32(p, 0x4)) > 0.0f) {
+        if (Player_GetStickXByIndex(S32(p, 0x4)) > 0.0f) {
             if (!wallAt(p, 24.0f + F32(p, 0x11b4), F32(p, 0x11b8) - 24.0f) &&
                 !wallAtX(p, 24.0f + F32(p, 0x11b4)) &&
                 !wallAt(p, 24.0f + F32(p, 0x11b4), 24.0f + F32(p, 0x11b8))) {
                 F32(p, 0x11b4) += 2.0f;
             }
-        } else if (fn_8022C82C(S32(p, 0x4)) < 0.0f) {
+        } else if (Player_GetStickXByIndex(S32(p, 0x4)) < 0.0f) {
             if (!wallAt(p, F32(p, 0x11b4) - 24.0f, F32(p, 0x11b8) - 24.0f) &&
                 !wallAtX(p, F32(p, 0x11b4) - 24.0f) &&
                 !wallAt(p, F32(p, 0x11b4) - 24.0f, 24.0f + F32(p, 0x11b8))) {
                 F32(p, 0x11b4) -= 2.0f;
             }
         }
-        if (fn_8022C76C(S32(p, 0x4)) < 0.0f) {
+        if (Player_GetStickYByIndex(S32(p, 0x4)) < 0.0f) {
             if (!wallAt(p, 24.0f + F32(p, 0x11b4), 24.0f + F32(p, 0x11b8)) &&
                 !wallAt(p, F32(p, 0x11b4), 24.0f + F32(p, 0x11b8)) &&
                 !wallAt(p, F32(p, 0x11b4) - 24.0f, 24.0f + F32(p, 0x11b8))) {
                 F32(p, 0x11b8) += 2.0f;
             }
-        } else if (fn_8022C76C(S32(p, 0x4)) > 0.0f) {
+        } else if (Player_GetStickYByIndex(S32(p, 0x4)) > 0.0f) {
             if (!wallAt(p, 24.0f + F32(p, 0x11b4), F32(p, 0x11b8) - 24.0f) &&
                 !wallAt(p, F32(p, 0x11b4), F32(p, 0x11b8) - 24.0f) &&
                 !wallAt(p, F32(p, 0x11b4) - 24.0f, F32(p, 0x11b8) - 24.0f)) {
@@ -4645,7 +4688,7 @@ void fn_8027AAD0(char* p) {
     fn_80268B3C(p);
     for (s32 i = 0; i < 8; i++) {
         JGeometry::TVec3<f32> v;
-        fn_8024B298(p, i, &v.x);
+        Player_GetCollisionProbePosition(p, i, &v.x);
         v.sub(v, *(JGeometry::TVec3<f32>*)(p + 8));
         v.scale(2.0f, v);
         v.add(v, *(JGeometry::TVec3<f32>*)(p + 8));

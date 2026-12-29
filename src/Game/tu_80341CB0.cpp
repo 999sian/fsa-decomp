@@ -50,8 +50,8 @@ extern "C" void fn_802F745C(void* mgr, void* pos, void* res, DrawRec* rec);
 
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
-extern "C" void* lbl_8053AAF8;
-extern "C" void fn_8034335C(Actor* a, s32 room, f32* pos);
+extern "C" void* gGameContext;
+extern "C" void Bomb_Explode(Actor* a, s32 room, f32* pos);
 extern "C" void* GetAreaManager(void);
 extern "C" void AreaManager_ShakeRoom(void* mgr, s32 room, s32 flag, f32 a, f32 b);
 extern "C" void fn_80134DE4(void* a, s32 b, s32 c);
@@ -66,27 +66,27 @@ extern "C" u8 fn_80230188(s32 i);
 extern "C" u8 fn_8022B7C4(s32 i);
 extern "C" u8 fn_802349EC(s32 i);
 extern "C" void HitPlayerGroup(s32 i, s32 b, f32* p, s32 d);
-extern "C" void fn_802F601C(void* obj, f32* pos, f32 a, f32 b, s32 c, s32 d);
+extern "C" void SpriteMgr_AddWarpEffect(void* obj, f32* pos, f32 a, f32 b, s32 c, s32 d);
 extern "C" void* SpawnParticleEffect(s32 room, f32* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 f);
 extern "C" void Actor_PlaySound(Actor* a, u32 code, u32 z);
 extern "C" void ReleaseEmitter(void* obj);
 extern "C" void fn_8043E398(void* mgr, Vec* lo, Vec* hi);
-extern "C" void* lbl_8053AED0;
+extern "C" void* gHud;
 static inline void bombSetSoundArea(JGeometry::TVec3f lo, JGeometry::TVec3f hi) {
     JGeometry::TVec3f a(lo);
     JGeometry::TVec3f b(hi);
-    fn_8043E398(lbl_8053AED0, (Vec*)&a, (Vec*)&b);
+    fn_8043E398(gHud, (Vec*)&a, (Vec*)&b);
 }
 extern const f32 lbl_80542308;
 extern const f32 lbl_8054230C;
 static inline void bombScaleHitBox(u8* p, f32 sx, f32 sy) {
     ((JGeometry::TBox2<f32>*)(p + 0x60))->set(lbl_8054230C * sx, lbl_8054230C * sy, lbl_80542308 * sx, lbl_80542308 * sy);
 }
-extern "C" void fn_8030C210(void* cam, void* pos);
+extern "C" void Camera_AddFocusPoint(void* cam, void* pos);
 static inline void bombNotifyCamera(void* cam, const JGeometry::TVec3f& pos) {
-    fn_8030C210(cam, (void*)&pos);
+    Camera_AddFocusPoint(cam, (void*)&pos);
 }
-extern "C" void* lbl_8053AB10;
+extern "C" void* gGraphicsMgr;
 
 extern "C" void fn_80341CB0(s32 id, f32* pos) {
     Actor_CreateByID(GetActorPool(), 0x42424D42, id, pos, 0x30000, -1, -1);
@@ -133,7 +133,7 @@ extern "C" void fn_80341D08(Actor* this_, s32 id, f32 x, f32 y, f32 z, const voi
     JGeometry::TVec3f pos;
     pos=*(JGeometry::TVec3f*)(p+0xc);
     pos.x+=x; pos.y+=y; pos.z+=z;
-    if(*(s32*)(p+4)<8) fn_802F745C(*(void**)((u8*)lbl_8053AB10+0x20),&pos,(void*)id,(DrawRec*)&rec);
+    if(*(s32*)(p+4)<8) fn_802F745C(*(void**)((u8*)gGraphicsMgr+0x20),&pos,(void*)id,(DrawRec*)&rec);
 }
 
 // Draws the big bomb and shows its remaining fuse time once the countdown reaches single digits.
@@ -174,10 +174,10 @@ extern "C" void fn_80342368(Actor* actor) {
     }
     if (*(s32*)(bombBytes + 0x23c) == 1) ((u8*)&drawParams)[0x14] = 150;
     if (*(s32*)(bombBytes + 0x230) == 6 && secondsLeft < 10) {
-        ((BombActor*)actor)->draw((*(BombResourceMgr**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource('TIMG', lbl_80471FBC),
+        ((BombActor*)actor)->draw((*(BombResourceMgr**)((u8*)gGameContext + GAME_UI_ARCHIVE))->getResource('TIMG', lbl_80471FBC),
                                   0.0f, drawDepth - lbl_805422F0, 0.0f, &drawParams, playerMask);
     } else {
-        ((BombActor*)actor)->draw((*(BombResourceMgr**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource('TIMG', lbl_80471FCC),
+        ((BombActor*)actor)->draw((*(BombResourceMgr**)((u8*)gGameContext + GAME_UI_ARCHIVE))->getResource('TIMG', lbl_80471FCC),
                                   0.0f, drawDepth - lbl_805422F0, 0.0f, &drawParams, playerMask);
     }
     *(JGeometry::TVec3f*)(bombBytes + 0xc) = savedPosition;
@@ -206,7 +206,7 @@ extern "C" void fn_80342368(Actor* actor) {
         drawParams.w18 = transform;
         drawParams.b2c = 0;
         void* timerTexture = GetSharedArchiveResource('TIMG', lbl_804AC558[secondsLeft]);
-        if (*(s32*)(bombBytes + 4) < 8) fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), bombBytes + 0xc, timerTexture, &drawParams);
+        if (*(s32*)(bombBytes + 4) < 8) fn_802F745C(*(void**)((u8*)gGraphicsMgr + 0x20), bombBytes + 0xc, timerTexture, &drawParams);
     }
 }
 
@@ -220,14 +220,14 @@ extern "C" s32 fn_801A46FC(s32 h, HitBox* box, JGeometry::TVec2<f32>* pos);
 extern "C" u8 fn_801F305C(Actor* a);
 extern "C" void Actor_DetachFromArea(Actor* a);
 extern "C" void Sound_StartBgm(void* mgr, u32 id, s32 a, s32 b);
-extern "C" void fn_8043D67C(void* mgr, s32 id, s32 a, s32 b);
-extern "C" void fn_801F2B7C(Actor* a, s32 b, s32 c, s32 d);
+extern "C" void Hud_ShowMessage(void* mgr, s32 id, s32 a, s32 b);
+extern "C" void Actor_HitOverlappingPlayers(Actor* a, s32 b, s32 c, s32 d);
 extern "C" void fn_801F2B20(Actor* a, s32 b);
 extern "C" u8* fn_8020D58C(void);
 extern "C" void fn_8020D7D0(void* entry, s32 h);
 extern "C" void UpdateEmitterPosition(void* emitter, void* pos, s32 a, s32 b, s32 c);
-extern "C" void fn_8030C210(void* cam, void* pos);
-extern "C" void* lbl_8053AED0;
+extern "C" void Camera_AddFocusPoint(void* cam, void* pos);
+extern "C" void* gHud;
 extern "C" u8* gSoundMgr;
 extern const f32 lbl_80542308;
 extern const f32 lbl_8054230C;
@@ -291,20 +291,14 @@ extern "C" void fn_80342850(Actor* a) {
     }
     switch (*(u32*)(p + 0x230)) {
     case 0: {
-        f32 one = lbl_805422F8;
-        f32 n = *(s32*)(p + 0x244);
-        *(f32*)(p + 0x254) += one / n;
+        *(f32*)(p + 0x254) += 1.0f / *(s32*)(p + 0x244);
         *(f32*)(p + 0x258) = *(f32*)(p + 0x254);
         *(f32*)(p + 0x25c) = *(f32*)(p + 0x254);
-        f32 sx = *(f32*)(p + 0x254);
-        f32 sy = *(f32*)(p + 0x258);
-        f32 lo = lbl_8054230C;
-        f32 hi = lbl_80542308;
-        ((HitBox*)(p + 0x60))->set(lo * sx, lo * sy, hi * sx, hi * sy);
-        if (*(f32*)(p + 0x254) >= one) {
-            *(f32*)(p + 0x254) = one;
-            *(f32*)(p + 0x258) = one;
-            *(f32*)(p + 0x25c) = one;
+        ((HitBox*)(p + 0x60))->set(-32.0f * *(f32*)(p + 0x254), -32.0f * *(f32*)(p + 0x258), 32.0f * *(f32*)(p + 0x254), 32.0f * *(f32*)(p + 0x258));
+        if (*(f32*)(p + 0x254) >= 1.0f) {
+            *(f32*)(p + 0x254) = 1.0f;
+            *(f32*)(p + 0x258) = 1.0f;
+            *(f32*)(p + 0x25c) = 1.0f;
             *(f32*)(p + 0x60) = lbl_80542310;
             *(f32*)(p + 0x64) = lbl_80542310;
             *(f32*)(p + 0x68) = lbl_80542314;
@@ -347,15 +341,15 @@ extern "C" void fn_80342850(Actor* a) {
             *(f32*)(p + 0x44) = 0.0f;
             *(s32*)(p + 0x234) = 15;
             if (*(s32*)(p + 0x248) == 0) {
-                fn_8043D67C(lbl_8053AED0, 0x1a8, 0, 0);
+                Hud_ShowMessage(gHud, 0x1a8, 0, 0);
             } else if (*(s32*)(p + 0x248) == 1) {
-                fn_8043D67C(lbl_8053AED0, 0x1c1, 0, 0);
+                Hud_ShowMessage(gHud, 0x1c1, 0, 0);
             }
             *(s32*)(p + 0x230) = 5;
         } else {
             *(f32*)(p + 0x44) -= lbl_80542328;
             if (*(s32*)(p + 0x24c) != 2) {
-                fn_801F2B7C(a, 1, -1, 2);
+                Actor_HitOverlappingPlayers(a, 1, -1, 2);
                 fn_801F2B20(a, 0);
             }
         }
@@ -376,7 +370,7 @@ extern "C" void fn_80342850(Actor* a) {
             *(f32*)(p + 0x25c) = lbl_805422F8;
             *(s32*)(p + 0x230) = 6;
         } else {
-            fn_801F2B7C(a, 1, -1, 2);
+            Actor_HitOverlappingPlayers(a, 1, -1, 2);
             fn_801F2B20(a, 0);
             s32 t = *(s32*)(p + 0x234);
             if (t > 10) {
@@ -398,7 +392,7 @@ extern "C" void fn_80342850(Actor* a) {
         if (*(s32*)(p + 0x234) <= 0) {
             ReleaseEmitter(*(void**)(p + 0x264));
             ReleaseEmitter(*(void**)(p + 0x268));
-            fn_8034335C(a, *(s32*)(p + 4), (f32*)(p + 0xc));
+            Bomb_Explode(a, *(s32*)(p + 4), (f32*)(p + 0xc));
             *(s32*)(p + 0x230) = 7;
             *(s32*)(p + 0x234) = 3;
         } else {
@@ -438,7 +432,7 @@ extern "C" void fn_80342850(Actor* a) {
     }
     }
     if (*(s32*)(p + 0x230) != 2) {
-        bombNotifyCamera(*(void**)((u8*)lbl_8053AB10 + 0x24),
+        bombNotifyCamera(*(void**)((u8*)gGraphicsMgr + 0x24),
                          JGeometry::TVec3f(*(f32*)(p + 0xc), *(f32*)(p + 0x10) - *(f32*)(p + 0x14), 0.0f));
     }
     if (*(s32*)(p + 0x234) < 300 && *(s32*)(p + 0x230) == 6) {
@@ -453,35 +447,38 @@ extern "C" void fn_80342850(Actor* a) {
     }
 }
 
-extern "C" void fn_8034335C(Actor* p, s32 room, f32* pos) {
-    u8 flags[4];
+// A bomb goes off at pos: shakes the room, hits every exposed player on the TV screen
+// (players shielded by fn_8022D75C, and their linked partner, are spared), then plays the
+// blast effects and sound.
+extern "C" void Bomb_Explode(Actor* bomb, s32 room, f32* pos) {
+    u8 shielded[4];
     s32 i;
 
     AreaManager_ShakeRoom(GetAreaManager(), room, 0, 1.0f, 0.0f);
-    fn_80134DE4(lbl_8053AAF8, 3, 0);
-    flags[0] = 0;
-    flags[1] = 0;
-    flags[2] = 0;
-    flags[3] = 0;
+    fn_80134DE4(gGameContext, 3, 0);
+    shielded[0] = 0;
+    shielded[1] = 0;
+    shielded[2] = 0;
+    shielded[3] = 0;
     for (i = 0; i < 4; i++) {
         if (fn_8022D75C(i) == 1 && fn_80234ECC(i) == 0) {
-            flags[i] = 1;
+            shielded[i] = 1;
             if (fn_8023ED8C(i) == 1) {
-                flags[fn_8023ECF0(i)] = 1;
+                shielded[fn_8023ECF0(i)] = 1;
             }
         }
     }
     for (i = 0; i < 4; i++) {
         if (Player_IsEnabled(i) != 0 && fn_8022F478(i) == 0) {
             if (GetPlayerRoom(i) < 8) {
-                if (fn_80230188(i) == 0 && fn_8022B7C4(i) == 0 && fn_802349EC(i) == 0 && flags[i] == 0) {
+                if (fn_80230188(i) == 0 && fn_8022B7C4(i) == 0 && fn_802349EC(i) == 0 && shielded[i] == 0) {
                     HitPlayerGroup(i, 0x20, pos, 0x13);
                 }
             }
         }
     }
     if (room < 8) {
-        fn_802F601C(*(void**)((u8*)lbl_8053AB10 + 0x20), pos, 1.0f, 1.0f, 6, 0);
+        SpriteMgr_AddWarpEffect(*(void**)((u8*)gGraphicsMgr + 0x20), pos, 1.0f, 1.0f, 6, 0);
     }
     SpawnParticleEffect(room, pos, 0x33, 1, 1, 0, 0, 1, 1.0f);
     SpawnParticleEffect(room, pos, 0x34, 1, 1, 0, 0, 1, 1.0f);
@@ -489,7 +486,7 @@ extern "C" void fn_8034335C(Actor* p, s32 room, f32* pos) {
     SpawnParticleEffect(room, pos, 0x36, 1, 1, 0, 0, 1, 1.0f);
     SpawnParticleEffect(room, pos, 0x37, 1, 1, 0, 0, 1, 1.0f);
     SpawnParticleEffect(room, pos, 0x38, 1, 1, 0, 0, 1, 1.0f);
-    Actor_PlaySound(p, 0x30001, 0);
+    Actor_PlaySound(bomb, 0x30001, 0);
 }
 
 extern "C" void fn_803435F8(Actor* p) {
@@ -542,18 +539,18 @@ extern "C" void fn_803435F8(Actor* p) {
     case 1:
         *(f32*)((u8*)p + 0x14) = 400.0f;
         *(u32*)((u8*)p + 0x230) = 2;
-        if (((u8*)lbl_8053AAF8)[0x7f] == 1) {
+        if (((u8*)gGameContext)[0x7f] == 1) {
             *(u8*)((u8*)p + 0x261) = 1;
         }
         break;
     case 2:
         *(u32*)((u8*)p + 0x230) = 3;
-        if (((u8*)lbl_8053AAF8)[0x7f] == 1) {
+        if (((u8*)gGameContext)[0x7f] == 1) {
             *(u8*)((u8*)p + 0x261) = 1;
         }
         break;
     case 3:
-        fn_8034335C(p, *(u32*)((u8*)p + 0x4), (f32*)((u8*)p + 0xc));
+        Bomb_Explode(p, *(u32*)((u8*)p + 0x4), (f32*)((u8*)p + 0xc));
         *(u32*)((u8*)p + 0x230) = 7;
         *(u32*)((u8*)p + 0x234) = 3;
         break;
@@ -572,9 +569,9 @@ extern "C" Actor* fn_803437B0(Actor* p, s16 n) {
         ReleaseEmitter(*(void**)((u8*)p + 0x264));
         ReleaseEmitter(*(void**)((u8*)p + 0x268));
         if (((u8*)p)[0x261] == 1) {
-            s32 kind = *(s32*)((u8*)lbl_8053AAF8 + 0x4c);
+            s32 kind = *(s32*)((u8*)gGameContext + 0x4c);
             if (kind != 9 && kind != 0xb) {
-                fn_80138B7C(lbl_8053AAF8);
+                fn_80138B7C(gGameContext);
             }
         }
         __dt__5ActorFv(p, 0);

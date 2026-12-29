@@ -91,7 +91,7 @@ struct Vtable802D0B84 {
     virtual void m7();
 };
 
-extern "C" s32 fn_801F132C(void* this_, u32 param2, u32 param3, void* statePtr);
+extern "C" s32 Actor_IsBlockedAtWithCooldown(void* this_, u32 param2, u32 param3, void* statePtr);
 extern "C" char lbl_804A93D0[];
 extern "C" void __dt__5ActorFv(void* p, int flags);
 extern "C" void __dl__FPv(void* p);
@@ -101,7 +101,7 @@ extern "C" const f32 lbl_80540EC0;
 extern "C" const f32 lbl_80540EC4;
 extern "C" const f32 lbl_80540EB0;
 extern "C" const f32 lbl_80540EB4;
-extern char* lbl_8053AAF8;
+extern char* gGameContext;
 extern void* lbl_8053AC98;
 struct YasiVT {
     virtual void v0();
@@ -115,12 +115,12 @@ struct YasiVT {
 };
 extern "C" YasiVec* GetPlayerPos(s32 holder);
 extern "C" s32 GetPlayerRoom(s32 holder);
-extern "C" u8 fn_8023BCD4(s32 holder);
+extern "C" u8 GetPlayerDrawAlpha(s32 holder);
 extern "C" char* GetAreaManager(void);
-extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
+extern "C" u8 Actor_ResolveTerrainCollision(void* this_, s32 a, s32 b);
 extern "C" u16 getMapTileId(YasiVec* pos, u32 room);
 extern "C" void fn_802A381C(void* mgr, YasiVec* pos, u32 room, s32 id);
-extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 holder, s32 b);
+extern "C" u8 Actor_HitOverlappingPlayers(void* this_, s32 a, s32 holder, s32 b);
 extern "C" u8 fn_801F2B20(void* this_, s32 a);
 extern "C" void* fn_802D0B24(void* p, s16 flags) {
     if (p != 0) {
@@ -138,35 +138,56 @@ extern "C" void fn_802D0B84(Vtable802D0B84* p) {
 }
 
 extern "C" s32 fn_802D0BB0(void* this_, u32 param2, u32 param3) {
-    return fn_801F132C(this_, param2, param3, (u32*)((char*)this_ + 0x230));
+    return Actor_IsBlockedAtWithCooldown(this_, param2, param3, (u32*)((char*)this_ + 0x230));
 }
 
-extern "C" void fn_802D0BD4(char* p) {
-    YasiVec pos(*(YasiVec*)(p + 0xc));
-    pos.z = lbl_80540EA8;
-    s32 id = *(s32*)(p + 0x4);
-    if (id >= 8) {
-        Actor_CreateByID(GetActorPool(), 0x4b4d5249, id, &pos, 0, -1, -1);
+// Breaks a thrown object where it lands and deactivates it. Over water it splashes, over a pit it sinks
+// (with effects of their own in the stages fn_802DE9A0 and fn_802DEB58 test for), elsewhere it shatters.
+// On a GBA screen it also leaves a puff of smoke.
+extern "C" void Throwable_Break(char* actor) {
+    enum { ROOM = 0x4, POSITION = 0xc, ACTIVE = 0x11c, FIRST_GBA_ROOM = 8 };
+    enum { CELL_DEEP_WATER = 0xd, CELL_PIT = 0xe, CELL_SHALLOW_WATER = 0x39 };
+    enum {
+        EFFECT_SHATTER_A = 0x8c,
+        EFFECT_SHATTER_B = 0x8d,
+        EFFECT_PIT_A_SPLASH = 0x2a9,
+        EFFECT_PIT_A_RIPPLE = 0x2aa,
+        EFFECT_WATER_SPLASH = 0x3d0,
+        EFFECT_PIT_B_SPLASH = 0x45e,
+        EFFECT_PIT_B_RIPPLE = 0x45f
+    };
+    enum {
+        SOUND_SHATTER = 0x30003,
+        SOUND_WATER_SPLASH = 0x30022,
+        SOUND_PIT_B_SPLASH = 0x5003f,
+        SOUND_PIT_A_SPLASH = 0x5005f
+    };
+
+    YasiVec smokePos(*(YasiVec*)(actor + POSITION));
+    smokePos.z = lbl_80540EA8;
+    s32 room = *(s32*)(actor + ROOM);
+    if (room >= FIRST_GBA_ROOM) {
+        Actor_CreateByID(GetActorPool(), 'KMRI', room, &smokePos, 0, -1, -1);
     }
-    if (getMapCellType((YasiVec*)(p + 0xc), *(u32*)(p + 0x4)) == 0xd || getMapCellType((YasiVec*)(p + 0xc), *(u32*)(p + 0x4)) == 0x39) {
-        SpawnParticleEffect(*(u32*)(p + 0x4), (YasiVec*)(p + 0xc), lbl_80540EAC, 0x3d0, 0, 1, 0, 0, 1);
-        Actor_PlaySound(p, 0x30022, 0);
-    } else if (getMapCellType((YasiVec*)(p + 0xc), *(u32*)(p + 0x4)) == 0xe) {
+    if (getMapCellType((YasiVec*)(actor + POSITION), *(u32*)(actor + ROOM)) == CELL_DEEP_WATER || getMapCellType((YasiVec*)(actor + POSITION), *(u32*)(actor + ROOM)) == CELL_SHALLOW_WATER) {
+        SpawnParticleEffect(*(u32*)(actor + ROOM), (YasiVec*)(actor + POSITION), lbl_80540EAC, EFFECT_WATER_SPLASH, 0, 1, 0, 0, 1);
+        Actor_PlaySound(actor, SOUND_WATER_SPLASH, 0);
+    } else if (getMapCellType((YasiVec*)(actor + POSITION), *(u32*)(actor + ROOM)) == CELL_PIT) {
         if (fn_802DE9A0()) {
-            SpawnParticleEffect(*(u32*)(p + 0x4), (YasiVec*)(p + 0xc), lbl_80540EAC, 0x2a9, -1, 1, 0, 0, 1);
-            SpawnParticleEffect(*(u32*)(p + 0x4), (YasiVec*)(p + 0xc), lbl_80540EAC, 0x2aa, 0, 0, 0, 0, 1);
-            Actor_PlaySound(p, 0x5005f, 0);
+            SpawnParticleEffect(*(u32*)(actor + ROOM), (YasiVec*)(actor + POSITION), lbl_80540EAC, EFFECT_PIT_A_SPLASH, -1, 1, 0, 0, 1);
+            SpawnParticleEffect(*(u32*)(actor + ROOM), (YasiVec*)(actor + POSITION), lbl_80540EAC, EFFECT_PIT_A_RIPPLE, 0, 0, 0, 0, 1);
+            Actor_PlaySound(actor, SOUND_PIT_A_SPLASH, 0);
         } else if (fn_802DEB58()) {
-            SpawnParticleEffect(*(u32*)(p + 0x4), (YasiVec*)(p + 0xc), lbl_80540EAC, 0x45e, -1, 1, 0, 0, 1);
-            SpawnParticleEffect(*(u32*)(p + 0x4), (YasiVec*)(p + 0xc), lbl_80540EAC, 0x45f, 0, 0, 0, 0, 1);
-            Actor_PlaySound(p, 0x5003f, 0);
+            SpawnParticleEffect(*(u32*)(actor + ROOM), (YasiVec*)(actor + POSITION), lbl_80540EAC, EFFECT_PIT_B_SPLASH, -1, 1, 0, 0, 1);
+            SpawnParticleEffect(*(u32*)(actor + ROOM), (YasiVec*)(actor + POSITION), lbl_80540EAC, EFFECT_PIT_B_RIPPLE, 0, 0, 0, 0, 1);
+            Actor_PlaySound(actor, SOUND_PIT_B_SPLASH, 0);
         }
     } else {
-        SpawnParticleEffect(*(u32*)(p + 0x4), (YasiVec*)(p + 0xc), lbl_80540EAC, 0x8c, 1, 0, 0, 0, 1);
-        SpawnParticleEffect(*(u32*)(p + 0x4), (YasiVec*)(p + 0xc), lbl_80540EAC, 0x8d, 1, 0, 0, 0, 1);
-        Actor_PlaySound(p, 0x30003, 0);
+        SpawnParticleEffect(*(u32*)(actor + ROOM), (YasiVec*)(actor + POSITION), lbl_80540EAC, EFFECT_SHATTER_A, 1, 0, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)(actor + ROOM), (YasiVec*)(actor + POSITION), lbl_80540EAC, EFFECT_SHATTER_B, 1, 0, 0, 0, 1);
+        Actor_PlaySound(actor, SOUND_SHATTER, 0);
     }
-    *(u8*)(p + 0x11c) = 0;
+    *(u8*)(actor + ACTIVE) = 0;
 }
 
 extern "C" void fn_802D0E28(char* p) {
@@ -193,7 +214,7 @@ extern "C" void Throwable_Update(ThrowableActor* p) {
         pos->y = playerPos->y;
         pos->z = playerPos->z;
         p->mRoomId = GetPlayerRoom(p->mCarrierPlayer);
-        p->mDrawAlpha = fn_8023BCD4(p->mCarrierPlayer);
+        p->mDrawAlpha = GetPlayerDrawAlpha(p->mCarrierPlayer);
         return;
     }
     s32 room = p->mRoomId;
@@ -203,10 +224,10 @@ extern "C" void Throwable_Update(ThrowableActor* p) {
         p->mVel.z += lbl_80540EB0;
         p->mPos += p->mVel;
         s32 hit = p->mHitType;
-        if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
+        if (*(u8*)(gGameContext + 0x7f) != 0) {
             hit = 0;
         }
-        if (p->mPos.z < lbl_80540EA8 || fn_801F2618(p, 0, 0)) {
+        if (p->mPos.z < lbl_80540EA8 || Actor_ResolveTerrainCollision(p, 0, 0)) {
             if (p->mPos.z < lbl_80540EA8) {
                 if (getMapTileId(&p->mPos, p->mRoomId) == 0x90) {
                     fn_802A381C(lbl_8053AC98, &p->mPos, p->mRoomId, 0x91);
@@ -215,7 +236,7 @@ extern "C" void Throwable_Update(ThrowableActor* p) {
                 }
             }
             ((YasiVT*)p)->breakUp();
-        } else if (fn_801F2B7C(p, hit, p->mCarrierPlayer, 4) || fn_801F2B20(p, 0)) {
+        } else if (Actor_HitOverlappingPlayers(p, hit, p->mCarrierPlayer, 4) || fn_801F2B20(p, 0)) {
             ((YasiVT*)p)->breakUp();
         }
     } else {
@@ -228,12 +249,12 @@ extern "C" void Throwable_Update(ThrowableActor* p) {
         p->mVel.y += lbl_80540EB4;
         p->mPos += p->mVel;
         s32 hit = p->mHitType;
-        if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
+        if (*(u8*)(gGameContext + 0x7f) != 0) {
             hit = 0;
         }
-        if (fn_801F2618(p, 0, 0)) {
+        if (Actor_ResolveTerrainCollision(p, 0, 0)) {
             ((YasiVT*)p)->breakUp();
-        } else if (fn_801F2B7C(p, hit, p->mCarrierPlayer, 4) || fn_801F2B20(p, 0)) {
+        } else if (Actor_HitOverlappingPlayers(p, hit, p->mCarrierPlayer, 4) || fn_801F2B20(p, 0)) {
             ((YasiVT*)p)->breakUp();
         }
     }

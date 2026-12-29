@@ -33,7 +33,7 @@ struct BfinRoot {
         getTarget()->request(v);
     }
 };
-extern BfinRoot* lbl_8053AB10;
+extern BfinRoot* gGraphicsMgr;
 
 struct BfinRandom {
     u32 seed;
@@ -50,7 +50,7 @@ struct BfinGame {
     u8 pad83[GAME_RNG_SEED - 0x83];
     BfinRandom rnd;
 };
-extern BfinGame* lbl_8053AAF8;
+extern BfinGame* gGameContext;
 
 struct BfinShared {
     u8 pad[SHARED_STATE_OFFSET(0x64)];
@@ -71,13 +71,13 @@ struct BfinFlags {
     u8 padDD[0x256 - 0xdd];
     u8 x256;
 };
-extern BfinFlags* lbl_8053AED0;
+extern BfinFlags* gHud;
 struct BfinE4 { u8 pad[0xe4]; u8 xe4; };
 extern BfinE4* gMsgMgr;
 struct BfinADC8 { u8 pad[0x20]; u8 a; u8 b; };
 extern BfinADC8* lbl_8053ADC8;
 extern void* gSoundMgr;
-extern void* lbl_8053AD30;
+extern void* gPadState;
 
 extern "C" u32 Pad_IsTriggered(void* pad, s32 mask, s32 a);
 extern "C" void fn_801367E0(void* game, s32 a);
@@ -87,13 +87,13 @@ extern "C" void Sound_StartBgm(void* obj, s32 id, s32 a, s32 b);
 extern "C" void Sound_StopBgm(void* obj, s32 a);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 i);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 i);
-extern "C" void fn_80230498(s32 i, JGeometry::TVec3<f32>* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" void fn_80230FD0(s32 i, s32 a);
+extern "C" void SetPlayerPoseAtPosition(s32 i, JGeometry::TVec3<f32>* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void PlayPlayerSoundByIndex(s32 i, s32 a);
 extern "C" void* SpawnParticleEffect(u32 room, JGeometry::TVec3<f32>* pos, u32 kind, u32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
 extern "C" u8 fn_80236B50(s32 i);
 extern "C" u8 fn_802300EC(s32 i);
 extern "C" void fn_80230AD4(s32 i);
-extern "C" u8 fn_80239F10(void* p);
+extern "C" u8 PlayerMgr_CanEndBattle(void* p);
 struct BfinReg {
     u8 pad[8];
     u8* list[0x400];
@@ -149,19 +149,19 @@ extern "C" void* fn_803D6434(void* this_, s16 freeFlag) {
 void Bfin::state6() {
     s32 pl = player;
     if (pl != -1) {
-        lbl_8053AB10->request(pl);
+        gGraphicsMgr->request(pl);
     } else {
-        lbl_8053AB10->request(-1);
+        gGraphicsMgr->request(-1);
     }
-    if (Pad_IsTriggered(lbl_8053AD30, 0x1100, -1)) {
-        fn_801367E0(lbl_8053AAF8, 10);
+    if (Pad_IsTriggered(gPadState, 0x1100, -1)) {
+        fn_801367E0(gGameContext, 10);
         if (player != -1) {
             lbl_80529DEC.wins[player]++;
             lbl_80529DEC.mask = 0;
             lbl_80529DEC.winner = player;
             lbl_80529DEC.mask = 1 << player;
         } else {
-            s32 r = (s32)(3.0f * lbl_8053AAF8->rnd.get_ufloat_1());
+            s32 r = (s32)(3.0f * gGameContext->rnd.get_ufloat_1());
             if (r >= 3) {
                 r = 2;
             }
@@ -176,9 +176,9 @@ void Bfin::state6() {
 void Bfin::state5() {
     s32 pl = player;
     if (pl != -1) {
-        lbl_8053AB10->request(pl);
+        gGraphicsMgr->request(pl);
     } else {
-        lbl_8053AB10->request(-1);
+        gGraphicsMgr->request(-1);
     }
     if (timer > 0) {
         timer--;
@@ -190,7 +190,7 @@ void Bfin::state5() {
 
 void Bfin::state4() {
     timer--;
-    lbl_8053AB10->request(-1);
+    gGraphicsMgr->request(-1);
     if (timer <= 0) {
         x240 = 4;
         timer = 0x82;
@@ -199,70 +199,88 @@ void Bfin::state4() {
     }
 }
 
+// Battle finish state 3: advances the winning player's (and linked Links') victory-cheer pose
+// every 2 frames across 13 steps, playing the cheer voice on step 1 and spawning the sword-flash
+// sparkles and fanfare on step 13 before showing the winner banner and entering state 5.
 void Bfin::state3() {
+    enum {
+        PLAYER_COUNT = 4,
+        POSE_STEP_FRAMES = 2,
+        VICTORY_POSE_BASE = 0xdb,
+        VICTORY_FINAL_STEP = 0xd,
+        SFX_PLAYER_CHEER = 0x10001,
+        SFX_SWORD_FLASH = 0x2000e,
+        PARTICLE_SWORD_SPARKLE_A = 0xcb,
+        PARTICLE_SWORD_SPARKLE_B = 0xcc,
+        BANNER_HOLD_FRAMES = 0x82,
+        STATE_HOLD_RESULT = 5,
+        MENU_SFX_VICTORY = 0x2a,
+        BGM_BATTLE_VICTORY = 0x1000027
+    };
+
     timer--;
-    lbl_8053AB10->request(player);
+    gGraphicsMgr->request(player);
     if (timer <= 0) {
         step++;
-        timer = 2;
-        for (s32 i = 0; i < 4; i++) {
-            if (active[i]) {
-                if (i == player || player == GetPlayerLinkTargetIndex(i)) {
-                    fn_80230498(i, GetPlayerPosition(i), step + 0xdb, 0xff, -0x80, -0x80, 1);
+        timer = POSE_STEP_FRAMES;
+        for (s32 playerIndex = 0; playerIndex < PLAYER_COUNT; playerIndex++) {
+            if (active[playerIndex]) {
+                if (playerIndex == player || player == GetPlayerLinkTargetIndex(playerIndex)) {
+                    SetPlayerPoseAtPosition(playerIndex, GetPlayerPosition(playerIndex), step + VICTORY_POSE_BASE, 0xff, -0x80, -0x80, 1);
                     if (step == 1) {
-                        fn_80230FD0(player, 0x10001);
-                    } else if (step == 0xd) {
-                        JGeometry::TVec3<f32> v = *GetPlayerPosition(i);
-                        JGeometry::TVec3<f32> a;
-                        a.x = 7.0f + v.x;
-                        a.y = v.y - 27.0f;
-                        a.z = v.z;
-                        SpawnParticleEffect(room, &a, 0xcb, 1, 0, 0, 0, 1, 1.0f);
-                        JGeometry::TVec3<f32> b;
-                        b.x = 7.0f + v.x;
-                        b.y = v.y - 27.0f;
-                        b.z = v.z;
-                        SpawnParticleEffect(room, &b, 0xcc, 1, 0, 0, 0, 1, 1.0f);
-                        fn_80230FD0(player, 0x2000e);
+                        PlayPlayerSoundByIndex(player, SFX_PLAYER_CHEER);
+                    } else if (step == VICTORY_FINAL_STEP) {
+                        JGeometry::TVec3<f32> playerPos = *GetPlayerPosition(playerIndex);
+                        JGeometry::TVec3<f32> effectPosA;
+                        effectPosA.x = 7.0f + playerPos.x;
+                        effectPosA.y = playerPos.y - 27.0f;
+                        effectPosA.z = playerPos.z;
+                        SpawnParticleEffect(room, &effectPosA, PARTICLE_SWORD_SPARKLE_A, 1, 0, 0, 0, 1, 1.0f);
+                        JGeometry::TVec3<f32> effectPosB;
+                        effectPosB.x = 7.0f + playerPos.x;
+                        effectPosB.y = playerPos.y - 27.0f;
+                        effectPosB.z = playerPos.z;
+                        SpawnParticleEffect(room, &effectPosB, PARTICLE_SWORD_SPARKLE_B, 1, 0, 0, 0, 1, 1.0f);
+                        PlayPlayerSoundByIndex(player, SFX_SWORD_FLASH);
                     }
                 }
             }
         }
-        if (step == 0xd) {
-            timer = 0x82;
-            state = 5;
+        if (step == VICTORY_FINAL_STEP) {
+            timer = BANNER_HOLD_FRAMES;
+            state = STATE_HOLD_RESULT;
             switch (player) {
             case 0: x240 = 0; break;
             case 1: x240 = 1; break;
             case 2: x240 = 2; break;
             case 3: x240 = 3; break;
             }
-            PlayMenuSound(gSoundMgr, 0x2a, -1);
-            Sound_StartBgm(gSoundMgr, 0x1000027, 1, 0);
+            PlayMenuSound(gSoundMgr, MENU_SFX_VICTORY, -1);
+            Sound_StartBgm(gSoundMgr, BGM_BATTLE_VICTORY, 1, 0);
         }
     }
 }
 
 void Bfin::state2() {
     timer--;
-    lbl_8053AB10->request(-1);
+    gGraphicsMgr->request(-1);
     if (timer <= 0) {
         if (player == -1) {
             state = 4;
             Sound_StopBgm(gSoundMgr, 0x3c);
-            fn_801365C8(lbl_8053AAF8, 0);
+            fn_801365C8(gGameContext, 0);
             timer = 1;
         } else {
             for (s32 i = 0; i < 4; i++) {
                 if (active[i]) {
                     if (i == player || player == GetPlayerLinkTargetIndex(i)) {
-                        fn_80230498(i, GetPlayerPosition(i), 0x3e, 0xff, -0x80, -0x80, 1);
+                        SetPlayerPoseAtPosition(i, GetPlayerPosition(i), 0x3e, 0xff, -0x80, -0x80, 1);
                     }
                 }
             }
             state = 3;
             Sound_StopBgm(gSoundMgr, 0x3c);
-            fn_801365C8(lbl_8053AAF8, 0);
+            fn_801365C8(gGameContext, 0);
             timer = 1;
         }
     }
@@ -288,16 +306,16 @@ void Bfin::state1() {
                 fn_80230AD4(k);
             }
         }
-        lbl_8053AB10->request(-1);
-        lbl_8053AED0->flags |= 0x10;
+        gGraphicsMgr->request(-1);
+        gHud->flags |= 0x10;
         state = 2;
     }
 }
 
 void Bfin::state0() {
-    if (fn_80239F10(this)) {
+    if (PlayerMgr_CanEndBattle(this)) {
         for (s32 i = 0; i < 4; i++) {
-            if ((lbl_8053AAF8->players & (u8)(1 << i)) && !fn_80236B50(i)) {
+            if ((gGameContext->players & (u8)(1 << i)) && !fn_80236B50(i)) {
                 player = i;
             }
         }
@@ -321,7 +339,7 @@ void Bfin::state0() {
 
 extern "C" void fn_803D6D00(Bfin* self) {
     if (self->x240 != 0xff) {
-        lbl_8053AED0->x256 = self->x240;
+        gHud->x256 = self->x240;
     }
     if (self->state == 6) {
         lbl_8053ADC8->a = 1;

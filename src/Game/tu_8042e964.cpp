@@ -52,10 +52,10 @@ struct T8042EB14 {
 extern "C" {
 void PaneState_MoveFromCenter(void* p, f32 x, f32 y);
 u8 fn_80402940(void* p, int a, f32 x, f32 y, int b);
-void fn_80402628(void* p, int a, int b, int c);
-void fn_8013B490(void* p);
+void PaneState_FadeAlpha(void* p, int a, int b, int c);
+void Graphics_SetOrthoPort(void* p);
 f32 FormatMessageAndMeasure(char* s, s32 a, s32 b, s32 c, s32 d);
-extern T8042_Grc* lbl_8053AB10;
+extern T8042_Grc* gGraphicsMgr;
 extern char lbl_8048F390[];
 extern "C" char lbl_80543B3C;
 extern "C" char lbl_80543B44;
@@ -90,15 +90,15 @@ void fn_8042EB24(T8042EB14* self) {
 
 void fn_8042EB98(T8042EB14* self) {
     if (self->active) {
-        fn_8013B490(lbl_8053AB10);
-        self->screen->draw(0.0f, 0.0f, lbl_8053AB10->ctx);
+        Graphics_SetOrthoPort(gGraphicsMgr);
+        self->screen->draw(0.0f, 0.0f, gGraphicsMgr->ctx);
     }
 }
 
 BOOL fn_8042EBEC(T8042EB14* self) {
     if (self->active) {
         u8 r = fn_80402940(self->anim, 0xa, 0.0f, -480.0f, 0);
-        fn_80402628(self->alpha, 0xa, self->alpha->f28, 0);
+        PaneState_FadeAlpha(self->alpha, 0xa, self->alpha->f28, 0);
         if (!r) {
             return FALSE;
         }
@@ -114,7 +114,7 @@ BOOL fn_8042EC7C(T8042EB14* self) {
         if (self->timer < 8) {
             int t = 8 - self->timer;
             PaneState_MoveFromCenter(self->anim, 0.0f, -500.0f * (f32)(t * t) / 64.0f + 26.0f);
-            fn_80402628(self->alpha, 8, 0, self->alpha->f28);
+            PaneState_FadeAlpha(self->alpha, 8, 0, self->alpha->f28);
         } else {
             int t = 11 - self->timer;
             PaneState_MoveFromCenter(self->anim, 0.0f, 26.0f * (f32)(t * t) / 9.0f);
@@ -198,7 +198,7 @@ struct T8042_Random {
     }
 };
 struct T8042_Game { u8 pad[GAME_RNG_SEED]; T8042_Random rnd; };
-extern "C" T8042_Game* lbl_8053AAF8;
+extern "C" T8042_Game* gGameContext;
 extern void* gMsgMgr;
 
 struct T80431_Pane {
@@ -468,7 +468,7 @@ void fn_804310BC(T80431_Owner* self) {
     self->active = 0;
 }
 
-void fn_804310CC(T80431_Owner* self) {
+void MsgWindow_ResetOffscreen(T80431_Owner* self) {
     self->screen->search('Pwcur01')->hide();
     self->screen->search('Pwcur02')->hide();
     PaneState_MoveFromCenter(self->anim, 0.0f, -480.0f);
@@ -487,7 +487,7 @@ BOOL fn_80431174(T80431_Owner* message, u8 choice) {
         f32 x;
         message->timer -= 1;
         if (message->timer <= 0) {
-            T8042_Game* game = lbl_8053AAF8;
+            T8042_Game* game = gGameContext;
             message->timer = (s32)(lbl_80543B94 * game->rnd.get_ufloat_1()) + 10;
             if (message->feb < 2) {
                 message->feb++;
@@ -550,8 +550,8 @@ BOOL fn_80431174(T80431_Owner* message, u8 choice) {
 
 void fn_804316EC(T80431_Owner* self) {
     if (self->active) {
-        fn_8013B490(lbl_8053AB10);
-        self->screen->draw(0.0f, 0.0f, lbl_8053AB10->ctx);
+        Graphics_SetOrthoPort(gGraphicsMgr);
+        self->screen->draw(0.0f, 0.0f, gGraphicsMgr->ctx);
     }
 }
 
@@ -576,7 +576,7 @@ BOOL fn_804317AC(T80431_Owner* self) {
             int t = 13 - self->timer;
             PaneState_MoveFromCenter(self->anim, 0.0f, 20.0f * (f32)(t * t) / 9.0f);
             if (self->timer >= 13) {
-                T8042_Game* g = lbl_8053AAF8;
+                T8042_Game* g = gGameContext;
                 self->timer = (s32)(11.0f * g->rnd.get_ufloat_1()) + 10;
                 self->anim->f22 = 0;
                 return TRUE;
@@ -813,7 +813,7 @@ extern "C" void fn_8042EF9C(T80431_Owner* self, char* out, s32 message, s32 coun
     char chunk[3];
     char padding[16];
     f32 widths[10];
-    char* resource = (char*)(*(JKRArchive**)((u8*)lbl_8053AAF8 + GAME_CONTEXT_OFFSET(0xa8)))->getResource(0x3f3f3f3f, lbl_8048F3AC);
+    char* resource = (char*)(*(JKRArchive**)((u8*)gGameContext + GAME_CONTEXT_OFFSET(0xa8)))->getResource(0x3f3f3f3f, lbl_8048F3AC);
     char* table = resource + 0x20;
     MessageTable8042* mt = (MessageTable8042*)table;
     text = table + mt->header[1] + mt->entries[message].offset + 8;

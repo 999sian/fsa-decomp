@@ -23,16 +23,16 @@ extern "C" void fn_80128074(void);
 extern "C" void* fn_80127F90(void);
 extern "C" void Actor_PlaySound(void* this_, s32 a, s32 b);
 extern "C" void* GetActorPool(void);
-extern "C" s32 fn_801F7A08(void* a, s32 b);
+extern "C" s32 ActorPool_FindFirstOfType(void* a, s32 b);
 extern "C" void Actor_CreateByID(void* a, s32 id, s32 room, void* pos, s32 flags, s32 c, s32 d);
 extern "C" void* fn_80237810(s32 i);
 extern "C" void fn_80236554(s32 i, void* a, s32 b);
 extern "C" void fn_80237524(s32 i, s32 a);
-extern "C" void fn_802D8050(void* mgr, s32 kind, s32 a, s32 b);
+extern "C" void setRoomSwitch(void* mgr, s32 kind, s32 a, s32 b);
 extern "C" void detach__5ActorFv(void* this_);
 extern "C" f32 lbl_8053CAB8;
 extern "C" f32 lbl_8053CAC0;
-extern "C" void* lbl_8053AAF8;
+extern "C" void* gGameContext;
 extern "C" const f32 lbl_8053CAA0;
 extern "C" const f32 lbl_8053CABC;
 
@@ -111,14 +111,14 @@ extern "C" void fn_80126A4C(void* fzra, s32 state) {
         }
         s32 kind = ((ItemBase*)fzra)->v13();
         void* roomManager = GetAreaManager();
-        fn_802D8050(roomManager, kind, 1, 0xff);
+        setRoomSwitch(roomManager, kind, 1, 0xff);
         fn_801283E8();
         fn_80128228();
         break;
     }
     case FZRA_DISAPPEAR:
         for (s32 playerIndex = 0; playerIndex < 4; playerIndex++) {
-            if (((u8*)lbl_8053AAF8)[0x82] & (u8)(1 << playerIndex)) {
+            if (((u8*)gGameContext)[0x82] & (u8)(1 << playerIndex)) {
                 fn_80236554(playerIndex, fn_80237810(playerIndex), 0);
                 fn_80237524(playerIndex, 0x180);
             }
@@ -161,7 +161,7 @@ extern "C" void fn_80126A4C(void* fzra, s32 state) {
         *(s32*)(actorBytes + FZRA_CONVERGE_TIMER) = 0;
         break;
     case FZRA_SPAWN_SPFR:
-        if (fn_801F7A08(GetActorPool(), 0x53504652) < 0) {
+        if (ActorPool_FindFirstOfType(GetActorPool(), 0x53504652) < 0) {
             s32 kind = ((ItemBase*)fzra)->v13() << 27;
             Actor_CreateByID(GetActorPool(), 0x53504652, *(s32*)(actorBytes + 4), actorBytes + FZRA_CONVERGE_POSITION, kind, -1, -1);
             fn_801283E8();
@@ -192,7 +192,7 @@ extern "C" u8 fn_80126EF8(u8* this_) {
     return 0;
 }
 
-extern "C" void fn_8022FEB8(void* box, s32 room, s32 h, s32 a, s32 b);
+extern "C" void Players_OfferInteractionInArea(void* box, s32 room, s32 h, s32 a, s32 b);
 extern "C" s32 Talk_GetRequestingPlayer(s32 h);
 extern "C" u8 fn_802300EC(void);
 extern "C" u8 fn_8038AD24(s32 a, s32 id, s32 h, s32 room, JGeometry::TVec3f pos, s32 c);
@@ -208,7 +208,7 @@ static inline s32 fzraTryTalk(u8* p, s32 msg) {
     b2[1] += *(f32*)(p + 0x10);
     b2[2] += *(f32*)(p + 0xc);
     b2[3] += *(f32*)(p + 0x10);
-    fn_8022FEB8(b2, *(s32*)(p + 0x4), *(s32*)(p + 0x198), 1, 0);
+    Players_OfferInteractionInArea(b2, *(s32*)(p + 0x4), *(s32*)(p + 0x198), 1, 0);
     s32 r = Talk_GetRequestingPlayer(*(s32*)(p + 0x198));
     if (r < 0) {
         return -1;
@@ -226,7 +226,7 @@ static inline s32 fzraTryTalk(u8* p, s32 msg) {
     return -1;
 }
 
-extern "C" s32 fn_800FDEA0(void* ring, void* pos, f32* vel, s32* id, s16* ang, s16 maxTurn, f32 speed);
+extern "C" s32 RailRing_CalcVelocity(void* ring, void* pos, f32* vel, s32* id, s16* ang, s16 maxTurn, f32 speed);
 extern "C" s32 ClassifyBamAngleToQuadrant(u16 angle);
 extern "C" void UpdateEmitterPosition(void* e, void* pos, s32 a, s32 b, s32 c);
 extern const f32 lbl_8053CAAC;
@@ -244,7 +244,7 @@ static inline u8 fzraFollowRail(u8* p) {
     s16 ang = 0;
     s32 id = *(s32*)(p + 0x4);
     JGeometry::TVec3f pos = *(JGeometry::TVec3f*)(p + 0xc);
-    if (fn_800FDEA0(p + 0x2b4, &pos, (f32*)&vel, &id, &ang, 0x200, lbl_8053CAB0) == 3) {
+    if (RailRing_CalcVelocity(p + 0x2b4, &pos, (f32*)&vel, &id, &ang, 0x200, lbl_8053CAB0) == 3) {
         return 1;
     }
     ((JGeometry::TVec3f*)(p + 0x3c))->set(vel);
@@ -369,19 +369,19 @@ extern "C" void v03__5ActorFv(void* this_);
 extern "C" u8 fn_801280F8(void* reg);
 extern "C" u8 fn_801282E0(void* reg);
 extern "C" void fn_801281A4(void* reg);
-extern "C" void fn_8022FEB8(void* box, s32 room, s32 h, s32 a, s32 b);
+extern "C" void Players_OfferInteractionInArea(void* box, s32 room, s32 h, s32 a, s32 b);
 extern "C" s32 Talk_GetRequestingPlayer(s32 h);
 extern "C" u8 fn_802300EC(void);
 extern "C" u8 fn_8038AD24(s32 a, s32 id, s32 h, s32 room, JGeometry::TVec3f pos, s32 c);
 extern "C" void fn_8022FF8C(s32 a, void* box, s32 room, s32 h, s32 b, s32 c);
 extern "C" u8 Talk_IsFinished(s32 a, s32 h);
-extern "C" s32 fn_800FDEA0(void* ring, void* pos, f32* vel, s32* id, s16* ang, s16 maxTurn, f32 speed);
+extern "C" s32 RailRing_CalcVelocity(void* ring, void* pos, f32* vel, s32* id, s16* ang, s16 maxTurn, f32 speed);
 extern "C" s32 ClassifyBamAngleToQuadrant(u16 angle);
 extern "C" void UpdateEmitterPosition(void* e, void* pos, s32 a, s32 b, s32 c);
-extern "C" void fn_80239914(void* box, s32 room, s32 h);
+extern "C" void Players_RegisterArea(void* box, s32 room, s32 h);
 extern "C" void fn_801D1C18(void* p);
-extern "C" void fn_8030C210(void* a, void* pos);
-extern "C" u8* lbl_8053AB10;
+extern "C" void Camera_AddFocusPoint(void* a, void* pos);
+extern "C" u8* gGraphicsMgr;
 extern "C" int __float_epsilon[];
 extern const f32 lbl_8053CAAC;
 extern const f32 lbl_8053CAB0;
@@ -510,15 +510,15 @@ extern "C" void fn_80127088(void* this_) {
         break;
     }
     if (*(u8*)(p + 0x259) != 0) {
-        fn_80239914(box, *(s32*)(p + 0x4), *(s32*)(p + 0x198));
+        Players_RegisterArea(box, *(s32*)(p + 0x4), *(s32*)(p + 0x198));
     }
     *(f32*)(p + 0x2ac) = *(f32*)(p + 0x260);
     fn_801D1C18(p + 0x27c);
-    fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), p + 0xc);
+    Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), p + 0xc);
 }
 
 extern "C" void v01__5ActorFv(void* this_);
-extern "C" void fn_801D2608(void* p, void* a, s32 b);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void* p, void* a, s32 b);
 extern "C" void AnmSeqCtrl_SetSeq(void* p, s32 a, s32 b, s32 c);
 extern "C" void fn_801D1F14(void* p, f32 f);
 extern "C" void* fn_801283E8(void);
@@ -558,7 +558,7 @@ extern "C" void fn_80127958(void* this_) {
     *(f32*)(p + 0x84) = *(f32*)(p + 0x64);
     *(f32*)(p + 0x88) = *(f32*)(p + 0x68);
     *(f32*)(p + 0x8c) = *(f32*)(p + 0x6c);
-    fn_801D2608(p + 0x27c, lbl_8049E400, 9);
+    AnmSeqCtrl_SetSequenceTable(p + 0x27c, lbl_8049E400, 9);
     AnmSeqCtrl_SetSeq(p + 0x27c, 6, 2, 0);
     fn_801D1F14(p + 0x27c, lbl_8053CAA8);
     *(u8*)(p + 0x2b6) = 0;

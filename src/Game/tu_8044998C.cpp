@@ -84,8 +84,8 @@ extern void setPriority__9J2DScreenFPCcUlP10JKRArchive(J2DScreen*, const char*, 
 extern void PaneState_Init(void*, u32);
 }
 
-extern "C" void fn_8013B490(void*);
-extern u8* lbl_8053AB10;
+extern "C" void Graphics_SetOrthoPort(void*);
+extern u8* gGraphicsMgr;
 extern f32 lbl_80543DB0;
 struct J2DGrafContext;
 extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(J2DScreen*, f32, f32, const J2DGrafContext*);
@@ -203,7 +203,7 @@ static inline void SetTime(u8* self, void** tbl, int idx, int a, int b) {
 
 extern "C" f32 Hud_GetTopSlideOffset(void*);
 extern "C" void PaneState_MoveFromCenter(void*, f32, f32);
-extern void* lbl_8053AED0;
+extern void* gHud;
 #pragma opt_propagation off
 extern "C" void fn_8044998C(void* self_) {
     u8 b;
@@ -218,7 +218,7 @@ extern "C" void fn_8044998C(void* self_) {
     p = (void**)self;
 
     for (i = 0; i < 2; i++) {
-        PaneState_MoveFromCenter(p[2], lbl_80543DB0, Hud_GetTopSlideOffset(lbl_8053AED0));
+        PaneState_MoveFromCenter(p[2], lbl_80543DB0, Hud_GetTopSlideOffset(gHud));
         p++;
     }
     if (self[0x13] & 1) {
@@ -307,9 +307,9 @@ extern "C" void fn_8044998C(void* self_) {
 #pragma opt_propagation reset
 extern "C" void fn_8044A024(void* self_) {
     u8* self = (u8*)self_;
-    fn_8013B490(lbl_8053AB10);
+    Graphics_SetOrthoPort(gGraphicsMgr);
     f32 f = lbl_80543DB0;
-    draw__9J2DScreenFffPC14J2DGrafContext(*(J2DScreen**)(self + 4), f, f, *(const J2DGrafContext**)(lbl_8053AB10 + 0x10));
+    draw__9J2DScreenFffPC14J2DGrafContext(*(J2DScreen**)(self + 4), f, f, *(const J2DGrafContext**)(gGraphicsMgr + 0x10));
 }
 
 // Initialize the score and time panes with zero digits and hide their data markers.

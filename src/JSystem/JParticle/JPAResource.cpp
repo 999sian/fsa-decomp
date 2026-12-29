@@ -924,24 +924,25 @@ void JPAResource::drawC(JPAEmitterWorkData *data)
 
 void JPAResource::setPTev()
 {
-    GXTexCoordID coord = GX_TEXCOORD1;
-    u8 nStages         = 1;
-    u8 nTexGens        = 1;
-    u8 nIndStages      = 0;
-    
-    int base_plane_type = (pBsp->getType() == 3 || pBsp->getType() == 7) ?
+    // Select the particle quad and UV arrays and configure the optional indirect and secondary textures.
+    GXTexCoordID secTexCoord = GX_TEXCOORD1;
+    u8 nTevStages = 1;
+    u8 nTexGens = 1;
+    u8 nIndStages = 0;
+
+    int basePlane = (pBsp->getType() == 3 || pBsp->getType() == 7) ?
         pBsp->getBasePlaneType() : 0;
-    int center_offset;
+    int centerOffset;
     if (pEsp) {
-        center_offset =
+        centerOffset =
             (pEsp->getScaleCenterX() + 3 * pEsp->getScaleCenterY()) * 0xC;
     } else {
-        center_offset = 0x30;
+        centerOffset = 0x30;
     }
-    int pos_offset = center_offset + base_plane_type * 0x6C;
-    int crd_offset = (pBsp->getTilingS() + 2 * pBsp->getTilingT()) * 8;
-    GXSetArray(GX_VA_POS, jpa_pos + pos_offset, 3);
-    GXSetArray(GX_VA_TEX0, jpa_crd + crd_offset, 2);
+    int posOffset = centerOffset + basePlane * 0x6C;
+    int texCoordOffset = (pBsp->getTilingS() + 2 * pBsp->getTilingT()) * 8;
+    GXSetArray(GX_VA_POS, jpa_pos + posOffset, 3);
+    GXSetArray(GX_VA_TEX0, jpa_crd + texCoordOffset, 2);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
 
     if (pEts) {
@@ -951,22 +952,22 @@ void JPAResource::setPTev()
             GXSetIndTexMtx(GX_ITM_0, pEts->getIndTexMtx(), pEts->getExpScale());
             GXSetTevIndirect(GX_TEVSTAGE0, GX_INDTEXSTAGE0, GX_ITF_8, GX_ITB_STU, GX_ITM_0, GX_ITW_OFF, GX_ITW_OFF, GX_FALSE, GX_FALSE,
                              GX_ITBA_OFF);
-            coord      = GX_TEXCOORD2;
+            secTexCoord = GX_TEXCOORD2;
             nIndStages = 1;
-            nTexGens   = 2;
+            nTexGens = 2;
         }
 
-        if ((pEts->mData->mFlags & 0x100) != 0) {
-            GXSetTevOrder(GX_TEVSTAGE1, coord, GX_TEXMAP3, GX_COLOR_NULL);
+        if (pEts->isUseSecTex()) {
+            GXSetTevOrder(GX_TEVSTAGE1, secTexCoord, GX_TEXMAP3, GX_COLOR_NULL);
             GXSetTevColorIn(GX_TEVSTAGE1, GX_CC_ZERO, GX_CC_TEXC, GX_CC_CPREV, GX_CC_ZERO);
             GXSetTevAlphaIn(GX_TEVSTAGE1, GX_CA_ZERO, GX_CA_TEXA, GX_CA_APREV, GX_CA_ZERO);
             GXSetTevColorOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
             GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-            nStages = 2;
+            nTevStages = 2;
             nTexGens += 1;
         }
     }
-    GXSetNumTevStages(nStages);
+    GXSetNumTevStages(nTevStages);
     GXSetNumIndStages(nIndStages);
 
     if (pBsp->isClipOn()) {

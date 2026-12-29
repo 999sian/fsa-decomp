@@ -13,18 +13,6 @@
 extern const f32 lbl_80541D88;
 extern const f32 lbl_80541DFC;
 
-union RupyRandomBits { u32 word; f32 value; };
-
-struct RupyTbl {
-    s32 frame[12];
-    u16 se0[12];
-    u16 se1[12];
-    u16 se2[12];
-    u16 se3[12];
-    u8 pad90[0x30];
-    s32 msg[8];
-};
-
 extern const f32 lbl_80541DC4;
 extern const f32 lbl_80541DD0;
 static inline s32 RupyFrame(const s32* frames, s32 index) { return frames[index]; }
@@ -145,7 +133,7 @@ static inline void RupyDrawMtxConfig(f32 (*mtx)[4], DrawRec& rec, const JGeometr
         mtx[2][2] = s * (cx * cy);
 }
 
-// Resource manager at lbl_8053AAF8+0xA4: vtable 0x18 looks up a resource by type and name.
+// Resource manager at gGameContext+0xA4: vtable 0x18 looks up a resource by type and name.
 struct RupyResMgr {
     virtual void r0();
     virtual void r1();
@@ -185,17 +173,17 @@ extern "C" u8 fn_802DE9A0(void);
 extern "C" u8 fn_802DEB58(void);
 extern "C" void Actor_PlaySound(void* this_, u32 id, s32 flag);
 extern "C" void* SpawnParticleEffect(u32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern const f32 lbl_80541DA8;
 extern const f32 lbl_80541DAC;
 extern const f32 lbl_80541DB0;
 extern const f32 lbl_80541DB4;
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_801F0D20(void* this_, s32 a);
+extern "C" void Actor_PlayJingle(void* this_, s32 a);
 extern "C" u8 fn_802DEBA0(void);
 extern const f32 lbl_80541D8C;
 extern const f32 lbl_80541D94;
-extern void* lbl_8053AED0;
+extern void* gHud;
 // First animation frame of each rupee kind.
 static const s32 lbl_80471948[12] = {1, 5, 9, 13, 17, 21, 25, 29, 0x45a, 0x456, 0x462, 0x45e};
 // Effects of each rupee kind: the trail, then the three of its appearance.
@@ -221,11 +209,11 @@ extern "C" u8 fn_80234C5C(s32 idx);
 extern "C" u8 fn_8022B7C4(s32 idx);
 extern "C" u8 IsPlayerLinked(s32 idx);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 idx);
-extern "C" u8 fn_802D7F40(void* rec, u32 sw);
-extern "C" void fn_802D7F84(void* rec, u32 sw, s32 on);
-extern "C" void fn_8043D67C(void* mgr, s32 id, s32 arg, s32 flag);
+extern "C" u8 AreaManager_IsSwitchSet(void* rec, u32 sw);
+extern "C" void AreaManager_SetSwitch(void* rec, u32 sw, s32 on);
+extern "C" void Hud_ShowMessage(void* mgr, s32 id, s32 arg, s32 flag);
 extern "C" void fn_8043D874(void* mgr, s32 idx, u32 id, s32 flag);
-extern "C" void fn_80230FD0(s32 idx, s32 id);
+extern "C" void PlayPlayerSoundByIndex(s32 idx, s32 id);
 extern "C" void fn_802362C4(s32 idx, u32 id);
 extern "C" u8 fn_8023ED8C(s32 idx);
 extern "C" u8 fn_8023EBB8(s32 idx);
@@ -233,7 +221,7 @@ extern "C" u8 fn_80233DA4(s32 idx);
 extern "C" u8 fn_802308E0(s32 idx);
 extern "C" void* GetPlayerPosition(s32 idx);
 extern "C" u8 fn_80233E40(s32 idx);
-extern "C" void fn_80230498(s32 idx, void* vec, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void SetPlayerPoseAtPosition(s32 idx, void* vec, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void detach__5ActorFv(void* this_);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 room, void* pos, u32 param, s32 a, s32 b);
 extern "C" void* GetActorPool(void);
@@ -251,15 +239,15 @@ struct RupyVec3 : JGeometry::TVec3f {
 };
 
 static inline f32 rupyInitRand01() {
-    u32* s = (u32*)lbl_8053AAF8;
+    u32* s = (u32*)gGameContext;
     s[GAME_RNG_SEED / 4] = s[GAME_RNG_SEED / 4] * 0x19660du + 0x3c6ef35fu;
     u32 a = (s[GAME_RNG_SEED / 4] >> 9) | 0x3f800000u;
     return *(f32*)&a - lbl_80541D90;
 }
 
-// Fast LCG at lbl_8053AAF8+0xB4; returns a value in [0,1).
+// Fast LCG at gGameContext+0xB4; returns a value in [0,1).
 static inline f32 rupyRand01() {
-    u32* s = (u32*)lbl_8053AAF8;
+    u32* s = (u32*)gGameContext;
     s[GAME_RNG_SEED / 4] = s[GAME_RNG_SEED / 4] * 0x19660du + 0x3c6ef35fu;
     u32 a = (s[GAME_RNG_SEED / 4] >> 9) | 0x3f800000u;
     return *(f32*)&a - 1.0f;
@@ -293,7 +281,7 @@ extern "C" void fn_8032ABE0(void* this_) {
     if (state == RUPY_FALL || state == RUPY_SINK || (u32)(state - RUPY_REST) <= RUPY_THROWN - RUPY_REST ||
         state == RUPY_PLACED || state == RUPY_FLY_TO_TARGET) {
         if (rupee->field_94 != RUPY_SPAWN_THROWN) {
-            u8 mode = *((u8*)lbl_8053AAF8 + 0x7e);
+            u8 mode = *((u8*)gGameContext + 0x7e);
             if (mode == 1 && rupee->mLifetime <= RUPY_COLLECTIBLE_LIFETIME_ALT) {
             } else {
                 if (mode != 0) {
@@ -359,9 +347,9 @@ extern "C" void fn_8032ABE0(void* this_) {
             }
             // Message 0x13f, once: when the room manager's words 4 and 8 are 0 and switch 0 is off.
             if (*(s32*)((u8*)GetAreaManager() + 4) == 0 && *(s32*)((u8*)GetAreaManager() + 8) == 0 &&
-                fn_802D7F40(GetAreaManager(), 0) == 0) {
-                fn_8043D67C(lbl_8053AED0, 0x13f, i, 0);
-                fn_802D7F84(GetAreaManager(), 0, 1);
+                AreaManager_IsSwitchSet(GetAreaManager(), 0) == 0) {
+                Hud_ShowMessage(gHud, 0x13f, i, 0);
+                AreaManager_SetSwitch(GetAreaManager(), 0, 1);
             }
             if (rupee->mKind >= RUPY_FIRST_BIG_KIND) {
                 if (fn_8023ED8C(collector) == 0 && fn_8023EBB8(collector) == 0 && fn_80233DA4(collector) == 0) {
@@ -371,16 +359,16 @@ extern "C" void fn_8032ABE0(void* this_) {
                         messagePos.y = playerPos.y - lbl_80541D94;
                         messagePos.z = playerPos.z;
                         if (fn_80233E40(collector)) {
-                            fn_80230498(collector, &playerPos, 0x336, 0xff, -0x80, -0x80, 1);
+                            SetPlayerPoseAtPosition(collector, &playerPos, 0x336, 0xff, -0x80, -0x80, 1);
                         } else {
-                            fn_80230498(collector, &playerPos, 0xed, 0xff, -0x80, -0x80, 1);
+                            SetPlayerPoseAtPosition(collector, &playerPos, 0xed, 0xff, -0x80, -0x80, 1);
                         }
                         Actor_CreateByID(GetActorPool(), 'IMUP', rupee->mRoom, &messagePos,
                                          rupee->mKind + (collector << 24) + (collector << 26) + 0xa00000, -1, -1);
                         detach__5ActorFv(this_);
                     }
                 } else {
-                    fn_8043D874(lbl_8053AED0, collector, lbl_804719D8[rupee->mKind], 0);
+                    fn_8043D874(gHud, collector, lbl_804719D8[rupee->mKind], 0);
                     rupee->field_94 = RUPY_SPAWN_COLLECTED;
                     rupee->mCollector = collector;
                     rupee->mState = RUPY_COLLECTED;
@@ -388,7 +376,7 @@ extern "C" void fn_8032ABE0(void* this_) {
                     rupee->mFlagsB0 = 0;
                 }
             } else {
-                fn_80230FD0(i, 0x20011);
+                PlayPlayerSoundByIndex(i, 0x20011);
                 fn_802362C4(collector, lbl_804719D8[rupee->mKind]);
                 rupee->field_94 = RUPY_SPAWN_COLLECTED;
                 rupee->mCollector = collector;
@@ -496,7 +484,7 @@ extern "C" s32 fn_8032B3F8(void* this_) {
         } else if (rupee->mPos.z <= lbl_80541D88) {
             rupee->mPos.z = lbl_80541D88;
             if (rupee->mHasLandingSound == 1) {
-                fn_801F0D20(this_, RUPY_LANDING_SOUND);
+                Actor_PlayJingle(this_, RUPY_LANDING_SOUND);
                 rupee->mHasLandingSound = 0;
             }
             if ((u8)fn_8032B0A4(this_) != 0) {
@@ -543,7 +531,7 @@ extern "C" s32 fn_8032B3F8(void* this_) {
             }
             if (lbl_80541D88 != rupee->mHitY) {
                 if (rupee->mHasLandingSound == 1) {
-                    fn_801F0D20(this_, RUPY_LANDING_SOUND);
+                    Actor_PlayJingle(this_, RUPY_LANDING_SOUND);
                     rupee->mHasLandingSound = 0;
                 }
                 if (rupee->mHasBounced == 0) {
@@ -583,8 +571,8 @@ extern "C" void detach__5ActorFv(void* this_);
 extern const f32 lbl_80541DB8;   // 6400 (80 units, squared)
 extern const f32 lbl_80541DBC;   // 5
 extern const f32 lbl_80541DC0;
-extern "C" u8 fn_801F2618(void* a, s32 b, s32 c);
-extern void* lbl_8053AB10;
+extern "C" u8 Actor_ResolveTerrainCollision(void* a, s32 b, s32 c);
+extern void* gGraphicsMgr;
 // Bounce a Force Gem when a nearby player triggers it, using the room's viewing angle.
 extern "C" void fn_8032B7C0(void* actor) {
     u8* rupee = (u8*)actor;
@@ -637,7 +625,7 @@ extern "C" void fn_8032B7C0(void* actor) {
         *(f32*)(rupee + 0x288) = lbl_80541D88;
         *(f32*)(rupee + 0x284) = lbl_80541D88;
         rupee[0x283] = 1;
-        rupee[0x27e] = fn_801F2618(actor, (s32)(rupee + 0x284), 0);
+        rupee[0x27e] = Actor_ResolveTerrainCollision(actor, (s32)(rupee + 0x284), 0);
         if (rupee[0x283] == 1) {
             *(JGeometry::TVec3f*)(rupee + 0xc) = *(JGeometry::TVec3f*)(rupee + 0x29c);
         }
@@ -699,7 +687,7 @@ extern "C" void fn_8032BB90(void* this_) {
         f32 dy2 = dy * dy;
         if (dx2 + dy2 > lbl_80541DB8) continue;
         // Is it in the camera's view?
-        if (fn_8030C2A8(*(void**)((char*)lbl_8053AB10 + 0x24), rupeePos) != 1) continue;
+        if (fn_8030C2A8(*(void**)((char*)gGraphicsMgr + 0x24), rupeePos) != 1) continue;
 
         rupee->mPos.z = lbl_80541DBC;
         if (rupee->mState == RUPY_HIDDEN_DROP || rupee->mEsryVariant != RUPY_ESRY_NONE) {
@@ -767,7 +755,7 @@ extern "C" void fn_8032BB90(void* this_) {
                 *(JGeometry::TVec3f*)&rupee->mVel = JGeometry::TVec3f(lbl_80541D88, lbl_80541DA0, lbl_80541DBC);
                 break;
             }
-            if (*((u8*)lbl_8053AAF8 + 0x7e) == 1) {
+            if (*((u8*)gGameContext + 0x7e) == 1) {
                 rupee->mLifetime = RUPY_SHAKEN_LIFETIME_ALT;
             } else {
                 rupee->mLifetime = RUPY_SHAKEN_LIFETIME;
@@ -789,7 +777,7 @@ extern "C" void fn_8032BB90(void* this_) {
     } while (++player < 4);
 }
 
-extern "C" void fn_802F86CC(void* a, void* pos, void* obj, s32 id, DrawRec* rec, f32 sx, f32 sy);
+extern "C" void Map_DrawSpriteFrame(void* a, void* pos, void* obj, s32 id, DrawRec* rec, f32 sx, f32 sy);
 extern "C" void Actor_SyncSpriteToGba(void* h, s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern "C" void Actor_DrawSprite(void* actor, const char* res, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" s32 GetPlayerDrawSubLayer(s32 i);
@@ -851,12 +839,12 @@ extern "C" void fn_8032BFB0(char* p) {
         if (*(s32*)(p + 4) >= 8) {
             return;
         }
-        void* obj = (*(RupyResMgr**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->get('SOB ', name);
-        fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), p + 0xc, obj, id, &rec, lbl_80541D90, lbl_80541D90);
+        void* obj = (*(RupyResMgr**)((u8*)gGameContext + GAME_UI_ARCHIVE))->get('SOB ', name);
+        Map_DrawSpriteFrame(*(void**)((u8*)gGraphicsMgr + 0x20), p + 0xc, obj, id, &rec, lbl_80541D90, lbl_80541D90);
         return;
     }
     if (*(u16*)(p + 0x94) != 2 && *(s32*)(p + 0x24c) < 0x100 && (*(s32*)(p + 0x24c) & 2) && *(s32*)(p + 4) >= 8) {
-        if (((u8*)lbl_8053AAF8)[0x96] != 1) {
+        if (((u8*)gGameContext)[0x96] != 1) {
             return;
         }
     }
@@ -919,21 +907,35 @@ extern const f32 lbl_80541DF0;
 extern const f32 lbl_80541DF4;
 extern const f32 lbl_80541DF8;
 extern const f32 lbl_80541E18;
-extern "C" u8 fn_801F6758(void* pos, s32 room, f32 r);
+extern "C" u8 fn_801F6758(void* pos, f32 margin, s32 room);
 extern "C" void fn_8032B7C0(void* p);
-extern "C" u8 fn_801F2618(void* a, s32 b, s32 c);
+extern "C" u8 Actor_ResolveTerrainCollision(void* a, s32 b, s32 c);
 extern "C" void ApproachClamped(void* v, f32 a, f32 b, f32 c);
 extern "C" void fn_801F714C(void* a, u16 b, s32 c, s32 d);
-extern "C" void fn_8030C210(void* a, void* b);
+extern "C" void Camera_AddFocusPoint(void* a, void* b);
 extern "C" s32 fn_8022F340(s32 a);
 extern "C" void Actor_DetachFromArea(void* a);
 extern "C" u8 Player_IsEnabled(s32 a);
-// Whether a rupee following another one is close enough to merge with it.
-static inline bool rupyIsNear(f32 dx, f32 dy) {
-    return std::sqrtf(dx * dx + dy * dy) < lbl_80541D98;
+static inline f32 rupyRandom() {
+    return ((JMARandFast*)((u8*)gGameContext + GAME_RNG_SEED))->get_ufloat_1();
 }
-#pragma opt_propagation off
-#pragma opt_lifetimes off
+// A random value in [0, range).
+static inline f32 rupyRandomRange(f32 range) {
+    return range * rupyRandom();
+}
+// Whether the actor is outside its area by more than margin.
+static inline u8 rupyIsOutside(u8* actor, f32 margin) {
+    return fn_801F6758(actor + 0xc, margin, *(s32*)(actor + 4));
+}
+// Turns a 16-bit angle by an angle in radians.
+static inline u16 rupyTurnBy(u16 facing, f32 radians) {
+    radians *= lbl_80541E18;
+    s32 turn = (s32)radians;
+    turn = facing + turn;
+    return turn;
+}
+#pragma opt_propagation on
+#pragma opt_lifetimes on
 extern "C" void fn_8032C664(u8* p) {
     s32 i;
     s32 room;
@@ -944,11 +946,9 @@ extern "C" void fn_8032C664(u8* p) {
     if (*(s32*)(p + 0x230) != 0x11 && *(s32*)(p + 0x230) != 0xf && *(s32*)(p + 0x230) != 0x10) {
         *(JGeometry::TVec3f*)(p + 0xc) += *(JGeometry::TVec3f*)(p + 0x3c);
     }
-    if (*(u16*)(p + 0x94) != 1) {
- f32 margin=lbl_80541DE0; void* pos=p+0xc; s32 room=*(s32*)(p+4);
- if (fn_801F6758(pos,room,margin)==1) {
+    if (*(u16*)(p + 0x94) != 1 && rupyIsOutside(p, lbl_80541DE0) == 1) {
         p[0x11c] = 0;
-    }}
+    }
     fn_8032B7C0(p);
     switch (*(s32*)(p + 0x230)) {
     case 0x11:
@@ -959,19 +959,17 @@ extern "C" void fn_8032C664(u8* p) {
         return;
     case 0:
         if (((JGeometry::TVec3f*)(p + 0x3c))->squared() > lbl_80541DE4) {
- const u16* sounds=lbl_80471978;
-            SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_80541DE8, sounds[*(s32*)(p + 0x268)], 0, 0, 0, 0, 1);
+            SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_80541DE8, lbl_80471978[*(s32*)(p + 0x268)], 0, 0, 0, 0, 1);
         }
         if (*(u16*)(p + 0x94) == 0x22) {
-            f32 margin=lbl_80541DEC; void* pos=p+0xc; s32 room=*(s32*)(p+4);
- if (fn_801F6758(pos,room,margin)) {
+            if (rupyIsOutside(p, lbl_80541DEC)) {
                 *(f32*)(p + 0x3c) = 0.0f;
                 *(f32*)(p + 0x40) = 0.0f;
             }
-            fn_801F2618(p, 0, 0);
+            Actor_ResolveTerrainCollision(p, 0, 0);
         }
         if (p[0x17d] == 1 && p[0x280] == 1) {
-            fn_801F0D20(p, 0x42);
+            Actor_PlayJingle(p, 0x42);
             p[0x280] = 0;
         }
         if ((u8)fn_8032B3F8(p) == 0) {
@@ -985,11 +983,7 @@ extern "C" void fn_8032C664(u8* p) {
             break;
         }
         ApproachClamped(p + 0x298, lbl_80541DF0 * JMath::sincosTable_.mTable[(u16)*(s32*)(p + 0x270) >> 5].first + lbl_80541DB4, lbl_80541DE4, lbl_80541DE4);
-{ RupyRandomBits bits1; u32* rng=(u32*)lbl_8053AAF8;
- rng[GAME_RNG_SEED / 4]=rng[GAME_RNG_SEED / 4]*0x19660dU+0x3c6ef35fU;
- bits1.word=(rng[GAME_RNG_SEED / 4]>>9)|0x3f800000U;
-        *(s32*)(p + 0x270) += (s32)(lbl_80541DF4 * (bits1.value-1.0f)) + 0x200;
-}
+        *(s32*)(p + 0x270) += (s32)rupyRandomRange(lbl_80541DF4) + 0x200;
         for (i = 0; i < 4; i++) {
             if (fn_80230188(i) == 0) {
                 (*(s32*)(p + 0x24c))--;
@@ -1012,15 +1006,9 @@ extern "C" void fn_8032C664(u8* p) {
         break;
     case 0xf:
         Actor_PlaySound(p, 0x5006d, 0);
-        {const u16* sounds=lbl_80471990;
-        SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 1.0f, sounds[*(s32*)(p + 0x268)], 0, 0, 0, 0, 1);
-        }
-        {const u16* sounds=lbl_804719A8;
-        SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 1.0f, sounds[*(s32*)(p + 0x268)], 0, 0, 0, 0, 1);
-        }
-        {const u16* sounds=lbl_804719C0;
-        SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 1.0f, sounds[*(s32*)(p + 0x268)], 0, 0, 0, 0, 1);
-        }
+        SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 1.0f, lbl_80471990[*(s32*)(p + 0x268)], 0, 0, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 1.0f, lbl_804719A8[*(s32*)(p + 0x268)], 0, 0, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 1.0f, lbl_804719C0[*(s32*)(p + 0x268)], 0, 0, 0, 0, 1);
         *(s32*)(p + 0x230) = 0x10;
     case 0x10: {
         s32 t = *(s32*)(p + 0x274);
@@ -1052,7 +1040,7 @@ extern "C" void fn_8032C664(u8* p) {
                 break;
             }
         }
-        if (fn_801F2618(p, 0, 0) || *(s32*)(p + 0x24c) <= 0) {
+        if (Actor_ResolveTerrainCollision(p, 0, 0) || *(s32*)(p + 0x24c) <= 0) {
             detach__5ActorFv(p);
         }
         break;
@@ -1061,9 +1049,8 @@ extern "C" void fn_8032C664(u8* p) {
         *(f32*)(p + 0x40) = 0.0f;
         *(f32*)(p + 0x3c) = 0.0f;
         if (*(s32*)(p + 0x268) >= 4 && *(s32*)(p + 0x264) >= 0 && *(s32*)(p + 4) >= 8 &&
-            ((u8*)lbl_8053AAF8)[0x7e] == 1) {
-            s32 player=fn_8022F340(*(s32*)(p+0x264)); const s32* messages=lbl_80471A08;
- fn_8043D67C(lbl_8053AED0, messages[*(s32*)(p + 0x268) - 4], player, 0);
+            ((u8*)gGameContext)[0x7e] == 1) {
+            Hud_ShowMessage(gHud, lbl_80471A08[*(s32*)(p + 0x268) - 4], fn_8022F340(*(s32*)(p + 0x264)), 0);
         }
         Actor_DetachFromArea(p);
         *(s32*)(p + 0x250) = 0;
@@ -1139,7 +1126,7 @@ extern "C" void fn_8032C664(u8* p) {
         break;
     case 9:
         if (p[0x280] == 1) {
-            fn_801F0D20(p, 0x42);
+            Actor_PlayJingle(p, 0x42);
             p[0x280] = 0;
         }
         if ((u8)fn_8032B0A4(p) != 0) {
@@ -1150,11 +1137,7 @@ extern "C" void fn_8032C664(u8* p) {
         }
         if (*(u16*)(p + 0x94) != 0x23 && *(u16*)(p + 0x94) != 0x24) {
             ApproachClamped(p + 0x298, lbl_80541DF0 * JMath::sincosTable_.mTable[(u16)*(s32*)(p + 0x270) >> 5].first + lbl_80541DB4, lbl_80541DE4, lbl_80541DE4);
-{ RupyRandomBits bits2; u32* rng=(u32*)lbl_8053AAF8;
- rng[GAME_RNG_SEED / 4]=rng[GAME_RNG_SEED / 4]*0x19660dU+0x3c6ef35fU;
- bits2.word=(rng[GAME_RNG_SEED / 4]>>9)|0x3f800000U;
-            *(s32*)(p + 0x270) += (s32)(lbl_80541DF4 * (bits2.value-1.0f)) + 0x200;
-}
+            *(s32*)(p + 0x270) += (s32)rupyRandomRange(lbl_80541DF4) + 0x200;
         }
         room = *(s32*)(p + 4);
         tbl = (u8*)GetAreaManager() + 0x10000;
@@ -1177,12 +1160,8 @@ extern "C" void fn_8032C664(u8* p) {
                     Actor_CreateByID(GetActorPool(), 0x52534e50, room, p + 0xc, 0, -1, -1);
                 }
             }
-{ RupyRandomBits bits3; u32* rng=(u32*)lbl_8053AAF8;
- rng[GAME_RNG_SEED / 4]=rng[GAME_RNG_SEED / 4]*0x19660dU+0x3c6ef35fU;
- bits3.word=(rng[GAME_RNG_SEED / 4]>>9)|0x3f800000U;
-            *(s32*)(p + 0x250) = (s32)(lbl_80541DFC * (bits3.value-1.0f)) + 0x3c;
-}
-            if (((u8*)lbl_8053AAF8)[0x7e] == 1) {
+            *(s32*)(p + 0x250) = (s32)rupyRandomRange(lbl_80541DFC) + 0x3c;
+            if (((u8*)gGameContext)[0x7e] == 1) {
                 *(s32*)(p + 0x24c) = 0x3d9;
             } else {
                 *(s32*)(p + 0x24c) = 0x325;
@@ -1195,12 +1174,8 @@ extern "C" void fn_8032C664(u8* p) {
         }
         break;
     case 0xe:
-{ RupyRandomBits bits4; u32* rng=(u32*)lbl_8053AAF8;
- rng[GAME_RNG_SEED / 4]=rng[GAME_RNG_SEED / 4]*0x19660dU+0x3c6ef35fU;
- bits4.word=(rng[GAME_RNG_SEED / 4]>>9)|0x3f800000U;
-        *(s32*)(p + 0x250) = (s32)(lbl_80541DFC * (bits4.value-1.0f)) + 0x3c;
-}
-        if (((u8*)lbl_8053AAF8)[0x7e] == 1) {
+        *(s32*)(p + 0x250) = (s32)rupyRandomRange(lbl_80541DFC) + 0x3c;
+        if (((u8*)gGameContext)[0x7e] == 1) {
             *(s32*)(p + 0x24c) = 0x3d9;
         } else {
             *(s32*)(p + 0x24c) = 0x325;
@@ -1219,9 +1194,9 @@ extern "C" void fn_8032C664(u8* p) {
                 *(s32*)(p + 0x26c) = -1;
                 break;
             }
-            dy = *(f32*)(p + 0x10) - *(f32*)(p + 0x14) - *(f32*)(o + 0x10);
             dx = *(f32*)(p + 0xc) - *(f32*)(o + 0xc);
-            if (rupyIsNear(dx, dy)) {
+            dy = *(f32*)(p + 0x10) - *(f32*)(p + 0x14) - *(f32*)(o + 0x10);
+            if (std::sqrtf(dx * dx + dy * dy) < lbl_80541D98) {
                 s32 j = *(s32*)(o + 0x26c);
                 if (j >= 0) {
                     u8* o2 = (u8*)ActorPool_GetByHandle(GetActorPool(), j);
@@ -1232,16 +1207,12 @@ extern "C" void fn_8032C664(u8* p) {
                 detach__5ActorFv(p);
                 break;
             }
-{ RupyRandomBits bits5; u32* rng=(u32*)lbl_8053AAF8;
- rng[GAME_RNG_SEED / 4]=rng[GAME_RNG_SEED / 4]*0x19660dU+0x3c6ef35fU;
- bits5.word=(rng[GAME_RNG_SEED / 4]>>9)|0x3f800000U;
-            *(s32*)(p + 0x258) += (s32)(lbl_80541DF4 * (bits5.value-1.0f)) + 0x200;
-}
+            *(s32*)(p + 0x258) += (s32)rupyRandomRange(lbl_80541DF4) + 0x200;
             ApproachClamped(p + 0x14, lbl_80541D98 * JMath::sincosTable_.mTable[(u16)*(s32*)(p + 0x258) >> 5].first + lbl_80541DF8, lbl_80541DAC, lbl_80541DBC);
             if (*(f32*)(p + 0x14) < lbl_80541DF8) {
                 break;
             }
-            fn_801F714C(p + 0x240, (u16)(*(u16*)(p + 0x242) + (s32)(lbl_80541E18 * JMath::atanTable_.atan2_(-dx, -dy))), 1, 0x1000);
+            fn_801F714C(p + 0x240, rupyTurnBy(*(u16*)(p + 0x242), JMath::atanTable_.atan2_(-dx, -dy)), 1, 0x1000);
             fn_801F714C(p + 0x242, 0, 1, 0x500);
             *(f32*)(p + 0x3c) = lbl_80541DBC * JMath::sincosTable_.sinShort(*(u16*)(p + 0x240));
             *(f32*)(p + 0x40) = lbl_80541DBC * JMath::sincosTable_.cosShort(*(u16*)(p + 0x240));
@@ -1270,7 +1241,7 @@ extern "C" void fn_8032C664(u8* p) {
         if (st != 7 && st != 8 && st != 0xa && st != 0xc && st != 0xe && *(s32*)(p + 4) < 8 &&
             *(s32*)(p + 0x268) >= 3 && p[0x281] == 0) {
             JGeometry::TVec3f v(*(f32*)(p + 0xc), *(f32*)(p + 0x10) - *(f32*)(p + 0x14), 0.0f);
-            fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), &v);
+            Camera_AddFocusPoint(*(void**)((u8*)gGraphicsMgr + 0x24), &v);
         }
     }
     (*(s32*)(p + 0x250))--;
@@ -1279,11 +1250,7 @@ extern "C" void fn_8032C664(u8* p) {
             (*(s32*)(p + 0x254))++;
             *(s32*)(p + 0x254) &= 3;
             if (*(s32*)(p + 0x254) == 0) {
-{ RupyRandomBits bits6; u32* rng=(u32*)lbl_8053AAF8;
- rng[GAME_RNG_SEED / 4]=rng[GAME_RNG_SEED / 4]*0x19660dU+0x3c6ef35fU;
- bits6.word=(rng[GAME_RNG_SEED / 4]>>9)|0x3f800000U;
-                *(s32*)(p + 0x250) = (s32)(lbl_80541DFC * (bits6.value-1.0f)) + 0x3c;
-}
+                *(s32*)(p + 0x250) = (s32)rupyRandomRange(lbl_80541DFC) + 0x3c;
             } else {
                 *(s32*)(p + 0x250) = 2;
             }
@@ -1291,11 +1258,10 @@ extern "C" void fn_8032C664(u8* p) {
             *(s32*)(p + 0x254) = 0;
         }
     }
-    if (((u8*)lbl_8053AAF8)[0xfe] == 0 && fn_802DEBA0() == 0) {
+    if (((u8*)gGameContext)[0xfe] == 0 && fn_802DEBA0() == 0) {
         p[0x11c] = 0;
     }
 }
-
 #pragma opt_lifetimes reset
 #pragma opt_propagation reset
 // RUPY: small helpers.
@@ -1420,7 +1386,7 @@ extern "C" void fn_8032D6C0(void* this_) {
     *(f32*)(p + 0x64) = lbl_80541E24;
     *(f32*)(p + 0x68) = lbl_80541E20;
     *(f32*)(p + 0x6c) = lbl_80541E20;
-    if (((u8*)lbl_8053AAF8)[0x7e] == 1) {
+    if (((u8*)gGameContext)[0x7e] == 1) {
         *(s32*)(p + 0x24c) = 0x3f2;
     } else {
         *(s32*)(p + 0x24c) = 0x33e;
@@ -1572,7 +1538,7 @@ extern "C" void fn_8032D6C0(void* this_) {
         } else {
             *(s16*)(p + 0x242) = (s16)(lbl_80541E38 - lbl_80541E34 * rupyInitRand01());
         }
-        if (((u8*)lbl_8053AAF8)[0x7e] == 1) {
+        if (((u8*)gGameContext)[0x7e] == 1) {
             *(s32*)(p + 0x24c) = 0x3f2;
         } else {
             *(s32*)(p + 0x24c) = 0x33e;
@@ -1602,7 +1568,7 @@ extern "C" void fn_8032D6C0(void* this_) {
         *(s32*)(p + 0x230) = 0;
         break;
     case 38:
-        if (((u8*)lbl_8053AAF8)[0x7e] == 1) {
+        if (((u8*)gGameContext)[0x7e] == 1) {
             *(s32*)(p + 0x24c) = 0x3d9;
         } else {
             *(s32*)(p + 0x24c) = 0x325;
@@ -1628,7 +1594,7 @@ extern "C" void fn_8032D6C0(void* this_) {
         *(s32*)(p + 0x234) = *(s32*)(p + 0x230);
         *(s32*)(p + 0x230) = 0x11;
     }
-    if (((u8*)lbl_8053AAF8)[0x7f] == 0) {
+    if (((u8*)gGameContext)[0x7f] == 0) {
         detach__5ActorFv(this_);
     } else {
         *(u8*)(p + 0x194) = 1;

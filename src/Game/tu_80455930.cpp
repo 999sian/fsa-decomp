@@ -7,9 +7,9 @@
 #include "JSystem/JUtility/TColor.h"
 
 extern "C" ResTIMG* GetSharedArchiveResource(u32 type, const char* name);
-extern "C" void fn_8013B490(void* obj);
+extern "C" void Graphics_SetOrthoPort(void* obj);
 extern "C" void Camera_ProjectToScreen(void* obj, int p2, int p3, int p4, f32* outPos);
-extern "C" void* lbl_8053AB10;
+extern "C" void* gGraphicsMgr;
 
 class RupyNum;
 extern "C" RupyNum* lbl_8053AF50;
@@ -56,7 +56,7 @@ void RupyNum::reset() {
 }
 
 void RupyNum::draw() {
-	fn_8013B490(lbl_8053AB10);
+	Graphics_SetOrthoPort(gGraphicsMgr);
 	for (int i = 0; i < 128; i++) {
 		Elem* e = &mElems[i];
 		if (e->mActive == 1) {
@@ -67,7 +67,7 @@ void RupyNum::draw() {
 }
 
 void RupyNum::add(u8 digit, int p2, f32 scale, JUtility::TColor color) {
-	char* obj = *(char**)((char*)lbl_8053AB10 + 0x24);
+	char* obj = *(char**)((char*)gGraphicsMgr + 0x24);
 	f32 pos[2];
 	f32 mul = 48.0f * *(f32*)(obj + 0x858);
 	Camera_ProjectToScreen(obj, p2, 0, 0, pos);

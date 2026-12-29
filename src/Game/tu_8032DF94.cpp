@@ -9,8 +9,8 @@ extern "C" double cos(double);
 extern "C" f32 lbl_80541E44;
 extern "C" s32 lbl_804AB810[];
 extern "C" char lbl_80471A50[];
-extern "C" void* lbl_8053AB10;
-extern "C" void fn_802F86CC(void*, void*, void*, s32, DrawRec*, f32, f32);
+extern "C" void* gGraphicsMgr;
+extern "C" void Map_DrawSpriteFrame(void*, void*, void*, s32, DrawRec*, f32, f32);
 extern "C" void Actor_DrawSprite(Actor*, void*, s32, DrawRec*, s32, f32, f32);
 extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 struct FsaResourceManager {
@@ -29,11 +29,11 @@ extern "C" u32 getMapCellType(void*);
 extern "C" float lbl_80541E40;
 struct JMathSinCos { f32 sin; f32 cos; };
 extern "C" const JMathSinCos sincosTable___5JMath[];
-extern "C" void* lbl_8053AAF8;
+extern "C" void* gGameContext;
 extern "C" void ApproachClamped(void* v, f32 target, f32 a, f32 b);
-extern "C" s32 fn_8023AF14(f32* box, u32 room, f32 z, u32 c);
+extern "C" s32 FindPlayerInBox(f32* box, u32 room, f32 z, u32 c);
 extern "C" void Actor_FindNearestPlayer(Actor* p, void* h, u16* a, s32* b, f32* c, s32* d, u32 e, u32 f);
-extern "C" u8 fn_801F2618(Actor* p, u32 a, u32 b);
+extern "C" u8 Actor_ResolveTerrainCollision(Actor* p, u32 a, u32 b);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u8 fn_80234ECC(s32 i);
 extern "C" void fn_802362C4(s32 i, void* f);
@@ -99,8 +99,8 @@ extern "C" void fn_8032DF94(Ry02* p) {
         mtx[2][2] = scale * r22;
         sprite = p->mFrame + lbl_804AB810[p->mKind];
         if ((s32)p->mRoom < 8) {
-            void* res = ((FsaResourceManager*)*(void**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource('SOB ', lbl_80471A50);
-            fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), &p->mPos, res, sprite, &rec, lbl_80541E44, lbl_80541E44);
+            void* res = ((FsaResourceManager*)*(void**)((u8*)gGameContext + GAME_UI_ARCHIVE))->getResource('SOB ', lbl_80471A50);
+            Map_DrawSpriteFrame(*(void**)((u8*)gGraphicsMgr + 0x20), &p->mPos, res, sprite, &rec, lbl_80541E44, lbl_80541E44);
         }
         return;
     }
@@ -115,8 +115,8 @@ extern "C" void fn_8032DF94(Ry02* p) {
         rec.b2d = 1;
         sprite = p->mFrame + lbl_804AB810[p->mKind];
         if ((s32)p->mRoom < 8) {
-            void* res = ((FsaResourceManager*)*(void**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource('SOB ', lbl_80471A50);
-            fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), &p->mPos, res, sprite, &rec, lbl_80541E44, lbl_80541E44);
+            void* res = ((FsaResourceManager*)*(void**)((u8*)gGameContext + GAME_UI_ARCHIVE))->getResource('SOB ', lbl_80471A50);
+            Map_DrawSpriteFrame(*(void**)((u8*)gGraphicsMgr + 0x20), &p->mPos, res, sprite, &rec, lbl_80541E44, lbl_80541E44);
         }
     }
     Actor_SyncSpriteToGba((void*)p->field_198, p->mRoom, &p->mPos,
@@ -134,7 +134,6 @@ extern "C" void fn_8032E3BC(Actor* p) {
     u8 flag = 0;
     f32 box[4];
     s32 r29;
-    f32 h;
     f32 x;
     f32 y;
     y = p->field_0C.y;
@@ -146,14 +145,13 @@ extern "C" void fn_8032E3BC(Actor* p) {
     ((JGeometry::TVec3<f32>*)&p->field_0C)->add(*(JGeometry::TVec3<f32>*)&p->field_3C);
     f32 b2, b1, b0;
     f32 b3;
-    f32 raw;
     box[0] = *(f32*)((char*)p + 0x60);
     b0 = box[0] + x;
     box[1] = *(f32*)((char*)p + 0x64);
     b1 = box[1] + y;
     box[2] = *(f32*)((char*)p + 0x68);
     b2 = box[2] + x;
-    raw = *(f32*)((char*)p + 0x6c);
+    const f32 raw = *(f32*)((char*)p + 0x6c);
     b3 = raw + y;
     box[3] = raw;
     box[0] = b0;
@@ -161,11 +159,11 @@ extern "C" void fn_8032E3BC(Actor* p) {
     box[2] = b2;
     box[3] = b3;
     if (*(s32*)((char*)p + 0x230) == 0 || *(s32*)((char*)p + 0x230) == 3 || *(s32*)((char*)p + 0x230) == 4) {
-        r29 = fn_8023AF14(box, *(u32*)((char*)p + 0x4), *(f32*)((char*)p + 0x14), 0);
+        r29 = FindPlayerInBox(box, *(u32*)((char*)p + 0x4), *(f32*)((char*)p + 0x14), 0);
         if (*(s32*)((char*)p + 0x230) != 0) {
             Actor_FindNearestPlayer(p, *(void**)((char*)p + 0x198), &s8, &i18, &f14, &i1c, 0, 0);
             if (*(u16*)((char*)p + 0x94) != 6 || *(f32*)((char*)p + 0x14) == lbl_80541E40) {
-                flag = fn_801F2618(p, 0, 0);
+                flag = Actor_ResolveTerrainCollision(p, 0, 0);
             }
         }
         if (r29 >= 0) {
@@ -178,10 +176,10 @@ extern "C" void fn_8032E3BC(Actor* p) {
     }
     switch (*(s32*)((char*)p + 0x230)) {
     case 0: {
-        h = 4.0f * sincosTable___5JMath[(u16)*(s32*)((char*)p + 0x250) >> 5].sin + 24.0f;
-        ApproachClamped((char*)p + 0x14, h, 0.3f, 1.0f);
+        const s16 phase = *(s32*)((char*)p + 0x250);
+        ApproachClamped(&p->field_0C.z, 24.0f + 4.0f * sincosTable___5JMath[(u16)phase >> 5].sin, 0.3f, 1.0f);
         {
-            char* g = (char*)lbl_8053AAF8;
+            char* g = (char*)gGameContext;
             u32 s = *(u32*)(g + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
             *(u32*)(g + GAME_RNG_SEED) = s;
             u32 b = (*(u32*)(g + GAME_RNG_SEED) >> 9) | 0x3f800000;
@@ -308,7 +306,7 @@ extern "C" void fn_8032E3BC(Actor* p) {
         ++*(s32*)((char*)p + 0x24c);
         *(s32*)((char*)p + 0x24c) &= 3;
         if (*(s32*)((char*)p + 0x24c) == 0) {
-            char* g = (char*)lbl_8053AAF8;
+            char* g = (char*)gGameContext;
             u32 seed = *(u32*)(g + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
             *(u32*)(g + GAME_RNG_SEED) = seed;
             u32 bits = (*(u32*)(g + GAME_RNG_SEED) >> 9) | 0x3f800000;
@@ -374,7 +372,7 @@ extern "C" void Ry02_Init(Ry02* p) {
     p->mCircleRadius = 30.0f;
     p->mState = RY02_FLOATING;
     {
-        char* game = (char*)lbl_8053AAF8;
+        char* game = (char*)gGameContext;
         u32 seed = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
         *(u32*)(game + GAME_RNG_SEED) = seed;
         u32 bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
@@ -385,7 +383,7 @@ extern "C" void Ry02_Init(Ry02* p) {
         p->mPos.z = 24.0f;
         p->field_98 = 2;
         {
-            char* game = (char*)lbl_8053AAF8;
+            char* game = (char*)gGameContext;
             u32 seed = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
             *(u32*)(game + GAME_RNG_SEED) = seed;
             u32 bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
@@ -395,7 +393,7 @@ extern "C" void Ry02_Init(Ry02* p) {
     case RY02_MOVE_BACK_FORTH_X:
         p->mPos.z = 24.0f;
         {
-            char* game = (char*)lbl_8053AAF8;
+            char* game = (char*)gGameContext;
             u32 seed = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
             *(u32*)(game + GAME_RNG_SEED) = seed;
             u32 bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;

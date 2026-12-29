@@ -510,10 +510,8 @@ void OSDetachThread(OSThread* thread)
 	OSRestoreInterrupts(enable);
 }
 
-/**
- * @note Address: 0x800F24F4
- * @note Size: 0x288
- */
+// Decrements a thread's suspend count and returns the previous count; when it
+// reaches zero, recomputes effective priority, re-queues the thread, and reschedules.
 s32 OSResumeThread(OSThread* thread)
 {
 	BOOL enabled;

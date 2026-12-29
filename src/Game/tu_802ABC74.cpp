@@ -43,7 +43,7 @@ struct Mgr {
 extern "C" Mgr* GetAreaManager(void);
 extern "C" void fn_80138B7C(void* game);
 extern u8* gSoundMgr;
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 
 struct ActorV {
     virtual void s00(); virtual void s01(); virtual void s02(); virtual void s03();
@@ -64,7 +64,7 @@ extern "C" void fn_802ABCD8(CountTriggerActor* this_) {
     if (total >= this_->mTargetCount) {
         ((ActorV*)this_)->s10(0xff, 1);
         if (this_->mSavedBgmState != *(u32*)(gSoundMgr + SOUND_CURRENT_BGM) && this_->mNoJingleFlag == 0) {
-            fn_80138B7C(lbl_8053AAF8);
+            fn_80138B7C(gGameContext);
         }
         this_->mActiveFlag = 0;
     }

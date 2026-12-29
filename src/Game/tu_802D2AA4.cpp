@@ -14,7 +14,7 @@ struct YasiVT {
 extern const f32 lbl_80540F18;
 
 
-extern "C" void fn_801F132C(void* a, s32 b, s32 c, s32* d);
+extern "C" void Actor_IsBlockedAtWithCooldown(void* a, s32 b, s32 c, s32* d);
 extern "C" void Actor_DrawSprite(void* actor, const char* file, s32 idx, s32 a, s32 b, f32 sx, f32 sy);
 extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 extern "C" void __dt__5ActorFv(void* this_, int how);
@@ -29,8 +29,8 @@ extern const f32 lbl_80540F30;
 extern const f32 lbl_80540F18;
 extern const f32 lbl_80540F20;
 extern "C" void* lbl_8053AC98;
-extern "C" u8 fn_801F2618(void* a, s32 b, s32 c);
-extern "C" u8 fn_801F2B7C(void* a, s32 b, s32 c, s32 d);
+extern "C" u8 Actor_ResolveTerrainCollision(void* a, s32 b, s32 c);
+extern "C" u8 Actor_HitOverlappingPlayers(void* a, s32 b, s32 c, s32 d);
 extern "C" u8 fn_801F2B20(void* a, s32 b);
 extern "C" f32* GetPlayerPos(s32 a);
 extern "C" s32 GetPlayerRoom(s32 a);
@@ -48,7 +48,7 @@ extern "C" void* fn_802D2AA4(void* this_, short how) {
 }
 
 extern "C" void fn_802D2B04(void* this_, s32 b, s32 c) {
-    fn_801F132C(this_, b, c, (s32*)((char*)this_ + 0x234));
+    Actor_IsBlockedAtWithCooldown(this_, b, c, (s32*)((char*)this_ + 0x234));
 }
 
 extern "C" u16 getMapCellType(YasiVec* pos, u32 room);
@@ -105,7 +105,7 @@ extern "C" void fn_802D2D84(char* p) {
     }
     *(f32*)(p + 0x44) += lbl_80540F20;
     *(YasiVec*)(p + 0xc) += *(YasiVec*)(p + 0x3c);
-    if (*(f32*)(p + 0x14) < lbl_80540F18 || fn_801F2618(p, 0, 0)) {
+    if (*(f32*)(p + 0x14) < lbl_80540F18 || Actor_ResolveTerrainCollision(p, 0, 0)) {
         if (*(f32*)(p + 0x14) < lbl_80540F18) {
             if (getMapTileId((YasiVec*)(p + 0xc), *(s32*)(p + 0x4)) == 0x90) {
                 fn_802A381C(lbl_8053AC98, (YasiVec*)(p + 0xc), *(s32*)(p + 0x4), 0x91);
@@ -114,7 +114,7 @@ extern "C" void fn_802D2D84(char* p) {
             }
         }
         ((YasiVT*)p)->breakUp();
-    } else if (fn_801F2B7C(p, 0, *(s32*)(p + 0xc8), 5) || fn_801F2B20(p, 0)) {
+    } else if (Actor_HitOverlappingPlayers(p, 0, *(s32*)(p + 0xc8), 5) || fn_801F2B20(p, 0)) {
         ((YasiVT*)p)->breakUp();
     }
 }

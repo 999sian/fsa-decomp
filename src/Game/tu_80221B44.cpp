@@ -164,14 +164,14 @@ extern "C" void fn_80221BE4(void* this_) {
 
 extern "C" {
 extern const f32 lbl_8053FE70;
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 void fn_80221210(void* this_);
 void fn_800F802C(void* obj);
 void fn_800F8210(void* obj, u32 id, JGeometry::TVec3<f32>* pos, s32 n);
 void fn_80221408(void* this_);
 void fn_80221334(void* this_);
 void fn_802212AC(void* this_);
-void fn_802216E8(void* this_, s32 t);
+void EnemyBase_CheckTrigger(void* this_, s32 t);
 void fn_8022149C(void* this_, s32 a);
 void fn_802217C8(void* this_);
 void AnmSeqCtrl_SetSeq(void* anim, s32 idx, s32 a, s32 b);
@@ -212,7 +212,7 @@ void fn_80221C4C(void* this_) {
         }
         break;
     case 4:
-        fn_802216E8(this_, 0x3c);
+        EnemyBase_CheckTrigger(this_, 0x3c);
         if (p->mPos.z <= 0.0f) {
             if (p->mItemFlags & 0x2000) {
                 AnmSeqCtrl_SetSeq(&p->mAnimSub, 0x18, 0, 0);
@@ -286,7 +286,7 @@ void fn_80221C4C(void* this_) {
             }
             Actor_PlaySound(this_, 0x400e6, 0);
             AreaManager_ShakeRoom(GetAreaManager(), p->mRoomId, 0, 4.0f, 0.0f);
-            fn_80134DE4(lbl_8053AAF8, 1, 0);
+            fn_80134DE4(gGameContext, 1, 0);
         }
         break;
     case 8:

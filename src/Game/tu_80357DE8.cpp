@@ -9,7 +9,7 @@ extern "C" void __dl__FPv(void* p);
 extern char lbl_804AD278[];
 extern "C" void* GetActorPool(void);
 extern "C" void Actor_GetHitBox(const Actor* a, f32* out);
-extern "C" void fn_801F0D20(Actor* a, u32 p);
+extern "C" void Actor_PlayJingle(Actor* a, u32 p);
 extern f32 lbl_80542854;
 extern f32 lbl_80542858;
 extern f32 lbl_8054285C;
@@ -93,7 +93,7 @@ extern "C" void fn_80357E4C(Actor* self)
             }
         }
         if (logHandle < 0) {
-            fn_801F0D20(self, 3);
+            Actor_PlayJingle(self, 3);
             self->detach();
         }
         break;
@@ -133,7 +133,7 @@ extern "C" void fn_80357E4C(Actor* self)
                 }
             }
             if (found < 0) {
-                fn_801F0D20(self, 3);
+                Actor_PlayJingle(self, 3);
                 self->detach();
                 break;
             }

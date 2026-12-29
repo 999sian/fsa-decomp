@@ -15,17 +15,17 @@ static inline s32 DMZLElapsed(void* manager,const char* table) {
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JGeometry/Box.h"
 #include "JSystem/JMath/JMath.h"
-extern "C" void* lbl_8053AED0;
+extern "C" void* gHud;
 extern "C" void* gSoundMgr;
 extern "C" void fn_8043A450(void*, s32, s32);
 extern "C" void Sound_StartBgm(void*, s32, s32, s32);
 extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119998(void*,s32,s32,s32,s32,s32,s32,s32);
-extern "C" void fn_802D9FF4(void*,s32,s32);
+extern "C" void AreaManager_SetDestination(void*,s32,s32);
 extern "C" void fn_802DA8DC(void*);
 extern "C" Vec* fn_8023E604(s32);
 extern "C" s32 fn_8023CBC0(s32);
-extern "C" void fn_80230498(s32,void*,u16,s32,s32,s32,s32);
+extern "C" void SetPlayerPoseAtPosition(s32,void*,u16,s32,s32,s32,s32);
 extern const s32 lbl_8053C548[2];
 extern const f32 lbl_8053C588;
 extern const f32 lbl_8053C5A4;
@@ -41,14 +41,14 @@ extern const f32 lbl_8053C5C4;
 extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
 extern "C" void fn_801D1F14(void*, f32);
 extern "C" void fn_80110210(u8*);
-extern "C" void fn_80239914(void*, s32, s32);
+extern "C" void Players_RegisterArea(void*, s32, s32);
 extern "C" void fn_8022FF8C(s32, void*, s32, s32, s32, s32);
 extern "C" u8 Talk_IsFinished(s32, s32);
 extern "C" u8 fn_803865B8(s32);
-extern "C" void fn_80388EEC(s32);
+extern "C" void Talk_TryFinish(s32);
 extern "C" u8 fn_801D208C(void*);
 extern "C" void Actor_FindNearestPlayer(void*, s32, u16*, s32*, f32*, s32*, s32, s32);
-extern "C" void fn_8022FEB8(void*, s32, s32, s32, s32);
+extern "C" void Players_OfferInteractionInArea(void*, s32, s32, s32, s32);
 extern "C" u8 fn_802300EC(s32);
 extern "C" u8 Player_IsEnabled(s32);
 extern "C" u8 fn_8038AD24(s32, s32, s32, s32, void*, s32);
@@ -92,7 +92,7 @@ extern "C" void fn_801183BC(void);
 extern "C" void fn_8022FE80(s32, s32, s32, s32, s32);
 extern "C" s32 Talk_GetRequestingPlayer(void*);
 extern "C" u8 fn_8038BD08(s32, s32, s32, void*, s32);
-extern "C" void fn_802D8050(void*, s32, s32, s32);
+extern "C" void setRoomSwitch(void*, s32, s32, s32);
 
 extern "C" void fn_8010DF58(void* this_);
 extern "C" void fn_8010DF78(void* this_);
@@ -105,13 +105,13 @@ extern "C" void fn_8010E7E8(void*, s32);
 extern "C" void fn_8010E2D4(void*, s32);
 extern "C" void fn_8010F668(f32 m[3][4], f32 axis[3], f32 angle);
 extern "C" void* GetDemoState(void);
-extern "C" void* fn_8011871C(void* list, void* it, u32 tag);
+extern "C" void* DemoState_FindActor(void* list, void* it, u32 tag);
 static inline void* DMZLFind(void* first, u32 tag) {
-    return fn_8011871C(GetDemoState(), first, tag);
+    return DemoState_FindActor(GetDemoState(), first, tag);
 }
 static inline void* DMZLFindTag(u32 tag) {
     void* first = *(void**)((u8*)GetDemoState() + 0x10);
-    return fn_8011871C(GetDemoState(), first, tag);
+    return DemoState_FindActor(GetDemoState(), first, tag);
 }
 extern "C" void ReleaseEmitter(void*);
 extern "C" void __dt__13Base_8010E074Fv(void*, s32);
@@ -211,7 +211,7 @@ struct DmzlActor {
     /* 0x198 */ s32 mHandle;                    /* this actor's handle in the actor pool */
     /* 0x19C */ u8 _pad19C[DMZL_OFFSET(0x230) - 0x19C];
     /* 0x230 */ u8 field_230;
-    /* 0x231 */ u8 mCheckPlayers;               /* pass the bounds to fn_80239914 every frame */
+    /* 0x231 */ u8 mCheckPlayers;               /* pass the bounds to Players_RegisterArea every frame */
     /* 0x234 */ s32 mType;                      /* which cutscenes she plays in, 0-3 */
     /* 0x238 */ s32 mState;                     /* DmzlState */
     /* 0x23C */ s32 mTalkingPlayer;             /* -1 = none */
@@ -395,10 +395,10 @@ extern "C" void fn_80110198(u8* this_) {
     }
 }
 
-extern "C" void fn_8030C210(void* p, void* q);
-extern "C" u8* lbl_8053AB10;
+extern "C" void Camera_AddFocusPoint(void* p, void* q);
+extern "C" u8* gGraphicsMgr;
 extern "C" Vec* GetPlayerPosition(s32);
-extern "C" s32 fn_801CD950(f32*, f32, f32);
+extern "C" s32 ApproachByStep(f32*, f32, f32);
 extern const f32 lbl_8053C598;
 extern const f32 lbl_8053C5D8;
 extern const f32 lbl_8053C5DC;
@@ -409,7 +409,7 @@ extern const f32 lbl_8053C5A0;
 
 static inline f32 DMZLShiftY(f32 y, const f32 offset) { y += offset; return y; }
 static inline void DMZLSetBox(const f32 x0, const f32 y0, const f32 x1, const f32 y1, const f32 offset = lbl_8053C550, const f32 speed = lbl_8053C5D0) {
-    u8* obj = *(u8**)(lbl_8053AB10 + 0x24);
+    u8* obj = *(u8**)(gGraphicsMgr + 0x24);
     if (obj[0x840] == 0) {
         obj[0x840] = 1;
         *(f32*)(obj + 0x844) = x0;
@@ -422,7 +422,7 @@ static inline void DMZLSetBox(const f32 x0, const f32 y0, const f32 x1, const f3
     }
 }
 static inline void DMZLSetBoxAlt(const f32 x0, const f32 y0, const f32 x1, const f32 y1, const f32 offset = lbl_8053C550, const f32 speed = lbl_8053C5D0) {
-    u8* obj = *(u8**)(lbl_8053AB10 + 0x24);
+    u8* obj = *(u8**)(gGraphicsMgr + 0x24);
     if (obj[0x7f5] == 0) {
         obj[0x7f4] = 1;
         *(s32*)(obj + 0x7f8) = 5;
@@ -437,37 +437,37 @@ static inline void DMZLSetBoxAlt(const f32 x0, const f32 y0, const f32 x1, const
 extern "C" void fn_80110210(u8* this_) {
     switch (*(s32*)(this_ + DMZL_OFFSET(0x238))) {
     case 38:
-        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), this_ + 0xc);
+        Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), this_ + 0xc);
         break;
     case 39: case 40: case 41: {
-        *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
+        *(u8*)(*(u8**)(gGraphicsMgr + 0x24) + 0x179) = 1;
 
         DMZLSetBoxAlt(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10) + *(f32*)(this_ + DMZL_OFFSET(0x278)) - *(f32*)(this_ + DMZL_OFFSET(0x274)), *(f32*)(this_ + 0xc), *(f32*)(this_ + DMZL_OFFSET(0x274)) + (*(f32*)(this_ + 0x10) + *(f32*)(this_ + DMZL_OFFSET(0x278))));
         break;
     }
     case 42: case 43: case 44: {
-        *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
+        *(u8*)(*(u8**)(gGraphicsMgr + 0x24) + 0x179) = 1;
 
         DMZLSetBoxAlt(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10) + *(f32*)(this_ + DMZL_OFFSET(0x278)) - *(f32*)(this_ + DMZL_OFFSET(0x274)), *(f32*)(this_ + 0xc), *(f32*)(this_ + DMZL_OFFSET(0x274)) + (*(f32*)(this_ + 0x10) + *(f32*)(this_ + DMZL_OFFSET(0x278))));
         break;
     }
     case 45: case 46: case 47: {
-        u8* obj = *(u8**)(lbl_8053AB10 + 0x24);
+        u8* obj = *(u8**)(gGraphicsMgr + 0x24);
         if (obj[0x7f4] == 0) {
             obj[0x7f5] = 1;
         }
         break;
     }
     case 48: case 49: case 50: case 51: case 52: {
-        *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
+        *(u8*)(*(u8**)(gGraphicsMgr + 0x24) + 0x179) = 1;
 
         DMZLSetBox(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10) - *(f32*)(this_ + DMZL_OFFSET(0x274)), *(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10) + *(f32*)(this_ + DMZL_OFFSET(0x274)));
         break;
     }
     case 53: case 54: case 55: case 56: case 57: case 58: {
-        *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x17c) = 1;
+        *(u8*)(*(u8**)(gGraphicsMgr + 0x24) + 0x17c) = 1;
 
-        *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
+        *(u8*)(*(u8**)(gGraphicsMgr + 0x24) + 0x179) = 1;
 
         JGeometry::TVec3<f32> tmp;
         JGeometry::setTVec3f((f32*)(this_ + 0x24), &tmp.x);
@@ -476,7 +476,7 @@ extern "C" void fn_80110210(u8* this_) {
         break;
     }
     case 59: case 60:
-        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), this_ + 0xc);
+        Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), this_ + 0xc);
         break;
     }
 }
@@ -486,7 +486,7 @@ extern "C" void fn_80110454(u8* cutsceneActor) {
     Actor* actor = (Actor*)cutsceneActor;
     switch (*(s32*)(cutsceneActor + DMZL_OFFSET(0x238))) {
     case 3: case 4: case 5: {
-        *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
+        *(u8*)(*(u8**)(gGraphicsMgr + 0x24) + 0x179) = 1;
 
         JGeometry::TVec3<f32> focusPosition = *GetPlayerPosition(0);
         focusPosition.y = DMZLShiftY(focusPosition.y, lbl_8053C5D8);
@@ -494,7 +494,7 @@ extern "C" void fn_80110454(u8* cutsceneActor) {
         break;
     }
     case 6: case 7: {
-        *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
+        *(u8*)(*(u8**)(gGraphicsMgr + 0x24) + 0x179) = 1;
 
         JGeometry::TVec3<f32> focusPosition = *GetPlayerPosition(0);
         focusPosition.y = DMZLShiftY(focusPosition.y, *(f32*)(cutsceneActor + DMZL_OFFSET(0x278)));
@@ -502,24 +502,24 @@ extern "C" void fn_80110454(u8* cutsceneActor) {
         break;
     }
     case 8: case 9: case 10: {
-        *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
+        *(u8*)(*(u8**)(gGraphicsMgr + 0x24) + 0x179) = 1;
 
         JGeometry::TVec3<f32> focusPosition = *GetPlayerPosition(0);
-        fn_801CD950((f32*)(cutsceneActor + DMZL_OFFSET(0x278)), lbl_8053C5D8, lbl_8053C550);
+        ApproachByStep((f32*)(cutsceneActor + DMZL_OFFSET(0x278)), lbl_8053C5D8, lbl_8053C550);
         focusPosition.y = DMZLShiftY(focusPosition.y, *(f32*)(cutsceneActor + DMZL_OFFSET(0x278)));
         DMZLSetBoxAlt(focusPosition.x, focusPosition.y - 96.0f, focusPosition.x, 96.0f + focusPosition.y);
         break;
     }
     case 11: case 12: case 13:
-        *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
+        *(u8*)(*(u8**)(gGraphicsMgr + 0x24) + 0x179) = 1;
 
-        *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x17d) = 1;
+        *(u8*)(*(u8**)(gGraphicsMgr + 0x24) + 0x17d) = 1;
 
         break;
     case 14: case 15: {
-        *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x17c) = 1;
+        *(u8*)(*(u8**)(gGraphicsMgr + 0x24) + 0x17c) = 1;
 
-        *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
+        *(u8*)(*(u8**)(gGraphicsMgr + 0x24) + 0x179) = 1;
 
         JGeometry::TVec3<f32> focusPosition = actor->field_24;
         focusPosition.y += lbl_8053C5A0;
@@ -527,19 +527,19 @@ extern "C" void fn_80110454(u8* cutsceneActor) {
         break;
     }
     case 16: case 17: case 18: {
-        *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
+        *(u8*)(*(u8**)(gGraphicsMgr + 0x24) + 0x179) = 1;
 
         DMZLSetBox(actor->field_24.x, actor->field_24.y - 80.0f, actor->field_24.x, 80.0f + actor->field_24.y);
         break;
     }
     case 19: {
-        *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
+        *(u8*)(*(u8**)(gGraphicsMgr + 0x24) + 0x179) = 1;
 
         DMZLSetBox(*(f32*)(cutsceneActor + DMZL_OFFSET(0x2d0)), *(f32*)(cutsceneActor + DMZL_OFFSET(0x2d4)) - 80.0f, *(f32*)(cutsceneActor + DMZL_OFFSET(0x2d0)), 80.0f + *(f32*)(cutsceneActor + DMZL_OFFSET(0x2d4)));
         break;
     }
     case 20: {
-        *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
+        *(u8*)(*(u8**)(gGraphicsMgr + 0x24) + 0x179) = 1;
 
         JGeometry::TVec3<f32> focusPosition = actor->mPos;
         focusPosition.y += lbl_8053C5E4;
@@ -547,7 +547,7 @@ extern "C" void fn_80110454(u8* cutsceneActor) {
         break;
     }
     case 21: case 22: case 23: {
-        *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
+        *(u8*)(*(u8**)(gGraphicsMgr + 0x24) + 0x179) = 1;
 
         JGeometry::TVec3<f32> focusPosition = actor->mPos;
         focusPosition.y += lbl_8053C5E4;
@@ -555,13 +555,13 @@ extern "C" void fn_80110454(u8* cutsceneActor) {
         break;
     }
     case 24: case 25: case 26: case 27: case 28: {
-        u8* camera = *(u8**)(lbl_8053AB10 + 0x24);
+        u8* camera = *(u8**)(gGraphicsMgr + 0x24);
         if (camera[0x179] == 0) {
             camera[0x17a] = 1;
             camera[0x179] = 0;
         }
-        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), &actor->mPos);
-        camera = *(u8**)(lbl_8053AB10 + 0x24);
+        Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), &actor->mPos);
+        camera = *(u8**)(gGraphicsMgr + 0x24);
         if (camera[0x840] == 0) {
             camera[0x840] = 1;
             f32 x = actor->mPos.x;
@@ -596,7 +596,7 @@ extern "C" void fn_8011093C(void* this_) {
     DmzlActor* self = (DmzlActor*)this_;
     bounds.set(self->mBounds);
     bounds.addPos(*(JGeometry::TVec2<f32>*)&self->mPos);
-    if (self->mCheckPlayers) fn_80239914(&bounds, self->mRoomId, self->mHandle);
+    if (self->mCheckPlayers) Players_RegisterArea(&bounds, self->mRoomId, self->mHandle);
     fn_80110210((u8*)self);
     switch ((u32)self->mState) {
     case DMZL_STATE_TALKING:
@@ -614,14 +614,14 @@ extern "C" void fn_8011093C(void* this_) {
     case 13:
         fn_8022FE80(0, self->mRoomId, self->mHandle, 1, 0);
         if (fn_803865B8(0)) {
-            fn_80388EEC(0);
+            Talk_TryFinish(0);
             GetDemoState();
             fn_801183BC();
         }
         break;
     case 14:
-        fn_801CD950(&self->mPos.z, lbl_8053C554, lbl_8053C5E8);
-        fn_801CD950(&self->mViewHalfHeight, lbl_8053C5EC, lbl_8053C564);
+        ApproachByStep(&self->mPos.z, lbl_8053C554, lbl_8053C5E8);
+        ApproachByStep(&self->mViewHalfHeight, lbl_8053C5EC, lbl_8053C564);
         if (fn_801D208C(&self->mAnim)) {
             AnmSeqCtrl_SetSeq(&self->mAnim, 19, 2, 0);
             fn_801D1F14(&self->mAnim, lbl_8053C55C);
@@ -630,7 +630,7 @@ extern "C" void fn_8011093C(void* this_) {
     case 19:
         fn_8022FE80(0, self->mRoomId, self->mHandle, 1, 0);
         if (fn_803865B8(0)) {
-            fn_80388EEC(0);
+            Talk_TryFinish(0);
             GetDemoState();
             fn_801183BC();
         }
@@ -638,13 +638,13 @@ extern "C" void fn_8011093C(void* this_) {
     case 25:
         fn_8022FE80(0, self->mRoomId, self->mHandle, 1, 0);
         if (fn_803865B8(0)) {
-            fn_80388EEC(0);
+            Talk_TryFinish(0);
             GetDemoState();
             fn_801183BC();
         }
         break;
     case 26:
-        if (fn_801CD950(&self->mPos.z, self->mHomePos.z, lbl_8053C5F0) == 0 && self->mAnim.mCurSeq == 19) {
+        if (ApproachByStep(&self->mPos.z, self->mHomePos.z, lbl_8053C5F0) == 0 && self->mAnim.mCurSeq == 19) {
             AnmSeqCtrl_SetSeq(&self->mAnim, 23, 0, 0);
             fn_801D1F14(&self->mAnim, lbl_8053C55C);
         }
@@ -656,17 +656,17 @@ extern "C" void fn_8011093C(void* this_) {
     case 28:
         fn_8022FE80(0, self->mRoomId, self->mHandle, 1, 0);
         if (fn_803865B8(0)) {
-            fn_80388EEC(0);
+            Talk_TryFinish(0);
             GetDemoState();
             fn_801183BC();
         }
         break;
     case 29:
-        fn_801CD950(&self->mViewOffsetY, lbl_8053C5F4, lbl_8053C5F8);
-        fn_801CD950(&self->mViewHalfHeight, lbl_8053C594, lbl_8053C560);
+        ApproachByStep(&self->mViewOffsetY, lbl_8053C5F4, lbl_8053C5F8);
+        ApproachByStep(&self->mViewHalfHeight, lbl_8053C594, lbl_8053C560);
         break;
     case DMZL_STATE_STEP_ASIDE:
-        fn_801CD950(&self->mPos.x, lbl_8053C59C + self->mHomePos.x, lbl_8053C58C);
+        ApproachByStep(&self->mPos.x, lbl_8053C59C + self->mHomePos.x, lbl_8053C58C);
         break;
     case DMZL_STATE_WAIT_TALK:
         Actor_FindNearestPlayer(self, self->mHandle, &angle, &direction, &distance, &nearestPlayer, 0, 2);
@@ -681,7 +681,7 @@ extern "C" void fn_8011093C(void* this_) {
         }
         talkBounds.set(self->mBounds);
         talkBounds.addPos(*(JGeometry::TVec2<f32>*)&self->mPos);
-        fn_8022FEB8(&talkBounds, self->mRoomId, self->mHandle, 1, 0);
+        Players_OfferInteractionInArea(&talkBounds, self->mRoomId, self->mHandle, 1, 0);
         talker = Talk_GetRequestingPlayer((void*)self->mHandle);
         if (talker < 0 || talker >= 4) { talker = -1; goto checked; }
         if (!fn_802300EC(talker)) { talker = -1; goto checked; }
@@ -735,7 +735,7 @@ f32 sine,speed;
 s32 result,kind;
 register u8* p=this_;
 box.set(*(const JGeometry::TBox2<f32>*)(p+0x60));box.addPos(*(JGeometry::TVec2<f32>*)(p+0xc));
-if(*(s32*)(p+DMZL_OFFSET(0x238))==1 || *(s32*)(p+DMZL_OFFSET(0x238))==2)fn_80239914(&box,*(s32*)(p+4),*(s32*)(p+0x198));
+if(*(s32*)(p+DMZL_OFFSET(0x238))==1 || *(s32*)(p+DMZL_OFFSET(0x238))==2)Players_RegisterArea(&box,*(s32*)(p+4),*(s32*)(p+0x198));
 fn_80110454(p);
 switch(*(u32*)(p+DMZL_OFFSET(0x238))){
 case 1:
@@ -750,7 +750,7 @@ if(value>=0 && !(dist>lbl_8053C5E0) && value>=0){*(s32*)(p+0x98)=value;s32 n=val
 }else{kind=1;}
 s32 effect=lbl_8053C548[*(s32*)(p+DMZL_OFFSET(0x234))];
 box2.set(*(JGeometry::TBox2<f32>*)(p+0x60));box2.addPos(*(JGeometry::TVec2<f32>*)(p+0xc));
-fn_8022FEB8(&box2,*(s32*)(p+4),*(s32*)(p+0x198),1,kind);
+Players_OfferInteractionInArea(&box2,*(s32*)(p+4),*(s32*)(p+0x198),1,kind);
 result=Talk_GetRequestingPlayer(*(void**)(p+0x198));
 if(result<0 || result>=4){result=-1;goto checked;}
 if(!fn_802300EC(result)){result=-1;goto checked;}
@@ -773,39 +773,39 @@ case 1:break;
 default:switch (*(s32*)(p+DMZL_OFFSET(0x234))) {case 0: case 1: fn_8010E7E8(p,1);break;case 2:fn_8010E2D4(p,1);break;case 3:break;} *(s32*)(p+DMZL_OFFSET(0x238))=1;break;
 }}break;
 case 4:*(f32*)(p+DMZL_OFFSET(0x324))=lbl_8053C550;
-if(fn_801CD950((f32*)(p+0x10),GetPlayerPosition(0)->y-lbl_8053C554,lbl_8053C558)==0){AnmSeqCtrl_SetSeq(p+DMZL_OFFSET(0x2f4),2,2,0);fn_801D1F14(p+DMZL_OFFSET(0x2f4),lbl_8053C55C);*(f32*)(p+DMZL_OFFSET(0x324))=lbl_8053C550;}break;
-case 5:fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(fn_803865B8(0)){fn_80388EEC(0);GetDemoState();fn_801183BC();}break;
-case 7:fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(fn_803865B8(0)){fn_80388EEC(0);GetDemoState();fn_801183BC();}break;
-case 9:fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(fn_803865B8(0)){fn_80388EEC(0);GetDemoState();fn_801183BC();}break;
-case 11:fn_801CD950((f32*)(p+0x10),GetPlayerPosition(0)->y-lbl_8053C5B0,lbl_8053C558);j=0;v=&a;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y <= *(f32*)(p+DMZL_OFFSET(0x2e0))){v->y=*(f32*)(p+DMZL_OFFSET(0x2e0));((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+DMZL_OFFSET(0x33c)),255,-128,-128,1);}}break;
-case 12:fn_801CD950((f32*)(p+0x10),GetPlayerPosition(0)->y-lbl_8053C5B0,lbl_8053C558);j=0;v=&b;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y <= *(f32*)(p+DMZL_OFFSET(0x2e0))){v->y=*(f32*)(p+DMZL_OFFSET(0x2e0));((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+DMZL_OFFSET(0x33c)),255,-128,-128,1);}}break;
-case 14:if(*(s32*)((u8*)GetDemoState()+8)>=30){j=0;v=&c;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y <= *(f32*)(p+DMZL_OFFSET(0x2e0))){v->y=*(f32*)(p+DMZL_OFFSET(0x2e0));((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+DMZL_OFFSET(0x33c)),255,-128,-128,1);}}*(JGeometry::TVec3<f32>*)(p+0xc)+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));}break;
-case 15:j=0;v=&d;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y <= *(f32*)(p+DMZL_OFFSET(0x2e0))){v->y=*(f32*)(p+DMZL_OFFSET(0x2e0));((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+DMZL_OFFSET(0x33c)),255,-128,-128,1);}}*(JGeometry::TVec3<f32>*)(p+0xc)+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));break;
-case 16:j=0;v=&e;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y <= *(f32*)(p+DMZL_OFFSET(0x2e0))){v->y=*(f32*)(p+DMZL_OFFSET(0x2e0));((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+DMZL_OFFSET(0x33c)),255,-128,-128,1);}}*(JGeometry::TVec3<f32>*)(p+0xc)+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));if(*(f32*)(p+0x10)<=*(f32*)(p+0x28)){*(f32*)(p+0x10)=*(f32*)(p+0x28);AnmSeqCtrl_SetSeq(p+DMZL_OFFSET(0x2f4),2,2,0);fn_801D1F14(p+DMZL_OFFSET(0x2f4),lbl_8053C55C);}break;
-case 17:fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(fn_803865B8(0)){fn_80388EEC(0);GetDemoState();fn_801183BC();}break;
-case 18:j=0;v=&f;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y >= *(f32*)(p+DMZL_OFFSET(0x2e0))){v->y=*(f32*)(p+DMZL_OFFSET(0x2e0));((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+DMZL_OFFSET(0x33c)),255,-128,-128,1);}}break;
+if(ApproachByStep((f32*)(p+0x10),GetPlayerPosition(0)->y-lbl_8053C554,lbl_8053C558)==0){AnmSeqCtrl_SetSeq(p+DMZL_OFFSET(0x2f4),2,2,0);fn_801D1F14(p+DMZL_OFFSET(0x2f4),lbl_8053C55C);*(f32*)(p+DMZL_OFFSET(0x324))=lbl_8053C550;}break;
+case 5:fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(fn_803865B8(0)){Talk_TryFinish(0);GetDemoState();fn_801183BC();}break;
+case 7:fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(fn_803865B8(0)){Talk_TryFinish(0);GetDemoState();fn_801183BC();}break;
+case 9:fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(fn_803865B8(0)){Talk_TryFinish(0);GetDemoState();fn_801183BC();}break;
+case 11:ApproachByStep((f32*)(p+0x10),GetPlayerPosition(0)->y-lbl_8053C5B0,lbl_8053C558);j=0;v=&a;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y <= *(f32*)(p+DMZL_OFFSET(0x2e0))){v->y=*(f32*)(p+DMZL_OFFSET(0x2e0));((void(*)(s32,void*,s32,s32,s32,s32,s32))SetPlayerPoseAtPosition)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));((void(*)(s32,void*,s32,s32,s32,s32,s32))SetPlayerPoseAtPosition)(j,v,*(s32*)(p+DMZL_OFFSET(0x33c)),255,-128,-128,1);}}break;
+case 12:ApproachByStep((f32*)(p+0x10),GetPlayerPosition(0)->y-lbl_8053C5B0,lbl_8053C558);j=0;v=&b;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y <= *(f32*)(p+DMZL_OFFSET(0x2e0))){v->y=*(f32*)(p+DMZL_OFFSET(0x2e0));((void(*)(s32,void*,s32,s32,s32,s32,s32))SetPlayerPoseAtPosition)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));((void(*)(s32,void*,s32,s32,s32,s32,s32))SetPlayerPoseAtPosition)(j,v,*(s32*)(p+DMZL_OFFSET(0x33c)),255,-128,-128,1);}}break;
+case 14:if(*(s32*)((u8*)GetDemoState()+8)>=30){j=0;v=&c;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y <= *(f32*)(p+DMZL_OFFSET(0x2e0))){v->y=*(f32*)(p+DMZL_OFFSET(0x2e0));((void(*)(s32,void*,s32,s32,s32,s32,s32))SetPlayerPoseAtPosition)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));((void(*)(s32,void*,s32,s32,s32,s32,s32))SetPlayerPoseAtPosition)(j,v,*(s32*)(p+DMZL_OFFSET(0x33c)),255,-128,-128,1);}}*(JGeometry::TVec3<f32>*)(p+0xc)+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));}break;
+case 15:j=0;v=&d;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y <= *(f32*)(p+DMZL_OFFSET(0x2e0))){v->y=*(f32*)(p+DMZL_OFFSET(0x2e0));((void(*)(s32,void*,s32,s32,s32,s32,s32))SetPlayerPoseAtPosition)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));((void(*)(s32,void*,s32,s32,s32,s32,s32))SetPlayerPoseAtPosition)(j,v,*(s32*)(p+DMZL_OFFSET(0x33c)),255,-128,-128,1);}}*(JGeometry::TVec3<f32>*)(p+0xc)+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));break;
+case 16:j=0;v=&e;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y <= *(f32*)(p+DMZL_OFFSET(0x2e0))){v->y=*(f32*)(p+DMZL_OFFSET(0x2e0));((void(*)(s32,void*,s32,s32,s32,s32,s32))SetPlayerPoseAtPosition)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));((void(*)(s32,void*,s32,s32,s32,s32,s32))SetPlayerPoseAtPosition)(j,v,*(s32*)(p+DMZL_OFFSET(0x33c)),255,-128,-128,1);}}*(JGeometry::TVec3<f32>*)(p+0xc)+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));if(*(f32*)(p+0x10)<=*(f32*)(p+0x28)){*(f32*)(p+0x10)=*(f32*)(p+0x28);AnmSeqCtrl_SetSeq(p+DMZL_OFFSET(0x2f4),2,2,0);fn_801D1F14(p+DMZL_OFFSET(0x2f4),lbl_8053C55C);}break;
+case 17:fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(fn_803865B8(0)){Talk_TryFinish(0);GetDemoState();fn_801183BC();}break;
+case 18:j=0;v=&f;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y >= *(f32*)(p+DMZL_OFFSET(0x2e0))){v->y=*(f32*)(p+DMZL_OFFSET(0x2e0));((void(*)(s32,void*,s32,s32,s32,s32,s32))SetPlayerPoseAtPosition)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));((void(*)(s32,void*,s32,s32,s32,s32,s32))SetPlayerPoseAtPosition)(j,v,*(s32*)(p+DMZL_OFFSET(0x33c)),255,-128,-128,1);}}break;
 case 21:if(fn_801D208C(p+DMZL_OFFSET(0x2f4))){AnmSeqCtrl_SetSeq(p+DMZL_OFFSET(0x2f4),19,2,0);fn_801D1F14(p+DMZL_OFFSET(0x2f4),lbl_8053C55C);}break;
-case 26:fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(fn_803865B8(0)){fn_80388EEC(0);GetDemoState();fn_801183BC();Sound_StartBgm(gSoundMgr,0x100001f,1,0);}break;
-case 31:fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(fn_803865B8(0)){fn_80388EEC(0);GetDemoState();fn_801183BC();}break;
+case 26:fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(fn_803865B8(0)){Talk_TryFinish(0);GetDemoState();fn_801183BC();Sound_StartBgm(gSoundMgr,0x100001f,1,0);}break;
+case 31:fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(fn_803865B8(0)){Talk_TryFinish(0);GetDemoState();fn_801183BC();}break;
 case 32:switch(*(s32*)(p+DMZL_OFFSET(0x260))){case 0:case 90:case 110:case 130:
 switch(*(s32*)(p+DMZL_OFFSET(0x2fc))){case 9:case 11:case 13:AnmSeqCtrl_SetSeq(p+DMZL_OFFSET(0x2f4),10,0,0);break;default:AnmSeqCtrl_SetSeq(p+DMZL_OFFSET(0x2f4),11,0,0);break;}
 fn_801D1F14(p+DMZL_OFFSET(0x2f4),lbl_8053C55C);break;}
 ++*(s32*)(p+DMZL_OFFSET(0x260));break;
 case 33:s32 elapsed=DMZLElapsed(GetDemoState(),lbl_80464550);f32 t=elapsed;dz=lbl_8053C560-lbl_8053C564*t;zero=lbl_8053C55C;
-for(s32 j=0;j<4;j++){g=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);g.z+=dz;if(g.z<=zero)g.z=zero;else g.y+=lbl_8053C560;((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,&g,0x3f,255,-128,-128,1);}break;
+for(s32 j=0;j<4;j++){g=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);g.z+=dz;if(g.z<=zero)g.z=zero;else g.y+=lbl_8053C560;((void(*)(s32,void*,s32,s32,s32,s32,s32))SetPlayerPoseAtPosition)(j,&g,0x3f,255,-128,-128,1);}break;
 case 35:
 *(f32*)(p+DMZL_OFFSET(0x268))+=lbl_8053C578;
-fn_801CD950((f32*)(p+DMZL_OFFSET(0x26c)),lbl_8053C560,lbl_8053C57C);
+ApproachByStep((f32*)(p+DMZL_OFFSET(0x26c)),lbl_8053C560,lbl_8053C57C);
 s16 ang=DMZLAngle(*(f32*)(p+DMZL_OFFSET(0x27c))-*(f32*)(p+0xc),*(f32*)(p+DMZL_OFFSET(0x280))-*(f32*)(p+0x10));
 sine=JMASSin(ang);speed=*(f32*)(p+DMZL_OFFSET(0x26c));*(f32*)(p+0x3c)=speed*sine;
 *(f32*)(p+0x40)=*(f32*)(p+DMZL_OFFSET(0x26c))*JMASCos(ang);
-s32 x=fn_801CD950((f32*)(p+0xc),*(f32*)(p+DMZL_OFFSET(0x27c)),*(f32*)(p+0x3c));
-s32 y=fn_801CD950((f32*)(p+0x10),*(f32*)(p+DMZL_OFFSET(0x280)),*(f32*)(p+0x40));
-fn_801CD950((f32*)(p+DMZL_OFFSET(0x270)),lbl_8053C57C,lbl_8053C584);
+s32 x=ApproachByStep((f32*)(p+0xc),*(f32*)(p+DMZL_OFFSET(0x27c)),*(f32*)(p+0x3c));
+s32 y=ApproachByStep((f32*)(p+0x10),*(f32*)(p+DMZL_OFFSET(0x280)),*(f32*)(p+0x40));
+ApproachByStep((f32*)(p+DMZL_OFFSET(0x270)),lbl_8053C57C,lbl_8053C584);
 bool done;
 if(x==0 && y==0)done=true;else done=false;
 if(done){switch (*(s32*)(p+DMZL_OFFSET(0x234))) {case 0: case 1: fn_8010E7E8(p,36);break;case 2:fn_8010E2D4(p,36);break;case 3:break;} *(s32*)(p+DMZL_OFFSET(0x238))=36;}break;
-case 36:fn_801CD950((f32*)(p+DMZL_OFFSET(0x270)),lbl_8053C55C,lbl_8053C574);break;
+case 36:ApproachByStep((f32*)(p+DMZL_OFFSET(0x270)),lbl_8053C55C,lbl_8053C574);break;
 case 62:p[0x11d]=0;break;
 }}
 
@@ -839,14 +839,14 @@ extern "C" void fn_80111D44(u8* this_) {
     u8* list;
     s32 idx;
     list = (u8*)GetDemoState();
-    it = (u8**)fn_8011871C(list, *(void**)(list + 0x10), 0x444d474c);
+    it = (u8**)DemoState_FindActor(list, *(void**)(list + 0x10), 0x444d474c);
     if (it != *(u8***)((u8*)GetDemoState() + 0x14)) {
         *(JGeometry::TVec3<f32>*)(this_ + DMZL_OFFSET(0x27c)) = *(JGeometry::TVec3<f32>*)(*it + 0xc);
     }
     cursor = *(u8***)((u8*)GetDemoState() + 0x10);
     tag = 0x444d0000;
     do {
-        cursor = (u8**)fn_8011871C(GetDemoState(), cursor, tag + 0x4d44);
+        cursor = (u8**)DemoState_FindActor(GetDemoState(), cursor, tag + 0x4d44);
         if (cursor == *(u8***)((u8*)GetDemoState() + 0x14)) {
             break;
         }
@@ -862,7 +862,7 @@ extern "C" void fn_80111D44(u8* this_) {
 #pragma opt_propagation reset
 #pragma optimization_level reset
 extern "C" void fn_8010DF98(void*);
-extern "C" void fn_801D2608(void*, void*, s32);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void*, void*, s32);
 extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
 extern "C" void fn_801D1F14(void*, f32);
 extern "C" void* GetAreaManager(void);
@@ -877,10 +877,10 @@ extern "C" void fn_80111E38(u8* this_) {
     *(u32*)(this_ + DMZL_OFFSET(0x248)) = (*(u32*)(this_ + 0x90) >> 12) & 0xf;
     *(u32*)(this_ + DMZL_OFFSET(0x254)) = (*(u32*)(this_ + 0x90) >> 17) & 0x1f;
     *(u32*)(this_ + DMZL_OFFSET(0x250)) = (*(u32*)(this_ + 0x90) >> 22) & 0x1f;
-    fn_801D2608(this_ + DMZL_OFFSET(0x2f4), lbl_8049D1A0, 0x1a);
+    AnmSeqCtrl_SetSequenceTable(this_ + DMZL_OFFSET(0x2f4), lbl_8049D1A0, 0x1a);
     AnmSeqCtrl_SetSeq(this_ + DMZL_OFFSET(0x2f4), 8, 2, 0);
     fn_801D1F14(this_ + DMZL_OFFSET(0x2f4), lbl_8053C55C);
-    fn_801D2608(this_ + DMZL_OFFSET(0x32c), (void*)&lbl_80539EF8, 2);
+    AnmSeqCtrl_SetSequenceTable(this_ + DMZL_OFFSET(0x32c), (void*)&lbl_80539EF8, 2);
     AnmSeqCtrl_SetSeq(this_ + DMZL_OFFSET(0x32c), 0, 2, 0);
     fn_801D1F14(this_ + DMZL_OFFSET(0x32c), lbl_8053C55C);
     if (*(s32*)(this_ + DMZL_OFFSET(0x234)) == 2) {
@@ -1075,7 +1075,7 @@ extern "C" void fn_8010E2D4(void* this_, s32 state) {
     case 22: {
         u8* cutscene;
         self->mViewHalfHeight = 96.0f;
-        fn_802D8050(GetAreaManager(), self->mSceneFlag, 1, 0xff);
+        setRoomSwitch(GetAreaManager(), self->mSceneFlag, 1, 0xff);
         cutscene = (u8*)GetDemoState();
         cutscene[2] = 1;
         GetDemoState();
@@ -1176,7 +1176,7 @@ extern "C" void fn_8010E2D4(void* this_, s32 state) {
     case DMZL_STATE_ASIDE:
     case DMZL_STATE_IDLE:
         self->mCheckPlayers = 1;
-        fn_802D8050(GetAreaManager(), self->mAsideFlag, 1, 0xff);
+        setRoomSwitch(GetAreaManager(), self->mAsideFlag, 1, 0xff);
         self->mPos.x = 64.0f + self->mHomePos.x;
         break;
     }
@@ -1254,7 +1254,7 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
     case 3: {
         u8* mgr = (u8*)GetDemoState();
         mgr[2] = 1;
-        fn_8043A450(lbl_8053AED0, 0, 3);
+        fn_8043A450(gHud, 0, 3);
         break;
     }
     case 4:
@@ -1319,7 +1319,7 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         fn_80119998(getInstance__10ScreenFadeFv(), 90, 0, 2, 0, 0, 60, 0);
         break;
     case 13:
-        fn_802D9FF4(GetAreaManager(), *(s32*)(p + DMZL_OFFSET(0x244)), *(s32*)(p + DMZL_OFFSET(0x248)));
+        AreaManager_SetDestination(GetAreaManager(), *(s32*)(p + DMZL_OFFSET(0x244)), *(s32*)(p + DMZL_OFFSET(0x248)));
         fn_802DA8DC(GetAreaManager());
         break;
     case 14: {
@@ -1331,7 +1331,7 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         dest3.y += lbl_8053C588;
         for (s32 i = 0; i < 4; i++) {
             u16 a = fn_8023CBC0(i);
-            fn_80230498(i, &from4, a, 255, -128, -128, 1);
+            SetPlayerPoseAtPosition(i, &from4, a, 255, -128, -128, 1);
         }
         pos5 = from4;
         pos5.y -= lbl_8053C588;
@@ -1358,7 +1358,7 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         from8.y -= lbl_8053C588;
         for (s32 i = 0; i < 4; i++) {
             u16 a = fn_8023CBC0(i);
-            fn_80230498(i, &from8, a, 255, -128, -128, 1);
+            SetPlayerPoseAtPosition(i, &from8, a, 255, -128, -128, 1);
         }
         *(JGeometry::TVec3<f32>*)(p + DMZL_OFFSET(0x2dc)) = dest7;
         DMZLSetVelocity((JGeometry::TVec3<f32>*)(p + DMZL_OFFSET(0x2e8)), dest7, from8, lbl_8053C5BC);

@@ -36,13 +36,13 @@ extern "C" void* fn_8010BF7C(void* this_, s16 freeFlag) {
 extern "C" void __ct__5ActorFv(void* this_);
 extern "C" void v01__5ActorFv(void* this_);
 extern "C" void fn_801D267C(void* anim);
-extern "C" void fn_801D2608(void* obj, void* tbl, s32 n);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void* obj, void* tbl, s32 n);
 extern "C" void AnmSeqCtrl_SetSeq(void* obj, s32 a, s32 b, s32 c);
 extern "C" void fn_801D1F14(void* obj, f32 f);
 extern "C" BOOL fn_8010B40C(char* this_, s32 state);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
 extern "C" s32 GetPlayerRoom(s32 player);
-extern "C" void fn_801CD150(JGeometry::TVec3<f32>* in, JGeometry::TVec3<f32>* out);
+extern "C" void Area_TvToGbaPos(JGeometry::TVec3<f32>* in, JGeometry::TVec3<f32>* out);
 extern "C" u16 getMapTileId(JGeometry::TVec3<f32>* pos, s32 room);
 extern const f32 lbl_8053C45C;
 extern const f32 lbl_8053C460;
@@ -51,6 +51,30 @@ extern const f32 lbl_8053C478;
 extern const f32 lbl_8053C47C;
 extern const f32 lbl_8053C488;
 extern u8 lbl_80539EE0[8];
+
+enum IcicleState {
+    ICICLE_STATE_HANGING = 0,
+    ICICLE_STATE_FALLING = 1,
+    ICICLE_STATE_DESTROYED = 2, // hit before it landed
+    ICICLE_STATE_SHATTERING = 3,
+    ICICLE_STATE_GONE = 4, // hidden, waiting to regrow
+    ICICLE_STATE_REGROWING = 5
+};
+
+struct IcicleActor {
+    /* 0x000 */ u8 pad000[0x54];
+    /* 0x054 */ JGeometry::TVec3<f32> mScale;
+    /* 0x060 */ u8 pad060[0x11d - 0x60];
+    /* 0x11D */ u8 mVisible;
+    /* 0x11E */ u8 pad11E[0x230 - 0x11e];
+    /* 0x230 */ s32 mState;
+    /* 0x234 */ s32 mStateTimer;
+    /* 0x238 */ s32 mRegrowTimer;
+    /* 0x23C */ f32 mFallTime;
+    /* 0x240 */ f32 mGrowth; // 0 = nothing, 1 = full size
+    /* 0x244 */ u8 mAnmSeqCtrl[0x10];
+    /* 0x254 */ s32 mAnimFrame; // the sequence's current sprite frame
+};
 
 struct IcclVT {
     virtual void v00();
@@ -95,7 +119,7 @@ extern "C" void fn_8010BEB8(char* p) {
     *(f32*)(p + 0x84) = lbl_8053C488;
     *(f32*)(p + 0x88) = lbl_8053C47C;
     *(f32*)(p + 0x8c) = lbl_8053C47C;
-    fn_801D2608(p + 0x244, lbl_80539EE0, 2);
+    AnmSeqCtrl_SetSequenceTable(p + 0x244, lbl_80539EE0, 2);
     AnmSeqCtrl_SetSeq(p + 0x244, 0, 2, 0);
     fn_801D1F14(p + 0x244, lbl_8053C470);
     if (((IcclVT*)p)->v13() > 0) {
@@ -111,7 +135,7 @@ extern "C" bool fn_8010B284(char* p) {
     for (s32 i = 0; i < 4; i++) {
         pl = *GetPlayerPosition(i);
         if (*(s32*)(p + 4) == 8 && GetPlayerRoom(i) == 0) {
-            fn_801CD150(&pl, &pl);
+            Area_TvToGbaPos(&pl, &pl);
         }
         if (!(*(f32*)(p + 0x10) > pl.y) && !(*(f32*)(p + 0xc) - 40.0f > pl.x) &&
             !(pl.x > 40.0f + *(f32*)(p + 0xc))) {
@@ -238,35 +262,38 @@ extern "C" void v06__5ActorFv(void* this_);
 extern "C" void Actor_DrawSobSprite(void* this_, const char* name, s32 id, IcclDrawParam* prm, s32 a, s32 b, s32 c, f32 s0, f32 s1);
 extern const char lbl_804642F0[];
 
-extern "C" void fn_8010B648(char* p) {
-    v06__5ActorFv(p);
-    IcclDrawParam prm;
-    f32 mtx[3][4];
-    prm.reset();
-    if (*(s32*)(p + 0x230) == 5 && !((JGeometry::TVec3<f32>*)(p + 0x54))->isZero()) {
-        mtx[0][3] = lbl_8053C470;
-        mtx[1][3] = lbl_8053C470;
-        mtx[2][3] = lbl_8053C470;
-        f32 sx = *(f32*)(p + 0x54);
-        f32 sy = *(f32*)(p + 0x58);
-        f32 sz = *(f32*)(p + 0x5c);
-        mtx[0][0] = sx;
-        mtx[0][1] = lbl_8053C470;
-        mtx[0][2] = lbl_8053C470;
-        mtx[1][0] = lbl_8053C470;
-        mtx[1][1] = sy;
-        mtx[1][2] = lbl_8053C470;
-        mtx[2][0] = lbl_8053C470;
-        mtx[2][1] = lbl_8053C470;
-        mtx[2][2] = sz;
-        prm.mMtx = mtx;
+// Draws the icicle's sprite at its current animation frame. While it regrows the sprite is scaled up
+// with the actor; as long as the scale is zero it is drawn with mVisible off.
+extern "C" void Icicle_Draw(IcicleActor* icicle) {
+    v06__5ActorFv(icicle);
+    IcclDrawParam drawParam;
+    f32 scaleMtx[3][4];
+    drawParam.reset();
+    if (icicle->mState == ICICLE_STATE_REGROWING && !icicle->mScale.isZero()) {
+        scaleMtx[0][3] = lbl_8053C470;
+        scaleMtx[1][3] = lbl_8053C470;
+        scaleMtx[2][3] = lbl_8053C470;
+        f32 scaleX = icicle->mScale.x;
+        f32 scaleY = icicle->mScale.y;
+        f32 scaleZ = icicle->mScale.z;
+        scaleMtx[0][0] = scaleX;
+        scaleMtx[0][1] = lbl_8053C470;
+        scaleMtx[0][2] = lbl_8053C470;
+        scaleMtx[1][0] = lbl_8053C470;
+        scaleMtx[1][1] = scaleY;
+        scaleMtx[1][2] = lbl_8053C470;
+        scaleMtx[2][0] = lbl_8053C470;
+        scaleMtx[2][1] = lbl_8053C470;
+        scaleMtx[2][2] = scaleZ;
+        drawParam.mMtx = scaleMtx;
     }
-    if (((JGeometry::TVec3<f32>*)(p + 0x54))->isZero()) {
-        *(u8*)(p + 0x11d) = 0;
+    if (icicle->mScale.isZero()) {
+        icicle->mVisible = 0;
     }
-    Actor_DrawSobSprite(p, lbl_804642F0, *(s32*)(p + 0x254) + 0x19c, &prm, 7, 0, 0, lbl_8053C478, lbl_8053C478);
-    if (((JGeometry::TVec3<f32>*)(p + 0x54))->isZero()) {
-        *(u8*)(p + 0x11d) = 1;
+    // lbl_804642F0 is "enemy_both2_sob.bin"; the icicle's frames start at 0x19c
+    Actor_DrawSobSprite(icicle, lbl_804642F0, icicle->mAnimFrame + 0x19c, &drawParam, 7, 0, 0, lbl_8053C478, lbl_8053C478);
+    if (icicle->mScale.isZero()) {
+        icicle->mVisible = 1;
     }
 }
 
@@ -281,11 +308,11 @@ extern "C" s32 fn_8023AB94(JGeometry::TBox2<f32>* box, s32 room, JGeometry::TVec
 extern "C" void fn_801CC820(s32 player, s32 a);
 extern "C" void fn_801CC538(s32 player, JGeometry::TVec2<f32>* v, JGeometry::TVec3<f32>* out, s32 a);
 extern "C" void fn_801CC640(s32 player, s32 a, s32 b);
-extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
-extern "C" u8 fn_801F2618(void* this_, void* out, s32 a);
+extern "C" u8 Actor_HitOverlappingPlayers(void* this_, s32 a, s32 b, s32 c);
+extern "C" u8 Actor_ResolveTerrainCollision(void* this_, void* out, s32 a);
 extern "C" void fn_802A381C(void* mgr, JGeometry::TVec3<f32>* pos, s32 room, s32 id);
 extern "C" u8 AnmSeqCtrl_IsEndStop(void* anim);
-extern "C" void fn_801CD950(f32* value, f32 target, f32 step);
+extern "C" void ApproachByStep(f32* value, f32 target, f32 step);
 extern "C" void fn_801D1C18(void* anim);
 extern void* lbl_8053AC98;
 extern const f32 lbl_8053C450;
@@ -369,9 +396,9 @@ extern "C" void fn_8010B8B0(char* icicle) {
         f32 fallTime = *(f32*)(icicle + 0x23c);
         *(f32*)(icicle + 0x10) = lbl_8053C454 * (lbl_8053C458 * (fallTime * fallTime)) + *(f32*)(icicle + 0x28);
         u8 collisionNormal[0xc];
-        if (fn_801F2B7C(icicle, *(s32*)(icicle + 0x114), -1, 0x18)) {
+        if (Actor_HitOverlappingPlayers(icicle, *(s32*)(icicle + 0x114), -1, 0x18)) {
             fn_8010B40C(icicle, 3);
-        } else if (fn_801F2618(icicle, collisionNormal, 0)) {
+        } else if (Actor_ResolveTerrainCollision(icicle, collisionNormal, 0)) {
             JGeometry::TVec3<f32> impactPosition = *(JGeometry::TVec3<f32>*)(icicle + 0xc);
             impactPosition.y = impactPosition.y + lbl_8053C460;
             u16 tileAttribute = getMapTileId(&impactPosition, *(s32*)(icicle + 4));
@@ -407,7 +434,7 @@ extern "C" void fn_8010B8B0(char* icicle) {
     case 5:
         if (((IcclVT2*)icicle)->v13() <= 0 || ((IcclVT2*)icicle)->v11()) {
             *(u8*)(icicle + 0x11d) = 1;
-            fn_801CD950((f32*)(icicle + 0x240), lbl_8053C478, lbl_8053C484);
+            ApproachByStep((f32*)(icicle + 0x240), lbl_8053C478, lbl_8053C484);
             *(f32*)(icicle + 0x10) = *(f32*)(icicle + 0x28) - lbl_8053C47C * (lbl_8053C478 - *(f32*)(icicle + 0x240));
             if (*(f32*)(icicle + 0x240) >= lbl_8053C478) {
                 fn_8010B40C(icicle, 0);

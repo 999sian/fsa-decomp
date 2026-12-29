@@ -7,7 +7,7 @@ struct fn_80440EE8_Ctx { u8 pad[0x10]; J2DGrafContext* graf; };
 struct fn_80440EE8_Owner { void* vt; J2DScreen* screen; };
 struct fn_80440F30_Del { virtual void destroy(int); };
 extern fn_80440EE8_Ctx* lbl_805317C8;
-extern "C" void fn_8013B490(fn_80440EE8_Ctx*);
+extern "C" void Graphics_SetOrthoPort(fn_80440EE8_Ctx*);
 struct fn_80440F30_Self { void* vt; fn_80440F30_Del* a; fn_80440F30_Del* b; };
 
 struct fn_80440C6C_Obj {
@@ -82,12 +82,12 @@ extern "C" void fn_80440E0C(u8* self, f32 scale)
 
 extern "C" void fn_80440EE8(fn_80440EE8_Owner* self)
 {
-    fn_8013B490(lbl_805317C8);
+    Graphics_SetOrthoPort(lbl_805317C8);
     self->screen->draw(0.0f, 0.0f, lbl_805317C8->graf);
 }
 
 extern fn_80440EE8_Ctx* lbl_805317C8;
-extern "C" void fn_8013B490(fn_80440EE8_Ctx*);
+extern "C" void Graphics_SetOrthoPort(fn_80440EE8_Ctx*);
 extern u8 lbl_804B1988[];
 extern void* lbl_8053AED8;
 extern "C" fn_80440F30_Self* fn_80440F30(fn_80440F30_Self* self, s16 flag)

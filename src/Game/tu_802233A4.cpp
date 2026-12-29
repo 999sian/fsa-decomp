@@ -89,7 +89,7 @@ extern "C" void* fn_80224084(void* this_) {
 // ---- fn_802233A4 / fn_802235B0 / fn_80223608 / fn_80223F14 ----
 extern "C" {
 extern f32 gZnljGravity;
-s32 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
+s32 Actor_HitOverlappingPlayers(void* this_, s32 a, s32 b, s32 c);
 void fn_80221250(void* this_);
 void fn_801CE4E8(void* this_);
 void fn_80221210(void* this_);
@@ -142,7 +142,7 @@ s32 fn_802233A4(void* this_) {
     if (r.x1 - r.x0 > 0.0f && r.y1 - r.y0 > 0.0f) {
         Rect_802233A4 save = *(Rect_802233A4*)(p + 0x60);
         *(Rect_802233A4*)(p + 0x60) = r;
-        ret = fn_801F2B7C(this_, *(s32*)(p + 0x114), -1, 1);
+        ret = Actor_HitOverlappingPlayers(this_, *(s32*)(p + 0x114), -1, 1);
         *(Rect_802233A4*)(p + 0x60) = save;
     }
     return ret;
@@ -184,7 +184,7 @@ void fn_80223F14(void* this_) {
 }
 }
 
-// ---- fn_80223664 (update) / fn_802238CC (spawn rect corners) ----
+// ---- ZnljAttack_Update (update) / ZnljAttack_ProcessCorners (spawn rect corners) ----
 #include "JSystem/JGeometry.h"
 
 extern "C" {
@@ -193,7 +193,7 @@ extern void* lbl_8053AC98;
 void fn_80221408(void* this_);
 void fn_80221334(void* this_);
 void fn_802212AC(void* this_);
-void fn_802216E8(void* this_, s32 t);
+void EnemyBase_CheckTrigger(void* this_, s32 t);
 void fn_8022149C(void* this_, s32 a);
 void Actor_PlaySound(void* this_, s32 p1, s32 p2);
 u16 getMapCellType(void* pos, u32 room);
@@ -201,7 +201,7 @@ u8 fn_80224B88(void* pos, u32 room);
 u8 fn_80224E88(void* pos, u32 room);
 s32 fn_801CD30C(s32 val);
 void fn_802A20F0(void* mgr, JGeometry::TVec3<f32>* pos, s32 a, u32 room, s32 b, s32 c);
-void fn_80223AD8(void* this_, s32 state);
+void ZnljAttack_SetState(void* this_, s32 state);
 struct Actor_802238CC {
     u32 vtbl;
     u32 room;            // 0x4
@@ -214,85 +214,87 @@ struct Actor_802238CC {
     u8 pad9C[0x248 - 0x9C];
     s32 state;           // 0x248
 };
-void fn_802238CC(const Actor_802238CC* this_);
+void ZnljAttack_ProcessCorners(const Actor_802238CC* this_);
 
 
-void fn_80223664(void* this_, u8 flag) {
-    char* p = (char*)this_;
-    switch (*(u32*)(p + 0x248)) {
+void ZnljAttack_Update(void* actor, u8 endStrike) {
+    // Strike the tile ahead, then jump and spin before returning to the base sequence.
+    char* actorBytes = (char*)actor;
+    Actor_802238CC* attack = (Actor_802238CC*)actor;
+    switch (attack->state) {
     case 0:
-        fn_80221408(this_);
+        fn_80221408(actor);
         break;
     case 1:
-        fn_80221334(this_);
+        fn_80221334(actor);
         break;
     case 2:
-        fn_802212AC(this_);
+        fn_802212AC(actor);
         break;
     case 3:
-        if (*(s32*)(p + 0x24c) >= 0x78) {
-            fn_80223AD8(this_, 5);
+        if (*(s32*)(actorBytes + 0x24c) >= 120) {
+            ZnljAttack_SetState(actor, 5);
         }
         break;
     case 4:
-        fn_802216E8(this_, 0x78);
-        if (*(f32*)(p + 0x14) <= 0.0f) {
-            if (*(u32*)(p + 0x230) & 0x2000) {
-                fn_80223AD8(this_, 5);
+        EnemyBase_CheckTrigger(actor, 120);
+        if (attack->posZ <= 0.0f) {
+            if (*(u32*)(actorBytes + 0x230) & 0x2000) {
+                ZnljAttack_SetState(actor, 5);
             } else {
-                *(f32*)(p + 0x44) = lbl_8053FE70;
+                *(f32*)(actorBytes + 0x44) = lbl_8053FE70;
             }
         }
         break;
     case 5: {
-        s32 se = 0x400e7;
-        if (getMapCellType(p + 0xc, *(u32*)(p + 0x4)) == 0x39) {
-            se = 0x400e8;
-        } else if (fn_80224B88(p + 0xc, *(u32*)(p + 0x4))) {
-            se = 0x400e9;
-        } else if (fn_80224E88(p + 0xc, *(u32*)(p + 0x4))) {
-            se = 0x400ea;
+        s32 soundId = 0x400e7;
+        if (getMapCellType(&attack->posX, attack->room) == 0x39) {
+            soundId = 0x400e8;
+        } else if (fn_80224B88(&attack->posX, attack->room)) {
+            soundId = 0x400e9;
+        } else if (fn_80224E88(&attack->posX, attack->room)) {
+            soundId = 0x400ea;
         }
-        Actor_PlaySound(this_, se, 0);
-        fn_802238CC((const Actor_802238CC*)this_);
-        if (*(s32*)(p + 0x24c) > 1 && flag) {
-            ReleaseEmitter(*(void**)(p + 0x2bc));
-            ReleaseEmitter(*(void**)(p + 0x2c0));
-            *(s32*)(p + 0x2bc) = 0;
-            *(s32*)(p + 0x2c0) = 0;
-            fn_80223AD8(this_, 6);
+        Actor_PlaySound(actor, soundId, 0);
+        ZnljAttack_ProcessCorners(attack);
+        if (*(s32*)(actorBytes + 0x24c) > 1 && endStrike) {
+            ReleaseEmitter(*(void**)(actorBytes + 0x2bc));
+            ReleaseEmitter(*(void**)(actorBytes + 0x2c0));
+            *(s32*)(actorBytes + 0x2bc) = 0;
+            *(s32*)(actorBytes + 0x2c0) = 0;
+            ZnljAttack_SetState(actor, 6);
         }
         break;
     }
     case 6:
-        if (*(s32*)(p + 0x24c) > 1 && *(f32*)(p + 0x14) <= 0.0f) {
-            fn_80223AD8(this_, 7);
+        if (*(s32*)(actorBytes + 0x24c) > 1 && attack->posZ <= 0.0f) {
+            ZnljAttack_SetState(actor, 7);
         }
         break;
     case 7:
-        if (*(s32*)(p + 0x24c) >= 0x7b) {
-            if (*(u32*)(p + 0x2b8) != 0) {
-                void* base = GetParticleSystem();
-                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)base + 0xc), *(s32*)(p + 0x2b8));
-                *(s32*)(p + 0x2b8) = 0;
+        if (*(s32*)(actorBytes + 0x24c) >= 123) {
+            if (*(u32*)(actorBytes + 0x2b8) != 0) {
+                void* particles = GetParticleSystem();
+                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)particles + 0xc), *(s32*)(actorBytes + 0x2b8));
+                *(s32*)(actorBytes + 0x2b8) = 0;
             }
-            fn_801CDC8C(this_, 0x4000E);
-            fn_80223AD8(this_, 8);
-        } else if (*(s32*)(p + 0x24c) % 6 == 0) {
-            *(s32*)(p + 0x98) = fn_801CD30C(*(s32*)(p + 0x98));
-            AnmSeqCtrl_SetSeq(p + 0x270, *(s32*)(p + 0x98), 0, 0);
+            fn_801CDC8C(actor, 0x4000E);
+            ZnljAttack_SetState(actor, 8);
+        } else if (*(s32*)(actorBytes + 0x24c) % 6 == 0) {
+            attack->dir = fn_801CD30C(attack->dir);
+            AnmSeqCtrl_SetSeq(actorBytes + 0x270, attack->dir, 0, 0);
         }
         break;
     case 8:
-        if (*(s32*)(p + 0x24c) >= 0x1e) {
-            fn_8022149C(this_, 1);
+        if (*(s32*)(actorBytes + 0x24c) >= 30) {
+            fn_8022149C(actor, 1);
         }
         break;
     }
 }
 
 extern "C" const f32 lbl_8053FF1C;
-void fn_802238CC(const Actor_802238CC* this_) {
+void ZnljAttack_ProcessCorners(const Actor_802238CC* this_) {
     f32 x0, y0, x1, y1;
     y0 = x0 = 1.0f;
     y1 = x1 = -1.0f;
@@ -351,11 +353,11 @@ extern "C" void fn_8036D858(void* actor, JGeometry::TVec3<f32>* pos);
 extern "C" void* GetAreaManager(void);
 extern "C" void AreaManager_ShakeRoom(void* mgr, s32 room, s32 a, f32 b, f32 c);
 extern "C" void fn_80134DE4(void* game, s32 a, s32 b);
-extern "C" void fn_802F601C(void* h, JGeometry::TVec3<f32>* pos, f32 a, f32 b, s32 c, JGeometry::TVec3<f32>* dir);
-extern void* lbl_8053AAF8;
-extern void* lbl_8053AB10;
+extern "C" void SpriteMgr_AddWarpEffect(void* h, JGeometry::TVec3<f32>* pos, f32 a, f32 b, s32 c, JGeometry::TVec3<f32>* dir);
+extern void* gGameContext;
+extern void* gGraphicsMgr;
 // Set up the actor's animation, movement, and effects when entering states 5 through 8.
-extern "C" void fn_80223AD8(void* actor, s32 nextState) {
+extern "C" void ZnljAttack_SetState(void* actor, s32 nextState) {
     char* actorBytes = (char*)actor;
     JGeometry::TVec3<f32> effectOffset;
     JGeometry::TVec3<f32> effectDirection;
@@ -400,14 +402,14 @@ extern "C" void fn_80223AD8(void* actor, s32 nextState) {
             AreaManager_ShakeRoom(GetAreaManager(), *(s32*)(actorBytes + 0x4), 0, 4.0f, 0.0f);
             break;
         }
-        fn_80134DE4(lbl_8053AAF8, 1, 0);
+        fn_80134DE4(gGameContext, 1, 0);
         effectDirection.set(-velocity->x, -velocity->y, 0.0f);
         effectDirection.normalize();
         offsetPosition = *(JGeometry::TVec3<f32>*)(actorBytes + 0xc);
         offsetPosition += effectOffset;
         effectPosition = offsetPosition;
         if (*(s32*)(actorBytes + 0x4) < 8) {
-            fn_802F601C(*(void**)((u8*)lbl_8053AB10 + 0x20), &effectPosition, 1.0f, 1.0f, 3, &effectDirection);
+            SpriteMgr_AddWarpEffect(*(void**)((u8*)gGraphicsMgr + 0x20), &effectPosition, 1.0f, 1.0f, 3, &effectDirection);
         }
         break;
     }

@@ -144,22 +144,22 @@ static inline void wizrKillEmitters(char* this_) {
     }
 }
 
-extern "C" void fn_8030C210(void* a, void* pos);
+extern "C" void Camera_AddFocusPoint(void* a, void* pos);
 extern "C" s32 fn_801F3D94(char* a, s32 b);
-extern "C" u8 fn_801F2618(char* a, s32 b, s32 c);
+extern "C" u8 Actor_ResolveTerrainCollision(char* a, s32 b, s32 c);
 extern "C" u8 fn_801F2DB4(char* a, u32 b, u32 c, void* buf);
 extern "C" u8 fn_801F2FAC(char* a);
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_802D8050(void* mgr, s32 id, s32 b, s32 c);
+extern "C" void setRoomSwitch(void* mgr, s32 id, s32 b, s32 c);
 extern "C" s32 Actor_Spawn(void* mgr, u32 tag, s32 room, void* pos, u32 param);
 extern "C" f32 fn_80154744(void);
 extern "C" void ApproachClamped(void* p, f32 a, f32 b, f32 c);
-extern "C" u8 fn_801F2B7C(char* a, s32 b, s32 c, s32 d);
+extern "C" u8 Actor_HitOverlappingPlayers(char* a, s32 b, s32 c, s32 d);
 extern "C" int Actor_FindNearestPlayer(char* a, void* h, u16* ang, s32* quad, f32* dist, s32* who, int g, int i);
 extern "C" void fn_80154590(void* box, f32 a, f32 b, f32 c, f32 d);
 extern "C" void* GetPlayerPosition(s32 player);
 extern "C" void Actor_PlaySound(char* a, u32 b, u32 c);
-extern char* lbl_8053AB10;
+extern char* gGraphicsMgr;
 extern s32 lbl_80466838[7];
 extern s32 lbl_804A0D50[];
 extern const f32 lbl_8053DBBC;
@@ -178,7 +178,7 @@ extern "C" s32 fn_80236228(s32 player);
 extern "C" void fn_802362C4(s32 player, s32 n);
 extern "C" u8 Player_IsEnabled(s32 player);
 extern "C" u8 fn_80230188(s32 player);
-extern "C" u8 fn_8022DCD8(s32 player);
+extern "C" u8 Player_IsGrabbed(s32 player);
 extern "C" u8 fn_80236B50(s32 player);
 extern "C" u8 fn_8022D534(s32 player);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 player);
@@ -234,11 +234,11 @@ extern "C" void fn_80176B88(char* this_) {
     }
     u16 kind = *(u16*)(this_ + 0x94);
     if (kind == 0 || (u16)(kind - 4) <= 1 || (u16)(kind - 1) <= 1 || kind == 3) {
-        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), this_ + 0xc);
+        Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), this_ + 0xc);
     }
     if (fn_801F3D94(this_, 1) != 0) {
         *(s32*)(this_ + 0xb0) = 0;
-        fn_801F2618(this_, 0, 0);
+        Actor_ResolveTerrainCollision(this_, 0, 0);
         return;
     }
     if (*(u8*)(this_ + 0x2e4) == 1) {
@@ -260,7 +260,7 @@ extern "C" void fn_80176B88(char* this_) {
             *(u8*)(this_ + 0x2e4) = 0;
             *(s32*)(this_ + 0x244) = 0;
             *(s32*)(this_ + 0x230) = 8;
-            fn_801F2618(this_, 0, 0);
+            Actor_ResolveTerrainCollision(this_, 0, 0);
             partner = *(s32*)(this_ + 0x268);
             if (partner >= 0) {
                 char* other = (char*)ActorPool_GetByHandle(GetActorPool(), partner);
@@ -287,7 +287,7 @@ extern "C" void fn_80176B88(char* this_) {
             }
             id = *(s32*)(this_ + 0x2c8);
             if (id != 0) {
-                fn_802D8050(GetAreaManager(), id, 1, 0xff);
+                setRoomSwitch(GetAreaManager(), id, 1, 0xff);
             }
             if (*(u16*)(this_ + 0x94) == 3) {
                 s32 n = 0;
@@ -326,10 +326,10 @@ extern "C" void fn_80176B88(char* this_) {
     }
     ((JGeometry::TVec3<f32>*)(this_ + 0xc))->add(*(JGeometry::TVec3<f32>*)(this_ + 0x3c));
     if (*(u8*)(this_ + 0x2e4) == 1 || *(u16*)(this_ + 0x94) == 10 || *(u16*)(this_ + 0x94) == 11) {
-        fn_801F2B7C(this_, -100, -1, 1);
+        Actor_HitOverlappingPlayers(this_, -100, -1, 1);
     }
     if (*(u16*)(this_ + 0x94) == 3) {
-        fn_801F2618(this_, 0, 0);
+        Actor_ResolveTerrainCollision(this_, 0, 0);
     }
     if (*(s32*)(this_ + 0x238) > 0) (*(s32*)(this_ + 0x238))--;
     if (*(s32*)(this_ + 0x23c) > 0) (*(s32*)(this_ + 0x23c))--;
@@ -377,7 +377,7 @@ extern "C" void fn_80176B88(char* this_) {
                     *(f32*)(this_ + 0x14) = lbl_8053DBB4;
                     *(s32*)(this_ + 0x250) = (s32)(fn_80154744() * lbl_8053DBE4) + *(s32*)(this_ + 0x250) + 1;
                     *(s32*)(this_ + 0x250) &= 3;
-                    if (!fn_801F2618(this_, 0, 0)) {
+                    if (!Actor_ResolveTerrainCollision(this_, 0, 0)) {
                         Actor_FindNearestPlayer(this_, *(void**)(this_ + 0x198), 0, &quad, 0, 0, 0, 1);
                         if (quad != -1) {
                             *(s32*)(this_ + 0x98) = quad;
@@ -412,7 +412,7 @@ extern "C" void fn_80176B88(char* this_) {
         *(s32*)(this_ + 0x258) = 0;
         *(s32*)(this_ + 0x230) = 7;
     case 7:
-        fn_801F2618(this_, 0, 0);
+        Actor_ResolveTerrainCollision(this_, 0, 0);
         if (*(u16*)(this_ + 0x94) == 1 || *(u16*)(this_ + 0x94) == 2 || *(u16*)(this_ + 0x94) == 3) {
             if (*(s32*)(this_ + 0x24c) <= 3) {
                 s32 mode = 1;
@@ -714,7 +714,7 @@ extern "C" void fn_80176B88(char* this_) {
                 }
             }
         }
-        hit = fn_801F2618(this_, 0, 0);
+        hit = Actor_ResolveTerrainCollision(this_, 0, 0);
         if (*(s32*)(this_ + 0x240) == 0 ||
             (*(s32*)(this_ + 0x23c) == 0 && wizrIsOutside(this_, this_ + 0xc, lbl_8053DBB4)) || hit) {
             *(u8*)(this_ + 0x11c) = 0;
@@ -825,7 +825,7 @@ extern "C" void fn_80176B88(char* this_) {
         }
         fn_80178F10(&pos.x, (f32*)(this_ + 0xc));
         for (i = 0; i < 4; i++) {
-            if (!fn_801F2618(this_, 0, 0) && !wizrIsOutside(this_, &pos, lbl_8053DBB4)) {
+            if (!Actor_ResolveTerrainCollision(this_, 0, 0) && !wizrIsOutside(this_, &pos, lbl_8053DBB4)) {
                 u32 tag = 'POPO';
                 s32 param = 1;
                 if (*(u16*)(this_ + 0x94) == 0x16) {
@@ -892,7 +892,7 @@ extern "C" void fn_80176B88(char* this_) {
             quad = -1;
             nearest = 0;
             for (p = 0; p < 4; p++) {
-                if (Player_IsEnabled(p) && !fn_80230188(p) && !fn_8022DCD8(p) && wizrPlayerInRoom(*(s32*)(this_ + 4), p) &&
+                if (Player_IsEnabled(p) && !fn_80230188(p) && !Player_IsGrabbed(p) && wizrPlayerInRoom(*(s32*)(this_ + 4), p) &&
                     !fn_80236B50(p) && !fn_8022D534(p)) {
                     f32 dx = *(f32*)(this_ + 0xc) - ((f32*)GetPlayerPosition(p))[0];
                     f32 dy = *(f32*)(this_ + 0x10) - ((f32*)GetPlayerPosition(p))[1];
@@ -948,7 +948,7 @@ extern const f32 lbl_8053DC18;
 extern const f32 lbl_8053DBDC;
 extern const f32 lbl_8053DBB8;
 extern const f32 lbl_8053DBF4;
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 // Initialize the wizard's state, bounds, and particle emitters from its spawn parameters.
 extern "C" void fn_801788B4(char* wizard) {
     u32 spawnParams = *(u32*)(wizard + 0x90);
@@ -1023,7 +1023,7 @@ extern "C" void fn_801788B4(char* wizard) {
     switch (*(u16*)(wizard + 0x94)) {
     case 0:
     default: {
-        char* game = (char*)lbl_8053AAF8;
+        char* game = (char*)gGameContext;
         *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
         u32 randomFloatBits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
         *(s32*)(wizard + 0x250) = (s32)(lbl_8053DC10 * (*(f32*)&randomFloatBits - lbl_8053DBB0));

@@ -3,7 +3,7 @@
 #include "Game/esd/types.h"
 #include "Game/Door.h"
 
-extern "C" s32 fn_80226BC4(JGeometry::TVec2<f32>* pos, s32 room);
+extern "C" s32 Map_GetTileIndexAtPosition(JGeometry::TVec2<f32>* pos, s32 room);
 
 // ---- fn_802C5950_dtor.cpp ----
 extern "C" void __dt__5ActorFv(void* this_, int flag);
@@ -44,7 +44,7 @@ void* GetActorPool(void);
 char* ActorPool_GetByHandle(void* mgr, s32 handle);
 void Actor_CreateByID(void* mgr, u32 id, s32 room, void* pos, s32 param, s32 a, s32 b);
 void Actor_PlaySound(char* p, u32 id, s32 a);
-void fn_801F0D20(char* p, s32 a);
+void Actor_PlayJingle(char* p, s32 a);
 s32 fn_801F2718(char* p, u32 id);
 void* GetAreaManager(void);
 s32 fn_802D4C10(void* cfg, s32 room, u16 tile);
@@ -55,7 +55,7 @@ void fn_8029DD50(void* map, s32 room, s32 tile, s32 flip, u16 a, u16 b, u16 c, u
 void fn_8029DB2C(void* map, s32 room, s32 tile, s32 flip, u16 a, u16 b, u16 c, u16 d, u16 e, u16 f);
 void fn_8029DF80(void* map, s32 tile, s32 room, s32 a, s32 b, s32 c, s32 d);
 void fn_802A3948(void* map, void* pos, s32 a, s32 room, s32 id);
-s32 fn_8023AF14(void* box, s32 room, s32 a, f32 z);
+s32 FindPlayerInBox(void* box, s32 room, s32 a, f32 z);
 s32 fn_8023B8E4(void* box, s32 room, JGeometry::TVec2<f32>* pos, s32 a);
 s32 GetPlayerFormation(s32 player);
 u8 fn_8022F478(s32 player);
@@ -72,12 +72,12 @@ u8 fn_80230534(s32 a);
 void fn_8037AE30(void* a);
 void fn_802C1D90(char* key);
 void fn_802C1DFC(char* key);
-void fn_8030C210(void* a, void* pos);
+void Camera_AddFocusPoint(void* a, void* pos);
 u8 fn_8030C2A8(void* a, void* pos);
 extern const u8 lbl_8046D598[];
 extern void* lbl_8053AC98;
-extern u8* lbl_8053AAF8;
-extern char* lbl_8053AB10;
+extern u8* gGameContext;
+extern char* gGraphicsMgr;
 extern void* lbl_8053AD70;
 extern const f32 lbl_80540D00;
 extern const f32 lbl_80540D04;
@@ -211,12 +211,12 @@ static inline void doorTiles6(s32 room, s32 tile, u32 dir, u16 a, u16 b, u16 c, 
 
 
 extern "C" void fn_802C59D8(char* p) {
+    s32 idx;
     Door* d = (Door*)p;
     JGeometry::TVec2<f32> at;
     JGeometry::TVec2<f32> pos(d->base.x, d->base.y);
-    s32 tile = fn_80226BC4(&pos, d->room);
-    s32 idx;
-    s32 state = d->state;
+    const s32 tile = Map_GetTileIndexAtPosition(&pos, d->room);
+    const s32 state = d->state;
 
     switch (state) {
     case 0:
@@ -235,7 +235,7 @@ extern "C" void fn_802C59D8(char* p) {
             }
             switch (d->size) {
             case 0:
-                fn_8029DEBC(lbl_8053AC98, room, tile, (d->dir >> 1) & 1, sOpenTiles2[d->type][d->dir][0], sOpenTiles2[d->type][d->dir][1]);
+                fn_8029DEBC(lbl_8053AC98, room, tile, (d->dir & 2u) >> 1, sOpenTiles2[d->type][d->dir][0], sOpenTiles2[d->type][d->dir][1]);
                 if (d->type == 0 && d->state == 3) {
                     if (d->dir == 0) {
                         DOOR_EFFECT(0x443, lbl_80540D00 + d->base.x, lbl_80540D00 + d->base.y, 0);
@@ -249,16 +249,16 @@ extern "C" void fn_802C59D8(char* p) {
                 }
                 if (d->type == 2 || d->type == 4) {
                     JGeometry::TVec2<f32> next(d->base.x + (f32)sBackX[d->dir], d->base.y + (f32)sBackY[d->dir]);
-                    s32 nextTile = fn_80226BC4(&next, d->room);
+                    idx = Map_GetTileIndexAtPosition(&next, d->room);
                     if (d->type == 2) {
-                        doorTiles2(d->room + step, nextTile, d->dir, sBombBackTiles2[d->dir][0], sBombBackTiles2[d->dir][1]);
+                        doorTiles2(d->room + step, idx, d->dir, sBombBackTiles2[d->dir][0], sBombBackTiles2[d->dir][1]);
                     } else {
-                        doorTiles2(d->room + step, nextTile, d->dir, sCrackBackTiles2[d->dir][0], sCrackBackTiles2[d->dir][1]);
+                        doorTiles2(d->room + step, idx, d->dir, sCrackBackTiles2[d->dir][0], sCrackBackTiles2[d->dir][1]);
                     }
                 }
                 break;
             case 1:
-                doorTiles4(room, tile, d->dir, sOpenTiles4[d->type][d->dir][0], sOpenTiles4[d->type][d->dir][1],
+                fn_8029DD50(lbl_8053AC98, room, tile, ((u8)d->dir & 2) >> 1, sOpenTiles4[d->type][d->dir][0], sOpenTiles4[d->type][d->dir][1],
                            sOpenTiles4[d->type][d->dir][2], sOpenTiles4[d->type][d->dir][3]);
                 if (d->type == 0 && d->state == 3) {
                     if (d->dir == 0) {
@@ -273,8 +273,8 @@ extern "C" void fn_802C59D8(char* p) {
                 }
                 if (d->type == 2) {
                     JGeometry::TVec2<f32> next(d->base.x + (f32)sBackX[d->dir], d->base.y + (f32)sBackY[d->dir]);
-                    s32 nextTile = fn_80226BC4(&next, d->room);
-                    doorTiles4(d->room + step, nextTile, d->dir, sBombBackTiles4[d->dir][0], sBombBackTiles4[d->dir][1],
+                    idx = Map_GetTileIndexAtPosition(&next, d->room);
+                    doorTiles4(d->room + step, idx, d->dir, sBombBackTiles4[d->dir][0], sBombBackTiles4[d->dir][1],
                                sBombBackTiles4[d->dir][2], sBombBackTiles4[d->dir][3]);
                 }
                 break;
@@ -295,11 +295,11 @@ extern "C" void fn_802C59D8(char* p) {
                 }
                 if (d->type == 2) {
                     JGeometry::TVec2<f32> next(d->base.x + (f32)sBackX[d->dir], d->base.y + (f32)sBackY[d->dir]);
-                    s32 nextTile = fn_80226BC4(&next, d->room);
-                    doorTiles6(d->room, nextTile, d->dir, sBombBackTiles6[d->dir][0], sBombBackTiles6[d->dir][1],
+                    idx = Map_GetTileIndexAtPosition(&next, d->room);
+                    doorTiles6(d->room, idx, d->dir, sBombBackTiles6[d->dir][0], sBombBackTiles6[d->dir][1],
                                sBombBackTiles6[d->dir][2], sBombBackTiles6[d->dir][3],
                                sBombBackTiles6[d->dir][4], sBombBackTiles6[d->dir][5]);
-                    doorTiles6(d->room + step, nextTile, d->dir, sBombBackTiles6[d->dir][0], sBombBackTiles6[d->dir][1],
+                    doorTiles6(d->room + step, idx, d->dir, sBombBackTiles6[d->dir][0], sBombBackTiles6[d->dir][1],
                                sBombBackTiles6[d->dir][2], sBombBackTiles6[d->dir][3],
                                sBombBackTiles6[d->dir][4], sBombBackTiles6[d->dir][5]);
                 }
@@ -318,7 +318,7 @@ extern "C" void fn_802C59D8(char* p) {
                     Actor_CreateByID(GetActorPool(), 'KMRI', d->room, (void*)&at, 0, -1, -1);
                 }
             } else if (d->type == 8) {
-                fn_801F0D20(p, 3);
+                Actor_PlayJingle(p, 3);
             }
             if (d->state == 3 && d->type == 0 && d->locked == 0) {
                 Actor_CreateByID(GetActorPool(), 'SEN2', d->room, &d->pos, 0x2800, -1, -1);
@@ -385,7 +385,7 @@ extern "C" void fn_802C59D8(char* p) {
         case 3:
         case 5:
         case 6:
-            d->player = fn_8023AF14(&d->box, d->room, 0, lbl_80540D04);
+            d->player = FindPlayerInBox(&d->box, d->room, 0, lbl_80540D04);
             if (d->player >= 0) {
                 if (GetPlayerFormation(d->player) == 4) {
                     if (!fn_8022F478(d->player) && GetPlayerCarriedType(d->player) == 'KEY0') {
@@ -466,7 +466,7 @@ extern "C" void fn_802C59D8(char* p) {
             }
             break;
         case 7:
-            d->player = fn_8023AF14(&d->box, d->room, 0, lbl_80540D04);
+            d->player = FindPlayerInBox(&d->box, d->room, 0, lbl_80540D04);
             if (d->player >= 0 && GetPlayerCarriedType(d->player) == 'KEY0') {
                 s32 handle = GetPlayerCarriedHandle(d->player);
                 char* key = ActorPool_GetByHandle(GetActorPool(), handle);
@@ -475,7 +475,7 @@ extern "C" void fn_802C59D8(char* p) {
                     fn_8023EE28(d->player);
                     fn_802C1DFC(key);
                     done = 0;
-                    if (lbl_8053AAF8[0x7e] == 1) {
+                    if (gGameContext[0x7e] == 1) {
                         if (fn_802308E0(d->player) == 1) {
                             done = 1;
                         }
@@ -522,7 +522,7 @@ extern "C" void fn_802C59D8(char* p) {
                 }
                 break;
             case 1:
-                doorTiles4(d->room, tile, d->dir, sClosedTiles4[d->dir][0], sClosedTiles4[d->dir][1],
+                fn_8029DD50(lbl_8053AC98, d->room, tile, ((u8)d->dir & 2) >> 1, sClosedTiles4[d->dir][0], sClosedTiles4[d->dir][1],
                            sClosedTiles4[d->dir][2], sClosedTiles4[d->dir][3]);
                 if (d->type == 0) {
                     if (d->dir == 0) {
@@ -582,23 +582,25 @@ extern "C" void fn_802C59D8(char* p) {
     case 7:
         if (d->player >= 0) {
             if (fn_802308E0(d->player) == 1) {
+                s32 player;
+                s32 i;
                 s32 owner = d->player;
                 if (IsPlayerLinked(d->player)) {
                     owner = GetPlayerLinkTargetIndex(d->player);
                 }
-                for (s32 i = 0; i < 4; i++) {
+                for (i = 0; i < 4; i++) {
                     JGeometry::TVec3<f32> from = *GetPlayerPosition(i);
                     JGeometry::TVec3<f32> at = from;
                     at.x = lbl_80540D08 + from.x;
                     at.y = from.y - lbl_80540D30;
                     at.z = from.z;
                     if (IsPlayerLinked(i) == 1 && owner == GetPlayerLinkTargetIndex(i)) {
-                        s32 player = d->player;
+                        player = d->player;
                         if (i == player) {
                             Actor_CreateByID(GetActorPool(), 'IMUP', d->room, &at, 0x800004 + (i << 24) + (player << 26), -1, -1);
                         }
                     } else if (i == owner) {
-                        s32 player = d->player;
+                        player = d->player;
                         if (i == player) {
                             Actor_CreateByID(GetActorPool(), 'IMUP', d->room, &at, 0x800004 + (i << 24) + (player << 26), -1, -1);
                         }
@@ -611,13 +613,13 @@ extern "C" void fn_802C59D8(char* p) {
         }
         break;
     case 8:
-        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), &d->pos);
-        if (fn_8030C2A8(*(void**)(lbl_8053AB10 + 0x24), &d->pos) == 1) {
+        Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), &d->pos);
+        if (fn_8030C2A8(*(void**)(gGraphicsMgr + 0x24), &d->pos) == 1) {
             d->state = 3;
         }
         break;
     case 9:
-        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), &d->pos);
+        Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), &d->pos);
         if (d->wait == 0) {
             d->state = 5;
         } else {
@@ -685,7 +687,7 @@ extern "C" void fn_802C59D8(char* p) {
         if (d->timer == 0) {
             d->state = 3;
             Actor_PlaySound(p, 0x30009, 0);
-            if (lbl_8053AAF8[0x7e] == 1) {
+            if (gGameContext[0x7e] == 1) {
                 d->state = 7;
             }
         }
@@ -718,7 +720,7 @@ extern "C" void fn_802C59D8(char* p) {
     case 14:
         if (d->timer == 0) {
             u8 done = 0;
-            if (lbl_8053AAF8[0x7e] == 1) {
+            if (gGameContext[0x7e] == 1) {
                 if (fn_8023061C(d->player, 0) == 1) {
                     done = 1;
                 }
@@ -748,7 +750,7 @@ extern "C" void* Actor_SetVec3_0x0(void* thisObj, f32 x, f32 y, f32 z) {
 }
 
 // ---- fn_802C7CC8: DOOR init (vtable slot 1) ----
-extern "C" s32 fn_80226BC4(JGeometry::TVec2<f32>* pos, s32 room);
+extern "C" s32 Map_GetTileIndexAtPosition(JGeometry::TVec2<f32>* pos, s32 room);
 extern "C" void* GetAreaManager(void);
 extern "C" u8 fn_802D49A8(void* cfg, s32 room, u16 tile);
 extern "C" u8 fn_802D4ADC(void* cfg, s32 room, u16 tile);
@@ -889,13 +891,13 @@ extern "C" void fn_802C7CC8(DoorActor* door) {
     worldBounds->addPos(*boundsOrigin);
     if (door->sizeVariant == 0 || (door->sizeVariant == 2 && door->type == 0)) {
         JGeometry::TVec2<f32> tilePosition(door->spawnPosition.x, door->spawnPosition.y);
-        door->tileIndex = fn_80226BC4(&tilePosition, door->room);
+        door->tileIndex = Map_GetTileIndexAtPosition(&tilePosition, door->room);
     } else if (door->placement < 2) {
         JGeometry::TVec2<f32> tilePosition(lbl_80540D00 + door->spawnPosition.x, door->spawnPosition.y);
-        door->tileIndex = fn_80226BC4(&tilePosition, door->room);
+        door->tileIndex = Map_GetTileIndexAtPosition(&tilePosition, door->room);
     } else {
         JGeometry::TVec2<f32> tilePosition(door->spawnPosition.x, lbl_80540D00 + door->spawnPosition.y);
-        door->tileIndex = fn_80226BC4(&tilePosition, door->room);
+        door->tileIndex = Map_GetTileIndexAtPosition(&tilePosition, door->room);
     }
     s32 type = door->type;
     if ((type >= 1 && type <= 4) || type == 8) {

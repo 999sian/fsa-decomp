@@ -140,7 +140,7 @@ struct BoyoDrawParam {
 extern "C" double sin(double);
 extern "C" double cos(double);
 extern "C" void Actor_DrawSprite(void* actor, const char* tbl, s32 idx, BoyoDrawParam* param, s32 p5, f32 a, f32 b);
-extern const char lbl_804660E0[];
+extern const char sBoyoEnemySpriteFile[];
 extern const f32 lbl_8053D4BC;
 extern const f32 lbl_8053D4C0;
 
@@ -153,34 +153,45 @@ struct BoyoMtx {
     }
 };
 
-extern "C" void fn_8015B9EC(char* this_) {
+extern "C" void BoyoDrawRotatedSprite(char* boyo) {
+    // Rotate the enemy sprite around the Y axis using BOYO's fixed-point angle.
     BoyoMtx mtx;
-    BoyoDrawParam param;
-    f32 cx; f32 ry; f32 sx; f32 sy; f32 sz; f32 cy; f32 sxsy; f32 cz;
-    ry = *(u16*)(this_ + 0x25c) / lbl_8053D4BC;
-    sx = sin(lbl_8053D4B8);
-    sy = sin(ry);
-    sz = sin(lbl_8053D4B8);
-    cx = cos(lbl_8053D4B8);
-    cy = cos(ry);
-    cz = cos(lbl_8053D4B8);
-    f32 sc = lbl_8053D4C0;
-    sxsy = sx * sy;
-    f32 cxsz = cx * sz;
-    f32 cxcz = cx * cz;
-    f32 sxsz = sx * sz;
-    f32 sxcz = sx * cz;
-    mtx.m[0][0] = sc * (cy * cz);
-    mtx.m[1][0] = sc * (cy * sz);
-    mtx.m[2][0] = sc * -sy;
-    mtx.m[0][1] = sc * (sxsy * cz - cxsz);
-    mtx.m[1][1] = sc * (sxsy * sz + cxcz);
-    mtx.m[2][1] = sc * (sx * cy);
-    mtx.m[0][2] = sc * (cxcz * sy + sxsz);
-    mtx.m[1][2] = sc * (cxsz * sy - sxcz);
-    mtx.m[2][2] = sc * (cx * cy);
-    param.mtx = &mtx;
-    Actor_DrawSprite(this_, lbl_804660E0, *(s32*)(this_ + 0x258) + 0x70, &param, 0, sc, sc);
+    BoyoDrawParam drawParams;
+    f32 cosX;
+    f32 yaw;
+    f32 sinX;
+    f32 sinY;
+    f32 sinZ;
+    f32 cosY;
+    f32 sinXSinY;
+    f32 cosZ;
+
+    yaw = *(u16*)(boyo + 0x25c) / lbl_8053D4BC;
+    sinX = sin(lbl_8053D4B8);
+    sinY = sin(yaw);
+    sinZ = sin(lbl_8053D4B8);
+    cosX = cos(lbl_8053D4B8);
+    cosY = cos(yaw);
+    cosZ = cos(lbl_8053D4B8);
+    f32 scale = lbl_8053D4C0;
+    sinXSinY = sinX * sinY;
+    f32 cosXSinZ = cosX * sinZ;
+    f32 cosXCosZ = cosX * cosZ;
+    f32 sinXSinZ = sinX * sinZ;
+    f32 sinXCosZ = sinX * cosZ;
+
+    mtx.m[0][0] = scale * (cosY * cosZ);
+    mtx.m[1][0] = scale * (cosY * sinZ);
+    mtx.m[2][0] = scale * -sinY;
+    mtx.m[0][1] = scale * (sinXSinY * cosZ - cosXSinZ);
+    mtx.m[1][1] = scale * (sinXSinY * sinZ + cosXCosZ);
+    mtx.m[2][1] = scale * (sinX * cosY);
+    mtx.m[0][2] = scale * (cosXCosZ * sinY + sinXSinZ);
+    mtx.m[1][2] = scale * (cosXSinZ * sinY - sinXCosZ);
+    mtx.m[2][2] = scale * (cosX * cosY);
+
+    drawParams.mtx = &mtx;
+    Actor_DrawSprite(boyo, sBoyoEnemySpriteFile, *(s32*)(boyo + 0x258) + 0x70, &drawParams, 0, scale, scale);
 }
 
 extern "C" s32 GetPlayerRoom(s32);
@@ -189,7 +200,7 @@ static inline bool isPlayerInRoom(s32 player, s32 room) {
     s32 playerRoom = GetPlayerRoom(player);
     return playerRoom == room;
 }
-extern "C" void fn_80239914(f32* box, s32 room, s32 p);
+extern "C" void Players_RegisterArea(f32* box, s32 room, s32 p);
 extern "C" s32 GetPlayerFormation(s32);
 extern "C" bool fn_8022F478(s32);
 extern "C" bool fn_8023B0F4(s32, f32*, s32, s32, f32);
@@ -204,7 +215,7 @@ extern "C" void fn_80134DE4(void*, s32, s32);
 extern "C" void fn_802378AC(s32, f32*);
 extern "C" void Actor_PlaySound(void*, s32, s32);
 extern "C" void ApproachClamped(f32*, f32, f32, f32);
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern s32 lbl_804A0228[];
 extern s32 lbl_804A0244[];
 extern const f32 lbl_8053D4D0;
@@ -253,7 +264,7 @@ extern "C" void fn_8015BC7C(char* this_) {
         boxA[2] += x;
         boxA[3] += y;
     }
-    fn_80239914(boxA, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198));
+    Players_RegisterArea(boxA, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198));
     boxB[0] += pos[0];
     boxB[1] += pos[1];
     boxB[2] += pos[0];
@@ -313,10 +324,10 @@ extern "C" void fn_8015BC7C(char* this_) {
         cen[1] = 0.5f * (boxB[1] - boxB[3]) + boxB[3];
         *(s16*)(this_ + 0x94) = 0;
         if (target >= 0) {
-            fn_80134DE4(lbl_8053AAF8, 1, 0);
+            fn_80134DE4(gGameContext, 1, 0);
             fn_802378AC(target, cen);
         } else if (hit >= 0) {
-            fn_80134DE4(lbl_8053AAF8, 1, 0);
+            fn_80134DE4(gGameContext, 1, 0);
             fn_802378AC(hit, cen);
         }
         if (*(s32*)(this_ + 0x230) != 1) {

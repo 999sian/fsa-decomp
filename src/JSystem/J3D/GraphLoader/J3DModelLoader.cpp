@@ -141,10 +141,9 @@ J3DMaterialTable* J3DModelLoader::loadMaterialTable(const void* stream)
 	return mMaterialTable;
 }
 
-/**
- * @note Address: 0x8006FFB8
- * @note Size: 0x2A4
- * loadBinaryDisplayList__14J3DModelLoaderFPCvUl
+/*
+ * Builds a J3DModelData from a BDL file (a BMD with precompiled material
+ * display lists), reading each block of the file in turn.
  */
 J3DModelData* J3DModelLoader::loadBinaryDisplayList(const void* stream, u32 flags)
 {
@@ -403,8 +402,9 @@ void J3DModelLoader::readJoint(const J3DJointBlock* block)
 }
 
 /**
- * @note Address: 0x800709E0
- * @note Size: 0x274
+ * Builds the model's material table from a v26 material block: the name table, one J3DMaterial per
+ * material and, with J3DMLF_UseUniqueMaterials, the shared unique materials they were made from.
+ * Materials with the same source get the same mDiffFlag, so drawing can skip reloading equal state.
  */
 void J3DModelLoader_v26::readMaterial(const J3DMaterialBlock* block, u32 flags)
 {
@@ -424,30 +424,28 @@ void J3DModelLoader_v26::readMaterial(const J3DMaterialBlock* block, u32 flags)
 		mMaterialTable->mUniqueMaterials = nullptr;
 	}
 	if (flags & J3DMLF_UseUniqueMaterials) {
-		for (u16 i = 0; i < mMaterialTable->mUniqueMaterialNum; i++) {
-			factory.create(&mMaterialTable->mUniqueMaterials[i], J3DMaterialFactory::NORMAL, i, flags);
-			mMaterialTable->mUniqueMaterials[i].mDiffFlag = (u32)&mMaterialTable->mUniqueMaterials[i] >> 4;
+		for (u16 uniqueIdx = 0; uniqueIdx < mMaterialTable->mUniqueMaterialNum; uniqueIdx++) {
+			factory.create(&mMaterialTable->mUniqueMaterials[uniqueIdx], J3DMaterialFactory::NORMAL, uniqueIdx, flags);
+			mMaterialTable->mUniqueMaterials[uniqueIdx].mDiffFlag = (u32)&mMaterialTable->mUniqueMaterials[uniqueIdx] >> 4;
 		}
 	}
-	for (u16 i = 0; i < mMaterialTable->mMaterialNum; i++) {
-		mMaterialTable->mMaterials[i] = factory.create(nullptr, J3DMaterialFactory::NORMAL, i, flags);
+	for (u16 matIdx = 0; matIdx < mMaterialTable->mMaterialNum; matIdx++) {
+		mMaterialTable->mMaterials[matIdx] = factory.create(nullptr, J3DMaterialFactory::NORMAL, matIdx, flags);
 	}
+	// The diff flag is an address-based ID of the material's source: equal IDs mean equal settings.
 	if (flags & J3DMLF_UseUniqueMaterials) {
-		for (u16 i = 0; i < mMaterialTable->mMaterialNum; i++) {
-			mMaterialTable->mMaterials[i]->mDiffFlag     = (u32)&mMaterialTable->mUniqueMaterials[factory.getMaterialID(i)] >> 4;
-			mMaterialTable->mMaterials[i]->mOrigMaterial = &mMaterialTable->mUniqueMaterials[factory.getMaterialID(i)];
+		for (u16 matIdx = 0; matIdx < mMaterialTable->mMaterialNum; matIdx++) {
+			mMaterialTable->mMaterials[matIdx]->mDiffFlag     = (u32)&mMaterialTable->mUniqueMaterials[factory.getMaterialID(matIdx)] >> 4;
+			mMaterialTable->mMaterials[matIdx]->mOrigMaterial = &mMaterialTable->mUniqueMaterials[factory.getMaterialID(matIdx)];
 		}
 	} else {
-		for (u16 i = 0; i < mMaterialTable->mMaterialNum; i++) {
-			mMaterialTable->mMaterials[i]->mDiffFlag = ((u32)mMaterialTable->mMaterials >> 4) + factory.getMaterialID(i);
+		for (u16 matIdx = 0; matIdx < mMaterialTable->mMaterialNum; matIdx++) {
+			mMaterialTable->mMaterials[matIdx]->mDiffFlag = ((u32)mMaterialTable->mMaterials >> 4) + factory.getMaterialID(matIdx);
 		}
 	}
 }
 
-/**
- * @note Address: 0x80070CA8
- * @note Size: 0x25C
- */
+// Load v21 materials and optionally link each instance to its shared original.
 void J3DModelLoader_v21::readMaterial_v21(const J3DMaterialBlock_v21* block, u32 flags)
 {
 	J3DMaterialFactory_v21 factory(*block);
@@ -466,22 +464,22 @@ void J3DModelLoader_v21::readMaterial_v21(const J3DMaterialBlock_v21* block, u32
 		mMaterialTable->mUniqueMaterials = nullptr;
 	}
 	if (flags & J3DMLF_UseUniqueMaterials) {
-		for (u16 i = 0; i < mMaterialTable->mUniqueMaterialNum; i++) {
-			factory.create(&mMaterialTable->mUniqueMaterials[i], i, flags);
-			mMaterialTable->mUniqueMaterials[i].mDiffFlag = (u32)&mMaterialTable->mUniqueMaterials[i] >> 4;
+		for (u16 materialIndex = 0; materialIndex < mMaterialTable->mUniqueMaterialNum; materialIndex++) {
+			factory.create(&mMaterialTable->mUniqueMaterials[materialIndex], materialIndex, flags);
+			mMaterialTable->mUniqueMaterials[materialIndex].mDiffFlag = (u32)&mMaterialTable->mUniqueMaterials[materialIndex] >> 4;
 		}
 	}
-	for (u16 i = 0; i < mMaterialTable->mMaterialNum; i++) {
-		mMaterialTable->mMaterials[i] = factory.create(nullptr, i, flags);
+	for (u16 materialIndex = 0; materialIndex < mMaterialTable->mMaterialNum; materialIndex++) {
+		mMaterialTable->mMaterials[materialIndex] = factory.create(nullptr, materialIndex, flags);
 	}
 	if (flags & J3DMLF_UseUniqueMaterials) {
-		for (u16 i = 0; i < mMaterialTable->mMaterialNum; i++) {
-			mMaterialTable->mMaterials[i]->mDiffFlag     = (u32)&mMaterialTable->mUniqueMaterials[factory.getMaterialID(i)] >> 4;
-			mMaterialTable->mMaterials[i]->mOrigMaterial = &mMaterialTable->mUniqueMaterials[factory.getMaterialID(i)];
+		for (u16 materialIndex = 0; materialIndex < mMaterialTable->mMaterialNum; materialIndex++) {
+			mMaterialTable->mMaterials[materialIndex]->mDiffFlag     = (u32)&mMaterialTable->mUniqueMaterials[factory.getMaterialID(materialIndex)] >> 4;
+			mMaterialTable->mMaterials[materialIndex]->mOrigMaterial = &mMaterialTable->mUniqueMaterials[factory.getMaterialID(materialIndex)];
 		}
 	} else {
-		for (u16 i = 0; i < mMaterialTable->mMaterialNum; i++) {
-			mMaterialTable->mMaterials[i]->mDiffFlag = 0xC0000000;
+		for (u16 materialIndex = 0; materialIndex < mMaterialTable->mMaterialNum; materialIndex++) {
+			mMaterialTable->mMaterials[materialIndex]->mDiffFlag = 0xC0000000;
 		}
 	}
 }

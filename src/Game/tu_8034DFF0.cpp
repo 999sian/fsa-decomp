@@ -7,12 +7,12 @@ extern const f32 lbl_805425CC;
 extern const f32 lbl_805425D0;
 extern const f32 lbl_805425D4;
 extern const f32 lbl_805425C0;
-extern const f32 lbl_805425A0;
-extern const f32 lbl_805425A4;
-extern const f32 lbl_805425A8;
-extern const f32 lbl_805425AC;
-extern const f32 lbl_805425B0;
-extern const f32 lbl_804721C8[];
+extern const f32 sYnswSearchOrigin;
+extern const f32 sYnswSearchSpacing;
+extern const f32 sYnswTargetOrigin;
+extern const f32 sYnswTargetSpacing;
+extern const f32 sYnswSearchRadius;
+extern const f32 sYnswFrameHeight[];
 extern "C" f32 PSVECDistance(const Vec* a, const Vec* b);
 extern "C" Vec* GetPlayerPosition(s32 idx);
 extern "C" u8 Player_IsEnabled(s32 idx);
@@ -22,10 +22,10 @@ extern "C" s32 Game_CountActivePlayers(void* mgr);
 extern "C" s32 GetPlayerFormation(s32 idx);
 extern "C" void Actor_PlaySound(Actor* self, s32 soundId, s32 flag);
 extern "C" u8 fn_8023077C(void);
-extern "C" void fn_80230498(s32 idx, Vec* v, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void SetPlayerPoseAtPosition(s32 idx, Vec* v, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_8022FFC4(s32 idx, Vec* v);
-extern "C" void fn_80230FD0(s32 idx, s32 id);
-extern "C" void fn_801F0D20(Actor* self, s32 id);
+extern "C" void PlayPlayerSoundByIndex(s32 idx, s32 id);
+extern "C" void Actor_PlayJingle(Actor* self, s32 id);
 extern "C" u8 fn_80230534(s32 idx);
 extern "C" s32 lbl_804721D4[];
 extern "C" const f32 lbl_805425C4;
@@ -137,18 +137,18 @@ struct YnswActor : public Actor {
     /* 0x254 */ Vec mPlayerPos[4];   // Per-player tracked positions (4 x 0x0C bytes)
 };
 
-extern FsaGameManager* lbl_8053AAF8;
-extern FsaRenderManager* lbl_8053AB10;
+extern FsaGameManager* gGameContext;
+extern FsaRenderManager* gGraphicsMgr;
 extern char lbl_80472210[]; // "enemy_both_sob.bin"
 
-extern "C" void fn_802F86CC(u32 sobRenderer, void* pos, u32 sobResource, s32 spriteId,
+extern "C" void Map_DrawSpriteFrame(u32 sobRenderer, void* pos, u32 sobResource, s32 spriteId,
                             f32 scaleX, f32 scaleY, void* drawParams);
 extern "C" void fn_80307AC8(s32 gbaActorHandle, s32 layerId, void* pos, s32 spriteId,
                             s32 on, s32 modeFlags, s32 targetPlayer);
 
 #define Ynsw_Draw          fn_8034E2F0
 #define Ynsw_Init          fn_8034EAB4
-#define SobRenderer_Draw   fn_802F86CC
+#define SobRenderer_Draw   Map_DrawSpriteFrame
 #define GbaEffect_Dispatch fn_80307AC8
 
 extern "C" char __vt__4YNSW[];
@@ -163,39 +163,46 @@ extern "C" Actor* fn_8034DFF0(Actor* p, s16 freeFlag) {
     return p;
 }
 
-extern "C" void fn_8034E050(YnswActor* this_) {
-    s32 n;
-    u8 used[4];
-    JGeometry::TVec3f pos[4];
-    JGeometry::TVec3f tmp;
+// Assign each corner to the nearest unassigned player, then move its target onto the switch.
+extern "C" void Ynsw_AssignPlayerTargets(YnswActor* floorSwitch) {
+    s32 player;
+    u8 assigned[4];
+    JGeometry::TVec3f playerPos[4];
+    JGeometry::TVec3f searchPoint;
     JGeometry::TVec3f target;
-    s32 i, j, k, nearest;
-    f32 minDist, offX, offZ;
-    for (n=0;n<4;n++) {
-        used[n]=0;
-        pos[n]=*(JGeometry::TVec3f*)GetPlayerPosition(n);
+    s32 candidate, column, row, nearest;
+    f32 minDistance, searchX, targetX;
+
+    for (player = 0; player < 4; player++) {
+        assigned[player] = 0;
+        playerPos[player] = *(JGeometry::TVec3f*)GetPlayerPosition(player);
     }
-    for (j=0;j<2;j++) {
-        offX = lbl_805425A4 * (f32)j + lbl_805425A0;
-        offZ = lbl_805425AC * (f32)j + lbl_805425A8;
-        for(k=0;k<2;k++) {
-            tmp = *(JGeometry::TVec3f*)&this_->field_0C;
-            tmp.x += offX;
-            tmp.y += lbl_805425A4 * (f32)k + lbl_805425A0;
-            nearest=-1;
-            minDist=lbl_805425B0;
-            for(i=0;i<4;i++) {
-                if (!used[i]) {
-                    f32 d=PSVECDistance(&tmp,&pos[i]);
-                    if(minDist>d) {minDist=d;nearest=i;}
+
+    for (column = 0; column < 2; column++) {
+        searchX = sYnswSearchSpacing * (f32)column + sYnswSearchOrigin;
+        targetX = sYnswTargetSpacing * (f32)column + sYnswTargetOrigin;
+        for (row = 0; row < 2; row++) {
+            searchPoint = *(JGeometry::TVec3f*)&floorSwitch->field_0C;
+            searchPoint.x += searchX;
+            searchPoint.y += sYnswSearchSpacing * (f32)row + sYnswSearchOrigin;
+            nearest = -1;
+            minDistance = sYnswSearchRadius;
+            for (candidate = 0; candidate < 4; candidate++) {
+                if (!assigned[candidate]) {
+                    f32 distance = PSVECDistance(&searchPoint, &playerPos[candidate]);
+                    if (minDistance > distance) {
+                        minDistance = distance;
+                        nearest = candidate;
+                    }
                 }
             }
-            target = *(JGeometry::TVec3f*)&this_->field_0C;
-            target.x += offZ;
-            target.y += (lbl_805425AC*(f32)k+lbl_805425A8)+lbl_804721C8[this_->mAnimFrame];
-            JGeometry::TVec3f diff = target-pos[nearest];
-            *(JGeometry::TVec3f*)&this_->mPlayerPos[nearest] = target;
-            used[nearest]=1;
+
+            target = *(JGeometry::TVec3f*)&floorSwitch->field_0C;
+            target.x += targetX;
+            target.y += (sYnswTargetSpacing * (f32)row + sYnswTargetOrigin) + sYnswFrameHeight[floorSwitch->mAnimFrame];
+            JGeometry::TVec3f displacement = target - playerPos[nearest];
+            *(JGeometry::TVec3f*)&floorSwitch->mPlayerPos[nearest] = target;
+            assigned[nearest] = 1;
         }
     }
 }
@@ -249,7 +256,7 @@ extern "C" void fn_8034E49C(YnswActor* floorSwitch) {
         }
 
         advancePressTimer = 0;
-        if (Game_CountActivePlayers(lbl_8053AAF8) != 1) {
+        if (Game_CountActivePlayers(gGameContext) != 1) {
             advancePressTimer = 1;
         } else if (GetPlayerFormation(0) == 2) {
             advancePressTimer = 1;
@@ -283,10 +290,10 @@ extern "C" void fn_8034E49C(YnswActor* floorSwitch) {
                 initialOffset.z = lbl_805425CC;
                 initialOffset.y = lbl_805425CC;
                 initialOffset.x = lbl_805425CC;
-                initialOffset.y = lbl_804721C8[floorSwitch->mAnimFrame];
-                fn_8034E050(floorSwitch);
+                initialOffset.y = sYnswFrameHeight[floorSwitch->mAnimFrame];
+                Ynsw_AssignPlayerTargets(floorSwitch);
                 for (playerIndex = 0; playerIndex < 4; playerIndex++) {
-                    fn_80230498(playerIndex, &floorSwitch->mPlayerPos[playerIndex], 0xe8, 0xff, -0x80, -0x80, 1);
+                    SetPlayerPoseAtPosition(playerIndex, &floorSwitch->mPlayerPos[playerIndex], 0xe8, 0xff, -0x80, -0x80, 1);
                     fn_8022FFC4(playerIndex, &initialOffset);
                 }
                 floorSwitch->mState = 2;
@@ -313,9 +320,9 @@ extern "C" void fn_8034E49C(YnswActor* floorSwitch) {
             contactOffset.y = lbl_805425CC;
             contactOffset.x = lbl_805425CC;
             if (floorSwitch->mPlayerOn[playerIndex] == 1) {
-                contactOffset.y = lbl_804721C8[floorSwitch->mAnimFrame];
+                contactOffset.y = sYnswFrameHeight[floorSwitch->mAnimFrame];
             }
-            if (lbl_804721C8[floorSwitch->mAnimFrame] != lbl_805425CC || floorSwitch->mPlayerWasOn[playerIndex] != floorSwitch->mPlayerOn[playerIndex]) {
+            if (sYnswFrameHeight[floorSwitch->mAnimFrame] != lbl_805425CC || floorSwitch->mPlayerWasOn[playerIndex] != floorSwitch->mPlayerOn[playerIndex]) {
                 fn_8022FFC4(playerIndex, &contactOffset);
             }
         }
@@ -325,7 +332,7 @@ extern "C" void fn_8034E49C(YnswActor* floorSwitch) {
         if (floorSwitch->mSubTimer <= 0) {
             for (playerIndex = 0; playerIndex < 4; playerIndex++) {
                 holdPosition = *(JGeometry::TVec3<f32>*)GetPlayerPosition(playerIndex);
-                fn_80230498(playerIndex, &holdPosition, 0xe8, 0xff, -0x80, -0x80, 1);
+                SetPlayerPoseAtPosition(playerIndex, &holdPosition, 0xe8, 0xff, -0x80, -0x80, 1);
             }
             Actor_PlaySound(floorSwitch, 0x30009, 0);
             floorSwitch->mAnimFrame = 2;
@@ -337,7 +344,7 @@ extern "C" void fn_8034E49C(YnswActor* floorSwitch) {
             pressOffset.z = lbl_805425CC;
             pressOffset.y = lbl_805425CC;
             pressOffset.x = lbl_805425CC;
-            pressOffset.y = lbl_804721C8[floorSwitch->mAnimFrame];
+            pressOffset.y = sYnswFrameHeight[floorSwitch->mAnimFrame];
             fn_8022FFC4(playerIndex, &pressOffset);
         }
         floorSwitch->mSubTimer--;
@@ -348,7 +355,7 @@ extern "C" void fn_8034E49C(YnswActor* floorSwitch) {
             if (floorSwitch->mUnused248 < 0xd) {
                 floorSwitch->mUnused248++;
             } else {
-                fn_801F0D20(floorSwitch, 3);
+                Actor_PlayJingle(floorSwitch, 3);
                 ((YnswVirtShort*)floorSwitch)->v12(0xff, 1);
                 floorSwitch->mSubTimer = 0xf;
                 floorSwitch->mState = 3;
@@ -357,9 +364,9 @@ extern "C" void fn_8034E49C(YnswActor* floorSwitch) {
             floorSwitch->mSubTimer = lbl_804721D4[floorSwitch->mUnused248];
             for (playerIndex = 0; playerIndex < 4; playerIndex++) {
                 sequencePosition = *(JGeometry::TVec3<f32>*)GetPlayerPosition(playerIndex);
-                fn_80230498(playerIndex, &sequencePosition, floorSwitch->mUnused248 + 0xdb, 0xff, -0x80, -0x80, 1);
+                SetPlayerPoseAtPosition(playerIndex, &sequencePosition, floorSwitch->mUnused248 + 0xdb, 0xff, -0x80, -0x80, 1);
                 if (floorSwitch->mUnused248 == 1) {
-                    fn_80230FD0(playerIndex, 0x10001);
+                    PlayPlayerSoundByIndex(playerIndex, 0x10001);
                 }
             }
         }
@@ -398,8 +405,8 @@ extern "C" void Ynsw_Draw(YnswActor* this_) {
 
     s32 spriteId = this_->mAnimFrame + YNSW_SPRITE_BASE_ID;
     if ((s32)this_->field_04 < MAX_TV_LAYER_ID) {
-        u32 sobRes = lbl_8053AAF8->mResMgr->getResource(FOURCC_SOB, lbl_80472210);
-        SobRenderer_Draw(lbl_8053AB10->mSobRenderer, &this_->field_0C, sobRes, spriteId,
+        u32 sobRes = gGameContext->mResMgr->getResource(FOURCC_SOB, lbl_80472210);
+        SobRenderer_Draw(gGraphicsMgr->mSobRenderer, &this_->field_0C, sobRes, spriteId,
                          lbl_805425C0, lbl_805425C0, &drawParams);
     }
     GbaEffect_Dispatch(this_->field_198, this_->field_04, &this_->field_0C,

@@ -9,7 +9,7 @@
 #include "types.h"
 #include "JSystem/J2D/J2DScreen.h"
 #include "JSystem/JFramework/JFWDisplay.h"
-extern u8* lbl_8053AAF8;
+extern u8* gGameContext;
 extern void* gSoundMgr;
 extern u8 lbl_80529DEC[];
 extern u8 gSaveSlots[];
@@ -82,7 +82,7 @@ extern f32 lbl_805439B8;
 extern f32 lbl_805439D8;
 extern f32 lbl_805439E8;
 extern f32 lbl_805439EC;
-extern "C" void fn_8013B490(void* this_);
+extern "C" void Graphics_SetOrthoPort(void* this_);
 extern "C" void fn_8042EB98(void* this_);
 extern "C" void fn_80440EE8(void* this_);
 
@@ -90,7 +90,7 @@ struct T804170EC_Grc {
     u8 pad0[0x10];
     const J2DGrafContext* ctx;
 };
-extern T804170EC_Grc* lbl_8053AB10;
+extern T804170EC_Grc* gGraphicsMgr;
 
 struct T804170EC_Color {
     u8 r, g, b, a;
@@ -241,7 +241,7 @@ extern "C" {
 BOOL fn_8042EC7C(void*);
 BOOL fn_8042EBEC(void*);
 void* Pad_IsTriggered(void*, s32, s32);
-extern void* lbl_8053AD30;
+extern void* gPadState;
 
 void* fn_80414F6C() {
     return ((T80414F6C_Obj*)lbl_8053AE00)->fe0;
@@ -256,7 +256,7 @@ void TU80414F6C::fn_80414F78() {
         }
         break;
     case 1:
-        if (Pad_IsTriggered(lbl_8053AD30, 0x1300, -1)) {
+        if (Pad_IsTriggered(gPadState, 0x1300, -1)) {
             f10a = 2;
         }
         break;
@@ -278,7 +278,7 @@ void TU80414F6C::fn_80415028() {
     if(*(s32*)(p+0x1c)>=0){
         --*(s32*)(p+0x20);
         if(*(s32*)(p+0x1c)>0 && *(s32*)(p+0x20)<=0){
-            u32* seed=(u32*)(lbl_8053AAF8+GAME_RNG_SEED);
+            u32* seed=(u32*)(gGameContext+GAME_RNG_SEED);
             *seed=*seed*0x19660d+0x3c6ef35f;
             u32 bits=(*seed>>9)|0x3f800000;
             s32 n;
@@ -324,10 +324,10 @@ lbl_80529DEC[SHARED_FLAG_OFFSET(0x242)]=0;lbl_80529DEC[SHARED_FLAG_OFFSET(0x252)
 
         return;
     }
-    if(Pad_IsTriggered(lbl_8053AD30,0x1000,-1)){
+    if(Pad_IsTriggered(gPadState,0x1000,-1)){
         *(s32*)(p+0xe0)=4;lbl_80529DEC[SHARED_STATE_OFFSET(0x237)]=3;PlayMenuSound(gSoundMgr,11,-1);return;
     }
-    if(Pad_IsTriggered(lbl_8053AD30,0x100,-1)){
+    if(Pad_IsTriggered(gPadState,0x100,-1)){
         s32 selected=*(s32*)(p+0x10)+*(s32*)(p+0xc)*5;
         if(selected>=5)gSaveSlots[0x81+0xc8**(s32*)(gSaveSlots+0x10)]=1;else gSaveSlots[0x81+0xc8**(s32*)(gSaveSlots+0x10)]=0;
 
@@ -340,8 +340,8 @@ lbl_80529DEC[SHARED_FLAG_OFFSET(0x242)]=0;lbl_80529DEC[SHARED_FLAG_OFFSET(0x252)
         }else if(*(s32*)(p+0x1c)==-1){*(s32*)(p+0x1c)=25;*(s32*)(p+0x20)=1;*(s32*)(p+0x18)=1;}
         return;
     }
-    if(Pad_IsTriggered(lbl_8053AD30,0x200,-1)){*(s32*)(p+0xe0)=4;PlayMenuSound(gSoundMgr,11,-1);return;}
-    if(Pad_IsRepeated(lbl_8053AD30,1,-1)){
+    if(Pad_IsTriggered(gPadState,0x200,-1)){*(s32*)(p+0xe0)=4;PlayMenuSound(gSoundMgr,11,-1);return;}
+    if(Pad_IsRepeated(gPadState,1,-1)){
         --*(s32*)(p+0x10);if(*(s32*)(p+0x10)<0)*(s32*)(p+0x10)=4;
         if(*(s32*)(p+0x10)==oldCol)return;
         s32 selected=*(s32*)(p+0x10)+*(s32*)(p+0xc)*5;
@@ -364,7 +364,7 @@ y=getBounds__7J2DPaneFv((*(J2DScreen**)(p+0x24))->search(*tag))->i.y;
 (*(J2DScreen**)(p+0x24))->search(0x4e646174613034ULL)->move(x,y);
 }
 PlayMenuSound(gSoundMgr,38,-1);return;
-    }else if(Pad_IsRepeated(lbl_8053AD30,2,-1)){
+    }else if(Pad_IsRepeated(gPadState,2,-1)){
         ++*(s32*)(p+0x10);if(*(s32*)(p+0xc)<2 && *(s32*)(p+0x10)>4)*(s32*)(p+0x10)=0;
         if(*(s32*)(p+0x10)==oldCol)return;
         s32 selected=*(s32*)(p+0x10)+*(s32*)(p+0xc)*5;
@@ -387,7 +387,7 @@ y=getBounds__7J2DPaneFv((*(J2DScreen**)(p+0x24))->search(*tag))->i.y;
 (*(J2DScreen**)(p+0x24))->search(0x4e646174613034ULL)->move(x,y);
 }
 PlayMenuSound(gSoundMgr,38,-1);return;
-    }else if(Pad_IsRepeated(lbl_8053AD30,8,-1)){
+    }else if(Pad_IsRepeated(gPadState,8,-1)){
         --*(s32*)(p+0xc);if(*(s32*)(p+0xc)<0)*(s32*)(p+0xc)=2;
         if(*(s32*)(p+0xc)==oldRow)return;
         s32 selected=*(s32*)(p+0x10)+*(s32*)(p+0xc)*5;
@@ -409,7 +409,7 @@ y=getBounds__7J2DPaneFv((*(J2DScreen**)(p+0x24))->search(*tag))->i.y;
 (*(J2DScreen**)(p+0x24))->search(0x4e646174613034ULL)->move(x,y);
 }
 PlayMenuSound(gSoundMgr,38,-1);return;
-    }else if(Pad_IsRepeated(lbl_8053AD30,4,-1)){
+    }else if(Pad_IsRepeated(gPadState,4,-1)){
         ++*(s32*)(p+0xc);if(*(s32*)(p+0xc)>2)*(s32*)(p+0xc)=0;
         if(*(s32*)(p+0xc)==oldRow)return;
         s32 selected=*(s32*)(p+0x10)+*(s32*)(p+0xc)*5;
@@ -638,7 +638,7 @@ extern "C" void fn_804170EC(u8* stageSelect) {
     column = *(s32*)(menu + 0x10);
     selectionOrAlpha = column + row * 5;
     JFWDisplay::getManager()->setClearColor(JUtility::TColor(0, 0, 0, 0));
-    fn_8013B490(lbl_8053AB10);
+    Graphics_SetOrthoPort(gGraphicsMgr);
 
     if (*(u8*)(menu + BATTLE_OFFSET(0x109)) != 0) {
         if (selectionOrAlpha < 10) {
@@ -711,7 +711,7 @@ extern "C" void fn_804170EC(u8* stageSelect) {
         ((T80416BD0_Child*)(*(J2DScreen**)(menu + 0x24))->search('Pocur02'))->slot9(selectionOrAlpha);
 
     }
-    (*(J2DScreen**)(menu + 0x24))->draw(lbl_805439CC, lbl_805439CC, lbl_8053AB10->ctx);
+    (*(J2DScreen**)(menu + 0x24))->draw(lbl_805439CC, lbl_805439CC, gGraphicsMgr->ctx);
 
     if (*(u8*)(menu + BATTLE_OFFSET(0x109)) == 2) {
         fn_8042EB98(lbl_8053AEC4);

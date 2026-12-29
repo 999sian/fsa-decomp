@@ -3,10 +3,10 @@
 #include "Game/ItemBase.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JKernel/JKRArchive.h"
-extern "C" void fn_802F86CC(void* mgr, void* pos, void* res, s32 id, DrawRec* rec, f32 sx, f32 sy);
+extern "C" void Map_DrawSpriteFrame(void* mgr, void* pos, void* res, s32 id, DrawRec* rec, f32 sx, f32 sy);
 extern "C" void Actor_DrawSobSprite(void* a, const char* name, s32 id, DrawRec* rec, s32 p5, s32 p6, s32 p7, f32 f6, f32 f7);
-extern void* lbl_8053AAF8;
-extern void* lbl_8053AB10;
+extern void* gGameContext;
+extern void* gGraphicsMgr;
 extern char lbl_80464C30[];
 extern char lbl_80464C44[];
 extern const f32 lbl_8053C8C4;
@@ -23,7 +23,7 @@ extern "C" void __dl__FPv(void* p);
 extern "C" void ReleaseEmitter(void* handle);
 extern void* lbl_8049CC34[];
 extern "C" void v01__5ActorFv(void* this_);
-extern "C" void fn_801D2608(void*, void*, s32);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void*, void*, s32);
 extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
 extern "C" void fn_801D1F14(void*, f32);
 extern u8 lbl_80539F28[8];
@@ -42,7 +42,7 @@ extern u32 lbl_80464C0C[];
 extern u32 lbl_80464BE8[];
 extern "C" void v03__5ActorFv(void* this_);
 extern "C" void detach__5ActorFv(void* this_);
-extern "C" void fn_80239914(void* box, u32 a, u32 b);
+extern "C" void Players_RegisterArea(void* box, u32 a, u32 b);
 extern "C" s32 fn_8023AA18(void* box, s32 room, void* vec = 0);
 extern "C" s32 fn_8023AB94(void* box, s32 room, void* vec);
 extern "C" s32 FindPlayerTouchingBox(void* box, s32 room, void* vec);
@@ -51,7 +51,7 @@ extern "C" s32 fn_8023AE34(void* box, s32 room, void* vec);
 extern "C" void fn_802379E4(s32 idx, void* vec);
 extern "C" s32 Actor_FindOverlappingPlayer(void* this_, void* a, void* b, u32 c, s32 d);
 extern "C" void Actor_PlaySound(void* this_, u32 code, u32 z);
-extern "C" void fn_801F0D20(void* this_, s32 p);
+extern "C" void Actor_PlayJingle(void* this_, s32 p);
 extern "C" s32 fn_801F2718(void* this_, u32 code);
 extern "C" void* GetActorPool(void);
 extern "C" void Actor_CreateByID(void* mgr, u32 name, u32 room, void* pos, u32 arg, s32 a, s32 b);
@@ -62,7 +62,7 @@ extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
 extern "C" void* fn_8020D58C(void);
 extern "C" void fn_8020D7D0(void* entry, u32 handle);
-extern "C" s32 fn_801CD950(void* value, f32 target, f32 step);
+extern "C" s32 ApproachByStep(void* value, f32 target, f32 step);
 extern "C" s32 SpawnParticleEffect(u32 room, void* pos, f32 scale, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
 extern "C" void fn_801D1C18(void* p);
 extern "C" void v06__5ActorFv(void* this_);
@@ -97,8 +97,8 @@ struct ICWLBox {
 };
 
 static inline void icwlDrawSprite(void* pos, const char* name, s32 id, DrawRec* rec) {
-    void* res = (*(JKRArchive**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x534f4220, name);
-    fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), pos, res, id, rec, lbl_8053C8BC, lbl_8053C8BC);
+    void* res = (*(JKRArchive**)((u8*)gGameContext + GAME_UI_ARCHIVE))->getResource(0x534f4220, name);
+    Map_DrawSpriteFrame(*(void**)((u8*)gGraphicsMgr + 0x20), pos, res, id, rec, lbl_8053C8BC, lbl_8053C8BC);
 }
 
 extern int __float_epsilon[];
@@ -270,7 +270,7 @@ extern "C" void fn_8011E030(u8* iceWall) {
     enum IceWallState { Intact, Melting, Melted };
     switch (*(s32*)(iceWall + 0x234)) {
     case Intact:
-        fn_80239914(&bounds, *(s32*)(iceWall + 0x4), *(u32*)(iceWall + 0x198));
+        Players_RegisterArea(&bounds, *(s32*)(iceWall + 0x4), *(u32*)(iceWall + 0x198));
         if (icwlHitPlayer(iceWall)) {
             break;
         }
@@ -298,7 +298,7 @@ extern "C" void fn_8011E030(u8* iceWall) {
         }
         break;
     case Melting:
-        if (fn_801CD950(iceWall + 0x240, lbl_8053C8D4, lbl_8053C8D8) == 0) {
+        if (ApproachByStep(iceWall + 0x240, lbl_8053C8D4, lbl_8053C8D8) == 0) {
             u8* emitter = *(u8**)(iceWall + 0x27C);
             if (emitter != 0) {
                 *(u32*)(emitter + 0xF4) |= 1;
@@ -308,13 +308,13 @@ extern "C" void fn_8011E030(u8* iceWall) {
             case 0:
                 break;
             case 1:
-                fn_801F0D20(iceWall, 3);
+                Actor_PlayJingle(iceWall, 3);
                 break;
             case 2:
-                fn_801F0D20(iceWall, 0x42);
+                Actor_PlayJingle(iceWall, 0x42);
                 break;
             case 3:
-                fn_801F0D20(iceWall, 6);
+                Actor_PlayJingle(iceWall, 6);
                 break;
             }
             if (*(s32*)(iceWall + 0x23C) != 0) {
@@ -388,7 +388,7 @@ extern "C" void fn_8011E4FC(u8* this_) {
     *(s32*)(this_ + 0xB0) = 0x06040304;
     *(s32*)(this_ + 0x118) = 0;
     *(s32*)(this_ + 0xBC) = 3;
-    fn_801D2608(this_ + 0x244, lbl_80539F28, 1);
+    AnmSeqCtrl_SetSequenceTable(this_ + 0x244, lbl_80539F28, 1);
     AnmSeqCtrl_SetSeq(this_ + 0x244, 0, 2, 0);
     fn_801D1F14(this_ + 0x244, lbl_8053C8B8);
 }

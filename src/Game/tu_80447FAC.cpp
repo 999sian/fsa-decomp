@@ -78,13 +78,13 @@ struct Obj80447C30 {
     u8 f28, f29, f2a, f2b, f2c;
 };
 
-extern "C" void fn_8013B490(void*);
-extern u8* lbl_8053AB10;
+extern "C" void Graphics_SetOrthoPort(void*);
+extern u8* gGraphicsMgr;
 extern f32 lbl_80543DA0;
 struct J2DGrafContext;
 extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(J2DScreen*, f32, f32, const J2DGrafContext*);
 
-extern "C" u8* lbl_8053AED0;
+extern "C" u8* gHud;
 extern "C" f32 Hud_GetTopSlideOffset(u8*);
 extern "C" f32 Hud_GetBottomSlideOffset(u8*);
 extern "C" void PaneState_MoveFromCenter(void*, f32, f32);
@@ -95,11 +95,11 @@ extern "C" void PaneState_MoveFromCenter(void*, f32, f32);
 extern "C" void CounterHud_Update(Obj80447C30* hud) {
     for (int player = 0; player < 4; player++) {
         if (player < 2) {
-            PaneState_MoveFromCenter(hud->a[player], lbl_80543DA0, Hud_GetTopSlideOffset(lbl_8053AED0));
-            PaneState_MoveFromCenter(hud->b[player], lbl_80543DA0, Hud_GetTopSlideOffset(lbl_8053AED0));
+            PaneState_MoveFromCenter(hud->a[player], lbl_80543DA0, Hud_GetTopSlideOffset(gHud));
+            PaneState_MoveFromCenter(hud->b[player], lbl_80543DA0, Hud_GetTopSlideOffset(gHud));
         } else {
-            PaneState_MoveFromCenter(hud->a[player], lbl_80543DA0, Hud_GetBottomSlideOffset(lbl_8053AED0));
-            PaneState_MoveFromCenter(hud->b[player], lbl_80543DA0, Hud_GetBottomSlideOffset(lbl_8053AED0));
+            PaneState_MoveFromCenter(hud->a[player], lbl_80543DA0, Hud_GetBottomSlideOffset(gHud));
+            PaneState_MoveFromCenter(hud->b[player], lbl_80543DA0, Hud_GetBottomSlideOffset(gHud));
         }
         if (hud->f2c & (u8)(1 << player)) {
             if (!hud->screen->search(sCounterHudPaneTags[player].tag0)->isVisible()) {
@@ -127,11 +127,11 @@ extern "C" void CounterHud_Update(Obj80447C30* hud) {
     }
     hud->f2c = 0;
 }
-extern "C" void fn_804482EC(void* self_) {
+extern "C" void CounterHud_Draw(void* self_) {
     u8* self = (u8*)self_;
-    fn_8013B490(lbl_8053AB10);
+    Graphics_SetOrthoPort(gGraphicsMgr);
     f32 f = lbl_80543DA0;
-    draw__9J2DScreenFffPC14J2DGrafContext(*(J2DScreen**)(self + 4), f, f, *(const J2DGrafContext**)(lbl_8053AB10 + 0x10));
+    draw__9J2DScreenFffPC14J2DGrafContext(*(J2DScreen**)(self + 4), f, f, *(const J2DGrafContext**)(gGraphicsMgr + 0x10));
 }
 
 extern "C" void* GetSharedArchiveResource(u32 type, const char* name);

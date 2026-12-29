@@ -5,7 +5,7 @@
 #include "Game/Actor.h"
 
 
-extern "C" void fn_802F601C(void*,void*,s32,s32,f32,f32);
+extern "C" void SpriteMgr_AddWarpEffect(void*,void*,s32,s32,f32,f32);
 extern "C" s32 fn_8023725C(s32);
 extern "C" u8 fn_8023AAF8(s32,void*,s32,void*);
 extern "C" u8 fn_8023A5B8(s32);
@@ -14,8 +14,8 @@ extern "C" JGeometry::TVec3f* fn_8023A478(s32);
 extern "C" s32 Actor_Spawn(void*,u32,s32,void*,s32);
 extern "C" Actor* ActorPool_GetByHandle(void*,s32);
 extern "C" void SpawnParticleEffect(s32,void*,s32,s32,s32,s32,s32,s32,f32);
-extern "C" char* lbl_8053AAF8;
-extern "C" char* lbl_8053AB10;
+extern "C" char* gGameContext;
+extern "C" char* gGraphicsMgr;
 extern const f32 lbl_80540AF4;
 extern const f32 lbl_80540B00;
 extern const f32 lbl_80540B04;
@@ -27,7 +27,7 @@ extern const f32 lbl_80540B28;
 static inline void interactionVelocity(JGeometry::TVec3f& v, f32 x, f32 y, f32 z) { v.set(x,y,z); }
 struct InteractionRng { u8 pad[GAME_RNG_SEED]; u32 seed; };
 static inline f32 interactionRandStruct() {
-    InteractionRng* r = (InteractionRng*)lbl_8053AAF8;
+    InteractionRng* r = (InteractionRng*)gGameContext;
     r->seed = r->seed * 1664525u + 1013904223u;
     u32 bits = (r->seed >> 9) | 0x3f800000u;
     return *(f32*)&bits - 1.0f;
@@ -95,7 +95,7 @@ extern "C" void fn_802B8FE0(Actor* self) {
         if ((*(f32*)(p+0x244)>0.0f || *(f32*)(p+0x248)>0.0f)) {
             f32 effectY = *(f32*)(p+0x248);
             if (*(s32*)(p+4)<8) {
-            fn_802F601C(*(void**)(lbl_8053AB10+0x20),p+0xc,5,0,*(f32*)(p+0x244),effectY);
+            SpriteMgr_AddWarpEffect(*(void**)(gGraphicsMgr+0x20),p+0xc,5,0,*(f32*)(p+0x244),effectY);
             }
         }
         if (*(u8*)(p+0x24c)==1) {

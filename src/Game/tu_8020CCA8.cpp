@@ -22,8 +22,8 @@ extern "C" bool fn_801E1D9C();
 extern "C" u8 fn_801E1D7C(u8* o);
 extern "C" void Actor_DrawShadow(s32 idx, f32* pos, u8* p3, u32 mask, u8* p5, u32 p6, u8* p7);
 extern "C" void Actor_DrawSpriteShadow(u8* a, s32 b, f32* v, u8* rec);
-extern "C" void fn_801CD0D0(f32* a, f32* b);
-extern "C" void fn_802F86CC(void* a, void* b, void* c, u32 d, f32 e, f32 f, void* g);
+extern "C" void Area_GbaToTvPos(f32* a, f32* b);
+extern "C" void Map_DrawSpriteFrame(void* a, void* b, void* c, u32 d, f32 e, f32 f, void* g);
 extern "C" int __float_epsilon[];
 struct CCA8ResMgr {
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
@@ -31,8 +31,8 @@ struct CCA8ResMgr {
 };
 extern "C" void Actor_SyncSpriteToGba(s32 x, s32 y, u8* v, s32 p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern "C" u8 sEnemyBoth2SobFile_8020CCA8[];
-extern "C" void* lbl_8053AAF8;
-extern "C" void* lbl_8053AB10;
+extern "C" void* gGameContext;
+extern "C" void* gGraphicsMgr;
 extern "C" const f32 lbl_8053FA00;
 extern "C" const f32 lbl_8053FA04;
 extern "C" const f32 lbl_8053FA08;
@@ -79,11 +79,11 @@ extern "C" void Enemy8020_DrawSprite(u8* actor) {
             Actor_DrawShadow(*(s32*)(self + 4), (f32*)(self + 0xc), rec.ids, shadowMask, sEnemyBoth2SobFile_8020CCA8, frame, 0);
         }
         if (*(s32*)(self + 4) < 8) {
-            void* sprites = ((CCA8ResMgr*)*(void**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->get('SOB ', sEnemyBoth2SobFile_8020CCA8);
-            fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), self + 0xc, sprites, frame, lbl_8053FA08, lbl_8053FA08, rec.ids);
+            void* sprites = ((CCA8ResMgr*)*(void**)((u8*)gGameContext + GAME_UI_ARCHIVE))->get('SOB ', sEnemyBoth2SobFile_8020CCA8);
+            Map_DrawSpriteFrame(*(void**)((u8*)gGraphicsMgr + 0x20), self + 0xc, sprites, frame, lbl_8053FA08, lbl_8053FA08, rec.ids);
         }
         if (*(s32*)(self + 4) == 8) {
-            fn_801CD0D0((f32*)(self + 0xc), gbaPos);
+            Area_GbaToTvPos((f32*)(self + 0xc), gbaPos);
             Actor_DrawSpriteShadow(sEnemyBoth2SobFile_8020CCA8, frame, gbaPos, rec.ids);
         }
         Actor_SyncSpriteToGba(*(s32*)(self + 0x198), *(s32*)(self + 4), self + 0xc, frame, 0, 2, -1, 1, 0, 0);

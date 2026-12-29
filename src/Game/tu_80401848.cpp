@@ -349,6 +349,7 @@ struct LoaderQueue {
 
 static OSThread sLoaderThread;
 static u8 sLoaderStack[0x1000] __attribute__((aligned(32)));
+// Before the loader thread starts, static initialization sets up its one-message queue and mutex.
 static LoaderQueue sLoaderQueue;
 
 extern "C" void* fn_80402054(void* param);

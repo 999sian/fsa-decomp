@@ -110,13 +110,13 @@ extern "C" void state3__11Unk8035E8CCFv(void* this_) {
     }
 }
 
-extern "C" void fn_80230498(s32 a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g);
+extern "C" void SetPlayerPoseAtPosition(s32 a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g);
 extern "C" void state2__11Unk8035E8CCFv(void* this_) {
     s32 i;
     f32 y;
     if (*(s32*)((char*)this_ + 0x234) == 0) {
         *(f32*)((char*)this_ + 0x10) = *(f32*)((char*)this_ + 0x10) + lbl_805429B8;
-        fn_80230498(0, (char*)this_ + 0xc, *(s32*)((char*)this_ + 0x250) + *(s32*)((char*)this_ + 0x248), 0xff, -0x80, -0x80, 1);
+        SetPlayerPoseAtPosition(0, (char*)this_ + 0xc, *(s32*)((char*)this_ + 0x250) + *(s32*)((char*)this_ + 0x248), 0xff, -0x80, -0x80, 1);
         *(f32*)((char*)this_ + 0x260) = *(f32*)((char*)this_ + 0x10);
         for (i = 0; i < 3; i++) {
             f32 vec[3];
@@ -124,7 +124,7 @@ extern "C" void state2__11Unk8035E8CCFv(void* this_) {
             vec[0] = *(f32*)((char*)this_ + 0x254 + i * 4);
             vec[1] = y;
             vec[2] = lbl_805429BC;
-            fn_80230498(i + 1, vec, *(s32*)((char*)this_ + 0x264) + *(s32*)((char*)this_ + 0x268), 0xff, -0x80, -0x80, 1);
+            SetPlayerPoseAtPosition(i + 1, vec, *(s32*)((char*)this_ + 0x264) + *(s32*)((char*)this_ + 0x268), 0xff, -0x80, -0x80, 1);
         }
         *(s32*)((char*)this_ + 0x264) = -1;
         *(s32*)((char*)this_ + 0x234) = 0x17c;
@@ -216,7 +216,7 @@ extern "C" void fn_8035EE34(void* this_) {
     }
     (((Unk8035E8CC*)this_)->*lbl_804AD7F8[*(s32*)((char*)this_ + 0x230)])();
     if (*(s32*)((char*)this_ + 0x264) >= 0) {
-        fn_80230498(0, (char*)this_ + 0xc, *(s32*)((char*)this_ + 0x250) + *(s32*)((char*)this_ + 0x248), 0xff, -0x80, -0x80, 1);
+        SetPlayerPoseAtPosition(0, (char*)this_ + 0xc, *(s32*)((char*)this_ + 0x250) + *(s32*)((char*)this_ + 0x248), 0xff, -0x80, -0x80, 1);
         z = lbl_805429BC;
         v = (f32*)this_;
         for (i = 0; i < 3; i++) {
@@ -224,7 +224,7 @@ extern "C" void fn_8035EE34(void* this_) {
             pos[0] = v[0x254 / 4];
             pos[1] = y;
             pos[2] = z;
-            fn_80230498(i + 1, pos, *(s32*)((char*)this_ + 0x264) + *(s32*)((char*)this_ + 0x268), 0xff, -0x80, -0x80, 1);
+            SetPlayerPoseAtPosition(i + 1, pos, *(s32*)((char*)this_ + 0x264) + *(s32*)((char*)this_ + 0x268), 0xff, -0x80, -0x80, 1);
             v++;
         }
     } else {
@@ -236,7 +236,7 @@ extern "C" void fn_8035EE34(void* this_) {
         if (IsPlayerLinked(n)) {
             n = GetPlayerLinkTargetIndex(n);
         }
-        fn_80230498(n, (char*)this_ + 0xc, *(s32*)((char*)this_ + 0x250) + *(s32*)((char*)this_ + 0x248), 0xff, -0x80, -0x80, 1);
+        SetPlayerPoseAtPosition(n, (char*)this_ + 0xc, *(s32*)((char*)this_ + 0x250) + *(s32*)((char*)this_ + 0x248), 0xff, -0x80, -0x80, 1);
     }
 }
 

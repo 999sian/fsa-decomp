@@ -31,7 +31,7 @@ void Tbgn_EmptyHook1(void) {}
 void Tbgn_EmptyHook2(void) {}
 }
 
-extern char* lbl_8053AB10;
+extern char* gGraphicsMgr;
 extern "C" u16 MapData_GetTile(void* mgr, s32 room, s32 idx);
 extern "C" void MapData_SetTile(void* mgr, s32 room, s32 idx, u16 value);
 extern "C" void fn_80226CA8(s32 idx, s32 room, TbgnVec* out);
@@ -55,13 +55,13 @@ extern "C" void fn_802F3FE4(TbgnActor* p) {
 #endif
     for (y = 0; y < mainRoomRows; y++) {
         for (x = 0; x < 32; x++) {
-            tile = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), 0, p->mTileScanIndex) & 0x3FF;
+            tile = MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), 0, p->mTileScanIndex) & 0x3FF;
             if (tile == 0x41) {
                 if (!fn_802D76A8(GetAreaManager(), sw)) {
                     fn_80226CA8(p->mTileScanIndex, 0, &pos);
                     Actor_CreateByID(GetActorPool(), 'TBO2', 0, &pos, tile, sw, -1);
                 } else {
-                    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), 0, p->mTileScanIndex, 0x12);
+                    MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), 0, p->mTileScanIndex, 0x12);
                 }
                 sw++;
             }
@@ -73,13 +73,13 @@ extern "C" void fn_802F3FE4(TbgnActor* p) {
         p->mTileScanIndex = 0;
         for (y2 = 0; y2 < 32; y2++) {
             for (x2 = 0; x2 < 32; x2++) {
-                tile = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), room, p->mTileScanIndex) & 0x3FF;
+                tile = MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), room, p->mTileScanIndex) & 0x3FF;
                 if (tile == 0x41) {
                     if (!fn_802D76A8(GetAreaManager(), sw)) {
                         fn_80226CA8(p->mTileScanIndex, room, &pos);
                         Actor_CreateByID(GetActorPool(), 'TBO2', room, &pos, tile, sw, -1);
                     } else {
-                        MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), room, p->mTileScanIndex, 0x12);
+                        MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), room, p->mTileScanIndex, 0x12);
                     }
                     sw++;
                 }

@@ -27,12 +27,12 @@ public:
     virtual void vf14();
     virtual void* vf18(u32 type, const char* name);
 };
-extern u8* lbl_8053AAF8;
-extern u8* lbl_8053AB10;
-extern const char* lbl_804AB518[];
-extern const char lbl_804718D0[];
+extern u8* gGameContext;
+extern u8* gGraphicsMgr;
+extern const char* sOsinSaidTextureNames[];
+extern const char sOsinSobName[];
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_802F86CC(void* a, void* b, void* c, u32 d, void* e, f32 f, f32 g);
+extern "C" void Map_DrawSpriteFrame(void* a, void* b, void* c, u32 d, void* e, f32 f, f32 g);
 extern "C" void fn_802F745C(void* a, void* b, void* c, void* d);
 extern "C" void Actor_SyncSpriteToGba(void* p, s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 
@@ -50,13 +50,15 @@ extern "C" Actor* fn_803276C4(Actor* p, s16 n) {
     return p;
 }
 
-extern "C" void fn_80327724(u8* this_) {
-    if (*(f32*)(this_ + 0x25c) != 0.0f) {
+// Draws the weight stone: scaled by (size + 1) * scale from enemy_both2_sob on the TV and synced to the GBA;
+// in area 7, stage 2 it is drawn flat with its said_*.bti texture instead.
+extern "C" void Osin_Draw(Osin* osin) {
+    if (osin->scale != 0.0f) {
         if (*(s32*)((u8*)GetAreaManager() + 4) != 7 || *(s32*)((u8*)GetAreaManager() + 8) != 2) {
             DrawRec rec;
             f32 mtx[3][4];
             PSMTXIdentity(mtx);
-            f32 s = (f32)(*(s32*)(this_ + 0x240) + 1) * *(f32*)(this_ + 0x25c);
+            f32 s = (f32)(osin->size + 1) * osin->scale;
             mtx[0][1] = 0.0f;
             mtx[0][2] = 0.0f;
             mtx[0][0] = s;
@@ -67,17 +69,17 @@ extern "C" void fn_80327724(u8* this_) {
             mtx[2][1] = 0.0f;
             mtx[2][2] = s;
             rec.w18 = mtx;
-            s32 id = *(s32*)(this_ + 0x234) + 0x141;
-            if (*(s32*)(this_ + 4) < 8) {
-                void* res = (*(ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->vf18('SOB ', lbl_804718D0);
-                fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, res, id, &rec, 1.0f, 1.0f);
+            s32 spriteId = osin->frame + 0x141;
+            if ((s32)osin->mRoom < 8) {
+                void* sprites = (*(ResMgr**)(gGameContext + GAME_UI_ARCHIVE))->vf18('SOB ', sOsinSobName);
+                Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), &osin->mPos, sprites, spriteId, &rec, 1.0f, 1.0f);
             }
-            Actor_SyncSpriteToGba(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, *(s32*)(this_ + 0x234) + 0x141,
-                        *(s32*)(this_ + 0x240) != 0, 2, -1, 0, 0, 0);
+            Actor_SyncSpriteToGba((void*)osin->field_198, osin->mRoom, &osin->mPos, osin->frame + 0x141,
+                        osin->size != 0, 2, -1, 0, 0, 0);
         } else {
-            void* res = (*(ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->vf18(0x54494d47, lbl_804AB518[*(s32*)(this_ + 0x250)]);
-            if (*(s32*)(this_ + 4) < 8) {
-                fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, res, 0);
+            void* texture = (*(ResMgr**)(gGameContext + GAME_UI_ARCHIVE))->vf18('TIMG', sOsinSaidTextureNames[osin->anim]);
+            if ((s32)osin->mRoom < 8) {
+                fn_802F745C(*(void**)(gGraphicsMgr + 0x20), &osin->mPos, texture, 0);
             }
         }
     }
@@ -88,13 +90,13 @@ extern "C" void Actor_PlaySound(void* a, s32 b, s32 c);
 extern "C" u8 fn_80230188(s32);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32);
 extern "C" s32 Player_GetFacingByIndex(s32);
-extern "C" void fn_80230498(s32,void*,s32,s32,s32,s32,s32);
+extern "C" void SetPlayerPoseAtPosition(s32,void*,s32,s32,s32,s32,s32);
 extern "C" u8 fn_801F6758(f32*,s32,f32);
 static inline u8 osinRoomCheck(Actor* actor, const f32 margin) {
     return fn_801F6758(&actor->field_0C.x,actor->field_04,margin);
 }
-extern "C" u8 fn_801F2618(Actor*,s32,s32);
-extern "C" void fn_80239914(void*,s32,s32);
+extern "C" u8 Actor_ResolveTerrainCollision(Actor*,s32,s32);
+extern "C" void Players_RegisterArea(void*,s32,s32);
 extern "C" u8 Player_IsEnabled(s32);
 extern "C" u8 Player_IsBeingCarried(s32);
 extern "C" u8 fn_8023B0F4(s32,void*,s32,s32,f32);
@@ -155,16 +157,16 @@ extern "C" void fn_803279D0(Osin* p) {
             if(fn_80230188(i) && p->moving==1) {
                 JGeometry::TVec3<f32> pos(*GetPlayerPosition(i));
                 pos+=*(JGeometry::TVec3<f32>*)&p->field_3C;
-                fn_80230498(i,&pos,Player_GetFacingByIndex(i)+60,0xff,-128,-128,1);
+                SetPlayerPoseAtPosition(i,&pos,Player_GetFacingByIndex(i)+60,0xff,-128,-128,1);
             }
         }
     }
     f32 margin=-40.0f;
     f32* pos=&p->field_0C.x;
     s32 room=p->field_04;
-    if(!fn_801F6758(pos,room,margin)) blocked=fn_801F2618(p,0,0);
+    if(!fn_801F6758(pos,room,margin)) blocked=Actor_ResolveTerrainCollision(p,0,0);
     p->weight=0;
-    fn_80239914(&box,p->field_04,p->field_198);
+    Players_RegisterArea(&box,p->field_04,p->field_198);
     switch(p->field_94) {
     case 0: case 1:
         p->players[0]=0;
@@ -253,7 +255,7 @@ extern "C" void fn_803279D0(Osin* p) {
                     area = OSIN_S32(GetAreaManager(),0x18);
                     void* mgr = GetAreaManager();
                     fn_802D9FE8(GetAreaManager(),OSIN_S32(mgr,0x14)+1,area);
-                    fn_80136798(lbl_8053AAF8,17,0);
+                    fn_80136798(gGameContext,17,0);
                 }
             } else if(p->field_94==3) {
                 void* bounds=GetAreaManager();
@@ -261,7 +263,7 @@ extern "C" void fn_803279D0(Osin* p) {
                     area=OSIN_S32(GetAreaManager(),0x18);
                     void* mgr=GetAreaManager();
                     fn_802D9FE8(GetAreaManager(),OSIN_S32(mgr,0x14)-1,area);
-                    fn_80136798(lbl_8053AAF8,17,0);
+                    fn_80136798(gGameContext,17,0);
                 }
             }
             if(blocked || p->timer==0) {

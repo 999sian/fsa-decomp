@@ -129,7 +129,7 @@ extern "C" void fn_801AF678(char* this_) {
     }
 }
 
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern "C" s32 Game_CountActivePlayers(void* game);
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, u32 arg, void* pos, u32 arg2, s32 a, s32 b);
@@ -153,7 +153,7 @@ extern "C" void fn_801AF05C(char* this_) {
     *(s32*)(this_ + 0x234) = 0;
     *(s32*)(this_ + 0x238) = 0;
     *(s32*)(this_ + 0x23c) = 0;
-    if (Game_CountActivePlayers(lbl_8053AAF8) <= 1) {
+    if (Game_CountActivePlayers(gGameContext) <= 1) {
         s32 i = (*(u32*)(this_ + 0x90) >> 8) & 0xf;
         if (i > 2) {
             i = 0;
@@ -208,10 +208,10 @@ static inline void okamSetBoxD(char* this_, f32 l, f32 t, f32 r, f32 b) {
 }
 
 extern "C" s32 Actor_FindOverlappingPlayer(char* this_, s32 a, s32 b, s32 c, s32 d);
-extern "C" void fn_801F2B7C(char* this_, s32 a, s32 b, s32 c);
+extern "C" void Actor_HitOverlappingPlayers(char* this_, s32 a, s32 b, s32 c);
 extern "C" void Actor_FindNearestPlayer(char* this_, s32 handle, s32 a, s32* out, s32 b, s32 c, s32 d, s32 e);
 extern "C" u8 fn_801F305C(char* this_);
-extern "C" u8 fn_801F2618(char* this_, s32 a, s32 b);
+extern "C" u8 Actor_ResolveTerrainCollision(char* this_, s32 a, s32 b);
 extern "C" u8 fn_80237948(s32 idx, f32* pos);
 extern "C" void SpawnParticleEffect(s32 handle, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void Actor_PlaySound(char* this_, s32 a, s32 b);
@@ -240,7 +240,7 @@ extern "C" void fn_801AF1EC(char* okam) {
                         7.0f + ((OkamCollisionStateFields*)okam)->offsetX, 18.0f + ((OkamCollisionStateFields*)okam)->offsetY);
         }
         *(OkamBox*)(okam + 0x80) = *(OkamBox*)(okam + 0x60);
-        fn_801F2B7C(okam, -100, -1, 1);
+        Actor_HitOverlappingPlayers(okam, -100, -1, 1);
         break;
     case OKAM_HORIZONTAL_CONTACT_CHECK:
         okamSetBoxD(okam, -6.0f + ((OkamCollisionStateFields*)okam)->offsetX, -6.0f + ((OkamCollisionStateFields*)okam)->offsetY,
@@ -248,7 +248,7 @@ extern "C" void fn_801AF1EC(char* okam) {
         if (contactPlayer >= 0) {
             Actor_FindNearestPlayer(okam, *(s32*)(okam + 0x198), 0, &contactQuadrant, 0, 0, contactPlayer, 2);
             if (contactQuadrant >= 0 && (contactQuadrant & 2) && fn_801F305C(okam)) {
-                fn_801F2618(okam, 0, 0);
+                Actor_ResolveTerrainCollision(okam, 0, 0);
                 return;
             }
         }
@@ -257,7 +257,7 @@ extern "C" void fn_801AF1EC(char* okam) {
         okamSetBoxD(okam, -28.0f + ((OkamCollisionStateFields*)okam)->offsetX, -7.0f + ((OkamCollisionStateFields*)okam)->offsetY,
                     28.0f + ((OkamCollisionStateFields*)okam)->offsetX, 7.0f + ((OkamCollisionStateFields*)okam)->offsetY);
         *(OkamBox*)(okam + 0x80) = *(OkamBox*)(okam + 0x60);
-        fn_801F2B7C(okam, -100, -1, 1);
+        Actor_HitOverlappingPlayers(okam, -100, -1, 1);
         break;
     case OKAM_VERTICAL_CONTACT_CHECK:
         okamSetBoxD(okam, -6.0f + ((OkamCollisionStateFields*)okam)->offsetX, -6.0f + ((OkamCollisionStateFields*)okam)->offsetY,
@@ -265,7 +265,7 @@ extern "C" void fn_801AF1EC(char* okam) {
         if (contactPlayer >= 0) {
             Actor_FindNearestPlayer(okam, *(s32*)(okam + 0x198), 0, &contactQuadrant, 0, 0, contactPlayer, 2);
             if (contactQuadrant >= 0 && !(contactQuadrant & 2) && fn_801F305C(okam)) {
-                fn_801F2618(okam, 0, 0);
+                Actor_ResolveTerrainCollision(okam, 0, 0);
                 return;
             }
         }
@@ -274,7 +274,7 @@ extern "C" void fn_801AF1EC(char* okam) {
         okamSetBoxD(okam, -7.0f + ((OkamCollisionStateFields*)okam)->offsetX, -28.0f + ((OkamCollisionStateFields*)okam)->offsetY,
                     7.0f + ((OkamCollisionStateFields*)okam)->offsetX, 28.0f + ((OkamCollisionStateFields*)okam)->offsetY);
         *(OkamBox*)(okam + 0x80) = *(OkamBox*)(okam + 0x60);
-        fn_801F2B7C(okam, -100, -1, 1);
+        Actor_HitOverlappingPlayers(okam, -100, -1, 1);
         break;
     }
 
@@ -364,7 +364,7 @@ extern "C" void Actor_DrawTexture(void* self, void* tex, f32 sx, f32 sy, f32 z, 
 extern "C" void fn_801AEA24(u8* self) {
     OkamDrawParam prm;
     prm.reset();
-    void* tex = ((OkamGame*)lbl_8053AAF8)->mRes->getRes('TIMG', lbl_804A33D0[*(s32*)(self + 0x24c)]);
+    void* tex = ((OkamGame*)gGameContext)->mRes->getRes('TIMG', lbl_804A33D0[*(s32*)(self + 0x24c)]);
     Actor_DrawTexture(self, tex, *(f32*)(self + 0x26c), *(f32*)(self + 0x270), 0.0f, &prm, -1);
 }
 
@@ -375,9 +375,9 @@ extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" u8 fn_80235580(s32 i);
 extern "C" u8 fn_8022F478(s32 i);
 extern "C" u8 fn_80230188(s32 i);
-extern "C" u8 fn_8022DCD8(s32 i);
+extern "C" u8 Player_IsGrabbed(s32 i);
 extern "C" f32* GetPlayerPosition(s32 i);
-extern "C" u8 fn_801F23BC(char* this_, s32 room, f32* pos, f32* other, f32* box, f32* a, f32* b, s32 c);
+extern "C" u8 Actor_SweepTerrainCollision(char* this_, s32 room, f32* pos, f32* other, f32* box, f32* a, f32* b, s32 c);
 // Move Okam, check for nearby players, and advance its attack and recovery states.
 extern "C" void fn_801AEB8C(char* okam) {
     f32 lastClearPosition[3];
@@ -386,7 +386,7 @@ extern "C" void fn_801AEB8C(char* okam) {
     s32 playerIndex;
 
     if (fn_801F3D94(okam, 1)) {
-        fn_801F2618(okam, 0, 0);
+        Actor_ResolveTerrainCollision(okam, 0, 0);
         return;
     }
     ApproachClamped((f32*)(okam + 0x3c), *(f32*)(okam + 0x260), 0.3f, 1.0f);
@@ -395,7 +395,7 @@ extern "C" void fn_801AEB8C(char* okam) {
     ApproachClamped((f32*)(okam + 0x270), *(f32*)(okam + 0x27c), 0.5f, 1.0f);
     *(JGeometry::TVec3f*)(okam + 0xc) += *(JGeometry::TVec3f*)(okam + 0x3c);
     fn_801AF1EC(okam);
-    u8 hitWall = fn_801F2618(okam, 0, 0);
+    u8 hitWall = Actor_ResolveTerrainCollision(okam, 0, 0);
     switch (*(s32*)(okam + 0x230)) {
     case 0:
         *(s32*)(okam + 0x244) = -1;
@@ -421,12 +421,12 @@ extern "C" void fn_801AEB8C(char* okam) {
         for (playerIndex = 0; playerIndex < 4; playerIndex++) {
             if (Player_IsEnabled(playerIndex)) {
                 room = *(s32*)(okam + 4);
-                if (room == GetPlayerRoom(playerIndex) && !fn_80235580(playerIndex) && !fn_8022F478(playerIndex) && !fn_80230188(playerIndex) && !fn_8022DCD8(playerIndex)) {
+                if (room == GetPlayerRoom(playerIndex) && !fn_80235580(playerIndex) && !fn_8022F478(playerIndex) && !fn_80230188(playerIndex) && !Player_IsGrabbed(playerIndex)) {
                     f32 distanceX = okamAbs(*(f32*)(okam + 0xc) - GetPlayerPosition(playerIndex)[0]);
                     f32 distanceY = okamAbs(*(f32*)(okam + 0x10) - GetPlayerPosition(playerIndex)[1]);
                     s32 vertical = *(u32*)(okam + 0x98) & 2;
                     if (((!vertical && distanceY < 16.0f) || (vertical && distanceX < 16.0f)) &&
-                        !fn_801F23BC(okam, *(s32*)(okam + 4), (f32*)(okam + 0xc), GetPlayerPosition(playerIndex), (f32*)(okam + 0x70), lastClearPosition, collisionOffset, 0) &&
+                        !Actor_SweepTerrainCollision(okam, *(s32*)(okam + 4), (f32*)(okam + 0xc), GetPlayerPosition(playerIndex), (f32*)(okam + 0x70), lastClearPosition, collisionOffset, 0) &&
                         (*(s32*)(okam + 0x244) < 0 || *(s32*)(okam + 0x244) == playerIndex)) {
                         if (*(s32*)(okam + 0x238) == 0) {
                             *(s32*)(okam + 0x244) = playerIndex;
@@ -449,7 +449,7 @@ extern "C" void fn_801AEB8C(char* okam) {
                             } else {
                                 fn_801AF7D0(okam, 5);
                             }
-                            u32* seed = (u32*)((char*)lbl_8053AAF8 + GAME_RNG_SEED);
+                            u32* seed = (u32*)((char*)gGameContext + GAME_RNG_SEED);
                             *seed = *seed * 0x19660d + 0x3c6ef35f;
                             union { f32 f; u32 u; } randomBits;
                             randomBits.u = (*seed >> 9) | 0x3f800000;

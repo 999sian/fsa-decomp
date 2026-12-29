@@ -20,12 +20,13 @@ extern "C" u32 PPCMfhid2(void);
 #include <dolphin/mtx.h>
 #include "JSystem/JAudio/System/JASDriver.h"
 
-extern u8* lbl_8053AE74;
+#include "Game/THPDecoder.h"
+extern u8* sTHPDecodeInfo;
 extern "C" void fn_8042CD38();
 extern "C" void fn_8042CD64();
-extern "C" void fn_8042C9F8();
-extern "C" void fn_8042C79C();
-extern "C" void fn_8042B1DC();
+extern "C" void THPDecompressMCURow512x448();
+extern "C" void THPDecompressMCURow640x480();
+extern "C" void THPDecompressMCURowNxN();
 extern "C" void fn_8042CD24();
 extern "C" s32 fn_8042BF54(u8* info, void* h);
 extern void* lbl_8053AE28;
@@ -37,14 +38,14 @@ extern void* lbl_8053AE30;
 
 extern u8 lbl_8048F270[64];
 
-extern u32 lbl_8053AE60;
-extern u32 lbl_8053AE44;
-extern u8* lbl_8053AE64;
-extern "C" void fn_8042C39C(u8* info, s16* block);
-extern "C" void fn_8042C1CC(u8* info, s16* block);
-extern "C" void fn_8042BD84(u8* info, s16* block);
-extern "C" void fn_8042B8DC(void* block, s32 off);
-extern "C" void fn_8042B430(void* block, s32 off);
+extern u32 Gwid;
+extern u32 Gbase;
+extern u8* sTHPQuantTable;
+extern "C" void THPHuffDecodeDCTCompY(u8* info, s16* block);
+extern "C" void THPHuffDecodeDCTCompU(u8* info, s16* block);
+extern "C" void THPHuffDecodeDCTCompV(u8* info, s16* block);
+extern "C" void THPInverseDCTNoYPos(void* block, s32 off);
+extern "C" void __THPInverseDCTY8(void* block, s32 off);
 
 struct Obj8042E1E4 { u8 pad[0x1c]; u16 m1C; u8 pad2[2]; u32 m20; };
 
@@ -167,9 +168,9 @@ struct THPPlayerState {
 // .bss of this TU (0x8052A540-0x8052BFD8)
 static u8 lbl_8052A540[0x460];
 static u8 lbl_8052A9A0[0x100];
-static u32 lbl_8052AAA0[3];
-static u32 lbl_8052AAAC[3];
-static u32 lbl_8052AAB8[6];
+static u32 __THPLCWork512[3];
+static u32 __THPLCWork640[3];
+static u32 __THPMCUBuffer[6];
 static THPPlayerState ActivePlayer;
 static u32 WorkBuffer[0x10] __attribute__((aligned(32)));
 static OSMessageQueue lbl_8052ACE0;
@@ -1826,12 +1827,12 @@ extern "C" void fn_8042B12C(ReadThreadObj* t) {
 
 extern "C" u8 fn_8042B148() {
     u32 base = 0xE0000000;
-    lbl_8052AAA0[0] = base;
-    lbl_8052AAA0[1] = base + 0x2000;
-    lbl_8052AAA0[2] = base + 0x2800;
-    lbl_8052AAAC[0] = base;
-    lbl_8052AAAC[1] = base + 0x2800;
-    lbl_8052AAAC[2] = base + 0x3200;
+    __THPLCWork512[0] = base;
+    __THPLCWork512[1] = base + 0x2000;
+    __THPLCWork512[2] = base + 0x2800;
+    __THPLCWork640[0] = base;
+    __THPLCWork640[1] = base + 0x2800;
+    __THPLCWork640[2] = base + 0x3200;
     fn_8042B1A8();
     lbl_8053AE78 = 1;
     return 1;
@@ -1839,60 +1840,61 @@ extern "C" u8 fn_8042B148() {
 
 extern "C" void fn_8042B1A8(void) { }
 
-extern "C" void fn_8042B1DC() {
-    u8 i;
-    s32 off;
-    u32 uVar1 = *(u16*)(lbl_8053AE74 + 0x692);
+extern "C" void THPDecompressMCURowNxN() {
+    // Decode one 4:2:0 MCU row into locked cache and copy all three planes to main memory.
+    u8 mcu;
+    s32 column;
+    u32 width = ((THPFileInfo*)sTHPDecodeInfo)->xPixelSize;
 
     LCQueueWait(3);
-    for (i = 0; i < *(u16*)(lbl_8053AE74 + 0x696); i++) {
-        fn_8042C39C(lbl_8053AE74, (s16*)lbl_8052AAB8[0]);
-        fn_8042C39C(lbl_8053AE74, (s16*)lbl_8052AAB8[1]);
-        fn_8042C39C(lbl_8053AE74, (s16*)lbl_8052AAB8[2]);
-        fn_8042C39C(lbl_8053AE74, (s16*)lbl_8052AAB8[3]);
-        fn_8042C1CC(lbl_8053AE74, (s16*)lbl_8052AAB8[4]);
-        fn_8042BD84(lbl_8053AE74, (s16*)lbl_8052AAB8[5]);
-        off = i * 16;
-        lbl_8053AE44 = lbl_8052AAAC[0];
-        lbl_8053AE60 = uVar1;
-        lbl_8053AE64 = lbl_8053AE74 + (lbl_8053AE74[0x680] << 8);
-        fn_8042B8DC((void*)lbl_8052AAB8[0], off);
-        fn_8042B8DC((void*)lbl_8052AAB8[1], off + 8);
-        fn_8042B430((void*)lbl_8052AAB8[2], off);
-        fn_8042B430((void*)lbl_8052AAB8[3], off + 8);
-        off = (u32)off >> 1;
-        lbl_8053AE44 = lbl_8052AAAC[1];
-        lbl_8053AE60 = uVar1 >> 1;
-        lbl_8053AE64 = lbl_8053AE74 + (lbl_8053AE74[0x686] << 8);
-        fn_8042B8DC((void*)lbl_8052AAB8[4], off);
-        lbl_8053AE44 = lbl_8052AAAC[2];
-        lbl_8053AE64 = lbl_8053AE74 + (lbl_8053AE74[0x68c] << 8);
-        fn_8042B8DC((void*)lbl_8052AAB8[5], off);
-        if (lbl_8053AE74[0x6a9] != 0) {
-            *(u16*)(lbl_8053AE74 + 0x6ac) = *(u16*)(lbl_8053AE74 + 0x6ac) - 1;
-            if (*(u16*)(lbl_8053AE74 + 0x6ac) == 0) {
-                *(u16*)(lbl_8053AE74 + 0x6ac) = *(u16*)(lbl_8053AE74 + 0x6aa);
-                *(u32*)(lbl_8053AE74 + 0x6a4) = ((*(u32*)(lbl_8053AE74 + 0x6a4) + 6) & ~7) + 1;
-                if (*(u32*)(lbl_8053AE74 + 0x6a4) > 0x20) {
-                    *(u32*)(lbl_8053AE74 + 0x6a4) = 0x21;
+    for (mcu = 0; mcu < ((THPFileInfo*)sTHPDecodeInfo)->MCUsPerRow; mcu++) {
+        THPHuffDecodeDCTCompY(sTHPDecodeInfo, (s16*)__THPMCUBuffer[0]);
+        THPHuffDecodeDCTCompY(sTHPDecodeInfo, (s16*)__THPMCUBuffer[1]);
+        THPHuffDecodeDCTCompY(sTHPDecodeInfo, (s16*)__THPMCUBuffer[2]);
+        THPHuffDecodeDCTCompY(sTHPDecodeInfo, (s16*)__THPMCUBuffer[3]);
+        THPHuffDecodeDCTCompU(sTHPDecodeInfo, (s16*)__THPMCUBuffer[4]);
+        THPHuffDecodeDCTCompV(sTHPDecodeInfo, (s16*)__THPMCUBuffer[5]);
+        column = mcu * 16;
+        Gbase = __THPLCWork640[0];
+        Gwid = width;
+        sTHPQuantTable = sTHPDecodeInfo + (((THPFileInfo*)sTHPDecodeInfo)->components[0].quantizationTableSelector << 8);
+        THPInverseDCTNoYPos((void*)__THPMCUBuffer[0], column);
+        THPInverseDCTNoYPos((void*)__THPMCUBuffer[1], column + 8);
+        __THPInverseDCTY8((void*)__THPMCUBuffer[2], column);
+        __THPInverseDCTY8((void*)__THPMCUBuffer[3], column + 8);
+        column = (u32)column >> 1;
+        Gbase = __THPLCWork640[1];
+        Gwid = width >> 1;
+        sTHPQuantTable = sTHPDecodeInfo + (((THPFileInfo*)sTHPDecodeInfo)->components[1].quantizationTableSelector << 8);
+        THPInverseDCTNoYPos((void*)__THPMCUBuffer[4], column);
+        Gbase = __THPLCWork640[2];
+        sTHPQuantTable = sTHPDecodeInfo + (((THPFileInfo*)sTHPDecodeInfo)->components[2].quantizationTableSelector << 8);
+        THPInverseDCTNoYPos((void*)__THPMCUBuffer[5], column);
+        if (((THPFileInfo*)sTHPDecodeInfo)->RST != 0) {
+            ((THPFileInfo*)sTHPDecodeInfo)->currMCU = ((THPFileInfo*)sTHPDecodeInfo)->currMCU - 1;
+            if (((THPFileInfo*)sTHPDecodeInfo)->currMCU == 0) {
+                ((THPFileInfo*)sTHPDecodeInfo)->currMCU = ((THPFileInfo*)sTHPDecodeInfo)->nMCU;
+                ((THPFileInfo*)sTHPDecodeInfo)->cnt = ((((THPFileInfo*)sTHPDecodeInfo)->cnt + 6) & ~7) + 1;
+                if (((THPFileInfo*)sTHPDecodeInfo)->cnt > 0x20) {
+                    ((THPFileInfo*)sTHPDecodeInfo)->cnt = 0x21;
                 }
-                *(u16*)(lbl_8053AE74 + 0x684) = 0;
-                *(u16*)(lbl_8053AE74 + 0x68a) = 0;
-                *(u16*)(lbl_8053AE74 + 0x690) = 0;
+                ((THPFileInfo*)sTHPDecodeInfo)->components[0].predDC = 0;
+                ((THPFileInfo*)sTHPDecodeInfo)->components[1].predDC = 0;
+                ((THPFileInfo*)sTHPDecodeInfo)->components[2].predDC = 0;
             }
         }
     }
-    LCStoreData(*(void**)(lbl_8053AE74 + 0x6b0), (void*)lbl_8052AAAC[0], (uVar1 >> 4) * 0x100);
-    LCStoreData(*(void**)(lbl_8053AE74 + 0x6b4), (void*)lbl_8052AAAC[1], (uVar1 >> 4) * 0x40);
-    LCStoreData(*(void**)(lbl_8053AE74 + 0x6b8), (void*)lbl_8052AAAC[2], (uVar1 >> 4) * 0x40);
-    *(u32*)(lbl_8053AE74 + 0x6b0) += (uVar1 >> 4) * 0x100;
-    *(u32*)(lbl_8053AE74 + 0x6b4) += (uVar1 >> 4) * 0x40;
-    *(u32*)(lbl_8053AE74 + 0x6b8) += (uVar1 >> 4) * 0x40;
+    LCStoreData(((THPFileInfo*)sTHPDecodeInfo)->dLC[0], (void*)__THPLCWork640[0], (width >> 4) * 0x100);
+    LCStoreData(((THPFileInfo*)sTHPDecodeInfo)->dLC[1], (void*)__THPLCWork640[1], (width >> 4) * 0x40);
+    LCStoreData(((THPFileInfo*)sTHPDecodeInfo)->dLC[2], (void*)__THPLCWork640[2], (width >> 4) * 0x40);
+    ((THPFileInfo*)sTHPDecodeInfo)->dLC[0] += (width >> 4) * 0x100;
+    ((THPFileInfo*)sTHPDecodeInfo)->dLC[1] += (width >> 4) * 0x40;
+    ((THPFileInfo*)sTHPDecodeInfo)->dLC[2] += (width >> 4) * 0x40;
 }
 
-extern "C" void fn_8042B430(void* block, s32 off)
+extern "C" void __THPInverseDCTY8(void* block, s32 off)
 {
-    u8* qtab = lbl_8053AE64;
+    u8* qtab = sTHPQuantTable;
     u8* out = (u8*)lbl_8052A9A0 - 8;
     u8* blk = (u8*)block;
     f64 q = __psq_l(qtab, 0, 0, 0);
@@ -1921,9 +1923,9 @@ extern "C" f64 __ps_mul(f64, f64);
 extern "C" f64 __ps_add(f64, f64);
 extern "C" f64 __ps_sub(f64, f64);
 extern "C" f64 __ps_merge00(f64, f64);
-extern "C" void fn_8042B8DC(void* block, s32 off) {
+extern "C" void THPInverseDCTNoYPos(void* block, s32 off) {
     s16* in = (s16*)block;
-    __vec2x32float__* q = (__vec2x32float__*)lbl_8053AE64;
+    __vec2x32float__* q = (__vec2x32float__*)sTHPQuantTable;
     __vec2x32float__* out = (__vec2x32float__*)lbl_8052A9A0;
     for (s32 i = 0; i < 8; i++) {
         __vec2x32float__ v = q[0];
@@ -1965,7 +1967,7 @@ static inline u32 THPGetBits(u8* info, s32 n) {
 }
 
 #pragma opt_propagation off
-extern "C" void fn_8042BD84(u8* info, s16* block) {
+extern "C" void THPHuffDecodeDCTCompV(u8* info, s16* block) {
     s32 t;
     s16 dc;
     s16 diff;
@@ -1985,9 +1987,9 @@ extern "C" void fn_8042BD84(u8* info, s16* block) {
         u32 code;
         cnt = *(s32*)(info + 0x6a4);
         tmp = 33 - cnt;
+        sh = cnt - 1;
         cw = *(u32*)(info + 0x6a0);
         v = t - tmp;
-        sh = cnt - 1;
         if (v <= 0) {
             u32 c1 = cw << sh;
             *(s32*)(info + 0x6a4) = cnt + t;
@@ -2034,9 +2036,9 @@ extern "C" void fn_8042BD84(u8* info, s16* block) {
                 k += run;
                 cnt = *(s32*)(info + 0x6a4);
                 tmp = 33 - cnt;
+                sh = cnt - 1;
                 cw = *(u32*)(info + 0x6a0);
                 v = size - tmp;
-                sh = cnt - 1;
                 if (v <= 0) {
                     u32 c1 = cw << sh;
                     *(s32*)(info + 0x6a4) = cnt + size;
@@ -2068,15 +2070,7 @@ extern "C" void fn_8042BD84(u8* info, s16* block) {
     }
 }
 #pragma opt_propagation reset
-struct THPHuffmanTab {
-    u8 quick[32];
-    u8 increment[32];
-    u8* Vij;
-    s32 maxCode[18];
-    s32 valPtr[18];
-    u8 Vij1;
-    u8 pad[11];
-};
+#include "Game/THPDecoder.h"
 #pragma opt_propagation off
 #pragma opt_common_subs off
 extern "C" s32 fn_8042BF54(u8* info, void* h) {
@@ -2207,7 +2201,7 @@ extern "C" s32 fn_8042BF54(u8* info, void* h);
 #pragma dont_inline on
 #pragma opt_propagation off
 #pragma opt_common_subs off
-extern "C" void fn_8042C1CC(u8* info, s16* block) {
+extern "C" void THPHuffDecodeDCTCompU(u8* info, s16* block) {
     s32 t;
     s16 dc;
     s16 diff;
@@ -2301,7 +2295,7 @@ extern "C" void fn_8042C1CC(u8* info, s16* block) {
         }
     }
 }
-extern "C" void fn_8042C39C(u8* info, s16* block) {
+extern "C" void THPHuffDecodeDCTCompY(u8* info, s16* block) {
     s32 t;
     s16 dc;
     s16 diff;
@@ -2491,144 +2485,68 @@ ac_done:
 }
 #pragma opt_common_subs reset
 #pragma opt_propagation reset
-extern "C" void fn_8042C79C() {
-    u8 i;
-    s32 off;
+extern "C" void THPDecompressMCURow640x480() {
+    // Decode a 16-line strip into locked cache and transfer its three planes to memory.
+    enum {
+        lumaWidth = 640, chromaWidth = lumaWidth / 2,
+        lumaBytes = lumaWidth * 16, chromaBytes = chromaWidth * 8
+    };
+    enum DecodeInfoOffset {
+        dcY = 0x684, dcU = 0x68A, dcV = 0x690, mcusPerRow = 0x696,
+        bitPosition = 0x6A4, restartEnabled = 0x6A9,
+        restartInterval = 0x6AA, mcusUntilRestart = 0x6AC,
+        outputY = 0x6B0, outputU = 0x6B4, outputV = 0x6B8
+    };
+    u8 mcuColumn;
+    s32 pixelX;
 
     LCQueueWait(3);
-    for (i = 0; i < *(u16*)(lbl_8053AE74 + 0x696); i++) {
-        fn_8042C39C(lbl_8053AE74, (s16*)lbl_8052AAB8[0]);
-        fn_8042C39C(lbl_8053AE74, (s16*)lbl_8052AAB8[1]);
-        fn_8042C39C(lbl_8053AE74, (s16*)lbl_8052AAB8[2]);
-        fn_8042C39C(lbl_8053AE74, (s16*)lbl_8052AAB8[3]);
-        fn_8042C1CC(lbl_8053AE74, (s16*)lbl_8052AAB8[4]);
-        fn_8042BD84(lbl_8053AE74, (s16*)lbl_8052AAB8[5]);
-        off = i * 16;
-        lbl_8053AE44 = lbl_8052AAAC[0];
-        lbl_8053AE60 = 0x280;
-        lbl_8053AE64 = lbl_8053AE74 + (lbl_8053AE74[0x680] << 8);
-        fn_8042B8DC((void*)lbl_8052AAB8[0], off);
-        fn_8042B8DC((void*)lbl_8052AAB8[1], off + 8);
-        fn_8042B430((void*)lbl_8052AAB8[2], off);
-        fn_8042B430((void*)lbl_8052AAB8[3], off + 8);
-        off = (u32)off >> 1;
-        lbl_8053AE44 = lbl_8052AAAC[1];
-        lbl_8053AE60 = 0x140;
-        lbl_8053AE64 = lbl_8053AE74 + (lbl_8053AE74[0x686] << 8);
-        fn_8042B8DC((void*)lbl_8052AAB8[4], off);
-        lbl_8053AE44 = lbl_8052AAAC[2];
-        lbl_8053AE64 = lbl_8053AE74 + (lbl_8053AE74[0x68c] << 8);
-        fn_8042B8DC((void*)lbl_8052AAB8[5], off);
-        if (lbl_8053AE74[0x6a9] != 0) {
-            --*(u16*)(lbl_8053AE74 + 0x6ac);
-            if (*(u16*)(lbl_8053AE74 + 0x6ac) == 0) {
-                *(u16*)(lbl_8053AE74 + 0x6ac) = *(u16*)(lbl_8053AE74 + 0x6aa);
-                *(u32*)(lbl_8053AE74 + 0x6a4) = ((*(u32*)(lbl_8053AE74 + 0x6a4) + 6) & ~7) + 1;
-                if (*(u32*)(lbl_8053AE74 + 0x6a4) > 0x20) {
-                    *(u32*)(lbl_8053AE74 + 0x6a4) = 0x21;
+    for (mcuColumn = 0; mcuColumn < *(u16*)(sTHPDecodeInfo + mcusPerRow); mcuColumn++) {
+        THPHuffDecodeDCTCompY(sTHPDecodeInfo, (s16*)__THPMCUBuffer[0]);
+        THPHuffDecodeDCTCompY(sTHPDecodeInfo, (s16*)__THPMCUBuffer[1]);
+        THPHuffDecodeDCTCompY(sTHPDecodeInfo, (s16*)__THPMCUBuffer[2]);
+        THPHuffDecodeDCTCompY(sTHPDecodeInfo, (s16*)__THPMCUBuffer[3]);
+        THPHuffDecodeDCTCompU(sTHPDecodeInfo, (s16*)__THPMCUBuffer[4]);
+        THPHuffDecodeDCTCompV(sTHPDecodeInfo, (s16*)__THPMCUBuffer[5]);
+        pixelX = mcuColumn * 16;
+        Gbase = __THPLCWork640[0];
+        Gwid = lumaWidth;
+        sTHPQuantTable = sTHPDecodeInfo + (sTHPDecodeInfo[0x680] << 8);
+        THPInverseDCTNoYPos((void*)__THPMCUBuffer[0], pixelX);
+        THPInverseDCTNoYPos((void*)__THPMCUBuffer[1], pixelX + 8);
+        __THPInverseDCTY8((void*)__THPMCUBuffer[2], pixelX);
+        __THPInverseDCTY8((void*)__THPMCUBuffer[3], pixelX + 8);
+        pixelX = (u32)pixelX >> 1;
+        Gbase = __THPLCWork640[1];
+        Gwid = chromaWidth;
+        sTHPQuantTable = sTHPDecodeInfo + (sTHPDecodeInfo[0x686] << 8);
+        THPInverseDCTNoYPos((void*)__THPMCUBuffer[4], pixelX);
+        Gbase = __THPLCWork640[2];
+        sTHPQuantTable = sTHPDecodeInfo + (sTHPDecodeInfo[0x68c] << 8);
+        THPInverseDCTNoYPos((void*)__THPMCUBuffer[5], pixelX);
+        if (sTHPDecodeInfo[restartEnabled] != 0) {
+            --*(u16*)(sTHPDecodeInfo + mcusUntilRestart);
+            if (*(u16*)(sTHPDecodeInfo + mcusUntilRestart) == 0) {
+                *(u16*)(sTHPDecodeInfo + mcusUntilRestart) = *(u16*)(sTHPDecodeInfo + restartInterval);
+                *(u32*)(sTHPDecodeInfo + bitPosition) = ((*(u32*)(sTHPDecodeInfo + bitPosition) + 6) & ~7) + 1;
+                if (*(u32*)(sTHPDecodeInfo + bitPosition) > 0x20) {
+                    *(u32*)(sTHPDecodeInfo + bitPosition) = 0x21;
                 }
-                *(u16*)(lbl_8053AE74 + 0x684) = 0;
-                *(u16*)(lbl_8053AE74 + 0x68a) = 0;
-                *(u16*)(lbl_8053AE74 + 0x690) = 0;
+                *(u16*)(sTHPDecodeInfo + dcY) = 0;
+                *(u16*)(sTHPDecodeInfo + dcU) = 0;
+                *(u16*)(sTHPDecodeInfo + dcV) = 0;
             }
         }
     }
-    LCStoreData(*(void**)(lbl_8053AE74 + 0x6b0), (void*)lbl_8052AAAC[0], 0x2800);
-    LCStoreData(*(void**)(lbl_8053AE74 + 0x6b4), (void*)lbl_8052AAAC[1], 0xa00);
-    LCStoreData(*(void**)(lbl_8053AE74 + 0x6b8), (void*)lbl_8052AAAC[2], 0xa00);
-    *(u32*)(lbl_8053AE74 + 0x6b0) += 0x2800;
-    *(u32*)(lbl_8053AE74 + 0x6b4) += 0xa00;
-    *(u32*)(lbl_8053AE74 + 0x6b8) += 0xa00;
+    LCStoreData(*(void**)(sTHPDecodeInfo + outputY), (void*)__THPLCWork640[0], lumaBytes);
+    LCStoreData(*(void**)(sTHPDecodeInfo + outputU), (void*)__THPLCWork640[1], chromaBytes);
+    LCStoreData(*(void**)(sTHPDecodeInfo + outputV), (void*)__THPLCWork640[2], chromaBytes);
+    *(u32*)(sTHPDecodeInfo + outputY) += lumaBytes;
+    *(u32*)(sTHPDecodeInfo + outputU) += chromaBytes;
+    *(u32*)(sTHPDecodeInfo + outputV) += chromaBytes;
 }
 
-extern "C" void fn_8042C9F8() {
-    u8 i;
-    s32 off;
-
-    LCQueueWait(3);
-    for (i = 0; i < *(u16*)(lbl_8053AE74 + 0x696); i++) {
-        fn_8042C39C(lbl_8053AE74, (s16*)lbl_8052AAB8[0]);
-        fn_8042C39C(lbl_8053AE74, (s16*)lbl_8052AAB8[1]);
-        fn_8042C39C(lbl_8053AE74, (s16*)lbl_8052AAB8[2]);
-        fn_8042C39C(lbl_8053AE74, (s16*)lbl_8052AAB8[3]);
-        fn_8042C1CC(lbl_8053AE74, (s16*)lbl_8052AAB8[4]);
-        fn_8042BD84(lbl_8053AE74, (s16*)lbl_8052AAB8[5]);
-        off = i * 16;
-        lbl_8053AE44 = lbl_8052AAA0[0];
-        lbl_8053AE60 = 0x200;
-        lbl_8053AE64 = lbl_8053AE74 + (lbl_8053AE74[0x680] << 8);
-        fn_8042B8DC((void*)lbl_8052AAB8[0], off);
-        fn_8042B8DC((void*)lbl_8052AAB8[1], off + 8);
-        fn_8042B430((void*)lbl_8052AAB8[2], off);
-        fn_8042B430((void*)lbl_8052AAB8[3], off + 8);
-        off = (u32)off >> 1;
-        lbl_8053AE44 = lbl_8052AAA0[1];
-        lbl_8053AE60 = 0x100;
-        lbl_8053AE64 = lbl_8053AE74 + (lbl_8053AE74[0x686] << 8);
-        fn_8042B8DC((void*)lbl_8052AAB8[4], off);
-        lbl_8053AE44 = lbl_8052AAA0[2];
-        lbl_8053AE64 = lbl_8053AE74 + (lbl_8053AE74[0x68c] << 8);
-        fn_8042B8DC((void*)lbl_8052AAB8[5], off);
-        if (lbl_8053AE74[0x6a9] != 0) {
-            if (--*(u16*)(lbl_8053AE74 + 0x6ac) == 0) {
-                *(u16*)(lbl_8053AE74 + 0x6ac) = *(u16*)(lbl_8053AE74 + 0x6aa);
-                *(u32*)(lbl_8053AE74 + 0x6a4) = ((*(u32*)(lbl_8053AE74 + 0x6a4) + 6) & ~7) + 1;
-                if (*(u32*)(lbl_8053AE74 + 0x6a4) > 0x21) {
-                    *(u32*)(lbl_8053AE74 + 0x6a4) = 0x21;
-                }
-                *(u16*)(lbl_8053AE74 + 0x684) = 0;
-                *(u16*)(lbl_8053AE74 + 0x68a) = 0;
-                *(u16*)(lbl_8053AE74 + 0x690) = 0;
-            }
-        }
-    }
-    LCStoreData(*(void**)(lbl_8053AE74 + 0x6b0), (void*)lbl_8052AAA0[0], 0x2000);
-    LCStoreData(*(void**)(lbl_8053AE74 + 0x6b4), (void*)lbl_8052AAA0[1], 0x800);
-    LCStoreData(*(void**)(lbl_8053AE74 + 0x6b8), (void*)lbl_8052AAA0[2], 0x800);
-    *(u32*)(lbl_8053AE74 + 0x6b0) += 0x2000;
-    *(u32*)(lbl_8053AE74 + 0x6b4) += 0x800;
-    *(u32*)(lbl_8053AE74 + 0x6b8) += 0x800;
-}
-
-extern "C" void fn_8042CC50(u32 param_1, u32 param_2, u32 param_3)
-{
-    u16 uVar2;
-    u16 uVar1;
-
-    *(u32*)(lbl_8053AE74 + 0x6b0) = param_1;
-    *(u32*)(lbl_8053AE74 + 0x6b4) = param_2;
-    *(u32*)(lbl_8053AE74 + 0x6b8) = param_3;
-    uVar2 = *(u16*)(lbl_8053AE74 + 0x698);
-    uVar1 = *(u16*)(lbl_8053AE74 + 0x694);
-    fn_8042CD38();
-    fn_8042CD64();
-    if (*(u16*)(lbl_8053AE74 + 0x692) == 0x200 && uVar1 == 0x1c0) {
-        for (; uVar2 < uVar1; uVar2 += 0x10) {
-            fn_8042C9F8();
-        }
-    } else if (*(u16*)(lbl_8053AE74 + 0x692) == 0x280 && uVar1 == 0x1e0) {
-        for (; uVar2 < uVar1; uVar2 += 0x10) {
-            fn_8042C79C();
-        }
-    } else {
-        for (; uVar2 < uVar1; uVar2 += 0x10) {
-            fn_8042B1DC();
-        }
-    }
-    fn_8042CD24();
-}
-
-extern "C" u32 __mfspr(u32);
-extern "C" void __mtspr(u32, u32);
-extern "C" void fn_8042CD38() {
-    u32 gqr5 = __mfspr(917);
-    u32 gqr6 = __mfspr(918);
-    lbl_8053AE68 = gqr5;
-    lbl_8053AE6C = gqr6;
-    __mtspr(917, 0x00070007);
-    __mtspr(918, 0x3d043d04);
-}
-
+#ifndef GAME_THPDECODER_H
 typedef f32 THPQuantTab[64];
 
 struct THPComponent {
@@ -2654,7 +2572,105 @@ struct THPFileInfo {
     u16 currMCU;
     u8* dLC[3];
 };
-#define __THPInfo ((THPFileInfo*)lbl_8053AE74)
+#endif
+#define __THPInfo ((THPFileInfo*)sTHPDecodeInfo)
+
+// Decodes one 16-pixel-tall MCU row of a 512x448 THP frame into locked cache
+// (4 Y blocks + 1 U + 1 V per MCU, handling JPEG restart markers), then DMAs
+// the Y, U, and V strips to main memory and advances the plane pointers.
+extern "C" void THPDecompressMCURow512x448() {
+    enum {
+        lumaWidth = 512,
+        chromaWidth = lumaWidth / 2,
+        lumaBytes = lumaWidth * 16,
+        chromaBytes = chromaWidth * 8
+    };
+    u8 mcuColumn;
+    s32 pixelX;
+
+    LCQueueWait(3);
+    for (mcuColumn = 0; mcuColumn < __THPInfo->MCUsPerRow; mcuColumn++) {
+        THPHuffDecodeDCTCompY(sTHPDecodeInfo, (s16*)__THPMCUBuffer[0]);
+        THPHuffDecodeDCTCompY(sTHPDecodeInfo, (s16*)__THPMCUBuffer[1]);
+        THPHuffDecodeDCTCompY(sTHPDecodeInfo, (s16*)__THPMCUBuffer[2]);
+        THPHuffDecodeDCTCompY(sTHPDecodeInfo, (s16*)__THPMCUBuffer[3]);
+        THPHuffDecodeDCTCompU(sTHPDecodeInfo, (s16*)__THPMCUBuffer[4]);
+        THPHuffDecodeDCTCompV(sTHPDecodeInfo, (s16*)__THPMCUBuffer[5]);
+        pixelX = mcuColumn * 16;
+        Gbase = __THPLCWork512[0];
+        Gwid = lumaWidth;
+        sTHPQuantTable = (u8*)__THPInfo->quantTabs[__THPInfo->components[0].quantizationTableSelector];
+        THPInverseDCTNoYPos((void*)__THPMCUBuffer[0], pixelX);
+        THPInverseDCTNoYPos((void*)__THPMCUBuffer[1], pixelX + 8);
+        __THPInverseDCTY8((void*)__THPMCUBuffer[2], pixelX);
+        __THPInverseDCTY8((void*)__THPMCUBuffer[3], pixelX + 8);
+        pixelX = (u32)pixelX >> 1;
+        Gbase = __THPLCWork512[1];
+        Gwid = chromaWidth;
+        sTHPQuantTable = (u8*)__THPInfo->quantTabs[__THPInfo->components[1].quantizationTableSelector];
+        THPInverseDCTNoYPos((void*)__THPMCUBuffer[4], pixelX);
+        Gbase = __THPLCWork512[2];
+        sTHPQuantTable = (u8*)__THPInfo->quantTabs[__THPInfo->components[2].quantizationTableSelector];
+        THPInverseDCTNoYPos((void*)__THPMCUBuffer[5], pixelX);
+        if (__THPInfo->RST != 0) {
+            if (--__THPInfo->currMCU == 0) {
+                __THPInfo->currMCU = __THPInfo->nMCU;
+                __THPInfo->cnt = ((__THPInfo->cnt + 6) & ~7) + 1;
+                if (__THPInfo->cnt > 33) {
+                    __THPInfo->cnt = 33;
+                }
+                __THPInfo->components[0].predDC = 0;
+                __THPInfo->components[1].predDC = 0;
+                __THPInfo->components[2].predDC = 0;
+            }
+        }
+    }
+    LCStoreData(__THPInfo->dLC[0], (void*)__THPLCWork512[0], lumaBytes);
+    LCStoreData(__THPInfo->dLC[1], (void*)__THPLCWork512[1], chromaBytes);
+    LCStoreData(__THPInfo->dLC[2], (void*)__THPLCWork512[2], chromaBytes);
+    __THPInfo->dLC[0] += lumaBytes;
+    __THPInfo->dLC[1] += chromaBytes;
+    __THPInfo->dLC[2] += chromaBytes;
+}
+
+extern "C" void fn_8042CC50(u32 param_1, u32 param_2, u32 param_3)
+{
+    u16 uVar2;
+    u16 uVar1;
+
+    *(u32*)(sTHPDecodeInfo + 0x6b0) = param_1;
+    *(u32*)(sTHPDecodeInfo + 0x6b4) = param_2;
+    *(u32*)(sTHPDecodeInfo + 0x6b8) = param_3;
+    uVar2 = *(u16*)(sTHPDecodeInfo + 0x698);
+    uVar1 = *(u16*)(sTHPDecodeInfo + 0x694);
+    fn_8042CD38();
+    fn_8042CD64();
+    if (*(u16*)(sTHPDecodeInfo + 0x692) == 0x200 && uVar1 == 0x1c0) {
+        for (; uVar2 < uVar1; uVar2 += 0x10) {
+            THPDecompressMCURow512x448();
+        }
+    } else if (*(u16*)(sTHPDecodeInfo + 0x692) == 0x280 && uVar1 == 0x1e0) {
+        for (; uVar2 < uVar1; uVar2 += 0x10) {
+            THPDecompressMCURow640x480();
+        }
+    } else {
+        for (; uVar2 < uVar1; uVar2 += 0x10) {
+            THPDecompressMCURowNxN();
+        }
+    }
+    fn_8042CD24();
+}
+
+extern "C" u32 __mfspr(u32);
+extern "C" void __mtspr(u32, u32);
+extern "C" void fn_8042CD38() {
+    u32 gqr5 = __mfspr(917);
+    u32 gqr6 = __mfspr(918);
+    lbl_8053AE68 = gqr5;
+    lbl_8053AE6C = gqr6;
+    __mtspr(917, 0x00070007);
+    __mtspr(918, 0x3d043d04);
+}
 
 static inline u8 getHuffmanValue(s32 code, u32 values, s32 offset) {
     values = offset + values;
@@ -2684,7 +2700,7 @@ extern "C" void fn_8042CD64() {
     for (i = 0; i < 4; i++) {
         if (__THPInfo->validHuffmanTabs & (1 << i)) {
             for (j = 0; j < 32; j++) {
-                lbl_8053AE74[0x300 + i * sizeof(THPHuffmanTab) + j] = 0xff;
+                sTHPDecodeInfo[0x300 + i * sizeof(THPHuffmanTab) + j] = 0xff;
 
                 for (k = 0; k < 5; k++) {
                     code = (s32)(j >> (4 - k));
@@ -2714,7 +2730,7 @@ extern "C" void fn_8042CD64() {
 }
 #pragma dont_inline reset
 #pragma opt_propagation reset
-extern u8* lbl_8053AE74;
+extern u8* sTHPDecodeInfo;
 
 // ---- THP decoder (SDK THPDec.c, functions laid out in reverse) ----
 
@@ -2723,11 +2739,11 @@ extern u8* lbl_8053AE38;
 
 #pragma dont_inline on
 extern "C" void fn_8042CF9C() {
-    lbl_8053AE74[0x6a9] = 1;
-    *(u8**)(lbl_8053AE74 + 0x69c) += 2;
-    *(u16*)(lbl_8053AE74 + 0x6aa) = (*(u8**)(lbl_8053AE74 + 0x69c))[0] << 8 | (*(u8**)(lbl_8053AE74 + 0x69c))[1];
-    *(u8**)(lbl_8053AE74 + 0x69c) += 2;
-    *(u16*)(lbl_8053AE74 + 0x6ac) = *(u16*)(lbl_8053AE74 + 0x6aa);
+    sTHPDecodeInfo[0x6a9] = 1;
+    *(u8**)(sTHPDecodeInfo + 0x69c) += 2;
+    *(u16*)(sTHPDecodeInfo + 0x6aa) = (*(u8**)(sTHPDecodeInfo + 0x69c))[0] << 8 | (*(u8**)(sTHPDecodeInfo + 0x69c))[1];
+    *(u8**)(sTHPDecodeInfo + 0x69c) += 2;
+    *(u16*)(sTHPDecodeInfo + 0x6ac) = *(u16*)(sTHPDecodeInfo + 0x6aa);
 }
 
 extern u8* lbl_8053AE3C;
@@ -2934,12 +2950,12 @@ extern "C" u8 fn_8042D8D4() {
 
 extern "C" void fn_8042DA10() {
     u32 p = (lbl_8053AE70 + 0x1f) & ~0x1f;
-    lbl_8052AAB8[0] = p;
-    lbl_8052AAB8[1] = p + 0x80;
-    lbl_8052AAB8[2] = p + 0x100;
-    lbl_8052AAB8[3] = p + 0x180;
-    lbl_8052AAB8[4] = p + 0x200;
-    lbl_8052AAB8[5] = p + 0x280;
+    __THPMCUBuffer[0] = p;
+    __THPMCUBuffer[1] = p + 0x80;
+    __THPMCUBuffer[2] = p + 0x100;
+    __THPMCUBuffer[3] = p + 0x180;
+    __THPMCUBuffer[4] = p + 0x200;
+    __THPMCUBuffer[5] = p + 0x280;
 }
 
 extern "C" s32 fn_8042DA54(u8* data, u8* p1, u8* p2, u8* p3, void* p4) {
@@ -2954,7 +2970,7 @@ extern "C" s32 fn_8042DA54(u8* data, u8* p1, u8* p2, u8* p3, void* p4) {
     if (!lbl_8053AE78) goto badInit;
     *(volatile u32*)&lbl_8053AE70 = (u32)p4;
     p = ((u32)p4 + 31) & ~31;
-    lbl_8053AE74 = (u8*)p;
+    sTHPDecodeInfo = (u8*)p;
     lbl_8053AE70 = p + 0x6bc;
     DCZeroRange((void*)p, 0x6bc);
     __THPInfo->cnt = 0x21;

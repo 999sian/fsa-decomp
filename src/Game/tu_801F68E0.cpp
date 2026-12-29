@@ -30,7 +30,7 @@ extern "C" void fn_801EAB0C(void* p);
 extern "C" s32 Saya_Update(void* actor);
 extern "C" void fn_801F33C4(void* actor);
 extern "C" void fn_801EE508(void* actor);
-extern "C" void fn_80456154(void* handle);
+extern "C" void SoundSource_UpdatePositionAndTimers(void* handle);
 extern "C" u8 fn_8020D6AC(u8* a, s32 room, void* pos, s32 handle, s32 flag);
 
 class JKRHeap;
@@ -203,10 +203,10 @@ struct PoolHolder {
     }* m4;
 };
 
-extern PoolHolder* lbl_8053AAF8;
+extern PoolHolder* gGameContext;
 
 extern "C" void* GetActorPool(void) {
-    return lbl_8053AAF8->m4->m8;
+    return gGameContext->m4->m8;
 }
 
 extern "C" void ApproachClamped(f32* value, f32 target, f32 rate, f32 maxStep) {
@@ -222,7 +222,7 @@ extern "C" void ApproachClamped(f32* value, f32 target, f32 rate, f32 maxStep) {
     *value += step;
 }
 
-extern "C" s32 fn_801F7A08(ActorPool* pool, u32 type) {
+extern "C" s32 ActorPool_FindFirstOfType(ActorPool* pool, u32 type) {
     for (s32 i = 0; i < pool->mCount; i++) {
         if (pool->mActors[i] != NULL && pool->mActors[i]->mActive && type == pool->mActors[i]->mType) {
             return pool->mActors[i]->mId;
@@ -445,7 +445,7 @@ extern "C" void fn_801F7CAC(ActorPool* pool) {
     fn_802048F4();
 }
 
-extern "C" s32 fn_801F7818(ActorPool* pool, u32 type, s32 param, PoolActor** out, s32 exceptId) {
+extern "C" s32 ActorPool_ListOfTypeInRoom(ActorPool* pool, u32 type, s32 param, PoolActor** out, s32 exceptId) {
     s32 n = 0;
     s32 count = pool->mCount;
     for (s32 i = 0; i < count; i++) {
@@ -630,32 +630,32 @@ extern "C" s32 fn_801F76F0(ActorPool* pool, u32 type, s32 param, f32* pos, s32 e
     return id;
 }
 
-extern "C" u8 fn_801CC910(PoolActor* actor);
-extern "C" u8 fn_801CC960(PoolActor* actor);
-extern "C" u8 fn_801CC9B0(PoolActor* actor);
+extern "C" u8 Actor_IsRupeeKind8To11(PoolActor* actor);
+extern "C" u8 Actor_IsRupeeKind4To7(PoolActor* actor);
+extern "C" u8 Actor_IsRupee(PoolActor* actor);
 
-extern "C" s32 fn_801F7464(const ActorPool* pool, s32 param, s32 exceptId) {
+extern "C" s32 ActorPool_FindRupeeKind4To7(const ActorPool* pool, s32 param, s32 exceptId) {
     s32 count = pool->mCount;
     PoolActor** cur = (PoolActor**)pool;
     s32 id = -1;
     s32 i;
     for (i = 0; i < count; cur++, i++) {
         PoolActor* a = cur[2];
-        if (a != NULL && a->mActive && param == a->mParam && exceptId != a->mId && fn_801CC960(a)) {
+        if (a != NULL && a->mActive && param == a->mParam && exceptId != a->mId && Actor_IsRupeeKind4To7(a)) {
             id = pool->mActors[i]->mId;
             break;
         }
     }
     return id;
 }
-extern "C" s32 fn_801F750C(const ActorPool* pool, s32 param, s32 exceptId) {
+extern "C" s32 ActorPool_FindRupeeKind8To11(const ActorPool* pool, s32 param, s32 exceptId) {
     s32 count = pool->mCount;
     PoolActor** cur = (PoolActor**)pool;
     s32 id = -1;
     s32 i;
     for (i = 0; i < count; cur++, i++) {
         PoolActor* a = cur[2];
-        if (a != NULL && a->mActive && param == a->mParam && exceptId != a->mId && fn_801CC910(a)) {
+        if (a != NULL && a->mActive && param == a->mParam && exceptId != a->mId && Actor_IsRupeeKind8To11(a)) {
             id = pool->mActors[i]->mId;
             break;
         }
@@ -672,7 +672,7 @@ extern "C" s32 fn_801F7274(const ActorPool* pool, s32 param, PoolActor** out, s3
     for (i = 0; i < count; cur++, i++) {
         PoolActor* a = cur[2];
         if (a != NULL && a->mActive && param == a->mParam &&
-            exceptId != a->mId && a->mZ <= 16.0f && fn_801CC9B0(a)) {
+            exceptId != a->mId && a->mZ <= 16.0f && Actor_IsRupee(a)) {
             n++;
             *out++ = cur[2];
         }
@@ -706,7 +706,7 @@ extern s32 lbl_8053A168;
 
 extern "C" void fn_801F8658(ActorPool* pool) {
     u8 paused = false;
-    if (fn_80134CC8(lbl_8053AAF8)) {
+    if (fn_80134CC8(gGameContext)) {
         paused = true;
     }
     for (u32 i = 0; i < 0x400; i++) {
@@ -763,7 +763,7 @@ static inline void unlinkStaleActors(LinkActor* n) {
         LinkActor* next = n->mNext;
         if (((u8*)n)[0x11c] != 0) {
             if (n->mLinked == 0) {
-                fn_801F8448((LinkPool*)*(u8**)(*(u8**)((u8*)lbl_8053AAF8 + 4) + 8), n);
+                fn_801F8448((LinkPool*)*(u8**)(*(u8**)((u8*)gGameContext + 4) + 8), n);
             } else {
                 n->mLinked = 0;
             }
@@ -794,11 +794,11 @@ extern "C" void fn_801F871C(ActorPool* base) {
     for (u32 k = 0; k < 0x400; k++) base->mPending[k] = -1;
     bVar8 = 0;
     *(s32*)((u8*)base + 0x301c) = 0;
-    if ((((u8*)lbl_8053AAF8)[0x7f] != 0 && (fn_80239D38() != 0 || fn_80134CC8(lbl_8053AAF8) != 0)) || lbl_80529DEC[SHARED_FLAG_OFFSET(0x240)] != 0) {
+    if ((((u8*)gGameContext)[0x7f] != 0 && (fn_80239D38() != 0 || fn_80134CC8(gGameContext) != 0)) || lbl_80529DEC[SHARED_FLAG_OFFSET(0x240)] != 0) {
         bVar8 = 1;
     }
-    cVar13 = ((u8*)lbl_8053AAF8)[0x94];
-    if (((u8*)lbl_8053AAF8)[0x96] != 0) {
+    cVar13 = ((u8*)gGameContext)[0x94];
+    if (((u8*)gGameContext)[0x96] != 0) {
         cVar13 = 1;
     }
     fn_8020D58C();
@@ -828,7 +828,7 @@ extern "C" void fn_801F871C(ActorPool* base) {
                         ((Actor*)*(u8**)(pa + 8))->v03();
                         fn_801EE508(*(u8**)(pa + 8));
                     }
-                    fn_80456154(*(void**)(pa + 0x100c));
+                    SoundSource_UpdatePositionAndTimers(*(void**)(pa + 0x100c));
                     a = *(u8**)(pa + 8);
                     if (*(s32*)(a + 8) == 0 && a[0x1a8] == 1) {
                         nPending++;
@@ -855,7 +855,7 @@ extern "C" void fn_801F871C(ActorPool* base) {
             pa += 4;
             ph += 4;
         }
-        fn_80456154(*(void**)((u8*)base + 0x200c));
+        SoundSource_UpdatePositionAndTimers(*(void**)((u8*)base + 0x200c));
     } else {
         liveSlot = (u8*)base;
         slot = (u8*)base;
@@ -870,7 +870,7 @@ extern "C" void fn_801F871C(ActorPool* base) {
                         if (*(s32*)(a + 8) == 0 && a[0x1a8] == 1) {
                             nPending++;
                         }
-                        if (((u8*)lbl_8053AAF8)[0x88] == 2 && *(u32*)(a + 0x1a0) == 0x5357444c) {
+                        if (((u8*)gGameContext)[0x88] == 2 && *(u32*)(a + 0x1a0) == 0x5357444c) {
                             bVar1 = 0;
                         }
                     }
@@ -906,7 +906,7 @@ extern "C" void fn_801F871C(ActorPool* base) {
                                 *(s32*)((u8*)base + 0x301c) += 1;
                             }
                         }
-                        fn_80456154(*(void**)(liveSlot + 0x100c));
+                        SoundSource_UpdatePositionAndTimers(*(void**)(liveSlot + 0x100c));
                         a = *(u8**)(liveSlot + 8);
                         if (*(s32*)(a + 8) == 0 && a[0x1a8] == 1) {
                             nPending++;
@@ -944,12 +944,12 @@ extern "C" void fn_801F871C(ActorPool* base) {
             liveSlot += 4;
             slot += 4;
         }
-        fn_80456154(*(void**)((u8*)base + 0x200c));
+        SoundSource_UpdatePositionAndTimers(*(void**)((u8*)base + 0x200c));
     }
     fn_801F6A4C(base);
     unlinkStaleActors(((LinkPool*)base)->mHead);
     if (nPending == 0) {
-        u8* self = *(u8**)(*(u8**)((u8*)lbl_8053AAF8 + 4) + 8);
+        u8* self = *(u8**)(*(u8**)((u8*)gGameContext + 4) + 8);
         self[0x305c] = 1;
     }
 }
@@ -973,14 +973,16 @@ static inline u8 getAreaKind(s32 param) {
     return base[param + 0x131df];
 }
 
-extern "C" s32 fn_801F7F58(void* pool, PoolActor* a, u32* types, s32 excludeId, f32 f) {
+extern "C" s32 fn_801F7F58(ActorPool* pool, PoolActor* a, u32* types, s32 excludeId, f32 f) {
+    s32 count = 0;
     s32 result = -1;
     s32 i;
     PoolActor* p;
     u8 kind = getAreaKind(a->mParam);
-    s32 count = ((ActorPool*)pool)->mCount;
+    count += pool->mCount;
     for (i = 0; i < count; i++) {
-        p = ((ActorPool*)pool)->mActors[i];
+        PoolActor** slot = &pool->mActors[i];
+        p = *slot;
         if (p != NULL && p->mActive && p->mParam == a->mParam && excludeId != p->mId) {
             if (kind == 0 && __fabs(a->mZ - p->mZ) > f) {
                 continue;
@@ -1116,7 +1118,7 @@ struct GameGlobals {
     FadeState* m30;
 };
 
-extern GameGlobals* lbl_8053AB10;
+extern GameGlobals* gGraphicsMgr;
 extern void* lbl_8053AD70;
 extern "C" u8 Player_IsEnabled(s32 player);
 extern "C" u8 fn_8023ED8C(s32 player);
@@ -1127,7 +1129,7 @@ extern "C" void fn_80230AD4(s32 player);
 extern "C" void fn_8037AE00(void* p);
 
 extern "C" BOOL fn_801F68E0(u8* self) {
-    FadeState* fade = lbl_8053AB10->m30;
+    FadeState* fade = gGraphicsMgr->m30;
     if (fade->m284 == 0) {
         fade->m284 = 1;
         fade->m28c = 0.05f;
@@ -1161,7 +1163,7 @@ extern "C" BOOL fn_801F68E0(u8* self) {
     return FALSE;
 }
 
-extern "C" u8 fn_801F23BC(void* a, u32 id, void* f0C, void* f18, void* p80, f32* out1, f32* out2, u32 c);
+extern "C" u8 Actor_SweepTerrainCollision(void* a, u32 id, void* f0C, void* f18, void* p80, f32* out1, f32* out2, u32 c);
 extern const f32 lbl_8053F80C;
 extern const f32 lbl_8053F810;
 extern const f32 lbl_8053F814;
@@ -1293,7 +1295,7 @@ extern "C" void fn_801F6A4C(void* pool) {
 
 				f32 ang = JMath::atanTable_.atan2_(dx, dy);
 				s32 ai = (s32)(ang * lbl_8053F80C);
-				unsigned int* rng = (unsigned int*)lbl_8053AAF8;
+				unsigned int* rng = (unsigned int*)gGameContext;
 				u32 seed = rng[GAME_RNG_SEED/4] * 0x19660d + 0x3c6ef35f;
 				rng[GAME_RNG_SEED/4] = seed;
 				u32 bits = (rng[GAME_RNG_SEED/4] >> 9) | 0x3f800000;
@@ -1309,7 +1311,7 @@ extern "C" void fn_801F6A4C(void* pool) {
 					*(JGeometry::TVec3<f32>*)(a + 0x3c) = collisionVelocity(collisionSine(dx, dy), collisionCosine(dx, dy), *(f32*)(a + 0x44));
 					*(u16*)(b + 0x94) = 1;
 				}
-				if (!fn_801F23BC(a, *(u32*)(a + 4), &tp, a + 0xc, a + 0x80, NULL, NULL, 0)) {
+				if (!Actor_SweepTerrainCollision(a, *(u32*)(a + 4), &tp, a + 0xc, a + 0x80, NULL, NULL, 0)) {
 					*(JGeometry::TVec3<f32>*)(a + 0xc) = tp;
 					retry++;
 					addCollisionPosition(bx, a);
@@ -1321,7 +1323,7 @@ extern "C" void fn_801F6A4C(void* pool) {
 	}
 }
 
-extern "C" s32 fn_801F732C(ActorPool* pool, s32 param, f32* center, f32* pos, s32 exceptId, f32 radius) {
+extern "C" s32 ActorPool_FindRupeeInRadius(ActorPool* pool, s32 param, f32* center, f32* pos, s32 exceptId, f32 radius) {
     f32 r2 = radius * radius;
     f32 best = FLT_MAX;
     s32 count = pool->mCount;
@@ -1331,7 +1333,7 @@ extern "C" s32 fn_801F732C(ActorPool* pool, s32 param, f32* center, f32* pos, s3
     for (i = 0; i < count; cur++, i++) {
         PoolActor* a = cur[2];
         if (a != NULL && a->mActive && param == a->mParam && exceptId != a->mId && a->mZ <= 16.0f &&
-            fn_801CC9B0(a))
+            Actor_IsRupee(a))
         {
             f32 centerDx;
             f32 y;
@@ -1380,46 +1382,46 @@ struct PoolSlots {
     ActorSlot2* mActors[0x400];
     s32 mCount;
     void* mLocks[0x400];
-};
+    void* mLock;
 
-#pragma opt_propagation off
-static inline PoolSlots* poolSlotAt(u8* pool, u32 i) {
-    return (PoolSlots*)(pool + i * 4);
-}
-
-extern "C" void fn_801F8E4C(u8* pool) {
-    PoolSlots* p = (PoolSlots*)pool;
-    u32 i;
-    for (i = 0; i < 0x400; i++) {
-        u32 off = i * 4;
-        PoolSlots* s = (PoolSlots*)(pool + off);
-        if (s->mActors[0] != 0) {
-            fn_80456120(s->mLocks[0]);
-            if (s->mActors[0] != 0) {
-                s->mActors[0]->destroy(1);
+    // Destroys one actor and, if it was the last used slot, lowers mCount past any empty slots below it.
+    inline void destroySlot(s32 i) {
+        if (mActors[i] != 0) {
+            fn_80456120(mLocks[i]);
+            if (mActors[i] != 0) {
+                mActors[i]->destroy(1);
             }
-            s->mActors[0] = 0;
-            if ((s32)(i + 1) == p->mCount) {
+            mActors[i] = 0;
+            if (i + 1 == mCount) {
                 s32 j;
-                for (j = p->mCount - 2; j >= 0; j--) {
-                    if (p->mActors[j] != 0) {
+                for (j = mCount - 2; j >= 0; j--) {
+                    if (mActors[j] != 0) {
                         break;
                     }
                 }
-                p->mCount = j + 1;
+                mCount = j + 1;
             }
         }
     }
-    fn_80456120(*(void**)(pool + 0x200c));
+
+    inline void destroyAll() {
+        for (u32 i = 0; i < 0x400; i++) {
+            destroySlot(i);
+        }
+        fn_80456120(mLock);
+    }
+};
+
+extern "C" void fn_801F8E4C(u8* pool) {
+    ((PoolSlots*)pool)->destroyAll();
     (*(PoolLock**)(pool + 0x200c))->m31 = 1;
     *(s32*)(pool + 0x2010) = 0;
     *(s32*)(pool + 0x2014) = -1;
     *(s32*)(pool + 0x1008) = -1;
-    ((PoolHolder2*)lbl_8053AAF8)->m4->m8[0x305c] = 0;
+    ((PoolHolder2*)gGameContext)->m4->m8[0x305c] = 0;
     *(s32*)(pool + 0x2018) = 0;
     pool[0x3041] = 0;
 }
-#pragma opt_propagation reset
 #include "JSystem/JKernel/JKRHeap.h"
 
 struct PoolLockBase {

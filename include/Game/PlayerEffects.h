@@ -8,7 +8,11 @@
 // Emitters whose use isn't known are named by offset; the comments give the effect IDs they play.
 // A callback block goes to SpawnParticleEffect along with the emitter it follows.
 struct PlayerEffects {
-    /* 0x0000 */ u8 pad0[0x1274];
+    /* 0x0000 */ u8 pad0[0x1250];
+    /* 0x1250 */ void* mSoundSources[2];
+    /* 0x1258 */ JGeometry::TVec3<f32> mSoundPos;
+    /* 0x1264 */ s32 mWarningTimer;
+    /* 0x1268 */ JGeometry::TVec3<f32> mAdjustedSoundPos;
     /* 0x1274 */ void* mEmitter1274; // 0xCB, at mEffectPos
     /* 0x1278 */ u8 mCallback1278[0x14];
     /* 0x128C */ void* mEmitter128C; // 0xCC, at mEffectPos

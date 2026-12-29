@@ -12,7 +12,7 @@ extern "C" s32 Game_CountActivePlayers(void* p);
 extern "C" u8 fn_80230188(s32 idx);
 extern "C" void* GetActorPool(void);
 extern "C" void Actor_Spawn(void* mgr, u32 tag, u32 a, u32 b, u32 flags);
-extern u8* lbl_8053AAF8;
+extern u8* gGameContext;
 extern const f32 lbl_8053EF60;
 extern const f64 lbl_8053EF68;
 extern const f64 lbl_8053EF70;
@@ -32,7 +32,7 @@ extern "C" s32 GetPlayerRoom(s32 playerIdx);
 
 extern "C" void C_VECReflect(const JGeometry::TVec3f* src, const JGeometry::TVec3f* normal, JGeometry::TVec3f* dst);
 
-extern "C" void fn_801CB434(u32 a, u32 b, u8 flag) {
+extern "C" void SpawnRupee(u32 a, u32 b, u8 flag) {
     s32 kind = 4;
     kind += (flag != 0);
     Actor_Spawn(GetActorPool(), 'RUPY', a, b, kind | 0x261e00);
@@ -55,7 +55,7 @@ extern "C" s32 fn_801CC8E4(void* thisObj) {
 	return result;
 }
 
-extern "C" s32 fn_801CC910(void* thisObj) {
+extern "C" s32 Actor_IsRupeeKind8To11(void* thisObj) {
 	char* p = (char*)thisObj;
 	s32 result = 0;
 	if (*(u32*)(p + 0x1a0) == 0x52555059) {
@@ -71,7 +71,7 @@ extern "C" s32 fn_801CC910(void* thisObj) {
 	return result;
 }
 
-extern "C" s32 fn_801CC960(void* thisObj) {
+extern "C" s32 Actor_IsRupeeKind4To7(void* thisObj) {
 	char* p = (char*)thisObj;
 	s32 result = 0;
 	if (*(u32*)(p + 0x1a0) == 0x52555059) {
@@ -87,7 +87,7 @@ extern "C" s32 fn_801CC960(void* thisObj) {
 	return result;
 }
 
-extern "C" s32 fn_801CC9B0(void* thisObj) {
+extern "C" s32 Actor_IsRupee(void* thisObj) {
 	char* p = (char*)thisObj;
 	s32 result = 0;
 	if (*(u32*)(p + 0x1a0) == 0x52555059) {
@@ -132,7 +132,7 @@ extern "C" void fn_801CCF34(void* p) {
 }
 
 extern "C" BOOL fn_801CCF7C(void) {
-    s32 n = Game_CountActivePlayers(lbl_8053AAF8);
+    s32 n = Game_CountActivePlayers(gGameContext);
     for (s32 i = 0; i < n; i++) {
         if (!fn_80230188(i)) {
             return FALSE;
@@ -218,7 +218,7 @@ extern "C" s32 GetOppositeDir(s32 val) {
 }
 
 extern "C" s32 RandomInt(s32 n) {
-    u32* seed = (u32*)(lbl_8053AAF8 + GAME_RNG_SEED);
+    u32* seed = (u32*)(gGameContext + GAME_RNG_SEED);
     *seed = *seed * 0x19660d + 0x3c6ef35f;
     u32 bits = (*seed >> 9) | 0x3f800000;
     return (f32)n * (*(f32*)&bits - lbl_8053EF60);
@@ -236,11 +236,11 @@ extern "C" BOOL LerpToward(f32* value, f32 target, f32 rate, f32 eps) {
     return TRUE;
 }
 
-extern "C" s32 fn_801CD930(s16* value, s16 target, s16 step) {
+extern "C" s32 ApproachAngleS16(s16* value, s16 target, s16 step) {
     return fn_801CD970(value, target, step);
 }
 
-extern "C" s32 fn_801CD950(f32* value, f32 target, f32 step) {
+extern "C" s32 ApproachByStep(f32* value, f32 target, f32 step) {
     return fn_801CD9F0(value, target, step);
 }
 
@@ -335,7 +335,7 @@ extern "C" void fn_801CB71C(JPABaseEmitter** pe, void* pos, u32 a, u32 b) {
     UpdateEmitterPosition(e, pos, a, b, 1);
 }
 
-extern "C" void fn_801CD0D0(const f32* src, f32* dst) {
+extern "C" void Area_GbaToTvPos(const f32* src, f32* dst) {
     u8* a = GetAreaManager();
     u8* b = GetAreaManager();
     f32 dx = src[0] - *(f32*)(b + 0xdc);
@@ -348,7 +348,7 @@ extern "C" void fn_801CD0D0(const f32* src, f32* dst) {
     dst[2] = z;
 }
 
-extern "C" void fn_801CD150(const f32* src, f32* dst) {
+extern "C" void Area_TvToGbaPos(const f32* src, f32* dst) {
     u8* a = GetAreaManager();
     u8* b = GetAreaManager();
     f32 dx = src[0] - *(f32*)(a + 0xcc);
@@ -503,51 +503,59 @@ static inline void setFromAngle(JGeometry::TVec2<f32>& out, s16 angle) {
             JMath::sincosTable_.mTable[(u16)angle >> 5].second);
 }
 
-extern "C" u8 fn_801CB85C(void* a, void* b, f32* c, f32 x, f32 y) {
-    const JGeometry::TVec2<f32>& center = *(const JGeometry::TVec2<f32>*)a;
-    const JGeometry::TVec2<f32>& facing = *(const JGeometry::TVec2<f32>*)b;
-    JGeometry::TVec2<f32>& pos = *(JGeometry::TVec2<f32>*)c;
+// Nudges pos away from center by pushDist if within minDist, clamping the push direction within +/-90 degrees of facing (or +/-45 degrees when coincident).
+extern "C" u8 Vec2_PushAwayFromPoint(const JGeometry::TVec2<f32>* centerPtr, const JGeometry::TVec2<f32>* facingPtr, JGeometry::TVec2<f32>* posPtr, f32 minDist, f32 pushDist) {
+    const JGeometry::TVec2<f32>& center = *centerPtr;
+    const JGeometry::TVec2<f32>& facing = *facingPtr;
+    JGeometry::TVec2<f32>& pos = *posPtr;
     JGeometry::TVec2<f32> dir(pos.x - center.x, pos.y - center.y);
     u8 moved = 0;
     f32 distSq = dir.x * dir.x + dir.y * dir.y;
-    if (distSq <= lbl_8053EF78 * *(f32*)__float_epsilon) {
+    if (distSq <= 32.0f * *(f32*)__float_epsilon) {
         moved = 1;
         f32 vx = facing.x;
         f32 vy = facing.y;
-        if (vx * vx + vy * vy <= lbl_8053EF78 * *(f32*)__float_epsilon) {
-            vx = lbl_8053EF7C;
-            vy = lbl_8053EF60;
+        if (vx * vx + vy * vy <= 32.0f * *(f32*)__float_epsilon) {
+            vx = 0.0f;
+            vy = 1.0f;
         }
         if (RandomInt(2) == 0) {
-            f32 cs = JMath::sincosTable_.mTable[0x700].second;
-            f32 sn = JMath::sincosTable_.mTable[0x700].first;
-            dir.x = vx * cs - vy * sn;
-            dir.y = vx * sn + vy * cs;
+            // Rotate facing by -45 degrees (sincosTable_ index 0x700 / 0x800).
+            f32 cosVal = JMath::sincosTable_.mTable[0x700].second;
+            f32 sinVal = JMath::sincosTable_.mTable[0x700].first;
+            dir.x = vx * cosVal - vy * sinVal;
+            dir.y = vx * sinVal + vy * cosVal;
         } else {
-            f32 cs = JMath::sincosTable_.mTable[0x100].second;
-            f32 sn = JMath::sincosTable_.mTable[0x100].first;
-            dir.x = vx * cs - vy * sn;
-            dir.y = vx * sn + vy * cs;
+            // Rotate facing by +45 degrees (sincosTable_ index 0x100 / 0x800).
+            f32 cosVal = JMath::sincosTable_.mTable[0x100].second;
+            f32 sinVal = JMath::sincosTable_.mTable[0x100].first;
+            dir.x = vx * cosVal - vy * sinVal;
+            dir.y = vx * sinVal + vy * cosVal;
         }
-    } else if (distSq <= x * x) {
+    } else if (distSq <= minDist * minDist) {
         moved = 1;
+        s16 plusRaw;
+        int minusAngle;
         s16 facingAngle = dirToAngle(facing);
         s16 dirAngle = dirToAngle(dir);
-        if (angleDistance(facingAngle, dirAngle) > lbl_8053EF8C) {
-            s16 plus = facingAngle + 0x4000;
-            facingAngle -= 0x4000;
-            f32 minusDist = __fabsf((f32)(s16)(dirAngle - facingAngle));
-            f32 plusDist = __fabsf((f32)(s16)(dirAngle - plus));
+        if (angleDistance(facingAngle, dirAngle) > 0.5f) {
+            // Clamp dir to whichever +/-90 degree limit from facing is closer.
+            plusRaw = facingAngle + 0x4000;
+            s16 plusAngle = plusRaw;
+            facingAngle = facingAngle - 0x4000;
+            minusAngle = facingAngle;
+            f32 minusDist = __fabsf((f32)(s16)(dirAngle - (s16)minusAngle));
+            f32 plusDist = __fabsf((f32)(s16)(dirAngle - plusAngle));
             if (lbl_8053EF88 * plusDist < lbl_8053EF88 * minusDist) {
-                setFromAngle(dir, plus);
+                setFromAngle(dir, plusAngle);
             } else {
-                setFromAngle(dir, facingAngle);
+                setFromAngle(dir, minusAngle);
             }
         }
     }
     if (moved) {
         dir.normalize();
-        dir.scale(y);
+        dir.scale(pushDist);
         pos.add(dir);
     }
     return moved;
@@ -715,7 +723,7 @@ extern "C" void fn_801CC350(const JGeometry::TVec3f* normal, JGeometry::TVec3f* 
 }
 
 extern "C" u8 Player_IsEnabled(s32 idx);
-extern "C" u32 fn_802265FC(void* p, s32 layer);
+extern "C" u32 Map_GetTerrainAtPosition(void* p, s32 layer);
 extern const f32 lbl_8053EFA0;
 
 extern "C" s32 fn_801CCB1C(const f32* pos, s32 layer) {
@@ -726,11 +734,11 @@ extern "C" s32 fn_801CCB1C(const f32* pos, s32 layer) {
     v[1] = y;
     u8* mgr = GetAreaManager() + 0x10000;
     if (mgr[layer + 0x31df] != 0) {
-        if ((u16)fn_802265FC(v, layer) == 2) {
+        if ((u16)Map_GetTerrainAtPosition(v, layer) == 2) {
             f32 w[2];
             w[0] = v[0];
             w[1] = lbl_8053EFA0 + v[1];
-            if ((u16)fn_802265FC(w, layer) == 2) {
+            if ((u16)Map_GetTerrainAtPosition(w, layer) == 2) {
                 result = 1;
             }
         }
@@ -759,7 +767,7 @@ extern "C" s32 fn_801CCDA4(void) {
     s32 best = -1;
     s32 second = 0x7fffffff;
     s32 min = second;
-    s32 n = Game_CountActivePlayers(lbl_8053AAF8);
+    s32 n = Game_CountActivePlayers(gGameContext);
     for (s32 i = 0; i < n; i++) {
         if (Player_IsEnabled(i)) {
             s32 v = fn_80236228((void*)i);
@@ -782,7 +790,7 @@ extern "C" void* ActorPool_GetByHandle(void* base, s32 id);
 extern "C" void detach__5ActorFv(void* actor);
 extern "C" f32* GetPlayerPosition(s32 idx);
 extern "C" u8 fn_80236B50(s32 idx);
-extern "C" u8 fn_8022DCD8(s32 idx);
+extern "C" u8 Player_IsGrabbed(s32 idx);
 extern "C" u8 fn_80234C5C(s32 idx);
 extern "C" u8 Player_IsBeingCarried(s32 idx);
 extern "C" u8 fn_8022D534(s32 idx);
@@ -836,7 +844,7 @@ extern "C" s32 fn_801CCE3C(const f32* pos, s32 group) {
 
 extern "C" s32 Player_IsAvailable(s32 i) {
     s32 result = 0;
-    if (Player_IsEnabled(i) && !fn_80236B50(i) && !fn_8022DCD8(i) && !fn_80234C5C(i) && !Player_IsBeingCarried(i)
+    if (Player_IsEnabled(i) && !fn_80236B50(i) && !Player_IsGrabbed(i) && !fn_80234C5C(i) && !Player_IsBeingCarried(i)
         && !fn_80230188(i) && !fn_8022D534(i) && !fn_802349EC(i)) {
         switch (GetPlayerFormation(i)) {
         case 4:
@@ -968,11 +976,11 @@ extern const f32 lbl_8053EF9C;
 extern "C" s32 fn_801CC9F8(const f32* pos, s32 layer) {
     s32 result = 0;
     u8* mgr = GetAreaManager() + 0x10000;
-    if (mgr[layer + 0x31df] != 0 && (u16)fn_802265FC((void*)pos, layer) == 0) {
-        if ((u16)fn_802265FC(&JGeometry::TVec2<f32>(lbl_8053EF9C + pos[0], pos[1]), layer) == 0) {
-            if ((u16)fn_802265FC(&JGeometry::TVec2<f32>(pos[0] - lbl_8053EF9C, pos[1]), layer) == 0) {
-                if ((u16)fn_802265FC(&JGeometry::TVec2<f32>(pos[0], lbl_8053EF9C + pos[1]), layer) == 0) {
-                    if ((u16)fn_802265FC(&JGeometry::TVec2<f32>(pos[0], pos[1] - lbl_8053EF9C), layer) == 0) {
+    if (mgr[layer + 0x31df] != 0 && (u16)Map_GetTerrainAtPosition((void*)pos, layer) == 0) {
+        if ((u16)Map_GetTerrainAtPosition(&JGeometry::TVec2<f32>(lbl_8053EF9C + pos[0], pos[1]), layer) == 0) {
+            if ((u16)Map_GetTerrainAtPosition(&JGeometry::TVec2<f32>(pos[0] - lbl_8053EF9C, pos[1]), layer) == 0) {
+                if ((u16)Map_GetTerrainAtPosition(&JGeometry::TVec2<f32>(pos[0], lbl_8053EF9C + pos[1]), layer) == 0) {
+                    if ((u16)Map_GetTerrainAtPosition(&JGeometry::TVec2<f32>(pos[0], pos[1] - lbl_8053EF9C), layer) == 0) {
                         result = 1;
                     }
                 }
@@ -982,7 +990,7 @@ extern "C" s32 fn_801CC9F8(const f32* pos, s32 layer) {
     return result;
 }
 
-extern "C" s32 fn_801CD580(s32 exclude) {
+extern "C" s32 RandomDirectionExcept(s32 exclude) {
     s32 list[3];
     s32 i = 0;
     s32* p = list;
@@ -1006,7 +1014,7 @@ extern const f32 lbl_8053EF58;
 extern const f32 lbl_8053EF5C;
 
 extern "C" f32 fn_801CB270(const char* name, GXTexObj* tex, GXTlutObj* tlut) {
-    ResTIMG* img = (ResTIMG*)(*(CB270ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->get('TIMG', name);
+    ResTIMG* img = (ResTIMG*)(*(CB270ResMgr**)(gGameContext + GAME_UI_ARCHIVE))->get('TIMG', name);
     u32 mip = img->mIsMIPmapEnabled != 0;
     void* data = (u8*)img + (img->mImageDataOffset != 0 ? img->mImageDataOffset : 0x20);
     if (img->mPaletteFormat != 0) {
@@ -1027,7 +1035,7 @@ extern "C" f32 fn_801CB270(const char* name, GXTexObj* tex, GXTlutObj* tlut) {
 
 extern "C" s32 fn_801CD398(s32 a, s32 b) {
     if (a == b) {
-        return fn_801CD580(a);
+        return RandomDirectionExcept(a);
     } else {
         s32 list[2];
         s32* p = list;

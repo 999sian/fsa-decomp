@@ -97,14 +97,14 @@ extern "C" void fn_801D0F40(void* p);
 extern "C" void __construct_array(void* ptr, void* ctor, void* dtor, u32 size, u32 n);
 extern "C" void __ct__Q29JGeometry8TVec2_f_Fv();
 extern "C" u8 Actor_IsPlayerInRoom(void* a, s32 x);
-extern "C" u8 fn_801F329C(void* a, s32 x);
+extern "C" u8 Actor_NeedsGbaToTvPos(void* a, s32 x);
 extern "C" u8 ItemBase_IsPathBlocked(void* this_, void* a, void* b, s32 c);
-extern "C" void fn_801CD150(const JGeometry::TVec3<f32>* src, JGeometry::TVec3<f32>* dst);
+extern "C" void Area_TvToGbaPos(const JGeometry::TVec3<f32>* src, JGeometry::TVec3<f32>* dst);
 extern "C" void fn_8022E114(int index, JGeometry::TVec3<f32>* a0);
 extern const f32 lbl_8053F02C;
 extern const f32 lbl_8053F030;
 extern "C" u8 fn_801D0B44(void* this_);
-extern "C" u16 fn_802265FC(JGeometry::TVec3<f32>* a, s32 room);
+extern "C" u16 Map_GetTerrainAtPosition(JGeometry::TVec3<f32>* a, s32 room);
 extern "C" const JGeometry::TVec3<f32>* fn_8023E578(s32 idx);
 extern "C" const JGeometry::TVec3<f32>* GetPlayerPosition(s32 idx);
 typedef u8 (*VirtFn)(void*, s32, void*);
@@ -146,7 +146,7 @@ extern "C" s32 fn_801D12CC(fn_801D1974_obj* this_) {
     s32 idx;
     u8 far_;
     s32 i;
-    s32 n;
+    
     JGeometry::TVec3<f32> v;
     JGeometry::TVec3<f32> p;
     JGeometry::TVec3<f32> tmp;
@@ -155,8 +155,8 @@ extern "C" s32 fn_801D12CC(fn_801D1974_obj* this_) {
     if (object->m338 >= 0 && ((u8 (*)(void*, s32))fn_801D0B44)(object, object->m338)) {
         idx = object->m338;
         fn_8022E114(idx, &pos);
-        if (fn_801F329C(object, idx)) {
-            fn_801CD150(&pos, &tmp);
+        if (Actor_NeedsGbaToTvPos(object, idx)) {
+            Area_TvToGbaPos(&pos, &tmp);
             v.x = tmp.x;
             v.y = tmp.y;
             v.z = tmp.z;
@@ -169,7 +169,7 @@ extern "C" s32 fn_801D12CC(fn_801D1974_obj* this_) {
         p.y = v.y;
         p.z = lbl_8053F028;
         if ((u8)((Actor*)object)->v17(*(s32*)((u8*)object + 4), (f32*)&p)) {
-            s32 kind = fn_802265FC(&v, *(s32*)((u8*)object + 4));
+            s32 kind = Map_GetTerrainAtPosition(&v, *(s32*)((u8*)object + 4));
             if (kind >= 0x2c || kind < 0x27) {
                 object->m2a8 = 0;
                 return 0;
@@ -181,7 +181,8 @@ extern "C" s32 fn_801D12CC(fn_801D1974_obj* this_) {
             ((JGeometry::TVec3<f32>*)&object->m32c)->set(v.x, v.y, lbl_8053F028);
         } else {
             if (object->m2a8 >= 1) {
-                f32 dy;
+                s32 n;
+    f32 dy;
                 f32 dx;
                 dx = object->m32c - object->m00c.x;
                 dy = object->m330 - object->m00c.y;
@@ -192,10 +193,10 @@ extern "C" s32 fn_801D12CC(fn_801D1974_obj* this_) {
                     if (object->m2a8 >= 1) {
                         n = object->m2a8 - 1;
                         for (i = 0; i < n; i++) {
-                            PointTrail* from = (PointTrail*)((u8*)&object->trail() + (i + 1) * 8);
-                            JGeometry::TVec2<f32>& to = object->trail().pts[i];
-                            to.x = from->pts[0].x;
-                            to.y = from->pts[0].y;
+                            JGeometry::TVec2<f32>& dst = object->trail().pts[i + 0];
+                            const PointTrail* from = (const PointTrail*)((u8*)&object->trail() + 8 * (1 + i));
+                            dst.x = from->pts[0].x;
+                            dst.y = from->pts[0].y;
                         }
                         object->m2a8 = n;
                     }
@@ -231,13 +232,13 @@ extern "C" s32 fn_801D12CC(fn_801D1974_obj* this_) {
                     }
                 }
             }
-            if (far_ || (u8)lost) {
+            if (far_ || lost) {
                 idx = object->m2a8;
                 if (idx >= 0x10) {
                     object->m2a8 = 0;
                     return 0;
                 }
-                if ((u8)lost && *(s32*)((u8*)object + 0x24c) > 2) {
+                if (lost && *(s32*)((u8*)object + 0x24c) > 2) {
                     f32 y = v.y - (GetPlayerPosition(object->m338)->y - fn_8023E578(object->m338)->y);
                     f32 x = v.x - (GetPlayerPosition(object->m338)->x - fn_8023E578(object->m338)->x);
                     object->pushPoint(JGeometry::TVec2<f32>(x, y));
@@ -270,8 +271,8 @@ extern "C" s32 fn_801D183C(u8* this_, f32 radius) {
     if (idx >= 0 && idx < 4 && Actor_IsPlayerInRoom(this_, idx)) {
         idx = *(s32*)(this_ + 0x338);
         fn_8022E114(idx, &pos);
-        if (fn_801F329C(this_, idx)) {
-            fn_801CD150(&pos, &tmp);
+        if (Actor_NeedsGbaToTvPos(this_, idx)) {
+            Area_TvToGbaPos(&pos, &tmp);
             v.x = tmp.x;
             v.y = tmp.y;
             v.z = tmp.z;

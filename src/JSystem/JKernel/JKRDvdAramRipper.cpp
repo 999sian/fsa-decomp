@@ -325,29 +325,34 @@ int JKRDecompressFromDVDToAram(JKRDvdFile *dvdFile, u32 p2, u32 fileSize, u32 de
     return result;
 }
 
+// Decompresses Yaz0 data from `src` to ARAM address `dmaAddr`, reading more of the file as it's needed.
+// Output goes through the DMA buffer, and the last bytes are also kept in the ring buffer refBuf for back
+// references. The first `fileOffset` bytes are skipped and at most `maxDest` are written. The number of
+// bytes written goes to *tsPtr. Returns 0, or -1 if the data isn't Yaz0.
 int decompSZS_subroutine(u8 *src, u32 dmaAddr)
 {
-    u32 endPtr;
+    u32 endAddr;
     u8 *copySource;
-    s32 validBitCount = 0;    
+    s32 validBitCount = 0;
     s32 currCodeByte = 0;
     s32 numBytes;
 
-    u32 ts = 0;    
+    u32 writtenSize = 0;
     u32 dmaStart = dmaAddr;
 
     if (src[0] != 'Y' || src[1] != 'a' || src[2] != 'z' || src[3] != '0')
         return -1;
 
     SYaz0Header *header = (SYaz0Header *)src;
-    endPtr = dmaAddr + (header->length - fileOffset);
-    if (endPtr > dmaAddr + maxDest)
-        endPtr = dmaAddr + maxDest;
+    endAddr = dmaAddr + (header->length - fileOffset);
+    if (endAddr > dmaAddr + maxDest)
+        endAddr = dmaAddr + maxDest;
 
-    src += 0x10;
-    
+    src += 0x10; // skip the header
+
     do
     {
+        // Each code byte describes the next 8 chunks, highest bit first.
         if (validBitCount == 0)
         {
             if ((src > srcLimit) && transLeft)
@@ -358,15 +363,16 @@ int decompSZS_subroutine(u8 *src, u32 dmaAddr)
         }
         if (currCodeByte & 0x80)
         {
+            // 1: a byte to copy as it is
             if (readCount >= fileOffset)
             {
-                dmaAddr++;                
+                dmaAddr++;
                 *dmaCurrent++ = *src;
-                ts++;
+                writtenSize++;
                 if (dmaCurrent == dmaEnd)
                     dmaStart += dmaBufferFlush(dmaStart);
 
-                if (dmaAddr == endPtr)
+                if (dmaAddr == endAddr)
                     break;
             }
             *(refCurrent++) = *src;
@@ -379,13 +385,14 @@ int decompSZS_subroutine(u8 *src, u32 dmaAddr)
         }
         else
         {
-            int t0 = src[0];
-            int t1 = src[1];
-            copySource = refCurrent - (t1 | (t0 & 0x0f) << 8) - 1;
-            numBytes = t0 >> 4;
+            // 0: a back reference: 4 bits of length and 12 of distance, with an extra byte for long lengths
+            int highByte = src[0];
+            int lowByte = src[1];
+            copySource = refCurrent - (lowByte | (highByte & 0x0f) << 8) - 1;
+            numBytes = highByte >> 4;
             src += 2;
             if (copySource < refBuf)
-                copySource = copySource + (refEnd - refBuf);         
+                copySource = copySource + (refEnd - refBuf);
 
             if (numBytes == 0)
                 numBytes = *src++ + 0x12;
@@ -398,11 +405,11 @@ int decompSZS_subroutine(u8 *src, u32 dmaAddr)
                 {
                     dmaAddr++;
                     *(dmaCurrent++) = *copySource;
-                    ts++;
+                    writtenSize++;
                     if (dmaCurrent == dmaEnd)
                         dmaStart += dmaBufferFlush(dmaStart);
-                    
-                    if (dmaAddr == endPtr)
+
+                    if (dmaAddr == endAddr)
                         break;
                 }
                 *(refCurrent++) = *copySource;
@@ -410,7 +417,7 @@ int decompSZS_subroutine(u8 *src, u32 dmaAddr)
                     refCurrent = refBuf;
 
                 copySource++;
-                
+
                 if (copySource == refEnd)
                     copySource = refBuf;
 
@@ -420,10 +427,10 @@ int decompSZS_subroutine(u8 *src, u32 dmaAddr)
         }
         currCodeByte <<= 1;
         validBitCount--;
-    } while (dmaAddr < endPtr);
+    } while (dmaAddr < endAddr);
 
-    dmaBufferFlush(dmaStart);    
-    *tsPtr = ts;
+    dmaBufferFlush(dmaStart);
+    *tsPtr = writtenSize;
 
     return 0;
 }

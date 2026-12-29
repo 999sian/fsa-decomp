@@ -10,7 +10,7 @@ struct J3DDrawBuffer;
 struct JKRSolidHeap;
 struct JUTTexture;
 
-// The game's drawing singleton (lbl_8053AB10), built by fn_8013BFEC.
+// The game's drawing singleton (gGraphicsMgr), built by fn_8013BFEC.
 struct GraphicsMgr {
     /* 0x00 */ void* vtable;
     /* 0x04 */ JKRSolidHeap* drawBufferHeap;

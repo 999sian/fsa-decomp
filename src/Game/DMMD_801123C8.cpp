@@ -1,6 +1,7 @@
 #include "types.h"
 #include "Game/SinitPoolChain.h"
 #include "Game/ItemBase.h"
+#include "Game/DMMD.h"
 #include "dolphin/mtx.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JMath/JMath.h"
@@ -62,11 +63,12 @@ static const s32 sAppearDelays[6] = { 10, 30, 50, 0, 20, 40 };
 static const s32 sFlyDelays[6] = { 20, 55, 75, 0, 40, 65 };
 static const s32 sTurnDelays[6] = { 5, 10, 0, 0, 15, 20 };
 
-extern "C" s32 fn_801123C8(s32 param_1, s32 param_2)
+// Select the particle ID for this effect slot, falling back to the sixth maiden.
+extern "C" s32 DMMD_GetMaidenEffectId(s32 effectSlot, s32 maidenIndex)
 {
-    switch (param_1) {
-        case 0:
-            switch (param_2) {
+    switch (effectSlot) {
+        case DMMD_STATE3_EMITTER_A:
+            switch (maidenIndex) {
                 case 0: return 0x2fd;
                 case 1: return 0x307;
                 case 2: return 0x301;
@@ -75,8 +77,8 @@ extern "C" s32 fn_801123C8(s32 param_1, s32 param_2)
                 case 5:
                 default: return 0x303;
             }
-        case 1:
-            switch (param_2) {
+        case DMMD_STATE3_EMITTER_B:
+            switch (maidenIndex) {
                 case 0: return 0x2fe;
                 case 1: return 0x308;
                 case 2: return 0x302;
@@ -85,8 +87,8 @@ extern "C" s32 fn_801123C8(s32 param_1, s32 param_2)
                 case 5:
                 default: return 0x304;
             }
-        case 2:
-            switch (param_2) {
+        case DMMD_STATE4_BURST_A:
+            switch (maidenIndex) {
                 case 0: return 0x2cf;
                 case 1: return 0x2de;
                 case 2: return 0x2d5;
@@ -95,8 +97,8 @@ extern "C" s32 fn_801123C8(s32 param_1, s32 param_2)
                 case 5:
                 default: return 0x2d8;
             }
-        case 3:
-            switch (param_2) {
+        case DMMD_STATE4_BURST_B:
+            switch (maidenIndex) {
                 case 0: return 0x2d0;
                 case 1: return 0x2df;
                 case 2: return 0x2d6;
@@ -105,8 +107,8 @@ extern "C" s32 fn_801123C8(s32 param_1, s32 param_2)
                 case 5:
                 default: return 0x2d9;
             }
-        case 4:
-            switch (param_2) {
+        case DMMD_STATE4_BURST_C:
+            switch (maidenIndex) {
                 case 0: return 0x2d1;
                 case 1: return 0x2e0;
                 case 2: return 0x2d7;
@@ -115,9 +117,9 @@ extern "C" s32 fn_801123C8(s32 param_1, s32 param_2)
                 case 5:
                 default: return 0x2da;
             }
-        case 5:
+        case DMMD_STATE4_EMITTER:
         default:
-            switch (param_2) {
+            switch (maidenIndex) {
                 case 0: return 0x2e4;
                 case 1: return 0x2e9;
                 case 2: return 0x2e6;
@@ -138,16 +140,16 @@ extern "C" void fn_80112654(u8* actor, s32 nextState) {
 
     switch ((u32)nextState) {
     case 3:
-        *(s32*)(actor + DMMD_EMITTERS) = SpawnParticleEffect(*(s32*)(actor + 0x4), actor + 0xc, lbl_8053C644, fn_801123C8(0, *(s32*)(actor + 0x234)), 0, 0, 0, 0, 1);
-        *(s32*)(actor + DMMD_EMITTERS + 4) = SpawnParticleEffect(*(s32*)(actor + 0x4), actor + 0xc, lbl_8053C644, fn_801123C8(1, *(s32*)(actor + 0x234)), 0, 0, 0, 0, 1);
+        *(s32*)(actor + DMMD_EMITTERS) = SpawnParticleEffect(*(s32*)(actor + 0x4), actor + 0xc, lbl_8053C644, DMMD_GetMaidenEffectId(0, *(s32*)(actor + 0x234)), 0, 0, 0, 0, 1);
+        *(s32*)(actor + DMMD_EMITTERS + 4) = SpawnParticleEffect(*(s32*)(actor + 0x4), actor + 0xc, lbl_8053C644, DMMD_GetMaidenEffectId(1, *(s32*)(actor + 0x234)), 0, 0, 0, 0, 1);
         AnmSeqCtrl_SetSeq(actor + DMMD_ANIM, 0xa, 0, 0);
         fn_801D1F14(actor + DMMD_ANIM, lbl_8053C628);
         break;
     case 4:
-        SpawnParticleEffect(*(s32*)(actor + 0x4), actor + 0xc, lbl_8053C644, fn_801123C8(2, *(s32*)(actor + 0x234)), 0, 0, 0, 0, 1);
-        SpawnParticleEffect(*(s32*)(actor + 0x4), actor + 0xc, lbl_8053C644, fn_801123C8(3, *(s32*)(actor + 0x234)), 0, 0, 0, 0, 1);
-        SpawnParticleEffect(*(s32*)(actor + 0x4), actor + 0xc, lbl_8053C644, fn_801123C8(4, *(s32*)(actor + 0x234)), 0, 0, 0, 0, 1);
-        *(s32*)(actor + DMMD_EMITTERS + 8) = SpawnParticleEffect(*(s32*)(actor + 0x4), actor + 0xc, lbl_8053C644, fn_801123C8(5, *(s32*)(actor + 0x234)), 0, 0, 0, 0, 1);
+        SpawnParticleEffect(*(s32*)(actor + 0x4), actor + 0xc, lbl_8053C644, DMMD_GetMaidenEffectId(2, *(s32*)(actor + 0x234)), 0, 0, 0, 0, 1);
+        SpawnParticleEffect(*(s32*)(actor + 0x4), actor + 0xc, lbl_8053C644, DMMD_GetMaidenEffectId(3, *(s32*)(actor + 0x234)), 0, 0, 0, 0, 1);
+        SpawnParticleEffect(*(s32*)(actor + 0x4), actor + 0xc, lbl_8053C644, DMMD_GetMaidenEffectId(4, *(s32*)(actor + 0x234)), 0, 0, 0, 0, 1);
+        *(s32*)(actor + DMMD_EMITTERS + 8) = SpawnParticleEffect(*(s32*)(actor + 0x4), actor + 0xc, lbl_8053C644, DMMD_GetMaidenEffectId(5, *(s32*)(actor + 0x234)), 0, 0, 0, 0, 1);
         break;
     case 5:
         AnmSeqCtrl_SetSeq(actor + DMMD_ANIM, 0x8, 0x2, 0);
@@ -355,9 +357,9 @@ static inline f32 dmmdAngle(const f32 angle) {
 // Updates DMMD player interaction, animation, and movement toward its scripted destination.
 extern "C" void fn_80112FC8(u8* actor) {
     extern void fn_8010DF78(u8*);
-    extern void fn_80239914(void*, s32, s32);
-    extern void fn_8030C210(void*, void*);
-    extern void fn_8022FEB8(void*, s32, s32, s32, s32);
+    extern void Players_RegisterArea(void*, s32, s32);
+    extern void Camera_AddFocusPoint(void*, void*);
+    extern void Players_OfferInteractionInArea(void*, s32, s32, s32, s32);
     extern s32 Talk_GetRequestingPlayer(s32);
     extern u8 fn_8038AD24(s32, s32, s32, s32, JGeometry::TVec3f, s32);
     extern void fn_8022FF8C(s32, void*, s32, s32, s32, s32);
@@ -365,10 +367,10 @@ extern "C" void fn_80112FC8(u8* actor) {
     extern u8 fn_801D208C(void*);
     extern void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
     extern void fn_801D1F14(void*, f32);
-    extern s32 fn_801CD950(f32*, f32, f32);
+    extern s32 ApproachByStep(f32*, f32, f32);
     extern void fn_801D1C18(void*);
-    extern void* lbl_8053AB10;
-    extern void* lbl_8053AAF8;
+    extern void* gGraphicsMgr;
+    extern void* gGameContext;
     extern const f32 lbl_8053C62C;
     extern const f32 lbl_8053C630;
     extern const f32 lbl_8053C634;
@@ -388,17 +390,17 @@ extern "C" void fn_80112FC8(u8* actor) {
     worldBounds[3] += *(f32*)(actor + 0x10);
 
     if (*(s32*)(actor + 0x238) == 0 || *(s32*)(actor + 0x238) == 1) {
-        fn_80239914(worldBounds, *(s32*)(actor + 0x4), *(s32*)(actor + 0x198));
+        Players_RegisterArea(worldBounds, *(s32*)(actor + 0x4), *(s32*)(actor + 0x198));
     }
     if (*(s32*)(actor + 0x238) >= 2 && *(s32*)(actor + 0x238) <= 5) {
-        fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), actor + 0xc);
+        Camera_AddFocusPoint(*(void**)((u8*)gGraphicsMgr + 0x24), actor + 0xc);
     }
 
     switch (*(s32*)(actor + 0x238)) {
     case 0: {
-        fn_8022FEB8(worldBounds, *(s32*)(actor + 0x4), *(s32*)(actor + 0x198), 1, 0);
+        Players_OfferInteractionInArea(worldBounds, *(s32*)(actor + 0x4), *(s32*)(actor + 0x198), 1, 0);
         s32 playerIndex = Talk_GetRequestingPlayer(*(s32*)(actor + 0x198));
-        if (playerIndex >= 0 && playerIndex < 4 && (((u8*)lbl_8053AAF8)[0x82] & (u8)(1 << playerIndex))) {
+        if (playerIndex >= 0 && playerIndex < 4 && (((u8*)gGameContext)[0x82] & (u8)(1 << playerIndex))) {
             JGeometry::TVec3f effectPosition = *(JGeometry::TVec3f*)(actor + 0xc);
             effectPosition.y += lbl_8053C658;
             s32 actorHandle = *(s32*)(actor + 0x198);
@@ -441,16 +443,16 @@ extern "C" void fn_80112FC8(u8* actor) {
         break;
     case 12: {
         *(f32*)(actor + 0x248) += lbl_8053C630;
-        fn_801CD950((f32*)(actor + 0x24c), lbl_8053C634, lbl_8053C638);
+        ApproachByStep((f32*)(actor + 0x24c), lbl_8053C634, lbl_8053C638);
         f32 headingRadians = JMath::atanTable_.atan2_(*(f32*)(actor + DMMD_DESTINATION) - *(f32*)(actor + 0xc), *(f32*)(actor + DMMD_DESTINATION + 4) - *(f32*)(actor + 0x10));
         headingRadians *= 10430.378f;
         s32 heading = (s32)headingRadians;
         *(f32*)(actor + 0x3c) = *(f32*)(actor + 0x24c) * JMath::sincosTable_.sinShort(heading);
         f32 speed = *(f32*)(actor + 0x24c);
         *(f32*)(actor + 0x40) = speed * JMath::sincosTable_.cosShort(heading);
-        s32 xRemaining = fn_801CD950((f32*)(actor + 0xc), *(f32*)(actor + DMMD_DESTINATION), *(f32*)(actor + 0x3c));
-        s32 yRemaining = fn_801CD950((f32*)(actor + 0x10), *(f32*)(actor + DMMD_DESTINATION + 4), *(f32*)(actor + 0x40));
-        fn_801CD950((f32*)(actor + 0x250), lbl_8053C638, lbl_8053C640);
+        s32 xRemaining = ApproachByStep((f32*)(actor + 0xc), *(f32*)(actor + DMMD_DESTINATION), *(f32*)(actor + 0x3c));
+        s32 yRemaining = ApproachByStep((f32*)(actor + 0x10), *(f32*)(actor + DMMD_DESTINATION + 4), *(f32*)(actor + 0x40));
+        ApproachByStep((f32*)(actor + 0x250), lbl_8053C638, lbl_8053C640);
         u8 reachedTarget;
         if (xRemaining == 0 && yRemaining == 0) {
             reachedTarget = 1;
@@ -463,7 +465,7 @@ extern "C" void fn_80112FC8(u8* actor) {
         break;
     }
     case 13:
-        fn_801CD950((f32*)(actor + 0x250), lbl_8053C628, lbl_8053C62C);
+        ApproachByStep((f32*)(actor + 0x250), lbl_8053C628, lbl_8053C62C);
         break;
     case 14:
         break;
@@ -479,23 +481,23 @@ extern "C" void fn_80112FC8(u8* actor) {
 }
 #pragma opt_propagation reset
 extern "C" void* GetActorPool(void);
-extern "C" void* fn_801F7A08(void* a, u32 b);
+extern "C" void* ActorPool_FindFirstOfType(void* a, u32 b);
 extern "C" void* ActorPool_GetByHandle(void* a, void* b);
 extern "C" void fn_80113358(u8* self) {
-    void* p = ActorPool_GetByHandle(GetActorPool(), fn_801F7A08(GetActorPool(), 0x444d474c));
+    void* p = ActorPool_GetByHandle(GetActorPool(), ActorPool_FindFirstOfType(GetActorPool(), 0x444d474c));
     if (p != 0) {
         JGeometry::setTVec3f((f32*)((u8*)p + 0xc), (f32*)(self + DMMD_DESTINATION));
     }
 }
 
 extern "C" void fn_8010DF98(u8* this_);
-extern "C" void fn_801D2608(void* p, void* a, s32 n);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void* p, void* a, s32 n);
 extern "C" void AnmSeqCtrl_SetSeq(void* p, s32 a, s32 b, s32 c);
 extern "C" void fn_801D1F14(void* p, f32 f);
 extern "C" void fn_801133C0(u8* this_) {
     fn_8010DF98(this_);
     *(u32*)(this_ + 0x234) = *(u32*)(this_ + 0x90) & 0x1f;
-    fn_801D2608(this_ + DMMD_ANIM, sAnims, 0xc);
+    AnmSeqCtrl_SetSequenceTable(this_ + DMMD_ANIM, sAnims, 0xc);
     AnmSeqCtrl_SetSeq(this_ + DMMD_ANIM, 5, 2, 0);
     fn_801D1F14(this_ + DMMD_ANIM, lbl_8053C628);
 }

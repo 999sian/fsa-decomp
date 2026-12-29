@@ -19,7 +19,7 @@ extern "C" u8 ItemBase_IsPathBlocked(void* this_, void* a, void* b, s32 room);
 extern "C" u8 fn_801CAEF4(char* this_, void* p, s32 room);
 extern "C" u8 fn_801C976C(char* this_);
 extern "C" s32 RandomInt(s32 n);
-extern "C" void* lbl_8053AAF8;
+extern "C" void* gGameContext;
 
 static inline u8 tu801D3320_contains(u8 id, u8* list, int n) {
     u8 found = 0;
@@ -149,7 +149,7 @@ extern "C" void fn_801D3320(char* this_) {
         return;
     }
     Vec3f dir = d;
-    d.scale(((JMARandFast*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED))->get_ufloat_1());
+    d.scale(((JMARandFast*)((u8*)gGameContext + GAME_RNG_SEED))->get_ufloat_1());
     u8 a = fn_800FD5E8(GetCurrentSlotPtr(this_ + 0x358), sel);
     u8 b = fn_800FD5E8(GetCurrentSlotPtr(this_ + 0x358), next);
     if (a) {

@@ -20,7 +20,7 @@ struct DampedWave {
     }
 };
 
-extern "C" f32 fn_801E4A18(DampedWave* w) {
+extern "C" f32 DampedWave_Update(DampedWave* w) {
     if (w->mCount != 0) {
         w->mCount--;
         if (w->mCount == 0) {

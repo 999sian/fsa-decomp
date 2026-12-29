@@ -15,10 +15,10 @@
 extern "C" const f32 lbl_80541B3C;
 extern "C" const f32 lbl_80541B40;
 extern "C" const f32 lbl_80541B44;
-extern "C" u8 fn_801F2740(char* p, s32 mode);
+extern "C" u8 Actor_GetOverlappingPlayerMask(char* p, s32 mode);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" s32 Player_GetFacingByIndex(s32 i);
-extern "C" u8 fn_801F2618(char* p, s32 a, s32 b);
+extern "C" u8 Actor_ResolveTerrainCollision(char* p, s32 a, s32 b);
 
 extern "C" const f32 lbl_80541AE0;
 extern "C" void* lbl_804AB308[];
@@ -45,7 +45,7 @@ extern "C" const f32 lbl_80541AE8;
 extern "C" const f32 lbl_80541B2C;
 extern "C" const f32 lbl_80541B48;
 extern "C" const f32 lbl_80541B4C;
-extern "C" char* lbl_8053AAF8;
+extern "C" char* gGameContext;
 extern "C" const f32 lbl_80541AEC;
 extern "C" const f32 lbl_80541B38;
 extern "C" s32 lbl_80471760[];
@@ -76,7 +76,7 @@ static inline void dropDiagonal320374(JGeometry::TVec3f& velocity, const f32 y, 
     velocity.set(factor * -y, factor * y, z);
 }
 static inline f32 deathRandom320374() {
-    char* random = lbl_8053AAF8;
+    char* random = gGameContext;
     u32 bits;
     *(u32*)(random+GAME_RNG_SEED)=*(u32*)(random+GAME_RNG_SEED)*0x19660d+0x3c6ef35f;
     bits=(*(u32*)(random+GAME_RNG_SEED)>>9)|0x3f800000;
@@ -85,9 +85,21 @@ static inline f32 deathRandom320374() {
 #pragma opt_lifetimes off
 #pragma opt_common_subs off
 #pragma opt_propagation on
+// The PAL version leaves nothing behind when an actor of state 3 would have dropped a kind 2 item.
+#if defined(VERSION_G4SP01)
+#define DEATH_PAL_NO_DROP(p) \
+    if (H6(p, 0x94) == 3) {  \
+        detach__5ActorFv(p); \
+        return;              \
+    }
+#else
+#define DEATH_PAL_NO_DROP(p)
+#endif
+
 extern "C" void fn_80320374(char* p) {
     s32 t;
     s32 id;
+    s32 room;
     u16 st;
     JGeometry::TVec3f smoke;
     JGeometry::TVec3f savedVelocity;
@@ -161,12 +173,12 @@ extern "C" void fn_80320374(char* p) {
     if (t < 2) {
         kind = *(s32*)(p + 0x294);
     }
-    if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
-        if (*(u8*)(lbl_8053AAF8 + 0x7e) == 1) {
+    if (*(u8*)(gGameContext + 0x7f) == 1) {
+        if (*(u8*)(gGameContext + 0x7e) == 1) {
             if (kind == 8) {
                 if (fn_802DE814() == 0 && *(u8*)(p + 0x2ad) == 1) kind = 3;
             } else if (kind == 4) {
-                if (fn_802DE814() == 0 && Game_CountActivePlayers(lbl_8053AAF8) == 2) kind = 3;
+                if (fn_802DE814() == 0 && Game_CountActivePlayers(gGameContext) == 2) kind = 3;
             }
         }
         if (kind == 7) {
@@ -174,12 +186,7 @@ extern "C" void fn_80320374(char* p) {
         }
         if (kind == 2) {
             if (fn_802D7948(GetAreaManager()) != 0 || *(s32*)(p + 4) >= 8) {
-#if defined(VERSION_G4SP01)
-                if (H6(p,0x94) == 3) {
-                    detach__5ActorFv(p);
-                    return;
-                }
-#endif
+                DEATH_PAL_NO_DROP(p)
                 kind = 6;
             }
         }
@@ -209,10 +216,13 @@ extern "C" void fn_80320374(char* p) {
     case 6:
         Actor_CreateByID(GetActorPool(),'RUPY',*(s32*)(p+4),(f32*)(p+0xc),0x260002,-1,-1);
         break;
-    case 5:
+    case 5: {
+        struct RoomMgrRef : Tu320RoomMgr {
+            u8 isSetRef(const s32& i) const { return mFlags[i] != 0; }
+        };
         id=Actor_CreateByID(GetActorPool(),'BMTY',*(s32*)(p+4),(f32*)(p+0xc),1,-1,-1);
-        kind=*(s32*)(p+4);
-        if (((Tu320RoomMgr*)GetAreaManager())->mFlags[kind]) {
+        room=*(s32*)(p+4);
+        if (((RoomMgrRef*)GetAreaManager())->isSetRef(room)) {
             if (id>=0) {
                 item=(char*)ActorPool_GetByHandle(GetActorPool(),id);
                 if (item!=0) {
@@ -272,6 +282,7 @@ extern "C" void fn_80320374(char* p) {
             }
         }
         break;
+    }
     case 7:
         Actor_CreateByID(GetActorPool(),'BHRT',*(s32*)(p+4),(f32*)(p+0xc),0,-1,-1);
         break;
@@ -305,7 +316,7 @@ extern "C" void fn_80320374(char* p) {
 #pragma opt_propagation reset
 #pragma opt_lifetimes reset
 static inline f32 ItemRandom321200() {
-    char* rng=lbl_8053AAF8;
+    char* rng=gGameContext;
     u32 bits;
     *(u32*)(rng+GAME_RNG_SEED)=*(u32*)(rng+GAME_RNG_SEED)*0x19660d+0x3c6ef35f;
     bits=(*(u32*)(rng+GAME_RNG_SEED)>>9)|0x3f800000;
@@ -433,12 +444,12 @@ extern "C" void fn_80320D18(RouletteActor* this_) {
             usePlayerColor = 1;
         }
         s32 picture = this_->mShownItem;
-        if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
-            if (*(u8*)(lbl_8053AAF8 + 0x7e) == 1) {
+        if (*(u8*)(gGameContext + 0x7f) == 1) {
+            if (*(u8*)(gGameContext + 0x7e) == 1) {
                 if (picture == ROULETTE_ITEM_NIWA_0x38) {
                     if (fn_802DE814() == 0 && this_->mOwnerFarBehind == 1) picture = ROULETTE_ITEM_NIWA_0x32;
                 } else if (picture == ROULETTE_ITEM_NIWA) {
-                    if (fn_802DE814() == 0 && Game_CountActivePlayers(lbl_8053AAF8) == 2) picture = ROULETTE_ITEM_NIWA_0x32;
+                    if (fn_802DE814() == 0 && Game_CountActivePlayers(gGameContext) == 2) picture = ROULETTE_ITEM_NIWA_0x32;
                 }
             }
             if (picture == ROULETTE_ITEM_HEART) {
@@ -457,26 +468,26 @@ extern "C" void fn_80320D18(RouletteActor* this_) {
     }
 }
 
-extern "C" u8 fn_8022F9E4(s32,s32,u8,u8);
+extern "C" u8 TryPlayerPickUpActor(s32,s32,u8,u8);
 extern "C" void Roulette_StartSpin(char*);
-extern "C" void fn_80322964(char*);
+extern "C" void Roulette_PushOutOfPlayers(char*);
 extern "C" void fn_80322BC4(char*);
 extern "C" void ApproachClamped(f32*,f32,f32,f32);
 extern "C" u8 fn_80239C00(s32,void*,s32);
 extern "C" u8 fn_8023ED8C(s32);
 extern "C" u8 fn_8023EBB8(s32);
 extern "C" u8 fn_802308E0(s32);
-extern "C" s32 fn_80230498(s32,void*,s32,s32,s32,s32,s32);
+extern "C" s32 SetPlayerPoseAtPosition(s32,void*,s32,s32,s32,s32,s32);
 extern "C" void Actor_DetachFromArea(char*);
 extern "C" void* GetPlayerPos(s32);
-extern "C" s32 fn_8023BCD4(s32);
-extern "C" void* lbl_8053AED0;
-extern "C" void fn_8043D67C(void*,s32,s32,s32);
+extern "C" s32 GetPlayerDrawAlpha(s32);
+extern "C" void* gHud;
+extern "C" void Hud_ShowMessage(void*,s32,s32,s32);
 extern "C" const f32 lbl_80541B08,lbl_80541B0C,lbl_80541B10,lbl_80541B14,lbl_80541B18,lbl_80541B1C;
 extern "C" void Roulette_UpdateSpin(char*);
 extern "C" void fn_8038BD08(s32,s32,s32,void*,s32);
 extern "C" void fn_80230F44(s32,s32);
-extern "C" u8 fn_80388EEC(s32);
+extern "C" u8 Talk_TryFinish(s32);
 extern "C" void* ActorPool_GetByHandle(void*,s32);
 extern "C" void fn_8023061C(s32,s32);
 extern "C" u8 fn_8023A51C(s32);
@@ -487,7 +498,7 @@ extern "C" const f32 lbl_80541B20,lbl_80541B24,lbl_80541B28,lbl_80541B30,lbl_805
 #pragma opt_loop_invariants off
 extern "C" void fn_80321200(char* p) {
     if (I6(p,0x230)==1 || I6(p,0x230)==3) {
-        if (fn_8022F9E4(I6(p,0x23c),I6(p,0x198),0,0)==1) {
+        if (TryPlayerPickUpActor(I6(p,0x23c),I6(p,0x198),0,0)==1) {
             if (I6(p,0x230)==1) Roulette_StartSpin(p);
             else I6(p,0x230)=4;
         }
@@ -521,7 +532,7 @@ extern "C" void fn_80321200(char* p) {
                 } else if (F6(p,0x14)<lbl_80541AE0) {
                     if (B6(p,0x2a4)==0) {
                         I6(p,0x230)=0;
-                        fn_801F2618(p,0,0);
+                        Actor_ResolveTerrainCollision(p,0,0);
                         if (I6(p,0x2a8)>0 || B6(p,0x2ac)==1) return;
                         Actor_PlaySound(p,0x30049,0);
                         SpawnParticleEffect(I6(p,4),p+0xc,lbl_80541B0C,0x3cf,0,-1,0,0,1);
@@ -536,11 +547,11 @@ extern "C" void fn_80321200(char* p) {
                     }
                 }
                 if (I6(p,0x230)!=0) break;
-                fn_801F2618(p,0,0);
+                Actor_ResolveTerrainCollision(p,0,0);
             } else {
                 JGeometry::TVec3<f32> movement;
                 movement.zero();
-                ((u8(*)(char*,void*,s32))fn_801F2618)(p,&movement,0);
+                ((u8(*)(char*,void*,s32))Actor_ResolveTerrainCollision)(p,&movement,0);
                 if (lbl_80541AE0==movement.y) {
                     if (I6(p,0x27c)==0) {Actor_PlaySound(p,0x30048,0);I6(p,0x27c)=1;}
                     if (B6(p,0x2a5)==1) {B6(p,0x2a4)=0;B6(p,0x2a5)=0;}
@@ -563,7 +574,7 @@ extern "C" void fn_80321200(char* p) {
             box.addPos(x,y);
             I6(p,0x29c)=-1;
             if (I6(p,0x2a8)==0) {
-                fn_80322964(p);
+                Roulette_PushOutOfPlayers(p);
                 for (s32 i=0;i<4;i++) {
                     if (fn_80239C00(i,&box,I6(p,4))==1 && F6(GetPlayerPosition(i),8)<=lbl_80541AE0) {
                         I6(p,0x29c)=i;break;
@@ -573,29 +584,29 @@ extern "C" void fn_80321200(char* p) {
             if (I6(p,0x29c)>=0 && !fn_8023ED8C(I6(p,0x29c)) && !fn_8023EBB8(I6(p,0x29c))) {
                 F6(p,0x234)=lbl_80541AEC;
                 I6(p,0xb0)=0;
-                if (B6(lbl_8053AAF8,0x7f)==1) {
+                if (B6(gGameContext,0x7f)==1) {
                     if (fn_802308E0(I6(p,0x29c))==1) {
                         I6(p,0x23c)=I6(p,0x29c);
                         JGeometry::TVec3<f32> playerPos(*(Vec*)GetPlayerPosition(I6(p,0x29c)));
                         JGeometry::TVec3<f32> target;
                         target.set(playerPos.x,playerPos.y-lbl_80541B18,playerPos.z);
-                        fn_80230498(I6(p,0x29c),&playerPos,0xed,255,-128,-128,1);
+                        SetPlayerPoseAtPosition(I6(p,0x29c),&playerPos,0xed,255,-128,-128,1);
                         V6(p,0xc)=target;
                         I6(p,0x258)=90;I6(p,0x25c)=10;
                         F6(p,0x3c)=F6(p,0x40)=F6(p,0x44)=lbl_80541AE0;
                         I6(p,0x230)=5;
                         Actor_DetachFromArea(p);
                     }
-                } else if (fn_8022F9E4(I6(p,0x29c),I6(p,0x198),1,0)==1) {
+                } else if (TryPlayerPickUpActor(I6(p,0x29c),I6(p,0x198),1,0)==1) {
                     I6(p,0x23c)=I6(p,0x29c);
                     if (H6(p,0x94)==0) {
                         Roulette_StartSpin(p);
-                        if (I6(p,4)>=8 && B6(lbl_8053AAF8,0x7e)==1)
-                            fn_8043D67C(lbl_8053AED0,0x1a1,I6(p,0x29c),0);
+                        if (I6(p,4)>=8 && B6(gGameContext,0x7e)==1)
+                            Hud_ShowMessage(gHud,0x1a1,I6(p,0x29c),0);
                     } else if (H6(p,0x94)==2) fn_80322BC4(p);
                 }
             }
-            if (B6(lbl_8053AAF8,0x7f)==0) {
+            if (B6(gGameContext,0x7f)==0) {
                 I6(p,0x278)--;
                 if (I6(p,0x278)<=0) detach__5ActorFv(p);
             }
@@ -610,17 +621,17 @@ extern "C" void fn_80321200(char* p) {
                     V6(p,0xc).set(*(JGeometry::TVec3<f32>*)GetPlayerPos(I6(p,0xc8)));
                     I6(p,4)=GetPlayerRoom(I6(p,0xc8));
                     
-                    B6(p,0x28c)=fn_8023BCD4(I6(p,0xc8));
+                    B6(p,0x28c)=GetPlayerDrawAlpha(I6(p,0xc8));
                 } else {
                     F6(p,0x44)+=lbl_80541B1C;
                     V6(p,0xc)+=V6(p,0x3c);
-                    if (F6(p,0x14)<lbl_80541AE0 || fn_801F2618(p,0,0)) ((Actor*)p)->v07();
+                    if (F6(p,0x14)<lbl_80541AE0 || Actor_ResolveTerrainCollision(p,0,0)) ((Actor*)p)->v07();
                 }
             } else {
                 if (B6(p,0xc4)) {
                     V6(p,0xc).set(*(JGeometry::TVec3<f32>*)GetPlayerPos(I6(p,0xc8)));
                     I6(p,4)=GetPlayerRoom(I6(p,0xc8));
-                    B6(p,0x28c)=fn_8023BCD4(I6(p,0xc8));
+                    B6(p,0x28c)=GetPlayerDrawAlpha(I6(p,0xc8));
                 } else {
                     if(I6(p,0x26c)==0) {
                         F6(p,0x40)-=F6(p,0x44);
@@ -629,7 +640,7 @@ extern "C" void fn_80321200(char* p) {
                     }
                     if(I6(p,0x26c)==1) F6(p,0x40)+=lbl_80541B10;
                     V6(p,0xc)+=V6(p,0x3c);
-                    if(fn_801F2618(p,0,0)) ((Actor*)p)->v07();
+                    if(Actor_ResolveTerrainCollision(p,0,0)) ((Actor*)p)->v07();
                 }
             }
 
@@ -646,17 +657,17 @@ extern "C" void fn_80321200(char* p) {
                     V6(p,0xc).set(*(JGeometry::TVec3<f32>*)GetPlayerPos(I6(p,0xc8)));
                     I6(p,4)=GetPlayerRoom(I6(p,0xc8));
                     I6(p,0x290)=(Player_GetFacingByIndex(I6(p,0xc8))&1)<<1;
-                    B6(p,0x28c)=fn_8023BCD4(I6(p,0xc8));
+                    B6(p,0x28c)=GetPlayerDrawAlpha(I6(p,0xc8));
                 } else {
                     F6(p,0x44)+=lbl_80541B1C;
                     V6(p,0xc)+=V6(p,0x3c);
-                    if (F6(p,0x14)<lbl_80541AE0 || fn_801F2618(p,0,0)) ((Actor*)p)->v07();
+                    if (F6(p,0x14)<lbl_80541AE0 || Actor_ResolveTerrainCollision(p,0,0)) ((Actor*)p)->v07();
                 }
             } else {
                 if (B6(p,0xc4)) {
                     V6(p,0xc).set(*(JGeometry::TVec3<f32>*)GetPlayerPos(I6(p,0xc8)));
                     I6(p,4)=GetPlayerRoom(I6(p,0xc8));
-                    B6(p,0x28c)=fn_8023BCD4(I6(p,0xc8));
+                    B6(p,0x28c)=GetPlayerDrawAlpha(I6(p,0xc8));
                 } else {
                     if(I6(p,0x26c)==0) {
                         F6(p,0x40)-=F6(p,0x44);
@@ -665,7 +676,7 @@ extern "C" void fn_80321200(char* p) {
                     }
                     if(I6(p,0x26c)==1) F6(p,0x40)+=lbl_80541B10;
                     V6(p,0xc)+=V6(p,0x3c);
-                    if(fn_801F2618(p,0,0)) ((Actor*)p)->v07();
+                    if(Actor_ResolveTerrainCollision(p,0,0)) ((Actor*)p)->v07();
                 }
             }
 
@@ -676,9 +687,9 @@ extern "C" void fn_80321200(char* p) {
         JGeometry::TVec3<f32> playerPos(*(Vec*)GetPlayerPosition(I6(p,0x29c)));
         I6(p,0x258)--;
         if(I6(p,0x258)<=0) {
-            if(B6(lbl_8053AAF8,0x7e)==1) {
+            if(B6(gGameContext,0x7e)==1) {
                 s32 room=I6(p,4);
-                if(room>=8 && B6(lbl_8053AAF8,0x7e)==1) fn_8043D67C(lbl_8053AED0,0x1a1,I6(p,0x29c),0);
+                if(room>=8 && B6(gGameContext,0x7e)==1) Hud_ShowMessage(gHud,0x1a1,I6(p,0x29c),0);
                 else {
                     JGeometry::TVec3<f32> pos=V6(p,0xc);
                     fn_8038BD08(I6(p,0x29c),0xd3,room,&pos,1);
@@ -701,13 +712,13 @@ extern "C" void fn_80321200(char* p) {
                     I6(p,0x2c8)=SpawnParticleEffect(I6(p,4),p+0xc,lbl_80541B28,0x562,0,1,0,0,1);
                     I6(p,0x2c4)=SpawnParticleEffect(I6(p,4),p+0xc,lbl_80541B2C,0x563,0,1,0,0,1);
                 }
-                fn_80230498(I6(p,0x29c),&playerPos,I6(p,0x270)+0xed,255,-128,-128,1);
+                SetPlayerPoseAtPosition(I6(p,0x29c),&playerPos,I6(p,0x270)+0xed,255,-128,-128,1);
             }
         }
         break;
     }
     case 6: {
-        if(fn_80388EEC(I6(p,0x29c))) {
+        if(Talk_TryFinish(I6(p,0x29c))) {
             s32 id=I6(p,0x2a0);
             if(id>=0) {
                 char* obj=(char*)ActorPool_GetByHandle(GetActorPool(),id);
@@ -715,7 +726,7 @@ extern "C" void fn_80321200(char* p) {
                 I6(p,0x2a0)=-1;
             }
             fn_8023061C(I6(p,0x29c),0);
-            if(fn_8022F9E4(I6(p,0x29c),I6(p,0x198),0,0)) {
+            if(TryPlayerPickUpActor(I6(p,0x29c),I6(p,0x198),0,0)) {
                 char* emitter=*(char**)(p+0x2c4);
                 if(emitter) {I6(emitter,0xf4)|=1;I6(emitter,0x24)=1;I6(p,0x2c4)=0;}
                 emitter=*(char**)(p+0x2c8);
@@ -873,100 +884,141 @@ extern "C" s32 fn_8032221C(char* actor, s32 room, f32* queryPosition) {
     return 0;
 }
 
-extern "C" void Roulette_UpdateSpin(char* p) {
-    s32 mode = *(s32*)(p + 0x230);
-    if (mode == 0 || (u32)(mode - 5) <= 3 || *(u16*)(p + 0x94) == 2) {
-        if (*(s32*)(p + 0x248) <= 0) {
-            *(s32*)(p + 0x264) ^= 1;
-            *(s32*)(p + 0x248) = 10;
+// Advance the roulette box's icon animation and spin state. In idle/pickup/non-roulette states
+// toggles the display icon every 10 frames; in state 2 waits out the pre-spin delay, rolls 40..46
+// spin steps to land on `targetSlot`, then ticks through the 7 prize slots while slowing down
+// over the final 7 steps using lbl_80471760 ({5, 10, 15, 20, 25, 30, 35, 40, 45} frames).
+extern "C" void Roulette_UpdateSpin(char* actor) {
+    struct RouletteActor {
+        /* 0x000 */ u8 pad0[0x94];
+        /* 0x094 */ u16 variant;         // 2 = mystery box (always blinks)
+        /* 0x096 */ u8 pad96[0x230 - 0x96];
+        /* 0x230 */ s32 state;
+        /* 0x234 */ u8 pad234[0x248 - 0x234];
+        /* 0x248 */ s32 stepTimer;
+        /* 0x24c */ s32 remainingSteps;
+        /* 0x250 */ u8 pad250[0x260 - 0x250];
+        /* 0x260 */ s32 preSpinDelay;
+        /* 0x264 */ s32 displayIcon;
+        /* 0x268 */ s32 currentSlot;
+        /* 0x26c */ u8 pad26c[0x288 - 0x26c];
+        /* 0x288 */ s32 prizeTable;
+        /* 0x28c */ u8 pad28c[0x2a6 - 0x28c];
+        /* 0x2a6 */ u8 waitingToSpin;
+        /* 0x2a7 */ u8 pad2a7[0x2b4 - 0x2a7];
+        /* 0x2b4 */ s32 targetSlot;
+    };
+    enum {
+        ROULETTE_STATE_IDLE = 0,
+        ROULETTE_STATE_SPINNING = 2,
+        ROULETTE_STATE_PICKUP_FIRST = 5,
+        ROULETTE_VARIANT_MYSTERY = 2,
+        ROULETTE_SLOT_COUNT = 7,
+        ROULETTE_BLINK_INTERVAL = 10,
+        ROULETTE_FAST_STEP_INTERVAL = 5,
+        ROULETTE_MIN_SPIN_STEPS = 40,
+        ROULETTE_SLOWDOWN_STEPS = 7,
+        SFX_ROULETTE_TICK = 0x3006a
+    };
+    RouletteActor* roulette = (RouletteActor*)actor;
+    s32 state = roulette->state;
+    if (state == ROULETTE_STATE_IDLE || (u32)(state - ROULETTE_STATE_PICKUP_FIRST) <= 3 || roulette->variant == ROULETTE_VARIANT_MYSTERY) {
+        if (roulette->stepTimer <= 0) {
+            roulette->displayIcon ^= 1;
+            roulette->stepTimer = ROULETTE_BLINK_INTERVAL;
         }
-    } else if (mode == 2) {
-        if (*(u8*)(p + 0x2a6) == 1) {
-            if (*(s32*)(p + 0x260) > 0) {
-                if (*(s32*)(p + 0x248) <= 0) {
-                    *(s32*)(p + 0x264) ^= 1;
-                    *(s32*)(p + 0x248) = 10;
+    } else if (state == ROULETTE_STATE_SPINNING) {
+        if (roulette->waitingToSpin == 1) {
+            if (roulette->preSpinDelay > 0) {
+                if (roulette->stepTimer <= 0) {
+                    roulette->displayIcon ^= 1;
+                    roulette->stepTimer = ROULETTE_BLINK_INTERVAL;
                 }
-                *(s32*)(p + 0x260) -= 1;
+                roulette->preSpinDelay -= 1;
             } else {
-                u32 bits;
-                char* rng = lbl_8053AAF8;
+                u32 floatBits;
+                char* rng = gGameContext;
                 *(u32*)(rng + GAME_RNG_SEED) = *(u32*)(rng + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
-                bits = (*(u32*)(rng + GAME_RNG_SEED) >> 9) | 0x3f800000;
-                *(s32*)(p + 0x24c) = (s32)(lbl_80541B38 * (*(f32*)&bits - lbl_80541AEC)) + 0x28;
-                *(s32*)(p + 0x268) = *(s32*)(p + 0x2b4) - *(s32*)(p + 0x24c) % 7;
-                if (*(s32*)(p + 0x268) < 0) {
-                    *(s32*)(p + 0x268) += 7;
+                floatBits = (*(u32*)(rng + GAME_RNG_SEED) >> 9) | 0x3f800000;
+                roulette->remainingSteps = (s32)(lbl_80541B38 * (*(f32*)&floatBits - lbl_80541AEC)) + ROULETTE_MIN_SPIN_STEPS;
+                roulette->currentSlot = roulette->targetSlot - roulette->remainingSteps % ROULETTE_SLOT_COUNT;
+                if (roulette->currentSlot < 0) {
+                    roulette->currentSlot += ROULETTE_SLOT_COUNT;
                 }
-                *(s32*)(p + 0x264) = sRouletteSlotPrizes[*(s32*)(p + 0x288)][*(s32*)(p + 0x268)];
-                *(s32*)(p + 0x248) = 5;
-                *(u8*)(p + 0x2a6) = 0;
+                roulette->displayIcon = sRouletteSlotPrizes[roulette->prizeTable][roulette->currentSlot];
+                roulette->stepTimer = ROULETTE_FAST_STEP_INTERVAL;
+                roulette->waitingToSpin = 0;
             }
-        } else if (*(s32*)(p + 0x248) <= 0) {
-            if (*(s32*)(p + 0x24c) > 7) {
-                *(s32*)(p + 0x248) = 5;
+        } else if (roulette->stepTimer <= 0) {
+            if (roulette->remainingSteps > ROULETTE_SLOWDOWN_STEPS) {
+                roulette->stepTimer = ROULETTE_FAST_STEP_INTERVAL;
             } else {
-                if (*(s32*)(p + 0x24c) < 0) {
-                    *(s32*)(p + 0x24c) = 0;
+                if (roulette->remainingSteps < 0) {
+                    roulette->remainingSteps = 0;
                 }
-                *(s32*)(p + 0x248) = lbl_80471760[7 - *(s32*)(p + 0x24c)];
+                roulette->stepTimer = lbl_80471760[ROULETTE_SLOWDOWN_STEPS - roulette->remainingSteps];
             }
-            *(s32*)(p + 0x268) += 1;
-            *(s32*)(p + 0x268) = *(s32*)(p + 0x268) % 7;
-            *(s32*)(p + 0x264) = sRouletteSlotPrizes[*(s32*)(p + 0x288)][*(s32*)(p + 0x268)];
-            Actor_PlaySound(p, 0x3006a, 0);
-            *(s32*)(p + 0x24c) -= 1;
+            roulette->currentSlot += 1;
+            roulette->currentSlot = roulette->currentSlot % ROULETTE_SLOT_COUNT;
+            roulette->displayIcon = sRouletteSlotPrizes[roulette->prizeTable][roulette->currentSlot];
+            Actor_PlaySound(actor, SFX_ROULETTE_TICK, 0);
+            roulette->remainingSteps -= 1;
         }
     }
-    if (*(s32*)(p + 0x248) >= 0) {
-        *(s32*)(p + 0x248) -= 1;
+    if (roulette->stepTimer >= 0) {
+        roulette->stepTimer -= 1;
     }
 }
 
-extern "C" void fn_80322964(char* p) {
+// Pushes the roulette out from under every player overlapping it, by half the distance still missing
+// to 15 px, along the axis the player faces (never vertically in a room seen from the side). If that
+// ends inside terrain the move is undone. A smaller hit box (6 instead of 8 px) is used meanwhile.
+extern "C" void Roulette_PushOutOfPlayers(char* p) {
+    enum { FACING_RIGHT, FACING_LEFT, FACING_DOWN, FACING_UP, PUSH_DISTANCE = 15, SIDE_VIEW_FLAGS = 0x131df };
+    Actor* roulette = (Actor*)p;
     s32 room;
-    *(f32*)(p + 0x60) = lbl_80541B3C;
-    *(f32*)(p + 0x64) = lbl_80541B3C;
-    *(f32*)(p + 0x68) = lbl_80541B40;
-    *(f32*)(p + 0x6c) = lbl_80541B40;
-    JGeometry::TVec3<f32> saved(*(JGeometry::TVec3<f32>*)(p + 0xc));
-    u8 flag = fn_801F2740(p, -1);
-    if (flag) {
-        u8 bit = 1;
-        for (s32 i = 0; i < 4; i++, bit <<= 1) {
-            if (flag & bit) {
-                JGeometry::TVec3<f32> vec(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
-                s32 ix = (f32)__fabs(*(f32*)(p + 0xc) - vec.x);
-                s32 iy = (f32)__fabs(*(f32*)(p + 0x10) - vec.y);
-                s32 mode = Player_GetFacingByIndex(i);
-                if ((ix >= 0 && ix <= 15 && mode == 0) || mode == 1) {
-                    if (*(f32*)(p + 0xc) > vec.x) {
-                        *(f32*)(p + 0xc) += (f32)((15 - ix) >> 1);
+    roulette->mHitBoxMinX = lbl_80541B3C;
+    roulette->mHitBoxMinY = lbl_80541B3C;
+    roulette->mHitBoxMaxX = lbl_80541B40;
+    roulette->mHitBoxMaxY = lbl_80541B40;
+    JGeometry::TVec3<f32> oldPos(*(JGeometry::TVec3<f32>*)&roulette->mPos);
+    u8 playerMask = Actor_GetOverlappingPlayerMask(p, -1);
+    if (playerMask) {
+        u8 playerBit = 1;
+        for (s32 i = 0; i < 4; i++, playerBit <<= 1) {
+            if (playerMask & playerBit) {
+                JGeometry::TVec3<f32> playerPos(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
+                s32 distX = (f32)__fabs(roulette->mPos.x - playerPos.x);
+                s32 distY = (f32)__fabs(roulette->mPos.y - playerPos.y);
+                s32 facing = Player_GetFacingByIndex(i);
+                if ((distX >= 0 && distX <= PUSH_DISTANCE && facing == FACING_RIGHT) || facing == FACING_LEFT) {
+                    if (roulette->mPos.x > playerPos.x) {
+                        roulette->mPos.x += (f32)((PUSH_DISTANCE - distX) >> 1);
                     } else {
-                        *(f32*)(p + 0xc) -= (f32)((15 - ix) >> 1);
+                        roulette->mPos.x -= (f32)((PUSH_DISTANCE - distX) >> 1);
                     }
                 }
-                room = *(s32*)(p + 4);
-                u8* mgr = (u8*)GetAreaManager();
-                if (mgr[room + 0x131df] == 0) {
-                    if ((iy >= 0 && iy <= 15 && mode == 3) || mode == 2) {
-                        if (*(f32*)(p + 0x10) > vec.y) {
-                            *(f32*)(p + 0x10) += (f32)((15 - iy) >> 1);
+                room = roulette->mRoom;
+                u8* areaManager = (u8*)GetAreaManager();
+                if (areaManager[room + SIDE_VIEW_FLAGS] == 0) {
+                    if ((distY >= 0 && distY <= PUSH_DISTANCE && facing == FACING_UP) || facing == FACING_DOWN) {
+                        if (roulette->mPos.y > playerPos.y) {
+                            roulette->mPos.y += (f32)((PUSH_DISTANCE - distY) >> 1);
                         } else {
-                            *(f32*)(p + 0x10) -= (f32)((15 - iy) >> 1);
+                            roulette->mPos.y -= (f32)((PUSH_DISTANCE - distY) >> 1);
                         }
                     }
                 }
             }
         }
     }
-    if (fn_801F2618(p, 0, 0) == 1) {
-        *(JGeometry::TVec3<f32>*)(p + 0xc) = saved;
+    if (Actor_ResolveTerrainCollision(p, 0, 0) == 1) {
+        *(JGeometry::TVec3<f32>*)&roulette->mPos = oldPos;
     }
-    *(f32*)(p + 0x60) = lbl_80541B44;
-    *(f32*)(p + 0x64) = lbl_80541B44;
-    *(f32*)(p + 0x68) = lbl_80541ADC;
-    *(f32*)(p + 0x6c) = lbl_80541ADC;
+    roulette->mHitBoxMinX = lbl_80541B44;
+    roulette->mHitBoxMinY = lbl_80541B44;
+    roulette->mHitBoxMaxX = lbl_80541ADC;
+    roulette->mHitBoxMaxY = lbl_80541ADC;
 }
 
 extern "C" void fn_80322BC4(char* p) {
@@ -978,9 +1030,9 @@ extern "C" void fn_80322BC4(char* p) {
     s32 buf[10];
     u32 flags;
 
-    if (*(u8*)(lbl_8053AAF8 + 0x7e) == 0) {
+    if (*(u8*)(gGameContext + 0x7e) == 0) {
         count = 4;
-    } else if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
+    } else if (*(u8*)(gGameContext + 0x7f) == 1) {
         a = fn_80236228(*(s32*)(p + 0x23c));
         for (i = 0; i < 4; i++) {
             if (Player_IsEnabled(i) == 1 && *(s32*)(p + 4) == GetPlayerRoom(i) && !fn_80230188(i) && a < fn_80236228(i)) {
@@ -1031,7 +1083,7 @@ extern "C" void fn_80322BC4(char* p) {
 
     {
         u32 bits;
-        char* rng = lbl_8053AAF8;
+        char* rng = gGameContext;
 
         *(u32*)(rng + GAME_RNG_SEED) = *(u32*)(rng + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
         bits = (*(u32*)(rng + GAME_RNG_SEED) >> 9) | 0x3f800000;
@@ -1058,7 +1110,7 @@ extern "C" void fn_80322BC4(char* p) {
         }
         {
             u32 bits;
-            char* rng = lbl_8053AAF8;
+            char* rng = gGameContext;
 
             *(u32*)(rng + GAME_RNG_SEED) = *(u32*)(rng + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
             bits = (*(u32*)(rng + GAME_RNG_SEED) >> 9) | 0x3f800000;
@@ -1085,7 +1137,7 @@ extern "C" void Roulette_StartSpin(char* self) {
     char* game;
 
     if (*(s32*)(self + 0x284) == 0) {
-        game = lbl_8053AAF8;
+        game = gGameContext;
         if (*(u8*)(game + 0x7e) == 0) {
             *(s32*)(self + 0x288) = 0;
         } else if (*(u8*)(game + 0x7f) == 1) {
@@ -1124,13 +1176,13 @@ extern "C" void Roulette_StartSpin(char* self) {
     *(s32*)(self + 0x230) = 2;
     if (*(s32*)(self + 0x284) == 0) {
         u32 bits;
-        game = lbl_8053AAF8;
+        game = gGameContext;
         *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
         bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
         *(s32*)(self + 0x2b4) = (s32)(lbl_80541B38 * (*(f32*)&bits - lbl_80541AEC)) % 7;
     } else if (*(s32*)(self + 0x284) == 1) {
         u32 bits;
-        game = lbl_8053AAF8;
+        game = gGameContext;
         *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
         bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
         *(s32*)(self + 0x2b4) = (s32)(lbl_80541B38 * (*(f32*)&bits - lbl_80541AEC)) % 7;
@@ -1138,7 +1190,7 @@ extern "C" void Roulette_StartSpin(char* self) {
         *(s32*)(self + 0x2b4) = *(s32*)(self + 0x284);
     }
     *(s32*)(self + 0x294) = sRouletteSlotPrizes[*(s32*)(self + 0x288)][*(s32*)(self + 0x2b4)];
-    game = lbl_8053AAF8;
+    game = gGameContext;
     if (*(u8*)(game + 0x7f) == 0) {
         *(s32*)(self + 0x260) = 0x14;
     } else {
@@ -1163,10 +1215,10 @@ extern "C" const f32 lbl_80541AEC;
 extern "C" const f32 lbl_80541B38;
 extern "C" s32 lbl_80471760[];
 extern "C" s32 sRouletteSlotPrizes[][7];
-extern "C" char* lbl_8053AAF8;
+extern "C" char* gGameContext;
 extern "C" void* GetAreaManager(void);
 extern "C" void AreaManager_ShakeRoom(void* a, void* b, s32 c, f32 d, f32 e);
-extern "C" u8 fn_801F2B7C(void* p, s32 a, s32 b, s32 c);
+extern "C" u8 Actor_HitOverlappingPlayers(void* p, s32 a, s32 b, s32 c);
 extern "C" void fn_80236074(s32 a, s32 b, s32 c);
 extern "C" s32 SpawnParticleEffect(u32 id, void* p, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
 extern "C" s32 Actor_PlaySound(void* a, u32 code, u32 z);
@@ -1179,10 +1231,10 @@ extern "C" void fn_803232B8(char* p) {
     *(f32*)(p + 0x6c) = lbl_80541B20;
     AreaManager_ShakeRoom(GetAreaManager(), *(void**)(p + 4), 0, lbl_80541B54, lbl_80541AE0);
     s32 flags;
-    if (*(u8*)(lbl_8053AAF8 + 0x7f) == 0) {
-        flags = fn_801F2B7C(p, 2, -1, 1);
+    if (*(u8*)(gGameContext + 0x7f) == 0) {
+        flags = Actor_HitOverlappingPlayers(p, 2, -1, 1);
     } else {
-        flags = fn_801F2B7C(p, 0, -1, 1);
+        flags = Actor_HitOverlappingPlayers(p, 0, -1, 1);
     }
     if (flags > 0) {
         s32 i = 0;
@@ -1207,7 +1259,7 @@ extern "C" const f32 lbl_80541B5C;
 extern "C" const f32 lbl_80541B60;
 extern "C" const f32 lbl_80541B64;
 extern "C" const f32 lbl_80541ADC;
-extern "C" u8 fn_8022F9E4(s32 index, s32 a0, u8 a1, u8 a2);
+extern "C" u8 TryPlayerPickUpActor(s32 index, s32 a0, u8 a1, u8 a2);
 extern "C" void Roulette_StartSpin(char* p);
 // Roulette init: reads its kind (bits 0-3), forced slot (bits 8-11), owner (bits 16-17) and hiding
 // place (bits 12-15) from the spawn parameter, resets its state and hit boxes, and starts it lying,
@@ -1277,7 +1329,7 @@ extern "C" void Roulette_Init(char* p) {
         break;
     case 1:
         *(s32*)(p + 0xb0) = 0;
-        if (fn_8022F9E4(roulette->mOwner, roulette->field_198, 0, 0) == 1) {
+        if (TryPlayerPickUpActor(roulette->mOwner, roulette->field_198, 0, 0) == 1) {
             Roulette_StartSpin(p);
         } else {
             roulette->mState = 1;
@@ -1287,7 +1339,7 @@ extern "C" void Roulette_Init(char* p) {
         *(s32*)(p + 0xb0) = 0;
         roulette->mChosenItem = 2;
         roulette->mShownItem = 2;
-        if (fn_8022F9E4(roulette->mOwner, roulette->field_198, 0, 0) == 1) {
+        if (TryPlayerPickUpActor(roulette->mOwner, roulette->field_198, 0, 0) == 1) {
             roulette->mState = ROULETTE_STATE_CHOSEN;
         } else {
             roulette->mState = 3;

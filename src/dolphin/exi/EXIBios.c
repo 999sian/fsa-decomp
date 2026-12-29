@@ -66,8 +66,11 @@ static void CompleteTransfer(s32 chan)
 }
 
 /**
- * @note Address: 0x800DFC48
- * @note Size: 0x25C
+ * Starts an immediate transfer of up to 4 bytes with the device selected on a channel.
+ * Written bytes are packed into the data register, first byte highest; read bytes are
+ * copied to buf by CompleteTransfer once the transfer is over. The optional callback runs
+ * on the transfer-complete interrupt. Returns FALSE if the channel is busy or has no
+ * device selected.
  */
 BOOL EXIImm(s32 chan, void* buf, s32 len, u32 type, EXICallback callback)
 {
@@ -96,13 +99,13 @@ BOOL EXIImm(s32 chan, void* buf, s32 len, u32 type, EXICallback callback)
 		for (i = 0; i < len; i++) {
 			data |= ((u8*)buf)[i] << ((3 - i) * 8);
 		}
-		EXIREG(chan, 4) = data;
+		EXIREG(chan, EXI_REG_DATA) = data;
 	}
 
 	exi->immBuf = buf;
 	exi->immLen = (type != EXI_WRITE) ? len : 0;
 
-	EXIREG(chan, 3) = EXI_0CR(1, 0, type, len - 1);
+	EXIREG(chan, EXI_REG_CR) = EXI_0CR(1, 0, type, len - 1);
 
 	OSRestoreInterrupts(enabled);
 
@@ -166,8 +169,10 @@ BOOL EXIDma(s32 chan, void* buf, s32 len, u32 type, EXICallback callback)
 }
 
 /**
- * @note Address: 0x800E0030
- * @note Size: 0x24C
+ * Waits for an in-progress EXI transfer on a channel to finish (polling the
+ * CR transfer-start bit while a device remains selected), then completes it
+ * with interrupts disabled. Returns FALSE if no device was selected or if a
+ * retail console with no DI config reads back a dev-adapter device ID at 1 MHz.
  */
 BOOL EXISync(s32 chan)
 {
@@ -176,13 +181,14 @@ BOOL EXISync(s32 chan)
 	BOOL enabled;
 
 	while (exi->state & EXI_STATE_SELECTED) {
-		if (((EXIREG(chan, 3) & 1) >> 0) == 0) {
+		if (((EXIREG(chan, EXI_REG_CR) & 1) >> 0) == 0) {
 			enabled = OSDisableInterrupts();
 			if (exi->state & EXI_STATE_SELECTED) {
 				CompleteTransfer(chan);
 				if (__OSGetDIConfig() != 0xff || ((OSGetConsoleType() & 0xF0000000) == OS_CONSOLE_TDEVKIT) || exi->immLen != 4
-				    || (EXIREG(chan, 0) & 0x00000070) != (EXI_FREQ_1M << 4)
-				    || (EXIREG(chan, 4) != EXI_USB_ADAPTER && EXIREG(chan, 4) != EXI_IS_VIEWER && EXIREG(chan, 4) != 0x04220001)
+				    || (EXIREG(chan, EXI_REG_CPR) & 0x00000070) != EXI_CPR_CLK(EXI_FREQ_1M)
+				    || (EXIREG(chan, EXI_REG_DATA) != EXI_USB_ADAPTER && EXIREG(chan, EXI_REG_DATA) != EXI_IS_VIEWER
+				        && EXIREG(chan, EXI_REG_DATA) != EXI_ETHER_VIEWER)
 				    || __OSDeviceCode == 0x8200) {
 					rc = TRUE;
 				}

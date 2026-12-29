@@ -48,17 +48,48 @@ static DtorChain sChain7;
 static DtorChain sChain8;
 
 
+// THRN: keeps the area's transfer tiles (map tile type 0x22) closed until its trigger fires, then plays
+// their opening by replacing their graphics with the next of three frames.
+struct ThrnActor {
+    /* 0x000 */ u8 mActor[0x230]; // Actor
+    /* 0x230 */ s32 mState;       // ThrnState
+    /* 0x234 */ s32 mTrigger;     // ThrnTrigger
+    /* 0x238 */ s32 mTimer;       // frames left in the state
+};
+
+enum ThrnState {
+    THRN_STATE_CLOSING = 0,
+    THRN_STATE_CLOSED = 1,
+    THRN_STATE_TRIGGERED = 2,
+    THRN_STATE_OPENING = 3
+};
+
+// What opens the tiles.
+enum ThrnTrigger {
+    THRN_TRIGGER_ACTOR = 0, // Actor::v11
+    THRN_TRIGGER_POOL = 1   // the actor pool's flag at +0x305C
+};
+
+// Offsets of the frames in sThrnTilesResName, and where their graphics go.
+enum {
+    THRN_TILES_CLOSED = 0,
+    THRN_TILES_HALF_OPEN = 0xc0,
+    THRN_TILES_OPEN = 0x180,
+    THRN_TILES_SIZE = 0xc0,
+    THRN_TILES_DEST = 0x40
+};
+
 extern "C" char lbl_804A8170[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
-extern int* lbl_8053AAF8;
-extern int* lbl_8053AB10;
-extern char lbl_8046C878[];
+extern int* gGameContext;
+extern int* gGraphicsMgr;
+extern char sThrnTilesResName[];
 extern "C" u8* GetActorPool(void);
 extern "C" void LoadBgCharData(int, int, int, int, int, int);
 extern "C" int GetAreaManager(void);
 extern "C" void fn_802D7920(int, int);
 extern "C" void Actor_PlaySound(void* this_, u32 id, s32 c);
-extern "C" void fn_801F0D20(void* this_, s32 id);
+extern "C" void Actor_PlayJingle(void* this_, s32 id);
 
 extern "C" Actor* fn_802AABFC(Actor* param_1, s16 param_2)
 {
@@ -77,85 +108,87 @@ extern "C" void fn_802AAC5C(void)
     return;
 }
 
-extern "C" void fn_802AAC60(int* param_1)
+// Shows the transfer tiles closed, waits for the trigger, then opens them in two steps: half open after
+// 8 frames, open 2 frames later. Once they're open they can be used and the actor is done.
+extern "C" void Thrn_Update(ThrnActor* self)
 {
-    u8 cVar3;
-    int ret;
+    u8 triggered;
+    int tiles;
 
-    switch (param_1[0x8c]) {
-    case 0:
-        param_1[0x8e] = param_1[0x8e] - 1;
-        if (param_1[0x8e] == 0) {
-            JKRFileLoader* obj = *(JKRFileLoader**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
-            ret = (int)obj->getResource(0x53434820, lbl_8046C878);
-            LoadBgCharData(*(int*)((u8*)lbl_8053AB10 + 0x20), ret, 0, 0, 0x40, 0xc0);
-            param_1[0x8c] = 1;
-            Actor_PlaySound(param_1, 0x30015, 0);
+    switch (self->mState) {
+    case THRN_STATE_CLOSING:
+        self->mTimer = self->mTimer - 1;
+        if (self->mTimer == 0) {
+            JKRFileLoader* archive = *(JKRFileLoader**)((u8*)gGameContext + GAME_UI_ARCHIVE);
+            tiles = (int)archive->getResource('SCH ', sThrnTilesResName);
+            LoadBgCharData(*(int*)((u8*)gGraphicsMgr + 0x20), tiles, THRN_TILES_CLOSED, 0, THRN_TILES_DEST, THRN_TILES_SIZE);
+            self->mState = THRN_STATE_CLOSED;
+            Actor_PlaySound(self, 0x30015, 0);
         }
         /* fall through */
-    case 1:
-        switch (param_1[0x8d]) {
-        case 0:
-            cVar3 = (u8)((Actor*)param_1)->v11();
-            if (cVar3 != 0) {
-                fn_801F0D20(param_1, 3);
-                param_1[0x8c] = 2;
-                param_1[0x8e] = 8;
+    case THRN_STATE_CLOSED:
+        switch (self->mTrigger) {
+        case THRN_TRIGGER_ACTOR:
+            triggered = (u8)((Actor*)self)->v11();
+            if (triggered != 0) {
+                Actor_PlayJingle(self, 3);
+                self->mState = THRN_STATE_TRIGGERED;
+                self->mTimer = 8;
             }
             break;
-        case 1:
+        case THRN_TRIGGER_POOL:
         default:
-            if (((u8*)GetActorPool())[0x305c] == 1) {
-                fn_801F0D20(param_1, 3);
-                param_1[0x8e] = 8;
-                param_1[0x8c] = 2;
+            if (GetActorPool()[0x305c] == 1) {
+                Actor_PlayJingle(self, 3);
+                self->mTimer = 8;
+                self->mState = THRN_STATE_TRIGGERED;
             }
             break;
         }
         break;
-    case 2:
-        param_1[0x8e] = param_1[0x8e] - 1;
-        if (param_1[0x8e] == 0) {
-            JKRFileLoader* obj = *(JKRFileLoader**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
-            ret = (int)obj->getResource(0x53434820, lbl_8046C878);
-            LoadBgCharData(*(int*)((u8*)lbl_8053AB10 + 0x20), ret, 0xc0, 0, 0x40, 0xc0);
-            param_1[0x8c] = 3;
-            Actor_PlaySound(param_1, 0x30016, 0);
-            param_1[0x8e] = 2;
+    case THRN_STATE_TRIGGERED:
+        self->mTimer = self->mTimer - 1;
+        if (self->mTimer == 0) {
+            JKRFileLoader* archive = *(JKRFileLoader**)((u8*)gGameContext + GAME_UI_ARCHIVE);
+            tiles = (int)archive->getResource('SCH ', sThrnTilesResName);
+            LoadBgCharData(*(int*)((u8*)gGraphicsMgr + 0x20), tiles, THRN_TILES_HALF_OPEN, 0, THRN_TILES_DEST, THRN_TILES_SIZE);
+            self->mState = THRN_STATE_OPENING;
+            Actor_PlaySound(self, 0x30016, 0);
+            self->mTimer = 2;
         }
         break;
-    case 3:
-        param_1[0x8e] = param_1[0x8e] - 1;
-        if (param_1[0x8e] == 0) {
-            JKRFileLoader* obj = *(JKRFileLoader**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
-            ret = (int)obj->getResource(0x53434820, lbl_8046C878);
-            LoadBgCharData(*(int*)((u8*)lbl_8053AB10 + 0x20), ret, 0x180, 0, 0x40, 0xc0);
-            fn_802D7920(GetAreaManager(), 0);
-            *((u8*)param_1 + 0x11c) = 0;
+    case THRN_STATE_OPENING:
+        self->mTimer = self->mTimer - 1;
+        if (self->mTimer == 0) {
+            JKRFileLoader* archive = *(JKRFileLoader**)((u8*)gGameContext + GAME_UI_ARCHIVE);
+            tiles = (int)archive->getResource('SCH ', sThrnTilesResName);
+            LoadBgCharData(*(int*)((u8*)gGraphicsMgr + 0x20), tiles, THRN_TILES_OPEN, 0, THRN_TILES_DEST, THRN_TILES_SIZE);
+            fn_802D7920(GetAreaManager(), 0); // the tiles no longer block
+            ((Actor*)self)->field_11C = 0;
         }
         break;
     default:
-        *((u8*)param_1 + 0x11c) = 0;
+        ((Actor*)self)->field_11C = 0;
         break;
     }
 }
 
-extern int* lbl_8053AAF8;
-extern int* lbl_8053AB10;
-extern char lbl_8046C878[];
+extern int* gGameContext;
+extern int* gGraphicsMgr;
+extern char sThrnTilesResName[];
 u8* GetActorPool(void);
 void LoadBgCharData(int, int, int, int, int, int);
 int GetAreaManager(void);
 void fn_802D7920(int, int);
-extern "C" char lbl_8046C878[];
+extern "C" char sThrnTilesResName[];
 extern "C" void fn_802AAEC0(int* param_1)
 {
     param_1[0x8d] = param_1[0x24] & 0xff;
     if ((param_1[0x8d] == 0 && (u8)((Actor*)param_1)->v11()) ||
         (param_1[0x8d] != 0 && GetActorPool()[0x305c] == 1)) {
-        JKRFileLoader* obj = *(JKRFileLoader**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
-        int ret = (int)obj->getResource(0x53434820, lbl_8046C878);
-        LoadBgCharData(*(int*)((u8*)lbl_8053AB10 + 0x20), ret, 0x180, 0, 0x40, 0xc0);
+        JKRFileLoader* obj = *(JKRFileLoader**)((u8*)gGameContext + GAME_UI_ARCHIVE);
+        int ret = (int)obj->getResource(0x53434820, sThrnTilesResName);
+        LoadBgCharData(*(int*)((u8*)gGraphicsMgr + 0x20), ret, 0x180, 0, 0x40, 0xc0);
         fn_802D7920(GetAreaManager(), 0);
         *((u8*)param_1 + 0x11c) = 0;
     } else {

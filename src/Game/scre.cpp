@@ -12,14 +12,14 @@ public:
 	void add(u8 digit, int p2, f32 scale, JUtility::TColor color);
 };
 extern "C" RupyNum* lbl_8053AF50;
-extern const u8 lbl_80543170[4];
-extern const u8 lbl_80543174[4];
-extern const u8 lbl_80543178[4];
-extern const f32 lbl_80543194;
-extern const f32 lbl_80543198;
+extern const u8 sScreRed[4];
+extern const u8 sScreGreen[4];
+extern const u8 sScreBlue[4];
+extern const f32 sScreMaxAlpha;
+extern const f32 sScreFadeFrames;
 extern const f32 lbl_8054318C;
 extern const f32 lbl_80543190;
-extern const f32 lbl_805431B4;
+extern const f32 sScreDigitOffset;
 extern "C" void add__7RupyNumFUcifQ28JUtility6TColor(RupyNum*, s32, int, f32, JUtility::TColor);
 static inline void screAdd(int n, const JGeometry::TVec3f pos, const JUtility::TColor color) {
     add__7RupyNumFUcifQ28JUtility6TColor(lbl_8053AF50, n, (int)&pos, lbl_8054318C, color);
@@ -128,7 +128,7 @@ static inline void screDigitAt(u8* p, int n, f32 alpha) {
 }
 extern "C" void fn_80391F58(void* this_) {
     u8* p = (u8*)this_;
-    f32 alpha = lbl_80543194 * (*(s32*)(p + 0x230) / lbl_80543198);
+    f32 alpha = sScreMaxAlpha * (*(s32*)(p + 0x230) / sScreFadeFrames);
     switch (*(s32*)(p + 0x23c)) {
     case 0:
         screDigitAt(p, 1, alpha);
@@ -193,45 +193,40 @@ extern "C" void fn_80391F58(void* this_) {
 
 #pragma dont_inline reset
 
-static inline void screScore(int n, const JGeometry::TVec3f pos, const JUtility::TColor& color) {
-    screRupyInner(n, pos, color);
-}
-#pragma opt_propagation off
-extern "C" void fn_80393228(void* this_) {
-    u8* p = (u8*)this_;
-    f32 alpha = lbl_80543194 * (*(s32*)(p + 0x230) / lbl_80543198);
-    if (*(s32*)(p + 0x23c) < 10) {
-        if (*(s32*)(p + 4) < 8) {
-            u8 b = lbl_80543178[*(s32*)(p + 0x238)];
-            u8 r = lbl_80543170[*(s32*)(p + 0x238)];
-            u8 g = lbl_80543174[*(s32*)(p + 0x238)];
-            screScore(*(s32*)(p + 0x23c), *(JGeometry::TVec3f*)(p + 0xc), JUtility::TColor(r, g, b, (u8)alpha));
+extern "C" void Scre_DrawRupeeAmount(void* actor) {
+    u8* display = (u8*)actor;
+    // Fade the TV rupee digits over the countdown, using glyph 10 for amounts at least 100.
+    f32 alpha = sScreMaxAlpha * (*(s32*)(display + 0x230) / sScreFadeFrames);
+    if (*(s32*)(display + 0x23c) < 10) {
+        if (*(s32*)(display + 4) < 8) {
+            u8 b = sScreBlue[*(s32*)(display + 0x238)];
+            u8 r = sScreRed[*(s32*)(display + 0x238)];
+            u8 g = sScreGreen[*(s32*)(display + 0x238)];
+            screRupy(*(s32*)(display + 0x23c), *(JGeometry::TVec3f*)(display + 0xc), JUtility::TColor(r, g, b, (u8)alpha));
         }
-    } else if (*(s32*)(p + 0x23c) < 100) {
-        if (*(s32*)(p + 4) < 8) {
-            u8 b = lbl_80543178[*(s32*)(p + 0x238)];
-            int r = lbl_80543170[*(s32*)(p + 0x238)];
-            u8 g = lbl_80543174[*(s32*)(p + 0x238)];
-            screScore(*(s32*)(p + 0x23c) / 10, JGeometry::TVec3f(*(f32*)(p + 0xc) - lbl_805431B4, *(f32*)(p + 0x10), *(f32*)(p + 0x14)),
+    } else if (*(s32*)(display + 0x23c) < 100) {
+        if (*(s32*)(display + 4) < 8) {
+            u8 b = sScreBlue[*(s32*)(display + 0x238)];
+            u8 r = sScreRed[*(s32*)(display + 0x238)];
+            u8 g = sScreGreen[*(s32*)(display + 0x238)];
+            screRupy(*(s32*)(display + 0x23c) / 10, JGeometry::TVec3f(*(f32*)(display + 0xc) - sScreDigitOffset, *(f32*)(display + 0x10), *(f32*)(display + 0x14)),
                       JUtility::TColor(r, g, b, (u8)alpha));
         }
-        alpha = lbl_80543194 * (*(s32*)(p + 0x230) / lbl_80543198);
-        if (*(s32*)(p + 4) < 8) {
-            u8 b = lbl_80543178[*(s32*)(p + 0x238)];
-            u8 r = lbl_80543170[*(s32*)(p + 0x238)];
-            u8 g = lbl_80543174[*(s32*)(p + 0x238)];
-            screScore(*(s32*)(p + 0x23c) % 10, JGeometry::TVec3f(lbl_805431B4 + *(f32*)(p + 0xc), *(f32*)(p + 0x10), *(f32*)(p + 0x14)),
+        alpha = sScreMaxAlpha * (*(s32*)(display + 0x230) / sScreFadeFrames);
+        if (*(s32*)(display + 4) < 8) {
+            u8 b = sScreBlue[*(s32*)(display + 0x238)];
+            u8 r = sScreRed[*(s32*)(display + 0x238)];
+            u8 g = sScreGreen[*(s32*)(display + 0x238)];
+            screRupy(*(s32*)(display + 0x23c) % 10, JGeometry::TVec3f(sScreDigitOffset + *(f32*)(display + 0xc), *(f32*)(display + 0x10), *(f32*)(display + 0x14)),
                       JUtility::TColor(r, g, b, (u8)alpha));
         }
-    } else if (*(s32*)(p + 4) < 8) {
-        s32 t = *(s32*)(p + 0x238);
-        u8 r = lbl_80543170[t];
-        u8 b = lbl_80543178[t];
-        u8 g = lbl_80543174[t];
-        screScore(10, *(JGeometry::TVec3f*)(p + 0xc), JUtility::TColor(r, g, b, (u8)alpha));
+    } else if (*(s32*)(display + 4) < 8) {
+        u8 b = sScreBlue[*(s32*)(display + 0x238)];
+        u8 r = sScreRed[*(s32*)(display + 0x238)];
+        u8 g = sScreGreen[*(s32*)(display + 0x238)];
+        screRupy(10, *(JGeometry::TVec3f*)(display + 0xc), JUtility::TColor(r, g, b, (u8)alpha));
     }
 }
-#pragma opt_propagation reset
 // Animate the score marker, then spawn rewards for the player's newly crossed score thresholds.
 extern "C" void fn_80393514(void* scoreActor) {
     u8* actor = (u8*)scoreActor;
@@ -327,10 +322,10 @@ extern "C" void fn_80393514(void* scoreActor) {
 
 // ---- from src/Game/fn_8039394C.cpp ----
 // fn_8039394C - actor@lbl_804AF490: coordinator function. Dispatches
-// on this->0x234 (mode): 0/4 -> fn_80393228(this); 1 -> nothing;
+// on this->0x234 (mode): 0/4 -> Scre_DrawRupeeAmount(this); 1 -> nothing;
 // 2 -> fn_80391F58(this); 3/5/6/7 -> if (!fn_80230188(this->0x238))
 // fn_80391D44(this).
-extern "C" void fn_80393228(void* this_);
+extern "C" void Scre_DrawRupeeAmount(void* this_);
 extern "C" void fn_80391F58(void* this_);
 extern "C" u8 fn_80230188(s32 a);
 extern "C" void fn_80391D44(void* this_);
@@ -338,7 +333,7 @@ extern "C" void fn_80391D44(void* this_);
 extern "C" void fn_8039394C(void* this_) {
     s32 mode = *(s32*)((char*)this_ + 0x234);
     if (mode == 0 || mode == 4) {
-        fn_80393228(this_);
+        Scre_DrawRupeeAmount(this_);
     } else if (mode == 1) {
         // nothing
     } else if (mode == 2) {
@@ -407,9 +402,9 @@ extern "C" void fn_803939E0(SCRE* this_) {
 // ---- SCRE_Init: init
 struct SCRE_Save { u8 pad[SHARED_STATE_OFFSET(0x1f4)]; u16 arr[4]; };
 extern SCRE_Save lbl_80529DEC;
-extern u8* lbl_8053AAF8;
+extern u8* gGameContext;
 extern "C" u8 fn_802DE814(void);
-extern "C" void fn_801F0D20(void* this_, s32 id);
+extern "C" void Actor_PlayJingle(void* this_, s32 id);
 extern const f32 lbl_805431BC;
 extern const f32 lbl_805431C0;
 extern const f32 lbl_805431C8;
@@ -466,7 +461,7 @@ extern "C" void SCRE_Init(SCRE2* arg) {
     self->m244 = playerCounters[self->mPlayer];
     mode = self->mMode;
     if (mode == 0 || mode == 4) {
-        if (lbl_8053AAF8[0x7f] == 0 || fn_802DE814()) {
+        if (gGameContext[0x7f] == 0 || fn_802DE814()) {
             self->m11C = 0;
         }
         if (self->m23C == 0) {
@@ -484,7 +479,7 @@ extern "C" void SCRE_Init(SCRE2* arg) {
     } else if (mode == 1) {
         self->mVel.set(lbl_805431BC, lbl_805431C0, lbl_805431BC);
         self->m230 = 90;
-        fn_801F0D20(self, 0x41);
+        Actor_PlayJingle(self, 0x41);
     } else if (mode == 2) {
         if (self->m23C >= 12) {
             self->m11C = 0;

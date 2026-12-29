@@ -9,15 +9,15 @@
 
 extern "C" u8 fn_8023077C();
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
-extern "C" void fn_80230498(s32, const JGeometry::TVec3f&, s32, s32, s32, s32, s32);
-extern "C" void fn_80230FD0(s32, u32);
+extern "C" void SetPlayerPoseAtPosition(s32, const JGeometry::TVec3f&, s32, s32, s32, s32, s32);
+extern "C" void PlayPlayerSoundByIndex(s32, u32);
 extern "C" u8 fn_80230534(s32);
-extern "C" const f32 lbl_80542E8C;
-extern "C" const s32 lbl_80475070[];
+extern "C" const f32 sPlatformPoseYOffset;
+extern "C" const s32 sPlatformPoseDurations[];
 extern "C" char lbl_804AE5C8[];
 extern "C" char lbl_804750AC[];
 extern "C" const f32 lbl_80475060[];
-extern "C" const f32 lbl_80542E88;
+extern "C" const f32 sPlatformZero;
 extern "C" f32 lbl_80542E90;
 extern "C" f32 lbl_80542E94;
 extern "C" f32 lbl_80542E98;
@@ -33,44 +33,45 @@ extern "C" Actor* fn_80373BD8(Actor* p, s16 n) {
     return p;
 }
 
-extern "C" void fn_80373C38(Actor* this_) {
-    u8* p = (u8*)this_;
-    s32 i;
-    s32 state = *(s32*)(p + 0x24c);
-    if (state < 0) return;
-    if (state < 4) {
+extern "C" void FourPlayerPlatform_UpdatePlayerPoses(Actor* actor) {
+    // Lift all four players, then advance their poses together on the platform timer.
+    FourPlayerPlatform* platform = (FourPlayerPlatform*)actor;
+    s32 player;
+    s32 effectState = platform->effectState;
+    if (effectState < 0) return;
+    if (effectState < 4) {
         if (!fn_8023077C()) return;
-        *(s32*)(p + 0x24c) = 4;
-        *(s32*)(p + 0x248) = 0x32;
-        *(s32*)(p + 0x250) = 0;
-        for (i = 0; i < 4; i++) {
-            JGeometry::TVec3f pos = *GetPlayerPosition(i);
-            fn_80230498(i, pos + JGeometry::TVec3f(lbl_80542E88, lbl_80542E8C, lbl_80542E88), 0x2e2, 0xff, -0x80, -0x80, 1);
+        platform->effectState = 4;
+        platform->holdTimer = 50;
+        platform->effectTimer = 0;
+        for (player = 0; player < 4; player++) {
+            JGeometry::TVec3f position = *GetPlayerPosition(player);
+            SetPlayerPoseAtPosition(player, position + JGeometry::TVec3f(sPlatformZero, sPlatformPoseYOffset, sPlatformZero), FourPlayerPlatform::StartPose, 0xff, -128, -128, 1);
         }
         return;
     }
-    if (*(s32*)(p + 0x250) == 0 && *(s32*)(p + 0x248) > 0x1e) {
-        for (i = 0; i < 4; i++) {
-            JGeometry::TVec3f v = *GetPlayerPosition(i);
-            fn_80230498(i, v, 0x2e2, 0xff, -0x80, -0x80, 1);
+    if (platform->effectTimer == 0 && platform->holdTimer > 30) {
+        for (player = 0; player < 4; player++) {
+            JGeometry::TVec3f position = *GetPlayerPosition(player);
+            SetPlayerPoseAtPosition(player, position, FourPlayerPlatform::StartPose, 0xff, -128, -128, 1);
         }
         return;
     }
-    if (*(s32*)(p + 0x250) < 0xd) {
-        if (*(s32*)(p + 0x248) == 0) {
-            *(s32*)(p + 0x250) += 1;
-            *(s32*)(p + 0x248) = lbl_80475070[*(s32*)(p + 0x250)];
-            for (i = 0; i < 4; i++) {
-                JGeometry::TVec3f v = *GetPlayerPosition(i);
-                fn_80230498(i, v, *(s32*)(p + 0x250) + 0xdb, 0xff, -0x80, -0x80, 1);
-                if (*(s32*)(p + 0x250) == 1) fn_80230FD0(i, 0x10001);
+    if (platform->effectTimer < FourPlayerPlatform::LastPoseIndex) {
+        if (platform->holdTimer == 0) {
+            platform->effectTimer += 1;
+            platform->holdTimer = sPlatformPoseDurations[platform->effectTimer];
+            for (player = 0; player < 4; player++) {
+                JGeometry::TVec3f position = *GetPlayerPosition(player);
+                SetPlayerPoseAtPosition(player, position, platform->effectTimer + FourPlayerPlatform::PoseBase, 0xff, -128, -128, 1);
+                if (platform->effectTimer == 1) PlayPlayerSoundByIndex(player, 0x10001);
             }
-            if (*(s32*)(p + 0x250) == 0xd) *(s32*)(p + 0x248) = 0x19;
+            if (platform->effectTimer == FourPlayerPlatform::LastPoseIndex) platform->holdTimer = 25;
         }
     } else {
-        if (*(s32*)(p + 0x248) == 0 && fn_80230534(0)) {
-            *(s32*)(p + 0x24c) = -1;
-            this_->v10(0xff, 1);
+        if (platform->holdTimer == 0 && fn_80230534(0)) {
+            platform->effectState = -1;
+            actor->v10(0xff, 1);
         }
     }
 }
@@ -101,15 +102,15 @@ extern "C" void fn_80373EC8(Actor* p) {
     }
 }
 
-extern "C" void fn_80373C38(Actor*);
+extern "C" void FourPlayerPlatform_UpdatePlayerPoses(Actor*);
 extern "C" s32 fn_80239470(void*, s32, s32);
 extern "C" s32 fn_80238A68(s32);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
-extern "C" void fn_8023DFF4(s32, void*);
-extern "C" void fn_80239914(void*, s32, s32);
+extern "C" void Player_AddDisplacement(s32, void*);
+extern "C" void Players_RegisterArea(void*, s32, s32);
 extern "C" void Actor_PlaySound(void*, s32, s32);
 extern "C" u8 fn_8023077C();
-extern "C" void fn_80230498(s32, const JGeometry::TVec3f&, s32, s32, s32, s32, s32);
+extern "C" void SetPlayerPoseAtPosition(s32, const JGeometry::TVec3f&, s32, s32, s32, s32, s32);
 // Updates platform height, player contact, and the effects triggered at the top.
 extern "C" void fn_80374074(Actor* actor) {
     FourPlayerPlatform* platform = (FourPlayerPlatform*)actor;
@@ -120,7 +121,7 @@ extern "C" void fn_80374074(Actor* actor) {
     actor->mVel.y = 0.0f;
     actor->mVel.z = 0.0f;
     if (platform->holdTimer > 0) --platform->holdTimer;
-    fn_80373C38(actor);
+    FourPlayerPlatform_UpdatePlayerPoses(actor);
     JGeometry::TBox2f contactBox = *(JGeometry::TBox2f*)((u8*)actor + 0x60);
     JGeometry::TVec3f playerPosition;
     contactBox.addPos(*(JGeometry::TVec2f*)((u8*)actor + 0xc));
@@ -132,9 +133,9 @@ extern "C" void fn_80374074(Actor* actor) {
         f32 dx = actor->mPos.x - GetPlayerPosition(contactPlayer)->x;
         if (__fabsf(dx) >= 2.0f) {
             JGeometry::TVec3f centerOffset(dx, 0.0f, 0.0f);
-            fn_8023DFF4(contactPlayer, &centerOffset);
+            Player_AddDisplacement(contactPlayer, &centerOffset);
         }
-        fn_80239914(&contactBox, actor->mRoom, *(s32*)((u8*)actor + 0x198));
+        Players_RegisterArea(&contactBox, actor->mRoom, *(s32*)((u8*)actor + 0x198));
         if (platform->riseHeight >= 36.0f) {
             platform->riseHeight += 0.5f;
             if (platform->riseHeight >= 40.0f) {
@@ -150,7 +151,7 @@ extern "C" void fn_80374074(Actor* actor) {
                         platform->effectTimer = 0;
                         for (s32 player = 0; player < 4; ++player) {
                             playerPosition = *GetPlayerPosition(player);
-                            fn_80230498(player, playerPosition + JGeometry::TVec3f(0.0f, 7.0f, 0.0f), 0x2e2, 0xff, -0x80, -0x80, 1);
+                            SetPlayerPoseAtPosition(player, playerPosition + JGeometry::TVec3f(0.0f, 7.0f, 0.0f), 0x2e2, 0xff, -0x80, -0x80, 1);
                         }
                     } else platform->effectState = 0;
                 }
@@ -189,7 +190,7 @@ extern "C" void fn_80374074(Actor* actor) {
 
 extern "C" const f32 lbl_80542ED0;
 extern "C" const f32 lbl_80542ED4;
-extern "C" const f32 lbl_80542E88;
+extern "C" const f32 sPlatformZero;
 #pragma opt_strength_reduction off
 extern "C" void fn_803744C4(ItemBase* this_) {
     u8* p = (u8*)this_;
@@ -197,17 +198,17 @@ extern "C" void fn_803744C4(ItemBase* this_) {
     *(f32*)(p + 0x64) = lbl_80542ED0;
     *(f32*)(p + 0x68) = lbl_80542ED4;
     *(f32*)(p + 0x6c) = lbl_80542ED4;
-    *(f32*)(p + 0x80) = lbl_80542E88;
-    *(f32*)(p + 0x84) = lbl_80542E88;
-    *(f32*)(p + 0x88) = lbl_80542E88;
-    *(f32*)(p + 0x8c) = lbl_80542E88;
+    *(f32*)(p + 0x80) = sPlatformZero;
+    *(f32*)(p + 0x84) = sPlatformZero;
+    *(f32*)(p + 0x88) = sPlatformZero;
+    *(f32*)(p + 0x8c) = sPlatformZero;
     *(s32*)(p + 0x108) = 0;
     *(s32*)(p + 0x23c) = 0;
     p[0x240] = p[0x254] = this_->v11();
-    *(f32*)(p + 0x244) = lbl_80542E88;
-    *(f32*)(p + 0x3c) = lbl_80542E88;
-    *(f32*)(p + 0x40) = lbl_80542E88;
-    *(f32*)(p + 0x44) = lbl_80542E88;
+    *(f32*)(p + 0x244) = sPlatformZero;
+    *(f32*)(p + 0x3c) = sPlatformZero;
+    *(f32*)(p + 0x40) = sPlatformZero;
+    *(f32*)(p + 0x44) = sPlatformZero;
     *(s32*)(p + 0x248) = 0;
     *(s32*)(p + 0x24c) = -1;
     *(s32*)(p + 0x250) = 0;

@@ -5,7 +5,7 @@
 #include "types.h"
 
 // ---- from src/Game/fn_803A8600.cpp ----
-extern void* lbl_8053AAF8[2];
+extern void* gGameContext[2];
 extern void* gCurrentMenu;
 extern "C" void* fn_803A85E4(void) {
     if (gCurrentMenu != 0) {
@@ -23,7 +23,7 @@ extern "C" void fn_803FC304(void* subObj);
 // non-actor stretch found earlier in this gap - confirms actors here
 // do call into that shared subsystem).
 extern "C" void fn_803A8600(void* this_) {
-    u8 flag = *(u8*)((char*)lbl_8053AAF8[0] + 0x7f);
+    u8 flag = *(u8*)((char*)gGameContext[0] + 0x7f);
     if (flag != 0) {
         void* obj = *(void**)((char*)this_ + 0x4);
         fn_803ED83C(obj);
@@ -41,7 +41,7 @@ extern "C" void fn_803EDA2C(void* subObj);
 extern "C" void fn_803FC46C(void* subObj);
 
 extern "C" void fn_803A8664(void* this_) {
-    if (*(u8*)((char*)lbl_8053AAF8[0] + 0x7f) != 0) {
+    if (*(u8*)((char*)gGameContext[0] + 0x7f) != 0) {
         fn_803EDA2C(*(void**)((char*)this_ + 0x4));
     } else {
         fn_803FC46C(*(void**)((char*)this_ + 0x8));
@@ -56,8 +56,8 @@ extern "C" void fn_803A86A4(void* this_) {
     *(s32*)((char*)this_ + 0xc) = 4;
     u8 st = lbl_80529DEC[0x237];
     if (st == 3 || st == 4) {
-        if (*(u8*)((char*)lbl_8053AAF8[0] + 0x7f) != 0) {
-            if (*(u8*)((char*)lbl_8053AAF8[0] + 0x7e) == 0) {
+        if (*(u8*)((char*)gGameContext[0] + 0x7f) != 0) {
+            if (*(u8*)((char*)gGameContext[0] + 0x7e) == 0) {
                 fn_803EDBF0(*(void**)((char*)this_ + 0x4), 2);
             } else {
                 fn_803EDBF0(*(void**)((char*)this_ + 0x4), 1);
@@ -75,7 +75,7 @@ extern "C" void fn_803A86A4(void* this_) {
             lbl_80529DEC[0x237] = 0;
         }
     } else {
-        if (*(u8*)((char*)lbl_8053AAF8[0] + 0x7f) != 0) {
+        if (*(u8*)((char*)gGameContext[0] + 0x7f) != 0) {
             fn_803EDBF0(*(void**)((char*)this_ + 0x4), 0);
         } else {
             fn_803FC5E4(*(void**)((char*)this_ + 0x8), 0);
@@ -140,7 +140,7 @@ struct T85ResMgr {
     virtual void v3();
     virtual void* get(u32 type, const char* name);
 };
-extern char* lbl_8053AB10;
+extern char* gGraphicsMgr;
 extern const char lbl_804761A0[];
 extern char* gSoundMgr;
 extern "C" void SpriteMgr_Reset(void* mgr);
@@ -170,7 +170,7 @@ extern "C" void Sound_SetMenuBgmLayer(void* obj, u32 id, s32 a);
 extern "C" u8 Sound_IsWaveArcLoaded(void* obj, s32 a);
 extern "C" void Sound_LoadMenuWaveArcs(void* obj);
 
-#define T85_RES (*(T85ResMgr**)((char*)lbl_8053AAF8[0] + 0xa4))
+#define T85_RES (*(T85ResMgr**)((char*)gGameContext[0] + 0xa4))
 
 static inline void* getRes(u32 type, const char* name) {
     return T85_RES->get(type, name);
@@ -184,15 +184,15 @@ Menu_803A8884::Menu_803A8884() {
     result = 4;
     if (lbl_80529DEC[0x242] == 0) {
         lbl_80529DEC[0x242] = 1;
-        SpriteMgr_Reset(*(void**)(lbl_8053AB10 + 0x20));
-        SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), getRes('SCH ', "gb_ch_obj_base_sch.szs"), 0, 0, 0, 0);
-        SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), getRes('SCH ', "gb_ch_obj_tr_schE.szs"), 0, 0, 0x7000, 0);
-        SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), getRes('SCL ', "cu_cl_obj_base_scl.szs"), 0, 0, 0, 0, 0);
-        SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), getRes('SCH ', "player_sch.szs"), 0, 2, 0x4000, 0);
-        SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), getRes('SCL ', "cu_cl_obj_base_scl.szs"), 0, 2, 0, 0, 0);
-        SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), getRes('SCH ', "gals_sch.szs"), 0, 3, 0, 0);
-        SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), getRes('SCL ', "cu_cl_obj_base_scl.szs"), 0, 3, 0, 0, 0);
-        *(u8*)(*(char**)(lbl_8053AB10 + 0x20) + 0x2364) = 1;
+        SpriteMgr_Reset(*(void**)(gGraphicsMgr + 0x20));
+        SpriteMgr_LoadSch(*(void**)(gGraphicsMgr + 0x20), getRes('SCH ', "gb_ch_obj_base_sch.szs"), 0, 0, 0, 0);
+        SpriteMgr_LoadSch(*(void**)(gGraphicsMgr + 0x20), getRes('SCH ', "gb_ch_obj_tr_schE.szs"), 0, 0, 0x7000, 0);
+        SpriteMgr_LoadScl(*(void**)(gGraphicsMgr + 0x20), getRes('SCL ', "cu_cl_obj_base_scl.szs"), 0, 0, 0, 0, 0);
+        SpriteMgr_LoadSch(*(void**)(gGraphicsMgr + 0x20), getRes('SCH ', "player_sch.szs"), 0, 2, 0x4000, 0);
+        SpriteMgr_LoadScl(*(void**)(gGraphicsMgr + 0x20), getRes('SCL ', "cu_cl_obj_base_scl.szs"), 0, 2, 0, 0, 0);
+        SpriteMgr_LoadSch(*(void**)(gGraphicsMgr + 0x20), getRes('SCH ', "gals_sch.szs"), 0, 3, 0, 0);
+        SpriteMgr_LoadScl(*(void**)(gGraphicsMgr + 0x20), getRes('SCL ', "cu_cl_obj_base_scl.szs"), 0, 3, 0, 0, 0);
+        *(u8*)(*(char**)(gGraphicsMgr + 0x20) + 0x2364) = 1;
     }
     menuTv = new Menu_803EE254();
     menuGba = new Menu_803FCBC4();

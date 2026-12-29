@@ -10,80 +10,82 @@ extern "C" char lbl_804ABA90[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" void ReleaseEmitter(void* handle);
 extern "C" int Player_GetFacingByIndex(int index);
-extern "C" int fn_80230498(int index, const void* pos, s32 a1, u8 a2, s8 a3, s8 a4, u8 a5);
-extern "C" const JGeometry::TVec3<f32> lbl_80471AE0[4][4];
+extern "C" int SetPlayerPoseAtPosition(int index, const void* pos, s32 a1, u8 a2, s8 a3, s8 a4, u8 a5);
+extern "C" const JGeometry::TVec3<f32> sPartnerOffsetsByFacing[4][4];
 extern "C" u8 isSamePlayerGroup(s32 i, s32 b);
 extern "C" s32 GetPlayerFormation(s32 i);
 extern "C" u8 fn_8022F478(s32 i);
 extern "C" u8 fn_802300EC(s32 i);
 extern "C" void fn_80230AD4(s32 i);
 extern "C" void* GetPlayerPosition(s32 i);
-extern "C" u8 fn_80388EEC(s32 i);
-extern "C" void fn_80230FD0(s32 i, void* p);
+extern "C" u8 Talk_TryFinish(s32 i);
+extern "C" void PlayPlayerSoundByIndex(s32 i, void* p);
 extern "C" void fn_80230F44(s32 i, s32 v);
-extern "C" s32 fn_80336040(Actor* self) {
-    u8* p = (u8*)self;
-    s32 slot;
-    s32 idx;
-    s32 ret = 0;
+extern "C" s32 UpdatePlayerPairLift(Actor* self) {
+    // Raise the partner in stages while cycling their pose every six ticks.
+    u8* lift = (u8*)self;
+    enum { CycleTicks = 36, Duration = 40, PartnerPoseBase = 0x296 };
+    s32 heightStep;
+    s32 facing;
+    s32 finished = 0;
 
-    *(s32*)(p + 0x26c) = *(s32*)(p + 0x26c) + 1;
-    if (*(s32*)(p + 0x26c) < 8) {
-        *(s32*)(p + 0x260) = 0;
-        slot = 0;
-    } else if (*(s32*)(p + 0x26c) < 0x10) {
-        *(s32*)(p + 0x260) = 1;
-        slot = 0;
-    } else if (*(s32*)(p + 0x26c) < 0x18) {
-        *(s32*)(p + 0x260) = 2;
-        slot = 1;
+    *(s32*)(lift + 0x26C) = *(s32*)(lift + 0x26C) + 1;
+    if (*(s32*)(lift + 0x26C) < 8) {
+        *(s32*)(lift + 0x260) = 0;
+        heightStep = 0;
+    } else if (*(s32*)(lift + 0x26C) < 16) {
+        *(s32*)(lift + 0x260) = 1;
+        heightStep = 0;
+    } else if (*(s32*)(lift + 0x26C) < 24) {
+        *(s32*)(lift + 0x260) = 2;
+        heightStep = 1;
     } else {
-        *(s32*)(p + 0x260) = 3;
-        slot = 2;
+        *(s32*)(lift + 0x260) = 3;
+        heightStep = 2;
     }
 
-    idx = Player_GetFacingByIndex(*(s32*)(p + 0x24c));
-    if (idx == 0) {
-        *(s32*)(p + 0x270) = 0x2b0;
-    } else if (idx == 1) {
-        *(s32*)(p + 0x270) = 0x2b4;
-    } else if (idx == 2) {
-        *(s32*)(p + 0x270) = 0x2b8;
+    facing = Player_GetFacingByIndex(*(s32*)(lift + 0x24C));
+    if (facing == 0) {
+        *(s32*)(lift + 0x270) = 0x2b0;
+    } else if (facing == 1) {
+        *(s32*)(lift + 0x270) = 0x2b4;
+    } else if (facing == 2) {
+        *(s32*)(lift + 0x270) = 0x2b8;
     } else {
-        *(s32*)(p + 0x270) = 0x2bc;
+        *(s32*)(lift + 0x270) = 0x2bc;
     }
-    *(s32*)(p + 0x270) = *(s32*)(p + 0x270) + *(s32*)(p + 0x260);
+    *(s32*)(lift + 0x270) = *(s32*)(lift + 0x270) + *(s32*)(lift + 0x260);
 
-    if (*(s32*)(p + 0x26c) % 0x24 < 6) {
-        *(s32*)(p + 0x264) = 0;
-    } else if (*(s32*)(p + 0x26c) % 0x24 < 0xc) {
-        *(s32*)(p + 0x264) = 1;
-    } else if (*(s32*)(p + 0x26c) % 0x24 < 0x12) {
-        *(s32*)(p + 0x264) = 0;
-    } else if (*(s32*)(p + 0x26c) % 0x24 < 0x18) {
-        *(s32*)(p + 0x264) = 2;
-    } else if (*(s32*)(p + 0x26c) % 0x24 < 0x1e) {
-        *(s32*)(p + 0x264) = 3;
+    if (*(s32*)(lift + 0x26C) % CycleTicks < 6) {
+        *(s32*)(lift + 0x264) = 0;
+    } else if (*(s32*)(lift + 0x26C) % CycleTicks < 12) {
+        *(s32*)(lift + 0x264) = 1;
+    } else if (*(s32*)(lift + 0x26C) % CycleTicks < 18) {
+        *(s32*)(lift + 0x264) = 0;
+    } else if (*(s32*)(lift + 0x26C) % CycleTicks < 24) {
+        *(s32*)(lift + 0x264) = 2;
+    } else if (*(s32*)(lift + 0x26C) % CycleTicks < 30) {
+        *(s32*)(lift + 0x264) = 3;
     } else {
-        *(s32*)(p + 0x264) = 2;
+        *(s32*)(lift + 0x264) = 2;
     }
-    *(s32*)(p + 0x274) = (u16)(*(s32*)(p + 0x264) + 0x296);
+    *(s32*)(lift + 0x274) = (u16)(*(s32*)(lift + 0x264) + PartnerPoseBase);
 
-    if (*(s32*)(p + 0x26c) > 0x28) {
-        ret = 1;
+    if (*(s32*)(lift + 0x26C) > Duration) {
+        finished = 1;
     }
 
-    JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)(p + 0xc);
-    JGeometry::TVec3<f32> sum;
-    JGeometry::TVec3<f32> off;
-    off.x = (&lbl_80471AE0[0][0])[idx * 4 + slot].x;
-    off.y = (&lbl_80471AE0[0][0])[idx * 4 + slot].y;
-    off.z = (&lbl_80471AE0[0][0])[idx * 4 + slot].z;
-    sum = pos;
-    sum += off;
-    fn_80230498(*(s32*)(p + 0x24c), &pos, *(s32*)(p + 0x270), 0xff, -0x80, -0x80, 1);
-    fn_80230498(*(s32*)(p + 0x250), &sum, *(s32*)(p + 0x274), 0xff, -0x80, -0x80, 1);
-    return ret;
+    JGeometry::TVec3<f32> leaderPos = *(JGeometry::TVec3<f32>*)&self->mPos;
+    JGeometry::TVec3<f32> partnerPos;
+    JGeometry::TVec3<f32> offset;
+    offset.x = (&sPartnerOffsetsByFacing[0][0])[facing * 4 + heightStep].x;
+    offset.y = (&sPartnerOffsetsByFacing[0][0])[facing * 4 + heightStep].y;
+    offset.z = (&sPartnerOffsetsByFacing[0][0])[facing * 4 + heightStep].z;
+    partnerPos = leaderPos;
+    partnerPos += offset;
+    SetPlayerPoseAtPosition(*(s32*)(lift + 0x24C), &leaderPos, *(s32*)(lift + 0x270), 0xff, -0x80, -0x80, 1);
+    SetPlayerPoseAtPosition(*(s32*)(lift + 0x250), &partnerPos, *(s32*)(lift + 0x274), 0xff, -0x80, -0x80, 1);
+    return finished;
 }
 
 extern "C" void fn_80336294(void) {
@@ -132,7 +134,7 @@ extern "C" void fn_80336298(Actor* self) {
         }
         break;
     case 1:
-        if ((u8)fn_80336040(self) == 1) {
+        if ((u8)UpdatePlayerPairLift(self) == 1) {
             for (i = 0; i < 4; i++) {
                 if (i == *(s32*)(p + 0x24c) || i == *(s32*)(p + 0x250) ||
                     (isSamePlayerGroup(i, *(s32*)(p + 0x24c)) == 1 && (GetPlayerFormation(i) != 4 || !fn_8022F478(i)))) {
@@ -180,7 +182,7 @@ extern "C" void fn_80336298(Actor* self) {
                     *(s32*)(p + 0x25c) = 8;
                 } else if (*(s32*)(p + 0x258) == 1) {
                     *(s32*)(p + 0x25c) = 3;
-                    fn_80230FD0(*(s32*)(p + 0x24c), (void*)0x10008);
+                    PlayPlayerSoundByIndex(*(s32*)(p + 0x24c), (void*)0x10008);
                     fn_80230F44(*(s32*)(p + 0x24c), 0x1000002);
                 } else if (*(s32*)(p + 0x258) == 2) {
                     *(s32*)(p + 0x258) = 2;
@@ -199,7 +201,7 @@ extern "C" void fn_80336298(Actor* self) {
                     *(f32*)(p + 0x294) + *(f32*)(p + 0x27c) * ((f32)j - ((f32)*(s32*)(p + 0x278) - 1.0f) / 2.0f),
                     *(f32*)(p + 0x298), *(f32*)(p + 0x29c));
                 pos = tmp;
-                fn_80230498(k, &pos, *(s32*)(p + 0x258) + 0x31a, 0xff, -0x80, -0x80, 1);
+                SetPlayerPoseAtPosition(k, &pos, *(s32*)(p + 0x258) + 0x31a, 0xff, -0x80, -0x80, 1);
                 if (*(JPABaseEmitter**)(p + 0x2a0 + k * 4) != 0) {
                     UpdateEmitterPosition(*(JPABaseEmitter**)(p + 0x2a0 + k * 4), &pos, 0, -1, 1);
                 }
@@ -232,7 +234,7 @@ extern "C" void fn_80336298(Actor* self) {
         break;
     }
     case 3:
-        if (*(s32*)(p + 0x234) <= 0 && fn_80388EEC(*(s32*)(p + 0x24c))) {
+        if (*(s32*)(p + 0x234) <= 0 && Talk_TryFinish(*(s32*)(p + 0x24c))) {
             i = 1;
             for (k = 0; k < 4; k++) {
                 if (k == *(s32*)(p + 0x24c) || k == *(s32*)(p + 0x250) ||

@@ -20,7 +20,7 @@ struct JPAEmitterCallBack;
 struct JPAParticleCallBack;
 extern "C" JPABaseEmitter* SpawnParticleEffect(void* mgr, const JGeometry::TVec3<f32>* pos, f32 scale, u16 id, s32 a, s32 b, JPAEmitterCallBack* cb, JPAParticleCallBack* pcb, u8 snap);
 extern "C" void fn_801EB1F4(char* p, JGeometry::TVec3<f32>* a, JGeometry::TVec3<f32>* out);
-extern "C" void fn_801CD950(f32* value, f32 target, f32 step);
+extern "C" void ApproachByStep(f32* value, f32 target, f32 step);
 
 static inline f32 pushMin(f32 a, f32 b) {
     return __fsel(a - b, b, a);
@@ -130,7 +130,7 @@ extern "C" void fn_801EB1F4(char* __restrict p, JGeometry::TVec3<f32>* __restric
                 dir.set(0.0f, 0.1f);
             } else {
                 f32 len = dir.length();
-                fn_801CD950(&len, *(f32*)(p + 0x1c), *(f32*)(p + 0x28));
+                ApproachByStep(&len, *(f32*)(p + 0x1c), *(f32*)(p + 0x28));
                 dir.normalize();
                 dir.scale(len);
             }
@@ -148,7 +148,7 @@ extern "C" void fn_801EB1F4(char* __restrict p, JGeometry::TVec3<f32>* __restric
 extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
 extern "C" void UpdateEmitterPosition(void* obj, void* p, s32 a, s32 b, s32 c);
-extern "C" void fn_801CD950(f32* value, f32 target, f32 step);
+extern "C" void ApproachByStep(f32* value, f32 target, f32 step);
 extern const float lbl_8053F690;
 extern const float lbl_8053F694;
 
@@ -193,7 +193,7 @@ extern "C" void fn_801EB418(char* p, JGeometry::TVec3<f32>* a) {
         if (*(f32*)(p + 0x54) > *(f32*)(p + 0x58)) {
             step = lbl_8053F694;
         }
-        fn_801CD950((f32*)(p + 0x54), *(f32*)(p + 0x58), step);
+        ApproachByStep((f32*)(p + 0x54), *(f32*)(p + 0x58), step);
     }
 
     del = isFadedOut(p) != 0;
@@ -357,7 +357,7 @@ extern "C" char* fn_801EB950(char* p) {
     return p;
 }
 
-extern "C" void fn_801EBA14(char* p) {
+extern "C" void EffectRing_InitParams(char* p) {
     *(s32*)(p + 0x0) = 1;
     *(s32*)(p + 0x4) = 1;
     *(f32*)(p + 0x8) = lbl_8053F69C;

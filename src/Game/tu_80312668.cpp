@@ -97,8 +97,8 @@ extern "C" void Sound_StopBgm(void* obj, s32 v);
 extern void* gSoundMgr;
 extern void* lbl_8053AD70;
 extern void* lbl_8053AC98;
-extern u8* lbl_8053AB10;
-extern u8* lbl_8053AAF8;
+extern u8* gGraphicsMgr;
+extern u8* gGameContext;
 extern "C" s32 lbl_804AAB98[];
 extern "C" u32 lbl_804714A0[];
 extern "C" u32 lbl_804714B0[];
@@ -126,7 +126,7 @@ extern const f32 lbl_80541858;
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" u8 fn_80230188(s32);
 extern "C" u8 fn_8022D75C(s32);
-extern "C" void fn_8022CA6C(s32, s32, s32);
+extern "C" void SetPlayerFormation(s32, s32, s32);
 extern "C" void fn_80230C6C(s32);
 extern "C" u8 IsPlayerLinked(s32);
 extern "C" void* GetPlayerPosition(s32);
@@ -135,11 +135,11 @@ extern "C" u8 fn_8023188C(s32);
 extern "C" void fn_80230BF4(s32, s32);
 extern "C" void fn_80230AD4(s32);
 extern "C" void fn_8037AE00(void*);
-extern "C" s32 fn_8022EA0C(s32);
-extern "C" void fn_80230498(s32, void*, s32, s32, s32, s32, s32);
+extern "C" s32 ResolveLinkedPlayerIndex(s32);
+extern "C" void SetPlayerPoseAtPosition(s32, void*, s32, s32, s32, s32, s32);
 extern "C" u8 isSamePlayerGroup(s32, s32);
 extern "C" void fn_8029D898(void*, s32);
-extern "C" void fn_8045815C(void*, s32);
+extern "C" void FsaAudio_SetMusicEffect(void*, s32);
 extern "C" void fn_802303FC(s32, void*, s32);
 extern "C" void fn_8022FE80(s32, u32, u32, s32, s32);
 extern "C" s32 Talk_GetRequestingPlayer(u32);
@@ -153,9 +153,9 @@ extern "C" void fn_80230F44(s32, s32);
 extern "C" void fn_8037AD70(void*, s32);
 extern "C" void fn_80230534(s32);
 extern "C" void fn_8022CC20(s32);
-extern "C" void fn_802D8050(void*, u32, s32, s32);
+extern "C" void setRoomSwitch(void*, u32, s32, s32);
 extern "C" void fn_8022ADCC(void);
-extern "C" void fn_801F35AC(Actor*);
+extern "C" void Actor_Deactivate(Actor*);
 #pragma opt_propagation off
 extern "C" void fn_803129AC(Actor* p) {
     u8* self = (u8*)p;
@@ -191,7 +191,7 @@ extern "C" void fn_803129AC(Actor* p) {
             }
             if (!fn_80230188(i) && !fn_8022D75C(i)) {
                 if (GetPlayerRoom(i) != 0) {
-                    fn_8022CA6C(i, 5, 0);
+                    SetPlayerFormation(i, 5, 0);
                     fn_80230C6C(i);
                     if (!IsPlayerLinked(i)) {
                         fn_802317F0(i, 0, GetPlayerPosition(i), vec, 0x1f);
@@ -200,7 +200,7 @@ extern "C" void fn_803129AC(Actor* p) {
                     fn_80230C6C(i);
                     fn_80230BF4(i, 3);
                     fn_80230AD4(i);
-                    fn_8022CA6C(i, 5, 0);
+                    SetPlayerFormation(i, 5, 0);
                     *(u32*)(self + 0x240) |= 1 << i;
                 }
             }
@@ -234,12 +234,12 @@ extern "C" void fn_803129AC(Actor* p) {
         vec[1] = *(f32*)(self + 0x260);
         vec[2] = *(f32*)(self + 0x264);
         *(s32*)(self + 0x244) = lbl_804AAB98[*(s32*)(self + 0x234)];
-        *(s32*)(self + 0x248) = fn_8022EA0C(*(s32*)(self + 0x244));
+        *(s32*)(self + 0x248) = ResolveLinkedPlayerIndex(*(s32*)(self + 0x244));
         f32 dx = lbl_80541800;
         f32 x = vec[0];
         vec[0] = x + dx;
         vec[1] -= lbl_80541804;
-        fn_80230498(*(s32*)(self + 0x244), vec, 0x3f, 0xff, -0x80, -0x80, 1);
+        SetPlayerPoseAtPosition(*(s32*)(self + 0x244), vec, 0x3f, 0xff, -0x80, -0x80, 1);
         fn_80230BF4(*(s32*)(self + 0x244), 3);
         for (s32 j = 0; j < 4; j++) {
             if (j != *(s32*)(self + 0x244) && isSamePlayerGroup(j, *(s32*)(self + 0x244))) {
@@ -248,11 +248,11 @@ extern "C" void fn_803129AC(Actor* p) {
                 vec[1] = pos[1];
                 vec[2] = pos[2];
                 vec[1] += lbl_80541808;
-                fn_80230498(j, vec, 0x3f, 0xff, -0x80, -0x80, 1);
+                SetPlayerPoseAtPosition(j, vec, 0x3f, 0xff, -0x80, -0x80, 1);
             }
         }
         fn_8029D898(lbl_8053AC98, 0x1a);
-        fn_8045815C(gSoundMgr, 0);
+        FsaAudio_SetMusicEffect(gSoundMgr, 0);
         *(s32*)(self + 0x230) = 3;
         *(s32*)(self + 0x238) = 10;
         break;
@@ -272,7 +272,7 @@ extern "C" void fn_803129AC(Actor* p) {
         vec[2] = pos[2];
         vec[1] -= lbl_8054180C;
         if (*(s32*)(self + 0x238) <= 0) {
-            fn_80230498(*(s32*)(self + 0x244), vec, 0x3f, 0xff, -0x80, -0x80, 1);
+            SetPlayerPoseAtPosition(*(s32*)(self + 0x244), vec, 0x3f, 0xff, -0x80, -0x80, 1);
         } else {
             fn_802303FC(*(s32*)(self + 0x244), vec, 0xff);
         }
@@ -281,7 +281,7 @@ extern "C" void fn_803129AC(Actor* p) {
         }
         *(s32*)(self + 0x230) = 5;
         *(s32*)(self + 0x238) = 0x3c;
-        *(u16*)(self + 0x280) = *(u16*)(self + 0x282) = (*(u8**)(lbl_8053AB10 + 0x2c))[0xc];
+        *(u16*)(self + 0x280) = *(u16*)(self + 0x282) = (*(u8**)(gGraphicsMgr + 0x2c))[0xc];
         break;
     }
     case 6: {
@@ -406,7 +406,7 @@ extern "C" void fn_803129AC(Actor* p) {
         vec[2] = pos[2];
         vec[1] -= lbl_8054180C;
         if (*(s32*)(self + 0x238) <= 0) {
-            fn_80230498(*(s32*)(self + 0x244), vec, 0x3f, 0xff, -0x80, -0x80, 1);
+            SetPlayerPoseAtPosition(*(s32*)(self + 0x244), vec, 0x3f, 0xff, -0x80, -0x80, 1);
         } else {
             fn_802303FC(*(s32*)(self + 0x244), vec, 0xff);
         }
@@ -480,7 +480,7 @@ extern "C" void fn_803129AC(Actor* p) {
         *(f32*)(self + 0x10) = vec[1] - lbl_80541838;
         *(f32*)(self + 0x14) = vec[2];
         *(s32*)(self + 0x288) = 0;
-        fn_80230498(*(s32*)(self + 0x244), GetPlayerPosition(*(s32*)(self + 0x244)), *(s32*)(self + 0x288) + 0xed, 0xff, -0x80, -0x80, 1);
+        SetPlayerPoseAtPosition(*(s32*)(self + 0x244), GetPlayerPosition(*(s32*)(self + 0x244)), *(s32*)(self + 0x288) + 0xed, 0xff, -0x80, -0x80, 1);
         break;
     }
     case 0x14:
@@ -493,7 +493,7 @@ extern "C" void fn_803129AC(Actor* p) {
             if (fn_8038BD08(*(s32*)(self + 0x248), lbl_804714B0[*(s32*)(self + 0x234)], *(u32*)(self + 4), v, 0x4102)) {
                 *(s32*)(self + 0x230) = 0x15;
             }
-            fn_80138B7C(lbl_8053AAF8);
+            fn_80138B7C(gGameContext);
             break;
         }
         case 0x50:
@@ -502,7 +502,7 @@ extern "C" void fn_803129AC(Actor* p) {
         case 0x48:
             *(f32*)(self + 0x10) -= lbl_80541840;
             (*(s32*)(self + 0x288))++;
-            fn_80230498(*(s32*)(self + 0x244), GetPlayerPosition(*(s32*)(self + 0x244)), *(s32*)(self + 0x288) + 0xed, 0xff, -0x80, -0x80, 1);
+            SetPlayerPoseAtPosition(*(s32*)(self + 0x244), GetPlayerPosition(*(s32*)(self + 0x244)), *(s32*)(self + 0x288) + 0xed, 0xff, -0x80, -0x80, 1);
         default:
             (*(s32*)(self + 0x238))--;
             break;
@@ -514,7 +514,7 @@ extern "C" void fn_803129AC(Actor* p) {
             *(s32*)(self + 0x230) = 0x16;
             for (s32 j = 0; j < 4; j++) {
                 if (j != *(s32*)(self + 0x244) && isSamePlayerGroup(j, *(s32*)(self + 0x244))) {
-                    fn_80230498(j, GetPlayerPosition(*(s32*)(self + 0x244)), 0x3f, 0xff, -0x80, -0x80, 1);
+                    SetPlayerPoseAtPosition(j, GetPlayerPosition(*(s32*)(self + 0x244)), 0x3f, 0xff, -0x80, -0x80, 1);
                 }
             }
         }
@@ -522,12 +522,12 @@ extern "C" void fn_803129AC(Actor* p) {
     case 0x16:
         fn_80230534(0);
         fn_8022CC20(*(s32*)(self + 0x248));
-        fn_802D8050(GetAreaManager(), (*(u32*)(self + 0x90) >> 20) & 0x1f, 1, 0xff);
+        setRoomSwitch(GetAreaManager(), (*(u32*)(self + 0x90) >> 20) & 0x1f, 1, 0xff);
         for (s32 j = 0; j < 4; j++) {
-            fn_8022CA6C(j, 5, 1);
+            SetPlayerFormation(j, 5, 1);
         }
         fn_8022ADCC();
-        fn_801F35AC(p);
+        Actor_Deactivate(p);
         break;
     case 0x11:
         *(f32*)(self + 0x14) += *(f32*)(self + 0x44);
@@ -554,7 +554,7 @@ extern "C" void fn_803129AC(Actor* p) {
         s32 st = *(s32*)(self + 0x230);
         if (st >= 3) {
             if (st < 0xd || (st == 0xd && self[0x27c] == 0)) {
-                u8* c = *(u8**)(lbl_8053AB10 + 0x24);
+                u8* c = *(u8**)(gGraphicsMgr + 0x24);
                 if (c[0x840] == 0) {
                     c[0x840] = 1;
                     *(f32*)(c + 0x844) = *(f32*)(c + 0x84c) = *(f32*)(self + 0x268);
@@ -565,7 +565,7 @@ extern "C" void fn_803129AC(Actor* p) {
                 }
             } else {
                 f32 a, b, c2, d;
-                if (lbl_8053AAF8[0x7e] != 0) {
+                if (gGameContext[0x7e] != 0) {
                     a = lbl_80541848;
                     b = lbl_8054184C;
                     c2 = lbl_80541850;
@@ -576,7 +576,7 @@ extern "C" void fn_803129AC(Actor* p) {
                     c2 = lbl_80541838;
                     d = lbl_80541834;
                 }
-                u8* c = *(u8**)(lbl_8053AB10 + 0x24);
+                u8* c = *(u8**)(gGraphicsMgr + 0x24);
                 f32 x = *(f32*)(self + 0x268);
                 f32 y = *(f32*)(self + 0x26c);
                 a += x;
@@ -593,7 +593,7 @@ extern "C" void fn_803129AC(Actor* p) {
                     c[0x7f6] = 0;
                 }
             }
-            u8* e = *(u8**)(lbl_8053AB10 + 0x30);
+            u8* e = *(u8**)(gGraphicsMgr + 0x30);
             if (e[0x284] == 0) {
                 e[0x284] = 1;
                 *(f32*)(e + 0x28c) = lbl_805417EC;
@@ -615,14 +615,14 @@ extern "C" void fn_803129AC(Actor* p) {
             }
             if (*(u16*)(self + 0x280) >= *(u16*)(self + 0x282)) {
                 *(u16*)(self + 0x280) = *(u16*)(self + 0x282);
-                (*(u8**)(lbl_8053AB10 + 0x2c))[0xc] = *(u16*)(self + 0x280);
-                (*(u8**)(lbl_8053AB10 + 0x2c))[0xe] = *(u16*)(self + 0x280);
+                (*(u8**)(gGraphicsMgr + 0x2c))[0xc] = *(u16*)(self + 0x280);
+                (*(u8**)(gGraphicsMgr + 0x2c))[0xe] = *(u16*)(self + 0x280);
             }
         }
     }
     if (*(u16*)(self + 0x280) != *(u16*)(self + 0x282)) {
-        (*(u8**)(lbl_8053AB10 + 0x2c))[0xc] = *(u16*)(self + 0x280);
-        (*(u8**)(lbl_8053AB10 + 0x2c))[0xe] = *(u16*)(self + 0x280);
+        (*(u8**)(gGraphicsMgr + 0x2c))[0xc] = *(u16*)(self + 0x280);
+        (*(u8**)(gGraphicsMgr + 0x2c))[0xe] = *(u16*)(self + 0x280);
     }
 }
 #pragma opt_propagation reset

@@ -142,13 +142,13 @@ extern "C" void fn_80124C2C(void) {
     fn_80121DB0();
 }
 
-extern "C" void fn_801D2608(void*, void*, s32);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void*, void*, s32);
 extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
 extern "C" void fn_801D1F14(void*, f32);
 extern u8 lbl_8049E198[];
 extern f32 lbl_8053CA40;
 extern "C" void fn_80124C4C(u8* p) {
-    fn_801D2608(p + 0x230, lbl_8049E198, 14);
+    AnmSeqCtrl_SetSequenceTable(p + 0x230, lbl_8049E198, 14);
     AnmSeqCtrl_SetSeq(p + 0x230, 7, 2, 0);
     fn_801D1F14(p + 0x230, lbl_8053CA40);
 }
@@ -166,13 +166,13 @@ extern "C" void fn_80121ABC(void*);
 extern "C" void fn_80121D68(void*);
 extern "C" void fn_801220C4(void*);
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_802D8050(void*, s32, s32, s32);
+extern "C" void setRoomSwitch(void*, s32, s32, s32);
 extern "C" s32 fn_80123E80(u8*, s32);
-extern "C" void* fn_8022EA0C(void);
+extern "C" void* ResolveLinkedPlayerIndex(void);
 extern "C" void fn_8022FE80(void*, s32, s32, s32, s32);
 extern "C" void fn_8022FF8C(s32, void*, s32, s32, s32, s32);
 extern "C" u8 Talk_IsFinished(s32, s32);
-extern "C" void fn_8030C210(void*, void*);
+extern "C" void Camera_AddFocusPoint(void*, void*);
 extern "C" s32 Game_CountActivePlayers(void*);
 extern "C" s32 fn_801F2718(void*, u32);
 extern "C" void* ActorPool_GetByHandle(void*, s32);
@@ -189,7 +189,7 @@ extern "C" u8 fn_801227D4(void*);
 extern "C" s32 fn_801F68E0(void*);
 extern "C" u8 fn_8038BD08(s32, s32, s32, void*, s32);
 extern "C" u8 fn_803865B8(s32);
-extern "C" void fn_80388EEC(s32);
+extern "C" void Talk_TryFinish(s32);
 extern "C" void fn_80124CA8(u8* p, u32 param) {
     *(u8*)(p + 0x330) = 0;
     *(u8*)(p + 0x335) = 0;
@@ -251,7 +251,7 @@ extern "C" void fn_80124CA8(u8* p, u32 param) {
         *(u8*)(p + 0x331) = 0;
         break;
     case 15:
-        fn_802D8050(GetAreaManager(), *(s32*)(p + 0x3CC), 1, 0xFF);
+        setRoomSwitch(GetAreaManager(), *(s32*)(p + 0x3CC), 1, 0xFF);
         *(u8*)(p + 0x11C) = 0;
         break;
     case 16:
@@ -274,8 +274,8 @@ extern f32 lbl_8053CA60;
 extern f32 lbl_8053CA64;
 extern f32 lbl_8053CA68;
 extern u8 lbl_8053AAA0;
-extern u8* lbl_8053AB10;
-extern u8* lbl_8053AAF8;
+extern u8* gGraphicsMgr;
+extern u8* gGameContext;
 extern "C" void fn_80124EA4(u8* this_) {
     struct VObj {
         virtual void v00();
@@ -344,7 +344,7 @@ extern "C" void fn_80124EA4(u8* this_) {
     box.y1 += *(f32*)(this_ + 0x10);
 
     if (*(s32*)(this_ + 0x33c) >= 0xd) {
-        u8* o = *(u8**)(lbl_8053AB10 + 0x30);
+        u8* o = *(u8**)(gGraphicsMgr + 0x30);
         if (o[0x284] == 0) {
             o[0x284] = 1;
             *(f32*)(o + 0x28c) = 0.05f;
@@ -369,8 +369,8 @@ extern "C" void fn_80124EA4(u8* this_) {
         break;
     }
     case 3: {
-        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), this_ + 0xc);
-        u8* o = *(u8**)(lbl_8053AB10 + 0x24);
+        Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), this_ + 0xc);
+        u8* o = *(u8**)(gGraphicsMgr + 0x24);
         if (o[0x840] == 0) {
             f32 a = 1.0f;
             o[0x840] = 1;
@@ -386,9 +386,9 @@ extern "C" void fn_80124EA4(u8* this_) {
             *(f32*)(o + 0x1d8) = b;
         }
             fn_8012285C(this_);
-            fn_8022FE80(fn_8022EA0C(), *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 0, 0);
+            fn_8022FE80(ResolveLinkedPlayerIndex(), *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 0, 0);
             fn_8012285C(this_);
-            if (Talk_IsFinished((s32)fn_8022EA0C(), *(s32*)(this_ + 0x198))) {
+            if (Talk_IsFinished((s32)ResolveLinkedPlayerIndex(), *(s32*)(this_ + 0x198))) {
                 self->v1b(*(s32*)(this_ + 0x3d0));
             }
         break;
@@ -402,7 +402,7 @@ extern "C" void fn_80124EA4(u8* this_) {
             self->v1b(0xe);
             break;
         }
-        if (Game_CountActivePlayers(lbl_8053AAF8) > 1) {
+        if (Game_CountActivePlayers(gGameContext) > 1) {
             self->v27(fn_8012285C(this_), lbl_8053CA54, lbl_8053CA58, 1.0f, lbl_8053CA5C, lbl_8053CA60);
         } else {
             self->v27(fn_8012285C(this_), lbl_8053CA54, lbl_8053CA58, 1.0f, lbl_8053CA5C, 8.0f);
@@ -513,12 +513,12 @@ extern "C" void fn_80124EA4(u8* this_) {
     case 16:
         fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
         if (fn_803865B8(0)) {
-            fn_80388EEC(0);
+            Talk_TryFinish(0);
             self->v1b(0xd);
         }
         break;
     case 13: {
-        u8* g = *(u8**)(lbl_8053AB10 + 0x24);
+        u8* g = *(u8**)(gGraphicsMgr + 0x24);
         if (g[0x7f5] == 0) {
             g[0x7f4] = 1;
             *(s32*)(g + 0x7f8) = 4;
@@ -561,7 +561,7 @@ extern "C" int fn_80125648(void* this_) {
 
 extern "C" void* fn_8012FF9C(void);
 extern "C" u8 fn_80130030(void*, s32);
-extern "C" void* fn_8022EA0C(void);
+extern "C" void* ResolveLinkedPlayerIndex(void);
 extern "C" void fn_8022FE80(void*, s32, s32, s32, s32);
 extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u8 fn_8038AD24(s32, s32, s32, s32, Vec*, s32);
@@ -608,7 +608,7 @@ extern "C" int fn_80125668(void* this_, s32 param_2) {
             break;
         default:
             fn_8012285C(this_);
-            fn_8022FE80(fn_8022EA0C(), *(s32*)((char*)this_ + 0x4), *(s32*)((char*)this_ + 0x198), 0, 0);
+            fn_8022FE80(ResolveLinkedPlayerIndex(), *(s32*)((char*)this_ + 0x4), *(s32*)((char*)this_ + 0x198), 0, 0);
             s32 r = Talk_GetRequestingPlayer(*(s32*)((char*)this_ + 0x198));
             if (r >= 0) {
                 s32 handle = *(s32*)((char*)this_ + 0x198);

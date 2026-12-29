@@ -69,15 +69,15 @@ extern "C" void fn_802DFD48(GrveActor* this_) {
 
 extern const FgveReward lbl_8046E9B0[];
 extern void* lbl_8053AC98;
-extern "C" void fn_80239914(FgveBox* box, u32 room, u32 id);
+extern "C" void Players_RegisterArea(FgveBox* box, u32 room, u32 id);
 extern "C" s32 fn_80239558(FgveBox* box, u32 room, u32 id);
-extern "C" s32 fn_8023AF14(FgveBox* box, u32 room, s32 a, f32 f);
+extern "C" s32 FindPlayerInBox(FgveBox* box, u32 room, s32 a, f32 f);
 extern "C" s32 Player_GetFacingByIndex(s32 player);
-extern "C" u8 fn_8023513C(s32 player);
+extern "C" u8 Player_IsInState39ByIndex(s32 player);
 extern "C" void fn_8029E050(void* mgr, JGeometry::TVec3<f32>* pos, u32 room, u16 a, u16 b, u16 c, u16 d);
 extern "C" void fn_802A3948(void* mgr, JGeometry::TVec3<f32>* pos, s32 player, u32 room, s32 id);
 extern "C" void Actor_PlaySound(void* this_, s32 p1, s32 p2);
-extern "C" void fn_801F0D20(void* this_, s32 id);
+extern "C" void Actor_PlayJingle(void* this_, s32 id);
 
 static inline void fgveOpen(GrveActor* this_) {
     this_->mState = 2;
@@ -109,16 +109,16 @@ extern "C" void fn_802DFD90(GrveActor* this_) {
     box.min.y += y;
     box.max.x += x;
     box.max.y += y;
-    fn_80239914(&box, this_->mRoomId, this_->mRoomHandle);
+    Players_RegisterArea(&box, this_->mRoomId, this_->mRoomHandle);
     s32 player = fn_80239558(&box, this_->mRoomId, this_->mRoomHandle);
     switch (this_->mState) {
     case 0: {
-        s32 digger = fn_8023AF14(&box, this_->mRoomId, 0, 0.0f);
+        s32 digger = FindPlayerInBox(&box, this_->mRoomId, 0, 0.0f);
         if (player >= 0 && Player_GetFacingByIndex(player) == 3) {
             this_->mState = 1;
             this_->mPushingPlayer = player;
             this_->mPushProgress = 0.0f;
-        } else if (digger >= 0 && fn_8023513C(digger) && Player_GetFacingByIndex(digger) == 3) {
+        } else if (digger >= 0 && Player_IsInState39ByIndex(digger) && Player_GetFacingByIndex(digger) == 3) {
             this_->mPushingPlayer = digger;
             this_->mPushProgress = 0.0f;
             fgveOpen(this_);
@@ -160,7 +160,7 @@ extern "C" void fn_802DFD90(GrveActor* this_) {
         break;
     case 4:
         if (this_->mRewardIndex == 1) {
-            fn_801F0D20(this_, 3);
+            Actor_PlayJingle(this_, 3);
         }
         this_->mActiveFlag = 0;
         break;

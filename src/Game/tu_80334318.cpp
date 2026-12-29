@@ -25,13 +25,13 @@ extern "C" s32 ActorPool_FindNextOfType(void* m, u32 code, s32 i);
 extern "C" void* ActorPool_GetByHandle(void* m, s32 i);
 extern "C" void* GetAreaManager(void);
 extern "C" void fn_801F349C(Actor* a, u32 x, f32* p);
-extern "C" void fn_802F86CC(void*, void*, void*, s32, void*, f32, f32);
+extern "C" void Map_DrawSpriteFrame(void*, void*, void*, s32, void*, f32, f32);
 extern "C" void fn_80307AC8(u32, u32, void*, s32, s32, u32, s32);
 extern "C" void PSMTXIdentity(f32 (*m)[4]);
 extern "C" double sin(double x);
 extern "C" double cos(double x);
-extern "C" u8* lbl_8053AAF8;
-extern "C" u8* lbl_8053AB10;
+extern "C" u8* gGameContext;
+extern "C" u8* gGraphicsMgr;
 extern "C" char lbl_80471AB8[];
 extern "C" char lbl_80471AC8[];
 extern const f32 lbl_80541F80;
@@ -161,14 +161,14 @@ extern "C" void fn_80334488(Actor* actor) {
             shadowPos[1] = y;
             shadowPos[2] = lbl_80541F70;
             if ((s32)actor->mRoom < 8) {
-                void* sprite = (*(ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->v18('SOB ', lbl_80471AB8);
-                fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), shadowPos, sprite, 0, &shadowDraw, lbl_80541F84, lbl_80541F84);
+                void* sprite = (*(ResMgr**)(gGameContext + GAME_UI_ARCHIVE))->v18('SOB ', lbl_80471AB8);
+                Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), shadowPos, sprite, 0, &shadowDraw, lbl_80541F84, lbl_80541F84);
             }
         }
         s32 frame = *(s32*)(data + 0x24c) + 0x25;
         if ((s32)actor->mRoom < 8) {
-            void* sprite = (*(ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->v18('SOB ', lbl_80471AC8);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &actor->mPos, sprite, frame, &spriteDraw, lbl_80541F84, lbl_80541F84);
+            void* sprite = (*(ResMgr**)(gGameContext + GAME_UI_ARCHIVE))->v18('SOB ', lbl_80471AC8);
+            Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), &actor->mPos, sprite, frame, &spriteDraw, lbl_80541F84, lbl_80541F84);
         }
         fn_80307AC8(*(u32*)(data + 0x198), actor->mRoom, &actor->mPos, *(s32*)(data + 0x24c) + 0x25, 0, 0, -1);
     } else {
@@ -180,14 +180,14 @@ extern "C" void fn_80334488(Actor* actor) {
             wideShadowPos[1] = y;
             wideShadowPos[2] = lbl_80541F70;
             if ((s32)actor->mRoom < 8) {
-                void* sprite = (*(ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->v18('SOB ', lbl_80471AB8);
-                fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), wideShadowPos, sprite, 3, &shadowDraw, lbl_80541F8C, lbl_80541F84);
+                void* sprite = (*(ResMgr**)(gGameContext + GAME_UI_ARCHIVE))->v18('SOB ', lbl_80471AB8);
+                Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), wideShadowPos, sprite, 3, &shadowDraw, lbl_80541F8C, lbl_80541F84);
             }
         }
         s32 frame = *(s32*)(data + 0x24c) + 0x27;
         if ((s32)actor->mRoom < 8) {
-            void* sprite = (*(ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->v18('SOB ', lbl_80471AC8);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &actor->mPos, sprite, frame, &spriteDraw, lbl_80541F84, lbl_80541F84);
+            void* sprite = (*(ResMgr**)(gGameContext + GAME_UI_ARCHIVE))->v18('SOB ', lbl_80471AC8);
+            Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), &actor->mPos, sprite, frame, &spriteDraw, lbl_80541F84, lbl_80541F84);
         }
         fn_80307AC8(*(u32*)(data + 0x198), actor->mRoom, &actor->mPos, *(s32*)(data + 0x24c) + 0x27, 0, 0, -1);
     }
@@ -226,10 +226,10 @@ static inline bool SBAL_isNearZero(const f32* v) {
 
 extern "C" char* lbl_8053AC98;
 extern "C" void fn_802A1688(char* self, JGeometry::TVec3<f32>* pos, u32 room, u32 kind);
-extern "C" u8 fn_801F2618(void* a, s32 b, s32 c);
+extern "C" u8 Actor_ResolveTerrainCollision(void* a, s32 b, s32 c);
 extern "C" void Actor_FindNearestPlayer(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
 extern "C" Vec* GetPlayerPosition();
-extern "C" u8 fn_801F2B7C(void* a, s32 b, s32 c, s32 d);
+extern "C" u8 Actor_HitOverlappingPlayers(void* a, s32 b, s32 c, s32 d);
 extern "C" void ApproachClamped(f32* v, f32 target, f32 a, f32 b);
 extern "C" void AreaManager_ShakeRoom(void* m, u32 room, s32 a, f32 b, f32 c);
 extern "C" void Actor_PlaySound(void* a, u32 b, s32 c);
@@ -285,7 +285,7 @@ extern "C" void fn_80334A04(u8* p) {
         v.add(off);
         fn_802A1688(lbl_8053AC98, &v, *(u32*)(p + 4), 'SBAL');
     }
-    hit = fn_801F2618(p, 0, 0);
+    hit = Actor_ResolveTerrainCollision(p, 0, 0);
     Actor_FindNearestPlayer(p, *(s32*)(p + 0x198), &ang, 0, 0, &idx, 0, 1);
     if (idx >= 0) {
         *(JGeometry::TVec3<f32>*)(p + 0x260) = *(JGeometry::TVec3<f32>*)((Vec* (*)(s32))GetPlayerPosition)(idx);
@@ -293,9 +293,9 @@ extern "C" void fn_80334A04(u8* p) {
     if (lbl_80541F70 == *(f32*)(p + 0x14) && *(s32*)(p + 0x230) != 7) {
         bool r;
         if (*(s32*)(p + 0x250) == 1) {
-            r = fn_801F2B7C(p, *(s32*)(p + 0x114), -1, 5) != 0;
+            r = Actor_HitOverlappingPlayers(p, *(s32*)(p + 0x114), -1, 5) != 0;
         } else {
-            r = fn_801F2B7C(p, *(s32*)(p + 0x114), -1, 4) != 0;
+            r = Actor_HitOverlappingPlayers(p, *(s32*)(p + 0x114), -1, 4) != 0;
         }
         if (r) {
             f32 nx = -*(f32*)(p + 0x3c);

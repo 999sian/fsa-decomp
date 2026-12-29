@@ -20,7 +20,7 @@ extern f32 lbl_8053FD08;
 extern "C" u8 fn_8021C848(int* param_1);
 extern "C" void fn_8021CA70(int* param_1, int param_2);
 extern "C" u32 fn_8021CB18(int* param_1);
-extern "C" void fn_80230498(s32 i, void* p, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void SetPlayerPoseAtPosition(s32 i, void* p, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" f64 lbl_8053FD10;
 extern "C" void fn_8021C2B4(u8* this_) {
     u8* obj = this_;
@@ -64,7 +64,7 @@ extern "C" void fn_8021C2B4(u8* this_) {
                     break;
                 }
             }
-            fn_80230498(*(s32*)(obj + 0x4), obj + 0x18, *(s32*)(obj + 0x34), 0xff, -0x80, -0x80, 1);
+            SetPlayerPoseAtPosition(*(s32*)(obj + 0x4), obj + 0x18, *(s32*)(obj + 0x34), 0xff, -0x80, -0x80, 1);
         }
     }
 }

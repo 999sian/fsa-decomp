@@ -44,18 +44,18 @@ extern "C" void* fn_802AB1D4(void* p, s16 d) {
 
 extern "C" void fn_802AB234(void) {}
 
-extern "C" s32 fn_8023AF14(f32* rect, s32 room, s32 zero, f32 z = 0.0f);
+extern "C" s32 FindPlayerInBox(f32* rect, s32 room, s32 zero, f32 z = 0.0f);
 extern "C" void* GetAreaManager(void);
 extern "C" u16 MapData_GetTile(void* mgr, s32 room, s32 idx);
 extern "C" void MapData_SetTile(void* mgr, s32 room, s32 word, u16 val);
 extern "C" u8 fn_80234F68(void);
 extern "C" void fn_802A3884(void* a, f32* pos, s32 zero, s32 room, s32 id);
 extern "C" void* GetActorPool(void);
-extern "C" void fn_801F35AC(void* a);
+extern "C" void Actor_Deactivate(void* a);
 extern "C" s32 SpawnParticleEffect(u32 room, void* pos, u32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, void* pos, u32 arg5, s32 arg6, s32 arg7);
-extern char* lbl_8053AB10;
-extern char* lbl_8053AAF8;
+extern char* gGraphicsMgr;
+extern char* gGameContext;
 extern char* lbl_8053AC98;
 extern f32 lbl_80540890;
 extern f32 lbl_80540894;
@@ -65,16 +65,17 @@ extern f32 lbl_805408A4;
 extern f32 lbl_805408A8;
 extern f32 lbl_805408AC;
 extern "C" void* ActorPool_GetByHandle(void*, s32);
-#pragma opt_propagation off
 #pragma opt_common_subs off
-extern "C" void fn_802AB238(TileSwitchActor* actor) {
-    char* self = (char*)actor;
+extern "C" void fn_802AB238(char* self) {
+    TileSwitchActor* actor = (TileSwitchActor*)self;
     JGeometry::TBox2<f32> rect;
     JGeometry::TVec2<f32> offset;
-    offset.set(4.0f + actor->field_0C.x, 4.0f + actor->field_0C.y);
+    const f32 inset = 4.0f;
+    const f32* __restrict pos = (const f32*)(self + 0xc);
+    offset.set(inset + pos[0], inset + pos[1]);
     rect.set(*(JGeometry::TBox2<f32>*)(self + 0x60));
     rect.addPos(offset);
-    int r = fn_8023AF14((f32*)&rect, actor->field_04, 0, lbl_80540894);
+    int r = FindPlayerInBox((f32*)&rect, actor->field_04, 0, lbl_80540894);
     switch (actor->state) {
     case 0: {
         s32 room = actor->field_04;
@@ -87,12 +88,12 @@ extern "C" void fn_802AB238(TileSwitchActor* actor) {
         if (x < 0) x = 0; else if (x >= 512) x = 511;
         if (y < 0) y = 0; else if (y >= 512) y = 511;
         actor->index = ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf);
-        actor->tile = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), actor->field_04, actor->index) & 0x3ff;
+        actor->tile = MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), actor->field_04, actor->index) & 0x3ff;
         actor->state = 1;
         break;
     }
     case 1: {
-        u32 current = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), actor->field_04, actor->index);
+        u32 current = MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), actor->field_04, actor->index);
         u32 old = actor->tile;
         if (old == (current & 0x3ff)) break;
         switch (actor->kind) {
@@ -102,7 +103,7 @@ extern "C" void fn_802AB238(TileSwitchActor* actor) {
         case 10:
             Actor_CreateByID(GetActorPool(), 0x474f4c44, actor->field_04, self + 0xc, 0x30000, -1, -1);
             if (actor->kind == 10) self[0x11c] = 0;
-            else fn_801F35AC(self);
+            else Actor_Deactivate(self);
             break;
         case 1:
             actor->timer = 100;
@@ -121,9 +122,9 @@ extern "C" void fn_802AB238(TileSwitchActor* actor) {
             actor->state = 2;
             break;
         case 6: {
-            if (abRandom(lbl_8053AAF8, 0x19660d) < 0.2f) {
+            if (abRandom(gGameContext, 0x19660d) < 0.2f) {
                 bool spawned = false;
-                if (abRandom(lbl_8053AAF8, 0x19660d) < 0.8f) {
+                if (abRandom(gGameContext, 0x19660d) < 0.8f) {
                     s32 id = Actor_CreateByID(GetActorPool(), 0x52555059, actor->field_04, self + 0xc, 0, -1, -1);
                     char* child = (char*)ActorPool_GetByHandle(GetActorPool(), id);
                     if (child) {
@@ -131,19 +132,19 @@ extern "C" void fn_802AB238(TileSwitchActor* actor) {
                         *(JGeometry::TVec3<f32>*)(child + 0x3c) = vel;
                     }
                 } else {
-                    if (abRandom(lbl_8053AAF8, 0x19660d) < 0.5f) {
+                    if (abRandom(gGameContext, 0x19660d) < 0.5f) {
                         Actor_CreateByID(GetActorPool(), 0x4d54424f, actor->field_04, self + 0xc, 0, -1, -1);
                         spawned = true;
                     }
                     if (!spawned) {
-                        if (abRandom(lbl_8053AAF8, 0x19660d) < 0.2f)
+                        if (abRandom(gGameContext, 0x19660d) < 0.2f)
                             Actor_CreateByID(GetActorPool(), 0x46415259, actor->field_04, self + 0xc, 0, -1, -1);
                         else
                             Actor_CreateByID(GetActorPool(), 0x48415254, actor->field_04, self + 0xc, 0, -1, -1);
                     }
                 }
             }
-            fn_801F35AC(self);
+            Actor_Deactivate(self);
             break;
         }
         case 7:
@@ -152,14 +153,14 @@ extern "C" void fn_802AB238(TileSwitchActor* actor) {
             break;
         case 8:
             Actor_CreateByID(GetActorPool(), 0x4d54424f, actor->field_04, self + 0xc, 0, -1, -1);
-            fn_801F35AC(self);
+            Actor_Deactivate(self);
             break;
         case 9:
             Actor_CreateByID(GetActorPool(), 0x46415259, actor->field_04, self + 0xc, 0, -1, -1);
-            fn_801F35AC(self);
+            Actor_Deactivate(self);
             break;
         default:
-            fn_801F35AC(self);
+            Actor_Deactivate(self);
             break;
         }
         break;
@@ -169,7 +170,7 @@ extern "C" void fn_802AB238(TileSwitchActor* actor) {
         case 1:
             actor->timer -= 1;
             if (actor->timer == 0) {
-                void* manager = *(void**)(lbl_8053AB10 + 0x20);
+                void* manager = *(void**)(gGraphicsMgr + 0x20);
                 u32 tile = actor->tile;
                 MapData_SetTile(manager, actor->field_04, actor->index, tile);
                 actor->state = 1;
@@ -204,7 +205,7 @@ extern "C" void fn_802AB238(TileSwitchActor* actor) {
             }
             break;
         default:
-            fn_801F35AC(self);
+            Actor_Deactivate(self);
             break;
         }
         break;
@@ -213,14 +214,14 @@ extern "C" void fn_802AB238(TileSwitchActor* actor) {
         case 2:
             actor->timer -= 1;
             if (actor->timer == 0) {
-                void* manager = *(void**)(lbl_8053AB10 + 0x20);
+                void* manager = *(void**)(gGraphicsMgr + 0x20);
                 u32 tile = actor->tile;
                 MapData_SetTile(manager, actor->field_04, actor->index, tile);
                 actor->state = 1;
             }
             break;
         default:
-            fn_801F35AC(self);
+            Actor_Deactivate(self);
             break;
         }
         break;
@@ -238,7 +239,6 @@ extern "C" void fn_802AB238(TileSwitchActor* actor) {
         break;
     }
 }
-#pragma opt_propagation reset
 #pragma opt_common_subs reset
 extern "C" void fn_802AB9DC(Obj802AB9DC* obj) {
     char* self = (char*)obj;

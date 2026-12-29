@@ -36,7 +36,7 @@ extern "C" void fn_8017EF40(ActorVt_grok* this_) {
 extern "C" void Actor_DrawSprite(void*,const char*,s32,DrawRec*,s32,f32,f32);
 extern "C" void Actor_SyncSpriteToGba(s32,s32,void*,s32,s32,s32,s32,s32,s32,s32);
 extern "C" void fn_80307AC8(s32,s32,void*,s32,s32,s32,s32);
-extern "C" void* fn_804032E8(int,const char*);
+extern "C" void* Archive10_GetResource(int,const char*);
 extern "C" void Actor_DrawTexture(void*,void*,DrawRec*,s32,f32,f32,f32);
 extern "C" u32 lbl_8053AB70;
 extern "C" s32 lbl_80539F98;
@@ -115,7 +115,7 @@ extern "C" void fn_8017EF98(u8* p) {
         grokRotation(m,1.0f,1.0f,1.0f);
         if(*(u32*)(p+0x90)==3) {offset=16.0f;grokRotation(m,-1.0f,1.0f,1.0f);}
         rec.w18=m;
-        void* texture=fn_804032E8(0x47524f43,lbl_80466E50);
+        void* texture=Archive10_GetResource(0x47524f43,lbl_80466E50);
         rec.b1d=-2;
         rec.b1c=1;
         Actor_DrawTexture(p,texture,&rec,-1,offset,-6.0f,0.0f);
@@ -166,10 +166,10 @@ extern "C" void fn_8017EF98(u8* p) {
             if(frame==12) index=28;
             else if(frame==13) index=29;
         }
-        texture=fn_804032E8('GROC',sBodyTextures[index]);
+        texture=Archive10_GetResource('GROC',sBodyTextures[index]);
         offset=sBodyTextureY[index];
     } else {
-        texture=fn_804032E8('GROC',sDamageTextures[index]);
+        texture=Archive10_GetResource('GROC',sDamageTextures[index]);
         offset=sDamageTextureY[index];
     }
     grokRotation(m,1.0f,1.0f,1.0f);
@@ -190,10 +190,10 @@ extern "C" void fn_8017EF98(u8* p) {
             if(frame==12) index=28;
             else if(frame==13) index=29;
         }
-        texture2=fn_804032E8('GROC',sBodyTextures[index]);
+        texture2=Archive10_GetResource('GROC',sBodyTextures[index]);
         offset=sBodyTextureY[index];
     } else {
-        texture2=fn_804032E8('GROC',sDamageTextures[index]);
+        texture2=Archive10_GetResource('GROC',sDamageTextures[index]);
         offset=sDamageTextureY[index];
     }
     rec.b1d=1;
@@ -229,8 +229,8 @@ extern "C" void fn_80182650(void* thisObj, f32 x, f32 y, f32 z);
 extern "C" void fn_80182660(u8* dst, const f32* src);
 extern "C" void fn_80182674(f32* dst, const f32* src);
 extern "C" void fn_80182690(f32* dst, const f32* src);
-extern "C" u8* lbl_8053AAF8;
-extern "C" u8* lbl_8053AB10;
+extern "C" u8* gGameContext;
+extern "C" u8* gGraphicsMgr;
 extern "C" void* gSoundMgr;
 extern "C" s32 lbl_80539F9C;
 extern "C" s32 lbl_80539FA0;
@@ -253,15 +253,15 @@ extern "C" void fn_80154558(void*, void*);
 extern "C" void fn_801545F0(void*, void*);
 extern "C" f32 fn_80154378(f32);
 extern "C" void fn_801F3D94(void*, s32);
-extern "C" void fn_8030C210(void*, void*);
+extern "C" void Camera_AddFocusPoint(void*, void*);
 extern "C" void AreaManager_ShakeRoom(u8*, s32, s32, f32, f32);
 extern "C" s32 DirectionToAngle(s32);
 extern "C" f32 fn_801544FC(s16);
 extern "C" f32 fn_801544E4(s16);
 extern "C" u8 fn_801F2FAC(void*);
-extern "C" u8 fn_801F2618(void*, s32, s32);
+extern "C" u8 Actor_ResolveTerrainCollision(void*, s32, s32);
 extern "C" s32 fn_801F2718(void*, u32);
-extern "C" void fn_801F2B7C(void*, s32, s32, s32);
+extern "C" void Actor_HitOverlappingPlayers(void*, s32, s32, s32);
 extern "C" s32 fn_801A4F5C(s32, void*, void*);
 extern "C" void Sound_StartBgm(void*, s32, s32, s32);
 extern "C" void fn_801544D0(void*, s32);
@@ -403,13 +403,13 @@ extern "C" void fn_8017FB10(u8* self) {
     }
     if (*(s32*)(self + 0x230) != 0 && *(s32*)(self + 0x230) != 1 && *(s32*)(self + 0x230) != 23 && *(s32*)(self + 0x230) != 24 && *(s32*)(self + 0x230) != 25) {
         if (lbl_8053AB75 == 1) {
-            fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), self + 0xc);
+            Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), self + 0xc);
         } else if (*(u32*)(self + 0x90) == 0) {
             fn_8017EB1C(0.05f);
             if (*(s32*)(self + 0x268) >= 0) {
                 room = *(s32*)(self + 4);
                 if (room != GetPlayerRoom(*(s32*)(self + 0x268))) {
-                    fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), self + 0x288);
+                    Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), self + 0x288);
                     fn_8017EB44(self + 0x288);
                 } else {
                     fn_8017EC70(GetPlayerPosition(*(s32*)(self + 0x268)), 1.0f);
@@ -929,7 +929,7 @@ extern "C" void fn_8017FB10(u8* self) {
         }
         if (*(s32*)(self + 0x254) == 0) {
             if (lbl_80539F98 <= 0) {
-                fn_801F2B7C(self, *(s32*)(self + 0x114), -1, 6);
+                Actor_HitOverlappingPlayers(self, *(s32*)(self + 0x114), -1, 6);
             }
         } else if (lbl_80539F98 > 0) {
             *(s32*)(self + 0x274) = fn_801F2718(self, 'GROK');
@@ -953,7 +953,7 @@ extern "C" void fn_8017FB10(u8* self) {
         *(f32*)(self + 0x10) = *(f32*)(self + 0x28c) + offs[*(s32*)(self + 0x98)].y;
         if ((s32)lbl_8053AB70 == *(s32*)(self + 0x90)) {
             *(s32*)(self + 0x238) = 1000;
-            if (Game_CountActivePlayers(lbl_8053AAF8) > 1) {
+            if (Game_CountActivePlayers(gGameContext) > 1) {
                 *(s32*)(self + 0x238) = 240;
             }
             *(u32*)(self + 0xb0) = 0x9040304;
@@ -1171,7 +1171,7 @@ extern "C" void fn_8017FB10(u8* self) {
             }
         }
         *(f32*)(self + 0x40) += 0.25f;
-        if (fn_801F2618(self, 0, 0)) {
+        if (Actor_ResolveTerrainCollision(self, 0, 0)) {
             if (*(s32*)(self + 0x250) == 0) {
                 *(s32*)(self + 0x250) = 1;
                 *(f32*)(self + 0x40) = -(1.0f + fn_80154744());
@@ -1205,7 +1205,7 @@ extern "C" u8 Player_IsEnabled(s32 i);
 extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" f32* GetPlayerPosition(s32 i);
 extern "C" void ApproachClamped(void* p, f32 a, f32 b, f32 c);
-extern "C" void fn_80230498(s32 i, void* p, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void SetPlayerPoseAtPosition(s32 i, void* p, s32 a, s32 b, s32 c, s32 d, s32 e);
 
 // GROK, seen as the part that poses the four players while it swoops past them in its intro.
 struct GrokMarkers {
@@ -1306,7 +1306,7 @@ extern "C" void fn_80181BC8(GrokMarkers* self, u32 direction, s32 mode) {
                     break;
                 }
                 if (mode == GROK_POSE_WATCH || self->active[i] == 1) {
-                    fn_80230498(i, &self->pos[i], frame + sPlayerFrames[pose], 0xff, -0x80, -0x80, 1);
+                    SetPlayerPoseAtPosition(i, &self->pos[i], frame + sPlayerFrames[pose], 0xff, -0x80, -0x80, 1);
                 }
             }
         }
@@ -1339,8 +1339,8 @@ extern "C" void Sound_StopBgm(void* p, s32 n);
 extern "C" s32 Game_CountActivePlayers(u8* p);
 extern "C" void fn_80304C10(s32 i, void* p, u32 a, s32 b, s32 c);
 extern "C" void SpriteMgr_LoadSch(void* a, void* b, s32 c, s32 d, s32 e, s32 f);
-extern "C" u8* lbl_8053AAF8;
-extern "C" u8* lbl_8053AB10;
+extern "C" u8* gGameContext;
+extern "C" u8* gGraphicsMgr;
 extern "C" void* gSoundMgr;
 extern "C" u32 lbl_8053AB70;
 extern "C" s32 lbl_80539F98;
@@ -1436,7 +1436,7 @@ extern "C" void fn_801820B4(void* actor) {
         lbl_8053AB70 = 0;
         lbl_80539F98 = 8;
         lbl_80539F9C = 0xb4;
-        if (Game_CountActivePlayers(lbl_8053AAF8) > 1) {
+        if (Game_CountActivePlayers(gGameContext) > 1) {
             lbl_80539F9C = 0x6e;
         }
         lbl_8053AB74 = 0;
@@ -1446,9 +1446,9 @@ extern "C" void fn_801820B4(void* actor) {
             fn_80304C10(player, lbl_80466E74, 0x6017000, 1, 0);
         }
         {
-            void* archive = *(void**)(lbl_8053AAF8 + GAME_UI_ARCHIVE);
+            void* archive = *(void**)(gGameContext + GAME_UI_ARCHIVE);
             void* tileData = ((GrokResources*)archive)->getResource(0x53434820, lbl_80466E74);
-            SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), tileData, 0, 0, 0x7000, 0);
+            SpriteMgr_LoadSch(*(void**)(gGraphicsMgr + 0x20), tileData, 0, 0, 0x7000, 0);
         }
         *(u32*)(grok + 0xb0) = 0x9040004;
         *(s32*)(grok + 0x98) = 1;
@@ -1488,7 +1488,7 @@ extern "C" void fn_801820B4(void* actor) {
         u32 bits;
         f32 r;
         *(u8*)(grok + 0x1a8) = 0;
-        u8* mgr = lbl_8053AAF8;
+        u8* mgr = gGameContext;
         *(u32*)(mgr + GAME_RNG_SEED) = *(u32*)(mgr + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
         bits = (*(u32*)(mgr + GAME_RNG_SEED) >> 9) | 0x3f800000;
         r = *(f32*)&bits - 1.0f;
@@ -1503,7 +1503,7 @@ extern "C" void fn_801820B4(void* actor) {
         *(s32*)(grok + 0x230) = 0x17;
         break;
     case 8: {
-        u8* mgr = lbl_8053AAF8;
+        u8* mgr = gGameContext;
         u32 bits;
         f32 r;
         *(u32*)(mgr + GAME_RNG_SEED) = *(u32*)(mgr + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
@@ -1527,7 +1527,7 @@ extern "C" void fn_801820B4(void* actor) {
         *(s32*)(grok + 0x230) = 0x19;
         break;
     case 10: {
-        u8* mgr = lbl_8053AAF8;
+        u8* mgr = gGameContext;
         u32 bits;
         f32 r;
         *(u32*)(mgr + GAME_RNG_SEED) = *(u32*)(mgr + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;

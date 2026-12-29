@@ -41,9 +41,9 @@ extern "C" void fn_802C9554(void) {}
 
 extern "C" u8* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void* mgr, u32 id);
-extern "C" void fn_8030C210(void* p, void* pos);
+extern "C" void Camera_AddFocusPoint(void* p, void* pos);
 extern "C" u8 fn_8030C2A8(void* p, void* pos);
-extern u8* lbl_8053AB10;
+extern u8* gGraphicsMgr;
 
 extern "C" void fn_802C9558(CamFocusActor* this_) {
     s32 sw;
@@ -53,8 +53,8 @@ extern "C" void fn_802C9558(CamFocusActor* this_) {
         if (sw != 0 && !isRoomSwitchSet(GetAreaManager(), sw)) {
             break;
         }
-        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), this_->mPos);
-        if (fn_8030C2A8(*(void**)(lbl_8053AB10 + 0x24), this_->mPos) == 1) {
+        Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), this_->mPos);
+        if (fn_8030C2A8(*(void**)(gGraphicsMgr + 0x24), this_->mPos) == 1) {
             if ((this_->mSpawnParam >> 27) != 0) {
                 this_->s10(0xff, 1);
             }
@@ -63,7 +63,7 @@ extern "C" void fn_802C9558(CamFocusActor* this_) {
         }
         break;
     case 1:
-        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), this_->mPos);
+        Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), this_->mPos);
         if (this_->mHoldTimer == 0) {
             this_->mActiveFlag = 0;
         } else {
@@ -75,8 +75,8 @@ extern "C" void fn_802C9558(CamFocusActor* this_) {
         if (sw != 0 && !isRoomSwitchSet(GetAreaManager(), sw)) {
             break;
         }
-        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), this_->mPos);
-        if (fn_8030C2A8(*(void**)(lbl_8053AB10 + 0x24), this_->mPos) == 1) {
+        Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), this_->mPos);
+        if (fn_8030C2A8(*(void**)(gGraphicsMgr + 0x24), this_->mPos) == 1) {
             if ((this_->mSpawnParam >> 27) != 0) {
                 this_->s10(0xff, 1);
             }

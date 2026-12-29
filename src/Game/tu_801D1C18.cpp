@@ -262,7 +262,7 @@ extern "C" void AnmSeqCtrl_SetSeq(AnmSeqCtrl* this_, s32 seqIndex, s32 mode, boo
     }
 }
 
-extern "C" void fn_801D2608(AnmSeqCtrl* this_, SeqEntry** seqs, s32 num) {
+extern "C" void AnmSeqCtrl_SetSequenceTable(AnmSeqCtrl* this_, SeqEntry** seqs, s32 num) {
     this_->mSeqs = seqs;
     this_->mSeqNum = num;
     for (s32 i = 0; i < this_->mSeqNum; i++) {

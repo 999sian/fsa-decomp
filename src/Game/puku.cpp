@@ -21,7 +21,7 @@ struct PukuRandom {
     }
 };
 struct PukuGame { u8 pad[GAME_RNG_SEED]; PukuRandom rnd; };
-extern PukuGame* lbl_8053AAF8;
+extern PukuGame* gGameContext;
 
 // PUKU destructor
 extern "C" void* fn_8017B140(char* this_, s16 freeFlag) {
@@ -43,9 +43,9 @@ struct PukuResMgr {
     virtual void* get(u32 type, const char* name);
 };
 struct PukuGameRes { u8 pad[GAME_UI_ARCHIVE]; PukuResMgr* res; };
-extern "C" void fn_802F86CC(void* layer, void* pos, void* res, s32 id, f32 sx, f32 sy, DrawRec* rec);
+extern "C" void Map_DrawSpriteFrame(void* layer, void* pos, void* res, s32 id, f32 sx, f32 sy, DrawRec* rec);
 extern "C" void Actor_SyncSpriteToGba(void* a, s32 room, void* pos, s32 id, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
-extern u8* lbl_8053AB10;
+extern u8* gGraphicsMgr;
 extern const char lbl_804668A8[];
 
 // PUKU draw (vtable slot 6)
@@ -71,16 +71,16 @@ extern "C" void fn_8017B1A0(char* this_) {
     }
     s32 id = *(s32*)(this_ + 0x250) + 0x143;
     if (*(s32*)(this_ + 4) < 8) {
-        void* res = ((PukuGameRes*)lbl_8053AAF8)->res->get('SOB ', lbl_804668A8);
-        fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, res, id, 1.0f, 1.0f, &rec);
+        void* res = ((PukuGameRes*)gGameContext)->res->get('SOB ', lbl_804668A8);
+        Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), this_ + 0xc, res, id, 1.0f, 1.0f, &rec);
     }
     Actor_SyncSpriteToGba(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc,
                 *(s32*)(this_ + 0x250) + 0x143, scaled != 0, 2, -1, 0, 0, 0);
 }
 
 extern "C" void ApproachClamped(f32* p, f32 target, f32 a, f32 b);
-extern "C" u8 fn_801F2618(void* this_, JGeometry::TVec3<f32>* out, s32 b);
-extern "C" u8 fn_801F2B7C(void* this_, u32 a, s32 b, s32 c);
+extern "C" u8 Actor_ResolveTerrainCollision(void* this_, JGeometry::TVec3<f32>* out, s32 b);
+extern "C" u8 Actor_HitOverlappingPlayers(void* this_, u32 a, s32 b, s32 c);
 extern "C" u8 fn_801F6758(JGeometry::TVec3<f32>* pos, f32 r, u32 room);
 extern "C" void Actor_FindNearestPlayer(void* this_, void* room, s16* a, s32* dir, f32* dist, s32* player, s32 b, s32 c);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
@@ -130,11 +130,11 @@ extern "C" void fn_8017B3B4(Puku* p) {
     JGeometry::TVec3<f32> push;
     push.x = push.y = push.z = 0.0f;
     f32 classify;
-    u8 blocked = fn_801F2618(p, &push, 0);
+    u8 blocked = Actor_ResolveTerrainCollision(p, &push, 0);
     if (p->big == 1 && push.y) {
         blocked = 0;
     }
-    if (fn_801F2B7C(p, p->x114, -1, 1) && p->big == 1 && p->state == 3) {
+    if (Actor_HitOverlappingPlayers(p, p->x114, -1, 1) && p->big == 1 && p->state == 3) {
         far = 1;
     }
     switch (p->state) {
@@ -171,7 +171,7 @@ extern "C" void fn_8017B3B4(Puku* p) {
         f32 r = 16.0f;
         p->target.y = 0.3f * JMASinShort(p->phase);
         union { f32 f; u32 s; } out;
-        PukuRandom* rng = &lbl_8053AAF8->rnd;
+        PukuRandom* rng = &gGameContext->rnd;
         rng->seed = rng->seed * 0x19660d + 0x3c6ef35f;
         out.s = (rng->seed >> 9) | 0x3f800000;
         f32 value = out.f;
@@ -395,9 +395,9 @@ extern "C" void fn_8017BBFC(char* this_) {
     *(f32*)(this_ + 0x270) = *(f32*)(this_ + 0xc);
     *(f32*)(this_ + 0x274) = *(f32*)(this_ + 0x10);
     *(f32*)(this_ + 0x278) = *(f32*)(this_ + 0x14);
-    *(s32*)(this_ + 0x98) = (s32)(1.99f * lbl_8053AAF8->rnd.get_ufloat_1());
+    *(s32*)(this_ + 0x98) = (s32)(1.99f * gGameContext->rnd.get_ufloat_1());
     if (*(s32*)(this_ + 0x258) == 1) {
-        PukuGame* g = lbl_8053AAF8;
+        PukuGame* g = gGameContext;
         *(s32*)(this_ + 0x254) = (s32)(1.99f * g->rnd.get_ufloat_1());
         *(s32*)(this_ + 0x114) = 4;
         *(f32*)(this_ + 0x60) = -16.0f;

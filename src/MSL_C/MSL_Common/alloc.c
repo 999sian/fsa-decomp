@@ -335,21 +335,18 @@ void soft_allocate_from_var_pools(void)
 	// UNUSED FUNCTION
 }
 
-/**
- * @note Address: 0x800C2770
- * @note Size: 0x294
- */
-static void deallocate_from_var_pools(__mem_pool_obj* pool_obj, void* ptr)
+// Return the allocation to the free list and release its block if entirely free.
+static void deallocate_from_var_pools(__mem_pool_obj* pool, void* ptr)
 {
-	SubBlock* sb = SubBlock_from_pointer(ptr);
+	SubBlock* allocation = SubBlock_from_pointer(ptr);
 	SubBlock* _sb;
 
-	Block* bp = SubBlock_block(sb);
-	Block_link(bp, sb);
+	Block* block = SubBlock_block(allocation);
+	Block_link(block, allocation);
 
-	if (Block_empty(bp)) {
-		__unlink(pool_obj, bp);
-		__sys_free(bp);
+	if (Block_empty(block)) {
+		__unlink(pool, block);
+		__sys_free(block);
 	}
 }
 

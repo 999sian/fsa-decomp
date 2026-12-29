@@ -34,7 +34,7 @@ static inline f32 sqrt_guard(f32 x) {
 }
 
 extern "C" f32 sqrtf(f32 x);
-extern "C" int fn_8022EA0C(int);
+extern "C" int ResolveLinkedPlayerIndex(int);
 extern "C" int GetPlayerRoom(int);
 extern "C" u8 fn_80234950(int id);
 extern "C" u8 fn_80234ECC(int id);
@@ -184,7 +184,7 @@ extern "C" int* fn_8030B1E8(u8* p, u8 arg1, u8 arg2, int arg3) {
 
 #pragma opt_propagation off
 extern "C" int fn_8030B570(u8* p, int* outX, int* outY) {
-    int id = fn_8022EA0C(*(int*)(p + 0x288));
+    int id = ResolveLinkedPlayerIndex(*(int*)(p + 0x288));
     int x;
     int y;
 

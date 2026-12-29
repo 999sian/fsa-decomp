@@ -1,9 +1,9 @@
 #include "Game/RegionalOffsets.h"
 #include "types.h"
 
-extern s32 lbl_8053AAF8;
-extern s32 lbl_8053AB10;
-extern "C" void fn_802D9FF4(s32, s32, s32);
+extern s32 gGameContext;
+extern s32 gGraphicsMgr;
+extern "C" void AreaManager_SetDestination(s32, s32, s32);
 extern "C" void fn_80136798(s32, s32, s32);
 extern "C" void GetDemoState(void);
 extern "C" void fn_801183BC(void);
@@ -11,7 +11,7 @@ extern "C" s32 GetAreaManager(void);
 extern "C" s32 getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119468(s32, s32, s32);
 extern "C" u8 fn_803865B8(s32);
-extern "C" void fn_80388EEC(s32);
+extern "C" void Talk_TryFinish(s32);
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JUtility/JUTVideo.h"
 
@@ -71,12 +71,12 @@ extern "C" void GetDemoState();
 extern "C" void DemoState_PauseClock();
 extern "C" void fn_801183BC();
 extern "C" u8 fn_803865B8(s32);
-extern "C" void fn_80388EEC(s32);
+extern "C" void Talk_TryFinish(s32);
 extern s32 lbl_804650C8[];
 extern const u8 lbl_8053CB60[4];
 extern "C" void Actor_PlaySound(void* self, u32 id, s32 flag);
 extern "C" f32 lbl_8053CB90;
-extern "C" void fn_80239914(void*, u32, u32);
+extern "C" void Players_RegisterArea(void*, u32, u32);
 // Steps the view position (+0x238..) and half-height (+0x248) toward the target for the current
 // phase (+0x230), hands the resulting view rectangle to the global camera object, and returns
 // whether the camera has reached the view position (distance < 0.05).
@@ -159,12 +159,12 @@ extern "C" u8 fn_8012A5EC(void* this_)
     centerX = *(f32*)(p + 0x238) + *(f32*)(p + DMTW_SHAKE_X);
     centerY = *(f32*)(p + 0x23c) + *(f32*)(p + DMTW_SHAKE_Y);
     halfHeight = *(f32*)(p + 0x248);
-    camera = *(u8**)((u8*)lbl_8053AB10 + 0x24);
+    camera = *(u8**)((u8*)gGraphicsMgr + 0x24);
     camera[0x179] = 1;
     top = centerY - halfHeight;
     bottom = halfHeight + centerY;
     if (!(*(f32*)(p + DMTW_SHAKE_X) == 0.0f && *(f32*)(p + DMTW_SHAKE_Y) == 0.0f && *(s32*)(p + 0x230) != 0 && *(s32*)(p + 0x230) != 1)) {
-        camera = *(u8**)((u8*)lbl_8053AB10 + 0x24);
+        camera = *(u8**)((u8*)gGraphicsMgr + 0x24);
         if (camera[0x840] == 0) {
             camera[0x840] = 1;
             *(f32*)(camera + 0x844) = centerX;
@@ -176,7 +176,7 @@ extern "C" u8 fn_8012A5EC(void* this_)
             *(f32*)(camera + 0x1d8) = 0.0f;
         }
     } else {
-        camera = *(u8**)((u8*)lbl_8053AB10 + 0x24);
+        camera = *(u8**)((u8*)gGraphicsMgr + 0x24);
         if (camera[0x7f5] == 0) {
             camera[0x7f4] = 1;
             *(s32*)(camera + 0x7f8) = 5;
@@ -188,7 +188,7 @@ extern "C" u8 fn_8012A5EC(void* this_)
         }
     }
 
-    camera = *(u8**)((u8*)lbl_8053AB10 + 0x24);
+    camera = *(u8**)((u8*)gGraphicsMgr + 0x24);
     cameraPos.x = -*(f32*)(camera + 0x10);
     cameraPos.y = -*(f32*)(camera + 0x20);
     cameraPos.z = 0.0f;
@@ -219,7 +219,7 @@ extern "C" void fn_8012A8C0__4DMTWFv(char* this_) {
         box.min.y += *(f32*)(p + 0x260);
         box.max.x += *(f32*)(p + 0x25c);
         box.max.y += *(f32*)(p + 0x260);
-        fn_80239914(&box, *(u32*)(this_ + 4), *(u32*)(this_ + 0x198));
+        Players_RegisterArea(&box, *(u32*)(this_ + 4), *(u32*)(this_ + 0x198));
         box = orig;
         i++;
         p += 0xc;
@@ -231,18 +231,18 @@ extern "C" void fn_8012A9A0__4DMTWFv(char* this_) {
     if (*(u8*)(this_ + DMTW_SKIPPED) == 0) {
         fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
         if (fn_803865B8(0)) {
-            fn_80388EEC(0);
+            Talk_TryFinish(0);
             *(s32*)(this_ + 0x250) = 0x28;
             this_[DMTW_SKIPPED] = 1;
         }
     } else if (*(s32*)(this_ + 0x250) == 0) {
         GetDemoState();
         fn_801183BC();
-        char* mgr = *(char**)(lbl_8053AB10 + 0x24);
+        char* mgr = *(char**)(gGraphicsMgr + 0x24);
         mgr[0x17a] = 1;
         mgr[0x179] = 0;
-        fn_802D9FF4(GetAreaManager(), 0, 0);
-        fn_80136798(lbl_8053AAF8, 0xd, 0);
+        AreaManager_SetDestination(GetAreaManager(), 0, 0);
+        fn_80136798(gGameContext, 0xd, 0);
         fn_80119468(getInstance__10ScreenFadeFv(), 0, 1);
         *(s32*)(this_ + 0x230) += 1;
     }
@@ -250,7 +250,7 @@ extern "C" void fn_8012A9A0__4DMTWFv(char* this_) {
 
 extern "C" s32 RandomInt(s32);
 extern "C" void fn_80134DE4(s32, s32, s32);
-extern "C" void fn_802D8050(s32, s32, s32, s32);
+extern "C" void setRoomSwitch(s32, s32, s32, s32);
 extern "C" u8* sManager__8JUTVideo;
 extern "C" void fn_8012AA84__4DMTWFv(u8* actor)
 {
@@ -324,7 +324,7 @@ extern "C" void fn_8012AA84__4DMTWFv(u8* actor)
             f64 shakeAmplitude = 1.0 - (f64)(*(s32*)(actor + 0x250) - 0x190) / 330.0;
             *(f32*)(actor + DMTW_SHAKE_X) = (f32)RandomInt((s32)shakeAmplitude);
             *(f32*)(actor + DMTW_SHAKE_Y) = (f32)RandomInt((s32)shakeAmplitude);
-            fn_80134DE4(lbl_8053AAF8, 3, 0);
+            fn_80134DE4(gGameContext, 3, 0);
         }
         fn_8012A5EC(actor);
         return;
@@ -354,7 +354,7 @@ extern "C" void fn_8012AA84__4DMTWFv(u8* actor)
     if (*(s32*)(actor + 0x250) == 0x190) {
         *(f32*)(actor + DMTW_SHAKE_Y) = 0.0f;
         *(f32*)(actor + DMTW_SHAKE_X) = 0.0f;
-        fn_802D8050(GetAreaManager(), 1, 1, 0xff);
+        setRoomSwitch(GetAreaManager(), 1, 1, 0xff);
         *(s32*)(actor + 0x2c0) = 0x13;
         *(s32*)(actor + 0x2bc) = 4;
     } else if (*(s32*)(actor + 0x250) == 0x1e) {
@@ -380,9 +380,9 @@ extern "C" void fn_8012AA84__4DMTWFv(u8* actor)
     cameraX = *(f32*)(actor + 0x238);
     cameraMaxY = cameraCenterY + cameraHalfHeight;
     cameraMinY = cameraCenterY - cameraHalfHeight;
-    camera = *(u8**)((u8*)lbl_8053AB10 + 0x24);
+    camera = *(u8**)((u8*)gGraphicsMgr + 0x24);
     camera[0x179] = 1;
-    camera = *(u8**)((u8*)lbl_8053AB10 + 0x24);
+    camera = *(u8**)((u8*)gGraphicsMgr + 0x24);
     if (camera[0x840] == 0) {
         camera[0x840] = 1;
         *(f32*)(camera + 0x844) = cameraX;
@@ -399,7 +399,7 @@ extern "C" void fn_8012B02C__4DMTWFv(char* this_) {
     fn_8012A5EC(this_);
     fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
     if (fn_803865B8(0)) {
-        fn_80388EEC(0);
+        Talk_TryFinish(0);
         GetDemoState();
         fn_801183BC();
         *(s32*)(this_ + 0x250) = 0x604;
@@ -468,8 +468,22 @@ static inline u8 dmtwDialog(u32 owner, s32 message, JGeometry::TVec3<f32> pos) {
     return fn_8038BD08(0, message, owner, (JGeometry::TVec3<f32>*)&pos, 0x22);
 }
 #pragma opt_common_subs on
-extern "C" void fn_8012B218__4DMTWFv(char* p) {
+#pragma opt_lifetimes off
+extern "C" void fn_8012B218__4DMTWFv(char* this_) {
+    struct R {
+        static inline void spawn3(char* p, char* records, u16 id0, u16 id1, u16 id2) {
+            *(void**)(records+0x388)=dmtwSpawn(*(u32*)(p+4),JGeometry::TVec3<f32>(*(f32*)(p+DMTW_CENTER_X),192.0f+*(f32*)(p+DMTW_SCREEN_Y),0.0f),id0,1,2,0,0,1,1.0f);
+            *(void**)(records+0x398)=dmtwSpawn(*(u32*)(p+4),JGeometry::TVec3<f32>(*(f32*)(p+DMTW_CENTER_X),192.0f+*(f32*)(p+DMTW_SCREEN_Y),0.0f),id1,1,2,0,0,1,1.0f);
+            *(void**)(records+0x3a8)=dmtwSpawn(*(u32*)(p+4),JGeometry::TVec3<f32>(*(f32*)(p+DMTW_CENTER_X),192.0f+*(f32*)(p+DMTW_SCREEN_Y),0.0f),id2,1,2,0,0,1,1.0f);
+        }
+    };
     s32 i;
+    s32 player;
+    u16 c3_id0;
+    char* c3_positions;
+    char* c3_records;
+    u16 c3_id1;
+    char* p = this_;
     static JGeometry::TVec3<f32> lbl_804BD7C0[4] = {
         JGeometry::TVec3<f32>(-113.0f,382.0f,50.0f),
         JGeometry::TVec3<f32>(109.0f,300.0f,50.0f),
@@ -493,8 +507,8 @@ extern "C" void fn_8012B218__4DMTWFv(char* p) {
             DmtwParts* q=(DmtwParts*)p;
             JGeometry::TVec3<f32>* table=lbl_804BD7C0;
             for (i=0;i<4;i++, q=(DmtwParts*)((char*)q+12),table++) {
-                f32 y=*(f32*)(p+DMTW_SCREEN_Y)+table[0].y;
-                f32 x=*(f32*)(p+DMTW_CENTER_X)+table[0].x;
+                f32 y=*(f32*)(p+0x3F4)+table[0].y;
+                f32 x=*(f32*)(p+0x3F8)+table[0].x;
                 q->vel[0]=JGeometry::TVec3<f32>(
                     (x-q->pos[0].x)/40.0f,
                     (y-q->pos[0].y)/40.0f,0.0f);
@@ -511,17 +525,17 @@ extern "C" void fn_8012B218__4DMTWFv(char* p) {
             for (i=0;i<4;i++) {
                 ((DmtwParts*)p)->vel[i].zero();
                 ((DmtwParts*)p)->vel[i].z=-0.2f;
-                ((DmtwParts*)p)->pos[i]=lbl_804BD7C0[i]+JGeometry::TVec3<f32>(*(f32*)(p+DMTW_CENTER_X),*(f32*)(p+DMTW_SCREEN_Y),0.0f);
+                ((DmtwParts*)p)->pos[i]=lbl_804BD7C0[i]+JGeometry::TVec3<f32>(*(f32*)(p+0x3F8),*(f32*)(p+0x3F4),0.0f);
             }
             ++*(s32*)(p+0x234); *(s32*)(p+0x250)=60;
         }
         break;
     case 3:
         if (*(s32*)(p+0x250)==0) {
-        *(JGeometry::TVec3<f32>*)(p+0x2c8) += *(JGeometry::TVec3<f32>*)(p+0x2f8);
-        *(JGeometry::TVec3<f32>*)(p+0x2d4) += *(JGeometry::TVec3<f32>*)(p+0x304);
-        *(JGeometry::TVec3<f32>*)(p+0x2e0) += *(JGeometry::TVec3<f32>*)(p+0x310);
-        *(JGeometry::TVec3<f32>*)(p+0x2ec) += *(JGeometry::TVec3<f32>*)(p+0x31c);
+            *(JGeometry::TVec3<f32>*)(p+0x2c8) += *(JGeometry::TVec3<f32>*)(p+0x2f8);
+            *(JGeometry::TVec3<f32>*)(p+0x2d4) += *(JGeometry::TVec3<f32>*)(p+0x304);
+            *(JGeometry::TVec3<f32>*)(p+0x2e0) += *(JGeometry::TVec3<f32>*)(p+0x310);
+            *(JGeometry::TVec3<f32>*)(p+0x2ec) += *(JGeometry::TVec3<f32>*)(p+0x31c);
             if (*(f32*)(p+0x2D0)<=32.0f) {
                 ++*(s32*)(p+0x234); *(s32*)(p+0x250)=390;
                 i=0;
@@ -531,13 +545,15 @@ extern "C" void fn_8012B218__4DMTWFv(char* p) {
                     {u8* e=*(u8**)(q+0x338); if (e) {*(u32*)(e+0xF4)|=0x100;*(u8**)(q+0x338)=0;}}
                     {u8* e=*(u8**)(q+0x348); if (e) {*(u32*)(e+0xF4)|=0x100;*(u8**)(q+0x348)=0;}}
                 }
-                {u16 id1; char* records; char* positions; u16 id0; s32 player; u16 id2;
-                positions=p;records=p;player=0;id0=0x3B4;id1=0x3B5;id2=0x3B6;
-                for (;player<4;player++,id0+=3,positions+=12,records+=4,id1+=3,id2+=3) {
-                    *(void**)(records+0x358)=SpawnParticleEffect(*(u32*)(p+4),positions+0x2C8,1.0f,id0,0,0,0,0,1);
-                    *(void**)(records+0x368)=SpawnParticleEffect(*(u32*)(p+4),positions+0x2C8,1.0f,id1,0,0,0,0,1);
-                    *(void**)(records+0x378)=SpawnParticleEffect(*(u32*)(p+4),positions+0x2C8,1.0f,id2,0,0,0,0,1);
-                                }}
+                {
+                    u16 id2;
+                    c3_positions=p; c3_records=p; player=0; c3_id0=0x3B4; c3_id1=0x3B5; id2=0x3B6;
+                    for (;player<4;player++,c3_id0+=3,c3_positions+=12,c3_records+=4,c3_id1+=3,id2+=3) {
+                        *(void**)(c3_records+0x358)=SpawnParticleEffect(*(u32*)(p+4),c3_positions+0x2C8,1.0f,c3_id0,0,0,0,0,1);
+                        *(void**)(c3_records+0x368)=SpawnParticleEffect(*(u32*)(p+4),c3_positions+0x2C8,1.0f,c3_id1,0,0,0,0,1);
+                        *(void**)(c3_records+0x378)=SpawnParticleEffect(*(u32*)(p+4),c3_positions+0x2C8,1.0f,id2,0,0,0,0,1);
+                    }
+                }
             }
         }
         break;
@@ -545,17 +561,23 @@ extern "C" void fn_8012B218__4DMTWFv(char* p) {
         if (*(s32*)(p+0x250)==360) {
             fn_80119998(getInstance__10ScreenFadeFv(),150,0,2,0,1,150,0);
         } else if (*(s32*)(p+0x250)==210) {
-            i=0;
+            {
+                s32 j=0;
                 char* q=p;
-                for (;i<4;q+=4,++i) {
-                {u8* e=*(u8**)(q+0x358); if (e) {*(u32*)(e+0xF4)|=0x100;*(u8**)(q+0x358)=0;}}
-                {u8* e=*(u8**)(q+0x368); if (e) {*(u32*)(e+0xF4)|=0x100;*(u8**)(q+0x368)=0;}}
-                {u8* e=*(u8**)(q+0x378); if (e) {*(u32*)(e+0xF4)|=0x100;*(u8**)(q+0x378)=0;}}
+                for (;j<4;q+=4,++j) {
+                    {u8* e=*(u8**)(q+0x358); if (e) {*(u32*)(e+0xF4)|=0x100;*(u8**)(q+0x358)=0;}}
+                    {u8* e=*(u8**)(q+0x368); if (e) {*(u32*)(e+0xF4)|=0x100;*(u8**)(q+0x368)=0;}}
+                    {u8* e=*(u8**)(q+0x378); if (e) {*(u32*)(e+0xF4)|=0x100;*(u8**)(q+0x378)=0;}}
                 }
-            dmtwSpawnRings(p);
-        }
-
-        else if (*(s32*)(p+0x250)==30) {
+            }
+            {
+                u16 id0; char* records; u16 id1; u16 id2;
+                records=p; player=0; id0=0x461; id1=0x462; id2=0x463;
+                for (;player<4;player++,id0+=3,records+=4,id1+=3,id2+=3) {
+                    R::spawn3(p, records, id0, id1, id2);
+                }
+            }
+        } else if (*(s32*)(p+0x250)==30) {
             *(s32*)(p+0x2C0)=10;
         } else if (*(s32*)(p+0x250)==0) {
             *(s32*)(p+0x2C0)=10;
@@ -576,7 +598,7 @@ extern "C" void fn_8012B218__4DMTWFv(char* p) {
     }
     char* records=p;
     char* positions=p;
-    for (s32 player=0;player<4;player++,records+=4,positions+=12) {
+    for (player=0;player<4;player++,records+=4,positions+=12) {
         if (*(void**)(records+0x328))
             UpdateEmitterPosition(*(void**)(records+0x328),positions+0x2C8,0,0,1);
         if (*(void**)(records+0x338))
@@ -585,6 +607,7 @@ extern "C" void fn_8012B218__4DMTWFv(char* p) {
             UpdateEmitterPosition(*(void**)(records+0x348),positions+0x2C8,0,0,1);
     }
 }
+#pragma opt_lifetimes reset
 #pragma opt_common_subs reset
 extern "C" void* SpawnParticleEffect(u32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern const u8 lbl_8053CB64[4];
@@ -617,7 +640,7 @@ extern "C" void fn_8012BE2C__4DMTWFv(char* this_) {
     fn_8012A5EC(this_);
     fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
     if (fn_803865B8(0)) {
-        fn_80388EEC(0);
+        Talk_TryFinish(0);
         GetDemoState();
         fn_801183BC();
         *(s32*)(this_ + 0x230) += 2;
@@ -715,7 +738,7 @@ extern "C" s32 fn_80230188(s32 idx);
 extern "C" u8 fn_802300EC(s32 idx);
 extern "C" void fn_8023EE28(s32 idx);
 extern "C" void fn_8023077C(void);
-extern "C" void fn_80230498(s32 idx, void* vec, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void SetPlayerPoseAtPosition(s32 idx, void* vec, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_8012C334__4DMTWFv(char* this_) {
     s32 i;
     for (i = 0; i < 4; i++) {
@@ -741,7 +764,7 @@ extern "C" void fn_8012C334__4DMTWFv(char* this_) {
     *(s32*)(this_ + DMTW_FRAME) = 0;
     *(s32*)(this_ + DMTW_FRAME_TIMER) = 6;
     for (i = 0; i < 4; i++) {
-        fn_80230498(i, this_ + DMTW_PLAYER_POS + i * 0xc, *(s32*)(this_ + DMTW_BASE_FRAME) + *(s32*)(this_ + DMTW_FRAME), 0xff, -0x80, -0x80, 1);
+        SetPlayerPoseAtPosition(i, this_ + DMTW_PLAYER_POS + i * 0xc, *(s32*)(this_ + DMTW_BASE_FRAME) + *(s32*)(this_ + DMTW_FRAME), 0xff, -0x80, -0x80, 1);
     }
     *(s32*)(this_ + 0x230) += 1;
     fn_8012A5EC(this_);
@@ -772,7 +795,7 @@ extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, s32 a, s
 extern "C" const char lbl_804650E0[];
 extern "C" f32 lbl_8053CB90;
 extern "C" s32 fn_80230188(s32);
-extern "C" void fn_80230498(s32, void*, s32, s32, s32, s32, s32);
+extern "C" void SetPlayerPoseAtPosition(s32, void*, s32, s32, s32, s32, s32);
 extern "C" void fn_8012C638(char* this_) {
     Vec saved;
     s32 i;
@@ -786,7 +809,7 @@ extern "C" void fn_8012C638(char* this_) {
     if (*(s32*)(this_ + 0x230) > 0) {
         for (j = 0; j < 4; j++) {
             if ((u8)fn_80230188(j)) {
-                fn_80230498(j, this_ + DMTW_PLAYER_POS + j * 0xc, *(s32*)(this_ + DMTW_BASE_FRAME) + *(s32*)(this_ + DMTW_FRAME), 0xff, -0x80, -0x80, 1);
+                SetPlayerPoseAtPosition(j, this_ + DMTW_PLAYER_POS + j * 0xc, *(s32*)(this_ + DMTW_BASE_FRAME) + *(s32*)(this_ + DMTW_FRAME), 0xff, -0x80, -0x80, 1);
             }
         }
     }
@@ -794,7 +817,7 @@ extern "C" void fn_8012C638(char* this_) {
 }
 
 extern s32 gSoundMgr;
-extern s32 lbl_8053AD30;
+extern s32 gPadState;
 extern "C" f32 lbl_8053CBF8;
 extern "C" char lbl_80529DEC[];
 extern "C" char gSaveSlots[];
@@ -817,12 +840,12 @@ extern "C" void fn_8012C73C(char* this_) {
     if (*(s32*)(this_ + 0x250) != 0) {
         *(s32*)(this_ + 0x250) -= 1;
     }
-    u8* p = *(u8**)(lbl_8053AB10 + 0x30);
+    u8* p = *(u8**)(gGraphicsMgr + 0x30);
     if (p[0x284] == 0) {
         p[0x284] = 1;
         *(f32*)(p + 0x28c) = 0.05f;
     }
-    (*(u8**)(lbl_8053AB10 + 0x24))[0x17c] = 1;
+    (*(u8**)(gGraphicsMgr + 0x24))[0x17c] = 1;
     BOOL unlocked;
     s32 a = *(s32*)(lbl_80529DEC + SHARED_STAGE);
     s32 b = *(s32*)(lbl_80529DEC + SHARED_STAGE_PART);
@@ -834,8 +857,8 @@ extern "C" void fn_8012C73C(char* this_) {
         unlocked = ((1 << (b + a * 4)) & *(u32*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x28)) != 0;
     }
     if (unlocked && *(s32*)(this_ + 0x230) >= 3 && *(s32*)(this_ + 0x230) <= 9) {
-        *(u8*)(lbl_8053AAF8 + 0x85) = 2;
-        if ((u32)Pad_IsTriggered(lbl_8053AD30, 0x1000, -1) != 0) {
+        *(u8*)(gGameContext + 0x85) = 2;
+        if ((u32)Pad_IsTriggered(gPadState, 0x1000, -1) != 0) {
             this_[DMTW_SKIPPED] = 1;
             fn_80387494(0);
             getInstance__10ScreenFadeFv();
@@ -880,8 +903,8 @@ static inline void clearDmtwEffects(char* p) {
 }
 
 static inline void initDmtwCamera(f32 x, f32 lo, f32 hi) {
-    *(u8*)(*(char**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
-    char* p = *(char**)(lbl_8053AB10 + 0x24);
+    *(u8*)(*(char**)(gGraphicsMgr + 0x24) + 0x179) = 1;
+    char* p = *(char**)(gGraphicsMgr + 0x24);
     if (*(u8*)(p + 0x840) == 0) {
         *(u8*)(p + 0x840) = 1;
         *(f32*)(p + 0x844) = x;
@@ -945,9 +968,9 @@ extern "C" void DMTW_InitScene(char* this_) {
     radius = *(f32*)(this_ + 0x248);
     top = centerY - radius;
     bottom = centerY + radius;
-    camera = *(u8**)((u8*)lbl_8053AB10 + 0x24);
+    camera = *(u8**)((u8*)gGraphicsMgr + 0x24);
     camera[0x179] = 1;
-    camera = *(u8**)((u8*)lbl_8053AB10 + 0x24);
+    camera = *(u8**)((u8*)gGraphicsMgr + 0x24);
     if (camera[0x840] == 0) {
         camera[0x840] = 1;
         *(f32*)(camera + 0x844) = centerX;

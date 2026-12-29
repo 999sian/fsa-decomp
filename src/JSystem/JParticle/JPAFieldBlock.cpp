@@ -145,14 +145,15 @@ void JPAFieldVortex::calc(JPAEmitterWorkData *workData, JPAFieldBlock *block, JP
 
 void JPAFieldConvection::prepare(JPAEmitterWorkData *workData, JPAFieldBlock *block)
 {
-    JGeometry::TVec3f vec1; // 0x14
-    JGeometry::TVec3f vec2; // 0x8
+    // Rotate and normalize the two radial basis vectors and the convection axis.
+    JGeometry::TVec3f radialBasis;
+    JGeometry::TVec3f crossBasis;
 
-    vec2.cross(block->getPos(), block->getDir());
-    vec1.cross(block->getDir(), vec2);
-    PSMTXMultVecSR(workData->mGlobalRot, (Vec*)&vec1, (Vec*)&_10);
+    crossBasis.cross(block->getPos(), block->getDir());
+    radialBasis.cross(block->getDir(), crossBasis);
+    PSMTXMultVecSR(workData->mGlobalRot, (Vec*)&radialBasis, (Vec*)&_10);
     PSMTXMultVecSR(workData->mGlobalRot, (Vec*)&block->getDir(), (Vec*)&_1C);
-    PSMTXMultVecSR(workData->mGlobalRot, (Vec*)&vec2, (Vec*)&_28);
+    PSMTXMultVecSR(workData->mGlobalRot, (Vec*)&crossBasis, (Vec*)&_28);
     _10.normalize();
     _1C.normalize();
     _28.normalize();
@@ -176,6 +177,9 @@ void JPAFieldConvection::calc(JPAEmitterWorkData *workData, JPAFieldBlock *block
     calcAffect(block, particle);
 }
 
+// Random field: on particle birth (age 0) and every block->getCycle() frames thereafter,
+// picks a random vector with components in [-0.5, 0.5), scales it by the field magnitude
+// into _04, and applies the resulting velocity/acceleration to the particle.
 void JPAFieldRandom::calc(JPAEmitterWorkData *workData, JPAFieldBlock *block, JPABaseParticle *particle)
 {
     if (!particle->mAge || (block->getCycle() && particle->mAge % block->getCycle() == 0)) {
@@ -208,22 +212,25 @@ void JPAFieldSpin::prepare(JPAEmitterWorkData *workData, JPAFieldBlock *block)
     _28.set(mtx[0][2], mtx[1][2], mtx[2][2]);
 }
 
+// Spin field: reconstructs the per-frame spin rotation matrix from the three
+// precomputed basis columns (_10, _1C, _28), rotates the particle's local
+// position, and applies the resulting displacement delta via calcAffect.
 void JPAFieldSpin::calc(JPAEmitterWorkData *workData, JPAFieldBlock *block, JPABaseParticle *particle)
 {
-    Mtx mtx;
-    mtx[0][0] = _10.x;
-    mtx[1][0] = _10.y;
-    mtx[2][0] = _10.z;
-    mtx[0][1] = _1C.x;
-    mtx[1][1] = _1C.y;
-    mtx[2][1] = _1C.z;
-    mtx[0][2] = _28.x;
-    mtx[1][2] = _28.y;
-    mtx[2][2] = _28.z;
-    mtx[0][3] = mtx[1][3] = mtx[2][3] = 0.0f;
-    Vec outVec;
-    PSMTXMultVecSR(mtx, (Vec*)&particle->mLocalPosition, &outVec);
-    _04.set(outVec.x - particle->mLocalPosition.x, outVec.y - particle->mLocalPosition.y, outVec.z - particle->mLocalPosition.z);
+    Mtx rotMtx;
+    rotMtx[0][0] = _10.x;
+    rotMtx[1][0] = _10.y;
+    rotMtx[2][0] = _10.z;
+    rotMtx[0][1] = _1C.x;
+    rotMtx[1][1] = _1C.y;
+    rotMtx[2][1] = _1C.z;
+    rotMtx[0][2] = _28.x;
+    rotMtx[1][2] = _28.y;
+    rotMtx[2][2] = _28.z;
+    rotMtx[0][3] = rotMtx[1][3] = rotMtx[2][3] = 0.0f;
+    Vec rotatedPos;
+    PSMTXMultVecSR(rotMtx, (Vec*)&particle->mLocalPosition, &rotatedPos);
+    _04.set(rotatedPos.x - particle->mLocalPosition.x, rotatedPos.y - particle->mLocalPosition.y, rotatedPos.z - particle->mLocalPosition.z);
     calcAffect(block, particle);
 }
 

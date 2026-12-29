@@ -58,7 +58,12 @@ struct Fall {
     /* 0x024 */ f32 mHomeX;
     /* 0x028 */ f32 mHomeY;
     /* 0x02C */ f32 mHomeZ;
-    /* 0x030 */ u8 unk_0x030[0x68];
+    /* 0x030 */ u8 unk_0x030[0x30];
+    /* 0x060 */ f32 mBox0[4];            // left, top, right, bottom; 1, 1, -1, -1 touches nothing
+    /* 0x070 */ f32 mBox1[4];
+    /* 0x080 */ f32 mBox2[4];
+    /* 0x090 */ u32 mSpawnParam;         // bits 0-4 kind, 5-7 route, 8-13 and 16-21 release tile, 24-26 release room
+    /* 0x094 */ u8 unk_0x094[0x4];
     /* 0x098 */ s32 mFacing;
     /* 0x09C */ u8 unk_0x09C[0x14];
     /* 0x0B0 */ u32 mCollisionFlags;

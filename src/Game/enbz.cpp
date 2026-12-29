@@ -84,7 +84,7 @@ struct ENBZ {
     s32 m_294;
 };
 
-extern EnbzGame* lbl_8053AAF8;
+extern EnbzGame* gGameContext;
 extern u32 gEnbzSpawnTable[];
 
 extern "C" void* GetActorPool(void);
@@ -108,7 +108,7 @@ extern "C" void Enbz_Update(ENBZ* this_) {
                     u32 arg = this_->spawnArg;
                     if (this_->spawnId == 0) {
                         // indexes words, not pairs: only the first three pairs' words are picked
-                        u32* entry = &gEnbzSpawnTable[(int)(5.99f * lbl_8053AAF8->rnd.get_ufloat_1())];
+                        u32* entry = &gEnbzSpawnTable[(int)(5.99f * gGameContext->rnd.get_ufloat_1())];
                         id = entry[0];
                         arg = entry[1];
                     }
@@ -121,8 +121,8 @@ extern "C" void Enbz_Update(ENBZ* this_) {
                     } else {
                         pos.x = pos.x + 16.0f * i;
                     }
-                    pos.x += 8.0f - 16.0f * lbl_8053AAF8->rnd.get_ufloat_1();
-                    EnbzGame* game = lbl_8053AAF8;
+                    pos.x += 8.0f - 16.0f * gGameContext->rnd.get_ufloat_1();
+                    EnbzGame* game = gGameContext;
                     pos.y += 8.0f - 16.0f * game->rnd.get_ufloat_1();
                     this_->handles[i] = Actor_CreateByID(GetActorPool(), id, this_->m_4, &pos, arg, -1, -1);
                     if (this_->handles[i] != 0) {

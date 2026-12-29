@@ -58,7 +58,7 @@ struct DMGFActor {
     /* 0x318 */ void* mEmitter2;                   // effect 0x229
 };
 
-// The camera's fields for a cutscene actor that wants to be looked at (lbl_8053AB10 + 0x24).
+// The camera's fields for a cutscene actor that wants to be looked at (gGraphicsMgr + 0x24).
 struct DMGFCameraFocus {
     /* 0x000 */ u8 unk_0x0[0x7F4];
     /* 0x7F4 */ u8 mRequested;

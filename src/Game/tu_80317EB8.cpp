@@ -14,7 +14,7 @@ extern "C" void Snpc_UpdateTalkAndTurn(Actor*);
 extern "C" void fn_80318D74(char*);
 extern "C" void fn_80318B84(Actor*);
 extern "C" void fn_803187F4(Actor*);
-extern "C" void fn_803185A8(Actor*);
+extern "C" void Snpc_UpdateSwitchAnimTalk(Actor*);
 extern "C" void Snpc_UpdateLinkedTalkA(Actor*);
 extern "C" void Snpc_UpdateLinkedTalkB(Actor*);
 extern "C" void fn_803193B4(Actor*);
@@ -26,7 +26,7 @@ StateMethodConstant80317 stateMethod80317_1 = {{0, -1, (void*)Snpc_UpdateTalkAnd
 StateMethodConstant80317 stateMethod80317_2 = {{0, -1, (void*)fn_80318D74}};
 StateMethodConstant80317 stateMethod80317_3 = {{0, -1, (void*)fn_80318B84}};
 StateMethodConstant80317 stateMethod80317_4 = {{0, -1, (void*)fn_803187F4}};
-StateMethodConstant80317 stateMethod80317_5 = {{0, -1, (void*)fn_803185A8}};
+StateMethodConstant80317 stateMethod80317_5 = {{0, -1, (void*)Snpc_UpdateSwitchAnimTalk}};
 StateMethodConstant80317 stateMethod80317_6 = {{0, -1, (void*)Snpc_UpdateLinkedTalkA}};
 StateMethodConstant80317 stateMethod80317_7 = {{0, -1, (void*)Snpc_UpdateLinkedTalkB}};
 StateMethodConstant80317 stateMethod80317_8 = {{0, -1, (void*)fn_803193B4}};
@@ -38,23 +38,23 @@ extern "C" char lbl_804AAFB8[];
 extern "C" void (Actor::*lbl_804AAED4[])();
 extern "C" f64 __psq_l(void* ptr, s32 offset, s32 w, s32 i);
 extern "C" void __psq_st(f64 v, void* ptr, s32 offset, s32 w, s32 i);
-extern "C" void fn_80239914(void*, s32, s32);
-extern "C" void fn_8022FEB8(void*, s32, s32, s32, s32);
+extern "C" void Players_RegisterArea(void*, s32, s32);
+extern "C" void Players_OfferInteractionInArea(void*, s32, s32, s32, s32);
 extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u8 fn_802300EC(void);
 extern "C" void fn_8022FF8C(s32, void*, s32, s32, s32, s32);
 extern "C" u8 Talk_IsFinished(s32, s32);
 extern "C" u8 fn_8038AD24(s32, s32, s32, s32, void*, s32);
 extern "C" s32 GetAreaManager(void);
-extern "C" u8 fn_802D7F40(s32, s32);
+extern "C" u8 AreaManager_IsSwitchSet(s32, s32);
 extern "C" s32 sSnpcLinkedA_AnimNextActive[];
 extern "C" s32 sSnpcLinkedA_AnimNextIdle[];
 extern "C" u8 isRoomSwitchSet(s32, s32);
 extern "C" s32 sSnpcLinkedB_AnimNextActive[];
 extern "C" s32 sSnpcLinkedB_AnimNextIdle[];
-extern "C" s32 lbl_804AAF40[];
+extern "C" s32 sSnpcSwitchAnimFrames[];
 extern "C" u8 lbl_8053A1B0[2];
-extern "C" u8 fn_8038C678(s32, s32, s32, s32, void*, s32);
+extern "C" u8 Msg_TryShowForPlayer(s32, s32, s32, s32, void*, s32);
 extern "C" s32 GetPlayerRoom(s32 player = 0);
 extern "C" void Actor_GetNearestPlayerDir(void* this_, void* p, f32* len, s32 p4);
 struct Tu80317WordPair {
@@ -86,7 +86,7 @@ static inline u8 activate803193B4(u8* self, s32 actor) {
     s32 room = *(s32*)(self + 0x198);
     s32 area = *(s32*)(self + 4);
     JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)(self + 0xc);
-    if (fn_8038C678(actor, slot, room, area, &pos, 0x10)) {
+    if (Msg_TryShowForPlayer(actor, slot, room, area, &pos, 0x10)) {
         *(s32*)(self + 0x234) = actor;
         *(s32*)(self + 0x230) = 1;
         return 1;
@@ -136,7 +136,7 @@ extern "C" void Snpc_UpdateLinkedTalkB(Actor* this_)
     area.y0 += npc->mPos.y;
     area.x1 += npc->mPos.x;
     area.y1 += npc->mPos.y;
-    fn_80239914(&area, npc->mRoom, npc->field_198);
+    Players_RegisterArea(&area, npc->mRoom, npc->field_198);
 
     if ((isRoomSwitchSet(GetAreaManager(), 0x1e) == 0 && npc->mFacing == 2) || isRoomSwitchSet(GetAreaManager(), 0x1e) == 1) {
         const Tu80317WordPair* __restrict talkBox = (Tu80317WordPair*)npc->mTalkBox;
@@ -148,7 +148,7 @@ extern "C" void Snpc_UpdateLinkedTalkB(Actor* this_)
         area.y1 += npc->mPos.y;
 
         if (npc->mTalkState != SNPC_TALKING) {
-            fn_8022FEB8(&area, npc->mRoom, npc->field_198, 1, 0);
+            Players_OfferInteractionInArea(&area, npc->mRoom, npc->field_198, 1, 0);
             player = Talk_GetRequestingPlayer(npc->field_198);
             if (player >= 0 && fn_802300EC()) {
                 opened = activate80317F18((u8*)npc, player);
@@ -223,14 +223,14 @@ extern "C" void Snpc_UpdateLinkedTalkA(Actor* this_) {
 
     area.set(*(JGeometry::TBox2f*)(npc + 0x60));
     area.addPos(*(JGeometry::TVec2<f32>*)(npc + 0xc));
-    fn_80239914(&area, *(s32*)(npc + 4), *(s32*)(npc + 0x198));
+    Players_RegisterArea(&area, *(s32*)(npc + 4), *(s32*)(npc + 0x198));
 
     if ((isRoomSwitchSet(GetAreaManager(), 0x1f) == 0 && *(s32*)(npc + 0x264) == 2) || isRoomSwitchSet(GetAreaManager(), 0x1f) == 1) {
         area = *(JGeometry::TBox2f*)(npc + 0x248);
         area.addPos(*(JGeometry::TVec2<f32>*)(npc + 0xc));
 
         if (*(s32*)(npc + 0x230) != 1) {
-            fn_8022FEB8(&area, *(s32*)(npc + 4), *(s32*)(npc + 0x198), 1, 0);
+            Players_OfferInteractionInArea(&area, *(s32*)(npc + 4), *(s32*)(npc + 0x198), 1, 0);
             player = Talk_GetRequestingPlayer(*(s32*)(npc + 0x198));
             if (player >= 0 && fn_802300EC()) {
                 if (activate80317F18(npc, player)) {
@@ -266,45 +266,57 @@ extern "C" void Snpc_UpdateLinkedTalkA(Actor* this_) {
     }
 }
 
-extern "C" void fn_803185A8(Actor* this_)
+// Update of SNPC behavior 5: registers body and talk areas, opens its message for a requesting
+// player, and toggles animation on area switch 2 — cycling the 6-step ping-pong sequence
+// (frames 2..5, every 10 frames) while switch 2 is off, or alternating frames 0..1 every 16 frames
+// while switch 2 is on.
+extern "C" void Snpc_UpdateSwitchAnimTalk(Actor* this_)
 {
-    u8* self = (u8*)this_;
-    JGeometry::TBox2f rect;
-    s32 r;
+    enum {
+        SWITCH_ID = 2,
+        IDLE_FRAME_LIMIT = 2,
+        IDLE_FRAME_DELAY = 0x10,
+        ACTIVE_FRAME_DELAY = 0xa,
+        ACTIVE_STEP_COUNT = 6
+    };
 
-    rect.set(*(JGeometry::TBox2f*)(self + 0x60));
-    rect.addPos(*(JGeometry::TVec2<f32>*)(self + 0xc));
-    fn_80239914(&rect, *(s32*)(self + 4), *(s32*)(self + 0x198));
-    rect = *(JGeometry::TBox2f*)(self + 0x248);
-    rect.addPos(*(JGeometry::TVec2<f32>*)(self + 0xc));
+    Snpc* npc = (Snpc*)this_;
+    JGeometry::TBox2f area;
+    s32 player;
 
-    if (*(s32*)(self + 0x230) != 1) {
-        fn_8022FEB8(&rect, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
-        r = Talk_GetRequestingPlayer(*(s32*)(self + 0x198));
-        if (r >= 0 && fn_802300EC()) {
-            activate80317F18(self, r);
+    area.set(*(JGeometry::TBox2f*)&npc->field_60);
+    area.addPos(*(JGeometry::TVec2<f32>*)&npc->mPos);
+    Players_RegisterArea(&area, npc->mRoom, npc->field_198);
+    area = *(JGeometry::TBox2f*)npc->mTalkBox;
+    area.addPos(*(JGeometry::TVec2<f32>*)&npc->mPos);
+
+    if (npc->mTalkState != SNPC_TALKING) {
+        Players_OfferInteractionInArea(&area, npc->mRoom, npc->field_198, 1, 0);
+        player = Talk_GetRequestingPlayer(npc->field_198);
+        if (player >= 0 && fn_802300EC()) {
+            activate80317F18((u8*)npc, player);
         }
     } else {
-        fn_8022FF8C(*(s32*)(self + 0x234), &rect, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
-        if (Talk_IsFinished(*(s32*)(self + 0x234), *(s32*)(self + 0x198))) {
-            *(s32*)(self + 0x234) = -1;
-            *(s32*)(self + 0x230) = 0;
+        fn_8022FF8C(npc->mTalkingPlayer, &area, npc->mRoom, npc->field_198, 1, 0);
+        if (Talk_IsFinished(npc->mTalkingPlayer, npc->field_198)) {
+            npc->mTalkingPlayer = -1;
+            npc->mTalkState = SNPC_IDLE;
         }
     }
 
-    *(s32*)(self + 0x260) = *(s32*)(self + 0x260) + 1;
-    if ((*(s32*)(self + 0x25c) < 2 && *(s32*)(self + 0x260) >= 0x10) ||
-        (*(s32*)(self + 0x25c) >= 2 && *(s32*)(self + 0x260) >= 0xa)) {
-        *(s32*)(self + 0x260) = 0;
-        if (fn_802D7F40(GetAreaManager(), 2) == 0) {
-            *(s32*)(self + 0x264) = *(s32*)(self + 0x264) + 1;
-            if (*(s32*)(self + 0x264) >= 6) {
-                *(s32*)(self + 0x264) = 0;
+    npc->mAnimTimer = npc->mAnimTimer + 1;
+    if (((s32)npc->mAnimFrame < IDLE_FRAME_LIMIT && npc->mAnimTimer >= IDLE_FRAME_DELAY) ||
+        ((s32)npc->mAnimFrame >= IDLE_FRAME_LIMIT && npc->mAnimTimer >= ACTIVE_FRAME_DELAY)) {
+        npc->mAnimTimer = 0;
+        if (AreaManager_IsSwitchSet(GetAreaManager(), SWITCH_ID) == 0) {
+            npc->mFacing = npc->mFacing + 1;
+            if (npc->mFacing >= ACTIVE_STEP_COUNT) {
+                npc->mFacing = 0;
             }
-            *(s32*)(self + 0x25c) = lbl_804AAF40[*(s32*)(self + 0x264)];
+            npc->mAnimFrame = sSnpcSwitchAnimFrames[npc->mFacing];
         } else {
-            *(s32*)(self + 0x25c) = *(s32*)(self + 0x25c) + 1;
-            *(s32*)(self + 0x25c) = *(s32*)(self + 0x25c) & 1;
+            npc->mAnimFrame = npc->mAnimFrame + 1;
+            npc->mAnimFrame = npc->mAnimFrame & 1;
         }
     }
 }
@@ -324,7 +336,7 @@ extern "C" void fn_803187F4(Actor* this_)
     // Its body, then the area to talk to it from.
     box.set(*(JGeometry::TBox2f*)&npc->field_60);
     box.addPos(*(JGeometry::TVec2<f32>*)&npc->mPos);
-    fn_80239914(&box, npc->mRoom, npc->field_198);
+    Players_RegisterArea(&box, npc->mRoom, npc->field_198);
     box = *(JGeometry::TBox2f*)npc->mTalkBox;
     box.addPos(*(JGeometry::TVec2<f32>*)&npc->mPos);
 
@@ -359,10 +371,10 @@ extern "C" void fn_803187F4(Actor* this_)
         }
         if (npc->mFacing != SNPC_FACE_UP)
         {
-            fn_8022FEB8(&box, npc->mRoom, npc->field_198, 1, 0);
+            Players_OfferInteractionInArea(&box, npc->mRoom, npc->field_198, 1, 0);
             player = Talk_GetRequestingPlayer(npc->field_198); // who is trying to talk to this actor
             if (player >= 0 && fn_802300EC()) {
-                if (fn_802D7F40(GetAreaManager(), 1) == 1) npc->mMessageId = 0x578;
+                if (AreaManager_IsSwitchSet(GetAreaManager(), 1) == 1) npc->mMessageId = 0x578;
                 else npc->mMessageId = 0x577;
                 if (activate80317F18((u8*)npc, player)) {
                     npc->mAnimFrame &= 1;
@@ -398,11 +410,11 @@ extern "C" void fn_803187F4(Actor* this_)
     }
 }
 
-extern "C" void fn_80239914(void*, s32, s32);
-extern "C" void fn_8022FEB8(void*, s32, s32, s32, s32);
+extern "C" void Players_RegisterArea(void*, s32, s32);
+extern "C" void Players_OfferInteractionInArea(void*, s32, s32, s32, s32);
 extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u8 fn_802300EC(void);
-extern "C" u8 fn_8038C678(s32, s32, s32, s32, void*, s32);
+extern "C" u8 Msg_TryShowForPlayer(s32, s32, s32, s32, void*, s32);
 extern "C" void fn_8022FF8C(s32, void*, s32, s32, s32, s32);
 extern "C" u8 Talk_IsFinished(s32, s32);
 extern "C" f64 __psq_l(void* ptr, s32 offset, s32 w, s32 i);
@@ -415,18 +427,18 @@ extern "C" void fn_80318B84(Actor* this_)
     s32 id;
     rect.set(*(JGeometry::TBox2f*)(p + 0x60));
     rect.addPos(*(JGeometry::TVec2<f32>*)(p + 0xc));
-    fn_80239914(&rect, *(s32*)(p + 4), *(s32*)(p + 0x198));
+    Players_RegisterArea(&rect, *(s32*)(p + 4), *(s32*)(p + 0x198));
     rect = *(JGeometry::TBox2f*)(p + 0x248);
     rect.addPos(*(JGeometry::TVec2<f32>*)(p + 0xc));
     if (*(s32*)(p + 0x230) != 1) {
-        fn_8022FEB8(&rect, *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
+        Players_OfferInteractionInArea(&rect, *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
         id = Talk_GetRequestingPlayer(*(s32*)(p + 0x198));
         if (id >= 0 && fn_802300EC()) {
             s32 kind = *(s32*)(p + 0x244);
             s32 handle = *(s32*)(p + 0x198);
             s32 area = *(s32*)(p + 4);
             vec = *(JGeometry::TVec3f*)(p + 0xc);
-            if (fn_8038C678(id, kind, handle, area, &vec, 0x10)) {
+            if (Msg_TryShowForPlayer(id, kind, handle, area, &vec, 0x10)) {
                 *(s32*)(p + 0x234) = id;
                 *(s32*)(p + 0x230) = 1;
             }
@@ -462,22 +474,22 @@ extern "C" void fn_80318D74(char* p) {
     // Its body, then the area to talk to it from.
     box.set(*(JGeometry::TBox2f*)&npc->field_60);
     box.addPos(*(JGeometry::TVec2<f32>*)&npc->mPos);
-    fn_80239914(&box, npc->mRoom, npc->field_198);
+    Players_RegisterArea(&box, npc->mRoom, npc->field_198);
     box = *(JGeometry::TBox2f*)npc->mTalkBox;
     box.addPos(*(JGeometry::TVec2<f32>*)&npc->mPos);
     if (npc->mTalkState != SNPC_TALKING) {
-        if (fn_802D7F40(GetAreaManager(), 2) == 1) {
+        if (AreaManager_IsSwitchSet(GetAreaManager(), 2) == 1) {
             npc->field_11C = 0;
             return;
         }
-        fn_8022FEB8(&box, npc->mRoom, npc->field_198, 1, 0);
+        Players_OfferInteractionInArea(&box, npc->mRoom, npc->field_198, 1, 0);
         player = Talk_GetRequestingPlayer(npc->field_198);  // who is trying to talk to this actor
         if (player >= 0 && fn_802300EC()) {
             s32 messageId = npc->mMessageId;
             s32 handle = npc->field_198;
             s32 area = npc->mRoom;
             pos = *(JGeometry::TVec3f*)&npc->mPos;
-            if (fn_8038C678(player, messageId, handle, area, &pos, 0x10)) {
+            if (Msg_TryShowForPlayer(player, messageId, handle, area, &pos, 0x10)) {
                 npc->mTalkingPlayer = player;
                 npc->mTalkState = SNPC_TALKING;
             }
@@ -553,19 +565,19 @@ extern "C" void Snpc_UpdateTalkAndTurn(Actor* self)
     // Its body, then the area to talk to it from.
     box.set(*(JGeometry::TBox2f*)&npc->field_60);
     box.addPos(*(JGeometry::TVec2<f32>*)&npc->mPos);
-    fn_80239914(&box, npc->mRoom, npc->field_198);
+    Players_RegisterArea(&box, npc->mRoom, npc->field_198);
     box = *(JGeometry::TBox2f*)npc->mTalkBox;
     box.addPos(*(JGeometry::TVec2<f32>*)&npc->mPos);
 
     if (npc->mTalkState != SNPC_TALKING) {
-        fn_8022FEB8(&box, npc->mRoom, npc->field_198, 1, 0);
+        Players_OfferInteractionInArea(&box, npc->mRoom, npc->field_198, 1, 0);
         player = Talk_GetRequestingPlayer(npc->field_198);
         if (player >= 0 && fn_802300EC()) {
             s32 messageId = npc->mMessageId;
             s32 handle = npc->field_198;
             s32 room = npc->mRoom;
             pos = *(JGeometry::TVec3f*)&npc->mPos;
-            if (fn_8038C678(player, messageId, handle, room, &pos, 0x10)) {
+            if (Msg_TryShowForPlayer(player, messageId, handle, room, &pos, 0x10)) {
                 npc->mTalkingPlayer = player;
                 npc->mTalkState = SNPC_TALKING;
             }
@@ -613,100 +625,107 @@ extern "C" void Snpc_UpdateTalkAndTurn(Actor* self)
 
 #pragma opt_strength_reduction off
 #pragma opt_propagation off
+/*
+ * Talk trigger update: registers the actor's hit box, offers a talk to
+ * players inside its talk box (0x248), and when a talk starts or ends sets
+ * the linked 'SNPC' actor's state (3 = talking, 2 = done). Also toggles a
+ * blink flag every 40 frames.
+ */
 extern "C" void fn_803193B4(Actor* this_)
 {
     u8* self = (u8*)this_;
     Tu80317Rect rect;
-    s32 r;
-    s32 idx;
-    u32 type;
+    s32 talker;
+    s32 npcHandle;
+    u32 npcType;
     u8 ok;
-    u8* obj;
+    u8* npc;
 
     rect = *(Tu80317Rect*)(self + 0x60);
     rect.x0 += *(f32*)(self + 0xc);
     rect.y0 += *(f32*)(self + 0x10);
     rect.x1 += *(f32*)(self + 0xc);
     rect.y1 += *(f32*)(self + 0x10);
-    fn_80239914(&rect, *(s32*)(self + 0x4), *(s32*)(self + 0x198));
+    Players_RegisterArea(&rect, *(s32*)(self + 0x4), *(s32*)(self + 0x198));
     if (*(s32*)(self + 0x264) == 2) {
-        s32 b;
-        s32 a;
-        a = *(s32*)(self + 0x248);
-        b = *(s32*)(self + 0x24c);
-        *(s32*)&rect.x0 = a;
-        *(s32*)&rect.y0 = b;
-        s32 d;
-        s32 c;
-        c = *(s32*)(self + 0x250);
-        d = *(s32*)(self + 0x254);
-        *(s32*)&rect.x1 = c;
-        *(s32*)&rect.y1 = d;
+        /* copy the talk box as raw words */
+        s32 y0Bits;
+        s32 x0Bits;
+        x0Bits = *(s32*)(self + 0x248);
+        y0Bits = *(s32*)(self + 0x24c);
+        *(s32*)&rect.x0 = x0Bits;
+        *(s32*)&rect.y0 = y0Bits;
+        s32 y1Bits;
+        s32 x1Bits;
+        x1Bits = *(s32*)(self + 0x250);
+        y1Bits = *(s32*)(self + 0x254);
+        *(s32*)&rect.x1 = x1Bits;
+        *(s32*)&rect.y1 = y1Bits;
         rect.x0 += *(f32*)(self + 0xc);
         rect.y0 += *(f32*)(self + 0x10);
         rect.x1 += *(f32*)(self + 0xc);
         rect.y1 += *(f32*)(self + 0x10);
         if (*(s32*)(self + 0x230) == 1) {
-            goto mode1;
+            goto talking;
         }
-        fn_8022FEB8(&rect, *(s32*)(self + 0x4), *(s32*)(self + 0x198), 1, 0);
-        r = Talk_GetRequestingPlayer(*(s32*)(self + 0x198));
-        if (r < 0) {
+        Players_OfferInteractionInArea(&rect, *(s32*)(self + 0x4), *(s32*)(self + 0x198), 1, 0);
+        talker = Talk_GetRequestingPlayer(*(s32*)(self + 0x198));
+        if (talker < 0) {
             goto tail;
         }
         if (!fn_802300EC()) {
             goto tail;
         }
-        ok = activate803193B4(self, r);
+        ok = activate803193B4(self, talker);
         if (!ok) {
             goto tail;
         }
 
-        idx = *(s32*)(self + 0x258);
-        if (idx < 0) {
+        npcHandle = *(s32*)(self + 0x258);
+        if (npcHandle < 0) {
             goto tail;
         }
-        obj = (u8*)ActorPool_GetByHandle(GetActorPool(), idx);
-        if (obj == 0) {
+        npc = (u8*)ActorPool_GetByHandle(GetActorPool(), npcHandle);
+        if (npc == 0) {
             goto tail;
         }
-        if (*(s32*)(obj + 0x1a0) != 0x534E5043) {
+        if (*(s32*)(npc + 0x1a0) != 0x534E5043) { /* 'SNPC' */
             goto tail;
         }
-        type = *(u32*)(obj + 0x238);
-        if (type == 6) goto activate1;
-        if (type == 7) goto activate1;
-        if (type == 0) goto activate1;
-        if (type != 8) goto tail;
-    activate1:
-        *(s32*)(obj + 0x264) = 3;
+        npcType = *(u32*)(npc + 0x238);
+        if (npcType == 6) goto startTalk;
+        if (npcType == 7) goto startTalk;
+        if (npcType == 0) goto startTalk;
+        if (npcType != 8) goto tail;
+    startTalk:
+        *(s32*)(npc + 0x264) = 3;
         goto tail;
 
-    mode1:
+    talking:
         fn_8022FF8C(*(s32*)(self + 0x234), &rect, *(s32*)(self + 0x4), *(s32*)(self + 0x198), 1, 0);
         if (!Talk_IsFinished(*(s32*)(self + 0x234), *(s32*)(self + 0x198))) {
             goto tail;
         }
         *(s32*)(self + 0x234) = -1;
         *(s32*)(self + 0x230) = 0;
-        idx = *(s32*)(self + 0x258);
-        if (idx < 0) {
+        npcHandle = *(s32*)(self + 0x258);
+        if (npcHandle < 0) {
             goto tail;
         }
-        obj = (u8*)ActorPool_GetByHandle(GetActorPool(), idx);
-        if (obj == 0) {
+        npc = (u8*)ActorPool_GetByHandle(GetActorPool(), npcHandle);
+        if (npc == 0) {
             goto tail;
         }
-        if (*(s32*)(obj + 0x1a0) != 0x534E5043) {
+        if (*(s32*)(npc + 0x1a0) != 0x534E5043) { /* 'SNPC' */
             goto tail;
         }
-        type = *(u32*)(obj + 0x238);
-        if (type == 6) goto activate2;
-        if (type == 7) goto activate2;
-        if (type == 0) goto activate2;
-        if (type != 8) goto tail;
-    activate2:
-        *(s32*)(obj + 0x264) = 2;
+        npcType = *(u32*)(npc + 0x238);
+        if (npcType == 6) goto endTalk;
+        if (npcType == 7) goto endTalk;
+        if (npcType == 0) goto endTalk;
+        if (npcType != 8) goto tail;
+    endTalk:
+        *(s32*)(npc + 0x264) = 2;
     }
 
 tail:
@@ -719,7 +738,7 @@ tail:
 #pragma opt_propagation reset
 #pragma opt_strength_reduction reset
 extern "C" s32 fn_802373EC(s32);
-extern "C" void fn_801F35AC(Actor* a);
+extern "C" void Actor_Deactivate(Actor* a);
 extern "C" void fn_80319658(Actor* this_)
 {
     u8* self = (u8*)this_;
@@ -735,7 +754,7 @@ extern "C" void fn_80319658(Actor* this_)
         rect.x1 += *(f32*)(self + 0xc);
         rect.y1 += *(f32*)(self + 0x10);
         if (*(s32*)(self + 0x230) != 1) {
-            fn_8022FEB8(&rect, *(s32*)(self + 4), *(s32*)(self + 0x198), 0, 0);
+            Players_OfferInteractionInArea(&rect, *(s32*)(self + 4), *(s32*)(self + 0x198), 0, 0);
             s32 slot = Talk_GetRequestingPlayer(*(s32*)(self + 0x198));
             if (slot >= 0 && fn_802300EC() && fn_802373EC(slot) == 6) {
                 u8 ok = activate803193B4(self, slot);
@@ -747,7 +766,7 @@ extern "C" void fn_80319658(Actor* this_)
             fn_8022FF8C(*(s32*)(self + 0x234), &rect, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
             if (Talk_IsFinished(*(s32*)(self + 0x234), *(s32*)(self + 0x198))) {
                 setSnpcState(*(s32*)(self + 0x258), 2);
-                fn_801F35AC(this_);
+                Actor_Deactivate(this_);
             }
         }
     }
@@ -883,7 +902,7 @@ extern "C" void fn_80319B4C(Actor* actor)
         *(s32*)(actorBytes + 0x238) = 2;
         *(s32*)(actorBytes + 0x23c) = 1;
         *(s32*)(actorBytes + 0x26c) = 0x12e;
-        if (fn_802D7F40(GetAreaManager(), 2) == 1) {
+        if (AreaManager_IsSwitchSet(GetAreaManager(), 2) == 1) {
             *(u8*)(actorBytes + 0x11c) = 0;
         }
         break;
@@ -943,7 +962,7 @@ extern "C" void fn_80319B4C(Actor* actor)
         *(s32*)(actorBytes + 0x23c) = 2;
         *(s32*)(actorBytes + 0x26c) = 0x37e;
         *(s32*)(actorBytes + 0x260) = 0x3c;
-        if (fn_802D7F40(GetAreaManager(), 2) == 1) {
+        if (AreaManager_IsSwitchSet(GetAreaManager(), 2) == 1) {
             *(u8*)(actorBytes + 0x11c) = 0;
         }
         break;

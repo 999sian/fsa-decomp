@@ -334,48 +334,51 @@ void J2DPane::draw(f32 x, f32 y, const J2DGrafContext* grafContext, bool isOrtho
     }
 }
 
+// Repositions and resizes the pane to `box`, keeping its existing horizontal and
+// vertical anchor (min edge, max edge, or center), shifting children if the local
+// origin moves, offsetting by the parent's origin, and rebuilding matrices.
 void J2DPane::place(const JGeometry::TBox2f& box)
 {
-    JGeometry::TBox2f tmpBox;
+    JGeometry::TBox2f newBounds;
 
     if (mBounds.i.x == 0.0f) {
-        tmpBox.i.x = 0.0f;
-        tmpBox.f.x = box.getWidth();
-        mOffset.x  = box.i.x;
+        newBounds.i.x = 0.0f;
+        newBounds.f.x = box.getWidth();
+        mOffset.x     = box.i.x;
     } else if (mBounds.f.x == 0.0f) {
-        tmpBox.i.x = -box.getWidth();
-        tmpBox.f.x = 0.0f;
-        mOffset.x  = box.f.x;
+        newBounds.i.x = -box.getWidth();
+        newBounds.f.x = 0.0f;
+        mOffset.x     = box.f.x;
     } else {
-        tmpBox.i.x = -(box.getWidth() / 2);
-        tmpBox.f.x = box.getWidth() / 2;
-        mOffset.x  = (box.i.x + box.f.x) / 2;
+        newBounds.i.x = -(box.getWidth() / 2);
+        newBounds.f.x = box.getWidth() / 2;
+        mOffset.x     = (box.i.x + box.f.x) / 2;
     }
 
     if (mBounds.i.y == 0.0f) {
-        tmpBox.i.y = 0.0f;
-        tmpBox.f.y = box.getHeight();
-        mOffset.y  = box.i.y;
+        newBounds.i.y = 0.0f;
+        newBounds.f.y = box.getHeight();
+        mOffset.y     = box.i.y;
     } else if (mBounds.f.y == 0.0f) {
-        tmpBox.i.y = -box.getHeight();
-        tmpBox.f.y = 0.0f;
-        mOffset.y  = box.f.y;
+        newBounds.i.y = -box.getHeight();
+        newBounds.f.y = 0.0f;
+        mOffset.y     = box.f.y;
     } else {
-        tmpBox.i.y = -(box.getHeight() / 2);
-        tmpBox.f.y = box.getHeight() / 2;
-        mOffset.y  = (box.i.y + box.f.y) / 2;
+        newBounds.i.y = -(box.getHeight() / 2);
+        newBounds.f.y = box.getHeight() / 2;
+        mOffset.y     = (box.i.y + box.f.y) / 2;
     }
 
-    f32 xOff = tmpBox.i.x - mBounds.i.x;
-    f32 yOff = tmpBox.i.y - mBounds.i.y;
+    f32 originDeltaX = newBounds.i.x - mBounds.i.x;
+    f32 originDeltaY = newBounds.i.y - mBounds.i.y;
     for (J2DPane* child = getFirstChildPane(); child; child = child->getNextChildPane()) {
-        child->mOffset.x += xOff;
-        child->mOffset.y += yOff;
-        if (xOff != 0.0f || yOff != 0.0f) {
+        child->mOffset.x += originDeltaX;
+        child->mOffset.y += originDeltaY;
+        if (originDeltaX != 0.0f || originDeltaY != 0.0f) {
             child->calcMtx();
         }
     }
-    mBounds = tmpBox;
+    mBounds = newBounds;
 
     J2DPane* parent = getParentPane();
     if (parent) {

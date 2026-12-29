@@ -130,16 +130,21 @@ void __GetImageTileCount(GXTexFmt format, u16 width, u16 height, u32* a, u32* b,
 	*c = (format == GX_TF_RGBA8 || format == GX_TF_Z24X8) ? 2 : 1;
 }
 
-/**
- * @note Address: 0x800E717C
- * @note Size: 0x24C
- */
+// Initializes a GXTexObj descriptor from an image buffer, dimensions, pixel format,
+// S/T wrap modes, and mipmap flag, setting its hardware mode/image registers and tile counts.
 void GXInitTexObj(GXTexObj* obj, void* imagePtr, u16 width, u16 height, GXTexFmt format, GXTexWrapMode sWrap, GXTexWrapMode tWrap,
                   GXBool useMIPmap)
 {
+	enum {
+		HW_FILT_LINEAR       = 4,
+		HW_FILT_LIN_MIP_NEAR = 5,
+		HW_FILT_LIN_MIP_LIN  = 6,
+		TEXOBJ_FLAG_MIPMAP   = 1,
+		TEXOBJ_FLAG_VALID    = 2
+	};
 	u32 imageBase;
-	u16 a, b;
-	u32 c, d;
+	u16 widthShift, heightShift;
+	u32 unusedC, unusedD; // preserves original stack frame size
 
 	GXTexObjPriv* internal = (GXTexObjPriv*)obj;
 	memset(internal, 0, sizeof(*internal));
@@ -149,19 +154,19 @@ void GXInitTexObj(GXTexObj* obj, void* imagePtr, u16 width, u16 height, GXTexFmt
 	GX_SET_REG(internal->mode0, GX_TRUE, 27, 27);
 
 	if (useMIPmap) {
-		u32 maxDimSize;
-		internal->flags |= 1;
-		if (format == 8 || format == 9 || format == 10) {
-			GX_SET_REG(internal->mode0, 5, 24, 26);
+		u32 maxDimLog2;
+		internal->flags |= TEXOBJ_FLAG_MIPMAP;
+		if (format == GX_TF_C4 || format == GX_TF_C8 || format == GX_TF_C14X2) {
+			GX_SET_REG(internal->mode0, HW_FILT_LIN_MIP_NEAR, 24, 26);
 		} else {
-			GX_SET_REG(internal->mode0, 6, 24, 26);
+			GX_SET_REG(internal->mode0, HW_FILT_LIN_MIP_LIN, 24, 26);
 		}
 
-		maxDimSize = width > height ? 31 - __cntlzw(width) : 31 - __cntlzw(height);
+		maxDimLog2 = width > height ? 31 - __cntlzw(width) : 31 - __cntlzw(height);
 
-		GX_SET_REG(internal->mode1, (maxDimSize) * 16.f, 16, 23);
+		GX_SET_REG(internal->mode1, (maxDimLog2) * 16.f, 16, 23);
 	} else {
-		GX_SET_REG(internal->mode0, 4, 24, 26);
+		GX_SET_REG(internal->mode0, HW_FILT_LINEAR, 24, 26);
 	}
 
 	internal->format = format;
@@ -173,47 +178,47 @@ void GXInitTexObj(GXTexObj* obj, void* imagePtr, u16 width, u16 height, GXTexFmt
 	GX_SET_REG(internal->image3, imageBase, 11, 31);
 
 	switch (format & 0xf) {
-	case 0:
-	case 8:
+	case GX_TF_I4:
+	case GX_TF_C4:
 		internal->loadFormat = 1;
-		a                    = 3;
-		b                    = 3;
+		widthShift           = 3;
+		heightShift          = 3;
 		break;
-	case 1:
-	case 2:
-	case 9:
+	case GX_TF_I8:
+	case GX_TF_IA4:
+	case GX_TF_C8:
 		internal->loadFormat = 2;
-		a                    = 3;
-		b                    = 2;
+		widthShift           = 3;
+		heightShift          = 2;
 		break;
-	case 3:
-	case 4:
-	case 5:
-	case 10:
+	case GX_TF_IA8:
+	case GX_TF_RGB565:
+	case GX_TF_RGB5A3:
+	case GX_TF_C14X2:
 		internal->loadFormat = 2;
-		a                    = 2;
-		b                    = 2;
+		widthShift           = 2;
+		heightShift          = 2;
 		break;
-	case 6:
+	case GX_TF_RGBA8:
 		internal->loadFormat = 3;
-		a                    = 2;
-		b                    = 2;
+		widthShift           = 2;
+		heightShift          = 2;
 		break;
-	case 0xe:
+	case GX_TF_CMPR:
 		internal->loadFormat = 0;
-		a                    = 3;
-		b                    = 3;
+		widthShift           = 3;
+		heightShift          = 3;
 		break;
 	default:
 		internal->loadFormat = 2;
-		a                    = 2;
-		b                    = 2;
+		widthShift           = 2;
+		heightShift          = 2;
 		break;
 	}
 
-	internal->loadCount = (GET_TILE_COUNT(width, a) * GET_TILE_COUNT(height, b)) & 0x7fff;
+	internal->loadCount = (GET_TILE_COUNT(width, widthShift) * GET_TILE_COUNT(height, heightShift)) & 0x7fff;
 
-	internal->flags |= 2;
+	internal->flags |= TEXOBJ_FLAG_VALID;
 }
 
 /**

@@ -666,10 +666,9 @@ void CallTypeAndStatusCallback(s32 chan, u32 type)
 	}
 }
 
-/**
- * @note Address: 0x800F6054
- * @note Size: 0x298
- */
+// SI callback for a device-type query: records the channel's type, and for a WaveBird pairs it
+// by sending the fix-device command (0x4E) with its wireless ID until the ID is fixed, then
+// reports the type to the waiting callbacks.
 static void GetTypeCallback(s32 chan, u32 error, OSContext* context)
 {
 	static u32 cmdFixDevice[SI_MAX_CHAN];

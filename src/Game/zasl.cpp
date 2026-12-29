@@ -16,13 +16,13 @@ extern "C" void ItemBase_Init(void*);
 extern "C" bool fn_801CF144(void*);
 extern "C" s32 fn_801CF720(void*, s32);
 extern "C" s32 DirectionToAngle(s32);
-extern "C" void fn_801D2608(void*, void*, s32);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void*, void*, s32);
 extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
 extern "C" void fn_801D1D60(void*);
 extern "C" void detach__5ActorFv(void*);
 extern "C" char lbl_8053A178;
 
-extern "C" void fn_801CE32C(void*);
+extern "C" void ItemBase_UpdatePhysics(void*);
 extern "C" void fn_801CE5D4(void*);
 extern "C" u8* GetAreaManager(void);
 extern "C" bool Tile_IsBlockedAt(void*, void*, s32);
@@ -33,12 +33,12 @@ extern "C" void fn_8020C6E8(void* this_);
 extern "C" s32 RandomInt(s32);
 extern "C" s32 fn_801CF6B8(void*);
 extern "C" s32 fn_801CF798(void*, s32, s32);
-extern "C" s32 fn_801D0280(void*, s32);
+extern "C" s32 Actor_AngleToPlayerRecord(void*, s32);
 extern "C" bool fn_801D0DD4(void*);
 extern "C" bool fn_801CC9F8(void*, s32);
 extern "C" bool AnmSeqCtrl_IsEndPass(void*);
 extern "C" void Actor_PlaySound(void*, s32, s32);
-extern char* lbl_8053AAF8;
+extern char* gGameContext;
 extern const f32 lbl_8053F9EC;
 extern const f32 lbl_8053F9F0;
 extern const f32 lbl_8053F9F4;
@@ -115,7 +115,7 @@ extern "C" bool fn_8020C26C(ItemBase* self, void* a, void* b) {
     return ret;
 }
 #pragma opt_propagation reset
-extern "C" void fn_801CE32C(void*);
+extern "C" void ItemBase_UpdatePhysics(void*);
 extern "C" void fn_801CE5D4(void*);
 extern "C" u8* GetAreaManager(void);
 extern "C" bool Tile_IsBlockedAt(void*, void*, s32);
@@ -124,7 +124,7 @@ extern "C" bool fn_8020D6AC(void*, void*, void*, u32, void*);
 extern "C" char lbl_8053F9E0;
 extern "C" void fn_8020C30C(void* p) {
     if ((*(u32*)((char*)p + 0x230) & 7) == 0) {
-        fn_801CE32C(p);
+        ItemBase_UpdatePhysics(p);
     } else {
         s32 off = *(s32*)((char*)p + 4);
         u8* base = GetAreaManager();
@@ -194,7 +194,7 @@ extern "C" void fn_8020C3D0(void* this_, bool blocked) {
         } else {
             if (*(s32*)(p + 0x24c) >= *(s32*)(p + 0x250)) {
                 // inline LCG random float in [0, 1)
-                game = lbl_8053AAF8;
+                game = gGameContext;
                 seed = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
                 *(u32*)(game + GAME_RNG_SEED) = seed;
                 bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
@@ -225,7 +225,7 @@ extern "C" void fn_8020C3D0(void* this_, bool blocked) {
         *(s16*)(p + 0x2ae) = DirectionToAngle(*(s32*)(p + 0x98));
         break;
     case 2:
-        *(s16*)(p + 0x2ae) = fn_801D0280(this_, *(s32*)(p + 0x2a8)) - 0x8000;
+        *(s16*)(p + 0x2ae) = Actor_AngleToPlayerRecord(this_, *(s32*)(p + 0x2a8)) - 0x8000;
         room = *(s32*)(p + 4);
         stage = GetAreaManager();
         if (*(u8*)((u32)stage + 0x10000 + room + 0x31df) != 0) {
@@ -328,7 +328,7 @@ extern "C" void fn_8020C878(void* this_) {
     *(s32*)(p + 0x250) = v;
     *(f32*)(p + 0x254) = f;
     *(f32*)(p + 0x258) = f;
-    fn_801D2608(p + 0x270, (void*)&lbl_8053A178, 1);
+    AnmSeqCtrl_SetSequenceTable(p + 0x270, (void*)&lbl_8053A178, 1);
     AnmSeqCtrl_SetSeq(p + 0x270, 0, 2, 0);
     fn_801D1D60(p + 0x270);
     if (*(u32*)(p + 0x230) & 0x2000) {

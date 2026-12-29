@@ -26,9 +26,9 @@
 extern "C" s32 Player_IsEnabled(s32 a);
 extern "C" void* GetPlayerPosition(s32 a);
 extern "C" void Actor_PlaySound(char* p, s32 a, s32 b);
-extern "C" u8 fn_801F2618(char* p, void* delta, s32 flags);
+extern "C" u8 Actor_ResolveTerrainCollision(char* p, void* delta, s32 flags);
 extern "C" BOOL fn_801EE24C(char* p);
-extern "C" u8 fn_8022F9E4(s32 index, void* a, s32 b, s32 c);
+extern "C" u8 TryPlayerPickUpActor(s32 index, void* a, s32 b, s32 c);
 extern "C" u8 fn_802DCD0C(void* mgr);
 extern const f32 lbl_80540C74;
 extern const f32 lbl_80540C8C;
@@ -75,6 +75,12 @@ static inline u32 key0PackActorFlags2(u8* p) {
     packed = __rlwimi(packed, *(u32*)(p + 0x280), 24, 3, 7);
     return __rlwimi(packed, *(u32*)(p + 4), 0, 24, 31);
 }
+static inline u32 key0ModeFlag(u8* p) {
+    return (*(u32*)(p + 0x23c) << 30) | (p[0x2b5] << 29);
+}
+static inline u32 key0ModeFlagB(u8* p) {
+    return (*(u32*)(p + 0x23c) << 30) | ((u32)*(bool*)(p + 0x2b5) << 29);
+}
 typedef JGeometry::TVec2<f32> Key0Pt;
 static inline Key0Pt key0Point(const char* p) {
     return Key0Pt(*(const f32*)p, *(const f32*)(p + 4));
@@ -99,12 +105,12 @@ static inline void key0RegisterPt(char* p) {
     fn_802D6C10(GetAreaManager(), pt, id);
 }
 
-extern "C" void fn_802D6D70(void* rec, Key0Pt a, Key0Pt b, u32 packed, u32 id);
+extern "C" void AreaManager_RegisterDroppedKey(void* rec, Key0Pt a, Key0Pt b, u32 packed, u32 id);
 static inline void key0LinkSelf(char* p, u32 packed) {
     Key0Pt key = key0Point(p + 0x230);
     Key0Pt pos = key0Point(p + 0xc);
     u32 id = *(u32*)(p + 0x238);
-    fn_802D6D70(GetAreaManager(), pos, key, packed, id);
+    AreaManager_RegisterDroppedKey(GetAreaManager(), pos, key, packed, id);
 }
 
 // fn_802C18BC - KEY0: can the key be dropped at pos?
@@ -112,62 +118,23 @@ extern "C" u8* fn_8020D58C();
 extern "C" u8 fn_8020D6AC(void* slot, s32 room, void* pos, u32 id, void* ext);
 extern "C" u8 fn_802C1970(char* p, s32 room, void* pos);
 // fn_802C1674 / fn_802C1778 - KEY0: drop the key and record where it went.
-// NONMATCHING (~87%): retail builds both points in temporaries (0x18/0x20)
-// and copies them to the argument slots; packed-id scheduling differs.
-extern "C" void fn_802D6D70(void* rec, Key0Pt a, Key0Pt b, u32 packed, u32 id);
 static inline void key0LinkPoints(const Key0Pt& key, const Key0Pt& pos, u32 packed, u32 id) {
-    fn_802D6D70(GetAreaManager(), pos, key, packed, id);
+    AreaManager_RegisterDroppedKey(GetAreaManager(), pos, key, packed, id);
 }
 extern "C" u8 fn_8022F478(s32 player);
 extern "C" s32 GetPlayerCarriedHandle(s32 player);
 
-static inline void key0RecordDropPoints(char* p, u16 tile, u32 player, const Key0Pt& key, const Key0Pt& pos) {
-    u32 id = *(u32*)(p + 0x238);
-    u32 packed = player | (*(u8*)(p + 0x2b5) << 29) |
-                 ((*(u32*)(p + 0x280) << 24) & 0x1f000000) | ((tile << 8) & 0xffff00) |
-                 (*(u32*)(p + 4) & 0xff);
-    fn_802D6D70(GetAreaManager(), pos, key, packed, id);
-}
-
-static inline void key0RecordDropPoints(char* p, u16 tile, const Key0Pt& pos, const Key0Pt& key, u32 player) {
-    u32 id = *(u32*)(p + 0x238);
-    u32 packed = player | (*(u8*)(p + 0x2b5) << 29) |
-                 ((*(u32*)(p + 0x280) << 24) & 0x1f000000) | ((tile << 8) & 0xffff00) |
-                 (*(u32*)(p + 4) & 0xff);
-    fn_802D6D70(GetAreaManager(), pos, key, packed, id);
-}
-static inline void key0RecordDropRl(char* p, u16 tile, const Key0Pt& pos, const Key0Pt& key, u32 player) {
-    u32 id = *(u32*)(p + 0x238);
-    u32 packed = (player << 30) | (*(u8*)(p + 0x2b5) << 29) |
-                 ((*(u32*)(p + 0x280) << 24) & 0x1f000000) | ((tile << 8) & 0xffff00) |
-                 (*(u32*)(p + 4) & 0xff);
-    fn_802D6D70(GetAreaManager(), pos, key, packed, id);
-}
 static inline void key0RecordDropId(char* p, u16 tile, const Key0Pt& pos, const Key0Pt& key, u8 player) {
     u32 id = *(u32*)(p + 0x238);
     u32 packed = (player << 30) | (*(u8*)(p + 0x2b5) << 29) | (((u8)*(u32*)(p + 0x280) & 0x1f) << 24) |
                  (tile << 8) | (u8)*(u32*)(p + 4);
-    fn_802D6D70(GetAreaManager(), pos, key, packed, id);
+    AreaManager_RegisterDroppedKey(GetAreaManager(), pos, key, packed, id);
 }
-static inline void key0RecordDropTile(char* p, s32 tile, const Key0Pt& pos, const Key0Pt& key, u8 player) {
+static inline void key0RecordDropTile(char* p, s32 tile, const Key0Pt& pos, const Key0Pt& key, u32 ownerBits) {
     u32 id = *(u32*)(p + 0x238);
-    u32 packed = (player << 30) | (*(u8*)(p + 0x2b5) << 29) | ((*(u32*)(p + 0x280) << 24) & 0x1f000000) |
-                 (((u32)tile << 16) >> 8) | (u8)*(u32*)(p + 4);
-    fn_802D6D70(GetAreaManager(), pos, key, packed, id);
-}
-static inline void key0RecordDropAt(char* p, const Key0Pt& pos, const Key0Pt& key, u8 player) {
-    u32 id = *(u32*)(p + 0x238);
-    u32 packed = (player << 30) | (*(u8*)(p + 0x2b5) << 29) | ((*(u32*)(p + 0x280) << 24) & 0x1f000000) |
-                 (((u32)*(u16*)(p + 0x2a8) << 16) >> 8) | (u8)*(u32*)(p + 4);
-    fn_802D6D70(GetAreaManager(), pos, key, packed, id);
-}
-static inline void key0RecordDropRl2(char* p, u16 tile, const Key0Pt& pos, const Key0Pt& key, u32 player) {
-    u32 packed = player | ((u32)*(u8*)(p + 0x2b5) << 29);
-    packed = __rlwimi(packed, *(u32*)(p + 0x280), 24, 3, 7);
-    packed = __rlwimi(packed, tile, 8, 8, 23);
-    packed = __rlwimi(packed, *(u32*)(p + 4), 0, 24, 31);
-    u32 id = *(u32*)(p + 0x238);
-    fn_802D6D70(GetAreaManager(), pos, key, packed, id);
+    u32 packed = ownerBits | (*(u8*)(p + 0x2b5) << 29) | ((*(u32*)(p + 0x280) & 0x1f) << 24) |
+                 (tile << 8) | (u8)*(u32*)(p + 4);
+    AreaManager_RegisterDroppedKey(GetAreaManager(), pos, key, packed, id);
 }
 static inline void key0RecordDrop(char* p) {
     u32 id = *(u32*)(p + 0x238);
@@ -176,7 +143,7 @@ static inline void key0RecordDrop(char* p) {
     u32 packed = (*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29) |
                  ((*(u32*)(p + 0x280) << 24) & 0x1f000000) | ((*(u16*)(p + 0x2a8) << 8) & 0xffff00) |
                  (*(u32*)(p + 0x4) & 0xff);
-    fn_802D6D70(GetAreaManager(), pos, key, packed, id);
+    AreaManager_RegisterDroppedKey(GetAreaManager(), pos, key, packed, id);
 }
 
 extern "C" void fn_802C1674(char* p) {
@@ -205,15 +172,15 @@ extern "C" void fn_802C1778(char* p) {
             return;
         }
     } else if (fn_8022F478(*(s32*)(p + 0xd0)) == 1 && *(s32*)(p + 0x240) == 10) {
-        if (*(u8*)(p + 0xcc) != 0) {
-        } else {
+        if (*(u8*)(p + 0xcc) == 0) {
             return;
         }
     } else {
         return;
     }
-    key0RecordDropTile(p, *(u16*)(p + 0x2a8), Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)),
-                       Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)), *(u32*)(p + 0x23c));
+    u8 player = *(u32*)(p + 0x23c);
+    key0RecordDropTile(p, __rlwinm(*(u16*)(p + 0x2a8),0,16,31), Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)),
+                       Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)), (u32)player << 30);
     *(u16*)(p + 0x2a8) = 0xffff;
 }
 
@@ -307,8 +274,8 @@ extern "C" u8 fn_802C1970(char* p, s32 roomArg, void* pos) {
     return 0;
 }
 
-// fn_802C1D30 - KEY0: store the target position and remember the current room pair.
-extern "C" void fn_802C1D30(char* p, const JGeometry::TVec3<f32>* pos, s32 v) {
+// Key_SetReturnPoint - KEY0: store the target position and remember the current room pair.
+extern "C" void Key_SetReturnPoint(char* p, const JGeometry::TVec3<f32>* pos, s32 v) {
     *(JGeometry::TVec3<f32>*)(p + 0x260) = *pos;
     *(s32*)(p + 0x26c) = v;
     u32 lo = *(u32*)((char*)GetAreaManager() + 0x18);
@@ -326,13 +293,13 @@ extern "C" void fn_802C1D90(char* p) {
 extern "C" void* GetActorPool();
 extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr, u32 param, s32 p6, s32 p7);
 extern "C" void SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern const f32 lbl_80540C7C;
+extern const f32 sKey0UnitScale;
 extern "C" void fn_802C1DFC(char* p) {
     s32 room = *(s32*)(p + 0x4);
     if (room >= 8) {
         Actor_CreateByID(GetActorPool(), 0x4b4d5249, room, p + 0xc, 0, -1, -1);
     } else {
-        SpawnParticleEffect(room, p + 0xc, lbl_80540C7C, 0x503, 1, 0, 0, 0, 1);
+        SpawnParticleEffect(room, p + 0xc, sKey0UnitScale, 0x503, 1, 0, 0, 0, 1);
     }
     key0Register(p);
     *(u8*)(p + 0x11c) = 0;
@@ -341,54 +308,57 @@ extern "C" void fn_802C1DFC(char* p) {
 extern "C" void Actor_DrawSobSprite(void* p, void* lbl, s32 idx, DrawRec* rec, s32 n, s32 zero, u8 flag, f32 a, f32 b);
 extern "C" s32 GetPlayerDrawSubLayer(s32 id);
 extern "C" s32 GetPlayerDrawLayer(s32 id);
-extern char lbl_8046D580[];
-extern "C" void fn_802C1EC4(char* p) {
-    if (*(s32*)(p + 0x27c) != 8 && *(u8*)(p + 0x2b4) != 0 && *(s32*)(p + 0x280) < 0x10 && *(s32*)(p + 0x240) >= 2) {
+extern char sKey0EnemyBoth2SobPath[];
+// Draw the key above its carrier or on its own layer, blinking faster as the timer advances.
+extern "C" void Key0_DrawSprite(Key0* key) {
+    if (key->mMode != 8 && key->mDrawEnabled != 0 &&
+        key->mKeyType < KEY0_SPRITE_TYPE_LIMIT && key->mState >= 2) {
         DrawRec rec;
-        ((u8*)&rec.w10)[3] = *(u8*)(p + 0x2ad);
-        s32 st = *(s32*)(p + 0x294);
-        if (st >= 0x2bd4) {
-            if (st & 2) {
+        ((u8*)&rec.w10)[3] = key->mAlpha;
+        s32 timer = key->mBlinkTimer;
+        if (timer >= KEY0_BLINK_FASTEST) {
+            if (timer & 2) {
                 ((u8*)&rec.w10)[3] = 0;
             }
-        } else if (st >= 0x2b20) {
-            if (st & 4) {
+        } else if (timer >= KEY0_BLINK_FASTER) {
+            if (timer & 4) {
                 ((u8*)&rec.w10)[3] = 0;
             }
-        } else if (st >= 0x2aa8) {
-            if (st & 8) {
+        } else if (timer >= KEY0_BLINK_FAST) {
+            if (timer & 8) {
                 ((u8*)&rec.w10)[3] = 0;
             }
-        } else if (st >= 0x2a30) {
-            if (st & 0x10) {
+        } else if (timer >= KEY0_BLINK_START) {
+            if (timer & 0x10) {
                 ((u8*)&rec.w10)[3] = 0;
             }
         }
-        if (*(u8*)(p + 0xc4) != 0) {
+        if (key->mUsePlayerLayer != 0) {
             rec.b20 = 0;
-            rec.b1d = GetPlayerDrawSubLayer(*(s32*)(p + 0xc8)) + 1;
-            rec.b1c = GetPlayerDrawLayer(*(s32*)(p + 0xc8));
+            rec.mSubLayer = GetPlayerDrawSubLayer(key->mPlayerIndex) + 1;
+            rec.mLayer = GetPlayerDrawLayer(key->mPlayerIndex);
         } else {
-            rec.b1c = *(u8*)(p + 0x2ac);
+            rec.mLayer = key->mLayer;
         }
-        s32 iVar2 = *(s32*)(p + 0x280);
-        if (*(s8*)(p + 0x2ac) != 0) {
-            iVar2 += 10;
+        s32 spriteOffset = key->mKeyType;
+        if ((s8)key->mLayer != 0) {
+            spriteOffset += KEY0_LAYER_SPRITE_OFFSET;
         }
         rec.b2d = 1;
-        u8 c4 = *(u8*)(p + 0xc4);
-        s32 flag = c4;
-        if (*(s32*)(p + 0x240) == 7 || *(s32*)(p + 0x240) == 10 || (*(s32*)(p + 0x27c) == 2 && c4 == 0)) {
-            flag = 1;
-            rec.b1d = 7;
+        u8 usePlayerLayer = key->mUsePlayerLayer;
+        s32 useSubLayer = usePlayerLayer;
+        if (key->mState == 7 || key->mState == 10 || (key->mMode == 2 && usePlayerLayer == 0)) {
+            useSubLayer = 1;
+            rec.mSubLayer = 7;
         }
-        s32 n = 7;
-        if (*(u8*)(p + 0xc4) != 0) {
-            n = -1;
+        s32 drawPriority = 7;
+        if (key->mUsePlayerLayer != 0) {
+            drawPriority = -1;
         }
-        Actor_DrawSobSprite(p, lbl_8046D580, iVar2 + 0x2d, &rec, n, 0, flag, lbl_80540C7C, lbl_80540C7C);
-        if (*(s32*)(p + 0x240) == 7) {
-            *(u8*)(p + 0xc4) = 0;
+        Actor_DrawSobSprite((char*)key, sKey0EnemyBoth2SobPath, spriteOffset + KEY0_SPRITE_BASE,
+                            &rec, drawPriority, 0, useSubLayer, sKey0UnitScale, sKey0UnitScale);
+        if (key->mState == 7) {
+            key->mUsePlayerLayer = 0;
         }
     }
 }
@@ -455,7 +425,7 @@ extern "C" u8 fn_802D46D8(void* mgr, s32 a, s32 b, s32 c);
 extern "C" u8 fn_802308E0(s32 a);
 extern "C" u8 fn_8023077C(void);
 extern "C" void fn_8022FE80(s32, s32, s32, u8, u8);
-extern s32 lbl_8053AAF8;
+extern s32 gGameContext;
 extern "C" s32 fn_802C2300(char* p, u32 flags) {
     u8 slot;
     u8 kind;
@@ -492,7 +462,7 @@ extern "C" s32 fn_802C2300(char* p, u32 flags) {
         *(s32*)(p + 0x2a0) = slot;
     }
     if (!fn_802D46D8(GetAreaManager(), *(s32*)(p + 0x2a0), 0x168, 0)) {
-        if (*(u8*)(lbl_8053AAF8 + 0x7e) == 1) {
+        if (*(u8*)(gGameContext + 0x7e) == 1) {
             if (fn_802308E0(*(s32*)(p + 0x2a0)) == 1) {
                 fn_8022FE80(*(s32*)(p + 0x2a4), *(s32*)(p + 4), *(s32*)(p + 0x198), 0, 0);
             }
@@ -751,7 +721,7 @@ extern "C" void Actor_PlaySound(char* p, s32 a, s32 b);
 extern "C" void SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" u8 fn_802DE9A0();
 extern "C" u8 fn_802DEB58();
-extern const f32 lbl_80540C7C;
+extern const f32 sKey0UnitScale;
 extern const f32 lbl_80540C90;
 extern const f32 lbl_80540CB0;
 extern const f32 lbl_80540CB4;
@@ -763,10 +733,10 @@ extern const f32 lbl_80540CC8;
 extern const f32 lbl_80540CCC;
 extern const f32 lbl_80540CD0;
 extern "C" void fn_801F2B20(char* p, s32 a);
-extern "C" void fn_801F0D20(char* p, s32 a);
+extern "C" void Actor_PlayJingle(char* p, s32 a);
 
 static inline void key0LinkPosKey(const Key0Pt& pos, const Key0Pt& key, u32 packed, u32 id) {
-    fn_802D6D70(GetAreaManager(), pos, key, packed, id);
+    AreaManager_RegisterDroppedKey(GetAreaManager(), pos, key, packed, id);
 }
 
 // KEY0: add the room the player is in to a packed drop record.
@@ -792,6 +762,32 @@ static inline u32 key0MgrBits() {
     u32 x18 = *(u32*)((u8*)GetAreaManager() + 0x18);
     u32 bits = (x18 & 0xff) << 8;
     return bits | ((*(u32*)((u8*)GetAreaManager() + 0x14) & 0xff) << 16);
+}
+
+static inline void key0LinkHereT(char* p) {
+    u32 packed = (*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29) |
+                 ((*(u32*)(p + 0x280) & 0x1f) << 24) | __rlwinm(*(u32*)(p + 4), 0, 24, 31);
+    if (!fn_802DCD0C(GetAreaManager())) {
+        key0AddRoomBitsTo(packed);
+    } else {
+        packed = *(u16*)(p + 0x2aa) << 8;
+    }
+    key0LinkPosKey(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
+                   packed, *(u32*)(p + 0x238));
+}
+
+static inline void key0LinkHere3(char* p) {
+    u32 packed = __rlwimi(__rlwimi((*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29), *(u32*)(p + 0x280), 24, 3, 7),
+                          *(u32*)(p + 4), 0, 24, 31);
+    if (!fn_802DCD0C(GetAreaManager())) {
+        u32 x18 = *(u32*)((u8*)GetAreaManager() + 0x18);
+        u32 bits = ((x18 & 0xff) << 8) | ((*(u32*)((u8*)GetAreaManager() + 0x14) & 0xff) << 16);
+        packed |= bits;
+    } else {
+        packed = *(u16*)(p + 0x2aa) << 8;
+    }
+    key0LinkPosKey(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
+                   packed, *(u32*)(p + 0x238));
 }
 
 static inline void key0LinkHere2(char* p) {
@@ -835,7 +831,7 @@ static inline void key0RegisterRef(char* p) {
 }
 
 static inline void key0LinkIds(const Key0Pt& pos, const Key0Pt& key, const u32& packed, u32 id) {
-    fn_802D6D70(GetAreaManager(), pos, key, packed, id);
+    AreaManager_RegisterDroppedKey(GetAreaManager(), pos, key, packed, id);
 }
 
 // KEY0: link the key's home tile to where it is now, with the caller's packed word.
@@ -846,17 +842,13 @@ static inline void key0LinkPacked(char* p, u32& packed) {
     } else {
         packed = *(u16*)(p + 0x2aa) << 8;
     }
-    key0LinkIds(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
-                packed, *(u32*)(p + 0x238));
+    key0LinkPosKey(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
+                   packed, *(u32*)(p + 0x238));
 }
 
 static inline u32 key0PackHome(char* p) {
-    u32 player = *(u32*)(p + 0x23c) << 30;
-    u32 flag = *(u8*)(p + 0x2b5);
-    u32 type = *(u32*)(p + 0x280);
-    u32 packed = player | (flag << 29);
-    packed = __rlwimi(packed, type, 24, 3, 7);
-    return __rlwimi(packed, *(u32*)(p + 4), 0, 24, 31);
+    return __rlwimi((*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29) | ((*(u32*)(p + 0x280) & 0x1f) << 24),
+                    *(u32*)(p + 4), 0, 24, 31);
 }
 
 // KEY0: link the key's home tile to where it is now (home-packed word).
@@ -911,6 +903,105 @@ static inline s32 key0FirstPlayer(u8 hit, u8& mask) {
     }
     return player;
 }
+static inline void key0LinkPackedA(char* p, s32& packed, u32& id) {
+    packed = __rlwimi((*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29) | ((*(u32*)(p + 0x280) & 0x1f) << 24),
+                      *(u32*)(p + 4), 0, 24, 31);
+    if (!fn_802DCD0C(GetAreaManager())) {
+        id = 0;
+        id += *(u32*)((u8*)GetAreaManager() + 0x18);
+        packed |= ((id & 0xff) << 8) | ((*(u32*)((u8*)GetAreaManager() + 0x14) & 0xff) << 16);
+    } else {
+        packed = *(u16*)(p + 0x2aa) << 8;
+    }
+    key0LinkPosKey(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
+                   (u32)packed, id = *(u32*)(p + 0x238));
+}
+static inline void key0LinkPackedB(char* p, u32& id) {
+    u32 packed = ((u8)*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29) |
+                 (((u8)*(u32*)(p + 0x280) & 0x1f) << 24) | (*(s32*)(p + 4) & 0xff);
+    if (!fn_802DCD0C(GetAreaManager())) {
+        id = 0;
+        id += *(u32*)((u8*)GetAreaManager() + 0x18);
+        packed |= ((id & 0xff) << 8) | ((*(u32*)((u8*)GetAreaManager() + 0x14) & 0xff) << 16);
+    } else {
+        packed = *(u16*)(p + 0x2aa) << 8;
+    }
+    key0LinkPosKey(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
+                   packed, id = *(u32*)(p + 0x238));
+}
+static inline void key0LinkPackedC(char* p, u32& id) {
+    u32 packed = ((u8)*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29) |
+                 (((u8)*(u32*)(p + 0x280) & 0x1f) << 24) | (*(u32*)(p + 4) & 0xff);
+    if (!fn_802DCD0C(GetAreaManager())) {
+        id = 0;
+        id += *(u32*)((u8*)GetAreaManager() + 0x18);
+        packed |= ((id & 0xff) << 8) | ((*(u32*)((u8*)GetAreaManager() + 0x14) & 0xff) << 16);
+    } else {
+        packed = *(u16*)(p + 0x2aa) << 8;
+    }
+    key0LinkPosKey(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
+                   packed, id = *(u32*)(p + 0x238));
+}
+static inline void key0LinkPackedD(char* p, u32& id) {
+    u32 packed = (*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29) | ((*(u32*)(p + 0x280) & 0x1f) << 24);
+    packed |= *(u32*)(p + 4) & 0xff;
+    if (!fn_802DCD0C(GetAreaManager())) {
+        id = 0;
+        id += *(u32*)((u8*)GetAreaManager() + 0x18);
+        packed |= ((id & 0xff) << 8) | ((*(u32*)((u8*)GetAreaManager() + 0x14) & 0xff) << 16);
+    } else {
+        packed = *(u16*)(p + 0x2aa) << 8;
+    }
+    key0LinkPosKey(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
+                   packed, id = *(u32*)(p + 0x238));
+}
+static inline void key0LinkPackedE(char* p, u32& id) {
+    u32 packed = (*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29);
+    packed |= (*(u32*)(p + 0x280) & 0x1f) << 24;
+    packed |= *(u32*)(p + 4) & 0xff;
+    if (!fn_802DCD0C(GetAreaManager())) {
+        id = 0;
+        id += *(u32*)((u8*)GetAreaManager() + 0x18);
+        packed |= ((id & 0xff) << 8) | ((*(u32*)((u8*)GetAreaManager() + 0x14) & 0xff) << 16);
+    } else {
+        packed = *(u16*)(p + 0x2aa) << 8;
+    }
+    key0LinkPosKey(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
+                   packed, id = *(u32*)(p + 0x238));
+}
+static inline void key0LinkPackedF(char* p, u32& id, u32 packed) {
+    if (!fn_802DCD0C(GetAreaManager())) {
+        id = 0;
+        id += *(u32*)((u8*)GetAreaManager() + 0x18);
+        packed |= ((id & 0xff) << 8) | ((*(u32*)((u8*)GetAreaManager() + 0x14) & 0xff) << 16);
+    } else {
+        packed = *(u16*)(p + 0x2aa) << 8;
+    }
+    key0LinkPosKey(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
+                   packed, id = *(u32*)(p + 0x238));
+}
+static inline void key0LinkPacked3(char* p, u32& id) {
+    u32 packed = __rlwimi((*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29) | ((*(u32*)(p + 0x280) & 0x1f) << 24),
+                          *(u32*)(p + 4), 0, 24, 31);
+    if (!fn_802DCD0C(GetAreaManager())) {
+        id = 0;
+        id += *(u32*)((u8*)GetAreaManager() + 0x18);
+        packed |= ((id & 0xff) << 8) | ((*(u32*)((u8*)GetAreaManager() + 0x14) & 0xff) << 16);
+    } else {
+        packed = *(u16*)(p + 0x2aa) << 8;
+    }
+    key0LinkPosKey(Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10)), Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234)),
+                   packed, id = *(u32*)(p + 0x238));
+}
+static inline s32 key0FirstPlayer5(s32& hit, u8& mask) {
+    u8 h = hit;
+    for (hit = 0; hit < 4; hit++, mask <<= 1) {
+        if (h & mask) {
+            break;
+        }
+    }
+    return hit;
+}
 
 static inline void key0RegisterId(const Key0Pt& pt, const u32& id) {
     fn_802D6C10(GetAreaManager(), pt, id);
@@ -928,7 +1019,7 @@ static inline void key0Collect(char* p) {
     if (room >= 8) {
         Actor_CreateByID(GetActorPool(), 0x4b4d5249, room, p + 0xc, 0, -1, -1);
     } else {
-        SpawnParticleEffect(room, p + 0xc, lbl_80540C7C, 0x503, 1, 0, 0, 0, 1);
+        SpawnParticleEffect(room, p + 0xc, sKey0UnitScale, 0x503, 1, 0, 0, 0, 1);
     }
     key0RegisterRef(p);
     *(u8*)(p + 0x11c) = 0;
@@ -945,12 +1036,12 @@ static inline u8 key0TileEvent(char* p, u16 tile) {
         }
     } else if (tile == 0xe) {
         if (fn_802DE9A0()) {
-            SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, lbl_80540C7C, 0x2a9, -1, 1, 0, 0, 1);
-            SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, lbl_80540C7C, 0x2aa, 0, 0, 0, 0, 1);
+            SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, sKey0UnitScale, 0x2a9, -1, 1, 0, 0, 1);
+            SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, sKey0UnitScale, 0x2aa, 0, 0, 0, 0, 1);
             Actor_PlaySound(p, 0x5005f, 0);
         } else if (fn_802DEB58()) {
-            SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, lbl_80540C7C, 0x45e, -1, 1, 0, 0, 1);
-            SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, lbl_80540C7C, 0x45f, 0, 0, 0, 0, 1);
+            SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, sKey0UnitScale, 0x45e, -1, 1, 0, 0, 1);
+            SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, sKey0UnitScale, 0x45f, 0, 0, 0, 0, 1);
             Actor_PlaySound(p, 0x5003f, 0);
         }
     } else {
@@ -974,18 +1065,32 @@ extern "C" void fn_802C2C30(char* p) {
     room = *(s32*)(p + 4);
     if (key0RoomFlag(room) != 0) {
         if (*(u8*)(p + 0x2b3) == 1) {
-            key0Land(p);
+            *(u8*)(p + 0x2b3) = 0;
+            *(f32*)(p + 0x10) = *(f32*)(p + 0x10) - *(f32*)(p + 0x14);
+            *(f32*)(p + 0x14) = 0.0f;
+            vel.z = 0.0f;
+            if (vel.y >= 3.0f) {
+                vel.y = 3.0f;
+            } else if (vel.y <= -3.0f) {
+                vel.y = -3.0f;
+            }
+            if (*(s32*)(p + 0x280) == 6) {
+                if (vel.x != lbl_80540C74 || vel.y != lbl_80540C74) {
+                    vel.x = lbl_80540CB0 * vel.x;
+                    vel.y = lbl_80540CB0 * vel.y;
+                }
+            }
         }
         *(f32*)(p + 0x248) = *(f32*)(p + 0xc);
         *(f32*)(p + 0x24c) = *(f32*)(p + 0x10);
         *(f32*)(p + 0x250) = *(f32*)(p + 0x14);
         ((JGeometry::TVec3<f32>*)(p + 0xc))->add(vel);
-        vel.y = lbl_80540CB4 + vel.y;
-        if (vel.y > lbl_80540CB8) {
-            vel.y = lbl_80540CB8;
+        vel.y += 0.15f;
+        if (vel.y > 10.0f) {
+            vel.y = 10.0f;
         }
         delta.set(lbl_80540C74, lbl_80540C74, lbl_80540C74);
-        if (fn_801F2618(p, &delta, 0)) {
+        if (Actor_ResolveTerrainCollision(p, &delta, 0)) {
             kind = *(s32*)(p + 0x280);
             if (kind == 7) {
                 room = *(s32*)(p + 4);
@@ -1027,7 +1132,7 @@ extern "C" void fn_802C2C30(char* p) {
                 if (a == 0x16 || b == 0x16) {
                     vel.y = lbl_80540C8C;
                     if (*(f32*)GetPlayerPosition(*(s32*)(p + 0x23c)) > *(f32*)(p + 0xc)) {
-                        vel.x = lbl_80540C7C;
+                        vel.x = sKey0UnitScale;
                     } else {
                         vel.x = lbl_80540C90;
                     }
@@ -1052,7 +1157,7 @@ extern "C" void fn_802C2C30(char* p) {
                 *(f32*)(p + 0xc) = *(f32*)(p + 0x248);
                 *(f32*)(p + 0x10) = *(f32*)(p + 0x24c);
                 *(f32*)(p + 0x14) = *(f32*)(p + 0x250);
-                key0LinkHere2(p);
+                key0LinkHere(p);
                 return;
             }
             if (delta.x != lbl_80540C74) {
@@ -1071,7 +1176,7 @@ extern "C" void fn_802C2C30(char* p) {
         return;
     }
     if (*(u8*)(p + 0x2af) != 0) {
-        key0LinkHere2(p);
+        key0LinkHere(p);
         *(u8*)(p + 0x2af) = 0;
         if (*(s32*)(p + 0x280) == 6) {
             if (vel.x != lbl_80540C74 || vel.y != lbl_80540C74) {
@@ -1107,7 +1212,7 @@ extern "C" void fn_802C2C30(char* p) {
             moving = 0;
         }
         if (*(u8*)(p + 0x2b1) == 1) {
-            fn_801F0D20(p, 3);
+            Actor_PlayJingle(p, 3);
             *(u8*)(p + 0x2b1) = 0;
         }
         *(f32*)(p + 0x14) = lbl_80540C74;
@@ -1124,7 +1229,7 @@ extern "C" void fn_802C2C30(char* p) {
         if (tile == 0xd || tile == 0x39) {
             JGeometry::TVec3<f32> e(*(JGeometry::TVec3<f32>*)(p + 0xc));
             e.z -= lbl_80540C80;
-            SpawnParticleEffect(*(s32*)(p + 4), &e, lbl_80540C7C, 0x3d0, 0, 1, 0, 0, 1);
+            SpawnParticleEffect(*(s32*)(p + 4), &e, sKey0UnitScale, 0x3d0, 0, 1, 0, 0, 1);
             Actor_PlaySound(p, 0x30022, 0);
         }
         kind = *(s32*)(p + 0x280);
@@ -1145,28 +1250,28 @@ extern "C" void fn_802C2C30(char* p) {
             return;
         }
         key0RegisterRef(p);
-        key0LinkHere2(p);
+        key0LinkHere(p);
         return;
     }
-    if (fn_801F2618(p, &delta, 0)) {
+    if (Actor_ResolveTerrainCollision(p, &delta, 0)) {
         if (tile == 0xd || tile == 0xe || tile == 0x3b) {
             return;
         }
         if (delta.x != lbl_80540C74) {
-            vel.x = vel.x * lbl_80540CC0;
-            if (vel.x < lbl_80540CC0) {
-                vel.x = lbl_80540CC0;
-            } else if (vel.x > lbl_80540CD0) {
-                vel.x = lbl_80540CD0;
+            vel.x *= -0.5f;
+            if (vel.x < -0.5f) {
+                vel.x = -0.5f;
+            } else if (vel.x > 0.5f) {
+                vel.x = 0.5f;
             }
         }
         const f32 vertical = delta.y;
         if (vertical != lbl_80540C74) {
-            vel.y = vel.y * lbl_80540CC0;
-            if (vel.y < lbl_80540CC0) {
-                vel.y = lbl_80540CC0;
-            } else if (vel.y > lbl_80540CD0) {
-                vel.y = lbl_80540CD0;
+            vel.y *= -0.5f;
+            if (vel.y < -0.5f) {
+                vel.y = -0.5f;
+            } else if (vel.y > 0.5f) {
+                vel.y = 0.5f;
             }
         }
     } else if ((vel.x != lbl_80540C74 || vel.y != lbl_80540C74 || vel.z != lbl_80540C74) &&
@@ -1183,18 +1288,17 @@ extern const f32 lbl_8046D560[];
 extern "C" u8 fn_80239C00(s32 player, void* rect, s32 room);
 extern "C" s32 Player_GetFacingByIndex(s32 player);
 extern "C" u8 fn_8022F6E8(s32 player, s32 id);
-extern "C" u32 fn_801F2740(char* p, s32 flags);
+extern "C" u32 Actor_GetOverlappingPlayerMask(char* p, s32 flags);
 extern "C" void detach__5ActorFv(char* p);
 extern "C" u8 fn_802DE9A0();
 extern "C" u8 fn_802DEB58();
-#pragma opt_lifetimes off
+#pragma opt_lifetimes on
 extern "C" void fn_802C3AE4(char* p) {
     s32 i;
     u8 mask;
-    u32 packed;
     u32 id;
+    s32 hit;
     s32 kind;
-    u32 hit;
     s32 n;
     if (!*(u8*)(p + 0x2b2)) return;
     if (*(s32*)(p + 0x280) == 6) {
@@ -1216,15 +1320,12 @@ extern "C" void fn_802C3AE4(char* p) {
             if (kind==4) goto create;
             if (kind==5) {
 create:
-                void* pool = GetActorPool();
-                s32 param = kind;
-                param += n << 12;
-                Actor_CreateByID(pool, 0x544b5241, *(s32*)(p+4), p+0xc, param + 0x210, -1, -1);
+                Actor_CreateByID(GetActorPool(), 0x544b5241, *(s32*)(p+4), p+0xc, (n << 12) + (0x210 + kind), -1, -1);
                 key0RegisterHome(p, id);
                 detach__5ActorFv(p);
                 return;
             }
-            if (fn_8022F9E4(n, *(void**)(p+0x198), 1, 0)) {
+            if (TryPlayerPickUpActor(n, *(void**)(p+0x198), 1, 0)) {
                 *(s32*)(p+0x284)=10;
                 *(s32*)(p+0x240)=3;
                 key0RegisterHome(p, id);
@@ -1245,7 +1346,7 @@ create:
     }
     key0RegisterHome(p, id);
     mask=1;
-    hit=fn_801F2740(p,-1);
+    hit=Actor_GetOverlappingPlayerMask(p,-1);
     if ((u8)hit) {
         if ((u8)fn_802C2300(p,hit)==1) {
             *(s32*)(p+0x240)=11;
@@ -1254,7 +1355,7 @@ create:
         *(u8*)(p+0x2b5)=1;
         tile=getMapCellType(p+0xc,*(s32*)(p+4));
         if (tile==0xd || tile==0x3b) {
-            s32 player = key0FirstPlayer(hit, mask);
+            s32 player = key0FirstPlayer5(hit, mask);
             if (fn_8022F6E8(player,*(s32*)(p+0x198))==1) {
                 *(s32*)(p+0x29c)=player;
                 *(s32*)(p+0x240)=10;
@@ -1301,7 +1402,7 @@ create:
         *(u8*)(p+0x2ae)=0;
     }
     JGeometry::TVec3<f32> delta(lbl_80540C74,lbl_80540C74,lbl_80540C74);
-    fn_801F2618(p,&delta,0);
+    Actor_ResolveTerrainCollision(p,&delta,0);
     if (delta.y!=lbl_80540C74 && delta.x!=lbl_80540C74) {
         *(f32*)(p+0x10)=(u32)((s32)*(f32*)(p+0x10)&~15);
         if (delta.y<lbl_80540C74) *(f32*)(p+0x10)+=lbl_80540CB8;
@@ -1311,8 +1412,7 @@ create:
         else *(f32*)(p+0xc)+=lbl_80540C84;
     }
     if (*(s32*)(p+0x240)!=10) {
-        packed = key0PackHome(p);
-        key0LinkPacked(p, packed);
+        key0LinkPackedF(p, id, (*(u32*)(p+0x23c)<<30) | (*(u8*)(p+0x2b5)<<29) | ((*(u32*)(p+0x280)&31)<<24) | (__rlwinm(*(u32*)(p+4),0,24,31)));
     }
     tile=getMapCellType(p+0xc,*(s32*)(p+4));
     if (*(s32*)(p+0x298)!=-1) tile=0;
@@ -1323,7 +1423,6 @@ create:
         }
     }
 }
-#pragma opt_lifetimes reset
 extern "C" s32 Player_IsEnabled(s32 a);
 extern "C" s32 fn_8022D75C(s32 a);
 extern "C" u8 fn_8022BC38(s32 a, s32 b, void* c);
@@ -1331,11 +1430,11 @@ extern "C" u8 fn_802DE764(s32 a, s32 b, s32 c);
 extern "C" s32 GetPlayerRoom(s32 a);
 extern "C" void* GetPlayerPosition(s32 a);
 extern "C" void* GetPlayerPos(s32 a);
-extern "C" s32 fn_8023BCD4(s32 a);
+extern "C" s32 GetPlayerDrawAlpha(s32 a);
 extern "C" void Actor_PlaySound(char* p, s32 a, s32 b);
-extern "C" void fn_801F0D20(char* p, s32 a);
+extern "C" void Actor_PlayJingle(char* p, s32 a);
 extern "C" void fn_801F355C(char* p);
-extern "C" void fn_8030C210(s32 a, JGeometry::TVec3<f32> b);
+extern "C" void Camera_AddFocusPoint(s32 a, JGeometry::TVec3<f32> b);
 extern "C" void fn_802C2C30(char* p);
 extern "C" void fn_802C3AE4(char* p);
 extern "C" BOOL fn_801EE24C(char* p);
@@ -1349,7 +1448,7 @@ extern const f32 lbl_80540CF4;
 extern const f32 lbl_80540CF8;
 extern const f32 lbl_80540CFC;
 extern "C" void* GetAreaManager();
-extern "C" void fn_802D7584(void* mgr, s32 index, s32 value);
+extern "C" void AreaManager_SetActorFlag(void* mgr, s32 index, s32 value);
 extern "C" u8 fn_8023A51C(s32 a);
 extern "C" void* fn_8023A478(s32 a);
 extern "C" s32 fn_8023A240(void);
@@ -1358,7 +1457,7 @@ extern "C" void fn_8038AD24(s32 a, s32 b, s32 c, s32 d, JGeometry::TVec3<f32> e,
 extern "C" u8 Talk_IsFinished(s32 a, s32 b);
 extern "C" u8 fn_8023061C(s32 a, s32 b);
 extern "C" u8 fn_80230534(s32 a);
-extern u8* lbl_8053AB10;
+extern u8* gGraphicsMgr;
 
 
 // KEY0: the key sat dropped too long; send it home.
@@ -1367,6 +1466,12 @@ static inline void key0ReturnHome(char* p) {
     *(u8*)(p + 0x2b0) = 1;
     key0RegisterRef(p);
     key0LinkHere(p);
+}
+static inline void key0ReturnHomeT(char* p) {
+    *(s32*)(p + 0x294) = 0;
+    *(u8*)(p + 0x2b0) = 1;
+    key0RegisterRef(p);
+    key0LinkHereT(p);
 }
 
 // KEY0's view of the actor vtable: only slot 0x34 is called here.
@@ -1441,9 +1546,9 @@ extern "C" void fn_802C4498(char* p) {
     }
     JGeometry::TVec3<f32>& pos = *(JGeometry::TVec3<f32>*)(p + 0xc);
     JGeometry::TVec3<f32>& vel = *(JGeometry::TVec3<f32>*)(p + 0x3c);
+    s32 room;
     s32 idx;
     s32 kind;
-    s32 room;
     s32 i;
     u8* o;
     switch (*(s32*)(p + 0x240)) {
@@ -1453,9 +1558,9 @@ extern "C" void fn_802C4498(char* p) {
             break;
         }
         SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, lbl_80540CD0, 0x564, 0, 0, 0, 0, 1);
-        SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, lbl_80540C7C, 0x503, 1, 0, 0, 0, 1);
+        SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, sKey0UnitScale, 0x503, 1, 0, 0, 0, 1);
         Actor_PlaySound(p, 0x30072, 0);
-        fn_801F0D20(p, 3);
+        Actor_PlayJingle(p, 3);
         *(s32*)(p + 0x240) = 2;
         fn_801F355C(p);
         *(s32*)(p + 0xb0) = 0x20000;
@@ -1480,7 +1585,7 @@ extern "C" void fn_802C4498(char* p) {
                     vel.y = 10.0f;
                 }
                 pos.add(vel);
-                if (((u8 (*)(char*, void*, s32))fn_801F2618)(p, 0, 0)) {
+                if (((u8 (*)(char*, void*, s32))Actor_ResolveTerrainCollision)(p, 0, 0)) {
                     *(u8*)(p + 0x2b2) = 1;
                     vel.x = vel.y = vel.z = 0.0f;
                 }
@@ -1512,7 +1617,7 @@ extern "C" void fn_802C4498(char* p) {
                 *(f32*)(p + 0x14) = src[2];
             }
             *(s32*)(p + 4) = GetPlayerRoom(*(s32*)(p + 0xc8));
-            *(u8*)(p + 0x2ad) = fn_8023BCD4(*(s32*)(p + 0xc8));
+            *(u8*)(p + 0x2ad) = GetPlayerDrawAlpha(*(s32*)(p + 0xc8));
             *(s32*)(p + 0x290) = *(s32*)(p + 0xc8);
             if ((u8)fn_8022D75C(*(s32*)(p + 0x290))) {
                 if ((u8)fn_80234E30(*(s32*)(p + 0x290))) {
@@ -1595,7 +1700,7 @@ extern "C" void fn_802C4498(char* p) {
                 *(f32*)(p + 0x10) = *(f32*)(p + 0x24c);
                 *(f32*)(p + 0x14) = *(f32*)(p + 0x250);
             } else {
-                fn_801F0D20(p, 3);
+                Actor_PlayJingle(p, 3);
                 *(s32*)(p + 0x28c) = -1;
                 *(f32*)(p + 0x44) = lbl_80540CF4;
             }
@@ -1623,7 +1728,7 @@ extern "C" void fn_802C4498(char* p) {
     }
     case 8:
         *(s32*)(p + 0x294) = 0;
-        if (fn_8022F9E4(*(s32*)(p + 0x278), *(void**)(p + 0x198), 0, 0)) {
+        if (TryPlayerPickUpActor(*(s32*)(p + 0x278), *(void**)(p + 0x198), 0, 0)) {
             *(s32*)(p + 0x240) = 4;
         }
         break;
@@ -1659,7 +1764,7 @@ extern "C" void fn_802C4498(char* p) {
                         *(s32*)(p + 0xb0) = 0x20000;
                         *(s32*)(p + 0x27c) = 6;
                         *(s32*)(p + 0x240) = 4;
-                        fn_802D7584(GetAreaManager(), *(s32*)(p + 0x16c), 1);
+                        AreaManager_SetActorFlag(GetAreaManager(), *(s32*)(p + 0x16c), 1);
                         *(s32*)(p + 0x288) = 300;
                         *(f32*)(p + 0x10) += lbl_80540CFC;
                         *(f32*)(p + 0x14) = lbl_80540CFC;
@@ -1681,12 +1786,12 @@ extern "C" void fn_802C4498(char* p) {
                 *(f32*)(p + 0x14) = src[2];
             }
             *(s32*)(p + 4) = GetPlayerRoom(*(s32*)(p + 0xd0));
-            *(u8*)(p + 0x2ad) = fn_8023BCD4(*(s32*)(p + 0xd0));
-            if (Game_CountActivePlayers(lbl_8053AAF8) == 1 && *(s32*)(p + 0x29c) >= 1 &&
+            *(u8*)(p + 0x2ad) = GetPlayerDrawAlpha(*(s32*)(p + 0xd0));
+            if (Game_CountActivePlayers(gGameContext) == 1 && *(s32*)(p + 0x29c) >= 1 &&
                 IsPlayerLinked(*(s32*)(p + 0x29c)) == 1) {
                 u16 kind = getMapCellType(p + 0xc, *(s32*)(p + 4));
                 if (kind != 0xd && kind != 0x3b &&
-                    fn_8022F9E4(*(s32*)(p + 0x29c), *(void**)(p + 0x198), 0, 0)) {
+                    TryPlayerPickUpActor(*(s32*)(p + 0x29c), *(void**)(p + 0x198), 0, 0)) {
                     *(s32*)(p + 0x29c) = -1;
                     *(s32*)(p + 0x240) = 4;
                 }
@@ -1697,7 +1802,7 @@ extern "C" void fn_802C4498(char* p) {
         break;
     case 11: {
         fn_8022FE80(*(s32*)(p + 0x2a4), *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
-        s32 handle = *(s32*)(p + 0x198);
+        const s32 handle = *(s32*)(p + 0x198);
         s32 talkRoom = *(s32*)(p + 4);
         fn_8038AD24(*(s32*)(p + 0x2a4), 0x168, handle, talkRoom, pos, 4);
         *(s32*)(p + 0x240) = 12;
@@ -1708,7 +1813,7 @@ extern "C" void fn_802C4498(char* p) {
         if (!Talk_IsFinished(*(s32*)(p + 0x2a4), *(s32*)(p + 0x198))) {
             return;
         }
-        if (*(u8*)(lbl_8053AAF8 + 0x7e) == 1) {
+        if (*(u8*)(gGameContext + 0x7e) == 1) {
             if (fn_8023061C(*(s32*)(p + 0x2a0), 0) == 1) {
                 *(s32*)(p + 0x240) = 2;
             }
@@ -1718,7 +1823,7 @@ extern "C" void fn_802C4498(char* p) {
         return;
     }
     if (*(s32*)(p + 0x240) >= 2 && *(s32*)(p + 0x240) != 9 && *(s32*)(p + 4) < 8) {
-        fn_8030C210(*(s32*)(lbl_8053AB10 + 0x24),
+        Camera_AddFocusPoint(*(s32*)(gGraphicsMgr + 0x24),
                     JGeometry::TVec3<f32>(*(f32*)(p + 0xc), *(f32*)(p + 0x10) - *(f32*)(p + 0x14), lbl_80540C74));
     }
     if (*(u8*)(p + 0x2b5) == 0) {
@@ -1728,7 +1833,7 @@ extern "C" void fn_802C4498(char* p) {
     if (*(s32*)(p + 0x294) < 0x2c88) {
         return;
     }
-    key0ReturnHome(p);
+    key0ReturnHomeT(p);
 }
 #pragma opt_lifetimes reset
 
@@ -1736,159 +1841,158 @@ extern "C" void Key0_RegisterUsed(char* p) {
     key0Register(p);
 }
 
-extern "C" u8 fn_802D7544(void* mgr, s32 index);
-extern "C" void fn_802D7584(void* mgr, s32 index, s32 value);
-extern "C" u8 fn_8022F9E4(s32 index, void* a, s32 b, s32 c);
+extern "C" u8 AreaManager_GetActorFlag(void* mgr, s32 index);
+extern "C" void AreaManager_SetActorFlag(void* mgr, s32 index, s32 value);
+extern "C" u8 TryPlayerPickUpActor(s32 index, void* a, s32 b, s32 c);
 extern "C" u8 isRoomSwitchSet(void* mgr, s32 index);
 extern "C" u8 fn_802DCD0C(void* mgr);
 #pragma opt_lifetimes off
-extern "C" void fn_802C52DC(u8* p) {
-    u32 packed;
-    s32 x18;
-    u32 kind;
-    *(u32*)(p + 0x280) = *(u32*)(p + 0x90) & 0x1f;
-    *(u32*)(p + 0x27c) = *(u32*)(p + 0x90) >> 7 & 0xf;
-    *(u32*)(p + 0x278) = *(u32*)(p + 0x90) >> 12 & 0x1f;
-    *(u32*)(p + 0x270) = *(u32*)(p + 0x90) >> 22 & 0x1f;
-    *(u32*)(p + 0x274) = *(u32*)(p + 0x90) >> 17 & 0x1f;
-    u32 flag = *(u32*)(p + 0x90) >> 5 & 1;
-    *(u32*)(p + 0x26c) = *(u32*)(p + 4);
-    *(s32*)(p + 0x290) = -1;
-    *(s32*)(p + 0x28c) = -1;
-    if (*(s32*)(p + 0x27c) != 1) {
-        *(s32*)(p + 0xb0) = 0x20000;
+// Decode the key spawn parameters, select its initial state and set its collision bounds.
+extern "C" void Key0_Init(u8* actor) {
+    u32 linkId;
+    s32 areaIdLow;
+    u32 keyType;
+    *(u32*)(actor + 0x280) = *(u32*)(actor + 0x90) & 0x1f;
+    *(u32*)(actor + 0x27c) = *(u32*)(actor + 0x90) >> 7 & 0xf;
+    *(u32*)(actor + 0x278) = *(u32*)(actor + 0x90) >> 12 & 0x1f;
+    *(u32*)(actor + 0x270) = *(u32*)(actor + 0x90) >> 22 & 0x1f;
+    *(u32*)(actor + 0x274) = *(u32*)(actor + 0x90) >> 17 & 0x1f;
+    u32 spawnBit5 = *(u32*)(actor + 0x90) >> 5 & 1;
+    *(u32*)(actor + 0x26c) = *(u32*)(actor + 4);
+    *(s32*)(actor + 0x290) = -1;
+    *(s32*)(actor + 0x28c) = -1;
+    if (*(s32*)(actor + 0x27c) != 1) {
+        *(s32*)(actor + 0xb0) = 0x20000;
     }
-    *(s32*)(p + 0x284) = 2;
-    *(u8*)(p + 0x2b1) = 0;
-    *(u8*)(p + 0x2b5) = 0;
-    if ((*(u32*)(p + 0x90) & 0x800) == 0) {
-        f32 y = *(f32*)(p + 0x10);
-        f32 x = *(f32*)(p + 0xc);
-        *(f32*)(p + 0x230) = x;
-        *(f32*)(p + 0x234) = y;
-        x18 = *(u32*)((u8*)GetAreaManager() + 0x18);
-        u32 x14 = *(u32*)((u8*)GetAreaManager() + 0x14);
-        kind = *(u32*)(p + 0x280);
-        *(u32*)(p + 0x238) = ((kind & 0x1f) << 24) | ((x14 & 0xff) << 16) | ((x18 & 0xff) << 8) | (*(u32*)(p + 4) & 0xff);
-        *(s32*)(p + 0x23c) = 0;
-    } else if (flag != 0) {
-        *(u8*)(p + 0x2b5) = 1;
+    *(s32*)(actor + 0x284) = 2;
+    *(u8*)(actor + 0x2b1) = 0;
+    *(u8*)(actor + 0x2b5) = 0;
+    if ((*(u32*)(actor + 0x90) & 0x800) == 0) {
+        f32 y = *(f32*)(actor + 0x10);
+        f32 x = *(f32*)(actor + 0xc);
+        *(f32*)(actor + 0x230) = x;
+        *(f32*)(actor + 0x234) = y;
+        areaIdLow = *(u32*)((u8*)GetAreaManager() + 0x18);
+        u32 areaIdHigh = *(u32*)((u8*)GetAreaManager() + 0x14);
+        keyType = *(u32*)(actor + 0x280);
+        *(u32*)(actor + 0x238) = ((keyType & 0x1f) << 24) | ((areaIdHigh & 0xff) << 16) | ((areaIdLow & 0xff) << 8) | (*(u32*)(actor + 4) & 0xff);
+        *(s32*)(actor + 0x23c) = 0;
+    } else if (spawnBit5 != 0) {
+        *(u8*)(actor + 0x2b5) = 1;
     }
-    switch (*(u32*)(p + 0x27c)) {
+    switch (*(u32*)(actor + 0x27c)) {
     case 0:
-        if (fn_802D7544(GetAreaManager(), *(s32*)(p + 0x16c))) {
-            *(u8*)(p + 0x11c) = 0;
+        if (AreaManager_GetActorFlag(GetAreaManager(), *(s32*)(actor + 0x16c))) {
+            *(u8*)(actor + 0x11c) = 0;
         } else {
-            fn_802D7584(GetAreaManager(), *(s32*)(p + 0x16c), 1);
-            *(s32*)(p + 0x240) = 2;
+            AreaManager_SetActorFlag(GetAreaManager(), *(s32*)(actor + 0x16c), 1);
+            *(s32*)(actor + 0x240) = 2;
         }
         break;
     case 1:
-        if (fn_8022F9E4(*(s32*)(p + 0x278), *(void**)(p + 0x198), 0, 0)) {
-            *(s32*)(p + 0x240) = 4;
+        if (TryPlayerPickUpActor(*(s32*)(actor + 0x278), *(void**)(actor + 0x198), 0, 0)) {
+            *(s32*)(actor + 0x240) = 4;
         } else {
-            *(s32*)(p + 0x240) = 8;
-            *(s32*)(p + 0x23c) = *(s32*)(p + 0x278);
+            *(s32*)(actor + 0x240) = 8;
+            *(s32*)(actor + 0x23c) = *(s32*)(actor + 0x278);
         }
         break;
     case 2:
-        if (!isRoomSwitchSet(GetAreaManager(), *(s32*)(p + 0x270))) {
-            *(s32*)(p + 0x240) = 0;
+        if (!isRoomSwitchSet(GetAreaManager(), *(s32*)(actor + 0x270))) {
+            *(s32*)(actor + 0x240) = 0;
         } else {
-            *(u8*)(p + 0x11c) = 0;
+            *(u8*)(actor + 0x11c) = 0;
         }
         break;
     case 3:
-        *(s32*)(p + 0x240) = 6;
+        *(s32*)(actor + 0x240) = 6;
         break;
     case 4:
-        if (!isRoomSwitchSet(GetAreaManager(), *(s32*)(p + 0x270))) {
-            *(s32*)(p + 0x240) = 1;
+        if (!isRoomSwitchSet(GetAreaManager(), *(s32*)(actor + 0x270))) {
+            *(s32*)(actor + 0x240) = 1;
         } else {
-            *(u8*)(p + 0x11c) = 0;
+            *(u8*)(actor + 0x11c) = 0;
         }
         break;
     case 5: {
-        *(s32*)(p + 0x240) = 4;
-        *(u8*)(p + 0x2b1) = 1;
-        u32 k = *(u32*)(p + 0x280);
-        packed = (*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29);
-        packed = __rlwimi(packed, k, 24, 3, 7);
-        packed = __rlwimi(packed, *(u32*)(p + 4), 0, 24, 31);
+        *(s32*)(actor + 0x240) = 4;
+        *(u8*)(actor + 0x2b1) = 1;
+        linkId = ((*(u32*)(actor + 0x280) & 0x1f) << 24) | key0ModeFlag(actor);
+        linkId = __rlwimi(linkId, *(u32*)(actor + 4), 0, 24, 31);
         if (!fn_802DCD0C(GetAreaManager())) {
-            x18 = *(u32*)((u8*)GetAreaManager() + 0x18);
-            packed |= ((x18 & 0xff) << 8) | ((*(u32*)((u8*)GetAreaManager() + 0x14) & 0xff) << 16);
+            areaIdLow = *(u32*)((u8*)GetAreaManager() + 0x18);
+            linkId |= ((areaIdLow & 0xff) << 8) | ((*(u32*)((u8*)GetAreaManager() + 0x14) & 0xff) << 16);
         } else {
-            packed = *(u16*)(p + 0x2aa) << 8;
+            linkId = *(u16*)(actor + 0x2aa) << 8;
         }
-        Key0Pt key(*(f32*)(p + 0x230), *(f32*)(p + 0x234));
-        Key0Pt pos(*(f32*)(p + 0xc), *(f32*)(p + 0x10));
-        u32 id = *(u32*)(p + 0x238);
-        key0LinkPoints(key, pos, packed, id);
+        Key0Pt keyPos(*(f32*)(actor + 0x230), *(f32*)(actor + 0x234));
+        Key0Pt actorPos(*(f32*)(actor + 0xc), *(f32*)(actor + 0x10));
+        u32 keyId = *(u32*)(actor + 0x238);
+        key0LinkPoints(keyPos, actorPos, linkId, keyId);
         break;
     }
     case 6:
-        if (fn_802D7544(GetAreaManager(), *(s32*)(p + 0x16c))) {
-            *(u8*)(p + 0x11c) = 0;
+        if (AreaManager_GetActorFlag(GetAreaManager(), *(s32*)(actor + 0x16c))) {
+            *(u8*)(actor + 0x11c) = 0;
         } else {
-            *(s32*)(p + 0x240) = 2;
-            *(s32*)(p + 0xb0) = 0;
-            *(s32*)(p + 0x240) = 9;
+            *(s32*)(actor + 0x240) = 2;
+            *(s32*)(actor + 0xb0) = 0;
+            *(s32*)(actor + 0x240) = 9;
         }
         break;
     case 7:
     case 8:
     default:
-        *(s32*)(p + 0x240) = 2;
+        *(s32*)(actor + 0x240) = 2;
         break;
     }
-    *(u8*)(p + 0x2ad) = 0xff;
-    *(u8*)(p + 0x2b4) = 1;
-    *(JGeometry::TVec3<f32>*)(p + 0x260) = *(JGeometry::TVec3<f32>*)(p + 0xc);
-    *(s32*)(p + 0x26c) = *(s32*)(p + 4);
-    if (*(s32*)(p + 0x280) == 0) {
-        f32 a;
-        f32 b;
-        b = -6.0f;
-        a = -4.0f;
-        *(f32*)(p + 0x60) = a;
-        *(f32*)(p + 0x64) = b;
-        f32 d;
-        f32 c;
-        c = 4.0f;
-        d = 6.0f;
-        *(f32*)(p + 0x68) = c;
-        *(f32*)(p + 0x6c) = d;
-    } else if (*(s32*)(p + 0x280) == 1 || *(s32*)(p + 0x280) >= 6) {
-        *(f32*)(p + 0x60) = lbl_80540CA4;
-        *(f32*)(p + 0x64) = lbl_80540CA4;
-        *(f32*)(p + 0x68) = lbl_80540C84;
-        *(f32*)(p + 0x6c) = lbl_80540C84;
+    *(u8*)(actor + 0x2ad) = 0xff;
+    *(u8*)(actor + 0x2b4) = 1;
+    *(JGeometry::TVec3<f32>*)(actor + 0x260) = *(JGeometry::TVec3<f32>*)(actor + 0xc);
+    *(s32*)(actor + 0x26c) = *(s32*)(actor + 4);
+    if (*(s32*)(actor + 0x280) == 0) {
+        f32 minX;
+        f32 minY;
+        minY = -6.0f;
+        minX = -4.0f;
+        *(f32*)(actor + 0x60) = minX;
+        *(f32*)(actor + 0x64) = minY;
+        f32 maxY;
+        f32 maxX;
+        maxX = 4.0f;
+        maxY = 6.0f;
+        *(f32*)(actor + 0x68) = maxX;
+        *(f32*)(actor + 0x6c) = maxY;
+    } else if (*(s32*)(actor + 0x280) == 1 || *(s32*)(actor + 0x280) >= 6) {
+        *(f32*)(actor + 0x60) = -6.0f;
+        *(f32*)(actor + 0x64) = -6.0f;
+        *(f32*)(actor + 0x68) = 6.0f;
+        *(f32*)(actor + 0x6c) = 6.0f;
     } else {
-        *(f32*)(p + 0x60) = lbl_80540CA8;
-        *(f32*)(p + 0x64) = lbl_80540CA8;
-        *(f32*)(p + 0x68) = lbl_80540C88;
-        *(f32*)(p + 0x6c) = lbl_80540C88;
+        *(f32*)(actor + 0x60) = -8.0f;
+        *(f32*)(actor + 0x64) = -8.0f;
+        *(f32*)(actor + 0x68) = 8.0f;
+        *(f32*)(actor + 0x6c) = 8.0f;
     }
-    *(f32*)(p + 0x80) = lbl_80540CA4;
-    *(f32*)(p + 0x84) = lbl_80540CA4;
-    *(f32*)(p + 0x88) = lbl_80540C84;
-    *(f32*)(p + 0x8c) = lbl_80540C84;
-    *(s32*)(p + 0x288) = 0;
-    *(u8*)(p + 0x2b2) = 0;
-    *(u8*)(p + 0x2b3) = 0;
-    *(u8*)(p + 0x2af) = 0;
-    *(s32*)(p + 0x294) = 0;
-    *(u8*)(p + 0x2ae) = 0;
-    *(u8*)(p + 0x2b0) = 0;
-    *(u16*)(p + 0x2a8) = 0xffff;
-    *(s32*)(p + 0x298) = -1;
-    *(s32*)(p + 0x29c) = -1;
-    s32 x18End = *(u32*)((u8*)GetAreaManager() + 0x18);
-    *(u16*)(p + 0x2aa) = (x18End & 0xff) | ((*(u32*)((u8*)GetAreaManager() + 0x14) & 0xff) << 8);
-    *(s32*)(p + 0x2a0) = -1;
-    if (flag == 0) {
-        *(s32*)(p + 0x2a4) = -1;
+    *(f32*)(actor + 0x80) = -6.0f;
+    *(f32*)(actor + 0x84) = -6.0f;
+    *(f32*)(actor + 0x88) = 6.0f;
+    *(f32*)(actor + 0x8c) = 6.0f;
+    *(s32*)(actor + 0x288) = 0;
+    *(u8*)(actor + 0x2b2) = 0;
+    *(u8*)(actor + 0x2b3) = 0;
+    *(u8*)(actor + 0x2af) = 0;
+    *(s32*)(actor + 0x294) = 0;
+    *(u8*)(actor + 0x2ae) = 0;
+    *(u8*)(actor + 0x2b0) = 0;
+    *(u16*)(actor + 0x2a8) = 0xffff;
+    *(s32*)(actor + 0x298) = -1;
+    *(s32*)(actor + 0x29c) = -1;
+    s32 currentAreaLow = *(u32*)((u8*)GetAreaManager() + 0x18);
+    *(u16*)(actor + 0x2aa) = (currentAreaLow & 0xff) | ((*(u32*)((u8*)GetAreaManager() + 0x14) & 0xff) << 8);
+    *(s32*)(actor + 0x2a0) = -1;
+    if (spawnBit5 == 0) {
+        *(s32*)(actor + 0x2a4) = -1;
     }
 }
 #pragma opt_lifetimes reset

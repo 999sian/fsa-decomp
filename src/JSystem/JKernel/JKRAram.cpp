@@ -107,38 +107,39 @@ void JKRAram::changeGroupIdIfNeed(u8* data, int groupId) {
 }
 
 // i really need/figure out better parameter names
-JKRAramBlock *JKRAram::mainRamToAram(u8 *buf, u32 bufSize, u32 alignedSize, JKRExpandSwitch expandSwitch, u32 fileSize, JKRHeap *heap, int id, u32 *pSize)
+JKRAramBlock *JKRAram::mainRamToAram(u8 *src, u32 aramAddress, u32 transferSize, JKRExpandSwitch expandSwitch, u32 bufferSize, JKRHeap *heap, int groupId, u32 *outTransferSize)
 {
+    // Copy to ARAM, expanding compressed input first and allocating a block if no address was supplied.
     JKRAramBlock *block = nullptr;
-    checkOkAddress(buf, bufSize, nullptr, 0);
+    checkOkAddress(src, aramAddress, nullptr, 0);
     if (expandSwitch == EXPAND_SWITCH_DECOMPRESS)
     {
-        expandSwitch = (JKRCheckCompressed_noASR(buf) == JKRCOMPRESSION_NONE) ? EXPAND_SWITCH_DEFAULT : EXPAND_SWITCH_DECOMPRESS;
+        expandSwitch = (JKRCheckCompressed_noASR(src) == JKRCOMPRESSION_NONE) ? EXPAND_SWITCH_DEFAULT : EXPAND_SWITCH_DECOMPRESS;
     }
     if (expandSwitch == EXPAND_SWITCH_DECOMPRESS)
     {
-        u32 expandSize = JKRDecompExpandSize(buf);
-        if (fileSize == 0 || fileSize > expandSize)
+        u32 expandedSize = JKRDecompExpandSize(src);
+        if (bufferSize == 0 || bufferSize > expandedSize)
         {
-            fileSize = ALIGN_NEXT(expandSize, 32);
+            bufferSize = ALIGN_NEXT(expandedSize, 32);
         }
-        if (bufSize == 0)
+        if (aramAddress == 0)
         {
-            block = JKRAllocFromAram(fileSize, JKRAramHeap::AM_Head);
+            block = JKRAllocFromAram(bufferSize, JKRAramHeap::AM_Head);
             if (block == nullptr)
                 return nullptr;
 
-            block->newGroupID(decideAramGroupId(id));
-            bufSize = block->getAddress();
+            block->newGroupID(decideAramGroupId(groupId));
+            aramAddress = block->getAddress();
         }
-        if (alignedSize == 0 || alignedSize > expandSize)
-            alignedSize = ALIGN_NEXT(expandSize, 32);
+        if (transferSize == 0 || transferSize > expandedSize)
+            transferSize = ALIGN_NEXT(expandedSize, 32);
 
-        if (alignedSize > fileSize)
-            alignedSize = fileSize;
+        if (transferSize > bufferSize)
+            transferSize = bufferSize;
 
-        void *allocatedMem = JKRAllocFromHeap(heap, fileSize, -32);
-        if (allocatedMem == nullptr)
+        void *expandedData = JKRAllocFromHeap(heap, bufferSize, -32);
+        if (expandedData == nullptr)
         {
             if (block != nullptr)
             {
@@ -148,34 +149,34 @@ JKRAramBlock *JKRAram::mainRamToAram(u8 *buf, u32 bufSize, u32 alignedSize, JKRE
         }
         else
         {
-            JKRDecompress(buf, (u8 *)allocatedMem, fileSize, 0);
-            JKRAramPcs(0, (u32)allocatedMem, bufSize, alignedSize, block);
-            JKRFreeToHeap(heap, allocatedMem);
+            JKRDecompress(src, (u8 *)expandedData, bufferSize, 0);
+            JKRAramPcs(JKR_MAIN_TO_ARAM, (u32)expandedData, aramAddress, transferSize, block);
+            JKRFreeToHeap(heap, expandedData);
             block = block == nullptr ? (JKRAramBlock *)-1 : block;
-            if (pSize != nullptr)
+            if (outTransferSize != nullptr)
             {
-                *pSize = alignedSize;
+                *outTransferSize = transferSize;
             }
         }
     }
     else
     {
-        if (fileSize != 0 && alignedSize > fileSize)
-            alignedSize = fileSize;
-        if (bufSize == 0)
+        if (bufferSize != 0 && transferSize > bufferSize)
+            transferSize = bufferSize;
+        if (aramAddress == 0)
         {
-            block = JKRAllocFromAram(alignedSize, JKRAramHeap::AM_Head);
-            block->newGroupID(decideAramGroupId(id));
+            block = JKRAllocFromAram(transferSize, JKRAramHeap::AM_Head);
+            block->newGroupID(decideAramGroupId(groupId));
             if (block == nullptr)
                 return nullptr;
 
-            bufSize = block->getAddress();
+            aramAddress = block->getAddress();
         }
 
-        JKRAramPcs(0, (u32)buf, bufSize, alignedSize, block);
+        JKRAramPcs(JKR_MAIN_TO_ARAM, (u32)src, aramAddress, transferSize, block);
         block = block == nullptr ? (JKRAramBlock *)-1 : block;
-        if (pSize != nullptr)
-            *pSize = alignedSize;
+        if (outTransferSize != nullptr)
+            *outTransferSize = transferSize;
     }
     return block;
 }
@@ -352,12 +353,13 @@ int JKRDecompressFromAramToMainRam(u32 src, void *dst, u32 srcLength, u32 dstLen
 }
 
 
+/* Decode the requested Yaz0 range from ARAM, keeping skipped bytes in the history buffer. */
 int decompSZS_subroutine(u8 *src, u8 *dest)
 {
-    u8 *endPtr;
-    s32 validBitCount = 0;
-    s32 currCodeByte = 0;
-    u32 ts = 0;
+    u8 *destEnd;
+    s32 bitsLeft = 0;
+    s32 controlByte = 0;
+    u32 bytesWritten = 0;
 
     if (src[0] != 'Y' || src[1] != 'a' || src[2] != 'z' || src[3] != '0')
     {
@@ -365,26 +367,26 @@ int decompSZS_subroutine(u8 *src, u8 *dest)
     }
 
     SYaz0Header *header = (SYaz0Header *)src;
-    endPtr = dest + (header->length - fileOffset);
-    if (endPtr > dest + maxDest)
+    destEnd = dest + (header->length - fileOffset);
+    if (destEnd > dest + maxDest)
     {
-        endPtr = dest + maxDest;
+        destEnd = dest + maxDest;
     }
 
-    src += 0x10;
+    src += sizeof(SYaz0Header);
     do
     {
-        if (validBitCount == 0)
+        if (bitsLeft == 0)
         {
             if ((src > srcLimit) && transLeft)
             {
                 src = nextSrcData(src);
             }
-            currCodeByte = *src;
-            validBitCount = 8;
+            controlByte = *src;
+            bitsLeft = 8;
             src++;
         }
-        if (currCodeByte & 0x80)
+        if (controlByte & 0x80)
         {
             if (fileOffset != 0)
             {
@@ -392,8 +394,8 @@ int decompSZS_subroutine(u8 *src, u8 *dest)
                 {
                     *dest = *src;
                     dest++;
-                    ts++;
-                    if (dest == endPtr)
+                    bytesWritten++;
+                    if (dest == destEnd)
                     {
                         break;
                     }
@@ -410,8 +412,8 @@ int decompSZS_subroutine(u8 *src, u8 *dest)
                 *dest = *src;
                 dest++;
                 src++;
-                ts++;
-                if (dest == endPtr)
+                bytesWritten++;
+                if (dest == destEnd)
                 {
                     break;
                 }
@@ -420,13 +422,13 @@ int decompSZS_subroutine(u8 *src, u8 *dest)
         }
         else
         {
-            u32 dist = src[1] | (src[0] & 0x0f) << 8;
-            s32 numBytes = src[0] >> 4;
+            u32 distanceMinusOne = src[1] | (src[0] & 0x0f) << 8;
+            s32 copyLength = src[0] >> 4;
             src += 2;
             u8 *copySource;
             if (fileOffset != 0)
             {
-                copySource = refCurrent - dist - 1;
+                copySource = refCurrent - distanceMinusOne - 1;
                 if (copySource < refBuf)
                 {
                     copySource += refEnd - refBuf;
@@ -434,16 +436,16 @@ int decompSZS_subroutine(u8 *src, u8 *dest)
             }
             else
             {
-                copySource = dest - dist - 1;
+                copySource = dest - distanceMinusOne - 1;
             }
-            if (numBytes == 0)
+            if (copyLength == 0)
             {
-                numBytes = *src + 0x12;
+                copyLength = *src + 0x12;
                 src += 1;
             }
             else
             {
-                numBytes += 2;
+                copyLength += 2;
             }
             if (fileOffset != 0)
             {
@@ -453,8 +455,8 @@ int decompSZS_subroutine(u8 *src, u8 *dest)
                     {
                         *dest = *copySource;
                         dest++;
-                        ts++;
-                        if (dest == endPtr)
+                        bytesWritten++;
+                        if (dest == destEnd)
                         {
                             break;
                         }
@@ -470,8 +472,8 @@ int decompSZS_subroutine(u8 *src, u8 *dest)
                         copySource = refBuf;
                     }
                     readCount++;
-                    numBytes--;
-                } while (numBytes != 0);
+                    copyLength--;
+                } while (copyLength != 0);
             }
             else
             {
@@ -479,21 +481,21 @@ int decompSZS_subroutine(u8 *src, u8 *dest)
                 {
                     *dest = *copySource;
                     dest++;
-                    ts++;
-                    if (dest == endPtr)
+                    bytesWritten++;
+                    if (dest == destEnd)
                     {
                         break;
                     }
                     readCount++;
-                    numBytes--;
+                    copyLength--;
                     copySource++;
-                } while (numBytes != 0);
+                } while (copyLength != 0);
             }
         }
-        currCodeByte <<= 1;
-        validBitCount--;
-    } while (dest < endPtr);
-    *tsPtr = ts;
+        controlByte <<= 1;
+        bitsLeft--;
+    } while (dest < destEnd);
+    *tsPtr = bytesWritten;
     return 0;
 }
 

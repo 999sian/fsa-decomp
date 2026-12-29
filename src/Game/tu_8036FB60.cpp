@@ -21,15 +21,15 @@ extern const s32 lbl_80474F20[4] = {0, 1, 2, 3};
 extern const s32 lbl_80474F30[4] = {2, 0, 1, 3};
 extern const s32 lbl_80474F40[3] = {0x507, 0x507, 0x508};
 extern const s32 lbl_80474F4C[4] = {1, 0, 3, 2};
-extern "C" const s32 lbl_80474F5C[4] = {0x403f3, 0x403f6, 0x403f9, 0x403fa};
+extern "C" const s32 sFormationJijiParams[4] = {0x403f3, 0x403f6, 0x403f9, 0x403fa};
 extern "C" void* ActorPool_GetByHandle(void*, s32);
-extern "C" const f32 lbl_80542DC0;
-extern "C" void fn_80371D50(void*, s32);
+extern "C" const f32 sFormationPlayerNearDistance;
+extern "C" void Formation_StartLayout(void*, s32);
 extern "C" void PlayMenuSound(void*, s32, s32);
-extern "C" void fn_8037B374(void*, JGeometry::TVec3<f32>*, s32);
+extern "C" void Jiji_SetPositionAndDirection(void*, JGeometry::TVec3<f32>*, s32);
 
 extern "C" u8 fn_8038BD08(s32, s32, u32, JGeometry::TVec3<f32>*, s32);
-extern "C" void fn_8022FEB8(f32* box, s32 a, s32 b, s32 c, s32 d);
+extern "C" void Players_OfferInteractionInArea(f32* box, s32 a, s32 b, s32 c, s32 d);
 extern "C" s32 Talk_GetRequestingPlayer(s32 b);
 extern "C" void fn_8022FF8C(s32 a, f32* box, s32 b, s32 c, s32 d, s32 e);
 extern "C" u8 fn_802300EC(void);
@@ -51,19 +51,19 @@ extern "C" void fn_803721F4(char* self);
 extern "C" u8 fn_8023ED8C(int);
 extern "C" void fn_80230C6C(int);
 extern "C" u8 fn_8023E854(int);
-extern "C" void fn_8023DFF4(int, void*);
+extern "C" void Player_AddDisplacement(int, void*);
 extern "C" int GetPlayerFormation(int);
 extern "C" u8 fn_802341D0(int);
 extern "C" void fn_803703C8(void* self);
 extern "C" void fn_8022FE80(int, int, int, int, int);
-extern "C" unsigned char fn_80388EEC(int);
+extern "C" unsigned char Talk_TryFinish(int);
 extern "C" unsigned char fn_80230534(int);
-extern "C" void fn_8022CA6C(int, int, int);
+extern "C" void SetPlayerFormation(int, int, int);
 extern "C" void fn_8023077C(void);
 extern "C" void Sound_StartBgm(void*, int, int, int);
 extern "C" void __dt__5ActorFv(void*, int);
 struct FSAObj {
-	void fn_803717CC();
+	void Formation_CheckCameraPanTrigger();
 	void fn_80371284();
 	void fn_803711F0();
 	void fn_8037100C();
@@ -80,7 +80,7 @@ typedef void (FSAObj::*FSAStateUpdateFn)();
 
 // State handlers, indexed by the state at +0x230.
 FSAStateUpdateFn lbl_804AE420[12] = {
-	&FSAObj::fn_803717CC,
+	&FSAObj::Formation_CheckCameraPanTrigger,
 	&FSAObj::fn_80371284,
 	&FSAObj::fn_803711F0,
 	&FSAObj::fn_8037100C,
@@ -94,10 +94,10 @@ FSAStateUpdateFn lbl_804AE420[12] = {
 	&FSAObj::fn_803704E8,
 };
 typedef FSAStateUpdateFn FSAStateFn;
-extern "C" s32 fn_8022EA0C(s32);
+extern "C" s32 ResolveLinkedPlayerIndex(s32);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32);
-extern "C" void fn_80239914(JGeometry::TBox2<f32>* box, s32 room, s32 handle);
-extern "C" void fn_8036FB60(char* self);
+extern "C" void Players_RegisterArea(JGeometry::TBox2<f32>* box, s32 room, s32 handle);
+extern "C" void Formation_MoveJijiMembers(char* self);
 extern "C" unsigned char __vt__4FGAL[];
 extern void* gSoundMgr;
 extern const float lbl_80542E00;
@@ -112,7 +112,7 @@ static inline void* getActorByID(s32 id) {
 	return ActorPool_GetByHandle(GetActorPool(), id);
 }
 void operator delete(void* p);
-extern void* lbl_8053AB10;
+extern void* gGraphicsMgr;
 extern const float lbl_80542DF4;
 extern const float lbl_80542DF8;
 extern const float lbl_80542DFC;
@@ -136,100 +136,132 @@ struct FormationMembers {
 };
 
 extern const s32 lbl_80474F4C[];
-extern "C" void fn_8036FB60(char* self) {
- s32 k;
- s32 j;
- s32 i;
- u8 found = 0;
- if (*(u8*)(self+0x398)==1) {
-  for (j=0;j<4;j++) {
-   for (i=0;i<4;i++) {
-    if (PSVECDistance((Vec*)(self+0x264+i*12),(Vec*)(self+0x294+j*12)) < lbl_80542DC0) {
-     found=1;
-     break;
+// Updates the four 'JIJI' actors demonstrating formations: pauses the timer while any player stands
+// near a settled member, otherwise syncs each JIJI actor's position and facing, advances members
+// toward their target positions, snaps them into place with a sound when the timer hits 0x76, and
+// cycles to the next layout when the timer reaches 0.
+extern "C" void Formation_MoveJijiMembers(char* self) {
+    enum {
+        FORMATION_STATE_WAIT_CAMERA = 0,
+        FORMATION_STATE_WAIT_LESSON = 3,
+        FORMATION_LAYOUT_MASK = 3,
+        JIJI_DIRECTION_SCALE = 3,
+        FORMATION_ARRIVE_SOUND = 0x37
+    };
+
+    s32 memberIndex;
+    s32 jijiIndex;
+    s32 playerIndex;
+    u8 playerNearby = 0;
+
+    if (*(u8*)(self + FORMATION_SETTLED) == 1) {
+        for (jijiIndex = 0; jijiIndex < FORMATION_MEMBER_COUNT; jijiIndex++) {
+            for (playerIndex = 0; playerIndex < FORMATION_MEMBER_COUNT; playerIndex++) {
+                if (PSVECDistance((Vec*)(self + FORMATION_PLAYER_POSITIONS + playerIndex * 12),
+                                  (Vec*)(self + FORMATION_MEMBER_POSITIONS + jijiIndex * 12)) <
+                    sFormationPlayerNearDistance) {
+                    playerNearby = 1;
+                    break;
+                }
+            }
+            if (playerNearby == 1) {
+                break;
+            }
+        }
     }
-   }
-   if (found==1) break;
-  }
- }
- if (found==1) {
-  ++*(s32*)(self+0x238);
- } else {
-  for (k=0;k<4;k++) {
-   JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)(self+0x294+k*12);
-   fn_8037B374(*(void**)(self+0x3b0+k*4), &pos, *(s32*)(self+0x340+k*4)*3);
-  }
-  s32 state=*(s32*)(self+0x230);
-  if (state==0 || state==3 || state==11 || *(u8*)(self+0x398)!=1) {
-   if (*(s32*)(self+0x238)==0) {
-    ++*(s32*)(self+0x234);
-    *(s32*)(self+0x234) &= 3;
-    fn_80371D50(self,*(s32*)(self+0x234));
-   } else {
-    ((JGeometry::TVec3<f32>*)(self+0x294))->add(*(JGeometry::TVec3<f32>*)(self+0x2f4));
-    ((JGeometry::TVec3<f32>*)(self+0x2a0))->add(*(JGeometry::TVec3<f32>*)(self+0x300));
-    ((JGeometry::TVec3<f32>*)(self+0x2ac))->add(*(JGeometry::TVec3<f32>*)(self+0x30c));
-    ((JGeometry::TVec3<f32>*)(self+0x2b8))->add(*(JGeometry::TVec3<f32>*)(self+0x318));
-    if (*(s32*)(self+0x238)==0x76) {
-     f32 zero = lbl_80542DC4;
-     for (k=0;k<4;k++) {
-      *(JGeometry::TVec3<f32>*)(self+0x294+k*12)=*(JGeometry::TVec3<f32>*)(self+0x2c4+k*12);
-      *(f32*)(self+0x2fc+k*12)=zero;
-      *(f32*)(self+0x2f8+k*12)=zero;
-      *(f32*)(self+0x2f4+k*12)=zero;
-      PlayMenuSound(gSoundMgr,0x37,-1);
-     }
-    } else if (*(s32*)(self+0x238)<0x76) {
-     *(u8*)(self+0x398)=1;
+
+    if (playerNearby == 1) {
+        ++*(s32*)(self + FORMATION_TIMER);
+    } else {
+        for (memberIndex = 0; memberIndex < FORMATION_MEMBER_COUNT; memberIndex++) {
+            JGeometry::TVec3<f32> memberPos =
+                *(JGeometry::TVec3<f32>*)(self + FORMATION_MEMBER_POSITIONS + memberIndex * 12);
+            Jiji_SetPositionAndDirection(
+                *(void**)(self + FORMATION_JIJI_ACTORS + memberIndex * 4),
+                &memberPos,
+                *(s32*)(self + FORMATION_MEMBER_DIRECTIONS + memberIndex * 4) * JIJI_DIRECTION_SCALE);
+        }
+
+        s32 state = *(s32*)(self + FORMATION_STATE);
+        if (state == FORMATION_STATE_WAIT_CAMERA || state == FORMATION_STATE_WAIT_LESSON ||
+            state == FORMATION_STATE_IDLE || *(u8*)(self + FORMATION_SETTLED) != 1) {
+            if (*(s32*)(self + FORMATION_TIMER) == 0) {
+                ++*(s32*)(self + FORMATION_LAYOUT);
+                *(s32*)(self + FORMATION_LAYOUT) &= FORMATION_LAYOUT_MASK;
+                Formation_StartLayout(self, *(s32*)(self + FORMATION_LAYOUT));
+            } else {
+                ((JGeometry::TVec3<f32>*)(self + FORMATION_MEMBER_POSITIONS + 0 * 12))
+                    ->add(*(JGeometry::TVec3<f32>*)(self + FORMATION_MEMBER_VELOCITIES + 0 * 12));
+                ((JGeometry::TVec3<f32>*)(self + FORMATION_MEMBER_POSITIONS + 1 * 12))
+                    ->add(*(JGeometry::TVec3<f32>*)(self + FORMATION_MEMBER_VELOCITIES + 1 * 12));
+                ((JGeometry::TVec3<f32>*)(self + FORMATION_MEMBER_POSITIONS + 2 * 12))
+                    ->add(*(JGeometry::TVec3<f32>*)(self + FORMATION_MEMBER_VELOCITIES + 2 * 12));
+                ((JGeometry::TVec3<f32>*)(self + FORMATION_MEMBER_POSITIONS + 3 * 12))
+                    ->add(*(JGeometry::TVec3<f32>*)(self + FORMATION_MEMBER_VELOCITIES + 3 * 12));
+
+                if (*(s32*)(self + FORMATION_TIMER) == FORMATION_TIMER_ARRIVED) {
+                    f32 zero = lbl_80542DC4;
+                    for (memberIndex = 0; memberIndex < FORMATION_MEMBER_COUNT; memberIndex++) {
+                        *(JGeometry::TVec3<f32>*)(self + FORMATION_MEMBER_POSITIONS + memberIndex * 12) =
+                            *(JGeometry::TVec3<f32>*)(self + FORMATION_TARGET_POSITIONS + memberIndex * 12);
+                        *(f32*)(self + FORMATION_MEMBER_VELOCITIES + 8 + memberIndex * 12) = zero;
+                        *(f32*)(self + FORMATION_MEMBER_VELOCITIES + 4 + memberIndex * 12) = zero;
+                        *(f32*)(self + FORMATION_MEMBER_VELOCITIES + memberIndex * 12) = zero;
+                        PlayMenuSound(gSoundMgr, FORMATION_ARRIVE_SOUND, -1);
+                    }
+                } else if (*(s32*)(self + FORMATION_TIMER) < FORMATION_TIMER_ARRIVED) {
+                    *(u8*)(self + FORMATION_SETTLED) = 1;
+                }
+            }
+        }
     }
-   }
-  }
- }
 }
 
-extern "C" void SegmentChain_InitWithJijiActors(char* self)
+// Sets up the formation the way Formation_Init does, but with a 'JIJI' actor standing in for each of the
+// four members. They start in a row, 16 units apart, all facing left, and the leader stays hidden.
+extern "C" void Formation_InitWithJijiActors(char* self)
 {
-	*(s32*)(self + 0x238) = 0x50;
+	*(s32*)(self + FORMATION_TIMER) = 0x50;
 	static JGeometry::TVec3<f32> offsets[4] = {
 		JGeometry::TVec3<f32>(0.0f, 0.0f, 0.0f),
 		JGeometry::TVec3<f32>(16.0f, 0.0f, 0.0f),
 		JGeometry::TVec3<f32>(32.0f, 0.0f, 0.0f),
 		JGeometry::TVec3<f32>(48.0f, 0.0f, 0.0f),
 	};
-	*(s32*)(self + 0x230) = 0xb;
-	*(s32*)(self + 0x234) = 1;
-	for (s32 i = 0; i < 4; i++) {
-		*(JGeometry::TVec3<f32>*)(self + 0x2c4 + i * 0xc) = *(JGeometry::TVec3<f32>*)(self + 0xc) + offsets[i];
-		*(JGeometry::TVec3<f32>*)(self + 0x294 + i * 0xc) = *(JGeometry::TVec3<f32>*)(self + 0x2c4 + i * 0xc);
-		((JGeometry::TVec3<f32>*)(self + 0x2f4 + i * 0xc))->zero();
-		*(void**)(self + 0x3b0 + i * 4) = getActorByID(Actor_CreateByID(GetActorPool(), 0x4a494a49, *(u32*)(self + 4), self + 0x294 + i * 0xc, lbl_80474F5C[i], -1, -1));
-		*(s32*)(self + 0x340 + i * 4) = 1;
+	*(s32*)(self + FORMATION_STATE) = FORMATION_STATE_IDLE;
+	*(s32*)(self + FORMATION_LAYOUT) = FORMATION_ROW;
+	for (s32 member = 0; member < FORMATION_MEMBER_COUNT; member++) {
+		*(JGeometry::TVec3<f32>*)(self + FORMATION_TARGET_POSITIONS + member * 0xc) = *(JGeometry::TVec3<f32>*)(self + FORMATION_ORIGIN) + offsets[member];
+		*(JGeometry::TVec3<f32>*)(self + FORMATION_MEMBER_POSITIONS + member * 0xc) = *(JGeometry::TVec3<f32>*)(self + FORMATION_TARGET_POSITIONS + member * 0xc);
+		((JGeometry::TVec3<f32>*)(self + FORMATION_MEMBER_VELOCITIES + member * 0xc))->zero();
+		*(void**)(self + FORMATION_JIJI_ACTORS + member * 4) = getActorByID(Actor_CreateByID(GetActorPool(), 'JIJI', *(u32*)(self + 4), self + FORMATION_MEMBER_POSITIONS + member * 0xc, sFormationJijiParams[member], -1, -1));
+		*(s32*)(self + FORMATION_MEMBER_DIRECTIONS + member * 4) = FORMATION_DIRECTION_LEFT;
 	}
-	*(JGeometry::TVec3<f32>*)(self + 0x3c) = *(JGeometry::TVec3<f32>*)(self + 0x2f4);
-	*(s32*)(self + 0x360) = 8;
-	*(s32*)(self + 0x364) = 0;
-	*(JGeometry::TVec3<f32>*)(self + 0x324) = *(JGeometry::TVec3<f32>*)(self + 0x294);
-	*(s32*)(self + 0x368) = 0x386;
-	*(s32*)(self + 0x36c) = 0x10;
-	*(s32*)(self + 0x370) = 0;
-	*(s32*)(self + 0x394) = 0;
-	*(u8*)(self + 0x398) = 1;
-	*(u8*)(self + 0x399) = 0;
-	*(f32*)(self + 0x60) = -8.0f;
-	*(f32*)(self + 0x64) = -8.0f;
-	*(f32*)(self + 0x68) = 8.0f;
-	*(f32*)(self + 0x6c) = 8.0f;
-	*(s32*)(self + 0x3a0) = -1;
-	*(s32*)(self + 0x3a4) = 0;
-	*(u8*)(self + 0x3a8) = 0;
-	*(s32*)(self + 0x3ac) = 0;
-	((JGeometry::TVec3<f32>*)(self + 0x244))->zero();
-	((JGeometry::TVec3<f32>*)(self + 0x250))->zero();
-	*(f32*)(self + 0x25c) = 0.0f;
-	*(f32*)(self + 0x260) = 0.0f;
-	for (s32 i = 0; i < 4; i++) {
-		*(s32*)(self + 0x374 + i * 4) = 0;
-		*(s32*)(self + 0x384 + i * 4) = 0;
+	*(JGeometry::TVec3<f32>*)(self + FORMATION_VELOCITY) = *(JGeometry::TVec3<f32>*)(self + FORMATION_MEMBER_VELOCITIES);
+	*(s32*)(self + FORMATION_WALK_FRAME_TIMER) = 8;
+	*(s32*)(self + FORMATION_WALK_FRAME) = 0;
+	*(JGeometry::TVec3<f32>*)(self + FORMATION_LEADER_POSITION) = *(JGeometry::TVec3<f32>*)(self + FORMATION_MEMBER_POSITIONS);
+	*(s32*)(self + FORMATION_LEADER_SPRITE) = 0x386;
+	*(s32*)(self + FORMATION_LEADER_FRAME_TIMER) = 0x10;
+	*(s32*)(self + FORMATION_LEADER_FRAME) = 0;
+	*(s32*)(self + FORMATION_LESSON_STEP) = 0;
+	*(u8*)(self + FORMATION_SETTLED) = 1;
+	*(u8*)(self + FORMATION_LEADER_VISIBLE) = 0;
+	*(f32*)(self + FORMATION_HITBOX) = -8.0f;
+	*(f32*)(self + FORMATION_HITBOX + 0x4) = -8.0f;
+	*(f32*)(self + FORMATION_HITBOX + 0x8) = 8.0f;
+	*(f32*)(self + FORMATION_HITBOX + 0xc) = 8.0f;
+	*(s32*)(self + FORMATION_TALK_MEMBER) = -1;
+	*(s32*)(self + FORMATION_TALK_PLAYER) = 0;
+	*(u8*)(self + FORMATION_TALKING) = 0;
+	*(s32*)(self + FORMATION_TALK_COOLDOWN) = 0;
+	((JGeometry::TVec3<f32>*)(self + FORMATION_CAMERA_POSITION))->zero();
+	((JGeometry::TVec3<f32>*)(self + FORMATION_CAMERA_VELOCITY))->zero();
+	*(f32*)(self + FORMATION_VIEW_HALF_HEIGHT) = 0.0f;
+	*(f32*)(self + FORMATION_VIEW_HALF_HEIGHT_SPEED) = 0.0f;
+	for (s32 player = 0; player < 4; player++) {
+		*(s32*)(self + FORMATION_PLAYER_FRAME_TIMERS + player * 4) = 0;
+		*(s32*)(self + FORMATION_PLAYER_FRAMES + player * 4) = 0;
 	}
 }
 
@@ -241,7 +273,7 @@ extern "C" void fn_80370020(char* self) {
         if (*(s32*)(self + 0x3ac) == 0) {
             box.set(*(JGeometry::TBox2<f32>*)(self + 0x60));
             box.i.x += *(f32*)(self + 0x324); box.i.y += *(f32*)(self + 0x328); box.f.x += *(f32*)(self + 0x324); box.f.y += *(f32*)(self + 0x328);
-            fn_8022FEB8((f32*)&box, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
+            Players_OfferInteractionInArea((f32*)&box, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
             idx = Talk_GetRequestingPlayer(*(s32*)(self + 0x198));
             if (idx >= 0 && fn_802300EC()) {
                 if (PSVECDistance((Vec*)(self + idx * 0xc + 0x264), (Vec*)(self + 0x324)) <= lbl_80542DDC) {
@@ -328,7 +360,7 @@ extern "C" void fn_803703C8(void* self) {
     float y;
     float x;
     char* s = (char*)self;
-    char* a = *(char**)((char*)lbl_8053AB10 + 0x24);
+    char* a = *(char**)((char*)gGraphicsMgr + 0x24);
     float a10 = -*(float*)(a + 0x10);
     float a20 = -*(float*)(a + 0x20);
     if (fabs(a10 - lbl_80542DF4) < fabs(*(float*)(s + 0x250))) {
@@ -353,8 +385,8 @@ extern "C" void fn_803703C8(void* self) {
     sum = y + *(float*)(s + 0x25c);
     diff = y - *(float*)(s + 0x25c);
     x = *(float*)(s + 0x244);
-    *(u8*)(*(char**)((char*)lbl_8053AB10 + 0x24) + 0x179) = 1;
-    char* b = *(char**)((char*)lbl_8053AB10 + 0x24);
+    *(u8*)(*(char**)((char*)gGraphicsMgr + 0x24) + 0x179) = 1;
+    char* b = *(char**)((char*)gGraphicsMgr + 0x24);
     if (*(u8*)(b + 0x7f5) != 0) {
         return;
     }
@@ -421,7 +453,7 @@ extern "C" void fn_803706AC(char* self)
 	fn_803703C8(self);
 	fn_8023077C();
 	fn_8022FE80(0, *(int*)(self + 0x4), *(int*)(self + 0x198), 1, 0);
-	if (fn_80388EEC(0)) {
+	if (Talk_TryFinish(0)) {
 		int n = *(int*)(self + 0x394);
 		if (n >= 4) {
 			if (n == 4) {
@@ -442,7 +474,7 @@ extern "C" void fn_803706AC(char* self)
 static inline void move80370764ToTarget() {
     JGeometry::TVec3<f32>* p = GetPlayerPosition(0);
     JGeometry::TVec3<f32> d = JGeometry::TVec3<f32>(lbl_80542DE8, lbl_80542DEC, lbl_80542DC4) - *p;
-    if (PSVECMag((Vec*)&d) > lbl_80542DF0) fn_8023DFF4(0, &d);
+    if (PSVECMag((Vec*)&d) > lbl_80542DF0) Player_AddDisplacement(0, &d);
 }
 
 
@@ -464,7 +496,7 @@ extern "C" void fn_80370764(char* self)
 		}
 	}
 	if (GetPlayerFormation(0) == 4) {
-		fn_8022CA6C(0, 5, 0);
+		SetPlayerFormation(0, 5, 0);
 	}
 afterPlayerSetup:
 	*(s32*)(self + 0x23c) += 1; // frames spent in this state
@@ -473,7 +505,7 @@ afterPlayerSetup:
 		JGeometry::TVec3<f32> pos;
 		JGeometry::TVec3<f32>* playerPos = GetPlayerPosition(0);
 		pos = JGeometry::TVec3<f32>(lbl_80542DE8, lbl_80542DEC, lbl_80542DC4) - *playerPos;
-		if (PSVECMag((Vec*)&pos) > lbl_80542DF0) fn_8023DFF4(0, &pos);
+		if (PSVECMag((Vec*)&pos) > lbl_80542DF0) Player_AddDisplacement(0, &pos);
 		if (!fn_802341D0(0)) {
 			*(s32*)(self + 0x240) = 2;
 			return;
@@ -510,13 +542,13 @@ afterPlayerSetup:
 	}
 }
 #pragma opt_lifetimes reset
-extern "C" void fn_80371D50(void* self, s32 id);
+extern "C" void Formation_StartLayout(void* self, s32 id);
 extern "C" u8 fn_8038BD08(s32, s32, u32, JGeometry::TVec3<f32>*, s32);
-extern "C" void fn_8043D67C(void*, s32, s32, s32);
+extern "C" void Hud_ShowMessage(void*, s32, s32, s32);
 extern const s32 lbl_80474F10[];
 extern const s32 lbl_80474F20[];
-extern void* lbl_8053AAF8;
-extern void* lbl_8053AED0;
+extern void* gGameContext;
+extern void* gHud;
 extern "C" void fn_80370A7C(char* self)
 {
 	fn_803703C8(self);
@@ -536,15 +568,15 @@ extern "C" void fn_80370A7C(char* self)
 		}
 	} else {
 		fn_8022FE80(0, *(int*)(self + 0x4), *(int*)(self + 0x198), 1, 0);
-		if (fn_80388EEC(0)) {
+		if (Talk_TryFinish(0)) {
 			fn_80230534(0);
-			fn_8022CA6C(0, 5, 0);
+			SetPlayerFormation(0, 5, 0);
 			*(int*)(self + 0x230) = 7;
-			fn_80371D50(self, lbl_80474F20[*(int*)(self + 0x394)]);
-			if ((*(u8*)((char*)lbl_8053AAF8 + 0x83) & 3U) == 2) {
-				fn_8043D67C(lbl_8053AED0, 0x50b, 0, 0);
+			Formation_StartLayout(self, lbl_80474F20[*(int*)(self + 0x394)]);
+			if ((*(u8*)((char*)gGameContext + 0x83) & 3U) == 2) {
+				Hud_ShowMessage(gHud, 0x50b, 0, 0);
 			} else {
-				fn_8043D67C(lbl_8053AED0, 0x50c, 0, 0);
+				Hud_ShowMessage(gHud, 0x50c, 0, 0);
 			}
 		}
 	}
@@ -558,7 +590,7 @@ extern "C" void fn_80370C18(void* this_)
 	char* p = (char*)this_;
 	fn_803703C8(this_);
 	fn_8022FE80(0, *(int*)(p + 4), *(int*)(p + 0x198), 1, 0);
-	if (fn_80388EEC(0)) {
+	if (Talk_TryFinish(0)) {
 		*(int*)(p + 0x240) = 0x1e;
 		*(int*)(p + 0x230) = 6;
 		*(int*)(p + 0x23c) = 0;
@@ -570,7 +602,7 @@ extern "C" u8 fn_80230AD4(int);
 extern "C" u8 IsPlayerCarrying(s32 idx);
 extern f32 lbl_80542DC8;
 extern void* lbl_8053AD70;
-extern "C" void fn_80230498(s32 i, JGeometry::TVec3<f32>* v, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void SetPlayerPoseAtPosition(s32 i, JGeometry::TVec3<f32>* v, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_8037AE30(void* p);
 extern "C" void fn_80370C84(void* this_)
 {
@@ -596,11 +628,11 @@ extern "C" void fn_80370C84(void* this_)
     if (*(s32*)(self + 0x240) <= 0x23) {
         for (int i = 0; i < 4; i++) {
             if (IsPlayerCarrying(i)) {
-                ((void (*)(int, JGeometry::TVec3<f32>, int, int, int, int, int))fn_80230498)(i,
+                ((void (*)(int, JGeometry::TVec3<f32>, int, int, int, int, int))SetPlayerPoseAtPosition)(i,
                     JGeometry::TVec3<f32>(lbl_80542DE8, lbl_80542DEC, 0.0f) + JGeometry::TVec3<f32>(16.0f * i, 0.0f, 0.0f),
                     0x2c8, 0xff, -0x80, -0x80, 1);
             } else {
-                ((void (*)(int, JGeometry::TVec3<f32>, int, int, int, int, int))fn_80230498)(i,
+                ((void (*)(int, JGeometry::TVec3<f32>, int, int, int, int, int))SetPlayerPoseAtPosition)(i,
                     JGeometry::TVec3<f32>(lbl_80542DE8, lbl_80542DEC, 0.0f) + JGeometry::TVec3<f32>(16.0f * i, 0.0f, 0.0f),
                     0x10, 0xff, -0x80, -0x80, 1);
             }
@@ -656,7 +688,7 @@ extern "C" void fn_8037100C(char* self)
 					fn_80230C6C(i);
 				}
 			}
-			fn_8022CA6C(0, 0, 0);
+			SetPlayerFormation(0, 0, 0);
 			if (fn_80230AD4(*(s32*)(self + 0x39c)) != 0) {
 				for (s32 i = 0; i < 4; i++) {
 					if (fn_80230188(i) == 0 && ((u8 (*)(int))fn_802300EC)(i) != 0) {
@@ -678,19 +710,19 @@ extern "C" void fn_803711F0(char* self)
 {
 	fn_803703C8(self);
 	fn_8022FE80(0, *(int*)(self + 0x4), *(int*)(self + 0x198), 1, 0);
-	if (fn_80388EEC(0) && fn_80230534(0)) {
+	if (Talk_TryFinish(0) && fn_80230534(0)) {
 		*(int*)(self + 0x230) = 3;
 		*(int*)(self + 0x3a4) = -1;
 		*(int*)(self + 0x3ac) = 3;
 		*(char*)(self + 0x3a8) = 0;
 		*(int*)(self + 0x3a0) = -1;
-		fn_8022CA6C(0, 5, 0);
+		SetPlayerFormation(0, 5, 0);
 	}
 }
 
 extern "C" u8 IsPlayerCarrying(s32 idx);
 extern "C" u8 Player_IsBeingCarried(s32 idx);
-extern "C" void fn_80230498(s32 i, JGeometry::TVec3<f32>* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void SetPlayerPoseAtPosition(s32 i, JGeometry::TVec3<f32>* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern f32 lbl_80542DD8;
 extern const f32 lbl_80542E24;
 static inline void drawPlayerFrames803712(char* self, char* p, s32 i)
@@ -713,9 +745,9 @@ static inline void drawPlayerFrames803712(char* self, char* p, s32 i)
 				if (fn_80230188(i) || *(s32*)(self + 0x230) == 1) {
 
 					if (IsPlayerCarrying(i)) {
-						((void (*)(int, JGeometry::TVec3<f32>, int, int, int, int, int))fn_80230498)(i, *(JGeometry::TVec3<f32>*)(self + *(s32*)(self + 0x39c) * 0xc + 0x264) - JGeometry::TVec3<f32>(lbl_80542DC4, lbl_80542DD8, lbl_80542DC4), *(s32*)(p + 0x384) + 0x2cf, 0xff, -0x80, -0x80, 1);
+						((void (*)(int, JGeometry::TVec3<f32>, int, int, int, int, int))SetPlayerPoseAtPosition)(i, *(JGeometry::TVec3<f32>*)(self + *(s32*)(self + 0x39c) * 0xc + 0x264) - JGeometry::TVec3<f32>(lbl_80542DC4, lbl_80542DD8, lbl_80542DC4), *(s32*)(p + 0x384) + 0x2cf, 0xff, -0x80, -0x80, 1);
 					} else {
-						((void (*)(int, JGeometry::TVec3<f32>, int, int, int, int, int))fn_80230498)(i, *(JGeometry::TVec3<f32>*)(self + *(s32*)(self + 0x39c) * 0xc + 0x264) - JGeometry::TVec3<f32>(lbl_80542DC4, lbl_80542DD8, lbl_80542DC4), *(s32*)(p + 0x384) + 0x18, 0xff, -0x80, -0x80, 1);
+						((void (*)(int, JGeometry::TVec3<f32>, int, int, int, int, int))SetPlayerPoseAtPosition)(i, *(JGeometry::TVec3<f32>*)(self + *(s32*)(self + 0x39c) * 0xc + 0x264) - JGeometry::TVec3<f32>(lbl_80542DC4, lbl_80542DD8, lbl_80542DC4), *(s32*)(p + 0x384) + 0x18, 0xff, -0x80, -0x80, 1);
 					}
 				}
 			
@@ -765,60 +797,61 @@ extern "C" void fn_80371284(char* object)
 }
 
 #pragma opt_propagation reset
-extern "C" void fn_803717CC(char* self)
+extern "C" void Formation_CheckCameraPanTrigger(char* formation)
 {
-	JGeometry::TBox2f area;
-	JGeometry::TBox2f rect;
-	f32 half;
-	f32 y;
+	// Change formation and start a 60-frame camera pan when the tracked player enters the trigger.
+	JGeometry::TBox2f trigger;
+	JGeometry::TBox2f viewBounds;
+	f32 halfHeight;
+	f32 centerY;
 	f32 top;
 	f32 bottom;
-	f32 x;
-	fn_803721F4(self);
-	area = JGeometry::TBox2f(lbl_80542E1C, lbl_80542E28, lbl_80542E2C, lbl_80542E30);
-	if (posInArea((JGeometry::TVec3<f32>*)(self + *(s32*)(self + 0x39c) * 0xc + 0x264), area)) {
-		for (s32 i = 0; i < 4; i++) {
-			if (fn_8023ED8C(i) != 0) {
-				fn_80230C6C(i);
+	f32 centerX;
+	fn_803721F4(formation);
+	trigger = JGeometry::TBox2f(lbl_80542E1C, lbl_80542E28, lbl_80542E2C, lbl_80542E30);
+	if (posInArea((JGeometry::TVec3<f32>*)(formation + *(s32*)(formation + 0x39c) * 0xc + 0x264), trigger)) {
+		for (s32 player = 0; player < 4; player++) {
+			if (fn_8023ED8C(player) != 0) {
+				fn_80230C6C(player);
 			}
 		}
-		fn_8022CA6C(*(s32*)(self + 0x39c), 5, 0);
-		for (s32 i = 0; i < 4; i++) {
-			if (fn_80230188(i) == 0 && ((u8 (*)(int))fn_802300EC)(i) != 0) {
-				fn_80230AD4(i);
+		SetPlayerFormation(*(s32*)(formation + 0x39c), 5, 0);
+		for (s32 player = 0; player < 4; player++) {
+			if (fn_80230188(player) == 0 && ((u8 (*)(int))fn_802300EC)(player) != 0) {
+				fn_80230AD4(player);
 			}
 		}
-		*(f32*)(self + 0x324) = lbl_80542DF4;
-		*(f32*)(self + 0x328) = lbl_80542E00;
-		*(f32*)(self + 0x32c) = lbl_80542DC4;
-		*(u8*)(self + 0x399) = 1;
-		*(s32*)(self + 0x230) = 1;
-		char* view = *(char**)((char*)lbl_8053AB10 + 0x24);
-		*(f32*)(self + 0x244) = -*(f32*)(view + 0x10);
-		*(f32*)(self + 0x248) = -*(f32*)(view + 0x20);
-		*(f32*)(self + 0x24c) = lbl_80542DC4;
-		*(f32*)(self + 0x250) = (lbl_80542DF4 - *(f32*)(self + 0x244)) / lbl_80542E34;
-		*(f32*)(self + 0x254) = (lbl_80542DF8 - *(f32*)(self + 0x248)) / lbl_80542E34;
-		rect = *(JGeometry::TBox2f*)(*(char**)((char*)lbl_8053AB10 + 0x24) + 0x164);
-		f32 height = rect.f.y - rect.i.y;
-		*(f32*)(self + 0x25c) = height * lbl_80542E04;
-		*(f32*)(self + 0x260) = lbl_80542DFC - *(f32*)(self + 0x25c);
-		y = *(f32*)(self + 0x248);
-		half = *(f32*)(self + 0x25c);
-		x = *(f32*)(self + 0x244);
-		bottom = y + half;
-		top = y - half;
-		*(u8*)(*(char**)((char*)lbl_8053AB10 + 0x24) + 0x179) = 1;
-		char* a = *(char**)((char*)lbl_8053AB10 + 0x24);
-		if (*(u8*)(a + 0x840) == 0) {
-			*(u8*)(a + 0x840) = 1;
-			*(f32*)(a + 0x844) = x;
-			*(f32*)(a + 0x848) = top;
-			*(f32*)(a + 0x84c) = x;
-			*(f32*)(a + 0x850) = bottom;
-			*(f32*)(a + 0x854) = lbl_80542E38;
-			*(f32*)(a + 0x1d4) = lbl_80542E3C;
-			*(f32*)(a + 0x1d8) = lbl_80542E3C;
+		*(f32*)(formation + 0x324) = lbl_80542DF4;
+		*(f32*)(formation + 0x328) = lbl_80542E00;
+		*(f32*)(formation + 0x32c) = lbl_80542DC4;
+		*(u8*)(formation + 0x399) = 1;
+		*(s32*)(formation + 0x230) = 1;
+		char* view = *(char**)((char*)gGraphicsMgr + 0x24);
+		*(f32*)(formation + 0x244) = -*(f32*)(view + 0x10);
+		*(f32*)(formation + 0x248) = -*(f32*)(view + 0x20);
+		*(f32*)(formation + 0x24c) = lbl_80542DC4;
+		*(f32*)(formation + 0x250) = (lbl_80542DF4 - *(f32*)(formation + 0x244)) / lbl_80542E34;
+		*(f32*)(formation + 0x254) = (lbl_80542DF8 - *(f32*)(formation + 0x248)) / lbl_80542E34;
+		viewBounds = *(JGeometry::TBox2f*)(*(char**)((char*)gGraphicsMgr + 0x24) + 0x164);
+		f32 height = viewBounds.f.y - viewBounds.i.y;
+		*(f32*)(formation + 0x25c) = height * lbl_80542E04;
+		*(f32*)(formation + 0x260) = lbl_80542DFC - *(f32*)(formation + 0x25c);
+		centerY = *(f32*)(formation + 0x248);
+		halfHeight = *(f32*)(formation + 0x25c);
+		centerX = *(f32*)(formation + 0x244);
+		bottom = centerY + halfHeight;
+		top = centerY - halfHeight;
+		*(u8*)(*(char**)((char*)gGraphicsMgr + 0x24) + 0x179) = 1;
+		char* camera = *(char**)((char*)gGraphicsMgr + 0x24);
+		if (*(u8*)(camera + 0x840) == 0) {
+			*(u8*)(camera + 0x840) = 1;
+			*(f32*)(camera + 0x844) = centerX;
+			*(f32*)(camera + 0x848) = top;
+			*(f32*)(camera + 0x84c) = centerX;
+			*(f32*)(camera + 0x850) = bottom;
+			*(f32*)(camera + 0x854) = lbl_80542E38;
+			*(f32*)(camera + 0x1d4) = lbl_80542E3C;
+			*(f32*)(camera + 0x1d8) = lbl_80542E3C;
 		}
 	}
 }
@@ -878,7 +911,7 @@ extern "C" void Formation_FacePlayersAndTalk(void* self_) {
                 talkerPos=(JGeometry::TVec3<f32>*)(self+FORMATION_MEMBER_POSITIONS+talker*12);
                 box.set(*(JGeometry::TBox2<f32>*)(self+FORMATION_HITBOX));
                 box.i.x+=talkerPos->x; box.i.y+=talkerPos->y; box.f.x+=talkerPos->x; box.f.y+=talkerPos->y;
-                fn_8022FEB8((f32*)&box,*(s32*)(self+4),*(s32*)(self+0x198),1,0);
+                Players_OfferInteractionInArea((f32*)&box,*(s32*)(self+4),*(s32*)(self+0x198),1,0);
                 talkPlayer=Talk_GetRequestingPlayer(*(s32*)(self+0x198));
                 if(talkPlayer>=0 && fn_802300EC()) {
                     s32 room=*(s32*)(self+4);
@@ -916,7 +949,7 @@ extern s8 lbl_8053AD62;
 extern "C" const s32 lbl_80474EE0[];
 extern "C" const s32 lbl_80474EF0[];
 // Set formation targets, movement velocities, facing directions, and sprites for all four members.
-extern "C" void fn_80371D50(void* actor, s32 layout)
+extern "C" void Formation_StartLayout(void* actor, s32 layout)
 {
 	s32 memberIndex;
 	*(s32*)((char*)actor + FORMATION_TIMER) = 0x80;
@@ -984,7 +1017,7 @@ extern "C" void fn_80371D50(void* actor, s32 layout)
 	}
 }
 
-extern "C" const f32 lbl_80542DC0;
+extern "C" const f32 sFormationPlayerNearDistance;
 extern "C" void Formation_FacePlayersAndTalk(void*);
 extern "C" void PlayMenuSound(void*, s32, s32);
 extern "C" void fn_803721F4(char* self) {
@@ -995,7 +1028,7 @@ extern "C" void fn_803721F4(char* self) {
  if (*(u8*)(self+0x398)==1) {
   for (j=0;j<4;j++) {
    for (i=0;i<4;i++) {
-    if (PSVECDistance((Vec*)(self+0x264+i*12),(Vec*)(self+0x294+j*12)) < lbl_80542DC0) {
+    if (PSVECDistance((Vec*)(self+0x264+i*12),(Vec*)(self+0x294+j*12)) < sFormationPlayerNearDistance) {
      found=1;
      break;
     }
@@ -1012,7 +1045,7 @@ extern "C" void fn_803721F4(char* self) {
    if (*(s32*)(self+0x238)==0) {
     ++*(s32*)(self+0x234);
     *(s32*)(self+0x234) &= 3;
-    fn_80371D50(self,*(s32*)(self+0x234));
+    Formation_StartLayout(self,*(s32*)(self+0x234));
    } else {
     k = 0;
     ((JGeometry::TVec3<f32>*)(self+0x294))->add(*(JGeometry::TVec3<f32>*)(self+0x2f4));
@@ -1039,12 +1072,12 @@ extern "C" void fn_803721F4(char* self) {
 extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, s32 a, s32 b, f32 s0, f32 s1);
 extern "C" const s32 lbl_80474ED0[];
 extern "C" const f32 lbl_80542E38;
-extern "C" void* lbl_8053AAF8;
+extern "C" void* gGameContext;
 extern "C" void fn_80372400(char* self) {
     Vec saved;
     s32 i;
 
-    if (*(u8*)((char*)lbl_8053AAF8 + 0x7e) == 0) {
+    if (*(u8*)((char*)gGameContext + 0x7e) == 0) {
         JGeometry::setTVec3f((f32*)(self + 0xc), (f32*)&saved);
         for (i = 0; i < 4; i++) {
             JGeometry::setTVec3f((f32*)(self + 0x294 + i * 0xc), (f32*)(self + 0xc));
@@ -1061,23 +1094,27 @@ extern "C" void fn_80372400(char* self) {
 }
 
 #pragma opt_lifetimes off
+// Per-frame update: ticks the timers and the two blink/animation cycles, records every player's position,
+// registers the actor's area at each of its four part offsets and the main offset with the players
+// (Players_RegisterArea), then runs the handler for the current state. While paused (gGameContext+0x7e) only
+// Formation_MoveJijiMembers runs.
 extern "C" void fn_8037251C(char* self)
 {
-    char* dst;
-    char* tp;
-    char* op;
+    char* playerPos;
+    char* partTimer;
+    char* partOffset;
     s32 i;
 	if (*(s32*)(self + 0x238) != 0) {
 		*(s32*)(self + 0x238) = *(s32*)(self + 0x238) - 1;
 	}
-	*(s32*)(self + 0x39c) = fn_8022EA0C(0);
-	dst = self;
+	*(s32*)(self + 0x39c) = ResolveLinkedPlayerIndex(0);
+	playerPos = self;
 	for (i = 0; i < 4; i++) {
-		*(JGeometry::TVec3<f32>*)(dst + 0x264) = *GetPlayerPosition(i);
-		dst += 0xc;
+		*(JGeometry::TVec3<f32>*)(playerPos + 0x264) = *GetPlayerPosition(i);
+		playerPos += 0xc;
 	}
-	if (*(u8*)((char*)lbl_8053AAF8 + 0x7e) != 0) {
-		fn_8036FB60(self);
+	if (*(u8*)((char*)gGameContext + 0x7e) != 0) {
+		Formation_MoveJijiMembers(self);
 		return;
 	}
 	if (*(s32*)(self + 0x240) != 0) {
@@ -1086,6 +1123,7 @@ extern "C" void fn_8037251C(char* self)
 	if (*(s32*)(self + 0x3ac) != 0) {
 		*(s32*)(self + 0x3ac) = *(s32*)(self + 0x3ac) - 1;
 	}
+	// 4-frame animation, one step every 8 ticks
 	if (*(s32*)(self + 0x360) != 0) {
 		*(s32*)(self + 0x360) = *(s32*)(self + 0x360) - 1;
 	}
@@ -1096,6 +1134,7 @@ extern "C" void fn_8037251C(char* self)
 			*(s32*)(self + 0x364) = 0;
 		}
 	}
+	// on/off toggle every 16 ticks (mode 0x108) or 10 ticks
 	if (*(s32*)(self + 0x36c) != 0) {
 		*(s32*)(self + 0x36c) = *(s32*)(self + 0x36c) - 1;
 	}
@@ -1108,34 +1147,34 @@ extern "C" void fn_8037251C(char* self)
 		*(s32*)(self + 0x370) = *(s32*)(self + 0x370) ^ 1;
 	}
 
-	JGeometry::TBox2<f32> box;
-	box.set(*(JGeometry::TBox2<f32>*)(self + 0x60));
-	JGeometry::TBox2<f32> orig = box;
-	tp = self;
-	op = self;
+	JGeometry::TBox2<f32> area;
+	area.set(*(JGeometry::TBox2<f32>*)(self + 0x60));
+	JGeometry::TBox2<f32> baseArea = area;
+	partTimer = self;
+	partOffset = self;
 	for (i = 0; i < 4; i++) {
-		if (*(s32*)(tp + 0x330) != 0) {
-			*(s32*)(tp + 0x330) = *(s32*)(tp + 0x330) - 1;
+		if (*(s32*)(partTimer + 0x330) != 0) {
+			*(s32*)(partTimer + 0x330) = *(s32*)(partTimer + 0x330) - 1;
 		}
-		box.addPos(*(JGeometry::TVec2<f32>*)(op + 0x294));
-		fn_80239914(&box, *(s32*)(self + 0x4), *(s32*)(self + 0x198));
-		box = orig;
-		tp += 4;
-		op += 0xc;
+		area.addPos(*(JGeometry::TVec2<f32>*)(partOffset + 0x294));
+		Players_RegisterArea(&area, *(s32*)(self + 0x4), *(s32*)(self + 0x198));
+		area = baseArea;
+		partTimer += 4;
+		partOffset += 0xc;
 	}
-	box.addPos(*(JGeometry::TVec2<f32>*)(self + 0x324));
-	fn_80239914(&box, *(s32*)(self + 0x4), *(s32*)(self + 0x198));
-	box = orig;
+	area.addPos(*(JGeometry::TVec2<f32>*)(self + 0x324));
+	Players_RegisterArea(&area, *(s32*)(self + 0x4), *(s32*)(self + 0x198));
+	area = baseArea;
 	(((FSAObj*)self)->*((FSAStateUpdateFn*)lbl_804AE420)[*(s32*)(self + 0x230)])();
 }
 #pragma opt_lifetimes reset
 // Initialises a four-segment chain: lays the segments 16 units apart from the actor's position and
 // resets their motion, timers and hit box. When the game flag at 0x7E is set, the 'JIJI' variant is used.
-extern "C" void SegmentChain_Init(char* self)
+extern "C" void Formation_Init(char* self)
 {
 	struct ChainCalls { virtual void v00(); virtual void v01(); virtual void v02(); virtual void v03(); virtual void v04(); virtual void v05(); virtual void v06(); virtual void v07(); virtual void v08(); virtual void v09(); virtual void v10(); virtual u8 v11(); };
-	if (*(u8*)((char*)lbl_8053AAF8 + 0x7e) != 0) {
-		SegmentChain_InitWithJijiActors(self);
+	if (*(u8*)((char*)gGameContext + 0x7e) != 0) {
+		Formation_InitWithJijiActors(self);
 		return;
 	}
 	*(s32*)(self + 0x238) = 0x50;

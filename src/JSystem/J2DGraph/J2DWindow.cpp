@@ -205,30 +205,31 @@ void J2DWindow::private_readStream(J2DPane* parent, JSURandomInputStream* input,
     initinfo2();
 }
 
+// Computes the window's minimum frame dimensions and flags which corner textures differ from
+// the previously bound texture during drawing (top-left -> top-right -> bottom-right -> bottom-left).
 void J2DWindow::initinfo2()
 {
     if (mFrameTextureA && mFrameTextureB && mFrameTextureC && mFrameTextureD) {
         mMinWidth  = mFrameTextureA->getWidth() + mFrameTextureB->getWidth();
         mMinHeight = mFrameTextureA->getHeight() + mFrameTextureC->getHeight();
-
     } else {
         mMinWidth  = 1;
         mMinHeight = 1;
         return;
     }
 
-    _145            = 0;
-    JUTTexture* tex = mFrameTextureA;
-    if (*mFrameTextureB != *tex) {
-        _145 |= 1;
-        tex = mFrameTextureB;
+    _145 = 0;
+    JUTTexture* loadedTexture = mFrameTextureA;
+    if (*mFrameTextureB != *loadedTexture) {
+        _145 |= LoadTopRightTexture;
+        loadedTexture = mFrameTextureB;
     }
-    if (*mFrameTextureD != *tex) {
-        _145 |= 2;
-        tex = mFrameTextureD;
+    if (*mFrameTextureD != *loadedTexture) {
+        _145 |= LoadBottomRightTexture;
+        loadedTexture = mFrameTextureD;
     }
-    if (*mFrameTextureC != *tex) {
-        _145 |= 4;
+    if (*mFrameTextureC != *loadedTexture) {
+        _145 |= LoadBottomLeftTexture;
     }
 }
 
@@ -480,7 +481,7 @@ void J2DWindow::drawFrameTexture(JUTTexture* texture, f32 x0, f32 y0, f32 width,
         setTevMode(texture, mBlack, mWhite);
     }
 
-    JUTColor color(mColorAlpha | 0xFFFFFF00);
+    JUTColor color(0xFFFFFF00 | mColorAlpha);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
 
     f32 z = 0.0f;

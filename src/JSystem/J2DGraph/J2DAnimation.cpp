@@ -595,67 +595,71 @@ void J2DAnmVtxColorKey::getColor(u8 tableIdx, u16 colorIdx, GXColor *color) cons
     }
 }
 
-void J2DAnmTextureSRTKey::calcTransform(f32 frame, u16 inputIdx, J3DTextureSRTInfo *texInfo) const
+// Fills texInfo with the texture scale, rotation and translation of animation entry animIdx at the
+// given frame. Each entry has three key tables: X and Y give scale and translation, Z the rotation.
+// A track without keys gives the default, one key is a constant, more are interpolated.
+void J2DAnmTextureSRTKey::calcTransform(f32 frame, u16 animIdx, J3DTextureSRTInfo *texInfo) const
 {
-    u16 idx = inputIdx * 3;
-    J3DAnmTransformKeyTable *xInf = &mInfoTable[idx];
-    J3DAnmTransformKeyTable *yInf = &mInfoTable[idx + 1];
-    J3DAnmTransformKeyTable *zInf = &mInfoTable[idx + 2];
-    switch (xInf->mScaleInfo.mMaxFrame)
+    u16 tableIdx = animIdx * 3;
+    J3DAnmTransformKeyTable *xTable = &mInfoTable[tableIdx];
+    J3DAnmTransformKeyTable *yTable = &mInfoTable[tableIdx + 1];
+    J3DAnmTransformKeyTable *zTable = &mInfoTable[tableIdx + 2];
+    switch (xTable->mScaleInfo.mMaxFrame)
     {
     case 0:
         texInfo->mScaleX = 1;
         break;
     case 1:
-        texInfo->mScaleX = mScaleVals[xInf->mScaleInfo.mOffset];
+        texInfo->mScaleX = mScaleVals[xTable->mScaleInfo.mOffset];
         break;
     default:
-        texInfo->mScaleX = J2DGetKeyFrameInterpolation<f32>(frame, &xInf->mScaleInfo, &mScaleVals[xInf->mScaleInfo.mOffset]);
+        texInfo->mScaleX = J2DGetKeyFrameInterpolation<f32>(frame, &xTable->mScaleInfo, &mScaleVals[xTable->mScaleInfo.mOffset]);
     }
-    switch (yInf->mScaleInfo.mMaxFrame)
+    switch (yTable->mScaleInfo.mMaxFrame)
     {
     case 0:
         texInfo->mScaleY = 1;
         break;
     case 1:
-        texInfo->mScaleY = mScaleVals[yInf->mScaleInfo.mOffset];
+        texInfo->mScaleY = mScaleVals[yTable->mScaleInfo.mOffset];
         break;
     default:
-        texInfo->mScaleY = J2DGetKeyFrameInterpolation<f32>(frame, &yInf->mScaleInfo, &mScaleVals[yInf->mScaleInfo.mOffset]);
+        texInfo->mScaleY = J2DGetKeyFrameInterpolation<f32>(frame, &yTable->mScaleInfo, &mScaleVals[yTable->mScaleInfo.mOffset]);
     }
-    switch (zInf->mRotationInfo.mMaxFrame)
+    // Rotation keys are stored shifted right by mRotationScale bits.
+    switch (zTable->mRotationInfo.mMaxFrame)
     {
     case 0:
         texInfo->mRotation = 0;
         break;
     case 1:
-        texInfo->mRotation = mRotationVals[zInf->mRotationInfo.mOffset] << mRotationScale;
+        texInfo->mRotation = mRotationVals[zTable->mRotationInfo.mOffset] << mRotationScale;
         break;
     default:
-        texInfo->mRotation = static_cast<s32>(J2DGetKeyFrameInterpolation<s16>(frame, &zInf->mRotationInfo, &mRotationVals[zInf->mRotationInfo.mOffset]))
+        texInfo->mRotation = static_cast<s32>(J2DGetKeyFrameInterpolation<s16>(frame, &zTable->mRotationInfo, &mRotationVals[zTable->mRotationInfo.mOffset]))
                              << mRotationScale;
     }
-    switch (xInf->mTranslationInfo.mMaxFrame)
+    switch (xTable->mTranslationInfo.mMaxFrame)
     {
     case 0:
         texInfo->mTranslationX = 0;
         break;
     case 1:
-        texInfo->mTranslationX = mTranslationVals[xInf->mTranslationInfo.mOffset];
+        texInfo->mTranslationX = mTranslationVals[xTable->mTranslationInfo.mOffset];
         break;
     default:
-        texInfo->mTranslationX = J2DGetKeyFrameInterpolation<f32>(frame, &xInf->mTranslationInfo, &mTranslationVals[xInf->mTranslationInfo.mOffset]);
+        texInfo->mTranslationX = J2DGetKeyFrameInterpolation<f32>(frame, &xTable->mTranslationInfo, &mTranslationVals[xTable->mTranslationInfo.mOffset]);
     }
-    switch (yInf->mTranslationInfo.mMaxFrame)
+    switch (yTable->mTranslationInfo.mMaxFrame)
     {
     case 0:
         texInfo->mTranslationY = 0;
         break;
     case 1:
-        texInfo->mTranslationY = mTranslationVals[yInf->mTranslationInfo.mOffset];
+        texInfo->mTranslationY = mTranslationVals[yTable->mTranslationInfo.mOffset];
         break;
     default:
-        texInfo->mTranslationY = J2DGetKeyFrameInterpolation<f32>(frame, &yInf->mTranslationInfo, &mTranslationVals[yInf->mTranslationInfo.mOffset]);
+        texInfo->mTranslationY = J2DGetKeyFrameInterpolation<f32>(frame, &yTable->mTranslationInfo, &mTranslationVals[yTable->mTranslationInfo.mOffset]);
     }
 }
 

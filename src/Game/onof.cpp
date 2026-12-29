@@ -47,9 +47,9 @@ extern const f32 lbl_80540DBC;
 extern f32 lbl_80540DC0;
 extern f32 lbl_80540DC4;
 extern f32 lbl_80540DC8;
-extern char* lbl_8053AB10;
+extern char* gGraphicsMgr;
 extern void* lbl_8053AC98;
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern u32 lbl_8046D8F8[];
 
 extern "C" void* GetActorPool(void);
@@ -82,7 +82,7 @@ extern "C" void fn_802CB1C4(char* p) {
         u32 room = *(u32*)(p + 4);
         char* pos = p + 0xc;
         OnofColor c(0, 0, 0, 0x80);
-        LightRenderer_DrawShadow(*(void**)(lbl_8053AB10 + 0x2c), room, pos, c, lbl_80540DA8);
+        LightRenderer_DrawShadow(*(void**)(gGraphicsMgr + 0x2c), room, pos, c, lbl_80540DA8);
     }
 }
 extern "C" void fn_802CB230(void* this_) {
@@ -353,7 +353,7 @@ struct OnofActor : Actor {
     /* 0x254 */ s32 mPressed;
 };
 
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern f32 lbl_80540DC4;
 extern f32 lbl_80540DC8;
 extern "C" u8 Game_CountActivePlayers(void* game);
@@ -373,7 +373,7 @@ extern "C" void Onof_Init(OnofActor* this_) {
     this_->mPressed = 0;
     this_->mGlowEmitter = 0;
     this_->mGlowEmitter2 = 0;
-    u8 playerCount = (u8)(u32)Game_CountActivePlayers(lbl_8053AAF8);
+    u8 playerCount = (u8)(u32)Game_CountActivePlayers(gGameContext);
     s32 rule = this_->mPlayerRule;
     s32 normal = 0;
     if (rule == 0) {

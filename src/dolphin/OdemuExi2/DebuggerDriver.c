@@ -68,30 +68,31 @@ static BOOL DBGEXISync()
  * @note Address: 0x800D0550
  * @note Size: 0x298
  */
-static BOOL DBGEXIImm(void* buffer, s32 bytecounter, u32 write)
+static BOOL DBGEXIImm(void* buffer, s32 byteCount, u32 write)
 {
-	u8* tempPointer;
-	u32 writeOutValue;
+	// Transfer up to four bytes on EXI channel 2, most significant byte first.
+	u8* cursor;
+	u32 dataWord;
 	int i;
 
 	if (write) {
-		tempPointer   = buffer;
-		writeOutValue = 0;
-		for (i = 0; i < bytecounter; i++) {
-			u8* temp = ((u8*)buffer) + i;
-			writeOutValue |= *temp << ((3 - i) << 3);
+		cursor   = buffer;
+		dataWord = 0;
+		for (i = 0; i < byteCount; i++) {
+			u8* srcByte = ((u8*)buffer) + i;
+			dataWord |= *srcByte << ((3 - i) << 3);
 		}
-		__EXIRegs[14] = writeOutValue;
+		__EXIRegs[EXI_CHAN_2_IMM] = dataWord;
 	}
 
-	__EXIRegs[13] = 1 | write << 2 | (bytecounter - 1) << 4;
+	__EXIRegs[EXI_CHAN_2_CONTROL] = 1 | write << 2 | (byteCount - 1) << 4;
 	DBGEXISync();
 
 	if (!write) {
-		writeOutValue = __EXIRegs[14];
-		tempPointer   = buffer;
-		for (i = 0; i < bytecounter; i++) {
-			*tempPointer++ = writeOutValue >> ((3 - i) << 3);
+		dataWord = __EXIRegs[EXI_CHAN_2_IMM];
+		cursor   = buffer;
+		for (i = 0; i < byteCount; i++) {
+			*cursor++ = dataWord >> ((3 - i) << 3);
 		}
 	}
 
@@ -368,40 +369,37 @@ BOOL DBRead(u32* buffer, s32 count)
 	return 0;
 }
 
-/**
- * @note Address: 0x800CFD70
- * @note Size: 0x260
- */
+/* Alternate send buffers and notify the debugger of the sequence number and unpadded length. */
 BOOL DBWrite(void* src, u32 size)
 {
-	u32 v;
-	u32 busyFlag;
-	BOOL interrupts = OSDisableInterrupts();
+	u32 sequenceOrOffset;
+	u32 status;
+	BOOL previousInterruptState = OSDisableInterrupts();
 
 	do {
-		_DBGReadStatus(&busyFlag);
-	} while (busyFlag & 2);
+		_DBGReadStatus(&status);
+	} while (status & 2);
 
 	SendCount++;
-	v = ((SendCount & 1) ? 0x1000 : 0);
+	sequenceOrOffset = ((SendCount & 1) ? 0x1000 : 0);
 
-	while (!DBGWrite(v | 0x1c000, src, ROUND_UP(size, 4)))
+	while (!DBGWrite(sequenceOrOffset | 0x1c000, src, ROUND_UP(size, 4)))
 		;
 
 	do {
-		_DBGReadStatus(&busyFlag);
-	} while (busyFlag & 2);
+		_DBGReadStatus(&status);
+	} while (status & 2);
 
-	v = SendCount;
-	while (!DBGWriteMailbox((0x1f000000) | v << 0x10 | size))
+	sequenceOrOffset = SendCount;
+	while (!DBGWriteMailbox((0x1f000000) | sequenceOrOffset << 0x10 | size))
 		;
 
 	do {
-		while (!_DBGReadStatus(&busyFlag))
+		while (!_DBGReadStatus(&status))
 			;
-	} while (busyFlag & 2);
+	} while (status & 2);
 
-	OSRestoreInterrupts(interrupts);
+	OSRestoreInterrupts(previousInterruptState);
 
 	return 0;
 }

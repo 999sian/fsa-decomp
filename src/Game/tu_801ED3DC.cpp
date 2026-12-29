@@ -6,9 +6,9 @@
 
 extern u8* lbl_8053AEF8;
 extern void* gSoundMgr;
-extern void* lbl_8053AED0;
+extern void* gHud;
 extern "C" void PlayMenuSound(void* obj, u32 id, s32 a);
-extern "C" void fn_8043CB24(void* obj, f32 x, f32 y, f32 scale, s32 digit, u32 alpha, u32 a, u32 b, u32 c);
+extern "C" void QueueMenuNumber(void* obj, f32 x, f32 y, f32 scale, s32 digit, u32 alpha, u32 a, u32 b, u32 c);
 
 struct Rec10 {
     u8 m0;
@@ -149,7 +149,7 @@ extern "C" void fn_801ED828(const u16& timer) {
             if (i * 60 + 30 <= timer && timer <= (i + 1) * 60) {
 f32 y = 0.5f * (s32)JUTVideo::getManager()->getEfbHeight();
 f32 x = 0.5f * (s32)JUTVideo::getManager()->getFbWidth();
-                fn_8043CB24(lbl_8053AED0, x, y, 3.0f, i + 1, 0xff, 0, 1, 0);
+                QueueMenuNumber(gHud, x, y, 3.0f, i + 1, 0xff, 0, 1, 0);
                 return;
             }
         }

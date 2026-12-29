@@ -2,14 +2,16 @@
 // Only functions that re-verify byte-exact are included; the rest remain asm.
 #include "types.h"
 #include "Game/ItemBase.h"
+#include "Game/BogfVortex.h"
 #include "Game/RegionalOffsets.h"
 #include "JSystem/JMath/JMath.h"
 #include "JSystem/JGeometry.h"
 #include "JSystem/JKernel/JKRArchive.h"
+#include "Game/BogfVortex.h"
 
 extern "C" u8* GetAreaManager(void);
-extern u8* lbl_8053AB10;
-extern struct BogfGame* lbl_8053AAF8;
+extern u8* gGraphicsMgr;
+extern struct BogfGame* gGameContext;
 
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
@@ -90,7 +92,7 @@ extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F68E0(void);
 extern "C" void fn_801F6884(void* p);
 extern "C" u8 fn_801D0B44(u8* this_, s32 i);
-extern "C" void fn_801D4C70(u8* this_);
+extern "C" void Bogf_UpdateHorizontalVelocity(u8* this_);
 extern "C" void fn_801E4D74(void* this_);
 extern "C" bool IsGbaRoom(s32 id);
 extern "C" void fn_801D5D84(u8* this_, s32 state);
@@ -139,7 +141,7 @@ extern const f32 lbl_8053F0EC;
 extern const f32 lbl_8053F0F0;
 
 extern "C" void fn_801D4BAC(u8* this_) {
-    fn_801D4C70(this_);
+    Bogf_UpdateHorizontalVelocity(this_);
     switch (*(s32*)(this_ + 0x248)) {
     case 1:
         *(f32*)(this_ + 0x44) = lbl_8053F0E0;
@@ -416,7 +418,7 @@ extern "C" void fn_801D5390(u8* this_) {
     case 24:
         GetActorPool();
         if (fn_801F68E0() != 0) {
-            fn_80134DE4(lbl_8053AAF8, 3, 0);
+            fn_80134DE4(gGameContext, 3, 0);
             fn_801D5D84(this_, 0x19);
         }
         break;
@@ -439,9 +441,9 @@ extern "C" s32 fn_801D652C(void) {
 
 extern "C" void ItemBase_Init(void*);
 extern "C" void fn_801E4758(void*);
-extern "C" void fn_801EBA14(void*);
+extern "C" void EffectRing_InitParams(void*);
 extern "C" void EffectRing_Start(void*, s32, void*);
-extern "C" void fn_801D2608(void*, const char*, s32);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void*, const char*, s32);
 extern "C" void fn_801D1D60(void*);
 extern "C" void fn_802D7440(void*, s32);
 extern "C" void fn_80304C10(s32, const char*, u32, s32, s32);
@@ -487,7 +489,7 @@ extern "C" void fn_801D6554(u8* p) {
     *(f32*)(p + 0x614) = *(f32*)(p + 0x14);
     *(f32*)(p + 0x14) = 500.0f;
     // effect ring at +0x464: default parameters with both modes set to 1
-    fn_801EBA14(ringParams);
+    EffectRing_InitParams(ringParams);
     *(s32*)(ringParams + 0) = 1;
     *(s32*)(ringParams + 4) = 1;
     *(s32*)(p + 0x470) = 1;
@@ -512,7 +514,7 @@ extern "C" void fn_801D6554(u8* p) {
     f32 exitTop = -32.0f + *(f32*)(p + 0x5e4);
     *(f32*)(p + 0x5f4) = *(f32*)(p + 0x5ec);
     *(f32*)(p + 0x5f8) = exitTop;
-    if (((u8*)lbl_8053AAF8)[0x7e]) *(u8*)(p + 0x5cc) = 6;
+    if (((u8*)gGameContext)[0x7e]) *(u8*)(p + 0x5cc) = 6;
     else *(u8*)(p + 0x5cc) = 3;
     // state machine: state 0, no pending state
     *(s32*)(p + 0x248) = 0;
@@ -520,14 +522,14 @@ extern "C" void fn_801D6554(u8* p) {
     *(s32*)(p + 0x250) = -1;
     *(f32*)(p + 0x254) = 0.0f;
     *(f32*)(p + 0x258) = 0.0f;
-    fn_801D2608(p + 0x270, lbl_8053A138, 2);
+    AnmSeqCtrl_SetSequenceTable(p + 0x270, lbl_8053A138, 2);
     AnmSeqCtrl_SetSeq(p + 0x270, 0, 2, 0);
     fn_801D1D60(p + 0x270);
     fn_802D7440(GetAreaManager(), 0);
     for (player = 0; player < 4; player++) fn_80304C10(player, lbl_804694C0, 0x6017000, 1, 0);
-    void* archive = *(void**)((char*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
+    void* archive = *(void**)((char*)gGameContext + GAME_UI_ARCHIVE);
     void* schedule = ((JKRArchive*)archive)->getResource('SCH ', lbl_804694C0);
-    SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), schedule, 0, 0, 0x7000, 0);
+    SpriteMgr_LoadSch(*(void**)(gGraphicsMgr + 0x20), schedule, 0, 0, 0x7000, 0);
 }
 #pragma opt_propagation reset
 extern "C" void* dtor_801D69FC(void* this_, s16 freeFlag) {
@@ -570,7 +572,7 @@ extern "C" void fn_801EB418(void* p, Vec* pos);
 extern "C" u8 fn_801EB648(void* p);
 extern "C" void fn_801E5754(void* this_);
 extern "C" void fn_801E4D88(void* this_);
-extern "C" void fn_801D6E20(void* p, void* pos);
+extern "C" void BGBLGroup_Update(void* p, void* pos);
 extern "C" void fn_801CE2BC(void* this_, void* arg);
 extern "C" void fn_8021798C(void* p);
 
@@ -597,7 +599,7 @@ extern "C" void fn_801D5180(u8* this_, void* arg) {
         fn_801E5754(this_);
         fn_801E4D88(this_);
     } else {
-        fn_801D6E20(this_ + 0x4c4, this_ + 0xc);
+        BGBLGroup_Update(this_ + 0x4c4, this_ + 0xc);
         if (*(s32*)(this_ + 0x108) > 0 && !(*(u32*)(this_ + 0x230) & 7)
             && *(s32*)(this_ + 0x248) != 0xb && *(s32*)(this_ + 0x248) != 0x17)
         {
@@ -694,7 +696,7 @@ extern const f32 lbl_8053F134;
 extern const f32 lbl_8053F138;
 
 struct BogfGame;
-extern BogfGame* lbl_8053AAF8;
+extern BogfGame* gGameContext;
 struct BogfRandom {
     u32 seed;
     f32 get_ufloat_1() {
@@ -705,7 +707,7 @@ struct BogfRandom {
     }
 };
 struct BogfGame { u8 pad[GAME_RNG_SEED]; BogfRandom rnd; };
-static inline f32 bogfRand() { return lbl_8053AAF8->rnd.get_ufloat_1(); }
+static inline f32 bogfRand() { return gGameContext->rnd.get_ufloat_1(); }
 static inline f32 bogfRandFrom(BogfGame* game, int multiplier) {
     union { f32 f; u32 bits; } random;
     game->rnd.seed = game->rnd.seed * multiplier + 0x3c6ef35f;
@@ -719,8 +721,8 @@ static inline u32 bogfRandBits(BogfGame* game, int multiplier) {
 static inline f32 bogfRandFromPM(BogfGame* game, f32 s) { return s * (lbl_8053F138 * bogfRandFrom(game, 0x19660d) - lbl_8053F0D8); }
 static inline f32 bogfRandFromF(BogfGame* game, f32 s) { return s * bogfRandFrom(game, 0x19660d); }
 static inline f32 bogfRandFromFS(BogfGame* game, f32 s) { return s * bogfRandFrom(game, 0x19660d) + s; }
-static inline f32 bogfRandF(f32 s) { return s * lbl_8053AAF8->rnd.get_ufloat_1(); }
-static inline f32 bogfRandPM(f32 s) { return s * (lbl_8053F138 * lbl_8053AAF8->rnd.get_ufloat_1() - lbl_8053F0D8); }
+static inline f32 bogfRandF(f32 s) { return s * gGameContext->rnd.get_ufloat_1(); }
+static inline f32 bogfRandPM(f32 s) { return s * (lbl_8053F138 * gGameContext->rnd.get_ufloat_1() - lbl_8053F0D8); }
 
 struct BogfRupy {
     u8 pad[0x3c];
@@ -748,9 +750,9 @@ extern "C" void fn_801D63D0(u8* this_) {
                 two = lbl_8053F138;
                 scale = lbl_8053F134;
                 z = lbl_8053F0FC;
-                rz.bits = bogfRandBits(lbl_8053AAF8, 0x19660d);
-                ry.bits = bogfRandBits(lbl_8053AAF8, 0x19660d);
-                rx.bits = bogfRandBits(lbl_8053AAF8, 0x19660d);
+                rz.bits = bogfRandBits(gGameContext, 0x19660d);
+                ry.bits = bogfRandBits(gGameContext, 0x19660d);
+                rx.bits = bogfRandBits(gGameContext, 0x19660d);
                 random = rz.f;
                 random = random - one;
                 v.set(scale * (two * (rx.f - one) - one),
@@ -795,7 +797,7 @@ extern "C" void fn_801D5B70(u8* this_) {
         if (this_[0x5d0] == 0) {
             fn_801D5D84(this_, 0x15);
         } else {
-            if (lbl_8053AAF8->rnd.get_ufloat_1() < lbl_8053F120) {
+            if (gGameContext->rnd.get_ufloat_1() < lbl_8053F120) {
                 bool found = false;
                 s32 player = Actor_FindPlayerInRange(this_, this_ + 0xc, lbl_8053F124);
                 if (player >= 0) {
@@ -875,8 +877,8 @@ extern "C" void fn_801D5D84(u8* p, s32 state) {
         *(f32*)(p + 0x60c) = cx;
         *(f32*)(p + 0x610) = cy;
         *(f32*)(p + 0x614) = lbl_8053F0C8;
-        *(f32*)(p + 0x5bc) = box[0].x + (box[1].x - box[0].x) * bogfRandFrom(lbl_8053AAF8,0x19660d);
-        *(f32*)(p + 0x5c0) = box[0].y + (box[1].y - box[0].y) * bogfRandFrom(lbl_8053AAF8,0x19660d);
+        *(f32*)(p + 0x5bc) = box[0].x + (box[1].x - box[0].x) * bogfRandFrom(gGameContext,0x19660d);
+        *(f32*)(p + 0x5c0) = box[0].y + (box[1].y - box[0].y) * bogfRandFrom(gGameContext,0x19660d);
         *(u8*)(p + 0x5d0) = RandomInt(2) + 1;
         *(f32*)(p + 0x258) = lbl_8053F0C8;
         break;
@@ -890,7 +892,7 @@ extern "C" void fn_801D5D84(u8* p, s32 state) {
             *(s32*)(p + 0x250) = RandomInt(0xb5) + 0xb4;
             break;
         }
-        *(f32*)(p + 0x258) = lbl_8053AAF8->pad[0x7e] ? lbl_8053F104 : lbl_8053F0D8;
+        *(f32*)(p + 0x258) = gGameContext->pad[0x7e] ? lbl_8053F104 : lbl_8053F0D8;
         *(s32*)(p + 0x250) = RandomInt(0x1e1) + 0xf0;
         break;
     case 11:
@@ -907,7 +909,7 @@ extern "C" void fn_801D5D84(u8* p, s32 state) {
             *(u8*)(p + 0x5d1) = 0;
             break;
     case 12:
-        *(f32*)(p + 0x258) = lbl_8053AAF8->pad[0x7e] ? lbl_8053F104 : lbl_8053F0D8;
+        *(f32*)(p + 0x258) = gGameContext->pad[0x7e] ? lbl_8053F104 : lbl_8053F0D8;
         *(s32*)(p + 0x250) = RandomInt(0x79) + 0x78;
         fn_801D74E0(p + 0x4c4, p + 0xc, *(s32*)(p + 0x4));
         break;
@@ -956,8 +958,8 @@ extern "C" void fn_801D5D84(u8* p, s32 state) {
             *(f32*)(p + 0x608) = lbl_8053F110;
         }
             fn_801E4618(p, box, IsGbaRoom(*(s32*)(p + 0x5fc)));
-            *(f32*)(p + 0x600) = box[0].x + (box[1].x - box[0].x) * bogfRandFrom(lbl_8053AAF8,0x19660d);
-            *(f32*)(p + 0x604) = box[0].y + (box[1].y - box[0].y) * bogfRandFrom(lbl_8053AAF8,0x19660d);
+            *(f32*)(p + 0x600) = box[0].x + (box[1].x - box[0].x) * bogfRandFrom(gGameContext,0x19660d);
+            *(f32*)(p + 0x604) = box[0].y + (box[1].y - box[0].y) * bogfRandFrom(gGameContext,0x19660d);
             fn_801E44CC(p, box, p + 0x600, 0);
         *(f32*)(p + 0x254) = lbl_8053F0C8;
         *(f32*)(p + 0x258) = lbl_8053F0C8;
@@ -1015,107 +1017,115 @@ extern "C" void fn_801D5D84(u8* p, s32 state) {
 extern const f32 lbl_8053F0F4;
 extern const f32 lbl_8053F0F8;
 extern const f32 lbl_8053F100;
-extern "C" void fn_801D01A0(void* this_, void* target, JGeometry::TVec2<f32>* out, f32 speed);
+extern "C" void Actor_CalcStepToPos(void* this_, void* target, JGeometry::TVec2<f32>* out, f32 speed);
 extern "C" void ApproachClamped(f32* p, f32 target, f32 a, f32 b);
 
-extern "C" void fn_801D4C70(u8* this_) {
-    switch (*(s32*)(this_ + 0x248)) {
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 0x11:
-        *(f32*)(this_ + 0x3c) = lbl_8053F0C8;
-        *(f32*)(this_ + 0x40) = lbl_8053F0C8;
+// Updates BOGF's horizontal (XY) velocity: stops during intro/charge prep, steps directly toward
+// the room exit waypoints when leaving, applies knockback if deflected, or smoothly approaches
+// velocity toward the targeted player, charge aim point, or wander point.
+extern "C" void Bogf_UpdateHorizontalVelocity(u8* actor) {
+    Bogf* bogf = (Bogf*)actor;
+    switch (bogf->mState) {
+    case BOGF_STATE_INTRO_DESCEND:
+    case BOGF_STATE_INTRO_WAIT:
+    case BOGF_STATE_INTRO_ROAR:
+    case BOGF_STATE_PHASE1_PAUSE:
+    case BOGF_STATE_CHARGE_PREPARE:
+        bogf->mVel.x = lbl_8053F0C8; // 0.0f
+        bogf->mVel.y = lbl_8053F0C8; // 0.0f
         return;
-    case 0x15: {
-        JGeometry::TVec2<f32> v;
-        fn_801D01A0(this_, this_ + 0x5ec, &v, lbl_8053F0F4);
-        *(f32*)(this_ + 0x3c) = v.x;
-        *(f32*)(this_ + 0x40) = v.y;
-        return;
-    }
-    case 0x16: {
-        JGeometry::TVec2<f32> v;
-        fn_801D01A0(this_, this_ + 0x5f4, &v, lbl_8053F0F8);
-        *(f32*)(this_ + 0x3c) = v.x;
-        *(f32*)(this_ + 0x40) = v.y;
+    case BOGF_STATE_EXIT_MOVE_TO_EDGE: {
+        JGeometry::TVec2<f32> step;
+        Actor_CalcStepToPos(bogf, &bogf->mExitEntryPos, &step, lbl_8053F0F4); // max step 1.5f
+        bogf->mVel.x = step.x;
+        bogf->mVel.y = step.y;
         return;
     }
-    }
-    if (this_[0x5d1] != 0) {
-        s16 ang = *(s16*)(this_ + 0x5d2);
-        f32 k = lbl_8053F0E4;
-        f32 s = JMath::sincosTable_.mTable[(u16)ang >> 5].first;
-        f32 c = JMath::sincosTable_.mTable[(u16)ang >> 5].second;
-        *(f32*)(this_ + 0x3c) = k * s;
-        *(f32*)(this_ + 0x40) = k * c;
+    case BOGF_STATE_EXIT_MOVE_OUT: {
+        JGeometry::TVec2<f32> step;
+        Actor_CalcStepToPos(bogf, &bogf->mExitTopPos, &step, lbl_8053F0F8); // max step 0.5f
+        bogf->mVel.x = step.x;
+        bogf->mVel.y = step.y;
         return;
     }
-    JGeometry::TVec2<f32> vel(lbl_8053F0C8, lbl_8053F0C8);
-    bool move = true;
-    f32 tx, ty;
-    switch (*(s32*)(this_ + 0x248)) {
-    case 4:
-    case 6:
-    case 7:
-    case 8:
-    case 9:
-        move = false;
+    }
+    if (bogf->mKnockbackActive != 0) {
+        s16 angle = bogf->mKnockbackAngle;
+        f32 speed = lbl_8053F0E4; // 4.0f
+        f32 sinVal = JMath::sincosTable_.mTable[(u16)angle >> 5].first;
+        f32 cosVal = JMath::sincosTable_.mTable[(u16)angle >> 5].second;
+        bogf->mVel.x = speed * sinVal;
+        bogf->mVel.y = speed * cosVal;
+        return;
+    }
+    JGeometry::TVec2<f32> targetVel(lbl_8053F0C8, lbl_8053F0C8);
+    bool shouldMove = true;
+    f32 targetX, targetY;
+    switch (bogf->mState) {
+    case BOGF_STATE_PHASE1_PAUSE:
+    case BOGF_STATE_PHASE2_ASCEND:
+    case BOGF_STATE_PHASE2_WAIT_AIR:
+    case BOGF_STATE_PHASE2_DESCEND:
+    case BOGF_STATE_PHASE2_LAND:
+        shouldMove = false;
         break;
-    case 0x12:
-    case 0x13:
-    case 0x14:
-        tx = *(f32*)(this_ + 0x5c4);
-        ty = *(f32*)(this_ + 0x5c8);
+    case BOGF_STATE_CHARGE_RECOIL:
+    case BOGF_STATE_CHARGE_DASH:
+    case BOGF_STATE_CHARGE_RECOVER:
+        targetX = bogf->mChargeTarget.x;
+        targetY = bogf->mChargeTarget.y;
         break;
     default:
-        if (*(s32*)(this_ + 0x5b0) >= 0) {
-            JGeometry::TVec3<f32>* p = GetPlayerPosition(*(s32*)(this_ + 0x5b0));
-            tx = p->x;
-            ty = p->y;
+        if (bogf->mTargetPlayer >= 0) {
+            JGeometry::TVec3<f32>* playerPos = GetPlayerPosition(bogf->mTargetPlayer);
+            targetX = playerPos->x;
+            targetY = playerPos->y;
         } else {
-            tx = *(f32*)(this_ + 0x5bc);
-            ty = *(f32*)(this_ + 0x5c0);
+            targetX = bogf->mWanderTarget.x;
+            targetY = bogf->mWanderTarget.y;
         }
         break;
     }
-    if (move) {
-        vel.set(tx - *(f32*)(this_ + 0xc), ty - *(f32*)(this_ + 0x10));
-        vel.normalize();
-        if (*(s32*)(this_ + 0x248) == 0x12) {
-            vel.scale(lbl_8053F0E0);
+    if (shouldMove) {
+        targetVel.set(targetX - bogf->mPos.x, targetY - bogf->mPos.y);
+        targetVel.normalize();
+        if (bogf->mState == BOGF_STATE_CHARGE_RECOIL) {
+            targetVel.scale(lbl_8053F0E0); // -2.0f
         } else {
-            vel.scale(*(f32*)(this_ + 0x254));
+            targetVel.scale(bogf->mMoveSpeed);
         }
     }
-    ApproachClamped((f32*)(this_ + 0x3c), vel.x, lbl_8053F100, lbl_8053F0D8);
-    ApproachClamped((f32*)(this_ + 0x40), vel.y, lbl_8053F100, lbl_8053F0D8);
+    ApproachClamped(&bogf->mVel.x, targetVel.x, lbl_8053F100, lbl_8053F0D8); // rate 0.3f, max 1.0f
+    ApproachClamped(&bogf->mVel.y, targetVel.y, lbl_8053F100, lbl_8053F0D8);
 }
 
 extern const f32 lbl_8053F104;
 extern const f32 lbl_8053F108;
 extern const f32 lbl_8053F10C;
 extern const f32 lbl_8053F110;
-extern "C" void fn_801CE32C(void* p);
-extern "C" s32 fn_801CD580(s32 id);
-extern "C" void fn_801E4A18(void* p);
+extern "C" void ItemBase_UpdatePhysics(void* p);
+extern "C" s32 RandomDirectionExcept(s32 id);
+extern "C" void DampedWave_Update(void* p);
 #pragma opt_propagation off
-extern "C" void fn_801D4ED4(u8* this_) {
-    u8 sel = 0;
-    if (this_[0x5d1] != 0) {
+// Per-frame update of the Bogf boss: runs the knockback countdown (relaunching at 1.4 along the stored
+// angle when it expires), steps the wander target one move in its current direction (choosing a new
+// direction when blocked or after 60 frames), applies physics, clamps the height and updates the three
+// damped wobble waves.
+extern "C" void Bogf_Update(u8* this_) {
+    u8 doPhysics = 0;
+    if (this_[0x5d1] != 0) { // relaunch countdown
         this_[0x5d1]--;
         if (this_[0x5d1] == 0) {
             fn_80217CD8(this_ + 0x448);
-            s16 ang = *(s16*)(this_ + 0x5d2);
+            s16 angle = *(s16*)(this_ + 0x5d2);
             const f32* __restrict table = (const f32*)JMath::sincosTable_.mTable;
-            f32 s = table[((u16)ang >> 5)*2];
-            f32 k = lbl_8053F104;
-            f32 c = table[((u16)ang >> 5)*2 + 1];
-            ((JGeometry::TVec2f*)(this_ + 0x3c))->set(k * s, k * c);
+            f32 sinA = table[((u16)angle >> 5)*2];
+            f32 speed = lbl_8053F104;
+            f32 cosA = table[((u16)angle >> 5)*2 + 1];
+            ((JGeometry::TVec2f*)(this_ + 0x3c))->set(speed * sinA, speed * cosA); // velocity
         }
     }
-    switch (*(s32*)(this_ + 0x248)) {
+    switch (*(s32*)(this_ + 0x248)) { // state
     case 0:
     case 11:
     case 23:
@@ -1126,14 +1136,15 @@ extern "C" void fn_801D4ED4(u8* this_) {
             *(f32*)(this_ + 0x14) = *(f32*)(this_ + 0x20);
             *(f32*)(this_ + 0x44) = *(f32*)(this_ + 0x23c);
         }
-        sel = 1;
+        doPhysics = 1;
         break;
     case 7:
         *(f32*)(this_ + 0x14) = lbl_8053F108;
         break;
     default: {
-        f32 x0 = *(f32*)(this_ + 0x5bc);
-        f32 y0 = *(f32*)(this_ + 0x5c0);
+        // Move the wander target (0x5bc, 0x5c0) one step in direction 0x5b8 (0: +x, 1: -x, 2: +y, 3: -y).
+        f32 prevX = *(f32*)(this_ + 0x5bc);
+        f32 prevY = *(f32*)(this_ + 0x5c0);
         switch (*(s32*)(this_ + 0x5b8)) {
         case 0:
             *(f32*)(this_ + 0x5bc) = *(volatile f32*)(this_ + 0x5bc) + lbl_8053F10C;
@@ -1148,31 +1159,31 @@ extern "C" void fn_801D4ED4(u8* this_) {
             *(f32*)(this_ + 0x5c0) = *(volatile f32*)(this_ + 0x5c0) - lbl_8053F10C;
             break;
         }
-        bool done = false;
-        JGeometry::TVec3<f32> pos(*(f32*)(this_ + 0x5bc), *(f32*)(this_ + 0x5c0), 0.0f);
-        u8 ok = ((ItemBase*)this_)->v17(*(s32*)(this_ + 0x4), (f32*)&pos);
-        if (ok) {
-            *(f32*)(this_ + 0x5bc) = x0;
-            done = true;
-            *(f32*)(this_ + 0x5c0) = y0;
+        bool changeDir = false;
+        JGeometry::TVec3<f32> target(*(f32*)(this_ + 0x5bc), *(f32*)(this_ + 0x5c0), 0.0f);
+        u8 blocked = ((ItemBase*)this_)->v17(*(s32*)(this_ + 0x4), (f32*)&target);
+        if (blocked) {
+            *(f32*)(this_ + 0x5bc) = prevX;
+            changeDir = true;
+            *(f32*)(this_ + 0x5c0) = prevY;
         } else {
-            *(s32*)(this_ + 0x5b4) = *(s32*)(this_ + 0x5b4) + 1;
-            if (*(s32*)(this_ + 0x5b4) >= 0x3c) {
-                done = true;
+            *(s32*)(this_ + 0x5b4) = *(s32*)(this_ + 0x5b4) + 1; // frames in this direction
+            if (*(s32*)(this_ + 0x5b4) >= 60) {
+                changeDir = true;
             }
         }
-        if (done) {
-            *(s32*)(this_ + 0x5b8) = fn_801CD580(*(s32*)(this_ + 0x5b8));
+        if (changeDir) {
+            *(s32*)(this_ + 0x5b8) = RandomDirectionExcept(*(s32*)(this_ + 0x5b8));
             *(s32*)(this_ + 0x5b4) = 0;
         }
         if (!(*(u32*)(this_ + 0x230) & 7)) {
-            sel = 1;
+            doPhysics = 1;
         }
         break;
     }
     }
-    if (sel) {
-        fn_801CE32C(this_);
+    if (doPhysics) {
+        ItemBase_UpdatePhysics(this_);
     }
     switch (*(s32*)(this_ + 0x248)) {
     case 1: {
@@ -1183,102 +1194,105 @@ extern "C" void fn_801D4ED4(u8* this_) {
     } break;
     default:
     if (!IsGbaRoom(*(s32*)(this_ + 0x4))) {
-        f32 v = *(f32*)(this_ + 0x14);
-        if (v > lbl_8053F108) {
-            v = lbl_8053F108;
-        } else if (v < lbl_8053F110) {
-            v = lbl_8053F110;
+        f32 height = *(f32*)(this_ + 0x14);
+        if (height > lbl_8053F108) {
+            height = lbl_8053F108;
+        } else if (height < lbl_8053F110) {
+            height = lbl_8053F110;
         }
-        *(f32*)(this_ + 0x14) = v;
+        *(f32*)(this_ + 0x14) = height;
     }
     }
-    fn_801E4A18(this_ + 0x52c);
-    fn_801E4A18(this_ + 0x540);
-    fn_801E4A18(this_ + 0x554);
+    DampedWave_Update(this_ + 0x52c);
+    DampedWave_Update(this_ + 0x540);
+    DampedWave_Update(this_ + 0x554);
 }
 #pragma opt_propagation reset
 extern "C" u8* GetAreaManager(void);
-extern "C" void fn_8030C210(void* cam, JGeometry::TVec3<f32>* pos);
-extern u8* lbl_8053AB10;
+extern "C" void Camera_AddFocusPoint(void* cam, JGeometry::TVec3<f32>* pos);
+extern u8* gGraphicsMgr;
 extern const f32 lbl_8053F0CC;
 extern const f32 lbl_8053F0D4;
 extern const f32 lbl_8053F0DC;
 
 extern "C" f32 __fsels(f32, f32, f32);
 #pragma gen_fsel on
-extern "C" void fn_801D47DC(u8* this_) {
+// Steers the camera for the Bogf boss by state: state 1 frames the whole arena (its four inset corners),
+// states 2/3 and 0x19/0x1A run scripted camera moves to the boss, and the rest just add the boss's
+// ground position (kept below the arena's top edge) as a focus point.
+extern "C" void Bogf_UpdateCamera(u8* this_) {
     s32 room = *(s32*)(this_ + 0x4);
-    u8* g = GetAreaManager();
-    f32* rect;
+    u8* area = GetAreaManager();
+    f32* bounds;
     if (room < 8) {
-        rect = (f32*)(g + 0xcc);
+        bounds = (f32*)(area + 0xcc); // TV arena rect
     } else {
-        rect = (f32*)(g + 0xdc);
+        bounds = (f32*)(area + 0xdc); // GBA arena rect
     }
-    JGeometry::TVec3<f32> pos(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10) - *(f32*)(this_ + 0x14), 0.0f);
-    f32 lim = lbl_8053F0CC + rect[1];
-    pos.y = lim >= pos.y ? lim : pos.y;
+    JGeometry::TVec3<f32> focus(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10) - *(f32*)(this_ + 0x14), 0.0f);
+    f32 minY = lbl_8053F0CC + bounds[1];
+    focus.y = minY >= focus.y ? minY : focus.y;
     switch (*(s32*)(this_ + 0x248)) {
     case 0:
     case 0x17:
         break;
     case 1: {
-        JGeometry::TVec3<f32> c0(32.0f + rect[0], 32.0f + rect[1], 0.0f);
-        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), &c0);
-        JGeometry::TVec3<f32> c1(rect[2] - 32.0f, 32.0f + rect[1], 0.0f);
-        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), &c1);
-        JGeometry::TVec3<f32> c2(32.0f + rect[0], rect[3] - 32.0f, 0.0f);
-        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), &c2);
-        JGeometry::TVec3<f32> c3(rect[2] - 32.0f, rect[3] - 32.0f, 0.0f);
-        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), &c3);
+        JGeometry::TVec3<f32> topLeft(32.0f + bounds[0], 32.0f + bounds[1], 0.0f);
+        Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), &topLeft);
+        JGeometry::TVec3<f32> topRight(bounds[2] - 32.0f, 32.0f + bounds[1], 0.0f);
+        Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), &topRight);
+        JGeometry::TVec3<f32> bottomLeft(32.0f + bounds[0], bounds[3] - 32.0f, 0.0f);
+        Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), &bottomLeft);
+        JGeometry::TVec3<f32> bottomRight(bounds[2] - 32.0f, bounds[3] - 32.0f, 0.0f);
+        Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), &bottomRight);
         break;
     }
     case 2:
     case 3: {
-        u8* p = *(u8**)(lbl_8053AB10 + 0x30);
+        u8* p = *(u8**)(gGraphicsMgr + 0x30);
         if (p[0x284] == 0) {
             p[0x284] = 1;
             *(f32*)(p + 0x28c) = lbl_8053F0D4;
         }
-        u8* cam = *(u8**)(lbl_8053AB10 + 0x24);
-        if (cam[0x7f5] == 0) {
-            cam[0x7f4] = 1;
-            *(s32*)(cam + 0x7f8) = 4;
-            *(f32*)(cam + 0x7fc) = pos.x;
-            *(f32*)(cam + 0x800) = pos.y;
-            *(f32*)(cam + 0x804) = pos.z;
-            cam[0x7f6] = 0;
+        u8* camera = *(u8**)(gGraphicsMgr + 0x24);
+        if (camera[0x7f5] == 0) {
+            camera[0x7f4] = 1;
+            *(s32*)(camera + 0x7f8) = 4;
+            *(f32*)(camera + 0x7fc) = focus.x;
+            *(f32*)(camera + 0x800) = focus.y;
+            *(f32*)(camera + 0x804) = focus.z;
+            camera[0x7f6] = 0;
         }
         break;
     }
     case 0x19: {
-        u8* cam = *(u8**)(lbl_8053AB10 + 0x24);
-        if (cam[0x840] == 0) {
-            cam[0x840] = 1;
-            *(f32*)(cam + 0x844) = *(f32*)(cam + 0x84c) = pos.x;
-            *(f32*)(cam + 0x848) = *(f32*)(cam + 0x850) = pos.y;
-            *(f32*)(cam + 0x854) = lbl_8053F0D8;
-            *(f32*)(cam + 0x1d4) = lbl_8053F0DC;
-            *(f32*)(cam + 0x1d8) = lbl_8053F0DC;
+        u8* camera = *(u8**)(gGraphicsMgr + 0x24);
+        if (camera[0x840] == 0) {
+            camera[0x840] = 1;
+            *(f32*)(camera + 0x844) = *(f32*)(camera + 0x84c) = focus.x;
+            *(f32*)(camera + 0x848) = *(f32*)(camera + 0x850) = focus.y;
+            *(f32*)(camera + 0x854) = lbl_8053F0D8;
+            *(f32*)(camera + 0x1d4) = lbl_8053F0DC;
+            *(f32*)(camera + 0x1d8) = lbl_8053F0DC;
         }
-        (*(u8**)(lbl_8053AB10 + 0x20))[0x216] = 1;
+        (*(u8**)(gGraphicsMgr + 0x20))[0x216] = 1;
         break;
     }
     case 0x1a: {
-        u8* cam = *(u8**)(lbl_8053AB10 + 0x24);
-        if (cam[0x7f5] == 0) {
-            cam[0x7f4] = 1;
-            *(s32*)(cam + 0x7f8) = -1;
-            cam[0x7f6] = 0;
+        u8* camera = *(u8**)(gGraphicsMgr + 0x24);
+        if (camera[0x7f5] == 0) {
+            camera[0x7f4] = 1;
+            *(s32*)(camera + 0x7f8) = -1;
+            camera[0x7f6] = 0;
         }
-        (*(u8**)(lbl_8053AB10 + 0x20))[0x216] = 1;
+        (*(u8**)(gGraphicsMgr + 0x20))[0x216] = 1;
         break;
     }
     default: {
-        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), &pos);
-        u8* cam = *(u8**)(lbl_8053AB10 + 0x24);
-        if (cam[0x179] == 0) {
-            cam[0x178] = 1;
+        Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), &focus);
+        u8* camera = *(u8**)(gGraphicsMgr + 0x24);
+        if (camera[0x179] == 0) {
+            camera[0x178] = 1;
         }
         break;
     }

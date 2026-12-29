@@ -1,19 +1,20 @@
 // TU 0x80204d44-0x80206b30 (actor TZOK).
 // Function bodies from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
 #include "Game/RegionalOffsets.h"
+#include "Game/Tzok.h"
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
 
 struct TzokVec3 { f32 x, y, z; };
 
-extern "C" u8 lbl_8046A238[];
-extern "C" s32 fn_801D0280(u8* this_, s32 idx);
-extern "C" void fn_80217484(void* p);
-extern "C" void fn_8021BA30(void* p, s16 tag);
+extern "C" u8 sTzokVariantParams[];
+extern "C" s32 Actor_AngleToPlayerRecord(u8* this_, s32 idx);
+extern "C" void TurnTimer_Reset(void* p);
+extern "C" void WanderAngle_Init(void* p, s16 tag);
 
 extern "C" bool IsGbaRoom(s32 id);
 extern "C" u8 fn_802046FC(void* base, void* a, void* b);
-extern "C" u8 fn_801F2618(u8* p, u8* q, u8 c);
+extern "C" u8 Actor_ResolveTerrainCollision(u8* p, u8* q, u8 c);
 extern "C" u8 lbl_8053EFC0;
 extern "C" u32 RandomInt(s32 id);
 extern "C" void* GetActorPool(void);
@@ -21,11 +22,11 @@ extern "C" void* ActorPool_GetByHandle(void* reg, s32 id);
 extern "C" s32 Actor_Spawn(void* reg, u32 id, s32 room, void* pos, s32 kind);
 extern "C" s16 DirectionToAngle(void* a);
 extern "C" void* TzokManager_Get(void);
-extern "C" u8 fn_802D7F40(void* record, s32 roomIdx);
+extern "C" u8 AreaManager_IsSwitchSet(void* record, s32 roomIdx);
 extern "C" void* GetAreaManager(void);
 extern "C" void fn_802072E4(void* this_);
 extern "C" void ItemBase_Init(void* this_);
-extern "C" void fn_801D2608(void* base, void* table, s32 n);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void* base, void* table, s32 n);
 extern "C" void AnmSeqCtrl_SetSeq(void* obj, s32 a, s32 b, s32 c);
 extern "C" void fn_801D1D60(void* base);
 extern "C" void fn_80204A20(void* base, void* this_);
@@ -44,10 +45,10 @@ struct TzokRng {
     u8 pad0[GAME_RNG_SEED];
     u32 seed;
 };
-extern "C" TzokRng* lbl_8053AAF8;
+extern "C" TzokRng* gGameContext;
 
 static inline f32 tzokRand01() {
-    TzokRng* g = lbl_8053AAF8;
+    TzokRng* g = gGameContext;
     f32 one = 1.0f;
     union {
         f32 f;
@@ -61,82 +62,10 @@ static inline f32 tzokRand01() {
 static inline bool tzokRoomActive(void* self) {
     s32 room = *(s32*)((char*)self + 0x354);
     bool active = false;
-    if (room != 0 && fn_802D7F40(GetAreaManager(), room)) active = true;
+    if (room != 0 && AreaManager_IsSwitchSet(GetAreaManager(), room)) active = true;
     return active;
 }
 
-// ---- fn_802064E0.cpp ----
-extern "C" void* GetAreaManager(void);
-extern "C" u8 fn_802D7F40(void* record, s32 roomIdx);
-
-// NEW ACTOR (vtable lbl_804A5A30). Room-membership predicate: true
-// when this->0x354 (a room index) is set and matches via the confirmed
-// GetAreaManager/fn_802D7F40 pair.
-extern "C" bool fn_802064E0(void* this_) {
-    bool result = false;
-    s32 roomIdx = *(s32*)((char*)this_ + 0x354);
-    if (roomIdx != 0) {
-        if (fn_802D7F40(GetAreaManager(), roomIdx)) {
-            result = 1;
-        }
-    }
-    return result;
-}
-
-extern "C" void fn_80206538(void* this_) {
-    char* p = (char*)this_;
-    u32 v;
-    s32 w;
-    ItemBase_Init(this_);
-    v = *(u32*)(p + 0x90) & 0xf;
-    *(u8*)(p + 0x34a) = v > 9 ? 9 : v;
-    v = (*(u32*)(p + 0x90) >> 8) & 0xff;
-    *(u8*)(p + 0x34b) = v > 3 ? v : 3;
-    v = (*(u32*)(p + 0x90) >> 16) & 0xff;
-    *(u8*)(p + 0x34c) = v > 3 ? v : 3;
-    if (*(u8*)(p + 0x34c) <= *(u8*)(p + 0x34b)) {
-        *(u8*)(p + 0x34c) = *(u8*)(p + 0x34b) + 1;
-    }
-    w = (*(u32*)(p + 0x90) >> 24) & 3;
-    *(s32*)(p + 0x350) = w < 3 ? w : 3;
-    *(u32*)(p + 0x354) = *(u32*)(p + 0x90) >> 27;
-    fn_802072E4(this_);
-    *(f32*)(p + 0x80) = -8.0f;
-    *(f32*)(p + 0x84) = -8.0f;
-    *(f32*)(p + 0x88) = 8.0f;
-    *(f32*)(p + 0x8c) = 8.0f;
-    *(u32*)(p + 0xb0) = 0x51303;
-    *(u32*)(p + 0x230) |= 0x200;
-    *(s32*)(p + 0x108) = 1000;
-    *(s32*)(p + 0x244) = *(s32*)(p + 0x108);
-    *(f32*)(p + 0x32c) = *(f32*)(p + 0xc);
-    *(f32*)(p + 0x330) = *(f32*)(p + 0x10);
-    *(f32*)(p + 0x334) = *(f32*)(p + 0x14);
-    *(s16*)(p + 0x33c) = DirectionToAngle(*(void**)(p + 0x98));
-    *(s32*)(p + 0x248) = 0;
-    *(s32*)(p + 0x24c) = 0;
-    *(s32*)(p + 0x250) = -1;
-    *(f32*)(p + 0x254) = 0.0f;
-    *(f32*)(p + 0x258) = 0.0f;
-    fn_801D2608(p + 0x270, lbl_804A59B0 + (*(s32*)(p + 0x350) << 5), 8);
-    AnmSeqCtrl_SetSeq(p + 0x270, *(s32*)(p + 0x98), 2, 0);
-    fn_801D1D60(p + 0x270);
-    fn_80204A20(TzokManager_Get(), this_);
-    if (tzokRoomActive(this_)) {
-        *(f32*)(p + 0x60) = 1.0f;
-        *(f32*)(p + 0x64) = 1.0f;
-        *(f32*)(p + 0x68) = -1.0f;
-        *(f32*)(p + 0x6c) = -1.0f;
-        *(f32*)(p + 0x70) = *(f32*)(p + 0x60);
-        *(f32*)(p + 0x74) = *(f32*)(p + 0x64);
-        *(f32*)(p + 0x78) = *(f32*)(p + 0x68);
-        *(f32*)(p + 0x7c) = *(f32*)(p + 0x6c);
-        *(s32*)(p + 0xb0) = 0;
-        *(u8*)(p + 0x11c) = 0;
-        TzokManager_Get();
-        fn_80204834();
-    }
-}
 
 // ---- fn_80206758_dtor.cpp ----
 extern "C" void __dt__5ActorFv(void* this_, int flag);
@@ -197,8 +126,8 @@ struct TzokGlobals {
     void* m24;
 };
 
-extern TzokGlobals* lbl_8053AB10;
-extern "C" void fn_8030C210(void* mgr, f32* pos);
+extern TzokGlobals* gGraphicsMgr;
+extern "C" void Camera_AddFocusPoint(void* mgr, f32* pos);
 
 extern "C" BOOL fn_80204D44(TzokActor* self) {
     BOOL r = FALSE;
@@ -210,7 +139,7 @@ extern "C" BOOL fn_80204D44(TzokActor* self) {
 
 extern "C" void fn_80204D6C(TzokActor* self) {
     if (self->mState != 9 && self->mState != 8) {
-        fn_8030C210(lbl_8053AB10->m24, &self->mX);
+        Camera_AddFocusPoint(gGraphicsMgr->m24, &self->mX);
     }
 }
 
@@ -221,7 +150,7 @@ extern "C" s32 GetPlayerRoom(void* a);
 extern "C" u8 IsPlayerLinked(void* a);
 extern "C" void* GetPlayerLinkTargetIndex(void* a);
 extern "C" f32* GetPlayerPosition(void* a);
-extern "C" void fn_801CE32C(void);
+extern "C" void ItemBase_UpdatePhysics(void);
 extern f32 lbl_8053F860;
 extern "C" void fn_80204DAC(void* this_) {
     char* p = (char*)this_;
@@ -248,7 +177,7 @@ extern "C" void fn_80204DAC(void* this_) {
             }
         }
     } else if ((*(u32*)(p + 0x230) & 7) == 0) {
-        fn_801CE32C();
+        ItemBase_UpdatePhysics();
     }
 }
 
@@ -281,7 +210,7 @@ extern "C" void fn_80204EB8(TzokActor* self) {
     }
     if (fn_802046FC(TzokManager_Get(), (u8*)self + 0x3c, &self->mX) != 0 &&
         (*(u32*)((u8*)self + 0x230) & 0x1000)) {
-        fn_801F2618((u8*)self, (u8*)self + 0x264, lbl_8053EFC0);
+        Actor_ResolveTerrainCollision((u8*)self, (u8*)self + 0x264, lbl_8053EFC0);
     }
 }
 
@@ -320,7 +249,7 @@ struct TzokVt {
     virtual void v30();
     virtual void v31();
 };
-extern "C" void fn_801D01A0(TzokActor* self, TzokVec3* pos, f32* out, f32 scale);
+extern "C" void Actor_CalcStepToPos(TzokActor* self, TzokVec3* pos, f32* out, f32 scale);
 extern "C" void fn_80204FEC(TzokActor* self) {
     struct SinCos { f32 s; f32 c; };
     ((TzokVt*)self)->v31();
@@ -367,7 +296,7 @@ extern "C" void fn_80204FEC(TzokActor* self) {
         *(f32*)((u8*)self + 0x40) = out[1] * *(f32*)((u8*)self + 0x254);
         break;
     default:
-        fn_801D01A0(self, (TzokVec3*)((u8*)self + 0x32c), out, *(f32*)((u8*)self + 0x254));
+        Actor_CalcStepToPos(self, (TzokVec3*)((u8*)self + 0x32c), out, *(f32*)((u8*)self + 0x254));
         *(f32*)((u8*)self + 0x3c) = out[0];
         *(f32*)((u8*)self + 0x40) = out[1];
         break;
@@ -378,7 +307,7 @@ extern "C" void fn_80230C6C(s32 id);
 extern "C" void Tzok_SetState(u8* self, s32 n);
 extern "C" u8 Player_IsAvailable(s32 idx);
 extern "C" u8 fn_80239C00(s32 idx, void* buf, s32 room);
-extern "C" u8 fn_8022F9E4(s32 idx, void* a, s32 b, s32 c);
+extern "C" u8 TryPlayerPickUpActor(s32 idx, void* a, s32 b, s32 c);
 extern "C" void Actor_GetHitBox(void* self, void* buf);
 extern "C" void fn_801CE0A4(void* self, s32 param);
 extern "C" void fn_8020FADC(void* self);
@@ -397,7 +326,7 @@ extern "C" void Tzok_Update(char* this_, int arg) {
     }
     roomActive = false;
     roomIdx = *(s32*)(self + 0x354);
-    if (roomIdx != 0 && fn_802D7F40(GetAreaManager(), roomIdx)) {
+    if (roomIdx != 0 && AreaManager_IsSwitchSet(GetAreaManager(), roomIdx)) {
         roomActive = true;
     }
     if (roomActive) {
@@ -448,7 +377,7 @@ extern "C" void Tzok_Update(char* this_, int arg) {
                     selfRoom = *(s32*)(self + 4);
                     s32 playerRoom = GetPlayerRoom((void*)player);
                     if (playerRoom == selfRoom &&
-                        fn_80239C00(player, hitBox, *(s32*)(self + 4)) && fn_8022F9E4(player, *(void**)(self + 0x198), 1, 0)) {
+                        fn_80239C00(player, hitBox, *(s32*)(self + 4)) && TryPlayerPickUpActor(player, *(void**)(self + 0x198), 1, 0)) {
                         Tzok_SetState((u8*)self, 3);
                         break;
                     }
@@ -510,7 +439,7 @@ extern "C" void fn_80205478(void* this_) {
 }
 
 extern "C" void fn_801F11B4(void);
-extern "C" u8 fn_801CC9B0(void*);
+extern "C" u8 Actor_IsRupee(void*);
 extern "C" u8 ItemBase_IsPathBlocked(void*,void*,void*,s32);
 extern "C" s32 fn_802063FC(u8*);
 extern "C" s32 Actor_FindPlayerInRange(void*,void*,f32);
@@ -522,9 +451,9 @@ extern "C" void fn_801D11FC(void*);
 extern "C" void Actor_PlaySound(void*,u32,u32);
 extern "C" s32 fn_8032D564(void*,u32);
 extern "C" u8 fn_801D0B44(void*,s32);
-extern "C" u8 fn_801D08B4(void*,s32,void*,f32);
+extern "C" u8 Actor_IsPlayerInRange(void*,s32,void*,f32);
 static inline bool tzokTargetOutOfRange(u8* p) {
-    return !fn_801D08B4(p,*(s32*)(p+0x338),p+0xc,16.0f*p[0x34c]);
+    return !Actor_IsPlayerInRange(p,*(s32*)(p+0x338),p+0xc,16.0f*p[0x34c]);
 }
 struct TzokActorV {
     virtual void v08(); virtual void v0C(); virtual void v10(); virtual void v14();
@@ -537,13 +466,48 @@ struct TzokActorV {
 extern "C" u8 fn_801D12CC(void*);
 extern "C" s16 fn_801D02E0(void*,void*);
 extern "C" u8 fn_801D2918(void*);
-extern "C" void fn_801CD930(void*,s16,s32);
+extern "C" void ApproachAngleS16(void*,s16,s32);
 extern "C" u32 lbl_8046A288[];
 extern "C" s32 ClassifyBamAngleToQuadrant(u32);
 extern "C" void fn_802055A4(u8* p, u8 flag) {
+    struct Tzok {
+        static inline u8 outOfRange(u8* p) {
+            u8 out = !Actor_IsPlayerInRange(p,*(s32*)(p+0x338),p+0xc,16.0f*p[0x34c]);
+            return out;
+        }
+        static inline u8 blocked(u8* p, f32* target, s32 room) {
+            return ItemBase_IsPathBlocked(p,p+0xc,target,room);
+        }
+        static inline f32 rand01() {
+            TzokRng* g = gGameContext;
+            g->seed = g->seed * 0x19660d + 0x3c6ef35f;
+            u32 bits = (g->seed >> 9) | 0x3f800000;
+            return *(f32*)&bits - 1.0f;
+        }
+        // Whether the item it was after is gone or out of reach.
+        static inline bool isItemLost(u8* p) {
+            s32 id=*(s32*)(p+0x340);
+            bool lost=true;
+            if(id>=0) {
+                u8* item=(u8*)ActorPool_GetByHandle(GetActorPool(),id);
+                if(item && Actor_IsRupee(item) && !ItemBase_IsPathBlocked(p,p+0xc,item+0xc,*(s32*)(p+4))) lost=false;
+            }
+            return lost;
+        }
+        // Takes the most valuable rupee that still fits out of what was stolen; returns its kind.
+        static inline s32 takeKind(u8* p) {
+            s32 kind;
+            for(s32 i=11;i>=0;i--) {
+                if(*(u32*)(p+0x344)>=lbl_8046A288[i*2+1]) {
+                    kind=lbl_8046A288[i*2];
+                    *(u32*)(p+0x344)-=lbl_8046A288[i*2+1];
+                    break;
+                }
+            }
+            return kind;
+        }
+    };
     u8* obj;
-    s32 id;
-    u32 replace;
     if (flag) fn_801F11B4();
     else switch (*(s32*)(p+0x248)) { case 1:case 2:
         if (((TzokActorV*)p)->checkLanding(*(s32*)(p+4),p+0xc)) {
@@ -557,15 +521,9 @@ extern "C" void fn_802055A4(u8* p, u8 flag) {
     else {
         switch (*(s32*)(p+0x248)) {
         case 3: case 4: case 5: case 7: case 9: *(s32*)(p+0x340)=-1; break;
-        default: {
-            id=*(s32*)(p+0x340);
-            bool lost=true;
-            if(id>=0) {
-                obj=(u8*)ActorPool_GetByHandle(GetActorPool(),id);
-                if(obj && fn_801CC9B0(obj) && !ItemBase_IsPathBlocked(p,p+0xc,obj+0xc,*(s32*)(p+4))) lost=false;
-            }
-            if(lost) *(s32*)(p+0x340)=fn_802063FC(p);
-        }}
+        default:
+            if(Tzok::isItemLost(p)) *(s32*)(p+0x340)=fn_802063FC(p);
+        }
     }
     if(p[0x349]) *(s32*)(p+0x338)=-1;
     else {
@@ -579,17 +537,9 @@ extern "C" void fn_802055A4(u8* p, u8 flag) {
     case 0:case 8:
         if(*(s32*)(p+0x340)>=0) Tzok_SetState(p,1);
         else if(*(s32*)(p+0x338)>=0) {
-            if(fn_801CCF34(*(s32*)(p+0x338))<=0) {
-                s32 room=*(s32*)(p+4);
-                f32* target=GetPlayerPosition((void*)*(s32*)(p+0x338));
-                if(!ItemBase_IsPathBlocked(p,p+0xc,target,room)) {
-                    Tzok_SetState(p,6);
-                    goto idleDone;
-                }
-            }
-            if(fn_801D183C(p,0.0f)) Tzok_SetState(p,2);
+            if(fn_801CCF34(*(s32*)(p+0x338))<=0 && !Tzok::blocked(p,GetPlayerPosition((void*)*(s32*)(p+0x338)),*(s32*)(p+4))) Tzok_SetState(p,6);
+            else if(fn_801D183C(p,0.0f)) Tzok_SetState(p,2);
         }
-        idleDone:
         if(*(s32*)(p+0x248)==0) {
             if(*(u16*)(p+0x94)==1) Tzok_SetState(p,8);
             else *(s16*)(p+0x33c)=fn_80217374(p+0x368,*(s16*)(p+0x33c));
@@ -623,9 +573,7 @@ extern "C" void fn_802055A4(u8* p, u8 flag) {
     }
     case 2:
         if(*(s32*)(p+0x340)>=0) {Tzok_SetState(p,1);break;}
-        replace=true;
-        if(*(s32*)(p+0x338)>=0 && fn_801CCF34(*(s32*)(p+0x338))>0 && fn_801D0B44(p,*(s32*)(p+0x338))) replace=tzokTargetOutOfRange(p);
-        if(replace) {Tzok_SetState(p,0);break;}
+        if(*(s32*)(p+0x338)<0 || fn_801CCF34(*(s32*)(p+0x338))<=0 || !fn_801D0B44(p,*(s32*)(p+0x338)) || Tzok::outOfRange(p)) {Tzok_SetState(p,0);break;}
         if(!fn_801D12CC(p)) {Tzok_SetState(p,0);break;}
         *(s16*)(p+0x33c)=fn_801D02E0(p,p+0x32c);
         break;
@@ -635,20 +583,13 @@ extern "C" void fn_802055A4(u8* p, u8 flag) {
             while(*(u32*)(p+0x344)!=0) {
                 JGeometry::TVec3f v;
                 JGeometry::TVec3f pos;
-                s32 kind;
-                s32 i;
-                for(i=11;i>=0;i--) {
-                    if(*(u32*)(p+0x344)>=lbl_8046A288[i*2+1]) {
-                        kind=lbl_8046A288[i*2];
-                        *(u32*)(p+0x344)-=lbl_8046A288[i*2+1];break;
-                    }
-                }
+                s32 kind=Tzok::takeKind(p);
                 pos.set(*(f32*)(p+0xc),*(f32*)(p+0x10),24.0f+*(f32*)(p+0x14));
                 s32 id=Actor_Spawn(GetActorPool(),0x52555059,*(s32*)(p+4),&pos,kind);
                 if(id>=0) {
                     obj=(u8*)ActorPool_GetByHandle(GetActorPool(),id);
                     if(obj) {
-                        v.set(1.2f*(2.0f*tzokRand01()-1.0f),1.2f*(2.0f*tzokRand01()-1.0f),3.0f*tzokRand01()+6.0f);
+                        v.set(1.2f*(2.0f*Tzok::rand01()-1.0f),1.2f*(2.0f*Tzok::rand01()-1.0f),6.0f+3.0f*Tzok::rand01());
                         *(JGeometry::TVec3f*)(obj+0x3c)=v;
                     }
                 }
@@ -659,16 +600,9 @@ extern "C" void fn_802055A4(u8* p, u8 flag) {
     case 5: if(fn_801D2918(p+0x35c))Tzok_SetState(p,7); break;
     case 6:
         if(*(s32*)(p+0x340)>=0) {Tzok_SetState(p,1);break;}
-        replace=true;
-        if(*(s32*)(p+0x338)>=0 && fn_801CCF34(*(s32*)(p+0x338))<=0 && fn_801D0B44(p,*(s32*)(p+0x338))) replace=tzokTargetOutOfRange(p);
-        if(!replace) {
-            s32 room=*(s32*)(p+4);
-            f32* target=GetPlayerPosition((void*)*(s32*)(p+0x338));
-            replace=ItemBase_IsPathBlocked(p,p+0xc,target,room)!=0;
-        }
-        if(replace) {Tzok_SetState(p,0);break;}
+        if(*(s32*)(p+0x338)<0 || fn_801CCF34(*(s32*)(p+0x338))>0 || !fn_801D0B44(p,*(s32*)(p+0x338)) || Tzok::outOfRange(p) || Tzok::blocked(p,GetPlayerPosition((void*)*(s32*)(p+0x338)),*(s32*)(p+4))) {Tzok_SetState(p,0);break;}
         if(flag) fn_801D11FC(p);
-        else fn_801CD930(p+0x33c,(s16)(fn_801D0280(p,*(s32*)(p+0x338))-0x8000),0x200);
+        else ApproachAngleS16(p+0x33c,(s16)(Actor_AngleToPlayerRecord(p,*(s32*)(p+0x338))-0x8000),0x200);
         break;
     case 7: if(*(s32*)(p+0x24c)>=60)Tzok_SetState(p,0); break;
     case 9:
@@ -686,101 +620,103 @@ extern "C" void fn_802055A4(u8* p, u8 flag) {
     }
 }
 
-extern "C" void Tzok_SetState(u8* self, s32 n) {
-    if (n == 7) {
-        switch (*(s32*)(self + 0x248)) {
-        case 3:
-        case 4:
+extern "C" void Tzok_SetState(u8* self, s32 nextState) {
+    // Reset movement and targeting for the new state, preserving wander timers across the transition.
+    TzokThief* thief = (TzokThief*)self;
+    if (nextState == TZOK_RECOVER) {
+        switch (thief->state) {
+        case TZOK_HIT:
+        case TZOK_FALL:
             return;
         }
     }
-    switch (*(s32*)(self + 0x248)) {
-    case 1:
-    case 2:
-    case 3:
-        *(u32*)(self + 0x230) &= ~0x1000;
+    switch (thief->state) {
+    case TZOK_CHASE_ITEM:
+    case TZOK_CHASE_PLAYER:
+    case TZOK_HIT:
+        thief->flags &= ~TZOK_CHASE_FLAG;
         break;
     }
-    switch (n) {
-    case 0:
-        *(s32*)(self + 0x340) = -1;
-        *(s32*)(self + 0x338) = -1;
-        *(f32*)(self + 0x258) = 0.0f;
-        *(s32*)(self + 0x2a8) = 0;
-        fn_80217484(self + 0x368);
+    switch (nextState) {
+    case TZOK_IDLE:
+        thief->targetItem = -1;
+        thief->targetPlayer = -1;
+        thief->targetSpeed = 0.0f;
+        thief->unk2a8 = 0;
+        TurnTimer_Reset(self + TZOK_TURN_TIMER_OFFSET);
         break;
-    case 1:
-        *(s32*)(self + 0x340) = -1;
-        *(u8*)(self + 0x348) = 0x1e;
-        *(f32*)(self + 0x258) = *(f32*)(lbl_8046A238 + *(s32*)(self + 0x350) * 0x14);
-        *(s32*)(self + 0x2a8) = 0;
-        *(u32*)(self + 0x230) |= 0x1000;
+    case TZOK_CHASE_ITEM:
+        thief->targetItem = -1;
+        thief->itemCooldown = TZOK_TARGET_COOLDOWN;
+        thief->targetSpeed = ((const TzokVariantParams*)sTzokVariantParams)[thief->variant].moveSpeed;
+        thief->unk2a8 = 0;
+        thief->flags |= TZOK_CHASE_FLAG;
         break;
-    case 2: {
-        const f32* __restrict tbl = (const f32*)lbl_8046A238;
-        *(u8*)(self + 0x349) = 0x1e;
-        *(f32*)(self + 0x258) = tbl[*(s32*)(self + 0x350) * 5 + 1];
-        *(u32*)(self + 0x230) |= 0x1000;
+    case TZOK_CHASE_PLAYER: {
+        const TzokVariantParams* __restrict params = (const TzokVariantParams*)sTzokVariantParams;
+        thief->playerCooldown = TZOK_TARGET_COOLDOWN;
+        thief->targetSpeed = params[thief->variant].chaseSpeed;
+        thief->flags |= TZOK_CHASE_FLAG;
         break;
     }
-    case 3: {
-        s32 m1 = -1;
+    case TZOK_HIT: {
+        s32 noTarget = -1;
         f32 zero = 0.0f;
-        *(s32*)(self + 0x340) = m1;
-        *(s32*)(self + 0x338) = m1;
-        *(f32*)(self + 0x254) = zero;
-        *(f32*)(self + 0x258) = zero;
-        *(f32*)(self + 0x3c) = zero;
-        *(f32*)(self + 0x40) = zero;
-        *(f32*)(self + 0x44) = zero;
-        *(s32*)(self + 0x2a8) = 0;
-        *(u32*)(self + 0x230) |= 0x1000;
+        thief->targetItem = noTarget;
+        thief->targetPlayer = noTarget;
+        thief->speed = zero;
+        thief->targetSpeed = zero;
+        thief->velocity[0] = zero;
+        thief->velocity[1] = zero;
+        thief->velocity[2] = zero;
+        thief->unk2a8 = 0;
+        thief->flags |= TZOK_CHASE_FLAG;
         break;
     }
-    case 4:
-        *(s32*)(self + 0x110) = -1;
+    case TZOK_FALL:
+        thief->unk110 = -1;
         break;
-    case 5:
-        *(s32*)(self + 0x340) = -1;
-        *(s32*)(self + 0x338) = -1;
-        *(s32*)(self + 0x2a8) = 0;
+    case TZOK_WAIT:
+        thief->targetItem = -1;
+        thief->targetPlayer = -1;
+        thief->unk2a8 = 0;
         break;
-    case 6:
-        *(s32*)(self + 0x340) = -1;
-        *(u8*)(self + 0x348) = 0x1e;
-        *(f32*)(self + 0x258) = *(f32*)(lbl_8046A238 + *(s32*)(self + 0x350) * 0x14);
-        *(s32*)(self + 0x2a8) = 0;
-        *(s16*)(self + 0x33c) = fn_801D0280(self, *(s32*)(self + 0x338)) - 0x8000;
+    case TZOK_FLEE:
+        thief->targetItem = -1;
+        thief->itemCooldown = TZOK_TARGET_COOLDOWN;
+        thief->targetSpeed = ((const TzokVariantParams*)sTzokVariantParams)[thief->variant].moveSpeed;
+        thief->unk2a8 = 0;
+        thief->heading = Actor_AngleToPlayerRecord(self, thief->targetPlayer) - 0x8000;
         break;
-    case 7: {
-        s32 m1 = -1;
+    case TZOK_RECOVER: {
+        s32 noTarget = -1;
         f32 zero = 0.0f;
-        *(s32*)(self + 0x340) = m1;
-        *(s32*)(self + 0x338) = m1;
-        *(f32*)(self + 0x254) = zero;
-        *(f32*)(self + 0x258) = zero;
-        *(s32*)(self + 0x2a8) = 0;
+        thief->targetItem = noTarget;
+        thief->targetPlayer = noTarget;
+        thief->speed = zero;
+        thief->targetSpeed = zero;
+        thief->unk2a8 = 0;
         break;
     }
-    case 8:
-        *(s32*)(self + 0x340) = -1;
-        *(s32*)(self + 0x338) = -1;
-        *(f32*)(self + 0x258) = *(f32*)(lbl_8046A238 + *(s32*)(self + 0x350) * 0x14);
-        *(s32*)(self + 0x2a8) = 0;
-        fn_8021BA30(self + 0x374, *(s16*)(self + 0x33c));
+    case TZOK_START_WANDER:
+        thief->targetItem = -1;
+        thief->targetPlayer = -1;
+        thief->targetSpeed = ((const TzokVariantParams*)sTzokVariantParams)[thief->variant].moveSpeed;
+        thief->unk2a8 = 0;
+        WanderAngle_Init(self + TZOK_WANDER_OFFSET, thief->heading);
         break;
-    case 9:
-        if (*(s32*)(self + 0x248) != 8) {
-            *(s32*)(self + 0x340) = -1;
-            *(s32*)(self + 0x338) = -1;
-            *(f32*)(self + 0x258) = *(f32*)(lbl_8046A238 + *(s32*)(self + 0x350) * 0x14);
-            *(s32*)(self + 0x2a8) = 0;
-            fn_8021BA30(self + 0x374, *(s16*)(self + 0x33c));
+    case TZOK_WANDER:
+        if (thief->state != TZOK_START_WANDER) {
+            thief->targetItem = -1;
+            thief->targetPlayer = -1;
+            thief->targetSpeed = ((const TzokVariantParams*)sTzokVariantParams)[thief->variant].moveSpeed;
+            thief->unk2a8 = 0;
+            WanderAngle_Init(self + TZOK_WANDER_OFFSET, thief->heading);
         }
         break;
     }
-    *(s32*)(self + 0x24c) = 0;
-    *(s32*)(self + 0x248) = n;
+    thief->stateFrames = 0;
+    thief->state = nextState;
 }
 
 struct TzokPt { f32 x, y; };
@@ -807,7 +743,7 @@ extern "C" s32 fn_802068A0(TzokActor** a, TzokActor** b) {
 }
 
 extern "C" void fn_801D1974(void* self);
-extern "C" void fn_80217484(void* p);
+extern "C" void TurnTimer_Reset(void* p);
 extern "C" void* fn_80206810(u8* self) {
     fn_801D1974(self);
     *(void***)self = lbl_804A5A30;
@@ -824,8 +760,8 @@ extern "C" void* fn_80206810(u8* self) {
     *(s32*)(self + 0x35c) = 0;
     *(f32*)(self + 0x360) = 0.0f;
     *(f32*)(self + 0x364) = 0.0f;
-    fn_80217484(self + 0x368);
-    fn_8021BA30(self + 0x374, 0);
+    TurnTimer_Reset(self + 0x368);
+    WanderAngle_Init(self + 0x374, 0);
     return self;
 }
 
@@ -874,7 +810,7 @@ static inline bool tzokCoinFlip() {
     TzokRng* g;
     f32 raw;
     f32 one;
-    g = lbl_8053AAF8;
+    g = gGameContext;
     one = 1.0f;
     g->seed = g->seed * 0x19660d + 0x3c6ef35f;
     out.u = (g->seed >> 9) | 0x3f800000;
@@ -900,7 +836,7 @@ static inline void tzokScatter(JGeometry::TVec3f& vel) {
     f32 randZ;
     f32 lift;
     f32 z;
-    gz = lbl_8053AAF8;
+    gz = gGameContext;
     gz->seed = gz->seed * 0x19660d + 0x3c6ef35f;
     uz.u = (gz->seed >> 9) | 0x3f800000;
     one = 1.0f;
@@ -910,14 +846,14 @@ static inline void tzokScatter(JGeometry::TVec3f& vel) {
     randZ = uz.f;
     randZ -= one;
     z = lift * randZ;
-    gy = lbl_8053AAF8;
+    gy = gGameContext;
     gy->seed = gy->seed * 0x19660d + 0x3c6ef35f;
     uy.u = (gy->seed >> 9) | 0x3f800000;
     randY = uy.f;
     randY -= one;
     randY = two * randY - one;
     y = spread * randY;
-    gx = lbl_8053AAF8;
+    gx = gGameContext;
     gx->seed = gx->seed * 0x19660d + 0x3c6ef35f;
     ux.u = (gx->seed >> 9) | 0x3f800000;
     randX = ux.f;
@@ -930,51 +866,52 @@ static inline void tzokScatter(JGeometry::TVec3f& vel) {
 }
 
 #pragma opt_propagation off
-extern "C" void fn_80206168(char* p) {
+// Scatter a share of the stolen rupees, favoring multiples of 20 in GBA rooms.
+extern "C" void Tzok_DropStolenRupees(char* actor) {
     s32 kind;
-    u32 n;
-    u32 x;
-    bool b;
+    u32 remaining;
+    u32 amount;
+    bool gbaRoom;
 
-    if (*(u32*)(p + 0x344) != 0) {
-        b = IsGbaRoom(*(s32*)(p + 4));
+    if (*(u32*)(actor + 0x344) != 0) {
+        gbaRoom = IsGbaRoom(*(s32*)(actor + 4));
         {
-            u32 lim = RandomInt(0x1f) + 0x14;
-            x = *(u32*)(p + 0x344);
-            if (x >= lim) {
-                x = lim;
+            u32 dropLimit = RandomInt(31) + 20;
+            amount = *(u32*)(actor + 0x344);
+            if (amount >= dropLimit) {
+                amount = dropLimit;
             }
         }
-        n = x;
-        if (b && x >= 0x14) {
-            n = x - x % 20;
+        remaining = amount;
+        if (gbaRoom && amount >= 20) {
+            remaining = amount - amount % 20;
         }
-        *(u32*)(p + 0x344) -= n;
-        while (n != 0) {
-            if (n >= 0x32) {
-                kind = 3;
-                n -= 0x32;
-            } else if (n >= 0x14 && (b || tzokCoinFlip())) {
-                kind = 2;
-                n -= 0x14;
-            } else if (n >= 5 && (b || tzokCoinFlip())) {
-                kind = 1;
-                n -= 5;
+        *(u32*)(actor + 0x344) -= remaining;
+        while (remaining != 0) {
+            if (remaining >= 50) {
+                kind = TZOK_RUPEE_50;
+                remaining -= 50;
+            } else if (remaining >= 20 && (gbaRoom || tzokCoinFlip())) {
+                kind = TZOK_RUPEE_20;
+                remaining -= 20;
+            } else if (remaining >= 5 && (gbaRoom || tzokCoinFlip())) {
+                kind = TZOK_RUPEE_5;
+                remaining -= 5;
             } else {
-                kind = 0;
-                n -= 1;
+                kind = TZOK_RUPEE_1;
+                remaining -= 1;
             }
-            s32 r = Actor_Spawn(GetActorPool(), 'RUPY', *(s32*)(p + 4), p + 0xc, kind);
-            if (r < 0) {
+            s32 handle = Actor_Spawn(GetActorPool(), 'RUPY', *(s32*)(actor + 4), actor + 0xc, kind);
+            if (handle < 0) {
                 continue;
             }
-            char* obj = (char*)ActorPool_GetByHandle(GetActorPool(), r);
-            if (obj == 0) {
+            char* rupee = (char*)ActorPool_GetByHandle(GetActorPool(), handle);
+            if (rupee == 0) {
                 continue;
             }
-            JGeometry::TVec3f v;
-            tzokScatter(v);
-            *(JGeometry::TVec3f*)(obj + 0x3c) = v;
+            JGeometry::TVec3f velocity;
+            tzokScatter(velocity);
+            *(JGeometry::TVec3f*)(rupee + 0x3c) = velocity;
         }
     }
 }
@@ -1009,6 +946,75 @@ extern "C" s32 fn_802063FC(u8* this_) {
         }
     }
     return result;
+}
+
+// NEW ACTOR (vtable lbl_804A5A30). Room-membership predicate: true
+// when this->0x354 (a room index) is set and matches via the confirmed
+// GetAreaManager/AreaManager_IsSwitchSet pair.
+extern "C" bool Tzok_IsSwitchSet(void* this_) {
+    bool result = false;
+    s32 roomIdx = *(s32*)((char*)this_ + 0x354);
+    if (roomIdx != 0) {
+        if (AreaManager_IsSwitchSet(GetAreaManager(), roomIdx)) {
+            result = 1;
+        }
+    }
+    return result;
+}
+
+extern "C" void fn_80206538(void* this_) {
+    char* p = (char*)this_;
+    u32 v;
+    s32 w;
+    ItemBase_Init(this_);
+    v = *(u32*)(p + 0x90) & 0xf;
+    *(u8*)(p + 0x34a) = v > 9 ? 9 : v;
+    v = (*(u32*)(p + 0x90) >> 8) & 0xff;
+    *(u8*)(p + 0x34b) = v > 3 ? v : 3;
+    v = (*(u32*)(p + 0x90) >> 16) & 0xff;
+    *(u8*)(p + 0x34c) = v > 3 ? v : 3;
+    if (*(u8*)(p + 0x34c) <= *(u8*)(p + 0x34b)) {
+        *(u8*)(p + 0x34c) = *(u8*)(p + 0x34b) + 1;
+    }
+    w = (*(u32*)(p + 0x90) >> 24) & 3;
+    *(s32*)(p + 0x350) = w < 3 ? w : 3;
+    *(u32*)(p + 0x354) = *(u32*)(p + 0x90) >> 27;
+    fn_802072E4(this_);
+    *(f32*)(p + 0x80) = -8.0f;
+    *(f32*)(p + 0x84) = -8.0f;
+    *(f32*)(p + 0x88) = 8.0f;
+    *(f32*)(p + 0x8c) = 8.0f;
+    *(u32*)(p + 0xb0) = 0x51303;
+    *(u32*)(p + 0x230) |= 0x200;
+    *(s32*)(p + 0x108) = 1000;
+    *(s32*)(p + 0x244) = *(s32*)(p + 0x108);
+    *(f32*)(p + 0x32c) = *(f32*)(p + 0xc);
+    *(f32*)(p + 0x330) = *(f32*)(p + 0x10);
+    *(f32*)(p + 0x334) = *(f32*)(p + 0x14);
+    *(s16*)(p + 0x33c) = DirectionToAngle(*(void**)(p + 0x98));
+    *(s32*)(p + 0x248) = 0;
+    *(s32*)(p + 0x24c) = 0;
+    *(s32*)(p + 0x250) = -1;
+    *(f32*)(p + 0x254) = 0.0f;
+    *(f32*)(p + 0x258) = 0.0f;
+    AnmSeqCtrl_SetSequenceTable(p + 0x270, lbl_804A59B0 + (*(s32*)(p + 0x350) << 5), 8);
+    AnmSeqCtrl_SetSeq(p + 0x270, *(s32*)(p + 0x98), 2, 0);
+    fn_801D1D60(p + 0x270);
+    fn_80204A20(TzokManager_Get(), this_);
+    if (tzokRoomActive(this_)) {
+        *(f32*)(p + 0x60) = 1.0f;
+        *(f32*)(p + 0x64) = 1.0f;
+        *(f32*)(p + 0x68) = -1.0f;
+        *(f32*)(p + 0x6c) = -1.0f;
+        *(f32*)(p + 0x70) = *(f32*)(p + 0x60);
+        *(f32*)(p + 0x74) = *(f32*)(p + 0x64);
+        *(f32*)(p + 0x78) = *(f32*)(p + 0x68);
+        *(f32*)(p + 0x7c) = *(f32*)(p + 0x6c);
+        *(s32*)(p + 0xb0) = 0;
+        *(u8*)(p + 0x11c) = 0;
+        TzokManager_Get();
+        fn_80204834();
+    }
 }
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

@@ -5,13 +5,13 @@
 #include "JSystem/JMath/JMath.h"
 
 extern "C" u8 isRoomSwitchSet(void*, s32);
-extern "C" void fn_80239914(void*, s32, void*);
-extern "C" void fn_8022FEB8(f32*, s32, void*, s32, s32);
+extern "C" void Players_RegisterArea(void*, s32, void*);
+extern "C" void Players_OfferInteractionInArea(f32*, s32, void*, s32, s32);
 extern "C" void fn_8022FF8C(s32, f32*, s32, void*, s32, s32);
 extern "C" s32 Talk_GetRequestingPlayer(void*);
 extern "C" u8 fn_802300EC(void);
 extern "C" u16 getMapTileId(f32*, s32);
-extern "C" u8 fn_8038C678(s32, s32, void*, s32, void*, s32);
+extern "C" u8 Msg_TryShowForPlayer(s32, s32, void*, s32, void*, s32);
 extern "C" u8 Talk_IsFinished(s32, void*);
 extern "C" void PlayMenuSound(void*, s32, s32);
 extern "C" void fn_802A3948(void*, void*, s32, s32, s32);
@@ -22,7 +22,7 @@ extern "C" const f32 lbl_805417C4;
 extern "C" const f32 lbl_805417C8;
 extern "C" const f32 lbl_805417CC;
 extern "C" const f32 lbl_805417D0;
-extern "C" void* lbl_8053AAF8;
+extern "C" void* gGameContext;
 extern "C" void* gSoundMgr;
 extern "C" void* lbl_8053AC98;
 extern "C" const f32 lbl_805417E0;
@@ -33,14 +33,14 @@ extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" char lbl_80471488[];
 extern "C" void Actor_DrawSprite(void*, void*, s32, s32, s32, f32, f32);
 extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
-extern "C" void* lbl_8053AED0;
+extern "C" void* gHud;
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_802D8050(void*, s32, s32, s32);
+extern "C" void setRoomSwitch(void*, s32, s32, s32);
 extern "C" u8 fn_8023A97C(s32 i, void* area, s32 b, f32* pos);
 extern "C" u16 fn_80226998(f32* pos, s32 room);
 extern "C" u8 isSamePlayerGroup(s32 i, s32 b);
 extern "C" s32 GetPlayerFormation(s32 i);
-extern "C" void fn_8043D67C(void* mgr, s32 id, s32 arg, s32 flag);
+extern "C" void Hud_ShowMessage(void* mgr, s32 id, s32 arg, s32 flag);
 extern "C" u32 __cvt_fp2unsigned(f64);
 
 // Advances the game's random seed (at +0xb4) and returns a value in [0, 1).
@@ -54,7 +54,7 @@ static inline f32 tuRandom(u8* game, u32 multiplier) {
 static inline void tuPlayerMessage(u8* p, s32 id, s32 player) {
     if (player == *(s32*)(p + 0x250) ||
         (isSamePlayerGroup(player, *(s32*)(p + 0x250)) && GetPlayerFormation(player) == 4)) {
-        fn_8043D67C(lbl_8053AED0, id, player, 0);
+        Hud_ShowMessage(gHud, id, player, 0);
     }
 }
 // Gives players directional hints until they reach the target tile, then sets the room flag.
@@ -93,7 +93,7 @@ extern "C" void fn_8031179C(u8* actor) {
                 } else if (tileDeltaX > 8) {
                     tuPlayerMessage(actor, 0x830, playerIndex);
                 } else {
-                    fn_802D8050(GetAreaManager(), 0x14, 1, 0xff);
+                    setRoomSwitch(GetAreaManager(), 0x14, 1, 0xff);
                 }
             }
         }
@@ -120,12 +120,12 @@ extern "C" void fn_80311CD0(Actor* actor) {
     bounds.f.x = *(f32*)(((u8*)actor) + 0x68);
     bounds.f.y = *(f32*)(((u8*)actor) + 0x6c);
     bounds.addPos(*(JGeometry::TVec2<f32>*)(((u8*)actor)+0xc));
-    fn_80239914(&bounds, *(s32*)(((u8*)actor) + 4), *(void**)(((u8*)actor) + 0x198));
+    Players_RegisterArea(&bounds, *(s32*)(((u8*)actor) + 4), *(void**)(((u8*)actor) + 0x198));
 
     state = *(s32*)(((u8*)actor) + 0x24c);
     switch (state) {
     case 0:
-        fn_8022FEB8(&bounds.i.x, *(s32*)(((u8*)actor) + 4), *(void**)(((u8*)actor) + 0x198), 1, 0);
+        Players_OfferInteractionInArea(&bounds.i.x, *(s32*)(((u8*)actor) + 4), *(void**)(((u8*)actor) + 0x198), 1, 0);
         interactingPlayer = Talk_GetRequestingPlayer(*(void**)(((u8*)actor) + 0x198));
         if (interactingPlayer < 0) {
             break;
@@ -137,7 +137,7 @@ extern "C" void fn_80311CD0(Actor* actor) {
             void* completedDialogHandle=*(void**)(((u8*)actor)+0x198);
             s32 completedDialogRoom=*(s32*)(((u8*)actor)+4);
             completedDialogPosition=*(JGeometry::TVec3<f32>*)(((u8*)actor)+0xc);
-            if (fn_8038C678(interactingPlayer, 0x834,completedDialogHandle,completedDialogRoom,&completedDialogPosition, 0x28)) {
+            if (Msg_TryShowForPlayer(interactingPlayer, 0x834,completedDialogHandle,completedDialogRoom,&completedDialogPosition, 0x28)) {
                 *(s32*)(((u8*)actor) + 0x254) = interactingPlayer;
                 *(s32*)(((u8*)actor) + 0x24c) = 3;
             }
@@ -159,9 +159,9 @@ extern "C" void fn_80311CD0(Actor* actor) {
         zero=lbl_805417CC;
         tileSize=lbl_805417D0;
         u32 multiplier=0x19660d;
-        u8* game1=(u8*)lbl_8053AAF8;
+        u8* game1=(u8*)gGameContext;
         searchX=rangeX*tuRandom(game1,multiplier)+searchMinX;
-        u8* game2=(u8*)lbl_8053AAF8;
+        u8* game2=(u8*)gGameContext;
         searchY=rangeY*tuRandom(game2,multiplier)+searchMinY;
         for (row = 0; row < 0x14; row++) {
             for (column = 0; column < 0x1a; column++) {
@@ -199,7 +199,7 @@ searchDone:
             void* noTileDialogHandle=*(void**)(((u8*)actor)+0x198);
             s32 noTileDialogRoom=*(s32*)(((u8*)actor)+4);
             noTileDialogPosition=*(JGeometry::TVec3<f32>*)(((u8*)actor)+0xc);
-            if (fn_8038C678(interactingPlayer,0x84f,noTileDialogHandle,noTileDialogRoom,&noTileDialogPosition,0x28)) {
+            if (Msg_TryShowForPlayer(interactingPlayer,0x84f,noTileDialogHandle,noTileDialogRoom,&noTileDialogPosition,0x28)) {
                 *(s32*)(((u8*)actor)+0x254)=interactingPlayer;
                 *(s32*)(((u8*)actor)+0x24c)=3;
             }
@@ -207,7 +207,7 @@ searchDone:
             void* introDialogHandle=*(void**)(((u8*)actor)+0x198);
             s32 introDialogRoom=*(s32*)(((u8*)actor)+4);
             introDialogPosition=*(JGeometry::TVec3<f32>*)(((u8*)actor)+0xc);
-            if (fn_8038C678(interactingPlayer,0x835,introDialogHandle,introDialogRoom,&introDialogPosition,8)) {
+            if (Msg_TryShowForPlayer(interactingPlayer,0x835,introDialogHandle,introDialogRoom,&introDialogPosition,8)) {
                 *(s32*)(((u8*)actor)+0x250)=interactingPlayer;
                 *(s32*)(((u8*)actor)+0x24c)=1;
             }
@@ -232,7 +232,7 @@ searchDone:
             ((u8*)actor)[0x25a]=1;
         }
         if (((u8*)actor)[0x258] == 0) {
-            fn_8022FEB8(&bounds.i.x, *(s32*)(((u8*)actor) + 4), *(void**)(((u8*)actor) + 0x198), 1, 0);
+            Players_OfferInteractionInArea(&bounds.i.x, *(s32*)(((u8*)actor) + 4), *(void**)(((u8*)actor) + 0x198), 1, 0);
             s32 player = Talk_GetRequestingPlayer(*(void**)(((u8*)actor) + 0x198));
             if (player < 0) {
                 break;
@@ -248,7 +248,7 @@ searchDone:
             void* followupDialogHandle=*(void**)(((u8*)actor)+0x198);
             s32 followupDialogRoom=*(s32*)(((u8*)actor)+4);
             followupDialogPosition=*(JGeometry::TVec3<f32>*)(((u8*)actor)+0xc);
-            if (fn_8038C678(player,message,followupDialogHandle,followupDialogRoom,&followupDialogPosition,8)) {
+            if (Msg_TryShowForPlayer(player,message,followupDialogHandle,followupDialogRoom,&followupDialogPosition,8)) {
                 *(s32*)(((u8*)actor)+0x254)=player;
                 ((u8*)actor)[0x258]=1;
             }
@@ -283,7 +283,7 @@ extern "C" Actor* fn_803122F8(Actor* p, s16 n) {
 
 extern "C" void* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void*, s32);
-extern "C" void fn_802D8050(void*, s32, s32, s32);
+extern "C" void setRoomSwitch(void*, s32, s32, s32);
 extern "C" void fn_802A3948(void*, void*, s32, s32, s32);
 extern "C" void* lbl_8053AC98;
 extern "C" const f32 lbl_805417E4;
@@ -310,7 +310,7 @@ extern "C" void fn_80312358(Actor* p) {
         fn_802A3948(lbl_8053AC98, (u8*)base + 0x13280, 0, 0, 0x7a);
     } else {
         base = GetAreaManager();
-        fn_802D8050(base, 0x15, 0, 0xff);
+        setRoomSwitch(base, 0x15, 0, 0xff);
     }
 }
 

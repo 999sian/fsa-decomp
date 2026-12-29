@@ -38,7 +38,7 @@ static inline void findEndmActor(u8* param_1) {
 }
 extern "C" s32 Actor_CreateByID(void* mgr, u32 fourcc, s32 room, void* pos, u32 param, s32 a, s32 b);
 extern "C" u8* SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" s32 fn_80230498(s32 index, const JGeometry::TVec3<f32>& pos, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);
+extern "C" s32 SetPlayerPoseAtPosition(s32 index, const JGeometry::TVec3<f32>& pos, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);
 extern "C" void fn_80360914(u8* p);
 extern "C" u8 __vt__4EOWL[];
 extern "C" void __dt__5ActorFv(void* p, s32 flag);
@@ -349,7 +349,7 @@ extern "C" f32 lbl_80542A3C;
 extern const f32 lbl_80542A40;
 extern "C" f32 lbl_80542A44;
 extern "C" f32 lbl_80542A48;
-extern "C" void fn_8021ABC0(u8* r);
+extern "C" void SwingRecord_Choose(u8* r);
 static inline void releaseEffects(u8* p) {
     u8* e = *(u8**)(p + 0x2b4);
     if (e != NULL) {
@@ -631,7 +631,7 @@ extern "C" void fn_80360914(u8* p) {
         if (*(s32*)(p + 0x270) == 0) {
             *(s32*)(p + 0x234) = 0;
             *(s32*)(p + 0x240) = 0;
-            fn_8021ABC0(p + 0x2a0);
+            SwingRecord_Choose(p + 0x2a0);
         } else {
             u8* e = *(u8**)(p + 0x2b8);
             if (e != NULL) {
@@ -1008,7 +1008,7 @@ extern "C" void fn_80361ECC(u8* owl) {
         } else if (*(s32*)(owl + 0x250) == 0x13) {
             Actor_CreateByID(GetActorPool(), 'EETC', *(s32*)(owl + 4), owl + 0xc, 0x10, -1, -1);
             *(s32*)(owl + 0x230) = 1;
-            fn_80230498(0, JGeometry::TVec3<f32>(0.0f, 0.0f, 0.0f), *(s32*)(owl + 0x238) + *(s32*)(owl + 0x23c), 0xff, -0x80, -0x80, 1);
+            SetPlayerPoseAtPosition(0, JGeometry::TVec3<f32>(0.0f, 0.0f, 0.0f), *(s32*)(owl + 0x238) + *(s32*)(owl + 0x23c), 0xff, -0x80, -0x80, 1);
         }
         s32 actorCount = getActorList()->getCount();
         for (actorIndex = 0; actorIndex < actorCount; actorIndex++) {

@@ -18,11 +18,11 @@ struct Vec3f {
     operator void*() { return this; }
 };
 
-extern "C" void* lbl_8053AAF8;
+extern "C" void* gGameContext;
 
 /* Advance the game RNG and return a [0,1) float. */
 static inline f32 rand01() {
-    u8* s = (u8*)lbl_8053AAF8;
+    u8* s = (u8*)gGameContext;
     *(u32*)(s + GAME_RNG_SEED) = *(u32*)(s + GAME_RNG_SEED) * 0x19660du + 0x3c6ef35fu;
     u32 a = (*(u32*)(s + GAME_RNG_SEED) >> 9) | 0x3f800000u;
     return *(f32*)&a - 1.0f;
@@ -46,7 +46,7 @@ extern const f32 lbl_80540A80;
 extern const f32 lbl_80540A84;
 extern "C" void* GetAreaManager(void);
 extern "C" void* GetStageTypeName(void* mgr);
-extern "C" u8 fn_802D7544(void* mgr, void* arg);
+extern "C" u8 AreaManager_GetActorFlag(void* mgr, void* arg);
 extern "C" void fn_8029D8F0(void* mgr, const Vec3f& pos, s32 room, s32 n, s32 flag);
 extern "C" void* lbl_8053AC98;
 #pragma opt_lifetimes off
@@ -90,37 +90,39 @@ extern "C" void WoodBlock_Break(Actor* block) {
     block->field_11C = 0;
 }
 #pragma opt_lifetimes reset
-extern "C" void fn_802B6DAC(Actor* p) {
-    u8* q;
-    u8* tbl;
-    s32 i;
-    void* mgr;
-    void* obj;
-    s32 c;
+/* Draw a carryable tile while it is off the map (resetting or lifted): the TIMG texture
+ * for its stage type, chosen by the first letter of the stage name, from the UI archive. */
+extern "C" void CarryableTile_Draw(Actor* tile) {
+    u8* unusedCursor;
+    u8* rodata;
+    s32 unusedIndex;
+    void* archive;
+    void* texture;
+    s32 stageType;
 
-    tbl = lbl_8046CAD0;
-    if (*(s32*)((char*)p + 0x234) == 1 || *(s32*)((char*)p + 0x234) >= 3) {
+    rodata = lbl_8046CAD0;
+    if (*(s32*)((char*)tile + TILE_STATE) == TILE_RESETTING || *(s32*)((char*)tile + TILE_STATE) >= TILE_LIFTED) {
         DrawRec rec;
         rec.b1c = 0;
         rec.b1d = 1;
 
-        c = **(char**)((char*)p + 0x248);
-        if ((s16)c == 'r' || c == 's' || c == 'y') {
-            mgr = *(void**)((char*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
-            obj = ((JKRArchive*)mgr)->getResource(0x54494d47, (const char*) tbl + 0x30);
-            Actor_DrawTexture(p, obj, 0.0f, -18.0f, 0.0f, &rec, 7);
-        } else if (c == 'l' || c == 'x' || c == 'p') {
-            mgr = *(void**)((char*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
-            obj = ((JKRArchive*)mgr)->getResource(0x54494d47, (const char*) tbl + 0x40);
-            Actor_DrawTexture(p, obj, 0.0f, -18.0f, 0.0f, &rec, 7);
-        } else if (c == 'u') {
-            mgr = *(void**)((char*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
-            obj = ((JKRArchive*)mgr)->getResource(0x54494d47, (const char*) tbl + 0x50);
-            Actor_DrawTexture(p, obj, 0.0f, -18.0f, 0.0f, &rec, 7);
+        stageType = **(char**)((char*)tile + TILE_STAGE_NAME);
+        if ((s16)stageType == 'r' || stageType == 's' || stageType == 'y') {
+            archive = *(void**)((char*)gGameContext + GAME_UI_ARCHIVE);
+            texture = ((JKRArchive*)archive)->getResource('TIMG', (const char*)rodata + 0x30);
+            Actor_DrawTexture(tile, texture, 0.0f, -18.0f, 0.0f, &rec, 7);
+        } else if (stageType == 'l' || stageType == 'x' || stageType == 'p') {
+            archive = *(void**)((char*)gGameContext + GAME_UI_ARCHIVE);
+            texture = ((JKRArchive*)archive)->getResource('TIMG', (const char*)rodata + 0x40);
+            Actor_DrawTexture(tile, texture, 0.0f, -18.0f, 0.0f, &rec, 7);
+        } else if (stageType == 'u') {
+            archive = *(void**)((char*)gGameContext + GAME_UI_ARCHIVE);
+            texture = ((JKRArchive*)archive)->getResource('TIMG', (const char*)rodata + 0x50);
+            Actor_DrawTexture(tile, texture, 0.0f, -18.0f, 0.0f, &rec, 7);
         } else {
-            mgr = *(void**)((char*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
-            obj = ((JKRArchive*)mgr)->getResource(0x54494d47, (const char*) tbl + 0x60);
-            Actor_DrawTexture(p, obj, 0.0f, -18.0f, 0.0f, &rec, 7);
+            archive = *(void**)((char*)gGameContext + GAME_UI_ARCHIVE);
+            texture = ((JKRArchive*)archive)->getResource('TIMG', (const char*)rodata + 0x60);
+            Actor_DrawTexture(tile, texture, 0.0f, -18.0f, 0.0f, &rec, 7);
         }
     }
 }
@@ -130,17 +132,17 @@ extern "C" u8 fn_80236E3C(s32);
 extern "C" u8 fn_80239C00(s32, void*, u32);
 extern "C" f32* GetPlayerPosition(s32);
 extern "C" s32 Player_GetFacingByIndex(s32);
-extern "C" u8 fn_8022F9E4(s32, s32, s32, s32);
-extern "C" void fn_802D7584(void*, s32, s32);
+extern "C" u8 TryPlayerPickUpActor(s32, s32, s32, s32);
+extern "C" void AreaManager_SetActorFlag(void*, s32, s32);
 extern "C" s32 GetPlayerFormation(s32);
 extern "C" u8 fn_8022F478(s32);
 extern "C" void fn_80230C6C(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" f32* GetPlayerPos(s32);
-extern "C" u8 fn_801F2B7C(Actor*, s32, s32, s32);
+extern "C" u8 Actor_HitOverlappingPlayers(Actor*, s32, s32, s32);
 extern "C" u8 fn_801F2B20(Actor*, s32);
-extern "C" void* lbl_8053AB10;
-extern "C" void fn_8030C210(void*, void*);
+extern "C" void* gGraphicsMgr;
+extern "C" void Camera_AddFocusPoint(void*, void*);
 // Detect a pickup, remove the tile from the room, and update it while carried or thrown.
 extern "C" void fn_802B7044(Actor* tile) {
     u8* tileBytes = (u8*)tile;
@@ -176,8 +178,8 @@ extern "C" void fn_802B7044(Actor* tile) {
                 if (reachX >= bounds[0] && reachY >= bounds[1] && reachX < bounds[2] && reachY < bounds[3]) {
                     inReach = 1;
                 }
-                if (inReach == 1 && fn_8022F9E4(playerIndex, tile->field_198, 1, 0)) {
-                    fn_802D7584(GetAreaManager(), tile->field_16C, 1);
+                if (inReach == 1 && TryPlayerPickUpActor(playerIndex, tile->field_198, 1, 0)) {
+                    AreaManager_SetActorFlag(GetAreaManager(), tile->field_16C, 1);
                     *(s32*)(tileBytes + TILE_LIFT_TIMER) = 50;
                     *(s32*)(tileBytes + TILE_STATE) = TILE_LIFT_DELAY;
                     break;
@@ -241,11 +243,11 @@ extern "C" void fn_802B7044(Actor* tile) {
             JMathInlineVEC::PSVECAdd(&tile->mPos, &tile->mVel, &tile->mPos);
             if (tile->mPos.z < 0.0f) {
                 tile->v07();
-            } else if (fn_801F2B7C(tile, 0, tile->field_C8, 6) || fn_801F2B20(tile, 0)) {
+            } else if (Actor_HitOverlappingPlayers(tile, 0, tile->field_C8, 6) || fn_801F2B20(tile, 0)) {
                 tile->v07();
             }
         }
-        fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), &tile->mPos);
+        Camera_AddFocusPoint(*(void**)((u8*)gGraphicsMgr + 0x24), &tile->mPos);
         break;
     }
 }
@@ -286,7 +288,7 @@ extern "C" void fn_802B7568(u8* p) {
     *(void**)(p + 0x248) = GetStageTypeName(mgr);
     *(s32*)(p + 0x230) = 0;
     *(s32*)(p + 0x240) = 0;
-    if (fn_802D7544(GetAreaManager(), *(void**)(p + 0x16c))) {
+    if (AreaManager_GetActorFlag(GetAreaManager(), *(void**)(p + 0x16c))) {
         n = *(s32*)(p + 0x244);
         room = *(s32*)(p + 4);
         fn_8029D8F0(lbl_8053AC98, Vec3f(*(f32*)(p + 0xc) - 8.0f, *(f32*)(p + 0x10), *(f32*)(p + 0x14)), room, n, 0);

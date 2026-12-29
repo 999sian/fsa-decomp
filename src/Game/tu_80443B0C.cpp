@@ -24,15 +24,15 @@ extern "C" void __dl__FPv(void* p);
 extern const f32 lbl_80543D78;
 extern const f32 lbl_80543D70;
 extern const f32 lbl_80543D74;
-extern "C" void fn_8013B490(void*);
-extern "C" void fn_80402628(void*, s32, s32, u8);
-extern void* lbl_8053AB10;
+extern "C" void Graphics_SetOrthoPort(void*);
+extern "C" void PaneState_FadeAlpha(void*, s32, s32, u8);
+extern void* gGraphicsMgr;
 extern const f32 lbl_80543D7C;
 extern "C" u8 fn_80402940(void*, s32, s32, f32, f32);
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 
 static inline f32 Tu80443B0C_randf() {
-    u8* rng = (u8*)lbl_8053AAF8;
+    u8* rng = (u8*)gGameContext;
     u32 bits;
     *(u32*)(rng + GAME_RNG_SEED) = *(u32*)(rng + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
     bits = (*(u32*)(rng + GAME_RNG_SEED) >> 9) | 0x3f800000;
@@ -45,53 +45,66 @@ extern "C" void PaneState_MoveFromCenter(void* state, f32 x, f32 y);
 extern "C" u32 Pad_IsTriggered(void* pad, s32 mask, s32 a);
 extern "C" void PlayMenuSound(void* mgr, u32 p, s32 v);
 extern void* gSoundMgr;
-extern void* lbl_8053AD30;
-extern "C" void ConfirmMenu_FormatMessage(void* unused, s8* dst, s32 idx, s32 num) {
-    u8* file = (u8*)(*(JKRArchive**)((u8*)lbl_8053AAF8 + GAME_CONTEXT_OFFSET(0xa8)))->getResource(0x3f3f3f3f, lbl_8048FBD0);
-    MsgInfoBlock_80443B0C* info = (MsgInfoBlock_80443B0C*)(file + 0x20);
-    s8* text = (s8*)info + info->size + info->entries[idx].offset + 8;
-    s32 in = 0;
-    s32 out = 0;
-    s8 c;
-    while ((c = text[in]) != 0) {
-        s8* p = &text[in];
-        if (c == 0x1a) {
-            if (p[2] == 3 && ((p[3] == 0 && p[4] == 3) || (p[3] == 0 && p[4] == 4))) {
-                s32 rest = num;
+extern void* gPadState;
+// Loads message `messageIndex` from the BMG text file ("gc_four_swords_text_e.bmg")
+// in the message archive (gGameContext + 0xa8), copies it into `dst` (preserving
+// Shift-JIS lead/trail byte pairs via JUTFont::isLeadByte), and expands BMG 0x1a
+// group-3 numeric tag escapes (0/3 or 0/4) to the decimal digits of `number`.
+extern "C" void ConfirmMenu_FormatMessage(void* unused, s8* dst, s32 messageIndex, s32 number) {
+    enum {
+        BMG_WILDCARD_TYPE = 0x3f3f3f3f, // '????'
+        BMG_HEADER_SIZE = 0x20,
+        BMG_DAT1_HEADER_SIZE = 8,
+        BMG_ESCAPE_CHAR = 0x1a,
+        BMG_GROUP_NUMBER = 3,
+        BMG_TAG_NUM_A = 3,
+        BMG_TAG_NUM_B = 4
+    };
+    u8* bmgFile = (u8*)(*(JKRArchive**)((u8*)gGameContext + GAME_CONTEXT_OFFSET(0xa8)))->getResource(BMG_WILDCARD_TYPE, lbl_8048FBD0);
+    MsgInfoBlock_80443B0C* inf1 = (MsgInfoBlock_80443B0C*)(bmgFile + BMG_HEADER_SIZE);
+    s8* text = (s8*)inf1 + inf1->size + inf1->entries[messageIndex].offset + BMG_DAT1_HEADER_SIZE;
+    s32 readPos = 0;
+    s32 writePos = 0;
+    s8 ch;
+    while ((ch = text[readPos]) != 0) {
+        s8* cur = &text[readPos];
+        if (ch == BMG_ESCAPE_CHAR) {
+            if (cur[2] == BMG_GROUP_NUMBER && ((cur[3] == 0 && cur[4] == BMG_TAG_NUM_A) || (cur[3] == 0 && cur[4] == BMG_TAG_NUM_B))) {
+                s32 remainder = number;
                 s32 digit;
-                if (num >= 10000) {
-                    digit = rest / 10000;
-                    rest %= 10000;
-                    dst[out++] = digit + '0';
+                if (number >= 10000) {
+                    digit = remainder / 10000;
+                    remainder %= 10000;
+                    dst[writePos++] = digit + '0';
                 }
-                if (num >= 1000) {
-                    digit = rest / 1000;
-                    rest %= 1000;
-                    dst[out++] = digit + '0';
+                if (number >= 1000) {
+                    digit = remainder / 1000;
+                    remainder %= 1000;
+                    dst[writePos++] = digit + '0';
                 }
-                if (num >= 100) {
-                    digit = rest / 100;
-                    rest %= 100;
-                    dst[out++] = digit + '0';
+                if (number >= 100) {
+                    digit = remainder / 100;
+                    remainder %= 100;
+                    dst[writePos++] = digit + '0';
                 }
-                if (num >= 10) {
-                    digit = rest / 10;
-                    rest %= 10;
-                    dst[out++] = digit + '0';
+                if (number >= 10) {
+                    digit = remainder / 10;
+                    remainder %= 10;
+                    dst[writePos++] = digit + '0';
                 }
-                dst[out++] = rest + '0';
+                dst[writePos++] = remainder + '0';
             }
-            in += p[1];
+            readPos += cur[1];
         } else {
-            dst[out] = c;
-            in++;
-            out++;
-            if ((*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->isLeadByte(*p & 0xff)) {
-                dst[out++] = text[in++];
+            dst[writePos] = ch;
+            readPos++;
+            writePos++;
+            if ((*(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET))->isLeadByte(*cur & 0xff)) {
+                dst[writePos++] = text[readPos++];
             }
         }
     }
-    dst[out] = c;
+    dst[writePos] = ch;
 }
 
 // The confirmation menu; byte 0x4d is its state, an index into lbl_804B1B30.
@@ -111,7 +124,7 @@ void T804446A4::fn_80443D5C() {
 
 extern "C" void fn_80443DAC__9T804446A4Fv(u8* this_) {
     s32 i;
-    if (Pad_IsTriggered(lbl_8053AD30, 4, -1) != 0) {
+    if (Pad_IsTriggered(gPadState, 4, -1) != 0) {
         if (this_[0x4c] == 0) {
             this_[0x4c] = 1;
             ((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3033ULL))->setBlackWhite(*(JUtility::TColor*)(this_ + 0x38), *(JUtility::TColor*)(this_ + 0x3c));
@@ -124,7 +137,7 @@ extern "C" void fn_80443DAC__9T804446A4Fv(u8* this_) {
             }
             PlayMenuSound(gSoundMgr, 0, -1);
         }
-    } else if (Pad_IsTriggered(lbl_8053AD30, 8, -1) != 0) {
+    } else if (Pad_IsTriggered(gPadState, 8, -1) != 0) {
         if (this_[0x4c] == 1) {
             this_[0x4c] = 0;
             ((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3033ULL))->setBlackWhite(*(JUtility::TColor*)(this_ + 0x30), *(JUtility::TColor*)(this_ + 0x34));
@@ -137,7 +150,7 @@ extern "C" void fn_80443DAC__9T804446A4Fv(u8* this_) {
             }
             PlayMenuSound(gSoundMgr, 0, -1);
         }
-    } else if (Pad_IsTriggered(lbl_8053AD30, 0x1100, -1) != 0) {
+    } else if (Pad_IsTriggered(gPadState, 0x1100, -1) != 0) {
         *(u16*)(*(u8**)(this_ + 0x8) + 0x22) = 0;
         this_[0x4d] = 3;
         if (this_[0x4c] == 0) {
@@ -145,7 +158,7 @@ extern "C" void fn_80443DAC__9T804446A4Fv(u8* this_) {
         } else {
             PlayMenuSound(gSoundMgr, 0xc, -1);
         }
-    } else if (Pad_IsTriggered(lbl_8053AD30, 0x200, -1) != 0) {
+    } else if (Pad_IsTriggered(gPadState, 0x200, -1) != 0) {
         this_[0x4c] = 1;
         ((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3033ULL))->setBlackWhite(*(JUtility::TColor*)(this_ + 0x38), *(JUtility::TColor*)(this_ + 0x3c));
         ((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3035ULL))->setBlackWhite(*(JUtility::TColor*)(this_ + 0x30), *(JUtility::TColor*)(this_ + 0x34));
@@ -198,7 +211,7 @@ void T804446A4::fn_80444590() {
 void T804446A4::fn_804445E0() {
     u8* p = (u8*)this;
     u8* obj = *(u8**)(p + 0xc);
-    fn_80402628(obj, 0x10, 0, obj[0x28]);
+    PaneState_FadeAlpha(obj, 0x10, 0, obj[0x28]);
     if (fn_80402940(*(void**)(p + 8), 0x10, 0, sConfirmMenuHiddenY, lbl_80543D80)) {
         *(s16*)(*(u8**)(p + 8) + 0x22) = 0;
         p[0x4d] = 1;
@@ -208,8 +221,8 @@ void T804446A4::fn_804445E0() {
 extern "C" void fn_80444650(void* this_) {
     char* p = (char*)this_;
     if (*(u8*)(p + 0x4d) != 4) {
-        fn_8013B490(lbl_8053AB10);
-        ((J2DScreen*)*(void**)(p + 0x4))->draw(lbl_80543D78, lbl_80543D78, (const J2DGrafContext*)((void**)lbl_8053AB10)[4]);
+        Graphics_SetOrthoPort(gGraphicsMgr);
+        ((J2DScreen*)*(void**)(p + 0x4))->draw(lbl_80543D78, lbl_80543D78, (const J2DGrafContext*)((void**)gGraphicsMgr)[4]);
     }
 }
 
@@ -452,4 +465,6 @@ extern "C" void* fn_80444B68(void* this_) {
     return this_;
 }
 
+// Emits this TU's __sinit (__sinit_tu_80443B0C_cpp): the guarded construction
+// of JAudio's shared JASMemPool singletons, written by the compiler.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

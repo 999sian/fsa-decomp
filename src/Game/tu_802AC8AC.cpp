@@ -2,8 +2,8 @@
 #include "JSystem/J2D/J2DPicture.h"
 #include "Game/SinitPoolChain.h"
 
-extern "C" void fn_8013B490(void*);
-extern void* lbl_8053AB10;
+extern "C" void Graphics_SetOrthoPort(void*);
+extern void* gGraphicsMgr;
 extern const f32 lbl_805408B8;
 extern const f32 lbl_805408BC;
 extern const f32 lbl_805408C0;
@@ -11,14 +11,14 @@ extern const f32 lbl_805408C0;
 
 extern "C" void fn_802AC8AC(u8* this_, u32 val) { *(u32*)(this_ + 0x18) = val; }
 
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern "C" s32 fn_802AC8B4(u8* this_) {
-    s32 state = *(s32*)((u8*)lbl_8053AAF8 + 0x58);
+    s32 state = *(s32*)((u8*)gGameContext + 0x58);
     if (state == 1 || state == 5) {
         *(s32*)(this_ + 0xc) += 10;
         if (*(s32*)(this_ + 0xc) >= 0xfe) {
             *(s32*)(this_ + 0xc) = 0xff;
-            if (*(s32*)((u8*)lbl_8053AAF8 + 0x58) == 5) {
+            if (*(s32*)((u8*)gGameContext + 0x58) == 5) {
                 *(s32*)(this_ + 0x14) = 10;
             }
             return 1;
@@ -53,7 +53,7 @@ extern "C" void fn_802AC98C(u8* this_) {
         } else {
             *(s32*)(this_ + 0x10) = 0xff;
         }
-        fn_8013B490(lbl_8053AB10);
+        Graphics_SetOrthoPort(gGraphicsMgr);
         (*(J2DPicture**)(this_ + 4))->setBlackWhite(JUtility::TColor(0xff), JUtility::TColor(0));
         (*(J2DPicture**)(this_ + 4))->setAlpha(*(s32*)(this_ + 0x10));
         (*(J2DPicture**)(this_ + 4))->draw(lbl_805408B8, lbl_805408B8, lbl_805408BC, lbl_805408C0, false, false, false);
@@ -68,7 +68,7 @@ typedef void (*FnByte)(void*, u8);
 typedef void (*FnFloats)(void*, s32, s32, s32, f32, f32, f32, f32);
 extern "C" void fn_802ACA64(u8* this_)
 {
-    fn_8013B490(lbl_8053AB10);
+    Graphics_SetOrthoPort(gGraphicsMgr);
     if (*(s32*)(this_ + 0x18) == 0) {
         (*(J2DPicture**)(this_ + 4))->setBlackWhite(JUtility::TColor(0xff), JUtility::TColor(0));
     } else {

@@ -9,11 +9,11 @@ extern "C" void __dt__5ActorFv(void* this_, s16 freeFlag);
 extern "C" void* __ct__5ActorFv(void* this_);
 extern "C" void fn_801D267C(void*);
 extern "C" void fn_801D1C18(void*);
-extern "C" void fn_801D2608(void*, void*, s32);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void*, void*, s32);
 extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
 extern "C" void fn_801D1F14(void*, f32);
-extern "C" void fn_80239914(void*, s32, void*);
-extern "C" void fn_802F86CC(void*, void*, void*, s32, f32, f32, s32);
+extern "C" void Players_RegisterArea(void*, s32, void*);
+extern "C" void Map_DrawSpriteFrame(void*, void*, void*, s32, f32, f32, s32);
 extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 void operator delete(void* p);
 
@@ -35,8 +35,8 @@ public:
     virtual void* vf18(u32 type, const char* name);
 };
 
-extern u8* lbl_8053AAF8;
-extern u8* lbl_8053AB10;
+extern u8* gGameContext;
+extern u8* gGraphicsMgr;
 
 struct DBMS_Box {
     f32 x0, y0, x1, y1;
@@ -90,8 +90,8 @@ extern "C" void fn_8010DAEC(DbmsActor* this_) {
     s32 id = this_->mAnimSub.mAnimOffset + 0x386;
     void* pos = &this_->mPosX;
     if (this_->mRoomId < 8) {
-        void* res = (*(DBMS_ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->vf18('SOB ', lbl_80464348);
-        fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, id, lbl_8053C500, lbl_8053C500, 0);
+        void* res = (*(DBMS_ResMgr**)(gGameContext + GAME_UI_ARCHIVE))->vf18('SOB ', lbl_80464348);
+        Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), pos, res, id, lbl_8053C500, lbl_8053C500, 0);
     }
     Actor_SyncSpriteToGba(this_->mRoomHandle, this_->mRoomId, &this_->mPosX,
                 this_->mAnimSub.mAnimOffset + 0x386, 0, 1, -1, 0, 0, 0);
@@ -109,7 +109,7 @@ extern "C" void fn_8010DBC0(DbmsActor* this_) {
     b.y0 += this_->mPosY;
     b.x1 += this_->mPosX;
     b.y1 += this_->mPosY;
-    fn_80239914(&b, this_->mRoomId, this_->mRoomHandle);
+    Players_RegisterArea(&b, this_->mRoomId, this_->mRoomHandle);
     fn_801D1C18(&this_->mAnimSub);
 }
 
@@ -125,7 +125,7 @@ extern "C" void fn_8010DC4C(DbmsActor* this_) {
     this_->mBounds80.x1 = lbl_8053C50C;
     this_->mBounds80.y1 = lbl_8053C50C;
     this_->mSortPriority = 0;
-    fn_801D2608(&this_->mAnimSub, lbl_80539EF0, 1);
+    AnmSeqCtrl_SetSequenceTable(&this_->mAnimSub, lbl_80539EF0, 1);
     AnmSeqCtrl_SetSeq(&this_->mAnimSub, 0, 2, 0);
     fn_801D1F14(&this_->mAnimSub, lbl_8053C50C);
 }

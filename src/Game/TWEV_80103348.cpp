@@ -8,8 +8,8 @@ extern "C" void Actor_PlaySound(void*, u32, s32);
 extern "C" s32 SpawnParticleEffect(void*, void*, f32, s32, s32, s32, s32, s32, s32);
 extern "C" void fn_80134DE4(void*, s32, s32);
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_802D8050(void*, u32, s32, s32);
-extern void* lbl_8053AAF8;
+extern "C" void setRoomSwitch(void*, u32, s32, s32);
+extern void* gGameContext;
 extern const f32 lbl_8053C1E8;
 
 struct TWEVParam {
@@ -75,7 +75,7 @@ extern "C" void ReleaseEmitter(void* handle);
 extern void* lbl_8049CA40[];
 
 extern "C" void fn_80103348(void* this_);
-extern "C" u32 fn_804032E8(u32 tag, void* name);
+extern "C" u32 Archive10_GetResource(u32 tag, void* name);
 extern "C" void Actor_DrawTexture(void* this_, u32 id, void* param, s32 n, f32 a, f32 b, f32 c);
 extern "C" void fn_80103348(void* floorActor) {
     // Draw the broken floor and its three rotating pieces, then restore the actor position.
@@ -125,7 +125,7 @@ extern "C" void fn_80103348(void* floorActor) {
 
     savedPos = *(JGeometry::TVec3<f32>*)(actor + 0xc);
     draw.d[1] = -3;
-    u32 texture = fn_804032E8('TIMG', textureNames + 0xc);
+    u32 texture = Archive10_GetResource('TIMG', textureNames + 0xc);
     Actor_DrawTexture(floorActor, texture, &draw, -1, lbl_8053C1D0, lbl_8053C1D0, lbl_8053C1D0);
 
     position->x = pieces[0].x;
@@ -137,7 +137,7 @@ extern "C" void fn_80103348(void* floorActor) {
     fn_80103348_rotMtx(rotation, zero, *(s32*)(actor + 0x264) / lbl_8053C1D4, zero, 1.0f);
     draw.c = rotation;
     draw.d[1] = 1;
-    texture = fn_804032E8('TIMG', textureNames + 0x20);
+    texture = Archive10_GetResource('TIMG', textureNames + 0x20);
     Actor_DrawTexture(floorActor, texture, &draw, -1, lbl_8053C1D0, lbl_8053C1D0, lbl_8053C1D0);
 
     position->x = pieces[1].x;
@@ -148,7 +148,7 @@ extern "C" void fn_80103348(void* floorActor) {
     rotation[2][3] = 0.0f;
     fn_80103348_rotMtx(rotation, zero, *(s32*)(actor + 0x268) / lbl_8053C1D4, zero, 1.0f);
     draw.c = rotation;
-    texture = fn_804032E8('TIMG', textureNames + 0x34);
+    texture = Archive10_GetResource('TIMG', textureNames + 0x34);
     Actor_DrawTexture(floorActor, texture, &draw, -1, lbl_8053C1D0, lbl_8053C1D0, lbl_8053C1D0);
 
     position->x = pieces[2].x;
@@ -159,7 +159,7 @@ extern "C" void fn_80103348(void* floorActor) {
     rotation[2][3] = 0.0f;
     fn_80103348_rotMtx(rotation, zero, *(s32*)(actor + 0x26c) / lbl_8053C1D4, zero, 1.0f);
     draw.c = rotation;
-    texture = fn_804032E8('TIMG', textureNames + 0x48);
+    texture = Archive10_GetResource('TIMG', textureNames + 0x48);
     Actor_DrawTexture(floorActor, texture, &draw, -1, lbl_8053C1D0, lbl_8053C1D0, lbl_8053C1D0);
 
     position->x = savedPos.x;
@@ -211,7 +211,7 @@ extern "C" void fn_80103914(void* this_) {
             param.g = -1;
             param.h = 0;
             param.i = 2;
-            u32 id = fn_804032E8(0x54494d47, lbl_80463BD0);
+            u32 id = Archive10_GetResource(0x54494d47, lbl_80463BD0);
             Actor_DrawTexture(this_, id, &param, -1, lbl_8053C1D0, lbl_8053C1D0, lbl_8053C1D0);
         }
         break;
@@ -229,7 +229,7 @@ inline void twevUpdateSingle(void* this_) {
                 *(s32*)(p + 0x230) = 2;
                 SpawnParticleEffect(*(void**)(p + 4), p + 0xc, 1.0f, 0xd3, 2, 2, 0, 0, 1);
                 SpawnParticleEffect(*(void**)(p + 4), p + 0xc, 1.0f, 0xd4, 2, 2, 0, 0, 1);
-                fn_80134DE4(lbl_8053AAF8, 1, 0);
+                fn_80134DE4(gGameContext, 1, 0);
                 Actor_PlaySound(this_, 0x30001, 0);
             }
             break;
@@ -280,22 +280,22 @@ extern "C" void fn_80103A90(TwevFloor* floorActor) {
                 Actor_PlaySound(floorActor, 0x30071, 0);
                 SpawnParticleEffect(*(void**)&floor->mRoom, &floor->mPos, 1.0f, 0x49d, 2, 2, 0, 0, 1);
                 SpawnParticleEffect(*(void**)&floor->mRoom, &floor->mPos, 1.0f, 0x49e, 2, 2, 0, 0, 1);
-                fn_80134DE4(lbl_8053AAF8, 1, 0);
+                fn_80134DE4(gGameContext, 1, 0);
             } else if (floor->phaseFrame == 30) {
                 Actor_PlaySound(floorActor, 0x30071, 0);
                 SpawnParticleEffect(*(void**)&floor->mRoom, &floor->mPos, 1.0f, 0x49b, 2, 2, 0, 0, 1);
                 SpawnParticleEffect(*(void**)&floor->mRoom, &floor->mPos, 1.0f, 0x49c, 2, 2, 0, 0, 1);
-                fn_80134DE4(lbl_8053AAF8, 1, 0);
+                fn_80134DE4(gGameContext, 1, 0);
             } else if (floor->phaseFrame == 60) {
                 Actor_PlaySound(floorActor, 0x30070, 0);
                 SpawnParticleEffect(*(void**)&floor->mRoom, &floor->mPos, 1.0f, 0x49f, 2, 2, 0, 0, 1);
                 SpawnParticleEffect(*(void**)&floor->mRoom, &floor->mPos, 1.0f, 0x4a0, 2, 2, 0, 0, 1);
-                fn_80134DE4(lbl_8053AAF8, 3, 0);
+                fn_80134DE4(gGameContext, 3, 0);
             }
             if (floor->phaseFrame == 70) {
                 u32 completionFlag = floor->completionFlag;
                 if (completionFlag != 0) {
-                    fn_802D8050(GetAreaManager(), completionFlag, 1, 0xff);
+                    setRoomSwitch(GetAreaManager(), completionFlag, 1, 0xff);
                     ((Actor*)floorActor)->v10(0xff, 0);
                 }
             }
@@ -314,7 +314,7 @@ extern "C" void fn_80103A90(TwevFloor* floorActor) {
                 floor->phase = TWEV_BREAKING;
                 SpawnParticleEffect(*(void**)&floor->mRoom, &floor->mPos, 1.0f, 0xd3, 2, 2, 0, 0, 1);
                 SpawnParticleEffect(*(void**)&floor->mRoom, &floor->mPos, 1.0f, 0xd4, 2, 2, 0, 0, 1);
-                fn_80134DE4(lbl_8053AAF8, 1, 0);
+                fn_80134DE4(gGameContext, 1, 0);
                 Actor_PlaySound(floorActor, 0x30001, 0);
             }
             break;

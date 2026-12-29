@@ -6,7 +6,7 @@
 struct MsgRodata;
 extern "C" const MsgRodata gMsgRodata;
 #include "JSystem/J2D/J2DPicture.h"
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 #include "JSystem/J2D/J2DScreen.h"
 #include "JSystem/JMessage/resource.h"
 #include "JSystem/JMessage/processor.h"
@@ -34,14 +34,14 @@ extern u8 lbl_80529DEC[];
 
 
 static inline f32 msgRandomUnit() {
-    char* rng=(char*)lbl_8053AAF8;
+    char* rng=(char*)gGameContext;
     *(u32*)(rng+GAME_RNG_SEED)=*(u32*)(rng+GAME_RNG_SEED)*0x19660d+0x3c6ef35f;
     u32 bits=(*(u32*)(rng+GAME_RNG_SEED)>>9)|0x3f800000;
     return *(f32*)&bits-1.0f;
 }
 static inline f32 msgRandom() { return msgRandomUnit(); }
 static inline f32 msgRandomScaledL(f32 range) {
-    char* rng=(char*)lbl_8053AAF8;
+    char* rng=(char*)gGameContext;
     *(u32*)(rng+GAME_RNG_SEED)=*(u32*)(rng+GAME_RNG_SEED)*0x19660d+0x3c6ef35f;
     u32 bits=(*(u32*)(rng+GAME_RNG_SEED)>>9)|0x3f800000;
     return range*(*(f32*)&bits-lbl_8054321C);
@@ -58,7 +58,8 @@ struct MsgSequenceInit {
         *(void**)this=lbl_804AF774;data[0x5c]=1;
     }
 };
-static inline void msgRenderingSub(u8* sub,void* reference) {
+static inline void msgRenderingSub(u8* data,void* reference) {
+    u8* sub = data + 0x38;
     __ct__Q28JMessage19TRenderingProcessorFPCQ28JMessage10TReference(sub,reference);
     *(void**)sub=lbl_804AF6E4;
     *(s32*)(sub+0x1d8)=0;*(s32*)(sub+0x1dc)=0;sub[0x1e8]=0;
@@ -94,7 +95,7 @@ struct MsgRenderingInitB {
         void* reference=*(void**)(owner+0xc);
         __ct__Q28JMessage19TRenderingProcessorFPCQ28JMessage10TReference(this,reference);
         *(void**)this=lbl_804AF72C;
-        msgRenderingSub(data+0x38,reference);
+        msgRenderingSub(data,reference);
     }
 };
 struct MsgRenderingInitD {
@@ -142,6 +143,49 @@ struct MsgRenderingInitC {
     }
 };
 
+struct MsgRenderingInitF {
+    u8 data[0x2dc];
+    MsgRenderingInitF(u8* owner,u8*& sub,void*& reference) {
+        reference=*(void**)(owner+0xc);
+        __ct__Q28JMessage19TRenderingProcessorFPCQ28JMessage10TReference(this,reference);
+        *(void**)this=lbl_804AF72C;
+        sub=data+0x38;
+        __ct__Q28JMessage19TRenderingProcessorFPCQ28JMessage10TReference(sub,reference);
+        *(void**)sub=lbl_804AF6E4;
+        *(s32*)(sub+0x1d8)=0;*(s32*)(sub+0x1dc)=0;sub[0x1e8]=0;
+    }
+    MsgRenderingInitF(void* reference,u8*& sub) {
+        __ct__Q28JMessage19TRenderingProcessorFPCQ28JMessage10TReference(this,reference);
+        *(void**)this=lbl_804AF72C;
+        sub=data+0x38;
+        __ct__Q28JMessage19TRenderingProcessorFPCQ28JMessage10TReference(sub,reference);
+        *(void**)sub=lbl_804AF6E4;
+        *(s32*)(sub+0x1d8)=0;*(s32*)(sub+0x1dc)=0;sub[0x1e8]=0;
+    }
+    MsgRenderingInitF(void* reference,u8* sub) {
+        __ct__Q28JMessage19TRenderingProcessorFPCQ28JMessage10TReference(this,reference);
+        *(void**)this=lbl_804AF72C;
+        sub=data+0x38;
+        __ct__Q28JMessage19TRenderingProcessorFPCQ28JMessage10TReference(sub,reference);
+        *(void**)sub=lbl_804AF6E4;
+        *(s32*)(sub+0x1d8)=0;*(s32*)(sub+0x1dc)=0;sub[0x1e8]=0;
+    }
+};
+static inline u8* msgNewRenderingOwner(u8* owner) {
+    u8* sub;
+    void* ref;
+    u8* p=(u8*)__nw__FUl(0x2dc);
+    if(p) {
+        ref=*(void**)(owner+0xc);
+        __ct__Q28JMessage19TRenderingProcessorFPCQ28JMessage10TReference(p,ref);
+        *(void**)p=lbl_804AF72C;
+        sub=p+0x38;
+        __ct__Q28JMessage19TRenderingProcessorFPCQ28JMessage10TReference(sub,ref);
+        *(void**)sub=lbl_804AF6E4;
+        *(s32*)(sub+0x1d8)=0;*(s32*)(sub+0x1dc)=0;sub[0x1e8]=0;
+    }
+    return p;
+}
 static inline void* msgNewCursor(s8 player,void* pos) {
     void* cursor=__nw__FUl(0x60);
     if(cursor) fn_8045B46C(cursor,player,pos,0,8);
@@ -182,11 +226,11 @@ extern f32 lbl_805431DC;
 extern "C" const char lbl_80543298[8];
 extern "C" const char lbl_805432A0[];
 extern "C" const char lbl_805432A4[];
-extern void* lbl_8053AD30;
+extern void* gPadState;
 extern void* gSoundMgr;
 extern "C" u32 Pad_IsRepeated(void* p, s32 a, s32 b);
 extern "C" u32 fn_80309D48(void* p, s32 a, s32 b);
-extern "C" s32 fn_8030AAF4(s32 a);
+extern "C" s32 PlayerIndexToPadChannel(s32 a);
 extern "C" void fn_803037D4(s32 i, s32 v);
 extern "C" void PlayMenuSound(void* m, s32 p, s32 v);
 #pragma dont_inline on
@@ -287,9 +331,9 @@ struct MsgDraw {
 };
 
 extern "C" void render__Q28JMessage8TControlFv(void* p);
-extern "C" void fn_8013B490(void* p);
-extern void* lbl_8053AB10;
-extern u8 lbl_8050DB0C[];
+extern "C" void Graphics_SetOrthoPort(void* p);
+extern void* gGraphicsMgr;
+extern u8 gMenuSettings[];
 
 // NONMATCHING: integer temporary registers.
 #pragma opt_propagation on
@@ -319,7 +363,7 @@ extern "C" void fn_80394690(MsgDraw* w) {
             timer = *(s32*)(w->m10 + 0x4c);
             text[w->len] = 0;
             shadowText[w->len] = 0;
-            fadeLength = *(s16*)(lbl_8050DB0C + 0x4c);
+            fadeLength = *(s16*)(gMenuSettings + 0x4c);
             fadeTime = timer;
             if (timer > fadeLength) {
                 fadeTime = 0;
@@ -336,10 +380,10 @@ extern "C" void fn_80394690(MsgDraw* w) {
         }
         strcpy(((J2DTextBox*)w->screen->search('Tm01'))->getStringPtr(), text);
         strcpy(((J2DTextBox*)w->screen->search('Tm02'))->getStringPtr(), shadowText);
-        ((J2DTextBox*)w->screen->search('Tm01'))->move(w->xd8, *(f32*)(lbl_8050DB0C + 0x3c) + (w->y9c + yOffset));
-        ((J2DTextBox*)w->screen->search('Tm02'))->move(w->xd8 + w->xe0, w->ye4 + (*(f32*)(lbl_8050DB0C + 0x3c) + (w->y9c + yOffset)));
-        fn_8013B490(lbl_8053AB10);
-        w->screen->draw(0.0f, 0.0f, *(const J2DGrafContext**)((u8*)lbl_8053AB10 + 0x10));
+        ((J2DTextBox*)w->screen->search('Tm01'))->move(w->xd8, *(f32*)(gMenuSettings + 0x3c) + (w->y9c + yOffset));
+        ((J2DTextBox*)w->screen->search('Tm02'))->move(w->xd8 + w->xe0, w->ye4 + (*(f32*)(gMenuSettings + 0x3c) + (w->y9c + yOffset)));
+        Graphics_SetOrthoPort(gGraphicsMgr);
+        w->screen->draw(0.0f, 0.0f, *(const J2DGrafContext**)((u8*)gGraphicsMgr + 0x10));
     }
 }
 
@@ -355,7 +399,7 @@ extern "C" void fn_8039499C(MsgDraw* w, u8 shake) {
  J2DTextBox* shadow=(J2DTextBox*)screen->search('Tm02');
  J2DPane* name=screen->search(0x4e6d646174613031ULL);
  if(p[0x3b0]) { render__Q28JMessage8TControlFv(*(void**)(p+8));p[0x3b0]=0; }
- if(shake) {screen->search('ROOT')->move(*(f32*)(p+0x11c)+*(f32*)(p+0x98),*(f32*)(lbl_8050DB0C+0x3c)+(*(f32*)(p+0x120)+*(f32*)(p+0x9c)));}
+ if(shake) {screen->search('ROOT')->move(*(f32*)(p+0x11c)+*(f32*)(p+0x98),*(f32*)(gMenuSettings+0x3c)+(*(f32*)(p+0x120)+*(f32*)(p+0x9c)));}
  else {*(f32*)(p+0x98)=0.0f;*(f32*)(p+0x9c)=0.0f;*(f32*)(p+0xa0)=0.0f;screen->search('ROOT')->move(*(f32*)(p+0x11c),*(f32*)(p+0x120));}
  off=0.5f*((3.0f-(f32)*(s32*)(p+0x164))*tb->mLineSpacing);
  if(screen==w->screens[0] && !w->screens[0]->search('Pm00')->isVisible()) {
@@ -378,8 +422,8 @@ w->screens[0]->search('P1ar')->show();
  tb->resize(100.0f+*(f32*)(p+0xe8),*(f32*)(p+0xec));
  shadow->move(*(f32*)(p+0xc8)+*(f32*)(p+0xd0),*(f32*)(p+0xd4)+(*(f32*)(p+0xcc)+off));
  shadow->resize(100.0f+*(f32*)(p+0xe8),*(f32*)(p+0xec));
- fn_8013B490(lbl_8053AB10);
- screen->draw(0.0f,0.0f,*(J2DGrafContext**)((u8*)lbl_8053AB10+0x10));
+ Graphics_SetOrthoPort(gGraphicsMgr);
+ screen->draw(0.0f,0.0f,*(J2DGrafContext**)((u8*)gGraphicsMgr+0x10));
  for(n=0;n<12;n++) {
  if(w->icons[n][8]!=0xff) {
  f32 x=(*(f32*)(p+0x98)+baseX)+tb->getBounds()->i.x;
@@ -434,7 +478,7 @@ w->screens[0]->search('P1ar')->show();
  if(*(s16*)(p+0x198)<=0) {
  if(*(s16*)(p+0x19a)==-96)*(s16*)(p+0x19a)=-84;else *(s16*)(p+0x19a)=-96;
  (*(J2DPicture**)(p+0x5c))->rotate(9.6f,14.4f,(J2DRotateAxis)0x7a,(f32)*(s16*)(p+0x19a));
- u32* state=(u32*)((u8*)lbl_8053AAF8+GAME_RNG_SEED);
+ u32* state=(u32*)((u8*)gGameContext+GAME_RNG_SEED);
  *state=*state*0x19660d+0x3c6ef35f;
  u32 bits=(*state>>9)|0x3f800000;
  *(s16*)(p+0x198)=(s32)(11.0f*(*(f32*)&bits-1.0f))+10;
@@ -453,7 +497,7 @@ extern "C" const f32 lbl_80475DB4[5];
 extern "C" void fn_80395480(MsgPop* animation, J2DPane* pane) {
     s32 holdEnd, stretchEnd, reboundEnd, settleEnd, returnEnd;
     u32 targetAlpha;
-    s16* phaseFrames = (s16*)(lbl_8050DB0C + MSG_POP_DURATIONS);
+    s16* phaseFrames = (s16*)(gMenuSettings + MSG_POP_DURATIONS);
     holdEnd = phaseFrames[0];
     stretchEnd = phaseFrames[0] + phaseFrames[1];
     reboundEnd = stretchEnd + phaseFrames[2];
@@ -516,7 +560,7 @@ extern "C" const f32 lbl_80475D8C[5];
 extern "C" void fn_80395834(MsgPop2* animation, J2DPane* pane) {
     s32 holdEnd, stretchEnd, reboundEnd, settleEnd, returnEnd;
     u32 targetAlpha;
-    s16* phaseFrames = (s16*)(lbl_8050DB0C + MSG_POP_DURATIONS);
+    s16* phaseFrames = (s16*)(gMenuSettings + MSG_POP_DURATIONS);
     holdEnd = phaseFrames[0];
     stretchEnd = phaseFrames[0] + phaseFrames[1];
     reboundEnd = stretchEnd + phaseFrames[2];
@@ -574,7 +618,7 @@ static inline void msgFadeChoice(u8* p, J2DScreen* screen, const u64* tags) {
     MsgPop* self = (MsgPop*)p;
     s32 period;
     s32 half;
-    period = *(s16*)(lbl_8050DB0C + 0x284);
+    period = *(s16*)(gMenuSettings + 0x284);
     half = period / 2;
     self->fadeTimer++;
     if (self->fadeTimer >= period) self->fadeTimer = 0;
@@ -612,7 +656,7 @@ extern "C" const u64 lbl_80475790[5][4];
 extern "C" void fn_80395BE8(void* this_) {
 u8* p=(u8*)this_;
 s32 n=*(s32*)(p+0x160);
-if((*(u16*)(*(u8**)(*(u8**)(p+0x3c0)+0x3b8)+0x28)&0x100) && ((u8*)lbl_8053AAF8)[0x7e]) n=4;
+if((*(u16*)(*(u8**)(*(u8**)(p+0x3c0)+0x3b8)+0x28)&0x100) && ((u8*)gGameContext)[0x7e]) n=4;
 if(p[0x3af]==0 && p[0x1a9]==0) {
 *(s16*)(p+0x194)=0;
 if(!(*(u16*)(*(u8**)(*(u8**)(p+0x3c0)+0x3b8)+0x28)&0x40)) {
@@ -689,7 +733,7 @@ extern "C" void fn_80396884(void* this_) {
     }
     if ((*(u16*)(*(u8**)(self + 0x3b8) + 0x28) & 0x100) != 0) {
         if (self[0x1a1] == 0) {
-            if (Pad_IsRepeated(lbl_8053AD30, 4, -1) != 0) {
+            if (Pad_IsRepeated(gPadState, 4, -1) != 0) {
                 if (self[0x1a0] == 2) {
                     if (*(s32*)(self + 0x168) < 1) {
                         *(s32*)(self + 0x168) = *(s32*)(self + 0x168) + 1;
@@ -717,7 +761,7 @@ extern "C" void fn_80396884(void* this_) {
                         PlayMenuSound(gSoundMgr, 0x26, -1);
                     }
                 }
-            } else if (Pad_IsRepeated(lbl_8053AD30, 8, -1) != 0 && *(s32*)(self + 0x168) > 0) {
+            } else if (Pad_IsRepeated(gPadState, 8, -1) != 0 && *(s32*)(self + 0x168) > 0) {
                 *(s32*)(self + 0x168) = *(s32*)(self + 0x168) - 1;
                 *(s16*)(self + 0x19c) = 1;
                 if ((u32)(*(s32*)(self + 0x148) + 0x10000) != 0xffff) {
@@ -731,7 +775,7 @@ extern "C" void fn_80396884(void* this_) {
                 }
             }
         } else {
-            if (Pad_IsRepeated(lbl_8053AD30, 2, -1) != 0) {
+            if (Pad_IsRepeated(gPadState, 2, -1) != 0) {
                 if (self[0x1a0] == 2) {
                     if (*(s32*)(self + 0x168) < 1) {
                         *(s32*)(self + 0x168) = *(s32*)(self + 0x168) + 1;
@@ -759,7 +803,7 @@ extern "C" void fn_80396884(void* this_) {
                         PlayMenuSound(gSoundMgr, 0x26, -1);
                     }
                 }
-            } else if (Pad_IsRepeated(lbl_8053AD30, 1, -1) != 0 && *(s32*)(self + 0x168) > 0) {
+            } else if (Pad_IsRepeated(gPadState, 1, -1) != 0 && *(s32*)(self + 0x168) > 0) {
                 *(s32*)(self + 0x168) = *(s32*)(self + 0x168) - 1;
                 *(s16*)(self + 0x19c) = -1;
                 if ((u32)(*(s32*)(self + 0x148) + 0x10000) != 0xffff) {
@@ -778,7 +822,7 @@ extern "C" void fn_80396884(void* this_) {
             }
         }
     } else if (self[0x1a1] == 0) {
-        if (fn_80309D48(lbl_8053AD30, fn_8030AAF4(*(s32*)(self + 0x160)), 4) != 0) {
+        if (fn_80309D48(gPadState, PlayerIndexToPadChannel(*(s32*)(self + 0x160)), 4) != 0) {
             if (self[0x1a0] == 2) {
                 if (*(s32*)(self + 0x168) < 1) {
                     *(s32*)(self + 0x168) = *(s32*)(self + 0x168) + 1;
@@ -806,7 +850,7 @@ extern "C" void fn_80396884(void* this_) {
                     PlayMenuSound(gSoundMgr, 0x26, -1);
                 }
             }
-        } else if (fn_80309D48(lbl_8053AD30, fn_8030AAF4(*(s32*)(self + 0x160)), 8) != 0 && *(s32*)(self + 0x168) > 0) {
+        } else if (fn_80309D48(gPadState, PlayerIndexToPadChannel(*(s32*)(self + 0x160)), 8) != 0 && *(s32*)(self + 0x168) > 0) {
             *(s32*)(self + 0x168) = *(s32*)(self + 0x168) - 1;
             *(s16*)(self + 0x19c) = 1;
             if ((u32)(*(s32*)(self + 0x148) + 0x10000) != 0xffff) {
@@ -820,7 +864,7 @@ extern "C" void fn_80396884(void* this_) {
             }
         }
     } else {
-        if (fn_80309D48(lbl_8053AD30, fn_8030AAF4(*(s32*)(self + 0x160)), 2) != 0) {
+        if (fn_80309D48(gPadState, PlayerIndexToPadChannel(*(s32*)(self + 0x160)), 2) != 0) {
             if (self[0x1a0] == 2) {
                 if (*(s32*)(self + 0x168) < 1) {
                     *(s32*)(self + 0x168) = *(s32*)(self + 0x168) + 1;
@@ -848,7 +892,7 @@ extern "C" void fn_80396884(void* this_) {
                     PlayMenuSound(gSoundMgr, 0x26, -1);
                 }
             }
-        } else if (fn_80309D48(lbl_8053AD30, fn_8030AAF4(*(s32*)(self + 0x160)), 1) != 0 && *(s32*)(self + 0x168) > 0) {
+        } else if (fn_80309D48(gPadState, PlayerIndexToPadChannel(*(s32*)(self + 0x160)), 1) != 0 && *(s32*)(self + 0x168) > 0) {
             *(s32*)(self + 0x168) = *(s32*)(self + 0x168) - 1;
             *(s16*)(self + 0x19c) = -1;
             if ((u32)(*(s32*)(self + 0x148) + 0x10000) != 0xffff) {
@@ -993,11 +1037,13 @@ static inline void msgFont(J2DScreen* screen,u64 tag,JUTFont* font) {
 
 extern "C" void* fn_803973E8(u8* p, void* font, s32 player, const char* name) {
     const char* r=(const char*)&gMsgRodata;
+    u8* sub;
+    void* reference;
     const ResTIMG* image;
     *(void**)p=MsgDraw_vtable;
     *(void**)(p+0x3c0)=p;
     *(void**)(p+0x3b8)=font;
-    *(void**)(p+0x18)=(*(MsgResourceAccess**)((u8*)lbl_8053AAF8+0xa8))->get(0x3f3f3f3f,name);
+    *(void**)(p+0x18)=(*(MsgResourceAccess**)((u8*)gGameContext+0xa8))->get(0x3f3f3f3f,name);
     (*(s32*)(p+0x1c))=0;(*(s32*)(p+0x15c))=0;(*(s32*)(p+0x164))=0;(*(s32*)(p+0x16c))=0;(*(u8*)(p+0x1a0))=0;(*(u8*)(p+0x1a1))=0;(*(s32*)(p+0x168))=-1;(*(s32*)(p+0x160))=player;(*(s32*)(p+0x14c))=0;
     (*(u8*)(p+0x3ae))=7;(*(u8*)(p+0x3b0))=0;(*(u8*)(p+0x3af))=1;(*(u8*)(p+0x1aa))=0;
     (*(s32*)(p+0x180))=-1;(*(s32*)(p+0x184))=-1;(*(s32*)(p+0x188))=-1;(*(s32*)(p+0x18c))=-1;
@@ -1083,30 +1129,30 @@ extern "C" void* fn_803973E8(u8* p, void* font, s32 player, const char* name) {
     msgFont((*(J2DScreen**)(p+0x24)),'Tm02',*(JUTFont**)((u8*)gMsgMgr+0x154));
     msgFont((*(J2DScreen**)(p+0x28)),'Tm02',*(JUTFont**)((u8*)gMsgMgr+0x154));
     ((J2DTextBox*)(*(J2DScreen**)(p+0x20))->search('Tm02'))->setBlackWhite(
-        JUtility::TColor(lbl_8050DB0C[0x307],lbl_8050DB0C[0x308],lbl_8050DB0C[0x309],0),
-        JUtility::TColor(lbl_8050DB0C[0x304],lbl_8050DB0C[0x305],lbl_8050DB0C[0x306],255));
+        JUtility::TColor(gMenuSettings[0x307],gMenuSettings[0x308],gMenuSettings[0x309],0),
+        JUtility::TColor(gMenuSettings[0x304],gMenuSettings[0x305],gMenuSettings[0x306],255));
     (*(J2DScreen**)(p+0x2c))->search(0x4e646174613035ULL)->hide();
     (*(J2DScreen**)(p+0x2c))->search(0x4e646174613031ULL)->hide();
-    image=(const ResTIMG*)(*(MsgResourceAccess**)((u8*)lbl_8053AAF8+GAME_UI_ARCHIVE))->get('TIMG',r+0x774);
+    image=(const ResTIMG*)(*(MsgResourceAccess**)((u8*)gGameContext+GAME_UI_ARCHIVE))->get('TIMG',r+0x774);
     *(J2DPicture**)(p+0x5c)=new J2DPicture(image);
     (*(J2DPicture**)(p+0x5c))->setBlackWhite(JUtility::TColor(255,255,140,0),JUtility::TColor(255,255,140,255));
     (*(J2DPicture**)(p+0x5c))->rotate(lbl_80543224,lbl_80543228,(J2DRotateAxis)'z',lbl_80543240);
     (*(f32*)(p+0x118))=0.0f;
-    (*(s16*)(p+0x198))=(s32)(msgRandomScaled( lbl_8054322C ))+10;
+    (*(s16*)(p+0x198))=(s32)(msgRandomScaled(11.0f))+10;
     (*(s16*)(p+0x19a))=-96;(*(s16*)(p+0x19c))=0;
     *(void**)(p+4)=0;
     *(JMessage::TResourceContainer**)(p+4)=new JMessage::TResourceContainer;
     *(void**)(p+8)=0;
     *(JMessage::TControl**)(p+8)=new JMessage::TControl;
     *(void**)(p+0xc)=0;
-    u8* ref=(u8*)__nw__FUl(8);
-    if(ref) { *(void**)ref=__vt__Q28JMessage10TReference; *(void**)(ref+4)=0; *(void**)ref=lbl_804AF6D4; }
-    *(void**)(p+0xc)=ref;
+    u8* allocation=(u8*)__nw__FUl(8);
+    if(allocation) { *(void**)allocation=__vt__Q28JMessage10TReference; *(void**)(allocation+4)=0; *(void**)allocation=lbl_804AF6D4; }
+    *(void**)(p+0xc)=allocation;
     *(void**)(p+0x10)=0;
     *(void**)(p+0x10)=new MsgSequenceInit(*(void**)(p+0xc),*(void**)(p+8));
     *(void**)(*(u8**)(p+0x10)+0x60)=*(void**)(p+0x3c0);
     *(void**)(p+0x14)=0;
-    *(void**)(p+0x14)=new MsgRenderingInit(p);
+    *(void**)(p+0x14)=new MsgRenderingInitF(p,sub,reference);
     *(void**)(*(u8**)(p+0x14)+0x2bc)=((J2DTextBox*)(*(J2DScreen**)(p+0x20))->search('Tm01'))->getFont();
     { u8* processor=*(u8**)(p+0x14); *(void**)(processor+0x2c0)=p+0x1ab; *(void**)(processor+0x2c4)=p+0x2ab; }
     *(void**)(*(u8**)(p+0x14)+0x2d8)=*(void**)(p+0x3c0);
@@ -1251,11 +1297,6 @@ struct MsgProc {
         m218 = a;
         m21c = b;
     }
-    // Row of a slot's line, counted from the first line shown.
-    s32 slotRow(u8 i) {
-        s32 top = lineTab[layout->m15c];
-        return slotLine[i] - top - 1;
-    }
     void setSlotPos(s32 x) {
         s32 row = slotLine[slot] - lineTab[layout->m15c] - 1;
         layout->setSlot(slot, (f32)x + slotOfs[slot], row);
@@ -1267,7 +1308,7 @@ struct MsgProc {
         str2c0[m2d0++] = col + base;
         str2c0[m2d0++] = -2;
         if (layout->m1a1 != 0) {
-            if (slotRow(slot) == 0) {
+            if (lineRow(slot, layout->m15c) == 0) {
                 str2c0[m2d0++] = slotLine[slot] + (base + 0x20) - lineTab[layout->m15c];
                 return;
             }
@@ -1277,8 +1318,15 @@ struct MsgProc {
     s32 slotCol(s32 x) {
         return x + (s8)slotLine[slot + 0x10];
     }
-    static s32 lineRow(const s8 top, const int line) {
-        return (u8)line - top - 1;
+    // Row of a line, counted from the first line shown.
+    s32 lineRow(u8 slotIndex, int topIndex) {
+        s32 index = 0;
+        u8 row = 0;
+        s32 first = 0;
+        index += topIndex;
+        row += slotLine[slotIndex];
+        first += lineTab[index];
+        return row - first - 1;
     }
     BOOL testBit(s32 n) {
         if (n < 32) {
@@ -1796,7 +1844,7 @@ static inline void msgMeasureCharK(MsgMeasure* m, int c, f32 ratio, f32 k, f32 a
 static inline void msgMeasureCharTab(MsgMeasure* m, int c, f32 ratio, f32 add) {
     JUTFont::TWidth w;
     m->font->getWidthEntry(c, &w);
-    m->lineW[m->line] += (f32)*(s16*)(lbl_8050DB0C + 0x2ee) * (ratio * (m->scale * (f32)(s32)w.w1));
+    m->lineW[m->line] += (f32)*(s16*)(gMenuSettings + 0x2ee) * (ratio * (m->scale * (f32)(s32)w.w1));
     m->lineX[m->line] += add;
     m->lineChars[m->line]++;
 }
@@ -1824,31 +1872,35 @@ extern "C" void fn_80398EF4(MsgMeasure* measure, s32 minutes, s32 seconds) {
 
 // NONMATCHING (96%): furigana row compare codegen (subic. vs cmplwi) and regalloc.
 #pragma opt_common_subs on
-extern "C" void fn_8039D30C(MsgProc* p, u8 tag) {
-    s32 x = 0;
-    if (!p->testBit(p->cur)) {
-        if (p->layout->m16c == 0 || !p->testBit(p->cur)) {
-            x = (0x1c - p->lineTab[p->cur + 0x2b]) / 2;
+// Emits the position codes for the next marker slot (up to three, one per
+// 0x40 band) into the output text, centred on the current line unless that
+// line is flagged left-aligned, and records the slot's tag in the layout.
+extern "C" void MsgProc_PutSlotMarker(MsgProc* proc, u8 tag) {
+    enum { LINE_WIDTH = 0x1c, LINE_LENGTHS = 0x2b };
+    s32 column = 0;
+    if (!proc->testBit(proc->cur)) {
+        if (proc->layout->m16c == 0 || !proc->testBit(proc->cur)) {
+            column = (LINE_WIDTH - proc->lineTab[proc->cur + LINE_LENGTHS]) / 2;
         }
     }
-    switch (p->slot) {
+    switch (proc->slot) {
     case 0:
-        p->putSlotPos(x, 0);
+        proc->putSlotPos(column, 0);
         break;
     case 1:
-        p->putSlotPos(x, 0x40);
+        proc->putSlotPos(column, 0x40);
         break;
     case 2:
-        p->putSlotPos(x, 0x80);
+        proc->putSlotPos(column, 0x80);
         break;
     }
-    p->layout->slotTag[p->slot] = tag;
-    p->slot++;
+    proc->layout->slotTag[proc->slot] = tag;
+    proc->slot++;
 }
 #pragma opt_common_subs reset
 extern "C" void MsgProc_PutRubyMark(MsgProc*, u8);
 extern "C" void fn_8039D0DC(MsgProc*, u8);
-extern "C" void fn_8039D30C(MsgProc*, u8);
+extern "C" void MsgProc_PutSlotMarker(MsgProc*, u8);
 extern "C" void fn_8039C9A0(MsgProc&, s32);
 extern "C" void fn_8039A638(MsgProc*, s16);
 extern "C" void fn_8039ACD0(u8*, s16);
@@ -1977,12 +2029,12 @@ extern "C" s32 fn_8039D770(MsgProc* p, u32 event, u8* data) {
     case 0x2000c:
         if (p->cur > p->lineTab[p->layout->m15c]) {
             s32 i;
-            for (i = 0; i < *(s16*)(lbl_8050DB0C + 0x2ee); i++) {
+            for (i = 0; i < *(s16*)(gMenuSettings + 0x2ee); i++) {
                 strcat(p->str2c0, lbl_805432D4);
                 strcat(p->str2c4, lbl_805432D4);
             }
             u8 tag = data[4];
-            p->m2d0 += *(s16*)(lbl_8050DB0C + 0x2ee);
+            p->m2d0 += *(s16*)(gMenuSettings + 0x2ee);
             fn_8039D0DC(p, tag);
         }
         return 1;
@@ -1992,12 +2044,12 @@ extern "C" s32 fn_8039D770(MsgProc* p, u32 event, u8* data) {
     case 0x2001c:
         if (p->cur > p->lineTab[p->layout->m15c]) {
             s32 i;
-            for (i = 0; i < *(s16*)(lbl_8050DB0C + 0x2ee); i++) {
+            for (i = 0; i < *(s16*)(gMenuSettings + 0x2ee); i++) {
                 strcat(p->str2c0, lbl_805432D4);
                 strcat(p->str2c4, lbl_805432D4);
             }
             u8 tag = data[0];
-            p->m2d0 += *(s16*)(lbl_8050DB0C + 0x2ee);
+            p->m2d0 += *(s16*)(gMenuSettings + 0x2ee);
             fn_8039D0DC(p, tag);
         }
         return 1;
@@ -2019,7 +2071,8 @@ extern "C" s32 fn_8039D770(MsgProc* p, u32 event, u8* data) {
         return 1;
     case 0x2001e:
         if (p->cur > p->lineTab[p->layout->m15c] && data[0] < 5) {
-            snprintf(buf, 30, lbl_80475DC8, static_cast<u32>(p->layout->m154 = lbl_80475D64[data[0]]));
+            const char* format = (data[0] < 5 ? lbl_80475DC8 : lbl_80475DC8);
+            snprintf(buf, 30, format, p->layout->m154 = lbl_80475D64[*data]);
             strcat(p->str2c0, buf);
             if ((p->layout->font->flags & 0x40) != 0 || *((u8*)p->layout + 0x1a2) == 0) {
                 snprintf(buf, 30, lbl_80475DC8, 0xff);
@@ -2272,7 +2325,7 @@ extern "C" s32 fn_8039D770(MsgProc* p, u32 event, u8* data) {
     case 0x20012:
     case 0x20014:
         if (p->cur > p->lineTab[p->layout->m15c]) {
-            fn_8039D30C(p, data[4]);
+            MsgProc_PutSlotMarker(p, data[4]);
             p->str2c0[p->m2d0++] = 0x14;
             p->str2c0[p->m2d0++] = 0x20;
         }
@@ -2282,7 +2335,7 @@ extern "C" s32 fn_8039D770(MsgProc* p, u32 event, u8* data) {
     case 0x20019:
     case 0x2001b:
         if (p->cur > p->lineTab[p->layout->m15c]) {
-            fn_8039D30C(p, data[0]);
+            MsgProc_PutSlotMarker(p, data[0]);
             p->str2c0[p->m2d0++] = 0x14;
             p->str2c0[p->m2d0++] = 0x20;
         }
@@ -2290,7 +2343,7 @@ extern "C" s32 fn_8039D770(MsgProc* p, u32 event, u8* data) {
     case 0x20009:
     case 0x20011:
         if (p->cur > p->lineTab[p->layout->m15c]) {
-            fn_8039D30C(p, data[4]);
+            MsgProc_PutSlotMarker(p, data[4]);
             p->str2c0[p->m2d0++] = 0xff;
             p->str2c0[p->m2d0++] = 0xb0;
             p->str2c0[p->m2d0++] = 0x14;
@@ -2300,7 +2353,7 @@ extern "C" s32 fn_8039D770(MsgProc* p, u32 event, u8* data) {
     case 0x20001:
     case 0x2001a:
         if (p->cur > p->lineTab[p->layout->m15c]) {
-            fn_8039D30C(p, data[0]);
+            MsgProc_PutSlotMarker(p, data[0]);
             p->str2c0[p->m2d0++] = 0xff;
             p->str2c0[p->m2d0++] = 0xb0;
             p->str2c0[p->m2d0++] = 0x14;
@@ -2310,7 +2363,7 @@ extern "C" s32 fn_8039D770(MsgProc* p, u32 event, u8* data) {
     case 0x2000b:
     case 0x20013:
         if (p->cur > p->lineTab[p->layout->m15c]) {
-            fn_8039D30C(p, data[4]);
+            MsgProc_PutSlotMarker(p, data[4]);
             p->str2c0[p->m2d0++] = 0xff;
             p->str2c0[p->m2d0++] = 0xb1;
             p->str2c0[p->m2d0++] = 0x14;
@@ -2320,7 +2373,7 @@ extern "C" s32 fn_8039D770(MsgProc* p, u32 event, u8* data) {
     case 0x20003:
     case 0x2001c:
         if (p->cur > p->lineTab[p->layout->m15c]) {
-            fn_8039D30C(p, data[0]);
+            MsgProc_PutSlotMarker(p, data[0]);
             p->str2c0[p->m2d0++] = 0xff;
             p->str2c0[p->m2d0++] = 0xb1;
             p->str2c0[p->m2d0++] = 0x14;
@@ -3084,7 +3137,7 @@ extern "C" f32 fn_80154744(void);
 extern "C" void* fn_8015445C(s32);
 extern "C" u32 fn_801544C8(void*);
 extern "C" s32 fn_80154310(u32,u32,const Vec*,u32,s32,s32);
-extern "C" s32 fn_8022EA0C(s32);
+extern "C" s32 ResolveLinkedPlayerIndex(s32);
 extern "C" s32 GetPlayerFormation(s32);
 extern "C" void fn_80230E1C(s32,s32);
 extern "C" s32 fn_80236100(s32);
@@ -3113,6 +3166,11 @@ extern "C" const u32 lbl_805431D0[2];
 #pragma optimization_level 4
 extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* data) {
     MsgCounter* p = &object;
+    int a;
+    u8 expected;
+    u8 target;
+    u32 enable;
+    s32 flag;
     u32 byte0;
     u32 byte2;
     u32 byte1;
@@ -3121,6 +3179,19 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* data) {
     u32 byte5;
     u32 byte6;
     u32 byte9;
+    s32 steps;
+    u32 warpKind;
+    u8 activeExpected;
+    u8 activeTarget;
+    u32 activeEnable;
+    u32 activeSign;
+    u32 activeLose;
+    u32 activeMusic;
+    s32 activeFlag;
+    s32 activeCheck;
+    u32 activeEffect;
+    u32 activeTable;
+    u32 activeWarpKind;
     s32 args[5];
     if (!fn_803A313C(p->m60)) {
         switch ((int)event) {
@@ -3193,14 +3264,13 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* data) {
             return 1;
         }
         case 0x20008: {
-            int a;
             a = data[0];
-            byte1 = data[1];
-            byte2 = data[2];
-            byte3 = data[3];
-            if (fn_8018E930(a != 0 && byte1 == 1) || !fn_8018E930(a != 0 && byte1 == 0)) {
-                if (byte3 != 0) fn_8018E8DC(byte2, 1, 255);
-                else fn_8018E8DC(byte2, 0, 255);
+            expected = data[1];
+            target = data[2];
+            enable = data[3];
+            if (fn_8018E930(a != 0 && expected == 1) || !fn_8018E930(a != 0 && expected == 0)) {
+                if (enable != 0) fn_8018E8DC(target, 1, 255);
+                else fn_8018E8DC(target, 0, 255);
             }
             return 1;
         }
@@ -3248,115 +3318,112 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* data) {
         }
         case 0x2000e: {
             u32 n;
-            n = data[0];
-            if (n == 0) {
-                n = fn_80237810(fn_803A30BC(p->m60));
-                fn_80236554(fn_803A30BC(p->m60), (s32)n, 0);
-            } else fn_80236554(fn_803A30BC(p->m60), (u8)n << 2, 0);
+            n = (u8)*(s8*)data;
+            if (n == 0) fn_80236554(fn_803A30BC(p->m60), fn_80237810(fn_803A30BC(p->m60)), 0);
+            else fn_80236554(fn_803A30BC(p->m60), (u8)n << 2, 0);
             return 1;
         }
         case 0x2000f: {
-            u8 n;
-            n = data[0];
+            u32 n;
+            n = (u8)*(s8*)data;
             if (n == 0) fn_80237524(fn_803A30BC(p->m60), 0x180);
-            else fn_80237524(fn_803A30BC(p->m60), (u8)(s8)n);
+            else fn_80237524(fn_803A30BC(p->m60), (u8)n);
             return 1;
         }
         case 0x20010: {
             void* obj;
-            byte0 = data[0];
+            byte0 = (u8)*(s8*)data;
             s32 second = *(s32*)(data + 5);
             s32 first = *(s32*)(data + 1);
-            byte9 = data[9];
+            byte9 = (u8)*(s8*)(data + 9);
             args[1] = second;
             args[0] = first;
             args[2] = second;
             switch (byte0) {
             case 0: case 1: case 2: case 16:
-                if (GetPlayerCarriedType(fn_8022EA0C(fn_803A30BC(p->m60))) == 'KEY0') {
-                    obj = fn_8015445C(GetPlayerCarriedHandle(fn_8022EA0C(fn_803A30BC(p->m60))));
+                if (GetPlayerCarriedType(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))) == 'KEY0') {
+                    obj = fn_8015445C(GetPlayerCarriedHandle(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))));
                     if ((fn_803A3220(obj) == 0 && byte0 == 0) || (fn_803A3220(obj) == 1 && byte0 == 1) ||
                         (fn_803A3220(obj) == 2 && byte0 == 2) || (fn_803A3220(obj) == 9 && byte0 == 16)) {
                         args[2] = args[0];
-                        if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
+                        if (byte9 != 0) fn_8023EE28(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60)));
                     }
                 }
                 break;
             case 3:
-                if (GetPlayerCarriedType(fn_8022EA0C(fn_803A30BC(p->m60))) == 'BORD') {
+                if (GetPlayerCarriedType(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))) == 'BORD') {
                     args[2] = args[0];
-                    if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
+                    if (byte9 != 0) fn_8023EE28(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60)));
                 }
                 break;
             case 4:
-                if (GetPlayerCarriedType(fn_8022EA0C(fn_803A30BC(p->m60))) == 'STON') {
+                if (GetPlayerCarriedType(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))) == 'STON') {
                     args[2] = args[0];
-                    if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
+                    if (byte9 != 0) fn_8023EE28(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60)));
                 }
                 break;
             case 5:
-                if (GetPlayerCarriedType(fn_8022EA0C(fn_803A30BC(p->m60))) == 'HBMB') {
+                if (GetPlayerCarriedType(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))) == 'HBMB') {
                     args[2] = args[0];
-                    if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
+                    if (byte9 != 0) fn_8023EE28(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60)));
                 }
                 break;
             case 6:
-                if (GetPlayerCarriedType(fn_8022EA0C(fn_803A30BC(p->m60))) == 'NIWA') {
+                if (GetPlayerCarriedType(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))) == 'NIWA') {
                     args[2] = args[0];
-                    if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
+                    if (byte9 != 0) fn_8023EE28(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60)));
                 }
                 break;
             case 7:
-                if (GetPlayerCarriedType(fn_8022EA0C(fn_803A30BC(p->m60))) == 'GRAS') {
+                if (GetPlayerCarriedType(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))) == 'GRAS') {
                     args[2] = args[0];
-                    if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
+                    if (byte9 != 0) fn_8023EE28(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60)));
                 }
                 break;
             case 8: case 9: case 10:
-                if (GetPlayerCarriedType(fn_8022EA0C(fn_803A30BC(p->m60))) == 'TUBO') {
-                    obj = fn_8015445C(fn_8022EA0C(GetPlayerCarriedHandle(fn_803A30BC(p->m60))));
-                    if ((((fn_801544C8(obj) >> 7) & 31) == 0 && byte0 == 10) || (((fn_801544C8(obj) >> 7) & 31) == 1 && byte0 == 8) ||
-                        (((fn_801544C8(obj) >> 7) & 31) == 2 && byte0 == 9)) {
+                if (GetPlayerCarriedType(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))) == 'TUBO') {
+                    void* pot = fn_8015445C(ResolveLinkedPlayerIndex(GetPlayerCarriedHandle(fn_803A30BC(p->m60))));
+                    if ((((fn_801544C8(pot) >> 7) & 31) == 0 && byte0 == 10) || (((fn_801544C8(pot) >> 7) & 31) == 1 && byte0 == 8) ||
+                        (((fn_801544C8(pot) >> 7) & 31) == 2 && byte0 == 9)) {
                         args[2] = args[0];
-                        if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
+                        if (byte9 != 0) fn_8023EE28(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60)));
                     }
                 }
                 break;
             case 11: case 12: case 13: case 14:
-                if (GetPlayerCarriedType(fn_8022EA0C(fn_803A30BC(p->m60))) == 'PLAY') {
-                    if ((fn_8023ECF0(fn_8022EA0C(fn_803A30BC(p->m60))) == 0 && byte0 == 11) ||
-                        (fn_8023ECF0(fn_8022EA0C(fn_803A30BC(p->m60))) == 1 && byte0 == 12) ||
-                        (fn_8023ECF0(fn_8022EA0C(fn_803A30BC(p->m60))) == 2 && byte0 == 13) ||
-                        (fn_8023ECF0(fn_8022EA0C(fn_803A30BC(p->m60))) == 3 && byte0 == 14)) args[2] = args[0];
+                if (GetPlayerCarriedType(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))) == 'PLAY') {
+                    if ((fn_8023ECF0(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))) == 0 && byte0 == 11) ||
+                        (fn_8023ECF0(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))) == 1 && byte0 == 12) ||
+                        (fn_8023ECF0(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))) == 2 && byte0 == 13) ||
+                        (fn_8023ECF0(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))) == 3 && byte0 == 14)) args[2] = args[0];
                 }
                 break;
             case 15:
-                if (!IsPlayerCarrying(fn_8022EA0C(fn_803A30BC(p->m60)))) args[2] = args[0];
+                if (!IsPlayerCarrying(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60)))) args[2] = args[0];
                 break;
             }
             fn_803A30DC(p->m60, args[2]);
             return 1;
         }
         case 0x20015: {
-            byte4 = data[4];
+            u32 slot = data[4];
             args[0] = *(s32*)data;
-            if (byte4 == 0) fn_803A30B0(p->m60);
-            fn_803A30A4(p->m60, byte4, args[0]);
+            if (slot == 0) fn_803A30B0(p->m60);
+            fn_803A30A4(p->m60, slot, args[0]);
             return 1;
         }
         case 0x20016: { fn_8045B030(fn_803A309C(p->m60), data[0], 0); return 1; }
         case 0x20017: {
-            u8 count;
+            u32 count;
             f32 random;
             s32 total;
-            s32 n;
-            count = data[0];
+            count = (u8)*(s8*)data;
             random = fn_80154744();
-            total = (u8)(s8)count;
-            n = (s32)((f32)(u32)total * random) + 1;
-            if (n > total) n = total;
+            total = (u8)count;
+            steps = (s32)((f32)(u32)total * random) + 1;
+            if (steps > total) steps = total;
             args[0] = fn_803846A4(fn_803A3094(p->m60));
-            args[0] += n;
+            args[0] += steps;
             args[1] = fn_803846BC(args[0]);
             fn_803A30DC(p->m60, args[1]);
             return 1;
@@ -3385,18 +3452,13 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* data) {
             return 1;
         }
         case 0x20021: {
-            s32 b;
-            s32 a;
             args[0] = *(s32*)data;
             args[1] = args[0];
-            b = fn_803A3200();
-            a = fn_803A3210();
-            if (fn_8019CE40(a, b)) fn_803A30DC(p->m60, args[0]);
+            if (fn_8019CE40(fn_803A3210(), fn_803A3200())) fn_803A30DC(p->m60, args[0]);
             else fn_803A30DC(p->m60, args[1]);
             return 1;
         }
         case 0x20022: {
-            s32 flag;
             byte0 = data[0];
             flag = *(u16*)(data + 1);
             byte3 = data[3];
@@ -3423,21 +3485,21 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* data) {
         }
         case 0x20023: {
             s32 flag;
-            s32 who;
-            byte0 = data[0];
+            u32 who;
+            who = data[0];
             args[0] = *(s32*)(data + 3);
             args[1] = *(s32*)(data + 7);
             flag = *(u16*)(data + 1);
-            if (byte0 >= 1 && byte0 <= 4) who = byte0 - 1;
-            else who = (u8)fn_803A30BC(p->m60);
+            if (who >= 1 && who <= 4) who = who - 1;
+            else who = fn_803A30BC(p->m60) & 0xff;
             if (fn_803A3168(who, flag)) fn_803A30DC(p->m60, args[0]);
             else fn_803A30DC(p->m60, args[1]);
             return 1;
         }
         case 0x20024: {
             u8 kind;
-            s32 i;
             u32 param;
+            s32 i;
             s32 obj;
             byte0 = data[0];
             byte1 = data[1];
@@ -3451,9 +3513,9 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* data) {
             for (i = 0; i < 4; i++) {
                 if (fn_8018A614(i)) {
                     if ((u32)i == (u32)args[0] || byte0 == 5) {
-                        param = (fn_8022EA0C(i) << 12) | 0x100;
+                        param = (ResolveLinkedPlayerIndex(i) << 12) | 0x100;
                         param |= kind;
-                        obj = fn_80154310('TKRA', GetPlayerRoom(fn_8022EA0C(i)), GetPlayerPosition(fn_8022EA0C(i)), param, -1, -1);
+                        obj = fn_80154310('TKRA', GetPlayerRoom(ResolveLinkedPlayerIndex(i)), GetPlayerPosition(ResolveLinkedPlayerIndex(i)), param, -1, -1);
                         fn_803A3084(p->m60, i, obj);
                     }
                 }
@@ -3468,9 +3530,9 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* data) {
         }
         case 0x20026: {
             args[0] = *(s32*)data;
-            byte4 = data[4];
+            warpKind = data[4];
             byte5 = data[5];
-            if (!fn_803A300C()) fn_803944C8(p->m60, args[0], byte4, byte5);
+            if (!fn_803A300C()) fn_803944C8(p->m60, args[0], warpKind, byte5);
             return 1;
         }
         case 0x20027: { fn_803A3078(p->m60); fn_803A2FFC(); return 1; }
@@ -3484,7 +3546,7 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* data) {
             else fn_803A30DC(p->m60, args[1]);
             return 1;
         }
-        case 0x2002d: { fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60))); return 1; }
+        case 0x2002d: { fn_8023EE28(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))); return 1; }
         case 0x2002e: {
             if (fn_803A30BC(p->m60) >= 0 && fn_803A30BC(p->m60) < 4 && fn_8018A614(fn_803A30BC(p->m60)) &&
                 fn_8013997C(fn_803A30BC(p->m60)) == 1 && GetPlayerRoom(fn_803A30BC(p->m60)) >= 8) fn_80230E1C(fn_803A30BC(p->m60), 0);
@@ -3504,20 +3566,17 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* data) {
             return 1;
         }
         case 0x20032: {
-            s32 a;
-            u32 param;
-            if (fn_802373EC(fn_8022EA0C(fn_803A30BC(p->m60))) != 0) {
-                a = fn_802373EC(fn_8022EA0C(fn_803A30BC(p->m60)));
-                param = (fn_8023725C(fn_8022EA0C(fn_803A30BC(p->m60))) << 22) | a;
-                fn_80154310('LSTI', GetPlayerRoom(fn_8022EA0C(fn_803A30BC(p->m60))), GetPlayerPosition(fn_8022EA0C(fn_803A30BC(p->m60))), param, -1, -1);
-                fn_802372F8(fn_8022EA0C(fn_803A30BC(p->m60)), 0, 1);
+            if (fn_802373EC(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))) != 0) {
+                fn_80154310('LSTI', GetPlayerRoom(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))), GetPlayerPosition(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))),
+                            (fn_8023725C(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))) << 22) | fn_802373EC(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))), -1, -1);
+                fn_802372F8(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60)), 0, 1);
             }
             return 1;
         }
         case 0x20033: {
             args[0] = *(s32*)data;
             args[1] = *(s32*)(data + 4);
-            if (fn_802373EC(fn_8022EA0C(fn_803A30BC(p->m60))) == 1) fn_803A30DC(p->m60, args[0]);
+            if (fn_802373EC(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))) == 1) fn_803A30DC(p->m60, args[0]);
             else fn_803A30DC(p->m60, args[1]);
             return 1;
         }
@@ -3602,14 +3661,13 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* data) {
             return 1;
         }
         case 0x20008: {
-            int a;
             a = data[0];
-            byte1 = data[1];
-            byte2 = data[2];
-            byte3 = data[3];
-            if (fn_8018E930(a != 0 && byte1 == 1) || !fn_8018E930(a != 0 && byte1 == 0)) {
-                if (byte3 != 0) fn_8018E8DC(byte2, 1, 255);
-                else fn_8018E8DC(byte2, 0, 255);
+            activeExpected = data[1];
+            activeTarget = data[2];
+            activeEnable = data[3];
+            if (fn_8018E930(a != 0 && activeExpected == 1) || !fn_8018E930(a != 0 && activeExpected == 0)) {
+                if (activeEnable != 0) fn_8018E8DC(activeTarget, 1, 255);
+                else fn_8018E8DC(activeTarget, 0, 255);
             }
             return 1;
         }
@@ -3617,15 +3675,15 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* data) {
             s32 i;
             byte5 = data[5];
             args[0] = *(s32*)data;
-            byte4 = data[4];
-            byte6 = data[6];
+            activeSign = data[4];
+            activeLose = data[6];
             if (byte5 == 5) {
                 for (i = 0; i < 4; i++) {
                     if (fn_8018A614(i)) {
-                        if (byte4 == 0) {
+                        if (activeSign == 0) {
                             if (args[0] >= 100) fn_803A3228(i, args[0], 0);
                             else fn_802362C4(i, args[0]);
-                        } else if (byte6 == 0) {
+                        } else if (activeLose == 0) {
                             if (args[0] >= 100) fn_803A3228(i, -args[0], 0);
                             else fn_802362C4(i, -args[0]);
                         } else {
@@ -3642,10 +3700,10 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* data) {
                 case 4: args[1] = 3; break;
                 default: args[1] = fn_803A30BC(p->m60); break;
                 }
-                if (byte4 == 0) {
+                if (activeSign == 0) {
                     if (args[0] >= 100) fn_803A3228(args[1], args[0], 0);
                     else fn_802362C4(args[1], args[0]);
-                } else if (byte6 == 0) {
+                } else if (activeLose == 0) {
                     if (args[0] >= 100) fn_803A3228(args[1], -args[0], 0);
                     else fn_802362C4(args[1], -args[0]);
                 } else {
@@ -3657,90 +3715,88 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* data) {
         }
         case 0x2000e: {
             u32 n;
-            n = data[0];
-            if (n == 0) {
-                n = fn_80237810(fn_803A30BC(p->m60));
-                fn_80236554(fn_803A30BC(p->m60), (s32)n, 0);
-            } else fn_80236554(fn_803A30BC(p->m60), (u8)n << 2, 0);
+            n = (u8)*(s8*)data;
+            if (n == 0) fn_80236554(fn_803A30BC(p->m60), fn_80237810(fn_803A30BC(p->m60)), 0);
+            else fn_80236554(fn_803A30BC(p->m60), (u8)n << 2, 0);
             return 1;
         }
         case 0x2000f: {
-            u8 n;
-            n = data[0];
+            u32 n;
+            n = (u8)*(s8*)data;
             if (n == 0) fn_80237524(fn_803A30BC(p->m60), 0x180);
-            else fn_80237524(fn_803A30BC(p->m60), (u8)(s8)n);
+            else fn_80237524(fn_803A30BC(p->m60), (u8)n);
             return 1;
         }
         case 0x20010: {
             void* obj;
-            byte0 = data[0];
+            byte0 = (u8)*(s8*)data;
             s32 second = *(s32*)(data + 5);
             s32 first = *(s32*)(data + 1);
-            byte9 = data[9];
+            byte9 = (u8)*(s8*)(data + 9);
             args[1] = second;
             args[0] = first;
             args[2] = second;
             switch (byte0) {
             case 0: case 1: case 2: case 16:
-                if (GetPlayerCarriedType(fn_8022EA0C(fn_803A30BC(p->m60))) == 'KEY0') {
-                    obj = fn_8015445C(GetPlayerCarriedHandle(fn_8022EA0C(fn_803A30BC(p->m60))));
+                if (GetPlayerCarriedType(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))) == 'KEY0') {
+                    obj = fn_8015445C(GetPlayerCarriedHandle(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))));
                     if ((fn_803A3220(obj) == 0 && byte0 == 0) || (fn_803A3220(obj) == 1 && byte0 == 1) ||
                         (fn_803A3220(obj) == 2 && byte0 == 2) || (fn_803A3220(obj) == 9 && byte0 == 16)) {
                         args[2] = args[0];
-                        if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
+                        if (byte9 != 0) fn_8023EE28(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60)));
                     }
                 }
                 break;
             case 3:
-                if (GetPlayerCarriedType(fn_8022EA0C(fn_803A30BC(p->m60))) == 'BORD') {
+                if (GetPlayerCarriedType(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))) == 'BORD') {
                     args[2] = args[0];
-                    if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
+                    if (byte9 != 0) fn_8023EE28(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60)));
                 }
                 break;
             case 4:
-                if (GetPlayerCarriedType(fn_8022EA0C(fn_803A30BC(p->m60))) == 'STON') {
+                if (GetPlayerCarriedType(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))) == 'STON') {
                     args[2] = args[0];
-                    if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
+                    if (byte9 != 0) fn_8023EE28(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60)));
                 }
                 break;
             case 5:
-                if (GetPlayerCarriedType(fn_8022EA0C(fn_803A30BC(p->m60))) == 'HBMB') {
+                if (GetPlayerCarriedType(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))) == 'HBMB') {
                     args[2] = args[0];
-                    if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
+                    if (byte9 != 0) fn_8023EE28(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60)));
                 }
                 break;
             case 6:
-                if (GetPlayerCarriedType(fn_8022EA0C(fn_803A30BC(p->m60))) == 'NIWA') {
+                if (GetPlayerCarriedType(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))) == 'NIWA') {
                     args[2] = args[0];
-                    if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
+                    if (byte9 != 0) fn_8023EE28(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60)));
                 }
                 break;
             case 7:
-                if (GetPlayerCarriedType(fn_8022EA0C(fn_803A30BC(p->m60))) == 'GRAS') {
+                if (GetPlayerCarriedType(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))) == 'GRAS') {
                     args[2] = args[0];
-                    if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
+                    if (byte9 != 0) fn_8023EE28(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60)));
                 }
                 break;
             case 8: case 9: case 10:
-                if (GetPlayerCarriedType(fn_8022EA0C(fn_803A30BC(p->m60))) == 'TUBO') {
-                    obj = fn_8015445C(GetPlayerCarriedHandle(fn_8022EA0C(fn_803A30BC(p->m60))));
-                    if ((((fn_801544C8(obj) >> 7) & 31) == 0 && byte0 == 10) || (((fn_801544C8(obj) >> 7) & 31) == 1 && byte0 == 8) ||
-                        (((fn_801544C8(obj) >> 7) & 31) == 2 && byte0 == 9)) {
+                if (GetPlayerCarriedType(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))) == 'TUBO') {
+                    void* pot = fn_8015445C(GetPlayerCarriedHandle(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))));
+                    if ((((fn_801544C8(pot) >> 7) & 31) == 0 && byte0 == 10) || (((fn_801544C8(pot) >> 7) & 31) == 1 && byte0 == 8) ||
+                        (((fn_801544C8(pot) >> 7) & 31) == 2 && byte0 == 9)) {
                         args[2] = args[0];
-                        if (byte9 != 0) fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60)));
+                        if (byte9 != 0) fn_8023EE28(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60)));
                     }
                 }
                 break;
             case 11: case 12: case 13: case 14:
-                if (GetPlayerCarriedType(fn_8022EA0C(fn_803A30BC(p->m60))) == 'PLAY') {
-                    if ((fn_8023ECF0(fn_8022EA0C(fn_803A30BC(p->m60))) == 0 && byte0 == 11) ||
-                        (fn_8023ECF0(fn_8022EA0C(fn_803A30BC(p->m60))) == 1 && byte0 == 12) ||
-                        (fn_8023ECF0(fn_8022EA0C(fn_803A30BC(p->m60))) == 2 && byte0 == 13) ||
-                        (fn_8023ECF0(fn_8022EA0C(fn_803A30BC(p->m60))) == 3 && byte0 == 14)) args[2] = args[0];
+                if (GetPlayerCarriedType(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))) == 'PLAY') {
+                    if ((fn_8023ECF0(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))) == 0 && byte0 == 11) ||
+                        (fn_8023ECF0(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))) == 1 && byte0 == 12) ||
+                        (fn_8023ECF0(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))) == 2 && byte0 == 13) ||
+                        (fn_8023ECF0(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))) == 3 && byte0 == 14)) args[2] = args[0];
                 }
                 break;
             case 15:
-                if (!IsPlayerCarrying(fn_8022EA0C(fn_803A30BC(p->m60)))) args[2] = args[0];
+                if (!IsPlayerCarrying(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60)))) args[2] = args[0];
                 break;
             }
             fn_803A30DC(p->m60, args[2]);
@@ -3752,22 +3808,21 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* data) {
             return 1;
         }
         case 0x20016: {
-            byte0 = data[0];
-            if (byte0 > 5 && (u8)(s8)byte0 != 11) fn_8045B030(fn_803A309C(p->m60), byte0, 0);
+            activeMusic = data[0];
+            if (activeMusic > 5 && (u8)(s8)activeMusic != 11) fn_8045B030(fn_803A309C(p->m60), activeMusic, 0);
             return 1;
         }
         case 0x20017: {
-            u8 count;
+            u32 count;
             f32 random;
             s32 total;
-            s32 n;
-            count = data[0];
+            count = (u8)*(s8*)data;
             random = fn_80154744();
-            total = (u8)(s8)count;
-            n = (s32)((f32)(u32)total * random) + 1;
-            if (n > total) n = total;
+            total = (u8)count;
+            steps = (s32)((f32)(u32)total * random) + 1;
+            if (steps > total) steps = total;
             args[0] = fn_803846A4(fn_803A3094(p->m60));
-            args[0] += n;
+            args[0] += steps;
             args[1] = fn_803846BC(args[0]);
             fn_803A30DC(p->m60, args[1]);
             return 1;
@@ -3796,52 +3851,46 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* data) {
             return 1;
         }
         case 0x20021: {
-            s32 b;
-            s32 a;
             args[0] = *(s32*)data;
             args[1] = args[0];
-            b = fn_803A3200();
-            a = fn_803A3210();
-            if (fn_8019CE40(a, b)) fn_803A30DC(p->m60, args[0]);
+            if (fn_8019CE40(fn_803A3210(), fn_803A3200())) fn_803A30DC(p->m60, args[0]);
             else fn_803A30DC(p->m60, args[1]);
             return 1;
         }
         case 0x20022: {
-            s32 flag;
             byte0 = data[0];
-            flag = *(u16*)(data + 1);
+            activeFlag = *(u16*)(data + 1);
             byte3 = data[3];
             if (byte0 == 5) {
                 if (byte3 != 0) {
-                    fn_803A31AC(0, flag, 1);
-                    fn_803A31AC(1, flag, 1);
-                    fn_803A31AC(2, flag, 1);
-                    fn_803A31AC(3, flag, 1);
+                    fn_803A31AC(0, activeFlag, 1);
+                    fn_803A31AC(1, activeFlag, 1);
+                    fn_803A31AC(2, activeFlag, 1);
+                    fn_803A31AC(3, activeFlag, 1);
                 } else {
-                    fn_803A31AC(0, flag, 0);
-                    fn_803A31AC(1, flag, 0);
-                    fn_803A31AC(2, flag, 0);
-                    fn_803A31AC(3, flag, 0);
+                    fn_803A31AC(0, activeFlag, 0);
+                    fn_803A31AC(1, activeFlag, 0);
+                    fn_803A31AC(2, activeFlag, 0);
+                    fn_803A31AC(3, activeFlag, 0);
                 }
             } else if (byte0 >= 1 && byte0 <= 4) {
-                if (byte3 != 0) fn_803A31AC((u8)(byte0 - 1), flag, 1);
-                else fn_803A31AC((u8)(byte0 - 1), flag, 0);
+                if (byte3 != 0) fn_803A31AC((u8)(byte0 - 1), activeFlag, 1);
+                else fn_803A31AC((u8)(byte0 - 1), activeFlag, 0);
             } else {
-                if (byte3 != 0) fn_803A31AC((u8)fn_803A30BC(p->m60), flag, 1);
-                else fn_803A31AC((u8)fn_803A30BC(p->m60), flag, 0);
+                if (byte3 != 0) fn_803A31AC((u8)fn_803A30BC(p->m60), activeFlag, 1);
+                else fn_803A31AC((u8)fn_803A30BC(p->m60), activeFlag, 0);
             }
             return 1;
         }
         case 0x20023: {
-            s32 flag;
-            s32 who;
-            byte0 = data[0];
+            u32 who;
+            who = data[0];
             args[0] = *(s32*)(data + 3);
             args[1] = *(s32*)(data + 7);
-            flag = *(u16*)(data + 1);
-            if (byte0 >= 1 && byte0 <= 4) who = byte0 - 1;
-            else who = (u8)fn_803A30BC(p->m60);
-            if (fn_803A3168(who, flag)) fn_803A30DC(p->m60, args[0]);
+            activeCheck = *(u16*)(data + 1);
+            if (who >= 1 && who <= 4) who = who - 1;
+            else who = fn_803A30BC(p->m60) & 0xff;
+            if (fn_803A3168(who, activeCheck)) fn_803A30DC(p->m60, args[0]);
             else fn_803A30DC(p->m60, args[1]);
             return 1;
         }
@@ -3851,20 +3900,20 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* data) {
             u32 param;
             s32 obj;
             byte0 = data[0];
-            byte1 = data[1];
-            byte2 = data[2];
+            activeEffect = data[1];
+            activeTable = data[2];
             switch ((int)byte0) {
             case 1: case 2: case 3: case 4: args[0] = byte0 - 1; break;
             case 5: args[0] = 5; break;
             default: args[0] = fn_803A30BC(p->m60); break;
             }
-            if (byte2 == 1) kind = lbl_80475D24[byte1]; else kind = lbl_80475D44[byte1];
+            if (activeTable == 1) kind = lbl_80475D24[activeEffect]; else kind = lbl_80475D44[activeEffect];
             for (i = 0; i < 4; i++) {
                 if (fn_8018A614(i)) {
                     if ((u32)i == (u32)args[0] || byte0 == 5) {
-                        param = (fn_8022EA0C(i) << 12) | 0x100;
+                        param = (ResolveLinkedPlayerIndex(i) << 12) | 0x100;
                         param |= kind;
-                        obj = fn_80154310('TKRA', GetPlayerRoom(fn_8022EA0C(i)), GetPlayerPosition(fn_8022EA0C(i)), param, -1, -1);
+                        obj = fn_80154310('TKRA', GetPlayerRoom(ResolveLinkedPlayerIndex(i)), GetPlayerPosition(ResolveLinkedPlayerIndex(i)), param, -1, -1);
                         fn_803A3084(p->m60, i, obj);
                     }
                 }
@@ -3879,9 +3928,9 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* data) {
         }
         case 0x20026: {
             args[0] = *(s32*)data;
-            byte4 = data[4];
+            activeWarpKind = data[4];
             byte5 = data[5];
-            if (!fn_803A300C()) fn_803944C8(p->m60, args[0], byte4, byte5);
+            if (!fn_803A300C()) fn_803944C8(p->m60, args[0], activeWarpKind, byte5);
             return 1;
         }
         case 0x20027: { fn_803A3078(p->m60); fn_803A2FFC(); return 1; }
@@ -3895,7 +3944,7 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* data) {
             else fn_803A30DC(p->m60, args[1]);
             return 1;
         }
-        case 0x2002d: { fn_8023EE28(fn_8022EA0C(fn_803A30BC(p->m60))); return 1; }
+        case 0x2002d: { fn_8023EE28(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))); return 1; }
         case 0x2002e: {
             if (fn_803A30BC(p->m60) >= 0 && fn_803A30BC(p->m60) < 4 && fn_8018A614(fn_803A30BC(p->m60)) &&
                 fn_8013997C(fn_803A30BC(p->m60)) == 1 && GetPlayerRoom(fn_803A30BC(p->m60)) >= 8) fn_80230E1C(fn_803A30BC(p->m60), 0);
@@ -3915,20 +3964,17 @@ extern "C" s32 fn_8039FE78(MsgCounter& object, s32 event, u8* data) {
             return 1;
         }
         case 0x20032: {
-            s32 a;
-            u32 param;
-            if (fn_802373EC(fn_8022EA0C(fn_803A30BC(p->m60))) != 0) {
-                a = fn_802373EC(fn_8022EA0C(fn_803A30BC(p->m60)));
-                param = (fn_8023725C(fn_8022EA0C(fn_803A30BC(p->m60))) << 22) | a;
-                fn_80154310('LSTI', GetPlayerRoom(fn_8022EA0C(fn_803A30BC(p->m60))), GetPlayerPosition(fn_8022EA0C(fn_803A30BC(p->m60))), param, -1, -1);
-                fn_802372F8(fn_8022EA0C(fn_803A30BC(p->m60)), 0, 1);
+            if (fn_802373EC(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))) != 0) {
+                fn_80154310('LSTI', GetPlayerRoom(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))), GetPlayerPosition(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))),
+                            (fn_8023725C(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))) << 22) | fn_802373EC(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))), -1, -1);
+                fn_802372F8(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60)), 0, 1);
             }
             return 1;
         }
         case 0x20033: {
             args[0] = *(s32*)data;
             args[1] = *(s32*)(data + 4);
-            if (fn_802373EC(fn_8022EA0C(fn_803A30BC(p->m60))) == 1) fn_803A30DC(p->m60, args[0]);
+            if (fn_802373EC(ResolveLinkedPlayerIndex(fn_803A30BC(p->m60))) == 1) fn_803A30DC(p->m60, args[0]);
             else fn_803A30DC(p->m60, args[1]);
             return 1;
         }
@@ -4455,20 +4501,20 @@ extern "C" void fn_802D7EB0(void* mgr, s32 a, s32 b, s32 c);
 extern "C" void fn_80138B7C(void* p);
 extern "C" void fn_8043D874(void* p, s32 a, s32 b, s32 c);
 extern void* gMsgMgr;
-extern void* lbl_8053AAF8;
-extern void* lbl_8053AED0;
+extern void* gGameContext;
+extern void* gHud;
 extern u8 gSaveSlots[];
 extern u8 lbl_80529DEC[];
 
 
 
 extern void* gSoundMgr;
-extern void* lbl_8053AD30;
-extern u8 lbl_8050DB0C[];
+extern void* gPadState;
+extern u8 gMenuSettings[];
 extern "C" void PlayMenuSound(void* p, s32 a, s32 b);
 extern "C" u32 Pad_IsTriggered(void* p, s32 a, s32 b);
-extern "C" u32 fn_80309D6C(void* p, s32 a, s32 b);
-extern "C" s32 fn_8030AAF4(s32 a);
+extern "C" u32 Pad_GetTriggeredButtons(void* p, s32 a, s32 b);
+extern "C" s32 PlayerIndexToPadChannel(s32 a);
 extern "C" s32 fn_8037E7AC(s32 a);
 
 extern "C" void fn_803A28A8(MsgCounter* self, int c) {
@@ -4488,7 +4534,7 @@ extern "C" void fn_803A28A8(MsgCounter* self, int c) {
             if (!(*(u16*)(*(u8**)(self->m60 + 0x3b8) + 0x28) & 0x40)) {
                 self->m4c = 1;
             } else {
-                self->m4c = *(s16*)(lbl_8050DB0C + 0x4c);
+                self->m4c = *(s16*)(gMenuSettings + 0x4c);
             }
         }
         PlayMenuSound(gSoundMgr, 8, -1);
@@ -4533,13 +4579,13 @@ extern "C" int fn_803A2A2C(MsgCounter* self) {
                 q = self->m60;
                 if (q[0x19e] != 0) {
                     if (*(u16*)(*(u8**)(q + 0x3b8) + 0x28) & 0x100) {
-                        if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1) != 0 || self->m60[0x1a0] != 0 ||
+                        if (Pad_IsTriggered(gPadState, 0x100, -1) != 0 || self->m60[0x1a0] != 0 ||
                             fn_8037E7AC(*(s32*)(self->m60 + 0x160)) != 0) {
                             self->m5d = 1;
                             self->m4c = 0;
                         }
                     } else {
-                        if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(*(s32*)(q + 0x160)), 0x100) != 0 ||
+                        if (Pad_GetTriggeredButtons(gPadState, PlayerIndexToPadChannel(*(s32*)(q + 0x160)), 0x100) != 0 ||
                             self->m60[0x1a0] != 0 || fn_8037E7AC(*(s32*)(self->m60 + 0x160)) != 0) {
                             self->m5d = 1;
                             self->m4c = 0;
@@ -4704,13 +4750,13 @@ void fn_803A3114(void* p) {
     (*(s32*)((char*)p + 0x16c))++;
 }
 u8 fn_803A313C(void* p) { return *(u8*)((char*)p + 0x1aa); }
-void fn_803A3144(void) { fn_80138B7C(lbl_8053AAF8); }
+void fn_803A3144(void) { fn_80138B7C(gGameContext); }
 u8 fn_803A3168(s32 a, s32 b) { return fn_802D7E5C(GetAreaManager(), a, b); }
 void fn_803A31AC(s32 a, s32 b, s32 c) { fn_802D7EB0(GetAreaManager(), a, b, c); }
 s32 fn_803A3200(void) { return *(s32*)(lbl_80529DEC + SHARED_STAGE_PART); }
 s32 fn_803A3210(void) { return *(s32*)(lbl_80529DEC + SHARED_STAGE); }
 s32 fn_803A3220(void* p) { return *(s32*)((char*)p + 0x280); }
-void fn_803A3228(s32 a, s32 b, s32 c) { fn_8043D874(lbl_8053AED0, a, b, c); }
+void fn_803A3228(s32 a, s32 b, s32 c) { fn_8043D874(gHud, a, b, c); }
 }
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

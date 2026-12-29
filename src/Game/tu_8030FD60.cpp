@@ -27,7 +27,7 @@ extern "C" void Gmbl_OnPrizeCollected(char* p, s32 v) {
 }
 
 extern "C" void* GetActorPool(void);
-extern char* lbl_8053AAF8;
+extern char* gGameContext;
 extern f32 lbl_8054178C;
 extern "C" char lbl_80471420[];
 extern "C" const f32 lbl_8054177C;
@@ -54,12 +54,12 @@ extern "C" void fn_8030FDD8(char* p) {
     }
 }
 #pragma opt_propagation reset
-extern "C" void fn_80239914(void*, s32, s32);
-extern "C" void fn_8022FEB8(void*, s32, s32, s32, s32);
+extern "C" void Players_RegisterArea(void*, s32, s32);
+extern "C" void Players_OfferInteractionInArea(void*, s32, s32, s32, s32);
 extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u8 fn_802300EC(s32);
 extern "C" u8 fn_8038AD24(s32, s32, s32, s32, JGeometry::TVec3<f32>, s32);
-extern "C" s32 fn_8022EA0C(s32);
+extern "C" s32 ResolveLinkedPlayerIndex(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" void Actor_GetNearestPlayerDir(void* this_, void* p, f32* len, s32 p4);
 extern "C" f32 lbl_80541780;
@@ -103,7 +103,7 @@ extern "C" void fn_8030FEB8(u8* self) {
     rect.y0 += *(f32*)(self + 0x10);
     rect.x1 += *(f32*)(self + 0xc);
     rect.y1 += *(f32*)(self + 0x10);
-    fn_80239914(&rect, *(s32*)(self + 4), *(s32*)(self + 0x198));
+    Players_RegisterArea(&rect, *(s32*)(self + 4), *(s32*)(self + 0x198));
     if (self[0x288] != 0) {
         *(s32*)(self + 0x244) = *(s32*)(self + 0x244) + 1;
         if (*(s32*)(self + 0x244) >= 0x10) {
@@ -116,7 +116,7 @@ extern "C" void fn_8030FEB8(u8* self) {
             s32 cur = *(s32*)(self + 0x248);
             player = cur;
             if (cur >= 0) {
-                player = fn_8022EA0C(cur);
+                player = ResolveLinkedPlayerIndex(cur);
             }
             if (player < 0 || (room = *(s32*)(self + 4), playerRoom = GetPlayerRoom(player), playerRoom != room)) {
                 Actor_GetNearestPlayerDir(self, ang, &len, 0);
@@ -151,7 +151,7 @@ extern "C" void fn_8030FEB8(u8* self) {
     switch (*(u32*)(self + 0x230)) {
     case 0: {
         s32 id;
-        fn_8022FEB8(&rect, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
+        Players_OfferInteractionInArea(&rect, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
         slot = Talk_GetRequestingPlayer(*(s32*)(self + 0x198));
         if (slot < 0) break;
         if (!fn_802300EC(slot)) break;
@@ -224,7 +224,7 @@ extern "C" void fn_8030FEB8(u8* self) {
         *(s32*)(self + 0x248) = fn_8022F340(*(s32*)(self + 0x248));
         {
             f32 one = lbl_8054177C;
-            char* g = lbl_8053AAF8;
+            char* g = gGameContext;
             f32 x;
             f32 scale = lbl_80541788;
             u32 bits;
@@ -262,7 +262,7 @@ extern "C" void fn_8030FEB8(u8* self) {
         s32 k;
         u8* q;
         s32 id;
-        talker = fn_8022EA0C(*(s32*)(self + 0x248));
+        talker = ResolveLinkedPlayerIndex(*(s32*)(self + 0x248));
         talkRoom = *(s32*)(self + 4);
         playerRoom = GetPlayerRoom(talker);
         if (playerRoom != talkRoom) {
@@ -326,7 +326,7 @@ extern "C" void fn_8030FEB8(u8* self) {
             default: msg = 0x703; break;
             }
         }
-        slot = fn_8022EA0C(*(s32*)(self + 0x248));
+        slot = ResolveLinkedPlayerIndex(*(s32*)(self + 0x248));
         s32 rm = *(s32*)(self + 4);
         if (!fn_8038BD08(slot, msg, rm, *(JGeometry::TVec3<f32>*)(self + 0xc), 0x21)) break;
         q = self;
@@ -362,7 +362,7 @@ extern "C" void fn_8030FEB8(u8* self) {
         }
         {
             f32 one = lbl_8054177C;
-            char* g = lbl_8053AAF8;
+            char* g = gGameContext;
             f32 x;
             f32 scale = lbl_80541778;
             u32 bits;
@@ -435,7 +435,7 @@ extern "C" void fn_80310904(char* p) {
     }
     *(s32*)(p + 0x24c) = cnt;
     f32 scale = lbl_8054178C;
-    switch ((s32)(scale * R::randFrom(lbl_8053AAF8, 0x19660d))) {
+    switch ((s32)(scale * R::randFrom(gGameContext, 0x19660d))) {
     case 0: {
         s32 t = *(s32*)(p + 0x250);
         *(s32*)(p + 0x250) = *(s32*)(p + 0x254);
@@ -470,7 +470,7 @@ extern "C" void fn_80310904(char* p) {
 
 extern const f32 lbl_80541790;
 extern const f32 lbl_80541794;
-extern char* lbl_8053AAF8;
+extern char* gGameContext;
 extern u8 lbl_80529DEC[];
 extern "C" void fn_80310A9C(char* p)
 {
@@ -500,7 +500,7 @@ extern "C" void fn_80310A9C(char* p)
     *(s32*)(p + 0x27c) = 0;
     *(s32*)(p + 0x280) = 0;
     *(s32*)(p + 0x284) = 0;
-    if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0 && *(s32*)(lbl_80529DEC + SHARED_STAGE) == 1 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 1) {
+    if (*(u8*)(gGameContext + 0x7f) != 0 && *(s32*)(lbl_80529DEC + SHARED_STAGE) == 1 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 1) {
         *(u8*)(p + 0x288) = 1;
     } else {
         *(u8*)(p + 0x288) = 0;

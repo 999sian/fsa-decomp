@@ -64,7 +64,7 @@ enum IpotState {
 
 extern "C" void Ipot_SetState(char* p, s32 type);
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_802D8050(void* cfg, s32 id, s32 a, s32 b);
+extern "C" void setRoomSwitch(void* cfg, s32 id, s32 a, s32 b);
 extern "C" void detach__5ActorFv(void* this_);
 
 extern "C" void fn_801E6DE8(char* p) {
@@ -88,7 +88,7 @@ extern "C" void fn_801E6EAC(char* p) {
     if (*(u32*)(p + 0x230) & 0x8000) {
         s32 id = *(s32*)(p + 0x2b4);
         if (id != 0) {
-            fn_802D8050(GetAreaManager(), id, 1, 0xff);
+            setRoomSwitch(GetAreaManager(), id, 1, 0xff);
         }
         detach__5ActorFv(p);
     } else if (*(s32*)(p + 0x248) != 1) {
@@ -116,7 +116,7 @@ extern "C" void fn_801E6F80(void* this_) {
 }
 
 extern "C" void fn_801E9C00(s32 a, f32* out);
-extern "C" s32 fn_801E9B58(void* this_);
+extern "C" s32 Actor_FindTouchingFire(void* this_);
 extern "C" void* GetActorPool();
 extern "C" s32 fn_801F82CC(void* mgr, void* actor, u8 a, f32 r);
 extern "C" char* ActorPool_GetByHandle(void* mgr, s32 id);
@@ -125,51 +125,56 @@ extern "C" void fn_801CB538(s32 a, void* pos, s32 b, s32 c);
 extern "C" u8 fn_801EAC54(void* p, s32 id);
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 a);
 
-extern "C" s32 fn_801E6FAC(char* p) {
-    s32 id;
-    s32 hit = -1;
-    if (*(s32*)(p + 0x248) == 0 && *(s32*)(p + 0x2ac) == -1) {
-        f32 x0 = *(f32*)(p + 0x60);
-        f32 y0 = *(f32*)(p + 0x64);
-        f32 x1 = *(f32*)(p + 0x68);
-        f32 y1 = *(f32*)(p + 0x6c);
-        f32 cx = fn_80210B34(*(void**)(p + 0x98));
-        f32 cy = fn_80210AF8(*(void**)(p + 0x98));
-        f32 r = 6.0f;
-        *(f32*)(p + 0x60) = cx - r;
-        *(f32*)(p + 0x64) = cy - r;
-        *(f32*)(p + 0x68) = cx + r;
-        *(f32*)(p + 0x6c) = cy + r;
-        f32 off[2];
-        fn_801E9C00(*(s16*)(p + 0x2b0), off);
-        *(f32*)(p + 0x60) += off[0];
-        *(f32*)(p + 0x64) += off[1];
-        *(f32*)(p + 0x68) += off[0];
-        *(f32*)(p + 0x6c) += off[1];
-        hit = fn_801E9B58(p);
-        if (hit >= 0) {
-            Ipot_SetState(p, 1);
+// Reacts to the actors touching the pot. An idle pot whose +0x2ac is -1 breaks when a 'FIRE', 'BLZE' or
+// 'BMTY' actor touches a small box beside it, placed by the index at +0x98 and the angle at +0x2b0. Then
+// the actor overlapping the pot's own box is flagged at +0x164: fire of kind 1 sets an idle pot burning, a
+// 'SWBM' gets hit particles, and any other fire makes a sound, limited by the cooldown table at +0x1dc.
+extern "C" s32 Ipot_CheckCollisions(char* pot) {
+    s32 otherHandle;
+    s32 fireHandle = -1;
+    if (*(s32*)(pot + 0x248) == IPOT_STATE_IDLE && *(s32*)(pot + 0x2ac) == -1) {
+        f32 left = *(f32*)(pot + 0x60);
+        f32 top = *(f32*)(pot + 0x64);
+        f32 right = *(f32*)(pot + 0x68);
+        f32 bottom = *(f32*)(pot + 0x6c);
+        f32 centerX = fn_80210B34(*(void**)(pot + 0x98));
+        f32 centerY = fn_80210AF8(*(void**)(pot + 0x98));
+        f32 radius = 6.0f;
+        *(f32*)(pot + 0x60) = centerX - radius;
+        *(f32*)(pot + 0x64) = centerY - radius;
+        *(f32*)(pot + 0x68) = centerX + radius;
+        *(f32*)(pot + 0x6c) = centerY + radius;
+        f32 offset[2];
+        fn_801E9C00(*(s16*)(pot + 0x2b0), offset);
+        *(f32*)(pot + 0x60) += offset[0];
+        *(f32*)(pot + 0x64) += offset[1];
+        *(f32*)(pot + 0x68) += offset[0];
+        *(f32*)(pot + 0x6c) += offset[1];
+        fireHandle = Actor_FindTouchingFire(pot);
+        if (fireHandle >= 0) {
+            Ipot_SetState(pot, IPOT_STATE_BROKEN);
         }
-        *(f32*)(p + 0x60) = x0;
-        *(f32*)(p + 0x64) = y0;
-        *(f32*)(p + 0x68) = x1;
-        *(f32*)(p + 0x6c) = y1;
+        *(f32*)(pot + 0x60) = left;
+        *(f32*)(pot + 0x64) = top;
+        *(f32*)(pot + 0x68) = right;
+        *(f32*)(pot + 0x6c) = bottom;
     }
-    if (*(f32*)(p + 0x68) - *(f32*)(p + 0x60) > 0.0f && *(f32*)(p + 0x6c) - *(f32*)(p + 0x64) > 0.0f) {
-        id = fn_801F82CC(GetActorPool(), p, *(u8*)(p + 0x195), 32.0f);
-        if (id >= 0 && id != *(s32*)(p + 0x198) && id != hit) {
-            char* other = ActorPool_GetByHandle(GetActorPool(), id);
+    // Skip the test when the pot's box is empty.
+    if (*(f32*)(pot + 0x68) - *(f32*)(pot + 0x60) > 0.0f && *(f32*)(pot + 0x6c) - *(f32*)(pot + 0x64) > 0.0f) {
+        otherHandle = fn_801F82CC(GetActorPool(), pot, *(u8*)(pot + 0x195), 32.0f);
+        if (otherHandle >= 0 && otherHandle != *(s32*)(pot + 0x198) && otherHandle != fireHandle) {
+            char* other = ActorPool_GetByHandle(GetActorPool(), otherHandle);
             if (other != 0) {
                 if (*(u32*)(other + 0x1a0) == 'FIRE' && fn_802BA9F8(other, *(u32*)(other + 0x1a0)) == 1) {
-                    if (*(s32*)(p + 0x248) == 0) {
-                        Ipot_SetState(p, 2);
+                    if (*(s32*)(pot + 0x248) == IPOT_STATE_IDLE) {
+                        Ipot_SetState(pot, IPOT_STATE_BURNING);
                     }
                 } else if (*(u32*)(other + 0x1a0) == 'SWBM') {
-                    fn_801CB538(*(s32*)(p + 0x4), other + 0xc, 0, 0);
-                } else if (fn_801EAC54(p + 0x1dc, *(s32*)(other + 0x198))) {
+                    fn_801CB538(*(s32*)(pot + 0x4), other + 0xc, 0, 0);
+                } else if (fn_801EAC54(pot + 0x1dc, *(s32*)(other + 0x198))) {
                     switch (*(u32*)(other + 0x1a0)) {
                     case 'FIRE':
-                        Actor_PlaySound(p, 0x3002e, 0);
+                        Actor_PlaySound(pot, 0x3002e, 0);
                         break;
                     }
                 }
@@ -182,7 +187,7 @@ extern "C" s32 fn_801E6FAC(char* p) {
 
 #include "JSystem/JMath/JMath.h"
 struct IpotGame { u8 pad[GAME_RNG_SEED]; JMARandFast rnd; };
-extern IpotGame* lbl_8053AAF8;
+extern IpotGame* gGameContext;
 
 
 
@@ -193,8 +198,8 @@ struct RupyDrop {
 extern const RupyDrop lbl_80469C40[4];
 
 extern "C" void fn_80210A30(void* this_, void* box);
-extern "C" void fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
-extern "C" void fn_801F3128(void* this_, JGeometry::TVec2<f32>* out);
+extern "C" void Actor_HitOverlappingPlayers(void* this_, s32 a, s32 b, s32 c);
+extern "C" void Actor_GetHitBoxCenter(void* this_, JGeometry::TVec2<f32>* out);
 extern "C" u16 fn_80226998(JGeometry::TVec2<f32>* pos, s32 room);
 extern "C" u8 fn_801EE3C0(u16 tile);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 owner, void* pos, u32 param, s32 a, s32 b);
@@ -205,7 +210,7 @@ extern "C" u32 SpawnParticleEffect(u32 id, void* pos, s32 type, s32 p4, u32 p5, 
 
 // Next number of the game's generator, as the bits of a float in [1, 2).
 static inline u32 ipotRandomBits() {
-    IpotGame* game = lbl_8053AAF8;
+    IpotGame* game = gGameContext;
     u32 seed = *(u32*)&game->rnd * 0x19660d + 0x3c6ef35f;
     *(u32*)&game->rnd = seed;
     return (*(u32*)&game->rnd >> 9) | 0x3f800000;
@@ -255,7 +260,7 @@ static inline void ipotBurn(char* p) {
     JGeometry::TVec2<f32> pos;
     s32 j;
     s32 i;
-    fn_801F3128(p, &center);
+    Actor_GetHitBoxCenter(p, &center);
     pos.y = center.y - 16.0f;
     for (i = 0; i < 3; i++) {
         pos.x = center.x - 16.0f;
@@ -296,7 +301,7 @@ extern "C" void Ipot_SetState(char* pot, s32 state) {
             *(f32*)(pot + 0x64) *= 1.5f;
             *(f32*)(pot + 0x68) *= 1.5f;
             *(f32*)(pot + 0x6c) *= 1.5f;
-            fn_801F2B7C(pot, 4, -1, 0x16);
+            Actor_HitOverlappingPlayers(pot, 4, -1, 0x16);
             ipotBurn(pot);
             *(f32*)(pot + 0x60) = left;
             *(f32*)(pot + 0x64) = top;
@@ -304,7 +309,7 @@ extern "C" void Ipot_SetState(char* pot, s32 state) {
             *(f32*)(pot + 0x6c) = bottom;
         }
         AreaManager_ShakeRoom(GetAreaManager(), *(s32*)(pot + 0x4), 0, 8.0f, 0.0f);
-        fn_80134DE4(lbl_8053AAF8, 2, 0);
+        fn_80134DE4(gGameContext, 2, 0);
         SpawnParticleEffect(*(s32*)(pot + 0x4), pot + 0xc, 0x59, 0, 0, 0, 0, 1, 2.0f);
         SpawnParticleEffect(*(s32*)(pot + 0x4), pot + 0xc, 0x5a, 0, 0, 0, 0, 1, 2.0f);
         SpawnParticleEffect(*(s32*)(pot + 0x4), pot + 0xc, 0x5b, 0, 0, 0, 0, 1, 2.0f);
@@ -318,7 +323,7 @@ extern "C" void Ipot_SetState(char* pot, s32 state) {
         {
             s32 eventId = *(s32*)(pot + 0x2b4);
             if (eventId != 0) {
-                fn_802D8050(GetAreaManager(), eventId, 1, 0xff);
+                setRoomSwitch(GetAreaManager(), eventId, 1, 0xff);
             }
         }
         Actor_PlaySound(pot, 0x30001, 0);

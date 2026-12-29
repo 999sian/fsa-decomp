@@ -14,8 +14,8 @@ extern "C" s32 fn_80427D60(void*);
 extern "C" void fn_80427D94(void*);
 extern "C" s32 fn_80427DB4(void*,s32);
 extern "C" u32 Pad_IsTriggered(void*,u32,s32);
-extern "C" u32 fn_80309D24(void*,s32,u32);
-extern "C" u32 fn_80309D6C(void*,s32,u32);
+extern "C" u32 Pad_GetHeldButtons(void*,s32,u32);
+extern "C" u32 Pad_GetTriggeredButtons(void*,s32,u32);
 extern "C" u8 fn_80309A00(void*,s32);
 extern "C" u8 fn_802B1DCC(void*);
 extern "C" void* lbl_8053ACA8;
@@ -24,11 +24,11 @@ extern "C" void PlayMenuSound(void*,s32,s32);
 extern "C" void Sound_StopBgm(void*,s32);
 extern "C" void* SpawnParticleEffect(s32,Vec*,s32,s32,s32,s32,s32,s32,f32);
 extern "C" f32 lbl_805432E4,lbl_805432F0,lbl_805432F4,lbl_805432DC,lbl_805432F8;
-extern "C" s32 fn_8030AAF4(s32);
+extern "C" s32 PlayerIndexToPadChannel(s32);
 extern "C" u8 fn_8030A308(void*, s32);
 extern "C" u8 fn_8030A388(void*, s32);
-extern "C" void* lbl_8053AD30;
-extern "C" u8 lbl_8050DB0C[];
+extern "C" void* gPadState;
+extern "C" u8 gMenuSettings[];
 extern "C" void* GetParticleSystem(void);
 extern "C" u32 OSGetProgressiveMode(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*,void*);
@@ -44,8 +44,8 @@ struct TResMgr {
 
 extern "C" u8 lbl_80529DEC[];
 extern "C" char lbl_80475F58[];
-extern "C" u8* lbl_8053AAF8;
-extern "C" u8* lbl_8053AB10;
+extern "C" u8* gGameContext;
+extern "C" u8* gGraphicsMgr;
 extern "C" u8* gSoundMgr;
 extern "C" f32 lbl_805432E0;
 extern "C" void SpriteMgr_Reset(void* mgr);
@@ -92,7 +92,7 @@ if(*(s16*)(p+0x6c)!=0) {
 }
         if(elapsed>=201 && ((u32(*)())*(void**)((u8*)*(void**)(p+0x48)+0x18))()>(u32)elapsed){lbl_80529DEC[0x249]=1;done=1;*(s16*)(p+0x80)=0;}
     }else if(((u32(*)())*(void**)((u8*)*(void**)(p+0x48)+0x10))()==0)done=1;
-    if(Pad_IsTriggered(lbl_8053AD30,0x1100,1)) {if(*(s16*)(p+0x6c)==2){lbl_80529DEC[0x249]=1;if(*(s16*)(p+0x6a)<120)*(s16*)(p+0x6a)=153;}
+    if(Pad_IsTriggered(gPadState,0x1100,1)) {if(*(s16*)(p+0x6c)==2){lbl_80529DEC[0x249]=1;if(*(s16*)(p+0x6a)<120)*(s16*)(p+0x6a)=153;}
 fn_80427D94(*(void**)(p+0x48));
 if(*(s16*)(p+0x6c)==2)*(s32*)(p+0x58)=0;
 else {++*(s32*)(p+0x58);if(*(s32*)(p+0x58)>=TITLE_DEMO_COUNT)*(s32*)(p+0x58)=0;}
@@ -119,17 +119,17 @@ if(*(s16*)(p+0x6e)!=3 && *(u32*)(gSoundMgr+SOUND_CURRENT_BGM)!=0x1000006)Sound_S
     }
     if(lbl_80529DEC[0x238]==1){
         if(SIProbe(0)!=0x40000){++*(s16*)(p+0x78);if(*(s16*)(p+0x78)>=48){lbl_80529DEC[0x238]=255;lbl_80529DEC[0x226]=1;OSSetProgressiveMode(0);}}else *(s16*)(p+0x78)=0;
-        if(fn_80309A00(lbl_8053AD30,fn_8030AAF4(0))==1){
+        if(fn_80309A00(gPadState,PlayerIndexToPadChannel(0))==1){
             ++*(s16*)(p+0x76);
             if(*(s16*)(p+0x76)>=48){
                 if(OSGetProgressiveMode()==1)lbl_80529DEC[0x238]=2;else {lbl_80529DEC[0x238]=255;lbl_80529DEC[0x226]=1;OSSetProgressiveMode(0);}
                 *(s16*)(p+0x74)=0;*(s16*)(p+0x76)=0;
             }
         }else *(s16*)(p+0x76)=0;
-        if(lbl_80529DEC[0x238]==1 && fn_8030A308(lbl_8053AD30,fn_8030AAF4(0))){
+        if(lbl_80529DEC[0x238]==1 && fn_8030A308(gPadState,PlayerIndexToPadChannel(0))){
             if(*(s16*)(p+0x74)<3){
                 ++*(s16*)(p+0x74);
-                if(OSGetProgressiveMode()==1 || fn_80309D24(lbl_8053AD30,fn_8030AAF4(0),0x200)){
+                if(OSGetProgressiveMode()==1 || Pad_GetHeldButtons(gPadState,PlayerIndexToPadChannel(0),0x200)){
                     lbl_80529DEC[0x238]=2;*(s16*)(p+0x74)=0;
                 }
             }else {lbl_80529DEC[0x238]=255;lbl_80529DEC[0x226]=1;OSSetProgressiveMode(0);*(s16*)(p+0x74)=0;}
@@ -137,12 +137,12 @@ if(*(s16*)(p+0x6e)!=3 && *(u32*)(gSoundMgr+SOUND_CURRENT_BGM)!=0x1000006)Sound_S
     }
     if(lbl_80529DEC[0x238]==255){
         if(lbl_80529DEC[0x249]!=0) {
-            if((fn_8030A308(lbl_8053AD30,fn_8030AAF4(0))||fn_8030A388(lbl_8053AD30,fn_8030AAF4(0))) && *(s16*)(p+0x82)<=0 && Pad_IsTriggered(lbl_8053AD30,0x1100,1)){
+            if((fn_8030A308(gPadState,PlayerIndexToPadChannel(0))||fn_8030A388(gPadState,PlayerIndexToPadChannel(0))) && *(s16*)(p+0x82)<=0 && Pad_IsTriggered(gPadState,0x1100,1)){
                 PlayMenuSound(gSoundMgr,11,-1);*(s32*)(p+0x154)=2;Sound_StopBgm(gSoundMgr,60);*(s32*)(lbl_80529DEC+0x1a0)=60;*(s16*)(p+0x6e)=3;
             }else{
                 ++*(s32*)(p+0x60);
-                if(*(s32*)(p+0x60)==*(s16*)(lbl_8050DB0C+0x236)+7440)Sound_StopBgm(gSoundMgr,60);
-                else if(*(s32*)(p+0x60)>=*(s16*)(lbl_8050DB0C+0x236)+7500){
+                if(*(s32*)(p+0x60)==*(s16*)(gMenuSettings+0x236)+7440)Sound_StopBgm(gSoundMgr,60);
+                else if(*(s32*)(p+0x60)>=*(s16*)(gMenuSettings+0x236)+7500){
                     if(fn_80427DB4(*(void**)(p+0x48),*(s32*)(p+0x58)))*(s16*)(p+0x6c)=1;
                     else {fn_80427D94(*(void**)(p+0x48));
 if(*(s16*)(p+0x6c)==2)*(s32*)(p+0x58)=0;
@@ -159,9 +159,9 @@ if(*(s16*)(p+0x6e)!=3 && *(u32*)(gSoundMgr+SOUND_CURRENT_BGM)!=0x1000006)Sound_S
 *(f32*)(p+0x50)=cur+step;if(*(f32*)(p+0x50)>=limit){*(f32*)(p+0x50)=limit;lbl_80529DEC[0x238]=3;}break;
         }case 3:
             ++*(s16*)(p+0x74);
-            if(fn_80309D6C(lbl_8053AD30,fn_8030AAF4(0),0x100) || *(s16*)(p+0x74)>=600)lbl_80529DEC[0x238]=4;
-            else if(fn_80309D6C(lbl_8053AD30,fn_8030AAF4(0),2)){p[0x14c]=1;*(s16*)(p+0x72)=30;}
-            else if(fn_80309D6C(lbl_8053AD30,fn_8030AAF4(0),1)){p[0x14c]=0;*(s16*)(p+0x72)=30;}
+            if(Pad_GetTriggeredButtons(gPadState,PlayerIndexToPadChannel(0),0x100) || *(s16*)(p+0x74)>=600)lbl_80529DEC[0x238]=4;
+            else if(Pad_GetTriggeredButtons(gPadState,PlayerIndexToPadChannel(0),2)){p[0x14c]=1;*(s16*)(p+0x72)=30;}
+            else if(Pad_GetTriggeredButtons(gPadState,PlayerIndexToPadChannel(0),1)){p[0x14c]=0;*(s16*)(p+0x72)=30;}
             ++*(s16*)(p+0x72);if(*(s16*)(p+0x72)>60)*(s16*)(p+0x72)=0;break;
         case 4:{
             if(*(s16*)(p+0x6e)!=2)break;
@@ -203,7 +203,7 @@ if(!*(void**)(p+0x40)){Vec v;v.x=lbl_805432E0;v.y=lbl_805432E0;v.z=lbl_805432E0;
 }
             if(t<*(s16*)((u8*)*(void**)(p+0x24)+6))*(f32*)((u8*)*(void**)(p+0x24)+8)=(f32)t;
             else {
-                u32* seed=(u32*)(lbl_8053AAF8+0xb4);
+                u32* seed=(u32*)(gGameContext+0xb4);
                 f32 one=1.0f;
                 f32 scale=200.0f;
                 *seed=*seed*0x19660d+0x3c6ef35f;
@@ -244,13 +244,13 @@ lbl_80529DEC[0x250]=0;
 
 extern "C" u8* sManager__10JFWDisplay;
 extern "C" void fn_8013B438(void* p);
-extern "C" void fn_8013B490(void* p);
+extern "C" void Graphics_SetOrthoPort(void* p);
 extern "C" void fn_80427D2C(void* p, s32 a, s32 b, s32 c, s32 d);
-extern "C" s32 fn_8030AAF4(s32);
+extern "C" s32 PlayerIndexToPadChannel(s32);
 extern "C" u8 fn_8030A308(void*, s32);
 extern "C" u8 fn_8030A388(void*, s32);
-extern "C" void* lbl_8053AD30;
-extern "C" u8 lbl_8050DB0C[];
+extern "C" void* gPadState;
+extern "C" u8 gMenuSettings[];
 extern "C" void* GetParticleSystem(void);
 extern "C" void fn_8013AC54(Mtx);
 extern "C" void fn_8013ABCC(void*, Vec*, Mtx);
@@ -262,15 +262,15 @@ extern "C" void calc__17JPAEmitterManagerFUc(void*, u8);
 extern "C" void draw__17JPAEmitterManagerFPC11JPADrawInfoUc(void*, void*, u8);
 extern "C" u32 OSGetProgressiveMode(void);
 static inline void titleFadePulse(u8* self,f32& value) {
-    s32 hold=*(s16*)(lbl_8050DB0C+0x29e);
-    s32 period=*(s16*)(lbl_8050DB0C+0x29c);
+    s32 hold=*(s16*)(gMenuSettings+0x29e);
+    s32 period=*(s16*)(gMenuSettings+0x29c);
     s32 twice=2*period;
     ++*(s16*)(self+0x7c);
     s32 t=*(s16*)(self+0x7c);
     if(t<=twice) {
         s32 d;
         if(t<period) d=period-t; else d=t-period;
-        f32 base=(f32)*(s16*)(lbl_8050DB0C+0x2a0)/255.0f;
+        f32 base=(f32)*(s16*)(gMenuSettings+0x2a0)/255.0f;
         value=base+((1.0f-base)*(f32)(d*d))/(f32)(period*period);
     } else {
         value=1.0f;
@@ -291,7 +291,7 @@ static inline void drawTitleScreen(u8* self, f32 scale, BOOL showLogo) {
     }
     (*(J2DScreen**)(self + 0x4))->search(0x7072737374727431ULL)->setAlpha((u8)(self[0x14e] * scale));
     (*(J2DScreen**)(self + 0x4))->search(0x7072737374727432ULL)->setAlpha((u8)(self[0x14f] * scale));
-    (*(J2DScreen**)(self + 0x4))->draw(0.0f, 0.0f, *(const J2DGrafContext**)(lbl_8053AB10 + 0x10));
+    (*(J2DScreen**)(self + 0x4))->draw(0.0f, 0.0f, *(const J2DGrafContext**)(gGraphicsMgr + 0x10));
 }
 struct TitleEmitters { u8 pad_0x0[0x104]; void* emitters[6]; };
 static inline void* titleEmitterManager() {
@@ -308,17 +308,17 @@ extern "C" void fn_803A44D8(u8* this_) {
         *(s32*)(lbl_80529DEC + 0x1a0) = 0;
     }
     if (*(s16*)(this_ + 0x6c) != 0) {
-        fn_8013B438(lbl_8053AB10);
+        fn_8013B438(gGraphicsMgr);
         fn_80427D2C(*(void**)(this_ + 0x48), 0, 0, 0, 0);
         if (lbl_80529DEC[0x249] != 0 && *(s16*)(this_ + 0x80) != 0) {
-            if ((fn_8030A308(lbl_8053AD30, fn_8030AAF4(0)) || fn_8030A388(lbl_8053AD30, fn_8030AAF4(0))) && *(s16*)(this_ + 0x82) == 0) {
+            if ((fn_8030A308(gPadState, PlayerIndexToPadChannel(0)) || fn_8030A388(gPadState, PlayerIndexToPadChannel(0))) && *(s16*)(this_ + 0x82) == 0) {
                 titleFadePulse(this_, scale);
             }
-            fn_8013B490(lbl_8053AB10);
+            Graphics_SetOrthoPort(gGraphicsMgr);
             drawTitleScreen(this_, scale, FALSE);
         }
     } else {
-        fn_8013B490(lbl_8053AB10);
+        Graphics_SetOrthoPort(gGraphicsMgr);
         u8 mode = lbl_80529DEC[0x238];
         if (mode == 0xff && lbl_80529DEC[0x249] != 0) {
             if (*(s32*)(this_ + 0x154) == 1) {
@@ -333,7 +333,7 @@ extern "C" void fn_803A44D8(u8* this_) {
                 fn_8013AC54(m);
                 PSMTXCopy(m, info[0]);
                 C_MTXLightOrtho(info[1], 448.0f, 0.0f, 0.0f, 608.0f, 0.5f, 0.5f, 0.5f, 0.5f);
-                fn_8016D398(m, *(void**)(lbl_8053AAF8 + 0x5c), 1, 1, this_ + 0x90, this_ + 0x84, this_ + 0x88, this_ + 0x8c, this_ + 0x11c, this_ + 0x134, 7.0f);
+                fn_8016D398(m, *(void**)(gGameContext + 0x5c), 1, 1, this_ + 0x90, this_ + 0x84, this_ + 0x88, this_ + 0x8c, this_ + 0x11c, this_ + 0x134, 7.0f);
                 for (s32 i = 0; i < 6; i++) {
                     void* emitter = ((TitleEmitters*)this_)->emitters[i];
                     m[0][0] = 1.0f;
@@ -355,12 +355,12 @@ extern "C" void fn_803A44D8(u8* this_) {
                 draw__17JPAEmitterManagerFPC11JPADrawInfoUc(mgr, info, 0);
             }
             if (this_[0x150] == 1) {
-                fn_8013B490(lbl_8053AB10);
+                Graphics_SetOrthoPort(gGraphicsMgr);
                 (*(J2DPicture**)(this_ + 0x20))->setAlpha((u8)*(s16*)(this_ + 0x68));
                 (*(J2DPicture**)(this_ + 0x20))->draw(-1.0f, -1.0f, 611.0f, 451.0f, false, false, false);
             }
             if (*(s16*)(this_ + 0x6e) == 1) {
-                if ((fn_8030A308(lbl_8053AD30, fn_8030AAF4(0)) || fn_8030A388(lbl_8053AD30, fn_8030AAF4(0))) && *(s16*)(this_ + 0x82) == 0) {
+                if ((fn_8030A308(gPadState, PlayerIndexToPadChannel(0)) || fn_8030A388(gPadState, PlayerIndexToPadChannel(0))) && *(s16*)(this_ + 0x82) == 0) {
                     titleFadePulse(this_, scale);
                 }
             }
@@ -399,12 +399,12 @@ extern "C" void fn_803A44D8(u8* this_) {
             }
             case 5:
             case 6:
-                fn_8013AB00(lbl_8053AB10);
+                fn_8013AB00(gGraphicsMgr);
                 lbl_80529DEC[0x251] = 1;
                 break;
             case 9:
                 if (!OSGetProgressiveMode()) {
-                    fn_8013AAD4(lbl_8053AB10);
+                    fn_8013AAD4(gGraphicsMgr);
                 }
             case 10:
             case 11:
@@ -435,22 +435,22 @@ extern "C" void TitleScreen_Start(u8* title) {
     char* names = lbl_80475F58;
     if (lbl_80529DEC[0x242] == 0) {
         lbl_80529DEC[0x242] = 1;
-        SpriteMgr_Reset(*(void**)(lbl_8053AB10 + 0x20));
-        void* res = ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get('SCH ', names + 0xfc);
-        SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), res, 0, 0, 0, 0);
-        res = ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get('SCH ', names + 0x114);
-        SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), res, 0, 0, 0x7000, 0);
-        res = ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get('SCL ', names + 0x12c);
-        SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), res, 0, 0, 0, 0, 0);
-        res = ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get('SCH ', names + 0x144);
-        SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), res, 0, 2, 0x4000, 0);
-        res = ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get('SCL ', names + 0x12c);
-        SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), res, 0, 2, 0, 0, 0);
-        res = ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get('SCH ', names + 0x154);
-        SpriteMgr_LoadSch(*(void**)(lbl_8053AB10 + 0x20), res, 0, 3, 0, 0);
-        res = ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get('SCL ', names + 0x12c);
-        SpriteMgr_LoadScl(*(void**)(lbl_8053AB10 + 0x20), res, 0, 3, 0, 0, 0);
-        *(u8*)(*(u8**)(lbl_8053AB10 + 0x20) + 0x2364) = 1;
+        SpriteMgr_Reset(*(void**)(gGraphicsMgr + 0x20));
+        void* res = ((TResMgr*)*(void**)(gGameContext + 0xa4))->get('SCH ', names + 0xfc);
+        SpriteMgr_LoadSch(*(void**)(gGraphicsMgr + 0x20), res, 0, 0, 0, 0);
+        res = ((TResMgr*)*(void**)(gGameContext + 0xa4))->get('SCH ', names + 0x114);
+        SpriteMgr_LoadSch(*(void**)(gGraphicsMgr + 0x20), res, 0, 0, 0x7000, 0);
+        res = ((TResMgr*)*(void**)(gGameContext + 0xa4))->get('SCL ', names + 0x12c);
+        SpriteMgr_LoadScl(*(void**)(gGraphicsMgr + 0x20), res, 0, 0, 0, 0, 0);
+        res = ((TResMgr*)*(void**)(gGameContext + 0xa4))->get('SCH ', names + 0x144);
+        SpriteMgr_LoadSch(*(void**)(gGraphicsMgr + 0x20), res, 0, 2, 0x4000, 0);
+        res = ((TResMgr*)*(void**)(gGameContext + 0xa4))->get('SCL ', names + 0x12c);
+        SpriteMgr_LoadScl(*(void**)(gGraphicsMgr + 0x20), res, 0, 2, 0, 0, 0);
+        res = ((TResMgr*)*(void**)(gGameContext + 0xa4))->get('SCH ', names + 0x154);
+        SpriteMgr_LoadSch(*(void**)(gGraphicsMgr + 0x20), res, 0, 3, 0, 0);
+        res = ((TResMgr*)*(void**)(gGameContext + 0xa4))->get('SCL ', names + 0x12c);
+        SpriteMgr_LoadScl(*(void**)(gGraphicsMgr + 0x20), res, 0, 3, 0, 0, 0);
+        *(u8*)(*(u8**)(gGraphicsMgr + 0x20) + 0x2364) = 1;
     }
     *(s32*)(title + 0x154) = 1; // result: still on the title screen
     title[0x14c] = 0;
@@ -711,7 +711,7 @@ extern "C" u8* fn_803A59E0(u8* titleScreen) {
     *(u32*)(titleScreen + 0x3c) = 0;
     *(u32*)(titleScreen + 0x40) = 0;
     *(u32*)(titleScreen + 0x44) = 0;
-    *(u8*)(*(u8**)(lbl_8053AB10 + 0x20) + 0x2364) = 1;
+    *(u8*)(*(u8**)(gGraphicsMgr + 0x20) + 0x2364) = 1;
     lbl_80529DEC[0x250] = 0;
     return titleScreen;
 }

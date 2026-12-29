@@ -6,7 +6,7 @@
 
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
-extern "C" u8 fn_8022DD74(s32 id);
+extern "C" u8 Player_ReleaseGrab(s32 id);
 extern void* lbl_804A3E44[];
 extern void* lbl_804A4808[];
 extern void* lbl_8049CC34[];
@@ -18,7 +18,7 @@ extern "C" void* fn_801BCC40(void* this_, s16 freeFlag) {
         if (*(u32*)(p + 0x230) & 0x8000) {
             s32 id = *(s32*)(p + 0x2c4);
             if (id >= 0) {
-                fn_8022DD74(id);
+                Player_ReleaseGrab(id);
             }
         }
         if (this_ != 0) {
@@ -37,16 +37,16 @@ extern "C" void* fn_801BCC40(void* this_, s16 freeFlag) {
     return this_;
 }
 
-extern "C" void fn_8030C210(void* obj, void* pos);
+extern "C" void Camera_AddFocusPoint(void* obj, void* pos);
 extern "C" char* GetAreaManager(void);
 extern "C" void fn_801CEA60(void* this_);
 extern "C" void fn_801CE9F8(void* this_);
-extern "C" u8 fn_8022DCD8(s32 id);
-extern "C" void fn_801D00B4(void* this_, s32 id, f32* out, f32 speed);
-extern "C" void fn_801D01A0(void* this_, f32* target, f32* out, f32 speed);
+extern "C" u8 Player_IsGrabbed(s32 id);
+extern "C" void Actor_CalcStepToTarget(void* this_, s32 id, f32* out, f32 speed);
+extern "C" void Actor_CalcStepToPos(void* this_, f32* target, f32* out, f32 speed);
 extern "C" void fn_801CE4E8(void* this_);
 extern "C" void* fn_801D0F40(void* this_);
-extern void* lbl_8053AB10;
+extern void* gGraphicsMgr;
 extern const f32 lbl_8053EC08;
 extern const f32 lbl_8053EC0C;
 extern const f32 lbl_8053EC14;
@@ -63,7 +63,7 @@ extern "C" void fn_801BB7F4(char* this_) {
     case 6:
     case 7:
     case 8:
-        fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), this_ + 0xc);
+        Camera_AddFocusPoint(*(void**)((char*)gGraphicsMgr + 0x24), this_ + 0xc);
         break;
     }
 }
@@ -80,8 +80,8 @@ extern "C" void fn_801BB844(char* this_) {
 }
 
 extern "C" void fn_801BB8B4(char* this_) {
-    if (*(s32*)(this_ + 0x2b8) >= 0 && fn_8022DCD8(*(s32*)(this_ + 0x2b8))) {
-        if (!fn_8022DD74(*(s32*)(this_ + 0x2b8))) {
+    if (*(s32*)(this_ + 0x2b8) >= 0 && Player_IsGrabbed(*(s32*)(this_ + 0x2b8))) {
+        if (!Player_ReleaseGrab(*(s32*)(this_ + 0x2b8))) {
             *(u32*)(this_ + 0x230) |= 0x8000;
             *(s32*)(this_ + 0x2c4) = *(s32*)(this_ + 0x2b8);
         }
@@ -101,7 +101,7 @@ extern "C" void fn_801BB920(char* this_) {
         s32 id = *(s32*)(this_ + 0x2b8);
         if (id >= 0) {
             f32 v[2];
-            fn_801D00B4(this_, id, v, lbl_8053EC08);
+            Actor_CalcStepToTarget(this_, id, v, lbl_8053EC08);
             *(f32*)(this_ + 0x3c) = v[0];
             *(f32*)(this_ + 0x40) = v[1];
         }
@@ -115,7 +115,7 @@ extern "C" void fn_801BB920(char* this_) {
         break;
     case 6: {
         f32 v[2];
-        fn_801D01A0(this_, (f32*)(this_ + 0x2b0), v, lbl_8053EC20);
+        Actor_CalcStepToPos(this_, (f32*)(this_ + 0x2b0), v, lbl_8053EC20);
         *(f32*)(this_ + 0x3c) = v[0];
         *(f32*)(this_ + 0x40) = v[1];
         break;
@@ -280,7 +280,7 @@ extern "C" void fn_801BB618(char* this_) {
 }
 
 // Picks the route from the spawn parameter: a short leg, a long one, and a short one back.
-extern "C" void fn_801BCD70(FallRoute* route, u32 spawnParam) {
+extern "C" void FallRoute_Init(FallRoute* route, u32 spawnParam) {
     route->mKind = (spawnParam >> 5) & 7;
     switch (route->mKind) {
     case 0:
@@ -344,9 +344,9 @@ extern "C" void fn_801BCD70(FallRoute* route, u32 spawnParam) {
 
 extern "C" void ItemBase_Init(void* this_);
 extern "C" s32 RandomInt(s32 range);
-extern "C" void fn_801D2608(void* p, void* tbl, s32 n);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void* p, void* tbl, s32 n);
 extern "C" void AnmSeqCtrl_SetSeq(void* p, s32 a, s32 b, s32 c);
-extern u8 lbl_804A3E30[];
+extern u8 sFallSequences[];
 extern const f32 lbl_8053EC3C;
 extern const f32 lbl_8053EC68;
 
@@ -363,79 +363,83 @@ static inline u8 fallIsMoving(char* this_) {
     return r;
 }
 
-extern "C" void fn_801BC9DC(char* this_) {
-    ItemBase_Init(this_);
-    u32 kind = *(u32*)(this_ + 0x90) & 0x1f;
+// Sets up the hand from its spawn parameter: whether it waits above or walks a route, and the room and spot
+// where it puts players down. It starts hidden, for a random time, with hit boxes that touch nothing.
+extern "C" void Fall_Init(Fall* fall) {
+    ItemBase_Init(fall);
+    u32 kind = fall->mSpawnParam & 0x1f;
     if (kind >= 2) {
-        *(u32*)(this_ + 0x230) |= 0x4000;
+        fall->mBehaviorFlags |= FALL_FLAG_RELEASE_AT_ENTRY;
     }
-    *(s32*)(this_ + 0x2a8) = kind & 1;
-    fn_801BCD70((FallRoute*)(this_ + 0x2c8), *(u32*)(this_ + 0x90));
-    if (*(u32*)(this_ + 0x230) & 0x4000) {
-        *(s32*)(this_ + 0x2ac) = *(s32*)(this_ + 0x4);
+    fall->mWalksRoute = kind & 1;
+    FallRoute_Init(&fall->mRoute, fall->mSpawnParam);
+    if (fall->mBehaviorFlags & FALL_FLAG_RELEASE_AT_ENTRY) {
+        fall->mReleaseRoom = fall->mRoom;
     } else {
-        *(s32*)(this_ + 0x2ac) = (*(u32*)(this_ + 0x90) >> 24) & 7;
-        if (*(s32*)(this_ + 0x2ac) != 0) {
-            *(s32*)(this_ + 0x2ac) += 7;
+        // 0: the main room; 1 to 7: rooms 8 to 14
+        fall->mReleaseRoom = (fall->mSpawnParam >> 24) & 7;
+        if (fall->mReleaseRoom != 0) {
+            fall->mReleaseRoom += 7;
         }
     }
-    if (!(*(u32*)(this_ + 0x230) & 0x4000)) {
-        f32 k, ox, oy;
-        oy = ox = lbl_8053EC0C;
-        s32 room = *(s32*)(this_ + 0x2ac);
+    if (!(fall->mBehaviorFlags & FALL_FLAG_RELEASE_AT_ENTRY)) {
+        f32 halfTile, originX, originY;
+        originY = originX = lbl_8053EC0C;
+        s32 room = fall->mReleaseRoom;
         if (room == 0) {
-            char* base = GetAreaManager();
-            f32* r;
+            char* areaManager = GetAreaManager();
+            f32* bounds;
             if (room < 8) {
-                r = (f32*)(base + 0xcc);
+                bounds = (f32*)(areaManager + 0xcc);
             } else {
-                r = (f32*)(base + 0xdc);
+                bounds = (f32*)(areaManager + 0xdc);
             }
-            ox = r[0];
-            oy = r[1];
+            originX = bounds[0];
+            originY = bounds[1];
         }
-        k = lbl_8053EC3C;
-        u32 px = (*(u32*)(this_ + 0x90) >> 13) & 0x1f8;
-        u32 py = (*(u32*)(this_ + 0x90) >> 5) & 0x1f8;
-        f32 fx = (f32)px + ox;
-        f32 fy = (f32)py + oy;
-        *(f32*)(this_ + 0x2b0) = k + fx;
-        *(f32*)(this_ + 0x2b4) = k + fy;
+        halfTile = lbl_8053EC3C;
+        // Tiles are 16 units wide, but the parameter counts in steps of 8.
+        u32 offsetX = (fall->mSpawnParam >> 13) & 0x1f8;
+        u32 offsetY = (fall->mSpawnParam >> 5) & 0x1f8;
+        f32 x = (f32)offsetX + originX;
+        f32 y = (f32)offsetY + originY;
+        fall->mReleaseX = halfTile + x;
+        fall->mReleaseY = halfTile + y;
     }
-    f32 hi = lbl_8053EC68;
-    f32 lo = lbl_8053EC08;
-    *(f32*)(this_ + 0x60) = lo;
-    *(f32*)(this_ + 0x64) = lo;
-    *(f32*)(this_ + 0x68) = hi;
-    *(f32*)(this_ + 0x6c) = hi;
-    *(f32*)(this_ + 0x70) = *(f32*)(this_ + 0x60);
-    *(f32*)(this_ + 0x74) = *(f32*)(this_ + 0x64);
-    *(f32*)(this_ + 0x78) = *(f32*)(this_ + 0x68);
-    *(f32*)(this_ + 0x7c) = *(f32*)(this_ + 0x6c);
-    *(f32*)(this_ + 0x80) = lo;
-    *(f32*)(this_ + 0x84) = lo;
-    *(f32*)(this_ + 0x88) = hi;
-    *(f32*)(this_ + 0x8c) = hi;
-    *(s32*)(this_ + 0x98) = 2;
-    *(u32*)(this_ + 0x230) |= 0x100;
-    *(u8*)(this_ + 0x194) = 1;
-    if (*(s32*)(this_ + 0x2a8) == 0) {
-        *(s32*)(this_ + 0x248) = 0;
-        *(s32*)(this_ + 0x250) = RandomInt(0x79) + 0x3c;
-        *(f32*)(this_ + 0x14) = lbl_8053EC00;
+    f32 farEdge = lbl_8053EC68;
+    f32 nearEdge = lbl_8053EC08;
+    fall->mBox0[0] = nearEdge;
+    fall->mBox0[1] = nearEdge;
+    fall->mBox0[2] = farEdge;
+    fall->mBox0[3] = farEdge;
+    fall->mBox1[0] = fall->mBox0[0];
+    fall->mBox1[1] = fall->mBox0[1];
+    fall->mBox1[2] = fall->mBox0[2];
+    fall->mBox1[3] = fall->mBox0[3];
+    fall->mBox2[0] = nearEdge;
+    fall->mBox2[1] = nearEdge;
+    fall->mBox2[2] = farEdge;
+    fall->mBox2[3] = farEdge;
+    fall->mFacing = 2;
+    fall->mBehaviorFlags |= 0x100;
+    *((u8*)fall + 0x194) = 1;
+    if (fall->mWalksRoute == 0) {
+        fall->mState = FALL_WAIT_ABOVE;
+        fall->mStateDuration = RandomInt(121) + 60;
+        fall->mPosZ = lbl_8053EC00;
     } else {
-        *(s32*)(this_ + 0x248) = 9;
-        *(s32*)(this_ + 0x250) = RandomInt(0xb5) + 0xb4;
+        fall->mState = FALL_WAIT_ROUTE;
+        fall->mStateDuration = RandomInt(181) + 180;
     }
-    *(s32*)(this_ + 0x24c) = 0;
-    *(f32*)(this_ + 0x254) = lbl_8053EC0C;
-    *(f32*)(this_ + 0x258) = lbl_8053EC0C;
-    fn_801D2608(this_ + 0x270, lbl_804A3E30, 5);
-    AnmSeqCtrl_SetSeq(this_ + 0x270, 0, 0, 0);
-    if (fallIsMoving(this_)) {
-        *(u32*)(this_ + 0xb0) = 0x40004;
+    fall->mStateTimer = 0;
+    fall->mSpeed = lbl_8053EC0C;
+    fall->mTargetSpeed = lbl_8053EC0C;
+    AnmSeqCtrl_SetSequenceTable(fall->mAnimation, sFallSequences, 5);
+    AnmSeqCtrl_SetSeq(fall->mAnimation, FALL_SEQ_OPEN, 0, 0);
+    if (fallIsMoving((char*)fall)) {
+        fall->mCollisionFlags = FALL_COLLISION_HOLDING;
     } else {
-        *(u32*)(this_ + 0xb0) = 0x41101;
+        fall->mCollisionFlags = FALL_COLLISION_NORMAL;
     }
 }
 
@@ -448,7 +452,7 @@ extern "C" void Actor_PlaySound(void* this_, s32 p1, s32 p2);
 extern "C" s32 Actor_FindPlayerInRange(void* this_, void* pos, f32 r);
 
 extern "C" f32* GetPlayerPosition(s32 id);
-extern "C" void fn_8023DFF4(s32 id, void* v);
+extern "C" void Player_AddDisplacement(s32 id, void* v);
 extern "C" s32 fn_80236228(s32 id);
 extern "C" void fn_80236074(s32 id, s32 n, s32 f);
 extern const f32 lbl_8053EC30;
@@ -507,7 +511,7 @@ extern "C" void Fall_UpdateTarget(char* this_) {
     }
     }
     if (fallIsMoving(this_)) {
-        if (!fn_8022DCD8(fall->mTargetPlayer)) {
+        if (!Player_IsGrabbed(fall->mTargetPlayer)) {
             Fall_SetState(this_, FALL_RETREAT);
         } else {
             f32 y;
@@ -521,7 +525,7 @@ extern "C" void Fall_UpdateTarget(char* this_) {
             FallVec offset(fall->mPosX - playerX, y, z);
             offset.x *= scale;
             offset.y *= scale;
-            fn_8023DFF4(fall->mTargetPlayer, &offset);
+            Player_AddDisplacement(fall->mTargetPlayer, &offset);
         }
     }
     if (fallIsFalling(this_)) {
@@ -533,7 +537,7 @@ extern "C" void Fall_UpdateTarget(char* this_) {
             fall->mHoldFrames = 0;
         }
     }
-    if ((fall->mBehaviorFlags & FALL_FLAG_RELEASE_PENDING) && fn_8022DD74(fall->mReleasedPlayer)) {
+    if ((fall->mBehaviorFlags & FALL_FLAG_RELEASE_PENDING) && Player_ReleaseGrab(fall->mReleasedPlayer)) {
         fall->mBehaviorFlags &= ~FALL_FLAG_RELEASE_PENDING;
         fall->mReleasedPlayer = -1;
     }
@@ -663,13 +667,13 @@ extern "C" void Fall_SetState(char* this_, s32 state) {
     }
 }
 
-extern "C" u8 fn_801D08B4(void* this_, s32 player, void* pos, f32 r);
+extern "C" u8 Actor_IsPlayerInRange(void* this_, s32 player, void* pos, f32 r);
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 owner, void* pos, u32 param, s32 a, s32 b);
 extern "C" u8 AnmSeqCtrl_IsEndStop(void* p);
 extern "C" u8 IsGbaRoom(s32 room);
 extern "C" u8 fn_801CD1D0(s32 id);
-extern "C" u8 fn_801F2740(void* this_, s32 a);
+extern "C" u8 Actor_GetOverlappingPlayerMask(void* this_, s32 a);
 extern "C" u8 fn_8022DE10(s32 id, s32 a);
 extern "C" void fn_802316C8(s32 id, s32 room, JGeometry::TVec3<f32> pos);
 extern const f32 lbl_8053EC28;
@@ -681,7 +685,7 @@ extern const f32 lbl_8053EC50;
 extern const f32 lbl_8053EC54;
 
 static inline u8 fallLost(char* this_) {
-    u8 r = !fn_801D08B4(this_, *(s32*)(this_ + 0x2b8), this_ + 0x24, lbl_8053EC2C);
+    u8 r = !Actor_IsPlayerInRange(this_, *(s32*)(this_ + 0x2b8), this_ + 0x24, lbl_8053EC2C);
     return r;
 }
 
@@ -690,13 +694,13 @@ static inline u8 fallTryGrab(char* this_, const s32* player = 0) {
     s32 st = *(s32*)(this_ + 0x248);
     if (st == 10 || (st == 3 && *(s32*)(this_ + 0x280) == 1)) {
     s32 id = player ? *player : *(s32*)(this_ + 0x2b8);
-    if (id >= 0 && !fn_8022DCD8(id) &&
+    if (id >= 0 && !Player_IsGrabbed(id) &&
         (IsGbaRoom(*(s32*)(this_ + 0x4)) || !IsGbaRoom(*(s32*)(this_ + 0x2ac)) || !fn_801CD1D0(*(s32*)(this_ + 0x2b8)))) {
         *(f32*)(this_ + 0x60) = lbl_8053EC34;
         *(f32*)(this_ + 0x64) = lbl_8053EC38;
         *(f32*)(this_ + 0x68) = lbl_8053EC3C;
         *(f32*)(this_ + 0x6c) = lbl_8053EC40;
-        if (fn_801F2740(this_, -1) & (1 << *(s32*)(this_ + 0x2b8))) {
+        if (Actor_GetOverlappingPlayerMask(this_, -1) & (1 << *(s32*)(this_ + 0x2b8))) {
             grabbed = TRUE;
         }
         fallSetBoxHold(this_);
@@ -706,7 +710,7 @@ static inline u8 fallTryGrab(char* this_, const s32* player = 0) {
 }
 
 static inline void fallRelease(char* this_) {
-    if (!fn_8022DD74(*(s32*)(this_ + 0x2b8))) {
+    if (!Player_ReleaseGrab(*(s32*)(this_ + 0x2b8))) {
         *(u32*)(this_ + 0x230) |= 0x8000;
         *(s32*)(this_ + 0x2c4) = *(s32*)(this_ + 0x2b8);
     }

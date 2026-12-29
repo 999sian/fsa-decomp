@@ -13,14 +13,14 @@ extern "C" void Sound_StopBgm(void*,int);
 extern void* gSoundMgr;
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern "C" s16 fn_8023CBC0(s32);
-extern "C" void fn_80230498(s32,void*,u16,s32,s32,s32,s32);
-extern "C" void fn_801CD950(f32*,f32,f32);
+extern "C" void SetPlayerPoseAtPosition(s32,void*,u16,s32,s32,s32,s32);
+extern "C" void ApproachByStep(f32*,f32,f32);
 extern "C" void fn_8022FE80(s32,s32,s32,s32,s32);
 extern u32 lbl_80474C68[];
 extern "C" u8 fn_8038BD08(s32,u32,s32,void*,s32);
 extern "C" void DemoState_PauseClock(void*);
 extern "C" u8 fn_803865B8(s32);
-extern "C" void fn_80388EEC(s32);
+extern "C" void Talk_TryFinish(s32);
 
 
 union EffWord {
@@ -101,7 +101,7 @@ extern "C" void fn_80368660(void* this_);
 extern void* lbl_80474C48[];
 extern u8 lbl_80474E48[];
 extern "C" void Actor_DrawShadow(s32 idx, void* pos, u8* p3, u32 mask, u8* p5, u32 p6, u8* p7);
-extern "C" void fn_802F86CC(void*, void*, void*, s32, f32, f32, void*);
+extern "C" void Map_DrawSpriteFrame(void*, void*, void*, s32, f32, f32, void*);
 extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 class SobResMgr {
 public:
@@ -111,7 +111,7 @@ public:
     virtual void vf14();
     virtual void* vf18(u32 type, const char* name);
 };
-extern void* lbl_8053AB10;
+extern void* gGraphicsMgr;
 extern const f32 lbl_80542C58;
 extern const f32 lbl_80542C6C;
 extern f32 lbl_80542CC0;
@@ -193,10 +193,10 @@ struct Obj8036C750 {
 };
 extern "C" void* __nw__FUl(u32 size);
 extern "C" void __ct__10J2DPictureFPC7ResTIMG(void* this_, void* res);
-extern "C" void fn_8013B490(void* p);
+extern "C" void Graphics_SetOrthoPort(void* p);
 extern "C" void* GetDemoState(void);
 extern "C" void fn_801183BC(void);
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern char* lbl_8053A1C8;
 extern void* sManager__8JUTVideo;
 extern f32 lbl_80542C64;
@@ -223,9 +223,9 @@ extern "C" void fn_80368198(Sub8036C0EC* this_) {
             *(f32*)(self + 0x290) = 0.0f;
         }
         if (*(J2DPicture**)(self + 0x314) == NULL) {
-            *(J2DPicture**)(self + 0x314) = cutsceneNewPicture((const ResTIMG*)(*(JKRFileLoader**)((char*)lbl_8053AAF8 + 0xa4))->getResource(0x3f3f3f3f, lbl_8053A1C8));
+            *(J2DPicture**)(self + 0x314) = cutsceneNewPicture((const ResTIMG*)(*(JKRFileLoader**)((char*)gGameContext + 0xa4))->getResource(0x3f3f3f3f, lbl_8053A1C8));
         }
-        fn_8013B490(lbl_8053AB10);
+        Graphics_SetOrthoPort(gGraphicsMgr);
         (*(J2DPicture**)(self + 0x314))->setBlackWhite(JUtility::TColor(0xffffffff), JUtility::TColor(0));
         (*(J2DPicture**)(self + 0x314))->setAlpha(*(f32*)(self + 0x290));
         (*(J2DPicture**)(self + 0x314))->draw(0.0f, 0.0f, (int)JUTVideo::getManager()->getFbWidth(), (int)JUTVideo::getManager()->getEfbHeight(), false, false, false);
@@ -243,14 +243,18 @@ extern "C" void fn_80368198(Sub8036C0EC* this_) {
     }
 }
 #pragma opt_propagation reset
+// Draws the six trail pieces: advances the shared 6-frame animation each frame, then draws every piece at
+// its trail position (state 0: still sprite; states other than 1/4: animated sprite plus a shadow that
+// fades with height). The actor's own position is restored afterwards.
 extern "C" void fn_803683AC(void* this_) {
-    const s32* __restrict first;
-    const s32* __restrict second;
+    const s32* __restrict stillFrames;
+    const s32* __restrict animBases;
     s32 i;
     char* self = (char*)this_;
-    char* tbl = (char*)lbl_80474C38;
+    char* data = (char*)lbl_80474C38;
     DrawRec rec;
-    JGeometry::TVec3<f32> saved(*(Vec*)(self + 0xc));
+    JGeometry::TVec3<f32> savedPos(*(Vec*)(self + 0xc));
+    // animation: next of 6 frames every tick
     if (*(s32*)(self + 0x260) != 0) {
         --*(s32*)(self + 0x260);
     }
@@ -259,28 +263,29 @@ extern "C" void fn_803683AC(void* this_) {
         if (*(s32*)(self + 0x264) >= 6) *(s32*)(self + 0x264) = 0;
         *(s32*)(self + 0x260) = 1;
     }
-    first = (s32*)(tbl + 0x1b4);
-    second = (s32*)(tbl + 0x1cc);
-    for (i = 0; i < 6; i++, first++, second++) {
+    stillFrames = (s32*)(data + 0x1b4);
+    animBases = (s32*)(data + 0x1cc);
+    for (i = 0; i < 6; i++, stillFrames++, animBases++) {
         s32 state = ((Obj8036C750*)self)->a2f8[i];
         if (state == 0) {
             *(JGeometry::TVec3<f32>*)(self + 0xc) = ((Obj8036C750*)self)->trail[i];
-            ((u8*)&rec.w10)[3] = 0xff;
-            Actor_DrawSprite(self, tbl + 0x210, *first + 8, (EffArgs*)&rec, 7, 1.0f, 1.0f);
+            ((u8*)&rec.w10)[3] = 0xff; // alpha
+            Actor_DrawSprite(self, data + 0x210, *stillFrames + 8, (EffArgs*)&rec, 7, 1.0f, 1.0f);
         } else if (state != 1 && state != 4) {
             *(JGeometry::TVec3<f32>*)(self + 0xc) = ((Obj8036C750*)self)->trail[i];
             ((u8*)&rec.w10)[3] = 0xff;
-            Actor_DrawSprite(self, tbl + 0x224, *(s32*)(self + 0x264) + *second, (EffArgs*)&rec, -1, 1.0f, 1.0f);
-            f32 z = ((Obj8036C750*)self)->trail[i].z;
-            if (z < lbl_80542C68) ((u8*)&rec.w10)[3] = 255 - (s32)z;
+            Actor_DrawSprite(self, data + 0x224, *(s32*)(self + 0x264) + *animBases, (EffArgs*)&rec, -1, 1.0f, 1.0f);
+            // the shadow fades out as the piece rises
+            f32 height = ((Obj8036C750*)self)->trail[i].z;
+            if (height < lbl_80542C68) ((u8*)&rec.w10)[3] = 255 - (s32)height;
             else ((u8*)&rec.w10)[3] = 0;
-            s32 id = *(s32*)(self + 0x264) + *second;
+            s32 frame = *(s32*)(self + 0x264) + *animBases;
             if (*(u32*)(self + 0x138) == 0) {
-                Actor_DrawShadow(*(s32*)(self + 4), self + 0xc, (u8*)&rec, 0x407, (u8*)(tbl + 0x224), id, 0);
+                Actor_DrawShadow(*(s32*)(self + 4), self + 0xc, (u8*)&rec, 0x407, (u8*)(data + 0x224), frame, 0);
             }
         }
     }
-    *(JGeometry::TVec3<f32>*)(self + 0xc) = saved;
+    *(JGeometry::TVec3<f32>*)(self + 0xc) = savedPos;
 }
 extern const f32 lbl_80542C78;
 extern "C" void Actor_DrawSprite(void* self, void* tbl, s32 idx, EffArgs* args, s32 n, f32 a, f32 b);
@@ -431,8 +436,8 @@ extern "C" void fn_80368660(void* this_) {
                     idx = *(s32*)(self + 0x264) + *tableB;
                     pos = self + 0xc;
                     if (*(s32*)(self + 0x4) < 8) {
-                        void* res = (*(SobResMgr**)((char*)lbl_8053AAF8+0xa4))->vf18('SOB ',base+0x210);
-                        fn_802F86CC(*(void**)((char*)lbl_8053AB10 + 0x20), pos, res, idx, 1.0f, 1.0f, &args);
+                        void* res = (*(SobResMgr**)((char*)gGameContext+0xa4))->vf18('SOB ',base+0x210);
+                        Map_DrawSpriteFrame(*(void**)((char*)gGraphicsMgr + 0x20), pos, res, idx, 1.0f, 1.0f, &args);
                     }
                     Actor_SyncSpriteToGba(*(void**)(self + 0x198), *(s32*)(self + 0x4), self+0xc,
                                 *(s32*)(self + 0x264) + *tableB, 0, 1, -1, 0, 0, 0);
@@ -454,7 +459,7 @@ extern "C" void fn_80368660(void* this_) {
 
 extern char lbl_80529DEC[];
 extern char gSaveSlots[];
-extern void* lbl_8053AD30;
+extern void* gPadState;
 extern "C" void fn_8010DF78(void* p);
 extern "C" void* fn_8016A3AC(void);
 extern "C" void* SpawnParticleEffect(s32 room, void* pos, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
@@ -465,12 +470,12 @@ extern "C" s32 Pad_IsTriggered(void* p, s32 a, s32 b);
 extern "C" void fn_80387494(s32 a);
 extern "C" void fn_803676CC(void* = 0);
 extern "C" void detach__5ActorFv(void* self);
-extern "C" void fn_8030C210(void* eff, Vec3f* v);
+extern "C" void Camera_AddFocusPoint(void* eff, Vec3f* v);
 extern f32 lbl_80542CA0;
 extern "C" void fn_801D1C18(void*);
 extern "C" void fn_8036AA60(char*);
 static inline void cutsceneCameraBox(const f32 x1,const f32 y1,const f32 x2,const f32 y2) {
-    u8* eff=*(u8**)((u8*)lbl_8053AB10+0x24);
+    u8* eff=*(u8**)((u8*)gGraphicsMgr+0x24);
     if(!eff[0x7f5]) {
         eff[0x7f4]=1;
         *(s32*)(eff+0x7f8)=5;
@@ -521,12 +526,12 @@ void Unk8036C300::state1() {
     typedef JGeometry::TVec3<f32> Vec3;
     typedef void* (*SpawnFn)(s32 room, const Vec3& pos, s32 id, s32 a, f32 scale, s32 b, s32 c, s32 d, s32 e);
     struct Local {
-        static inline void spawnBurst(u8* self, const Vec3& at, const u16& idA, const u16& idB) {
+        static inline void spawnBurst(u8* self, const Vec3& at, const u16* idA, const u16* idB) {
             Vec3 pos = at;
             pos.z += 6.0f;
-            ((SpawnFn)SpawnParticleEffect)(*(s32*)(self + 4), pos, idA, 0, 1.0f, 0, 0, 0, 1);
+            ((SpawnFn)SpawnParticleEffect)(*(s32*)(self + 4), pos, *idA, 0, 1.0f, 0, 0, 0, 1);
             pos.z += 7.0f;
-            ((SpawnFn)SpawnParticleEffect)(*(s32*)(self + 4), pos, idB, 0, 1.0f, 0, 0, 0, 1);
+            ((SpawnFn)SpawnParticleEffect)(*(s32*)(self + 4), pos, *idB, 0, 1.0f, 0, 0, 0, 1);
         }
         static inline void setColor(u8* emitter, u8 r, u8 g, u8 b) {
             emitter[0xbc] = r;
@@ -535,8 +540,6 @@ void Unk8036C300::state1() {
         }
     };
     Vec3 pos;
-    s32 i;
-    s32 done;
     u8* self = (u8*)this;
 
     if (*(s32*)(self + 0x258) != 0) {
@@ -563,7 +566,7 @@ void Unk8036C300::state1() {
             if (*(f32*)(self + 0x288) >= 255.0f) {
                 *(f32*)(self + 0x288) = 255.0f;
             }
-            for (i = 0; i < 6; i++) {
+            for (s32 i = 0; i < 6; i++) {
                 if (*(u8**)(self + 0x39c + i * 4)) {
                     (*(u8**)(self + 0x39c + i * 4))[0xbb] = (s32)*(f32*)(self + 0x288);
                 }
@@ -577,8 +580,8 @@ void Unk8036C300::state1() {
     if (seen && self[0x270] == 0) {
         s32 state = *(s32*)(self + 0x240);
         if (state >= 24 && state <= 35) {
-            *((u8*)lbl_8053AAF8 + 0x85) = 2;
-            if ((void*)Pad_IsTriggered(lbl_8053AD30, 0x1000, -1) != 0) {
+            *((u8*)gGameContext + 0x85) = 2;
+            if ((void*)Pad_IsTriggered(gPadState, 0x1000, -1) != 0) {
                 self[0x270] = 1;
                 *(f32*)(self + 0x290) = 0.0f;
                 fn_80387494(0);
@@ -595,7 +598,7 @@ void Unk8036C300::state1() {
         if (((*(s32*)(self + 0x240) >= 22 && *(s32*)(self + 0x240) < 26) ||
              (*(s32*)(self + 0x240) >= 28 && *(s32*)(self + 0x240) < 36)) &&
             (self[0x270] == 0 || *(s32*)(self + 0x274) >= 128)) {
-            u8* dimmer = *(u8**)((u8*)lbl_8053AB10 + 0x30);
+            u8* dimmer = *(u8**)((u8*)gGraphicsMgr + 0x30);
             if (dimmer[0x284] == 0) {
                 dimmer[0x284] = 1;
                 *(f32*)(dimmer + 0x28c) = 0.05f;
@@ -615,7 +618,7 @@ void Unk8036C300::state1() {
             }
         }
         if (*(s32*)(self + 0x240) >= 22) {
-            u8* camera = *(u8**)((u8*)lbl_8053AB10 + 0x24);
+            u8* camera = *(u8**)((u8*)gGraphicsMgr + 0x24);
             const f32 radius = 105.0f;
             f32 high;
             f32 low;
@@ -628,8 +631,8 @@ void Unk8036C300::state1() {
             camera[0x179] = 1;
             cutsceneCameraBox(x, low, x, high);
         } else {
-            fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), (Vec3f*)&pos);
-            u8* camera = *(u8**)((u8*)lbl_8053AB10 + 0x24);
+            Camera_AddFocusPoint(*(void**)((u8*)gGraphicsMgr + 0x24), (Vec3f*)&pos);
+            u8* camera = *(u8**)((u8*)gGraphicsMgr + 0x24);
             if (camera[0x7f5] == 0) {
                 camera[0x7f4] = 1;
                 *(s32*)(camera + 0x7f8) = 4;
@@ -647,18 +650,18 @@ void Unk8036C300::state1() {
             ((Sub8036C0EC*)this)->v24(20);
             break;
         case 22:
-            for (i = 0; i < 4; i++) {
+            for (s32 i = 0; i < 4; i++) {
                 pos = *GetPlayerPosition(i);
                 u16 angle = fn_8023CBC0(i);
-                fn_80230498(i, &pos, angle, 0, -128, -128, 1);
+                SetPlayerPoseAtPosition(i, &pos, angle, 0, -128, -128, 1);
             }
             if (*(s32*)((u8*)GetDemoState() + 8) == 440) {
                 Sound_StopBgm(gSoundMgr, 60);
             }
             break;
         case 23:
-            fn_801CD950((f32*)(self + 0x284), 0.02f, 0.0004f);
-            fn_801CD950((f32*)(self + 0x27c), 0.15f, 0.01f);
+            ApproachByStep((f32*)(self + 0x284), 0.02f, 0.0004f);
+            ApproachByStep((f32*)(self + 0x27c), 0.15f, 0.01f);
             *(f32*)(self + 0x10) -= *(f32*)(self + 0x27c);
             if (*(f32*)(self + 0x10) <= *(f32*)(self + 0x28) - 48.0f) {
                 *(f32*)(self + 0x10) = *(f32*)(self + 0x28) - 48.0f;
@@ -671,11 +674,11 @@ void Unk8036C300::state1() {
         case 24:
             *(s32*)(self + 0x24c) = 225;
             if (!((u8*)GetDemoState())[1]) {
-                fn_801CD950((f32*)(self + 0x284), 0.0f, -0.0002f);
+                ApproachByStep((f32*)(self + 0x284), 0.0f, -0.0002f);
             }
             fn_8022FE80(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
             if (fn_803865B8(0)) {
-                fn_80388EEC(0);
+                Talk_TryFinish(0);
                 ((Sub8036C0EC*)this)->v24(25);
                 *(s32*)(self + 0x25c) = 0;
                 *(s32*)(self + 0x260) = 0;
@@ -683,7 +686,7 @@ void Unk8036C300::state1() {
             }
             break;
         case 25:
-            for (i = 0; i < 5; i++) {
+            for (s32 i = 0; i < 5; i++) {
                 if (*(s32*)(self + 0x294 + i * 4) != 0) {
                     --*(s32*)(self + 0x294 + i * 4);
                     if (*(s32*)(self + 0x294 + i * 4) == 0) {
@@ -731,7 +734,7 @@ void Unk8036C300::state1() {
                 if (!fn_803865B8(0)) {
                     ++*(s32*)(self + 0x258);
                 } else {
-                    fn_80388EEC(0);
+                    Talk_TryFinish(0);
                 }
             } else if (*(s32*)(self + 0x258) != 15 && *(s32*)(self + 0x258) == 0) {
                 ((Sub8036C0EC*)this)->v24(30);
@@ -767,7 +770,7 @@ void Unk8036C300::state1() {
             } else {
                 fn_8022FE80(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
                 if (fn_803865B8(0)) {
-                    fn_80388EEC(0);
+                    Talk_TryFinish(0);
                     ((Sub8036C0EC*)this)->v24(32);
                 }
             }
@@ -785,7 +788,7 @@ void Unk8036C300::state1() {
         case 34:
             fn_8022FE80(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
             if (fn_803865B8(0)) {
-                fn_80388EEC(0);
+                Talk_TryFinish(0);
                 ((Sub8036C0EC*)this)->v24(35);
             }
             break;
@@ -807,24 +810,37 @@ void Unk8036C300::state1() {
             } else {
                 fn_8022FE80(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
                 if (fn_803865B8(0)) {
-                    fn_80388EEC(0);
+                    Talk_TryFinish(0);
                     ((Sub8036C0EC*)this)->v24(36);
                 }
             }
             break;
-        case 36:
-            for (s32 i = 0; i < 6; i++) {
-                if (*(s32*)(self + 0x258) == sSpiritAppearTimes[i]) {
-                    *(s32*)(self + 0x2f8 + i * 4) = 1;
-                    Local::spawnBurst(self, *(Vec3*)(self + 0x2a8 + i * 12), sSpiritBurstEffectsA[i], sSpiritBurstEffectsB[i]);
+        case 36: {
+            const u16* effB;
+            const s32* appear;
+            u8* p4;
+            u8* p12;
+            const u16* effA;
+            const u8 (*col)[3];
+            s32 i;
+            p4 = self;
+            p12 = self;
+            appear = sSpiritAppearTimes;
+            effA = sSpiritBurstEffectsA;
+            effB = sSpiritBurstEffectsB;
+            col = sSpiritColors;
+            for (i = 0; i < 6; i++, appear++, p4 += 4, p12 += 12, effA++, effB++, col++) {
+                if (*(s32*)(self + 0x258) == *appear) {
+                    *(s32*)(p4 + 0x2f8) = 1;
+                    Local::spawnBurst(self, *(Vec3*)(p12 + 0x2a8), effA, effB);
                     Actor_PlaySound(self, 0x400d9, 0);
-                    *(f32*)(self + 0x2b0 + i * 12) = 16.0f;
-                } else if (*(s32*)(self + 0x258) == sSpiritAppearTimes[i] - 40) {
-                    *(s32*)(self + 0x2f8 + i * 4) = 2;
-                    *(void**)(self + 0x3bc + i * 4) = ((SpawnFn)SpawnParticleEffect)(*(s32*)(self + 4), *(Vec3*)(self + 0x2a8 + i * 12), 0x32c, 0, 1.0f, -1, 0, 0, 1);
-                    *(void**)(self + 0x3d4 + i * 4) = ((SpawnFn)SpawnParticleEffect)(*(s32*)(self + 4), *(Vec3*)(self + 0x2a8 + i * 12), 0x184, 0, 1.0f, -1, 0, 0, 1);
-                    if (*(u8**)(self + 0x3bc + i * 4)) {
-                        Local::setColor(*(u8**)(self + 0x3bc + i * 4), sSpiritColors[i][0], sSpiritColors[i][1], sSpiritColors[i][2]);
+                    ((Vec3*)(p12 + 0x2a8))->z = 16.0f;
+                } else if (*(s32*)(self + 0x258) == *appear - 40) {
+                    *(s32*)(p4 + 0x2f8) = 2;
+                    *(void**)(p4 + 0x3bc) = ((SpawnFn)SpawnParticleEffect)(*(s32*)(self + 4), *(Vec3*)(p12 + 0x2a8), 0x32c, 0, 1.0f, -1, 0, 0, 1);
+                    *(void**)(p4 + 0x3d4) = ((SpawnFn)SpawnParticleEffect)(*(s32*)(self + 4), *(Vec3*)(p12 + 0x2a8), 0x184, 0, 1.0f, -1, 0, 0, 1);
+                    if (*(u8**)(p4 + 0x3bc)) {
+                        Local::setColor(*(u8**)(p4 + 0x3bc), (*col)[0], (*col)[1], (*col)[2]);
                     }
                 }
             }
@@ -832,31 +848,40 @@ void Unk8036C300::state1() {
                 ((Sub8036C0EC*)this)->v24(37);
             }
             break;
-        case 37:
+        }
+        case 37: {
+            const s32* leave;
+            u8* p4;
+            u8* p12;
+            s32 i;
+            s32 done;
+            p4 = self;
+            p12 = self;
+            leave = sSpiritLeaveTimes;
             done = 0;
-            for (s32 i = 0; i < 6; i++) {
-                if (*(s32*)(self + 0x258) == sSpiritLeaveTimes[i]) {
-                    *(s32*)(self + 0x2f8 + i * 4) = 3;
+            for (i = 0; i < 6; ++i, ++leave, p4 += 4, p12 += 12) {
+                if (*(s32*)(self + 0x258) == *leave) {
+                    *(s32*)(p4 + 0x2f8) = 3;
                 }
-                if (*(s32*)(self + 0x2f8 + i * 4) == 3) {
-                    *(f32*)(self + 0x2b0 + i * 12) += 1.5f;
+                if (*(s32*)(p4 + 0x2f8) == 3) {
+                    *(f32*)(p12 + 0x2b0) += 1.5f;
                 }
-                if (*(void**)(self + 0x3bc + i * 4)) {
-                    UpdateEmitterPosition(*(void**)(self + 0x3bc + i * 4), (Vec3f*)(self + 0x2a8 + i * 12), 0, -1, 1);
+                if (*(void**)(p4 + 0x3bc)) {
+                    UpdateEmitterPosition(*(void**)(p4 + 0x3bc), (Vec3f*)(p12 + 0x2a8), 0, -1, 1);
                 }
-                if (*(void**)(self + 0x3d4 + i * 4)) {
-                    UpdateEmitterPosition(*(void**)(self + 0x3d4 + i * 4), (Vec3f*)(self + 0x2a8 + i * 12), 0, -1, 1);
+                if (*(void**)(p4 + 0x3d4)) {
+                    UpdateEmitterPosition(*(void**)(p4 + 0x3d4), (Vec3f*)(p12 + 0x2a8), 0, -1, 1);
                 }
-                if (*(s32*)(self + 0x2f8 + i * 4) != 4 && *(f32*)(self + 0x2b0 + i * 12) >= 255.0f) {
-                    *(s32*)(self + 0x2f8 + i * 4) = 4;
-                    if (*(void**)(self + 0x3bc + i * 4)) {
+                if (*(s32*)(p4 + 0x2f8) != 4 && *(f32*)(p12 + 0x2b0) >= 255.0f) {
+                    *(s32*)(p4 + 0x2f8) = 4;
+                    if (*(void**)(p4 + 0x3bc)) {
                         void* manager = *(void**)((u8*)GetParticleSystem() + 0xc);
-                        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, *(void**)(self + 0x3bc + i * 4));
-                        *(void**)(self + 0x3bc + i * 4) = 0;
+                        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, *(void**)(p4 + 0x3bc));
+                        *(void**)(p4 + 0x3bc) = 0;
                     }
                 }
-                if (*(s32*)(self + 0x2f8 + i * 4) == 4) {
-                    done++;
+                if (*(s32*)(p4 + 0x2f8) == 4) {
+                    ++done;
                 }
             }
             if (done >= 6) {
@@ -864,6 +889,7 @@ void Unk8036C300::state1() {
                 fn_801183BC();
             }
             break;
+        }
         case 38:
             fn_80119998(getInstance__10ScreenFadeFv(), 120, 0, 0, 0, 1, 0, 0);
             break;
@@ -911,8 +937,8 @@ void Unk8036C300::state0() {
         if (vis) {
             s32 st = *(s32*)(self + 0x240);
             if (st >= 5 && st <= 13) {
-                *(u8*)((char*)lbl_8053AAF8 + 0x85) = 2;
-                if ((void*)Pad_IsTriggered(lbl_8053AD30, 0x1000, -1) != 0) {
+                *(u8*)((char*)gGameContext + 0x85) = 2;
+                if ((void*)Pad_IsTriggered(gPadState, 0x1000, -1) != 0) {
                     *(s32*)(self + 0x240) = 0xd;
                     fn_80387494(0);
                     GetDemoState();
@@ -933,7 +959,7 @@ void Unk8036C300::state0() {
         
         if (*(s32*)(self+0x240) >= 2 && *(s32*)(self+0x240) != 0x11) {
             if (*(s32*)(self+0x240) >= 3 && *(s32*)(self+0x240) < 0xe) {
-                u8* p = *(u8**)((char*)lbl_8053AB10 + 0x30);
+                u8* p = *(u8**)((char*)gGraphicsMgr + 0x30);
                 if (p[0x284] == 0) {
                     p[0x284]=1;
                     *(f32*)(p+0x28c)=0.05f;
@@ -952,7 +978,7 @@ void Unk8036C300::state0() {
                 v.y = v.y + lbl_80542CB4;
             }
             if (*(s32*)(self+0x240) >= 3) {
-                u8* eff = *(u8**)((char*)lbl_8053AB10 + 0x24);
+                u8* eff = *(u8**)((char*)gGraphicsMgr + 0x24);
                 const f32 radius=105.0f;
                 f32 high;
                 f32 low;
@@ -965,9 +991,9 @@ void Unk8036C300::state0() {
                 eff[0x179]=1;
                 cutsceneCameraBox(x,low,x,high);
             } else {
-                fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), &v);
+                Camera_AddFocusPoint(*(void**)((char*)gGraphicsMgr + 0x24), &v);
                 {
-                    u8* eff = *(u8**)((char*)lbl_8053AB10 + 0x24);
+                    u8* eff = *(u8**)((char*)gGraphicsMgr + 0x24);
                     if (eff[0x7f5] == 0) {
                         eff[0x7f4] = 1;
                         *(s32*)(eff + 0x7f8) = 4;
@@ -990,13 +1016,13 @@ void Unk8036C300::state0() {
         for(s32 i=0;i<4;i++) {
             loopPos=*GetPlayerPosition(i);
             u16 angle=fn_8023CBC0(i);
-            fn_80230498(i,&loopPos,angle,0,-128,-128,1);
+            SetPlayerPoseAtPosition(i,&loopPos,angle,0,-128,-128,1);
         }
         if(*(s32*)((char*)GetDemoState()+8)==0x1b8)Sound_StopBgm(gSoundMgr,60);
         break;
     case 4:
-        fn_801CD950((f32*)(self+0x284),0.02f,0.0004f);
-        fn_801CD950((f32*)(self+0x27c),0.15f,0.01f);
+        ApproachByStep((f32*)(self+0x284),0.02f,0.0004f);
+        ApproachByStep((f32*)(self+0x27c),0.15f,0.01f);
         *(f32*)(self+0x10)-=*(f32*)(self+0x27c);
         if(*(f32*)(self+0x10)<=*(f32*)(self+0x28)-48.0f) {
             *(f32*)(self+0x10)=*(f32*)(self+0x28)-48.0f;
@@ -1026,14 +1052,14 @@ void Unk8036C300::state0() {
         } else {
             fn_8022FE80(0,*(s32*)(self+4),*(s32*)(self+0x198),1,0);
             if(fn_803865B8(0)) {
-                fn_80388EEC(0);
+                Talk_TryFinish(0);
                 ((Sub8036C0EC*)this)->v24(6);
             }
         }
         break;
     case 6: {
         *(s32*)(self+0x24c)=225;
-        u8* mgr=*(u8**)((char*)lbl_8053AB10+0x24);
+        u8* mgr=*(u8**)((char*)gGraphicsMgr+0x24);
         camera.x=-*(f32*)(mgr+0x10);
         camera.y=-*(f32*)(mgr+0x20);
         camera.z=lbl_80542C6C;
@@ -1044,13 +1070,13 @@ void Unk8036C300::state0() {
         *(s32*)(self+0x24c)=225;
         fn_8022FE80(0,*(s32*)(self+4),*(s32*)(self+0x198),1,0);
         if(fn_803865B8(0)) {
-            fn_80388EEC(0);
+            Talk_TryFinish(0);
             ((Sub8036C0EC*)this)->v24(8);
         }
         break;
     case 8: {
         *(s32*)(self+0x24c)=225;
-        u8* mgr=*(u8**)((char*)lbl_8053AB10+0x24);
+        u8* mgr=*(u8**)((char*)gGraphicsMgr+0x24);
         camera.x=-*(f32*)(mgr+0x10);
         camera.y=-*(f32*)(mgr+0x20);
         camera.z=lbl_80542C6C;
@@ -1063,14 +1089,14 @@ void Unk8036C300::state0() {
     case 9: *(s32*)(self+0x24c)=225; break;
     case 10: {
         *(s32*)(self+0x24c)=225;
-        u8* mgr=*(u8**)((char*)lbl_8053AB10+0x24);
+        u8* mgr=*(u8**)((char*)gGraphicsMgr+0x24);
         camera.x=-*(f32*)(mgr+0x10);
         camera.y=-*(f32*)(mgr+0x20);
         camera.z=lbl_80542C6C;
         if(!(PSVECDistance((Vec*)&v,(Vec*)&camera)>=0.1f)) {
             fn_8022FE80(0,*(s32*)(self+4),*(s32*)(self+0x198),1,0);
             if(fn_803865B8(0)) {
-                fn_80388EEC(0);
+                Talk_TryFinish(0);
                 ((Sub8036C0EC*)this)->v24(11);
                 *(s32*)(*(u8**)(self+0x230)+0x238)=6;
             }
@@ -1084,10 +1110,10 @@ void Unk8036C300::state0() {
         break;
     case 13:
         *(s32*)(self+0x24c)=225;
-        if(!*((u8*)GetDemoState()+1))fn_801CD950((f32*)(self+0x284),0.0f,lbl_80542CA0);
+        if(!*((u8*)GetDemoState()+1))ApproachByStep((f32*)(self+0x284),0.0f,lbl_80542CA0);
         fn_8022FE80(0,*(s32*)(self+4),*(s32*)(self+0x198),1,0);
         if(fn_803865B8(0)) {
-            fn_80388EEC(0);
+            Talk_TryFinish(0);
             GetDemoState();
             fn_801183BC();
         }
@@ -1226,7 +1252,7 @@ extern "C" void fn_8036A894(void* this_) {
         pos.z = 0.0f;
         void* tgt = *(void**)(p + 0x310);
         if (*(s32*)(p + 4) < 8) {
-            fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos.x, tgt, &args);
+            fn_802F745C(*(void**)((u8*)gGraphicsMgr + 0x20), &pos.x, tgt, &args);
         }
     }
 }
@@ -1322,8 +1348,8 @@ extern "C" void fn_8036AC58(void* actor, void* baseFrame) {
                 spriteFrame = *(s32*)(enemy + 0x264) + 0x1b3;
                 void* spriteResource;
                 if (*(s32*)(enemy + 4) < 8) {
-                    spriteResource = ((SobResMgr*)(*(void**)((u8*)lbl_8053AAF8 + 0xa4)))->vf18('SOB ', (const char*)lbl_80474E48);
-                    fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), position, spriteResource, spriteFrame, 1.0f, 1.0f, &drawRecord);
+                    spriteResource = ((SobResMgr*)(*(void**)((u8*)gGameContext + 0xa4)))->vf18('SOB ', (const char*)lbl_80474E48);
+                    Map_DrawSpriteFrame(*(void**)((u8*)gGraphicsMgr + 0x20), position, spriteResource, spriteFrame, 1.0f, 1.0f, &drawRecord);
                 }
                 Actor_SyncSpriteToGba(*(void**)(enemy + 0x198), *(s32*)(enemy + 4), enemy + 0xc, *(s32*)(enemy + 0x264) + 0x1b3, 0, 1, -1, 0, 0, 0);
             } else {
@@ -1333,8 +1359,8 @@ extern "C" void fn_8036AC58(void* actor, void* baseFrame) {
                 spriteFrame = (u32)baseFrame + *(s32*)(enemy + 0x328);
                 void* spriteResource;
                 if (*(s32*)(enemy + 4) < 8) {
-                    spriteResource = ((SobResMgr*)(*(void**)((u8*)lbl_8053AAF8 + 0xa4)))->vf18('SOB ', (const char*)lbl_80474E48);
-                    fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), position, spriteResource, spriteFrame, 1.0f, 1.0f, &drawRecord);
+                    spriteResource = ((SobResMgr*)(*(void**)((u8*)gGameContext + 0xa4)))->vf18('SOB ', (const char*)lbl_80474E48);
+                    Map_DrawSpriteFrame(*(void**)((u8*)gGraphicsMgr + 0x20), position, spriteResource, spriteFrame, 1.0f, 1.0f, &drawRecord);
                 }
                 Actor_SyncSpriteToGba(*(void**)(enemy + 0x198), *(s32*)(enemy + 4), enemy + 0xc, (u32)baseFrame + *(s32*)(enemy + 0x328), 0, 1, -1, 0, 0, 0);
             }
@@ -1357,7 +1383,7 @@ extern "C" void* ActorPool_GetByHandle(void*,s32);
 extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119998(void*,s32,s32,s32,s32,s32,s32,s32);
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_802D8050(void*,s32,s32,s32);
+extern "C" void setRoomSwitch(void*,s32,s32,s32);
 extern "C" void fn_8037AD00(void*,s32);
 extern void* lbl_8053AD70;
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*,void*);
@@ -1540,7 +1566,7 @@ extern "C" void fn_8036B03C(void* this_, s32 state) {
         for (s32 i = 0; i < 4; i++) {
             playerPos = *GetPlayerPosition(i);
             s32 angle = ((s32 (*)(s32))fn_8023CBC0)(i);
-            ((void (*)(s32, void*, u16, s32, s32, s32, s32))fn_80230498)(i, &playerPos, angle, 255, -128, -128, 1);
+            ((void (*)(s32, void*, u16, s32, s32, s32, s32))SetPlayerPoseAtPosition)(i, &playerPos, angle, 255, -128, -128, 1);
         }
         fn_8036A65C(self);
         playerPos.x = *(f32*)(self + 0x24);
@@ -1554,7 +1580,7 @@ extern "C" void fn_8036B03C(void* this_, s32 state) {
         detach__5ActorFv(self);
         s32 flag = *(s32*)(self + 0x248);
         if (flag > 0) {
-            fn_802D8050(GetAreaManager(), flag, 1, 255);
+            setRoomSwitch(GetAreaManager(), flag, 1, 255);
             fn_8037AD00(lbl_8053AD70, 4);
         }
         break;
@@ -1687,7 +1713,7 @@ extern "C" void fn_8036B03C(void* this_, s32 state) {
         detach__5ActorFv(self);
         s32 flag = *(s32*)(self + 0x248);
         if (flag > 0) {
-            fn_802D8050(GetAreaManager(), flag, 1, 255);
+            setRoomSwitch(GetAreaManager(), flag, 1, 255);
             fn_8037AD00(lbl_8053AD70, 5);
         }
         break;
@@ -1807,7 +1833,7 @@ static inline void findGoalActor(void** slot) {
 extern "C" void GoalActor8036_init(void* this_) {
     extern void fn_8010DF98(void* p);
     extern void detach__5ActorFv(void* p);
-    extern void fn_801D2608(void* anim, void* res, s32 b);
+    extern void AnmSeqCtrl_SetSequenceTable(void* anim, void* res, s32 b);
     extern void AnmSeqCtrl_SetSeq(void* anim, s32 seq, s32 mode, s32 c);
     extern void fn_801D1F14(void* anim, f32 frame);
     extern void fn_802D7440(void* areaMgr, s32 a);
@@ -1849,8 +1875,8 @@ extern "C" void GoalActor8036_init(void* this_) {
     } else {
         *(s32*)(self + 0x268) = 0;
     }
-    *(void**)(self + 0x310) = (*(SobResMgr**)((char*)lbl_8053AAF8 + 0xa4))->vf18(0x3f3f3f3f, lbl_8053A1C8);
-    fn_801D2608(self + 0x318, &lbl_8053A1C0, 2);
+    *(void**)(self + 0x310) = (*(SobResMgr**)((char*)gGameContext + 0xa4))->vf18(0x3f3f3f3f, lbl_8053A1C8);
+    AnmSeqCtrl_SetSequenceTable(self + 0x318, &lbl_8053A1C0, 2);
     switch (*(s32*)(self + 0x23c)) {
     case 0: case 1: case 2: case 3: case 4: case 5:
         AnmSeqCtrl_SetSeq(self + 0x318, 0, 2, 0);
@@ -1995,6 +2021,10 @@ extern "C" s32 fn_8036C8F4(void* this_) {
     return *(s32*)((char*)this_ + 0x240);
 }
 
+// MWCC copies the two handler entries and registers the JAS memory pools for destruction.
+void __sinit_tu_80368198_cpp(void) {
+    // The compiler initializes the nine JAS memory pools and registers their destructors.
+}
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 #include "JSystem/JMath/JMath.h"

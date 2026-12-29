@@ -31,10 +31,9 @@ void __OSResetSWInterruptHandler(__OSInterrupt interrupt, OSContext* context)
 	__PIRegs[PI_INTRPT_SRC] = 2;
 }
 
-/**
- * @note Address: 0x800F07C4
- * @note Size: 0x298
- */
+// Debounced state of the console's reset button: pressed once held 100us, kept pressed for
+// 40ms after release; with GameChoice's auto-reset minutes set, it toggles every 2 seconds
+// once that time has passed since boot.
 BOOL OSGetResetButtonState()
 {
 	BOOL enabled;

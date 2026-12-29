@@ -1,7 +1,7 @@
 
 
 extern "C" void fn_803703C8(void);
-extern "C" void fn_8030AAF4(int a);
+extern "C" void PlayerIndexToPadChannel(int a);
 extern "C" char* fn_8008E328(void);
 extern "C" unsigned int fn_8022C5EC(int a, int b);
 extern "C" unsigned int fn_8022C52C(int a, int b);
@@ -12,7 +12,7 @@ extern float lbl_80540760;
 extern const float lbl_8054075C;
 extern "C" float* GetPlayerPosition(int i);
 extern "C" unsigned char* GetAreaManager(void);
-extern "C" void fn_801F0D20(void* this_, int a);
+extern "C" void Actor_PlayJingle(void* this_, int a);
 
 struct TVec3f {
     float x, y, z;
@@ -94,18 +94,18 @@ struct SobDrawParams {
     }
 };
 
-extern "C" void fn_8022CA6C(int a, int b, int c);
+extern "C" void SetPlayerFormation(int a, int b, int c);
 extern "C" void fn_8022CDD4(int a);
 extern "C" void fn_80134FE0(void* p, int b);
 extern "C" void __dt__5ActorFv(void* this_, int how);
 extern "C" void __dl__FPv(void* p);
 extern void* lbl_804A7BE8[];
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern "C" void fn_8022B8EC(unsigned int index, float* a0);
 extern "C" unsigned char fn_8022C8EC(int index);
-extern "C" void fn_802F86CC(unsigned int sobRenderer, Vec* pos, unsigned int sobResource, int spriteId, float scaleX, float scaleY, SobDrawParams* drawParams);
+extern "C" void Map_DrawSpriteFrame(unsigned int sobRenderer, Vec* pos, unsigned int sobResource, int spriteId, float scaleX, float scaleY, SobDrawParams* drawParams);
 extern "C" void fn_80307AC8(unsigned int a, int room, Vec* pos, int spriteId, int b, int c, int d);
-extern void* lbl_8053AB10;
+extern void* gGraphicsMgr;
 extern float lbl_80540738;
 extern float lbl_8054073C;
 extern float lbl_80540740;
@@ -124,7 +124,7 @@ extern "C" void fn_8029C584(void* actor) {
 
     JGeometry::setTVec3f((float*)(actorBytes + 0xc), &pos.x);
     if (*(int*)(actorBytes + 0x4) == 0) {
-        bounds = *(Box2*)(*(char**)((char*)lbl_8053AB10 + 0x24) + 0x164);
+        bounds = *(Box2*)(*(char**)((char*)gGraphicsMgr + 0x24) + 0x164);
         if (pos.y - pos.z < lbl_80540738 + bounds.min.y) {
             pos.y += lbl_8054073C;
         }
@@ -184,8 +184,8 @@ extern "C" void fn_8029C584(void* actor) {
 
     int spriteId = *(int*)(actorBytes + 0x230);
     if (*(int*)(actorBytes + 0x4) < 8) {
-        spriteResource = ((FsaResourceManager*)*(void**)((char*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x534F4220, lbl_8046C490);
-        fn_802F86CC(*(unsigned int*)((char*)lbl_8053AB10 + 0x20), &pos, spriteResource, spriteId, lbl_80540758, lbl_80540758, &drawParams);
+        spriteResource = ((FsaResourceManager*)*(void**)((char*)gGameContext + GAME_UI_ARCHIVE))->getResource(0x534F4220, lbl_8046C490);
+        Map_DrawSpriteFrame(*(unsigned int*)((char*)gGraphicsMgr + 0x20), &pos, spriteResource, spriteId, lbl_80540758, lbl_80540758, &drawParams);
     }
     if (fn_8022C8EC(*(int*)(actorBytes + 0x90) & 3)) {
         fn_80307AC8(*(unsigned int*)(actorBytes + 0x198), *(int*)(actorBytes + 0x4), &pos, *(int*)(actorBytes + 0x230), 0, 0, -1);
@@ -246,7 +246,7 @@ extern "C" void fn_8029C9AC(void* actorOrCamera)
             char* padState;
             directionSelected = 0;
             direction = -1;
-            fn_8030AAF4(*(int*)(actor + 0x90) & 3);
+            PlayerIndexToPadChannel(*(int*)(actor + 0x90) & 3);
             padState = fn_8008E328();
             if (fn_8022C5EC(*(int*)(actor + 0x90) & 3, 0x100)) {
                 *(unsigned char*)(actor + 0x244) = 0;
@@ -333,7 +333,7 @@ checkStick:
                 goto applyDirection;
             }
             if (fn_8022C5EC(*(int*)(actor + 0x90) & 3, 1)) {
-                fn_801F0D20(actor, 0x46);
+                Actor_PlayJingle(actor, 0x46);
                 if (*(unsigned char*)(actor + 0x24c) != 0) {
                     const int* selectionMap = leftFull;
                     *(int*)(actor + 0x23c) = selectionMap[*(int*)(actor + 0x23c)];
@@ -342,7 +342,7 @@ checkStick:
                     *(int*)(actor + 0x23c) = selectionMap[*(int*)(actor + 0x23c)];
                 }
             } else if (fn_8022C5EC(*(int*)(actor + 0x90) & 3, 2)) {
-                fn_801F0D20(actor, 0x46);
+                Actor_PlayJingle(actor, 0x46);
                 if (*(unsigned char*)(actor + 0x24c) != 0) {
                     const int* selectionMap = rightFull;
                     *(int*)(actor + 0x23c) = selectionMap[*(int*)(actor + 0x23c)];
@@ -386,11 +386,11 @@ extern "C" void* fn_8029CF44(void* this_, short how) {
         *(void**)this_ = lbl_804A7BE8;
         if (*(unsigned char*)((char*)this_ + 0x244) == 0) {
             if (*(int*)((char*)this_ + 0x240) != *(int*)((char*)this_ + 0x23c)) {
-                fn_8022CA6C(*(int*)((char*)this_ + 0x90) & 3, *(int*)((char*)this_ + 0x23c), 1);
+                SetPlayerFormation(*(int*)((char*)this_ + 0x90) & 3, *(int*)((char*)this_ + 0x23c), 1);
             }
         }
-        if (*(unsigned char*)((char*)lbl_8053AAF8 + 0x7e) == 0) {
-            fn_80134FE0(lbl_8053AAF8, 0);
+        if (*(unsigned char*)((char*)gGameContext + 0x7e) == 0) {
+            fn_80134FE0(gGameContext, 0);
         }
         fn_8022CDD4(*(int*)((char*)this_ + 0x90) & 3);
         __dt__5ActorFv(this_, 0);
@@ -405,7 +405,7 @@ extern "C" unsigned char IsPlayerLinked(int a);
 extern "C" void fn_8022CF08(int a);
 extern "C" float* GetPlayerPosition(int i);
 extern "C" int GetPlayerFormation(int a);
-extern "C" void fn_801F0D20(void* this_, int a);
+extern "C" void Actor_PlayJingle(void* this_, int a);
 extern "C" unsigned char* GetAreaManager(void);
 extern "C" int* GetActorPool(void);
 
@@ -456,7 +456,7 @@ extern "C" void fn_8029CFF8(void* this_) {
     *(int*)((char*)this_ + 0x240) = count;
     *(unsigned char*)((char*)this_ + 0x244) = 1;
     *(unsigned char*)((char*)this_ + 0x11f) = 1;
-    fn_801F0D20(this_, 0x45);
+    Actor_PlayJingle(this_, 0x45);
     *(int*)((char*)this_ + 0x248) = *(int*)((char*)this_ + 0x90) & 3;
     n = 3;
     for (i = 0; i < 4; i++) {

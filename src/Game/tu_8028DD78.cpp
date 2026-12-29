@@ -25,7 +25,7 @@ extern "C" s32 fn_8022E970(s32 value);
 extern "C" u8 IsPlayerLinked(s32 index);
 extern "C" s32 fn_8022F340(s32 index);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 value);
-extern "C" s32 lbl_8053AAF8;
+extern "C" s32 gGameContext;
 // Orders players along the formation axis and places linked players beside their targets.
 extern "C" void fn_8028DDD8(u8* formationActor, s32* playerOrder) {
     f32 axisPositions[4];
@@ -45,7 +45,7 @@ extern "C" void fn_8028DDD8(u8* formationActor, s32* playerOrder) {
         }
     }
 
-    switch (Game_CountActivePlayers(lbl_8053AAF8)) {
+    switch (Game_CountActivePlayers(gGameContext)) {
     case 2:
         writeIndex = 1;
         if (axisPositions[0] <= axisPositions[1]) {
@@ -139,7 +139,7 @@ extern "C" void fn_8028E1E8(void) {
 }
 
 extern "C" u8* GetAreaManager(void);
-extern "C" void fn_802D9FF4(u8*, s32, s32);
+extern "C" void AreaManager_SetDestination(u8*, s32, s32);
 extern "C" u8 Player_IsBeingCarried(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" void fn_802381B8(s32);
@@ -154,20 +154,20 @@ extern "C" void fn_8037AE00(void*);
 extern "C" void fn_8037AE30(void*);
 extern "C" void fn_80230AD4(s32);
 extern "C" void fn_80230BF4(s32, s32);
-extern "C" void fn_80230FD0(s32, s32);
+extern "C" void PlayPlayerSoundByIndex(s32, s32);
 extern "C" void fn_802303FC(s32, JGeometry::TVec3<f32>*, u8);
 extern "C" void fn_8022E088(s32, s32, JGeometry::TVec3<f32>*);
 extern "C" u8 Tile_IsBlockedAt(JGeometry::TVec3<f32>*, s32, s32);
 extern "C" u16 fn_8023CBC0(s32);
-extern "C" void fn_80230498(s32, JGeometry::TVec3<f32>*, s32, s32, s32, s32, s32);
+extern "C" void SetPlayerPoseAtPosition(s32, JGeometry::TVec3<f32>*, s32, s32, s32, s32, s32);
 extern "C" void fn_8043A608(void*);
 extern "C" void fn_8043ABCC(void*, s32, s32);
 extern "C" void fn_80136798(s32, s32, s32);
 extern "C" void fn_80231368(void);
-extern "C" void fn_8022CA6C(s32, s32, s32);
+extern "C" void SetPlayerFormation(s32, s32, s32);
 extern "C" void fn_80230224(s32, s32);
 extern "C" void* lbl_8053AD70;
-extern "C" void* lbl_8053AED0;
+extern "C" void* gHud;
 
 struct RasnRoomModes {
     u8 pad_0x0[0x131df];
@@ -285,7 +285,7 @@ inline void rasnScroll(JGeometry::TVec2<f32> pt) {
     } else if (pt.y >= rect.v[3]) {
         y++;
     }
-    fn_802D9FF4(GetAreaManager(), x, y);
+    AreaManager_SetDestination(GetAreaManager(), x, y);
 }
 
 extern "C" void fn_8028E1EC(u8* this_) {
@@ -336,7 +336,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
                 }
             }
         }
-        if (Game_CountActivePlayers(lbl_8053AAF8) > count) {
+        if (Game_CountActivePlayers(gGameContext) > count) {
             return;
         }
         for (i = 0; i < 4; i++) {
@@ -354,7 +354,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
                 case 1:
                 case 4:
                     fn_80230BF4(order[i], 3);
-                    fn_80230FD0(i, 0x20018);
+                    PlayPlayerSoundByIndex(i, 0x20018);
                     pos.set(*(JGeometry::TVec3<f32>*)(this_ + 0xc));
                     pos.x += 16.0f * (f32)i - 24.0f;
                     fn_802303FC(order[i], &pos, *(s32*)(this_ + 0x268));
@@ -362,7 +362,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
                     break;
                 case 5:
                     fn_80230BF4(order[i], 2);
-                    fn_80230FD0(i, 0x2001a);
+                    PlayPlayerSoundByIndex(i, 0x2001a);
                     pos.set(*(JGeometry::TVec3<f32>*)(this_ + 0xc));
                     pos.x += 16.0f * (f32)i - 24.0f;
                     fn_802303FC(order[i], &pos, *(s32*)(this_ + 0x268));
@@ -370,7 +370,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
                     break;
                 case 6:
                     fn_80230BF4(order[i], 0);
-                    fn_80230FD0(i, 0x2001a);
+                    PlayPlayerSoundByIndex(i, 0x2001a);
                     pos.set(*(JGeometry::TVec3<f32>*)(this_ + 0xc));
                     pos.y += 16.0f * (f32)i - 24.0f;
                     fn_802303FC(order[i], &pos, *(s32*)(this_ + 0x268));
@@ -378,7 +378,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
                     break;
                 case 7:
                     fn_80230BF4(order[i], 1);
-                    fn_80230FD0(i, 0x2001a);
+                    PlayPlayerSoundByIndex(i, 0x2001a);
                     pos.set(*(JGeometry::TVec3<f32>*)(this_ + 0xc));
                     pos.y += 16.0f * (f32)i - 24.0f;
                     fn_802303FC(order[i], &pos, *(s32*)(this_ + 0x268));
@@ -455,7 +455,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
                 if (fn_80230188(i)) {
                     JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                     p.y -= 384.0f;
-                    fn_80230498(i, &p, fn_8023CBC0(i), 255, -128, -128, 1);
+                    SetPlayerPoseAtPosition(i, &p, fn_8023CBC0(i), 255, -128, -128, 1);
                     fn_80230BF4(i, 2);
                 }
             }
@@ -466,7 +466,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
                 if (fn_80230188(i)) {
                     JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                     p.y += 384.0f;
-                    fn_80230498(i, &p, fn_8023CBC0(i), 255, -128, -128, 1);
+                    SetPlayerPoseAtPosition(i, &p, fn_8023CBC0(i), 255, -128, -128, 1);
                     fn_80230BF4(i, 2);
                 }
             }
@@ -478,7 +478,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
                     JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                     p.x = 16.0f * (f32)rasnF7(this_) + rasnTarget(this_, i).x;
                     p.y = 16.0f + (16.0f * (f32)rasnD4(this_) + rasnTarget(this_, i).y);
-                    fn_80230498(i, &p, fn_8023CBC0(i), 0, -128, -128, 1);
+                    SetPlayerPoseAtPosition(i, &p, fn_8023CBC0(i), 0, -128, -128, 1);
                     fn_80230BF4(i, 3);
                 }
             }
@@ -491,7 +491,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
                     JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                     p.x = 16.0f * (f32)rasnF7(this_) + rasnTarget(this_, i).x;
                     p.y = (16.0f * (f32)rasnD4(this_) + rasnTarget(this_, i).y) - 16.0f;
-                    fn_80230498(i, &p, fn_8023CBC0(i), 0, -128, -128, 1);
+                    SetPlayerPoseAtPosition(i, &p, fn_8023CBC0(i), 0, -128, -128, 1);
                     fn_80230BF4(i, 2);
                 }
             }
@@ -504,7 +504,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
                     JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                     p.x = (16.0f * (f32)rasnF7(this_) + rasnTarget(this_, i).x) - 16.0f;
                     p.y = 16.0f * (f32)rasnD16(*(u32*)(this_ + 0x90)) + rasnTarget(this_, i).y;
-                    fn_80230498(i, &p, fn_8023CBC0(i), 0, -128, -128, 1);
+                    SetPlayerPoseAtPosition(i, &p, fn_8023CBC0(i), 0, -128, -128, 1);
                     fn_80230BF4(i, 0);
                 }
             }
@@ -517,7 +517,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
                     JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                     p.x = 16.0f + (16.0f * (f32)rasnF7(this_) + rasnTarget(this_, i).x);
                     p.y = 16.0f * (f32)rasnD16(*(u32*)(this_ + 0x90)) + rasnTarget(this_, i).y;
-                    fn_80230498(i, &p, fn_8023CBC0(i), 0, -128, -128, 1);
+                    SetPlayerPoseAtPosition(i, &p, fn_8023CBC0(i), 0, -128, -128, 1);
                     fn_80230BF4(i, 1);
                 }
             }
@@ -526,11 +526,11 @@ extern "C" void fn_8028E1EC(u8* this_) {
             break;
         }
         if (rasnSound(this_) == -8) {
-            fn_8043A608(lbl_8053AED0);
+            fn_8043A608(gHud);
         } else if (rasnSound(this_) != 0) {
-            fn_8043ABCC(lbl_8053AED0, rasnSound(this_), 0);
+            fn_8043ABCC(gHud, rasnSound(this_), 0);
         }
-        fn_80136798(lbl_8053AAF8, 0x13, 0);
+        fn_80136798(gGameContext, 0x13, 0);
         *(s32*)(this_ + 0x230) = 3;
         break;
     case 3:
@@ -604,11 +604,11 @@ extern "C" void fn_8028E1EC(u8* this_) {
                 case 1:
                 case 4:
                 case 5:
-                    fn_8022CA6C(i, 5, 0);
+                    SetPlayerFormation(i, 5, 0);
                     break;
                 case 6:
                 case 7:
-                    fn_8022CA6C(i, 5, 0);
+                    SetPlayerFormation(i, 5, 0);
                     break;
                 }
                 fn_80230224(i, 0);

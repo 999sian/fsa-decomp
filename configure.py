@@ -997,7 +997,7 @@ config.libs = [
     JSystemLib(
         "JParticle",
         [
-            Object(NonMatching, "JSystem/JParticle/JPABaseShape.cpp"),
+            Object(MatchingFor("G4SE01"), "JSystem/JParticle/JPABaseShape.cpp"),
             Object(MatchingFor("G4SE01", "G4SJ01", "G4SP01"), "JSystem/JParticle/JPAChildShape.cpp"),
             Object(MatchingFor("G4SE01", "G4SJ01", "G4SP01"), "JSystem/JParticle/JPADynamicsBlock.cpp"),
             Object(MatchingFor("G4SE01", "G4SJ01", "G4SP01"), "JSystem/JParticle/JPAEmitter.cpp"),
@@ -1046,7 +1046,7 @@ config.libs = [
             Object(MatchingFor("G4SE01", "G4SJ01", "G4SP01"), "JSystem/J3D/GraphBase/J3DPacket.cpp"),
             Object(MatchingFor("G4SE01"), "JSystem/J3D/GraphBase/J3DShape.cpp"),
             Object(MatchingFor("G4SE01", "G4SJ01", "G4SP01"), "JSystem/J3D/GraphBase/J3DMaterial.cpp"),
-            Object(NonMatching, "JSystem/J3D/GraphBase/J3DTevs.cpp"),
+            Object(MatchingFor("G4SE01"), "JSystem/J3D/GraphBase/J3DTevs.cpp"),
             Object(MatchingFor("G4SE01"), "JSystem/J3D/GraphBase/J3DShapeMtx.cpp"),
             Object(MatchingFor("G4SE01", "G4SJ01", "G4SP01"), "JSystem/J3D/GraphBase/J3DStruct.cpp"),
         ],
@@ -1801,7 +1801,7 @@ config.libs = [
             Object(NonMatching, "JSystem/J3D/GraphAnimator/J3DMaterialAttach.cpp"),
             Object(NonMatching, "JSystem/J3D/GraphAnimator/J3DModel.cpp"),
             Object(MatchingFor("G4SE01", "G4SJ01", "G4SP01"), "JSystem/J3D/GraphAnimator/J3DModelData.cpp"),
-            Object(NonMatching, "JSystem/J3D/GraphAnimator/J3DMtxBuffer.cpp"),
+            Object(MatchingFor("G4SE01"), "JSystem/J3D/GraphAnimator/J3DMtxBuffer.cpp"),
             Object(MatchingFor("G4SE01", "G4SJ01", "G4SP01"), "JSystem/J3D/GraphAnimator/J3DShapeTable.cpp"),
             Object(MatchingFor("G4SE01", "G4SJ01", "G4SP01"), "JSystem/J3D/GraphAnimator/J3DSkinDeform.cpp"),
         ],

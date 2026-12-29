@@ -5,7 +5,7 @@
 #include <math.h>
 
 
-// ---- fn_8021A570 / fn_8021ABC0: swing/idle record update ----
+// ---- fn_8021A570 / SwingRecord_Choose: swing/idle record update ----
 struct SwingRandom {
     u32 seed;
     f32 get_ufloat_1() {
@@ -28,16 +28,16 @@ struct SwingRecord {
 };
 
 extern "C" {
-extern SwingGame* lbl_8053AAF8;
+extern SwingGame* gGameContext;
 s32 RandomInt(s32 range);
 }
 
 static inline void Swing_Choose(SwingRecord* r) {
     if (!r->mLocked) {
-        if (lbl_8053AAF8->rnd.get_ufloat_1() < 0.9f) {
+        if (gGameContext->rnd.get_ufloat_1() < 0.9f) {
             r->mState = 1;
             r->mTimer8 = RandomInt(0xb5) + 0x78;
-            if (lbl_8053AAF8->rnd.get_ufloat_1() < 0.5f) {
+            if (gGameContext->rnd.get_ufloat_1() < 0.5f) {
                 r->mSpeed = -0x180;
             } else {
                 r->mSpeed = 0x180;
@@ -101,10 +101,10 @@ extern "C" bool fn_8021A570(SwingRecord* r, bool active) {
                     }
                 } else {
                     {if (!r->mLocked) {
- if (lbl_8053AAF8->rnd.get_ufloat_1() < 0.9f) {
+ if (gGameContext->rnd.get_ufloat_1() < 0.9f) {
  r->mState = 1;
  r->mTimer8 = RandomInt(0xb5) + 0x78;
- if (lbl_8053AAF8->rnd.get_ufloat_1() < 0.5f) r->mSpeed = -0x180;
+ if (gGameContext->rnd.get_ufloat_1() < 0.5f) r->mSpeed = -0x180;
  else r->mSpeed = 0x180;
  } else {
  r->mState = 0;
@@ -149,11 +149,11 @@ extern "C" bool fn_8021A570(SwingRecord* r, bool active) {
                     } else {
                         r->mAngle = 0;
                         {if (!r->mLocked) {
- SwingGame* const game = lbl_8053AAF8;
+ SwingGame* const game = gGameContext;
  if (game->rnd.get_ufloat_1() < 0.9f) {
  r->mState = 1;
  r->mTimer8 = RandomInt(0xb5) + 0x78;
- if (lbl_8053AAF8->rnd.get_ufloat_1() < 0.5f) r->mSpeed = -0x180;
+ if (gGameContext->rnd.get_ufloat_1() < 0.5f) r->mSpeed = -0x180;
  else r->mSpeed = 0x180;
  } else {
  r->mState = 0;
@@ -181,10 +181,10 @@ extern "C" bool fn_8021A570(SwingRecord* r, bool active) {
                 }
             } else {
                 {if (!r->mLocked) {
- if (lbl_8053AAF8->rnd.get_ufloat_1() < 0.9f) {
+ if (gGameContext->rnd.get_ufloat_1() < 0.9f) {
  r->mState = 1;
  r->mTimer8 = RandomInt(0xb5) + 0x78;
- if (lbl_8053AAF8->rnd.get_ufloat_1() < 0.5f) r->mSpeed = -0x180;
+ if (gGameContext->rnd.get_ufloat_1() < 0.5f) r->mSpeed = -0x180;
  else r->mSpeed = 0x180;
  } else {
  r->mState = 0;
@@ -198,7 +198,7 @@ extern "C" bool fn_8021A570(SwingRecord* r, bool active) {
     return result;
 }
 
-extern "C" void fn_8021ABC0(SwingRecord* r) {
+extern "C" void SwingRecord_Choose(SwingRecord* r) {
     Swing_Choose(r);
 }
 

@@ -57,7 +57,7 @@ struct IWAG_Random {
     }
 };
 struct IWAG_Game { u8 pad[GAME_RNG_SEED]; IWAG_Random rnd; };
-extern IWAG_Game* lbl_8053AAF8;
+extern IWAG_Game* gGameContext;
 
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 owner, void* pos, u32 param, s32 a, s32 b);
@@ -73,7 +73,7 @@ extern "C" void fn_800F4724(IWAG_Actor* spawner) {
                 return;
             }
             Actor_CreateByID(GetActorPool(), 'OIWA', spawner->mRoomId, &spawner->mPos, 0, -1, -1);
-            spawner->mSpawnTimer = (s32)(50.0f * lbl_8053AAF8->rnd.get()) + 150;
+            spawner->mSpawnTimer = (s32)(50.0f * gGameContext->rnd.get()) + 150;
             break;
         case 1: {
             if ((spawner->mSpawnParam & 0xF8000000) && !spawner->vf34()) {
@@ -84,7 +84,7 @@ extern "C" void fn_800F4724(IWAG_Actor* spawner) {
             s32 rockHandle = Actor_CreateByID(GetActorPool(), 'OIWA', spawner->mRoomId, &spawnPos, 1, -1, -1);
             OiwaRockActor* rock = ActorPool_GetByHandle(GetActorPool(), rockHandle);
             rock->mVel = JGeometry::TVec3f(0.0f, -0.01f, 0.0f);
-            spawner->mSpawnTimer = (s32)(50.0f * lbl_8053AAF8->rnd.get()) + 150;
+            spawner->mSpawnTimer = (s32)(50.0f * gGameContext->rnd.get()) + 150;
             break;
         }
         case 2:
@@ -93,7 +93,7 @@ extern "C" void fn_800F4724(IWAG_Actor* spawner) {
             return;
         case 3:
             Actor_CreateByID(GetActorPool(), 'OIWA', spawner->mRoomId, &spawner->mPos, (spawner->mSpawnParam & ~0xFF) + 4, -1, -1);
-            spawner->mSpawnTimer = (s32)(50.0f * lbl_8053AAF8->rnd.get()) + 150;
+            spawner->mSpawnTimer = (s32)(50.0f * gGameContext->rnd.get()) + 150;
             break;
         case 4: {
             if ((spawner->mSpawnParam & 0xF8000000) && !spawner->vf34()) {
@@ -103,11 +103,11 @@ extern "C" void fn_800F4724(IWAG_Actor* spawner) {
             spawnPos.y = spawner->mPos.y;
             spawnPos.z = spawner->mPos.z;
             spawnPos.z += 200.0f;
-            spawnPos.x += 0x28 - (s32)(20.0f * lbl_8053AAF8->rnd.get());
-            IWAG_Game* game = lbl_8053AAF8;
+            spawnPos.x += 0x28 - (s32)(20.0f * gGameContext->rnd.get());
+            IWAG_Game* game = gGameContext;
             spawnPos.y += 0x14 - (s32)(10.0f * game->rnd.get());
             Actor_CreateByID(GetActorPool(), 'OIWA', spawner->mRoomId, &spawnPos, 5, -1, -1);
-            spawner->mSpawnTimer = (s32)(150.0f * lbl_8053AAF8->rnd.get()) + 0x50;
+            spawner->mSpawnTimer = (s32)(150.0f * gGameContext->rnd.get()) + 0x50;
             break;
         }
         }
@@ -121,9 +121,9 @@ extern "C" void fn_800F4B90(IWAG_Actor* this_) {
     if (this_->mSpawnMode == 2) {
         this_->mSpawnTimer = 0;
     } else if (this_->mSpawnMode == 4) {
-        this_->mSpawnTimer = 100.0f * lbl_8053AAF8->rnd.get();
+        this_->mSpawnTimer = 100.0f * gGameContext->rnd.get();
     } else {
-        this_->mSpawnTimer = 30.0f * lbl_8053AAF8->rnd.get();
+        this_->mSpawnTimer = 30.0f * gGameContext->rnd.get();
     }
 }
 

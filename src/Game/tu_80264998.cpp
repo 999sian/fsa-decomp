@@ -5,6 +5,7 @@
 #include "JSystem/JMath/Inline.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 #include "Game/PlayerSwim.h"
+#include "Game/PlayerFeetEffects.h"
 
 
 extern "C" int Player_GetFormation(void*);
@@ -26,9 +27,10 @@ static f32 fnDist(char* p, Vec* dst) {
     return PSVECMag(dst);
 }
 
-extern "C" u32 Player_GetDrawAlpha(u8* p);
+extern "C" u8 Player_GetDrawAlpha(u8* p);
 extern "C" s32 GetPtrField_0x4(void* p);
 #include "Game/ItemBase.h"
+#include "JSystem/JUtility/TColor.h"
 struct PlayerSpriteRes64998 {
     virtual void v0();
     virtual void v1();
@@ -36,15 +38,40 @@ struct PlayerSpriteRes64998 {
     virtual void v3();
     virtual void* get(u32,const char*);
 };
-extern "C" char* lbl_8053AAF8;
-extern "C" u8* lbl_8053AB10;
+extern "C" char* gGameContext;
+extern "C" u8* gGraphicsMgr;
 extern char lbl_8046B960[];
-extern "C" void fn_802F86CC(void*,void*,void*,s32,f32,f32,DrawRec*);
+#pragma pool_data on
+static const char sEnemyGcSob[] = "enemy_gc_sob.bin";
+static const char sPlayerSob[] = "player_sob.bin";
+static const char sEnemyBoth2Sob[] = "enemy_both2_sob.bin";
+#pragma pool_data reset
+extern "C" void Map_DrawSpriteFrame(void*,void*,void*,s32,f32,f32,DrawRec*);
 static inline void playerSprite64998(s32 room,void* pos,const char* name,s32 index,DrawRec* rec) {
     if(room<8) {
-        void* res=(*(PlayerSpriteRes64998**)(lbl_8053AAF8+0xa4))->get('SOB ',name);
-        fn_802F86CC(*(void**)(lbl_8053AB10+0x20),pos,res,index,lbl_805401F4,lbl_805401F4,rec);
+        void* res=(*(PlayerSpriteRes64998**)(gGameContext+0xa4))->get('SOB ',name);
+        Map_DrawSpriteFrame(*(void**)(gGraphicsMgr+0x20),pos,res,index,1.0f,1.0f,rec);
     }
+}
+static inline void playerSprite64998(s32 room,const JGeometry::TVec3<f32>& pos,const char* name,s32 index,DrawRec* rec) {
+    if(room<8) {
+        void* res=(*(PlayerSpriteRes64998**)(gGameContext+0xa4))->get('SOB ',name);
+        Map_DrawSpriteFrame(*(void**)(gGraphicsMgr+0x20),(void*)&pos,res,index,1.0f,1.0f,rec);
+    }
+}
+static inline void setScaleMtx64998(Mtx m, f32 sx, f32 sy, f32 sz) {
+    m[0][0] = sx; m[0][1] = 0.0f; m[0][2] = 0.0f;
+    m[1][0] = 0.0f; m[1][1] = sy; m[1][2] = 0.0f;
+    m[2][0] = 0.0f; m[2][1] = 0.0f; m[2][2] = sz;
+}
+struct AreaMgr64998 {
+    u8 flag(u32 i) { return mFlags[i]; }
+    u8 pad[0x131df];
+    u8 mFlags[1];
+};
+extern "C" void Actor_SyncSpriteToGba(s32,s32,void*,s32,s32,s32,s32,s32,s32,s32);
+static inline void syncGbaSprite64998(s32 id, s32 room, const JGeometry::TVec3<f32>& pos, s32 index, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) {
+    Actor_SyncSpriteToGba(id, room, (void*)&pos, index, a, b, c, d, e, f);
 }
 extern "C" u8 Player_IsLinked(char*);
 extern "C" u8 fn_80240DAC(char*);
@@ -65,70 +92,74 @@ extern "C" u8 fn_80241200(char*);
 extern "C" u8 Player_GetField_0xce8(char*);
 extern "C" u8 Tile_IsSwimmable(void*,s32);
 extern "C" u8* GetAreaManager(void);
-extern "C" void LightRenderer_DrawShadow(void*,s32,void*,void*);
+extern "C" void LightRenderer_DrawShadow(void*,s32,void*,GXColor,f32);
+static inline void drawShadow64998(s32 room, void* pos, f32 size, GXColor color) {
+    LightRenderer_DrawShadow(*(void**)(gGraphicsMgr+0x2c), room, pos, color, size);
+}
 extern "C" void Actor_SyncSpriteToGba(s32,s32,void*,s32,s32,s32,s32,s32,s32,s32);
 extern const f32 lbl_805401F8,lbl_805401FC,lbl_80540204,lbl_80540208,lbl_8054020C;
-#pragma opt_common_subs off
 extern "C" void fn_80264998(char* p) {
     u8* self=(u8*)p;
-    char* table=lbl_8046B960;
     if(!self[0xcac])return;
     if(self[0xcee]==1)return;
-    if(self[0x1215] && !((u8)lbl_8053AAF8[0x82] & (u8)(1<<*(s32*)(self+4))))return;
-    u32 alpha=Player_GetDrawAlpha(self);
+    if(self[0x1215] && !((u8)gGameContext[0x82] & (u8)(1<<*(s32*)(self+4))))return;
+    u8 alpha=Player_GetDrawAlpha(self);
     s32 player=GetPtrField_0x4(self);
     if(*(u16*)(self+0x3c4)>=0x3d5)*(u16*)(self+0x3c4)=0x3d4;
-    if(*(f32*)(self+0xb90)>lbl_805401F0) {
-        u8 c[4];c[0]=0;c[1]=0;c[2]=0;c[3]=255;u32 color=*(u32*)c;
-        LightRenderer_DrawShadow(*(void**)(lbl_8053AB10+0x2c),*(s32*)(self+0x3b4),self+0x338,&color);
+    if(*(f32*)(self+0xb90)>0.0f) {
+        drawShadow64998(*(s32*)(self+0x3b4),self+0x338,*(f32*)(self+0xb90),JUtility::TColor(0,0,0,255));
     }
     if(*(s32*)(self+0x3b4)>8 && Player_IsButtonHeld(p,64)) {
         DrawRec rec;rec.b1c=1;rec.b2d=1;
-        s32 ticks=*(s32*)(lbl_8053AAF8+0x5c);
-        playerSprite64998(0,self+0xcb0,table,(ticks/6)%3+player*3+0x73,&rec);
+        s32 ticks=*(s32*)(gGameContext+0x5c);
+        s32 row=player*3;
+        playerSprite64998(0,self+0xcb0,sEnemyGcSob,(row+0x73)+(ticks/6)%3,&rec);
     }
     DrawRec shadow;
     if((!Player_IsLinked(p) || !fn_80240DAC(p)) && fn_802413F0(p)) {
         JGeometry::TVec3<f32> pos;
         shadow.b1d=-2;
         if(fn_80240DAC(p)) {
-            pos.set(*(f32*)(self+8),*(f32*)(self+0x328)-lbl_805401F8,lbl_805401FC);
+            pos.set(*(f32*)(self+8),*(f32*)(self+0x328)-0.01f,-5.0f);
             shadow.b1d+=2;
-        }else pos.set(*(f32*)(self+8),*(f32*)(self+0xc)-lbl_805401F8,lbl_805401FC);
+        }else pos.set(*(f32*)(self+8),*(f32*)(self+0xc)-0.01f,-5.0f);
         if(*(s32*)(self+0x3b4)==8) {
             u8* mgr=GetAreaManager();
-            pos+=JGeometry::TVec3<f32>(*(f32*)(mgr+0xcc),*(f32*)(mgr+0xd0),lbl_805401F0);
-            pos+=JGeometry::TVec3<f32>(lbl_805401F0,-*(f32*)(self+0x10),lbl_805401F0);
+            f32 z;
+            f32 y=*(f32*)(mgr+0xd0);
+            f32 x=*(f32*)(mgr+0xcc);
+            pos+=JGeometry::TVec3<f32>(x,y,0.0f);
+            z=-*(f32*)(self+0x10);
+            pos+=JGeometry::TVec3<f32>(0.0f,z,0.0f);
         }
         if(self[0xca1]<255)shadow.b2c=0;
-        ((u8*)&shadow.w10)[3]=(u8)alpha<self[0xca1]?alpha:self[0xca1];
+        if(alpha<self[0xca1])((u8*)&shadow.w10)[3]=alpha;
+        else ((u8*)&shadow.w10)[3]=self[0xca1];
         if(((u8*)&shadow.w10)[3]>=159)((u8*)&shadow.w10)[3]=159;
-        if(*(f32*)(self+0x10)>lbl_805401F0) {
-            f32 a=(f32)((u8*)&shadow.w10)[3]-lbl_80540200**(f32*)(self+0x10);
-            ((u8*)&shadow.w10)[3]=(s32)(lbl_80540204>=a?lbl_80540204:a);
+        if(*(f32*)(self+0x10)>0.0f) {
+            f32 a=(f32)((u8*)&shadow.w10)[3]-0.5f**(f32*)(self+0x10);
+            ((u8*)&shadow.w10)[3]=(s32)(79.0f>=a?79.0f:a);
         }
         Mtx scale;
-        if(*(s32*)(self+0x3b4)==8)PSMTXScale(scale,lbl_805401F4,lbl_805401F4,lbl_805401F4);
-        else PSMTXScale(scale,lbl_80540208,lbl_80540200,lbl_80540200);
-        ((u8*)&shadow.w10)[0]=0;((u8*)&shadow.w10)[1]=0;((u8*)&shadow.w10)[2]=0;
+        if(*(s32*)(self+0x3b4)==8)PSMTXScale(scale,1.0f,1.0f,1.0f);
+        else PSMTXScale(scale,0.9f,0.5f,0.5f);
         shadow.w18=scale;
+        ((u8*)&shadow.w10)[0]=0;((u8*)&shadow.w10)[1]=0;((u8*)&shadow.w10)[2]=0;
         ((u8*)&shadow.w14)[0]=40;((u8*)&shadow.w14)[1]=40;((u8*)&shadow.w14)[2]=40;
         if(self[0x43f]!=1) {
             if(*(s32*)(self+0x3b4)==8) {
-                const JGeometry::TVec3<f32>& draw=pos+*(JGeometry::TVec3<f32>*)(self+0x2b8);
-                playerSprite64998(0,(void*)&draw,table+0x14,*(u16*)(self+0x3c4),&shadow);
+                playerSprite64998(0,pos+*(JGeometry::TVec3<f32>*)(self+0x2b8),sPlayerSob,*(u16*)(self+0x3c4),&shadow);
             }else {
-                playerSprite64998(*(s32*)(self+0x3b4),(void*)&(pos+*(JGeometry::TVec3<f32>*)(self+0x2b8)),table+0x14,*(u16*)(self+0x3c4),&shadow);
+                playerSprite64998(*(s32*)(self+0x3b4),pos+*(JGeometry::TVec3<f32>*)(self+0x2b8),sPlayerSob,*(u16*)(self+0x3c4),&shadow);
             }
         }
-        if(*(f32*)(self+0x10)>lbl_805401F0 && *(s32*)(self+0x3b4)>=8) {
+        if(*(f32*)(self+0x10)>0.0f && *(s32*)(self+0x3b4)>=8) {
             s32 room=*(s32*)(self+0x3b4);
-            if(!GetAreaManager()[0x131df+room]) {
+            if(!((AreaMgr64998*)GetAreaManager())->flag(room)) {
                 JGeometry::TVec3<f32> pos;
-                if(fn_80240DAC(p))pos.set(*(f32*)(self+8),*(f32*)(self+0x328)-lbl_805401F8,lbl_805401F0);
-                else pos.set(*(f32*)(self+8),*(f32*)(self+0xc)-lbl_805401F8,lbl_805401F0);
-                const JGeometry::TVec3<f32>& draw=pos+*(JGeometry::TVec3<f32>*)(self+0x2b8);
-                Actor_SyncSpriteToGba(-40000-*(s32*)(self+4),*(s32*)(self+0x3b4),(void*)&draw,0x3cd,0,1,-1,0,0,0);
+                if(fn_80240DAC(p))pos.set(*(f32*)(self+8),*(f32*)(self+0x328)-0.01f,0.0f);
+                else pos.set(*(f32*)(self+8),*(f32*)(self+0xc)-0.01f,0.0f);
+                syncGbaSprite64998(-40000-*(s32*)(self+4),*(s32*)(self+0x3b4),pos+*(JGeometry::TVec3<f32>*)(self+0x2b8),0x3cd,0,1,-1,0,0,0);
             }
         }
     }
@@ -136,28 +167,23 @@ extern "C" void fn_80264998(char* p) {
     if(fn_80241544(p)>=2)rec.ids[10]=6;
     rec.ids[7]=player+12;
     rec.b2d=1;
-    if((u8)alpha<255)shadow.b2c=0;
+    if(alpha<255)shadow.b2c=0;
     if(self[0x11e9])rec.w30=player+4;
     ((u8*)&rec.w10)[3]=alpha;
     Mtx scale;
-    scale[0][3]=lbl_805401F0;
-    scale[1][3]=lbl_805401F0;
-    scale[2][3]=lbl_805401F0;
-    f32 zScale=*(f32*)(self+0xc8c)**(f32*)(self+0xc98);
-    f32 yScale=*(f32*)(self+0xc88)**(f32*)(self+0xc94);
-    f32 xScale=*(f32*)(self+0xc84)**(f32*)(self+0xc90);
-    
-    scale[0][1]=lbl_805401F0;
-    scale[0][2]=lbl_805401F0;
-    scale[0][0]=xScale;
-    scale[1][0]=lbl_805401F0;scale[1][1]=yScale;scale[1][2]=lbl_805401F0;
-    scale[2][0]=scale[2][1]=lbl_805401F0;scale[2][2]=zScale;
+    scale[0][3]=0.0f;
+    scale[1][3]=0.0f;
+    scale[2][3]=0.0f;
+    setScaleMtx64998(scale,
+        *(f32*)(self+0xc84)**(f32*)(self+0xc90),
+        *(f32*)(self+0xc88)**(f32*)(self+0xc94),
+        *(f32*)(self+0xc8c)**(f32*)(self+0xc98));
     rec.w18=scale;rec.b20=0;
     if(fn_8025F418(p)&&!Player_GetField_0x454(p)){
         rec.b1d=GetPlayerDrawSubLayer(*(s32*)(self+0xd70))+1;
         rec.b1c=GetPlayerDrawLayer(*(s32*)(self+0xd70));
-    }else if(*(f32*)(self+0x10)>=lbl_8054020C){rec.b1d++;rec.b1c++;}
-    else if(*(f32*)(self+0x10)>lbl_805401F0)rec.b1d++;
+    }else if(*(f32*)(self+0x10)>=20.0f){rec.b1d++;rec.b1c++;}
+    else if(*(f32*)(self+0x10)>0.0f)rec.b1d++;
     else if(fn_80240818(p))rec.b1d++;
     if(Player_GetField_0x454(p)) {
         if(*(s8*)(self+0xca3)!=-128)rec.b1c=self[0xca3];
@@ -175,113 +201,120 @@ extern "C" void fn_80264998(char* p) {
     }else if(self[0x400]&&!Player_GetField_0x454(p)){
         s32 c=255-(self[0x400]<<5);if(c<0)c=0;
         ((u8*)&rec.w10)[0]=c;((u8*)&rec.w10)[1]=c;((u8*)&rec.w10)[2]=c;
-    }else if(!((u8*)lbl_8053AAF8)[0x7f] && *(s32*)(self+0x1208)<64){
+    }else if(!((u8*)gGameContext)[0x7f] && *(s32*)(self+0x1208)<64){
         u8 c=(*(s32*)(self+0x1208)&63)*4;
         ((u8*)&rec.w10)[0]=c;((u8*)&rec.w10)[1]=c;((u8*)&rec.w10)[2]=c;
     }
     self[0x3d8]=rec.b1c;self[0x3d9]=rec.b1d;
-    if(fn_802413F0(p) && (u8)alpha>=32) {
-    if(Player_IsLinked(p)&&Player_GetFormation(p)!=4&&!fn_8023188C(Player_GetLinkTargetIndex(p)))return;
-    u16 sprite=*(u16*)(self+0x3c4);
-    if(sprite==0x121)return;
-    JGeometry::TVec3<f32> draw=*(JGeometry::TVec3<f32>*)(self+8)+*(JGeometry::TVec3<f32>*)(self+0x2b8);
-    draw.x=(s32)draw.x;draw.y=(s32)draw.y;draw.z=(s32)draw.z;
-    playerSprite64998(*(s32*)(self+0x3b4),(void*)&draw,table+0x14,sprite,&rec);
-    DrawRec water;
-    if(self[0x458]==1&&*(s32*)(self+0x3dc)==2)((u8*)&water.w10)[3]=128;
-    u16 tile=getMapCellType(self+8,*(s32*)(self+0x3b4));
-    JGeometry::TVec3<f32> waterPos=*(JGeometry::TVec3<f32>*)(self+8);
-    waterPos.y+=lbl_805401F4;
-    if(*(f32*)(self+0x10)<=lbl_805401F0&&fn_8022517C(self+8,*(s32*)(self+0x3b4))){
-        if(*(s32*)(self+0x3b4)<8)playerSprite64998(*(s32*)(self+0x3b4),&waterPos,table+0x24,*(u16*)(self+0x3c8),&water);
-        else Actor_SyncSpriteToGba(-10000-*(s32*)(self+4),*(s32*)(self+0x3b4),&waterPos,*(u16*)(self+0x3c8),0,1,-1,0,0,0);
-    }else if(*(f32*)(self+0x10)<=lbl_805401F0&&fn_80270A8C(p)&&(tile==0x39||tile==13||tile==0x3b)){
-        if(*(u16*)(self+0x3c4)>=0xc2&&*(u16*)(self+0x3c4)<0xc5){
-            if(*(s32*)(self+0x3b4)<8)playerSprite64998(*(s32*)(self+0x3b4),&waterPos,table+0x24,*(u16*)(self+0x3ca)+3,&water);
-            else Actor_SyncSpriteToGba(-20000-*(s32*)(self+4),*(s32*)(self+0x3b4),&waterPos,*(u16*)(self+0x3ca)+3,0,1,-1,0,0,0);
-        }else {
-            if(*(s32*)(self+0x3b4)<8)playerSprite64998(*(s32*)(self+0x3b4),&waterPos,table+0x24,*(u16*)(self+0x3ca),&water);
-            else Actor_SyncSpriteToGba(-20000-*(s32*)(self+4),*(s32*)(self+0x3b4),&waterPos,*(u16*)(self+0x3ca),0,1,-1,0,0,0);
+    if(fn_802413F0(p) && alpha>=32) {
+        if(Player_IsLinked(p)&&Player_GetFormation(p)!=4&&!fn_8023188C(Player_GetLinkTargetIndex(p)))return;
+        u16 sprite=*(u16*)(self+0x3c4);
+        if(sprite==0x121)return;
+        JGeometry::TVec3<f32> draw;
+        draw.set(*(JGeometry::TVec3<f32>*)(self+8)+*(JGeometry::TVec3<f32>*)(self+0x2b8));
+        draw.x=(s32)draw.x;draw.y=(s32)draw.y;draw.z=(s32)draw.z;
+        if(*(s32*)(self+0x3b4)<8)playerSprite64998(*(s32*)(self+0x3b4),draw,sPlayerSob,sprite,&rec);
+        DrawRec water;
+        if(self[0x458]==1&&*(s32*)(self+0x3dc)==2)((u8*)&water.w10)[3]=128;
+        u16 tile=getMapCellType(self+8,*(s32*)(self+0x3b4));
+        JGeometry::TVec3<f32> waterPos=*(JGeometry::TVec3<f32>*)(self+8);
+        waterPos.y+=1.0f;
+        if(*(f32*)(self+0x10)<=0.0f&&fn_8022517C(self+8,*(s32*)(self+0x3b4))){
+            s32 room=*(s32*)(self+0x3b4);
+            if(room<8)playerSprite64998(room,waterPos,sEnemyBoth2Sob,*(u16*)(self+0x3c8),&water);
+            else Actor_SyncSpriteToGba(-10000-*(s32*)(self+4),room,&waterPos,*(u16*)(self+0x3c8),0,1,-1,0,0,0);
+        }else if(*(f32*)(self+0x10)<=0.0f&&fn_80270A8C(p)&&(tile==0x39||tile==13||tile==0x3b)){
+            if(*(u16*)(self+0x3c4)>=0xc2&&*(u16*)(self+0x3c4)<0xc5){
+                s32 room=*(s32*)(self+0x3b4);
+                if(room<8)playerSprite64998(room,waterPos,sEnemyBoth2Sob,*(u16*)(self+0x3ca)+3,&water);
+                else Actor_SyncSpriteToGba(-20000-*(s32*)(self+4),room,&waterPos,*(u16*)(self+0x3ca)+3,0,1,-1,0,0,0);
+            }else {
+                s32 room=*(s32*)(self+0x3b4);
+                if(room<8)playerSprite64998(room,waterPos,sEnemyBoth2Sob,*(u16*)(self+0x3ca),&water);
+                else Actor_SyncSpriteToGba(-20000-*(s32*)(self+4),room,&waterPos,*(u16*)(self+0x3ca),0,1,-1,0,0,0);
+            }
+        }else if(*(f32*)(self+0x10)<=0.0f&&(!fn_802412A4(p)||fn_80241200(p))&&!Player_GetField_0xce8(p)&&(tile==0x39||Tile_IsSwimmable(self+8,*(s32*)(self+0x3b4)))){
+            s32 room=*(s32*)(self+0x3b4);
+            if(room<8)playerSprite64998(room,waterPos,sEnemyBoth2Sob,*(u16*)(self+0x3ca),&water);
+            else Actor_SyncSpriteToGba(-20000-*(s32*)(self+4),room,&waterPos,*(u16*)(self+0x3ca),0,1,-1,0,0,0);
         }
-    }else if(*(f32*)(self+0x10)<=lbl_805401F0&&(!fn_802412A4(p)||fn_80241200(p))&&!Player_GetField_0xce8(p)&&(tile==0x39||Tile_IsSwimmable(self+8,*(s32*)(self+0x3b4)))){
-        if(*(s32*)(self+0x3b4)<8)playerSprite64998(*(s32*)(self+0x3b4),&waterPos,table+0x24,*(u16*)(self+0x3ca),&water);
-        else Actor_SyncSpriteToGba(-20000-*(s32*)(self+4),*(s32*)(self+0x3b4),&waterPos,*(u16*)(self+0x3ca),0,1,-1,0,0,0);
     }
 }
-}
-#pragma opt_common_subs reset
-extern "C" void fn_80265AE4(char* p)
+// Animates what the ground does around a player's feet: the cover sprite moves on only while the player moves or
+// changes picture (and is held for a few frames after), the water ripple always. Wading through shallow water also
+// makes a splash, which is left to die out once the player stops, leaves the water or is off the ground.
+extern "C" void Player_UpdateFeetEffects(char* player)
 {
-    Vec d1;
-    Vec d2;
-    if (*(unsigned short*)(p + 0x3c4) != *(unsigned short*)(p + 0x3c6) ||
-        fnDist(p, &d1) > lbl_80540200) {
-        *(int*)(p + 0x3d0) = *(int*)(p + 0x3d0) + 1;
-        if (*(int*)(p + 0x3d0) >= 0x10) {
-            *(int*)(p + 0x3d0) = 0;
+    Vec coverMove;
+    Vec splashMove;
+    if (*(unsigned short*)(player + FEET_PLAYER_SPRITE) != *(unsigned short*)(player + FEET_PLAYER_PREV_SPRITE) ||
+        fnDist(player, &coverMove) > lbl_80540200) {
+        *(int*)(player + FEET_COVER_FRAME) = *(int*)(player + FEET_COVER_FRAME) + 1;
+        if (*(int*)(player + FEET_COVER_FRAME) >= FEET_COVER_CYCLE) {
+            *(int*)(player + FEET_COVER_FRAME) = 0;
         }
-        *(int*)(p + 0x3cc) = 8;
-        goto machine;
+        *(int*)(player + FEET_COVER_HOLD_TIMER) = FEET_COVER_HOLD_FRAMES;
+        goto pickSprites;
     }
-    if (*(int*)(p + 0x3cc) > 0) {
-        *(int*)(p + 0x3cc) = *(int*)(p + 0x3cc) - 1;
+    if (*(int*)(player + FEET_COVER_HOLD_TIMER) > 0) {
+        *(int*)(player + FEET_COVER_HOLD_TIMER) = *(int*)(player + FEET_COVER_HOLD_TIMER) - 1;
     } else {
-        *(int*)(p + 0x3d0) = 0;
+        *(int*)(player + FEET_COVER_FRAME) = 0;
     }
-machine:
+pickSprites:
     {
-        int t = *(int*)(p + 0x3d0);
-        if (t < 4) {
-            *(short*)(p + 0x3c8) = 0x195;
-        } else if (t < 8) {
-            *(short*)(p + 0x3c8) = 0x196;
-        } else if (t < 0xc) {
-            *(short*)(p + 0x3c8) = 0x197;
+        int frame = *(int*)(player + FEET_COVER_FRAME);
+        if (frame < 1 * FEET_COVER_PICTURE_FRAMES) {
+            *(short*)(player + FEET_COVER_SPRITE) = FEET_COVER_PICTURE_0;
+        } else if (frame < 2 * FEET_COVER_PICTURE_FRAMES) {
+            *(short*)(player + FEET_COVER_SPRITE) = FEET_COVER_PICTURE_1;
+        } else if (frame < 3 * FEET_COVER_PICTURE_FRAMES) {
+            *(short*)(player + FEET_COVER_SPRITE) = FEET_COVER_PICTURE_2;
         } else {
-            *(short*)(p + 0x3c8) = 0x196;
+            *(short*)(player + FEET_COVER_SPRITE) = FEET_COVER_PICTURE_1;
         }
     }
-    *(int*)(p + 0x3d4) = *(int*)(p + 0x3d4) + 1;
-    if (*(int*)(p + 0x3d4) >= 0xc) {
-        *(int*)(p + 0x3d4) = 0;
+    *(int*)(player + FEET_RIPPLE_FRAME) = *(int*)(player + FEET_RIPPLE_FRAME) + 1;
+    if (*(int*)(player + FEET_RIPPLE_FRAME) >= FEET_RIPPLE_CYCLE) {
+        *(int*)(player + FEET_RIPPLE_FRAME) = 0;
     }
     {
-        int t = *(int*)(p + 0x3d4);
-        if (t < 3) {
-            *(short*)(p + 0x3ca) = 0x18f;
-        } else if (t < 6) {
-            *(short*)(p + 0x3ca) = 0x190;
-        } else if (t < 9) {
-            *(short*)(p + 0x3ca) = 0x191;
+        int frame = *(int*)(player + FEET_RIPPLE_FRAME);
+        if (frame < 1 * FEET_RIPPLE_PICTURE_FRAMES) {
+            *(short*)(player + FEET_RIPPLE_SPRITE) = FEET_RIPPLE_PICTURE_0;
+        } else if (frame < 2 * FEET_RIPPLE_PICTURE_FRAMES) {
+            *(short*)(player + FEET_RIPPLE_SPRITE) = FEET_RIPPLE_PICTURE_1;
+        } else if (frame < 3 * FEET_RIPPLE_PICTURE_FRAMES) {
+            *(short*)(player + FEET_RIPPLE_SPRITE) = FEET_RIPPLE_PICTURE_2;
         } else {
-            *(short*)(p + 0x3ca) = 0x190;
+            *(short*)(player + FEET_RIPPLE_SPRITE) = FEET_RIPPLE_PICTURE_1;
         }
     }
-    if (*(f32*)(p + 0x10) <= lbl_805401F0 &&
-        getMapCellType(p + 8, *(int*)(p + 0x3b4)) == 0x39) {
-        if (*(unsigned short*)(p + 0x3c4) != *(unsigned short*)(p + 0x3c6) ||
-            fnDist(p, &d2) > lbl_80540200) {
-            goto show;
+    if (*(f32*)(player + FEET_HEIGHT) <= lbl_805401F0 &&
+        getMapCellType(player + FEET_POSITION, *(int*)(player + FEET_ROOM)) == FEET_SPLASH_TILE) {
+        if (*(unsigned short*)(player + FEET_PLAYER_SPRITE) != *(unsigned short*)(player + FEET_PLAYER_PREV_SPRITE) ||
+            fnDist(player, &splashMove) > lbl_80540200) {
+            goto splash;
         }
-        goto hide;
+        goto stopSplash;
     }
-    goto hide;
-show:
-    if (*(unsigned int*)(p + 0x1384) == 0) {
-        *(int*)(p + 0x1384) = SpawnParticleEffect(*(int*)(p + 0x3b4), p + 8, 0x4d2, 0, 0, 0, 0, 1,
-                                          lbl_805401F4);
+    goto stopSplash;
+splash:
+    if (*(unsigned int*)(player + FEET_SPLASH_EMITTER) == 0) {
+        *(int*)(player + FEET_SPLASH_EMITTER) = SpawnParticleEffect(*(int*)(player + FEET_ROOM), player + FEET_POSITION,
+                                                                    FEET_SPLASH_PARTICLE, 0, 0, 0, 0, 1, lbl_805401F4);
     } else {
-        unsigned int em = *(unsigned int*)(p + 0x1384);
-        UpdateEmitterPosition((void*)em, p + 8, 0, 0, 1);
+        unsigned int emitter = *(unsigned int*)(player + FEET_SPLASH_EMITTER);
+        UpdateEmitterPosition((void*)emitter, player + FEET_POSITION, 0, 0, 1);
     }
     goto end;
-hide:
+stopSplash:
     {
-        unsigned int e = *(unsigned int*)(p + 0x1384);
-        if (e != 0) {
-            *(u32*)(e + 0xf4) |= 1;
-            *(int*)(e + 0x24) = 1;
-            *(int*)(p + 0x1384) = 0;
+        unsigned int emitter = *(unsigned int*)(player + FEET_SPLASH_EMITTER);
+        if (emitter != 0) {
+            *(u32*)(emitter + FEET_EMITTER_FLAGS) |= FEET_EMITTER_STOP_EMITTING;
+            *(int*)(emitter + FEET_EMITTER_MAX_FRAME) = 1;
+            *(int*)(player + FEET_SPLASH_EMITTER) = 0;
         }
     }
 end:;
@@ -898,11 +931,11 @@ extern "C" void fn_80267384(char* p)
     }
 }
 
-extern "C" char* lbl_8053AAF8;
+extern "C" char* gGameContext;
 extern "C" unsigned char Player_IsLinked(char* p);
 extern "C" void fn_80267470(char* p)
 {
-    if ((((unsigned char)lbl_8053AAF8[0x82]) & (unsigned char)(1 << *(int*)(p + 4))) == 0 && Player_IsLinked(p) == 0) {
+    if ((((unsigned char)gGameContext[0x82]) & (unsigned char)(1 << *(int*)(p + 4))) == 0 && Player_IsLinked(p) == 0) {
         *(short*)(p + 0x3c4) = 0x31d;
     } else {
         if (Player_GetFormation(p) == 4) {

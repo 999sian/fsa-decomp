@@ -9,8 +9,24 @@ extern "C" u8 fn_802D39CC(void);
 extern "C" int fn_80231A50(void);
 extern "C" s32 fn_8022F340(s32 p);
 extern "C" u8* sManager__8JUTVideo;
-extern "C" u8* lbl_8053AB10;
+extern "C" u8* gGraphicsMgr;
+enum { GBA_WINDOW_WIDTH = 365, GBA_WINDOW_HEIGHT = 261 };
+
+struct GbaWindowLayout {
+    u8 unk_0x0[0x22c];
+    s32 player;
+    s32 unk_0x230;
+    s32 flags;
+    s32 left, top, width, height;
+};
+
 struct State_80441490 {
+    u32 unk_0x0;
+    s32 player;
+    s32 unk_0x8;
+    u16 timer;
+    u8 state;
+
     void fn_80441318();
     void fn_804413F0();
     void fn_80441444();
@@ -38,7 +54,7 @@ void State_80441490::fn_80441318() {
         u8* mode = *(u8**)(sManager__8JUTVideo + 4);
         u16 w = *(u16*)(mode + 4);
         u16 h = *(u16*)(mode + 6);
-        obj = *(u8**)(lbl_8053AB10 + 0x20);
+        obj = *(u8**)(gGraphicsMgr + 0x20);
         *(s32*)(obj + 0x22c) = v;
         *(s32*)(obj + 0x238) = (w - 0x16d) / 2;
         *(s32*)(obj + 0x23c) = (h - 0x105) / 2;
@@ -72,104 +88,106 @@ void State_80441490::fn_80441444() {
 extern "C" void fn_8044148C(void) {
 }
 
-extern "C" u8* lbl_8053AAF8;
+extern "C" u8* gGameContext;
 extern "C" u8* gMsgMgr;
 extern "C" u8 lbl_80529DEC[];
-extern "C" s32 lbl_8053A160;
+extern "C" s32 gHrmnGbaWindowPlayer;
 extern "C" u8 fn_802DCD0C(void);
 extern "C" s32 GetPlayerRoom(s32 n);
 extern "C" s32 Game_CountActivePlayers(u8* p);
 extern "C" void __ptmf_scall(void* obj, s32 off);
-extern "C" PMF80441490 lbl_804B19BC[3] = {
+// At startup, the compiler copies these three handlers into the writable table before initializing the JAS pools.
+extern "C" PMF80441490 sGbaWindowHandlers[3] = {
     &State_80441490::fn_80441444,
     &State_80441490::fn_804413F0,
     &State_80441490::fn_80441318,
 };
 #pragma opt_propagation off
-extern "C" void fn_80441490(u8* param_1) {
-    u16 uVar2;
-    u16 uVar3;
-    if (*(u8*)(lbl_8053AAF8 + 0x7f) == 0) {
-        s32 halfW;
-        s32 halfH;
-        s32 count = 0;
-        s32 i;
-        *(s32*)(param_1 + 4) = -1;
-        uVar2 = *(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 4);
-        uVar3 = *(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6);
-        halfW = (int)(uVar2 - 0x16d) / 2;
-        halfH = (int)(uVar3 - 0x105) / 2;
+// Center the selected player's GBA view on the TV or advance automatic selection.
+extern "C" void UpdateGbaWindow(State_80441490* window) {
+    u16 fbWidth;
+    u16 efbHeight;
+    if (*(u8*)(gGameContext + 0x7f) == 0) {
+        s32 left;
+        s32 top;
+        s32 gbaPlayers = 0;
+        s32 player;
+        window->player = -1;
+        fbWidth = *(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 4);
+        efbHeight = *(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6);
+        left = (int)(fbWidth - GBA_WINDOW_WIDTH) / 2;
+        top = (int)(efbHeight - GBA_WINDOW_HEIGHT) / 2;
         if (*(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x1a8)) >= 0 && *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x1a8)) < 4) {
             if (GetPlayerRoom(*(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x1a8))) >= 8) {
-                *(s32*)(param_1 + 4) = *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x1a8));
+                window->player = *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x1a8));
             }
         } else if (*(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x1a8)) == 4) {
-            for (i = 0; i < 4; i++) {
-                if ((*(u8*)(lbl_8053AAF8 + 0x82) & (u8)(1 << i)) != 0 && GetPlayerRoom(i) >= 8) {
-                    count++;
+            for (player = 0; player < 4; player++) {
+                if ((*(u8*)(gGameContext + 0x82) & (u8)(1 << player)) != 0 && GetPlayerRoom(player) >= 8) {
+                    gbaPlayers++;
                 }
             }
-            if (count == Game_CountActivePlayers(lbl_8053AAF8)) {
-                *(s32*)(param_1 + 4) = 0;
+            if (gbaPlayers == Game_CountActivePlayers(gGameContext)) {
+                window->player = 0;
             }
         }
-        if (*(s32*)(param_1 + 4) >= 0) {
-            u8* p = *(u8**)(lbl_8053AB10 + 0x20);
-            *(s32*)(p + 0x22c) = *(s32*)(param_1 + 4);
-            *(s32*)(p + 0x238) = halfW;
-            *(s32*)(p + 0x23c) = halfH;
-            *(s32*)(p + 0x240) = 0x16d;
-            *(s32*)(p + 0x244) = 0x105;
-            *(s32*)(p + 0x234) = 0;
+        if (window->player >= 0) {
+            GbaWindowLayout* layout = *(GbaWindowLayout**)(gGraphicsMgr + 0x20);
+            layout->player = window->player;
+            layout->left = left;
+            layout->top = top;
+            layout->width = GBA_WINDOW_WIDTH;
+            layout->height = GBA_WINDOW_HEIGHT;
+            layout->flags = 0;
         }
     } else if (*(u8*)(gMsgMgr + 0xed) != 0) {
-        s32 halfW;
-        s32 halfH;
-        s32 v;
-        uVar2 = *(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 4);
-        uVar3 = *(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6);
-        halfW = (int)(uVar2 - 0x16d) / 2;
-        *(s32*)(param_1 + 4) = *(s32*)(gMsgMgr + 0x110);
-        halfH = (int)(uVar3 - 0x105) / 2;
-        v = *(s32*)(param_1 + 4);
-        if (v >= 0) {
-            u8 flag = *(u8*)(gMsgMgr + 0xee);
-            u8* p = *(u8**)(lbl_8053AB10 + 0x20);
-            *(s32*)(p + 0x22c) = v;
-            *(s32*)(p + 0x238) = halfW;
-            *(s32*)(p + 0x23c) = halfH;
-            *(s32*)(p + 0x240) = 0x16d;
-            *(s32*)(p + 0x244) = 0x105;
-            *(s32*)(p + 0x234) = flag;
+        s32 left;
+        s32 top;
+        s32 selectedPlayer;
+        fbWidth = *(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 4);
+        efbHeight = *(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6);
+        left = (int)(fbWidth - GBA_WINDOW_WIDTH) / 2;
+        window->player = *(s32*)(gMsgMgr + 0x110);
+        top = (int)(efbHeight - GBA_WINDOW_HEIGHT) / 2;
+        selectedPlayer = window->player;
+        if (selectedPlayer >= 0) {
+            u8 flags = *(u8*)(gMsgMgr + 0xee);
+            GbaWindowLayout* layout = *(GbaWindowLayout**)(gGraphicsMgr + 0x20);
+            layout->player = selectedPlayer;
+            layout->left = left;
+            layout->top = top;
+            layout->width = GBA_WINDOW_WIDTH;
+            layout->height = GBA_WINDOW_HEIGHT;
+            layout->flags = flags;
         }
     } else {
         if (*(s32*)(lbl_80529DEC + SHARED_STAGE) == 0 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2) {
-            s32 halfW;
-            s32 halfH;
-            u8* p;
-            s32 v;
-            *(s32*)(param_1 + 4) = lbl_8053A160;
-            v = *(s32*)(param_1 + 4);
-            if (v >= 0) {
+            s32 left;
+            s32 top;
+            GbaWindowLayout* layout;
+            s32 selectedPlayer;
+            window->player = gHrmnGbaWindowPlayer;
+            selectedPlayer = window->player;
+            if (selectedPlayer >= 0) {
                 u8* mode = *(u8**)(sManager__8JUTVideo + 4);
-                u16 w = *(u16*)(mode + 4);
-                u16 h = *(u16*)(mode + 6);
-                p = *(u8**)(lbl_8053AB10 + 0x20);
-                halfW = (int)(w - 0x16d) / 2;
-                halfH = (int)(h - 0x105) / 2;
-                *(s32*)(p + 0x22c) = v;
-                *(s32*)(p + 0x238) = halfW;
-                *(s32*)(p + 0x23c) = halfH;
-                *(s32*)(p + 0x240) = 0x16d;
-                *(s32*)(p + 0x244) = 0x105;
-                *(s32*)(p + 0x234) = 0;
+                u16 width = *(u16*)(mode + 4);
+                u16 height = *(u16*)(mode + 6);
+                layout = *(GbaWindowLayout**)(gGraphicsMgr + 0x20);
+                left = (int)(width - GBA_WINDOW_WIDTH) / 2;
+                top = (int)(height - GBA_WINDOW_HEIGHT) / 2;
+                layout->player = selectedPlayer;
+                layout->left = left;
+                layout->top = top;
+                layout->width = GBA_WINDOW_WIDTH;
+                layout->height = GBA_WINDOW_HEIGHT;
+                layout->flags = 0;
             }
         } else {
             GetAreaManager();
             if (fn_802DCD0C() == 1) {
-                param_1[0xe] = 0;
+                window->state = 0;
             }
-            (((State_80441490*)param_1)->*lbl_804B19BC[param_1[0xe]])();
+            (window->*sGbaWindowHandlers[window->state])();
         }
     }
 }

@@ -56,7 +56,7 @@ struct LimtDrawParam {
 	s32 m68;
 };
 
-extern "C" void* fn_804032E8(unsigned int tag, void* id);
+extern "C" void* Archive10_GetResource(unsigned int tag, void* id);
 extern "C" void fn_802F745C(void* mgr, void* pos, void* tex, void* rec);
 extern "C" void* lbl_804A61A8[];
 extern "C" const float lbl_8046A470[];
@@ -65,86 +65,46 @@ extern "C" const float lbl_8053FAC0;
 extern "C" const float lbl_8053FAC4;
 extern "C" const float lbl_8053FAC8;
 extern "C" const double lbl_8053FAD0;
-extern "C" char* lbl_8053AB10;
+extern "C" char* gGraphicsMgr;
 
-extern "C" void fn_80210630(Actor* p, unsigned char flag, unsigned char a, unsigned char b, unsigned char c)
+static inline void setMtxTranslate(f32 (*m)[4], f32 x, f32 y, f32 z)
 {
-	struct Rec {
-		u8 ids[0x10];
-		s32 w10;
-		s32 w14;
-		void* w18;
-		u8 b1c, b1d, b1e, b1f, b20, b21, b22, b23, b24, b25, b26;
-		s32 w28;
-		u8 b2c, b2d, b2e;
-		s32 w30;
-		s32 w34;
-		s32 w38;
-	};
-	float sx, sy, sz;
-	void* tex = fn_804032E8(0x54494D47, lbl_804A61A8[p->field_98 + (flag ? 4 : 0)]);
-	Rec rec;
-	float mat[3][4];
-	rec.w10 = -1;
-	rec.w14 = -1;
-	for (u32 i = 0; (u8)i < 0x10; i += 8) {
-		rec.ids[(u8)i] = i;
-		rec.ids[(u8)(i + 1)] = i + 1;
-		rec.ids[(u8)(i + 2)] = i + 2;
-		rec.ids[(u8)(i + 3)] = i + 3;
-		rec.ids[(u8)(i + 4)] = i + 4;
-		rec.ids[(u8)(i + 5)] = i + 5;
-		rec.ids[(u8)(i + 6)] = i + 6;
-		rec.ids[(u8)(i + 7)] = i + 7;
-	}
-	sz = lbl_8053FAC4 * p->field_54.z;
-	sy = lbl_8053FAC4 * p->field_54.y;
-	sx = lbl_8053FAC4 * p->field_54.x;
-	rec.w14 = 0;
-	rec.b1c = 0;
-	float pz = p->field_0C.z;
-	rec.b1d = 0;
-	JGeometry::TVec3<f32> v(*(JGeometry::TVec3<f32>*)&p->field_0C);
-	s32 room = p->field_04;
-	rec.w18 = 0;
-	rec.w10 = -1;
-	rec.b1e = 0;
-	rec.b1f = 1;
-	rec.b20 = 1;
-	rec.b21 = 0;
-	rec.b22 = 0;
-	rec.b23 = 0;
-	rec.b24 = 0;
-	rec.b25 = 0;
-	rec.b26 = 1;
-	rec.w28 = 3;
-	rec.b2c = 1;
-	rec.b2d = 0;
-	rec.b2e = 0;
-	rec.w30 = -1;
-	rec.w34 = 0;
-	rec.w38 = 2;
-	rec.b1c = a;
-	rec.b1d = b;
-	*(u8*)&rec.w14 = c;
-	mat[0][3] = lbl_8053FAC0;
-	mat[1][3] = lbl_8053FAC0;
-	mat[2][3] = lbl_8053FAC0;
-	mat[0][0] = sx;
-	mat[0][1] = lbl_8053FAC0;
-	mat[0][2] = lbl_8053FAC0;
-	mat[1][0] = lbl_8053FAC0;
-	mat[1][1] = sy;
-	mat[1][2] = lbl_8053FAC0;
-	mat[2][0] = lbl_8053FAC0;
-	mat[2][1] = lbl_8053FAC0;
-	mat[2][2] = sz;
-	rec.w18 = mat;
-	v.z = pz;
-	v.x = v.x + sx * (lbl_8053FAC8 * (float)*(unsigned short*)((char*)tex + 2) - lbl_8046A470[p->field_98]);
-	v.y = v.y + sy * (lbl_8053FAC8 * (float)*(unsigned short*)((char*)tex + 4) - lbl_8046A480[p->field_98]);
-	if (room < 8) {
-		fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), &v, tex, &rec);
+	m[0][3] = x;
+	m[1][3] = y;
+	m[2][3] = z;
+}
+
+static inline void setMtxScale(f32 (*m)[4], f32 x, f32 y, f32 z)
+{
+	m[0][0] = x;
+	m[0][1] = 0.0f;
+	m[0][2] = 0.0f;
+	m[1][0] = 0.0f;
+	m[1][1] = y;
+	m[1][2] = 0.0f;
+	m[2][0] = 0.0f;
+	m[2][1] = 0.0f;
+	m[2][2] = z;
+}
+
+extern "C" void fn_80210630(Actor* __restrict p, unsigned char flag, unsigned char a, unsigned char b, unsigned char c)
+{
+	s32 base = flag ? 4 : 0;
+	void* tex = Archive10_GetResource(0x54494D47, lbl_804A61A8[base + p->field_98]);
+	DrawRec prm;
+	f32 mat[3][4];
+	JGeometry::TVec3<f32> v;
+	prm.mLayer = a;
+	prm.mSubLayer = b;
+	*(u8*)&prm.w14 = c;
+	setMtxTranslate(mat, 0.0f, 0.0f, 0.0f);
+	setMtxScale(mat, 0.33333334f * p->field_54.x, 0.33333334f * p->field_54.y, 0.33333334f * p->field_54.z);
+	prm.mMatrix = mat;
+	v = *(JGeometry::TVec3<f32>*)&p->field_0C;
+	v.x += mat[0][0] * (0.5f * *(u16*)((char*)tex + 2) - lbl_8046A470[p->field_98]);
+	v.y += mat[1][1] * (0.5f * *(u16*)((char*)tex + 4) - lbl_8046A480[p->field_98]);
+	if ((s32)p->field_04 < 8) {
+		fn_802F745C(*(void**)(gGraphicsMgr + 0x20), &v, tex, &prm);
 	}
 }
 
@@ -159,14 +119,14 @@ extern const float lbl_8053FADC;
 extern const float lbl_8053FAE0;
 extern const float lbl_8053FAE4;
 extern "C" void fn_801CE0A4(void);
-extern "C" void fn_80239914(float *, unsigned int, unsigned int);
+extern "C" void Players_RegisterArea(float *, unsigned int, unsigned int);
 extern "C" unsigned char *fn_8020D58C(void);
 extern "C" void fn_8020D8C0(unsigned char *, float *, unsigned int, unsigned int);
 extern "C" const float lbl_8053FAD8;
 extern "C" const float lbl_8053FADC;
 extern "C" const float lbl_8053FAE0;
 extern "C" const float lbl_8053FAE4;
-extern "C" void fn_80239914(float* box, unsigned int a, unsigned int b);
+extern "C" void Players_RegisterArea(float* box, unsigned int a, unsigned int b);
 extern "C" unsigned char* fn_8020D58C(void);
 extern "C" void fn_8020D8C0(unsigned char* p, float* box, unsigned int b, unsigned int a);
 static inline void boxProducts108(const char* p,float* box) {
@@ -181,7 +141,7 @@ float box[4];
 fn_801CE0A4();
 boxProducts108((const char*)param_1,box);
 box[0] += *(float*)(param_1+0xc); box[1] += *(float*)(param_1+0x10); box[2] += *(float*)(param_1+0xc); box[3] += *(float*)(param_1+0x10);
-fn_80239914(box,*(unsigned int*)(param_1+4),*(unsigned int*)(param_1+0x198));
+Players_RegisterArea(box,*(unsigned int*)(param_1+4),*(unsigned int*)(param_1+0x198));
 unsigned int a = *(unsigned int*)(param_1+0x198);
 unsigned int b = *(unsigned int*)(param_1+4);
 unsigned char* base = fn_8020D58C();

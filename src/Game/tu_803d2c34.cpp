@@ -208,9 +208,9 @@ static MCStateFn lbl_804B0168[24] = {
 
 
 extern SaveData gSaveSlots;
-extern SaveMgr lbl_8051C1A0;
+extern SaveMgr gSaveCardManager;
 extern u8 lbl_80529DEC[];
-extern void* lbl_8053AD30;
+extern void* gPadState;
 extern void* gSoundMgr;
 
 extern "C" {
@@ -218,15 +218,15 @@ void* Pad_IsTriggered(void*, s32, s32);
 void PlayMenuSound(void*, s32, s32);
 s32 fn_803B9A94(SaveMgr*, void*, u32, void*, u32, s32);
 s32 fn_803B9BDC(SaveMgr*);
-void fn_8013B490(void*);
+void Graphics_SetOrthoPort(void*);
 void fn_804316EC(void*);
 void fn_80440EE8(void*);
 extern void* lbl_8053AED8;
-extern struct MCGrc { u8 pad[0x10]; const J2DGrafContext* ctx; }* lbl_8053AB10;
+extern struct MCGrc { u8 pad[0x10]; const J2DGrafContext* ctx; }* gGraphicsMgr;
 BOOL MsgWindow_Open(void*, s32, s32, u8*);
 void FormatChoiceMessage(char* dst, u32 id, s32 a, char* yes, char* no);
 void fn_8037EB0C(f32* a, f32* b, f32* c, f32* d, u8* e);
-void fn_804310CC(void*);
+void MsgWindow_ResetOffscreen(void*);
 void PaneState_MoveFromCenter(void* p, f32 x, f32 y);
 void PaneState_ScaleFromCenter(void* p, f32 x, f32 y);
 void fn_80431174(void*, u8);
@@ -235,12 +235,12 @@ BOOL fn_80431740(void*);
 u8 fn_802B1DCC(void*);
 extern void* lbl_8053ACA8;
 u8 fn_80402940(void* p, int a, f32 x, f32 y, int b);
-u8 fn_80402628(void* p, int a, int b, int c);
+u8 PaneState_FadeAlpha(void* p, int a, int b, int c);
 u8 fn_8040271C(void* p, int a, f32 x, f32 y);
-extern u8 lbl_8050DB0C[];
+extern u8 gMenuSettings[];
 void fn_804310BC(void*);
 extern void* gMsgWindow;
-u32 fn_803B9940(SaveMgr*, s32);
+u32 SaveCard_GetStatus(SaveMgr*, s32);
 void fn_803B9B8C(SaveMgr*);
 s32 fn_803B9C5C(SaveMgr*);
 void fn_803B9DDC(SaveMgr*);
@@ -250,7 +250,7 @@ void fn_803BACF8(SaveEntry*, u8);
 void fn_803B93E8(SaveData*, SaveEntry*, void*, s32);
 void fn_803B9D54(SaveMgr*, void*, u32, void*, u32, s32);
 s32 CARDGetSerialNo(s32 chan, u64* serial);
-extern u8* lbl_8053AAF8;
+extern u8* gGameContext;
 
 static inline void stampSave() {
 gSaveSlots.entries[gSaveSlots.idx].time = OSGetTime();
@@ -264,7 +264,7 @@ gSaveSlots.entries[gSaveSlots.idx].flags |= 2;
 
 void MemCardMenu::fn_803D2C34() {
     MemCardMenu* self = this;
-    if (Pad_IsTriggered(lbl_8053AD30, 0x1300, -1)) {
+    if (Pad_IsTriggered(gPadState, 0x1300, -1)) {
         self->f54 = 0;
         self->f216c = 5;
         self->f2175 = 1;
@@ -274,10 +274,10 @@ void MemCardMenu::fn_803D2C34() {
 
 void MemCardMenu::fn_803D2C9C() {
     MemCardMenu* self = this;
-    s32 r = fn_803B9A94(&lbl_8051C1A0, self->entries, 0x258, self->work, 0x1d4c, 0);
+    s32 r = fn_803B9A94(&gSaveCardManager, self->entries, 0x258, self->work, 0x1d4c, 0);
     if (r == 0) {
     } else if (r == 1) {
-        if (gSaveSlots.id == lbl_8051C1A0.id) {
+        if (gSaveSlots.id == gSaveCardManager.id) {
             SaveSlot_IsChecksumValid(&self->entries[gSaveSlots.idx]);
             gSaveSlots.entries[gSaveSlots.idx].time = OSGetTime();
             u8* e = (u8*)&gSaveSlots + gSaveSlots.idx * 0xc8;
@@ -306,21 +306,21 @@ void MemCardMenu::fn_803D2C9C() {
 
 void MemCardMenu::fn_803D2E10() {
     MemCardMenu* self = this;
-    if (Pad_IsTriggered(lbl_8053AD30, 1, -1)) {
+    if (Pad_IsTriggered(gPadState, 1, -1)) {
         if (self->f2170 != 0) {
             self->f2170--;
             self->f2171 = self->f2170;
             self->f82 = 1;
             PlayMenuSound(gSoundMgr, 0x26, -1);
         }
-    } else if (Pad_IsTriggered(lbl_8053AD30, 2, -1)) {
+    } else if (Pad_IsTriggered(gPadState, 2, -1)) {
         if (self->f2170 < 1) {
             self->f2170++;
             self->f2171 = self->f2170;
             self->f82 = 1;
             PlayMenuSound(gSoundMgr, 0x26, -1);
         }
-    } else if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1)) {
+    } else if (Pad_IsTriggered(gPadState, 0x100, -1)) {
         self->f2171 = self->f2170;
         if (self->f2170 == 0) {
             memcpy(self->work, gSaveSlots.extra, 0x1d4c);
@@ -369,7 +369,7 @@ void MemCardMenu::fn_803D2FFC() {
 
 void MemCardMenu::fn_803D3060() {
     MemCardMenu* self = this;
-    s32 r = fn_803B9BDC(&lbl_8051C1A0);
+    s32 r = fn_803B9BDC(&gSaveCardManager);
     if (r == 1) {
         self->f54 = 0x80;
         self->f2177 = 0;
@@ -391,7 +391,7 @@ void MemCardMenu::fn_803D3108() {
     MemCardMenu* self = this;
     memcpy(self->entries, gSaveSlots.entries, 0x258);
     fn_803BACF8(self->entries, gSaveSlots.idx);
-    fn_803B9CCC(&lbl_8051C1A0, self->entries, 0x258, 0);
+    fn_803B9CCC(&gSaveCardManager, self->entries, 0x258, 0);
     self->f216c = 0x13;
 }
 
@@ -400,7 +400,7 @@ void MemCardMenu::fn_803D3180() {
     if (self->f7c > 0) {
         self->f7c--;
     }
-    if (Pad_IsTriggered(lbl_8053AD30, 0x1300, -1) || self->f7c == 0) {
+    if (Pad_IsTriggered(gPadState, 0x1300, -1) || self->f7c == 0) {
         self->f7c = -1;
         self->f2170 = 0;
         self->f54 = 0x7b;
@@ -412,11 +412,11 @@ void MemCardMenu::fn_803D3180() {
 
 void MemCardMenu::fn_803D3214() {
     MemCardMenu* self = this;
-    s32 r = fn_803B9BDC(&lbl_8051C1A0);
+    s32 r = fn_803B9BDC(&gSaveCardManager);
     if (r == 1) {
         self->f54 = 0x7a;
         self->f2177 = 0;
-        lbl_8053AAF8[GAME_CONTEXT_OFFSET(0xff)] = 1;
+        gGameContext[GAME_CONTEXT_OFFSET(0xff)] = 1;
         gSaveSlots.entries[gSaveSlots.idx].time = OSGetTime();
         u8* e = (u8*)&gSaveSlots + gSaveSlots.idx * 0xc8;
         if (!(e[0x85] & 1)) {
@@ -427,7 +427,7 @@ void MemCardMenu::fn_803D3214() {
             e[0x85] |= 2;
         }
         u64 serial;
-        CARDGetSerialNo(lbl_8051C1A0.chan, &serial);
+        CARDGetSerialNo(gSaveCardManager.chan, &serial);
         gSaveSlots.id = serial;
         self->f216d = 0x11;
         self->f216e = 0;
@@ -450,7 +450,7 @@ void MemCardMenu::fn_803D335C() {
     fn_803BACF8(self->entries, 1);
     fn_803B93E8(&gSaveSlots, self->entries, self->work, 2);
     fn_803BACF8(self->entries, 2);
-    fn_803B9D54(&lbl_8051C1A0, self->entries, 0x258, self->work, 0x1d4c, 0);
+    fn_803B9D54(&gSaveCardManager, self->entries, 0x258, self->work, 0x1d4c, 0);
     for (s32 i = 0; i < 3; i++) {
         if (i != gSaveSlots.idx) {
             memcpy(&gSaveSlots.entries[i], (u8*)self + 0x1c0 + i * sizeof(SaveEntry), sizeof(SaveEntry));
@@ -461,21 +461,21 @@ void MemCardMenu::fn_803D335C() {
 
 void MemCardMenu::fn_803D3460() {
     MemCardMenu* self = this;
-    if (Pad_IsTriggered(lbl_8053AD30, 1, -1)) {
+    if (Pad_IsTriggered(gPadState, 1, -1)) {
         if (self->f2170 != 0) {
             self->f2170--;
             self->f2171 = self->f2170;
             self->f82 = 1;
             PlayMenuSound(gSoundMgr, 0x26, -1);
         }
-    } else if (Pad_IsTriggered(lbl_8053AD30, 2, -1)) {
+    } else if (Pad_IsTriggered(gPadState, 2, -1)) {
         if (self->f2170 < 1) {
             self->f2170++;
             self->f2171 = self->f2170;
             self->f82 = 1;
             PlayMenuSound(gSoundMgr, 0x26, -1);
         }
-    } else if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1)) {
+    } else if (Pad_IsTriggered(gPadState, 0x100, -1)) {
         self->f2171 = self->f2170;
         if (self->f2170 == 0) {
             self->f54 = 0x78;
@@ -497,21 +497,21 @@ void MemCardMenu::fn_803D3460() {
 
 void MemCardMenu::fn_803D4298() {
     MemCardMenu* self = this;
-    if (Pad_IsTriggered(lbl_8053AD30, 1, -1)) {
+    if (Pad_IsTriggered(gPadState, 1, -1)) {
         if (self->f2170 != 0) {
             self->f2170--;
             self->f2171 = self->f2170;
             self->f82 = 1;
             PlayMenuSound(gSoundMgr, 0x26, -1);
         }
-    } else if (Pad_IsTriggered(lbl_8053AD30, 2, -1)) {
+    } else if (Pad_IsTriggered(gPadState, 2, -1)) {
         if (self->f2170 < 1) {
             self->f2170++;
             self->f2171 = self->f2170;
             self->f82 = 1;
             PlayMenuSound(gSoundMgr, 0x26, -1);
         }
-    } else if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1)) {
+    } else if (Pad_IsTriggered(gPadState, 0x100, -1)) {
         self->f2175 = 0;
         self->f2171 = self->f2170;
         if (self->f2170 == 0) {
@@ -653,7 +653,7 @@ void fn_803D5090(MemCardMenu* self) {
         fn_80431174(gMsgWindow, self->f2170);
     }
     if (self->f216c != 0 && self->f216c != 2 && self->f216c != 1 && self->f216c != 3) {
-        if (lbl_8051C1A0.state == 0 || lbl_8051C1A0.state == 1) {
+        if (gSaveCardManager.state == 0 || gSaveCardManager.state == 1) {
             if (!fn_802B1DCC(lbl_8053ACA8) && !self->f216e && !self->f1b4) {
                 self->f216c = 5;
                 self->f2175 = 1;
@@ -664,7 +664,7 @@ void fn_803D5090(MemCardMenu* self) {
         (gMemCardMenu->*lbl_804B0168[self->f216c])();
     }
     MemCardMenu_UpdateMessage(self);
-    lbl_8051C1A0.state = 2;
+    gSaveCardManager.state = 2;
     if (self->f2174 == 2) {
         if (self->f2173 > 0x48) {
             self->f2173 = 0x50;
@@ -694,7 +694,7 @@ void fn_803D5090(MemCardMenu* self) {
 // then the screen, the fade picture (when fading) and the overlays are drawn.
 void MemCardMenu_Draw(MemCardMenu* self) {
     f32 square;
-    fn_8013B490(lbl_8053AB10);
+    Graphics_SetOrthoPort(gGraphicsMgr);
     if (self->f216f == 3) {
         f32 bounce = 0.0f;
         f32 alpha;
@@ -731,7 +731,7 @@ void MemCardMenu_Draw(MemCardMenu* self) {
         // the cursor follows a new selection once its bounce is over
         if (0.0f == bounce && self->f2171 != self->f2170) self->f2171 = self->f2170;
     }
-    self->screen->draw(0.0f, 0.0f, lbl_8053AB10->ctx);
+    self->screen->draw(0.0f, 0.0f, gGraphicsMgr->ctx);
     if (self->f2174) {
         self->f08->setAlpha(self->f2173);
         self->f08->draw(-1.0f, -1.0f, 611.0f, 451.0f, false, false, false);
@@ -741,7 +741,7 @@ void MemCardMenu_Draw(MemCardMenu* self) {
 }
 #pragma opt_propagation reset
 void fn_803D5554(MemCardMenu* self) {
-    fn_804310CC(gMsgWindow);
+    MsgWindow_ResetOffscreen(gMsgWindow);
     self->f54 = 0;
     self->f50 = 0;
     self->f216e = 0;
@@ -787,8 +787,6 @@ void fn_803D5554(MemCardMenu* self) {
 
 void MemCardMenu::fn_803D4770() {
     int t9;
-    int t11;
-    int t2;
     int t6;
     int t7;
     int t8;
@@ -798,44 +796,45 @@ void MemCardMenu::fn_803D4770() {
     u8 c;
     u8 d;
     u8 e;
-    int t3;
-    int t4;
-    int t5;
+    int slideDuration;
+    int entryStart;
+    int entryDuration;
+    int slideStart;
+    int settleDuration;
     MemCardMenu* self = this;
     a = 0;
     b = 0;
     c = 0;
     d = 0;
     e = 0;
-    int t0 = *(s16*)(lbl_8050DB0C + 0xc8);
-    int t1 = *(s16*)(lbl_8050DB0C + 0xca);
-    t2 = *(s16*)(lbl_8050DB0C + 0xcc);
-    t3 = *(s16*)(lbl_8050DB0C + 0xce);
-    t4 = *(s16*)(lbl_8050DB0C + 0xd0);
-    t5 = *(s16*)(lbl_8050DB0C + 0xd2);
-    t11 = *(s16*)(lbl_8050DB0C + 0xe2);
-    t6 = *(s16*)(lbl_8050DB0C + 0xd4);
-    t7 = *(s16*)(lbl_8050DB0C + 0xd6);
-    t8 = *(s16*)(lbl_8050DB0C + 0xd8);
-    t9 = *(s16*)(lbl_8050DB0C + 0xde);
-    t10 = *(s16*)(lbl_8050DB0C + 0xe0);
+    int fadeStart = *(s16*)(gMenuSettings + 0xc8);
+    int fadeDuration = *(s16*)(gMenuSettings + 0xca);
+    slideStart = *(s16*)(gMenuSettings + 0xcc);
+    slideDuration = *(s16*)(gMenuSettings + 0xce);
+    entryStart = *(s16*)(gMenuSettings + 0xd0);
+    entryDuration = *(s16*)(gMenuSettings + 0xd2);
+    settleDuration = *(s16*)(gMenuSettings + 0xe2);
+    t6 = *(s16*)(gMenuSettings + 0xd4);
+    t7 = *(s16*)(gMenuSettings + 0xd6);
+    t8 = *(s16*)(gMenuSettings + 0xd8);
+    t9 = *(s16*)(gMenuSettings + 0xde);
+    t10 = *(s16*)(gMenuSettings + 0xe0);
     self->f84++;
-    if (self->f84 > t0) {
-        a = fn_80402628(self->f14, t1, 0, self->f14->f28);
+    int f = self->f84;
+    if (f > fadeStart) {
+        u8 res = PaneState_FadeAlpha(self->f14, fadeDuration, 0, self->f14->f28);
+        a = res;
     }
-    if (self->f84 > t2) {
-        b = fn_80402940(self->f24, t3, -250.0f, 0.0f, 0);
+    if (self->f84 > slideStart) {
+        b = fn_80402940(self->f24, slideDuration, -250.0f, 0.0f, 0);
         if (self->f2176) {
-            fn_80402940(self->f4c, t3, -200.0f, 0.0f, 0);
+            fn_80402940(self->f4c, slideDuration, -200.0f, 0.0f, 0);
         }
     }
-    t2 = t4 + t5;
-    if (self->f84 > t2) {
-        c = fn_80402940(self->f18, t11, 26.0f, 0.0f, 0);
-    } else {
-        if (self->f84 > t4) {
-            fn_80402940(self->f18, t5, -480.0f, 26.0f, 0);
-        }
+    if (self->f84 > entryStart + entryDuration) {
+        c = fn_80402940(self->f18, settleDuration, 26.0f, 0.0f, 0);
+    } else if (self->f84 > entryStart) {
+        fn_80402940(self->f18, entryDuration, -480.0f, 26.0f, 0);
     }
     for (int i = 0; i < 2; i++) {
         if (self->f84 > t6 + i * t8) {
@@ -843,10 +842,9 @@ void MemCardMenu::fn_803D4770() {
         }
     }
     if (self->f84 > t9) {
-        int j;
-        for (j = 0; j < 8; j++) {
+        for (int j = 0; j < 8; j++) {
             e = fn_8040271C(self->slotPanes[j], t10, 2.0f, 1.0f);
-            fn_80402628(self->slotPanes[j], t10, 0, self->slotPanes[j]->f28);
+            PaneState_FadeAlpha(self->slotPanes[j], t10, 0, self->slotPanes[j]->f28);
         }
         fn_803D49A4(self);
     }
@@ -861,11 +859,11 @@ void MemCardMenu::fn_803D4770() {
 // Animates a message change: slides the two panels in or out (staggered), cross-fades the old and
 // new text boxes, and once everything has finished copies the new text in and returns to the next state.
 void MemCardMenu::fn_803D4484() {
-    int fadeStart = *(s16*)(lbl_8050DB0C + 0xe4);
-    int fadeLength = *(s16*)(lbl_8050DB0C + 0xe6);
-    int slideDelay = *(s16*)(lbl_8050DB0C + 0xe8);
-    int slideLength = *(s16*)(lbl_8050DB0C + 0xea);
-    int slideStagger = *(s16*)(lbl_8050DB0C + 0xec);
+    int fadeStart = *(s16*)(gMenuSettings + 0xe4);
+    int fadeLength = *(s16*)(gMenuSettings + 0xe6);
+    int slideDelay = *(s16*)(gMenuSettings + 0xe8);
+    int slideLength = *(s16*)(gMenuSettings + 0xea);
+    int slideStagger = *(s16*)(gMenuSettings + 0xec);
     MemCardMenu* self = this;
     u8 done[3];
     done[2] = 0;
@@ -924,21 +922,21 @@ void MemCardMenu::fn_803D35C4() {
 
 void MemCardMenu::fn_803D35F0() {
     MemCardMenu* self = this;
-    if (Pad_IsTriggered(lbl_8053AD30, 1, -1)) {
+    if (Pad_IsTriggered(gPadState, 1, -1)) {
         if (self->f2170 != 0) {
             self->f2170--;
             self->f2171 = self->f2170;
             self->f82 = 1;
             PlayMenuSound(gSoundMgr, 0x26, -1);
         }
-    } else if (Pad_IsTriggered(lbl_8053AD30, 2, -1)) {
+    } else if (Pad_IsTriggered(gPadState, 2, -1)) {
         if (self->f2170 < 1) {
             self->f2170++;
             self->f2171 = self->f2170;
             self->f82 = 1;
             PlayMenuSound(gSoundMgr, 0x26, -1);
         }
-    } else if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1)) {
+    } else if (Pad_IsTriggered(gPadState, 0x100, -1)) {
         self->f2171 = self->f2170;
         if (self->f2170 == 0) {
             self->f54 = 0;
@@ -957,21 +955,21 @@ void MemCardMenu::fn_803D35F0() {
 
 void MemCardMenu::fn_803D373C() {
     MemCardMenu* self = this;
-    if (Pad_IsTriggered(lbl_8053AD30, 1, -1)) {
+    if (Pad_IsTriggered(gPadState, 1, -1)) {
         if (self->f2170 != 0) {
             self->f2170--;
             self->f2171 = self->f2170;
             self->f82 = 1;
             PlayMenuSound(gSoundMgr, 0x26, -1);
         }
-    } else if (Pad_IsTriggered(lbl_8053AD30, 2, -1)) {
+    } else if (Pad_IsTriggered(gPadState, 2, -1)) {
         if (self->f2170 < 1) {
             self->f2170++;
             self->f2171 = self->f2170;
             self->f82 = 1;
             PlayMenuSound(gSoundMgr, 0x26, -1);
         }
-    } else if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1)) {
+    } else if (Pad_IsTriggered(gPadState, 0x100, -1)) {
         self->f2171 = self->f2170;
         if (self->f2170 == 0) {
             self->f2170 = 1;
@@ -995,7 +993,7 @@ void MemCardMenu::fn_803D3898() {
     if (self->f7c > 0) {
         self->f7c--;
     }
-    if (Pad_IsTriggered(lbl_8053AD30, 0x1300, -1) || self->f7c == 0) {
+    if (Pad_IsTriggered(gPadState, 0x1300, -1) || self->f7c == 0) {
         self->f7c = -1;
         self->f54 = 0;
         self->f216c = 5;
@@ -1006,7 +1004,7 @@ void MemCardMenu::fn_803D3898() {
 
 void MemCardMenu::fn_803D3928() {
     MemCardMenu* self = this;
-    s32 r = fn_803B9C5C(&lbl_8051C1A0);
+    s32 r = fn_803B9C5C(&gSaveCardManager);
     if (r == 1) {
         self->f54 = 0x74;
         self->f2177 = 0;
@@ -1025,27 +1023,27 @@ void MemCardMenu::fn_803D3928() {
 
 void MemCardMenu::fn_803D39C8() {
     MemCardMenu* self = this;
-    if (Pad_IsTriggered(lbl_8053AD30, 1, -1)) {
+    if (Pad_IsTriggered(gPadState, 1, -1)) {
         if (self->f2170 != 0) {
             self->f2170--;
             self->f2171 = self->f2170;
             self->f82 = 1;
             PlayMenuSound(gSoundMgr, 0x26, -1);
         }
-    } else if (Pad_IsTriggered(lbl_8053AD30, 2, -1)) {
+    } else if (Pad_IsTriggered(gPadState, 2, -1)) {
         if (self->f2170 < 1) {
             self->f2170++;
             self->f2171 = self->f2170;
             self->f82 = 1;
             PlayMenuSound(gSoundMgr, 0x26, -1);
         }
-    } else if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1)) {
+    } else if (Pad_IsTriggered(gPadState, 0x100, -1)) {
         self->f2171 = self->f2170;
         if (self->f2170 == 0) {
             self->f54 = 0x73;
             self->f2177 = 0;
             self->f216d = 9;
-            fn_803B9DDC(&lbl_8051C1A0);
+            fn_803B9DDC(&gSaveCardManager);
             self->f216e = 1;
             lbl_80529DEC[SHARED_FLAG_OFFSET(0x24c)] = 1;
             PlayMenuSound(gSoundMgr, 0xb, -1);
@@ -1061,21 +1059,21 @@ void MemCardMenu::fn_803D39C8() {
 
 void MemCardMenu::fn_803D3B38() {
     MemCardMenu* self = this;
-    if (Pad_IsTriggered(lbl_8053AD30, 1, -1)) {
+    if (Pad_IsTriggered(gPadState, 1, -1)) {
         if (self->f2170 != 0) {
             self->f2170--;
             self->f2171 = self->f2170;
             self->f82 = 1;
             PlayMenuSound(gSoundMgr, 0x26, -1);
         }
-    } else if (Pad_IsTriggered(lbl_8053AD30, 2, -1)) {
+    } else if (Pad_IsTriggered(gPadState, 2, -1)) {
         if (self->f2170 < 1) {
             self->f2170++;
             self->f2171 = self->f2170;
             self->f82 = 1;
             PlayMenuSound(gSoundMgr, 0x26, -1);
         }
-    } else if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1)) {
+    } else if (Pad_IsTriggered(gPadState, 0x100, -1)) {
         self->f2171 = self->f2170;
         if (self->f2170 == 0) {
             self->f2170 = 1;
@@ -1095,7 +1093,7 @@ void MemCardMenu::fn_803D3B38() {
 
 void MemCardMenu::fn_803D3C90() {
     MemCardMenu* self = this;
-    if (Pad_IsTriggered(lbl_8053AD30, 0x1300, -1)) {
+    if (Pad_IsTriggered(gPadState, 0x1300, -1)) {
         if (self->f50 == 0x70) {
             self->f54 = 0x85;
             self->f2177 = 0;
@@ -1117,7 +1115,7 @@ void MemCardMenu::fn_803D3C90() {
 
 void MemCardMenu::fn_803D3D50() {
     MemCardMenu* self = this;
-    switch (fn_803B9940(&lbl_8051C1A0, 0)) {
+    switch (SaveCard_GetStatus(&gSaveCardManager, 0)) {
     case 0:
         self->f54 = 0x6b;
         self->f2177 = 0;
@@ -1158,7 +1156,7 @@ void MemCardMenu::fn_803D3D50() {
             self->f2177 = 0;
             self->f216d = 2;
         } else {
-            fn_803B9B8C(&lbl_8051C1A0);
+            fn_803B9B8C(&gSaveCardManager);
             self->f216c = 0x16;
         }
         break;
@@ -1188,23 +1186,23 @@ void MemCardMenu::fn_803D3EC8() {
     a = 0;
     b = 0;
     c = 0;
-    int t0 = *(s16*)(lbl_8050DB0C + 0xee);
-    t1 = *(s16*)(lbl_8050DB0C + 0xf0);
-    t2 = *(s16*)(lbl_8050DB0C + 0xf2);
-    t3 = *(s16*)(lbl_8050DB0C + 0xf4);
-    t4 = *(s16*)(lbl_8050DB0C + 0xf6);
-    t5 = *(s16*)(lbl_8050DB0C + 0xf8);
-    t6 = *(s16*)(lbl_8050DB0C + 0xfa);
+    int t0 = *(s16*)(gMenuSettings + 0xee);
+    t1 = *(s16*)(gMenuSettings + 0xf0);
+    t2 = *(s16*)(gMenuSettings + 0xf2);
+    t3 = *(s16*)(gMenuSettings + 0xf4);
+    t4 = *(s16*)(gMenuSettings + 0xf6);
+    t5 = *(s16*)(gMenuSettings + 0xf8);
+    t6 = *(s16*)(gMenuSettings + 0xfa);
     self->f84++;
     if (self->f84 > t0) {
         a = fn_80402940(self->f24, t1, 0.0f, 480.0f, 0);
         if (self->f2176) {
             fn_80402940(self->f4c, t1, 0.0f, -200.0f, 0);
         }
-        fn_80402628(self->f14, t1, self->f14->f28, 0);
+        PaneState_FadeAlpha(self->f14, t1, self->f14->f28, 0);
         for (int i = 0; i < 8; i++) {
             fn_8040271C(self->slotPanes[i], t1, 1.0f, 2.0f);
-            fn_80402628(self->slotPanes[i], t1, self->slotPanes[i]->f28, 0);
+            PaneState_FadeAlpha(self->slotPanes[i], t1, self->slotPanes[i]->f28, 0);
         }
         fn_803D49A4(self);
     }
@@ -1223,21 +1221,21 @@ void MemCardMenu::fn_803D3EC8() {
 
 void MemCardMenu::fn_803D4068() {
     MemCardMenu* self = this;
-    if (Pad_IsTriggered(lbl_8053AD30, 1, -1)) {
+    if (Pad_IsTriggered(gPadState, 1, -1)) {
         if (self->f2170 != 0) {
             self->f2170--;
             self->f2171 = self->f2170;
             self->f82 = 1;
             PlayMenuSound(gSoundMgr, 0x26, -1);
         }
-    } else if (Pad_IsTriggered(lbl_8053AD30, 2, -1)) {
+    } else if (Pad_IsTriggered(gPadState, 2, -1)) {
         if (self->f2170 < 1) {
             self->f2170++;
             self->f2171 = self->f2170;
             self->f82 = 1;
             PlayMenuSound(gSoundMgr, 0x26, -1);
         }
-    } else if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1)) {
+    } else if (Pad_IsTriggered(gPadState, 0x100, -1)) {
         self->f18->f22 = 0;
         self->f1c[0]->f22 = 0;
         self->f1c[1]->f22 = 0;
@@ -1378,7 +1376,7 @@ extern "C" MemCardMenu* MemCardMenu_Init(MemCardMenu* menu, JKRArchive* archive,
 	menu->screen->setPriority("save.blo", 0x1100000, archive);
 	((J2DPane*)menu->screen->search('Paccur02'))->setAlpha(0x9c);
 #if defined(VERSION_G4SP01)
-	void* blackTexture = (*(JKRArchive**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource('TIMG', "kk_black.bti");
+	void* blackTexture = (*(JKRArchive**)(gGameContext + GAME_UI_ARCHIVE))->getResource('TIMG', "kk_black.bti");
 #else
 	void* blackTexture = GetSharedArchiveResource('TIMG', "kk_black.bti");
 #endif

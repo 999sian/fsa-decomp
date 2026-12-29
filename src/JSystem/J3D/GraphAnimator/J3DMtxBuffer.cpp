@@ -17,6 +17,11 @@ Mtx33* J3DMtxBuffer::sNoUseNrmMtxPtr = &J3DMtxBuffer::sNoUseNrmMtx;
 
 static f32 J3DUnit01[] = { 0.0f, 1.0f };
 
+static inline Mtx* getWeightDrawMtx(const J3DMtxBuffer* buffer, int idx)
+{
+	return &buffer->getDrawMtxPtr()[idx];
+}
+
 
 /**
  * @note Address: 0x800888D8
@@ -162,7 +167,7 @@ int J3DMtxBuffer::createBumpMtxArray(J3DModelData* data, u32 viewNum)
 		u32 materialCount = data->getMaterialNum();
 		u16 v1            = 0;
 		for (u16 i = 0; i < materialCount; i++) {
-			J3DMaterial* material = data->mMaterialTable.mMaterials[i];
+			J3DMaterial* material = data->getMaterialNodePointer(i);
 			if (material->getNBTScale()->mHasScale == 1) {
 				bumpMtxCount += material->getShape()->countBumpMtxNum();
 				v1++;
@@ -174,7 +179,10 @@ int J3DMtxBuffer::createBumpMtxArray(J3DModelData* data, u32 viewNum)
 			}
 		}
 		for (int i = 0; i < 2; i++) {
-			u32 materialCount = data->getMaterialNum();
+			struct Materials {
+				static inline u32 count(J3DModelData* model) { return model->mMaterialTable.mMaterialNum; }
+			};
+			u32 materialCount = Materials::count(data);
 			int shapeCount    = 0;
 			for (u16 matIndex = 0; matIndex < materialCount; matIndex++) {
 				J3DMaterial* material = data->getMaterialNodePointer(matIndex);
@@ -358,15 +366,14 @@ void J3DMtxBuffer::calcDrawMtx(u32 p1, const Vec& vec, const Mtx& mtx)
 	} break;
 
 	case 1: {
-		u32 mtxNum = mJointTree->getDrawFullWgtMtxNum();
+		unsigned int mtxNum = mJointTree->getDrawFullWgtMtxNum();
 		for (u16 i = 0; i < mtxNum; i++) {
 			PSMTXCopy(*(Mtx*)getAnmMtx(mJointTree->getDrawMtxIndex(i)), *getDrawMtx(i));
 		}
 
-		mtxNum = mJointTree->getDrawFullWgtMtxNum();
-		for (u16 i = 0; i < mtxNum; i++) {
-			const u16 idx = i;
-			PSMTXCopy(getWeightAnmMtx(idx), mDrawMatrices[1][mCurrentViewNumber][(int)(idx + mJointTree->getDrawFullWgtMtxNum())]);
+		u16 wgtNum = mJointTree->getDrawFullWgtMtxNum();
+		for (u16 i = 0; i < wgtNum; i++) {
+			PSMTXCopy(getWeightAnmMtx(i), *getWeightDrawMtx(this, i + mJointTree->getDrawFullWgtMtxNum()));
 		}
 	} break;
 

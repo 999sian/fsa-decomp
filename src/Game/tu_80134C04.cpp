@@ -161,8 +161,8 @@ void fn_80134FC4(void* thisPtr, u8 val)
 
 
 // ---- small accessors ----
-extern char* lbl_8053AB10;
-extern char* lbl_8053AAF8;
+extern char* gGraphicsMgr;
+extern char* gGameContext;
 extern void* gSoundMgr;
 extern "C" void fn_80458658(void*, s32);
 extern "C" void fn_80021840(void);
@@ -180,12 +180,12 @@ extern "C" BOOL fn_80134CC8(char* this_) {
         ok = *(u8*)(this_ + 0x88) == 2;
     }
     if (ok) {
-        return *(u8*)(*(char**)(lbl_8053AB10 + 0x2c) + 0xc) == 0;
+        return *(u8*)(*(char**)(gGraphicsMgr + 0x2c) + 0xc) == 0;
     }
     return FALSE;
 }
 
-extern "C" void fn_80134D14(void*, u8 v) { *(u8*)(lbl_8053AAF8 + 0x88) = v; }
+extern "C" void fn_80134D14(void*, u8 v) { *(u8*)(gGameContext + 0x88) = v; }
 
 extern "C" void fn_80134FE0(u8* this_, u8 v) {
     this_[0x94] = v;
@@ -207,8 +207,8 @@ extern "C" void fn_80135020(char* this_, s32 mode) {
                 obj = GameSystems_Create(obj, *(void**)(this_ + 0x98));
             }
             *(void**)(this_ + 4) = obj;
-            fn_8013BE04(lbl_8053AB10);
-            if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
+            fn_8013BE04(gGraphicsMgr);
+            if (*(u8*)(gGameContext + 0x7f) != 0) {
                 s32 areaB = *(s32*)(lbl_80529DEC + SHARED_STAGE_PART);
                 s32 areaA = *(s32*)(lbl_80529DEC + SHARED_STAGE);
                 char* areaMgr = (char*)GetAreaManager();
@@ -383,7 +383,7 @@ static inline void tu80134PlayTransition(char* const this_) {
 u32 uVar1 = *(u32*)((char*)GetAreaManager() + 0x1328c);
                     s32 st = *(s32*)((char*)GetAreaManager() + 0x34);
                     if (st != 0x11) {
-                        if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
+                        if (*(u8*)(gGameContext + 0x7f) == 1) {
                             if (st == 0x14 || st == 0x1e) {
                                 fn_80458F04(*(void**)(this_ + GAME_CONTEXT_OFFSET(0xa0)), tu80134SoundID(st));
                             } else {
@@ -467,7 +467,7 @@ extern "C" void fn_80135494(char* game, s32 command) {
     }
     *(s32*)(game + currentState) = *(s32*)(game + pendingState);
     if (*(s32*)(game + currentState) == 1 || *(s32*)(game + currentState) == 6) {
-        fn_80158B3C(*(void**)(lbl_8053AB10 + 0x2c));
+        fn_80158B3C(*(void**)(gGraphicsMgr + 0x2c));
     }
     *(s32*)(game + 0x64) = 0;
     if (*(u8*)(game + GAME_CONTEXT_OFFSET(0xfd)) == 0) {
@@ -482,7 +482,7 @@ extern "C" void fn_80135494(char* game, s32 command) {
     if (*(s32*)(game + currentState) == 7) {
         if (processedRequests) {
             {
-                char* globalGame = lbl_8053AAF8;
+                char* globalGame = gGameContext;
                 globalGame[GAME_FLAG_FE] = 1;
                 globalGame[GAME_CONTEXT_OFFSET(0xfc)] = 0;
                 *(s32*)(globalGame + GAME_CONTEXT_OFFSET(0xf8)) = 0;
@@ -524,7 +524,7 @@ extern "C" void fn_80135A04(char* this_, u32 which) {
             fn_801352F4(this_, 6);
             fn_801352F4(this_, 0xc);
             tu80134_heapReport(this_, base + 0x324);
-            if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
+            if (*(u8*)(gGameContext + 0x7f) != 0) {
                 char buf[0x20];
                 if (((s32 (*)(void))fn_80021840)() == 2) {
                     strcpy(buf, base + 0x350);
@@ -624,13 +624,13 @@ extern "C" void fn_80135A04(char* this_, u32 which) {
         fn_801352F4(this_, 0xc);
         tu80134_heapReport(this_, base + 0x560);
         if (((s32 (*)(void))fn_80021840)() == 2) {
-            if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
+            if (*(u8*)(gGameContext + 0x7f) != 0) {
                 *(void**)(this_ + GAME_CONTEXT_OFFSET(0xac)) = tu80134_load(base + 0x590);
             } else {
                 *(void**)(this_ + GAME_CONTEXT_OFFSET(0xac)) = tu80134_load(base + 0x5a4);
             }
         } else if (((s32 (*)(void))fn_80021840)() == 0 || ((s32 (*)(void))fn_80021840)() == 1) {
-            if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
+            if (*(u8*)(gGameContext + 0x7f) != 0) {
                 *(void**)(this_ + GAME_CONTEXT_OFFSET(0xac)) = tu80134_load(base + 0x5b8);
             } else {
                 *(void**)(this_ + GAME_CONTEXT_OFFSET(0xac)) = tu80134_load(base + 0x5d0);
@@ -642,7 +642,7 @@ extern "C" void fn_80135A04(char* this_, u32 which) {
 }
 
 extern "C" BOOL fn_80136320(char* this_) {
-    if (lbl_8053AAF8 != 0) {
+    if (gGameContext != 0) {
         s32 m = *(s32*)(this_ + 0x4c);
         if (m == 0 || (u32)(m - 1) <= 5 || m == 9 || m == 0xc) {
             return TRUE;
@@ -733,7 +733,7 @@ extern "C" void fn_8039013C(void*);
 extern "C" void fn_80390108(void*);
 extern void* gTitleScreen;
 extern void* gFsaModeMenu;
-extern void* lbl_8053ADB0;
+extern void* gMenu803C;
 extern void* gCurrentMenu;
 extern void* lbl_8053AD90;
 extern "C" void fn_80139D3C(void*);
@@ -751,7 +751,7 @@ extern "C" void fn_804399A0(void*);
 extern "C" void fn_8037A664(void*);
 extern "C" void fn_8013BAF4(void*);
 extern "C" void fn_8037A580(void*);
-extern "C" void fn_8013B490(void*);
+extern "C" void Graphics_SetOrthoPort(void*);
 extern "C" void getInstance__10ScreenFadeFv(void);
 extern "C" void ScreenFade_Update(void);
 extern "C" void ScreenFade_Draw(void);
@@ -762,8 +762,8 @@ extern "C" f32 FormatMessageAndMeasure(char*, s32, s32, s32, s32);
 extern void* lbl_8053AD68;
 extern void* lbl_8053AD70;
 extern void* lbl_8053ADC8;
-extern void* lbl_8053AED0;
-extern void* lbl_8053AEC8;
+extern void* gHud;
+extern void* gGameOver;
 extern void* lbl_8053AEE0;
 extern u8* sManager__8JUTVideo;
 extern const f32 lbl_8053CD60;
@@ -791,45 +791,45 @@ extern "C" void fn_80136828(void* this_) {
             if (gTitleScreen != 0) {
                 fn_803A44D8(gTitleScreen);
             }
-            fn_8013B4F8(lbl_8053AB10);
+            fn_8013B4F8(gGraphicsMgr);
             break;
         case 2:
             fn_803DF624(gFsaModeMenu);
             break;
         case 3:
-            fn_803CEED4(lbl_8053ADB0);
+            fn_803CEED4(gMenu803C);
             break;
         case 4:
-            fn_8013BB64(lbl_8053AB10);
-            fn_8013BB18(lbl_8053AB10);
+            fn_8013BB64(gGraphicsMgr);
+            fn_8013BB18(gGraphicsMgr);
             fn_803A8664(gCurrentMenu);
-            fn_8013B71C(lbl_8053AB10);
-            fn_8013B618(lbl_8053AB10);
+            fn_8013B71C(gGraphicsMgr);
+            fn_8013B618(gGraphicsMgr);
             break;
         case 5:
             fn_803A71F0(lbl_8053AD90);
             break;
         case 6:
-            fn_8013BB64(lbl_8053AB10);
-            fn_8013BB18(lbl_8053AB10);
+            fn_8013BB64(gGraphicsMgr);
+            fn_8013BB18(gGraphicsMgr);
             fn_8039013C(lbl_8053AD80);
-            fn_8013B71C(lbl_8053AB10);
-            fn_8013B618(lbl_8053AB10);
+            fn_8013B71C(gGraphicsMgr);
+            fn_8013B618(gGraphicsMgr);
             fn_80390108(lbl_8053AD80);
             break;
         case 7:
         case 8:
             JFWDisplay::getManager()->setClearColor(JUtility::TColor(0x19, 0x19, 0x19, 0));
-            fn_8013BB64(lbl_8053AB10);
+            fn_8013BB64(gGraphicsMgr);
             fn_80139D3C(*(void**)(t + 4));
-            fn_8013BB18(lbl_8053AB10);
+            fn_8013BB18(gGraphicsMgr);
             fn_80139CC4(*(void**)(t + 4));
-            fn_8013B71C(lbl_8053AB10);
+            fn_8013B71C(gGraphicsMgr);
             fn_80139C84(*(void**)(t + 4));
-            fn_8013B618(lbl_8053AB10);
+            fn_8013B618(gGraphicsMgr);
             fn_80139C5C(*(void**)(t + 4));
-            fn_8043D39C(lbl_8053AED0);
-            fn_8043DB58(lbl_8053AED0);
+            fn_8043D39C(gHud);
+            fn_8043DB58(gHud);
             fn_803DA6B4(lbl_8053ADC8);
             if (*(s32*)(t + 0x58) != 0) {
                 break;
@@ -839,10 +839,10 @@ extern "C" void fn_80136828(void* this_) {
             case 1:
             case 2:
             case 3:
-                if (*(u8*)(lbl_8053AAF8 + 0x7e) == 0) {
+                if (*(u8*)(gGameContext + 0x7e) == 0) {
                     break;
                 }
-                if (*(u8*)(lbl_8053AAF8 + 0x7f) == 0) {
+                if (*(u8*)(gGameContext + 0x7f) == 0) {
                     J2DPicture* pic = *(J2DPicture**)(t + GAME_CONTEXT_OFFSET(0xb8));
                     f32 h;
                     f32 w;
@@ -856,7 +856,7 @@ extern "C" void fn_80136828(void* this_) {
                     size.y = lbl_8053CD78 * *(f32*)(t + 0x8c);
                     (*(J2DTextBox**)(t + GAME_CONTEXT_OFFSET(0xc0)))->setFontSize(size);
                     (*(J2DTextBox**)(t + GAME_CONTEXT_OFFSET(0xc4)))->setFontSize(size);
-                    if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
+                    if (*(u8*)(gGameContext + 0x7f) != 0) {
                         *(f32*)(t + 0xf4) = FormatMessageAndMeasure(t + GAME_CONTEXT_OFFSET(0xc8), 0x42, 0, 0, 0);
                     } else {
                         *(f32*)(t + 0xf4) = FormatMessageAndMeasure(t + GAME_CONTEXT_OFFSET(0xc8), 0x41, 0, 0, 0);
@@ -866,7 +866,7 @@ extern "C" void fn_80136828(void* this_) {
                     strcpy((*(J2DTextBox**)(t + GAME_CONTEXT_OFFSET(0xc0)))->getStringPtr(), t + GAME_CONTEXT_OFFSET(0xc8));
                     (*(J2DTextBox**)(t + GAME_CONTEXT_OFFSET(0xc4)))->setAlpha(*(s32*)(t + 0x68));
                     (*(J2DTextBox**)(t + GAME_CONTEXT_OFFSET(0xc0)))->setAlpha(*(s32*)(t + 0x68));
-                    fn_8013B490(lbl_8053AB10);
+                    Graphics_SetOrthoPort(gGraphicsMgr);
                     (*(J2DTextBox**)(t + GAME_CONTEXT_OFFSET(0xc4)))->draw(lbl_8053CD84, lbl_8053CD88 + y, lbl_8053CD8C + (f32)(int)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 4), (J2DTextBoxHBinding)0);
                     (*(J2DTextBox**)(t + GAME_CONTEXT_OFFSET(0xc0)))->draw(lbl_8053CD90, y, lbl_8053CD8C + (f32)(int)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 4), (J2DTextBoxHBinding)0);
                 }
@@ -886,140 +886,140 @@ extern "C" void fn_80136828(void* this_) {
             break;
         case 9:
             JFWDisplay::getManager()->setClearColor(JUtility::TColor(0x19, 0x19, 0x19, 0));
-            fn_8013BB64(lbl_8053AB10);
+            fn_8013BB64(gGraphicsMgr);
             fn_80139D3C(*(void**)(t + 4));
-            fn_8013BB18(lbl_8053AB10);
+            fn_8013BB18(gGraphicsMgr);
             fn_80139CC4(*(void**)(t + 4));
-            fn_8013B71C(lbl_8053AB10);
+            fn_8013B71C(gGraphicsMgr);
             fn_80139C84(*(void**)(t + 4));
-            fn_8013B618(lbl_8053AB10);
+            fn_8013B618(gGraphicsMgr);
             fn_80139C5C(*(void**)(t + 4));
-            fn_8043D39C(lbl_8053AED0);
-            fn_8043DB58(lbl_8053AED0);
+            fn_8043D39C(gHud);
+            fn_8043DB58(gHud);
             fn_8037AF80(lbl_8053AD70);
-            fn_8013B4F8(lbl_8053AB10);
+            fn_8013B4F8(gGraphicsMgr);
             fn_8037AF4C(lbl_8053AD70);
             break;
         case 10:
             JFWDisplay::getManager()->setClearColor(JUtility::TColor(0, 0, 0, 0));
-            fn_8013BB64(lbl_8053AB10);
+            fn_8013BB64(gGraphicsMgr);
             fn_80139D3C(*(void**)(t + 4));
-            fn_8013BB18(lbl_8053AB10);
-            if (*(u8*)(lbl_8053AAF8 + 0x7f) == 0 || *(u8*)(lbl_8053AAF8 + 0x7e) == 1) {
+            fn_8013BB18(gGraphicsMgr);
+            if (*(u8*)(gGameContext + 0x7f) == 0 || *(u8*)(gGameContext + 0x7e) == 1) {
                 fn_802AC98C(lbl_8053ACA0);
             }
             fn_80139CC4(*(void**)(t + 4));
-            fn_8013B71C(lbl_8053AB10);
+            fn_8013B71C(gGraphicsMgr);
             fn_80139C84(*(void**)(t + 4));
-            fn_8013B618(lbl_8053AB10);
+            fn_8013B618(gGraphicsMgr);
             fn_80139C5C(*(void**)(t + 4));
-            if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1 && *(u8*)(lbl_8053AAF8 + 0x7e) == 0) {
+            if (*(u8*)(gGameContext + 0x7f) == 1 && *(u8*)(gGameContext + 0x7e) == 0) {
                 fn_802AC98C(lbl_8053ACA0);
             }
             break;
         case 11:
             JFWDisplay::getManager()->setClearColor(JUtility::TColor(0x19, 0x19, 0x19, 0));
-            fn_8013BB64(lbl_8053AB10);
+            fn_8013BB64(gGraphicsMgr);
             fn_80139D3C(*(void**)(t + 4));
-            fn_8013BB18(lbl_8053AB10);
+            fn_8013BB18(gGraphicsMgr);
             fn_80139CC4(*(void**)(t + 4));
-            fn_8013B71C(lbl_8053AB10);
+            fn_8013B71C(gGraphicsMgr);
             fn_80139C84(*(void**)(t + 4));
-            fn_8013B538(lbl_8053AB10);
-            fn_804399A0(lbl_8053AEC8);
-            fn_8013B4F8(lbl_8053AB10);
+            fn_8013B538(gGraphicsMgr);
+            fn_804399A0(gGameOver);
+            fn_8013B4F8(gGraphicsMgr);
             fn_80139C5C(*(void**)(t + 4));
             fn_803DA6B4(lbl_8053ADC8);
             break;
         case 12:
             JFWDisplay::getManager()->setClearColor(JUtility::TColor(0, 0, 0, 0));
-            if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
-                fn_8013BB64(lbl_8053AB10);
+            if (*(u8*)(gGameContext + 0x7f) != 0) {
+                fn_8013BB64(gGraphicsMgr);
                 fn_8037A664(lbl_8053AD68);
-                fn_8013BAF4(lbl_8053AB10);
+                fn_8013BAF4(gGraphicsMgr);
                 fn_8037A580(lbl_8053AD68);
-                fn_8013B71C(lbl_8053AB10);
-                fn_8013B618(lbl_8053AB10);
+                fn_8013B71C(gGraphicsMgr);
+                fn_8013B618(gGraphicsMgr);
                 fn_803DA6B4(lbl_8053ADC8);
             } else {
-                fn_8013BB64(lbl_8053AB10);
-                fn_8013B71C(lbl_8053AB10);
+                fn_8013BB64(gGraphicsMgr);
+                fn_8013B71C(gGraphicsMgr);
                 fn_8037A664(lbl_8053AD68);
-                fn_8013BAF4(lbl_8053AB10);
+                fn_8013BAF4(gGraphicsMgr);
                 fn_8037A580(lbl_8053AD68);
-                fn_8013B618(lbl_8053AB10);
+                fn_8013B618(gGraphicsMgr);
                 fn_803DA6B4(lbl_8053ADC8);
             }
             break;
         case 13:
         case 14:
-            fn_8013BB64(lbl_8053AB10);
+            fn_8013BB64(gGraphicsMgr);
             fn_80139D3C(*(void**)(t + 4));
-            fn_8013BB18(lbl_8053AB10);
+            fn_8013BB18(gGraphicsMgr);
             fn_80139CC4(*(void**)(t + 4));
-            fn_8013B71C(lbl_8053AB10);
+            fn_8013B71C(gGraphicsMgr);
             fn_80139C84(*(void**)(t + 4));
-            fn_8013B618(lbl_8053AB10);
+            fn_8013B618(gGraphicsMgr);
             fn_80139C5C(*(void**)(t + 4));
             break;
         case 17:
         case 18:
             JFWDisplay::getManager()->setClearColor(JUtility::TColor(0x19, 0x19, 0x19, 0));
-            fn_8013BB64(lbl_8053AB10);
+            fn_8013BB64(gGraphicsMgr);
             fn_80139D3C(*(void**)(t + 4));
-            fn_8013BB18(lbl_8053AB10);
+            fn_8013BB18(gGraphicsMgr);
             fn_80139CC4(*(void**)(t + 4));
-            fn_8013B71C(lbl_8053AB10);
+            fn_8013B71C(gGraphicsMgr);
             fn_80139C84(*(void**)(t + 4));
-            fn_8013B618(lbl_8053AB10);
+            fn_8013B618(gGraphicsMgr);
             break;
         case 22:
             JFWDisplay::getManager()->setClearColor(JUtility::TColor(0x19, 0x19, 0x19, 0));
-            fn_8013BB64(lbl_8053AB10);
+            fn_8013BB64(gGraphicsMgr);
             if (*(void**)(t + 0x1c) != 0) {
-                if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
-                    fn_8013BB64(lbl_8053AB10);
+                if (*(u8*)(gGameContext + 0x7f) != 0) {
+                    fn_8013BB64(gGraphicsMgr);
                     fn_8037A664(lbl_8053AD68);
-                    fn_8013BAF4(lbl_8053AB10);
+                    fn_8013BAF4(gGraphicsMgr);
                     fn_8037A580(lbl_8053AD68);
-                    fn_8013B71C(lbl_8053AB10);
-                    fn_8013B618(lbl_8053AB10);
+                    fn_8013B71C(gGraphicsMgr);
+                    fn_8013B618(gGraphicsMgr);
                     fn_803DA6B4(lbl_8053ADC8);
                 } else {
-                    fn_8013BB64(lbl_8053AB10);
-                    fn_8013B71C(lbl_8053AB10);
+                    fn_8013BB64(gGraphicsMgr);
+                    fn_8013B71C(gGraphicsMgr);
                     fn_8037A664(lbl_8053AD68);
-                    fn_8013BAF4(lbl_8053AB10);
+                    fn_8013BAF4(gGraphicsMgr);
                     fn_8037A580(lbl_8053AD68);
-                    fn_8013B618(lbl_8053AB10);
+                    fn_8013B618(gGraphicsMgr);
                     fn_803DA6B4(lbl_8053ADC8);
                 }
             } else {
                 if (*(void**)(t + 4) != 0) {
                     fn_80139D3C(*(void**)(t + 4));
                 }
-                fn_8013BB18(lbl_8053AB10);
+                fn_8013BB18(gGraphicsMgr);
                 if (*(void**)(t + 4) != 0) {
                     fn_80139CC4(*(void**)(t + 4));
                 }
                 if (*(void**)(t + 0x30) != 0) {
                     fn_8039013C(lbl_8053AD80);
                 }
-                fn_8013B71C(lbl_8053AB10);
+                fn_8013B71C(gGraphicsMgr);
                 if (*(void**)(t + 4) != 0) {
                     fn_80139C84(*(void**)(t + 4));
                 }
-                fn_8013B618(lbl_8053AB10);
+                fn_8013B618(gGraphicsMgr);
                 if (*(void**)(t + 0x30) != 0) {
                     fn_80390108(lbl_8053AD80);
                 }
                 if (*(void**)(t + 4) != 0) {
                     fn_80139C5C(*(void**)(t + 4));
-                    fn_8043D39C(lbl_8053AED0);
-                    fn_8043DB58(lbl_8053AED0);
+                    fn_8043D39C(gHud);
+                    fn_8043DB58(gHud);
                     if (*(u8*)((char*)lbl_8053AD70 + 0xc) != 0) {
                         fn_8037AF80(lbl_8053AD70);
-                        fn_8013B4F8(lbl_8053AB10);
+                        fn_8013B4F8(gGraphicsMgr);
                         fn_8037AF4C(lbl_8053AD70);
                     }
                 }
@@ -1044,9 +1044,9 @@ extern "C" void fn_80136828(void* this_) {
     }
 }
 
-extern "C" void* fn_8030AAF4(s32);
+extern "C" void* PlayerIndexToPadChannel(s32);
 extern "C" u8 fn_8030A308(void*, void*);
-extern void* lbl_8053AD30;
+extern void* gPadState;
 extern void* lbl_8053AD68;
 extern void* lbl_8053ACA8;
 extern "C" void fn_8037A708(void*);
@@ -1054,16 +1054,16 @@ extern "C" void fn_802B1610(void*, s32, s32);
 
 extern "C" {
 void* fn_8008E328(s32);
-void fn_8008DF30(s16, s32);
+void JUTGamePad_CRumble_stopMotor(s16, s32);
 void PlayMenuSound(void*, s32, s32);
-void* fn_8030AAF4(s32);
+void* PlayerIndexToPadChannel(s32);
 u8 fn_802DCD0C(void*);
 u8 fn_802DEBF8(void*);
 void fn_80458F04(void*, u32);
 void Sound_StartBgm(void*, u32, s32, u8);
 void* GetAreaManager(void);
 void fn_8030A43C(void*);
-void fn_8008DED8(s16);
+void JUTGamePad_CRumble_startMotor(s16);
 u8 fn_802B1DCC(void*);
 u8 AnimTable_IsField0xdcLessThan3(void*, void*);
 u8 AnimTable_IsField0xe0LessThan3(void*, void*);
@@ -1074,7 +1074,7 @@ void TitleScreen_Start(void*);
 void fn_8013BBE0(void*);
 void fn_803A34A0(void*);
 s32 TitleScreen_GetResult(void);
-void fn_803DF9E8(void*);
+void FsaModeMenu_ResetChoices(void*);
 void fn_803DF810(void*);
 s32 fn_803DAC3C(void);
 void fn_803CF504(void*);
@@ -1133,7 +1133,7 @@ extern u8 gSaveSlots[];
 extern void* lbl_8053AD68;
 extern void* lbl_8053ACA8;
 extern char* lbl_8053AAF0;
-extern char lbl_8050DB0C[];
+extern char gMenuSettings[];
 extern const f32 lbl_8053CD74;
 extern const f32 lbl_8053CDA4;
 extern const f32 lbl_8053CDA8;
@@ -1141,18 +1141,18 @@ extern const f32 lbl_8053CDAC;
 extern u8 JUTGamePad_sResetOccurred;
 extern void (*lbl_8053A93C)(s32, s32);
 extern s32 lbl_8053A940;
-extern void* lbl_8053AD30;
+extern void* gPadState;
 extern void* gSoundMgr;
 extern void* lbl_8053ACA0;
 extern void* lbl_8053AD80;
 extern void* gTitleScreen;
 extern void* gFsaModeMenu;
-extern void* lbl_8053ADB0;
+extern void* gMenu803C;
 extern void* gCurrentMenu;
 extern void* lbl_8053AD90;
 extern void* lbl_8053AD70;
-extern void* lbl_8053AED0;
-extern void* lbl_8053AEC8;
+extern void* gHud;
+extern void* gGameOver;
 extern void* lbl_8053AEE0;
 
 static inline void tu80134SetNext(char* const this_, s32 next) {
@@ -1165,14 +1165,14 @@ static inline void tu80134SetNext(char* const this_, s32 next) {
 static inline s32 tu80134FindPlayer() {
     for (s32 i = 0; i < 4; i++) {
         if ((u8)fn_8013997C(i) != 0) {
-            if (!AnimTable_IsField0xdcLessThan3(lbl_8053AD30, fn_8030AAF4(i)) &&
-                !AnimTable_IsField0xe0LessThan3(lbl_8053AD30, fn_8030AAF4(i))) {
+            if (!AnimTable_IsField0xdcLessThan3(gPadState, PlayerIndexToPadChannel(i)) &&
+                !AnimTable_IsField0xe0LessThan3(gPadState, PlayerIndexToPadChannel(i))) {
                 return i + 1;
             }
-            if ((u8)fn_8013997C(i) == 1 && !AnimTable_IsField0xdcLessThan3(lbl_8053AD30, fn_8030AAF4(i))) {
+            if ((u8)fn_8013997C(i) == 1 && !AnimTable_IsField0xdcLessThan3(gPadState, PlayerIndexToPadChannel(i))) {
                 return i + 1;
             }
-            if ((u8)fn_8013997C(i) == 2 && !AnimTable_IsField0xe0LessThan3(lbl_8053AD30, fn_8030AAF4(i))) {
+            if ((u8)fn_8013997C(i) == 2 && !AnimTable_IsField0xe0LessThan3(gPadState, PlayerIndexToPadChannel(i))) {
                 return i + 1;
             }
         }
@@ -1180,7 +1180,7 @@ static inline s32 tu80134FindPlayer() {
     return 0;
 }
 
-static inline s32 tu80134GetMode() { return *(s32*)(lbl_8053AAF8 + 0x4c); }
+static inline s32 tu80134GetMode() { return *(s32*)(gGameContext + 0x4c); }
 
 static inline u8 tu80134IsStoryMenuMode() {
     return tu80134GetMode() == 7 || tu80134GetMode() == 8 || tu80134GetMode() == 9 || tu80134GetMode() == 0x16 ||
@@ -1193,7 +1193,7 @@ static inline u8 tu80134IsBattleMenuMode() {
 }
 
 static inline bool tu80134IsMenuMode() {
-    if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
+    if (*(u8*)(gGameContext + 0x7f) != 0) {
         return tu80134IsStoryMenuMode() != 0;
     }
     return tu80134IsBattleMenuMode() != 0;
@@ -1202,15 +1202,15 @@ static inline bool tu80134IsMenuMode() {
 extern "C" void fn_80137300(char* this_) {
     (*(s32*)(this_ + 0x5c))++;
     fn_8030A43C(*(void**)(this_ + 8));
-    *(u8*)(lbl_8053AAF8 + 0x85) = 0;
+    *(u8*)(gGameContext + 0x85) = 0;
     char* p = (char*)fn_8008E328(0);
     if (*(s32*)(this_ + GAME_CONTEXT_OFFSET(0x108)) != 0) {
         if (*(s32*)(this_ + GAME_CONTEXT_OFFSET(0x10c)) == 0) {
-            fn_8008DED8(*(s16*)(p + 0x7c));
+            JUTGamePad_CRumble_startMotor(*(s16*)(p + 0x7c));
         }
         (*(s32*)(this_ + GAME_CONTEXT_OFFSET(0x108)))--;
     } else {
-        fn_8008DF30(*(s16*)(p + 0x7c), 0);
+        JUTGamePad_CRumble_stopMotor(*(s16*)(p + 0x7c), 0);
     }
     if (*(s32*)(this_ + 0x58) < 5 && fn_802B1DCC(lbl_8053ACA8) && lbl_80529DEC[0x24c] == 0) {
         *(s32*)(this_ + 0x58) = 5;
@@ -1256,7 +1256,7 @@ extern "C" void fn_80137300(char* this_) {
                     TitleScreen_Start(gTitleScreen);
                 }
             }
-            fn_8013BBE0(lbl_8053AB10);
+            fn_8013BBE0(gGraphicsMgr);
             if (gTitleScreen != 0) {
                 fn_803A34A0(gTitleScreen);
             }
@@ -1268,10 +1268,10 @@ extern "C" void fn_80137300(char* this_) {
         case 2:
             if (*(s32*)(this_ + 0x60) == 0) {
                 *(s32*)(this_ + 0x60) = 1;
-                fn_803DF9E8(gFsaModeMenu);
+                FsaModeMenu_ResetChoices(gFsaModeMenu);
             }
             fn_803DF810(gFsaModeMenu);
-            fn_8013BBE0(lbl_8053AB10);
+            fn_8013BBE0(gGraphicsMgr);
             if (fn_803DAC3C() != 2) {
                 if (fn_803DAC3C() == 1 || fn_803DAC3C() == 6) {
                     tu80134SetNext(this_, fn_803DAC3C());
@@ -1284,9 +1284,9 @@ extern "C" void fn_80137300(char* this_) {
         case 3:
             if (*(s32*)(this_ + 0x60) == 0) {
                 *(s32*)(this_ + 0x60) = 1;
-                fn_803CF504(lbl_8053ADB0);
+                fn_803CF504(gMenu803C);
             }
-            fn_803CE9EC(lbl_8053ADB0);
+            fn_803CE9EC(gMenu803C);
             if (fn_803CE4B0() != 3) {
                 if (fn_803CE4B0() == 1 || fn_803CE4B0() == 6) {
                     tu80134SetNext(this_, fn_803CE4B0());
@@ -1302,7 +1302,7 @@ extern "C" void fn_80137300(char* this_) {
                 fn_803A86A4(gCurrentMenu);
             }
             fn_803A8600(gCurrentMenu);
-            fn_8013BBE0(lbl_8053AB10);
+            fn_8013BBE0(gGraphicsMgr);
             if (fn_803A85E4() != 4) {
                 if (fn_803A85E4() == 1 || fn_803A85E4() == 6) {
                     tu80134SetNext(this_, fn_803A85E4());
@@ -1327,7 +1327,7 @@ extern "C" void fn_80137300(char* this_) {
                 *(s32*)(this_ + 0x60) = 1;
             }
             fn_803900C8(lbl_8053AD80);
-            fn_8013BBE0(lbl_8053AB10);
+            fn_8013BBE0(gGraphicsMgr);
             if (fn_8039003C() != 6) {
                 *(s32*)(this_ + 0x60) = 0;
                 *(s32*)(this_ + 0x64) = 0;
@@ -1338,17 +1338,17 @@ extern "C" void fn_80137300(char* this_) {
         case 8:
             switch (*(s32*)(this_ + 0x60)) {
             case 0:
-                if (*(u8*)(lbl_8053AAF8 + 0x7e) != 0) {
+                if (*(u8*)(gGameContext + 0x7e) != 0) {
                     *(s32*)(this_ + 0x64) = 300;
                 } else {
                     *(s32*)(this_ + 0x64) = 10;
                 }
                 (*(s32*)(this_ + 0x60))++;
-                *(f32*)(this_ + 0x8c) = *(s16*)(lbl_8050DB0C + 0x60);
+                *(f32*)(this_ + 0x8c) = *(s16*)(gMenuSettings + 0x60);
                 *(f32*)(this_ + 0x90) = lbl_8053CD74;
                 *(s32*)(this_ + 0x68) = 0xff;
                 *(s32*)(this_ + 0x6c) = 0xff;
-                if (*(u8*)(lbl_8053AAF8 + 0x7e) != 0) {
+                if (*(u8*)(gGameContext + 0x7e) != 0) {
                     *(u8*)(this_ + 0x80) = 1;
                     PlayMenuSound(*(void**)(this_ + GAME_CONTEXT_OFFSET(0xa0)), 0x23, -1);
                 }
@@ -1358,12 +1358,12 @@ extern "C" void fn_80137300(char* this_) {
                 if (*(s32*)(this_ + 0x64) == 0) {
                     *(s32*)(this_ + 0x64) = 40;
                     (*(s32*)(this_ + 0x60))++;
-                    if (*(u8*)(lbl_8053AAF8 + 0x7e) != 0) {
+                    if (*(u8*)(gGameContext + 0x7e) != 0) {
                         PlayMenuSound(*(void**)(this_ + GAME_CONTEXT_OFFSET(0xa0)), 0x24, -1);
                     }
                 }
                 if (*(f32*)(this_ + 0x8c) >= lbl_8053CDA4) {
-                    *(f32*)(this_ + 0x8c) -= lbl_8053CDA8 / *(s16*)(lbl_8050DB0C + 0x62);
+                    *(f32*)(this_ + 0x8c) -= lbl_8053CDA8 / *(s16*)(gMenuSettings + 0x62);
                     if (*(f32*)(this_ + 0x8c) < lbl_8053CDA4) {
                         *(f32*)(this_ + 0x8c) = lbl_8053CDA4;
                     }
@@ -1406,13 +1406,13 @@ extern "C" void fn_80137300(char* this_) {
             case 5:
                 break;
             }
-            fn_8013BBE0(lbl_8053AB10);
+            fn_8013BBE0(gGraphicsMgr);
             fn_80139D9C(*(void**)(this_ + 4));
             fn_80139D70(*(void**)(this_ + 4));
             break;
         case 9:
             fn_8037AEAC(lbl_8053AD70);
-            fn_8013BBE0(lbl_8053AB10);
+            fn_8013BBE0(gGraphicsMgr);
             *(s32*)(this_ + 0x4c) = fn_8037AE60();
             if (*(s32*)(this_ + 0x4c) != 9 && *(s32*)(this_ + 0x4c) != 7) {
                 *(s32*)(this_ + 0x4c) = 9;
@@ -1424,9 +1424,9 @@ extern "C" void fn_80137300(char* this_) {
             }
             break;
         case 10:
-            fn_8013BBE0(lbl_8053AB10);
+            fn_8013BBE0(gGraphicsMgr);
             fn_803B8C74(lbl_80529DEC[0x24f]);
-            if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0 && *(u8*)(lbl_8053AAF8 + 0x7e) == 0) {
+            if (*(u8*)(gGameContext + 0x7f) != 0 && *(u8*)(gGameContext + 0x7e) == 0) {
                 s32 a = *(s32*)(lbl_80529DEC + SHARED_STAGE);
                 s32 b = *(s32*)(lbl_80529DEC + SHARED_STAGE_PART);
                 if (a < 8 && b < 4) {
@@ -1455,24 +1455,24 @@ extern "C" void fn_80137300(char* this_) {
             } else {
                 tu80134SetNext(this_, 0xc);
             }
-            fn_8043D644(lbl_8053AED0);
+            fn_8043D644(gHud);
             break;
         case 11: {
-            fn_8013BBE0(lbl_8053AB10);
+            fn_8013BBE0(gGraphicsMgr);
             fn_80139D9C(*(void**)(this_ + 4));
             fn_80139D70(*(void**)(this_ + 4));
-            fn_8043D644(lbl_8053AED0);
-            s32 r = fn_80438E94(lbl_8053AEC8);
+            fn_8043D644(gHud);
+            s32 r = fn_80438E94(gGameOver);
             if (r == 7) {
                 fn_80139BE8(*(void**)(this_ + 4));
-                fn_8013B4C0(lbl_8053AB10);
+                fn_8013B4C0(gGraphicsMgr);
                 tu80134SetNext(this_, 0xc);
                 lbl_80529DEC[0x237] = 8;
                 *(s32*)(this_ + 0x60) = 0;
             } else if (r == 5) {
-                fn_8013BBE0(lbl_8053AB10);
+                fn_8013BBE0(gGraphicsMgr);
                 fn_80139D9C(*(void**)(this_ + 4));
-                fn_80438E10(lbl_8053AEC8, 0);
+                fn_80438E10(gGameOver, 0);
                 if (*(u32*)(lbl_80529DEC + 0x1ac) != 0) {
                     Sound_StartBgm(*(void**)(this_ + GAME_CONTEXT_OFFSET(0xa0)), *(u32*)(lbl_80529DEC + 0x1ac), 0, 0);
                 }
@@ -1482,7 +1482,7 @@ extern "C" void fn_80137300(char* this_) {
             break;
         }
         case 12:
-            fn_8013BBE0(lbl_8053AB10);
+            fn_8013BBE0(gGraphicsMgr);
             MsgMgr_Update();
             fn_8037A174(lbl_8053AD68);
             if (fn_8037A120() == 7) {
@@ -1496,12 +1496,12 @@ extern "C" void fn_80137300(char* this_) {
                     *(u8*)(this_ + 0x84) = 1;
                 } else {
                     tu80134SetNext(this_, 1);
-                    fn_8013B4C0(lbl_8053AB10);
+                    fn_8013B4C0(gGraphicsMgr);
                     Sound_StopBgm(*(void**)(this_ + GAME_CONTEXT_OFFSET(0xa0)), 10);
                 }
             } else if (fn_8037A120() == 8 || fn_8037A120() == 9) {
-                if (*(u8*)(lbl_8053AAF8 + 0x7e) != 0) {
-                    if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0 &&
+                if (*(u8*)(gGameContext + 0x7e) != 0) {
+                    if (*(u8*)(gGameContext + 0x7f) != 0 &&
                         ((*(s32*)(lbl_80529DEC + SHARED_STAGE) == 0 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2) ||
                          (*(s32*)(lbl_80529DEC + SHARED_STAGE) == 1 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2) ||
                          (*(s32*)(lbl_80529DEC + SHARED_STAGE) == 2 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2) ||
@@ -1517,7 +1517,7 @@ extern "C" void fn_80137300(char* this_) {
                         lbl_80529DEC[0x237] = 6;
                     }
                     tu80134SetNext(this_, 6);
-                    fn_8013B4C0(lbl_8053AB10);
+                    fn_8013B4C0(gGraphicsMgr);
                     Sound_StopBgm(*(void**)(this_ + GAME_CONTEXT_OFFSET(0xa0)), 10);
                 } else {
                     if (lbl_80529DEC[0x237] == 8) {
@@ -1526,7 +1526,7 @@ extern "C" void fn_80137300(char* this_) {
                         lbl_80529DEC[0x237] = 6;
                     }
                     tu80134SetNext(this_, 6);
-                    fn_8013B4C0(lbl_8053AB10);
+                    fn_8013B4C0(gGraphicsMgr);
                     Sound_StopBgm(*(void**)(this_ + GAME_CONTEXT_OFFSET(0xa0)), 10);
                 }
             }
@@ -1558,11 +1558,11 @@ extern "C" void fn_80137300(char* this_) {
                 *(s32*)(this_ + 0x58) = 4;
                 *(s32*)(this_ + 0x4c) = 7;
             }
-            fn_8013BBE0(lbl_8053AB10);
+            fn_8013BBE0(gGraphicsMgr);
             fn_80139D9C(*(void**)(this_ + 4));
             break;
         case 19:
-            fn_8013BBE0(lbl_8053AB10);
+            fn_8013BBE0(gGraphicsMgr);
             fn_80139D9C(*(void**)(this_ + 4));
             fn_802DA010(GetAreaManager());
             tu80134SetNext(this_, 7);
@@ -1572,7 +1572,7 @@ extern "C" void fn_80137300(char* this_) {
                 *(s32*)(this_ + 0x58) = 4;
                 *(s32*)(this_ + 0x4c) = 7;
             }
-            fn_8013BBE0(lbl_8053AB10);
+            fn_8013BBE0(gGraphicsMgr);
             fn_80139D9C(*(void**)(this_ + 4));
             break;
         case 22: {
@@ -1604,7 +1604,7 @@ extern "C" void fn_80137300(char* this_) {
                 if (*(void**)(this_ + 4) != 0) {
                     fn_80139BE8(*(void**)(this_ + 4));
                 }
-                fn_8013B4C0(lbl_8053AB10);
+                fn_8013B4C0(gGraphicsMgr);
             }
             fn_80135A04(this_, *(s32*)(this_ + 0x50));
             *(s32*)(this_ + 0x58) = 8;
@@ -1689,15 +1689,15 @@ extern "C" void fn_80137300(char* this_) {
         *(u8*)(this_ + 0x95) = 0;
         fn_80458658(gSoundMgr, 0);
     }
-    fn_8013BBBC(lbl_8053AB10);
+    fn_8013BBBC(gGraphicsMgr);
     fn_80304FB0(*(void**)(this_ + 0xc));
-    *(s32*)(lbl_8053AAF8 + 0xb4) = *(s32*)(lbl_8053AAF8 + 0xb4) * 0x19660d + 0x3c6ef35f;
+    *(s32*)(gGameContext + 0xb4) = *(s32*)(gGameContext + 0xb4) * 0x19660d + 0x3c6ef35f;
 }
 
 extern "C" s32 Game_CountActivePlayers(void) {
     s32 n = 0;
     for (int i = 0; i < 4; i++) {
-        if (*(u8*)(lbl_8053AAF8 + 0x82) & (u8)(1 << i)) {
+        if (*(u8*)(gGameContext + 0x82) & (u8)(1 << i)) {
             n++;
         }
     }
@@ -1705,12 +1705,12 @@ extern "C" s32 Game_CountActivePlayers(void) {
 }
 
 extern "C" BOOL fn_80138AB0(void) {
-    if (*(u8*)(lbl_8053AAF8 + 0x7e) == 1) {
-        if (fn_8030A308(lbl_8053AD30, fn_8030AAF4(0)) && fn_8030A308(lbl_8053AD30, fn_8030AAF4(1)) &&
-            fn_8030A308(lbl_8053AD30, fn_8030AAF4(2)) && fn_8030A308(lbl_8053AD30, fn_8030AAF4(3))) {
+    if (*(u8*)(gGameContext + 0x7e) == 1) {
+        if (fn_8030A308(gPadState, PlayerIndexToPadChannel(0)) && fn_8030A308(gPadState, PlayerIndexToPadChannel(1)) &&
+            fn_8030A308(gPadState, PlayerIndexToPadChannel(2)) && fn_8030A308(gPadState, PlayerIndexToPadChannel(3))) {
             return TRUE;
         }
-    } else if (fn_8030A308(lbl_8053AD30, fn_8030AAF4(0))) {
+    } else if (fn_8030A308(gPadState, PlayerIndexToPadChannel(0))) {
         return TRUE;
     }
     return FALSE;
@@ -1718,7 +1718,7 @@ extern "C" BOOL fn_80138AB0(void) {
 
 extern "C" void fn_80139958(void) { fn_8037A708(lbl_8053AD68); }
 
-extern "C" s32 fn_8013997C(s32 i) { return (*(u8*)(lbl_8053AAF8 + 0x83) >> (i * 2)) & 3; }
+extern "C" s32 fn_8013997C(s32 i) { return (*(u8*)(gGameContext + 0x83) >> (i * 2)) & 3; }
 
 extern "C" void fn_80139994(s32 a, s32 b) { fn_802B1610(lbl_8053ACA8, a, b); }
 
@@ -1730,7 +1730,7 @@ extern void* lbl_8053AD70;
 extern "C" void fn_8037ADA4(void*);
 extern "C" void PlayMenuSound(void*, s32, s32);
 extern "C" void fn_804593D4(void*);
-extern "C" void fn_8008DF30(s16, s32);
+extern "C" void JUTGamePad_CRumble_stopMotor(s16, s32);
 extern "C" void fn_8008E2B8(void*, s16);
 extern "C" u8 GbaLink_GetState(s32);
 
@@ -1769,12 +1769,12 @@ extern "C" void fn_80134D20(char* this_, u8 flag) {
     char* drive = (char*)fn_8008E328(0);
     *(s32*)(this_ + GAME_CONTEXT_OFFSET(0x10c)) = 0;
     *(s32*)(this_ + GAME_CONTEXT_OFFSET(0x108)) = 0;
-    fn_8008DF30(*(s16*)(drive + 0x7c), 0);
+    JUTGamePad_CRumble_stopMotor(*(s16*)(drive + 0x7c), 0);
     fn_8008E2B8(drive + 0x68, *(s16*)(drive + 0x7c));
 }
 
 extern "C" void fn_80136500(u8* this_) {
-    char* g = lbl_8053AAF8;
+    char* g = gGameContext;
     u8 paused = *(u8*)(g + 0x94);
     if (*(u8*)(g + 0x96) != 0) {
         paused = 1;
@@ -1802,17 +1802,17 @@ extern "C" u8 fn_8037ADD8(void*);
 extern "C" void fn_80136364(char* this_) {
     if (*(u8*)(this_ + GAME_FLAG_FE) != 1) return;
     if (fn_802DCD0C(GetAreaManager())) return;
-    if (*(s32*)(lbl_8053AAF8 + 0x4c) == 0xb) return;
-    if (Pad_IsTriggered(lbl_8053AD30, 0x1000, -1) == 0) return;
+    if (*(s32*)(gGameContext + 0x4c) == 0xb) return;
+    if (Pad_IsTriggered(gPadState, 0x1000, -1) == 0) return;
     if (fn_8037AD34(lbl_8053AD70)) return;
     if (fn_8037ACC4(lbl_8053AD70)) return;
-    if (*(u8*)(lbl_8053AAF8 + 0x85) == 1) {
+    if (*(u8*)(gGameContext + 0x85) == 1) {
         if (*(s32*)(this_ + 0x54) == 7) {
             fn_801365E8(this_, *(s32*)(this_ + 0x74), *(s32*)(this_ + 0x78), 0);
         } else {
             fn_80136798(this_, *(s32*)(this_ + 0x54), 0);
         }
-    } else if (!fn_802DEBF8(lbl_8053AAF8) && fn_8037ADD8(lbl_8053AD70)) {
+    } else if (!fn_802DEBF8(gGameContext) && fn_8037ADD8(lbl_8053AD70)) {
         fn_80134D20(this_, 1);
     }
 }
@@ -1825,7 +1825,7 @@ extern "C" void fn_80138B7C(char* this_) {
     s32 cnt = *(s32*)((char*)GetAreaManager() + 0x1328c);
     s32 st = *(s32*)((char*)GetAreaManager() + 0x34);
     if (st == 0x11) return;
-    if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
+    if (*(u8*)(gGameContext + 0x7f) == 1) {
         if (st == 0x14 || st == 0x1e) {
             fn_80458F04(*(void**)(this_ + GAME_CONTEXT_OFFSET(0xa0)), lbl_804652F0[st]);
         } else {
@@ -1858,7 +1858,7 @@ extern "C" f32 FormatMessageAndMeasure(char*, s32, s32, s32, s32);
 
 struct BootCfgB { u8 pad[0x21a]; u8 m21A, m21B; u8 pad2[0x249 - 0x21c]; u8 m249; };
 
-inline f32 randF_80138C9C(char* game = lbl_8053AAF8, int multiplier = 0x19660d) {
+inline f32 randF_80138C9C(char* game = gGameContext, int multiplier = 0x19660d) {
     u32* seed = (u32*)(game + GAME_RNG_SEED);
     *seed = multiplier * *seed + 1013904223;
     u32 bits = (*seed >> 9) | 0x3f800000;
@@ -1912,7 +1912,7 @@ extern "C" void fn_80138C9C(char* this_) {
     };
     LocalGame* self = (LocalGame*)this_;
     self->ma0[5] = 4;
-    fn_8013BE04(lbl_8053AB10);
+    fn_8013BE04(gGraphicsMgr);
     fn_802ACB58(self->m10);
     getInstance__10ScreenFadeFv();
     fn_80119D48();
@@ -1950,7 +1950,7 @@ extern "C" void fn_80138C9C(char* this_) {
     self->m83 = 0;
     self->mff = 0;
     self->mf0 = 0.0f;
-    self->m86 = (s32)(2.0f * ((LocalGame*)lbl_8053AAF8)->mRnd.get_ufloat_1()) & 1;
+    self->m86 = (s32)(2.0f * ((LocalGame*)gGameContext)->mRnd.get_ufloat_1()) & 1;
     self->mf4 = FormatMessageAndMeasure(self->mc8, 0x42, 0, 0, 0);
     strcpy(self->mc4->getStringPtr(), self->mc8);
     strcpy(self->mc0->getStringPtr(), self->mc8);
@@ -1972,7 +1972,7 @@ extern "C" void* fn_80138E78(GameContext* context, s16 deleteFlag) {
         primaryPad = fn_8008E328(0);
         context->unk_0x10c = 0;
         context->unk_0x108 = 0;
-        fn_8008DF30(*(s16*)((u8*)primaryPad + 0x7c), 0);
+        JUTGamePad_CRumble_stopMotor(*(s16*)((u8*)primaryPad + 0x7c), 0);
         fn_8008E2B8((u8*)primaryPad + 0x68, *(s16*)((u8*)primaryPad + 0x7c));
         if (context->unk_0x104 != 0) {
             __dl__FPv(context->unk_0x104);
@@ -1984,7 +1984,7 @@ extern "C" void* fn_80138E78(GameContext* context, s16 deleteFlag) {
         delete context->messageMgr;
         context->messageMgr = 0;
 
-        delete (TuOwnedObject*)lbl_8053AB10;
+        delete (TuOwnedObject*)gGraphicsMgr;
         delete context->unk_0x08;
 
         delete context->unk_0x0c;
@@ -2087,7 +2087,7 @@ extern "C" void* fn_80440FDC(void*);
 extern "C" void* fn_80431D84(void*);
 extern "C" void* GetSharedArchiveResource(u32, void*);
 #if defined(VERSION_G4SP01)
-extern "C" void* fn_80403084(u32, void*);
+extern "C" void* UI_GetArchive4CResource(u32, void*);
 extern "C" s32 fn_800219A0(void);
 extern char lbl_8055A318[8];
 #endif
@@ -2105,7 +2105,7 @@ extern "C" void* fn_80139300(char* this_) {
     u8* base = (u8*)lbl_804652F0;
     *(void**)this_ = lbl_8049EF20;
     __ct__Q25JMath13TRandom_fast_FUl(this_ + GAME_RNG_SEED, 0);
-    lbl_8053AAF8 = this_;
+    gGameContext = this_;
     *(s32*)(this_ + GAME_CONTEXT_OFFSET(0x9c)) = *(s32*)(lbl_80529DEC + 4);
     *(s32*)(this_ + 0x98) = *(s32*)(lbl_80529DEC + 8);
 #if defined(VERSION_G4SP01)
@@ -2127,7 +2127,7 @@ extern "C" void* fn_80139300(char* this_) {
     if (p != 0) {
         p = fn_8013BFEC(p, *(JKRHeap**)(this_ + 0x98));
     }
-    lbl_8053AB10 = (char*)p;
+    gGraphicsMgr = (char*)p;
 
     *(s32*)(this_ + 8) = *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x5c));
     *(s32*)(this_ + 0xc) = *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x60));
@@ -2195,7 +2195,7 @@ extern "C" void* fn_80139300(char* this_) {
     *(u8*)(this_ + 0x87) = 0;
 
 #if defined(VERSION_G4SP01)
-    void* tex = fn_80403084('TIMG', base + 0xc3c);
+    void* tex = UI_GetArchive4CResource('TIMG', base + 0xc3c);
 #else
     void* tex = GetSharedArchiveResource(0x54494d47, base + 0x5e8);
 #endif
@@ -2207,12 +2207,12 @@ extern "C" void* fn_80139300(char* this_) {
     (*(J2DPicture**)(this_ + GAME_CONTEXT_OFFSET(0xb8)))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(255, 210, 0, 255));
 #if defined(VERSION_G4SP01)
     if (fn_800219A0() == 1) {
-        tex = fn_80403084('TIMG', lbl_8055A318);
+        tex = UI_GetArchive4CResource('TIMG', lbl_8055A318);
     } else {
-        tex = (*(JKRFileLoader**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource('TIMG', lbl_8055A318);
+        tex = (*(JKRFileLoader**)(gGameContext + GAME_UI_ARCHIVE))->getResource('TIMG', lbl_8055A318);
     }
 #else
-    tex = (*(JKRFileLoader**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource('TIMG', lbl_8053CDB0);
+    tex = (*(JKRFileLoader**)(gGameContext + GAME_UI_ARCHIVE))->getResource('TIMG', lbl_8053CDB0);
 #endif
     p = operator new(0x168, *(JKRHeap**)(this_ + 0x98), 0);
     if (p != 0) {

@@ -111,9 +111,9 @@ J3DMaterial* J3DMaterialFactory_v21::create(J3DMaterial* material, int idx, u32 
 	u32 tevStageNum;
 	u32 texGenFlag;
 	u32 texGenNum;
-	u32 peFlag;
-	u32 texNoNum;
 	u32 colorFlag;
+	u32 texNoNum;
+	u32 peFlag;
 	u32 indFlag;
 	u32 numStages = countMaterialStages(this, idx);
 	tevStageNum = (flags >> 16) & 0x1f;
@@ -164,12 +164,15 @@ J3DMaterial* J3DMaterialFactory_v21::create(J3DMaterial* material, int idx, u32 
 	for (u8 i = 0; i < tevStageNum; i++) {
 		material->mTevBlock->setTevOrder(i, fn_800E0D3C(this, idx, i));
 	}
+	u32 no;
+	u16* swap;
 	for (u8 i = 0; i < tevStageNum; i++) {
 		J3DMaterialInitData_v21* data = &mInitData[mMatRemapTable[idx]];
-		material->mTevBlock->setTevStage(i, newTevStage(idx, i));
-		if (data->mTevSwapModeInfoIndex[i] != 0xffff) {
-			material->mTevBlock->getTevStage(i)->setTexSel(mTevSwapModeInfo[data->mTevSwapModeInfoIndex[i]].mTexSel);
-			material->mTevBlock->getTevStage(i)->setRasSel(mTevSwapModeInfo[data->mTevSwapModeInfoIndex[i]].mRasSel);
+		material->mTevBlock->setTevStage((no = i), newTevStage(idx, i));
+		swap = &data->mTevSwapModeInfoIndex[no];
+		if (*swap != 0xffff) {
+			material->mTevBlock->getTevStage(no)->setTexSel(mTevSwapModeInfo[*swap].mTexSel);
+			material->mTevBlock->getTevStage(no)->setRasSel(mTevSwapModeInfo[*swap].mRasSel);
 		}
 	}
 	for (u8 i = 0; i < 4; i++) {

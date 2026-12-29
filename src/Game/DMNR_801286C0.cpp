@@ -6,15 +6,15 @@
 extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119998(void*, s32, s32, s32, s32, s32, s32, s32);
 extern "C" void DemoState_PauseClock(void*);
-extern "C" void fn_801184F0(void*, s32);
+extern "C" void DemoState_End(void*, s32);
 extern "C" void Sound_StartBgm(void*, s32, s32, s32);
 extern "C" void Sound_StopBgm(void*, s32);
 extern "C" void fn_8022FE80(s32, void*, void*, s32, s32);
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_802D9FF4(void*, s32, s32);
+extern "C" void AreaManager_SetDestination(void*, s32, s32);
 extern "C" void fn_802DA8DC(void*);
 extern "C" void* GetActorPool(void);
-extern "C" s32 fn_801F7A08(void*, s32);
+extern "C" s32 ActorPool_FindFirstOfType(void*, s32);
 extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" void detach__5ActorFv(void*);
 extern "C" void Actor_CreateByID(void*, s32, s32, void*, s32, s32, s32);
@@ -133,7 +133,7 @@ extern "C" void fn_80128728(void* actor, s32 nextState) {
         Sound_StopBgm(gSoundMgr, 0x96);
         break;
     case 9: {
-        s32 eventHandle = fn_801F7A08(GetActorPool(), 'SEV2');
+        s32 eventHandle = ActorPool_FindFirstOfType(GetActorPool(), 'SEV2');
         if (eventHandle >= 0) {
             void* eventActor = ActorPool_GetByHandle(GetActorPool(), eventHandle);
             if (eventActor != 0) {
@@ -143,8 +143,8 @@ extern "C" void fn_80128728(void* actor, s32 nextState) {
         break;
     }
     case 10:
-        fn_801184F0(GetDemoState(), 0);
-        fn_802D9FF4(GetAreaManager(), 2, 4);
+        DemoState_End(GetDemoState(), 0);
+        AreaManager_SetDestination(GetAreaManager(), 2, 4);
         fn_802DA8DC(GetAreaManager());
         // Fall through.
     case 2:
@@ -185,9 +185,9 @@ extern "C" void fn_80128B34(void* p) {
     }
 }
 
-extern "C" void* lbl_8053AB10;
+extern "C" void* gGraphicsMgr;
 extern "C" void* gPrologueText;
-extern "C" void* lbl_8053AAF8;
+extern "C" void* gGameContext;
 extern "C" void* lbl_80539F38;
 extern "C" void fn_8010DF58(void* p);
 extern "C" void fn_8010DF98(void);
@@ -196,7 +196,7 @@ extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D7440(void* p, s32 x);
 extern "C" void fn_80128728(void* p, s32 x);
 extern "C" void fn_80128C58(s32 val) {
-    *(u8*)(*(u8**)((u8*)lbl_8053AB10 + 0x2c) + 0xc) = val;
+    *(u8*)(*(u8**)((u8*)gGraphicsMgr + 0x2c) + 0xc) = val;
 }
 
 extern "C" void fn_80128C68(char* p) {
@@ -209,12 +209,12 @@ extern "C" void fn_80128C68(char* p) {
 }
 
 extern "C" void fn_8010DF78(void* p);
-extern "C" s32 fn_801CD950(void* p, f32 a, f32 b);
+extern "C" s32 ApproachByStep(void* p, f32 a, f32 b);
 extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_801183BC(void* p);
 extern "C" void fn_8022FE80(s32 a, void* b, void* c, s32 d, s32 e);
 extern "C" s32 fn_803865B8(s32 a);
-extern "C" void fn_80388EEC(s32 a);
+extern "C" void Talk_TryFinish(s32 a);
 extern "C" void Sound_StopBgm(void* p, s32 x);
 extern "C" void fn_801186B0(void* p, s32 x);
 extern "C" void* gSoundMgr;
@@ -231,9 +231,9 @@ extern "C" void fn_80128CCC(char* p) {
     f32 f0, f1, f2, f3, f4;
     fn_8010DF78(p);
     f0 = lbl_8053CAF8;
-    *(u8*)(*(u8**)((u8*)lbl_8053AB10 + 0x24) + 0x179) = 1;
+    *(u8*)(*(u8**)((u8*)gGraphicsMgr + 0x24) + 0x179) = 1;
     f1 = *(f32*)(p + 0x10);
-    u8* obj = *(u8**)((u8*)lbl_8053AB10 + 0x24);
+    u8* obj = *(u8**)((u8*)gGraphicsMgr + 0x24);
     f3 = f0 + f1;
     f4 = *(f32*)(p + 0xc);
     f2 = f1 - f0;
@@ -249,7 +249,7 @@ extern "C" void fn_80128CCC(char* p) {
     }
     s32 v = *(s32*)(p + 0x230);
     if (v <= 9) {
-        u8* obj2 = *(u8**)((u8*)lbl_8053AB10 + 0x30);
+        u8* obj2 = *(u8**)((u8*)gGraphicsMgr + 0x30);
         if (obj2[0x284] == 0) {
             obj2[0x284] = 1;
             *(f32*)(obj2 + 0x28c) = lbl_8053CB00;
@@ -267,18 +267,18 @@ extern "C" void fn_80128CCC(char* p) {
         }
         break;
     case 1:
-        fn_801CD950(p + 0x238, lbl_8053CB04, lbl_8053CB08);
+        ApproachByStep(p + 0x238, lbl_8053CB04, lbl_8053CB08);
         if (*(u8*)getInstance__10ScreenFadeFv() == 0) {
             fn_80128728(p, 2);
         }
         break;
     case 2:
-        if (fn_801CD950(p + 0x238, lbl_8053CB0C, lbl_8053CB08) == 0) {
+        if (ApproachByStep(p + 0x238, lbl_8053CB0C, lbl_8053CB08) == 0) {
             fn_80128728(p, 3);
         }
         break;
     case 3:
-        fn_801CD950(p + 0x238, lbl_8053CB10, lbl_8053CB08);
+        ApproachByStep(p + 0x238, lbl_8053CB10, lbl_8053CB08);
         if (*(s32*)((u8*)getInstance__10ScreenFadeFv() + 4) >= 0xb3) {
             fn_801183BC(GetDemoState());
             u8* p2 = (u8*)getInstance__10ScreenFadeFv();
@@ -288,17 +288,17 @@ extern "C" void fn_80128CCC(char* p) {
     case 5:
         fn_8022FE80(0, *(void**)(p + 4), *(void**)(p + 0x198), 1, 0);
         if ((u8)fn_803865B8(0)) {
-            fn_80388EEC(0);
+            Talk_TryFinish(0);
             fn_801183BC(GetDemoState());
         }
         break;
     case 6:
-        fn_801CD950(p + 0x234, lbl_8053CB14, lbl_8053CB18);
+        ApproachByStep(p + 0x234, lbl_8053CB14, lbl_8053CB18);
         break;
     case 7:
         fn_8022FE80(0, *(void**)(p + 4), *(void**)(p + 0x198), 1, 0);
         if ((u8)fn_803865B8(0)) {
-            fn_80388EEC(0);
+            Talk_TryFinish(0);
             fn_801183BC(GetDemoState());
         }
         break;
@@ -313,7 +313,7 @@ extern "C" void fn_80128CCC(char* p) {
 #pragma dont_inline reset
 extern "C" void fn_80128F10(char* p) {
     fn_8010DF98();
-    DMNRSndObj* obj = *(DMNRSndObj**)((u8*)lbl_8053AAF8 + 0xa4);
+    DMNRSndObj* obj = *(DMNRSndObj**)((u8*)gGameContext + 0xa4);
     *(s32*)(p + 0x23c) = obj->v06(0x3f3f3f3f, lbl_80539F38);
     fn_802D7440(GetAreaManager(), 0);
     fn_80128728(p, 0);

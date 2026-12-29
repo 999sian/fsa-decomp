@@ -13,7 +13,7 @@ extern "C" void* fn_801D0F40(void* this_);
 
 extern "C" void UpdateEmitterPosition(void* h, JGeometry::TVec3<f32>* pos, u32 a, u32 b, u32 c);
 extern "C" u8* GetAreaManager(void);
-extern "C" u8 fn_801F2B7C(void* this_, u32 a, s32 b, u32 c);
+extern "C" u8 Actor_HitOverlappingPlayers(void* this_, u32 a, s32 b, u32 c);
 extern "C" void ItemBase_Init(void* this_);
 extern "C" void* SpawnParticleEffect(u32 id, JGeometry::TVec3<f32>* pos, u32 kind, u32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
 extern const f32 lbl_8053F378;
@@ -73,7 +73,7 @@ extern "C" void fn_801DCC98(BoibActor* this_) {
     bool inside = ItemBase_inArea(r, &this_->mPos.x);
     if (!inside) {
         this_->mActiveFlag = 0;
-    } else if (fn_801F2B7C(this_, this_->mHitType, -1, 0x18)) {
+    } else if (Actor_HitOverlappingPlayers(this_, this_->mHitType, -1, 0x18)) {
         this_->mActiveFlag = 0;
     }
 }

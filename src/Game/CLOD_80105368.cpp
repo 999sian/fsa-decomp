@@ -8,11 +8,11 @@
 extern "C" void v03__5ActorFv(void*);
 extern "C" u8* GetAreaManager(void);
 extern "C" s32 CLOD_IsPlayerRiding(char*,s32);
-extern "C" void fn_80239914(f32*,s32,s32);
+extern "C" void Players_RegisterArea(f32*,s32,s32);
 extern "C" u8 isRoomSwitchSet(void*,s32);
 extern "C" void fn_800FE3EC(void*,s32,JGeometry::TVec3f*,s32);
 extern "C" u8 fn_800FD894(void*,s32,s32,s32);
-extern "C" s32 fn_800FDEA0(void*,JGeometry::TVec3f*,JGeometry::TVec3f*,s32*,s32*,s32,f32);
+extern "C" s32 RailRing_CalcVelocity(void*,JGeometry::TVec3f*,JGeometry::TVec3f*,s32*,s32*,s32,f32);
 extern "C" u32 fn_800FE21C(void*,u8);
 extern "C" u8 fn_8022D75C(s32);
 extern "C" u8 fn_80230188(s32);
@@ -24,18 +24,18 @@ extern const f32 lbl_8053C234;
 
 extern "C" void v06__5ActorFv(void* this_);
 extern "C" void fn_802F745C(void* mgr, JGeometry::TVec3f* pos, s32 id, void* out);
-extern char* lbl_8053AB10;
+extern char* gGraphicsMgr;
 extern const f32 lbl_8053C23C;
 extern "C" void __ct__5ActorFv(void* this_);
 extern "C" void fn_801D267C(void* anim);
 extern void* lbl_8049CBE0[];
 extern const f32 lbl_8053C228;
 extern "C" void v01__5ActorFv(void* this_);
-extern "C" void fn_801D2608(void* anim, void* arg, s32 n);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void* anim, void* arg, s32 n);
 extern "C" void AnmSeqCtrl_SetSeq(void* anim, s32 a, s32 b, s32 c);
 extern "C" void fn_801D1F14(void* anim, f32 scale);
 extern u8 lbl_80539EC0;
-extern char* lbl_8053AAF8;
+extern char* gGameContext;
 extern const char* lbl_8049CBB0[][4];
 extern const f32 lbl_8053C250;
 extern const f32 lbl_8053C254;
@@ -64,7 +64,7 @@ extern "C" void fn_80105654(char* p) {
     }
     s32 id = ((s32*)(p + 0x2f8))[idx];
     if (*(s32*)(p + 0x4) < 8) {
-        fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), &pos, id, p + 0x308);
+        fn_802F745C(*(void**)(gGraphicsMgr + 0x20), &pos, id, p + 0x308);
     }
 }
 
@@ -81,7 +81,7 @@ extern "C" void CLOD_Update(char* clod) {
         JGeometry::TBox2f box;
         box.set(*(JGeometry::TBox2f*)(clod+0x60));
         box.addPos(*(JGeometry::TVec2f*)(clod+0xc));
-        fn_80239914((f32*)&box,*(s32*)(clod+4),*(s32*)(clod+0x198));
+        Players_RegisterArea((f32*)&box,*(s32*)(clod+4),*(s32*)(clod+0x198));
     }
     s32 vanishSwitch=*(s32*)(clod+0x368);
     if(vanishSwitch>0 && isRoomSwitchSet(GetAreaManager(),vanishSwitch)) {
@@ -113,7 +113,7 @@ extern "C" void CLOD_Update(char* clod) {
             s32 out;
             f32 speed=lbl_8053C240 * *(s32*)(clod+0x358)+lbl_8053C234;
             JGeometry::TVec3f pos=*(JGeometry::TVec3f*)(clod+0xc);
-            s32 reachedNode=fn_800FDEA0(clod+0x230,&pos,&vel,&room,&out,0x200, speed);
+            s32 reachedNode=RailRing_CalcVelocity(clod+0x230,&pos,&vel,&room,&out,0x200, speed);
             *(f32*)(clod+0x3c)=vel.x;
             *(f32*)(clod+0x40)=vel.y;
             *(f32*)(clod+0x44)=vel.z;
@@ -159,7 +159,7 @@ extern "C" void fn_80105A34(char* p) {
     *(s32*)(p + 0x368) = (*(s32*)(p + 0x90) >> 22) & 0x1F;
     *(u32*)(p + 0x35c) = (u32)*(s32*)(p + 0x90) >> 27;
     for (s32 i = 0; i < 4; i++) {
-        *(void**)(p + i * 4 + 0x2f8) = (*(CLOD_ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->vf18(0x3f3f3f3f, lbl_8049CBB0[*(s32*)(p + 0x36c)][i]);
+        *(void**)(p + i * 4 + 0x2f8) = (*(CLOD_ResMgr**)(gGameContext + GAME_UI_ARCHIVE))->vf18(0x3f3f3f3f, lbl_8049CBB0[*(s32*)(p + 0x36c)][i]);
     }
     switch (*(s32*)(p + 0x36c)) {
     case 1:
@@ -190,7 +190,7 @@ extern "C" void fn_80105A34(char* p) {
     *(f32*)(p + 0x84) = *(f32*)(p + 0x64);
     *(f32*)(p + 0x88) = *(f32*)(p + 0x68);
     *(f32*)(p + 0x8c) = *(f32*)(p + 0x6c);
-    fn_801D2608(p + 0x374, &lbl_80539EC0, 1);
+    AnmSeqCtrl_SetSequenceTable(p + 0x374, &lbl_80539EC0, 1);
     AnmSeqCtrl_SetSeq(p + 0x374, 0, 2, 0);
     fn_801D1F14(p + 0x374, lbl_8053C228);
 }
@@ -294,54 +294,72 @@ static inline f32 clod_sqrtf(f32 x) { // same shape as JGeometry::TUtilf::sqrt, 
     y = lbl_8053C234 * y * (lbl_8053C238 - (x * (y * y)));
     return x * y;
 }
-extern "C" s32 CLOD_IsPlayerRiding(char* p, s32 arg) {
-    if (arg < 0) {
+// Check whether `playerIndex` is standing on this cloud platform. In side-scrolling rooms
+// (AreaManager flag 0x131df + room), tests the cloud's world bounding box (expanded 2 units upward)
+// via fn_8023B0F4; in top-down rooms, tests the player's 8 foot sample points (fn_8022E088) against
+// the local bounding box. On hit, notifies the player's platform state (fn_8022DF48) and returns 1.
+extern "C" s32 CLOD_IsPlayerRiding(char* actorRaw, s32 playerIndex) {
+    struct ClodActor {
+        /* 0x00 */ u8 pad0[0x4];
+        /* 0x04 */ s32 room;
+        /* 0x08 */ u8 pad8[0x4];
+        /* 0x0c */ JGeometry::TVec3f pos;
+        /* 0x18 */ u8 pad18[0x60 - 0x18];
+        /* 0x60 */ f32 bounds[4];
+    };
+    enum {
+        PLAYER_SAMPLE_POINT_COUNT = 8
+    };
+    ClodActor* clod = (ClodActor*)actorRaw;
+
+    if (playerIndex < 0) {
         return 0;
     }
-    s32 ret = GetPlayerRoom(arg);
-    s32 id = *(s32*)(p + 4);
-    if (id != ret) {
+    s32 playerRoom = GetPlayerRoom(playerIndex);
+    s32 room = clod->room;
+    if (room != playerRoom) {
         return 0;
     }
     f32 box[4];
-    box[0] = *(f32*)(p + 0x60);
-    box[1] = *(f32*)(p + 0x64);
-    box[2] = *(f32*)(p + 0x68);
-    box[3] = *(f32*)(p + 0x6c);
-    u8* flags = (u8*)GetAreaManager() + 0x10000;
-    if (flags[id + 0x31df] != 0) {
-        box[0] += *(f32*)(p + 0xc);
-        box[1] += *(f32*)(p + 0x10);
-        box[2] += *(f32*)(p + 0xc);
-        box[3] += *(f32*)(p + 0x10);
-        box[1] -= lbl_8053C22C;
-        if (fn_8023B0F4(arg, box, lbl_8053C228, *(s32*)(p + 4), 0)) {
-            fn_8022DF48(arg);
+    box[0] = clod->bounds[0];
+    box[1] = clod->bounds[1];
+    box[2] = clod->bounds[2];
+    box[3] = clod->bounds[3];
+    // Side-scrolling room flag table at AreaManager + 0x131df.
+    u8* sideScrollFlagsHigh = (u8*)GetAreaManager() + 0x10000;
+    if (sideScrollFlagsHigh[room + 0x31df] != 0) {
+        box[0] += clod->pos.x;
+        box[1] += clod->pos.y;
+        box[2] += clod->pos.x;
+        box[3] += clod->pos.y;
+        box[1] -= lbl_8053C22C; // extend top edge by 2.0f
+        if (fn_8023B0F4(playerIndex, box, lbl_8053C228, clod->room, 0)) {
+            fn_8022DF48(playerIndex);
             return 1;
         }
         return 0;
     }
-    f32 scale;
+    f32 radToShortAngle;
     f32 zero;
     zero = lbl_8053C228;
-    scale = lbl_8053C230;
-    for (s32 i = 0; i < 8; i++) {
-        JGeometry::TVec3f tmp;
-        fn_8022E088(arg, i, &tmp);
-        tmp -= *(JGeometry::TVec3f*)(p + 0xc);
-        tmp.z = zero;
-        f32 a = JMath::atanTable_.atan2_(tmp.y, tmp.x);
-        s32 ang = a * scale;
-        f32 r = clod_sqrtf(tmp.x * tmp.x + tmp.y * tmp.y);
-        tmp.z = zero;
-        tmp.x = r * JMath::sincosTable_.mTable[(u16)ang >> 5].second;
-        tmp.y = r * JMath::sincosTable_.mTable[(u16)ang >> 5].first;
-        u8 hit = 0;
-        if (tmp.x >= box[0] && tmp.y >= box[1] && tmp.x < box[2] && tmp.y < box[3]) {
-            hit = 1;
+    radToShortAngle = lbl_8053C230;
+    for (s32 sampleIndex = 0; sampleIndex < PLAYER_SAMPLE_POINT_COUNT; sampleIndex++) {
+        JGeometry::TVec3f sampleOffset;
+        fn_8022E088(playerIndex, sampleIndex, &sampleOffset);
+        sampleOffset -= clod->pos;
+        sampleOffset.z = zero;
+        f32 angleRad = JMath::atanTable_.atan2_(sampleOffset.y, sampleOffset.x);
+        s32 shortAngle = angleRad * radToShortAngle;
+        f32 distance = clod_sqrtf(sampleOffset.x * sampleOffset.x + sampleOffset.y * sampleOffset.y);
+        sampleOffset.z = zero;
+        sampleOffset.x = distance * JMath::sincosTable_.mTable[(u16)shortAngle >> 5].second;
+        sampleOffset.y = distance * JMath::sincosTable_.mTable[(u16)shortAngle >> 5].first;
+        u8 inside = 0;
+        if (sampleOffset.x >= box[0] && sampleOffset.y >= box[1] && sampleOffset.x < box[2] && sampleOffset.y < box[3]) {
+            inside = 1;
         }
-        if (hit) {
-            fn_8022DF48(arg);
+        if (inside) {
+            fn_8022DF48(playerIndex);
             return 1;
         }
     }

@@ -16,7 +16,7 @@ struct GXColor_CC {
 extern "C" char lbl_804A9020[];
 extern "C" void ReleaseEmitter(void*);
 extern "C" void __dt__5ActorFv(void*, int);
-extern "C" char* lbl_8053AB10;
+extern "C" char* gGraphicsMgr;
 extern "C" void* lbl_8053AC98;
 extern "C" void fn_802A3948(void* mgr, void* pos, int player, unsigned long room, int id);
 extern "C" unsigned long SpawnParticleEffect(unsigned long id, void* pos, unsigned long seId, int a, int b, int c, int d, int e, float f);
@@ -31,7 +31,7 @@ extern "C" void LightRenderer_DrawShadow(void*, unsigned long, void*, GXColor_CC
 extern "C" void fn_802CC1C4(void* this_) {
     unsigned long id = *(unsigned long*)((char*)this_ + 0x4);
     GXColor_CC c(0, 0, 0, 0x80);
-    LightRenderer_DrawShadow(*(void**)(lbl_8053AB10 + 0x2c), id, (char*)this_ + 0xc, c, 70.0f);
+    LightRenderer_DrawShadow(*(void**)(gGraphicsMgr + 0x2c), id, (char*)this_ + 0xc, c, 70.0f);
 }
 
 extern "C" unsigned long fn_8023BA68(float* box, unsigned long room, float* pos, int a);
@@ -40,7 +40,7 @@ extern "C" unsigned char fn_801F2DB4(void* this_, unsigned long a, unsigned long
 extern "C" void Actor_PlaySound(void* this_, unsigned long a, int b);
 extern "C" void fn_802D790C(unsigned long a, int b);
 extern "C" void LoadBgCharData(void* a, unsigned long b, unsigned long c, int d, unsigned long e, int f);
-extern "C" char* lbl_8053AAF8;
+extern "C" char* gGameContext;
 extern "C" char lbl_8046D908[];
 extern "C" const f32 lbl_80540DD4;
 static inline JGeometry::TVec2<f32> ccPosition(const Actor* actor) {
@@ -68,12 +68,12 @@ extern "C" void fn_802CC21C(char* p) {
         if (player >= 0 || fn_801F2DB4(p, 0x48424d42, 0x4e554c4c, 0)) {
             fn_802A3948(lbl_8053AC98, p + 0xc, player, *(unsigned long*)(p + 4), 0xaf);
             {
-                void* resource = (*(JKRFileLoader**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434820, lbl_8046D908);
-                LoadBgCharData(*(void**)(lbl_8053AB10 + 0x20), (unsigned long)resource, 704, 0, 0x5c0, 0x40);
+                void* resource = (*(JKRFileLoader**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434820, lbl_8046D908);
+                LoadBgCharData(*(void**)(gGraphicsMgr + 0x20), (unsigned long)resource, 704, 0, 0x5c0, 0x40);
             }
             {
-                void* resource = (*(JKRFileLoader**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434820, lbl_8046D908);
-                LoadBgCharData(*(void**)(lbl_8053AB10 + 0x20), (unsigned long)resource, 768, 0, 0x7c0, 0x40);
+                void* resource = (*(JKRFileLoader**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434820, lbl_8046D908);
+                LoadBgCharData(*(void**)(gGraphicsMgr + 0x20), (unsigned long)resource, 768, 0, 0x7c0, 0x40);
             }
             *(int*)(p + 0x240) = 1;
             Actor_PlaySound(p, 0x30051, 0);
@@ -102,12 +102,12 @@ extern "C" void fn_802CC21C(char* p) {
         if (player >= 0 || fn_801F2DB4(p, 0x48424d42, 0x4e554c4c, 0)) {
             fn_802A3884(lbl_8053AC98, p + 0xc, player, *(unsigned long*)(p + 4), 0xae);
             {
-                void* resource = (*(JKRFileLoader**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434820, lbl_8046D908);
-                LoadBgCharData(*(void**)(lbl_8053AB10 + 0x20), (unsigned long)resource, 576, 0, 0x5c0, 0x40);
+                void* resource = (*(JKRFileLoader**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434820, lbl_8046D908);
+                LoadBgCharData(*(void**)(gGraphicsMgr + 0x20), (unsigned long)resource, 576, 0, 0x5c0, 0x40);
             }
             {
-                void* resource = (*(JKRFileLoader**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource(0x53434820, lbl_8046D908);
-                LoadBgCharData(*(void**)(lbl_8053AB10 + 0x20), (unsigned long)resource, 640, 0, 0x7c0, 0x40);
+                void* resource = (*(JKRFileLoader**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434820, lbl_8046D908);
+                LoadBgCharData(*(void**)(gGraphicsMgr + 0x20), (unsigned long)resource, 640, 0, 0x7c0, 0x40);
             }
             *(int*)(p + 0x240) = 3;
             Actor_PlaySound(p, 0x30051, 0);

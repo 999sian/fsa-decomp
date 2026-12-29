@@ -672,74 +672,71 @@ J3DAnmTextureSRTKey::J3DAnmTextureSRTKey()
 	mTexMtxCalcType    = 0;
 }
 
-/**
- * @note Address: 0x8006829C
- * @note Size: 0x268
- */
-void J3DAnmTextureSRTKey::calcTransform(f32 frame, u16 index, J3DTextureSRTInfo* info) const
+// Sample texture scale, rotation and translation, using defaults for empty tracks and direct values for single keys.
+void J3DAnmTextureSRTKey::calcTransform(f32 frame, u16 textureIndex, J3DTextureSRTInfo* transform) const
 {
-	u16 idx                       = index * 3;
-	J3DAnmTransformKeyTable* xInf = &_10[idx];
-	J3DAnmTransformKeyTable* yInf = &_10[idx + 1];
-	J3DAnmTransformKeyTable* zInf = &_10[idx + 2];
+	u16 firstTrack                       = textureIndex * 3;
+	J3DAnmTransformKeyTable* xTrack = &_10[firstTrack];
+	J3DAnmTransformKeyTable* yTrack = &_10[firstTrack + 1];
+	J3DAnmTransformKeyTable* zTrack = &_10[firstTrack + 2];
 
-	switch (xInf->mScaleInfo.mMaxFrame) {
+	switch (xTrack->mScaleInfo.mMaxFrame) {
 	case 0:
-		info->mScaleX = 1;
+		transform->mScaleX = 1;
 		break;
 	case 1:
-		info->mScaleX = _1C[xInf->mScaleInfo.mOffset];
+		transform->mScaleX = _1C[xTrack->mScaleInfo.mOffset];
 		break;
 	default:
-		info->mScaleX = J3DGetKeyFrameInterpolation<f32>(frame, &xInf->mScaleInfo, &_1C[xInf->mScaleInfo.mOffset]);
+		transform->mScaleX = J3DGetKeyFrameInterpolation<f32>(frame, &xTrack->mScaleInfo, &_1C[xTrack->mScaleInfo.mOffset]);
 	}
 
-	switch (yInf->mScaleInfo.mMaxFrame) {
+	switch (yTrack->mScaleInfo.mMaxFrame) {
 	case 0:
-		info->mScaleY = 1;
+		transform->mScaleY = 1;
 		break;
 	case 1:
-		info->mScaleY = _1C[yInf->mScaleInfo.mOffset];
+		transform->mScaleY = _1C[yTrack->mScaleInfo.mOffset];
 		break;
 	default:
-		info->mScaleY = J3DGetKeyFrameInterpolation<f32>(frame, &yInf->mScaleInfo, &_1C[yInf->mScaleInfo.mOffset]);
+		transform->mScaleY = J3DGetKeyFrameInterpolation<f32>(frame, &yTrack->mScaleInfo, &_1C[yTrack->mScaleInfo.mOffset]);
 	}
 
-	switch (zInf->mRotationInfo.mMaxFrame) {
+	switch (zTrack->mRotationInfo.mMaxFrame) {
 	case 0:
-		info->mRotation = 0;
+		transform->mRotation = 0;
 		break;
 	case 1:
-		info->mRotation = _20[zInf->mRotationInfo.mOffset] << _0C;
+		transform->mRotation = _20[zTrack->mRotationInfo.mOffset] << _0C;
 		break;
 	default:
-		info->mRotation
-		    = static_cast<s32>(J3DGetKeyFrameInterpolation<s16>(frame, &zInf->mRotationInfo, &_20[zInf->mRotationInfo.mOffset]))
+		transform->mRotation
+		    = static_cast<s32>(J3DGetKeyFrameInterpolation<s16>(frame, &zTrack->mRotationInfo, &_20[zTrack->mRotationInfo.mOffset]))
 		   << _0C;
 	}
 
-	switch (xInf->mTranslationInfo.mMaxFrame) {
+	switch (xTrack->mTranslationInfo.mMaxFrame) {
 	case 0:
-		info->mTranslationX = 0;
+		transform->mTranslationX = 0;
 		break;
 	case 1:
-		info->mTranslationX = _24[xInf->mTranslationInfo.mOffset];
+		transform->mTranslationX = _24[xTrack->mTranslationInfo.mOffset];
 		break;
 	default:
-		info->mTranslationX
-		    = J3DGetKeyFrameInterpolation<f32>(frame, &xInf->mTranslationInfo, &_24[xInf->mTranslationInfo.mOffset]);
+		transform->mTranslationX
+		    = J3DGetKeyFrameInterpolation<f32>(frame, &xTrack->mTranslationInfo, &_24[xTrack->mTranslationInfo.mOffset]);
 	}
 
-	switch (yInf->mTranslationInfo.mMaxFrame) {
+	switch (yTrack->mTranslationInfo.mMaxFrame) {
 	case 0:
-		info->mTranslationY = 0;
+		transform->mTranslationY = 0;
 		break;
 	case 1:
-		info->mTranslationY = _24[yInf->mTranslationInfo.mOffset];
+		transform->mTranslationY = _24[yTrack->mTranslationInfo.mOffset];
 		break;
 	default:
-		info->mTranslationY
-		    = J3DGetKeyFrameInterpolation<f32>(frame, &yInf->mTranslationInfo, &_24[yInf->mTranslationInfo.mOffset]);
+		transform->mTranslationY
+		    = J3DGetKeyFrameInterpolation<f32>(frame, &yTrack->mTranslationInfo, &_24[yTrack->mTranslationInfo.mOffset]);
 	}
 }
 

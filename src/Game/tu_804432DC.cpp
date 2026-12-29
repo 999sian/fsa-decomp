@@ -63,9 +63,9 @@ extern u8 lbl_8048FB88[];
 extern "C" const f32 lbl_80543D64;
 extern "C" void PaneState_MoveFromCenter(void* this_, f32 a, f32 b);
 extern "C" void PaneState_ScaleFromCenter(void* this_, f32 a, f32 b);
-extern "C" void* lbl_8053AB10;
+extern "C" void* gGraphicsMgr;
 extern "C" const f32 lbl_80543D60;
-extern "C" void fn_8013B490(void* p);
+extern "C" void Graphics_SetOrthoPort(void* p);
 extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(void* screen, f32 x, f32 y, void* ctx);
 class J2DScreen;
 class JKRArchive;
@@ -160,8 +160,8 @@ void T80443638::fn_804435B8() {
 extern "C" void fn_804435E4(void* this_) {
     char* p = (char*)this_;
     if (*(u8*)(p + 0x15) != 3) {
-        fn_8013B490(lbl_8053AB10);
-        draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(p + 0x4), lbl_80543D60, lbl_80543D60, ((void**)lbl_8053AB10)[4]);
+        Graphics_SetOrthoPort(gGraphicsMgr);
+        draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(p + 0x4), lbl_80543D60, lbl_80543D60, ((void**)gGraphicsMgr)[4]);
     }
 }
 
@@ -178,9 +178,9 @@ extern "C" void fn_80443638(T80443638* this_) {
     }
 }
 
-extern "C" void fn_8013B490(void* p);
+extern "C" void Graphics_SetOrthoPort(void* p);
 extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(void* screen, f32 x, f32 y, void* ctx);
-extern "C" void* lbl_8053AB10;
+extern "C" void* gGraphicsMgr;
 extern "C" const f32 lbl_80543D60;
 extern "C" void fn_80443688(void) {
 }
@@ -252,5 +252,8 @@ extern "C" void* fn_80443760(void* this_) {
     self[0x15] = 3;
     return this_;
 }
+
+// JASFakeMatchFSA.h emits the pool constructors and registers their destructors.
+void __sinit_tu_804432DC_cpp(void) {}
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

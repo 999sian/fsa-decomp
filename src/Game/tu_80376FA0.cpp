@@ -7,7 +7,7 @@
 
 
 extern "C" char lbl_804AE7D8[];
-extern "C" void fn_80239914(f32* box, u32 room, u32 handle);
+extern "C" void Players_RegisterArea(f32* box, u32 room, u32 handle);
 extern "C" u8* fn_8020D58C(void);
 extern "C" void fn_8020D7D0(u8* p, u32 handle);
 extern "C" f32 PSVECDistance(const Vec* a, const Vec* b);
@@ -17,12 +17,12 @@ extern "C" u32 SpawnParticleEffect(u32 room, Vec* pos, u32 id, s32 a, s32 b, s32
 extern "C" void UpdateEmitterPosition(u32 h, Vec* pos, s32 a, s32 b, s32 c);
 extern "C" void Actor_PlaySound(u8* self, u32 a, s32 b);
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_802D7584(void* a, void* b, u8 c);
+extern "C" void AreaManager_SetActorFlag(void* a, void* b, u8 c);
 extern "C" void fn_802A3948(void* mgr, void* pos, s32 player, u32 room, s32 id);
 extern "C" void* lbl_8053AC98;
 extern "C" f32 lbl_80475178[];
-extern "C" Vec lbl_80475148[4];
-extern "C" void fn_801F0D20(u8* self, s32 a);
+extern "C" const Vec lbl_80475148[4];
+extern "C" void Actor_PlayJingle(u8* self, s32 a);
 extern "C" void fn_8022E088(s32 i, s32 j, Vec* out);
 extern "C" void fn_8022DF48(s32 i);
 extern "C" s32 GetPlayerRoom(s32 i);
@@ -42,10 +42,10 @@ extern "C" Actor* fn_80376FA0(Actor* this_, s16 flag) {
 }
 
 extern "C" void fn_802F745C(void* a, void* b, void* c, void* d);
-extern "C" u32 fn_804032E8(u32 tag, const char* name);
+extern "C" u32 Archive10_GetResource(u32 tag, const char* name);
 extern "C" char lbl_80475188[];
 extern "C" char lbl_80475198[];
-extern "C" u32 lbl_8053AB10;
+extern "C" u32 gGraphicsMgr;
 extern "C" void fn_80377000(u8* this_) {
     DrawRec rec;
     rec.b1c = 0;
@@ -54,16 +54,16 @@ extern "C" void fn_80377000(u8* this_) {
     switch (kind) {
     case 0:
         {
-            u32 res = fn_804032E8(0x54494D47, lbl_80475188);
+            u32 res = Archive10_GetResource(0x54494D47, lbl_80475188);
             if (*(s32*)(this_ + 4) < 8) {
-                fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, (void*)res, &rec);
+                fn_802F745C(*(void**)(gGraphicsMgr + 0x20), this_ + 0xc, (void*)res, &rec);
             }
         }
         break;
     case 1: {
-        u32 res = fn_804032E8(0x54494D47, lbl_80475198);
+        u32 res = Archive10_GetResource(0x54494D47, lbl_80475198);
         if (*(s32*)(this_ + 4) < 8) {
-            fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, (void*)res, &rec);
+            fn_802F745C(*(void**)(gGraphicsMgr + 0x20), this_ + 0xc, (void*)res, &rec);
         }
     } break;
     }
@@ -71,11 +71,31 @@ extern "C" void fn_80377000(u8* this_) {
 
 
 
+static inline void movingBlockDrawGrid(u8* self, Vec& tmp, s32& i, s32& j, const f32*& offset) {
+    f32 z, y, x;
+    const Vec& pos = *(Vec*)(self + 0xc);
+    x = pos.x;
+    y = pos.y;
+    z = pos.z;
+    x -= 24.0f;
+    for (i = 0; i < 4; i++) {
+        tmp.x = x;
+        tmp.y = y;
+        tmp.z = z;
+        offset = lbl_80475178;
+        for (j = 0; j < 4; j++, offset++) {
+            tmp.y = y + *offset;
+            fn_802A3948(lbl_8053AC98, &tmp, 0, *(u32*)(self + 4), 0);
+        }
+        x += 16.0f;
+    }
+}
+
 static inline bool movingBlockContainsPlayerCached(u8* self, s32 player, s32& j) {
     j = *(s32*)(self + 4);
     s32 room = GetPlayerRoom(player);
     if (room != j) return false;
-    f32 maxY, minX, minY, maxX;
+    f32 maxY, maxX, minY, minX;
     minX = *(f32*)(self + 0x60);
     maxX = *(f32*)(self + 0x68);
     minY = *(f32*)(self + 0x64);
@@ -112,7 +132,7 @@ extern "C" void fn_803771AC(u8* this_) {
         box.i.y -= 1.0f;
         box.f.x += 1.0f;
         box.f.y += 1.0f;
-        fn_80239914((f32*)&box, *(u32*)(this_ + 4), *(u32*)(this_ + 0x198));
+        Players_RegisterArea((f32*)&box, *(u32*)(this_ + 4), *(u32*)(this_ + 0x198));
         box.i.x -= -1.0f;
         box.i.y -= -1.0f;
         box.f.x += -1.0f;
@@ -152,22 +172,8 @@ extern "C" void fn_803771AC(u8* this_) {
             JGeometry::setTVec3f((f32*)((Vec*)(this_ + 0xc)), (f32*)(this_ + 0x18));
             if (PSVECDistance(((Vec*)(this_ + 0xc)), ((Vec*)(this_ + 0x24))) >= 63.9) {
                 ((Actor*)this_)->v10(0xff, 1);
-                f32 x,z,y;
-                x = ((Vec*)(this_ + 0xc))->x;
-                y = ((Vec*)(this_ + 0xc))->y;
-                z = ((Vec*)(this_ + 0xc))->z;
-                x -= 24.0f;
-                for (i = 0; i < 4; i++) {
-                    tmp.x = x;
-                    tmp.y = y;
-                    tmp.z = z;
-                    const f32* offset = lbl_80475178;
-                    for (j = 0; j < 4; j++, offset++) {
-                        tmp.y = y + *offset;
-                        fn_802A3948(lbl_8053AC98, &tmp, 0, *(u32*)(this_ + 4), 0);
-                    }
-                    x += 16.0f;
-                }
+                const f32* offset;
+                movingBlockDrawGrid(this_, tmp, i, j, offset);
                 *(s32*)(this_ + 0x244) = 1;
                 *(s32*)(this_ + 0x25c) = 50;
                 *(s32*)(this_ + 0x260) = 0;
@@ -193,7 +199,7 @@ extern "C" void fn_803771AC(u8* this_) {
                 }
                 Actor_PlaySound(this_, 0x50065, 0);
                 if (this_[0x265] == 0) {
-                    fn_802D7584(GetAreaManager(), *(void**)(this_ + 0x16c), (u8)*(u32*)(this_ + 0x258));
+                    AreaManager_SetActorFlag(GetAreaManager(), *(void**)(this_ + 0x16c), (u8)*(u32*)(this_ + 0x258));
                 }
             }
             } else {
@@ -257,7 +263,7 @@ extern "C" void fn_803771AC(u8* this_) {
     case 1: {
         if (*(s32*)(this_ + 0x25c) != 0) {
             --*(s32*)(this_ + 0x25c);
-            if (*(s32*)(this_ + 0x25c) == 0) fn_801F0D20(this_, 3);
+            if (*(s32*)(this_ + 0x25c) == 0) Actor_PlayJingle(this_, 3);
         }
         for (s32 player = 0; player < 4; player++) {
             if (movingBlockContainsPlayerCached(this_, player, i)) fn_8022DF48(player);
@@ -267,7 +273,7 @@ extern "C" void fn_803771AC(u8* this_) {
     }
 }
 
-extern "C" int fn_8028D4DC(f32* this_, s32 a, void* c);
+extern "C" int Actor_ApplySavedPush(f32* this_, s32 a, void* c);
 extern "C" void fn_802A3948(void* mgr, void* pos, s32 player, u32 room, s32 id);
 extern "C" void* lbl_8053AC98;
 extern "C" f32 lbl_80475178[];
@@ -282,7 +288,7 @@ extern "C" void fn_80377A38(u8* this_) {
     *(u32*)(this_ + 0x258) = (u8)((u8)*(u32*)(this_ + 0x90) + 1);
     this_[0x265] = (*(u32*)(this_ + 0x90) >> 16) & 1;
     if (this_[0x265] == 0) {
-        if ((u8)fn_8028D4DC((f32*)(this_ + 0xc), 3, *(void**)(this_ + 0x16c))) {
+        if ((u8)Actor_ApplySavedPush((f32*)(this_ + 0xc), 3, *(void**)(this_ + 0x16c))) {
             *(s32*)(this_ + 0x244) = 1;
             s32 j;
             s32 i;

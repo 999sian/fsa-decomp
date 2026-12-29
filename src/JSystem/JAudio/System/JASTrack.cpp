@@ -533,14 +533,15 @@ void JASTrack::setParam(u32 target, f32 targetf, u32 count) {
     param->mCount = count;
 }
 
-void JASTrack::noteOffAll(u16 p1) {
-    for (u8 i = 0; i < 8; i++) {
-        noteOff(i, p1);
+void JASTrack::noteOffAll(u16 releaseTime) {
+    // Release every note on this track and its running descendants.
+    for (u8 channel = 0; channel < 8; channel++) {
+        noteOff(channel, releaseTime);
     }
-    for (int i = 0; i < 16; i++) {
+    for (int i = 0; i < MAX_CHILDREN; i++) {
         JASTrack *child = mChildren[i];
         if (child && child->mStatus == STATUS_RUN) {
-            child->noteOffAll(p1);
+            child->noteOffAll(releaseTime);
         }
     }
 }
@@ -612,6 +613,7 @@ u16 JASTrack::readPort(u32 p1) {
     return mTrackPort.readExport(p1);
 }
 
+// Propagates the pause flag to this track's channel managers and recursively to all child tracks.
 void JASTrack::setChannelPauseFlag(bool pause) {
     for (u32 i = 0; i < mChannelMgrCount; i++) {
         if (TChannelMgr *mgr = mChannelMgrs[i])

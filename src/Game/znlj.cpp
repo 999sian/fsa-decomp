@@ -193,7 +193,7 @@ struct ZnljVt {
 extern "C" {
 extern f32 gZnljGravity;
 extern const f32 lbl_8053FE70;
-extern ZnljGame* lbl_8053AAF8;
+extern ZnljGame* gGameContext;
 void fn_80221250(void* this_);
 void fn_80221408(void* this_);
 void fn_80221334(void* this_);
@@ -359,7 +359,7 @@ void Znlj_SetState(void* this_, s32 state) {
         box2->y0 = -8.0f;
         box2->x1 = 8.0f;
         box2->y1 = 8.0f;
-        if (lbl_8053AAF8->mFlag7E) {
+        if (gGameContext->mFlag7E) {
             znlj->mStateDuration = 6;
         } else {
             znlj->mStateDuration = 12;

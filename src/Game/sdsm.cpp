@@ -57,10 +57,10 @@ struct SdsmActor {
 
 extern const f32 lbl_805413F8;
 extern const f32 lbl_805413FC;
-extern char* lbl_8053AB10;
-extern char* lbl_8053AAF8;
+extern char* gGraphicsMgr;
+extern char* gGameContext;
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_802D9FF4(void* rec, u32 a, u32 b);
+extern "C" void AreaManager_SetDestination(void* rec, u32 a, u32 b);
 extern "C" void fn_80136798(void* obj, int id, int arg);
 extern "C" void UpdateEmitterPosition(void* handle, f32* pos, s32 a, s32 b, s32 c);
 extern "C" JPABaseEmitter* SpawnParticleEffect(s32 player, f32* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -68,7 +68,7 @@ extern "C" u8 fn_8023077C();
 extern "C" u8 fn_80230534(s32 a);
 
 static inline void sdsmSetPos(SdsmActor* p) {
-    char* cam = *(char**)(lbl_8053AB10 + 0x24);
+    char* cam = *(char**)(gGraphicsMgr + 0x24);
     p->mEffectPos[0] = -*(f32*)(cam + 0x10);
     p->mEffectPos[1] = -*(f32*)(cam + 0x20);
     p->mEffectPos[2] = lbl_805413F8;
@@ -96,11 +96,11 @@ extern "C" void fn_802ECAD8(SdsmActor* p) {
         if (p->mEndCountdown == 0) {
             fn_80230534(0);
             u32 params = p->mSpawnParam;
-            fn_802D9FF4(GetAreaManager(), (params >> 8) & 0xf, (params >> 12) & 0xf);
-            fn_80136798(lbl_8053AAF8, 0xd, 0);
+            AreaManager_SetDestination(GetAreaManager(), (params >> 8) & 0xf, (params >> 12) & 0xf);
+            fn_80136798(gGameContext, 0xd, 0);
         }
     } else {
-        if (*(s32*)(lbl_8053AAF8 + 0x4c) != 0xb) {
+        if (*(s32*)(gGameContext + 0x4c) != 0xb) {
             SdsmMsg m;
             m.id = 0x50079;
             ((SdsmWave*)p->mWaveCtrl)->send(&m);

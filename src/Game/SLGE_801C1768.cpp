@@ -14,7 +14,7 @@ extern "C" void fn_8021FAB8(u8* p, s32 n);
 extern "C" void __dt__5ActorFv(u8* this_, s32 flags);
 extern "C" void __dl__FPv(void* p);
 extern "C" void fn_802F745C(void* a, void* b, void* c, void* d);
-extern "C" u32 lbl_8053AB10;
+extern "C" u32 gGraphicsMgr;
 
 extern "C" s32 RandomInt(s32 n);
 extern "C" u32 fn_801C5660(s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -26,7 +26,7 @@ extern "C" u16 lbl_80469424[];
 extern "C" u16 lbl_8053EDB8;
 extern "C" const f32 lbl_8053EDD0;
 extern "C" void* fn_801C0D70(void);
-extern "C" void* fn_804032E8(u32 name, void* str);
+extern "C" void* Archive10_GetResource(u32 name, void* str);
 extern "C" u16 lbl_8053EDB0[3];
 extern "C" u16 lbl_80469418[];
 extern "C" char lbl_80469430[];
@@ -108,7 +108,7 @@ extern "C" void fn_801C1918(u8* this_) {
         *(s8*)&rec.b1d = -2;
         void* res = *(void**)(this_ + SLGE_OFFSET(0x2d4));
         if (*(s32*)(this_ + 4) < 8) {
-            fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, res, &rec);
+            fn_802F745C(*(void**)(gGraphicsMgr + 0x20), this_ + 0xc, res, &rec);
         }
     }
 }
@@ -212,7 +212,7 @@ extern "C" void fn_801C1A58(u8* this_) {
         Actor_PlaySound(this_,0x5004c,0);
         if (*(s32*)(this_+0x24c)>=0x78) {
             if(!lbl_8053AC24) {lbl_8053AC20=lbl_80469430;lbl_8053AC24=1;}
-            *(void**)(this_+SLGE_OFFSET(0x2d4))=fn_804032E8(0x54494d47,lbl_8053AC20);
+            *(void**)(this_+SLGE_OFFSET(0x2d4))=Archive10_GetResource(0x54494d47,lbl_8053AC20);
             JGeometry::TVec3f vec(*(f32*)(this_+0xc),lbl_8053EDCC+*(f32*)(this_+0x10),lbl_8053EDD0);
             fn_8021F9AC(this_+SLGE_OFFSET(0x3f8),(f32*)&vec);
             *(s32*)(this_+0x24c)=0; *(s32*)(this_+0x248)=7;
@@ -298,7 +298,7 @@ extern "C" void fn_801C1A58(u8* this_) {
 }
 
 extern "C" void ItemBase_Init(u8* this_);
-extern "C" void* fn_804032E8(u32 name, void* str);
+extern "C" void* Archive10_GetResource(u32 name, void* str);
 extern "C" void* fn_801C0D70(void);
 extern "C" u16 lbl_8053EDA8[3];
 extern "C" const f32 lbl_8053EDE8;
@@ -349,7 +349,7 @@ extern "C" void fn_801C2150(u8* this_) {
         lbl_8053AC18 = lbl_80469444;
         lbl_8053AC1C = 1;
     }
-    *(void**)(this_ + SLGE_OFFSET(0x2d4)) = fn_804032E8(0x54494d47, lbl_8053AC18);
+    *(void**)(this_ + SLGE_OFFSET(0x2d4)) = Archive10_GetResource(0x54494d47, lbl_8053AC18);
     if (((ItemBaseVT*)this_)->v11()) {
         *(s32*)(this_ + 0x248) = 0xb;
     } else {

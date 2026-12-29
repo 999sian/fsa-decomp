@@ -3,14 +3,15 @@
 #include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
+#include "Game/Stal.h"
 extern "C" u8* GetAreaManager(void);
 extern "C" s32 fn_801F3D94(void* a, s32 b);
-extern "C" u8 fn_801F2618(void* a, f32* out, u32 c);
+extern "C" u8 Actor_ResolveTerrainCollision(void* a, f32* out, u32 c);
 extern "C" void Actor_PlaySound(void* a, s32 id, s32 z);
 extern "C" u32 fn_801F305C(void* a);
 extern "C" void ApproachClamped(f32* p, f32 a, f32 b, f32 c);
 extern "C" void Actor_FindNearestPlayer(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
-extern "C" u8 fn_801F2B7C(void* a, s32 b, s32 c, s32 d);
+extern "C" u8 Actor_HitOverlappingPlayers(void* a, s32 b, s32 c, s32 d);
 extern "C" s32 Player_IsEnabled(s32 i);
 extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" u8 fn_80230188(s32 i);
@@ -67,16 +68,16 @@ struct StalRandom {
     }
 };
 struct StalGame { u8 pad[GAME_RNG_SEED]; StalRandom rnd; };
-extern StalGame* lbl_8053AAF8;
+extern StalGame* gGameContext;
 struct StalMgr { u8 flag(u32 i) { return mFlags[i]; } u8 pad[0x131df]; u8 mFlags[1]; };
 extern "C" u8* GetAreaManager(void);
 extern "C" void* GetActorPool(void);
-extern "C" s32 fn_801F7818(void* mgr, u32 id, u32 owner, void** out, s32 max);
+extern "C" s32 ActorPool_ListOfTypeInRoom(void* mgr, u32 id, u32 owner, void** out, s32 max);
 
 #include "JSystem/JMath/JMath.h"
 extern "C" s32 Actor_CreateByID(void*, u32, u32, void*, s32, s32, s32);
 extern "C" char* ActorPool_GetByHandle(void*, s32);
-extern "C" void fn_801EE4F0(void*);
+extern "C" void Actor_GetEffectScale(void*);
 extern "C" void SpawnParticleEffect(u32, void*, s32, s32, s32, s32, s32, s32);
 extern "C" s32 ClassifyBamAngleToQuadrant(u32);
 #define GAME_ACTOR_USE_SDK_VEC
@@ -177,7 +178,7 @@ extern "C" void fn_801757D4(char* this_) {
         *(s32*)(this_ + 0x230) = 7;
     }
     if (fn_801F3D94(this_, 1) != 0) {
-        fn_801F2618(this_, 0, 0);
+        Actor_ResolveTerrainCollision(this_, 0, 0);
         return;
     }
     if (*(s32*)(this_ + 0x240) == 0 && *(s32*)(this_ + 0x230) != 6 && *(s32*)(this_ + 0x230) != 8) {
@@ -199,7 +200,7 @@ extern "C" void fn_801757D4(char* this_) {
                     Actor_PlaySound(this_, 0x4009e, 0);
                 }
             }
-            fn_801F2618(this_, 0, 0);
+            Actor_ResolveTerrainCollision(this_, 0, 0);
             return;
         }
     }
@@ -213,9 +214,9 @@ extern "C" void fn_801757D4(char* this_) {
         *(JGeometry::TVec3<f32>*)(this_ + 0xc) += *(JGeometry::TVec3<f32>*)(this_ + 0x3c);
     }
     if (*(s32*)(this_ + 0x240) == 0 && *(s32*)(this_ + 0x230) != 4 && *(s32*)(this_ + 0x230) != 8) {
-        fn_801F2B7C(this_, -100, -1, 1);
+        Actor_HitOverlappingPlayers(this_, -100, -1, 1);
     }
-        hit = fn_801F2618(this_, probe, 0);
+        hit = Actor_ResolveTerrainCollision(this_, probe, 0);
         Actor_FindNearestPlayer(this_, *(s32*)(this_ + 0x198), &ang, &quad, &dist, &idxOut, 0, 0);
         if ((*(u32*)(this_ + 0x90) == 1 || *(u32*)(this_ + 0x90) == 2) && *(s32*)(this_ + 0x230) == 1 && dist < 50.0f) {
             for (i = 0; i < 4; i++) {
@@ -228,12 +229,12 @@ extern "C" void fn_801757D4(char* this_) {
 switch(*(s32*)(this_ + 0x230)) {
 case 0: {
 void* list[0x400];
-if(*(u32*)(this_ + 0x90)==5 && fn_801F7818(GetActorPool(),'WIZR',*(u32*)(this_ + 0x4),list,-1)==0) {*(s32*)(this_ + 0x230)=7;break;}
-if(*(s32*)(this_ + 0x23c)==0) *(s32*)(this_ + 0x23c)=(s32)(30.0f*lbl_8053AAF8->rnd.get_ufloat_1())+30;
+if(*(u32*)(this_ + 0x90)==5 && ActorPool_ListOfTypeInRoom(GetActorPool(),'WIZR',*(u32*)(this_ + 0x4),list,-1)==0) {*(s32*)(this_ + 0x230)=7;break;}
+if(*(s32*)(this_ + 0x23c)==0) *(s32*)(this_ + 0x23c)=(s32)(30.0f*gGameContext->rnd.get_ufloat_1())+30;
 { if(stalRoomFlag(this_) && hit && probe[1] != lbl_8053DB58)hit=0;}
-if(hit || lbl_8053AAF8->rnd.get_ufloat_1()<0.3f || quad<0) {
+if(hit || gGameContext->rnd.get_ufloat_1()<0.3f || quad<0) {
 {if(!stalRoomFlag(this_))*(s32*)(this_ + 0x98)^=2;}
-if(lbl_8053AAF8->rnd.get_ufloat_1()<0.5f)*(s32*)(this_ + 0x98)^=1;
+if(gGameContext->rnd.get_ufloat_1()<0.5f)*(s32*)(this_ + 0x98)^=1;
 } else { if(!stalRoomFlag(this_)) *(s32*)(this_ + 0x98)=quad; else if(!(quad&2)) *(s32*)(this_ + 0x98)=quad; else if(ang<0x8000) *(s32*)(this_ + 0x98)=0; else *(s32*)(this_ + 0x98)=1;}
 if(*(s32*)(this_ + 0x250)!=*(s32*)(this_ + 0x98)) {*(s32*)(this_ + 0x238)=0;*(s32*)(this_ + 0x24c)=0;}
 *(s32*)(this_ + 0x250)=*(s32*)(this_ + 0x98);
@@ -290,7 +291,7 @@ velocity.y=1.8f*JMACosShort(ang);
 *(f32*)(this_ + 0x274)=0.0f;
 *(f32*)(this_ + 0x270)=0.0f;
 *(f32*)(this_ + 0x26c)=0.0f;
-*(s32*)(this_ + 0x23c)=(s32)(5.0f*lbl_8053AAF8->rnd.get_ufloat_1())+5;
+*(s32*)(this_ + 0x23c)=(s32)(5.0f*gGameContext->rnd.get_ufloat_1())+5;
 *(s32*)(this_ + 0x230)=2;
 }
 
@@ -300,7 +301,7 @@ case 5:
 case 6:
 switch(*(s32*)(this_ + 0x250)) {
 case 0:
-fn_801EE4F0(this_);
+Actor_GetEffectScale(this_);
 SpawnParticleEffect(*(u32*)(this_ + 0x4),this_+0xc,0x35c,1,1,0,0,1);
 *(s32*)(this_ + 0x248)=690;*(s32*)(this_ + 0x250)=1;break;
 case 1:
@@ -315,11 +316,11 @@ if(*(s32*)(this_ + 0x244)==0) {
 *(f32*)(this_ + 0x44)=0.0f;
 *(f32*)(this_ + 0x40)=0.0f;
 *(f32*)(this_ + 0x3c)=0.0f;
-fn_801EE4F0(this_);
+Actor_GetEffectScale(this_);
 SpawnParticleEffect(*(u32*)(this_ + 0x4),this_+0xc,0x35c,1,1,0,0,1);
 *(s32*)(this_ + 0x250)=0;*(s32*)(this_ + 0x230)=0;
 } else {
-s32 angle=(s32)(65536.0f*lbl_8053AAF8->rnd.get_ufloat_1());
+s32 angle=(s32)(65536.0f*gGameContext->rnd.get_ufloat_1());
 *(f32*)(this_ + 0x44)=4.0f;
 *(f32*)(this_ + 0x26c)=1.3f*JMASinShort((s16)angle);
 *(f32*)(this_ + 0x270)=1.3f*JMACosShort((s16)angle);
@@ -334,7 +335,7 @@ case 7:
 *(f32*)(this_ + 0x274)=0.0f;
 *(f32*)(this_ + 0x270)=0.0f;
 *(f32*)(this_ + 0x26c)=0.0f;
-fn_801EE4F0(this_);
+Actor_GetEffectScale(this_);
 SpawnParticleEffect(*(u32*)(this_ + 0x4),this_+0xc,0x35c,1,1,0,0,1);
 *(s32*)(this_ + 0x98)=2;*(u32*)(this_ + 0xb0)=0;*(s32*)(this_ + 0x230)=8;
 case 8:
@@ -350,84 +351,85 @@ char* timerBase=this_;
 for(s32 t=0;t<5;t++,timerBase+=4){if(*(s32*)(timerBase+0x238)>0)--*(s32*)(timerBase+0x238);}
 }
 #pragma opt_common_subs reset
-extern "C" void fn_80176538(char* this_) {
-    *(f32*)(this_ + 0x60) = -8.0f;
-    *(f32*)(this_ + 0x64) = -8.0f;
-    *(f32*)(this_ + 0x68) = 8.0f;
-    *(f32*)(this_ + 0x6c) = 8.0f;
-    *(f32*)(this_ + 0x70) = -4.0f;
-    *(f32*)(this_ + 0x74) = -4.0f;
-    *(f32*)(this_ + 0x78) = 4.0f;
-    *(f32*)(this_ + 0x7c) = 4.0f;
-    *(f32*)(this_ + 0x80) = -8.0f;
-    *(f32*)(this_ + 0x84) = 0.0f;
-    *(f32*)(this_ + 0x88) = 8.0f;
-    *(f32*)(this_ + 0x8c) = 8.0f;
-    *(u32*)(this_ + 0x264) = (*(u32*)(this_ + 0x90) >> 4) & 1;
-    if (*(s32*)(this_ + 0x264) != 0) {
-        *(f32*)(this_ + 0x60) = -12.0f;
-        *(f32*)(this_ + 0x64) = -12.0f;
-        *(f32*)(this_ + 0x68) = 12.0f;
-        *(f32*)(this_ + 0x6c) = 12.0f;
+// Initialise a Stalfos (STAL): set hit boxes, decode kind and size from spawn parameters, pick a random initial facing, and configure summoned/falling variants.
+extern "C" void Stal_Init(StalActor* stal) {
+    stal->mRect[0] = -8.0f;
+    stal->mRect[1] = -8.0f;
+    stal->mRect[2] = 8.0f;
+    stal->mRect[3] = 8.0f;
+    stal->mRect1[0] = -4.0f;
+    stal->mRect1[1] = -4.0f;
+    stal->mRect1[2] = 4.0f;
+    stal->mRect1[3] = 4.0f;
+    stal->mRect2[0] = -8.0f;
+    stal->mRect2[1] = 0.0f;
+    stal->mRect2[2] = 8.0f;
+    stal->mRect2[3] = 8.0f;
+    stal->mIsLarge = (stal->mKind >> STAL_PARAM_LARGE_SHIFT) & 1;
+    if (stal->mIsLarge != 0) {
+        stal->mRect[0] = -12.0f;
+        stal->mRect[1] = -12.0f;
+        stal->mRect[2] = 12.0f;
+        stal->mRect[3] = 12.0f;
     }
-    *(u32*)(this_ + 0x90) = *(u32*)(this_ + 0x90) & 0xf;
-    *(u16*)(this_ + 0x94) = 0;
-    *(s32*)(this_ + 0x24c) = 0;
-    *(s32*)(this_ + 0x250) = 0;
-    *(s32*)(this_ + 0x254) = 0;
-    *(s32*)(this_ + 0x238) = 0;
-    *(s32*)(this_ + 0x23c) = 0;
-    *(s32*)(this_ + 0x240) = 0;
-    *(s32*)(this_ + 0x244) = 0;
-    *(s32*)(this_ + 0x248) = 0;
-    *(s16*)(this_ + 0x268) = 0;
-    *(s32*)(this_ + 0x258) = 0;
-    *(f32*)(this_ + 0x278) = 1.0f;
-    *(f32*)(this_ + 0x27c) = 1.0f;
-    *(f32*)(this_ + 0x280) = 1.0f;
-    *(u32*)(this_ + 0xb0) = 0x42205;
-    *(s32*)(this_ + 0x98) = (s32)(3.99f * lbl_8053AAF8->rnd.get_ufloat_1());
-    u32 room = *(u32*)(this_ + 4);
+    stal->mKind = stal->mKind & STAL_PARAM_KIND_MASK;
+    stal->mCrumbleSignal = 0;
+    stal->mAnimStep = 0;
+    stal->mLastDirection = 0;
+    stal->unk_0x254 = 0;
+    stal->mFrameTimer = 0;
+    stal->mStateTimer = 0;
+    stal->mSafeTimer = 0;
+    stal->mReassembleTimer = 0;
+    stal->mBonesTimer = 0;
+    stal->unk_0x268 = 0;
+    stal->mSpriteFrame = 0;
+    stal->unk_0x278[0] = 1.0f;
+    stal->unk_0x278[1] = 1.0f;
+    stal->unk_0x278[2] = 1.0f;
+    stal->mFlagsB0 = STAL_HITTABLE_FLAGS;
+    stal->mDirection = (s32)(3.99f * gGameContext->rnd.get_ufloat_1());
+    u32 room = stal->mRoom;
     if (((StalMgr*)GetAreaManager())->flag(room) != 0) {
-        *(s32*)(this_ + 0x98) = *(s32*)(this_ + 0x98) & 1;
+        stal->mDirection = stal->mDirection & 1;
     }
-    *(s32*)(this_ + 0x250) = *(s32*)(this_ + 0x98);
-    *(f32*)(this_ + 0x26c) = 0.0f;
-    *(f32*)(this_ + 0x270) = 0.0f;
-    *(f32*)(this_ + 0x274) = 0.0f;
-    *(f32*)(this_ + 0x3c) = 0.0f;
-    *(f32*)(this_ + 0x40) = 0.0f;
-    *(f32*)(this_ + 0x44) = 0.0f;
-    *(s32*)(this_ + 0x260) = *(s32*)(this_ + 0x108);
-    *(s32*)(this_ + 0x25c) = *(s32*)(this_ + 0x260);
-    switch (*(s32*)(this_ + 0x90)) {
-    case 3:
-        *(s32*)(this_ + 0x240) = 30;
-        *(u32*)(this_ + 0xb0) = 0;
-        *(u32*)(this_ + 0x90) = 0;
+    stal->mLastDirection = stal->mDirection;
+    stal->mTargetVel[0] = 0.0f;
+    stal->mTargetVel[1] = 0.0f;
+    stal->mTargetVel[2] = 0.0f;
+    stal->mVel.x = 0.0f;
+    stal->mVel.y = 0.0f;
+    stal->mVel.z = 0.0f;
+    stal->mMaxHits = stal->mHealth;
+    stal->mHitsLeft = stal->mMaxHits;
+    switch ((s32)stal->mKind) {
+    case STAL_KIND_JUST_SPAWNED:
+        stal->mSafeTimer = 30;
+        stal->mFlagsB0 = 0;
+        stal->mKind = STAL_KIND_NORMAL;
         break;
-    case 5: {
-        *(s32*)(this_ + 0x260) = 4;
-        *(s32*)(this_ + 0x25c) = 4;
-        *(s32*)(this_ + 0x190) = 0;
-        *(s32*)(this_ + 0x108) = 1000;
-        void* list[0x400];
-        s32 n = fn_801F7818(GetActorPool(), 'WIZR', *(u32*)(this_ + 4), list, -1);
-        for (s32 i = 0; i < n; i++) {
-            char* w = (char*)list[i];
-            if (w != 0 && w != 0 && *(u32*)(w + 0x90) == 1) {
-                *(u32*)(this_ + 0x230) = 0;
+    case STAL_KIND_SUMMONED: {
+        stal->mMaxHits = STAL_SUMMONED_HITS;
+        stal->mHitsLeft = STAL_SUMMONED_HITS;
+        stal->mSoundSet = 0;
+        stal->mHealth = STAL_FALLING_HEALTH;
+        void* wizzrobes[0x400];
+        s32 wizzrobeCount = ActorPool_ListOfTypeInRoom(GetActorPool(), 'WIZR', stal->mRoom, wizzrobes, -1);
+        for (s32 i = 0; i < wizzrobeCount; i++) {
+            Actor* wizzrobe = (Actor*)wizzrobes[i];
+            if (wizzrobe != 0 && wizzrobe != 0 && wizzrobe->field_90 == 1) {
+                stal->mState = STAL_STATE_CHOOSE_DIRECTION;
                 return;
             }
         }
-        *(u32*)(this_ + 0x230) = 7;
+        stal->mState = STAL_STATE_START_CRUMBLE;
         break;
     }
-    case 4:
-        *(u32*)(this_ + 0xb0) = 0;
+    case STAL_KIND_FALLING:
+        stal->mFlagsB0 = 0;
         break;
     }
-    *(u32*)(this_ + 0x230) = 0;
+    stal->mState = STAL_STATE_CHOOSE_DIRECTION;
 }
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

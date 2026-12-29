@@ -23,8 +23,8 @@ extern void* lbl_8049CC34[];
 extern "C" void* fn_801D0F40(void* this_);
 
 extern "C" u8* GetAreaManager(void);
-extern "C" u8 fn_801F2B7C(void* this_, u32 a, s32 b, u32 c);
-extern "C" u8 fn_801F2740(void* this_, s32 a);
+extern "C" u8 Actor_HitOverlappingPlayers(void* this_, u32 a, s32 b, u32 c);
+extern "C" u8 Actor_GetOverlappingPlayerMask(void* this_, s32 a);
 extern "C" f32* GetPlayerPosition(s32 player);
 extern "C" void HitPlayerGroup(s32 player, u32 a, f32* vec, s32 mode);
 extern "C" void fn_801D1C18(void*);
@@ -35,7 +35,7 @@ extern "C" void fn_801D7BA0(u8* this_) {
     s32 i;
     s32 mode;
     if (((JGeometry::TVec3<f32>*)(this_ + 0x3C))->isZero()) {
-        fn_801F2B7C(this_, *(u32*)(this_ + 0x114), -1, 1);
+        Actor_HitOverlappingPlayers(this_, *(u32*)(this_ + 0x114), -1, 1);
         goto end;
     }
     s32 idx = *(s32*)(this_ + 0x4);
@@ -55,7 +55,7 @@ extern "C" void fn_801D7BA0(u8* this_) {
     if (!IsGbaRoom(*(s32*)(this_ + 4))) {
         mode = 3;
     }
-    u8 mask = fn_801F2740(this_, -1);
+    u8 mask = Actor_GetOverlappingPlayerMask(this_, -1);
     if (mask) {
         for (i = 0; i < 4; i++) {
             if (mask & (1 << i)) {
@@ -115,46 +115,82 @@ static inline void BGBL_setScale(u8* this_, f32 s) {
     BGBL_syncPart(this_, *(BGBL_Part**)(this_ + 0x2AC));
 }
 
-extern "C" void fn_801D7DB4(u8* this_, f32 s) {
+extern "C" void BGBL_SetScale(u8* this_, f32 s) {
     BGBL_setScale(this_, s);
 }
 
 extern "C" void ItemBase_Init(void* this_);
-extern "C" void fn_801D2608(void*, void*, s32);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void*, void*, s32);
 extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
 extern "C" void* SpawnParticleEffect(s32 id, void* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern char lbl_8053A140[8];
 
-extern "C" void fn_801D7E6C(u8* this_) {
-    ItemBase_Init(this_);
-    *(f32*)(this_ + 0x60) = 1.0f;
-    *(f32*)(this_ + 0x64) = 1.0f;
-    *(f32*)(this_ + 0x68) = -1.0f;
-    *(f32*)(this_ + 0x6C) = -1.0f;
-    *(f32*)(this_ + 0x70) = *(f32*)(this_ + 0x60);
-    *(f32*)(this_ + 0x74) = *(f32*)(this_ + 0x64);
-    *(f32*)(this_ + 0x78) = *(f32*)(this_ + 0x68);
-    *(f32*)(this_ + 0x7C) = *(f32*)(this_ + 0x6C);
-    *(f32*)(this_ + 0x80) = 1.0f;
-    *(f32*)(this_ + 0x84) = 1.0f;
-    *(f32*)(this_ + 0x88) = -1.0f;
-    *(f32*)(this_ + 0x8C) = -1.0f;
-    *(s32*)(this_ + 0xB0) = 4;
-    *(s32*)(this_ + 0x98) = 2;
-    *(u32*)(this_ + 0x230) |= 0x300;
-    *(s32*)(this_ + 0x114) = 2;
-    *(u8*)(this_ + 0x194) = 1;
-    if (IsGbaRoom(*(s32*)(this_ + 4))) {
-        fn_801D2608(this_ + 0x270, lbl_8053A140, 1);
-        AnmSeqCtrl_SetSeq(this_ + 0x270, 0, 2, 0);
+// Initializes a BGBL projectile: resets hit/attack boxes and ItemBase flags, then sets up
+// either its looping GBA sprite animation (at full scale) or its two TV particle emitters (at scale 0).
+extern "C" void BGBL_Init(u8* self) {
+    enum {
+        BGBL_FLAG_B0_DEFAULT = 4,
+        BGBL_DEFAULT_DIRECTION = 2,
+        BGBL_ATTACK_POWER = 2,
+        BGBL_GBA_ANIM_LOOP = 2, // J3DFrameCtrl::EMode_LOOP
+        BGBL_PARTICLE_CORE = 0x226,
+        BGBL_PARTICLE_GLOW = 0x227,
+    };
+    struct Bgbl {
+        /* 0x000 */ u8 unk_0x000[0x4];
+        /* 0x004 */ s32 mRoom;
+        /* 0x008 */ u8 unk_0x008[0x4];
+        /* 0x00C */ JGeometry::TVec3<f32> mPos;
+        /* 0x018 */ u8 unk_0x018[0x60 - 0x18];
+        /* 0x060 */ ItemHitBounds mHitBox;
+        /* 0x070 */ ItemHitBounds mAttackBox;
+        /* 0x080 */ ItemHitBounds mBox80;
+        /* 0x090 */ u8 unk_0x090[0x98 - 0x90];
+        /* 0x098 */ s32 mDirection;
+        /* 0x09C */ u8 unk_0x09C[0xB0 - 0x9C];
+        /* 0x0B0 */ s32 mFlagsB0;
+        /* 0x0B4 */ u8 unk_0x0B4[0x114 - 0xB4];
+        /* 0x114 */ s32 mAttackPower;
+        /* 0x118 */ u8 unk_0x118[0x194 - 0x118];
+        /* 0x194 */ u8 mField194;
+        /* 0x195 */ u8 unk_0x195[0x230 - 0x195];
+        /* 0x230 */ u32 mItemFlags;
+        /* 0x234 */ u8 unk_0x234[0x270 - 0x234];
+        /* 0x270 */ u8 mAnimSeq[0x38]; // AnmSeqCtrl
+        /* 0x2A8 */ void* mCoreEmitter;
+        /* 0x2AC */ void* mGlowEmitter;
+    };
+
+    Bgbl* actor = (Bgbl*)self;
+    ItemBase_Init(self);
+    actor->mHitBox.minX = 1.0f;
+    actor->mHitBox.minY = 1.0f;
+    actor->mHitBox.maxX = -1.0f;
+    actor->mHitBox.maxY = -1.0f;
+    actor->mAttackBox.minX = actor->mHitBox.minX;
+    actor->mAttackBox.minY = actor->mHitBox.minY;
+    actor->mAttackBox.maxX = actor->mHitBox.maxX;
+    actor->mAttackBox.maxY = actor->mHitBox.maxY;
+    actor->mBox80.minX = 1.0f;
+    actor->mBox80.minY = 1.0f;
+    actor->mBox80.maxX = -1.0f;
+    actor->mBox80.maxY = -1.0f;
+    actor->mFlagsB0 = BGBL_FLAG_B0_DEFAULT;
+    actor->mDirection = BGBL_DEFAULT_DIRECTION;
+    actor->mItemFlags |= ITEMBASE_FLAG_NO_V24 | ITEMBASE_FLAG_FIXED_HEALTH;
+    actor->mAttackPower = BGBL_ATTACK_POWER;
+    actor->mField194 = 1;
+    if (IsGbaRoom(actor->mRoom)) {
+        AnmSeqCtrl_SetSequenceTable(actor->mAnimSeq, lbl_8053A140, 1);
+        AnmSeqCtrl_SetSeq(actor->mAnimSeq, 0, BGBL_GBA_ANIM_LOOP, 0);
     } else {
-        *(void**)(this_ + 0x2A8) = SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xC, 0x226, 1, 2, 0, 0, 1, 1.0f);
-        *(void**)(this_ + 0x2AC) = SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xC, 0x227, 1, 2, 0, 0, 1, 1.0f);
+        actor->mCoreEmitter = SpawnParticleEffect(actor->mRoom, &actor->mPos, BGBL_PARTICLE_CORE, 1, 2, 0, 0, 1, 1.0f);
+        actor->mGlowEmitter = SpawnParticleEffect(actor->mRoom, &actor->mPos, BGBL_PARTICLE_GLOW, 1, 2, 0, 0, 1, 1.0f);
     }
-    if (IsGbaRoom(*(s32*)(this_ + 4))) {
-        BGBL_setScale(this_, 1.0f);
+    if (IsGbaRoom(actor->mRoom)) {
+        BGBL_setScale(self, 1.0f);
     } else {
-        BGBL_setScale(this_, 0.0f);
+        BGBL_setScale(self, 0.0f);
     }
 }
 

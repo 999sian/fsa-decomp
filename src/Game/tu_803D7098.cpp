@@ -125,22 +125,22 @@ struct FsaDisposable {
 };
 
 
-extern "C" void* lbl_8053AB10;
+extern "C" void* gGraphicsMgr;
 extern "C" void* lbl_8053AD68;
 extern "C" const f32 lbl_80543534;
 extern "C" f32 lbl_80543568;
 extern "C" f32 lbl_8054356C;
-extern "C" void fn_8013B490(void*);
+extern "C" void Graphics_SetOrthoPort(void*);
 extern "C" void fn_803D75B0(u8*);
 extern "C" s32 Game_CountActivePlayers(void*);
-extern "C" void fn_804310CC(void*);
+extern "C" void MsgWindow_ResetOffscreen(void*);
 extern "C" void PaneState_MoveFromCenter(void*, f32, f32);
 extern "C" u8* GetSharedArchiveResource(u32, void*);
 extern "C" void fn_80440D78(void*, void*);
 extern "C" void fn_80440BF4(void*, s32);
 extern "C" void Sound_StartBgm(void*, u32, s32, s32);
 extern "C" void* gMsgWindow;
-extern "C" void* lbl_8053AAF8;
+extern "C" void* gGameContext;
 extern "C" void* lbl_8053AED8;
 extern "C" void* gSoundMgr;
 extern "C" const char lbl_80476F80[];
@@ -288,7 +288,7 @@ extern "C" void fn_803D7098(u8* screen) {
             playerSlotBase += 4;
         }
     }
-    if (((u8*)lbl_8053AAF8)[0x7f] != 0) {
+    if (((u8*)gGameContext)[0x7f] != 0) {
         choicesReady = 1;
     } else {
         choiceSlotBase = screen;
@@ -341,7 +341,7 @@ extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*,
 extern "C" void fn_80431174(void*, u8);
 extern "C" u32 Pad_IsTriggered(void*, s32, s32);
 extern "C" void PlayMenuSound(void*, s32, s32);
-extern "C" void* lbl_8053AD30;
+extern "C" void* gPadState;
 #pragma opt_common_subs off
 extern "C" void fn_803D75B0(u8* self) {
  const u64* tag;
@@ -354,11 +354,11 @@ extern "C" void fn_803D75B0(u8* self) {
   switch(self[0x7f]) {
   case 0:fn_803D7098(self);break;
   case 1:
-   if(Pad_IsTriggered(lbl_8053AD30,1,-1)!=0) {
+   if(Pad_IsTriggered(gPadState,1,-1)!=0) {
     if(self[0x78]!=0) {--self[0x78];self[0x79]=self[0x78];*(s16*)(self+0x6e)=1;PlayMenuSound(gSoundMgr,0x26,-1);}
-   } else if(Pad_IsTriggered(lbl_8053AD30,2,-1)!=0) {
+   } else if(Pad_IsTriggered(gPadState,2,-1)!=0) {
     if(self[0x78]<1) {++self[0x78];self[0x79]=self[0x78];*(s16*)(self+0x6e)=1;PlayMenuSound(gSoundMgr,0x26,-1);}
-   } else if(Pad_IsTriggered(lbl_8053AD30,0x100,-1)!=0) {
+   } else if(Pad_IsTriggered(gPadState,0x100,-1)!=0) {
     *(s16*)(self+0x72)=0;self[0x7a]=2;self[0x79]=self[0x78];
     if(self[0x78]==0) {self[0x76]=8;PlayMenuSound(gSoundMgr,11,-1);}
     else {MsgWindow_Open(gMsgWindow,0x10b,0,self+0x78);self[0x7f]=2;PlayMenuSound(gSoundMgr,12,-1);}
@@ -369,11 +369,11 @@ extern "C" void fn_803D75B0(u8* self) {
    if(fn_804317AC(gMsgWindow)!=0) {self[0x81]=80;self[0x7f]=3;}break;
   case 3:
    fn_80431174(gMsgWindow,self[0x78]);
-   if(Pad_IsRepeated(lbl_8053AD30,2,-1)!=0) {
+   if(Pad_IsRepeated(gPadState,2,-1)!=0) {
     if(self[0x78]==0) {self[0x78]=1;PlayMenuSound(gSoundMgr,0,-1);}
-   } else if(Pad_IsRepeated(lbl_8053AD30,1,-1)!=0) {
+   } else if(Pad_IsRepeated(gPadState,1,-1)!=0) {
     if(self[0x78]==1) {self[0x78]=0;PlayMenuSound(gSoundMgr,0,-1);}
-   } else if(Pad_IsTriggered(lbl_8053AD30,0x1100,-1)!=0) {self[0x7f]=4;PlayMenuSound(gSoundMgr,11,-1);}break;
+   } else if(Pad_IsTriggered(gPadState,0x1100,-1)!=0) {self[0x7f]=4;PlayMenuSound(gSoundMgr,11,-1);}break;
   case 4:
    if(self[0x81]<8) self[0x81]=0;else self[0x81]-=8;
    if(fn_80431740(gMsgWindow)!=0) {
@@ -465,7 +465,7 @@ extern "C" void fn_803D75B0(u8* self) {
 extern "C" void fn_803D82EC(u8* param_1) {
     FsaSlots* obj;
 
-    fn_8013B490(lbl_8053AB10);
+    Graphics_SetOrthoPort(gGraphicsMgr);
     obj = *(FsaSlots**)(param_1 + 0x1c);
     obj->v7(param_1[0x77]);
     obj = *(FsaSlots**)(param_1 + 0x1c);
@@ -547,9 +547,9 @@ extern "C" void fn_803D8364(u8* menu) {
 extern "C" void fn_803D8670(u8* param_1) {
     FsaSlots* obj;
 
-    fn_8013B490(lbl_8053AB10);
-    draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(param_1 + 4), lbl_80543534, lbl_80543534, *(void**)((u8*)lbl_8053AB10 + 0x10));
-    draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(param_1 + 8), lbl_80543534, lbl_80543534, *(void**)((u8*)lbl_8053AB10 + 0x10));
+    Graphics_SetOrthoPort(gGraphicsMgr);
+    draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(param_1 + 4), lbl_80543534, lbl_80543534, *(void**)((u8*)gGraphicsMgr + 0x10));
+    draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(param_1 + 8), lbl_80543534, lbl_80543534, *(void**)((u8*)gGraphicsMgr + 0x10));
     obj = *(FsaSlots**)(param_1 + 0x1c);
     obj->v7(param_1[0x77]);
     obj = *(FsaSlots**)(param_1 + 0x1c);
@@ -602,12 +602,12 @@ extern "C" void fn_803D87C0(u8* screen) {
     s32 row;
     J2DPane* pane;
 
-    fn_804310CC(gMsgWindow);
+    MsgWindow_ResetOffscreen(gMsgWindow);
     blackTag = sPlayerBlackTags;
     dataTag = sPlayerDataTags;
     nameTag = sPlayerNameTags;
     for (row = 0; row < 3; row++) {
-        if (row >= Game_CountActivePlayers(lbl_8053AAF8) - 1) {
+        if (row >= Game_CountActivePlayers(gGameContext) - 1) {
             pane = (*(J2DPane**)(screen + 4))->search(*blackTag);
             pane->show();
             pane = (*(J2DPane**)(screen + 4))->search(*dataTag);
@@ -651,7 +651,7 @@ extern "C" void fn_803D87C0(u8* screen) {
         stageTag = firstStageTag;
         shadowTag = firstShadowTag;
         for (stage = 0; stage < 16; stage++) {
-            if (stage < stageCount && (((u8*)lbl_8053AAF8)[0x82] & playerBit)) {
+            if (stage < stageCount && (((u8*)gGameContext)[0x82] & playerBit)) {
                 if ((selection[SHARED_FLAG_OFFSET(0x243)] & playerBit) && stage == stageCount - 1) {
                     *(s16*)(screen + 0x6a) = stage;
                     pane = (*(J2DPane**)(screen + 4))->search(*stageTag);
@@ -715,25 +715,31 @@ extern "C" void fn_803D87C0(u8* screen) {
 
 extern "C" char __vt__11TotalScreen[];
 extern "C" char lbl_80529DEC[];
-extern "C" void* lbl_8053ADC0;
+extern "C" void* gTotalScreen;
 extern "C" void getTotalFreeSize__7JKRHeapFv(void*);
 extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*, void*);
 extern "C" void __dl__FPv(void*);
-extern "C" u8* __dt__11TotalScreenFv(u8* param_1, s16 param_2) {
+// TotalScreen destructor: stops the star emitter, force-deletes the other two,
+// deletes every screen, picture, pane mover and star animation, then clears
+// gTotalScreen.
+extern "C" u8* __dt__11TotalScreenFv(u8* self, s16 deleteSelf) {
+    TotalScreen* screen = (TotalScreen*)self;
     void** slot;
     u8* obj;
 
-    if (param_1 != 0) {
-        *(void**)param_1 = __vt__11TotalScreen;
+    if (self != 0) {
+        *(void**)self = __vt__11TotalScreen;
         getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 8));
-        obj = *(u8**)(param_1 + 0x4c);
+        obj = (u8*)screen->mEmitters[0];
         if (obj != 0) {
+            // JPABaseEmitter::becomeInvalidEmitter()
             *(u32*)(obj + 0xf4) |= 1;
             *(s32*)(obj + 0x24) = 1;
-            *(void**)(param_1 + 0x4c) = 0;
+            screen->mEmitters[0] = 0;
         }
-        slot = (void**)(param_1 + 4);
+        // mEmitters[1..2] (slot[0x13] is 0x4C bytes past slot)
+        slot = (void**)(self + 4);
         for (int i = 1; i < 3; i++, slot++) {
             if (slot[0x13] != 0) {
                 void* manager = *(void**)((u8*)GetParticleSystem() + 0xc);
@@ -741,27 +747,28 @@ extern "C" u8* __dt__11TotalScreenFv(u8* param_1, s16 param_2) {
                 slot[0x13] = 0;
             }
         }
-        obj = *(u8**)(param_1 + 0x4);
+        obj = (u8*)screen->mScreen;
         if (obj != 0) {
             ((FsaDisposable*)obj)->del(1);
         }
-        *(void**)(param_1 + 0x4) = 0;
-        obj = *(u8**)(param_1 + 0x8);
+        screen->mScreen = 0;
+        obj = (u8*)screen->mStarScreen;
         if (obj != 0) {
             ((FsaDisposable*)obj)->del(1);
         }
-        *(void**)(param_1 + 0x8) = 0;
-        obj = *(u8**)(param_1 + 0x1c);
+        screen->mStarScreen = 0;
+        obj = (u8*)screen->mFade;
         if (obj != 0) {
             ((FsaDisposable*)obj)->del(1);
         }
-        *(void**)(param_1 + 0x1c) = 0;
-        obj = *(u8**)(param_1 + 0x20);
+        screen->mFade = 0;
+        obj = (u8*)screen->mSaveFade;
         if (obj != 0) {
             ((FsaDisposable*)obj)->del(1);
         }
-        *(void**)(param_1 + 0x20) = 0;
-        slot = (void**)param_1;
+        screen->mSaveFade = 0;
+        // mYes, mNo
+        slot = (void**)self;
         for (int i = 0; i < 2; i++, slot++) {
             obj = *(u8**)(slot + 9);
             if (obj != 0) {
@@ -769,17 +776,18 @@ extern "C" u8* __dt__11TotalScreenFv(u8* param_1, s16 param_2) {
             }
             slot[9] = 0;
         }
-        obj = *(u8**)(param_1 + 0x2c);
+        obj = (u8*)screen->mCursor;
         if (obj != 0) {
             ((FsaDisposable*)obj)->del(1);
         }
-        *(void**)(param_1 + 0x2c) = 0;
-        obj = *(u8**)(param_1 + 0x30);
+        screen->mCursor = 0;
+        obj = (u8*)screen->mTitle;
         if (obj != 0) {
             ((FsaDisposable*)obj)->del(1);
         }
-        *(void**)(param_1 + 0x30) = 0;
-        slot = (void**)param_1;
+        screen->mTitle = 0;
+        // mPlayers[0..3]
+        slot = (void**)self;
         for (int i = 0; i < 4; i++, slot++) {
             obj = *(u8**)(slot + 13);
             if (obj != 0) {
@@ -787,27 +795,27 @@ extern "C" u8* __dt__11TotalScreenFv(u8* param_1, s16 param_2) {
             }
             slot[13] = 0;
         }
-        obj = *(u8**)(param_1 + 0x44);
+        obj = (u8*)screen->mStar;
         if (obj != 0) {
             ((FsaDisposable*)obj)->del(1);
         }
-        *(void**)(param_1 + 0x44) = 0;
-        obj = *(u8**)(param_1 + 0x10);
+        screen->mStar = 0;
+        obj = (u8*)screen->mStarBck;
         if (obj != 0) {
             ((FsaDisposable*)obj)->del(1);
         }
-        *(void**)(param_1 + 0x10) = 0;
-        obj = *(u8**)(param_1 + 0x18);
+        screen->mStarBck = 0;
+        obj = (u8*)screen->mStarBrk;
         if (obj != 0) {
             ((FsaDisposable*)obj)->del(1);
         }
-        *(void**)(param_1 + 0x18) = 0;
-        lbl_8053ADC0 = 0;
-        if (param_2 > 0) {
-            __dl__FPv(param_1);
+        screen->mStarBrk = 0;
+        gTotalScreen = 0;
+        if (deleteSelf > 0) {
+            __dl__FPv(self);
         }
     }
-    return param_1;
+    return self;
 }
 
 extern "C" char lbl_804AF86C[];
@@ -836,7 +844,7 @@ TotalScreen::TotalScreen() {
     JUTFont* font;
 
     ((JKRHeap*)*(void**)((u8*)lbl_80529DEC + 8))->getTotalFreeSize();
-    lbl_8053ADC0 = this;
+    gTotalScreen = this;
 
     mScreen = new J2DScreen();
     mScreen->setPriority("total.blo", 0x1100000, (JKRArchive*)*(void**)((u8*)lbl_8053AD68 + 0x14));

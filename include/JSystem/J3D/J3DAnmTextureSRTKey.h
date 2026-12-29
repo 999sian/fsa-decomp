@@ -44,7 +44,7 @@ struct J3DAnmTextureSRTKey : public J3DAnmBase {
     u8* mUpdateTexMtxID;          // _28
     u16* mUpdateMaterialID;       // _2C
     JUTNameTab _30;               // _30
-    Vec* _40;                     // _40
+    union { Vec* _40; Vec* mSrtCenter; };                     // _40
     u16 _44;                      // _44
     u16 _46;                      // _46
     u16 _48;                      // _48

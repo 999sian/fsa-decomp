@@ -31,7 +31,7 @@ struct EgolRandom {
     }
 };
 struct EgolGame { u8 pad[GAME_RNG_SEED]; EgolRandom rnd; };
-extern EgolGame* lbl_8053AAF8;
+extern EgolGame* gGameContext;
 
 struct EgolResMgr {
     virtual void v00(); virtual void v01(); virtual void v02();
@@ -61,7 +61,7 @@ extern "C" void fn_801AFB98(char* this_) {
     mtx[1][3] = 0.0f;
     mtx[2][3] = 0.0f;
     rec.w18 = mtx;
-    void* res = ((EgolResMgr*)*(void**)((char*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('TIMG', lbl_804A34F8[*(s32*)(this_ + 0x250)]);
+    void* res = ((EgolResMgr*)*(void**)((char*)gGameContext + GAME_UI_ARCHIVE))->getRes('TIMG', lbl_804A34F8[*(s32*)(this_ + 0x250)]);
     Actor_DrawTexture(this_, res, &rec, 3, 0.0f, -9.0f, 0.0f);
 }
 
@@ -75,14 +75,14 @@ static inline f32 egolLerp(f32 a, f32 b, f32 t) {
 }
 
 extern "C" int fn_801F3D94(char* this_, s32 flag);
-extern "C" u8 fn_801F2618(char* this_, s32 a, s32 b);
+extern "C" u8 Actor_ResolveTerrainCollision(char* this_, s32 a, s32 b);
 extern "C" void fn_801EF510(char* this_);
 extern "C" void ApproachClamped(void* vec, f32 a, f32 b, f32 c);
 extern "C" int Actor_FindOverlappingPlayer(char* this_, s32 a, s32 b, s32 c, s32 idx);
 extern "C" u8 fn_80237948(s32 idx, f32* pt);
 extern "C" void SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern "C" void Actor_PlaySound(char* this_, u32 id, s32 mode);
-extern "C" void fn_801F2B7C(char* this_, s32 a, s32 b, s32 c);
+extern "C" void Actor_HitOverlappingPlayers(char* this_, s32 a, s32 b, s32 c);
 extern "C" void Actor_FindNearestPlayer(char* this_, s32 res, s32 a, s32* out0, s32* out1, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_801AFD54(char* this_) {
     s32 i;
@@ -94,7 +94,7 @@ extern "C" void fn_801AFD54(char* this_) {
 
     idx = -1;
     if (fn_801F3D94(this_, 1) != 0) {
-        fn_801F2618(this_, 0, 0);
+        Actor_ResolveTerrainCollision(this_, 0, 0);
         return;
     }
     if (*(s32*)(this_ + 0x108) < 0x3e8) {
@@ -132,9 +132,9 @@ extern "C" void fn_801AFD54(char* this_) {
         SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 1.0f, 0x118, 0, 1, 0, 0, 1);
         Actor_PlaySound(this_, 0x400d1, 0);
     }
-    fn_801F2B7C(this_, -100, -1, 1);
+    Actor_HitOverlappingPlayers(this_, -100, -1, 1);
     ((void (*)(char*, s32, s32, s32*, f32*, s32, s32, s32))Actor_FindNearestPlayer)(this_, *(s32*)(this_ + 0x198), 0, &idx, &fv, 0, 0, 0);
-    hit = fn_801F2618(this_, 0, 0);
+    hit = Actor_ResolveTerrainCollision(this_, 0, 0);
     switch (*(s32*)(this_ + 0x230)) {
     case 0:
         *(f32*)(this_ + 0x264) = 0.0f;
@@ -191,7 +191,7 @@ extern "C" void fn_801AFD54(char* this_) {
             *(s32*)(this_ + 0x244) = 0;
             *(s32*)(this_ + 0x234) = 0;
             *(s32*)(this_ + 0x24c) = 0;
-            *(s32*)(this_ + 0x23c) = (s32)(140.0f * lbl_8053AAF8->rnd.get_ufloat_1()) + 0x8c;
+            *(s32*)(this_ + 0x23c) = (s32)(140.0f * gGameContext->rnd.get_ufloat_1()) + 0x8c;
             *(s32*)(this_ + 0x230) = 4;
         }
         break;
@@ -230,12 +230,12 @@ extern "C" void fn_801AFD54(char* this_) {
         }
         *(u32*)(this_ + 0xb0) = 0xa040010;
         *(s32*)(this_ + 0xbc) = 3;
-        *(s32*)(this_ + 0x238) = (s32)(20.0f * lbl_8053AAF8->rnd.get_ufloat_1()) + 0x14;
+        *(s32*)(this_ + 0x238) = (s32)(20.0f * gGameContext->rnd.get_ufloat_1()) + 0x14;
         *(s32*)(this_ + 0x230) = 5;
     case 5:
         if (hit) {
             *(s32*)(this_ + 0x98) ^= 2;
-            if (lbl_8053AAF8->rnd.get_ufloat_1() < 0.5f) {
+            if (gGameContext->rnd.get_ufloat_1() < 0.5f) {
                 *(s32*)(this_ + 0x98) ^= 1;
             }
             x = *(f32*)(this_ + 0xc);
@@ -267,7 +267,7 @@ extern "C" void fn_801AFD54(char* this_) {
                 break;
             }
             *(JGeometry::TVec3<f32>*)(this_ + 0xc) += *(JGeometry::TVec3<f32>*)(this_ + 0x25c);
-            if (fn_801F2618(this_, 0, 0)) {
+            if (Actor_ResolveTerrainCollision(this_, 0, 0)) {
                 *(s32*)(this_ + 0x98) ^= 1;
             }
             *(f32*)(this_ + 0xc) = x;
@@ -279,7 +279,7 @@ extern "C" void fn_801AFD54(char* this_) {
             *(f32*)(this_ + 0x44) = 0.0f;
             *(f32*)(this_ + 0x40) = 0.0f;
             *(f32*)(this_ + 0x3c) = 0.0f;
-            *(s32*)(this_ + 0x240) = (s32)(20.0f * lbl_8053AAF8->rnd.get_ufloat_1()) + 0x14;
+            *(s32*)(this_ + 0x240) = (s32)(20.0f * gGameContext->rnd.get_ufloat_1()) + 0x14;
             *(s32*)(this_ + 0x234) = 0;
             *(f32*)(this_ + 0x44) = 0.0f;
             *(f32*)(this_ + 0x40) = 0.0f;
@@ -310,7 +310,7 @@ extern "C" void fn_801AFD54(char* this_) {
             *(s32*)(this_ + 0x234) = 0;
             *(s32*)(this_ + 0x244) = 0;
             *(s32*)(this_ + 0x250) = *(s32*)(this_ + 0x98) + 0x10;
-            EgolGame* g = lbl_8053AAF8;
+            EgolGame* g = gGameContext;
             *(s32*)(this_ + 0x23c) = (s32)(60.0f * g->rnd.get_ufloat_1()) + 0x3c;
             *(s32*)(this_ + 0x230) = 0;
         } else {
@@ -350,7 +350,7 @@ extern "C" void fn_801B0654(char* this_) {
     *(s32*)(this_ + 0x234) = 0;
     *(s32*)(this_ + 0x244) = 0;
     *(s32*)(this_ + 0x250) = *(s32*)(this_ + 0x98) + 0x10;
-    EgolGame* g = lbl_8053AAF8;
+    EgolGame* g = gGameContext;
     *(s32*)(this_ + 0x23c) = (s32)(60.0f * g->rnd.get_ufloat_1()) + 0x3c;
     *(s32*)(this_ + 0x230) = 0;
 }

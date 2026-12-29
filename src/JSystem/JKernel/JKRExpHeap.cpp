@@ -151,9 +151,11 @@ static JKRExpHeap::CMemBlock *DBfoundBlock;
 static JKRExpHeap::CMemBlock *DBnewFreeBlock;
 static JKRExpHeap::CMemBlock *DBnewUsedBlock;
 
+// Allocates an aligned block of `size` bytes from the head of the free list
+// (best-fit when mCurrentAllocMode == 0, first-fit otherwise), handling leading
+// alignment padding either by splitting off a free header or recording an offset.
 void *JKRExpHeap::allocFromHead(u32 size, int align)
 {
-    // TODO: cleaner declares(if possible)
     u32 foundOffset;
     int foundSize;
     CMemBlock *newFreeBlock;

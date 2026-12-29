@@ -38,8 +38,8 @@ extern "C" char lbl_804774B4[];
 extern "C" char lbl_80529DEC[];
 extern "C" f32 lbl_805435B0;
 
-extern "C" void fn_8013B490(void* p);
-extern "C" void* lbl_8053AB10;
+extern "C" void Graphics_SetOrthoPort(void* p);
+extern "C" void* gGraphicsMgr;
 extern "C" f32 lbl_804774A0[];
 extern "C" f32 lbl_805435B4;
 extern "C" f32 lbl_805435B8;
@@ -67,8 +67,8 @@ extern "C" void fn_803DA6B4(Tu803DA6B4Owner* this_) {
             ((Tu803DA6B4Pane*)this_->mpPane1)->move(this_->mX, this_->mY + lbl_804774A0[this_->m21]);
             ((Tu803DA6B4Pane*)this_->mpPane0)->setAlpha((s32)((f32)this_->mAlpha0 * this_->mZ));
             ((Tu803DA6B4Pane*)this_->mpPane1)->setAlpha((s32)((f32)this_->mAlpha1 * this_->mZ));
-            fn_8013B490(lbl_8053AB10);
-            ((J2DScreen*)this_->mpSub)->draw(lbl_805435B0, lbl_805435B0, *(J2DGrafContext**)((u8*)lbl_8053AB10 + 0x10));
+            Graphics_SetOrthoPort(gGraphicsMgr);
+            ((J2DScreen*)this_->mpSub)->draw(lbl_805435B0, lbl_805435B0, *(J2DGrafContext**)((u8*)gGraphicsMgr + 0x10));
         }
         this_->m20 = 0;
     } else {

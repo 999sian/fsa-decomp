@@ -4,7 +4,7 @@
 extern "C" void* fn_801D0F40(void* this_);
 extern "C" void* GetActorPool();
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
-extern "C" void fn_802075D8(void*, u16);
+extern "C" void ActorGroup_OnMemberGone(void*, u16);
 extern "C" void v07__5ActorFv(void*);
 extern "C" u32 Actor_ApplyHit(void*, u32, void*, u32, u32, u32);
 #include "JSystem/JGeometry/Vec.h"
@@ -74,7 +74,7 @@ extern "C" void AnmSeqCtrl_SetSeq(u8* p, s32 a, s32 b, s32 c);
 extern "C" void fn_801D22A0(u8* p, s32 a, s32 b);
 extern "C" void Actor_PlaySound(u8* p, s32 a, s32 b);
 extern "C" s32 Actor_FindPlayerInRange(u8* p, u8* pos, f32 f);
-extern "C" s32 fn_801D0280(u8* p);
+extern "C" s32 Actor_AngleToPlayerRecord(u8* p);
 extern "C" s32 RandomInt(s32 a);
 extern "C" void* fn_80209C14(void* this_, s16 freeFlag) {
     if (this_ != 0) {
@@ -125,12 +125,12 @@ extern "C" void fn_80209D44(ItemBase* this_) {
 
 extern "C" int __float_epsilon[];
 extern "C" f32 lbl_8053F960;
-extern "C" char lbl_8046A354[];
-extern "C" u8* lbl_8053AAF8;
-extern "C" u8* lbl_8053AB10;
+extern "C" char sFoslEnemySobFilename[];
+extern "C" u8* gGameContext;
+extern "C" u8* gGraphicsMgr;
 extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void Actor_DrawShadow(s32 room, void* pos, DrawRec* rec, s32 a, char* name, s32 id, s32 e);
-extern "C" void fn_802F86CC(void* mgr, void* pos, void* res, s32 id, f32 sx, f32 sy, DrawRec* rec);
+extern "C" void Map_DrawSpriteFrame(void* mgr, void* pos, void* res, s32 id, f32 sx, f32 sy, DrawRec* rec);
 static inline void setFobrScaleMtx(f32 (*m)[4], f32 x, f32 y, f32 z) {
     m[0][0] = x;
     m[0][1] = 0.0f;
@@ -142,28 +142,29 @@ static inline void setFobrScaleMtx(f32 (*m)[4], f32 x, f32 y, f32 z) {
     m[2][1] = 0.0f;
     m[2][2] = z;
 }
-extern "C" void fn_80209D54(u8* this_) {
-    if (((JGeometry::TVec3<f32>*)(this_ + 0x54))->isZero() == false) {
+extern "C" void Fosl_Draw(Fosl* slime) {
+    // Draw the scaled slime, bypassing GBA sprite submission in TV-only mode.
+    if (slime->mDrawScale.isZero() == false) {
         DrawRec rec;
-        rec.b1c = 0;
-        rec.b1d = 0;
+        rec.mLayer = 0;
+        rec.mSubLayer = 0;
         f32 mtx[3][4];
         mtx[0][3] = 0.0f;
         mtx[1][3] = 0.0f;
         mtx[2][3] = 0.0f;
-        setFobrScaleMtx(mtx, *(f32*)(this_ + 0x54), *(f32*)(this_ + 0x58), *(f32*)(this_ + 0x5c));
-        rec.w18 = mtx;
+        setFobrScaleMtx(mtx, slime->mDrawScale.x, slime->mDrawScale.y, slime->mDrawScale.z);
+        rec.mMatrix = mtx;
 
-        s32 id = *(s32*)(this_ + 0x280) + 0x2c9;
-        if ((*(u32*)(this_ + 0x230) & 0x80) == 0) {
-            Actor_DrawSprite(this_, lbl_8046A354, id, &rec, 7, 1.0f, 1.0f);
+        s32 spriteId = slime->mAnimDraw.mSpriteOffset + FOSL_SPRITE_BASE;
+        if ((slime->mFlags & FOSL_FLAG_DRAW_TV_ONLY) == 0) {
+            Actor_DrawSprite(slime, sFoslEnemySobFilename, spriteId, &rec, 7, 1.0f, 1.0f);
         } else {
-            if (*(u32*)(this_ + 0x138) == 0) {
-                Actor_DrawShadow(*(s32*)(this_ + 4), this_ + 0xc, &rec, 7, lbl_8046A354, id, 0);
+            if (slime->field_138 == 0) {
+                Actor_DrawShadow(slime->mRoom, &slime->mPos, &rec, 7, sFoslEnemySobFilename, spriteId, 0);
             }
-            if (*(s32*)(this_ + 4) < 8) {
-                void* res = (*(ItemResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('SOB ', lbl_8046A354);
-                fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, res, id, 1.0f, 1.0f, &rec);
+            if (slime->mRoom < 8) {
+                void* sprites = (*(ItemResMgr**)(gGameContext + GAME_UI_ARCHIVE))->getRes('SOB ', sFoslEnemySobFilename);
+                Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), &slime->mPos, sprites, spriteId, 1.0f, 1.0f, &rec);
             }
         }
     }
@@ -172,14 +173,14 @@ extern "C" void fn_80209D54(u8* this_) {
 extern "C" void fn_80209FBC(u8* this_) {
     void* actor = ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x2A8));
     if (actor != 0) {
-        fn_802075D8(actor, *(u16*)(this_ + 0x94));
+        ActorGroup_OnMemberGone(actor, *(u16*)(this_ + 0x94));
     }
     v07__5ActorFv(this_);
 }
 
 extern "C" void* GetActorPool();
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
-extern "C" void fn_802075D8(void*, u16);
+extern "C" void ActorGroup_OnMemberGone(void*, u16);
 extern "C" void v07__5ActorFv(void*);
 extern "C" u32 fn_801F2DB4(void*, u32, u32, void*);
 extern "C" void fn_8020A008(ItemBase* this_) {
@@ -636,7 +637,7 @@ extern "C" void fn_8020AA78(u8* this_, s32 state) {
         // away from the nearest player, or any way when there's none
         s32 player = Actor_FindPlayerInRange(this_, this_ + 0xC, 0.0f);
         if (player >= 0) {
-            angle = ((s16 (*)(u8*, s32))fn_801D0280)(this_, player) - 0x8000;
+            angle = ((s16 (*)(u8*, s32))Actor_AngleToPlayerRecord)(this_, player) - 0x8000;
         } else {
             angle = RandomInt(0x10000);
         }
@@ -728,75 +729,77 @@ extern "C" void fn_8020AE2C(void* param_1) {
 #endif
 
 extern "C" void ItemBase_Init(u8* this_);
-extern "C" void fn_801D2608(u8* p, void* data, s32 n);
+extern "C" void AnmSeqCtrl_SetSequenceTable(u8* p, void* data, s32 n);
 extern "C" void AnmSeqCtrl_SetSeq(u8* p, s32 a, s32 b, s32 c);
 extern "C" void Actor_PlaySound(u8* p, s32 a, s32 b);
 extern "C" s32 Actor_FindPlayerInRange(u8* p, u8* pos, f32 f);
-extern "C" s32 fn_801D0280(u8* p);
+extern "C" s32 Actor_AngleToPlayerRecord(u8* p);
 extern "C" s32 RandomInt(s32 a);
-extern "C" u8 lbl_804A5D38[];
+extern "C" u8 gFoslAnimSequences[];
 extern "C" u8 sincosTable___5JMath[];
-extern "C" void fn_8020AE50(u8* this_) {
-    void* actor;
-    ItemBase_Init(this_);
-    ((JGeometry::TBox2<f32>*)(this_ + 0x60))->i.set(1.0f, 1.0f);
-    ((JGeometry::TBox2<f32>*)(this_ + 0x60))->f.set(-1.0f, -1.0f);
-    *(f32*)(this_ + 0x70) = *(f32*)(this_ + 0x60);
-    *(f32*)(this_ + 0x74) = *(f32*)(this_ + 0x64);
-    *(f32*)(this_ + 0x78) = *(f32*)(this_ + 0x68);
-    *(f32*)(this_ + 0x7C) = *(f32*)(this_ + 0x6C);
-    ((JGeometry::TBox2<f32>*)(this_ + 0x80))->i.set(1.0f, 1.0f);
-    ((JGeometry::TBox2<f32>*)(this_ + 0x80))->f.set(-1.0f, -1.0f);
-    *(s32*)(this_ + 0xB0) = 0x50303;
-    *(s32*)(this_ + 0x98) = 2;
-    *(u32*)(this_ + 0x230) |= 0x80;
-    *(u8*)(this_ + 0x194) = 1;
-    *(s32*)(this_ + 0x2A8) = *(s32*)(this_ + 0x90);
-    actor = ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x2A8));
-    fn_801D2608(this_ + 0x270, lbl_804A5D38, 10);
-    switch (*(s32*)((u8*)actor + 0x340)) {
+extern "C" void Fosl_Init(u8* slime) {
+    // The leader selects whether the slime waits, appears or flies away from a player.
+    Fosl* self = (Fosl*)slime;
+    void* leader;
+    ItemBase_Init(slime);
+    self->mBox60.i.set(1.0f, 1.0f);
+    self->mBox60.f.set(-1.0f, -1.0f);
+    self->mBox70.i.x = self->mBox60.i.x;
+    self->mBox70.i.y = self->mBox60.i.y;
+    self->mBox70.f.x = self->mBox60.f.x;
+    self->mBox70.f.y = self->mBox60.f.y;
+    ((JGeometry::TBox2<f32>*)(slime + 0x80))->i.set(1.0f, 1.0f);
+    ((JGeometry::TBox2<f32>*)(slime + 0x80))->f.set(-1.0f, -1.0f);
+    *(s32*)(slime + 0xB0) = 0x50303;
+    *(s32*)(slime + 0x98) = FOSL_DIR_DOWN;
+    self->mFlags |= ITEMBASE_FLAG_NO_PUSH;
+    *(u8*)(slime + 0x194) = 1;
+    self->mLeader = *(s32*)(slime + 0x90);
+    leader = ActorPool_GetByHandle(GetActorPool(), self->mLeader);
+    AnmSeqCtrl_SetSequenceTable(self->mAnimation, gFoslAnimSequences, 10);
+    switch (*(s32*)((u8*)leader + 0x340)) {
     case 0:
-        *(s32*)(this_ + 0x248) = 6;
-        AnmSeqCtrl_SetSeq(this_ + 0x270, 5, 2, 0);
-        ((JGeometry::TBox2<f32>*)(this_ + 0x60))->i.set(-8.0f, -8.0f);
-        ((JGeometry::TBox2<f32>*)(this_ + 0x60))->f.set(8.0f, 8.0f);
-        *(f32*)(this_ + 0x70) = *(f32*)(this_ + 0x60);
-        *(f32*)(this_ + 0x74) = *(f32*)(this_ + 0x64);
-        *(f32*)(this_ + 0x78) = *(f32*)(this_ + 0x68);
-        *(f32*)(this_ + 0x7C) = *(f32*)(this_ + 0x6C);
+        self->mState = FOSL_STATE_WAIT;
+        AnmSeqCtrl_SetSeq(self->mAnimation, 5, 2, 0);
+        self->mBox60.i.set(-8.0f, -8.0f);
+        self->mBox60.f.set(8.0f, 8.0f);
+        self->mBox70.i.x = self->mBox60.i.x;
+        self->mBox70.i.y = self->mBox60.i.y;
+        self->mBox70.f.x = self->mBox60.f.x;
+        self->mBox70.f.y = self->mBox60.f.y;
         break;
     case 1:
     case 2:
-        *(s32*)(this_ + 0x248) = 0;
-        AnmSeqCtrl_SetSeq(this_ + 0x270, 0, 0, 0);
-        Actor_PlaySound(this_, 0x50037, 0);
+        self->mState = FOSL_STATE_APPEAR;
+        AnmSeqCtrl_SetSeq(self->mAnimation, 0, 0, 0);
+        Actor_PlaySound(slime, 0x50037, 0);
         break;
     case 3: {
-        s16 ang;
-        *(s32*)(this_ + 0x248) = 3;
-        AnmSeqCtrl_SetSeq(this_ + 0x270, 7, 0, 0);
-        Actor_PlaySound(this_, 0x50037, 0);
-        s32 target = Actor_FindPlayerInRange(this_, this_ + 0xC, 0.0f);
+        s16 launchAngle;
+        self->mState = FOSL_STATE_THROWN;
+        AnmSeqCtrl_SetSeq(self->mAnimation, 7, 0, 0);
+        Actor_PlaySound(slime, 0x50037, 0);
+        s32 target = Actor_FindPlayerInRange(slime, slime + 0xC, 0.0f);
         if (target >= 0) {
-            ang = ((s16 (*)(u8*, s32))fn_801D0280)(this_, target) - 0x8000;
+            launchAngle = ((s16 (*)(u8*, s32))Actor_AngleToPlayerRecord)(slime, target) - 0x8000;
         } else {
-            ang = RandomInt(0x10000);
+            launchAngle = RandomInt(0x10000);
         }
-        f32 y = JMath::sincosTable_.cosShort(ang);
-        f32 x = JMath::sincosTable_.sinShort(ang);
+        f32 y = JMath::sincosTable_.cosShort(launchAngle);
+        f32 x = JMath::sincosTable_.sinShort(launchAngle);
         x *= 1.5f;
         f32 z = 0.5f * (50.0f * (0.3f * -gZnljGravity));
-        *(f32*)(this_ + 0x2B4) = x;
-        *(f32*)(this_ + 0x2B8) = fobrScale(y, 1.5f);
-        *(f32*)(this_ + 0x2BC) = z;
-        *(f32*)(this_ + 0x3C) = *(f32*)(this_ + 0x2B4);
-        *(f32*)(this_ + 0x40) = *(f32*)(this_ + 0x2B8);
-        *(f32*)(this_ + 0x44) = *(f32*)(this_ + 0x2BC);
+        *(f32*)(slime + 0x2B4) = x;
+        *(f32*)(slime + 0x2B8) = fobrScale(y, 1.5f);
+        *(f32*)(slime + 0x2BC) = z;
+        *(f32*)(slime + 0x3C) = *(f32*)(slime + 0x2B4);
+        *(f32*)(slime + 0x40) = *(f32*)(slime + 0x2B8);
+        *(f32*)(slime + 0x44) = *(f32*)(slime + 0x2BC);
         break;
     }
     }
-    *(s32*)(this_ + 0x24C) = 0;
-    *(s32*)(this_ + 0x250) = -1;
-    *(f32*)(this_ + 0x254) = 0.0f;
-    *(f32*)(this_ + 0x258) = 0.0f;
+    *(s32*)(slime + 0x24C) = 0;
+    *(s32*)(slime + 0x250) = -1;
+    *(f32*)(slime + 0x254) = 0.0f;
+    *(f32*)(slime + 0x258) = 0.0f;
 }

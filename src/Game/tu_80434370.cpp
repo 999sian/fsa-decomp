@@ -61,7 +61,7 @@ static Unk80434370Fn lbl_804B1690[2] = {
     &Unk80434370::state1
 };
 
-extern "C" char* lbl_8053AB10;
+extern "C" char* gGraphicsMgr;
 extern "C" const float lbl_80543BC8;
 extern "C" const double lbl_80543BD0;
 extern "C" void* gMsgMgr;
@@ -69,14 +69,14 @@ extern "C" f32 FormatMessageAndMeasure(char*, s32, s32, s32, s32);
 
 extern "C" void* lbl_8053AED8;
 extern "C" const float lbl_80543BD8;
-extern "C" void fn_8013B490(void*);
+extern "C" void Graphics_SetOrthoPort(void*);
 extern "C" void fn_80440EE8(void*);
 extern "C" u8 fn_80402940(void* obj, s32 type, f32 a, f32 b, s32 c);
 extern "C" u32 Pad_IsRepeated(void* pad, s32 mask, s32 a);
 extern "C" u32 Pad_IsTriggered(void* pad, s32 mask, s32 a);
-extern "C" void* lbl_8053AD30;
+extern "C" void* gPadState;
 extern "C" void* gSoundMgr;
-extern "C" void* lbl_8053AAF8;
+extern "C" void* gGameContext;
 extern "C" u8 gSaveSlots[];
 static inline void menuMovePane(PaneState* rec, f32 offset) {
     f32 x=rec->centerX;
@@ -235,7 +235,7 @@ extern "C" void fn_80435E20(char* this_) {
         if (--*(s16*)(this_ + 0x5e) > 0) {
             return;
         }
-        char* game = (char*)lbl_8053AAF8;
+        char* game = (char*)gGameContext;
         union { f32 f; u32 s; } random;
         *(volatile u32*)(game + GAME_RNG_SEED) = *(volatile u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
         random.s = (*(volatile u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
@@ -314,7 +314,7 @@ extern "C" void fn_80435E20(char* this_) {
 // closes, B closes, up/down moves the selected row, left/right toggles it.
 extern "C" void OptionMenu_HandleInput(char* this_) {
     MenuOptionText* menu = (MenuOptionText*)this_;
-    if (Pad_IsTriggered(lbl_8053AD30, PAD_BUTTON_A | PAD_BUTTON_START, menu->padPort) != 0) {
+    if (Pad_IsTriggered(gPadState, PAD_BUTTON_A | PAD_BUTTON_START, menu->padPort) != 0) {
         if (menu->hasThirdRow == 0) {
             if (menu->choices[0]) {
                 *(u8*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x7c) = 1;
@@ -344,10 +344,10 @@ extern "C" void OptionMenu_HandleInput(char* this_) {
             }
         }
         menu->state = 2;
-    } else if (Pad_IsTriggered(lbl_8053AD30, PAD_BUTTON_B, menu->padPort) != 0) {
+    } else if (Pad_IsTriggered(gPadState, PAD_BUTTON_B, menu->padPort) != 0) {
         menu->state = 2;
-    } else if (Pad_IsRepeated(lbl_8053AD30, PAD_BUTTON_DOWN, menu->padPort) != 0) {
-        if (*(u8*)((u8*)lbl_8053AAF8 + 0x7e) != 0) {
+    } else if (Pad_IsRepeated(gPadState, PAD_BUTTON_DOWN, menu->padPort) != 0) {
+        if (*(u8*)((u8*)gGameContext + 0x7e) != 0) {
             PlayMenuSound(gSoundMgr, 0x26, -1);
             menu->selectedRow += 1;
             if (menu->hasThirdRow == 0) {
@@ -359,8 +359,8 @@ extern "C" void OptionMenu_HandleInput(char* this_) {
             }
             OptionMenu_HighlightSelected(this_);
         }
-    } else if (Pad_IsRepeated(lbl_8053AD30, PAD_BUTTON_UP, menu->padPort) != 0) {
-        if (*(u8*)((u8*)lbl_8053AAF8 + 0x7e) != 0) {
+    } else if (Pad_IsRepeated(gPadState, PAD_BUTTON_UP, menu->padPort) != 0) {
+        if (*(u8*)((u8*)gGameContext + 0x7e) != 0) {
             PlayMenuSound(gSoundMgr, 0x26, -1);
             menu->selectedRow -= 1;
             if (menu->hasThirdRow == 0) {
@@ -372,11 +372,11 @@ extern "C" void OptionMenu_HandleInput(char* this_) {
             }
             OptionMenu_HighlightSelected(this_);
         }
-    } else if (Pad_IsRepeated(lbl_8053AD30, PAD_BUTTON_LEFT, menu->padPort) != 0) {
+    } else if (Pad_IsRepeated(gPadState, PAD_BUTTON_LEFT, menu->padPort) != 0) {
         PlayMenuSound(gSoundMgr, 0x26, -1);
         menu->slideStep = -1;
         OptionMenu_ToggleSelected(this_);
-    } else if (Pad_IsRepeated(lbl_8053AD30, PAD_BUTTON_RIGHT, menu->padPort) != 0) {
+    } else if (Pad_IsRepeated(gPadState, PAD_BUTTON_RIGHT, menu->padPort) != 0) {
         PlayMenuSound(gSoundMgr, 0x26, -1);
         menu->slideStep = 1;
         OptionMenu_ToggleSelected(this_);
@@ -410,8 +410,8 @@ extern "C" void fn_8043651C(u8* self) {
 
 extern "C" void fn_80436668(char* param_1)
 {
-    fn_8013B490(lbl_8053AB10);
-    (*(J2DScreen**)(param_1 + 4))->draw(lbl_80543BD8, lbl_80543BD8, *(J2DGrafContext**)(lbl_8053AB10 + 0x10));
+    Graphics_SetOrthoPort(gGraphicsMgr);
+    (*(J2DScreen**)(param_1 + 4))->draw(lbl_80543BD8, lbl_80543BD8, *(J2DGrafContext**)(gGraphicsMgr + 0x10));
     fn_80440EE8(lbl_8053AED8);
 }
 
@@ -440,14 +440,14 @@ extern "C" void fn_8043670C(char* this_, s32 flag) {
     *(s16*)(this_ + 0x58) = 0;
     *(s16*)(this_ + 0x5a) = 0;
     {
-        char* game=(char*)lbl_8053AAF8;
+        char* game=(char*)gGameContext;
         union {f32 f;u32 s;} first;
         *(volatile u32*)(game+GAME_RNG_SEED)=*(volatile u32*)(game+GAME_RNG_SEED)*0x19660d+0x3c6ef35f;
         first.s=(*(volatile u32*)(game+GAME_RNG_SEED)>>9)|0x3f800000;
         *(s16*)(this_+0x5c)=(s32)((first.f-lbl_80543BE0)*lbl_80543BDC)+10;
     }
     {
-        char* game=(char*)lbl_8053AAF8;
+        char* game=(char*)gGameContext;
         union {f32 f;u32 s;} second;
         *(volatile u32*)(game+GAME_RNG_SEED)=*(volatile u32*)(game+GAME_RNG_SEED)*0x19660d+0x3c6ef35f;
         second.s=(*(volatile u32*)(game+GAME_RNG_SEED)>>9)|0x3f800000;
@@ -582,7 +582,7 @@ extern "C" void fn_8043670C(char* this_, s32 flag) {
     *(s16*)(*(char**)(this_+0x34)+0x22)=0;
     PaneState_MoveFromCenter(*(void**)(this_+0x38),lbl_80543BD8,lbl_80543BF4);
     *(s16*)(*(char**)(this_+0x38)+0x22)=0;
-    if(*((u8*)lbl_8053AAF8+0x7f)) *(s32*)(this_+0x54)=((u8*)lbl_80529DEC)[SHARED_FLAG_OFFSET(0x23c)]+1;
+    if(*((u8*)gGameContext+0x7f)) *(s32*)(this_+0x54)=((u8*)lbl_80529DEC)[SHARED_FLAG_OFFSET(0x23c)]+1;
     else *(s32*)(this_+0x54)=((u8*)lbl_80529DEC)[SHARED_FLAG_OFFSET(0x23d)]+2;
 }
 
@@ -659,7 +659,7 @@ struct RuleMenu {
 extern "C" RuleMenu* fn_804372C4(RuleMenu* self) {
     self->vtable = lbl_804B16A8;
     self->screen = new J2DScreen;
-    if (*((u8*)lbl_8053AAF8 + 0x7f) == 1) {
+    if (*((u8*)gGameContext + 0x7f) == 1) {
         self->screen->setPriority("rule.blo", 0x1100000, *(JKRArchive**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x28)));
     } else {
         self->screen->setPriority("rule_bat.blo", 0x1100000, *(JKRArchive**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x28)));
@@ -682,7 +682,7 @@ extern "C" RuleMenu* fn_804372C4(RuleMenu* self) {
     PaneState_Init(self->bars[2], self->screen->search('Prba03'));
     self->bars[3] = new RulePane;
     PaneState_Init(self->bars[3], self->screen->search('Prba04'));
-    if (*((u8*)lbl_8053AAF8 + 0x7f) == 1) {
+    if (*((u8*)gGameContext + 0x7f) == 1) {
         self->bars[5] = NULL;
         self->bars[4] = NULL;
     } else {
@@ -706,7 +706,7 @@ extern "C" RuleMenu* fn_804372C4(RuleMenu* self) {
     ((J2DTextBox*)self->screen->search('Ta01'))->setFont(font);
     font = *(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET);
     ((J2DTextBox*)self->screen->search('Tq01'))->setFont(font);
-    if (*((u8*)lbl_8053AAF8 + 0x7f) == 0) {
+    if (*((u8*)gGameContext + 0x7f) == 0) {
         font = *(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET);
         ((J2DTextBox*)self->screen->search('Ta03'))->setFont(font);
         font = *(JUTFont**)((u8*)gMsgMgr + MSG_FONT_OFFSET);
@@ -733,6 +733,10 @@ extern "C" RuleMenu* fn_804372C4(RuleMenu* self) {
     self->state = 0;
     self->battle = 0;
     return self;
+}
+
+void __sinit_tu_80434370_cpp(void) {
+    // The compiler initializes nine JAS memory pools and registers their destructors.
 }
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

@@ -101,7 +101,7 @@ extern void* __nw__FUl(unsigned long size);
 extern void __ct__9J2DScreenFv();
 extern void setPriority__9J2DScreenFPCcUlP10JKRArchive(void* pane, const char* name, unsigned long id, void* archive);
 extern void PaneState_Init(void* a, void* b);
-extern void* lbl_8053AED0;
+extern void* gHud;
 extern f32 Hud_GetTopSlideOffset(void* a);
 extern f32 Hud_GetBottomSlideOffset(void* a);
 extern void PaneState_MoveFromCenter(void* a, f32 b, f32 c);
@@ -110,8 +110,8 @@ extern void PaneState_MoveFromCenter(void* a, f32 b, f32 c);
 extern "C" void* GetSharedArchiveResource(u32 type, const char* name);
 extern "C" const char* sCounterHud2DigitTextures[];
 typedef void (*PaneSetFn)(J2DPane*, void*, int);
-extern "C" void fn_8013B490(void*);
-extern u8* lbl_8053AB10;
+extern "C" void Graphics_SetOrthoPort(void*);
+extern u8* gGraphicsMgr;
 extern f32 lbl_80543D98;
 struct J2DGrafContext;
 extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(J2DScreen*, f32, f32, const J2DGrafContext*);
@@ -122,11 +122,11 @@ extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(J2DScreen*, f32, f32, cons
 extern "C" void CounterHud2_Update(Obj80447C30* hud) {
     for (int player = 0; player < 4; player++) {
         if (player < 2) {
-            PaneState_MoveFromCenter(hud->a[player], lbl_80543D98, Hud_GetTopSlideOffset(lbl_8053AED0));
-            PaneState_MoveFromCenter(hud->b[player], lbl_80543D98, Hud_GetTopSlideOffset(lbl_8053AED0));
+            PaneState_MoveFromCenter(hud->a[player], lbl_80543D98, Hud_GetTopSlideOffset(gHud));
+            PaneState_MoveFromCenter(hud->b[player], lbl_80543D98, Hud_GetTopSlideOffset(gHud));
         } else {
-            PaneState_MoveFromCenter(hud->a[player], lbl_80543D98, Hud_GetBottomSlideOffset(lbl_8053AED0));
-            PaneState_MoveFromCenter(hud->b[player], lbl_80543D98, Hud_GetBottomSlideOffset(lbl_8053AED0));
+            PaneState_MoveFromCenter(hud->a[player], lbl_80543D98, Hud_GetBottomSlideOffset(gHud));
+            PaneState_MoveFromCenter(hud->b[player], lbl_80543D98, Hud_GetBottomSlideOffset(gHud));
         }
         if (hud->f2c & (u8)(1 << player)) {
             if (!hud->screen->search(sCounterHud2PaneTags[player].tag0)->isVisible()) {
@@ -157,9 +157,9 @@ extern "C" void CounterHud2_Update(Obj80447C30* hud) {
 #pragma opt_propagation reset
 extern "C" void fn_80447958(void* self_) {
     u8* self = (u8*)self_;
-    fn_8013B490(lbl_8053AB10);
+    Graphics_SetOrthoPort(gGraphicsMgr);
     f32 f = lbl_80543D98;
-    draw__9J2DScreenFffPC14J2DGrafContext(*(J2DScreen**)(self + 4), f, f, *(const J2DGrafContext**)(lbl_8053AB10 + 0x10));
+    draw__9J2DScreenFffPC14J2DGrafContext(*(J2DScreen**)(self + 4), f, f, *(const J2DGrafContext**)(gGraphicsMgr + 0x10));
 }
 
 extern "C" void fn_804479A0(Obj80447C30* self)

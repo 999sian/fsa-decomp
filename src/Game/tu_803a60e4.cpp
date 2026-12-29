@@ -7,7 +7,7 @@
 #include "Game/OptionMenu.h"
 #include "Game/PaneState.h"
 
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern "C" void PaneState_MoveFromCenter(void* a, f32 b, f32 c);
 extern f32 lbl_8054335C;
 extern f32 lbl_80543360;
@@ -158,13 +158,13 @@ extern "C" char* fn_803A7898(char* p) {
     w=(*(J2DScreen**)(p+4))->search(0x5061723032ULL);
     (*(J2DScreen**)(p+4))->search(0x5061723032ULL)->rotate(0.5f*w->getWidth(),0.5f*h,J2DROTATE_Z,*(s16*)(p+0x72)+*(s16*)(p+0x74));
     {
-        u8* game=(u8*)lbl_8053AAF8;
+        u8* game=(u8*)gGameContext;
         *(u32*)(game+0xb4)=*(u32*)(game+0xb4)*0x19660d+0x3c6ef35f;
         u32 bits=(*(u32*)(game+0xb4)>>9)|0x3f800000;
         *(s16*)(p+0x6a)=(s32)(11.0f*(*(f32*)&bits-1.0f))+10;
     }
     {
-        u8* game=(u8*)lbl_8053AAF8;
+        u8* game=(u8*)gGameContext;
         *(u32*)(game+0xb4)=*(u32*)(game+0xb4)*0x19660d+0x3c6ef35f;
         u32 bits=(*(u32*)(game+0xb4)>>9)|0x3f800000;
         *(s16*)(p+0x6c)=(s32)(11.0f*(*(f32*)&bits-1.0f))+10;
@@ -189,7 +189,7 @@ extern "C" void fn_803A60E4(char* this_) {
             return;
         }
         // Next tilt in 10 to 20 frames.
-        u8* game = (u8*)lbl_8053AAF8;
+        u8* game = (u8*)gGameContext;
         *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
         u32 randomBits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
         menu->mArrowTimer = (s32)(11.0f * (*(f32*)&randomBits - 1.0f)) + 10;
@@ -262,10 +262,10 @@ extern "C" u32 Pad_IsRepeated(void* pad, u32 mask, s32 b);
 extern "C" void PlayMenuSound(void* snd, s32 id, s32 b);
 extern "C" void fn_804594E4(void* snd, s32 mode);
 extern "C" void OSSetSoundMode(u32 mode);
-extern "C" void* fn_8030AAF4(s32 a);
+extern "C" void* PlayerIndexToPadChannel(s32 a);
 extern "C" u8 fn_8030A388(void* pad, void* b);
 extern "C" void fn_80134CC0(void* game, s32 a);
-extern void* lbl_8053AD30;
+extern void* gPadState;
 extern void* gSoundMgr;
 static inline void optionMoveCursors(char* p) {
     s32 i;
@@ -305,12 +305,12 @@ extern "C" void fn_803A6608(char* p) {
         }
         return;
     }
-    if (Pad_IsTriggered(lbl_8053AD30, 0x1100, 1)) {
+    if (Pad_IsTriggered(gPadState, 0x1100, 1)) {
         lbl_80529DEC[0x245] = *(u8*)(p + 0x77);
         lbl_80529DEC[0x246] = *(u8*)(p + 0x78);
         *(s32*)(p + 0x80) = 2;
         PlayMenuSound(gSoundMgr, 0xb, -1);
-    } else if (Pad_IsTriggered(lbl_8053AD30, 0x200, 1)) {
+    } else if (Pad_IsTriggered(gPadState, 0x200, 1)) {
         if (lbl_80529DEC[0x245] == 1) {
             fn_804594E4(gSoundMgr, 1);
             OSSetSoundMode(1);
@@ -320,21 +320,21 @@ extern "C" void fn_803A6608(char* p) {
         }
         *(s32*)(p + 0x80) = 2;
         PlayMenuSound(gSoundMgr, 0xc, -1);
-    } else if (Pad_IsRepeated(lbl_8053AD30, 4, 1)) {
+    } else if (Pad_IsRepeated(gPadState, 4, 1)) {
         PlayMenuSound(gSoundMgr, 0x26, -1);
         *(s32*)(p + 0x64) = *(s32*)(p + 0x64) + 1;
         if (*(s32*)(p + 0x64) > 1) {
             *(s32*)(p + 0x64) = 0;
         }
         optionMoveCursors(p);
-    } else if (Pad_IsRepeated(lbl_8053AD30, 8, 1)) {
+    } else if (Pad_IsRepeated(gPadState, 8, 1)) {
         PlayMenuSound(gSoundMgr, 0x26, -1);
         *(s32*)(p + 0x64) = *(s32*)(p + 0x64) - 1;
         if (*(s32*)(p + 0x64) < 0) {
             *(s32*)(p + 0x64) = 1;
         }
         optionMoveCursors(p);
-    } else if (Pad_IsRepeated(lbl_8053AD30, 1, 1)) {
+    } else if (Pad_IsRepeated(gPadState, 1, 1)) {
         PlayMenuSound(gSoundMgr, 0x26, -1);
         *(s16*)(p + 0x6e) = -1;
         if (*(s32*)(p + 0x64) == 0) {
@@ -355,18 +355,18 @@ extern "C" void fn_803A6608(char* p) {
             if (*(u8*)(p + 0x78) == 1) {
                 *(u8*)(p + 0x78) = 0;
                 FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(p + 0x4))->search(0x5473693032ULL))->getStringPtr(), 0x39, 0, 0, 0);
-                if (fn_8030A388(lbl_8053AD30, fn_8030AAF4(0))) {
-                    fn_80134CC0(lbl_8053AAF8, 0);
+                if (fn_8030A388(gPadState, PlayerIndexToPadChannel(0))) {
+                    fn_80134CC0(gGameContext, 0);
                 }
             } else {
                 *(u8*)(p + 0x78) = 1;
                 FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(p + 0x4))->search(0x5473693032ULL))->getStringPtr(), 0x38, 0, 0, 0);
-                if (fn_8030A388(lbl_8053AD30, fn_8030AAF4(0))) {
-                    fn_80134CC0(lbl_8053AAF8, 0x1e);
+                if (fn_8030A388(gPadState, PlayerIndexToPadChannel(0))) {
+                    fn_80134CC0(gGameContext, 0x1e);
                 }
             }
         }
-    } else if (Pad_IsRepeated(lbl_8053AD30, 2, 1)) {
+    } else if (Pad_IsRepeated(gPadState, 2, 1)) {
         PlayMenuSound(gSoundMgr, 0x26, -1);
         *(s16*)(p + 0x6e) = 1;
         if (*(s32*)(p + 0x64) == 0) {
@@ -387,20 +387,20 @@ extern "C" void fn_803A6608(char* p) {
             if (*(u8*)(p + 0x78) == 1) {
                 *(u8*)(p + 0x78) = 0;
                 FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(p + 0x4))->search(0x5473693032ULL))->getStringPtr(), 0x39, 0, 0, 0);
-                if (fn_8030A388(lbl_8053AD30, fn_8030AAF4(0))) {
-                    fn_80134CC0(lbl_8053AAF8, 0);
+                if (fn_8030A388(gPadState, PlayerIndexToPadChannel(0))) {
+                    fn_80134CC0(gGameContext, 0);
                 }
             } else {
                 *(u8*)(p + 0x78) = 1;
                 FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(p + 0x4))->search(0x5473693032ULL))->getStringPtr(), 0x38, 0, 0, 0);
-                if (fn_8030A388(lbl_8053AD30, fn_8030AAF4(0))) {
-                    fn_80134CC0(lbl_8053AAF8, 0x1e);
+                if (fn_8030A388(gPadState, PlayerIndexToPadChannel(0))) {
+                    fn_80134CC0(gGameContext, 0x1e);
                 }
             }
         }
     }
     if (--*(s16*)(p + 0x6a) <= 0) {
-        u8* game = (u8*)lbl_8053AAF8;
+        u8* game = (u8*)gGameContext;
         *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
         u32 bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
         *(s16*)(p + 0x6a) = (s32)(11.0f * (*(f32*)&bits - 1.0f)) + 10;
@@ -432,23 +432,23 @@ extern "C" void fn_803A6608(char* p) {
 
 extern "C" void PaneState_MoveFromCenter(void* a, f32 b, f32 c);
 extern "C" void FormatMessageAndMeasure(char* a, s32 b, int c, int d, int e);
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 static inline f32 tuRandFloat() {
-    u8* g = (u8*)lbl_8053AAF8;
+    u8* g = (u8*)gGameContext;
     *(u32*)(g + 0xb4) = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
     u32 bits = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
     return *(f32*)&bits - 1.0f;
 }
-extern "C" void fn_8013B490(void* obj);
+extern "C" void Graphics_SetOrthoPort(void* obj);
 extern "C" void fn_80440EE8(void* obj);
 struct Game8053AB10 { u8 pad[0x10]; J2DGrafContext* graf; };
-extern Game8053AB10* lbl_8053AB10;
+extern Game8053AB10* gGraphicsMgr;
 extern void* lbl_8053AED8;
 
 extern "C" void fn_803A71F0(char* p) {
     JFWDisplay::getManager()->setClearColor(JUtility::TColor(0, 0, 0, 0));
-    fn_8013B490(lbl_8053AB10);
-    (*(J2DScreen**)(p + 0x4))->draw(0.0f, 0.0f, lbl_8053AB10->graf);
+    Graphics_SetOrthoPort(gGraphicsMgr);
+    (*(J2DScreen**)(p + 0x4))->draw(0.0f, 0.0f, gGraphicsMgr->graf);
     fn_80440EE8(lbl_8053AED8);
 }
 

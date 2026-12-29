@@ -20,7 +20,7 @@ extern "C" Actor* fn_802C9944(Actor* p, s16 n) {
     return p;
 }
 
-// Resource holder at lbl_8053AAF8+0xa4; slot 4 looks a resource up by type and name
+// Resource holder at gGameContext+0xa4; slot 4 looks a resource up by type and name
 struct ObjSlots {
     virtual void v0();
     virtual void v1();
@@ -29,13 +29,13 @@ struct ObjSlots {
     virtual void* v4(u32 type, void* name);
 };
 
-extern "C" void* lbl_8053AAF8;
-extern "C" void* lbl_8053AB10;
+extern "C" void* gGameContext;
+extern "C" void* gGraphicsMgr;
 extern "C" u8 lbl_8046D818[];
 extern const f32 lbl_80540D70;
 extern const f32 lbl_80540D74;
 extern "C" void fn_802F745C(void* a, void* b, u32 c, u8* d);
-extern "C" void* fn_8022EA0C(s32 i);
+extern "C" void* ResolveLinkedPlayerIndex(s32 i);
 extern "C" void* GetPlayerPosition(void* p);
 extern "C" void SpawnParticleEffect(void* obj, void* pos, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
 extern "C" void Actor_PlaySound(void* obj, s32 a, s32 b);
@@ -75,9 +75,9 @@ extern "C" void fn_802C99A4(u8* this_) {
     ((u8*)&rec.w14)[2] = 0;
     ((u8*)&rec.w14)[3] = alpha;
     rec.w18 = mtx;
-    void* tex = (*(ObjSlots**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->v4('TIMG', lbl_8046D818);
+    void* tex = (*(ObjSlots**)((u8*)gGameContext + GAME_UI_ARCHIVE))->v4('TIMG', lbl_8046D818);
     if (*(s32*)(this_ + 4) < 8) {
-        fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), this_ + 0xc, (u32)tex, (u8*)&rec);
+        fn_802F745C(*(void**)((u8*)gGraphicsMgr + 0x20), this_ + 0xc, (u32)tex, (u8*)&rec);
     }
 }
 
@@ -111,18 +111,18 @@ extern "C" void fn_802C9BCC(u8* this_) {
     s32 player;
 
     // Multiplayer: test each of the four players.
-    if (((u8*)lbl_8053AAF8)[0x7e] == 1) {
+    if (((u8*)gGameContext)[0x7e] == 1) {
         for (player = 0; player < 4; player++) {
-            u8 isActive = (((u8*)lbl_8053AAF8)[0x82] & (u8)(1 << player)) != 0;
+            u8 isActive = (((u8*)gGameContext)[0x82] & (u8)(1 << player)) != 0;
             if (isActive == 1) {
-                JGeometry::TVec3f pos(*(Vec*)GetPlayerPosition(fn_8022EA0C(player)));
+                JGeometry::TVec3f pos(*(Vec*)GetPlayerPosition(ResolveLinkedPlayerIndex(player)));
                 bool inside = pos.x >= left && pos.y >= top && pos.x < right && pos.y < bottom;
                 if (inside) {
                     playerInside = 1;
                     break;
                 }
             } else {
-                JGeometry::TVec3f pos(*(Vec*)GetPlayerPosition(fn_8022EA0C(player)));
+                JGeometry::TVec3f pos(*(Vec*)GetPlayerPosition(ResolveLinkedPlayerIndex(player)));
                 bool inside = pos.x >= left && pos.y >= top && pos.x < right && pos.y < bottom;
                 if (inside) {
                     playerInside = 1;
@@ -131,7 +131,7 @@ extern "C" void fn_802C9BCC(u8* this_) {
             }
         }
     } else {
-        JGeometry::TVec3f pos(*(Vec*)GetPlayerPosition(fn_8022EA0C(0)));
+        JGeometry::TVec3f pos(*(Vec*)GetPlayerPosition(ResolveLinkedPlayerIndex(0)));
         bool inside = pos.x >= left && pos.y >= top && pos.x < right && pos.y < bottom;
         if (inside) {
             playerInside = 1;

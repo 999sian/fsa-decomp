@@ -47,8 +47,8 @@ extern "C" void ApproachClamped(f32*, f32, f32, f32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" s32 fn_8022E970(s32);
 extern "C" s32 GetPlayerFormation(s32);
-extern "C" s32 fn_8022EA0C(s32);
-extern "C" u8 fn_801F2B7C(void*, s32, s32, s32);
+extern "C" s32 ResolveLinkedPlayerIndex(s32);
+extern "C" u8 Actor_HitOverlappingPlayers(void*, s32, s32, s32);
 extern const f32 lbl_80542484;
 extern const f32 lbl_80542488;
 extern const f32 lbl_8054248C;
@@ -128,7 +128,7 @@ extern "C" void fn_80348B40(u8* p) {
                             }
                         }
                         break;
-                    case 4: V(p,0x268)=*GetPlayerPosition(fn_8022EA0C(I(p,0x244)));break;
+                    case 4: V(p,0x268)=*GetPlayerPosition(ResolveLinkedPlayerIndex(I(p,0x244)));break;
                     case 5:break;
                     }
                 }
@@ -148,7 +148,7 @@ extern "C" void fn_80348B40(u8* p) {
         ApproachClamped(&F(p,0x10),F(p,0x284),lbl_80542488,lbl_8054249C);
         if (V(p,0x3c).squared()<lbl_805424A0) V(p,0x3c).zero();
     }
-    if ((I(p,0x230)==2 || I(p,0x230)==3) && fn_801F2B7C(p,0,-1,1)) {
+    if ((I(p,0x230)==2 || I(p,0x230)==3) && Actor_HitOverlappingPlayers(p,0,-1,1)) {
         if (I(p,0x230)==3) {I(p,0x234)=30;I(p,0x230)=2;}
         return;
     }

@@ -1,6 +1,8 @@
 #include "types.h"
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
+#include "Game/Camera.h"
+#include "Game/GraphicsMgr.h"
 #include "Game/SinitPoolChain.h"
 #include "Game/RegionalOffsets.h"
 #include "JSystem/JGeometry/Box.h"
@@ -14,6 +16,22 @@ enum {
     SPFR_EMITTER = SPFR_ANIM + 0x38
 };
 
+enum {
+    ACTOR_ID_BARI = 0x42415249 // 'BARI'
+};
+
+// Actor 'SPFR': cutscene fairy/event actor driven by demo 0xE.
+struct SpfrActor : Actor {
+    /* 0x230 */ u8 mRegisterBounds; // registers world bounds with Players_RegisterArea each frame
+    /* 0x234 */ s32 mState;         // current cutscene state (0..26)
+    /* 0x238 */ s32 mScript;        // script variant (0 or 1, from mSpawnParam & 1)
+    /* 0x23C */ s32 mTalkingPlayer; // requesting player index, -1 = none
+    /* 0x240 */ s32 field_240;
+    /* 0x244 */ s32 mStateTimer;
+    /* 0x248 */ s32 mSwitchId;      // room switch set in state 23
+    /* 0x24C */ s32 mSpawnTimer;
+};
+
 extern "C" void fn_8010DF58(void);
 extern "C" void* GetDemoState(void);
 extern "C" void Spfr_SetState(char* a, s32 b);
@@ -22,26 +40,26 @@ extern const char lbl_80465270[];
 extern const f32 lbl_8053CD00;
 extern "C" void Actor_DrawSobSprite(void* this_, const char* name, s32 id, struct SPFR_DrawParam* param, s32 a, s32 b, s32 c, f32 s0, f32 s1);
 extern "C" void fn_8022FE80(s32 a, s32 b, void* c, s32 d, s32 e);
-extern "C" void fn_8022FEB8(void* box, s32 room, void* handle, s32 a, s32 b);
+extern "C" void Players_OfferInteractionInArea(void* box, s32 room, void* handle, s32 a, s32 b);
 extern "C" void fn_8022FF8C(s32 a, void* box, s32 room, void* handle, s32 b, s32 c);
 extern "C" s32 Talk_GetRequestingPlayer(void* handle);
 extern "C" bool fn_802300EC(void);
 extern "C" bool fn_8038AD24(s32 a, s32 b, void* c, s32 d, void* e, s32 f);
 extern "C" bool Talk_IsFinished(s32 a, void* b);
 extern "C" bool fn_803865B8(s32 a);
-extern "C" void fn_80388EEC(s32 a);
+extern "C" void Talk_TryFinish(s32 a);
 extern "C" void fn_801183BC(void);
 extern "C" void fn_801186B0(void* a, s32 b);
 extern "C" void Actor_PlaySound(void* a, s32 b, s32 c);
 extern "C" void fn_8037AE00(void* a);
 extern "C" void fn_8010DF78(void);
-extern "C" void fn_80239914(void* box, u32 a, u32 b);
+extern "C" void Players_RegisterArea(void* box, u32 a, u32 b);
 extern "C" void fn_801D1C18(void* p);
-extern "C" void fn_8030C210(void* a, void* b);
+extern "C" void Camera_AddFocusPoint(void* a, void* b);
 extern "C" void UpdateEmitterPosition(void* a, void* b, s32 c, s32 d, s32 e);
 extern "C" s32 SpawnParticleEffect(void* a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h, f32 i);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
-extern u8* lbl_8053AAF8;
+extern u8* gGameContext;
 extern void* lbl_8053AD70;
 extern f32 lbl_8053CCF0;
 extern f32 lbl_8053CCF4;
@@ -65,7 +83,7 @@ static inline s32 spfrTrySpawn(char* p) {
     box2.i.y += *(f32*)(p + 0x10);
     box2.f.x += *(f32*)(p + 0xc);
     box2.f.y += *(f32*)(p + 0x10);
-    fn_8022FEB8(&box2, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
+    Players_OfferInteractionInArea(&box2, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
     s32 id = Talk_GetRequestingPlayer(*(void**)(p + 0x198));
     if (id < 0) return -1;
     if (!fn_802300EC()) return -1;
@@ -89,7 +107,7 @@ static inline s32 spfrTrySpawn(char* p, JGeometry::TBox2f& box2, JGeometry::TVec
     box2.i.y += *(f32*)(p + 0x10);
     box2.f.x += *(f32*)(p + 0xc);
     box2.f.y += *(f32*)(p + 0x10);
-    fn_8022FEB8(&box2, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
+    Players_OfferInteractionInArea(&box2, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
     s32 id = Talk_GetRequestingPlayer(*(void**)(p + 0x198));
     if (id < 0) return -1;
     if (!fn_802300EC()) return -1;
@@ -105,7 +123,7 @@ static inline s32 spfrTrySpawn(char* p, JGeometry::TBox2f& box2, JGeometry::TVec
 }
 
 static inline f32 spfrRand01() {
-    u32* s = (u32*)(lbl_8053AAF8 + GAME_RNG_SEED);
+    u32* s = (u32*)(gGameContext + GAME_RNG_SEED);
     *s = *s * 0x19660du + 0x3c6ef35fu;
     u32 a = (*s >> 9) | 0x3f800000u;
     return *(f32*)&a - lbl_8053CD00;
@@ -161,109 +179,110 @@ extern "C" s32 fn_801321DC(char* p) {
 }
 
 extern "C" void* GetActorPool(void);
-extern "C" s32 fn_801F7A08(void* mgr, u32 type);
+extern "C" s32 ActorPool_FindFirstOfType(void* mgr, u32 type);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
-extern u8* lbl_8053AB10;
+extern u8* gGraphicsMgr;
 extern const f32 lbl_8053CD18;
 extern const f32 lbl_8053CD1C;
 extern const f32 lbl_8053CD20;
-extern "C" void fn_801321E4(char* p) {
-    JGeometry::TVec3<f32> pos;
-    char* g;
-    char* obj;
-    s32 id;
-    switch (*(s32*)(p + 0x234)) {
+/* Frame SPFR or the BARI actor according to the current sequence state. */
+extern "C" void Spfr_UpdateCamera(char* spfr) {
+    JGeometry::TVec3<f32> bariPos;
+    char* camera;
+    char* bari;
+    s32 bariHandle;
+    switch (*(s32*)(spfr + 0x234)) {
     case 4:
     case 5:
     case 6:
     case 7:
     case 22:
-        if (*(s32*)(p + 0x238) == 0) {
-            g = *(char**)(lbl_8053AB10 + 0x24);
-            *(u8*)(g + 0x17d) = 1;
+        if (*(s32*)(spfr + 0x238) == 0) {
+            camera = *(char**)(gGraphicsMgr + 0x24);
+            *(u8*)(camera + 0x17d) = 1;
         } else {
-            f32 f0, f1, f2, f3;
-            f0 = lbl_8053CD18;
-            g = *(char**)(lbl_8053AB10 + 0x24);
-            *(u8*)(g + 0x179) = 1;
-            f2 = *(f32*)(p + 0x10);
-            g = *(char**)(lbl_8053AB10 + 0x24);
-            f1 = f0 + f2;
-            f3 = *(f32*)(p + 0xc);
-            f0 = f2 - f0;
-            if (*(u8*)(g + 0x7f5) == 0) {
-                *(u8*)(g + 0x7f4) = 1;
-                *(s32*)(g + 0x7f8) = 5;
-                *(f32*)(g + 0x808) = f3;
-                *(f32*)(g + 0x80c) = f0;
-                *(f32*)(g + 0x810) = f3;
-                *(f32*)(g + 0x814) = f1;
-                *(u8*)(g + 0x7f6) = 0;
+            f32 minY, maxY, centerY, centerX;
+            minY = lbl_8053CD18;
+            camera = *(char**)(gGraphicsMgr + 0x24);
+            *(u8*)(camera + 0x179) = 1;
+            centerY = ((Actor*)spfr)->mPos.y;
+            camera = *(char**)(gGraphicsMgr + 0x24);
+            maxY = minY + centerY;
+            centerX = ((Actor*)spfr)->mPos.x;
+            minY = centerY - minY;
+            if (*(u8*)(camera + 0x7f5) == 0) {
+                *(u8*)(camera + 0x7f4) = 1;
+                *(s32*)(camera + 0x7f8) = 5;
+                *(f32*)(camera + 0x808) = centerX;
+                *(f32*)(camera + 0x80c) = minY;
+                *(f32*)(camera + 0x810) = centerX;
+                *(f32*)(camera + 0x814) = maxY;
+                *(u8*)(camera + 0x7f6) = 0;
             }
         }
         break;
     case 8: {
-        f32 f1, f2, f3, f4;
-        g = *(char**)(lbl_8053AB10 + 0x24);
-        *(u8*)(g + 0x179) = 1;
-        id = fn_801F7A08(GetActorPool(), 0x42415249);
-        if (id >= 0) {
-            obj = (char*)ActorPool_GetByHandle(GetActorPool(), id);
-            if (obj != 0) {
-                pos = *(JGeometry::TVec3<f32>*)(obj + 0xc);
+        f32 centerY, minY, maxY, centerX;
+        camera = *(char**)(gGraphicsMgr + 0x24);
+        *(u8*)(camera + 0x179) = 1;
+        bariHandle = ActorPool_FindFirstOfType(GetActorPool(), 'BARI');
+        if (bariHandle >= 0) {
+            bari = (char*)ActorPool_GetByHandle(GetActorPool(), bariHandle);
+            if (bari != 0) {
+                bariPos = *(JGeometry::TVec3<f32>*)(bari + 0xc);
             }
         }
-        f1 = pos.y + lbl_8053CD18;
-        pos.y = f1;
-        g = *(char**)(lbl_8053AB10 + 0x24);
-        f4 = pos.x;
-        f3 = lbl_8053CD1C + f1;
-        f2 = f1 - lbl_8053CD1C;
-        if (*(u8*)(g + 0x840) == 0) {
-            *(u8*)(g + 0x840) = 1;
-            *(f32*)(g + 0x844) = f4;
-            *(f32*)(g + 0x848) = f2;
-            *(f32*)(g + 0x84c) = f4;
-            *(f32*)(g + 0x850) = f3;
-            *(f32*)(g + 0x854) = lbl_8053CD00;
-            *(f32*)(g + 0x1d4) = lbl_8053CD20;
-            *(f32*)(g + 0x1d8) = lbl_8053CD20;
+        centerY = bariPos.y + lbl_8053CD18;
+        bariPos.y = centerY;
+        camera = *(char**)(gGraphicsMgr + 0x24);
+        centerX = bariPos.x;
+        maxY = lbl_8053CD1C + centerY;
+        minY = centerY - lbl_8053CD1C;
+        if (*(u8*)(camera + 0x840) == 0) {
+            *(u8*)(camera + 0x840) = 1;
+            *(f32*)(camera + 0x844) = centerX;
+            *(f32*)(camera + 0x848) = minY;
+            *(f32*)(camera + 0x84c) = centerX;
+            *(f32*)(camera + 0x850) = maxY;
+            *(f32*)(camera + 0x854) = lbl_8053CD00;
+            *(f32*)(camera + 0x1d4) = lbl_8053CD20;
+            *(f32*)(camera + 0x1d8) = lbl_8053CD20;
         }
         break;
     }
     case 9:
     case 10: {
-        f32 f0, f1, f2, f3, f4;
-        f0 = lbl_8053CD18;
-        g = *(char**)(lbl_8053AB10 + 0x24);
-        *(u8*)(g + 0x179) = 1;
-        f1 = *(f32*)(p + 0x10);
-        g = *(char**)(lbl_8053AB10 + 0x24);
-        f3 = f0 + f1;
-        f4 = *(f32*)(p + 0xc);
-        f2 = f1 - f0;
-        if (*(u8*)(g + 0x840) == 0) {
-            *(u8*)(g + 0x840) = 1;
-            *(f32*)(g + 0x844) = f4;
-            *(f32*)(g + 0x848) = f2;
-            *(f32*)(g + 0x84c) = f4;
-            *(f32*)(g + 0x850) = f3;
-            *(f32*)(g + 0x854) = lbl_8053CD00;
-            *(f32*)(g + 0x1d4) = lbl_8053CD20;
-            *(f32*)(g + 0x1d8) = lbl_8053CD20;
+        f32 halfHeight, centerY, minY, maxY, centerX;
+        halfHeight = lbl_8053CD18;
+        camera = *(char**)(gGraphicsMgr + 0x24);
+        *(u8*)(camera + 0x179) = 1;
+        centerY = ((Actor*)spfr)->mPos.y;
+        camera = *(char**)(gGraphicsMgr + 0x24);
+        maxY = halfHeight + centerY;
+        centerX = ((Actor*)spfr)->mPos.x;
+        minY = centerY - halfHeight;
+        if (*(u8*)(camera + 0x840) == 0) {
+            *(u8*)(camera + 0x840) = 1;
+            *(f32*)(camera + 0x844) = centerX;
+            *(f32*)(camera + 0x848) = minY;
+            *(f32*)(camera + 0x84c) = centerX;
+            *(f32*)(camera + 0x850) = maxY;
+            *(f32*)(camera + 0x854) = lbl_8053CD00;
+            *(f32*)(camera + 0x1d4) = lbl_8053CD20;
+            *(f32*)(camera + 0x1d8) = lbl_8053CD20;
         }
         break;
     }
     case 11:
-        g = *(char**)(lbl_8053AB10 + 0x24);
-        if (*(u8*)(g + 0x7f4) == 0) {
-            *(u8*)(g + 0x7f5) = 1;
+        camera = *(char**)(gGraphicsMgr + 0x24);
+        if (*(u8*)(camera + 0x7f4) == 0) {
+            *(u8*)(camera + 0x7f5) = 1;
         }
         break;
     case 12:
     case 13:
-        g = *(char**)(lbl_8053AB10 + 0x24);
-        *(u8*)(g + 0x17d) = 1;
+        camera = *(char**)(gGraphicsMgr + 0x24);
+        *(u8*)(camera + 0x17d) = 1;
         break;
     case 14:
     case 15:
@@ -272,24 +291,24 @@ extern "C" void fn_801321E4(char* p) {
     case 18:
     case 19:
     case 20: {
-        f32 f0, f1, f2, f3, f4;
-        f0 = lbl_8053CD18;
-        g = *(char**)(lbl_8053AB10 + 0x24);
-        *(u8*)(g + 0x179) = 1;
-        f1 = *(f32*)(p + 0x10);
-        g = *(char**)(lbl_8053AB10 + 0x24);
-        f3 = f0 + f1;
-        f4 = *(f32*)(p + 0xc);
-        f2 = f1 - f0;
-        if (*(u8*)(g + 0x840) == 0) {
-            *(u8*)(g + 0x840) = 1;
-            *(f32*)(g + 0x844) = f4;
-            *(f32*)(g + 0x848) = f2;
-            *(f32*)(g + 0x84c) = f4;
-            *(f32*)(g + 0x850) = f3;
-            *(f32*)(g + 0x854) = lbl_8053CD00;
-            *(f32*)(g + 0x1d4) = lbl_8053CD20;
-            *(f32*)(g + 0x1d8) = lbl_8053CD20;
+        f32 halfHeight, centerY, minY, maxY, centerX;
+        halfHeight = lbl_8053CD18;
+        camera = *(char**)(gGraphicsMgr + 0x24);
+        *(u8*)(camera + 0x179) = 1;
+        centerY = ((Actor*)spfr)->mPos.y;
+        camera = *(char**)(gGraphicsMgr + 0x24);
+        maxY = halfHeight + centerY;
+        centerX = ((Actor*)spfr)->mPos.x;
+        minY = centerY - halfHeight;
+        if (*(u8*)(camera + 0x840) == 0) {
+            *(u8*)(camera + 0x840) = 1;
+            *(f32*)(camera + 0x844) = centerX;
+            *(f32*)(camera + 0x848) = minY;
+            *(f32*)(camera + 0x84c) = centerX;
+            *(f32*)(camera + 0x850) = maxY;
+            *(f32*)(camera + 0x854) = lbl_8053CD00;
+            *(f32*)(camera + 0x1d4) = lbl_8053CD20;
+            *(f32*)(camera + 0x1d8) = lbl_8053CD20;
         }
         break;
     }
@@ -313,11 +332,11 @@ extern "C" void fn_801D1F14(void* anim, f32 scale);
 extern "C" void fn_80138B7C(void* mgr);
 extern "C" void fn_8037AE30(void* a);
 extern "C" void fn_80230BF4(void* a, s32 b);
-extern "C" void fn_80230498(void* a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g);
+extern "C" void SetPlayerPoseAtPosition(void* a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g);
 extern "C" void fn_802303FC(void* a, void* b, s32 c);
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_802D8050(void* mgr, void* kind, u32 a, u32 b);
-extern "C" void fn_801F0D20(char* p, s32 n);
+extern "C" void setRoomSwitch(void* mgr, void* kind, u32 a, u32 b);
+extern "C" void Actor_PlayJingle(char* p, s32 n);
 extern "C" void Sound_StartBgm(void* a, s32 b, s32 c, s32 d);
 extern "C" void fn_8038BD08(s32 a, s32 b, s32 c, void* d, s32 e);
 extern "C" void DemoState_PauseClock(void);
@@ -385,7 +404,7 @@ extern "C" void Spfr_SetState(char* p, s32 state) {
         break;
     }
     case 7:
-        fn_801F0D20(p, 0x3b);
+        Actor_PlayJingle(p, 0x3b);
         break;
     case 8:
         Sound_StartBgm(gSoundMgr, 0x1000021, 0, 0);
@@ -416,7 +435,7 @@ extern "C" void Spfr_SetState(char* p, s32 state) {
         AnmSeqCtrl_SetSeq(p + SPFR_ANIM, 0, 2, 0);
         fn_801D1F14(p + SPFR_ANIM, lbl_8053CCF0);
         fn_80119998(getInstance__10ScreenFadeFv(), 0x3c, 0, 2, 0, 0, 0, 0);
-        fn_80138B7C(lbl_8053AAF8);
+        fn_80138B7C(gGameContext);
         fn_8037AE00(lbl_8053AD70);
         break;
     case 14: {
@@ -424,7 +443,7 @@ extern "C" void Spfr_SetState(char* p, s32 state) {
         v.x = lbl_8053CCF0;
         v.y = lbl_8053CCF0;
         v.z = lbl_8053CCF0;
-        id = fn_801F7A08(GetActorPool(), 0x42415249);
+        id = ActorPool_FindFirstOfType(GetActorPool(), 0x42415249);
         if (id >= 0) {
             obj = (char*)ActorPool_GetByHandle(GetActorPool(), id);
             if (obj != 0) {
@@ -443,7 +462,7 @@ extern "C" void Spfr_SetState(char* p, s32 state) {
         for (i = 0; i < 4; i++) {
             v.x += k;
             fn_80230BF4((void*)i, 3);
-            fn_80230498((void*)i, &v, 0x3f, 0xff, -0x80, -0x80, 1);
+            SetPlayerPoseAtPosition((void*)i, &v, 0x3f, 0xff, -0x80, -0x80, 1);
             fn_802303FC((void*)i, &v, 0xff);
         }
         break;
@@ -466,7 +485,7 @@ extern "C" void Spfr_SetState(char* p, s32 state) {
         break;
     case 17: {
         void* o = (void*)((Actor*)p)->v13();
-        fn_802D8050(GetAreaManager(), o, 1, 0xff);
+        setRoomSwitch(GetAreaManager(), o, 1, 0xff);
         break;
     }
     case 18:
@@ -506,7 +525,7 @@ extern "C" void Spfr_SetState(char* p, s32 state) {
         *(u8*)(p + 0x11c) = 0;
         break;
     case 23:
-        fn_802D8050(GetAreaManager(), *(void**)(p + 0x248), 1, 0xff);
+        setRoomSwitch(GetAreaManager(), *(void**)(p + 0x248), 1, 0xff);
         break;
     case 24:
         GetDemoState();
@@ -633,7 +652,7 @@ extern "C" void fn_80132F60(char* event) {
     worldBounds.i.y += ((Actor*)event)->mPos.y;
     worldBounds.f.x += ((Actor*)event)->mPos.x;
     worldBounds.f.y += ((Actor*)event)->mPos.y;
-    fn_801321E4(event);
+    Spfr_UpdateCamera(event);
     switch (*(s32*)(event + 0x234)) {
     case 0:
         switch (*(s32*)(event + 0x238)) {
@@ -683,7 +702,7 @@ extern "C" void fn_80132F60(char* event) {
     case 6:
         fn_8022FE80(0, *(s32*)(event + 4), *(void**)(event + 0x198), 1, 0);
         if (fn_803865B8(0)) {
-            fn_80388EEC(0);
+            Talk_TryFinish(0);
             GetDemoState();
             fn_801183BC();
         }
@@ -695,7 +714,7 @@ extern "C" void fn_80132F60(char* event) {
 
             *(s32*)(event + 0x24c) = 0;
             spawnPosition.set(0.0f, 0.0f, 0.0f);
-            handle = fn_801F7A08(GetActorPool(), 0x42415249);
+            handle = ActorPool_FindFirstOfType(GetActorPool(), 0x42415249);
             if (handle >= 0) {
                 anchorActor = ActorPool_GetByHandle(GetActorPool(), handle);
                 if (anchorActor != 0) {
@@ -709,13 +728,13 @@ extern "C" void fn_80132F60(char* event) {
             spawnHeight = lbl_8053CD04;
             rngMultiplier = 0x19660d;
             {
-                rngOwner = lbl_8053AAF8;
+                rngOwner = gGameContext;
                 *(u32*)(rngOwner + GAME_RNG_SEED) = *(u32*)(rngOwner + GAME_RNG_SEED) * rngMultiplier + 0x3c6ef35f;
                 u32 bits = (*(u32*)(rngOwner + GAME_RNG_SEED) >> 9) | 0x3f800000;
                 spawnPosition.x += (*(f32*)&bits - unitFloat) * spawnWidth;
             }
             {
-                rngOwner = lbl_8053AAF8;
+                rngOwner = gGameContext;
                 *(u32*)(rngOwner + GAME_RNG_SEED) = *(u32*)(rngOwner + GAME_RNG_SEED) * rngMultiplier + 0x3c6ef35f;
                 u32 bits = (*(u32*)(rngOwner + GAME_RNG_SEED) >> 9) | 0x3f800000;
                 spawnPosition.y += (*(f32*)&bits - unitFloat) * spawnHeight;
@@ -726,7 +745,7 @@ extern "C" void fn_80132F60(char* event) {
     case 9:
         fn_8022FE80(0, *(s32*)(event + 4), *(void**)(event + 0x198), 1, 0);
         if (fn_803865B8(0)) {
-            fn_80388EEC(0);
+            Talk_TryFinish(0);
             GetDemoState();
             fn_801183BC();
         }
@@ -737,7 +756,7 @@ extern "C" void fn_80132F60(char* event) {
     case 15:
         fn_8022FE80(0, *(s32*)(event + 4), *(void**)(event + 0x198), 1, 0);
         if (fn_803865B8(0)) {
-            fn_80388EEC(0);
+            Talk_TryFinish(0);
             GetDemoState();
             fn_801183BC();
         }
@@ -745,7 +764,7 @@ extern "C" void fn_80132F60(char* event) {
     case 19:
         fn_8022FE80(0, *(s32*)(event + 4), *(void**)(event + 0x198), 1, 0);
         if (fn_803865B8(0)) {
-            fn_80388EEC(0);
+            Talk_TryFinish(0);
             GetDemoState();
             fn_801183BC();
         }
@@ -755,16 +774,16 @@ extern "C" void fn_80132F60(char* event) {
     }
     UpdateEmitterPosition(*(void**)(event + SPFR_EMITTER), event + 0xc, 0, -1, 1);
     if (*(u8*)(event + 0x230) != 0) {
-        fn_80239914(&worldBounds, *(u32*)(event + 4), *(u32*)(event + 0x198));
+        Players_RegisterArea(&worldBounds, *(u32*)(event + 4), *(u32*)(event + 0x198));
     }
     fn_801D1C18(event + SPFR_ANIM);
     if (*(u8*)(event + 0x11d) != 0) {
-        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), event + 0xc);
+        Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), event + 0xc);
     }
 }
 
 extern "C" void fn_8010DF98(void);
-extern "C" void fn_801D2608(void* a, void* b, s32 c);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void* a, void* b, s32 c);
 extern "C" void AnmSeqCtrl_SetSeq(void* a, s32 b, s32 c, s32 d);
 extern "C" void fn_801D1F14(void* a, f32 b);
 extern "C" s32 SpawnParticleEffect(void* a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h, f32 i);
@@ -791,7 +810,7 @@ extern "C" void fn_801334CC(char* p) {
     *(f32*)(p + 0x84) = *(f32*)(p + 0x64);
     *(f32*)(p + 0x88) = *(f32*)(p + 0x68);
     *(f32*)(p + 0x8c) = *(f32*)(p + 0x6c);
-    fn_801D2608(p + SPFR_ANIM, lbl_8049EB80, 3);
+    AnmSeqCtrl_SetSequenceTable(p + SPFR_ANIM, lbl_8049EB80, 3);
     AnmSeqCtrl_SetSeq(p + SPFR_ANIM, 0, 2, 0);
     fn_801D1F14(p + SPFR_ANIM, lbl_8053CCF0);
     *(f32*)(p + 0x14) = lbl_8053CD08;

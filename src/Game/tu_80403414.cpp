@@ -74,18 +74,18 @@ struct T34Mgr {
 // The TU's global manager; constructed and registered by this TU's __sinit.
 static T34Mgr lbl_80529DEC;
 
-// ---- per-player setting accessors (two banks, picked by lbl_8053AAF8->0x7f) ----
-extern char* lbl_8053AAF8;
+// ---- per-player setting accessors (two banks, picked by gGameContext->0x7f) ----
+extern char* gGameContext;
 
 extern "C" s32 fn_80403414(s32 i) {
-    if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
+    if (*(u8*)(gGameContext + 0x7f) != 0) {
         return lbl_80529DEC.m68[i];
     }
     return lbl_80529DEC.m98[i];
 }
 
 extern "C" void fn_80403454(s32 i, s32 v) {
-    if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
+    if (*(u8*)(gGameContext + 0x7f) != 0) {
         lbl_80529DEC.m88[i] = v;
     } else {
         lbl_80529DEC.mB8[i] = v;
@@ -93,7 +93,7 @@ extern "C" void fn_80403454(s32 i, s32 v) {
 }
 
 extern "C" void fn_80403494(s32 i, s32 v) {
-    if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
+    if (*(u8*)(gGameContext + 0x7f) != 0) {
         lbl_80529DEC.m78[i] = v;
     } else {
         lbl_80529DEC.mA8[i] = v;
@@ -101,7 +101,7 @@ extern "C" void fn_80403494(s32 i, s32 v) {
 }
 
 extern "C" void fn_804034D4(s32 i, s32 v) {
-    if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
+    if (*(u8*)(gGameContext + 0x7f) != 0) {
         lbl_80529DEC.m68[i] = v;
     } else {
         lbl_80529DEC.m98[i] = v;
@@ -112,38 +112,22 @@ extern "C" void fn_804034D4(s32 i, s32 v) {
 
 struct T34SaveSlot { u8 pad[0x10]; s32 cur; u8 pad1[0x28 - 0x14]; u32 flags; u8 pad2[0xc8 - 0x2c]; };
 extern T34SaveSlot gSaveSlots[];
-inline T34SaveSlot* t34CurSlot() { return &gSaveSlots[gSaveSlots[0].cur]; }
-inline BOOL t34IsSet(s32 a, s32 b) {
-    if (a < 0 || a > 7) return FALSE;
-    if (b < 0 || b > 3) return FALSE;
-    return (1 << (b + a * 4)) & gSaveSlots[gSaveSlots[0].cur].flags ? TRUE : FALSE;
-}
 
-inline BOOL t34SlotHas(const T34SaveSlot* s, int mask) { return (mask & s->flags) != 0; }
-inline BOOL t34MaskIn(int mask, const T34SaveSlot* s) { return (mask & s->flags) != 0; }
-inline T34SaveSlot* t34SlotAt(int i) { return &gSaveSlots[i]; }
 #pragma opt_loop_invariants off
-#pragma opt_propagation off
 extern "C" void fn_80403514(T34Mgr* p) {
-    int mask;
-    int bit;
-    int base = 0;
-    p->m118 = base;
-    p->m11C = base;
+    p->m118 = 0;
+    p->m11C = 0;
     int cur = gSaveSlots[0].cur;
-    for (int a = 0; a < 8; a++, base += 4) {
-        bit = base;
-        for (int b = 0; b < 4; bit++, b++) {
+    for (int a = 0; a < 8; a++) {
+        for (int b = 0; b < 4; b++) {
             BOOL set;
             if (a < 0 || a > 7) {
                 set = FALSE;
             } else if (b < 0 || b > 3) {
                 set = FALSE;
             } else {
-                mask = 1;
-                T34SaveSlot* slot = &gSaveSlots[cur];
-                mask <<= bit;
-                set = (mask & slot->flags) != 0;
+                int bit = a * 4 + b;
+                set = (gSaveSlots[cur].flags & (1 << bit)) ? TRUE : FALSE;
             }
             if (!set) {
                 p->m118 = a;
@@ -159,7 +143,6 @@ extern "C" void fn_80403514(T34Mgr* p) {
         }
     }
 }
-#pragma opt_propagation reset
 #pragma opt_loop_invariants reset
 extern "C" void fn_80403680(T34Mgr* p) {
     for (int i = 0; i < 4; i++) {

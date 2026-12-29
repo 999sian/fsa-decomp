@@ -43,7 +43,7 @@ extern "C" {
 void Mjgr_EmptyHook(void) {}
 }
 
-extern char* lbl_8053AB10;
+extern char* gGraphicsMgr;
 extern f32 lbl_80541258;
 extern "C" u16 MapData_GetTile(void* mgr, u32 room, s32 idx);
 extern "C" void MapData_SetTile(void* mgr, u32 room, s32 idx, u16 value);
@@ -53,7 +53,7 @@ extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr,
 extern "C" void SpawnParticleEffect(f32 scale, u32 owner, Pnp2Vec* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void Actor_PlaySound(void* this_, s32 p1, s32 p2);
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_802D7584(void* rec, u32 id, s32 flag);
+extern "C" void AreaManager_SetActorFlag(void* rec, u32 id, s32 flag);
 
 // PNP2 update (vtable slot 3): replaces all matching tiles in the 0x400-tile room map
 extern "C" void fn_802E79B0(Pnp2Actor* this_) {
@@ -61,9 +61,9 @@ extern "C" void fn_802E79B0(Pnp2Actor* this_) {
     s32 i;
     if (((Pnp2VT*)this_)->check() == 1) {
         for (i = 0; i < 0x400; i++) {
-            u16 v = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), this_->mRoomId, i);
+            u16 v = MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), this_->mRoomId, i);
             if (this_->mSourceTileId == v) {
-                MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), this_->mRoomId, i, this_->mDestTileId);
+                MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), this_->mRoomId, i, this_->mDestTileId);
                 if (this_->mSpawnSmoke != 0) {
                     Pnp2Vec pos;
                     fn_80226CA8(i, this_->mRoomId, &pos);
@@ -79,12 +79,12 @@ extern "C" void fn_802E79B0(Pnp2Actor* this_) {
                 }
             }
         }
-        fn_802D7584(GetAreaManager(), (u32)this_->mRoomConfigId, 1);
+        AreaManager_SetActorFlag(GetAreaManager(), (u32)this_->mRoomConfigId, 1);
         this_->mActiveFlag = 0;
     }
 }
 
-extern "C" u8 fn_802D7544(void*, void*);
+extern "C" u8 AreaManager_GetActorFlag(void*, void*);
 
 struct ActorSlot5 {
     virtual void v0(); virtual void v1(); virtual void v2();
@@ -98,7 +98,7 @@ extern "C" void fn_802E7B04(Pnp2Actor* this_) {
     this_->mPlaySfxFlag = (this_->mSpawnParam >> 24) & 0x1;
     this_->mSpawnSmoke = (this_->mSpawnParam >> 25) & 0x1;
     void* configRecord = GetAreaManager();
-    if (fn_802D7544(configRecord, this_->mRoomConfigId) != 0) {
+    if (AreaManager_GetActorFlag(configRecord, this_->mRoomConfigId) != 0) {
         this_->mSpawnSmoke = 0;
         this_->mPlaySfxFlag = 0;
     }

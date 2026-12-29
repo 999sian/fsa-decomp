@@ -37,14 +37,14 @@ void fn_803B89D0(void) {}
 void fn_803B89D4(void) {}
 }
 
-extern "C" void fn_8037F2FC(u32 a, u32 b, u8 c, JUtility::TColor color, f32 x, f32 y, f32 z, f32 w);
+extern "C" void MsgMgr_ShowBanner(u32 a, u32 b, u8 c, JUtility::TColor color, f32 x, f32 y, f32 z, f32 w);
 
 // TLK2 init (vtable slot 1)
 extern "C" void fn_803B89D8(Tlk2Actor* p) {
     p->mMessageId = p->mSpawnParam & 0xFFFF;
     p->mWindowStyle = p->mSpawnParam >> 28;
     p->mSubId = (p->mSpawnParam >> 16) & 0xFFF;
-    fn_8037F2FC(p->mMessageId, p->mSubId, p->mWindowStyle, JUtility::TColor(0xFF0000FF),
+    MsgMgr_ShowBanner(p->mMessageId, p->mSubId, p->mWindowStyle, JUtility::TColor(0xFF0000FF),
                 p->mPosX, p->mPosY, p->mPosZ, p->mPosZ);
 }
 

@@ -22,6 +22,13 @@ extern "C" {
 
 #define EXIREG(chan, idx) (__EXIRegs[((chan) * EXI_REG_MAX) + (idx)])
 
+// Registers of one channel (idx of EXIREG).
+#define EXI_REG_CPR    0 // channel parameters: chip select, clock, interrupt flags
+#define EXI_REG_MAR    1 // DMA memory address
+#define EXI_REG_LENGTH 2 // DMA length
+#define EXI_REG_CR     3 // transfer control, see EXI_0CR
+#define EXI_REG_DATA   4 // immediate transfer data
+
 #define EXI_CPR_CS(x)  ((1u << (x)) << 7)
 #define EXI_CPR_CLK(x) ((x) << 4)
 

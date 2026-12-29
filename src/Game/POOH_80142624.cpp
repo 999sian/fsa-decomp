@@ -28,17 +28,17 @@ extern const f32 lbl_8053CF28;
 extern const f32 lbl_8053CF2C;
 extern "C" void Actor_DrawTexture(Actor* this_, s32 id, void* idx, s32 n, f32 a, f32 b, f32 c);
 extern "C" void Actor_DrawSprite(Actor* this_, void* res, s32 id, void* idx, s32 n, f32 a, f32 b);
-extern "C" void* lbl_8053AB10;
-extern "C" void* lbl_8053AAF8;
-extern "C" s32 lbl_8049F318[];
-extern "C" char lbl_80465B50[];
+extern "C" void* gGraphicsMgr;
+extern "C" void* gGameContext;
+extern "C" s32 sPoohObakeTextureNames[];
+extern "C" char sPoohSobName[];
 class PoohResMgr {
 public:
     virtual void v08(); virtual void v0C(); virtual void v10(); virtual void v14();
     virtual s32 getResource(u32, s32);
 };
 static inline void poohDrawShadow(Actor* p) {
-    LightRenderer_DrawShadow(*(void**)((u8*)lbl_8053AB10+0x2c), *(s32*)((u8*)p+4), lbl_8053CF28, (u8*)p+0xc, JUtility::TColor(0,0,0,0x80));
+    LightRenderer_DrawShadow(*(void**)((u8*)gGraphicsMgr+0x2c), *(s32*)((u8*)p+4), lbl_8053CF28, (u8*)p+0xc, JUtility::TColor(0,0,0,0x80));
 }
 extern "C" void Actor_PlaySound(Actor* this_, s32 id, s32 flag);
 extern "C" s32 sPoohFrameTable[];
@@ -77,34 +77,21 @@ struct PoohSinCos {
     f32 c;
 };
 
-/* 0x19660d/0x3c6ef35f LCG at lbl_8053AAF8+0xB4, mantissa read as [0,1) */
+/* 0x19660d/0x3c6ef35f LCG at gGameContext+0xB4, mantissa read as [0,1) */
 static inline f32 poohRand01() {
-    PoohGame* g = (PoohGame*)lbl_8053AAF8;
+    PoohGame* g = (PoohGame*)gGameContext;
     return g->rnd.get_ufloat_1();
 }
 static inline f64 poohSqrtStep(f64 tmpd, f32 mag) {
     return tmpd * 0.5 * (3.0 - mag * (tmpd * tmpd));
 }
-static inline f32 poohSqrtf(f32 mag) {
-    if (mag > 0.0f) {
-        f64 tmpd = __frsqrte(mag);
-        tmpd = poohSqrtStep(tmpd, mag);
-        tmpd = poohSqrtStep(tmpd, mag);
-        tmpd = poohSqrtStep(tmpd, mag);
-        return mag * tmpd;
-    } else if (mag < 0.0) {
-        return NAN;
-    } else if (fpclassify(mag) == 1) {
-        return NAN;
-    } else {
-        return mag;
-    }
-}
 
 #pragma opt_lifetimes off
-extern "C" void fn_80142684(Actor* this_) {
-    s32 idx;
-    f32 scale;
+// Draws the POOH ghost with its shadow, faded by its alpha (0x270). Kinds 3 and 7 use the e_obake_*.bti
+// textures (frames 6+ mirrored the other way); the others use enemy_gc_sob.bin frame 0x84 + frame.
+extern "C" void Pooh_Draw(Actor* this_) {
+    s32 frame;
+    f32 flipX;
 
     if (((*(s32*)((u8*)this_ + 0x254) != 0 || *(u16*)((u8*)this_ + 0x94) < 4 || *(u16*)((u8*)this_ + 0x94) > 7) ||
          (u8)this_->v11() != 0) &&
@@ -112,18 +99,18 @@ extern "C" void fn_80142684(Actor* this_) {
         DrawRec rec;
         f32 mtx[12];
         s32 room = this_->field_04;
-        JUtility::TColor color(0, 0, 0, 0x80);
-        LightRenderer_DrawShadow(*(void**)((u8*)lbl_8053AB10 + 0x2c), room, 40.0f, &this_->field_0C, color);
-        ((u8*)&rec.w10)[3] = (u8)(s32)*(f32*)((u8*)this_ + 0x270);
+        JUtility::TColor shadowColor(0, 0, 0, 0x80);
+        LightRenderer_DrawShadow(*(void**)((u8*)gGraphicsMgr + 0x2c), room, 40.0f, &this_->field_0C, shadowColor);
+        ((u8*)&rec.w10)[3] = (u8)(s32)*(f32*)((u8*)this_ + 0x270); // alpha
         rec.w30 = 9;
         if (*(u16*)((u8*)this_ + 0x94) == 3 || *(u16*)((u8*)this_ + 0x94) == 7) {
-            idx = *(s32*)((u8*)this_ + 0x25c);
-            scale = -1.0f;
-            if (idx > 5) {
-                scale = 1.0f;
-                idx -= 6;
+            frame = *(s32*)((u8*)this_ + 0x25c);
+            flipX = -1.0f;
+            if (frame > 5) {
+                flipX = 1.0f;
+                frame -= 6;
             }
-            mtx[0] = scale;
+            mtx[0] = flipX;
             mtx[1] = 0.0f;
             mtx[2] = 0.0f;
             mtx[4] = 0.0f;
@@ -136,9 +123,9 @@ extern "C" void fn_80142684(Actor* this_) {
             mtx[7] = 0.0f;
             mtx[11] = 0.0f;
             rec.w18 = mtx;
-            Actor_DrawTexture(this_, (*(PoohResMgr**)((u8*)lbl_8053AAF8+GAME_UI_ARCHIVE))->getResource(0x54494d47, lbl_8049F318[idx]), &rec, 7, 0.0f, -8.0f, 0.0f);
+            Actor_DrawTexture(this_, (*(PoohResMgr**)((u8*)gGameContext+GAME_UI_ARCHIVE))->getResource('TIMG', sPoohObakeTextureNames[frame]), &rec, 7, 0.0f, -8.0f, 0.0f);
         } else {
-            Actor_DrawSprite(this_, lbl_80465B50, *(s32*)((u8*)this_ + 0x25c) + 0x84, &rec, 7, 1.0f, 1.0f);
+            Actor_DrawSprite(this_, sPoohSobName, *(s32*)((u8*)this_ + 0x25c) + 0x84, &rec, 7, 1.0f, 1.0f);
         }
     }
 }
@@ -154,8 +141,8 @@ extern "C" s32 fn_801F2718(Actor*,u32);
 extern "C" s32 Actor_FindOverlappingPlayer(Actor*,s32,s32,s32,s32);
 extern "C" void Actor_FindNearestPlayer(Actor*,s32,s16*,s32*,s32,s32,s32,s32);
 extern "C" void fn_801EE8F4(Actor*,void*,void*,s32);
-extern "C" void fn_8030C210(void*,void*);
-extern "C" void fn_801F2B7C(Actor*,s32,s32,s32);
+extern "C" void Camera_AddFocusPoint(void*,void*);
+extern "C" void Actor_HitOverlappingPlayers(Actor*,s32,s32,s32);
 extern "C" void Sound_StartBgm(void*,s32,s32,s32);
 extern "C" void* gSoundMgr;
 extern "C" s32 lbl_8049F2F8[];
@@ -175,6 +162,7 @@ extern const f32 lbl_8053CF90;
 extern "C" void fn_8014292C(Actor* p) {
     s16 hit = 0;
     s32 result = 0;
+    f32 playerDistance;
     if(POOH_S32(p,0x254)==0 && p->field_94>=4 && p->field_94<=7) {
         if(!(u8)p->v11()) return;
         POOH_S32(p,0x254)=1;
@@ -213,8 +201,10 @@ extern "C" void fn_8014292C(Actor* p) {
         p->field_3C.y=0.0f;
         p->field_3C.x=0.0f;
         POOH_S32(p,0x230)=1;
-    case 1:
-        ApproachClamped(&p->field_0C.z,lbl_8053CF4C+lbl_8053CF50*((const PoohSinCos*)sincosTable___5JMath)[(u16)POOH_S32(p,0x24c)>>5].s,lbl_8053CF44,lbl_8053CF30);
+    case 1: {
+        const s16 phase = POOH_S32(p,0x24c);
+        ApproachClamped(&p->field_0C.z,lbl_8053CF4C+lbl_8053CF50*((const PoohSinCos*)sincosTable___5JMath)[(u16)phase>>5].s,lbl_8053CF44,lbl_8053CF30);
+        }
         POOH_S32(p,0x24c) += (s32)(lbl_8053CF54*poohRand01())+0x200;
         if((p->field_94==2 || p->field_94==6) && POOH_S32(p,0x238)==0) {
             POOH_S32(p,0x238)=(s32)(lbl_8053CF58*poohRand01())+150;
@@ -263,7 +253,31 @@ extern "C" void fn_8014292C(Actor* p) {
         if(result<0 || p->field_94==3 || p->field_94==7) {
             p->field_3C.y=0.0f;
             f32 distance = p->field_0C.x - POOH_F32(p,0x260);
-            if(poohSqrtf(distance * distance) > lbl_8053CF80) {
+            f32 mag = distance * distance;
+            if (mag > 0.0f) {
+                f64 tmpd = __frsqrte(mag);
+                tmpd = poohSqrtStep(tmpd, mag);
+                tmpd = poohSqrtStep(tmpd, mag);
+                tmpd = poohSqrtStep(tmpd, mag);
+                mag = mag * tmpd;
+            } else if (mag < 0.0) {
+                mag = NAN;
+            } else {
+                f32 value = mag;
+                u32 bits = *(u32*)&value;
+                int kind;
+                switch (bits & 0x7f800000) {
+                case 0x7f800000:
+                    if (bits & 0x7fffff) { kind = 1; break; }
+                    kind = 2; break;
+                case 0:
+                    if (bits & 0x7fffff) { kind = 5; break; }
+                    kind = 3; break;
+                default: kind = 4; break;
+                }
+                if (kind == 1) mag = NAN;
+            }
+            if(mag > lbl_8053CF80) {
                 if(p->field_0C.x>POOH_F32(p,0x260)) POOH_S32(p,0x250)=1;
                 else POOH_S32(p,0x250)=0;
             }
@@ -284,13 +298,12 @@ extern "C" void fn_8014292C(Actor* p) {
         else p->field_3C.x+=lbl_8053CF88;
         ((JGeometry::TVec3<f32>*)&p->field_3C)->scale(lbl_8053CF8C);
         *(JGeometry::TVec3<f32>*)&p->field_0C += *(JGeometry::TVec3<f32>*)&p->field_3C;
-        if(p->field_94>=4 && p->field_94<=7) fn_8030C210(*(void**)((u8*)lbl_8053AB10+0x24),&p->field_0C);
-        fn_801F2B7C(p,-100,-1,1);
+        if(p->field_94>=4 && p->field_94<=7) Camera_AddFocusPoint(*(void**)((u8*)gGraphicsMgr+0x24),&p->field_0C);
+        Actor_HitOverlappingPlayers(p,-100,-1,1);
         break;
     case 2: {
-        f32 distance;
-        fn_801EE8F4(p,0,&distance,0);
-        if(distance<lbl_8053CF90) {
+        fn_801EE8F4(p,0,&playerDistance,0);
+        if(playerDistance<lbl_8053CF90) {
             POOH_F32(p,0x270)=lbl_8053CF5C;
             SpawnParticleEffect(p->field_04,&p->field_0C,0x1fd,1,1,0,0,1,lbl_8053CF30);
             Actor_PlaySound(p,0x4001d,0);
@@ -338,7 +351,7 @@ extern "C" void Pooh_Init(Actor* this_) {
     *(s32*)(self + 0x258) = 0;
     *(f32*)(self + 0x270) = lbl_8053CF40;
     {
-        u8* game = (u8*)lbl_8053AAF8;
+        u8* game = (u8*)gGameContext;
         u32 seed = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
         *(u32*)(game + GAME_RNG_SEED) = seed;
         u32 bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
@@ -356,7 +369,7 @@ extern "C" void Pooh_Init(Actor* this_) {
         *(f32*)(self + 0x270) = lbl_8053CF34;
     case 2:
         {
-        u8* game = (u8*)lbl_8053AAF8;
+        u8* game = (u8*)gGameContext;
         u32 seed = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
         *(u32*)(game + GAME_RNG_SEED) = seed;
         u32 bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
@@ -364,7 +377,7 @@ extern "C" void Pooh_Init(Actor* this_) {
         *(s32*)(self + 0x248) = (s32)random;
     }
         {
-        u8* game = (u8*)lbl_8053AAF8;
+        u8* game = (u8*)gGameContext;
         u32 seed = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
         *(u32*)(game + GAME_RNG_SEED) = seed;
         u32 bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;

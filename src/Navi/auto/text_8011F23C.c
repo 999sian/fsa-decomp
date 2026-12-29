@@ -2824,7 +2824,7 @@ extern "C" void* fn_80130CB8(void* ptr, s16 param_2) {
     return ptr;
 }
 
-extern "C" BOOL fn_801321E4(void* param_1, void* param_2) {
+extern "C" BOOL Spfr_UpdateCamera(void* param_1, void* param_2) {
     u8* t = *(u8**)((u8*)param_2 + 4);
     u8* obj = **(u8***)(t + 0x24);
     s32 n = *(s16*)((u8*)param_1 + 0x82) - 1;

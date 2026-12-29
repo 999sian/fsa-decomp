@@ -3,6 +3,8 @@
 
 #include "Game/PalSceneLayout.h"
 
+enum { MENU_NUMBER_CAPACITY = 10, MENU_NUMBER_BLANK = 0xff, MENU_NUMBER_MAX_LEVEL = 5 };
+
 #if defined(VERSION_G4SP01)
 enum { MSG_FONT_OFFSET = MSG_MGR_FONT, LEVEL_TEXT_SIZE = 40, BATTLE_STAGE_TEXT_SIZE = 45 };
 #define FORMAT_MENU_TEXT(dst, id, capacity) fn_80372A10((char*)(dst), id, capacity, 0, 0, 0)

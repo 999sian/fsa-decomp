@@ -7,7 +7,7 @@
 #include "types.h"
 #include "Game/MessageWindow.h"
 #include "Game/UiConfig.h"
-extern "C" s32 fn_8022EA0C(s32);
+extern "C" s32 ResolveLinkedPlayerIndex(s32);
 extern "C" void* GetAreaManager();
 extern "C" u8 isRoomSwitchSet(void*, u8);
 extern "C" s32 Game_CountActivePlayers(void*);
@@ -35,11 +35,12 @@ extern u8 gSaveSlots[];
 #include "JSystem/JUtility/JUTVideo.h"
 extern "C" u32 fn_80383EB0(s32 p, s32 q);
 typedef JGeometry::TVec3<f32> MsgPos;  // passed by value (callers copy it to the stack)
-extern "C" u8 fn_80389F78(s32 unused, s32 p, s32 unused2, u32 id, MsgPos pos, u16 flags);
-extern "C" u8 fn_80389964(s32 unused, s32 self, u32 id, u16 flags);
+typedef u32 MsgSlot;
+extern "C" u8 MessageWindow_TryOpenSub(s32 unused, MsgSlot p, s32 unused2, u32 id, MsgPos pos, u16 flags);
+extern "C" u8 MsgMgr_AreOtherPlayersReady(s32 unused, s32 self, u32 id, u16 flags);
 extern f32 lbl_805430F8;
 extern f32 lbl_805430FC;
-extern u8* lbl_8053AB10;
+extern u8* gGraphicsMgr;
 
 // ---- from src/Game/Dtor_lbl804AF070_8038D90C.cpp ----
 // fn_8038D90C - actor@__vt__6MsgMgr: destructor. Reinstalls the base
@@ -161,7 +162,7 @@ struct Mgr {
     DrawObj* p4;    // 0x04
     MsgData* p8;    // 0x08 message data
     u8 padc[0x3c - 0xc];
-    u32 w3c;        // 0x3c
+    u32 w3c;        // 0x3c message index of the banner text (what p4 holds)
     s32 w40;
     u32 w44;        // 0x44 timer: frames counted while be9 is 1, up to 100 minutes
     u32 w48;        // 0x48 timer limit in seconds: past it, switch bea is set to beb
@@ -170,7 +171,8 @@ struct Mgr {
     f32 f60;
     f32 f64;
     f32 f68;
-    f32 f6c;
+        f32 f6c;        // 0x6c banner text width at the font's base size of 20
+        // 0x6c banner text width at the font's base size of 20
     f32 f70;        // 0x70 scrolling banner text: x
     f32 f74;        //      y
     f32 f78;        //      x step per frame
@@ -245,27 +247,27 @@ struct GameState {
     u8 pad80[2];
     u8 b82;         // 0x82
 };
-extern GameState* lbl_8053AAF8;
+extern GameState* gGameContext;
 extern "C" s32 fn_8022F340(s32 p);
 
 // fn_80384C58 mode flag: explicit compare chain (no range merge), 0xc only while b7f is clear.
 static inline u8 fn_80384C58_flag(void) {
     u8 f = 0;
-    if (lbl_8053AAF8->b7f != 0) {
-        if (lbl_8053AAF8->mode == 7) goto yes;
-        if (lbl_8053AAF8->mode == 8) goto yes;
-        if (lbl_8053AAF8->mode == 9) goto yes;
-        if (lbl_8053AAF8->mode == 0x16) goto yes;
-        if (lbl_8053AAF8->mode == 0xa) goto yes;
-        if (lbl_8053AAF8->mode == 0xb) goto yes;
+    if (gGameContext->b7f != 0) {
+        if (gGameContext->mode == 7) goto yes;
+        if (gGameContext->mode == 8) goto yes;
+        if (gGameContext->mode == 9) goto yes;
+        if (gGameContext->mode == 0x16) goto yes;
+        if (gGameContext->mode == 0xa) goto yes;
+        if (gGameContext->mode == 0xb) goto yes;
     } else {
-        if (lbl_8053AAF8->mode == 7) goto yes;
-        if (lbl_8053AAF8->mode == 8) goto yes;
-        if (lbl_8053AAF8->mode == 9) goto yes;
-        if (lbl_8053AAF8->mode == 0x16) goto yes;
-        if (lbl_8053AAF8->mode == 0xa) goto yes;
-        if (lbl_8053AAF8->mode == 0xb) goto yes;
-        if (lbl_8053AAF8->mode == 0xc) goto yes;
+        if (gGameContext->mode == 7) goto yes;
+        if (gGameContext->mode == 8) goto yes;
+        if (gGameContext->mode == 9) goto yes;
+        if (gGameContext->mode == 0x16) goto yes;
+        if (gGameContext->mode == 0xa) goto yes;
+        if (gGameContext->mode == 0xb) goto yes;
+        if (gGameContext->mode == 0xc) goto yes;
     }
     return f;
 yes:
@@ -285,9 +287,9 @@ static inline s32 fn_80384C58_slot(s32 p) {
 
 // Mode test shared by the slot-remap checks in fn_80385960: mode 0xc only counts while b7f is clear.
 static inline bool fn_80385960_remapMode(void) {
-    s32 mode = lbl_8053AAF8->mode;
+    s32 mode = gGameContext->mode;
     u8 f = 0;
-    if (lbl_8053AAF8->b7f == 0) {
+    if (gGameContext->b7f == 0) {
         if (mode == 7 || mode == 8 || mode == 9 || mode == 0x16 || mode == 0xa || mode == 0xb || mode == 0xc) {
             f = 1;
         }
@@ -310,7 +312,7 @@ static inline s32 fn_80385960_slot(s32 p) {
 }
 extern "C" void fn_80390850(void* p);
 extern "C" void PlayMenuSound(void* base, s32 a, s32 b);
-extern "C" void fn_80391678(void* p);
+extern "C" void MessageWindow_Reset(void* p);
 extern "C" void fn_80230224(s32 a, s32 b);
 extern "C" u8 Player_IsEnabled(s32 a);
 extern u8 lbl_80529DEC[];
@@ -337,7 +339,7 @@ static inline bool inModeB(GameState* g) {
     return r;
 }
 static inline bool isShared() {
-    GameState* g = lbl_8053AAF8;
+    GameState* g = gGameContext;
     if (g->b7f) {
         return inModeA(g) != 0;
     } else {
@@ -345,7 +347,7 @@ static inline bool isShared() {
     }
 }
 // Tag (owner actor id) of the actor that started the message.
-static inline s32 originalTag80383EB0(s32 p) { return fn_8022EA0C(p); }
+static inline s32 originalTag80383EB0(s32 p) { return ResolveLinkedPlayerIndex(p); }
 static inline s32 resolvePlayer(s32 p) {
     if (isShared()) {
         s32 r = fn_8022F340(p);
@@ -671,7 +673,7 @@ extern "C" void __ct__9T37ConfigFv(UiConfig* this_) {
 
 extern "C" bool fn_8037E4BC() {
     for (s32 i = 0; i < 4; i++) {
-        if ((lbl_8053AAF8->b82 & (u8)(1 << i)) && fn_80390818(gMsgMgr->sub[i]) == 1) {
+        if ((gGameContext->b82 & (u8)(1 << i)) && fn_80390818(gMsgMgr->sub[i]) == 1) {
             return true;
         }
     }
@@ -819,7 +821,7 @@ static inline u8 canShowMessage(s32 p) {
     if (!fn_80303750(resolvePlayer(p))) return 0;
     u8 hit;
     for (s32 i=0;i<4;++i) {
-        if ((lbl_8053AAF8->b82 & (u8)(1<<i)) && fn_80390818(gMsgMgr->sub[i])==1) {
+        if ((gGameContext->b82 & (u8)(1<<i)) && fn_80390818(gMsgMgr->sub[i])==1) {
             hit=1;
             goto found;
         }
@@ -846,6 +848,11 @@ static inline u8 showMessageById(s32 manager, s32 player, s32 source, u32 id, s3
     u32 index = messageIndexById(id);
     return ((ShowFn)fn_8038A42C)((s32)gMsgMgr, player, source, index, value, &pos, flags);
 }
+static inline u8 showMessageByIdTo(u32& index, s32 player, s32 source, u32 id, s32 value, JGeometry::TVec3<f32> pos, u32 flags) {
+    typedef u8 (*ShowFn)(s32, s32, s32, u32, s32, const JGeometry::TVec3<f32>*, u32);
+    index = messageIndexById(id);
+    return ((ShowFn)fn_8038A42C)((s32)gMsgMgr, player, source, index, value, &pos, flags);
+}
 extern "C" u8 fn_8038C60C(s32 a, s32 b, s32 c, u32 id, s32 e, u16 f) {
     u32 i;
     u32 count;
@@ -864,88 +871,87 @@ extern "C" u8 fn_8038C60C(s32 a, s32 b, s32 c, u32 id, s32 e, u16 f) {
     return fn_8038A984(a, b, c, id, e, f);
 }
 
-#pragma opt_lifetimes off
-extern "C" u8 fn_8038C678(s32 a, u32 id, s32 payload, s32 room, const JGeometry::TVec3<f32>* pos, u32 flags) {
-    f32 out[3];
-    s32 i;
-    s32 q;
-    char* e;
-    s32 f4;
-    s32 f2;
-    u16 flags16;
-    s32 p;
-    int roomCopy=room;
-    p = resolvePlayer(a);
-    s32 p3=payload;
-    if (!lbl_8053AAF8->b7f && !(flags & 0x2000)) return 0;
-    u32 index=fn_80383EB0(p,messageIndexById(id));
-id=gMsgMgr->p8->inf.entries[index].id;
-    if(fn_802D46D8(GetAreaManager(),p,index,0)==1) {
-s32 q=resolvePlayer(p);
-Inf1* inf=&gMsgMgr->p8->inf;
-char* e=(char*)inf+inf->size+inf->entries[index].offset+8;
-u32 next=index;
-if(e[0]==0x1a&&e[2]==2&&e[4]==5)next=*(s32*)(e+5);
-index=fn_80383EB0(q,next);
-id=gMsgMgr->p8->inf.entries[index].id;
+static inline u8 isPartyMessageIndex(s32 p, u32 id) {
+    s32 q = resolvePlayer(p);
+    Inf1* inf = &gMsgMgr->p8->inf;
+    char* e = (char*)inf + inf->size + 8 + inf->entries[id].offset;
+    if (e[0] == 0x1a && e[2] == 2 && e[4] == 0x1f) return 1;
+    if (e[0] == 0x1a && e[2] == 2 && e[4] == 0x2f && ((u8*)gMsgMgr)[0xed] == 0 &&
+        Game_CountActivePlayers(gGameContext) >= 2 && GetPlayerRoom(ResolveLinkedPlayerIndex(q)) >= 8) {
+        ((u8*)gMsgMgr)[0xed] = 1;
+        *(s32*)((u8*)gMsgMgr + 0x110) = q;
+        ((u8*)gMsgMgr)[0xee] = e[5];
+        return 1;
+    }
+    return 0;
 }
-if (lbl_8053AAF8->b7e == 0 || ((flags16=flags), (flags & 0x40))) {
-        if (roomCopy < 8) { JGeometry::TVec3<f32> v; v=*pos; return showMessageById((s32)gMsgMgr,p,a,id,p3,v,flags); }
+
+static inline void notifyOthers(s32 q, s32 payload, s32 f4, s32 f2) {
+    for (s32 i = 0; i < 4; i++) {
+        if (i != q && (gGameContext->b82 & (u8)(1 << i))) {
+            if (GetPlayerFormation(i) == 4) fn_8022FBB8(ResolveLinkedPlayerIndex(i), payload); else fn_8022FBB8(i, payload);
+            ((u8*)gMsgMgr->sub[resolvePlayer(i)])[0x24] = 9;
+            if (!f4 && !f2) fn_802308E0(i);
+        }
+    }
+}
+
+static inline u8 isPartyMessageById(s32 p, u32 id) {
+    return isPartyMessageIndex(p, messageIndexById(id));
+}
+
+static inline u32 followingMessage(s32 p, u32 id) {
+    s32 q = resolvePlayer(p);
+    Inf1* inf = &gMsgMgr->p8->inf;
+    char* e = (char*)inf + inf->size + inf->entries[id].offset + 8;
+    u32 next = id;
+    if (e[0] == 0x1a && e[2] == 2 && e[4] == 5) next = *(s32*)(e + 5);
+    return fn_80383EB0(q, next);
+}
+
+extern "C" u8 Msg_TryShowForPlayer(s32 a, u32 id, s32 payload, s32 room, const JGeometry::TVec3<f32>* pos, u32 flags) {
+    f32 out[3];
+    u32 flags16;
+    s32 p = resolvePlayer(a);
+    if (!gGameContext->b7f && !(flags & 0x2000)) return 0;
+    u32 index = fn_80383EB0(p, messageIndexById(id));
+    id = gMsgMgr->p8->inf.entries[index].id;
+    if (fn_802D46D8(GetAreaManager(), p, index, 0) == 1) {
+        index = followingMessage(p, index);
+        id = gMsgMgr->p8->inf.entries[index].id;
+    }
+    if (gGameContext->b7e == 0 || ((flags16 = flags & 0xffff), (flags & 0x40))) {
+        if (room < 8) { JGeometry::TVec3<f32> v; v = *pos; return showMessageById((s32)gMsgMgr, p, a, id, payload, v, flags); }
         if (!fn_8022C8EC(0)) {
             f32 in[2];
-            in[0]=lbl_805430F8; in[1]=lbl_805430FC;
-            fn_8030C4A0(*(u8**)(lbl_8053AB10+0x24),in,1,out);
-            JGeometry::TVec3<f32> v; v=*(JGeometry::TVec3<f32>*)out;
-            return showMessageById((s32)gMsgMgr,p,a,id,p3,v,flags);
+            in[0] = lbl_805430F8; in[1] = lbl_805430FC;
+            fn_8030C4A0(*(u8**)(gGraphicsMgr + 0x24), in, 1, out);
+            JGeometry::TVec3<f32> v; v = *(JGeometry::TVec3<f32>*)out;
+            return showMessageById((s32)gMsgMgr, p, a, id, payload, v, flags);
         }
-    u8 can=canShowMessage(p);
-        if (can) { JGeometry::TVec3<f32> v; v=*pos; return showMessageById((s32)gMsgMgr,p,a,id,p3,v,flags); }
-        return ((u8(*)(s32,s32,s32,u32,s32,u32))fn_8038C60C)((s32)gMsgMgr,p,a,id,p3,flags);
-    } else {
-        u32 textIndex=messageIndexById(id);
-        q=resolvePlayer(p);
-        Inf1* inf=&gMsgMgr->p8->inf;
-inf=&gMsgMgr->p8->inf;
-e=(char*)inf+inf->size+8+inf->entries[textIndex].offset;
-        u8 hit;
-        if (e[0]==0x1a && e[2]==2 && e[4]==0x1f) hit=1;
-        else if(e[0]==0x1a && e[2]==2 && e[4]==0x2f && ((u8*)gMsgMgr)[0xed]==0 && Game_CountActivePlayers(lbl_8053AAF8)>=2 && GetPlayerRoom(fn_8022EA0C(q))>=8) {
-            ((u8*)gMsgMgr)[0xed]=hit=1;
-            *(s32*)((u8*)gMsgMgr+0x110)=q;
-            ((u8*)gMsgMgr)[0xee]=e[5];
-        } else hit=0;
-        if(hit) {
-            if(((u8(*)(s32,s32,u32,u32))fn_80389964)((s32)gMsgMgr,p,messageIndexById(id),flags)) {
-                JGeometry::TVec3<f32> v; v=*pos;
-                if(showMessageById((s32)gMsgMgr,p,a,id,p3,v,flags)) {
-                    q=resolvePlayer(a);
-                    f4=flags16&4;
-                    f2=flags16&2;
-                    for(i=0;i<4;i++) {
-                        if(i!=q && (lbl_8053AAF8->b82 & (u8)(1<<i))) {
-                            if(GetPlayerFormation(i)==4) fn_8022FBB8(fn_8022EA0C(i),p3); else fn_8022FBB8(i,p3);
-                            ((u8*)gMsgMgr->sub[resolvePlayer(i)])[0x24]=9;
-                            if(!f4 && !f2) fn_802308E0(i);
-                        }
-                    }
-                    return 1;
-                }
-            }
-            goto fail;
-        }
-    u8 can=canShowMessage(p);
-        if(can) { JGeometry::TVec3<f32> v; v=*pos; return showMessageById((s32)gMsgMgr,p,a,id,p3,v,flags); }
-        return ((u8(*)(s32,s32,s32,u32,s32,u32))fn_8038C60C)((s32)gMsgMgr,p,a,id,p3,flags);
+        if (canShowMessage(p)) { JGeometry::TVec3<f32> v; v = *pos; return showMessageById((s32)gMsgMgr, p, a, id, payload, v, flags); }
+        return ((u8(*)(s32, s32, s32, u32, s32, u32))fn_8038C60C)((s32)gMsgMgr, p, a, id, payload, flags);
     }
-fail:
+    if (isPartyMessageById(p, id)) {
+        if (((u8(*)(s32, s32, u32, u32))MsgMgr_AreOtherPlayersReady)((s32)gMsgMgr, p, messageIndexById(id), flags)) {
+            JGeometry::TVec3<f32> v; v = *pos;
+            if (showMessageById((s32)gMsgMgr, p, a, id, payload, v, flags)) {
+                notifyOthers(resolvePlayer(a), payload, flags16 & 4, flags16 & 2);
+                return 1;
+            }
+        }
+    } else {
+        if (canShowMessage(p)) { JGeometry::TVec3<f32> v; v = *pos; return showMessageById((s32)gMsgMgr, p, a, id, payload, v, flags); }
+        return ((u8(*)(s32, s32, s32, u32, s32, u32))fn_8038C60C)((s32)gMsgMgr, p, a, id, payload, flags);
+    }
     return 0;
 }
 #pragma opt_lifetimes on
-extern "C" void fn_80391678(void* p);
+extern "C" void MessageWindow_Reset(void* p);
 extern "C" void fn_80390E68(void* p);
 extern "C" void fn_8038D454() {
     for (s32 i = 0; i < 4; i++) {
-        fn_80391678(gMsgMgr->sub[i]);
+        MessageWindow_Reset(gMsgMgr->sub[i]);
     }
 }
 
@@ -953,7 +959,7 @@ static inline bool testBit(u8 bits, s32 n) {
     return (bits & (u8)(1 << n)) != 0;
 }
 static inline void updateWindow(s32 slot) {
-    if (slot != -1 && testBit(lbl_8053AAF8->b82, slot) == true) {
+    if (slot != -1 && testBit(gGameContext->b82, slot) == true) {
         fn_80390E68(gMsgMgr->sub[slot]);
     }
 }
@@ -969,7 +975,7 @@ extern "C" void fn_8038D4A8() {
 
 extern "C" void fn_8038D870() {
     for (s32 i = 0; i < 4; i++) {
-        fn_80391678(gMsgMgr->sub[i]);
+        MessageWindow_Reset(gMsgMgr->sub[i]);
         *(MsgData**)((u8*)gMsgMgr->sub[i] + 4) = gMsgMgr->p8;
         gMsgMgr->wfc[i] = -1;
         gMsgMgr->hf0[i] = 0;
@@ -1015,21 +1021,64 @@ extern "C" s32 fn_8023ECF0(s32 p);
 extern "C" u8 IsPlayerCarrying(s32 p);
 extern "C" s32 fn_80236100(s32 p);
 extern "C" s32 fn_802373EC(s32 p);
+
+// Follows a "is the player carrying ..." branch: cmd[5] selects what has to be carried.
+static inline s32 nextIfCarrying(s32 original, s32 player, s8* cmd) {
+    u8 kind = cmd[5];
+    s32 yes = *(s32*)(cmd + 6);
+    u32 consume = *(u8*)(cmd + 14);
+    s32 no = *(s32*)(cmd + 10);
+    switch (kind) {
+    case 0: case 1: case 2: case 16:
+        if (GetPlayerCarriedType(original) == 'KEY0') {
+            s32 handle = GetPlayerCarriedHandle(original);
+            s32 k = *(s32*)((u8*)ActorPool_GetByHandle(GetActorPool(), handle) + 0x280);
+            if ((k == 0 && kind == 0) || (k == 1 && kind == 1) || (k == 2 && kind == 2) || (k == 9 && kind == 16)) {
+                no = yes; if (consume) fn_8023EE28(original);
+            }
+        } break;
+    case 3: if (GetPlayerCarriedType(original) == 'BORD') { no = yes; if (consume) fn_8023EE28(original); } break;
+    case 4: if (GetPlayerCarriedType(original) == 'STON') { no = yes; if (consume) fn_8023EE28(original); } break;
+    case 5: if (GetPlayerCarriedType(original) == 'HBMB') { no = yes; if (consume) fn_8023EE28(original); } break;
+    case 6: if (GetPlayerCarriedType(original) == 'NIWA') { no = yes; if (consume) fn_8023EE28(original); } break;
+    case 7: if (GetPlayerCarriedType(original) == 'GRAS') { no = yes; if (consume) fn_8023EE28(original); } break;
+    case 8: case 9: case 10:
+        if (GetPlayerCarriedType(original) == 'TUBO') {
+            s32 handle = GetPlayerCarriedHandle(original);
+            u32 k = (*(u32*)((u8*)ActorPool_GetByHandle(GetActorPool(), handle) + 0x90) >> 7) & 31;
+            if ((k == 0 && kind == 10) || (k == 1 && kind == 8) || (k == 2 && kind == 9)) {
+                no = yes; if (consume) fn_8023EE28(original);
+            }
+        } break;
+    case 11: case 12: case 13: case 14:
+        if (GetPlayerCarriedType(original) == 'PLAY') {
+            if ((fn_8023ECF0(player) == 0 && kind == 11) ||
+                (fn_8023ECF0(original) == 1 && kind == 12) ||
+                (fn_8023ECF0(original) == 2 && kind == 13) ||
+                (fn_8023ECF0(original) == 3 && kind == 14)) no = yes;
+        } break;
+    case 15: if (!IsPlayerCarrying(original)) no = yes; break;
+    }
+    return no;
+}
+
 extern "C" u32 fn_80383EB0(s32 requester, s32 q) {
+    s8 op;
+    int original;
     s8* cmd;
     u8 kind;
+    s32 p;
     s32 player;
     s32 result;
     s32 shift;
-    s32 original;
-    original = fn_8022EA0C(requester);
+    original = (int)ResolveLinkedPlayerIndex(requester);
     player = resolvePlayer(requester);
-    u32 p = q;
+    p = q;
     shift = player * 2;
-    for (;;) {
+    while (true) {
         Inf1* inf = &gMsgMgr->p8->inf;
         cmd = (s8*)inf + inf->size + inf->entries[p].offset + 8;
-        s8 op = 0;
+        op = 0;
         if (cmd[0] == 0x1a && cmd[2] == 2) {
             switch (cmd[4]) {
             case 7: case 16: case 23: case 24: case 29: case 32:
@@ -1051,7 +1100,7 @@ extern "C" u32 fn_80383EB0(s32 requester, s32 q) {
         case 16: {
             kind = cmd[5];
             s32 yes = *(s32*)(cmd + 6);
-            u32 consume = (u8)cmd[14];
+            u32 consume = ((u8*)cmd)[14];
             s32 no = *(s32*)(cmd + 10);
             switch (kind) {
             case 0: case 1: case 2: case 16:
@@ -1088,7 +1137,7 @@ extern "C" u32 fn_80383EB0(s32 requester, s32 q) {
         }
         case 23: {
             u32 n = (u8)cmd[5];
-            u32* seed = (u32*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
+            u32* seed = (u32*)((u8*)gGameContext + GAME_RNG_SEED);
             *seed = *seed * 0x19660d + 0x3c6ef35f;
             union { u32 u; f32 f; } random;
             random.u = (*seed >> 9) | 0x3f800000;
@@ -1108,7 +1157,7 @@ extern "C" u32 fn_80383EB0(s32 requester, s32 q) {
         case 24: {
             s32 a = *(s32*)(cmd + 5), b = *(s32*)(cmd + 9);
             s32 c = *(s32*)(cmd + 13), d = *(s32*)(cmd + 17);
-            switch (Game_CountActivePlayers(lbl_8053AAF8)) {
+            switch (Game_CountActivePlayers(gGameContext)) {
             case 1: p = a; break; case 2: p = b; break;
             case 3: p = c; break; case 4: p = d; break;
             } break;
@@ -1151,7 +1200,7 @@ extern "C" u32 fn_80383EB0(s32 requester, s32 q) {
         }
         case 42: {
             s32 yes = *(s32*)(cmd + 5), no = *(s32*)(cmd + 9);
-            if ((*(u8*)((u8*)lbl_8053AAF8 + 0x83) >> shift & 3) == 2u) p = yes;
+            if ((*(u8*)((u8*)gGameContext + 0x83) >> shift & 3) == 2u) p = yes;
             else p = no;
             break;
         }
@@ -1196,8 +1245,8 @@ extern "C" void fn_803894BC(s32 p, s32 v) {
 
 struct Vec2f { f32 x, y, z; };
 
-extern u8 lbl_8050DB0C[];
-extern void* lbl_8053AED0;
+extern u8 gMenuSettings[];
+extern void* gHud;
 extern "C" void fn_8043DF8C(void* p, f32 x, f32 y);
 struct SubFlags { u16 pad : 9; u16 big : 1; u16 rest : 6; };
 #define POS(i) (((Vec2f*)((u8*)gMsgMgr + MSG_MGR_POS))[i])
@@ -1212,16 +1261,16 @@ extern "C" void fn_8037EB4C() {
             sub = *(u8**)((u8*)gMsgMgr + MSG_MGR_SUB + i * 4);
             s = lbl_805430C4;
             if ((*(u16*)(sub + 0x28) >> 6) & 1) {
-                s = *(f32*)(lbl_8050DB0C + 0x38);
+                s = *(f32*)(gMenuSettings + 0x38);
             }
             q = *(u8**)(sub + 0x48);
             w = s * *(f32*)(q + 0xb8);
             h = s * *(f32*)(q + 0xbc);
             if (sub[0x24]) {
-                fn_8043DF8C(lbl_8053AED0, POS(i).x - 0.5f * w, POS(i).y - 0.5f * h);
-                fn_8043DF8C(lbl_8053AED0, POS(i).x - -(0.5f * w), POS(i).y - 0.5f * h);
-                fn_8043DF8C(lbl_8053AED0, POS(i).x - 0.5f * w, POS(i).y - -(0.5f * h));
-                fn_8043DF8C(lbl_8053AED0, POS(i).x - -(0.5f * w), POS(i).y - -(0.5f * h));
+                fn_8043DF8C(gHud, POS(i).x - 0.5f * w, POS(i).y - 0.5f * h);
+                fn_8043DF8C(gHud, POS(i).x - -(0.5f * w), POS(i).y - 0.5f * h);
+                fn_8043DF8C(gHud, POS(i).x - 0.5f * w, POS(i).y - -(0.5f * h));
+                fn_8043DF8C(gHud, POS(i).x - -(0.5f * w), POS(i).y - -(0.5f * h));
             }
         }
     };
@@ -1240,7 +1289,7 @@ extern "C" u8 fn_8037EC98(s32 p, u16 flags) {
     if ((flags & 4) || (flags & 2)) {
         return 1;
     }
-    if (lbl_8053AAF8->b7e == 1) {
+    if (gGameContext->b7e == 1) {
         return fn_802308E0(i);
     }
     s32 list[4];
@@ -1297,7 +1346,7 @@ extern "C" u8 Talk_IsFinished(s32 p, s32 q) {
     return 0;
 }
 
-extern "C" u8 fn_80388EEC(s32 p) {
+extern "C" u8 Talk_TryFinish(s32 p) {
     s32 i = resolvePlayer(p);
     if (!isActive(i)) {
         return 1;
@@ -1311,29 +1360,32 @@ extern "C" u8 fn_80388EEC(s32 p) {
 
 extern f32 lbl_805430D0;
 extern "C" f32 FormatMessageAndMeasure(char* out, u32 id, int num, char* out2, char* out3);
-extern "C" u8 fn_8037F2FC(u32 id, s32 lines, u8 flag, const JUtility::TColor* __restrict color, f32 x, f32 y, f32 w, f32 h) {
+// Shows a line of text over the screen, unless one is already up (returns 0 then).
+// With `scrollFrames` set, the text crosses the screen from right to left in that many frames;
+// with 0 it stays centred on `x` until a player of `dismissPlayerMask` dismisses it.
+extern "C" u8 MsgMgr_ShowBanner(u32 messageIndex, s32 scrollFrames, u8 dismissPlayerMask, const JUtility::TColor* __restrict color, f32 x, f32 y, f32 fontWidth, f32 fontHeight) {
     if (!gMsgMgr->be4) {
-        if (gMsgMgr->w3c != id) {
-            gMsgMgr->w3c = id;
-            char* str = ((J2DTextBox*)gMsgMgr->p4)->getStringPtr();
-            gMsgMgr->f6c = FormatMessageAndMeasure(str, gMsgMgr->w3c, 0, 0, 0);
+        if (gMsgMgr->w3c != messageIndex) {
+            gMsgMgr->w3c = messageIndex;
+            char* text = ((J2DTextBox*)gMsgMgr->p4)->getStringPtr();
+            gMsgMgr->f6c = FormatMessageAndMeasure(text, gMsgMgr->w3c, 0, 0, 0);
         }
-        f32 scale = w / 20.0f;
-        f32 len = gMsgMgr->f6c * scale;
-        f32 total = len + (s32)JUTVideo::getManager()->getFbWidth();
-        J2DTextBox::TFontSize size(w, h);
-        ((J2DTextBox*)gMsgMgr->p4)->setFontSize(size);
+        f32 scale = fontWidth / 20.0f;
+        f32 textWidth = gMsgMgr->f6c * scale;
+        f32 scrollDistance = textWidth + (s32)JUTVideo::getManager()->getFbWidth();
+        J2DTextBox::TFontSize fontSize(fontWidth, fontHeight);
+        ((J2DTextBox*)gMsgMgr->p4)->setFontSize(fontSize);
         ((J2DTextBox*)gMsgMgr->p4)->setFontColor(*color, *color);
-        gMsgMgr->w7c = lines;
+        gMsgMgr->w7c = scrollFrames;
         if (gMsgMgr->w7c == 0) {
             gMsgMgr->f70 = x - gMsgMgr->f6c * scale / 2.0f;
             gMsgMgr->f78 = 0.0f;
         } else {
             gMsgMgr->f70 = (s32)JUTVideo::getManager()->getFbWidth();
-            gMsgMgr->f78 = total / gMsgMgr->w7c;
+            gMsgMgr->f78 = scrollDistance / gMsgMgr->w7c;
         }
-        gMsgMgr->f74 = y - h / 2.0f;
-        gMsgMgr->be5 = flag;
+        gMsgMgr->f74 = y - fontHeight / 2.0f;
+        gMsgMgr->be5 = dismissPlayerMask;
         gMsgMgr->be4 = 1;
         return 1;
     }
@@ -2081,8 +2133,8 @@ static inline JUTResFont* createResFont(const ResFONT* font) {
 #pragma optimization_level 4
 MsgMgr::MsgMgr() {
     gMsgMgr = (Mgr*)this;
-    mFont = createResFont((ResFONT*)((GameStateRes*)lbl_8053AAF8)->loader->getRes(0x3f3f3f3f, lbl_804755B0));
-    mMsgData = ((GameStateRes*)lbl_8053AAF8)->loader->getRes(0x3f3f3f3f, lbl_804755C4);
+    mFont = createResFont((ResFONT*)((GameStateRes*)gGameContext)->loader->getRes(0x3f3f3f3f, lbl_804755B0));
+    mMsgData = ((GameStateRes*)gGameContext)->loader->getRes(0x3f3f3f3f, lbl_804755C4);
     for (s32 i = 0; i < 4; i++) {
         mSub[i] = new MsgSub(i);
         m0c[i].set(0.0f, 0.0f, 0.0f);
@@ -2114,12 +2166,12 @@ MsgMgr::MsgMgr() {
 #pragma optimization_level reset
 
 extern "C" void MsgSub_Update(void* p);
-extern "C" s32 fn_8030AAF4(s32 i);
-extern "C" void* fn_80309D6C(void* p, s32 id, s32 mask);
-extern void* lbl_8053AD30;
+extern "C" s32 PlayerIndexToPadChannel(s32 i);
+extern "C" void* Pad_GetTriggeredButtons(void* p, s32 id, s32 mask);
+extern void* gPadState;
 extern "C" void* GetAreaManager();
 extern "C" u8 isRoomSwitchSet(void* p, u8 id);
-extern "C" void fn_802D8050(void* p, u8 id, s32 on, s32 v);
+extern "C" void setRoomSwitch(void* p, u8 id, s32 on, s32 v);
 extern "C" s32 Game_CountActivePlayers(void* p);
 extern u8 lbl_8053ACD8;
 #pragma opt_lifetimes on
@@ -2136,7 +2188,7 @@ extern "C" void MsgMgr_Update() {
     s32 n;
     gMsgMgr->be7 = 0;
     for (i = 0; i < 4; i++) {
-        if (testBit(lbl_8053AAF8->b82, i) == true) {
+        if (testBit(gGameContext->b82, i) == true) {
             *(s32*)((u8*)gMsgMgr->sub[i] + 0x18) = i;
             MsgSub_Update(gMsgMgr->sub[i]);
         }
@@ -2144,7 +2196,7 @@ extern "C" void MsgMgr_Update() {
     if (gMsgMgr->be4) {
         if (gMsgMgr->w7c == 0) {
             for (j = 0; j < 4; j++) {
-                if ((gMsgMgr->be5 & (1 << j)) && fn_80309D6C(lbl_8053AD30, fn_8030AAF4(j), 0x100)) {
+                if ((gMsgMgr->be5 & (1 << j)) && Pad_GetTriggeredButtons(gPadState, PlayerIndexToPadChannel(j), 0x100)) {
                     gMsgMgr->be4 = 0;
                 }
             }
@@ -2156,7 +2208,7 @@ extern "C" void MsgMgr_Update() {
             }
             {
                 for (k = 0; k < 4; k++) {
-                    if ((gMsgMgr->be5 & (1 << k)) && fn_80309D6C(lbl_8053AD30, fn_8030AAF4(k), 0x100)) {
+                    if ((gMsgMgr->be5 & (1 << k)) && Pad_GetTriggeredButtons(gPadState, PlayerIndexToPadChannel(k), 0x100)) {
                         gMsgMgr->be4 = 0;
                     }
                 }
@@ -2179,18 +2231,18 @@ extern "C" void MsgMgr_Update() {
             if (mgr->beb) {
                 if (!isRoomSwitchSet(GetAreaManager(), mgr->bea)) {
                     frames = gMsgMgr->bea;
-                    fn_802D8050(GetAreaManager(), frames, 1, 0xff);
+                    setRoomSwitch(GetAreaManager(), frames, 1, 0xff);
                 }
             } else {
                 if (isRoomSwitchSet(GetAreaManager(), mgr->bea) == 1) {
                     frames = gMsgMgr->bea;
-                    fn_802D8050(GetAreaManager(), frames, 0, 0xff);
+                    setRoomSwitch(GetAreaManager(), frames, 0, 0xff);
                 }
             }
         }
     }
     if (gMsgMgr->bed) {
-        for (n = 0; n < Game_CountActivePlayers(lbl_8053AAF8); n++) {
+        for (n = 0; n < Game_CountActivePlayers(gGameContext); n++) {
             (&lbl_8053ACD8)[n] = 1;
         }
     }
@@ -2199,37 +2251,42 @@ extern "C" void MsgMgr_Update() {
 extern "C" u8 fn_8022FA80(s32 p);
 extern "C" u8 fn_80230188(s32 p);
 extern "C" u8 isSamePlayerGroup(s32 p, s32 q);
-extern "C" u8 fn_80389964(s32 unused, s32 self, u32 id, u16 flags) {
-    u8 st[4];
-    for (s32 i = 0; i < 4; i++) {
-        st[i] = 0;
-        if (i != self && (lbl_8053AAF8->b82 & (u8)(1 << i))) {
-            if (!fn_8022FA80(i) && !isActive(i)) {
-                if ((flags & 4) || (flags & 2) || id == 0x265) {
-                    if (fn_80230188(i)) {
-                        st[i] = 1;
-                        for (s32 j = 0; j < 4; j++) {
-                            if (isSamePlayerGroup(i, j) && !fn_80230188(j)) {
-                                st[i] = 0;
+// Whether a message shown to everyone can be opened now, `opener` being the player who starts it.
+// Every other active player must have a free message window, and that player's whole group must
+// either be free to be held in place, or already be held when the message itself holds nobody
+// (GBA_MESSAGE_REQUEST_FLAG_2, GBA_MESSAGE_REQUEST_PLAYERS_FREE, or message 0x265).
+extern "C" u8 MsgMgr_AreOtherPlayersReady(s32 unusedManager, s32 opener, u32 messageIndex, u16 requestFlags) {
+    enum { NOT_READY = 0, READY = 1, NOT_INVOLVED = 2 };
+    u8 readiness[4];
+    for (s32 player = 0; player < 4; player++) {
+        readiness[player] = NOT_READY;
+        if (player != opener && (gGameContext->b82 & (u8)(1 << player))) {
+            if (!fn_8022FA80(player) && !isActive(player)) {
+                if ((requestFlags & GBA_MESSAGE_REQUEST_PLAYERS_FREE) || (requestFlags & GBA_MESSAGE_REQUEST_FLAG_2) || messageIndex == 0x265) {
+                    if (fn_80230188(player)) {
+                        readiness[player] = READY;
+                        for (s32 member = 0; member < 4; member++) {
+                            if (isSamePlayerGroup(player, member) && !fn_80230188(member)) {
+                                readiness[player] = NOT_READY;
                             }
                         }
                     }
                 } else {
-                    if (fn_802300EC(i)) {
-                        st[i] = 1;
-                        for (s32 j = 0; j < 4; j++) {
-                            if (isSamePlayerGroup(i, j) && !fn_802300EC(j)) {
-                                st[i] = 0;
+                    if (fn_802300EC(player)) {
+                        readiness[player] = READY;
+                        for (s32 member = 0; member < 4; member++) {
+                            if (isSamePlayerGroup(player, member) && !fn_802300EC(member)) {
+                                readiness[player] = NOT_READY;
                             }
                         }
                     }
                 }
             }
         } else {
-            st[i] = 2;
+            readiness[player] = NOT_INVOLVED;
         }
     }
-    if (st[0] && st[1] && st[2] && st[3]) {
+    if (readiness[0] && readiness[1] && readiness[2] && readiness[3]) {
         return 1;
     }
     return 0;
@@ -2238,7 +2295,7 @@ extern "C" u8 fn_80389964(s32 unused, s32 self, u32 id, u16 flags) {
 
 extern "C" u8 fn_8022FB1C(s32 p, s32 a);
 extern "C" s32 GetPlayerFormation(s32 p);
-extern "C" s32 fn_8022EA0C(s32 p);
+extern "C" s32 ResolveLinkedPlayerIndex(s32 p);
 extern "C" u8 fn_8023061C(s32 p, s32 a);
 static inline void copyFlag(u8& out, u8 value) { out = value; }
 static inline void resolveInto3(u32& out, s32 p) {
@@ -2261,29 +2318,34 @@ static inline void resolveInto2(s32& out, s32 p) {
     }
     out = p;
 }
-extern "C" void fn_803895EC(s32 unused, s32 p, s32 a, u8 b, u8 c) {
-    s32 orig = p;
+#pragma opt_propagation off
+#pragma opt_lifetimes off
+extern "C" void fn_803895EC(s32 index, const s32 player, s32 a, u8 b, u8 c) {
+    s32 orig;
     s32 self;
-    resolveInto2(self, p);
-    for (p = 0; p < 4; p++) {
-        if (isActive(p) == 9) {
+    index = player;
+    orig = index;
+    resolveInto2(self, index);
+    for (index = 0; index < 4; index++) {
+        if (isActive(index) == 9) {
             if (c) {
-                if (p == self) {
+                if (index == self) {
                     fn_8022FB1C(orig, a);
-                } else if (GetPlayerFormation(p) == 4) {
-                    fn_8022FB1C(fn_8022EA0C(p), a);
+                } else if (GetPlayerFormation(index) == 4) {
+                    fn_8022FB1C(ResolveLinkedPlayerIndex(index), a);
                 } else {
-                    fn_8022FB1C(p, a);
+                    fn_8022FB1C(index, a);
                 }
             }
-            if (b) fn_8023061C(p, 0);
-            *((u8*)gMsgMgr->sub[resolvePlayer(p)] + 0x24) = 0;
+            if (b) fn_8023061C(index, 0);
+            *((u8*)gMsgMgr->sub[resolvePlayer(index)] + 0x24) = 0;
         }
     }
 }
-
+#pragma opt_lifetimes reset
+#pragma opt_propagation reset
 extern "C" u8 fn_80303750(s32 p);
-extern "C" void fn_80390E40(void* sub, u32 id, s32 z);
+extern "C" void MsgSub_TrySetMessageId(void* sub, u32 id, s32 z);
 static inline void setActive(s32 p, u8 v) {
     s32 i = resolvePlayer(p);
     *((u8*)gMsgMgr->sub[i] + 0x24) = v;
@@ -2292,7 +2354,7 @@ static inline void setActive(s32 p, u8 v) {
 extern "C" u8 fn_80389BF0(s32 playerIndex, u32 messageId) {
     s32 resolvedPlayer = resolvePlayer(playerIndex);
     if (!isActive(resolvedPlayer) && !fn_80303750(resolvedPlayer)) {
-        fn_80390E40(gMsgMgr->sub[resolvedPlayer], messageId, 0);
+        MsgSub_TrySetMessageId(gMsgMgr->sub[resolvedPlayer], messageId, 0);
         setActive(resolvedPlayer, MESSAGE_WINDOW_START);
         *(u16*)((u8*)gMsgMgr->sub[resolvedPlayer] + 0x28) |= 0x1000;
         *(u16*)((u8*)gMsgMgr->sub[resolvedPlayer] + 0x28) |= GBA_MESSAGE_WINDOW_FLAG_80;
@@ -2309,7 +2371,7 @@ extern "C" u8 fn_8022C8EC(s32 p);
 extern "C" u8 fn_8038B8A8(s32 unusedManager, const s32 playerIndex, s32 requestPlayer, u32 messageId, u16 flags) {
     if (!isActive(playerIndex) && !fn_80303750(playerIndex) && fn_8022C8EC(playerIndex)) {
         if (flags & GBA_MESSAGE_IMMEDIATE_MASK) {
-            fn_80390E40(gMsgMgr->sub[playerIndex], messageId, 0);
+            MsgSub_TrySetMessageId(gMsgMgr->sub[playerIndex], messageId, 0);
             setActive(playerIndex, 1);
             if (flags & GBA_MESSAGE_REQUEST_FLAG_2) {
                 *(u16*)((u8*)gMsgMgr->sub[playerIndex] + 0x28) |= GBA_MESSAGE_WINDOW_FLAG_80;
@@ -2326,27 +2388,47 @@ extern "C" u8 fn_8038B8A8(s32 unusedManager, const s32 playerIndex, s32 requestP
             }
             return 1;
         }
-        if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(playerIndex), 0x100) && fn_8037EC98(requestPlayer, flags)) {
-            fn_80390E40(gMsgMgr->sub[playerIndex], messageId, 0);
+        if (Pad_GetTriggeredButtons(gPadState, PlayerIndexToPadChannel(playerIndex), 0x100) && fn_8037EC98(requestPlayer, flags)) {
+            MsgSub_TrySetMessageId(gMsgMgr->sub[playerIndex], messageId, 0);
             setActive(playerIndex, 1);
             return 1;
         }
     }
     return 0;
 }
+// Whether the message starts with a GBA hand-over command; the 0x2f form also hands the window to `who`.
+static inline bool isGbaHandover(s8* e, s32 who) {
+    if (e[0] == 0x1a && e[2] == 2 && e[4] == 0x1f) {
+        return true;
+    }
+    if (e[0] == 0x1a && e[2] == 2 && e[4] == 0x2f && ((u8*)gMsgMgr)[0xed] == 0 &&
+        Game_CountActivePlayers(gGameContext) >= 2 && GetPlayerRoom(ResolveLinkedPlayerIndex(who)) >= 8) {
+        ((u8*)gMsgMgr)[0xed] = 1;
+        *(s32*)((u8*)gMsgMgr + 0x110) = who;
+        ((u8*)gMsgMgr)[0xee] = e[5];
+        return true;
+    }
+    return false;
+}
+static inline bool isGbaHandoverMsg(s32 p, s32 id) {
+    s8* e;
+    s32 who = resolvePlayer(p);
+    Inf1* inf = &gMsgMgr->p8->inf;
+    e = (s8*)inf + inf->size + inf->entries[id].offset + 8;
+    return isGbaHandover(e, who);
+}
 extern "C" u8 fn_8038BD08(s32 a, s32 id, s32 room, const JGeometry::TVec3<f32>* pos, s32 flags) {
     typedef u8 (*TvFn)(s32, s32, s32, u32, JGeometry::TVec3<f32>*, s32);
     typedef u8 (*CheckFn)(s32, s32, u32, s32);
     typedef u8 (*TailFn)(s32, s32, s32, u32, s32);
-    s32 q;
     u16 flags16;
+    s32 q;
     s8* e;
-    Inf1* inf;
     f32 out[3];
     f32 in[2];
     bool ok;
     s32 p = resolvePlayer(a);
-    if (!lbl_8053AAF8->b7f && !(flags & 0x2000)) {
+    if (!gGameContext->b7f && !(flags & 0x2000)) {
         return 0;
     }
     id = fn_80383EB0(p, id);
@@ -2357,7 +2439,7 @@ extern "C" u8 fn_8038BD08(s32 a, s32 id, s32 room, const JGeometry::TVec3<f32>* 
         }
     } else if (fn_802D46D8(GetAreaManager(), p, id, 0) == 1) {
         q = resolvePlayer(p);
-        inf = &gMsgMgr->p8->inf;
+        Inf1* inf = &gMsgMgr->p8->inf;
         e = (s8*)inf + inf->size + inf->entries[id].offset + 8;
         s32 next = id;
         if (e[0] == 0x1a && e[2] == 2 && e[4] == 5) {
@@ -2365,18 +2447,18 @@ extern "C" u8 fn_8038BD08(s32 a, s32 id, s32 room, const JGeometry::TVec3<f32>* 
         }
         id = fn_80383EB0(q, next);
     }
-    if (lbl_8053AAF8->b7e == 0 || (flags16 & 0x40)) {
+    if (gGameContext->b7e == 0 || (flags16 & 0x40)) {
         if (room < 8) {
             JGeometry::TVec3<f32> v;
             v = *pos;
-            return ((TvFn)fn_80389F78)((s32)gMsgMgr, p, a, id, &v, flags);
+            return ((TvFn)MessageWindow_TryOpenSub)((s32)gMsgMgr, p, a, id, &v, flags);
         }
         if (!fn_8022C8EC(0)) {
             in[0] = lbl_805430F8;
             in[1] = lbl_805430FC;
-            fn_8030C4A0(*(u8**)(lbl_8053AB10 + 0x24), in, 1, out);
+            fn_8030C4A0(*(u8**)(gGraphicsMgr + 0x24), in, 1, out);
             JGeometry::TVec3<f32> v(*(Vec*)out);
-            return ((TvFn)fn_80389F78)((s32)gMsgMgr, p, a, id, &v, flags);
+            return ((TvFn)MessageWindow_TryOpenSub)((s32)gMsgMgr, p, a, id, &v, flags);
         }
         if (!fn_80303750(resolvePlayer(p))) {
             ok = false;
@@ -2388,29 +2470,15 @@ extern "C" u8 fn_8038BD08(s32 a, s32 id, s32 room, const JGeometry::TVec3<f32>* 
         if (ok) {
             JGeometry::TVec3<f32> v;
             v = *pos;
-            return ((TvFn)fn_80389F78)((s32)gMsgMgr, p, a, id, &v, flags);
+            return ((TvFn)MessageWindow_TryOpenSub)((s32)gMsgMgr, p, a, id, &v, flags);
         }
         return ((TailFn)fn_8038B8A8)((s32)gMsgMgr, p, a, id, flags);
     }
-    s32 who = resolvePlayer(p);
-    inf = &gMsgMgr->p8->inf;
-    e = (s8*)inf + inf->size + inf->entries[id].offset + 8;
-    u8 hit;
-    if (e[0] == 0x1a && e[2] == 2 && e[4] == 0x1f) {
-        hit = 1;
-    } else if (e[0] == 0x1a && e[2] == 2 && e[4] == 0x2f && ((u8*)gMsgMgr)[0xed] == 0 && Game_CountActivePlayers(lbl_8053AAF8) >= 2 && GetPlayerRoom(fn_8022EA0C(who)) >= 8) {
-        ((u8*)gMsgMgr)[0xed] = 1;
-        *(s32*)((u8*)gMsgMgr + 0x110) = who;
-        ((u8*)gMsgMgr)[0xee] = e[5];
-        hit = 1;
-    } else {
-        hit = 0;
-    }
-    if (hit) {
-        if (((CheckFn)fn_80389964)((s32)gMsgMgr, p, id, flags)) {
+    if (isGbaHandoverMsg(p, id)) {
+        if (((CheckFn)MsgMgr_AreOtherPlayersReady)((s32)gMsgMgr, p, id, flags)) {
             JGeometry::TVec3<f32> v;
             v = *pos;
-            if (((TvFn)fn_80389F78)((s32)gMsgMgr, p, a, id, &v, flags)) {
+            if (((TvFn)MessageWindow_TryOpenSub)((s32)gMsgMgr, p, a, id, &v, flags)) {
                 return 1;
             }
         }
@@ -2425,7 +2493,7 @@ extern "C" u8 fn_8038BD08(s32 a, s32 id, s32 room, const JGeometry::TVec3<f32>* 
         if (ok) {
             JGeometry::TVec3<f32> v;
             v = *pos;
-            return ((TvFn)fn_80389F78)((s32)gMsgMgr, p, a, id, &v, flags);
+            return ((TvFn)MessageWindow_TryOpenSub)((s32)gMsgMgr, p, a, id, &v, flags);
         }
         return ((TailFn)fn_8038B8A8)((s32)gMsgMgr, p, a, id, flags);
     }
@@ -2439,8 +2507,15 @@ static inline s32 resolved(s32 p) { return resolvePlayer(p); }
 #define SUBFLAGS(p) (*(u16*)((u8*)gMsgMgr->sub[p] + 0x28))
 static inline void setSubFlag(s32 p, u16 bit) { SUBFLAGS(p) |= bit; }
 static inline u8* getSub(s32 p) { return (u8*)gMsgMgr->sub[p]; }
-static inline void setSubPos(s32 p, JGeometry::TVec3<f32> pos, s32 val) {
-    u8* sub = (u8*)gMsgMgr->sub[p];
+// The same window through the byte offset of its slot in MsgMgr::sub.
+static inline u8* subAt(s32 offset) {
+    u32 mgr = 0;
+    mgr += (u32)gMsgMgr + offset;
+    return (u8*)((Mgr*)mgr)->sub[0];
+}
+static inline void setSubFlagAt(s32 offset, u16 bit) { *(u16*)(subAt(offset) + 0x28) |= bit; }
+static inline void setSubPosAt(s32 offset, JGeometry::TVec3<f32> pos, s32 val) {
+    u8* sub = subAt(offset);
     *(JGeometry::TVec3<f32>*)(sub + 0x50) = pos;
     *(s32*)(sub + 0x30) = val;
 }
@@ -2448,39 +2523,42 @@ static inline void addActive(s32 p) {
     gMsgMgr->wfc[gMsgMgr->wf8] = resolvePlayer(p);
     gMsgMgr->wf8++;
 }
-extern "C" u8 fn_80389F78(s32 unused, s32 p, s32 unused2, u32 id, MsgPos pos, u16 flags) {
-    if (!isActive(p)) {
+// Open a TV message at the supplied position if the slot is free and the request allows immediate display.
+extern "C" u8 MessageWindow_TryOpenSub(s32 unused, MsgSlot slot, s32 unused2, u32 messageId, MsgPos position, u16 flags) {
+    if (!isActive(slot)) {
         u32 request = flags;
-        if (request & 0x11f) {
-            BOOL snd = request & 0x40;
-            if (snd) {
-                setSubFlag(p, 0x40);
-            } else if (request & 0x200) {
-                setSubFlag(p, 0x200);
-            } else if (request & 0x400) {
-                setSubFlag(p, 0x400);
+        if (request & POSITIONED_MESSAGE_IMMEDIATE_MASK) {
+            s32 slotOffset;
+            BOOL silent = request & POSITIONED_MESSAGE_SILENT;
+            if (silent) {
+                setSubFlag(slot, POSITIONED_MESSAGE_SILENT);
+            } else if (request & POSITIONED_MESSAGE_FLAG_200) {
+                setSubFlag(slot, POSITIONED_MESSAGE_FLAG_200);
+            } else if (request & POSITIONED_MESSAGE_FLAG_400) {
+                setSubFlag(slot, POSITIONED_MESSAGE_FLAG_400);
             }
-            fn_80390E40(gMsgMgr->sub[p], id, 0);
-            setSubPos(p, pos, -1);
-            setActive(p, 6);
-            addActive(p);
-            if (request & 2) {
-                setSubFlag(p, 0x80);
+            slotOffset = (s32)slot * 4;
+            MsgSub_TrySetMessageId(subAt(slotOffset), messageId, 0);
+            setSubPosAt(slotOffset, position, -1);
+            setActive(slot, MESSAGE_WINDOW_START_POSITIONED);
+            addActive(slot);
+            if (request & GBA_MESSAGE_REQUEST_FLAG_2) {
+                setSubFlagAt(slotOffset, GBA_MESSAGE_WINDOW_FLAG_80);
             } else {
-                setSubFlag(p, 0x1);
+                setSubFlagAt(slotOffset, GBA_MESSAGE_WINDOW_DEFAULT);
             }
-            if (request & 8) {
-                setSubFlag(p, 0x10);
-            } else if (request & 0x10) {
-                setSubFlag(p, 0x20);
+            if (request & GBA_MESSAGE_REQUEST_FLAG_8) {
+                setSubFlagAt(slotOffset, GBA_MESSAGE_WINDOW_FLAG_10);
+            } else if (request & GBA_MESSAGE_REQUEST_FLAG_10) {
+                setSubFlagAt(slotOffset, GBA_MESSAGE_WINDOW_FLAG_20);
             }
-            if (request & 0x100) {
-                setSubFlag(p, 0x100);
+            if (request & GBA_MESSAGE_REQUEST_FLAG_100) {
+                setSubFlagAt(slotOffset, GBA_MESSAGE_WINDOW_FLAG_100);
             }
-            if (request & 0x4000) {
-                setSubFlag(p, 0x2000);
+            if (request & POSITIONED_MESSAGE_REQUEST_FLAG_4000) {
+                setSubFlagAt(slotOffset, POSITIONED_MESSAGE_WINDOW_FLAG_2000);
             }
-            if (!snd) {
+            if (!silent) {
                 PlayMenuSound(gSoundMgr, 0x28, -1);
             }
             return 1;
@@ -2489,21 +2567,20 @@ extern "C" u8 fn_80389F78(s32 unused, s32 p, s32 unused2, u32 id, MsgPos pos, u1
     return 0;
 }
 
-
-extern "C" void fn_803913E0(void* sub);
+extern "C" void MessageWindow_ResetForNextMessage(void* sub);
 extern "C" u32 fn_80383EB0(s32 i, s32 q);
 // Restarts a waiting dialogue window with the resolved message.
 extern "C" u8 fn_8038470C(s32 player, s32 messageIndex) {
     s32 windowSlot = resolvePlayer(player);
-    fn_803913E0(gMsgMgr->sub[windowSlot]);
+    MessageWindow_ResetForNextMessage(gMsgMgr->sub[windowSlot]);
     u32 resolvedIndex = fn_80383EB0(windowSlot, messageIndex);
     if (isActive(windowSlot) == MESSAGE_WINDOW_WAITING) {
-        fn_80390E40(gMsgMgr->sub[windowSlot], resolvedIndex, 1);
+        MsgSub_TrySetMessageId(gMsgMgr->sub[windowSlot], resolvedIndex, 1);
         setActive(windowSlot, MESSAGE_WINDOW_START);
         return 1;
     }
     if (isActive(windowSlot) == MESSAGE_WINDOW_WAITING_POSITIONED) {
-        fn_80390E40(gMsgMgr->sub[windowSlot], resolvedIndex, 1);
+        MsgSub_TrySetMessageId(gMsgMgr->sub[windowSlot], resolvedIndex, 1);
         setActive(windowSlot, MESSAGE_WINDOW_START_POSITIONED);
         return 1;
     }
@@ -2518,7 +2595,7 @@ static inline u8 releasePlayers(s32 p) {
     if (((flags >> 3) & 1) || (flags & 0x80)) {
         return 1;
     }
-    if (lbl_8053AAF8->b7e == 1) {
+    if (gGameContext->b7e == 1) {
         return fn_8023061C(i, 0);
     }
     s32 list[4];
@@ -2558,15 +2635,15 @@ static inline u16 getSubFlags(s32 p) {
     return *(u16*)(sub + 0x28);
 }
 static inline bool isPressed(s32 p) {
-    return fn_80309D6C(lbl_8053AD30, fn_8030AAF4(p), 0x100) != 0;
+    return Pad_GetTriggeredButtons(gPadState, PlayerIndexToPadChannel(p), 0x100) != 0;
 }
 // A player without a message of their own may press on p's shared message.
 static inline bool isPressedByOther(s32 p) {
     bool pressed = false;
     for (s32 i = 0; i < 4; i++) {
-        if (lbl_8053AAF8->b82 & (u8)(1 << i)) {
+        if (gGameContext->b82 & (u8)(1 << i)) {
             u8 state = *((u8*)gMsgMgr->sub[i] + 0x24);
-            if ((state == 0 || state == 9) && fn_80309D6C(lbl_8053AD30, fn_8030AAF4(i), 0x100)) {
+            if ((state == 0 || state == 9) && Pad_GetTriggeredButtons(gPadState, PlayerIndexToPadChannel(i), 0x100)) {
                 pressed = true;
             }
         }
@@ -2641,7 +2718,7 @@ extern "C" u8 fn_80384C58(s32 p, s32 q) {
                     flags = *(u16*)((u8*)sub + 0x28);
                     if (((flags >> 3) & 1) || (flags & 0x80)) first = 0;
                     if ((flags & 0x800) == 0) second = 1;
-                    fn_80391678(sub);
+                    MessageWindow_Reset(sub);
                     fn_803895EC((s32)gMsgMgr, p, q, first, second);
                     return 1;
                 }
@@ -2662,7 +2739,7 @@ extern "C" u8 fn_80384C58(s32 p, s32 q) {
                     u8 second = 0;
                     void* sub = gMsgMgr->sub[slot];
                     if (((*(u16*)((u8*)sub + 0x28) >> 11) & 1) == 0) second = 1;
-                    fn_80391678(sub);
+                    MessageWindow_Reset(sub);
                     fn_803895EC((s32)gMsgMgr, p, q, 0, second);
                     return 1;
                 }
@@ -2680,7 +2757,7 @@ u8 fn_80385960(s32 p) {
     if (isActive(slot) == 5 || isActive(slot) == 8) {
         if (((u8*)gMsgMgr->sub[resolvePlayer(slot)])[0x40] == 0) {
             if (((SUBFLAGS(slot) >> 12) & 1) == 1) {
-                fn_80391678(gMsgMgr->sub[slot]);
+                MessageWindow_Reset(gMsgMgr->sub[slot]);
                 return 1;
             }
             if (!(SUBFLAGS(slot) & 1)) {
@@ -2692,7 +2769,7 @@ u8 fn_80385960(s32 p) {
                             PlayMenuSound(gSoundMgr, 0x29, -1);
                         }
                     }
-                    fn_80391678(gMsgMgr->sub[slot]);
+                    MessageWindow_Reset(gMsgMgr->sub[slot]);
                     return 1;
                 }
             } else {
@@ -2703,7 +2780,7 @@ u8 fn_80385960(s32 p) {
                         PlayMenuSound(gSoundMgr, 0x29, -1);
                     }
                 }
-                fn_80391678(gMsgMgr->sub[slot]);
+                MessageWindow_Reset(gMsgMgr->sub[slot]);
                 return 1;
             }
         }
@@ -2711,7 +2788,7 @@ u8 fn_80385960(s32 p) {
     return 0;
 }
 #pragma opt_lifetimes reset
-extern "C" u8 fn_803908D0(void* sub);
+extern "C" u8 MessageWindow_TryClearLinkedActors(void* sub);
 extern "C" u8 fn_80390BA8(void* sub);
 extern "C" s32 fn_80390BDC(void* sub);
 extern "C" s32 fn_80390C38(void* sub);
@@ -2719,24 +2796,32 @@ extern "C" u8 fn_80390894(void* sub, u32 v);
 extern "C" void fn_80390B64(void* sub);
 extern "C" u8 fn_802D46D8(void* cfg, s32 index, u32 bit, u8 set);
 extern "C" void OSReport(const char* fmt, ...);
+#pragma opt_loop_invariants off
 extern "C" u8 fn_803865B8(s32 p) {
     s32 i = resolvePlayer(p);
     BOOL done = (gMsgMgr->be7 & (u8)(1 << resolvePlayer(i))) != 0;
     if (done & 1) {
         return 1;
     }
-    if (gMsgMgr->hf0[i] > 0) {
-        gMsgMgr->hf0[i]--;
-        if (gMsgMgr->hf0[i] == 0) {
-            setDone(i);
-            return 1;
+    s32 hfOff = i * 2;
+    {
+        u32 m = 0;
+        m += (u32)gMsgMgr + hfOff;
+        if (((Mgr*)m)->hf0[0] > 0) {
+            ((Mgr*)m)->hf0[0]--;
+            u32 m2 = 0;
+            m2 += (u32)gMsgMgr + hfOff;
+            if (((Mgr*)m2)->hf0[0] == 0) {
+                setDone(i);
+                return 1;
+            }
+            return 0;
         }
-        return 0;
     }
     if (isActive(i) == 5 || isActive(i) == 8) {
         u8 needsPress = 0;
         u8 timedOut = 0;
-        if (fn_803908D0(getSub(i)) == 0) {
+        if (MessageWindow_TryClearLinkedActors(getSub(i)) == 0) {
             return 0;
         }
         if (fn_80390BA8(getSub(i)) != 0xff) {
@@ -2778,6 +2863,7 @@ extern "C" u8 fn_803865B8(s32 p) {
     }
     return 0;
 }
+#pragma opt_loop_invariants reset
 extern "C" u8 fn_80387494(s32 p) {
     s32 slot = resolvePlayer(p);
     if (isActive(slot) == 0) {
@@ -2798,7 +2884,7 @@ extern "C" u8 fn_80387494(s32 p) {
                             PlayMenuSound(gSoundMgr, 0x29, -1);
                         }
                     }
-                    fn_80391678(gMsgMgr->sub[slot]);
+                    MessageWindow_Reset(gMsgMgr->sub[slot]);
                     return 1;
                 }
                 sub[0x42] = 1;
@@ -2817,7 +2903,7 @@ extern "C" u8 fn_80387494(s32 p) {
                         PlayMenuSound(gSoundMgr, 0x29, -1);
                     }
                 }
-                fn_80391678(gMsgMgr->sub[slot]);
+                MessageWindow_Reset(gMsgMgr->sub[slot]);
                 return 1;
             }
             *((u8*)gMsgMgr->sub[slot] + 0x42) = 1;
@@ -2835,7 +2921,7 @@ extern "C" u8 fn_8022FCF0(s32 q, s32 v);
 extern "C" void fn_8022FC54(s32 q, s32 v);
 // Opens a dialogue window at the supplied position and registers its player as active.
 extern "C" u8 fn_8038A42C(s32 unused, s32 windowSlot, s32 sourcePlayer, u32 messageIndex, s32 actorHandle, const MsgPos* position, u16 flags) {
-    if (!isActive(windowSlot) && (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(windowSlot), 0x100) || (flags & 0x19f))) {
+    if (!isActive(windowSlot) && (Pad_GetTriggeredButtons(gPadState, PlayerIndexToPadChannel(windowSlot), 0x100) || (flags & 0x19f))) {
         u8 ready = 0;
         if (flags & 0x1000) {
             if (fn_8037EC98(sourcePlayer, flags)) {
@@ -2855,7 +2941,7 @@ extern "C" u8 fn_8038A42C(s32 unused, s32 windowSlot, s32 sourcePlayer, u32 mess
             } else if (flags & 0x400) {
                 SUBFLAGS(windowSlot) |= 0x400;
             }
-            fn_80390E40(gMsgMgr->sub[windowSlot], messageIndex, 0);
+            MsgSub_TrySetMessageId(gMsgMgr->sub[windowSlot], messageIndex, 0);
             JGeometry::TVec3<f32> windowPosition(*position);
             u8* window = (u8*)gMsgMgr->sub[windowSlot];
             *(JGeometry::TVec3<f32>*)(window + 0x50) = windowPosition;
@@ -2892,7 +2978,7 @@ extern "C" u8 fn_8038A984(s32 unusedManager, s32 windowPlayer, s32 sourcePlayer,
     // Opens a talk message on the player's Game Boy Advance, at once or on an A press, and starts the conversation
     // with the actor unless the request has none. Returns 1 if the window opened.
     if (!isActive(windowPlayer) && !fn_80303750(windowPlayer) && fn_8022C8EC(windowPlayer) &&
-        (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(windowPlayer), 0x100) || (flags & TALK_MESSAGE_IMMEDIATE_MASK))) {
+        (Pad_GetTriggeredButtons(gPadState, PlayerIndexToPadChannel(windowPlayer), 0x100) || (flags & TALK_MESSAGE_IMMEDIATE_MASK))) {
         u8 ready = 0;
         // fn_8037EC98 holds the players in place, fn_8022FCF0 asks whether the player can talk to the actor.
         if (flags & GBA_MESSAGE_REQUEST_NO_ACTOR) {
@@ -2905,7 +2991,7 @@ extern "C" u8 fn_8038A984(s32 unusedManager, s32 windowPlayer, s32 sourcePlayer,
             ready = 1;
         }
         if (ready) {
-            fn_80390E40(gMsgMgr->sub[windowPlayer], messageId, 0);
+            MsgSub_TrySetMessageId(gMsgMgr->sub[windowPlayer], messageId, 0);
             setActive(windowPlayer, MESSAGE_WINDOW_START);
             if (flags & GBA_MESSAGE_REQUEST_FLAG_2) {
                 SUBFLAGS(windowPlayer) |= GBA_MESSAGE_WINDOW_FLAG_80;
@@ -2933,7 +3019,7 @@ static inline u8 isPartyMessage(s32 p, u32 id) {
     char* e = (char*)inf + inf->size + 8 + inf->entries[id].offset;
     if (e[0] == 0x1a && e[2] == 2 && e[4] == 0x1f) return 1;
     if (e[0] == 0x1a && e[2] == 2 && e[4] == 0x2f && ((u8*)gMsgMgr)[0xed] == 0 &&
-        Game_CountActivePlayers(lbl_8053AAF8) >= 2 && GetPlayerRoom(fn_8022EA0C(q)) >= 8) {
+        Game_CountActivePlayers(gGameContext) >= 2 && GetPlayerRoom(ResolveLinkedPlayerIndex(q)) >= 8) {
         ((u8*)gMsgMgr)[0xed] = 1;
         *(s32*)((u8*)gMsgMgr + 0x110) = q;
         ((u8*)gMsgMgr)[0xee] = e[5];
@@ -2947,8 +3033,8 @@ static inline void notifyOtherPlayers(s32 a, s32 p3, u16 flags) {
     s32 f4 = flags & 4;
     s32 f2 = flags & 2;
     for (s32 i = 0; i < 4; i++) {
-        if (i != q && (lbl_8053AAF8->b82 & (u8)(1 << i))) {
-            if (GetPlayerFormation(i) == 4) fn_8022FBB8(fn_8022EA0C(i), p3); else fn_8022FBB8(i, p3);
+        if (i != q && (gGameContext->b82 & (u8)(1 << i))) {
+            if (GetPlayerFormation(i) == 4) fn_8022FBB8(ResolveLinkedPlayerIndex(i), p3); else fn_8022FBB8(i, p3);
             ((u8*)gMsgMgr->sub[resolvePlayer(i)])[0x24] = 9;
             if (!f4 && !f2) fn_802308E0(i);
         }
@@ -2956,53 +3042,62 @@ static inline void notifyOtherPlayers(s32 a, s32 p3, u16 flags) {
 }
 
 #pragma opt_lifetimes on
-extern "C" u8 fn_8038AD24(s32 a, u32 id, s32 p3, s32 room, const JGeometry::TVec3<f32>* pos, u16 flags) {
+extern "C" u8 fn_8038AD24(s32 a, u32 id, s32 p3, s32 arg_room, const JGeometry::TVec3<f32>* pos, u16 flags) {
     f32 out[3];
-    u16 flags16;
-    s32 p;
-    int roomCopy=room;
-    p = resolvePlayer(a);
-    if (!lbl_8053AAF8->b7f && !(flags & 0x2000)) return 0;
+    f32 in[2];
+    s32 room = arg_room;
+    const s32 p = resolvePlayer(a);
+    if (!gGameContext->b7f && !(flags & 0x2000)) return 0;
+    
     id = fn_80383EB0(p, id);
     if (id == 0xea || id == 0xeb) {
         if (fn_802D46D8(GetAreaManager(), p, id, 0) == 1) return 0;
     } else if (fn_802D46D8(GetAreaManager(), p, id, 0) == 1) {
-        s32 q = resolvePlayer(p);
-        Inf1* inf = &gMsgMgr->p8->inf;
-        char* e = (char*)inf + inf->size + 8 + inf->entries[id].offset;
-        u32 next=id;
-        if (e[0]==0x1a && e[2]==2 && e[4]==5) next=*(s32*)(e+5);
-        id = fn_80383EB0(q,next);
+        const s32 q = resolvePlayer(p);
+        const Inf1* inf = &gMsgMgr->p8->inf;
+        const char* e = (const char*)inf + inf->size + 8 + inf->entries[id].offset;
+        u32 next = id;
+        if (e[0] == 0x1a && e[2] == 2 && e[4] == 5) next = *(const u32*)(e + 5);
+        id = fn_80383EB0(q, next);
     }
-    if (lbl_8053AAF8->b7e == 0 || (flags & 0x40)) {
-        if (roomCopy < 8) { JGeometry::TVec3<f32> v; v=*pos; return fn_8038A42C((s32)gMsgMgr,p,a,id,p3,&v,flags); }
+    if (gGameContext->b7e == 0 || (flags & 0x40)) {
+        if (room < 8) {
+            JGeometry::TVec3<f32> v;
+            v = *pos;
+            return fn_8038A42C((s32)gMsgMgr, p, a, id, p3, &v, flags);
+        }
         if (!fn_8022C8EC(0)) {
-            f32 in[2];
-            in[0]=lbl_805430F8; in[1]=lbl_805430FC;
-            fn_8030C4A0(*(u8**)(lbl_8053AB10+0x24),in,1,out);
-            JGeometry::TVec3<f32> v; v=*(JGeometry::TVec3<f32>*)out;
-            return fn_8038A42C((s32)gMsgMgr,p,a,id,p3,&v,flags);
+            in[0] = lbl_805430F8;
+            in[1] = lbl_805430FC;
+            fn_8030C4A0(*(u8**)(gGraphicsMgr + 0x24), in, 1, out);
+            JGeometry::TVec3<f32> v(*(Vec*)out);
+            return fn_8038A42C((s32)gMsgMgr, p, a, id, p3, &v, flags);
         }
-    u8 can=canShowMessage(p);
-        if (can) { JGeometry::TVec3<f32> v; v=*pos; return fn_8038A42C((s32)gMsgMgr,p,a,id,p3,&v,flags); }
-        return fn_8038A984((s32)gMsgMgr,p,a,id,p3,flags);
-    } else {
-        flags16=flags;
-        if(isPartyMessage(p,id)) {
-            if(fn_80389964((s32)gMsgMgr,p,id,flags)) {
-                JGeometry::TVec3<f32> v; v=*pos;
-                if(fn_8038A42C((s32)gMsgMgr,p,a,id,p3,&v,flags)) {
-                    notifyOtherPlayers(a,p3,flags16);
-                    return 1;
-                }
-            }
-            goto fail;
+        if (canShowMessage(p)) {
+            JGeometry::TVec3<f32> v;
+            v = *pos;
+            return fn_8038A42C((s32)gMsgMgr, p, a, id, p3, &v, flags);
         }
-    u8 can=canShowMessage(p);
-        if(can) { JGeometry::TVec3<f32> v; v=*pos; return fn_8038A42C((s32)gMsgMgr,p,a,id,p3,&v,flags); }
-        return fn_8038A984((s32)gMsgMgr,p,a,id,p3,flags);
+        return fn_8038A984((s32)gMsgMgr, p, a, id, p3, flags);
     }
-fail:
+    room = flags;
+    if (isPartyMessage(p, id)) {
+        if (MsgMgr_AreOtherPlayersReady((s32)gMsgMgr, p, id, flags)) {
+            JGeometry::TVec3<f32> v;
+            v = *pos;
+            if (fn_8038A42C((s32)gMsgMgr, p, a, id, p3, &v, flags)) {
+                notifyOtherPlayers(a, p3, room);
+                return 1;
+            }
+        }
+    } else {
+        if (canShowMessage(p)) {
+            JGeometry::TVec3<f32> v;
+            v = *pos;
+            return fn_8038A42C((s32)gMsgMgr, p, a, id, p3, &v, flags);
+        }
+        return fn_8038A984((s32)gMsgMgr, p, a, id, p3, flags);
+    }
     return 0;
 }
 extern "C" f32 fn_8037F580(u8 type, s32 num, char* out, s32* len, f32 scale);
@@ -3193,8 +3288,8 @@ extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 
                         mode++;
                     }
                 } else if (t == 0x2e) {
-                    if (player >= 1 && player <= 4 && hasPlayerBit(lbl_8053AAF8, player - 1) &&
-                        playerModeBits(lbl_8053AAF8, player - 1) == 1 && GetPlayerRoom(player - 1) >= 8) {
+                    if (player >= 1 && player <= 4 && hasPlayerBit(gGameContext, player - 1) &&
+                        playerModeBits(gGameContext, player - 1) == 1 && GetPlayerRoom(player - 1) >= 8) {
                         fn_80230E1C(player - 1, 0);
                     }
                 }

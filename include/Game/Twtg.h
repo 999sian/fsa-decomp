@@ -31,6 +31,19 @@ struct TwtgStateData {
     s32 facingTimer;
 };
 
+// TwtgStateData::facing
+enum TwtgFacing {
+    TWTG_FACING_RIGHT = 0,
+    TWTG_FACING_LEFT = 1,
+    TWTG_FACING_DOWN = 2, // also when nobody is near
+    TWTG_FACING_UP = 3
+};
+
+enum { TWTG_FACING_INTERVAL = 20 /* frames between two turns */ };
+
+// The talk that ends by sending the players to stage 10, 2.
+enum { TWTG_STAGE_CHANGE_MESSAGE = 0x480 };
+
 enum TwtgRewardDialogue {
     TWTG_REWARD_GREETING = 0x4ce,
     TWTG_REWARD_PROMPT = 0x4cf,

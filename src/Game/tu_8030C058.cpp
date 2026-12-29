@@ -6,7 +6,7 @@
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JGeometry/Box.h"
 
-extern u8* lbl_8053AB10;
+extern u8* gGraphicsMgr;
 extern const f32 lbl_805416C8;
 extern f32 lbl_805416D8;
 extern f32 lbl_805416E8;
@@ -74,7 +74,7 @@ extern "C" u8 fn_8030C058(u8* p, f32* v) {
     return ret;
 }
 
-extern "C" u8 fn_8030C210(u8* p, f32* v) {
+extern "C" u8 Camera_AddFocusPoint(u8* p, f32* v) {
     bool ret = false;
     s32 n = *(s32*)(p + 0x7f0);
     if (n < 0x80 && fn_8030C210_contains(p, v[0], v[1])) {
@@ -200,11 +200,11 @@ extern "C" void Camera_ProjectToScreen(u8* p, s32 a, s32 b, s32 c, f32* out) {
     out[2] = 0.0f;
 }
 
-extern "C" void fn_8030C7C4(void* self, const f32* pos, f32 size) {
+extern "C" void Camera_SetOverrideView(void* self, const f32* pos, f32 size) {
     u16 w, h;
     JUTVideo::getManager()->getBounds(w, h);
     f32 hh = 0.5f * (size * (f32)(s32)h / (f32)(s32)w);
-    u8* obj = *(u8* const*)(lbl_8053AB10 + 0x24);
+    u8* obj = *(u8* const*)(gGraphicsMgr + 0x24);
     ((JGeometry::TBox2f*)(obj + 0x180))->set(pos[0] - 0.5f * size, pos[1] - hh, pos[0] + 0.5f * size, pos[1] + hh);
     obj[0x17e] = 1;
 }
@@ -213,17 +213,17 @@ extern "C" void fn_8030C7C4(void* self, const f32* pos, f32 size) {
 extern "C" void fn_8030C85C(u8* self) {
     u32 zero = 0;
     self[0x1e8] = zero;
-    if ((*(u8**)(lbl_8053AB10 + 0x20))[0x235c] != 0) {
-        (*(u8**)(lbl_8053AB10 + 0x20))[0x2360] = zero;
+    if ((*(u8**)(gGraphicsMgr + 0x20))[0x235c] != 0) {
+        (*(u8**)(gGraphicsMgr + 0x20))[0x2360] = zero;
     }
-    if ((*(u8**)(lbl_8053AB10 + 0x20))[0x235d] != 0) {
-        (*(u8**)(lbl_8053AB10 + 0x20))[0x2361] = zero;
+    if ((*(u8**)(gGraphicsMgr + 0x20))[0x235d] != 0) {
+        (*(u8**)(gGraphicsMgr + 0x20))[0x2361] = zero;
     }
-    if ((*(u8**)(lbl_8053AB10 + 0x20))[0x235e] != 0) {
-        (*(u8**)(lbl_8053AB10 + 0x20))[0x2362] = zero;
+    if ((*(u8**)(gGraphicsMgr + 0x20))[0x235e] != 0) {
+        (*(u8**)(gGraphicsMgr + 0x20))[0x2362] = zero;
     }
-    if ((*(u8**)(lbl_8053AB10 + 0x20))[0x235f] != 0) {
-        (*(u8**)(lbl_8053AB10 + 0x20))[0x2363] = zero;
+    if ((*(u8**)(gGraphicsMgr + 0x20))[0x235f] != 0) {
+        (*(u8**)(gGraphicsMgr + 0x20))[0x2363] = zero;
     }
     fn_802DCDF4((char*)GetAreaManager());
     *(f32*)(self + 0x154) = *(f32*)(self + 0x190);
@@ -243,12 +243,12 @@ extern "C" void fn_8030C928(u8* self, const f32* rect) {
     *(f32*)(self + 0x19c) = ((f32*)rect)[3];
     JGeometry::TVec3f v(rect[0], rect[1], 0.0f);
     u8* g;
-    g = *(u8**)(lbl_8053AB10 + 0x20); g[0x2360] = g[0x235c];
-    g = *(u8**)(lbl_8053AB10 + 0x20); g[0x2361] = g[0x235d];
-    g = *(u8**)(lbl_8053AB10 + 0x20); g[0x2362] = g[0x235e];
-    g = *(u8**)(lbl_8053AB10 + 0x20); g[0x2363] = g[0x235f];
-    *(JGeometry::TVec3f*)(*(u8**)(lbl_8053AB10 + 0x20) + 0x2374) = *(JGeometry::TVec3f*)(*(u8**)(lbl_8053AB10 + 0x20) + 0x2368);
-    g = *(u8**)(lbl_8053AB10 + 0x20); *(JGeometry::TVec3f*)(g + 0x2368) = v;
+    g = *(u8**)(gGraphicsMgr + 0x20); g[0x2360] = g[0x235c];
+    g = *(u8**)(gGraphicsMgr + 0x20); g[0x2361] = g[0x235d];
+    g = *(u8**)(gGraphicsMgr + 0x20); g[0x2362] = g[0x235e];
+    g = *(u8**)(gGraphicsMgr + 0x20); g[0x2363] = g[0x235f];
+    *(JGeometry::TVec3f*)(*(u8**)(gGraphicsMgr + 0x20) + 0x2374) = *(JGeometry::TVec3f*)(*(u8**)(gGraphicsMgr + 0x20) + 0x2368);
+    g = *(u8**)(gGraphicsMgr + 0x20); *(JGeometry::TVec3f*)(g + 0x2368) = v;
 }
 extern u8 lbl_804AA8E8[];
 extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b);
@@ -300,12 +300,12 @@ extern "C" void fn_8030CB10(u8* p, const f32* v, f32 s) {
 extern f32 lbl_805416F4, lbl_805416F8, lbl_805416FC;
 extern f32 lbl_80541700, lbl_80541704, lbl_80541708, lbl_8054170C;
 extern f32 lbl_80541710, lbl_80541714;
-extern u8* lbl_8053AAF8;
+extern u8* gGameContext;
 extern "C" u8 Player_IsEnabled(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" s32 GetPlayerFormation(s32);
 extern "C" u8 fn_80234134(s32);
-extern "C" s32 fn_8022EA0C(s32);
+extern "C" s32 ResolveLinkedPlayerIndex(s32);
 extern "C" f32* fn_8023E3B8(s32);
 extern "C" f32* fn_8023E32C(s32);
 
@@ -416,14 +416,14 @@ extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b)
             f32* pos;
             if (entry[0x20] && (GetPlayerFormation(0) != 4 || p[0x1e8] || fn_80234134(0))) {
                 if (i != 0 || (GetPlayerFormation(0) == 4 && !fn_80234134(0))) {
-                    if (!p[0x1e8] || GetPlayerFormation(0) != 4 || i != fn_8022EA0C(0)) continue;
+                    if (!p[0x1e8] || GetPlayerFormation(0) != 4 || i != ResolveLinkedPlayerIndex(0)) continue;
                 }
                 if (kind <= 8) { pos = fn_8023E3B8(i); x = pos[0]; y = pos[1]; }
                 else { pos = fn_8023E32C(i); x = pos[0]; y = pos[1]; }
             } else {
                 if (kind <= 8) { pos = fn_8023E3B8(i); x = pos[0]; y = pos[1]; }
                 else {
-                    if (i != 0 && !lbl_8053AAF8[0x7e]) continue;
+                    if (i != 0 && !gGameContext[0x7e]) continue;
                     { pos = fn_8023E32C(i); x = pos[0]; y = pos[1]; }
                 }
             }
@@ -515,13 +515,14 @@ extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b)
         }
         if (!blended) {
             f32 diff[4];
+            
             f32 negative[4];
             f32 positive[4];
-            diff[0] = old[0] - left;
             diff[1] = right - old[2];
             diff[2] = old[1] - top;
             diff[3] = bottom - old[3];
-            f32 high = cameraMax4(diff);
+            diff[0] = old[0] - left;
+            const f32 high = cameraMax4(diff);
             f32 low = 0.0f;
             for (s32 k = 0; k < 4; k++) if (diff[k] < low) low = diff[k];
             for (s32 k = 0; k < 4; k++) {
@@ -583,13 +584,13 @@ extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b)
         if (top < y0) { f32 d = y0 - top; top = y0; bottom += d; }
         if (bottom > y1) { f32 d = bottom - y1; bottom = y1; top -= d; }
     }
-    f32 curHeight = bottom - top;
+    const f32 curHeight = bottom - top;
     mode = JUTVideo::getManager()->getRenderMode();
     s32 height = mode->efbHeight;
     s32 width = mode->fbWidth;
-    if (curHeight * (f32)width > (f32)height * (x1 - x0)) {
+    if (curHeight * width > (x1 - x0) * height) {
         f32 mid = 0.5f * (top + bottom);
-        f32 half = aspect * (0.5f * (x1 - x0));
+        f32 half = (0.5f * (x1 - x0)) * aspect;
         top = mid - half; bottom = mid + half;
     }
     f32 spanX = right - left;
@@ -635,7 +636,7 @@ extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b)
     if (out) { out[0] = left; out[1] = top; out[2] = right; out[3] = bottom; }
     if (center) *center = 0.5f * (minY + maxY) + 3072.0f;
 }
-extern "C" void fn_8030DD20(u8* param_1, Mtx param_2) {
+extern "C" void Camera_LoadModelMatrix(u8* param_1, Mtx param_2) {
     Mtx sp8;
     PSMTXConcat((MtxPtr)(param_1 + 0x74), param_2, sp8);
     GXSetCurrentMtx(0x1b);
@@ -647,18 +648,25 @@ extern "C" void fn_8030DD68(void) {
     GXSetCurrentMtx(0x18);
 }
 
+static inline f32 cameraMidpoint(f32 lower, f32 upper) {
+    return 0.5f * (lower + upper);
+}
+
+#pragma opt_common_subs on
 extern "C" void fn_8030DD8C(u8* p, const f32* rect, u8 flag) {
     u32 h;
     u32 w;
+    f32 negH;
+    f32 hh;
     f32* r = (f32*)(p + 0x164);
-    r[0] = rect[0];
-    r[1] = rect[1];
-    r[2] = ((const volatile f32*)rect)[2];
-    r[3] = ((const volatile f32*)rect)[3];
-    f32 top = ((const volatile f32*)rect)[1];
-    JGeometry::TVec3f trans(0.5f * (rect[0] + rect[2]), 0.5f * (top + rect[3]), 2048.0f);
-    f32 hw = 0.5f * (rect[2] - rect[0]);
-    f32 hh = 0.5f * (rect[3] - top);
+    const f32 left = rect[0];
+    JGeometry::TVec3f trans(0.5f * (left + rect[2]), 0.5f * (rect[1] + rect[3]), 2048.0f);
+    f32 hw = 0.5f * (rect[2] - left);
+    hh = 0.5f * (rect[3] - rect[1]);
+    r[0] = left;
+    r[1] = ((f32*)rect)[1];
+    r[2] = ((f32*)rect)[2];
+    r[3] = ((f32*)rect)[3];
     f32* m = (f32*)(p + 0x74);
     m[0] = 1.0f;
     m[1] = 0.0f;
@@ -676,22 +684,27 @@ extern "C" void fn_8030DD8C(u8* p, const f32* rect, u8 flag) {
     m[3] = trans.x;
     m[7] = trans.y;
     m[11] = trans.z;
-    C_MTXOrtho((MtxPtr)(p + 0xa4), -hh, hh, -hw, hw, 0.0f, 4096.0f);
+    f32 negW = -hw;
+    negH = -hh;
+    C_MTXOrtho((MtxPtr)(p + 0xa4), negH, hh, negW, hw, 0.0f, 4096.0f);
     if (flag) {
         PSMTXCopy((MtxPtr)(p + 0x74), (MtxPtr)(p + 0xe4));
-        C_MTXLightOrtho((MtxPtr)(p + 0x114), hh, -hh, -hw, hw, 0.5f, 0.5f, 0.5f, 0.5f);
+        C_MTXLightOrtho((MtxPtr)(p + 0x114), hh, negH, negW, hw, 0.5f, 0.5f, 0.5f, 0.5f);
     }
     GXSetProjection((MtxPtr)(p + 0xa4), GX_ORTHOGRAPHIC);
     GXLoadPosMtxImm((MtxPtr)(p + 0x74), 0x18);
     GXLoadNrmMtxImm((MtxPtr)(p + 0x74), 0x18);
     GXSetCurrentMtx(0x18);
-    w = *(u32*)(p + 0x14c) - *(u32*)(p + 0x144);
-    h = *(u32*)(p + 0x150) - *(u32*)(p + 0x148);
-    GXSetViewport(*(u32*)(p + 0x144), *(u32*)(p + 0x148), w, h, 0.0f, 1.0f);
+    u32 y0;
+    u32 x0 = *(u32*)(p + 0x144);
+    w = *(u32*)(p + 0x14c) - x0;
+    y0 = *(u32*)(p + 0x148);
+    h = *(u32*)(p + 0x150) - y0;
+    GXSetViewport(x0, y0, w, h, 0.0f, 1.0f);
     GXSetScissor(*(u32*)(p + 0x144), *(u32*)(p + 0x148), w, h);
     GXSetZScaleOffset(1.0f, 0.0f);
 }
-
+#pragma opt_common_subs reset
 extern "C" void fn_8030DFE8(u8* p, u8 flag) {
     u32 h;
     u32 w;
@@ -713,7 +726,7 @@ extern "C" void fn_8030DFE8(u8* p, u8 flag) {
 extern "C" void fn_8030E150(void) {
 }
 
-extern u8* lbl_8053AAF8;
+extern u8* gGameContext;
 extern void* gSoundMgr;
 extern f32 lbl_80541720;
 extern f32 lbl_805416D8;
@@ -736,7 +749,7 @@ extern "C" void fn_8030E154(u8* camera) {
     trackingBounds[2] = *(f32*)(camera + 0x15c);
     trackingBounds[3] = *(f32*)(camera + 0x160);
 
-    if (lbl_8053AAF8[0x7e]) {
+    if (gGameContext[0x7e]) {
         if (camera[0x179]) {
             *(s32*)(camera + 0x174) = 3;
         } else {
@@ -787,7 +800,7 @@ extern "C" void fn_8030E154(u8* camera) {
             if (*(s32*)(camera + 0x1ec) == 0) {
                 camera[0x1e8] = 0;
                 for (s32 i = 0; i < 4; i++) {
-                    u8* stage = *(u8**)(lbl_8053AB10 + 0x20);
+                    u8* stage = *(u8**)(gGraphicsMgr + 0x20);
                     if (stage[0x235c + i]) {
                         stage[0x2360 + i] = 0;
                     }

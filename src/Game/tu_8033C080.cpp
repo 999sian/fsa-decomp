@@ -24,12 +24,12 @@ typedef JGeometry::TVec3<f32> Vec3f;
 extern "C" Vec3f* GetPlayerPosition(s32 player);
 extern "C" void fn_80230BF4(s32 player, s32 a);
 extern "C" void SpawnParticleEffect(u32 owner, Vec3f* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
-extern "C" void fn_80230498(s32 player, Vec3f* pos, s32 id, u8 alpha, s32 a, s32 b, s32 c);
+extern "C" void SetPlayerPoseAtPosition(s32 player, Vec3f* pos, s32 id, u8 alpha, s32 a, s32 b, s32 c);
 extern "C" u8 fn_80230534(s32 a);
 extern "C" void fn_80231368(void);
-extern "C" void fn_8022CA6C(s32 player, s32 a, s32 b);
+extern "C" void SetPlayerFormation(s32 player, s32 a, s32 b);
 extern "C" u8 fn_80230188(s32 player);
-extern u8* lbl_8053AB10;
+extern u8* gGraphicsMgr;
 
 struct Obj8033 {
     u8 pad00[4];
@@ -56,9 +56,9 @@ extern "C" void fn_8033C0E4(Obj8033* this_) {
             done = 1;
         } else if (this_->pos.z > 0.0f) {
             SpawnParticleEffect(this_->owner, &v, 0x345, 0, 0, 0, 0, 1, 0.15f);
-            fn_80230498(i, &v, 0x3cf, this_->timer * 0xff / 40, -0x80, -0x80, 1);
+            SetPlayerPoseAtPosition(i, &v, 0x3cf, this_->timer * 0xff / 40, -0x80, -0x80, 1);
         } else {
-            fn_80230498(i, &v, 0x3e, 0xff, -0x80, -0x80, 1);
+            SetPlayerPoseAtPosition(i, &v, 0x3e, 0xff, -0x80, -0x80, 1);
         }
     }
     this_->timer++;
@@ -68,7 +68,7 @@ extern "C" void fn_8033C0E4(Obj8033* this_) {
     if (done == 1 && fn_80230534(0) == 1) {
         fn_80231368();
         for (s32 i = 0; i < 4; i++) {
-            fn_8022CA6C(i, 0, 1);
+            SetPlayerFormation(i, 0, 1);
         }
         this_->active = 0;
     }
@@ -84,7 +84,7 @@ extern "C" void fn_8033C2C4(Obj8033* this_) {
         }
     }
     if (!(this_->params & 1)) {
-        (*(u8**)(lbl_8053AB10 + 0x2c))[0xc] = 0xff;
+        (*(u8**)(gGraphicsMgr + 0x2c))[0xc] = 0xff;
     }
 }
 

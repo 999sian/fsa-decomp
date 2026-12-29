@@ -188,9 +188,9 @@ public:
 };
 
 extern "C" u8 fn_802DEBA0(void* p);
-extern "C" void fn_8018330C(FoevRGBA* out);
+extern "C" void Graphics_GetPackedColor(FoevRGBA* out);
 extern "C" u8 fn_801B7550(void);
-extern char* lbl_8053AB10;
+extern char* gGraphicsMgr;
 extern const f32 lbl_80541430;
 
 // Load the room lighting preset and refresh visibility while preserving the actor position.
@@ -203,14 +203,14 @@ extern "C" void fn_802EFBFC(Foev* controller) {
     controller->m240 = (controller->m90 >> LTEV_ROOM_FLAG_SHIFT) & LTEV_ROOM_FLAG_MASK;
     controller->state = LTEV_LOWER_LEVEL;
     FoevRGBA initialColor;
-    fn_8018330C(&initialColor);
+    Graphics_GetPackedColor(&initialColor);
     controller->col = initialColor;
     controller->r = *(u32*)&controller->col >> 24;
     controller->g = (*(u32*)&controller->col >> 16) & 0xff;
     controller->b = (*(u32*)&controller->col >> 8) & 0xff;
     controller->a = *(u32*)&controller->col & 0xff;
     controller->level = fn_801B7550();
-    char* view = *(char**)(lbl_8053AB10 + 0x24);
+    char* view = *(char**)(gGraphicsMgr + 0x24);
     controller->m234 = -*(f32*)(view + 0x10);
     controller->m238 = -*(f32*)(view + 0x20);
     controller->m23c = lbl_80541430;

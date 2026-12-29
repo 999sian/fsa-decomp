@@ -14,21 +14,26 @@ extern "C" void* GetPlayerPosition(s32);
 // from src/Game/GlobalMgr_GetByte_0x24f.cpp
 // fn_80196DF0 - reads a byte at lbl_80529DEC->0x24f.
 // fn_80196E00 - sets bit 0x10 in a byte at
-// (*lbl_8053AED0)->0xdc. Retest of the batch-2
+// (*gHud)->0xdc. Retest of the batch-2
 // "small-data-array" bug using the real 0x354-byte size from
 // symbols.txt (the earlier attempt used an inexact 0x300 placeholder).
 extern "C" {
 
 extern u8 lbl_80529DEC[0x354];
-extern void* lbl_8053AED0;
+extern void* gHud;
 
 u8 fn_80196DF0(void) {
 	return lbl_80529DEC[0x24f];
 }
 
 void fn_80196E00(void) {
-	u8* p = (u8*)lbl_8053AED0;
+	u8* p = (u8*)gHud;
 	p[0xdc] |= 0x10;
+}
+
+// Compiler-generated static initializer for gnon.cpp: constructs sPlayerTargets[4]
+// and sPlayerPositions[4], then registers the nine JAS audio pools via JASFakeMatchFSA.h.
+static inline void __sinit_gnon_cpp(void) {
 }
 
 }
@@ -41,7 +46,7 @@ static JGeometry::TVec3<f32> sPlayerPositions[4];
 
 
 // Small (inline-style) accessors.
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern "C" void fn_80134DE4(void* game, void* a, void* b);
 extern "C" void* GetAreaManager(void);
 extern "C" void AreaManager_ShakeRoom(void* mgr, void* a, void* b, f32 x, f32 y);
@@ -59,7 +64,7 @@ extern "C" void fn_80196CF4(char* this_, const GnonVec* v) {
 }
 extern "C" void fn_80196D18(char* this_, f32 x, f32 y) { *(f32*)(this_ + 0xb0) = x; *(f32*)(this_ + 0xb4) = y; }
 extern "C" void fn_80196D24(f32* v, f32 x, f32 y) { v[0] = x; v[1] = y; }
-extern "C" void fn_80196D30(void* a, void* b) { fn_80134DE4(lbl_8053AAF8, a, b); }
+extern "C" void fn_80196D30(void* a, void* b) { fn_80134DE4(gGameContext, a, b); }
 extern "C" f32* fn_80196D60(f32* v, f32 x, f32 y, f32 z) { v[0] = x; v[1] = y; v[2] = z; return v; }
 extern "C" void fn_80196D70(f32* dst, const f32* src) { dst[0] = src[0]; dst[1] = src[1]; dst[2] = src[2]; }
 extern "C" void fn_80196D8C(void* a, void* b, f32 x, f32 y) { AreaManager_ShakeRoom(GetAreaManager(), a, b, x, y); }
@@ -89,7 +94,7 @@ extern "C" void fn_8017ECC0();
 extern "C" void fn_801F3D94(void*,s32);
 extern "C" u8 fn_801F2FAC(void*);
 extern "C" s32 Actor_FindOverlappingPlayer(void*,s32,s32,s32,s32);
-extern "C" void fn_801F3128(void*,void*);
+extern "C" void Actor_GetHitBoxCenter(void*,void*);
 extern "C" void HitPlayerGroup(s32,s32,void*,s32);
 extern "C" s32 fn_801F2718(void*,u32);
 extern "C" void* fn_8015445C(s32);
@@ -357,7 +362,7 @@ extern "C" void fn_80192038(ActorVt_gnon* this_) {
 #include "JSystem/JUtility/JUTTexture.h"
 #include "Game/ItemBase.h"
 extern "C" void Actor_DrawTexture(void* this_, const ResTIMG* tex, DrawRec* rec, s32 mode, f32 x, f32 y, f32 z);
-extern "C" const ResTIMG* fn_804032E8(u32 type, const char* name);
+extern "C" const ResTIMG* Archive10_GetResource(u32 type, const char* name);
 extern u8 lbl_804A1FF8[];
 extern const char lbl_80467F8C[];
 extern const f32 lbl_8053E278;
@@ -475,7 +480,7 @@ extern "C" void fn_80192090(char* this_) {
             m[2][3] = lbl_8053E278;
             angle = *(u16*)(this_ + 0x2b4) / -10430.2275390625f;
             gnonSetRotation(m, lbl_8053E278, angle, lbl_8053E278, 1.4f, 1.4f);
-            const ResTIMG* tex = fn_804032E8('GANO', sYariMawashi01);
+            const ResTIMG* tex = Archive10_GetResource('GANO', sYariMawashi01);
             rec.w18 = m;
             ((u8*)&rec.w10)[3] = (s32)*(f32*)(this_ + 0x2b0);
             rec.w30 = -1;
@@ -491,7 +496,7 @@ extern "C" void fn_80192090(char* this_) {
         ((u8*)&rec.w10)[2] = 0;
         ((u8*)&rec.w10)[3] = 100;
         rec.b1d = -2;
-        const ResTIMG* tex = fn_804032E8('GANO', sBodyTex[*(s32*)(this_ + 0x284)]);
+        const ResTIMG* tex = Archive10_GetResource('GANO', sBodyTex[*(s32*)(this_ + 0x284)]);
         Actor_DrawTexture(this_, tex, &rec, -1, 0.0f, 0.0f, 0.0f);
         JUTTexture shadow(tex, 0);
         f32 w = shadow.getWidth();
@@ -504,10 +509,10 @@ extern "C" void fn_80192090(char* this_) {
             m[2][3] = lbl_8053E278;
             angle = *(u16*)(this_ + 0x2b4) / -10430.2275390625f;
             gnonSetRotation(m, lbl_8053E278, angle, lbl_8053E278, 1.4f, 1.4f);
-            tex = fn_804032E8('GANO', sYariMawashi01);
+            tex = Archive10_GetResource('GANO', sYariMawashi01);
         } else {
             gnonSetScale(m, *(f32*)(this_ + 0x2d0), *(f32*)(this_ + 0x2d4), *(f32*)(this_ + 0x2d4));
-            tex = fn_804032E8('GANO', sYariTex[*(s32*)(this_ + 0x288)]);
+            tex = Archive10_GetResource('GANO', sYariTex[*(s32*)(this_ + 0x288)]);
         }
         rec.w18 = m;
         ((u8*)&rec.w10)[0] = 0;
@@ -548,7 +553,7 @@ extern "C" void fn_80192090(char* this_) {
     } else {
         rec.w30 = 0x11;
     }
-    const ResTIMG* tex = fn_804032E8('GANO', sBodyTex[*(s32*)(this_ + 0x284)]);
+    const ResTIMG* tex = Archive10_GetResource('GANO', sBodyTex[*(s32*)(this_ + 0x284)]);
     Actor_DrawTexture(this_, tex, &rec, -1, 0.0f, 0.0f, 0.0f);
     JUTTexture head(tex, 0);
     f32 w = head.getWidth();
@@ -563,10 +568,10 @@ extern "C" void fn_80192090(char* this_) {
         scaleX = 1.4f * *(f32*)(this_ + 0x2d0);
         scaleY = 1.4f * *(f32*)(this_ + 0x2d4);
         gnonSetRotationB(m, lbl_8053E278, angle, lbl_8053E278, scaleX, scaleY);
-        tex = fn_804032E8('GANO', sYariMawashi01);
+        tex = Archive10_GetResource('GANO', sYariMawashi01);
     } else {
         gnonSetScale(m, *(f32*)(this_ + 0x2d0), *(f32*)(this_ + 0x2d4), *(f32*)(this_ + 0x2d4));
-        tex = fn_804032E8('GANO', sYariTex[*(s32*)(this_ + 0x288)]);
+        tex = Archive10_GetResource('GANO', sYariTex[*(s32*)(this_ + 0x288)]);
     }
     rec.w18 = m;
     ((u8*)&rec.w10)[3] = *(f32*)(this_ + 0x2b0);
@@ -655,7 +660,7 @@ extern "C" void fn_801968C8(char* actor) {
     *(s32*)(actor + 0x2f8) = -1;
     *(f32*)(actor + 0x2b0) = *(f32*)(actor + 0x2ac) = 255.0f;
     actor[0x2a5] = 0;
-    self->mMoveAngle = (s32)(65536.0f * gnonRandom((JMARandFast*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED)));
+    self->mMoveAngle = (s32)(65536.0f * gnonRandom((JMARandFast*)((u8*)gGameContext + GAME_RNG_SEED)));
     fn_80196D70((f32*)(actor + 0x2dc), (f32*)(actor + 0xc));
     fn_80196D70((f32*)(actor + 0x2e8), (f32*)(actor + 0xc));
     fn_80196D60((f32*)(actor + 0x54), 1.0f, 1.0f, 1.0f);
@@ -736,15 +741,15 @@ extern "C" void fn_801968C8(char* actor) {
 }
 
 extern "C" s32 SpawnParticleEffect(u32 id, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, f32 g);
-extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
+extern "C" u8 Actor_HitOverlappingPlayers(void* this_, s32 a, s32 b, s32 c);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 i);
-extern "C" void fn_8022CA6C(s32 a, s32 b, s32 c);
+extern "C" void SetPlayerFormation(s32 a, s32 b, s32 c);
 extern "C" u8 fn_802317F0(s32 a, u32 b, void* c, void* d, s32 e);
 extern "C" u8 Player_IsEnabled(s32 i);
 extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" u8 fn_80230188(s32 i);
-extern "C" u8 fn_8022DCD8(s32 i);
+extern "C" u8 Player_IsGrabbed(s32 i);
 extern "C" s32 fn_80237774(s32 i);
 extern "C" s32 fn_80236228(s32 i);
 extern f32 lbl_8053E360;
@@ -776,7 +781,7 @@ extern "C" void fn_80192BD8(char* this_) {
         }
         break;
     }
-    fn_801F2B7C(this_, -100, -1, 1);
+    Actor_HitOverlappingPlayers(this_, -100, -1, 1);
     for (int i = 0; i < 10; i++) {
         if (((GnonTimers*)this_)->t[i] > 0) {
             ((GnonTimers*)this_)->t[i]--;
@@ -796,7 +801,7 @@ extern "C" void fn_8022ADE4();
 extern "C" s32 fn_801545E8(void*);
 extern "C" s32 fn_8015461C(void*);
 extern "C" void* fn_801546D0(void*, void*);
-extern "C" s32 fn_8022EA0C(s32);
+extern "C" s32 ResolveLinkedPlayerIndex(s32);
 extern "C" void fn_8022FE80(s32, s32, s32, s32, s32);
 extern "C" u8 fn_8038AD24(s32, s32, s32, s32, void*, s32);
 extern "C" u8 Talk_IsFinished(s32, s32);
@@ -825,22 +830,38 @@ extern "C" void fn_8017EC38(void*, void*);
 extern "C" f32 fn_8015436C(f32);
 extern "C" s32 fn_80154310(u32, s32, void*, s32, s32, s32);
 extern "C" s32 fn_8018E89C();
-extern "C" void fn_801F0D20(void*, s32);
+extern "C" void Actor_PlayJingle(void*, s32);
 extern "C" u8 IsPlayerLinked(s32);
-extern const f32 lbl_8053E31C, lbl_8053E320, lbl_8053E324, lbl_8053E328, lbl_8053E32C, lbl_8053E330, lbl_8053E334, lbl_8053E338, lbl_8053E33C, lbl_8053E340;
-extern "C" void fn_80230498(s32, void*, s32, s32, s32, s32, s32);
+extern const f32 lbl_8053E31C, lbl_8053E320, lbl_8053E324;
+extern const f32 lbl_8053E32C;
+extern const f32 lbl_8053E330, lbl_8053E334, lbl_8053E338, lbl_8053E33C, lbl_8053E340;
+extern "C" void SetPlayerPoseAtPosition(s32, void*, s32, s32, s32, s32, s32);
 extern "C" void UpdateEmitterPosition(s32, void*, s32, s32, s32);
 extern "C" void fn_801546F4(void*, void*);
 extern "C" void fn_80154558(void*, void*);
 extern "C" s32 fn_8023B004(void*, s32);
 extern "C" u8 fn_801F2A10(void*, s32, s32, s32, s32);
-extern "C" u8 fn_801F6758(void*, s32, f32);
+extern "C" u8 fn_801F6758(void* pos, f32 margin, s32 room);
 extern "C" f32* fn_801544DC(void*);
 extern "C" u8 fn_8022F478(s32);
 extern "C" void fn_80196020(char* this_, s32 idx);
-extern "C" void fn_80192D98(void* this_){u8* self=(u8*)this_;
+extern "C" void fn_80192D98(u8* self) {
 JGeometry::TVec3f saved,pos;
-f32 box[4];f32 hitBox[4];s32 i;fn_8018E890(box);u8 hit=0;fn_801546BC(&pos);
+f32 box[4];
+f32 hitBox[4];
+u8 hit;
+void* other;
+s32 player;
+s32 row;
+s16 angle;
+void* emitter;
+s32 n;
+s32 i;
+f32 speedX;
+f32 dx;
+fn_8018E890(box);
+hit = 0;
+fn_801546BC(&pos);
 *(s32*)(self+0x108)=10000;
 if(*(u32*)(self+0x90)==31){fn_80192BD8((char*)self);return;}
 if(*(u32*)(self+0x90)==0)fn_8017ECC0();
@@ -855,12 +876,16 @@ if(*(s32*)(self+0x298)>0)*(s32*)(self+0x298)-=10000-*(s32*)(self+0x108);
 if(*(s32*)(self+0x298)<=0){if(*(s32*)(self+0x230)!=9){
 if(*(s32*)(self+0x2a0)==0){*(s32*)(self+0x298)=480;Actor_PlaySound(self,0x50000,0);*(s32*)(self+0x2a0)=1;lbl_8053AB91=1;}
 else{if(*(s32*)(self+0x2a0)==1)fn_80196D30((void*)2,0);*(s32*)(self+0x230)=9;}
-}}else{Actor_PlaySound(self,0x50000,0);fn_801546BC(self+0x3c);}
+}} else {
+    Actor_PlaySound(self, 0x50000, 0);
+}
+fn_801546BC(self + 0x3c);
 }}
 else if(self[0x2a6]==0){
-s32 player;for(s32 i=0;i<4;i++){player=Actor_FindOverlappingPlayer(self,0,0,1,i);if(player>=0){JGeometry::TVec2f point;fn_801F3128(self,&point);HitPlayerGroup(player,0,&point,3);}}
+for (i = 0; i < 4; i++) {
+    player = Actor_FindOverlappingPlayer(self,0,0,1,i);if(player>=0){JGeometry::TVec2f point;Actor_GetHitBoxCenter(self,&point);HitPlayerGroup(player,0,&point,3);}}
 fn_80196D70(&saved.x,(f32*)(self+0xc));*(f32*)(self+0x10)-=*(f32*)(self+0x14);*(f32*)(self+0x14)=lbl_8053E278;s32 id=fn_801F2718(self,'GNON');fn_80196D70((f32*)(self+0xc),&saved.x);
-if(id>=0){void* other=fn_8015445C(id);if(other&&fn_8018A590()==1&&(fn_801544C8(other)==20||fn_801544C8(other)==21||fn_801544C8(other)==22||fn_801544C8(other)==23)){
+if(id>=0){other=fn_8015445C(id);if(other&&fn_8018A590()==1&&(fn_801544C8(other)==20||fn_801544C8(other)==21||fn_801544C8(other)==22||fn_801544C8(other)==23)){
 *(s32*)(self+0x298)=(f32)*(s32*)(self+0x298)-lbl_8053E2A8;
 Actor_ApplyHit(self,0,self+0xc,3,0,-1);fn_801544D0(self,0);lbl_8053AB90=1;Actor_PlaySound(self,0x50005,0);SpawnParticleEffect(*(u32*)(self+4),self+0xc,0x1ce,0,3,0,0,1,lbl_8053E298);fn_8018A5A8(other,0);self[0x2a6]=1;
 if(*(s32*)(self+0x298)<=0)*(s32*)(self+0x230)=9;else{*(s32*)(self+0x28c)=15;((GnonVirtuals*)self)->v19();}
@@ -884,9 +909,13 @@ if(*(u32*)(self+0x90)==0||(u32)(*(u32*)(self+0x90)-20)<=2||*(u32*)(self+0x90)==2
 if(*(u32*)(self+0x90)==0){
 s32 state=*(s32*)(self+0x230);
 if(state!=9&&state!=10&&state!=12&&state!=25&&state!=26&&state!=27&&lbl_8053E2B0==*(f32*)(self+0x2ac)){
-fn_80154590(self+0x60,lbl_8053E2B4,lbl_8053E2B4,lbl_8053E2B8,lbl_8053E2B8);
-if(*(s32*)(self+0x2a0)!=3)fn_801F2B7C(self,-100,-1,1);else fn_801F2B7C(self,fn_80154510(self),-1,3);
-fn_80154590(self+0x60,lbl_8053E2BC,lbl_8053E2BC,lbl_8053E2C0,lbl_8053E2C0);}
+f32 left = lbl_8053E2B4;
+f32 right = lbl_8053E2B8;
+fn_80154590(self + 0x60, left, left, right, right);
+if(*(s32*)(self+0x2a0)!=3)Actor_HitOverlappingPlayers(self,-100,-1,1);else Actor_HitOverlappingPlayers(self,fn_80154510(self),-1,3);
+left = lbl_8053E2BC;
+right = lbl_8053E2C0;
+fn_80154590(self + 0x60, left, left, right, right);}
 ((GnonVirtuals*)self)->v20(0);
 state=*(s32*)(self+0x230);
 if(state!=12&&state!=11&&state!=16&&state!=17&&state!=18)hit=fn_801545C0(self,0,0);
@@ -897,7 +926,9 @@ else if(*(u16*)(self+0x94)>=1){if(*(s32*)(self+0x2a0)!=3)ApproachClamped(self+0x
 if(*(s32*)(self+0x2a0)==3)ApproachClamped(self+0x2ac,lbl_8053E2B0,lbl_8053E284,lbl_8053E2C4);
 if(*(f32*)(self+0x2ac)>lbl_8053E2CC)*(f32*)(self+0x2ac)=lbl_8053E2B0;
 if(*(u16*)(self+0x94)>=1&&*(s32*)(self+0x26c)==0&&*(f32*)(self+0x14)<lbl_8053E2D0){
-*(f32*)(self+0x14)=lbl_8053E278;SpawnParticleEffect(*(u32*)(self+4),self+0xc,0x1c8,0,3,0,0,1,lbl_8053E298);SpawnParticleEffect(*(u32*)(self+4),self+0xc,0x1c9,0,3,0,0,1,lbl_8053E298);Actor_PlaySound(self,0x50028,0);fn_80196D8C((void*)*(u32*)(self+4),0,lbl_8053E2D4,lbl_8053E278);*(s32*)(self+0x26c)=1;}}
+*(f32*)(self + 0x14) = lbl_8053E278;
+SpawnParticleEffect(*(u32*)(self + 4), self + 0xc, 0x1c8, 0, 3, 0, 0, 1, 1.0f);
+SpawnParticleEffect(*(u32*)(self+4),self+0xc,0x1c9,0,3,0,0,1,lbl_8053E298);Actor_PlaySound(self,0x50028,0);fn_80196D8C((void*)*(u32*)(self+4),0,lbl_8053E2D4,lbl_8053E278);*(s32*)(self+0x26c)=1;}}
 *(f32*)(self+0x2b0)=*(f32*)(self+0x2ac);
 }
 
@@ -920,11 +951,11 @@ case 1: {
     fn_8017EB44(&saved.x);
     fn_8017EB1C(lbl_8053E2D8);
     *(s32*)(self + 0x28c) = 6;
-    fn_8022FE80(fn_8022EA0C(0), fn_8015461C(self), fn_801545E8(self), 0, 0);
+    fn_8022FE80(ResolveLinkedPlayerIndex(0), fn_8015461C(self), fn_801545E8(self), 0, 0);
     fn_801546BC(&saved);
     saved.y = lbl_8053E2DC;
     f32 offset[3];
-    if (!fn_8038AD24(fn_8022EA0C(0), 0x34e, fn_801545E8(self), fn_8015461C(self), fn_801546D0(offset, &saved), 0x4102)) break;
+    if (!fn_8038AD24(ResolveLinkedPlayerIndex(0), 0x34e, fn_801545E8(self), fn_8015461C(self), fn_801546D0(offset, &saved), 0x4102)) break;
     *(s32*)(self + 0x230) = 2;
 }
 case 2: {
@@ -932,8 +963,8 @@ case 2: {
     saved.y += lbl_8053E29C;
     fn_8017EB44(&saved.x);
     fn_8017EB1C(lbl_8053E2D8);
-    fn_8022FE80(fn_8022EA0C(0), fn_8015461C(self), fn_801545E8(self), 0, 0);
-    if (!Talk_IsFinished(fn_8022EA0C(0), fn_801545E8(self))) break;
+    fn_8022FE80(ResolveLinkedPlayerIndex(0), fn_8015461C(self), fn_801545E8(self), 0, 0);
+    if (!Talk_IsFinished(ResolveLinkedPlayerIndex(0), fn_801545E8(self))) break;
     fn_8018A63C();
     *(u16*)(self + 0x94) = 1;
     Sound_StartBgm(fn_8018A6AC(), 0x100000c, 0, 0);
@@ -978,11 +1009,12 @@ case 6: {
             break;
         }
     }
+    f32 dy;
     f32 dx = *(f32*)(self + 0x2dc) - *(f32*)(self + 0xc);
-    f32 dy = *(f32*)(self + 0x2e0) - *(f32*)(self + 0x10);
+    dy = *(f32*)(self + 0x2e0) - *(f32*)(self + 0x10);
     *(u16*)(self + 0x2b6) = fn_8015465C(dx, dy);
-    f32 random = fn_80154744();
-    *(u16*)(self + 0x2b6) = *(u16*)(self + 0x2b6) + (s32)(lbl_8053E2EC - lbl_8053E2F0 * random);
+    s32 turn = lbl_8053E2EC - lbl_8053E2F0 * fn_80154744();
+    *(u16*)(self + 0x2b6) += turn;
     *(s32*)(self + 0x274) = 0;
     fn_80196D70(&saved.x, (f32*)(self + 0xc));
     *(f32*)(self + 0xc) += lbl_8053E29C * fn_801544FC(*(u16*)(self + 0x2b6));
@@ -1002,8 +1034,9 @@ case 8: {
         *(s32*)(self + 0x230) = 3;
         break;
     }
-    f32 dy = *(f32*)(self + 0x2e0) - *(f32*)(self + 0x10);
-    f32 dx = *(f32*)(self + 0x2dc) - *(f32*)(self + 0xc);
+    f32 dy;
+    dx = *(f32*)(self + 0x2dc) - *(f32*)(self + 0xc);
+    dy = *(f32*)(self + 0x2e0) - *(f32*)(self + 0x10);
     if (fn_80154378(dx * dx + dy * dy) > lbl_8053E2F4) {
         *(u16*)(self + 0x2b4) += 0x1000;
         Actor_PlaySound(self, 0x400b2, 0);
@@ -1052,7 +1085,9 @@ case 9:
         lbl_8053AB90 = 1;
         *(s32*)(self + 0x298) = 320;
         *(s32*)(self + 0x244) = 500 + 100 * *(s32*)(self + 0x29c);
-        fn_80154590(self + 0x70, lbl_8053E2BC, lbl_8053E2BC, lbl_8053E2C0, lbl_8053E2C0);
+        f32 left = lbl_8053E2BC;
+        f32 right = lbl_8053E2C0;
+        fn_80154590(self + 0x70, left, left, right, right);
         *(s32*)(self + 0xb0) = 14;
     }
     *(s32*)(self + 0x230) = 10;
@@ -1081,7 +1116,9 @@ case 10:
             *(s32*)(self + 0x230) = 11;
         }
     } else if (*(s32*)(self + 0x244) <= 1) {
-        fn_80154590(self + 0x70, lbl_8053E2BC, lbl_8053E2BC, lbl_8053E2C0, lbl_8053E2C0);
+        f32 left = lbl_8053E2BC;
+        f32 right = lbl_8053E2C0;
+        fn_80154590(self + 0x70, left, left, right, right);
         *(s32*)(self + 0xb0) = 0xa040004;
         self[0x2a6] = 1;
         *(s32*)(self + 0x28c) = 11;
@@ -1131,7 +1168,7 @@ case 14:
     if (*(s32*)(self + 0x238) == 0) {
         f32 r = fn_80154744();
         *(s32*)(self + 0x238) = lbl_8053E2FC * r + lbl_8053E2FC;
-        SpawnParticleEffect(*(u32*)(self + 4), self + 0xc, 0x488, 1, 5, 0, 0, 1, lbl_8053E298);
+        SpawnParticleEffect(*(u32*)(self + 4), self + 0xc, 0x488, 1, 5, 0, 0, 1, 1.0f);
     }
     ApproachClamped(self + 0x2ac, lbl_8053E298, lbl_8053E300, lbl_8053E304);
     (*(s32*)(self + 0x264))++;
@@ -1141,7 +1178,7 @@ case 14:
         *(s32*)(self + 0x238) = 10;
         fn_80196D70((f32*)(self + 0xc), (f32*)(self + 0x2dc));
         *(u16*)(self + 0x94) = 6;
-        void* emitter = *(void**)(self + 0x328);
+        emitter = *(void**)(self + 0x328);
         if (emitter) {
             forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(fn_8018A5F0(), emitter);
             *(void**)(self + 0x328) = 0;
@@ -1163,7 +1200,7 @@ case 16: {
     fn_8017EB1C(lbl_8053E2D8);
     fn_8017EC38(box, fn_801826A4(fn_8015461C(self)));
     ApproachClamped(self + 0x2a8, lbl_8053E298, lbl_8053E2D0, lbl_8053E2D0);
-    f32 speedX = *(f32*)(self + 0x2a8) * fn_8015436C(*(f32*)(self + 0x2dc) - *(f32*)(self + 0xc));
+    speedX = *(f32*)(self + 0x2a8) * fn_8015436C(*(f32*)(self + 0x2dc) - *(f32*)(self + 0xc));
     f32 speedY = *(f32*)(self + 0x2a8) * fn_8015436C(*(f32*)(self + 0x2e0) - lbl_8053E308 - *(f32*)(self + 0x10));
     ApproachClamped(self + 0xc, *(f32*)(self + 0x2dc), lbl_8053E298, speedX);
     ApproachClamped(self + 0x10, *(f32*)(self + 0x2e0) - lbl_8053E308, lbl_8053E298, speedY);
@@ -1183,9 +1220,9 @@ case 17: {
     *(s32*)(self + 0x264) = 50;
     fn_801546BC(&saved);
     saved.y = lbl_8053E2DC;
-    fn_8022FE80(fn_8022EA0C(0), fn_8015461C(self), fn_801545E8(self), 0, 0);
+    fn_8022FE80(ResolveLinkedPlayerIndex(0), fn_8015461C(self), fn_801545E8(self), 0, 0);
     f32 offset[3];
-    if (!fn_8038AD24(fn_8022EA0C(0), 0x2dd, fn_801545E8(self), fn_8015461C(self), fn_801546D0(offset, &saved), 0x102)) break;
+    if (!fn_8038AD24(ResolveLinkedPlayerIndex(0), 0x2dd, fn_801545E8(self), fn_8015461C(self), fn_801546D0(offset, &saved), 0x102)) break;
     *(s32*)(self + 0x28c) = 6;
     *(s32*)(self + 0x230) = 18;
     break;
@@ -1194,8 +1231,8 @@ case 18: {
     fn_80196D70(&saved.x, (f32*)(self + 0xc));
     fn_8017EC70(&saved.x, lbl_8053E298);
     fn_8017EB1C(lbl_8053E2D8);
-    fn_8022FE80(fn_8022EA0C(0), fn_8015461C(self), fn_801545E8(self), 0, 0);
-    if (!Talk_IsFinished(fn_8022EA0C(0), fn_801545E8(self))) break;
+    fn_8022FE80(ResolveLinkedPlayerIndex(0), fn_8015461C(self), fn_801545E8(self), 0, 0);
+    if (!Talk_IsFinished(ResolveLinkedPlayerIndex(0), fn_801545E8(self))) break;
     fn_8018A63C();
     *(u16*)(self + 0x94) = 3;
     *(s32*)(self + 0x2a0) = 3;
@@ -1209,7 +1246,7 @@ case 19:
     fn_801546BC(self + 0x2b8);
     fn_801546BC(self + 0x3c);
     *(s32*)(self + 0x23c) = 120;
-    for (s32 i = 0; i < 5; i++) {
+    for (i = 0; i < 5; i++) {
         if (((Gnon*)self)->mEffectHandles[i]) {
             fn_8017EAB4(((Gnon*)self)->mEffectHandles[i]);
             ((Gnon*)self)->mEffectHandles[i] = 0;
@@ -1233,7 +1270,7 @@ case 20: {
         *(s32*)(self + 0x23c) = 0;
         *(s32*)(self + 0x240) = 0;
         *(s32*)(self + 0x264) = 0;
-        void* emitter = *(void**)(self + 0x328);
+        emitter = *(void**)(self + 0x328);
         if (emitter) {
             forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(fn_8018A5F0(), emitter);
             *(void**)(self + 0x328) = 0;
@@ -1243,7 +1280,7 @@ case 20: {
             forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(fn_8018A5F0(), emitter);
             *(void**)(self + 0x32c) = 0;
         }
-        for (s32 i = 0; i < 5; i++) {
+        for (i = 0; i < 5; i++) {
             if (((Gnon*)self)->mEffectHandles[i]) {
                 fn_8017EAB4(((Gnon*)self)->mEffectHandles[i]);
                 ((Gnon*)self)->mEffectHandles[i] = 0;
@@ -1255,11 +1292,11 @@ case 20: {
     }
     SpawnParticleEffect(*(u32*)(self + 4), &saved, 0x1c5, 1, 7, 0, 0, 1, lbl_8053E298);
     SpawnParticleEffect(*(u32*)(self + 4), &saved, 0x1c6, 1, 7, 0, 0, 1, lbl_8053E298);
-    for (s32 i = 0; i < 10; i++) SpawnParticleEffect(*(u32*)(self + 4), &saved, 0x1c7, 1, 7, 0, 0, 1, lbl_8053E298);
-    s16 angle = lbl_8053E318 - lbl_8053E2EC * fn_80154744();
+    for (n = 0; n < 10; n++) SpawnParticleEffect(*(u32*)(self + 4), &saved, 0x1c7, 1, 7, 0, 0, 1, lbl_8053E298);
+    angle = lbl_8053E318 - lbl_8053E2EC * fn_80154744();
     Actor_PlaySound(self, 0x30054, 0);
     Actor_PlaySound(self, 0x50001, 0);
-    for (s32 i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++) {
         s32 id = fn_80154310('GNON', fn_8015461C(self), &saved, i + 10, -1, -1);
         if (id >= 0) {
             u8* child = (u8*)fn_8015445C(id);
@@ -1315,7 +1352,7 @@ case 25:
     if (*(f32*)(self + 0x14) < lbl_8053E278) break;
     *(s32*)(self + 0x240) = 0;
     *(s32*)(self + 0x294) = -1;
-    for (s32 i = 0; i < 5; i++) {
+    for (i = 0; i < 5; i++) {
         if (((Gnon*)self)->mEffectHandles[i]) {
             fn_8017EAB4(((Gnon*)self)->mEffectHandles[i]);
             ((Gnon*)self)->mEffectHandles[i] = 0;
@@ -1333,10 +1370,10 @@ case 26:
     fn_80196D70(&saved.x, (f32*)(self + 0xc));
     saved.x += lbl_8053E310;
     saved.y += lbl_8053E314;
-    fn_801F0D20(self, 0x44);
+    Actor_PlayJingle(self, 0x44);
     Actor_PlaySound(self, 0x400b3, 0);
     SpawnParticleEffect(*(u32*)(self + 4), &saved, 0x1c5, 1, 7, 0, 0, 1, lbl_8053E298);
-    for (s32 i = 0; i < 10; i++) SpawnParticleEffect(*(u32*)(self + 4), &saved, 0x1c7, 1, 7, 0, 0, 1, lbl_8053E298);
+    for (n = 0; n < 10; n++) SpawnParticleEffect(*(u32*)(self + 4), &saved, 0x1c7, 1, 7, 0, 0, 1, lbl_8053E298);
     fn_80119998(getInstance__10ScreenFadeFv(), 60, 0, 2, 0, 1, 0, 0);
     *(s32*)(self + 0x23c) = 30;
     *(s32*)(self + 0x240) = 60;
@@ -1345,7 +1382,7 @@ case 26:
     *(s32*)(self + 0x320) = -1;
     *(s32*)(self + 0x324) = -1;
     *(s32*)(self + 0x300) = 0;
-    for (s32 i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++) {
         if (Player_IsEnabled(i) && !IsPlayerLinked(i) && fn_8015461C(self) == GetPlayerRoom(i)) {
             ((Gnon*)self)->unk_0x308[*(s32*)(self + 0x300)] = i;
             (*(s32*)(self + 0x300))++;
@@ -1355,10 +1392,10 @@ case 26:
 case 27:
     if (*(s32*)(self + 0x23c) <= 3 && *(s32*)(self + 0x23c) >= 1) {
         if (*(s32*)(self + 0x23c) == 3 && *(s32*)(self + 0x300) > 1) {
-            for (s32 i = 1; i < *(s32*)(self + 0x300); i++) {
-                fn_80230498(((Gnon*)self)->unk_0x308[i], GetPlayerPosition(((Gnon*)self)->unk_0x308[i - 1]), 0xaf, 0xff, -0x80, -0x80, 1);
+            for (i = 1; i < *(s32*)(self + 0x300); i++) {
+                SetPlayerPoseAtPosition(((Gnon*)self)->unk_0x308[i], GetPlayerPosition(((Gnon*)self)->unk_0x308[i - 1]), 0xaf, 0xff, -0x80, -0x80, 1);
             }
-            fn_80230498(((Gnon*)self)->unk_0x308[0], GetPlayerPosition(((s32*)(self + 0x308))[*(s32*)(self + 0x300) - 1]), 0xaf, 0xff, -0x80, -0x80, 1);
+            SetPlayerPoseAtPosition(((Gnon*)self)->unk_0x308[0], GetPlayerPosition(((s32*)(self + 0x308))[*(s32*)(self + 0x300) - 1]), 0xaf, 0xff, -0x80, -0x80, 1);
         }
         if (*(s32*)(self + 0x23c) == 2 && *(s32*)(self + 0x300) > 0) {
             fn_80196D70(&saved.x, (f32*)(self + 0xc));
@@ -1370,16 +1407,16 @@ case 27:
             if (*(f32*)(self + 0x10) > box[3] - lbl_8053E2E0) *(f32*)(self + 0x10) = box[3] - lbl_8053E2E0;
             if (*(f32*)(self + 0xc) < box[0] + lbl_8053E2E0) *(f32*)(self + 0xc) = box[0] + lbl_8053E2E0;
             if (*(f32*)(self + 0xc) > box[2] - lbl_8053E2E0) *(f32*)(self + 0xc) = box[2] - lbl_8053E2E0;
-            fn_80230498(((s32*)(self + 0x308))[k], &saved, 0xaf, 0xff, -0x80, -0x80, 1);
+            SetPlayerPoseAtPosition(((s32*)(self + 0x308))[k], &saved, 0xaf, 0xff, -0x80, -0x80, 1);
         }
         if (*(s32*)(self + 0x23c) == 1) {
-            for (s32 i = 0; i < 4; i++) {
+            for (i = 0; i < 4; i++) {
                 if (IsPlayerLinked(i) && fn_8015461C(self) == GetPlayerRoom(i) && GetPlayerLinkTargetIndex(i) >= 0) {
-                    fn_80230498(i, GetPlayerPosition(GetPlayerLinkTargetIndex(i)), 0xaf, 0xff, -0x80, -0x80, 1);
+                    SetPlayerPoseAtPosition(i, GetPlayerPosition(GetPlayerLinkTargetIndex(i)), 0xaf, 0xff, -0x80, -0x80, 1);
                 }
             }
         }
-        void* emitter = *(void**)(self + 0x328);
+        emitter = *(void**)(self + 0x328);
         if (emitter) {
             forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(fn_8018A5F0(), emitter);
             *(void**)(self + 0x328) = 0;
@@ -1433,7 +1470,7 @@ case 30:
     *(s16*)(self + 0x2b6) = fn_8015465C(*(f32*)(self + 0x2dc) - *(f32*)(self + 0xc), *(f32*)(self + 0x2e0) - *(f32*)(self + 0x10));
     *(s32*)(self + 0x230) = 3;
     break;
-case 31:
+case 31: {
     if (!*(void**)(self + 0x328)) *(s32*)(self + 0x328) = SpawnParticleEffect(*(u32*)(self + 4), self + 0xc, 0x1cf, 1, 7, 0, 0, 1, lbl_8053E298);
     if (!*(void**)(self + 0x32c)) *(s32*)(self + 0x32c) = SpawnParticleEffect(*(u32*)(self + 4), self + 0xc, 0x1d0, 1, 7, 0, 0, 1, lbl_8053E298);
     if (!*(void**)(self + 0x328) || !*(void**)(self + 0x32c)) break;
@@ -1445,14 +1482,15 @@ case 31:
     *(s32*)(self + 0x238) = 20;
     *(s32*)(self + 0x234) = 100;
     *(s32*)(self + 0x230) = 32;
-    UpdateEmitterPosition(*(s32*)(self + 0x328), self + 0xc, 1, 7, 1);
+}
+case 32: {
+    UpdateEmitterPosition((s32)((Gnon*)self)->mEffectHandles[0], self + 0xc, 1, 7, 1);
     UpdateEmitterPosition(*(s32*)(self + 0x32c), self + 0xc, 1, 7, 1);
     if (*(u32*)(self + 0x90) == 14) {
-        if (fn_801F2B7C(self, fn_80154510(self), -1, 7)) *(s32*)(self + 0x234) = 0;
+        if (Actor_HitOverlappingPlayers(self, fn_80154510(self), -1, 7)) *(s32*)(self + 0x234) = 0;
         else if (fn_801F2A10(self, -1, -1, 1, 1)) *(s32*)(self + 0x234) = 0;
-        else if (fn_801F6758(self + 0xc, fn_8015461C(self), lbl_8053E29C)) *(s32*)(self + 0x234) = 0;
+        else if (fn_801F6758(self + 0xc, lbl_8053E29C, fn_8015461C(self))) *(s32*)(self + 0x234) = 0;
     }
-case 32: {
     f32 offset2[2];
     fn_801546F4(hitBox, self + 0x60);
     fn_80196D24(offset2, *(f32*)(self + 0xc), *(f32*)(self + 0x10));
@@ -1466,15 +1504,15 @@ case 32: {
     }
     if (*(s32*)(self + 0x238) == 0) hit = fn_801545C0(self, 0, 0);
     if (hit == 0 && *(s32*)(self + 0x234) != 0) break;
-    for (s32 i = 0; i < 5; i++) {
+    for (i = 0; i < 5; i++) {
         if (((Gnon*)self)->mEffectHandles[i]) {
             fn_8017EAB4(((Gnon*)self)->mEffectHandles[i]);
             ((Gnon*)self)->mEffectHandles[i] = 0;
         }
     }
-    *(s32*)(self + 0x328) = SpawnParticleEffect(*(u32*)(self + 4), self + 0xc, 0x57, 1, 7, 0, 0, 1, lbl_8053E298);
-    *(s32*)(self + 0x32c) = SpawnParticleEffect(*(u32*)(self + 4), self + 0xc, 0x1cc, 1, 7, 0, 0, 1, lbl_8053E298);
-    *(s32*)(self + 0x330) = SpawnParticleEffect(*(u32*)(self + 4), self + 0xc, 0x1cd, 1, 7, 0, 0, 1, lbl_8053E298);
+    *(s32*)(self + 0x328) = SpawnParticleEffect(*(u32*)(self + 4), self + 0xc, 0x57, 1, 7, 0, 0, 1, 1.0f);
+    *(s32*)(self + 0x32c) = SpawnParticleEffect(*(u32*)(self + 4), self + 0xc, 0x1cc, 1, 7, 0, 0, 1, 1.0f);
+    *(s32*)(self + 0x330) = SpawnParticleEffect(*(u32*)(self + 4), self + 0xc, 0x1cd, 1, 7, 0, 0, 1, 1.0f);
     Actor_PlaySound(self, 0x50002, 0);
     *(f32*)(self + 0x2a8) = lbl_8053E298;
     *(s32*)(self + 0x234) = 50;
@@ -1490,7 +1528,7 @@ case 34:
     if (*(char**)(self + 0x32c)) fn_80196D18(*(char**)(self + 0x32c), *(f32*)(self + 0x2a8), *(f32*)(self + 0x2a8));
     if (*(char**)(self + 0x330)) fn_80196D18(*(char**)(self + 0x330), *(f32*)(self + 0x2a8), *(f32*)(self + 0x2a8));
     if (*(f32*)(self + 0x2a8) < lbl_8053E2D0) {
-        for (s32 i = 0; i < 5; i++) {
+        for (i = 0; i < 5; i++) {
             if (((Gnon*)self)->mEffectHandles[i]) {
                 fn_8017EAB4(((Gnon*)self)->mEffectHandles[i]);
                 ((Gnon*)self)->mEffectHandles[i] = 0;
@@ -1499,23 +1537,24 @@ case 34:
         fn_8018A598(self, 0);
     }
     break;
-case 35:
+case 35: {
     *(s32*)(self + 0x264) = *(u32*)(self + 0x90) - 20;
+    row = (*(u32*)(self + 0x90) - 20) * 4;
     for (s32 i = 0; i < 4; i++) {
-        s32 row = (*(u32*)(self + 0x90) - 20) * 4;
         if (!((Gnon*)self)->mEffectHandles[i]) ((Gnon*)self)->mEffectHandles[i] = (void*)SpawnParticleEffect(*(u32*)(self + 4), self + 0xc, ((u16*)lbl_804A2318)[row + i], 1, 7, 0, 0, 1, lbl_8053E298);
     }
     *(s32*)(self + 0x234) = 40;
     *(s32*)(self + 0x230) = 36;
+}
 case 36: {
     fn_80196D70((f32*)(self + 0xc), (f32*)(self + 0x2dc));
     *(f32*)(self + 0xc) += *(f32*)(self + 0x2f4) * fn_801544FC(*(u16*)(self + 0x2b6));
     *(f32*)(self + 0x10) += *(f32*)(self + 0x2f4) * fn_801544E4(*(u16*)(self + 0x2b6));
-    for (s32 i = 0; i < 4; i++) UpdateEmitterPosition((s32)((Gnon*)self)->mEffectHandles[i], self + 0xc, 1, 7, 1);
+    for (i = 0; i < 4; i++) UpdateEmitterPosition((s32)((Gnon*)self)->mEffectHandles[i], self + 0xc, 1, 7, 1);
     ApproachClamped(self + 0x2f4, lbl_8053E29C, lbl_8053E300, lbl_8053E2F4);
     *(u16*)(self + 0x2b6) += 0x1000;
     if (*(s32*)(self + 0x234) != 0) break;
-    s32 n = *(s32*)(self + 0x294);
+    n = *(s32*)(self + 0x294);
     if (n < 0) n = 0;
     if (n == 0) Actor_PlaySound(self, 0x50001, 0);
     *(s16*)(self + 0x2b6) = fn_8015465C(*(f32*)(self + 0x2e8) - *(f32*)(self + 0xc), *(f32*)(self + 0x2ec) - *(f32*)(self + 0x10));
@@ -1533,10 +1572,14 @@ case 37: {
         *(s32*)(self + 0x230) = 39;
         break;
     }
-    fn_80154590(self + 0x60, lbl_8053E320, lbl_8053E320, lbl_8053E324, lbl_8053E324);
+    f32 left = lbl_8053E320;
+    f32 right = lbl_8053E324;
+    fn_80154590(self + 0x60, left, left, right, right);
     for (s32 i = 0; i < 4; i++) {
         s32 p = Actor_FindOverlappingPlayer(self, 0, 0, 1, i);
-        fn_80154590(self + 0x60, lbl_8053E328, lbl_8053E328, lbl_8053E32C, lbl_8053E32C);
+        f32 left = -8.0f;
+        f32 right = 8.0f;
+        fn_80154590(self + 0x60, left, left, right, right);
         if (p >= 0) {
             if (*(s32*)(self + 0x264) == p || (IsPlayerLinked(p) && *(s32*)(self + 0x264) == GetPlayerLinkTargetIndex(p))) {
                 *(u16*)(self + 0x94) = 1;
@@ -1556,10 +1599,11 @@ case 37: {
     }
     fn_801F2B20(self, 0);
     if (*(s32*)(self + 0x2f8) >= 0) {
-        void* child = fn_8015445C(*(s32*)(self + 0x2f8));
-        if (child) {
-            f32 dx = fn_801544DC(child)[0] - *(f32*)(self + 0xc);
-            f32 dy = fn_801544DC(child)[1] - *(f32*)(self + 0x10);
+        other = fn_8015445C(*(s32*)(self + 0x2f8));
+        if (other) {
+            f32 dy;
+            dx = fn_801544DC(other)[0] - *(f32*)(self + 0xc);
+            dy = fn_801544DC(other)[1] - *(f32*)(self + 0x10);
             if (fn_80154378(dx * dx + dy * dy) < lbl_8053E32C) {
                 fn_801546BC(self + 0x2b8);
                 fn_801546BC(self + 0x3c);
@@ -1568,14 +1612,14 @@ case 37: {
             }
         }
     }
-    if (fn_801F2B7C(self, fn_80154510(self), -1, 6)) {
+    if (Actor_HitOverlappingPlayers(self, fn_80154510(self), -1, 6)) {
         *(s32*)(self + 0x234) = 0;
         fn_801546BC(self + 0x2b8);
         fn_801546BC(self + 0x3c);
         *(s32*)(self + 0x230) = 39;
         break;
     }
-    for (s32 i = 0; i < 4; i++) UpdateEmitterPosition((s32)((Gnon*)self)->mEffectHandles[i], self + 0xc, 1, 7, 1);
+    for (i = 0; i < 4; i++) UpdateEmitterPosition((s32)((Gnon*)self)->mEffectHandles[i], self + 0xc, 1, 7, 1);
     break;
 }
 case 38: {
@@ -1585,7 +1629,7 @@ case 38: {
         *(f32*)(self + 0x58) = s;
         *(f32*)(self + 0x5c) = s;
     }
-    for (s32 i = 0; i < 4; i++) UpdateEmitterPosition((s32)((Gnon*)self)->mEffectHandles[i], self + 0xc, 1, 7, 1);
+    for (i = 0; i < 4; i++) UpdateEmitterPosition((s32)((Gnon*)self)->mEffectHandles[i], self + 0xc, 1, 7, 1);
     u16 stage = *(u16*)(self + 0x94);
     if (stage != 0 && *(s32*)(self + 0x234) != 0 && lbl_8053AB90 != 1) break;
     if (stage == 0) {
@@ -1604,13 +1648,13 @@ case 39:
         f32 s = *(f32*)(self + 0x54);
         *(f32*)(self + 0x58) = s;
         *(f32*)(self + 0x5c) = s;
-        for (s32 i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             UpdateEmitterPosition((s32)((Gnon*)self)->mEffectHandles[i], self + 0xc, 1, 7, 1);
             fn_80196CF4((char*)((Gnon*)self)->mEffectHandles[i], (GnonVec*)(self + 0x54));
         }
         break;
     }
-    for (s32 i = 0; i < 5; i++) {
+    for (i = 0; i < 5; i++) {
         if (((Gnon*)self)->mEffectHandles[i]) {
             fn_8017EAB4(((Gnon*)self)->mEffectHandles[i]);
             ((Gnon*)self)->mEffectHandles[i] = 0;
@@ -1632,10 +1676,10 @@ case 40:
     *(s32*)(self + 0x230) = 41;
 case 41: {
     if (*(s32*)(self + 0x264) >= 5 || lbl_8053AB91 == 1) {
-        fn_8022CA6C(*(s32*)(self + 0x25c), 5, 0);
-        s32 p = *(s32*)(self + 0x25c);
-        if (fn_802317F0(*(s32*)(self + 0x25c), lbl_80539FE8, GetPlayerPosition(p), &sPlayerTargets[p], 6)) {
-            for (s32 i = 0; i < 4; i++) {
+        SetPlayerFormation(*(s32*)(self + 0x25c), 5, 0);
+        player = *(s32*)(self + 0x25c);
+        if (fn_802317F0(*(s32*)(self + 0x25c), lbl_80539FE8, GetPlayerPosition(player), &sPlayerTargets[player], 6)) {
+            for (i = 0; i < 4; i++) {
                 if (((Gnon*)self)->unk_0x318[i] >= 0) {
                     void* bomb = fn_8015445C(((Gnon*)self)->unk_0x318[i]);
                     if (bomb) fn_8018A598(bomb, 0);
@@ -1646,7 +1690,7 @@ case 41: {
         break;
     }
     if (*(s32*)(self + 0x238) != 0) break;
-    for (s32 i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++) {
         if (*(s32*)(self + 0x260) < 4) {
             if (((Gnon*)self)->unk_0x318[i] == -1) {
                 fn_80196D70(&saved.x, (f32*)(self + 0xc));
@@ -1672,7 +1716,7 @@ case 41: {
 case 42:
     *(u16*)(self + 0x2b4) += 0x900;
     Actor_PlaySound(self, 0x30055, 0);
-    fn_801F2B7C(self, fn_80154510(self), -1, 3);
+    Actor_HitOverlappingPlayers(self, fn_80154510(self), -1, 3);
     ApproachClamped(self + 0x3c, *(f32*)(self + 0x2b8), lbl_8053E300, lbl_8053E2F4);
     ApproachClamped(self + 0x40, *(f32*)(self + 0x2bc), lbl_8053E300, lbl_8053E2F4);
     pos.x = lbl_8053E31C * fn_801544FC(*(u16*)(self + 0x2b6));
@@ -1685,7 +1729,7 @@ case 42:
     saved.x += lbl_8053E33C * fn_801544FC(*(u16*)(self + 0x2b4) + 0xa000);
     saved.y += lbl_8053E33C * fn_801544E4(*(u16*)(self + 0x2b4) + 0xa000);
     if (*(s32*)(self + 0x238) == 0) {
-        if (!fn_801F6758(&saved, *(s32*)(self + 4), lbl_8053E29C)) fn_80154310('GNON', *(s32*)(self + 4), &saved, 31, -1, -1);
+        if (!fn_801F6758(&saved, 16.0f, *(s32*)(self + 4))) fn_80154310('GNON', *(s32*)(self + 4), &saved, 31, -1, -1);
         *(s32*)(self + 0x238) = 1;
     }
     if (*(s32*)(self + 0x25c) > 0xc000) {
@@ -1700,10 +1744,10 @@ case 43: {
     saved.x += lbl_8053E33C * fn_801544FC(*(u16*)(self + 0x2b4) + 0xa000);
     saved.y += lbl_8053E33C * fn_801544E4(*(u16*)(self + 0x2b4) + 0xa000);
     if (*(s32*)(self + 0x238) == 0) {
-        if (!fn_801F6758(&saved, *(s32*)(self + 4), lbl_8053E29C)) fn_80154310('GNON', *(s32*)(self + 4), &saved, 31, -1, -1);
+        if (!fn_801F6758(&saved, 16.0f, *(s32*)(self + 4))) fn_80154310('GNON', *(s32*)(self + 4), &saved, 31, -1, -1);
         *(s32*)(self + 0x238) = 1;
     }
-    fn_801F2B7C(self, fn_80154510(self), -1, 3);
+    Actor_HitOverlappingPlayers(self, fn_80154510(self), -1, 3);
     ApproachClamped(self + 0x3c, *(f32*)(self + 0x2b8), lbl_8053E300, lbl_8053E2F4);
     ApproachClamped(self + 0x40, *(f32*)(self + 0x2bc), lbl_8053E300, lbl_8053E2F4);
     u8* child = (u8*)fn_8015445C(*(s32*)(self + 0x294));
@@ -1720,7 +1764,7 @@ case 43: {
     if (fn_80154378(dx * dx + dy * dy) > lbl_8053E340) break;
     if (*(s32*)(child + 0x230) != 30) break;
     *(s32*)(child + 0x264) = 1;
-    void* emitter = *(void**)(self + 0x328);
+    emitter = *(void**)(self + 0x328);
     if (emitter) {
         forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(fn_8018A5F0(), emitter);
         *(void**)(self + 0x328) = 0;
@@ -1756,7 +1800,7 @@ extern "C" void fn_80196020(char* this_, s32 idx) {
     if (GetPlayerLinkTargetIndex(idx) >= 0) {
         idx = GetPlayerLinkTargetIndex(idx);
     }
-    fn_8022CA6C(idx, 5, 0);
+    SetPlayerFormation(idx, 5, 0);
     if (fn_802317F0(idx, sPlayerRooms[idx], GetPlayerPosition(idx), &sPlayerTargets[idx], 6)) {
         *(f32*)(this_ + 0x2a8) = lbl_8053E298;
         *(s32*)(this_ + 0x234) = 100;
@@ -1767,34 +1811,40 @@ extern "C" void fn_80196020(char* this_, s32 idx) {
 }
 
 static inline f32 gnonRand01() {
-    return gnonRandom((JMARandFast*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED));
+    return gnonRandom((JMARandFast*)((u8*)gGameContext + GAME_RNG_SEED));
 }
 
 
 #pragma opt_propagation off
-extern "C" void fn_80196208(char* this_, s32 mode) {
+/*
+ * Picks the player in the gnon's room with the highest stat (mode 0 or 1
+ * selects which), skipping excluded players and breaking ties at random,
+ * and stores its index, distance and heading at 0x2fc/0x2f4/0x304.
+ */
+extern "C" void Gnon_TargetLeadingPlayer(char* gnon, s32 mode) {
     s32 best = -1;
     s32 i;
-    *(s32*)(this_ + 0x2fc) = -1;
+    *(s32*)(gnon + 0x2fc) = -1;
     for (i = 0; i < 4; i++) {
         if (!Player_IsEnabled(i)) continue;
-        s32 room = *(s32*)(this_ + 4);
+        s32 room = *(s32*)(gnon + 4);
         if (room != GetPlayerRoom(i)) continue;
         if (fn_80230188(i)) continue;
-        if (fn_8022DCD8(i)) continue;
+        if (Player_IsGrabbed(i)) continue;
         if ((mode == 0 && fn_80237774(i) >= best) || (mode == 1 && fn_80236228(i) >= best)) {
+            /* tie: keep the earlier player half the time */
             if ((mode == 0 && best == fn_80237774(i)) || (mode == 1 && best == fn_80236228(i))) {
                 if (gnonRand01() < 0.5f) continue;
             }
             if (mode == 0) best = fn_80237774(i);
             if (mode == 1) best = fn_80236228(i);
-            f32 dx = ((f32*)GetPlayerPosition(i))[0] - *(f32*)(this_ + 0xc);
-            f32 dy = ((f32*)GetPlayerPosition(i))[1] - *(f32*)(this_ + 0x10);
-            *(f32*)(this_ + 0x2f4) = std::sqrtf(dx * dx + dy * dy);
+            f32 dx = ((f32*)GetPlayerPosition(i))[0] - *(f32*)(gnon + 0xc);
+            f32 dy = ((f32*)GetPlayerPosition(i))[1] - *(f32*)(gnon + 0x10);
+            *(f32*)(gnon + 0x2f4) = std::sqrtf(dx * dx + dy * dy);
             f32 angle = JMath::atanTable_.atan2_(dx, dy);
-            angle *= 10430.3779296875f;
-            *(s16*)(this_ + 0x304) = (s16)angle;
-            *(s32*)(this_ + 0x2fc) = i;
+            angle *= 10430.3779296875f; /* radians to s16 angle units */
+            *(s16*)(gnon + 0x304) = (s16)angle;
+            *(s32*)(gnon + 0x2fc) = i;
         }
     }
 }

@@ -2,7 +2,7 @@
 #include "Game/RegionalOffsets.h"
 #include "Game/SinitPoolChain.h"
 
-extern unsigned char* lbl_8053AAF8;
+extern unsigned char* gGameContext;
 extern unsigned char lbl_80529DEC[];
 extern void* lbl_8053AC98;
 extern "C" void fn_80136500(void*);
@@ -25,7 +25,7 @@ extern "C" void* fn_80235ACC(s32);
 
 static inline bool isStateLocked() {
     bool locked;
-    if (lbl_8053AAF8[0x7f] != 0 && *(s32*)(lbl_80529DEC + SHARED_STAGE) == 9 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 3) {
+    if (gGameContext[0x7f] != 0 && *(s32*)(lbl_80529DEC + SHARED_STAGE) == 9 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 3) {
         locked = true;
     } else {
         locked = false;
@@ -78,31 +78,31 @@ public:
 };
 
 extern "C" void fn_8043D644(void*);
-extern "C" void fn_8043D8B4(void*);
+extern "C" void Hud_Update(void*);
 extern "C" void fn_8016DB60(void*);
-extern void* lbl_8053AED0;
-extern unsigned char* lbl_8053AB10;
+extern void* gHud;
+extern unsigned char* gGraphicsMgr;
 extern "C" void fn_801F857C(void*);
 extern "C" void fn_8030361C(void);
 extern "C" void fn_8038D454(void);
 extern "C" void* GetDemoState(void);
-extern "C" void fn_801184F0(void*, int);
+extern "C" void DemoState_End(void*, int);
 extern unsigned char lbl_8053ACD0;
 extern "C" void fn_80139BE8(unsigned char* p) {
     fn_801F857C(*(void**)(p + 8));
     lbl_8053ACD0 = 0;
     fn_8030361C();
     fn_8038D454();
-    fn_801184F0(GetDemoState(), 1);
-    (*(unsigned char**)(lbl_8053AB10 + 0x20))[0x235c] = 0;
-    (*(unsigned char**)(lbl_8053AB10 + 0x20))[0x235d] = 0;
-    (*(unsigned char**)(lbl_8053AB10 + 0x20))[0x235e] = 0;
-    (*(unsigned char**)(lbl_8053AB10 + 0x20))[0x235f] = 0;
+    DemoState_End(GetDemoState(), 1);
+    (*(unsigned char**)(gGraphicsMgr + 0x20))[0x235c] = 0;
+    (*(unsigned char**)(gGraphicsMgr + 0x20))[0x235d] = 0;
+    (*(unsigned char**)(gGraphicsMgr + 0x20))[0x235e] = 0;
+    (*(unsigned char**)(gGraphicsMgr + 0x20))[0x235f] = 0;
 }
 
 extern "C" void fn_8043D5F0(void*);
 extern "C" void fn_8038D4A8(void);
-extern "C" void fn_8043DC98(void*);
+extern "C" void Hud_Draw(void*);
 extern "C" void StaffRoll_Draw(void*);
 extern "C" void fn_8013B438(void*);
 extern "C" void fn_8023F2BC(void);
@@ -110,12 +110,12 @@ extern "C" void fn_801F8658(void*);
 extern "C" void fn_801902D0(void*);
 extern "C" void fn_8016DA6C(void*);
 extern "C" void fn_80139C5C(void) {
-    fn_8043D5F0(lbl_8053AED0);
+    fn_8043D5F0(gHud);
     fn_8038D4A8();
 }
 
 extern "C" void fn_80139C84(unsigned char* p) {
-    fn_8043DC98(lbl_8053AED0);
+    Hud_Draw(gHud);
     if (*(void**)(p + 0x2c) != 0) {
         StaffRoll_Draw(*(void**)(p + 0x2c));
     }
@@ -123,43 +123,43 @@ extern "C" void fn_80139C84(unsigned char* p) {
 
 extern "C" void fn_80139CC4(unsigned char* p) {
     struct VObj { virtual void v00(); virtual void v04(); virtual void v08(); virtual void v0C(); };
-    fn_8013B438(lbl_8053AB10);
+    fn_8013B438(gGraphicsMgr);
     (*(VObj**)(p + 0xc))->v0C();
-    fn_8013B438(lbl_8053AB10);
+    fn_8013B438(gGraphicsMgr);
     fn_8023F2BC();
     fn_801F8658(*(void**)(p + 8));
     fn_801902D0(*(void**)(p + 0x20));
-    if (lbl_8053AB10[0x39] == 0) {
+    if (gGraphicsMgr[0x39] == 0) {
         fn_8016DA6C(*(void**)(p + 0x24));
     }
 }
 
 extern "C" void fn_80139D3C(unsigned char* p) {
-    if (lbl_8053AB10[0x39] == 0) {
+    if (gGraphicsMgr[0x39] == 0) {
         fn_8016DB60(*(void**)(p + 0x24));
     }
 }
 
 extern "C" void fn_80139D70(void) {
-    fn_8043D644(lbl_8053AED0);
-    fn_8043D8B4(lbl_8053AED0);
+    fn_8043D644(gHud);
+    Hud_Update(gHud);
 }
 
 extern "C" void fn_80139D9C(u8* scene) {
     // Tick the scene and refresh the shared player state unless writes are locked.
     bool locked;
-    s32 sceneMode = *(s32*)(lbl_8053AAF8 + 0x4c);
-    if (sceneMode != 7 || *(s32*)(lbl_8053AAF8 + 0x60) < 4) {
-        if (*(s32*)(lbl_8053AAF8 + 0x4c) == 0xb) {
+    s32 sceneMode = *(s32*)(gGameContext + 0x4c);
+    if (sceneMode != 7 || *(s32*)(gGameContext + 0x60) < 4) {
+        if (*(s32*)(gGameContext + 0x4c) == 0xb) {
             locked = true;
         } else {
-            locked = lbl_8053AAF8[0x88] == 2;
+            locked = gGameContext[0x88] == 2;
         }
-        if (!locked && (lbl_8053AAF8[0x7f] != 0 || (sceneMode != 0xa && sceneMode != 0xc))) {
+        if (!locked && (gGameContext[0x7f] != 0 || (sceneMode != 0xa && sceneMode != 0xc))) {
             goto UPDATE_CORE_ONLY;
         }
     }
-    fn_80136500(lbl_8053AAF8);
+    fn_80136500(gGameContext);
     ((VObj2*)*(void**)(scene + 0xc))->v08();
     Players_Update();
     fn_801914C4(*(void**)(scene + 0x20));
@@ -169,7 +169,7 @@ extern "C" void fn_80139D9C(u8* scene) {
     fn_8016DCEC(*(void**)(scene + 0x24));
     UpdateBgTileAnimation(lbl_8053AC98);
     MsgMgr_Update();
-    fn_80136364(lbl_8053AAF8);
+    fn_80136364(gGameContext);
     if (*(void**)(scene + 0x2c) != 0) {
         StaffRoll_UpdateLoad(*(void**)(scene + 0x2c));
     }
@@ -185,7 +185,7 @@ UPDATE_PLAYER_STATE:
     u8* playerStateSlot = lbl_80529DEC;
     for (s32 playerIndex = 0; playerIndex < 4; playerIndex++) {
         void* playerValue = fn_80236100(playerIndex);
-        if (lbl_8053AAF8[0x7f] != 0 && *(s32*)(stateBase + SHARED_STAGE) == 9 && *(s32*)(stateBase + SHARED_STAGE_PART) == 3) {
+        if (gGameContext[0x7f] != 0 && *(s32*)(stateBase + SHARED_STAGE) == 9 && *(s32*)(stateBase + SHARED_STAGE_PART) == 3) {
             locked = true;
         } else {
             locked = false;
@@ -194,7 +194,7 @@ UPDATE_PLAYER_STATE:
             *(void**)(playerStateSlot + SHARED_STATE_OFFSET(0x150)) = playerValue;
         }
         playerValue = fn_80237774(playerIndex);
-        if (lbl_8053AAF8[0x7f] != 0 && *(s32*)(stateBase + SHARED_STAGE) == 9 && *(s32*)(stateBase + SHARED_STAGE_PART) == 3) {
+        if (gGameContext[0x7f] != 0 && *(s32*)(stateBase + SHARED_STAGE) == 9 && *(s32*)(stateBase + SHARED_STAGE_PART) == 3) {
             locked = true;
         } else {
             locked = false;
@@ -203,7 +203,7 @@ UPDATE_PLAYER_STATE:
             *(void**)(playerStateSlot + SHARED_STATE_OFFSET(0x160)) = playerValue;
         }
         playerValue = fn_80235A30(playerIndex);
-        if (lbl_8053AAF8[0x7f] != 0 && *(s32*)(stateBase + SHARED_STAGE) == 9 && *(s32*)(stateBase + SHARED_STAGE_PART) == 3) {
+        if (gGameContext[0x7f] != 0 && *(s32*)(stateBase + SHARED_STAGE) == 9 && *(s32*)(stateBase + SHARED_STAGE_PART) == 3) {
             locked = true;
         } else {
             locked = false;
@@ -212,7 +212,7 @@ UPDATE_PLAYER_STATE:
             *(void**)(playerStateSlot + SHARED_STATE_OFFSET(0x170)) = playerValue;
         }
         playerValue = fn_8023587C(playerIndex);
-        if (lbl_8053AAF8[0x7f] != 0 && *(s32*)(stateBase + SHARED_STAGE) == 9 && *(s32*)(stateBase + SHARED_STAGE_PART) == 3) {
+        if (gGameContext[0x7f] != 0 && *(s32*)(stateBase + SHARED_STAGE) == 9 && *(s32*)(stateBase + SHARED_STAGE_PART) == 3) {
             locked = true;
         } else {
             locked = false;
@@ -221,7 +221,7 @@ UPDATE_PLAYER_STATE:
             *(void**)(playerStateSlot + SHARED_STATE_OFFSET(0x180)) = playerValue;
         }
         playerValue = fn_80235ACC(playerIndex);
-        if (lbl_8053AAF8[0x7f] != 0 && *(s32*)(stateBase + SHARED_STAGE) == 9 && *(s32*)(stateBase + SHARED_STAGE_PART) == 3) {
+        if (gGameContext[0x7f] != 0 && *(s32*)(stateBase + SHARED_STAGE) == 9 && *(s32*)(stateBase + SHARED_STAGE_PART) == 3) {
             locked = true;
         } else {
             locked = false;
@@ -231,7 +231,7 @@ UPDATE_PLAYER_STATE:
         }
         playerStateSlot += 4;
     }
-    u8* gameState = lbl_8053AAF8;
+    u8* gameState = gGameContext;
     setUpdateWord(SHARED_STATE_OFFSET(0x1b0), *(void**)(gameState + GAME_CONTEXT_OFFSET(0xf8)), gameState, stateBase);
     setUpdateByte(SHARED_STATE_OFFSET(0x214), gameState[GAME_CONTEXT_OFFSET(0xfc)], gameState, stateBase);
     u8 flags = lbl_80529DEC[SHARED_FLAG_OFFSET(0x24a)];
@@ -254,13 +254,13 @@ extern "C" void fn_8037AFC0(void*);
 extern "C" void fn_8019169C(void*);
 extern "C" void fn_8038D870(void);
 extern "C" unsigned char fn_803B8C90(void);
-extern unsigned char* lbl_8053AAF8;
+extern unsigned char* gGameContext;
 extern unsigned char lbl_80529DEC[];
 extern "C" void fn_8013A1A4(unsigned char* p) {
     fn_8016EDB0(*(void**)(p + 0x24));
     fn_801F8E4C(*(void**)(p + 8));
     ((VObj*)*(void**)(p + 0xc))->v0C();
-    if (lbl_8053AAF8[0x7e] == 1) {
+    if (gGameContext[0x7e] == 1) {
         fn_8023F088();
     }
     fn_8023F78C();
@@ -303,7 +303,7 @@ extern "C" void* __ct__9PlayerMgrFv(void*);
 extern "C" void* fn_801F9078(void*, JKRHeap*);
 extern "C" void* fn_802A3E2C(void*);
 extern "C" void* fn_8043F504(void*);
-extern "C" void* fn_80439C78(void*);
+extern "C" void* GameOver_Construct(void*);
 extern "C" void* fn_8037B0B8(void*);
 extern "C" void* fn_801917E0(void*, JKRHeap*);
 extern "C" void* fn_8016F0BC(void*, JKRHeap*);
@@ -449,7 +449,7 @@ extern "C" void* GameSystems_Create(u8* systems, JKRHeap* heap) {
     getTotalFreeSize__7JKRHeapFv(heap);
     {
         void* obj = __nw__FUlP7JKRHeapi(96, heap, 0);
-        if (obj) obj = fn_80439C78(obj);
+        if (obj) obj = GameOver_Construct(obj);
         *(void**)(systems + 24) = obj;
     }
     getTotalFreeSize__7JKRHeapFv(heap);
@@ -498,7 +498,7 @@ extern "C" void* GameSystems_Create(u8* systems, JKRHeap* heap) {
 }
 
 extern "C" void fn_8013A884(const unsigned char* src) {
-    unsigned char* dst = *(unsigned char**)(lbl_8053AB10 + 0x2c);
+    unsigned char* dst = *(unsigned char**)(gGraphicsMgr + 0x2c);
     dst[4] = src[0];
     dst[5] = src[1];
     dst[6] = src[2];

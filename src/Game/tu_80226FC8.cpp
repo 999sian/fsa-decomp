@@ -44,6 +44,28 @@ static inline int gateRoom(const u32 param) { u32 n=(param>>24)&7; int r=n+7; if
 static inline int gateDestRoom(const u32 param) { u32 n=(param>>24)&7; return !n ? (int)n : (int)(n+7); }
 struct GateRoomFlags { u8 pad[0x131df]; u8 flags[1]; u8 flag(s32 room) { return flags[room]; } };
 
+// Low 7 bits of a gate's spawn parameter.
+enum { GATE_TYPE_MASK = 0x7f, GATE_TYPE_BURIED = 0x20 /* a hole hidden under sand until something opens it */ };
+
+// The gate actor, which takes players and objects to another room.
+struct GateActor {
+    /* 0x000 */ u8 unk_0x000[0x4];
+    /* 0x004 */ s32 room;               // 0-7 on the TV, 8 and up on a GBA
+    /* 0x008 */ u8 unk_0x008[0xc - 0x8];
+    /* 0x00C */ JGeometry::TVec3f position;
+    /* 0x018 */ u8 unk_0x018[0x90 - 0x18];
+    /* 0x090 */ s32 spawnParam;         // & GATE_TYPE_MASK: type; bits 24-26: destination room
+    /* 0x094 */ u8 unk_0x094[0x234 - 0x94];
+    /* 0x234 */ u8 playerInside[4];
+    /* 0x238 */ JGeometry::TVec3f destination;
+    /* 0x244 */ u8 unk_0x244[0x255 - 0x244];
+    /* 0x255 */ u8 opened;
+    /* 0x256 */ u8 playerNear;
+    /* 0x257 */ u8 unk_0x257[0x278 - 0x257];
+    /* 0x278 */ s32 shakeFrame;         // of the sand; negative: frames left before it shakes again
+    /* 0x27C */ void* carriedNuts[4];   // the palm nut each player carries
+};
+
 
 extern "C" void ReleaseEmitter(void* p);
 extern "C" void __dt__5ActorFv(void* p, int how);
@@ -54,10 +76,10 @@ typedef struct FsaVec3 {
     f32 y;
     f32 z;
 } FsaVec3;
-extern void* lbl_8053AAF8;
-extern void* lbl_8053AB10;
-extern f32 lbl_8046AC58[];
-extern void* lbl_8046ACB8[];
+extern void* gGameContext;
+extern void* gGraphicsMgr;
+extern f32 sGateSandShakeOffsets[];
+extern void* sGateSandResName[];
 extern const f32 lbl_8053FF74;
 extern const f32 lbl_8053FF84;
 extern const f32 lbl_8053FF88;
@@ -92,7 +114,7 @@ static inline void gateEffect(const JGeometry::TVec3f& pos, s32 idx, u32 room) {
 }
 extern "C" void* SpawnParticleEffect(u32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" s32 RandomInt(s32 arg);
-extern "C" void fn_802F6CF4(void* obj, void* pos, void* res, void* rec);
+extern "C" void SpriteMgr_DrawTileMap(void* obj, void* pos, void* res, void* rec);
 extern "C" void* GetAreaManager(void);
 extern "C" void* GetActorPool(void);
 #pragma opt_common_subs off
@@ -141,54 +163,58 @@ extern "C" void Gate_CheckThrownPalmNut(void* this_, s32 playerIndex) {
     }
 }
 #pragma opt_common_subs reset
-extern "C" s32 fn_80227290(void* this_, f32 eps, const u32* types, s32 handle) {
-    u8 flag;
-    s32 count;
-    s32 offset;
-    s32 found;
+// Finds the first active actor in the gate's room whose type is in `types` ('NULL'-terminated), other than
+// `excludeHandle`, whose hit box (shifted up by its height z) overlaps the gate's, and whose height is
+// within `maxHeightDiff` of the gate's (unless the room's flag at area manager +0x131DF is set).
+// Returns that actor's handle, or -1.
+extern "C" s32 Gate_FindOverlappingActor(void* gate, f32 maxHeightDiff, const u32* types, s32 excludeHandle) {
+    u8 roomFlag;
+    s32 actorCount;
+    s32 slotOffset;
+    s32 foundHandle;
     s32 i;
-    s32 room = *(s32*)((u8*)this_ + 4);
-    found = -1;
-    flag = ((GateRoomFlags*)GetAreaManager())->flag(room);
-    count = *(s32*)((u8*)GetActorPool() + 0x1008);
-    for (i = 0, offset = 0; i < count; offset += 4, i++) {
-        u8* a = *(u8**)((u8*)GetActorPool() + offset + 8);
-        if (a == 0 || a[0x11c] == 0 || *(s32*)(a + 4) != *(s32*)((u8*)this_ + 4) || handle == *(s32*)(a + 0x198)) continue;
-        if (flag == 0 && __fabs(*(f32*)((u8*)this_ + 0x14) - *(f32*)(a + 0x14)) > eps) continue;
-        for (const u32* t = types; *t != 'NULL'; t++) {
-            if (*t == *(u32*)(a + 0x1a0)) {
-                JGeometry::TBox2f box;
-                JGeometry::TVec3f pos;
-                JGeometry::TVec3f otherPos;
-                JGeometry::TBox2f other;
-                pos = *(JGeometry::TVec3f*)((u8*)this_ + 0xc);
-                box = *(JGeometry::TBox2f*)((u8*)this_ + 0x60);
-                box.i.x += pos.x;
-                box.i.y += pos.y;
-                box.f.x += pos.x;
-                box.f.y += pos.y;
-                box.i.y -= pos.z;
-                pos.z *= 0.5f;
-                box.f.y -= pos.z;
-                otherPos = *(JGeometry::TVec3f*)(a + 0xc);
-                other = *(JGeometry::TBox2f*)(a + 0x60);
-                other.i.x += otherPos.x;
-                other.i.y += otherPos.y;
-                other.f.x += otherPos.x;
-                other.f.y += otherPos.y;
-                other.i.y -= otherPos.z;
-                otherPos.z *= 0.5f;
-                other.f.y -= otherPos.z;
-                JGeometry::TBox2f overlap(box);
-                if (overlap.intersect(other)) {
-                    found = *(s32*)(a + 0x198);
+    s32 room = *(s32*)((u8*)gate + 4);
+    foundHandle = -1;
+    roomFlag = ((GateRoomFlags*)GetAreaManager())->flag(room);
+    actorCount = *(s32*)((u8*)GetActorPool() + 0x1008);
+    for (i = 0, slotOffset = 0; i < actorCount; slotOffset += 4, i++) {
+        u8* actor = *(u8**)((u8*)GetActorPool() + slotOffset + 8);
+        if (actor == 0 || actor[0x11c] == 0 || *(s32*)(actor + 4) != *(s32*)((u8*)gate + 4) || excludeHandle == *(s32*)(actor + 0x198)) continue;
+        if (roomFlag == 0 && __fabs(*(f32*)((u8*)gate + 0x14) - *(f32*)(actor + 0x14)) > maxHeightDiff) continue;
+        for (const u32* type = types; *type != 'NULL'; type++) {
+            if (*type == *(u32*)(actor + 0x1a0)) {
+                JGeometry::TBox2f gateBox;
+                JGeometry::TVec3f gatePos;
+                JGeometry::TVec3f actorPos;
+                JGeometry::TBox2f actorBox;
+                gatePos = *(JGeometry::TVec3f*)((u8*)gate + 0xc);
+                gateBox = *(JGeometry::TBox2f*)((u8*)gate + 0x60);
+                gateBox.i.x += gatePos.x;
+                gateBox.i.y += gatePos.y;
+                gateBox.f.x += gatePos.x;
+                gateBox.f.y += gatePos.y;
+                gateBox.i.y -= gatePos.z;
+                gatePos.z *= 0.5f;
+                gateBox.f.y -= gatePos.z;
+                actorPos = *(JGeometry::TVec3f*)(actor + 0xc);
+                actorBox = *(JGeometry::TBox2f*)(actor + 0x60);
+                actorBox.i.x += actorPos.x;
+                actorBox.i.y += actorPos.y;
+                actorBox.f.x += actorPos.x;
+                actorBox.f.y += actorPos.y;
+                actorBox.i.y -= actorPos.z;
+                actorPos.z *= 0.5f;
+                actorBox.f.y -= actorPos.z;
+                JGeometry::TBox2f overlap(gateBox);
+                if (overlap.intersect(actorBox)) {
+                    foundHandle = *(s32*)(actor + 0x198);
                     break;
                 }
             }
         }
-        if (found >= 0) break;
+        if (foundHandle >= 0) break;
     }
-    return found;
+    return foundHandle;
 }
 #pragma opt_propagation reset
 extern "C" u8 fn_8023B0F4(s32, f32*, u32, s32, f32);
@@ -196,7 +222,7 @@ extern "C" u8 fn_8022C8EC(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" s32 fn_802373EC(s32);
 extern "C" s32 fn_8023725C(s32);
-extern "C" u8 fn_8023513C(s32);
+extern "C" u8 Player_IsInState39ByIndex(s32);
 extern "C" u8 fn_802317F0(s32,s32,void*,void*,u32);
 extern "C" u8 IsPlayerLinked(s32);
 extern "C" s32 GetPlayerFormation(s32);
@@ -215,7 +241,7 @@ extern "C" void fn_80227530(u8* gate, GateBox triggerBox) {
         Gate_CheckThrownPalmNut(gate, playerIndex);
         triggerBox = *(GateBox*)(gate + 0x60);
         triggerBox.translate(*(f32*)(gate + 0xc), *(f32*)(gate + 0x10));
-        if (*((u8*)lbl_8053AAF8 + 0x7e) && !fn_8022C8EC(playerIndex)) {
+        if (*((u8*)gGameContext + 0x7e) && !fn_8022C8EC(playerIndex)) {
             s32 targetRoom = gateRoom(*(u32*)(gate + 0x90));
             s32 playerRoom = GetPlayerRoom(playerIndex);
             if (playerRoom != targetRoom) continue;
@@ -223,10 +249,10 @@ extern "C" void fn_80227530(u8* gate, GateBox triggerBox) {
         if (fn_8023B0F4(playerIndex, (f32*)&triggerBox, *(u32*)(gate + 4), 0, 8.0f)) {
             if (gate[playerIndex + 0x234] == 1) continue;
             gate[playerIndex + 0x234] = 1;
-            if (fn_802373EC(playerIndex) == 1 && fn_8023725C(playerIndex) >= 2 && fn_8023513C(playerIndex)) continue;
+            if (fn_802373EC(playerIndex) == 1 && fn_8023725C(playerIndex) >= 2 && Player_IsInState39ByIndex(playerIndex)) continue;
             if (IsPlayerLinked(playerIndex) && GetPlayerFormation(playerIndex) != 4) {
                 s32 linkedPlayer = GetPlayerLinkTargetIndex(playerIndex);
-                if (fn_802373EC(linkedPlayer) == 1 && fn_8023725C(linkedPlayer) >= 2 && fn_8023513C(linkedPlayer)) continue;
+                if (fn_802373EC(linkedPlayer) == 1 && fn_8023725C(linkedPlayer) >= 2 && Player_IsInState39ByIndex(linkedPlayer)) continue;
             }
             if (gateTransition(playerIndex, *(u32*)(gate + 0x90), gate + 0xc, gate + 0x238) && gate[0x254] == 1) {
                 gateEffect(JGeometry::TVec3f(*(f32*)(gate + 0xc) - 8.0f, *(f32*)(gate + 0x10) - 8.0f, lbl_8053FF74), playerIndex, *(u32*)(gate + 4));
@@ -262,7 +288,7 @@ extern "C" u8 fn_8022DBA0(s32);
 extern "C" u8 fn_8022F478(s32);
 extern "C" s32 fn_802373EC(s32);
 extern "C" s32 fn_8023725C(s32);
-extern "C" u8 fn_8023513C(s32);
+extern "C" u8 Player_IsInState39ByIndex(s32);
 extern "C" u8 fn_802317F0(s32,s32,void*,void*,u32);
 extern "C" s32 GetPlayerFormation(s32);
 extern "C" s32 GetPlayerPosition(s32);
@@ -287,7 +313,7 @@ extern "C" void fn_802278A8(u8* gate, GateBox triggerBox) {
             }
         }
         if ((*(s32*)(gate + 0x90) & 0x7f) == 0x13 && !fn_80234E30(playerIndex)) continue;
-        if (*((u8*)lbl_8053AAF8 + 0x7e) && !fn_8022C8EC(playerIndex)) {
+        if (*((u8*)gGameContext + 0x7e) && !fn_8022C8EC(playerIndex)) {
             s32 targetRoom = gateRoom(*(u32*)(gate + 0x90));
             s32 playerRoom = GetPlayerRoom(playerIndex);
             if (playerRoom != targetRoom) continue;
@@ -307,7 +333,7 @@ extern "C" void fn_802278A8(u8* gate, GateBox triggerBox) {
             }
             if (fn_8022F478(playerIndex) && (*(s32*)(gate + 0x90) & 0x7f) != 4) continue;
             if (((*(s32*)(gate + 0x90) & 0x7f) == 4 || (*(s32*)(gate + 0x90) & 0x7f) == 0x20 || (*(s32*)(gate + 0x90) & 0x7f) == 0x24) &&
-                fn_802373EC(playerIndex) == 1 && fn_8023725C(playerIndex) >= 2 && fn_8023513C(playerIndex)) continue;
+                fn_802373EC(playerIndex) == 1 && fn_8023725C(playerIndex) >= 2 && Player_IsInState39ByIndex(playerIndex)) continue;
             if (gateTransition(playerIndex, *(u32*)(gate + 0x90), gate + 0xc, gate + 0x238) &&
                 (*(s32*)(gate + 0x90) & 0x7f) == 4 && IsPlayerLinked(playerIndex)) {
                 s32 linkedRoom = GetPlayerRoom(playerIndex);
@@ -327,7 +353,9 @@ extern "C" void fn_802278A8(u8* gate, GateBox triggerBox) {
     }
 }
 #pragma opt_propagation reset
-extern "C" void fn_80227CE8(void* this_) {
+// Draws the sand over a buried gate that hasn't been opened yet, on the TV only. While a player is near, the
+// sand shakes sideways for 24 frames, then rests for 96 to 105. Other gates draw nothing.
+extern "C" void Gate_DrawSandCover(void* this_) {
     struct ResMgr {
         virtual void v0();
         virtual void v1();
@@ -335,33 +363,34 @@ extern "C" void fn_80227CE8(void* this_) {
         virtual void v3();
         virtual void* getRes(u32 type, const void* name);
     };
-    u8* actor = (u8*)this_;
-    if ((*(s32*)(actor + 0x90) & 0x7f) == 0x20 && *(actor + 0x255) == 0) {
-        DrawRec rec;
-        JGeometry::TVec3f save(*(JGeometry::TVec3f*)(actor + 0xc));
-        *(JGeometry::TVec3f*)(actor + 0xc) += JGeometry::TVec3f(-16.0f, -16.0f, 0.0f);
-        if (*(actor + 0x256) == 1 && *(s32*)(actor + 0x278) >= 0) {
-            *(f32*)(actor + 0xc) += lbl_8046AC58[*(s32*)(actor + 0x278)];
-            *(s32*)(actor + 0x278) += 1;
-            if (*(s32*)(actor + 0x278) >= 0x18) {
-                *(s32*)(actor + 0x278) = RandomInt(10) - 0x69;
+    GateActor* gate = (GateActor*)this_;
+    if ((gate->spawnParam & GATE_TYPE_MASK) == GATE_TYPE_BURIED && gate->opened == 0) {
+        DrawRec draw;
+        JGeometry::TVec3f savedPos(gate->position);
+        gate->position += JGeometry::TVec3f(-16.0f, -16.0f, 0.0f);
+        if (gate->playerNear == 1 && gate->shakeFrame >= 0) {
+            gate->position.x += sGateSandShakeOffsets[gate->shakeFrame];
+            gate->shakeFrame += 1;
+            if (gate->shakeFrame >= 0x18) {
+                gate->shakeFrame = RandomInt(10) - 0x69;
             }
         }
-        rec.b24 = 1;
-        rec.b1d = -2;
-        ((u8*)&rec.w10)[3] = 0xa0;
-        rec.b2c = 0;
-        if (*(s32*)(actor + 0x4) < 8) {
-            fn_802F6CF4(((void**)lbl_8053AB10)[8], actor + 0xc, (*(ResMgr**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes(0x534d5020, lbl_8046ACB8), &rec);
+        draw.b24 = 1;
+        draw.mSubLayer = -2;
+        ((u8*)&draw.w10)[3] = 0xa0; // alpha
+        draw.b2c = 0;
+        if (gate->room < 8) {
+            SpriteMgr_DrawTileMap(((void**)gGraphicsMgr)[8], &gate->position, (*(ResMgr**)((u8*)gGameContext + GAME_UI_ARCHIVE))->getRes('SMP ', sGateSandResName), &draw);
         }
-        *(JGeometry::TVec3f*)(actor + 0xc) = save;
+        gate->position = savedPos;
     } else {
-        *(f32*)(actor + 0x10) += lbl_8053FF88;
-        *(f32*)(actor + 0x10) -= lbl_8053FF88;
+        // No effect: moves the gate and puts it back.
+        gate->position.y += lbl_8053FF88;
+        gate->position.y -= lbl_8053FF88;
     }
 }
 
-extern "C" f32 fn_8022C76C(s32);
+extern "C" f32 Player_GetStickYByIndex(s32);
 extern const f32 lbl_8053FF80,lbl_8053FF8C,lbl_8053FF90;
 #pragma pool_data on
 const u32 lbl_8046ABE8[] = {
@@ -371,7 +400,7 @@ const u32 gateCarryTypes[] = { 'HNRY','ESRY','NULL' };
 const u32 gateHeavyTypes[] = { 'HBMB','BOME','STON','GRAS','TUBO','YASI','RUPY','HNRY','ESRY','SBAL','NULL' };
 extern "C" u8 fn_8023A51C(s32);
 extern "C" void* fn_8023A478(s32);
-extern "C" u16 fn_802265FC(void*,u32);
+extern "C" u16 Map_GetTerrainAtPosition(void*,u32);
 extern "C" u16 getMapTileId(void*,s32);
 extern "C" void* fn_801902C0();
 extern "C" s32 fn_801F26CC(void*,const u32*);
@@ -381,8 +410,7 @@ static inline GateBox makeGateBox(f32 x0, f32 y0, f32 x1, f32 y1) {
     b.x0 = x0; b.y0 = y0; b.x1 = x1; b.y1 = y1;
     return b;
 }
-extern "C" void fn_80227F50(void* this_) {
-    u8* p=(u8*)this_;
+extern "C" void fn_80227F50(u8* p) {
     s32 i;
     u8* cursor=p;
     JGeometry::TVec3f delta;
@@ -396,7 +424,7 @@ extern "C" void fn_80227F50(void* this_) {
     GateBox playerBox;
     JGeometry::TVec2f xy;
     for(i=0;i<4;i++) {
-        *(f32*)(cursor+0x258)=fn_8022C76C(i);
+        *(f32*)(cursor+0x258)=Player_GetStickYByIndex(i);
         *(f32*)(cursor+0x268)=*(f32*)(cursor+0x258);
         cursor+=4;
     }
@@ -434,7 +462,7 @@ extern "C" void fn_80227F50(void* this_) {
     if((*(u32*)(p+0x90))>>27) { if(!(u8)((Actor*)p)->v11()) return; }
     f32 x0=(*(f32*)(p+0x60)), y0=(*(f32*)(p+0x64)), x1=(*(f32*)(p+0x68)), y1=(*(f32*)(p+0x6c));
     xy.set((*(f32*)(p+0xc)),(*(f32*)(p+0x10)));
-    u16 tile=fn_802265FC(&xy,(*(u32*)(p+0x4)));
+    u16 tile=Map_GetTerrainAtPosition(&xy,(*(u32*)(p+0x4)));
     if(tile==1 || tile==0x21) return;
     if(p[0x255]==1) {
         u8* mgr=(u8*)fn_801902C0();
@@ -450,7 +478,7 @@ extern "C" void fn_80227F50(void* this_) {
         boxA.x0=x0; boxA.y0=y0; boxA.x1=x1; boxA.y1=y1; ((void(*)(u8*,GateBox*))fn_80227530)(p,&boxA);
     } else if(((*(s32*)(p+0x90))&0x7f)==0x24) {
         for(s32 j=0;j<4;j++) {
-            if(*((u8*)lbl_8053AAF8+0x7e) && !fn_8022C8EC(j)) {
+            if(*((u8*)gGameContext+0x7e) && !fn_8022C8EC(j)) {
                 if(GetPlayerRoom(j)!=gateRoom((*(u32*)(p+0x90)))) continue;
             }
             playerBox.x0=x0; playerBox.y0=y0; playerBox.x1=x1; playerBox.y1=y1;
@@ -474,15 +502,15 @@ extern "C" void fn_80227F50(void* this_) {
     s32 kind=(*(u32*)(p+0x90))&0x7f;
     if(kind==4 || kind==0x20 || kind==0x24) id=fn_801F26CC(p,gateHeavyTypes);
     else if(kind==6 || kind==11 || kind==20) id=fn_801F26CC(p,gateCarryTypes);
-    else id=fn_80227290(p,lbl_8053FF60,lbl_8046ABE8,-1);
+    else id=Gate_FindOverlappingActor(p,lbl_8053FF60,lbl_8046ABE8,-1);
     if(id<0) return;
     u8* actor=(u8*)ActorPool_GetByHandle(GetActorPool(),id);
     if(!actor) return;
     kind=(*(u32*)(p+0x90))&0x7f;
-    if((kind==0 || kind==3 || kind==0x15 || kind==0x23) && (*(f32*)(actor+0x40))>=0.0f) return;
-    if((kind==1 || kind==2) && (*(f32*)(actor+0x40))<=0.0f) return;
-    if(kind==0x17 && (*(f32*)(actor+0x3c))<=0.0f) return;
-    if(kind==0x18) { if((*(f32*)(actor+0x3c))>=0.0f) goto done; }
+    if(((kind==0 || kind==3 || kind==0x15 || kind==0x23) && (*(f32*)(actor+0x40))>=0.0f) ||
+       ((kind==1 || kind==2) && (*(f32*)(actor+0x40))<=0.0f) ||
+       (kind==0x17 && (*(f32*)(actor+0x3c))<=0.0f) ||
+       (kind==0x18 && (*(f32*)(actor+0x3c))>=0.0f)) return;
 
     if((*(u32*)(actor+0x1a0))==0x424f4d45) {
         GetPlayerRoom((*(u32*)(actor+0x90))&15);
@@ -531,8 +559,6 @@ extern "C" void fn_80227F50(void* this_) {
         if((*(u32*)(actor+0x1a0))==0x46495245 && (((*(u32*)(actor+0x90))>>6)&3)==1) return;
         if(actor[0xc4]==0) fn_801F349C(actor,gateDestRoom((*(u32*)(p+0x90))),p+0x238);
     }
-done:
-    return;
 }
 extern "C" void* fn_80228AEC(void* this_, s16 freeFlag) {
     if (this_) {

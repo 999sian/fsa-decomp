@@ -135,7 +135,7 @@ extern "C" u8 fn_801C9AF8(char* p, s32 room, const JGeometry::TVec3f* in) {
 extern const u8 lbl_8053EFC0;
 extern const f32 lbl_8053EF24;
 extern const f32 lbl_8053EF28;
-extern "C" u8 fn_801F2618(void* p, void* a, u8 b);
+extern "C" u8 Actor_ResolveTerrainCollision(void* p, void* a, u8 b);
 extern "C" void fn_801CE800(void* p);
 
 extern "C" u8 fn_801C9CB0(char* p) {
@@ -161,7 +161,7 @@ extern "C" u8 fn_801C9CB0(char* p) {
                 *(f32*)(p + 0x14) = lbl_8053EF20;
             }
         }
-        u8 hit = fn_801F2618(p, p + 0x264, lbl_8053EFC0);
+        u8 hit = Actor_ResolveTerrainCollision(p, p + 0x264, lbl_8053EFC0);
         r = hit;
         if (adj) {
             ((JGeometry::TVec3f*)(p + 0x18))->set(prev.x, prev.y, prev.z);
@@ -252,10 +252,10 @@ extern "C" u8 fn_801C9EB8(char* p) {
 extern const f32 lbl_8053EF34;
 extern "C" u8 fn_8021693C(void* box, u8 mask);
 extern "C" void fn_802379E4(s32 idx, void* pos);
-extern "C" u8 fn_801F2740(void* p, s32 a);
-extern "C" void fn_801F3128(void* p, JGeometry::TVec2<f32>* out);
-extern "C" u8 fn_801F329C(void* p, s32 idx);
-extern "C" void fn_801CD0D0(JGeometry::TVec3f* in, JGeometry::TVec3f* out);
+extern "C" u8 Actor_GetOverlappingPlayerMask(void* p, s32 a);
+extern "C" void Actor_GetHitBoxCenter(void* p, JGeometry::TVec2<f32>* out);
+extern "C" u8 Actor_NeedsGbaToTvPos(void* p, s32 idx);
+extern "C" void Area_GbaToTvPos(JGeometry::TVec3f* in, JGeometry::TVec3f* out);
 extern "C" void HitPlayerGroup(s32 idx, s32 a, JGeometry::TVec2<f32>* pos, s32 b);
 
 #pragma opt_propagation on
@@ -268,17 +268,17 @@ static inline u8 tuHitPlayers(char* p, s32 mask) {
     JGeometry::TVec2<f32> out;
     JGeometry::TVec3f t;
     JGeometry::TVec3f v;
-    u8 res = fn_801F2740(p, -1);
+    u8 res = Actor_GetOverlappingPlayerMask(p, -1);
     if (res) {
-        fn_801F3128(p, &pos);
+        Actor_GetHitBoxCenter(p, &pos);
         for (s32 i = 0; i < 4; i++) {
             if (res & (1 << i)) {
                 if (mask & (1 << i)) {
-                    if (fn_801F329C(p, i)) {
+                    if (Actor_NeedsGbaToTvPos(p, i)) {
                         v.x = pos.x;
                         v.y = pos.y;
                         v.z = lbl_8053EF20;
-                        fn_801CD0D0(&v, &t);
+                        Area_GbaToTvPos(&v, &t);
                         out.x = t.x;
                         out.y = t.y;
                     } else {
@@ -364,7 +364,7 @@ extern "C" s32 Actor_FindOverlappingPlayer(void* self, JGeometry::TVec2<f32>* hi
 extern "C" s32 fn_8023B6CC(s32 idx);
 extern "C" void fn_80237948(s32 idx, void* pos);
 extern "C" u8 fn_801EAC20(void* obj, s32 idx);
-extern "C" void fn_80230FD0(s32 idx, u32 flag);
+extern "C" void PlayPlayerSoundByIndex(s32 idx, u32 flag);
 extern "C" void fn_801CB4A4(s32 room, JGeometry::TVec3f* pos, s32 a, s32 b);
 extern "C" s32 Actor_GetDirToPlayer(void* self, void* pos, s32 idx, s32 a);
 extern "C" void fn_8021CDE4(void* self, s32 a);
@@ -450,7 +450,7 @@ extern "C" u8 fn_801CA564(char* p) {
             who = *(s32*)(p + 0x338);
             tuPushAway(p, who);
             if (fn_801EAC20(p + 0x1dc, who)) {
-                fn_80230FD0(who, 0x20002);
+                PlayPlayerSoundByIndex(who, 0x20002);
                 fx1.set(hx, hy, lbl_8053EF20);
                 fn_801CB4A4(*(s32*)(p + 0x4), &fx1, 0, 0);
             }

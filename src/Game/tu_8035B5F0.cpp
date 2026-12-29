@@ -23,7 +23,7 @@ static FsaStateEntry lbl_804AD400[] = {
 };
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 extern "C" void Actor_PlaySound(void* p, s32 a, s32 b);
-extern "C" void* lbl_8053AB10;
+extern "C" void* gGraphicsMgr;
 
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
@@ -59,7 +59,7 @@ extern "C" void* fn_8035B5F0(void* this_, s16 flag) {
 extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119998(void* a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, void* pos, u32 arg5, s32 arg6, s32 arg7);
-extern "C" void fn_80230498(s32 i, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void SetPlayerPoseAtPosition(s32 i, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern const f32 lbl_805428D0;
 extern const f32 lbl_805428D4;
 extern "C" void state7__4ENPCFv(u8* p) {
@@ -92,7 +92,7 @@ extern "C" void state7__4ENPCFv(u8* p) {
         pos[1] = lbl_805428D0;
         pos[2] = lbl_805428D4;
         for (i = 0; i < 4; i++) {
-            fn_80230498(i, pos, 0, 0xff, -0x80, -0x80, 1);
+            SetPlayerPoseAtPosition(i, pos, 0, 0xff, -0x80, -0x80, 1);
         }
     }
 }
@@ -141,93 +141,94 @@ extern "C" void state5__4ENPCFv(u8* p) {
 
 extern const f32 lbl_805428E0;
 extern const f32 lbl_805428E4;
-extern "C" void state4__4ENPCFv(u8* p) {
-    f32 v = *(f32*)(p + 0x240);
-    if (v > lbl_805428E0) {
-        *(f32*)(p + 0x240) = v - *(f32*)(p + 0x258);
+// Move and expand the scene bounds while cueing Zelda and the six maidens.
+extern "C" void state4__4ENPCFv(u8* scene) {
+    f32 bound = *(f32*)(scene + 0x240);
+    if (bound > lbl_805428E0) {
+        *(f32*)(scene + 0x240) = bound - *(f32*)(scene + 0x258);
     } else {
-        *(f32*)(p + 0x240) = lbl_805428E0;
+        *(f32*)(scene + 0x240) = lbl_805428E0;
     }
-    v = *(f32*)(p + 0x254);
-    if (v < lbl_805428E4) {
-        *(f32*)(p + 0x254) = v + *(f32*)(p + 0x25c);
+    bound = *(f32*)(scene + 0x254);
+    if (bound < lbl_805428E4) {
+        *(f32*)(scene + 0x254) = bound + *(f32*)(scene + 0x25c);
     } else {
-        *(f32*)(p + 0x254) = lbl_805428E4;
+        *(f32*)(scene + 0x254) = lbl_805428E4;
     }
-    s32 mode = *(s32*)(p + 0x260);
-    if (mode == 0xf0) {
-        void* found = ActorPool_GetByHandle(GetActorPool(), *(s32*)(p + 0x278));
-        if (found != 0) {
-            *(s32*)((u8*)found + 0x238) = 1;
+    s32 timer = *(s32*)(scene + 0x260);
+    if (timer == 0xf0) {
+        void* participant = ActorPool_GetByHandle(GetActorPool(), *(s32*)(scene + 0x278));
+        if (participant != 0) {
+            *(s32*)((u8*)participant + 0x238) = 1;
         }
-        found = ActorPool_GetByHandle(GetActorPool(), *(s32*)(p + 0x278));
-        if (found != 0) {
-            *(s32*)((u8*)found + 0x244) = 0;
-            *(s32*)((u8*)found + 0x248) = 0;
-            *(s32*)((u8*)found + 0x24c) = 0;
+        participant = ActorPool_GetByHandle(GetActorPool(), *(s32*)(scene + 0x278));
+        if (participant != 0) {
+            *(s32*)((u8*)participant + 0x244) = 0;
+            *(s32*)((u8*)participant + 0x248) = 0;
+            *(s32*)((u8*)participant + 0x24c) = 0;
         }
-        u8* q;
-        s32 i = 1;
-        q = p + 4;
-        for (; i <= 6; i++) {
-            if (i == 0) {
-                found = ActorPool_GetByHandle(GetActorPool(), *(s32*)(q + 0x278));
-                if (found != 0) {
-                    *(s32*)((u8*)found + 0x238) = 1;
+        u8* slotBase;
+        s32 slot = 1;
+        slotBase = scene + 4;
+        for (; slot <= 6; slot++) {
+            if (slot == 0) {
+                participant = ActorPool_GetByHandle(GetActorPool(), *(s32*)(slotBase + 0x278));
+                if (participant != 0) {
+                    *(s32*)((u8*)participant + 0x238) = 1;
                 }
             } else {
-                found = ActorPool_GetByHandle(GetActorPool(), *(s32*)(q + 0x278));
-                if (found != 0) {
-                    *(s32*)((u8*)found + 0x238) = 1;
+                participant = ActorPool_GetByHandle(GetActorPool(), *(s32*)(slotBase + 0x278));
+                if (participant != 0) {
+                    *(s32*)((u8*)participant + 0x238) = 1;
                 }
             }
-            found = ActorPool_GetByHandle(GetActorPool(), *(s32*)(q + 0x278));
-            if (found != 0) {
-                *(s32*)((u8*)found + 0x244) = 0;
-                *(s32*)((u8*)found + 0x248) = 8;
-                *(s32*)((u8*)found + 0x24c) = 0;
+            participant = ActorPool_GetByHandle(GetActorPool(), *(s32*)(slotBase + 0x278));
+            if (participant != 0) {
+                *(s32*)((u8*)participant + 0x244) = 0;
+                *(s32*)((u8*)participant + 0x248) = 8;
+                *(s32*)((u8*)participant + 0x24c) = 0;
             }
-            q += 4;
+            slotBase += 4;
         }
-    } else if (mode == 1) {
-        void* found = ActorPool_GetByHandle(GetActorPool(), *(s32*)(p + 0x278));
-        if (found != 0) {
-            *(s32*)((u8*)found + 0x238) = 3;
+    } else if (timer == 1) {
+        void* participant = ActorPool_GetByHandle(GetActorPool(), *(s32*)(scene + 0x278));
+        if (participant != 0) {
+            *(s32*)((u8*)participant + 0x238) = 3;
         }
-        u8* q = p + 4;
-        for (s32 i = 1; i <= 6; i++) {
-            if (i == 0) {
-                found = ActorPool_GetByHandle(GetActorPool(), *(s32*)(q + 0x278));
-                if (found != 0) {
-                    *(s32*)((u8*)found + 0x238) = 3;
+        u8* slotBase = scene + 4;
+        for (s32 slot = 1; slot <= 6; slot++) {
+            if (slot == 0) {
+                participant = ActorPool_GetByHandle(GetActorPool(), *(s32*)(slotBase + 0x278));
+                if (participant != 0) {
+                    *(s32*)((u8*)participant + 0x238) = 3;
                 }
             } else {
-                found = ActorPool_GetByHandle(GetActorPool(), *(s32*)(q + 0x278));
-                if (found != 0) {
-                    *(s32*)((u8*)found + 0x238) = 3;
+                participant = ActorPool_GetByHandle(GetActorPool(), *(s32*)(slotBase + 0x278));
+                if (participant != 0) {
+                    *(s32*)((u8*)participant + 0x238) = 3;
                 }
             }
-            q += 4;
+            slotBase += 4;
         }
     } else {
-        void* found = ActorPool_GetByHandle(GetActorPool(), *(s32*)(p + 0x28c));
-        if (found != 0 && *(s32*)((u8*)found + 0x230) == 2 && *(s32*)((u8*)found + 0x234) == 0) {
-            s32 i;
-            u8* q = p + 4;
-            i = 1;
-            for (; i <= 6; i++) {
-                if (i == 0) {
-                    found = ActorPool_GetByHandle(GetActorPool(), *(s32*)(q + 0x278));
-                    if (found != 0) {
-                        *(s32*)((u8*)found + 0x238) = 1;
+        void* participant = ActorPool_GetByHandle(GetActorPool(), *(s32*)(scene + 0x28c));
+        if (participant != 0 && *(s32*)((u8*)participant + 0x230) == 2 && *(s32*)((u8*)participant + 0x234) == 0) {
+            s32 slot;
+            u8* slotBase = scene + 4;
+            slot = 1;
+            for (; slot <= 6; slot++) {
+                if (slot == 0) {
+                    participant = ActorPool_GetByHandle(GetActorPool(), *(s32*)(slotBase + 0x278));
+                    if (participant != 0) {
+                        *(s32*)((u8*)participant + 0x238) = 1;
                     }
                 } else {
-                    found = ActorPool_GetByHandle(GetActorPool(), *(s32*)(q + 0x278));
-                    if (found != 0) {
-                        *(s32*)((u8*)found + 0x238) = 1;
+                    participant = ActorPool_GetByHandle(GetActorPool(), *(s32*)(slotBase + 0x278));
+                    if (participant != 0) {
+                        *(s32*)((u8*)participant + 0x238) = 1;
                     }
                 }
-                q += 4;
+                slotBase += 4;
             }
         }
     }
@@ -292,7 +293,7 @@ extern const f32 lbl_805428F4;
 extern const f32 lbl_805428F8;
 extern const f32 lbl_805428FC;
 extern const f32 lbl_80542900;
-extern "C" void* lbl_8053AAF8;
+extern "C" void* gGameContext;
 extern "C" void fn_801365C8(void* a, s32 b);
 #pragma opt_lifetimes off
 // ENPC::state0: first frame of the ending scene. Locks the camera to the scene bounds,
@@ -312,14 +313,14 @@ extern "C" void state0__4ENPCFv(u8* p) {
     s32 childHandle;
     s32 i;
 
-    fn_801365C8(lbl_8053AAF8, 0);
-    *(u8*)(*(u8**)((u8*)lbl_8053AB10 + 0x24) + 0x179) = 1;
+    fn_801365C8(gGameContext, 0);
+    *(u8*)(*(u8**)((u8*)gGraphicsMgr + 0x24) + 0x179) = 1;
     centerY = *(f32*)(p + 0x240);
     halfHeight = *(f32*)(p + 0x254);
     topY = centerY + halfHeight;
     bottomY = centerY - halfHeight;
     centerX = *(f32*)(p + 0x23c);
-    scene = *(u8**)((u8*)lbl_8053AB10 + 0x24);
+    scene = *(u8**)((u8*)gGraphicsMgr + 0x24);
     if (scene[0x840] == 0) {
         scene[0x840] = 1;
         *(f32*)(scene + 0x844) = centerX;
@@ -361,10 +362,10 @@ extern "C" void state0__4ENPCFv(u8* p) {
     }
 
     const JGeometry::TVec3<f32>& lightPos = *(JGeometry::TVec3<f32>*)(p + 0xc) + JGeometry::TVec3<f32>(0.0f, lbl_80542900, 0.0f);
-    fn_80230498(0, (void*)&lightPos, 0, 0xff, -0x80, -0x80, 1);
+    SetPlayerPoseAtPosition(0, (void*)&lightPos, 0, 0xff, -0x80, -0x80, 1);
     for (i = 0; i < 3; i++) {
         const JGeometry::TVec3<f32>& pos = *(JGeometry::TVec3<f32>*)(p + 0xc) + JGeometry::TVec3<f32>(0.0f, lbl_80542900, 0.0f);
-        fn_80230498(i + 1, (void*)&pos, 0, 0xff, -0x80, -0x80, 1);
+        SetPlayerPoseAtPosition(i + 1, (void*)&pos, 0, 0xff, -0x80, -0x80, 1);
     }
     *(s32*)(p + 0x230) = 1;
 }
@@ -432,8 +433,8 @@ extern "C" void fn_8035C3A8(u8* p) {
     sum = a + b;
     diff = a - b;
     c = *(f32*)(p + 0x23c);
-    *(u8*)(*(u8**)((u8*)lbl_8053AB10 + 0x24) + 0x179) = 1;
-    enpcSetCameraView(*(u8**)((u8*)lbl_8053AB10 + 0x24), 5, c, diff, c, sum);
+    *(u8*)(*(u8**)((u8*)gGraphicsMgr + 0x24) + 0x179) = 1;
+    enpcSetCameraView(*(u8**)((u8*)gGraphicsMgr + 0x24), 5, c, diff, c, sum);
     *(s32*)(p + 0x274) += 1;
     if (*(s32*)(p + 0x260) != 0) {
         *(s32*)(p + 0x260) -= 1;

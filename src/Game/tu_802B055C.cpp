@@ -13,7 +13,7 @@ extern "C" const f32 lbl_80540990;
 extern const f32 lbl_80540994;
 extern const f32 lbl_80540998;
 extern const f32 lbl_8054099C;
-extern void* lbl_8053AB10;
+extern void* gGraphicsMgr;
 
 /* Actor that glows and burns (particle effects 189-192, 1354) while it is
  * active or any of its three room switches is set. */
@@ -48,7 +48,7 @@ extern "C" void fn_802B055C(char* p) {
     color.b = 0;
     color.a = 0x80;
     void* room = *(void**)(p + 4);
-    LightRenderer_DrawShadow(*(void**)((char*)lbl_8053AB10 + 0x2c), room, &pos, color, size);
+    LightRenderer_DrawShadow(*(void**)((char*)gGraphicsMgr + 0x2c), room, &pos, color, size);
 }
 
 extern "C" void* GetAreaManager();

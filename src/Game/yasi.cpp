@@ -19,32 +19,7 @@ extern void* lbl_804A9968[];
 #ifndef unknown
 #define unknown jsys_unknown
 #endif
-#include "JSystem/JGeometry/Vec.h"
-typedef JGeometry::TVec3<f32> YasiVec;
-
-struct YasiActor {
-    /* 0x000 */ void* mVtable;
-    /* 0x004 */ s32 mRoomId;
-    /* 0x008 */ u32 mField08;
-    /* 0x00C */ YasiVec mPos;
-    /* 0x018 */ u8 _pad18[0x3C - 0x18];
-    /* 0x03C */ YasiVec mVel;
-    /* 0x048 */ u8 _pad48[0x60 - 0x48];
-    /* 0x060 */ f32 mBounds60[4];
-    /* 0x070 */ u8 _pad70[0x80 - 0x70];
-    /* 0x080 */ f32 mBounds80[4];
-    /* 0x090 */ u8 _pad90[0xC4 - 0x90];
-    /* 0x0C4 */ u8 mIsCarried;
-    /* 0x0C5 */ u8 _padC5[3];
-    /* 0x0C8 */ s32 mCarrierPlayer;
-    /* 0x0CC */ u8 _padCC[0x114 - 0xCC];
-    /* 0x114 */ s32 mHitType;
-    /* 0x118 */ u32 mField118;
-    /* 0x11C */ u8 mActiveFlag;
-    /* 0x11D */ u8 _pad11D[0x230 - 0x11D];
-    /* 0x230 */ s32 mState;
-    /* 0x234 */ u8 mDrawAlpha;
-};
+#include "Game/Yasi.h"
 
 extern "C" void* fn_802DF458(YasiActor* this_, s16 freeFlag) {
     if (this_ != 0) {
@@ -67,10 +42,10 @@ extern "C" void fn_802DF4B8(void* this_) {
     ((ActorSlot9*)this_)->slot9();
 }
 
-extern "C" s32 fn_801F132C(void* this_, u32 param2, u32 param3, void* statePtr);
+extern "C" s32 Actor_IsBlockedAtWithCooldown(void* this_, u32 param2, u32 param3, void* statePtr);
 
 extern "C" s32 Yasi_CanBeActiveHere(YasiActor* this_, u32 param2, u32 param3) {
-    return fn_801F132C(this_, param2, param3, &this_->mState);
+    return Actor_IsBlockedAtWithCooldown(this_, param2, param3, &this_->mState);
 }
 
 extern const f32 lbl_80541168;
@@ -85,7 +60,7 @@ extern "C" u8 fn_802DE9A0();
 extern "C" u8 fn_802DEB58();
 
 // YASI break handler: spawns 'KMRI' smoke on GBA and tile-dependent splash/shatter effects
-extern "C" void fn_802DF508(YasiActor* p) {
+extern "C" void Yasi_Break(YasiActor* p) {
     if (p->mRoomId >= 8) {
         YasiVec pos(p->mPos);
         pos.z = lbl_80541168;
@@ -178,15 +153,15 @@ struct YasiVT {
     virtual void v4(); virtual void v5(); virtual void v6();
     virtual void breakUp();
 };
-extern char* lbl_8053AAF8;
+extern char* gGameContext;
 extern void* lbl_8053AC98;
 extern "C" YasiVec* GetPlayerPos(s32 holder);
 extern "C" s32 GetPlayerRoom(s32 holder);
-extern "C" u8 fn_8023BCD4(s32 holder);
-extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
+extern "C" u8 GetPlayerDrawAlpha(s32 holder);
+extern "C" u8 Actor_ResolveTerrainCollision(void* this_, s32 a, s32 b);
 extern "C" u16 getMapTileId(YasiVec* pos, u32 room);
 extern "C" void fn_802A381C(void* mgr, YasiVec* pos, u32 room, s32 id);
-extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 holder, s32 b);
+extern "C" u8 Actor_HitOverlappingPlayers(void* this_, s32 a, s32 holder, s32 b);
 extern "C" u8 fn_801F2B20(void* this_, s32 a);
 
 // YASI update (vtable slot 3)
@@ -198,16 +173,16 @@ extern "C" void fn_802DF8C8(YasiActor* p) {
         p->mPos.y = h->y;
         p->mPos.z = h->z;
         p->mRoomId = GetPlayerRoom(p->mCarrierPlayer);
-        p->mDrawAlpha = fn_8023BCD4(p->mCarrierPlayer);
+        p->mDrawAlpha = GetPlayerDrawAlpha(p->mCarrierPlayer);
         return;
     }
     p->mVel.z += lbl_80541170;
     p->mPos += p->mVel;
     s32 hit = p->mHitType;
-    if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
+    if (*(u8*)(gGameContext + 0x7f) != 0) {
         hit = 0;
     }
-    if (p->mPos.z < lbl_80541168 || fn_801F2618(p, 0, 0)) {
+    if (p->mPos.z < lbl_80541168 || Actor_ResolveTerrainCollision(p, 0, 0)) {
         if (p->mPos.z < lbl_80541168) {
             if (getMapTileId(&p->mPos, p->mRoomId) == 0x90) {
                 fn_802A381C(lbl_8053AC98, &p->mPos, p->mRoomId, 0x91);
@@ -216,7 +191,7 @@ extern "C" void fn_802DF8C8(YasiActor* p) {
             }
         }
         ((YasiVT*)p)->breakUp();
-    } else if (fn_801F2B7C(p, hit, p->mCarrierPlayer, 4) || fn_801F2B20(p, 0)) {
+    } else if (Actor_HitOverlappingPlayers(p, hit, p->mCarrierPlayer, 4) || fn_801F2B20(p, 0)) {
         ((YasiVT*)p)->breakUp();
     }
 }

@@ -213,6 +213,9 @@ static inline void J3DLoadArrayBasePtr(_GXAttr attr, void* data)
 }
 
 /**
+ * Draws the shape: sends its vertex format, vertex arrays and matrices to the GPU, then the display list
+ * of each matrix group. State the previous shape already set (the vertex format) isn't sent again.
+ *
  * @note Address: 0x80060EE0
  * @note Size: 0x278
  */
@@ -223,48 +226,49 @@ void J3DShape::drawFast() const
 		sOldVcdVatCmd = mVcdVatCmd;
 	}
 
+	// The last shape chose matrices per vertex and this one doesn't: set the current matrix again.
 	if (sEnvelopeFlag != 0 && !mHasPNMTXIdx)
 		mCurrentMtx.load();
 
-	// start of setArrayAndBindPipeline();
+	// The original's setArrayAndBindPipeline(), inlined
 	J3DShapeMtx::setCurrentPipeline(getPipeline());
 
-	// start of loadVtxArray
+	// The original's loadVtxArray(), inlined
 	J3DLoadArrayBasePtr(GX_VA_POS, j3dSys.getVtxPos());
 	if (!mHasNBT) {
 		J3DLoadArrayBasePtr(GX_VA_NRM, j3dSys.getVtxNrm());
 	}
 	J3DLoadArrayBasePtr(GX_VA_CLR0, j3dSys.getVtxCol());
-	// end of loadVtxArray
 
 	j3dSys.setModelDrawMtx(mDrawMtx[*mCurrentViewNumber]);
 	j3dSys.setModelNrmMtx((Mtx*)mNrmMtx[*mCurrentViewNumber]);
 	J3DShapeMtx::sCurrentScaleFlag = mScaleFlagArray;
 	J3DShapeMtx::sNBTFlag          = mHasNBT;
 	sEnvelopeFlag                  = mHasPNMTXIdx;
-	// end of setArrayAndBindPipeline();
+	// End of setArrayAndBindPipeline()
 	J3DShapeMtx::sTexMtxLoadType   = getTexMtxLoadType();
 
 	if (!checkFlag(J3DShape_NoMtx)) {
-		// LOD flag shenanigans
+		// With LOD on, matrices already loaded are skipped: forget the last shape's.
 		if (J3DShapeMtx::getLODFlag() != 0)
 			J3DShapeMtx::resetMtxLoadCache();
-		u16 i = 0;
-		u32 n = getMtxGroupNum();
-		for (; i < n; i++) {
-			if (getShapeMtx(i) != nullptr)
-				getShapeMtx(i)->load();
-			if (getShapeDraw(i) != nullptr)
-				getShapeDraw(i)->draw();
+		u16 group = 0;
+		u32 groupNum = getMtxGroupNum();
+		for (; group < groupNum; group++) {
+			if (getShapeMtx(group) != nullptr)
+				getShapeMtx(group)->load();
+			if (getShapeDraw(group) != nullptr)
+				getShapeDraw(group)->draw();
 		}
 	} else {
+		// No matrices of its own: the packet's base matrix places every group.
 		J3DFifoLoadPosMtxImm(*j3dSys.getShapePacket()->getBaseMtxPtr(), GX_PNMTX0);
 		J3DFifoLoadNrmMtxImm(*j3dSys.getShapePacket()->getBaseMtxPtr(), GX_PNMTX0);
-		unsigned int n = getMtxGroupNum();
-		register u16 i = 0;
-		for (; i < n; i++)
-			if (getShapeDraw(i) != nullptr)
-				getShapeDraw(i)->draw();
+		unsigned int groupNum = getMtxGroupNum();
+		register u16 group = 0;
+		for (; group < groupNum; group++)
+			if (getShapeDraw(group) != nullptr)
+				getShapeDraw(group)->draw();
 	}
 }
 

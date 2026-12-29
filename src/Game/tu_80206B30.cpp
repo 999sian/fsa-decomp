@@ -1,41 +1,41 @@
 #include "Game/esd/types.h"
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
+#include "Game/Tzok.h"
 
-
-extern "C" const f32 lbl_8053F8AC;
+extern "C" const f32 sTzokZero;
 extern "C" const f32 lbl_8053F8BC;
 extern "C" const f32 lbl_8053F8C0;
 extern "C" const f32 lbl_8053F8C4;
 extern "C" u8 lbl_8053EFC0;
 extern "C" u8 fn_8020609C(u8* p);
-extern "C" u8 fn_801F2618(u8* p, u8* q, u8 c);
+extern "C" u8 Actor_ResolveTerrainCollision(u8* p, u8* q, u8 c);
 extern "C" u8 fn_801F2DB4(u8* p, u32 a, u32 b, u32 c);
 extern "C" void Tzok_SetState(u8* p, s32 n);
 extern "C" void* TzokManager_Get(void);
-extern "C" u8 fn_802064E0(u8* p);
+extern "C" u8 Tzok_IsSwitchSet(u8* p);
 extern "C" u16 getMapCellType(f32* pos, s32 room);
 extern "C" s32 v17__5ActorFiPf(u8* p, s32 a, f32* b);
-extern "C" f32 lbl_8053F8A8;
-extern "C" const f32 lbl_8053F8B0;
-extern "C" const f32 lbl_8053F8B4;
-extern "C" const f32 lbl_8053F8B8;
-extern "C" u8 lbl_8046A238[];
-extern "C" u8 fn_801F2740(u8* p, s32 n);
-extern "C" void fn_801F3128(u8* p, f32* out);
-extern "C" u8 fn_801F329C(u8* p, s32 i);
-extern "C" void fn_801CD0D0(f32* a, f32* b);
+extern "C" f32 sTzokOne;
+extern "C" const f32 sTzokStealBoxMinX;
+extern "C" const f32 sTzokStealBoxMinY;
+extern "C" const f32 sTzokStealBoxMax;
+extern "C" u8 sTzokVariantParams[];
+extern "C" u8 Actor_GetOverlappingPlayerMask(u8* p, s32 n);
+extern "C" void Actor_GetHitBoxCenter(u8* p, f32* out);
+extern "C" u8 Actor_NeedsGbaToTvPos(u8* p, s32 i);
+extern "C" void Area_GbaToTvPos(f32* a, f32* b);
 extern "C" void Actor_GetHitBox(u8* p, f32* out);
 extern "C" void fn_802397B4(f32* a, void* b, s32 c);
 extern "C" void HitPlayerGroup(s32 i, s32 n, f32* v, s32 t);
-extern "C" void fn_801D2978(u8* p, f32* v, f32 f, void* q, s32 n);
+extern "C" void Knockback_Start(u8* p, f32* v, f32 f, void* q, s32 n);
 extern "C" void* GetPlayerPosition(s32 i);
 static inline void xformVec(f32* pos, f32* out) {
     f32 src[3];
     src[0] = pos[0];
     src[1] = pos[1];
-    src[2] = lbl_8053F8AC;
-    fn_801CD0D0(src, out);
+    src[2] = sTzokZero;
+    Area_GbaToTvPos(src, out);
 }
 static inline void xformPos2(f32* pos, f32* dst) {
     JGeometry::TVec3f out;
@@ -56,10 +56,10 @@ extern "C" s32 fn_80206B30(u8* p1, s32 p2, f32* p3) {
     case 0x39:
         return 0;
     case 0x20:
-        if (*(u8*)TzokManager_Get() != 0 || (u8)fn_802064E0(p1)) {
+        if (*(u8*)TzokManager_Get() != 0 || (u8)Tzok_IsSwitchSet(p1)) {
             return 1;
         }
-        if (*(s32*)(p1 + 0x248) == 4 && *(f32*)(p1 + 0x14) > lbl_8053F8A8) {
+        if (*(s32*)(p1 + 0x248) == 4 && *(f32*)(p1 + 0x14) > sTzokOne) {
             return 0;
         }
     }
@@ -69,66 +69,68 @@ extern "C" s32 fn_80206B30(u8* p1, s32 p2, f32* p3) {
 extern "C" u8 fn_80206C18(u8* p) {
     u8 ret = 0;
     if (!fn_8020609C(p) && !(*(u32*)(p + 0x230) & 0x1000) &&
-        *(f32*)(p + 0x88) - *(f32*)(p + 0x80) > lbl_8053F8AC &&
-        *(f32*)(p + 0x8c) - *(f32*)(p + 0x84) > lbl_8053F8AC) {
-        ret = fn_801F2618(p, p + 0x264, lbl_8053EFC0);
+        *(f32*)(p + 0x88) - *(f32*)(p + 0x80) > sTzokZero &&
+        *(f32*)(p + 0x8c) - *(f32*)(p + 0x84) > sTzokZero) {
+        ret = Actor_ResolveTerrainCollision(p, p + 0x264, lbl_8053EFC0);
     }
     return ret;
 }
 
-extern "C" u8 fn_80206CA8(u8* p) {
-    u8 ret = 0;
-    s32 i;
-    f32 pos[2];
-    f32 v8[2];
-    f32 s60, s64, s68, s6c;
+extern "C" u8 Tzok_CheckPlayerCollision(u8* actor) {
+    // Test the steal box while chasing and recoil from the first player hit.
+    TzokThief* thief = (TzokThief*)actor;
+    u8 playerMask = 0;
+    s32 player;
+    f32 center[2];
+    f32 hitPos[2];
+    f32 minX, minY, maxX, maxY;
 
-    if (p[0xc4] == 0 && *(f32*)(p + 0x68) - *(f32*)(p + 0x60) > lbl_8053F8AC &&
-        *(f32*)(p + 0x6c) - *(f32*)(p + 0x64) > lbl_8053F8AC && !fn_802064E0(p)) {
-        switch (*(s32*)(p + 0x248)) {
-        case 2:
-            s60 = *(f32*)(p + 0x60);
-            s64 = *(f32*)(p + 0x64);
-            s68 = *(f32*)(p + 0x68);
-            s6c = *(f32*)(p + 0x6c);
-            *(f32*)(p + 0x60) = lbl_8053F8B0;
-            *(f32*)(p + 0x64) = lbl_8053F8B4;
-            *(f32*)(p + 0x68) = lbl_8053F8B8;
-            *(f32*)(p + 0x6c) = lbl_8053F8B8;
-            ret = fn_801F2740(p, -1);
-            *(f32*)(p + 0x60) = s60;
-            *(f32*)(p + 0x64) = s64;
-            *(f32*)(p + 0x68) = s68;
-            *(f32*)(p + 0x6c) = s6c;
-            if (ret != 0) {
-                fn_801F3128(p, pos);
-                for (i = 0; i < 4; i++) {
-                    if ((u8)ret & (1 << i)) {
-                        if (fn_801F329C(p, i)) {
-                            xformPos2(pos, v8);
+    if (thief->isHeld == 0 && thief->hitBoxMaxX - thief->hitBoxMinX > sTzokZero &&
+        thief->hitBoxMaxY - thief->hitBoxMinY > sTzokZero && !Tzok_IsSwitchSet(actor)) {
+        switch (thief->state) {
+        case TZOK_CHASE_PLAYER:
+            minX = thief->hitBoxMinX;
+            minY = thief->hitBoxMinY;
+            maxX = thief->hitBoxMaxX;
+            maxY = thief->hitBoxMaxY;
+            thief->hitBoxMinX = sTzokStealBoxMinX;
+            thief->hitBoxMinY = sTzokStealBoxMinY;
+            thief->hitBoxMaxX = sTzokStealBoxMax;
+            thief->hitBoxMaxY = sTzokStealBoxMax;
+            playerMask = Actor_GetOverlappingPlayerMask(actor, -1);
+            thief->hitBoxMinX = minX;
+            thief->hitBoxMinY = minY;
+            thief->hitBoxMaxX = maxX;
+            thief->hitBoxMaxY = maxY;
+            if (playerMask != 0) {
+                Actor_GetHitBoxCenter(actor, center);
+                for (player = 0; player < 4; player++) {
+                    if ((u8)playerMask & (1 << player)) {
+                        if (Actor_NeedsGbaToTvPos(actor, player)) {
+                            xformPos2(center, hitPos);
                         } else {
-                            v8[0] = pos[0];
-                            v8[1] = pos[1];
+                            hitPos[0] = center[0];
+                            hitPos[1] = center[1];
                         }
-                        HitPlayerGroup(i, 0, v8, *(s32*)(lbl_8046A238 + *(s32*)(p + 0x350) * 0x14 + 8));
-                        if (*(s32*)(p + 0x248) != 5) {
-                            fn_801D2978(p + 0x35c, v8, lbl_8053F8A8, GetPlayerPosition(i), 0x18);
-                            Tzok_SetState(p, 5);
+                        HitPlayerGroup(player, 0, hitPos, ((TzokVariantParams*)sTzokVariantParams)[thief->variant].hitAction);
+                        if (thief->state != TZOK_WAIT) {
+                            Knockback_Start(thief->knockback, hitPos, sTzokOne, GetPlayerPosition(player), TZOK_KNOCKBACK_FRAMES);
+                            Tzok_SetState(actor, TZOK_WAIT);
                         }
                     }
                 }
             }
             break;
-        case 3:
-        case 4:
-        case 9:
+        case TZOK_HIT:
+        case TZOK_FALL:
+        case TZOK_WANDER:
             break;
         default:
-            drawRect2(p);
+            drawRect2(actor);
             break;
         }
     }
-    return ret;
+    return playerMask;
 }
 
 extern "C" s32 Actor_FindOverlappingPlayer(u8* a, f32* b, u32* c, u32 e, s32 d);
@@ -142,8 +144,8 @@ extern "C" u8 fn_80206EFC(u8* p) {
     u32 buf;
 
     if (p[0xc4] == 0 && *(s32*)(p + 0x248) != 3 && *(s32*)(p + 0x248) != 4 &&
-        *(f32*)(p + 0x68) - *(f32*)(p + 0x60) > lbl_8053F8AC &&
-        *(f32*)(p + 0x6c) - *(f32*)(p + 0x64) > lbl_8053F8AC) {
+        *(f32*)(p + 0x68) - *(f32*)(p + 0x60) > sTzokZero &&
+        *(f32*)(p + 0x6c) - *(f32*)(p + 0x64) > sTzokZero) {
         for (i = 0; i < 4; i++) {
             if (i == Actor_FindOverlappingPlayer(p, 0, &buf, 1, i)) {
                 fn_8023B6CC(i);
@@ -162,8 +164,8 @@ extern "C" u8 fn_80206EFC(u8* p) {
 extern "C" u8 fn_80207004(u8* p) {
     u8 ret = 0;
     if (p[0xc4] == 0 && *(s32*)(p + 0x248) != 3 && *(s32*)(p + 0x248) != 4 &&
-        *(f32*)(p + 0x68) - *(f32*)(p + 0x60) > lbl_8053F8AC &&
-        *(f32*)(p + 0x6c) - *(f32*)(p + 0x64) > lbl_8053F8AC) {
+        *(f32*)(p + 0x68) - *(f32*)(p + 0x60) > sTzokZero &&
+        *(f32*)(p + 0x6c) - *(f32*)(p + 0x64) > sTzokZero) {
         ret = fn_801F2DB4(p, 0x4e554c4c, 0x4e554c4c, 0);
         if (ret) {
             Tzok_SetState(p, 7);
@@ -183,8 +185,8 @@ extern "C" void fn_801CC640(s32 idx, s32* id, JGeometry::TVec3f* off);
 extern "C" void Slk2_SetState(void* p, s32 st);
 extern "C" s32 fn_802070B4(u8* p) {
     if (p[0xc4] != 0 || *(s32*)(p + 0x248) == 3 || *(s32*)(p + 0x248) == 4 ||
-        *(f32*)(p + 0x78) - *(f32*)(p + 0x70) <= lbl_8053F8AC ||
-        *(f32*)(p + 0x7c) - *(f32*)(p + 0x74) <= lbl_8053F8AC) {
+        *(f32*)(p + 0x78) - *(f32*)(p + 0x70) <= sTzokZero ||
+        *(f32*)(p + 0x7c) - *(f32*)(p + 0x74) <= sTzokZero) {
         return 0;
     }
     s32 idx;
@@ -193,7 +195,7 @@ extern "C" s32 fn_802070B4(u8* p) {
     JGeometry::TVec3f alt;
     JGeometry::TVec3f off;
     u32 box[4];
-    off.set(lbl_8053F8AC, lbl_8053F8AC, lbl_8053F8AC);
+    off.set(sTzokZero, sTzokZero, sTzokZero);
     u8 useOff = 0;
     u8 isB = 0;
     u8 isC = 0;

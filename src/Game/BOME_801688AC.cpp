@@ -61,7 +61,7 @@ s32 GetPlayerFormation(s32 idx);
 s32 fn_8022E23C(s32 idx, void* p);
 void fn_8022CC20(s32 idx);
 u8 IsPlayerLinked(s32 idx);
-void fn_8023DFF4(s32 idx, Vec* pos = 0);
+void Player_AddDisplacement(s32 idx, Vec* pos = 0);
 }
 
 struct SwbmDrawParam {
@@ -113,10 +113,10 @@ struct SwbmResMgr {
     virtual void* getRes(u32 type, const char* name);
 };
 
-extern u8* lbl_8053AAF8;
-extern u8* lbl_8053AB10;
+extern u8* gGameContext;
+extern u8* gGraphicsMgr;
 extern const char lbl_80466350[];
-extern "C" void fn_802F86CC(void* mgr, void* pos, void* res, s32 id, f32 sx, f32 sy, SwbmDrawParam* prm);
+extern "C" void Map_DrawSpriteFrame(void* mgr, void* pos, void* res, s32 id, f32 sx, f32 sy, SwbmDrawParam* prm);
 extern "C" void Actor_SyncSpriteToGba(void* p, s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 
 extern "C" char __vt__4BOME[];
@@ -255,7 +255,7 @@ extern "C" s32 fn_80168C38(char* this_) {
                 JGeometry::TVec3<f32> d(*(Vec*)(this_ + 0xc));
                 ptr = (Vec*)GetPlayerPosition(i);
                 d.sub(*(JGeometry::TVec3<f32>*)ptr);
-                fn_8023DFF4(i, &d);
+                Player_AddDisplacement(i, &d);
             }
         }
     }
@@ -274,8 +274,8 @@ extern "C" void fn_80168E78(char* this_) {
     prm.m60 = 0x11;
     s32 id = *(s32*)(this_ + 0x250) + 0x69;
     if (*(s32*)(this_ + 4) < 8) {
-        void* res = (*(SwbmResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('SOB ', lbl_80466350);
-        fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, res, id, 1.0f, 1.0f, &prm);
+        void* res = (*(SwbmResMgr**)(gGameContext + GAME_UI_ARCHIVE))->getRes('SOB ', lbl_80466350);
+        Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), this_ + 0xc, res, id, 1.0f, 1.0f, &prm);
     }
     Actor_SyncSpriteToGba(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, *(s32*)(this_ + 0x250) + 0x69, 0, 2,
                 -1, 0, 0, 0);
@@ -290,7 +290,7 @@ extern "C" u8 fn_8022C274(s32);
 extern "C" u8 fn_8022D75C(s32);
 extern "C" s32 fn_802373EC(s32);
 extern "C" u8 fn_801F6758(void*, s32, f32);
-extern "C" void fn_8030C210(void*, void*);
+extern "C" void Camera_AddFocusPoint(void*, void*);
 extern "C" void Actor_PlaySound(void*, u32, s32);
 extern "C" void fn_802A20F0(void*, void*, s32, s32, s32, s32);
 extern u8* lbl_8053AC98;
@@ -436,7 +436,7 @@ fn_80168C38((char*)p);
 break;
 }
 JGeometry::TVec3<f32> draw((*(f32*)(p+0xc)),(*(f32*)(p+0x10))-(*(f32*)(p+0x14)),0.0f);
-fn_8030C210(*(void**)(lbl_8053AB10+0x24),&draw);
+Camera_AddFocusPoint(*(void**)(gGraphicsMgr+0x24),&draw);
 if(*(s32*)(p+0x234)>0)--*(s32*)(p+0x234);
 if(*(s32*)(p+0x238)>0)--*(s32*)(p+0x238);
 if(*(s32*)(p+0x23c)>0)--*(s32*)(p+0x23c);

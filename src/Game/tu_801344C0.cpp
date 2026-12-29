@@ -18,10 +18,10 @@ extern "C" {
 extern u8 lbl_80529DEC[];
 extern const _GXRenderModeObj lbl_8048C1B8;
 extern const _GXRenderModeObj lbl_8048C17C;
-extern u8 lbl_8051C1A0[];
+extern u8 gSaveCardManager[];
 extern s32 lbl_8053ADE8;
 extern u8* lbl_8053AAF0;
-extern u8* lbl_8053AAF8;
+extern u8* gGameContext;
 extern void* lbl_8053ACA8;
 void OSSetSaveRegion(void*, void*);
 u32 OSGetResetCode(void);
@@ -127,7 +127,7 @@ void main(void)
     pad3._a8 = 0;
     JFWDisplay::createManager(0, JKRHeap::sSystemHeap, JUTXfb::EXfbNumber(2), true);
     JFWDisplay::getManager()->clearAllXfb();
-    fn_803BA980(lbl_8051C1A0);
+    fn_803BA980(gSaveCardManager);
     gameHeap = create__12JKRSolidHeapFUlP7JKRHeapb(0x180000, JKRHeap::sRootHeap, false);
     void* solidHeap = gameHeap;
     gameHeap = create__10JKRExpHeapFUlP7JKRHeapb(0xffffffff, JKRHeap::sRootHeap, false);
@@ -152,7 +152,7 @@ void main(void)
 
     for (;;) {
         do {
-            fn_803B9E2C(lbl_8051C1A0);
+            fn_803B9E2C(gSaveCardManager);
             if (DVDGetDriveStatus() != DVD_STATE_FATAL_ERROR) {
                 JUTGamePad_read();
             }
@@ -178,10 +178,10 @@ void main(void)
         if (lbl_8053AAF0[BOOT_SCREEN_STATE] >= 4) {
             JFWDisplay::getManager()->beginRender();
             if (lbl_80529DEC[0x251] == 0) {
-                fn_80136828(lbl_8053AAF8);
+                fn_80136828(gGameContext);
             }
             JFWDisplay::getManager()->endRender();
-            fn_80137300(lbl_8053AAF8);
+            fn_80137300(gGameContext);
             JFWDisplay::getManager()->endFrame();
         } else {
             JFWDisplay::getManager()->beginRender();
@@ -193,7 +193,7 @@ void main(void)
                 ((void (*)(void*))fn_803FF2C4)(bootState);
                 void* gameContext = __nw__FUl(0x11c);
                 if (gameContext != NULL) fn_80139300();
-                lbl_8053AAF8 = (u8*)gameContext;
+                gGameContext = (u8*)gameContext;
                 fn_80138C9C(gameContext);
                 JFWDisplay::getManager()->endFrame();
             } else {

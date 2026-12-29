@@ -52,7 +52,7 @@ struct DbrkRandom {
     }
 };
 struct DbrkGame { u8 pad[GAME_RNG_SEED]; DbrkRandom rnd; };
-extern DbrkGame* lbl_8053AAF8;
+extern DbrkGame* gGameContext;
 
 extern const f32 lbl_8053D024;
 extern const f32 lbl_8053D028;
@@ -70,8 +70,8 @@ extern "C" u8 fn_802379E4(s32 idx, void* pos);
 extern "C" void SpawnParticleEffect(u32 room, void* pos, f32 f, s32 se, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void Actor_PlaySound(void* a, s32 b, s32 c);
 extern "C" s32 fn_801F3D94(void* a, s32 b);
-extern "C" u8 fn_801F2618(void* a, s32 b, s32 c);
-extern "C" void fn_801F2B7C(void* a, s32 b, s32 c, s32 d);
+extern "C" u8 Actor_ResolveTerrainCollision(void* a, s32 b, s32 c);
+extern "C" void Actor_HitOverlappingPlayers(void* a, s32 b, s32 c, s32 d);
 extern "C" s32 fn_801A6108(s32 h, void* box, void* pos);
 extern "C" s32 fn_801A4D1C(s32 h, void* box, void* pos);
 extern "C" s32 fn_801A46FC(s32 h, void* box, void* pos);
@@ -104,7 +104,7 @@ extern "C" void fn_80145374(char* this_) {
 
     if (fn_801F3D94(this_, 1) != 0) {
         ((JGeometry::TVec3<f32>*)(this_ + 0x3c))->set(lbl_8053D028, lbl_8053D028, lbl_8053D028);
-        fn_801F2618(this_, 0, 0);
+        Actor_ResolveTerrainCollision(this_, 0, 0);
         return;
     }
 
@@ -124,7 +124,7 @@ extern "C" void fn_80145374(char* this_) {
                     *(f32*)(this_ + 0x3c) = lbl_8053D028;
                     *(s32*)(this_ + 0x230) = 2;
                 }
-                fn_801F2618(this_, 0, 0);
+                Actor_ResolveTerrainCollision(this_, 0, 0);
                 return;
             }
         }
@@ -144,7 +144,7 @@ extern "C" void fn_80145374(char* this_) {
                 *(f32*)(this_ + 0x3c) = lbl_8053D028;
                 *(s32*)(this_ + 0x230) = 2;
             }
-            fn_801F2618(this_, 0, 0);
+            Actor_ResolveTerrainCollision(this_, 0, 0);
             return;
         }
     } else {
@@ -170,9 +170,9 @@ extern "C" void fn_80145374(char* this_) {
     }
 
     *(JGeometry::TVec3<f32>*)(this_ + 0xc) += *(JGeometry::TVec3<f32>*)(this_ + 0x3c);
-    u8 hit = fn_801F2618(this_, 0, 0);
+    u8 hit = Actor_ResolveTerrainCollision(this_, 0, 0);
     if (*(s32*)(this_ + 0x230) != 2 && *(s32*)(this_ + 0x230) != 3 && *(s32*)(this_ + 0x230) != 4) {
-        fn_801F2B7C(this_, -100, -1, 1);
+        Actor_HitOverlappingPlayers(this_, -100, -1, 1);
     }
 
     switch (*(s32*)(this_ + 0x230)) {
@@ -190,13 +190,13 @@ extern "C" void fn_80145374(char* this_) {
         *(s32*)(this_ + 0x234) = 8;
         if (*(s32*)(this_ + 0x238) == 0 && *(s32*)(this_ + 0x254) == 0) {
             if ((*(u32*)(this_ + 0x98) & 2) == 0) {
-                if (lbl_8053AAF8->rnd.get_ufloat_1() < lbl_8053D024) {
+                if (gGameContext->rnd.get_ufloat_1() < lbl_8053D024) {
                     *(s32*)(this_ + 0x98) = 2;
                 } else {
                     *(s32*)(this_ + 0x98) = 3;
                 }
             } else {
-                if (lbl_8053AAF8->rnd.get_ufloat_1() < lbl_8053D024) {
+                if (gGameContext->rnd.get_ufloat_1() < lbl_8053D024) {
                     *(s32*)(this_ + 0x98) = 0;
                 } else {
                     *(s32*)(this_ + 0x98) = 1;
@@ -217,7 +217,7 @@ extern "C" void fn_80145374(char* this_) {
                 break;
             }
             *(s32*)(this_ + 0x234) = 0;
-            *(s32*)(this_ + 0x238) = (s32)(lbl_8053D030 * lbl_8053AAF8->rnd.get_ufloat_1()) + 50;
+            *(s32*)(this_ + 0x238) = (s32)(lbl_8053D030 * gGameContext->rnd.get_ufloat_1()) + 50;
             *(s32*)(this_ + 0x230) = 1;
         }
         break;
@@ -228,7 +228,7 @@ extern "C" void fn_80145374(char* this_) {
                 *(s32*)(this_ + 0x24c) = 1;
             }
             *(s32*)(this_ + 0x234) = 8;
-            *(s32*)(this_ + 0x238) = (s32)(lbl_8053D030 * lbl_8053AAF8->rnd.get_ufloat_1()) + 50;
+            *(s32*)(this_ + 0x238) = (s32)(lbl_8053D030 * gGameContext->rnd.get_ufloat_1()) + 50;
             ((JGeometry::TVec3<f32>*)(this_ + 0x3c))->set(lbl_8053D028, lbl_8053D028, lbl_8053D028);
             *(s32*)(this_ + 0x230) = 0;
         }
@@ -246,7 +246,7 @@ extern "C" void fn_80145374(char* this_) {
         break;
     case 4:
         if (*(s32*)(this_ + 0x23c) == 0) {
-            *(s32*)(this_ + 0x98) = (s32)(lbl_8053D034 * lbl_8053AAF8->rnd.get_ufloat_1()) & 3;
+            *(s32*)(this_ + 0x98) = (s32)(lbl_8053D034 * gGameContext->rnd.get_ufloat_1()) & 3;
             switch (*(s32*)(this_ + 0x98)) {
             case 0:
                 ((JGeometry::TVec3<f32>*)(this_ + 0x3c))->set(lbl_8053D020, lbl_8053D028, lbl_8053D028);
@@ -287,7 +287,7 @@ extern "C" void fn_80145C70(char* this_) {
     *(f32*)(this_ + 0x84) = a;
     *(f32*)(this_ + 0x88) = b;
     *(f32*)(this_ + 0x8c) = b;
-    *(s32*)(this_ + 0x98) = (s32)(lbl_8053D034 * lbl_8053AAF8->rnd.get_ufloat_1()) & 3;
+    *(s32*)(this_ + 0x98) = (s32)(lbl_8053D034 * gGameContext->rnd.get_ufloat_1()) & 3;
     *(s32*)(this_ + 0x234) = 0;
     *(s32*)(this_ + 0x238) = 0;
     *(s32*)(this_ + 0x23c) = 0;

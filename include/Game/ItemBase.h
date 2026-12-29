@@ -70,7 +70,7 @@ struct DrawRec {
     /* 0x1c */ union { s8 b1c; s8 mLayer; };         /* 1024 units deep */
     /* 0x1d */ union { s8 b1d; s8 mSubLayer; };      /* 128 units deep */
     /* 0x1e */ u8 b1e;
-    /* 0x1f */ u8 b1f;
+    /* 0x1f */ union { u8 b1f; u8 mScaleWithHeight; }; /* drawn larger the higher it is */
     /* 0x20 */ u8 b20;
     /* 0x21 */ u8 b21;
     /* 0x22 */ u8 b22;
@@ -132,6 +132,21 @@ enum ItemBombHit {
     ITEM_BOMB_ACTOR_ID = 0x48424D42, // 'HBMB'
     ITEM_BOMB_HIT_SOUND = 0x40005,
     ITEM_BOMB_HIT_FRAMES = 180
+};
+
+struct PushBlockLayout {
+    u8 unk_000[0x90];
+    u32 spawnParam;
+    u8 unk_094[0x198 - 0x94];
+    void* roomHandle;
+    u8 unk_19C[0x238 - 0x19C];
+    f32 probeOrigin[3];
+    u8 unk_244[0x250 - 0x244];
+    f32 offset[3];
+    s32 linkedHandles[16];
+    s32 linkCount;
+    u8 unk_2A0[0x2DC - 0x2A0];
+    f32 areaCenters[16][2];
 };
 
 class ItemBase {

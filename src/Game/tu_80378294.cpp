@@ -20,10 +20,10 @@ extern "C" int ActorPool_FindNextOfType(void* pool, unsigned int type, int after
 extern "C" void* ActorPool_GetByHandle(void* reg, int id);
 extern "C" void* GetPlayerPosition(int i);
 extern "C" unsigned char fn_8023077C(void);
-extern "C" void fn_80230498(int i, void* p, int a, int b, int c, int d, int e);
-extern "C" void fn_80230FD0(int i, int a);
+extern "C" void SetPlayerPoseAtPosition(int i, void* p, int a, int b, int c, int d, int e);
+extern "C" void PlayPlayerSoundByIndex(int i, int a);
 extern "C" unsigned char fn_80230534(int a);
-extern "C" void fn_801F0D20(void* this_, int id);
+extern "C" void Actor_PlayJingle(void* this_, int id);
 extern "C" void detach__5ActorFv(void* this_);
 extern int lbl_804751A8[];
 extern const f32 lbl_80542FD8;
@@ -36,7 +36,7 @@ extern const f32 lbl_80542FF0;
 extern const f64 lbl_80542FF8;
 extern const f32 lbl_80543000;
 extern const f32 lbl_80543004;
-extern "C" void fn_80239914(void* box, int room, int handle);
+extern "C" void Players_RegisterArea(void* box, int room, int handle);
 extern "C" void* fn_8020D58C(void);
 extern "C" void fn_8020D7D0(void* pos, int handle);
 extern "C" int SpawnParticleEffect(int room, void* pos, f32 scale, int a, int b, int c, int d, int e, int f);
@@ -44,8 +44,8 @@ extern "C" void Actor_PlaySound(void* this_, int id, int arg);
 extern "C" void* fn_801902C0(void);
 
 extern "C" void fn_802F745C(void* mgr, void* pos, void* res, DrawRec* rec);
-extern "C" void* fn_804032E8(u32 type, const char* name);
-extern "C" void* lbl_8053AB10;
+extern "C" void* Archive10_GetResource(u32 type, const char* name);
+extern "C" void* gGraphicsMgr;
 extern int __float_epsilon[];
 extern f32 lbl_80542FD0;
 extern f32 lbl_80542FD4;
@@ -72,9 +72,9 @@ extern "C" void fn_80378294(void* param_1) {
             vec[3][1] = s;
             rec.w18 = vec;
         }
-        void* res = fn_804032E8(0x54494D47, lbl_804751E4);
+        void* res = Archive10_GetResource(0x54494D47, lbl_804751E4);
         if (*(int*)(p + 4) < 8) {
-            fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), p + 0xc, res, &rec);
+            fn_802F745C(*(void**)((u8*)gGraphicsMgr + 0x20), p + 0xc, res, &rec);
         }
     }
 }
@@ -95,14 +95,14 @@ extern "C" int fn_8037845C(void* param_1) {
             p[0x91] = 0x32;
             p[0x93] = 0;
             for (i = 0; i < 4; i++) {
-                fn_80230498(i, GetPlayerPosition(i), 0xe8, 0xff, -0x80, -0x80, 1);
+                SetPlayerPoseAtPosition(i, GetPlayerPosition(i), 0xe8, 0xff, -0x80, -0x80, 1);
             }
         }
         return 1;
     }
     if (p[0x93] == 0 && p[0x91] > 0x1e) {
         for (i = 0; i < 4; i++) {
-            fn_80230498(i, GetPlayerPosition(i), 0xe8, 0xff, -0x80, -0x80, 1);
+            SetPlayerPoseAtPosition(i, GetPlayerPosition(i), 0xe8, 0xff, -0x80, -0x80, 1);
         }
         return 1;
     }
@@ -112,9 +112,9 @@ extern "C" int fn_8037845C(void* param_1) {
             p[0x93]++;
             p[0x91] = lbl_804751A8[p[0x93]];
             do {
-                fn_80230498(i, GetPlayerPosition(i), p[0x93] + 0xdb, 0xff, -0x80, -0x80, 1);
+                SetPlayerPoseAtPosition(i, GetPlayerPosition(i), p[0x93] + 0xdb, 0xff, -0x80, -0x80, 1);
                 if (p[0x93] == 1) {
-                    fn_80230FD0(i, 0x10001);
+                    PlayPlayerSoundByIndex(i, 0x10001);
                 }
                 i++;
             } while (i < 4);
@@ -124,7 +124,7 @@ extern "C" int fn_8037845C(void* param_1) {
         }
     } else if (p[0x91] == 0 && fn_80230534(0)) {
         p[0x92] = -1;
-        fn_801F0D20(param_1, 3);
+        Actor_PlayJingle(param_1, 3);
         ((Actor*)param_1)->v10(0xff, 1);
         detach__5ActorFv(param_1);
     }
@@ -254,7 +254,7 @@ static inline void startShake(char* p) {
     *(int*)(p + 0x248) = 4;
     *(int*)(p + 0x24c) = 0;
     for (int i = 0; i < 4; i++) {
-        fn_80230498(i, GetPlayerPosition(i), 0xe8, 0xff, -0x80, -0x80, 1);
+        SetPlayerPoseAtPosition(i, GetPlayerPosition(i), 0xe8, 0xff, -0x80, -0x80, 1);
     }
 }
 
@@ -281,7 +281,7 @@ extern "C" void MeltBlock_Update(void* actor) {
         hitBox.y0 += *(f32*)(self + 0x10);
         hitBox.x1 += *(f32*)(self + 0xc);
         hitBox.y1 += *(f32*)(self + 0x10);
-        fn_80239914(&hitBox, *(int*)(self + 0x4), *(int*)(self + 0x198));
+        Players_RegisterArea(&hitBox, *(int*)(self + 0x4), *(int*)(self + 0x198));
         handle = *(int*)(self + 0x198);
         list = (unsigned char*)fn_8020D58C();
         fn_8020D7D0(list + list[0] * 0x784 + 4, handle);

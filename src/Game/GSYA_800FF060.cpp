@@ -16,7 +16,7 @@
 #undef Vec
 #include "Game/Actor.h"
 
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern "C" s32 Game_CountActivePlayers(void* game);
 extern u8* lbl_8053AF00;
 extern const f32 lbl_8053C110;
@@ -53,18 +53,17 @@ extern "C" void* fn_800FF060(void* this_, s16 freeFlag) {
 #pragma opt_common_subs off
 extern "C" void fn_800FF0C0(Actor* this_) {
     s32 minutes;
-    s32 value;
     s32 i;
     s32 count;
     JGeometry::TVec3<f32> saved;
     s32 state = *(s32*)((u8*)this_ + 0x230);
     if (state == 4 || (u32)(state - 5) <= 1 || state == 7) {
-        count = Game_CountActivePlayers(lbl_8053AAF8);
+        count = Game_CountActivePlayers(gGameContext);
         for (i = 0; i < count; i++) {
             lbl_8053AF00[0x30] |= (u8)(1 << i);
-            value = *(s32*)((u8*)this_ + 0x250 + i * 4);
+            s32 value = *(s32*)((u8*)this_ + 0x250 + i * (s32)sizeof(s32));
             minutes = value / 60;
-            s32 rem = value - minutes * 60;
+            int rem = value - minutes * 60;
             s32 frac = (s32)((f32)rem / lbl_8053C110);
             (lbl_8053AF00 + 0x2c)[i] = minutes;
             (lbl_8053AF00 + 0x28)[i] = frac;
@@ -88,9 +87,8 @@ extern "C" void fn_800FF0C0(Actor* this_) {
     }
     s32 variant = *(u8*)((u8*)this_ + 0x235);
     s32 id = *(s32*)((u8*)this_ + 0x23c);
-    variant <<= 1;
-    id = variant + id;
-    id += 0x311;
+    variant *= 2;
+    id += variant + 0x311;
     Actor_DrawSprite(this_, lbl_80463B8C, (void*)id, 0, 0, lbl_8053C118, lbl_8053C118);
 }
 #pragma opt_common_subs reset
@@ -109,14 +107,14 @@ struct GSYA : Actor {
     s32 chosen, audio;
     s32 savedMode[4], savedFlag[4];
 };
-extern u8* lbl_8053AB10;
+extern u8* gGraphicsMgr;
 extern u8* gSoundMgr;
-extern void* lbl_8053AED0;
+extern void* gHud;
 extern const u8 lbl_80539EA8[2];
 extern const s32 lbl_8049C848[];
 extern const f32 lbl_8053C128, lbl_8053C12C, lbl_8053C130;
-extern "C" void fn_80239914(void*, s32, s32);
-extern "C" void fn_8022FEB8(void*, s32, s32, s32, s32);
+extern "C" void Players_RegisterArea(void*, s32, s32);
+extern "C" void Players_OfferInteractionInArea(void*, s32, s32, s32, s32);
 extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u8 fn_802300EC(s32);
 extern "C" u8 fn_8038AD24(s32,s32,s32,s32,const JGeometry::TVec3f&,s32);
@@ -133,19 +131,19 @@ extern "C" void fn_802372F8(s32,s32,s32);
 extern "C" u8 Talk_IsFinished(s32,s32);
 extern "C" void fn_80230534(s32);
 extern "C" void fn_8022B278();
-extern "C" void fn_801F0D20(void*,s32);
+extern "C" void Actor_PlayJingle(void*,s32);
 extern "C" void Sound_StartBgm(void*,s32,s32,s32);
 extern "C" void* GetAreaManager();
-extern "C" void fn_802D8050(void*,s32,s32,s32);
+extern "C" void setRoomSwitch(void*,s32,s32,s32);
 extern "C" u8 fn_8023061C(s32,s32);
-extern "C" void fn_80230498(s32,void*,s32,s32,s32,s32,s32);
+extern "C" void SetPlayerPoseAtPosition(s32,void*,s32,s32,s32,s32,s32);
 extern "C" u8 IsPlayerLinked(s32);
 extern "C" u8 fn_8023A3DC(s32);
-extern "C" void fn_80458508(void*,s32);
+extern "C" void Sound_SetBgmTempoMode(void*,s32);
 extern "C" void* GetActorPool();
 extern "C" s32 fn_801F68E0(void*);
-extern "C" void fn_8030C210(void*,void*);
-extern "C" s32 fn_8022EA0C(s32);
+extern "C" void Camera_AddFocusPoint(void*,void*);
+extern "C" s32 ResolveLinkedPlayerIndex(s32);
 extern "C" void fn_8022FE80(s32,s32,s32,s32,s32);
 extern "C" void fn_801003F4(s32*);
 extern "C" void fn_8022B260();
@@ -175,7 +173,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
     box[1]+=p->field_0C.y;
     box[2]+=p->field_0C.x;
     box[3]+=p->field_0C.y;
-    fn_80239914(box,p->field_04,p->field_198);
+    Players_RegisterArea(box,p->field_04,p->field_198);
     p->tick++;
     if(p->tick==lbl_80539EA8[p->frame]){
         p->frame++;
@@ -184,7 +182,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
     }
     switch(p->state){
     case 0:
-        fn_8022FEB8(box,p->field_04,p->field_198,1,0);
+        Players_OfferInteractionInArea(box,p->field_04,p->field_198,1,0);
         p->player=Talk_GetRequestingPlayer(p->field_198);
         if(p->player>=0 && fn_802300EC(p->player)){
             s32 handle=p->field_198;
@@ -205,22 +203,22 @@ extern "C" void fn_800FF6F8(Actor* this_) {
         }
         break;
     case 1:
-        {u8* c=*(u8**)(lbl_8053AB10+0x24);
+        {u8* c=*(u8**)(gGraphicsMgr+0x24);
         if(c[0x7f5]==0){
             c[0x7f4]=1; *(s32*)(c+0x7f8)=4;
             *(f32*)(c+0x7fc)=cam.x; *(f32*)(c+0x800)=cam.y; *(f32*)(c+0x804)=cam.z;
             c[0x7f6]=0;
         }}
-        fn_8022FEB8(box,p->field_04,p->field_198,1,0);
+        Players_OfferInteractionInArea(box,p->field_04,p->field_198,1,0);
         if(fn_803865B8(p->player)){
             switch(fn_8037EFB4(p->player)){
             case 0:
-                if(Game_CountActivePlayers(lbl_8053AAF8)==1){
+                if(Game_CountActivePlayers(gGameContext)==1){
                     fn_8038470C(p->player,0x285);
                     p->state=2;p->timer=0;
                 }else{
-                    s32 count=Game_CountActivePlayers(lbl_8053AAF8);
-                    p->chosen=(s32)((f32)count*((JMARandFast*)((u8*)lbl_8053AAF8+GAME_RNG_SEED))->get_ufloat_1());
+                    s32 count=Game_CountActivePlayers(gGameContext);
+                    p->chosen=(s32)((f32)count*((JMARandFast*)((u8*)gGameContext+GAME_RNG_SEED))->get_ufloat_1());
                     if(p->chosen==4)p->chosen=3;
                     fn_803894BC(p->player,p->chosen+1);
                     fn_8038938C(p->player,p->timeFactor);
@@ -244,25 +242,25 @@ extern "C" void fn_800FF6F8(Actor* this_) {
         }
         break;
     case 2:
-        {u8* c=*(u8**)(lbl_8053AB10+0x24);
+        {u8* c=*(u8**)(gGraphicsMgr+0x24);
         if(c[0x7f5]==0){
             c[0x7f4]=1; *(s32*)(c+0x7f8)=4;
             *(f32*)(c+0x7fc)=cam.x; *(f32*)(c+0x800)=cam.y; *(f32*)(c+0x804)=cam.z;
             c[0x7f6]=0;
         }}
-        fn_8022FEB8(box,p->field_04,p->field_198,1,0);
+        Players_OfferInteractionInArea(box,p->field_04,p->field_198,1,0);
         if(Talk_IsFinished(p->player,p->field_198)){
             p->state=0;p->timer=0;fn_80230534(0);
         }
         break;
     case 3:
-        {u8* c=*(u8**)(lbl_8053AB10+0x24);
+        {u8* c=*(u8**)(gGraphicsMgr+0x24);
         if(c[0x7f5]==0){
             c[0x7f4]=1; *(s32*)(c+0x7f8)=4;
             *(f32*)(c+0x7fc)=cam.x; *(f32*)(c+0x800)=cam.y; *(f32*)(c+0x804)=cam.z;
             c[0x7f6]=0;
         }}
-        fn_8022FEB8(box,p->field_04,p->field_198,1,0);
+        Players_OfferInteractionInArea(box,p->field_04,p->field_198,1,0);
         if(Talk_IsFinished(p->player,p->field_198)){
             p->player=p->chosen;p->state=4;p->timer=0;
             p->time=p->timeFactor*60;
@@ -270,11 +268,11 @@ extern "C" void fn_800FF6F8(Actor* this_) {
             p->nextPlayer=-2;p->swapTimer=0;
             p->scores[0]=0;p->scores[1]=0;p->scores[2]=0;p->scores[3]=0;p->timeFactor=0;
             fn_80230534(0);fn_802308E0(p->player);fn_8022B278();
-            fn_801F0D20(p,0x3a);
+            Actor_PlayJingle(p,0x3a);
             p->audio=*(s32*)(gSoundMgr+SOUND_CURRENT_BGM);
             Sound_StartBgm(gSoundMgr,0x1000007,1,0);
             u32 flag=p->flag;
-            if(flag)fn_802D8050(GetAreaManager(),flag,1,0xff);
+            if(flag)setRoomSwitch(GetAreaManager(),flag,1,0xff);
         }
         break;
     case 4:
@@ -284,7 +282,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
         if(p->nextPlayer>=0){
             p->swapTimer++;
             if(p->swapTimer==15){
-                fn_801F0D20(p,0x2a);
+                Actor_PlayJingle(p,0x2a);
                 fn_802372F8(p->player,0,1);
                 p->player=p->nextPlayer;
                 fn_802372F8(p->player,5,1);
@@ -295,8 +293,8 @@ extern "C" void fn_800FF6F8(Actor* this_) {
         }else if(p->nextPlayer==-2){
             probe=*(JGeometry::TVec3f*)GetPlayerPosition(p->player);
             if((p->time&7)==0)p->swapTimer++;
-            fn_80230498(p->player,&probe,(p->swapTimer&3)+0xbd,0xff,-128,-128,1);
-            if(p->time%60==59)fn_801F0D20(p,0x3f);
+            SetPlayerPoseAtPosition(p->player,&probe,(p->swapTimer&3)+0xbd,0xff,-128,-128,1);
+            if(p->time%60==59)Actor_PlayJingle(p,0x3f);
         }else if(p->nextPlayer==-1){
             for(int i=0;i<4;i++){
                 if(!IsPlayerLinked(i) && fn_8023A3DC(i) && p->player!=i){
@@ -307,22 +305,22 @@ extern "C" void fn_800FF6F8(Actor* this_) {
         p->time--;
         if(p->nextPlayer==-1){
             p->scores[p->player]++;
-            if(p->scores[p->player]>=3000)fn_80458508(gSoundMgr,1);
-            else fn_80458508(gSoundMgr,0);
+            if(p->scores[p->player]>=3000)Sound_SetBgmTempoMode(gSoundMgr,1);
+            else Sound_SetBgmTempoMode(gSoundMgr,0);
         }
         for(int i=0;i<4;i++)if(p->scores[i]==3600)p->finished=1;
         if(p->time==0 || p->finished){
             fn_801F68E0(GetActorPool());
             p->state=5;p->timer=0;
-            fn_801F0D20(p,0x3b);p->direction=2;fn_80458508(gSoundMgr,0);
+            Actor_PlayJingle(p,0x3b);p->direction=2;Sound_SetBgmTempoMode(gSoundMgr,0);
         }
         break;
     case 5:{
-        fn_8030C210(*(void**)(lbl_8053AB10+0x24),&p->field_0C);
+        Camera_AddFocusPoint(*(void**)(gGraphicsMgr+0x24),&p->field_0C);
         p->timer++;
         s32 status=fn_801F68E0(GetActorPool());
         if(p->timer>50 && status==1){
-            p->player=fn_8022EA0C(p->player);
+            p->player=ResolveLinkedPlayerIndex(p->player);
             fn_8022FE80(p->player,GetPlayerRoom(p->player),p->field_198,0,0);
             if(Talk_GetRequestingPlayer(p->field_198)>=0){
                 fn_801003F4((s32*)p);
@@ -331,19 +329,19 @@ extern "C" void fn_800FF6F8(Actor* this_) {
                 s32 room=p->field_04;
                 fn_8038AD24(p->player,0x26e,handle,room,(temp1=pos,temp1),2);
                 p->state=6;p->timer=0;
-                fn_8022B260();fn_80138B7C(lbl_8053AAF8);p->timer=0;
+                fn_8022B260();fn_80138B7C(gGameContext);p->timer=0;
             }
         }
         break;}
     case 6:
-        fn_8030C210(*(void**)(lbl_8053AB10+0x24),&p->field_0C);
+        Camera_AddFocusPoint(*(void**)(gGraphicsMgr+0x24),&p->field_0C);
         fn_8022FE80(p->player,GetPlayerRoom(p->player),p->field_198,0,0);
         if(fn_803865B8(p->player)){
             if(p->timer>0){
                 s32 reward=lbl_8049C848[p->rank[p->timer-1]];
-                if(reward)fn_8043D874(lbl_8053AED0,p->order[p->timer-1],reward,0);
+                if(reward)fn_8043D874(gHud,p->order[p->timer-1],reward,0);
             }
-            if(p->timer<Game_CountActivePlayers(lbl_8053AAF8)){
+            if(p->timer<Game_CountActivePlayers(gGameContext)){
                 fn_803894BC(p->player,p->order[p->timer]+1);
                 switch(p->rank[p->timer]){
                 case 0:message=0x36b;break;
@@ -359,7 +357,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
         }
         break;
     case 7:
-        fn_8030C210(*(void**)(lbl_8053AB10+0x24),&p->field_0C);
+        Camera_AddFocusPoint(*(void**)(gGraphicsMgr+0x24),&p->field_0C);
         fn_8022FE80(p->player,GetPlayerRoom(p->player),p->field_198,0,0);
         if(fn_803865B8(p->player) && fn_80384C58(p->player,p->field_198)){
             p->v10(0xff,1);
@@ -369,7 +367,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
         }
         break;
     case 8:
-        fn_8022FEB8(box,p->field_04,p->field_198,1,0);
+        Players_OfferInteractionInArea(box,p->field_04,p->field_198,1,0);
         p->player=Talk_GetRequestingPlayer(p->field_198);
         if(p->player>=0){
             s32 handle=p->field_198;
@@ -389,7 +387,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
         }
         break;
     case 9:
-        fn_8022FEB8(box,p->field_04,p->field_198,1,0);
+        Players_OfferInteractionInArea(box,p->field_04,p->field_198,1,0);
         if(Talk_IsFinished(p->player,p->field_198)){p->state=8;p->timer=0;}
         break;
     }
@@ -398,12 +396,12 @@ extern "C" void fn_800FF6F8(Actor* this_) {
 extern "C" s32 Game_CountActivePlayers(void* game);
 extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D7844(void* mgr, s32 flag, s32 idx);
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern u32 lbl_80543F18;
 extern "C" void fn_801003F4(s32* this_) {
     s32 k = 0;
     u32 used = lbl_80543F18;
-    s32 count = Game_CountActivePlayers(lbl_8053AAF8);
+    s32 count = Game_CountActivePlayers(gGameContext);
     for (s32 i = 0; i < count; i++) {
         if (this_[0x94 + i] == 0) {
             fn_802D7844(GetAreaManager(), 1, i);

@@ -5,14 +5,7 @@
 #include "JSystem/JMath/JMath.h"
 #include "JSystem/JGeometry.h"
 #include "Game/ItemBase.h"
-
-class Ltzr : public ItemBase {
-public:
-    virtual void v39();
-    virtual void v40();
-    virtual void v41();
-    virtual void v42();
-};
+#include "Game/Ltzr.h"
 
 // ---- from src/Game/Ltzr_ctor_80340C60.cpp ----
 extern "C" void __construct_array(void* ptr, void* ctor, void* dtor, u32 size, u32 n);
@@ -44,7 +37,7 @@ extern "C" void fn_8033FC4C(Mtx m, LtzrVec scale, LtzrVec rot, LtzrVec trans);
 extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" u8 fn_80233E40(s32);
 extern "C" f32* GetPlayerPosition(s32);
-extern "C" void fn_8023DFF4(s32, f32*);
+extern "C" void Player_AddDisplacement(s32, f32*);
 extern "C" void* SpawnParticleEffect(void*, void*, f32, s32, s32, s32, s32, s32, s32);
 
 extern "C" void* fn_8033F9A0(void* this_, s16 flag) {
@@ -58,66 +51,71 @@ extern "C" void* fn_8033F9A0(void* this_, s16 flag) {
     return this_;
 }
 
-extern "C" void fn_8033FA00(char* p) {
+// Draws the Zora, then the pad it hides under. The pad rises and sinks with the Zora's head, so its
+// height (z) and drawing layer depend on the Zora's animation frame.
+extern "C" void fn_8033FA00(Ltzr* ltzr) {
     fn_801BA670();
     DrawRec rec;
-    Mtx m;
+    Mtx padMtx;
     f32 trans[3];
     f32 scale[3];
     f32 rot[3];
-    s32 iVar1;
+    s32 state;
 
     rec.b20 = 0;
     rec.b21 = 1;
-    rec.b1c = 0;
-    PSMTXIdentity(m);
+    rec.mLayer = 0;
+    PSMTXIdentity(padMtx);
     trans[2] = lbl_80542268;
     trans[1] = lbl_80542268;
     trans[0] = lbl_80542268;
-    iVar1 = *(s32*)(p + 0x248);
-    if (iVar1 != 0) {
-        switch (*(u32*)(p + 0x280)) {
+    state = ltzr->m248;
+    if (state != ZNRA_STATE_HIDDEN) {
+        switch (*(u32*)(ltzr->m270 + LTZR_ANIM_FRAME_OFFSET)) {
+        // on the Zora's head, bobbing a little
         case 0:
         case 4:
             trans[2] = lbl_8054226C;
-            rec.b1d = 1;
+            rec.mSubLayer = 1;
             break;
         case 1:
         case 3:
         case 5:
         case 7:
             trans[2] = lbl_80542270;
-            rec.b1d = 1;
+            rec.mSubLayer = 1;
             break;
         case 2:
         case 6:
             trans[2] = lbl_80542274;
-            rec.b1d = 1;
+            rec.mSubLayer = 1;
             break;
+        // just above the water
         case 8:
             trans[2] = lbl_80542278;
-            rec.b1d = 0;
+            rec.mSubLayer = 0;
             break;
+        // on the water
         default:
-            if (iVar1 == 2 || iVar1 == 5) {
-                rec.b1d = 0;
+            if (state == ZNRA_STATE_RISING || state == ZNRA_STATE_DIVING) {
+                rec.mSubLayer = 0;
             } else {
-                rec.b1d = -1;
+                rec.mSubLayer = -1;
             }
             break;
         }
     } else {
-        rec.b1d = -1;
+        rec.mSubLayer = -1;
     }
     rot[0] = 0.0f;
     rot[1] = 0.0f;
     rot[2] = 0.0f;
-    scale[0] = *(f32*)(p + 0x2b4);
-    scale[1] = *(f32*)(p + 0x2b4);
-    scale[2] = *(f32*)(p + 0x2b4);
-    ((void (*)(Mtx, f32*, f32*, f32*))fn_8033FC4C)(m, scale, rot, trans);
-    rec.w18 = m;
-    Actor_DrawSprite(p, lbl_80471EB0, 0x173, &rec, -1, lbl_8054227C, lbl_8054227C);
+    scale[0] = ltzr->mPadScale;
+    scale[1] = ltzr->mPadScale;
+    scale[2] = ltzr->mPadScale;
+    ((void (*)(Mtx, f32*, f32*, f32*))fn_8033FC4C)(padMtx, scale, rot, trans);
+    rec.mMatrix = padMtx;
+    Actor_DrawSprite(ltzr, lbl_80471EB0, LTZR_PAD_SPRITE, &rec, -1, lbl_8054227C, lbl_8054227C);
 }
 
 extern "C" void fn_8033FC4C(Mtx m, LtzrVec scale, LtzrVec rot, LtzrVec trans) {
@@ -157,7 +155,7 @@ extern "C" void fn_8022DF48(s32);
 extern "C" s32 Actor_FindPlayerInRange(void*, void*, f32);
 extern "C" u8 AnmSeqCtrl_IsEndPass(void*);
 extern "C" u8 AnmSeqCtrl_IsEndStop(void*);
-extern "C" void fn_801CD950(f32*, f32, f32);
+extern "C" void ApproachByStep(f32*, f32, f32);
 extern "C" void fn_801BACE8(void*, s32);
 extern const f32 lbl_80542280;
 extern const f32 lbl_80542284;
@@ -298,7 +296,7 @@ extern "C" void fn_8033FE04(char* p) {
         ltzrResetBox(p);
         ((Ltzr*)p)->v40();
         if (lbl_805422A4 != *(f32*)(p + 0x54)) {
-            fn_801CD950((f32*)(p + 0x54), lbl_805422A4, lbl_805422A8);
+            ApproachByStep((f32*)(p + 0x54), lbl_805422A4, lbl_805422A8);
             *(f32*)(p + 0x58) = *(f32*)(p + 0x54);
             *(f32*)(p + 0x5c) = *(f32*)(p + 0x54);
         } else if (*(s32*)(p + 0x24c) >= *(s32*)(p + 0x250) && AnmSeqCtrl_IsEndPass(p + 0x270)) {
@@ -367,7 +365,7 @@ extern "C" u8 fn_80340734(void* this_) {
                     v[1] = JMath::sincosTable_.cosShort(ang + 0x3000);
                     v[0] = JMath::sincosTable_.sinShort(ang + 0x3000);
                     v[2] = lbl_80542268;
-                    fn_8023DFF4(i, v);
+                    Player_AddDisplacement(i, v);
                     found = 1;
                 }
             }
@@ -388,7 +386,7 @@ extern "C" u8 fn_80340734(void* this_) {
     return found;
 }
 
-extern "C" u8 fn_801F2740(void*, s32);
+extern "C" u8 Actor_GetOverlappingPlayerMask(void*, s32);
 extern "C" void fn_8022DC3C(s32);
 extern "C" void Player_ApplyPlatformMove(s32, const JGeometry::TVec3<f32>&);
 extern const f32 lbl_80542290;
@@ -446,7 +444,7 @@ extern "C" void Ltzr_UpdatePlayerContact(char* p) {
     for (s32 player = 0; player < 4; player++) {
         u8 onTop = ltzrTouches(p, player);
         if (fn_80233E40(player)) {
-            if ((fn_801F2740(p, -1) & (1 << player)) && (*(u32*)(p + 0x90) & 1)) {
+            if ((Actor_GetOverlappingPlayerMask(p, -1) & (1 << player)) && (*(u32*)(p + 0x90) & 1)) {
                 fn_8022DC3C(player);
             }
         } else {

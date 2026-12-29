@@ -5,8 +5,8 @@
 #include "JSystem/JMath/JMath.h"
 #include "JSystem/JGeometry/Util.h"
 
-extern char* lbl_8053AB10;
-extern "C" void fn_8030C7C4(void* mgr, f32* pos, f32 f);
+extern char* gGraphicsMgr;
+extern "C" void Camera_SetOverrideView(void* mgr, f32* pos, f32 f);
 
 // ---- Endm_dtor_802E9428.cpp ----
 extern "C" void __dt__5ActorFv(void* this_, int how);
@@ -107,7 +107,7 @@ extern "C" void fn_802E94F4(char* actor) {
         f64 centerXDouble = viewCenter.x;
         f32 centerX = (f32)centerXDouble;
         viewCenter.y = followY + centerOffset.y;
-        viewBounds = *(JGeometry::TBox2<f32>*)(*(char**)(lbl_8053AB10 + 0x24) + 0x164);
+        viewBounds = *(JGeometry::TBox2<f32>*)(*(char**)(gGraphicsMgr + 0x24) + 0x164);
         centerCopy.x = viewCenter.x;
         centerCopy.y = viewCenter.y;
         f32 half = 0.5f;
@@ -139,7 +139,7 @@ extern "C" void fn_802E94F4(char* actor) {
             }
         }
     }
-    fn_8030C7C4(*(void**)(lbl_8053AB10 + 0x24), &viewCenter.x, (f32)(s32)camera->viewWidth);
+    Camera_SetOverrideView(*(void**)(gGraphicsMgr + 0x24), &viewCenter.x, (f32)(s32)camera->viewWidth);
 }
 
 extern "C" void* GetAreaManager(void);
@@ -217,7 +217,7 @@ extern "C" u8 Endm_checkScreenEdge(char* p, const f32* __restrict pos) {
 
 extern void* lbl_8053AF30;
 extern void* lbl_8053AEF0;
-extern void* lbl_8053AED0;
+extern void* gHud;
 #pragma pool_data on
 const u8 lbl_8046F280[] = {0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,2,0,0,0,2,0,0,0,2,0,0,0,3,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,5,0,0,0,5,0,0,0,6,0,0,0,7,0,0,0,7};
 const u32 Endm_layers[] = {0,0,0,1,1,1,1,0,1,3,3,0,0,0,0,3,3};
@@ -246,13 +246,6 @@ static JGeometry::TVec2<f32> lbl_804D5730[17] = {
 extern u8* lbl_804AA0B8[];
 extern const f32 lbl_80541318;
 extern const f32 lbl_805412EC;
-extern const f32 lbl_8054131C;
-extern const f32 lbl_80541320;
-extern const f32 lbl_80541324;
-extern const f32 lbl_80541328;
-extern const f32 lbl_8054132C;
-extern const f32 lbl_80541330;
-extern const f32 lbl_80541334;
 extern "C" void* getInstance__10ScreenFadeFv();
 extern "C" void fn_80119958(void*);
 extern "C" void fn_80119998(void*, int, int, int, int, int, int, int);
@@ -267,34 +260,64 @@ extern "C" void fn_802DCD1C(void*, s32*);
 extern "C" void fn_803613D0(void*);
 extern "C" void fn_80362634(void*);
 extern "C" void fn_8036E544(void*);
+// The view's centre (the shot's point, 30 units up) and the current view box.
+static inline void Endm_getView(char* p, JGeometry::TVec2<f32>& pos, JGeometry::TBox2<f32>& bounds) {
+    JGeometry::TVec2<f32> tmp;
+    f32* dummy = &tmp.x;
+    f32 x0;
+    f32 y0;
+    x0 = *(f32*)(p + 0x250);
+    y0 = *(f32*)(p + 0x254);
+    JGeometry::TVec2<f32> off(0.0f, -30.0f);
+    tmp.x = x0;
+    tmp.y = y0;
+    pos.x = x0 + off.x;
+    pos.y = y0 + off.y;
+    bounds = *(JGeometry::TBox2<f32>*)(*(char**)(gGraphicsMgr + 0x24) + 0x164);
+    tmp.x = pos.x;
+    tmp.y = pos.y;
+}
+// Points the area manager at the shot's floor.
+static inline void Endm_setPath(char* p) {
+    u32 b;
+    u32 a;
+    a = Endm_paths[*(u8*)(p+0x28c)];
+    b = Endm_paths[*(u8*)(p+0x28c)+1];
+    char* rec = (char*)GetAreaManager();
+    *(u32*)(rec+4)=a; *(u32*)(rec+8)=b;
+}
+// Points the area manager back at the floor saved at 0x280.
+static inline void Endm_restorePath(char* p) {
+    u32 oldA;
+    u32 oldB;
+    oldA=*(u32*)(p+0x280); oldB=*(u32*)(p+0x284);
+    char* rec=(char*)GetAreaManager();
+    *(u32*)(rec+4)=oldB; *(u32*)(rec+8)=oldA;
+}
+static inline u8 Endm_isInside(const JGeometry::TBox2<f32>& box, const JGeometry::TVec3<f32>& pos) {
+    f32 x=pos.x;
+    f32 y;
+    u8 inside=0;
+    if(x>=box.i.x && (y=pos.y)>=box.i.y && x<box.f.x && y<box.f.y) inside=1;
+    return inside;
+}
+// Centres the view on the shot's point inside the camera's limits, and moves its width one step.
 static inline void Endm_updateView(char* p) {
     JGeometry::TBox2<f32> bounds;
-    JGeometry::TVec2<f32> tmp;
     JGeometry::TVec2<f32> pos;
     {
-        f32* dummy = &tmp.x;
-        f32 x0;
-        f32 y0;
-        x0 = *(f32*)(p + 0x250);
-        y0 = *(f32*)(p + 0x254);
-        JGeometry::TVec2<f32> off(0.0f, -30.0f);
-        tmp.x = x0;
-        tmp.y = y0;
-        pos.x = x0 + off.x;
+        Endm_getView(p, pos, bounds);
         f64 d = pos.x;
         f32 px = (f32)d;
-        pos.y = y0 + off.y;
-        bounds = *(JGeometry::TBox2<f32>*)(*(char**)(lbl_8053AB10 + 0x24) + 0x164);
-        tmp.x = pos.x;
-        tmp.y = pos.y;
         f32 half = 0.5f;
         f32 w = bounds.f.x - bounds.i.x;
         f32 hw = w * half;
         f32 h = bounds.f.y - bounds.i.y;
         f32 hh = h * half;
         f32 hh2 = h * half;
-        if (px + hw >= *(f32*)(p + 0x268)) {
-            pos.x = *(f32*)(p + 0x268) - hw;
+        f32 maxX = *(f32*)(p + 0x268);
+        if (px + hw >= maxX) {
+            pos.x = maxX - hw;
         } else if (px - hw <= *(f32*)(p + 0x260)) {
             pos.x = *(f32*)(p + 0x260) + hw;
         }
@@ -316,14 +339,49 @@ static inline void Endm_updateView(char* p) {
             }
         }
     }
-    fn_8030C7C4(*(void**)(lbl_8053AB10 + 0x24), &pos.x, (f32)(s32)*(f32*)(p + 0x270));
+    Camera_SetOverrideView(*(void**)(gGraphicsMgr + 0x24), &pos.x, (f32)(s32)*(f32*)(p + 0x270));
 }
 static inline u8 Endm_tick(s32* timer) {
     if (*timer) --*timer;
     return (u32)__cntlzw(*timer) >> 5;
 }
 
+#pragma inline_max_size(4000)
+#pragma inline_max_total_size(20000)
+
 extern "C" void fn_802E9B6C(char* p) {
+    s32 i;
+    s32 offset;
+    JGeometry::TVec3<f32> actorPos;
+    JGeometry::TBox2<f32> box;
+    struct Cast {
+        static inline void initFloor(char* p) {
+            u32 a = Endm_paths[*(u8*)(p+0x28c)];
+            u32 b = Endm_paths[*(u8*)(p+0x28c)+1];
+            char* rec = (char*)GetAreaManager();
+            *(u32*)(rec+4)=a; *(u32*)(rec+8)=b;
+            AreaManager_InitFloor(GetAreaManager());
+            u32 oldB;
+            u32 oldA;
+            oldA=*(u32*)(p+0x280); oldB=*(u32*)(p+0x284);
+            rec=(char*)GetAreaManager();
+            *(u32*)(rec+4)=oldB; *(u32*)(rec+8)=oldA;
+        }
+        static inline void clear() {
+        s32 offset;
+        char* a;
+        s32 count=*(s32*)(GetActorPool()+0x1008);
+        s32 i;
+        for(i=0,offset=0;i<count;offset+=4,++i) {
+            a=*(char**)(GetActorPool()+8+offset);
+            if(!a || *(u8*)(a+0x11c)!=1) continue;
+            u32 id=*(u32*)(a+0x1a0);
+            if(id==0x454f574c) { fn_803613D0(a); *(u8*)(a+0x11c)=0; }
+            else if(id==0x45455443) { fn_80362634(a); *(u8*)(a+0x11c)=0; }
+            else if(id==0x454c4b32) { fn_8036E544(a); *(u8*)(a+0x11c)=0; }
+            else if(id==0x52555059) *(u8*)(a+0x11c)=0;
+        }
+    } };
     ++*(s32*)(p + 0x234);
     switch (*(s32*)(p + 0x23c)) {
     case 0:
@@ -381,30 +439,14 @@ extern "C" void fn_802E9B6C(char* p) {
             u32 n = *(u8*)(p + 0x230);
             if (Endm_effects[n]) {
                 f32* tbl = (f32*)lbl_804D56A8;
-                fn_8043A268(lbl_8053AED0, ((u32*)lbl_8046F280)[n], Endm_layers[n],
-                    Endm_times[n], *(f32*)((char*)tbl + n*8), *(f32*)((char*)tbl + n*8 + 4));
+                fn_8043A268(gHud, ((u32*)lbl_8046F280)[n], Endm_layers[n],
+                    Endm_times[n], tbl[n*2], (&tbl[n*2])[1]);
             }
-            *(f32*)(p + 0x274) = lbl_80541318;
-            f32 cur = *(f32*)(p + 0x270);
-            if (cur != lbl_80541318) {
-                f32 step = __fabsf(cur - lbl_80541318) / lbl_8054131C;
-                if (cur < lbl_80541318) *(f32*)(p + 0x278) = step;
-                else *(f32*)(p + 0x278) = -step;
-                *(f32*)(p + 0x274) = lbl_80541318;
-            }
-            u32 a = Endm_paths[*(u8*)(p+0x28c)];
-            u32 b = Endm_paths[*(u8*)(p+0x28c)+1];
-            char* rec = (char*)GetAreaManager();
-            *(u32*)(rec+4)=a; *(u32*)(rec+8)=b;
-            AreaManager_InitFloor(GetAreaManager());
-            u32 oldB;
-            u32 oldA;
-            oldA=*(u32*)(p+0x280); oldB=*(u32*)(p+0x284);
-            rec=(char*)GetAreaManager();
-            *(u32*)(rec+4)=oldB; *(u32*)(rec+8)=oldA;
+            *(f32*)(p + 0x274) = 300.0f;
+            fn_802E948C(p, 300.0f, 1);
+            Cast::initFloor(p);
             s32 count;
-            s32 i;
-            s32 offset;
+            
             count=*(s32*)(GetActorPool()+0x1008);
             for (i=0,offset=0;i<count;offset+=4,++i) {
                 *(char**)(p+0x240)=*(char**)(GetActorPool()+8+offset);
@@ -418,20 +460,20 @@ extern "C" void fn_802E9B6C(char* p) {
                 *(f32*)(p+0x254)=point[1];
                 f32 zoom = (f32)(s32)*(f32*)(p+0x270);
                 JGeometry::TVec2<f32> pos(*(f32*)(p+0x250), *(f32*)(p+0x254)+-30.0f);
-                fn_8030C7C4(*(void**)(lbl_8053AB10+0x24), &pos.x, zoom);
+                Camera_SetOverrideView(*(void**)(gGraphicsMgr+0x24), &pos.x, zoom);
                 *(u8**)(p+0x290)=lbl_804AA0B8[*(u8*)(p+0x230)];
-                *(f32*)(p+0x260)=lbl_80541320*(s32)(*(f32*)(p+0x250)*lbl_80541324);
-                *(f32*)(p+0x264)=lbl_80541328*(s32)(*(f32*)(p+0x254)/lbl_80541328);
-                if (*(u8*)(p+0x230)==5) *(f32*)(p+0x26c)-=lbl_8054132C;
-                else if (*(u8*)(p+0x230)==16) *(f32*)(p+0x260)+=lbl_80541330;
-                *(f32*)(p+0x268)=lbl_80541320+*(f32*)(p+0x260);
-                *(f32*)(p+0x26c)=lbl_80541328+*(f32*)(p+0x264);
+                *(f32*)(p+0x260)=512.0f*(int)(*(f32*)(p+0x250)/512.0f);
+                *(f32*)(p+0x264)=384.0f*(int)(*(f32*)(p+0x254)/384.0f);
+                if (*(u8*)(p+0x230)==5) *(f32*)(p+0x26c)-=30.0f;
+                else if (*(u8*)(p+0x230)==16) *(f32*)(p+0x260)+=75.0f;
+                *(f32*)(p+0x268)=512.0f+*(f32*)(p+0x260);
+                *(f32*)(p+0x26c)=384.0f+*(f32*)(p+0x264);
                 u8 d=**(u8**)(p+0x290);
                 if(d==0xff) return;
-                if(d==0) *(f32*)(p+0x264)-=lbl_80541328;
-                else if(d==1) *(f32*)(p+0x26c)+=lbl_80541328;
-                else if(d==2) *(f32*)(p+0x260)-=lbl_80541320;
-                else if(d==3) *(f32*)(p+0x268)+=lbl_80541320;
+                if(d==0) *(f32*)(p+0x264)-=384.0f;
+                else if(d==1) *(f32*)(p+0x26c)+=384.0f;
+                else if(d==2) *(f32*)(p+0x260)-=512.0f;
+                else if(d==3) *(f32*)(p+0x268)+=512.0f;
                 return;
             }
             *(u8*)(p+0x11c)=0;
@@ -449,35 +491,27 @@ extern "C" void fn_802E9B6C(char* p) {
         }
         *(u8*)(p+0x28d)=**(u8**)(p+0x290);
         if (*(u8*)(p+0x28d)==0xff) { *(s32*)(p+0x23c)=7; break; }
-        u32 b;
-        u16 a=Endm_paths[*(u8*)(p+0x28c)];
-        b=Endm_paths[*(u8*)(p+0x28c)+1];
-        char* rec=(char*)GetAreaManager();
-        *(u32*)(rec+4)=a; *(u32*)(rec+8)=b;
+        Endm_setPath(p);
         if (*(u8*)(p+0x28d)==0) { s32 v[2]; v[0]=0; v[1]=-1; fn_802DCD1C(GetAreaManager(),v); }
         else if (*(u8*)(p+0x28d)==1) { s32 v[2]; v[0]=0; v[1]=1; fn_802DCD1C(GetAreaManager(),v); }
         else if (*(u8*)(p+0x28d)==2) { s32 v[2]; v[0]=-1; v[1]=0; fn_802DCD1C(GetAreaManager(),v); }
         else if (*(u8*)(p+0x28d)==3) { s32 v[2]; v[0]=1; v[1]=0; fn_802DCD1C(GetAreaManager(),v); }
-        u32 oldB;
-            u32 oldA;
-            oldA=*(u32*)(p+0x280); oldB=*(u32*)(p+0x284);
-        rec=(char*)GetAreaManager();
-        *(u32*)(rec+4)=oldB; *(u32*)(rec+8)=oldA;
+        Endm_restorePath(p);
         *(s32*)(p+0x23c)=6;
-        *(u16*)(p+0x288)=(s32)(*(f32*)(p+0x244)*lbl_80541324);
-        *(u16*)(p+0x28a)=(s32)(*(f32*)(p+0x248)/lbl_80541328);
+        *(u16*)(p+0x288)=(s32)(*(f32*)(p+0x244)/512.0f);
+        *(u16*)(p+0x28a)=(s32)(*(f32*)(p+0x248)/384.0f);
         if (**(u8**)(p+0x290)!=0xff) {
-            *(f32*)(p+0x260)=lbl_80541320*(s32)(*(f32*)(p+0x250)*lbl_80541324);
-            *(f32*)(p+0x264)=lbl_80541328*(s32)(*(f32*)(p+0x254)/lbl_80541328);
-            *(f32*)(p+0x268)=lbl_80541320+*(f32*)(p+0x260);
-            *(f32*)(p+0x26c)=lbl_80541328+*(f32*)(p+0x264);
-            if (*(u8*)(p+0x230)==5) *(f32*)(p+0x26c)-=lbl_8054132C;
-            else if (*(u8*)(p+0x230)==16) *(f32*)(p+0x260)+=lbl_80541330;
+            *(f32*)(p+0x260)=512.0f*(int)(*(f32*)(p+0x250)/512.0f);
+            *(f32*)(p+0x264)=384.0f*(int)(*(f32*)(p+0x254)/384.0f);
+            *(f32*)(p+0x268)=512.0f+*(f32*)(p+0x260);
+            *(f32*)(p+0x26c)=384.0f+*(f32*)(p+0x264);
+            if (*(u8*)(p+0x230)==5) *(f32*)(p+0x26c)-=30.0f;
+            else if (*(u8*)(p+0x230)==16) *(f32*)(p+0x260)+=75.0f;
             u8 d=**(u8**)(p+0x290);
-            if(d==0) *(f32*)(p+0x264)-=lbl_80541328;
-            else if(d==1) *(f32*)(p+0x26c)+=lbl_80541328;
-            else if(d==2) *(f32*)(p+0x260)-=lbl_80541320;
-            else if(d==3) *(f32*)(p+0x268)+=lbl_80541320;
+            if(d==0) *(f32*)(p+0x264)-=384.0f;
+            else if(d==1) *(f32*)(p+0x26c)+=384.0f;
+            else if(d==2) *(f32*)(p+0x260)-=512.0f;
+            else if(d==3) *(f32*)(p+0x268)+=512.0f;
         }
         ++*(u8**)(p+0x290);
         break;
@@ -485,8 +519,8 @@ extern "C" void fn_802E9B6C(char* p) {
     case 6: {
         *(JGeometry::TVec3<f32>*)(p+0x244)=*(JGeometry::TVec3<f32>*)(*(char**)(p+0x240)+0xc);
         fn_802E94F4(p);
-        if (*(u16*)(p+0x288)!=(u16)(s32)(*(f32*)(p+0x244)*lbl_80541324) ||
-            *(u16*)(p+0x28a)!=(u16)(s32)(*(f32*)(p+0x248)/lbl_80541328)) {
+        if (*(u16*)(p+0x288)!=(u16)(s32)(*(f32*)(p+0x244)/512.0f) ||
+            *(u16*)(p+0x28a)!=(u16)(s32)(*(f32*)(p+0x248)/384.0f)) {
             JGeometry::TVec3<f32> pos=*(JGeometry::TVec3<f32>*)(p+0x244);
             if(Endm_checkScreenEdge(p,&pos.x)) {
                 *(s32*)(p+0x23c)=5; *(u8*)(p+0x297)=1;
@@ -511,16 +545,13 @@ extern "C" void fn_802E9B6C(char* p) {
                 *(s32*)(p+0x23c)=8;
                 break;
             }
-            JGeometry::TVec3<f32> pos=*(JGeometry::TVec3<f32>*)(*(char**)(p+0x240)+0xc);
-            JGeometry::TBox2<f32> box;
-            box=*(JGeometry::TBox2<f32>*)(*(char**)(lbl_8053AB10+0x24)+0x164);
+            actorPos=*(JGeometry::TVec3<f32>*)(*(char**)(p+0x240)+0xc);
+            box=*(JGeometry::TBox2<f32>*)(*(char**)(gGraphicsMgr+0x24)+0x164);
             if(!(*(u32*)(*(char**)(p+0x240)+0x90)&7)) {
-                box.f.x+=lbl_80541334; box.i.x-=lbl_80541334;
-                box.f.y+=lbl_80541334; box.i.y-=lbl_80541334;
+                box.f.x+=16.0f; box.i.x-=16.0f;
+                box.f.y+=16.0f; box.i.y-=16.0f;
             }
-            u8 inside=0;
-            if(pos.x>=box.i.x && pos.y>=box.i.y && pos.x<box.f.x && pos.y<box.f.y) inside=1;
-            if(!inside) goto finish;
+            if(!Endm_isInside(box,actorPos)) goto finish;
             if(*(u8*)(*(char**)(p+0x240)+0x11c)) break;
             goto finish;
         }
@@ -537,22 +568,11 @@ extern "C" void fn_802E9B6C(char* p) {
             *(f32*)(p+0xc)=*(f32*)(p+0x258);
             *(f32*)(p+0x10)=*(f32*)(p+0x25c);
             *(char**)(p+0x240)=0;
-            s32 offset;
-            char* a;
-            s32 i;
-            s32 count;
-            count=*(s32*)(GetActorPool()+0x1008);
-            for(i=0,offset=0;i<count;++i,offset+=4) {
-                a=*(char**)(GetActorPool()+8+i*4);
-                if(!a || *(u8*)(a+0x11c)!=1) continue;
-                u32 id=*(u32*)(a+0x1a0);
-                if(id==0x454f574c) { fn_803613D0(a); *(u8*)(a+0x11c)=0; }
-                else if(id==0x45455443) { fn_80362634(a); *(u8*)(a+0x11c)=0; }
-                else if(id==0x454c4b32) { fn_8036E544(a); *(u8*)(a+0x11c)=0; }
-                else if(id==0x52555059) *(u8*)(a+0x11c)=0;
-            }
+            Cast::clear();
             *(u8*)(p+0x231)=0;
-        } else Endm_updateView(p);
+        } else {
+            Endm_updateView(p);
+        }
         break;
     }
     if(*(char**)(p+0x240) && *(s32*)(p+0x23c)<7)

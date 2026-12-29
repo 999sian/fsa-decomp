@@ -68,9 +68,9 @@ extern const f32 lbl_8053FDA0;
 extern "C" void Actor_DetachFromArea(void* p);
 extern "C" u8 Player_IsEnabled(s32 i);
 extern "C" s32 GetPlayerRoom(s32 i);
-extern "C" void fn_80230FD0(s32 player, s32 id);
+extern "C" void PlayPlayerSoundByIndex(s32 player, s32 id);
 extern "C" s32 Player_GetFacingByIndex(s32 i);
-extern "C" void fn_80230498(s32 a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g);
+extern "C" void SetPlayerPoseAtPosition(s32 a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g);
 extern "C" u8 IsPlayerLinked(s32 i);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 i);
 extern "C" s32 Actor_GetDirToPlayer(void* p, void* pos, s32 i, s32 d);
@@ -88,7 +88,7 @@ struct NaviVec {
     NaviVec() {}
     NaviVec(f32 a, f32 b, f32 c) { x = a; y = b; z = c; }
 };
-extern "C" void fn_8030C210(void* p, NaviVec* v);
+extern "C" void Camera_AddFocusPoint(void* p, NaviVec* v);
 extern const f32 lbl_8053FD64;
 extern const f32 lbl_8053FD88;
 extern const f32 lbl_8053FD58;
@@ -163,7 +163,7 @@ static inline void navi_startEffects(char* p) {
     for (s32 i = 0; i < 4; i++) {
         if (Player_IsEnabled(i) && GetPlayerRoom(i) == navi_room(p)) {
             navi_startEffect(p, i);
-            fn_80230FD0(i, 0x20063);
+            PlayPlayerSoundByIndex(i, 0x20063);
         }
     }
 }
@@ -171,7 +171,7 @@ static inline void navi_showColors(char* p) {
     for (s32 i = 0; i < 4; i++) {
         if (Player_IsEnabled(i) && GetPlayerRoom(i) == navi_room(p)) {
             NaviVec v(((f32*)GetPlayerPosition(i))[0], ((f32*)GetPlayerPosition(i))[1], lbl_8053FD58);
-            fn_80230498(i, &v, Player_GetFacingByIndex(i) + 0x3c, 0xff, -0x80, -0x80, 1);
+            SetPlayerPoseAtPosition(i, &v, Player_GetFacingByIndex(i) + 0x3c, 0xff, -0x80, -0x80, 1);
         }
     }
 }
@@ -188,12 +188,12 @@ static inline void navi_assignColors(char* p) {
             }
             fn_80230BF4(i, c);
             NaviVec v(((f32*)GetPlayerPosition(i))[0], ((f32*)GetPlayerPosition(i))[1], lbl_8053FD58);
-            fn_80230498(i, &v, c + 0x3c, 0xff, -0x80, -0x80, 1);
+            SetPlayerPoseAtPosition(i, &v, c + 0x3c, 0xff, -0x80, -0x80, 1);
         }
     }
 }
-extern char* lbl_8053AB10;
-extern "C" void fn_801D01A0(void* self, f32 speed, void* dir, void* out);
+extern char* gGraphicsMgr;
+extern "C" void Actor_CalcStepToPos(void* self, f32 speed, void* dir, void* out);
 extern int __float_max[];
 extern const f32 lbl_8053FD68;
 extern const f32 lbl_8053FD6C;
@@ -278,9 +278,7 @@ extern "C" void fn_8021D7A8(char* p) {
         ((u8*)&prm.m40)[3] = (s32)*(f32*)(p + 0x2b8);
         prm.m50 = naviIsState9(p);
         s32 id = lbl_8046A7C0[*(u8*)(p + 0x2ac)];
-        id += *(s32*)(p + 0x280);
-        u8* buf = prm.mIdx;
-        Actor_DrawSobSprite(p, lbl_8046A7D8, id, buf, 0x407, 0, 0, lbl_8053FD5C, lbl_8053FD5C);
+        Actor_DrawSobSprite(p, lbl_8046A7D8, id += *(s32*)(p + 0x280), prm.mIdx, 0x407, 0, 0, 1.0f, 1.0f);
     }
 }
 
@@ -288,7 +286,7 @@ extern "C" void fn_8021D938(char* p) {
     if (*(s32*)(p + 0x248) != 3) {
         u32 fl = *(u32*)(p + 0x230);
         if ((fl & 0x2000) && !(fl & 0x40000)) {
-            u8* q = *(u8**)(lbl_8053AB10 + 0x30);
+            u8* q = *(u8**)(gGraphicsMgr + 0x30);
             if (q[0x284] == 0) {
                 q[0x284] = 1;
                 *(f32*)(q + 0x28c) = lbl_8053FD60;
@@ -296,7 +294,7 @@ extern "C" void fn_8021D938(char* p) {
         }
         if (!(*(u32*)(p + 0x230) & 0x10000)) {
             NaviVec v(*(f32*)(p + 0x2c8), *(f32*)(p + 0x2cc) - *(f32*)(p + 0x14), lbl_8053FD58);
-            fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), &v);
+            Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), &v);
         }
     }
 }
@@ -327,7 +325,7 @@ extern "C" void fn_8021DA20(char* p) {
     switch (*(s32*)(p + 0x248)) {
     case 4:
     case 7:
-        fn_801D01A0(p, *(f32*)__float_max, p + 0x2c0, v);
+        Actor_CalcStepToPos(p, *(f32*)__float_max, p + 0x2c0, v);
         *(f32*)(p + 0x3c) = v[0];
         *(f32*)(p + 0x40) = v[1];
         break;
@@ -447,7 +445,7 @@ extern "C" u16* fn_8021F064(void);
 extern "C" u8 fn_8021F094(void);
 extern "C" void fn_8022FE80(s32 a, void* b, void* c, s32 d, s32 e);
 extern "C" s32 Talk_GetRequestingPlayer(void* a);
-extern "C" u8 fn_8038C678(s32 a, s32 b, s32 c, s32 d, void* e, s32 f);
+extern "C" u8 Msg_TryShowForPlayer(s32 a, s32 b, s32 c, s32 d, void* e, s32 f);
 extern "C" u8 fn_803865B8(s32 a);
 extern "C" u8 fn_80384C58(s32 a, void* b);
 // The fairy's per-frame state machine: the opening sequence, waiting hidden until a player comes
@@ -522,7 +520,7 @@ extern "C" void Navi_UpdateState(char* p) {
         talkOffset[0] = lbl_8053FD58;
         talkOffset[1] = lbl_8053FD90;
         talkOffset[2] = lbl_8053FD58;
-        if (!fn_8038C678(navi->mPlayer, navi->mMessageId, *(s32*)(p + 0x198), navi->mRoomId, talkOffset, 0x4002)) {
+        if (!Msg_TryShowForPlayer(navi->mPlayer, navi->mMessageId, *(s32*)(p + 0x198), navi->mRoomId, talkOffset, 0x4002)) {
             break;
         }
         if (navi->mFlags & NAVI_FLAG_GROUP) {
@@ -838,7 +836,7 @@ moved:
 }
 #pragma opt_deadcode reset
 extern "C" void ItemBase_Init(char* p);
-extern "C" void fn_801D2608(char* anim, u8* arg, s32 n);
+extern "C" void AnmSeqCtrl_SetSequenceTable(char* anim, u8* arg, s32 n);
 extern "C" void AnmSeqCtrl_SetSeq(char* anim, s32 a, s32 b, s32 c);
 extern "C" void fn_801D1D60(char* anim);
 extern "C" void GrowableArray_PushBack(void* arr, void* item);
@@ -929,7 +927,7 @@ extern "C" void fn_8021E8D0(char* actor) {
     *(s32*)(actor + 0x250) = -1;
     *(f32*)(actor + 0x254) = lbl_8053FD58;
     *(f32*)(actor + 0x258) = lbl_8053FD58;
-    fn_801D2608(actor + 0x270, lbl_8053A188, 1);
+    AnmSeqCtrl_SetSequenceTable(actor + 0x270, lbl_8053A188, 1);
     AnmSeqCtrl_SetSeq(actor + 0x270, 0, 2, 0);
     fn_801D1D60(actor + 0x270);
     if (*(u32*)(actor + 0x230) & 0x4000) {

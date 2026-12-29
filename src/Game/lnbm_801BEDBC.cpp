@@ -15,11 +15,11 @@ extern "C" void ReleaseEmitter(void* handle);
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
 extern "C" void UpdateEmitterPosition(void* h, void* pos, u32 a, u32 b, u32 c);
-extern "C" void fn_8013CAA4(void* h, f32 angle);
+extern "C" void SetParticleEmitterAngle(void* h, f32 angle);
 extern "C" void* GetAreaManager(void);
 extern "C" u8 fn_801CCC78(void* pos, s32 room);
 extern "C" void fn_802A20F0(void* h, void* pos, s32 a, s32 b, u32 c, u32 d);
-extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
+extern "C" u8 Actor_HitOverlappingPlayers(void* this_, s32 a, s32 b, s32 c);
 extern void* lbl_8053AC98;
 extern const f32 lbl_8053ED04;
 extern const f32 lbl_8053ED08;
@@ -120,7 +120,7 @@ extern "C" void fn_801BEF40(u8* bomb) {
         UpdateEmitterPosition(*(void**)(bomb + 0x2a8), bomb + 0xc, 0, emitterMode, 1);
         f32 headingRadians = JMath::atanTable_.atan2_(*(f32*)(bomb + 0x3c), *(f32*)(bomb + 0x40));
         s16 headingUnits = headingRadians * lbl_8053ED04;
-        fn_8013CAA4(*(void**)(bomb + 0x2a8), lbl_8053ED08 * (lbl_8053ED0C * headingUnits));
+        SetParticleEmitterAngle(*(void**)(bomb + 0x2a8), lbl_8053ED08 * (lbl_8053ED0C * headingUnits));
     }
     if (!ItemBase_inArea(lnbmRoomBounds(*(s32*)(bomb + 0x4)), &position->x)) {
         *(u32*)(bomb + 0x230) |= 0x2000;
@@ -139,7 +139,7 @@ extern "C" void fn_801BEF40(u8* bomb) {
         *(u32*)(bomb + 0x230) |= 0x2000;
         return;
     }
-    fn_801F2B7C(bomb, *(s32*)(bomb + 0x114), -1, 1);
+    Actor_HitOverlappingPlayers(bomb, *(s32*)(bomb + 0x114), -1, 1);
 }
 #pragma opt_propagation reset
 extern "C" void fn_801BF464(u8* this_) {
@@ -199,7 +199,7 @@ extern "C" void* fn_801BF5A8(void* this_) {
 }
 
 extern "C" void UpdateEmitterPosition(void* h, void* pos, u32 a, u32 b, u32 c);
-extern "C" void fn_8013CAA4(void* h, f32 angle);
+extern "C" void SetParticleEmitterAngle(void* h, f32 angle);
 extern const f32 lbl_8053ED04;
 extern const f32 lbl_8053ED08;
 extern const f32 lbl_8053ED0C;
@@ -214,7 +214,7 @@ extern "C" void fn_801BF380(u8* this_) {
         UpdateEmitterPosition(*(void**)(this_ + 0x2a8), this_ + 0xc, 0, n, 1);
         f32 r = JMath::atanTable_.atan2_(*(f32*)(this_ + 0x3c), *(f32*)(this_ + 0x40));
         s16 ang = r * lbl_8053ED04;
-        fn_8013CAA4(*(void**)(this_ + 0x2a8), lbl_8053ED08 * (lbl_8053ED0C * ang));
+        SetParticleEmitterAngle(*(void**)(this_ + 0x2a8), lbl_8053ED08 * (lbl_8053ED0C * ang));
     }
 }
 

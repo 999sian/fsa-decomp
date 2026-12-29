@@ -102,13 +102,13 @@ struct BrryActor : public Actor {
     /* 0x26C */ u16 mTileId;         // Tile collision ID at actor position
 };
 
-extern void* lbl_8053AAF8;
-extern FsaRenderManager* lbl_8053AB10;
+extern void* gGameContext;
+extern FsaRenderManager* gGraphicsMgr;
 extern s32 lbl_804AB248[];   // Sprite base index table indexed by mVariant
 extern char lbl_8047174C[];  // "enemy_both_sob.bin"
 extern f32 lbl_80541A58;     // 1.0f
 
-extern "C" void fn_802F86CC(u32 sobRenderer, void* pos, u32 sobResource, s32 spriteId,
+extern "C" void Map_DrawSpriteFrame(u32 sobRenderer, void* pos, u32 sobResource, s32 spriteId,
                             f32 scaleX, f32 scaleY, void* drawParams);
 extern "C" void fn_80307AC8(u32 gbaActorHandle, s32 layerId, void* pos, s32 spriteId,
                             s32 on, s32 modeFlags, s32 targetPlayer);
@@ -116,7 +116,7 @@ extern "C" u16 getMapTileId(void* pos, s32 room);
 
 #define Brry_Draw          fn_8031EFAC
 #define Brry_Init          fn_8031F97C
-#define SobRenderer_Draw   fn_802F86CC
+#define SobRenderer_Draw   Map_DrawSpriteFrame
 #define GbaEffect_Dispatch fn_80307AC8
 
 extern "C" Actor* fn_8031EF4C(Actor* p, s16 freeFlag) {
@@ -137,7 +137,7 @@ extern "C" s32 Player_GetFacingByIndex(s32);
 extern "C" void* GetActorPool();
 extern "C" s32 Actor_Spawn(void*, u32, u32, const void*, s32);
 extern "C" Actor* ActorPool_GetByHandle(void*, s32);
-extern "C" void fn_801F0D20(Actor*, s32);
+extern "C" void Actor_PlayJingle(Actor*, s32);
 extern "C" void Actor_PlaySound(Actor*, u32, s32);
 extern "C" u8 fn_8022F478(s32);
 extern "C" s32 fn_802373EC(s32);
@@ -200,11 +200,11 @@ extern "C" void fn_8031F190(BrryActor* this_) {
         }
         if (this_->mTileId != (u16)getMapTileId(&this_->field_0C, this_->field_04)) {
             if (this_->field_94 == 4 || this_->field_94 == 5) {
-                fn_801F0D20(this_, 3);
+                Actor_PlayJingle(this_, 3);
                 this_->detach();
                 return;
             }
-            fn_801F0D20(this_, 0x42);
+            Actor_PlayJingle(this_, 0x42);
             this_->mState = 0;
             break;
         }
@@ -222,9 +222,9 @@ extern "C" void fn_8031F190(BrryActor* this_) {
             if (PSVECDistance(&this_->field_0C, &pos) < 8.0f) {
                 if ((&this_->mField25C)[i] < 3) {
                     s32 shift = fn_8022F340(i);
-                    u32 mode = (s32)((u8*)lbl_8053AAF8)[0x83] >> (shift * 2);
+                    u32 mode = (s32)((u8*)gGameContext)[0x83] >> (shift * 2);
                     if ((mode & 3) == 2) {
-                        fn_80134DE4(lbl_8053AAF8, 8, 0);
+                        fn_80134DE4(gGameContext, 8, 0);
                         Actor_PlaySound(this_, 0x30080, 0);
                     } else fn_803037D4(i, 3);
                     (&this_->mField24C)[i] = 0x18;
@@ -233,9 +233,9 @@ extern "C" void fn_8031F190(BrryActor* this_) {
             } else if (PSVECDistance(&this_->field_0C, &pos) < 16.0f) {
                 if ((&this_->mField25C)[i] < 2) {
                     s32 shift = fn_8022F340(i);
-                    u32 mode = (s32)((u8*)lbl_8053AAF8)[0x83] >> (shift * 2);
+                    u32 mode = (s32)((u8*)gGameContext)[0x83] >> (shift * 2);
                     if ((mode & 3) == 2) {
-                        fn_80134DE4(lbl_8053AAF8, 7, 0);
+                        fn_80134DE4(gGameContext, 7, 0);
                         Actor_PlaySound(this_, 0x3007f, 0);
                     } else fn_803037D4(i, 2);
                     (&this_->mField24C)[i] = 0x38;
@@ -244,9 +244,9 @@ extern "C" void fn_8031F190(BrryActor* this_) {
             } else if (PSVECDistance(&this_->field_0C, &pos) < 32.0f) {
                 if ((&this_->mField25C)[i] < 1) {
                     s32 shift = fn_8022F340(i);
-                    u32 mode = (s32)((u8*)lbl_8053AAF8)[0x83] >> (shift * 2);
+                    u32 mode = (s32)((u8*)gGameContext)[0x83] >> (shift * 2);
                     if ((mode & 3) == 2) {
-                        fn_80134DE4(lbl_8053AAF8, 6, 0);
+                        fn_80134DE4(gGameContext, 6, 0);
                         Actor_PlaySound(this_, 0x3007e, 0);
                     } else fn_803037D4(i, 1);
                     (&this_->mField24C)[i] = 0x4a;
@@ -258,7 +258,7 @@ extern "C" void fn_8031F190(BrryActor* this_) {
     case 2:
         if ((u8)this_->v11() == 1) {
             if (this_->field_94 == 2) {
-                fn_801F0D20(this_, 3);
+                Actor_PlayJingle(this_, 3);
                 this_->mState = 0;
             } else if (this_->field_94 == 3 || this_->field_94 == 5) {
                 this_->mTileId = getMapTileId(&this_->field_0C, this_->field_04);
@@ -271,7 +271,7 @@ extern "C" void fn_8031F190(BrryActor* this_) {
         this_->mAnimFrame++;
         if (this_->mAnimFrame >= 3) {
             this_->mAnimFrame = 0;
-            this_->mTimer = (s32)(60.0f * ((JMath::TRandom_fast_*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED))->get_ufloat_1()) + 60;
+            this_->mTimer = (s32)(60.0f * ((JMath::TRandom_fast_*)((u8*)gGameContext + GAME_RNG_SEED))->get_ufloat_1()) + 60;
         }
     }
     for (s32 i = 0; i < 4; ++i) {
@@ -292,8 +292,8 @@ extern "C" void Brry_Draw(BrryActor* this_) {
     if (this_->mState == 0) {
         s32 spriteId = this_->mAnimFrame + lbl_804AB248[this_->mVariant];
         if ((s32)this_->field_04 < MAX_TV_LAYER_ID) {
-            u32 sobRes = ((FsaGameManager*)lbl_8053AAF8)->mResMgr->getResource(FOURCC_SOB, lbl_8047174C);
-            SobRenderer_Draw(lbl_8053AB10->mSobRenderer, &this_->field_0C, sobRes, spriteId,
+            u32 sobRes = ((FsaGameManager*)gGameContext)->mResMgr->getResource(FOURCC_SOB, lbl_8047174C);
+            SobRenderer_Draw(gGraphicsMgr->mSobRenderer, &this_->field_0C, sobRes, spriteId,
                              lbl_80541A58, lbl_80541A58, &drawParams);
         }
         GbaEffect_Dispatch(this_->field_198, this_->field_04, &this_->field_0C,
@@ -302,7 +302,7 @@ extern "C" void Brry_Draw(BrryActor* this_) {
 }
 
 extern "C" void Brry_Init(BrryActor* this_) {
-    if (((u8*)lbl_8053AAF8)[0x7f] == 0) {
+    if (((u8*)gGameContext)[0x7f] == 0) {
         this_->detach();
     } else {
         this_->mVariant = this_->field_90 & 3;

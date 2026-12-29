@@ -30,7 +30,7 @@ extern "C" const f32 lbl_805404CC;
 extern "C" const f32 lbl_805404C0;
 extern "C" const f32 lbl_805404D8;
 extern "C" const f32 lbl_805404F0;
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 static inline s32 platformRoom(s32 param) {
     s32 value = (param >> 24) & 7;
     return value == 0 ? value : value + 7;
@@ -73,25 +73,27 @@ static inline void platformRotMtx(f32 m[3][4], f32 ax, f32& ay, f32 az, f32& s) 
 
 #pragma opt_propagation on
 #pragma opt_common_subs on
+// Platform draw: while the platform is (partly) shown, draws its sprite (one per required player)
+// spinning and shrinking as the show scale at +0x240 drops from 1 to 0.
 extern "C" void fn_8028AB7C(u8* this_) {
     if (*(f32*)(this_ + 0x240) <= 0.0f) return;
     DrawRec rec;
-    f32 m[3][4];
+    f32 mtx[3][4];
     rec.b1d = -1;
-    f32 angle = 2.0f * (3.14f * (1.0f - *(f32*)(this_ + 0x240)));
+    f32 spin = 2.0f * (3.14f * (1.0f - *(f32*)(this_ + 0x240)));
     f32 scale = *(f32*)(this_ + 0x240);
     f32 zero = 0.0f;
-    platformRotMtx(m, zero, angle, zero, scale);
-    rec.w18 = m;
+    platformRotMtx(mtx, zero, spin, zero, scale);
+    rec.w18 = mtx;
     Actor_DrawSprite(this_, "enemy_gc_sob.bin", *(s32*)(this_ + 0x25c) + 0x129, &rec, -1, 1.0f, 1.0f);
 }
 #pragma opt_common_subs reset
 #pragma opt_propagation reset
 extern "C" void detach__5ActorFv(void* this_);
-extern "C" void fn_801F0D20(u8* this_, s32 id);
+extern "C" void Actor_PlayJingle(u8* this_, s32 id);
 extern "C" void Actor_PlaySound(u8* this_, u32 id, s32 flag);
 extern "C" u8* fn_801902C0(void);
-extern "C" void fn_8043D67C(void* p, s32 a, s32 b, s32 c);
+extern "C" void Hud_ShowMessage(void* p, s32 a, s32 b, s32 c);
 extern "C" void* SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" u8 fn_8022F478(s32 i);
 extern "C" u8 fn_8022C8EC(s32 i);
@@ -107,7 +109,7 @@ static inline void publishPlatformPos(u8* actor, u32 room, const JGeometry::TVec
 }
 extern "C" f32 lbl_805404D0;
 extern "C" f64 lbl_805404E0;
-extern void* lbl_8053AED0;
+extern void* gHud;
 extern "C" const u8 lbl_8046C100[12];
 extern "C" const f32 lbl_805404D4;
 #pragma opt_propagation on
@@ -142,7 +144,7 @@ extern "C" void fn_8028AE2C(u8* this_) {
     if (this_[0x234] != 0 || *(s32*)(this_ + 0x238) > 0) {
         if (*(f32*)(this_ + 0x240) < 1.0f) {
             if (this_[0x263] == 1) {
-                fn_801F0D20(this_, 0x2e);
+                Actor_PlayJingle(this_, 0x2e);
                 this_[0x263] = 0;
             }
             f32 max=1.0f;
@@ -151,13 +153,13 @@ extern "C" void fn_8028AE2C(u8* this_) {
                 *(f32*)(this_ + 0x240) = max;
                 *(s32*)(this_ + 0x248) = 10;
                 if (((*(u32*)(this_ + 0x90) >> 3) & 1) == 1) {
-                    fn_801F0D20(this_, 3);
+                    Actor_PlayJingle(this_, 3);
                 }
             }
         }
         if (*(f32*)(this_ + 0x240) >= 1.0f) {
             if (this_[0x260] == 1) {
-                fn_8043D67C(lbl_8053AED0, 0xe7, 0, 0);
+                Hud_ShowMessage(gHud, 0xe7, 0, 0);
                 this_[0x260] = 0;
             }
             *(s32*)(this_ + 0x244) = *(s32*)(this_ + 0x244) + 1;
@@ -290,7 +292,7 @@ extern "C" void fn_8028AE2C(u8* this_) {
 
         } else {
             if (this_[0x264]==1) {
-                fn_801F0D20(this_,0x2F);
+                Actor_PlayJingle(this_,0x2F);
                 this_[0x264]=0;
             }
             *(f32*)(this_+0x240)-=lbl_805404D0;
@@ -329,7 +331,7 @@ extern "C" void fn_8028AE2C(u8* this_) {
     {
         for (i = 0; i < 4; i++) {
             if (fn_8022F478(i) == 0) {
-                if (((u8*)lbl_8053AAF8)[0x7e] != 0 && fn_8022C8EC(i) == 0) {
+                if (((u8*)gGameContext)[0x7e] != 0 && fn_8022C8EC(i) == 0) {
                     cnt = platformRoom(*(u32*)(this_ + 0x90));
                     s32 room = GetPlayerRoom(i);
                         if (room != cnt) {
@@ -576,10 +578,10 @@ extern "C" void fn_8028BB14(u8* this_) {
     *(s32*)(this_ + 0x24c) = (*(u32*)(this_ + 0x90) >> 4) & 0xF;
     *(s32*)(this_ + 0x25c) = *(u32*)(this_ + 0x90) & 7;
     if (*(s32*)(this_ + 0x25c) == 6) {
-        playerCount = Game_CountActivePlayers(lbl_8053AAF8);
+        playerCount = Game_CountActivePlayers(gGameContext);
         if (playerCount >= 2) {
             // Random 1..playerCount from the game's LCG.
-            u8* game = (u8*)lbl_8053AAF8;
+            u8* game = (u8*)gGameContext;
             *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
             bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
             *(s32*)(this_ + 0x25c) = (s32)((f32)playerCount * (*(f32*)&bits - lbl_805404CC)) + 1;

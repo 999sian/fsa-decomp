@@ -19,9 +19,9 @@ extern "C" void fn_801AB6A8(char* this_);
 extern "C" u8* GetAreaManager(void);
 extern "C" void fn_801AAF44(char* this_);
 extern void* lbl_804A307C[];
-extern char* lbl_8053AAF8;
+extern char* gGameContext;
 extern s32 gGnmaBigCount;
-extern void* lbl_8053AB10;
+extern void* gGraphicsMgr;
 extern void* gSoundMgr;
 extern const f32 lbl_8053E794;
 extern const f32 lbl_8053E744;
@@ -48,12 +48,12 @@ extern const f32 lbl_8053E7A0;
 extern const f32 lbl_8053E7A8;
 extern const f32 lbl_8053E7AC;
 extern "C" int Actor_FindOverlappingPlayer(void* p, s32 a, s32 b, s32 c, s32 d);
-extern "C" void fn_8030C210(void* a, void* b);
+extern "C" void Camera_AddFocusPoint(void* a, void* b);
 extern "C" s32 fn_801F3D94(void* p, s32 n);
-extern "C" u8 fn_801F2618(void* p, void* a, s32 b);
+extern "C" u8 Actor_ResolveTerrainCollision(void* p, void* a, s32 b);
 extern "C" u8 fn_801F2DB4(void* p, u32 a, u32 b, s32 c);
 extern "C" void ApproachClamped(void* v, f32 a, f32 b, f32 c);
-extern "C" void fn_801F2B7C(void* p, s32 a, s32 b, s32 c);
+extern "C" void Actor_HitOverlappingPlayers(void* p, s32 a, s32 b, s32 c);
 extern "C" void Actor_FindNearestPlayer(void* p, void* h, u16* out, s32* a, void* b, void* c, s32 d, s32 e);
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 room, void* pos, s32 a, s32 b, s32 c);
@@ -96,14 +96,14 @@ extern "C" void fn_801AAE88(char* this_) {
 
 #pragma fp_contract off
 static inline f32 gnmaRand01() {
-    char* game = lbl_8053AAF8;
+    char* game = gGameContext;
     *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
     union { u32 bits; f32 value; } out;
     out.bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
     return out.value - lbl_8053E754;
 }
 static inline s32 gnmaRandWalkTime() {
-    char* game = lbl_8053AAF8;
+    char* game = gGameContext;
     *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
     union { u32 bits; f32 value; } out;
     out.bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
@@ -143,9 +143,9 @@ static inline void gnmaStartWalk(char* p) {
 #pragma opt_propagation off
 extern "C" void fn_801AAF44(char* p) {
     u8 blocked;
-    fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), p + 0xc);
+    Camera_AddFocusPoint(*(void**)((u8*)gGraphicsMgr + 0x24), p + 0xc);
     if (fn_801F3D94(p, 1) != 0) {
-        fn_801F2618(p, 0, 0);
+        Actor_ResolveTerrainCollision(p, 0, 0);
         return;
     }
     if (*(s32*)(p + 0x108) < 1000) {
@@ -167,8 +167,8 @@ extern "C" void fn_801AAF44(char* p) {
     ApproachClamped(p + 0x3c, *(f32*)(p + 0x264), lbl_8053E750, lbl_8053E754);
     ApproachClamped(p + 0x40, *(f32*)(p + 0x268), lbl_8053E750, lbl_8053E754);
     *(JGeometry::TVec3<f32>*)(p + 0xc) += *(JGeometry::TVec3<f32>*)(p + 0x3c);
-    fn_801F2B7C(p, -100, -1, 1);
-    blocked = fn_801F2618(p, 0, 0);
+    Actor_HitOverlappingPlayers(p, -100, -1, 1);
+    blocked = Actor_ResolveTerrainCollision(p, 0, 0);
     *(f32*)(p + 0x270) = lbl_8053E758;
     *(f32*)(p + 0x274) = lbl_8053E75C;
     *(f32*)(p + 0x278) = lbl_8053E75C;
@@ -316,7 +316,7 @@ extern "C" void fn_801AB6A8(char* p) {
     offset.set(*(f32*)(p+0xc),*(f32*)(p+0x10));
     box.set(*(HitBox*)(p+0x60));
     box.addPos(offset);
-    if (fn_801F3D94(p,1)) {fn_801F2618(p,0,0); return;}
+    if (fn_801F3D94(p,1)) {Actor_ResolveTerrainCollision(p,0,0); return;}
     if (*(s32*)(p+0x108)<1000) {((Actor*)p)->v07(); return;}
     i=*(s32*)(p+4);
     if (((u8*)((char*)GetAreaManager()+0x131df))[i]) {
@@ -358,7 +358,7 @@ extern "C" void fn_801AB6A8(char* p) {
         }
     }
     if(*(s32*)(p+0x23c)==0) {
-        fn_801F2B7C(p,-100,-1,1);
+        Actor_HitOverlappingPlayers(p,-100,-1,1);
         if(!*(void**)(p+0x27c) && !*(void**)(p+0x280)) {
             s32 fire = fn_801F2718(p,'FIRE');
             if(fire<0) fire=fn_801F2718(p,'BLZE');
@@ -369,7 +369,7 @@ extern "C" void fn_801AB6A8(char* p) {
             }
         }
     } else {
-        fn_801F2B7C(p,*(s32*)(p+0x114),-1,8);
+        Actor_HitOverlappingPlayers(p,*(s32*)(p+0x114),-1,8);
         UpdateEmitterPosition(*(void**)(p+0x27c),p+0xc,0,-1,1);
         UpdateEmitterPosition(*(void**)(p+0x280),p+0xc,0,1,1);
         if(*(s32*)(p+0x23c)==1) {
@@ -385,7 +385,7 @@ extern "C" void fn_801AB6A8(char* p) {
     fn_801EF510(p);
     JGeometry::TVec3<f32> collision;
     collision.zero();
-    u8 hit=fn_801F2618(p,&collision,0);
+    u8 hit=Actor_ResolveTerrainCollision(p,&collision,0);
     switch(*(s32*)(p+0x230)) {
     case 0:
         Sound_StartBgm(gSoundMgr,0x1000004,0,0);
@@ -427,7 +427,7 @@ case 2: *(f32*)(p+0x264)=0.0f; *(f32*)(p+0x268)=16.0f; *(f32*)(p+0x26c)=0.0f; br
 case 3: *(f32*)(p+0x264)=0.0f; *(f32*)(p+0x268)=-16.0f; *(f32*)(p+0x26c)=0.0f; break;
 }
 ((JGeometry::TVec3<f32>*)(p+0xc))->add(*(JGeometry::TVec3<f32>*)(p+0x264));
-if ((u8)fn_801F2618(p,0,0)) *(s32*)(p+0x98)^=1;
+if ((u8)Actor_ResolveTerrainCollision(p,0,0)) *(s32*)(p+0x98)^=1;
 *(f32*)(p+0xc)=box.i.x; *(f32*)(p+0x10)=box.f.x; *(f32*)(p+0x14)=box.f.y;
                     } else {
                         *(s32*)(p+0x240)=(s32)(30.0f*gnmaRand01())+30;
@@ -471,7 +471,7 @@ case 2: *(f32*)(p+0x264)=0.0f; *(f32*)(p+0x268)=16.0f; *(f32*)(p+0x26c)=0.0f; br
 case 3: *(f32*)(p+0x264)=0.0f; *(f32*)(p+0x268)=-16.0f; *(f32*)(p+0x26c)=0.0f; break;
 }
 ((JGeometry::TVec3<f32>*)(p+0xc))->add(*(JGeometry::TVec3<f32>*)(p+0x264));
-if ((u8)fn_801F2618(p,0,0)) *(s32*)(p+0x98)^=1;
+if ((u8)Actor_ResolveTerrainCollision(p,0,0)) *(s32*)(p+0x98)^=1;
 *(f32*)(p+0xc)=box.i.x; *(f32*)(p+0x10)=box.f.x; *(f32*)(p+0x14)=box.f.y;}
             else *(s32*)(p+0x98)&=1;
             *(s32*)(p+0x230)=1;
@@ -498,8 +498,8 @@ extern "C" void* fn_801AC324(char* this_, s16 freeFlag) {
         }
         s32 kind = *(s32*)(this_ + 0x254);
         if (kind == 2 || kind == 3) {
-            if (--gGnmaBigCount == 0 && *(s32*)(lbl_8053AAF8 + 0x4c) != 9) {
-                fn_80138B7C(lbl_8053AAF8);
+            if (--gGnmaBigCount == 0 && *(s32*)(gGameContext + 0x4c) != 9) {
+                fn_80138B7C(gGameContext);
             }
         }
         __dt__5ActorFv(this_, 0);
@@ -591,7 +591,7 @@ extern "C" void fn_801AAC8C(char* p) {
         n = 3;
         scale = lbl_8053E74C;
     }
-    void* res = (*(GnmaResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('TIMG', lbl_804A3020[*(s32*)(p + 0x250)]);
+    void* res = (*(GnmaResMgr**)(gGameContext + GAME_UI_ARCHIVE))->getRes('TIMG', lbl_804A3020[*(s32*)(p + 0x250)]);
     Actor_DrawTexture(p, res, &rec, n, lbl_8053E744, scale, lbl_8053E744);
 }
 
@@ -699,7 +699,7 @@ extern "C" void Gnma_Init(char* this_) {
     gnma->mEmitters[0] = 0;
     gnma->mEmitters[1] = 0;
     gnma->field_B8 = 1;
-    gnma->mVariant = (s32)(lbl_8053E7B8 * ((GnmaRandom*)(lbl_8053AAF8 + GAME_RNG_SEED))->get_ufloat_1());
+    gnma->mVariant = (s32)(lbl_8053E7B8 * ((GnmaRandom*)(gGameContext + GAME_RNG_SEED))->get_ufloat_1());
     gnma->mVariant &= 3;
     if (gnma_cfgFlag(this_)) {
         gnma->mVariant &= 1;

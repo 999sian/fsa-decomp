@@ -69,23 +69,19 @@ void __TRK_set_MSR(register u32 msr);
 u32 __TRK_get_MSR();
 void TRK_ppc_memcpy(register void* dest, register const void* src, register int n, register u32 param_4, register u32 param_5);
 
-/**
- * @note Address: 0x800BF790
- * @note Size: 0x2A4
+/*
+ * Checks that the range [addr, addr + length) lies entirely inside the
+ * debugger's memory map with the requested access, recursing on any part
+ * that sticks out before or after the matching map entry.
  */
 DSError TRKValidMemory32(const void* addr, size_t length, ValidMemoryOptions readWriteable)
 {
-	DSError err = DS_InvalidMemory; /* assume range is invalid */
+	DSError err = DS_InvalidMemory;
 
 	const u8* start;
 	const u8* end;
 
 	s32 i;
-
-	/*
-	** Get start and end addresses for the memory range and
-	** verify that they are reasonable.
-	*/
 
 	start = (const u8*)addr;
 	end   = ((const u8*)addr + (length - 1));
@@ -93,52 +89,20 @@ DSError TRKValidMemory32(const void* addr, size_t length, ValidMemoryOptions rea
 	if (end < start)
 		return DS_InvalidMemory;
 
-	/*
-	** Iterate through the gTRKMemMap array to determine if the requested
-	** range falls within the valid ranges in the map.
-	*/
-
 	for (i = 0; (i < (s32)(sizeof(gTRKMemMap) / sizeof(memRange))); i++) {
-		/*
-		** If the requested range is not completely above
-		** the valid range AND it is not completely below
-		** the valid range then it must overlap somewhere.
-		** If the requested range overlaps with one of the
-		** valid ranges, do some additional checking.
-		**
-		*/
-
+		/* the range overlaps this map entry */
 		if ((start <= (const u8*)gTRKMemMap[i].end) && (end >= (const u8*)gTRKMemMap[i].start)) {
-			/*
-			** First, verify that the read/write attributes are
-			** acceptable.  If so, then recursively check any
-			** part of the requested range that falls before or
-			** after the valid range.
-			*/
-
 			if (((readWriteable == VALIDMEM_Readable) && !gTRKMemMap[i].readable)
 			    || ((readWriteable == VALIDMEM_Writeable) && !gTRKMemMap[i].writeable)) {
 				err = DS_InvalidMemory;
 			} else {
 				err = DS_NoError;
 
-				/*
-				** If a portion of the requested range falls before
-				** the current valid range, then recursively
-				** check it.
-				*/
-
+				/* part before the entry */
 				if (start < (const u8*)gTRKMemMap[i].start)
 					err = TRKValidMemory32(start, (u32)((const u8*)gTRKMemMap[i].start - start), readWriteable);
 
-				/*
-				** If a portion of the requested range falls after
-				** the current valid range, then recursively
-				** check it.
-				** Note: Only do this step if the previous check
-				** did not detect invalid access.
-				*/
-
+				/* part after the entry, unless already invalid */
 				if ((err == DS_NoError) && (end > (const u8*)gTRKMemMap[i].end))
 					err = TRKValidMemory32((const u8*)gTRKMemMap[i].end, (u32)(end - (const u8*)gTRKMemMap[i].end), readWriteable);
 			}

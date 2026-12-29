@@ -478,7 +478,7 @@ static inline void searchNamePart(u8* src, u8* dst, int length)
     *dst = '\0';
 }
 
-extern "C" BOOL fn_8008AFBC(JUTException* this_, u32 param_1, NewLineFlag param_2);
+extern "C" BOOL JUTException_printAddressInfo(JUTException* this_, u32 param_1, NewLineFlag param_2);
 extern "C" JUTConsole* JUTException_sConsole;
 extern "C" void fn_8008AC7C(JUTException* this_, OSContext* context)
 {
@@ -503,7 +503,7 @@ extern "C" void fn_8008AC7C(JUTException* this_, OSContext* context)
         }
 
         JUTException_sConsole->print_f(base + 0x1ac, stackPointer, stackPointer[0], stackPointer[1]);
-        fn_8008AFBC(this_, stackPointer[1], false);
+        JUTException_printAddressInfo(this_, stackPointer[1], false);
         JUTConsoleManager::sManager->drawDirect(true);
         JUTException_waitTime(this_->mPrintWaitTime1);
         stackPointer = (u32*)stackPointer[0];
@@ -573,35 +573,36 @@ extern "C" void fn_8008AD78(u32 param_1, u16 error, OSContext* context, u32 dsis
     }
 }
 
-extern "C" BOOL fn_8008AFBC(JUTException* this_, u32 param_1, NewLineFlag param_2)
+extern "C" BOOL JUTException_printAddressInfo(JUTException* exception, u32 address, NewLineFlag startNewLine)
 {
-    if (param_1 < 0x80000000 || param_1 > 0x82FFFFFF) {
+    // Print the module location and look up the address in the available map files.
+    if (address < 0x80000000 || address > 0x82FFFFFF) {
         return 0;
     }
-    char* name;
-    u32 id;
-    u32 index;
-    u32 offset;
-    u32 x14;
-    u32 x10;
-    char buf[0x24];
-    char work[0x100];
+    char* modulePath;
+    u32 moduleId;
+    u32 sectionIndex;
+    u32 sectionOffset;
+    u32 symbolAddress;
+    u32 symbolSize;
+    char moduleName[0x24];
+    char mapLine[0x100];
     const char* prefix = (const char*)&lbl_8053B868;
-    if (param_2 == false) prefix = (const char*)&lbl_8053B87C;
-    bool found = searchPartialModule(param_1, &id, &index, &offset, &name);
-    if (found == true) {
-        searchNamePart((u8*)name, (u8*)buf, 32);
-        JUTException_sConsole->print_f(lbl_8045EC1C, prefix, buf, offset, index);
-        param_2 = false;
+    if (startNewLine == false) prefix = (const char*)&lbl_8053B87C;
+    bool inModule = searchPartialModule(address, &moduleId, &sectionIndex, &sectionOffset, &modulePath);
+    if (inModule == true) {
+        searchNamePart((u8*)modulePath, (u8*)moduleName, 32);
+        JUTException_sConsole->print_f(lbl_8045EC1C, prefix, moduleName, sectionOffset, sectionIndex);
+        startNewLine = false;
     }
     if (lbl_8052E894.getFirstLink() != nullptr) {
-        u32 ret;
-        if (found == true) {
-            ret = JUTException_queryMapAddress(buf, offset, index, (MapOut)&x14, (MapOut)&x10, (MapLine)work, 0x100, 1, param_2);
+        u32 mapResult;
+        if (inModule == true) {
+            mapResult = JUTException_queryMapAddress(moduleName, sectionOffset, sectionIndex, (MapOut)&symbolAddress, (MapOut)&symbolSize, (MapLine)mapLine, 0x100, 1, startNewLine);
         } else {
-            ret = JUTException_queryMapAddress(nullptr, param_1, -1, (MapOut)&x14, (MapOut)&x10, (MapLine)work, 0x100, 1, param_2);
+            mapResult = JUTException_queryMapAddress(nullptr, address, -1, (MapOut)&symbolAddress, (MapOut)&symbolSize, (MapLine)mapLine, 0x100, 1, startNewLine);
         }
-        if ((u8)ret == true) {
+        if ((u8)mapResult == true) {
             return 1;
         }
     }

@@ -7,12 +7,12 @@
 #include "JSystem/JMath/JMath.h"
 #include "JSystem/JGeometry/Box.h"
 
-extern char* lbl_8053AB10;
+extern char* gGraphicsMgr;
 extern char* gSoundMgr;
-extern char* lbl_8053AAF8;
+extern char* gGameContext;
 extern s32 lbl_8053ABD0;
-extern const f32 lbl_8053E6E0;
-extern const f32 lbl_8053E6E8;
+extern const f32 sTtatZero;
+extern const f32 sTtatUnitScale;
 extern const f32 lbl_8053E6EC;
 extern const f32 lbl_8053E6F0;
 extern const f32 lbl_8053E6F4;
@@ -21,12 +21,12 @@ extern const f32 lbl_8053E6FC;
 extern const f32 lbl_8053E700;
 
 // from src/Game/fn_801A908C.cpp
-extern "C" void fn_801A90D4(void* this_);
-extern "C" void fn_801A9374(void* this_);
+extern "C" void Ttat_DrawFixedTexture(void* this_);
+extern "C" void Ttat_DrawIndexedTexture(void* this_);
 
 // TTAT (vtable lbl_804A2FB0, ctor fn_80200D10, GOMA's direct neighbor -
 // see project_fsa_goma_actor_progress.md) cluster, part 1/9. draw()
-// dispatcher - calls 2 sub-pieces (fn_801A90D4/fn_801A9374).
+// dispatcher - calls 2 sub-pieces (Ttat_DrawFixedTexture/Ttat_DrawIndexedTexture).
 extern "C" void fn_801A908C(void* this_) {
     s32 state = *(s32*)((char*)this_ + 0x258);
     if (state == 5) {
@@ -43,10 +43,10 @@ extern "C" void fn_801A908C(void* this_) {
     }
     goto skip;
 piece0:
-    fn_801A90D4(this_);
+    Ttat_DrawFixedTexture(this_);
     goto skip;
 piece1:
-    fn_801A9374(this_);
+    Ttat_DrawIndexedTexture(this_);
 skip:
     return;
 }
@@ -140,15 +140,15 @@ extern "C" void fn_801A961C(char* this_) {
     }
 }
 
-extern "C" void fn_8030C210(void* a, void* b);
+extern "C" void Camera_AddFocusPoint(void* a, void* b);
 extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
 extern "C" void* SpawnParticleEffect(u32 id, void* pos, s32 type, s32 p4, s32 p5, u32 p6, u32 p7, u32 p8, f32 f);
 extern "C" void UpdateEmitterPosition(void* obj, void* p, s32 a, s32 b, s32 c);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
-extern "C" void fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
-extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
+extern "C" void Actor_HitOverlappingPlayers(void* this_, s32 a, s32 b, s32 c);
+extern "C" u8 Actor_ResolveTerrainCollision(void* this_, s32 a, s32 b);
 extern "C" void Sound_StartBgm(void* obj, s32 a, s32 b, s32 c);
 extern u8 sincosTable___5JMath[];
 extern u16 sTtatEffectIds[4];
@@ -200,7 +200,7 @@ static inline void ttatSetMode(char* p, s32 mode) {
 #pragma opt_propagation off
 extern "C" void Ttat_UpdateParent(void* actor) {
     // Move the TTAT formation and remove its orbiting children in sequence when depleted.
-    f32 speed = lbl_8053E6E0;
+    f32 speed = sTtatZero;
     char* handles;
     char* positions;
     int phase;
@@ -212,7 +212,7 @@ extern "C" void Ttat_UpdateParent(void* actor) {
     int angle;
 
     void* pos = &parent->field_0C;
-    fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), pos);
+    Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), pos);
     parent->field_7C.y = lbl_8053E6EC;
     parent->field_7C.z = lbl_8053E6EC;
     parent->field_88 = lbl_8053E6F0;
@@ -227,7 +227,7 @@ extern "C" void Ttat_UpdateParent(void* actor) {
             forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)GetParticleSystem() + 0xc), parent->emitter);
             *(s32*)&parent->emitter = 0;
         }
-        parent->emitter = SpawnParticleEffect((s32)parent->field_04, &parent->field_0C, sTtatEffectIds[4 - parent->remaining], 0, 0, 0, 0, 1, lbl_8053E6E8);
+        parent->emitter = SpawnParticleEffect((s32)parent->field_04, &parent->field_0C, sTtatEffectIds[4 - parent->remaining], 0, 0, 0, 0, 1, sTtatUnitScale);
     }
     UpdateEmitterPosition(parent->emitter, &parent->field_0C, 0, 0, 1);
 
@@ -297,7 +297,7 @@ extern "C" void Ttat_UpdateParent(void* actor) {
                 speed = lbl_8053E6F8;
                 break;
             case 3:
-                speed = lbl_8053E6E8;
+                speed = sTtatUnitScale;
                 break;
             case 2:
                 speed = lbl_8053E6FC;
@@ -314,10 +314,10 @@ extern "C" void Ttat_UpdateParent(void* actor) {
 
         parent->pauseRequested = 0;
         *(JGeometry::TVec3<f32>*)(&parent->field_0C) += *(JGeometry::TVec3<f32>*)(&parent->field_3C);
-        fn_801F2B7C(parent, -100, -1, 1);
+        Actor_HitOverlappingPlayers(parent, -100, -1, 1);
     }
 
-    if (parent->soundTimer == 1 && *(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
+    if (parent->soundTimer == 1 && *(u8*)(gGameContext + 0x7f) == 1) {
         if (parent->part != 5 && lbl_8053ABD0 == 0) {
             Sound_StartBgm(gSoundMgr, 0x1000021, 0, 0);
         } else {
@@ -336,20 +336,20 @@ extern "C" void Ttat_UpdateParent(void* actor) {
         /* fall through */
     case TTAT_PICK_DIRECTION:
         {
-            u32* seed=(u32*)(lbl_8053AAF8+GAME_RNG_SEED);
+            u32* seed=(u32*)(gGameContext+GAME_RNG_SEED);
             union { u32 bits; f32 f; } random;
             *seed = *seed * 0x19660d + 0x3c6ef35f;
             random.bits = (*seed >> 9) | 0x3f800000;
-            parent->clockwise = (s32)((random.f-lbl_8053E6E8)*lbl_8053E700);
+            parent->clockwise = (s32)((random.f-sTtatUnitScale)*lbl_8053E700);
             parent->clockwise &= 1;
         }
         parent->state = TTAT_MOVE;
         /* fall through */
     case TTAT_MOVE:
-        if (fn_801F2618(parent, 0, 0)) {
-            parent->field_3C.z = lbl_8053E6E0;
-            parent->field_3C.y = lbl_8053E6E0;
-            parent->field_3C.x = lbl_8053E6E0;
+        if (Actor_ResolveTerrainCollision(parent, 0, 0)) {
+            parent->field_3C.z = sTtatZero;
+            parent->field_3C.y = sTtatZero;
+            parent->field_3C.x = sTtatZero;
             if (parent->clockwise == 0) {
                 parent->heading -= TTAT_QUARTER_TURN;
             } else {
@@ -358,9 +358,9 @@ extern "C" void Ttat_UpdateParent(void* actor) {
             parent->state = TTAT_PICK_DIRECTION;
         }
         if (parent->pauseTimer != 0) {
-            parent->field_3C.z = lbl_8053E6E0;
-            parent->field_3C.y = lbl_8053E6E0;
-            parent->field_3C.x = lbl_8053E6E0;
+            parent->field_3C.z = sTtatZero;
+            parent->field_3C.y = sTtatZero;
+            parent->field_3C.x = sTtatZero;
             if (parent->pauseTimer == 1) {
                 parent->state = TTAT_PICK_DIRECTION;
             }
@@ -369,9 +369,9 @@ extern "C" void Ttat_UpdateParent(void* actor) {
     case TTAT_BEGIN_REMOVAL:
         parent->removalTimer = 0;
         parent->removalIndex = 0;
-        parent->field_3C.z = lbl_8053E6E0;
-        parent->field_3C.y = lbl_8053E6E0;
-        parent->field_3C.x = lbl_8053E6E0;
+        parent->field_3C.z = sTtatZero;
+        parent->field_3C.y = sTtatZero;
+        parent->field_3C.x = sTtatZero;
         parent->state = TTAT_REMOVE_CHILDREN;
         /* fall through */
     case TTAT_REMOVE_CHILDREN:
@@ -414,7 +414,7 @@ extern "C" void fn_801A9CF4(void* this_) {
                     JGeometry::TVec3<f32> v;
                     v.x = lbl_8053E71C * ttatSinShort(lbl_8053E720 + *(f32*)(p + 0x2b4));
                     v.y = lbl_8053E71C * ttatCosShort(lbl_8053E720 + *(f32*)(p + 0x2b4));
-                    v.z = lbl_8053E6E0;
+                    v.z = sTtatZero;
                     *(JGeometry::TVec3<f32>*)(a + 0x3c) = v;
                     *(s32*)(a + 0x98) = ClassifyBamAngleToQuadrant((s32)*(f32*)(p + 0x2b4));
                 }
@@ -437,9 +437,9 @@ extern "C" void fn_801A9CF4(void* this_) {
                 if (r >= 0) {
                     if (r == *(s32*)(t + 0x264)) {
                         Actor_ApplyHit(this_, 0, t + 0xc, 3, 0, -1);
-                        *(f32*)(t + 0x60) = lbl_8053E6E8;
+                        *(f32*)(t + 0x60) = sTtatUnitScale;
                         *(f32*)(t + 0x64) = lbl_8053E718;
-                        *(f32*)(t + 0x68) = lbl_8053E6E8;
+                        *(f32*)(t + 0x68) = sTtatUnitScale;
                         *(f32*)(t + 0x6c) = lbl_8053E718;
                         Actor_PlaySound(this_, 0x5002d, 0);
                         SpawnParticleEffect(*(s32*)(t + 0x4), t + 0xc, lbl_804A2F18[0][idx], 0, 0, 0, 0, 1, lbl_8053E700);
@@ -459,7 +459,7 @@ extern "C" void fn_801A9CF4(void* this_) {
                 }
             }
         }
-        fn_801F2B7C(t, -100, -1, 1);
+        Actor_HitOverlappingPlayers(t, -100, -1, 1);
     }
 
     switch (*(s32*)(t + 0x230)) {
@@ -531,7 +531,7 @@ extern "C" void __dl__FPv(void* this_);
 extern "C" void ReleaseEmitter(void* handle);
 extern "C" void fn_80138B7C(void* game);
 extern void* lbl_804A2FB0[];
-extern char* lbl_8053AAF8;
+extern char* gGameContext;
 extern s32 lbl_8053ABD0;
 
 // TTAT destructor
@@ -539,8 +539,8 @@ extern "C" void* fn_801AA464(char* this_, s16 freeFlag) {
     if (this_ != 0) {
         *(void**)this_ = lbl_804A2FB0;
         ReleaseEmitter(*(void**)(this_ + 0x2b8));
-        if (*(s32*)(this_ + 0x258) == 0 && *(s32*)(lbl_8053AAF8 + 0x4c) != 9) {
-            fn_80138B7C(lbl_8053AAF8);
+        if (*(s32*)(this_ + 0x258) == 0 && *(s32*)(gGameContext + 0x4c) != 9) {
+            fn_80138B7C(gGameContext);
         }
         if (*(s32*)(this_ + 0x258) == 5) {
             lbl_8053ABD0--;
@@ -673,7 +673,7 @@ extern "C" void fn_801AA508(TtatWork* actor) {
     actor->slot = 0;
     actor->intro = 0;
     actor->childAngle = 0.0f;
-    actor->angle = 4.0f * ((TtatRandom*)lbl_8053AAF8)->get_ufloat_1();
+    actor->angle = 4.0f * ((TtatRandom*)gGameContext)->get_ufloat_1();
     actor->angle &= 3;
     actor->angle <<= 14;
     actor->angle += 0x2000;
@@ -702,7 +702,7 @@ extern "C" void fn_801AA508(TtatWork* actor) {
                 }
             }
         }
-        actor->count = (s32)(2.0f * ((TtatRandom*)lbl_8053AAF8)->get_ufloat_1());
+        actor->count = (s32)(2.0f * ((TtatRandom*)gGameContext)->get_ufloat_1());
         actor->count &= 1;
         actor->turnSpeed = 0x100;
         if (actor->kind == 0 || lbl_8053ABD0 != 0) {
@@ -720,10 +720,10 @@ extern "C" void fn_801AA508(TtatWork* actor) {
 extern "C" double sin(double);
 extern "C" double cos(double);
 extern "C" void Actor_DrawTexture(void* this_, void* res, void* rec, f32 a, f32 b, f32 c, s32 d);
-extern const f32 lbl_8053E6E0;
+extern const f32 sTtatZero;
 extern const f32 lbl_8053E6E4;
-extern const f32 lbl_8053E6E8;
-extern char* lbl_804A2F2C[];
+extern const f32 sTtatUnitScale;
+extern char* sTtatTextureNames[];
 
 struct TtatResMgr {
     virtual void v0();
@@ -759,32 +759,34 @@ static inline void ttatRotScale(f32 m[3][4], f32 rx, const f32* pang, f32 rz, co
     m[2][2] = s * (cx * cy);
 }
 
-extern "C" void fn_801A90D4(void* this_) {
-    u8* t = (u8*)this_;
-    DrawRec r;
-    f32 m[3][4];
-    m[0][3] = lbl_8053E6E0;
-    m[1][3] = lbl_8053E6E0;
-    m[2][3] = lbl_8053E6E0;
-    r.b1d = 1;
-    ttatRotScale(m, lbl_8053E6E0, (f32*)(t + 0x2b4), lbl_8053E6E0, &lbl_8053E6E8);
-    r.w18 = m;
-    void* res = (*(TtatResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->get('TIMG', lbl_804A2F2C[0x20]);
-    Actor_DrawTexture(this_, res, &r, lbl_8053E6E0, lbl_8053E6E0, lbl_8053E6E0, -1);
+/* Draw the fixed UI texture rotated about the Y axis by the actor's orbit angle. */
+extern "C" void Ttat_DrawFixedTexture(void* actor) {
+    Ttat* ttat = (Ttat*)actor;
+    DrawRec options;
+    f32 transform[3][4];
+    transform[0][3] = sTtatZero;
+    transform[1][3] = sTtatZero;
+    transform[2][3] = sTtatZero;
+    options.b1d = 1;
+    ttatRotScale(transform, sTtatZero, &ttat->orbitAngle, sTtatZero, &sTtatUnitScale);
+    options.w18 = transform;
+    void* texture = (*(TtatResMgr**)(gGameContext + GAME_UI_ARCHIVE))->get('TIMG', sTtatTextureNames[0x20]);
+    Actor_DrawTexture(actor, texture, &options, sTtatZero, sTtatZero, sTtatZero, -1);
 }
 
-extern "C" void fn_801A9374(void* this_) {
-    u8* t = (u8*)this_;
-    DrawRec r;
-    f32 m[3][4];
-    m[0][3] = lbl_8053E6E0;
-    m[1][3] = lbl_8053E6E0;
-    m[2][3] = lbl_8053E6E0;
-    r.b1d = 2;
-    ttatRotScale(m, lbl_8053E6E0, (f32*)(t + 0x2b4), lbl_8053E6E0, &lbl_8053E6E8);
-    r.w18 = m;
-    void* res = (*(TtatResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->get('TIMG', lbl_804A2F2C[*(s32*)(t + 0x24c)]);
-    Actor_DrawTexture(this_, res, &r, lbl_8053E6E0, lbl_8053E6E0, lbl_8053E6E0, -1);
+/* Draw the selected UI texture rotated about the Y axis by the actor's orbit angle. */
+extern "C" void Ttat_DrawIndexedTexture(void* actor) {
+    Ttat* ttat = (Ttat*)actor;
+    DrawRec options;
+    f32 transform[3][4];
+    transform[0][3] = sTtatZero;
+    transform[1][3] = sTtatZero;
+    transform[2][3] = sTtatZero;
+    options.b1d = 2;
+    ttatRotScale(transform, sTtatZero, &ttat->orbitAngle, sTtatZero, &sTtatUnitScale);
+    options.w18 = transform;
+    void* texture = (*(TtatResMgr**)(gGameContext + GAME_UI_ARCHIVE))->get('TIMG', sTtatTextureNames[ttat->textureIndex]);
+    Actor_DrawTexture(actor, texture, &options, sTtatZero, sTtatZero, sTtatZero, -1);
 }
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

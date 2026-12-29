@@ -4,7 +4,7 @@
 extern "C" void __dt__5ActorFv(void* this_, s16 freeFlag);
 extern "C" void detach__5ActorFv(void* actor);
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_802D8050(void* mgr, s32 flag, s32 on, s32 c);
+extern "C" void setRoomSwitch(void* mgr, s32 flag, s32 on, s32 c);
 extern "C" s32 RandomInt(s32 n);
 extern "C" s32 GetPlayerRoom(s32 playerIdx);
 void operator delete(void* p);
@@ -48,7 +48,7 @@ extern "C" void* fn_8011E96C(void* this_, s16 freeFlag) {
 }
 
 static inline void setFlag(s32 flag, s32 on) {
-    fn_802D8050(GetAreaManager(), flag, on, 0xFF);
+    setRoomSwitch(GetAreaManager(), flag, on, 0xFF);
 }
 static inline s32 nextSel(u8* this_) {
     s32 sel = RandomInt(4);

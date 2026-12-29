@@ -58,22 +58,22 @@ extern "C" void v06__5ActorFv(void* this_);
 extern "C" void v03__5ActorFv(void* this_);
 extern "C" void v01__5ActorFv(void* this_);
 extern "C" void fn_801D1C18(void*);
-extern "C" void fn_801D2608(void*, void*, s32);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void*, void*, s32);
 extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
 extern "C" void fn_801D1F14(void*, f32);
-extern "C" void fn_80239914(void*, s32, void*);
-extern "C" void fn_802F86CC(void*, void*, void*, s32, f32, f32, s32);
+extern "C" void Players_RegisterArea(void*, s32, void*);
+extern "C" void Map_DrawSpriteFrame(void*, void*, void*, s32, f32, f32, s32);
 extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
-extern "C" void fn_8022FEB8(void*, s32, void*, s32, s32);
+extern "C" void Players_OfferInteractionInArea(void*, s32, void*, s32, s32);
 extern "C" s32 Talk_GetRequestingPlayer(void*);
 extern "C" u8 fn_802300EC(void);
 extern "C" void* GetActorPool(void);
-extern "C" s32 fn_801F7A08(void*, u32);
+extern "C" s32 ActorPool_FindFirstOfType(void*, u32);
 extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" u8 fn_8038AD24(s32, u16, void*, s32, JGeometry::TVec3f, s32);
 extern "C" void fn_8022FF8C(s32, void*, s32, void*, s32, s32);
 extern "C" u8 Talk_IsFinished(s32, void*);
-extern "C" u8 fn_80388EEC(s32);
+extern "C" u8 Talk_TryFinish(s32);
 
 extern const char lbl_80464014[];
 extern u8 lbl_80539ED8[8];
@@ -81,8 +81,8 @@ extern const f32 lbl_8053C318;
 extern const f32 lbl_8053C31C;
 extern const f32 lbl_8053C320;
 extern const f32 lbl_8053C324;
-extern u8* lbl_8053AAF8;
-extern u8* lbl_8053AB10;
+extern u8* gGameContext;
+extern u8* gGraphicsMgr;
 
 class DEAL_ResMgr {
 public:
@@ -99,15 +99,15 @@ extern "C" void fn_80108494(DealActor* this_) {
     s32 id = this_->mAnimSub.mAnimOffset + 0x1AB;
     void* pos = &this_->mPos;
     if (this_->mRoomId < 8) {
-        void* res = (*(DEAL_ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->vf18('SOB ', lbl_80464014);
-        fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, id, lbl_8053C318, lbl_8053C318, 0);
+        void* res = (*(DEAL_ResMgr**)(gGameContext + GAME_UI_ARCHIVE))->vf18('SOB ', lbl_80464014);
+        Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), pos, res, id, lbl_8053C318, lbl_8053C318, 0);
     }
     Actor_SyncSpriteToGba(this_->mRoomHandle, this_->mRoomId, &this_->mPos,
                 this_->mAnimSub.mAnimOffset + 0x1AB, 0, 1, -1, 0, 0, 0);
 }
 
 static inline u8 DEAL_HasItem() {
-    s32 idx = fn_801F7A08(GetActorPool(), 'SITM');
+    s32 idx = ActorPool_FindFirstOfType(GetActorPool(), 'SITM');
     if (idx < 0) {
         return 0;
     }
@@ -129,10 +129,10 @@ extern "C" void fn_80108568(DealActor* this_) {
     b.y0 += this_->mPos.y;
     b.x1 += this_->mPos.x;
     b.y1 += this_->mPos.y;
-    fn_80239914(&b, this_->mRoomId, this_->mRoomHandle);
+    Players_RegisterArea(&b, this_->mRoomId, this_->mRoomHandle);
     switch (this_->mState) {
     case 0: {
-        fn_8022FEB8(&b, this_->mRoomId, this_->mRoomHandle, 1, 0);
+        Players_OfferInteractionInArea(&b, this_->mRoomId, this_->mRoomHandle, 1, 0);
         s32 slot = Talk_GetRequestingPlayer(this_->mRoomHandle);
         if (slot >= 0 && fn_802300EC()) {
             int msg = 0x259;
@@ -156,7 +156,7 @@ extern "C" void fn_80108568(DealActor* this_) {
         }
         break;
     case 3:
-        if (fn_80388EEC(this_->mTalkingPlayer)) {
+        if (Talk_TryFinish(this_->mTalkingPlayer)) {
             this_->mTalkingPlayer = -1;
             this_->mState = 0;
         }
@@ -177,7 +177,7 @@ extern "C" void fn_80108764(DealActor* this_) {
     this_->mHitBounds.x1 = lbl_8053C324;
     this_->mHitBounds.y1 = lbl_8053C324;
     this_->mSortPriority = 0;
-    fn_801D2608(&this_->mAnimSub, lbl_80539ED8, 1);
+    AnmSeqCtrl_SetSequenceTable(&this_->mAnimSub, lbl_80539ED8, 1);
     AnmSeqCtrl_SetSeq(&this_->mAnimSub, 0, 2, 0);
     fn_801D1F14(&this_->mAnimSub, lbl_8053C324);
 }

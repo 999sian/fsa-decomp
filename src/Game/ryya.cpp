@@ -7,12 +7,12 @@
 #include "JSystem/JGeometry/Box.h"
 #include "JSystem/JMath/JMath.h"
 #include "std/math.h"
-extern "C" void* lbl_8053AB10;
+extern "C" void* gGraphicsMgr;
 extern "C" void Actor_FindNearestPlayer(void*,s32,u16*,s32*,f32*,s32*,s32,s32);
-extern "C" void fn_80239914(void*,s32,s32);
+extern "C" void Players_RegisterArea(void*,s32,s32);
 extern "C" s32 Game_CountActivePlayers(void*);
 extern "C" int GetPlayerRoom(int);
-extern "C" void fn_8022FEB8(void*,s32,s32,s32,s32);
+extern "C" void Players_OfferInteractionInArea(void*,s32,s32,s32,s32);
 extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u8 fn_802300EC(s32);
 extern "C" u8 fn_8038AD24(s32,s32,s32,s32,const JGeometry::TVec3f&,s32);
@@ -22,11 +22,11 @@ extern "C" s32 fn_8037EFB4(s32);
 extern "C" void fn_8038470C(s32,s32);
 extern "C" u8 Talk_IsFinished(s32,s32);
 extern "C" void fn_80230534(s32);
-extern "C" void fn_801F0D20(void*,s32);
+extern "C" void Actor_PlayJingle(void*,s32);
 extern "C" void Sound_StartBgm(void*,u32,s32,s32);
 extern "C" void fn_8022B1E0(void);
 extern "C" void* GetActorPool(void);
-extern "C" s32 fn_801F7818(void*,u32,s32,void*,s32);
+extern "C" s32 ActorPool_ListOfTypeInRoom(void*,u32,s32,void*,s32);
 extern "C" s32 fn_801F68E0(void*);
 extern "C" void fn_80230C6C(s32);
 extern "C" s32 fn_801F2718(void*,u32);
@@ -34,8 +34,8 @@ extern "C" char* ActorPool_GetByHandle(void*,s32);
 extern "C" void Actor_PlaySound(void*,u32,s32);
 extern "C" void* SpawnParticleEffect(s32,void*,s32,s32,s32,s32,s32,s32,f32);
 extern "C" void ApproachClamped(void*,f32,f32,f32);
-extern "C" void fn_8030C210(void*,void*);
-extern "C" int fn_8022EA0C(int);
+extern "C" void Camera_AddFocusPoint(void*,void*);
+extern "C" int ResolveLinkedPlayerIndex(int);
 extern "C" void fn_8022FE80(int,int,int,int,int);
 extern "C" s32 Actor_CreateByID(void*,u32,u32,f32*,u32,s32,s32);
 extern "C" u8 fn_80384C58(s32,s32);
@@ -52,7 +52,7 @@ extern const f32 lbl_8053E680;
 extern const f32 lbl_8053E684;
 
 static inline void ryyaFocus(const JGeometry::TVec3f& pos) {
-    char* camera=(char*)((void**)lbl_8053AB10)[9];
+    char* camera=(char*)((void**)gGraphicsMgr)[9];
     if (*(u8*)(camera+0x7f5)==0) {
         *(u8*)(camera+0x7f4)=1;
         *(s32*)(camera+0x7f8)=4;
@@ -79,15 +79,15 @@ static inline void ryyaPlayerDirection(char* p,const JGeometry::TVec3f& delta) {
 #include "types.h"
 
 // from src/Game/Saya_ForceStateRange_801A68A4.cpp
-extern char* lbl_8053AAF8;
+extern char* gGameContext;
 extern void* gSoundMgr;
 extern const f32 lbl_8053E628, lbl_8053E62C, lbl_8053E654, lbl_8053E660, lbl_8053E664;
 extern "C" void fn_80138B7C(void*);
-extern "C" void fn_80458508(void*,s32);
+extern "C" void Sound_SetBgmTempoMode(void*,s32);
 extern "C" void fn_8022B1C8(void);
 extern "C" void fn_801A7C48(void*);
 static inline f32 ryyaRandom() {
-    return ((JMath::TRandom_fast_*)(lbl_8053AAF8+GAME_RNG_SEED))->get_ufloat_1();
+    return ((JMath::TRandom_fast_*)(gGameContext+GAME_RNG_SEED))->get_ufloat_1();
 }
 static inline void ryyaSetCycle(char* p, s32 st) {
     if (*(s32*)(p + 0x250) != st) {
@@ -125,7 +125,7 @@ messagePos.y-=lbl_8053E640;
 cameraPos=*(JGeometry::TVec3f*)(p+0xc);
 box.i.x=*(f32*)(p+0x60);box.i.y=*(f32*)(p+0x64);box.f.x=*(f32*)(p+0x68);box.f.y=*(f32*)(p+0x6c);
 box.addPos(*(f32*)(p+0xc),*(f32*)(p+0x10));
-if(*(s32*)(p+0x250)!=1) fn_80239914(&box,*(s32*)(p+0x4),*(s32*)(p+0x198));
+if(*(s32*)(p+0x250)!=1) Players_RegisterArea(&box,*(s32*)(p+0x4),*(s32*)(p+0x198));
 JGeometry::TVec3f* selfPos=(JGeometry::TVec3f*)(p+0xc);
 box=*(JGeometry::TBox2f*)(p+0x70);box.addPos(*(JGeometry::TVec2<f32>*)selfPos);
 switch(*(s32*)(p+0x230)) {
@@ -141,7 +141,7 @@ if(*(s32*)(p+0x250)!=2&&*(s32*)(p+0x250)!=0&&*(s32*)(p+0x250)!=4){*(s32*)(p+0x25
 }
 
 if(*(s32*)(p+0x250)!=0) break;
-*(s32*)(p+0x264)=Game_CountActivePlayers(lbl_8053AAF8);
+*(s32*)(p+0x264)=Game_CountActivePlayers(gGameContext);
 if(*(s32*)(p+0x264)>1){for(s32 i=1;i<*(s32*)(p+0x264);i++){if(GetPlayerRoom(0)!=GetPlayerRoom(i))return;}}
 
 if(*(s32*)(p+0x260)==1) {
@@ -154,7 +154,7 @@ if(*(s32*)(p+0x250)!=2&&*(s32*)(p+0x250)!=0&&*(s32*)(p+0x250)!=4){*(s32*)(p+0x25
 }
 
 if(*(s32*)(p+0x250)!=0) break;
-fn_8022FEB8(&box,*(s32*)(p+0x4),*(s32*)(p+0x198),1,0);
+Players_OfferInteractionInArea(&box,*(s32*)(p+0x4),*(s32*)(p+0x198),1,0);
 *(s32*)(p+0x268)=Talk_GetRequestingPlayer(*(s32*)(p+0x198));
 if(*(s32*)(p+0x268)>=0 && fn_802300EC(*(s32*)(p+0x268))){
 s32 message=0x422;if(*(s32*)(p+0x260)==0)message=0x41a;
@@ -165,25 +165,25 @@ if(distance<lbl_8053E62C) ryyaPlayerDirection(p,delta0);
 *(s32*)(p+0x230)=2;}}
 break;
 case 2:
-ryyaFocus(cameraPos);fn_8022FEB8(&box,*(s32*)(p+0x4),*(s32*)(p+0x198),1,0);
+ryyaFocus(cameraPos);Players_OfferInteractionInArea(&box,*(s32*)(p+0x4),*(s32*)(p+0x198),1,0);
 if(fn_803865B8(*(s32*)(p+0x268))){switch(fn_8037EFB4(*(s32*)(p+0x268))){
 case 0: fn_8038470C(*(s32*)(p+0x268),0x41b);*(s32*)(p+0x230)=3;break;
 case 1: fn_8038470C(*(s32*)(p+0x268),0x41c);*(s32*)(p+0x230)=12;break;
 }}break;
 case 3:
-ryyaFocus(cameraPos);fn_8022FEB8(&box,*(s32*)(p+0x4),*(s32*)(p+0x198),1,0);
+ryyaFocus(cameraPos);Players_OfferInteractionInArea(&box,*(s32*)(p+0x4),*(s32*)(p+0x198),1,0);
 if(Talk_IsFinished(*(s32*)(p+0x268),*(s32*)(p+0x198))){
-fn_80230534(0);*(s32*)(p+0x258)=3600;fn_801F0D20(p,0x3a);Sound_StartBgm(gSoundMgr,0x1000007,1,0);fn_8022B1E0();
+fn_80230534(0);*(s32*)(p+0x258)=3600;Actor_PlayJingle(p,0x3a);Sound_StartBgm(gSoundMgr,0x1000007,1,0);fn_8022B1E0();
 *(s32*)(p+0x244)=0;*(s32*)(p+0x248)=0;*(s32*)(p+0x24c)=0;*(s32*)(p+0x238)=0;*(s32*)(p+0x23c)=0;
 ryyaSetCycle(p,4);*(s32*)(p+0x230)=4;}break;
 case 4: {
 char* fishes[1024];
 *(s32*)(p+0x258)-=1;*(s32*)(p+0x270)=-1;
-if((*(s32*)(p+0x258)&15)==0) *(s32*)(p+0x270)=fn_801F7818(GetActorPool(),0x46495348,*(s32*)(p+0x4),fishes,-1);
+if((*(s32*)(p+0x258)&15)==0) *(s32*)(p+0x270)=ActorPool_ListOfTypeInRoom(GetActorPool(),0x46495348,*(s32*)(p+0x4),fishes,-1);
 if(*(s32*)(p+0x258)<0 || *(s32*)(p+0x270)==0) {
 if(fn_801F68E0(GetActorPool())==0)break;
 for(s32 i=0;i<4;i++)fn_80230C6C(i);
-fn_801F0D20(p,0x3b);fn_80458508(gSoundMgr,0);ryyaSetCycle(p,0);*(s32*)(p+0x244)=0;*(s32*)(p+0x248)=0;*(s32*)(p+0x230)=5;break;
+Actor_PlayJingle(p,0x3b);Sound_SetBgmTempoMode(gSoundMgr,0);ryyaSetCycle(p,0);*(s32*)(p+0x244)=0;*(s32*)(p+0x248)=0;*(s32*)(p+0x230)=5;break;
 }
 if(*(s32*)(p+0x26c)<0&&*(s32*)(p+0x250)==4) {
 *(f32*)(p+0x60)=lbl_8053E650;*(f32*)(p+0x64)=lbl_8053E654;*(f32*)(p+0x68)=lbl_8053E658;*(f32*)(p+0x6c)=lbl_8053E65C;
@@ -210,29 +210,29 @@ ApproachClamped(&fishPos.x,*(f32*)(p+0xc),lbl_8053E684,lbl_8053E628);ApproachCla
 }else *(s32*)(p+0x26c)=-1;
 }
 if(*(s32*)(p+0x258)/60<=11 && *(s32*)(p+0x258)%60==0 && *(s32*)(p+0x258)>60){
-fn_801F0D20(p,0x3f);fn_80458508(gSoundMgr,1);
+Actor_PlayJingle(p,0x3f);Sound_SetBgmTempoMode(gSoundMgr,1);
 }
 break;}
 case 5: {
-fn_8030C210(((void**)lbl_8053AB10)[9],selfPos);
+Camera_AddFocusPoint(((void**)gGraphicsMgr)[9],selfPos);
 *(s32*)(p+0x244)+=1;if(*(s32*)(p+0x244)<=50)break;
-*(s32*)(p+0x244)=51;fn_8022FE80(fn_8022EA0C(0),GetPlayerRoom(0),*(s32*)(p+0x198),0,0);
+*(s32*)(p+0x244)=51;fn_8022FE80(ResolveLinkedPlayerIndex(0),GetPlayerRoom(0),*(s32*)(p+0x198),0,0);
 s32 result=Talk_GetRequestingPlayer(*(s32*)(p+0x198));if(result<0)break;
 s32 roomHandle=*(s32*)(p+0x198);s32 room=*(s32*)(p+0x4);argPos5=messagePos;
-fn_8038AD24(fn_8022EA0C(0),0x41d,roomHandle,room,argPos5,0x102);*(s32*)(p+0x230)=6;break;}
+fn_8038AD24(ResolveLinkedPlayerIndex(0),0x41d,roomHandle,room,argPos5,0x102);*(s32*)(p+0x230)=6;break;}
 case 6:{
-fn_8030C210(((void**)lbl_8053AB10)[9],selfPos);fn_8022FE80(fn_8022EA0C(0),GetPlayerRoom(0),*(s32*)(p+0x198),0,0);
-if(fn_803865B8(fn_8022EA0C(0))){
-fn_80138B7C(lbl_8053AAF8);
-if(*(s32*)(p+0x25c)>=10)fn_8038470C(fn_8022EA0C(0),0x41e);else fn_8038470C(fn_8022EA0C(0),0x420);
+Camera_AddFocusPoint(((void**)gGraphicsMgr)[9],selfPos);fn_8022FE80(ResolveLinkedPlayerIndex(0),GetPlayerRoom(0),*(s32*)(p+0x198),0,0);
+if(fn_803865B8(ResolveLinkedPlayerIndex(0))){
+fn_80138B7C(gGameContext);
+if(*(s32*)(p+0x25c)>=10)fn_8038470C(ResolveLinkedPlayerIndex(0),0x41e);else fn_8038470C(ResolveLinkedPlayerIndex(0),0x420);
 *(s32*)(p+0x230)=7;}break;}
 case 7:{
 char* sayas[1024];JGeometry::TVec3f positions[8];
-ryyaFocus(cameraPos);fn_8022FE80(fn_8022EA0C(0),GetPlayerRoom(0),*(s32*)(p+0x198),0,0);
-if(!fn_803865B8(fn_8022EA0C(0)))break;
+ryyaFocus(cameraPos);fn_8022FE80(ResolveLinkedPlayerIndex(0),GetPlayerRoom(0),*(s32*)(p+0x198),0,0);
+if(!fn_803865B8(ResolveLinkedPlayerIndex(0)))break;
 *(s32*)(p+0x244)=50;
 if(*(s32*)(p+0x25c)>=10){
-s32 count=fn_801F7818(GetActorPool(),0x53415941,*(s32*)(p+0x4),sayas,-1);
+s32 count=ActorPool_ListOfTypeInRoom(GetActorPool(),0x53415941,*(s32*)(p+0x4),sayas,-1);
 char* obj;s32 i;s32 found;i=0;found=0;for(;i<count && found<7;i++){obj=sayas[i];if(obj && *(u32*)(obj+0x90)==2){
 positions[found].x=*(f32*)(obj+0xc);positions[found].y=*(f32*)(obj+0x10);positions[found].z=*(f32*)(obj+0x14);found++;
 }}
@@ -248,12 +248,12 @@ if(index>=0){char* obj=ActorPool_GetByHandle(GetActorPool(),index);if(obj) *(JGe
 *(s32*)(p+0x230)=8;break;}
 case 8:
 *(s32*)(p+0x244)+=1;if(*(s32*)(p+0x244)>50){
-if(*(s32*)(p+0x25c)>=10)fn_8038470C(fn_8022EA0C(0),0x41f);else fn_8038470C(fn_8022EA0C(0),0x421);
+if(*(s32*)(p+0x25c)>=10)fn_8038470C(ResolveLinkedPlayerIndex(0),0x41f);else fn_8038470C(ResolveLinkedPlayerIndex(0),0x421);
 ryyaSetCycle(p,0);*(s32*)(p+0x230)=9;}break;
 case 9:{
-ryyaFocus(cameraPos);fn_8022FE80(fn_8022EA0C(0),GetPlayerRoom(0),*(s32*)(p+0x198),0,0);
-if(!fn_803865B8(fn_8022EA0C(0)))break;
-if(!fn_80384C58(fn_8022EA0C(0),*(s32*)(p+0x198)))break;
+ryyaFocus(cameraPos);fn_8022FE80(ResolveLinkedPlayerIndex(0),GetPlayerRoom(0),*(s32*)(p+0x198),0,0);
+if(!fn_803865B8(ResolveLinkedPlayerIndex(0)))break;
+if(!fn_80384C58(ResolveLinkedPlayerIndex(0),*(s32*)(p+0x198)))break;
 fn_801F6884(GetActorPool());
 ((Actor*)p)->v10(255,1);fn_8022B1C8();
 if(*(s32*)(p+0x250)!=3&&*(s32*)(p+0x250)!=1){*(s32*)(p+0x250)=3;*(s32*)(p+0x234)=0;*(s32*)(p+0x240)=0;}
@@ -261,7 +261,7 @@ if(*(s32*)(p+0x270)==0)Actor_Spawn(GetActorPool(),0x52555059,*(s32*)(p+0x4),p+0x
 *(s32*)(p+0x258)=-1;*(s32*)(p+0x230)=10;break;}
 case 10:
 if(*(s32*)(p+0x250)==3||*(s32*)(p+0x250)==1)break;
-fn_8022FEB8(&box,*(s32*)(p+0x4),*(s32*)(p+0x198),0,0);
+Players_OfferInteractionInArea(&box,*(s32*)(p+0x4),*(s32*)(p+0x198),0,0);
 *(s32*)(p+0x268)=Talk_GetRequestingPlayer(*(s32*)(p+0x198));
 if(*(s32*)(p+0x268)>=0&&fn_802300EC(*(s32*)(p+0x268))){
 s32 message=0x421;if(*(s32*)(p+0x25c)>=10)message=0x41f;s32 roomHandle=*(s32*)(p+0x198);s32 room=*(s32*)(p+4);
@@ -269,9 +269,9 @@ if(fn_8038AD24(*(s32*)(p+0x268),message,roomHandle,room,(argPos10=messagePos,arg
 f32 distance;fn_801EE8F4(p,&delta10,&distance,*(s32*)(p+0x268)+1);if(distance<lbl_8053E62C)ryyaPlayerDirection(p,delta10);*(s32*)(p+0x230)=11;
 }}break;
 case 11:
-ryyaFocus(cameraPos);fn_8022FEB8(&box,*(s32*)(p+0x4),*(s32*)(p+0x198),1,0);if(Talk_IsFinished(*(s32*)(p+0x268),*(s32*)(p+0x198))) *(s32*)(p+0x230)=10;break;
+ryyaFocus(cameraPos);Players_OfferInteractionInArea(&box,*(s32*)(p+0x4),*(s32*)(p+0x198),1,0);if(Talk_IsFinished(*(s32*)(p+0x268),*(s32*)(p+0x198))) *(s32*)(p+0x230)=10;break;
 case 12:
-ryyaFocus(cameraPos);fn_8022FEB8(&box,*(s32*)(p+0x4),*(s32*)(p+0x198),1,0);if(Talk_IsFinished(*(s32*)(p+0x268),*(s32*)(p+0x198))){fn_80230534(0);*(s32*)(p+0x230)=0;}break;
+ryyaFocus(cameraPos);Players_OfferInteractionInArea(&box,*(s32*)(p+0x4),*(s32*)(p+0x198),1,0);if(Talk_IsFinished(*(s32*)(p+0x268),*(s32*)(p+0x198))){fn_80230534(0);*(s32*)(p+0x230)=0;}break;
 case 1:case 13:break;
 }
 if(*(s32*)(p+0x234)>0)*(s32*)(p+0x234)-=1;
@@ -353,9 +353,9 @@ extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
 extern "C" void fn_8022B1C8(void);
 extern "C" void fn_80138B7C(void* game);
-extern "C" void fn_80458508(void* snd, s32 a);
+extern "C" void Sound_SetBgmTempoMode(void* snd, s32 a);
 extern void* lbl_804A2E30[];
-extern char* lbl_8053AAF8;
+extern char* gGameContext;
 extern void* gSoundMgr;
 
 // RYYA destructor
@@ -367,9 +367,9 @@ extern "C" void* fn_801A7B98(char* this_, s16 freeFlag) {
             s32 state = *(s32*)(this_ + 0x230);
             if (state == 4 || state == 5) {
                 fn_8022B1C8();
-                if (*(s32*)(lbl_8053AAF8 + 0x4c) != 9) {
-                    fn_80138B7C(lbl_8053AAF8);
-                    fn_80458508(gSoundMgr, 0);
+                if (*(s32*)(gGameContext + 0x4c) != 9) {
+                    fn_80138B7C(gGameContext);
+                    Sound_SetBgmTempoMode(gSoundMgr, 0);
                 }
             }
         }

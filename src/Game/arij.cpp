@@ -131,7 +131,7 @@ extern const f32 lbl_8053FB60;
 extern const f32 lbl_8053FB78;
 extern void* lbl_804A6330[];
 extern "C" void ItemBase_Init(void* this_);
-extern "C" void fn_801D2608(void* obj, void* tbl, s32 n);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void* obj, void* tbl, s32 n);
 extern "C" void AnmSeqCtrl_SetSeq(void* obj, s32 a, s32 b, s32 c);
 
 #define AF32(o) (*(f32*)(p + (o)))
@@ -207,7 +207,7 @@ extern "C" void fn_80213AAC(char* p) {
     AS32(0x250) = -1;
     AF32(0x254) = lbl_8053FB54;
     AF32(0x258) = lbl_8053FB54;
-    fn_801D2608(p + 0x270, lbl_804A6330, 4);
+    AnmSeqCtrl_SetSequenceTable(p + 0x270, lbl_804A6330, 4);
     AnmSeqCtrl_SetSeq(p + 0x270, 1, 2, 0);
 }
 
@@ -329,54 +329,55 @@ struct ArijResMgr {
     virtual void* get(u32 type, const char* name);
 };
 extern const f32 lbl_8053FB50;
-extern const char lbl_8046A564[];
-extern char* lbl_8053AAF8;
-extern void* lbl_8053AB10;
-extern "C" void fn_802F86CC(void* map, void* pos, void* res, f32 a, f32 b, s32 id, ArijDrawParam* prm);
+extern const char sArijEnemySpriteFile[];
+extern char* gGameContext;
+extern void* gGraphicsMgr;
+extern "C" void Map_DrawSpriteFrame(void* map, void* pos, void* res, f32 a, f32 b, s32 id, ArijDrawParam* prm);
 extern "C" void Actor_DrawSprite(void* this_, const char* table, s32 id, ArijDrawParam* prm, f32 f1, f32 f2, s32 mode);
 
-extern "C" void fn_80213098(char* p) {
-    if (((JGeometry::TVec3<f32>*)(p + 0x54))->isZero() == false) {
-        switch (AS32(0x248)) {
-        case 0:
-        case 1:
-        case 2:
+extern "C" void Arij_DrawSprite(char* p) {
+    // Draw emerged Arij sprites, showing the alternate GBA frames only in TV rooms.
+    if (((JGeometry::TVec3<f32>*)(p + ARIJ_SCALE_X))->isZero() == false) {
+        switch (AS32(ARIJ_STATE)) {
+        case ARIJ_STATE_HIDDEN:
+        case ARIJ_STATE_IDLE:
+        case ARIJ_STATE_WAIT:
             break;
         default: {
-            s32 id = AS32(0x280) + 0x13d;
-            if (AS32(0x230) & 0x2000) {
-                id += 4;
+            s32 spriteId = AS32(0x280) + 0x13d;
+            if (AS32(ARIJ_FLAGS) & ARIJ_FLAG_GBA) {
+                spriteId += 4;
             }
-            ArijDrawParam prm;
-            f32 mtx[3][4];
-            prm.reset();
-            mtx[0][3] = lbl_8053FB54;
-            mtx[1][3] = lbl_8053FB54;
-            mtx[2][3] = lbl_8053FB54;
-            f32 sy, sz;
-            sz = AF32(0x5c);
-            sy = AF32(0x58);
-            mtx[0][0] = AF32(0x54);
-            mtx[0][1] = lbl_8053FB54;
-            mtx[0][2] = lbl_8053FB54;
-            mtx[1][0] = lbl_8053FB54;
-            mtx[1][1] = sy;
-            mtx[1][2] = lbl_8053FB54;
-            mtx[2][0] = lbl_8053FB54;
-            mtx[2][1] = lbl_8053FB54;
-            mtx[2][2] = sz;
-            prm.mMtx = mtx;
-            if (AS32(0x230) & 0x2000) {
+            ArijDrawParam drawParams;
+            f32 scaleMatrix[3][4];
+            drawParams.reset();
+            scaleMatrix[0][3] = lbl_8053FB54;
+            scaleMatrix[1][3] = lbl_8053FB54;
+            scaleMatrix[2][3] = lbl_8053FB54;
+            f32 scaleY, scaleZ;
+            scaleZ = AF32(0x5c);
+            scaleY = AF32(ARIJ_SCALE_Y);
+            scaleMatrix[0][0] = AF32(ARIJ_SCALE_X);
+            scaleMatrix[0][1] = lbl_8053FB54;
+            scaleMatrix[0][2] = lbl_8053FB54;
+            scaleMatrix[1][0] = lbl_8053FB54;
+            scaleMatrix[1][1] = scaleY;
+            scaleMatrix[1][2] = lbl_8053FB54;
+            scaleMatrix[2][0] = lbl_8053FB54;
+            scaleMatrix[2][1] = lbl_8053FB54;
+            scaleMatrix[2][2] = scaleZ;
+            drawParams.mMtx = scaleMatrix;
+            if (AS32(ARIJ_FLAGS) & ARIJ_FLAG_GBA) {
                 if (AS32(4) < 8) {
-                    void* res = (*(ArijResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->get(0x534f4220, lbl_8046A564);
-                    fn_802F86CC(*(void**)((char*)lbl_8053AB10 + 0x20), p + 0xc, res, lbl_8053FB48, lbl_8053FB48, id, &prm);
+                    void* spriteTable = (*(ArijResMgr**)(gGameContext + GAME_UI_ARCHIVE))->get('SOB ', sArijEnemySpriteFile);
+                    Map_DrawSpriteFrame(*(void**)((char*)gGraphicsMgr + 0x20), p + 0xc, spriteTable, lbl_8053FB48, lbl_8053FB48, spriteId, &drawParams);
                 }
             } else {
-                s32 mode = -1;
+                s32 drawMode = -1;
                 if (AF32(0x14) > lbl_8053FB54) {
-                    mode = 7;
+                    drawMode = 7;
                 }
-                Actor_DrawSprite(p, lbl_8046A564, id, &prm, lbl_8053FB48, lbl_8053FB48, mode);
+                Actor_DrawSprite(p, sArijEnemySpriteFile, spriteId, &drawParams, lbl_8053FB48, lbl_8053FB48, drawMode);
             }
             break;
         }
@@ -404,7 +405,7 @@ static inline void arijSpawnDust(char* p) {
         f32 sy = AF32(0x58);
         *(f32*)(e + 0xb0) = AF32(0x54);
         *(f32*)(e + 0xb4) = sy;
-        ArijRGBA c = *(ArijRGBA*)(*(char**)((char*)lbl_8053AB10 + 0x2c) + 4);
+        ArijRGBA c = *(ArijRGBA*)(*(char**)((char*)gGraphicsMgr + 0x2c) + 4);
         *(u8*)(e + 0xb8) = c.r;
         *(u8*)(e + 0xb9) = c.g;
         *(u8*)(e + 0xba) = c.b;

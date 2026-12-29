@@ -194,6 +194,8 @@ void JPABaseParticle::init_c(JPAEmitterWorkData *workData, JPABaseParticle* part
     mTexAnmIdx = 0;
 }
 
+// Steps a particle one frame: ages it (true = expired, delete it), applies fields, air resistance and drag to its
+// velocity, runs the user callback and resource animators, spawns child particles and updates its world position.
 bool JPABaseParticle::calc_p(JPAEmitterWorkData *workData)
 {
     if (++mAge >= (s16)mLifeTime) {
@@ -202,12 +204,14 @@ bool JPABaseParticle::calc_p(JPAEmitterWorkData *workData)
 
     mTime = f32(mAge) / f32(mLifeTime);
 
+    // Follow the emitter: re-anchor to its current global position.
     if (checkStatus(0x20)) {
         mOffsetPosition.set(workData->mGlobalPos);
     }
 
     mVelType2.zero();
 
+    // Unless fields are disabled for this particle, let them add their acceleration.
     if (!checkStatus(0x40)) {
         workData->mResource->calcField(workData, this);
     }
@@ -215,13 +219,14 @@ bool JPABaseParticle::calc_p(JPAEmitterWorkData *workData)
     mVelType2.add(mVelType0);
     mVelType1.scale(workData->mEmitter->mAirResist);
 
-    f32 factor = mMoment * mDrag;
-    mVelocity.set(factor * (mVelType1.x + mVelType2.x), factor * (mVelType1.y + mVelType2.y), factor * (mVelType1.z + mVelType2.z));
+    f32 dragScale = mMoment * mDrag;
+    mVelocity.set(dragScale * (mVelType1.x + mVelType2.x), dragScale * (mVelType1.y + mVelType2.y), dragScale * (mVelType1.z + mVelType2.z));
 
     if (workData->mEmitter->mParticleCallback) {
         workData->mEmitter->mParticleCallback->execute(workData->mEmitter, this);
     }
 
+    // The callback asked for the particle to be deleted.
     if (checkStatus(0x2)) {
         return true;
     }
@@ -230,12 +235,12 @@ bool JPABaseParticle::calc_p(JPAEmitterWorkData *workData)
 
     mRotateAngle += mRotateSpeed;
 
-    int rate;
+    int childCount;
     if (workData->mResource->getCsp() && canCreateChild(workData)) {
-        rate = workData->mResource->getCsp()->getRate();
-        while (rate > 0) {
+        childCount = workData->mResource->getCsp()->getRate();
+        while (childCount > 0) {
             workData->mEmitter->createChild(this);
-            rate--;
+            childCount--;
         }
     }
 
@@ -246,6 +251,7 @@ bool JPABaseParticle::calc_p(JPAEmitterWorkData *workData)
     return false;
 }
 
+// Advance a child particle and return true if it expired or the callback requested deletion.
 bool JPABaseParticle::calc_c(JPAEmitterWorkData *workData)
 {
     if (++mAge >= (s16)mLifeTime) {
@@ -255,7 +261,7 @@ bool JPABaseParticle::calc_c(JPAEmitterWorkData *workData)
     mTime = f32(mAge) / f32(mLifeTime);
 
     if (mAge) {
-        if (checkStatus(0x20)) {
+        if (checkStatus(JPAPART_FollowEmitter)) {
             mOffsetPosition.set(workData->mGlobalPos);
         }
 
@@ -263,22 +269,22 @@ bool JPABaseParticle::calc_c(JPAEmitterWorkData *workData)
 
         mVelType2.zero();
 
-        if (!checkStatus(0x40)) {
+        if (!checkStatus(JPAPART_IgnoreFields)) {
             workData->mResource->calcField(workData, this);
         }
 
         mVelType2.add(mVelType0);
         mVelType1.scale(workData->mEmitter->mAirResist);
 
-        f32 factor = mMoment * mDrag;
-        mVelocity.set(factor * (mVelType1.x + mVelType2.x), factor * (mVelType1.y + mVelType2.y), factor * (mVelType1.z + mVelType2.z));
+        f32 velocityScale = mMoment * mDrag;
+        mVelocity.set(velocityScale * (mVelType1.x + mVelType2.x), velocityScale * (mVelType1.y + mVelType2.y), velocityScale * (mVelType1.z + mVelType2.z));
     }
 
     if (workData->mEmitter->mParticleCallback) {
         workData->mEmitter->mParticleCallback->execute(workData->mEmitter, this);
     }
 
-    if (checkStatus(0x2)) {
+    if (checkStatus(JPAPART_Delete)) {
         return true;
     }
 

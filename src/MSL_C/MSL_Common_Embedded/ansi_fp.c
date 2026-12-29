@@ -162,70 +162,66 @@ void __ull2dec(decimal* result, u64 val)
 	result->exp = result->sig.length - 1;
 }
 
-/**
- * @note Address: 0x800C5E80
- * @note Size: 0x278
- */
+/* Multiplies two decimal floating-point numbers (x * y) into result, rounding ties to even at SIGDIGLEN digits. */
 void __timesdec(decimal* result, const decimal* x, const decimal* y)
 {
 	u32 accumulator = 0;
-	u8 mantissa[SIGDIGLEN * 2];
-	int i = x->sig.length + y->sig.length - 1;
-	u8* pDigit;
-	u8* ip = mantissa + i + 1;
-	u8* ep = ip;
+	u8 productDigits[SIGDIGLEN * 2];
+	int digitPos = x->sig.length + y->sig.length - 1;
+	u8* digitPtr = productDigits + digitPos + 1;
+	u8* productEnd = digitPtr;
 
 	result->sign = 0;
 
-	for (; i > 0; i--) {
-		int k = y->sig.length - 1;
-		int j = i - k - 1;
-		int l;
-		int t;
-		const u8* jp;
-		const u8* kp;
+	for (; digitPos > 0; digitPos--) {
+		int yIdx = y->sig.length - 1;
+		int xIdx = digitPos - yIdx - 1;
+		int termCount;
+		int xRemaining;
+		const u8* xDigit;
+		const u8* yDigit;
 
-		if (j < 0) {
-			j = 0;
-			k = i - 1;
+		if (xIdx < 0) {
+			xIdx = 0;
+			yIdx = digitPos - 1;
 		}
 
-		jp = x->sig.text + j;
-		kp = y->sig.text + k;
-		l  = k + 1;
-		t  = x->sig.length - j;
+		xDigit = x->sig.text + xIdx;
+		yDigit = y->sig.text + yIdx;
+		termCount = yIdx + 1;
+		xRemaining = x->sig.length - xIdx;
 
-		if (l > t)
-			l = t;
+		if (termCount > xRemaining)
+			termCount = xRemaining;
 
-		for (; l > 0; l--, jp++, kp--) {
-			accumulator += *jp * *kp;
+		for (; termCount > 0; termCount--, xDigit++, yDigit--) {
+			accumulator += *xDigit * *yDigit;
 		}
 
-		*--ip = (u8)(accumulator % 10);
+		*--digitPtr = (u8)(accumulator % 10);
 		accumulator /= 10;
 	}
 
 	result->exp = (s16)(x->exp + y->exp);
 
 	if (accumulator) {
-		*--ip = (u8)(accumulator);
+		*--digitPtr = (u8)(accumulator);
 		result->exp++;
 	}
 
-	for (i = 0; i < SIGDIGLEN && ip < ep; i++, ip++) {
-		result->sig.text[i] = *ip;
+	for (digitPos = 0; digitPos < SIGDIGLEN && digitPtr < productEnd; digitPos++, digitPtr++) {
+		result->sig.text[digitPos] = *digitPtr;
 	}
-	result->sig.length = (u8)(i);
+	result->sig.length = (u8)(digitPos);
 
-	if (ip < ep && *ip >= 5) {
-		if (*ip == 5) {
-			u8* jp = ip + 1;
-			for (; jp < ep; jp++) {
-				if (*jp != 0)
+	if (digitPtr < productEnd && *digitPtr >= 5) {
+		if (*digitPtr == 5) {
+			u8* tailDigit = digitPtr + 1;
+			for (; tailDigit < productEnd; tailDigit++) {
+				if (*tailDigit != 0)
 					goto round;
 			}
-			if ((ip[-1] & 1) == 0)
+			if ((digitPtr[-1] & 1) == 0)
 				return;
 		}
 	round:

@@ -6,6 +6,7 @@
 #include "JSystem/JGeometry/Vec.h"
 #include "Game/ItemBase.h"
 #include "JSystem/JKernel/JKRFileLoader.h"
+#include "Game/GbaSprite.h"
 // Each string literal is its own .rodata object here (they're 4-byte aligned in the original).
 #pragma pool_strings off
 extern "C" u8 fn_8022F5B0(s32);
@@ -13,16 +14,16 @@ extern "C" void GbaLink_WritePacketHeader(s32,s32);
 
 // ---- Per-player game state (indexed by fn_8022F340(), the player slot) ----
 extern "C" s32 fn_8022F340();
-extern "C" s32 fn_8030AAF4(s32 i);
+extern "C" s32 PlayerIndexToPadChannel(s32 i);
 extern "C" u8 fn_8030A308(void* pad, s32 i);
-extern "C" s32 fn_8022EA0C(s32);
+extern "C" s32 ResolveLinkedPlayerIndex(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" u32 GetWorldPosScreenX(void*, s32);
 extern "C" u8 GetWorldPosScreenY(void*, s32);
-extern void* lbl_8053AD30;
+extern void* gPadState;
 extern u8 lbl_80471208[];
-extern u8* lbl_8053AB10;
-extern "C" void fn_802F86CC(void* mgr, void* pos, void* res, s32 id, f32 sx, f32 sy, DrawRec* prm);
+extern u8* gGraphicsMgr;
+extern "C" void Map_DrawSpriteFrame(void* mgr, void* pos, void* res, s32 id, f32 sx, f32 sy, DrawRec* prm);
 extern "C" void PSMTXScale(f32 m[3][4], f32 xS, f32 yS, f32 zS);
 extern "C" double sin(double);
 extern "C" double cos(double);
@@ -58,7 +59,7 @@ extern u8 gPlayerFadeDuration[4];
 extern u8 lbl_8053ACF8[4];
 extern u8 lbl_8053ACFC[4];
 struct Game_80301CD0;
-extern Game_80301CD0* lbl_8053AAF8;
+extern Game_80301CD0* gGameContext;
 extern "C" void* GetAreaManager(void);
 extern "C" u8 fn_802D7804(void* mgr, u32 id, u32 flags);
 extern "C" u8 GbaLink_GetState(s32);
@@ -77,7 +78,7 @@ extern u8 lbl_8053ACD0;
 extern u8 lbl_8053ACD8[4];
 extern u8 lbl_8053ACDC[4];
 extern void* lbl_8053AAF0;
-extern void* lbl_8053AEC8;
+extern void* gGameOver;
 extern void* lbl_8053AD68;
 extern u8 lbl_80529DEC[];
 extern u8 gGbaLinkPackets[];
@@ -106,8 +107,8 @@ static u8 lbl_804DBC18[0x20000];
 static u8 lbl_804FBC18[0x8E00];
 static int lbl_80504A18[4];
 static int lbl_80504A28[4];
-static Elem28_80301CD0 lbl_80504A38[4][16];
-static Elem28_80301CD0 lbl_80505438[4][40];
+static Elem28_80301CD0 sGbaSmallSprites[4][16];
+static Elem28_80301CD0 sGbaSprites[4][40];
 static u32 lbl_80506D38[4];
 static u8 lbl_80506D48[0x10];
 static u8 lbl_80506D58[0x10];
@@ -137,25 +138,18 @@ struct MsgEntry_80301CD0 {
     u8 pad11b;
 };
 
-static inline void clearMessageEntry(MsgEntry_80301CD0* entry, const int index) {
-    entry->f118 = 0;
-    entry->f119 = 0;
-    entry->f104 = 0;
-    entry->f100 = 0;
-    entry->f114 = 0;
-    entry->f108 = index;
-    entry->f10c = 0;
-    entry->text[0] = 0;
-}
-
 static inline void clearMessageEntries(MsgEntry_80301CD0* entries) {
-    for (int index = 0; index < 32; index++) clearMessageEntry(entries + index, index);
-}
-static inline void clearMessageQueue(int* head, int* tail, MsgEntry_80301CD0* entries) {
-    *head = 0;
-    *tail = 0;
-    int index;
-    for (index = 0; index < 32; index++) clearMessageEntry(entries + index, index);
+    for (int index = 0; index < 32; index++) {
+        MsgEntry_80301CD0* entry = entries + index;
+        entry->f118 = 0;
+        entry->f119 = 0;
+        entry->f104 = 0;
+        entry->f100 = 0;
+        entry->f114 = 0;
+        entry->f108 = index;
+        entry->f10c = 0;
+        entry->text[0] = 0;
+    }
 }
 extern u8 lbl_8053AD20[4];
 extern const u8 gGbaPacketWordCounts[4];
@@ -174,7 +168,7 @@ struct TextCall_80301CD0 {
     virtual s32 measure(const char* s);
 };
 struct Game_80301CD0;
-extern Game_80301CD0* lbl_8053AAF8;
+extern Game_80301CD0* gGameContext;
 extern "C" char* strcpy(char*, const char*);
 
 struct Slot_80301CD0 {
@@ -242,7 +236,7 @@ struct Rec6_80301CD0 {
 };
 
 static inline BOOL tu80301_isPlayerOn(s32 i) {
-    return (((u8*)lbl_8053AAF8)[0x82] & (u8)(1 << i)) ? TRUE : FALSE;
+    return (((u8*)gGameContext)[0x82] & (u8)(1 << i)) ? TRUE : FALSE;
 }
 
 static inline u8 tu80301_isState7(s32 state) { return state == 7; }
@@ -429,7 +423,7 @@ extern "C" void ResetPlayerFade(s32 player) {
     lbl_8053ACF8[player] = 0;
     if (fn_8023ED8C(player)) {
         s32 linked = fn_8023ECF0(player);
-        if (linked == fn_8022EA0C(linked)) {
+        if (linked == ResolveLinkedPlayerIndex(linked)) {
             ResetPlayerFade(linked);
         }
     }
@@ -437,7 +431,7 @@ extern "C" void ResetPlayerFade(s32 player) {
 
 extern "C" void fn_803020C8(s32 a, s32 b, s32 c, u8 d) {
     s32 slot = fn_8022F340();
-    if ((((u8*)lbl_8053AAF8)[0x82] & (u8)(1 << slot)) == 0) {
+    if ((((u8*)gGameContext)[0x82] & (u8)(1 << slot)) == 0) {
         return;
     }
     if (b < 8) {
@@ -485,49 +479,87 @@ extern "C" void fn_803020C8(s32 a, s32 b, s32 c, u8 d) {
 extern "C" void fn_80302F9C(u8*, u8, u8, f32);
 #pragma opt_common_subs on
 #pragma opt_propagation off
-extern "C" void fn_803022C4(u8* in, s32 slot, u8 a0, u8 m0) {
+extern "C" void fn_803022C4(PlayerRow_80301CD0* __restrict row, s32 slot, u8 input, u8 m0) {
     s32 order[4];
+    s32* p;
+    s32* first;
+    s32 ref;
+    s32 x;
+    s32 y;
+    s32 n;
+    s32 count;
     s32* cur;
+    const f32* angles;
     order[0] = 0;
     order[1] = 1;
     order[2] = 2;
     order[3] = 3;
-    tu80301_sortPlayers(order, (PlayerRow_80301CD0*)in, slot);
-    SpriteLists_80301CD0* lists = (SpriteLists_80301CD0*)(lbl_80506F88 + slot * 0x98);
+    first = order;
+    u8 a0 = input;
+    for (n = 3; n > 0; n--) {
+        p = first;
+        for (s32 i = 0; i < n; i++, p++) {
+            x = p[0];
+            ref = ((s32*)lbl_80506DD8)[slot];
+            s32 rankX = tu80301_rankTables(row->mask, x, ref, &lbl_80506DA8[slot * 4]);
+            y = p[1];
+            if (rankX < tu80301_rankTables(row->mask, y, ref, &lbl_80506DA8[slot * 4]) ||
+                (tu80301_rankTables(row->mask, x, ref, &lbl_80506DA8[slot * 4]) ==
+                     tu80301_rankTables(row->mask, y, ref, &lbl_80506DA8[slot * 4]) &&
+                 row->slots[x].f1 < row->slots[y].f1)) {
+                p[0] = y;
+                p[1] = x;
+            }
+        }
+    }
+
+    SpriteLists_80301CD0* lists = &((SpriteLists_80301CD0*)lbl_80506F88)[slot];
     s32 left = 18;
     s32 right = 18;
-    s32 count = 3;
-    Slot_80301CD0* s = &lists->left[18];
-    Slot_80301CD0* last = s;
-    for (; left >= 0; last--, left--) {
-        if (last->flag != 1 || last->f2 != 0x80) break;
+    count = 3;
+    Slot_80301CD0* sprite;
+    Slot_80301CD0* last = &lists->left[18];
+    for (sprite = last; left >= 0; sprite--, left--) {
+        if (sprite->flag != 1 || sprite->f2 != 0x80) break;
     }
-    for (; right >= 0; s--, right--) {
-        if (s[19].flag != 1 || s[19].f2 != 0x80) break;
+    for (; right >= 0; last--, right--) {
+        if (last[19].flag != 1 || last[19].f2 != 0x80) break;
     }
-    if (((PlayerRow_80301CD0*)in)->count <= 1) m0 = 1;
+    if (row->count <= 1) {
+        m0 = 1;
+    }
+
+    angles = lbl_80506D78;
     for (cur = (s32*)((u8*)order + 12); left >= 0 || right >= 0 || count >= 0;) {
-        s32 rank = count >= 0 ? tu80301_rank(((PlayerRow_80301CD0*)in)->mask, slot, *cur) : 255;
-        s32 lr = left >= 0 ? tu80301_slotRank(&lists->left[left]) : 255;
-        s32 rr = right >= 0 ? tu80301_slotRank(&lists->right[right]) : 255;
+        s32 rank = count >= 0 ? tu80301_rank(row->mask, slot, *cur) : 0xff;
+        s32 leftRank = left >= 0 ? tu80301_slotRank(&lists->left[left]) : 0xff;
+        s32 rightRank = right >= 0 ? tu80301_slotRank(&lists->right[right]) : 0xff;
         if (right >= 0 &&
-            (count < 0 || rr < rank || (rr == rank && ((PlayerRow_80301CD0*)in)->slots[*cur].f1 >= lists->right[right].f1)) &&
-            (left < 0 || lr > rr || (lr == rr && lists->left[left].f1 >= lists->right[right].f1))) {
-            if (rr >= 2) fn_80302F9C((u8*)&lists->right[right], a0, m0, lbl_80506D78[slot]);
+            (count < 0 || rightRank < rank ||
+             (rightRank == rank && row->slots[*cur].f1 >= lists->right[right].f1)) &&
+            (left < 0 || leftRank > rightRank ||
+             (leftRank == rightRank && lists->left[left].f1 >= lists->right[right].f1))) {
+            if (rightRank >= 2) {
+                fn_80302F9C((u8*)&lists->right[right], a0, m0, angles[slot]);
+            }
             for (right--; right >= 0; right--) {
                 if (lists->right[right].flag != 1 || lists->right[right].f2 != 0x80) break;
             }
         } else if (left >= 0 &&
-                   (count < 0 || lr < rank || (lr == rank && ((PlayerRow_80301CD0*)in)->slots[*cur].f1 >= lists->left[left].f1))) {
-            if (lr >= 2) fn_80302F9C((u8*)&lists->left[left], a0, m0, lbl_80506D78[slot]);
+                   (count < 0 || leftRank < rank ||
+                    (leftRank == rank && row->slots[*cur].f1 >= lists->left[left].f1))) {
+            if (leftRank >= 2) {
+                fn_80302F9C((u8*)&lists->left[left], a0, m0, angles[slot]);
+            }
             for (left--; left >= 0; left--) {
                 if (lists->left[left].flag != 1 || lists->left[left].f2 != 0x80) break;
             }
         } else {
-            if (tu80301_rank(((PlayerRow_80301CD0*)in)->mask, slot, *cur) >= 2)
-                DrawPlayerSprite((u8*)&((PlayerRow_80301CD0*)in)->slots[*cur], slot, *cur, ((PlayerRow_80301CD0*)in)->mask, a0);
-            cur--;
+            if (tu80301_rank(row->mask, slot, *cur) >= 2) {
+                DrawPlayerSprite((u8*)&row->slots[*cur], slot, *cur, row->mask, a0);
+            }
             count--;
+            cur--;
         }
     }
 }
@@ -540,6 +572,9 @@ extern "C" void fn_8030275C(PlayerRow_80301CD0* __restrict row, s32 slot, u8 a0,
     s32 x;
     s32 y;
     s32 n;
+    s32 rank;
+    s32 leftRank;
+    s32 rightRank;
     order[0] = 0;
     order[1] = 1;
     order[2] = 2;
@@ -579,9 +614,13 @@ extern "C" void fn_8030275C(PlayerRow_80301CD0* __restrict row, s32 slot, u8 a0,
     }
 
     while (left >= 0 || right >= 0 || count >= 0) {
-        s32 rank = count >= 0 ? tu80301_rank(row->mask, slot, order[count]) : 0xff;
-        s32 leftRank = left >= 0 ? tu80301_slotRank(&lists->left[left]) : 0xff;
-        s32 rightRank = right >= 0 ? tu80301_slotRank(&lists->right[right]) : 0xff;
+        rank = count >= 0 ? tu80301_rank(row->mask, slot, order[count]) : 0xff;
+        if (left >= 0) {
+            leftRank = tu80301_slotRank(&lists->left[left]);
+        } else {
+            leftRank = 0xff;
+        }
+        rightRank = right >= 0 ? tu80301_slotRank(&lists->right[right]) : 0xff;
         if (right >= 0 &&
             (count < 0 || rightRank < rank ||
              (rightRank == rank && row->slots[order[count]].f1 >= lists->right[right].f1)) &&
@@ -667,9 +706,9 @@ extern "C" void DrawPlayerSprite(u8* __restrict sprite, s32 player, s32 index, s
         rec.b1f = 0;
         rec.w38 = 0;
         rec.w18 = mtx;
-        void* loader = *(void**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
+        void* loader = *(void**)((u8*)gGameContext + GAME_UI_ARCHIVE);
         void* res = ((JKRFileLoader*)loader)->getResource(0x534f4220, "player_sob.bin");
-        fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, id, 1.0f, 1.0f, &rec);
+        Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), pos, res, id, 1.0f, 1.0f, &rec);
     }
 }
 
@@ -739,20 +778,20 @@ extern "C" void fn_80302F9C(u8* p, u8 a2, u8 a3, f32 ang) {
         } else if (id == 0x2a8 || id == 0x2a9) {
             id -= 3;
         }
-        void* obj = *(void**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
+        void* obj = *(void**)((u8*)gGameContext + GAME_UI_ARCHIVE);
         void* res = ((JKRFileLoader*)obj)->getResource(0x534F4220, "enemy_both2_sob.bin");
-        fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, id, 1.0f, 1.0f, &rec);
+        Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), pos, res, id, 1.0f, 1.0f, &rec);
     } else if (slot->type == 2) {
-        void* obj = *(void**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
+        void* obj = *(void**)((u8*)gGameContext + GAME_UI_ARCHIVE);
         void* res = ((JKRFileLoader*)obj)->getResource(0x534F4220, "enemy_both_sob.bin");
-        fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, id, 1.0f, 1.0f, &rec);
+        Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), pos, res, id, 1.0f, 1.0f, &rec);
     } else {
         if (slot->type & 4) {
             rec.ids[7] = (slot->type & 3) + 0xc;
         }
-        void* obj = *(void**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE);
+        void* obj = *(void**)((u8*)gGameContext + GAME_UI_ARCHIVE);
         void* res = ((JKRFileLoader*)obj)->getResource(0x534F4220, "player_sob.bin");
-        fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, id, 1.0f, 1.0f, &rec);
+        Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), pos, res, id, 1.0f, 1.0f, &rec);
     }
 }
 
@@ -797,7 +836,7 @@ extern "C" void fn_8030361C() {
 
 extern "C" u8 fn_80303750(void* p) {
     s32 i = fn_8022F340();
-    u8 r = fn_8030A308(lbl_8053AD30, fn_8030AAF4(i));
+    u8 r = fn_8030A308(gPadState, PlayerIndexToPadChannel(i));
     if (r) {
         r = tu80301_changed(i);
         if (!r) {
@@ -816,7 +855,7 @@ extern "C" void fn_803037D4(void* p, u32 v) {
 
 extern "C" u8 fn_8030381C(void* p) {
     s32 i = fn_8022F340();
-    if ((u8)fn_8030A308(lbl_8053AD30, fn_8030AAF4(i))) {
+    if ((u8)fn_8030A308(gPadState, PlayerIndexToPadChannel(i))) {
         return lbl_8053ACE0[i];
     }
     return 0;
@@ -829,7 +868,7 @@ static inline u8 tu80301_pushText(s32 i, const char* str, u32 color, u8 b, s32 i
     if (str == NULL) {
         return 0;
     }
-    if (!fn_8030A308(lbl_8053AD30, fn_8030AAF4(i))) {
+    if (!fn_8030A308(gPadState, PlayerIndexToPadChannel(i))) {
         return 0;
     }
     MsgEntry_80301CD0* e = &((MsgEntry_80301CD0*)(lbl_804FBC18 + i * 0x2380))[lbl_80504A28[i]];
@@ -838,8 +877,8 @@ static inline u8 tu80301_pushText(s32 i, const char* str, u32 color, u8 b, s32 i
     if (color == 0x600C000 || color == 0x600E000) {
         len = fn_80403284(str);
     } else {
-        const char* text = (*(TextCall_80301CD0**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->convert('????', str);
-        len = (*(TextCall_80301CD0**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->measure(text);
+        const char* text = (*(TextCall_80301CD0**)((u8*)gGameContext + GAME_UI_ARCHIVE))->convert('????', str);
+        len = (*(TextCall_80301CD0**)((u8*)gGameContext + GAME_UI_ARCHIVE))->measure(text);
     }
     e->f100 = (len + 3) / 4;
     e->f114 = color;
@@ -950,7 +989,7 @@ extern "C" u8 fn_803049F0(void* p, s32 id) {
     if (str == NULL) {
         return 0;
     }
-    if (!fn_8030A308(lbl_8053AD30, fn_8030AAF4(i))) {
+    if (!fn_8030A308(gPadState, PlayerIndexToPadChannel(i))) {
         return 0;
     }
     tu80301_pushMsg(i, str, id, 0x600C000);
@@ -963,7 +1002,7 @@ extern "C" u8 fn_80304B00(void* p, s32 id) {
     if (str == NULL) {
         return 0;
     }
-    if (!fn_8030A308(lbl_8053AD30, fn_8030AAF4(i))) {
+    if (!fn_8030A308(gPadState, PlayerIndexToPadChannel(i))) {
         return 0;
     }
     tu80301_pushMsg(i, str, id, 0x600E000);
@@ -988,7 +1027,7 @@ struct Game_80301CD0 {
     u8 pad0[GAME_UI_ARCHIVE];
     TextMgr_80301CD0* text;
 };
-extern Game_80301CD0* lbl_8053AAF8;
+extern Game_80301CD0* gGameContext;
 
 struct Ent_803066F0 {
     s32 prio;
@@ -1020,7 +1059,7 @@ static inline u8 isMode11_803066F0(u8* g) {
     return r;
 }
 static inline bool isMode_803066F0(s32 m) {
-    return *(s32*)((u8*)lbl_8053AAF8 + 0x4c) == m;
+    return *(s32*)((u8*)gGameContext + 0x4c) == m;
 }
 static inline u8 isMode11b_803066F0(u8* g) {
     u8 r = isMode_803066F0(11);
@@ -1031,7 +1070,7 @@ extern "C" u8 fn_80304C10(s32 i, char* str, u32 color, u8 b, s32 id) {
     if (str == NULL) {
         return 0;
     }
-    if (!fn_8030A308(lbl_8053AD30, fn_8030AAF4(i))) {
+    if (!fn_8030A308(gPadState, PlayerIndexToPadChannel(i))) {
         return 0;
     }
     MsgEntry_80301CD0* e = &((MsgEntry_80301CD0*)(lbl_804FBC18 + i * 0x2380))[lbl_80504A28[i]];
@@ -1040,7 +1079,7 @@ extern "C" u8 fn_80304C10(s32 i, char* str, u32 color, u8 b, s32 id) {
     if (color == 0x600C000 || color == 0x600E000) {
         len = fn_80403284(str);
     } else {
-        len = lbl_8053AAF8->text->measure(lbl_8053AAF8->text->convert('????', str));
+        len = gGameContext->text->measure(gGameContext->text->convert('????', str));
     }
     e->f100 = (len + 3) / 4;
     e->f114 = color;
@@ -1057,34 +1096,36 @@ extern "C" u8 fn_80304C10(s32 i, char* str, u32 color, u8 b, s32 id) {
     return 1;
 }
 
-extern "C" void fn_80304D64(s32 unused = 0) {
-    Elem28_80301CD0* e;
-    for (s32 i = 0; i < 4; i++) {
-        e = lbl_80504A38[i];
-        for (int j = 0; j < 16; j++) {
-            if (e->f25 == 1) {
-                e->f24 = 0;
-                e->f25 = 0;
-                e->f4 = -1;
-            } else if (e->f24 == 1 && e->f0 < 5) {
-                e->f0++;
+// Raise active sprite priorities and defer removal of regular sprites until their priority reaches zero.
+extern "C" void GbaSprite_UpdateSlots(s32 unused = 0) {
+    // Age active sprites and defer removal of regular sprites until their priority reaches zero.
+    GbaSpriteEntry* sprite;
+    for (s32 port = 0; port < 4; port++) {
+        sprite = (GbaSpriteEntry*)sGbaSmallSprites[port];
+        for (int slot = 0; slot < GBA_SMALL_SPRITE_COUNT; slot++) {
+            if (sprite->unk_0x25 == 1) {
+                sprite->active = 0;
+                sprite->unk_0x25 = 0;
+                sprite->handle = -1;
+            } else if (sprite->active == 1 && sprite->priority < 5) {
+                sprite->priority++;
             }
-            e++;
+            sprite++;
         }
-        e = lbl_80505438[i];
-        for (int j = 0; j < 40; j++) {
-            if (e->f25 == 1 && e->f0 == 0) {
-                e->f24 = 0;
-                e->f25 = 0;
-                e->f4 = -1;
-                e->fc = -1;
-            } else if (e->f25 == 1) {
-                e->fc = -1;
-                e->f0 = 0;
-            } else if (e->f24 == 1 && e->f0 < 5) {
-                e->f0++;
+        sprite = (GbaSpriteEntry*)sGbaSprites[port];
+        for (int slot = 0; slot < (int)(sizeof(sGbaSprites[port]) / sizeof(*sprite)); slot++) {
+            if (sprite->unk_0x25 == 1 && sprite->priority == 0) {
+                sprite->active = 0;
+                sprite->unk_0x25 = 0;
+                sprite->handle = -1;
+                sprite->target = -1;
+            } else if (sprite->unk_0x25 == 1) {
+                sprite->target = -1;
+                sprite->priority = 0;
+            } else if (sprite->active == 1 && sprite->priority < 5) {
+                sprite->priority++;
             }
-            e++;
+            sprite++;
         }
     }
 }
@@ -1172,7 +1213,7 @@ static inline s32 tu80301_isForOtherRoom(MsgEntry_80301CD0* entry, s32 owner) {
     return 0;
 }
 static inline u8 tu80301_isPadWaiting(s32 player) {
-    return AnimTable_IsField0xe0LessThan3(lbl_8053AD30, fn_8030AAF4(player));
+    return AnimTable_IsField0xe0LessThan3(gPadState, PlayerIndexToPadChannel(player));
 }
 static inline void tu80301_countActivePads(u8* state) {
     gGbaPacketSizeIndex = 0;
@@ -1182,7 +1223,7 @@ static inline void tu80301_countActivePads(u8* state) {
     if (gGbaPacketSizeIndex) gGbaPacketSizeIndex = (gGbaPacketSizeIndex - 1) & 3;
 }
 static inline u8 tu80301_padState(s32 player) {
-    return fn_80309A38(lbl_8053AD30, fn_8030AAF4(player));
+    return fn_80309A38(gPadState, PlayerIndexToPadChannel(player));
 }
 
 // Sums the packet's payload into its first byte.
@@ -1209,20 +1250,24 @@ extern "C" void fn_8030801C(s32 param_1, s32 i);
 extern "C" void fn_80306A94(void* ctx, int player);
 #pragma opt_common_subs off
 extern "C" void fn_80304FB0(s32 param_1) {
-    u8(*states)[0xe0] = lbl_804DB798;
+    u8(*states)[0xe0];
     gGbaPacketSizeIndex = 0;
-    for (s32 k = 0; k < 4; k++) {
-        if (states[k][0xd8] || states[k][0xd9]) gGbaPacketSizeIndex++;
+    states = lbl_804DB798;
+    if (states[0][0xd8] || states[0][0xd9]) gGbaPacketSizeIndex++;
+    const u8 (*scan)[0xe0] = states;
+    for (int k = 1; k < 4; k++) {
+        ++scan;
+        if ((*scan)[0xd8] || (*scan)[0xd9]) gGbaPacketSizeIndex++;
     }
     if (gGbaPacketSizeIndex) gGbaPacketSizeIndex = (gGbaPacketSizeIndex - 1) & 3;
     s32 i;
-    for (i = 0; i < 4; i++) {
-        s32 owner = fn_8022EA0C(i);
+    for (i = 0; i < 4; i++, states++) {
+        s32 owner = ResolveLinkedPlayerIndex(i);
         volatile s32 port = i;
         if (tu80301_isPadWaiting(i)) {
             if (lbl_8053ACD0 && tu80301_isPlayerOn(i)) {
                 fn_80306A94((void*)param_1, i);
-                fn_802F53F4(*(u8**)(lbl_8053AB10 + 0x20), i, PACKET_OF(i));
+                fn_802F53F4(*(u8**)(gGraphicsMgr + 0x20), i, PACKET_OF(i));
                 lbl_80506D78[i] += lbl_80541668;
                 tu80301_fadeStep(i, owner, false);
                 tu80301_fadeCounter(owner);
@@ -1232,7 +1277,7 @@ extern "C" void fn_80304FB0(s32 param_1) {
             ((u32*)lbl_80506D48)[i] = (((u32*)lbl_80506D48)[i] + 1) & 3;
             continue;
         }
-        if (!fn_8030A308(lbl_8053AD30, fn_8030AAF4(i))) {
+        if (!fn_8030A308(gPadState, PlayerIndexToPadChannel(i))) {
             MsgEntry_80301CD0* current = &MSG_QUEUE_OF(i)[lbl_80504A18[i]];
             if (current->f118 == 1) {
                 current->f119 = 0;
@@ -1255,17 +1300,17 @@ extern "C" void fn_80304FB0(s32 param_1) {
             continue;
         }
         if (!lbl_8053AD34[i]) {
-            if (fn_8030A308(lbl_8053AD30, fn_8030AAF4(i)) == 1 && lbl_8053ACD0 && tu80301_isPlayerOn(i) && GetPlayerRoom(owner) >= 8)
-                (*(u8**)(lbl_8053AB10 + 0x20))[i + 0x12c] = 1;
+            if (fn_8030A308(gPadState, PlayerIndexToPadChannel(i)) == 1 && lbl_8053ACD0 && tu80301_isPlayerOn(i) && GetPlayerRoom(owner) >= 8)
+                (*(u8**)(gGraphicsMgr + 0x20))[i + 0x12c] = 1;
             continue;
         }
         if (((u8*)lbl_8053AAF0)[0x60]) {
             fn_8030801C(param_1, i);
             continue;
         }
-        if (states[i][0xdc]) {
+        if (states[0][0xdc]) {
             fn_80303CE4(i);
-            states[i][0xdc] = 0;
+            states[0][0xdc] = 0;
         }
         lbl_80506D78[i] += lbl_80541668;
         tu80301_fadeStep(i, owner, true);
@@ -1281,7 +1326,7 @@ extern "C" void fn_80304FB0(s32 param_1) {
         if (entry->f118 == 0 || elsewhere == 1) {
             if (lbl_8053AD20[i] == 1) {
                 if (gGbaLinkDone[i] == 1) {
-                    if ((*(u32*)&states[i][0x60] >> 24) == 3) {
+                    if ((*(u32*)&states[0][0x60] >> 24) == 3) {
                         lbl_8053AD20[i] = 0;
                     } else {
                         gGbaLinkTimer[i]++;
@@ -1320,10 +1365,10 @@ extern "C" void fn_80304FB0(s32 param_1) {
                 if (lbl_8053ACD0 && tu80301_isPlayerOn(i)) fn_80306A94((void*)param_1, i);
                 else fn_8030801C(param_1, i);
             }
-            if (tu80301_isPlayerOn(i)) fn_802F53F4(*(u8**)(lbl_8053AB10 + 0x20), i, PACKET_OF(i));
+            if (tu80301_isPlayerOn(i)) fn_802F53F4(*(u8**)(gGraphicsMgr + 0x20), i, PACKET_OF(i));
         } else if (entry->f10c) {
             fn_8030801C(param_1, i);
-            if ((*(u32*)&states[i][0x60] >> 24) == 2) {
+            if ((*(u32*)&states[0][0x60] >> 24) == 2) {
                 if ((u32)entry->f114 == 0xffffffff) lbl_8053ACD4[i] = 0;
                 else if (entry->f114 == 0x2033000) lbl_8053ACE0[i] = 1;
                 entry->f118 = 0;
@@ -1360,13 +1405,12 @@ extern "C" void fn_80304FB0(s32 param_1) {
         } else {
             ((Packet_80301CD0*)PACKET_OF(i))->code = 6;
             GbaLink_WritePacketHeader(param_1, i);
-            u16* text;
+            const u16* text;
             if (entry->f114 == 0x600c000 || entry->f114 == 0x600e000) text = (u16*)fn_80403328(entry->text);
-            else text = (u16*)lbl_8053AAF8->text->convert('????', entry->text);
+            else text = (u16*)gGameContext->text->convert('????', entry->text);
             u32* words = MSG_WORDS_OF(i);
-            s32 n;
-            for (n = 0; n < entry->f100; n++) {
-                words[n] = (text[n * 2] << 16) | text[n * 2 + 1];
+            for (s32 n = 0; n < entry->f100; n++) {
+                words[n] = ((u32)text[2 * n] << 16) | text[2 * n + 1];
             }
             ((u32*)PACKET_OF(i))[2] = tu80301_swapWord(entry->f11a);
             ((u32*)PACKET_OF(i))[3] = tu80301_swapWord(entry->f114);
@@ -1377,83 +1421,98 @@ extern "C" void fn_80304FB0(s32 param_1) {
         ((u32*)lbl_80506D48)[i] = (((u32*)lbl_80506D48)[i] + 1) & 3;
         if (lbl_8053AD20[i] == 0) lbl_8053AD04[i] = tu80301_padState(port);
     }
-    fn_80304D64(param_1);
+    GbaSprite_UpdateSlots(param_1);
 }
 #pragma opt_common_subs reset
 
 #pragma opt_propagation off
 #pragma opt_common_subs off
-extern "C" void fn_803064A8(void* p, const s32 argPlayer, const s32 argCount, const s32 argStart) {
-    s32 v;
-    s32 upper;
-    u32 r21;
-    Elem28_80301CD0* e;
-    u8* q;
-    u8* o;
-    Elem28_80301CD0* base;
-    s32 idx;
-    s32 slot;
+// Packs active GBA sprites for `player` from sGbaSprites into gGbaLinkPackets
+// in descending priority order (5..1), converting world positions to GBA screen
+// coordinates and encoding 4-byte OAM packet entries until `maxCount` slots are filled.
+extern "C" void GbaLink_PackSprites(void* unusedCtx, const s32 player, const s32 maxCount, const s32 startSlot) {
+    enum {
+        PACKET_STRIDE = 0x68,
+        PACKET_SPRITE_OFFSET = 0x18,
+        MAX_SPRITES = 40,
+        MAX_PRIORITY = 5,
+        OFFSCREEN_X = 0x180,
+        OFFSCREEN_Y = 0xe0,
+        ALT_BANK_TILE_BASE = 0x400,
+        ALT_BANK_PALETTE = 2,
+        CTX_OFF_MODE = 0x4c,
+        GAME_MODE_11 = 0xb
+    };
+    s32 tileId;
+    s32 tileHi;
+    u32 screenX;
+    Elem28_80301CD0* sprite;
+    u8* writePtr;
+    u8* packetPtr;
+    Elem28_80301CD0* spriteBase;
+    s32 written;
+    s32 linkedPlayer;
     s32 prio;
-    s32 j;
+    s32 spriteIdx;
     s32 start;
-    start = argStart;
-    idx = start;
-    if (argCount == 0) {
+    start = startSlot;
+    written = start;
+    if (maxCount == 0) {
         return;
     }
-    slot = fn_8022EA0C(argPlayer);
-    o = gGbaLinkPackets + argPlayer * 0x68 + start * 4;
-    base = lbl_80505438[argPlayer];
-    for (prio = 5; prio > 0; prio--) {
-        e = base;
-        q = o;
-        for (j = 0; j < 40; j++, e++) {
-            if (e->f24 == 0) {
+    linkedPlayer = ResolveLinkedPlayerIndex(player);
+    packetPtr = gGbaLinkPackets + player * PACKET_STRIDE + start * 4;
+    spriteBase = sGbaSprites[player];
+    for (prio = MAX_PRIORITY; prio > 0; prio--) {
+        sprite = spriteBase;
+        writePtr = packetPtr;
+        for (spriteIdx = 0; spriteIdx < MAX_SPRITES; spriteIdx++, sprite++) {
+            if (sprite->f24 == 0) {
                 continue;
             }
-            s32 t = GetPlayerRoom(slot);
-            if ((e->f8 != t && e->fc != argPlayer) || (*(s32*)((u8*)lbl_8053AAF8 + 0x4c) == 0xb && e->f23 == 0)) {
-                e->f0 = 0;
-                e->f25 = 1;
+            s32 playerRoom = GetPlayerRoom(linkedPlayer);
+            if ((sprite->f8 != playerRoom && sprite->fc != player) || (*(s32*)((u8*)gGameContext + CTX_OFF_MODE) == GAME_MODE_11 && sprite->f23 == 0)) {
+                sprite->f0 = 0;
+                sprite->f25 = 1;
                 continue;
             }
-            if (e->f0 != prio && e->fc != argPlayer) {
+            if (sprite->f0 != prio && sprite->fc != player) {
                 continue;
             }
-            if (e->fc >= 0) {
-                ((Out_803066F0*)(q + 0x18))->hi = ((u32)(int)e->f10) >> 8;
-                ((Out_803066F0*)(q + 0x18))->b2 = (int)e->f10;
-                ((Out_803066F0*)(q + 0x18))->b1 = (int)e->f14;
+            if (sprite->fc >= 0) {
+                ((Out_803066F0*)(writePtr + PACKET_SPRITE_OFFSET))->hi = ((u32)(int)sprite->f10) >> 8;
+                ((Out_803066F0*)(writePtr + PACKET_SPRITE_OFFSET))->b2 = (int)sprite->f10;
+                ((Out_803066F0*)(writePtr + PACKET_SPRITE_OFFSET))->b1 = (int)sprite->f14;
             } else {
-                r21 = GetWorldPosScreenX(&e->f10, slot) & 0x1ff;
-                u32 c = GetWorldPosScreenY(&e->f10, slot);
-                if (r21 == 0x180 || c == 0xe0) {
-                    e->f0 = 0;
-                    e->f25 = 1;
+                screenX = GetWorldPosScreenX(&sprite->f10, linkedPlayer) & 0x1ff;
+                u32 screenY = GetWorldPosScreenY(&sprite->f10, linkedPlayer);
+                if (screenX == OFFSCREEN_X || screenY == OFFSCREEN_Y) {
+                    sprite->f0 = 0;
+                    sprite->f25 = 1;
                     continue;
                 }
-                ((Out_803066F0*)(q + 0x18))->hi = r21 >> 8;
-                ((Out_803066F0*)(q + 0x18))->b2 = r21;
-                ((Out_803066F0*)(q + 0x18))->b1 = c;
+                ((Out_803066F0*)(writePtr + PACKET_SPRITE_OFFSET))->hi = screenX >> 8;
+                ((Out_803066F0*)(writePtr + PACKET_SPRITE_OFFSET))->b2 = screenX;
+                ((Out_803066F0*)(writePtr + PACKET_SPRITE_OFFSET))->b1 = screenY;
             }
-            v = e->f1c;
-            if (v > 0x3ff) {
-                v -= 0x400;
-                q[0x1b] = (((v >> 8) << 1) & 6U) | (q[0x1b] & ~6U);
-                ((Out_803066F0*)(q + 0x18))->b0 = v;
-                ((Out_803066F0*)(q + 0x18))->f20 = 2;
+            tileId = sprite->f1c;
+            if (tileId > ALT_BANK_TILE_BASE - 1) {
+                tileId -= ALT_BANK_TILE_BASE;
+                writePtr[PACKET_SPRITE_OFFSET + 3] = (((tileId >> 8) << 1) & 6U) | (writePtr[PACKET_SPRITE_OFFSET + 3] & ~6U);
+                ((Out_803066F0*)(writePtr + PACKET_SPRITE_OFFSET))->b0 = tileId;
+                ((Out_803066F0*)(writePtr + PACKET_SPRITE_OFFSET))->f20 = ALT_BANK_PALETTE;
             } else {
-                ((Out_803066F0*)(q + 0x18))->f1c = (upper = (u8)(v >> 8));
-                ((Out_803066F0*)(q + 0x18))->b0 = v;
-                ((Out_803066F0*)(q + 0x18))->f20 = e->f20;
+                ((Out_803066F0*)(writePtr + PACKET_SPRITE_OFFSET))->f1c = (tileHi = (u8)(tileId >> 8));
+                ((Out_803066F0*)(writePtr + PACKET_SPRITE_OFFSET))->b0 = tileId;
+                ((Out_803066F0*)(writePtr + PACKET_SPRITE_OFFSET))->f20 = sprite->f20;
             }
-            ((Out_803066F0*)(q + 0x18))->f21 = e->f21;
-            ((Out_803066F0*)(q + 0x18))->f22 = e->f22;
-            e->f25 = 1;
-            o += 4;
-            q += 4;
-            idx++;
-            if (idx >= argCount) {
+            ((Out_803066F0*)(writePtr + PACKET_SPRITE_OFFSET))->f21 = sprite->f21;
+            ((Out_803066F0*)(writePtr + PACKET_SPRITE_OFFSET))->f22 = sprite->f22;
+            sprite->f25 = 1;
+            packetPtr += 4;
+            writePtr += 4;
+            written++;
+            if (written >= maxCount) {
                 return;
             }
         }
@@ -1462,7 +1521,7 @@ extern "C" void fn_803064A8(void* p, const s32 argPlayer, const s32 argCount, co
 #pragma opt_common_subs reset
 #pragma opt_propagation reset
 extern u8 gGbaLinkPackets[];
-extern "C" s32 fn_8022EA0C(s32);
+extern "C" s32 ResolveLinkedPlayerIndex(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" u32 GetWorldPosScreenX(void*, s32);
 extern "C" u8 GetWorldPosScreenY(void*, s32);
@@ -1488,14 +1547,14 @@ extern "C" s32 fn_803066F0(void* p, s32 idx, s32 max) {
     Out_803066F0* out = (Out_803066F0*)(gGbaLinkPackets + idx * 0x68 + 0x18);
     s32 count = 0;
     s32 big = 0;
-    s32 pl = fn_8022EA0C(idx);
+    s32 pl = ResolveLinkedPlayerIndex(idx);
     for (s32 prio = 5; prio >= 0; prio--) {
-        Ent_803066F0* e = (Ent_803066F0*)((u8*)lbl_80504A38 + idx * 0x280);
+        Ent_803066F0* e = (Ent_803066F0*)((u8*)sGbaSmallSprites + idx * 0x280);
         for (s32 i = 0; i < 16; i++) {
             if (e->f24 == 1 && e->prio == prio) {
                 if (e->f8 == GetPlayerRoom(pl)) {
-                    u8 m = isMode11b_803066F0((u8*)lbl_8053AAF8);
-                    if (!((m || ((u8*)lbl_8053AAF8)[0x88] != 0) && e->f23 == 0)) {
+                    u8 m = isMode11b_803066F0((u8*)gGameContext);
+                    if (!((m || ((u8*)gGameContext)[0x88] != 0) && e->f23 == 0)) {
                         goto ok;
                     }
                 }
@@ -1536,17 +1595,19 @@ extern "C" s32 fn_803066F0(void* p, s32 idx, s32 max) {
 }
 
 extern "C" void fn_803068D0(Hdr_80301CD0* hdr) {
-    if (hdr->count == 0) {
+    if (!hdr->count) {
         return;
     }
     s32 side = hdr->side;
     Slot_80301CD0* base = (Slot_80301CD0*)(lbl_80506F88 + ((s32(*)(s32))fn_8022F340)(hdr->player) * 0x98);
+    u32 kind;
     Slot_80301CD0* dst = base + side * 19;
+    kind = hdr->kind;
     u32* src = (u32*)hdr->slots;
     u32* out = (u32*)dst;
     s32 i = 0;
-    u8 b3 = ((u8*)hdr)[3];
-    while (i < gGbaPacketWordCounts[b3 & 3] - 7) {
+    u32 index;
+    while (index = 0, index += kind, i < gGbaPacketWordCounts[index] - 7) {
         *out++ = *src++;
         i++;
     }
@@ -1576,50 +1637,27 @@ extern "C" u32 fn_8023CBC0(s32);
 extern "C" s32 fn_8022BECC();
 extern "C" s8 GetPlayerDrawLayer(s32);
 extern "C" u8 Player_IsBeingCarried(s32);
-extern "C" u8 fn_8023BCD4(s32);
+extern "C" u8 GetPlayerDrawAlpha(s32);
 extern "C" u32 fn_8023CE10(s32);
 extern "C" u32 fn_8023CD74(s32);
 extern "C" s32 fn_803066F0(void*,s32,s32);
 
 extern "C" u64 fn_802D7AC4(void*,s32);
 #pragma opt_lifetimes on
-#pragma opt_propagation off
-static inline void packetHeaderBits(u8* p,s32 owner,int player) {
-    Ctl4_80301CD0* header;
-    ((Ctl4_80301CD0*)(p+0xb))->y=fn_8023CE10(owner)>>5;
-    header=(Ctl4_80301CD0*)(p+0xb);
-    header->x=fn_8023CE10(owner)>>4;
-    ((Ctl4_80301CD0*)(p+0xf))->y=fn_8023CE10(owner);
-    Ctl4_80301CD0* header1=(Ctl4_80301CD0*)(p+0xf);
-    ((Ctl4_80301CD0*)(p+0x13))->y=fn_8023CD74(owner)>>5;
-    header=(Ctl4_80301CD0*)(p+0x13);
-    header->x=fn_8023CD74(owner)>>4;
-    ((Ctl4_80301CD0*)(p+0x17))->y=fn_8023CD74(owner);
-    Ctl4_80301CD0* header3=(Ctl4_80301CD0*)(p+0x17);
-    u8 active=0;
-    if(GbaLink_GetState(player)>=1 && GbaLink_GetState(player)<=5) active=1;
-    header1->x=active!=0;
-    active=0;
-    if(fn_8022F5B0(owner)) {
-        s32 room=GetPlayerRoom(owner);
-        if(!fn_802D7804(GetAreaManager(),room,2)) active=1;
-    }
-    header3->x=active!=0;
-}
+#pragma opt_propagation on
 
 
 
 #pragma opt_propagation on
 extern "C" void fn_80306A94(void* ctx,int player) {
-    if(((u8*)lbl_8053AAF8)[0x82] & (u8)(1<<player))
+    if(((u8*)gGameContext)[0x82] & (u8)(1<<player))
         ((Packet_80301CD0*)(gGbaLinkPackets+player*0x68))->code=5;
     else ((Packet_80301CD0*)(gGbaLinkPackets+player*0x68))->code=14;
     GbaLink_WritePacketHeader((s32)ctx,player);
-    Hi_80301CD0* firstFlags;
     u8* p;
-    s32 owner=fn_8022EA0C(player);
+    int offset;
+    s32 owner=ResolveLinkedPlayerIndex(player);
     p=gGbaLinkPackets+player*0x68;
-    firstFlags=(Hi_80301CD0*)(p+1);
     for(s32 i=0;i<4;i++) {
         u32 slot=fn_802340A0(i);
         if(!Player_IsEnabled(i) || !fn_8023188C(i) || GetPlayerRoom(owner)<8) goto empty;
@@ -1636,7 +1674,7 @@ empty:
         goto nextPlayer;
 valid:
         if(GetPlayerRoom(i)<8) {
-            firstFlags->y |=1<<slot;
+            ((Hi_80301CD0*)(gGbaLinkPackets+player*0x68+1))->y |= 1<<slot;
             ((Ctl4_80301CD0*)(p+slot*4+0xb))->flag=GetPlayerScreenX(i,owner)>>8;
             p[slot*4+0xa]=GetPlayerScreenX(i,owner);
             p[slot*4+9]=GetPlayerScreenY(i,owner);
@@ -1649,16 +1687,16 @@ valid:
         p[slot*4+8]=fn_8023CBC0(i);
 nextPlayer:;
     }
-    if((((s32*)lbl_80506D48)[player]&1)==1) {
-        Hi_80301CD0* flags7=(Hi_80301CD0*)(p+7);
-        u8* state6=p+6;
+    offset=player<<2;
+    s32* modes=(s32*)lbl_80506D48;
+    if((*(s32*)((u8*)modes+offset)&1)==1) {
         for(s32 i=0;i<4;i++) {
             u32 slot=fn_802340A0(i);
             s32 mask=fn_8022BECC()<<slot;
-            u8 oldFlags=flags7->y;
-            ((volatile Hi_80301CD0*)flags7)->y=oldFlags|mask;
+            u8 oldFlags=((Hi_80301CD0*)(gGbaLinkPackets+player*0x68+7))->y;
+            ((volatile Hi_80301CD0*)(gGbaLinkPackets+player*0x68+7))->y=oldFlags|mask;
             u8 state;
-            u8* game=(u8*)lbl_8053AAF8;
+            u8* game=(u8*)gGameContext;
             bool special;
             if(*(s32*)(game+0x4c)==11) special=true;
             else special=game[0x88]==2;
@@ -1670,15 +1708,30 @@ nextPlayer:;
                 else state=1;
             } else if(Player_IsBeingCarried(i)) state=1;
             else state=0;
-            *state6 |=state<<(slot*2);
-            if(fn_8023BCD4(slot)<0xa0) flags7->lo |=1<<slot;
+            gGbaLinkPackets[player*0x68+6] |= state<<(slot*2);
+            if(GetPlayerDrawAlpha(slot)<0xa0) ((Hi_80301CD0*)(gGbaLinkPackets+player*0x68+7))->lo |= 1<<slot;
         }
     }
-    packetHeaderBits(p,owner,player);
+    ((Ctl4_80301CD0*)(gGbaLinkPackets+player*0x68+0xb))->y=fn_8023CE10(owner)>>5;
+    ((Ctl4_80301CD0*)(gGbaLinkPackets+player*0x68+0xb))->x=fn_8023CE10(owner)>>4;
+    ((Ctl4_80301CD0*)(gGbaLinkPackets+player*0x68+0xf))->y=fn_8023CE10(owner);
+    ((Ctl4_80301CD0*)(gGbaLinkPackets+player*0x68+0x13))->y=fn_8023CD74(owner)>>5;
+    ((Ctl4_80301CD0*)(gGbaLinkPackets+player*0x68+0x13))->x=fn_8023CD74(owner)>>4;
+    ((Ctl4_80301CD0*)(gGbaLinkPackets+player*0x68+0x17))->y=fn_8023CD74(owner);
+    {
+        u8 active=0;
+        if(GbaLink_GetState(player)>=1 && GbaLink_GetState(player)<=5) active=1;
+        ((Ctl4_80301CD0*)(gGbaLinkPackets+player*0x68+0xf))->x=active!=0;
+    }
+    {
+        Ctl4_80301CD0* ctl=(Ctl4_80301CD0*)(gGbaLinkPackets+0x17+player*0x68);
+        int enabled=fn_8022F5B0(owner) && !fn_802D7804(GetAreaManager(),GetPlayerRoom(owner),2);
+        ctl->x=enabled!=0;
+    }
     tu80301_clearCtl(p,gGbaPacketWordCounts[gGbaPacketSizeIndex]-7);
     s32 count=0;
     if(Player_IsEnabled(player)) count=fn_803066F0((void*)ctx,player,gGbaPacketWordCounts[gGbaPacketSizeIndex]-7);
-    if(Player_IsEnabled(player)) fn_803064A8((void*)ctx,player,gGbaPacketWordCounts[gGbaPacketSizeIndex]-7-count,count);
+    if(Player_IsEnabled(player)) GbaLink_PackSprites((void*)ctx,player,gGbaPacketWordCounts[gGbaPacketSizeIndex]-7-count,count);
     for(s32 end=gGbaPacketWordCounts[gGbaPacketSizeIndex]-8;end>0;end--) {
         s32 i;
         u8* q=p;
@@ -1687,14 +1740,15 @@ nextPlayer:;
             u8* nextSlot=p+(i+1)*4;
             s32 b=fn_803074A4(((Slot_80301CD0*)(nextSlot+0x18))->type,q[0x1c] | (((Slot_80301CD0*)(nextSlot+0x18))->idHi<<8));
             if(q[0x1d]!=0xe0 && (a<b || (a==b && q[0x19]<q[0x1d]))) {
+                u32* pb=(u32*)(nextSlot+0x18);
                 u32 tmp=*(u32*)(q+0x18);
-                u32 other=*(u32*)(nextSlot+0x18);
-                *(u32*)(nextSlot+0x18)=tmp;
+                u32 other=*pb;
+                *pb=tmp;
                 *(u32*)(q+0x18)=other;
             }
         }
     }
-    if((((s32*)lbl_80506D48)[player]&1)==0) {
+    if((*(s32*)((u8*)modes+offset)&1)==0) {
         if(GetPlayerRoom(owner)<8) {
             u32 word=fn_802D7AC4(GetAreaManager(),8)&0xffffffffULL;
             *(u32*)(p+gGbaPacketWordCounts[gGbaPacketSizeIndex]*4-4)=tu80301_swapWord(word);
@@ -1714,7 +1768,7 @@ nextPlayer:;
         }
     }
     u32 sum=0;
-    MsgEntry_80301CD0* entry=&((MsgEntry_80301CD0*)(lbl_804FBC18+player*0x2380))[lbl_80504A18[player]];
+    MsgEntry_80301CD0* entry=&((MsgEntry_80301CD0*)(lbl_804FBC18+player*0x2380))[*(s32*)((u8*)lbl_80504A18+offset)];
     if(entry->f118==0) {
         int i;
         u8* q;
@@ -1775,132 +1829,153 @@ extern "C" s32 fn_803074A4(s32 a, s32 b) {
 }
 
 #pragma opt_propagation on
-extern "C" s32 Actor_SyncSpriteToGba(s32 caller, s32 room, const void* __restrict pos, s32 id, u8 on, s32 mode, s32 target, s32 kind, u8 b, u8 d) {
+// Update an actor's GBA sprite entry or claim a free slot (out of 40) on each matching player's GBA.
+// Runs for GBA rooms (>= 8) or screen-space sprites (room == -1 with targetPort >= 0); returns 1 if synced.
+extern "C" s32 Actor_SyncSpriteToGba(s32 handle, s32 room, const void* __restrict pos, s32 frame, u8 flipX, s32 priority, s32 targetPort, s32 palette, u8 flipY, u8 showInSpecialMode) {
+    enum {
+        GBA_SPRITE_SLOT_COUNT = 40,
+        GBA_FIRST_ROOM = 8,
+        GBA_PLAYER_COUNT = 4
+    };
     Elem28_80301CD0* base;
-    u8 k;
-    s32 ok;
-    s32 i;
-    bool enabled;
-    s32 n;
-    s32 c;
-    Elem28_80301CD0* e;
+    u8 spritePalette;
+    s32 synced;
+    s32 port;
+    bool flippedX;
+    s32 slot;
+    s32 remaining;
+    Elem28_80301CD0* sprite;
 
-    if (room < 8 && room != -1) {
+    if (room < GBA_FIRST_ROOM && room != -1) {
         return 0;
     }
-    enabled=on!=0;
-    k=kind;
-    ok=0;
-    for (i = 0; i < 4; i++) {
-        s32 r = fn_8022EA0C(i);
-        if (((*((u8*)lbl_8053AAF8 + 0x82)) & (u8)(1 << i)) == 0) {
+    flippedX = flipX != 0;
+    spritePalette = palette;
+    synced = 0;
+    for (port = 0; port < GBA_PLAYER_COUNT; port++) {
+        s32 linkedPlayer = ResolveLinkedPlayerIndex(port);
+        if (((*((u8*)gGameContext + 0x82)) & (u8)(1 << port)) == 0) {
             continue;
         }
-        if (target != i && (target >= 0 || GetPlayerRoom(r) != room)) {
+        if (targetPort != port && (targetPort >= 0 || GetPlayerRoom(linkedPlayer) != room)) {
             continue;
         }
-        base = lbl_80505438[i];
-        e=base;
-        n = 0;
-        for(;n<40;e++,n++) { if(e->f24==1 && e->f4==caller) break; }
-        if (n < 40) {
-            e->f8 = room;
-            *(JGeometry::TVec3<f32>*)&e->f10 = *(const JGeometry::TVec3<f32>*)pos;
-            ok = 1;
-            e->f1c = id;
-            e->f21 = enabled;
-            e->f22 = b;
+        base = sGbaSprites[port];
+        sprite = base;
+        slot = 0;
+        for (; slot < GBA_SPRITE_SLOT_COUNT; sprite++, slot++) {
+            if (sprite->f24 == 1 && sprite->f4 == handle) {
+                break;
+            }
+        }
+        if (slot < GBA_SPRITE_SLOT_COUNT) {
+            sprite->f8 = room;
+            *(JGeometry::TVec3<f32>*)&sprite->f10 = *(const JGeometry::TVec3<f32>*)pos;
+            synced = 1;
+            sprite->f1c = frame;
+            sprite->f21 = flippedX;
+            sprite->f22 = flipY;
         } else {
-            e = base;
-            for (c = 0x28; c != 0; c--) {
-                if (e->f24 == 0) {
-                    e->f0 = mode;
-                    e->f4 = caller;
-                    e->f8 = room;
-                    e->fc = target;
-                    *(JGeometry::TVec3<f32>*)&e->f10 = *(JGeometry::TVec3<f32>*)pos;
-                    ok = 1;
-                    e->f1c = id;
-                    e->f21 = enabled;
-                    e->f20 = k;
-                    e->f23 = d;
-                    e->f22 = b;
-                    e->f24 = 1;
+            sprite = base;
+            for (remaining = GBA_SPRITE_SLOT_COUNT; remaining != 0; remaining--) {
+                if (sprite->f24 == 0) {
+                    sprite->f0 = priority;
+                    sprite->f4 = handle;
+                    sprite->f8 = room;
+                    sprite->fc = targetPort;
+                    *(JGeometry::TVec3<f32>*)&sprite->f10 = *(const JGeometry::TVec3<f32>*)pos;
+                    synced = 1;
+                    sprite->f1c = frame;
+                    sprite->f21 = flippedX;
+                    sprite->f20 = spritePalette;
+                    sprite->f23 = showInSpecialMode;
+                    sprite->f22 = flipY;
+                    sprite->f24 = 1;
                     break;
                 }
-                e++;
+                sprite++;
             }
         }
     }
-    return ok;
+    return synced;
 }
 
 #pragma opt_propagation on
-extern "C" s32 fn_80307830(s32 caller, s32 room, const void* __restrict pos, s32 id, u8 on, u8 mode, u8 b, u8 kind) {
-    s32 c;
-    int k;
-    int ok;
-    s32 i;
-    bool enabled;
-    int n;
+// Update the handle's small sprite or claim a free slot on each GBA in the room.
+extern "C" s32 Actor_SyncSmallSpriteToGba(s32 handle, s32 room, const void* __restrict pos, s32 frame, u8 flipX, u8 usePlayerPalette, u8 flipY, u8 player) {
+    s32 remaining;
+    int playerPalette;
+    int synced;
+    s32 port;
+    bool flippedX;
+    int slot;
     register Elem28_80301CD0* base;
-    Elem28_80301CD0* e;
+    Elem28_80301CD0* sprite;
 
     if (room < 8) {
         return 0;
     }
-    enabled=on!=0;
-    ok=0;
-    k=(kind&3)|4;
-    for (i = 0; i < 4; i++) {
-        s32 r = fn_8022EA0C(i);
-        if (((*((u8*)lbl_8053AAF8 + 0x82)) & (u8)(1 << i)) == 0) {
+    flippedX = flipX != 0;
+    synced = 0;
+    playerPalette = (player & 3) | GBA_SPRITE_PLAYER_PALETTE_BASE;
+    for (port = 0; port < 4; port++) {
+        s32 linkedPlayer = ResolveLinkedPlayerIndex(port);
+        if (((*((u8*)gGameContext + 0x82)) & (u8)(1 << port)) == 0) {
             continue;
         }
-        if (GetPlayerRoom(r) != room) {
+        if (GetPlayerRoom(linkedPlayer) != room) {
             continue;
         }
-        base = lbl_80504A38[i];
-        e=base;
-        n = 0;
-        for(;n<16;e++,n++) { if(e->f24==1 && e->f4==caller) break; }
-        if (n < 16) {
-            e->f8 = room;
-            *(JGeometry::TVec3<f32>*)&e->f10 = *(const JGeometry::TVec3<f32>*)pos;
-            ok = 1;
-            e->f1c = id;
-            e->f21 = enabled;
-            e->f22 = b;
+        base = sGbaSmallSprites[port];
+        sprite = base;
+        slot = 0;
+        for (; slot < GBA_SMALL_SPRITE_COUNT; sprite++, slot++) {
+            if (sprite->f24 == 1 && sprite->f4 == handle) {
+                break;
+            }
+        }
+        if (slot < GBA_SMALL_SPRITE_COUNT) {
+            sprite->f8 = room;
+            *(JGeometry::TVec3<f32>*)&sprite->f10 = *(const JGeometry::TVec3<f32>*)pos;
+            synced = 1;
+            sprite->f1c = frame;
+            sprite->f21 = flippedX;
+            sprite->f22 = flipY;
         } else {
-            e = base;
-            for (c = 0x10; c != 0; c--) {
-                if (e->f24 != 1) {
-                    e->f4=caller;
-                    e->f8=room;
-                    *(JGeometry::TVec3<f32>*)&e->f10 = *(const JGeometry::TVec3<f32>*)pos;
-                    e->f1c=id;
-                    e->f24=1;
-                    e->f0=1;
-                    if(mode) {
-                        if(kind==4) e->f20=3;
-                        else e->f20=(s32)k;
-                    } else e->f20=2;
-                    e->f21=enabled;
-                    e->f23=0;
-                    e->f22=b;
-                    ok=1;
+            sprite = base;
+            for (remaining = GBA_SMALL_SPRITE_COUNT; remaining != 0; remaining--) {
+                if (sprite->f24 != 1) {
+                    sprite->f4 = handle;
+                    sprite->f8 = room;
+                    *(JGeometry::TVec3<f32>*)&sprite->f10 = *(const JGeometry::TVec3<f32>*)pos;
+                    sprite->f1c = frame;
+                    sprite->f24 = 1;
+                    sprite->f0 = 1;
+                    if (usePlayerPalette) {
+                        if (player == 4) {
+                            sprite->f20 = GBA_SPRITE_SHARED_PALETTE;
+                        } else {
+                            sprite->f20 = (s32)playerPalette;
+                        }
+                    } else {
+                        sprite->f20 = GBA_SPRITE_DEFAULT_PALETTE;
+                    }
+                    sprite->f21 = flippedX;
+                    sprite->f23 = 0;
+                    sprite->f22 = flipY;
+                    synced = 1;
                     break;
                 }
-                ++e;
+                ++sprite;
             }
         }
     }
-    return ok;
+    return synced;
 }
 #pragma opt_propagation reset
 // fn_80307AC8 - effect spawn dispatcher: ids below 0x45 go to the small
-// effect table (fn_80307830), others to the generic effect spawner.
-extern "C" s32 fn_80307830(s32 caller, s32 room, const void* pos, s32 id, u8 on, u8 a, u8 b, u8 kind);
+// effect table (Actor_SyncSmallSpriteToGba), others to the generic effect spawner.
+extern "C" s32 Actor_SyncSmallSpriteToGba(s32 caller, s32 room, const void* pos, s32 id, u8 on, u8 a, u8 b, u8 kind);
 
 
 extern "C" s32 fn_80307AC8(u32 caller, s32 room, void* pos, s32 id, s32 on, s32 b, s32 target) {
@@ -1909,7 +1984,7 @@ extern "C" s32 fn_80307AC8(u32 caller, s32 room, void* pos, s32 id, s32 on, s32 
         id += 0x200;
     }
     if (id < 0x45) {
-        return fn_80307830(caller, room, pos, id, on != 0, 0, b != 0, 4);
+        return Actor_SyncSmallSpriteToGba(caller, room, pos, id, on != 0, 0, b != 0, 4);
     }
     return Actor_SyncSpriteToGba(caller, room, pos, id + 0x400, on ? 1 : 0, 2, target, 0, b ? 1 : 0, 0);
 }
@@ -2000,7 +2075,7 @@ extern "C" void fn_8030801C(s32 context, s32 playerIndex)
     s32 unusedSlot;
 
     if (*((u8*)lbl_8053AAF0 + BOOT_SCREEN_STATE) >= 4) {
-        s32 gameState = *(s32*)((u8*)lbl_8053AAF8 + 0x4c);
+        s32 gameState = *(s32*)((u8*)gGameContext + 0x4c);
         if ((tu80301_isState7(gameState) & 0xff) || gameState == 0xb || gameState == 0xc) {
             ((Hi_80301CD0*)(gGbaLinkPackets + playerIndex * 0x68 + 3))->y = 9;
         } else {
@@ -2040,12 +2115,12 @@ extern "C" void fn_8030801C(s32 context, s32 playerIndex)
     ((Ctl4_80301CD0*)(packet + 0x13))->x = 0;
     ((Ctl4_80301CD0*)fourthControl)->y = 0;
 
-    linkedPlayer = fn_8022EA0C(playerIndex);
+    linkedPlayer = ResolveLinkedPlayerIndex(playerIndex);
     if (*((u8*)lbl_8053AAF0 + BOOT_SCREEN_STATE) >= 4) {
         messageInProgress = 0;
         if (GbaLink_GetState(playerIndex) >= 1 && GbaLink_GetState(playerIndex) <= 5) messageInProgress = 1;
         ((Ctl4_80301CD0*)secondControl)->x = messageInProgress != 0;
-        if (lbl_8053ACD0 != 0 && (*((u8*)lbl_8053AAF8 + 0x82) & (u8)(1 << playerIndex))) {
+        if (lbl_8053ACD0 != 0 && (*((u8*)gGameContext + 0x82) & (u8)(1 << playerIndex))) {
             ((Ctl4_80301CD0*)fourthControl)->x = tu80301_roomVisible(linkedPlayer) != 0;
         } else {
             ((Ctl4_80301CD0*)fourthControl)->x = 0;
@@ -2091,7 +2166,7 @@ extern "C" void GbaLink_WritePacketHeader(s32 unused, s32 i)
     s32 r25;
     s32 x;
 
-    r25 = fn_8022EA0C(i);
+    r25 = ResolveLinkedPlayerIndex(i);
     off = i * 0x68;
     (q3 = (Rec3_80301CD0*)((e = gGbaLinkPackets + off) + 3))->lo = gGbaPacketSizeIndex;
     q2 = (Rec2_80301CD0*)(e + 2);
@@ -2105,7 +2180,7 @@ extern "C" void GbaLink_WritePacketHeader(s32 unused, s32 i)
     q2->a = *(s32*)(lbl_80506D48 + i4);
 
     if (lbl_8053ACD0 != 0 && tu80301_isPlayerOn(i)) {
-        if (*(s32*)((u8*)lbl_8053AAF8 + 0x4c) == 9 || ((u8*)lbl_8053AAF8)[0x80] != 0 ||
+        if (*(s32*)((u8*)gGameContext + 0x4c) == 9 || ((u8*)gGameContext)[0x80] != 0 ||
             (lbl_8053ACD8[i] != 0 && (GbaLink_GetState(i) < 1 || GbaLink_GetState(i) > 5))) {
             q2->flag = 1;
         } else {
@@ -2128,7 +2203,7 @@ extern "C" void GbaLink_WritePacketHeader(s32 unused, s32 i)
     if (*(s32*)(lbl_80506D48 + i4) == 1) {
         ((Nib_80301CD0*)(e + 5))->hi = 0xf;
     }
-    if (((u8*)lbl_8053AAF0)[BOOT_SCREEN_STATE] < 4 || (((u8*)lbl_8053AAF8)[0x82] & (u8)(1 << i)) == 0) {
+    if (((u8*)lbl_8053AAF0)[BOOT_SCREEN_STATE] < 4 || (((u8*)gGameContext)[0x82] & (u8)(1 << i)) == 0) {
         goto end;
     }
     ((Rec4a_80301CD0*)p4)->lo = *(s32*)((u8*)lbl_80506D38 + i4);
@@ -2153,10 +2228,10 @@ extern "C" void GbaLink_WritePacketHeader(s32 unused, s32 i)
         gGbaLinkPackets[off + 7] = (x >> 6) & 0xff;
         p6->hi = x & 0x3f;
     } else if (*(s32*)(lbl_80506D48 + i4) == 1) {
-        u8* g = (u8*)lbl_8053AAF8;
+        u8* g = (u8*)gGameContext;
         u8 g88 = g[0x88];
         BOOL t = *(s32*)(g + 0x4c) == 0xb ? TRUE : FALSE;
-        u8* h = (u8*)lbl_8053AEC8;
+        u8* h = (u8*)gGameOver;
         u8 cc;
         if (h != NULL && (h[0x40] == 1 || (u8)(h[0x40] - 3) <= 1 || h[0x40] == 6)) {
             cc = 1;
@@ -2175,10 +2250,10 @@ chain2:
         } else if ((*(s32*)(lbl_80506D48 + i4) & 1) == 1) {
             if (GetPlayerRoom(r25) >= 8) {
                 bool blocked;
-                if (*(s32*)((u8*)lbl_8053AAF8 + 0x4c) == 0xb) {
+                if (*(s32*)((u8*)gGameContext + 0x4c) == 0xb) {
                     blocked = true;
                 } else {
-                    blocked = ((u8*)lbl_8053AAF8)[0x88] == 2;
+                    blocked = ((u8*)gGameContext)[0x88] == 2;
                 }
                 if (!blocked) {
                     if (fn_8023BC38(r25) > 0) {
@@ -2245,17 +2320,17 @@ extern void* lbl_804AA8B8[];
 extern "C" void fn_80308D0C() {
     for (s32 i = 0; i < 4; i++) {
         for (int j = 0; j < 16; j++) {
-            lbl_80504A38[i][j].f24 = 0;
-            lbl_80504A38[i][j].f25 = 0;
-            lbl_80504A38[i][j].f0 = 0;
-            lbl_80504A38[i][j].f4 = -1;
+            sGbaSmallSprites[i][j].f24 = 0;
+            sGbaSmallSprites[i][j].f25 = 0;
+            sGbaSmallSprites[i][j].f0 = 0;
+            sGbaSmallSprites[i][j].f4 = -1;
         }
         for (int j = 0; j < 40; j++) {
-            lbl_80505438[i][j].f24 = 0;
-            lbl_80505438[i][j].f25 = 0;
-            lbl_80505438[i][j].f0 = 0;
-            lbl_80505438[i][j].f4 = -1;
-            lbl_80505438[i][j].fc = -1;
+            sGbaSprites[i][j].f24 = 0;
+            sGbaSprites[i][j].f25 = 0;
+            sGbaSprites[i][j].f0 = 0;
+            sGbaSprites[i][j].f4 = -1;
+            sGbaSprites[i][j].fc = -1;
         }
     }
 }
@@ -2280,10 +2355,14 @@ extern u8 lbl_8053AD28[4];
 extern u8 lbl_8053ACFC[4];
 extern "C" s32 fn_8030905C(s32 self) {
     int i;
-    *(void**)self = lbl_804AA8B8;
+    s32 player = self;
+    *(void**)player = lbl_804AA8B8;
     for (i = 0; i < 4; i++) {
-        clearMessageQueue(&lbl_80504A18[i], &lbl_80504A28[i], (MsgEntry_80301CD0*)(lbl_804FBC18 + i * 0x2380));
-        for (int k = 0; k < 0x2000; k++) {
+        int zero = 0;
+        lbl_80504A18[i] = zero;
+        lbl_80504A28[i] = 0;
+        clearMessageEntries((MsgEntry_80301CD0*)(lbl_804FBC18 + i * 0x2380));
+        for (u32 k = 0; k < 0x2000; k++) {
             ((u32*)(lbl_804DBC18 + i * 0x8000))[k] = 0xCDCDCDCD;
         }
         lbl_8053AD00[i] = 0;

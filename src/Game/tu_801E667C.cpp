@@ -11,9 +11,9 @@ extern "C" void PlayerFanfare_SetState(s32* this_, s32 flag);
 extern "C" void fn_801D1C18(s32* this_);
 extern "C" u8 AnmSeqCtrl_IsEndStop(s32* this_);
 extern "C" s32 GetPlayerPosition(s32 idx);
-extern "C" void fn_80230498(s32 idx, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
+extern "C" void SetPlayerPoseAtPosition(s32 idx, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern "C" void fn_801D267C(void* this_);
-extern "C" void fn_801D2608(void* this_, void* tbl, s32 n);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void* this_, void* tbl, s32 n);
 extern "C" char lbl_8053A158;
 extern "C" s32 fn_801E667C(s32* this_)
 {
@@ -39,7 +39,7 @@ extern "C" s32 fn_801E667C(s32* this_)
         p = (u8*)this_;
         for (i = 0; i < 4; i++) {
             if (p[i + 0xc] != 0) {
-                fn_80230498(i, GetPlayerPosition(i), val, 0xff, -0x80, -0x80, 1);
+                SetPlayerPoseAtPosition(i, GetPlayerPosition(i), val, 0xff, -0x80, -0x80, 1);
             }
         }
         if (AnmSeqCtrl_IsEndStop(this_ + 4) != 0) {
@@ -58,7 +58,7 @@ extern "C" s32 fn_801E667C(s32* this_)
     return ret;
 }
 
-extern "C" void* lbl_8053AAF8;
+extern "C" void* gGameContext;
 extern "C" void* gSoundMgr;
 extern "C" const f32 lbl_8053F5B0;
 extern "C" const f32 lbl_8053F5B4;
@@ -71,12 +71,12 @@ extern "C" s32 GetPlayerLinkTargetIndex(s32 idx);
 extern "C" u8 fn_802349EC(s32 idx);
 extern "C" s32 GetPlayerRoom(s32 idx);
 extern "C" s32 SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
-extern "C" void fn_80230FD0(s32 idx, s32 v);
+extern "C" void PlayPlayerSoundByIndex(s32 idx, s32 v);
 extern "C" void Sound_StopBgm(void* mgr, s32 v);
 extern "C" void fn_80458F04(void* mgr, s32 v);
 extern "C" void AnmSeqCtrl_SetSeq(void* this_, s32 a, s32 b, s32 c);
 extern "C" void* GetAreaManager();
-extern "C" void fn_802D9FF4(void* mgr, s32 a, s32 b);
+extern "C" void AreaManager_SetDestination(void* mgr, s32 a, s32 b);
 #pragma opt_strength_reduction off
 #pragma opt_propagation off
 #pragma opt_common_subs off
@@ -94,7 +94,7 @@ extern "C" void PlayerFanfare_SetState(s32* this_, s32 state)
         ((u8*)this_)[0xd] = 0;
         ((u8*)this_)[0xe] = 0;
         ((u8*)this_)[0xf] = 0;
-        playerCount = Game_CountActivePlayers(lbl_8053AAF8);
+        playerCount = Game_CountActivePlayers(gGameContext);
         for (leader = 0; leader < playerCount; leader++) {
             if (Player_IsEnabled(leader) != 0 && IsPlayerLinked(leader) == 0) {
                 ((State_801E667C*)this_)->active[leader] = 1;
@@ -107,7 +107,7 @@ extern "C" void PlayerFanfare_SetState(s32* this_, s32 state)
         }
         for (s32 player = 0; player < 4; player++) {
             if (((State_801E667C*)this_)->active[player] != 0) {
-                fn_80230498(player, (s32)GetPlayerPosition(player), 0x3e, 0xff, -0x80, -0x80, 1);
+                SetPlayerPoseAtPosition(player, (s32)GetPlayerPosition(player), 0x3e, 0xff, -0x80, -0x80, 1);
             }
         }
         Sound_StopBgm(gSoundMgr, 0);
@@ -117,7 +117,7 @@ extern "C" void PlayerFanfare_SetState(s32* this_, s32 state)
         AnmSeqCtrl_SetSeq(this_ + 4, 0, 0, 0);
         for (s32 player = 0; player < 4; player++) {
             if (((State_801E667C*)this_)->active[player] != 0) {
-                fn_80230FD0(player, 0x10001);
+                PlayPlayerSoundByIndex(player, 0x10001);
             }
         }
         break;
@@ -133,15 +133,15 @@ extern "C" void PlayerFanfare_SetState(s32* this_, s32 state)
                 pos[1] += lbl_8053F5B4;
                 SpawnParticleEffect(GetPlayerRoom(player), pos, lbl_8053F5B8, 0xcb, 1, 0, 0, 0, 1);
                 SpawnParticleEffect(GetPlayerRoom(player), pos, lbl_8053F5B8, 0xcc, 1, 0, 0, 0, 1);
-                fn_80230FD0(player, 0x2000e);
+                PlayPlayerSoundByIndex(player, 0x2000e);
             }
         }
         break;
     case 4:
         if (this_[2] == 0) {
             void* areaMgr = GetAreaManager();
-            fn_802D9FF4(areaMgr, 9, 0);
-            fn_80136798(lbl_8053AAF8, 0xd, 0);
+            AreaManager_SetDestination(areaMgr, 9, 0);
+            fn_80136798(gGameContext, 0xd, 0);
         }
         break;
     }
@@ -167,7 +167,7 @@ extern "C" s32* fn_801E6AB8(s32* this_) {
     ((u8*)this_)[0xd] = 0;
     ((u8*)this_)[0xe] = 0;
     ((u8*)this_)[0xf] = 0;
-    fn_801D2608(this_ + 4, &lbl_8053A158, 1);
+    AnmSeqCtrl_SetSequenceTable(this_ + 4, &lbl_8053A158, 1);
     return this_;
 }
 

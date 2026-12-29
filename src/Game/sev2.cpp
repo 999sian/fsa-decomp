@@ -77,7 +77,7 @@ struct Sev2Wave : Sev2WaveBase {
 };
 extern const f32 lbl_80541200;
 extern const f32 lbl_80541204;
-extern char* lbl_8053AAF8;
+extern char* gGameContext;
 extern "C" char* fn_801902C0();
 extern "C" u8* fn_8016A3AC();
 
@@ -137,7 +137,7 @@ extern "C" void fn_802E43F0(Sev2Actor* p) {
         { u8* e = fn_8016A3AC(); e[0x1d1] = 1; }
     }
     if (p->mSetFlag1D2 != 0) {
-        if (*(s32*)(lbl_8053AAF8 + 0x4c) != 0xb) {
+        if (*(s32*)(gGameContext + 0x4c) != 0xb) {
             Sev2Msg msg;
             msg.id = 0x50078;
             ((Sev2Wave*)p->mWaveCtrl)->send(&msg);

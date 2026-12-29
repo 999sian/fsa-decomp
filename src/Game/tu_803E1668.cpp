@@ -131,7 +131,7 @@ extern "C" f32* getBounds__7J2DPaneFv(void* this_);
 extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(void* this_, f32 x, f32 y, void* ctx);
 extern "C" void fn_80440EE8(void* p);
 extern "C" void PaneState_MoveFromCenter(void* p, f32 a, f32 b);
-extern "C" void* lbl_8053AB10;
+extern "C" void* gGraphicsMgr;
 extern "C" void* lbl_8053AED8;
 
 extern "C" void* fn_804031C4(u32 type, void* name);
@@ -303,7 +303,7 @@ typedef void (Tu803E1668Obj::*Tu803E1668Fn)();
 struct T803ED83C;
 typedef void (T803ED83C::*PMF803ED83C)();
 extern PMF803ED83C lbl_804B0754[];
-extern "C" void* lbl_8053AD30;
+extern "C" void* gPadState;
 extern "C" u8 lbl_80529DEC[];
 extern "C" u8 __vt__13Menu_803EE254[];
 class T803EDF94Late : public FsaMenuActionBase {
@@ -322,9 +322,9 @@ extern "C" u32 Pad_IsRepeated(void* a, s32 b, s32 c);
 
 
 extern void* gSoundMgr;
-extern "C" u8* lbl_8053AAF8;
-extern "C" void* lbl_8053AD30;
-extern "C" s32 fn_8030AAF4(s32 i);
+extern "C" u8* gGameContext;
+extern "C" void* gPadState;
+extern "C" s32 PlayerIndexToPadChannel(s32 i);
 extern "C" u8 fn_8030A308(void* a, s32 b);
 extern "C" int fn_804366B8(void* p);
 extern "C" void fn_80436668(void* p);
@@ -341,11 +341,11 @@ public:
     virtual void v08(); virtual void v0c(); virtual void v10(); virtual void v14();
     virtual void* get(u32, const void*);
 };
-extern "C" void fn_802F86CC(void* a, s32 b, s32 c, s32 d, s32 e, s32 f);
+extern "C" void Map_DrawSpriteFrame(void* a, s32 b, s32 c, s32 d, s32 e, s32 f);
 static inline void MenuDrawLink803E(const JGeometry::TVec3f& pos, s32 id, DrawRec& rec) {
-    void* res = (*(MenuResource803E**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->get(0x534F4220, "player_sob.bin");
-    ((void(*)(void*,const JGeometry::TVec3f*,void*,s32,DrawRec*,f32,f32))fn_802F86CC)(
-        *(void**)((u8*)lbl_8053AB10 + 0x20), &pos, res, id, &rec, 1.0f, 1.0f);
+    void* res = (*(MenuResource803E**)(gGameContext + GAME_UI_ARCHIVE))->get(0x534F4220, "player_sob.bin");
+    ((void(*)(void*,const JGeometry::TVec3f*,void*,s32,DrawRec*,f32,f32))Map_DrawSpriteFrame)(
+        *(void**)((u8*)gGraphicsMgr + 0x20), &pos, res, id, &rec, 1.0f, 1.0f);
 }
 extern "C" void fn_803E1668(u8* p) {
     JGeometry::TVec3f pos;
@@ -689,37 +689,37 @@ extern "C" void fn_803E3320(u8* param_1) {
     *(s32*)(param_1 + 0x1e0) = 5;
     if (*(s32*)(param_1 + 0x1bc) == 0) {
         if (*(s32*)(param_1 + 0x1b8) == 1) {
-            lbl_8053AAF8[0x82] |= 0x10;
-            lbl_8053AAF8[0x82] &= ~0x20;
-            lbl_8053AAF8[0x82] &= ~0x40;
-            lbl_8053AAF8[0x82] &= 0x7f;
-            lbl_8053AAF8[0x82] |= 0x1;
-            lbl_8053AAF8[0x82] &= ~0x2;
-            lbl_8053AAF8[0x82] &= ~0x4;
-            lbl_8053AAF8[0x82] &= ~0x8;
-            if (fn_8030A308(lbl_8053AD30, fn_8030AAF4(0)) != 0) {
-                u8* p = lbl_8053AAF8;
+            gGameContext[0x82] |= 0x10;
+            gGameContext[0x82] &= ~0x20;
+            gGameContext[0x82] &= ~0x40;
+            gGameContext[0x82] &= 0x7f;
+            gGameContext[0x82] |= 0x1;
+            gGameContext[0x82] &= ~0x2;
+            gGameContext[0x82] &= ~0x4;
+            gGameContext[0x82] &= ~0x8;
+            if (fn_8030A308(gPadState, PlayerIndexToPadChannel(0)) != 0) {
+                u8* p = gGameContext;
                 p[0x83] &= ~0x3;
                 p[0x83] |= 0x1;
             } else {
-                u8* p = lbl_8053AAF8;
+                u8* p = gGameContext;
                 p[0x83] &= ~0x3;
                 p[0x83] |= 0x2;
             }
-            lbl_8053AAF8[0x83] &= ~0xc;
-            lbl_8053AAF8[0x83] &= ~0x30;
-            lbl_8053AAF8[0x83] &= 0x3f;
+            gGameContext[0x83] &= ~0xc;
+            gGameContext[0x83] &= ~0x30;
+            gGameContext[0x83] &= 0x3f;
         }
     } else if (*(s32*)(param_1 + 0x1b8) == 0) {
         for (i = 0; i < 4; i++) {
             if (i < *(s32*)(param_1 + 0x1bc) + 1) {
-                lbl_8053AAF8[0x82] |= (u8)(1 << i);
-                u8* p = lbl_8053AAF8;
+                gGameContext[0x82] |= (u8)(1 << i);
+                u8* p = gGameContext;
                 p[0x83] &= ~(u8)(3 << j);
                 p[0x83] |= (u8)(1 << j);
             } else {
-                lbl_8053AAF8[0x82] &= ~(u8)(1 << i);
-                lbl_8053AAF8[0x83] &= ~(u8)(3 << j);
+                gGameContext[0x82] &= ~(u8)(1 << i);
+                gGameContext[0x83] &= ~(u8)(3 << j);
             }
             j += 2;
         }
@@ -766,7 +766,7 @@ extern "C" void fn_803E3564(u8* p) {
     b = getStringPtr__10J2DTextBoxCFv((Pane803E4650*)((J2DPane*)*(void**)(p + 0xc))->search(((u64)0x5473 << 32) | 0x74613031));
     c = getStringPtr__10J2DTextBoxCFv((Pane803E4650*)((J2DPane*)*(void**)(p + 0xc))->search(((u64)0x547275 << 32) | 0x6c653031));
     if (*(s32*)(p + 0x1bc) == 0) {
-        if (fn_8030A308(lbl_8053AD30, fn_8030AAF4(0)) != 0) {
+        if (fn_8030A308(gPadState, PlayerIndexToPadChannel(0)) != 0) {
             pane = (Pane803E4650*)((J2DPane*)*(void**)(p + 0xc))->search(((u64)0x5067 << 32) | 0x62613032);
             ((u8*)pane)[0xb0] = 0;
             pane = (Pane803E4650*)((J2DPane*)*(void**)(p + 0xc))->search(((u64)0x5063 << 32) | 0x6f6e3032);
@@ -1079,7 +1079,7 @@ extern "C" void fn_803E4650(u8* p) {
                 }
             }
     }
-    draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(p + 0x10), 0.0f, 0.0f, *(void**)((u8*)lbl_8053AB10 + 0x10));
+    draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(p + 0x10), 0.0f, 0.0f, *(void**)((u8*)gGraphicsMgr + 0x10));
     fn_80440EE8(lbl_8053AED8);
 }
 #pragma opt_propagation reset
@@ -1156,14 +1156,14 @@ extern "C" void fn_803E4940(u8* p) {
     }
     (*(J2DPane**)(p + 0xc))->search(0x50736375726f3031ULL)->setAlpha((u8)alpha);
     (*(J2DPane**)(p + 0xc))->search(0x50736375726f3032ULL)->setAlpha((u8)alpha);
-    draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(p + 0xc), lbl_80543664, lbl_80543664, ((void**)lbl_8053AB10)[4]);
+    draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(p + 0xc), lbl_80543664, lbl_80543664, ((void**)gGraphicsMgr)[4]);
     {
         f32 box[4];
         box[0] = lbl_80543664;
         box[1] = lbl_80543664;
         box[2] = lbl_80543654;
         box[3] = lbl_8054365C;
-        fn_8013B414(lbl_8053AB10, box, 1);
+        fn_8013B414(gGraphicsMgr, box, 1);
     }
     fn_803E1668(p);
     fn_80440EE8(lbl_8053AED8);
@@ -1177,17 +1177,17 @@ extern const f32 lbl_805436D0;
 #include "JSystem/J2D/J2DAnimation.h"
 #include "dolphin/os/OSFastCast.h"
 extern "C" u8 fn_8030A388(void*, s32);
-extern "C" void fn_8013B490(void*);
+extern "C" void Graphics_SetOrthoPort(void*);
 extern "C" void fn_804316EC(void*);
 extern "C" u8* sManager__8JUTVideo;
 extern const f32 lbl_80543650, lbl_80543658, lbl_80543660, lbl_805436D8, lbl_805436DC, lbl_805436E0;
-static inline u8 MenuEnabled803E(s32 i) { return (lbl_8053AAF8[0x82] & (u8)(1 << (i + 4))) != 0; }
+static inline u8 MenuEnabled803E(s32 i) { return (gGameContext[0x82] & (u8)(1 << (i + 4))) != 0; }
 static inline s16 MenuNext803E(s16 old, s32 count) {
     s16 next = old;
     for (s32 i = 0; i < count; i++) {
         next++;
         if (next >= count) next = 0;
-        if (!(lbl_8053AAF8[0x82] & (u8)(1 << (next + 4)))) return next;
+        if (!(gGameContext[0x82] & (u8)(1 << (next + 4)))) return next;
         if (next == old) return -1;
     }
     return -1;
@@ -1199,9 +1199,8 @@ static inline void MenuRestore803E(u8* p, const u64* a, const u64* b, const u64*
 }
 
 static inline void MenuSprite803E(JGeometry::TVec3f& pos, s32 id, DrawRec& rec, const u8* base=lbl_80477970) {
-    MenuResource803E* mgr = *(MenuResource803E**)(lbl_8053AAF8 + GAME_UI_ARCHIVE);
-    void* res = mgr->get('SOB ', base + 0xfa0);
-    ((void(*)(void*,const JGeometry::TVec3f*,void*,s32,DrawRec*,f32,f32))fn_802F86CC)(((void**)lbl_8053AB10)[8], &pos, res, id, &rec, lbl_80543668, lbl_80543668);
+    void* res = (*(MenuResource803E**)(gGameContext + GAME_UI_ARCHIVE))->get('SOB ', base + 0xfa0);
+    ((void(*)(void*,const JGeometry::TVec3f*,void*,s32,DrawRec*,f32,f32))Map_DrawSpriteFrame)(((void**)gGraphicsMgr)[8], &pos, res, id, &rec, 1.0f, 1.0f);
 }
 
 struct MenuFrameValue803E {s32 frame;};
@@ -1209,11 +1208,12 @@ struct MenuFrame803E {u8 _00[0x230];MenuFrameValue803E frame230[4];MenuFrameValu
 
 static inline void MenuMove803E(J2DPane* screen,u64 tag,f32 x,f32 y) { screen->search(tag)->move(x,y); }
 
-#pragma peephole off
 #pragma opt_common_subs off
+#pragma opt_propagation off
 #pragma opt_lifetimes off
 extern "C" void fn_803E51C4(void* param_1) {
     u8* p=(u8*)param_1;
+    f32 x,size;
     JGeometry::TVec3f pos;
     JGeometry::TBox2f box;
     const u8* base=(const u8*)lbl_80477970;
@@ -1231,26 +1231,26 @@ extern "C" void fn_803E51C4(void* param_1) {
             s32 v=*(s32*)(q+0x220);
             s32 alpha;
             if(v==0) {p[0x26b]&=~(1<<i);alpha=0;}
-            else if(v<36) alpha=lbl_80543690*((f32)(v*v)/lbl_805436CC);
+            else if(v<36) alpha=150.0f*((f32)(v*v)/1296.0f);
             else {
                 if(*(s16*)(p+0x25e)==0) p[0x26b]|=1<<i;
                 if(p[0x26b]&(1<<i)) {
                     s16 t=*(s16*)(p+0x25e);
-                    if(t<50) {s32 n=t;alpha=((f32)(n*n)/lbl_805436D4)*lbl_805436D0+lbl_80543690;}
-                    else {s32 n=50-(t-50);f32 square=(f32)(n*n);f32 pulse=square/lbl_805436D4;pulse=lbl_805436D0*pulse+lbl_80543690;alpha=pulse;}
+                    if(t<50) alpha=105.0f*((f32)(t*t)/2500.0f)+150.0f;
+                    else {s32 n=50-(t-50);f32 pulse=(f32)(n*n)/2500.0f;alpha=105.0f*pulse+150.0f;}
                 } else alpha=150;
             }
             ((Pane803E4650*)(*(J2DPane**)(p+8))->search(*a))->setAlpha(alpha);
             if(p[0x26b]&mask) {p[0x26b]&=~mask;MenuRestore803E(p,b,c,d);}
         } else {
             ((Pane803E4650*)(*(J2DPane**)(p+8))->search(*a))->setAlpha(0);
-            if(fn_8030A388(lbl_8053AD30,fn_8030AAF4(i))) {
+            if(fn_8030A388(gPadState,PlayerIndexToPadChannel(i))) {
                 if(!(p[0x26b]&mask)&&*(s16*)(p+0x25c)==50) p[0x26b]|=mask;
                 if(p[0x26b]&mask) {
                     s16 t=*(s16*)(p+0x25c);
                     f32 rate;
-                    if(t<50) {s32 n=t;rate=(f32)(n*n)/lbl_805436D4;}
-                    else {s32 n=50-(t-50);f32 pulse=(f32)(n*n);pulse/=lbl_805436D4;rate=pulse;}
+                    if(t<50) rate=(f32)(t*t)/2500.0f;
+                    else {s32 n=50-(t-50);f32 pulse=(f32)(n*n)/2500.0f;rate=pulse;}
                     ((Pane803E4650*)(*(J2DPane**)(p+8))->search(*b))->setAlpha((f32)p[0x265]*rate);
                     ((Pane803E4650*)(*(J2DPane**)(p+8))->search(*c))->setAlpha((f32)p[0x266]*rate);
                     ((Pane803E4650*)(*(J2DPane**)(p+8))->search(*d))->setAlpha((f32)p[0x267]*rate);
@@ -1259,21 +1259,18 @@ extern "C" void fn_803E51C4(void* param_1) {
         }
     }
     }
-    draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(p+8),lbl_80543664,lbl_80543664,((void**)lbl_8053AB10)[4]);
+    draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(p+8),0.0f,0.0f,((void**)gGraphicsMgr)[4]);
     if(*(s32*)(p+0x1d4)!=5) {
         if(*(s32*)(p+0x230)==0&&*(s32*)(p+0x234)==0&&*(s32*)(p+0x238)==0&&*(s32*)(p+0x23c)==0) {
             *(s16*)(p+0x250)=MenuNext803E(*(s16*)(p+0x250),*(s32*)(p+0x1bc)+1);
-            s16 n0=*(s16*)(p+0x250);
-            if(n0!=-1) {u8* r=p; r+=n0*4; ++*(s32*)(r+0x230);}
+            if(*(s16*)(p+0x250)!=-1) (*(s32(*)[4])(p+0x230))[*(s16*)(p+0x250)]++;
         }
         if(*(s32*)(p+0x240)==0&&*(s32*)(p+0x244)==0&&*(s32*)(p+0x248)==0&&*(s32*)(p+0x24c)==0) {
             *(s16*)(p+0x252)=MenuNext803E(*(s16*)(p+0x252),*(s32*)(p+0x1bc)+1);
-            s16 n1=*(s16*)(p+0x252);
-            if(n1!=-1) {u8* r=p; r+=n1*4; ++*(s32*)(r+0x240);}
+            if(*(s16*)(p+0x252)!=-1) (*(s32(*)[4])(p+0x240))[*(s16*)(p+0x252)]++;
         }
     }
     {
-    f32 x,offset,size;
     u8* q=p;
     const u64* a=(u64*)(base+0x960);
     const u64* b=(u64*)(base+0x980);
@@ -1317,38 +1314,36 @@ extern "C" void fn_803E51C4(void* param_1) {
             }
         }
 
-        size=(*(J2DPane**)(q+0x18))->search(0x4e554c4c5f303031ULL)->getWidth();
+        f32 width=(*(J2DPane**)(q+0x18))->search(0x4e554c4c5f303031ULL)->getWidth();
         J2DPane* pane=(*(J2DPane**)(p+8))->search(*a);
-        offset=getBounds__7J2DPaneFv((*(J2DPane**)(p+8))->search(*a))[0];
-        {f32 root=getBounds__7J2DPaneFv((*(J2DPane**)(p+8))->search(0x4e554c4c5f303031ULL))[0];
-        f32 delta=pane->getWidth()-size;
-        x=(root+offset)+delta*lbl_80543658;}
-        size=(*(J2DPane**)(q+0x18))->search(0x4e554c4c5f303031ULL)->getHeight();
+        f32 offsetX=(*(J2DPane**)(p+8))->search(*a)->getBounds()->i.x;
+        f32 root=(*(J2DPane**)(p+8))->search(0x4e554c4c5f303031ULL)->getBounds()->i.x;
+        f32 origin=root+offsetX;
+        x=origin+(pane->getWidth()-width)/2.0f;
+        f32 height=(*(J2DPane**)(q+0x18))->search(0x4e554c4c5f303031ULL)->getHeight();
         pane=(*(J2DPane**)(p+8))->search(*a);
-        offset=getBounds__7J2DPaneFv((*(J2DPane**)(p+8))->search(*a))[1];
-        {f32 root=getBounds__7J2DPaneFv((*(J2DPane**)(p+8))->search(0x4e554c4c5f303031ULL))[1];
-        f32 delta=pane->getHeight();
-        delta-=size;
-        f32 origin=root+offset;
-        offset=origin+delta*lbl_80543658;}
-        MenuMove803E(*(J2DPane**)(q+0x18),0x4e554c4c5f303031ULL,x,offset);
-        offset=getBounds__7J2DPaneFv((*(J2DPane**)(p+8))->search(*b))[0];
-        {f32 root=getBounds__7J2DPaneFv((*(J2DPane**)(p+8))->search(0x004e646174613033ULL))[0];
-        x=root+offset;}
-        size=getBounds__7J2DPaneFv((*(J2DPane**)(q+0x28))->search(0x0050636361613030ULL))[1];
-        offset=getBounds__7J2DPaneFv((*(J2DPane**)(p+8))->search(*b))[1];
-        {f32 root=getBounds__7J2DPaneFv((*(J2DPane**)(p+8))->search(0x004e646174613033ULL))[1];
-        offset=root+offset;}
-        {f32 root=getBounds__7J2DPaneFv((*(J2DPane**)(p+8))->search(c[1]))[1];
-        offset=(root+offset)-size;}
-        MenuMove803E(*(J2DPane**)(q+0x28),0x4e64617461793030ULL,x,offset);
-        draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(q+0x28),lbl_80543664,lbl_80543664,((void**)lbl_8053AB10)[4]);
-        if(*(s32*)(p+0x1d4)!=5 && !(lbl_8053AAF8[0x82]&(u8)(1<<(i+4))))
-            draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(q+0x18),lbl_80543664,lbl_80543664,((void**)lbl_8053AB10)[4]);
+        f32 y=(*(J2DPane**)(p+8))->search(*a)->getBounds()->i.y;
+        root=(*(J2DPane**)(p+8))->search(0x4e554c4c5f303031ULL)->getBounds()->i.y;
+        origin=root+y;
+        y=origin+(pane->getHeight()-height)/2.0f;
+        (*(J2DPane**)(q+0x18))->search(0x4e554c4c5f303031ULL)->move(x,y);
+        y=(*(J2DPane**)(p+8))->search(*b)->getBounds()->i.x;
+        f32 dataX=(*(J2DPane**)(p+8))->search(0x004e646174613033ULL)->getBounds()->i.x;
+        x=dataX+y;
+        size=(*(J2DPane**)(q+0x28))->search(0x0050636361613030ULL)->getBounds()->i.y;
+        y=(*(J2DPane**)(p+8))->search(*b)->getBounds()->i.y;
+        f32 dataY=(*(J2DPane**)(p+8))->search(0x004e646174613033ULL)->getBounds()->i.y;
+        y=dataY+y;
+        f32 rowY=(*(J2DPane**)(p+8))->search(c[1])->getBounds()->i.y;
+        y=(rowY+y)-size;
+        (*(J2DPane**)(q+0x28))->search(0x4e64617461793030ULL)->move(x,y);
+        draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(q+0x28),0.0f,0.0f,((void**)gGraphicsMgr)[4]);
+        if(*(s32*)(p+0x1d4)!=5 && !(gGameContext[0x82]&(u8)(1<<(i+4))))
+            draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(q+0x18),0.0f,0.0f,((void**)gGraphicsMgr)[4]);
     }
     }
-    box.set(lbl_80543664,lbl_80543664,lbl_805436D8,lbl_805436DC);
-    fn_8013B414(lbl_8053AB10,&box,1);
+    box.set(0.0f,0.0f,224.0f,168.0f);
+    fn_8013B414(gGraphicsMgr,&box,1);
     u8* row=p;
     const u64* a=(u64*)(base+0x820);
     const u64* b=(u64*)(base+0x530);
@@ -1358,38 +1353,38 @@ extern "C" void fn_803E51C4(void* param_1) {
         DrawRec rec;
         rec.b26=0;
         J2DPane* pane=(*(J2DPane**)(p+8))->search(*a);
-        f32 size=pane->getWidth();
+        f32 paneSize=pane->getWidth();
         pane=(*(J2DPane**)(p+8))->search(*a);
-        pos.x=lbl_805436D8*(size*lbl_80543658+*(f32*)((u8*)pane+0x30))/(f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo+4)+4);
+        pos.x=224.0f*(paneSize/2.0f+*(f32*)((u8*)pane+0x30))/(f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo+4)+4);
         pane=(*(J2DPane**)(p+8))->search(*a);
-        size=pane->getHeight();
+        paneSize=pane->getHeight();
         pane=(*(J2DPane**)(p+8))->search(*a);
-        pos.y=lbl_805436DC*(lbl_80543660+(size*lbl_80543658+*(f32*)((u8*)pane+0x34)))/(f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo+4)+6);
-        pos.z=lbl_80543664;
+        pos.y=168.0f*(8.0f+(paneSize/2.0f+*(f32*)((u8*)pane+0x34)))/(f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo+4)+6);
+        pos.z=0.0f;
         rec.ids[7]=i+12;
         u8 alpha=((u8*)(*(J2DPane**)(p+8))->search(*b))[0xb2];
         f32 ratio=(f32)alpha/(f32)row[0x2fe];
-        if(!(lbl_8053AAF8[0x82]&(u8)(1<<(i+4)))||*(s32*)(q+0x220)==0) {
+        if(!(gGameContext[0x82]&(u8)(1<<(i+4)))||*(s32*)(q+0x220)==0) {
             if(i>*(s32*)(p+0x1bc)) {
                 ((u8*)&rec.w10)[0]=0x80;((u8*)&rec.w10)[1]=0x80;((u8*)&rec.w10)[2]=0x80;
-                ((u8*)&rec.w10)[3]=(u8)(lbl_805436E0*ratio);
-            } else ((u8*)&rec.w10)[3]=(u8)(lbl_80543650*ratio);
+                ((u8*)&rec.w10)[3]=(u8)(128.0f*ratio);
+            } else ((u8*)&rec.w10)[3]=(u8)(255.0f*ratio);
             MenuSprite803E(pos,0x10,rec,base);
         } else {
             s32 v=*(s32*)(q+0x220);
-            ((u8*)&rec.w10)[3]=(u8)(lbl_80543650*ratio);
+            ((u8*)&rec.w10)[3]=(u8)(255.0f*ratio);
             if(v<=10) MenuSprite803E(pos,0xdb,rec,base);
             else if(v<=36) MenuSprite803E(pos,(v-10)/2+0xdb,rec,base);
             else if(v<100) MenuSprite803E(pos,0xe8,rec,base);
-            else {const s32* sequence=(const s32*)(base+0x40);sequence=&sequence[v-100];MenuSprite803E(pos,*sequence+0x10,rec,base);}
+            else {const s32* sequence=(const s32*)(base+0x40);MenuSprite803E(pos,0x10+sequence[*(s32*)(q+0x220)-100],rec,base);}
         }
     }
-    fn_8013B490(lbl_8053AB10);
+    Graphics_SetOrthoPort(gGraphicsMgr);
     if(*(s32*)(p+0x1d4)==8) fn_804316EC(gMsgWindow);
     fn_80440EE8(lbl_8053AED8);
 }
 #pragma opt_common_subs reset
-#pragma peephole reset
+#pragma opt_propagation reset
 #pragma opt_lifetimes reset
 extern const f32 lbl_805436E4;
 extern "C" void fn_803E64A0(u8* menu)
@@ -1463,7 +1458,7 @@ extern "C" void fn_803E64A0(u8* menu)
     }
     ((J2DPane*)*(void**)(menu + 4))->search(cursorBaseTag)->setAlpha((u8)cursorAlpha);
     ((J2DPane*)*(void**)(menu + 4))->search(cursorHighlightTag)->setAlpha((u8)cursorAlpha);
-    draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(menu + 4), lbl_80543664, lbl_80543664, ((void**)lbl_8053AB10)[4]);
+    draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(menu + 4), lbl_80543664, lbl_80543664, ((void**)gGraphicsMgr)[4]);
     fn_80440EE8(lbl_8053AED8);
 }
 
@@ -1487,7 +1482,7 @@ extern "C" void fn_803E6A2C(u8* param_1) {
     }
 }
 
-extern "C" u32 fn_80309D6C(void*, s32, s32);
+extern "C" u32 Pad_GetTriggeredButtons(void*, s32, s32);
 extern "C" u32 fn_80309D48(void*, s32, s32);
 extern "C" void fn_804034D4(s32, s32);
 extern "C" void fn_80403494(s32, s32);
@@ -1544,7 +1539,7 @@ extern "C" void fn_803E6AB0(u8* this_) {
             }
         }
         if (i <= *(s32*)(p + 0x1bc)) {
-            if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(i), 0x1000)) {
+            if (Pad_GetTriggeredButtons(gPadState, PlayerIndexToPadChannel(i), 0x1000)) {
                 if (MENU_ALL_READY_803E(p)) {
                     *(s32*)(p + 0x1b8) = 0;
                     for (s32 k = 0; k < 4; k++) {
@@ -1572,7 +1567,7 @@ extern "C" void fn_803E6AB0(u8* this_) {
                 PlayMenuSound(gSoundMgr, 0xb, -1);
                 return;
             }
-            if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(i), 0x100)) {
+            if (Pad_GetTriggeredButtons(gPadState, PlayerIndexToPadChannel(i), 0x100)) {
                 if (MENU_ALL_READY_803E(p)) {
                     *(s32*)(p + 0x1b8) = 0;
                     for (s32 k = 0; k < 4; k++) {
@@ -1655,7 +1650,7 @@ extern "C" void fn_803E6AB0(u8* this_) {
                         break;
                     }
                 }
-            } else if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(i), 0x200)) {
+            } else if (Pad_GetTriggeredButtons(gPadState, PlayerIndexToPadChannel(i), 0x200)) {
                 PlayMenuSound(gSoundMgr, 0xc, -1);
                 if (*(s32*)(q + 0x1c0) == 4) {
                     *(s32*)(q + 0x1c0) = 3;
@@ -1673,7 +1668,7 @@ extern "C" void fn_803E6AB0(u8* this_) {
                     }
                     return;
                 }
-            } else if (fn_80309D48(lbl_8053AD30, fn_8030AAF4(i), 8)) {
+            } else if (fn_80309D48(gPadState, PlayerIndexToPadChannel(i), 8)) {
                 if (*(s32*)(q + 0x1c0) > 0 && *(s32*)(q + 0x1c0) <= 3) {
                     *(s32*)(q + 0x1c0) = *(s32*)(q + 0x1c0) - 1;
                     if (*(s32*)(q + 0x1c0) == 2) {
@@ -1683,7 +1678,7 @@ extern "C" void fn_803E6AB0(u8* this_) {
                     MenuCursorAt803E(p, i, q, a, b, c);
                     PlayMenuSound(gSoundMgr, 0x26, -1);
                 }
-            } else if (fn_80309D48(lbl_8053AD30, fn_8030AAF4(i), 4)) {
+            } else if (fn_80309D48(gPadState, PlayerIndexToPadChannel(i), 4)) {
                 if (*(s32*)(q + 0x1c0) >= 0 && *(s32*)(q + 0x1c0) < 3) {
                     *(s32*)(q + 0x1c0) = *(s32*)(q + 0x1c0) + 1;
                     if (*(s32*)(q + 0x1c0) == 2) {
@@ -1745,6 +1740,7 @@ extern "C" void fn_803E831C(u8* p) {
     f32 fade;
     f32 rate;
     f32 x;
+    u64* tags;
     s32 k;
 
     if (*(s32*)(p + 0x1bc) != 3) {
@@ -1795,7 +1791,8 @@ extern "C" void fn_803E831C(u8* p) {
         }
     }
     if (*(s32*)(p + 0x1dc) == 2) {
-        for (k = 0; k < 3; k++) {
+        tags = (u64*)(base + 0x6d8);
+        for (k = 0; k < 3; k++, tags += 5) {
             s32 rowTime = *(s16*)(p + 0x254);
             if (rowTime > (int)k * 10) {
                 if (rowTime < k * 10 + 10) {
@@ -1803,21 +1800,20 @@ extern "C" void fn_803E831C(u8* p) {
                     fade = (f32)(10 - (*(s16*)(p + 0x254) - k * 30)) / 10.0f;
                     if (fade < 0.0f) fade = 0.0f;
                     else if (fade > 1.0f) fade = 1.0f;
-                    MenuFadePanes803E(p, (u64*)(base + 0x6d8) + k * 5, p + 0x333 + k * 5, 5, fade);
+                    MenuFadePanes803E(p, tags, p + 0x333 + k * 5, 5, fade);
                 } else {
                     *(f32*)(p + 0x184 + k * 4) = 300.0f;
-                    MenuFadePanes803E(p, (u64*)(base + 0x6d8) + k * 5, p + 0x333 + k * 5, 5, 0.0f);
+                    MenuFadePanes803E(p, tags, p + 0x333 + k * 5, 5, 0.0f);
                 }
             }
         }
     } else {
-        for (k = 0; k < 2; row++, k++) {
+        for (k = 0; k < 2; k++, row++) {
             s32 rowTime = *(s16*)(p + 0x254);
             if (rowTime > (int)k * 10) {
                 if (rowTime < k * 10 + 10) {
-                    f32 slide = MenuSlide803E(rowTime - (int)k * 10, 300.0f, 100.0f);
+                    *(f32*)(p + 0x184 + *row * 4) = MenuSlide803E(rowTime - (int)k * 10, 300.0f, 100.0f);
                     s32 slot = *row;
-                    *(f32*)(p + 0x184 + slot * 4) = slide;
                     fade = (f32)(10 - (*(s16*)(p + 0x254) - k * 30)) / 10.0f;
                     if (fade < 0.0f) fade = 0.0f;
                     else if (fade > 1.0f) fade = 1.0f;
@@ -1833,7 +1829,7 @@ extern "C" void fn_803E831C(u8* p) {
                     *(f32*)(p + 0x184 + slot * 4) = 300.0f;
                     f32 hidden = 0.0f;
                     u8* alphas = p + slot * 5;
-                    u64* tags = (u64*)(base + 0x6d8);
+                    tags = (u64*)(base + 0x6d8);
                     tags += slot * 5;
                     for (s32 i = 0; i < 5; i++, alphas++, tags++) {
                         f32 alpha = alphas[0x333];
@@ -1959,17 +1955,17 @@ extern "C" void fn_803E9034(u8* p) {
 		p[0x26c] = 0xff;
 		(((T803ED83C*)p)->*lbl_804B0754[5])();
 	} else {
-		if (Pad_IsTriggered(lbl_8053AD30, 0x1100, lbl_80529DEC[SHARED_FLAG_OFFSET(0x23c)] + 1) != 0) {
+		if (Pad_IsTriggered(gPadState, 0x1100, lbl_80529DEC[SHARED_FLAG_OFFSET(0x23c)] + 1) != 0) {
 			if (*(s32*)(p + 0x1b8) < 3) {
 				*(s32*)(p + 0x1dc) = 0xf;
 				fn_803E3320(p);
 			}
 			PlayMenuSound(gSoundMgr, 0xb, -1);
-		} else if (Pad_IsTriggered(lbl_8053AD30, 0x200, lbl_80529DEC[SHARED_FLAG_OFFSET(0x23c)] + 1) != 0) {
+		} else if (Pad_IsTriggered(gPadState, 0x200, lbl_80529DEC[SHARED_FLAG_OFFSET(0x23c)] + 1) != 0) {
 			*(s32*)(p + 0x1dc) = 2;
 			(((T803ED83C*)p)->*lbl_804B0754[11])();
 			PlayMenuSound(gSoundMgr, 0xc, -1);
-		} else if (Pad_IsRepeated(lbl_8053AD30, 4, lbl_80529DEC[SHARED_FLAG_OFFSET(0x23c)] + 1) != 0) {
+		} else if (Pad_IsRepeated(gPadState, 4, lbl_80529DEC[SHARED_FLAG_OFFSET(0x23c)] + 1) != 0) {
 			*(s32*)(p + 0x1b8) = *(s32*)(p + 0x1b8) + 1;
 			if (*(s32*)(p + 0x1b8) >= 3) {
 				*(s32*)(p + 0x1b8) = 0;
@@ -1977,7 +1973,7 @@ extern "C" void fn_803E9034(u8* p) {
 			*(s16*)(p + 0x254) = 1;
 			*(s32*)(p + 0x1e0) = 0x1e;
 			PlayMenuSound(gSoundMgr, 0x26, -1);
-		} else if (Pad_IsRepeated(lbl_8053AD30, 8, lbl_80529DEC[SHARED_FLAG_OFFSET(0x23c)] + 1) != 0) {
+		} else if (Pad_IsRepeated(gPadState, 8, lbl_80529DEC[SHARED_FLAG_OFFSET(0x23c)] + 1) != 0) {
 			*(s32*)(p + 0x1b8) = *(s32*)(p + 0x1b8) - 1;
 			if (*(s32*)(p + 0x1b8) < 0) {
 				*(s32*)(p + 0x1b8) = 2;
@@ -2127,15 +2123,15 @@ extern "C" void fn_803E9A20(FsaPlayerJoinMenu* menu) {
         if (menu->mJoinedPlayers == menu->mRequestedPlayersMinusOne + 1) {
             menu->mJoinPromptPhase = FSA_JOIN_PROMPT_LEAVING;
             PlayMenuSound(gSoundMgr, 0xb, -1);
-        } else if ((lbl_8053AAF8[0x82] & 0x10) && fn_8030A308(lbl_8053AD30, fn_8030AAF4(0))) {
-            if (Pad_IsTriggered(lbl_8053AD30, 0x1100, lbl_80529DEC[SHARED_FLAG_OFFSET(0x23c)] + 1)) {
+        } else if ((gGameContext[0x82] & 0x10) && fn_8030A308(gPadState, PlayerIndexToPadChannel(0))) {
+            if (Pad_IsTriggered(gPadState, 0x1100, lbl_80529DEC[SHARED_FLAG_OFFSET(0x23c)] + 1)) {
                 menu->mJoinPromptPhase = FSA_JOIN_PROMPT_LEAVING;
                 PlayMenuSound(gSoundMgr, 0xb, -1);
-            } else if (Pad_IsTriggered(lbl_8053AD30, 0x200, lbl_80529DEC[SHARED_FLAG_OFFSET(0x23c)] + 1)) {
+            } else if (Pad_IsTriggered(gPadState, 0x200, lbl_80529DEC[SHARED_FLAG_OFFSET(0x23c)] + 1)) {
                 menu->mJoinPromptPhase = FSA_JOIN_PROMPT_LEAVING;
                 PlayMenuSound(gSoundMgr, 0xc, -1);
             }
-        } else if (Pad_IsTriggered(lbl_8053AD30, 0x1300, lbl_80529DEC[SHARED_FLAG_OFFSET(0x23c)] + 1)) {
+        } else if (Pad_IsTriggered(gPadState, 0x1300, lbl_80529DEC[SHARED_FLAG_OFFSET(0x23c)] + 1)) {
             menu->mJoinPromptPhase = FSA_JOIN_PROMPT_LEAVING;
             PlayMenuSound(gSoundMgr, 0xb, -1);
         }
@@ -2152,7 +2148,7 @@ extern "C" void fn_803E9A20(FsaPlayerJoinMenu* menu) {
     }
 
     for (player = 0; player < 4; player++) {
-        if (lbl_8053AAF8[0x82] & (u8)(1 << (player + 4))) {
+        if (gGameContext[0x82] & (u8)(1 << (player + 4))) {
             menu->mPlayerEntryFrames[player] += 1;
             if (menu->mPlayerEntryFrames[player] >= 0x82) {
                 menu->mPlayerEntryFrames[player] = 0x64;
@@ -2212,7 +2208,7 @@ extern "C" void fn_803E9EE8(u8* menu) {
         menu[0x26c] = 0;
         *(s32*)(menu + 0x1d8) = *(s32*)(menu + 0x1d4);
         *(s32*)(menu + 0x1d4) = 8;
-    } else if (Pad_IsTriggered(lbl_8053AD30, 0x1100, lbl_80529DEC[SHARED_FLAG_OFFSET(0x23c)] + 1)) {
+    } else if (Pad_IsTriggered(gPadState, 0x1100, lbl_80529DEC[SHARED_FLAG_OFFSET(0x23c)] + 1)) {
         if (*(s32*)(menu + 0x1d0) == *(s32*)(menu + 0x1bc) + 1) {
             *(s32*)(menu + 0x1b8) = 0;
             for (player = 0; player < 4; player++) {
@@ -2235,7 +2231,7 @@ extern "C" void fn_803E9EE8(u8* menu) {
             *(s32*)(menu + 0x1d4) = 8;
         }
         PlayMenuSound(gSoundMgr, 0xb, -1);
-    } else if (Pad_IsTriggered(lbl_8053AD30, 0x200, lbl_80529DEC[SHARED_FLAG_OFFSET(0x23c)] + 1)) {
+    } else if (Pad_IsTriggered(gPadState, 0x200, lbl_80529DEC[SHARED_FLAG_OFFSET(0x23c)] + 1)) {
         (((T803ED83C*)menu)->*lbl_804B0754[2])();
         PlayMenuSound(gSoundMgr, 0xc, -1);
     }
@@ -2254,7 +2250,7 @@ extern "C" void fn_803E9EE8(u8* menu) {
     }
 
     for (player = 0; player < 4; player++) {
-        if (lbl_8053AAF8[0x82] & (u8)(1 << (player + 4))) {
+        if (gGameContext[0x82] & (u8)(1 << (player + 4))) {
             *(s32*)(menu + player * 4 + 0x220) += 1;
             if (*(s32*)(menu + player * 4 + 0x220) >= 0x82) {
                 *(s32*)(menu + player * 4 + 0x220) = 0x64;
@@ -2352,20 +2348,20 @@ extern "C" void fn_803EA3F8(u8* p) {
     if (*(s16*)(p + 0x254) >= 23) {
         for (s32 i = 0; i < 4; i++) {
             if (i < *(s32*)(p + 0x1bc) + 1) {
-                lbl_8053AAF8[0x82] |= (u8)(1 << i);
-                u8* q = lbl_8053AAF8;
+                gGameContext[0x82] |= (u8)(1 << i);
+                u8* q = gGameContext;
                 q[0x83] &= ~(u8)(3 << (i * 2));
                 q[0x83] |= (u8)(1 << (i * 2));
             } else {
-                lbl_8053AAF8[0x82] &= ~(u8)(1 << i);
-                lbl_8053AAF8[0x83] &= ~(u8)(3 << (i * 2));
+                gGameContext[0x82] &= ~(u8)(1 << i);
+                gGameContext[0x83] &= ~(u8)(3 << (i * 2));
             }
         }
         if (*(s32*)(p + 0x1d0) == *(s32*)(p + 0x1bc) + 1) {
             *(s32*)(p + 0x1d8) = *(s32*)(p + 0x1d4);
             *(s32*)(p + 0x1d4) = 0xf;
             if (*(s32*)(p + 0x1bc) == 2 && *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x64)) == -1) {
-                u8* g = lbl_8053AAF8;
+                u8* g = gGameContext;
                 *(u32*)(g + GAME_RNG_SEED) = *(u32*)(g + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
                 u32 bits = (*(u32*)(g + GAME_RNG_SEED) >> 9) | 0x3f800000;
                 f32 r = *(f32*)&bits;
@@ -2404,96 +2400,129 @@ extern const f32 lbl_805436A4;
 extern const f32 lbl_80543708;
 #pragma opt_common_subs off
 extern "C" void fn_803EAEC8(u8* p) {
- u8* base=(u8*)lbl_80477970;
- s32 i,j;
- f32 t,span; f32 fraction;
- void* r;
- u32 t1,t2;
- JGeometry::TVec3f v1,v2;
- ++*(s16*)(p+0x254);
- s32 time=*(s16*)(p+0x254);
-if(time>0){if(time<25){
-{s32 d=25-time; t=(f32)(d*d)/lbl_805436F8; *(f32*)(p+0xa0)=lbl_8054369C*t;}
-{s32 d=25-*(s16*)(p+0x254); t=(f32)(d*d)/lbl_805436F8; *(f32*)(p+0xac)=lbl_805436A0*t;}
-t=(f32)*(s16*)(p+0x254)/lbl_805436C0;if(t<lbl_80543664)t=lbl_80543664; else if(t>lbl_80543668)t=lbl_80543668;
-{ u64* names=(u64*)(base+0x420); s32 i; for(i=0;i<34;i++,names++){ J2DPane* pane=(*(J2DPane**)(p+8))->search(*names); f32 value=p[0x2dc+i]; value*=t; ((Pane803E4650*)pane)->setAlpha((int)value); }}
-t=(f32)*(s16*)(p+0x254)/lbl_805436C0;if(t<lbl_80543664)t=lbl_80543664; else if(t>lbl_80543668)t=lbl_80543668;
-{ u64* names=(u64*)(base+0x398); s32 i; for(i=0;i<11;i++,names++){ J2DPane* pane=(*(J2DPane**)(p+8))->search(*names); f32 value=p[0x2cb+i]; value*=t; ((Pane803E4650*)pane)->setAlpha((int)value); }}
-}else{
-*(f32*)(p+0xac)=lbl_80543664; *(f32*)(p+0xa0)=lbl_80543664;{ u64* names=(u64*)(base+0x420); s32 i; for(i=0;i<34;i++,names++){ J2DPane* pane=(*(J2DPane**)(p+8))->search(*names); f32 value=p[0x2dc+i]; value*=lbl_80543668; ((Pane803E4650*)pane)->setAlpha((int)value); }}
-{ u64* names=(u64*)(base+0x398); s32 i; for(i=0;i<11;i++,names++){ J2DPane* pane=(*(J2DPane**)(p+8))->search(*names); f32 value=p[0x2cb+i]; value*=lbl_80543668; ((Pane803E4650*)pane)->setAlpha((int)value); }}
-}}
-time=*(s16*)(p+0x254);
-if(time>25){if(time<45){
-{s32 d=20-(time-25); t=(f32)(d*d)/lbl_805436B0; *(f32*)(p+0xb8)=lbl_8054368C*t;}
-{s32 d=20-(*(s16*)(p+0x254)-25); t=(f32)(d*d)/lbl_805436B0; *(f32*)(p+0xbc)=lbl_8054368C*t;}
-t=(f32)(*(s16*)(p+0x254)-25)/lbl_80543708;if(t<lbl_80543664)t=lbl_80543664; else if(t>lbl_80543668)t=lbl_80543668;
-{ u64* names=(u64*)(base+0x3f0); s32 i; for(i=0;i<6;i++,names++){ J2DPane* pane=(*(J2DPane**)(p+8))->search(*names); f32 value=p[0x2d6+i]; value*=t; ((Pane803E4650*)pane)->setAlpha((int)value); }}
-}else{
-*(f32*)(p+0xbc)=lbl_80543664; *(f32*)(p+0xb8)=lbl_80543664;{ u64* names=(u64*)(base+0x3f0); s32 i; for(i=0;i<6;i++,names++){ J2DPane* pane=(*(J2DPane**)(p+8))->search(*names); f32 value=p[0x2d6+i]; value*=lbl_80543668; ((Pane803E4650*)pane)->setAlpha((int)value); }}
-}}
-{ s32 lo; s32 hi; int lo2; u8* offsets; u8* bytes; u64* group; s32 k;
-k=0;lo=k;offsets=p;lo2=lo;bytes=p;group=(u64*)(base+0x530);hi=15;
-for(;k<4;k++,lo+=5,hi+=5,lo2+=5,offsets+=4,bytes+=9,group+=9){
-time=*(s16*)(p+0x254); if(time>lo){if(time<hi){
-{s32 d=15-(time-lo2); t=(f32)(d*d)/lbl_805436C4; *(f32*)(offsets+0xe0)=lbl_805436A4*t;}
-t=(f32)(*(s16*)(p+0x254)-lo2)/lbl_805436FC;if(t<lbl_80543664)t=lbl_80543664; else if(t>lbl_80543668)t=lbl_80543668;
-u8* alpha=bytes;u64* names=group;
-for(i=0;i<9;i++,alpha++,names++){J2DPane* pane=(*(J2DPane**)(p+8))->search(*names);f32 value=alpha[0x2fe];value*=t;((Pane803E4650*)pane)->setAlpha((int)value);}
-}else{*(f32*)(offsets+0xe0)=lbl_80543664;u8* alpha=bytes;u64* names=group;
-for(i=0;i<9;i++,alpha++,names++){J2DPane* pane=(*(J2DPane**)(p+8))->search(*names);f32 value=alpha[0x2fe];value*=lbl_80543668;((Pane803E4650*)pane)->setAlpha((int)value);}
-}}}
-}
-++*(s16*)(p+0x25e);if(*(s16*)(p+0x25e)>=100)*(s16*)(p+0x25e)=0;
-{s32 i;
- u8* row=p;
- u64* names=(u64*)(base+0x820);
-    for (i = 0; i < 4; i++, row+=4, names++) {
-        if ((lbl_8053AAF8[0x82] & (u8)(1 << (i + 4))) && lbl_80543664 == *(f32*)(row+0xe0)) {
-            *(s32*)(row + 0x220) += 1;
-            if (*(s32*)(row + 0x220) >= 0x82) {
-                *(s32*)(row + 0x220) = 0x64;
+    u8* base = (u8*)lbl_80477970;
+    f32 fade;
+    s32 d;
+    f32 span;
+    void* r;
+    u32 t1;
+    u32 t2;
+    JGeometry::TVec3f v1;
+    JGeometry::TVec3f v2;
+
+    (*(s16*)(p + 0x254))++;
+    if (*(s16*)(p + 0x254) > 0) {
+        if (*(s16*)(p + 0x254) < 25) {
+            d = 25 - *(s16*)(p + 0x254);
+            fade = (f32)(d * d) / lbl_805436F8;
+            *(f32*)(p + 0xa0) = lbl_8054369C * fade;
+            d = 25 - *(s16*)(p + 0x254);
+            fade = (f32)(d * d) / lbl_805436F8;
+            *(f32*)(p + 0xac) = lbl_805436A0 * fade;
+            fade = (f32)*(s16*)(p + 0x254) / lbl_805436C0;
+            if (fade < lbl_80543664) fade = lbl_80543664;
+            else if (fade > lbl_80543668) fade = lbl_80543668;
+            MenuFadeLinkPanes803E(p, (u64*)(base + 0x420), p + 0x2dc, 34, fade);
+            fade = (f32)*(s16*)(p + 0x254) / lbl_805436C0;
+            if (fade < lbl_80543664) fade = lbl_80543664;
+            else if (fade > lbl_80543668) fade = lbl_80543668;
+            MenuFadeLinkPanes803E(p, (u64*)(base + 0x398), p + 0x2cb, 11, fade);
+        } else {
+            *(f32*)(p + 0xa0) = *(f32*)(p + 0xac) = lbl_80543664;
+            MenuFadeLinkPanes803E(p, (u64*)(base + 0x420), p + 0x2dc, 34, lbl_80543668);
+            MenuFadeLinkPanes803E(p, (u64*)(base + 0x398), p + 0x2cb, 11, lbl_80543668);
+        }
+    }
+    if (*(s16*)(p + 0x254) > 25) {
+        if (*(s16*)(p + 0x254) < 45) {
+            d = 20 - (*(s16*)(p + 0x254) - 25);
+            fade = (f32)(d * d) / lbl_805436B0;
+            *(f32*)(p + 0xb8) = lbl_8054368C * fade;
+            d = 20 - (*(s16*)(p + 0x254) - 25);
+            fade = (f32)(d * d) / lbl_805436B0;
+            *(f32*)(p + 0xbc) = lbl_8054368C * fade;
+            fade = (f32)(*(s16*)(p + 0x254) - 25) / lbl_80543708;
+            if (fade < lbl_80543664) fade = lbl_80543664;
+            else if (fade > lbl_80543668) fade = lbl_80543668;
+            MenuFadeLinkPanes803E(p, (u64*)(base + 0x3f0), p + 0x2d6, 6, fade);
+        } else {
+            *(f32*)(p + 0xb8) = *(f32*)(p + 0xbc) = lbl_80543664;
+            MenuFadeLinkPanes803E(p, (u64*)(base + 0x3f0), p + 0x2d6, 6, lbl_80543668);
+        }
+    }
+    for (s32 k = 0; k < 4; k++) {
+        if (*(s16*)(p + 0x254) > (int)k * 5) {
+            if (*(s16*)(p + 0x254) < k * 5 + 15) {
+                d = 15 - (*(s16*)(p + 0x254) - k * 5);
+                fade = (f32)(d * d) / lbl_805436C4;
+                *(f32*)(p + 0xe0 + k * 4) = lbl_805436A4 * fade;
+                fade = (f32)(*(s16*)(p + 0x254) - k * 5) / lbl_805436FC;
+                if (fade < lbl_80543664) fade = lbl_80543664;
+                else if (fade > lbl_80543668) fade = lbl_80543668;
+                MenuFadeLinkPanes803E(p, (u64*)(base + 0x530) + k * 9, p + 0x2fe + k * 9, 9, fade);
+            } else {
+                *(f32*)(p + 0xe0 + k * 4) = lbl_80543664;
+                MenuFadeLinkPanes803E(p, (u64*)(base + 0x530) + k * 9, p + 0x2fe + k * 9, 9, lbl_80543668);
             }
-            if (*(s32*)(row + 0x220) == 0xb) {
-                ((u8*)*(void**)(row + 0x7c))[0x44] = 0;
-                ((u8*)*(void**)(row + 0x7c))[0x45] = 0;
+        }
+    }
+
+    *(s16*)(p + 0x25e) += 1;
+    if (*(s16*)(p + 0x25e) >= 100) {
+        *(s16*)(p + 0x25e) = 0;
+    }
+
+    const u64* tags = (const u64*)(base + 0x820);
+    for (s32 player = 0; player < 4; player++) {
+        if ((gGameContext[0x82] & (u8)(1 << (player + 4))) && lbl_80543664 == *(f32*)(p + player * 4 + 0xe0)) {
+            *(s32*)(p + player * 4 + 0x220) += 1;
+            if (*(s32*)(p + player * 4 + 0x220) >= 0x82) {
+                *(s32*)(p + player * 4 + 0x220) = 0x64;
+            }
+            if (*(s32*)(p + player * 4 + 0x220) == 0xb) {
+                ((u8*)*(void**)(p + player * 4 + 0x7c))[0x44] = 0;
+                ((u8*)*(void**)(p + player * 4 + 0x7c))[0x45] = 0;
                 t1 = 0x10001;
-                (*(FsaMenuAction**)(row + 0x7c))->setAction(&t1);
-            } else if (*(s32*)(row + 0x220) == 0x24) {
-                r = (*(J2DPane**)(p + 8))->search(*names);
+                (*(FsaMenuAction**)(p + player * 4 + 0x7c))->setAction(&t1);
+            } else if (*(s32*)(p + player * 4 + 0x220) == 0x24) {
+                r = (*(J2DPane**)(p + 8))->search(tags[player]);
                 span = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
-                r = (*(J2DPane**)(p + 8))->search(*names);
+                r = (*(J2DPane**)(p + 8))->search(tags[player]);
                 *(f32*)(p + 0x8c) = (lbl_805436D8 * (span * lbl_80543658 + *(f32*)((u8*)r + 0x30))) /
                                     (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 4);
-                r = (*(J2DPane**)(p + 8))->search(*names);
+                r = (*(J2DPane**)(p + 8))->search(tags[player]);
                 span = *(f32*)((u8*)r + 0x2c) - *(f32*)((u8*)r + 0x24);
-                r = (*(J2DPane**)(p + 8))->search(*names);
+                r = (*(J2DPane**)(p + 8))->search(tags[player]);
                 *(f32*)(p + 0x90) = (lbl_805436DC * (lbl_80543660 + (span * lbl_80543658 + *(f32*)((u8*)r + 0x34)))) /
                                     (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6);
                 *(f32*)(p + 0x94) = lbl_80543664;
-                ((u8*)*(void**)(row + 0x7c))[0x44] = 0;
-                ((u8*)*(void**)(row + 0x7c))[0x45] = 0;
+                ((u8*)*(void**)(p + player * 4 + 0x7c))[0x44] = 0;
+                ((u8*)*(void**)(p + player * 4 + 0x7c))[0x45] = 0;
                 t2 = 0x2000E;
-                (*(FsaMenuAction**)(row + 0x7c))->setAction(&t2);
+                (*(FsaMenuAction**)(p + player * 4 + 0x7c))->setAction(&t2);
                 v1.set(lbl_80543704 + *(f32*)(p + 0x8c), *(f32*)(p + 0x90) - lbl_80543700, *(f32*)(p + 0x94));
                 SpawnParticleEffect(0, &v1.x, 0xcb, 1, 0, 0, 0, 1, lbl_80543668);
                 v2.set(lbl_80543704 + *(f32*)(p + 0x8c), *(f32*)(p + 0x90) - lbl_80543700, *(f32*)(p + 0x94));
                 SpawnParticleEffect(0, &v2.x, 0xcc, 1, 0, 0, 0, 1, lbl_80543668);
             }
         } else {
-            *(s32*)(row + 0x220) = 0;
+            *(s32*)(p + player * 4 + 0x220) = 0;
         }
     }
-}
-if(*(s16*)(p+0x254)>=75){*(s16*)(p+0x254)=0;*(s32*)(p+0x1d8)=*(s32*)(p+0x1d4);*(s32*)(p+0x1d4)=7;}
-(*(J2DPane**)(p+8))->search(0x004e646174613033ULL)->move(*(f32*)(p+152),*(f32*)(p+156)+*(f32*)(p+160));
-(*(J2DPane**)(p+8))->search(0x004e646174613035ULL)->move(*(f32*)(p+164),*(f32*)(p+168)+*(f32*)(p+172));
-(*(J2DPane**)(p+8))->search(0x004e646174613036ULL)->move(*(f32*)(p+176),*(f32*)(p+180)+*(f32*)(p+184));
-PaneState_MoveFromCenter(*(void**)(p+0x78),lbl_80543664,*(f32*)(p+0xbc));
-(*(J2DPane**)(p+8))->search(0x50706c6c626b3032ULL)->move(*(f32*)(p+192),*(f32*)(p+208)+*(f32*)(p+224));
-(*(J2DPane**)(p+8))->search(0x50706c6c626b3132ULL)->move(*(f32*)(p+196),*(f32*)(p+212)+*(f32*)(p+228));
-(*(J2DPane**)(p+8))->search(0x50706c6c626b3232ULL)->move(*(f32*)(p+200),*(f32*)(p+216)+*(f32*)(p+232));
-(*(J2DPane**)(p+8))->search(0x50706c6c626b3332ULL)->move(*(f32*)(p+204),*(f32*)(p+220)+*(f32*)(p+236));
+
+    if (*(s16*)(p + 0x254) >= 75) {
+        *(s16*)(p + 0x254) = 0;
+        *(s32*)(p + 0x1d8) = *(s32*)(p + 0x1d4);
+        *(s32*)(p + 0x1d4) = 7;
+    }
+    (*(J2DPane**)(p + 8))->search(0x4e646174613033ULL)->move(*(f32*)(p + 0x98), *(f32*)(p + 0x9c) + *(f32*)(p + 0xa0));
+    (*(J2DPane**)(p + 8))->search(0x4e646174613035ULL)->move(*(f32*)(p + 0xa4), *(f32*)(p + 0xa8) + *(f32*)(p + 0xac));
+    (*(J2DPane**)(p + 8))->search(0x4e646174613036ULL)->move(*(f32*)(p + 0xb0), *(f32*)(p + 0xb4) + *(f32*)(p + 0xb8));
+    PaneState_MoveFromCenter(*(void**)(p + 0x78), lbl_80543664, *(f32*)(p + 0xbc));
+    (*(J2DPane**)(p + 8))->search(0x50706c6c626b3032ULL)->move(*(f32*)(p + 0xc0), *(f32*)(p + 0xd0) + *(f32*)(p + 0xe0));
+    (*(J2DPane**)(p + 8))->search(0x50706c6c626b3132ULL)->move(*(f32*)(p + 0xc4), *(f32*)(p + 0xd4) + *(f32*)(p + 0xe4));
+    (*(J2DPane**)(p + 8))->search(0x50706c6c626b3232ULL)->move(*(f32*)(p + 0xc8), *(f32*)(p + 0xd8) + *(f32*)(p + 0xe8));
+    (*(J2DPane**)(p + 8))->search(0x50706c6c626b3332ULL)->move(*(f32*)(p + 0xcc), *(f32*)(p + 0xdc) + *(f32*)(p + 0xec));
 }
 #pragma opt_common_subs reset
 extern "C" void fn_80402E08(void*, f32, f32);
@@ -2501,6 +2530,23 @@ extern "C" void fn_80402E08(void*, f32, f32);
 #pragma opt_lifetimes off
 extern "C" void fn_803EBAA8(u8* p) {
     Tu803E1668Obj* menu = (Tu803E1668Obj*)p;
+    struct Hidden {
+        static inline void row(u8* p, s32 row, s32& cursor, const f32 rate) {
+            Tu803E1668Obj* menu = (Tu803E1668Obj*)p;
+            s32 first = 0;
+            first += row * 6;
+            cursor = (s32)sRowTags[row];
+            for (s32 i = 0; i < 6; i++, cursor += 8) {
+                f32 alpha = menu->rowAlpha[0][first + i];
+                (*(J2DPane**)(p + 4))->search(*(u64*)cursor)->setAlpha((u8)(alpha * rate));
+            }
+        }
+    };
+    struct Delay { s32 frames; };
+    Delay start;
+    Delay stop;
+    s32 cursor;
+    Delay offset;
     s32 others[3];
     s32* other = others;
     s32* dest = other;
@@ -2536,14 +2582,17 @@ extern "C" void fn_803EBAA8(u8* p) {
         }
     }
 
-    for (s32 k = 0; k < 3; k++, other++) {
+    offset.frames = 0;
+    s32 k = 0;
+    start = offset;
+    stop.frames = 8;
+    for (; k < 3; k++, start.frames += 5, stop.frames += 5, offset.frames += 5, other++) {
         s32 rowTime = menu->timer;
-        if (rowTime > (int)k * 5) {
-            s32 cursor;
-            if (rowTime < k * 5 + 8) {
-                menu->slide[*other] = lbl_805436AC * (MenuSquare803E(rowTime - k * 5) / 64.0f);
+        if (rowTime > start.frames) {
+            if (rowTime < stop.frames) {
+                menu->slide[*other] = lbl_805436AC * (MenuSquare803E(rowTime - offset.frames) / 64.0f);
                 s32 row = *other;
-                rate = (f32)(8 - (menu->timer - k * 5)) / 8.0f;
+                rate = (f32)(8 - (menu->timer - offset.frames)) / 8.0f;
                 if (rate < 0.0f) rate = 0.0f;
                 else if (rate > 1.0f) rate = 1.0f;
                 for (cursor = 0; cursor < 6; cursor++) {
@@ -2552,16 +2601,7 @@ extern "C" void fn_803EBAA8(u8* p) {
                 }
             } else {
                 menu->slide[*other] = lbl_805436AC;
-                s32 row = *other;
-                f32 hidden = 0.0f;
-                s32 first = 0;
-                first += row * 6;
-                cursor = (s32)sRowTags[row];
-                for (s32 i = 0; i < 6; i++, cursor += 8) {
-                    J2DPane* pane = (*(J2DPane**)(p + 4))->search(*(u64*)cursor);
-                    u8 alpha = menu->rowAlpha[0][first + i];
-                    pane->setAlpha((u8)(alpha * hidden));
-                }
+                Hidden::row(p, *other, cursor, 0.0f);
             }
         }
     }
@@ -2574,10 +2614,11 @@ extern "C" void fn_803EBAA8(u8* p) {
             rate = (f32)(8 - (menu->timer - 15)) / 8.0f;
             if (rate < 0.0f) rate = 0.0f;
             else if (rate > 1.0f) rate = 1.0f;
-            MenuSetRowAlphas803E(p, row, sRowTags[0], rate);
+            MenuSetPaneAlphas803E(p, sRowTags[row], menu->rowAlpha[row], 6, rate);
         } else {
             menu->slide[menu->selection] = lbl_805436AC;
-            MenuSetRowAlphas803E(p, menu->selection, sRowTags[0], 0.0f);
+            s32 row = menu->selection;
+            MenuSetPaneAlphas803E(p, sRowTags[row], menu->rowAlpha[row], 6, 0.0f);
         }
     }
 
@@ -2604,7 +2645,7 @@ extern "C" void fn_803EBAA8(u8* p) {
                 *(s32*)(p + 0x1d8) = *(s32*)(p + 0x1d4);
                 *(s32*)(p + 0x1d4) = 15;
                 if (menu->selection == 2 && *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x64)) == -1) {
-                    u8* game = lbl_8053AAF8;
+                    u8* game = gGameContext;
                     *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
                     u32 bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
                     s32 choice = (s32)(lbl_80543680 * (*(f32*)&bits - 1.0f));
@@ -2672,30 +2713,30 @@ extern "C" void fn_803EC804(u8* menu) {
     if (*(s32*)(menu + 0x220) >= 0x1e) {
         *(s32*)(menu + 0x220) = 0;
     }
-    if (Pad_IsTriggered(lbl_8053AD30, 0x1100, 1) != 0) {
+    if (Pad_IsTriggered(gPadState, 0x1100, 1) != 0) {
         if (*(s32*)(menu + 0x1bc) == 0) {
             *(s32*)(menu + 0x1b8) = 1;
-            lbl_8053AAF8[0x7e] = 0;
-            lbl_8053AAF8[0x82] |= 0x10;
-            lbl_8053AAF8[0x82] &= ~0x20;
-            lbl_8053AAF8[0x82] &= ~0x40;
-            lbl_8053AAF8[0x82] &= 0x7f;
-            lbl_8053AAF8[0x82] |= 0x1;
-            lbl_8053AAF8[0x82] &= ~0x2;
-            lbl_8053AAF8[0x82] &= ~0x4;
-            lbl_8053AAF8[0x82] &= ~0x8;
-            if (fn_8030A308(lbl_8053AD30, fn_8030AAF4(0)) != 0) {
-                u8* controllerConfig = lbl_8053AAF8;
+            gGameContext[0x7e] = 0;
+            gGameContext[0x82] |= 0x10;
+            gGameContext[0x82] &= ~0x20;
+            gGameContext[0x82] &= ~0x40;
+            gGameContext[0x82] &= 0x7f;
+            gGameContext[0x82] |= 0x1;
+            gGameContext[0x82] &= ~0x2;
+            gGameContext[0x82] &= ~0x4;
+            gGameContext[0x82] &= ~0x8;
+            if (fn_8030A308(gPadState, PlayerIndexToPadChannel(0)) != 0) {
+                u8* controllerConfig = gGameContext;
                 controllerConfig[0x83] &= ~0x3;
                 controllerConfig[0x83] |= 0x1;
             } else {
-                u8* controllerConfig = lbl_8053AAF8;
+                u8* controllerConfig = gGameContext;
                 controllerConfig[0x83] &= ~0x3;
                 controllerConfig[0x83] |= 0x2;
             }
-            lbl_8053AAF8[0x83] &= ~0xc;
-            lbl_8053AAF8[0x83] &= ~0x30;
-            lbl_8053AAF8[0x83] &= 0x3f;
+            gGameContext[0x83] &= ~0xc;
+            gGameContext[0x83] &= ~0x30;
+            gGameContext[0x83] &= 0x3f;
             *(s32*)(menu + 0x1dc) = 0xf;
             *(s32*)(menu + 0x220) = 0;
             *(s16*)(menu + 0x254) = 0;
@@ -2704,17 +2745,17 @@ extern "C" void fn_803EC804(u8* menu) {
             *(s32*)(menu + 0x1d4) = 4;
         } else {
             *(s32*)(menu + 0x1b8) = slotModeShift = 0;
-            lbl_8053AAF8[0x7e] = 1;
+            gGameContext[0x7e] = 1;
             if (*(s32*)(menu + 0x1d0) == *(s32*)(menu + 0x1bc) + 1) {
                 for (slot = 0; slot < 4; slot++) {
                     if (slot < *(s32*)(menu + 0x1bc) + 1) {
-                        lbl_8053AAF8[0x82] |= (u8)(1 << slot);
-                        u8* controllerConfig = lbl_8053AAF8;
+                        gGameContext[0x82] |= (u8)(1 << slot);
+                        u8* controllerConfig = gGameContext;
                         controllerConfig[0x83] &= ~(u8)(3 << slotModeShift);
                         controllerConfig[0x83] |= (u8)(1 << slotModeShift);
                     } else {
-                        lbl_8053AAF8[0x82] &= ~(u8)(1 << slot);
-                        lbl_8053AAF8[0x83] &= ~(u8)(3 << slotModeShift);
+                        gGameContext[0x82] &= ~(u8)(1 << slot);
+                        gGameContext[0x83] &= ~(u8)(3 << slotModeShift);
                     }
                     slotModeShift += 2;
                 }
@@ -2738,10 +2779,10 @@ extern "C" void fn_803EC804(u8* menu) {
         }
         lbl_80529DEC[SHARED_FLAG_OFFSET(0x23c)] = *(s32*)(menu + 0x1bc);
         PlayMenuSound(gSoundMgr, 0xb, -1);
-    } else if (Pad_IsTriggered(lbl_8053AD30, 0x200, 1) != 0) {
+    } else if (Pad_IsTriggered(gPadState, 0x200, 1) != 0) {
         *(s32*)(menu + 0x360) = 2;
         PlayMenuSound(gSoundMgr, 0xc, -1);
-    } else if (Pad_IsRepeated(lbl_8053AD30, 4, 1) != 0) {
+    } else if (Pad_IsRepeated(gPadState, 4, 1) != 0) {
         *(s32*)(menu + 0x1bc) += 1;
         if (*(s32*)(menu + 0x1bc) >= 4) {
             *(s32*)(menu + 0x1bc) = 0;
@@ -2749,7 +2790,7 @@ extern "C" void fn_803EC804(u8* menu) {
         *(s16*)(menu + 0x254) = 1;
         *(s32*)(menu + 0x1e0) = 0x1e;
         PlayMenuSound(gSoundMgr, 0x26, -1);
-    } else if (Pad_IsRepeated(lbl_8053AD30, 8, 1) != 0) {
+    } else if (Pad_IsRepeated(gPadState, 8, 1) != 0) {
         *(s32*)(menu + 0x1bc) -= 1;
         if (*(s32*)(menu + 0x1bc) < 0) {
             *(s32*)(menu + 0x1bc) = 3;
@@ -2887,17 +2928,17 @@ extern "C" void fn_803ED604(u8* p) {
         (((T803ED83C*)p)->*lbl_804B0754[5])();
     } else {
         u8* q = lbl_80529DEC;
-        if (Pad_IsTriggered(lbl_8053AD30, 0x1100, q[SHARED_FLAG_OFFSET(0x23c)] + 1) != 0) {
+        if (Pad_IsTriggered(gPadState, 0x1100, q[SHARED_FLAG_OFFSET(0x23c)] + 1) != 0) {
             if (*(s32*)(p + 0x1b8) < 3) {
                 *(s32*)(p + 0x1dc) = 0xf;
                 fn_803E3320(p);
             }
             PlayMenuSound(gSoundMgr, 0xb, -1);
-        } else if (Pad_IsTriggered(lbl_8053AD30, 0x200, q[SHARED_FLAG_OFFSET(0x23c)] + 1) != 0) {
+        } else if (Pad_IsTriggered(gPadState, 0x200, q[SHARED_FLAG_OFFSET(0x23c)] + 1) != 0) {
             *(s32*)(p + 0x1dc) = 2;
             (((T803ED83C*)p)->*lbl_804B0754[11])();
             PlayMenuSound(gSoundMgr, 0xc, -1);
-        } else if (Pad_IsRepeated(lbl_8053AD30, 4, q[SHARED_FLAG_OFFSET(0x23c)] + 1) != 0) {
+        } else if (Pad_IsRepeated(gPadState, 4, q[SHARED_FLAG_OFFSET(0x23c)] + 1) != 0) {
             if (*(s32*)(p + 0x1b8) == 1) {
                 *(s32*)(p + 0x1b8) = 2;
             } else {
@@ -2906,7 +2947,7 @@ extern "C" void fn_803ED604(u8* p) {
             *(s16*)(p + 0x254) = 1;
             *(s32*)(p + 0x1e0) = 0x1e;
             PlayMenuSound(gSoundMgr, 0x26, -1);
-        } else if (Pad_IsRepeated(lbl_8053AD30, 8, q[SHARED_FLAG_OFFSET(0x23c)] + 1) != 0) {
+        } else if (Pad_IsRepeated(gPadState, 8, q[SHARED_FLAG_OFFSET(0x23c)] + 1) != 0) {
             if (*(s32*)(p + 0x1b8) == 1) {
                 *(s32*)(p + 0x1b8) = 2;
             } else {
@@ -2923,17 +2964,17 @@ extern "C" void fn_803ED604(u8* p) {
     }
 }
 
-extern "C" void fn_80456154(void* p);
-extern "C" s32 fn_8030AAF4(s32 i);
+extern "C" void SoundSource_UpdatePositionAndTimers(void* p);
+extern "C" s32 PlayerIndexToPadChannel(s32 i);
 extern "C" u8 fn_8030A308(void* a, s32 b);
 extern "C" u8 fn_8030A3B0(void* a, s32 b);
-extern "C" void* lbl_8053AD30;
-extern "C" u8* lbl_8053AAF8;
+extern "C" void* gPadState;
+extern "C" u8* gGameContext;
 struct T803ED83C;
 typedef void (T803ED83C::*PMF803ED83C)();
 extern PMF803ED83C lbl_804B08BC[];
-extern "C" void fn_8013B490(void* p);
-extern "C" void* lbl_8053AB10;
+extern "C" void Graphics_SetOrthoPort(void* p);
+extern "C" void* gGraphicsMgr;
 extern "C" void* lbl_8053AED8;
 extern "C" void* GetSharedArchiveResource(u32 tag, const char* name);
 extern "C" void fn_80440D78(void* p, void* r);
@@ -2967,26 +3008,26 @@ extern "C" void fn_803ED83C(u8* p) {
 
     *(s32*)(p + 0x1d0) = 0;
     if (*(s32*)(p + 0x1bc) == 0) {
-        if (fn_8030A3B0(lbl_8053AD30, fn_8030AAF4(0))) {
-            lbl_8053AAF8[0x82] |= 0x10;
+        if (fn_8030A3B0(gPadState, PlayerIndexToPadChannel(0))) {
+            gGameContext[0x82] |= 0x10;
             *(s32*)(p + 0x1d0) += 1;
         } else {
-            lbl_8053AAF8[0x82] &= ~0x10;
+            gGameContext[0x82] &= ~0x10;
         }
-        lbl_8053AAF8[0x82] &= ~0x20;
-        lbl_8053AAF8[0x82] &= ~0x40;
-        lbl_8053AAF8[0x82] &= ~0x80;
+        gGameContext[0x82] &= ~0x20;
+        gGameContext[0x82] &= ~0x40;
+        gGameContext[0x82] &= ~0x80;
     } else {
         for (i = 0; i < 4; i++) {
             if (i <= *(s32*)(p + 0x1bc)) {
-                if (fn_8030A308(lbl_8053AD30, fn_8030AAF4(i))) {
-                    lbl_8053AAF8[0x82] |= (u8)(1 << (i + 4));
+                if (fn_8030A308(gPadState, PlayerIndexToPadChannel(i))) {
+                    gGameContext[0x82] |= (u8)(1 << (i + 4));
                     *(s32*)(p + 0x1d0) += 1;
                 } else {
-                    lbl_8053AAF8[0x82] &= ~(u8)(1 << (i + 4));
+                    gGameContext[0x82] &= ~(u8)(1 << (i + 4));
                 }
             } else {
-                lbl_8053AAF8[0x82] &= ~(u8)(1 << (i + 4));
+                gGameContext[0x82] &= ~(u8)(1 << (i + 4));
             }
         }
     }
@@ -2997,14 +3038,14 @@ extern "C" void fn_803ED83C(u8* p) {
             (((T803ED83C*)p)->*lbl_804B08BC[*(s32*)(p + 0x1d8)])();
         }
         for (i = 0; i < 4; i++, p += 4) {
-            fn_80456154(*(void**)(p + 0x7c));
+            SoundSource_UpdatePositionAndTimers(*(void**)(p + 0x7c));
         }
     }
 }
 
 extern "C" void fn_803EDA2C(u8* p) {
-    fn_8013B490(lbl_8053AB10);
-    (*(J2DScreen**)(p + 0x14))->draw(0.0f, 0.0f, *(const J2DGrafContext**)((u8*)lbl_8053AB10 + 0x10));
+    Graphics_SetOrthoPort(gGraphicsMgr);
+    (*(J2DScreen**)(p + 0x14))->draw(0.0f, 0.0f, *(const J2DGrafContext**)((u8*)gGraphicsMgr + 0x10));
     if (*(s32*)(p + 0x1d4) != 0xf) {
         (((T803ED83C*)p)->*lbl_804B0A24[*(s32*)(p + 0x1d4)])();
     } else {
@@ -3034,13 +3075,13 @@ extern "C" void fn_803EDA2C(u8* p) {
             }
             break;
         }
-        fn_8013B490(lbl_8053AB10);
+        Graphics_SetOrthoPort(gGraphicsMgr);
         (*(Pane803EDA2C**)(p + 0x60))->setAlpha(p[0x26d]);
         (*(Pane803EDA2C**)(p + 0x60))->vEC(0, 0.0f, 0.0f, 0, 0, 800.0f, 600.0f);
     }
 }
 
-extern "C" void fn_804310CC(void* p);
+extern "C" void MsgWindow_ResetOffscreen(void* p);
 extern "C" u8 fn_8030A388(void* a, s32 b);
 extern "C" void fn_803E3564(u8* p);
 extern "C" void fn_803EDBF0(u8* self, u8 entry) {
@@ -3049,7 +3090,7 @@ extern "C" void fn_803EDBF0(u8* self, u8 entry) {
     FsaPlayerJoinMenu* menu = (FsaPlayerJoinMenu*)self;
     s32 player;
 
-    fn_804310CC(gMsgWindow); // hides the menu cursor
+    MsgWindow_ResetOffscreen(gMsgWindow); // hides the menu cursor
     switch (entry) {
     case FSA_JOIN_MENU_ENTRY_OPTIONS:
         menu->mState = FSA_JOIN_MENU_STATE_OPTIONS;
@@ -3060,15 +3101,15 @@ extern "C" void fn_803EDBF0(u8* self, u8 entry) {
         fn_803E3564(self);
         break;
     default:
-        if (fn_8030A388(lbl_8053AD30, fn_8030AAF4(0)) != 0) {
+        if (fn_8030A388(gPadState, PlayerIndexToPadChannel(0)) != 0) {
             menu->mRequestedPlayersMinusOne = 0;
         } else {
             // Count the Game Boy Advances connected in a row from the first port.
-            if (fn_8030A308(lbl_8053AD30, fn_8030AAF4(0)) != 0) {
+            if (fn_8030A308(gPadState, PlayerIndexToPadChannel(0)) != 0) {
                 menu->mRequestedPlayersMinusOne = 0;
                 player = 1;
                 do {
-                    if (fn_8030A308(lbl_8053AD30, fn_8030AAF4(player)) == 0) {
+                    if (fn_8030A308(gPadState, PlayerIndexToPadChannel(player)) == 0) {
                         break;
                     }
                     player++;
@@ -3209,17 +3250,21 @@ static inline void MenuFadePart803E(u8* p, s32 screen, const u64*& names, s32 of
         ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E(p[offset + i], factor));
     }
 }
-// The same for one row of a part.
-static inline void MenuFadePartRow803E(u8* p, s32 screen, const u64* names, s32 row, s32 offset, s32 n, const f32 factor) {
-    for (int i = 0; i < n; i++) {
-        u8* alpha = p + row * n + i;
-        J2DPane* pane = (*(J2DPane**)(p + screen))->search(names[i]);
-        ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E(alpha[offset], factor));
-    }
-}
 #pragma push
 #pragma opt_loop_invariants off
 extern "C" void* __ct__13Menu_803EE254Fv(u8* self) {
+    struct FadeRow {
+        // The same as MenuFadePart803E for one row of a part. The unused read of the saved
+        // alpha keeps its address computed before the pane's tag, as the original does.
+        static inline void applyAt(u8* p, s32 screen, const u64* names, const u8* row, s32 offset, s32 n, f32 factor) {
+            for (s32 j = 0; j < n; j++) {
+                const u8* alpha = row + j;
+                J2DPane* pane = (*(J2DPane**)(p + screen))->search(names[j]);
+                u8 saved = alpha[offset];
+                ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E(alpha[offset], factor));
+            }
+        }
+    };
     struct MenuAction803EE {
         u8 data[0x70];
         MenuAction803EE() { fn_804372C4(this); }
@@ -3315,7 +3360,7 @@ extern "C" void* __ct__13Menu_803EE254Fv(u8* self) {
     }
     MenuFadePart803E(self, 4, panelNames, 0x26f, 17, lbl_80543664);
     for (int i = 0; i < 4; i++, rowNames++) {
-        MenuFadePartRow803E(self, 4, *rowNames, i, 0x280, 6, lbl_80543664);
+        FadeRow::applyAt(self, 4, *rowNames, self + i * 6, 0x280, 6, lbl_80543664);
     }
     MenuFadePart803E(self, 4, itemNames, 0x298, 29, lbl_80543664);
     MenuFadePart803E(self, 4, miscNames, 0x2b5, 22, lbl_80543664);
@@ -3381,7 +3426,7 @@ extern "C" void* __ct__13Menu_803EE254Fv(u8* self) {
     MenuFadePart803E(self, 8, headNames, 0x2d6, 6, lbl_80543664);
     MenuFadePart803E(self, 8, bodyNames, 0x2dc, 34, lbl_80543664);
     for (int i = 0; i < 4; i++, playerRows++) {
-        MenuFadePartRow803E(self, 8, *playerRows, i, 0x2fe, 9, lbl_80543664);
+        FadeRow::applyAt(self, 8, *playerRows, self + i * 9, 0x2fe, 9, lbl_80543664);
     }
     ((J2DTextBox*)MENU_PANE_803EE(8, 0x5474656e3032ULL))->setFont(MenuFont803E());
     ((J2DTextBox*)MENU_PANE_803EE(8, 0x5474656e3031ULL))->setFont(MenuFont803E());
@@ -3428,7 +3473,7 @@ extern "C" void* __ct__13Menu_803EE254Fv(u8* self) {
     }
     MenuFadePart803E(self, 0xc, ruleNames, 0x322, 17, lbl_80543664);
     for (int i = 0; i < 3; i++, ruleRows++) {
-        MenuFadePartRow803E(self, 0xc, *ruleRows, i, 0x333, 5, lbl_80543664);
+        FadeRow::applyAt(self, 0xc, *ruleRows, self + i * 5, 0x333, 5, lbl_80543664);
     }
     MenuFadePart803E(self, 0xc, ruleParts, 0x342, 26, lbl_80543664);
     *(f32*)(self + 0x15c) = MENU_BOUNDS_803EE(0xc, 0x506d616462623037ULL)[0];

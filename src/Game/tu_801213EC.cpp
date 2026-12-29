@@ -132,7 +132,7 @@ u8 fn_8023E98C(s32);
 u8 fn_8023ED8C(s32);
 s32 fn_8023ECF0(s32);
 u8 fn_8022D75C(s32);
-s32 fn_800FDEA0(void*, JGeometry::TVec2<f32>*, GameLowVec*, s32*, s16*, s32, f32);
+s32 RailRing_CalcVelocity(void*, JGeometry::TVec2<f32>*, GameLowVec*, s32*, s16*, s32, f32);
 u8 fn_800FD894(void*, s32, s32, s32);
 s32 ClassifyBamAngleToQuadrant(u16);
 void* GetActorPool();
@@ -140,15 +140,15 @@ u8* ActorPool_GetByHandle(void*, s32);
 s32 Actor_CreateByID(void*, u32, u32, const GameLowVec*, s32, s32, s32);
 void fn_800FE3EC(void*, s32, const GameLowVec*, u32);
 const GameLowVec* GetPlayerPosition(s32);
-void fn_801CD950(f32*, f32, f32);
+void ApproachByStep(f32*, f32, f32);
 void SpawnParticleEffect(u32, const GameLowVec*, s32, s32, s32, s32, s32, s32, f32);
 void Actor_PlaySound(void*, u32, s32);
 void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
 void fn_801D1F14(void*, f32);
-s32 fn_8022EA0C(s32);
+s32 ResolveLinkedPlayerIndex(s32);
 u8 fn_80234E30(s32);
 u8 fn_80235448(s32);
-u8 fn_8023BCD4(s32);
+u8 GetPlayerDrawAlpha(s32);
 s32 GetPlayerRoom(s32);
 s32 fn_8023E10C(s32);
 s32 GetPlayerFormation(s32);
@@ -167,13 +167,13 @@ void* __dt__5ActorFv(void*, s32);
 void __dl__FPv(void*);
 void* __ct__5ActorFv(void*);
 void fn_801D267C(void*);
-void fn_8022FEB8(void*, s32, void*, s32, s32);
+void Players_OfferInteractionInArea(void*, s32, void*, s32, s32);
 s32 Talk_GetRequestingPlayer(void*);
 u8 fn_802300EC(void);
 u8 fn_8038AD24(s32, u16, void*, s32, GameLowVec, s32);
 
 extern u8 lbl_8053AAA0;
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern s32 lbl_80539F30;
 extern const u16 lbl_80464D84[];
 extern void* lbl_8049E0C8[];
@@ -198,7 +198,7 @@ extern const f32 lbl_8053CA00;
 extern const f32 lbl_8053C9F0;
 extern "C" const void* fn_8023E4E4(s32, s32);
 extern "C" u8 Player_IsBeingCarried(s32);
-extern "C" u16 fn_802265FC(void*, s32);
+extern "C" u16 Map_GetTerrainAtPosition(void*, s32);
 extern "C" u8 fn_802DCD0C(void*);
 }
 
@@ -253,36 +253,37 @@ extern "C" void fn_80121424() {}
 extern "C" s32 fn_80121428() { return 1; }
 extern "C" s32 fn_80121430() { return 0; }
 
-extern "C" s32 fn_801F7A08(void*, u32);
+extern "C" s32 ActorPool_FindFirstOfType(void*, u32);
 extern "C" void Actor_GetHitBox(void*, f32*);
 extern const f32 lbl_8053C9CC;
-extern "C" u8 fn_80121438(u8* self, GameLowVec* vel) {
-    vel->z = 0.0f;
-    vel->y = 0.0f;
-    vel->x = 0.0f;
-    s32 id = fn_801F7A08(GetActorPool(), 'CIRC');
-    if (id < 0) return 0;
-    u8* other = ActorPool_GetByHandle(GetActorPool(), id);
-    if (other == 0) return 0;
-    if (*(other + 0x11c) == 0) return 0;
-    if (*(s32*)(self + 4) != *(s32*)(other + 4)) return 0;
+extern "C" u8 Actor_GetPushFromCIRC(u8* self, GameLowVec* push) {
+    // Compute the push away from an active CIRC in the same room.
+    push->z = 0.0f;
+    push->y = 0.0f;
+    push->x = 0.0f;
+    s32 circHandle = ActorPool_FindFirstOfType(GetActorPool(), 'CIRC');
+    if (circHandle < 0) return 0;
+    u8* circ = ActorPool_GetByHandle(GetActorPool(), circHandle);
+    if (circ == 0) return 0;
+    if (*(circ + 0x11c) == 0) return 0;
+    if (*(s32*)(self + 4) != *(s32*)(circ + 4)) return 0;
     JGeometry::TBox2<f32> box;
-    JGeometry::TBox2<f32> otherBox;
+    JGeometry::TBox2<f32> circBox;
     Actor_GetHitBox(self, (f32*)&box);
-    Actor_GetHitBox(other, (f32*)&otherBox);
-    otherBox.i.add(JGeometry::TVec2<f32>(-16.0f, -16.0f));
-    otherBox.f.add(JGeometry::TVec2<f32>(16.0f, 16.0f));
+    Actor_GetHitBox(circ, (f32*)&circBox);
+    circBox.i.add(JGeometry::TVec2<f32>(-16.0f, -16.0f));
+    circBox.f.add(JGeometry::TVec2<f32>(16.0f, 16.0f));
     JGeometry::TBox2<f32> overlap(box);
-    if (overlap.intersect(otherBox)) {
-        GameLowVec pos;
-        pos = *(GameLowVec*)(other + 0xc);
-        f32 dx = *(f32*)(self + 0xc) - pos.x;
-        f32 dy = *(f32*)(self + 0x10) - pos.y;
-        vel->x = dx;
-        vel->y = dy;
-        vel->z = 0.0f;
-        vel->normalize();
-        vel->scale(lbl_8053C9CC);
+    if (overlap.intersect(circBox)) {
+        GameLowVec circPos;
+        circPos = *(GameLowVec*)(circ + 0xc);
+        f32 dx = *(f32*)(self + 0xc) - circPos.x;
+        f32 dy = *(f32*)(self + 0x10) - circPos.y;
+        push->x = dx;
+        push->y = dy;
+        push->z = 0.0f;
+        push->normalize();
+        push->scale(lbl_8053C9CC);
         return 1;
     }
     return 0;
@@ -452,7 +453,7 @@ extern "C" s32 fn_80121BB8(u8* self, const f32* pt, f32 speed) {
     pos.x += pt[0];
     pos.y += pt[1];
     GameLowVec p3(pos);
-    s32 r31 = fn_800FDEA0(self + 0x268, (JGeometry::TVec2<f32>*)&p3, &vel, &player, &angle, 0x200, speed);
+    s32 r31 = RailRing_CalcVelocity(self + 0x268, (JGeometry::TVec2<f32>*)&p3, &vel, &player, &angle, 0x200, speed);
     *(f32*)(self + 0x3C) = vel.x;
     *(f32*)(self + 0x40) = vel.y;
     *(f32*)(self + 0x44) = vel.z;
@@ -508,16 +509,16 @@ extern "C" f32 fn_80121DC8(u8* self, s32 player) {
 extern "C" s32 fn_80121E40(u8* self) {
     switch (*(s32*)(self + 0x98)) {
     case 0:
-        fn_801CD950((f32*)(self + 0x3C), lbl_8053C9B4, lbl_8053C9DC);
+        ApproachByStep((f32*)(self + 0x3C), lbl_8053C9B4, lbl_8053C9DC);
         break;
     case 1:
-        fn_801CD950((f32*)(self + 0x3C), lbl_8053C9B4, lbl_8053C9E0);
+        ApproachByStep((f32*)(self + 0x3C), lbl_8053C9B4, lbl_8053C9E0);
         break;
     case 2:
-        fn_801CD950((f32*)(self + 0x40), lbl_8053C9B4, lbl_8053C9DC);
+        ApproachByStep((f32*)(self + 0x40), lbl_8053C9B4, lbl_8053C9DC);
         break;
     case 3:
-        fn_801CD950((f32*)(self + 0x40), lbl_8053C9B4, lbl_8053C9E0);
+        ApproachByStep((f32*)(self + 0x40), lbl_8053C9B4, lbl_8053C9E0);
         break;
     }
     *(f32*)(self + 0x44) -= lbl_8053C9E4;
@@ -567,7 +568,7 @@ extern "C" void fn_801220C4(u8* self) {
 static inline s32 CompanionPlayerIndex(const u8* self) {
     s32 player = *(const s32*)(self + 0x344);
     if (player < 0 || player >= 4) return -1;
-    return fn_8022EA0C(player);
+    return ResolveLinkedPlayerIndex(player);
 }
 static inline bool PlayerIsHidden(s32 idx) {
     s32 slot = idx;
@@ -600,7 +601,7 @@ extern "C" void fn_80122148(u8* companion) {
     if (CompanionPlayerIndex(companion) < 0) {
         return;
     }
-    if (PlayerIsHidden(CompanionPlayerIndex(companion)) || !fn_8023BCD4(CompanionPlayerIndex(companion))) {
+    if (PlayerIsHidden(CompanionPlayerIndex(companion)) || !GetPlayerDrawAlpha(CompanionPlayerIndex(companion))) {
         companion[0x11d] = 0;
     } else {
         companion[0x11d] = 1;
@@ -632,8 +633,8 @@ extern "C" void fn_80122148(u8* companion) {
         *(f32*)(companion + 0x10) = targetPosition.y;
         *(f32*)(companion + 0x14) = targetPosition.z;
     } else {
-        fn_801CD950((f32*)(companion + 0xc), targetPosition.x, 2.0f);
-        fn_801CD950((f32*)(companion + 0x10), targetPosition.y, 2.0f);
+        ApproachByStep((f32*)(companion + 0xc), targetPosition.x, 2.0f);
+        ApproachByStep((f32*)(companion + 0x10), targetPosition.y, 2.0f);
     }
     s32 facing = Player_GetFacingByIndex(CompanionPlayerIndex(companion));
     if (facing < 0) {
@@ -661,7 +662,7 @@ extern "C" void fn_80122548(u8* self) {
     if (player < 0 || player >= 4) {
         idx = -1;
     } else {
-        idx = fn_8022EA0C(player);
+        idx = ResolveLinkedPlayerIndex(player);
     }
     if (idx >= 0) {
         self[0x331] = 0;
@@ -669,14 +670,14 @@ extern "C" void fn_80122548(u8* self) {
         if (player < 0 || player >= 4) {
             idx = -1;
         } else {
-            idx = fn_8022EA0C(player);
+            idx = ResolveLinkedPlayerIndex(player);
         }
         GameLowVec pos = *GetPlayerPosition(idx);
         player = *(s32*)(self + 0x344);
         if (player < 0 || player >= 4) {
             idx = -1;
         } else {
-            idx = fn_8022EA0C(player);
+            idx = ResolveLinkedPlayerIndex(player);
         }
         *(s32*)(self + 0x98) = Player_GetFacingByIndex(idx);
         switch (*(s32*)(self + 0x98)) {
@@ -694,13 +695,13 @@ extern "C" void fn_80122548(u8* self) {
             break;
         }
         *(f32*)(self + 0x37c) = 0.5f;
-        fn_801CD950((f32*)(self + 0xc), pos.x, 2.0f);
-        fn_801CD950((f32*)(self + 0x10), pos.y, 2.0f);
+        ApproachByStep((f32*)(self + 0xc), pos.x, 2.0f);
+        ApproachByStep((f32*)(self + 0x10), pos.y, 2.0f);
         player = *(s32*)(self + 0x344);
         if (player < 0 || player >= 4) {
             idx = -1;
         } else {
-            idx = fn_8022EA0C(player);
+            idx = ResolveLinkedPlayerIndex(player);
         }
         s32 n = Player_GetFacingByIndex(idx);
         if (n < 0) {
@@ -775,7 +776,7 @@ extern "C" s32 fn_80122834(u8* self) {
 extern "C" s32 fn_8012285C(const u8* self) {
     s32 player = *(const s32*)(self + 0x344);
     if (player < 0 || player >= 4) return -1;
-    return fn_8022EA0C(player);
+    return ResolveLinkedPlayerIndex(player);
 }
 
 extern "C" s32 fn_80122898(u8* self, s32 msg) {
@@ -783,7 +784,7 @@ extern "C" s32 fn_80122898(u8* self, s32 msg) {
     box.addPos(*(JGeometry::TVec2<f32>*)(self + 0xC));
     GameLowVec position(*(GameLowVec*)(self + 0xC));
     position.y -= lbl_8053C9C0;
-    fn_8022FEB8(&box, *(s32*)(self + 4), *(void**)(self + 0x198), 1, 0);
+    Players_OfferInteractionInArea(&box, *(s32*)(self + 4), *(void**)(self + 0x198), 1, 0);
     s32 slot = Talk_GetRequestingPlayer(*(void**)(self + 0x198));
     if (slot < 0 || slot >= 4) {
         *(s32*)(self + 0x34C) = -1;
@@ -870,7 +871,7 @@ extern "C" void fn_80122CAC(u8* self, f32* x, f32* y, s32* player) {
     if (((CompanionCalls*)self)->v47()) {
         offset = lbl_8053C9BC;
     }
-    *player = fn_8022EA0C(*player);
+    *player = ResolveLinkedPlayerIndex(*player);
     *x = offset;
     *y = lbl_8053C9BC + offset;
 }
@@ -1008,7 +1009,7 @@ extern "C" void fn_80123394(u8* self, s32 arg, f32 a, f32 b, const f32 c, f32 un
     }
     f32 d = dParam;
     s32 mapped = CompanionPlayerIndex(self);
-    if (PlayerIsHidden(mapped) || !fn_8023BCD4(CompanionPlayerIndex(self))) self[0x11d] = 0;
+    if (PlayerIsHidden(mapped) || !GetPlayerDrawAlpha(CompanionPlayerIndex(self))) self[0x11d] = 0;
     else self[0x11d] = 1;
     if (fn_802DCD0C(GetAreaManager())) {
         ((SeekCalls*)self)->v31();
@@ -1029,13 +1030,13 @@ extern "C" void fn_80123394(u8* self, s32 arg, f32 a, f32 b, const f32 c, f32 un
     s32 e = 0;
     f32 dist = lbl_8053C9B4;
     ((ActorSlot38Calls*)self)->v38(&ang, &quad, &dist, &e, arg);
-    if (Game_CountActivePlayers(lbl_8053AAF8) == 1 && GetPlayerFormation(arg) == 5) {
+    if (Game_CountActivePlayers(gGameContext) == 1 && GetPlayerFormation(arg) == 5) {
         d = lbl_8053CA00 * d;
     }
     if (dist >= d) {
-        fn_801CD950((f32*)(self + 0x380), c, a);
+        ApproachByStep((f32*)(self + 0x380), c, a);
     } else {
-        fn_801CD950((f32*)(self + 0x380), lbl_8053C9B4, b);
+        ApproachByStep((f32*)(self + 0x380), lbl_8053C9B4, b);
     }
     *(f32*)(self + 0x3c) = *(f32*)(self + 0x380) * JMath::sincosTable_.mTable[(u32)(ang & 0xffff) >> 5].first;
     *(f32*)(self + 0x40) = *(f32*)(self + 0x380) * JMath::sincosTable_.mTable[(u32)(ang & 0xffff) >> 5].second;
@@ -1060,7 +1061,7 @@ extern "C" void fn_80123394(u8* self, s32 arg, f32 a, f32 b, const f32 c, f32 un
             r29 = 0x30;
         }
         if (Player_IsBeingCarried(arg)) {
-            if (!fn_802265FC(self + 0xc, 0) || PlayerIsHidden(arg)) {
+            if (!Map_GetTerrainAtPosition(self + 0xc, 0) || PlayerIsHidden(arg)) {
                 *pos = *(GameLowVec*)fn_8023E4E4(arg, r29);
             } else {
                 pos->x = ((GameLowVec*)fn_8023E4E4(arg, r29))->x;
@@ -1197,7 +1198,7 @@ extern "C" s32 fn_80123B94(u8* self) {
 }
 
 extern "C" void fn_80123D30(u8* self) {
-    if (Game_CountActivePlayers(lbl_8053AAF8) == 1) {
+    if (Game_CountActivePlayers(gGameContext) == 1) {
         *(s32*)(self + 0x360) = 1;
     } else {
         *(s32*)(self + 0x360) = 4;
@@ -1215,21 +1216,21 @@ extern "C" s32 fn_80123D88(const u8* self) {
     if (player < 0 || player >= 4) {
         mapped = -1;
     } else {
-        mapped = fn_8022EA0C(player);
+        mapped = ResolveLinkedPlayerIndex(player);
     }
     if (mapped >= 0) {
         player = *(s32*)(self + 0x344);
         if (player < 0 || player >= 4) {
             mapped = -1;
         } else {
-            mapped = fn_8022EA0C(player);
+            mapped = ResolveLinkedPlayerIndex(player);
         }
         if (mapped < 4) {
             player = *(s32*)(self + 0x344);
             if (player < 0 || player >= 4) {
                 mapped = -1;
             } else {
-                mapped = fn_8022EA0C(player);
+                mapped = ResolveLinkedPlayerIndex(player);
             }
             if (fn_80230188(mapped)) {
                 return 0;
@@ -1238,7 +1239,7 @@ extern "C" s32 fn_80123D88(const u8* self) {
             if (player < 0 || player >= 4) {
                 mapped = -1;
             } else {
-                mapped = fn_8022EA0C(player);
+                mapped = ResolveLinkedPlayerIndex(player);
             }
             if (!Player_IsEnabled(mapped)) {
                 return 0;
@@ -1308,11 +1309,11 @@ extern "C" void ChildRowActor_Draw(u8* self) {
 extern "C" void v03__5ActorFv(void* this_);
 extern "C" void UpdateLimitMarkers(u8* self, s32 flag);
 extern "C" void fn_801D1C18(void* p);
-extern "C" void fn_80239914(void* box, s32 player, void* room);
-extern "C" void fn_801F2618(u8* self, GameLowVec* out, s32 mode);
-extern "C" u8 fn_80121438(u8* self, GameLowVec* vel);
-extern "C" void fn_8030C210(void* a, void* b);
-extern void* lbl_8053AB10;
+extern "C" void Players_RegisterArea(void* box, s32 player, void* room);
+extern "C" void Actor_ResolveTerrainCollision(u8* self, GameLowVec* out, s32 mode);
+extern "C" u8 Actor_GetPushFromCIRC(u8* self, GameLowVec* vel);
+extern "C" void Camera_AddFocusPoint(void* a, void* b);
+extern void* gGraphicsMgr;
 extern "C" void fn_80124278(u8* self) {
     v03__5ActorFv(self);
     *(f32*)(self + 0x37c) = lbl_8053C9F8;
@@ -1336,20 +1337,20 @@ extern "C" void fn_80124278(u8* self) {
     }
     ((CompanionCalls*)self)->v24();
     if (self[0x330] != 0) {
-        fn_80239914(&box, *(s32*)(self + 4), *(void**)(self + 0x198));
+        Players_RegisterArea(&box, *(s32*)(self + 4), *(void**)(self + 0x198));
     }
     if (self[0x331] != 0) {
         GameLowVec out;
-        fn_801F2618(self, &out, 0);
+        Actor_ResolveTerrainCollision(self, &out, 0);
     }
     GameLowVec vel(lbl_8053C9B4, lbl_8053C9B4, lbl_8053C9B4);
-    if (fn_80121438(self, &vel)) {
+    if (Actor_GetPushFromCIRC(self, &vel)) {
         *(GameLowVec*)(self + 0xC) += vel;
     }
     *(f32*)(self + 0x260) = *(f32*)(self + 0x37c);
     fn_801D1C18(self + 0x230);
     UpdateLimitMarkers(self, *(s32*)(self + 0x108) ? 0 : 1);
-    fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), self + 0xC);
+    Camera_AddFocusPoint(*(void**)((u8*)gGraphicsMgr + 0x24), self + 0xC);
     ((CompanionCalls*)self)->v34();
 }
 

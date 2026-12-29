@@ -86,7 +86,7 @@ extern "C" void* fn_8045A640(void* this_, s16 freeFlag) {
     return this_;
 }
 
-extern "C" s32 fn_8045A6F4(void) {
+extern "C" s32 fn_8045A6F4(void* /* this_ */) {
     return -1;
 }
 

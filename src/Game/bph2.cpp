@@ -9,12 +9,12 @@
 
 extern "C" double sin(double x);
 extern "C" double cos(double x);
-extern "C" void* fn_804032E8(u32 type, const char* name);
+extern "C" void* Archive10_GetResource(u32 type, const char* name);
 extern "C" void Actor_DrawTexture(void* this_, void* res, DrawRec* rec, s32 n, f32 a, f32 b, f32 c);
 extern "C" void Actor_DrawSobSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 a, s32 b, s32 c, f32 s0, f32 s1);
 extern "C" void LightRenderer_DrawShadow(void* mgr, s32 room, f32* pos, JUtility::TColor color, f32 size);
 extern "C" void fn_80158624(void* mgr, f32* pos, void* b, GXColor color, f32 scale);
-extern u8* lbl_8053AB10;
+extern u8* gGraphicsMgr;
 extern const char lbl_804674C8[];
 extern const char lbl_804674DC[];
 extern const char* lbl_804A1D24[];
@@ -52,11 +52,11 @@ static inline void bph2_fillMtx(f32 m[3][4], f32 s, f32 sx, f32 sy, f32 sz, f32 
 }
 
 static inline void bph2_drawShadow(s32 room, f32* pos, f32 alpha, f32 size) {
-    LightRenderer_DrawShadow(*(void**)(lbl_8053AB10 + 0x2c), room, pos, JUtility::TColor(0, 0, 0, (s32)(lbl_8053E0E8 * alpha)), size);
+    LightRenderer_DrawShadow(*(void**)(gGraphicsMgr + 0x2c), room, pos, JUtility::TColor(0, 0, 0, (s32)(lbl_8053E0E8 * alpha)), size);
 }
 
 static inline void bph2_drawLight(f32* pos, void* p, GXColor col, f32 size) {
-    fn_80158624(*(void**)(lbl_8053AB10 + 0x2c), pos, p, col, size);
+    fn_80158624(*(void**)(gGraphicsMgr + 0x2c), pos, p, col, size);
 }
 
 static inline void bph2_rotScaleMtx(f32 m[3][4], f32 s, f32 rx, f32 ry, f32 rz) {
@@ -136,19 +136,19 @@ void fn_8018E964(void* thisPtr, f32 a, f32 b) { *(f32*)((char*)thisPtr + 0x0) = 
 }
 
 // Small (inline-style) accessors.
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern "C" void* Game_CountActivePlayers(void* game);
 extern "C" void* GetAreaManager(void);
 extern "C" void bph2_setAnim(char* this_, s32 state);
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 p);
-extern "C" void fn_802D8050(void* mgr, void* a, void* b, void* c);
+extern "C" void setRoomSwitch(void* mgr, void* a, void* b, void* c);
 extern "C" bool isRoomSwitchSet(void* mgr, void* a);
 
 extern "C" void fn_8018E890(void) {}
 extern "C" void fn_8018E894(char* this_, s32 v) { *(s32*)(this_ + 0x234) = v; }
-extern "C" void* fn_8018E89C(void) { return Game_CountActivePlayers(lbl_8053AAF8); }
+extern "C" void* fn_8018E89C(void) { return Game_CountActivePlayers(gGameContext); }
 extern "C" void fn_8018E8C0(f32* dst, const f32* src) { dst[0] = src[0]; dst[1] = src[1]; dst[2] = src[2]; }
-extern "C" void fn_8018E8DC(void* a, void* b, void* c) { fn_802D8050(GetAreaManager(), a, b, c); }
+extern "C" void fn_8018E8DC(void* a, void* b, void* c) { setRoomSwitch(GetAreaManager(), a, b, c); }
 extern "C" void fn_8018E930(void* a) { isRoomSwitchSet(GetAreaManager(), a); }
 
 struct ActorVt_bph2 {
@@ -182,7 +182,7 @@ extern "C" void fn_8018A930(char* this_) {
         }
         f32 a;
         rec.b1f = 0;
-        void* res = fn_804032E8(0x42494750, lbl_804674C8);
+        void* res = Archive10_GetResource(0x42494750, lbl_804674C8);
         a = *(f32*)(this_ + 0x28c);
         bph2_drawMtx(mtx, rec, a, 1.0f);
         ((JUtility::TColor*)&rec.w10)->a = *(f32*)(this_ + 0x288);
@@ -231,10 +231,10 @@ extern "C" void fn_8018A930(char* this_) {
         f32 scale = *(f32*)(this_ + 0x294);
         bph2_billboardMtx(mtx, scale);
         rec.w18 = mtx;
-        res = fn_804032E8(0x42494750, lbl_804A1D24[*(s32*)(this_ + 0x270) + *(s32*)(this_ + 0x264)]);
+        res = Archive10_GetResource(0x42494750, lbl_804A1D24[*(s32*)(this_ + 0x270) + *(s32*)(this_ + 0x264)]);
         Actor_DrawTexture(this_, res, &rec, -1, lbl_8053E0C8, lbl_8053E104, lbl_8053E0C8);
         if (*(s32*)(this_ + 0x268) == 2) {
-            res = fn_804032E8(0x42494750, lbl_804A1D24[0x3a]);
+            res = Archive10_GetResource(0x42494750, lbl_804A1D24[0x3a]);
             rec.b26 = 1;
             rec.b1d = 1;
             rec.b1c = 0;
@@ -261,7 +261,7 @@ extern "C" void fn_8017EAB4(void* p);
 extern "C" void fn_8017EAF8(void* p, void* v);
 extern "C" s32 fn_801F3D94(void* this_, u8 b);
 extern "C" u8 fn_801F2FAC(void* this_);
-extern "C" void fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
+extern "C" void Actor_HitOverlappingPlayers(void* this_, s32 a, s32 b, s32 c);
 extern "C" s32 Actor_FindOverlappingPlayer(void* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" void Actor_FindNearestPlayer(void* this_, s32 a, u16* ang, s32* b, f32* dist, s32 c, s32 d, s32 e);
 extern "C" u8 fn_801545C0(void* this_, s32 a, s32 b);
@@ -306,13 +306,13 @@ extern "C" u8 IsPlayerLinked(s32 idx);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 idx);
 extern "C" u8 fn_8022D75C(s32 idx);
 extern "C" void fn_802303FC(s32 idx, f32* pos, s32 a);
-extern "C" void fn_80230498(s32 idx, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" void fn_8022CA6C(s32 idx, s32 a, s32 b);
+extern "C" void SetPlayerPoseAtPosition(s32 idx, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void SetPlayerFormation(s32 idx, s32 a, s32 b);
 extern "C" u8 fn_802317F0(s32 idx, s32 room, f32* from, void* to, s32 a);
 extern "C" u8 fn_802308E0(s32 idx);
 extern "C" void fn_80230C6C(s32 idx);
-extern "C" f32 fn_8022C82C(s32 idx);
-extern "C" f32 fn_8022C76C(s32 idx);
+extern "C" f32 Player_GetStickXByIndex(s32 idx);
+extern "C" f32 Player_GetStickYByIndex(s32 idx);
 extern const f32 lbl_8053E108;
 extern const f32 lbl_8053E10C;
 extern const f32 lbl_8053E110;
@@ -352,9 +352,9 @@ extern const f32 lbl_8053E194;
 extern const f32 lbl_8053E198;
 extern const f32 lbl_8053E19C;
 extern const f32 lbl_8053E1A0;
-extern s32 lbl_80539FC8;
+extern s32 bph2_gbaRoom;
 extern s32 lbl_80539FD0;
-extern u8 lbl_804C18B8[0xC];
+extern u8 bph2_gbaPos[0xC];
 extern s32 bph2_animFrameDurations[];
 s32 bph2_animFrameDurations[] = {8, 8, 8, 8, 8, 8, 6, 9, 13, 17, 9, 6, 6, 8, 4, 4, 4, 4, 7, 7, 8, 11, 14, 12, 10, 20, 4, 4, 4, 4, 8, 8, 9, 10, 11, 13, 16, 26, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 8, 8, 8, 8, 8, 8, 0, 7, 7, 7, 6, 6, 6, 6, 6, 6, 6, 6, 20, 3, 3, 3, 3};
 static s32 walk[] = {0, 1, 2, 1};
@@ -381,7 +381,6 @@ struct Bph2Actor {
 };
 static inline bool bph2IsGba(const char* p) { return *(s32*)(p + 0x26c) != 0; }
 extern "C" void fn_8018AFFC(char* this_) {
-    s32 i;
     f32 sp50[4];
     fn_8017EC5C(sp50, -30.0f, -30.0f, 30.0f, 30.0f);
     f32 sp14[2];
@@ -531,7 +530,7 @@ extern "C" void fn_8018AFFC(char* this_) {
         fn_8018E8C0(&sp44.x, (f32*)(this_ + 0xc));
         *(f32*)(this_ + 0x10) -= *(f32*)(this_ + 0x14);
         *(f32*)(this_ + 0x14) = 0.0f;
-        fn_801F2B7C(this_, fn_80154510(this_), -1, 6);
+        Actor_HitOverlappingPlayers(this_, fn_80154510(this_), -1, 6);
         fn_8018E8C0((f32*)(this_ + 0xc), &sp44.x);
     }
     hit = 0;
@@ -620,7 +619,7 @@ extern "C" void fn_8018AFFC(char* this_) {
         *(s32*)(this_ + 0x230) = 4;
         break;
     case 4: {
-        s32 cnt;
+        f32 cnt;
         *(u8*)(this_ + 0x27b) = 0;
         *(s32*)(this_ + 0x27c) = -1;
         if (*(void**)(this_ + 0x328) != 0) {
@@ -635,7 +634,7 @@ extern "C" void fn_8018AFFC(char* this_) {
         *(s32*)(this_ + 0x274) = 0x300;
         bph2_setAnim(this_, 0);
         cnt = ((s32 (*)(void))fn_8018E89C)();
-        f32 delay = (f32)cnt * lbl_8053E154 + lbl_8053E154;
+        f32 delay = 500.0f + 500.0f * cnt;
         *(s32*)(this_ + 0x23c) = (s32)(delay * fn_80154744() + delay);
         *(s32*)(this_ + 0x258) = 0;
         *(s32*)(this_ + 0x25c) = 0;
@@ -766,7 +765,7 @@ extern "C" void fn_8018AFFC(char* this_) {
             }
         }
         fn_80154590(this_ + 0x60, lbl_8053E174, lbl_8053E178, lbl_8053E17C, lbl_8053E11C);
-        fn_801F2B7C(this_, fn_80154510(this_), -1, 6);
+        Actor_HitOverlappingPlayers(this_, fn_80154510(this_), -1, 6);
         fn_8018E8C0((f32*)(this_ + 0xc), &sp44.x);
         if (lbl_80539FD0 >= 9) break;
         *(s32*)(this_ + 0x258) = *(s32*)(this_ + 0x258) + 1;
@@ -942,7 +941,7 @@ extern "C" void fn_8018AFFC(char* this_) {
             }
             *(f32*)(this_ + 0x2ac) = 0.0f;
             *(f32*)(this_ + 0x2b0) = 0.0f;
-            fn_8022CA6C(*(s32*)(this_ + 0x254), 5, 0);
+            SetPlayerFormation(*(s32*)(this_ + 0x254), 5, 0);
             if (!fn_802308E0(*(s32*)(this_ + 0x254))) break;
             bph2_setAnim(this_, 1);
             for (int i = 0; i < 4; i++) {
@@ -974,8 +973,8 @@ extern "C" void fn_8018AFFC(char* this_) {
                 fn_802303FC(*(s32*)(this_ + 0x254), GetPlayerPosition(*(s32*)(this_ + 0x254)), 0xff);
                 break;
             }
-            if (*(s32*)(this_ + 0x254) >= 0 && lbl_80539FC8 > -1 &&
-                (((f32*)lbl_804C18B8)[0] > 0.0f || ((f32*)lbl_804C18B8)[1] > 0.0f)) {
+            if (*(s32*)(this_ + 0x254) >= 0 && bph2_gbaRoom > -1 &&
+                (((f32*)bph2_gbaPos)[0] > 0.0f || ((f32*)bph2_gbaPos)[1] > 0.0f)) {
                 f32 dz;
                 fn_8018E8C0(&sp44.x, (f32*)(this_ + 0xc));
                 sp44.x -= lbl_8053E190;
@@ -989,7 +988,7 @@ extern "C" void fn_8018AFFC(char* this_) {
                 if (fn_80154378(dx * dx + dy * dy + dz * dz) < lbl_8053E0EC) {
                     *(f32*)(this_ + 0x290) = lbl_8053E18C;
                 }
-                fn_80230498(*(s32*)(this_ + 0x254), this_ + 0x2c4, *(s32*)(this_ + 0x258) + 0xaf, 0xff, -0x80, -0x80, 1);
+                SetPlayerPoseAtPosition(*(s32*)(this_ + 0x254), this_ + 0x2c4, *(s32*)(this_ + 0x258) + 0xaf, 0xff, -0x80, -0x80, 1);
                 for (int i = 0; i < 4; i++) {
                     if (Player_IsEnabled(i) && fn_8015461C(this_) == GetPlayerRoom(i) && IsPlayerLinked(i) &&
                         *(s32*)(this_ + 0x254) == GetPlayerLinkTargetIndex(i)) {
@@ -997,7 +996,7 @@ extern "C" void fn_8018AFFC(char* this_) {
                         ApproachClamped(&sp38.x, sp44.x, lbl_8053E134, lbl_8053E130 * *(f32*)(this_ + 0x290));
                         ApproachClamped(&sp38.y, sp44.y, lbl_8053E134, lbl_8053E130 * *(f32*)(this_ + 0x290));
                         ApproachClamped(&sp38.z, sp44.z, lbl_8053E134, lbl_8053E130 * *(f32*)(this_ + 0x290));
-                        fn_80230498(i, &sp38, *(s32*)(this_ + 0x258) + 0xaf, 0xff, -0x80, -0x80, 1);
+                        SetPlayerPoseAtPosition(i, &sp38, *(s32*)(this_ + 0x258) + 0xaf, 0xff, -0x80, -0x80, 1);
                     }
                 }
                 if (*(s32*)(this_ + 0x23c) == 0) {
@@ -1021,14 +1020,14 @@ extern "C" void fn_8018AFFC(char* this_) {
             }
         }
         if (*(s32*)(this_ + 0x25c) == 0) break;
-        fn_8018E8C0(&sp44.x, (f32*)lbl_804C18B8);
+        fn_8018E8C0(&sp44.x, (f32*)bph2_gbaPos);
         sp44.x -= lbl_8053E120;
-        fn_8022CA6C(*(s32*)(this_ + 0x254), 5, 0);
-        if (!fn_802317F0(*(s32*)(this_ + 0x254), lbl_80539FC8, GetPlayerPosition(*(s32*)(this_ + 0x254)), &sp44, 0x1d)) break;
+        SetPlayerFormation(*(s32*)(this_ + 0x254), 5, 0);
+        if (!fn_802317F0(*(s32*)(this_ + 0x254), bph2_gbaRoom, GetPlayerPosition(*(s32*)(this_ + 0x254)), &sp44, 0x1d)) break;
         fn_8018E8C0(&sp44.x, (f32*)(this_ + 0xc));
         sp44.y += lbl_8053E11C;
-        lbl_80539FC8 = fn_8015461C(this_);
-        fn_8018E8C0((f32*)lbl_804C18B8, &sp44.x);
+        bph2_gbaRoom = fn_8015461C(this_);
+        fn_8018E8C0((f32*)bph2_gbaPos, &sp44.x);
         *(s32*)(this_ + 0x25c) = 0;
         lbl_80539FCC = *(s32*)(this_ + 0x254);
         *(s32*)(this_ + 0x230) = 0x16;
@@ -1049,7 +1048,7 @@ extern "C" void fn_8018AFFC(char* this_) {
                 ApproachClamped(&sp38.x, *(f32*)(this_ + 0x2c4), lbl_8053E134, lbl_8053E130 * *(f32*)(this_ + 0x290));
                 ApproachClamped(&sp38.y, *(f32*)(this_ + 0x2c8), lbl_8053E134, lbl_8053E130 * *(f32*)(this_ + 0x290));
                 ApproachClamped(&sp38.z, *(f32*)(this_ + 0x2cc), lbl_8053E134, lbl_8053E130 * *(f32*)(this_ + 0x290));
-                fn_80230498(i, &sp38, *(s32*)(this_ + 0x258) + 0xaf, 0xff, -0x80, -0x80, 1);
+                SetPlayerPoseAtPosition(i, &sp38, *(s32*)(this_ + 0x258) + 0xaf, 0xff, -0x80, -0x80, 1);
             }
         }
         if (fn_8022D75C(*(s32*)(this_ + 0x254)) == 1) break;
@@ -1067,13 +1066,13 @@ extern "C" void fn_8018AFFC(char* this_) {
         fn_8018E8C0(&sp44.x, (f32*)(this_ + 0xc));
         *(f32*)(this_ + 0x10) -= *(f32*)(this_ + 0x14);
         *(f32*)(this_ + 0x14) = 0.0f;
-        fn_801F2B7C(this_, fn_80154510(this_), -1, 6);
+        Actor_HitOverlappingPlayers(this_, fn_80154510(this_), -1, 6);
         fn_8018E8C0((f32*)(this_ + 0xc), &sp44.x);
         if (*(s32*)(this_ + 0x254) >= 0 && Player_IsEnabled(*(s32*)(this_ + 0x254)) &&
             lbl_80539FCC == *(s32*)(this_ + 0x254)) {
             if (!fn_80230188(*(s32*)(this_ + 0x254))) {
-                *(f32*)(this_ + 0x2ac) = lbl_8053E130 * fn_8022C82C(*(s32*)(this_ + 0x254));
-                *(f32*)(this_ + 0x2b0) = lbl_8053E194 * fn_8022C76C(*(s32*)(this_ + 0x254));
+                *(f32*)(this_ + 0x2ac) = lbl_8053E130 * Player_GetStickXByIndex(*(s32*)(this_ + 0x254));
+                *(f32*)(this_ + 0x2b0) = lbl_8053E194 * Player_GetStickYByIndex(*(s32*)(this_ + 0x254));
                 break;
             }
             *(f32*)(this_ + 0x2ac) = 0.0f;
@@ -1106,8 +1105,8 @@ extern "C" void fn_8018AFFC(char* this_) {
             }
             fn_8018E8C0(&sp44.x, (f32*)(this_ + 0xc));
             sp44.y += lbl_8053E11C;
-            lbl_80539FC8 = fn_8015461C(this_);
-            fn_8018E8C0((f32*)lbl_804C18B8, &sp44.x);
+            bph2_gbaRoom = fn_8015461C(this_);
+            fn_8018E8C0((f32*)bph2_gbaPos, &sp44.x);
         }
         if (lbl_80539FCC >= 0) break;
         if (lbl_80539FD0 > 0) {
@@ -1298,10 +1297,10 @@ extern "C" void fn_8018AFFC(char* this_) {
             *(f32*)(this_ + 0x14) = 0.0f;
         }
         if (lbl_80539FCC == 0xa) break;
-        fn_8022CA6C(*(s32*)(this_ + 0x254), 5, 0);
-        if (!fn_802317F0(*(s32*)(this_ + 0x254), lbl_80539FC8, GetPlayerPosition(*(s32*)(this_ + 0x254)), lbl_804C18B8, 0x1e)) break;
-        lbl_80539FC8 = fn_8015461C(this_);
-        fn_8018E8C0((f32*)lbl_804C18B8, (f32*)(this_ + 0x2a0));
+        SetPlayerFormation(*(s32*)(this_ + 0x254), 5, 0);
+        if (!fn_802317F0(*(s32*)(this_ + 0x254), bph2_gbaRoom, GetPlayerPosition(*(s32*)(this_ + 0x254)), bph2_gbaPos, 0x1e)) break;
+        bph2_gbaRoom = fn_8015461C(this_);
+        fn_8018E8C0((f32*)bph2_gbaPos, (f32*)(this_ + 0x2a0));
         lbl_80539FCC = -1;
         fn_801546BC(this_ + 0x2ac);
         fn_801546BC(this_ + 0x3c);
@@ -1334,10 +1333,10 @@ extern "C" bool fn_8022F478(s32 idx);
 extern "C" bool fn_80230188(s32 idx);
 extern "C" void fn_8023061C(s32 idx, s32 p);
 extern "C" f32* GetPlayerPosition(s32 idx);
-extern "C" void fn_8023DFF4(s32 idx, f32* pos);
+extern "C" void Player_AddDisplacement(s32 idx, f32* pos);
 extern "C" bool fn_80236BEC(s32 idx);
 extern "C" void* GetActorPool(void);
-extern "C" s32 fn_801F7818(void* mgr, u32 name, u32 id, void* list, s32 max);
+extern "C" s32 ActorPool_ListOfTypeInRoom(void* mgr, u32 name, u32 id, void* list, s32 max);
 extern const f32 lbl_8053E0EC;
 extern const f32 lbl_8053E0CC;
 extern const f32 lbl_8053E100;
@@ -1359,12 +1358,12 @@ extern const f32 lbl_8053E168;
 extern const f32 lbl_8053E16C;
 extern const f32 lbl_8053E170;
 extern const f32 lbl_8053E18C;
-extern s32 lbl_80539FC8;
+extern s32 bph2_gbaRoom;
 extern s32 lbl_80539FCC;
 extern s32 lbl_80539FD0;
 extern void* gSoundMgr;
 extern "C" void Sound_StopBgm(void* a, s32 b);
-extern u8 lbl_804C18B8[0xC];
+extern u8 bph2_gbaPos[0xC];
 extern const f32 lbl_8053E190;
 extern const f32 lbl_8053E1C4;
 extern const f32 lbl_8053E128;
@@ -1377,17 +1376,50 @@ struct Bph2 {
     /* 0x004 */ s32 mRoom;
     /* 0x008 */ u8 pad8[4];
     /* 0x00C */ f32 mPos[3];
-    /* 0x018 */ u8 pad18[0x234 - 0x18];
-    /* 0x234 */ s32 mFrameTimer;    /* frames left on the current animation frame */
-    /* 0x238 */ u8 pad238[0x264 - 0x238];
+    /* 0x018 */ u8 pad18[0x3C - 0x18];
+    /* 0x03C */ JGeometry::TVec3f mVelocity;
+    /* 0x048 */ u8 pad48[0x60 - 0x48];
+    /* 0x060 */ f32 mBounds[4];
+    /* 0x070 */ u8 pad70[0x10];
+    /* 0x080 */ f32 mBounds80[4];
+    /* 0x090 */ u32 mSpawnParam;
+    /* 0x094 */ u8 pad94[0xB0 - 0x94];
+    /* 0x0B0 */ s32 mFlagsB0;
+    /* 0x0B4 */ u8 padB4[0x196 - 0xB4];
+    /* 0x196 */ u8 field_196;
+    /* 0x197 */ u8 pad197[0x230 - 0x197];
+    /* 0x230 */ s32 mState;
+    /* 0x234 */ union { s32 mFrameTimer; s32 mTimers[6]; };
+    /* 0x24C */ s32 field_24C;
+    /* 0x250 */ s32 field_250;
+    /* 0x254 */ s32 mPlayerIndex;
+    /* 0x258 */ s32 field_258;
+    /* 0x25C */ s32 field_25C;
+    /* 0x260 */ s32 field_260;
     /* 0x264 */ s32 mAnimFrame;     /* frame within the current animation */
     /* 0x268 */ s32 mAnim;          /* current animation */
     /* 0x26C */ s32 mOnGba;         /* nonzero: drawn on a GBA; animations aren't changed */
     /* 0x270 */ s32 mAnimBase;      /* first entry of the animation in bph2_animFrameDurations */
-    /* 0x274 */ u8 pad274[0x27A - 0x274];
+    /* 0x274 */ s32 field_274;
+    /* 0x278 */ s16 field_278;
     /* 0x27A */ u8 mAnimDone;       /* set when a non-looping animation reaches its last frame */
-    /* 0x27B */ u8 pad27B[0x328 - 0x27B];
+    /* 0x27B */ u8 field_27B;
+    /* 0x27C */ s32 field_27C;
+    /* 0x280 */ Vec field_280;
+    /* 0x28C */ f32 field_28C;
+    /* 0x290 */ f32 field_290;
+    /* 0x294 */ f32 field_294;
+    /* 0x298 */ f32 field_298;
+    /* 0x29C */ u8 field_29C;
+    /* 0x29D */ u8 pad29D[3];
+    /* 0x2A0 */ Vec mBasePos;
+    /* 0x2AC */ JGeometry::TVec3f field_2AC;
+    /* 0x2B8 */ Vec field_2B8;
+    /* 0x2C4 */ Vec mPositions[3];
+    /* 0x2E8 */ s32 mPlayerFlags[4];
+    /* 0x2F8 */ Vec mPlayerPositions[4];
     /* 0x328 */ void* mEmitters[2]; /* JPABaseEmitter* of the current animation's effect */
+    /* 0x330 */ s32 field_330;
 };
 
 // BPH2 destructor
@@ -1542,7 +1574,7 @@ extern "C" void fn_8018DC70(char* this_, s32 mode) {
             break;
         }
         if (mode == 0 || mode == 1) {
-            count = fn_801F7818(GetActorPool(), 'FIRE', *(u32*)(this_ + 4), fires, -1);
+            count = ActorPool_ListOfTypeInRoom(GetActorPool(), 'FIRE', *(u32*)(this_ + 4), fires, -1);
             cur = fires;
             for (j = 0; j < count; cur++, j++) {
                 fire = (char*)*cur;
@@ -1581,7 +1613,7 @@ extern "C" void fn_8018DC70(char* this_, s32 mode) {
         if (fn_80236BEC(player)) {
             continue;
         }
-        fn_8023DFF4(player, push);
+        Player_AddDisplacement(player, push);
     }
 }
 #pragma opt_propagation reset
@@ -1805,92 +1837,93 @@ extern "C" void bph2_setAnim(char* this_, s32 anim) {
     }
 }
 
-extern "C" void fn_8018E5E4(char* this_) {
-    *(f32*)(this_ + 0x80) = -8.0f;
-    *(f32*)(this_ + 0x84) = -8.0f;
-    *(f32*)(this_ + 0x88) = 8.0f;
-    *(f32*)(this_ + 0x8c) = 8.0f;
-    *(s32*)(this_ + 0x26c) = *(u32*)(this_ + 0x90) & 1;
-    *(s32*)(this_ + 0x24c) = 0;
-    *(s32*)(this_ + 0x250) = 0;
-    *(s32*)(this_ + 0x254) = 0;
-    *(s32*)(this_ + 0x258) = 0;
-    *(s32*)(this_ + 0x25c) = 0;
-    *(s32*)(this_ + 0x260) = 0;
+// Initialize BPH2 at its spawn point and record the GBA destination or fade out the TV music.
+extern "C" void Bph2_Init(Bph2* bph2) {
+    bph2->mBounds80[0] = -8.0f;
+    bph2->mBounds80[1] = -8.0f;
+    bph2->mBounds80[2] = 8.0f;
+    bph2->mBounds80[3] = 8.0f;
+    bph2->mOnGba = bph2->mSpawnParam & 1;
+    bph2->field_24C = 0;
+    bph2->field_250 = 0;
+    bph2->mPlayerIndex = 0;
+    bph2->field_258 = 0;
+    bph2->field_25C = 0;
+    bph2->field_260 = 0;
     for (int i = 0; i < 6; i++) {
-        ((s32*)(this_ + 0x234))[i] = 0;
+        bph2->mTimers[i] = 0;
     }
     for (int i = 0; i < 4; i++) {
-        ((s32*)(this_ + 0x2e8))[i] = 0;
-        ((Vec*)(this_ + 0x2f8))[i].x = *(f32*)(this_ + 0xc);
-        ((Vec*)(this_ + 0x2f8))[i].y = *(f32*)(this_ + 0x10);
-        ((Vec*)(this_ + 0x2f8))[i].z = *(f32*)(this_ + 0x14);
+        bph2->mPlayerFlags[i] = 0;
+        bph2->mPlayerPositions[i].x = bph2->mPos[0];
+        bph2->mPlayerPositions[i].y = bph2->mPos[1];
+        bph2->mPlayerPositions[i].z = bph2->mPos[2];
     }
-    ((JGeometry::TVec3f*)lbl_804C18B8)->zero();
-    lbl_80539FC8 = -1;
-    *(s32*)(this_ + 0x270) = 0;
-    *(s32*)(this_ + 0x264) = 0;
-    *(f32*)(this_ + 0x280) = 0.0f;
-    *(f32*)(this_ + 0x288) = 0.0f;
-    *(s32*)(this_ + 0x268) = 0;
-    *(u8*)(this_ + 0x27b) = 0;
-    *(u8*)(this_ + 0x29c) = 0;
-    ((JGeometry::TVec3f*)(this_ + 0x2ac))->zero();
-    ((JGeometry::TVec3f*)(this_ + 0x3c))->zero();
-    *(f32*)(this_ + 0x2a0) = *(f32*)(this_ + 0xc);
-    *(f32*)(this_ + 0x2a4) = *(f32*)(this_ + 0x10);
-    *(f32*)(this_ + 0x2a8) = *(f32*)(this_ + 0x14);
-    *(f32*)(this_ + 0x2c4) = *(f32*)(this_ + 0xc);
-    *(f32*)(this_ + 0x2c8) = *(f32*)(this_ + 0x10);
-    *(f32*)(this_ + 0x2cc) = *(f32*)(this_ + 0x14);
-    *(f32*)(this_ + 0x2d0) = *(f32*)(this_ + 0xc);
-    *(f32*)(this_ + 0x2d4) = *(f32*)(this_ + 0x10);
-    *(f32*)(this_ + 0x2d8) = *(f32*)(this_ + 0x14);
-    *(f32*)(this_ + 0x2dc) = *(f32*)(this_ + 0xc);
-    *(f32*)(this_ + 0x2e0) = *(f32*)(this_ + 0x10);
-    *(f32*)(this_ + 0x2e4) = *(f32*)(this_ + 0x14);
-    *(s32*)(this_ + 0x254) = -1;
-    *(u8*)(this_ + 0x196) = 1;
-    *(f32*)(this_ + 0x294) = 1.0f;
-    *(f32*)(this_ + 0x298) = 1.0f;
-    *(f32*)(this_ + 0x2b8) = 1.0f;
-    *(f32*)(this_ + 0x2bc) = 1.0f;
-    *(f32*)(this_ + 0x2c0) = 3.0f;
-    *(u8*)(this_ + 0x27a) = 0;
-    *(f32*)(this_ + 0x28c) = 0.0f;
-    *(f32*)(this_ + 0x284) = 100.0f;
-    *(f32*)(this_ + 0x290) = 0.0f;
-    *(s32*)(this_ + 0x274) = 0x300;
-    *(s32*)(this_ + 0x328) = 0;
-    *(s32*)(this_ + 0x32c) = 0;
-    *(s32*)(this_ + 0x330) = 0;
-    *(s32*)(this_ + 0x27c) = -1;
-    *(s16*)(this_ + 0x278) = 0;
-    if (*(s32*)(this_ + 0x26c) == 0) {
+    ((JGeometry::TVec3f*)bph2_gbaPos)->zero();
+    bph2_gbaRoom = -1;
+    bph2->mAnimBase = 0;
+    bph2->mAnimFrame = 0;
+    bph2->field_280.x = 0.0f;
+    bph2->field_280.z = 0.0f;
+    bph2->mAnim = 0;
+    bph2->field_27B = 0;
+    bph2->field_29C = 0;
+    bph2->field_2AC.zero();
+    bph2->mVelocity.zero();
+    bph2->mBasePos.x = bph2->mPos[0];
+    bph2->mBasePos.y = bph2->mPos[1];
+    bph2->mBasePos.z = bph2->mPos[2];
+    bph2->mPositions[0].x = bph2->mPos[0];
+    bph2->mPositions[0].y = bph2->mPos[1];
+    bph2->mPositions[0].z = bph2->mPos[2];
+    bph2->mPositions[1].x = bph2->mPos[0];
+    bph2->mPositions[1].y = bph2->mPos[1];
+    bph2->mPositions[1].z = bph2->mPos[2];
+    bph2->mPositions[2].x = bph2->mPos[0];
+    bph2->mPositions[2].y = bph2->mPos[1];
+    bph2->mPositions[2].z = bph2->mPos[2];
+    bph2->mPlayerIndex = -1;
+    bph2->field_196 = 1;
+    bph2->field_294 = 1.0f;
+    bph2->field_298 = 1.0f;
+    bph2->field_2B8.x = 1.0f;
+    bph2->field_2B8.y = 1.0f;
+    bph2->field_2B8.z = 3.0f;
+    bph2->mAnimDone = 0;
+    bph2->field_28C = 0.0f;
+    bph2->field_280.y = 100.0f;
+    bph2->field_290 = 0.0f;
+    bph2->field_274 = 0x300;
+    bph2->mEmitters[0] = nullptr;
+    bph2->mEmitters[1] = nullptr;
+    bph2->field_330 = 0;
+    bph2->field_27C = -1;
+    bph2->field_278 = 0;
+    if (bph2->mOnGba == 0) {
         lbl_80539FCC = -1;
         lbl_80539FD0 = 9;
-        *(f32*)(this_ + 0x2a4) = *(f32*)(this_ + 0x2a4) + lbl_8053E0E0;
+        bph2->mBasePos.y = bph2->mBasePos.y + lbl_8053E0E0;
         fn_802D7440(GetAreaManager(), 0);
-        *(f32*)(this_ + 0x60) = -50.0f;
-        *(f32*)(this_ + 0x64) = -40.0f;
-        *(f32*)(this_ + 0x68) = 42.0f;
-        *(f32*)(this_ + 0x6c) = 40.0f;
-        Sound_StopBgm(gSoundMgr, 0x3c);
-        *(s32*)(this_ + 0x230) = 0;
+        bph2->mBounds[0] = -50.0f;
+        bph2->mBounds[1] = -40.0f;
+        bph2->mBounds[2] = 42.0f;
+        bph2->mBounds[3] = 40.0f;
+        Sound_StopBgm(gSoundMgr, 60);
+        bph2->mState = 0;
     } else {
-        *(f32*)(this_ + 0x60) = -8.0f;
-        *(f32*)(this_ + 0x64) = -8.0f;
-        *(f32*)(this_ + 0x68) = 8.0f;
-        *(f32*)(this_ + 0x6c) = 8.0f;
-        *(s32*)(this_ + 0xb0) = 0x5040004;
-        lbl_80539FC8 = *(s32*)(this_ + 0x4);
-        *(f32*)(lbl_804C18B8 + 0) = *(f32*)(this_ + 0x2a0);
-        *(f32*)(lbl_804C18B8 + 4) = *(f32*)(this_ + 0x2a4);
-        *(f32*)(lbl_804C18B8 + 8) = *(f32*)(this_ + 0x2a8);
-        *(s32*)(this_ + 0x230) = 0x1a;
+        bph2->mBounds[0] = -8.0f;
+        bph2->mBounds[1] = -8.0f;
+        bph2->mBounds[2] = 8.0f;
+        bph2->mBounds[3] = 8.0f;
+        bph2->mFlagsB0 = 0x5040004;
+        bph2_gbaRoom = bph2->mRoom;
+        ((Vec*)bph2_gbaPos)->x = bph2->mBasePos.x;
+        ((Vec*)bph2_gbaPos)->y = bph2->mBasePos.y;
+        ((Vec*)bph2_gbaPos)->z = bph2->mBasePos.z;
+        bph2->mState = 0x1a;
     }
 }
 
-static u8 lbl_804C18B8[0xC];
+static u8 bph2_gbaPos[0xC];
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

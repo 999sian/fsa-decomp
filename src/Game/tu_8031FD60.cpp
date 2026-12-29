@@ -8,7 +8,7 @@
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* p);
 extern void* lbl_804AB2B0[];
-extern u8* lbl_8053AAF8;
+extern u8* gGameContext;
 extern f32 lbl_80541AA0;
 extern f32 lbl_80541AC8;
 extern "C" void* fn_8031FD60(void* this_, s16 freeFlag) {
@@ -46,21 +46,23 @@ public:
 };
 
 static inline f32 rand01(void) {
-    u32* s = (u32*)(lbl_8053AAF8 + GAME_RNG_SEED);
+    u32* s = (u32*)(gGameContext + GAME_RNG_SEED);
     *s = *s * 0x19660du + 0x3c6ef35fu;
     u32 a = (*s >> 9) | 0x3f800000u;
     return *(f32*)&a - 1.0f;
 }
 extern "C" void Actor_CreateByID(void* manager, s32 procName, u32 param, Vec* pos, u32 flags, s32 r8, s32 r9);
-extern "C" void fn_8031FDC0(void* this_) {
-    u8* obj = (u8*)this_;
-    JGeometry::TVec3<f32> pos(*(Vec*)(obj + 0x230));
+// Spawn a fireball when the countdown expires, then choose the next firing interval.
+extern "C" void FireLauncher_Update(void* this_) {
+    // Fire when the countdown expires, then randomize the next interval.
+    FireLauncher* launcher = (FireLauncher*)this_;
+    JGeometry::TVec3<f32> pos(*(Vec*)&launcher->mSpawnPos);
 
-    if ((u8)((Actor*)this_)->v11()) {
+    if ((u8)launcher->v11()) {
         return;
     }
-    if (*(s32*)(obj + 0x240) == 0) {
-        switch (*(s32*)(obj + 0x248)) {
+    if (launcher->mTimer == 0) {
+        switch ((s32)launcher->mDirection) {
         case 0:
             pos.x += lbl_80541A98;
             break;
@@ -74,36 +76,36 @@ extern "C" void fn_8031FDC0(void* this_) {
             pos.y -= lbl_80541A9C;
             break;
         }
-        if (*(u32*)(obj + 0x248) >= 2) {
-            if (*(u8*)(obj + 0x254) == 0) {
-                u8* rng = lbl_8053AAF8;
+        if (launcher->mDirection >= 2) {
+            if (launcher->m254 == 0) {
+                u8* rng = gGameContext;
                 *(u32*)(rng + GAME_RNG_SEED) = *(u32*)(rng + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
                 u32 bits = (*(u32*)(rng + GAME_RNG_SEED) >> 9) | 0x3f800000;
-                f32 r = *(f32*)&bits - 1.0f;
-                if (r <= *(f32*)(obj + 0x23c)) {
+                f32 sideRoll = *(f32*)&bits - 1.0f;
+                if (sideRoll <= launcher->mProbability) {
                     pos.x = pos.x + lbl_80541AA8;
-                    *(f32*)(obj + 0x23c) = lbl_80541AB0;
+                    launcher->mProbability = lbl_80541AB0;
                 } else {
                     pos.x = pos.x - lbl_80541AA8;
-                    *(f32*)(obj + 0x23c) = lbl_80541AB4;
+                    launcher->mProbability = lbl_80541AB4;
                 }
             } else {
-                if (*(u32*)(obj + 0x248) == 2) {
+                if (launcher->mDirection == 2) {
                     pos.y -= lbl_80541AB8;
                 } else {
                     pos.y += lbl_80541AB8;
                 }
             }
         }
-        Actor_CreateByID(GetActorPool(), 0x46495245, *(u32*)(obj + 4), &pos, *(u32*)(obj + 0x24c) & 0xF80101FF, -1, -1);
+        Actor_CreateByID(GetActorPool(), 'FIRE', launcher->mRoom, &pos, launcher->mFireParam & 0xF80101FF, -1, -1);
     }
-    if (*(s32*)(obj + 0x240) <= 0) {
-        u8* rng = lbl_8053AAF8;
+    if (launcher->mTimer <= 0) {
+        u8* rng = gGameContext;
         *(u32*)(rng + GAME_RNG_SEED) = *(u32*)(rng + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
         u32 bits = (*(u32*)(rng + GAME_RNG_SEED) >> 9) | 0x3f800000;
-        *(s32*)(obj + 0x240) = *(u8*)(obj + 0x244) + (s32)((f32)(int)*(u8*)(obj + 0x245) * (*(f32*)&bits - 1.0f));
+        launcher->mTimer = launcher->mBaseInterval + (s32)((f32)(int)launcher->mRandomInterval * (*(f32*)&bits - 1.0f));
     } else {
-        (*(s32*)(obj + 0x240))--;
+        (launcher->mTimer)--;
     }
 }
 

@@ -32,7 +32,7 @@ extern "C" s32 GetPlayerFormation(s32 player);
 extern "C" u8 fn_8022F478(s32 player);
 extern "C" void* GetPlayerPosition(s32 player);
 extern "C" u16 getMapTileId(void* pos, s32 room);
-extern "C" void fn_8023DFF4(s32 player, void* vel);
+extern "C" void Player_AddDisplacement(s32 player, void* vel);
 
 struct WIND_PushVec {
     void set(f32 ax, f32 ay, f32 az) { x = ax; y = ay; z = az; }
@@ -77,7 +77,7 @@ extern "C" void fn_80106ADC(u8* this_, s32 mode) {
         if (fn_80230188(i)) continue;
         if (GetPlayerFormation(i) == 4 && fn_8022F478(i)) continue;
         if ((u16)(getMapTileId(GetPlayerPosition(i), room = GetPlayerRoom(i)) - 0x3EE) <= 1) continue;
-        fn_8023DFF4(i, &v);
+        Player_AddDisplacement(i, &v);
     }
 }
 

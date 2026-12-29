@@ -46,6 +46,22 @@ enum PlayerWarpConstant {
     WARP_STATE_AFTER_DEPARTURE = 0x25,
 };
 
+enum PlayerWarpSpinOffset {
+    WARP_VELOCITY = 0x344,
+    WARP_VELOCITY_Z = 0x34c,
+    WARP_FACING = 0x3dc,
+    WARP_DIRECTION = 0x3e8,
+    WARP_LAND_IN_STATE_3E = 0xcf0,
+};
+
+enum PlayerWarpSpinConstant {
+    WARP_SPIN_START_FRAME = 60,
+    WARP_SPIN_EFFECT = 0x17d,
+    WARP_SPIN_EFFECT_SOUND = 0x20020,
+    WARP_SPIN_SOUND_A = 0x2002f,
+    WARP_SPIN_SOUND_B = 0x20021,
+};
+
 enum PlayerWarpArrivalTiming {
     WARP_ARRIVE_EFFECT_FRAME = 60,
     WARP_ARRIVE_RESUME_FRAME = 171,

@@ -4,25 +4,25 @@
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 struct Vec3f { float x, y, z; };
 struct TblEnt { char pad[0xc]; char* p; f32 f; };
-extern TblEnt lbl_8046A238[];
+extern TblEnt sTzokVariantParams[];
 extern "C" void CarryItem_DrawFrame(void* self, char* p);
 extern "C" u16 getMapCellType(void* pos, u32 room);
 extern "C" void Actor_PlaySound(void* self, u32 id, s32 flag);
 extern "C" void* SpawnParticleEffect(u32 id, void* pos, u16 kind, s32 a, f32 scale, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_801CB7A0(void* obj);
 extern "C" void fn_801CB71C(void* a, void* b, s32 c, s32 d);
-extern "C" u8 fn_8023BCD4(s32 holder);
+extern "C" u8 GetPlayerDrawAlpha(s32 holder);
 extern "C" s32 GetPlayerDrawLayer(s32 holder);
 extern "C" s32 GetPlayerDrawSubLayer(s32 holder);
 extern "C" void Actor_DrawShadow(s32 idx, void* pos, DrawRec* rec, u32 mask, void* name, u32 p6, void* p7);
-extern "C" void fn_802F86CC(void* layer, void* pos, void* res, s32 id, f32 sx, f32 sy, DrawRec* rec);
-extern "C" void fn_801CD0D0(f32* a, f32* b);
+extern "C" void Map_DrawSpriteFrame(void* layer, void* pos, void* res, s32 id, f32 sx, f32 sy, DrawRec* rec);
+extern "C" void Area_GbaToTvPos(f32* a, f32* b);
 extern "C" void Actor_DrawSpriteShadow(void* a, void* b, f32* v, DrawRec* rec);
 extern "C" void fn_80307AC8(void* obj, s32 id, void* pos, s32 kind, s32 a, s32 b, s32 c);
 extern char lbl_8046A448[];
 extern char lbl_8046A458[];
-extern u8* lbl_8053AAF8;
-extern char* lbl_8053AB10;
+extern u8* gGameContext;
+extern char* gGraphicsMgr;
 
 struct Tu8020F80CResMgr {
     virtual void v0();
@@ -35,7 +35,7 @@ struct Tu8020F80CResMgr {
 extern "C" void CarryItem_Draw(char* self)
 {
     JGeometry::TVec3f v(*(JGeometry::TVec3f*)(self + 0xc));
-    CarryItem_DrawFrame(self, lbl_8046A238[*(int*)(self + 0x350)].p + *(int*)(self + 0x280));
+    CarryItem_DrawFrame(self, sTzokVariantParams[*(int*)(self + 0x350)].p + *(int*)(self + 0x280));
     ((JGeometry::TVec3f*)(self + 0xc))->set(v);
 }
 
@@ -50,7 +50,7 @@ extern "C" void CarryItem_DrawFrame(void* self, char* frame)
     f32 gbaPos[3];
 
     if (*(u8*)(this_ + 0xc4) != 0) {
-        u8 alpha = fn_8023BCD4(*(s32*)(this_ + 0xc8));
+        u8 alpha = GetPlayerDrawAlpha(*(s32*)(this_ + 0xc8));
         ((u8*)&rec.w10)[3] = alpha;
         if (alpha == 0) {
             return;
@@ -81,14 +81,14 @@ extern "C" void CarryItem_DrawFrame(void* self, char* frame)
             mtx[2][2] = -1.0f;
             rec.w18 = mtx;
             gbaMode = 2;
-            *(f32*)(this_ + 0x14) -= lbl_8046A238[*(s32*)(this_ + 0x350)].f;
+            *(f32*)(this_ + 0x14) -= sTzokVariantParams[*(s32*)(this_ + 0x350)].f;
         }
     if (*(s32*)(this_ + 4) < 8) {
-        void* res = (*(Tu8020F80CResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->get('SOB ', lbl_8046A458);
-        fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, res, (s32)frame, 1.0f, 1.0f, &rec);
+        void* res = (*(Tu8020F80CResMgr**)(gGameContext + GAME_UI_ARCHIVE))->get('SOB ', lbl_8046A458);
+        Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), this_ + 0xc, res, (s32)frame, 1.0f, 1.0f, &rec);
     }
     if (*(s32*)(this_ + 4) == 8) {
-        fn_801CD0D0((f32*)(this_ + 0xc), gbaPos);
+        Area_GbaToTvPos((f32*)(this_ + 0xc), gbaPos);
         Actor_DrawSpriteShadow(lbl_8046A458, frame, gbaPos, &rec);
     }
     fn_80307AC8(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, (s32)frame, 0, gbaMode, -1);

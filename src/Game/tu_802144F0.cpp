@@ -5,7 +5,7 @@
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
 
-// ---- fn_80214900.cpp ----
+// ---- Slk2EffectGroup_Stop.cpp ----
 extern "C" void* SpatialRegistry_GetBase();
 extern "C" void* ActorPool_GetByHandle(void* base, s32 id);
 extern "C" void* GetActorPool(void);
@@ -14,7 +14,7 @@ extern "C" f32 fn_802F5E9C(void*, const f32*);
 extern "C" void UpdateEmitterPosition(void* a, JGeometry::TVec3f* b, s32 c, s32 d, s32 e);
 extern const f32 lbl_8053FBBC;
 extern const f32 lbl_8053FBC0;
-extern char* lbl_8053AB10;
+extern char* gGraphicsMgr;
 extern "C" void* GetParticleSystem();
 extern "C" void fn_800EC240(void* table, s32 id);
 extern "C" void fn_801CDC8C(void* this_, s32 event);
@@ -24,11 +24,11 @@ extern "C" void Actor_PlaySound(void* this_, s32 event, s32 arg);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, void* pos, u32 arg5, s32 arg6, s32 arg7);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* em);
 
-extern "C" void fn_80214900(void* this_) {
+extern "C" void Slk2EffectGroup_Stop(void* this_) {
     char* p = (char*)this_;
     s32 id = *(s32*)(p + 0x30);
     if (id >= 0) {
-        void* base = SpatialRegistry_GetBase();
+        void* base = GetActorPool();
         void* found = ActorPool_GetByHandle(base, id);
         if (found != 0) {
             *(u8*)((char*)found + 0x11c) = 0;
@@ -37,7 +37,7 @@ extern "C" void fn_80214900(void* this_) {
     }
     if (*(u32*)(p + 0x18) != 0) {
         void* table = GetParticleSystem();
-        fn_800EC240(*(void**)((char*)table + 0xc), *(s32*)(p + 0x18));
+        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)table + 0xc), *(void**)(p + 0x18));
         *(s32*)(p + 0x18) = 0;
     }
     fn_801CDC8C(*(void**)(p + 0x34), 0x4000E);
@@ -82,7 +82,7 @@ extern "C" void fn_80214994(void* this_)
 			f32 x = v.x;
 			f32 y = v.y + limf;
 			f32 z = v.z + limf;
-			f32 w = fn_802F5E9C(*(void**)(lbl_8053AB10 + 0x20), &v.x);
+			f32 w = fn_802F5E9C(*(void**)(gGraphicsMgr + 0x20), &v.x);
 			z += w - v.z;
 			*(f32*)(p + 0x20) = x;
 			*(f32*)(p + 0x24) = y;
@@ -122,7 +122,7 @@ extern "C" void fn_80214AF8(void* this_)
 		f32 x = v.x;
 		f32 y = v.y + off;
 		f32 z = v.z + off;
-		f32 w = fn_802F5E9C(*(void**)(lbl_8053AB10 + 0x20), &v.x);
+		f32 w = fn_802F5E9C(*(void**)(gGraphicsMgr + 0x20), &v.x);
 		z += w - v.z;
 		*(f32*)(p + 0x20) = x;
 		*(f32*)(p + 0x24) = y;
@@ -141,7 +141,7 @@ extern "C" void fn_80214CE4(u8* this_) {
         f32 x = pos.x;
         f32 y = pos.y + off;
         f32 z = pos.z + off;
-        f32 d = fn_802F5E9C(*(void**)(lbl_8053AB10 + 0x20), &pos.x) - pos.z;
+        f32 d = fn_802F5E9C(*(void**)(gGraphicsMgr + 0x20), &pos.x) - pos.z;
         *(f32*)(this_ + 0x8) = x;
         *(f32*)(this_ + 0xc) = y;
         z += d;
@@ -200,7 +200,7 @@ extern "C" void* GetActorPool(void);
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 c);
 extern "C" u8* SpawnParticleEffect(f32 scale, u32 owner, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" f32 fn_802F5E9C(void*, const f32*);
-extern char* lbl_8053AB10;
+extern char* gGraphicsMgr;
 class JPABaseEmitter;
 class JPAEmitterManager {
 public:
@@ -241,31 +241,6 @@ static inline void killEmitter(JPABaseEmitter** pe) {
     }
 }
 
-static inline void releaseId(u8* p) {
-    s32 id = *(s32*)(p + 0x30);
-    if (id >= 0) {
-        u8* a = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
-        if (a != 0) {
-            a[0x11c] = 0;
-        }
-        *(s32*)(p + 0x30) = -1;
-    }
-}
-
-static inline void cleanup(u8* p) {
-    killEmitter((JPABaseEmitter**)(p + 0));
-    releaseId(p);
-    killEmitter((JPABaseEmitter**)(p + 0x18));
-    fn_801CDC8C(*(void**)(p + 0x34), 0x4000e);
-}
-
-static inline void cbDtor(u8* s) {
-    if (s != 0) {
-        *(void**)s = (void*)lbl_804A64A8;
-        __dt__19JPAParticleCallBackFv(s, 0);
-    }
-}
-
 // Particle callback that keeps its emitter's particles at mPos (vtable lbl_804A64A8).
 struct Slk2EffectCallback {
     ~Slk2EffectCallback() {
@@ -281,17 +256,6 @@ struct Slk2EffectCallback {
 // The effects SLK2 owns at +0x4ec.
 struct Slk2EffectGroup {
     ~Slk2EffectGroup();
-
-    void releaseActor() {
-        s32 id = mActorId;
-        if (id >= 0) {
-            u8* actor = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
-            if (actor != 0) {
-                actor[0x11c] = 0;
-            }
-            mActorId = -1;
-        }
-    }
 
     /* 0x00 */ JPABaseEmitter* mEmitter0;
     /* 0x04 */ Slk2EffectCallback mCallback0;
@@ -388,7 +352,7 @@ extern "C" void fn_80214E50(u8* this_) {
         f32 x = pos.x;
         f32 y = pos.y + off;
         f32 z = pos.z + off;
-        f32 d = fn_802F5E9C(*(void**)(lbl_8053AB10 + 0x20), &pos.x) - pos.z;
+        f32 d = fn_802F5E9C(*(void**)(gGraphicsMgr + 0x20), &pos.x) - pos.z;
         *(f32*)(this_ + 0x8) = x;
         *(f32*)(this_ + 0xc) = y;
         z += d;
@@ -398,23 +362,9 @@ extern "C" void fn_80214E50(u8* this_) {
         if (e != 0) *(u32*)(e + 0xf4) |= 0x40;
     }
 }
-void* dtor_80214F9C(void* this_, s16 flag) {
-    u8* p = (u8*)this_;
-    if (p != 0) {
-        cleanup(p);
-        if (p + 0x1c != 0) {
-            *(void**)(p + 0x1c) = (void*)lbl_804A64A8;
-            __dt__19JPAParticleCallBackFv(p + 0x1c, 0);
-        }
-        if (p + 0x4 != 0) {
-            *(void**)(p + 0x4) = (void*)lbl_804A64A8;
-            __dt__19JPAParticleCallBackFv(p + 0x4, 0);
-        }
-        if (flag > 0) {
-            __dl__FPv(p);
-        }
-    }
-    return p;
+Slk2EffectGroup::~Slk2EffectGroup() {
+    killEmitter(&mEmitter0);
+    Slk2EffectGroup_Stop(this);
 }
 
 void* dtor_802150FC(void* this_, s16 flag) {

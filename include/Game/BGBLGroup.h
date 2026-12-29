@@ -1,0 +1,18 @@
+#ifndef GAME_BGBL_GROUP_H
+#define GAME_BGBL_GROUP_H
+
+enum BGBLGroupState {
+    BGBL_IDLE,
+    BGBL_SINGLE,
+    BGBL_EXPANDING,
+    BGBL_ORBITING,
+    BGBL_LAUNCHED
+};
+
+enum {
+    BGBL_RING_COUNT = 16,
+    BGBL_EXPAND_FRAMES = 45,
+    BGBL_ANGLE_STEP = 0xfff
+};
+
+#endif

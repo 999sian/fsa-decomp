@@ -92,7 +92,7 @@ struct BmstVec2 { f32 x, y; };
 extern "C" s32 Actor_FindOverlappingPlayer(void* actor, s32 a, s32 b, s32 c, s32 idx);
 extern "C" void fn_8023B6CC(s32 idx);
 extern "C" u8 fn_8023E854(s32 idx);
-extern "C" void fn_801F3128(void* actor, BmstVec2* out);
+extern "C" void Actor_GetHitBoxCenter(void* actor, BmstVec2* out);
 extern "C" u8 HitPlayerGroup(s32 idx, s32 a, BmstVec2* v, s32 d);
 extern "C" void Actor_PlaySound(void* actor, u32 msg, s32 arg);
 extern "C" u8 fn_801CEBD0(void* actor);
@@ -105,7 +105,7 @@ extern "C" u8 fn_801BE19C(char* this_) {
                 fn_8023B6CC(i);
                 if (!fn_8023E854(i)) {
                     BmstVec2 v;
-                    fn_801F3128(this_, &v);
+                    Actor_GetHitBoxCenter(this_, &v);
                     if (HitPlayerGroup(i, *(s32*)(this_ + 0x114), &v, 10)) {
                         hit = 1;
                     }
@@ -136,7 +136,7 @@ inline void bmstBox(BmstRect* b, char* this_) {
     f32 r = 8.0f;
     b->set(p.x - r, p.y - r, p.x + r, p.y + r);
 }
-extern "C" void fn_80239914(BmstRect* box, u32 room, u32 id);
+extern "C" void Players_RegisterArea(BmstRect* box, u32 room, u32 id);
 extern "C" u8* fn_8020D58C(void);
 extern "C" void fn_8020D8C0(void* mgr, BmstRect* box, u32 room, u32 id);
 
@@ -148,7 +148,7 @@ extern "C" void fn_801BE2D0(char* this_) {
     BmstRect box2;
     BmstRect box;
     bmstBox(&box, this_);
-    fn_80239914(&box, *(u32*)(this_ + 4), *(u32*)(this_ + 0x198));
+    Players_RegisterArea(&box, *(u32*)(this_ + 4), *(u32*)(this_ + 0x198));
     if (*(u16*)(this_ + 0x2aa) == 0) {
         bmstBox(&box2, this_);
         u32 id = *(u32*)(this_ + 0x198);
@@ -162,7 +162,7 @@ extern "C" void fn_801BE2D0(char* this_) {
 extern "C" void* GetAreaManager(void);
 extern "C" void Bmst_SetState(char* this_, s32 state);
 extern "C" u8 isRoomSwitchSet(void* mgr, s32 id);
-extern "C" u8 fn_801D08B4(void* this_, s32 player, void* pos, f32 r);
+extern "C" u8 Actor_IsPlayerInRange(void* this_, s32 player, void* pos, f32 r);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
 
 /* BMST (bomb launcher) update: room switches show/hide it (flag 0x2000 in 0x230); while shown,
@@ -211,7 +211,7 @@ extern "C" void Bmst_Update(char* this_) {
             rad *= 10430.378f;
             orbAngle = rad;
             for (i = 0; i < 4; i++) {
-                if (fn_801D08B4(this_, i, this_ + 0xc, 16.0f * *(u8*)(this_ + 0x2ac))) {
+                if (Actor_IsPlayerInRange(this_, i, this_ + 0xc, 16.0f * *(u8*)(this_ + 0x2ac))) {
                     f32 dy = GetPlayerPosition(i)->y - (-15.0f + *(f32*)(this_ + 0x10));
                     f32 dx = GetPlayerPosition(i)->x - *(f32*)(this_ + 0xc);
                     f32 playerRad = JMAAtan2Radian(dx, dy);
@@ -521,7 +521,7 @@ static inline void bmstSetupBomb(char* this_, s32 id, const JGeometry::TVec3<f32
 extern "C" void Bmst_LaunchBomb(char* this_) {
     JGeometry::TVec3<f32> pos;
     bmstGetOrbPos(this_, &pos);
-    bmstSetupBomb6(this_, Actor_CreateByID(GetActorPool(), 'LNBM', *(u32*)(this_ + 4), &pos, *(u32*)(this_ + 0x198), -1, -1), pos);
+    bmstSetupBomb8(this_, Actor_CreateByID(GetActorPool(), 'LNBM', *(u32*)(this_ + 4), &pos, *(u32*)(this_ + 0x198), -1, -1), pos);
 }
 #pragma dont_inline reset
 

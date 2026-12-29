@@ -18,9 +18,9 @@ extern "C" void fn_801EA304(void*);
 extern "C" f32 fn_801CD6D8(f32, f32, f32, f32, f32);
 extern "C" void fn_801E8B1C(void*, f32*, s32, s32, f32, f32);
 extern "C" void fn_801EA108(void* mgr, void* pos, s32 a, f32 r);
-extern "C" void fn_8030C210(void* mgr, void* pos);
-extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
-extern "C" s32 fn_801E9B58(void* this_);
+extern "C" void Camera_AddFocusPoint(void* mgr, void* pos);
+extern "C" u8 Actor_HitOverlappingPlayers(void* this_, s32 a, s32 b, s32 c);
+extern "C" s32 Actor_FindTouchingFire(void* this_);
 extern "C" void* GetParticleSystem();
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
 extern "C" void* SpawnParticleEffect(u32 id, void* pos, s32 type, s32 p4, s32 p5, u32 p6, u32 p7, u32 p8, f32 f);
@@ -31,7 +31,7 @@ extern "C" void __ct__Q29JGeometry8TVec2_f_Fv();
 extern f32 lbl_8053F5FC;
 extern f32 lbl_8053F608;
 struct Fsob8B10 { u8 pad[0x24]; void* m24; };
-extern Fsob8B10* lbl_8053AB10;
+extern Fsob8B10* gGraphicsMgr;
 
 #include "Game/FsobPath.h"
 
@@ -88,6 +88,56 @@ outX=x;outY=y;
 #pragma opt_common_subs reset
 #pragma opt_propagation reset
 
+#define FSOB_C(i, o) (*(f32*)(p + ((i) * 8 + (o))))
+static inline void fsobSampleC(char* p, u8 seg, u8 step, f32& outX, f32& outY) {
+f32 x,y;
+switch (step) {
+case 0: x=FSOB_C(seg,0x2b0); y=FSOB_C(seg,0x2b4); break;
+case 16: x=FSOB_C(seg,0x2b8); y=FSOB_C(seg,0x2bc); break;
+default: {
+ f32 t, x2, x0, x3, x1;
+ f32 y0,y1,y2,y3;
+ if (seg==0) { x0=*(f32*)(p+0x2b0); y0=*(f32*)(p+0x2b4); }
+ else { x0=FSOB_C(seg,0x2a8); y0=FSOB_C(seg,0x2ac); }
+ u8 n=*(u8*)(p+0x2ad);
+ x2=FSOB_C(seg,0x2b8); y2=FSOB_C(seg,0x2bc);
+ x1=FSOB_C(seg,0x2b0); y1=FSOB_C(seg,0x2b4);
+ if(seg==n-2) { x3=x2; y3=y2; } else { x3=FSOB_C(seg,0x2c0); y3=FSOB_C(seg,0x2c4); }
+ t=0.0625f*(f32)step;
+ y=fn_801CD6D8(y0,y1,y2,y3,t);
+ x=fn_801CD6D8(x0,x1,x2,x3,t);
+ break;
+}}
+outX=x;outY=y;
+}
+
+static inline void fsobSampleQ(char* p, u8 seg, u8 step, const f32* px1, const f32* py1, const f32* px2, const f32* py2,
+                               const f32* px0, const f32* py0, const f32* px3, const f32* py3, f32& outX, f32& outY) {
+f32 x,y;
+switch (step) {
+case 0: x=*px1; y=*py1; break;
+case 16: x=*px2; y=*py2; break;
+default: {
+ f32 t, x2, x0, x3, x1;
+ f32 y0,y1,y2,y3;
+ if (seg==0) { x0=*(f32*)(p+0x2b0); y0=*(f32*)(p+0x2b4); }
+ else { x0=*px0; y0=*py0; }
+ u8 n=*(u8*)(p+0x2ad);
+ x2=*px2; y2=*py2;
+ x1=*px1; y1=*py1;
+ if(seg==n-2) { x3=x2; y3=y2; } else { x3=*px3; y3=*py3; }
+ t=0.0625f*(f32)step;
+ y=fn_801CD6D8(y0,y1,y2,y3,t);
+ x=fn_801CD6D8(x0,x1,x2,x3,t);
+ break;
+}}
+outX=x;outY=y;
+}
+
+static inline s32 fsobAngle(f32 x, f32 y) {
+    return (s32)(JMath::atanTable_.atan2Radian(x, y) * 10430.4f);
+}
+
 // Point of the path at 1/16 steps inside a segment (Catmull-Rom through the neighbours).
 static inline void fsobCalcPoint(FsobPath* path, u8 seg, u8 step, JGeometry::TVec2<f32>* out) {
     f32 x3, y3;
@@ -143,7 +193,7 @@ extern "C" void fn_801E8080(FsobPath* self) {
  char* p=(char*)self;
  JGeometry::TVec2<f32> pos;
  f32 length=0.0f,lastX,lastY;
- s32 count=(*(u8*)(p+0x2ad)-1)*32+2;
+ volatile s32 count=(*(u8*)(p+0x2ad)-1)*32+2;
  u8 split=0;
  f32 normal=*(f32*)((char*)fn_801E9AFC()+0x178);
  f32 special=*(f32*)((char*)fn_801E9AFC()+0x17c);
@@ -160,7 +210,7 @@ extern "C" void fn_801E8080(FsobPath* self) {
  for(u8 seg=0;seg<=end;seg++) {
  char* q=p+seg*8;
  for(u8 step=1;step<=16;step++) {
- f32 x,y; fsobSampleP(p,seg,step,x,y);
+ f32 x,y; fsobSample(p,seg,step,x,y);
  f32 dy=y-pos.y,dx=x-pos.x;
  if(seg==0 && step==1) {lastX=dx;lastY=dy;}
  { s32 b=(s32)(JMath::atanTable_.atan2Radian(dx,dy)*10430.4f);
@@ -190,7 +240,7 @@ fn_801E8B1C(p,(f32*)(p+0xc),a,b,partial,normal); }
  char* q=p+seg*8;
  for(u8 step=1;step<=16;step++) {
  if(seg<=start && step<begin) continue;
- f32 x,y; fsobSampleP(p,seg,step,x,y);
+ f32 x,y; fsobSample(p,seg,step,x,y);
  f32 dy=y-pos.y,dx=x-pos.x;
  { s32 b=(s32)(JMath::atanTable_.atan2Radian(dx,dy)*10430.4f);
 s32 a=(s32)(JMath::atanTable_.atan2Radian(lastX,lastY)*10430.4f);
@@ -208,7 +258,7 @@ fn_801E8B1C(p,&pos.x,a,b,length,normal); }
  for(u8 seg=0;seg<end;seg++) {
  char* q=p+seg*8;
  for(u8 step=1;step<=16;step++) {
- f32 x,y; fsobSampleP(p,seg,step,x,y);
+ f32 x,y; fsobSample(p,seg,step,x,y);
  f32 dy=y-pos.y,dx=x-pos.x;
  if(seg==0 && step==1) {lastX=dx;lastY=dy;}
  { s32 b=(s32)(JMath::atanTable_.atan2Radian(dx,dy)*10430.4f);
@@ -263,12 +313,14 @@ extern "C" void fn_801E8B1C(void* p0, f32* pos, s32 a, s32 b, f32 scale, f32 til
         lbl_8053AC44 = 1;
         lbl_8053AC40 = -256.0f;
     }
-    f32 px, py, u0, sA, f, cA, cq, sq, base, sk;
+    f32 u0, sA, f, cA, cq, sq, base, sk;
+    JGeometry::TVec2<f32> delta;
+    JGeometry::TVec2<f32> center;
     u16 ua = (u16)a;
     f32 t = 0.5f * (f32)(ua + (u16)b);
     s32 idx = (s32)(t + (t > lbl_8053F5FC ? 0.5f : -0.5f));
-    py = pos[1];
-    px = pos[0];
+    center.y = pos[1];
+    center.x = pos[0];
     s16 d = (s16)((s16)idx - a);
     base = lbl_8053AC40;
     u0 = 1.0f;
@@ -277,28 +329,28 @@ extern "C" void fn_801E8B1C(void* p0, f32* pos, s32 a, s32 b, f32 scale, f32 til
     cA = JMath::sincosTable_.mTable[ua >> 5].second;
     f = fsobMiterScale(u0, d);
     s16 q = (s16)(d - 0x4000);
-    cq = JMath::sincosTable_.mTable[(u16)(-q) >> 5].second;
-    sq = JMath::sincosTable_.mTable[(u16)(-q) >> 5].first;
+    cq = JMath::sincosTable_.mTable[(u16)(s16)-q >> 5].second;
+    sq = JMath::sincosTable_.mTable[(u16)(s16)-q >> 5].first;
     f32 u1 = 0.0f;
-    f32 cs = cA * sq;
-    cA = sA * sq + cA * cq;
-    sA = sA * cq - cs;
-    cA *= f;
-    sA *= f;
-    volatile PPCWGPipe* fifo = (volatile PPCWGPipe*)0xCC008000;
-    fifo->f32 = px + sA;
-    fifo->f32 = base + (py + cA);
+    delta.y = sA * sq + cA * cq;
+    delta.x = sA * cq - cA * sq;
+    cA = delta.y * f;
+    sA = delta.x * f;
+    volatile PPCWGPipe* fifo = (volatile PPCWGPipe*)GXFIFO_ADDR;
+    fifo->f32 = center.x + sA;
+    fifo->f32 = base + (center.y + cA);
     fifo->f32 = base;
     fifo->f32 = u0;
     fifo->f32 = sk;
     f = -sA;
     cA = -cA;
-    fifo->f32 = px + f;
-    fifo->f32 = base + (py + cA);
+    fifo->f32 = center.x + f;
+    fifo->f32 = base + (center.y + cA);
     fifo->f32 = base;
     fifo->f32 = u1;
     fifo->f32 = sk;
 }
+#pragma opt_propagation reset
 #pragma opt_lifetimes reset
 
 extern "C" f32 fn_801CD6D8(f32 p0, f32 p1, f32 p2, f32 p3, f32 t);
@@ -358,7 +410,7 @@ extern "C" void fn_801E8EB4(FsobPath* p, u8 idx, s32 unused, const FsobVec2* v) 
 
 extern "C" void fn_801E8EE8(char* p) {
     if (*(u32*)(p + 0x230) & 0x2000) {
-        fn_8030C210(lbl_8053AB10->m24, p + 0xc);
+        Camera_AddFocusPoint(gGraphicsMgr->m24, p + 0xc);
     }
 }
 
@@ -373,7 +425,7 @@ extern "C" u8 fn_801E8F20(char* p) {
         *(f32*)(p + 0x64) = -8.0f;
         *(f32*)(p + 0x68) = 8.0f;
         *(f32*)(p + 0x6c) = 8.0f;
-        ret = fn_801F2B7C(p, 0, -1, 0x16);
+        ret = Actor_HitOverlappingPlayers(p, 0, -1, 0x16);
         *(f32*)(p + 0x60) = x0;
         *(f32*)(p + 0x64) = y0;
         *(f32*)(p + 0x68) = x1;
@@ -384,7 +436,7 @@ extern "C" u8 fn_801E8F20(char* p) {
 
 extern "C" s32 fn_801E8FE8(char* p) {
     if (*(s32*)(p + 0x248) == 0 && *(f32*)(p + 0x68) - *(f32*)(p + 0x60) > 0.0f &&
-        *(f32*)(p + 0x6c) - *(f32*)(p + 0x64) > 0.0f && fn_801E9B58(p) >= 0) {
+        *(f32*)(p + 0x6c) - *(f32*)(p + 0x64) > 0.0f && Actor_FindTouchingFire(p) >= 0) {
         *(u32*)(p + 0x230) |= 0x2000;
         if (*(void**)(p + 0x3c0) != 0) {
             void* mgr = *(void**)((char*)GetParticleSystem() + 0xc);

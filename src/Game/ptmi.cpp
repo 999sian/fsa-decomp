@@ -41,14 +41,14 @@ extern "C" void* fn_80376B4C(void* this_, s16 freeFlag) {
     return this_;
 }
 
-extern "C" void fn_80239914(JGeometry::TBox2<f32>* box, u32 id, u32 p3);
+extern "C" void Players_RegisterArea(JGeometry::TBox2<f32>* box, u32 id, u32 p3);
 
 // PTMI update (vtable slot 3)
 extern "C" void fn_80376BAC(PtmiActorV* p) {
     if (p->mSwitchGate == 0 || p->s11()) {
         JGeometry::TBox2<f32> box = p->mBounds60;
         box.addPos(p->mPosXY);
-        fn_80239914(&box, p->mRoomId, p->mRoomHandle);
+        Players_RegisterArea(&box, p->mRoomId, p->mRoomHandle);
     }
 }
 

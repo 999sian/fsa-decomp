@@ -21,7 +21,7 @@ struct TVec3fAdd {
     }
 };
 extern "C" void __dt__5ActorFv(Actor*, s32);
-extern "C" u8 fn_801F2618(Actor* a, f32* out, u32 c);
+extern "C" u8 Actor_ResolveTerrainCollision(Actor* a, f32* out, u32 c);
 extern "C" void* GetAreaManager(void);
 extern const f32 lbl_80541BC8;
 extern const f64 lbl_80541BD8;
@@ -63,7 +63,7 @@ extern "C" void fn_8032506C(Actor* turtle) {
     u8* roomFlagsBase = (u8*)GetAreaManager() + 0x10000;
     if (roomFlagsBase[room + 0x31df] == 0) {
         *(JGeometry::TVec3f*)&turtle->mPos += *(JGeometry::TVec3f*)&turtle->mVel;
-        if (fn_801F2618(turtle, collisionDelta, 0) != 1) return;
+        if (Actor_ResolveTerrainCollision(turtle, collisionDelta, 0) != 1) return;
         if (0.0f != collisionDelta[0]) {
             if (turtleBytes[0x275] != 0) {
                 turtle->mVel.x *= lbl_80541BD8;
@@ -87,7 +87,7 @@ extern "C" void fn_8032506C(Actor* turtle) {
         if (*(s32*)(turtleBytes + 0x260) != 1) return;
         primaryXStep.set(turtle->mVel.x, 0.0f, 0.0f);
         *(JGeometry::TVec3f*)&turtle->mPos += primaryXStep;
-        if (fn_801F2618(turtle, 0, 0)) {
+        if (Actor_ResolveTerrainCollision(turtle, 0, 0)) {
             turtleReflect(turtle);
             turtle->mVel.y = 0.0f;
             turtleBytes[0x276] = 0;
@@ -96,7 +96,7 @@ extern "C" void fn_8032506C(Actor* turtle) {
             turtle->mVel.y += *(f32*)(turtleBytes + 0x234);
             secondaryYStep.set(0.0f, turtle->mVel.y, 0.0f);
             *(JGeometry::TVec3f*)&turtle->mPos += secondaryYStep;
-            if (fn_801F2618(turtle, 0, 0)) {
+            if (Actor_ResolveTerrainCollision(turtle, 0, 0)) {
                 turtle->mVel.y = 0.0f;
                 turtleBytes[0x277] = 0;
                 return;
@@ -120,7 +120,7 @@ extern "C" void fn_8032506C(Actor* turtle) {
         if (*(s32*)(turtleBytes + 0x260) != 1) return;
         primaryYStep.set(0.0f, turtle->mVel.x, 0.0f);
         *(JGeometry::TVec3f*)&turtle->mPos += primaryYStep;
-        if (fn_801F2618(turtle, 0, 0)) {
+        if (Actor_ResolveTerrainCollision(turtle, 0, 0)) {
             turtleReflect(turtle);
             turtle->mVel.y = 0.0f;
             turtleBytes[0x276] = 1;
@@ -129,7 +129,7 @@ extern "C" void fn_8032506C(Actor* turtle) {
             turtle->mVel.y += *(f32*)(turtleBytes + 0x234);
             secondaryXStep.set(turtle->mVel.y, 0.0f, 0.0f);
             *(JGeometry::TVec3f*)&turtle->mPos += secondaryXStep;
-            if (fn_801F2618(turtle, 0, 0)) {
+            if (Actor_ResolveTerrainCollision(turtle, 0, 0)) {
                 turtle->mVel.y = 0.0f;
                 return;
             }
@@ -156,7 +156,7 @@ extern "C" u16 getMapTileId(s32 a, s32 b);
 extern "C" void* GetAreaManager(void);
 extern "C" void* lbl_8053AC98;
 extern "C" void fn_8029EDB8(void*, void*, s32, s32, void*);
-extern "C" u8 fn_8022F9E4(s32 a, s32 b, s32 c, s32 d);
+extern "C" u8 TryPlayerPickUpActor(s32 a, s32 b, s32 c, s32 d);
 extern "C" u8 Player_IsEnabled(s32 a);
 extern "C" u8 fn_80239C00(s32 a, f32* b, s32 c);
 extern "C" s32 fn_801A4F5C(s32 a, f32* b, f32* c);
@@ -165,18 +165,18 @@ extern "C" void* GetPlayerPos(s32 a);
 extern "C" s32 GetPlayerRoom(s32 a);
 extern "C" void AreaManager_ShakeRoom(void* a, s32 b, s32 c, f32 d, f32 e);
 extern "C" void fn_80134DE4(void* a, s32 b, s32 c);
-extern "C" u8 fn_801F2B7C(Actor* a, s32 b, s32 c, s32 d);
+extern "C" u8 Actor_HitOverlappingPlayers(Actor* a, s32 b, s32 c, s32 d);
 extern "C" void fn_801F2B20(Actor* a, s32 b);
 extern "C" void Actor_PlaySound(Actor* a, s32 b, s32 c);
 extern "C" void fn_80236074(s32 a, s32 b, s32 c);
 extern "C" void SpawnParticleEffect(u32 a, Vec* b, f32 c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i);
-extern "C" void* lbl_8053AAF8;
+extern "C" void* gGameContext;
 extern "C" u32 lbl_804AB440[];
 struct JMathSinCos { f32 sin; f32 cos; };
 extern "C" JMathSinCos sincosTable___5JMath[];
 
 static inline f32 rand01() {
-    u32* s = (u32*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
+    u32* s = (u32*)((u8*)gGameContext + GAME_RNG_SEED);
     *s = *s * 0x19660du + 0x3c6ef35fu;
     u32 a = (*s >> 9) | 0x3f800000u;
     return *(f32*)&a - 1.0f;
@@ -286,7 +286,7 @@ extern "C" void fn_80325A30(Actor* a) {
     s32 j;
 
     if (w[0x8c] == 1) {
-        if (fn_8022F9E4(w[0x9b], w[0x66], 0, 0) == 1) {
+        if (TryPlayerPickUpActor(w[0x9b], w[0x66], 0, 0) == 1) {
             w[0x8c] = 2;
         }
     } else {
@@ -318,7 +318,7 @@ extern "C" void fn_80325A30(Actor* a) {
             f[0x11] = 0.0f;
             f[5] = 0.0f;
             for (j = 0; j < 4; j++) {
-                if (Player_IsEnabled(j) && fn_80239C00(j, (f32*)&box, w[1]) && fn_8022F9E4(j, w[0x66], 1, 0)) {
+                if (Player_IsEnabled(j) && fn_80239C00(j, (f32*)&box, w[1]) && TryPlayerPickUpActor(j, w[0x66], 1, 0)) {
                     w[0x96] = 0;
                     w[0x8c] = 2;
                 }
@@ -342,10 +342,10 @@ extern "C" void fn_80325A30(Actor* a) {
                     f[5] = 0.0f;
                 }
                 if (f[5] == 0.0f && w[0x92] <= 0) {
-                    if (((u8*)lbl_8053AAF8)[0x7f] == 0 || (w[0x24] & 0xf) == 4 || (w[0x24] & 0xf) == 3) {
-                        j = fn_801F2B7C(a, w[0x45], -1, 1);
+                    if (((u8*)gGameContext)[0x7f] == 0 || (w[0x24] & 0xf) == 4 || (w[0x24] & 0xf) == 3) {
+                        j = Actor_HitOverlappingPlayers(a, w[0x45], -1, 1);
                     } else {
-                        j = fn_801F2B7C(a, 0, -1, 1);
+                        j = Actor_HitOverlappingPlayers(a, 0, -1, 1);
                     }
                     if (j > 0) {
                         for (i = 0; i < 4; i++) {
@@ -378,10 +378,10 @@ extern "C" void fn_80325A30(Actor* a) {
                     }
                 }
                 if (w[0x92] <= 0) {
-                    if (((u8*)lbl_8053AAF8)[0x7f] == 0 || (w[0x24] & 0xf) == 4 || (w[0x24] & 0xf) == 3) {
-                        i = fn_801F2B7C(a, w[0x45], -1, 1);
+                    if (((u8*)gGameContext)[0x7f] == 0 || (w[0x24] & 0xf) == 4 || (w[0x24] & 0xf) == 3) {
+                        i = Actor_HitOverlappingPlayers(a, w[0x45], -1, 1);
                     } else {
-                        i = fn_801F2B7C(a, 0, -1, 1);
+                        i = Actor_HitOverlappingPlayers(a, 0, -1, 1);
                     }
                     if (i > 0) {
                         for (j = 0; j < 4; j++) {
@@ -399,10 +399,10 @@ extern "C" void fn_80325A30(Actor* a) {
             f[0xf] = 0.0f;
             f[0x10] = 0.0f;
             f[0x11] = 0.0f;
-            if (((u8*)lbl_8053AAF8)[0x7f] == 0 || (w[0x24] & 0xf) == 4 || (w[0x24] & 0xf) == 3) {
-                i = fn_801F2B7C(a, w[0x45], -1, 1);
+            if (((u8*)gGameContext)[0x7f] == 0 || (w[0x24] & 0xf) == 4 || (w[0x24] & 0xf) == 3) {
+                i = Actor_HitOverlappingPlayers(a, w[0x45], -1, 1);
             } else {
-                i = fn_801F2B7C(a, 0, -1, 1);
+                i = Actor_HitOverlappingPlayers(a, 0, -1, 1);
             }
             fn_801F2B20(a, 5);
             if (i > 0) {
@@ -495,7 +495,7 @@ extern "C" void fn_803261B0(u8* p) {
 }
 
 // Blows the turtle up: stops it, widens its hit box to 32x32, shakes the room, hits the
-// players caught in the blast (fn_801F2B7C returns them as a bit mask), spawns the explosion
+// players caught in the blast (Actor_HitOverlappingPlayers returns them as a bit mask), spawns the explosion
 // effects and sound, and an extra effect and sound on tile types 0x0D, 0x39 and 0x3B.
 extern "C" void Turtle_Explode(Actor* turtle) {
     s32 hitPlayers;
@@ -512,11 +512,11 @@ extern "C" void Turtle_Explode(Actor* turtle) {
     turtle->field_68 = 16.0f;
     turtle->field_6C = 16.0f;
     AreaManager_ShakeRoom(GetAreaManager(), turtle->field_04, 0, 4.0f, 0.0f);
-    fn_80134DE4(lbl_8053AAF8, 1, 0);
-    if (((u8*)lbl_8053AAF8)[0x7f] == 0 || ((s32)turtle->field_90 & 0xf) == 4 || ((s32)turtle->field_90 & 0xf) == 3) {
-        hitPlayers = fn_801F2B7C(turtle, turtle->field_114, -1, 1);
+    fn_80134DE4(gGameContext, 1, 0);
+    if (((u8*)gGameContext)[0x7f] == 0 || ((s32)turtle->field_90 & 0xf) == 4 || ((s32)turtle->field_90 & 0xf) == 3) {
+        hitPlayers = Actor_HitOverlappingPlayers(turtle, turtle->field_114, -1, 1);
     } else {
-        hitPlayers = fn_801F2B7C(turtle, 0, -1, 1);
+        hitPlayers = Actor_HitOverlappingPlayers(turtle, 0, -1, 1);
     }
     *(s32*)((u8*)turtle + 0x250) = 0;
     *(u32*)((u8*)turtle + 0x238) = lbl_804AB440[*(s32*)((u8*)turtle + 0x250)];
@@ -545,7 +545,7 @@ extern "C" void Turtle_Explode(Actor* turtle) {
 }
 
 extern "C" void fn_8023061C(s32 a, s32 b);
-extern "C" u8 fn_8022F9E4(s32 a, s32 b, s32 c, s32 d);
+extern "C" u8 TryPlayerPickUpActor(s32 a, s32 b, s32 c, s32 d);
 // Initializes collision bounds and selects the actor's initial movement from its spawn parameters.
 extern "C" void fn_803264C0(Actor* actor) {
     u8* actorBytes = (u8*)actor;
@@ -649,7 +649,7 @@ extern "C" void fn_803264C0(Actor* actor) {
         *(s32*)(actorBytes + 0x230) = 2;
         *(u32*)(actorBytes + 0xb0) = 0x73308;
         fn_8023061C(*(s32*)(actorBytes + 0x26c), 0);
-        if (fn_8022F9E4(*(s32*)(actorBytes + 0x26c), actor->field_198, 0, 0) == 1) {
+        if (TryPlayerPickUpActor(*(s32*)(actorBytes + 0x26c), actor->field_198, 0, 0) == 1) {
             *(s32*)(actorBytes + 0x230) = 2;
         } else {
             *(s32*)(actorBytes + 0x230) = 1;

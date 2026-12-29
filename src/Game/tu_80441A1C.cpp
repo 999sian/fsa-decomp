@@ -55,9 +55,9 @@ struct fn_80442368_Obj {
     virtual void Release(int);
 };
 
-extern "C" void fn_8013B490(void* p);
+extern "C" void Graphics_SetOrthoPort(void* p);
 extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(void* screen, f32 x, f32 y, void* ctx);
-extern "C" void* lbl_8053AB10;
+extern "C" void* gGraphicsMgr;
 extern "C" f32 lbl_80543D40;
 extern "C" f32 lbl_80543D44;
 extern "C" f32 lbl_80543D48;
@@ -65,8 +65,8 @@ extern "C" f32 lbl_80543D4C;
 extern "C" f64 lbl_80543D50;
 extern "C" f64 lbl_80543D58;
 extern "C" u8 lbl_804AF86C[];
-extern "C" u8 lbl_8050DB0C[];
-#define sAnimParams (*(MenuAnimParams80441*)lbl_8050DB0C)
+extern "C" u8 gMenuSettings[];
+#define sAnimParams (*(MenuAnimParams80441*)gMenuSettings)
 
 // Jumps to the closing animation: no pane starts further out than it can fade.
 static inline void startLeave(Menu80441A1C* menu) {
@@ -89,12 +89,12 @@ static inline s32 getSlideEnd() {
     s32 end = sAnimParams.appearFrames + sAnimParams.slideFrames;
     return end + 2;
 }
-extern "C" void* lbl_8053AAF8;
-extern "C" void* lbl_8053AD30;
+extern "C" void* gGameContext;
+extern "C" void* gPadState;
 extern "C" void* gSoundMgr;
 extern "C" u8 fn_8030A258(void*, s32);
 extern "C" u8 fn_8030A388(void*, s32);
-extern "C" s32 fn_8030AAF4(s32);
+extern "C" s32 PlayerIndexToPadChannel(s32);
 extern "C" u8 AnimTable_IsField0xdcLessThan3(void*, s32);
 extern "C" u8 AnimTable_IsField0xe0LessThan3(void*, s32);
 extern "C" void* Pad_IsTriggered(void*, s32, s32);
@@ -120,6 +120,12 @@ extern "C" void __ct__9J2DScreenFv(void* self);
 extern "C" void setPriority__9J2DScreenFPCcUlP10JKRArchive(void* pane, const char* name, unsigned long id, void* archive);
 extern "C" void PaneState_Init(void* a, void* b);
 extern "C" void PaneState_MoveFromCenter(void* a, f32 b, f32 c);
+static inline void stepMoveEaseInPane(PaneState* pane, s32 t, Menu80441A1C* menu) {
+    if (pane->alphaFrame < t) {
+        pane->alphaFrame += 1;
+        PaneState_MoveFromCenter(menu->movePane, 0.0f, ((f32)(menu->movePane->alphaFrame * menu->movePane->alphaFrame) / (f32)(t * t)) * (480.0f + (f32)sAnimParams.slideDistance) + -480.0f);
+    }
+}
 struct J2DScreenVt {
     virtual void m0();
     virtual void m1();
@@ -244,21 +250,21 @@ static inline const char* openMenuTextR(Menu80441A1C* menu, s32 result, s32 idx,
 }
 
 extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
-    u32 f = ((s32)((u8*)lbl_8053AAF8)[0x83] >> (menu->player << 1)) & 3;
+    u32 f = ((s32)((u8*)gGameContext)[0x83] >> (menu->player << 1)) & 3;
     if (f == 1) {
-        if (fn_8030A258(lbl_8053AD30, fn_8030AAF4(menu->player))) {
+        if (fn_8030A258(gPadState, PlayerIndexToPadChannel(menu->player))) {
             startLeave(menu);
         }
     } else if (f == 2) {
-        if (fn_8030A388(lbl_8053AD30, fn_8030AAF4(menu->player))) {
+        if (fn_8030A388(gPadState, PlayerIndexToPadChannel(menu->player))) {
             startLeave(menu);
         }
     }
     switch (menu->state) {
     case 1: {
-        u32 f = ((s32)((u8*)lbl_8053AAF8)[0x83] >> (menu->player << 1)) & 3;
+        u32 f = ((s32)((u8*)gGameContext)[0x83] >> (menu->player << 1)) & 3;
         if (f == 2) {
-            if (!AnimTable_IsField0xdcLessThan3(lbl_8053AD30, fn_8030AAF4(menu->player))) {
+            if (!AnimTable_IsField0xdcLessThan3(gPadState, PlayerIndexToPadChannel(menu->player))) {
                 break;
             }
         }
@@ -279,11 +285,13 @@ extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
     }
     case 2: {
         menu->timer++;
-        PaneState* mp = menu->movePane;
+        s16& frame = menu->movePane->alphaFrame;
         s32 t = sAnimParams.appearFrames + 2;
-        if (mp->alphaFrame < t) {
-            mp->alphaFrame += 1;
-            PaneState_MoveFromCenter(menu->movePane, 0.0f, ((f32)(menu->movePane->alphaFrame * menu->movePane->alphaFrame) / (f32)(t * t)) * (480.0f + (f32)sAnimParams.slideDistance) + -480.0f);
+        int current = frame;
+        if (current < t) {
+            menu->movePane->alphaFrame++;
+            int square = t * t;
+            PaneState_MoveFromCenter(menu->movePane, 0.0f, ((f32)(menu->movePane->alphaFrame * menu->movePane->alphaFrame) / (f32)square) * (480.0f + (f32)sAnimParams.slideDistance) + -480.0f);
         }
         if (menu->movePane->alphaFrame >= t) {
             menu->state = 3;
@@ -292,10 +300,10 @@ extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
     }
     case 3: {
         menu->timer++;
-        PaneState* mp = menu->movePane;
         s32 t = sAnimParams.appearFrames + 2 + sAnimParams.slideFrames;
-        if (mp->alphaFrame < t) {
-            mp->alphaFrame += 1;
+        s16 f = menu->movePane->alphaFrame;
+        if (f < t) {
+            menu->movePane->alphaFrame = f + 1;
             PaneState_MoveFromCenter(menu->movePane, 0.0f, (f32)sAnimParams.slideDistance * ((f32)((t - menu->movePane->alphaFrame) * (t - menu->movePane->alphaFrame)) / (f32)(sAnimParams.slideFrames * sAnimParams.slideFrames)));
         }
         if (menu->movePane->alphaFrame >= t) {
@@ -318,7 +326,7 @@ extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
         }
         break;
     case 6: {
-        if (Pad_IsTriggered(lbl_8053AD30, 0x1300, -1)) {
+        if (Pad_IsTriggered(gPadState, 0x1300, -1)) {
             capPaneFrame(menu->movePane, 0xa);
             menu->state = 0xd;
             break;
@@ -332,15 +340,15 @@ extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
         i = 0;
         sh = 0;
         for (; i < 4; i++, sh += 2) {
-            if (((u32)((s32)((u8*)lbl_8053AAF8)[0x83] >> sh) & 3) != 0) {
+            if (((u32)((s32)((u8*)gGameContext)[0x83] >> sh) & 3) != 0) {
                 cnt1++;
-                if (((u32)((s32)((u8*)lbl_8053AAF8)[0x83] >> sh) & 3) == 1) {
-                    if (!AnimTable_IsField0xdcLessThan3(lbl_8053AD30, fn_8030AAF4(i))) {
+                if (((u32)((s32)((u8*)gGameContext)[0x83] >> sh) & 3) == 1) {
+                    if (!AnimTable_IsField0xdcLessThan3(gPadState, PlayerIndexToPadChannel(i))) {
                         cnt2++;
                     }
                 }
-                if (((u32)((s32)((u8*)lbl_8053AAF8)[0x83] >> sh) & 3) == 2) {
-                    if (!AnimTable_IsField0xe0LessThan3(lbl_8053AD30, fn_8030AAF4(i))) {
+                if (((u32)((s32)((u8*)gGameContext)[0x83] >> sh) & 3) == 2) {
+                    if (!AnimTable_IsField0xe0LessThan3(gPadState, PlayerIndexToPadChannel(i))) {
                         cnt2++;
                     }
                 }
@@ -398,15 +406,15 @@ extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
 }
 
 extern "C" void fn_80442200(void* this_) {
-    fn_8013B490(lbl_8053AB10);
+    Graphics_SetOrthoPort(gGraphicsMgr);
     if (*(int*)((char*)this_ + 0x18) != 0) {
-        draw__9J2DScreenFffPC14J2DGrafContext(*(void**)((char*)this_ + 0x4), lbl_80543D40, lbl_80543D40, ((void**)lbl_8053AB10)[4]);
+        draw__9J2DScreenFffPC14J2DGrafContext(*(void**)((char*)this_ + 0x4), lbl_80543D40, lbl_80543D40, ((void**)gGraphicsMgr)[4]);
     }
 }
 
 extern "C" void PaneState_MoveFromCenter(void*, f32, f32);
 extern "C" void FormatMessageAndMeasure(const char*, u32, u32, u32, u32);
-extern "C" void* lbl_8053AAF8;
+extern "C" void* gGameContext;
 extern "C" f32 lbl_80543D44;
 #pragma push
 #pragma opt_propagation off
@@ -419,9 +427,9 @@ extern "C" void fn_80442254(Menu80441A1C* menu, s32 result, s32 player) {
     menu->player = player - 1;
     menu->state = 1;
     menu->timer = 0;
-    const char* text = ((J2DTextBox*)(*(Unk80442254Vt2**)((u8*)menu + 0x4))->m13(player - 1, 0x5477743031LL, 0))->getStringPtr();
+    const char* text = ((J2DTextBox*)(*(J2DPane**)((u8*)menu + 4))->search(0x5477743031ULL))->getStringPtr();
     s32 idx = menu->player;
-    u32 f = ((s32)((u8*)lbl_8053AAF8)[0x83] >> (idx << 1)) & 3;
+    u32 f = ((s32)((u8*)gGameContext)[0x83] >> (idx << 1)) & 3;
     if (f == 1) {
         FormatMessageAndMeasure(text, 0x3b, idx + 1, 0, 0);
     } else if (f == 2) {

@@ -121,12 +121,12 @@ extern "C" void* fn_8002F34C(const void* data, JKRHeap* heap) {
             switch (tag) {
             case 0x496e7374: {
                 JASBasicInst* inst = new (heap, 0) JASBasicInst;
-                unsigned long oscCount = *p++;
+                const unsigned long oscCount = *p++;
                 for (unsigned long j = 0; j < oscCount; j++) {
                     inst->setOsc(j, oscs + *p++);
                 }
 
-                unsigned long effCount = *p++;
+                const unsigned long effCount = *p++;
                 for (unsigned long j = 0; j < effCount; j++) {
                     char* rec = base + *p++;
                     long effectTag = *(int*)rec;
@@ -154,7 +154,7 @@ extern "C" void* fn_8002F34C(const void* data, JKRHeap* heap) {
                     inst->appendEffect(link);
                 }
 
-                unsigned long keyCount = *p++;
+                const unsigned long keyCount = *p++;
                 inst->setKeyRegionCount(keyCount, heap);
                 for (unsigned long k = 0; k < keyCount; k++) {
                     JASBasicInst::TKeymap* km = inst->getKeyRegion(k);
@@ -177,26 +177,32 @@ extern "C" void* fn_8002F34C(const void* data, JKRHeap* heap) {
                 break;
             }
             case 0x50657263: {
-                JASDrumSet* drum = new (heap, 0) JASDrumSet;
-                long percCount = *p++;
-                for (unsigned long j = 0; j < percCount; j++) {
-                    unsigned long percOff = *p++;
+                char* fx;
+                unsigned long percCount;
+                unsigned long k;
+                unsigned long* effp;
+                unsigned long effCount;
+                unsigned long j;
+                JASDrumSet* drum;
+                JASDrumSet::TPerc* perc;
+                drum = new (heap, 0) JASDrumSet;
+                percCount = *p++;
+                for (j = 0; j < percCount; ++j) {
+                    const unsigned long percOff = *p++;
                     if (percOff != 0) {
-                        JASDrumSet::TPerc* perc = new (heap, 0) JASDrumSet::TPerc;
+                        perc = new (heap, 0) JASDrumSet::TPerc;
                         char* rec = base + percOff + 4;
                         perc->setVolume(*(f32*)rec);
                         perc->setPitch(*(f32*)(rec + 4));
                         perc->setPan((f32)*(unsigned char*)(rec + 8) / 127.0f);
                         perc->setRelease(*(unsigned short*)(rec + 0xa));
 
-                        unsigned long effCount = *(unsigned long*)(rec + 0xc);
-                        unsigned long* effp = (unsigned long*)(rec + 0xc);
-                        unsigned long effCountFromPointer = *effp++;
-                        effCount = effCountFromPointer;
-                        for (unsigned long k = 0; k < effCount; k++) {
+                        effp = (unsigned long*)(rec + 0xc);
+                        effCount = *effp++;
+                        for (k = 0; k < effCount; k++) {
                             char* erec = base + *effp++;
                             long effectTag = *(int*)erec;
-                            char* fx = erec + 4;
+                            fx = erec + 4;
                             JASInstEffect* effect;
                             switch (effectTag) {
                             case 0x52616e64: {

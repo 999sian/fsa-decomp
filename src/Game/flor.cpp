@@ -37,12 +37,12 @@ extern "C" void* fn_8020F474(void* this_, s16 freeFlag) {
     return this_;
 }
 
-extern "C" void fn_8030C210(void* mgr, void* pos);
-extern char* lbl_8053AB10;
+extern "C" void Camera_AddFocusPoint(void* mgr, void* pos);
+extern char* gGraphicsMgr;
 
 extern "C" void fn_8020DDC4(char* this_) {
     if (*(s32*)(this_ + 0x248) != 0) {
-        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), this_ + 0xc);
+        Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), this_ + 0xc);
     }
 }
 
@@ -62,7 +62,7 @@ extern "C" void* fn_8020F510(char* this_) {
     return this_;
 }
 
-extern "C" void fn_801D00B4(void* this_, s32 id, f32 f, f32* out);
+extern "C" void Actor_CalcStepToTarget(void* this_, s32 id, f32 f, f32* out);
 extern "C" const f32 lbl_8053FA28;
 
 extern "C" void fn_8020E268(char* this_) {
@@ -73,7 +73,7 @@ extern "C" void fn_8020E268(char* this_) {
     switch (*(s32*)(this_ + 0x248)) {
     case 1:
         if (*(s32*)(this_ + 0x2b8) >= 0) {
-            fn_801D00B4(this_, *(s32*)(this_ + 0x2b8), lbl_8053FA28, v);
+            Actor_CalcStepToTarget(this_, *(s32*)(this_ + 0x2b8), lbl_8053FA28, v);
             *(f32*)(this_ + 0x3c) = v[0];
             *(f32*)(this_ + 0x40) = v[1];
         }
@@ -85,18 +85,18 @@ extern "C" u8 fn_801F2DB4(void* this_, u32 a, u32 b, u32 c);
 extern "C" void Actor_PlaySound(void* this_, u32 id, u32 c);
 extern "C" void fn_8020ED5C(char* this_, s32 st);
 extern "C" u8 AnmSeqCtrl_IsEndStop(void* p);
-extern "C" u8 fn_801F2740(void* this_, s32 a);
+extern "C" u8 Actor_GetOverlappingPlayerMask(void* this_, s32 a);
 extern "C" u8 fn_80230AD4(s32 i);
 extern "C" u8 fn_8022DE10(s32 id, s32 a);
 extern "C" u8 fn_802300EC(s32 i);
 extern "C" u8 fn_801CD1D0(s32 id);
 extern "C" void fn_802316C8(s32 id, s32 room, void* v);
-extern "C" void fn_801CD150(void* src, void* dst);
+extern "C" void Area_TvToGbaPos(void* src, void* dst);
 extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
 extern "C" s32 Actor_FindPlayerInRange(char* this_, char* pos, f32 f);
-extern "C" u8 fn_8022DD74(s32 player);
-extern "C" u8 fn_8022DCD8(s32 i);
+extern "C" u8 Player_ReleaseGrab(s32 player);
+extern "C" u8 Player_IsGrabbed(s32 i);
 extern "C" u8 fn_80230188(s32 i);
 extern "C" void fn_80230224(s32 i, s32 b);
 extern "C" void* SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
@@ -104,7 +104,7 @@ extern const f32 lbl_8053FA58;
 #define FLT_EPSILON_FLOR (*(f32*)__float_epsilon)
 extern const f32 lbl_8053FA68;
 extern const f32 lbl_8053FA6C;
-extern "C" void fn_8020EB08(char* this_);
+extern "C" void Flor_UpdatePlayerTarget(char* this_);
 extern const f32 lbl_8053FA28;
 extern const f32 lbl_8053FA2C;
 extern const f32 lbl_8053FA54;
@@ -139,7 +139,7 @@ extern "C" u8 fn_8020DF4C(char* this_) {
 
 extern "C" void ItemBase_Init(void* this_);
 extern "C" s32 RandomInt(s32 n);
-extern "C" void fn_801D2608(void* obj, void* tbl, s32 n);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void* obj, void* tbl, s32 n);
 extern "C" void AnmSeqCtrl_SetSeq(void* obj, s32 a, s32 b, s32 c);
 extern void* lbl_804A5FE8[];
 extern const f32 lbl_8053FA30;
@@ -178,7 +178,7 @@ extern "C" void fn_8020F318(char* this_) {
     *(s32*)(this_ + 0x250) = RandomInt(0x3d) + 0x3c;
     *(f32*)(this_ + 0x254) = lbl_8053FA2C;
     *(f32*)(this_ + 0x258) = lbl_8053FA2C;
-    fn_801D2608(this_ + 0x270, lbl_804A5FE8, 7);
+    AnmSeqCtrl_SetSequenceTable(this_ + 0x270, lbl_804A5FE8, 7);
     AnmSeqCtrl_SetSeq(this_ + 0x270, 0, 0, 0);
 }
 
@@ -247,10 +247,10 @@ static inline void florSetBox(char* this_, f32 x0, f32 y0, f32 x1, f32 y1) {
 static inline u8 florTryGrab(char* this_) {
     u8 grabbed = FALSE;
     if (*(s32*)(this_ + 0x248) == 3 && *(s32*)(this_ + 0x2b8) >= 0 && !fn_80230188(*(s32*)(this_ + 0x2b8)) &&
-        fn_802300EC(*(s32*)(this_ + 0x2b8)) && !fn_8022DCD8(*(s32*)(this_ + 0x2b8)) &&
+        fn_802300EC(*(s32*)(this_ + 0x2b8)) && !Player_IsGrabbed(*(s32*)(this_ + 0x2b8)) &&
         !fn_801CD1D0(*(s32*)(this_ + 0x2b8))) {
         florSetBox(this_, lbl_8053FA68, lbl_8053FA54, lbl_8053FA6C, lbl_8053FA6C);
-        if (fn_801F2740(this_, -1) & (1 << *(s32*)(this_ + 0x2b8))) {
+        if (Actor_GetOverlappingPlayerMask(this_, -1) & (1 << *(s32*)(this_ + 0x2b8))) {
             grabbed = TRUE;
         }
         florSetBox(this_, lbl_8053FA70, lbl_8053FA54, lbl_8053FA40, lbl_8053FA40);
@@ -264,7 +264,7 @@ static inline u8 florTryGrab(char* this_) {
 
 #pragma opt_propagation off
 extern "C" void fn_8020E438(char* this_) {
-    fn_8020EB08(this_);
+    Flor_UpdatePlayerTarget(this_);
     switch (*(s32*)(this_ + 0x248)) {
     case 0:
         if (*(u32*)(this_ + 0x230) & 0x4000) {
@@ -367,7 +367,7 @@ extern "C" void fn_8020E438(char* this_) {
             JGeometry::TVec3f v1;
             f32 tmp[3];
             if (!(*(u32*)(this_ + 0x230) & 0x2000)) {
-                fn_801CD150(this_ + 0xc, tmp);
+                Area_TvToGbaPos(this_ + 0xc, tmp);
                 f32 y = tmp[1];
                 *(f32*)(this_ + 0x2a8) = tmp[0];
                 *(f32*)(this_ + 0x2ac) = y;
@@ -375,7 +375,7 @@ extern "C" void fn_8020E438(char* this_) {
             v1.set(*(f32*)(this_ + 0x2a8), *(f32*)(this_ + 0x2ac), lbl_8053FA2C);
             v2 = v1;
             fn_802316C8(*(s32*)(this_ + 0x2b8), 8, &v2);
-            if (fn_8022DD74(*(s32*)(this_ + 0x2b8))) {
+            if (Player_ReleaseGrab(*(s32*)(this_ + 0x2b8))) {
                 *(u32*)(this_ + 0x230) &= ~0x4000;
                 *(s32*)(this_ + 0x2c0) = -1;
             } else {
@@ -439,10 +439,10 @@ extern "C" void UpdateEmitterPosition(void* a, char* b, s32 c, s32 d, s32 e);
 extern "C" s32 Actor_FindPlayerInRange(char* this_, char* pos, f32 f);
 extern "C" void LerpToward(f32* out, f32 v, f32 lo, f32 hi);
 extern "C" void* GetPlayerPosition(s32 i);
-extern "C" void fn_8023DFF4(s32 i, void* pos);
-extern "C" void fn_80230498(s32 i, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void Player_AddDisplacement(s32 i, void* pos);
+extern "C" void SetPlayerPoseAtPosition(s32 i, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" s32 fn_8023CBC0(s32 i);
-extern "C" u8 fn_8022DD74(s32 player);
+extern "C" u8 Player_ReleaseGrab(s32 player);
 extern "C" const f32 lbl_8053FA3C;
 extern "C" const f32 lbl_8053FA80;
 extern const f32 lbl_8053FA5C;
@@ -451,81 +451,84 @@ extern const f32 lbl_8053FA64;
 extern const f32 lbl_8053FA70;
 extern const f32 lbl_8053FA84;
 extern "C" void* SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
-extern "C" u8 fn_8022DCD8(s32 i);
+extern "C" u8 Player_IsGrabbed(s32 i);
 extern "C" u8 fn_80230188(s32 i);
 extern "C" void fn_80230224(s32 i, s32 b);
 #pragma inline_depth(5)
-extern "C" void fn_8020EB08(char* this_) {
-    JGeometry::TVec3<f32> push;
-    JGeometry::TVec3<f32> d;
-    JGeometry::TVec3<f32> b;
-    JGeometry::TVec3<f32> a;
+extern "C" void Flor_UpdatePlayerTarget(char* flor) {
+    // Track a nearby player, pull them toward Flor during capture, and retry pending releases.
+    FlorState* state = (FlorState*)(flor + 0x248);
+    FlorTarget* target = (FlorTarget*)(flor + 0x2b4);
+    JGeometry::TVec3<f32> pull;
+    JGeometry::TVec3<f32> displacement;
+    JGeometry::TVec3<f32> nextPos;
+    JGeometry::TVec3<f32> playerPos;
     f32 y;
     f32 z;
     f32 x;
-    s32 r;
-    UpdateEmitterPosition(*(void**)(this_ + 0x2b0), this_ + 0xc, 0, 0, 1);
-    switch (*(s32*)(this_ + 0x248)) {
+    s32 candidate;
+    UpdateEmitterPosition(*(void**)(flor + 0x2b0), flor + 0xc, 0, 0, 1);
+    switch (state->current) {
     case 1:
     case 2:
     case 3:
-        if (*(s32*)(this_ + 0x2b8) >= 0) {
-            *(s32*)(this_ + 0x2bc) += 1;
+        if (target->player >= 0) {
+            target->unk_2bc += 1;
         }
-        r = Actor_FindPlayerInRange(this_, this_ + 0xc, lbl_8053FA2C);
-        if (r != *(s32*)(this_ + 0x2b8)) {
-            if (*(s32*)(this_ + 0x2b8) < 0) {
-                *(s32*)(this_ + 0x2b8) = r;
-                *(s32*)(this_ + 0x2bc) = 0;
-            } else if (r < 0) {
-                *(s32*)(this_ + 0x2b8) = -1;
-                *(s32*)(this_ + 0x2bc) = 0;
-            } else if (*(s32*)(this_ + 0x2bc) >= 0x2d) {
-                *(s32*)(this_ + 0x2b8) = r;
-                *(s32*)(this_ + 0x2bc) = 0;
+        candidate = Actor_FindPlayerInRange(flor, flor + 0xc, 0.0f);
+        if (candidate != target->player) {
+            if (target->player < 0) {
+                target->player = candidate;
+                target->unk_2bc = 0;
+            } else if (candidate < 0) {
+                target->player = -1;
+                target->unk_2bc = 0;
+            } else if (target->unk_2bc >= 45) {
+                target->player = candidate;
+                target->unk_2bc = 0;
             }
         }
         break;
     }
     {
-        u8 ok = 0;
-        switch (*(s32*)(this_ + 0x248)) {
+        u8 pullPlayer = 0;
+        switch (state->current) {
         case 5:
         case 6:
         case 7:
-            ok = 1;
+            pullPlayer = 1;
             break;
         }
-        if (ok) {
-            a = *(JGeometry::TVec3<f32>*)GetPlayerPosition(*(s32*)(this_ + 0x2b8));
-            b = a;
-            if (*(s32*)(this_ + 0x248) == 6) {
-                x = *(f32*)(this_ + 0xc);
-                y = *(f32*)(this_ + 0x10);
-                z = lbl_8053FA3C;
+        if (pullPlayer) {
+            playerPos = *(JGeometry::TVec3<f32>*)GetPlayerPosition(target->player);
+            nextPos = playerPos;
+            if (state->current == 6) {
+                x = *(f32*)(flor + 0xc);
+                y = *(f32*)(flor + 0x10);
+                z = 16.0f;
             } else {
-                x = *(f32*)(this_ + 0xc);
-                y = *(f32*)(this_ + 0x10);
-                z = lbl_8053FA2C;
+                x = *(f32*)(flor + 0xc);
+                y = *(f32*)(flor + 0x10);
+                z = 0.0f;
             }
-            LerpToward(&b.x, x, lbl_8053FA80, lbl_8053FA2C);
-            LerpToward(&b.y, y, lbl_8053FA80, lbl_8053FA2C);
-            LerpToward(&b.z, z, lbl_8053FA80, lbl_8053FA2C);
-            if (*(s32*)(this_ + 0x248) == 5) {
-                fn_80230498(*(s32*)(this_ + 0x2b8), &b, (u16)fn_8023CBC0(*(s32*)(this_ + 0x2b8)), 0xff, -0x80, -0x80, 1);
+            LerpToward(&nextPos.x, x, 0.2f, 0.0f);
+            LerpToward(&nextPos.y, y, 0.2f, 0.0f);
+            LerpToward(&nextPos.z, z, 0.2f, 0.0f);
+            if (state->current == 5) {
+                SetPlayerPoseAtPosition(target->player, &nextPos, (u16)fn_8023CBC0(target->player), 0xff, -0x80, -0x80, 1);
             } else {
-                JGeometry::TVec3<f32> v(b);
-                v.sub(a);
-                push = v;
-                d = push;
-                fn_8023DFF4(*(s32*)(this_ + 0x2b8), &d);
+                JGeometry::TVec3<f32> delta(nextPos);
+                delta.sub(playerPos);
+                pull = delta;
+                displacement = pull;
+                Player_AddDisplacement(target->player, &displacement);
             }
         }
     }
-    if (*(u32*)(this_ + 0x230) & 0x4000) {
-        if (fn_8022DD74(*(s32*)(this_ + 0x2c0))) {
-            *(u32*)(this_ + 0x230) &= ~0x4000;
-            *(s32*)(this_ + 0x2c0) = -1;
+    if (*(u32*)(flor + 0x230) & 0x4000) {
+        if (Player_ReleaseGrab(target->linkedPlayer)) {
+            *(u32*)(flor + 0x230) &= ~0x4000;
+            target->linkedPlayer = -1;
         }
     }
 }
@@ -608,8 +611,8 @@ extern "C" void fn_8020ED5C(char* flor, s32 nextState) {
         break;
     case 4:
         if (target.player >= 0) {
-            if (fn_8022DCD8(target.player)) {
-                if (fn_8022DD74(target.player)) {
+            if (Player_IsGrabbed(target.player)) {
+                if (Player_ReleaseGrab(target.player)) {
                     *(u32*)(flor + 0x230) &= ~0x4000;
                     target.linkedPlayer = -1;
                 } else {
@@ -864,81 +867,83 @@ struct FlorResMgr {
     virtual void v03();
     virtual void* getRes(u32 type, const char* name);
 };
-extern char* lbl_8053AAF8;
-extern char lbl_8046A430[];
-extern "C" void fn_802F86CC(void* mgr, void* pos, void* res, s32 id, void* data, f32 a, f32 b);
+extern char* gGameContext;
+extern char sFlorEnemySobName[];
+extern "C" void Map_DrawSpriteFrame(void* mgr, void* pos, void* res, s32 id, void* data, f32 a, f32 b);
 
-extern "C" void fn_8020DB74(char* this_) {
-    switch (*(s32*)(this_ + 0x248)) {
+extern "C" void Flor_DrawSprite(char* flor) {
+    // Shake the visible sprite after 60 frames in state 4 and mirror it when flagged.
+    const FlorState* state = (const FlorState*)(flor + 0x248);
+    switch (state->current) {
     case 0:
     case 1:
     case 10:
         break;
     default: {
-    JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)(this_ + 0xc));
-    if (*(s32*)(this_ + 0x248) == 4 && *(s32*)(this_ + 0x24c) >= 60) {
-        if (*(s32*)(this_ + 0x24c) % 4 < 2) {
-            pos.x += lbl_8053FA28;
-        } else {
-            pos.x -= lbl_8053FA28;
+        JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)(flor + 0xc));
+        if (state->current == 4 && state->frames >= 60) {
+            if (state->frames % 4 < 2) {
+                pos.x += 1.0f;
+            } else {
+                pos.x -= 1.0f;
+            }
         }
-    }
-    u8 buf[0x3c];
-    f32 mtx[3][4];
+            u8 draw[0x3c];
+        f32 mirror[3][4];
 
-    *(s32*)(buf + 0x10) = -1;
-    *(s32*)(buf + 0x14) = -1;
+        *(s32*)(draw + 0x10) = -1;
+        *(s32*)(draw + 0x14) = -1;
 
-    for (u8 i = 0; i < 16; i++) {
-        buf[i] = i;
-    }
+        for (u8 i = 0; i < 16; i++) {
+            draw[i] = i;
+        }
 
-    *(s32*)(buf + 0x10) = -1;
-    *(s32*)(buf + 0x14) = 0;
-    *(s32*)(buf + 0x18) = 0;
-    buf[0x1c] = 0;
-    buf[0x1d] = 0;
-    buf[0x1e] = 0;
-    buf[0x1f] = 1;
-    buf[0x20] = 1;
-    buf[0x21] = 0;
-    buf[0x22] = 0;
-    buf[0x23] = 0;
-    buf[0x24] = 0;
-    buf[0x25] = 0;
-    buf[0x26] = 1;
-    *(s32*)(buf + 0x28) = 3;
-    buf[0x2c] = 1;
-    buf[0x2d] = 0;
-    buf[0x2e] = 0;
-    *(s32*)(buf + 0x30) = -1;
-    *(s32*)(buf + 0x34) = 0;
-    *(s32*)(buf + 0x38) = 2;
-    buf[0x1c] = 0;
-    buf[0x1d] = 0;
+        *(s32*)(draw + 0x10) = -1;
+        *(s32*)(draw + 0x14) = 0;
+        *(s32*)(draw + 0x18) = 0;
+        draw[0x1c] = 0;
+        draw[0x1d] = 0;
+        draw[0x1e] = 0;
+        draw[0x1f] = 1;
+        draw[0x20] = 1;
+        draw[0x21] = 0;
+        draw[0x22] = 0;
+        draw[0x23] = 0;
+        draw[0x24] = 0;
+        draw[0x25] = 0;
+        draw[0x26] = 1;
+        *(s32*)(draw + 0x28) = 3;
+        draw[0x2c] = 1;
+        draw[0x2d] = 0;
+        draw[0x2e] = 0;
+        *(s32*)(draw + 0x30) = -1;
+        *(s32*)(draw + 0x34) = 0;
+        *(s32*)(draw + 0x38) = 2;
+        draw[0x1c] = 0;
+        draw[0x1d] = 0;
 
-    if (*(u32*)(this_ + 0x230) & 0x8000) {
-        f32 zero = lbl_8053FA2C;
-        mtx[0][3] = zero;
-        mtx[1][3] = zero;
-        mtx[2][3] = zero;
-        mtx[0][0] = lbl_8053FA30;
-        mtx[0][1] = zero;
-        mtx[0][2] = zero;
-        mtx[1][0] = zero;
-        mtx[1][1] = lbl_8053FA28;
-        mtx[1][2] = zero;
-        mtx[2][0] = zero;
-        mtx[2][1] = zero;
-        mtx[2][2] = mtx[1][1];
-        *(void**)(buf + 0x18) = mtx;
-    }
-    s32 id = *(s32*)(this_ + 0x280) + 0x321;
-    if (*(s32*)(this_ + 0x4) < 8) {
-        void* res = ((FlorResMgr*)*(void**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('SOB ', lbl_8046A430);
-        fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &pos, res, id, buf, lbl_8053FA28, lbl_8053FA28);
-    }
-    break;
+        if (*(u32*)(flor + 0x230) & 0x8000) {
+            f32 zero = 0.0f;
+            mirror[0][3] = zero;
+            mirror[1][3] = zero;
+            mirror[2][3] = zero;
+            mirror[0][0] = -1.0f;
+            mirror[0][1] = zero;
+            mirror[0][2] = zero;
+            mirror[1][0] = zero;
+            mirror[1][1] = 1.0f;
+            mirror[1][2] = zero;
+            mirror[2][0] = zero;
+            mirror[2][1] = zero;
+            mirror[2][2] = mirror[1][1];
+            *(void**)(draw + 0x18) = mirror;
+        }
+        s32 frameId = *(s32*)(flor + 0x280) + 0x321;
+        if (*(s32*)(flor + 0x4) < 8) {
+            void* sprites = ((FlorResMgr*)*(void**)(gGameContext + GAME_UI_ARCHIVE))->getRes('SOB ', sFlorEnemySobName);
+            Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), &pos, sprites, frameId, draw, 1.0f, 1.0f);
+        }
+        break;
     }
     }
 }

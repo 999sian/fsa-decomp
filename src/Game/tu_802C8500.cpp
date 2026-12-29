@@ -38,9 +38,9 @@ extern const f32 lbl_80540D58;
 extern const f32 lbl_80540D5C;
 extern const f32 lbl_80540D68;
 extern const f32 lbl_80540D6C;
-extern u8* lbl_8053AB10;
+extern u8* gGraphicsMgr;
 extern u8* lbl_8053AC98;
-extern "C" s32 fn_8023AF14(f32* box, u32 room, s32 flag, f32 z);
+extern "C" s32 FindPlayerInBox(f32* box, u32 room, s32 flag, f32 z);
 extern "C" u16 fn_80226998(f32* pos, u32 room);
 extern "C" void fn_802A3884(u8* mgr, f32* pos, s32 flag, u32 room, u16 n);
 extern "C" void fn_802A3948(u8* mgr, f32* pos, s32 flag, u32 room, u32 anim);
@@ -97,7 +97,7 @@ extern "C" s32 fn_802C8530(u8* p) {
 }
 
 extern "C" void SpawnParticleEffect(u32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" void fn_801F0D20(u8* p, u32 code);
+extern "C" void Actor_PlayJingle(u8* p, u32 code);
 extern "C" void Actor_PlaySound(u8* p, u32 code, u32 z);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 extern u32 sTileSwitchGbaEffectKind[];
@@ -145,10 +145,10 @@ extern "C" void TileSwitch_PlayActivateEffect(u8* tileSwitch, u8 playSound) {
                 Actor_PlaySound(tileSwitch, 0x30003, 0);
             }
             if (*(s32*)(tileSwitch + 0x240) == 2) {
-                fn_801F0D20(tileSwitch, 0x42);
+                Actor_PlayJingle(tileSwitch, 0x42);
             }
             if (*(s32*)(tileSwitch + 0x240) == 3) {
-                fn_801F0D20(tileSwitch, 3);
+                Actor_PlayJingle(tileSwitch, 3);
             }
         }
     }
@@ -174,7 +174,7 @@ extern "C" void fn_802C89FC(u8* tileSwitch) {
         worldBounds[1] += y;
         worldBounds[2] += x;
         worldBounds[3] += y;
-        s32 playerIndex = fn_8023AF14(worldBounds, *(u32*)(tileSwitch + 0x4), 0, lbl_80540D5C);
+        s32 playerIndex = FindPlayerInBox(worldBounds, *(u32*)(tileSwitch + 0x4), 0, lbl_80540D5C);
         s32 state = *(s32*)(tileSwitch + 0x230);
         switch (state) {
         case 0:
@@ -184,7 +184,7 @@ extern "C" void fn_802C89FC(u8* tileSwitch) {
             {
                 s32 activeTile = *(s32*)(tileSwitch + 0x234);
                 if (activeTile == 0x30 || activeTile == 0x10) {
-                    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), *(s32*)(tileSwitch + 0x250), (u16)activeTile);
+                    MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), *(s32*)(tileSwitch + 0x250), (u16)activeTile);
                 } else {
                     u16 currentTile = fn_80226998((f32*)(tileSwitch + 0xc), *(u32*)(tileSwitch + 0x4));
                     if (currentTile == 2) {
@@ -220,7 +220,7 @@ extern "C" void fn_802C89FC(u8* tileSwitch) {
             if (((ActorV*)tileSwitch)->s2C() == 1) {
                 s32 activeTile = *(s32*)(tileSwitch + 0x234);
                 if (activeTile == 0x30 || activeTile == 0x10) {
-                    MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), *(s32*)(tileSwitch + 0x250), (u16)activeTile);
+                    MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), *(s32*)(tileSwitch + 0x250), (u16)activeTile);
                 } else {
                     u16 currentTile = fn_80226998((f32*)(tileSwitch + 0xc), *(u32*)(tileSwitch + 0x4));
                     if (currentTile == 2) {
@@ -259,7 +259,7 @@ extern "C" void fn_802C89FC(u8* tileSwitch) {
 
 extern "C" void* GetAreaManager(void);
 extern "C" void __dt__5ActorFv(void* this_, s32 flag);
-extern "C" s32 fn_80226BC4(f32* pos, u32 id);
+extern "C" s32 Map_GetTileIndexAtPosition(f32* pos, u32 id);
 extern "C" s32 fn_802D4C10(void* mgr, u32 id, u16 idx);
 extern "C" void fn_802D7D00(void* mgr, u32 id, s32 idx, s32 flag);
 extern char lbl_804A8E40[];
@@ -272,7 +272,7 @@ extern "C" u8* fn_802C8E60(u8* p, s16 n) {
             f32 x = *(f32*)(p + 0xc);
             pos[0] = x;
             pos[1] = y;
-            s32 idx = fn_80226BC4(pos, *(u32*)(p + 0x4));
+            s32 idx = Map_GetTileIndexAtPosition(pos, *(u32*)(p + 0x4));
             s32 slot = fn_802D4C10(GetAreaManager(), *(u32*)(p + 0x4), (u16)idx);
             if (slot != -1) {
                 fn_802D7D00(GetAreaManager(), *(u32*)(p + 0x4), slot, 0);
@@ -292,8 +292,8 @@ extern "C" void fn_802D4874(void* mgr, s32 room, u16 id, void* a, void* b);
 extern "C" u8 fn_802D49A8(void* mgr, s32 room, u16 id);
 extern "C" u16 MapData_GetTile(void* mgr, s32 room, s32 id);
 extern "C" void MapData_SetTile(void* mgr, s32 room, s32 id, u16 frame);
-extern u8* lbl_8053AAF8;
-extern u8* lbl_8053AB10;
+extern u8* gGameContext;
+extern u8* gGraphicsMgr;
 static inline void key0InitialCheck(char* this_, u32 n, s32& go) {
     go = 0;
     s32 mode = *(s32*)(this_ + 0x248);
@@ -323,11 +323,11 @@ extern "C" void TileSwitch_Init(char* tileSwitch) {
     f32 pos[2];
     f32 y;
     s32 enabled;
-    key0InitialCheck(tileSwitch, Game_CountActivePlayers(lbl_8053AAF8), enabled);
+    key0InitialCheck(tileSwitch, Game_CountActivePlayers(gGameContext), enabled);
     y = *(f32*)(tileSwitch + 0x10);
     pos[0] = *(f32*)(tileSwitch + 0xc);
     pos[1] = y;
-    *(s32*)(tileSwitch + 0x250) = fn_80226BC4(pos, *(s32*)(tileSwitch + 0x4));
+    *(s32*)(tileSwitch + 0x250) = Map_GetTileIndexAtPosition(pos, *(s32*)(tileSwitch + 0x4));
     if (fn_802D4ADC(GetAreaManager(), *(s32*)(tileSwitch + 0x4), (u16)*(s32*)(tileSwitch + 0x250)) == 1) {
         if (*(s32*)(tileSwitch + 0x234) != 0x30) {
             enabled = 0;
@@ -348,19 +348,19 @@ extern "C" void TileSwitch_Init(char* tileSwitch) {
         } else {
             *(u8*)(tileSwitch + 0x24c) = 0;
         }
-        *(u16*)(tileSwitch + 0x254) = MapData_GetTile(*(void**)(lbl_8053AB10 + 0x20), *(s32*)(tileSwitch + 0x4), *(s32*)(tileSwitch + 0x250));
+        *(u16*)(tileSwitch + 0x254) = MapData_GetTile(*(void**)(gGraphicsMgr + 0x20), *(s32*)(tileSwitch + 0x4), *(s32*)(tileSwitch + 0x250));
         *(s32*)(tileSwitch + 0x230) = 0;
         if (*(s32*)(tileSwitch + 0x234) == 0x30) {
             *(s32*)(tileSwitch + 0x240) = 2;
             fn_802D4874(GetAreaManager(), *(s32*)(tileSwitch + 0x4), (u16)*(s32*)(tileSwitch + 0x250), tileInfoA, tileInfoB);
             if (fn_802D4ADC(GetAreaManager(), *(s32*)(tileSwitch + 0x4), (u16)*(s32*)(tileSwitch + 0x250)) == 1) {
                 *(s32*)(tileSwitch + 0x234) = 0x10;
-                MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), *(s32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), *(s32*)(tileSwitch + 0x250), (u16)*(s32*)(tileSwitch + 0x234));
+                MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), *(s32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), *(s32*)(tileSwitch + 0x250), (u16)*(s32*)(tileSwitch + 0x234));
                 *(u8*)(tileSwitch + 0x11c) = 0;
             }
         } else if (*(s32*)(tileSwitch + 0x234) >= 0x8b && *(s32*)(tileSwitch + 0x234) <= 0x8e) {
             if (fn_802D49A8(GetAreaManager(), *(s32*)(tileSwitch + 0x4), (u16)*(s32*)(tileSwitch + 0x250)) == 1) {
-                MapData_SetTile(*(void**)(lbl_8053AB10 + 0x20), *(s32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), *(s32*)(tileSwitch + 0x250), (u16)*(s32*)(tileSwitch + 0x234));
+                MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), *(s32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), *(s32*)(tileSwitch + 0x250), (u16)*(s32*)(tileSwitch + 0x234));
                 *(s32*)(tileSwitch + 0x230) = 1;
             }
         } else if (*(s32*)(tileSwitch + 0x234) == 0x17 || *(s32*)(tileSwitch + 0x234) == 0x16) {

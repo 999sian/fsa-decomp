@@ -46,22 +46,22 @@ static inline f32 calcLayerOffset(f32 z, const u8* e) {
     return (f32)(a * 0x400 + b * 0x80);
 }
 
-extern "C" void* lbl_8053AAF8;
+extern "C" void* gGameContext;
 extern "C" u8* GetAreaManager(void);
 extern "C" u8 fn_802DCD0C(void);
 extern "C" u8 fn_80239D38(void);
 extern "C" u8 lbl_80529DEC[];
-extern "C" u8* lbl_8053AEC8;
-extern "C" void* lbl_8053AB10;
+extern "C" u8* gGameOver;
+extern "C" void* gGraphicsMgr;
 extern "C" const char lbl_80467508[];
 extern "C" void fn_8013ABCC(void* obj, Vec* pos, Mtx mtx);
 
 extern "C" void* fn_801902C0(void) {
-    return *(void**)((u8*)*(void**)((u8*)lbl_8053AAF8 + 4) + 0x20);
+    return *(void**)((u8*)*(void**)((u8*)gGameContext + 4) + 0x20);
 }
 
 extern "C" void fn_8013ABCC(void* obj, Vec* pos, Mtx mtx);
-extern "C" void fn_802F6CF4(void* obj, JGeometry::TVec3f* pos, void* res, DrawRec* rec);
+extern "C" void SpriteMgr_DrawTileMap(void* obj, JGeometry::TVec3f* pos, void* res, DrawRec* rec);
 extern "C" void fn_801902D0(u8* p) {
     struct ResMgr {
         virtual void v0();
@@ -224,8 +224,8 @@ extern "C" void fn_801902D0(u8* p) {
             *(s8*)&rec.b1c = -1;
             rec.b1d = -1;
             fn_8013ABCC(*(void**)(cur + 0x62c), &v, m);
-            fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos,
-                        (*(ResMgr**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes(0x534d5020, lbl_80467508), &rec);
+            SpriteMgr_DrawTileMap(((void**)gGraphicsMgr)[8], &pos,
+                        (*(ResMgr**)((u8*)gGameContext + GAME_UI_ARCHIVE))->getRes(0x534d5020, lbl_80467508), &rec);
         }
     }
     if (*(void**)(p + 0x7ac) != NULL && p[0x7a8] != 0) {
@@ -348,7 +348,7 @@ extern "C" void fn_80190DC8(u8* p) {
             *(s32*)(p + 0x7a0) = *(s32*)(p + 0x7a0) + 1;
         } else {
             *(s32*)(p + 0x7a0) = 0;
-            u8* g = (u8*)lbl_8053AAF8;
+            u8* g = (u8*)gGameContext;
             *(u32*)(g + GAME_RNG_SEED) = *(u32*)(g + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
             u32 bits = (*(u32*)(g + GAME_RNG_SEED) >> 9) | 0x3f800000;
             *(s32*)(p + 0x7a4) = (s32)(120.0f * (*(f32*)&bits - 1.0f));
@@ -376,7 +376,7 @@ extern "C" void fn_80190DC8(u8* p) {
 
 extern "C" void fn_801914C4(u8* p) {
     bool f;
-    u8* g = (u8*)lbl_8053AAF8;
+    u8* g = (u8*)gGameContext;
     if (g[0x7f] != 0) {
         s32 x = (*(s32*)(g + 0x4c) == 7 || *(s32*)(g + 0x4c) == 8 || *(s32*)(g + 0x4c) == 9 || *(s32*)(g + 0x4c) == 0x16 || *(s32*)(g + 0x4c) == 0xa || *(s32*)(g + 0x4c) == 0xb);
         f = x;
@@ -390,7 +390,7 @@ extern "C" void fn_801914C4(u8* p) {
             goto end;
         }
     }
-    g = (u8*)lbl_8053AAF8;
+    g = (u8*)gGameContext;
     if (g[0x94] != 0 || g[0x96] != 0) {
         goto end;
     }
@@ -399,7 +399,7 @@ extern "C" void fn_801914C4(u8* p) {
         if (fn_80239D38()) {
             goto end;
         }
-        g = (u8*)lbl_8053AAF8;
+        g = (u8*)gGameContext;
         if (*(s32*)(g + 0x4c) == 0xb) {
             b = true;
         } else {
@@ -409,7 +409,7 @@ extern "C" void fn_801914C4(u8* p) {
             goto end;
         }
     }
-    if (lbl_80529DEC[SHARED_FLAG_OFFSET(0x240)] == 0 && lbl_8053AEC8[0x5d] == 0) {
+    if (lbl_80529DEC[SHARED_FLAG_OFFSET(0x240)] == 0 && gGameOver[0x5d] == 0) {
         p[0x64] = 0;
         p[0xc4] = 0;
         p[0x124] = 0;

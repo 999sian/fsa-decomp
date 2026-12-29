@@ -22,7 +22,7 @@ extern "C" u8 fn_8023A51C(s32 player);
 extern "C" s32 GetPlayerRoom(s32 player);
 
 extern "C" u8 fn_8030C2A8(void* p);
-extern u8* lbl_8053AB10;
+extern u8* gGraphicsMgr;
 
 struct ActorV {
     virtual void s00();
@@ -72,7 +72,7 @@ extern "C" void fn_802B9D10(ActorV* this_) {
                     this_->s10(0xff, 1);
                     return;
                 }
-                if (((u8(*)(void*, void*))fn_8030C2A8)(*(void**)(lbl_8053AB10 + 0x24), pos) == 1) {
+                if (((u8(*)(void*, void*))fn_8030C2A8)(*(void**)(gGraphicsMgr + 0x24), pos) == 1) {
                     this_->s10(0xff, 1);
                     return;
                 }

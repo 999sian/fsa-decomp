@@ -8,18 +8,18 @@ extern const f32 lbl_8053D5A0;
 extern const f32 lbl_8053D5EC;
 extern const f32 lbl_8053D5F0;
 extern const f32 lbl_8053D5F4;
-extern "C" void fn_801F0D20(void*,s32);
+extern "C" void Actor_PlayJingle(void*,s32);
 extern const f32 lbl_8053D5A4;
 extern "C" s32 fn_8023B004(void*,s32);
-extern "C" void fn_80230FD0(s32,u32);
+extern "C" void PlayPlayerSoundByIndex(s32,u32);
 extern "C" void ApproachClamped(f32*,f32,f32,f32);
 extern "C" void fn_801F2B20(void*,s32);
-extern "C" u8 fn_801F2B7C(void*,s32,s32,s32);
+extern "C" u8 Actor_HitOverlappingPlayers(void*,s32,s32,s32);
 extern "C" u8 Player_IsEnabled(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" f32* GetPlayerPosition(s32);
-extern "C" void fn_8023DFF4(s32,void*);
-extern "C" void fn_80239914(void*,s32,u32);
+extern "C" void Player_AddDisplacement(s32,void*);
+extern "C" void Players_RegisterArea(void*,s32,u32);
 extern "C" void UpdateEmitterPosition(s32,void*,s32,s32,s32);
 extern const u8 lbl_80466110[];
 extern u8 lbl_804A0310[];
@@ -40,7 +40,7 @@ static const f32 sFlmeAttackBox[4][4] = {
     {-6.0f, -88.0f, 6.0f, 0.0f},
 };
 #pragma pop
-extern u8* lbl_8053AAF8;
+extern u8* gGameContext;
 extern const f32 lbl_8053D5A8;
 extern const f32 lbl_8053D5AC;
 extern const f32 lbl_8053D5B0;
@@ -120,7 +120,7 @@ extern "C" void fn_8015DF7C(char* p) {
  box.addPos(x,y);
  if(*(s32*)(p+0x254)!=0){
  s32 player=fn_8023B004(&box,*(s32*)(p+4));
- if(player>=0){if(*(s32*)(p+0x244)==0){fn_801F0D20(p,3);fn_80230FD0(player,0x30009);*(s32*)(p+0x244)=1;}}
+ if(player>=0){if(*(s32*)(p+0x244)==0){Actor_PlayJingle(p,3);PlayPlayerSoundByIndex(player,0x30009);*(s32*)(p+0x244)=1;}}
  else *(s32*)(p+0x244)=0;
  return;
  }
@@ -132,11 +132,11 @@ extern "C" void fn_8015DF7C(char* p) {
  if(*(s32*)(p+0x258)==1){((JGeometry::TVec2<f32>*)(p+0x60))->scale(lbl_8053D5A8);((JGeometry::TVec2<f32>*)(p+0x68))->scale(lbl_8053D5A8);}
  if(*(f32*)(p+0x260)>lbl_8053D5AC){
  fn_801F2B20(p,5);
- if(!fn_801F2B7C(p,*(s32*)(p+0x114),-1,9)&&lbl_8053AAF8[0x7f]==1){
+ if(!Actor_HitOverlappingPlayers(p,*(s32*)(p+0x114),-1,9)&&gGameContext[0x7f]==1){
  {s32 k=*(s32*)(p+0x98);((JGeometry::TBox2f*)(p+0x80))->i.set(sFlmeAttackBox[k][0],sFlmeAttackBox[k][1]);((JGeometry::TBox2f*)(p+0x80))->f.set(sFlmeAttackBox[k][2],sFlmeAttackBox[k][3]);}
  if(*(s32*)(p+0x258)==1){((JGeometry::TVec2<f32>*)(p+0x80))->scale(lbl_8053D5A8);((JGeometry::TVec2<f32>*)(p+0x88))->scale(lbl_8053D5A8);}
  box=*(JGeometry::TBox2f*)(p+0x80);box.addPos(x,y);
- fn_80239914(&box,*(s32*)(p+4),*(u32*)(p+0x198));
+ Players_RegisterArea(&box,*(s32*)(p+4),*(u32*)(p+0x198));
  }}
  }else{
  if(*(u16*)(p+0x94)==5){
@@ -148,7 +148,7 @@ extern "C" void fn_8015DF7C(char* p) {
  }
  box=*(JGeometry::TBox2f*)(p+0x60);box.addPos(x,y);
  fn_801F2B20(p,5);
- if(!fn_801F2B7C(p,*(s32*)(p+0x114),-1,9)){
+ if(!Actor_HitOverlappingPlayers(p,*(s32*)(p+0x114),-1,9)){
  for(s32 i=0;i<4;i++){
  if(Player_IsEnabled(i)&&GetPlayerRoom(i)!=8){
  f32* src=GetPlayerPosition(i);
@@ -157,7 +157,7 @@ extern "C" void fn_8015DF7C(char* p) {
  d.x=sx-*(f32*)(p+0xc);savedDelta.y=sy;
  d.y=sy-*(f32*)(p+0x10);savedDelta.x=sx;
  savedDelta.x=d.x;savedDelta.y=d.y;
- if(d.squared()<lbl_8053D5E4){d.normalize();if(!(d.squared()<=JGeometry::TUtilf::epsilon()))d.scale(lbl_8053D5F8);pos.set(d.x,d.y,lbl_8053D5EC);fn_8023DFF4(i,&pos);}
+ if(d.squared()<lbl_8053D5E4){d.normalize();if(!(d.squared()<=JGeometry::TUtilf::epsilon()))d.scale(lbl_8053D5F8);pos.set(d.x,d.y,lbl_8053D5EC);Player_AddDisplacement(i,&pos);}
  }}}
  }
  }else{
@@ -248,11 +248,11 @@ struct FlmeColor {
     u8 r, g, b, a;
 };
 extern "C" void LightRenderer_DrawShadow(void* mgr, u32 id, void* pos, FlmeColor col, f32 radius);
-extern void** lbl_8053AB10;
+extern void** gGraphicsMgr;
 
 static inline void flmeLight(char* this_, f32 r) {
     u32 id = *(u32*)(this_ + 0x4);
-    LightRenderer_DrawShadow(lbl_8053AB10[0xb], id, this_ + 0xc, FlmeColor(0, 0, 0, 0x80), r);
+    LightRenderer_DrawShadow(gGraphicsMgr[0xb], id, this_ + 0xc, FlmeColor(0, 0, 0, 0x80), r);
 }
 
 // FLME light source
@@ -419,7 +419,7 @@ extern const f32 lbl_8053D5A4;
 extern const f32 lbl_8053D610;
 extern const f32 lbl_8053D614;
 extern u16 lbl_80539F70[4];
-extern "C" void fn_801F0D20(void* p, s32 a);
+extern "C" void Actor_PlayJingle(void* p, s32 a);
 extern "C" void Actor_FindNearestPlayer(void* p, s32 a, s32 b, s32* out, f32* dist, s32 c, s32 d, s32 e);
 extern "C" void Actor_PlaySound(void* target, u32 effectId, s32 flag);
 
@@ -432,7 +432,7 @@ extern "C" void fn_8015EA2C(char* actor) {
     case 0:
         if (flame->v11()) {
             if (*(s32*)(actor + 0x240) != 0 && (*(u16*)(actor + 0x94) == 4 || *(u16*)(actor + 0x94) == 5)) {
-                fn_801F0D20(actor, 3);
+                Actor_PlayJingle(actor, 3);
             }
             *(s32*)(actor + 0x240) = 0;
             if (*(u16*)(actor + 0x94) == 6) {

@@ -10,7 +10,7 @@ extern "C" void Actor_DrawSprite(void* actor, const char* file, s32 idx, f32 sx,
 extern void* lbl_804A0868[];
 
 struct PopoGame { u8 pad[GAME_RNG_SEED]; JMARandFast rnd; };
-extern PopoGame* lbl_8053AAF8;
+extern PopoGame* gGameContext;
 
 struct PopoActor {
     /* 0x000 */ void* mVtable;
@@ -54,8 +54,8 @@ extern "C" void fn_801721D0(PopoActor* this_) {
 
 extern "C" s32 fn_801F3D94(void* this_, s32 a);
 extern "C" u8 fn_801F305C(void* this_);
-extern "C" u8 fn_801F2618(void* this_, void* out, s32 a);
-extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
+extern "C" u8 Actor_ResolveTerrainCollision(void* this_, void* out, s32 a);
+extern "C" u8 Actor_HitOverlappingPlayers(void* this_, s32 a, s32 b, s32 c);
 extern "C" void ApproachClamped(f32* p, f32 a, f32 b, f32 c);
 
 static inline f32 popoSin(s16 v) { return JMath::sincosTable_.mTable[(u16)v >> 5].first; }
@@ -81,25 +81,25 @@ extern "C" void Popo_Update(PopoActor* this_) {
         this_->mSpawnParam = 0;
     }
     if (fn_801F3D94(this_, 1) != 0 || fn_801F305C(this_)) {
-        fn_801F2618(this_, 0, 0);
+        Actor_ResolveTerrainCollision(this_, 0, 0);
         return;
     }
     ApproachClamped(&this_->mVel.x, this_->mTargetVel.x, 0.3f, 1.0f);
     ApproachClamped(&this_->mVel.y, this_->mTargetVel.y, 0.3f, 1.0f);
     this_->mPos.add(this_->mVel);
-    fn_801F2B7C(this_, -100, -1, 1);
-    fn_801F2618(this_, 0, 0);
+    Actor_HitOverlappingPlayers(this_, -100, -1, 1);
+    Actor_ResolveTerrainCollision(this_, 0, 0);
     switch (this_->mState) {
     case 0:
         if (this_->mTimers[1] == 0) {
-            PopoGame* game = lbl_8053AAF8;
+            PopoGame* game = gGameContext;
             this_->mTimers[1] = (s32)(10.0f * game->rnd.get_ufloat_1()) + 10;
             this_->mMoveToggle = this_->mMoveToggle + 1;
             this_->mMoveToggle = this_->mMoveToggle & 1;
             if (this_->mMoveToggle == 0) {
-                PopoGame* gameX = lbl_8053AAF8;
+                PopoGame* gameX = gGameContext;
                 this_->mTargetVel.x = 0.5f * popoSin((s16)(s32)(65536.0f * gameX->rnd.get_ufloat_1()));
-                PopoGame* gameY = lbl_8053AAF8;
+                PopoGame* gameY = gGameContext;
                 this_->mTargetVel.y = 0.5f * popoCos((s16)(s32)(65536.0f * gameY->rnd.get_ufloat_1()));
             } else {
                 this_->mTargetVel.x = 0.0f;
@@ -146,9 +146,9 @@ extern "C" void fn_80172530(PopoActor* this_) {
     this_->mVel.y = 0.0f;
     this_->mVel.z = 0.0f;
     this_->mCollisionMask = 0x11101;
-    PopoGame* g = lbl_8053AAF8;
+    PopoGame* g = gGameContext;
     this_->mMoveToggle = (s32)(1.99f * g->rnd.get_ufloat_1());
-    PopoGame* g2 = lbl_8053AAF8;
+    PopoGame* g2 = gGameContext;
     this_->mTimers[1] = (s32)(10.0f * g2->rnd.get_ufloat_1()) + 10;
     if (this_->mSpawnParam == 1) {
         this_->mCollisionMask = 0;

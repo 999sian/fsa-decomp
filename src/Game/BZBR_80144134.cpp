@@ -11,14 +11,14 @@
 extern "C" double sin(double);
 extern "C" double cos(double);
 extern "C" void Actor_DrawSprite(void* actor, const char* res, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
-extern "C" void fn_802F86CC(void* mgr, void* pos, void* res, s32 id, DrawRec* rec, f32 sx, f32 sy);
+extern "C" void Map_DrawSpriteFrame(void* mgr, void* pos, void* res, s32 id, DrawRec* rec, f32 sx, f32 sy);
 extern char lbl_80465B80[];
 extern s32 lbl_8049F408[];
 extern s32 lbl_8049F418[];
-extern char* lbl_8053AB10;
+extern char* gGraphicsMgr;
 struct BzbrGame;
 extern "C" s32 fn_801F3D94(void* a, s32 b);
-extern "C" u8 fn_801F2618(void* a, f32* out, u32 c);
+extern "C" u8 Actor_ResolveTerrainCollision(void* a, f32* out, u32 c);
 extern "C" void Actor_PlaySound(void* a, s32 id, s32 z);
 extern "C" u16 getMapCellType(void* a, s32 b);
 extern "C" s32 fn_8023B004(f32* box, s32 room);
@@ -30,7 +30,7 @@ extern "C" u32 fn_801F2DB4(void* a, u32 b, u32 c, void* buf);
 extern "C" void fn_801EE8F4(void* a, void* outDir, f32* outLen, s32 n);
 extern "C" void Actor_FindNearestPlayer(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
 extern "C" void* GetPlayerPosition(s32 i);
-extern "C" u8 fn_801F23BC(void* a, u32 id, void* f0C, void* f18, void* p80, f32* out1, f32* out2, u32 c);
+extern "C" u8 Actor_SweepTerrainCollision(void* a, u32 id, void* f0C, void* f18, void* p80, f32* out1, f32* out2, u32 c);
 extern "C" void ApproachClamped(f32* p, f32 a, f32 b, f32 c);
 extern const f32 lbl_8053CFDC;
 extern const f32 lbl_8053CFD8;
@@ -44,7 +44,7 @@ struct BzbrRandom {
     }
 };
 struct BzbrGame { u8 pad[GAME_RNG_SEED]; BzbrRandom rnd; };
-extern BzbrGame* lbl_8053AAF8;
+extern BzbrGame* gGameContext;
 extern const f32 lbl_8053CFE0;
 extern const f32 lbl_8053CFE4;
 extern const f32 lbl_8053CFE8;
@@ -130,8 +130,8 @@ extern "C" void fn_80144194(BzbrActor* actor) {
         spinDraw.w18 = spinMatrix;
         s32 spriteFrame = lbl_8049F408[actor->mAnimationFrame] + BzbrActor::SPRITE_BASE_FRAME;
         if ((s32)actor->mActor.mRoom < BzbrActor::HANDHELD_ROOM_START) {
-            void* spriteResource = (*(BzbrResMgr**)((u8*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->get(BzbrActor::SPRITE_RESOURCE_TYPE, lbl_80465B80);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &actor->mActor.mPos, spriteResource, spriteFrame, &spinDraw, 1.0f, 1.0f);
+            void* spriteResource = (*(BzbrResMgr**)((u8*)gGameContext + GAME_UI_ARCHIVE))->get(BzbrActor::SPRITE_RESOURCE_TYPE, lbl_80465B80);
+            Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), &actor->mActor.mPos, spriteResource, spriteFrame, &spinDraw, 1.0f, 1.0f);
         }
     } else if (actor->mState != BzbrActor::RECOVERING) {
         f32 scaleY = actor->mScaleY;
@@ -157,7 +157,7 @@ extern "C" void fn_80144194(BzbrActor* actor) {
 }
 
 extern "C" void SpawnParticleEffect(s32 room, void* pos, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
-void detach__5ActorFv(void* this_);
+extern "C" void detach__5ActorFv(void* this_);
 #pragma opt_lifetimes off
 extern "C" void fn_8014462C(u8* this_) {
     f32 box[4];
@@ -175,7 +175,7 @@ extern "C" void fn_8014462C(u8* this_) {
         *(f32*)(this_ + 0x258) = lbl_8053CFDC;
         *(f32*)(this_ + 0x25c) = lbl_8053CFDC;
         *(f32*)(this_ + 0x260) = lbl_8053CFDC;
-        fn_801F2618(this_, 0, 0);
+        Actor_ResolveTerrainCollision(this_, 0, 0);
         return;
     }
     if (*(s32*)(this_ + 0x234) > 0) *(s32*)(this_ + 0x234) -= 1;
@@ -183,7 +183,7 @@ extern "C" void fn_8014462C(u8* this_) {
     if (*(s32*)(this_ + 0x23c) > 0) *(s32*)(this_ + 0x23c) -= 1;
     if (*(s32*)(this_ + 0x240) > 0) *(s32*)(this_ + 0x240) -= 1;
     JGeometry::TVec3<f32>* pos = (JGeometry::TVec3<f32>*)(this_ + 0xc);
-    r = 0;
+    hit = 0;
     *pos += *(JGeometry::TVec3<f32>*)(this_ + 0x3c);
 
     if (*(s32*)(this_ + 0x230) != 4) {
@@ -252,22 +252,26 @@ extern "C" void fn_8014462C(u8* this_) {
                     }
                 }
             }
+            fn_801F2DB4(this_, 'NULL', 'NULL', 0);
+            hit = Actor_ResolveTerrainCollision(this_, 0, 0);
         }
     }
-    fn_801F2DB4(this_, 'NULL', 'NULL', 0);
-    hit = fn_801F2618(this_, 0, 0);
     switch (*(s32*)(this_ + 0x230)) {
     case 0:
         if (hit != 0 || *(s32*)(this_ + 0x238) == 0) {
-            *(s32*)(this_ + 0x238) = (s32)(lbl_8053CFE4 * lbl_8053AAF8->rnd.get_ufloat_1()) + 0x32;
+            *(s32*)(this_ + 0x238) = (s32)(lbl_8053CFE4 * gGameContext->rnd.get_ufloat_1()) + 0x32;
             fn_801EE8F4(this_, &v, 0, 0);
             v.scale(lbl_8053CFE8);
-            *(f32*)(this_ + 0x3c) = v.x + lbl_8053CFE8 * lbl_8053AAF8->rnd.get_ufloat_1();
-            if (lbl_8053AAF8->rnd.get_ufloat_1() < lbl_8053CFE0) {
+            BzbrGame* game = gGameContext;
+            *(f32*)(this_ + 0x3c) = v.x + lbl_8053CFE8 * game->rnd.get_ufloat_1();
+            game = gGameContext;
+            if (game->rnd.get_ufloat_1() < lbl_8053CFE0) {
                 *(f32*)(this_ + 0x3c) = *(f32*)(this_ + 0x3c) * lbl_8053CFEC;
             }
-            *(f32*)(this_ + 0x40) = v.y + lbl_8053CFE8 * lbl_8053AAF8->rnd.get_ufloat_1();
-            if (lbl_8053AAF8->rnd.get_ufloat_1() < lbl_8053CFE0) {
+            game = gGameContext;
+            *(f32*)(this_ + 0x40) = v.y + lbl_8053CFE8 * game->rnd.get_ufloat_1();
+            game = gGameContext;
+            if (game->rnd.get_ufloat_1() < lbl_8053CFE0) {
                 *(f32*)(this_ + 0x40) = *(f32*)(this_ + 0x40) * lbl_8053CFEC;
             }
         }
@@ -280,7 +284,7 @@ extern "C" void fn_8014462C(u8* this_) {
             if (quad >= 0) {
                 if ((f32)__fabs(((f32*)GetPlayerPosition(idx))[1] - *(f32*)(this_ + 0x10)) < lbl_8053CFF0 ||
                     (f32)__fabs(((f32*)GetPlayerPosition(idx))[0] - *(f32*)(this_ + 0xc)) < lbl_8053CFF0) {
-                    if (!fn_801F23BC(this_, *(s32*)(this_ + 4), this_ + 0xc, GetPlayerPosition(idx), this_ + 0x80, 0, 0, 0)) {
+                    if (!Actor_SweepTerrainCollision(this_, *(s32*)(this_ + 4), this_ + 0xc, GetPlayerPosition(idx), this_ + 0x80, 0, 0, 0)) {
                         *(s32*)(this_ + 0x98) = quad;
                         *(s32*)(this_ + 0x230) = 1;
                     }
@@ -336,31 +340,25 @@ extern "C" void fn_8014462C(u8* this_) {
         } else {
             ApproachClamped((f32*)(this_ + 0x258), lbl_8053CFDC, lbl_8053CFF8, lbl_8053CFFC);
             ApproachClamped((f32*)(this_ + 0x25c), lbl_8053CFDC, lbl_8053CFF8, lbl_8053CFFC);
-            f32 zero = lbl_8053CFD8;
-        f32 h = *(f32*)(this_ + 0x14);
-            if (h > zero) {
+            if (*(f32*)(this_ + 0x14) > 0.0f) {
                 *(f32*)(this_ + 0x44) = *(f32*)(this_ + 0x44) - lbl_8053CFE0;
             } else {
-                *(f32*)(this_ + 0x14) = lbl_8053CFD8;
-                *(f32*)(this_ + 0x44) = lbl_8053CFD8;
-                *(f32*)(this_ + 0x40) = lbl_8053CFD8;
-                *(f32*)(this_ + 0x3c) = lbl_8053CFD8;
+                *(f32*)(this_ + 0x14) = 0.0f;
+                *(f32*)(this_ + 0x3c) = *(f32*)(this_ + 0x40) = *(f32*)(this_ + 0x44) = 0.0f;
                 *(f32*)(this_ + 0x258) = lbl_8053CFDC;
                 *(f32*)(this_ + 0x25c) = lbl_8053CFDC;
                 *(f32*)(this_ + 0x260) = lbl_8053CFDC;
-                *(s32*)(this_ + 0x240) = (s32)(lbl_8053CFE4 * lbl_8053AAF8->rnd.get_ufloat_1()) + 0x1e;
+                *(s32*)(this_ + 0x240) = (s32)(lbl_8053CFE4 * gGameContext->rnd.get_ufloat_1()) + 0x1e;
                 *(s32*)(this_ + 0x230) = 0;
             }
         }
         break;
     case 3: {
-        f32 zero = lbl_8053CFD8;
-        f32 h = *(f32*)(this_ + 0x14);
-        if (h > zero) {
+        if (*(f32*)(this_ + 0x14) > 0.0f) {
             *(f32*)(this_ + 0x44) = *(f32*)(this_ + 0x44) - lbl_8053CFE0;
         } else {
-            *(f32*)(this_ + 0x14) = lbl_8053CFD8;
-            *(f32*)(this_ + 0x44) = lbl_8053CFD8;
+            *(f32*)(this_ + 0x14) = 0.0f;
+            *(f32*)(this_ + 0x44) = 0.0f;
         }
         if (*(s32*)(this_ + 0x23c) == 0) {
             *(s32*)(this_ + 0x244) = *(s32*)(this_ + 0x244) + 1;
@@ -408,7 +406,7 @@ extern const f32 lbl_8053D000;
 extern const f32 lbl_8053D004;
 extern const f32 lbl_8053D008;
 extern "C" s32 fn_801F3D94(void* a, s32 b);
-extern "C" u8 fn_801F2618(void* a, f32* out, u32 c);
+extern "C" u8 Actor_ResolveTerrainCollision(void* a, f32* out, u32 c);
 extern "C" void Actor_PlaySound(void* a, s32 id, s32 z);
 extern "C" u16 getMapCellType(void* a, s32 b);
 extern "C" s32 fn_8023B004(f32* box, s32 room);
@@ -420,7 +418,7 @@ extern "C" u32 fn_801F2DB4(void* a, u32 b, u32 c, void* buf);
 extern "C" void fn_801EE8F4(void* a, void* outDir, f32* outLen, s32 n);
 extern "C" void Actor_FindNearestPlayer(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
 extern "C" void* GetPlayerPosition(s32 i);
-extern "C" u8 fn_801F23BC(void* a, u32 id, void* f0C, void* f18, void* p80, f32* out1, f32* out2, u32 c);
+extern "C" u8 Actor_SweepTerrainCollision(void* a, u32 id, void* f0C, void* f18, void* p80, f32* out1, f32* out2, u32 c);
 extern "C" void ApproachClamped(f32* p, f32 a, f32 b, f32 c);
 
 
@@ -442,7 +440,7 @@ extern "C" void fn_80144F9C(u8* this_) {
     *(s32*)(this_ + 0x248) = 0;
     *(s32*)(this_ + 0x24c) = 0;
     *(u32*)(this_ + 0xb0) = 0x11101;
-    *(s32*)(this_ + 0x244) = (s32)(lbl_8053D018 * lbl_8053AAF8->rnd.get_ufloat_1());
+    *(s32*)(this_ + 0x244) = (s32)(lbl_8053D018 * gGameContext->rnd.get_ufloat_1());
     *(f32*)(this_ + 0x254) = lbl_8053CFD8;
     *(f32*)(this_ + 0x250) = lbl_8053CFDC;
     *(f32*)(this_ + 0x258) = lbl_8053CFDC;

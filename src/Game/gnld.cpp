@@ -150,9 +150,9 @@ public:
 };
 
 extern "C" void PSMTXIdentity(f32 m[3][4]);
-extern "C" void fn_802F86CC(void*, void*, void*, s32, f32, f32, GnldDrawParam*);
-extern u8* lbl_8053AAF8;
-extern u8* lbl_8053AB10;
+extern "C" void Map_DrawSpriteFrame(void*, void*, void*, s32, f32, f32, GnldDrawParam*);
+extern u8* gGameContext;
+extern u8* gGraphicsMgr;
 extern const char lbl_80471930[];
 
 extern "C" void fn_80329468(char* this_) {
@@ -179,8 +179,8 @@ extern "C" void fn_80329468(char* this_) {
         pos[1] = y;
         pos[2] = z0;
         if (*(s32*)(this_ + 4) < 8) {
-            void* res = (*(GnldResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->vf18(0x534f4220, lbl_80471930);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, 0x2a, lbl_80541D18, lbl_80541D18, &param);
+            void* res = (*(GnldResMgr**)(gGameContext + GAME_UI_ARCHIVE))->vf18(0x534f4220, lbl_80471930);
+            Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), pos, res, 0x2a, lbl_80541D18, lbl_80541D18, &param);
         }
     }
 }
@@ -233,7 +233,7 @@ struct GnldRandomGame {
 
     f32 randf() { return mRandom.get_ufloat_1(); }
 };
-#define gGnldGame ((GnldRandomGame*)lbl_8053AAF8)
+#define gGnldGame ((GnldRandomGame*)gGameContext)
 
 // The same view of the game object, drawing through this file's own generator.
 struct GnldSpawnGame {
@@ -242,7 +242,7 @@ struct GnldSpawnGame {
 
     f32 randf() { return mRandom.get_ufloat_1(); }
 };
-#define gGnldSpawnGame ((GnldSpawnGame*)lbl_8053AAF8)
+#define gGnldSpawnGame ((GnldSpawnGame*)gGameContext)
 
 // Brings an actor to a stop.
 static inline void gnldClearVelocity(JGeometry::TVec3<f32>* velocity) {
@@ -428,7 +428,7 @@ extern const f32 lbl_80541D70;
 extern const f32 lbl_80541D74;
 extern const f32 lbl_80541D78;
 
-#define GNLD_RND (((GnldRandom*)(lbl_8053AAF8 + GAME_RNG_SEED))->get_ufloat_1())
+#define GNLD_RND (((GnldRandom*)(gGameContext + GAME_RNG_SEED))->get_ufloat_1())
 
 union GnldRandomFloat {
     f32 f;
@@ -458,7 +458,7 @@ static inline void GnldScatter(JGeometry::TVec3<f32>& vel) {
     f32 randZ;
     f32 height;
     f32 z;
-    gz = (GnldGame*)lbl_8053AAF8;
+    gz = (GnldGame*)gGameContext;
     gz->seed = gz->seed * 0x19660d + 0x3c6ef35f;
     uz.u = (gz->seed >> 9) | 0x3f800000;
     one = lbl_80541D18;
@@ -468,13 +468,13 @@ static inline void GnldScatter(JGeometry::TVec3<f32>& vel) {
     randZ = uz.f;
     randZ -= one;
     z = height * randZ + height;
-    gy = (GnldGame*)lbl_8053AAF8;
+    gy = (GnldGame*)gGameContext;
     gy->seed = gy->seed * 0x19660d + 0x3c6ef35f;
     uy.u = (gy->seed >> 9) | 0x3f800000;
     randY = uy.f;
     randY -= one;
     y = speed - spread * randY;
-    gx = (GnldGame*)lbl_8053AAF8;
+    gx = (GnldGame*)gGameContext;
     gx->seed = gx->seed * 0x19660d + 0x3c6ef35f;
     ux.u = (gx->seed >> 9) | 0x3f800000;
     randX = ux.f;
@@ -504,7 +504,7 @@ static inline void GnldThrow(JGeometry::TVec3<f32>& vel, s32& ang) {
     f32 y;
     f32 height;
     f32 z;
-    ga = (GnldGame*)lbl_8053AAF8;
+    ga = (GnldGame*)gGameContext;
     ga->seed = ga->seed * 0x19660d + 0x3c6ef35f;
     ua.u = (ga->seed >> 9) | 0x3f800000;
     one = lbl_80541D18;
@@ -514,7 +514,7 @@ static inline void GnldThrow(JGeometry::TVec3<f32>& vel, s32& ang) {
     randA -= one;
     turn = bias - spread * randA;
     ang += (s32)turn;
-    gz = (GnldGame*)lbl_8053AAF8;
+    gz = (GnldGame*)gGameContext;
     gz->seed = gz->seed * 0x19660d + 0x3c6ef35f;
     uz.u = (gz->seed >> 9) | 0x3f800000;
     speed = lbl_80541D20;

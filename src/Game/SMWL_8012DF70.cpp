@@ -16,10 +16,10 @@ extern "C" const f32 lbl_8053CC58;
 extern "C" const f32 lbl_8053CC5C;
 extern "C" const f32 lbl_8053CC60;
 extern "C" const char* lbl_80539F40;
-extern "C" void* fn_804032E8(u32 type, const char* name);
+extern "C" void* Archive10_GetResource(u32 type, const char* name);
 extern "C" void* SpawnParticleEffect(s32 id, void* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void v01__5ActorFv(void* this_);
-extern "C" u8* lbl_8053AB10;
+extern "C" u8* gGraphicsMgr;
 extern "C" void fn_802F745C(void* a, void* b, s32 c, void* d);
 extern int __float_epsilon[];
 
@@ -61,15 +61,15 @@ extern "C" void Smwl_Draw(Actor* this_) {
     void* pos = p + 0xc;
     s32 image = *(s32*)(p + 0x23c);
     if (drawShadow) {
-        fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), pos, image, &shadow);
+        fn_802F745C(*(void**)(gGraphicsMgr + 0x20), pos, image, &shadow);
     }
     if (*(s32*)(p + 0x4) < 8) {
-        fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), pos, image, &rec);
+        fn_802F745C(*(void**)(gGraphicsMgr + 0x20), pos, image, &rec);
     }
 }
 extern "C" void v03__5ActorFv(void* this_);
 extern "C" void detach__5ActorFv(void* this_);
-extern "C" void fn_80239914(f32* box, s32 room, s32 handle);
+extern "C" void Players_RegisterArea(f32* box, s32 room, s32 handle);
 extern "C" void Actor_PlaySound(void* this_, s32 a, s32 b);
 extern "C" void fn_801F2DB4(void* this_, s32 a, s32 b, s32 c);
 extern "C" s32 Actor_FindOverlappingPlayer(void* this_, s32 a, s32 b, s32 c, s32 d);
@@ -78,8 +78,8 @@ extern "C" s32 fn_801F2718(void* this_, u32 type);
 extern "C" void* GetActorPool(void);
 extern "C" s32 ActorPool_GetByHandle(void* a, s32 b);
 extern "C" s32 fn_802BA9F8(void);
-extern "C" s32 fn_801CD950(f32* t, f32 a, f32 b);
-extern "C" void fn_801F0D20(void* this_, s32 st);
+extern "C" s32 ApproachByStep(f32* t, f32 a, f32 b);
+extern "C" void Actor_PlayJingle(void* this_, s32 st);
 extern "C" f32 lbl_8053CC38;
 extern "C" f32 lbl_8053CC40;
 extern "C" f32 lbl_8053CC44;
@@ -100,7 +100,7 @@ extern "C" void Smwl_Update(Actor* this_) {
     f32 soundPos[2];
     bounds.set(*(JGeometry::TBox2f*)(self+0x60));
     bounds.addPos(*(JGeometry::TVec2f*)(self+0xc));
-    fn_80239914(box, *(s32*)(self + 0x4), *(s32*)(self + 0x198));
+    Players_RegisterArea(box, *(s32*)(self + 0x4), *(s32*)(self + 0x198));
     switch (*(s32*)(self + 0x230)) {
     case 2:
     default: break;
@@ -156,14 +156,14 @@ extern "C" void Smwl_Update(Actor* this_) {
         self[0x11d] = 0;
         f32 limit = 0.5f;
         u8 done;
-        if (*(f32*)(self+0x238)>=limit && fn_801CD950((f32*)(self+0x238),limit,lbl_8053CC44)!=0) {
+        if (*(f32*)(self+0x238)>=limit && ApproachByStep((f32*)(self+0x238),limit,lbl_8053CC44)!=0) {
             done=0;
         } else {
-            if (fn_801CD950((f32*)(self+0x238),lbl_8053CC48,lbl_8053CC4C)==0) done=1; else done=0;
+            if (ApproachByStep((f32*)(self+0x238),lbl_8053CC48,lbl_8053CC4C)==0) done=1; else done=0;
         }
         if (done) {
             *(s32*)(self + 0x230) = 2;
-            fn_801F0D20(this_, 3);
+            Actor_PlayJingle(this_, 3);
             detach__5ActorFv(this_);
         }
         break;
@@ -205,7 +205,7 @@ extern "C" void fn_8012E5A0(Actor* p) {
     *(s32*)((char*)p + 0x1a4) = 1;
     *(s32*)((char*)p + 0xb0) = 0xa040304;
     if (*(void**)((char*)p + 0x23c) == 0) {
-        *(void**)((char*)p + 0x23c) = fn_804032E8('TIMG', lbl_80539F40);
+        *(void**)((char*)p + 0x23c) = Archive10_GetResource('TIMG', lbl_80539F40);
     }
     if (*(void**)((char*)p + 0x240) == 0) {
         *(void**)((char*)p + 0x240) = SpawnParticleEffect(p->field_04, (char*)p + 0xc, 0x452, 0, 0, 0, 0, 1, lbl_8053CC3C);

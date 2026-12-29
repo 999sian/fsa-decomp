@@ -31,11 +31,11 @@ static u32 sWords[1024];
 static u8 sFlags[1024];
 extern u8 lbl_804C1E30[];
 extern "C" void* GetActorPool(void);
-extern "C" f32 fn_801EE4F0(void*);
+extern "C" f32 Actor_GetEffectScale(void*);
 extern "C" void* SpawnParticleEffect(u32, void*, f32, s32, s32, s32, s32, s32, s32);
 extern "C" void* GetParticleSystem(void);
 extern "C" void fn_8013C830(void*, s32, void*);
-extern "C" void fn_801F4694(void*);
+extern "C" void Actor_PlayDefeatSounds(void*);
 extern "C" void detach__5ActorFv(void*);
 extern "C" void Actor_Spawn(void*, u32, void*, void*, s32);
 extern "C" void Actor_CreateByID(void*, u32, void*, void*, s32, s32, s32);
@@ -47,7 +47,7 @@ extern "C" void fn_8037AE30(void*);
 extern "C" void __dt__5ActorFv(void*, s32);
 extern "C" void __dl__FPv(void*);
 extern char lbl_804A2AB0[];
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern void* lbl_8053AD70;
 extern u8 lbl_8053ABB0;
 
@@ -70,7 +70,7 @@ struct AlceGame {
 
 static inline f32 alceRand() {
     union { u32 bits; f32 value; } random;
-    AlceGame* game = (AlceGame*)lbl_8053AAF8;
+    AlceGame* game = (AlceGame*)gGameContext;
     game->mSeed = game->mSeed * 0x19660d + 0x3c6ef35f;
     random.bits = (game->mSeed >> 9) | 0x3f800000;
     return random.value - 1.0f;
@@ -101,8 +101,8 @@ extern "C" void* GetAreaManager(void);
 extern "C" void Alce_UpdateKind1(char* p);
 extern "C" void fn_8019D2AC(char* p);
 extern "C" void Alce_HitRoomEnemies(char* p);
-extern "C" void fn_801F0D20(char* p, s32 n);
-extern void* lbl_8053AB10;
+extern "C" void Actor_PlayJingle(char* p, s32 n);
+extern void* gGraphicsMgr;
 extern "C" void fn_8019D12C(char* this_) {
     s32 n = *(s32*)(this_ + 0x4);
     char* base = (char*)GetAreaManager();
@@ -117,7 +117,7 @@ extern "C" void fn_8019D12C(char* this_) {
     tmp[1] = src[1];
     tmp[2] = src[2];
     tmp[3] = src[3];
-    char* st = *(char**)((char*)lbl_8053AB10 + 0x24);
+    char* st = *(char**)((char*)gGraphicsMgr + 0x24);
     if (*(u8*)(st + 0x7f5) == 0) {
         *(u8*)(st + 0x7f4) = 1;
         *(s32*)(st + 0x7f8) = 5;
@@ -132,7 +132,7 @@ extern "C" void fn_8019D12C(char* this_) {
         switch (*(s32*)(this_ + 0x230)) {
         case 0:
             if (((VActor*)this_)->v11()) {
-                fn_801F0D20(this_, 0x42);
+                Actor_PlayJingle(this_, 0x42);
                 Alce_HitRoomEnemies(this_);
                 *(u8*)(this_ + 0x11c) = 0;
             }
@@ -155,14 +155,14 @@ extern "C" void fn_8019D12C(char* this_) {
 }
 
 extern "C" void fn_8019D2AC(char* p) {
-    char* st = *(char**)((char*)lbl_8053AB10 + 0x24);
+    char* st = *(char**)((char*)gGraphicsMgr + 0x24);
     f32 pos[3];
     pos[0] = -*(f32*)(st + 0x10);
     pos[1] = -*(f32*)(st + 0x20);
     pos[2] = 0.0f;
     switch (*(s32*)(p + 0x230)) {
     case 3:
-        fn_80134FC4(lbl_8053AAF8, 1);
+        fn_80134FC4(gGameContext, 1);
         if (*(s32*)(p + 0x25c) == 0) {
             if (*(s32*)(p + 0x238) != 3) {
                 SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 1.0f, 0x73, 1, 7, 0, 0, 1);
@@ -189,7 +189,7 @@ extern "C" void fn_8019D2AC(char* p) {
         *(s32*)(p + 0x24c) = *(s32*)(p + 0x24c) + 1;
         if (*(s32*)(p + 0x24c) == 2) {
             Actor_PlaySound(p, 0x3005d, 0);
-            fn_80134DE4(lbl_8053AAF8, 2, 0);
+            fn_80134DE4(gGameContext, 2, 0);
         }
         if (*(s32*)(p + 0x24c) < 0x5a) {
             AreaManager_ShakeRoom(GetAreaManager(), *(u32*)(p + 4), 0, 8.0f, 0.0f);
@@ -213,13 +213,13 @@ extern "C" void fn_8019D2AC(char* p) {
                                 pos[1] = sPositions[i].y;
                                 pos[2] = sPositions[i].z;
                                 SpawnParticleEffect(*(u32*)(p + 4), pos, 1.0f, 0x18, 1, 7, 0, 0, 1);
-                                f32 scale = fn_801EE4F0(actor);
+                                f32 scale = Actor_GetEffectScale(actor);
                                 void* r = SpawnParticleEffect(*(u32*)(p + 4), pos, scale, 0x19, 1, 7, 0, 0, 1);
                                 Actor_PlaySound(p, 0x3005e, 0);
                                 if (r != 0) {
                                     fn_8013C830(GetParticleSystem(), *(s32*)(p + 0x234), r);
                                 }
-                                scale = fn_801EE4F0(actor);
+                                scale = Actor_GetEffectScale(actor);
                                 SpawnParticleEffect(*(u32*)(p + 4), pos, scale, 0x1a, 1, 7, 0, 0, 1);
                                 sWords[i]--;
                                 break;
@@ -228,7 +228,7 @@ extern "C" void fn_8019D2AC(char* p) {
                             if ((s32)sWords[i] <= 0) {
                                 sFlags[i] = 0;
                                 *(s32*)(p + 0x258) = *(s32*)(p + 0x258) + 1;
-                                fn_801F4694(actor);
+                                Actor_PlayDefeatSounds(actor);
                                 detach__5ActorFv(actor);
                                 break;
                             }
@@ -277,7 +277,7 @@ extern "C" void fn_8019D2AC(char* p) {
             return;
         }
         *(u8*)(p + 0x11c) = 0;
-        fn_80134FC4(lbl_8053AAF8, 0);
+        fn_80134FC4(gGameContext, 0);
         fn_8037AE30(lbl_8053AD70);
         fn_8022ADCC();
         *(s32*)(p + 0x248) = 0;
@@ -293,14 +293,14 @@ extern "C" void Alce_UpdateKind1(char* this_) {
     s32 room;
     s32 player;
     f32 zero = 0.0f;
-    char* camera = *(char**)((char*)lbl_8053AB10 + 0x24);
+    char* camera = *(char**)((char*)gGraphicsMgr + 0x24);
     f32 screenPos[3];
     screenPos[0] = -*(f32*)(camera + 0x10);
     screenPos[1] = -*(f32*)(camera + 0x20);
     screenPos[2] = zero;
     switch (*(s32*)(this_ + 0x230)) {
     case 1:
-        fn_80134FC4(lbl_8053AAF8, 1);
+        fn_80134FC4(gGameContext, 1);
         fn_8022ADE4();
         SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, lbl_8053E444, 0x8e, 1, 7, 0, 0, 1);
         SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, lbl_8053E444, 0x8f, 1, 7, 0, 0, 1);
@@ -310,7 +310,7 @@ extern "C" void Alce_UpdateKind1(char* this_) {
         SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, lbl_8053E444, 0x423, 1, 7, 0, 0, 1);
         SpawnParticleEffect(*(s32*)(this_ + 4), screenPos, lbl_8053E444, 0x425, 1, 7, 0, 0, 1);
         Actor_PlaySound(this_, 0x30001, 0);
-        fn_80134DE4(lbl_8053AAF8, 3, 0);
+        fn_80134DE4(gGameContext, 3, 0);
         for (player = 0; player < 4; player++) {
             if (Player_IsEnabled(player)) {
                 room = *(s32*)(this_ + 4);
@@ -329,10 +329,10 @@ extern "C" void Alce_UpdateKind1(char* this_) {
             Actor_PlaySound(this_, 0x3005c, 0);
             Alce_HitRoomEnemies(this_);
         } else {
-            fn_801F0D20(this_, 0x4f);
+            Actor_PlayJingle(this_, 0x4f);
             if (*(s32*)(this_ + 0x24c) >= 260) {
                 *(u8*)(this_ + 0x11c) = 0;
-                fn_80134FC4(lbl_8053AAF8, 0);
+                fn_80134FC4(gGameContext, 0);
                 fn_8022ADCC();
                 fn_8037AE30(lbl_8053AD70);
                 *(s32*)(this_ + 0x248) = 0;
@@ -343,49 +343,51 @@ extern "C" void Alce_UpdateKind1(char* this_) {
     }
 }
 
-extern "C" void Alce_HitRoomEnemies(char* this_) {
-    char* actor;
+extern "C" void Alce_HitRoomEnemies(char* self) {
+    // Save targets before spawning replacements so reused slots aren't scanned again.
+    enum { ALCE_RUPEES, ALCE_ZASL, ALCE_KIND_2, ALCE_KIND_3 };
+    char* enemy;
     s32 room;
-    s32 n = ((AlceActorList*)GetActorPool())->getCount();
-    for (int i = 0; i < n; i++) {
-        actor = ((AlceActorList*)GetActorPool())->getActor(i);
-        if (actor != 0 && *(s32*)(actor + 4) == *(s32*)(this_ + 4) && *(u8*)(actor + 0x1a8) == 1 && *(u8*)(actor + 0x196) == 0) {
-            sWords[i] = *(u32*)(actor + 0x16c);
+    s32 slotCount = ((AlceActorList*)GetActorPool())->getCount();
+    for (int i = 0; i < slotCount; i++) {
+        enemy = ((AlceActorList*)GetActorPool())->getActor(i);
+        if (enemy != 0 && *(s32*)(enemy + 4) == *(s32*)(self + 4) && *(u8*)(enemy + 0x1A8) == 1 && *(u8*)(enemy + 0x196) == 0) {
+            sWords[i] = *(u32*)(enemy + 0x16C);
             sFlags[i] = 1;
-            sPositions[i].x = *(f32*)(actor + 0xc);
-            sPositions[i].y = *(f32*)(actor + 0x10);
-            sPositions[i].z = *(f32*)(actor + 0x14);
-            switch (*(s32*)(this_ + 0x238)) {
-            case 0:
-                room = *(s32*)(actor + 4);
-                SpawnParticleEffect(room, actor + 0xc, fn_801EE4F0(actor), 0x172, 1, 1, 0, 0, 1);
-                room = *(s32*)(actor + 4);
-                SpawnParticleEffect(room, actor + 0xc, fn_801EE4F0(actor), 0x173, 1, 1, 0, 0, 1);
-                fn_801F4694(actor);
-                detach__5ActorFv(actor);
+            sPositions[i].x = *(f32*)(enemy + 0xc);
+            sPositions[i].y = *(f32*)(enemy + 0x10);
+            sPositions[i].z = *(f32*)(enemy + 0x14);
+            switch (*(s32*)(self + 0x238)) {
+            case ALCE_RUPEES:
+                room = *(s32*)(enemy + 4);
+                SpawnParticleEffect(room, enemy + 0xc, Actor_GetEffectScale(enemy), 0x172, 1, 1, 0, 0, 1);
+                room = *(s32*)(enemy + 4);
+                SpawnParticleEffect(room, enemy + 0xc, Actor_GetEffectScale(enemy), 0x173, 1, 1, 0, 0, 1);
+                Actor_PlayDefeatSounds(enemy);
+                detach__5ActorFv(enemy);
                 break;
-            case 1:
-                room = *(s32*)(actor + 4);
-                SpawnParticleEffect(room, actor + 0xc, fn_801EE4F0(actor), 0x35c, 1, 1, 0, 0, 1);
-                *(u8*)(actor + 0x11c) = 0;
+            case ALCE_ZASL:
+                room = *(s32*)(enemy + 4);
+                SpawnParticleEffect(room, enemy + 0xc, Actor_GetEffectScale(enemy), 0x35c, 1, 1, 0, 0, 1);
+                *(u8*)(enemy + 0x11C) = 0;
                 break;
-            case 2:
-            case 3:
+            case ALCE_KIND_2:
+            case ALCE_KIND_3:
                 sWords[i] = 4;
-                *(s32*)(this_ + 0x250) = *(s32*)(this_ + 0x250) + 1;
-                *(s32*)(this_ + 0x254) = n;
+                *(s32*)(self + 0x250) = *(s32*)(self + 0x250) + 1;
+                *(s32*)(self + 0x254) = slotCount;
                 break;
             }
         }
     }
-    for (int j = 0; j < n; j++) {
+    for (int j = 0; j < slotCount; j++) {
         if (sFlags[j] == 1) {
-            switch (*(s32*)(this_ + 0x238)) {
-            case 0:
-                Actor_Spawn(GetActorPool(), 0x52555059, *(void**)(this_ + 4), &sPositions[j], 2);
+            switch (*(s32*)(self + 0x238)) {
+            case ALCE_RUPEES:
+                Actor_Spawn(GetActorPool(), 'RUPY', *(void**)(self + 4), &sPositions[j], 2);
                 break;
-            case 1:
-                Actor_CreateByID(GetActorPool(), 0x5a41534c, *(void**)(this_ + 4), &sPositions[j], 0, sWords[j], -1);
+            case ALCE_ZASL:
+                Actor_CreateByID(GetActorPool(), 'ZASL', *(void**)(self + 4), &sPositions[j], 0, sWords[j], -1);
                 break;
             }
         }
@@ -404,7 +406,7 @@ extern "C" void* fn_8019DEB4(char* this_, s16 freeFlag) {
         if (*(s32*)(this_ + 0x248) == 1) {
             fn_8022ADCC();
             *(s32*)(this_ + 0x248) = 0;
-            fn_80134FC4(lbl_8053AAF8, 0);
+            fn_80134FC4(gGameContext, 0);
             lbl_8053ABB0 = 0;
             fn_8037AE30(lbl_8053AD70);
         }

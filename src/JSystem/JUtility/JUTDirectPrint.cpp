@@ -65,6 +65,7 @@ u32 JUTDirectPrint::sFontData2[77] = {
 
 void JUTDirectPrint::drawChar(int position_x, int position_y, int ch)
 {
+    // Draw a scaled glyph in YCbCr pairs, filtering chroma across adjacent pixels.
     static u32 twiceBit[4] = {
         0x00000000,
         0x00000003,
@@ -72,59 +73,59 @@ void JUTDirectPrint::drawChar(int position_x, int position_y, int ch)
         0x0000000F
     };
 
-    int codepoint = (100 <= ch) ? ch - 100 : ch;
-    int col_index = (codepoint % 5) * 6;
-    int row_index = (codepoint / 5) * 7;
+    int glyphIndex = (SecondFontBase <= ch) ? ch - SecondFontBase : ch;
+    int bitOffset = (glyphIndex % GlyphsPerWord) * GlyphWidth;
+    int rowOffset = (glyphIndex / GlyphsPerWord) * GlyphHeight;
 
-    const u32 *font_data = (100 > ch) ? sFontData + row_index : sFontData2 + row_index;
+    const u32 *font_data = (SecondFontBase > ch) ? sFontData + rowOffset : sFontData2 + rowOffset;
 
     int scale_x = (mFbWidth < 400) ? 1 : 2;
     int scale_y = (mFbHeight < 300) ? 1 : 2;
 
     u16 *pixel = mFrameMemory + mStride * position_y * scale_y + position_x * scale_x;
-    for (int y = 0; y < 7; y++)
+    for (int y = 0; y < GlyphHeight; y++)
     {
-        u32 data = *font_data << col_index;
+        u32 rowBits = *font_data << bitOffset;
         font_data += 1;
 
         if (scale_x == 1)
         {
-            data = (data & 0xfc000000) >> 1;
+            rowBits = (rowBits & 0xfc000000) >> 1;
         }
         else
         {
-            u32 a = twiceBit[(data >> 26) & 3];
-            u32 b = twiceBit[(data >> 28) & 3] << 4;
-            u32 c = twiceBit[(data >> 30) & 3] << 8;
-            data = (a | b | c) << 19;
+            u32 rightPair = twiceBit[(rowBits >> 26) & 3];
+            u32 middlePair = twiceBit[(rowBits >> 28) & 3] << 4;
+            u32 leftPair = twiceBit[(rowBits >> 30) & 3] << 8;
+            rowBits = (rightPair | middlePair | leftPair) << 19;
         }
 
-        for (int x = 0; x < scale_x * 6; x += 2)
+        for (int x = 0; x < scale_x * GlyphWidth; x += 2)
         {
-            u16 value;
+            u16 packedPixel;
 
-            value = (((data & 0x40000000) ? mCharColorY : 0) |
-                        ((data & 0x80000000) ? mCharColorCb4 : 32) +
-                        ((data & 0x40000000) ? mCharColorCb2 : 64) +
-                        ((data & 0x20000000) ? mCharColorCb4 : 32));
-            pixel[0] = value;
+            packedPixel = (((rowBits & 0x40000000) ? mCharColorY : 0) |
+                        ((rowBits & 0x80000000) ? mCharColorCb4 : 32) +
+                        ((rowBits & 0x40000000) ? mCharColorCb2 : 64) +
+                        ((rowBits & 0x20000000) ? mCharColorCb4 : 32));
+            pixel[0] = packedPixel;
             if (scale_y > 1)
-                pixel[mStride] = value;
+                pixel[mStride] = packedPixel;
 
-            value = (((data & 0x20000000) ? mCharColorY : 0) |
-                        ((data & 0x40000000) ? mCharColorCr4 : 32) +
-                        ((data & 0x20000000) ? mCharColorCr2 : 64) +
-                        ((data & 0x10000000) ? mCharColorCr4 : 32));
-            pixel[1] = value;
+            packedPixel = (((rowBits & 0x20000000) ? mCharColorY : 0) |
+                        ((rowBits & 0x40000000) ? mCharColorCr4 : 32) +
+                        ((rowBits & 0x20000000) ? mCharColorCr2 : 64) +
+                        ((rowBits & 0x10000000) ? mCharColorCr4 : 32));
+            pixel[1] = packedPixel;
             if (scale_y > 1)
-                pixel[1 + mStride] = value;
+                pixel[1 + mStride] = packedPixel;
 
             pixel += 2;
-            data <<= 2;
-           
+            rowBits <<= 2;
+
         }
 
-        pixel += mStride * scale_y - 6 * scale_x;
+        pixel += mStride * scale_y - GlyphWidth * scale_x;
     }
 }
 

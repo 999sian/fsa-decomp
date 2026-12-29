@@ -21,7 +21,7 @@ extern "C" const u64 lbl_8048F438[6] = {
 	0x00005074696d3031ULL, // Ptim01
 	0x00005074696d3031ULL, // Ptim01
 };
-extern "C" char* lbl_8053AAF8;
+extern "C" char* gGameContext;
 extern "C" const char* lbl_804B1640[10] = {
 	"kk_rupyNum_00.bti",
 	"kk_rupyNum_01.bti",
@@ -34,16 +34,16 @@ extern "C" const char* lbl_804B1640[10] = {
 	"kk_rupyNum_08.bti",
 	"kk_rupyNum_09.bti",
 };
-extern "C" void fn_8022EA0C(s32 idx);
+extern "C" void ResolveLinkedPlayerIndex(s32 idx);
 extern "C" s32 fn_80236768(void);
 extern "C" s32 fn_80236630(void);
 extern "C" s32 fn_802366CC(void);
 extern "C" u32 GetSharedArchiveResource(u32 tag, const char* name);
 extern "C" void fn_802D7870(void*, u16);
-extern "C" void fn_8013B490(void* p);
+extern "C" void Graphics_SetOrthoPort(void* p);
 extern "C" void PaneState_MoveFromCenter(void* p, f32 x, f32 y);
-extern "C" char* lbl_8053AB10;
-extern "C" char lbl_8050DB0C[];
+extern "C" char* gGraphicsMgr;
+extern "C" char gMenuSettings[];
 extern "C" void* lbl_804B1668[];
 extern "C" void __dl__FPv(void* this_);
 
@@ -65,13 +65,13 @@ extern "C" void fn_80432638(char* this_) {
         f32 x1 = *(f32*)(*(char**)(this_ + 0x18) + 8);
         f32 y0 = ((J2DPane*)*(void**)(*(char**)(this_ + 0x18) + 4))->getBounds()->i.y;
         f32 y1 = *(f32*)(*(char**)(this_ + 0x18) + 0xc);
-        fn_8013B490(lbl_8053AB10);
+        Graphics_SetOrthoPort(gGraphicsMgr);
         f32 x = x0 - x1;
         f32 y = y0 - y1;
         PaneState_MoveFromCenter(*(void**)(this_ + 0x3c),
-                    x + (f32)*(s16*)(lbl_8050DB0C + 0x23e),
-                    y + (f32)*(s16*)(lbl_8050DB0C + 0x240));
-        ((J2DScreen*)*(void**)(this_ + 0xc))->draw(0.0f, 0.0f, *(J2DGrafContext**)(lbl_8053AB10 + 0x10));
+                    x + (f32)*(s16*)(gMenuSettings + 0x23e),
+                    y + (f32)*(s16*)(gMenuSettings + 0x240));
+        ((J2DScreen*)*(void**)(this_ + 0xc))->draw(0.0f, 0.0f, *(J2DGrafContext**)(gGraphicsMgr + 0x10));
     }
 }
 
@@ -79,7 +79,7 @@ extern "C" void PaneState_ScaleFromCenter(void* p, f32 x, f32 y);
 extern "C" const f32 lbl_80543BB8;
 extern "C" void fn_80432750(GbaWindow* window, u8 showData, f32 left, f32 top, f32 width, f32 height) {
     // Draws the GBA window stretched over the given screen rectangle. The data pane only shows at full width.
-    fn_8013B490(lbl_8053AB10); // sets up the 2D port
+    Graphics_SetOrthoPort(gGraphicsMgr); // sets up the 2D port
     if (window->mIsSmall == 0) {
         f32 centerX;
         f32 scaleX;
@@ -115,7 +115,7 @@ extern "C" void fn_80432750(GbaWindow* window, u8 showData, f32 left, f32 top, f
             if (pane->mIsVisible) pane->hide();
             if (scaleX != 1.0f && window->mShowDiving == 1) window->mShowDiving = 0;
         }
-        window->mScreen->draw(0.0f, 0.0f, *(J2DGrafContext**)(lbl_8053AB10 + 0x10));
+        window->mScreen->draw(0.0f, 0.0f, *(J2DGrafContext**)(gGraphicsMgr + 0x10));
     } else {
         f32 scaleX;
         f32 scaleY;
@@ -132,7 +132,7 @@ extern "C" void fn_80432750(GbaWindow* window, u8 showData, f32 left, f32 top, f
             PaneState_MoveFromCenter(window->mSmallPanes[i], left, offsetY);
             PaneState_ScaleFromCenter(window->mSmallPanes[i], scaleX, scaleY);
         }
-        window->mSmallScreen->draw(0.0f, 0.0f, *(J2DGrafContext**)(lbl_8053AB10 + 0x10));
+        window->mSmallScreen->draw(0.0f, 0.0f, *(J2DGrafContext**)(gGraphicsMgr + 0x10));
     }
 }
 
@@ -151,19 +151,19 @@ extern "C" void fn_80432AF8(char* this_) {
 	((J2DScreen*)*(void**)(this_ + 0x8))->animation();
 	this_[0xac] = 0;
 	s32 idx;
-	if (*(u8*)(lbl_8053AAF8 + 0x7e) == 0) {
+	if (*(u8*)(gGameContext + 0x7e) == 0) {
 		idx = 0;
 	} else {
-		idx = *(s32*)(*(char**)((char*)lbl_8053AB10 + 0x20) + 0x230);
+		idx = *(s32*)(*(char**)((char*)gGraphicsMgr + 0x20) + 0x230);
 	}
 	if (idx >= 0) {
-		u8 bVar1 = (*(s32*)(lbl_8053AAF8 + 0x4c) == 0xb) ? 1 : ((*(u8*)(lbl_8053AAF8 + 0x88) == 2) ? 1 : 0);
+		u8 bVar1 = (*(s32*)(gGameContext + 0x4c) == 0xb) ? 1 : ((*(u8*)(gGameContext + 0x88) == 2) ? 1 : 0);
 		if (!bVar1) {
-			fn_8022EA0C(idx);
+			ResolveLinkedPlayerIndex(idx);
 			if (fn_80236768() > 0) {
-				fn_8022EA0C(idx);
+				ResolveLinkedPlayerIndex(idx);
 				if (fn_80236768() < 900) {
-					fn_8022EA0C(idx);
+					ResolveLinkedPlayerIndex(idx);
 					s32 v = fn_80236768();
 					idx = v / 60 + 1;
 					if (idx != *(s32*)(this_ + 0x98)) {
@@ -208,13 +208,13 @@ extern "C" void fn_80432AF8(char* this_) {
 				}
 			}
 		}
-		bVar1 = (*(s32*)(lbl_8053AAF8 + 0x4c) == 0xb) ? 1 : ((*(u8*)(lbl_8053AAF8 + 0x88) == 2) ? 1 : 0);
+		bVar1 = (*(s32*)(gGameContext + 0x4c) == 0xb) ? 1 : ((*(u8*)(gGameContext + 0x88) == 2) ? 1 : 0);
 		if (!bVar1) {
-			fn_8022EA0C(idx);
+			ResolveLinkedPlayerIndex(idx);
 			if (fn_80236630() > 0) {
-				fn_8022EA0C(idx);
+				ResolveLinkedPlayerIndex(idx);
 				if (fn_80236630() < 1200) {
-					fn_8022EA0C(idx);
+					ResolveLinkedPlayerIndex(idx);
 					s32 v = fn_80236630();
 					idx = v / 60 + 1;
 					if (idx != *(s32*)(this_ + 0x98)) {
@@ -259,13 +259,13 @@ extern "C" void fn_80432AF8(char* this_) {
 				}
 			}
 		}
-		bVar1 = (*(s32*)(lbl_8053AAF8 + 0x4c) == 0xb) ? 1 : ((*(u8*)(lbl_8053AAF8 + 0x88) == 2) ? 1 : 0);
+		bVar1 = (*(s32*)(gGameContext + 0x4c) == 0xb) ? 1 : ((*(u8*)(gGameContext + 0x88) == 2) ? 1 : 0);
 		if (!bVar1) {
-			fn_8022EA0C(idx);
+			ResolveLinkedPlayerIndex(idx);
 			if (fn_802366CC() > 0) {
-				fn_8022EA0C(idx);
+				ResolveLinkedPlayerIndex(idx);
 				if (fn_802366CC() < 300) {
-					fn_8022EA0C(idx);
+					ResolveLinkedPlayerIndex(idx);
 					s32 v = fn_802366CC();
 					idx = v / 60 + 1;
 					if (idx != *(s32*)(this_ + 0x98)) {

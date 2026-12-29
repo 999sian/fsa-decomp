@@ -72,10 +72,10 @@ extern const f32 lbl_8053F2E8;
 extern const f32 lbl_8053F2EC;
 extern const f32 lbl_8053F2F0;
 extern "C" void Actor_DrawSobSprite(void* this_, const char* name, s32 id, IchlDrawParam* param, s32 a, s32 b, s32 c, f32 s0, f32 s1);
-extern "C" u8 fn_801F2740(void* this_, s32 id);
-extern "C" void fn_801F3128(void* this_, IchlVec2* out);
-extern "C" u8 fn_801F329C(void* this_, s32 i);
-extern "C" void fn_801CD0D0(IchlVec3* in, IchlVec3* out);
+extern "C" u8 Actor_GetOverlappingPlayerMask(void* this_, s32 id);
+extern "C" void Actor_GetHitBoxCenter(void* this_, IchlVec2* out);
+extern "C" u8 Actor_NeedsGbaToTvPos(void* this_, s32 i);
+extern "C" void Area_GbaToTvPos(IchlVec3* in, IchlVec3* out);
 extern "C" void HitPlayerGroup(s32 i, s32 room, IchlVec2* pos, s32 flag);
 struct IchlSinCos {
     f32 s, c;
@@ -106,20 +106,20 @@ extern "C" u8 fn_801DB2C8(char* p) {
     u8 r = 0;
     if (*(f32*)(p + 0x68) - *(f32*)(p + 0x60) > lbl_8053F2E4 &&
         *(f32*)(p + 0x6c) - *(f32*)(p + 0x64) > lbl_8053F2E4) {
-        r = fn_801F2740(p, -1);
+        r = Actor_GetOverlappingPlayerMask(p, -1);
         if (r) {
             IchlVec2 v;
             IchlVec2 o;
-            fn_801F3128(p, &v);
+            Actor_GetHitBoxCenter(p, &v);
             for (s32 i = 0; i < 4; i++) {
                 if (r & (1 << i)) {
-                    if (fn_801F329C(p, i)) {
+                    if (Actor_NeedsGbaToTvPos(p, i)) {
                         IchlVec3 b;
                         IchlVec3 a;
                         a.x = v.x;
                         a.y = v.y;
                         a.z = lbl_8053F2E4;
-                        fn_801CD0D0(&a, &b);
+                        Area_GbaToTvPos(&a, &b);
                         o.x = b.x;
                         o.y = b.y;
                     } else {
@@ -223,9 +223,9 @@ extern const f32 lbl_8053F2F8;
 extern "C" void Ichl_StartCircling(char* p);
 extern "C" s32 Actor_FindPlayerInRange(void* this_, void* pos, f32 r);
 extern "C" void fn_801D0F40(void* this_);
-extern "C" void fn_801CD950(f32* v, f32 target, f32 step);
-extern "C" void fn_801CD930(s16* v, s32 target, s32 step);
-extern "C" void fn_801DB6C8(char* p);
+extern "C" void ApproachByStep(f32* v, f32 target, f32 step);
+extern "C" void ApproachAngleS16(s16* v, s32 target, s32 step);
+extern "C" void Ichl_UpdateOrbit(char* p);
 
 extern "C" void fn_801DB950(char* p, s32 state);
 
@@ -237,14 +237,14 @@ extern "C" void fn_801DB5C0(char* p) {
         }
         break;
     case 1: {
-        fn_801CD950((f32*)(p + 0x2d4), *(f32*)(p + 0x2d8), lbl_8053F2E0);
-        fn_801CD950((f32*)(p + 0x2e0), lbl_8053F2F4, lbl_8053F2F8);
+        ApproachByStep((f32*)(p + 0x2d4), *(f32*)(p + 0x2d8), lbl_8053F2E0);
+        ApproachByStep((f32*)(p + 0x2e0), lbl_8053F2F4, lbl_8053F2F8);
         if (*(s16*)(p + 0x2de) != 0x200) {
             s32 step = 0x20;
             if (*(s16*)(p + 0x2de) > 0x200) {
                 step = 0x800;
             }
-            fn_801CD930((s16*)(p + 0x2de), 0x200, step);
+            ApproachAngleS16((s16*)(p + 0x2de), 0x200, step);
         }
         s32 r = Actor_FindPlayerInRange(p, p + 0x2bc, *(f32*)(p + 0x2b0));
         if (r == -1) {
@@ -257,7 +257,7 @@ extern "C" void fn_801DB5C0(char* p) {
                 *(s32*)(p + 0x2ac) = 0;
             }
         }
-        fn_801DB6C8(p);
+        Ichl_UpdateOrbit(p);
         break;
     }
     }
@@ -312,7 +312,7 @@ extern "C" s32 RandomInt(s32 n);
 extern "C" void fn_801D1D60(void* this_);
 extern "C" s32 SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_801DAF14(void* singleton, s32 id);
-extern "C" void fn_801D2608(void*, const char*, int);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void*, const char*, int);
 extern "C" void AnmSeqCtrl_SetSeq(void*, int, int, int);
 
 extern "C" void fn_801DBCEC(char* p) {
@@ -351,7 +351,7 @@ extern "C" void fn_801DBCEC(char* p) {
     }
     *(f32*)(p + 0x254) = lbl_8053F2E4;
     *(f32*)(p + 0x258) = lbl_8053F2E4;
-    fn_801D2608(p + 0x270, lbl_8053A148, 1);
+    AnmSeqCtrl_SetSequenceTable(p + 0x270, lbl_8053A148, 1);
     AnmSeqCtrl_SetSeq(p + 0x270, 0, 2, 0);
     *(f32*)(p + 0x2a0) = lbl_8053F338;
     fn_801D1D60(p + 0x270);
@@ -372,64 +372,69 @@ static inline void ichlSub(IchlV2& out, const IchlV2& a, const IchlV2& b) {
 }
 
 #pragma opt_propagation off
-extern "C" void fn_801DB6C8(char* p) {
-    f32 tx;
-    f32 ty;
-    if (*(s32*)(p + 0x16c) == -1) {
-        IchlV2 tmp;
-        if (LinkMgr_GetLeaderPos(LinkMgr_Get(), &tmp)) {
-            *(f32*)(p + 0x2c4) = tmp.x;
-            *(f32*)(p + 0x2c8) = tmp.y;
-            *(f32*)(p + 0x2c4) += *(f32*)(p + 0x2cc);
-            *(f32*)(p + 0x2c8) += *(f32*)(p + 0x2d0);
+// Move the orbit center toward the anchor or player at a capped speed and advance the angle.
+extern "C" void Ichl_UpdateOrbit(char* ichl) {
+    IchlV2& drift = *(IchlV2*)(ichl + 0x2b4);
+    IchlV2& center = *(IchlV2*)(ichl + 0x2bc);
+    IchlV2& anchor = *(IchlV2*)(ichl + 0x2c4);
+    IchlV2& leaderOffset = *(IchlV2*)(ichl + 0x2cc);
+    f32 targetX;
+    f32 targetY;
+    if (*(s32*)(ichl + 0x16c) == -1) {
+        IchlV2 leaderPos;
+        if (LinkMgr_GetLeaderPos(LinkMgr_Get(), &leaderPos)) {
+            anchor.x = leaderPos.x;
+            anchor.y = leaderPos.y;
+            anchor.x += leaderOffset.x;
+            anchor.y += leaderOffset.y;
         }
     }
-    if (*(s32*)(p + 0x2a8) == -1) {
-        tx = *(f32*)(p + 0x2c4);
-        ty = *(f32*)(p + 0x2c8);
-        tx += *(f32*)(p + 0x2b4);
-        ty += *(f32*)(p + 0x2b8);
+    if (*(s32*)(ichl + 0x2a8) == -1) {
+        targetX = anchor.x;
+        targetY = anchor.y;
+        targetX += drift.x;
+        targetY += drift.y;
     } else {
-        IchlV2 rec = *(IchlV2*)(p + *(s32*)(p + 0x2a8) * 0xc + 0x1ac);
-        IchlV2 d;
-        d.x = *(f32*)(p + 0x2bc) - rec.x;
-        d.y = *(f32*)(p + 0x2c0) - rec.y;
-        if (d.squared() <= JGeometry::TUtilf::epsilon()) {
-            d.x = lbl_8053F2E4;
-            d.y = lbl_8053F300;
+        IchlV2 playerPos = *(IchlV2*)(ichl + *(s32*)(ichl + 0x2a8) * 0xc + 0x1ac);
+        IchlV2 radial;
+        radial.x = center.x - playerPos.x;
+        radial.y = center.y - playerPos.y;
+        if (radial.squared() <= JGeometry::TUtilf::epsilon()) {
+            radial.x = 0.0f;
+            radial.y = -1.0f;
         } else {
-            d.normalize();
+            radial.normalize();
         }
-        d.scale(*(f32*)(p + 0x2d4));
-        tx = rec.x + d.x;
-        ty = rec.y + d.y;
-        tx += *(f32*)(p + 0x2b4);
-        ty += *(f32*)(p + 0x2b8);
+        radial.scale(*(f32*)(ichl + 0x2d4));
+        targetX = playerPos.x + radial.x;
+        targetY = playerPos.y + radial.y;
+        targetX += drift.x;
+        targetY += drift.y;
     }
     f32 dx;
     f32 dy;
-    dx = *(f32*)(p + 0x2bc);
-    dy = *(f32*)(p + 0x2c0);
-    IchlV2 m;
-    dx = tx - dx;
-    dy = ty - dy;
-    m.x = dx;
-    m.y = dy;
-    if (!(m.squared() <= JGeometry::TUtilf::epsilon())) {
-        f32 mx = *(f32*)(p + 0x2e0);
-        f32 len = m.length();
-        if (len < mx) {
-            mx = len;
+    dx = center.x;
+    dy = center.y;
+    IchlV2 movement;
+    dx = targetX - dx;
+    dy = targetY - dy;
+    movement.x = dx;
+    movement.y = dy;
+    if (!(movement.squared() <= JGeometry::TUtilf::epsilon())) {
+        f32 step = *(f32*)(ichl + 0x2e0);
+        f32 distance = movement.length();
+        if (distance < step) {
+            step = distance;
         }
-        m.normalize();
-        m.scale(mx);
-        *(f32*)(p + 0x2bc) += m.x;
-        *(f32*)(p + 0x2c0) += m.y;
+        movement.normalize();
+        movement.scale(step);
+        center.x += movement.x;
+        center.y += movement.y;
     }
-    if (*(u32*)(p + 0x230) & 0x2000) {
-        *(s16*)(p + 0x2dc) -= *(s16*)(p + 0x2de);
+    if (*(u32*)(ichl + 0x230) & 0x2000) {
+        *(s16*)(ichl + 0x2dc) -= *(s16*)(ichl + 0x2de);
     } else {
-        *(s16*)(p + 0x2dc) += *(s16*)(p + 0x2de);
+        *(s16*)(ichl + 0x2dc) += *(s16*)(ichl + 0x2de);
     }
 }
 #pragma opt_propagation reset

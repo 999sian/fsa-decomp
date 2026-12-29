@@ -52,9 +52,9 @@ struct OiwaRandom {
     }
 };
 struct OiwaGame { u8 pad[GAME_RNG_SEED]; OiwaRandom rnd; };
-extern OiwaGame* lbl_8053AAF8;
+extern OiwaGame* gGameContext;
 static inline f32 oiwaRand() {
-    OiwaGame* game = lbl_8053AAF8;
+    OiwaGame* game = gGameContext;
     union { f32 f; u32 s; } out;
     game->rnd.seed = game->rnd.seed * 0x19660d + 0x3c6ef35f;
     out.s = (game->rnd.seed >> 9) | 0x3f800000;
@@ -73,55 +73,63 @@ static inline void oiwaSetBox(char* this_, f32 lo, f32 hi) {
 }
 
 #pragma opt_propagation on
-extern "C" void fn_800F6328(char* this_) {
-    *(s32*)(this_ + 0x23c) = 0;
-    *(u8*)(this_ + 0x231) = 0;
-    *(s32*)(this_ + 0x238) = 0;
-    *(s32*)(this_ + 0x240) = 0;
-    *(s8*)(this_ + 0x232) = -1;
-    *(f32*)(this_ + 0x254) = 0.0f;
-    *(f32*)(this_ + 0x258) = 0.0f;
-    *(f32*)(this_ + 0x25c) = 0.0f;
-    *(u8*)(this_ + 0x230) = *(u32*)(this_ + 0x90);
-    *(s32*)(this_ + 0x250) = 0;
-    *(s32*)(this_ + 0x24c) = 0;
-    *(s32*)(this_ + 0x248) = 0;
-    *(s32*)(this_ + 0x244) = 0;
-    switch (*(u8*)(this_ + 0x230)) {
+extern "C" void Oiwa_Init(char* rock) {
+    // Set collision bounds and initial motion for each boulder variant.
+    enum {
+        kind = 0x230, frameTimer = 0x231, frame = 0x23C,
+        state = 0x240, textureIndex = 0x240, spinAngle = 0x244, spinSpeed = 0x248,
+        drawX = 0x254, drawY = 0x258, drawZ = 0x25C,
+        height = 0x14, velocityX = 0x3C, velocityY = 0x40, velocityZ = 0x44, spawnParam = 0x90
+    };
+
+    *(s32*)(rock + frame) = 0;
+    *(u8*)(rock + frameTimer) = 0;
+    *(s32*)(rock + 0x238) = 0;
+    *(s32*)(rock + state) = 0;
+    *(s8*)(rock + 0x232) = -1;
+    *(f32*)(rock + drawX) = 0.0f;
+    *(f32*)(rock + drawY) = 0.0f;
+    *(f32*)(rock + drawZ) = 0.0f;
+    *(u8*)(rock + kind) = *(u32*)(rock + spawnParam);
+    *(s32*)(rock + 0x250) = 0;
+    *(s32*)(rock + 0x24c) = 0;
+    *(s32*)(rock + spinSpeed) = 0;
+    *(s32*)(rock + spinAngle) = 0;
+    switch (*(u8*)(rock + kind)) {
     case 0:
     case 4:
-        oiwaSetBox(this_, -16.0f, 16.0f);
-        *(f32*)(this_ + 0x3c) = 0.0f;
-        *(f32*)(this_ + 0x40) = 0.5f + oiwaRand();
-        *(f32*)(this_ + 0x44) = 1.0f;
+        oiwaSetBox(rock, -16.0f, 16.0f);
+        *(f32*)(rock + velocityX) = 0.0f;
+        *(f32*)(rock + velocityY) = 0.5f + oiwaRand();
+        *(f32*)(rock + velocityZ) = 1.0f;
         break;
     case 1:
-        oiwaSetBox(this_, -10.0f, 10.0f);
+        oiwaSetBox(rock, -10.0f, 10.0f);
         break;
     case 2:
-        oiwaSetBox(this_, -6.0f, 6.0f);
-        *(f32*)(this_ + 0x14) = 1.0f;
+        oiwaSetBox(rock, -6.0f, 6.0f);
+        *(f32*)(rock + height) = 1.0f;
         break;
     case 3:
-        oiwaSetBox(this_, -16.0f, 16.0f);
-        *(f32*)(this_ + 0x3c) = 0.0f;
-        *(f32*)(this_ + 0x40) = 0.0f;
-        *(f32*)(this_ + 0x44) = 0.0f;
+        oiwaSetBox(rock, -16.0f, 16.0f);
+        *(f32*)(rock + velocityX) = 0.0f;
+        *(f32*)(rock + velocityY) = 0.0f;
+        *(f32*)(rock + velocityZ) = 0.0f;
         break;
     case 5:
-        oiwaSetBox(this_, -16.0f, 16.0f);
-        *(s32*)(this_ + 0x240) = (s32)(5.0f * oiwaRand());
-        *(s32*)(this_ + 0x244) = 0;
-        *(s32*)(this_ + 0x248) = 0x300 - (s32)(1536.0f * oiwaRand());
-        *(f32*)(this_ + 0x3c) = 0.0f;
-        *(f32*)(this_ + 0x40) = 0.0f;
-        *(f32*)(this_ + 0x44) = 0.0f;
+        oiwaSetBox(rock, -16.0f, 16.0f);
+        *(s32*)(rock + textureIndex) = (s32)(5.0f * oiwaRand());
+        *(s32*)(rock + spinAngle) = 0;
+        *(s32*)(rock + spinSpeed) = 0x300 - (s32)(1536.0f * oiwaRand());
+        *(f32*)(rock + velocityX) = 0.0f;
+        *(f32*)(rock + velocityY) = 0.0f;
+        *(f32*)(rock + velocityZ) = 0.0f;
         break;
     }
 }
 extern "C" void Oiwa_UpdateBouncing(char* this_);
 extern "C" void fn_800F555C(char* this_);
-extern "C" u8 fn_801F2B7C(void* this_, u32 a, s32 b, u32 c);
+extern "C" u8 Actor_HitOverlappingPlayers(void* this_, u32 a, s32 b, u32 c);
 extern "C" void Actor_PlaySound(void* actor, u32 msg, s32 arg);
 extern "C" void* SpawnParticleEffect(u32 id, void* pos, u32 kind, s32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
 extern "C" void* GetAreaManager(void);
@@ -147,7 +155,7 @@ extern "C" void Oiwa_Update(char* rock) {
     case 1:
         f32 zero = 0.0f;
         if (*(f32*)(rock + 0x3c) != zero || *(f32*)(rock + 0x40) != zero || *(f32*)(rock + 0x44) != zero) {
-            fn_801F2B7C(rock, 2, -1, 6);
+            Actor_HitOverlappingPlayers(rock, 2, -1, 6);
             *(f32*)(rock + 0x44) = *(f32*)(rock + 0x44) - 0.2f; // gravity
         } else {
             *(s32*)(rock + 0x23c) = 0;
@@ -162,7 +170,7 @@ extern "C" void Oiwa_Update(char* rock) {
         }
         break;
     case 2:
-        fn_801F2B7C(rock, 1, -1, 1);
+        Actor_HitOverlappingPlayers(rock, 1, -1, 1);
         *(f32*)(rock + 0x44) = *(f32*)(rock + 0x44) - 0.2f;
         OIWA_POS(rock) += OIWA_VEL(rock);
         if (*(f32*)(rock + 0x14) <= 0.0f) {
@@ -308,7 +316,7 @@ static inline void oiwaUpdate(char* this_) {
         *(u8*)(this_ + 0x231) = 0;
     }
     *(s32*)(this_ + 0x23c) = *(s32*)(this_ + 0x23c) & 3;
-    fn_801F2B7C(this_, 2, -1, 6);
+    Actor_HitOverlappingPlayers(this_, 2, -1, 6);
     otherId = fn_801F2718(this_, 'OIWA');
     if (otherId != -1) {
         char* other = (char*)ActorPool_GetByHandle(GetActorPool(), otherId);
@@ -322,7 +330,7 @@ static inline void oiwaUpdate(char* this_) {
     *(f32*)(this_ + 0x44) = *(f32*)(this_ + 0x44) - 0.04f;
     OIWA_POS(this_) += OIWA_VEL(this_);
     if (*(f32*)(this_ + 0x14) <= 0.0f) {
-        if (lbl_8053AAF8->rnd.get_ufloat_1() < 0.5) {
+        if (gGameContext->rnd.get_ufloat_1() < 0.5) {
             *(f32*)(this_ + 0x3c) = 0.5f;
         } else {
             *(f32*)(this_ + 0x3c) = -0.5f;
@@ -374,7 +382,7 @@ extern "C" double cos(double);
 extern "C" void Actor_DrawSprite(void* actor, const char* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void Actor_DrawSobSprite(void* actor, const char* res, u32 id, DrawRec* rec, s32 p5, u32 p6, u32 p7, f32 a, f32 b);
 extern "C" void Actor_DrawTexture(void* actor, void* tex, DrawRec* rec, s32 p, f32 a, f32 b, f32 c);
-extern "C" void* fn_804032E8(u32 type, const char* name);
+extern "C" void* Archive10_GetResource(u32 type, const char* name);
 extern const char lbl_804636E8[];
 extern const char lbl_804636FC[];
 extern const char* lbl_8049C458[];
@@ -485,7 +493,7 @@ extern "C" void fn_800F4C70(char* rock) {
         transform[1][2] = scale * (cosXSinZ * sinY - sinXCosZ);
         transform[2][2] = scale * (cosX * cosY);
         draw.w18 = transform;
-        Actor_DrawTexture(rock, fn_804032E8('TIMG', lbl_8049C458[*(s32*)(rock + 0x240)]), &draw, -1, 0.0f, 0.0f, 0.0f);
+        Actor_DrawTexture(rock, Archive10_GetResource('TIMG', lbl_8049C458[*(s32*)(rock + 0x240)]), &draw, -1, 0.0f, 0.0f, 0.0f);
         return;
     }
     }
@@ -502,16 +510,16 @@ extern "C" void fn_800F4C70(char* rock) {
 
 struct OiwaV3 { f32 x, y, z; };
 struct OiwaRect { f32 x0, y0, x1, y1; };
-extern "C" void fn_80239914(OiwaRect* box, u32 room, u32 id);
+extern "C" void Players_RegisterArea(OiwaRect* box, u32 room, u32 id);
 extern "C" s32 CountPlayersStandingOn(u32 id);
 extern "C" s32 fn_80238BC4(u32 id);
 extern "C" void fn_80238E08(u32 id);
 extern "C" s32 fn_80238CB4(s32 player);
-extern "C" void fn_80230FD0(s32 player, s32 id);
+extern "C" void PlayPlayerSoundByIndex(s32 player, s32 id);
 extern "C" void fn_80238D50(u32 id);
-extern "C" void fn_800F82CC(void* vel, OiwaV3 target, f32 rate);
-extern "C" void fn_801F0D20(void* this_, s32 id);
-extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
+extern "C" void WRTC_stepVecToward(void* vel, OiwaV3 target, f32 rate);
+extern "C" void Actor_PlayJingle(void* this_, s32 id);
+extern "C" u8 Actor_ResolveTerrainCollision(void* this_, s32 a, s32 b);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 fourCC, u32 owner, void* pos, u32 param, s32 p6, s32 p7);
 
 static inline void oiwaBox(OiwaRect* b, char* this_) {
@@ -542,7 +550,7 @@ extern "C" void fn_800F555C(char* this_) {
         }
     }
     if (*(s32*)(this_ + 0x240) == 0) {
-        fn_80239914(&box, *(u32*)(this_ + 4), *(u32*)(this_ + 0x198));
+        Players_RegisterArea(&box, *(u32*)(this_ + 4), *(u32*)(this_ + 0x198));
         if (CountPlayersStandingOn(*(u32*)(this_ + 0x198)) >= 2) {
             dir = fn_80238BC4(*(u32*)(this_ + 0x198));
             if (dir >= 0 && dir < 4) {
@@ -599,7 +607,7 @@ extern "C" void fn_800F555C(char* this_) {
                 id = *(s32*)(this_ + 0x198);
                 s32 r = fn_80238CB4(i);
                 if (r == id) {
-                    fn_80230FD0(i, 0x10012);
+                    PlayPlayerSoundByIndex(i, 0x10012);
                 }
             }
             fn_80238D50(*(u32*)(this_ + 0x198));
@@ -614,13 +622,13 @@ extern "C" void fn_800F555C(char* this_) {
         f32 vz;
         if (__fabsf(*(f32*)(this_ + 0x3c)) < 1.5f && __fabsf(*(f32*)(this_ + 0x40)) < 1.5f &&
             (vz = __fabsf(*(f32*)(this_ + 0x44)), 0.0f == vz)) {
-            fn_80239914(&box, *(u32*)(this_ + 4), *(u32*)(this_ + 0x198));
+            Players_RegisterArea(&box, *(u32*)(this_ + 4), *(u32*)(this_ + 0x198));
         } else {
             f32 z = 0.0f;
             if (z != *(f32*)(this_ + 0x3c) || z != *(f32*)(this_ + 0x40)) {
                 Actor_PlaySound(this_, 0x30060, 0);
             }
-            fn_801F2B7C(this_, 2, -1, 6);
+            Actor_HitOverlappingPlayers(this_, 2, -1, 6);
         }
         s32 t = (u16)((u32(*)(void*, u32))getMapCellType)(this_ + 0xc, *(u32*)(this_ + 4));
         if (t == 3 || t == 0xe || t == 2) {
@@ -628,13 +636,13 @@ extern "C" void fn_800F555C(char* this_) {
             zero.x = 0.0f;
             zero.y = 0.0f;
             zero.z = 0.0f;
-            fn_800F82CC(this_ + 0x3c, zero, 0.22f);
+            WRTC_stepVecToward(this_ + 0x3c, zero, 0.22f);
             f32 z = 0.0f;
             if (z == *(f32*)(this_ + 0x3c) && z == *(f32*)(this_ + 0x40)) {
                 AreaManager_ShakeRoom(GetAreaManager(), *(u32*)(this_ + 4), 0, 4.0f, 0.0f);
                 SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x3cf, 0, 0, 0, 0, 1, 1.2f);
                 Actor_PlaySound(this_, 0x4002c, 0);
-                fn_801F0D20(this_, 3);
+                Actor_PlayJingle(this_, 3);
                 *(s32*)(this_ + 0x240) = 2;
                 *(s8*)(this_ + 0x232) = -1;
                 for (s32 k = 0; k < 8; k++) {
@@ -642,13 +650,13 @@ extern "C" void fn_800F555C(char* this_) {
                     pos.x = *(f32*)(this_ + 0xc);
                     pos.y = *(f32*)(this_ + 0x10);
                     pos.z = *(f32*)(this_ + 0x14);
-                    pos.x = pos.x + (f32)(18 - (s32)(36.0f * lbl_8053AAF8->rnd.get_ufloat_1()));
-                    pos.y = pos.y + (f32)(18 - (s32)(36.0f * lbl_8053AAF8->rnd.get_ufloat_1()));
+                    pos.x = pos.x + (f32)(18 - (s32)(36.0f * gGameContext->rnd.get_ufloat_1()));
+                    pos.y = pos.y + (f32)(18 - (s32)(36.0f * gGameContext->rnd.get_ufloat_1()));
                     Actor_CreateByID(GetActorPool(), 'KMRI', *(u32*)(this_ + 4), &pos, 3, -1, -1);
                 }
             }
         }
-        if (fn_801F2618(this_, 0, 0)) {
+        if (Actor_ResolveTerrainCollision(this_, 0, 0)) {
             *(f32*)(this_ + 0x3c) = 0.0f;
             *(f32*)(this_ + 0x40) = 0.0f;
             *(f32*)(this_ + 0x44) = 3.0f;

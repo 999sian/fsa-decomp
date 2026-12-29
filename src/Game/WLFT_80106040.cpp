@@ -33,7 +33,7 @@ public:
     virtual void vf14();
     virtual void* vf18(u32 type, const char* name);
 };
-extern u8* lbl_8053AAF8;
+extern u8* gGameContext;
 extern const char* lbl_80539EC8[2];
 extern const char lbl_80463FC4[];
 extern const f32 lbl_8053C270;
@@ -50,8 +50,8 @@ extern const f32 lbl_8053C280;
 
 extern "C" void fn_8010666C(u8* this_) {
     v01__5ActorFv(this_);
-    *(void**)(this_ + 0x230) = (*(WLFT_ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->vf18('????', lbl_80539EC8[0]);
-    *(void**)(this_ + 0x234) = (*(WLFT_ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->vf18('????', lbl_80463FC4);
+    *(void**)(this_ + 0x230) = (*(WLFT_ResMgr**)(gGameContext + GAME_UI_ARCHIVE))->vf18('????', lbl_80539EC8[0]);
+    *(void**)(this_ + 0x234) = (*(WLFT_ResMgr**)(gGameContext + GAME_UI_ARCHIVE))->vf18('????', lbl_80463FC4);
     *(s32*)(this_ + 0x29C) = *(u32*)(this_ + 0x90) & 0xF;
     *(s32*)(this_ + 0x2A0) = (*(u32*)(this_ + 0x90) >> 4) & 0xF;
     *(f32*)(this_ + 0x60) = lbl_8053C284;
@@ -148,7 +148,7 @@ extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
 extern "C" void fn_8022DF48(s32 player);
 extern "C" void Player_ApplyPlatformMove(s32 player, JGeometry::TVec3<f32>* v);
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_802D9FF4(void* mgr, s32 a, s32 b);
+extern "C" void AreaManager_SetDestination(void* mgr, s32 a, s32 b);
 extern "C" void fn_80136798(void* game, s32 a, s32 b);
 
 static inline bool wlftOnLift(u8* this_, s32 i) {
@@ -237,8 +237,8 @@ extern "C" void fn_8010645C(u8* this_) {
         break;
     }
     case 2:
-        fn_802D9FF4(GetAreaManager(), *(s32*)(this_ + 0x29c), *(s32*)(this_ + 0x2a0));
-        fn_80136798(lbl_8053AAF8, 13, 0);
+        AreaManager_SetDestination(GetAreaManager(), *(s32*)(this_ + 0x29c), *(s32*)(this_ + 0x2a0));
+        fn_80136798(gGameContext, 13, 0);
         *(s32*)(this_ + 0x290) = 3;
         break;
     case 3:
@@ -252,7 +252,7 @@ extern "C" double cos(double);
 extern "C" void PSMTXTrans(f32 (*m)[4], f32 x, f32 y, f32 z);
 extern "C" void v06__5ActorFv(void* this_);
 extern "C" void fn_802F745C(void* mgr, void* pos, void* tex, WLFT_DrawParam* prm);
-extern u8* lbl_8053AB10;
+extern u8* gGraphicsMgr;
 
 static inline void wlftMakeMtx(f32 (*m)[4], const f32* s) {
     f32 rx = 0.0f;
@@ -368,8 +368,8 @@ extern "C" void fn_801060A0(WLFT* lift) {
     ((volatile WLFT_DrawParam*)&secondaryDraw)->c = (s32)secondaryMatrix;
     const char* textureName = lbl_80539EC8[0];
     if (*(s32*)((u8*)lift + 4) < 8) {
-        void* texture = (*(WLFT_ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->vf18('TIMG', textureName);
-        fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), (u8*)lift + 0xc, texture, &lift->m238);
+        void* texture = (*(WLFT_ResMgr**)(gGameContext + GAME_UI_ARCHIVE))->vf18('TIMG', textureName);
+        fn_802F745C(*(void**)(gGraphicsMgr + 0x20), (u8*)lift + 0xc, texture, &lift->m238);
     }
 }
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

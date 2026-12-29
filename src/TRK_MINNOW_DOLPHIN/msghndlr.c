@@ -403,58 +403,58 @@ DSError TRKDoReadRegisters(MessageBuffer* b)
  * @note Address: 0x800BC9A4
  * @note Size: 0x290
  */
-DSError TRKDoWriteRegisters(MessageBuffer* b)
+DSError TRKDoWriteRegisters(MessageBuffer* buffer)
 {
+	// Write the requested register range from the packet and acknowledge the result.
 	int error;
 	int replyError;
-	u8 options;
+	u8 registerSet;
 	u16 firstRegister;
 	u16 lastRegister;
 	size_t registersLength;
 
-	options       = b->data[8];
-	firstRegister = *(u16*)(b->data + 12);
-	lastRegister  = *(u16*)(b->data + 16);
+	registerSet       = buffer->data[8];
+	firstRegister = *(u16*)(buffer->data + 12);
+	lastRegister  = *(u16*)(buffer->data + 16);
 
-	TRKSetBufferPosition(b, 0);
+	TRKSetBufferPosition(buffer, 0);
 
 	if (firstRegister > lastRegister) {
-		return TRKStandardACK(b, DSMSG_ReplyACK, DSREPLY_InvalidRegisterRange);
+		return TRKStandardACK(buffer, DSMSG_ReplyACK, DSREPLY_InvalidRegisterRange);
 	}
 
-	TRKSetBufferPosition(b, 0x40);
+	TRKSetBufferPosition(buffer, sizeof(CommandReply));
 
-	switch (options) {
+	switch (registerSet) {
 	case DSREG_Default:
-		error = TRKTargetAccessDefault(firstRegister, lastRegister, b, &registersLength, FALSE);
+		error = TRKTargetAccessDefault(firstRegister, lastRegister, buffer, &registersLength, FALSE);
 		break;
 	case DSREG_FP:
-		error = TRKTargetAccessFP(firstRegister, lastRegister, b, &registersLength, FALSE);
+		error = TRKTargetAccessFP(firstRegister, lastRegister, buffer, &registersLength, FALSE);
 		break;
 	case DSREG_Extended1:
-		error = TRKTargetAccessExtended1(firstRegister, lastRegister, b, &registersLength, FALSE);
+		error = TRKTargetAccessExtended1(firstRegister, lastRegister, buffer, &registersLength, FALSE);
 		break;
 	case DSREG_Extended2:
-		error = TRKTargetAccessExtended2(firstRegister, lastRegister, b, &registersLength, FALSE);
+		error = TRKTargetAccessExtended2(firstRegister, lastRegister, buffer, &registersLength, FALSE);
 		break;
 	default:
-		// invalid option
+
 		error = DS_UnsupportedError;
 		break;
 	}
 
-	TRKResetBuffer(b, 0);
+	TRKResetBuffer(buffer, 0);
 
 	if (error == DS_NoError) {
-		CommandReply local_50;
-		memset(&local_50, 0, sizeof(CommandReply));
-		local_50._00          = 0x40;
-		local_50.commandID.b  = DSMSG_ReplyACK;
-		local_50.replyError.b = error;
-		error                 = TRKAppendBuffer(b, (u8*)&local_50, sizeof(CommandReply));
+		CommandReply reply;
+		memset(&reply, 0, sizeof(CommandReply));
+		reply._00          = sizeof(CommandReply);
+		reply.commandID.b  = DSMSG_ReplyACK;
+		reply.replyError.b = error;
+		error                 = TRKAppendBuffer(buffer, (u8*)&reply, sizeof(CommandReply));
 	}
 
-	// Check if there was an error, and respond accordingly
 	if (error != DS_NoError) {
 		switch (error) {
 		case DS_UnsupportedError:
@@ -482,10 +482,10 @@ DSError TRKDoWriteRegisters(MessageBuffer* b)
 			replyError = DSREPLY_CWDSError;
 		}
 
-		return TRKStandardACK(b, DSMSG_ReplyACK, replyError);
+		return TRKStandardACK(buffer, DSMSG_ReplyACK, replyError);
 	} else {
-		// No error, send ack
-		return TRKSendACK(b);
+
+		return TRKSendACK(buffer);
 	}
 }
 

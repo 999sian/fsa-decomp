@@ -18,19 +18,15 @@ void TRKEXICallBack(s16 r3, OSContext* ctx)
 	TRKLoadContext(ctx, 0x500);
 }
 
-/**
- * @note Address: 0x800C0718
- * @note Size: 0x26C
- */
-int InitMetroTRKCommTable(int hwId)
+// Install MetroTRK transport callbacks and return zero for a usable driver.
+int InitMetroTRKCommTable(int hardwareId)
 {
-	int result = 1;
-	OSReport("Devkit set to : %ld\n", hwId);
+	int driverUnavailable = 1;
+	OSReport("Devkit set to : %ld\n", hardwareId);
 	TRK_Use_BBA = 0;
 
-	if (hwId == HARDWARE_BBA) { // BBA hardware
+	if (hardwareId == HARDWARE_BBA) {
 		OSReport("MetroTRK : Set to BBA\n");
-		// Initialize gDBCommTable
 		TRK_Use_BBA                       = 1;
 		gDBCommTable.initialize_func      = udp_cc_initialize;
 		gDBCommTable.open_func            = udp_cc_open;
@@ -45,10 +41,9 @@ int InitMetroTRKCommTable(int hwId)
 		return 0;
 	}
 
-	if (hwId == HARDWARE_GDEV) { // NDEV hardware
+	if (hardwareId == HARDWARE_GDEV) {
 		OSReport("MetroTRK : Set to GDEV hardware\n");
-		// Initialize gDBCommTable
-		result                            = Hu_IsStub();
+		driverUnavailable = Hu_IsStub();
 		gDBCommTable.initialize_func      = gdev_cc_initialize;
 		gDBCommTable.open_func            = gdev_cc_open;
 		gDBCommTable.close_func           = gdev_cc_close;
@@ -60,10 +55,9 @@ int InitMetroTRKCommTable(int hwId)
 		gDBCommTable.post_stop_func       = gdev_cc_post_stop;
 		gDBCommTable.init_interrupts_func = gdev_cc_initinterrupts;
 
-	} else if (hwId == HARDWARE_AMC_DDH) {
+	} else if (hardwareId == HARDWARE_AMC_DDH) {
 		OSReport("MetroTRK : Set to AMC DDH hardware\n");
-		result = AMC_IsStub();
-		// Initialize gDBCommTable
+		driverUnavailable = AMC_IsStub();
 		gDBCommTable.initialize_func      = ddh_cc_initialize;
 		gDBCommTable.open_func            = ddh_cc_open;
 		gDBCommTable.close_func           = ddh_cc_close;
@@ -75,13 +69,13 @@ int InitMetroTRKCommTable(int hwId)
 		gDBCommTable.post_stop_func       = ddh_cc_post_stop;
 		gDBCommTable.init_interrupts_func = ddh_cc_initinterrupts;
 
-	} else { // unknown hardware
-		OSReport("MetroTRK : Set to UNKNOWN hardware. (%ld)\n", hwId);
+	} else {
+		OSReport("MetroTRK : Set to UNKNOWN hardware. (%ld)\n", hardwareId);
 		OSReport("MetroTRK : Invalid hardware ID passed from OS\n");
 		OSReport("MetroTRK : Defaulting to GDEV Hardware\n");
 	}
 
-	return result;
+	return driverUnavailable;
 }
 
 /**

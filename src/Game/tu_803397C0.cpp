@@ -8,7 +8,7 @@
 extern "C" char lbl_804AC100[];
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 extern "C" void* GetActorPool(void);
-extern u8* lbl_8053AAF8;
+extern u8* gGameContext;
 extern const f32 lbl_805420E8;
 extern const f32 lbl_805420EC;
 extern const f32 lbl_805420F0;
@@ -24,7 +24,7 @@ struct Tu803397C0Game {
 };
 static inline f32 rand_80339820() {
     u32 multiplier = 0x19660d;
-    Tu803397C0Game* game = (Tu803397C0Game*)lbl_8053AAF8;
+    Tu803397C0Game* game = (Tu803397C0Game*)gGameContext;
     union { f32 f; u32 u; } value;
     game->rnd.seed = game->rnd.seed * multiplier + 0x3c6ef35f;
     value.u = (game->rnd.seed >> 9) | 0x3f800000;
@@ -97,13 +97,13 @@ extern "C" void FieldObj_SpawnDrop(u8* self) {
 }
 #include "Game/ItemBase.h"
 extern "C" char lbl_80471D60[];
-extern "C" void* lbl_8053AB10;
+extern "C" void* gGraphicsMgr;
 extern const f32 lbl_805420FC;
 extern const f32 lbl_80542100;
 extern const f32 lbl_80542104;
 extern const f32 lbl_80542108;
 extern const f32 lbl_8054210C;
-extern "C" void fn_802F6CF4(void* obj, JGeometry::TVec3f* pos, void* res, DrawRec* rec);
+extern "C" void SpriteMgr_DrawTileMap(void* obj, JGeometry::TVec3f* pos, void* res, DrawRec* rec);
 extern "C" void Actor_DrawSprite(u8* a, void* res, s32 id, void* rec, s32 p5, f32 sx, f32 sy);
 static inline void rotZcs_80339AEC(Mtx m, f32 c, f32 s) {
     m[0][0] = c;
@@ -137,11 +137,11 @@ struct ResMgr_80339AEC {
     virtual void* getRes(u32 type, const char* name);
 };
 static inline void* getRes_80339AEC(u32 type, const char* name) {
-    return (*(ResMgr_80339AEC**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes(type, name);
+    return (*(ResMgr_80339AEC**)(gGameContext + GAME_UI_ARCHIVE))->getRes(type, name);
 }
 static inline void drawModel_80339AEC(u8* self, JGeometry::TVec3f* pos, const char* name, DrawRec* rec) {
     if (*(s32*)(self + 4) < 8) {
-        fn_802F6CF4(((void**)lbl_8053AB10)[8], pos, getRes_80339AEC(0x534d5020, name), rec);
+        SpriteMgr_DrawTileMap(((void**)gGraphicsMgr)[8], pos, getRes_80339AEC(0x534d5020, name), rec);
     }
 }
 static inline void setShadowColor_80339AEC(u8* self, DrawRec* rec) {
@@ -286,7 +286,7 @@ extern "C" void fn_80339AEC(u8* self) {
     }
 }
 extern "C" void ApproachClamped(void* v, f32 a, f32 b, f32 c);
-extern "C" bool fn_801F2618(void* this_, s32 a, s32 b);
+extern "C" bool Actor_ResolveTerrainCollision(void* this_, s32 a, s32 b);
 extern "C" const f32 lbl_80542110;
 extern "C" void* lbl_8053AC98;
 extern "C" u16 getMapCellType(f32*,s32);
@@ -301,9 +301,19 @@ extern "C" void* SpawnParticleEffect(s32,void*,s32,s32,s32,s32,s32,s32,f32);
 extern "C" s32 Actor_Spawn(void*,u32,s32,void*,s32);
 extern "C" void* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void*,s32);
-extern "C" void fn_8030C210(void*,void*);
-extern "C" u8 fn_801F6758(void*,s32,f32);
-extern "C" u8 fn_801F2B7C(void*,s32,s32,s32);
+extern "C" void Camera_AddFocusPoint(void*,void*);
+extern "C" u8 fn_801F6758(void*,f32,s32);
+static inline void FlyTile_PutTile(f32 x, f32 y, s32 room, s32 tile) {
+    JGeometry::TVec3f pos;
+    pos.set(x, y, lbl_805420E8);
+    fn_802A381C(lbl_8053AC98, (f32*)&pos, room, tile);
+}
+static inline s32 FlyTile_GetOrder(u8* tile) {
+    s32 state = *(s32*)(tile + 0x230);
+    if (state == 0 || state == 4) return *(s32*)(tile + 0x248);
+    return 0xfff;
+}
+extern "C" u8 Actor_HitOverlappingPlayers(void*,s32,s32,s32);
 extern "C" s32 Actor_FindOverlappingPlayer(void*,s32,s32*,s32,s32);
 extern "C" void* fn_8022F340(s32);
 extern "C" s32 fn_802357E0(void*);
@@ -317,6 +327,8 @@ extern const f32 lbl_80542118;
 extern const f32 lbl_8054211C;
 extern const f32 lbl_80542120;
 extern const f32 lbl_80542124;
+static inline s32 FlyTile_PoolCount() { return *(s32*)((u8*)GetActorPool() + 0x1008); }
+static inline s32 FlyTile_SpawnRupee(u8* tile) { return Actor_Spawn(GetActorPool(), 'RUPY', *(s32*)(tile + 4), tile + 0xc, 4); }
 extern const f32 lbl_80542128;
 extern const f32 lbl_8054212C;
 
@@ -324,12 +336,15 @@ extern "C" void fn_8033A658(u8* this_) {
 u16 angle=0;
 s32 player;
 s32 hit;
+s32 count;
+s32 x;
+s32 y;
 bool collided=false;
 u8* self=this_;
 ApproachClamped(self+0x3c, *(f32*)(self + 0x27c), lbl_80542110, lbl_805420EC);
 ApproachClamped(self+0x40, *(f32*)(self + 0x280), lbl_80542110, lbl_805420EC);
 *(JGeometry::TVec3f*)(self+0xc) += *(JGeometry::TVec3f*)(self+0x3c);
-if (*(s32*)(self + 0x230)==2 && *(s32*)(self + 0x238)>=*(s32*)(self + 0x264)) collided=fn_801F2618(self,0,0);
+if (*(s32*)(self + 0x230)==2 && *(s32*)(self + 0x238)>=*(s32*)(self + 0x264)) collided=Actor_ResolveTerrainCollision(self,0,0);
 switch(*(s32*)(self + 0x230)) {
 case 0:
 if(*(s32*)(self + 0x238)>=*(s32*)(self + 0x270)) {
@@ -341,10 +356,10 @@ case 1: if(getMapCellType((f32*)(self+0xc), *(s32*)(self + 0x4))!=0x21) {*(u8*)(
 *(s32*)(self + 0x260)=getMapTileId((f32*)(self+0xc), *(s32*)(self + 0x4)); fn_802A381C(lbl_8053AC98, (f32*)(self+0xc), *(s32*)(self + 0x4), 0x79); break;
 case 2: {s32 room=*(s32*)(self+4);JGeometry::TVec3f pos;pos.set(*(f32*)(self+0xc)-lbl_80542114,*(f32*)(self+0x10),lbl_805420E8);fn_8029D8F0(lbl_8053AC98,(f32*)&pos,room,1,0);break;}
 case 3: {
-s32 y; s32 x;f32 dx; f32 zero; f32 step; f32 off; f32 dy; off=lbl_80542118; step=lbl_80542114;
-for(x=0;x<6;x++){dx=step*x;for(y=0;y<6;y++){dy=step*y;zero=lbl_805420E8;
-s32 room=*(s32*)(self+4);JGeometry::TVec3f pos;f32 by=*(f32*)(self+0x10)-off;f32 bx=*(f32*)(self+0xc)-off;pos.z=zero;pos.x=bx+dx;pos.y=by+dy;fn_802A381C(lbl_8053AC98,(f32*)&pos,room,0x1b0);
-s32 room2=*(s32*)(self+4)+1;JGeometry::TVec3f pos2;f32 bx2=*(f32*)(self+0xc)-off;f32 by2=*(f32*)(self+0x10)-off;pos2.z=zero;pos2.x=bx2+dx;pos2.y=by2+dy;fn_802A381C(lbl_8053AC98,(f32*)&pos2,room2,0);
+
+for(x=0;x<6;x++){f32 fx=x;for(y=0;y<6;y++){
+s32 room=*(s32*)(self+4);JGeometry::TVec3f pos;f32 by=*(f32*)(self+0x10)-lbl_80542118;f32 bx=*(f32*)(self+0xc)-lbl_80542118;f32 dy=lbl_80542114*y;f32 zero=lbl_805420E8;f32 dx=lbl_80542114*fx;pos.set(bx+dx,by+dy,zero);fn_802A381C(lbl_8053AC98,(f32*)&pos,room,0x1b0);
+s32 room2=*(s32*)(self+4)+1;JGeometry::TVec3f pos2;f32 by2=*(f32*)(self+0x10)-lbl_80542118;f32 bx2=*(f32*)(self+0xc)-lbl_80542118;f32 py2=by2+dy;pos2.set(bx2+dx,py2,lbl_805420E8);fn_802A381C(lbl_8053AC98,(f32*)&pos2,room2,0);
 }}break;}
 case 4: {
 {s32 room=*(s32*)(self+4); f32 y=*(f32*)(self+0x10); y-=lbl_8054211C; JGeometry::TVec3f pos; pos.set(*(f32*)(self + 0xc)-lbl_8054211C,y,lbl_805420E8);fn_802A381C(lbl_8053AC98,(f32*)&pos,room,0x272);}
@@ -378,12 +393,12 @@ if(*(s32*)(self + 0x260)<0x40||*(s32*)(self + 0x260)>0x49){if (((Actor*)self)->v
 }
 *(s32*)(self + 0x248)=*(s32*)(self + 0x244);
 if(!*(u8*)(self + 0x278)) {
-int best=0xfff;
-s32 count=*(s32*)((u8*)GetActorPool()+0x1008);
-for(s32 i=0;i<count;i++) {
+s32 i; int best=0xfff;
+count=FlyTile_PoolCount();
+for(i=0;i<count;i++) {
 u8* obj=*((u8**)GetActorPool()+i+2);
 if(obj && *(u32*)(obj+0x1a0)==0x464c594f && obj) {
-int value; s32 state=*(s32*)(obj+0x230); if(state==0||state==4) value=*(s32*)(obj+0x248); else value=0xfff; if(value<=best) {if(state==0||state==4) value=*(s32*)(obj+0x248); else value=0xfff; best=value;}
+if(FlyTile_GetOrder(obj)<=best) best=FlyTile_GetOrder(obj);
 }}
 if(best==*(s32*)(self + 0x244)) {
 *(s32*)(self + 0x244)=*(s32*)(self + 0x26c)+*(s32*)(self + 0x274);
@@ -425,8 +440,8 @@ case 5:SpawnParticleEffect(*(s32*)(self + 0x4), self+0xc, 0xab, 1, 0, 0, 0, 1, l
 case 6:case 9:SpawnParticleEffect(*(s32*)(self + 0x4), self+0xc, 0x99, 1, 0, 0, 0, 1, lbl_805420EC);SpawnParticleEffect(*(s32*)(self + 0x4), self+0xc, 0x9a, 1, 0, 0, 0, 1, lbl_805420EC);Actor_PlaySound(self, 0x30003, 0);break;
 case 7:SpawnParticleEffect(*(s32*)(self + 0x4), self+0xc, 0x78, 1, 0, 0, 0, 1, lbl_805420EC);SpawnParticleEffect(*(s32*)(self + 0x4), self+0xc, 0x79, 1, 0, 0, 0, 1, lbl_805420EC);Actor_PlaySound(self, 0x30018, 0);break;
 }
-if(*(s32*)(self + 0x254)==1){s32 idx=Actor_Spawn(GetActorPool(),0x52555059,*(s32*)(self + 0x4),self+0xc,4);if(idx>=0){
-u8* obj=ActorPool_GetByHandle(GetActorPool(),idx);
+if(*(s32*)(self + 0x254)==1){count=FlyTile_SpawnRupee(self);if(count>=0){
+u8* obj=ActorPool_GetByHandle(GetActorPool(),count);
 if(obj){JGeometry::TVec3f vel(lbl_805420E8,lbl_805420E8,lbl_8054212C);*(JGeometry::TVec3f*)(obj+0x3c)=vel;}
 }}
 *(u8*)(self + 0x11c)=0;break;
@@ -434,28 +449,26 @@ case 4:if(isRoomSwitchSet(GetAreaManager(),*(s32*)(self + 0x250))){*(s32*)(self 
 }
 if(*(s32*)(self + 0x230)!=0 && *(s32*)(self + 0x230)!=4){
 f32 xpos=*(f32*)(self + 0xc); f32 ypos=*(f32*)(self + 0x10)-*(f32*)(self + 0x14); f32 y=ypos; JGeometry::TVec3f pos; pos.set(xpos,y,lbl_805420E8);
-fn_8030C210(((void**)lbl_8053AB10)[9],&pos);
+Camera_AddFocusPoint(((void**)gGraphicsMgr)[9],&pos);
 *(s32*)(self + 0x240)+=*(s16*)(self + 0x25c);
 if(*(s32*)(self + 0x240)>=0x8000){
 *(s32*)(self + 0x240)-=0x8000;(*(s32*)(self + 0x23c))--;
 if(*(s32*)(self + 0x23c)<=0){*(s32*)(self + 0x23c)=1;Actor_PlaySound(self, 0x3003f, 0);}
 }}
 if(*(s32*)(self + 0x230)==1 || *(s32*)(self + 0x230)==2){
-if(fn_801F6758(self+0xc,*(s32*)(self + 0x4),lbl_80542114)){*(u8*)(self + 0x11c)=0;}
-else if(collided || fn_801F2B7C(self,*(s32*)(self + 0x114),-1,*(s32*)(self + 0x268))){*(s32*)(self + 0x230)=3;}
+if(fn_801F6758(self+0xc,lbl_80542114,*(s32*)(self + 0x4))){*(u8*)(self + 0x11c)=0;}
+else if(collided || Actor_HitOverlappingPlayers(self,*(s32*)(self + 0x114),-1,*(s32*)(self + 0x268))){*(s32*)(self + 0x230)=3;}
 else {
 for(s32 i=0;i<4;i++){
 if(i==Actor_FindOverlappingPlayer(self,0,&hit,1,-1)){
 if(hit==1){
-s32 value=fn_802357E0(fn_8022F340(i));
-fn_802359A4(fn_8022F340(i),value);
+fn_802359A4(fn_8022F340(i),fn_802357E0(fn_8022F340(i)));
 s32 n=fn_802357E0(fn_8022F340(i));
 s32 room=*(s32*)(self + 0x4);
 void* obj=fn_8022F340(i);
 fn_801F6718(GetActorPool(),obj,room,self+0xc,n,0);
 }
-s32 value=GetPlayerPosition(i);s32 other=fn_8023B6CC(i);
-Actor_ApplyHit(self,other,value,0,hit,i);
+Actor_ApplyHit(self,fn_8023B6CC(i),GetPlayerPosition(i),0,hit,i);
 *(s32*)(self + 0x230)=3;break;
 }}
 }}

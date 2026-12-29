@@ -321,26 +321,30 @@ void J3DModel::entry()
 	}
 }
 
+// Computes the matrices that depend on the camera, to draw the model from the current view. Models that use
+// immediate matrices, or whose positions and normals are both skinned on the CPU, need at most the view-space
+// base matrix. The others get their draw matrices, plus normal and bump matrices (unless normals are skinned
+// on the CPU) and billboard matrices (unless positions are), flushed from the cache for the GPU to read.
 void J3DModel::viewCalc()
 {
 	mMtxBuffer->swapDrawMtx();
 	mMtxBuffer->swapNrmMtx();
 
-	if (getModelData()->checkFlag(0x10)) {
-		if (getMtxCalcMode() == 2) {
-			J3DCalcViewBaseMtx(*j3dSys.getViewMtx(), mModelScale, mPosMtx, (MtxPtr)&mInternalView);
+	if (getModelData()->checkFlag(J3DMLF_UseImmediateMtx)) {
+		if (getMtxCalcMode() == J3DMODEL_UseDefaultJ3D) {
+			J3DCalcViewBaseMtx(*j3dSys.getViewMtx(), mModelScale, mPosMtx, mInternalView);
 		}
 	} else if (isCpuSkinningOn()) {
-		if (getMtxCalcMode() == 2) {
-			J3DCalcViewBaseMtx(*j3dSys.getViewMtx(), mModelScale, mPosMtx, (MtxPtr)&mInternalView);
+		if (getMtxCalcMode() == J3DMODEL_UseDefaultJ3D) {
+			J3DCalcViewBaseMtx(*j3dSys.getViewMtx(), mModelScale, mPosMtx, mInternalView);
 		}
-	} else if (checkFlag(4)) {
+	} else if (checkFlag(J3DMODEL_SkinPosCpu)) {
 		mMtxBuffer->calcDrawMtx(getMtxCalcMode(), mModelScale, mPosMtx);
 		calcNrmMtx();
 		calcBumpMtx();
 		DCStoreRangeNoSync(getDrawMtxPtr(), mModelData->getDrawMtxNum() * sizeof(Mtx));
 		DCStoreRange(getNrmMtxPtr(), mModelData->getDrawMtxNum() * sizeof(Mtx33));
-	} else if (checkFlag(8)) {
+	} else if (checkFlag(J3DMODEL_SkinNrmCpu)) {
 		mMtxBuffer->calcDrawMtx(getMtxCalcMode(), mModelScale, mPosMtx);
 		calcBBoardMtx();
 		DCStoreRange(getDrawMtxPtr(), mModelData->getDrawMtxNum() * sizeof(Mtx));

@@ -41,7 +41,7 @@ extern "C" void* fn_80223060(void* this_, s16 freeFlag);
 extern "C" void fn_80222FF0(void* this_);
 extern "C" void fn_80222CC4(void* this_);
 extern "C" void fn_80222D28(void* this_);
-extern "C" void fn_80222D5C(void* this_);
+extern "C" void DdgoSpawner_UpdateState(void* this_);
 void* lbl_804A6C38[] = {
     0,
     0,
@@ -79,7 +79,7 @@ void* lbl_804A6C38[] = {
     (void*)fn_801CE594,
     (void*)fn_80222D28,
     (void*)fn_801CE4E4,
-    (void*)fn_80222D5C,
+    (void*)DdgoSpawner_UpdateState,
     (void*)fn_801CE4BC,
     (void*)fn_801CE120,
     (void*)fn_80221210,
@@ -166,16 +166,19 @@ extern const f32 lbl_8053FE70;
 void fn_80221408(void* this_);
 void fn_80221334(void* this_);
 void fn_802212AC(void* this_);
-void fn_802216E8(void* this_, s32 t);
+void EnemyBase_CheckTrigger(void* this_, s32 t);
 void fn_8022149C(void* this_, s32 a);
 void fn_802217C8(void* this_);
 void AnmSeqCtrl_SetSeq(void* anim, s32 idx, s32 a, s32 b);
 u8 AnmSeqCtrl_IsEndStop(void* anim);
 s32 Actor_CreateByID(void* mgr, u32 id, u32 arg, Vec_80222CC4* pos, u32 arg2, s32 a, s32 b);
 
-void fn_80222D5C(void* this_) {
-    DdgoHostActor* p = (DdgoHostActor*)this_;
-    switch ((u32)p->mState) {
+/* DDGO spawner state machine. States 0-2 are the shared enemy base's; then 3 waits, 4 falls until
+   triggered, 5 plays the opening animation and spawns a child DDGO in front of it (facing its way),
+   6 lets the child go after 180 frames and closes, 7 waits and goes back to base state 1. */
+void DdgoSpawner_UpdateState(void* this_) {
+    DdgoHostActor* spawner = (DdgoHostActor*)this_;
+    switch ((u32)spawner->mState) {
     case 0:
         fn_80221408(this_);
         break;
@@ -186,72 +189,72 @@ void fn_80222D5C(void* this_) {
         fn_802212AC(this_);
         break;
     case 3:
-        if (p->mStateTimer >= 0x78) {
-            AnmSeqCtrl_SetSeq(&p->mAnimSub, p->mFacingDir + 0x10, 0, 0);
-            p->mStateTimer = 0;
-            p->mState = 5;
+        if (spawner->mStateTimer >= 120) {
+            AnmSeqCtrl_SetSeq(&spawner->mAnimSub, spawner->mFacingDir + 0x10, 0, 0);
+            spawner->mStateTimer = 0;
+            spawner->mState = 5;
         }
         break;
     case 4:
-        fn_802216E8(this_, 0x78);
-        if (p->mPosZ <= 0.0f) {
-            if (p->mItemFlags & 0x2000) {
-                AnmSeqCtrl_SetSeq(&p->mAnimSub, p->mFacingDir + 0x10, 0, 0);
-                p->mStateTimer = 0;
-                p->mState = 5;
+        EnemyBase_CheckTrigger(this_, 120);
+        if (spawner->mPosZ <= 0.0f) {
+            if (spawner->mItemFlags & 0x2000) {
+                AnmSeqCtrl_SetSeq(&spawner->mAnimSub, spawner->mFacingDir + 0x10, 0, 0);
+                spawner->mStateTimer = 0;
+                spawner->mState = 5;
             } else {
-                p->mVelZ = lbl_8053FE70;
+                spawner->mVelZ = lbl_8053FE70;
             }
         }
         break;
     case 5:
-        if (p->mStateTimer > 1 && AnmSeqCtrl_IsEndStop(&p->mAnimSub)) {
-            Vec_80222CC4 pos(p->mPosX, p->mPosY, 0.0f);
-            switch (p->mFacingDir) {
+        if (spawner->mStateTimer > 1 && AnmSeqCtrl_IsEndStop(&spawner->mAnimSub)) {
+            Vec_80222CC4 spawnPos(spawner->mPosX, spawner->mPosY, 0.0f);
+            switch (spawner->mFacingDir) {
             case 0:
-                pos.x += 24.0f;
+                spawnPos.x += 24.0f;
                 break;
             case 1:
-                pos.x -= 24.0f;
+                spawnPos.x -= 24.0f;
                 break;
             case 2:
-                pos.x += 4.0f;
-                pos.y += 22.0f;
+                spawnPos.x += 4.0f;
+                spawnPos.y += 22.0f;
                 break;
             case 3:
-                pos.x -= 4.0f;
-                pos.y -= 26.0f;
+                spawnPos.x -= 4.0f;
+                spawnPos.y -= 26.0f;
                 break;
             }
-            p->mChildDdgoId = Actor_CreateByID(GetActorPool(), 'DDGO', p->mRoomId, &pos, 1, -1, -1);
-            s32 id = p->mChildDdgoId;
-            if (id >= 0) {
-                DdgoChildActor* found = ActorPool_GetByHandle(GetActorPool(), id);
-                if (found != 0) {
-                    found->mFacingDir = p->mFacingDir;
+            spawner->mChildDdgoId = Actor_CreateByID(GetActorPool(), 'DDGO', spawner->mRoomId, &spawnPos, 1, -1, -1);
+            s32 childId = spawner->mChildDdgoId;
+            if (childId >= 0) {
+                DdgoChildActor* child = ActorPool_GetByHandle(GetActorPool(), childId);
+                if (child != 0) {
+                    child->mFacingDir = spawner->mFacingDir;
                 }
             }
-            p->mStateTimer = 0;
-            p->mState = 6;
+            spawner->mStateTimer = 0;
+            spawner->mState = 6;
         }
         break;
     case 6:
-        if (p->mStateTimer >= 0xb4) {
-            s32 id = p->mChildDdgoId;
-            if (id >= 0) {
-                DdgoChildActor* found = ActorPool_GetByHandle(GetActorPool(), id);
-                if (found != 0) {
-                    found->mSortPriority = 0;
+        if (spawner->mStateTimer >= 180) {
+            s32 childId = spawner->mChildDdgoId;
+            if (childId >= 0) {
+                DdgoChildActor* child = ActorPool_GetByHandle(GetActorPool(), childId);
+                if (child != 0) {
+                    child->mSortPriority = 0;
                 }
-                p->mChildDdgoId = -1;
+                spawner->mChildDdgoId = -1;
             }
-            AnmSeqCtrl_SetSeq(&p->mAnimSub, p->mFacingDir, 0, 0);
-            p->mStateTimer = 0;
-            p->mState = 7;
+            AnmSeqCtrl_SetSeq(&spawner->mAnimSub, spawner->mFacingDir, 0, 0);
+            spawner->mStateTimer = 0;
+            spawner->mState = 7;
         }
         break;
     case 7:
-        if (p->mStateTimer >= 0x78) {
+        if (spawner->mStateTimer >= 120) {
             fn_8022149C(this_, 1);
         }
         break;

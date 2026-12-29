@@ -1,13 +1,13 @@
 
-extern "C" void fn_8045787C(void*, int);
+#include "types.h"
 
-#pragma optimization_level 4
+extern "C" void* fn_8045787C(char*, s16);
+
 #pragma optimize_for_size on
-extern "C" void fn_80457C08(char* p, int v) {
-    fn_8045787C(p - 0x18, v);
+extern "C" void* fn_80457C08(char* disposer, s16 del) {
+    return fn_8045787C(disposer - 0x18, del);
 }
 #pragma optimize_for_size reset
-#pragma optimization_level reset
 static void __sinit_tu_80457C08_cpp(void) {}
 
 #pragma exceptions reset

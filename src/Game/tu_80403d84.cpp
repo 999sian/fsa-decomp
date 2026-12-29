@@ -25,7 +25,7 @@ extern "C" f32 lbl_805438D8;
 extern "C" f32 lbl_805438DC;
 extern "C" u8 fn_80402B10(void*, s32, f32, f32, s32);
 extern "C" u8 fn_8040271C(void*, s32, f32, f32);
-extern "C" void fn_80402628(void*, s32, s32, u8);
+extern "C" void PaneState_FadeAlpha(void*, s32, s32, u8);
 extern "C" const f32 lbl_8054391C;
 extern "C" f32 lbl_80543944;
 extern "C" const f32 lbl_805438BC;
@@ -45,7 +45,7 @@ extern "C" PtmfFn lbl_804B1230[];
 extern "C" u8 lbl_8048C658[];
 extern "C" u8* getBounds__7J2DPaneFv(void*);
 extern "C" void fn_80440BF4(void* p, s32 b);
-extern "C" void fn_80456154(void* p);
+extern "C" void SoundSource_UpdatePositionAndTimers(void* p);
 extern "C" f32 lbl_80543974;
 extern "C" f32 lbl_80543988;
 extern "C" f32 lbl_8054398C;
@@ -87,7 +87,7 @@ struct Tu80403Pane {
 };
 #include "std/math.h"
 #include "Game/ItemBase.h"
-extern "C" void fn_802F86CC(void* obj, f32* pos, void* res, s32 id, DrawRec* rec, f32 sx, f32 sy);
+extern "C" void Map_DrawSpriteFrame(void* obj, f32* pos, void* res, s32 id, DrawRec* rec, f32 sx, f32 sy);
 
 extern "C" s16 lbl_8048C95C[];
 
@@ -154,15 +154,15 @@ struct EC80Row {
 };
 
 extern "C" extern EC80Row gSaveSlots[16];
-extern "C" extern u8* lbl_8053AAF8;
+extern "C" extern u8* gGameContext;
 extern "C" char lbl_80529DEC[];
-extern "C" u8 lbl_8050DB0C[];
+extern "C" u8 gMenuSettings[];
 extern u8 gLevelArrowToChoice2[8];
 extern u8 gLevelArrowToChoice0[8];
 
 #pragma opt_propagation off
 static inline BOOL menuBootRowDone(EC80Row* table, s32 idx) {
-    if(lbl_8053AAF8[0x7e])
+    if(gGameContext[0x7e])
         return ((u8)(1<<idx)&gSaveSlots[table->selfIndex].field7a)!=0;
     return 0;
 }
@@ -172,6 +172,11 @@ static inline BOOL menuBootSelectionDone(EC80Row* table,s32 idx,s32 slot) {
     return ((1<<(slot+idx*4))&*(u32*)((u8*)gSaveSlots+table->selfIndex*0xc8+0x28))!=0;
 }
 #pragma opt_propagation reset
+static inline BOOL menuStageSlotSet(s32 a, s32 b) {
+	if (a < 0 || a > 7) return FALSE;
+	if (b < 0 || b > 3) return FALSE;
+	return ((1 << (b + a * 4)) & *(const u32*)((const u8*)&gSaveSlots[gSaveSlots[0].selfIndex] + 0x28)) ? TRUE : FALSE;
+}
 static inline BOOL EC80Bit28(s32 idx, u32 shift) {
 	if (idx < 0 || idx > 7) return 0;
 	return ((1 << (idx * 4 + shift)) & *(u32*)((u8*)gSaveSlots + *(s32*)((u8*)gSaveSlots + 0x10) * 0xc8 + 0x28)) != 0;
@@ -236,6 +241,7 @@ static inline f32 menuSquare(f32 t) { return t * t; }
 
 // Pane tables of the owner object, as the two reset functions (fn_80404648, fn_804049DC) walk them.
 struct Screen408;
+struct SoundHolder;
 struct MenuPanes {
 	u8 pad0[0x10];
 	J2DPane* screen; // 0x10
@@ -250,27 +256,42 @@ struct MenuPanes {
 		PaneRef* footer[6]; // 0x228
 		PaneRef* footerRows[3][2]; // 0x228, the same panes by row
 	};
-	u8 pad240[0x340 - 0x240];
+	u8 pad240[0x2c8 - 0x240];
+	struct SoundHolder* markerSound; // 0x2c8
+	u8 pad2cc[0x340 - 0x2cc];
 	s32 selection; // 0x340
 	u8 pad344[0x348 - 0x344];
 	s32 subSelection; // 0x348
 	u8 pad34c[0x350 - 0x34c];
 	s32 state; // 0x350
-	u8 pad354[0x38c - 0x354];
+	s32 previousState; // 0x354
+	s32 stateTimer; // 0x358
+	u8 pad35c[0x38c - 0x35c];
 	u32 availableStages; // 0x38c, bit world * 4 + stage
 	u8 pad390[0x394 - 0x390];
 	f32 cursorX; // 0x394
 	f32 cursorY; // 0x398
-	u8 pad39c[0x400 - 0x39c];
+	f32 playersOffsetY; // 0x39c, added to where the four players stand on the map
+	f32 markerOffsetX; // 0x3a0, added to the stage marker's position
+	f32 markerOffsetY; // 0x3a4
+	u8 pad3a8[0x400 - 0x3a8];
 	f32 mapScale; // 0x400
 	u8 pad404[0x41e - 0x404];
 	s16 transitionTimer; // 0x41e
-	u8 pad420[MAP_OFFSET(0x641) - 0x420];
+	u8 pad420[0x432 - 0x420];
+	s16 markerTimer; // 0x432, frames the stage marker has been drawn
+	s16 markerSwayAngle; // 0x434
+	s16 markerBobAngle; // 0x436
+	u8 pad438[MAP_OFFSET(0x641) - 0x438];
 	u8 nameAlpha; // 0x641
 	u8 alphas[9]; // 0x642
-	u8 pad64b[0x65e - 0x64b];
+	u8 pad64b[0x657 - 0x64b];
+	u8 autoOpenWorld; // 0x657, the menu goes back to the world list and opens the next world by itself
+	u8 pad658[0x65e - 0x658];
 	u8 pictureLoaded; // 0x65e
-	u8 pad65f[0x668 - 0x65f];
+	u8 pad65f[0x665 - 0x65f];
+	u8 playersAlpha; // 0x665, while they leave a world
+	u8 pad666[0x668 - 0x666];
 	s32 result; // 0x668, what the menu tells its owner (read by fn_8040F474)
 };
 
@@ -344,20 +365,20 @@ void fn_80403E24(T80403D84* self) {
 }
 
 BOOL fn_804045F8(void*, s32 bit) {
-	if (lbl_8053AAF8[0x7e]) {
+	if (gGameContext[0x7e]) {
 		return (gSaveSlots[gSaveSlots[0].selfIndex].field7a & (u8)(1 << bit)) != 0;
 	}
 	return 0;
 }
 
 extern "C" void* gSoundMgr;
-extern "C" const u8 lbl_8048C2F8[];
+extern "C" const u8 sStagePointPaneTags[];
 extern "C" f32 lbl_805438C0;
 extern "C" f32 lbl_80543898;
 extern "C" void PlayMenuSound(void*, s32, s32);
 extern "C" void PaneState_MoveFromCenter(void* p, f32 a, f32 b);
 extern "C" void PaneState_SetChildAlpha(void* p, void* q, u8 b);
-// Pane names of lbl_8048C2F8, 4 per stage.
+// Pane names of sStagePointPaneTags, 4 per stage.
 struct MenuRowNames {
 	u64 name0;
 	u64 name8;
@@ -397,7 +418,7 @@ extern "C" void fn_80404648(MenuPanes* menu) {
 			for (int nameIndex = menu->selection * 4; nameIndex < menu->selection * 4 + 4; nameIndex++) {
 				menu->names[nameIndex]->frame26 = 0;
 				menu->names[nameIndex]->pane->setAlpha(0);
-				PaneState_SetChildAlpha(menu->names[nameIndex], menu->screen->search(((MenuRowNames*)lbl_8048C2F8)[nameIndex].name8), menu->nameAlpha);
+				PaneState_SetChildAlpha(menu->names[nameIndex], menu->screen->search(((MenuRowNames*)sStagePointPaneTags)[nameIndex].name8), menu->nameAlpha);
 			}
 			for (int iconIndex = menu->selection * 3; iconIndex < menu->selection * 3 + 3; iconIndex++) {
 				menu->icons[iconIndex]->frame26 = 0;
@@ -463,7 +484,7 @@ extern "C" void fn_804049DC(void* self) {
 			for (int name = menu->selection * MENU_STAGES_PER_WORLD; name < menu->selection * MENU_STAGES_PER_WORLD + MENU_STAGES_PER_WORLD; name++) {
 				menu->names[name]->frame26 = 0;
 				menu->names[name]->pane->setAlpha(0);
-				PaneState_SetChildAlpha(menu->names[name], menu->screen->search(((MenuRowNames*)lbl_8048C2F8)[name].name8), menu->nameAlpha);
+				PaneState_SetChildAlpha(menu->names[name], menu->screen->search(((MenuRowNames*)sStagePointPaneTags)[name].name8), menu->nameAlpha);
 			}
 			for (int icon = menu->selection * MENU_ICONS_PER_WORLD; icon < menu->selection * MENU_ICONS_PER_WORLD + MENU_ICONS_PER_WORLD; icon++) {
 				menu->icons[icon]->frame26 = 0;
@@ -638,6 +659,14 @@ u32 fn_8040F474(void) {
 	return *(u32*)(lbl_8053ADF8 + MAP_OFFSET(0x668));
 }
 
+static inline void menuSetCursorCheck(u8* self, s32 col, s32 val) {
+	s32 index = *(s32*)(self + 0x340) * 4 + col;
+	const s16 (*coord)[2] = sCursorPos;
+	*(f32*)(self + 0x394) = coord[index][0];
+	*(f32*)(self + 0x398) = coord[index][1];
+	{s32 n=*(s32*)(self+0x340),slot=*(s32*)(self+0x348);
+	if(!menuStageSlotSet(n,slot)&&!((u8*)lbl_80529DEC)[SHARED_FLAG_OFFSET(0x254)])*(s32*)(self+0x388)=val;}
+}
 extern "C" void fn_8040F480(u8* self) {
 u8 mode=0;
 *(s32*)(self+MAP_OFFSET(0x668))=6;
@@ -703,7 +732,7 @@ else if(st==11)strcpy((char*)(self+0x438),lbl_80543934);
 else if(st==12)strcpy((char*)(self+0x438),lbl_8054393C);
 else self[0x438]=0;}strcpy(getStringPtr__10J2DTextBoxCFv((*(Tu80403Pane**)(self+0x10))->search(0x54746c763133ULL)),(char*)(self+0x438));strcpy(getStringPtr__10J2DTextBoxCFv((*(Tu80403Pane**)(self+0x10))->search(0x54746c763134ULL)),(char*)(self+0x438));
 {BOOL done; s32 idx=*(s32*)(self+0x340);
-if(lbl_8053AAF8[0x7e])done=((u8)(1<<idx)&gSaveSlots[gSaveSlots[0].selfIndex].field7a)!=0;else done=0;
+if(gGameContext[0x7e])done=((u8)(1<<idx)&gSaveSlots[gSaveSlots[0].selfIndex].field7a)!=0;else done=0;
 if(!done){*(s32*)(self+0x34c)=*(s32*)(self+0x348);if(*(s32*)(self+0x348)==3)*(s32*)(self+0x34c)=2;
 if(*(s32*)(self+0x340)==7){s32 s=*(s32*)(self+0x348);if(s==2||s==3)*(s32*)(self+0x34c)=s-1;}
 }else *(s32*)(self+0x34c)=*(s32*)(self+0x348);
@@ -717,11 +746,14 @@ FORMAT_MENU_TEXT(self+MAP_LEVEL_TEXT(3),menuBootText((u32*)sLevelTexts3,*(s32*)(
 *(s32*)(self+0x344)=*(s32*)(self+0x340);HighlightSelectedEntry(self);
 for(s32 i=0;i<8;i++){
 if(i>*(s32*)(self+0x370)){(*(PaneRef**)(self+0x28+i*20))->pane->hide();(*(PaneRef**)(self+0x208+i*4))->pane->hide();}
-else {BOOL done;if(lbl_8053AAF8[0x7e])done=((u8)(1<<i)&gSaveSlots[gSaveSlots[0].selfIndex].field7a)!=0;else done=0;
+else {BOOL done;if(gGameContext[0x7e]){
+    done = ((u8)(1 << i) & gSaveSlots[gSaveSlots[0].selfIndex].field7a) ? TRUE : FALSE;
+}else done=0;
 if(!done)(*(PaneRef**)(self+0x208+i*4))->pane->hide();}
 }
-if(*(s32*)(self+0x340)<8){s32 n=*(s32*)(self+0x340);s16* coord=(s16*)sCursorPos;s32 slot=*(s32*)(self+0x348);
-*(f32*)(self+0x394)=coord[(slot+n*4)*2];*(f32*)(self+0x398)=coord[(slot+n*4)*2+1];}
+if(*(s32*)(self+0x340)<8){s32 n=*(s32*)(self+0x340);s32 index = *(s32*)(self+0x348) + n*4;
+const s16 (*coord)[2] = sCursorPos;
+*(f32*)(self+0x394)=coord[index][0];*(f32*)(self+0x398)=coord[index][1];}
 *(f32*)(*(u8**)(self+0x1c)+8)=*(s32*)(self+0x378);
 animationTransform__7J2DPaneFv((*(Tu80403Pane**)(self+0xc))->search(0x4e646174613038ULL));
 *(f32*)(*(u8**)(self+0x20)+8)=*(s32*)(self+0x37c);
@@ -793,24 +825,8 @@ fn_8040873C(self);*(s32*)(self+0x350)=2;
 }else{
 fn_8040873C(self);
 if(*(s32*)(self+0x340)==7){
-if(*(s32*)(self+0x348)==2){{s32 n=*(s32*)(self+0x340);s16* coord=(s16*)sCursorPos;
-*(f32*)(self+0x394)=coord[(n*4+0)*2];*(f32*)(self+0x398)=coord[(n*4+0)*2+1];}{s32 n=*(s32*)(self+0x340),slot=*(s32*)(self+0x348);BOOL done;
-if(n<0||n>7)done=0;else if(slot<0||slot>3)done=0;
-else done=((1<<(slot+n*4)) & *(u32*)((u8*)gSaveSlots+gSaveSlots[0].selfIndex*0xc8+0x28))!=0;
-if(!done&&!((u8*)lbl_80529DEC)[SHARED_FLAG_OFFSET(0x254)])*(s32*)(self+0x388)=0;}}else{{s32 n=*(s32*)(self+0x340);s16* coord=(s16*)sCursorPos;
-*(f32*)(self+0x394)=coord[(n*4+2)*2];*(f32*)(self+0x398)=coord[(n*4+2)*2+1];}{s32 n=*(s32*)(self+0x340),slot=*(s32*)(self+0x348);BOOL done;
-if(n<0||n>7)done=0;else if(slot<0||slot>3)done=0;
-else done=((1<<(slot+n*4)) & *(u32*)((u8*)gSaveSlots+gSaveSlots[0].selfIndex*0xc8+0x28))!=0;
-if(!done&&!((u8*)lbl_80529DEC)[SHARED_FLAG_OFFSET(0x254)])*(s32*)(self+0x388)=1;}}
-}else if(*(s32*)(self+0x348)==1){{s32 n=*(s32*)(self+0x340);s16* coord=(s16*)sCursorPos;
-*(f32*)(self+0x394)=coord[(n*4+0)*2];*(f32*)(self+0x398)=coord[(n*4+0)*2+1];}{s32 n=*(s32*)(self+0x340),slot=*(s32*)(self+0x348);BOOL done;
-if(n<0||n>7)done=0;else if(slot<0||slot>3)done=0;
-else done=((1<<(slot+n*4)) & *(u32*)((u8*)gSaveSlots+gSaveSlots[0].selfIndex*0xc8+0x28))!=0;
-if(!done&&!((u8*)lbl_80529DEC)[SHARED_FLAG_OFFSET(0x254)])*(s32*)(self+0x388)=0;}}else{{s32 n=*(s32*)(self+0x340);s16* coord=(s16*)sCursorPos;
-*(f32*)(self+0x394)=coord[(n*4+1)*2];*(f32*)(self+0x398)=coord[(n*4+1)*2+1];}{s32 n=*(s32*)(self+0x340),slot=*(s32*)(self+0x348);BOOL done;
-if(n<0||n>7)done=0;else if(slot<0||slot>3)done=0;
-else done=((1<<(slot+n*4)) & *(u32*)((u8*)gSaveSlots+gSaveSlots[0].selfIndex*0xc8+0x28))!=0;
-if(!done&&!((u8*)lbl_80529DEC)[SHARED_FLAG_OFFSET(0x254)])*(s32*)(self+0x388)=1;}}
+if(*(s32*)(self+0x348)==2)menuSetCursorCheck(self,0,0);else menuSetCursorCheck(self,2,1);
+}else if(*(s32*)(self+0x348)==1)menuSetCursorCheck(self,0,0);else menuSetCursorCheck(self,1,1);
 *(s32*)(self+0x350)=8;if(*(s32*)(self+0x388)!=-1)self[MAP_OFFSET(0x664)]=1;
 }
 }
@@ -844,21 +860,21 @@ struct Tu410Pane {
 #define TU80403_STATE_TABLES_DEFINED
 struct StateMenu {
 	void fn_8040F3AC(); void fn_8040F35C(); void fn_8040F288(); void fn_8040F16C();
-	void fn_8040ED20(); void fn_8040E838(); void fn_8040E720(); void fn_8040E700();
+	void StateMenu_DepartWorld(); void fn_8040E838(); void fn_8040E720(); void fn_8040E700();
 	void fn_8040E3A0(); void fn_8040E298(); void fn_8040E278(); void fn_8040D3D0();
 	void fn_8040CE90(); void fn_8040C950(); void fn_8040BC1C(); void fn_80409FDC();
 	void StateMenu_WaitUnlockConfirm(); void StateMenu_AnimateUnlock(); void fn_8040B388(); void fn_804096E8();
-	void fn_80409450(); void fn_80409330();
+	void StateMenu_CommitStageSelection(); void fn_80409330();
 	void fn_80403F50(); void fn_80403EAC(); void fn_80403E24(); void fn_80403D84();
 };
 typedef void (StateMenu::*StateMenuFn)();
 static StateMenuFn sStateFns[22] = {
 	&StateMenu::fn_8040F3AC, &StateMenu::fn_8040F35C, &StateMenu::fn_8040F288, &StateMenu::fn_8040F16C,
-	&StateMenu::fn_8040ED20, &StateMenu::fn_8040E838, &StateMenu::fn_8040E720, &StateMenu::fn_8040E700,
+	&StateMenu::StateMenu_DepartWorld, &StateMenu::fn_8040E838, &StateMenu::fn_8040E720, &StateMenu::fn_8040E700,
 	&StateMenu::fn_8040E3A0, &StateMenu::fn_8040E298, &StateMenu::fn_8040E278, &StateMenu::fn_8040D3D0,
 	&StateMenu::fn_8040CE90, &StateMenu::fn_8040C950, &StateMenu::fn_8040BC1C, &StateMenu::fn_80409FDC,
 	&StateMenu::StateMenu_WaitUnlockConfirm, &StateMenu::StateMenu_AnimateUnlock, &StateMenu::fn_8040B388, &StateMenu::fn_804096E8,
-	&StateMenu::fn_80409450, &StateMenu::fn_80409330,
+	&StateMenu::StateMenu_CommitStageSelection, &StateMenu::fn_80409330,
 };
 static StateMenuFn sIntroFns[4] = {
 	&StateMenu::fn_80403F50, &StateMenu::fn_80403EAC, &StateMenu::fn_80403E24, &StateMenu::fn_80403D84,
@@ -915,13 +931,13 @@ extern "C" void fn_804108B4(u8* self) {
 	} else {
 		self[MAP_OFFSET(0x65c)] = 0;
 		if (*(f32*)(self + 0x3fc) > 0.0f) {
-			*(f32*)(self + 0x3fc) -= 1.0f / (f32)*(s16*)(lbl_8050DB0C + 0x2b2);
+			*(f32*)(self + 0x3fc) -= 1.0f / (f32)*(s16*)(gMenuSettings + 0x2b2);
 			if (*(f32*)(self + 0x3fc) < 0.0f) *(f32*)(self + 0x3fc) = 0.0f;
 		} else {
 			*(f32*)(self + 0x3fc) = 0.0f;
 		}
 		if (*(f32*)(self + 0x400) > 0.0f) {
-			*(f32*)(self + 0x400) -= 1.0f / (f32)*(s16*)(lbl_8050DB0C + 0x2b2);
+			*(f32*)(self + 0x400) -= 1.0f / (f32)*(s16*)(gMenuSettings + 0x2b2);
 			if (*(f32*)(self + 0x400) < 0.0f) *(f32*)(self + 0x400) = 0.0f;
 		} else {
 			*(f32*)(self + 0x400) = 0.0f;
@@ -943,13 +959,13 @@ extern "C" void fn_804108B4(u8* self) {
 		u8* q;
 		s32 j;
 		for (j = 0, q = self; j < 0xf; j++, q += 4) {
-			fn_80402628(*(u8**)(q + 0x278), 0x14, 0, (*(u8**)(q + 0x278))[0x28]);
+			PaneState_FadeAlpha(*(u8**)(q + 0x278), 0x14, 0, (*(u8**)(q + 0x278))[0x28]);
 		}
 	} else {
 		s32 j;
 		u8* q;
 		for (j = 0, q = self; j < 0xf; j++, q += 4) {
-			fn_80402628(*(u8**)(q + 0x278), 0x14, (*(u8**)(q + 0x278))[0x28], 0);
+			PaneState_FadeAlpha(*(u8**)(q + 0x278), 0x14, (*(u8**)(q + 0x278))[0x28], 0);
 		}
 	}
 	if (self[MAP_OFFSET(0x65e)]) {
@@ -957,14 +973,14 @@ extern "C" void fn_804108B4(u8* self) {
 		s32 j;
 		u8* q;
 		for (j = 0, q = self; j < 2; j++, q += 4) {
-			fn_80402628(*(u8**)(q + 0x120), 0x14, 0, (*(u8**)(q + 0x120))[0x28]);
+			PaneState_FadeAlpha(*(u8**)(q + 0x120), 0x14, 0, (*(u8**)(q + 0x120))[0x28]);
 		}
 	} else {
 		fn_80402940(*(void**)(self + 0x120), 0xf, 0.0f, -200.0f, 0);
 		s32 j;
 		u8* q;
 		for (j = 0, q = self; j < 2; j++, q += 4) {
-			fn_80402628(*(u8**)(q + 0x120), 0xf, (*(u8**)(q + 0x120))[0x28], 0);
+			PaneState_FadeAlpha(*(u8**)(q + 0x120), 0xf, (*(u8**)(q + 0x120))[0x28], 0);
 		}
 	}
 	i = *(s32*)(self + 0x340);
@@ -1027,7 +1043,7 @@ extern "C" void fn_804108B4(u8* self) {
 	}
 	switch (self[MAP_OFFSET(0x65f)]) {
 	case 1:
-		lim = *(s16*)(lbl_8050DB0C + 0x160);
+		lim = *(s16*)(gMenuSettings + 0x160);
 		*(s16*)(self + 0x430) = *(s16*)(self + 0x430) + 1;
 		n = *(s16*)(self + 0x430);
 		if (n < lim) {
@@ -1046,7 +1062,7 @@ extern "C" void fn_804108B4(u8* self) {
 	case 2:
 	case 3:
 	case 4:
-		lim = *(s16*)(lbl_8050DB0C + 0x160);
+		lim = *(s16*)(gMenuSettings + 0x160);
 		*(s16*)(self + 0x430) = *(s16*)(self + 0x430) - 1;
 		n = *(s16*)(self + 0x430);
 		if (n > 0) {
@@ -1075,7 +1091,7 @@ extern "C" void fn_804108B4(u8* self) {
 		s32 j;
 		u8* q;
 		for (j = 0, q = self; j < 4; j++, q += 4) {
-			fn_80456154(*(void**)(q + 0x2b8));
+			SoundSource_UpdatePositionAndTimers(*(void**)(q + 0x2b8));
 		}
 	}
 }
@@ -1094,7 +1110,7 @@ extern "C" u8 fn_80404270(void*, s32);
 extern "C" void ConfirmMenu_Open(void*, s32);
 extern "C" void PlayMenuSound(void*, s32, s32);
 extern void* gSoundMgr;
-extern u8 lbl_8050DB0C[];
+extern u8 gMenuSettings[];
 
 struct SoundIf {
     virtual void v0();
@@ -1118,7 +1134,7 @@ struct SoundHolder {
 };
 
 u8 fn_80404270(void* self, s32 idx) {
-	if (!((u8*)lbl_80529DEC)[SHARED_FLAG_OFFSET(0x23f)] && lbl_8053AAF8[0x7e] && !((u8*)self)[MAP_OFFSET(0x656)] && !fn_804045F8(self, idx)) {
+	if (!((u8*)lbl_80529DEC)[SHARED_FLAG_OFFSET(0x23f)] && gGameContext[0x7e] && !((u8*)self)[MAP_OFFSET(0x656)] && !fn_804045F8(self, idx)) {
 		if (idx == 0) {
 			if (EC80Bit28(idx, 1)) goto found;
 		}
@@ -1196,7 +1212,7 @@ extern "C" void* fn_80403184(u32,const char*);
 extern "C" u32 Pad_IsTriggered(void*,s32,s32);
 extern "C" u32 Pad_IsRepeated(void*,s32,s32);
 extern "C" void Sound_StopBgm(void*,s32);
-extern void* lbl_8053AD30;
+extern void* gPadState;
 #pragma opt_propagation off
 /* Walks the actor toward its waypoint (table lbl_8048C95C, indexed by route +0x340 and step +0x348)
    at a speed raised by the difficulty value, playing the footstep sound; on arrival resets the timer
@@ -1205,7 +1221,7 @@ extern "C" void fn_8040E3A0(u8* self) {
 	s32 waypoint = *(s32*)(self + 0x340) * 4 + *(s32*)(self + 0x348);
 	f32 targetX = lbl_8048C95C[waypoint * 2];
 	f32 targetZ = lbl_8048C95C[waypoint * 2 + 1];
-	f32 speed = 3.4f + (f32)*(s16*)(lbl_8050DB0C + 0x2ba) / 100.0f;
+	f32 speed = 3.4f + (f32)*(s16*)(gMenuSettings + 0x2ba) / 100.0f;
 	f32 dx = targetX - *(f32*)(self + 0x394);
 	f32 dz = targetZ - *(f32*)(self + 0x398);
 	f32 dist = std::sqrtf(dx * dx + dz * dz);
@@ -1265,7 +1281,7 @@ extern "C" void fn_8040F16C(u8* self) {
     } else {
         u32 id = 0x400e3;
         (*(SoundHolder**)(self + 0x2c8))->play(&id);
-        if (*(s32*)(self + 0x358) >= *(s16*)(lbl_8050DB0C + 0x2ca) + 90) {
+        if (*(s32*)(self + 0x358) >= *(s16*)(gMenuSettings + 0x2ca) + 90) {
             *(s32*)(self + 0x358) = 0;
             *(s32*)(self + 0x350) = 0x15;
         }
@@ -1277,13 +1293,31 @@ struct J2DGrafContext;
 static inline void menuSetCornerColor(PaneRef* ref, const JUtility::TColor color) {
     ((J2DPicture*)ref->pane)->setCornerColor(color);
 }
+static inline void menuSetCornerColorRef(PaneRef* ref, const JUtility::TColor& color) {
+    ((J2DPicture*)ref->pane)->setCornerColor(color);
+}
+static inline void menuSetCornerColorGX(PaneRef* ref, GXColor color) {
+    ((J2DPicture*)ref->pane)->setCornerColor(JUtility::TColor(color));
+}
+static inline void menuCorner3(PaneRef* ref, JUtility::TColor color) { menuSetCornerColor(ref, color); }
+static inline void menuCorner6(PaneRef* ref, const JUtility::TColor color) {
+    ((J2DPicture*)ref->pane)->setCornerColor(color, color, color, color);
+}
+static inline void menuCorner7(PaneRef* ref, JUtility::TColor color) {
+    ((J2DPicture*)ref->pane)->setCornerColor(color, color, color, color);
+}
+static inline void menuCorner4(J2DPicture* pic, const JUtility::TColor color) { pic->setCornerColor(color); }
+static inline void menuCorner5(PaneRef* ref, const JUtility::TColor color) {
+    JUtility::TColor c = color;
+    ((J2DPicture*)ref->pane)->setCornerColorRef(c);
+}
 
 #include "JSystem/J2D/J2DScreen.h"
 extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(J2DScreen*, f32, f32, const J2DGrafContext*);
 extern "C" void fn_8037AA7C();
-extern "C" void fn_8013B490(void*);
+extern "C" void Graphics_SetOrthoPort(void*);
 extern "C" void fn_80440EE8(void*);
-extern u8* lbl_8053AB10;
+extern u8* gGraphicsMgr;
 extern void* lbl_8053AED8;
 
 // HUD pane reached through Screen411::search: move(x, y) at 0x10, setAlpha at 0x24.
@@ -1347,9 +1381,9 @@ extern "C" void fn_804111C4(u8* self) {
 	if (*(s32*)(self + 0x350) == 0x15) {
 		fn_8037AA7C();
 	}
-	fn_8013B490(lbl_8053AB10);
+	Graphics_SetOrthoPort(gGraphicsMgr);
 	*(u8*)(*(u8**)(self + 0x18) + 0x100) = 1;
-	draw__9J2DScreenFffPC14J2DGrafContext(*(J2DScreen**)(self + 0x18), 0.0f, 0.0f, *(J2DGrafContext**)(lbl_8053AB10 + 0x10));
+	draw__9J2DScreenFffPC14J2DGrafContext(*(J2DScreen**)(self + 0x18), 0.0f, 0.0f, *(J2DGrafContext**)(gGraphicsMgr + 0x10));
 	fn_80440EE8(lbl_8053AED8);
 }
 
@@ -1357,7 +1391,7 @@ extern "C" void fn_80406F68(u8* self, f32 a, f32 b);
 #pragma opt_propagation off
 #pragma opt_lifetimes off
 extern "C" void fn_80411230(u8* self) {
-	fn_8013B490(lbl_8053AB10);
+	Graphics_SetOrthoPort(gGraphicsMgr);
 	s32 slot = *(s32*)(self + 0x340);
 	s32 st;
 	f32 posX;
@@ -1398,15 +1432,15 @@ extern "C" void fn_80411230(u8* self) {
 	} else if ((*(Screen411**)(self + 0x10))->search(0x507068753031ULL)->visible == 1) {
 		(*(Screen411**)(self + 0x10))->search(0x507068753031ULL)->hide();
 	}
-	draw__9J2DScreenFffPC14J2DGrafContext(*(J2DScreen**)(self + 0xc), lbl_80543898, lbl_80543898, *(J2DGrafContext**)(lbl_8053AB10 + 0x10));
-	draw__9J2DScreenFffPC14J2DGrafContext(*(J2DScreen**)(self + 0x14), lbl_80543898, lbl_80543898, *(J2DGrafContext**)(lbl_8053AB10 + 0x10));
-	draw__9J2DScreenFffPC14J2DGrafContext(*(J2DScreen**)(self + 0x10), lbl_80543898, lbl_80543898, *(J2DGrafContext**)(lbl_8053AB10 + 0x10));
+	draw__9J2DScreenFffPC14J2DGrafContext(*(J2DScreen**)(self + 0xc), lbl_80543898, lbl_80543898, *(J2DGrafContext**)(gGraphicsMgr + 0x10));
+	draw__9J2DScreenFffPC14J2DGrafContext(*(J2DScreen**)(self + 0x14), lbl_80543898, lbl_80543898, *(J2DGrafContext**)(gGraphicsMgr + 0x10));
+	draw__9J2DScreenFffPC14J2DGrafContext(*(J2DScreen**)(self + 0x10), lbl_80543898, lbl_80543898, *(J2DGrafContext**)(gGraphicsMgr + 0x10));
 	f32 box[4];
 	box[0] = lbl_80543898;
 	box[1] = lbl_80543898;
 	box[2] = lbl_805438C4;
 	box[3] = lbl_805438CC;
-	fn_8013B414(lbl_8053AB10, box, 1);
+	fn_8013B414(gGraphicsMgr, box, 1);
 	if (*(s32*)(self + 0x340) <= 7 || (*(s32*)(self + 0x340) == 10 && *(s32*)(self + 0x348) == 2)) {
 		st = *(s32*)(self + 0x350);
 		if (Tu411ShowState(st) || st == 0x13) {
@@ -1431,7 +1465,7 @@ extern "C" void fn_80411230(u8* self) {
 		box2[1] = lbl_80543898;
 		box2[2] = lbl_805438C4;
 		box2[3] = lbl_805438CC;
-		fn_8013B414(lbl_8053AB10, box2, 1);
+		fn_8013B414(gGraphicsMgr, box2, 1);
 	}
 	if (*(s32*)(self + 0x350) == 0x10) {
 		fn_80444650(*(void**)(self + 4));
@@ -1577,69 +1611,73 @@ extern "C" void fn_80409330(u8* self) {
 }
 
 extern "C" char lbl_80529DEC[];
-extern "C" void fn_80409450(void* p) {
-	u32 cmd1;
-	u32 cmd2;
-	s32 st;
-	s32 bb;
-	u32 bits;
-	EC80Row* row;
+// Menu state 20: plays two cues on the four player sound holders (frames 1 and 26), then after
+// 36 frames (or at once when skipping) stores the chosen stage and part in the shared state.
+// A stage's final part (part 2, or part 1 of stage 7) is redirected to stage 10 part 2. Also
+// records whether that part is cleared in the current save slot, then goes to state 22.
+extern "C" void StateMenu_CommitStageSelection(void* menu) {
+	u32 startCue;
+	u32 secondCue;
+	s32 stage;
+	s32 part;
+	u32 cleared;
+	EC80Row* save;
 
-	*(s16*)((char*)p + 0x41e) += 1;
-	if (*(u8*)((char*)p + MAP_OFFSET(0x663)) == 0) {
-		if (*(s16*)((char*)p + 0x41e) == 1) {
-			char* q = (char*)p;
-			for (int i = 0; i < 4; i++, q += 4) {
-				*(u8*)(*(char**)(q + 0x2b8) + 0x44) = 0;
-				*(u8*)(*(char**)(q + 0x2b8) + 0x45) = 0;
-				cmd1 = 0x10001;
-				(*(SoundHolder**)(q + 0x2b8))->play(&cmd1);
+	*(s16*)((char*)menu + 0x41e) += 1;
+	if (*(u8*)((char*)menu + MAP_OFFSET(0x663)) == 0) {
+		if (*(s16*)((char*)menu + 0x41e) == 1) {
+			char* holderSlot = (char*)menu;
+			for (int i = 0; i < 4; i++, holderSlot += 4) {
+				*(u8*)(*(char**)(holderSlot + 0x2b8) + 0x44) = 0;
+				*(u8*)(*(char**)(holderSlot + 0x2b8) + 0x45) = 0;
+				startCue = 0x10001;
+				(*(SoundHolder**)(holderSlot + 0x2b8))->play(&startCue);
 			}
-		} else if (*(s16*)((char*)p + 0x41e) == 0x1a) {
+		} else if (*(s16*)((char*)menu + 0x41e) == 0x1a) {
 			s32 i = 0;
-			char* q = (char*)p;
-			for (; i < 4; i++, q += 4) {
-				*(u8*)(*(char**)(q + 0x2b8) + 0x44) = 0;
-				*(u8*)(*(char**)(q + 0x2b8) + 0x45) = 0;
-				cmd2 = 0x2000e;
-				(*(SoundHolder**)(q + 0x2b8))->play(&cmd2);
+			char* holderSlot = (char*)menu;
+			for (; i < 4; i++, holderSlot += 4) {
+				*(u8*)(*(char**)(holderSlot + 0x2b8) + 0x44) = 0;
+				*(u8*)(*(char**)(holderSlot + 0x2b8) + 0x45) = 0;
+				secondCue = 0x2000e;
+				(*(SoundHolder**)(holderSlot + 0x2b8))->play(&secondCue);
 			}
 		}
 	}
-	if (*(s16*)((char*)p + 0x41e) >= 0x24 || *(u8*)((char*)p + MAP_OFFSET(0x663)) != 0) {
-		st = *(s32*)((char*)p + 0x340);
-		*(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x120)) = st;
-		*(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x124)) = *(s32*)((char*)p + 0x348);
-		if ((st == 0 && *(s32*)((char*)p + 0x348) == 2) || (st == 1 && *(s32*)((char*)p + 0x348) == 2) ||
-			(st == 2 && *(s32*)((char*)p + 0x348) == 2) || (st == 3 && *(s32*)((char*)p + 0x348) == 2) ||
-			(st == 4 && *(s32*)((char*)p + 0x348) == 2) || (st == 5 && *(s32*)((char*)p + 0x348) == 2) ||
-			(st == 6 && *(s32*)((char*)p + 0x348) == 2) || (st == 7 && *(s32*)((char*)p + 0x348) == 1)) {
-			*(s32*)((char*)p + 0x340) = 10;
-			*(s32*)((char*)p + 0x348) = 2;
+	if (*(s16*)((char*)menu + 0x41e) >= 0x24 || *(u8*)((char*)menu + MAP_OFFSET(0x663)) != 0) {
+		stage = *(s32*)((char*)menu + 0x340);
+		*(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x120)) = stage;
+		*(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x124)) = *(s32*)((char*)menu + 0x348);
+		if ((stage == 0 && *(s32*)((char*)menu + 0x348) == 2) || (stage == 1 && *(s32*)((char*)menu + 0x348) == 2) ||
+			(stage == 2 && *(s32*)((char*)menu + 0x348) == 2) || (stage == 3 && *(s32*)((char*)menu + 0x348) == 2) ||
+			(stage == 4 && *(s32*)((char*)menu + 0x348) == 2) || (stage == 5 && *(s32*)((char*)menu + 0x348) == 2) ||
+			(stage == 6 && *(s32*)((char*)menu + 0x348) == 2) || (stage == 7 && *(s32*)((char*)menu + 0x348) == 1)) {
+			*(s32*)((char*)menu + 0x340) = 10;
+			*(s32*)((char*)menu + 0x348) = 2;
 			*(u8*)(lbl_80529DEC + SHARED_FLAG_OFFSET(0x24b)) = 0;
 		}
-		*(s32*)(lbl_80529DEC + SHARED_STAGE) = *(s32*)((char*)p + 0x340);
-		st = *(s32*)((char*)p + 0x340);
-		bb = *(s32*)((char*)p + 0x348);
-		*(s32*)(lbl_80529DEC + SHARED_STAGE_PART) = bb;
-		if (st < 0 || st > 7) {
-			bits = 0;
-		} else if (bb < 0 || bb > 3) {
-			bits = 0;
+		*(s32*)(lbl_80529DEC + SHARED_STAGE) = *(s32*)((char*)menu + 0x340);
+		stage = *(s32*)((char*)menu + 0x340);
+		part = *(s32*)((char*)menu + 0x348);
+		*(s32*)(lbl_80529DEC + SHARED_STAGE_PART) = part;
+		if (stage < 0 || stage > 7) {
+			cleared = 0;
+		} else if (part < 0 || part > 3) {
+			cleared = 0;
 		} else {
-			bits = 1 << (bb + st * 4);
-			row = &gSaveSlots[gSaveSlots[0].selfIndex];
-			u32 mask = *(u32*)((char*)row + 0x28);
-            u32 selected = bits & mask;
-            bits = selected;
-			bits = (-bits | bits) >> 31;
+			cleared = 1 << (part + stage * 4);
+			save = &gSaveSlots[gSaveSlots[0].selfIndex];
+			u32 clearedParts = *(u32*)((char*)save + 0x28);
+			u32 selected = cleared & clearedParts;
+			cleared = selected;
+			cleared = (-cleared | cleared) >> 31;
 		}
-		if ((s32)bits != 0) {
+		if ((s32)cleared != 0) {
 			*(u8*)(lbl_80529DEC + SHARED_FLAG_OFFSET(0x254)) = 1;
 		} else {
 			*(u8*)(lbl_80529DEC + SHARED_FLAG_OFFSET(0x254)) = 0;
 		}
-		*(s32*)((char*)p + 0x350) = 0x16;
+		*(s32*)((char*)menu + 0x350) = 0x16;
 	}
 }
 
@@ -1723,9 +1761,9 @@ extern "C" void fn_804096E8(u8* self) {
                 fn_80402B10(menu->cells[1],20,x+(f32)sMapX[menu->selection],lbl_80543898,0);
                 fn_80402940(menu->cells[1],20,y+(f32)sMapY[menu->selection],lbl_80543898,0);
                 fn_8040271C(menu->cells[1],20,sMapSizes[menu->selection]/menu->cells[0]->w,lbl_805438BC);
-                x=menu->cells[0]->centerX;
-                scale=menu->cells[2]->centerX;
-                scale=scale-x;
+                scale=menu->cells[0]->centerX;
+                x=menu->cells[2]->centerX;
+                scale=x-scale;
                 x=factor*scale;
                 y=factor*(menu->cells[2]->centerY-menu->cells[0]->centerY);
                 fn_80402B10(menu->cells[2],20,x+(f32)sMapX[menu->selection],lbl_80543898,0);
@@ -1758,7 +1796,7 @@ extern "C" void fn_804096E8(u8* self) {
             if(menu->transitionTimer>=i*2) {
                 fn_80402B10(menu->rows[i][0],16,lbl_805438C0,lbl_80543898,0);
                 for(int j=0;j<3;j++) {
-                    fn_80402628(menu->rows[i][j],16,0,menu->rows[i][j]->alpha);
+                    PaneState_FadeAlpha(menu->rows[i][j],16,0,menu->rows[i][j]->alpha);
                 }
             }
         }
@@ -1816,7 +1854,7 @@ if(sel<=7){
 f32 speed;
 u32 idx=sel*4+*(s32*)(self+0x348);
 tx=sCursorPos[idx][0];ty=sCursorPos[idx][1];
-speed=lbl_80543948+(f32)*(s16*)(lbl_8050DB0C+0x2ba)/100.0f;
+speed=lbl_80543948+(f32)*(s16*)(gMenuSettings+0x2ba)/100.0f;
 f32 dx=tx-*(f32*)(self+0x394),dy=ty-*(f32*)(self+0x398);f32 dist=menuCursorDist(dx*dx+dy*dy);
 if(dist<speed){*(f32*)(self+0x394)=tx;*(f32*)(self+0x398)=ty;if(self[MAP_OFFSET(0x65e)]==0){(*(Obj240**)(self+0x120))->f22=0;(*(Obj240**)(self+0x120))->f26=0;(*(Obj240**)(self+0x124))->f26=0;if(*(s32*)(self+0x340)!=8 && *(s32*)(self+0x340)!=9 && *(s32*)(self+0x340)!=10 && *(s32*)(self+0x340)!=11 && *(s32*)(self+0x340)!=12){char name[11];snprintf(name,11,sPictureFormat,*(s32*)(self+0x340)+1,*(s32*)(self+0x348)+1);resource=loadMenuPicture(name);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->remove((u8)0);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->append(resource,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->setBlendRatio(lbl_80543898,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->remove((u8)0);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->append(resource,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->setBlendRatio(lbl_80543898,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC);FormatMessageAndMeasure(self+MAP_LEVEL_TEXT(0),sLevelTexts0[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+MAP_LEVEL_TEXT(1),sLevelTexts1[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+MAP_LEVEL_TEXT(2),sLevelTexts2[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+MAP_LEVEL_TEXT(3),sLevelTexts3[*(s32*)(self+0x340)],0,0,0);}self[MAP_OFFSET(0x65e)]=1;}}
 else{*(f32*)(self+0x394)+=speed*dx/dist;*(f32*)(self+0x398)+=speed*dy/dist;u32 id=0x20064;(*(SoundHolder**)(self+0x2b8))->play(&id);}
@@ -1824,7 +1862,7 @@ else{*(f32*)(self+0x394)+=speed*dx/dist;*(f32*)(self+0x398)+=speed*dy/dist;u32 i
 if(*(f32*)(self+0x394)==tx)*(s32*)(self+0x360)=16;
 else{f32 angle=JMath::atanTable_.atan2_(-dx,-dy);angle*=10430.378f;u16 a=(s32)angle;if(a<0x2000||a>=0xe000)*(s32*)(self+0x360)=24;else if(a>=0x2000&&a<0x6000)*(s32*)(self+0x360)=8;else if(a>=0x6000&&a<=0xa000)*(s32*)(self+0x360)=16;else *(s32*)(self+0x360)=0;}}
 if(*(s32*)(self+0x340)<=7&&*(f32*)(self+0x394)==tx)fn_804054B8((T5B10*)self);else if((*(J2DPane**)(self+0x10))->search(0x004e646174613130ULL)->isVisible())(*(J2DPane**)(self+0x10))->search(0x004e646174613130ULL)->hide();
-if(self[0x40c]){if(Pad_IsRepeated(lbl_8053AD30,8,-1)){--*(s32*)(self+0x348);if(*(s32*)(self+0x348)<0)*(s32*)(self+0x348)=3;*(s32*)(self+0x34c)=*(s32*)(self+0x348);{if(self[MAP_OFFSET(0x65e)]==1){(*(Obj240**)(self+0x120))->f22=0;(*(Obj240**)(self+0x120))->f26=0;(*(Obj240**)(self+0x124))->f26=0;self[MAP_OFFSET(0x65e)]=0;}PlayMenuSound(gSoundMgr,38,-1);}}else if(Pad_IsRepeated(lbl_8053AD30,4,-1)){++*(s32*)(self+0x348);if(*(s32*)(self+0x348)>=4)*(s32*)(self+0x348)=0;*(s32*)(self+0x34c)=*(s32*)(self+0x348);{if(self[MAP_OFFSET(0x65e)]==1){(*(Obj240**)(self+0x120))->f22=0;(*(Obj240**)(self+0x120))->f26=0;(*(Obj240**)(self+0x124))->f26=0;self[MAP_OFFSET(0x65e)]=0;}PlayMenuSound(gSoundMgr,38,-1);}}else if(Pad_IsTriggered(lbl_8053AD30,0x1000,-1)){if(lbl_8053AAF8[0x7e]==1){lbl_80529DEC[SHARED_STATE_OFFSET(0x237)]=4;*(s32*)(self+MAP_OFFSET(0x668))=4;*(s32*)(lbl_80529DEC+SHARED_STAGE)=*(s32*)(self+0x340);*(s32*)(lbl_80529DEC+SHARED_STAGE_PART)=*(s32*)(self+0x348);PlayMenuSound(gSoundMgr,11,-1);}}else if(Pad_IsTriggered(lbl_8053AD30,0x100,-1)){*(f32*)(self+0x394)=tx;f32 zero=lbl_80543898;*(f32*)(self+0x398)=ty;PaneState_MoveFromCenter(*(void**)(self+0x120),zero,zero);for(int i=0;i<2;i++){PaneRef* ref=*(PaneRef**)(self+0x120+i*4);ref->pane->setAlpha(ref->alpha);}if(*(s32*)(self+0x340)!=8 && *(s32*)(self+0x340)!=9 && *(s32*)(self+0x340)!=10 && *(s32*)(self+0x340)!=11 && *(s32*)(self+0x340)!=12){char name[11];snprintf(name,11,sPictureFormat,*(s32*)(self+0x340)+1,*(s32*)(self+0x348)+1);resource=loadMenuPicture(name);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->remove((u8)0);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->append(resource,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->setBlendRatio(lbl_80543898,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->remove((u8)0);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->append(resource,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->setBlendRatio(lbl_80543898,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC);FormatMessageAndMeasure(self+MAP_LEVEL_TEXT(0),sLevelTexts0[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+MAP_LEVEL_TEXT(1),sLevelTexts1[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+MAP_LEVEL_TEXT(2),sLevelTexts2[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+MAP_LEVEL_TEXT(3),sLevelTexts3[*(s32*)(self+0x340)],0,0,0);}self[MAP_OFFSET(0x65e)]=1;Sound_StopBgm(gSoundMgr,10);*(s16*)(self+0x41e)=0;(*(J2DPane**)(self+0x10))->search(0x004e646174613130ULL)->hide();*(s32*)(self+0x350)=20;PlayMenuSound(gSoundMgr,11,-1);}else if(Pad_IsTriggered(lbl_8053AD30,0x200,-1)){if(self[MAP_OFFSET(0x663)]){if(self[MAP_OFFSET(0x663)]==0){for(int i=0;i<2;i++){u8* e=*(u8**)(self+0x308+i*4);if(e){*(u32*)(e+0xf4)|=1;*(s32*)(e+0x24)=1;*(void**)(self+0x308+i*4)=0;}}}self[MAP_OFFSET(0x663)]=0;*(f32*)(self+0x39c)=0.0f;}fn_804049DC(self);}}else{if(Pad_IsRepeated(lbl_8053AD30,8,-1)){if(*(s32*)(self+0x340)<=7){int enabled;if(lbl_8053AAF8[0x7e]){enabled=((u8)(1<<*(s32*)(self+0x340))&gSaveSlots[gSaveSlots[0].selfIndex].field7a)!=0;}else enabled=0;if(enabled)LevelSelect_MoveCursorByArrow(self,0);else fn_80405B10((T5B10*)self,0);}else{--*(s32*)(self+0x348);*(s32*)(self+0x34c)=*(s32*)(self+0x348);if(*(s32*)(self+0x348)<0){*(s32*)(self+0x348)=0;*(s32*)(self+0x34c)=*(s32*)(self+0x348);}else {if(self[MAP_OFFSET(0x65e)]==1){(*(Obj240**)(self+0x120))->f22=0;(*(Obj240**)(self+0x120))->f26=0;(*(Obj240**)(self+0x124))->f26=0;self[MAP_OFFSET(0x65e)]=0;}PlayMenuSound(gSoundMgr,38,-1);}}}else if(Pad_IsRepeated(lbl_8053AD30,4,-1)){if(*(s32*)(self+0x340)<=7){int enabled;if(lbl_8053AAF8[0x7e]){enabled=((u8)(1<<*(s32*)(self+0x340))&gSaveSlots[gSaveSlots[0].selfIndex].field7a)!=0;}else enabled=0;if(enabled)LevelSelect_MoveCursorByArrow(self,2);else fn_80405B10((T5B10*)self,2);}else{++*(s32*)(self+0x348);*(s32*)(self+0x34c)=*(s32*)(self+0x348);if(*(s32*)(self+0x348)>=4){*(s32*)(self+0x348)=3;*(s32*)(self+0x34c)=*(s32*)(self+0x348);}else {if(self[MAP_OFFSET(0x65e)]==1){(*(Obj240**)(self+0x120))->f22=0;(*(Obj240**)(self+0x120))->f26=0;(*(Obj240**)(self+0x124))->f26=0;self[MAP_OFFSET(0x65e)]=0;}PlayMenuSound(gSoundMgr,38,-1);}}}else if(Pad_IsRepeated(lbl_8053AD30,1,-1)){if(*(s32*)(self+0x340)<=7){int enabled;if(lbl_8053AAF8[0x7e]){enabled=((u8)(1<<*(s32*)(self+0x340))&gSaveSlots[gSaveSlots[0].selfIndex].field7a)!=0;}else enabled=0;if(enabled)LevelSelect_MoveCursorByArrow(self,3);else fn_80405B10((T5B10*)self,3);}}else if(Pad_IsRepeated(lbl_8053AD30,2,-1)){if(*(s32*)(self+0x340)<=7){int enabled;if(lbl_8053AAF8[0x7e]){enabled=((u8)(1<<*(s32*)(self+0x340))&gSaveSlots[gSaveSlots[0].selfIndex].field7a)!=0;}else enabled=0;if(enabled)LevelSelect_MoveCursorByArrow(self,1);else fn_80405B10((T5B10*)self,1);}}else if(Pad_IsTriggered(lbl_8053AD30,0x1000,-1)){if(lbl_8053AAF8[0x7e]==1){lbl_80529DEC[SHARED_STATE_OFFSET(0x237)]=4;*(s32*)(self+MAP_OFFSET(0x668))=4;*(s32*)(lbl_80529DEC+SHARED_STAGE)=*(s32*)(self+0x340);*(s32*)(lbl_80529DEC+SHARED_STAGE_PART)=*(s32*)(self+0x348);PlayMenuSound(gSoundMgr,11,-1);}}else if(Pad_IsTriggered(lbl_8053AD30,0x100,-1)){*(f32*)(self+0x394)=tx;f32 zero=lbl_80543898;*(f32*)(self+0x398)=ty;PaneState_MoveFromCenter(*(void**)(self+0x120),zero,zero);for(int i=0;i<2;i++){PaneRef* ref=*(PaneRef**)(self+0x120+i*4);ref->pane->setAlpha(ref->alpha);}if(*(s32*)(self+0x340)!=8 && *(s32*)(self+0x340)!=9 && *(s32*)(self+0x340)!=10 && *(s32*)(self+0x340)!=11 && *(s32*)(self+0x340)!=12){char name[11];snprintf(name,11,sPictureFormat,*(s32*)(self+0x340)+1,*(s32*)(self+0x348)+1);resource=loadMenuPicture(name);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->remove((u8)0);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->append(resource,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->setBlendRatio(lbl_80543898,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->remove((u8)0);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->append(resource,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->setBlendRatio(lbl_80543898,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC);FormatMessageAndMeasure(self+MAP_LEVEL_TEXT(0),sLevelTexts0[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+MAP_LEVEL_TEXT(1),sLevelTexts1[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+MAP_LEVEL_TEXT(2),sLevelTexts2[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+MAP_LEVEL_TEXT(3),sLevelTexts3[*(s32*)(self+0x340)],0,0,0);}self[MAP_OFFSET(0x65e)]=1;Sound_StopBgm(gSoundMgr,10);*(s16*)(self+0x41e)=0;(*(J2DPane**)(self+0x10))->search(0x004e646174613130ULL)->hide();*(s32*)(self+0x350)=20;PlayMenuSound(gSoundMgr,11,-1);}else if(Pad_IsTriggered(lbl_8053AD30,0x200,-1)){if(self[MAP_OFFSET(0x663)]){for(int i=0;i<2;i++){u8* e=*(u8**)(self+0x308+i*4);if(e){*(u32*)(e+0xf4)|=1;*(s32*)(e+0x24)=1;*(void**)(self+0x308+i*4)=0;}}self[MAP_OFFSET(0x663)]=0;*(f32*)(self+0x39c)=0.0f;}fn_80404648((MenuPanes*)self);}}
+if(self[0x40c]){if(Pad_IsRepeated(gPadState,8,-1)){--*(s32*)(self+0x348);if(*(s32*)(self+0x348)<0)*(s32*)(self+0x348)=3;*(s32*)(self+0x34c)=*(s32*)(self+0x348);{if(self[MAP_OFFSET(0x65e)]==1){(*(Obj240**)(self+0x120))->f22=0;(*(Obj240**)(self+0x120))->f26=0;(*(Obj240**)(self+0x124))->f26=0;self[MAP_OFFSET(0x65e)]=0;}PlayMenuSound(gSoundMgr,38,-1);}}else if(Pad_IsRepeated(gPadState,4,-1)){++*(s32*)(self+0x348);if(*(s32*)(self+0x348)>=4)*(s32*)(self+0x348)=0;*(s32*)(self+0x34c)=*(s32*)(self+0x348);{if(self[MAP_OFFSET(0x65e)]==1){(*(Obj240**)(self+0x120))->f22=0;(*(Obj240**)(self+0x120))->f26=0;(*(Obj240**)(self+0x124))->f26=0;self[MAP_OFFSET(0x65e)]=0;}PlayMenuSound(gSoundMgr,38,-1);}}else if(Pad_IsTriggered(gPadState,0x1000,-1)){if(gGameContext[0x7e]==1){lbl_80529DEC[SHARED_STATE_OFFSET(0x237)]=4;*(s32*)(self+MAP_OFFSET(0x668))=4;*(s32*)(lbl_80529DEC+SHARED_STAGE)=*(s32*)(self+0x340);*(s32*)(lbl_80529DEC+SHARED_STAGE_PART)=*(s32*)(self+0x348);PlayMenuSound(gSoundMgr,11,-1);}}else if(Pad_IsTriggered(gPadState,0x100,-1)){*(f32*)(self+0x394)=tx;f32 zero=lbl_80543898;*(f32*)(self+0x398)=ty;PaneState_MoveFromCenter(*(void**)(self+0x120),zero,zero);for(int i=0;i<2;i++){PaneRef* ref=*(PaneRef**)(self+0x120+i*4);ref->pane->setAlpha(ref->alpha);}if(*(s32*)(self+0x340)!=8 && *(s32*)(self+0x340)!=9 && *(s32*)(self+0x340)!=10 && *(s32*)(self+0x340)!=11 && *(s32*)(self+0x340)!=12){char name[11];snprintf(name,11,sPictureFormat,*(s32*)(self+0x340)+1,*(s32*)(self+0x348)+1);resource=loadMenuPicture(name);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->remove((u8)0);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->append(resource,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->setBlendRatio(lbl_80543898,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->remove((u8)0);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->append(resource,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->setBlendRatio(lbl_80543898,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC);FormatMessageAndMeasure(self+MAP_LEVEL_TEXT(0),sLevelTexts0[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+MAP_LEVEL_TEXT(1),sLevelTexts1[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+MAP_LEVEL_TEXT(2),sLevelTexts2[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+MAP_LEVEL_TEXT(3),sLevelTexts3[*(s32*)(self+0x340)],0,0,0);}self[MAP_OFFSET(0x65e)]=1;Sound_StopBgm(gSoundMgr,10);*(s16*)(self+0x41e)=0;(*(J2DPane**)(self+0x10))->search(0x004e646174613130ULL)->hide();*(s32*)(self+0x350)=20;PlayMenuSound(gSoundMgr,11,-1);}else if(Pad_IsTriggered(gPadState,0x200,-1)){if(self[MAP_OFFSET(0x663)]){if(self[MAP_OFFSET(0x663)]==0){for(int i=0;i<2;i++){u8* e=*(u8**)(self+0x308+i*4);if(e){*(u32*)(e+0xf4)|=1;*(s32*)(e+0x24)=1;*(void**)(self+0x308+i*4)=0;}}}self[MAP_OFFSET(0x663)]=0;*(f32*)(self+0x39c)=0.0f;}fn_804049DC(self);}}else{if(Pad_IsRepeated(gPadState,8,-1)){if(*(s32*)(self+0x340)<=7){int enabled;if(gGameContext[0x7e]){enabled=((u8)(1<<*(s32*)(self+0x340))&gSaveSlots[gSaveSlots[0].selfIndex].field7a)!=0;}else enabled=0;if(enabled)LevelSelect_MoveCursorByArrow(self,0);else fn_80405B10((T5B10*)self,0);}else{--*(s32*)(self+0x348);*(s32*)(self+0x34c)=*(s32*)(self+0x348);if(*(s32*)(self+0x348)<0){*(s32*)(self+0x348)=0;*(s32*)(self+0x34c)=*(s32*)(self+0x348);}else {if(self[MAP_OFFSET(0x65e)]==1){(*(Obj240**)(self+0x120))->f22=0;(*(Obj240**)(self+0x120))->f26=0;(*(Obj240**)(self+0x124))->f26=0;self[MAP_OFFSET(0x65e)]=0;}PlayMenuSound(gSoundMgr,38,-1);}}}else if(Pad_IsRepeated(gPadState,4,-1)){if(*(s32*)(self+0x340)<=7){int enabled;if(gGameContext[0x7e]){enabled=((u8)(1<<*(s32*)(self+0x340))&gSaveSlots[gSaveSlots[0].selfIndex].field7a)!=0;}else enabled=0;if(enabled)LevelSelect_MoveCursorByArrow(self,2);else fn_80405B10((T5B10*)self,2);}else{++*(s32*)(self+0x348);*(s32*)(self+0x34c)=*(s32*)(self+0x348);if(*(s32*)(self+0x348)>=4){*(s32*)(self+0x348)=3;*(s32*)(self+0x34c)=*(s32*)(self+0x348);}else {if(self[MAP_OFFSET(0x65e)]==1){(*(Obj240**)(self+0x120))->f22=0;(*(Obj240**)(self+0x120))->f26=0;(*(Obj240**)(self+0x124))->f26=0;self[MAP_OFFSET(0x65e)]=0;}PlayMenuSound(gSoundMgr,38,-1);}}}else if(Pad_IsRepeated(gPadState,1,-1)){if(*(s32*)(self+0x340)<=7){int enabled;if(gGameContext[0x7e]){enabled=((u8)(1<<*(s32*)(self+0x340))&gSaveSlots[gSaveSlots[0].selfIndex].field7a)!=0;}else enabled=0;if(enabled)LevelSelect_MoveCursorByArrow(self,3);else fn_80405B10((T5B10*)self,3);}}else if(Pad_IsRepeated(gPadState,2,-1)){if(*(s32*)(self+0x340)<=7){int enabled;if(gGameContext[0x7e]){enabled=((u8)(1<<*(s32*)(self+0x340))&gSaveSlots[gSaveSlots[0].selfIndex].field7a)!=0;}else enabled=0;if(enabled)LevelSelect_MoveCursorByArrow(self,1);else fn_80405B10((T5B10*)self,1);}}else if(Pad_IsTriggered(gPadState,0x1000,-1)){if(gGameContext[0x7e]==1){lbl_80529DEC[SHARED_STATE_OFFSET(0x237)]=4;*(s32*)(self+MAP_OFFSET(0x668))=4;*(s32*)(lbl_80529DEC+SHARED_STAGE)=*(s32*)(self+0x340);*(s32*)(lbl_80529DEC+SHARED_STAGE_PART)=*(s32*)(self+0x348);PlayMenuSound(gSoundMgr,11,-1);}}else if(Pad_IsTriggered(gPadState,0x100,-1)){*(f32*)(self+0x394)=tx;f32 zero=lbl_80543898;*(f32*)(self+0x398)=ty;PaneState_MoveFromCenter(*(void**)(self+0x120),zero,zero);for(int i=0;i<2;i++){PaneRef* ref=*(PaneRef**)(self+0x120+i*4);ref->pane->setAlpha(ref->alpha);}if(*(s32*)(self+0x340)!=8 && *(s32*)(self+0x340)!=9 && *(s32*)(self+0x340)!=10 && *(s32*)(self+0x340)!=11 && *(s32*)(self+0x340)!=12){char name[11];snprintf(name,11,sPictureFormat,*(s32*)(self+0x340)+1,*(s32*)(self+0x348)+1);resource=loadMenuPicture(name);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->remove((u8)0);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->append(resource,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->setBlendRatio(lbl_80543898,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->remove((u8)0);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->append(resource,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->setBlendRatio(lbl_80543898,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC);FormatMessageAndMeasure(self+MAP_LEVEL_TEXT(0),sLevelTexts0[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+MAP_LEVEL_TEXT(1),sLevelTexts1[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+MAP_LEVEL_TEXT(2),sLevelTexts2[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+MAP_LEVEL_TEXT(3),sLevelTexts3[*(s32*)(self+0x340)],0,0,0);}self[MAP_OFFSET(0x65e)]=1;Sound_StopBgm(gSoundMgr,10);*(s16*)(self+0x41e)=0;(*(J2DPane**)(self+0x10))->search(0x004e646174613130ULL)->hide();*(s32*)(self+0x350)=20;PlayMenuSound(gSoundMgr,11,-1);}else if(Pad_IsTriggered(gPadState,0x200,-1)){if(self[MAP_OFFSET(0x663)]){for(int i=0;i<2;i++){u8* e=*(u8**)(self+0x308+i*4);if(e){*(u32*)(e+0xf4)|=1;*(s32*)(e+0x24)=1;*(void**)(self+0x308+i*4)=0;}}self[MAP_OFFSET(0x663)]=0;*(f32*)(self+0x39c)=0.0f;}fn_80404648((MenuPanes*)self);}}
 if(self[MAP_OFFSET(0x663)]){*(s16*)(self+0x434)+=0x200;*(s16*)(self+0x436)+=0x400;*(f32*)(self+0x3a0)=15.0f*JMASinShort(*(s16*)(self+0x434));*(f32*)(self+0x3a4)=5.0f*JMASinShort(*(s16*)(self+0x436));u32 id=0x400e3;(*(SoundHolder**)(self+0x2c8))->play(&id);}
 }
 
@@ -1833,7 +1871,7 @@ if(self[MAP_OFFSET(0x663)]){*(s16*)(self+0x434)+=0x200;*(s16*)(self+0x436)+=0x40
 extern "C" u32 Pad_IsTriggered(void*, s32, s32);
 extern "C" s32 fn_8042EC7C(void*);
 extern "C" s32 fn_8042EBEC(void*);
-extern void* lbl_8053AD30;
+extern void* gPadState;
 extern void* lbl_8053AEC4;
 extern "C" s16 lbl_8048C95C[];
 extern "C" void fn_8040B388(u8* self) {
@@ -1845,7 +1883,7 @@ extern "C" void fn_8040B388(u8* self) {
 		}
 		break;
 	case 1:
-		if (Pad_IsTriggered(lbl_8053AD30, 0x1300, -1)) {
+		if (Pad_IsTriggered(gPadState, 0x1300, -1)) {
 			s32 idx = *(s32*)(self + 0x340);
 			if (idx == 0 || (u32)(idx - 1) <= 4 || idx == 6) {
 				*(s32*)(self + 0x348) = 2;
@@ -2053,190 +2091,165 @@ extern "C" void StateMenu_WaitUnlockConfirm(u8* menu) {
 }
 extern "C" void* fn_80403184(u32,const char*);
 extern "C" int snprintf(char*,unsigned long,const char*,...);
+// Fades the background panes in; `t` runs from 0 to 1.
+static inline void showBackPanes(u8* self, f32 t) {
+	for (int i = 0; i < 9; i++) {
+		Pane408* pane = ((MenuPanes*)self)->screenAlpha->search(sBackNames[i]);
+		f32 alpha = self[MAP_OFFSET(0x642) + i];
+		alpha *= t;
+		pane->setAlpha((s32)alpha);
+	}
+}
+// Shows the picture and the texts of the selected stage; the test worlds have none.
+static inline void showStagePicture(u8* self) {
+	if (self[MAP_OFFSET(0x65e)] == 0) {
+		((MenuPanes*)self)->cells[22]->frame22 = 0;
+		((MenuPanes*)self)->cells[22]->frame26 = 0;
+		((MenuPanes*)self)->cells[23]->frame26 = 0;
+		if (*(s32*)(self + 0x340) != 8 && *(s32*)(self + 0x340) != 9 && *(s32*)(self + 0x340) != 10 && *(s32*)(self + 0x340) != 11 && *(s32*)(self + 0x340) != 12) {
+			char name[11];
+			snprintf(name, 11, sPictureFormat, *(s32*)(self + 0x340) + 1, *(s32*)(self + 0x348) + 1);
+			const ResTIMG* resource = loadMenuPicture(name);
+			((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3031ULL))->remove((u8)0);
+			((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3031ULL))->append(resource, lbl_805438BC);
+			((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3031ULL))->setBlendRatio(0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+			((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL))->remove((u8)0);
+			((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL))->append(resource, lbl_805438BC);
+			((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL))->setBlendRatio(0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+			FormatMessageAndMeasure(self + MAP_LEVEL_TEXT(0), sLevelTexts0[*(s32*)(self + 0x340)], 0, 0, 0);
+			FormatMessageAndMeasure(self + MAP_LEVEL_TEXT(1), sLevelTexts1[*(s32*)(self + 0x340)], 0, 0, 0);
+			FormatMessageAndMeasure(self + MAP_LEVEL_TEXT(2), sLevelTexts2[*(s32*)(self + 0x340)], 0, 0, 0);
+			FormatMessageAndMeasure(self + MAP_LEVEL_TEXT(3), sLevelTexts3[*(s32*)(self + 0x340)], 0, 0, 0);
+		}
+		self[MAP_OFFSET(0x65e)] = 1;
+	}
+}
+#define menu ((MenuPanes*)self)
 #pragma fp_contract off
-#pragma opt_common_subs on
+#pragma opt_common_subs off
 #pragma opt_strength_reduction on
 #pragma opt_lifetimes on
 #pragma dont_inline reset
-#pragma opt_propagation off
+#pragma opt_propagation on
 extern "C" void fn_803832BC(void*, u32, s32, s32, s32);
 extern "C" void fn_8040BC1C(u8* self) {
- u8 scaleDone;
- u8 itemsDone;
- u8 delayDone;
- u8 rowsDone;
- Tbl8048C1F8* tbl=&lbl_8048C1F8;
- s32 i,j;
- s16* px;
- s16* py;
- f32* sz;
- u32* tx;
- scaleDone=0;
- itemsDone=0;
- delayDone=0;
- rowsDone=0;
- ++*(s16*)(self+0x41e);
- if(*(s32*)(self+0x340)==7){
- if(*(s16*)(self+0x41e)>=15){
- self[MAP_OFFSET(0x640)]=1;
- f32 t=(f32)(*(s16*)(self+0x41e)-15)/lbl_80543974;
- if(t>lbl_805438BC)t=lbl_805438BC;
- u64* names=tbl->alphaNames;
- for(i=0;i<9;i++,names++){
- Pane408* pane=(*(Screen408**)(self+0x14))->search(*names);
- f32 alpha=self[MAP_OFFSET(0x642)+i];alpha*=t;pane->setAlpha((s32)alpha);
- }
- if(*(s16*)(self+0x41e)>=45)scaleDone=1;
- }
- if (*(s16*)(self+0x41e)==21) {
- if (self[MAP_OFFSET(0x65e)]==0) {
- (*(Obj240**)(self+0x120))->f22=0;
- (*(Obj240**)(self+0x120))->f26=0;
- (*(Obj240**)(self+0x124))->f26=0;
-     if (*(s32*)(self + 0x340) != 8 && *(s32*)(self + 0x340) != 9 && *(s32*)(self + 0x340) != 10 && *(s32*)(self + 0x340) != 11 && *(s32*)(self + 0x340) != 12) {
-        char name[11];
-        snprintf(name, 11, tbl->pictureFormat, *(s32*)(self + 0x340) + 1, *(s32*)(self + 0x348) + 1);
-        ResTIMG* resource = loadMenuPicture(name);
-        ((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3031ULL))->remove((u8)0);
-        ((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3031ULL))->append(resource, lbl_805438BC);
-        ((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3031ULL))->setBlendRatio(0.0f,1.0f,1.0f,1.0f,1.0f,1.0f,1.0f,1.0f);
-        ((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL))->remove((u8)0);
-        ((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL))->append(resource, lbl_805438BC);
-        ((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL))->setBlendRatio(0.0f,1.0f,1.0f,1.0f,1.0f,1.0f,1.0f,1.0f);
- tx=(u32*)((u32)tbl+64);
- fn_803832BC(self+MAP_LEVEL_TEXT(0),tx[*(s32*)(self+0x340)],0,0,0);
- tx=(u32*)((u32)tbl+96);
- fn_803832BC(self+MAP_LEVEL_TEXT(1),tx[*(s32*)(self+0x340)],0,0,0);
- tx=(u32*)((u32)tbl+128);
- fn_803832BC(self+MAP_LEVEL_TEXT(2),tx[*(s32*)(self+0x340)],0,0,0);
- tx=(u32*)((u32)tbl+160);
- fn_803832BC(self+MAP_LEVEL_TEXT(3),tx[*(s32*)(self+0x340)],0,0,0);
- }
- self[MAP_OFFSET(0x65e)]=1;
- }
- }else if(*(s16*)(self+0x41e)>40) delayDone=1;
- }else {
- if(*(s32*)(self+0x340)<7){
- if(*(s16*)(self+0x41e)>=15){
-                px=tbl->posX;
-                fn_80402B10(*(void**)(self+0xc8),30,lbl_80543898,(f32)px[*(s32*)(self+0x340)],0);
-                py=tbl->posY;
-                fn_80402940(*(void**)(self+0xc8),30,lbl_80543898,(f32)py[*(s32*)(self+0x340)],0);
-                sz=tbl->sizes;
-                scaleDone=fn_8040271C(*(void**)(self+0xc8),30,lbl_805438BC,sz[*(s32*)(self+0x340)]/(*(f32*)(*(u8**)(self+0xc8)+0x18)));
-                sz=tbl->sizes;
-                f32 factor=sz[*(s32*)(self+0x340)]/(*(f32*)(*(u8**)(self+0xc8)+0x18))-lbl_805438BC;
-                {
-                    u8* anchor=*(u8**)(self+0xc8);
-                    u8* pane=*(u8**)(self+0xcc);
-                    f32 dx=factor*(*(f32*)(pane+0x10)-*(f32*)(anchor+0x10));
-                    f32 dy=factor*(*(f32*)(pane+0x14)-*(f32*)(anchor+0x14));
-                    px=tbl->posX;
-                    fn_80402B10(pane,30,lbl_80543898,dx+(f32)px[*(s32*)(self+0x340)],0);
-                    py=tbl->posY;
-                    fn_80402940(*(void**)(self+0xcc),30,lbl_80543898,dy+(f32)py[*(s32*)(self+0x340)],0);
-                    sz=tbl->sizes;
-                    fn_8040271C(*(void**)(self+0xcc),30,lbl_805438BC,sz[*(s32*)(self+0x340)]/(*(f32*)(*(u8**)(self+0xc8)+0x18)));
+    u8* row;
+    u8 scaleDone=0;
+    u8 itemsDone=0;
+    u8 delayDone=0;
+    u8 rowsDone=0;
+    ++menu->transitionTimer;
+    if (menu->selection==7) {
+        if (menu->transitionTimer>=15) {
+            self[MAP_OFFSET(0x640)]=1;
+            f32 t=(f32)(menu->transitionTimer-15)/lbl_80543974;
+            if (t>lbl_805438BC) t=lbl_805438BC;
+            showBackPanes(self,t);
+            if (menu->transitionTimer>=45) scaleDone=1;
+        }
+        if (menu->transitionTimer==21) {
+            showStagePicture(self);
+        } else if (menu->transitionTimer>40) delayDone=1;
+    } else {
+        if (menu->selection<7) {
+            if (menu->transitionTimer>=15) {
+                f32 x;
+                f32 y;
+                fn_80402B10(menu->cells[0],30,lbl_80543898,(f32)sMapX[menu->selection],0);
+                fn_80402940(menu->cells[0],30,lbl_80543898,(f32)sMapY[menu->selection],0);
+                f32 scale=menu->cells[0]->w;
+                scale=sMapSizes[menu->selection]/scale;
+                scaleDone=fn_8040271C(menu->cells[0],30,lbl_805438BC,scale);
+                scale=menu->cells[0]->w;
+                scale=sMapSizes[menu->selection]/scale;
+                f32 factor=scale-lbl_805438BC;
+                x=menu->cells[1]->centerX;
+                x=factor*(x-menu->cells[0]->centerX);
+                y=factor*(menu->cells[1]->centerY-menu->cells[0]->centerY);
+                fn_80402B10(menu->cells[1],30,lbl_80543898,x+(f32)sMapX[menu->selection],0);
+                fn_80402940(menu->cells[1],30,lbl_80543898,y+(f32)sMapY[menu->selection],0);
+                fn_8040271C(menu->cells[1],30,lbl_805438BC,sMapSizes[menu->selection]/menu->cells[0]->w);
+                scale=menu->cells[0]->centerX;
+                x=menu->cells[2]->centerX;
+                scale=x-scale;
+                x=factor*scale;
+                y=factor*(menu->cells[2]->centerY-menu->cells[0]->centerY);
+                fn_80402B10(menu->cells[2],30,lbl_80543898,x+(f32)sMapX[menu->selection],0);
+                fn_80402940(menu->cells[2],30,lbl_80543898,y+(f32)sMapY[menu->selection],0);
+                fn_8040271C(menu->cells[2],30,lbl_805438BC,sMapSizes[menu->selection]/menu->cells[0]->w);
+                for (int i=0;i<18;i++) {
+                    x=menu->cells[3+i]->centerX;
+                    x=factor*x;
+                    y=factor*menu->cells[3+i]->centerY;
+                    fn_80402B10(menu->cells[3+i],30,lbl_80543898,x,0);
+                    fn_80402940(menu->cells[3+i],30,lbl_80543898,y,0);
+                    fn_8040271C(menu->cells[3+i],30,lbl_805438BC,sMapSizes[menu->selection]/menu->cells[0]->w);
                 }
-                {
-                    u8* anchor=*(u8**)(self+0xc8);
-                    u8* pane=*(u8**)(self+0xd0);
-                    f32 dx=factor*(*(f32*)(pane+0x10)-*(f32*)(anchor+0x10));
-                    f32 dy=factor*(*(f32*)(pane+0x14)-*(f32*)(anchor+0x14));
-                    px=tbl->posX;
-                    fn_80402B10(pane,30,lbl_80543898,dx+(f32)px[*(s32*)(self+0x340)],0);
-                    py=tbl->posY;
-                    fn_80402940(*(void**)(self+0xd0),30,lbl_80543898,dy+(f32)py[*(s32*)(self+0x340)],0);
-                    sz=tbl->sizes;
-                    fn_8040271C(*(void**)(self+0xd0),30,lbl_805438BC,sz[*(s32*)(self+0x340)]/(*(f32*)(*(u8**)(self+0xc8)+0x18)));
+            }
+        } else scaleDone=1;
+        if (menu->transitionTimer==21) {
+            showStagePicture(self);
+        } else if (menu->transitionTimer>40) delayDone=1;
+    }
+    if (!self[MAP_OFFSET(0x657)]) {
+        s16 timer=menu->transitionTimer;
+        if (timer>=0 && timer<=15) {
+            for (int i=0;i<2;i++) {
+                for (int j=0;j<2;j++) itemsDone=fn_80402940(menu->footerRows[i][j],15,lbl_80543898,lbl_805438C0,0);
+            }
+            fn_80402940(menu->footer[4],15,lbl_80543898,lbl_805438C0,0);
+            fn_80402940(menu->footer[5],15,lbl_80543898,lbl_805438C0,0);
+        } else if (timer>15) itemsDone=1;
+    } else itemsDone=1;
+    s16 time;
+    int i;
+    s32 last=*(s32*)(self+0x370);
+    if (last>=8) last=7;
+    time=menu->transitionTimer;
+    if (time>=0 && time<=last*5+20) {
+        for (i=0;i<last+1;i++) {
+            if (menu->transitionTimer>=i*5) {
+                row=self+(last-i)*sizeof(PaneEntry);
+                fn_80402B10(((MenuPanes*)row)->rows[0][0],20,lbl_80543898,lbl_805438C0,0);
+                for (int j=0;j<3;j++,row+=4) {
+                    PaneState_FadeAlpha(((MenuPanes*)row)->rows[0][0],20,((MenuPanes*)row)->rows[0][0]->alpha,0);
                 }
-                u8* cursor=self;
-                f32* sizes=tbl->sizes;
-                for(i=0;i<18;i++,cursor+=4) {
-                    u8* pane=*(u8**)(cursor+0xd4);
-                    f32 x=*(f32*)(pane+0x10);
-                    f32 dy=factor**(f32*)(pane+0x14);
-fn_80402B10(pane,30,lbl_80543898,factor*x,0);
-fn_80402940(*(void**)(cursor+0xd4),30,lbl_80543898,dy,0);
-fn_8040271C(*(void**)(cursor+0xd4),30,lbl_805438BC,sizes[*(s32*)(self+0x340)]/(*(f32*)(*(u8**)(self+0xc8)+0x18)));
- }}
- }else scaleDone=1;
- if (*(s16*)(self+0x41e)==21) {
- if (self[MAP_OFFSET(0x65e)]==0) {
- (*(Obj240**)(self+0x120))->f22=0;
- (*(Obj240**)(self+0x120))->f26=0;
- (*(Obj240**)(self+0x124))->f26=0;
-     if (*(s32*)(self + 0x340) != 8 && *(s32*)(self + 0x340) != 9 && *(s32*)(self + 0x340) != 10 && *(s32*)(self + 0x340) != 11 && *(s32*)(self + 0x340) != 12) {
-        char name[11];
-        snprintf(name, 11, tbl->pictureFormat, *(s32*)(self + 0x340) + 1, *(s32*)(self + 0x348) + 1);
-        const ResTIMG* resource = loadMenuPicture(name);
-        ((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3031ULL))->remove((u8)0);
-        ((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3031ULL))->append(resource, lbl_805438BC);
-        ((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3031ULL))->setBlendRatio(0.0f,1.0f,1.0f,1.0f,1.0f,1.0f,1.0f,1.0f);
-        ((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL))->remove((u8)0);
-        ((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL))->append(resource, lbl_805438BC);
-        ((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL))->setBlendRatio(0.0f,1.0f,1.0f,1.0f,1.0f,1.0f,1.0f,1.0f);
- tx=(u32*)((u32)tbl+64);
- fn_803832BC(self+MAP_LEVEL_TEXT(0),tx[*(s32*)(self+0x340)],0,0,0);
- tx=(u32*)((u32)tbl+96);
- fn_803832BC(self+MAP_LEVEL_TEXT(1),tx[*(s32*)(self+0x340)],0,0,0);
- tx=(u32*)((u32)tbl+128);
- fn_803832BC(self+MAP_LEVEL_TEXT(2),tx[*(s32*)(self+0x340)],0,0,0);
- tx=(u32*)((u32)tbl+160);
- fn_803832BC(self+MAP_LEVEL_TEXT(3),tx[*(s32*)(self+0x340)],0,0,0);
- }
- self[MAP_OFFSET(0x65e)]=1;
- }
- }else if(*(s16*)(self+0x41e)>40) delayDone=1;
- }
- if(!self[MAP_OFFSET(0x657)]){
- s16 time=*(s16*)(self+0x41e);
- if(time>=0&&time<=15){
- u8* row=self;
- for(i=0;i<2;i++,row+=8){u8* cursor=row;for(j=0;j<2;j++,cursor+=4)itemsDone=fn_80402940(*(void**)(cursor+0x228),15,lbl_80543898,lbl_805438C0,0);}
- fn_80402940(*(void**)(self+0x238),15,lbl_80543898,lbl_805438C0,0);
- fn_80402940(*(void**)(self+0x23c),15,lbl_80543898,lbl_805438C0,0);
- }else if(time>15)itemsDone=1;
- }else itemsDone=1;
- s32 last=*(s32*)(self+0x370);
- if(last>=8)last=7;
- s16 time=*(s16*)(self+0x41e);
- if(time>=0&&time<=last*5+20){
- s32 threshold;
- for(i=0,threshold=0;i<last+1;i++,threshold+=5){
- if(*(s16*)(self+0x41e)>=threshold){
- u8* cursor=self+(last-i)*20;
- fn_80402B10(*(void**)(cursor+0x28),20,lbl_80543898,lbl_805438C0,0);
- for(j=0;j<3;j++,cursor+=4){u8* pane=*(u8**)(cursor+0x28);fn_80402628(pane,20,pane[0x28],0);}
- }} }else if(time>last*5+20)rowsDone=1;
- if(scaleDone&&itemsDone&&delayDone&&rowsDone){
- if(*(s32*)(self+0x340)<=7){
- s16* coords=(s16*)tbl->cursorPos;
- s32 index=*(s32*)(self+0x348)+*(s32*)(self+0x340)*4;
- s32 cx=coords[index*2],cy=coords[index*2+1];
- f32 x=cx;f32 y=cy;*(f32*)(self+0x394)=x;*(f32*)(self+0x398)=y;
- }else{f32 zero=lbl_80543898;*(f32*)(self+0x398)=zero;*(f32*)(self+0x394)=zero;}
- if(self[MAP_OFFSET(0x663)]){
- u32 id=0x400e4;(*(SoundHolder**)(self+0x2c8))->play(&id);
- *(s32*)(self+0x350)=3;*(s32*)(self+0x358)=0;
- }else if(((u8(*)(void*,s32))fn_80404270)(self,*(s32*)(self+0x340))){
- if(self[MAP_OFFSET(0x657)])self[MAP_OFFSET(0x658)]=1;
- *(s32*)(self+0x350)=16;
- if(self[MAP_OFFSET(0x65d)]==1){
- u8* grp=self;
- for(int k=0;k<3;k++,grp+=20){
- (*(Obj240**)(grp+632))->f26=0; self[MAP_OFFSET(0x65d)]=0;
-(*(Obj240**)(grp+636))->f26=0; self[MAP_OFFSET(0x65d)]=0;
-(*(Obj240**)(grp+640))->f26=0; self[MAP_OFFSET(0x65d)]=0;
-(*(Obj240**)(grp+644))->f26=0; self[MAP_OFFSET(0x65d)]=0;
-(*(Obj240**)(grp+648))->f26=0; self[MAP_OFFSET(0x65d)]=0;
- }}
- ConfirmMenu_Open(*(void**)(self+4),0);
- PlayMenuSound(gSoundMgr,0x56,-1);
- }else {if(self[MAP_OFFSET(0x657)])*(s32*)(self+0x350)=21;else *(s32*)(self+0x350)=15;}
- self[MAP_OFFSET(0x657)]=0;
- }
- if(*(s16*)(self+0x41e)>=15)PlayMenuSound(gSoundMgr,0x55,-1);
+            }
+        }
+    } else if (time>last*5+20) rowsDone=1;
+    if (scaleDone && itemsDone && delayDone && rowsDone) {
+        if (menu->selection<=7) {
+            s32 index=menu->subSelection+menu->selection*4;
+            menu->cursorX=(f32)sCursorPos[index][0];
+            menu->cursorY=(f32)sCursorPos[index][1];
+        } else {
+            f32 zero=lbl_80543898;
+            menu->cursorY=zero;
+            menu->cursorX=zero;
+        }
+        if (self[MAP_OFFSET(0x663)]) {
+            u32 id=0x400e4;
+            (*(SoundHolder**)(self+0x2c8))->play(&id);
+            menu->state=3;
+            *(s32*)(self+0x358)=0;
+        } else if (((u8(*)(void*,s32))fn_80404270)(self,menu->selection)) {
+            if (self[MAP_OFFSET(0x657)]) self[MAP_OFFSET(0x658)]=1;
+            menu->state=16;
+            if (self[MAP_OFFSET(0x65d)]==1) {
+                for (int i=0;i<15;i++) {
+                    (*(Obj240**)(self+0x278+i*4))->f26=0;
+                    self[MAP_OFFSET(0x65d)]=0;
+                }
+            }
+            ConfirmMenu_Open(*(void**)(self+4),0);
+            PlayMenuSound(gSoundMgr,0x56,-1);
+        } else {
+            if (self[MAP_OFFSET(0x657)]) menu->state=21;
+            else menu->state=15;
+        }
+        self[MAP_OFFSET(0x657)]=0;
+    }
+    if (menu->transitionTimer>=15) PlayMenuSound(gSoundMgr,0x55,-1);
 }
 #pragma fp_contract reset
 #pragma opt_common_subs reset
@@ -2250,6 +2263,7 @@ extern "C" f32 lbl_80543898;
 extern "C" f32 lbl_805438D0;
 extern "C" f32 lbl_8054397C;
 extern "C" f32 lbl_80543980;
+#undef menu
 #pragma fp_contract off
 // Bounces the world title upward and crossfades its text before installing the selected world name.
 extern "C" void fn_8040C950(StageSelectTitleContext* menu) {
@@ -2549,64 +2563,92 @@ extern "C" void fn_8040E838(u8* menu) {
 }
 
 #pragma opt_propagation off
-extern "C" void fn_8040ED20(u8* self) {
-    MenuPanes* panes = (MenuPanes*)self;
-    *(s16*)(self + 0x434) += 0x200;
-    *(s16*)(self + 0x436) += 0x400;
-    *(f32*)(self + 0x3a0) = (f32)*(s16*)(lbl_8050DB0C + 0x2be) + 15.0f * JMath::sincosTable_.mTable[(u16)*(s16*)(self + 0x434) >> 5].first;
-    *(f32*)(self + 0x3a4) = (f32)*(s16*)(lbl_8050DB0C + 0x2c0) + 5.0f * JMath::sincosTable_.mTable[(u16)*(s16*)(self + 0x436) >> 5].first;
-    self[MAP_OFFSET(0x665)] = 255;
-    if (*(s16*)(lbl_8050DB0C + 0x2bc) == 1 && *(s16*)(self + 0x432) >= 6)
-        *(s16*)(self + 0x432) -= 6;
-    if (*(s16*)(self + 0x432) > *(s16*)(lbl_8050DB0C + 0x2c2)) {
-        if (*(s16*)(self + 0x432) == *(s16*)(lbl_8050DB0C + 0x2c2) + 1) {
-            u32 id = 0x400e2;
-            (*(SoundHolder**)(self + 0x2c8))->play(&id);
+// Animates the stage marker (swaying/bobbing then lifting off) and the four Links
+// (fading out and rising off-screen) as the party departs the current world; resets the
+// world's detail panes and enters MENU_STATE_LEAVE_WORLD once the lift finishes.
+extern "C" void StateMenu_DepartWorld(MenuPanes* menu) {
+    enum {
+        DEPART_SWAY_STEP = 0x200,
+        DEPART_BOB_STEP = 0x400,
+        DEPART_PAUSE_REWIND = 6,
+        DEPART_SOUND_LIFTOFF = 0x400e2,
+        DEPART_SOUND_HOVER = 0x400e3,
+    };
+    struct DepartSettings {
+        /* 0x000 */ u8 pad0[0x2bc];
+        /* 0x2bc */ s16 pauseDeparture;        // 1: rewind markerTimer so hover loops
+        /* 0x2be */ s16 markerBaseX;
+        /* 0x2c0 */ s16 markerBaseY;
+        /* 0x2c2 */ s16 markerLiftStartFrame;
+        /* 0x2c4 */ s16 markerLiftDuration;
+        /* 0x2c6 */ s16 playersLiftStartFrame;
+        /* 0x2c8 */ s16 playersLiftDuration;
+        /* 0x2ca */ s16 unk_0x2ca;
+        /* 0x2cc */ s16 loopDeparture;         // 1: restart departure instead of leaving world
+        /* 0x2ce */ s16 playersFadeStartFrame;
+        /* 0x2d0 */ s16 playersFadeDuration;
+    };
+
+    menu->markerSwayAngle += DEPART_SWAY_STEP;
+    menu->markerBobAngle += DEPART_BOB_STEP;
+    menu->markerOffsetX = (f32)((DepartSettings*)gMenuSettings)->markerBaseX + 15.0f * JMath::sincosTable_.mTable[(u16)menu->markerSwayAngle >> 5].first;
+    menu->markerOffsetY = (f32)((DepartSettings*)gMenuSettings)->markerBaseY + 5.0f * JMath::sincosTable_.mTable[(u16)menu->markerBobAngle >> 5].first;
+    menu->playersAlpha = 255;
+
+    if (((DepartSettings*)gMenuSettings)->pauseDeparture == 1 && menu->markerTimer >= DEPART_PAUSE_REWIND)
+        menu->markerTimer -= DEPART_PAUSE_REWIND;
+
+    if (menu->markerTimer > ((DepartSettings*)gMenuSettings)->markerLiftStartFrame) {
+        if (menu->markerTimer == ((DepartSettings*)gMenuSettings)->markerLiftStartFrame + 1) {
+            u32 soundId = DEPART_SOUND_LIFTOFF;
+            menu->markerSound->play(&soundId);
         }
-        f32 t = (f32)(*(s16*)(self + 0x432) - *(s16*)(lbl_8050DB0C + 0x2c2)) / *(s16*)(lbl_8050DB0C + 0x2c4);
-        f32 offset = -250.0f * t * t;
-        f32 y = *(f32*)(self + 0x3a4);
-        *(f32*)(self + 0x3a4) = y + offset;
-        if (*(f32*)(self + 0x3a4) <= -250.0f) *(f32*)(self + 0x3a4) += -250.0f;
+        f32 progress = (f32)(menu->markerTimer - ((DepartSettings*)gMenuSettings)->markerLiftStartFrame) / ((DepartSettings*)gMenuSettings)->markerLiftDuration;
+        f32 liftOffset = -250.0f * progress * progress;
+        f32 baseY = menu->markerOffsetY;
+        menu->markerOffsetY = baseY + liftOffset;
+        if (menu->markerOffsetY <= -250.0f) menu->markerOffsetY += -250.0f;
     } else {
-        u32 id = 0x400e3;
-        (*(SoundHolder**)(self + 0x2c8))->play(&id);
+        u32 soundId = DEPART_SOUND_HOVER;
+        menu->markerSound->play(&soundId);
     }
-    if (*(s16*)(self + 0x432) > *(s16*)(lbl_8050DB0C + 0x2ce)) {
-        s32 delta = *(s16*)(self + 0x432) - *(s16*)(lbl_8050DB0C + 0x2ce);
-        if (delta < *(s16*)(lbl_8050DB0C + 0x2d0)) {
-            f32 t = (f32)delta / *(s16*)(lbl_8050DB0C + 0x2d0);
-            t *= t;
-            t = 1.0f - t;
-            t = 255.0f * t;
-            self[MAP_OFFSET(0x665)] = (s32)t;
-        } else self[MAP_OFFSET(0x665)] = 0;
+
+    if (menu->markerTimer > ((DepartSettings*)gMenuSettings)->playersFadeStartFrame) {
+        s32 elapsed = menu->markerTimer - ((DepartSettings*)gMenuSettings)->playersFadeStartFrame;
+        if (elapsed < ((DepartSettings*)gMenuSettings)->playersFadeDuration) {
+            f32 progress = (f32)elapsed / ((DepartSettings*)gMenuSettings)->playersFadeDuration;
+            progress *= progress;
+            f32 one = 1.0f;
+            f32 maxAlpha = 255.0f;
+            menu->playersAlpha = (u8)(maxAlpha * (one - progress));
+        } else menu->playersAlpha = 0;
     }
-    if (*(s16*)(self + 0x432) > *(s16*)(lbl_8050DB0C + 0x2c6)) {
-        f32 t = (f32)(*(s16*)(self + 0x432) - *(s16*)(lbl_8050DB0C + 0x2c6)) / *(s16*)(lbl_8050DB0C + 0x2c8);
-        *(f32*)(self + 0x39c) = -250.0f * t * t;
-        if (*(f32*)(self + 0x39c) <= -250.0f) {
-            if (*(s16*)(lbl_8050DB0C + 0x2cc) == 1) {
-                *(f32*)(self + 0x39c) = 0.0f;
-                *(f32*)(self + 0x3a0) = 0.0f;
-                *(f32*)(self + 0x3a4) = 0.0f;
-                *(s32*)(self + 0x358) = 0;
-                *(s16*)(self + 0x432) = 0;
+
+    if (menu->markerTimer > ((DepartSettings*)gMenuSettings)->playersLiftStartFrame) {
+        f32 progress = (f32)(menu->markerTimer - ((DepartSettings*)gMenuSettings)->playersLiftStartFrame) / ((DepartSettings*)gMenuSettings)->playersLiftDuration;
+        menu->playersOffsetY = -250.0f * progress * progress;
+        if (menu->playersOffsetY <= -250.0f) {
+            if (((DepartSettings*)gMenuSettings)->loopDeparture == 1) {
+                menu->playersOffsetY = 0.0f;
+                menu->markerOffsetX = 0.0f;
+                menu->markerOffsetY = 0.0f;
+                menu->stateTimer = 0;
+                menu->markerTimer = 0;
             } else {
-                *(f32*)(self + 0x39c) = -250.0f;
-                self[MAP_OFFSET(0x657)] = 1;
-                for (s32 i = panes->selection * 4; i < panes->selection * 4 + 4; i++) {
-                    panes->names[i]->frame26 = 0;
-                    ((Pane408*)panes->names[i]->pane)->setAlpha(0);
-                    PaneState_SetChildAlpha(panes->names[i], ((Screen408*)panes->screen)->search(((const u64(*)[2])lbl_8048C2F8)[i][1]), panes->nameAlpha);
+                menu->playersOffsetY = -250.0f;
+                menu->autoOpenWorld = 1;
+                for (s32 stageIdx = menu->selection * MENU_STAGES_PER_WORLD; stageIdx < menu->selection * MENU_STAGES_PER_WORLD + MENU_STAGES_PER_WORLD; stageIdx++) {
+                    menu->names[stageIdx]->frame26 = 0;
+                    ((Pane408*)menu->names[stageIdx]->pane)->setAlpha(0);
+                    PaneState_SetChildAlpha(menu->names[stageIdx], ((Screen408*)menu->screen)->search(((const u64(*)[2])sStagePointPaneTags)[stageIdx][1]), menu->nameAlpha);
                 }
-                for (s32 i = panes->selection * 3; i < panes->selection * 3 + 3; i++) {
-                    panes->icons[i]->frame26 = 0;
-                    ((Pane408*)panes->icons[i]->pane)->setAlpha(0);
+                for (s32 iconIdx = menu->selection * MENU_ICONS_PER_WORLD; iconIdx < menu->selection * MENU_ICONS_PER_WORLD + MENU_ICONS_PER_WORLD; iconIdx++) {
+                    menu->icons[iconIdx]->frame26 = 0;
+                    ((Pane408*)menu->icons[iconIdx]->pane)->setAlpha(0);
                 }
-                panes->frames[panes->selection]->frame26 = 0;
-                ((Pane408*)panes->frames[panes->selection]->pane)->setAlpha(0);
-                panes->state = 0x13;
+                menu->frames[menu->selection]->frame26 = 0;
+                ((Pane408*)menu->frames[menu->selection]->pane)->setAlpha(0);
+                menu->state = MENU_STATE_LEAVE_WORLD;
             }
         }
     }
@@ -2873,6 +2915,15 @@ static inline void menuCopyColor(u8* dst, const JUtility::TColor& color) {
 	fn_8041499C(dst, (const u8*)&color);
 }
 static inline J2DPane* menuSearch(J2DPane* screen, u64 tag) { return screen->search(tag); }
+static inline void menuFormatLevelTitle(u8* self, const u64* row, const s32* ids) {
+#if defined(VERSION_G4SP01)
+	J2DTextBox* title = (J2DTextBox*)(*(J2DPane**)(self + 0x10))->search(row[2]);
+	char* text = ((J2DTextBox*)(*(J2DPane**)(self + 0x10))->search(row[2]))->getStringPtr();
+	fn_80372A10(text, *ids, *(u16*)&title->mStringLength, 0, 0, 0);
+#else
+	FormatMessageAndMeasure((u8*)((J2DTextBox*)(*(J2DPane**)(self + 0x10))->search(row[2]))->getStringPtr(), *ids, 0, 0, 0);
+#endif
+}
 static inline f32 menuBoundsX(J2DPane* pane) { return *(f32*)(getBounds__7J2DPaneFv(pane) + 0); }
 static inline f32 menuBoundsY(J2DPane* pane) { return *(f32*)(getBounds__7J2DPaneFv(pane) + 4); }
 #pragma opt_lifetimes on
@@ -2888,8 +2939,8 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	const u64* tags;
 	const u64* pairs;
 	s32 k;
-	s32 prev;
 	u8* pane;
+	s32 prev;
 
 	*(u8**)self = lbl_804B1288;
 	__construct_array(self + 0x310, (void*)__ct__Q28JUtility6TColorFv, 0, 4, 6);
@@ -2899,7 +2950,8 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	g[SHARED_FLAG_OFFSET(0x23f)] = 0;
 	self[0x40c] = 0;
 	heap = *(JKRHeap**)(g + 8);
-	OSReport(sHeapCheckText, (f32)(s32)heap->getFreeSize() / 1024.0f, (f32)(s32)heap->getTotalFreeSize() / 1024.0f);
+	f32 total = (f32)(s32)heap->getTotalFreeSize() / 1024.0f;
+	OSReport(sHeapCheckText, (f32)(s32)heap->getFreeSize() / 1024.0f, total);
 
 	*(MenuPointerObj**)(self + 4) = new MenuPointerObj();
 	*(MenuCardObj**)(self + 8) = new MenuCardObj(*(void**)((u8*)lbl_80529DEC + SHARED_STATE_OFFSET(0x34)), 0);
@@ -2927,7 +2979,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	(*(J2DPane**)(self + 0x10))->search(0x506c693034ULL)->hide();
 	(*(J2DPane**)(self + 0x10))->search(0x506d733032ULL)->hide();
 	(*(J2DPane**)(self + 0x10))->search(0x506d733033ULL)->hide();
-	if (lbl_8053AAF8[0x7e] == 1) {
+	if (gGameContext[0x7e] == 1) {
 		(*(J2DPane**)(self + 0x10))->search(0x004e646174613038ULL)->show();
 	} else {
 		(*(J2DPane**)(self + 0x10))->search(0x004e646174613038ULL)->hide();
@@ -2977,13 +3029,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 		for (s32 n = 0; n < 8; n++, row += 3, ids++) {
 			f = *(JUTFont**)(gMsgMgr + MSG_FONT_OFFSET);
 			((J2DTextBox*)(*(J2DPane**)(self + 0x10))->search(row[2]))->setFont(f);
-#if defined(VERSION_G4SP01)
-			J2DTextBox* title = (J2DTextBox*)(*(J2DPane**)(self + 0x10))->search(row[2]);
-			char* text = ((J2DTextBox*)(*(J2DPane**)(self + 0x10))->search(row[2]))->getStringPtr();
-			fn_80372A10(text, *ids, *(u16*)&title->mStringLength, 0, 0, 0);
-#else
-			FormatMessageAndMeasure((u8*)((J2DTextBox*)(*(J2DPane**)(self + 0x10))->search(row[2]))->getStringPtr(), *ids, 0, 0, 0);
-#endif
+			menuFormatLevelTitle(self, row, ids);
 		}
 	}
 	{
@@ -3005,8 +3051,9 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	(*(J2DPane**)(self + 0x10))->search(0x506c766375ULL)->setAlpha(0);
 
 	{
-		f32 y = menuBoundsY(menuSearch(*(J2DPane**)(self + 0x10), sLevelNames[0][0])) + menuBoundsY(menuSearch(*(J2DPane**)(self + 0x10), tags[6]));
-		y *= 0.5f;
+		total = menuBoundsY(menuSearch(*(J2DPane**)(self + 0x10), sLevelNames[0][0])) + menuBoundsY(menuSearch(*(J2DPane**)(self + 0x10), tags[6]));
+		f32 y = total;
+		y /= 2.0f;
 		menuSearch(*(J2DPane**)(self + 0x10), tags[3])->move(menuBoundsX(menuSearch(*(J2DPane**)(self + 0x10), sLevelNames[0][0])), y);
 	}
 	menuSearch(*(J2DPane**)(self + 0x10), tags[4])->move(
@@ -3047,7 +3094,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 			*(PaneRef**)(p + 0x278) = menuNewRef();
 			PaneState_Init(*(void**)(p + 0x278), menuSearch(*(J2DPane**)(self + 0x10), *row));
 			for (s32 j = 0; j < 0x14; j++) {
-				fn_80402628(*(PaneRef**)(p + 0x278), 0x14, (*(PaneRef**)(p + 0x278))->alpha, 0);
+				PaneState_FadeAlpha(*(PaneRef**)(p + 0x278), 0x14, (*(PaneRef**)(p + 0x278))->alpha, 0);
 			}
 		}
 	}
@@ -3076,9 +3123,9 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 
 	pairs = sPointNames[0];
 	{
-		u8* p = self;
-		const u64* row = pairs;
-		for (s32 i = 0; i < 0x20; i++, p += 4, row += 2) {
+		for (s32 i = 0; i < 0x20; i++) {
+			u8* p = self + i * 4;
+			const u64* row = pairs + i * 2;
 			*(PaneRef**)(p + 0x128) = menuNewRef();
 			PaneState_Init(*(void**)(p + 0x128), menuSearch(*(J2DPane**)(self + 0x10), row[0]));
 			if (i != 2 && i != 6 && i != 0xa && i != 0xe && i != 0x12 && i != 0x16 && i != 0x1a && i != 0x1d) {
@@ -3310,22 +3357,18 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	self[MAP_OFFSET(0x665)] = 0;
 	self[MAP_OFFSET(0x65d)] = 0;
 	self[MAP_OFFSET(0x65e)] = 0;
-	if (lbl_8053AAF8[0x7e]) {
+	if (gGameContext[0x7e]) {
 		self[MAP_OFFSET(0x656)] = 0;
 	} else {
 		self[MAP_OFFSET(0x656)] = 1;
 	}
-	self[MAP_OFFSET(0x658)] = self[MAP_OFFSET(0x657)] = k = 0;
+	self[MAP_OFFSET(0x658)] = self[MAP_OFFSET(0x657)] = 0;
 
 	if (g[SHARED_FLAG_OFFSET(0x23f)] == 0) {
 		u8 found = 0;
-		s32 bit;
-		s32 i;
-		s32 j;
-		for (i = 0; i < 8; i++, k += 4) {
-			j = 0;
-			bit = k;
-			for (; j < 4; j++, bit++) {
+		for (s32 i = 0; i < 8; i++) {
+			for (s32 j = 0; j < 4; j++) {
+				s32 bit = i * 4 + j;
 				if ((i == 0 && j == 2) || (i == 1 && j == 2) || (i == 2 && j == 2) || (i == 3 && j == 2) || (i == 4 && j == 2) || (i == 5 && j == 2) || (i == 6 && j == 2) || (i == 7 && j == 1)) {
 					if (((BOOL (*)(u8*, s32))fn_804045F8)(self, i)) {
 						*(u32*)(self + 0x38c) |= 1 << bit;
@@ -3364,9 +3407,9 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	(*(PaneRef**)(self + 0xd0))->frame24 = 0;
 	(*(PaneRef**)(self + 0xd0))->frame26 = 0;
 	{
-		s32 i;
+		s32 i = 0;
 		pane = self;
-		for (i = 0; i < 0x12; i++, pane += 4) {
+		for (; i < 0x12; i++, pane += 4) {
 			PaneState_MoveFromCenter(*(PaneRef**)(pane + 0xd4), 0.0f, 0.0f);
 			PaneState_ScaleFromCenter(*(PaneRef**)(pane + 0xd4), 1.0f, 1.0f);
 			(*(PaneRef**)(pane + 0xd4))->pane->setAlpha((*(PaneRef**)(pane + 0xd4))->alpha);
@@ -3424,7 +3467,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 			done = fn_80402940(*(void**)(self + 0x120), 0xf, 0.0f, -200.0f, 0);
 			p = self;
 			for (i = 0; i < 2; i++, p += 4) {
-				fn_80402628(*(PaneRef**)(p + 0x120), 0xf, (*(PaneRef**)(p + 0x120))->alpha, 0);
+				PaneState_FadeAlpha(*(PaneRef**)(p + 0x120), 0xf, (*(PaneRef**)(p + 0x120))->alpha, 0);
 			}
 		} while (!done);
 	}
@@ -3528,17 +3571,23 @@ static inline void fitMapPane(PaneRef* pane, f32 size, f32 w) {
 	PaneState_ScaleFromCenter(pane, scale, scale);
 }
 
+static inline f32 paneWidth(const PaneRef* pane) { return pane->w; }
+
+static inline f32 mapPaneSize(const MenuPanes* menu) { return sMapSizes[menu->selection]; }
+
+static inline f32 mapPaneScale(const MenuPanes* menu) { return sMapSizes[menu->selection] / menu->cells[0]->w; }
+
 static inline void setCursorPosition(MenuPanes* menu, f32 x, f32 y) {
 	menu->cursorX = x;
 	menu->cursorY = y;
 }
 
 static inline void drawPlayerSob(f32* pos, s32 frame, DrawRec* rec) {
-	void* resource = (*(Tu80406ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->get(0x534f4220, sPlayerSob);
-	fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, resource, frame, rec, 1.0f, 1.0f);
+	void* resource = (*(Tu80406ResMgr**)(gGameContext + GAME_UI_ARCHIVE))->get(0x534f4220, sPlayerSob);
+	Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), pos, resource, frame, rec, 1.0f, 1.0f);
 }
 
-// The menu's part of the debug tuning values at lbl_8050DB0C.
+// The menu's part of the debug tuning values at gMenuSettings.
 struct MenuTuning {
 	u8 pad0[0x274];
 	s16 arrowOffset[4][2]; // 0x274
@@ -3601,8 +3650,8 @@ extern "C" void fn_804054B8(T5B10* self) {
 		}
 	}
 	for (int i = 0; i < 4; i++) {
-		self->scr->search(sArrowNames[i][0])->v10(self->pos[i].a + (f32)((MenuTuning*)lbl_8050DB0C)->arrowOffset[i][0], self->ypos[i].a + (f32)((MenuTuning*)lbl_8050DB0C)->arrowOffset[i][1]);
-		self->scr->search(sArrowNames[i][1])->v10(self->pos[i].b + (f32)((MenuTuning*)lbl_8050DB0C)->arrowOffset[i][0], self->ypos[i].b + (f32)((MenuTuning*)lbl_8050DB0C)->arrowOffset[i][1]);
+		self->scr->search(sArrowNames[i][0])->v10(self->pos[i].a + (f32)((MenuTuning*)gMenuSettings)->arrowOffset[i][0], self->ypos[i].a + (f32)((MenuTuning*)gMenuSettings)->arrowOffset[i][1]);
+		self->scr->search(sArrowNames[i][1])->v10(self->pos[i].b + (f32)((MenuTuning*)gMenuSettings)->arrowOffset[i][0], self->ypos[i].b + (f32)((MenuTuning*)gMenuSettings)->arrowOffset[i][1]);
 	}
 }
 #pragma opt_lifetimes reset
@@ -3688,8 +3737,8 @@ extern "C" void fn_80405FC0(u8* self) {
 
 	u8* q = self;
 	for (s32 i = 0; i < 4; i++) {
-		pos[0] = (f32)*(s16*)(lbl_8050DB0C + 0x270) + 384.0f * *(f32*)(self + 0x394) / (f32)(s32)JUTVideo::getManager()->getFbWidth();
-		pos[1] = *(f32*)(self + 0x39c) + ((f32)*(s16*)(lbl_8050DB0C + 0x272) + 288.0f * *(f32*)(self + 0x398) / (f32)(s32)JUTVideo::getManager()->getEfbHeight());
+		pos[0] = (f32)*(s16*)(gMenuSettings + 0x270) + 384.0f * *(f32*)(self + 0x394) / (f32)(s32)JUTVideo::getManager()->getFbWidth();
+		pos[1] = *(f32*)(self + 0x39c) + ((f32)*(s16*)(gMenuSettings + 0x272) + 288.0f * *(f32*)(self + 0x398) / (f32)(s32)JUTVideo::getManager()->getEfbHeight());
 		pos[2] = 0.0f;
 		if (i % 2) {
 			pos[0] = pos[0] + span;
@@ -3790,34 +3839,27 @@ extern "C" void MapMenu_DrawStageMarker(u8* self, s32 style, s32 enabled) {
         UpdateEmitterPosition(*(void**)(self + 0x30c), pos, 1, 0, 1);
     }
     s32 frame = *(s16*)(self + 0x432) % 6 + sStyleFrames[style];
-    void* res = (*(Tu80406ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->get('SOB ', sEnemyBoth2Sob);
-    fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, frame, &rec, 1.0f, 1.0f);
+    void* res = (*(Tu80406ResMgr**)(gGameContext + GAME_UI_ARCHIVE))->get('SOB ', sEnemyBoth2Sob);
+    Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), pos, res, frame, &rec, 1.0f, 1.0f);
 }
 #pragma opt_lifetimes reset
 #pragma opt_propagation reset
 
 #pragma opt_loop_invariants off
-#pragma opt_propagation off
+#pragma opt_propagation on
 extern "C" BOOL fn_80404074(u8* self, s32 p, s32 a, s32* out) {
 	int lim;
-	int bit;
-	int idx;
-	int j;
-	int mask;
-	bit = p * 4;
-	j = 0;
-	idx = gSaveSlots[0].selfIndex;
+	int idx = gSaveSlots[0].selfIndex;
 	int n = 0;
-	for (; j < 4; bit++, j++) {
+	for (int j = 0; j < 4; j++) {
 		BOOL set;
 		if (p < 0 || p > 7) {
 			set = FALSE;
 		} else if (j < 0 || j > 3) {
 			set = FALSE;
 		} else {
-			mask = 1 << bit;
-			EC80Row* slot = &gSaveSlots[idx];
-			set = (mask & *(u32*)((u8*)slot + 0x28)) != 0;
+			int bit = p * 4 + j;
+			set = (*(u32*)((u8*)&gSaveSlots[idx] + 0x28) & (1 << bit)) ? TRUE : FALSE;
 		}
 		if (set) n++;
 	}
@@ -3880,7 +3922,7 @@ extern "C" void fn_804069E8(u8* menu) {
     } else {
         row = currentRow;
     }
-    menuMarkerEulerMtx(matrix, *(f32*)(lbl_8050DB0C + 8), zero, zero, zero);
+    menuMarkerEulerMtx(matrix, *(f32*)(gMenuSettings + 8), zero, zero, zero);
     draw.w18 = matrix;
     slot = menu;
     for (int marker = 0; marker < 4; marker++, slot += 4) {
@@ -3921,24 +3963,24 @@ extern "C" void fn_804069E8(u8* menu) {
                     }
                 }
                 if (*(s32*)(menu + 0x35c) <= 10) {
-                    Tu80406ResMgr* mgr = *(Tu80406ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE);
+                    Tu80406ResMgr* mgr = *(Tu80406ResMgr**)(gGameContext + GAME_UI_ARCHIVE);
                     void* sprite = mgr->get('SOB ', (const char*)lbl_8048CC40);
-                    fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, sprite, 0x25b, &draw, 1.0f, 1.0f);
+                    Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), pos, sprite, 0x25b, &draw, 1.0f, 1.0f);
                 }
             } else {
-                Tu80406ResMgr* mgr = *(Tu80406ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE);
+                Tu80406ResMgr* mgr = *(Tu80406ResMgr**)(gGameContext + GAME_UI_ARCHIVE);
                 void* sprite = mgr->get('SOB ', (const char*)lbl_8048CC40);
-                fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, sprite, 0x25a, &draw, 1.0f, 1.0f);
+                Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), pos, sprite, 0x25a, &draw, 1.0f, 1.0f);
             }
         }
     }
 }
 
 extern "C" void fn_8013B414(void* obj, f32* box, s32 flag);
-extern "C" void fn_802F86CC(void* obj, f32* pos, void* res, s32 id, DrawRec* rec, f32 sx, f32 sy);
+extern "C" void Map_DrawSpriteFrame(void* obj, f32* pos, void* res, s32 id, DrawRec* rec, f32 sx, f32 sy);
 extern "C" s32 lbl_8048CB58[];
 extern "C" u8 lbl_8048CC2C[];
-extern u8* lbl_8053AAF8;
+extern u8* gGameContext;
 #pragma opt_common_subs on
 #pragma peephole on
 #pragma opt_propagation off
@@ -3954,7 +3996,7 @@ extern "C" void fn_80406F68(u8* screen, f32 screenX, f32 screenY) {
 	projectionBounds[1] = lbl_80543898;
 	projectionBounds[2] = lbl_805438E0;
 	projectionBounds[3] = lbl_805438E4;
-	fn_8013B414(lbl_8053AB10, projectionBounds, 1);
+	fn_8013B414(gGraphicsMgr, projectionBounds, 1);
 	_GXRenderModeObj* mode = JUTVideo::getManager()->getRenderMode();
 	spritePosition.x = screenX * (lbl_805438E0 / (f32)(s32)mode->fbWidth);
 	spritePosition.y = screenY * (lbl_805438E4 / (f32)(s32)mode->efbHeight) - lbl_805438E8;
@@ -3976,21 +4018,21 @@ extern "C" void fn_80406F68(u8* screen, f32 screenX, f32 screenY) {
 	bobbingPosition.x = spritePosition.x;
 	bobbingPosition.y = spritePosition.y + sineCosineTable[sineIndex].first;
 	bobbingPosition.z = spritePosition.z;
-	void* spriteResource = (*(Tu80406ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->get('SOB ', (const char*)lbl_8048CC2C);
-	fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &bobbingPosition.x, spriteResource, 0xc6, &drawRecord, lbl_805438BC, lbl_805438BC);
+	void* spriteResource = (*(Tu80406ResMgr**)(gGameContext + GAME_UI_ARCHIVE))->get('SOB ', (const char*)lbl_8048CC2C);
+	Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), &bobbingPosition.x, spriteResource, 0xc6, &drawRecord, lbl_805438BC, lbl_805438BC);
 
 	spritePosition.x -= lbl_805438EC;
 	spritePosition.y += lbl_805438F0;
 	drawRecord.ids[2] = 3;
 	const s32 leftFrame = lbl_8048CB58[animationFrame] + 0xc0;
-	spriteResource = (*(Tu80406ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->get('SOB ', (const char*)lbl_8048CC2C);
-	fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &spritePosition.x, spriteResource, leftFrame, &drawRecord, lbl_805438BC, lbl_805438BC);
+	spriteResource = (*(Tu80406ResMgr**)(gGameContext + GAME_UI_ARCHIVE))->get('SOB ', (const char*)lbl_8048CC2C);
+	Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), &spritePosition.x, spriteResource, leftFrame, &drawRecord, lbl_805438BC, lbl_805438BC);
 
 	spritePosition.x += lbl_805438F4;
 	drawRecord.ids[2] = 4;
 	const s32 rightFrame = lbl_8048CB58[animationFrame] + 0xc3;
-	spriteResource = (*(Tu80406ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->get('SOB ', (const char*)lbl_8048CC2C);
-	fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &spritePosition.x, spriteResource, rightFrame, &drawRecord, lbl_805438BC, lbl_805438BC);
+	spriteResource = (*(Tu80406ResMgr**)(gGameContext + GAME_UI_ARCHIVE))->get('SOB ', (const char*)lbl_8048CC2C);
+	Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), &spritePosition.x, spriteResource, rightFrame, &drawRecord, lbl_805438BC, lbl_805438BC);
 }
 #pragma opt_propagation on
 extern "C" void fn_8040245C(void*,s32,s32,u8,s32);
@@ -4007,9 +4049,8 @@ s32 slot;
 s32 out=-1;
 struct RoomCheck {
  static inline BOOL check(s32 bit) {
-  if (lbl_8053AAF8[0x7e]) {
-   u8 f = gSaveSlots[gSaveSlots[0].selfIndex].field7a;
-   return (f & (u8)(1 << bit)) != 0;
+  if (gGameContext[0x7e]) {
+   return ((u8)(1 << bit) & gSaveSlots[gSaveSlots[0].selfIndex].field7a) ? TRUE : FALSE;
   }
   return 0;
  }
@@ -4029,10 +4070,10 @@ struct StyleHelper {
  }
 };
 if(*(s32*)(self+0x340)<=7){
- if(lbl_8053AAF8[0x7e]==0){
+ if(gGameContext[0x7e]==0){
  s32 i=*(s32*)(self+0x340)*4;
  u8* p=self+*(s32*)(self+0x340)*16;
- const u64* tags=(const u64*)(lbl_8048C2F8+*(s32*)(self+0x340)*64);
+ const u64* tags=(const u64*)(sStagePointPaneTags+*(s32*)(self+0x340)*64);
  s32 room;
  for(;i<(room=*(s32*)(self+0x340))*4+4;p+=4,tags+=2,i++){
  if(*(u32*)(self+0x38c)&(1<<i)){
@@ -4058,47 +4099,47 @@ if(*(s32*)(self+0x340)<=7){
  switch(style){
  case 0: {
  ((J2DPicture*)(*(PaneRef**)(p+0x1a8))->pane)->setBlackWhite(JUtility::TColor(0,50,0,0),JUtility::TColor(255,255,255,255));
- menuSetCornerColor((*(PaneRef**)(p+0x1a8)),JUtility::TColor(127,248,37,255));
- const u64* tags=(const u64*)(lbl_8048C2F8+idx*16);
+ menuCorner6((*(PaneRef**)(p+0x1a8)),JUtility::TColor(127,248,37,255));
+ const u64* tags=(const u64*)(sStagePointPaneTags+idx*16);
  ((J2DPicture*)(*(J2DPane**)(self+0x10))->search(tags[0]))->setBlackWhite(JUtility::TColor(100,255,50,0),JUtility::TColor(100,255,50,255));
  ((J2DPicture*)(*(J2DPane**)(self+0x10))->search(tags[1]))->setBlackWhite(JUtility::TColor(100,255,50,0),JUtility::TColor(100,255,50,255));
  break;
 }
 case 1: {
  ((J2DPicture*)(*(PaneRef**)(p+0x1a8))->pane)->setBlackWhite(JUtility::TColor(50,0,0,0),JUtility::TColor(255,255,255,255));
- menuSetCornerColor((*(PaneRef**)(p+0x1a8)),JUtility::TColor(255,150,120,255));
- const u64* tags=(const u64*)(lbl_8048C2F8+idx*16);
+ menuCorner6((*(PaneRef**)(p+0x1a8)),JUtility::TColor(255,150,120,255));
+ const u64* tags=(const u64*)(sStagePointPaneTags+idx*16);
  ((J2DPicture*)(*(J2DPane**)(self+0x10))->search(tags[0]))->setBlackWhite(JUtility::TColor(255,100,50,0),JUtility::TColor(255,100,50,255));
  ((J2DPicture*)(*(J2DPane**)(self+0x10))->search(tags[1]))->setBlackWhite(JUtility::TColor(255,100,50,0),JUtility::TColor(255,100,50,255));
  break;
 }
 case 2: {
  ((J2DPicture*)(*(PaneRef**)(p+0x1a8))->pane)->setBlackWhite(JUtility::TColor(0,10,40,0),JUtility::TColor(255,255,255,255));
- menuSetCornerColor((*(PaneRef**)(p+0x1a8)),JUtility::TColor(120,240,255,255));
- const u64* tags=(const u64*)(lbl_8048C2F8+idx*16);
+ menuCorner6((*(PaneRef**)(p+0x1a8)),JUtility::TColor(120,240,255,255));
+ const u64* tags=(const u64*)(sStagePointPaneTags+idx*16);
  ((J2DPicture*)(*(J2DPane**)(self+0x10))->search(tags[0]))->setBlackWhite(JUtility::TColor(50,220,240,0),JUtility::TColor(50,220,240,255));
  ((J2DPicture*)(*(J2DPane**)(self+0x10))->search(tags[1]))->setBlackWhite(JUtility::TColor(50,220,240,0),JUtility::TColor(50,220,240,255));
  break;
 }
 case 3: {
  ((J2DPicture*)(*(PaneRef**)(p+0x1a8))->pane)->setBlackWhite(JUtility::TColor(20,0,20,0),JUtility::TColor(255,255,255,255));
- menuSetCornerColor((*(PaneRef**)(p+0x1a8)),JUtility::TColor(220,150,255,255));
- const u64* tags=(const u64*)(lbl_8048C2F8+idx*16);
+ menuCorner6((*(PaneRef**)(p+0x1a8)),JUtility::TColor(220,150,255,255));
+ const u64* tags=(const u64*)(sStagePointPaneTags+idx*16);
  ((J2DPicture*)(*(J2DPane**)(self+0x10))->search(tags[0]))->setBlackWhite(JUtility::TColor(200,100,240,0),JUtility::TColor(200,100,240,255));
  ((J2DPicture*)(*(J2DPane**)(self+0x10))->search(tags[1]))->setBlackWhite(JUtility::TColor(200,100,240,0),JUtility::TColor(200,100,240,255));
  break;
 }
  default:{
- ((J2DPicture*)(*(J2DPane**)(self+0x10))->search(((const u64(*)[2])lbl_8048C2F8)[idx][0]))->setBlackWhite(JUtility::TColor(255,255,120,0),JUtility::TColor(255,255,120,255));
- ((J2DPicture*)(*(J2DPane**)(self+0x10))->search(((const u64(*)[2])lbl_8048C2F8)[idx][1]))->setBlackWhite(JUtility::TColor(255,255,120,0),JUtility::TColor(255,255,120,255));
+ ((J2DPicture*)(*(J2DPane**)(self+0x10))->search(((const u64(*)[2])sStagePointPaneTags)[idx][0]))->setBlackWhite(JUtility::TColor(255,255,120,0),JUtility::TColor(255,255,120,255));
+ ((J2DPicture*)(*(J2DPane**)(self+0x10))->search(((const u64(*)[2])sStagePointPaneTags)[idx][1]))->setBlackWhite(JUtility::TColor(255,255,120,0),JUtility::TColor(255,255,120,255));
  break;}
  }
- if(style<4)fn_80402628(*(void**)(p+0x1a8),100,0,(*(PaneRef**)(p+0x128))->alpha);
+ if(style<4)PaneState_FadeAlpha(*(void**)(p+0x1a8),100,0,(*(PaneRef**)(p+0x128))->alpha);
  }
  {
  s32 i=*(s32*)(self+0x340)*4;
  u8* p=self+*(s32*)(self+0x340)*16;
- const u64* tags=(const u64*)(lbl_8048C2F8+*(s32*)(self+0x340)*64);
+ const u64* tags=(const u64*)(sStagePointPaneTags+*(s32*)(self+0x340)*64);
  s32 room;
  for(;i<(room=*(s32*)(self+0x340))*4+4;p+=4,tags+=2,i++){
  if(*(u32*)(self+0x38c)&(1<<i)){
@@ -4114,7 +4155,7 @@ case 3: {
 }
  Slots208* slots=(Slots208*)self;
  PaneRef* pane=(PaneRef*)slots->slot[*(s32*)(self+0x340)];
- if(((u8*)pane->pane)[0xb2]!=pane->alpha)fn_80402628(pane,50,0,pane->alpha);
+ if(((u8*)pane->pane)[0xb2]!=pane->alpha)PaneState_FadeAlpha(pane,50,0,pane->alpha);
  }
 }
 }
@@ -4284,7 +4325,7 @@ static inline ResTIMG* getMenuPicture(const char* name) { return (ResTIMG*)fn_80
 // The world list's input: open a world, leave the menu, or move the selection.
 extern "C" void fn_8040D3D0(u8* self) {
 	MenuPanes* menu = (MenuPanes*)self;
-	if (Pad_IsTriggered(lbl_8053AD30, 0x100, -1) || self[MAP_OFFSET(0x657)]) {
+	if (Pad_IsTriggered(gPadState, 0x100, -1) || self[MAP_OFFSET(0x657)]) {
 		menu->subSelection = 0;
 		*(s32*)(self + 0x34c) = 0;
 		resetMenuFrames(&menu->cells[0]);
@@ -4337,18 +4378,18 @@ extern "C" void fn_8040D3D0(u8* self) {
 			}
 		}
 		menu->state = 14;
-	} else if (Pad_IsTriggered(lbl_8053AD30, 0x1000, -1)) {
-		if (lbl_8053AAF8[0x7e] == 1) {
+	} else if (Pad_IsTriggered(gPadState, 0x1000, -1)) {
+		if (gGameContext[0x7e] == 1) {
 			lbl_80529DEC[SHARED_STATE_OFFSET(0x237)] = 3;
 			menu->result = MENU_RESULT_LEAVE;
 			*(s32*)(lbl_80529DEC + SHARED_STAGE) = menu->selection;
 			*(s32*)(lbl_80529DEC + SHARED_STAGE_PART) = menu->subSelection;
 			PlayMenuSound(gSoundMgr, MENU_SOUND_CONFIRM, -1);
 		}
-	} else if (Pad_IsTriggered(lbl_8053AD30, 0x200, -1)) {
+	} else if (Pad_IsTriggered(gPadState, 0x200, -1)) {
 		menu->result = MENU_RESULT_LEAVE;
 		PlayMenuSound(gSoundMgr, MENU_SOUND_CONFIRM, -1);
-	} else if (fn_80309B74(lbl_8053AD30, 4, -1) || fn_80309B74(lbl_8053AD30, 1, -1)) {
+	} else if (fn_80309B74(gPadState, 4, -1) || fn_80309B74(gPadState, 1, -1)) {
 		*(s32*)(self + 0x344) = menu->selection;
 		menu->selection--;
 		if (menu->selection < 0) {
@@ -4361,7 +4402,7 @@ extern "C" void fn_8040D3D0(u8* self) {
 			menu->state = 12;
 			PlayMenuSound(gSoundMgr, 38, -1);
 		}
-	} else if (fn_80309B74(lbl_8053AD30, 8, -1) || fn_80309B74(lbl_8053AD30, 2, -1)) {
+	} else if (fn_80309B74(gPadState, 8, -1) || fn_80309B74(gPadState, 2, -1)) {
 		*(s32*)(self + 0x344) = menu->selection;
 		menu->selection++;
 		if (menu->selection >= *(s32*)(self + 0x370) + 1) {
@@ -4389,21 +4430,13 @@ extern "C" int snprintf(char*, unsigned long, const char*, ...);
 #pragma fp_contract off
 #pragma opt_common_subs on
 extern "C" void fn_8040873C(u8* self) {
-#define menu ((MenuPanes*)self)
+	MenuPanes* menu = (MenuPanes*)self;
 	if (menu->selection == 7) {
-		{
-			s32 i = 0;
-			const u64* names = sBackNames;
-			for (; i < 9; i++, names++) {
-				Pane408* pane = menu->screenAlpha->search(*names);
-				f32 alpha = self[MAP_OFFSET(0x642) + i];
-				alpha *= lbl_805438BC;
-				pane->setAlpha((int)alpha);
-			}
-		}
+		showBackPanes(self, lbl_805438BC);
 		PaneState_MoveFromCenter(menu->cells[22], lbl_80543898, lbl_80543898);
+		u8* p;
 		s32 i = 0;
-		u8* p = self;
+		p = self;
 		for (; i < 2; i++, p += 4) {
 			(*(PaneRef**)(p + 0x120))->pane->setAlpha((*(PaneRef**)(p + 0x120))->alpha);
 		}
@@ -4411,60 +4444,97 @@ extern "C" void fn_8040873C(u8* self) {
 	} else {
 		if (menu->selection < 7) {
 			PaneState_MoveFromCenter(menu->cells[0], (f32)sMapX[menu->selection], (f32)sMapY[menu->selection]);
-			fitMapPane(menu->cells[0], menu->cells[0]->w, sMapSizes[menu->selection]);
-			f32 factor = sMapSizes[menu->selection] / menu->cells[0]->w - lbl_805438BC;
 			{
-				f32 x = factor * (menu->cells[1]->centerX - menu->cells[0]->centerX) + (f32)sMapX[menu->selection];
-				f32 y = factor * (menu->cells[1]->centerY - menu->cells[0]->centerY) + (f32)sMapY[menu->selection];
+				f32 w = *(const volatile f32*)&menu->cells[0]->w;
+				f32 s = sMapSizes[menu->selection];
+				s /= w;
+				PaneState_ScaleFromCenter(menu->cells[0], s, s);
+			}
+			f32 factor = menu->cells[0]->w;
+			factor = sMapSizes[menu->selection] / factor - lbl_805438BC;
+			{
+				f32 dx, dy;
+				dx = menu->cells[1]->centerX - menu->cells[0]->centerX;
+				dy = menu->cells[1]->centerY - menu->cells[0]->centerY;
+				dx = factor * dx;
+				dy = factor * dy;
+				f32 x = dx + (f32)sMapX[menu->selection];
+				f32 y = dy + (f32)sMapY[menu->selection];
 				PaneState_MoveFromCenter(menu->cells[1], x, y);
-				fitMapPane(menu->cells[1], menu->cells[0]->w, sMapSizes[menu->selection]);
+				f32 w = *(const volatile f32*)&menu->cells[0]->w;
+				f32 s = sMapSizes[menu->selection];
+				s /= w;
+				PaneState_ScaleFromCenter(menu->cells[1], s, s);
 			}
 			{
-				f32 x = factor * (menu->cells[2]->centerX - menu->cells[0]->centerX) + (f32)sMapX[menu->selection];
+				f32 delta = menu->cells[0]->centerX;
+				f32 dx = menu->cells[2]->centerX;
+				delta = dx - delta;
+				dx = factor * delta;
+				f32 x = dx + (f32)sMapX[menu->selection];
 				f32 y = factor * (menu->cells[2]->centerY - menu->cells[0]->centerY) + (f32)sMapY[menu->selection];
 				PaneState_MoveFromCenter(menu->cells[2], x, y);
-				fitMapPane(menu->cells[2], menu->cells[0]->w, sMapSizes[menu->selection]);
+				f32 w = *(const volatile f32*)&menu->cells[0]->w;
+				f32 s = sMapSizes[menu->selection];
+				s /= w;
+				PaneState_ScaleFromCenter(menu->cells[2], s, s);
 			}
-			s32 i = 0;
 			u8* p = self;
+			s32 i = 0;
 			for (; i < 18; i++, p += 4) {
 				PaneState_MoveFromCenter(*(PaneRef**)(p + 0xd4), factor * (*(PaneRef**)(p + 0xd4))->centerX, factor * (*(PaneRef**)(p + 0xd4))->centerY);
-				fitMapPane(*(PaneRef**)(p + 0xd4), menu->cells[0]->w, sMapSizes[menu->selection]);
+				f32 w = *(const volatile f32*)&menu->cells[0]->w;
+				f32 s = sMapSizes[menu->selection];
+				s /= w;
+				PaneState_ScaleFromCenter(*(PaneRef**)(p + 0xd4), s, s);
 			}
 		}
 		PaneState_MoveFromCenter(menu->cells[22], lbl_80543898, lbl_80543898);
+		u8* p;
 		s32 i = 0;
-		u8* p = self;
+		p = self;
 		for (; i < 2; i++, p += 4) {
 			(*(PaneRef**)(p + 0x120))->pane->setAlpha((*(PaneRef**)(p + 0x120))->alpha);
 		}
 		menu->pictureLoaded = 1;
 	}
-	s32 i = 0;
-	u8* row = self;
-	u8* p = self;
-	s32 j = 0;
-	for (; i < 8; i++, row += 0x14) {
-		PaneState_MoveFromCenter(*(PaneRef**)(row + 0x28), lbl_805438C0, lbl_80543898);
-		(*(PaneRef**)(row + 0x28))->frame20 = 0;
-		p = row;
-		for (j = 0; j < 3; j++, p += 4) {
-			(*(PaneRef**)(p + 0x28))->pane->setAlpha(0);
+	{
+		u8* p;
+		u8* row;
+		s32 i;
+		s32 j;
+		i = 0;
+		row = self;
+		for (; i < 8; i++, row += 0x14) {
+			PaneState_MoveFromCenter(*(PaneRef**)(row + 0x28), lbl_805438C0, lbl_80543898);
+			(*(PaneRef**)(row + 0x28))->frame20 = 0;
+			p = row;
+			for (j = 0; j < 3; j++, p += 4) {
+				(*(PaneRef**)(p + 0x28))->pane->setAlpha(0);
+			}
 		}
 	}
 	PaneState_MoveFromCenter(menu->cells[21], lbl_80543898, lbl_80543898);
-	j = 0;
-	row = self;
-	for (; j < 2; j++, row += 8) {
-		for (i = 0, p = row; i < 2; i++, p += 4) {
-			PaneState_MoveFromCenter(*(PaneRef**)(p + 0x228), lbl_80543898, lbl_805438C0);
+	{
+		s32 j;
+		u8* p;
+		u8* row;
+		s32 i;
+		j = 0;
+		row = self;
+		for (; j < 2; j++, row += 8) {
+			for (i = 0, p = row; i < 2; i++, p += 4) {
+				PaneState_MoveFromCenter(*(PaneRef**)(p + 0x228), lbl_80543898, lbl_805438C0);
+			}
 		}
 	}
 	PaneState_MoveFromCenter(menu->footer[4], lbl_80543898, lbl_805438C0);
 	PaneState_MoveFromCenter(menu->footer[5], lbl_80543898, lbl_805438C0);
 	if (menu->selection <= 7) {
 		if (menu->state != 6) {
-			setCursorPosition(menu, (f32)sCursorPos[menu->selection * 4 + menu->subSelection][0], (f32)sCursorPos[menu->selection * 4 + menu->subSelection][1]);
+			s32 idx = menu->selection * 4 + menu->subSelection;
+			menu->cursorX = (f32)sCursorPos[idx][0];
+			menu->cursorY = (f32)sCursorPos[idx][1];
 		}
 	} else {
 		f32 zero = lbl_80543898;
@@ -4479,19 +4549,19 @@ extern "C" void fn_8040873C(u8* self) {
 	if (menu->selection != 8 && menu->selection != 9 && menu->selection != 10 && menu->selection != 11 && menu->selection != 12) {
 		char name[11];
 		snprintf(name, 11, sPictureFormat, menu->selection + 1, menu->subSelection + 1);
-		ResTIMG* resource = (ResTIMG*)fn_80403184('TIMG', name);
+		const ResTIMG* resource = loadMenuPicture(name);
 		((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3031ULL))->remove((u8)0);
 		((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3031ULL))->append(resource, 1.0f);
 		((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3031ULL))->setBlendRatio(0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
 		((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL))->remove((u8)0);
 		((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL))->append(resource, 1.0f);
 		((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL))->setBlendRatio(0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+		FormatMessageAndMeasure(self + MAP_LEVEL_TEXT(0), sLevelTexts0[menu->selection], 0, 0, 0);
+		FormatMessageAndMeasure(self + MAP_LEVEL_TEXT(1), sLevelTexts1[menu->selection], 0, 0, 0);
+		FormatMessageAndMeasure(self + MAP_LEVEL_TEXT(2), sLevelTexts2[menu->selection], 0, 0, 0);
+		FormatMessageAndMeasure(self + MAP_LEVEL_TEXT(3), sLevelTexts3[menu->selection], 0, 0, 0);
 	}
-	FormatMessageAndMeasure(self + MAP_LEVEL_TEXT(0), sLevelTexts0[menu->selection], 0, 0, 0);
-	FormatMessageAndMeasure(self + MAP_LEVEL_TEXT(1), sLevelTexts1[menu->selection], 0, 0, 0);
-	FormatMessageAndMeasure(self + MAP_LEVEL_TEXT(2), sLevelTexts2[menu->selection], 0, 0, 0);
-	FormatMessageAndMeasure(self + MAP_LEVEL_TEXT(3), sLevelTexts3[menu->selection], 0, 0, 0);
-#undef menu
+
 }
 #pragma opt_common_subs reset
 #pragma fp_contract reset

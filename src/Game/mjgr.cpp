@@ -207,18 +207,18 @@ extern "C" void Mjgr_UpdateKeySparkles(char* self) {
 }
 
 // ---- fn_802E83DC: MJGR update ----
-extern "C" s32 fn_8023AF14(JGeometry::TBox2<f32>* box, u32 room, s32 a, f32 f);
+extern "C" s32 FindPlayerInBox(JGeometry::TBox2<f32>* box, u32 room, s32 a, f32 f);
 extern "C" void fn_80134DE4(void* game, s32 code, s32 param);
 extern "C" u8 fn_802D46D8(void* cfg, s32 a, s32 b, s32 c);
-extern "C" void fn_8043D67C(void* mgr, s32 a, s32 b, s32 c);
+extern "C" void Hud_ShowMessage(void* mgr, s32 a, s32 b, s32 c);
 extern "C" u8 fn_8023B0F4(s32 idx, JGeometry::TBox2<f32>* box, u32 room, f32 f, s32 a);
 extern "C" u32 GetPlayerCarriedType(s32 idx);
 extern "C" s32 GetPlayerCarriedHandle(s32 idx);
 extern "C" void fn_8023EE28(s32 idx);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 room, void* pos, u32 param, s32 a, s32 b);
-extern "C" void fn_801F0D20(void* self, u32 id);
-extern void* lbl_8053AAF8;
-extern void* lbl_8053AED0;
+extern "C" void Actor_PlayJingle(void* self, u32 id);
+extern void* gGameContext;
+extern void* gHud;
 extern const u32 lbl_8046F270[];
 extern const f32 lbl_8054128C;
 extern const f32 lbl_80541290;
@@ -263,15 +263,15 @@ extern "C" void fn_802E83DC(char* p) {
         ((JGeometry::TBox2<f32>*)(p + 0x60))->set(lbl_80541294, lbl_80541294, lbl_80541298, lbl_80541298);
         b.set(*(JGeometry::TBox2<f32>*)(p + 0x60));
         b.addPos(px, py);
-        *(s32*)(p + 0x250) = fn_8023AF14(&b, *(u32*)(p + 0x4), 0, lbl_80541268);
+        *(s32*)(p + 0x250) = FindPlayerInBox(&b, *(u32*)(p + 0x4), 0, lbl_80541268);
         if (*(s32*)(p + 0x250) >= 0) {
             if (*(void**)(p + 0x234) == 0) {
                 pos.set(*(f32*)(p + 0xc), *(f32*)(p + 0x10), *(f32*)(p + 0x14));
                 *(void**)(p + 0x234) = SpawnParticleEffect(*(u32*)(p + 0x4), &pos, 0x2a7, 1, 0, 0, 0, 1, lbl_8054126C);
-                fn_80134DE4(lbl_8053AAF8, 9, 0);
+                fn_80134DE4(gGameContext, 9, 0);
                 if (*(s32*)((char*)GetAreaManager() + 0x4) == 1 && *(s32*)((char*)GetAreaManager() + 0x8) == 1
                     && !fn_802D46D8(GetAreaManager(), *(s32*)(p + 0x250), 0x24e, 0)) {
-                    fn_8043D67C(lbl_8053AED0, 0x24e, *(s32*)(p + 0x250), 0);
+                    Hud_ShowMessage(gHud, 0x24e, *(s32*)(p + 0x250), 0);
                     fn_802D46D8(GetAreaManager(), *(s32*)(p + 0x250), 0x24e, 1);
                 }
             }
@@ -360,7 +360,7 @@ extern "C" void fn_802E83DC(char* p) {
     case 3:
         (*(s32*)(p + 0x24c))--;
         if (*(s32*)(p + 0x24c) == 0) {
-            fn_801F0D20(p, 3);
+            Actor_PlayJingle(p, 3);
             mjgrKill(p, 0x230);
             mjgrKill(p, 0x234);
             mjgrKill(p, 0x238);

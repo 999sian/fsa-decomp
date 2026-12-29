@@ -142,10 +142,10 @@ struct SwbmResMgr {
     virtual void* getRes(u32 type, const char* name);
 };
 
-extern u8* lbl_8053AAF8;
-extern u8* lbl_8053AB10;
+extern u8* gGameContext;
+extern u8* gGraphicsMgr;
 extern const char lbl_80466894[];
-extern "C" void fn_802F86CC(void* mgr, void* pos, void* res, s32 id, f32 sx, f32 sy, SwbmDrawParam* prm);
+extern "C" void Map_DrawSpriteFrame(void* mgr, void* pos, void* res, s32 id, f32 sx, f32 sy, SwbmDrawParam* prm);
 extern "C" void Actor_SyncSpriteToGba(void* p, s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 
 extern "C" void fn_8017A4AC(char* this_) {
@@ -160,8 +160,8 @@ extern "C" void fn_8017A4AC(char* this_) {
     }
     s32 id = *(s32*)(this_ + 0x254) + 0x12d;
     if (*(s32*)(this_ + 4) < 8) {
-        void* res = (*(SwbmResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('SOB ', lbl_80466894);
-        fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, res, id, 1.0f, 1.0f, &prm);
+        void* res = (*(SwbmResMgr**)(gGameContext + GAME_UI_ARCHIVE))->getRes('SOB ', lbl_80466894);
+        Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), this_ + 0xc, res, id, 1.0f, 1.0f, &prm);
     }
     Actor_SyncSpriteToGba(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, *(s32*)(this_ + 0x254) + 0x12d, 0, 2,
                 -1, 0, 0, 0);
@@ -169,14 +169,14 @@ extern "C" void fn_8017A4AC(char* this_) {
 
 extern "C" void SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" s32 DirectionToAngle(s32 id);
-extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
+extern "C" u8 Actor_ResolveTerrainCollision(void* this_, s32 a, s32 b);
 extern "C" u8 fn_801F2B20(void* this_, s32 a);
 extern "C" u8 fn_801F2A10(void* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" void fn_802A20F0(void* a, void* pos, s32 b, s32 room, s32 c, s32 d);
 extern "C" void* GetActorPool(void);
 #include "JSystem/JGeometry/Vec.h"
 extern "C" void Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
-extern "C" void fn_8030C210(void* a, void* pos);
+extern "C" void Camera_AddFocusPoint(void* a, void* pos);
 extern "C" f64 __psq_l(void* ptr, s32 offset, s32 w, s32 i);
 extern "C" void __psq_st(f64 v, void* ptr, s32 offset, s32 w, s32 i);
 extern "C" f64 __ps_add(f64 a, f64 b);
@@ -203,7 +203,7 @@ extern "C" void fn_8017A68C(char* projectile) {
         }
     }
 
-    u8 hitWall = fn_801F2618(projectile, 0, 0);
+    u8 hitWall = Actor_ResolveTerrainCollision(projectile, 0, 0);
     if (*(s32*)(projectile + 0x230) != 2) {
         if (hitWall != 0 || fn_801F2B20(projectile, 2)) {
             if (hitWall == 0) {
@@ -286,7 +286,7 @@ extern "C" void fn_8017A68C(char* projectile) {
             *(u8*)(projectile + 0x11c) = 0;
         }
         if (*(s32*)(projectile + 4) < 8) {
-            fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), projectile + 0xc);
+            Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), projectile + 0xc);
         }
         break;
     }

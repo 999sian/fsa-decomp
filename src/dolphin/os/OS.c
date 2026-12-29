@@ -483,10 +483,7 @@ void __OSDBJUMPEND(void);
 
 #define NOP 0x60000000
 
-/**
- * @note Address: 0x800EB654
- * @note Size: 0x280
- */
+// Install the debugger integrator, copy first-level exception vectors into low memory, and register default exception handlers.
 static void OSExceptionInit(void)
 {
 	__OSException exception;
@@ -537,9 +534,9 @@ static void OSExceptionInit(void)
 		} else {
 			// make sure the opcodes are still nop
 			u32* ops = (u32*)__DBVECTOR;
-			int cb;
+			int byteOffset;
 
-			for (cb = 0; cb < (u32)__OSDBJUMPEND - (u32)__OSDBJUMPSTART; cb += sizeof(u32)) {
+			for (byteOffset = 0; byteOffset < (u32)__OSDBJUMPEND - (u32)__OSDBJUMPSTART; byteOffset += sizeof(u32)) {
 				*ops++ = NOP;
 			}
 		}

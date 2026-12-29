@@ -1,5 +1,8 @@
 #include "Game/RegionalOffsets.h"
 #include "types.h"
+#include "Game/AreaEffects.h"
+#include "Game/Camera.h"
+#include "Game/SpriteRenderer.h"
 #include "JSystem/J3D/J3DModel.h"
 #include "JSystem/J3D/J3DMaterialAnm.h"
 #include "JSystem/J3D/J3DModelLoader.h"
@@ -43,7 +46,7 @@ struct SlotObj8016EE84 {
 
 #pragma auto_inline off
 
-extern u8* lbl_8053AAF8;
+extern u8* gGameContext;
 extern const f32 lbl_8053D93C;
 extern const f32 lbl_8053D940;
 extern const f32 lbl_8053D944;
@@ -58,10 +61,10 @@ extern const f32 lbl_8053D93C;
 extern const f32 lbl_8053D940;
 extern const f32 lbl_8053D944;
 extern const u32 lbl_80543F38;
-extern u8* lbl_8053AB10;
+extern u8* gGraphicsMgr;
 extern u8* sManager__8JUTVideo;
-extern "C" void fn_8013B460(void*);
-extern "C" void fn_8013B1E8(void*);
+extern "C" void Graphics_SetViewportOrthoPort(void*);
+extern "C" void Graphics_SetupTexturedDraw(void*);
 extern "C" void load__10JUTTextureF11_GXTexMapID(void*, s32);
 
 // Full-screen quad with texture window centre pos, half extent size.
@@ -79,8 +82,8 @@ static inline void tu16B_drawQuad(f32 w, f32 h, const JGeometry::TVec3<f32>& pos
 
 // Screen-space texture window from the current screen/camera/video mode.
 static inline void tu16B_calcView(JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f32>& size) {
-    u8* screen = *(u8**)(lbl_8053AB10 + 0x20);
-    u8* camera = *(u8**)(lbl_8053AB10 + 0x24);
+    u8* screen = *(u8**)(gGraphicsMgr + 0x20);
+    u8* camera = *(u8**)(gGraphicsMgr + 0x24);
     u8* mode = *(u8**)(sManager__8JUTVideo + 4);
     f32 sw = (f32)*(s32*)(screen + 0x2380);
     f32 sh = (f32)*(s32*)(screen + 0x2384);
@@ -94,7 +97,7 @@ static inline void tu16B_calcView(JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f
 extern "C" void* GetParticleSystem();
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*, void*);
 extern "C" void fn_8016A7DC(void*, void*, const Vec*, s32, u8, u8, f32, f32);
-extern "C" void fn_8016ADE0(void*);
+extern "C" void AreaEffects_DrawScrollingOverlay(void*);
 extern "C" void* SpawnParticleEffect(s32, void*, s32, s32, s32, s32, s32, s32, f32);
 extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
 extern "C" void GetAreaManager();
@@ -104,7 +107,7 @@ extern "C" u8 Player_IsEnabled(s32);
 extern "C" void* GetPlayerPosition(s32);
 extern const f32 lbl_8053D9FC;
 extern u8 lbl_80529DEC[];
-extern u8* lbl_8053AEC8;
+extern u8* gGameOver;
 extern const f32 lbl_8053D970;
 extern const f32 lbl_8053D9BC;
 extern const f32 lbl_8053D9C0;
@@ -170,7 +173,7 @@ extern "C" void fn_8016A330(u8* self) {
 }
 
 extern "C" void* fn_8016A3AC() {
-    return *(void**)(*(u8**)(lbl_8053AAF8 + 4) + 0x24);
+    return *(void**)(*(u8**)(gGameContext + 4) + 0x24);
 }
 
 // Load a J3D model and attach its optional texture-matrix and TEV register animations.
@@ -239,7 +242,7 @@ extern const f32 lbl_8053D954;
 #pragma opt_propagation reset
 extern "C" void fn_8016A7DC(void* self, void* obj, const Vec* offset, s32 idx, u8 flagA, u8 flagB, f32 scaleA, f32 scaleB) {
     if (idx == 1) {
-        u8* p = lbl_8053AAF8;
+        u8* p = gGameContext;
         bool bVar1;
         if (*(s32*)(p + 0x4c) == 0xb) {
             bVar1 = 1;
@@ -250,7 +253,7 @@ extern "C" void fn_8016A7DC(void* self, void* obj, const Vec* offset, s32 idx, u
             return;
         }
     }
-    u8* q = *(u8**)(lbl_8053AB10 + 0x24);
+    u8* q = *(u8**)(gGraphicsMgr + 0x24);
     f32 z = 1.5f * (f32)(idx << 10);
     JGeometry::TVec3<f32> v;
     if (flagA) {
@@ -401,48 +404,53 @@ extern "C" void fn_8016AD84(u8* self) {
     }
 }
 
-extern "C" void fn_8016ADE0(void* param_1) {
+// Covers the screen with the area's scrolling texture, at opacity mOverlayAlpha. The texture is
+// stretched over the whole background, so it moves and zooms with the camera, and drifts diagonally
+// by its own size every 2048 frames.
+extern "C" void AreaEffects_DrawScrollingOverlay(void* self) {
     struct ColorHelper {
-        static inline GXColor make(u8 a) {
-            GXColor c = *(GXColor*)&lbl_80543F38;
-            c.a = a;
-            return c;
+        static inline GXColor make(u8 alpha) {
+            GXColor color = *(GXColor*)&lbl_80543F38;
+            color.a = alpha;
+            return color;
         }
     };
-    u8* p = (u8*)param_1;
-    if (p[0x1ec] != 0) {
-        f32 f31, f30, f29, f28, fw, fh;
-        f32 k, sy, sx;
-        u8* r7_20 = *(u8**)(lbl_8053AB10 + 0x20);
-        u8* r7 = *(u8**)(sManager__8JUTVideo + 0x4);
-        fw = (f32)(int)*(u16*)(r7 + 0x4);
-        fh = (f32)(int)*(u16*)(r7 + 0x6);
-        f32 f4 = (f32)(*(s32*)(p + 0x1c0) & 0x7ff) * lbl_8053D964;
-        sx = lbl_8053D938 / (f32)*(s32*)(r7_20 + 0x2380);
-        sy = lbl_8053D938 / (f32)*(s32*)(r7_20 + 0x2384);
-        u8* r8 = *(u8**)(lbl_8053AB10 + 0x24);
-        k = lbl_8053D93C / *(f32*)(r8 + 0x858);
-        f31 = k * (lbl_8053D940 * (sx * (f32)(int)*(u16*)(r7 + 0x4)));
-        f30 = k * (lbl_8053D940 * (sy * (f32)(int)*(u16*)(r7 + 0x6)));
-        f29 = -*(f32*)(r8 + 0x10) * sx;
-        f28 = -*(f32*)(r8 + 0x20) * sy;
-        f29 -= f4;
-        f28 -= f4;
-        fn_8013B460(lbl_8053AB10);
-        fn_8013B1E8(lbl_8053AB10);
-        load__10JUTTextureF11_GXTexMapID(*(void**)(p + 0xf4), 0);
-        GXSetTevColor((GXTevRegID)1, ColorHelper::make(p[0x1ec]));
+    AreaEffects* effects = (AreaEffects*)self;
+    if (effects->mOverlayAlpha != 0) {
+        f32 halfWidthS, halfHeightT, centerS, centerT, screenWidth, screenHeight;
+        f32 pixelSize, scaleT, scaleS;
+        u8* spriteRenderer = *(u8**)(gGraphicsMgr + 0x20);
+        GXRenderModeObj* renderMode = *(GXRenderModeObj**)(sManager__8JUTVideo + 0x4);
+        screenWidth = (f32)(int)renderMode->fbWidth;
+        screenHeight = (f32)(int)renderMode->efbHeight;
+        f32 drift = (1.0f / 2048.0f) * (f32)(effects->mFrameCount & 0x7ff);
+        // Texture lengths per world unit; 0.125 because the background's size is in 8x8 tiles.
+        scaleS = 0.125f / (f32)*(s32*)(spriteRenderer + SPRITE_BG_WIDTH_TILES);
+        scaleT = 0.125f / (f32)*(s32*)(spriteRenderer + SPRITE_BG_HEIGHT_TILES);
+        Camera* camera = *(Camera**)(gGraphicsMgr + 0x24);
+        pixelSize = 1.0f / camera->mViewScale;
+        halfWidthS = pixelSize * (0.5f * (scaleS * (f32)(int)renderMode->fbWidth));
+        halfHeightT = pixelSize * (0.5f * (scaleT * (f32)(int)renderMode->efbHeight));
+        // The translation of the camera's view matrix, negated: the point at the middle of the screen.
+        centerS = -*(f32*)(camera->unk_0x0 + 0x10) * scaleS;
+        centerT = -*(f32*)(camera->unk_0x0 + 0x20) * scaleT;
+        centerS -= drift;
+        centerT -= drift;
+        Graphics_SetViewportOrthoPort(gGraphicsMgr);
+        Graphics_SetupTexturedDraw(gGraphicsMgr);
+        load__10JUTTextureF11_GXTexMapID(effects->mScrollTexture, GX_TEXMAP0);
+        GXSetTevColor(GX_TEVREG0, ColorHelper::make(effects->mOverlayAlpha));
         GXSetZMode(GX_FALSE, GX_LEQUAL, GX_FALSE);
         GXSetZCompLoc(GX_FALSE);
         GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-        GXPosition3f32(lbl_8053D944, lbl_8053D944, lbl_8053D944);
-        GXTexCoord2f32(f29 - f31, f28 - f30);
-        GXPosition3f32(fw, lbl_8053D944, lbl_8053D944);
-        GXTexCoord2f32(f29 + f31, f28 - f30);
-        GXPosition3f32(fw, fh, lbl_8053D944);
-        GXTexCoord2f32(f29 + f31, f28 + f30);
-        GXPosition3f32(lbl_8053D944, fh, lbl_8053D944);
-        GXTexCoord2f32(f29 - f31, f28 + f30);
+        GXPosition3f32(0.0f, 0.0f, 0.0f);
+        GXTexCoord2f32(centerS - halfWidthS, centerT - halfHeightT);
+        GXPosition3f32(screenWidth, 0.0f, 0.0f);
+        GXTexCoord2f32(centerS + halfWidthS, centerT - halfHeightT);
+        GXPosition3f32(screenWidth, screenHeight, 0.0f);
+        GXTexCoord2f32(centerS + halfWidthS, centerT + halfHeightT);
+        GXPosition3f32(0.0f, screenHeight, 0.0f);
+        GXTexCoord2f32(centerS - halfWidthS, centerT + halfHeightT);
     }
 }
 
@@ -457,13 +465,13 @@ extern "C" void fn_8016B054(u8* self) {
 }
 
 extern "C" void fn_8016B0B0(u8* self) {
-    extern u8* lbl_8053AB10;
+    extern u8* gGraphicsMgr;
     extern f32 lbl_8053D968;
     extern const f32 lbl_8053D96C;
     extern const f32 lbl_8053D970;
     extern const f32 lbl_8053D974;
     if (self[0x1CF]) {
-        u8* p = *(u8**)(lbl_8053AB10 + 0x24);
+        u8* p = *(u8**)(gGraphicsMgr + 0x24);
         f32 scale = lbl_8053D968 / *(f32*)(p + 0x858);
         for (s32 i = 0; i < 6; i++) {
             if (*(u8**)(self + 0x3C + i * 4) == NULL) continue;
@@ -499,114 +507,125 @@ extern "C" void fn_8016B0B0(u8* self) {
 
 // Texture-space centre and half size of the visible screen area.
 static inline void screenTexRect(JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f32>& size) {
-    const u8* __restrict mode;
-    const u8* __restrict camera;
-    const u8* __restrict screen;
-    screen = *(u8**)(lbl_8053AB10 + 0x20);
-    camera = *(u8**)(lbl_8053AB10 + 0x24);
+    const u8* camera;
+    const u8* mode;
+    const u8* screen;
+    f32 camX, camY, sx, sy, k;
+    screen = *(u8**)(gGraphicsMgr + 0x20);
+    camera = *(u8**)(gGraphicsMgr + 0x24);
     mode = *(u8**)(sManager__8JUTVideo + 4);
-    f32 sx = lbl_8053D938 / (f32)*(s32*)(screen + 0x2380);
-    f32 sy = lbl_8053D938 / (f32)*(s32*)(screen + 0x2384);
-    f32 camY = *(f32*)(camera + 0x20);
-    f32 camX = *(f32*)(camera + 0x10);
-    f32 k = lbl_8053D93C / *(f32*)(camera + 0x858);
-    f32 w = (f32)(int)*(u16*)(mode + 4);
-    f32 h = (f32)(int)*(u16*)(mode + 6);
-    size.x = k * (lbl_8053D940 * (sx * w));
-    size.y = k * (lbl_8053D940 * (sy * h));
-    size.z = lbl_8053D944;
+    sx = 0.125f / (f32)*(s32*)(screen + 0x2380);
+    sy = 0.125f / (f32)*(s32*)(screen + 0x2384);
+    camY = *(f32*)(camera + 0x20);
+    camX = *(f32*)(camera + 0x10);
+    int w = *(u16*)(mode + 4);
+    int h = *(u16*)(mode + 6);
+    k = 1.0f / *(f32*)(camera + 0x858);
+    size.x = k * (0.5f * (sx * w));
+    size.y = k * (0.5f * (sy * h));
+    size.z = 0.0f;
     pos.x = -camX * sx;
     pos.y = -camY * sy;
 }
 
-#pragma opt_propagation off
 extern "C" void fn_8016B248(u8* self) {
     if (*(void**)(self + 0x120) != 0 && self[0x1ce] != 0) {
-        extern const f32 lbl_8053D978;
-        extern const f32 lbl_8053D97C;
+        struct Calc {
+            static inline void view1(u8* screen, u8* camera, int w, int h, JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f32>& size) {
+                f32 camY, sx, sy, k;
+                sx = 0.125f / (f32)*(s32*)(screen + 0x2380);
+                sy = 0.125f / (f32)*(s32*)(screen + 0x2384);
+                k = 1.0f / *(f32*)(camera + 0x858);
+                camY = *(f32*)(camera + 0x20);
+                f32 camX = *(f32*)(camera + 0x10);
+                size.x = k * (0.5f * (sx * (f32)w));
+                size.y = k * (0.5f * (sy * (f32)h));
+                size.z = 0.0f;
+                pos.x = -camX * sx;
+                pos.y = -camY * sy;
+                pos.z = 0.0f;
+            }
+        };
         JGeometry::TVec3<f32> pos;
         JGeometry::TVec3<f32> size;
-        JGeometry::TVec3<f32> posScale(lbl_8053D940, lbl_8053D940, lbl_8053D93C);
-        JGeometry::TVec3<f32> sizeScale(lbl_8053D93C, lbl_8053D97C, lbl_8053D93C);
-        f32 sx;
-        f32 fw, fh;
-        u8* screen = *(u8**)(lbl_8053AB10 + 0x20);
-        u8* camera = *(u8**)(lbl_8053AB10 + 0x24);
+        u8* screen = *(u8**)(gGraphicsMgr + 0x20);
+        u8* camera = *(u8**)(gGraphicsMgr + 0x24);
         u8* mode = *(u8**)(sManager__8JUTVideo + 4);
-        sx = lbl_8053D938 / (f32)*(s32*)(screen + 0x2380);
-        pos.x = -*(f32*)(camera + 0x10) * sx;
-        pos.z = lbl_8053D944;
-        {
-            f32 sy = lbl_8053D938 / (f32)*(s32*)(screen + 0x2384);
-            size.x = (lbl_8053D93C / *(f32*)(camera + 0x858)) * (lbl_8053D940 * (sx * (f32)(s32)*(u16*)(mode + 4)));
-            pos.y = -*(f32*)(camera + 0x20) * sy;
-            size.y = (lbl_8053D93C / *(f32*)(camera + 0x858)) * (lbl_8053D940 * (sy * (f32)(s32)*(u16*)(mode + 6)));
-        }
-        size.z = lbl_8053D944;
-        pos.x -= lbl_8053D950;
-        pos.y -= lbl_8053D940;
-        pos.mul(posScale);
-        pos.x += lbl_8053D940;
-        pos.y += lbl_8053D978;
-        size.mul(sizeScale);
-        fw = (f32)(s32)*(u16*)(mode + 4);
-        fh = (f32)(s32)*(u16*)(mode + 6);
-        fn_8013B460(lbl_8053AB10);
-        fn_8013B1E8(lbl_8053AB10);
+        int w = *(u16*)(mode + 4);
+        int h = *(u16*)(mode + 6);
+        f32 fw = (f32)w;
+        f32 fh = (f32)h;
+
+        Calc::view1(screen, camera, w, h, pos, size);
+        pos.x -= 1.5f;
+        pos.y -= 0.5f;
+        pos.mul(JGeometry::TVec3<f32>(0.5f, 0.5f, 1.0f));
+        pos.x += 0.5f;
+        pos.y += 0.375f;
+        size.mul(JGeometry::TVec3<f32>(1.0f, 0.75f, 1.0f));
+
+        Graphics_SetViewportOrthoPort(gGraphicsMgr);
+        Graphics_SetupTexturedDraw(gGraphicsMgr);
         load__10JUTTextureF11_GXTexMapID(*(void**)(self + 0x120), 0);
         GXSetZMode(GX_FALSE, GX_LEQUAL, GX_FALSE);
-        GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-        GXPosition3f32(lbl_8053D944, lbl_8053D944, lbl_8053D944);
-        GXTexCoord2f32(pos.x - size.x, pos.y - size.y);
-        GXPosition3f32(fw, lbl_8053D944, lbl_8053D944);
-        GXTexCoord2f32(pos.x + size.x, pos.y - size.y);
-        GXPosition3f32(fw, fh, lbl_8053D944);
-        GXTexCoord2f32(pos.x + size.x, pos.y + size.y);
-        GXPosition3f32(lbl_8053D944, fh, lbl_8053D944);
-        GXTexCoord2f32(pos.x - size.x, pos.y + size.y);
+        tu16B_drawQuad(fw, fh, pos, size);
     }
 }
 #pragma opt_propagation reset
 extern "C" void fn_8016B4D4(u8* self) {
     extern f32 lbl_8053D980;
+    
+    
     if (self[0x1cc] == 0 || *(void**)(self+0x110)==0) {
         if (self[0x1cd]==0) return;
         if (*(void**)(self+0x118)==0) return;
     }
-    JGeometry::TVec3f posA, posB, sizeA, sizeB;
-    JGeometry::TVec3f scalePA;
-    JGeometry::TVec3f scaleSA;
-    JGeometry::TVec3f scalePB;
-    JGeometry::TVec3f scaleSB;
-    f32 fw,fh;
-    const u8* __restrict screen = *(u8**)(lbl_8053AB10+0x20);
-    const u8* __restrict camera = *(u8**)(lbl_8053AB10+0x24);
-    const u8* __restrict mode = *(u8**)(sManager__8JUTVideo+4);
-    fw=(f32)(int)*(u16*)(mode+4);
-    fh=(f32)(int)*(u16*)(mode+6);
-    f32 offset = lbl_8053D980*(f32)(int)(*(u32*)(self+0x1c0)&0xfff);
-    f32 sx = lbl_8053D938/(f32)*(s32*)(screen+0x2380);
-    f32 sy = lbl_8053D938/(f32)*(s32*)(screen+0x2384);
-    f32 k = 1.0f / *(f32*)(camera+0x858);
-    posA.x = -*(f32*)(camera+0x10)*sx;
-    posA.y = -*(f32*)(camera+0x20)*sy;
-    posA.z = *(f32*)&lbl_8053D944;
-    sizeA.x = k * (0.5f*(sx*(f32)(int)*(u16*)(mode+4)));
-    sizeA.y = k * (0.5f*(sy*(f32)(int)*(u16*)(mode+6)));
-    sizeA.z = *(f32*)&lbl_8053D944;
-    sizeB.set(sizeA.x,sizeA.y,sizeA.z);
-    posB.set(posA.x,posA.y,posA.z);
-    scalePA.set(1.0f,3.0f,1.0f);
-    posA.mul(scalePA);
-    scaleSA.set(1.0f,3.0f,1.0f);
-    sizeA.mul(scaleSA);
+    struct Calc {
+        static inline void view1(u8* screen, u8* camera, u16 w, u16 h, JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f32>& size) {
+            f32 camY, sx, sy, k;
+            sx = 0.125f / (f32)*(s32*)(screen + 0x2380);
+            sy = 0.125f / (f32)*(s32*)(screen + 0x2384);
+            k = 1.0f / *(f32*)(camera + 0x858);
+            camY = *(f32*)(camera + 0x20);
+            f32 camX = *(f32*)(camera + 0x10);
+            size.x = k * (0.5f * (sx * (f32)(int)w));
+            size.y = k * (0.5f * (sy * (f32)(int)h));
+            size.z = 0.0f;
+            pos.x = -camX * sx;
+            pos.y = -camY * sy;
+        }
+    };
+    JGeometry::TVec3<f32> posA;
+    JGeometry::TVec3<f32> posB;
+    JGeometry::TVec3<f32> sizeA;
+    JGeometry::TVec3<f32> sizeB;
+    u8* screen = *(u8**)(gGraphicsMgr + 0x20);
+    u8* camera = *(u8**)(gGraphicsMgr + 0x24);
+    u8* mode = *(u8**)(sManager__8JUTVideo + 4);
+    int w = *(u16*)(mode + 4);
+    int h = *(u16*)(mode + 6);
+    f32 fw = (f32)(int)(u16)w;
+    f32 fh = (f32)(int)(u16)h;
+    f32 offset = (1.0f / 4096.0f) * (f32)(*(s32*)(self + 0x1c0) & 0xfff);
+
+    Calc::view1(screen, camera, w, h, posA, sizeA);
+    f32 x = posA.x;
+    f32 y = posA.y;
+    f32 sizeX = sizeA.x;
+    f32 sizeY = sizeA.y;
+    f32 sizeZ = sizeA.z;
+    JGeometry::TVec3<f32> scale(1.0f, 3.0f, 1.0f);
+    posA.z = 0.0f;
+    f32 z = posA.z;
+    posB.set(x, y, z);
+    posA.mul(scale);
+    sizeB.set(sizeX, sizeY, sizeZ);
+    sizeA.mul(JGeometry::TVec3<f32>(1.0f, 3.0f, 1.0f));
     posA.x -= offset;
-    scalePB.set(1.0f,0.75f,1.0f);
-    posB.mul(scalePB);
-    scaleSB.set(1.0f,1.5f,1.0f);
-    sizeB.mul(scaleSB);
-    fn_8013B460(lbl_8053AB10);
-    fn_8013B1E8(lbl_8053AB10);
+    posB.mul(JGeometry::TVec3<f32>(1.0f, 0.75f, 1.0f));
+    sizeB.mul(JGeometry::TVec3<f32>(1.0f, 1.5f, 1.0f));
+    Graphics_SetViewportOrthoPort(gGraphicsMgr);
+    Graphics_SetupTexturedDraw(gGraphicsMgr);
     GXSetZMode(GX_FALSE,GX_LEQUAL,GX_FALSE);
     if (self[0x1cc]) load__10JUTTextureF11_GXTexMapID(*(void**)(self+0x114),0);
     else load__10JUTTextureF11_GXTexMapID(*(void**)(self+0x11c),0);
@@ -639,19 +658,8 @@ extern "C" void fn_8016B8AC(u8* self) {
     }
 }
 
-#pragma opt_propagation off
+#pragma opt_propagation reset
 extern "C" void fn_8016B910(u8* self) {
-    extern f32 lbl_8053D980;
-    extern const f32 lbl_8053D984;
-    extern const f32 lbl_8053D98C;
-    extern const f32 lbl_8053D990;
-    extern const f32 lbl_8053D994;
-    extern const f32 lbl_8053D998;
-    extern const f32 lbl_8053D99C;
-    extern const f32 lbl_8053D9A0;
-    extern const f32 lbl_8053D9A4;
-    extern const f32 lbl_8053D9A8;
-    extern const f32 lbl_8053D9AC;
     extern const u32 lbl_8053D924;
     extern const u32 lbl_8053D928;
     extern const u32 lbl_8053D92C;
@@ -661,19 +669,61 @@ extern "C" void fn_8016B910(u8* self) {
         if (self[0x1ca] == 0) return;
         if (*(void**)(self + 0x10c) == 0) return;
     }
+    struct Calc {
+        static inline void view1(u8* screen, u8* camera, unsigned short h, unsigned short w, JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f32>& size) {
+            f32 camY, sx, sy, k;
+            sx = 0.125f / (f32)*(s32*)(screen + 0x2380);
+            sy = 0.125f / (f32)*(s32*)(screen + 0x2384);
+            k = 1.0f / *(f32*)(camera + 0x858);
+            camY = *(f32*)(camera + 0x20);
+            f32 camX = *(f32*)(camera + 0x10);
+            
+            size.x = k * (0.5f * (sx * (f32)(int)w));
+            size.y = k * (0.5f * (sy * (f32)(int)h));
+            size.z = 0.0f;
+            pos.x = -camX * sx;
+            pos.y = -camY * sy;
+            pos.z = 0.0f;
+        }
+        static inline void view(JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f32>& size) {
+            u8* camera;
+            u8* screen;
+            screen = *(u8**)(gGraphicsMgr + 0x20);
+            camera = *(u8**)(gGraphicsMgr + 0x24);
+            u8* mode = *(u8**)(sManager__8JUTVideo + 4);
+            f32 sx, sy, camY, camX, k;
+            sx = 0.125f / (f32)*(s32*)(screen + 0x2380);
+            sy = 0.125f / (f32)*(s32*)(screen + 0x2384);
+            k = 1.0f / *(f32*)(camera + 0x858);
+            camY = *(f32*)(camera + 0x20);
+            camX = *(f32*)(camera + 0x10);
+            int h, w;
+            w = *(u16*)(mode + 4);
+            h = *(u16*)(mode + 6);
+            size.z = 0.0f;
+            pos.x = -camX * sx;
+            pos.y = -camY * sy;
+            pos.z = 0.0f;
+            size.x = k * (0.5f * (sx * (f32)(int)w));
+            size.y = k * (0.5f * (sy * (f32)(int)h));
+        }
+    };
     JGeometry::TVec3<f32> pos;
     JGeometry::TVec3<f32> size;
-    f32 offX, offY;
-
-    tu16B_calcView(pos, size);
-    pos.mul(JGeometry::TVec3<f32>(lbl_8053D98C, lbl_8053D98C, 1.0f));
-    pos.add(JGeometry::TVec3<f32>(lbl_8053D990, lbl_8053D990, 0.0f));
+    u8* screen = *(u8**)(gGraphicsMgr + 0x20);
+    u8* camera = *(u8**)(gGraphicsMgr + 0x24);
     u8* mode = *(u8**)(sManager__8JUTVideo + 4);
-    f32 fw = (f32)(int)*(u16*)(mode + 4);
-    f32 fh = (f32)(int)*(u16*)(mode + 6);
-    size.mul(JGeometry::TVec3<f32>(lbl_8053D994, lbl_8053D998, 1.0f));
-    fn_8013B460(lbl_8053AB10);
-    fn_8013B1E8(lbl_8053AB10);
+    s32 width = *(u16*)(mode + 4);
+    s32 height = *(u16*)(mode + 6);
+    f32 fw = (f32)(int)width;
+    f32 fh = (f32)(int)height;
+
+    Calc::view1(screen, camera, height, width, pos, size);
+    pos.mul(JGeometry::TVec3<f32>(0.1f, 0.1f, 1.0f));
+    pos.add(JGeometry::TVec3<f32>(0.2f, 0.2f, 0.0f));
+    size.mul(JGeometry::TVec3<f32>(0.7f, 0.525f, 1.0f));
+    Graphics_SetViewportOrthoPort(gGraphicsMgr);
+    Graphics_SetupTexturedDraw(gGraphicsMgr);
     if (self[0x1ca]) {
         load__10JUTTextureF11_GXTexMapID(*(void**)(self + 0x10c), 0);
     } else {
@@ -682,14 +732,16 @@ extern "C" void fn_8016B910(u8* self) {
     GXSetZMode(GX_FALSE, GX_LEQUAL, GX_FALSE);
     tu16B_drawQuad(fw, fh, pos, size);
 
-    tu16B_calcView(pos, size);
-    offX = lbl_8053D980 * (f32)(*(s32*)(self + 0x1c0) & 0xfff);
-    pos.mul(JGeometry::TVec3<f32>(lbl_8053D98C, lbl_8053D98C, 1.0f));
-    pos.x -= offX;
-    pos.y -= offX;
-    size.mul(JGeometry::TVec3<f32>(lbl_8053D984, lbl_8053D99C, lbl_8053D984));
-    fn_8013B460(lbl_8053AB10);
-    fn_8013B1E8(lbl_8053AB10);
+    {
+        f32 offX = (1.0f / 4096.0f) * (f32)(*(s32*)(self + 0x1c0) & 0xfff);
+        Calc::view(pos, size);
+        pos.mul(JGeometry::TVec3<f32>(0.1f, 0.1f, 1.0f));
+        size.mul(JGeometry::TVec3<f32>(3.0f, 2.25f, 3.0f));
+        pos.x -= offX;
+        pos.y -= offX;
+    }
+    Graphics_SetViewportOrthoPort(gGraphicsMgr);
+    Graphics_SetupTexturedDraw(gGraphicsMgr);
     load__10JUTTextureF11_GXTexMapID(*(void**)(self + 0xf4), 0);
     GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_C0);
     GXSetTevColor(GX_TEVREG0, *(GXColor*)&lbl_8053D924);
@@ -697,13 +749,15 @@ extern "C" void fn_8016B910(u8* self) {
     GXSetZCompLoc(GX_FALSE);
     tu16B_drawQuad(fw, fh, pos, size);
 
-    tu16B_calcView(pos, size);
-    offX = lbl_8053D980 * (f32)(*(s32*)(self + 0x1c0) & 0xfff);
-    offY = lbl_8053D980 * (f32)((*(s32*)(self + 0x1c0) + 0x514) & 0xfff);
-    pos.mul(JGeometry::TVec3<f32>(lbl_8053D990, lbl_8053D990, 1.0f));
-    pos.x -= offX;
-    pos.y -= offY;
-    size.mul(JGeometry::TVec3<f32>(lbl_8053D9A0, lbl_8053D9A4, lbl_8053D9A0));
+    {
+        f32 offX = (1.0f / 4096.0f) * (f32)(*(s32*)(self + 0x1c0) & 0xfff);
+        Calc::view(pos, size);
+        pos.mul(JGeometry::TVec3<f32>(0.2f, 0.2f, 1.0f));
+        f32 offY = (1.0f / 4096.0f) * (f32)((*(s32*)(self + 0x1c0) + 0x514) & 0xfff);
+        size.mul(JGeometry::TVec3<f32>(2.5f, 1.875f, 2.5f));
+        pos.x -= offX;
+        pos.y -= offY;
+    }
     if (self[0x1ca]) {
         GXSetTevColor(GX_TEVREG0, *(GXColor*)&lbl_8053D928);
     } else {
@@ -711,13 +765,15 @@ extern "C" void fn_8016B910(u8* self) {
     }
     tu16B_drawQuad(fw, fh, pos, size);
 
-    tu16B_calcView(pos, size);
-    offX = lbl_8053D980 * (f32)((*(s32*)(self + 0x1c0) + 0xc1c) & 0xfff);
-    offY = lbl_8053D980 * (f32)((*(s32*)(self + 0x1c0) + 0x514) & 0xfff);
-    pos.mul(JGeometry::TVec3<f32>(lbl_8053D9A8, lbl_8053D9A8, 1.0f));
-    pos.x -= offX;
-    pos.y -= offY;
-    size.mul(JGeometry::TVec3<f32>(lbl_8053D9AC, lbl_8053D950, lbl_8053D9AC));
+    {
+        f32 offX = (1.0f / 4096.0f) * (f32)((*(s32*)(self + 0x1c0) + 0xc1c) & 0xfff);
+        Calc::view(pos, size);
+        pos.mul(JGeometry::TVec3<f32>(0.3f, 0.3f, 1.0f));
+        f32 offY = (1.0f / 4096.0f) * (f32)((*(s32*)(self + 0x1c0) + 0x514) & 0xfff);
+        size.mul(JGeometry::TVec3<f32>(2.0f, 1.5f, 2.0f));
+        pos.x -= offX;
+        pos.y -= offY;
+    }
     if (self[0x1ca]) {
         GXSetTevColor(GX_TEVREG0, *(GXColor*)&lbl_8053D930);
     } else {
@@ -725,14 +781,8 @@ extern "C" void fn_8016B910(u8* self) {
     }
     tu16B_drawQuad(fw, fh, pos, size);
 }
-#pragma opt_propagation off
+#pragma opt_propagation reset
 extern "C" void fn_8016C2FC(u8* self) {
-    extern const f32 lbl_8053D980;
-    extern const f32 lbl_8053D984;
-    extern const f32 lbl_8053D99C;
-    extern const f32 lbl_8053D9A0;
-    extern const f32 lbl_8053D9A4;
-    extern const f32 lbl_8053D9AC;
     extern const u32 lbl_8053D918;
     extern const u32 lbl_8053D91C;
     extern const u32 lbl_8053D920;
@@ -740,27 +790,28 @@ extern "C" void fn_8016C2FC(u8* self) {
     if (*(void**)(self + 0x104) == 0) return;
     JGeometry::TVec3<f32> pos;
     JGeometry::TVec3<f32> size;
-    u8* mode = *(u8**)(sManager__8JUTVideo + 4);
-    f32 fw = (f32)(int)*(u16*)(mode + 4);
-    f32 fh = (f32)(int)*(u16*)(mode + 6);
+    f32 offX, offY;
+    const u8* mode = *(u8**)(sManager__8JUTVideo + 4);
+    const f32 fw = (f32)(int)*(u16*)(mode + 4);
+    const f32 fh = (f32)(int)*(u16*)(mode + 6);
 
     screenTexRect(pos, size);
-    size.mul(JGeometry::TVec3<f32>(lbl_8053D9AC, lbl_8053D950, lbl_8053D9AC));
-    fn_8013B460(lbl_8053AB10);
-    fn_8013B1E8(lbl_8053AB10);
+    size.mul(JGeometry::TVec3<f32>(2.0f, 1.5f, 2.0f));
+    Graphics_SetViewportOrthoPort(gGraphicsMgr);
+    Graphics_SetupTexturedDraw(gGraphicsMgr);
     load__10JUTTextureF11_GXTexMapID(*(void**)(self + 0x104), 0);
     GXSetZMode(GX_FALSE, GX_LEQUAL, GX_FALSE);
     tu16B_drawQuad(fw, fh, pos, size);
 
     {
+        f32 offset = (1.0f / 4096.0f) * (f32)(*(s32*)(self + 0x1c0) & 0xfff);
         screenTexRect(pos, size);
-        f32 offset = lbl_8053D980 * (f32)(*(s32*)(self + 0x1c0) & 0xfff);
         pos.x -= offset;
         pos.y -= offset;
-        size.mul(JGeometry::TVec3<f32>(lbl_8053D984, lbl_8053D99C, lbl_8053D984));
+        size.mul(JGeometry::TVec3<f32>(3.0f, 2.25f, 3.0f));
     }
-    fn_8013B460(lbl_8053AB10);
-    fn_8013B1E8(lbl_8053AB10);
+    Graphics_SetViewportOrthoPort(gGraphicsMgr);
+    Graphics_SetupTexturedDraw(gGraphicsMgr);
     load__10JUTTextureF11_GXTexMapID(*(void**)(self + 0xF4), 0);
     GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_C0);
     GXSetTevColor(GX_TEVREG0, *(GXColor*)&lbl_8053D918);
@@ -769,28 +820,32 @@ extern "C" void fn_8016C2FC(u8* self) {
     tu16B_drawQuad(fw, fh, pos, size);
 
     {
-        f32 offX = lbl_8053D980 * (f32)(*(s32*)(self + 0x1c0) & 0xfff);
-        f32 offY = lbl_8053D980 * (f32)((*(s32*)(self + 0x1c0) + 0x514) & 0xfff);
+        const s32 phase = *(s32*)(self + 0x1c0);
+        offY = (f32)((phase + 0x514U) & 0xfff);
+        offX = (f32)(phase & 0xfff);
+        offY *= 1.0f / 4096.0f;
         screenTexRect(pos, size);
+        offX *= 1.0f / 4096.0f;
         pos.x -= offX;
         pos.y -= offY;
-        size.mul(JGeometry::TVec3<f32>(lbl_8053D9A0, lbl_8053D9A4, lbl_8053D9A0));
+        size.mul(JGeometry::TVec3<f32>(2.5f, 1.875f, 2.5f));
     }
     GXSetTevColor(GX_TEVREG0, *(GXColor*)&lbl_8053D91C);
     tu16B_drawQuad(fw, fh, pos, size);
 
     {
-        f32 offX = lbl_8053D980 * (f32)((*(s32*)(self + 0x1c0) + 0xc1c) & 0xfff);
+        offY = (f32)((*(s32*)(self + 0x1c0) + 0x514U) & 0xfff);
+        offX = (f32)((*(s32*)(self + 0x1c0) + 0xc1c) & 0xfff);
+        offX *= 1.0f / 4096.0f;
         screenTexRect(pos, size);
-        f32 offY = lbl_8053D980 * (f32)((*(s32*)(self + 0x1c0) + 0x514) & 0xfff);
+        offY *= 1.0f / 4096.0f;
         pos.x -= offX;
         pos.y -= offY;
-        size.mul(JGeometry::TVec3<f32>(lbl_8053D9AC, lbl_8053D950, lbl_8053D9AC));
+        size.mul(JGeometry::TVec3<f32>(2.0f, 1.5f, 2.0f));
     }
     GXSetTevColor(GX_TEVREG0, *(GXColor*)&lbl_8053D920);
     tu16B_drawQuad(fw, fh, pos, size);
 }
-#pragma opt_propagation reset
 extern const f32 lbl_8053D9AC;
 extern const f32 lbl_8053D9B0;
 extern const f32 lbl_8053D9B4;
@@ -798,8 +853,6 @@ extern const f32 lbl_8053D9B8;
 extern const u32 lbl_8053D910;
 extern const u32 lbl_8053D914;
 extern "C" void fn_8016CB14(void* param_1) {
-    extern f32 lbl_8053D980;
-    extern f32 lbl_8053D984;
     u8* self = (u8*)param_1;
     if (self[0x1c7] == 0) {
         return;
@@ -812,17 +865,20 @@ extern "C" void fn_8016CB14(void* param_1) {
     JGeometry::TVec3f scaleSC;
     f32 fw, fh;
     const u8* mode = *(u8**)(sManager__8JUTVideo + 4);
-    const u8* screen = *(u8**)(lbl_8053AB10 + 0x20);
-    const u8* camera = *(u8**)(lbl_8053AB10 + 0x24);
+    const u8* screen = *(u8**)(gGraphicsMgr + 0x20);
+    const u8* camera = *(u8**)(gGraphicsMgr + 0x24);
+    s32 timer = *(s32*)(self + 0x1c0);
+    f32 camX = -*(f32*)(camera + 0x10);
     fw = (f32)(int)*(u16*)(mode + 4);
     fh = (f32)(int)*(u16*)(mode + 6);
-    f32 offset = lbl_8053D980 * (f32)(*(s32*)(self + 0x1c0) & 0xfff);
-    f32 sx = lbl_8053D938 / (f32)*(s32*)(screen + 0x2380);
-    f32 sy = lbl_8053D938 / (f32)*(s32*)(screen + 0x2384);
-    f32 k = lbl_8053D93C / *(f32*)(camera + 0x858);
-    sizeA.set(k * (lbl_8053D940 * (sx * (f32)(int)*(u16*)(mode + 4))), k * (lbl_8053D940 * (sy * (f32)(int)*(u16*)(mode + 6))), lbl_8053D944);
-    posA.x = -*(f32*)(camera + 0x10) * sx;
-    posA.y = -*(f32*)(camera + 0x20) * sy;
+    f32 offset = (1.0f / 4096.0f) * (f32)(timer & 0xfff);
+    f32 sx = 0.125f / (f32)*(s32*)(screen + 0x2380);
+    f32 sy = 0.125f / (f32)*(s32*)(screen + 0x2384);
+    f32 k = 1.0f / *(f32*)(camera + 0x858);
+    sizeA.set(k * (0.5f * (sx * (f32)(int)*(u16*)(mode + 4))), k * (0.5f * (sy * (f32)(int)*(u16*)(mode + 6))), 0.0f);
+    f32 camY = -*(f32*)(camera + 0x20);
+    posA.x = camX * sx;
+    posA.y = camY * sy;
     posB.x = posA.x;
     posB.y = posA.y;
     posC.x = posA.x;
@@ -831,26 +887,26 @@ extern "C" void fn_8016CB14(void* param_1) {
     sizeB.y = sizeA.y;
     sizeC.x = sizeA.x;
     sizeC.y = sizeA.y;
-    posA.z = sizeA.z;
-    posB.z = posA.z;
-    posC.z = posA.z;
-    sizeB.z = sizeA.z;
-    sizeC.z = sizeB.z;
-    scalePA.set(lbl_8053D9B0, lbl_8053D984, lbl_8053D93C);
+    posA.z = 0.0f;
+    posB.z = 0.0f;
+    sizeB.z = 0.0f;
+    posC.z = 0.0f;
+    sizeC.z = 0.0f;
+    scalePA.set(4.0f, 3.0f, 1.0f);
     posA.mul(scalePA);
-    scaleSA.set(lbl_8053D9B0, lbl_8053D984, lbl_8053D93C);
+    scaleSA.set(4.0f, 3.0f, 1.0f);
     sizeA.mul(scaleSA);
-    posB.scale(lbl_8053D940);
+    posB.scale(0.5f);
     posB.x -= offset;
     posB.y -= offset;
-    sizeB.scale(lbl_8053D9AC);
-    scalePC.set(lbl_8053D9AC, lbl_8053D950, lbl_8053D93C);
+    sizeB.scale(2.0f);
+    scalePC.set(2.0f, 1.5f, 1.0f);
     posC.mul(scalePC);
-    posC.x -= lbl_8053D9B4 * (f32)(*(s32*)(self + 0x1c0) & 0x3ff);
-    scaleSC.set(lbl_8053D9AC, lbl_8053D950, lbl_8053D93C);
+    scaleSC.set(2.0f, 1.5f, 1.0f);
     sizeC.mul(scaleSC);
-    fn_8013B460(lbl_8053AB10);
-    fn_8013B1E8(lbl_8053AB10);
+    posC.x -= (1.0f / 1024.0f) * (f32)(timer & 0x3ff);
+    Graphics_SetViewportOrthoPort(gGraphicsMgr);
+    Graphics_SetupTexturedDraw(gGraphicsMgr);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
@@ -872,12 +928,12 @@ extern "C" void fn_8016CB14(void* param_1) {
     GXSetIndTexOrder(GX_INDTEXSTAGE1, GX_TEXCOORD2, GX_TEXMAP2);
     GXSetTevIndWarp(GX_TEVSTAGE0, GX_INDTEXSTAGE0, GX_TRUE, GX_FALSE, GX_ITM_0);
     GXSetTevIndWarp(GX_TEVSTAGE1, GX_INDTEXSTAGE1, GX_TRUE, GX_FALSE, GX_ITM_0);
-    indMtx[0][0] = lbl_8053D9B8;
-    indMtx[0][1] = lbl_8053D944;
-    indMtx[0][2] = lbl_8053D944;
-    indMtx[1][0] = lbl_8053D944;
-    indMtx[1][1] = lbl_8053D9B8;
-    indMtx[1][2] = lbl_8053D944;
+    indMtx[0][0] = 0.02f;
+    indMtx[0][1] = 0.0f;
+    indMtx[0][2] = 0.0f;
+    indMtx[1][0] = 0.0f;
+    indMtx[1][1] = 0.02f;
+    indMtx[1][2] = 0.0f;
     GXSetIndTexMtx(GX_ITM_0, indMtx, 0);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
     GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_C0, GX_CC_C1, GX_CC_TEXC, GX_CC_ZERO);
@@ -899,19 +955,19 @@ extern "C" void fn_8016CB14(void* param_1) {
     GXSetZMode(GX_FALSE, GX_LEQUAL, GX_FALSE);
     GXSetZCompLoc(GX_FALSE);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition3f32(lbl_8053D944, lbl_8053D944, lbl_8053D944);
+    GXPosition3f32(0.0f, 0.0f, 0.0f);
     GXTexCoord2f32(posA.x - sizeA.x, posA.y - sizeA.y);
     GXTexCoord2f32(posB.x - sizeB.x, posB.y - sizeB.y);
     GXTexCoord2f32(posC.x - sizeC.x, posC.y - sizeC.y);
-    GXPosition3f32(fw, lbl_8053D944, lbl_8053D944);
+    GXPosition3f32(fw, 0.0f, 0.0f);
     GXTexCoord2f32(posA.x + sizeA.x, posA.y - sizeA.y);
     GXTexCoord2f32(posB.x + sizeB.x, posB.y - sizeB.y);
     GXTexCoord2f32(posC.x + sizeC.x, posC.y - sizeC.y);
-    GXPosition3f32(fw, fh, lbl_8053D944);
+    GXPosition3f32(fw, fh, 0.0f);
     GXTexCoord2f32(posA.x + sizeA.x, posA.y + sizeA.y);
     GXTexCoord2f32(posB.x + sizeB.x, posB.y + sizeB.y);
     GXTexCoord2f32(posC.x + sizeC.x, posC.y + sizeC.y);
-    GXPosition3f32(lbl_8053D944, fh, lbl_8053D944);
+    GXPosition3f32(0.0f, fh, 0.0f);
     GXTexCoord2f32(posA.x - sizeA.x, posA.y + sizeA.y);
     GXTexCoord2f32(posB.x - sizeB.x, posB.y + sizeB.y);
     GXTexCoord2f32(posC.x - sizeC.x, posC.y + sizeC.y);
@@ -961,7 +1017,7 @@ static inline f32 effectRandomFrom(EffectGame* game,int multiplier) {
     return out.f-lbl_8053D93C;
 }
 static inline f32 effectRandom8016D398() {
-    return effectRandomFrom((EffectGame*)lbl_8053AAF8,0x19660d);
+    return effectRandomFrom((EffectGame*)gGameContext,0x19660d);
 }
 
 static inline void positionEffectA8016D398(u8* p) {
@@ -1120,9 +1176,9 @@ extern "C" void fn_8016D398(void* a1, void* a2, s32 a3, s32 a4, void* a5, void* 
 #pragma optimization_level 3
 extern "C" void fn_8016DA6C(u8* self) {
     bool enabled;
-    if (lbl_8053AAF8[0x7F]) {
+    if (gGameContext[0x7F]) {
         u8 selected = 0;
-        s32 mode = *(s32*)(lbl_8053AAF8 + 0x4C);
+        s32 mode = *(s32*)(gGameContext + 0x4C);
         if (mode == 7) goto set;
         if (mode == 8) goto set;
         if (mode == 9) goto set;
@@ -1136,7 +1192,7 @@ extern "C" void fn_8016DA6C(u8* self) {
         enabled = selected;
     } else {
         u8 selected = 0;
-        s32 mode = *(s32*)(lbl_8053AAF8 + 0x4C);
+        s32 mode = *(s32*)(gGameContext + 0x4C);
         if (mode == 7) goto set2;
         if (mode == 8) goto set2;
         if (mode == 9) goto set2;
@@ -1151,7 +1207,7 @@ extern "C" void fn_8016DA6C(u8* self) {
         enabled = selected;
     }
     if (enabled) {
-        fn_8016ADE0(self);
+        AreaEffects_DrawScrollingOverlay(self);
         fn_8016AD84(self);
     }
 }
@@ -1180,9 +1236,9 @@ extern "C" void fn_8016DB60(u8* self) {
     extern void fn_8016AB00(u8*);
     extern void fn_8016AA48(u8*);
     bool enabled;
-    if (lbl_8053AAF8[0x7F]) {
+    if (gGameContext[0x7F]) {
         u8 selected = 0;
-        s32 mode = *(s32*)(lbl_8053AAF8 + 0x4C);
+        s32 mode = *(s32*)(gGameContext + 0x4C);
         if (mode == 7) goto yes;
         if (mode == 8) goto yes;
         if (mode == 9) goto yes;
@@ -1196,7 +1252,7 @@ extern "C" void fn_8016DB60(u8* self) {
         enabled = selected;
     } else {
         u8 selected = 0;
-        s32 mode = *(s32*)(lbl_8053AAF8 + 0x4C);
+        s32 mode = *(s32*)(gGameContext + 0x4C);
         if (mode == 7) goto yes2;
         if (mode == 8) goto yes2;
         if (mode == 9) goto yes2;
@@ -1238,13 +1294,13 @@ extern "C" void fn_8016DB60(u8* self) {
 
 #pragma optimization_level 3
 extern "C" void fn_8016DCEC(u8* self) {
-    extern u8* lbl_8053AB10;
+    extern u8* gGraphicsMgr;
     extern void fn_8016D398(void*, void*, s32, s32, void*, void*, void*, void*, void*, void*, f32);
     bool enabled;
     u8* mgr;
-    if (lbl_8053AAF8[0x7F]) {
+    if (gGameContext[0x7F]) {
         u8 selected = 0;
-        s32 mode = *(s32*)(lbl_8053AAF8 + 0x4C);
+        s32 mode = *(s32*)(gGameContext + 0x4C);
         if (mode == 7) goto set;
         if (mode == 8) goto set;
         if (mode == 9) goto set;
@@ -1258,7 +1314,7 @@ extern "C" void fn_8016DCEC(u8* self) {
         enabled = selected;
     } else {
         u8 selected = 0;
-        s32 mode = *(s32*)(lbl_8053AAF8 + 0x4C);
+        s32 mode = *(s32*)(gGameContext + 0x4C);
         if (mode == 7) goto set2;
         if (mode == 8) goto set2;
         if (mode == 9) goto set2;
@@ -1272,8 +1328,8 @@ extern "C" void fn_8016DCEC(u8* self) {
     done2:
         enabled = selected;
     }
-    if (enabled && self[0x1CF] != 0 && *(s32*)(lbl_8053AAF8 + 0x4C) != 11) {
-        mgr = *(u8**)(lbl_8053AB10 + 0x24);
+    if (enabled && self[0x1CF] != 0 && *(s32*)(gGameContext + 0x4C) != 11) {
+        mgr = *(u8**)(gGraphicsMgr + 0x24);
         fn_8016D398(mgr + 4, *(void**)(self + 0x1C0), 0, self[0x1D0] ? 0 : 1, self + 0x140, self + 0x1B0, self + 0x1B8, self + 0x1B4, self + 0x54, self + 0x6C, 1.0f / *(f32*)(mgr + 0x858));
     }
 }
@@ -1282,11 +1338,11 @@ extern "C" void fn_8016DCEC(u8* self) {
 extern "C" void fn_8016DE30(u8* self) {
     Vec v2,v1;
     bool sel;
-    if (lbl_8053AAF8[0x7f] != 0) {
-        u8 flag = *(s32*)(lbl_8053AAF8 + 0x4c) == 7 || *(s32*)(lbl_8053AAF8 + 0x4c) == 8 || *(s32*)(lbl_8053AAF8 + 0x4c) == 9 || *(s32*)(lbl_8053AAF8 + 0x4c) == 0x16 || *(s32*)(lbl_8053AAF8 + 0x4c) == 0xa || *(s32*)(lbl_8053AAF8 + 0x4c) == 0xb;
+    if (gGameContext[0x7f] != 0) {
+        u8 flag = *(s32*)(gGameContext + 0x4c) == 7 || *(s32*)(gGameContext + 0x4c) == 8 || *(s32*)(gGameContext + 0x4c) == 9 || *(s32*)(gGameContext + 0x4c) == 0x16 || *(s32*)(gGameContext + 0x4c) == 0xa || *(s32*)(gGameContext + 0x4c) == 0xb;
         sel = flag != 0;
     } else {
-        u8 flag = *(s32*)(lbl_8053AAF8 + 0x4c) == 7 || *(s32*)(lbl_8053AAF8 + 0x4c) == 8 || *(s32*)(lbl_8053AAF8 + 0x4c) == 9 || *(s32*)(lbl_8053AAF8 + 0x4c) == 0x16 || *(s32*)(lbl_8053AAF8 + 0x4c) == 0xa || *(s32*)(lbl_8053AAF8 + 0x4c) == 0xb || *(s32*)(lbl_8053AAF8 + 0x4c) == 0xc;
+        u8 flag = *(s32*)(gGameContext + 0x4c) == 7 || *(s32*)(gGameContext + 0x4c) == 8 || *(s32*)(gGameContext + 0x4c) == 9 || *(s32*)(gGameContext + 0x4c) == 0x16 || *(s32*)(gGameContext + 0x4c) == 0xa || *(s32*)(gGameContext + 0x4c) == 0xb || *(s32*)(gGameContext + 0x4c) == 0xc;
         sel = flag != 0;
     }
     if (sel) {
@@ -1316,7 +1372,7 @@ extern "C" void fn_8016DE30(u8* self) {
             }
         }
         if (self[0x1d1] != 0) {
-            u8* obj = *(u8**)(lbl_8053AB10 + 0x20);
+            u8* obj = *(u8**)(gGraphicsMgr + 0x20);
             Vec pos;
             JGeometry::setTVec3f((f32*)(obj+0x2368), (f32*)&pos);
             pos.x = pos.x + lbl_8053D940 * (lbl_8053D9FC * (f32)*(s32*)(obj + 0x2380));
@@ -1359,8 +1415,8 @@ extern "C" void fn_8016DE30(u8* self) {
             u8* o2;
             u8* obj;
             f32 dy,dx,y7,ya,x9,xa;
-            obj = *(u8**)(lbl_8053AB10 + 0x20);
-            o2 = *(u8**)(lbl_8053AB10 + 0x24);
+            obj = *(u8**)(gGraphicsMgr + 0x20);
+            o2 = *(u8**)(gGraphicsMgr + 0x24);
             xa = -*(f32*)(o2 + 0x10);
             ya = -*(f32*)(o2 + 0x20);
             x9 = lbl_8053D940 * xa;
@@ -1389,7 +1445,7 @@ extern "C" void fn_8016DE30(u8* self) {
         }
     after138:
         if (self[0x1d3] != 0) {
-            u8* obj = *(u8**)(lbl_8053AB10 + 0x20);
+            u8* obj = *(u8**)(gGraphicsMgr + 0x20);
             Vec pos;
             JGeometry::setTVec3f((f32*)(obj+0x2368), (f32*)&pos);
             pos.x = pos.x + lbl_8053D940 * (lbl_8053D9FC * (f32)*(s32*)(obj + 0x2380));
@@ -1410,29 +1466,29 @@ extern "C" void fn_8016DE30(u8* self) {
         *(s32*)(self + 0x1C0) = *(s32*)(self + 0x1C0) + 1;
     }
 
-    if (lbl_8053AAF8[0x7f] != 0) {
-        u8 flag = *(s32*)(lbl_8053AAF8 + 0x4c) == 7 || *(s32*)(lbl_8053AAF8 + 0x4c) == 8 || *(s32*)(lbl_8053AAF8 + 0x4c) == 9 || *(s32*)(lbl_8053AAF8 + 0x4c) == 0x16 || *(s32*)(lbl_8053AAF8 + 0x4c) == 0xa || *(s32*)(lbl_8053AAF8 + 0x4c) == 0xb;
+    if (gGameContext[0x7f] != 0) {
+        u8 flag = *(s32*)(gGameContext + 0x4c) == 7 || *(s32*)(gGameContext + 0x4c) == 8 || *(s32*)(gGameContext + 0x4c) == 9 || *(s32*)(gGameContext + 0x4c) == 0x16 || *(s32*)(gGameContext + 0x4c) == 0xa || *(s32*)(gGameContext + 0x4c) == 0xb;
         sel = flag != 0;
     } else {
-        u8 flag = *(s32*)(lbl_8053AAF8 + 0x4c) == 7 || *(s32*)(lbl_8053AAF8 + 0x4c) == 8 || *(s32*)(lbl_8053AAF8 + 0x4c) == 9 || *(s32*)(lbl_8053AAF8 + 0x4c) == 0x16 || *(s32*)(lbl_8053AAF8 + 0x4c) == 0xa || *(s32*)(lbl_8053AAF8 + 0x4c) == 0xb || *(s32*)(lbl_8053AAF8 + 0x4c) == 0xc;
+        u8 flag = *(s32*)(gGameContext + 0x4c) == 7 || *(s32*)(gGameContext + 0x4c) == 8 || *(s32*)(gGameContext + 0x4c) == 9 || *(s32*)(gGameContext + 0x4c) == 0x16 || *(s32*)(gGameContext + 0x4c) == 0xa || *(s32*)(gGameContext + 0x4c) == 0xb || *(s32*)(gGameContext + 0x4c) == 0xc;
         sel = flag != 0;
     }
     if (sel) {
         GetAreaManager();
         if (fn_802DCD0C() != 0) goto LAB;
     }
-    if (lbl_8053AAF8[0x94] != 0 || lbl_8053AAF8[0x96] != 0) goto LAB;
-    if (lbl_8053AAF8[0x7f] != 0) {
+    if (gGameContext[0x94] != 0 || gGameContext[0x96] != 0) goto LAB;
+    if (gGameContext[0x7f] != 0) {
         bool q;
         if (fn_80239D38() != 0) goto LAB;
-        if (*(s32*)(lbl_8053AAF8 + 0x4c) == 0xb) {
+        if (*(s32*)(gGameContext + 0x4c) == 0xb) {
             q = true;
         } else {
-            q = lbl_8053AAF8[0x88] == 2;
+            q = gGameContext[0x88] == 2;
         }
         if (q) goto LAB;
     }
-    if (lbl_80529DEC[SHARED_FLAG_OFFSET(0x240)] == 0 && lbl_8053AEC8[0x5d] == 0) {
+    if (lbl_80529DEC[SHARED_FLAG_OFFSET(0x240)] == 0 && gGameOver[0x5d] == 0) {
         self[0x1C4] = 0;
         self[0x1C5] = 0;
         self[0x1C6] = 0;
@@ -1455,11 +1511,11 @@ LAB:
     GetAreaManager();
     self[0x1BC] = fn_802DCD0C();
 
-    if (lbl_8053AAF8[0x7f] != 0) {
-        u8 flag = *(s32*)(lbl_8053AAF8 + 0x4c) == 7 || *(s32*)(lbl_8053AAF8 + 0x4c) == 8 || *(s32*)(lbl_8053AAF8 + 0x4c) == 9 || *(s32*)(lbl_8053AAF8 + 0x4c) == 0x16 || *(s32*)(lbl_8053AAF8 + 0x4c) == 0xa || *(s32*)(lbl_8053AAF8 + 0x4c) == 0xb;
+    if (gGameContext[0x7f] != 0) {
+        u8 flag = *(s32*)(gGameContext + 0x4c) == 7 || *(s32*)(gGameContext + 0x4c) == 8 || *(s32*)(gGameContext + 0x4c) == 9 || *(s32*)(gGameContext + 0x4c) == 0x16 || *(s32*)(gGameContext + 0x4c) == 0xa || *(s32*)(gGameContext + 0x4c) == 0xb;
         sel = flag != 0;
     } else {
-        u8 flag = *(s32*)(lbl_8053AAF8 + 0x4c) == 7 || *(s32*)(lbl_8053AAF8 + 0x4c) == 8 || *(s32*)(lbl_8053AAF8 + 0x4c) == 9 || *(s32*)(lbl_8053AAF8 + 0x4c) == 0x16 || *(s32*)(lbl_8053AAF8 + 0x4c) == 0xa || *(s32*)(lbl_8053AAF8 + 0x4c) == 0xb || *(s32*)(lbl_8053AAF8 + 0x4c) == 0xc;
+        u8 flag = *(s32*)(gGameContext + 0x4c) == 7 || *(s32*)(gGameContext + 0x4c) == 8 || *(s32*)(gGameContext + 0x4c) == 9 || *(s32*)(gGameContext + 0x4c) == 0x16 || *(s32*)(gGameContext + 0x4c) == 0xa || *(s32*)(gGameContext + 0x4c) == 0xb || *(s32*)(gGameContext + 0x4c) == 0xc;
         sel = flag != 0;
     }
     if (sel) {
@@ -1526,7 +1582,7 @@ LAB:
             s32 uVar15 = 0x200;
             s32 uVar18;
             s32 i = 0;
-            uVar18 = 100 - ((s32) * (u8*)(*(u8**)(lbl_8053AAF8 + 0x2C) + 0xC) * 100) / 0xFF;
+            uVar18 = 100 - ((s32) * (u8*)(*(u8**)(gGameContext + 0x2C) + 0xC) * 100) / 0xFF;
             do {
                 if (Player_IsEnabled(i) != 0) {
                     f32* pf = (f32*)GetPlayerPosition(i);
@@ -1710,7 +1766,28 @@ extern "C" void __construct_array(void*, void*, void*, u32, u32);
 extern "C" void* __nw__FUlP7JKRHeapi(u32, JKRHeap*, s32);
 extern "C" void* __nw__FUl(u32);
 extern "C" void __ct__14WaveControllerFlll(void*, s32, s32, s32);
+
 extern "C" void storeTIMG__10JUTTextureFPC7ResTIMGUc(char* self, const void* timg, u8 palette);
+
+class WaveController {
+public:
+    WaveController(s32, s32, s32);
+    u8 mData[0x5c];
+};
+
+// Texture from the common archive.
+static inline JUTTexture* loadStageTexture(const char* name, JKRHeap* heap) {
+    return new (heap, 0) JUTTexture((ResTIMG*)((JKRArchive*)*(void**)(gGameContext + 0xa4))->getResource(0x3f3f3f3f, name));
+}
+
+// Texture a stage archive may leave out.
+static inline JUTTexture* loadOptionalTexture(JKRArchive* arc, const char* name, JKRHeap* heap) {
+    JUTTexture* tex = 0;
+    if (arc && arc->getResource('TIMG', name)) {
+        tex = new (heap, 0) JUTTexture((ResTIMG*)arc->getResource('TIMG', name));
+    }
+    return tex;
+}
 
 #pragma push
 #pragma opt_propagation off
@@ -1756,12 +1833,12 @@ extern "C" void* fn_8016F0BC(u8* self, JKRHeap* heap) {
         fn_8016A3BC(*(JKRArchive**)(tbl2 + 0x10), (const char*)(strs + 0x2c4), 0, 0, 0, 0, 0x220000, *(JKRHeap**)self, (J3DModel**)(self + 0xec), 0, 0, 0, 0);
     }
     {
-        u8* p = self;
-        u32 ent = (u32)lbl_804A0790;
-        for (s32 i = 0; i < 6; i++) {
-            fn_8016A3BC(*(JKRArchive**)(tbl2 + 0x10), ((const char**)ent)[0], ((const char**)ent)[1], 0, ((const char**)ent)[2], 0, 0x10240000, *(JKRHeap**)self, (J3DModel**)(p + 0x3c), (J3DAnmTextureSRTKey**)(p + 0x54), 0, (J3DAnmTevRegKey**)(p + 0x6c), 0);
+        register u8* p = self;
+        const char* (*ent)[3] = lbl_804A0790;
+        for (s32 i = 0; i < 6; ++i) {
+            fn_8016A3BC(*(JKRArchive**)(tbl2 + 0x10), (*ent)[0], (*ent)[1], 0, (*ent)[2], 0, 0x10240000, *(JKRHeap**)self, (J3DModel**)(p + 0x3c), (J3DAnmTextureSRTKey**)(p + 0x54), 0, (J3DAnmTevRegKey**)(p + 0x6c), 0);
             p += 4;
-            ent += 12;
+            ++ent;
         }
     }
     fn_8016A3BC(*(JKRArchive**)(tbl2 + 0x10), (const char*)(strs + 0x2d0), (const char*)(strs + 0x2e4), 0, (const char*)(strs + 0x2f8), 0, 0x11240000, *(JKRHeap**)self, (J3DModel**)(self + 0x84), (J3DAnmTextureSRTKey**)(self + 0x88), 0, (J3DAnmTevRegKey**)(self + 0x8c), 0);
@@ -1774,7 +1851,7 @@ extern "C" void* fn_8016F0BC(u8* self, JKRHeap* heap) {
     {
         tex = (u8*)__nw__FUlP7JKRHeapi(0x40, heap, 0);
         if (tex) {
-            res = ((JKRArchive*)*(void**)(lbl_8053AAF8 + 0xa4))->getResource(0x3f3f3f3f, (const char*)(strs + 0x3c8));
+            res = ((JKRArchive*)*(void**)(gGameContext + 0xa4))->getResource(0x3f3f3f3f, (const char*)(strs + 0x3c8));
             *(void**)(tex + 0x28) = 0;
             storeTIMG__10JUTTextureFPC7ResTIMGUc((char*)tex, res, 0);
             tex[0x3b] &= 2;
@@ -1784,7 +1861,7 @@ extern "C" void* fn_8016F0BC(u8* self, JKRHeap* heap) {
     {
         tex = (u8*)__nw__FUlP7JKRHeapi(0x40, heap, 0);
         if (tex) {
-            res = ((JKRArchive*)*(void**)(lbl_8053AAF8 + 0xa4))->getResource(0x3f3f3f3f, (const char*)(strs + 0x3d8));
+            res = ((JKRArchive*)*(void**)(gGameContext + 0xa4))->getResource(0x3f3f3f3f, (const char*)(strs + 0x3d8));
             *(void**)(tex + 0x28) = 0;
             storeTIMG__10JUTTextureFPC7ResTIMGUc((char*)tex, res, 0);
             tex[0x3b] &= 2;
@@ -1794,7 +1871,7 @@ extern "C" void* fn_8016F0BC(u8* self, JKRHeap* heap) {
     {
         tex = (u8*)__nw__FUlP7JKRHeapi(0x40, heap, 0);
         if (tex) {
-            res = ((JKRArchive*)*(void**)(lbl_8053AAF8 + 0xa4))->getResource(0x3f3f3f3f, (const char*)(strs + 0x3e4));
+            res = ((JKRArchive*)*(void**)(gGameContext + 0xa4))->getResource(0x3f3f3f3f, (const char*)(strs + 0x3e4));
             *(void**)(tex + 0x28) = 0;
             storeTIMG__10JUTTextureFPC7ResTIMGUc((char*)tex, res, 0);
             tex[0x3b] &= 2;
@@ -1804,7 +1881,7 @@ extern "C" void* fn_8016F0BC(u8* self, JKRHeap* heap) {
     {
         tex = (u8*)__nw__FUlP7JKRHeapi(0x40, heap, 0);
         if (tex) {
-            res = ((JKRArchive*)*(void**)(lbl_8053AAF8 + 0xa4))->getResource(0x3f3f3f3f, (const char*)(strs + 0x3f4));
+            res = ((JKRArchive*)*(void**)(gGameContext + 0xa4))->getResource(0x3f3f3f3f, (const char*)(strs + 0x3f4));
             *(void**)(tex + 0x28) = 0;
             storeTIMG__10JUTTextureFPC7ResTIMGUc((char*)tex, res, 0);
             tex[0x3b] &= 2;
@@ -1927,12 +2004,9 @@ extern "C" void* fn_8016F0BC(u8* self, JKRHeap* heap) {
         s32 i = 0;
         u8* p = self;
         do {
-            void* const w = __nw__FUl(0x5c);
-            if (w) {
-                __ct__14WaveControllerFlll(w, 0, 0, 8);
-            }
+            WaveController* wave = new WaveController(0, 0, 8);
             i++;
-            *(void**)(p + 0x158) = w;
+            *(void**)(p + 0x158) = wave;
             p += 0x1c;
         } while (i < 4);
     }

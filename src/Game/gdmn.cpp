@@ -111,14 +111,14 @@ extern "C" void v04__5ActorFv(void* this_);
 extern "C" void* GetAreaManager(void);
 extern "C" s32 fn_801F3D94(void* this_, s32 a);
 extern "C" u8 fn_801F305C(void* this_);
-extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
+extern "C" u8 Actor_ResolveTerrainCollision(void* this_, s32 a, s32 b);
 extern "C" void ApproachClamped(f32* v, f32 a, f32 b, f32 c);
 extern "C" void Actor_FindNearestPlayer(void* this_, void* room, u16* a, s32* dir, f32* dist, s32* player, s32 b, s32 c);
-extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
+extern "C" u8 Actor_HitOverlappingPlayers(void* this_, s32 a, s32 b, s32 c);
 extern "C" void fn_801F714C(void* shortPtr, s32 target, s32 divisor, s32 maxStep);
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 c);
 extern "C" JPABaseEmitter* SpawnParticleEffect(u32 owner, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
-extern u8* lbl_8053AAF8;
+extern u8* gGameContext;
 
 static inline f32 gdmnSin(s16 v) {
     return JMath::sincosTable_.mTable[static_cast<u16>(v) >> (16U - 11)].first;
@@ -147,14 +147,14 @@ static inline void gdmnStop(GdmnActor* this_) {
 }
 
 static inline s32 gdmnRand(s32 n) {
-    u32* seed = (u32*)(lbl_8053AAF8 + GAME_RNG_SEED);
+    u32* seed = (u32*)(gGameContext + GAME_RNG_SEED);
     *seed = *seed * 0x19660d + 0x3c6ef35f;
     u32 bits = (*seed >> 9) | 0x3f800000;
     return (f32)n * (*(f32*)&bits - 1.0f);
 }
 
 extern "C" void Actor_DrawSprite(void* actor, const char* file, s32 idx, f32 sx, f32 sy, s32 a, s32 b);
-extern "C" void fn_8018330C(u32* out);
+extern "C" void Graphics_GetPackedColor(u32* out);
 
 // GDMN draw (vtable slot 6)
 extern "C" void fn_80183544(GdmnActor* this_) {
@@ -172,12 +172,12 @@ extern "C" void fn_8018359C(GdmnActor* this_) {
     s32 player = -1;
     if (fn_801F3D94(this_, 1)) {
         gdmnFollow(this_);
-        fn_801F2618(this_, 0, 0);
+        Actor_ResolveTerrainCollision(this_, 0, 0);
         return;
     }
     if (this_->mIsSurfaced != 0 && fn_801F305C(this_)) {
         gdmnFollow(this_);
-        fn_801F2618(this_, 0, 0);
+        Actor_ResolveTerrainCollision(this_, 0, 0);
         return;
     }
     ApproachClamped(&this_->mVel.x, this_->mTargetVelX, 0.3f, 1.0f);
@@ -186,9 +186,9 @@ extern "C" void fn_8018359C(GdmnActor* this_) {
     fn_80212AF0(fn_80212AC0(), &this_->mPos);
     Actor_FindNearestPlayer(this_, this_->mRoomHandle, &ang, 0, &dist, &player, 0, 0);
     if (this_->mIsSurfaced != 0) {
-        fn_801F2B7C(this_, -100, -1, 1);
+        Actor_HitOverlappingPlayers(this_, -100, -1, 1);
     }
-    fn_801F2618(this_, 0, 0);
+    Actor_ResolveTerrainCollision(this_, 0, 0);
     switch ((u32)this_->mState) {
     case 0:
         if (this_->mWaitSwitchFlag == 1) {
@@ -328,7 +328,7 @@ extern "C" void fn_80183CF8(GdmnActor* this_) {
     this_->mColorB = 0;
     if (*((u8*)GetAreaManager() + 0x131f2) == 1) {
         u8 c[4];
-        fn_8018330C((u32*)c);
+        Graphics_GetPackedColor((u32*)c);
         this_->mColorBytes[0] = c[0];
         this_->mColorBytes[1] = c[1];
         this_->mColorBytes[2] = c[2];

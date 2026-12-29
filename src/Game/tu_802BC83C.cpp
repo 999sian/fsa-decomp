@@ -4,7 +4,7 @@
 #include "JSystem/JGeometry/Vec.h"
 #include "Game/Actor.h"
 
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern "C" u8 fn_801EE3C0(s32 id);
 extern "C" u8 fn_802D7384(void* mgr, u32 v);
 extern "C" u16 getMapTileId(void* a, s32 b);
@@ -13,7 +13,7 @@ extern "C" f32 lbl_8046D3B0[];
 extern "C" f32 lbl_8046D3F0[];
 extern "C" const f32 lbl_80540BB8;
 extern "C" void* lbl_8053AC98;
-extern "C" void* lbl_8053AB10;
+extern "C" void* gGraphicsMgr;
 extern "C" const f32 lbl_80540BBC;
 extern "C" const f32 lbl_80540BC0;
 extern "C" const f32 lbl_80540BC4;
@@ -21,13 +21,13 @@ extern "C" f32 lbl_80540BC8;
 extern "C" const f32 lbl_80540BCC;
 extern "C" f32 lbl_8046D3B0[];
 extern "C" f32 lbl_8046D3F0[];
-extern "C" u8 fn_801F2B7C(void* p, s32 a, s32 b, s32 c);
+extern "C" u8 Actor_HitOverlappingPlayers(void* p, s32 a, s32 b, s32 c);
 extern "C" void fn_801F2B20(void* p, s32 a);
 extern "C" void Actor_PlaySound(void* p, u32 a, s32 b);
 extern "C" void fn_802A20F0(void* a, void* b, s32 c, s32 d, u32 e, s32 f);
 extern "C" void fn_802A381C(void* a, void* b, s32 c, s32 d);
 extern "C" void fn_802A3948(void* a, void* b, s32 c, s32 d, s32 e);
-extern "C" void fn_8030C210(void* a, void* b);
+extern "C" void Camera_AddFocusPoint(void* a, void* b);
 extern "C" void* GetActorPool(void);
 extern "C" void* Actor_CreateByID(void* mgr, u32 id, s32 room, void* pos, u32 flags, s32 a, s32 b);
 
@@ -102,9 +102,9 @@ extern "C" void fn_802BC9F8(u8* p) {
     u32* s;
     u32 bits;
     s32 hit=*(s32*)(p+0x114);
-    if(*(u8*)((u8*)lbl_8053AAF8+0x7f)==1) hit=0;
+    if(*(u8*)((u8*)gGameContext+0x7f)==1) hit=0;
     if(*(s32*)(p+0x250)!=4) {
-        if(!fn_801F2B7C(p,hit,-1,7)) fn_801F2B20(p,5);
+        if(!Actor_HitOverlappingPlayers(p,hit,-1,7)) fn_801F2B20(p,5);
     } else fn_801F2B20(p,5);
     switch(*(u32*)(p+0x240)) {
     case 0:
@@ -135,7 +135,7 @@ extern "C" void fn_802BC9F8(u8* p) {
             SpawnParticleEffect(*(s32*)(p+4),p+0xc,lbl_80540BB8,0x254,0,0,0,0,1);
             SpawnParticleEffect(*(s32*)(p+4),p+0xc,lbl_80540BB8,0x255,0,0,0,0,1);
         }
-        s=(u32*)((u8*)lbl_8053AAF8+GAME_RNG_SEED);
+        s=(u32*)((u8*)gGameContext+GAME_RNG_SEED);
         *s=*s*0x19660d+0x3c6ef35f;
         bits=(*s>>9)|0x3f800000;
         *(u32*)(p+0x27c)=(s32)(lbl_80540BC4*(*(f32*)&bits-lbl_80540BB8))&7;
@@ -229,7 +229,7 @@ extern "C" void fn_802BC9F8(u8* p) {
         if(*(s32*)(p+0x254)==0) ((Actor*)p)->v07();
         break;
     }
-    if(*(s32*)(p+0x250)!=3) fn_8030C210(*(void**)((u8*)lbl_8053AB10+0x24),p+0xc);
+    if(*(s32*)(p+0x250)!=3) Camera_AddFocusPoint(*(void**)((u8*)gGraphicsMgr+0x24),p+0xc);
 }
 
 extern "C" Actor* fn_802BD1A8(Actor* a, s16 n) {
@@ -251,7 +251,7 @@ extern "C" u8 fn_801EE3C0(s32 id);
 extern "C" u8 fn_802D7384(void* mgr, u32 v);
 extern "C" u16 getMapTileId(void* a, s32 b);
 extern "C" s32 SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 // Initialize the actor's spawn settings, stage cell, collision bounds, and particles.
 extern "C" void fn_802BD25C(Actor* actor) {
     struct BoundsWords {
@@ -326,7 +326,7 @@ extern "C" void fn_802BD25C(Actor* actor) {
             } else {
                 *(u32*)((u8*)actor + 0x254) = (actor->field_90 >> 12 & 0xf) << 1;
                 if (*(s32*)((u8*)actor + 0x254) < 0x15) {
-                    u32* randomState = (u32*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED);
+                    u32* randomState = (u32*)((u8*)gGameContext + GAME_RNG_SEED);
                     u32 randomFloatBits;
                     *randomState = *randomState * 0x19660du + 0x3c6ef35fu;
                     randomFloatBits = (*randomState >> 9) | 0x3f800000u;

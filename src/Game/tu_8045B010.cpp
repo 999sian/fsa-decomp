@@ -2,39 +2,36 @@
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 
 
-extern "C" void* fn_8045A640(void*);
-extern "C" u16 fn_8045ABC8(void* param_1, u8* param_2);
-extern "C" void fn_8045AD64(void*);
+#include "JSystem/JAudio/Interface/JAISound.h"
+
+struct SoundInfo_8045A640;
+extern "C" void* fn_8045A640(void*, s16);
+extern "C" u16 fn_8045ABC8(const SoundInfo_8045A640*, JAISoundID);
+extern "C" u16 fn_8045AD64(const SoundInfo_8045A640*, JAISoundID);
 extern "C" void __ct__14WaveControllerFlll(void*, long, long, long);
 extern "C" unsigned char lbl_804B20F8[];
-#pragma mark fn_8045B010
-extern "C" void fn_8045AD64(void* p);
+
 #pragma exceptions off
-#pragma optimize_for_size on
-extern "C" void fn_8045B010(void* p) {
-    fn_8045AD64((char*)p - 4);
+extern "C" u16 fn_8045B010(void* const* base, JAISoundID id) {
+    // Adjust from the secondary vtable to SoundInfo.
+    const SoundInfo_8045A640* info = reinterpret_cast<const SoundInfo_8045A640*>(base - 1);
+    return fn_8045AD64(info, id);
 }
-#pragma optimize_for_size reset
-#pragma exceptions reset
-extern "C" u16 fn_8045B018(void* p, u8* q) {
-    return fn_8045ABC8((u8*)p - 4, q);
+#pragma optimization_level 4
+extern "C" u16 fn_8045B018(void* const* base, JAISoundID id) {
+    const SoundInfo_8045A640* info = reinterpret_cast<const SoundInfo_8045A640*>(base - 1);
+    return fn_8045ABC8(info, id);
 }
-#pragma optimize_for_size reset
-#pragma exceptions reset
-extern "C" void* fn_8045A640(void* p);
-void* fn_8045A640(void* p);
-#pragma tail_call on
-#pragma tailcall on
-#pragma exceptions off
-extern "C" void* fn_8045B020(void* p) {
-    char* q = (char*)p;
-    return fn_8045A640(q - 8);
+#pragma optimization_level reset
+extern "C" void* fn_8045B020(u8* streamMgr, s16 deleteFlag) {
+    // Adjust from JAIStreamDataMgr to the owning SoundInfo before destruction.
+    SoundInfo_8045A640* info = reinterpret_cast<SoundInfo_8045A640*>(streamMgr - 8);
+    return fn_8045A640(info, deleteFlag);
 }
-#pragma exceptions reset
 extern "C" s32 fn_8045A6F4(void* p);
 #pragma exceptions off
-extern "C" s32 fn_8045B028(s32 p) {
-    return fn_8045A6F4((char*)(p - 8));
+extern "C" s32 fn_8045B028(void** streamMgr) {
+    return fn_8045A6F4(&streamMgr[-2]);
 }
 #pragma exceptions reset
 extern "C" void PlayMenuSound(void* a, u32 b, s32 c);

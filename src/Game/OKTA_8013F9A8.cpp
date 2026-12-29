@@ -70,11 +70,11 @@ struct OktaRandom {
     }
 };
 struct OktaGame { u8 pad[GAME_RNG_SEED]; OktaRandom rnd; };
-extern OktaGame* lbl_8053AAF8;
+extern OktaGame* gGameContext;
 extern s32 lbl_8053AB28;
 static inline f32 oktaRand() {
     u32 multiplier = 0x19660d;
-    OktaGame* game = lbl_8053AAF8;
+    OktaGame* game = gGameContext;
     union { f32 f; u32 u; } value;
     game->rnd.seed = game->rnd.seed * multiplier + 0x3c6ef35f;
     value.u = (game->rnd.seed >> 9) | 0x3f800000;
@@ -159,11 +159,11 @@ extern "C" void fn_8013FA08(u8* self) {
 #pragma opt_propagation reset
 #pragma opt_common_subs reset
 extern const f32 lbl_8053CE30;
-extern u8* lbl_8053AB10;
-extern "C" u8 fn_8030C210(void* p, void* v);
+extern u8* gGraphicsMgr;
+extern "C" u8 Camera_AddFocusPoint(void* p, void* v);
 extern "C" void ApproachClamped(u8* p, f32 a, f32 b, f32 c);
-extern "C" u8 fn_801F2618(u8* this_, s32 a, s32 b);
-extern "C" void fn_801F2B7C(u8* this_, s32 a, s32 b, s32 c);
+extern "C" u8 Actor_ResolveTerrainCollision(u8* this_, s32 a, s32 b);
+extern "C" void Actor_HitOverlappingPlayers(u8* this_, s32 a, s32 b, s32 c);
 extern "C" s32 fn_801F3D94(void*,u8);
 extern "C" u8 fn_801F305C(void*);
 extern "C" void Actor_FindNearestPlayer(void*,s32,u16*,s32*,f32*,s32*,s32,s32);
@@ -189,7 +189,7 @@ extern "C" void fn_8013FD50(u8* p) {
     f32 distance = lbl_8053CE28;
     u16 angle = 0;
     int flag;
-    if ((*(u32*)(p+0x90))==2) fn_8030C210(*(void**)(lbl_8053AB10+0x24), p+0xc);
+    if ((*(u32*)(p+0x90))==2) Camera_AddFocusPoint(*(void**)(gGraphicsMgr+0x24), p+0xc);
     ApproachClamped(p+0x260,(*(f32*)(p+0x264)),lbl_8053CE30,(*(f32*)(p+0x26c)));
     flag=1;
     if ((*(u32*)(p+0x90))==1 && (*(s32*)(p+0x108))>0) flag=0;
@@ -212,13 +212,13 @@ extern "C" void fn_8013FD50(u8* p) {
     if(fn_801F3D94(p,(u8)flag)) {
         if((*(u32*)(p+0x90))==1 && (*(s32*)(p+0x108))>0) {
             (*(s32*)(p+0x248))=4; (*(f32*)(p+0x44))=lbl_8053CE28; (*(f32*)(p+0x40))=lbl_8053CE28; (*(f32*)(p+0x3c))=lbl_8053CE28;
-        } else { fn_801F2618(p,0,0); return; }
+        } else { Actor_ResolveTerrainCollision(p,0,0); return; }
     }
     if(fn_801F305C(p)) {
         if((*(u32*)(p+0x90))==1 && (*(s32*)(p+0x108))>0) {
             (*(s32*)(p+0x248))=4; (*(f32*)(p+0x44))=lbl_8053CE28; (*(f32*)(p+0x40))=lbl_8053CE28; (*(f32*)(p+0x3c))=lbl_8053CE28;
             (*(f32*)(p+0x260))=lbl_8053CE4C*(*(f32*)(p+0x268));
-        } else { fn_801F2618(p,0,0); return; }
+        } else { Actor_ResolveTerrainCollision(p,0,0); return; }
     }
     if((*(s32*)(p+0x234))>0) (*(s32*)(p+0x234))--;
 if((*(s32*)(p+0x238))>0) (*(s32*)(p+0x238))--;
@@ -229,28 +229,28 @@ if((*(s32*)(p+0x248))>0) (*(s32*)(p+0x248))--;
     ApproachClamped(p+0x3c,(*(f32*)(p+0x27c)),lbl_8053CE50,lbl_8053CE2C);
     ApproachClamped(p+0x40,(*(f32*)(p+0x280)),lbl_8053CE50,lbl_8053CE2C);
     ((JGeometry::TVec3<f32>*)(p+0xc))->add(*(JGeometry::TVec3<f32>*)(p+0x3c));
-    fn_801F2B7C(p,-100,-1,1);
-    u8 collision=fn_801F2618(p,0,0);
+    Actor_HitOverlappingPlayers(p,-100,-1,1);
+    u8 collision=Actor_ResolveTerrainCollision(p,0,0);
     switch((*(s32*)(p+0x230))) {
     case 0:
         if(collision || (*(s32*)(p+0x234))==0) {
             (*(f32*)(p+0x3c))=lbl_8053CE28; (*(f32*)(p+0x40))=lbl_8053CE28; (*(f32*)(p+0x44))=lbl_8053CE28;
             if((*(u32*)(p+0x90))!=2) {
                 if(!((*(u32*)(p+0x98))&2)) {
-                    if(lbl_8053AAF8->rnd.get_ufloat_1()<lbl_8053CE48) {
+                    if(gGameContext->rnd.get_ufloat_1()<lbl_8053CE48) {
                         { f32 speed=(*(f32*)(p+0x25c)); (*(f32*)(p+0x27c))=lbl_8053CE28; (*(f32*)(p+0x280))=speed; (*(f32*)(p+0x284))=lbl_8053CE28; } (*(s32*)(p+0x98))=2;
                     } else {
                         { f32 speed=-(*(f32*)(p+0x25c)); (*(f32*)(p+0x27c))=lbl_8053CE28; (*(f32*)(p+0x280))=speed; (*(f32*)(p+0x284))=lbl_8053CE28; } (*(s32*)(p+0x98))=3;
                     }
                 } else {
-                    if(lbl_8053AAF8->rnd.get_ufloat_1()<lbl_8053CE48) {
+                    if(gGameContext->rnd.get_ufloat_1()<lbl_8053CE48) {
                         (*(f32*)(p+0x27c))=(*(f32*)(p+0x25c)); (*(f32*)(p+0x280))=lbl_8053CE28; (*(f32*)(p+0x284))=lbl_8053CE28; (*(s32*)(p+0x98))=0;
                     } else {
                         (*(f32*)(p+0x27c))=-(*(f32*)(p+0x25c)); (*(f32*)(p+0x280))=lbl_8053CE28; (*(f32*)(p+0x284))=lbl_8053CE28; (*(s32*)(p+0x98))=1;
                     }
                 }
             }
-            if((*(s32*)(p+0x234))==0) (*(s32*)(p+0x234))=(s32)(lbl_8053CE54*lbl_8053AAF8->rnd.get_ufloat_1())+50;
+            if((*(s32*)(p+0x234))==0) (*(s32*)(p+0x234))=(s32)(lbl_8053CE54*gGameContext->rnd.get_ufloat_1())+50;
         }
         if((*(u32*)(p+0x90))==0 || (*(u32*)(p+0x90))==3) {
             Actor_FindNearestPlayer(p,(*(s32*)(p+0x198)),0,&quad,0,0,0,0);
@@ -267,7 +267,7 @@ if((*(s32*)(p+0x248))>0) (*(s32*)(p+0x248))--;
                     (*(f32*)(p+0x280))=lbl_8053CE5C*JMath::sincosTable_.mTable[(u32)(u16)angle>>5].second;
                 } else { f32 zero=lbl_8053CE28; (*(f32*)(p+0x284))=zero; (*(f32*)(p+0x280))=zero; (*(f32*)(p+0x27c))=zero; }
             }
-            if((*(s32*)(*(u8**)((u8*)lbl_8053AAF8+4)+0x34))%(*(s32*)(p+0x270))==0) {
+            if((*(s32*)(*(u8**)((u8*)gGameContext+4)+0x34))%(*(s32*)(p+0x270))==0) {
                 (*(s32*)(p+0x238))=0; (*(s32*)(p+0x23c))=0;
             }
         }
@@ -327,7 +327,7 @@ case 3: { f32 speed=-(*(f32*)(p+0x25c)); (*(f32*)(p+0x27c))=lbl_8053CE28; (*(f32
                 pos.x+=lbl_8049F1A0[(*(s32*)(p+0x98))*2]; pos.y+=lbl_8049F1A0[(*(s32*)(p+0x98))*2+1];
                 Actor_PlaySound(p,0x4000a,0);
                 s32 id;
-                switch((s32)(lbl_8053CE54*lbl_8053AAF8->rnd.get_ufloat_1())) {
+                switch((s32)(lbl_8053CE54*gGameContext->rnd.get_ufloat_1())) {
                 case 0:id=Actor_Spawn(GetActorPool(),0x52555059,(*(s32*)(p+0x4)),&pos,0x20002);break;
                 default:id=Actor_CreateByID(GetActorPool(),0x4f4b544d,(*(s32*)(p+0x4)),&pos,0,-1,-1);break;
                 }

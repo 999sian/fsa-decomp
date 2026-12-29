@@ -1,7 +1,7 @@
 // TU 0x802153a8-0x802157b8 — Cosmetic Slot/Phase Cycle Helper.
 #include "types.h"
 
-extern "C" u8 fn_801CD580(u8 val);
+extern "C" u8 RandomDirectionExcept(u8 val);
 extern "C" u8 fn_801CD398(u8 val1, u8 val2);
 
 struct CosmeticPhaseState {
@@ -22,7 +22,7 @@ extern "C" u8 fn_802153A8(CosmeticPhaseState* this_) {
         switch (phase) {
         case 0:
             if (this_->mFrameTimer % 5 == 0) {
-                this_->mCurrentVal = fn_801CD580(this_->mCurrentVal);
+                this_->mCurrentVal = RandomDirectionExcept(this_->mCurrentVal);
             }
             if (this_->mFrameTimer >= 0x64) {
                 this_->mPhase = this_->mPhase + 1;
@@ -31,7 +31,7 @@ extern "C" u8 fn_802153A8(CosmeticPhaseState* this_) {
             break;
         case 1:
             if (this_->mFrameTimer % 15 == 0) {
-                this_->mCurrentVal = fn_801CD580(this_->mCurrentVal);
+                this_->mCurrentVal = RandomDirectionExcept(this_->mCurrentVal);
             }
             if (this_->mFrameTimer >= 0x4b) {
                 u8 same = 0;

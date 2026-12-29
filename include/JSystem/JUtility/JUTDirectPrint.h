@@ -32,6 +32,8 @@ public:
     static JUTDirectPrint *getManager() { return sDirectPrint; }
 
 private:
+    enum { GlyphWidth = 6, GlyphHeight = 7, GlyphsPerWord = 5, SecondFontBase = 100 };
+
     static u8 sAsciiTable[128];
     static u32 sFontData[64];
     static u32 sFontData2[77];

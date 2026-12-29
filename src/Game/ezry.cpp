@@ -6,8 +6,8 @@
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JMath/JMath.h"
 
-extern char* lbl_8053AAF8;
-extern void* lbl_8053AED0;
+extern char* gGameContext;
+extern void* gHud;
 extern u8 lbl_80529DEC[];
 extern u8 gSaveSlots[];
 extern const f32 lbl_8053D670;
@@ -25,7 +25,7 @@ extern const f32 lbl_8053D69C;
 extern const f32 lbl_8053D6A0;
 extern "C" void Actor_PlaySound(void* target, s32 soundId, s32 flag);
 extern "C" void* SpawnParticleEffect(u32 id, f32* pos, u32 kind, u32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
-extern "C" void fn_8043D67C(void* mgr, s32 id, s32 arg, s32 flag);
+extern "C" void Hud_ShowMessage(void* mgr, s32 id, s32 arg, s32 flag);
 extern "C" void UpdateEmitterPosition(void* emitter, f32* pos, u32 a, u32 b, u32 c);
 extern "C" void ApproachClamped(void* obj, f32 a, f32 b, f32 c);
 
@@ -34,7 +34,7 @@ static inline u8 ezryCount() {
 }
 
 static inline void ezryPlaySe(s32 id) {
-    fn_8043D67C(lbl_8053AED0, id, 0, ezryCount());
+    Hud_ShowMessage(gHud, id, 0, ezryCount());
 }
 
 static inline void ezrySetFlags(u8* flags, u8 mask) {
@@ -42,7 +42,7 @@ static inline void ezrySetFlags(u8* flags, u8 mask) {
 }
 
 static inline void ezryFirstSighting() {
-    if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
+    if (*(u8*)(gGameContext + 0x7f) == 1) {
         u8* rec = gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8;
         if (!(rec[0x87] & 1)) {
             rec[0x87] |= 1;
@@ -144,14 +144,14 @@ extern "C" void fn_80160650(char* p) {
 extern s32 lbl_8053AB9C;
 extern s32 lbl_8053ABEC;
 extern "C" void Actor_DetachFromArea(void* p);
-extern "C" s32 fn_8023AF14(f32* box, s32 room, u8 flag, f32 r);
+extern "C" s32 FindPlayerInBox(f32* box, s32 room, u8 flag, f32 r);
 extern "C" s32 fn_8023B8E4(f32* box, s32 room, f32* pos, s32 a);
 extern "C" void fn_80236554(s32 i, s32 a, s32 b);
 extern "C" void* GetActorPool(void);
 extern "C" char* ActorPool_GetByHandle(void* mgr, s32 h);
 extern "C" s32 fn_801F2718(void* p, u32 name);
 extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr, u32 param, s32 p6, s32 p7);
-extern "C" void fn_80230FD0(s32 i, s32 v);
+extern "C" void PlayPlayerSoundByIndex(s32 i, s32 v);
 extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" f32* GetPlayerPosition(s32 i);
 extern "C" void* GetAreaManager(void);
@@ -169,7 +169,7 @@ extern "C" void fn_8016088C(char* p) {
             return;
         }
         *(u8*)(p + 0x268) = 1;
-        if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
+        if (*(u8*)(gGameContext + 0x7f) == 1) {
             u8* rec = gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8;
             if (!(rec[0x87] & 1)) {
                 ezrySetFlags(&rec[0x87], 1);
@@ -211,14 +211,14 @@ extern "C" void fn_8016088C(char* p) {
                 }
                 *(s32*)(p + 0x248) += 0x100;
             } else {
-                *(s32*)(p + 0x240) = (s32)(lbl_8053D688 * ((EzryRandom*)(lbl_8053AAF8 + GAME_RNG_SEED))->get_ufloat_1()) + 0x1e;
+                *(s32*)(p + 0x240) = (s32)(lbl_8053D688 * ((EzryRandom*)(gGameContext + GAME_RNG_SEED))->get_ufloat_1()) + 0x1e;
                 *(s32*)(p + 0x24c) = 1;
                 *(f32*)(p + 0x278) = lbl_8053D68C;
                 *(f32*)(p + 0x27c) = lbl_8053D68C;
             }
         } else if (*(s32*)(p + 0x240) == 0) {
-            *(s32*)(p + 0x248) += (s32)(lbl_8053D690 * ((EzryRandom*)(lbl_8053AAF8 + GAME_RNG_SEED))->get_ufloat_1());
-            *(s32*)(p + 0x240) = (s32)(lbl_8053D694 * ((EzryRandom*)(lbl_8053AAF8 + GAME_RNG_SEED))->get_ufloat_1()) + 0x28;
+            *(s32*)(p + 0x248) += (s32)(lbl_8053D690 * ((EzryRandom*)(gGameContext + GAME_RNG_SEED))->get_ufloat_1());
+            *(s32*)(p + 0x240) = (s32)(lbl_8053D694 * ((EzryRandom*)(gGameContext + GAME_RNG_SEED))->get_ufloat_1()) + 0x28;
             *(s32*)(p + 0x24c) = 0;
         }
         f32 box[4];
@@ -232,10 +232,10 @@ extern "C" void fn_8016088C(char* p) {
         box[2] += pos.x;
         box[3] += pos.y;
         u8 flag = 1;
-        if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
+        if (*(u8*)(gGameContext + 0x7f) != 0) {
             flag = 0;
         }
-        s32 idx = fn_8023AF14(box, *(s32*)(p + 4), flag, lbl_8053D68C);
+        s32 idx = FindPlayerInBox(box, *(s32*)(p + 4), flag, lbl_8053D68C);
         if (idx < 0) {
             idx = fn_8023B8E4(box, *(s32*)(p + 4), &pos.x, 1);
         }
@@ -270,11 +270,11 @@ extern "C" void fn_8016088C(char* p) {
     }
     case 2:
         if (*(s32*)(p + 0x254) < 0) {
-            fn_80230FD0(*(s32*)(p + 0x244), 0x2000b);
+            PlayPlayerSoundByIndex(*(s32*)(p + 0x244), 0x2000b);
         } else {
             Actor_PlaySound(p, 0x400c8, 0);
         }
-        if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
+        if (*(u8*)(gGameContext + 0x7f) == 1) {
             u8* cnt = &lbl_80529DEC[SHARED_FLAG_OFFSET(0x24f)];
             if (*cnt < 99) {
                 (*cnt)++;
@@ -342,7 +342,7 @@ extern "C" void fn_8016088C(char* p) {
                 void* manager = *(void**)(GetParticleSystem() + 0xc);
                 forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, *(void**)(p + 0x294));
             }
-            if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
+            if (*(u8*)(gGameContext + 0x7f) == 1) {
                 ezryPlaySe(0x33a);
             }
             *(u8*)(p + 0x11c) = 0;
@@ -417,8 +417,8 @@ extern "C" void fn_8016088C(char* p) {
 
 extern "C" void* SpawnParticleEffect(u32 id, f32* pos, u32 kind, u32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
 extern "C" void Actor_PlaySound(void* target, s32 soundId, s32 flag);
-extern char* lbl_8053AAF8;
-extern void* lbl_8053AED0;
+extern char* gGameContext;
+extern void* gHud;
 extern u8 lbl_80529DEC[];
 extern u8 gSaveSlots[];
 extern const f32 lbl_8053D688;
@@ -479,7 +479,7 @@ struct EzryActor {
     /* 0x290 */ void* mEmitters[2];
 };
 
-#define EZRY_RND() (((EzryRandom*)(lbl_8053AAF8 + GAME_RNG_SEED))->get_ufloat_1())
+#define EZRY_RND() (((EzryRandom*)(gGameContext + GAME_RNG_SEED))->get_ufloat_1())
 
 
 // EZRY init: sets its hit box, timers and random wander, reads kind, switch and target player from the
@@ -556,7 +556,7 @@ extern "C" void Ezry_Init(char* p) {
     ezry->mEmitters[1] = SpawnParticleEffect(ezry->mRoom, ezry->mPos, 0x184, 0, 0, 0, 0, 1, lbl_8053D670);
     s32 state = ezry->mState;
     if (state == 0 || state == 5) {
-        if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
+        if (*(u8*)(gGameContext + 0x7f) == 1) {
             u8* save = gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8;
             if (!(save[0x87] & 1)) {
                 ezrySetFlags(&save[0x87], 1);

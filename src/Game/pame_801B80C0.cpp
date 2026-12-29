@@ -139,7 +139,7 @@ extern "C" void* ActorPool_GetByHandle(void* base, s32 id);
 extern "C" void v07__5ActorFv(void* this_);
 extern "C" void Actor_GetHitBox(void* this_, void* out);
 extern "C" void fn_802397B4(void* in, u32 a, u32 b);
-extern "C" u8 fn_801F2B7C(void* this_, u32 a, s32 b, u32 c);
+extern "C" u8 Actor_HitOverlappingPlayers(void* this_, u32 a, s32 b, u32 c);
 extern "C" void fn_80236074(s32 player, s32 amount, s32 c);
 
 static inline void pameDropRupees(u8* this_) {
@@ -189,7 +189,7 @@ extern "C" u8 fn_801B83F4(u8* this_) {
             Actor_GetHitBox(this_, buf);
             fn_802397B4(buf, *(u32*)(this_ + 4), *(u32*)(this_ + 0x198));
         } else {
-            hit = fn_801F2B7C(this_, *(u32*)(this_ + 0x114), -1, 1);
+            hit = Actor_HitOverlappingPlayers(this_, *(u32*)(this_ + 0x114), -1, 1);
             u8 mask = hit;
             if (mask != 0 && *(s32*)(this_ + 0x248) == 5) {
                 for (s32 i = 0; i < 4; i++) {
@@ -242,7 +242,7 @@ extern "C" void fn_801B8150(u8* this_) {
 
 extern "C" void ItemBase_Init(void* this_);
 extern "C" s32 RandomInt(s32 n);
-extern "C" void fn_801D2608(void* obj, void* tbl, u32 n);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void* obj, void* tbl, u32 n);
 extern "C" void AnmSeqCtrl_SetSeq(void* obj, s32 a, s32 b, s32 c);
 extern "C" void fn_801D1D60(void* obj);
 extern u8 lbl_8053A120[8];
@@ -280,7 +280,7 @@ extern "C" void fn_801B9378(u8* this_) {
     *(s32*)(this_ + 0x250) = RandomInt(0x10) + 0x1e;
     *(f32*)(this_ + 0x254) = 0.35f;
     *(f32*)(this_ + 0x258) = 0.35f;
-    fn_801D2608(this_ + 0x270, lbl_8053A120, 2);
+    AnmSeqCtrl_SetSequenceTable(this_ + 0x270, lbl_8053A120, 2);
     AnmSeqCtrl_SetSeq(this_ + 0x270, 0, 2, 0);
     fn_801D1D60(this_ + 0x270);
 }

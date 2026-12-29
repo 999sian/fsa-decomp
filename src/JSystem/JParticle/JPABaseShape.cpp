@@ -1035,7 +1035,6 @@ void JPADrawLine(JPAEmitterWorkData *work, JPABaseParticle *particle)
 
     JGeometry::TVec3f position1(particle->mPosition);
     JGeometry::TVec3f position2;
-    f32 zero = 0.0f;
 
     particle->getVelVec(&position2);
     if (position2.isZero())
@@ -1048,9 +1047,14 @@ void JPADrawLine(JPAEmitterWorkData *work, JPABaseParticle *particle)
 
     GXBegin(GX_LINES, GX_VTXFMT1, 2);
     GXPosition3f32(position1.x, position1.y, position1.z);
-    GXTexCoord2f32(zero, zero);
-    GXPosition3f32(position2.x, position2.y, position2.z);
-    GXTexCoord2f32(zero, 1.0f);
+    f32 z0 = 0.0f;
+    GXWGFifo.f32 = z0;
+    (volatile f32&)GXWGFifo.f32 = z0;
+    GXWGFifo.f32 = (volatile f32&)position2.x;
+    GXWGFifo.f32 = position2.y;
+    GXWGFifo.f32 = position2.z;
+    GXWGFifo.f32 = z0;
+    (volatile f32&)GXWGFifo.f32 = 1.0f;
     GXEnd();
 
     GXSetVtxDesc(GX_VA_POS, GX_INDEX8);
@@ -1343,67 +1347,66 @@ void JPADrawParticleCallBack(JPAEmitterWorkData *workData, JPABaseParticle *part
     emt->mParticleCallback->draw(emt, particle);
 }
 
-// this function is a mess, clean this up someday?
-void makeColorTable(GXColor **colorTable, const JPAClrAnmKeyData *data, u8 a2, s16 size, JKRHeap *heap)
+// Allocates a per-frame GXColor table and linearly interpolates RGBA channels between color animation keyframes.
+void makeColorTable(GXColor **colorTable, const JPAClrAnmKeyData *keyData, u8 keyCount, s16 maxFrame, JKRHeap *heap)
 {
-    void *p_clr_tbl = JKRAllocFromHeap(heap, (size + 1) * sizeof(GXColor), 4);
-#line 1523
-    JUT_ASSERT(p_clr_tbl);
+    void *tableMem = JKRAllocFromHeap(heap, (maxFrame + 1) * sizeof(GXColor), 4);
+    JUT_ASSERT(tableMem);
 
-    f32 r_step, g_step, b_step, a_step;
-    r_step = g_step = b_step = a_step = 0.0f;
+    f32 stepR, stepG, stepB, stepA;
+    stepR = stepG = stepB = stepA = 0.0f;
 
-    f32 diff_r, diff_g, diff_b, diff_a;
-    
-    f32 r, g, b, a;
-    diff_r = r = data[0].color.r;
-    diff_g = g = data[0].color.g;
-    diff_b = b = data[0].color.b;
-    diff_a = a = data[0].color.a;
-    f32 base_step = 0.0f;
-    int j = 0;
+    f32 nextR, nextG, nextB, nextA;
 
-    for (s16 i = 0; i < size + 1; i++)
+    f32 curR, curG, curB, curA;
+    nextR = curR = keyData[0].color.r;
+    nextG = curG = keyData[0].color.g;
+    nextB = curB = keyData[0].color.b;
+    nextA = curA = keyData[0].color.a;
+    f32 invFrameSpan = 0.0f;
+    int keyIdx = 0;
+
+    for (s16 frame = 0; frame < maxFrame + 1; frame++)
     {
-        if (i == data[j].index)
+        if (frame == keyData[keyIdx].index)
         {
-            ((GXColor *)p_clr_tbl)[i] = data[j].color;
-            r = data[j].color.r;
-            g = data[j].color.g;
-            b = data[j].color.b;
-            a = data[j].color.a;
-            j++;
-            if (j < a2)
+            ((GXColor *)tableMem)[frame] = keyData[keyIdx].color;
+            curR = keyData[keyIdx].color.r;
+            curG = keyData[keyIdx].color.g;
+            curB = keyData[keyIdx].color.b;
+            curA = keyData[keyIdx].color.a;
+            keyIdx++;
+            if (keyIdx < keyCount)
             {
-                diff_r = (data[j].color.r);
-                diff_g = (data[j].color.g);
-                diff_b = (data[j].color.b);
-                diff_a = (data[j].color.a);
-                base_step = (1.0f / (data[j].index - (data + j - 1)->index));
+                nextR = (keyData[keyIdx].color.r);
+                nextG = (keyData[keyIdx].color.g);
+                nextB = (keyData[keyIdx].color.b);
+                nextA = (keyData[keyIdx].color.a);
+                invFrameSpan = (1.0f / (keyData[keyIdx].index - (keyData + keyIdx - 1)->index));
 
-                r_step = base_step * (diff_r - r);
-                g_step = base_step * (diff_g - g);
-                b_step = base_step * (diff_b - b);
-                a_step = base_step * (diff_a - a);
+                stepR = invFrameSpan * (nextR - curR);
+                stepG = invFrameSpan * (nextG - curG);
+                stepB = invFrameSpan * (nextB - curB);
+                stepA = invFrameSpan * (nextA - curA);
             }
             else
             {
-                r_step = g_step = b_step = a_step = 0.0f;
+                stepR = stepG = stepB = stepA = 0.0f;
             }
         }
         else
         {
-            r += r_step;
-            ((GXColor *)p_clr_tbl)[i].r = r;
-            g += g_step;
-            ((GXColor *)p_clr_tbl)[i].g = g;
-            b += b_step;
-            ((GXColor *)p_clr_tbl)[i].b = b;
-            a += a_step;
-            ((GXColor *)p_clr_tbl)[i].a = a;
+            curR += stepR;
+            ((GXColor *)tableMem)[frame].r = curR;
+            curG += stepG;
+            ((GXColor *)tableMem)[frame].g = curG;
+            curB += stepB;
+            ((GXColor *)tableMem)[frame].b = curB;
+            curA += stepA;
+            ((GXColor *)tableMem)[frame].a = curA;
         }
     }
-    *colorTable = ((GXColor *)p_clr_tbl);
+    *colorTable = ((GXColor *)tableMem);
 }
 
 GXBlendMode JPABaseShape::st_bm[3] = {GX_BM_NONE, GX_BM_BLEND, GX_BM_LOGIC};

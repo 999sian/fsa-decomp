@@ -16,11 +16,11 @@ struct FsaHeapUser {
 
 extern "C" char lbl_804B1D10[];
 extern "C" void* lbl_8053AF30;
-extern "C" void* lbl_8053AB10;
+extern "C" void* gGraphicsMgr;
 extern "C" f32 lbl_80543DC0;
-extern "C" void fn_8013B490(void*);
+extern "C" void Graphics_SetOrthoPort(void*);
 extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(void*, f32, f32, void*);
-extern "C" void* lbl_8053AAF8;
+extern "C" void* gGameContext;
 extern "C" void* sCurrentHeap__7JKRHeap;
 extern "C" void becomeCurrentHeap__7JKRHeapFv(void*);
 extern "C" void freeAll__7JKRHeapFv(void*);
@@ -39,13 +39,13 @@ extern "C" int StaffRoll_RequestPage(u8* p, u8 param_2)
         p[0x15] = param_2;
         p[0x16] = 1;
         oldHeap = sCurrentHeap__7JKRHeap;
-        becomeCurrentHeap__7JKRHeapFv(*(void**)((u8*)*(void**)((u8*)lbl_8053AAF8 + 4) + 0x30));
+        becomeCurrentHeap__7JKRHeapFv(*(void**)((u8*)*(void**)((u8*)gGameContext + 4) + 0x30));
         if (*(void**)(p + 8) != NULL) {
             FsaHeapUser* obj = *(FsaHeapUser**)(p + 8);
             obj->m0(1);
         }
         *(void**)(p + 8) = NULL;
-        freeAll__7JKRHeapFv(*(void**)((u8*)*(void**)((u8*)lbl_8053AAF8 + 4) + 0x30));
+        freeAll__7JKRHeapFv(*(void**)((u8*)*(void**)((u8*)gGameContext + 4) + 0x30));
         becomeCurrentHeap__7JKRHeapFv(oldHeap);
     } else if (p[0x16] == 0) {
         p[0x15] = param_2;
@@ -57,8 +57,8 @@ extern "C" int StaffRoll_RequestPage(u8* p, u8 param_2)
 extern "C" void StaffRoll_Draw(u8* p)
 {
     if (p[0x14] != 0 && p[0x16] == 3 && *(void**)(p + 8) != NULL) {
-        fn_8013B490(lbl_8053AB10);
-        draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(p + 8), lbl_80543DC0, lbl_80543DC0, *(void**)((u8*)lbl_8053AB10 + 0x10));
+        Graphics_SetOrthoPort(gGraphicsMgr);
+        draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(p + 8), lbl_80543DC0, lbl_80543DC0, *(void**)((u8*)gGraphicsMgr + 0x10));
         p[0x14] = 0;
     }
 }
@@ -84,10 +84,10 @@ extern "C" void StaffRoll_UpdateLoad(u8* staff)
 
     if (staff[0x16] == 1 || staff[0x16] == 2) {
         void* oldHeap = sCurrentHeap__7JKRHeap;
-        becomeCurrentHeap__7JKRHeapFv(*(void**)((u8*)*(void**)((u8*)lbl_8053AAF8 + 4) + 0x30));
+        becomeCurrentHeap__7JKRHeapFv(*(void**)((u8*)*(void**)((u8*)gGameContext + 4) + 0x30));
         if (staff[0x16] == 1) {
             snprintf(archivePath, 0x1f, "/GC4Sword_usa/staff/staff%d.arc", staff[0x15] + 1);
-            *(void**)(staff + 0xc) = ArchiveLoader_Request(archivePath, 0, *(void**)((u8*)*(void**)((u8*)lbl_8053AAF8 + 4) + 0x30));
+            *(void**)(staff + 0xc) = ArchiveLoader_Request(archivePath, 0, *(void**)((u8*)*(void**)((u8*)gGameContext + 4) + 0x30));
             staff[0x16] = 2;
         }
         if (*(void**)(staff + 0xc) != NULL) {
@@ -123,22 +123,22 @@ extern "C" void* fn_8044BCA4(u8* p, s16 param_2)
         *(char**)p = lbl_804B1D10;
         if (*(void**)(p + 4) != 0) {
             oldHeap = sCurrentHeap__7JKRHeap;
-            becomeCurrentHeap__7JKRHeapFv(*(void**)((u8*)*(void**)((u8*)lbl_8053AAF8 + 4) + 0x30));
+            becomeCurrentHeap__7JKRHeapFv(*(void**)((u8*)*(void**)((u8*)gGameContext + 4) + 0x30));
             if (*(void**)(p + 4) != 0) {
                 ((FsaHeapUser*)*(void**)(p + 4))->m0(1);
             }
             *(void**)(p + 4) = 0;
-            freeAll__7JKRHeapFv(*(void**)((u8*)*(void**)((u8*)lbl_8053AAF8 + 4) + 0x30));
+            freeAll__7JKRHeapFv(*(void**)((u8*)*(void**)((u8*)gGameContext + 4) + 0x30));
             becomeCurrentHeap__7JKRHeapFv(oldHeap);
         }
         if (*(void**)(p + 8) != 0) {
             oldHeap = sCurrentHeap__7JKRHeap;
-            becomeCurrentHeap__7JKRHeapFv(*(void**)((u8*)*(void**)((u8*)lbl_8053AAF8 + 4) + 0x30));
+            becomeCurrentHeap__7JKRHeapFv(*(void**)((u8*)*(void**)((u8*)gGameContext + 4) + 0x30));
             if (*(void**)(p + 8) != 0) {
                 ((FsaHeapUser*)*(void**)(p + 8))->m0(1);
             }
             *(void**)(p + 8) = 0;
-            freeAll__7JKRHeapFv(*(void**)((u8*)*(void**)((u8*)lbl_8053AAF8 + 4) + 0x30));
+            freeAll__7JKRHeapFv(*(void**)((u8*)*(void**)((u8*)gGameContext + 4) + 0x30));
             becomeCurrentHeap__7JKRHeapFv(oldHeap);
         }
         lbl_8053AF30 = 0;

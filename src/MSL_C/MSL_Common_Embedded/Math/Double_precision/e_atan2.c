@@ -53,15 +53,11 @@ static f64
     pi     = 3.1415926535897931160E+00,             /* 0x400921FB, 0x54442D18 */
     pi_lo  = 1.2246467991473531772E-16;             /* 0x3CA1A626, 0x33145C07 */
 
-#ifdef __STDC__
+/* fdlibm atan2(y, x): the angle of the point (x, y) in [-pi, pi], with the IEEE special cases for NaN, zero and infinity. */
 f64 __ieee754_atan2(f64 y, f64 x)
-#else
-f64 __ieee754_atan2(y, x)
-f64 y, x;
-#endif
 {
 	f64 z;
-	int k, m, hx, hy, ix, iy;
+	int expDiff, signs, hx, hy, ix, iy;
 	uint lx, ly;
 
 	hx = __HI(x);
@@ -73,12 +69,12 @@ f64 y, x;
 	if (((ix | ((lx | -lx) >> 31)) > 0x7ff00000) || ((iy | ((ly | -ly) >> 31)) > 0x7ff00000)) /* x or y is NaN */
 		return x + y;
 	if ((hx - 0x3ff00000 | lx) == 0)
-		return atan(y);                      /* x=1.0 */
-	m = ((hy >> 31) & 1) | ((hx >> 30) & 2); /* 2*sign(x)+sign(y) */
+		return atan(y);                          /* x=1.0 */
+	signs = ((hy >> 31) & 1) | ((hx >> 30) & 2); /* 2*sign(x)+sign(y) */
 
 	/* when y = 0 */
 	if ((iy | ly) == 0) {
-		switch (m) {
+		switch (signs) {
 		case 0:
 		case 1:
 			return y; /* atan(+-0,+anything)=+-0 */
@@ -95,7 +91,7 @@ f64 y, x;
 	/* when x is INF */
 	if (ix == 0x7ff00000) {
 		if (iy == 0x7ff00000) {
-			switch (m) {
+			switch (signs) {
 			case 0:
 				return pi_o_4 + tiny; /* atan(+INF,+INF) */
 			case 1:
@@ -106,7 +102,7 @@ f64 y, x;
 				return -3.0 * pi_o_4 - tiny; /*atan(-INF,-INF)*/
 			}
 		} else {
-			switch (m) {
+			switch (signs) {
 			case 0:
 				return zero; /* atan(+...,+INF) */
 			case 1:
@@ -123,14 +119,14 @@ f64 y, x;
 		return (hy < 0) ? -pi_o_2 - tiny : pi_o_2 + tiny;
 
 	/* compute y/x */
-	k = (iy - ix) >> 20;
-	if (k > 60)
+	expDiff = (iy - ix) >> 20;
+	if (expDiff > 60)
 		z = pi_o_2 + 0.5 * pi_lo; /* |y/x| >  2**60 */
-	else if (hx < 0 && k < -60)
+	else if (hx < 0 && expDiff < -60)
 		z = 0.0; /* |y|/x < -2**60 */
 	else
 		z = atan(__fabs(y / x)); /* safe to do y/x */
-	switch (m) {
+	switch (signs) {
 	case 0:
 		return z; /* atan(+,+) */
 	case 1:

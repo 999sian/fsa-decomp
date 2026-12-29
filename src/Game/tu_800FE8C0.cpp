@@ -143,7 +143,7 @@ extern "C" void AnimSeq_Update(AnimSeq* anim) {
 
 // fn_800FEB78(this, opcode): a "SetOpcode" trigger for the same class as
 // AnimSeq_Update (the event-script player generalized from the
-// rupee-container's fn_800FA6B0) - sets this->0x0=opcode, this->0x4=0xa
+// rupee-container's WRTC_UpdateSpriteAnimation) - sets this->0x0=opcode, this->0x4=0xa
 // (a sentinel guaranteed not to equal any real opcode, forcing
 // AnimSeq_Update's state-change reset on its next call), and this->0xc=0,
 // then calls AnimSeq_Update(this) once immediately.

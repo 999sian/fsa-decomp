@@ -7,9 +7,9 @@
 
 struct Actor;
 extern "C" void detach__5ActorFv(Actor* a);
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern void* lbl_8053AD70;
-extern void* lbl_8053AB10;
+extern void* gGraphicsMgr;
 extern f32 lbl_80542730;
 extern f32 lbl_80542740;
 extern const f32 lbl_80542744;
@@ -50,10 +50,10 @@ extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, DrawRec*
 extern s32 lbl_80472288[];
 extern const char lbl_80472298[];
 extern f32 lbl_80542750;
-extern "C" void fn_801EBA14(void* p);
+extern "C" void EffectRing_InitParams(void* p);
 extern "C" void* GetAreaManager(void);
 extern "C" void EffectRing_Start(void* a, s32 b, void* c);
-extern "C" void fn_8018330C(s32* p);
+extern "C" void Graphics_GetPackedColor(s32* p);
 extern const f32 lbl_80542734;
 extern const f32 lbl_80542738;
 extern const f32 lbl_8054273C;
@@ -95,12 +95,12 @@ extern "C" void fn_80354030(char* tugf) {
     };
 
     if (*(s32*)(tugf + state) != 0) {
-        char* manager = *(char**)((char*)lbl_8053AB10 + 0x30);
+        char* manager = *(char**)((char*)gGraphicsMgr + 0x30);
         if (*(u8*)(manager + 0x284) == 0) {
             *(u8*)(manager + 0x284) = 1;
             *(f32*)(manager + 0x28c) = 1.0f;
         }
-        manager = *(char**)((char*)lbl_8053AB10 + 0x24);
+        manager = *(char**)((char*)gGraphicsMgr + 0x24);
         if (*(u8*)(manager + 0x7f4) == 0) {
             *(u8*)(manager + 0x7f5) = 1;
         }
@@ -108,9 +108,9 @@ extern "C" void fn_80354030(char* tugf) {
 
     switch (*(s32*)(tugf + state)) {
     case 0:
-        fn_80134FC4(lbl_8053AAF8, 1);
+        fn_80134FC4(gGameContext, 1);
         fn_8037AE00(lbl_8053AD70);
-        fn_80134FBC(lbl_8053AAF8, 1);
+        fn_80134FBC(gGameContext, 1);
         *(s32*)(tugf + stateTimer) = 0x3c;
         *(s32*)(tugf + state) = 1;
         break;
@@ -194,14 +194,14 @@ calculateAngle:
         }
         break;
     case 4:
-        fn_80134FC4(lbl_8053AAF8, 0);
+        fn_80134FC4(gGameContext, 0);
         fn_8037AE30(lbl_8053AD70);
         for (s32 player = 0; player < 4; player++) {
             HitPlayerGroup(player, 0x28, tugf + 0xc, 0x12);
         }
         *(u8*)(tugf + 0x28c) = 1;
         *(f32*)(tugf + 0x288) = lbl_8054273C;
-        fn_80134FBC(lbl_8053AAF8, 0);
+        fn_80134FBC(gGameContext, 0);
         detach__5ActorFv((Actor*)tugf);
         break;
     }
@@ -210,66 +210,78 @@ calculateAngle:
     fn_8013A884(&rgba);
 }
 
-extern "C" void fn_803545A4(void* this_) {
+extern "C" void Tugf_Init(void* actor) {
+    // Start the ring beyond the right edge and set up the flight target and RGB fade.
+    enum {
+        targetX = 0x290, targetY = 0x294,
+        desiredVx = 0x2a0, desiredVy = 0x2a4,
+        state = 0x2b8, frameTimer = 0x2bc, stateTimer = 0x2c0,
+        turnTimer = 0x2c4, frame = 0x2c8, heading = 0x2cc, targetHeading = 0x2d0,
+        baseColor = 0x2d4, red = 0x2d8, green = 0x2dc, blue = 0x2e0, alpha = 0x2e4,
+        redStep = 0x2e8, greenStep = 0x2ec, blueStep = 0x2f0,
+        position = 0xC, posY = 0x10, posZ = 0x14, velocityX = 0x3C,
+        ring = 0x230, ringParams = 0x23C, flightWidth = 0x298, flightHeight = 0x29C,
+        areaBounds = 0x2A8, minY = 0x2AC, maxX = 0x2B0, maxY = 0x2B4
+    };
     struct {
-        s32 a;
-        s32 b;
-        f32 c[7];
-        s16 d;
-    } rec;
+        s32 mode0;
+        s32 mode1;
+        f32 values[7];
+        s16 angleStep;
+    } params;
     u32 color;
-    char* p;
-    char* tugf = (char*)this_;
+    char* areaManager;
+    char* tugf = (char*)actor;
 
-    fn_801EBA14(&rec);
-    p = (char*)GetAreaManager();
-    *(JGeometry::TBox2<f32>*)(tugf + 0x2a8) = *(JGeometry::TBox2<f32>*)(p + 0xcc);
-    *(f32*)(tugf + 0xc) = lbl_80542768 + *(f32*)(tugf + 0x2b0);
-    *(f32*)(tugf + 0x10) = (*(f32*)(tugf + 0x2ac) + *(f32*)(tugf + 0x2b4)) / 2.0f + lbl_80542734;
-    *(f32*)(tugf + 0x14) = lbl_8054276C;
-    rec.a = 1;
-    rec.b = 1;
-    rec.c[0] = lbl_8054276C;
-    rec.c[1] = lbl_80542770;
-    rec.c[2] = lbl_80542774;
-    *(s32*)(tugf + 0x23c) = 1;
-    *(s32*)(tugf + 0x240) = rec.b;
-    *(f32*)(tugf + 0x244) = rec.c[0];
-    *(f32*)(tugf + 0x248) = rec.c[1];
-    *(f32*)(tugf + 0x24c) = rec.c[2];
-    *(f32*)(tugf + 0x250) = rec.c[3];
-    *(f32*)(tugf + 0x254) = rec.c[4];
-    *(f32*)(tugf + 0x258) = rec.c[5];
-    *(f32*)(tugf + 0x25c) = rec.c[6];
-    *(s16*)(tugf + 0x260) = rec.d;
-    EffectRing_Start(tugf + 0x230, 0, tugf + 0xc);
-    *(s32*)(tugf + 0x2c8) = 0;
-    *(s32*)(tugf + 0x2bc) = 0;
-    *(s32*)(tugf + 0x2c0) = 0;
+    EffectRing_InitParams(&params);
+    areaManager = (char*)GetAreaManager();
+    *(JGeometry::TBox2<f32>*)(tugf + areaBounds) = *(JGeometry::TBox2<f32>*)(areaManager + 0xcc);
+    *(f32*)(tugf + position) = lbl_80542768 + *(f32*)(tugf + maxX);
+    *(f32*)(tugf + posY) = (*(f32*)(tugf + minY) + *(f32*)(tugf + maxY)) / 2.0f + lbl_80542734;
+    *(f32*)(tugf + posZ) = lbl_8054276C;
+    params.mode0 = 1;
+    params.mode1 = 1;
+    params.values[0] = lbl_8054276C;
+    params.values[1] = lbl_80542770;
+    params.values[2] = lbl_80542774;
+    *(s32*)(tugf + ringParams) = 1;
+    *(s32*)(tugf + ringParams + 0x4) = params.mode1;
+    *(f32*)(tugf + ringParams + 0x8) = params.values[0];
+    *(f32*)(tugf + ringParams + 0xc) = params.values[1];
+    *(f32*)(tugf + ringParams + 0x10) = params.values[2];
+    *(f32*)(tugf + ringParams + 0x14) = params.values[3];
+    *(f32*)(tugf + ringParams + 0x18) = params.values[4];
+    *(f32*)(tugf + ringParams + 0x1c) = params.values[5];
+    *(f32*)(tugf + ringParams + 0x20) = params.values[6];
+    *(s16*)(tugf + ringParams + 0x24) = params.angleStep;
+    EffectRing_Start(tugf + 0x230, 0, tugf + position);
+    *(s32*)(tugf + frame) = 0;
+    *(s32*)(tugf + frameTimer) = 0;
+    *(s32*)(tugf + stateTimer) = 0;
     *(f32*)(tugf + 0x2f4) = lbl_8054273C;
-    *(f32*)(tugf + 0x290) = (*(f32*)(tugf + 0x2a8) - *(f32*)(tugf + 0x2b0)) * lbl_80542738 + *(f32*)(tugf + 0x2b0);
-    *(f32*)(tugf + 0x294) = (*(f32*)(tugf + 0x2ac) - *(f32*)(tugf + 0x2b4)) * lbl_80542738 + *(f32*)(tugf + 0x2b4);
-    *(f32*)(tugf + 0x294) = *(f32*)(tugf + 0x294) + lbl_80542734;
-    *(f32*)(tugf + 0x2a4) = lbl_8054273C;
-    *(f32*)(tugf + 0x2a0) = lbl_8054273C;
-    *(f32*)(tugf + 0x298) = (*(f32*)(tugf + 0x2b0) - *(f32*)(tugf + 0x2a8)) - lbl_80542734;
-    *(f32*)(tugf + 0x29c) = (*(f32*)(tugf + 0x2b4) - *(f32*)(tugf + 0x2ac)) - lbl_80542734;
-    *(s32*)(tugf + 0x2c4) = 0;
+    *(f32*)(tugf + targetX) = (*(f32*)(tugf + areaBounds) - *(f32*)(tugf + maxX)) * lbl_80542738 + *(f32*)(tugf + maxX);
+    *(f32*)(tugf + targetY) = (*(f32*)(tugf + minY) - *(f32*)(tugf + maxY)) * lbl_80542738 + *(f32*)(tugf + maxY);
+    *(f32*)(tugf + targetY) = *(f32*)(tugf + targetY) + lbl_80542734;
+    *(f32*)(tugf + desiredVy) = lbl_8054273C;
+    *(f32*)(tugf + desiredVx) = lbl_8054273C;
+    *(f32*)(tugf + flightWidth) = (*(f32*)(tugf + maxX) - *(f32*)(tugf + areaBounds)) - lbl_80542734;
+    *(f32*)(tugf + flightHeight) = (*(f32*)(tugf + maxY) - *(f32*)(tugf + minY)) - lbl_80542734;
+    *(s32*)(tugf + turnTimer) = 0;
     *(s16*)(tugf + 0x2ce) = 0;
-    *(s16*)(tugf + 0x2cc) = 0;
-    *(s16*)(tugf + 0x2d0) = 0;
+    *(s16*)(tugf + heading) = 0;
+    *(s16*)(tugf + targetHeading) = 0;
     *(u8*)(tugf + 0x2f8) = 1;
-    fn_8018330C((s32*)&color);
-    *(u32*)(tugf + 0x2d4) = color;
-    *(f32*)(tugf + 0x2d8) = (u8)(*(u32*)(tugf + 0x2d4) >> 24);
-    *(f32*)(tugf + 0x2dc) = (u8)(*(u32*)(tugf + 0x2d4) >> 16);
-    *(f32*)(tugf + 0x2e0) = (u8)(*(u32*)(tugf + 0x2d4) >> 8);
-    *(f32*)(tugf + 0x2e4) = (u8)*(u32*)(tugf + 0x2d4);
-    *(f32*)(tugf + 0x2e8) = -(lbl_80542778 * *(f32*)(tugf + 0x2d8)) / lbl_8054277C;
-    *(f32*)(tugf + 0x2ec) = -(lbl_80542778 * *(f32*)(tugf + 0x2dc)) / lbl_8054277C;
-    *(f32*)(tugf + 0x2f0) = -(lbl_80542778 * *(f32*)(tugf + 0x2e0)) / lbl_8054277C;
-    *(f32*)(tugf + 0x3c) = lbl_80542780;
-    *(s32*)(tugf + 0x2b8) = 0;
+    Graphics_GetPackedColor((s32*)&color);
+    *(u32*)(tugf + baseColor) = color;
+    *(f32*)(tugf + red) = (u8)(*(u32*)(tugf + baseColor) >> 24);
+    *(f32*)(tugf + green) = (u8)(*(u32*)(tugf + baseColor) >> 16);
+    *(f32*)(tugf + blue) = (u8)(*(u32*)(tugf + baseColor) >> 8);
+    *(f32*)(tugf + alpha) = (u8)*(u32*)(tugf + baseColor);
+    *(f32*)(tugf + redStep) = -(lbl_80542778 * *(f32*)(tugf + red)) / lbl_8054277C;
+    *(f32*)(tugf + greenStep) = -(lbl_80542778 * *(f32*)(tugf + green)) / lbl_8054277C;
+    *(f32*)(tugf + blueStep) = -(lbl_80542778 * *(f32*)(tugf + blue)) / lbl_8054277C;
+    *(f32*)(tugf + velocityX) = lbl_80542780;
+    *(s32*)(tugf + state) = 0;
 }
 
 

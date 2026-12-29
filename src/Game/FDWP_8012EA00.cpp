@@ -22,11 +22,11 @@ extern "C" void fn_8023077C(void);
 extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119998(void* mgr, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_802D9FF4(void* rec, u32 a, u32 b);
+extern "C" void AreaManager_SetDestination(void* rec, u32 a, u32 b);
 extern "C" void fn_80136798(void* obj, int id, int arg);
 void operator delete(void* p);
 extern void* lbl_8049E8F8[];
-extern u8* lbl_8053AAF8;
+extern u8* gGameContext;
 
 class FDWP_Actor {
 public:
@@ -85,7 +85,7 @@ extern "C" void FDWP_Update(FDWP_Actor* this_) {
         bottom += this_->mPosY;
         BOOL allInside;
         for (s32 player = 0; player < 4; player++) {
-            if (lbl_8053AAF8[0x82] & (u8)(1 << player)) {
+            if (gGameContext[0x82] & (u8)(1 << player)) {
                 if (!Player_IsEnabled(player)) {
                     allInside = FALSE;
                     goto done;
@@ -126,8 +126,8 @@ extern "C" void FDWP_Update(FDWP_Actor* this_) {
             case 0:
                 break;
             case 2:
-                fn_802D9FF4(GetAreaManager(), this_->mDestArea, this_->mDestRoom);
-                fn_80136798(lbl_8053AAF8, 0xF, 0);
+                AreaManager_SetDestination(GetAreaManager(), this_->mDestArea, this_->mDestRoom);
+                fn_80136798(gGameContext, 0xF, 0);
                 break;
             }
         }
@@ -145,8 +145,8 @@ extern "C" void FDWP_Update(FDWP_Actor* this_) {
             case 0:
                 break;
             case 2:
-                fn_802D9FF4(GetAreaManager(), this_->mDestArea, this_->mDestRoom);
-                fn_80136798(lbl_8053AAF8, 0xF, 0);
+                AreaManager_SetDestination(GetAreaManager(), this_->mDestArea, this_->mDestRoom);
+                fn_80136798(gGameContext, 0xF, 0);
                 break;
             }
         }

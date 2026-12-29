@@ -45,7 +45,10 @@ struct Slk2 {
     /* 0x00C */ f32 mPosX;
     /* 0x010 */ f32 mPosY;
     /* 0x014 */ f32 mPosZ;
-    /* 0x018 */ u8 unk_018[0x98 - 0x18];
+    /* 0x018 */ f32 mPrevPos[3];
+    /* 0x024 */ u8 unk_024[0x60 - 0x24];
+    /* 0x060 */ f32 mBounds[3][4];
+    /* 0x090 */ u8 unk_090[8];
     /* 0x098 */ s32 mDirection;           // Slk2Direction in side-view rooms
     /* 0x09C */ u8 unk_09C[0x1AC - 0x9C];
     /* 0x1AC */ f32 mPlayerPos[4][3];
@@ -60,7 +63,17 @@ struct Slk2 {
     /* 0x33E */ u8 unk_33E[0x358 - 0x33E];
     /* 0x358 */ u8 mRail[0x524 - 0x358];
     /* 0x524 */ u32 mAbilities;
-    /* 0x528 */ u8 unk_528[0x590 - 0x528];
+    /* 0x528 */ u8 unk_528[4];
+    /* 0x52C */ f32 mBounds52C[4];
+    /* 0x53C */ u8 unk_53C[0x20];
+    /* 0x55C */ u8 mStateFrames;
+    /* 0x55D */ u8 field_55D;
+    /* 0x55E */ u8 unk_55E[2];
+    /* 0x560 */ s32 field_560;
+    /* 0x564 */ u8 unk_564[0x18];
+    /* 0x57C */ s32 mSavedRoom;
+    /* 0x580 */ f32 mSavedPos[3];
+    /* 0x58C */ u8 unk_58C[4];
     /* 0x590 */ s32 field_590;
     /* 0x594 */ u8 unk_594;
     /* 0x595 */ u8 mTurnTimer;            // frames since he last chose a new mMoveAngle
@@ -69,7 +82,8 @@ struct Slk2 {
     /* 0x598 */ u8 field_598;
     /* 0x599 */ u8 field_599;
     /* 0x59A */ u8 mEvadeCooldown;
-    /* 0x59B */ u8 unk_59B[0x5AC - 0x59B];
+    /* 0x59B */ u8 field_59B;
+    /* 0x59C */ u8 unk_59C[0x10];
     /* 0x5AC */ f32 mSightRadius;
 };
 

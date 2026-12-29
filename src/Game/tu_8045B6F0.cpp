@@ -3,12 +3,15 @@
 #include "JSystem/JAudio/System/JASHeapCtrl.h"
 #include "JSystem/JAudio/System/JASTrack.h"
 
-extern "C" void fn_80255AC0(char* p);
-#pragma tail_call on
-extern "C" void fn_8045B6F0(char* p) {
-    fn_80255AC0(p - 0x18);
+extern "C" char* fn_80255AC0(char* p, s16 del);
+
+#pragma push
+#pragma exceptions off
+#pragma optimize_for_size on
+extern "C" char* fn_8045B6F0(char* disposer, s16 deleteFlag) {
+    return fn_80255AC0(disposer - 0x18, deleteFlag);
 }
-#pragma tail_call reset
+#pragma pop
 // Map sound command indices to JAudio sound IDs.
 static JAISoundID lbl_8052DEE0[49] = {
     0x1000002, 0x3, 0x20011, 0x20034, 0x9, 0x30009, 0x12, 0x400b9,

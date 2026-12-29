@@ -38,7 +38,16 @@ extern "C" void fn_8036E5E4(void) {
 extern "C" void* SpawnParticleEffect(s32 room, void* p, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" s32 RandomInt(s32 n);
 extern "C" void* GetActorPool(void);
-extern "C" void fn_80230498(s32 i, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
+struct EndActorList {
+    u32 field_00[2];
+    char* actors[1024];
+    s32 count;
+};
+static inline s32 endActorCount() {
+    EndActorList* pool = (EndActorList*)GetActorPool();
+    return pool->count;
+}
+extern "C" void SetPlayerPoseAtPosition(s32 i, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" u8* sManager__8JUTVideo;
 extern "C" const u16 lbl_80474EC0[];
 extern "C" const f32 lbl_80542D58;
@@ -166,12 +175,12 @@ extern "C" void fn_8036E5E8(void* this_) {
         *(s32*)(p + 0x2b0) = *(s32*)(p + 0x2b0) - 1;
     }
     *(JGeometry::TVec3f*)(*(char**)(p + 0x250) + 0xc) = *(JGeometry::TVec3f*)(p + 0xc);
-    u16* rm = *(u16**)(sManager__8JUTVideo + 4);
     JGeometry::TVec3f center;
-    int width = rm[2];
-    center.x = (f32)width * lbl_80542D5C;
-    center.y = (f32)(s32)rm[3] * lbl_80542D5C;
+    int width = JUTVideo::getManager()->getFbWidth();
     center.z = lbl_80542D60;
+    center.x = (f32)width * lbl_80542D5C;
+    int height = JUTVideo::getManager()->getEfbHeight();
+    center.y = (f32)height * lbl_80542D5C;
     count = 0;
     q = p;
     for (i = 0; i < 20; i++, q += 4) {
@@ -197,17 +206,13 @@ extern "C" void fn_8036E5E8(void* this_) {
             }
         }
         if (*(s32*)(p + 0x238) < 0) {
-            s32 n;
-            s32 k;
-            s32 j;
-            void* mgr = GetActorPool();
-            n = *(s32*)((char*)mgr + 0x1008);
-            for (j = 0; j < n; j++) {
-                char* a = *(char**)((char*)GetActorPool() + (j * 4 + 8));
+            s32 n = endActorCount();
+            for (i = 0; i < n; i++) {
+                char* a = ((EndActorList*)GetActorPool())->actors[i];
                 if (a && *(s32*)(a + 0x1a0) == 'EETC' && *(s32*)(a + 0x234) == 4) {
                     s32 s = *(s32*)(a + 0x238);
                     if (s == 0x26 || (u32)(s - 0x27) <= 1 || s == 0x29) {
-                        *(s32*)(p + 0x238) = j;
+                        *(s32*)(p + 0x238) = i;
                         break;
                     }
                 }
@@ -278,11 +283,16 @@ extern "C" void fn_8036E5E8(void* this_) {
             }
             JGeometry::TVec3f pt;
             BubbleArea area = ((BubbleArea*)lbl_8050C700)[r];
+            struct Point {
+                static inline bool pick(const BubbleArea& area, JGeometry::TVec3f& out) {
+                    f32 y = (f32)RandomInt(0x1a2);
+                    f32 x = (f32)RandomInt(0x242);
+                    out.set(x, y, lbl_80542D60);
+                    return out.x >= area.x0 && out.y >= area.y0 && out.x < area.x1 && out.y < area.y1;
+                }
+            };
             do {
-                f32 y = (f32)RandomInt(0x1a2);
-                f32 x = (f32)RandomInt(0x242);
-                pt.set(x, y, lbl_80542D60);
-            } while (!inArea(area, pt));
+            } while (!Point::pick(area, pt));
             s32 kind = RandomInt(8);
             bool ok;
             if (kind >= 5) {
@@ -299,10 +309,10 @@ extern "C" void fn_8036E5E8(void* this_) {
         }
         break;
     }
-    fn_80230498(0, p + 0xc, *(s32*)(p + 0x24c) + *(s32*)(p + 0x244), 0xff, -0x80, -0x80, 1);
+    SetPlayerPoseAtPosition(0, p + 0xc, *(s32*)(p + 0x24c) + *(s32*)(p + 0x244), 0xff, -0x80, -0x80, 1);
 }
 #pragma opt_common_subs reset
-extern "C" void fn_80230498(s32 i, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void SetPlayerPoseAtPosition(s32 i, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_8023077C(void);
 extern "C" void* GetActorPool(void);
 extern "C" void* SpawnParticleEffect(s32 room, void* p, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -385,9 +395,9 @@ extern "C" void EndBubbles_Init(void* this_) {
     *(s32*)((char*)this_ + 0x244) = 0;
 
     fn_8023077C();
-    fn_80230498(0, (char*)this_ + 0xc, *(s32*)((char*)this_ + 0x24c) + *(s32*)((char*)this_ + 0x244), 0xff, -0x80, -0x80, 1);
+    SetPlayerPoseAtPosition(0, (char*)this_ + 0xc, *(s32*)((char*)this_ + 0x24c) + *(s32*)((char*)this_ + 0x244), 0xff, -0x80, -0x80, 1);
     for (s32 player = 1; player < 4; player++) {
-        fn_80230498(player, (char*)this_ + 0xc, 0, 0, -0x80, -0x80, 1);
+        SetPlayerPoseAtPosition(player, (char*)this_ + 0xc, 0, 0, -0x80, -0x80, 1);
     }
 
     JGeometry::TVec3f screenCenter;

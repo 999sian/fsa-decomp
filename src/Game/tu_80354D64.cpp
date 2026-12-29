@@ -38,58 +38,62 @@ extern "C" void Actor_PlaySound(void*, u32, u32);
 extern "C" void detach__5ActorFv(void*);
 extern "C" u16 getMapCellType(f32* pos);
 extern "C" s32 v17__5ActorFiPf(void* this_, s32 room, f32* pos);
-extern "C" s32 fn_801F132C(void* this_, s32 a, s32 b, void* state);
-extern "C" u8 fn_801F2618(Actor* a, f32* out, u32 c);
+extern "C" s32 Actor_IsBlockedAtWithCooldown(void* this_, s32 a, s32 b, void* state);
+extern "C" u8 Actor_ResolveTerrainCollision(Actor* a, f32* out, u32 c);
 extern "C" u8 fn_8023B0F4(s32 idx, void* box, s32 a2, s32 a3, f32 f);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" const Vec lbl_804722F0[];
 #pragma opt_propagation off
-extern "C" s32 mrtaCanSlide(Actor* this_, u8 arg2) {
-    f32 vy;
-    JGeometry::TVec3f saved;
-    JGeometry::TVec3f out;
+// Whether the log can slide in a direction (ItemBaseMoveDir). It's tried out 24 units further on, and put
+// back. If terrain there stops it, it still counts as free unless a player in the log's way would be pushed
+// (16 units) into something solid. Leaves the log's velocity at zero.
+extern "C" s32 mrtaCanSlide(Actor* this_, u8 dir) {
+    f32 stepY;
+    JGeometry::TVec3f savedPos;
+    JGeometry::TVec3f terrainPush;
     JGeometry::TBox2f box;
-    JGeometry::TVec3f pos;
-    JGeometry::TVec3f offset;
-    s32 hit = 0;
+    JGeometry::TVec3f playerPos;
+    JGeometry::TVec3f playerOffset;
+    s32 canSlide = 0;
     s32 i;
-    saved = *(JGeometry::TVec3f*)&this_->field_0C;
-    this_->field_3C.x = lbl_804722F0[arg2].x;
-    vy = lbl_804722F0[arg2].y;
-    this_->field_3C.y = vy;
-    this_->field_3C.z = lbl_804722F0[arg2].z;
-    *(JGeometry::TVec3f*)&this_->field_0C += *(JGeometry::TVec3f*)&this_->field_3C;
-    out.set(0.0f, 0.0f, 0.0f);
-    if (fn_801F2618(this_, &out.x, 0)) {
-        switch (arg2) {
-        case 0: if (out.x >= 0.0f) hit = true; break;
-        case 1: if (out.x <= 0.0f) hit = true; break;
-        case 2: if (out.y >= 0.0f) hit = true; break;
-        case 3: if (out.y <= 0.0f) hit = true; break;
+    savedPos = *(JGeometry::TVec3f*)&this_->mPos;
+    this_->mVel.x = lbl_804722F0[dir].x;
+    stepY = lbl_804722F0[dir].y;
+    this_->mVel.y = stepY;
+    this_->mVel.z = lbl_804722F0[dir].z;
+    *(JGeometry::TVec3f*)&this_->mPos += *(JGeometry::TVec3f*)&this_->mVel;
+    terrainPush.set(0.0f, 0.0f, 0.0f);
+    if (Actor_ResolveTerrainCollision(this_, &terrainPush.x, 0)) {
+        // terrain that doesn't push back against the slide is no obstacle
+        switch (dir) {
+        case ITEMBASE_MOVE_POS_X: if (terrainPush.x >= 0.0f) canSlide = true; break;
+        case ITEMBASE_MOVE_NEG_X: if (terrainPush.x <= 0.0f) canSlide = true; break;
+        case ITEMBASE_MOVE_POS_Y: if (terrainPush.y >= 0.0f) canSlide = true; break;
+        case ITEMBASE_MOVE_NEG_Y: if (terrainPush.y <= 0.0f) canSlide = true; break;
         }
     } else {
-        hit = true;
+        canSlide = true;
     }
-    if (!(u8)hit) {
+    if (!(u8)canSlide) {
         box.set(*(JGeometry::TBox2f*)&this_->field_60);
-        box.addPos(*(JGeometry::TVec2f*)&this_->field_0C);
-        hit = true;
+        box.addPos(*(JGeometry::TVec2f*)&this_->mPos);
+        canSlide = true;
         for (i = 0; i < 4; i++) {
-            if (fn_8023B0F4(i, &box, this_->field_04, 0, 0.0f)) {
-                pos = *(JGeometry::TVec3f*)GetPlayerPosition(i);
-                offset.set(lbl_80472320[arg2]);
-                pos += offset;
-                if ((u8)this_->v17(this_->field_04, &pos.x) == 1) {
-                    hit = false;
+            if (fn_8023B0F4(i, &box, this_->mRoom, 0, 0.0f)) {
+                playerPos = *(JGeometry::TVec3f*)GetPlayerPosition(i);
+                playerOffset.set(lbl_80472320[dir]);
+                playerPos += playerOffset;
+                if ((u8)this_->v17(this_->mRoom, &playerPos.x) == 1) { // solid there
+                    canSlide = false;
                 }
             }
         }
     }
-    *(JGeometry::TVec3f*)&this_->field_0C = saved;
-    this_->field_3C.x = 0.0f;
-    this_->field_3C.y = 0.0f;
-    this_->field_3C.z = 0.0f;
-    return hit;
+    *(JGeometry::TVec3f*)&this_->mPos = savedPos;
+    this_->mVel.x = 0.0f;
+    this_->mVel.y = 0.0f;
+    this_->mVel.z = 0.0f;
+    return canSlide;
 }
 
 #pragma opt_propagation reset
@@ -169,7 +173,7 @@ extern "C" void fn_80354FE8(Mrta* this_) {
         saved = *(JGeometry::TVec3f*)&this_->mPos;
         offset.set(mrtaSlideStep[side][0], mrtaSlideStep[side][1], 0.0f);
         *(JGeometry::TVec3f*)&this_->mPos += offset;
-        u8 hit = fn_801F2618(this_, 0, 0);
+        u8 hit = Actor_ResolveTerrainCollision(this_, 0, 0);
         *(JGeometry::TVec3f*)&this_->mPos = saved;
         if (hit == 1) return;
         if (!(u8)mrtaCanSlide(this_, (u8)side)) return;
@@ -227,7 +231,7 @@ extern "C" s32 fn_8035533C(void* this_, s32 param2, f32* param3) {
         }
         return v17__5ActorFiPf(this_, param2, param3);
     }
-    return fn_801F132C(this_, param2, (s32)param3, p + 0x2b8);
+    return Actor_IsBlockedAtWithCooldown(this_, param2, (s32)param3, p + 0x2b8);
 }
 
 extern "C" void fn_803554B8(void* this_)
@@ -274,17 +278,20 @@ extern "C" void fn_803554B8(void* this_)
     detach__5ActorFv(this_);
 }
 
-extern u8* lbl_8053AAF8;
+extern u8* gGameContext;
 extern "C" u8 GetPlayerDrawSubLayer(s32);
 extern "C" u8 GetPlayerDrawLayer(s32);
 extern "C" void Actor_DrawTexture(void* this_, void* res, void* rec, s32 a, f32 x, f32 y, f32 z);
 extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, void* rec, s32 a, f32 sx, f32 sy);
-extern "C" void fn_80355610(char* this_) {
-          char* tbl = (char*)mrtaSlideStep;
+/* Draws the MRTA log. Mode 0 (+0x2c8): its TIMG texture (yy_1_1maruta1.bti or maruta2.bti, by variant
+   +0x2c4), turned 90 degrees when it lies the other way (+0x2c0), layered with the player carrying it,
+   and drawn one unit higher. Mode 1: frame 0x445 of enemy_gc_sob.bin. */
+extern "C" void Mrta_Draw(char* this_) {
+          char* rodata = (char*)mrtaSlideStep;
     DrawRec rec;
     f32 mtx[3][4];
-    JGeometry::TVec3f saved;
-    const char* name;
+    JGeometry::TVec3f savedPos;
+    const char* texName;
 
     switch (*(s32*)(this_ + 0x2c8)) {
     case 0:
@@ -292,10 +299,10 @@ extern "C" void fn_80355610(char* this_) {
         rec.b1c = 0;
         switch (*(s32*)(this_ + 0x2c4)) {
         case 0:
-            name = tbl + 0xa0;
+            texName = rodata + 0xa0; // "yy_1_1maruta1.bti"
             break;
         case 1:
-            name = tbl + 0xb4;
+            texName = rodata + 0xb4; // "yy_1_1maruta2.bti"
             break;
         }
         if (*(u8*)(this_ + 0xc4) == 1) {
@@ -315,18 +322,18 @@ extern "C" void fn_80355610(char* this_) {
             mtx[0][1] = mtx[1][0] = mtx[1][2] = mtx[2][1] = 0.0f;
         }
         rec.w18 = mtx;
-        saved = *(JGeometry::TVec3f*)(this_ + 0xc);
+        savedPos = *(JGeometry::TVec3f*)(this_ + 0xc);
         *(f32*)(this_ + 0x10) += 1.0f;
-        Actor_DrawTexture(this_, (*(MrtaResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('TIMG', name), &rec, 7, 0.0f, -1.0f, 0.0f);
-        *(JGeometry::TVec3f*)(this_ + 0xc) = saved;
+        Actor_DrawTexture(this_, (*(MrtaResMgr**)(gGameContext + GAME_UI_ARCHIVE))->getRes('TIMG', texName), &rec, 7, 0.0f, -1.0f, 0.0f);
+        *(JGeometry::TVec3f*)(this_ + 0xc) = savedPos;
         break;
     case 1:
-        Actor_DrawSprite(this_, tbl + 0xc8, 0x445, &rec, 3, 1.0f, 1.0f);
+        Actor_DrawSprite(this_, rodata + 0xc8, 0x445, &rec, 3, 1.0f, 1.0f); // "enemy_gc_sob.bin"
         break;
     }
 }
 
-extern "C" void* fn_80239914(f32* out, s32 room, s32 handle);
+extern "C" void* Players_RegisterArea(f32* out, s32 room, s32 handle);
 extern "C" void* fn_8020D58C();
 extern "C" void fn_8020D8C0(void* a, void* box, s32 room, s32 handle);
 extern "C" void UpdateEmitterPosition(void* emitter, void* pos, s32 a, s32 b, s32 c);
@@ -338,16 +345,16 @@ extern "C" u8 fn_8023188C(s32);
 extern "C" u8 fn_802319B4(s32, s32);
 extern "C" u8 fn_80234D94(s32);
 extern "C" s32 GetPlayerFormation(s32);
-extern "C" u8 fn_8022F9E4(s32, s32, s32, s32);
+extern "C" u8 TryPlayerPickUpActor(s32, s32, s32, s32);
 extern "C" u8 isSamePlayerGroup(s32,s32);
 extern "C" void fn_80230C6C(s32);
-extern "C" void fn_8023DFF4(s32,const JGeometry::TVec3f&);
+extern "C" void Player_AddDisplacement(s32,const JGeometry::TVec3f&);
 extern "C" void* GetPlayerPos(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" u16 getMapTileId(void*,s32);
 extern "C" void* lbl_8053AC98;
 extern "C" void fn_802A381C(void*,void*,s32,s32);
-extern "C" u8 fn_801F2740(void*,s32);
+extern "C" u8 Actor_GetOverlappingPlayerMask(void*,s32);
 extern "C" u8 HitPlayerGroup(s32,s32,void*,s32);
 extern "C" u8 fn_801F2B20(void*,s32);
 extern const f32 lbl_805427A8;
@@ -381,7 +388,7 @@ extern "C" void fn_803558A4(Mrta* this_) {
     box.addPos(*(JGeometry::TVec2f*)&this_->mPos);
     switch (this_->mState) {
     case 0: {
-        fn_80239914((f32*)&box, this_->mRoom, this_->field_198);
+        Players_RegisterArea((f32*)&box, this_->mRoom, this_->field_198);
         s32 handle = this_->field_198;
         s32 room = this_->mRoom;
         u8* map = (u8*)fn_8020D58C();
@@ -456,7 +463,7 @@ extern "C" void fn_803558A4(Mrta* this_) {
                 this_->mRecords[i].mPos = *(JGeometry::TVec3f*)GetPlayerPosition(i);
                 this_->mRecords[i].mPlayerState = GetPlayerFormation(i);
                 if (this_->mPlayerSides[i] == this_->mSide && carriers < 4) {
-                    if (fn_8022F9E4(i, this_->field_198, 1, 0)) {
+                    if (TryPlayerPickUpActor(i, this_->field_198, 1, 0)) {
                         this_->mCarriers[carriers] = i;
                         carriers++;
                         if (carriers >= 4) {
@@ -492,7 +499,7 @@ extern "C" void fn_803558A4(Mrta* this_) {
                 saved = this_->mRecords[i].mPos;
                 if (!this_->mRecords[i].mReleased) {
                     if (JGeometry::TUtilf::sqrt(mrtaPlaneDistanceSq(current, saved)) > 2.0f) {
-                        fn_8023DFF4(i, saved - current);
+                        Player_AddDisplacement(i, saved - current);
                     }
                 }
                 if (this_->mPlayerSides[i] == this_->mSide) {
@@ -510,7 +517,7 @@ extern "C" void fn_803558A4(Mrta* this_) {
         } else {
             this_->mVel.z += -0.15f;
             ((JGeometry::TVec3f*)&this_->mPos)->add(*(JGeometry::TVec3f*)&this_->mVel);
-            if (this_->mPos.z < 0.0f || fn_801F2618(this_, 0, 0)) {
+            if (this_->mPos.z < 0.0f || Actor_ResolveTerrainCollision(this_, 0, 0)) {
                 if (this_->mPos.z < 0.0f) {
                     if (getMapTileId(&this_->mPos, this_->mRoom) == 0x90) {
                         fn_802A381C(lbl_8053AC98, &this_->mPos, this_->mRoom, 0x91);
@@ -520,7 +527,7 @@ extern "C" void fn_803558A4(Mrta* this_) {
                 }
                 this_->mState = 2;
             } else {
-                s32 mask = fn_801F2740(this_, -1);
+                s32 mask = Actor_GetOverlappingPlayerMask(this_, -1);
                 u8 hit = 0;
                 if (mask > 0) {
                     for (s32 i = 0; i < 4; i++) {
@@ -541,16 +548,18 @@ extern "C" void fn_803558A4(Mrta* this_) {
     }
 }
 #pragma opt_common_subs off
-extern "C" void fn_80356268(void* this_) {
+// MRTA init: decodes the spawn parameter (bit 0: vertical, bit 4: long, bit 8: small square block),
+// sets the hit boxes for that shape, and resets the four per-player slots and the slide state.
+extern "C" void Mrta_Init(void* this_) {
     u8* p = (u8*)this_;
-    *(s32*)(p + 0x2c0) = *(u32*)(p + 0x90) & 1;
-    *(s32*)(p + 0x2c4) = (*(u32*)(p + 0x90) >> 4) & 1;
-    *(s32*)(p + 0x2c8) = (*(u32*)(p + 0x90) >> 8) & 1;
+    *(s32*)(p + 0x2c0) = *(u32*)(p + 0x90) & 1;        // vertical
+    *(s32*)(p + 0x2c4) = (*(u32*)(p + 0x90) >> 4) & 1; // long
+    *(s32*)(p + 0x2c8) = (*(u32*)(p + 0x90) >> 8) & 1; // small block
     *(s32*)(p + 0x1a4) = 2;
     switch (*(s32*)(p + 0x2c8)) {
     case 0:
         switch (*(s32*)(p + 0x2c0)) {
-        case 0:
+        case 0: // horizontal
             switch (*(s32*)(p + 0x2c4)) {
             case 0:
                 *(f32*)(p + 0x60) = -46.0f;
@@ -574,7 +583,7 @@ extern "C" void fn_80356268(void* this_) {
                 break;
             }
             break;
-        case 1:
+        case 1: // vertical
             switch (*(s32*)(p + 0x2c4)) {
             case 0:
                 *(f32*)(p + 0x60) = -7.0f;
@@ -615,6 +624,7 @@ extern "C" void fn_80356268(void* this_) {
         *(f32*)(p + 0x7c) = 7.0f;
         break;
     }
+    // Per-player slots 0..3.
     *(s32*)(p + 0x234) = -1;
     *(u8*)(p + 0x264) = 0;
     *(u8*)(p + 0x268) = 1;
@@ -652,6 +662,7 @@ extern "C" void fn_80356268(void* this_) {
     *(s32*)(p + 0x24c) = 0;
     *(s32*)(p + 0x250) = 0;
     *(s32*)(p + 0xb8) = 2;
+    // Slide state.
     *(s32*)(p + 0x230) = 0;
     *(s32*)(p + 0x2b8) = 0;
     *(s32*)(p + 0x2bc) = 0;

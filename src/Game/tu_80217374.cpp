@@ -18,7 +18,7 @@ struct Random {
     }
 };
 struct Game { u8 pad[GAME_RNG_SEED]; Random rnd; };
-extern Game* lbl_8053AAF8;
+extern Game* gGameContext;
 extern "C" s32 RandomInt(s32 n);
 
 struct TurnTimer {
@@ -62,11 +62,11 @@ extern "C" s16 fn_80217374(TurnTimer* t, s16 angle) {
     return ret;
 }
 
-extern "C" void fn_80217484(TurnTimer* t) {
+extern "C" void TurnTimer_Reset(TurnTimer* t) {
     t->mode = 0;
     t->tick = 0;
     t->limit = RandomInt(1) + 0xb4;
-    t->limit = t->limit * lbl_8053AAF8->rnd.get_ufloat_1();
+    t->limit = t->limit * gGameContext->rnd.get_ufloat_1();
 }
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

@@ -54,7 +54,7 @@ extern const f32 lbl_80542968;
 extern const f32 lbl_8054296C;
 extern "C" void* GetActorPool(void);
 extern "C" char* ActorPool_GetByHandle(void* a, u32 b);
-extern const u32 lbl_80472730[];
+extern const u32 sOrbitActorAnimIds[];
 extern const f32 lbl_80542910;
 extern const f32 lbl_80542914;
 extern const f32 lbl_80542918;
@@ -71,7 +71,7 @@ extern "C" void fn_8035C940(char* p) {
         UpdateEmitterPosition(*(void**)(p + 0x278), p + 0xc, -1, -1, 1);
     }
     if (AnimSeq_Advance(p, 10) == 1) {
-        AnimSeq_Start(p, 10, lbl_80472730[*(u32*)(p + 0x90) & 7]);
+        AnimSeq_Start(p, 10, sOrbitActorAnimIds[*(u32*)(p + 0x90) & 7]);
     }
     if (*(s32*)(p + 0x234) == 0) {
         *(f32*)(p + 0x14) = *(f32*)(p + 0x14) + lbl_80542910;
@@ -135,7 +135,7 @@ extern "C" void fn_8035CAF8(char* p)
         UpdateEmitterPosition(*(void**)(p + 0x278), p + 0xc, -1, -1, 1);
     }
     if (AnimSeq_Advance(p, 10) == 1) {
-        AnimSeq_Start(p, 10, lbl_80472730[*(u32*)(p + 0x90) & 7]);
+        AnimSeq_Start(p, 10, sOrbitActorAnimIds[*(u32*)(p + 0x90) & 7]);
     }
     Unk8035CD00* q = (Unk8035CD00*)p;
     JGeometry::TVec3<f32> pos = getOrbitPos(q);
@@ -220,61 +220,62 @@ extern "C" JGeometry::TVec3<f32> fn_8035CE78(Unk8035CD00* p) {
     return ret;
 }
 typedef JGeometry::TVec3<f32> (Unk8035CD00::*Unk8035CD00Func)();
-extern Unk8035CD00Func lbl_804AD594[];
+extern Unk8035CD00Func sOrbitActorPathMethods[];
 extern const f32 lbl_80542948;
 extern const f32 lbl_8054294C;
 extern const f32 lbl_80542958;
 extern const f32 lbl_8054295C;
 extern const f32 lbl_80542960;
 extern const f32 lbl_80542964;
-extern const s16 lbl_80472798[];
+extern const s16 sOrbitActorExitAngles[];
 
-extern "C" void fn_8035CF50(Unk8035CD00* self) {
-    char* p = (char*)self;
-    s16 prev;
+extern "C" void OrbitActor_UpdatePath(Unk8035CD00* self) {
+    // Follow the orbit until the final phase crosses this variant's exit angle.
+    char* actor = (char*)self;
+    s16 previousAngle;
 
-    if (*(f32*)(p + 0x10) < lbl_80542948) {
-        f32 diff = *(f32*)(p + 0x10) - *(f32*)(p + 0x14);
-        if (diff < lbl_8054294C) {
-            *(s8*)(p + 0x272) = -2;
-        } else if (diff < lbl_80542924) {
-            *(s8*)(p + 0x272) = -1;
+    if (*(f32*)(actor + 0x10) < lbl_80542948) {
+        f32 groundY = *(f32*)(actor + 0x10) - *(f32*)(actor + 0x14);
+        if (groundY < lbl_8054294C) {
+            *(s8*)(actor + 0x272) = -2;
+        } else if (groundY < lbl_80542924) {
+            *(s8*)(actor + 0x272) = -1;
         } else {
-            *(s8*)(p + 0x272) = 0;
+            *(s8*)(actor + 0x272) = 0;
         }
     } else {
-        *(s8*)(p + 0x272) = 0;
+        *(s8*)(actor + 0x272) = 0;
     }
-    if (*(u32*)(p + 0x274) != 0) {
-        UpdateEmitterPosition(*(void**)(p + 0x274), p + 0xc, -1, -1, 1);
+    if (*(u32*)(actor + 0x274) != 0) {
+        UpdateEmitterPosition(*(void**)(actor + 0x274), actor + 0xc, -1, -1, 1);
     }
-    if (*(u32*)(p + 0x278) != 0) {
-        UpdateEmitterPosition(*(void**)(p + 0x278), p + 0xc, -1, -1, 1);
+    if (*(u32*)(actor + 0x278) != 0) {
+        UpdateEmitterPosition(*(void**)(actor + 0x278), actor + 0xc, -1, -1, 1);
     }
-    if (AnimSeq_Advance(p, 10) == 1) {
-        AnimSeq_Start(p, 10, lbl_80472730[*(u32*)(p + 0x90) & 7]);
+    if (AnimSeq_Advance(actor, 10) == 1) {
+        AnimSeq_Start(actor, 10, sOrbitActorAnimIds[*(u32*)(actor + 0x90) & 7]);
     }
-    if (((u32)*(s16*)(p + 0x270) & 0xc000) == 0xc000) {
-        if (*(f32*)(p + 0x268) < lbl_80542950) {
-            *(f32*)(p + 0x268) = *(f32*)(p + 0x268) + lbl_80542954;
+    if (((u32)self->m270 & 0xc000) == 0xc000) {
+        if (self->m268 < lbl_80542950) {
+            self->m268 = self->m268 + lbl_80542954;
         }
     } else {
-        if (*(f32*)(p + 0x254) < lbl_80542958) {
-            *(f32*)(p + 0x254) = *(f32*)(p + 0x254) + lbl_8054295C;
+        if (*(f32*)(actor + 0x254) < lbl_80542958) {
+            *(f32*)(actor + 0x254) = *(f32*)(actor + 0x254) + lbl_8054295C;
         }
-        if (*(f32*)(p + 0x268) > lbl_80542960) {
-            *(f32*)(p + 0x268) = *(f32*)(p + 0x268) - lbl_80542964;
+        if (self->m268 > lbl_80542960) {
+            self->m268 = self->m268 - lbl_80542964;
         }
     }
-    prev = *(s16*)(p + 0x260);
-    JGeometry::TVec3<f32> pos = (self->*lbl_804AD594[*(s16*)(p + 0x270) & 3])();
-    moveToward(p, pos);
-    if (((u32)*(s16*)(p + 0x270) & 0xc000) == 0xc000) {
-        s16 tbl = lbl_80472798[*(u32*)(p + 0x90) & 7];
-        if ((u16)*(s16*)(p + 0x260) >= (u16)tbl && (u16)prev < (u16)tbl) {
-            *(s32*)(p + 0x230) = 4;
-            *(s16*)(p + 0x260) = lbl_80472798[*(u32*)(p + 0x90) & 7];
-            *(s8*)(p + 0x272) = 0;
+    previousAngle = self->m260;
+    JGeometry::TVec3<f32> target = (self->*sOrbitActorPathMethods[self->m270 & 3])();
+    moveToward(actor, target);
+    if (((u32)self->m270 & 0xc000) == 0xc000) {
+        s16 exitAngle = sOrbitActorExitAngles[*(u32*)(actor + 0x90) & 7];
+        if ((u16)self->m260 >= (u16)exitAngle && (u16)previousAngle < (u16)exitAngle) {
+            *(s32*)(actor + 0x230) = 4;
+            self->m260 = sOrbitActorExitAngles[*(u32*)(actor + 0x90) & 7];
+            *(s8*)(actor + 0x272) = 0;
         }
     }
 }
@@ -547,7 +548,7 @@ union StateMethodConstant { StateMethodData raw; Unk8035DA78Func method; };
 StateMethodConstant lbl_804AD4E0 = {{0, -1, (void*)fn_8035D6C4}};
 StateMethodConstant stateMethod1 = {{0, -1, (void*)fn_8035D4B8}};
 StateMethodConstant stateMethod2 = {{0, -1, (void*)fn_8035D1CC}};
-StateMethodConstant stateMethod3 = {{0, -1, (void*)fn_8035CF50}};
+StateMethodConstant stateMethod3 = {{0, -1, (void*)OrbitActor_UpdatePath}};
 StateMethodConstant stateMethod4 = {{0, -1, (void*)fn_8035CAF8}};
 StateMethodConstant stateMethod5 = {{0, -1, (void*)fn_8035C940}};
 Unk8035DA78Func lbl_804AD528[6] = {
@@ -557,7 +558,7 @@ union PathMethodConstant { StateMethodData raw; Unk8035CD00Func method; };
 PathMethodConstant pathMethod0 = {{0, -1, (void*)fn_8035CD00}};
 PathMethodConstant pathMethod1 = {{0, -1, (void*)fn_8035CDC0}};
 PathMethodConstant pathMethod2 = {{0, -1, (void*)fn_8035CE78}};
-Unk8035CD00Func lbl_804AD594[3] = {pathMethod0.method, pathMethod1.method, pathMethod2.method};
+Unk8035CD00Func sOrbitActorPathMethods[3] = {pathMethod0.method, pathMethod1.method, pathMethod2.method};
 // Emits this TU's __sinit_tu_8035C940_cpp: the JAudio memory-pool constructors and
 // their destructor registration, which every FSA game TU carries.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

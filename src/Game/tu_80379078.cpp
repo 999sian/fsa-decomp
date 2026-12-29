@@ -51,8 +51,8 @@ extern "C" char lbl_804AE8F4[];
 extern "C" void __dt__5ActorFv(void* p, int flag);
 extern "C" void __dl__FPv(void*);
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_802D7584(void* p, s32 room, s32 v);
-extern "C" void fn_80239914(void* box, s32 room, s32 handle);
+extern "C" void AreaManager_SetActorFlag(void* p, s32 room, s32 v);
+extern "C" void Players_RegisterArea(void* box, s32 room, s32 handle);
 extern "C" void* fn_8020D58C(void);
 extern "C" void fn_8020D7D0(void* p, s32 handle);
 extern "C" s32 CountPlayersStandingOn(s32 handle);
@@ -76,9 +76,9 @@ extern "C" void* fn_80379078(void* param_1, short param_2) {
     return param_1;
 }
 
-extern "C" u32 fn_804032E8(u32 tag, const char* name);
+extern "C" u32 Archive10_GetResource(u32 tag, const char* name);
 extern "C" void fn_802F745C(void* mgr, void* pos, void* tex, LimtDrawParam* prm);
-extern "C" u8* lbl_8053AB10;
+extern "C" u8* gGraphicsMgr;
 extern "C" const char* lbl_804AE8E0[];
 extern "C" int __float_epsilon[];
 extern "C" void fn_803790D8(u8* this_) {
@@ -110,9 +110,9 @@ extern "C" void fn_803790D8(u8* this_) {
     pos.y = a->y;
     pos.z = a->z;
     pos.x += 8.0f;
-    u32 tex = fn_804032E8(0x54494D47, lbl_804AE8E0[this_[0x241]]);
+    u32 tex = Archive10_GetResource(0x54494D47, lbl_804AE8E0[this_[0x241]]);
     if (*(s32*)(this_ + 4) < 8) {
-        fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), &pos, (void*)tex, &prm);
+        fn_802F745C(*(void**)(gGraphicsMgr + 0x20), &pos, (void*)tex, &prm);
     }
 }
 
@@ -123,7 +123,7 @@ extern "C" void fn_803790D8(u8* this_) {
 extern "C" void fn_803792C8(u8* this_) {
     JGeometry::TBox2f hitBox = *(JGeometry::TBox2f*)(this_+0x60);
     hitBox.addPos(*(JGeometry::TVec2f*)(this_+0xc));
-    fn_80239914(&hitBox, *(s32*)(this_ + 0x4), *(s32*)(this_ + 0x198));
+    Players_RegisterArea(&hitBox, *(s32*)(this_ + 0x4), *(s32*)(this_ + 0x198));
     {
         register s32 handle = *(s32*)(this_ + 0x198);
         u8* mgr = (u8*)fn_8020D58C();
@@ -137,7 +137,7 @@ extern "C" void fn_803792C8(u8* this_) {
             *(u8*)(this_ + 0x242) += 1;
             if (*(u8*)(this_ + 0x242) >= 0x14) {
                 if (!((*(u32*)(this_ + 0x90) >> 4) & 1)) {
-                    fn_802D7584(GetAreaManager(), *(s32*)(this_ + 0x16c), (u8)(player + 1));
+                    AreaManager_SetActorFlag(GetAreaManager(), *(s32*)(this_ + 0x16c), (u8)(player + 1));
                 }
                 fn_80238E08(*(s32*)(this_ + 0x198));
                 *(u8*)(this_ + 0x243) += 1;
@@ -192,7 +192,7 @@ extern "C" void fn_803792C8(u8* this_) {
 }
 #pragma opt_common_subs reset
 extern "C" void* GetAreaManager(void);
-extern "C" u8 fn_802D7544(void*, s32);
+extern "C" u8 AreaManager_GetActorFlag(void*, s32);
 extern "C" void fn_80379584(Actor* param_1) {
     param_1->field_60 = lbl_80543020;
     param_1->field_64 = lbl_80543020;
@@ -205,7 +205,7 @@ extern "C" void fn_80379584(Actor* param_1) {
     *(u8*)((u8*)param_1 + 0x241) = 0;
     if (!(((u32)param_1->field_90 >> 4) & 1)) {
         void* uVar4 = GetAreaManager();
-        u8 cVar5 = fn_802D7544(uVar4, param_1->field_16C);
+        u8 cVar5 = AreaManager_GetActorFlag(uVar4, param_1->field_16C);
         if (cVar5 != 0) {
             *(u8*)((u8*)param_1 + 0x241) = 3;
             param_1->field_60 = lbl_80543020;

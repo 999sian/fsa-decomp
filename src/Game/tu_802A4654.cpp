@@ -4,7 +4,7 @@
 #include "Game/RegionalOffsets.h"
 #include "Game/SinitPoolChain.h"
 
-extern "C" void fn_802F86CC(void*, void*, void*, s32, f32, f32, DrawRec*);
+extern "C" void Map_DrawSpriteFrame(void*, void*, void*, s32, f32, f32, DrawRec*);
 
 struct Unk802A4780ResMgr {
     virtual void v00();
@@ -21,9 +21,9 @@ extern "C" void* GetParticleSystem(void);
 extern "C" char __vt__4GOAL[];
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* a, void* p);
 extern "C" void Actor_PlaySound(void* this_, u32 id, s32 c);
-extern "C" void fn_8030C210(void*, void*);
-extern "C" u8* lbl_8053AB10;
-extern "C" u8* lbl_8053AAF8;
+extern "C" void Camera_AddFocusPoint(void*, void*);
+extern "C" u8* gGraphicsMgr;
+extern "C" u8* gGameContext;
 #if defined(VERSION_G4SP01)
 extern "C" s32 fn_801365A8();
 extern "C" u32 fn_80045948();
@@ -71,8 +71,8 @@ struct GoalDrawView {
 // Draws one frame of the goal sprite sheet at `pos` on the TV screen (room < 8).
 static inline void drawGoalSprite(GoalDrawView* goal, const JGeometry::TVec3f& pos, s32 id, DrawRec& rec) {
     if (goal->mRoom < 8) {
-        fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), (void*)&pos,
-                    ((Unk802A4780ResMgr*)*(void**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->vf18('SOB ', sGoalSpriteName), id, 1.0f,
+        Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), (void*)&pos,
+                    ((Unk802A4780ResMgr*)*(void**)(gGameContext + GAME_UI_ARCHIVE))->vf18('SOB ', sGoalSpriteName), id, 1.0f,
                     1.0f, &rec);
     }
 }
@@ -93,7 +93,7 @@ extern "C" void fn_802A4654(Unk802A4654* this_) {
         this_->mPos.x = x + (f32)sGoalOffsX[this_->m234][i];
         this_->mPos.y = y + (f32)sGoalOffsY[this_->m234][i];
         Actor_PlaySound(this_, 0x30084, 0);
-        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), &this_->mPos);
+        Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), &this_->mPos);
     }
     this_->mPos.x = x;
     this_->mPos.y = y;
@@ -237,26 +237,26 @@ extern "C" JPABaseEmitter* SpawnParticleEffect(s32 room, void* pos, f32 scale, s
 extern "C" s32 RandomInt(s32);
 extern "C" s32 Actor_Spawn(void* mgr, u32 tag, s32 room, void* pos, s32 param);
 extern "C" u8* ActorPool_GetByHandle(void* mgr, s32 id);
-extern "C" void fn_802D8050(void* mgr, s32 id, s32 a, s32 b);
+extern "C" void setRoomSwitch(void* mgr, s32 id, s32 a, s32 b);
 extern "C" void fn_802D7970(void* mgr, s32 a);
 extern "C" s32 Game_CountActivePlayers(void* game);
-extern "C" s32 fn_8022EA0C(s32 i);
+extern "C" s32 ResolveLinkedPlayerIndex(s32 i);
 extern "C" bool fn_8023B0F4(s32 player, void* box, s32 room, s32 a, f32 f);
-extern "C" s32 fn_8023AF14(void* box, s32 room, f32 f, s32 a);
+extern "C" s32 FindPlayerInBox(void* box, s32 room, f32 f, s32 a);
 extern "C" bool fn_8023077C(void);
 extern "C" void fn_802382D0(s32, s32);
-extern "C" void fn_80230498(s32 i, JGeometry::TVec3f* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void SetPlayerPoseAtPosition(s32 i, JGeometry::TVec3f* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void Sound_StartBgm(void*, s32, s32, s32);
 extern "C" void fn_801365C8(void* game, s32 a);
 extern "C" void fn_801367E0(void* game, s32 a);
 extern "C" void fn_8023EE28(s32 i);
 extern "C" bool fn_802300EC(s32 i);
 extern "C" void fn_80230AD4(s32 i);
-extern "C" void fn_80230FD0(s32 player, s32 id);
+extern "C" void PlayPlayerSoundByIndex(s32 player, s32 id);
 extern "C" s32 fn_80133B58(void);
 extern "C" bool fn_80230188(s32 i);
-extern "C" void fn_8043D67C(void*, s32, s32, s32);
-extern "C" u8* lbl_8053AED0;
+extern "C" void Hud_ShowMessage(void*, s32, s32, s32);
+extern "C" u8* gHud;
 extern "C" void* gSoundMgr;
 extern "C" u8 lbl_80529DEC[];
 static inline void setGoalPos(Goal* goal, JGeometry::TVec3f& pos, s32 i) {
@@ -265,7 +265,7 @@ static inline void setGoalPos(Goal* goal, JGeometry::TVec3f& pos, s32 i) {
 }
 
 static inline u8 scanGoalMultiPlayer(Goal* this_, GoalBox& box, u8 (&found)[4], s32& i, s32& j, u8& count) {
-    u8 num = Game_CountActivePlayers(lbl_8053AAF8);
+    u8 num = Game_CountActivePlayers(gGameContext);
     for (i = 0; i < 4; i++) {
         found[i] = 0;
     }
@@ -276,9 +276,9 @@ static inline u8 scanGoalMultiPlayer(Goal* this_, GoalBox& box, u8 (&found)[4], 
         box.add(px, py);
         this_->mPlayer[i] = -1;
         for (j = 0; j < num; j++) {
-            if (fn_8023B0F4(fn_8022EA0C(j), &box, this_->mRoom, 0, 0.0f)) {
-                this_->mPlayer[i] = fn_8022EA0C(j);
-                found[fn_8022EA0C(j)] = 1;
+            if (fn_8023B0F4(ResolveLinkedPlayerIndex(j), &box, this_->mRoom, 0, 0.0f)) {
+                this_->mPlayer[i] = ResolveLinkedPlayerIndex(j);
+                found[ResolveLinkedPlayerIndex(j)] = 1;
                 setGoalPos(this_, this_->mPlayerPos[i], i);
                 this_->mPlayerPos[i].z = 0.0f;
                 count++;
@@ -307,8 +307,7 @@ static inline void fillGoalEmptySlotsK(Goal* this_, u8* found) {
     }
 }
 
-static inline void fillGoalEmptySlotsRef(Goal* this_, u8 (&found)[4], s32& i) {
-    s32 k;
+static inline void fillGoalEmptySlotsRef(Goal* this_, u8 (&found)[4], s32& i, s32& k) {
     for (i = 0, k = 0; i < 4; i++) {
         if (found[i] == 0) {
             for (; k < 4; k++) {
@@ -337,7 +336,7 @@ static inline void assignGoalSinglePlayerSlots(Goal* this_, u8 slot, s32& j) {
             next++;
         }
         fn_80230AD4(this_->mPlayer[j]);
-        fn_80230498(this_->mPlayer[j], &this_->mPlayerPos[j], 0x3e, 0xff, -0x80, -0x80, 1);
+        SetPlayerPoseAtPosition(this_->mPlayer[j], &this_->mPlayerPos[j], 0x3e, 0xff, -0x80, -0x80, 1);
     }
 }
 
@@ -354,9 +353,24 @@ static inline void assignGoalSinglePlayerSlotsRef(Goal* this_, u8& slot, s32& j)
             next++;
         }
         fn_80230AD4(this_->mPlayer[j]);
-        fn_80230498(this_->mPlayer[j], &this_->mPlayerPos[j], 0x3e, 0xff, -0x80, -0x80, 1);
+        SetPlayerPoseAtPosition(this_->mPlayer[j], &this_->mPlayerPos[j], 0x3e, 0xff, -0x80, -0x80, 1);
     }
 }
+
+// Extra bookkeeping the PAL build does when the goal opens and when the stage ends.
+#if defined(VERSION_G4SP01)
+#define GOAL_ON_START()                                                     \
+    if (mState == 1 && fn_801365A8() == 1 && fn_80045948() != 1) {          \
+        gGraphicsMgr[0x3a] = 1;                                             \
+    }
+#define GOAL_ON_END()                                                       \
+    if (fn_801365A8() == 1 && fn_80045948() != 1) {                         \
+        gGraphicsMgr[0x3a] = 0;                                             \
+    }
+#else
+#define GOAL_ON_START()
+#define GOAL_ON_END()
+#endif
 
 inline void GOAL::startGoal(JGeometry::TVec3f& pos, s32& i) {
     pos.z = mPos.z;
@@ -380,40 +394,38 @@ inline void GOAL::startGoal(JGeometry::TVec3f& pos, s32& i) {
 }
 
 void GOAL::update() {
+    u8 slot;
     s32 i;
     s32 j;
     u8 num;
     JGeometry::TVec3f pos;
     GoalBox box;
+    GOAL* goal = this;
 
-    switch (mState) {
+    switch (goal->mState) {
     case 0:
-        switch (mMode) {
+        switch (goal->mMode) {
         case 0:
             if (GetActorPool()[0x305c] == 1) {
-                startGoal(pos, i);
+                goal->startGoal(pos, i);
             }
             break;
         case 1:
-            if (v34()) {
-                startGoal(pos, i);
+            if (goal->v34()) {
+                goal->startGoal(pos, i);
             }
             break;
         case 2:
-            startGoal(pos, i);
+            goal->startGoal(pos, i);
             break;
         }
-#if defined(VERSION_G4SP01)
-        if (mState == 1 && fn_801365A8() == 1 && fn_80045948() != 1) {
-            lbl_8053AB10[0x3a] = 1;
-        }
-#endif
+        GOAL_ON_START();
         break;
     case 1:
-        v54();
-        mTimer--;
-        if (mTimer == 0) {
-            if (mDrop != 0 && lbl_8053AAF8[0x7e] == 1) {
+        goal->v54();
+        goal->mTimer--;
+        if (goal->mTimer == 0) {
+            if (goal->mDrop != 0 && gGameContext[0x7e] == 1) {
                 s32 r = RandomInt(100);
                 u32 tag = 'CRTL';
                 s32 param = 0;
@@ -424,9 +436,9 @@ void GOAL::update() {
                     tag = 'HBMB';
                     param = 9;
                 }
-                JGeometry::TVec3f dropPos(mPos.x + sGoalDropX[mType],
-                                          mPos.y + sGoalDropY[mType], 300.0f + mPos.z);
-                s32 id = Actor_Spawn(GetActorPool(), tag, mRoom, &dropPos, param);
+                JGeometry::TVec3f dropPos(goal->mPos.x + sGoalDropX[goal->mType],
+                                          goal->mPos.y + sGoalDropY[goal->mType], 300.0f + goal->mPos.z);
+                s32 id = Actor_Spawn(GetActorPool(), tag, goal->mRoom, &dropPos, param);
                 if (tag == 'HBMB') {
                     u8* bomb = ActorPool_GetByHandle(GetActorPool(), id);
                     if (bomb != NULL) {
@@ -435,77 +447,91 @@ void GOAL::update() {
                     }
                 }
             }
-            fn_802D8050(GetAreaManager(), mSwitch, 1, 0xff);
-            mState = 2;
-            mFairyTimer = frames(230);
-            mTimer = frames(300);
+            setRoomSwitch(GetAreaManager(), goal->mSwitch, 1, 0xff);
+            goal->mState = 2;
+            goal->mFairyTimer = frames(230);
+            goal->mTimer = frames(300);
         }
         break;
     case 2:
-        v54();
-        mTimer--;
-        if (mTimer == 0) {
-            mState = 3;
+        goal->v54();
+        goal->mTimer--;
+        if (goal->mTimer == 0) {
+            goal->mState = 3;
         }
         break;
     case 3: {
-        v54();
+        goal->v54();
         u8 count = 0;
-        pos.z = mPos.z;
-        if (lbl_8053AAF8[0x7e] == 1) {
+        pos.z = goal->mPos.z;
+        if (gGameContext[0x7e] == 1) {
             u8 found[4];
-            num = Game_CountActivePlayers(lbl_8053AAF8);
+            num = Game_CountActivePlayers(gGameContext);
             for (i = 0; i < 4; i++) {
                 found[i] = 0;
             }
             for (i = 0; i < 4; i++) {
-                f32 px = mPos.x + (f32)sGoalOffsX[mType][i];
-                f32 py = mPos.y + (f32)sGoalOffsY[mType][i];
-                box = mBox;
+                f32 px = goal->mPos.x + (f32)sGoalOffsX[goal->mType][i];
+                f32 py = goal->mPos.y + (f32)sGoalOffsY[goal->mType][i];
+                box = goal->mBox;
                 box.add(px, py);
-                mPlayer[i] = -1;
+                goal->mPlayer[i] = -1;
                 for (j = 0; j < num; j++) {
-                    if (fn_8023B0F4(fn_8022EA0C(j), &box, mRoom, 0, 0.0f)) {
-                        mPlayer[i] = fn_8022EA0C(j);
-                        found[fn_8022EA0C(j)] = 1;
-                        setGoalPos(this, mPlayerPos[i], i);
-                        mPlayerPos[i].z = 0.0f;
+                    if (fn_8023B0F4(ResolveLinkedPlayerIndex(j), &box, goal->mRoom, 0, 0.0f)) {
+                        goal->mPlayer[i] = ResolveLinkedPlayerIndex(j);
+                        found[ResolveLinkedPlayerIndex(j)] = 1;
+                        goal->mPlayerPos[i].x = goal->mPos.x + (f32)sGoalOffsX[goal->mType][i];
+                        goal->mPlayerPos[i].y = goal->mPos.y + (f32)sGoalOffsY[goal->mType][i];
+                        goal->mPlayerPos[i].z = 0.0f;
                         count++;
                         break;
                     }
                 }
             }
             if (num == count && fn_8023077C()) {
-                fillGoalEmptySlotsK(this, found);
+                for (i = 0, j = 0; i < 4; i++) {
+                    if (found[i] == 0) {
+                        for (; j < 4; j++) {
+                            if (goal->mPlayer[j] < 0) {
+                                break;
+                            }
+                        }
+                        goal->mPlayer[j] = i;
+                        goal->mPlayerPos[j].x = goal->mPos.x + (f32)sGoalOffsX[goal->mType][j];
+                        goal->mPlayerPos[j].y = goal->mPos.y + (f32)sGoalOffsY[goal->mType][j];
+                        goal->mPlayerPos[j].z = goal->mPos.z;
+                        j++;
+                    }
+                }
                 for (i = 0; i < 4; i++) {
-                    s32 player = mPlayer[i];
-                    if ((bool)(lbl_8053AAF8[0x82] & (u8)(1 << player)) == true) {
+                    s32 player = goal->mPlayer[i];
+                    if ((bool)(gGameContext[0x82] & (u8)(1 << player)) == true) {
                         fn_802382D0(player, 0);
                     }
-                    fn_80230498(mPlayer[i], &mPlayerPos[i], 0x3e, 0xff, -0x80, -0x80, 1);
+                    SetPlayerPoseAtPosition(goal->mPlayer[i], &goal->mPlayerPos[i], 0x3e, 0xff, -0x80, -0x80, 1);
                 }
-                mStep = 0;
-                mTimer = frames(400);
-                mState = 4;
-                lbl_8053AED0[0xdc] |= 0x10;
+                goal->mStep = 0;
+                goal->mTimer = frames(400);
+                goal->mState = 4;
+                gHud[0xdc] |= 0x10;
                 fn_802D7970(GetAreaManager(), 30);
                 Sound_StartBgm(gSoundMgr, 0x1000001, 1, 0);
-                fn_801365C8(lbl_8053AAF8, 0);
-                pos.z = mPos.z;
-                for (i = 0; i < 4; i++) {
-                    if (mIdleEmitA[i] != NULL) {
-                        mIdleEmitA[i]->becomeInvalidEmitter();
-                        mIdleEmitA[i] = NULL;
+                fn_801365C8(gGameContext, 0);
+                pos.z = goal->mPos.z;
+                for (j = 0; j < 4; j++) {
+                    if (goal->mIdleEmitA[j] != NULL) {
+                        goal->mIdleEmitA[j]->becomeInvalidEmitter();
+                        goal->mIdleEmitA[j] = NULL;
                     }
-                    if (mIdleEmitB[i] != NULL) {
-                        mIdleEmitB[i]->becomeInvalidEmitter();
-                        mIdleEmitB[i] = NULL;
+                    if (goal->mIdleEmitB[j] != NULL) {
+                        goal->mIdleEmitB[j]->becomeInvalidEmitter();
+                        goal->mIdleEmitB[j] = NULL;
                     }
-                    setGoalPos(this, pos, i);
-                    mRingEmitA[i] = SpawnParticleEffect(mRoom, &pos, 1.0f, sGoalRingEffects[mPlayer[i]][0], 1, 0, 0, 0, 1);
-                    mRingEmitB[i] = SpawnParticleEffect(mRoom, &pos, 1.0f, sGoalRingEffects[mPlayer[i]][1], 1, 0, 0, 0, 1);
-                    mRingEmitC[i] = SpawnParticleEffect(mRoom, &pos, 1.0f, sGoalRingEffects[mPlayer[i]][2], 1, 0, 0, 0, 1);
-                    fn_8023EE28(i);
+                    setGoalPos(goal, pos, j);
+                    goal->mRingEmitA[j] = SpawnParticleEffect(goal->mRoom, &pos, 1.0f, sGoalRingEffects[goal->mPlayer[j]][0], 1, 0, 0, 0, 1);
+                    goal->mRingEmitB[j] = SpawnParticleEffect(goal->mRoom, &pos, 1.0f, sGoalRingEffects[goal->mPlayer[j]][1], 1, 0, 0, 0, 1);
+                    goal->mRingEmitC[j] = SpawnParticleEffect(goal->mRoom, &pos, 1.0f, sGoalRingEffects[goal->mPlayer[j]][2], 1, 0, 0, 0, 1);
+                    fn_8023EE28(j);
                 }
                 s32 n = ((GoalActorMgr*)GetActorPool())->getCount();
                 for (i = 0; i < n; i++) {
@@ -514,22 +540,23 @@ void GOAL::update() {
                         actor[0x11c] = 0;
                     }
                 }
-                mFadeDelay = frames(10);
-                mFadeAlpha = 0xff;
+                goal->mFadeDelay = frames(10);
+                goal->mFadeAlpha = 0xff;
             }
         } else {
             for (i = 0; i < 4; i++) {
-                f32 px = mPos.x + (f32)sGoalOffsX[mType][i];
-                f32 py = mPos.y + (f32)sGoalOffsY[mType][i];
-                box = mBox;
+                f32 px = goal->mPos.x + (f32)sGoalOffsX[goal->mType][i];
+                f32 py = goal->mPos.y + (f32)sGoalOffsY[goal->mType][i];
+                box = goal->mBox;
                 box.add(px, py);
-                mPlayer[i] = fn_8023AF14(&box, mRoom, 0.0f, 0);
-                if (mPlayer[i] == fn_8022EA0C(0)) {
-                    setGoalPos(this, mPlayerPos[i], i);
-                    mPlayerPos[i].z = 0.0f;
-                    u8 slot = i;
+                goal->mPlayer[i] = FindPlayerInBox(&box, goal->mRoom, 0.0f, 0);
+                if (goal->mPlayer[i] == ResolveLinkedPlayerIndex(0)) {
+                    goal->mPlayerPos[i].x = goal->mPos.x + (f32)sGoalOffsX[goal->mType][i];
+                    goal->mPlayerPos[i].y = goal->mPos.y + (f32)sGoalOffsY[goal->mType][i];
+                    goal->mPlayerPos[i].z = 0.0f;
+                    slot = i;
                     u8 ready;
-                    fn_802382D0(mPlayer[i], 0);
+                    fn_802382D0(goal->mPlayer[i], 0);
                     ready = 0;
                     for (i = 0; i < 4; i++) {
                         if (fn_802300EC(i) == true) {
@@ -537,28 +564,41 @@ void GOAL::update() {
                         }
                     }
                     if (ready == 4) {
-                        assignGoalSinglePlayerSlots(this, slot, j);
-                        mStep = 0;
-                        mTimer = frames(400);
-                        mState = 4;
-                        lbl_8053AED0[0xdc] |= 0x10;
+                        for (j = 0, i = 0; j < 4; j++) {
+                            if (i == goal->mPlayer[slot]) {
+                                i++;
+                            }
+                            if (j != slot) {
+                                goal->mPlayer[j] = i;
+                                goal->mPlayerPos[j].x = goal->mPos.x + (f32)sGoalOffsX[goal->mType][j];
+                                goal->mPlayerPos[j].y = goal->mPos.y + (f32)sGoalOffsY[goal->mType][j];
+                                goal->mPlayerPos[j].z = goal->mPos.z;
+                                i++;
+                            }
+                            fn_80230AD4(goal->mPlayer[j]);
+                            SetPlayerPoseAtPosition(goal->mPlayer[j], &goal->mPlayerPos[j], 0x3e, 0xff, -0x80, -0x80, 1);
+                        }
+                        goal->mStep = 0;
+                        goal->mTimer = frames(400);
+                        goal->mState = 4;
+                        gHud[0xdc] |= 0x10;
                         fn_802D7970(GetAreaManager(), 30);
                         Sound_StartBgm(gSoundMgr, 0x1000001, 1, 0);
-                        fn_801365C8(lbl_8053AAF8, 0);
-                        pos.z = mPos.z;
+                        fn_801365C8(gGameContext, 0);
+                        pos.z = goal->mPos.z;
                         for (j = 0; j < 4; j++) {
-                            if (mIdleEmitA[j] != NULL) {
-                                mIdleEmitA[j]->becomeInvalidEmitter();
-                                mIdleEmitA[j] = NULL;
+                            if (goal->mIdleEmitA[j] != NULL) {
+                                goal->mIdleEmitA[j]->becomeInvalidEmitter();
+                                goal->mIdleEmitA[j] = NULL;
                             }
-                            if (mIdleEmitB[j] != NULL) {
-                                mIdleEmitB[j]->becomeInvalidEmitter();
-                                mIdleEmitB[j] = NULL;
+                            if (goal->mIdleEmitB[j] != NULL) {
+                                goal->mIdleEmitB[j]->becomeInvalidEmitter();
+                                goal->mIdleEmitB[j] = NULL;
                             }
-                            setGoalPos(this, pos, j);
-                            mRingEmitA[j] = SpawnParticleEffect(mRoom, &pos, 1.0f, sGoalRingEffects[mPlayer[j]][0], 1, -1, 0, 0, 1);
-                            mRingEmitB[j] = SpawnParticleEffect(mRoom, &pos, 1.0f, sGoalRingEffects[mPlayer[j]][1], 1, -1, 0, 0, 1);
-                            mRingEmitC[j] = SpawnParticleEffect(mRoom, &pos, 1.0f, sGoalRingEffects[mPlayer[j]][2], 1, 1, 0, 0, 1);
+                            setGoalPos(goal, pos, j);
+                            goal->mRingEmitA[j] = SpawnParticleEffect(goal->mRoom, &pos, 1.0f, sGoalRingEffects[goal->mPlayer[j]][0], 1, -1, 0, 0, 1);
+                            goal->mRingEmitB[j] = SpawnParticleEffect(goal->mRoom, &pos, 1.0f, sGoalRingEffects[goal->mPlayer[j]][1], 1, -1, 0, 0, 1);
+                            goal->mRingEmitC[j] = SpawnParticleEffect(goal->mRoom, &pos, 1.0f, sGoalRingEffects[goal->mPlayer[j]][2], 1, 1, 0, 0, 1);
                             fn_8023EE28(j);
                         }
                         s32 n = ((GoalActorMgr*)GetActorPool())->getCount();
@@ -568,8 +608,8 @@ void GOAL::update() {
                                 actor[0x11c] = 0;
                             }
                         }
-                        mFadeDelay = frames(10);
-                        mFadeAlpha = 0xff;
+                        goal->mFadeDelay = frames(10);
+                        goal->mFadeAlpha = 0xff;
                     }
                 }
             }
@@ -578,70 +618,70 @@ void GOAL::update() {
     }
     case 4:
     case 5:
-        if (mFadeDelay == 0) {
-            mFadeAlpha--;
-            if (mFadeAlpha != 0) {
+        if (goal->mFadeDelay == 0) {
+            goal->mFadeAlpha--;
+            if (goal->mFadeAlpha != 0) {
                 for (i = 0; i < 4; i++) {
-                    if (mRingEmitA[i] != NULL) {
-                        mRingEmitA[i]->setGlobalAlpha(mFadeAlpha);
+                    if (goal->mRingEmitA[i] != NULL) {
+                        goal->mRingEmitA[i]->setGlobalAlpha(goal->mFadeAlpha);
                     }
-                    if (mRingEmitB[i] != NULL) {
-                        mRingEmitB[i]->setGlobalAlpha(mFadeAlpha);
+                    if (goal->mRingEmitB[i] != NULL) {
+                        goal->mRingEmitB[i]->setGlobalAlpha(goal->mFadeAlpha);
                     }
-                    if (mRingEmitC[i] != NULL) {
-                        mRingEmitC[i]->setGlobalAlpha(mFadeAlpha);
+                    if (goal->mRingEmitC[i] != NULL) {
+                        goal->mRingEmitC[i]->setGlobalAlpha(goal->mFadeAlpha);
                     }
                 }
             } else {
                 for (i = 0; i < 4; i++) {
-                    if (mRingEmitA[i] != NULL) {
-                        mRingEmitA[i]->becomeInvalidEmitter();
-                        mRingEmitA[i] = NULL;
+                    if (goal->mRingEmitA[i] != NULL) {
+                        goal->mRingEmitA[i]->becomeInvalidEmitter();
+                        goal->mRingEmitA[i] = NULL;
                     }
-                    if (mRingEmitB[i] != NULL) {
-                        mRingEmitB[i]->becomeInvalidEmitter();
-                        mRingEmitB[i] = NULL;
+                    if (goal->mRingEmitB[i] != NULL) {
+                        goal->mRingEmitB[i]->becomeInvalidEmitter();
+                        goal->mRingEmitB[i] = NULL;
                     }
-                    if (mRingEmitC[i] != NULL) {
-                        mRingEmitC[i]->becomeInvalidEmitter();
-                        mRingEmitC[i] = NULL;
+                    if (goal->mRingEmitC[i] != NULL) {
+                        goal->mRingEmitC[i]->becomeInvalidEmitter();
+                        goal->mRingEmitC[i] = NULL;
                     }
                 }
-                mState = 5;
+                goal->mState = 5;
             }
         } else {
-            mFadeDelay--;
+            goal->mFadeDelay--;
         }
-        mTimer--;
-        if (mTimer == 0) {
-            mStep++;
-            mTimer = frames(sGoalStepTimes[mStep]);
+        goal->mTimer--;
+        if (goal->mTimer == 0) {
+            goal->mStep++;
+            goal->mTimer = frames(sGoalStepTimes[goal->mStep]);
             for (i = 0; i < 4; i++) {
-                if (mPlayer[i] >= 0) {
-                    fn_80230498(mPlayer[i], &mPlayerPos[i], mStep + 0xdb, 0xff, -0x80, -0x80, 1);
-                    if (mStep == 1) {
-                        fn_80230FD0(mPlayer[i], 0x10001);
+                if (goal->mPlayer[i] >= 0) {
+                    SetPlayerPoseAtPosition(goal->mPlayer[i], &goal->mPlayerPos[i], goal->mStep + 0xdb, 0xff, -0x80, -0x80, 1);
+                    if (goal->mStep == 1) {
+                        PlayPlayerSoundByIndex(goal->mPlayer[i], 0x10001);
                     }
                 }
             }
-            mTimer = frames(2);
-            if (mStep == 13) {
+            goal->mTimer = frames(2);
+            if (goal->mStep == 13) {
                 for (i = 0; i < 4; i++) {
-                    if (mPlayer[i] >= 0) {
-                        JGeometry::TVec3f effPosA(7.0f + mPlayerPos[i].x, mPlayerPos[i].y - 27.0f,
-                                                  mPlayerPos[i].z);
-                        SpawnParticleEffect(mRoom, &effPosA, 1.0f, 0xcb, 1, 0, 0, 0, 1);
-                        JGeometry::TVec3f effPosB(7.0f + mPlayerPos[i].x, mPlayerPos[i].y - 27.0f,
-                                                  mPlayerPos[i].z);
-                        SpawnParticleEffect(mRoom, &effPosB, 1.0f, 0xcc, 1, 0, 0, 0, 1);
-                        fn_80230FD0(mPlayer[i], 0x2000e);
+                    if (goal->mPlayer[i] >= 0) {
+                        JGeometry::TVec3f effPosA(7.0f + goal->mPlayerPos[i].x, goal->mPlayerPos[i].y - 27.0f,
+                                                  goal->mPlayerPos[i].z);
+                        SpawnParticleEffect(goal->mRoom, &effPosA, 1.0f, 0xcb, 1, 0, 0, 0, 1);
+                        JGeometry::TVec3f effPosB(7.0f + goal->mPlayerPos[i].x, goal->mPlayerPos[i].y - 27.0f,
+                                                  goal->mPlayerPos[i].z);
+                        SpawnParticleEffect(goal->mRoom, &effPosB, 1.0f, 0xcc, 1, 0, 0, 0, 1);
+                        PlayPlayerSoundByIndex(goal->mPlayer[i], 0x2000e);
                     }
                 }
-                mTimer = frames(130);
-                mState = 6;
+                goal->mTimer = frames(130);
+                goal->mState = 6;
                 fn_80133B58();
             }
-        } else if (mTimer < frames(380) && mStep == 0) {
+        } else if (goal->mTimer < frames(380) && goal->mStep == 0) {
             for (i = 0; i < 4; i++) {
                 if (!fn_80230188(i)) {
                     fn_80230AD4(i);
@@ -650,90 +690,86 @@ void GOAL::update() {
         }
         break;
     case 6:
-        mTimer--;
-        if (mTimer == frames(70)) {
+        goal->mTimer--;
+        if (goal->mTimer == frames(70)) {
             for (i = 0; i < 4; i++) {
-                if (mIdleEmitA[i] != NULL) {
-                    mIdleEmitA[i]->becomeInvalidEmitter();
-                    mIdleEmitA[i] = NULL;
+                if (goal->mIdleEmitA[i] != NULL) {
+                    goal->mIdleEmitA[i]->becomeInvalidEmitter();
+                    goal->mIdleEmitA[i] = NULL;
                 }
             }
-            mState = 7;
+            goal->mState = 7;
         }
         break;
     case 7:
-        mTimer--;
-        pos.z = mPos.z;
+        goal->mTimer--;
+        pos.z = goal->mPos.z;
         for (i = 0; i < 4; i++) {
-            setGoalPos(this, pos, i);
-            SpawnParticleEffect(mRoom, &pos, 1.0f, sGoalClearEffects[mPlayer[i]][0], 1, 0, 0, 0, 1);
-            SpawnParticleEffect(mRoom, &pos, 1.0f, sGoalClearEffects[mPlayer[i]][1], 1, 0, 0, 0, 1);
-            SpawnParticleEffect(mRoom, &pos, 1.0f, sGoalClearEffects[mPlayer[i]][2], 1, 0, 0, 0, 1);
-            SpawnParticleEffect(mRoom, &pos, 1.0f, sGoalClearEffects[mPlayer[i]][3], 1, 0, 0, 0, 1);
+            setGoalPos(goal, pos, i);
+            SpawnParticleEffect(goal->mRoom, &pos, 1.0f, sGoalClearEffects[goal->mPlayer[i]][0], 1, 0, 0, 0, 1);
+            SpawnParticleEffect(goal->mRoom, &pos, 1.0f, sGoalClearEffects[goal->mPlayer[i]][1], 1, 0, 0, 0, 1);
+            SpawnParticleEffect(goal->mRoom, &pos, 1.0f, sGoalClearEffects[goal->mPlayer[i]][2], 1, 0, 0, 0, 1);
+            SpawnParticleEffect(goal->mRoom, &pos, 1.0f, sGoalClearEffects[goal->mPlayer[i]][3], 1, 0, 0, 0, 1);
         }
-        mFadeDelay = frames(30);
-        fn_80230FD0(0, 0x20023);
-        mState = 8;
+        goal->mFadeDelay = frames(30);
+        PlayPlayerSoundByIndex(0, 0x20023);
+        goal->mState = 8;
         break;
     case 8:
     case 9:
-        mFadeDelay--;
-        if (mFadeDelay == 0) {
+        goal->mFadeDelay--;
+        if (goal->mFadeDelay == 0) {
             for (i = 0; i < 4; i++) {
-                fn_80230498(mPlayer[i], &mPlayerPos[i], 0x121, 0xff, -0x80, -0x80, 1);
+                SetPlayerPoseAtPosition(goal->mPlayer[i], &goal->mPlayerPos[i], 0x121, 0xff, -0x80, -0x80, 1);
             }
-            mState = 9;
+            goal->mState = 9;
         }
-        mTimer--;
-        if (mTimer == 0) {
-            mState = 10;
-            mTimer = frames(120);
+        goal->mTimer--;
+        if (goal->mTimer == 0) {
+            goal->mState = 10;
+            goal->mTimer = frames(120);
         }
         break;
     case 10:
-        mTimer--;
-        if (mTimer == 0) {
-            fn_801367E0(lbl_8053AAF8, 10);
-#if defined(VERSION_G4SP01)
-            if (fn_801365A8() == 1 && fn_80045948() != 1) {
-                lbl_8053AB10[0x3a] = 0;
-            }
-#endif
+        goal->mTimer--;
+        if (goal->mTimer == 0) {
+            fn_801367E0(gGameContext, 10);
+            GOAL_ON_END();
         }
         break;
     }
 
-    if (mState >= 2 && mFairyCount != 0) {
-        mFairyTimer--;
-        if (mFairyTimer == 0) {
-            JGeometry::TVec3f fairyPos(mPos.x + (f32)sGoalOffsX[mType][mFairySlot],
-                                       mPos.y + (f32)sGoalOffsY[mType][mFairySlot], 0.0f);
-            Actor_Spawn(GetActorPool(), 'FARY', mRoom, &fairyPos, 0x30);
-            mFairyCount--;
-            if (mFairyCount == 0) {
-                fn_8043D67C(lbl_8053AED0, 0x33a, 0, lbl_80529DEC[SHARED_FLAG_OFFSET(0x24f)]);
+    if (goal->mState >= 2 && goal->mFairyCount != 0) {
+        goal->mFairyTimer--;
+        if (goal->mFairyTimer == 0) {
+            JGeometry::TVec3f fairyPos(goal->mPos.x + (f32)sGoalOffsX[goal->mType][goal->mFairySlot],
+                                       goal->mPos.y + (f32)sGoalOffsY[goal->mType][goal->mFairySlot], 0.0f);
+            Actor_Spawn(GetActorPool(), 'FARY', goal->mRoom, &fairyPos, 0x30);
+            goal->mFairyCount--;
+            if (goal->mFairyCount == 0) {
+                Hud_ShowMessage(gHud, 0x33a, 0, lbl_80529DEC[SHARED_FLAG_OFFSET(0x24f)]);
             }
-            mFairySlot++;
-            if (mFairySlot >= 4) {
-                mFairySlot = 0;
+            goal->mFairySlot++;
+            if (goal->mFairySlot >= 4) {
+                goal->mFairySlot = 0;
             }
-            mFairyTimer = frames(20);
+            goal->mFairyTimer = frames(20);
         }
     }
 
-    mAnimTimer--;
-    if (mAnimTimer == 0) {
-        mAnimTimer = frames(9);
-        mAnimFrame++;
-        if (mAnimFrame > 2) {
-            mAnimFrame = 0;
+    goal->mAnimTimer--;
+    if (goal->mAnimTimer == 0) {
+        goal->mAnimTimer = frames(9);
+        goal->mAnimFrame++;
+        if (goal->mAnimFrame > 2) {
+            goal->mAnimFrame = 0;
         }
     }
 
-    if (mState >= 4) {
-        f32 x = mPos.x + (f32)sGoalCamOffs[mType][0];
-        f32 y = mPos.y + (f32)sGoalCamOffs[mType][1];
-        u8* cam = *(u8**)(lbl_8053AB10 + 0x24);
+    if (goal->mState >= 4) {
+        f32 x = goal->mPos.x + (f32)sGoalCamOffs[goal->mType][0];
+        f32 y = goal->mPos.y + (f32)sGoalCamOffs[goal->mType][1];
+        u8* cam = *(u8**)(gGraphicsMgr + 0x24);
         if (cam[0x7f5] == 0) {
             cam[0x7f4] = 1;
             *(s32*)(cam + 0x7f8) = 4;
@@ -742,16 +778,16 @@ void GOAL::update() {
         }
     }
 
-    if (mIdleDelay == 0 && mIdleOn == 0) {
-        pos.z = mPos.z;
+    if (goal->mIdleDelay == 0 && goal->mIdleOn == 0) {
+        pos.z = goal->mPos.z;
         for (i = 0; i < 4; i++) {
-            setGoalPos(this, pos, i);
-            mIdleEmitA[i] = SpawnParticleEffect(mRoom, &pos, 1.0f, 0x200, 1, 0, 0, 0, 1);
-            mIdleEmitB[i] = SpawnParticleEffect(mRoom, &pos, 1.0f, 0x201, 1, 0, 0, 0, 1);
+            setGoalPos(goal, pos, i);
+            goal->mIdleEmitA[i] = SpawnParticleEffect(goal->mRoom, &pos, 1.0f, 0x200, 1, 0, 0, 0, 1);
+            goal->mIdleEmitB[i] = SpawnParticleEffect(goal->mRoom, &pos, 1.0f, 0x201, 1, 0, 0, 0, 1);
         }
-        mIdleOn = 1;
+        goal->mIdleOn = 1;
     } else {
-        mIdleDelay--;
+        goal->mIdleDelay--;
     }
 }
 
@@ -781,7 +817,7 @@ extern "C" void* fn_802A64E8(void* this_, short how) {
         } while (i < 4);
 #if defined(VERSION_G4SP01)
         if (fn_801365A8() == 1 && fn_80045948() != 1) {
-            lbl_8053AB10[0x3a] = 0;
+            gGraphicsMgr[0x3a] = 0;
         }
 #endif
         __dt__5ActorFv(this_, 0);
@@ -797,7 +833,7 @@ extern "C" void fn_802D752C(void*, s32);
 extern "C" void fn_802D7440(void*, s32);
 extern "C" void fn_8022ADE4(void);
 extern "C" s32 fn_80236228(s32);
-extern "C" u8* lbl_8053AAF8;
+extern "C" u8* gGameContext;
 extern "C" f32 lbl_805407D0;
 extern "C" f32 lbl_805407E0;
 extern "C" f32 lbl_805407E4;
@@ -842,7 +878,7 @@ extern "C" void fn_802A6600(Goal* this_) {
     fn_8022ADE4();
     s32 total = 0;
     for (s32 j = 0; j < 4; j++) {
-        u32 bit = lbl_8053AAF8[0x82] & (u8)(1 << j);
+        u32 bit = gGameContext[0x82] & (u8)(1 << j);
         if (((-bit | bit) >> 31) == 1) {
             total += fn_80236228(j);
         }

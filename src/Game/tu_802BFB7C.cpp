@@ -5,6 +5,7 @@
 #include "Game/ItemBase.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
+#include "Game/PlayerWarp.h"
 
 
 extern "C" char lbl_804A8C80[];
@@ -14,7 +15,7 @@ extern "C" f32 lbl_80540C40;
 extern "C" const f32 lbl_80540C38;
 extern "C" f32 lbl_80540C44;
 extern "C" char lbl_8046D54C[];
-extern "C" u8* lbl_8053AB10;
+extern "C" u8* gGraphicsMgr;
 extern "C" void Actor_DrawSprite(void* a, const char* name, s32 id, void* rec, s32 p5, f32 f6, f32 f7);
 extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 struct Col4;
@@ -31,9 +32,9 @@ extern "C" f32 lbl_80540C50;
 extern "C" f32 lbl_80540C54;
 extern "C" f32 lbl_80540C64;
 extern "C" f32 lbl_80540C6C;
-extern "C" u8* lbl_8053AAF8;
+extern "C" u8* gGameContext;
 extern "C" s32 RandomInt(s32 a);
-extern "C" u8 fn_801F2618(char* a, void* b, s32 c);
+extern "C" u8 Actor_ResolveTerrainCollision(char* a, void* b, s32 c);
 
 struct Vec3f {
     f32 x;
@@ -179,7 +180,7 @@ extern "C" BOOL Lsti_GivePickup(u8* self, s32 picker) {
     param = picker;
     leader = param;
     if ((u8)IsPlayerLinked(param)) leader = GetPlayerLinkTargetIndex(param);
-    if (lbl_8053AAF8[0x7e] == 1) {
+    if (gGameContext[0x7e] == 1) {
         if (!(u8)fn_802308E0(leader)) return 0;
     } else {
         if (!(u8)fn_8023077C()) return 0;
@@ -202,7 +203,7 @@ extern "C" BOOL Lsti_GivePickup(u8* self, s32 picker) {
         pos.x = xOffset + playerPos.x;
         pos.y = playerPos.y - yOffset;
         pos.z = playerPos.z;
-        if (lbl_8053AAF8[0x7e] == 1) {
+        if (gGameContext[0x7e] == 1) {
             if ((u8)IsPlayerLinked(i) == 1) {
                 if (leader == GetPlayerLinkTargetIndex(i)) {
                     if (i == picker) {
@@ -312,67 +313,72 @@ extern "C" void fn_802C0278(char* p) {
     }
     s32 room = *(s32*)(p + 4);
     Col4 shadowColor(0, 0, 0, 0x80);
-    LightRenderer_DrawShadow(*(void**)(lbl_8053AB10 + 0x2c), room, p + 0xc, shadowColor, lbl_80540C44);
+    LightRenderer_DrawShadow(*(void**)(gGraphicsMgr + 0x2c), room, p + 0xc, shadowColor, lbl_80540C44);
 }
 
-extern "C" u8 fn_801F2740(void* a, s32 b);
+extern "C" u8 Actor_GetOverlappingPlayerMask(void* a, s32 b);
 extern "C" s32 Player_GetFacingByIndex(s32 a);
-extern "C" void fn_802C0570(char* p) {
+// Pushes the item away from every player standing on it, along the axis the player is facing: half of what is
+// missing to 15 units, each call. In rooms seen from the side it's only pushed left and right. If that puts it
+// into a wall, it goes back to where it was. The hit box is a little smaller while this is checked.
+extern "C" void Lsti_PushOutOfPlayers(char* self) {
     s32 room;
-    *(f32*)(p + 0x60) = -7.0f;
-    *(f32*)(p + 0x64) = -7.0f;
-    *(f32*)(p + 0x68) = 7.0f;
-    *(f32*)(p + 0x6c) = 7.0f;
-    JGeometry::TVec3<f32> saved(*(JGeometry::TVec3<f32>*)(p + 0xc));
-    u8 flag = fn_801F2740(p, -1);
-    if (flag) {
-        u8 bit = 1;
-        for (s32 i = 0; i < 4; i++, bit <<= 1) {
-            if (flag & bit) {
-                JGeometry::TVec3<f32> vec(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
-                s32 ix = (f32)__fabs(*(f32*)(p + 0xc) - vec.x);
-                s32 iy = (f32)__fabs(*(f32*)(p + 0x10) - vec.y);
-                s32 mode = Player_GetFacingByIndex(i);
-                if ((ix >= 0 && ix <= 15 && mode == 0) || mode == 1) {
-                    if (*(f32*)(p + 0xc) > vec.x) {
-                        *(f32*)(p + 0xc) += (f32)((15 - ix) >> 1);
+    ((Lsti*)self)->mHitBoxMinX = -7.0f;
+    ((Lsti*)self)->mHitBoxMinY = -7.0f;
+    ((Lsti*)self)->mHitBoxMaxX = 7.0f;
+    ((Lsti*)self)->mHitBoxMaxY = 7.0f;
+    JGeometry::TVec3<f32> oldPos(*(JGeometry::TVec3<f32>*)&((Lsti*)self)->mPos);
+    u8 playerMask = Actor_GetOverlappingPlayerMask(self, -1);
+    if (playerMask) {
+        u8 playerBit = 1;
+        for (s32 player = 0; player < 4; player++, playerBit <<= 1) {
+            if (playerMask & playerBit) {
+                JGeometry::TVec3<f32> playerPos(*(JGeometry::TVec3<f32>*)GetPlayerPosition(player));
+                s32 distX = (f32)__fabs(((Lsti*)self)->mPos.x - playerPos.x);
+                s32 distY = (f32)__fabs(((Lsti*)self)->mPos.y - playerPos.y);
+                s32 facing = Player_GetFacingByIndex(player);
+                // The distance is only checked for one facing of each axis (here and below).
+                if ((distX >= 0 && distX <= 15 && facing == PLAYER_FACING_RIGHT) || facing == PLAYER_FACING_LEFT) {
+                    if (((Lsti*)self)->mPos.x > playerPos.x) {
+                        ((Lsti*)self)->mPos.x += (f32)((15 - distX) >> 1);
                     } else {
-                        *(f32*)(p + 0xc) -= (f32)((15 - ix) >> 1);
+                        ((Lsti*)self)->mPos.x -= (f32)((15 - distX) >> 1);
                     }
                 }
-                room = *(s32*)(p + 4);
-                u8* mgr = GetAreaManager();
-                if (mgr[room + 0x131df] == 0) {
-                    if ((iy >= 0 && iy <= 15 && mode == 3) || mode == 2) {
-                        if (*(f32*)(p + 0x10) > vec.y) {
-                            *(f32*)(p + 0x10) += (f32)((15 - iy) >> 1);
+                room = ((Lsti*)self)->mRoom;
+                u8* roomManager = GetAreaManager();
+                // Byte 0x131df + room: the room is seen from the side.
+                if (roomManager[room + 0x131df] == 0) {
+                    if ((distY >= 0 && distY <= 15 && facing == PLAYER_FACING_UP) || facing == PLAYER_FACING_DOWN) {
+                        if (((Lsti*)self)->mPos.y > playerPos.y) {
+                            ((Lsti*)self)->mPos.y += (f32)((15 - distY) >> 1);
                         } else {
-                            *(f32*)(p + 0x10) -= (f32)((15 - iy) >> 1);
+                            ((Lsti*)self)->mPos.y -= (f32)((15 - distY) >> 1);
                         }
                     }
                 }
             }
         }
     }
-    if (flag) {
-        if (fn_801F2618(p, 0, 0) == 1) {
-            *(JGeometry::TVec3<f32>*)(p + 0xc) = saved;
+    if (playerMask) {
+        if (Actor_ResolveTerrainCollision(self, 0, 0) == 1) {
+            *(JGeometry::TVec3<f32>*)&((Lsti*)self)->mPos = oldPos;
         }
     }
-    *(f32*)(p + 0x60) = -8.0f;
-    *(f32*)(p + 0x64) = -8.0f;
-    *(f32*)(p + 0x68) = 8.0f;
-    *(f32*)(p + 0x6c) = 8.0f;
+    ((Lsti*)self)->mHitBoxMinX = -8.0f;
+    ((Lsti*)self)->mHitBoxMinY = -8.0f;
+    ((Lsti*)self)->mHitBoxMaxX = 8.0f;
+    ((Lsti*)self)->mHitBoxMaxY = 8.0f;
 }
 
 extern "C" f32 lbl_80540C60;
 extern "C" f32 lbl_80540C68;
-extern "C" s32 fn_8023AF14(f32* box, s32 room, s32 zero, f32 z = lbl_80540C40);
+extern "C" s32 FindPlayerInBox(f32* box, s32 room, s32 zero, f32 z = lbl_80540C40);
 extern "C" void fn_8022FE80(s32 a, s32 room, s32 handle, s32 d, s32 e);
 extern "C" BOOL Talk_IsFinished(s32 a, s32 b);
 extern "C" BOOL fn_8023061C(s32 a, s32 b);
 extern "C" BOOL fn_80230534(s32 a);
-extern "C" void fn_801F35AC(char* p);
+extern "C" void Actor_Deactivate(char* p);
 extern "C" void fn_8038AD24(s32 a, s32 b, s32 c, s32 d, void* e, s32 f);
 extern "C" void SpawnParticleEffect(s32 room, void* pos, f32 f, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void Actor_PlaySound(char* p, s32 id, s32 zero);
@@ -384,7 +390,7 @@ extern "C" s32 GetPlayerFormation(s32 a);
 extern "C" BOOL fn_8022F478(s32 a);
 extern "C" BOOL fn_8022C0A0(s32 a);
 extern "C" BOOL fn_8023E8F0(s32 a);
-extern "C" void fn_802C0570(char* p);
+extern "C" void Lsti_PushOutOfPlayers(char* p);
 extern "C" BOOL Lsti_GivePickup(u8* this_, s32 room);
 extern "C" void fn_802C07DC(char* p) {
     f32 box[4];
@@ -405,7 +411,7 @@ extern "C" void fn_802C07DC(char* p) {
     box[2] = *(f32*)(p + 0x68); b2 = box[2] + x;
     raw = *(f32*)(p + 0x6c); b3 = raw + y; box[3] = raw;
     box[0] = b0; box[1] = b1; box[2] = b2; box[3] = b3;
-    hit = fn_8023AF14(box, *(s32*)(p + 4), 0, 0.0f);
+    hit = FindPlayerInBox(box, *(s32*)(p + 4), 0, 0.0f);
     if (*(s32*)(p + 0x248) != 0) {
         if (*(s32*)(p + 0x250) != 0) {
             *(s32*)(p + 0x24c) -= 8;
@@ -437,7 +443,7 @@ extern "C" void fn_802C07DC(char* p) {
                 zero.x = 0.0f;
                 zero.y = 0.0f;
                 zero.z = 0.0f;
-                if (fn_801F2618(p, &zero, 0)) {
+                if (Actor_ResolveTerrainCollision(p, &zero, 0)) {
                     if (zero.x != lbl_80540C40) {
                         *(f32*)(p + 0x3c) = *(f32*)(p + 0x3c) * lbl_80540C64;
                     }
@@ -452,14 +458,14 @@ extern "C" void fn_802C07DC(char* p) {
                 *(f32*)(p + 0x3c) = 0.0f;
             }
         } else {
-                if (fn_801F2618(p, &v2, 0) == 1 && 0.0f != v2.y) {
+                if (Actor_ResolveTerrainCollision(p, &v2, 0) == 1 && 0.0f != v2.y) {
                     *(f32*)(p + 0x44) = 0.0f;
                 *(f32*)(p + 0x40) = 0.0f;
                 *(f32*)(p + 0x3c) = 0.0f;
                 }
                 *(f32*)(p + 0x40) = *(f32*)(p + 0x40) + lbl_80540C68;
         }
-        fn_802C0570(p);
+        Lsti_PushOutOfPlayers(p);
         if (hit >= 0) {
             if ((u8)fn_8022C0A0(hit)) {
                 if ((u8)fn_8023E8F0(hit) && (u8)Lsti_GivePickup((u8*)p, hit) == 1) {
@@ -467,7 +473,7 @@ extern "C" void fn_802C07DC(char* p) {
                 *(s32*)(p + 0x230) = 1;
                 return;
                 }
-            } else {                if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1 && (GetPlayerFormation(hit) != 4 || !(u8)fn_8022F478(hit))) {
+            } else {                if (*(u8*)(gGameContext + 0x7f) == 1 && (GetPlayerFormation(hit) != 4 || !(u8)fn_8022F478(hit))) {
                     *(s32*)(p + 0x260) = hit;
                     if ((u8)IsPlayerLinked(hit)) {
                         *(s32*)(p + 0x260) = GetPlayerLinkTargetIndex(hit);
@@ -477,7 +483,7 @@ extern "C" void fn_802C07DC(char* p) {
                         if (GetPlayerFormation(hit) != 4) {
                             *(s32*)(p + 0x25c) = *(s32*)(p + 0x260);
                         }
-                        if (*(u8*)(lbl_8053AAF8 + 0x7e) == 1) {
+                        if (*(u8*)(gGameContext + 0x7e) == 1) {
                             if ((u8)fn_802308E0(*(s32*)(p + 0x260)) == 1) {
                                 fn_8022FE80(*(s32*)(p + 0x25c), *(s32*)(p + 4), *(s32*)(p + 0x198), 0, 0);
                                 *(s32*)(p + 0x230) = 2;
@@ -512,7 +518,7 @@ extern "C" void fn_802C07DC(char* p) {
                 }
                 *(u8*)(p + 0x11c) = 0;
             } else {
-        if (*(u8*)(lbl_8053AAF8 + 0x7f) == 0) {
+        if (*(u8*)(gGameContext + 0x7f) == 0) {
             *(s32*)(p + 0x254) -= 1;
             if (*(s32*)(p + 0x254) <= 0x78) {
                 if (*(s32*)(p + 0x250) != 0) {
@@ -539,7 +545,7 @@ extern "C" void fn_802C07DC(char* p) {
     default:
         *(u8*)(p + 0x11c) = 0;
         if (*(s32*)(p + 0x234) == 1) {
-            fn_801F35AC(p);
+            Actor_Deactivate(p);
         } else {
             void* owner;
             s32 item;
@@ -569,7 +575,7 @@ extern "C" void fn_802C07DC(char* p) {
         if (!(u8)Talk_IsFinished(*(s32*)(p + 0x25c), *(s32*)(p + 0x198))) {
             return;
         }
-        if (*(u8*)(lbl_8053AAF8 + 0x7e) == 1) {
+        if (*(u8*)(gGameContext + 0x7e) == 1) {
             if ((u8)fn_8023061C(*(s32*)(p + 0x260), 0) == 1) {
                 *(s32*)(p + 0x230) = 0;
             }
@@ -678,7 +684,7 @@ extern "C" void fn_802C0F20(Lsti* item) {
             }
         }
         // Started inside a wall: move away from it instead.
-        if (fn_801F2618((char*)item, &wallNormal, 0)) {
+        if (Actor_ResolveTerrainCollision((char*)item, &wallNormal, 0)) {
             if (wallNormal.x != lbl_80540C40) {
                 item->mVel.x = item->mVel.x * lbl_80540C64;
             }
@@ -706,7 +712,7 @@ extern "C" void fn_802C0F20(Lsti* item) {
     item->mFadingOut = 1;
     item->mIgnoreWallTimer = 0;
     item->mLifetime = LSTI_LIFETIME;
-    if (*(u8*)(lbl_8053AAF8 + 0x7f) == 0) {
+    if (*(u8*)(gGameContext + 0x7f) == 0) {
         if (item->mOrigin == LSTI_DROPPED) {
             item->mLifetime = LSTI_LIFETIME;
         } else {

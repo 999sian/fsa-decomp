@@ -4,10 +4,10 @@
 #include "Game/ItemBase.h"
 #include "JSystem/JGeometry/Vec.h"
 extern "C" void Actor_DrawSprite(void* actor, void* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
-extern "C" void fn_8030C210(void* obj, void* pos);
+extern "C" void Camera_AddFocusPoint(void* obj, void* pos);
 extern "C" u32 getMapCellType(void* p);
 extern "C" int fn_801F15BC(void* this_, void* a, void* b);
-extern u8* lbl_8053AB10;
+extern u8* gGraphicsMgr;
 extern u8 lbl_80469380[];
 extern const f32 lbl_8053EBAC;
 extern const f32 lbl_8053EBA8;
@@ -15,7 +15,7 @@ extern const f32 lbl_8053EBB0;
 extern "C" void ItemBase_Init(void* this_);
 extern "C" void fn_801D0E58(void* this_);
 extern "C" s32 RandomInt(s32 n);
-extern "C" void fn_801D2608(void* obj, void* tbl, u32 n);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void* obj, void* tbl, u32 n);
 extern "C" void AnmSeqCtrl_SetSeq(void* obj, u32 a, u32 b, u32 c);
 extern "C" void fn_801D1D60(void* obj);
 extern u8 lbl_804A3D68[];
@@ -82,7 +82,7 @@ extern "C" void fn_801BA670(u8* this_) {
 
 extern "C" void fn_801BA854(u8* this_) {
     if (*(s32*)(this_ + 0x248) != 0) {
-        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), this_ + 0xc);
+        Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), this_ + 0xc);
     }
 }
 
@@ -144,7 +144,7 @@ extern "C" void fn_801BB1AC(ZNRA* this_) {
     this_->m250 = RandomInt(0x79) + 0x3c;
     this_->m254 = lbl_8053EBAC;
     this_->m258 = lbl_8053EBAC;
-    fn_801D2608(p + 0x270, lbl_804A3D68, 5);
+    AnmSeqCtrl_SetSequenceTable(p + 0x270, lbl_804A3D68, 5);
     AnmSeqCtrl_SetSeq(p + 0x270, 0, 2, 0);
     fn_801D1D60(p + 0x270);
     *(u32*)(p + 0x90) = znraClamp<u32>(*(u32*)(p + 0x90), 0, 0xf);
@@ -182,7 +182,7 @@ extern "C" void* fn_801BB3B0(void* this_) {
 
 class J3DFrameCtrl { public: int checkPass(f32); };
 extern "C" s32 Actor_FindPlayerInRange(void* this_, void* pos, f32 r);
-extern "C" s32 fn_801CD950(f32* value, f32 target, f32 step);
+extern "C" s32 ApproachByStep(f32* value, f32 target, f32 step);
 extern "C" u8 AnmSeqCtrl_IsEndPass(void* anim);
 extern "C" u8 AnmSeqCtrl_IsEndStop(void* anim);
 extern "C" u8 ItemBase_ShootAtNearestPlayer(void* this_, u32 id, f32 a, f32 b);
@@ -220,7 +220,7 @@ extern "C" void fn_801BA8F8(ZNRA* zora) {
         }
         zora->v40();
         if (1.5f != *(f32*)(actorBytes + 0x54)) {
-            fn_801CD950((f32*)(actorBytes + 0x54), 1.5f, 0.05f);
+            ApproachByStep((f32*)(actorBytes + 0x54), 1.5f, 0.05f);
             *(f32*)(actorBytes + 0x58) = *(f32*)(actorBytes + 0x54);
             *(f32*)(actorBytes + 0x5c) = *(f32*)(actorBytes + 0x54);
         } else if (zora->m24C >= (s32)zora->m250 && AnmSeqCtrl_IsEndPass(zora->m270)) {

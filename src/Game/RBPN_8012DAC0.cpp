@@ -8,7 +8,7 @@ extern "C" u8 isRoomSwitchSet(void* mgr, s32 flag);
 extern "C" void fn_802A381C(void* mgr, void* pos, u32 room, s32 id);
 void operator delete(void* p);
 extern void* lbl_8049E848[];
-extern u8* lbl_8053AAF8;
+extern u8* gGameContext;
 extern void* lbl_8053AC98;
 extern const u16 lbl_8053CC30[4];
 extern const s32 lbl_804650F8[];
@@ -67,12 +67,12 @@ extern "C" void fn_8012DB20(RBPN_Actor* this_) {
         this_->mTimer++;
         if (this_->mTimer >= this_->mPeriod) {
             s32 idx;
-            if (lbl_8053AAF8[0x7F] != 0) {
+            if (gGameContext[0x7F] != 0) {
                 this_->mCycleIndex--;
                 if (this_->mCycleIndex < 0) {
                     this_->mCycleIndex = 3;
                 }
-                if (lbl_8053AAF8[0x7E] != 0) {
+                if (gGameContext[0x7E] != 0) {
                     idx = lbl_804650F8[this_->mCycleIndex];
                 } else {
                     idx = this_->mCycleIndex;

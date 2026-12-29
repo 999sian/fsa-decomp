@@ -64,19 +64,17 @@ int _ftell(FILE* file)
 	return (position);
 }
 
-/**
- * @note Address: 0x800C6970
- * @note Size: 0x270
- */
+// Unlocked implementation of fseek: flushes buffered writes, converts SEEK_CUR to an absolute
+// offset via the logical stream position, seeks within the active read buffer when possible,
+// or delegates to the stream's positionFunc callback.
 int _fseek(FILE* file, u32 offset, int whence)
 {
-	int bufferCode;
-	int pos;
-	int adjust;
-	u32 state;
-	int buffLen;
-
-	char* ptr;
+	enum { IO_MODE_READ_WRITE = 3 };
+	int position;
+	int undoCount;
+	u32 ioState;
+	int bufferedBytes;
+	char* bufPtr;
 
 	if (file->mMode.file_kind != __disk_file || file->mState.error != 0) {
 		errno = EFPOS;
@@ -93,41 +91,44 @@ int _fseek(FILE* file, u32 offset, int whence)
 	}
 
 	if (whence == SEEK_CUR) {
-		whence = SEEK_SET;
-		adjust = 0;
+		whence    = SEEK_SET;
+		undoCount = 0;
+		// Compute the logical stream position (inlined _ftell).
 		if ((file->mMode.file_kind != __disk_file && file->mMode.file_kind != __console_file) || file->mState.error != 0) {
-			errno = EFPOS;
-			pos   = -1;
+			errno    = EFPOS;
+			position = -1;
 		} else {
-			state = file->mState.io_state;
-			if (state == __neutral) {
-				pos = file->mPosition;
+			ioState = file->mState.io_state;
+			if (ioState == __neutral) {
+				position = file->mPosition;
 			} else {
-				pos     = file->mBufferPosition;
-				ptr     = file->mBuffer;
-				buffLen = (file->mBufferPtr - ptr);
-				pos += buffLen;
-				if ((state >= __rereading)) {
-					adjust = (state - 2);
-					pos -= adjust;
+				position      = file->mBufferPosition;
+				bufPtr        = file->mBuffer;
+				bufferedBytes = (file->mBufferPtr - bufPtr);
+				position += bufferedBytes;
+				if ((ioState >= __rereading)) {
+					undoCount = (ioState - (__rereading - 1));
+					position -= undoCount;
 				}
 
+				// Text streams expand '\n' to two bytes on disk.
 				if (file->mMode.binary_io == 0) {
 					int i;
-					for (i = (buffLen - adjust); i != 0; i--) {
-						u8 c = *ptr;
-						ptr++;
-						if (c == 10) {
-							pos++;
+					for (i = (bufferedBytes - undoCount); i != 0; i--) {
+						u8 ch = *bufPtr;
+						bufPtr++;
+						if (ch == '\n') {
+							position++;
 						}
 					}
 				}
 			}
 		}
-		offset += pos;
+		offset += position;
 	}
 
-	if ((whence != SEEK_END) && (file->mMode.io_mode != 3)
+	// Reuse the current read buffer if the target falls inside it (not in read/write mode).
+	if ((whence != SEEK_END) && (file->mMode.io_mode != IO_MODE_READ_WRITE)
 	    && (file->mState.io_state == __reading || file->mState.io_state == __rereading)) {
 		if ((offset >= file->mPosition) || !(offset >= file->mBufferPosition)) {
 			file->mState.io_state = __neutral;

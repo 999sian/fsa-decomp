@@ -39,59 +39,60 @@ extern "C" f32 lbl_80542188;
 extern "C" void ApproachClamped(f32* p, f32 a, f32 b, f32 c);
 extern "C" f32* GetPlayerPosition(void* p);
 extern "C" void detach__5ActorFv(void* p);
-extern "C" void fn_8033C720(u8* this_) {
-    f32 dx;
-    f32 dy;
-    ApproachClamped((f32*)(this_ + 0x3c), *(f32*)(this_ + 0x248), lbl_8054217C, lbl_80542180);
-    ApproachClamped((f32*)(this_ + 0x40), *(f32*)(this_ + 0x24c), lbl_8054217C, lbl_80542180);
-    ApproachClamped((f32*)(this_ + 0x14), *(f32*)(this_ + 0x250), lbl_80542184, lbl_80542180);
-    ((JGeometry::TVec3<f32>*)(this_ + 0xc))->add(*(JGeometry::TVec3<f32>*)(this_ + 0x3c));
-    if (*(u8**)(this_ + 0x254) != 0) {
-        u8* e = *(u8**)(this_ + 0x254);
-        *(f32*)(e + 0xa4) = *(f32*)(this_ + 0xc);
-        *(f32*)(e + 0xa8) = *(f32*)(this_ + 0x10);
-        *(f32*)(e + 0xac) = *(f32*)(this_ + 0x14);
+extern "C" void HomingSprite_Update(u8* actor) {
+    // Recalculate the homing angle every five ticks and stop both emitters on expiry.
+    f32 offsetX;
+    f32 offsetY;
+    ApproachClamped((f32*)(actor + 0x3c), *(f32*)(actor + 0x248), lbl_8054217C, lbl_80542180);
+    ApproachClamped((f32*)(actor + 0x40), *(f32*)(actor + 0x24c), lbl_8054217C, lbl_80542180);
+    ApproachClamped((f32*)(actor + 0x14), *(f32*)(actor + 0x250), lbl_80542184, lbl_80542180);
+    ((JGeometry::TVec3<f32>*)(actor + 0xc))->add(*(JGeometry::TVec3<f32>*)(actor + 0x3c));
+    if (*(u8**)(actor + 0x254) != 0) {
+        u8* emitter = *(u8**)(actor + 0x254);
+        *(f32*)(emitter + 0xa4) = *(f32*)(actor + 0xc);
+        *(f32*)(emitter + 0xa8) = *(f32*)(actor + 0x10);
+        *(f32*)(emitter + 0xac) = *(f32*)(actor + 0x14);
     }
-    if (*(u8**)(this_ + 0x258) != 0) {
-        u8* e = *(u8**)(this_ + 0x258);
-        *(f32*)(e + 0xa4) = *(f32*)(this_ + 0xc);
-        *(f32*)(e + 0xa8) = *(f32*)(this_ + 0x10);
-        *(f32*)(e + 0xac) = *(f32*)(this_ + 0x14);
+    if (*(u8**)(actor + 0x258) != 0) {
+        u8* emitter = *(u8**)(actor + 0x258);
+        *(f32*)(emitter + 0xa4) = *(f32*)(actor + 0xc);
+        *(f32*)(emitter + 0xa8) = *(f32*)(actor + 0x10);
+        *(f32*)(emitter + 0xac) = *(f32*)(actor + 0x14);
     }
-    switch (*(s32*)(this_ + 0x230)) {
+    switch (*(s32*)(actor + 0x230)) {
     case 0:
-        if (*(s32*)(this_ + 0x234) % 5 == 0) {
-            dx = *(f32*)(this_ + 0xc) - GetPlayerPosition(*(void**)(this_ + 0x240))[0];
-            dy = *(f32*)(this_ + 0x10) - GetPlayerPosition(*(void**)(this_ + 0x240))[1];
-            f32 ang = JMath::atanTable_.atan2_(-dx, -dy);
-            *(s16*)(this_ + 0x244) = (s16)(ang * lbl_80542188);
+        if (*(s32*)(actor + 0x234) % 5 == 0) {
+            offsetX = *(f32*)(actor + 0xc) - GetPlayerPosition(*(void**)(actor + 0x240))[0];
+            offsetY = *(f32*)(actor + 0x10) - GetPlayerPosition(*(void**)(actor + 0x240))[1];
+            f32 headingRadians = JMath::atanTable_.atan2_(-offsetX, -offsetY);
+            *(s16*)(actor + 0x244) = (s16)(headingRadians * lbl_80542188);
         }
         f32 speed = lbl_8054218C;
-        *(f32*)(this_ + 0x248) = speed * JMath::sincosTable_.mTable[(u16)*(s16*)(this_ + 0x244) >> 5].first;
-        *(f32*)(this_ + 0x24c) = speed * JMath::sincosTable_.mTable[(u16)*(s16*)(this_ + 0x244) >> 5].second;
+        *(f32*)(actor + 0x248) = speed * JMath::sincosTable_.mTable[(u16)*(s16*)(actor + 0x244) >> 5].first;
+        *(f32*)(actor + 0x24c) = speed * JMath::sincosTable_.mTable[(u16)*(s16*)(actor + 0x244) >> 5].second;
         break;
     }
-    if (*(s32*)(this_ + 0x234) % 4 == 0) {
-        *(s32*)(this_ + 0x23c) += 1;
-        if (*(s32*)(this_ + 0x23c) > 2) {
-            *(s32*)(this_ + 0x23c) = 0;
+    if (*(s32*)(actor + 0x234) % 4 == 0) {
+        *(s32*)(actor + 0x23c) += 1;
+        if (*(s32*)(actor + 0x23c) > 2) {
+            *(s32*)(actor + 0x23c) = 0;
         }
     }
-    *(s32*)(this_ + 0x238) -= 1;
-    if (*(s32*)(this_ + 0x238) <= 0) {
-        u8* e = *(u8**)(this_ + 0x254);
-        if (e != 0) {
-            *(u32*)(e + 0xf4) |= 1;
-            *(s32*)(e + 0x24) = 1;
+    *(s32*)(actor + 0x238) -= 1;
+    if (*(s32*)(actor + 0x238) <= 0) {
+        u8* emitter = *(u8**)(actor + 0x254);
+        if (emitter != 0) {
+            *(u32*)(emitter + 0xf4) |= 1;
+            *(s32*)(emitter + 0x24) = 1;
         }
-        e = *(u8**)(this_ + 0x258);
-        if (e != 0) {
-            *(u32*)(e + 0xf4) |= 1;
-            *(s32*)(e + 0x24) = 1;
+        emitter = *(u8**)(actor + 0x258);
+        if (emitter != 0) {
+            *(u32*)(emitter + 0xf4) |= 1;
+            *(s32*)(emitter + 0x24) = 1;
         }
-        detach__5ActorFv(this_);
+        detach__5ActorFv(actor);
     }
-    *(s32*)(this_ + 0x234) += 1;
+    *(s32*)(actor + 0x234) += 1;
 }
 
 extern "C" void fn_8033C968(u8* this_) {

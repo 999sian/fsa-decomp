@@ -31,7 +31,7 @@ public:
     virtual void* vf18(u32 type, const char* name);
 };
 struct TrapGame { u8 pad[GAME_UI_ARCHIVE]; TrapResMgr* res; u8 padA8[0xb4 - 0xa8]; TrapRandom rnd; };
-extern TrapGame* lbl_8053AAF8;
+extern TrapGame* gGameContext;
 
 // TRAP destructor
 extern "C" void* fn_801643C4(char* this_, s16 freeFlag) {
@@ -81,10 +81,10 @@ extern "C" u8 fn_80164424(char* this_, s32 room, void* pos) {
     return 0;
 }
 
-extern u8* lbl_8053AB10;
+extern u8* gGraphicsMgr;
 extern const char lbl_804662BC[];
 extern const char lbl_804662D0[];
-extern "C" void fn_802F86CC(void* p, void* pos, void* res, s32 id, DrawRec* rec, f32 a, f32 b);
+extern "C" void Map_DrawSpriteFrame(void* p, void* pos, void* res, s32 id, DrawRec* rec, f32 a, f32 b);
 extern "C" void Actor_DrawSobSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 a, s32 b, s32 c, f32 s0, f32 s1);
 
 // TRAP draw (vtable slot 6)
@@ -96,8 +96,8 @@ extern "C" void fn_80164640(char* this_) {
     }
     if (*(s32*)(this_ + 0x258) == 0) {
         if (*(s32*)(this_ + 4) < 8) {
-            void* res = lbl_8053AAF8->res->vf18('SOB ', lbl_804662BC);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xC, res, 0x154, &rec, 1.0f, 1.0f);
+            void* res = gGameContext->res->vf18('SOB ', lbl_804662BC);
+            Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), this_ + 0xC, res, 0x154, &rec, 1.0f, 1.0f);
         }
         Actor_DrawSobSprite(this_, lbl_804662BC, 0x154, &rec, 0, flag, 0, 1.0f, 1.0f);
     } else {
@@ -110,8 +110,8 @@ extern "C" u8 fn_80237948(s32 r, f32* p);
 extern "C" void SpawnParticleEffect(void* snd, void* pos, f32 vol, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern "C" void Actor_PlaySound(char* this_, s32 anim, s32 flag);
 extern "C" void ApproachClamped(f32* p, f32 a, f32 b, f32 c);
-extern "C" void fn_801F2B7C(char* this_, s32 a, s32 b, s32 c);
-extern "C" u8 fn_801F2618(char* this_, s32 a, s32 b);
+extern "C" void Actor_HitOverlappingPlayers(char* this_, s32 a, s32 b, s32 c);
+extern "C" u8 Actor_ResolveTerrainCollision(char* this_, s32 a, s32 b);
 extern "C" void Actor_FindNearestPlayer(char* this_, void* a, s32 b, void* c, s32 d, void* e, s32 f, s32 g);
 extern f32 lbl_8053D77C;
 extern f32 lbl_8053D778;
@@ -178,13 +178,13 @@ extern "C" void fn_80164834(char* this_) {
     ApproachClamped(&p->field_3C.x, p->target.x, 0.3f, 1.0f);
     ApproachClamped(&p->field_3C.y, p->target.y, 0.3f, 1.0f);
     (*(JGeometry::TVec3<f32>*)&p->field_0C) += *(JGeometry::TVec3<f32>*)&p->field_3C;
-    fn_801F2B7C(this_, -100, -1, 1);
+    Actor_HitOverlappingPlayers(this_, -100, -1, 1);
     if (p->a258 != 0 && p->timers[1] == 0) {
         p->anim++;
         p->anim &= 3;
         p->timers[1] = 10;
     }
-    u8 blocked = fn_801F2618(this_, 0, 0);
+    u8 blocked = Actor_ResolveTerrainCollision(this_, 0, 0);
     s32 player = -1;
     s32 dir;
     Actor_FindNearestPlayer(this_, (void*)p->field_198, 0, &dir, 0, &player, 0, 0);
@@ -303,7 +303,7 @@ extern "C" void fn_801650AC(char* this_) {
     *(u32*)(this_ + 0x25c) = (*(u32*)(this_ + 0x90) >> 12) & 0xf;
     *(s32*)(this_ + 0x260) = 0;
     if (*(s32*)(this_ + 0x258) != 0) {
-        *(s32*)(this_ + 0x260) = (s32)(3.0f * lbl_8053AAF8->rnd.get_ufloat_1());
+        *(s32*)(this_ + 0x260) = (s32)(3.0f * gGameContext->rnd.get_ufloat_1());
     }
     *(f32*)(this_ + 0x274) = *(f32*)(this_ + 0xc);
     *(f32*)(this_ + 0x278) = *(f32*)(this_ + 0x10);

@@ -246,19 +246,22 @@ void bcopy(const void *src, void *dest, u32 size)
         }
     }
 
-    void bzero(void *dest, u32 size)
+// Clears size bytes at dest, using the fastest method the alignment allows: whole cache lines,
+// then bzerofast for word-aligned multiples of 16 bytes, then words with single bytes at both ends.
+void bzero(void *dest, u32 size)
     {
-        u32 *udest;
-        u8 *bdest = (u8 *)dest;
+        u32 *wordDest;
+        u8 *byteDest = (u8 *)dest;
         if ((size & 0x1f) == 0 && (reinterpret_cast<u32>(dest) & 0x1f) == 0)
         {
             DCZeroRange(dest, size);
             return;
         }
 
-        u8 alignedbitsDst = reinterpret_cast<u32>(bdest) & 0x3;
+        // Offset of dest within its word; reused below as the count of bytes up to the next word.
+        u8 misalignment = reinterpret_cast<u32>(byteDest) & 0x3;
 
-        if ((size & 0xf) == 0 && alignedbitsDst == 0)
+        if ((size & 0xf) == 0 && misalignment == 0)
         {
             bzerofast(dest, size);
             return;
@@ -266,27 +269,27 @@ void bcopy(const void *src, void *dest, u32 size)
 
         if (size >= 16)
         {
-            if (alignedbitsDst != 0)
+            if (misalignment != 0)
             {
-                for (alignedbitsDst = 4 - alignedbitsDst; alignedbitsDst != 0; alignedbitsDst--)
+                for (misalignment = 4 - misalignment; misalignment != 0; misalignment--)
                 {
-                    *bdest++ = 0;
+                    *byteDest++ = 0;
                     size--;
                 }
             }
 
-            udest = (u32 *)bdest;
+            wordDest = (u32 *)byteDest;
             for (; size >= 4; size -= 4)
             {
-                *udest++ = 0;
+                *wordDest++ = 0;
             }
 
             if (size != 0)
             {
-                bdest = (u8 *)udest;
+                byteDest = (u8 *)wordDest;
                 for (; size != 0; size--)
                 {
-                    *bdest++ = 0;
+                    *byteDest++ = 0;
                 }
             }
         }
@@ -294,7 +297,7 @@ void bcopy(const void *src, void *dest, u32 size)
         {
             for (; size != 0; size--)
             {
-                *bdest++ = 0;
+                *byteDest++ = 0;
             }
         }
     }

@@ -24,7 +24,7 @@ extern "C" void fn_80158624(void* mgr, void* a, void* b, void* col, f32 scale);
 extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void Actor_DrawSobSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 a, s32 b, s32 c, f32 s0, f32 s1);
 extern "C" char lbl_80466868[];
-extern void* lbl_8053AB10;
+extern void* gGraphicsMgr;
 extern "C" void fn_801791B0(Actor* this_) {
     struct ShltColor {
         u32 rgba;
@@ -40,10 +40,10 @@ extern "C" void fn_801791B0(Actor* this_) {
     } else {
         f32 s1 = *(f32*)(p + 0x344) * 0.7f;
         ShltColor c1(0x3f3f1f7f);
-        ((DrawFn)fn_80158624)(*(void**)((u8*)lbl_8053AB10 + 0x2c), p + 0x34c, p + 0xc, c1, s1);
+        ((DrawFn)fn_80158624)(*(void**)((u8*)gGraphicsMgr + 0x2c), p + 0x34c, p + 0xc, c1, s1);
         f32 s2 = *(f32*)(p + 0x344);
         ShltColor c2(0x3f3f1f3f);
-        ((DrawFn)fn_80158624)(*(void**)((u8*)lbl_8053AB10 + 0x2c), p + 0x34c, p + 0xc, c2, s2);
+        ((DrawFn)fn_80158624)(*(void**)((u8*)gGraphicsMgr + 0x2c), p + 0x34c, p + 0xc, c2, s2);
     }
 }
 
@@ -64,7 +64,7 @@ extern "C" const f32 lbl_8053DC58;
 extern "C" const f32 lbl_8053DC5C;
 extern "C" const f32 lbl_8053DC60;
 extern "C" void* gSoundMgr;
-extern "C" void* lbl_8053AAF8;
+extern "C" void* gGameContext;
 extern "C" u8 fn_800FE3EC(void*,s32,JGeometry::TVec3<f32>,s32);
 extern "C" s32 fn_800FE21C(void*,u8);
 extern "C" u8 fn_800FD894(void*,s32,u8*,s32);
@@ -80,7 +80,7 @@ extern "C" s32 Actor_CreateByID(void*,u32,s32,void*,u32,s32,s32);
 extern "C" void* SpawnParticleEffect(s32,void*,u32,f32,s32,s32,s32,s32,s32);
 extern "C" void Actor_PlaySound(void*,u32,s32);
 extern "C" void* GetAreaManager();
-extern "C" void fn_802D9FF4(void*,s32,s32);
+extern "C" void AreaManager_SetDestination(void*,s32,s32);
 extern "C" void fn_80136798(void*,s32,s32);
 extern "C" u8 fn_8022B7C4(s32);
 extern "C" void Sound_StopBgm(void*,s32);
@@ -154,7 +154,7 @@ extern "C" void fn_80179388(Actor* this_) {
       }
       Actor_PlaySound(this_,0x50067,0);
      } else {
-      fn_802D9FF4(GetAreaManager(),(*(s32*)(p+0x32c)),(*(s32*)(p+0x330)));fn_80136798(lbl_8053AAF8,14,0);
+      AreaManager_SetDestination(GetAreaManager(),(*(s32*)(p+0x32c)),(*(s32*)(p+0x330)));fn_80136798(gGameContext,14,0);
      }
      (*(s32*)(p+0x310))=0;
     }

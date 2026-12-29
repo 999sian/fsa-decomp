@@ -7,7 +7,7 @@
 extern "C" void* GetAreaManager(void);
 extern "C" s32 Actor_CreateByID(void*, u32, u32, f32*, u32, s32, s32);
 extern "C" void Actor_PlaySound(Actor*, u32, s32);
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern const f32 kCrgnTen;
 extern const f32 kCrgnItemModeThreshold;
 #include "Game/SinitPoolChain.h"
@@ -71,7 +71,7 @@ extern "C" s32 Crgn_Spawn(Actor* self)
         if (crgn->count244 <= 0) {
             kind = 1;
         } else {
-            kind = crgn->list270[(s32)((f32)crgn->count244 * crgnRandomFrom(lbl_8053AAF8, 0x19660d))];
+            kind = crgn->list270[(s32)((f32)crgn->count244 * crgnRandomFrom(gGameContext, 0x19660d))];
         }
     }
     switch (kind) {
@@ -79,14 +79,14 @@ extern "C" s32 Crgn_Spawn(Actor* self)
         *(s32*)((u8*)self + 0x23c) = Actor_CreateByID(GetActorPool(), 'CRTL', self->field_04, &pos.x, crgn->flags280, -1, -1);
         break;
     case 2: {
-        f32 random = crgnRandomFrom(lbl_8053AAF8, 0x19660d);
+        f32 random = crgnRandomFrom(gGameContext, 0x19660d);
         s32 count = crgn->count240;
         s32 item = crgn->list248[(s32)((f32)count * random)];
         if (count == 0) {
-            item = crgn->list248[(s32)(kCrgnTen * crgnRandomFrom(lbl_8053AAF8, 0x19660d))];
+            item = crgn->list248[(s32)(kCrgnTen * crgnRandomFrom(gGameContext, 0x19660d))];
         }
         u32 param;
-        if ((crgnRandomFrom(lbl_8053AAF8, 0x19660d) >= kCrgnItemModeThreshold && item != 2) || item == 11) {
+        if ((crgnRandomFrom(gGameContext, 0x19660d) >= kCrgnItemModeThreshold && item != 2) || item == 11) {
             param = item | 0x800180;
         } else {
             param = item | 0x400180;

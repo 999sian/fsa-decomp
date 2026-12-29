@@ -166,7 +166,7 @@ extern "C" BOOL fn_8028C364(u8* this_, u8 mode) {
 
 extern "C" const f32 sYasiStepOffsets[][3];
 extern "C" const f32 sYasiProbeOffsets[][3];
-extern "C" u8 fn_801F2618(void*, void*, s32);
+extern "C" u8 Actor_ResolveTerrainCollision(void*, void*, s32);
 extern "C" u8 fn_8023B0F4(int, void*, s32, s32, f32);
 extern "C" int GetPlayerFormation(int);
 extern "C" u8 fn_8022F478(int);
@@ -191,7 +191,7 @@ extern "C" u8 Yasi_CheckPlayerClearance(u8* yasi, u8 direction) {
                                             sYasiProbeOffsets[direction][2]);
     *(JGeometry::TVec3f*)&actor->mPos += *(JGeometry::TVec3f*)&actor->mVel;
     correction.set(0.0f, 0.0f, 0.0f);
-    if (fn_801F2618(yasi, &correction, 0)) {
+    if (Actor_ResolveTerrainCollision(yasi, &correction, 0)) {
         switch (direction) {
         case 0: if (correction.x >= 0.0f) clear = 1; break;
         case 1: if (correction.x <= 0.0f) clear = 1; break;
@@ -220,7 +220,7 @@ extern "C" u8 Yasi_CheckPlayerClearance(u8* yasi, u8 direction) {
     return clear;
 }
 
-extern "C" void fn_80239914(f32* rect, s32 room, s32 handle);
+extern "C" void Players_RegisterArea(f32* rect, s32 room, s32 handle);
 extern "C" void fn_8020D7D0(void* list, s32 handle);
 extern "C" void* fn_8020D58C(void);
 extern "C" s16 getMapCellType(f32* a, s32 b);
@@ -248,8 +248,8 @@ extern "C" u8 fn_8023B190(s32 i, void* box, s32 room);
 extern "C" void HitPlayerGroup(s32 i, s32 a, void* pos, s32 b);
 extern "C" f32 fn_8033D4AC(f32 cur, f32 target, f32 step);
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_802D8050(void* mgr, s32 id, s32 on, s32 c);
-extern "C" void fn_802D7584(void* mgr, void* rec, s32 id);
+extern "C" void setRoomSwitch(void* mgr, s32 id, s32 on, s32 c);
+extern "C" void AreaManager_SetActorFlag(void* mgr, void* rec, s32 id);
 extern "C" s32 CountPlayersStandingOn(s32 handle);
 extern "C" s32 fn_80238BC4(s32 handle);
 extern "C" void fn_80238E08(s32 handle);
@@ -308,7 +308,7 @@ extern "C" void fn_8028C7D0(u8* this_) {
     box.set(*(JGeometry::TBox2f*)(this_ + 0x60));
     box.addPos(*(JGeometry::TVec2<f32>*)(this_ + 0xc));
     yasiExpandBox(box, 1.0f);
-    fn_80239914((f32*)&box, *(s32*)(this_ + 0x4), *(s32*)(this_ + 0x198));
+    Players_RegisterArea((f32*)&box, *(s32*)(this_ + 0x4), *(s32*)(this_ + 0x198));
     yasiExpandBox(box, -1.0f);
     {
         s32 handle = *(s32*)(this_ + 0x198);
@@ -407,24 +407,24 @@ extern "C" void fn_8028C7D0(u8* this_) {
     *(JGeometry::TVec3f*)(this_ + 0xc) += *(JGeometry::TVec3f*)(this_ + 0x3c);
     if ((*(u32*)(this_ + 0x90) >> 8) & 1) {
         if (PSVECDistance((Vec*)(this_ + 0xc), (Vec*)(this_ + 0x230)) < 4.0f && *(f32*)(this_ + 0x3c) > 0.0f) {
-            fn_802D8050(GetAreaManager(), (*(u32*)(this_ + 0x90) >> 12) & 0x1f, 1, 0xff);
+            setRoomSwitch(GetAreaManager(), (*(u32*)(this_ + 0x90) >> 12) & 0x1f, 1, 0xff);
         } else {
-            fn_802D8050(GetAreaManager(), (*(u32*)(this_ + 0x90) >> 12) & 0x1f, 0, 0xff);
+            setRoomSwitch(GetAreaManager(), (*(u32*)(this_ + 0x90) >> 12) & 0x1f, 0, 0xff);
         }
         if (PSVECDistance((Vec*)(this_ + 0xc), (Vec*)(this_ + 0x230)) < 4.0f && *(f32*)(this_ + 0x3c) < 0.0f) {
-            fn_802D8050(GetAreaManager(), (*(u32*)(this_ + 0x90) >> 17) & 0x1f, 1, 0xff);
+            setRoomSwitch(GetAreaManager(), (*(u32*)(this_ + 0x90) >> 17) & 0x1f, 1, 0xff);
         } else {
-            fn_802D8050(GetAreaManager(), (*(u32*)(this_ + 0x90) >> 17) & 0x1f, 0, 0xff);
+            setRoomSwitch(GetAreaManager(), (*(u32*)(this_ + 0x90) >> 17) & 0x1f, 0, 0xff);
         }
         if (PSVECDistance((Vec*)(this_ + 0xc), (Vec*)(this_ + 0x230)) < 4.0f && *(f32*)(this_ + 0x40) > 0.0f) {
-            fn_802D8050(GetAreaManager(), (*(u32*)(this_ + 0x90) >> 22) & 0x1f, 1, 0xff);
+            setRoomSwitch(GetAreaManager(), (*(u32*)(this_ + 0x90) >> 22) & 0x1f, 1, 0xff);
         } else {
-            fn_802D8050(GetAreaManager(), (*(u32*)(this_ + 0x90) >> 22) & 0x1f, 0, 0xff);
+            setRoomSwitch(GetAreaManager(), (*(u32*)(this_ + 0x90) >> 22) & 0x1f, 0, 0xff);
         }
         if (PSVECDistance((Vec*)(this_ + 0xc), (Vec*)(this_ + 0x230)) < 4.0f && *(f32*)(this_ + 0x40) < 0.0f) {
-            fn_802D8050(GetAreaManager(), *(u32*)(this_ + 0x90) >> 27, 1, 0xff);
+            setRoomSwitch(GetAreaManager(), *(u32*)(this_ + 0x90) >> 27, 1, 0xff);
         } else {
-            fn_802D8050(GetAreaManager(), *(u32*)(this_ + 0x90) >> 27, 0, 0xff);
+            setRoomSwitch(GetAreaManager(), *(u32*)(this_ + 0x90) >> 27, 0, 0xff);
         }
     }
 
@@ -450,7 +450,7 @@ extern "C" void fn_8028C7D0(u8* this_) {
                     JGeometry::TVec3f old(*(JGeometry::TVec3f*)(this_ + 0xc));
                     off.set(lbl_804A79E0[dir].x, lbl_804A79E0[dir].y, lbl_804A79E0[dir].z);
                     *(JGeometry::TVec3f*)(this_ + 0xc) += off;
-                    if (fn_801F2618(this_, 0, 0)) {
+                    if (Actor_ResolveTerrainCollision(this_, 0, 0)) {
                         *(JGeometry::TVec3f*)(this_ + 0xc) = old;
                         return;
                     }
@@ -490,7 +490,7 @@ extern "C" void fn_8028C7D0(u8* this_) {
                     return;
                 }
                 if (!((*(u32*)(this_ + 0x90) >> 9) & 1)) {
-                    fn_802D7584(GetAreaManager(), *(void**)(this_ + 0x16c), (u8)(dir + 1));
+                    AreaManager_SetActorFlag(GetAreaManager(), *(void**)(this_ + 0x16c), (u8)(dir + 1));
                 }
                 *(f32*)(this_ + 0x3c) = lbl_8046C180[dir][0];
                 *(f32*)(this_ + 0x40) = lbl_8046C180[dir][1];
@@ -551,9 +551,9 @@ extern "C" int fn_8028D470(Actor* this_, int a, float* b) {
 
 extern "C" Vec lbl_8046C150[];
 extern "C" void* GetAreaManager(void);
-extern "C" u8 fn_802D7544(void* a, void* b);
-extern "C" u8 fn_8028D4DC(f32* this_, int a, void* c) {
-    u8 r = fn_802D7544(GetAreaManager(), c);
+extern "C" u8 AreaManager_GetActorFlag(void* a, void* b);
+extern "C" u8 Actor_ApplySavedPush(f32* this_, int a, void* c) {
+    u8 r = AreaManager_GetActorFlag(GetAreaManager(), c);
     if (r == 0) {
         return 0;
     }
@@ -583,7 +583,7 @@ extern "C" const f32 lbl_80540568;
 extern "C" const char lbl_8046C120[];
 
 extern "C" u8 Yasi_CheckPlayerClearance(u8* p, u8 idx);
-extern "C" void fn_8029E9EC(void* sys, const void* pos, s32 room, u32 id, s32 c, u8 idx);
+extern "C" void Wave_ReplaceTile(void* sys, const void* pos, s32 room, u32 id, s32 c, u8 idx);
 extern "C" void Actor_PlaySound(void* p, u32 a, s32 b);
 extern "C" void fn_8028D5D0(u8* actor) {
     // Initialize Yasi bounds and placement, snapping the moving variant to the tile center.
@@ -610,7 +610,7 @@ extern "C" void fn_8028D5D0(u8* actor) {
         }
     } else {
         if (((((Actor*)actor)->field_90 >> 9) & 1)==0) {
-            if ((u8)fn_8028D4DC((f32*)(actor + 0x0C), sizeIndex, *(void**)(actor + 0x16c))) {
+            if ((u8)Actor_ApplySavedPush((f32*)(actor + 0x0C), sizeIndex, *(void**)(actor + 0x16c))) {
                 actor[0x244] = 1;
                 ((Actor*)actor)->v10(0xff, 1);
             }
@@ -693,7 +693,7 @@ extern "C" void fn_8028D5D0(u8* actor) {
         ((JGeometry::TVec3<f32>*)(actor + 0x3c))->set(savedVelocity.x, savedVelocity.y, savedVelocity.z);
         u32 effectIndex = (((Actor*)actor)->field_90  >>  4) & 7;
         u8 direction = (((Actor*)actor)->field_90  >>  2) & 3;
-        fn_8029E9EC(lbl_8053AC98, actor + 0xc, *(u32*)(actor + 4), (u16)(effectIndex + 0x21), 0, direction);
+        Wave_ReplaceTile(lbl_8053AC98, actor + 0xc, *(u32*)(actor + 4), (u16)(effectIndex + 0x21), 0, direction);
         Actor_PlaySound(actor, 0x30004, 0);
     }
     *(s32*)(actor + 0x23c) = 0;

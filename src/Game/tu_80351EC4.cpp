@@ -24,7 +24,7 @@ extern "C" void* fn_80351EC4(void* this_, s16 freeFlag) {
 
 extern "C" void fn_80351F24(void) {}
 
-extern u8* lbl_8053AB10;
+extern u8* gGraphicsMgr;
 extern u8* gMsgMgr;
 extern "C" void* GetActorPool(void);
 extern "C" s32 ActorPool_FindNextOfType(void* pool, u32 type, s32 afterId);
@@ -75,7 +75,7 @@ extern "C" void fn_80351F28(char* p) {
 done:
     *(s32*)(gMsgMgr + 0x10c) = *(s32*)(p + 0x234) - *(s32*)(p + 0x238);
     if (*(s32*)(p + 0x238) > 0) {
-        fn_8030C058(*(void**)(lbl_8053AB10 + 0x24), p + 0x240);
+        fn_8030C058(*(void**)(gGraphicsMgr + 0x24), p + 0x240);
     }
     done_ = *(s32*)(p + 0x238) >= *(s32*)(p + 0x234);
     if (done_ == 1 && !(u8)((Actor*)p)->v11()) {

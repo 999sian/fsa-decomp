@@ -9,18 +9,18 @@
 extern "C" u8 lbl_804A8F74[];
 extern "C" void __dl__FPv(void* p);
 extern "C" void __dt__5ActorFv(Actor* self, s16 flag);
-extern u8* lbl_8053AAF8;
+extern u8* gGameContext;
 extern "C" u8 fn_802DEBF8(void);
 extern "C" u8 fn_802DEBA0(void);
 extern "C" u8 fn_802DE814(void);
 extern "C" s32 fn_80237774(s32);
 typedef f32 Mtx[3][4];
 extern "C" u8* GetAreaManager(void);
-extern "C" s32 fn_8022EA0C(s32 i, void* m);
+extern "C" s32 ResolveLinkedPlayerIndex(s32 i, void* m);
 extern "C" Vec* GetPlayerPosition(s32 i = 0);
 extern "C" void* GetSharedArchiveResource(u32 tag, const char* name);
 extern "C" void fn_802F745C(void* obj, Vec* pos, void* tex, u8* idx);
-extern u8* lbl_8053AB10;
+extern u8* gGraphicsMgr;
 extern "C" u8 lbl_80540D88[4];
 extern "C" u8 lbl_80540D8C[4];
 extern "C" u8 lbl_80540D90[4];
@@ -33,7 +33,7 @@ extern "C" const f32 lbl_80540D98;
 extern "C" f32 lbl_80540D9C;
 extern "C" f32 lbl_80540DA0;
 static inline u32 Tu802CA284_isActive(s32 i) {
-    return (lbl_8053AAF8[0x82] & (u8)(1 << i)) != 0;
+    return (gGameContext[0x82] & (u8)(1 << i)) != 0;
 }
 
 #pragma opt_common_subs off
@@ -50,7 +50,7 @@ extern "C" void fn_802CA284(u8* actor) {
             DrawRec draw;
             f32 transform[3][4];
             u8* tintBytes = (u8*)&draw.w10;
-            u32 isActive = (lbl_8053AAF8[0x82] & (u8)((u32)1 << playerIndex)) != 0;
+            u32 isActive = (gGameContext[0x82] & (u8)((u32)1 << playerIndex)) != 0;
 
             if (isActive == 1) {
                 switch (*(s32*)(playerSlot + 0x28c)) {
@@ -72,11 +72,11 @@ extern "C" void fn_802CA284(u8* actor) {
                     transform[1][0] = lbl_80540D94; transform[1][1] = lbl_80540D98; transform[1][2] = lbl_80540D94;
                     transform[2][0] = lbl_80540D94; transform[2][1] = lbl_80540D94; transform[2][2] = lbl_80540D98;
                     draw.w18 = transform;
-                    *(JGeometry::TVec3<f32>*)(iconActor + 0xc) = *(JGeometry::TVec3<f32>*)GetPlayerPosition(fn_8022EA0C(playerIndex, transform));
+                    *(JGeometry::TVec3<f32>*)(iconActor + 0xc) = *(JGeometry::TVec3<f32>*)GetPlayerPosition(ResolveLinkedPlayerIndex(playerIndex, transform));
                     texture = GetSharedArchiveResource(0x54494D47, lbl_804A8F50[*(s32*)(playerSlot + 0x244)]);
                     iconPosition.set(*(f32*)(iconActor + 0xc), *(f32*)(iconActor + 0x10) - lbl_80540D9C, *(f32*)(iconActor + 0x14));
                     if (*(s32*)(iconActor + 4) < 8) {
-                        fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), &iconPosition, texture, (u8*)&draw);
+                        fn_802F745C(*(void**)(gGraphicsMgr + 0x20), &iconPosition, texture, (u8*)&draw);
                     }
                     break;
                 }
@@ -98,11 +98,11 @@ extern "C" void fn_802CA284(u8* actor) {
                     transform[1][0] = lbl_80540D94; transform[1][1] = lbl_80540D98; transform[1][2] = lbl_80540D94;
                     transform[2][0] = lbl_80540D94; transform[2][1] = lbl_80540D94; transform[2][2] = lbl_80540D98;
                     draw.w18 = transform;
-                    *(JGeometry::TVec3<f32>*)(iconActor + 0xc) = *(JGeometry::TVec3<f32>*)GetPlayerPosition(fn_8022EA0C(playerIndex, transform));
+                    *(JGeometry::TVec3<f32>*)(iconActor + 0xc) = *(JGeometry::TVec3<f32>*)GetPlayerPosition(ResolveLinkedPlayerIndex(playerIndex, transform));
                     texture = GetSharedArchiveResource(0x54494D47, lbl_8046D8CC);
                     iconPosition.set(*(f32*)(iconActor + 0xc), *(f32*)(iconActor + 0x10) - lbl_80540D9C, *(f32*)(iconActor + 0x14));
                     if (*(s32*)(iconActor + 4) < 8) {
-                        fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), &iconPosition, texture, (u8*)&draw);
+                        fn_802F745C(*(void**)(gGraphicsMgr + 0x20), &iconPosition, texture, (u8*)&draw);
                     }
                     break;
                 }
@@ -124,11 +124,11 @@ extern "C" void fn_802CA284(u8* actor) {
                     transform[1][0] = lbl_80540D94; transform[1][1] = lbl_80540D98; transform[1][2] = lbl_80540D94;
                     transform[2][0] = lbl_80540D94; transform[2][1] = lbl_80540D94; transform[2][2] = lbl_80540D98;
                     draw.w18 = transform;
-                    *(JGeometry::TVec3<f32>*)(iconActor + 0xc) = *(JGeometry::TVec3<f32>*)GetPlayerPosition(fn_8022EA0C(playerIndex, transform));
+                    *(JGeometry::TVec3<f32>*)(iconActor + 0xc) = *(JGeometry::TVec3<f32>*)GetPlayerPosition(ResolveLinkedPlayerIndex(playerIndex, transform));
                     texture = GetSharedArchiveResource(0x54494D47, lbl_8046D8E0);
                     iconPosition.set(*(f32*)(iconActor + 0xc), *(f32*)(iconActor + 0x10) - lbl_80540D9C, *(f32*)(iconActor + 0x14));
                     if (*(s32*)(iconActor + 4) < 8) {
-                        fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), &iconPosition, texture, (u8*)&draw);
+                        fn_802F745C(*(void**)(gGraphicsMgr + 0x20), &iconPosition, texture, (u8*)&draw);
                     }
                     break;
                 }
@@ -154,11 +154,11 @@ extern "C" void fn_802CA284(u8* actor) {
                     transform[1][0] = lbl_80540D94; transform[1][1] = lbl_80540DA0; transform[1][2] = lbl_80540D94;
                     transform[2][0] = lbl_80540D94; transform[2][1] = lbl_80540D94; transform[2][2] = lbl_80540DA0;
                     draw.w18 = transform;
-                    *(JGeometry::TVec3<f32>*)(iconActor + 0xc) = *(JGeometry::TVec3<f32>*)GetPlayerPosition(fn_8022EA0C(playerIndex, transform));
+                    *(JGeometry::TVec3<f32>*)(iconActor + 0xc) = *(JGeometry::TVec3<f32>*)GetPlayerPosition(ResolveLinkedPlayerIndex(playerIndex, transform));
                     texture = GetSharedArchiveResource(0x54494D47, lbl_804A8F60[*(s32*)(playerSlot + 0x28c) - 4]);
                     iconPosition.set(*(f32*)(iconActor + 0xc), *(f32*)(iconActor + 0x10) - lbl_80540D9C, *(f32*)(iconActor + 0x14));
                     if (*(s32*)(iconActor + 4) < 8) {
-                        fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), &iconPosition, texture, (u8*)&draw);
+                        fn_802F745C(*(void**)(gGraphicsMgr + 0x20), &iconPosition, texture, (u8*)&draw);
                     }
                     break;
                 }
@@ -177,7 +177,7 @@ extern "C" u8 fn_8022AF5C(void);
 extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" u8 fn_8023BE0C(s32 i);
 extern "C" u8 fn_8022D75C(s32 i);
-extern "C" u8 fn_8023BCD4(s32 i);
+extern "C" u8 GetPlayerDrawAlpha(s32 i);
 extern "C" u8 fn_802D46D8(u8* a, s32 i, s32 b, s32 c = 0);
 extern "C" s32 SpawnParticleEffect(s32 a, Vec* b, s32 id, s32 c, s32 d, s32 e, s32 f, s32 g, f32 h);
 // Recalculate player ranks and update the timed rank-change indicators and particles.
@@ -198,15 +198,15 @@ extern "C" void fn_802CA7F4(u8* indicator) {
 
     *(Vec*)(indicator + 0xc) = *GetPlayerPosition(0);
 
-    if (lbl_8053AAF8[0x7e] == 1) {
-        if (lbl_8053AAF8[0x7f] == 1) {
-            for (player = 0; player < Game_CountActivePlayers(lbl_8053AAF8); player++) {
+    if (gGameContext[0x7e] == 1) {
+        if (gGameContext[0x7f] == 1) {
+            for (player = 0; player < Game_CountActivePlayers(gGameContext); player++) {
                 alternateScores[player] = fn_80236100(player);
             }
-            for (rankedPlayer = 0; rankedPlayer < Game_CountActivePlayers(lbl_8053AAF8); rankedPlayer++) {
+            for (rankedPlayer = 0; rankedPlayer < Game_CountActivePlayers(gGameContext); rankedPlayer++) {
                 alternateScore = alternateScores[rankedPlayer];
                 higherScores = 0;
-                for (otherPlayer = 0; otherPlayer < Game_CountActivePlayers(lbl_8053AAF8); otherPlayer++) {
+                for (otherPlayer = 0; otherPlayer < Game_CountActivePlayers(gGameContext); otherPlayer++) {
                     if (rankedPlayer != otherPlayer && alternateScore < alternateScores[otherPlayer]) {
                         higherScores++;
                     }
@@ -215,7 +215,7 @@ extern "C" void fn_802CA7F4(u8* indicator) {
             }
         } else {
             for (player = 0; player < 4; player++) {
-                active = (lbl_8053AAF8[0x82] & (u8)((u32)1 << player)) != 0;
+                active = (gGameContext[0x82] & (u8)((u32)1 << player)) != 0;
                 if (active == 1) {
                     scores[player] = fn_80237774(player);
                 } else {
@@ -246,9 +246,9 @@ extern "C" void fn_802CA7F4(u8* indicator) {
                 if (indicator[0x278] != 0 && !fn_8022AF5C()) {
                     for (otherPlayer = 0; otherPlayer < 4; otherPlayer++) {
                         effectFields = indicator + otherPlayer * 4;
-                        active = (lbl_8053AAF8[0x82] & (u8)((u32)1 << otherPlayer)) != 0;
+                        active = (gGameContext[0x82] & (u8)((u32)1 << otherPlayer)) != 0;
                         if (active) {
-                            rankingMode = lbl_8053AAF8[0x7f];
+                            rankingMode = gGameContext[0x7f];
                             if ((rankingMode == 1 && (gSaveSlots + *(s32*)(gSaveSlots + 0x10)*0xc8)[0x88] != 0) ||
                             (rankingMode == 0 && (gSaveSlots + *(s32*)(gSaveSlots + 0x10)*0xc8)[0x89] != 0)) {
                                 if (GetPlayerRoom(otherPlayer) < 8) {
@@ -315,7 +315,7 @@ extern "C" void fn_802CA7F4(u8* indicator) {
             playerFields = indicator + player*4;
             indicator[0x274 + player] = 0xff;
             if (fn_8022D75C(player)) {
-                indicator[0x274 + player] = fn_8023BCD4(player);
+                indicator[0x274 + player] = GetPlayerDrawAlpha(player);
             }
             if (*(s32*)(playerFields + 0x27c) != 0) {
                 *(s32*)(playerFields + 0x27c) = *(s32*)(playerFields + 0x27c) - 1;
@@ -349,7 +349,7 @@ extern "C" void fn_802CADB0(u8* this_) {
     u8* p;
     s32 i;
 
-    if (lbl_8053AAF8[0x7e] == 1 && !fn_802DEBF8() && !fn_802DEBA0() && !fn_802DE814()) {
+    if (gGameContext[0x7e] == 1 && !fn_802DEBF8() && !fn_802DEBA0() && !fn_802DE814()) {
         this_[0x278] = 1;
     } else {
         this_[0x278] = 0;
@@ -361,7 +361,7 @@ extern "C" void fn_802CADB0(u8* this_) {
         *(s32*)(p + 0x244) = 0;
         *(s32*)(p + 0x254) = 0;
         this_[0x274 + i] = 0xff;
-        if (lbl_8053AAF8[0x82] & (u8)(1 << i)) {
+        if (gGameContext[0x82] & (u8)(1 << i)) {
             *(s32*)(p + 0x264) = fn_80237774(i);
         } else {
             *(s32*)(p + 0x264) = 0;

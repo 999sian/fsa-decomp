@@ -27,7 +27,7 @@ struct Tu80343Game {
     u8 pad[GAME_RNG_SEED];
     Tu80343Random rnd;
 };
-extern Tu80343Game* lbl_8053AAF8;
+extern Tu80343Game* gGameContext;
 
 struct Tu80343Vec3 {
     f32 x, y, z;
@@ -99,7 +99,7 @@ extern "C" void* GetPlayerPosition(s32);
 extern "C" s32 Actor_PlaySound(void*,u32,s32);
 extern "C" void ApproachClamped(f32*,f32,f32,f32);
 extern "C" void fn_801F714C(u16*,u16,s32,s32);
-extern "C" u8 fn_801F2B7C(void*,s32,s32,s32);
+extern "C" u8 Actor_HitOverlappingPlayers(void*,s32,s32,s32);
 extern "C" u8 fn_8023A51C(s32);
 extern "C" u8 fn_801F6758(void*,f32,s32);
 extern "C" void Actor_FindNearestPlayer(void*,s32,s32,s32,s32,s32*,s32,s32);
@@ -179,7 +179,7 @@ inline void BEEE::scatter() {
 inline void BEEE::steer() {
     for (s32 i = 1; i < SEGMENT_NUM; i++) {
         if (mTimer % 10 == 0) {
-            mAngle[i] = (s16)(65536.0f * lbl_8053AAF8->rnd.get_ufloat_1());
+            mAngle[i] = (s16)(65536.0f * gGameContext->rnd.get_ufloat_1());
             f32 x, y;
             if (mState == 5 || (mTargetBomb >= 0 && mTargetPlayer < 0)) {
                 x = -mSegPos[i].x;
@@ -260,10 +260,10 @@ extern "C" void fn_80343D90(BEEE* p) {
         }
         fn_801F714C(&p->mAngle[0], p->mTargetAngle, 4, 0x400);
         V7(p, 0xc) = p->mSegPos[0];
-        if (p->mState != 4 && (u32)(p->mState - 5) > 1 && fn_801F2B7C(p, 1, -1, 1)) {
+        if (p->mState != 4 && (u32)(p->mState - 5) > 1 && Actor_HitOverlappingPlayers(p, 1, -1, 1)) {
             p->mBounceCount++;
             if (p->mBounceCount >= 5) {
-                lbl_8053AAF8->rnd.get_ufloat_1();
+                gGameContext->rnd.get_ufloat_1();
                 p->mSegTargetVel[0].x = 2.0f * JMath::sincosTable_.sinShort(p->mTargetAngle);
                 p->mSegTargetVel[0].y = 2.0f * JMath::sincosTable_.cosShort(p->mTargetAngle);
                 for (s32 i = 1; i < BEEE::SEGMENT_NUM; i++) {
@@ -448,11 +448,11 @@ extern "C" void fn_803450AC(BEEE* p) {
         p->mSegPos[i].zero();
         p->mSegVel[i].zero();
         p->mSegTargetVel[i].zero();
-        p->mSpeed[i] = 2.0f + lbl_8053AAF8->rnd.get_ufloat_1();
+        p->mSpeed[i] = 2.0f + gGameContext->rnd.get_ufloat_1();
         p->mFacing[i] = 0;
         p->mAngle[i] = 0;
     }
-    Tu80343Game* game = lbl_8053AAF8;
+    Tu80343Game* game = gGameContext;
     p->mSpeed[0] = 1.5f + 0.5f * game->rnd.get_ufloat_1();
     p->mSegPos[0] = V7(p, 0xc);
     p->mTimer = 0;

@@ -25,9 +25,9 @@ extern "C" s32 GetPlayerRoom(s32 id);
 extern "C" s32 fn_80237774(s32 id);
 extern "C" u8 Player_IsEnabled(s32 id);
 extern "C" u8 fn_80236B50(s32 id);
-extern "C" u8 fn_801F2B7C(char* this_, s32 a, s32 b, s32 c);
+extern "C" u8 Actor_HitOverlappingPlayers(char* this_, s32 a, s32 b, s32 c);
 extern "C" void ApproachClamped(void* v, f32 x, f32 y, f32 z);
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 extern s32 lbl_804A8858[];
 extern int __float_epsilon[];
 extern f32 lbl_80540AB8;
@@ -43,13 +43,13 @@ extern const f32 lbl_80540AE0;
 extern const f32 lbl_80540AE4;
 extern const f32 lbl_80540AE8;
 extern const f32 lbl_80540AEC;
-extern void* lbl_8053AED0;
+extern void* gHud;
 extern "C" void* GetActorPool(void);
 extern "C" void* fn_801F6058(void*, s32);
-extern "C" void fn_8043D67C(void*, s32, s32, s32);
-extern "C" void fn_8015F8FC(void* p, s32 room, void* pos, s32 flag);
+extern "C" void Hud_ShowMessage(void*, s32, s32, s32);
+extern "C" void ScreenEffects_Start(void* p, s32 room, void* pos, s32 flag);
 extern "C" void* Actor_CreateByID(void* mgr, u32 id, s32 room, void* pos, s32 a, s32 b, s32 c);
-extern void* lbl_8053AB10;
+extern void* gGraphicsMgr;
 struct ActorSlot9 {
     virtual void v0();
     virtual void v1();
@@ -139,14 +139,14 @@ extern "C" void Chaser_ChaseTargetPlayer(char* chaser, s32 speedIdx, s32 nextSta
         *(JGeometry::TVec3f*)(chaser+0xc)+=*(JGeometry::TVec3f*)(chaser+0x3c);
         s32 hitFlags=0x12;
         s32 hitKind=*(s32*)(chaser+0x114);
-        if(((u8*)lbl_8053AAF8)[0x7f]==0) {
+        if(((u8*)gGameContext)[0x7f]==0) {
             hitKind=fn_80237774(*(s32*)(chaser+0x298));
             if(hitKind>1) hitKind-=1;
             else hitKind=0;
             hitFlags=4;
         }
         if(Player_IsEnabled(*(s32*)(chaser+0x298))==1 && !fn_80236B50(*(s32*)(chaser+0x298))) {
-            speedIdx=fn_801F2B7C(chaser,hitKind,-1,hitFlags);
+            speedIdx=Actor_HitOverlappingPlayers(chaser,hitKind,-1,hitFlags);
             if(speedIdx) {
                 Actor_PlaySound(chaser,0x40041,0);
                 *(s32*)(chaser+0x244)=0x8c;
@@ -156,7 +156,7 @@ extern "C" void Chaser_ChaseTargetPlayer(char* chaser, s32 speedIdx, s32 nextSta
                     *(s32*)(chaser+0x250)=0;
                 }
                 *(s32*)(chaser+0x280)=100;
-                if(((u8*)lbl_8053AAF8)[0x7e]==0) {
+                if(((u8*)gGameContext)[0x7e]==0) {
                     *(u8*)(chaser+0x11c)=0;
                     Actor_PlaySound(chaser,0x40041,0);
                 }
@@ -193,7 +193,7 @@ extern "C" void fn_802B8078(char* actor) {
             effectPos.y += 32.0f;
             effectPos.z += 16.0f;
             SpawnParticleEffect(*(s32*)(actor + 4), &effectPos, 0x17d, 1, 0, 0, 0, 1, lbl_80540ACC);
-            fn_8015F8FC(*(void**)((char*)lbl_8053AB10 + 0x30), *(s32*)(actor + 4), actor + 0xc, 3);
+            ScreenEffects_Start(*(void**)((char*)gGraphicsMgr + 0x30), *(s32*)(actor + 4), actor + 0xc, 3);
             *(s32*)(actor + 0x244) = 0x32;
             *(s32*)(actor + 0x24c) = 0;
             *(s32*)(actor + 0x230) = 4;
@@ -217,7 +217,7 @@ extern "C" void fn_802B8078(char* actor) {
                 effectPos.y += 32.0f;
                 effectPos.z += 16.0f;
                 SpawnParticleEffect(*(s32*)(actor + 4), &effectPos, 0x17d, 1, 0, 0, 0, 1, lbl_80540ACC);
-                fn_8015F8FC(*(void**)((char*)lbl_8053AB10 + 0x30), *(s32*)(actor + 4), actor + 0xc, 3);
+                ScreenEffects_Start(*(void**)((char*)gGraphicsMgr + 0x30), *(s32*)(actor + 4), actor + 0xc, 3);
                 *(s32*)(actor + 0x244) = 0x32;
                 *(s32*)(actor + 0x24c) = 0;
                 *(s32*)(actor + 0x230) = 4;
@@ -230,7 +230,7 @@ extern "C" void fn_802B8078(char* actor) {
             effectPos.y += 32.0f;
             effectPos.z += 16.0f;
             SpawnParticleEffect(*(s32*)(actor + 4), &effectPos, 0x17d, 1, 0, 0, 0, 1, lbl_80540ACC);
-            fn_8015F8FC(*(void**)((char*)lbl_8053AB10 + 0x30), *(s32*)(actor + 4), actor + 0xc, 3);
+            ScreenEffects_Start(*(void**)((char*)gGraphicsMgr + 0x30), *(s32*)(actor + 4), actor + 0xc, 3);
             *(JGeometry::TVec3f*)(actor + 0x28c) = *(JGeometry::TVec3f*)(actor + 0xc);
             JGeometry::TVec3f* playerPos = (JGeometry::TVec3f*)GetPlayerPosition(*(s32*)(actor + 0x298));
             *(JGeometry::TVec3f*)(actor + 0xc) = *playerPos;
@@ -317,7 +317,7 @@ extern "C" void fn_802B848C(char* this_) {
 extern "C" void fn_802B8078(char* this_);
 #pragma opt_dead_code off
 extern "C" void fn_802B85EC(char* this_) {
-    if (*(u8*)((char*)lbl_8053AAF8 + GAME_FLAG_FE) == 0) {
+    if (*(u8*)((char*)gGameContext + GAME_FLAG_FE) == 0) {
         ((ActorSlot9*)this_)->slot9();
         return;
     }
@@ -333,11 +333,11 @@ extern "C" void fn_802B85EC(char* this_) {
         if (*(s32*)(this_ + 0x280) == 0) {
             *(s32*)(this_ + 0x244) -= 1;
             if (*(s32*)(this_ + 0x244) == 0) {
-                if (*(u8*)((char*)lbl_8053AAF8 + 0x7e) == 1) {
-                    if (*(u8*)((char*)lbl_8053AAF8 + 0x7f) == 1) {
+                if (*(u8*)((char*)gGameContext + 0x7e) == 1) {
+                    if (*(u8*)((char*)gGameContext + 0x7f) == 1) {
                         for (;;) {
                             *(s32*)(this_ + 0x298) = *(s32*)(this_ + 0x2a0 + *(s32*)(this_ + 0x27c) * 4);
-                            u32 bit = (*(u8*)((char*)lbl_8053AAF8 + 0x82) & (u8)(1 << *(s32*)(this_ + 0x298))) != 0;
+                            u32 bit = (*(u8*)((char*)gGameContext + 0x82) & (u8)(1 << *(s32*)(this_ + 0x298))) != 0;
                             if (bit == 1 && Player_IsEnabled(*(s32*)(this_ + 0x298)) == 1) break;
                             *(s32*)(this_ + 0x27c) += 1;
                             if (*(s32*)(this_ + 0x27c) >= 4) {
@@ -352,7 +352,7 @@ extern "C" void fn_802B85EC(char* this_) {
                         if (*(s32*)(this_ + 0x27c) < 4) {
                         do {
                             *(s32*)(this_ + 0x298) = *(s32*)(this_ + 0x2a0 + *(s32*)(this_ + 0x27c) * 4);
-                            u32 bit = (*(u8*)((char*)lbl_8053AAF8 + 0x82) & (u8)(1 << *(s32*)(this_ + 0x298))) != 0;
+                            u32 bit = (*(u8*)((char*)gGameContext + 0x82) & (u8)(1 << *(s32*)(this_ + 0x298))) != 0;
                             if (bit == 1 && Player_IsEnabled(*(s32*)(this_ + 0x298)) == 1 && fn_80237774(*(s32*)(this_ + 0x298)) > 1) {
                                 goto L156;
                             }
@@ -481,7 +481,7 @@ extern "C" void fn_802B8C44(u8* this_) {
     this_[0x196] = 1;
     *(s32*)(this_ + 0x230) = 0;
     Actor_PlaySound(this_, 0x4003f, 0);
-    fn_8043D67C(lbl_8053AED0, 0x197, 0, 0);
+    Hud_ShowMessage(gHud, 0x197, 0, 0);
 }
 
 

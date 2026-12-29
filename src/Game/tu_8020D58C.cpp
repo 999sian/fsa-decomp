@@ -32,52 +32,21 @@ static inline bool hitContains(const HitBox& b, const JGeometry::TVec2<f32>& p) 
     return p.x >= b.i.x && p.y >= b.i.y && p.x < b.f.x && p.y < b.f.y;
 }
 
-static inline bool hitRectContains(const HitRect& r, const JGeometry::TVec2<f32>& p) {
-    return p.x >= r.box.i.x && p.y >= r.box.i.y && p.x < r.box.f.x && p.y < r.box.f.y;
-}
-
-// NONMATCHING: register allocation (retail gives the params r28-r31).
 #pragma push
-#pragma opt_lifetimes off
-static inline bool hitRectSearch(const HitRectList* l, s32 kind, const JGeometry::TVec2<f32>& pos, s32 exclude, const u32* names) {
-    bool hit = false;
-    for (s32 i = 0; i < l->count; i++) {
-        if (l->rects[i].kind == kind) {
-            s32 id = l->rects[i].actorId;
-            if (id != exclude && hitRectContains(l->rects[i], pos)) {
-                hit = true;
-                if (names != 0) {
-                    u8* a = ActorPool_GetByHandle(GetActorPool(), id);
-                    if (a == 0) {
-                        hit = false;
-                    } else {
-                        for (const u32* p = names; *p != 'NULL'; p++) {
-                            if (*p == *(u32*)(a + 0x1a0)) {
-                                hit = false;
-                                break;
-                            }
-                        }
-                    }
-                }
-                if (hit) break;
-            }
-        }
-    }
-    return hit;
-}
-
+#pragma opt_propagation off
 extern "C" bool fn_8020D6AC(const HitRectList* l, s32 kind, const JGeometry::TVec2<f32>& pos, s32 exclude, const u32* names) {
-    register s32 i;
-    register bool hit;
-    register s32 id;
-    register const HitRectList* cur;
-    register s32 n;
+    s32 n;
+    const HitRectList* cur;
+    s32 id;
+    bool hit;
+    s32 i;
     n = l->count;
     cur = l;
     hit = false;
     i = 0;
     while (i < n) {
-        if (cur->rects[0].kind == kind) {
+        const HitRect* r = cur->rects;
+        if (r->kind == kind) {
             id = cur->rects[0].actorId;
             if (id != exclude && hitContains(cur->rects[0].box, pos)) {
                 hit = true;

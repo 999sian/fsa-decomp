@@ -10,7 +10,7 @@ extern "C" u32 Actor_IsPlayerInRoom(u8* this_, u32 id);
 extern "C" s32 GetPlayerRoom(s32 id);
 extern "C" s32 GetPlayerFormation(s32 id);
 extern "C" u8 IsPlayerLinked(s32 id);
-extern "C" s32 fn_801CD950(f32* value, f32 target, f32 step);
+extern "C" s32 ApproachByStep(f32* value, f32 target, f32 step);
 extern "C" u8* GetAreaManager();
 extern const f32 lbl_8053EFC4;
 extern const f32 lbl_8053EFCC;
@@ -31,7 +31,7 @@ extern "C" void fn_802379E4(s32 idx, void* pos);
 extern "C" u8 fn_801EAC20(void* list, s32 idx);
 extern "C" void fn_801CB538(u32 room, f32* pos, s32 a, s32 b);
 extern "C" u16 getMapCellType(void* pos, s32 room);
-extern "C" u16 fn_802265FC(f32* pos, s32 room);
+extern "C" u16 Map_GetTerrainAtPosition(f32* pos, s32 room);
 
 extern "C" JAUSoundObject* fn_801F1184(void* this_);
 extern "C" void Actor_PlaySound(void* this_, void* arg, u32 c);
@@ -56,7 +56,7 @@ extern "C" s32 fn_801CF720(u8* this_, s32 dir);
 extern "C" u8 fn_801CCB1C(const f32* pos, s32 layer);
 extern "C" u8 fn_801CFCF0(u8* this_, s32 idx);
 extern "C" s32 fn_801CF798(u8* this_, s32 idx, s32 dir);
-extern "C" s32 fn_801CD580(s32 exclude);
+extern "C" s32 RandomDirectionExcept(s32 exclude);
 
 extern "C" {
 }
@@ -199,7 +199,7 @@ extern "C" void fn_801CE120(ItemBase* this_) {
             if (this_->m254 > this_->m258) {
                 step = this_->m260;
             }
-            fn_801CD950(&this_->m254, this_->m258, step);
+            ApproachByStep(&this_->m254, this_->m258, step);
         }
         this_->v32();
         *(JGeometry::TVec3<f32>*)((u8*)this_ + 0xc) += *(JGeometry::TVec3<f32>*)((u8*)this_ + 0x3c);
@@ -230,7 +230,7 @@ extern "C" void fn_801CE120(ItemBase* this_) {
     }
 }
 
-extern "C" s32 fn_801CD950(f32* value, f32 target, f32 step);
+extern "C" s32 ApproachByStep(f32* value, f32 target, f32 step);
 extern const f32 lbl_8053EFCC;
 
 #pragma push
@@ -247,16 +247,16 @@ extern "C" void fn_801CE2BC(ItemBase* this_) {
     this_->v35();
 }
 #pragma pop
-extern "C" s32 fn_801CD950(f32* value, f32 target, f32 step);
+extern "C" s32 ApproachByStep(f32* value, f32 target, f32 step);
 extern const f32 lbl_8053EFCC;
-extern "C" void fn_801CE32C(ItemBase* this_) {
+extern "C" void ItemBase_UpdatePhysics(ItemBase* this_) {
     u8* self = (u8*)this_;
     if (*(f32*)(self + 0x254) != *(f32*)(self + 0x258)) {
         f32 step = *(f32*)(self + 0x25c);
         if (*(f32*)(self + 0x254) > *(f32*)(self + 0x258)) {
             step = *(f32*)(self + 0x260);
         }
-        fn_801CD950((f32*)(self + 0x254), *(f32*)(self + 0x258), step);
+        ApproachByStep((f32*)(self + 0x254), *(f32*)(self + 0x258), step);
     }
     this_->v32();
     *(JGeometry::TVec3<f32>*)(self + 0xc) += *(JGeometry::TVec3<f32>*)(self + 0x3c);
@@ -327,8 +327,8 @@ extern "C" void fn_801CE594(u8* this_) {
     }
 }
 
-extern "C" void fn_801F2B7C(u8* this_, u32 a, s32 b, s32 c);
-extern "C" s32 fn_801F2618(u8* this_, s32 a);
+extern "C" void Actor_HitOverlappingPlayers(u8* this_, u32 a, s32 b, s32 c);
+extern "C" s32 Actor_ResolveTerrainCollision(u8* this_, s32 a);
 extern "C" s32 fn_801F2DB4(u8* this_, u32 a, u32 b, s32 c);
 extern "C" void fn_801CE5D4(u8* this_) {
     if (*(u32*)(this_ + 0x230) & 7) {
@@ -362,7 +362,7 @@ extern "C" void fn_801CE694(u8* this_) {
             f32 y = *(f32*)(this_ + 0x10) - *(f32*)(this_ + 0x14);
             vec[0] = *(f32*)(this_ + 0xc);
             vec[1] = *(f32*)(this_ + 0x8c) + y;
-            u16 kind = fn_802265FC(vec, *(s32*)(this_ + 0x4));
+            u16 kind = Map_GetTerrainAtPosition(vec, *(s32*)(this_ + 0x4));
             switch (kind) {
             case 0:
                 if (*(f32*)(this_ + 0x14) <= lbl_8053EFC4) {
@@ -390,7 +390,7 @@ extern "C" void fn_801CE694(u8* this_) {
     }
 }
 
-extern "C" u16 fn_802265FC(f32* pos, s32 room);
+extern "C" u16 Map_GetTerrainAtPosition(f32* pos, s32 room);
 extern "C" void fn_801CE800(u8* this_) {
     f32 pos[2];
     f32 out[2];
@@ -404,7 +404,7 @@ extern "C" void fn_801CE800(u8* this_) {
     pos[0] = *(f32*)(this_ + 0xc);
     bool bVar1 = false;
     pos[1] = *(f32*)(this_ + 0x8c) + y;
-    switch (fn_802265FC(pos, *(s32*)(this_ + 0x4))) {
+    switch (Map_GetTerrainAtPosition(pos, *(s32*)(this_ + 0x4))) {
     case 0:
         if (*(f32*)(this_ + 0x14) <= lbl_8053EFC4) {
             bVar1 = true;
@@ -439,7 +439,7 @@ extern "C" void fn_801CE924(void) {}
 extern "C" s32 fn_801CE928(u8* this_) {
     s32 result = 0;
     if (*(f32*)(this_ + 0x68) - *(f32*)(this_ + 0x60) > lbl_8053EFC4 && *(f32*)(this_ + 0x6c) - *(f32*)(this_ + 0x64) > lbl_8053EFC4) {
-        result = ((s32 (*)(u8*, u32, s32, s32))fn_801F2B7C)(this_, *(u32*)(this_ + 0x114), -1, 1);
+        result = ((s32 (*)(u8*, u32, s32, s32))Actor_HitOverlappingPlayers)(this_, *(u32*)(this_ + 0x114), -1, 1);
     }
     return result;
 }
@@ -447,7 +447,7 @@ extern "C" s32 fn_801CE928(u8* this_) {
 extern "C" s32 fn_801CE98C(u8* this_) {
     s32 result = 0;
     if (!(*(u32*)(this_ + 0x230) & 0x1000) && *(f32*)(this_ + 0x88) - *(f32*)(this_ + 0x80) > lbl_8053EFC4 && *(f32*)(this_ + 0x8c) - *(f32*)(this_ + 0x84) > lbl_8053EFC4) {
-        result = ((s32 (*)(u8*, u8*, s32))fn_801F2618)(this_, this_ + 0x264, 0);
+        result = ((s32 (*)(u8*, u8*, s32))Actor_ResolveTerrainCollision)(this_, this_ + 0x264, 0);
     }
     return result;
 }
@@ -665,7 +665,7 @@ extern "C" bool fn_801CF144(const u8* this_) {
 
 extern "C" s32 fn_801CF6B8(u8* this_);
 extern "C" s32 GetOppositeDir(s32 side);
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 static inline s32 choosePointDirection(const u8* self, const f32* pt, const u8 swap) {
     f32 dx = __fabsf(pt[0] - *(const f32*)(self + 0xc));
     f32 dy = __fabsf(pt[1] - *(const f32*)(self + 0x10));
@@ -745,7 +745,7 @@ extern "C" s32 fn_801CF1B0(u8* actor, u8 avoidCurrentDirection, f32 maxDistance,
         direction = fn_801CF6B8(actor);
     } else {
         u8 preferMinorAxis = 0;
-        if (((JMARandFast*)((u8*)lbl_8053AAF8 + GAME_RNG_SEED))->get_ufloat_1() < alternateAxisChance) preferMinorAxis = 1;
+        if (((JMARandFast*)((u8*)gGameContext + GAME_RNG_SEED))->get_ufloat_1() < alternateAxisChance) preferMinorAxis = 1;
         f32* targetPos = (f32*)(actor + 0x1ac + nearestPlayer * 12);
         s32 candidateDirection;
         f32 dx = targetPos[0] - *(f32*)(actor + 0xc);
@@ -796,9 +796,9 @@ extern "C" s32 fn_801CF6B8(u8* this_) {
 extern "C" u8 fn_801CCB1C(const f32* pos, s32 layer);
 extern "C" u8 fn_801CFCF0(u8* this_, s32 idx);
 extern "C" s32 fn_801CF798(u8* this_, s32 idx, s32 dir);
-extern "C" s32 fn_801CD580(s32 exclude);
+extern "C" s32 RandomDirectionExcept(s32 exclude);
 extern "C" s32 fn_801CF720(u8* this_, s32 dir) {
-    s32 idx = fn_801CD580(dir);
+    s32 idx = RandomDirectionExcept(dir);
     if (fn_801CFCF0(this_, idx)) {
         idx = fn_801CF798(this_, dir, idx);
     }
@@ -821,14 +821,14 @@ extern "C" s32 fn_801CF798(u8* this_, s32 idx, s32 dir) {
 }
 
 extern const f32 lbl_8053EFF4;
-extern "C" u8 fn_801CFA70(ItemBase* this_, f32* a, f32* b, s32 idx);
+extern "C" u8 ItemBase_TestRoomSegment(ItemBase* this_, f32* a, f32* b, s32 idx);
 static inline bool Vec2IsZero(const JGeometry::TVec2f& v) {
     return v.squared() <= JGeometry::TUtilf::epsilon();
 }
 #pragma fp_contract on
 #pragma opt_lifetimes on
 extern "C" u8 ItemBase_IsPathBlocked(ItemBase* this_, const f32* a, const f32* b, s32 idx) {
-    u8 blocked = fn_801CFA70(this_, (f32*)a, (f32*)b, idx);
+    u8 blocked = ItemBase_TestRoomSegment(this_, (f32*)a, (f32*)b, idx);
     if (!blocked) {
         JGeometry::TVec2f d(b[0] - a[0], b[1] - a[1]);
         bool zero = Vec2IsZero(d);
@@ -846,7 +846,7 @@ extern "C" u8 ItemBase_IsPathBlocked(ItemBase* this_, const f32* a, const f32* b
             pb.set(*(const JGeometry::TVec2f*)b);
             pa.add(v);
             pb.add(v);
-            blocked = fn_801CFA70(this_, &pa.x, &pb.x, idx);
+            blocked = ItemBase_TestRoomSegment(this_, &pa.x, &pb.x, idx);
             if (!blocked) {
                 JGeometry::TVec2f n;
                 n.x = -v.x;
@@ -855,7 +855,7 @@ extern "C" u8 ItemBase_IsPathBlocked(ItemBase* this_, const f32* a, const f32* b
                 pb.set(*(const JGeometry::TVec2f*)b);
                 pa.add(n);
                 pb.add(n);
-                blocked = fn_801CFA70(this_, &pa.x, &pb.x, idx);
+                blocked = ItemBase_TestRoomSegment(this_, &pa.x, &pb.x, idx);
             }
         }
     }
@@ -864,33 +864,44 @@ extern "C" u8 ItemBase_IsPathBlocked(ItemBase* this_, const f32* a, const f32* b
 #pragma fp_contract on
 #pragma opt_lifetimes on
 #pragma opt_propagation on
-extern "C" u8 fn_801CFA70(ItemBase* this_, f32* a, f32* b, s32 idx) {
-    JGeometry::TVec3<f32> pos;
-    u8* mgr = GetAreaManager();
-    int room = idx;
-    f32* r;
-    if (idx < 8) r = (f32*)(mgr + 0xcc); else r = (f32*)(mgr + 0xdc);
-    if (a[0] < r[0] || a[1] < r[1] || a[0] >= r[2] || a[1] >= r[3] || b[0] < r[0] || b[1] < r[1] || b[0] >= r[2] || b[1] >= r[3]) return 1;
-    JGeometry::TVec2<f32> dir(b[0] - a[0], b[1] - a[1]);
-    f32 len = JMAFastSqrt(dir.squared());
-    if (len <= 0.0f) {
-        JGeometry::TVec3<f32> vec(a[0], a[1], 0.0f);
-        return this_->v17(room, &vec.x);
+extern "C" u8 ItemBase_TestRoomSegment(ItemBase* item, f32* start, f32* end, s32 roomIndex) {
+    // Treat out-of-bounds endpoints as blocked, then test every eight units and the endpoint.
+
+    JGeometry::TVec3<f32> sample;
+    u8* areaManager = GetAreaManager();
+    int room = roomIndex;
+    f32* bounds;
+    if (roomIndex < 8)
+        bounds = (f32*)(areaManager + 0xcc);
+    else
+        bounds = (f32*)(areaManager + 0xdc);
+    if (start[0] < bounds[0] || start[1] < bounds[1] || start[0] >= bounds[2] || start[1] >= bounds[3] ||
+        end[0] < bounds[0] || end[1] < bounds[1] || end[0] >= bounds[2] || end[1] >= bounds[3])
+        return 1;
+    JGeometry::TVec2<f32> step(end[0] - start[0], end[1] - start[1]);
+    f32 length = JMAFastSqrt(step.squared());
+    if (length <= 0.0f) {
+        JGeometry::TVec3<f32> endpoint(start[0], start[1], 0.0f);
+        return item->v17(room, &endpoint.x);
     }
-    u8 result = 0;
-    dir.normalize();
-    dir.scale(8.0f);
-    pos.set(a[0], a[1], 0.0f);
-    s32 n = (s32)(0.125f * len) + 1;
-    for (s32 i = 0; i < n; i++) {
-        if (this_->v17(room, &pos.x)) { result = 1; break; }
-        pos.x += dir.x; pos.y += dir.y;
+    u8 blocked = 0;
+    step.normalize();
+    step.scale(8.0f);
+    sample.set(start[0], start[1], 0.0f);
+    s32 sampleCount = (s32)(0.125f * length) + 1;
+    for (s32 i = 0; i < sampleCount; i++) {
+        if (item->v17(room, &sample.x)) {
+            blocked = 1;
+            break;
+        }
+        sample.x += step.x;
+        sample.y += step.y;
     }
-    if (!result) {
-        JGeometry::TVec3<f32> vec(b[0], b[1], 0.0f);
-        result = this_->v17(room, &vec.x);
+    if (!blocked) {
+        JGeometry::TVec3<f32> endpoint(end[0], end[1], 0.0f);
+        blocked = item->v17(room, &endpoint.x);
     }
-    return result;
+    return blocked;
 }
 #pragma opt_propagation reset
 #pragma opt_lifetimes reset
@@ -1032,7 +1043,7 @@ z_axis:
 }
 
 #pragma fp_contract on
-extern "C" void fn_801D00B4(const u8* this_, s32 idx, f32* out, f32 maxLen) {
+extern "C" void Actor_CalcStepToTarget(const u8* this_, s32 idx, f32* out, f32 maxLen) {
     const f32* const rec = (const f32*)(this_ + idx * 0xc + 0x1ac);
     JGeometry::TVec2<f32> delta(rec[0] - *(const f32*)(this_ + 0xc), rec[1] - *(const f32*)(this_ + 0x10));
     delta.normalize();
@@ -1049,7 +1060,7 @@ extern "C" void fn_801D00B4(const u8* this_, s32 idx, f32* out, f32 maxLen) {
 }
 #pragma opt_propagation off
 #pragma fp_contract on
-extern "C" void fn_801D01A0(const u8* this_, const f32* pos, f32* out, f32 maxLen) {
+extern "C" void Actor_CalcStepToPos(const u8* this_, const f32* pos, f32* out, f32 maxLen) {
     JGeometry::TVec2<f32> delta(pos[0] - *(const f32*)(this_ + 0xc), pos[1] - *(const f32*)(this_ + 0x10));
     delta.normalize();
     f32 ddx = pos[0] - *(const f32*)(this_ + 0xc);
@@ -1065,7 +1076,7 @@ extern "C" void fn_801D01A0(const u8* this_, const f32* pos, f32* out, f32 maxLe
 }
 #pragma fp_contract off
 #pragma opt_propagation reset
-extern "C" s16 fn_801D0280(const u8* this_, s32 idx) {
+extern "C" s16 Actor_AngleToPlayerRecord(const u8* this_, s32 idx) {
     const Vec* self = (const Vec*)(this_ + 0xc);
     f32 x = self->x;
     f32 y = self->y;
@@ -1242,70 +1253,72 @@ extern "C" s32 Actor_FindPlayerInRange(u8* this_, JGeometry::TVec2<f32>* pos, f3
     return best;
 }
 #pragma opt_propagation reset
-extern "C" s32 fn_801D08B4(u8* this_, u32 id, f32 radius, f32* point) {
-    u32 ok;
-    u8 flag;
+// Returns 1 if player `player` (0-3) is one this actor can reach (same room and link rules as
+// Actor_FindPlayerInRange) and the player's position (x, y) is within `radius` of `point`.
+extern "C" s32 Actor_IsPlayerInRange(u8* this_, u32 player, f32 radius, f32* point) {
+    u32 inRoom;
+    u8 eligible;
     s32 result;
 
     result = 0;
-    if ((s32)id >= 0 && (s32)id < 4) {
-        flag = 0;
-        if (Player_IsAvailable(id)) {
-            ok = 0;
+    if ((s32)player >= 0 && (s32)player < 4) {
+        eligible = 0;
+        if (Player_IsAvailable(player)) {
+            inRoom = 0;
             switch (*(s32*)(this_ + 0x1a0)) {
-            case 0x4b45504f:
-            case 0x464c4f52:
-            case 0x46424745:
-            case 0x46414c4c:
-            case 0x48524d4e:
-            case 0x54494e4b:
-            case 0x534c4b32:
-            case 0x4e415649:
-            case 0x545a4f4b: {
+            case 'KEPO':
+            case 'FLOR':
+            case 'FBGE':
+            case 'FALL':
+            case 'HRMN':
+            case 'TINK':
+            case 'SLK2':
+            case 'NAVI':
+            case 'TZOK': {
                 s32 room = *(s32*)(this_ + 4);
-                s32 roomId = GetPlayerRoom(id);
-                if (roomId == room) {
-                    ok = 1;
+                s32 playerRoom = GetPlayerRoom(player);
+                if (playerRoom == room) {
+                    inRoom = 1;
                 }
                 break;
             }
             default:
-                ok = Actor_IsPlayerInRoom(this_, id);
+                inRoom = Actor_IsPlayerInRoom(this_, player);
                 break;
             }
-            if ((u8)ok) {
+            if ((u8)inRoom) {
                 switch (*(s32*)(this_ + 0x1a0)) {
-                case 0x4e415649:
-                case 0x48524d4e:
-                case 0x464c4f52:
-                case 0x46414c4c:
-                case 0x4b45504f:
-                case 0x544e4452:
-                case 0x54494e4b:
-                case 0x545a4f4b:
-                    if (GetPlayerFormation(id) == 4) {
-                        flag = 1;
-                    } else if (!IsPlayerLinked(id)) {
-                        flag = 1;
+                case 'NAVI':
+                case 'HRMN':
+                case 'FLOR':
+                case 'FALL':
+                case 'KEPO':
+                case 'TNDR':
+                case 'TINK':
+                case 'TZOK':
+                    if (GetPlayerFormation(player) == 4) {
+                        eligible = 1;
+                    } else if (!IsPlayerLinked(player)) {
+                        eligible = 1;
                     }
                     break;
                 default:
-                    flag = 1;
+                    eligible = 1;
                     break;
                 }
             }
         }
-        if (flag) {
+        if (eligible) {
             f32 radiusSq = radius * radius;
-            f32* record = (f32*)(this_ + id * 0xc + 0x1ac);
-            f32 dz = record[1] - point[1];
-            f32 dx = record[0] - point[0];
-            f32 distSq = dx * dx + dz * dz;
-            u8 outside = 0;
+            f32* playerPos = (f32*)(this_ + player * 0xc + 0x1ac);
+            f32 dy = playerPos[1] - point[1];
+            f32 dx = playerPos[0] - point[0];
+            f32 distSq = dx * dx + dy * dy;
+            u8 inside = 0;
             if (distSq <= radiusSq) {
-                outside = 1;
+                inside = 1;
             }
-            if (outside) {
+            if (inside) {
                 result = 1;
             }
         }

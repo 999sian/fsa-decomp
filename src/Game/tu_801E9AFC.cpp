@@ -126,7 +126,7 @@ extern "C" void* fn_801E9AFC(void) {
 FsaSlot::FsaSlot() {
 }
 
-extern "C" s32 fn_801E9B58(u8* param_1) {
+extern "C" s32 Actor_FindTouchingFire(u8* param_1) {
     long iVar2;
     void* iVar3;
 
@@ -148,8 +148,8 @@ extern "C" void fn_801E9C00(s16 param_1, f32* param_2) {
     s16 sVar3;
     u32 idx;
     f32 fx;
-    param_2[0] = lbl_8053F660;
-    param_2[1] = lbl_8053F664;
+    param_2[0] = 0.0f;
+    param_2[1] = 4.0f;
     sVar3 = 0x2000;
     if (param_1 < 0) sVar3 = -0x2000;
     idx = ((u32)(-(s32)(s16)(param_1 + sVar3)) >> 4) & 0xffe;
@@ -164,7 +164,7 @@ extern "C" void fn_8013B438(void* p);
 extern "C" void fn_801E8080(void* actor);
 extern "C" void fn_801E801C(void* actor);
 extern "C" void fn_801E6DE8(void* actor);
-extern "C" u8* lbl_8053AB10;
+extern "C" u8* gGraphicsMgr;
 static inline void fsaDrawEntries(FsaSlot* slots, s32 index, bool textured) {
     int n = slots[index].count;
     int i;
@@ -209,6 +209,19 @@ static inline void fsaCheckWork(u8* self, u8 both, bool& entries, bool& out) {
     }
     out = work;
 }
+static inline void fsaCheckWorkR(u8* self, u8 both, bool& out, bool& entries) {
+    FsaSlot* slots = (FsaSlot*)self;
+    bool work;
+    if (both) {
+        entries = (u8)(slots[0].count > 0 || slots[1].count > 0);
+        work = (u8)(entries || slots[0].unk74 > 0 || slots[1].unk74 > 0);
+    } else {
+        FsaSlot* s = &slots[self[0xf0]];
+        entries = fsaHasEntries(s);
+        work = (u8)(entries || s->unk74 > 0);
+    }
+    out = work;
+}
 static inline void fsaDrawSlot(FsaSlot* s, bool textured) {
     s32 i;
     for (i = 0; i < s->count; i++) {
@@ -238,8 +251,18 @@ static inline void fsaDrawOpaque(FsaSlot* slots, u8 both, bool entries) {
         }
     }
 }
+static inline void fsaDrawOpaqueRef(FsaSlot* slots, u8 both, const bool& entries) {
+    if (entries) {
+        if (both) {
+            fsaDrawEntries(slots, 0, false);
+            fsaDrawEntries(slots, 1, false);
+        } else {
+            fsaDrawSlot(&slots[((FsaSlotManager*)slots)->current], false);
+        }
+    }
+}
 static inline void fsaBeginDraw() {
-    fn_8013B438(lbl_8053AB10);
+    fn_8013B438(gGraphicsMgr);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
@@ -274,35 +297,39 @@ static inline void fsaDrawTextured(FsaSlot* slots, u8 both) {
     }
 }
 extern "C" void fn_801E9C74(u8* param) {
-    bool a;
+    struct L {
+        static inline bool two(FsaSlot* s, bool& a) { a = (u8)(s[0].count > 0 || s[1].count > 0); return (u8)(a || s[0].unk74 > 0 || s[1].unk74 > 0); }
+        static inline bool one(FsaSlot* s, bool& a) { a = fsaHasEntries(s); return (u8)(a || s->unk74 > 0); }
+    };
     bool b;
-    u8* self = param;
-    FsaSlot* slots = (FsaSlot*)self;
+    FsaSlotManager* mgr = (FsaSlotManager*)param;
+    bool a;
 
     GetAreaManager();
     u8 both = fn_802DCD0C();
-    fsaCheckWork(self, both, a, b);
+    b = both ? L::two(mgr->slots, a) : L::one(&mgr->slots[mgr->current], a);
     if (!a && !b) {
         return;
     }
 
     fsaBeginDraw();
-    fsaDrawOpaque(slots, both, a);
+    fsaDrawOpaque(mgr->slots, both, a);
     if (b) {
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, (GXLogicOp)5);
         GXSetZCompLoc(GX_FALSE);
         GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_ALWAYS, 0);
-        GXLoadTlut((GXTlutObj*)(self + 0x16c), 0);
-        GXLoadTexObj((GXTexObj*)(self + 0x134), GX_TEXMAP0);
-        fsaDrawTextured(slots, both);
+        GXLoadTlut((GXTlutObj*)((u8*)mgr + 0x16c), 0);
+        GXLoadTexObj((GXTexObj*)((u8*)mgr + 0x134), GX_TEXMAP0);
+        fsaDrawTextured(mgr->slots, both);
     }
 }
 
 extern "C" const f32 lbl_8053F668;
 extern "C" const f32 lbl_8053F66C;
 extern "C" const f32 lbl_8053F670;
-#pragma opt_strength_reduction off
+#pragma opt_lifetimes off
 extern "C" void fn_801EA108(u8* param_1, f32* pos, s16 angle, f32 z) {
+    struct L { static inline void rot(f32& ox, f32& oy, f32 x, f32 y, s16 a) { u32 idx = ((u16)a >> 4) & 0xffe; ox = x * sincosTable___5JMath[idx + 1] - y * sincosTable___5JMath[idx]; f32 s = sincosTable___5JMath[idx]; f32 c = sincosTable___5JMath[idx + 1]; oy = x * s + y * c; } };
     f32 cx, cy;
     f32 t;
     f32 ox;
@@ -311,7 +338,7 @@ extern "C" void fn_801EA108(u8* param_1, f32* pos, s16 angle, f32 z) {
     f32 u1 = 1.0f;
     f32 px;
     f32 py;
-    s32 a;
+    u32 a;
 
     ox = u0;
     oy = 2.0f;
@@ -328,32 +355,28 @@ extern "C" void fn_801EA108(u8* param_1, f32* pos, s16 angle, f32 z) {
     cy = pos[1] + ry;
     cx = pos[0] + rx;
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    px = fsaRotX(-4.0f, -4.0f, a);
-    py = fsaRotY(-4.0f, -4.0f, a);
+    L::rot(px, py, -4.0f, -4.0f, a);
     px = cx + px;
     py = z + (cy + py);
     GXPosition3f32(px, py, z);
     GXTexCoord2f32(u0, 0.0f);
-    px = fsaRotX(4.0f, -4.0f, a);
-    py = fsaRotY(4.0f, -4.0f, a);
+    L::rot(px, py, 4.0f, -4.0f, a);
     px = cx + px;
     py = z + (cy + py);
     GXPosition3f32(px, py, z);
     GXTexCoord2f32(u1, 0.0f);
-    px = fsaRotX(4.0f, 4.0f, a);
-    py = fsaRotY(4.0f, 4.0f, a);
+    L::rot(px, py, 4.0f, 4.0f, a);
     px = cx + px;
     py = z + (cy + py);
     GXPosition3f32(px, py, z);
     GXTexCoord2f32(u1, 1.0f);
-    px = fsaRotX(-4.0f, 4.0f, a);
-    py = fsaRotY(-4.0f, 4.0f, a);
+    L::rot(px, py, -4.0f, 4.0f, a);
     px = cx + px;
     py = z + (cy + py);
     GXPosition3f32(px, py, z);
     GXTexCoord2f32(u0, 1.0f);
 }
-#pragma opt_strength_reduction reset
+#pragma opt_lifetimes reset
 extern "C" void fn_801EA304(u8* param_1) {
     GXLoadTlut((GXTlutObj*)(param_1 + 0x160), 0);
     GXLoadTexObj((GXTexObj*)(param_1 + 0x114), GX_TEXMAP0);

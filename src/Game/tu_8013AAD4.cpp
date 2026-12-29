@@ -17,8 +17,8 @@
 #include "JSystem/JKernel/JKRHeap.h"
 
 
-extern void* lbl_8053AB10;
-extern "C" s32 fn_8030DD20(void* subObj);
+extern void* gGraphicsMgr;
+extern "C" s32 Camera_LoadModelMatrix(void* subObj);
 extern const f32 lbl_8053CDE0;
 
 
@@ -29,7 +29,7 @@ struct AADGameState {
     u8 pad50[0x7f - 0x50];
     u8 b7f;         // 0x7f
 };
-extern AADGameState* lbl_8053AAF8;
+extern AADGameState* gGameContext;
 
 static inline bool inModeA(AADGameState* g) {
     return g->mode == 7 || g->mode == 8 || g->mode == 9 || g->mode == 22 || g->mode == 10 || g->mode == 11;
@@ -54,7 +54,7 @@ static inline bool inModeBm(s32 m) {
 static inline bool isM12(s32 m) { return m == 12; }
 static inline bool isM12v(s32 m) { bool r = m == 12; return r; }
 static inline bool isNot12m(s32 m) { return m != 12; }
-static inline bool isNot12() { return lbl_8053AAF8->mode != 12; }
+static inline bool isNot12() { return gGameContext->mode != 12; }
 static inline bool evModeA(s32 m) { return m == 7 || m == 8 || m == 9 || m == 0x16 || m == 10 || m == 11; }
 static inline bool evModeB(s32 m) { return m == 7 || m == 8 || m == 9 || m == 0x16 || m == 10 || m == 11 || m == 12; }
 static inline bool evMode(u8 b, s32 m) {
@@ -65,11 +65,11 @@ static inline bool evMode(u8 b, s32 m) {
     }
 }
 static inline bool isMode12() {
-    AADGameState* g = lbl_8053AAF8;
+    AADGameState* g = gGameContext;
     return g->b7f && g->mode == 12;
 }
 static inline bool isEventMode() {
-    AADGameState* g = lbl_8053AAF8;
+    AADGameState* g = gGameContext;
     if (g->b7f) {
         return inModeA(g) != 0;
     } else {
@@ -102,7 +102,7 @@ extern "C" void fn_8015F9C0(void* p);
 extern "C" void GXDrawSphere1(u8 depth);
 
 static inline bool isDrawMode(u8* this_) {
-    return this_[0x39] == 0 || lbl_8053AAF8->mode == 4 || lbl_8053AAF8->mode == 6;
+    return this_[0x39] == 0 || gGameContext->mode == 4 || gGameContext->mode == 6;
 }
 
 
@@ -118,8 +118,8 @@ extern "C" void fn_8013AB00() {
 }
 
 extern "C" void fn_8013AB2C() {
-    J3DDrawBuffer* opa = *(J3DDrawBuffer**)((char*)lbl_8053AB10 + 0x8);
-    J3DDrawBuffer* xlu = *(J3DDrawBuffer**)((char*)lbl_8053AB10 + 0xc);
+    J3DDrawBuffer* opa = *(J3DDrawBuffer**)((char*)gGraphicsMgr + 0x8);
+    J3DDrawBuffer* xlu = *(J3DDrawBuffer**)((char*)gGraphicsMgr + 0xc);
     j3dSys.drawInit();
     j3dSys.reinitGX();
     GXSetColorUpdate(1);
@@ -159,7 +159,7 @@ extern "C" void fn_8013ABCC(CamViewBase* this_, const Vec* pos, Mtx mtx) {
 
 #pragma opt_propagation off
 extern "C" void fn_8013AC54(Mtx mtx) {
-    const u8* mgr = (const u8*)lbl_8053AB10;
+    const u8* mgr = (const u8*)gGraphicsMgr;
     J3DDrawBuffer* opa = *(J3DDrawBuffer* const*)(mgr + 8);
     J3DDrawBuffer* xlu = *(J3DDrawBuffer* const*)(mgr + 12);
     j3dSys.setDrawBuffer(opa, 0);
@@ -213,8 +213,8 @@ extern "C" void fn_8013AC90(Vec* pos, GXColor* color, s32 layer, s32 sublayer, f
     model[0][3] += translation.x;
     model[1][3] += translation.y;
     model[2][3] += translation.z;
-    fn_8030DFE8(*(void**)((char*)lbl_8053AB10 + 0x24), 0);
-    ((void (*)(void*, Mtx))fn_8030DD20)(*(void**)((char*)lbl_8053AB10 + 0x24), model);
+    fn_8030DFE8(*(void**)((char*)gGraphicsMgr + 0x24), 0);
+    ((void (*)(void*, Mtx))Camera_LoadModelMatrix)(*(void**)((char*)gGraphicsMgr + 0x24), model);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
@@ -284,7 +284,7 @@ extern "C" void fn_8013B004(f32* rect, GXColor* color) {
 extern GXColor lbl_8053CDD8;
 extern GXColor lbl_80543F20;
 
-extern "C" void fn_8013B1E8() {
+extern "C" void Graphics_SetupTexturedDraw() {
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
@@ -315,29 +315,29 @@ extern "C" void fn_8013B1E8() {
     GXSetClipMode(GX_CLIP_DISABLE);
 }
 
-// ---- from Game/fn_8013B3CC.cpp
+// ---- from Game/GraphicsMgr_LoadModelMatrix.cpp
 
 // Family of thin forwarding methods on the camera/cutscene-cue-manager
-// class (lbl_8053AB10's class): each reads a sub-object pointer off
+// class (gGraphicsMgr's class): each reads a sub-object pointer off
 // `this` and forwards to a method on it, discarding/passing through the
 // result untouched.
-extern "C" s32 fn_8030DD20(void* subObj);
+extern "C" s32 Camera_LoadModelMatrix(void* subObj);
 extern "C" s32 fn_8030DD68(void* subObj);
 extern "C" s32 fn_8030DD8C(void* subObj);
 
-// fn_8013B3CC(this) - forwards to fn_8030DD20(this->0x24), the same 3rd
+// GraphicsMgr_LoadModelMatrix(this) - forwards to Camera_LoadModelMatrix(this->0x24), the same 3rd
 // sub-object fn_8013AC90 reads off the singleton.
-extern "C" s32 fn_8013B3CC(void* this_) {
-    return fn_8030DD20(*(void**)((char*)this_ + 0x24));
+extern "C" s32 GraphicsMgr_LoadModelMatrix(void* this_) {
+    return Camera_LoadModelMatrix(*(void**)((char*)this_ + 0x24));
 }
 
-// fn_8013B3F0(this) - sibling of fn_8013B3CC: forwards to fn_8030DD68
-// instead of fn_8030DD20, same this->0x24 sub-object.
+// fn_8013B3F0(this) - sibling of GraphicsMgr_LoadModelMatrix: forwards to fn_8030DD68
+// instead of Camera_LoadModelMatrix, same this->0x24 sub-object.
 extern "C" s32 fn_8013B3F0(void* this_) {
     return fn_8030DD68(*(void**)((char*)this_ + 0x24));
 }
 
-// fn_8013B414(this) - sibling of fn_8013B3CC/3F0: forwards to
+// fn_8013B414(this) - sibling of GraphicsMgr_LoadModelMatrix/3F0: forwards to
 // fn_8030DD8C, same this->0x24 sub-object.
 extern "C" s32 fn_8013B414(void* this_) {
     return fn_8030DD8C(*(void**)((char*)this_ + 0x24));
@@ -365,16 +365,16 @@ struct ActorSlot5 {
     virtual void slot5();
 };
 
-// fn_8013B460(this) - forwards to this->0x14's OWN vtable slot 0x14 (a 4th
+// Graphics_SetViewportOrthoPort(this) - forwards to this->0x14's OWN vtable slot 0x14 (a 4th
 // polymorphic sub-object, distinct from the 0x8/0xc/0x24 ones seen so far).
-extern "C" void fn_8013B460(void* this_) {
+extern "C" void Graphics_SetViewportOrthoPort(void* this_) {
     ActorSlot5* sub = *(ActorSlot5**)((char*)this_ + 0x14);
     sub->slot5();
 }
 
-// fn_8013B490(this) - sibling of fn_8013B460: same vtable-slot-0x14 forward,
+// Graphics_SetOrthoPort(this) - sibling of Graphics_SetViewportOrthoPort: same vtable-slot-0x14 forward,
 // but on this->0x10 (a 5th polymorphic sub-object).
-extern "C" void fn_8013B490(void* this_) {
+extern "C" void Graphics_SetOrthoPort(void* this_) {
     ActorSlot5* sub = *(ActorSlot5**)((char*)this_ + 0x10);
     sub->slot5();
 }
@@ -425,8 +425,8 @@ extern "C" void fn_8013B618(void* this_) {
 }
 // Draw the scene buffers, particles, and screen effects for the current game mode.
 extern "C" void fn_8013B71C(GraphicsMgr* graphics) {
-    if (graphics->unk_0x39 == 0 || lbl_8053AAF8->mode == 4 || lbl_8053AAF8->mode == 6) {
-        fn_8030DFE8(*(void**)((char*)lbl_8053AB10 + 0x24), 0);
+    if (graphics->unk_0x39 == 0 || gGameContext->mode == 4 || gGameContext->mode == 6) {
+        fn_8030DFE8(*(void**)((char*)gGraphicsMgr + 0x24), 0);
         j3dSys.drawInit();
         j3dSys.reinitGX();
         GXSetColorUpdate(GX_TRUE);
@@ -434,10 +434,10 @@ extern "C" void fn_8013B71C(GraphicsMgr* graphics) {
         j3dSys.mDrawMode = J3DSys::SYSDRAW_Unk3;
         graphics->opaqueBuffer->draw();
         j3dSys.reinitGX();
-        if (isEventMode() && lbl_8053AAF8->mode != 12) {
+        if (isEventMode() && gGameContext->mode != 12) {
             fn_802FF3B0(graphics->unk_0x20);
         }
-        fn_8030DFE8(*(void**)((char*)lbl_8053AB10 + 0x24), 0);
+        fn_8030DFE8(*(void**)((char*)gGraphicsMgr + 0x24), 0);
         j3dSys.drawInit();
         j3dSys.reinitGX();
         GXSetColorUpdate(GX_TRUE);
@@ -446,7 +446,7 @@ extern "C" void fn_8013B71C(GraphicsMgr* graphics) {
         j3dSys.mDrawMode = J3DSys::SYSDRAW_Unk4;
         graphics->translucentBuffer->draw();
         j3dSys.reinitGX();
-        if (isEventMode() && lbl_8053AAF8->mode != 12) {
+        if (isEventMode() && gGameContext->mode != 12) {
             fn_802FF2D8(graphics->unk_0x20);
         }
         fn_8013DA10(graphics->particleRenderer);
@@ -454,9 +454,9 @@ extern "C" void fn_8013B71C(GraphicsMgr* graphics) {
         LightRenderer_DrawOverlay(graphics->unk_0x2C);
     }
     fn_8013D908(graphics->particleRenderer);
-    if (graphics->unk_0x39 == 0 || lbl_8053AAF8->mode == 4 || lbl_8053AAF8->mode == 6) {
+    if (graphics->unk_0x39 == 0 || gGameContext->mode == 4 || gGameContext->mode == 6) {
         __sinit_tu_8013C5C8_cpp_8013D6E4(graphics->particleRenderer);
-        if (isEventMode() || lbl_8053AAF8->mode == 12) {
+        if (isEventMode() || gGameContext->mode == 12) {
             fn_8015F9C0(graphics->screenEffects);
         }
     }
@@ -520,7 +520,7 @@ extern "C" void fn_8013DC1C(void* subObj);
 extern "C" void fn_8013BBBC(void* this_) {
     fn_8013DC1C(*(void**)((char*)this_ + 0x28));
 #if defined(VERSION_G4SP01)
-    if (PAL_ACTOR_50HZ() && ((u8*)lbl_8053AB10)[GRAPHICS_EXTRA_PARTICLE_TICK] &&
+    if (PAL_ACTOR_50HZ() && ((u8*)gGraphicsMgr)[GRAPHICS_EXTRA_PARTICLE_TICK] &&
         ((u8*)this_)[GRAPHICS_FRAME_COUNTER] % 5 == 0) {
         fn_8013DC44(*(void**)((char*)this_ + 0x28));
         fn_8013DC1C(*(void**)((char*)this_ + 0x28));
@@ -530,7 +530,7 @@ extern "C" void fn_8013BBBC(void* this_) {
 
 #pragma opt_propagation off
 extern "C" void fn_8013BBE0(u8* this_) {
-    if (lbl_8053AAF8->mode == 9) {
+    if (gGameContext->mode == 9) {
         return;
     }
     fn_8030E154(*(void**)(this_ + 0x24));
@@ -544,8 +544,8 @@ extern "C" void fn_8013BBE0(u8* this_) {
     (*(J2DGrafContext**)(this_ + 0x14))->scissor(box);
     u8 b7f;
     s32 mode;
-    b7f = lbl_8053AAF8->b7f;
-    if (!b7f || (((u32)__cntlzw(12 - (u32)(mode = lbl_8053AAF8->mode)) << 19) >> 24)) {
+    b7f = gGameContext->b7f;
+    if (!b7f || (((u32)__cntlzw(12 - (u32)(mode = gGameContext->mode)) << 19) >> 24)) {
         this_[0x39] = 0;
     } else {
         bool ev;
@@ -675,7 +675,7 @@ extern char lbl_80465970[];
 extern "C" void* fn_8013BFEC(u8* graphics, JKRHeap* heap) {
     *(void**)graphics = lbl_8049F108;
     heap->getTotalFreeSize();
-    lbl_8053AB10 = graphics;
+    gGraphicsMgr = graphics;
     *(JKRSolidHeap**)(graphics + 0x4) = JKRSolidHeap::create(0xffffffff, heap, false);
     (*(JKRSolidHeap**)(graphics + 0x4))->becomeCurrentHeap();
     *(J3DDrawBuffer**)(graphics + 0x8) = new (*(JKRSolidHeap**)(graphics + 0x4), 0) J3DDrawBuffer(0x80);
@@ -717,7 +717,7 @@ extern "C" void* fn_8013BFEC(u8* graphics, JKRHeap* heap) {
     }
     *(void**)(graphics + 0x30) = subsystem;
 #if defined(VERSION_G4SP01)
-    const ResTIMG* blackTexture = (const ResTIMG*)(*(JKRFileLoader**)((char*)lbl_8053AAF8 + GAME_UI_ARCHIVE))->getResource('TIMG', lbl_80465970);
+    const ResTIMG* blackTexture = (const ResTIMG*)(*(JKRFileLoader**)((char*)gGameContext + GAME_UI_ARCHIVE))->getResource('TIMG', lbl_80465970);
 #else
     void* blackTexture = GetSharedArchiveResource('TIMG', lbl_80465970);
 #endif
@@ -731,7 +731,7 @@ extern "C" void* fn_8013BFEC(u8* graphics, JKRHeap* heap) {
 }
 
 extern "C" u32* fn_8013C394() {
-    return (u32*)(*(char**)((char*)lbl_8053AB10 + 0x24) + 0x144);
+    return (u32*)(*(char**)((char*)gGraphicsMgr + 0x24) + 0x144);
 }
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

@@ -75,10 +75,10 @@ extern "C" void Actor_PlaySound(void* this_, u32 id, u32 c);
 extern "C" void fn_801CB538(u32 id, void* pos, u32 a, u32 b);
 extern "C" u8* GetAreaManager(void);
 extern "C" u8 fn_801F2A10(void* this_, s32 a, s32 b, u32 c, u32 d);
-extern "C" u8 fn_801F2B7C(void* this_, u32 a, s32 b, u32 c);
+extern "C" u8 Actor_HitOverlappingPlayers(void* this_, u32 a, s32 b, u32 c);
 extern "C" void fn_801CE4BC(void* this_);
 extern "C" void ItemBase_Init(void* this_);
-extern "C" void fn_801D2608(void* obj, void* tbl, u32 n);
+extern "C" void AnmSeqCtrl_SetSequenceTable(void* obj, void* tbl, u32 n);
 extern "C" void AnmSeqCtrl_SetSeq(void* obj, u32 a, u32 b, u32 c);
 extern "C" void fn_801D1D60(void* obj);
 extern u8 lbl_80469474[];
@@ -124,7 +124,7 @@ extern "C" void fn_801D2E70(ProjectileBaseActor* this_) {
             this_->mActiveFlag = 0;
         } else if (fn_801F2A10(this_, -1, this_->mDirection, 0, 0)) {
             this_->mImpactTimer = 2;
-        } else if (fn_801F2B7C(this_, this_->mHitType, -1, 1)) {
+        } else if (Actor_HitOverlappingPlayers(this_, this_->mHitType, -1, 1)) {
             this_->mActiveFlag = 0;
         }
     }
@@ -158,7 +158,7 @@ extern "C" void fn_801D2FEC(ProjectileBaseActor* this_) {
     this_->mCopiedPriority = this_->mSortPriority;
     this_->mFlag194 = 1;
     this_->mHitType = 2;
-    fn_801D2608(&this_->mAnimSub, lbl_8053A130, 1);
+    AnmSeqCtrl_SetSequenceTable(&this_->mAnimSub, lbl_8053A130, 1);
     AnmSeqCtrl_SetSeq(&this_->mAnimSub, 0, 2, 0);
     fn_801D1D60(&this_->mAnimSub);
 }

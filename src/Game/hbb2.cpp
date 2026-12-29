@@ -173,7 +173,7 @@ extern "C" void* GetAreaManager(void);
 extern "C" u8 fn_802DCD0C(void* mgr);
 extern "C" void Actor_FindNearestPlayer(void* self, s32 room, u16* ang, s32* dir, f32* dist, s32* player, s32 b, s32 c);
 extern "C" Hbb2Vec* GetPlayerPosition(s32 idx);
-extern "C" u8 fn_801F2B7C(void* self, s32 a, s32 holder, s32 b);
+extern "C" u8 Actor_HitOverlappingPlayers(void* self, s32 a, s32 holder, s32 b);
 extern "C" void ApproachClamped(f32* v, f32 target, f32 rate, f32 step);
 extern "C" s32 fn_801F3D94(void* self, s32 a);
 extern "C" s32 Actor_FindOverlappingPlayer(void* self, s32 a, s32 b, s32 c, s32 idx);
@@ -183,7 +183,7 @@ extern "C" u8 fn_801F2FAC(void* self);
 extern "C" void Actor_PlaySound(void* self, u32 se, s32 b);
 extern "C" void* GetActorPool(void);
 extern "C" void Actor_Spawn(void* mgr, u32 tag, s32 room, Hbb2Vec* pos, s32 flags);
-extern void* lbl_8053AAF8;
+extern void* gGameContext;
 
 struct Hbb2VT2 {
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
@@ -246,7 +246,7 @@ extern "C" void fn_801A8554(Hbb2Actor* this_) {
                     h->pos.x = h->trail[i].x;
                     h->pos.y = ty;
                     h->pos.z = 0.0f;
-                    fn_801F2B7C(this_, this_->mHitType, -1, 5);
+                    Actor_HitOverlappingPlayers(this_, this_->mHitType, -1, 5);
                 }
             }
         }
@@ -268,7 +268,7 @@ extern "C" void fn_801A8554(Hbb2Actor* this_) {
         for (i = 0; i < 4; i++) {
             s32 pl = Actor_FindOverlappingPlayer(this_, 0, 0, 1, i);
             if (pl >= 0
-                && (Game_CountActivePlayers(lbl_8053AAF8) > 1 || GetPlayerFormation(pl) == 1 || GetPlayerFormation(pl) == 0)
+                && (Game_CountActivePlayers(gGameContext) > 1 || GetPlayerFormation(pl) == 1 || GetPlayerFormation(pl) == 0)
                 && fn_801F2FAC(this_)) {
                 this_->mHealth -= 10000 - this_->mSortPriority;
                 if (this_->mHealth <= 0) {
@@ -290,7 +290,7 @@ extern "C" void fn_801A8554(Hbb2Actor* this_) {
     }
     ApproachClamped(&h->pos.z, h->prev.z, 0.3f, 1.0f);
     h->prev.z = 16.0f;
-    fn_801F2B7C(this_, -100, -1, 1);
+    Actor_HitOverlappingPlayers(this_, -100, -1, 1);
     Actor_PlaySound(this_, 0x400ec, 0);
     switch (this_->mState) {
     case 0:

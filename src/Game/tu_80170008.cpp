@@ -14,7 +14,7 @@ extern "C" void ReleaseEmitter(void*);
 extern "C" void __dt__5ActorFv(void*, s32);
 extern "C" void __dl__FPv(void*);
 extern "C" char __vt__4SLR3[];
-extern "C" char* lbl_8053AAF8;
+extern "C" char* gGameContext;
 extern "C" char* gSoundMgr;
 extern "C" char lbl_80529DEC[];
 extern "C" s32 fn_802DE814(s32);
@@ -30,12 +30,12 @@ static inline u8 Slr3_RoomFlag(s32 room) {
     return rooms[room + 0x131df];
 }
 
-extern "C" char* lbl_8053AB10;
+extern "C" char* gGraphicsMgr;
 /* The two corners of a box are both on the map. */
 static inline u8 Slr3_BoxOnMap(JGeometry::TVec3<f32>& a, JGeometry::TVec3<f32>& b,
                                f32 x0, f32 y0, f32 x1, f32 y1) {
     u8 ok = 0;
-    void* map = *(void**)(lbl_8053AB10 + 0x24);
+    void* map = *(void**)(gGraphicsMgr + 0x24);
     a.set(x0, y0, 0.0f);
     if (fn_8030C2A8(map, &a)) {
         b.set(x1, y1, 0.0f);
@@ -46,7 +46,7 @@ static inline u8 Slr3_BoxOnMap(JGeometry::TVec3<f32>& a, JGeometry::TVec3<f32>& 
     return ok;
 }
 
-/* 0x19660d/0x3c6ef35f LCG at lbl_8053AAF8+0xB4, mantissa read as [0,1) */
+/* 0x19660d/0x3c6ef35f LCG at gGameContext+0xB4, mantissa read as [0,1) */
 static inline f32 Slr3_NextRandom(char* random) {
     *(u32*)(random + GAME_RNG_SEED) = *(u32*)(random + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
     u32 bits = (*(u32*)(random + GAME_RNG_SEED) >> 9) | 0x3f800000;
@@ -54,7 +54,7 @@ static inline f32 Slr3_NextRandom(char* random) {
 }
 
 static inline f32 Slr3_Rand01() {
-    return Slr3_NextRandom(lbl_8053AAF8);
+    return Slr3_NextRandom(gGameContext);
 }
 
 /* Random wait of 50 to 99 ticks. */
@@ -166,19 +166,19 @@ extern "C" void fn_80170008(SLR3DrawState* actor) {
 }
 
 extern "C" s32 lbl_804A07D8[];
-extern "C" char* lbl_8053AB10;
+extern "C" char* gGraphicsMgr;
 extern "C" void* lbl_8053AC98;
 extern "C" u8 fn_801F2B20(void*, s32);
-extern "C" void fn_801F2B7C(void*, s32, s32, s32);
+extern "C" void Actor_HitOverlappingPlayers(void*, s32, s32, s32);
 extern "C" void Actor_PlaySound(void*, s32, s32);
-extern "C" void fn_8030C210(void*, void*);
+extern "C" void Camera_AddFocusPoint(void*, void*);
 extern "C" u8 fn_8030C2A8(void*, void*);
 extern "C" void ApproachClamped(f32*, f32, f32, f32);
 extern "C" s32 Actor_FindOverlappingPlayer(void*, s32, s32, s32, s32);
 extern "C" u8 fn_80237948(s32, void*);
 extern "C" void* SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
 extern "C" s32 fn_801F3D94(void*, s32);
-extern "C" u8 fn_801F2618(void*, s32, s32);
+extern "C" u8 Actor_ResolveTerrainCollision(void*, s32, s32);
 extern "C" void Actor_FindNearestPlayer(void*, s32, u16*, s32*, f32*, s32*, s32, s32);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32);
 extern "C" u8 fn_801F2FAC(void*);
@@ -212,30 +212,29 @@ extern "C" void fn_80170450(char* self)
     f32 offx;
     f32 offy;
     f32 vx, vy, vz;
-    f32 dx;
-    f32 dy;
+    f32 dx, dy;
     if (*(u16*)(self + 0x94) == 5) {
         *(s32*)(self + 0x108) = 10000;
         fn_801F2B20(self, 0);
-        fn_801F2B7C(self, 2, -1, 3);
+        Actor_HitOverlappingPlayers(self, 2, -1, 3);
         return;
     }
     if ((*(u32*)(self + 0x90) >> 27) != 0) {
         if (!((Slr3VT*)self)->check()) {
             return;
         }
-    }
-    if (*(s32*)(self + 0x26c) == 0) {
-        if ((u8)lbl_8053AAF8[0x7f] == 1) {
-            Sound_StartBgm(gSoundMgr, 0x1000021, 0, 0);
+        if (*(s32*)(self + 0x26c) == 0) {
+            if (*(u8*)(gGameContext + 0x7f) == 1) {
+                Sound_StartBgm(gSoundMgr, 0x1000021, 0, 0);
+            }
+            *(s32*)(self + 0x26c) = Actor_CreateByID(GetActorPool(), 'SLR3', *(s32*)(self + 0x4), self + 0xc, 5, -1, -1);
         }
-        *(s32*)(self + 0x26c) = Actor_CreateByID(GetActorPool(), 0x534c5233, *(s32*)(self + 0x4), self + 0xc, 5, -1, -1);
-    }
-    if (*(u32*)(self + 0xb0) == 0) {
-        Actor_PlaySound(self, 0x40087, 0);
+        if (*(u32*)(self + 0xb0) == 0) {
+            Actor_PlaySound(self, 0x40087, 0);
+        }
         *(u32*)(self + 0xb0) = 0xa002204;
     }
-    fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), self + 0xc);
+    Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), self + 0xc);
     *(f32*)(self + 0x278) += 0.2f;
     {
         s32 n = *(s32*)(self + 0x258);
@@ -334,7 +333,7 @@ extern "C" void fn_80170450(char* self)
                 }
             }
         }
-        fn_801F2618(self, 0, 0);
+        Actor_ResolveTerrainCollision(self, 0, 0);
         if (*(s32*)(self + 0x108) <= 0) {
             s32 id = *(s32*)(self + 0x26c);
             if (id != 0) {
@@ -412,7 +411,7 @@ extern "C" void fn_80170450(char* self)
             }
             *(s32*)(self + 0x230) = 4;
         }
-        if ((u8)lbl_8053AAF8[0x7f] == 0) {
+        if (*(u8*)(gGameContext + 0x7f) == 0) {
             s32 hp = *(s32*)(self + 0x108);
             vx = *(f32*)(self + 0x3c);
             vy = *(f32*)(self + 0x40);
@@ -426,8 +425,8 @@ extern "C" void fn_80170450(char* self)
             }
         }
     }
-    fn_801F2B7C(self, -100, -1, 1);
-    fn_801F2618(self, 0, 0);
+    Actor_HitOverlappingPlayers(self, -100, -1, 1);
+    Actor_ResolveTerrainCollision(self, 0, 0);
     switch (*(s32*)(self + 0x230)) {
     case 0:
         if (*(u16*)(self + 0x94) == 2) {
@@ -515,17 +514,13 @@ extern "C" void fn_80170450(char* self)
             }
             break;
         case 1: {
-            dy = *(f32*)(self + 0x318) - *(f32*)(self + 0x324);
-            dx = *(f32*)(self + 0x314) - *(f32*)(self + 0x320);
-            dy = std::fabsf(dy);
-            dx = std::fabsf(dx);
-            dx = 0.1f * dx;
-            dy = 0.1f * dy;
-            ApproachClamped((f32*)(self + 0x314), *(f32*)(self + 0x320), 0.1f, dx);
-            ApproachClamped((f32*)(self + 0x318), *(f32*)(self + 0x324), 0.1f, dy);
+            f32 speedX = 0.1f * (f32)__fabs(*(f32*)(self + 0x314) - *(f32*)(self + 0x320));
+            f32 speedY = 0.1f * (f32)__fabs(*(f32*)(self + 0x318) - *(f32*)(self + 0x324));
+            ApproachClamped((f32*)(self + 0x314), *(f32*)(self + 0x320), 0.1f, speedX);
+            ApproachClamped((f32*)(self + 0x318), *(f32*)(self + 0x324), 0.1f, speedY);
             fn_802A1688(lbl_8053AC98, self + 0x314, *(s32*)(self + 0x4), 0x4e554c4c);
-            dx = *(f32*)(self + 0x314) - *(f32*)(self + 0x320);
-            dy = *(f32*)(self + 0x318) - *(f32*)(self + 0x324);
+            f32 dx = *(f32*)(self + 0x314) - *(f32*)(self + 0x320);
+            f32 dy = *(f32*)(self + 0x318) - *(f32*)(self + 0x324);
             ApproachClamped((f32*)(self + 0x27c), 2.0f, 0.1f, 0.1f);
             if (std::sqrtf(dx * dx + dy * dy) < 2.0f) {
                 *(f32*)(self + 0x27c) = 2.0f;
@@ -539,17 +534,13 @@ extern "C" void fn_80170450(char* self)
         }
         case 2:
             if (*(s32*)(self + 0x23c) == 0) {
-                dy = *(f32*)(self + 0x318) - *(f32*)(self + 0x324);
-                dx = *(f32*)(self + 0x314) - *(f32*)(self + 0x320);
-                dy = std::fabsf(dy);
-                dx = std::fabsf(dx);
-                dx = 0.1f * dx;
-                dy = 0.1f * dy;
-                ApproachClamped((f32*)(self + 0x314), *(f32*)(self + 0x320), 0.1f, dx);
-                ApproachClamped((f32*)(self + 0x318), *(f32*)(self + 0x324), 0.1f, dy);
+                f32 stepX = 0.1f * (f32)__fabs(*(f32*)(self + 0x314) - *(f32*)(self + 0x320));
+                f32 stepY = 0.1f * (f32)__fabs(*(f32*)(self + 0x318) - *(f32*)(self + 0x324));
+                ApproachClamped((f32*)(self + 0x314), *(f32*)(self + 0x320), 0.1f, stepX);
+                ApproachClamped((f32*)(self + 0x318), *(f32*)(self + 0x324), 0.1f, stepY);
                 ApproachClamped((f32*)(self + 0x27c), 1.0f, 0.1f, 0.1f);
-                dx = *(f32*)(self + 0x314) - *(f32*)(self + 0x320);
-                dy = *(f32*)(self + 0x318) - *(f32*)(self + 0x324);
+                f32 dx = *(f32*)(self + 0x314) - *(f32*)(self + 0x320);
+                f32 dy = *(f32*)(self + 0x318) - *(f32*)(self + 0x324);
                 if (std::sqrtf(dx * dx + dy * dy) < 2.0f) {
                     *(f32*)(self + 0x27c) = 1.0f;
                     *(s32*)(self + 0x23c) = Slr3_RandomWait();
@@ -638,9 +629,8 @@ extern "C" void fn_80170450(char* self)
         }
     }
     for (s32 i = 0; i < 5; i++) {
-        s32& timer = *(s32*)(self + 0x234 + i * 4);
-        if (timer > 0) {
-            timer--;
+        if (*(s32*)(self + i * 4 + 0x234) > 0) {
+            (*(s32*)(self + i * 4 + 0x234))--;
         }
     }
 }
@@ -665,7 +655,7 @@ extern "C" void* fn_80171A28(char* self, s16 flag) {
     if (self != 0) {
         *(char**)self = __vt__4SLR3;
         if (*(u16*)(self + 0x94) != 5) {
-            s32 st = *(s32*)(lbl_8053AAF8 + 0x4c);
+            s32 st = *(s32*)(gGameContext + 0x4c);
             if (st != 9 && st != 0xb && *(s32*)(self + 0x108) != 0) {
                 fn_80138B7C();
             }
@@ -756,7 +746,7 @@ extern "C" void fn_80171AF8(char* actor) {
     *(s32*)(actor + 0x25c) = 0;
     *(s32*)(actor + 0x98) = 2;
     *(s32*)(actor + 0x250) = 0x47e;
-    char* randomState = lbl_8053AAF8;
+    char* randomState = gGameContext;
     *(u32*)(randomState + GAME_RNG_SEED) = *(u32*)(randomState + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
     {
         u32 randomFloatBits = (*(u32*)(randomState + GAME_RNG_SEED) >> 9) | 0x3f800000;
@@ -771,7 +761,7 @@ extern "C" void fn_80171AF8(char* actor) {
         break;
     case 3: {
         *(u8*)(actor + 0x274) = 6;
-        char* randomState = lbl_8053AAF8;
+        char* randomState = gGameContext;
         *(u32*)(randomState + GAME_RNG_SEED) = *(u32*)(randomState + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
         {
             u32 randomFloatBits = (*(u32*)(randomState + GAME_RNG_SEED) >> 9) | 0x3f800000;
@@ -808,7 +798,7 @@ extern "C" void fn_80171AF8(char* actor) {
     } else {
         if (*(u16*)(actor + 0x94) != 5) {
             *(s32*)(actor + 0x26c) = Actor_CreateByID(GetActorPool(), 'SLR3', *(s32*)(actor + 0x4), actor + 0xc, 5, -1, -1);
-            if ((u8)lbl_8053AAF8[0x7f] == 1) {
+            if ((u8)gGameContext[0x7f] == 1) {
                 Sound_StartBgm(gSoundMgr, 0x1000021, 0, 0);
             }
         }

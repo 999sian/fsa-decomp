@@ -36,7 +36,7 @@ void fn_80104C9C(void)
 
 // fn_80104CA0(this): LOSW's real update() - a "4-flag consensus checker"
 // tick. Advances a mod-50 counter (this->0x24c/0x24d) that triggers a
-// fn_801F0D20 sound-cue (ID 3) and resets. If this->0x24e==1, skips
+// Actor_PlayJingle sound-cue (ID 3) and resets. If this->0x24e==1, skips
 // straight to the tail (already resolved). Otherwise dispatches on
 // this->0x240 (0-3, the "consensus mode"): modes 0/1/2 all loop over
 // LOSW's own 4 group indices (this->0x230-family, stride 4) calling
@@ -55,7 +55,7 @@ void fn_80104C9C(void)
 // this->0x24f was set, clears it, this->0x24a, and calls fn_80230534.
 extern "C" void* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void*, u32);
-extern "C" void fn_801F0D20(char* this_, u32 code);
+extern "C" void Actor_PlayJingle(char* this_, u32 code);
 extern "C" void fn_80230534(s32 a);
 extern "C" u8 fn_80104EB0(void* this_);
 
@@ -72,7 +72,7 @@ extern "C" void fn_80104CA0(void* this_) {
     if (*(u8*)(t + 0x24c)) {
         *(u8*)(t + 0x24d) = *(u8*)(t + 0x24d) + 1;
         if (*(u8*)(t + 0x24d) == 0x32) {
-            fn_801F0D20(t, 3);
+            Actor_PlayJingle(t, 3);
             *(u8*)(t + 0x24c) = 0;
         }
     }
@@ -162,10 +162,10 @@ dispatchDone:;
 extern "C" u8 fn_8023077C(void);
 extern "C" u8 Player_IsEnabled(s32 i);
 extern "C" void* GetPlayerPosition(s32 i);
-extern "C" void fn_8030C210(void* p, void* q);
-extern "C" void fn_80230498(s32 i, void* p, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" void fn_80230FD0(s32 i, s32 a);
-extern u8* lbl_8053AB10;
+extern "C" void Camera_AddFocusPoint(void* p, void* q);
+extern "C" void SetPlayerPoseAtPosition(s32 i, void* p, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void PlayPlayerSoundByIndex(s32 i, s32 a);
+extern u8* gGraphicsMgr;
 
 extern "C" u8 fn_80104EB0(void* this_) {
     u8* t = (u8*)this_;
@@ -183,7 +183,7 @@ extern "C" u8 fn_80104EB0(void* this_) {
     case 1:
         for (i = 0; i < 4; i++) {
             if (Player_IsEnabled(i)) {
-                fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), GetPlayerPosition(i));
+                Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), GetPlayerPosition(i));
             }
         }
         (*(u16*)(t + 0x248))--;
@@ -191,9 +191,9 @@ extern "C" u8 fn_80104EB0(void* this_) {
             (*(u16*)(t + 0x24A))++;
             for (i = 0; i < 4; i++) {
                 if (Player_IsEnabled(i)) {
-                    fn_80230498(i, GetPlayerPosition(i), *(u16*)(t + 0x24A) + 0xDB, 0xFF, -0x80, -0x80, 1);
+                    SetPlayerPoseAtPosition(i, GetPlayerPosition(i), *(u16*)(t + 0x24A) + 0xDB, 0xFF, -0x80, -0x80, 1);
                     if (*(u16*)(t + 0x24A) == 1) {
-                        fn_80230FD0(i, 0x10001);
+                        PlayPlayerSoundByIndex(i, 0x10001);
                     }
                 }
             }

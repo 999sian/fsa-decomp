@@ -19,8 +19,8 @@ extern "C" const f32 lbl_8053C7D8;
 extern "C" void __dt__13Base_8010E074Fv(void*, s32);
 extern "C" void fn_8010E074(u8*);
 
-extern "C" u8* lbl_8053AB10;
-extern "C" void fn_801CD950(f32* value, f32 target, f32 step);
+extern "C" u8* gGraphicsMgr;
+extern "C" void ApproachByStep(f32* value, f32 target, f32 step);
 extern "C" f32 lbl_8053C7DC;
 extern "C" f32 lbl_8053C7E0;
 extern "C" f32 lbl_8053C7E4;
@@ -36,7 +36,7 @@ static inline s32 dmlkElapsed(void* timeline) {
 }
 
 static inline void dmlkRequestBounds(u8* p) {
-    u8* view = *(u8**)(lbl_8053AB10 + 0x24);
+    u8* view = *(u8**)(gGraphicsMgr + 0x24);
     if (view[0x7f5] == 0) {
         view[0x7f4] = 1;
         *(s32*)(view + 0x7f8) = 5;
@@ -166,11 +166,11 @@ extern "C" void DmlkActor_UpdateTimeline(u8* this_) {
 
 extern "C" void fn_8010DF58(u8* this_);
 extern "C" void Actor_DrawShadow(s32 a, u8* b, u8* c, s32 d, char* e, u8* f, s32 g);
-extern "C" void fn_802F86CC(void* a, u8* b, void* c, s32 d, f32 e, f32 f, void* g);
+extern "C" void Map_DrawSpriteFrame(void* a, u8* b, void* c, s32 d, f32 e, f32 f, void* g);
 extern "C" void Actor_SyncSpriteToGba(void* a, s32 b, u8* c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i, s32 j);
 extern "C" char lbl_80464B84[];
-extern "C" u8* lbl_8053AAF8;
-extern "C" u8* lbl_8053AB10;
+extern "C" u8* gGameContext;
+extern "C" u8* gGraphicsMgr;
 extern "C" f32 lbl_8053C7F8;
 extern "C" const f32 lbl_8053C800;
 extern "C" const f32 lbl_8053C804;
@@ -184,13 +184,13 @@ extern "C" const f32 lbl_8053C838;
 extern "C" const f32 lbl_8053C83C;
 extern "C" const f32 lbl_8053C840;
 extern "C" void fn_8010DF78(u8* this_);
-extern "C" void fn_8030C210(u8* view, u8* pos);
+extern "C" void Camera_AddFocusPoint(u8* view, u8* pos);
 extern "C" void fn_8011B3F0(u8* this_);
 extern "C" void fn_802303FC(s32 idx, f32* v, s32 flag);
 extern "C" Vec* GetPlayerPosition(s32 i);
 extern "C" void fn_801186B0(void* r, s32 v);
 extern "C" void Actor_PlaySound(u8* this_, s32 id, s32 flag);
-extern "C" u8 fn_801F2B7C(u8* this_, s32 a, s32 b, s32 c);
+extern "C" u8 Actor_HitOverlappingPlayers(u8* this_, s32 a, s32 b, s32 c);
 static inline void dmlkSetAll(f32* v) {
     for (s32 i = 0; i < 4; i++) {
         fn_802303FC(i, v, 0xff);
@@ -236,8 +236,8 @@ extern "C" void fn_8011C118(u8* this_) {
     s32 id = *(s32*)(this_ + spriteOffset);
     u8* pos = this_ + 0xc;
     if (*(s32*)(this_ + 4) < 8) {
-        void* res = (*(ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('SOB ', lbl_80464B84);
-        fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, id, lbl_8053C7F8, lbl_8053C7F8, 0);
+        void* res = (*(ResMgr**)(gGameContext + GAME_UI_ARCHIVE))->getRes('SOB ', lbl_80464B84);
+        Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), pos, res, id, lbl_8053C7F8, lbl_8053C7F8, 0);
     }
     Actor_SyncSpriteToGba(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, *(s32*)(this_ + spriteOffset), 0, 1, -1, 0, 0, 0);
 }
@@ -259,7 +259,7 @@ extern "C" void fn_8011C308(u8* this_) {
 
     fn_8010DF78(this_);
     if (*(s32*)(this_ + 0x238) >= 2 && *(s32*)(this_ + 0x238) <= 11) {
-        fn_8030C210(*(u8**)(lbl_8053AB10 + 0x24), this_ + 0xc);
+        Camera_AddFocusPoint(*(u8**)(gGraphicsMgr + 0x24), this_ + 0xc);
         fn_8011B3F0(this_);
     }
     switch (*(s32*)(this_ + 0x238)) {
@@ -349,7 +349,7 @@ extern "C" void fn_8011C308(u8* this_) {
         if (dmlkSink(this_, *(s32*)(this_ + 0x23c), lbl_8053C82C, 0.0f, 0.0f)) {
             *(s32*)(this_ + 0x23c) = 0;
         }
-        if (fn_801F2B7C(this_, 0, -1, 1)) {
+        if (Actor_HitOverlappingPlayers(this_, 0, -1, 1)) {
             DmlkActor_SetState(this_, 0x1a);
         }
         break;
@@ -472,7 +472,7 @@ extern "C" Actor* fn_8011B390(Actor* param_1, s16 param_2) {
 // Updates the cutscene camera bounds, focus, and split-view position for Link's current state.
 extern "C" void fn_8011B3F0(u8* actorData) {
     DmlkActor* actor = (DmlkActor*)actorData;
-    DmlkCameraView* view = *(DmlkCameraView**)(lbl_8053AB10 + 0x24);
+    DmlkCameraView* view = *(DmlkCameraView**)(gGraphicsMgr + 0x24);
     if (view->field_179 == 0) {
         view->field_17A = 1;
         view->field_179 = 0;
@@ -485,12 +485,12 @@ extern "C" void fn_8011B3F0(u8* actorData) {
             break;
         }
         if (elapsed > 410 && elapsed != 0) {
-            fn_801CD950(&actor->mZoomSpeed, lbl_8053C7D8, lbl_8053C7DC);
+            ApproachByStep(&actor->mZoomSpeed, lbl_8053C7D8, lbl_8053C7DC);
         } else {
-            fn_801CD950(&actor->mZoomSpeed, lbl_8053C7E0, lbl_8053C7E4);
+            ApproachByStep(&actor->mZoomSpeed, lbl_8053C7E0, lbl_8053C7E4);
         }
-        fn_801CD950(&actor->mViewBounds[1], (actor->mPos.y - lbl_8053C7E8) - lbl_8053C7EC, -actor->mZoomSpeed);
-        fn_801CD950(&actor->mViewBounds[3], lbl_8053C7EC + (lbl_8053C7E8 + actor->mPos.y), actor->mZoomSpeed);
+        ApproachByStep(&actor->mViewBounds[1], (actor->mPos.y - lbl_8053C7E8) - lbl_8053C7EC, -actor->mZoomSpeed);
+        ApproachByStep(&actor->mViewBounds[3], lbl_8053C7EC + (lbl_8053C7E8 + actor->mPos.y), actor->mZoomSpeed);
         dmlkRequestBounds(actorData);
         break;
     }
@@ -504,7 +504,7 @@ extern "C" void fn_8011B3F0(u8* actorData) {
     case DMLK_STATE_HOP_LANDED: {
         JGeometry::TVec3f center(actor->mPos);
         center.y += actor->mViewOffsetY;
-        fn_801CD950(&actor->mViewOffsetY, lbl_8053C7E8, lbl_8053C7F4);
+        ApproachByStep(&actor->mViewOffsetY, lbl_8053C7E8, lbl_8053C7F4);
         dmlkSetBounds(actorData, &center.x);
         dmlkRequestBounds(actorData);
         break;
@@ -512,13 +512,13 @@ extern "C" void fn_8011B3F0(u8* actorData) {
     case DMLK_STATE_VOICE: {
         JGeometry::TVec3f center(actor->mPos);
         center.y += actor->mViewOffsetY;
-        fn_801CD950(&actor->mViewOffsetY, lbl_8053C7D8, lbl_8053C7F4);
+        ApproachByStep(&actor->mViewOffsetY, lbl_8053C7D8, lbl_8053C7F4);
         dmlkSetBounds(actorData, &center.x);
         dmlkRequestBounds(actorData);
         break;
     }
     case DMLK_STATE_FOCUS:
-        view = *(DmlkCameraView**)(lbl_8053AB10 + 0x24);
+        view = *(DmlkCameraView**)(gGraphicsMgr + 0x24);
         if (view->mRequestBusy == 0) {
             view->mRequestPending = 1;
             view->mRequestKind = DMLK_CAMERA_FOCUS;
@@ -531,7 +531,7 @@ extern "C" void fn_8011B3F0(u8* actorData) {
     case DMLK_STATE_SPLIT:
     case DMLK_STATE_SPLIT_LANDED:
     case DMLK_STATE_SPREAD:
-        view = *(DmlkCameraView**)(lbl_8053AB10 + 0x24);
+        view = *(DmlkCameraView**)(gGraphicsMgr + 0x24);
         if (view->mSplitViewActive == 0) {
             f32 step;
             f32 initialOffset;
@@ -561,7 +561,7 @@ extern "C" void fn_8011B3F0(u8* actorData) {
 extern "C" void* fn_801902C0(void);
 extern "C" void Actor_PlaySound(u8* this_, s32 id, s32 flag);
 extern "C" void SpawnParticleEffect(u32 room, Vec* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" void fn_80230498(s32 i, Vec* v, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void SetPlayerPoseAtPosition(s32 i, Vec* v, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_80230BF4(s32 i, s32 n);
 extern "C" const f32 lbl_8053C81C;
 extern "C" f32 lbl_8053C820;
@@ -626,7 +626,7 @@ extern "C" void DmlkActor_SetState(u8* this_, s32 state) {
         splitPos = self->mHomePos;
         splitPos.y = splitPos.y + lbl_8053C81C;
         for (s32 i = 0; i < 4; i++) {
-            fn_80230498(i, (Vec*)&splitPos, 0x18, 0xff, -0x80, -0x80, 1);
+            SetPlayerPoseAtPosition(i, (Vec*)&splitPos, 0x18, 0xff, -0x80, -0x80, 1);
         }
         break;
     }
@@ -681,7 +681,7 @@ extern "C" void DmlkActor_SetState(u8* this_, s32 state) {
         fn_800FEB78((u8*)&self->mAnim, DMLK_ANM_HOP);
         self->mHopTimer = 0;
         for (i = 0; i < 4; i++) {
-            fn_80230498(i, (Vec*)GetPlayerPosition(i), 0x3f, 0xff, -0x80, -0x80, 1);
+            SetPlayerPoseAtPosition(i, (Vec*)GetPlayerPosition(i), 0x3f, 0xff, -0x80, -0x80, 1);
         }
         break;
     }
@@ -751,7 +751,7 @@ extern "C" Actor* fn_8011B390(Actor* param_1, s16 param_2) {
 extern "C" void* fn_801902C0(void);
 extern "C" void Actor_PlaySound(u8* this_, s32 id, s32 flag);
 extern "C" void SpawnParticleEffect(u32 room, Vec* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" void fn_80230498(s32 i, Vec* v, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void SetPlayerPoseAtPosition(s32 i, Vec* v, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_80230BF4(s32 i, s32 n);
 extern "C" f32 lbl_8053C81C;
 extern "C" f32 lbl_8053C820;
@@ -789,7 +789,7 @@ extern "C" void DmlkActor_SetState(u8* this_, s32 id) {
         tmp = *(Vec*)(this_ + 0x24);
         tmp.y = tmp.y + lbl_8053C81C;
         for (s32 i = 0; i < 4; i++) {
-            fn_80230498(i, &tmp, 0x18, 0xff, -0x80, -0x80, 1);
+            SetPlayerPoseAtPosition(i, &tmp, 0x18, 0xff, -0x80, -0x80, 1);
         }
         break;
     }
@@ -864,7 +864,7 @@ extern "C" void DmlkActor_SetState(u8* this_, s32 id) {
         fn_800FEB78(this_ + 0x278, 4);
         *(s32*)(this_ + 0x23c) = 0;
         for (i = 0; i < 4; i++) {
-            fn_80230498(i, GetPlayerPosition(i), 0x3f, 0xff, -0x80, -0x80, 1);
+            SetPlayerPoseAtPosition(i, GetPlayerPosition(i), 0x3f, 0xff, -0x80, -0x80, 1);
         }
         break;
     }

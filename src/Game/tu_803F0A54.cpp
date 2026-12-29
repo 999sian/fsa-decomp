@@ -76,14 +76,14 @@ struct Tu803FVObj {
     virtual void v59(s32 a, s32 b, s32 c, f32 d, f32 e, f32 f, f32 g);
 };
 
-extern "C" void fn_802F86CC(void* mgr, void* pos, void* res, s32 id, DrawRec* rec, f32 sx, f32 sy);
+extern "C" void Map_DrawSpriteFrame(void* mgr, void* pos, void* res, s32 id, DrawRec* rec, f32 sx, f32 sy);
 extern const f32 lbl_80543718;
 extern const f32 lbl_8054371C;
 extern const f32 lbl_80543724;
 extern const f32 lbl_80543734;
 
 
-extern "C" void* lbl_8053AD30;
+extern "C" void* gPadState;
 extern "C" void* Pad_IsTriggered(void* a, s32 b, s32 c);
 extern "C" void* Pad_IsRepeated(void* a, s32 b, s32 c);
 extern "C" void fn_80403680(void* p);
@@ -109,7 +109,7 @@ extern void* gSoundMgr;
 extern "C" void fn_80436668(void* p);
 extern "C" s32 fn_804366B8(void* p);
 extern "C" void PlayMenuSound(void* p, s32 a, s32 b);
-extern "C" u8* lbl_8053AAF8;
+extern "C" u8* gGameContext;
 extern const f32 lbl_8054372C;
 extern const f32 lbl_80543768;
 extern const f32 lbl_80543770;
@@ -155,7 +155,7 @@ extern const f32 lbl_8054376C;
 extern "C" void fn_80440EE8(void* p);
 extern "C" const f32 lbl_80478A60[];
 extern void* lbl_8053AED8;
-extern void* lbl_8053AB10;
+extern void* gGraphicsMgr;
 extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(void*, f32, f32, void*);
 struct T803FC46C {
     u8 pad0[0x4];
@@ -202,7 +202,7 @@ struct T803FC46C {
     void fn_803F2B78();
     void fn_803F32E8();
     void fn_803F3310();
-    void fn_803F3324();
+    void DataMenu_ResetPanePositions();
     void fn_803F358C();
     void fn_803F35B0();
     void fn_803F38A4();
@@ -217,42 +217,163 @@ struct MenuTagData803F {
     u64 tags[3][4];
 };
 
+// This file's constant tables (lbl_80478A60).
+extern const f32 sPanePositions803F[16] = {
+    50.0f, 206.0f, 50.0f, 206.0f, 60.0f, 60.0f, 132.0f, 132.0f,
+    87.0f, 464.0f, 87.0f, 464.0f, 159.0f, 159.0f, 327.0f, 327.0f,
+};
+extern const s32 sPaneGroups803F[30] = {
+    0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3,
+    3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6,
+};
+static const u64 sTitleTags803F[20] = {
+    'Pmbabb07', 'Pmbabb06', 'Pmbabb05', 'Pmbabb04', 'Pmbabb03', 'Pmbabb02', 'Pmbabb01', 'Pmbab05', 'Pmbab04',
+    'Pmbab03', 'Pmbab02', 'Pmbab01', 'Pmbam02', 'Pmbam01', 'Pmbalk02', 'Pmbal02', 'Pmbalk01', 'Pmbal01',
+    'Pmba02', 'Pmba01',
+};
+static const u64 sRowTags803F[3][6] = {
+    { 'Pnop03', 'Pnop04', 'Pnopb05', 'Pnopb06', 'Pnopb07', 'Pnopb08' },
+    { 'Pnop05', 'Pnop06', 'Pnopb09', 'Pnopb10', 'Pnopb11', 'Pnopb12' },
+    { 'Pnop07', 'Pnop08', 'Pnopb13', 'Pnopb14', 'Pnopb15', 'Pnopb16' },
+};
+static const u64 sData2Tags803F[24] = {
+    'Plibl02', 'Plibl03', 'Plibl04', 'Plw01', 'Plw02', 'Plw03', 'Plw04', 'Plw05', 'Plw06',
+    'Plw07', 'Plw08', 'Plw09', 'Plw10', 'Plili02', 'Plili03', 'Plili04',
+    'Plib01', 'Plib02', 'Plib03', 'Plib04', 'Plib05', 'Plibk01', 'Plibk02', 'Plibk03',
+};
+static const u64 sData5Tags803F[18] = {
+    'P2pli01', 'P2pli02', 'P2pli03', 'P2pli04', 'P3pli01', 'P3pli02', 'P3pli03', 'P3pli04', 'P3pli05', 'P3pli06',
+    'P4pli01', 'P4pli02', 'P4pli03', 'P4pli04', 'P4pli05', 'P4pli06', 'P4pli07', 'P4pli08',
+};
+static const u64 sFrameTags803F[11] = {
+    'Ttkg01', 'Ttkg02', 'Ptkgb01', 'Ptkgbk01', 'Ptkgb02', 'Ptkgbk02',
+    'Ptkgb03', 'Ptkgb04', 'Ptkgb05', 'Ptkgbk03', 'Ptkgbk04',
+};
+static const u64 sHeadTags803F[6] = {
+    'Tten01', 'Tten02', 'Ptgba01', 'Ptgba02', 'Ptn01', 'Ptn02',
+};
+static const u64 sBodyTags803F[34] = {
+    'Pcgps01', 'Pcgp01', 'Pcgba01', 'Pcgbak01',
+    'Pcgps02', 'Pcgp02', 'Pcgba02', 'Pcgbak02',
+    'Pcgps03', 'Pcgp03', 'Pcgba03', 'Pcgbak03',
+    'Pcgps04', 'Pcgp04', 'Pcgba04', 'Pcgbak04',
+    'Pcc01', 'Pccaa01', 'Pcc02', 'Pccaa02', 'Pcc03', 'Pccaa03', 'Pcc04', 'Pccaa04',
+    'Pcca01', 'Pcca02', 'Pcca03', 'Pcca04', 'Pcca05', 'Pcca06', 'Pcca07', 'Pcca08',
+    'Pccu01', 'Pccuk01',
+};
+static const u64 sPlayerTags803F[4][9] = {
+    { 'Ppln01', 'Pplli01', 'Ppllb01', 'Ppllb02', 'Ppllb03', 'Ppllb04', 'Ppllb05', 'Ppllbk01', 'Ppllbk02' },
+    { 'Ppln02', 'Pplli02', 'Ppllb11', 'Ppllb12', 'Ppllb13', 'Ppllb14', 'Ppllb15', 'Ppllbk11', 'Ppllbk12' },
+    { 'Ppln03', 'Pplli03', 'Ppllb21', 'Ppllb22', 'Ppllb23', 'Ppllb24', 'Ppllb25', 'Ppllbk21', 'Ppllbk22' },
+    { 'Ppln04', 'Pplli04', 'Ppllb31', 'Ppllb32', 'Ppllb33', 'Ppllb34', 'Ppllb35', 'Ppllbk31', 'Ppllbk32' },
+};
+extern const u64 sRuleTitleTags803F[20] = {
+    'Pmbabb07', 'Pmbabb06', 'Pmbabb05', 'Pmbabb04', 'Pmbabb03', 'Pmbabb02', 'Pmbabb01', 'Pmbab05', 'Pmbab04',
+    'Pmbab03', 'Pmbab02', 'Pmbab01', 'Pmbam02', 'Pmbam01', 'Pmbalk02', 'Pmbal02', 'Pmbalk01', 'Pmbal01',
+    'Pmba02', 'Pmba01',
+};
+extern const u64 sRuleRowTags803F[3][5] = {
+    { 'Tsta01', 'Pstab01', 'Pstab02', 'Pstab03', 'Pstab04' },
+    { 'Than01', 'Phanb01', 'Phanb02', 'Phanb03', 'Phanb04' },
+    { 'Trule01', 'Prub01', 'Prub02', 'Prub03', 'Prub04' },
+};
+static const u64 sRulePartTags803F[26] = {
+    'Pcon01', 'Pcon02', 'Pgba01', 'Pgba02', 'Pnop01', 'Pnop02',
+    'Plwa01', 'Plwa02', 'Plwa03', 'Plwa04', 'Plwa05', 'Plwa06', 'Plwa07', 'Plwa08', 'Plwa09', 'Plwa10',
+    'Plibk01', 'Plibk02', 'Plibk03', 'Plibk04', 'Plibk11', 'Plibk12', 'Plibk05',
+    'Plibkk01', 'Plibkk02', 'Plibkk03',
+};
+extern const u64 sSlotLinkTags803F[4] = { 'Pplli01', 'Pplli02', 'Pplli03', 'Pplli04' };
+extern const u64 sSlotGbaShadeTags803F[4] = { 'Pcgbak01', 'Pcgbak02', 'Pcgbak03', 'Pcgbak04' };
+extern const u64 sSlotGbaTags803F[4] = { 'Pcgba01', 'Pcgba02', 'Pcgba03', 'Pcgba04' };
+extern const u64 sSlotPadTags803F[4] = { 'Pcgp01', 'Pcgp02', 'Pcgp03', 'Pcgp04' };
+extern const u64 sSlotPadShadeTags803F[4] = { 'Pcgps01', 'Pcgps02', 'Pcgps03', 'Pcgps04' };
+extern const u64 sSlotNumberTags803F[4] = { 'Ppln01', 'Ppln02', 'Ppln03', 'Ppln04' };
+extern const u64 sSlotCursorTags803F[4][4] = {
+    { 'Pcc01', 'Pccaa01', 'Pcca01', 'Pcca02' },
+    { 'Pcc02', 'Pccaa02', 'Pcca03', 'Pcca04' },
+    { 'Pcc03', 'Pccaa03', 'Pcca05', 'Pcca06' },
+    { 'Pcc04', 'Pccaa04', 'Pcca07', 'Pcca08' },
+};
+extern const u64 sSlotArrowTags803F[4] = { 'Par01', 'Par02', 'Par03', 'Par04' };
+extern const u64 sSlotDataTags803F[4] = { 'Ndatay01', 'Ndatay02', 'Ndatay03', 'Ndatay04' };
+extern const u64 sSlotTags803F[40] = {
+    'Pbcur01', 'Pbcur02', 'Pbcur03', 'Pbcur04',
+    'Pscur01', 'Pscur02', 'Pscur03', 'Pscur04',
+    'Paccur02', 'Paccur04', 'Paccur06', 'Paccur08',
+    'Paccur01', 'Paccur03', 'Paccur05', 'Paccur07',
+    'P1s03', 'P2s03', 'P3s03', 'P4s03',
+    'P1sk03', 'P2sk03', 'P3sk03', 'P4sk03',
+    'P1s02', 'P2s02', 'P3s02', 'P4s02',
+    'P1sk02', 'P2sk02', 'P3sk02', 'P4sk02',
+    'P1s01', 'P2s01', 'P3s01', 'P4s01',
+    'P1sk01', 'P2sk01', 'P3sk01', 'P4sk01',
+};
+extern const char sRupyNumNames803F[10][20] = {
+    "kk_rupyNum_00.bti", "kk_rupyNum_01.bti", "kk_rupyNum_02.bti", "kk_rupyNum_03.bti", "kk_rupyNum_04.bti",
+    "kk_rupyNum_05.bti", "kk_rupyNum_06.bti", "kk_rupyNum_07.bti", "kk_rupyNum_08.bti", "kk_rupyNum_09.bti",
+};
+extern const u64 sLifeAndIconTags803F[108] = {
+    'Pp1lf01', 'Pp1lf02', 'Pp1lf03', 'Pp1lf04', 'Pp1lf05', 'Pp1lf06',
+    'Pp2lf01', 'Pp2lf02', 'Pp2lf03', 'Pp2lf04', 'Pp2lf05', 'Pp2lf06',
+    'Pp3lf01', 'Pp3lf02', 'Pp3lf03', 'Pp3lf04', 'Pp3lf05', 'Pp3lf06',
+    'Pp4lf01', 'Pp4lf02', 'Pp4lf03', 'Pp4lf04', 'Pp4lf05', 'Pp4lf06',
+    'Pp1lfk01', 'Pp1lfk02', 'Pp1lfk03', 'Pp1lfk04', 'Pp1lfk05', 'Pp1lfk06',
+    'Pp2lfk01', 'Pp2lfk02', 'Pp2lfk03', 'Pp2lfk04', 'Pp2lfk05', 'Pp2lfk06',
+    'Pp3lfk01', 'Pp3lfk02', 'Pp3lfk03', 'Pp3lfk04', 'Pp3lfk05', 'Pp3lfk06',
+    'Pp4lfk01', 'Pp4lfk02', 'Pp4lfk03', 'Pp4lfk04', 'Pp4lfk05', 'Pp4lfk06',
+    'Pp1lf09', 'Pp1lf10', 'Pp1lf11', 'Pp1lf12', 'Pp1lf13', 'Pp1lf14',
+    'Pp2lf09', 'Pp2lf10', 'Pp2lf11', 'Pp2lf12', 'Pp2lf13', 'Pp2lf14',
+    'Pp3lf09', 'Pp3lf10', 'Pp3lf11', 'Pp3lf12', 'Pp3lf13', 'Pp3lf14',
+    'Pp4lf09', 'Pp4lf10', 'Pp4lf11', 'Pp4lf12', 'Pp4lf13', 'Pp4lf14',
+    'Pp1lfk09', 'Pp1lfk10', 'Pp1lfk11', 'Pp1lfk12', 'Pp1lfk13', 'Pp1lfk14',
+    'Pp2lfk09', 'Pp2lfk10', 'Pp2lfk11', 'Pp2lfk12', 'Pp2lfk13', 'Pp2lfk14',
+    'Pp3lfk09', 'Pp3lfk10', 'Pp3lfk11', 'Pp3lfk12', 'Pp3lfk13', 'Pp3lfk14',
+    'Pp4lfk09', 'Pp4lfk10', 'Pp4lfk11', 'Pp4lfk12', 'Pp4lfk13', 'Pp4lfk14',
+    'Pnopb08', 'Pnopb12', 'Pnopb16',
+    'Plibl02', 'Plibl03', 'Plibl04',
+    'Plili02', 'Plili03', 'Plili04',
+    'Pblk01', 'Pblk02', 'Pblk03',
+};
+static const u64 sLinkSpriteTags803F[3][4] = {
+    { 'P2pli01', 'P2pli02', 0, 0 },
+    { 'P3pli01', 'P3pli02', 'P3pli03', 0 },
+    { 'P4pli01', 'P4pli02', 'P4pli03', 'P4pli04' },
+};
+static inline void MenuDrawLink803F(JGeometry::TVec3f& pos, s32 id, DrawRec& rec) {
+    void* res = (*(Tu803FResMgr**)(gGameContext + GAME_UI_ARCHIVE))->vf18(0x534F4220, "player_sob.bin");
+    Map_DrawSpriteFrame(*(void**)((u8*)gGraphicsMgr + 0x20), &pos, res, id, &rec, 1.0f, 1.0f);
+}
+
 extern "C" void fn_803F0A54(u8* p) {
-    struct Data { u8 pad[0xec0]; u64 tags[3][4]; };
-    const u8* base = (const u8*)lbl_80478A60;
-    const Data* d = (const Data*)lbl_80478A60;
     JGeometry::TVec3f pos;
-    f32 ratio = (f32)(*(J2DPane**)(p + 0xc))->search(*(u64*)(base + 0x708))->getAlpha() / (f32)p[0x335];
+    s32 col;
+    f32 ratio = (f32)(*(J2DPane**)(p + 0xc))->search(sRulePartTags803F[0])->getAlpha() / (f32)p[0x335];
     if (*(s32*)(p + 0x210) < 0x64) {
         f32 alpha = lbl_80543718 * ratio;
-        s32 i;
-        const u64 (&tags)[3][4] = d->tags;
-        for (i = 0; i < 4; i++) {
-            if (tags[*(s32*)(p + 0x1ac)][i] != 0) {
-                DrawRec rec;
-                rec.b26 = 0;
-                ((u8*)&rec)[0x13] = alpha;
-                J2DPane* r = (*(J2DPane**)(p + 0xc))->search(tags[*(s32*)(p + 0x1ac)][i]);
-                f32 span = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
-                r = (*(J2DPane**)(p + 0xc))->search(tags[*(s32*)(p + 0x1ac)][i]);
-                pos.x = (lbl_8054371C * (span * lbl_80543720 + *(f32*)((u8*)r + 0x30))) /
-                        (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 4);
-                r = (*(J2DPane**)(p + 0xc))->search(tags[*(s32*)(p + 0x1ac)][i]);
-                span = *(f32*)((u8*)r + 0x2c) - *(f32*)((u8*)r + 0x24);
-                r = (*(J2DPane**)(p + 0xc))->search(tags[*(s32*)(p + 0x1ac)][i]);
-                pos.y = (lbl_80543724 * (lbl_80543728 + (span * lbl_80543720 + *(f32*)((u8*)r + 0x34)))) /
-                        (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6);
-                pos.z = lbl_8054372C;
-                rec.ids[7] = i + 12;
-                const s32* tbl = (const s32*)(base + 0x40);
-                s32 id = tbl[*(s32*)(p + 0x210) % 30] + 0x10;
-                void* res = (*(Tu803FResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->vf18(0x534F4220, base + 0xf20);
-                fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos, res, id, &rec, 1.0f, 1.0f);
+        for (s32 i = 0; i < 4; i++) {
+            if (sLinkSpriteTags803F[*(s32*)(p + 0x1ac)][i] == 0) {
+                continue;
             }
+            DrawRec rec;
+            rec.b26 = 0;
+            ((u8*)&rec)[0x13] = alpha;
+            J2DPane* r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags803F[*(s32*)(p + 0x1ac)][i]);
+            f32 span = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
+            r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags803F[*(s32*)(p + 0x1ac)][i]);
+            pos.x = (lbl_8054371C * (span * lbl_80543720 + *(f32*)((u8*)r + 0x30))) /
+                    (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 4);
+            r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags803F[*(s32*)(p + 0x1ac)][i]);
+            span = *(f32*)((u8*)r + 0x2c) - *(f32*)((u8*)r + 0x24);
+            r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags803F[*(s32*)(p + 0x1ac)][i]);
+            pos.y = (lbl_80543724 * (lbl_80543728 + (span * lbl_80543720 + *(f32*)((u8*)r + 0x34)))) /
+                    (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6);
+            pos.z = lbl_8054372C;
+            rec.ids[7] = i + 12;
+            MenuDrawLink803F(pos, sPaneGroups803F[*(s32*)(p + 0x210) % 30] + 0x10, rec);
         }
     } else if (*(s32*)(p + 0x210) < 0x70) {
         f32 alpha = lbl_80543718 * ratio;
-        const u64 (&tags)[3][4] = d->tags;
         for (s32 i = 3; i >= 0; i--) {
             DrawRec rec;
             rec.b26 = 0;
@@ -260,34 +381,35 @@ extern "C" void fn_803F0A54(u8* p) {
             f32 x0, x1;
             switch (*(s32*)(p + 0x1ac)) {
             case 0: {
-                J2DPane* r = (*(J2DPane**)(p + 0xc))->search(tags[*(s32*)(p + 0x1ac)][i % 2]);
+                col = i % 2;
+                J2DPane* r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags803F[*(s32*)(p + 0x1ac)][col]);
                 f32 span = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
-                r = (*(J2DPane**)(p + 0xc))->search(tags[*(s32*)(p + 0x1ac)][i % 2]);
+                r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags803F[*(s32*)(p + 0x1ac)][col]);
                 x0 = span * lbl_80543720 + *(f32*)((u8*)r + 0x30);
-                r = (*(J2DPane**)(p + 0xc))->search(tags[2][i / 2 + (i % 2) * 2]);
+                r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags803F[2][i / 2 + col * 2]);
                 span = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
-                r = (*(J2DPane**)(p + 0xc))->search(tags[2][i / 2 + (i % 2) * 2]);
+                r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags803F[2][i / 2 + col * 2]);
                 x1 = span * lbl_80543720 + *(f32*)((u8*)r + 0x30);
                 break;
             }
             case 1: {
                 if (i != 3) {
-                    J2DPane* r = (*(J2DPane**)(p + 0xc))->search(tags[*(s32*)(p + 0x1ac)][i]);
+                    J2DPane* r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags803F[*(s32*)(p + 0x1ac)][i]);
                     f32 span = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
-                    r = (*(J2DPane**)(p + 0xc))->search(tags[*(s32*)(p + 0x1ac)][i]);
+                    r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags803F[*(s32*)(p + 0x1ac)][i]);
                     x0 = span * lbl_80543720 + *(f32*)((u8*)r + 0x30);
-                    r = (*(J2DPane**)(p + 0xc))->search(tags[2][i]);
+                    r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags803F[2][i]);
                     span = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
-                    r = (*(J2DPane**)(p + 0xc))->search(tags[2][i]);
+                    r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags803F[2][i]);
                     x1 = span * lbl_80543720 + *(f32*)((u8*)r + 0x30);
                 } else {
-                    J2DPane* r = (*(J2DPane**)(p + 0xc))->search(tags[*(s32*)(p + 0x1ac)][2]);
+                    J2DPane* r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags803F[*(s32*)(p + 0x1ac)][2]);
                     f32 span = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
-                    r = (*(J2DPane**)(p + 0xc))->search(tags[*(s32*)(p + 0x1ac)][2]);
+                    r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags803F[*(s32*)(p + 0x1ac)][2]);
                     x0 = span * lbl_80543720 + *(f32*)((u8*)r + 0x30);
-                    r = (*(J2DPane**)(p + 0xc))->search(tags[2][i]);
+                    r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags803F[2][i]);
                     span = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
-                    r = (*(J2DPane**)(p + 0xc))->search(tags[2][i]);
+                    r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags803F[2][i]);
                     x1 = span * lbl_80543720 + *(f32*)((u8*)r + 0x30);
                 }
                 break;
@@ -295,33 +417,30 @@ extern "C" void fn_803F0A54(u8* p) {
             }
             pos.x = (lbl_8054371C * ((x1 - x0) * ((f32)(*(s32*)(p + 0x210) - 0x64) / lbl_80543734) + x0)) /
                     (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 4);
-            J2DPane* r = (*(J2DPane**)(p + 0xc))->search(tags[2][i]);
+            J2DPane* r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags803F[2][i]);
             f32 span = *(f32*)((u8*)r + 0x2c) - *(f32*)((u8*)r + 0x24);
-            r = (*(J2DPane**)(p + 0xc))->search(tags[2][i]);
+            r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags803F[2][i]);
             pos.y = (lbl_80543724 * (lbl_80543728 + (span * lbl_80543720 + *(f32*)((u8*)r + 0x34)))) /
                     (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6);
             pos.z = lbl_8054372C;
             rec.ids[7] = i + 12;
-            void* res = (*(Tu803FResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->vf18(0x534F4220, base + 0xf20);
-            fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos, res, 0x10, &rec, 1.0f, 1.0f);
+            MenuDrawLink803F(pos, 0x10, rec);
         }
     } else if (*(s32*)(p + 0x210) < 0xd4) {
         f32 alpha = lbl_80543718 * ratio;
-        const u64 (&tags)[3][4] = d->tags;
-        const s32* tbl = (const s32*)(base + 0x40);
         for (s32 i = 0; i < 4; i++) {
             DrawRec rec;
             rec.b26 = 0;
             ((u8*)&rec)[0x13] = alpha;
-            J2DPane* r = (*(J2DPane**)(p + 0xc))->search(tags[2][i]);
+            J2DPane* r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags803F[2][i]);
             f32 span = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
-            r = (*(J2DPane**)(p + 0xc))->search(tags[2][i]);
+            r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags803F[2][i]);
             pos.x = (lbl_8054371C * (span * lbl_80543720 + *(f32*)((u8*)r + 0x30))) /
                     (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 4);
-            r = (*(J2DPane**)(p + 0xc))->search(tags[2][i]);
-            span = *(f32*)((u8*)r + 0x2c) - *(f32*)((u8*)r + 0x24);
-            r = (*(J2DPane**)(p + 0xc))->search(tags[2][i]);
-            pos.y = (lbl_80543724 * (lbl_80543728 + (span * lbl_80543720 + *(f32*)((u8*)r + 0x34)))) /
+            r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags803F[2][i]);
+            f32 spanY = *(f32*)((u8*)r + 0x2c) - *(f32*)((u8*)r + 0x24);
+            r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags803F[2][i]);
+            pos.y = (lbl_80543724 * (lbl_80543728 + (spanY * lbl_80543720 + *(f32*)((u8*)r + 0x34)))) /
                     (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6);
             pos.z = lbl_8054372C;
             if (*(s32*)(p + 0x1ac) == 0) {
@@ -329,13 +448,10 @@ extern "C" void fn_803F0A54(u8* p) {
             } else {
                 rec.ids[7] = i + 12;
             }
-            s32 id = tbl[*(s32*)(p + 0x210) % 30] + 0x10;
-            void* res = (*(Tu803FResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->vf18(0x534F4220, base + 0xf20);
-            fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos, res, id, &rec, 1.0f, 1.0f);
+            MenuDrawLink803F(pos, sPaneGroups803F[*(s32*)(p + 0x210) % 30] + 0x10, rec);
         }
     } else {
         f32 alpha = lbl_80543718 * ratio;
-        const u64 (&tags)[3][4] = d->tags;
         for (s32 i = 3; i >= 0; i--) {
             DrawRec rec;
             rec.b26 = 0;
@@ -343,34 +459,35 @@ extern "C" void fn_803F0A54(u8* p) {
             f32 x1, x0;
             switch (*(s32*)(p + 0x1ac)) {
             case 0: {
-                J2DPane* r = (*(J2DPane**)(p + 0xc))->search(tags[2][i / 2 + (i % 2) * 2]);
+                s32 col4 = i % 2;
+                J2DPane* r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags803F[2][i / 2 + col4 * 2]);
                 f32 s0 = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
-                r = (*(J2DPane**)(p + 0xc))->search(tags[2][i / 2 + (i % 2) * 2]);
+                r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags803F[2][i / 2 + col4 * 2]);
                 x0 = s0 * lbl_80543720 + *(f32*)((u8*)r + 0x30);
-                r = (*(J2DPane**)(p + 0xc))->search(tags[*(s32*)(p + 0x1ac)][i % 2]);
+                r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags803F[*(s32*)(p + 0x1ac)][col4]);
                 f32 s1 = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
-                r = (*(J2DPane**)(p + 0xc))->search(tags[*(s32*)(p + 0x1ac)][i % 2]);
+                r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags803F[*(s32*)(p + 0x1ac)][col4]);
                 x1 = s1 * lbl_80543720 + *(f32*)((u8*)r + 0x30);
                 break;
             }
             case 1: {
                 if (i != 3) {
-                    J2DPane* r = (*(J2DPane**)(p + 0xc))->search(tags[2][i]);
+                    J2DPane* r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags803F[2][i]);
                     f32 s0 = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
-                    r = (*(J2DPane**)(p + 0xc))->search(tags[2][i]);
+                    r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags803F[2][i]);
                     x0 = s0 * lbl_80543720 + *(f32*)((u8*)r + 0x30);
-                    r = (*(J2DPane**)(p + 0xc))->search(tags[*(s32*)(p + 0x1ac)][i]);
+                    r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags803F[*(s32*)(p + 0x1ac)][i]);
                     f32 s1 = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
-                    r = (*(J2DPane**)(p + 0xc))->search(tags[*(s32*)(p + 0x1ac)][i]);
+                    r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags803F[*(s32*)(p + 0x1ac)][i]);
                     x1 = s1 * lbl_80543720 + *(f32*)((u8*)r + 0x30);
                 } else {
-                    J2DPane* r = (*(J2DPane**)(p + 0xc))->search(tags[2][i]);
+                    J2DPane* r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags803F[2][i]);
                     f32 s0 = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
-                    r = (*(J2DPane**)(p + 0xc))->search(tags[2][i]);
+                    r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags803F[2][i]);
                     x0 = s0 * lbl_80543720 + *(f32*)((u8*)r + 0x30);
-                    r = (*(J2DPane**)(p + 0xc))->search(tags[*(s32*)(p + 0x1ac)][2]);
+                    r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags803F[*(s32*)(p + 0x1ac)][2]);
                     f32 s1 = *(f32*)((u8*)r + 0x28) - *(f32*)((u8*)r + 0x20);
-                    r = (*(J2DPane**)(p + 0xc))->search(tags[*(s32*)(p + 0x1ac)][2]);
+                    r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags803F[*(s32*)(p + 0x1ac)][2]);
                     x1 = s1 * lbl_80543720 + *(f32*)((u8*)r + 0x30);
                 }
                 break;
@@ -378,15 +495,14 @@ extern "C" void fn_803F0A54(u8* p) {
             }
             pos.x = (lbl_8054371C * ((x1 - x0) * ((f32)(*(s32*)(p + 0x210) - 0xd4) / lbl_80543734) + x0)) /
                     (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 4);
-            J2DPane* r = (*(J2DPane**)(p + 0xc))->search(tags[2][i]);
+            J2DPane* r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags803F[2][i]);
             f32 span = *(f32*)((u8*)r + 0x2c) - *(f32*)((u8*)r + 0x24);
-            r = (*(J2DPane**)(p + 0xc))->search(tags[2][i]);
+            r = (*(J2DPane**)(p + 0xc))->search(sLinkSpriteTags803F[2][i]);
             pos.y = (lbl_80543724 * (lbl_80543728 + (span * lbl_80543720 + *(f32*)((u8*)r + 0x34)))) /
                     (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6);
             pos.z = lbl_8054372C;
             rec.ids[7] = i + 12;
-            void* res = (*(Tu803FResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->vf18(0x534F4220, base + 0xf20);
-            fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos, res, 0x10, &rec, 1.0f, 1.0f);
+            MenuDrawLink803F(pos, 0x10, rec);
         }
     }
 }
@@ -551,13 +667,13 @@ extern "C" void fn_803F2580(u8* p) {
         i = 0;
         for (k = 0; k < 4; k++) {
             if (i < *(s32*)(p + 0x1ac) + 2) {
-                lbl_8053AAF8[0x82] |= (u8)(1 << i);
-                b = lbl_8053AAF8;
+                gGameContext[0x82] |= (u8)(1 << i);
+                b = gGameContext;
                 b[0x83] &= ~(u8)(3 << j);
                 b[0x83] |= (u8)(1 << j);
             } else {
-                lbl_8053AAF8[0x82] &= ~(u8)(1 << i);
-                lbl_8053AAF8[0x83] &= ~(u8)(3 << j);
+                gGameContext[0x82] &= ~(u8)(1 << i);
+                gGameContext[0x83] &= ~(u8)(3 << j);
             }
             j += 2;
             i++;
@@ -835,27 +951,35 @@ extern "C" void fn_803F3310(u8* p) {
     *(s32*)(p + 0x1c4) = 1;
 }
 
-extern "C" void fn_803F3324(u8* p) {
-    *(f32*)(p + 0x110) = lbl_80543770;
-    (*(J2DPane**)(p + 4))->search(0x506d626162623037ULL)->move(*(f32*)(p + 0x108), *(f32*)(p + 0x10c) + *(f32*)(p + 0x110));
-    *(f32*)(p + 0x114) = lbl_80543768;
-    PaneState_MoveFromCenter(*(void**)(p + 0x74), lbl_8054372C, *(f32*)(p + 0x114));
-    *(f32*)(p + 304) = lbl_80543774;
-    (*(J2DPane**)(p + 4))->search(0x00506e6f70623038ULL)->move(*(f32*)(p + 280) + *(f32*)(p + 304), *(f32*)(p + 292));
-    *(f32*)(p + 308) = lbl_80543774;
-    (*(J2DPane**)(p + 4))->search(0x00506e6f70623132ULL)->move(*(f32*)(p + 284) + *(f32*)(p + 308), *(f32*)(p + 296));
-    *(f32*)(p + 312) = lbl_80543774;
-    (*(J2DPane**)(p + 4))->search(0x00506e6f70623136ULL)->move(*(f32*)(p + 288) + *(f32*)(p + 312), *(f32*)(p + 300));
-    *(f32*)(p + 324) = lbl_80543778;
-    (*(J2DPane**)(p + 4))->search(0x004e646174613032ULL)->move(*(f32*)(p + 316) + *(f32*)(p + 324), *(f32*)(p + 320));
-    *(f32*)(p + 344) = lbl_80543778;
-    (*(J2DPane**)(p + 4))->search(0x004e646174613035ULL)->move(*(f32*)(p + 328) + *(f32*)(p + 344), *(f32*)(p + 332));
-    (*(J2DPane**)(p + 4))->search(0x004e646174613037ULL)->move(*(f32*)(p + 0x150) + *(f32*)(p + 0x158), *(f32*)(p + 0x154));
-    *(s32*)(p + 0x210) = 0;
-    *(s32*)(p + 0x1d0) = 0;
-    *(s16*)(p + 0x240) = 0;
-    *(s32*)(p + 0x1c8) = *(s32*)(p + 0x1c4);
-    *(s32*)(p + 0x1c4) = 0;
+// Reset the menu panes to their starting offsets and save the previous state.
+extern "C" void DataMenu_ResetPanePositions(u8* menu) {
+    *(f32*)(menu + 0x110) = lbl_80543770;
+    (*(J2DPane**)(menu + 4))->search('Pmbabb07')->move(
+        *(f32*)(menu + 0x108), *(f32*)(menu + 0x10c) + *(f32*)(menu + 0x110));
+    *(f32*)(menu + 0x114) = lbl_80543768;
+    PaneState_MoveFromCenter(*(void**)(menu + 0x74), lbl_8054372C, *(f32*)(menu + 0x114));
+    *(f32*)(menu + 0x130) = lbl_80543774;
+    (*(J2DPane**)(menu + 4))->search('Pnopb08')->move(
+        *(f32*)(menu + 0x118) + *(f32*)(menu + 0x130), *(f32*)(menu + 0x124));
+    *(f32*)(menu + 0x134) = lbl_80543774;
+    (*(J2DPane**)(menu + 4))->search('Pnopb12')->move(
+        *(f32*)(menu + 0x11c) + *(f32*)(menu + 0x134), *(f32*)(menu + 0x128));
+    *(f32*)(menu + 0x138) = lbl_80543774;
+    (*(J2DPane**)(menu + 4))->search('Pnopb16')->move(
+        *(f32*)(menu + 0x120) + *(f32*)(menu + 0x138), *(f32*)(menu + 0x12c));
+    *(f32*)(menu + 0x144) = lbl_80543778;
+    (*(J2DPane**)(menu + 4))->search('Ndata02')->move(
+        *(f32*)(menu + 0x13c) + *(f32*)(menu + 0x144), *(f32*)(menu + 0x140));
+    *(f32*)(menu + 0x158) = lbl_80543778;
+    (*(J2DPane**)(menu + 4))->search('Ndata05')->move(
+        *(f32*)(menu + 0x148) + *(f32*)(menu + 0x158), *(f32*)(menu + 0x14c));
+    (*(J2DPane**)(menu + 4))->search('Ndata07')->move(
+        *(f32*)(menu + 0x150) + *(f32*)(menu + 0x158), *(f32*)(menu + 0x154));
+    *(s32*)(menu + 0x210) = 0;
+    *(s32*)(menu + 0x1d0) = 0;
+    *(s16*)(menu + 0x240) = 0;
+    *(s32*)(menu + 0x1c8) = *(s32*)(menu + 0x1c4);
+    *(s32*)(menu + 0x1c4) = 0;
 }
 
 extern "C" void fn_803F358C(u8* p) {
@@ -921,7 +1045,7 @@ extern "C" void fn_803F35B0(u8* menu) {
                 }
             }
     }
-    draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(menu + 0x10), 0.0f, 0.0f, *(void**)((u8*)lbl_8053AB10 + 0x10));
+    draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(menu + 0x10), 0.0f, 0.0f, *(void**)((u8*)gGraphicsMgr + 0x10));
     fn_80440EE8(lbl_8053AED8);
 }
 #pragma opt_propagation reset
@@ -995,31 +1119,31 @@ extern "C" void fn_803F38A4(u8* p) {
     }
     (*(J2DPane**)(p + 0xc))->search(0x50736375726f3031ULL)->setAlpha((u8)alpha);
     (*(J2DPane**)(p + 0xc))->search(0x50736375726f3032ULL)->setAlpha((u8)alpha);
-    draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(p + 0xc), lbl_8054372C, lbl_8054372C, ((void**)lbl_8053AB10)[4]);
+    draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(p + 0xc), lbl_8054372C, lbl_8054372C, ((void**)gGraphicsMgr)[4]);
     {
         f32 box[4];
         box[0] = lbl_8054372C;
         box[1] = lbl_8054372C;
         box[2] = lbl_8054371C;
         box[3] = lbl_80543724;
-        fn_8013B414(lbl_8053AB10, box, 1);
+        fn_8013B414(gGraphicsMgr, box, 1);
     }
     fn_803F0A54(p);
     fn_80440EE8(lbl_8053AED8);
 }
 
 extern "C" u8 fn_8030A388(void*,s32);
-extern "C" s32 fn_8030AAF4(s32);
-extern "C" void fn_8013B490(void*);
+extern "C" s32 PlayerIndexToPadChannel(s32);
+extern "C" void Graphics_SetOrthoPort(void*);
 extern "C" void fn_804316EC(void*);
 extern const f32 lbl_80543758,lbl_80543794,lbl_80543798,lbl_8054379C,lbl_805437A8;
-static inline u8 MenuEnabled803F(s32 i) { return (lbl_8053AAF8[0x82] & (u8)(1 << (i + 4))) != 0; }
+static inline u8 MenuEnabled803F(s32 i) { return (gGameContext[0x82] & (u8)(1 << (i + 4))) != 0; }
 static inline s16 MenuNext803F(s16 old,s32 count) {
     s16 next=old;
     for(s32 i=0;i<=count;i++) {
         next++;
         if(next>count)next=0;
-        if(!(lbl_8053AAF8[0x82]&(u8)(1<<(next+4))))return next;
+        if(!(gGameContext[0x82]&(u8)(1<<(next+4))))return next;
         if(next==old)return -1;
     }
     return -1;
@@ -1028,10 +1152,6 @@ static inline void MenuRestore803F(u8* p,const u64* a,const u64* b,const u64* c)
     ((Tu803FVObj*)(*(J2DPane**)(p+8))->search(*a))->v9(p[0x253]);
     ((Tu803FVObj*)(*(J2DPane**)(p+8))->search(*b))->v9(p[0x254]);
     ((Tu803FVObj*)(*(J2DPane**)(p+8))->search(*c))->v9(p[0x255]);
-}
-static inline void MenuSprite803F(JGeometry::TVec3f& pos,s32 id,DrawRec& rec,const u8* base) {
-    void* res=(*(Tu803FResMgr**)(lbl_8053AAF8+GAME_UI_ARCHIVE))->vf18('SOB ',base+0xf20);
-    fn_802F86CC(((void**)lbl_8053AB10)[8],&pos,res,id,&rec,1.0f,1.0f);
 }
 struct MenuFrameValue803F {s32 frame;};
 struct MenuCounters803F {u8 _00[0x220];s32 frame220;u8 _224[0xc];s32 frame230;};
@@ -1043,17 +1163,14 @@ static inline void MenuMove803F(J2DPane* screen,u64 tag,f32 x,f32 y) {screen->se
 #pragma opt_lifetimes off
 extern "C" void fn_803F4120(void* param_1) {
     u8* p=(u8*)param_1;
-    const s32* sequence;
-    f32 x,y,size;
     JGeometry::TVec3f pos;
     JGeometry::TBox2f box;
-    const u8* base=(const u8*)lbl_80478A60;
     {
     u8* q=p;
-    const u64* a=(u64*)(base+0x858);
-    const u64* b=(u64*)(base+0x7f8);
-    const u64* c=(u64*)(base+0x818);
-    const u64* d=(u64*)(base+0x838);
+    const u64* a=sSlotPadShadeTags803F;
+    const u64* b=sSlotGbaShadeTags803F;
+    const u64* c=sSlotGbaTags803F;
+    const u64* d=sSlotPadTags803F;
     s32 mask;
     s32 i;
     for(i=0;i<4;i++,q+=4,a++,b++,c++,d++) {
@@ -1075,7 +1192,7 @@ extern "C" void fn_803F4120(void* param_1) {
             if(p[0x25b]&mask) {p[0x25b]&=~mask;MenuRestore803F(p,b,c,d);}
         } else {
             ((Tu803FVObj*)(*(J2DPane**)(p+8))->search(*a))->v9(0);
-            if(fn_8030A388(lbl_8053AD30,fn_8030AAF4(i))) {
+            if(fn_8030A388(gPadState,PlayerIndexToPadChannel(i))) {
                 if(!(p[0x25b]&mask)&&*(s16*)(p+0x24a)==50) p[0x25b]|=mask;
                 if(p[0x25b]&mask) {
                     s16 t=*(s16*)(p+0x24a);
@@ -1090,7 +1207,7 @@ extern "C" void fn_803F4120(void* param_1) {
         }
     }
     }
-    draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(p+8),0.0f,0.0f,((void**)lbl_8053AB10)[4]);
+    draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(p+8),0.0f,0.0f,((void**)gGraphicsMgr)[4]);
     if(*(s32*)(p+0x1c4)!=3) {
         if(*(s32*)(p+0x220)==0&&*(s32*)(p+0x224)==0&&*(s32*)(p+0x228)==0&&*(s32*)(p+0x22c)==0) {
             *(s16*)(p+0x24e)=MenuNext803F(*(s16*)(p+0x24e),*(s32*)(p+0x1ac)+1);
@@ -1103,9 +1220,9 @@ extern "C" void fn_803F4120(void* param_1) {
     }
     {
     u8* q=p;
-    const u64* a=(u64*)(base+0x918);
-    const u64* b=(u64*)(base+0x938);
-    const u64* c=(u64*)(base+0x898);
+    const u64* a=sSlotArrowTags803F;
+    const u64* b=sSlotDataTags803F;
+    const u64* c=sSlotCursorTags803F[0];
     s32 i;
     for(i=0;i<=*(s32*)(p+0x1ac)+1;q+=4,a++,b++,c+=4,i++) {
 
@@ -1146,40 +1263,30 @@ extern "C" void fn_803F4120(void* param_1) {
         }
 
 
-        f32 width=(*(J2DPane**)(q+0x18))->search(0x4e554c4c5f303031ULL)->getWidth();
+        f32 size=(*(J2DPane**)(q+0x18))->search(0x4e554c4c5f303031ULL)->getWidth();
         J2DPane* pane=(*(J2DPane**)(p+8))->search(*a);
-        y=((*(J2DPane**)(p+8))->search(*a))->getBounds()->i.x;
-        f32 root=((*(J2DPane**)(p+8))->search(0x4e554c4c5f303031ULL))->getBounds()->i.x;
-        f32 origin=root+y;
-        x=pane->getWidth();
-        x=(x-width)/2.0f+origin;
-        f32 height=(*(J2DPane**)(q+0x18))->search(0x4e554c4c5f303031ULL)->getHeight();
+        f32 origin=(*(J2DPane**)(p+8))->search(0x4e554c4c5f303031ULL)->getBounds()->i.x+(*(J2DPane**)(p+8))->search(*a)->getBounds()->i.x;
+        f32 x=origin+(pane->getWidth()-size)/2.0f;
+        size=(*(J2DPane**)(q+0x18))->search(0x4e554c4c5f303031ULL)->getHeight();
         pane=(*(J2DPane**)(p+8))->search(*a);
-        y=((*(J2DPane**)(p+8))->search(*a))->getBounds()->i.y;
-        root=((*(J2DPane**)(p+8))->search(0x4e554c4c5f303031ULL))->getBounds()->i.y;
-        origin=root+y;
-        y=(pane->getHeight()-height)/2.0f+origin;
+        origin=(*(J2DPane**)(p+8))->search(0x4e554c4c5f303031ULL)->getBounds()->i.y+(*(J2DPane**)(p+8))->search(*a)->getBounds()->i.y;
+        f32 y=origin+(pane->getHeight()-size)/2.0f;
         (*(J2DPane**)(q+0x18))->search(0x4e554c4c5f303031ULL)->move(x,y);
-        f32 rowTop=((*(J2DPane**)(p+8))->search(*b))->getBounds()->i.x;
-        f32 dataX=((*(J2DPane**)(p+8))->search(0x004e646174613033ULL))->getBounds()->i.x;
-        x=dataX+rowTop;
-        size=((*(J2DPane**)(q+0x28))->search(0x0050636361613030ULL))->getBounds()->i.y;
-        rowTop=((*(J2DPane**)(p+8))->search(*b))->getBounds()->i.y;
-        f32 dataY=((*(J2DPane**)(p+8))->search(0x004e646174613033ULL))->getBounds()->i.y;
-        rowTop=dataY+rowTop;
-        f32 rowY=((*(J2DPane**)(p+8))->search(c[1]))->getBounds()->i.y;
-        rowTop=(rowY+rowTop)-size;
-        (*(J2DPane**)(q+0x28))->search(0x4e64617461793030ULL)->move(x,rowTop);
-        draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(q+0x28),0.0f,0.0f,((void**)lbl_8053AB10)[4]);
-        if(*(s32*)(p+0x1c4)!=3 && !(lbl_8053AAF8[0x82]&(u8)(1<<(i+4))))
-            draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(q+0x18),0.0f,0.0f,((void**)lbl_8053AB10)[4]);
+        x=(*(J2DPane**)(p+8))->search(0x004e646174613033ULL)->getBounds()->i.x+(*(J2DPane**)(p+8))->search(*b)->getBounds()->i.x;
+        y=((*(J2DPane**)(p+8))->search(c[1])->getBounds()->i.y
+            +((*(J2DPane**)(p+8))->search(0x004e646174613033ULL)->getBounds()->i.y+(*(J2DPane**)(p+8))->search(*b)->getBounds()->i.y))
+            -(*(J2DPane**)(q+0x28))->search(0x0050636361613030ULL)->getBounds()->i.y;
+        (*(J2DPane**)(q+0x28))->search(0x4e64617461793030ULL)->move(x,y);
+        draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(q+0x28),0.0f,0.0f,((void**)gGraphicsMgr)[4]);
+        if(*(s32*)(p+0x1c4)!=3 && !(gGameContext[0x82]&(u8)(1<<(i+4))))
+            draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(q+0x18),0.0f,0.0f,((void**)gGraphicsMgr)[4]);
     }
     }
     box.set(0.0f,0.0f,224.0f,168.0f);
-    fn_8013B414(lbl_8053AB10,&box.i.x,1);
+    fn_8013B414(gGraphicsMgr,&box.i.x,1);
     u8* row=p;
-    const u64* a=(u64*)(base+0x7d8);
-    const u64* b=(u64*)(base+0x4d0);
+    const u64* a=sSlotLinkTags803F;
+    const u64* b=sPlayerTags803F[0];
     u8* q=p;
     s32 i;
     for(i=0;i<4;i++,a++,b+=9,row+=9,q+=4) {
@@ -1187,32 +1294,32 @@ extern "C" void fn_803F4120(void* param_1) {
         rec.ids[7]=i+12;
         rec.b26=0;
         J2DPane* pane=(*(J2DPane**)(p+8))->search(*a);
-        f32 size=pane->getWidth();
+        f32 paneSize=pane->getWidth();
         pane=(*(J2DPane**)(p+8))->search(*a);
-        pos.x=224.0f*(size/2.0f+*(f32*)((u8*)pane+0x30))/(f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo+4)+4);
+        pos.x=224.0f*(paneSize/2.0f+*(f32*)((u8*)pane+0x30))/(f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo+4)+4);
         pane=(*(J2DPane**)(p+8))->search(*a);
-        size=pane->getHeight();
+        paneSize=pane->getHeight();
         pane=(*(J2DPane**)(p+8))->search(*a);
-        pos.y=168.0f*(8.0f+(size/2.0f+*(f32*)((u8*)pane+0x34)))/(f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo+4)+6);
+        pos.y=168.0f*(8.0f+(paneSize/2.0f+*(f32*)((u8*)pane+0x34)))/(f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo+4)+6);
         pos.z=0.0f;
         u8 alpha=((u8*)(*(J2DPane**)(p+8))->search(*b))[0xb2];
         f32 ratio=(f32)alpha/(f32)row[0x2ee];
-        if(!(lbl_8053AAF8[0x82]&(u8)(1<<(i+4)))||*(s32*)(q+0x210)==0) {
+        if(!(gGameContext[0x82]&(u8)(1<<(i+4)))||*(s32*)(q+0x210)==0) {
             if(i>*(s32*)(p+0x1ac)+1) {
                 ((u8*)&rec.w10)[0]=0x80;((u8*)&rec.w10)[1]=0x80;((u8*)&rec.w10)[2]=0x80;
                 ((u8*)&rec.w10)[3]=(u8)(128.0f*ratio);
             } else ((u8*)&rec.w10)[3]=(u8)(255.0f*ratio);
-            MenuSprite803F(pos,0x10,rec,base);
+            MenuDrawLink803F(pos,0x10,rec);
         } else {
             s32 v=*(s32*)(q+0x210);
             ((u8*)&rec.w10)[3]=(u8)(255.0f*ratio);
-            if(v<=10) MenuSprite803F(pos,0xdb,rec,base);
-            else if(v<=36) MenuSprite803F(pos,(v-10)/2+0xdb,rec,base);
-            else if(v<100) MenuSprite803F(pos,0xe8,rec,base);
-            else {sequence=(const s32*)(base+0x40);s32 id=0x10;id+=sequence[v-100];MenuSprite803F(pos,id,rec,base);}
+            if(v<=10) MenuDrawLink803F(pos,0xdb,rec);
+            else if(v<=36) MenuDrawLink803F(pos,(v-10)/2+0xdb,rec);
+            else if(v<100) MenuDrawLink803F(pos,0xe8,rec);
+            else MenuDrawLink803F(pos,sPaneGroups803F[v-100]+0x10,rec);
         }
     }
-    fn_8013B490(lbl_8053AB10);
+    Graphics_SetOrthoPort(gGraphicsMgr);
     if(*(s32*)(p+0x1c4)==6) fn_804316EC(gMsgWindow);
     fn_80440EE8(lbl_8053AED8);
 }
@@ -1284,7 +1391,7 @@ extern "C" void fn_803F5410(u8* menu) {
     }
     ((J2DPane*)*(void**)(menu + 4))->search(0x50736375726f3031ULL)->setAlpha((u8)cursorAlpha);
     ((J2DPane*)*(void**)(menu + 4))->search(0x50736375726f3032ULL)->setAlpha((u8)cursorAlpha);
-    draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(menu + 4), lbl_8054372C, lbl_8054372C, ((void**)lbl_8053AB10)[4]);
+    draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(menu + 4), lbl_8054372C, lbl_8054372C, ((void**)gGraphicsMgr)[4]);
     fn_80440EE8(lbl_8053AED8);
 }
 #pragma opt_lifetimes reset
@@ -1299,7 +1406,7 @@ extern "C" void fn_803F59A0(u8* p) {
     }
 }
 
-extern "C" u32 fn_80309D6C(void*, s32, s32);
+extern "C" u32 Pad_GetTriggeredButtons(void*, s32, s32);
 extern "C" u32 fn_80309D48(void*, s32, s32);
 extern "C" void fn_804034D4(s32, s32);
 extern "C" void fn_80403494(s32, s32);
@@ -1356,7 +1463,7 @@ extern "C" void fn_803F5A0C(u8* this_) {
             }
         }
         if (i <= *(s32*)(p + 0x1ac) + 1) {
-            if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(i), 0x1000)) {
+            if (Pad_GetTriggeredButtons(gPadState, PlayerIndexToPadChannel(i), 0x1000)) {
                 if (MENU_ALL_READY_803F(p)) {
                     *(s32*)(p + 0x1a8) = 0;
                     for (s32 k = 0; k < 4; k++) {
@@ -1384,7 +1491,7 @@ extern "C" void fn_803F5A0C(u8* this_) {
                 PlayMenuSound(gSoundMgr, 0xb, -1);
                 return;
             }
-            if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(i), 0x100)) {
+            if (Pad_GetTriggeredButtons(gPadState, PlayerIndexToPadChannel(i), 0x100)) {
                 if (MENU_ALL_READY_803F(p)) {
                     *(s32*)(p + 0x1a8) = 0;
                     for (s32 k = 0; k < 4; k++) {
@@ -1467,7 +1574,7 @@ extern "C" void fn_803F5A0C(u8* this_) {
                         break;
                     }
                 }
-            } else if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(i), 0x200)) {
+            } else if (Pad_GetTriggeredButtons(gPadState, PlayerIndexToPadChannel(i), 0x200)) {
                 PlayMenuSound(gSoundMgr, 0xc, -1);
                 if (*(s32*)(q + 0x1b0) == 4) {
                     *(s32*)(q + 0x1b0) = 3;
@@ -1485,14 +1592,14 @@ extern "C" void fn_803F5A0C(u8* this_) {
                     }
                     return;
                 }
-            } else if (fn_80309D48(lbl_8053AD30, fn_8030AAF4(i), 8)) {
+            } else if (fn_80309D48(gPadState, PlayerIndexToPadChannel(i), 8)) {
                 if (*(s32*)(q + 0x1b0) == 3) {
                     *(s32*)(q + 0x1b0) = 1;
                     *(s32*)(q + 0x1d0) = 0x1e;
                     MenuCursorAt803F(p, i, q, a, b, c);
                     PlayMenuSound(gSoundMgr, 0x26, -1);
                 }
-            } else if (fn_80309D48(lbl_8053AD30, fn_8030AAF4(i), 4)) {
+            } else if (fn_80309D48(gPadState, PlayerIndexToPadChannel(i), 4)) {
                 if (*(s32*)(q + 0x1b0) == 1) {
                     *(s32*)(q + 0x1b0) = 3;
                     *(s32*)(q + 0x1d0) = 0x1e;
@@ -1660,14 +1767,14 @@ extern "C" void fn_803F726C(u8* p) {
         s32 delay;
         group = 0;
         for (; group < 2; group++, other++) {
-            delay = group * 30;
-            start = (long)group * 10;
             stop = (int)group * 10 + 10;
+            start = (long)group * 10;
+            delay = group * 30;
             if (*(s16*)(p + 0x240) > start) {
                 if (*(s16*)(p + 0x240) < stop) {
                     s32 d = *(s16*)(p + 0x240) - start;
+                    ((f32*)p)[*other + 0x61] = MenuSlide803F(d, lbl_8054375C, lbl_805437B8);
                     s32 row = *other;
-                    ((f32*)p)[row + 0x61] = MenuSlide803F(d, lbl_8054375C, lbl_805437B8);
                     fade = (f32)(10 - (*(s16*)(p + 0x240) - delay)) / lbl_805437BC;
                     if (fade < lbl_8054372C) fade = lbl_8054372C;
                     else if (fade > lbl_80543730) fade = lbl_80543730;
@@ -1676,7 +1783,7 @@ extern "C" void fn_803F726C(u8* p) {
                     u64* tag = (u64*)(base + 0x690);
                     alpha = p + first;
                     tag += row * 5;
-                    for (s32 j = 0; j < 5; j++, alpha++, tag++) {
+                    for (i = 0; i < 5; i++, alpha++, tag++) {
                         pane = (*(J2DPane**)(p + 0xc))->search(*tag);
                         f32 value = alpha[0x326];
                         value *= fade;
@@ -1758,7 +1865,7 @@ extern "C" void fn_803F726C(u8* p) {
             data[SHARED_FLAG_OFFSET(0x23e)] = 0;
             if (*(s32*)(p + 0x1ac) == 1 && *(s32*)(data + SHARED_STATE_OFFSET(0x64)) == -1) {
                 union { u32 bits; f32 value; } random;
-                u8* game = lbl_8053AAF8;
+                u8* game = gGameContext;
                 *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
                 random.bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
                 s32 choice = (s32)(lbl_80543748 * (random.value - lbl_80543730));
@@ -1773,7 +1880,7 @@ extern "C" void fn_803F726C(u8* p) {
             data[SHARED_FLAG_OFFSET(0x23e)] = 0;
             if (*(s32*)(p + 0x1ac) == 1 && *(s32*)(data + SHARED_STATE_OFFSET(0x64)) == -1) {
                 union { u32 bits; f32 value; } random;
-                u8* game = lbl_8053AAF8;
+                u8* game = gGameContext;
                 *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
                 random.bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
                 s32 choice = (s32)(lbl_80543748 * (random.value - lbl_80543730));
@@ -1824,13 +1931,13 @@ static inline void ResetPlayerSelection(u8* p) {
         j = 0;
         for (k = 0; k < 4; k++) {
             if (i < *(s32*)(p + 0x1ac) + 2) {
-                lbl_8053AAF8[0x82] |= (u8)(1 << i);
-                b = lbl_8053AAF8;
+                gGameContext[0x82] |= (u8)(1 << i);
+                b = gGameContext;
                 b[0x83] &= ~(u8)(3 << j);
                 b[0x83] |= (u8)(1 << j);
             } else {
-                lbl_8053AAF8[0x82] &= ~(u8)(1 << i);
-                lbl_8053AAF8[0x83] &= ~(u8)(3 << j);
+                gGameContext[0x82] &= ~(u8)(1 << i);
+                gGameContext[0x83] &= ~(u8)(3 << j);
             }
             j += 2;
             i++;
@@ -1862,17 +1969,17 @@ extern "C" void ModeMenu_HandleInput(u8* p) {
         (((T803FC46C*)p)->*lbl_804B0BDC[3])();
     } else {
         u8* save = lbl_80529DEC;
-        if (Pad_IsTriggered(lbl_8053AD30, PAD_BUTTON_A | PAD_BUTTON_START, save[SHARED_FLAG_OFFSET(0x23d)] + 2) != 0) {
+        if (Pad_IsTriggered(gPadState, PAD_BUTTON_A | PAD_BUTTON_START, save[SHARED_FLAG_OFFSET(0x23d)] + 2) != 0) {
             if (*(s32*)(p + 0x1a8) < 3) {
                 *(s32*)(p + 0x1cc) = 13;
                 ResetPlayerSelection(p);
             }
             PlayMenuSound(gSoundMgr, 0xb, -1);
-        } else if (Pad_IsTriggered(lbl_8053AD30, PAD_BUTTON_B, save[SHARED_FLAG_OFFSET(0x23d)] + 2) != 0) {
+        } else if (Pad_IsTriggered(gPadState, PAD_BUTTON_B, save[SHARED_FLAG_OFFSET(0x23d)] + 2) != 0) {
             *(s32*)(p + 0x1cc) = 0;
             (((T803FC46C*)p)->*lbl_804B0BDC[9])();
             PlayMenuSound(gSoundMgr, 0xc, -1);
-        } else if (Pad_IsRepeated(lbl_8053AD30, PAD_BUTTON_DOWN, save[SHARED_FLAG_OFFSET(0x23d)] + 2) != 0) {
+        } else if (Pad_IsRepeated(gPadState, PAD_BUTTON_DOWN, save[SHARED_FLAG_OFFSET(0x23d)] + 2) != 0) {
             *(s32*)(p + 0x1a8) = *(s32*)(p + 0x1a8) + 1;
             if (*(s32*)(p + 0x1a8) >= 3) {
                 *(s32*)(p + 0x1a8) = 0;
@@ -1880,7 +1987,7 @@ extern "C" void ModeMenu_HandleInput(u8* p) {
             *(s16*)(p + 0x240) = 1;
             *(s32*)(p + 0x1d0) = 30;
             PlayMenuSound(gSoundMgr, 0x26, -1);
-        } else if (Pad_IsRepeated(lbl_8053AD30, PAD_BUTTON_UP, save[SHARED_FLAG_OFFSET(0x23d)] + 2) != 0) {
+        } else if (Pad_IsRepeated(gPadState, PAD_BUTTON_UP, save[SHARED_FLAG_OFFSET(0x23d)] + 2) != 0) {
             *(s32*)(p + 0x1a8) = *(s32*)(p + 0x1a8) - 1;
             if (*(s32*)(p + 0x1a8) < 0) {
                 *(s32*)(p + 0x1a8) = 2;
@@ -1998,7 +2105,7 @@ extern "C" void fn_803F8AE4(u8* menu) {
         menu[0x25c] = 0;
         *(s32*)(menu + 0x1c8) = *(s32*)(menu + 0x1c4);
         *(s32*)(menu + 0x1c4) = 6;
-    } else if (Pad_IsTriggered(lbl_8053AD30, 0x1100, lbl_80529DEC[SHARED_FLAG_OFFSET(0x23d)] + 2)) {
+    } else if (Pad_IsTriggered(gPadState, 0x1100, lbl_80529DEC[SHARED_FLAG_OFFSET(0x23d)] + 2)) {
         if (*(s32*)(menu + 0x1c0) == *(s32*)(menu + 0x1ac) + 2) {
             *(s32*)(menu + 0x1a8) = 0;
             for (player = 0; player < 4; player++) {
@@ -2020,7 +2127,7 @@ extern "C" void fn_803F8AE4(u8* menu) {
             *(s32*)(menu + 0x1c8) = *(s32*)(menu + 0x1c4);
             *(s32*)(menu + 0x1c4) = 6;
         }
-    } else if (Pad_IsTriggered(lbl_8053AD30, 0x200, lbl_80529DEC[SHARED_FLAG_OFFSET(0x23d)] + 2)) {
+    } else if (Pad_IsTriggered(gPadState, 0x200, lbl_80529DEC[SHARED_FLAG_OFFSET(0x23d)] + 2)) {
         (((T803FC46C*)menu)->*lbl_804B0BDC[0])();
         PlayMenuSound(gSoundMgr, 0xc, -1);
     }
@@ -2039,7 +2146,7 @@ extern "C" void fn_803F8AE4(u8* menu) {
     }
 
     for (player = 0; player < 4; player++) {
-        if (lbl_8053AAF8[0x82] & (u8)(1 << (player + 4))) {
+        if (gGameContext[0x82] & (u8)(1 << (player + 4))) {
             *(s32*)(menu + player * 4 + 0x210) += 1;
             if (*(s32*)(menu + player * 4 + 0x210) >= 0x82) {
                 *(s32*)(menu + player * 4 + 0x210) = 0x64;
@@ -2124,10 +2231,10 @@ extern "C" void fn_803F8FBC(FsaPlayerLinkMenu* menu) {
             PlayMenuSound(gSoundMgr, FSA_LINK_SOUND_CONFIRM, -1);
         } else {
             // A or Start, then B
-            if (Pad_IsTriggered(lbl_8053AD30, 0x1100, lbl_80529DEC[SHARED_FLAG_OFFSET(0x23d)] + 2)) {
+            if (Pad_IsTriggered(gPadState, 0x1100, lbl_80529DEC[SHARED_FLAG_OFFSET(0x23d)] + 2)) {
                 menu->mMessagePhase = FSA_LINK_MESSAGE_LEAVING;
                 PlayMenuSound(gSoundMgr, FSA_LINK_SOUND_CONFIRM, -1);
-            } else if (Pad_IsTriggered(lbl_8053AD30, 0x200, lbl_80529DEC[SHARED_FLAG_OFFSET(0x23d)] + 2)) {
+            } else if (Pad_IsTriggered(gPadState, 0x200, lbl_80529DEC[SHARED_FLAG_OFFSET(0x23d)] + 2)) {
                 menu->mMessagePhase = FSA_LINK_MESSAGE_LEAVING;
                 PlayMenuSound(gSoundMgr, FSA_LINK_SOUND_CANCEL, -1);
             }
@@ -2145,7 +2252,7 @@ extern "C" void fn_803F8FBC(FsaPlayerLinkMenu* menu) {
     }
 
     for (player = 0; player < 4; player++) {
-        if (lbl_8053AAF8[0x82] & (u8)(1 << (player + 4))) {
+        if (gGameContext[0x82] & (u8)(1 << (player + 4))) {
             menu->mPlayerLinkFrames[player] += 1;
             if (menu->mPlayerLinkFrames[player] >= FSA_LINK_LOOP_END_FRAME) {
                 menu->mPlayerLinkFrames[player] = FSA_LINK_LOOP_START_FRAME;
@@ -2186,6 +2293,26 @@ extern "C" void fn_803F8FBC(FsaPlayerLinkMenu* menu) {
 extern const f32 lbl_805437B0;
 extern const f32 lbl_805437B4;
 extern const f32 lbl_80543748;
+static inline void tu803F_fadeLinkPanes(u8* p, const u64* tags, const u8* alphas, s32 n, f32 rate) {
+    for (s32 i = 0; i < n; i++) {
+        f32 alpha = alphas[i];
+        (*(J2DPane**)(p + 8))->search(tags[i])->setAlpha((u8)(alpha * rate));
+    }
+}
+// The saved alphas of the menu's link panes.
+struct MenuLinkAlphas803F {
+    u8 unk_0x0[0x2af];
+    u8 frameAlpha[11];
+    u8 headAlpha[6];
+    u8 unk_0x2c0[4];
+    u8 bodyAlpha[34];
+    u8 unk_0x2e6[8];
+    u8 playerAlpha[4][9];
+};
+static inline f32 tu803F_slide(s32 remaining, const f32 magnitude, const f32 denominator) {
+    f32 square = (f32)(remaining * remaining);
+    return magnitude * (square / denominator);
+}
 static inline void fadePanes803F(u8* p, const u64* tags, s32 n, s32 ofs, f32 fade) {
     for (s32 i = 0; i < n; i++, tags++) {
         J2DPane* pane = (*(J2DPane**)(p + 8))->search(tags[0]);
@@ -2196,137 +2323,104 @@ static inline void fadePanes803F(u8* p, const u64* tags, s32 n, s32 ofs, f32 fad
 }
 
 
-#pragma opt_common_subs off
+#pragma opt_common_subs on
 extern "C" void fn_803F943C(u8* p) {
-    u8* base = (u8*)lbl_80478A60;
-    s32 i;
-    s32 start;
-    s32 stop;
-    int offset;
-    s32 j;
-    const u64* tags;
+    MenuLinkAlphas803F* menu = (MenuLinkAlphas803F*)p;
     f32 fade;
-    *(s16*)(p+0x240)+=1;
-    if(*(s16*)(p+0x240)>0) {
-        if(*(s16*)(p+0x240)<8) {
-            *(f32*)(p+0x9c)=lbl_80543764*((f32)(*(s16*)(p+0x240)* *(s16*)(p+0x240))/64.0f);
-            *(f32*)(p+0xa8)=lbl_80543768*((f32)(*(s16*)(p+0x240)* *(s16*)(p+0x240))/64.0f);
-            fade=(f32)(8-*(s16*)(p+0x240))*lbl_805437B4;
-            if(fade<lbl_8054372C) fade=lbl_8054372C;
-            else if(fade>lbl_80543730) fade=lbl_80543730;
-            tags=(const u64*)(base+0x3c0);
-            fadePanes803F(p, tags, 0x22, 0x2c4, fade);
-            fade=(f32)(8-*(s16*)(p+0x240))*lbl_805437B4;
-            if(fade<lbl_8054372C) fade=lbl_8054372C;
-            else if(fade>lbl_80543730) fade=lbl_80543730;
-            tags=(const u64*)(base+0x338);
-            fadePanes803F(p, tags, 0xb, 0x2af, fade);
+    s32 frame;
+    *(s16*)(p + 0x240) += 1;
+    frame = *(s16*)(p + 0x240);
+    if (frame > 0) {
+        if (frame < 8) {
+            *(f32*)(p + 0x9c) = tu803F_slide(frame, lbl_80543764, 64.0f);
+            *(f32*)(p + 0xa8) = tu803F_slide(*(s16*)(p + 0x240), lbl_80543768, 64.0f);
+            fade = (f32)(8 - *(s16*)(p + 0x240)) / 8.0f;
+            if (fade < 0.0f) fade = 0.0f;
+            else if (fade > 1.0f) fade = 1.0f;
+            tu803F_fadeLinkPanes(p, sBodyTags803F, menu->bodyAlpha, 34, fade);
+            fade = (f32)(8 - *(s16*)(p + 0x240)) / 8.0f;
+            if (fade < 0.0f) fade = 0.0f;
+            else if (fade > 1.0f) fade = 1.0f;
+            tu803F_fadeLinkPanes(p, sFrameTags803F, menu->frameAlpha, 11, fade);
         } else {
-            *(f32*)(p+0x9c)=lbl_80543764;
-            *(f32*)(p+0xa8)=lbl_80543768;
-            tags=(const u64*)(base+0x3c0);
-            fadePanes803F(p, tags, 0x22, 0x2c4, lbl_8054372C);
-            tags=(const u64*)(base+0x338);
-            fadePanes803F(p, tags, 0xb, 0x2af, lbl_8054372C);
+            *(f32*)(p + 0x9c) = lbl_80543764;
+            *(f32*)(p + 0xa8) = lbl_80543768;
+            tu803F_fadeLinkPanes(p, sBodyTags803F, menu->bodyAlpha, 34, 0.0f);
+            tu803F_fadeLinkPanes(p, sFrameTags803F, menu->frameAlpha, 11, 0.0f);
         }
     }
-    if(*(s16*)(p+0x240)>0) {
-        if(*(s16*)(p+0x240)<8) {
-            *(f32*)(p+0xb4)=lbl_80543754*((f32)(*(s16*)(p+0x240)* *(s16*)(p+0x240))/64.0f);
-            *(f32*)(p+0xb8)=lbl_80543754*((f32)(*(s16*)(p+0x240)* *(s16*)(p+0x240))/64.0f);
-            fade=(f32)(8-*(s16*)(p+0x240))*lbl_805437B4;
-            if(fade<lbl_8054372C) fade=lbl_8054372C;
-            else if(fade>lbl_80543730) fade=lbl_80543730;
-            tags=(const u64*)(base+0x390);
-            fadePanes803F(p, tags, 6, 0x2ba, fade);
+    frame = *(s16*)(p + 0x240);
+    if (frame > 0) {
+        if (frame < 8) {
+            *(f32*)(p + 0xb4) = tu803F_slide(frame, lbl_80543754, 64.0f);
+            *(f32*)(p + 0xb8) = tu803F_slide(*(s16*)(p + 0x240), lbl_80543754, 64.0f);
+            fade = (f32)(8 - *(s16*)(p + 0x240)) / 8.0f;
+            if (fade < 0.0f) fade = 0.0f;
+            else if (fade > 1.0f) fade = 1.0f;
+            tu803F_fadeLinkPanes(p, sHeadTags803F, menu->headAlpha, 6, fade);
         } else {
-            *(f32*)(p+0xb4)=lbl_80543754;
-            *(f32*)(p+0xb8)=lbl_80543754;
-            tags=(const u64*)(base+0x390);
-            fadePanes803F(p, tags, 6, 0x2ba, lbl_8054372C);
+            *(f32*)(p + 0xb4) = lbl_80543754;
+            *(f32*)(p + 0xb8) = lbl_80543754;
+            tu803F_fadeLinkPanes(p, sHeadTags803F, menu->headAlpha, 6, 0.0f);
         }
     }
-    start=0;
-    offset=start;
-    stop=8;
-    for(j=0;j<4;j++,start+=5,stop+=5,offset+=5) {
-        if(*(s16*)(p+0x240)>start) {
-            if(*(s16*)(p+0x240)<stop) {
-                s32 group=3-j;
-                s32 d=*(s16*)(p+0x240)-offset;
-                *(f32*)(p+0xdc+group*4)=lbl_8054376C*((f32)(d*d)/64.0f);
-                fade=(f32)(8-(*(s16*)(p+0x240)-offset))*lbl_805437B4;
-                if(fade<lbl_8054372C) fade=lbl_8054372C;
-                else if(fade>lbl_80543730) fade=lbl_80543730;
-                u8* alphaBase=p+group*9;
-                const u64* groupTags=(const u64*)(base+0x4d0);
-                groupTags+=group*9;
-                for(i=0;i<9;i++,alphaBase++,groupTags++) {
-                    J2DPane* pane=(*(J2DPane**)(p+8))->search(groupTags[0]);
-                    f32 alpha=alphaBase[0x2ee];
-                    alpha*=fade;
-                    pane->setAlpha((u8)alpha);
-                }
+    for (s32 k = 0; k < 4; k++) {
+        if (*(s16*)(p + 0x240) > (int)k * 5) {
+            if (*(s16*)(p + 0x240) < k * 5 + 8) {
+                s32 idx = 3 - k;
+                *(f32*)(p + 0xdc + idx * 4) = tu803F_slide(*(s16*)(p + 0x240) - k * 5, lbl_8054376C, 64.0f);
+                fade = (f32)(8 - (*(s16*)(p + 0x240) - k * 5)) / 8.0f;
+                if (fade < 0.0f) fade = 0.0f;
+                else if (fade > 1.0f) fade = 1.0f;
+                tu803F_fadeLinkPanes(p, sPlayerTags803F[idx], menu->playerAlpha[idx], 9, fade);
             } else {
-                s32 group=3-j;
-                *(f32*)(p+0xdc+group*4)=lbl_8054376C;
-                u8* alphaBase=p+group*9;
-                const u64* groupTags=(const u64*)(base+0x4d0);
-                groupTags+=group*9;
-                for(i=0;i<9;i++,alphaBase++,groupTags++) {
-                    J2DPane* pane=(*(J2DPane**)(p+8))->search(groupTags[0]);
-                    f32 alpha=alphaBase[0x2ee];
-                    alpha*=lbl_8054372C;
-                    pane->setAlpha((u8)alpha);
-                }
+                s32 idx = 3 - k;
+                *(f32*)(p + 0xdc + idx * 4) = lbl_8054376C;
+                tu803F_fadeLinkPanes(p, sPlayerTags803F[idx], menu->playerAlpha[idx], 9, 0.0f);
             }
         }
     }
-    if(*(s16*)(p+0x240)>=23) {
-        s32 bits;
-        s32 k;
-        for(k=0,bits=0;k<4;k++) {
-            if(k<*(s32*)(p+0x1ac)+2) {
-                lbl_8053AAF8[0x82]|=(u8)(1<<k);
-                u8* game=lbl_8053AAF8;
-                game[0x83]&=~(u8)(3<<bits);
-                game[0x83]|=(u8)(1<<bits);
+    if (*(s16*)(p + 0x240) >= 23) {
+        for (s32 i = 0; i < 4; i++) {
+            if (i < *(s32*)(p + 0x1ac) + 2) {
+                gGameContext[0x82] |= (u8)(1 << i);
+                u8* game = gGameContext;
+                game[0x83] &= ~(u8)(3 << (i * 2));
+                game[0x83] |= (u8)(1 << (i * 2));
             } else {
-                lbl_8053AAF8[0x82]&=~(u8)(1<<k);
-                lbl_8053AAF8[0x83]&=~(u8)(3<<bits);
+                gGameContext[0x82] &= ~(u8)(1 << i);
+                gGameContext[0x83] &= ~(u8)(3 << (i * 2));
             }
-            bits+=2;
         }
-        if(*(s32*)(p+0x1c0)==*(s32*)(p+0x1ac)+2) {
-            *(s32*)(p+0x1c8)=*(s32*)(p+0x1c4);
-            *(s32*)(p+0x1c4)=13;
-            *(s32*)(p+0x350)=6;
-            u8* data=lbl_80529DEC;
-            data[SHARED_FLAG_OFFSET(0x23e)]=0;
-            if(*(s32*)(p+0x1ac)==1 && *(s32*)(data+SHARED_STATE_OFFSET(0x64))==-1) {
-                union { u32 bits; f32 value; } random;
-                u8* game=lbl_8053AAF8;
-                *(u32*)(game+GAME_RNG_SEED)=*(u32*)(game+GAME_RNG_SEED)*0x19660d+0x3c6ef35f;
-                random.bits=(*(u32*)(game+GAME_RNG_SEED)>>9)|0x3f800000;
-                s32 choice=(s32)(lbl_80543748*(random.value-lbl_80543730));
-                if(choice>=3) choice=2;
-                *(s32*)(data+SHARED_STATE_OFFSET(0x64))=choice;
+        if (*(s32*)(p + 0x1c0) == *(s32*)(p + 0x1ac) + 2) {
+            *(s32*)(p + 0x1c8) = *(s32*)(p + 0x1c4);
+            *(s32*)(p + 0x1c4) = 13;
+            *(s32*)(p + 0x350) = 6;
+            lbl_80529DEC[SHARED_FLAG_OFFSET(0x23e)] = 0;
+            if (*(s32*)(p + 0x1ac) == 1 && *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x64)) == -1) {
+                u8* game = gGameContext;
+                *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+                u32 bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
+                f32 r = *(f32*)&bits;
+                s32 choice = (s32)(lbl_80543748 * (r - lbl_80543730));
+                if (choice >= 3) choice = 2;
+                *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x64)) = choice;
             }
         } else {
             fn_803F2B78(p);
         }
-        *(s16*)(p+0x240)=0;
+        *(s16*)(p + 0x240) = 0;
     }
-    (*(J2DPane**)(p+8))->search(0x4e646174613033ULL)->move(*(f32*)(p+0x94),*(f32*)(p+0x98)+*(f32*)(p+0x9c));
-    (*(J2DPane**)(p+8))->search(0x4e646174613035ULL)->move(*(f32*)(p+0xa0),*(f32*)(p+0xa4)+*(f32*)(p+0xa8));
-    (*(J2DPane**)(p+8))->search(0x4e646174613036ULL)->move(*(f32*)(p+0xac),*(f32*)(p+0xb0)+*(f32*)(p+0xb4));
-    PaneState_MoveFromCenter(*(void**)(p+0x74),lbl_8054372C,*(f32*)(p+0xb8));
-    (*(J2DPane**)(p+8))->search(0x50706c6c626b3032ULL)->move(*(f32*)(p+0xbc),*(f32*)(p+0xcc)+*(f32*)(p+0xdc));
-    (*(J2DPane**)(p+8))->search(0x50706c6c626b3132ULL)->move(*(f32*)(p+0xc0),*(f32*)(p+0xd0)+*(f32*)(p+0xe0));
-    (*(J2DPane**)(p+8))->search(0x50706c6c626b3232ULL)->move(*(f32*)(p+0xc4),*(f32*)(p+0xd4)+*(f32*)(p+0xe4));
-    (*(J2DPane**)(p+8))->search(0x50706c6c626b3332ULL)->move(*(f32*)(p+0xc8),*(f32*)(p+0xd8)+*(f32*)(p+0xe8));
+    (*(J2DPane**)(p + 8))->search(0x4e646174613033ULL)->move(*(f32*)(p + 0x94), *(f32*)(p + 0x98) + *(f32*)(p + 0x9c));
+    (*(J2DPane**)(p + 8))->search(0x4e646174613035ULL)->move(*(f32*)(p + 0xa0), *(f32*)(p + 0xa4) + *(f32*)(p + 0xa8));
+    (*(J2DPane**)(p + 8))->search(0x4e646174613036ULL)->move(*(f32*)(p + 0xac), *(f32*)(p + 0xb0) + *(f32*)(p + 0xb4));
+    PaneState_MoveFromCenter(*(void**)(p + 0x74), lbl_8054372C, *(f32*)(p + 0xb8));
+    (*(J2DPane**)(p + 8))->search(0x50706c6c626b3032ULL)->move(*(f32*)(p + 0xbc), *(f32*)(p + 0xcc) + *(f32*)(p + 0xdc));
+    (*(J2DPane**)(p + 8))->search(0x50706c6c626b3132ULL)->move(*(f32*)(p + 0xc0), *(f32*)(p + 0xd0) + *(f32*)(p + 0xe0));
+    (*(J2DPane**)(p + 8))->search(0x50706c6c626b3232ULL)->move(*(f32*)(p + 0xc4), *(f32*)(p + 0xd4) + *(f32*)(p + 0xe4));
+    (*(J2DPane**)(p + 8))->search(0x50706c6c626b3332ULL)->move(*(f32*)(p + 0xc8), *(f32*)(p + 0xd8) + *(f32*)(p + 0xe8));
 }
-
+#pragma opt_common_subs off
 extern const f32 lbl_805437D0;
 extern "C" void fn_803F9EA8(u8* p) {
     u8* base = (u8*)lbl_80478A60;
@@ -2403,7 +2497,7 @@ extern "C" void fn_803F9EA8(u8* p) {
 
     const u64* tags = (const u64*)(base + 0x7d8);
     for (s32 player = 0; player < 4; player++) {
-        if ((lbl_8053AAF8[0x82] & (u8)(1 << (player + 4))) && 0.0f == *(f32*)(p + player * 4 + 0xdc)) {
+        if ((gGameContext[0x82] & (u8)(1 << (player + 4))) && 0.0f == *(f32*)(p + player * 4 + 0xdc)) {
             *(s32*)(p + player * 4 + 0x210) += 1;
             if (*(s32*)(p + player * 4 + 0x210) >= 0x82) {
                 *(s32*)(p + player * 4 + 0x210) = 0x64;
@@ -2471,57 +2565,29 @@ static inline void tu803F_setRowAlphas(T803FC46C* menu, s32 row, u8* base, const
     }
 }
 
-// The start of this file's constant tables (lbl_80478A60), as the menu animation code indexes them.
-static const f32 sPanePositions803F[16] = {
-    50.0f, 206.0f, 50.0f, 206.0f, 60.0f, 60.0f, 132.0f, 132.0f,
-    87.0f, 464.0f, 87.0f, 464.0f, 159.0f, 159.0f, 327.0f, 327.0f,
-};
-static const s32 sPaneGroups803F[30] = {
-    0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3,
-    3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6,
-};
-static const u64 sTitleTags803F[20] = {
-    0x506D626162623037ULL, 0x506D626162623036ULL, 0x506D626162623035ULL, 0x506D626162623034ULL,
-    0x506D626162623033ULL, 0x506D626162623032ULL, 0x506D626162623031ULL, 0x00506D6261623035ULL,
-    0x00506D6261623034ULL, 0x00506D6261623033ULL, 0x00506D6261623032ULL, 0x00506D6261623031ULL,
-    0x00506D62616D3032ULL, 0x00506D62616D3031ULL, 0x506D62616C6B3032ULL, 0x00506D62616C3032ULL,
-    0x506D62616C6B3031ULL, 0x00506D62616C3031ULL, 0x0000506D62613032ULL, 0x0000506D62613031ULL,
-};
-static const u64 sRowTags803F[3][6] = {
-    { 0x0000506E6F703033ULL, 0x0000506E6F703034ULL, 0x00506E6F70623035ULL,
-      0x00506E6F70623036ULL, 0x00506E6F70623037ULL, 0x00506E6F70623038ULL },
-    { 0x0000506E6F703035ULL, 0x0000506E6F703036ULL, 0x00506E6F70623039ULL,
-      0x00506E6F70623130ULL, 0x00506E6F70623131ULL, 0x00506E6F70623132ULL },
-    { 0x0000506E6F703037ULL, 0x0000506E6F703038ULL, 0x00506E6F70623133ULL,
-      0x00506E6F70623134ULL, 0x00506E6F70623135ULL, 0x00506E6F70623136ULL },
-};
-static const u64 sData2Tags803F[24] = {
-    0x00506C69626C3032ULL, 0x00506C69626C3033ULL, 0x00506C69626C3034ULL, 0x000000506C773031ULL,
-    0x000000506C773032ULL, 0x000000506C773033ULL, 0x000000506C773034ULL, 0x000000506C773035ULL,
-    0x000000506C773036ULL, 0x000000506C773037ULL, 0x000000506C773038ULL, 0x000000506C773039ULL,
-    0x000000506C773130ULL, 0x00506C696C693032ULL, 0x00506C696C693033ULL, 0x00506C696C693034ULL,
-    0x0000506C69623031ULL, 0x0000506C69623032ULL, 0x0000506C69623033ULL, 0x0000506C69623034ULL,
-    0x0000506C69623035ULL, 0x00506C69626B3031ULL, 0x00506C69626B3032ULL, 0x00506C69626B3033ULL,
-};
-static const u64 sData5Tags803F[18] = {
-    0x005032706C693031ULL, 0x005032706C693032ULL, 0x005032706C693033ULL, 0x005032706C693034ULL,
-    0x005033706C693031ULL, 0x005033706C693032ULL, 0x005033706C693033ULL, 0x005033706C693034ULL,
-    0x005033706C693035ULL, 0x005033706C693036ULL, 0x005034706C693031ULL, 0x005034706C693032ULL,
-    0x005034706C693033ULL, 0x005034706C693034ULL, 0x005034706C693035ULL, 0x005034706C693036ULL,
-    0x005034706C693037ULL, 0x005034706C693038ULL,
-};
 static inline void tu803F_setTitleAlpha(T803FC46C* menu, f32 rate) {
     for (s32 i = 0; i < 20; i++) {
         f32 alpha = menu->titleAlpha[i];
         menu->screen->search(sTitleTags803F[i])->setAlpha((u8)(alpha * rate));
     }
 }
-static inline void tu803F_setRowAlpha(T803FC46C* menu, s32 row, f32 rate) {
-    for (s32 i = 0; i < 6; i++) {
-        f32 alpha = menu->rowAlpha[row][i];
-        const u64* tag = sRowTags803F[row];
-        tag += i;
-        menu->screen->search(*tag)->setAlpha((u8)(alpha * rate));
+static inline void tu803F_setRowAlpha(T803FC46C* menu, s32 row, const u64* tags, const f32 rate) {
+    s32 first = 0;
+    first += row * 6;
+    tags += row * 6;
+    for (s32 i = 0; i < 6; i++, tags++) {
+        f32 alpha = menu->rowAlpha[0][first + i];
+        menu->screen->search(*tags)->setAlpha((u8)(alpha * rate));
+    }
+}
+// Same as tu803F_setRowAlpha; the tag address is walked in the caller's variable.
+static inline void tu803F_setRowAlphaAt(T803FC46C* menu, s32 row, s32& cursor, const f32 rate) {
+    s32 first = 0;
+    first += row * 6;
+    cursor = (s32)sRowTags803F[row];
+    for (s32 i = 0; i < 6; i++, cursor += 8) {
+        f32 alpha = menu->rowAlpha[0][first + i];
+        menu->screen->search(*(u64*)cursor)->setAlpha((u8)(alpha * rate));
     }
 }
 static inline void tu803F_setDataAlpha(T803FC46C* menu, f32 rate) {
@@ -2544,8 +2610,21 @@ static inline void tu803F_fadeRow(T803FC46C* menu, s32 row, f32 rate, J2DPane*& 
 #pragma opt_common_subs on
 #pragma opt_lifetimes off
 extern "C" void fn_803FAA88(T803FC46C* menu) {
-    u8* base = (u8*)lbl_80478A60;
+    struct Hidden {
+        static inline void row(T803FC46C* menu, s32 row, s32& cursor, const f32 rate) {
+            s32 first = 0;
+            first += row * 6;
+            cursor = (s32)sRowTags803F[row];
+            for (s32 i = 0; i < 6; i++, cursor += 8) {
+                f32 alpha = menu->rowAlpha[0][first + i];
+                menu->screen->search(*(u64*)cursor)->setAlpha((u8)(alpha * rate));
+            }
+        }
+    };
+    s32 cursor;
+    s32 stop;
     s32 others[3];
+    s32 delay;
     s32* other = others;
     s32* dest = other;
     f32 rate;
@@ -2564,10 +2643,10 @@ extern "C" void fn_803FAA88(T803FC46C* menu) {
             rate = (f32)(8 - (menu->timer - 20)) / 8.0f;
             if (rate < 0.0f) rate = 0.0f;
             else if (rate > 1.0f) rate = 1.0f;
-            tu803F_setPaneAlphas(menu, (u64*)(base + 0xb8), menu->titleAlpha, 20, rate);
+            tu803F_setPaneAlphas(menu, sTitleTags803F, menu->titleAlpha, 20, rate);
         } else {
             menu->titleMotion = lbl_80543770;
-            tu803F_setPaneAlphas(menu, (u64*)(base + 0xb8), menu->titleAlpha, 20, 0.0f);
+            tu803F_setPaneAlphas(menu, sTitleTags803F, menu->titleAlpha, 20, 0.0f);
         }
     }
 
@@ -2580,19 +2659,24 @@ extern "C" void fn_803FAA88(T803FC46C* menu) {
         }
     }
 
-    for (s32 k = 0; k < 2; k++, other++) {
+    s32 k;
+    for (k = 0, stop = 8; k < 2; k++, stop += 5, other++) {
+        delay = k * 5;
         s32 rowTime = menu->timer;
-        if (rowTime > (int)k * 5) {
-            if (rowTime < k * 5 + 8) {
-                menu->rowMotion[*other] = lbl_80543774 * (MenuSquare803F(rowTime - k * 5) / 64.0f);
+        if (rowTime > 5 * (int)k) {
+            if (rowTime < stop) {
+                menu->rowMotion[*other] = lbl_80543774 * (MenuSquare803F(rowTime - delay) / 64.0f);
                 s32 row = *other;
-                rate = (f32)(8 - (menu->timer - k * 5)) / 8.0f;
+                rate = (f32)(8 - (menu->timer - delay)) / 8.0f;
                 if (rate < 0.0f) rate = 0.0f;
                 else if (rate > 1.0f) rate = 1.0f;
-                tu803F_setRowAlphas(menu, row, base, rate);
+                for (cursor = 0; cursor < 6; cursor++) {
+                    f32 alpha = menu->rowAlpha[row][cursor];
+                    menu->screen->search(sRowTags803F[row][cursor])->setAlpha((u8)(alpha * rate));
+                }
             } else {
                 menu->rowMotion[*other] = lbl_80543774;
-                tu803F_setRowAlphas(menu, *other, base, 0.0f);
+                Hidden::row(menu, *other, cursor, 0.0f);
             }
         }
     }
@@ -2605,10 +2689,10 @@ extern "C" void fn_803FAA88(T803FC46C* menu) {
             rate = (f32)(8 - (menu->timer - 15)) / 8.0f;
             if (rate < 0.0f) rate = 0.0f;
             else if (rate > 1.0f) rate = 1.0f;
-            tu803F_setRowAlphas(menu, row, base, rate);
+            tu803F_setRowAlpha(menu, row, sRowTags803F[0], rate);
         } else {
             menu->rowMotion[menu->selection] = lbl_80543774;
-            tu803F_setRowAlphas(menu, menu->selection, base, 0.0f);
+            tu803F_setRowAlpha(menu, menu->selection, sRowTags803F[0], 0.0f);
         }
     }
 
@@ -2619,12 +2703,12 @@ extern "C" void fn_803FAA88(T803FC46C* menu) {
             rate = (f32)(8 - (menu->timer - 15)) / 8.0f;
             if (rate < 0.0f) rate = 0.0f;
             else if (rate > 1.0f) rate = 1.0f;
-            tu803F_setPaneAlphas(menu, (u64*)(base + 0x1e8), menu->data2Alpha, 24, rate);
-            tu803F_setPaneAlphas(menu, (u64*)(base + 0x2a8), menu->data5Alpha, 18, rate);
+            tu803F_setPaneAlphas(menu, sData2Tags803F, menu->data2Alpha, 24, rate);
+            tu803F_setPaneAlphas(menu, sData5Tags803F, menu->data5Alpha, 18, rate);
         } else {
             menu->data2Motion = menu->data5Motion = lbl_80543778;
-            tu803F_setPaneAlphas(menu, (u64*)(base + 0x1e8), menu->data2Alpha, 24, 0.0f);
-            tu803F_setPaneAlphas(menu, (u64*)(base + 0x2a8), menu->data5Alpha, 18, 0.0f);
+            tu803F_setPaneAlphas(menu, sData2Tags803F, menu->data2Alpha, 24, 0.0f);
+            tu803F_setPaneAlphas(menu, sData5Tags803F, menu->data5Alpha, 18, 0.0f);
         }
     }
 
@@ -2636,7 +2720,7 @@ extern "C" void fn_803FAA88(T803FC46C* menu) {
                 *(s32*)((u8*)menu + 0x350) = 6;
                 lbl_80529DEC[SHARED_FLAG_OFFSET(0x23e)] = 0;
                 if (menu->selection == 1 && *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x64)) == -1) {
-                    u8* game = lbl_8053AAF8;
+                    u8* game = gGameContext;
                     *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
                     u32 bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
                     s32 choice = (s32)(lbl_80543748 * (*(f32*)&bits - 1.0f));
@@ -2694,19 +2778,19 @@ extern "C" void fn_803FB6F4(u8* p) {
     if (*(s32*)(p + 0x210) >= 0x1e) {
         *(s32*)(p + 0x210) = 0;
     }
-    if (Pad_IsTriggered(lbl_8053AD30, PAD_BUTTON_A | PAD_BUTTON_START, 1) != 0) {
+    if (Pad_IsTriggered(gPadState, PAD_BUTTON_A | PAD_BUTTON_START, 1) != 0) {
         *(s32*)(p + 0x1a8) = shift = 0;
-        lbl_8053AAF8[0x7e] = 1;
+        gGameContext[0x7e] = 1;
         if (*(s32*)(p + 0x1c0) == *(s32*)(p + 0x1ac) + 2) {
             for (player = 0; player < 4; player++) {
                 if (player < *(s32*)(p + 0x1ac) + 2) {
-                    lbl_8053AAF8[0x82] |= (u8)(1 << player);
-                    u8* flags = lbl_8053AAF8;
+                    gGameContext[0x82] |= (u8)(1 << player);
+                    u8* flags = gGameContext;
                     flags[0x83] &= ~(u8)(3 << shift);
                     flags[0x83] |= (u8)(1 << shift);
                 } else {
-                    lbl_8053AAF8[0x82] &= ~(u8)(1 << player);
-                    lbl_8053AAF8[0x83] &= ~(u8)(3 << shift);
+                    gGameContext[0x82] &= ~(u8)(1 << player);
+                    gGameContext[0x83] &= ~(u8)(3 << shift);
                 }
                 shift += 2;
             }
@@ -2728,10 +2812,10 @@ extern "C" void fn_803FB6F4(u8* p) {
         }
         cfg[SHARED_FLAG_OFFSET(0x23d)] = *(s32*)(p + 0x1ac);
         PlayMenuSound(gSoundMgr, 0xb, -1);
-    } else if (Pad_IsTriggered(lbl_8053AD30, PAD_BUTTON_B, 1) != 0) {
+    } else if (Pad_IsTriggered(gPadState, PAD_BUTTON_B, 1) != 0) {
         *(s32*)(p + 0x350) = 2;
         PlayMenuSound(gSoundMgr, 0xc, -1);
-    } else if (Pad_IsRepeated(lbl_8053AD30, PAD_BUTTON_DOWN, 1) != 0) {
+    } else if (Pad_IsRepeated(gPadState, PAD_BUTTON_DOWN, 1) != 0) {
         *(s32*)(p + 0x1ac) += 1;
         if (*(s32*)(p + 0x1ac) >= 3) {
             *(s32*)(p + 0x1ac) = 0;
@@ -2739,7 +2823,7 @@ extern "C" void fn_803FB6F4(u8* p) {
         *(s16*)(p + 0x240) = 1;
         *(s32*)(p + 0x1d0) = 0x1e;
         PlayMenuSound(gSoundMgr, 0x26, -1);
-    } else if (Pad_IsRepeated(lbl_8053AD30, PAD_BUTTON_UP, 1) != 0) {
+    } else if (Pad_IsRepeated(gPadState, PAD_BUTTON_UP, 1) != 0) {
         *(s32*)(p + 0x1ac) -= 1;
         if (*(s32*)(p + 0x1ac) < 0) {
             *(s32*)(p + 0x1ac) = 2;
@@ -2848,10 +2932,10 @@ extern "C" void fn_803FB9E4(T803FC46C* menu) {
 #pragma opt_common_subs off
 
 #pragma opt_common_subs reset
-extern "C" void fn_80456154(void* p);
-extern "C" s32 fn_8030AAF4(s32 i);
+extern "C" void SoundSource_UpdatePositionAndTimers(void* p);
+extern "C" s32 PlayerIndexToPadChannel(s32 i);
 extern "C" u8 fn_8030A308(void* a, s32 b);
-extern "C" void* lbl_8053AD30;
+extern "C" void* gPadState;
 struct T803FC304;
 typedef void (T803FC304::*PMF803FC304)();
 extern PMF803FC304 lbl_804B0D14[];
@@ -2861,14 +2945,14 @@ extern "C" void fn_803FC304(u8* p) {
     *(s32*)(p + 0x1c0) = 0;
     for (i = 0; i < 4; i++) {
         if (i <= *(s32*)(p + 0x1ac) + 1) {
-            if (fn_8030A308(lbl_8053AD30, fn_8030AAF4(i))) {
-                lbl_8053AAF8[0x82] |= (u8)(1 << (i + 4));
+            if (fn_8030A308(gPadState, PlayerIndexToPadChannel(i))) {
+                gGameContext[0x82] |= (u8)(1 << (i + 4));
                 *(s32*)(p + 0x1c0) += 1;
             } else {
-                lbl_8053AAF8[0x82] &= ~(u8)(1 << (i + 4));
+                gGameContext[0x82] &= ~(u8)(1 << (i + 4));
             }
         } else {
-            lbl_8053AAF8[0x82] &= ~(u8)(1 << (i + 4));
+            gGameContext[0x82] &= ~(u8)(1 << (i + 4));
         }
     }
     if (p[0x25e] == 0 || *(s32*)(p + 0x1c4) == 4) {
@@ -2878,14 +2962,14 @@ extern "C" void fn_803FC304(u8* p) {
             (((T803FC304*)p)->*lbl_804B0D14[*(s32*)(p + 0x1c8)])();
         }
         for (i = 0; i < 4; i++, p += 4) {
-            fn_80456154(*(void**)(p + 0x78));
+            SoundSource_UpdatePositionAndTimers(*(void**)(p + 0x78));
         }
     }
 }
 
-extern "C" void fn_8013B490(void*);
+extern "C" void Graphics_SetOrthoPort(void*);
 extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(void*, f32, f32, void*);
-extern void* lbl_8053AB10;
+extern void* gGraphicsMgr;
 extern const f32 lbl_8054372C;
 extern const f32 lbl_8054374C;
 extern const f32 lbl_80543750;
@@ -2894,8 +2978,8 @@ typedef void (T803FC46C::*PMF803FC46C)();
 extern PMF803FC46C lbl_804B0E4C[];
 extern PMF803FC46C lbl_804B0BDC[];
 extern "C" void fn_803FC46C(u8* p) {
-    fn_8013B490(lbl_8053AB10);
-    draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(p + 0x14), lbl_8054372C, lbl_8054372C, ((void**)lbl_8053AB10)[4]);
+    Graphics_SetOrthoPort(gGraphicsMgr);
+    draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(p + 0x14), lbl_8054372C, lbl_8054372C, ((void**)gGraphicsMgr)[4]);
     if (*(s32*)(p + 0x1c4) != 0xd) {
         (((T803FC46C*)p)->*lbl_804B0E4C[*(s32*)(p + 0x1c4)])();
     } else {
@@ -2922,13 +3006,13 @@ extern "C" void fn_803FC46C(u8* p) {
             }
             break;
         }
-        fn_8013B490(lbl_8053AB10);
+        Graphics_SetOrthoPort(gGraphicsMgr);
         ((Tu803FVObj*)*(void**)(p + 0x5c))->v9(p[0x25d]);
         ((Tu803FVObj*)*(void**)(p + 0x5c))->v59(0, 0, 0, lbl_8054372C, lbl_8054372C, lbl_8054374C, lbl_80543750);
     }
 }
 
-extern "C" void fn_804310CC(void* a);
+extern "C" void MsgWindow_ResetOffscreen(void* a);
 extern "C" void fn_803F267C(u8* p);
 // Menu: enter state 4. With `skip`, jumps to sub-state 7 at once; otherwise counts how many
 // players beyond the first two are present (0x1ac), resets the sub-state and timers, and puts
@@ -2936,17 +3020,17 @@ extern "C" void fn_803F267C(u8* p);
 extern "C" void fn_803FC5E4(u8* menu, u8 skip) {
     s32 port;
 
-    fn_804310CC(gMsgWindow);
+    MsgWindow_ResetOffscreen(gMsgWindow);
     if (skip) {
         *(s32*)(menu + 0x1c4) = 7;
         fn_803F267C(menu);
     } else {
-        if (fn_8030A308(lbl_8053AD30, fn_8030AAF4(0))) {
-            if (fn_8030A308(lbl_8053AD30, fn_8030AAF4(1))) {
+        if (fn_8030A308(gPadState, PlayerIndexToPadChannel(0))) {
+            if (fn_8030A308(gPadState, PlayerIndexToPadChannel(1))) {
                 *(s32*)(menu + 0x1ac) = 0;
                 port = 2;
                 do {
-                    if (!fn_8030A308(lbl_8053AD30, fn_8030AAF4(port))) {
+                    if (!fn_8030A308(gPadState, PlayerIndexToPadChannel(port))) {
                         break;
                     }
                     port++;
@@ -3131,8 +3215,8 @@ extern "C" void* __ct__13Menu_803FCBC4Fv(u8* self) {
         MenuWindow803FC(s8 player, void* b, s32 c, s32 d) { fn_8045B46C(this, player, b, c, d); }
     };
     u8* base = (u8*)lbl_80478A60;
-    void* resource;
     void* dataAnm;
+    void* resource;
     *(void**)self = __vt__13Menu_803FC904;
     *(s32*)(self + 0x1a4) = 0;
     *(s32*)(self + 0x1a8) = 0;
@@ -3183,14 +3267,14 @@ extern "C" void* __ct__13Menu_803FCBC4Fv(u8* self) {
     resource = fn_804031C4('SCRN', base + 0xff4);
     dataAnm = fn_804031C4('SCRN', base + 0x100c);
     const u64* playerNames = (u64*)(base + 0x918);
-    for (int i = 0; i < 4; i++, playerNames++) {
+    for (int i = 0; i < 4; i++) {
         *(void**)(self + 0x38 + i * 4) = load__20J2DAnmLoaderDataBaseFPCv(resource);
         *(void**)(self + 0x48 + i * 4) = load__20J2DAnmLoaderDataBaseFPCv(dataAnm);
         (*(J2DPane**)(self + 0x18 + i * 4))->search(0x4e554c4c5f303031ULL)->setAnimation(*(J2DAnmTransform**)(self + 0x38 + i * 4));
         (*(J2DPane**)(self + 0x28 + i * 4))->search(0x4e64617461793030ULL)->setAnimation(*(J2DAnmTransform**)(self + 0x48 + i * 4));
         *(s32*)(self + 0x220 + i * 4) = 0;
         *(s32*)(self + 0x230 + i * 4) = 0;
-        MENU_PANE_803FC(8, *playerNames)->hide();
+        MENU_PANE_803FC(8, playerNames[i])->hide();
     }
     *(s16*)(self + 0x24e) = -1;
     *(s16*)(self + 0x250) = -1;
@@ -3290,9 +3374,16 @@ extern "C" void* __ct__13Menu_803FCBC4Fv(u8* self) {
         }
     }
     const u64 (*playerRows)[9] = (const u64 (*)[9])(base + 0x4d0);
-    for (int i = 0; i < 4; i++) {
-        for (int j = 0; j < 9; j++) {
-            self[0x2ee + i * 9 + j] = *((u8*)MENU_PANE_803FC(8, playerRows[i][j]) + 0xb2);
+    {
+        int i;
+        const u64* tag;
+        u8* row;
+        for (i = 0; i < 4; i++) {
+            tag = playerRows[i];
+            row = self + i * 9;
+            for (int j = 0; j < 9; j++, tag++, row++) {
+                row[0x2ee] = *((u8*)MENU_PANE_803FC(8, *tag) + 0xb2);
+            }
         }
     }
     self[0x253] = *((u8*)MENU_PANE_803FC(8, ((const u64 (*)[4])(base + 0x7f8))[0][0]) + 0xb2);
@@ -3303,9 +3394,9 @@ extern "C" void* __ct__13Menu_803FCBC4Fv(u8* self) {
     MenuFadePanes803F(self, 8, bodyNames, 34, 0x2c4, lbl_8054372C);
     {
         int i;
-        u8* row;
-        for (i = 0; i < 4; i++, playerRows++) {
-            row = self + i * 9;
+        u8* rowAlphas;
+        for (i = 0, rowAlphas = self; i < 4; i++, rowAlphas += 9, playerRows++) {
+            u8* row = rowAlphas;
             const u64* names = *playerRows;
             MenuFadeRow803F(self, 8, names, 9, row, 0x2ee, lbl_8054372C);
         }
@@ -3344,9 +3435,16 @@ extern "C" void* __ct__13Menu_803FCBC4Fv(u8* self) {
         self[0x312 + i] = *((u8*)MENU_PANE_803FC(0xc, ruleNames[i]) + 0xb2);
     }
     const u64 (*ruleRows)[5] = (const u64 (*)[5])(base + 0x690);
-    for (int i = 0; i < 3; i++) {
-        for (int j = 0; j < 5; j++) {
-            self[0x326 + i * 5 + j] = *((u8*)MENU_PANE_803FC(0xc, ruleRows[i][j]) + 0xb2);
+    {
+        int i, j;
+        const u64* tag;
+        u8* row;
+        for (i = 0; i < 3; i++) {
+            tag = ruleRows[i];
+            row = self + i * 5;
+            for (j = 0; j < 5; j++, tag++, row++) {
+                row[0x326] = *((u8*)MENU_PANE_803FC(0xc, *tag) + 0xb2);
+            }
         }
     }
     const u64* ruleParts = (u64*)(base + 0x708);
@@ -3354,10 +3452,14 @@ extern "C" void* __ct__13Menu_803FCBC4Fv(u8* self) {
         self[0x335 + i] = *((u8*)MENU_PANE_803FC(0xc, ruleParts[i]) + 0xb2);
     }
     MenuFadePanes803F(self, 0xc, ruleNames, 20, 0x312, lbl_8054372C);
-    for (int i = 0; i < 3; i++, ruleRows++) {
-        u8* row = self + i * 5;
-        const u64* names = *ruleRows;
-        MenuFadeRow803F(self, 0xc, names, 5, row, 0x326, lbl_8054372C);
+    {
+        int i;
+        u8* rowAlphas;
+        for (i = 0, rowAlphas = self; i < 3; i++, rowAlphas += 5, ruleRows++) {
+            u8* row = rowAlphas;
+            const u64* names = *ruleRows;
+            MenuFadeRow803F(self, 0xc, names, 5, row, 0x326, lbl_8054372C);
+        }
     }
     MenuFadePanes803F(self, 0xc, ruleParts, 26, 0x335, lbl_8054372C);
     *(f32*)(self + 0x15c) = MENU_BOUNDS_803FC(0xc, 0x506d626162623037ULL)[0];
@@ -3478,7 +3580,7 @@ struct T803FC304 {
 
 // Run when the menu enters a state.
 PMF803FC46C lbl_804B0BDC[13] = {
-    &T803FC46C::fn_803F3324,
+    &T803FC46C::DataMenu_ResetPanePositions,
     &T803FC46C::fn_803F3310,
     &T803FC46C::fn_803F32E8,
     &T803FC46C::fn_803F2B78,

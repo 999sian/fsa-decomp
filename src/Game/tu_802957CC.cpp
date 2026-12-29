@@ -26,7 +26,7 @@ class JAISe;
 
 extern "C" char __vt__4HOUS[];
 extern "C" void ReleaseEmitter(s32);
-extern "C" void fn_80239914(void*, s32, void*);
+extern "C" void Players_RegisterArea(void*, s32, void*);
 extern "C" void __dt__5ActorFv(void*, s32);
 extern "C" void __dl__FPv(void*);
 extern "C" u8 Player_IsEnabled(s32 i);
@@ -42,11 +42,11 @@ extern "C" void* GetStageTypeName();
 extern "C" void AreaManager_ShakeRoom(void* mgr, s32 mode, f32 a, f32 b, s32 c);
 extern "C" void fn_802A20F0(void* mgr, void* v, s32 a, s32 room, s32 c, s32 d);
 extern "C" void fn_802A1050(void* mgr, void* v);
-extern "C" void fn_8030C210(void* obj, void* v);
+extern "C" void Camera_AddFocusPoint(void* obj, void* v);
 extern "C" void fn_802C59B0(void* obj, const f32* offset);
-extern "C" void fn_802D8050(void* mgr, s32 kind, s32 a, s32 b);
+extern "C" void setRoomSwitch(void* mgr, s32 kind, s32 a, s32 b);
 extern "C" void* lbl_8053AC98;
-extern "C" void* lbl_8053AB10;
+extern "C" void* gGraphicsMgr;
 extern "C" f32 lbl_8046C238[];
 extern "C" s32 SpawnParticleEffect(s32 id, void* p, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
 extern "C" void Actor_PlaySound(void* a, s32 code, s32 z);
@@ -87,9 +87,9 @@ extern "C" void* fn_8020D58C(void);
 extern "C" u8 fn_8020D6AC(void* a, s32 room, void* v, void* h, s32 c);
 extern "C" u8 fn_802A1490(void* g, void* v);
 extern "C" u8 fn_8023B0F4(s32 idx, void* box, s32 room, s32 a, f32 f);
-extern "C" const Vec lbl_8046C268[];
-extern "C" f32 lbl_8046C298[];
-extern "C" u8 fn_802957CC(void* p, u8 mode);
+extern "C" const Vec sHousProbeStep[];
+extern "C" f32 sHousPlayerStep[];
+extern "C" u8 Hous_CanPush(void* p, u8 mode);
 extern "C" s32 CountPlayersStandingOn(void* h);
 extern "C" s32 fn_80238BC4(void* h);
 extern "C" s32 fn_80239470(void* box, s32 room, void* h);
@@ -242,7 +242,7 @@ static inline void PushStampGrid(char* self) {
     }
 }
 
-// The four ways a house can be pushed, as fn_802957CC takes them.
+// The four ways a house can be pushed, as Hous_CanPush takes them.
 enum HousPushDir { HOUS_PUSH_NONE = -1, HOUS_PUSH_RIGHT = 0, HOUS_PUSH_LEFT = 1, HOUS_PUSH_DOWN = 2, HOUS_PUSH_UP = 3 };
 
 // Actor 'HOUS': a house of 6x6 tiles that players can push around, one tile at a time.
@@ -267,7 +267,13 @@ struct HousObj {
     u8 tilesPlaced;            // 0x24C: its tiles are in the room map, so it's solid
     u8 pad24D[0x250 - 0x24d];
     JGeometry::TVec3f push;    // 0x250: what's left of the push
-    u8 pad25C[0x2ac - 0x25c];
+    s32 followers[4];          // 0x25C: handles of the actors pushed along with it
+    s32 riders[4];             // 0x26C: handles of the actors carried by position
+    s32 flames[8];             // 0x27C: handles
+    s32 followerCount;         // 0x29C
+    s32 riderCount;            // 0x2A0
+    s32 flameCount;            // 0x2A4
+    u8 pad2A8[0x2ac - 0x2a8];
     s32 slideFade;             // 0x2AC: rises to 128 while it's pushed, then falls back to 0
     u8 pad2B0[0x2b4 - 0x2b0];
     u8 areaClear;              // 0x2B4: from houseIsClearBox
@@ -277,10 +283,13 @@ struct HousObj {
     u8 pushed;                 // 0x2B8
     u8 field_2B9;
     u8 isBlownAway;            // 0x2BA: see Hous_UpdateBlownAway
-    u8 isDestroyed;            // 0x2BB: set by fn_80295C40
-    u8 pad2BC[0x2c0 - 0x2bc];
+    u8 isDestroyed;            // 0x2BB: set by Hous_Destroy
+    u8 playerInRange[4];       // 0x2BC: per player, set by Hous_Destroy
     u8 pushJustEnded;          // 0x2C0: no new push in the first frame after one
-    u8 pad2C1[0x3b0 - 0x2c1];
+    u8 pad2C1[0x310 - 0x2c1];
+    void* emitters[4];         // 0x310: push effects
+    u16 savedUpper[6][6];      // 0x320: room map tiles under the house, layer 1
+    u16 savedLower[6][6];      // 0x368: and layer 0
     u16 tiles[6][6];           // 0x3B0: the house's own tiles, by column
 };
 
@@ -364,98 +373,119 @@ static inline JGeometry::TBox2f* ScrollBoundsOf(char* self) {
 }
 
 
-extern "C" u8 fn_802957CC(void* p, u8 mode) {
-    char* self = (char*)p;
-    u8 ok = 1;
+#pragma opt_lifetimes off
+// Whether the house can be pushed one step in direction `dir` (HousPushDir). It moves the house 28 units
+// that way for a moment and tests a row of six points (16 apart) just past the leading edge: each must be
+// on the map (fn_802A1490) and hit no collision rect. If that fails, the push is still allowed unless a
+// player standing in the house's box would end up off the map or in a wall when carried 16 units along.
+// The house's position, velocity and box are put back afterwards.
+extern "C" u8 Hous_CanPush(void* house, u8 dir) {
+    struct HitHelper {
+        static inline void* handleOf(char* self) {
+            return *(void**)(self + 0x198);
+        }
+        static inline u8 testRow(char* self, void* pos, s32& room) {
+            return ((RectLists*)fn_8020D58C())->hits(room = RoomOf(self), pos, *(void**)(self + 0x198));
+        }
+        static inline u8 test(char* self, void* pos, s32& room) {
+            s32 r;
+            void* h = handleOf(self);
+            room = RoomOf(self);
+            r = room;
+            return ((RectLists*)fn_8020D58C())->hits(r, pos, h);
+        }
+    };
+    char* self = (char*)house;
+    u8 canPush = 1;
     s32 room;
 
-    JGeometry::TVec3f save(*(JGeometry::TVec3f*)(self + 0xc));
-    f32 dx = lbl_8046C268[mode].x;
-    f32 dy = lbl_8046C268[mode].y;
-    f32 dz = lbl_8046C268[mode].z;
-    ((JGeometry::TVec3f*)(self + 0x3c))->set(dx, dy, dz);
+    JGeometry::TVec3f savedPos(*(JGeometry::TVec3f*)(self + 0xc));
+    f32 stepX = sHousProbeStep[dir].x;
+    f32 stepY = sHousProbeStep[dir].y;
+    f32 stepZ = sHousProbeStep[dir].z;
+    ((JGeometry::TVec3f*)(self + 0x3c))->set(stepX, stepY, stepZ);
     *(JGeometry::TVec3f*)(self + 0xc) += *(JGeometry::TVec3f*)(self + 0x3c);
     *(f32*)(self + 0x60) = -44.0f;
     *(f32*)(self + 0x64) = -44.0f;
     *(f32*)(self + 0x68) = 44.0f;
     *(f32*)(self + 0x6c) = 44.0f;
 
-    JGeometry::TBox2f area;
+    JGeometry::TBox2f screen;
     room = RoomOf(self);
-    area = *((ScreenScroll*)GetAreaManager())->bounds(room);
-    area.i.x -= -32.0f;
-    area.i.y -= -32.0f;
-    area.f.x += -32.0f;
+    screen = *((ScreenScroll*)GetAreaManager())->bounds(room);
+    screen.i.x -= -32.0f;
+    screen.i.y -= -32.0f;
+    screen.f.x += -32.0f;
 
-    JGeometry::TVec3f pos(*(JGeometry::TVec3f*)(self + 0xc));
-    pos.z = 0.0f;
+    JGeometry::TVec3f probe(*(JGeometry::TVec3f*)(self + 0xc));
+    probe.z = 0.0f;
     if (false) {
-        fn_802A1490(lbl_8053AC98, &area);
+        fn_802A1490(lbl_8053AC98, &screen);
     }
 
-    if (mode == 0 || mode == 1) {
-        if (mode == 0) {
-            pos.x += *(f32*)(self + 0x68);
-            pos.x += 8.0f;
+    if (dir == HOUS_PUSH_RIGHT || dir == HOUS_PUSH_LEFT) {
+        if (dir == HOUS_PUSH_RIGHT) {
+            probe.x += *(f32*)(self + 0x68);
+            probe.x += 8.0f;
         } else {
-            pos.x += *(f32*)(self + 0x60);
-            pos.x -= 8.0f;
+            probe.x += *(f32*)(self + 0x60);
+            probe.x -= 8.0f;
         }
-        pos.y += *(f32*)(self + 0x64);
-        pos.y += 8.0f;
+        probe.y += *(f32*)(self + 0x64);
+        probe.y += 8.0f;
         for (s32 i = 0; i < 6; i++) {
-            if (!fn_802A1490(lbl_8053AC98, &pos) ||
-                ((RectLists*)fn_8020D58C())->hits(room = RoomOf(self), &pos, *(void**)(self + 0x198)) == 1) {
-                ok = 0;
+            if (!fn_802A1490(lbl_8053AC98, &probe) ||
+                HitHelper::testRow(self, &probe, room) == 1) {
+                canPush = 0;
                 break;
             }
-            pos.y += 16.0f;
+            probe.y += 16.0f;
         }
     } else {
-        if (mode == 2) {
-            pos.y += *(f32*)(self + 0x6c);
-            pos.y += 8.0f;
+        if (dir == HOUS_PUSH_DOWN) {
+            probe.y += *(f32*)(self + 0x6c);
+            probe.y += 8.0f;
         } else {
-            pos.y += *(f32*)(self + 0x64);
-            pos.y -= 8.0f;
+            probe.y += *(f32*)(self + 0x64);
+            probe.y -= 8.0f;
         }
-        pos.x += *(f32*)(self + 0x60);
-        pos.x += 8.0f;
+        probe.x += *(f32*)(self + 0x60);
+        probe.x += 8.0f;
         for (s32 i = 0; i < 6; i++) {
-            if (!fn_802A1490(lbl_8053AC98, &pos) ||
-                ((RectLists*)fn_8020D58C())->hits(RoomOf(self), &pos, *(void**)(self + 0x198)) == 1) {
-                ok = 0;
+            if (!fn_802A1490(lbl_8053AC98, &probe) ||
+                HitHelper::test(self, &probe, room) == 1) {
+                canPush = 0;
                 break;
             }
-            pos.x += 16.0f;
+            probe.x += 16.0f;
         }
     }
 
-    if (!ok) {
-        ok = 1;
+    if (!canPush) {
+        canPush = 1;
         JGeometry::TBox2f box;
         box.i.x = *(f32*)(self + 0x60);
         box.i.y = *(f32*)(self + 0x64);
         box.f.x = *(f32*)(self + 0x68);
         box.f.y = *(f32*)(self + 0x6c);
         box.addPos(*(JGeometry::TVec2f*)(self + 0xc));
-        for (s32 i = 0; i < 4; i++) {
-            if (fn_8023B0F4(i, &box, *(s32*)(self + 4), 0, 0.0f)) {
-                JGeometry::TVec3f* v = (JGeometry::TVec3f*)GetPlayerPosition(i);
-                JGeometry::TVec3f q;
-                JGeometry::TVec3f ofs;
-                ofs.set(((JGeometry::TVec3f*)lbl_8046C298)[mode]);
-                q = *v;
-                q += ofs;
-                if (fn_802A1490(lbl_8053AC98, &q) != 1 ||
-                    ((RectLists*)fn_8020D58C())->hits(RoomOf(self), &q, *(void**)(self + 0x198))) {
-                    ok = 0;
+        for (s32 player = 0; player < 4; player++) {
+            if (fn_8023B0F4(player, &box, *(s32*)(self + 4), 0, 0.0f)) {
+                JGeometry::TVec3f* playerPos = (JGeometry::TVec3f*)GetPlayerPosition(player);
+                JGeometry::TVec3f movedPos;
+                JGeometry::TVec3f step;
+                step.set(((JGeometry::TVec3f*)sHousPlayerStep)[dir]);
+                movedPos = *playerPos;
+                movedPos += step;
+                if (fn_802A1490(lbl_8053AC98, &movedPos) != 1 ||
+                    HitHelper::test(self, &movedPos, room)) {
+                    canPush = 0;
                 }
             }
         }
     }
 
-    *(JGeometry::TVec3f*)(self + 0xc) = save;
+    *(JGeometry::TVec3f*)(self + 0xc) = savedPos;
     *(f32*)(self + 0x3c) = 0.0f;
     *(f32*)(self + 0x40) = 0.0f;
     *(f32*)(self + 0x44) = 0.0f;
@@ -463,66 +493,69 @@ extern "C" u8 fn_802957CC(void* p, u8 mode) {
     *(f32*)(self + 0x64) = -48.0f;
     *(f32*)(self + 0x68) = 48.0f;
     *(f32*)(self + 0x6c) = 48.0f;
-    return ok;
+    return canPush;
 }
-
-#pragma opt_common_subs off
-#pragma opt_strength_reduction off
-extern "C" void fn_80295C40(void* p) {
+#pragma opt_lifetimes reset
+// Destroys the house: marks which players in its destination room are in range, plays the collapse
+// effects (smoke depends on the stage type) and sound, stops its emitters and puts out its linked flames.
+extern "C" void Hous_Destroy(HousObj* house) {
+    s32 room;
     s32 i;
-    s32 n;
-    char* pc;
-    char* q;
+    char* stageType;
+    char* link;
     s32 j;
 
     for (i = 0; i < 4; i++) {
         if (Player_IsEnabled(i) != 0 && IsPlayerLinked(i) == 0) {
-            n = (*(u32*)((char*)p + 0x90) >> 7) & 0x1f;
-            n = n == 0 ? 0 : n + 7;
-            if (n == GetPlayerRoom(i)) {
-                n = *(s32*)((char*)p + 4);
-                if (fn_802317F0(i, n, GetPlayerPosition(i), (void*)((u32)p + 0xc), 0x1f) != 0) {
-                    *((char*)p + (i + 0x2bc)) = 1;
+            room = (*(u32*)((char*)house + 0x90) >> HOUSE_DESTINATION_SHIFT) & HOUSE_DESTINATION_MASK;
+            room = room == 0 ? 0 : room + HOUSE_DESTINATION_ROOM_BIAS;
+            if (room == GetPlayerRoom(i)) {
+                room = house->room;
+                if (fn_802317F0(i, room, GetPlayerPosition(i), &house->pos, 0x1f) != 0) {
+                    house->playerInRange[i] = 1;
                 } else {
-                    n = *(s32*)((char*)p + 4);
-                    *((char*)p + (i + 0x2bc)) = fn_802317F0(i, n, GetPlayerPosition(i), (void*)((u32)p + 0xc), 0x21);
+                    room = house->room;
+                    house->playerInRange[i] = fn_802317F0(i, room, GetPlayerPosition(i), &house->pos, 0x21);
                 }
             }
         }
     }
 
     GetAreaManager();
-    pc = (char*)GetStageTypeName();
-    SpawnParticleEffect(*(u32*)((char*)p + 4), (char*)p + 0xc, 1.0f, 0x82, 1, 0, 0, 0, 1);
-    SpawnParticleEffect(*(u32*)((char*)p + 4), (char*)p + 0xc, 1.0f, 0x83, 1, 0, 0, 0, 1);
-    SpawnParticleEffect(*(u32*)((char*)p + 4), (char*)p + 0xc, 1.0f, 0x84, 1, 0, 0, 0, 1);
-    if (*pc == 'r' || *pc == 's') {
-        SpawnParticleEffect(*(u32*)((char*)p + 4), (char*)p + 0xc, 1.0f, 0x80, 1, 0, 0, 0, 1);
+    stageType = (char*)GetStageTypeName();
+    SpawnParticleEffect(house->room, &house->pos, 1.0f, 0x82, 1, 0, 0, 0, 1);
+    SpawnParticleEffect(house->room, &house->pos, 1.0f, 0x83, 1, 0, 0, 0, 1);
+    SpawnParticleEffect(house->room, &house->pos, 1.0f, 0x84, 1, 0, 0, 0, 1);
+    if (*stageType == 'r' || *stageType == 's') {
+        SpawnParticleEffect(house->room, &house->pos, 1.0f, 0x80, 1, 0, 0, 0, 1);
     } else {
-        SpawnParticleEffect(*(u32*)((char*)p + 4), (char*)p + 0xc, 1.0f, 0x81, 1, 0, 0, 0, 1);
+        SpawnParticleEffect(house->room, &house->pos, 1.0f, 0x81, 1, 0, 0, 0, 1);
     }
-    Actor_PlaySound(p, 0x30092, 0);
+    Actor_PlaySound(house, 0x30092, 0);
 
-    q = (char*)p;
+    struct HousEmit {
+        u8 pad[0x2fc];
+        JPABaseEmitter* e[2][2];
+    };
     for (s32 row = 0; row < 2; row++) {
         for (s32 col = 0; col < 2; col++) {
-            JPABaseEmitter* emitter = *(JPABaseEmitter**)(q + 0x2fc + col * 4);
+            JPABaseEmitter* emitter = ((HousEmit*)house)->e[row][col];
             if (emitter != 0) {
                 emitter->becomeInvalidEmitter();
-                *(JPABaseEmitter**)(q + 0x2fc + col * 4) = 0;
+                ((HousEmit*)house)->e[row][col] = 0;
             }
         }
-        q += 8;
     }
 
-    for (j = 0, q = (char*)p; j < *(s32*)((char*)p + 0x2a4); q += 4, j++) {
-        char* actor = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(q + 0x27c));
-        if (actor != 0) {
-            *(u8*)(actor + 0x11c) = 0;
+    // Walks HOUSLinks::flames (0x27C).
+    for (link = (char*)house, j = 0; j < ((HOUSLinks*)house)->flameCount; link += 4, j++) {
+        char* flame = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(link + 0x27c));
+        if (flame != 0) {
+            *(u8*)(flame + 0x11c) = 0; // inactive
         }
     }
 
-    *(u8*)((char*)p + 0x2bb) = 1;
+    house->isDestroyed = 1;
 }
 #pragma opt_strength_reduction reset
 #pragma opt_common_subs reset
@@ -663,8 +696,8 @@ extern "C" void fn_802961AC(void* house) {
     }
 }
 
-extern "C" u8* lbl_8053AAF8;
-extern "C" void fn_802F6CF4(void* obj, JGeometry::TVec3f* pos, void* res, DrawRec* rec);
+extern "C" u8* gGameContext;
+extern "C" void SpriteMgr_DrawTileMap(void* obj, JGeometry::TVec3f* pos, void* res, DrawRec* rec);
 extern "C" s32 GetPlayerDrawSubLayer(s32);
 extern "C" u8 GetPlayerDrawLayer(s32);
 // HOUS draw (vtable slot 6): draws the house on the TV, while its tiles are in the room map
@@ -702,11 +735,11 @@ extern "C" void fn_802965BC(HousObj* house)
                 lowerModel = rodata->house2;
             }
             if (self->room < 8) {
-                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('SMP ', lowerModel), &rec);
+                SpriteMgr_DrawTileMap(((void**)gGraphicsMgr)[8], &pos, (*(ResMgr**)(gGameContext + GAME_UI_ARCHIVE))->getRes('SMP ', lowerModel), &rec);
             }
             rec.mLayer++;
             if (self->room < 8) {
-                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('SMP ', rodata->house1), &rec);
+                SpriteMgr_DrawTileMap(((void**)gGraphicsMgr)[8], &pos, (*(ResMgr**)(gGameContext + GAME_UI_ARCHIVE))->getRes('SMP ', rodata->house1), &rec);
             }
             rec.mLayer--;
         } else if (self->type == HOUS_ROOM) {
@@ -718,11 +751,11 @@ extern "C" void fn_802965BC(HousObj* house)
                 upperModel = rodata->room1Top;
             }
             if (self->room < 8) {
-                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('SMP ', lowerModel), &rec);
+                SpriteMgr_DrawTileMap(((void**)gGraphicsMgr)[8], &pos, (*(ResMgr**)(gGameContext + GAME_UI_ARCHIVE))->getRes('SMP ', lowerModel), &rec);
             }
             rec.mLayer++;
             if (self->room < 8) {
-                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('SMP ', upperModel), &rec);
+                SpriteMgr_DrawTileMap(((void**)gGraphicsMgr)[8], &pos, (*(ResMgr**)(gGameContext + GAME_UI_ARCHIVE))->getRes('SMP ', upperModel), &rec);
             }
             rec.mLayer--;
             pos.y += 48.0f;
@@ -734,21 +767,21 @@ extern "C" void fn_802965BC(HousObj* house)
                 upperModel = rodata->room1Bottom;
             }
             if (self->room < 8) {
-                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('SMP ', lowerModel), &rec);
+                SpriteMgr_DrawTileMap(((void**)gGraphicsMgr)[8], &pos, (*(ResMgr**)(gGameContext + GAME_UI_ARCHIVE))->getRes('SMP ', lowerModel), &rec);
             }
             rec.mLayer++;
             if (self->room < 8) {
-                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('SMP ', upperModel), &rec);
+                SpriteMgr_DrawTileMap(((void**)gGraphicsMgr)[8], &pos, (*(ResMgr**)(gGameContext + GAME_UI_ARCHIVE))->getRes('SMP ', upperModel), &rec);
             }
             rec.mLayer--;
         } else {
             lowerModel = rodata->house3;
             if (self->room < 8) {
-                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('SMP ', lowerModel), &rec);
+                SpriteMgr_DrawTileMap(((void**)gGraphicsMgr)[8], &pos, (*(ResMgr**)(gGameContext + GAME_UI_ARCHIVE))->getRes('SMP ', lowerModel), &rec);
             }
             rec.mLayer++;
             if (self->room < 8) {
-                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + GAME_UI_ARCHIVE))->getRes('SMP ', rodata->house31), &rec);
+                SpriteMgr_DrawTileMap(((void**)gGraphicsMgr)[8], &pos, (*(ResMgr**)(gGameContext + GAME_UI_ARCHIVE))->getRes('SMP ', rodata->house31), &rec);
             }
             rec.mLayer--;
         }
@@ -758,17 +791,17 @@ extern "C" void fn_802965BC(HousObj* house)
 extern "C" u8 fn_8022D75C(s32 i);
 extern "C" u8 fn_80236E3C(s32 i);
 extern "C" u8 fn_80239C00(s32 i, void* box, s32 room);
-extern "C" u8 fn_8022F9E4(s32 i, void* handle, s32 a, s32 b);
+extern "C" u8 TryPlayerPickUpActor(s32 i, void* handle, s32 a, s32 b);
 extern "C" s32 fn_801F82CC(void* mgr, void* actor, u8 kind, f32 radius);
 extern "C" u8 fn_8023A30C();
 extern "C" void fn_8023B484(s32 i);
 extern "C" void fn_802D79A4(void* mgr, s32 i, f32 a, f32 b, f32 c);
 extern "C" void fn_8030C058(void* p, void* box);
 extern "C" void* GetPlayerPos(s32 i);
-extern "C" u8 fn_801F2B7C(void* p, s32 a, s32 b, s32 c);
+extern "C" u8 Actor_HitOverlappingPlayers(void* p, s32 a, s32 b, s32 c);
 extern "C" u8 fn_801F2B20(void* p, s32 a);
 extern "C" void fn_802984B0(void* p);
-extern "C" void fn_80298978(void* p);
+extern "C" void PushBlock_RegisterLinkedAreas(void* p);
 extern "C" void fn_80298C18(char* self);
 extern "C" void fn_80298FC4(char* self);
 extern "C" void fn_80299374(char* self);
@@ -843,8 +876,8 @@ static inline void saveHouseGrid(char* self) {
     gridBase.y += 8.0f;
     gridBase.z = 0.0f;
     JGeometry::TVec3f grid(gridBase);
-    char* row;
     s32 i, j;
+    char* row;
     char* col;
     for (i = 0, row = self; i < 6; i++, row += 0xc) {
         grid.y = gridBase.y;
@@ -1003,7 +1036,7 @@ static inline void housePushIncoming(char* self) {
             JGeometry::TBox2f bx;
             bx.set(-10.0f, -10.0f, 10.0f, 10.0f);
             bx.addPos(*(JGeometry::TVec2f*)(a + 0xc));
-            fn_80239914(&bx, 0, *(void**)(self + 0x198));
+            Players_RegisterArea(&bx, 0, *(void**)(self + 0x198));
         }
     }
 }
@@ -1067,18 +1100,20 @@ static inline void houseCarry(char* self, JGeometry::TVec3f d) {
 
 extern "C" void fn_80296A84(u8* this_) {
     char* self = (char*)this_;
+    s32 id;
+    char* a;
     char* e;
     JGeometry::TVec3f* pos = (JGeometry::TVec3f*)(self + 0xc);
     JGeometry::TVec3f* vel = (JGeometry::TVec3f*)(self + 0x3c);
     JGeometry::TVec3f* push = (JGeometry::TVec3f*)(self + 0x250);
 
     pos->set(*(JGeometry::TVec3f*)(self + 0x238));
-    for (s32 i = 0; i < 4; i++) {
+    for (u32 i = 0; i < 4; i++) {
         if (GetPlayerRoom(i) == HouseRoom(self)) {
             JGeometry::TBox2f area;
             area.set(*(JGeometry::TBox2f*)(self + 0x60));
             area.addPos(*(JGeometry::TVec2f*)(self + 0xc));
-            fn_8030C058(((void**)lbl_8053AB10)[9], &area);
+            fn_8030C058(((void**)gGraphicsMgr)[9], &area);
             break;
         }
     }
@@ -1102,14 +1137,17 @@ extern "C" void fn_80296A84(u8* this_) {
 
     switch (*(s32*)(self + 0x230)) {
     case 0: {
+        u32 tag;
+        s32 id;
+        s32 player;
         JGeometry::TBox2f box;
         box.set(*(JGeometry::TBox2f*)(self + 0x60));
         box.addPos(*(JGeometry::TVec2f*)(self + 0xc));
         fn_802984B0(self);
         if (push->isZero()) {
-            for (s32 i = 0; i < 4; i++) {
-                if (Player_IsEnabled(i) == 1 && fn_80236E3C(i) == 1 && fn_80239C00(i, &box, *(s32*)(self + 4)) &&
-                    fn_8022F9E4(i, *(void**)(self + 0x198), 1, 0)) {
+            for (player = 0; player < 4; player++) {
+                if (Player_IsEnabled(player) == 1 && fn_80236E3C(player) == 1 && fn_80239C00(player, &box, *(s32*)(self + 4)) &&
+                    TryPlayerPickUpActor(player, *(void**)(self + 0x198), 1, 0)) {
                     *(s32*)(self + 0x234) = 0x32;
                     clearHouseActors(self, 0x2a0, 0x26c);
                     clearHouseFollowers(self, 0x29c, 0x25c);
@@ -1122,10 +1160,10 @@ extern "C" void fn_80296A84(u8* this_) {
             break;
         }
         if (*(s32*)(self + 0x234) == 0) {
-            u32 tag = 'NULL';
-            s32 id = fn_801F82CC(GetActorPool(), self, 0, 32.0f);
+            tag = 'NULL';
+            id = fn_801F82CC(GetActorPool(), self, 0, 32.0f);
             if (id >= 0) {
-                char* a = (char*)ActorPool_GetByHandle(GetActorPool(), id);
+                a = (char*)ActorPool_GetByHandle(GetActorPool(), id);
                 if (a) {
                     tag = *(u32*)(a + 0x1a0);
                 }
@@ -1137,7 +1175,7 @@ extern "C" void fn_80296A84(u8* this_) {
                 *(s32*)(self + 0x230) = 3;
                 Actor_PlaySound(self, 0x3000f, 0);
                 vel->zero();
-                char* rng = (char*)lbl_8053AAF8;
+                char* rng = (char*)gGameContext;
                 *(u32*)(rng + GAME_RNG_SEED) = *(u32*)(rng + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
                 u32 bits = (*(u32*)(rng + GAME_RNG_SEED) >> 9) | 0x3f800000;
                 vel->z = 4.0f + (1.0f - 2.0f * (*(f32*)&bits - 1.0f));
@@ -1186,7 +1224,7 @@ extern "C" void fn_80296A84(u8* this_) {
                 break;
             }
 
-            fn_80298978(self);
+            PushBlock_RegisterLinkedAreas(self);
             housePushIncoming(self);
             *(u8*)(self + 0x2b4) = houseIsClearBox(self);
 
@@ -1267,7 +1305,7 @@ extern "C" void fn_80296A84(u8* this_) {
             }
         } else {
             if (*(u8*)(self + 0x2ba) == 0) {
-                fn_80298978(self);
+                PushBlock_RegisterLinkedAreas(self);
                 housePushIncoming(self);
             }
             --*(s32*)(self + 0x234);
@@ -1307,7 +1345,7 @@ extern "C" void fn_80296A84(u8* this_) {
                 JGeometry::TBox2f bx;
                 bx.set(-4.0f, -4.0f, 4.0f, 4.0f);
                 bx.addPos(*(JGeometry::TVec2f*)(self + i * 8 + 0x2dc));
-                fn_80239914(&bx, HouseRoom(self), *(void**)(self + 0x198));
+                Players_RegisterArea(&bx, HouseRoom(self), *(void**)(self + 0x198));
             }
             pos->set(*(JGeometry::TVec3f*)GetPlayerPos(*(s32*)(self + 0xc8)));
             if (!houseSamePos(*pos, *(JGeometry::TVec3f*)(self + 0x238), JGeometry::TUtil<f32>::epsilon())) {
@@ -1346,7 +1384,7 @@ extern "C" void fn_80296A84(u8* this_) {
                     }
                 }
                 ((ItemBase*)self)->v07();
-            } else if (fn_801F2B7C(self, 0, *(s32*)(self + 0xc8), 6) || fn_801F2B20(self, 0)) {
+            } else if (Actor_HitOverlappingPlayers(self, 0, *(s32*)(self + 0xc8), 6) || fn_801F2B20(self, 0)) {
                 for (s32 i = 0; i < 4; i++) {
                     if (GetPlayerRoom(i) == HouseRoom(self) && !IsPlayerLinked(i)) {
                         HitPlayerGroup(i, 1, GetPlayerPosition(i), 0);
@@ -1381,23 +1419,23 @@ extern "C" void fn_802984B0(void* actorObject) {
         minYLeftBox.set(*(JGeometry::TBox2f*)(actor + 0x60));
         minYLeftBox.addPos(*(JGeometry::TVec2f*)(actor + 0xc));
         minYLeftBox.f.y -= 40.0f;
-        fn_80239914(&minYLeftBox, *(s32*)(actor + 0x4), *(void**)(actor + 0x198));
+        Players_RegisterArea(&minYLeftBox, *(s32*)(actor + 0x4), *(void**)(actor + 0x198));
         break;
     case 1:
         minYLeftBox.set(*(f32*)(actor + 0x60), *(f32*)(actor + 0x64), 42.0f + *(f32*)(actor + 0x60), 42.0f + *(f32*)(actor + 0x64));
         minYLeftBox.addPos(*(JGeometry::TVec2f*)(actor + 0xc));
-        fn_80239914(&minYLeftBox, *(s32*)(actor + 0x4), *(void**)(actor + 0x198));
+        Players_RegisterArea(&minYLeftBox, *(s32*)(actor + 0x4), *(void**)(actor + 0x198));
         minYRightBox.set(*(f32*)(actor + 0x68) - 42.0f, *(f32*)(actor + 0x64), *(f32*)(actor + 0x68), 42.0f + *(f32*)(actor + 0x64));
         minYRightBox.addPos(*(JGeometry::TVec2f*)(actor + 0xc));
-        fn_80239914(&minYRightBox, *(s32*)(actor + 0x4), *(void**)(actor + 0x198));
+        Players_RegisterArea(&minYRightBox, *(s32*)(actor + 0x4), *(void**)(actor + 0x198));
         break;
     case 2:
         minYLeftBox.set(*(f32*)(actor + 0x60), *(f32*)(actor + 0x64), 42.0f + *(f32*)(actor + 0x60), *(f32*)(actor + 0x6c) - 40.0f);
         minYLeftBox.addPos(*(JGeometry::TVec2f*)(actor + 0xc));
-        fn_80239914(&minYLeftBox, *(s32*)(actor + 0x4), *(void**)(actor + 0x198));
+        Players_RegisterArea(&minYLeftBox, *(s32*)(actor + 0x4), *(void**)(actor + 0x198));
         minYRightBox.set(*(f32*)(actor + 0x68) - 42.0f, *(f32*)(actor + 0x64), *(f32*)(actor + 0x68), *(f32*)(actor + 0x6c) - 40.0f);
         minYRightBox.addPos(*(JGeometry::TVec2f*)(actor + 0xc));
-        fn_80239914(&minYRightBox, *(s32*)(actor + 0x4), *(void**)(actor + 0x198));
+        Players_RegisterArea(&minYRightBox, *(s32*)(actor + 0x4), *(void**)(actor + 0x198));
         break;
     }
     switch (*(s32*)(actor + 0x244)) {
@@ -1405,86 +1443,92 @@ extern "C" void fn_802984B0(void* actorObject) {
     case 1:
         maxYLeftBox.set(*(f32*)(actor + 0x60), *(f32*)(actor + 0x6c) - 42.0f, 42.0f + *(f32*)(actor + 0x60), *(f32*)(actor + 0x6c));
         maxYLeftBox.addPos(*(JGeometry::TVec2f*)(actor + 0xc));
-        fn_80239914(&maxYLeftBox, *(s32*)(actor + 0x4), *(void**)(actor + 0x198));
+        Players_RegisterArea(&maxYLeftBox, *(s32*)(actor + 0x4), *(void**)(actor + 0x198));
         maxYRightBox.set(*(f32*)(actor + 0x68) - 42.0f, *(f32*)(actor + 0x6c) - 42.0f, *(f32*)(actor + 0x68), *(f32*)(actor + 0x6c));
         maxYRightBox.addPos(*(JGeometry::TVec2f*)(actor + 0xc));
-        fn_80239914(&maxYRightBox, *(s32*)(actor + 0x4), *(void**)(actor + 0x198));
+        Players_RegisterArea(&maxYRightBox, *(s32*)(actor + 0x4), *(void**)(actor + 0x198));
         break;
     case 2:
         maxYLeftBox.set(*(f32*)(actor + 0x60), *(f32*)(actor + 0x6c) - 42.0f, 58.0f + *(f32*)(actor + 0x60), *(f32*)(actor + 0x6c));
         maxYLeftBox.addPos(*(JGeometry::TVec2f*)(actor + 0xc));
-        fn_80239914(&maxYLeftBox, *(s32*)(actor + 0x4), *(void**)(actor + 0x198));
+        Players_RegisterArea(&maxYLeftBox, *(s32*)(actor + 0x4), *(void**)(actor + 0x198));
         maxYRightBox.set(*(f32*)(actor + 0x68) - 26.0f, *(f32*)(actor + 0x6c) - 42.0f, *(f32*)(actor + 0x68), *(f32*)(actor + 0x6c));
         maxYRightBox.addPos(*(JGeometry::TVec2f*)(actor + 0xc));
-        fn_80239914(&maxYRightBox, *(s32*)(actor + 0x4), *(void**)(actor + 0x198));
+        Players_RegisterArea(&maxYRightBox, *(s32*)(actor + 0x4), *(void**)(actor + 0x198));
         break;
     }
     if (*(s32*)(actor + 0x2a8) > 0) {
         if (*(u8*)(actor + 0x2b6) == 0) {
             maxYCenterBox.set(40.0f + *(f32*)(actor + 0x60), *(f32*)(actor + 0x6c) - 16.0f, *(f32*)(actor + 0x68) - 40.0f, *(f32*)(actor + 0x6c));
             maxYCenterBox.addPos(*(JGeometry::TVec2f*)(actor + 0xc));
-            fn_80239914(&maxYCenterBox, *(s32*)(actor + 0x4), *(void**)(actor + 0x198));
+            Players_RegisterArea(&maxYCenterBox, *(s32*)(actor + 0x4), *(void**)(actor + 0x198));
         }
         if (*(u8*)(actor + 0x2b7) == 0) {
             minYCenterBox.set(40.0f + *(f32*)(actor + 0x60), *(f32*)(actor + 0x64), *(f32*)(actor + 0x68) - 40.0f, 16.0f + *(f32*)(actor + 0x64));
             minYCenterBox.addPos(*(JGeometry::TVec2f*)(actor + 0xc));
-            fn_80239914(&minYCenterBox, *(s32*)(actor + 0x4), *(void**)(actor + 0x198));
+            Players_RegisterArea(&minYCenterBox, *(s32*)(actor + 0x4), *(void**)(actor + 0x198));
         }
     }
 }
 
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void*, s32);
-extern "C" void fn_80239914(void*, s32, void*);
+extern "C" void Players_RegisterArea(void*, s32, void*);
 #pragma opt_lifetimes off
-extern "C" void fn_80298978(void* p) {
-    u8* ids = (u8*)p;
-    u8* centers = (u8*)p;
-    s32 i;
-    s32 flag;
-    s32 j;
-    u32 mode;
-    s32 key;
-    void* obj;
-    JGeometry::TVec3f pos;
-    JGeometry::TVec2f* center;
+// Register each linked block's area while displaced or when a corner passes the room check.
+extern "C" void PushBlock_RegisterLinkedAreas(void* block) {
+    u8* handleCursor = (u8*)block;
+    u8* centerCursor = (u8*)block;
+    s32 index;
+    s32 registerArea;
+    s32 corner;
+    u32 targetRoom;
+    s32 kind;
+    void* linkedBlock;
+    JGeometry::TVec3f probe;
+    JGeometry::TVec2f* entry;
     JGeometry::TBox2f box;
-    JGeometry::TVec3f* v;
+    JGeometry::TVec3f* offset;
 
-    for (i = 0; i < *(s32*)((char*)p + 0x29c); ids += 4, centers += 8, i++) {
-        obj = ActorPool_GetByHandle(GetActorPool(), *(s32*)(ids + 0x25c));
-        flag = 0;
-        if (obj != 0) {
-            v = (JGeometry::TVec3f*)((char*)p + 0x250);
-            u8 zero = v->isZero();
-            if (zero == 0) {
-                flag = 1;
+    for (index = 0; index < ((PushBlockLayout*)block)->linkCount; handleCursor += 4, centerCursor += 8, index++) {
+        linkedBlock = ActorPool_GetByHandle(GetActorPool(), ((PushBlockLayout*)handleCursor)->linkedHandles[0]);
+        registerArea = 0;
+        if (linkedBlock != 0) {
+            offset = (JGeometry::TVec3f*)((PushBlockLayout*)block)->offset;
+            u8 atRest = offset->isZero();
+            if (atRest == 0) {
+                registerArea = 1;
             } else {
-                for (j = 0; j < 4; j++) {
-                    JGeometry::setTVec3f((f32*)((char*)obj + 0x238), &pos.x);
-                    key = *(u32*)((char*)obj + 0x90) & 0x7f;
-                    f32 x = 8.0f * (f32)((j & 1) > 0) - 4.0f;
-                    f32 y = 8.0f * (f32)((j & 2) > 0) - 4.0f;
-                    pos.x += x;
-                    pos.y += y;
-                    if (key == 0 || key == 3) { pos.y += -16.0f; }
-                    else if (key == 1 || key == 2) { pos.y += 16.0f; }
-                    else if (key == 0x17) { pos.x += 16.0f; }
-                    else if (key == 0x18) { pos.x += -16.0f; }
-                    int room = (*(u32*)((char*)obj + 0x90) >> 24) & 7;
-                    if (((ItemBase*)p)->v17(room == 0 ? room : room + 7, &pos.x) == 1U) {
-                        flag = 1;
+                for (corner = 0; corner < 4; corner++) {
+                    JGeometry::setTVec3f(((PushBlockLayout*)linkedBlock)->probeOrigin, &probe.x);
+                    kind = ((PushBlockLayout*)linkedBlock)->spawnParam & 0x7f;
+                    f32 dx = 8.0f * (f32)((corner & 1) > 0) - 4.0f;
+                    f32 dy = 8.0f * (f32)((corner & 2) > 0) - 4.0f;
+                    probe.x += dx;
+                    probe.y += dy;
+                    if (kind == 0 || kind == 3) {
+                        probe.y += -16.0f;
+                    } else if (kind == 1 || kind == 2) {
+                        probe.y += 16.0f;
+                    } else if (kind == 0x17) {
+                        probe.x += 16.0f;
+                    } else if (kind == 0x18) {
+                        probe.x += -16.0f;
+                    }
+                    int room = (((PushBlockLayout*)linkedBlock)->spawnParam >> 24) & 7;
+                    if (((ItemBase*)block)->v17(room == 0 ? room : room + 7, &probe.x) == 1U) {
+                        registerArea = 1;
                         break;
                     }
                 }
             }
-            if (flag == 1) {
-                center = (JGeometry::TVec2f*)centers;
+            if (registerArea == 1) {
+                entry = (JGeometry::TVec2f*)centerCursor;
                 box.set(-10.0f, -10.0f, 10.0f, 10.0f);
-                box.addPos(*(JGeometry::TVec2f*)((char*)center + 0x2dc));
-                mode = (*(u32*)((char*)p + 0x90) >> 7) & 0x1f;
-                mode = mode == 0 ? 0 : mode + 7;
-                fn_80239914(&box, mode, *(void**)((char*)p + 0x198));
+                box.addPos(*(JGeometry::TVec2f*)((PushBlockLayout*)entry)->areaCenters[0]);
+                targetRoom = (((PushBlockLayout*)block)->spawnParam >> 7) & 0x1f;
+                targetRoom = targetRoom == 0 ? 0 : targetRoom + 7;
+                Players_RegisterArea(&box, targetRoom, ((PushBlockLayout*)block)->roomHandle);
             }
         }
     }
@@ -1545,7 +1589,7 @@ extern "C" void fn_80298C18(char* self) {
         sampleOffset.y = entry[1];
         sampleOffset.z = entry[2];
         samplePosition += sampleOffset;
-        fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), &samplePosition);
+        Camera_AddFocusPoint(*(void**)((char*)gGraphicsMgr + 0x24), &samplePosition);
 
         remainingPush = &house->push;
         remainingPushSquared = remainingPush->squared();
@@ -1573,13 +1617,13 @@ extern "C" void fn_80298C18(char* self) {
                 roomFlag = (*(u32*)(self + 0x90) >> 12) & 0x1f;
                 if (roomFlag > 0) {
                     roomArrays = GetAreaManager();
-                    fn_802D8050(roomArrays, roomFlag, 0, 0xff);
+                    setRoomSwitch(roomArrays, roomFlag, 0, 0xff);
                 }
             } else {
                 roomFlag = (*(u32*)(self + 0x90) >> 17) & 0x1f;
                 if (roomFlag > 0) {
                     roomArrays = GetAreaManager();
-                    fn_802D8050(roomArrays, roomFlag, 0, 0xff);
+                    setRoomSwitch(roomArrays, roomFlag, 0, 0xff);
                 }
             }
             *(s32*)(self + 0x2cc) = 0;
@@ -1589,13 +1633,13 @@ extern "C" void fn_80298C18(char* self) {
                 roomFlag = (*(u32*)(self + 0x90) >> 12) & 0x1f;
                 if (roomFlag > 0) {
                     roomArrays = GetAreaManager();
-                    fn_802D8050(roomArrays, roomFlag, 1, 0xff);
+                    setRoomSwitch(roomArrays, roomFlag, 1, 0xff);
                 }
             } else {
                 roomFlag = (*(u32*)(self + 0x90) >> 17) & 0x1f;
                 if (roomFlag > 0) {
                     roomArrays = GetAreaManager();
-                    fn_802D8050(roomArrays, roomFlag, 1, 0xff);
+                    setRoomSwitch(roomArrays, roomFlag, 1, 0xff);
                 }
             }
         }
@@ -1605,10 +1649,10 @@ extern "C" void fn_80298C18(char* self) {
 extern "C" void AreaManager_ShakeRoom(void* mgr, s32 mode, f32 a, f32 b, s32 c);
 extern "C" void fn_802A20F0(void* mgr, void* v, s32 a, s32 room, s32 c, s32 d);
 extern "C" void fn_802A1050(void* mgr, void* v);
-extern "C" void fn_8030C210(void* obj, void* v);
-extern "C" void fn_802D8050(void* mgr, s32 kind, s32 a, s32 b);
+extern "C" void Camera_AddFocusPoint(void* obj, void* v);
+extern "C" void setRoomSwitch(void* mgr, s32 kind, s32 a, s32 b);
 extern "C" void* lbl_8053AC98;
-extern "C" void* lbl_8053AB10;
+extern "C" void* gGraphicsMgr;
 extern "C" f32 lbl_8046C238[];
 #pragma opt_common_subs off
 // Slide the house left, sample its edge tiles, and move its doors when the push ends.
@@ -1666,7 +1710,7 @@ extern "C" void fn_80298FC4(char* self) {
         sampleOffset.y = entry[1];
         sampleOffset.z = entry[2];
         samplePosition += sampleOffset;
-        fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), &samplePosition);
+        Camera_AddFocusPoint(*(void**)((char*)gGraphicsMgr + 0x24), &samplePosition);
 
         remainingPush = &house->push;
         remainingPushSquared = remainingPush->squared();
@@ -1694,13 +1738,13 @@ extern "C" void fn_80298FC4(char* self) {
                 roomFlag = (*(u32*)(self + 0x90) >> 17) & 0x1f;
                 if (roomFlag > 0) {
                     roomArrays = GetAreaManager();
-                    fn_802D8050(roomArrays, roomFlag, 0, 0xff);
+                    setRoomSwitch(roomArrays, roomFlag, 0, 0xff);
                 }
             } else {
                 roomFlag = (*(u32*)(self + 0x90) >> 12) & 0x1f;
                 if (roomFlag > 0) {
                     roomArrays = GetAreaManager();
-                    fn_802D8050(roomArrays, roomFlag, 0, 0xff);
+                    setRoomSwitch(roomArrays, roomFlag, 0, 0xff);
                 }
             }
             *(s32*)(self + 0x2cc) = 0;
@@ -1710,13 +1754,13 @@ extern "C" void fn_80298FC4(char* self) {
                 roomFlag = (*(u32*)(self + 0x90) >> 17) & 0x1f;
                 if (roomFlag > 0) {
                     roomArrays = GetAreaManager();
-                    fn_802D8050(roomArrays, roomFlag, 1, 0xff);
+                    setRoomSwitch(roomArrays, roomFlag, 1, 0xff);
                 }
             } else {
                 roomFlag = (*(u32*)(self + 0x90) >> 12) & 0x1f;
                 if (roomFlag > 0) {
                     roomArrays = GetAreaManager();
-                    fn_802D8050(roomArrays, roomFlag, 1, 0xff);
+                    setRoomSwitch(roomArrays, roomFlag, 1, 0xff);
                 }
             }
         }
@@ -1776,7 +1820,7 @@ extern "C" void fn_80299374(char* self) {
         sampleOffset.y = entry[1];
         sampleOffset.z = entry[2];
         samplePosition += sampleOffset;
-        fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), &samplePosition);
+        Camera_AddFocusPoint(*(void**)((char*)gGraphicsMgr + 0x24), &samplePosition);
 
         remainingPushSquared = house->push.squared();
         if (remainingPushSquared <= lbl_805406A8 * FLT_EPSILON) {
@@ -1804,12 +1848,12 @@ extern "C" void fn_80299374(char* self) {
             if (*(s32*)(self + 0x2cc) == 1) {
                 tileIndexOrFlag = (*(u32*)(self + 0x90) >> 22) & 0x1f;
                 if (tileIndexOrFlag > 0) {
-                    fn_802D8050(GetAreaManager(), tileIndexOrFlag, 0, 0xff);
+                    setRoomSwitch(GetAreaManager(), tileIndexOrFlag, 0, 0xff);
                 }
             } else {
                 tileIndexOrFlag = *(u32*)(self + 0x90) >> 27;
                 if (tileIndexOrFlag > 0) {
-                    fn_802D8050(GetAreaManager(), tileIndexOrFlag, 0, 0xff);
+                    setRoomSwitch(GetAreaManager(), tileIndexOrFlag, 0, 0xff);
                 }
             }
             *(s32*)(self + 0x2cc) = 0;
@@ -1818,12 +1862,12 @@ extern "C" void fn_80299374(char* self) {
             if (*(s32*)(self + 0x2cc) == 1) {
                 tileIndexOrFlag = (*(u32*)(self + 0x90) >> 22) & 0x1f;
                 if (tileIndexOrFlag > 0) {
-                    fn_802D8050(GetAreaManager(), tileIndexOrFlag, 1, 0xff);
+                    setRoomSwitch(GetAreaManager(), tileIndexOrFlag, 1, 0xff);
                 }
             } else {
                 tileIndexOrFlag = *(u32*)(self + 0x90) >> 27;
                 if (tileIndexOrFlag > 0) {
-                    fn_802D8050(GetAreaManager(), tileIndexOrFlag, 1, 0xff);
+                    setRoomSwitch(GetAreaManager(), tileIndexOrFlag, 1, 0xff);
                 }
             }
         }
@@ -1883,7 +1927,7 @@ extern "C" void fn_80299720(char* self) {
         probeOffset.y = offset[1];
         probeOffset.z = offset[2];
         probePos += probeOffset;
-        fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), &probePos);
+        Camera_AddFocusPoint(*(void**)((char*)gGraphicsMgr + 0x24), &probePos);
 
         remainingPushSq = house->push.squared();
         if (remainingPushSq <= lbl_805406A8 * FLT_EPSILON) {
@@ -1911,12 +1955,12 @@ extern "C" void fn_80299720(char* self) {
             if (*(s32*)(self + 0x2cc) == 1) {
                 switchId = *(u32*)(self + 0x90) >> 27;
                 if (switchId > 0) {
-                    fn_802D8050(GetAreaManager(), switchId, 0, 0xff);
+                    setRoomSwitch(GetAreaManager(), switchId, 0, 0xff);
                 }
             } else {
                 switchId = (*(u32*)(self + 0x90) >> 22) & 0x1f;
                 if (switchId > 0) {
-                    fn_802D8050(GetAreaManager(), switchId, 0, 0xff);
+                    setRoomSwitch(GetAreaManager(), switchId, 0, 0xff);
                 }
             }
             *(s32*)(self + 0x2cc) = 0;
@@ -1925,19 +1969,19 @@ extern "C" void fn_80299720(char* self) {
             if (*(s32*)(self + 0x2cc) == 1) {
                 switchId = *(u32*)(self + 0x90) >> 27;
                 if (switchId > 0) {
-                    fn_802D8050(GetAreaManager(), switchId, 1, 0xff);
+                    setRoomSwitch(GetAreaManager(), switchId, 1, 0xff);
                 }
             } else {
                 switchId = (*(u32*)(self + 0x90) >> 22) & 0x1f;
                 if (switchId > 0) {
-                    fn_802D8050(GetAreaManager(), switchId, 1, 0xff);
+                    setRoomSwitch(GetAreaManager(), switchId, 1, 0xff);
                 }
             }
         }
     }
 }
 #pragma opt_common_subs reset
-extern "C" u8 fn_802957CC(void* p, u8 mode);
+extern "C" u8 Hous_CanPush(void* p, u8 mode);
 extern "C" s32 CountPlayersStandingOn(void* h);
 extern "C" s32 fn_80238BC4(void* h);
 extern "C" s32 fn_80239470(void* box, s32 room, void* h);
@@ -2110,7 +2154,7 @@ extern "C" void fn_80299AD0(char* house) {
         }
         probePosition.y += 16.0f;
     }
-    if (!fn_802957CC(house, HOUS_PUSH_RIGHT)) {
+    if (!Hous_CanPush(house, HOUS_PUSH_RIGHT)) {
         pathClear = 0;
     }
     if (pathClear != 1) {
@@ -2207,7 +2251,7 @@ extern "C" void fn_80299FB0(char* self) {
         }
         tilePos.y += 16.0f;
     }
-    if (!fn_802957CC(self, HOUS_PUSH_LEFT)) {
+    if (!Hous_CanPush(self, HOUS_PUSH_LEFT)) {
         canMove = 0;
     }
     if (canMove != 1) {
@@ -2307,7 +2351,7 @@ extern "C" void fn_8029A494(char* self) {
         }
         tilePos.x += 16.0f;
     }
-    if (!fn_802957CC(self, HOUS_PUSH_DOWN)) {
+    if (!Hous_CanPush(self, HOUS_PUSH_DOWN)) {
         canMove = 0;
     }
     if (canMove != 1) {
@@ -2432,7 +2476,7 @@ extern "C" void fn_8029A974(char* house) {
         }
         probePosition.x += 16.0f;
     }
-    if (!fn_802957CC(house, 3)) {
+    if (!Hous_CanPush(house, 3)) {
         canMove = 0;
     }
     if (canMove != 1) {

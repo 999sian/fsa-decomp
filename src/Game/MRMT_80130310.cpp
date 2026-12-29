@@ -10,7 +10,7 @@ extern "C" u8* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" void v03__5ActorFv(void* this_);
 extern "C" void detach__5ActorFv(void* this_);
 extern "C" void fn_80230534(s32 idx);
-extern "C" u8* lbl_8053AB10;
+extern "C" u8* gGraphicsMgr;
 
 /* MrmtActor::mState */
 enum MrmtState {
@@ -115,9 +115,9 @@ extern "C" void* fn_80130310(void* this_, short how) {
 }
 
 extern "C" Vec* GetPlayerPosition(s32 idx);
-extern "C" s32 fn_801CD950(f32* p, f32 a, f32 b);
+extern "C" s32 ApproachByStep(f32* p, f32 a, f32 b);
 extern "C" void fn_80230BF4(s32 idx, s32 quad);
-extern "C" void fn_80230498(s32 idx, Vec* v, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void SetPlayerPoseAtPosition(s32 idx, Vec* v, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_802303FC(s32 idx, Vec* v, s32 a);
 extern "C" s32 ClassifyBamAngleToQuadrant(u16 angle);
 extern "C" s32 fn_80130370(u8* p) {
@@ -142,13 +142,13 @@ extern "C" s32 fn_80130370(u8* p) {
         quad = ClassifyBamAngleToQuadrant(angle);
         f32 s = JMath::sincosTable_.sinShort(angle);
         f32 c = JMath::sincosTable_.cosShort(angle);
-        if (fn_801CD950(&v.x, pos.x, s)) {
+        if (ApproachByStep(&v.x, pos.x, s)) {
             ret = 0;
             a = false;
         } else {
             a = true;
         }
-        if (fn_801CD950(&v.y, pos.y, c)) {
+        if (ApproachByStep(&v.y, pos.y, c)) {
             ret = 0;
             b = false;
         } else {
@@ -157,7 +157,7 @@ extern "C" s32 fn_80130370(u8* p) {
         fn_80230BF4(i, quad);
         if (a && b) {
             fn_80230BF4(i, 3);
-            fn_80230498(i, GetPlayerPosition(i), 0x3f, 0xff, -0x80, -0x80, 1);
+            SetPlayerPoseAtPosition(i, GetPlayerPosition(i), 0x3f, 0xff, -0x80, -0x80, 1);
         } else {
             fn_802303FC(i, &v, 0xff);
         }
@@ -175,7 +175,7 @@ extern "C" void* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void* a, s32 b);
 extern "C" void fn_80125BF4(void);
 extern "C" u8 fn_803865B8(s32 idx);
-extern "C" void fn_80388EEC(s32 idx);
+extern "C" void Talk_TryFinish(s32 idx);
 #pragma optimization_level 3
 // Per-frame update of MRMT: waits for the room's switch, lines up the four players, then shows the
 // conversation's messages one after the other, with the camera held on the scene.
@@ -184,7 +184,7 @@ extern "C" void fn_801306BC(u8* this_) {
     v03__5ActorFv(self);
     s32 state = self->mState;
     if (state >= MRMT_STATE_LINE_UP && state <= MRMT_STATE_TALKING) {
-        u8* camera = *(u8**)(lbl_8053AB10 + 0x24);
+        u8* camera = *(u8**)(gGraphicsMgr + 0x24);
         camera[0x179] = 1;
         f32 lower;
         f32 upper;
@@ -193,7 +193,7 @@ extern "C" void fn_801306BC(u8* this_) {
         f32 x;
         halfHeight = lbl_8053CC88;
         y = self->mPos.y;
-        camera = *(u8**)(lbl_8053AB10 + 0x24);
+        camera = *(u8**)(gGraphicsMgr + 0x24);
         upper = halfHeight + y;
         x = self->mPos.x;
         lower = y - halfHeight;
@@ -225,7 +225,7 @@ extern "C" void fn_801306BC(u8* this_) {
         }
         break;
     case MRMT_STATE_LINE_UP: {
-        u8* screen = *(u8**)(lbl_8053AB10 + 0x30);
+        u8* screen = *(u8**)(gGraphicsMgr + 0x30);
         if (screen[0x284] == 0) {
             screen[0x284] = 1;
             *(f32*)(screen + 0x28c) = lbl_8053CC8C;
@@ -234,7 +234,7 @@ extern "C" void fn_801306BC(u8* this_) {
             s32 player = 0;
             do {
                 fn_80230BF4(player, 3);
-                fn_80230498(player, GetPlayerPosition(player), 0x3f, 0xff, -0x80, -0x80, 1);
+                SetPlayerPoseAtPosition(player, GetPlayerPosition(player), 0x3f, 0xff, -0x80, -0x80, 1);
                 player++;
             } while (player < 4);
             setState((u8*)self, MRMT_STATE_NEXT_MESSAGE);
@@ -242,7 +242,7 @@ extern "C" void fn_801306BC(u8* this_) {
         break;
     }
     case MRMT_STATE_NEXT_MESSAGE: {
-        u8* screen = *(u8**)(lbl_8053AB10 + 0x30);
+        u8* screen = *(u8**)(gGraphicsMgr + 0x30);
         if (screen[0x284] == 0) {
             screen[0x284] = 1;
             *(f32*)(screen + 0x28c) = lbl_8053CC8C;
@@ -262,7 +262,7 @@ extern "C" void fn_801306BC(u8* this_) {
         break;
     }
     case MRMT_STATE_TALKING: {
-        u8* screen = *(u8**)(lbl_8053AB10 + 0x30);
+        u8* screen = *(u8**)(gGraphicsMgr + 0x30);
         if (screen[0x284] == 0) {
             screen[0x284] = 1;
             *(f32*)(screen + 0x28c) = lbl_8053CC8C;
@@ -272,7 +272,7 @@ extern "C" void fn_801306BC(u8* this_) {
         if (fn_803865B8(0) == 0) {
             closed = 0;
         } else {
-            fn_80388EEC(0);
+            Talk_TryFinish(0);
             s32 speakerHandle = 0;
             MrmtMessage* messages = (MrmtMessage*)lbl_8049EA58;
             switch (messages[self->mMessageIndex].mSpeaker) {

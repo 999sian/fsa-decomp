@@ -145,6 +145,8 @@ TSequenceProcessor::TSequenceProcessor(const TReference* ref, TControl* control)
 
 TSequenceProcessor::~TSequenceProcessor() { }
 
+// Run the message text until pszText (the end of the text): resolve a pending jump or branch,
+// then process characters one by one. Returns where it stopped to wait, or nullptr when done.
 const char* TSequenceProcessor::process(const char* pszText) {
     do {
         switch (mStatus) {
@@ -166,9 +168,9 @@ const char* TSequenceProcessor::process(const char* pszText) {
             u32 result = on_branch_queryResult();
             if (result > 0x7FFFFFFF) {
                 switch (result) {
-                case 0xFFFFFFFF:
+                case 0xFFFFFFFF: // no answer yet
                     return mCurrent;
-                case 0xFFFFFFFE:
+                case 0xFFFFFFFE: // cancelled
                     mStatus = STATUS_Normal;
                     break;
                 }

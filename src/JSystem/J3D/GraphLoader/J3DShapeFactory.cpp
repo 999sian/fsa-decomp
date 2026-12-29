@@ -53,31 +53,32 @@ static inline u32 getMdlDataFlag_MtxLoadType(u32 flag)
 }
 
 /**
- * @note Address: 0x80071F74
- * @note Size: 0x24C
+ * Creates the matrix loader for one matrix group of a shape. The shape's type picks the class
+ * (plain, billboard, Y billboard or multi-matrix). Models loaded with J3DMLF_UseImmediateMtx get
+ * the ConcatView classes; the others use the plain ones, billboards included.
  */
-J3DShapeMtx* J3DShapeFactory::newShapeMtx(u32 flags, int shapeID, int mtxIndex) const
+J3DShapeMtx* J3DShapeFactory::newShapeMtx(u32 flags, int shapeID, int mtxGroupIndex) const
 {
-	J3DShapeMtx* ret                       = nullptr;
+	J3DShapeMtx* shapeMtx                  = nullptr;
 	const J3DShapeInitData& shapeInitData  = mInitData[mInitDataIndices[shapeID]];
-	const J3DShapeMtxInitData& mtxInitData = (&mMtxInitData[shapeInitData.mShapeMtxInitDataIndex])[mtxIndex];
+	const J3DShapeMtxInitData& mtxInitData = (&mMtxInitData[shapeInitData.mShapeMtxInitDataIndex])[mtxGroupIndex];
 
 	u32 mtxLoadType = getMdlDataFlag_MtxLoadType(flags);
 	switch (mtxLoadType) {
-	case 0x10:
+	case J3DMLF_UseImmediateMtx:
 		switch (shapeInitData.mShapeMtxType) {
 		case J3DShapeMtx_Base:
-			ret = new J3DShapeMtxConcatView(mtxInitData.mUseMtxIndex);
+			shapeMtx = new J3DShapeMtxConcatView(mtxInitData.mUseMtxIndex);
 			break;
 		case J3DShapeMtx_BBoard:
-			ret = new J3DShapeMtxBBoardConcatView(mtxInitData.mUseMtxIndex);
+			shapeMtx = new J3DShapeMtxBBoardConcatView(mtxInitData.mUseMtxIndex);
 			break;
 		case J3DShapeMtx_Y_BBoard:
-			ret = new J3DShapeMtxYBBoardConcatView(mtxInitData.mUseMtxIndex);
+			shapeMtx = new J3DShapeMtxYBBoardConcatView(mtxInitData.mUseMtxIndex);
 			break;
 		case J3DShapeMtx_Multi:
-			ret = new J3DShapeMtxMultiConcatView(&mMtxTable[mtxInitData.mFirstUseMtxIndex], mtxInitData.mUseMtxIndex,
-			                                     mtxInitData.mUseMtxCount);
+			shapeMtx = new J3DShapeMtxMultiConcatView(&mMtxTable[mtxInitData.mFirstUseMtxIndex], mtxInitData.mUseMtxIndex,
+			                                          mtxInitData.mUseMtxCount);
 			break;
 		}
 		break;
@@ -88,16 +89,16 @@ J3DShapeMtx* J3DShapeFactory::newShapeMtx(u32 flags, int shapeID, int mtxIndex) 
 		case J3DShapeMtx_Base:
 		case J3DShapeMtx_BBoard:
 		case J3DShapeMtx_Y_BBoard:
-			ret = new J3DShapeMtx(mtxInitData.mUseMtxIndex);
+			shapeMtx = new J3DShapeMtx(mtxInitData.mUseMtxIndex);
 			break;
 		case J3DShapeMtx_Multi:
-			ret = new J3DShapeMtxMulti(&mMtxTable[mtxInitData.mFirstUseMtxIndex], mtxInitData.mUseMtxIndex, mtxInitData.mUseMtxCount);
+			shapeMtx = new J3DShapeMtxMulti(&mMtxTable[mtxInitData.mFirstUseMtxIndex], mtxInitData.mUseMtxIndex, mtxInitData.mUseMtxCount);
 			break;
 		}
 		break;
 	}
 
-	return ret;
+	return shapeMtx;
 }
 
 /**

@@ -53,7 +53,7 @@ extern "C" void* TzokManager_Get(void)
 extern "C" int __float_max[];
 extern "C" const f32 lbl_8053F838;
 extern "C" const f32 lbl_8053F83C;
-extern "C" u8 fn_801CB85C(void* a, void* b, f32* c, f32 x, f32 y);
+extern "C" u8 Vec2_PushAwayFromPoint(void* a, void* b, f32* c, f32 x, f32 y);
 #pragma fp_contract off
 extern "C" u8 fn_802046FC(u8* param_1, void* param_2, f32* param_3) {
     struct V2 {
@@ -89,7 +89,7 @@ extern "C" u8 fn_802046FC(u8* param_1, void* param_2, f32* param_3) {
     if (*(s32*)(param_1 + 0x54) >= 1) {
         V2 local(param_3[0], param_3[1]);
         s32 idx = Finder::find(param_1, param_3);
-        ret = fn_801CB85C(param_1 + idx * 0xc + 0x58, param_2, &local.x, lbl_8053F838, lbl_8053F83C);
+        ret = Vec2_PushAwayFromPoint(param_1 + idx * 0xc + 0x58, param_2, &local.x, lbl_8053F838, lbl_8053F83C);
         if (ret) {
             param_3[0] = local.x;
             param_3[1] = local.y;

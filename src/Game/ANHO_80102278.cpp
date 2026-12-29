@@ -27,9 +27,9 @@ extern "C" void* fn_80102278(void* this_, s16 freeFlag) {
 }
 
 extern "C" void Actor_DrawSobSprite(void* this_, const char* name, s32 idx, s32, s32, s32, s32, f32, f32);
-extern "C" void fn_8043CB24(void* mgr, s32 t, s32 a, s32 b, s32 c, s32 d, f32, f32, f32);
+extern "C" void QueueMenuNumber(void* mgr, s32 t, s32 a, s32 b, s32 c, s32 d, f32, f32, f32);
 extern char lbl_80463BB8[];
-extern void* lbl_8053AED0;
+extern void* gHud;
 extern const f32 lbl_8053C1A8;
 extern const f32 lbl_8053C1AC;
 extern const f32 lbl_8053C1B0;
@@ -38,7 +38,7 @@ extern const f32 lbl_8053C1B4;
 extern "C" void fn_801022D8(char* p) {
     Actor_DrawSobSprite(p, lbl_80463BB8, 0x311 + ((u8*)p)[0x235] * 2 + *(s32*)(p + 0x238), 0, 0, 0, 0, lbl_8053C1A8, lbl_8053C1A8);
     if (*(s32*)(p + 0x230) == 4 || *(s32*)(p + 0x230) == 5 || *(s32*)(p + 0x230) == 6) {
-        fn_8043CB24(lbl_8053AED0, *(s32*)(p + 0x240) / 60, 0xff, 0, 2, 1, lbl_8053C1AC, lbl_8053C1B0, lbl_8053C1B4);
+        QueueMenuNumber(gHud, *(s32*)(p + 0x240) / 60, 0xff, 0, 2, 1, lbl_8053C1AC, lbl_8053C1B0, lbl_8053C1B4);
     }
 }
 
@@ -46,10 +46,10 @@ extern const f32 lbl_8053C1B8;
 extern const f32 lbl_8053C1BC;
 extern const f32 lbl_8053C1C0;
 extern const u8 lbl_80539EB8[2];
-extern char* lbl_8053AB10;
+extern char* gGraphicsMgr;
 extern char* gSoundMgr;
-extern "C" void fn_80239914(void*,int,int);
-extern "C" void fn_8022FEB8(void*,int,int,int,int);
+extern "C" void Players_RegisterArea(void*,int,int);
+extern "C" void Players_OfferInteractionInArea(void*,int,int,int,int);
 extern "C" int Talk_GetRequestingPlayer(int);
 extern "C" u8 fn_802300EC(int);
 extern "C" u8 fn_8038AD24(int,int,int,int,const JGeometry::TVec3<f32>&,int);
@@ -70,13 +70,13 @@ extern "C" void fn_80230534(int);
 extern "C" int GetPlayerRoom(int);
 extern "C" void fn_8022FE80(int,int,int,int,int);
 extern "C" void fn_8022B148();
-extern "C" void fn_801F0D20(void*,int);
+extern "C" void Actor_PlayJingle(void*,int);
 extern "C" void Sound_StartBgm(void*,int,int,int);
 extern "C" void* GetAreaManager();
-extern "C" void fn_802D8050(void*,int,int,int);
-extern "C" void fn_80458508(void*,int);
+extern "C" void setRoomSwitch(void*,int,int,int);
+extern "C" void Sound_SetBgmTempoMode(void*,int);
 extern "C" u8 fn_8023077C();
-extern "C" void fn_8030C210(void*,void*);
+extern "C" void Camera_AddFocusPoint(void*,void*);
 extern "C" void fn_8022B130();
 extern "C" u8 fn_80384C58(int,int);
 extern const u8 lbl_80539EB8[2];
@@ -88,8 +88,6 @@ static inline u8 anhoStartMessage(const int player, const int message, const int
 #pragma push
 #pragma opt_lifetimes off
 extern "C" void fn_80102398(char* p) {
-    int iB;
-    int iC;
     int best;
     char* q;
     int* delta;
@@ -114,7 +112,7 @@ extern "C" void fn_80102398(char* p) {
     box[1] += *(f32*)(p + 0x10);
     box[2] += *(f32*)(p + 0xC);
     box[3] += *(f32*)(p + 0x10);
-    fn_80239914(box, *(s32*)(p + 0x4), *(s32*)(p + 0x198));
+    Players_RegisterArea(box, *(s32*)(p + 0x4), *(s32*)(p + 0x198));
     ++((u8*)p)[0x234];
     if (((u8*)p)[0x234] == lbl_80539EB8[*(s32*)(p + 0x238)]) {
         ++*(s32*)(p + 0x238);
@@ -123,7 +121,7 @@ extern "C" void fn_80102398(char* p) {
     }
     switch (*(s32*)(p + 0x230)) {
     case 0:
-        fn_8022FEB8(box, *(s32*)(p + 0x4), *(s32*)(p + 0x198), 1, 0);
+        Players_OfferInteractionInArea(box, *(s32*)(p + 0x4), *(s32*)(p + 0x198), 1, 0);
         *(s32*)(p + 0x23c) = Talk_GetRequestingPlayer(*(s32*)(p + 0x198));
         if (*(s32*)(p + 0x23c) >= 0 && fn_802300EC(*(s32*)(p + 0x23c))) {
             s32 message = ((u8*)p)[0x236] == 1 ? 0x32E : 0x32E;
@@ -146,7 +144,7 @@ extern "C" void fn_80102398(char* p) {
         }
         break;
     case 1:
-        { char* c = *(char**)(lbl_8053AB10 + 0x24);
+        { char* c = *(char**)(gGraphicsMgr + 0x24);
         if (((u8*)c)[0x7F5] == 0) {
             ((u8*)c)[0x7F4] = 1;
             *(s32*)(c + 0x7F8) = 4;
@@ -155,7 +153,7 @@ extern "C" void fn_80102398(char* p) {
             *(f32*)(c + 0x804) = cam.z;
             ((u8*)c)[0x7F6] = 0;
         } }
-        fn_8022FEB8(box, *(s32*)(p + 0x4), *(s32*)(p + 0x198), 1, 0);
+        Players_OfferInteractionInArea(box, *(s32*)(p + 0x4), *(s32*)(p + 0x198), 1, 0);
         if (fn_803865B8(*(s32*)(p + 0x23c))) {
             switch (fn_8037EFB4(*(s32*)(p + 0x23c))) {
             case 0:
@@ -164,13 +162,16 @@ extern "C" void fn_80102398(char* p) {
                     *(s32*)(p + 0x230) = 2; *(s32*)(p + 0x244) = 0;
                 } else {
                     fn_8038470C(*(s32*)(p + 0x23c), ((u8*)p)[0x236] == 1 ? 0x32F : 0x32F);
-                    *(s32*)(p + 0x230) = 3; *(s32*)(p + 0x244) = iB = 0;
-                    q=p;
-                    for (;iB<4;iB++,q+=4) {
-                        *(s32*)(q+0x254) = fn_802373EC(iB);
-                        *(s32*)(q+0x264) = fn_8023725C(iB);
-                        fn_802372F8(iB,9,2);
-                    }
+                    struct S { static inline void save(char* p, char*& q) {
+                        int i;
+                        for (i = 0, q = p; i < 4; i++, q += 4) {
+                            *(s32*)(q+0x254) = fn_802373EC(i);
+                            *(s32*)(q+0x264) = fn_8023725C(i);
+                            fn_802372F8(i,9,2);
+                        }
+                    } };
+                    *(s32*)(p + 0x230) = 3; *(s32*)(p + 0x244) = 0;
+                    S::save(p, q);
                     iA=0;
                     q=p;
                     for (;iA<4;iA++,q+=4) {
@@ -189,7 +190,7 @@ extern "C" void fn_80102398(char* p) {
         }
         break;
     case 2:
-        { char* c = *(char**)(lbl_8053AB10 + 0x24);
+        { char* c = *(char**)(gGraphicsMgr + 0x24);
         if (((u8*)c)[0x7F5] == 0) {
             ((u8*)c)[0x7F4] = 1;
             *(s32*)(c + 0x7F8) = 4;
@@ -198,13 +199,13 @@ extern "C" void fn_80102398(char* p) {
             *(f32*)(c + 0x804) = cam.z;
             ((u8*)c)[0x7F6] = 0;
         } }
-        fn_8022FEB8(box, *(s32*)(p + 0x4), *(s32*)(p + 0x198), 1, 0);
+        Players_OfferInteractionInArea(box, *(s32*)(p + 0x4), *(s32*)(p + 0x198), 1, 0);
         if (Talk_IsFinished(*(s32*)(p + 0x23c), *(s32*)(p + 0x198))) {
             *(s32*)(p + 0x230) = 0; *(s32*)(p + 0x244) = 0; fn_80230534(0);
         }
         break;
     case 3:
-        { char* c = *(char**)(lbl_8053AB10 + 0x24);
+        { char* c = *(char**)(gGraphicsMgr + 0x24);
         if (((u8*)c)[0x7F5] == 0) {
             ((u8*)c)[0x7F4] = 1;
             *(s32*)(c + 0x7F8) = 4;
@@ -216,28 +217,28 @@ extern "C" void fn_80102398(char* p) {
         fn_8022FE80(*(s32*)(p + 0x23c), GetPlayerRoom(0), *(s32*)(p + 0x198),0,0);
         if (Talk_IsFinished(*(s32*)(p + 0x23c), *(s32*)(p + 0x198))) {
             *(s32*)(p + 0x230) = 4; *(s32*)(p + 0x244) = 0; *(s32*)(p + 0x240) = 3600;
-            fn_80230534(0); fn_8022B148(); fn_801F0D20(p,0x3A);
+            fn_80230534(0); fn_8022B148(); Actor_PlayJingle(p,0x3A);
             *(s32*)(p + 0x248) = *(s32*)(gSoundMgr+0x58);
             Sound_StartBgm(gSoundMgr,0x1000007,1,0);
-            fn_802D8050(GetAreaManager(),*(s32*)(p + 0x24c),1,255);
+            setRoomSwitch(GetAreaManager(),*(s32*)(p + 0x24c),1,255);
         }
         break;
     case 4:
         --*(s32*)(p + 0x240);
         if (*(s32*)(p + 0x240) / 60 <= 10 && *(s32*)(p + 0x240) % 60 == 59) {
-            fn_801F0D20(p,0x3F);
-            fn_80458508(gSoundMgr,1);
+            Actor_PlayJingle(p,0x3F);
+            Sound_SetBgmTempoMode(gSoundMgr,1);
         }
         if (*(s32*)(p + 0x240) == 0) {
             ((u8*)p)[0x250] = fn_8023077C();
             *(s32*)(p + 0x230)=5; *(s32*)(p + 0x244)=0;
-            fn_801F0D20(p,0x3B); ((u8*)p)[0x235]=2;
-            fn_802D8050(GetAreaManager(),*(s32*)(p + 0x24c),0,255);
-            fn_80458508(gSoundMgr,0);
+            Actor_PlayJingle(p,0x3B); ((u8*)p)[0x235]=2;
+            setRoomSwitch(GetAreaManager(),*(s32*)(p + 0x24c),0,255);
+            Sound_SetBgmTempoMode(gSoundMgr,0);
         }
         break;
     case 5:
-        fn_8030C210(*(void**)(lbl_8053AB10+0x24),p+0xC);
+        Camera_AddFocusPoint(*(void**)(gGraphicsMgr+0x24),p+0xC);
         ++*(s32*)(p + 0x244);
         if (((u8*)p)[0x250] == 0) ((u8*)p)[0x250] = fn_8023077C();
         if (*(s32*)(p + 0x244) > 50 && ((u8*)p)[0x250] == 1) {
@@ -251,30 +252,38 @@ extern "C" void fn_80102398(char* p) {
         }
         break;
     case 6:
-        fn_8030C210(*(void**)(lbl_8053AB10+0x24),p+0xC);
+        Camera_AddFocusPoint(*(void**)(gGraphicsMgr+0x24),p+0xC);
         fn_8022FE80(0,GetPlayerRoom(0),*(s32*)(p + 0x198),0,0);
         if (fn_803865B8(0) && fn_80384C58(0,*(s32*)(p + 0x198))) {
             ((Actor*)p)->v10(255,1);
             *(s32*)(p + 0x230)=7; *(s32*)(p + 0x244)=0; fn_80230534(0);
-            deltaBase = diffs;
-            best=-10000;
-            for (iC=0,delta=deltaBase,scoreActor=p;iC<4;iC++,delta++,scoreActor+=4) {
-                *delta=0;
-                if (!IsPlayerLinked(iC)) {
-                    *delta=fn_80236100(iC)-*(s32*)(scoreActor+0x274);
-                    if (*delta>best) best=*delta;
+            struct L { static inline void best(char* p, int* deltas, char*& q, int*& d, int& best) {
+                best = -10000;
+                int i;
+                for (i = 0, d = deltas, q = p; i < 4; i++, d++, q += 4) {
+                    *d = 0;
+                    if (!IsPlayerLinked(i)) {
+                        *d = fn_80236100(i) - *(s32*)(q + 0x274);
+                        if (*d > best) best = *d;
+                    }
                 }
             }
-            scoreActor=p;
-            for (iB=0;iB<4;iB++,deltaBase++,scoreActor+=4) {
-                if (!IsPlayerLinked(iB) && best != *deltaBase)
-                    fn_802372F8(iB, *(s32*)(scoreActor+0x254), *(s32*)(scoreActor+0x264));
-            }
+            static inline void restore(char* p, int*& deltas, char*& q, int*& d, int& bestDelta) {
+                int i;
+                best(p, deltas, q, d, bestDelta);
+                q = p;
+                for (i = 0; i < 4; i++, deltas++, q += 4) {
+                    if (!IsPlayerLinked(i) && bestDelta != *deltas)
+                        fn_802372F8(i, *(s32*)(q + 0x254), *(s32*)(q + 0x264));
+                }
+            } };
+            deltaBase = diffs;
+            L::restore(p, deltaBase, scoreActor, delta, best);
             Sound_StartBgm(gSoundMgr,*(s32*)(p+0x248),1,0);
         }
         break;
     case 7:
-        fn_8022FEB8(box, *(s32*)(p+4), *(s32*)(p+0x198), 1, 0);
+        Players_OfferInteractionInArea(box, *(s32*)(p+4), *(s32*)(p+0x198), 1, 0);
         *(s32*)(p+0x23C)=Talk_GetRequestingPlayer(*(s32*)(p+0x198));
         if (*(s32*)(p+0x23C)>=0) {
             s32 handle2=*(s32*)(p+0x198);
@@ -294,7 +303,7 @@ extern "C" void fn_80102398(char* p) {
         }
         break;
     case 8:
-        fn_8022FEB8(box, *(s32*)(p+4), *(s32*)(p+0x198), 1, 0);
+        Players_OfferInteractionInArea(box, *(s32*)(p+4), *(s32*)(p+0x198), 1, 0);
         if (Talk_IsFinished(*(s32*)(p+0x23C),*(s32*)(p+0x198))) {
             *(s32*)(p+0x230)=7; *(s32*)(p+0x244)=0;
         }
@@ -322,7 +331,7 @@ public:
     virtual void v8(); virtual void v9(); virtual void v10();
     virtual bool isFlag();
 };
-extern AnhoGame* lbl_8053AAF8;
+extern AnhoGame* gGameContext;
 extern "C" u8 Game_CountActivePlayers(AnhoGame* game);
 extern const f32 lbl_8053C1C4;
 extern const f32 lbl_8053C1C8;
@@ -337,8 +346,8 @@ extern "C" void fn_80102D34(char* p) {
     *(s32*)(p + 0x238) = 0;
     p[0x234] = 0;
     *(s32*)(p + 0x23c) = -1;
-    p[0x236] = Game_CountActivePlayers(lbl_8053AAF8);
-    *(s32*)(p + 0x24c) = (s32)(lbl_8053C1CC * lbl_8053AAF8->rnd.get_ufloat_1()) + 0x10;
+    p[0x236] = Game_CountActivePlayers(gGameContext);
+    *(s32*)(p + 0x24c) = (s32)(lbl_8053C1CC * gGameContext->rnd.get_ufloat_1()) + 0x10;
     if (*(s32*)(p + 0x24c) == 0x14) {
         *(s32*)(p + 0x24c) = 0x13;
     }

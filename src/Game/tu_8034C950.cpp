@@ -62,7 +62,7 @@ extern "C" void fn_80307AC8(u32 x, u32 y, void* v, s32 p, s32 p6, u32 u, s32 min
 extern "C" void Actor_SyncSpriteToGba(u32 x, u32 y, void* v, s32 p, s32 sign, s32 two, s32 minus1, u8 p7, u32 u, s32 zero);
 
 
-extern "C" u32 fn_801F132C(Actor* a, s32 b, s32 c, s32* d);
+extern "C" u32 Actor_IsBlockedAtWithCooldown(Actor* a, s32 b, s32 c, s32* d);
 extern "C" char __vt__4RCK2[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" Actor* fn_8034C950(Actor* p, s16 n) {
@@ -77,7 +77,7 @@ extern "C" Actor* fn_8034C950(Actor* p, s16 n) {
 }
 
 extern "C" void fn_8034C9B0(Actor* a, s32 b, s32 c) {
-    fn_801F132C(a, b, c, (s32*)((u8*)a + 0x378));
+    Actor_IsBlockedAtWithCooldown(a, b, c, (s32*)((u8*)a + 0x378));
 }
 
 // RCK2 break-up: a splash in water/lava cells (or the special stage's 0xe cells),
@@ -152,7 +152,7 @@ extern "C" void fn_8034CC98(Actor* a) {
 extern f32 lbl_8054257C;
 extern f32 lbl_80542580;
 extern f32 lbl_80542570;
-extern "C" void fn_80239914(f32* out, s32 room, s32 id);
+extern "C" void Players_RegisterArea(f32* out, s32 room, s32 id);
 extern "C" void fn_8020D8C0(void* a, f32* box, s32 room, s32 id);
 extern "C" void* fn_8020D58C();
 extern "C" u8 Player_IsEnabled(s32 i);
@@ -183,35 +183,40 @@ struct Rck2State : Actor {
     u8 active[4];
     RockStoredActor stored[8];
     RockPlayerState playerStates[4];
-    s32 field_370;
+    union { s32 field_370; s32 hidesActors; }; // 1: the actors under it are stored until it's lifted
     s32 storedCount;
     s32 field_378;
     s32 timer;
-    u8 field_380, field_381, field_382, field_383, field_384, field_385;
+    union { u8 field_380; u8 playsJingle; };    // lifting it uncovers something: play jingle 3
+    union { u8 field_381; u8 mutesJingle; };
+    union { u8 field_382; u8 liftSoundPlayed; };
+    u8 field_383;
+    union { u8 field_384; u8 hasStored; };
+    union { u8 field_385; u8 coversSpecialTile; };
     u8 pad386[2];
     s32 direction;
 };
 extern const f32 lbl_80472190[4][2];
 extern "C" s32 GetPlayerFormation(s32);
-extern "C" u8 fn_8022F9E4(s32, s32, s32, s32);
+extern "C" u8 TryPlayerPickUpActor(s32, s32, s32, s32);
 extern "C" u8 isSamePlayerGroup(s32,s32);
 extern "C" u8 fn_8022F478(s32);
 extern "C" s32 fn_802373EC(s32);
 extern "C" u8 fn_8022C310(s32);
 extern "C" void fn_80230C6C(s32);
-extern "C" void fn_8023DFF4(s32,const JGeometry::TVec3<f32>*);
+extern "C" void Player_AddDisplacement(s32,const JGeometry::TVec3<f32>*);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPos(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" void fn_8020D7D0(void*,s32);
 extern "C" void Actor_DetachFromArea(Actor*);
-extern "C" u8 fn_801F2618(Actor*,s32,s32);
+extern "C" u8 Actor_ResolveTerrainCollision(Actor*,s32,s32);
 extern "C" u16 getMapTileId(void*,s32);
 extern "C" void* lbl_8053AC98;
 extern "C" void fn_802A381C(void*,void*,s32,s32);
-extern "C" u8 fn_801F2740(Actor*,s32);
+extern "C" u8 Actor_GetOverlappingPlayerMask(Actor*,s32);
 extern "C" void HitPlayerGroup(s32,s32,void*,s32);
 extern "C" u8 fn_801F2B20(Actor*,s32);
-extern "C" void fn_801F0D20(Actor*,s32);
+extern "C" void Actor_PlayJingle(Actor*,s32);
 
 static inline f32 Rck2_SqrtSum(f32 xx, f32 yy) {
     f32 y;
@@ -241,7 +246,7 @@ extern "C" void fn_8034CEB0(Rck2State* p) {
     bounds.addPos(*(JGeometry::TVec2<f32>*)&p->field_0C);
     switch(p->state) {
     case 0: {
-        fn_80239914((f32*)&box,p->field_04,p->field_198);
+        Players_RegisterArea((f32*)&box,p->field_04,p->field_198);
         handle=p->field_198;
         s32 room=p->field_04;
         mgr=(u8*)fn_8020D58C();
@@ -298,7 +303,7 @@ extern "C" void fn_8034CEB0(Rck2State* p) {
                 p->playerStates[i].position=*(JGeometry::TVec3<f32>*)GetPlayerPosition(i);
                 p->playerStates[i].mode=GetPlayerFormation(i);
                 if(p->directions[i]==p->direction && count<2) {
-                    if(fn_8022F9E4(i,p->field_198,1,0)) {
+                    if(TryPlayerPickUpActor(i,p->field_198,1,0)) {
                         p->players[count]=i; count++;
                         if(count>=2) {
                             if(p->v13()>0) p->v10(0xff,1);
@@ -341,7 +346,7 @@ extern "C" void fn_8034CEB0(Rck2State* p) {
                     f32 xx=dx*dx;
                     f32 yy=dy*dy;
                     if(Rck2_SqrtSum(xx,yy)>2.0f)
-                        fn_8023DFF4(i, &(previous-current));
+                        Player_AddDisplacement(i, &(previous-current));
                 }
                 if(p->directions[i]==p->direction) *out++=*GetPlayerPos(i);
             }
@@ -361,7 +366,7 @@ extern "C" void fn_8034CEB0(Rck2State* p) {
         } else {
             p->field_3C.z+=-0.15f;
             *(JGeometry::TVec3<f32>*)&p->field_0C+=*(JGeometry::TVec3<f32>*)&p->field_3C;
-            if(p->field_0C.z<0.0f || fn_801F2618(p,0,0)) {
+            if(p->field_0C.z<0.0f || Actor_ResolveTerrainCollision(p,0,0)) {
                 if(p->field_0C.z<0.0f) {
                     if(getMapTileId(&p->field_0C,p->field_04)==0x90)
                         fn_802A381C(lbl_8053AC98,&p->field_0C,p->field_04,0x91);
@@ -370,7 +375,7 @@ extern "C" void fn_8034CEB0(Rck2State* p) {
                 }
                 p->state=2;p->timer=0;
             } else {
-                s32 hits=fn_801F2740(p,-1);
+                s32 hits=Actor_GetOverlappingPlayerMask(p,-1);
                 u8 pushed=0;
                 if(hits>0) {
                     for(s32 i=0;i<4;i++) {
@@ -393,54 +398,58 @@ extern "C" void fn_8034CEB0(Rck2State* p) {
             p->field_384=0;
         }
         if(p->field_380==1) {
-            if(p->field_381!=1) fn_801F0D20(p,3);
+            if(p->field_381!=1) Actor_PlayJingle(p,3);
             p->field_380=0;
         }
     }
 }
 extern "C" void* GetActorPool(void);
 extern "C" u16 getMapTileId(void* p, s32 q);
-extern "C" void fn_8034D99C(Actor* a) {
-    u8* p = (u8*)a;
-    s32 attr = getMapTileId(&a->field_0C, a->field_04);
-    if ((u32)(attr - 0x64) <= 3 || (u32)(attr - 0x2c2) <= 1 || attr == 0x2d2 || attr == 0x2d3) {
-        *(u8*)(p + 0x380) = 1;
-        *(u8*)(p + 0x385) = 1;
+// Hides what lies under the rock: every active actor of the same room whose start position is inside
+// the rock's area is stored (up to 8) and switched off; they are created again when the rock is
+// lifted. Also decides whether lifting it plays the jingle: over certain map tiles, an 'FTGL' actor
+// or one with field_1A8 set, though that last kind keeps the jingle silent.
+extern "C" void Rck2_HideCoveredActors(Rck2State* rock) {
+    enum { MAX_STORED = 8, POOL_ACTORS = 0x8, POOL_COUNT = 0x1008 };
+    s32 tileId = getMapTileId(&rock->mPos, rock->mRoom);
+    if ((u32)(tileId - 0x64) <= 3 || (u32)(tileId - 0x2c2) <= 1 || tileId == 0x2d2 || tileId == 0x2d3) {
+        rock->playsJingle = 1;
+        rock->field_385 = 1; // detaches from the area when lifted
     }
-    if (*(s32*)(p + 0x370) == 1) {
-        f32 minX = *(f32*)(p + 0x80);
-        f32 minY = *(f32*)(p + 0x84);
-        f32 maxX = *(f32*)(p + 0x88);
-        f32 maxY = *(f32*)(p + 0x8c);
-        minX += a->field_0C.x;
-        maxX += a->field_0C.x;
-        minY += a->field_0C.y;
-        maxY += a->field_0C.y;
-        s32 count = *(s32*)((u8*)GetActorPool() + 0x1008);
-        s32 j;
+    if (rock->hidesActors == 1) {
+        f32 minX = rock->field_7C.y;
+        f32 minY = rock->field_7C.z;
+        f32 maxX = rock->field_88;
+        f32 maxY = rock->field_8C;
+        minX += rock->mPos.x;
+        maxX += rock->mPos.x;
+        minY += rock->mPos.y;
+        maxY += rock->mPos.y;
+        s32 count = *(s32*)((u8*)GetActorPool() + POOL_COUNT);
+        s32 offset;
         s32 i = 0;
-        j = 0;
-        for (; i < count; j += 4, i++) {
-            Actor* e = *(Actor**)((u8*)GetActorPool() + j + 8);
-            if (e != 0 && a->field_198 != e->field_198 && e->field_11C == 1 && (s32)a->field_04 == (s32)e->field_04) {
-                u8 ok = (e->field_24.x >= minX && e->field_24.y >= minY && e->field_24.x < maxX && e->field_24.y < maxY);
-                if (ok == 1) {
-                    if (*(s32*)(p + 0x374) >= 8) {
+        offset = 0;
+        for (; i < count; offset += 4, i++) {
+            Actor* other = *(Actor**)((u8*)GetActorPool() + offset + POOL_ACTORS);
+            if (other != 0 && rock->field_198 != other->field_198 && other->field_11C == 1 && (s32)rock->mRoom == (s32)other->mRoom) {
+                u8 covered = (other->field_24.x >= minX && other->field_24.y >= minY && other->field_24.x < maxX && other->field_24.y < maxY);
+                if (covered == 1) {
+                    if (rock->storedCount >= MAX_STORED) {
                         return;
                     }
-                    if (e->field_1A8 == 1) {
-                        *(u8*)(p + 0x380) = 1;
-                        *(u8*)(p + 0x381) = 1;
-                    } else if (e->field_1A0 == 0x4654474c) {
-                        *(u8*)(p + 0x380) = 1;
+                    if (other->field_1A8 == 1) {
+                        rock->playsJingle = 1;
+                        rock->mutesJingle = 1;
+                    } else if (other->mActorId == 'FTGL') {
+                        rock->playsJingle = 1;
                     }
-                    *(u8*)(p + 0x384) = 1;
-                    *(u32*)(p + *(s32*)(p + 0x374) * 0x18 + 0x260) = e->field_1A0;
-                    *(JGeometry::TVec3<f32>*)(p + *(s32*)(p + 0x374) * 0x18 + 0x264) = *(JGeometry::TVec3<f32>*)&e->field_24;
-                    *(u32*)(p + *(s32*)(p + 0x374) * 0x18 + 0x270) = e->field_90;
-                    *(s32*)(p + *(s32*)(p + 0x374) * 0x18 + 0x274) = e->field_16C;
-                    e->field_11C = 0;
-                    (*(s32*)(p + 0x374))++;
+                    rock->hasStored = 1;
+                    rock->stored[rock->storedCount].id = other->mActorId;
+                    rock->stored[rock->storedCount].position = *(JGeometry::TVec3<f32>*)&other->field_24;
+                    rock->stored[rock->storedCount].param = other->field_90;
+                    rock->stored[rock->storedCount].slot = other->field_16C;
+                    other->field_11C = 0; // inactive
+                    rock->storedCount++;
                 }
             }
         }

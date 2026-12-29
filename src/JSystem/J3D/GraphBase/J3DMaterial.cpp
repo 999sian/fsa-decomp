@@ -377,22 +377,29 @@ void J3DMaterial::setCurrentMtx()
 	mShape->setCurrentMtx(mCurrentMtx);
 }
 
-/**
- * @note Address: 0x80063304
- * @note Size: 0x294
- */
+// Pack all eight texture matrix indices, using register indices in post-matrix mode.
 void J3DMaterial::calcCurrentMtx()
 {
-	if (!j3dSys.checkFlag(0x40000000)) {
-		mCurrentMtx.setCurrentTexMtx(mTexGenBlock->getTexCoord(0)->getTexGenMtx(), mTexGenBlock->getTexCoord(1)->getTexGenMtx(),
-		                             mTexGenBlock->getTexCoord(2)->getTexGenMtx(), mTexGenBlock->getTexCoord(3)->getTexGenMtx(),
-		                             mTexGenBlock->getTexCoord(4)->getTexGenMtx(), mTexGenBlock->getTexCoord(5)->getTexGenMtx(),
-		                             mTexGenBlock->getTexCoord(6)->getTexGenMtx(), mTexGenBlock->getTexCoord(7)->getTexGenMtx());
+	if (!j3dSys.checkFlag(J3DSysFlag_PostTexMtx)) {
+		mCurrentMtx.setCurrentTexMtx(
+		    mTexGenBlock->getTexCoord(0)->getTexGenMtx(),
+		    mTexGenBlock->getTexCoord(1)->getTexGenMtx(),
+		    mTexGenBlock->getTexCoord(2)->getTexGenMtx(),
+		    mTexGenBlock->getTexCoord(3)->getTexGenMtx(),
+		    mTexGenBlock->getTexCoord(4)->getTexGenMtx(),
+		    mTexGenBlock->getTexCoord(5)->getTexGenMtx(),
+		    mTexGenBlock->getTexCoord(6)->getTexGenMtx(),
+		    mTexGenBlock->getTexCoord(7)->getTexGenMtx());
 	} else {
-		mCurrentMtx.setCurrentTexMtx(mTexGenBlock->getTexCoord(0)->getTexMtxReg(), mTexGenBlock->getTexCoord(1)->getTexMtxReg(),
-		                             mTexGenBlock->getTexCoord(2)->getTexMtxReg(), mTexGenBlock->getTexCoord(3)->getTexMtxReg(),
-		                             mTexGenBlock->getTexCoord(4)->getTexMtxReg(), mTexGenBlock->getTexCoord(5)->getTexMtxReg(),
-		                             mTexGenBlock->getTexCoord(6)->getTexMtxReg(), mTexGenBlock->getTexCoord(7)->getTexMtxReg());
+		mCurrentMtx.setCurrentTexMtx(
+		    mTexGenBlock->getTexCoord(0)->getTexMtxReg(),
+		    mTexGenBlock->getTexCoord(1)->getTexMtxReg(),
+		    mTexGenBlock->getTexCoord(2)->getTexMtxReg(),
+		    mTexGenBlock->getTexCoord(3)->getTexMtxReg(),
+		    mTexGenBlock->getTexCoord(4)->getTexMtxReg(),
+		    mTexGenBlock->getTexCoord(5)->getTexMtxReg(),
+		    mTexGenBlock->getTexCoord(6)->getTexMtxReg(),
+		    mTexGenBlock->getTexCoord(7)->getTexMtxReg());
 	}
 }
 

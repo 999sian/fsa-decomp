@@ -8,6 +8,15 @@ enum MessageWindowState {
     MESSAGE_WINDOW_WAITING_POSITIONED = 8,
 };
 
+enum PositionedMessageFlags {
+    POSITIONED_MESSAGE_IMMEDIATE_MASK = 0x11F,
+    POSITIONED_MESSAGE_SILENT = 0x40,
+    POSITIONED_MESSAGE_FLAG_200 = 0x200,
+    POSITIONED_MESSAGE_FLAG_400 = 0x400,
+    POSITIONED_MESSAGE_WINDOW_FLAG_2000 = 0x2000,
+    POSITIONED_MESSAGE_REQUEST_FLAG_4000 = 0x4000,
+};
+
 enum GbaMessageRequestFlags {
     GBA_MESSAGE_IMMEDIATE_MASK = 0x91F,
     GBA_MESSAGE_REQUEST_FLAG_2 = 0x2,            // opens without holding the players in place
