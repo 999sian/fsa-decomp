@@ -474,120 +474,94 @@ static inline s32 playerCountUsed(const s32* ids) {
 static inline s32 playerCountIds(void* p, s32 offset) {
     return playerCountUsed((s32*)((u8*)p + offset));
 }
-#pragma opt_propagation on
+#pragma opt_lifetimes off
 extern "C" void fn_8025785C(PlayerArrowPosition* player) {
-    PlayerArrowPosition* q;
-    s32 cur;
-    s32 j;
+    s32 cursor;
     s32 id;
     s32 i;
     s32 room;
     u8* p = (u8*)player;
-    if (S32(p, 0xb74) > 0) {
-        S32(p, 0xb74) = S32(p, 0xb74) - 1;
+    if (S32(p, 0xb74) > 0) S32(p, 0xb74)--;
+    if (!fn_8022B334(S32(p, 0x4))) goto end;
+    if (Player_IsLinked(p)) {
+        cursor = 0;
+        cursor += fn_802416C4(p);
+        s32 linkedKind = fn_802373EC(Player_GetLinkTargetIndex(p));
+        if (linkedKind != cursor) {
+            fn_80241618(p, fn_802373EC(Player_GetLinkTargetIndex(p)), 1);
+        }
     }
-    if (fn_8022B334(S32(p, 0x4))) {
-        if (Player_IsLinked(p)) {
-            cur = fn_802416C4(p);
-            s32 linkedKind = fn_802373EC(Player_GetLinkTargetIndex(p));
-            if (linkedKind != cur) {
-                fn_80241618(p, fn_802373EC(Player_GetLinkTargetIndex(p)), 1);
+    if (!fn_8022C310(S32(p, 0x4))) goto end;
+    if (fn_802416C4(p) == 1) {
+        Player_RequestState(p, 0x39);
+    } else if (fn_802416C4(p) == 2) {
+        Player_RequestState(p, 0x48);
+    } else if (fn_802416C4(p) == 3) {
+        if (S32(p, 0xb18) < 0 && playerCountIds(p, 0xb00) < 3) Player_RequestState(p, 0x3d);
+    } else if (fn_802416C4(p) == 4) {
+        if (S32(p, 0xb18) < 0 && S32(p, 0xb74) <= 0) {
+            if (((u8 (*)(void))fn_8022B160)() == 0 ||
+                ((!Player_IsLinked(p) || Player_GetFormation(p) == 4) && !lbl_8053ABB8[S32(p, 0x4)])) {
+                Player_RequestState(p, 0x3a);
             }
         }
-        if (fn_8022C310(S32(p, 0x4))) {
-            if (fn_802416C4(p) == 1) {
-                Player_RequestState(p, 0x39);
-            } else if (fn_802416C4(p) == 2) {
-                Player_RequestState(p, 0x48);
-            } else if (fn_802416C4(p) == 3) {
-                if (S32(p, 0xb18) < 0 && playerCountIds(p, 0xb00) < 3) {
-                    Player_RequestState(p, 0x3d);
-                }
-            } else if (fn_802416C4(p) == 4) {
-                if (S32(p, 0xb18) < 0 && S32(p, 0xb74) <= 0) {
-                    if (((u8 (*)(void))fn_8022B160)() == 0 ||
-                        ((Player_IsLinked(p) == 0 || Player_GetFormation(p) == 4) && lbl_8053ABB8[S32(p, 0x4)] == 0)) {
-                        Player_RequestState(p, 0x3a);
-                    }
-                }
-            } else if (fn_802416C4(p) == 5) {
-                Player_RequestState(p, 0x3c);
-            } else if (fn_802416C4(p) == 6) {
+    } else if (fn_802416C4(p) == 5) {
+        Player_RequestState(p, 0x3c);
+    } else if (fn_802416C4(p) == 6) {
+        if (fn_802415CC(p) >= 2) Player_RequestState(p, 0x45);
+        else if (fn_802415CC(p) >= 2 || playerCountIds(p, 0xb1c) < 3) Player_RequestState(p, 0x44);
+    } else if (fn_802416C4(p) == 7) {
+        if (fn_8025F500(p)) {
+            u8* actor = ActorPool_GetByHandle(GetActorPool(), S32(p, 0xd68));
+            if (actor && S32(actor, 0x1a4)) goto end;
+        }
+        for (cursor = 0; cursor < 4; cursor++) {
+            if (fn_80243194(p, cursor) && GetPlayerCarriedType(cursor) == 'RCK2') goto end;
+        }
+        room = S32(p, 0x3b4);
+        if (*(u8*)((u32)GetAreaManager() + 0x131df + room)) {
+            if (!fn_802518AC(p, 1)) {
+                JGeometry::TVec3f pos;
+                Player_GetCollisionProbePosition(p, 2, &pos);
+                pos.y += lbl_805400C8;
+                if (getMapCellType(&pos, S32(p, 0x3b4)) != 2) goto chooseAction;
+                goto end;
+            }
+        } else if (F32(p, 0x10) > lbl_805400C4) goto end;
+    chooseAction:
+        if (Player_IsCarrying(p)) Player_RequestState(p, 0x14);
+        else Player_RequestState(p, 0x46);
+    } else if (fn_802416C4(p) == 8) {
+        for (i = 0, cursor = (s32)player; i < 2; i++, cursor += 4) {
+            if (((PlayerArrowPosition*)cursor)->bombs[0] < 0) {
+                JGeometry::TVec3f v;
+                v.set(lbl_8046B220[S32(p, 0x3dc)]);
+                v.add(V3(p, 0x8));
+                v.z = lbl_805400C4;
+                if (getMapCellType(&v, S32(p, 0x3b4)) == 0xe) goto end;
                 if (fn_802415CC(p) >= 2) {
-                    Player_RequestState(p, 0x45);
-                } else if (fn_802415CC(p) >= 2 || playerCountIds(p, 0xb1c) < 3) {
-                    Player_RequestState(p, 0x44);
+                    id = Actor_CreateByID(GetActorPool(), 'HBMB', S32(p, 0x3b4), &v, 8, -1, S32(p, 0x4));
+                } else {
+                    id = Actor_CreateByID(GetActorPool(), 'HBMB', S32(p, 0x3b4), &v, 0, -1, S32(p, 0x4));
                 }
-            } else if (fn_802416C4(p) == 7) {
-                if (fn_8025F500(p)) {
-                    u8* actor = ActorPool_GetByHandle(GetActorPool(), S32(p, 0xd68));
-                    if (actor != NULL && S32(actor, 0x1a4) != 0) {
-                        goto end;
-                    }
-                }
-                q = (PlayerArrowPosition*)p;
-                for (j = 0; j < 4; j++) {
-                    if (fn_80243194(p, j) && GetPlayerCarriedType(j) == 0x52434b32) {
-                        goto end;
-                    }
-                }
-                room = S32(p, 0x3b4);
-                if (*(u8*)((u32)GetAreaManager() + 0x131df + room)) {
-                    if (!fn_802518AC(p, 1)) {
-                        JGeometry::TVec3f pos;
-                        Player_GetCollisionProbePosition(p, 2, &pos);
-                        pos.y += lbl_805400C8;
-                        if (getMapCellType(&pos, S32(p, 0x3b4)) != 2) {
-                            goto chooseAction;
-                        }
-                        goto end;
-                    }
-                } else if (F32(p, 0x10) > lbl_805400C4) {
+                if (ActorPool_GetByHandle(GetActorPool(), id)) {
+                    player->bombs[i] = id;
+                    PlayPlayerSound(p, 0x20006);
                     goto end;
                 }
-            chooseAction:
-                if (Player_IsCarrying(p)) {
-                    Player_RequestState(p, 0x14);
-                } else {
-                    Player_RequestState(p, 0x46);
-                }
-            } else if (fn_802416C4(p) == 8) {
-                for (i = 0; i < 2; i++) {
-                    if (q->bombs[0] < 0) {
-                        JGeometry::TVec3f v;
-                        v.set(lbl_8046B220[S32(p, 0x3dc)]);
-                        v.add(V3(p, 0x8));
-                        v.z = lbl_805400C4;
-                        if (getMapCellType(&v, S32(p, 0x3b4)) == 0xe) {
-                            goto end;
-                        }
-                        if (fn_802415CC(p) >= 2) {
-                            id = Actor_CreateByID(GetActorPool(), 0x48424d42, S32(p, 0x3b4), &v, 8, -1, S32(p, 0x4));
-                        } else {
-                            id = Actor_CreateByID(GetActorPool(), 0x48424d42, S32(p, 0x3b4), &v, 0, -1, S32(p, 0x4));
-                        }
-                        if (ActorPool_GetByHandle(GetActorPool(), id) != NULL) {
-                            player->bombs[i] = id;
-                            PlayPlayerSound(p, 0x20006);
-                            goto end;
-                        }
-                    }
-                    q = (PlayerArrowPosition*)((u8*)q + 4);
-                }
-            } else if (fn_802416C4(p) == 9) {
-                Player_RequestState(p, 0x47);
-            } else if (fn_802416C4(p) == 10) {
-                if (S32(p, 0xb18) < 0) {
-                    Player_RequestState(p, 0x3b);
-                }
-            } else if (fn_80246228(p)) {
-                U8(p, 0x1200) = 1;
             }
         }
+    } else if (fn_802416C4(p) == 9) {
+        Player_RequestState(p, 0x47);
+    } else if (fn_802416C4(p) == 10) {
+        if (S32(p, 0xb18) < 0) Player_RequestState(p, 0x3b);
+    } else if (fn_80246228(p)) {
+        U8(p, 0x1200) = 1;
     }
 end:
     U8(p, 0x1174) = 0;
 }
+#pragma opt_lifetimes reset
 extern "C" BOOL fn_80257DB4(u8* p) {
     if (U8(p, 0x1174) != 0) {
         return FALSE;

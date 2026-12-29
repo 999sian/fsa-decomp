@@ -52,7 +52,8 @@ extern "C" void* fn_800FF060(void* this_, s16 freeFlag) {
 
 #pragma opt_common_subs off
 extern "C" void fn_800FF0C0(Actor* this_) {
-    s32 minutes;
+    s32 minutes, value, rem;
+    s32 id, variant;
     s32 i;
     s32 count;
     JGeometry::TVec3<f32> saved;
@@ -61,10 +62,10 @@ extern "C" void fn_800FF0C0(Actor* this_) {
         count = Game_CountActivePlayers(gGameContext);
         for (i = 0; i < count; i++) {
             lbl_8053AF00[0x30] |= (u8)(1 << i);
-            s32 value = *(s32*)((u8*)this_ + 0x250 + i * (s32)sizeof(s32));
+            value = *(s32*)((u8*)this_ + 0x250 + i * (s32)sizeof(s32));
             minutes = value / 60;
-            int rem = value - minutes * 60;
-            s32 frac = (s32)((f32)rem / lbl_8053C110);
+            rem = value - 60 * minutes;
+            int frac = (s32)((f32)rem / lbl_8053C110);
             (lbl_8053AF00 + 0x2c)[i] = minutes;
             (lbl_8053AF00 + 0x28)[i] = frac;
         }
@@ -85,11 +86,10 @@ extern "C" void fn_800FF0C0(Actor* this_) {
             this_->field_0C.z = saved.z;
         }
     }
-    s32 variant = *(u8*)((u8*)this_ + 0x235);
-    s32 id = *(s32*)((u8*)this_ + 0x23c);
-    variant *= 2;
-    id += variant + 0x311;
-    Actor_DrawSprite(this_, lbl_80463B8C, (void*)id, 0, 0, lbl_8053C118, lbl_8053C118);
+    variant = *(u8*)((u8*)this_ + 0x235);
+    id = *(s32*)((u8*)this_ + 0x23c);
+    id = (variant << 1) + id;
+    Actor_DrawSprite(this_, lbl_80463B8C, (void*)(id + 0x311), 0, 0, lbl_8053C118, lbl_8053C118);
 }
 #pragma opt_common_subs reset
 #include "Game/HitRect.h"

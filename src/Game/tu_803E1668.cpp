@@ -1213,7 +1213,7 @@ static inline void MenuMove803E(J2DPane* screen,u64 tag,f32 x,f32 y) { screen->s
 #pragma opt_lifetimes off
 extern "C" void fn_803E51C4(void* param_1) {
     u8* p=(u8*)param_1;
-    f32 x,size;
+    f32 size;
     JGeometry::TVec3f pos;
     JGeometry::TBox2f box;
     const u8* base=(const u8*)lbl_80477970;
@@ -1314,28 +1314,19 @@ extern "C" void fn_803E51C4(void* param_1) {
             }
         }
 
-        f32 width=(*(J2DPane**)(q+0x18))->search(0x4e554c4c5f303031ULL)->getWidth();
+        size=(*(J2DPane**)(q+0x18))->search(0x4e554c4c5f303031ULL)->getWidth();
         J2DPane* pane=(*(J2DPane**)(p+8))->search(*a);
-        f32 offsetX=(*(J2DPane**)(p+8))->search(*a)->getBounds()->i.x;
-        f32 root=(*(J2DPane**)(p+8))->search(0x4e554c4c5f303031ULL)->getBounds()->i.x;
-        f32 origin=root+offsetX;
-        x=origin+(pane->getWidth()-width)/2.0f;
-        f32 height=(*(J2DPane**)(q+0x18))->search(0x4e554c4c5f303031ULL)->getHeight();
+        f32 origin=(*(J2DPane**)(p+8))->search(0x4e554c4c5f303031ULL)->getBounds()->i.x+(*(J2DPane**)(p+8))->search(*a)->getBounds()->i.x;
+        f32 x=origin+(pane->getWidth()-size)/2.0f;
+        size=(*(J2DPane**)(q+0x18))->search(0x4e554c4c5f303031ULL)->getHeight();
         pane=(*(J2DPane**)(p+8))->search(*a);
-        f32 y=(*(J2DPane**)(p+8))->search(*a)->getBounds()->i.y;
-        root=(*(J2DPane**)(p+8))->search(0x4e554c4c5f303031ULL)->getBounds()->i.y;
-        origin=root+y;
-        y=origin+(pane->getHeight()-height)/2.0f;
+        origin=(*(J2DPane**)(p+8))->search(0x4e554c4c5f303031ULL)->getBounds()->i.y+(*(J2DPane**)(p+8))->search(*a)->getBounds()->i.y;
+        f32 y=origin+(pane->getHeight()-size)/2.0f;
         (*(J2DPane**)(q+0x18))->search(0x4e554c4c5f303031ULL)->move(x,y);
-        y=(*(J2DPane**)(p+8))->search(*b)->getBounds()->i.x;
-        f32 dataX=(*(J2DPane**)(p+8))->search(0x004e646174613033ULL)->getBounds()->i.x;
-        x=dataX+y;
-        size=(*(J2DPane**)(q+0x28))->search(0x0050636361613030ULL)->getBounds()->i.y;
-        y=(*(J2DPane**)(p+8))->search(*b)->getBounds()->i.y;
-        f32 dataY=(*(J2DPane**)(p+8))->search(0x004e646174613033ULL)->getBounds()->i.y;
-        y=dataY+y;
-        f32 rowY=(*(J2DPane**)(p+8))->search(c[1])->getBounds()->i.y;
-        y=(rowY+y)-size;
+        x=(*(J2DPane**)(p+8))->search(0x004e646174613033ULL)->getBounds()->i.x+(*(J2DPane**)(p+8))->search(*b)->getBounds()->i.x;
+        y=((*(J2DPane**)(p+8))->search(c[1])->getBounds()->i.y
+            +((*(J2DPane**)(p+8))->search(0x004e646174613033ULL)->getBounds()->i.y+(*(J2DPane**)(p+8))->search(*b)->getBounds()->i.y))
+            -(*(J2DPane**)(q+0x28))->search(0x0050636361613030ULL)->getBounds()->i.y;
         (*(J2DPane**)(q+0x28))->search(0x4e64617461793030ULL)->move(x,y);
         draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(q+0x28),0.0f,0.0f,((void**)gGraphicsMgr)[4]);
         if(*(s32*)(p+0x1d4)!=5 && !(gGameContext[0x82]&(u8)(1<<(i+4))))
@@ -1353,13 +1344,13 @@ extern "C" void fn_803E51C4(void* param_1) {
         DrawRec rec;
         rec.b26=0;
         J2DPane* pane=(*(J2DPane**)(p+8))->search(*a);
-        f32 paneSize=pane->getWidth();
+        size=pane->getWidth();
         pane=(*(J2DPane**)(p+8))->search(*a);
-        pos.x=224.0f*(paneSize/2.0f+*(f32*)((u8*)pane+0x30))/(f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo+4)+4);
+        pos.x=224.0f*(size/2.0f+*(f32*)((u8*)pane+0x30))/(f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo+4)+4);
         pane=(*(J2DPane**)(p+8))->search(*a);
-        paneSize=pane->getHeight();
+        size=pane->getHeight();
         pane=(*(J2DPane**)(p+8))->search(*a);
-        pos.y=168.0f*(8.0f+(paneSize/2.0f+*(f32*)((u8*)pane+0x34)))/(f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo+4)+6);
+        pos.y=168.0f*(8.0f+(size/2.0f+*(f32*)((u8*)pane+0x34)))/(f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo+4)+6);
         pos.z=0.0f;
         rec.ids[7]=i+12;
         u8 alpha=((u8*)(*(J2DPane**)(p+8))->search(*b))[0xb2];
@@ -1376,7 +1367,13 @@ extern "C" void fn_803E51C4(void* param_1) {
             if(v<=10) MenuSprite803E(pos,0xdb,rec,base);
             else if(v<=36) MenuSprite803E(pos,(v-10)/2+0xdb,rec,base);
             else if(v<100) MenuSprite803E(pos,0xe8,rec,base);
-            else {const s32* sequence=(const s32*)(base+0x40);MenuSprite803E(pos,0x10+sequence[*(s32*)(q+0x220)-100],rec,base);}
+            else {
+                const u8* sequence;
+                s32 frame = v * 4;
+                sequence = base + 0x40;
+                s32 offset = frame - 100 * 4;
+                MenuSprite803E(pos, *(const s32*)(sequence + offset) + 0x10, rec, base);
+            }
         }
     }
     Graphics_SetOrthoPort(gGraphicsMgr);
@@ -1808,16 +1805,21 @@ extern "C" void fn_803E831C(u8* p) {
             }
         }
     } else {
-        for (k = 0; k < 2; k++, row++) {
+        s32 n;
+        for (k = n = 0; k < 2; k++, ++row, n++) {
+            u8* alphas;
+            int start = (int)k * 10;
+            s32 end = k * 10 + 10;
+            int delay = (int)n * 30;
             s32 rowTime = *(s16*)(p + 0x254);
-            if (rowTime > (int)k * 10) {
-                if (rowTime < k * 10 + 10) {
-                    *(f32*)(p + 0x184 + *row * 4) = MenuSlide803E(rowTime - (int)k * 10, 300.0f, 100.0f);
+            if (rowTime > start) {
+                if (rowTime < end) {
+                    *(f32*)(p + 0x184 + *row * 4) = MenuSlide803E(rowTime - start, 300.0f, 100.0f);
                     s32 slot = *row;
-                    fade = (f32)(10 - (*(s16*)(p + 0x254) - k * 30)) / 10.0f;
+                    fade = (f32)(10 - (*(s16*)(p + 0x254) - delay)) / 10.0f;
                     if (fade < 0.0f) fade = 0.0f;
                     else if (fade > 1.0f) fade = 1.0f;
-                    u8* alphas = p + slot * 5;
+                    alphas = p + slot * 5;
                     u64* tags = (u64*)(base + 0x6d8);
                     tags += slot * 5;
                     for (s32 i = 0; i < 5; i++, alphas++, tags++) {
@@ -1827,11 +1829,12 @@ extern "C" void fn_803E831C(u8* p) {
                 } else {
                     s32 slot = *row;
                     *(f32*)(p + 0x184 + slot * 4) = 300.0f;
+                    s32 i;
                     f32 hidden = 0.0f;
-                    u8* alphas = p + slot * 5;
+                    alphas = p + slot * 5;
                     tags = (u64*)(base + 0x6d8);
                     tags += slot * 5;
-                    for (s32 i = 0; i < 5; i++, alphas++, tags++) {
+                    for (i = 0; i < 5; i++, alphas++, tags++) {
                         f32 alpha = alphas[0x333];
                         (*(J2DPane**)(p + 0xc))->search(*tags)->setAlpha((u8)(alpha * hidden));
                     }
@@ -2531,21 +2534,38 @@ extern "C" void fn_80402E08(void*, f32, f32);
 extern "C" void fn_803EBAA8(u8* p) {
     Tu803E1668Obj* menu = (Tu803E1668Obj*)p;
     struct Hidden {
-        static inline void row(u8* p, s32 row, s32& cursor, const f32 rate) {
+        static inline void slideRow(u8* p, s32* other, const s32 start, const s32 stop, const s32 offset, const f32 hidden) {
             Tu803E1668Obj* menu = (Tu803E1668Obj*)p;
-            s32 first = 0;
-            first += row * 6;
-            cursor = (s32)sRowTags[row];
-            for (s32 i = 0; i < 6; i++, cursor += 8) {
-                f32 alpha = menu->rowAlpha[0][first + i];
-                (*(J2DPane**)(p + 4))->search(*(u64*)cursor)->setAlpha((u8)(alpha * rate));
+            s32 cursor;
+            s32 rowTime = menu->timer;
+            if (rowTime > start) {
+                if (rowTime < stop) {
+                    menu->slide[*other] = lbl_805436AC * (MenuSquare803E(rowTime - offset) / 64.0f);
+                    s32 row = *other;
+                    f32 rate = (f32)(8 - (menu->timer - offset)) / 8.0f;
+                    if (rate < 0.0f) rate = 0.0f;
+                    else if (rate > 1.0f) rate = 1.0f;
+                    for (cursor = 0; cursor < 6; cursor++) {
+                        f32 alpha = menu->rowAlpha[row][cursor];
+                        (*(J2DPane**)(p + 4))->search(sRowTags[row][cursor])->setAlpha((u8)(alpha * rate));
+                    }
+                } else {
+                    menu->slide[*other] = lbl_805436AC;
+                    s32 row = *other;
+                    s32 first = 0;
+                    first += row * 6;
+                    cursor = (s32)sRowTags[row];
+                    for (s32 i = 0; i < 6; i++, cursor += 8) {
+                        f32 alpha = menu->rowAlpha[0][first + i];
+                        (*(J2DPane**)(p + 4))->search(*(u64*)cursor)->setAlpha((u8)(alpha * hidden));
+                    }
+                }
             }
         }
     };
     struct Delay { s32 frames; };
     Delay start;
     Delay stop;
-    s32 cursor;
     Delay offset;
     s32 others[3];
     s32* other = others;
@@ -2582,28 +2602,13 @@ extern "C" void fn_803EBAA8(u8* p) {
         }
     }
 
-    offset.frames = 0;
+    start.frames = 0;
+    stop = start;
     s32 k = 0;
-    start = offset;
+    offset = start;
     stop.frames = 8;
     for (; k < 3; k++, start.frames += 5, stop.frames += 5, offset.frames += 5, other++) {
-        s32 rowTime = menu->timer;
-        if (rowTime > start.frames) {
-            if (rowTime < stop.frames) {
-                menu->slide[*other] = lbl_805436AC * (MenuSquare803E(rowTime - offset.frames) / 64.0f);
-                s32 row = *other;
-                rate = (f32)(8 - (menu->timer - offset.frames)) / 8.0f;
-                if (rate < 0.0f) rate = 0.0f;
-                else if (rate > 1.0f) rate = 1.0f;
-                for (cursor = 0; cursor < 6; cursor++) {
-                    f32 alpha = menu->rowAlpha[row][cursor];
-                    (*(J2DPane**)(p + 4))->search(sRowTags[row][cursor])->setAlpha((u8)(alpha * rate));
-                }
-            } else {
-                menu->slide[*other] = lbl_805436AC;
-                Hidden::row(p, *other, cursor, 0.0f);
-            }
-        }
+        Hidden::slideRow(p, other, start.frames, stop.frames, offset.frames, 0.0f);
     }
 
     time = menu->timer;

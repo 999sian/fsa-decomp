@@ -5519,6 +5519,7 @@ static inline bool playerFollowsLink(char* p) {
     if (getModeReal(p) == 4) return linkIdxReal(p) != linkRankReal(p);
     return S32(p, 0xd60) >= 0;
 }
+#pragma opt_lifetimes on
 void Player_Update(char* p) {
     if (U8(p, 0x121f)) return;
     if (U8(p, 0xce8)) return;
@@ -5540,50 +5541,18 @@ void Player_Update(char* p) {
         return;
     }
     struct Group {
-        static s32 count(char* p) {
-            s32 i, c, me, linked;
+        static s32 count(char* p, s32& c, s32& i) {
         c = 0;
             for (i = 0; i < 4; i++) {
                 if (i == S32(p, 0x4)) {
                     c++;
                 } else if (IsPlayerLinked(i)) {
-                    if ((linked = S32(p, 0xd60)) >= 0) {
-                        if (linked == GetPlayerLinkTargetIndex(i)) {
+                    if (getLinkTargetReal(p) >= 0) {
+                        if (getLinkTargetReal(p) == GetPlayerLinkTargetIndex(i)) {
                             c++;
                         }
                     } else {
-                        me = S32(p, 0x4);
-                        if (me == GetPlayerLinkTargetIndex(i)) {
-                            c++;
-                        }
-                    }
-                } else if (i == S32(p, 0xd60)) {
-                    c++;
-                }
-            }
-            return c;
-        }
-        static s32 mode(char* p) {
-            if (count(p) <= 1) return 5;
-            if (S32(p, 0xd60) >= 0) return GetPlayerFormation(S32(p, 0xd60));
-            return S32(p, 0x120c);
-        }
-    };
-    struct Sharing {
-        static s32 count(char* p, s32& c, s32& i) {
-            s32 linked;
-            c = 0;
-            for (i = 0; i < 4; i++) {
-                if (i == S32(p, 0x4)) {
-                    c++;
-                } else if (IsPlayerLinked(i)) {
-                    if ((linked = S32(p, 0xd60)) >= 0) {
-                        if (linked == GetPlayerLinkTargetIndex(i)) {
-                            c++;
-                        }
-                    } else {
-                        const s32 me = S32(p, 0x4);
-                        if (me == GetPlayerLinkTargetIndex(i)) {
+                        if (getIdReal(p) == GetPlayerLinkTargetIndex(i)) {
                             c++;
                         }
                     }
@@ -5600,7 +5569,7 @@ void Player_Update(char* p) {
             return S32(p, 0x120c);
         }
     };
-    if (getModeReal(p) == 4) {
+    if (Group::mode(p) == 4) {
         return;
     }
     JGeometry::TVec3<f32>& pos = *(JGeometry::TVec3<f32>*)(p + 8);
@@ -5671,14 +5640,14 @@ void Player_Update(char* p) {
     }
     for (s32 i = 0; i < 4; ++i) {
         if (i != S32(p, 4) && isSamePlayerGroup(i, S32(p, 4)) && fn_8023EBB8(i)) {
-            char* actor = getActor(GetPlayerCarriedHandle(i));
+            char* actor = (char*)ActorPool_GetByHandle(GetActorPool(), GetPlayerCarriedHandle(i));
             if (actor && S32(actor, 0x1a4)) {
                 pos.set(*(JGeometry::TVec3<f32>*)(p + 0x14));
                 return;
             }
         }
     }
-    if (getModeReal(p) == 5) return;
+    if (Group::mode(p) == 5) return;
     if (Player_IsPushing(p)) return;
     const s32 room = S32(p, 0x3b4);
     if (((SceneRooms*)GetAreaManager())->getFlag(room)) return;
@@ -5717,6 +5686,7 @@ void Player_Update(char* p) {
         pos.y += y - F32((char*)PTR(p, 0xbf0), 0x18);
     }
 }
+#pragma opt_lifetimes reset
 
 #pragma opt_lifetimes off
 void Player_PreUpdate(char* p) {

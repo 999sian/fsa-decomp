@@ -123,6 +123,8 @@ static inline s32 ftglPickTarget(char* p) {
 
 extern "C" void fn_80317378(char* p) {
     f32 box[4];
+    s32& state = *(s32*)(p + 0x230);
+    s32& targetPlayer = *(s32*)(p + 0x234);
     box[0] = *(f32*)(p + 0x60);
     box[1] = *(f32*)(p + 0x64);
     box[2] = *(f32*)(p + 0x68);
@@ -131,10 +133,10 @@ extern "C" void fn_80317378(char* p) {
     box[1] += *(f32*)(p + 0x10);
     box[2] += *(f32*)(p + 0xc);
     box[3] += *(f32*)(p + 0x10);
-    if (*(s32*)(p + 0x230) < 9) {
+    if (state < 9) {
         Players_RegisterArea(box, *(s32*)(p + 0x4), *(s32*)(p + 0x198));
     }
-    switch (*(s32*)(p + 0x230)) {
+    switch (state) {
     case 0:
         *(s32*)(p + 0x238) -= 1;
         if (*(s32*)(p + 0x238) <= 0) {
@@ -145,7 +147,7 @@ extern "C" void fn_80317378(char* p) {
                     fn_80230C6C(i);
                 }
             }
-            *(s32*)(p + 0x230) = 1;
+            state = 1;
         }
         if (*(u8*)(p + 0x270) == 0) {
             Sound_StartBgm(gSoundMgr, 0x1000025, 0, 0);
@@ -154,16 +156,16 @@ extern "C" void fn_80317378(char* p) {
         break;
     case 1:
         if (fn_801F68E0(GetActorPool())) {
-            s32 target = ftglPickTarget(p);
-            *(s32*)(p + 0x234) = target;
+            s32 nearest = ftglPickTarget(p);
+            targetPlayer = nearest;
             *(s32*)(p + 0x238) = 0x3c;
-            *(s32*)(p + 0x230) = 2;
+            state = 2;
             Actor_PlaySound(p, 0x50050, 0);
         }
         break;
     case 3:
         *(s32*)(p + 0x238) = 0x78;
-        *(s32*)(p + 0x230) = 4;
+        state = 4;
         break;
     case 5:
         fn_8022FE80(*(s32*)(p + 0x234), *(s32*)(p + 0x4), *(s32*)(p + 0x198), 0, 0);
@@ -173,7 +175,7 @@ extern "C" void fn_80317378(char* p) {
                 s32 h = *(s32*)(p + 0x198);
                 s32 room0 = *(s32*)(p + 0x4);
                 if (fn_8038AD24(r, 0x50d, h, room0, *(JGeometry::TVec3<f32>*)(p + 0xc), 0x102)) {
-                    *(s32*)(p + 0x230) = 6;
+                    state = 6;
                     s32 room = *(s32*)(p + 0x4);
                     fn_80316E50(*(AnimEffectRec**)(p + 0x24c), room, JGeometry::TVec3<f32>(*(JGeometry::TVec3<f32>*)(p + 0xc)));
                 }
@@ -182,23 +184,23 @@ extern "C" void fn_80317378(char* p) {
         break;
     case 6:
         fn_8022FE80(*(s32*)(p + 0x234), *(s32*)(p + 0x4), *(s32*)(p + 0x198), 1, 0);
-        if (fn_803865B8(*(s32*)(p + 0x234))) {
-            *(s32*)(p + 0x230) = 7;
+        if (fn_803865B8(targetPlayer)) {
+            state = 7;
         }
         break;
     case 7:
         fn_8022FE80(*(s32*)(p + 0x234), *(s32*)(p + 0x4), *(s32*)(p + 0x198), 0, 0);
         if (fn_8038470C(*(s32*)(p + 0x234), 0x50e)) {
-            *(s32*)(p + 0x230) = 8;
+            state = 8;
             s32 room = *(s32*)(p + 0x4);
             fn_80316E50(*(AnimEffectRec**)(p + 0x24c), room, JGeometry::TVec3<f32>(*(JGeometry::TVec3<f32>*)(p + 0xc)));
         }
         break;
     case 8:
         fn_8022FE80(*(s32*)(p + 0x234), *(s32*)(p + 0x4), *(s32*)(p + 0x198), 1, 0);
-        if (Talk_IsFinished(*(s32*)(p + 0x234), *(s32*)(p + 0x198))) {
-            *(s32*)(p + 0x230) = 9;
-            *(s32*)(p + 0x234) = -1;
+        if (Talk_IsFinished(targetPlayer, *(s32*)(p + 0x198))) {
+            state = 9;
+            targetPlayer = -1;
             *(s32*)(p + 0x240) = 1;
             *(s32*)(p + 0x244) = 0;
             *(s32*)(p + 0x248) = 0;
@@ -208,7 +210,7 @@ extern "C" void fn_80317378(char* p) {
         if (*(s32*)(p + 0x240) >= 2) {
             *(f32*)(p + 0x3c) = lbl_805418C8;
             *(f32*)(p + 0x44) = lbl_805418CC;
-            *(s32*)(p + 0x230) = 10;
+            state = 10;
             fn_801F6884(GetActorPool());
         }
     case 10:
@@ -226,7 +228,7 @@ extern "C" void fn_80317378(char* p) {
         box[3] += *(f32*)(p + 0x10);
         if (!fn_8022B978(*(s32*)(p + 0x4), box, 1)) {
             *(s32*)(p + 0x238) = 0x3c;
-            *(s32*)(p + 0x230) = 11;
+            state = 11;
         }
         break;
     case 11:
@@ -236,14 +238,14 @@ extern "C" void fn_80317378(char* p) {
         *(s32*)(p + 0x4) = 0;
         *(f32*)(p + 0x3c) = lbl_805418E0;
         *(f32*)(p + 0x44) = lbl_805418CC;
-        *(s32*)(p + 0x230) = 12;
+        state = 12;
         Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), p + 0xc);
         fn_80138B7C(gGameContext);
         break;
     case 12:
         *(s32*)(p + 0x238) -= 1;
         if (*(s32*)(p + 0x238) <= 0) {
-            *(s32*)(p + 0x230) = 13;
+            state = 13;
             Actor_PlaySound(p, 0x5001b, 0);
         }
         Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), p + 0xc);
@@ -271,12 +273,12 @@ extern "C" void fn_80317378(char* p) {
     case 4:
         *(s32*)(p + 0x238) -= 1;
         if (*(s32*)(p + 0x238) <= 0) {
-            *(s32*)(p + 0x230) += 1;
+            state++;
         }
         break;
     }
-    if (*(s32*)(p + 0x230) == 8 && *(s32*)(p + 0x234) >= 0) {
-        u32 code = fn_80316E74(*(AnimEffectRec**)(p + 0x24c), *(s32*)(p + 0x234));
+    if (state == 8 && targetPlayer >= 0) {
+        u32 code = fn_80316E74(*(AnimEffectRec**)(p + 0x24c), targetPlayer);
         if (fn_80316E34(*(AnimEffectRec**)(p + 0x24c)) >= 0) {
             *(s32*)(p + 0x23c) = fn_80316E34(*(AnimEffectRec**)(p + 0x24c));
             if (code != 0xffffffff) {
@@ -285,7 +287,7 @@ extern "C" void fn_80317378(char* p) {
         } else {
             *(s32*)(p + 0x23c) = 0x14;
         }
-    } else if (*(s32*)(p + 0x230) >= 3) {
+    } else if (state >= 3) {
         s16* anim = lbl_804AADC8[*(s32*)(p + 0x240)];
         *(s32*)(p + 0x23c) = anim[*(s32*)(p + 0x244) * 2];
         s32 dur = anim[*(s32*)(p + 0x244) * 2 + 1];

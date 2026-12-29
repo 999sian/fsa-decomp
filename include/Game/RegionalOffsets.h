@@ -1,7 +1,7 @@
 #ifndef GAME_REGIONAL_OFFSETS_H
 #define GAME_REGIONAL_OFFSETS_H
 
-// Byte offsets for partial views of the game context (lbl_8053AAF8),
+// Byte offsets for partial views of the game context (gGameContext),
 // shared state (lbl_80529DEC), and sound manager (gSoundMgr).
 // Some actor libraries use the numeric VERSION switch exclusively.
 #if defined(VERSION_G4SP01) || (defined(VERSION) && VERSION == 2)

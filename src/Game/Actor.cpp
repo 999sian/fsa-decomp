@@ -358,7 +358,7 @@ extern f32 lbl_8053F7AC;
 
 #pragma pool_data off
 #pragma opt_propagation on
-extern "C" u8 Actor_ResolveTerrainBox(Actor* a, RoomId id, Vec* p, void* lim, void* out2, u32 c)
+extern "C" u8 Actor_ResolveTerrainBox(Actor* a, RoomId id, Vec* p, void* __restrict lim, void* out2, u32 c)
 {
     JGeometry::TVec3<f32> v;
     JGeometry::TVec3<f32> n;

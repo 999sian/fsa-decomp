@@ -177,14 +177,14 @@ extern "C" void* fn_8002F34C(const void* data, JKRHeap* heap) {
                 break;
             }
             case 0x50657263: {
-                char* fx;
-                unsigned long percCount;
-                unsigned long k;
-                unsigned long* effp;
-                unsigned long effCount;
-                unsigned long j;
                 JASDrumSet* drum;
                 JASDrumSet::TPerc* perc;
+                unsigned long j;
+                unsigned long* effp;
+                unsigned long effCount;
+                unsigned long k;
+                unsigned long percCount;
+                char* fx;
                 drum = new (heap, 0) JASDrumSet;
                 percCount = *p++;
                 for (j = 0; j < percCount; ++j) {
@@ -216,7 +216,7 @@ extern "C" void* fn_8002F34C(const void* data, JKRHeap* heap) {
                             case 0x53656e73: {
                                 JASInstSense* sense = new (heap, 0) JASInstSense;
                                 sense->setType((unsigned char)fx[0]);
-                                sense->setParams((unsigned char)fx[1], (unsigned char)fx[2], *(f32*)(fx + 4), *(f32*)(fx + 8));
+                                sense->setParams((unsigned char)fx[1], ((unsigned char*)fx)[2], *(f32*)(fx + 4), *(f32*)(fx + 8));
                                 effect = sense;
                                 break;
                             }

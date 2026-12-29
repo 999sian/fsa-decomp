@@ -947,7 +947,7 @@ extern "C" void TileMgr_ReplaceVerticalTilePair(void* p, u32 p2, u32 p3, u32 p4,
 }
 
 #pragma opt_propagation off
-extern "C" u32 fn_8029EDB8(u8* self, JGeometry::TVec3<f32>* pos, s32 h, s32 room, JGeometry::TVec3<f32>* out) {
+extern "C" u32 fn_8029EDB8(u8* self, JGeometry::TVec3<f32>* __restrict pos, s32 h, s32 room, JGeometry::TVec3<f32>* out) {
     f32 baseX, half, startX, baseY;
     s32 result = 0;
     if (pos->z < lbl_80540788) {
@@ -963,7 +963,7 @@ extern "C" u32 fn_8029EDB8(u8* self, JGeometry::TVec3<f32>* pos, s32 h, s32 room
         f32 startY = pos->y;
         p.y = startY - half;
         p.z = z;
-        s32 created = 0;
+        s32 created;
         for (s32 row = 0; row < 3; row++) {
             p.x = startX;
             for (s32 col = 0; col < 3; col++) {

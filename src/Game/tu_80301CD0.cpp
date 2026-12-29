@@ -479,7 +479,7 @@ extern "C" void fn_803020C8(s32 a, s32 b, s32 c, u8 d) {
 extern "C" void fn_80302F9C(u8*, u8, u8, f32);
 #pragma opt_common_subs on
 #pragma opt_propagation off
-extern "C" void fn_803022C4(PlayerRow_80301CD0* __restrict row, s32 slot, u8 input, u8 m0) {
+extern "C" void fn_803022C4(const PlayerRow_80301CD0* row, s32 slot, u8 a0, u8 m0) {
     s32 order[4];
     s32* p;
     s32* first;
@@ -495,7 +495,7 @@ extern "C" void fn_803022C4(PlayerRow_80301CD0* __restrict row, s32 slot, u8 inp
     order[2] = 2;
     order[3] = 3;
     first = order;
-    u8 a0 = input;
+    cur = (s32*)((u8*)order + 12);
     for (n = 3; n > 0; n--) {
         p = first;
         for (s32 i = 0; i < n; i++, p++) {
@@ -530,7 +530,7 @@ extern "C" void fn_803022C4(PlayerRow_80301CD0* __restrict row, s32 slot, u8 inp
     }
 
     angles = lbl_80506D78;
-    for (cur = (s32*)((u8*)order + 12); left >= 0 || right >= 0 || count >= 0;) {
+    while (left >= 0 || right >= 0 || count >= 0) {
         s32 rank = count >= 0 ? tu80301_rank(row->mask, slot, *cur) : 0xff;
         s32 leftRank = left >= 0 ? tu80301_slotRank(&lists->left[left]) : 0xff;
         s32 rightRank = right >= 0 ? tu80301_slotRank(&lists->right[right]) : 0xff;
@@ -558,16 +558,16 @@ extern "C" void fn_803022C4(PlayerRow_80301CD0* __restrict row, s32 slot, u8 inp
             if (tu80301_rank(row->mask, slot, *cur) >= 2) {
                 DrawPlayerSprite((u8*)&row->slots[*cur], slot, *cur, row->mask, a0);
             }
-            count--;
             cur--;
+            count--;
         }
     }
 }
 // Draws a player's sprites that go behind the room's, with the players' among them by rank and y.
-extern "C" void fn_8030275C(PlayerRow_80301CD0* __restrict row, s32 slot, u8 a0, u8 m0) {
+extern "C" void fn_8030275C(const PlayerRow_80301CD0* row, s32 slot, u8 a0, u8 m0) {
     s32 order[4];
     s32* p;
-    s32* first;
+    s32* __restrict first;
     s32 ref;
     s32 x;
     s32 y;
@@ -1250,6 +1250,9 @@ extern "C" void fn_8030801C(s32 param_1, s32 i);
 extern "C" void fn_80306A94(void* ctx, int player);
 #pragma opt_common_subs off
 extern "C" void fn_80304FB0(s32 param_1) {
+    u32 high;
+    s32 wordIndex;
+    u32* words;
     u8(*states)[0xe0];
     gGbaPacketSizeIndex = 0;
     states = lbl_804DB798;
@@ -1408,9 +1411,10 @@ extern "C" void fn_80304FB0(s32 param_1) {
             const u16* text;
             if (entry->f114 == 0x600c000 || entry->f114 == 0x600e000) text = (u16*)fn_80403328(entry->text);
             else text = (u16*)gGameContext->text->convert('????', entry->text);
-            u32* words = MSG_WORDS_OF(i);
-            for (s32 n = 0; n < entry->f100; n++) {
-                words[n] = ((u32)text[2 * n] << 16) | text[2 * n + 1];
+            words = MSG_WORDS_OF(i);
+            for (wordIndex = 0; wordIndex < entry->f100; wordIndex++) {
+                high = *text++;
+                *words++ = (high << 16) | *text++;
             }
             ((u32*)PACKET_OF(i))[2] = tu80301_swapWord(entry->f11a);
             ((u32*)PACKET_OF(i))[3] = tu80301_swapWord(entry->f114);
@@ -1643,11 +1647,6 @@ extern "C" u32 fn_8023CD74(s32);
 extern "C" s32 fn_803066F0(void*,s32,s32);
 
 extern "C" u64 fn_802D7AC4(void*,s32);
-#pragma opt_lifetimes on
-#pragma opt_propagation on
-
-
-
 #pragma opt_propagation on
 extern "C" void fn_80306A94(void* ctx,int player) {
     if(((u8*)gGameContext)[0x82] & (u8)(1<<player))
@@ -1723,11 +1722,7 @@ nextPlayer:;
         if(GbaLink_GetState(player)>=1 && GbaLink_GetState(player)<=5) active=1;
         ((Ctl4_80301CD0*)(gGbaLinkPackets+player*0x68+0xf))->x=active!=0;
     }
-    {
-        Ctl4_80301CD0* ctl=(Ctl4_80301CD0*)(gGbaLinkPackets+0x17+player*0x68);
-        int enabled=fn_8022F5B0(owner) && !fn_802D7804(GetAreaManager(),GetPlayerRoom(owner),2);
-        ctl->x=enabled!=0;
-    }
+    ((Ctl4_80301CD0*)(gGbaLinkPackets+player*0x68+0x17))->x=(fn_8022F5B0(owner) && !fn_802D7804(GetAreaManager(),GetPlayerRoom(owner),2))!=0;
     tu80301_clearCtl(p,gGbaPacketWordCounts[gGbaPacketSizeIndex]-7);
     s32 count=0;
     if(Player_IsEnabled(player)) count=fn_803066F0((void*)ctx,player,gGbaPacketWordCounts[gGbaPacketSizeIndex]-7);

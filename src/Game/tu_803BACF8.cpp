@@ -511,7 +511,7 @@ static inline void saveSetStatus(CARDFileInfo* fileInfo) {
     CARDSetIconSpeed(&stat, 7, 0);
     CARDSetStatus(gSaveCardManager[0x1ff4], fileInfo->fileNo, &stat);
 }
-#pragma opt_loop_invariants off
+#pragma opt_lifetimes off
 extern "C" s32 fn_803BBF08(SaveCardFile* file, void* src, s32 unused, s32 size) {
     CARDFileInfo* info = &file->info;
     s32 length = size;
@@ -579,7 +579,7 @@ extern "C" s32 fn_803BBF08(SaveCardFile* file, void* src, s32 unused, s32 size) 
         s32 sum = 0;
         const u16* p = buf0;
         for (s32 i = 0xffe; i > 0; i--) {
-            u16 value = *p++;
+            u32 value = *p++;
             sum += value;
             chk0 = (chk0 + ~value) & 0xffff;
         }
@@ -591,7 +591,7 @@ extern "C" s32 fn_803BBF08(SaveCardFile* file, void* src, s32 unused, s32 size) 
         s32 sum = 0;
         const u16* p = buf1;
         for (s32 i = 0xffe; i > 0; i--) {
-            u16 value = *p++;
+            u32 value = *p++;
             sum += value;
             chk1 = (chk1 + ~value) & 0xffff;
         }
@@ -612,7 +612,7 @@ extern "C" s32 fn_803BBF08(SaveCardFile* file, void* src, s32 unused, s32 size) 
         const u16* p = (const u16*)saveBlock0;
         u32 check = 0;
         for (s32 i = 0xffe; i > 0; i--) {
-            u16 value = *p++;
+            u32 value = *p++;
             sum += value;
             check = (check + ~value) & 0xffff;
         }
@@ -634,7 +634,7 @@ extern "C" s32 fn_803BBF08(SaveCardFile* file, void* src, s32 unused, s32 size) 
         const u16* p = (const u16*)saveBlock1;
         u32 check = 0;
         for (s32 i = 0xffe; i > 0; i--) {
-            u16 value = *p++;
+            u32 value = *p++;
             sum += value;
             check = (check + ~value) & 0xffff;
         }
@@ -670,7 +670,7 @@ extern "C" s32 fn_803BBF08(SaveCardFile* file, void* src, s32 unused, s32 size) 
     }
     return result;
 }
-#pragma opt_loop_invariants reset
+#pragma opt_lifetimes reset
 extern "C" void __ct__17JASGenericMemPoolFv(void*);
 extern "C" void __register_global_object(void*, void (*)(void*), void*);
 extern "C" void __dt__50JASMemPool_MultiThreaded_Q28JASTrack11TChannelMgrFv(void*);

@@ -298,6 +298,30 @@ static inline void fsaDrawTextured(FsaSlot* slots, u8 both) {
 }
 extern "C" void fn_801E9C74(u8* param) {
     struct L {
+        static inline void entries(FsaSlot* slots, int idx, bool textured, s32& n) {
+            n = slots[idx].count;
+            for (s32 i = 0; i < n; ++i) {
+                void* actor = slots[idx].entries[i].actor;
+                if (actor) {
+                    if (textured) fn_801E801C(actor);
+                    else fn_801E8080(actor);
+                }
+            }
+        }
+        static inline void draw(FsaSlotManager* mgr, u8 both, bool textured) {
+            FsaSlot* slots = mgr->slots;
+            if (both) {
+                s32 n;
+                entries(slots, 0, textured, n);
+                if (textured) fsaDrawActors(slots, 0);
+                entries(slots, 1, textured, n);
+                if (textured) fsaDrawActors(slots, 1);
+            } else {
+                FsaSlot* s = &slots[mgr->current];
+                fsaDrawSlot(s, textured);
+                if (textured) fsaDrawSlotActors(s);
+            }
+        }
         static inline bool two(FsaSlot* s, bool& a) { a = (u8)(s[0].count > 0 || s[1].count > 0); return (u8)(a || s[0].unk74 > 0 || s[1].unk74 > 0); }
         static inline bool one(FsaSlot* s, bool& a) { a = fsaHasEntries(s); return (u8)(a || s->unk74 > 0); }
     };
@@ -313,67 +337,59 @@ extern "C" void fn_801E9C74(u8* param) {
     }
 
     fsaBeginDraw();
-    fsaDrawOpaque(mgr->slots, both, a);
+    if (a) L::draw(mgr, both, false);
     if (b) {
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, (GXLogicOp)5);
         GXSetZCompLoc(GX_FALSE);
         GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_ALWAYS, 0);
-        GXLoadTlut((GXTlutObj*)((u8*)mgr + 0x16c), 0);
-        GXLoadTexObj((GXTexObj*)((u8*)mgr + 0x134), GX_TEXMAP0);
-        fsaDrawTextured(mgr->slots, both);
+        GXLoadTlut(&mgr->tlutObjs[2], 0);
+        GXLoadTexObj(&mgr->texObjs[2], GX_TEXMAP0);
+        L::draw(mgr, both, true);
     }
 }
 
 extern "C" const f32 lbl_8053F668;
 extern "C" const f32 lbl_8053F66C;
 extern "C" const f32 lbl_8053F670;
-#pragma opt_lifetimes off
 extern "C" void fn_801EA108(u8* param_1, f32* pos, s16 angle, f32 z) {
     struct L { static inline void rot(f32& ox, f32& oy, f32 x, f32 y, s16 a) { u32 idx = ((u16)a >> 4) & 0xffe; ox = x * sincosTable___5JMath[idx + 1] - y * sincosTable___5JMath[idx]; f32 s = sincosTable___5JMath[idx]; f32 c = sincosTable___5JMath[idx + 1]; oy = x * s + y * c; } };
+    struct V { f32 x, y; void rot(s16 a) { u32 idx = ((u16)a >> 4) & 0xffe; f32 fx = x; x = fx * sincosTable___5JMath[idx + 1] - y * sincosTable___5JMath[idx]; y = fx * sincosTable___5JMath[idx] + y * sincosTable___5JMath[idx + 1]; } };
+    struct Q { static inline void vtx(f32 cx, f32 cy, f32 z, const V& o, s16 a) { f32 px, py; L::rot(px, py, o.x, o.y, a); GXPosition3f32(cx + px, z + (cy + py), z); } };
+    V v, p;
     f32 cx, cy;
     f32 t;
-    f32 ox;
-    f32 oy;
     f32 u0 = 0.0f;
     f32 u1 = 1.0f;
     f32 px;
     f32 py;
     u32 a;
 
-    ox = u0;
-    oy = 2.0f;
+    v.x = 2.0f;
+    v.y = 0.0f;
     if (angle < 0) {
         t = u0;
-        ox = -u0;
+        v.y = -v.y;
         u0 = u1;
         u1 = t;
-        oy = -oy;
+        v.x = -v.x;
     }
     a = -angle;
-    f32 rx = fsaRotXs(oy, ox, -angle);
-    f32 ry = fsaRotYs(oy, ox, -angle);
-    cy = pos[1] + ry;
-    cx = pos[0] + rx;
+    v.rot(-angle);
+    cy = pos[1] + v.y;
+    cx = pos[0] + v.x;
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    L::rot(px, py, -4.0f, -4.0f, a);
-    px = cx + px;
-    py = z + (cy + py);
-    GXPosition3f32(px, py, z);
+    p.x = -4.0f;
+    p.y = -4.0f;
+    Q::vtx(cx, cy, z, p, a);
     GXTexCoord2f32(u0, 0.0f);
-    L::rot(px, py, 4.0f, -4.0f, a);
-    px = cx + px;
-    py = z + (cy + py);
-    GXPosition3f32(px, py, z);
+    p.x = 4.0f;
+    Q::vtx(cx, cy, z, p, a);
     GXTexCoord2f32(u1, 0.0f);
-    L::rot(px, py, 4.0f, 4.0f, a);
-    px = cx + px;
-    py = z + (cy + py);
-    GXPosition3f32(px, py, z);
+    p.y = 4.0f;
+    Q::vtx(cx, cy, z, p, a);
     GXTexCoord2f32(u1, 1.0f);
-    L::rot(px, py, -4.0f, 4.0f, a);
-    px = cx + px;
-    py = z + (cy + py);
-    GXPosition3f32(px, py, z);
+    p.x = -4.0f;
+    Q::vtx(cx, cy, z, p, a);
     GXTexCoord2f32(u0, 1.0f);
 }
 #pragma opt_lifetimes reset

@@ -252,8 +252,6 @@ extern "C" void fn_8030C928(u8* self, const f32* rect) {
 }
 extern u8 lbl_804AA8E8[];
 extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b);
-extern "C" f64 __psq_l(void* ptr, s32 offset, s32 w, s32 i);
-extern "C" void __psq_st(f64 v, void* ptr, s32 offset, s32 w, s32 i);
 extern "C" void fn_8030C9E4(u8* self, const f32* rect) {
     self[0x1e8] = 1;
     *(s32*)(self + 0x1ec) = 0x1e;
@@ -518,10 +516,14 @@ extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b)
             
             f32 negative[4];
             f32 positive[4];
-            diff[1] = right - old[2];
-            diff[2] = old[1] - top;
-            diff[3] = bottom - old[3];
-            diff[0] = old[0] - left;
+            f32 delta3 = bottom - old[3];
+            f32 delta1 = right - old[2];
+            f32 delta0 = old[0] - left;
+            f32 delta2 = old[1] - top;
+            diff[1] = delta1;
+            diff[2] = delta2;
+            diff[3] = delta3;
+            diff[0] = delta0;
             const f32 high = cameraMax4(diff);
             f32 low = 0.0f;
             for (s32 k = 0; k < 4; k++) if (diff[k] < low) low = diff[k];

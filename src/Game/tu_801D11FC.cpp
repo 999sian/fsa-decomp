@@ -60,12 +60,13 @@ struct fn_801D1974_obj {
     }
     void popPoint() {
         if (m2a8 >= 1) {
-            int n = m2a8 - 1;
-            for (int i = 0; i < n; i++) {
-                int j = i + 1;
-                fn_801D1974_obj* from = (fn_801D1974_obj*)((u8*)this + j * 8);
-                trail().pts[i].x = from->m2ac[0].x;
-                trail().pts[i].y = from->m2ac[0].y;
+            s32 n = m2a8 - 1;
+            for (s32 i = 0; i < n; i++) {
+                JGeometry::TVec2<f32>& dst = ((PointTrail*)((u8*)&m2a8 + i * 8))->pts[0];
+                const PointTrail* from = (const PointTrail*)((u8*)&trail() + 8 * (1 + i));
+                const JGeometry::TVec2<f32>& src = from->pts[0];
+                dst.x = src.x;
+                dst.y = src.y;
             }
             m2a8 = n;
         }
@@ -145,7 +146,7 @@ extern "C" s32 fn_801D12CC(fn_801D1974_obj* this_) {
     u8 lost;
     s32 idx;
     u8 far_;
-    s32 i;
+
     
     JGeometry::TVec3<f32> v;
     JGeometry::TVec3<f32> p;
@@ -181,8 +182,7 @@ extern "C" s32 fn_801D12CC(fn_801D1974_obj* this_) {
             ((JGeometry::TVec3<f32>*)&object->m32c)->set(v.x, v.y, lbl_8053F028);
         } else {
             if (object->m2a8 >= 1) {
-                s32 n;
-    f32 dy;
+                f32 dy;
                 f32 dx;
                 dx = object->m32c - object->m00c.x;
                 dy = object->m330 - object->m00c.y;
@@ -190,16 +190,7 @@ extern "C" s32 fn_801D12CC(fn_801D1974_obj* this_) {
                 f32 dx2 = dx * dx;
                 f32 dy2 = dy * dy;
                 if (dx2 + dy2 <= r * r) {
-                    if (object->m2a8 >= 1) {
-                        n = object->m2a8 - 1;
-                        for (i = 0; i < n; i++) {
-                            JGeometry::TVec2<f32>& dst = object->trail().pts[i + 0];
-                            const PointTrail* from = (const PointTrail*)((u8*)&object->trail() + 8 * (1 + i));
-                            dst.x = from->pts[0].x;
-                            dst.y = from->pts[0].y;
-                        }
-                        object->m2a8 = n;
-                    }
+                    object->popPoint();
                 }
             }
             far_ = 0;

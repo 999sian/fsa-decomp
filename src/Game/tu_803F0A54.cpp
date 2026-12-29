@@ -131,11 +131,12 @@ static inline f32 MenuSlide803F(s32 elapsed, const f32 magnitude, const f32 deno
 }
 // Sets the five panes of one option row to their own alpha times `rate`.
 static inline void MenuFadeRow803F(u8* p, s32 row, u8* base, const f32 rate) {
+    s32 i;
     s32 first = row * 5;
     u8* alpha = p + first;
     u64* tag = (u64*)(base + 0x690);
     tag += row * 5;
-    for (s32 i = 0; i < 5; i++, alpha++, tag++) {
+    for (i = 0; i < 5; i++, alpha++, tag++) {
         J2DPane* pane = (*(J2DPane**)(p + 0xc))->search(*tag);
         f32 value = alpha[0x326];
         value *= rate;
@@ -2621,10 +2622,9 @@ extern "C" void fn_803FAA88(T803FC46C* menu) {
             }
         }
     };
-    s32 cursor;
     s32 stop;
+    s32 cursor;
     s32 others[3];
-    s32 delay;
     s32* other = others;
     s32* dest = other;
     f32 rate;
@@ -2661,9 +2661,9 @@ extern "C" void fn_803FAA88(T803FC46C* menu) {
 
     s32 k;
     for (k = 0, stop = 8; k < 2; k++, stop += 5, other++) {
-        delay = k * 5;
+        int delay = (int)k * 5;
         s32 rowTime = menu->timer;
-        if (rowTime > 5 * (int)k) {
+        if (rowTime > k * 5) {
             if (rowTime < stop) {
                 menu->rowMotion[*other] = lbl_80543774 * (MenuSquare803F(rowTime - delay) / 64.0f);
                 s32 row = *other;
@@ -3377,10 +3377,10 @@ extern "C" void* __ct__13Menu_803FCBC4Fv(u8* self) {
     {
         int i;
         const u64* tag;
-        u8* row;
+
         for (i = 0; i < 4; i++) {
             tag = playerRows[i];
-            row = self + i * 9;
+            u8* row = self + i * 9;
             for (int j = 0; j < 9; j++, tag++, row++) {
                 row[0x2ee] = *((u8*)MENU_PANE_803FC(8, *tag) + 0xb2);
             }

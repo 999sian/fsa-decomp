@@ -860,7 +860,7 @@ latchDone:
             u32 row = 0;
             for (s32 i = 0; i < 8; row += sizeof(JGeometry::TVec3<f32>), ++i) {
                 if (self[0x38 + i]) {
-                    const JGeometry::TVec3<f32>* offset = (const JGeometry::TVec3<f32>*)(row + (const u8*)lbl_8046BA08);
+                    const JGeometry::TVec3<f32>* offset = (const JGeometry::TVec3<f32>*)((const u8*)lbl_8046BA08 + row);
                     f32 x = offset->x;
                     self[0x48 + i] = 1;
                     f32 y = offset->y;

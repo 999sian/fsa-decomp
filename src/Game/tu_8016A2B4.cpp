@@ -670,16 +670,17 @@ extern "C" void fn_8016B910(u8* self) {
         if (*(void**)(self + 0x10c) == 0) return;
     }
     struct Calc {
-        static inline void view1(u8* screen, u8* camera, unsigned short h, unsigned short w, JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f32>& size) {
+        static inline void view1(u8* screen, u8* camera, u8* mode, JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f32>& size) {
             f32 camY, sx, sy, k;
             sx = 0.125f / (f32)*(s32*)(screen + 0x2380);
             sy = 0.125f / (f32)*(s32*)(screen + 0x2384);
             k = 1.0f / *(f32*)(camera + 0x858);
             camY = *(f32*)(camera + 0x20);
             f32 camX = *(f32*)(camera + 0x10);
-            
-            size.x = k * (0.5f * (sx * (f32)(int)w));
-            size.y = k * (0.5f * (sy * (f32)(int)h));
+            int w = *(u16*)(mode + 4);
+            int h = *(u16*)(mode + 6);
+            size.x = k * (0.5f * (sx * (f32)w));
+            size.y = k * (0.5f * (sy * (f32)h));
             size.z = 0.0f;
             pos.x = -camX * sx;
             pos.y = -camY * sy;
@@ -691,7 +692,7 @@ extern "C" void fn_8016B910(u8* self) {
             screen = *(u8**)(gGraphicsMgr + 0x20);
             camera = *(u8**)(gGraphicsMgr + 0x24);
             u8* mode = *(u8**)(sManager__8JUTVideo + 4);
-            f32 sx, sy, camY, camX, k;
+            f32 sx, sy, k, camY, camX;
             sx = 0.125f / (f32)*(s32*)(screen + 0x2380);
             sy = 0.125f / (f32)*(s32*)(screen + 0x2384);
             k = 1.0f / *(f32*)(camera + 0x858);
@@ -704,8 +705,8 @@ extern "C" void fn_8016B910(u8* self) {
             pos.x = -camX * sx;
             pos.y = -camY * sy;
             pos.z = 0.0f;
-            size.x = k * (0.5f * (sx * (f32)(int)w));
-            size.y = k * (0.5f * (sy * (f32)(int)h));
+            size.x = k * (0.5f * (sx * (f32)w));
+            size.y = k * (0.5f * (sy * (f32)h));
         }
     };
     JGeometry::TVec3<f32> pos;
@@ -713,12 +714,10 @@ extern "C" void fn_8016B910(u8* self) {
     u8* screen = *(u8**)(gGraphicsMgr + 0x20);
     u8* camera = *(u8**)(gGraphicsMgr + 0x24);
     u8* mode = *(u8**)(sManager__8JUTVideo + 4);
-    s32 width = *(u16*)(mode + 4);
-    s32 height = *(u16*)(mode + 6);
-    f32 fw = (f32)(int)width;
-    f32 fh = (f32)(int)height;
+    f32 fw = (f32)(int)*(u16*)(mode + 4);
+    f32 fh = (f32)(int)*(u16*)(mode + 6);
 
-    Calc::view1(screen, camera, height, width, pos, size);
+    Calc::view1(screen, camera, mode, pos, size);
     pos.mul(JGeometry::TVec3<f32>(0.1f, 0.1f, 1.0f));
     pos.add(JGeometry::TVec3<f32>(0.2f, 0.2f, 0.0f));
     size.mul(JGeometry::TVec3<f32>(0.7f, 0.525f, 1.0f));
@@ -834,11 +833,11 @@ extern "C" void fn_8016C2FC(u8* self) {
     tu16B_drawQuad(fw, fh, pos, size);
 
     {
-        offY = (f32)((*(s32*)(self + 0x1c0) + 0x514U) & 0xfff);
-        offX = (f32)((*(s32*)(self + 0x1c0) + 0xc1c) & 0xfff);
-        offX *= 1.0f / 4096.0f;
+        s32 scrollX = (*(s32*)(self + 0x1c0) + 0xc1c) & 0xfff;
+        s32 scrollY = (*(s32*)(self + 0x1c0) + 0x514) & 0xfff;
+        offX = (1.0f / 4096.0f) * (f32)scrollX;
         screenTexRect(pos, size);
-        offY *= 1.0f / 4096.0f;
+        offY = (1.0f / 4096.0f) * (f32)scrollY;
         pos.x -= offX;
         pos.y -= offY;
         size.mul(JGeometry::TVec3<f32>(2.0f, 1.5f, 2.0f));
@@ -858,53 +857,59 @@ extern "C" void fn_8016CB14(void* param_1) {
         return;
     }
     f32 indMtx[2][3];
-    JGeometry::TVec3f posA, posB, posC, sizeA, sizeB, sizeC;
-    JGeometry::TVec3f scalePA;
-    JGeometry::TVec3f scaleSA;
-    JGeometry::TVec3f scalePC;
-    JGeometry::TVec3f scaleSC;
-    f32 fw, fh;
+    struct Calc {
+        static inline void view1(const u8* screen, const u8* camera, u16 w, u16 h, JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f32>& size) {
+            f32 camY, sx, sy, k;
+            sx = 0.125f / (f32)*(s32*)(screen + 0x2380);
+            sy = 0.125f / (f32)*(s32*)(screen + 0x2384);
+            k = 1.0f / *(f32*)(camera + 0x858);
+            camY = *(f32*)(camera + 0x20);
+            f32 camX = *(f32*)(camera + 0x10);
+            size.x = k * (0.5f * (sx * (f32)(int)w));
+            size.y = k * (0.5f * (sy * (f32)(int)h));
+            size.z = 0.0f;
+            pos.x = -camX * sx;
+            pos.y = -camY * sy;
+        }
+    };
+    JGeometry::TVec3<f32> posA;
+    JGeometry::TVec3<f32> posB;
+    JGeometry::TVec3<f32> posC;
+    JGeometry::TVec3<f32> sizeA;
+    JGeometry::TVec3<f32> sizeB;
+    JGeometry::TVec3<f32> sizeC;
     const u8* mode = *(u8**)(sManager__8JUTVideo + 4);
     const u8* screen = *(u8**)(gGraphicsMgr + 0x20);
     const u8* camera = *(u8**)(gGraphicsMgr + 0x24);
+    int w = *(u16*)(mode + 4);
+    int h = *(u16*)(mode + 6);
+    f32 fw = (f32)(int)(u16)w;
+    f32 fh = (f32)(int)(u16)h;
     s32 timer = *(s32*)(self + 0x1c0);
-    f32 camX = -*(f32*)(camera + 0x10);
-    fw = (f32)(int)*(u16*)(mode + 4);
-    fh = (f32)(int)*(u16*)(mode + 6);
     f32 offset = (1.0f / 4096.0f) * (f32)(timer & 0xfff);
-    f32 sx = 0.125f / (f32)*(s32*)(screen + 0x2380);
-    f32 sy = 0.125f / (f32)*(s32*)(screen + 0x2384);
-    f32 k = 1.0f / *(f32*)(camera + 0x858);
-    sizeA.set(k * (0.5f * (sx * (f32)(int)*(u16*)(mode + 4))), k * (0.5f * (sy * (f32)(int)*(u16*)(mode + 6))), 0.0f);
-    f32 camY = -*(f32*)(camera + 0x20);
-    posA.x = camX * sx;
-    posA.y = camY * sy;
-    posB.x = posA.x;
-    posB.y = posA.y;
-    posC.x = posA.x;
-    posC.y = posA.y;
-    sizeB.x = sizeA.x;
-    sizeB.y = sizeA.y;
-    sizeC.x = sizeA.x;
-    sizeC.y = sizeA.y;
+
+    Calc::view1(screen, camera, w, h, posA, sizeA);
+    f32 x = posA.x;
+    f32 y = posA.y;
+    f32 sizeX = sizeA.x;
+    f32 sizeY = sizeA.y;
+    f32 sizeZ = sizeA.z;
+    posB.set(x, y, sizeZ);
+    sizeB.set(sizeX, sizeY, sizeZ);
     posA.z = 0.0f;
-    posB.z = 0.0f;
-    sizeB.z = 0.0f;
-    posC.z = 0.0f;
-    sizeC.z = 0.0f;
-    scalePA.set(4.0f, 3.0f, 1.0f);
-    posA.mul(scalePA);
-    scaleSA.set(4.0f, 3.0f, 1.0f);
-    sizeA.mul(scaleSA);
+    f32 z = posA.z;
+    posC.set(x, y, z);
+    sizeC.set(sizeX, sizeY, sizeZ);
+    posA.mul(JGeometry::TVec3<f32>(4.0f, 3.0f, 1.0f));
+    sizeA.mul(JGeometry::TVec3<f32>(4.0f, 3.0f, 1.0f));
     posB.scale(0.5f);
     posB.x -= offset;
     posB.y -= offset;
     sizeB.scale(2.0f);
-    scalePC.set(2.0f, 1.5f, 1.0f);
-    posC.mul(scalePC);
-    scaleSC.set(2.0f, 1.5f, 1.0f);
-    sizeC.mul(scaleSC);
-    posC.x -= (1.0f / 1024.0f) * (f32)(timer & 0x3ff);
+    f32 offsetC = (1.0f / 1024.0f) * (f32)(timer & 0x3ff);
+    posC.mul(JGeometry::TVec3<f32>(2.0f, 1.5f, 1.0f));
+    posC.x -= offsetC;
+    sizeC.mul(JGeometry::TVec3<f32>(2.0f, 1.5f, 1.0f));
     Graphics_SetViewportOrthoPort(gGraphicsMgr);
     Graphics_SetupTexturedDraw(gGraphicsMgr);
     GXClearVtxDesc();
@@ -947,11 +952,19 @@ extern "C" void fn_8016CB14(void* param_1) {
     GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
     GXSetTevSwapMode(GX_TEVSTAGE1, GX_TEV_SWAP0, GX_TEV_SWAP0);
     GXSetNumTevStages(2);
-    GXColor color = *(GXColor*)&lbl_8053D910;
-    u8 alpha = self[0x1ec] * 120 / 47;
-    color.a = alpha > 120 ? 120 : alpha;
-    GXSetTevColor(GX_TEVREG0, color);
-    GXSetTevColor(GX_TEVREG1, *(GXColor*)&lbl_8053D914);
+    struct Tev {
+        static inline GXColor fadeColor(u8 fade) {
+            GXColor color = *(GXColor*)&lbl_8053D910;
+            u8 alpha = fade * 120 / 47;
+            color.a = alpha > 120 ? 120 : alpha;
+            return color;
+        }
+        static inline void setColor(GXTevRegID id, const GXColor& color) {
+            GXSetTevColor(id, color);
+        }
+    };
+    GXSetTevColor(GX_TEVREG0, Tev::fadeColor(self[0x1ec]));
+    Tev::setColor(GX_TEVREG1, *(GXColor*)&lbl_8053D914);
     GXSetZMode(GX_FALSE, GX_LEQUAL, GX_FALSE);
     GXSetZCompLoc(GX_FALSE);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
@@ -1833,7 +1846,7 @@ extern "C" void* fn_8016F0BC(u8* self, JKRHeap* heap) {
         fn_8016A3BC(*(JKRArchive**)(tbl2 + 0x10), (const char*)(strs + 0x2c4), 0, 0, 0, 0, 0x220000, *(JKRHeap**)self, (J3DModel**)(self + 0xec), 0, 0, 0, 0);
     }
     {
-        register u8* p = self;
+        u8* p = self;
         const char* (*ent)[3] = lbl_804A0790;
         for (s32 i = 0; i < 6; ++i) {
             fn_8016A3BC(*(JKRArchive**)(tbl2 + 0x10), (*ent)[0], (*ent)[1], 0, (*ent)[2], 0, 0x10240000, *(JKRHeap**)self, (J3DModel**)(p + 0x3c), (J3DAnmTextureSRTKey**)(p + 0x54), 0, (J3DAnmTevRegKey**)(p + 0x6c), 0);

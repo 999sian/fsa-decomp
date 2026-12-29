@@ -69,25 +69,30 @@ static inline s32 Swdl_isCleared() {
     s32 layer=*(s32*)(lbl_80529DEC+0x11c);
     if(room<0 || room>7) return 0;
     if(layer<0 || layer>3) return 0;
-    return ((1 << (room*4+layer)) & *(u32*)(gSaveSlots + 0x28 + 200**(s32*)(gSaveSlots+0x10))) != 0;
+    u32 mask = 1U << (room * 4 + layer);
+    s32 slot = *(s32*)(gSaveSlots + 0x10);
+    return (mask & *(u32*)(gSaveSlots + 0x28 + 200 * slot)) ? 1 : 0;
 }
 
 extern "C" void fn_802F0330(u8* p) {
     JGeometry::TVec3<f32> pos;
+    s32 layer, value, layer2;
+    char* map;
     s32 i;
     u8* self = p;
-    s32 total;
+    s32 player;
     u8* q;
+    int focus;
     if (*(s32*)(self+0x244)>=1) {
-        for (s32 player = 0; player < 4; ++player) {
-            pos=*GetPlayerPosition(player);
+        for (focus = 0; focus < 4; ++focus) {
+            pos=*GetPlayerPosition(focus);
             Camera_AddFocusPoint(*(void**)(gGraphicsMgr+0x24), &pos);
         }
     }
     switch(*(s32*)(self+0x244)) {
     case 0: {
-        total = 0;
-        for (s32 player = 0; player < 4; ++player) {
+        s32 total = 0;
+        for (player = 0; player < 4; ++player) {
             if (Swdl_isPlayer(player) == 1) total += fn_80236228(player);
         }
         if(total<2000) break;
@@ -124,7 +129,7 @@ extern "C" void fn_802F0330(u8* p) {
         if(*(s32*)(self+0x250)==0) {
             ++*(s32*)(self+0x24c);
             *(s32*)(self+0x250)=((s32*)lbl_8046F628)[*(s32*)(self+0x24c)];
-            for(i=0;i<4;++i) {
+            for(s32 i=0;i<4;++i) {
                 pos=*GetPlayerPosition(i);
                 if(*(s32*)(self+0x24c)<6) { SetPlayerPoseAtPosition(i, &pos, *(s32*)(self+0x24c)+0x2e, 255, 2, -128, 1); }
                 else if(*(s32*)(self+0x24c)==8) {
@@ -158,7 +163,8 @@ extern "C" void fn_802F0330(u8* p) {
     case 4:
         --*(s32*)(self+0x250);
         if(*(s32*)(self+0x250)==0) { *(s32*)(self+0x250)=100; *(s32*)(self+0x244)=5; }
-        for (i=0, q=self; i<4; ++i,q+=4) {
+        i = 0;
+        for (u8* q=self; i<4; ++i,q+=4) {
                 pos=*GetPlayerPosition(i);
                 if (GetPlayerRoom(i)>=8) {
                     if (*(s32*)(self+0x250) & *(s32*)(q+0x264)) { SetPlayerPoseAtPosition(i, &pos, 956, 255, 2, -128, 1); }
@@ -169,7 +175,8 @@ extern "C" void fn_802F0330(u8* p) {
     case 5:
         --*(s32*)(self+0x250);
         if(*(s32*)(self+0x250)==0) { *(s32*)(self+0x244)=6; *(s32*)(self+0x250)=60; }
-        for (i=0, q=self; i<4; ++i,q+=4) {
+        i = 0;
+        for (u8* q=self; i<4; ++i,q+=4) {
                 pos=*GetPlayerPosition(i);
                 if (GetPlayerRoom(i)>=8) {
                     if (*(s32*)(self+0x250) & *(s32*)(q+0x264)) { SetPlayerPoseAtPosition(i, &pos, 958, 255, 2, -128, 1); }
@@ -179,7 +186,8 @@ extern "C" void fn_802F0330(u8* p) {
         if(*(s32*)(self+0x250)==90) {
             Hud_ShowMessage(gHud,0x23f,0,0);
             fn_80230F44(0,0x100002d);
-            for (i=0, q=self; i<4; ++i,q+=4) {
+            i = 0;
+            for (u8* q=self; i<4; ++i,q+=4) {
                 if(Swdl_isPlayer(i)==1) fn_80236ED8(i,2);
                 pos=*GetPlayerPosition(i);
                 *(void**)(q+0x234)=SpawnParticleEffect(*(void**)(self+4),&pos,lbl_80541438,0x26a,1,3,0,0,1);
@@ -193,9 +201,13 @@ extern "C" void fn_802F0330(u8* p) {
             *(s32*)(self+0x24c)=0;
             *(s32*)(self+0x250)=2;
             *(s16*)(self+0x260)=0;
-            for(i=0;i<4;++i) { pos=*GetPlayerPosition(i); SetPlayerPoseAtPosition(i, &pos, 219, 255, 2, -128, 1); }
+            for (focus = 0; focus < 4; ++focus) {
+                pos = *GetPlayerPosition(focus);
+                SetPlayerPoseAtPosition(focus, &pos, 219, 255, 2, -128, 1);
+            }
         } else {
-            for (i=0, q=self; i<4; ++i,q+=4) {
+            i = 0;
+            for (u8* q=self; i<4; ++i,q+=4) {
                 pos=*GetPlayerPosition(i);
                 if (GetPlayerRoom(i)>=8) {
                     if (*(s32*)(self+0x250) & *(s32*)(q+0x264)) { SetPlayerPoseAtPosition(i, &pos, 958, 255, 2, -128, 1); }
@@ -261,7 +273,8 @@ extern "C" void fn_802F0330(u8* p) {
             *(u8*)(self+0x11c)=0;
             fn_8045873C(gSoundMgr,0);
         }
-        for (i=0, q=self; i<4; ++i,q+=4) {
+        i = 0;
+        for (u8* q=self; i<4; ++i,q+=4) {
                 pos=*GetPlayerPosition(i);
                 if (GetPlayerRoom(i)>=8) {
                     if (*(s32*)(self+0x250) & *(s32*)(q+0x264)) { SetPlayerPoseAtPosition(i, &pos, 958, 255, 2, -128, 1); }
@@ -284,7 +297,8 @@ extern "C" void fn_802F0330(u8* p) {
             }
             gGameOver[0x5c]=255-*(s32*)(self+0x25c);
         } else --*(s32*)(self+0x250);
-        for (i=0, q=self; i<4; ++i,q+=4) {
+        i = 0;
+        for (u8* q=self; i<4; ++i,q+=4) {
                 pos=*GetPlayerPosition(i);
                 if (GetPlayerRoom(i)>=8) {
                     if (*(s32*)(self+0x250) & *(s32*)(q+0x264)) { SetPlayerPoseAtPosition(i, &pos, 958, 255, 2, -128, 1); }
@@ -306,11 +320,11 @@ extern "C" void fn_802F0330(u8* p) {
     case 13: {
         *(u8*)(*(char**)(gGraphicsMgr+0x20)+0x216)=1;
         fn_80134D14(gGameContext,0);
-        s32 layer=*(s32*)(GetAreaManager()+8);
+        layer=*(s32*)(GetAreaManager()+8);
         s32 room=*(s32*)(GetAreaManager()+4);
-        s32 value=*(s32*)((u8*)Swdl_layers+room*16+layer*4);
-        s32 layer2=*(s32*)(GetAreaManager()+8);
-        char* map=GetAreaManager();
+        value=*(s32*)((u8*)Swdl_layers+room*16+layer*4);
+        layer2=*(s32*)(GetAreaManager()+8);
+        map=GetAreaManager();
         char* mgr=GetAreaManager();
         AreaManager_SetDestination(mgr,*(s32*)((u8*)Swdl_rooms+*(s32*)(map+4)*16+layer2*4),value);
         fn_80136798(gGameContext,13,0);

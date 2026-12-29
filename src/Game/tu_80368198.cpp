@@ -644,6 +644,13 @@ void Unk8036C300::state1() {
         }
     }
     if (self[0x270] != 1) {
+        const s32* appear;
+        u8* p4;
+        u8* p12;
+        const u16* effA;
+        const u16* effB;
+        const u8 (*col)[3];
+        s32 n;
         switch (*(s32*)(self + 0x240)) {
         case 19:
             Sound_StartBgm(gSoundMgr, 0x100001b, 0, 0);
@@ -816,20 +823,13 @@ void Unk8036C300::state1() {
             }
             break;
         case 36: {
-            const u16* effB;
-            const s32* appear;
-            u8* p4;
-            u8* p12;
-            const u16* effA;
-            const u8 (*col)[3];
-            s32 i;
             p4 = self;
             p12 = self;
             appear = sSpiritAppearTimes;
             effA = sSpiritBurstEffectsA;
             effB = sSpiritBurstEffectsB;
             col = sSpiritColors;
-            for (i = 0; i < 6; i++, appear++, p4 += 4, p12 += 12, effA++, effB++, col++) {
+            for (n = 0; n < 6; n++, appear++, p4 += 4, p12 += 12, effA++, effB++, col++) {
                 if (*(s32*)(self + 0x258) == *appear) {
                     *(s32*)(p4 + 0x2f8) = 1;
                     Local::spawnBurst(self, *(Vec3*)(p12 + 0x2a8), effA, effB);

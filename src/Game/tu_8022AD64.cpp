@@ -2090,9 +2090,7 @@ JGeometry::TBox2<f32>& fn_80233BA0(JGeometry::TBox2<f32>& destination, const JGe
 #pragma peephole off
 JGeometry::TVec3<f32> fn_80233BC4(JGeometry::TVec3<f32>& left, const JGeometry::TVec3<f32>& right)
 {
-    JGeometry::TVec3<f32> difference(left);
-    difference.sub(right);
-    return difference;
+    return left - right;
 }
 #pragma pop
 f32 fn_80233C08(JGeometry::TVec3<f32>& value)

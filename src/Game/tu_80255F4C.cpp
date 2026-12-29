@@ -434,43 +434,6 @@ extern "C" void fn_80256410(Actor* param_1)
 extern "C" void fn_8022E088(s32 idx, s32 i, Vec* out);
 extern "C" void fn_8022DF48(s32 idx);
 extern "C" s32 GetPlayerRoom(s32 idx);
-// XY-plane length of a vector, shaped like TVec2::length (dot -> squared -> sqrt).
-static inline f32 planeDot(const JGeometry::TVec3<f32>& v, const JGeometry::TVec3<f32>& o) {
-    const f32 xx = v.x * o.x;
-    const f32 yy = v.y * o.y;
-    return xx + yy;
-}
-static inline f32 planeSquaredD(const JGeometry::TVec3<f32>& v) {
-    return planeDot(v, v);
-}
-static inline f32 planeLengthD(const JGeometry::TVec3<f32>& v) {
-    return JGeometry::TUtilf::sqrt(planeSquaredD(v));
-}
-// Binary angle of a vector in the XY plane.
-static inline s32 planeAngle(const JGeometry::TVec3<f32>& v) {
-    f32 angle = JMath::atanTable_.atan2_(v.y, v.x);
-    angle *= 10430.378f;
-    return (s32)angle;
-}
-// Same, with the coordinates by value. The (f32) casts keep the sum from becoming an fmadds.
-static inline f32 sumOfSquares(f32 y, f32 x) { return (f32)(x * x) + (f32)(y * y); }
-static inline f32 planeSquared(const JGeometry::TVec3<f32>& v) { return sumOfSquares(v.y, v.x); }
-static inline f32 planeLength(const JGeometry::TVec3<f32>& v) { return JGeometry::TUtilf::sqrt(planeSquared(v)); }
-// Colour of a palette entry of the image.
-static inline u16 paletteColor(const ResTIMG* image, u8 index) {
-    return *(const u16*)((const u8*)image + image->mPaletteOffset + index * 2);
-}
-// Palette index (3 bits) of a texel of an 8x8-tiled CI4 image.
-static inline u32 texelIndex(const ResTIMG* image, s32 x, s32 y) {
-    s32 width = (u16)(image->mSizeX + 7) & ~7;
-    s32 offset = (x & 7) + ((y & 7) << 3) + (((x >> 3) + (y >> 3) * (width >> 3)) << 6);
-    u8 packed = ((const u8*)image)[image->mImageDataOffset + (offset >> 1)];
-    u32 index = (packed >> 4) & 7;
-    if (x & 1) {
-        index = packed & 7;
-    }
-    return index;
-}
 #pragma opt_common_subs off
 // Byte-pair offset of a texel in an 8x8-tiled CI4 image.
 static inline s32 ci4TexelOffset(s32 x, s32 y, s32 width) {

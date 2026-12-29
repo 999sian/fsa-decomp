@@ -424,22 +424,24 @@ extern "C" void fn_802F5570(u8* this_, f32* __restrict src, u8* ent, f32* outPos
             x = src[0]; loX = *(f32*)(this_ + 0x2368);
             if (x >= loX && x < 8.0f * (f32)*(s32*)(this_ + 0x2380) + loX) {
                 f32 loY; f32 y;
- f32 dy;                 y = src[1]; loY = *(f32*)(this_ + 0x236c);
+                y = src[1]; loY = *(f32*)(this_ + 0x236c);
                 if (y >= loY && y < 8.0f * (f32)*(s32*)(this_ + 0x2384) + loY) {
                     int ix; int iy;
-                    f32 dx;
+                    f32 dy; f32 dx;
                     dx = x - loX;
                     dy = y - loY;
-                    x = 0.125f;
-                    ix = (s32)(x * dx);
-                    iy = (s32)(x * dy);
-                    y = 1.0f;
-                    f32 fx = x * (dx - 8.0f * (f32)ix);
-                    f32 fy = x * (dy - 8.0f * (f32)iy);
+                    y = 0.125f;
+                    ix = (s32)(y * dx);
+                    iy = (s32)(y * dy);
+                    x = 1.0f;
+                    f32 fx = y * (dx - 8.0f * (f32)ix);
+                    f32 fy = y * (dy - 8.0f * (f32)iy);
                     u8* table = this_;
                     table += *(s32*)(this_ + 0x2388) * 4;
-                    u8* cell = (u8*)&(*(Vec(**)[65])(table + 0x100))[iy][ix];
-                    height += (y - fy) * (*(f32*)(cell + 8) * (1.0f - fx) + *(f32*)(cell + 0x14) * fx) + fy * ((1.0f - fx) * *(f32*)(cell + 0x314) + fx * *(f32*)(cell + 0x320));
+                    Vec* cell = &(*(Vec(**)[65])(table + 0x100))[iy][ix];
+                    dy = 1.0f - fx;
+                    height += (x - fy) * (cell[0].z * dy + cell[1].z * fx)
+                            + fy * (dy * cell[65].z + fx * cell[66].z);
                 }
             }
         }
@@ -1012,9 +1014,11 @@ extern "C" u8 fn_802F6800(u8* this_, f32* src, s32 param_3, s32 param_4, s32 par
                 trail->scale = trailScale802F[rec->trail];
                 const u8* mul = trailMulColor802F[kind];
                 const u8* add = trailAddColor802F[kind];
-                u8 a = rec->mulA * mul[3] / 255;
-                interval = trail->timer;
-                trail->time = interval;
+                s32 a = rec->mulA * mul[3] / 255;
+                s32 g = rec->mulG * mul[1] / 255;
+                s32 b = rec->mulB * mul[2] / 255;
+                s32 r = rec->mulR * mul[0] / 255;
+                trail->time = trail->timer;
                 trail->x = src[0];
                 trail->y = src[1];
                 trail->z = src[2];
@@ -1022,10 +1026,8 @@ extern "C" u8 fn_802F6800(u8* this_, f32* src, s32 param_3, s32 param_4, s32 par
                 trail->frame = param_4;
                 trail->timg = param_5;
                 trail->tiles = param_6;
-                u8 g = rec->mulG * mul[1] / 255;
-                u8 b = rec->mulB * mul[2] / 255;
-                trail->mulColor = JUtility::TColor(rec->mulR * mul[0] / 255, g, b, a);
-                trail->addColor = JUtility::TColor(TrailMin802F(rec->addR + add[0], 0xff), TrailMin802F(rec->addG + add[1], 0xff),
+                trail->mulColor.set(r, g, b, a);
+                trail->addColor.set(TrailMin802F(rec->addR + add[0], 0xff), TrailMin802F(rec->addG + add[1], 0xff),
                                     TrailMin802F(rec->addB + add[2], 0xff), TrailClampColor802F(rec->addA + add[3]));
                 void* matrix = *(void**)(param_7 + 0x18);
                 trail->rec = *rec;
@@ -1245,7 +1247,7 @@ extern "C" void fn_802F745C(Tu802F5040Tbl* base, void* elem, s32 a, void* __rest
 
     u8* img;
     bool useTex;
-    s32 countX,countY,row,col;
+    s32 countX,countY;
     f32 f30,f31,w,h,f27,f26;
     if(!((u8*)base)[0x2364]) return;
     if(((u8*)ptr) && ((u8*)ptr)[0x21]) {if(fn_802F654C(((u8*)base),((f32*)elem),0,0,(s32)((u8*)a),0,((u8*)ptr))) return;}
@@ -1314,24 +1316,25 @@ GXSetTevSwapMode((GXTevStageID)2,(GXTevSwapSel)0,(GXTevSwapSel)0);
 GXSetTevDirect((GXTevStageID)2);GXSetNumTevStages(3);}
 GXBegin((GXPrimitive)0x80,(GXVtxFmt)0,countX*countY*4);
 f32 oz=origin[2],oy=origin[1],ox=origin[0];
-for(row=0;row<countY;row++){
+const WarpGrid802F* grid=(const WarpGrid802F*)base;
+for(s32 row=0;row<countY;row++){
 f32 v=(f32)row*unitV;
 s32 y=0.125f*((((f32)(row*8)+oy)-oz)-*(f32*)(((u8*)base)+0x236c));
 if(y<0)y=0;else if(y>64)y=64;
 f32 t=(f32)(row*8)/128.0f+f26,nextT=0.0625f+t;
 s32 rowColor=y*65;
 s32 rowVertex=rowColor*12;rowColor*=4;
-for(col=0;col<countX;col++){
-const WarpGrid802F* grid=(const WarpGrid802F*)base;
+for(s32 col=0;col<countX;col++){
+
 f32 u=(f32)col*unitU;
 s32 x=0.125f*((f32)(col*8)+ox-grid->originX);
 if(x<0)x=0;else if(x>64)x=64;
-s32 vertexX=x*12,colorX=x*4;
+s32 colorX=rowColor+x*4,vertexX=rowVertex+x*12;
 f32 ss=(f32)(col*8)/128.0f+f27,nextS=0.0625f+ss;
-WarpGridOffset802F(grid,rowVertex+vertexX,rowColor+colorX,oz,u,v,ss,t);
-WarpGridOffset802F(grid,rowVertex+vertexX+12,rowColor+colorX+4,oz,u+unitU,v,nextS,t);
-WarpGridOffset802F(grid,rowVertex+vertexX+66*12,rowColor+colorX+66*4,oz,u+unitU,v+unitV,nextS,nextT);
-WarpGridOffset802F(grid,rowVertex+vertexX+65*12,rowColor+colorX+65*4,oz,u,v+unitV,ss,nextT);
+WarpGridOffset802F(grid,vertexX,colorX,oz,u,v,ss,t);
+WarpGridOffset802F(grid,vertexX+12,colorX+4,oz,u+unitU,v,nextS,t);
+WarpGridOffset802F(grid,vertexX+66*12,colorX+66*4,oz,u+unitU,v+unitV,nextS,nextT);
+WarpGridOffset802F(grid,vertexX+65*12,colorX+65*4,oz,u,v+unitV,ss,nextT);
 }
 }
 goto finished;
@@ -2182,15 +2185,15 @@ extern "C" void fn_802FA3FC(void* mgr) {
                                 }
                                 case 2: {
                                     ux = *(f32*)(ent + 0x18);
-                                    uy = *(f32*)(ent + 0x1c);
                                     wx = ux;
+                                    uy = *(f32*)(ent + 0x1c);
                                     wy = uy;
                                     f32 hx = *(f32*)(ent + 0x20);
+                                    wx *= -4.0f;
                                     f32 hy = *(f32*)(ent + 0x24);
+                                    wy *= -4.0f;
                                     hx *= 24.0f;
                                     hy *= 24.0f;
-                                    wx *= -4.0f;
-                                    wy *= -4.0f;
                                     ux *= 64.0f;
                                     uy *= 64.0f;
                                     DecalLayerColor802F(lbl_80543F5C, alpha);
@@ -2401,8 +2404,8 @@ extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData,
         u8 pad5b : 4;
     };
     u8 pixel[4];
-    int step,startX,startY,endX,height,width;
-    s32 left,top,y;
+    int step,startX,startY,endX,height,width,left;
+    s32 top,y;
     u16 color;
     void* controller;
     s32* wave;
@@ -2424,13 +2427,13 @@ extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData,
         fn_8013B3F0(gGraphicsMgr);
         f32 bgTop,bgLeft,right,bottom;
         bottom=(f32)(rect[1]+rect[3]);
-        right=(f32)(rect[0]+rect[2]);
         bgTop=(f32)rect[1];
         bgLeft=(f32)rect[0];
+        right=(f32)(rect[0]+rect[2]);
         JGeometry::TBox2<f32> bg;
         s32 red = color & 0x7c00;
         s32 green = color & 0x3e0;
-        s32 blue = color & 0x1f;
+        int blue = color & 0x1f;
         JUtility::TColor bgColor((red>>7)|(red>>12), (green>>2)|(green>>7), (blue<<3)|(blue>>2), 255);
         bg.set(bgLeft,bgTop,right,bottom);
         fn_8013B004(&bg,&bgColor);
@@ -3151,7 +3154,6 @@ extern "C" void fn_802FDDD4(u8* this_) {
         }
     }
     *(s32*)(this_ + 0xc21c) = 0;
-    f32 d;
     Vec* v;
     for (s32 k = 0; k < 16; k++) {
         Tu802F5040Effect& e = ((Tu802F5040Effects*)this_)->entries[k];
@@ -3159,6 +3161,7 @@ extern "C" void fn_802FDDD4(u8* this_) {
         JGeometry::TVec3<f32> center;
         center.sub(e.pos, *(JGeometry::TVec3<f32>*)(this_ + 0x2368));
         v = *(Vec**)(this_ + *(s32*)(this_ + 0x2388) * 4 + 0x100) + 65;
+        f32 z = 0.0f;
         switch (e.type) {
         case 2: {
             f32 time = e.timer / 60.0f;
@@ -3175,7 +3178,7 @@ extern "C" void fn_802FDDD4(u8* this_) {
                     JGeometry::TVec3<f32> delta;
                     delta.sub(center, JGeometry::TVec3<f32>(v->x, v->y, 0.0f));
                     f32 squared = delta.squared();
-                    d = squared;
+                    f32 d = squared;
                     if (low < squared && high > squared) {
                         if (squared > 0.0f) d = WarpSqrt802F(squared);
                         f32 x = width - __fabsf(d - radius);
@@ -3187,16 +3190,17 @@ extern "C" void fn_802FDDD4(u8* this_) {
             break;
         }
         case 1: {
-            f32 amp = 8.0f * (e.b * WarpSqrt802F(e.timer / 5.0f));
-            f32 radius = 48.0f * e.a;
-            f32 rate = 180.0f / radius;
-            f32 limit = radius * radius;
+            f32 amp, radius, rate, limit;
+            amp = 8.0f * (e.b * WarpSqrt802F(e.timer / 5.0f));
+            radius = 48.0f * e.a;
+            rate = 180.0f / radius;
+            limit = radius * radius;
             for (s32 i = 1; i < *(s32*)(this_ + 0x2384); i++) {
                 v++;
                 for (s32 j = 1; j < *(s32*)(this_ + 0x2380); j++, v++) {
                     JGeometry::TVec3<f32> delta;
                     delta.sub(center, JGeometry::TVec3<f32>(v->x, v->y, 0.0f));
-                    d = delta.squared();
+                    f32 d = delta.squared();
                     if (d < limit) v->z += amp * (-1.0f - WarpCos802F(rate * WarpSqrt802F(d)));
                 }
                 v++;
@@ -3214,18 +3218,17 @@ extern "C" void fn_802FDDD4(u8* this_) {
             JGeometry::TVec3<f32> normal;
             normal.cross(e.direction, JGeometry::TVec3<f32>(0.0f, 0.0f, 1.0f));
             normal.normalize();
-            f32 along;
             WarpLine802F line1(center, e.direction);
             WarpLine802F line2(center, normal);
             for (s32 i = 1; i < *(s32*)(this_ + 0x2384); i++) {
                 v++;
                 for (s32 j = 1; j < *(s32*)(this_ + 0x2380); j++, v++) {
-                    JGeometry::TVec3<f32> point(v->x, v->y, 0.0f), delta;
+                    JGeometry::TVec3<f32> point(v->x, v->y, z), delta;
                     delta.sub(point, center);
                     if (delta.dot(e.direction) > 0.0f) {
                         f32 side = WarpLineDistance802F(point, line1);
                         if (side < width) {
-                            along = WarpLineDistance802F(point, line2);
+                            f32 along = WarpLineDistance802F(point, line2);
                             if (along < length) {
                                 JGeometry::TVec3<f32> shift;
                                 shift.set(e.direction);
@@ -3248,8 +3251,8 @@ extern "C" void fn_802FDDD4(u8* this_) {
                 v++;
                 for (s32 j = 1; j < *(s32*)(this_ + 0x2380); j++, v++) {
                     JGeometry::TVec3<f32> delta;
-                    delta.sub(center, JGeometry::TVec3<f32>(v->x, v->y, 0.0f));
-                    d = delta.squared();
+                    delta.sub(center, JGeometry::TVec3<f32>(v->x, v->y, z));
+                    f32 d = delta.squared();
                     if (d < limit) v->z += amp * (1.0f + WarpCos802F(rate * WarpSqrt802F(d)));
                 }
                 v++;
@@ -3268,8 +3271,8 @@ extern "C" void fn_802FDDD4(u8* this_) {
                 v++;
                 for (s32 j = 1; j < *(s32*)(this_ + 0x2380); j++, v++) {
                     JGeometry::TVec3<f32> delta;
-                    delta.sub(center, JGeometry::TVec3<f32>(v->x, v->y, 0.0f));
-                    d = delta.squared();
+                    delta.sub(center, JGeometry::TVec3<f32>(v->x, v->y, z));
+                    f32 d = delta.squared();
                     if (!(d < limit)) continue;
                     if (d < lowLimit) {
                         v->z += amp * -WarpCos802F(rate * (1.6666666f * WarpSqrt802F(d)));

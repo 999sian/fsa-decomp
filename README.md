@@ -15,7 +15,7 @@ The US, Japanese and European builds share one source tree. A change can improve
 
 | Release | Code | Functions | Bytes left | Functions left | Build | Snapshot |
 | --- | ---: | ---: | ---: | ---: | --- | --- |
-| [USA (Rev 0)](docs/versions/G4SE01.md) | **94.75%** | 99.23% | 233,236 | 89 | Verified | 2026-12-29 |
+| [USA (Rev 0)](docs/versions/G4SE01.md) | **95.49%** | 99.33% | 200,372 | 77 | Verified | 2026-12-29 |
 | [Japan](docs/versions/G4SJ01.md) | **87.23%** | 97.28% | 567,700 | 315 | Verified | 2026-12-29 |
 | [Europe](docs/versions/G4SP01.md) | **86.39%** | 96.76% | 619,344 | 375 | Verified | 2026-12-29 |
 | [Navi Trackers (Japan)](docs/versions/G4SJ01_NT.md) | **31.11%** | 65.88% | 1,390,176 | 2,771 | Verified | 2026-12-29 |
@@ -32,12 +32,12 @@ Category snapshot from December 29, 2026.
 <!-- PROGRESS_START -->
 | Category | Matched Code | Matched Functions | Linked Files | Progress |
 | :--- | :--- | :--- | :--- | :--- |
-| **Overall** | **94.75%** (4,208,796 / 4,442,032 B) | **99.23%** (11,469 / 11,558 fns) | **458 / 970** | `██████████████░` |
-| **Game Code** | **93.55%** (3,340,356 / 3,570,768 B) | **98.75%** (6,689 / 6,774 fns) | **105 / 575** | `██████████████░` |
+| **Overall** | **95.49%** (4,241,660 / 4,442,032 B) | **99.33%** (11,481 / 11,558 fns) | **458 / 970** | `██████████████░` |
+| **Game Code** | **94.41%** (3,371,104 / 3,570,768 B) | **98.91%** (6,700 / 6,774 fns) | **105 / 575** | `██████████████░` |
 | **SDK Code** | **99.94%** (237,244 / 237,392 B) | **99.91%** (1,065 / 1,066 fns) | **174 / 178** | `███████████████` |
-| **JSystem Code** | **99.58%** (631,196 / 633,868 B) | **99.95%** (3,715 / 3,717 fns) | **179 / 217** | `███████████████` |
+| **JSystem Code** | **99.91%** (633,312 / 633,868 B) | **99.97%** (3,716 / 3,717 fns) | **179 / 217** | `███████████████` |
 
-*Fuzzy code matching stands at **99.87%** (includes near-matches).*
+*Fuzzy code matching stands at **99.88%** (includes near-matches).*
 <!-- PROGRESS_END -->
 
 ## Target Releases

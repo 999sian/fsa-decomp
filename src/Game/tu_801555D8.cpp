@@ -286,7 +286,7 @@ extern "C" void fn_80155B44(char* actor) {
             *(u32*)(self + 0xb0) = 0x12202;
         }
     }
-    position = (char*)((s16*)actor + 6);
+    position = self + 0xc;
     if (*(u32*)(self + 0x90) == 3 && (s32)getMapCellType(position, *(s32*)(self + 0x4)) != 0x21 &&
         !fn_8022517C(self + 0xc, *(s32*)(self + 0x4))) {
         *(f32*)(self + 0x298) = 1.0f;
