@@ -5,6 +5,8 @@
 #include "JSystem/J3D/J3DSys.h"
 #include "JSystem/J3D/J3DModel.h"
 #include "JSystem/J3D/J3DMtxBuffer.h"
+#include "JSystem/J3D/J3DShape.h"
+#include "JSystem/J3D/J3DMaterial.h"
 
 typedef struct {
     u32 a;
@@ -740,7 +742,52 @@ extern "C" void* fn_801942E4(void* ptr, s16 param_2) {
     return ptr;
 }
 
-extern "C" s32 fn_80194350(u8* p);
+extern u32 lbl_802999A8[];
+extern u32 lbl_802999C4[];
+extern "C" u32 fn_80194350(J3DShapePacket* packet, u32 flags) {
+    u32 size = 0;
+    for (int i = 0; i < 7; i++) {
+        if (flags & lbl_802999A8[i])
+            size += lbl_802999C4[i];
+    }
+    size += ((flags >> 4) & 15) * 72;
+    u32 count = (flags >> 8) & 15;
+    if (count) {
+        u32 n = packet->getShape()->getMaterial()->getTexGenNum();
+        if (count > n) n = count;
+        if (flags & 0x1000)
+            size += n * 61 + 10;
+        else
+            size += n * 53;
+    }
+    count = (flags >> 16) & 15;
+    if (count) {
+        u8 stages = packet->getShape()->getMaterial()->getTevStageNum() > 8U ? (u8)8 : packet->getShape()->getMaterial()->getTevStageNum();
+        u32 current = stages;
+        u32 n = current;
+        if (count > current) n = count;
+        if (flags & 0x4000000)
+            {
+                u32 bytes = n * 55;
+                bytes += ((n + 1) / 2) * 55;
+                size += bytes;
+            }
+        else
+            size += n * 55;
+    }
+    count = (flags >> 20) & 15;
+    if (count) {
+        u8 stages = packet->getShape()->getMaterial()->getTevStageNum() > 8U ? (u8)8 : packet->getShape()->getMaterial()->getTevStageNum();
+        u32 current = stages;
+        u32 n = current;
+        if (count > current) n = count;
+        size += n * 10;
+        if (flags & 0x8000000) size += n * 5;
+    }
+    return (size + 31) & ~31;
+}
+
+extern "C" u32 fn_80194350(J3DShapePacket*, u32);
 extern "C" void* fn_8015A90C(u32 size);
 extern "C" void fn_80191E7C(u32* p);
 extern "C" void fn_80191AE0(u32 a, u32 b);
@@ -801,7 +848,7 @@ extern "C" int fn_801945C4(u8* p, u32 param_2) {
     s32 iVar1;
     s32 iVar4;
     *(u32*)(p + 0x34) = param_2;
-    iVar1 = fn_80194350(p);
+    iVar1 = fn_80194350((J3DShapePacket*)p, param_2);
     a = (u32*)fn_8015A90C(0x10);
     if (a != 0) {
         a[0] = 0;

@@ -18,7 +18,7 @@ struct NaviGDLObj {
 // XF register addresses.
 #define NAVI_XF_REG_MATERIAL0 0x100C
 
-extern "C" void fn_801E012C(void); // GDOverflowed: calls the overflow callback
+extern "C" void GDOverflowed(void); // calls the overflow callback
 
 // GD's names for the other functions that still have placeholder names:
 //   fn_801DFFF0   GDInitGDLObj(list, start, length)
@@ -31,7 +31,7 @@ extern "C" void fn_801E012C(void); // GDOverflowed: calls the overflow callback
 inline void NaviGDOverflowCheck(u32 size) {
     extern NaviGDLObj* __GDCurrentDL;
     if (__GDCurrentDL->ptr + size > __GDCurrentDL->top) {
-        fn_801E012C();
+        GDOverflowed();
     }
 }
 

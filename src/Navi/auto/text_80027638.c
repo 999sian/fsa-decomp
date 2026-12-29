@@ -1,6 +1,19 @@
 // Navi Trackers (framework.dol) code that had no source file yet.
 // .text 0x80027638-0x80030740 (113 functions). split_file divides it into the game's real files.
 
+struct Effect { short id; int arg; float size; short angle; };
+struct WeightedItem {
+    int weight;
+    unsigned char id;
+};
+extern "C" int fn_8002B6D4(int, unsigned char);
+extern "C" char lbl_802275B8[];
+extern "C" int lbl_80227384[3];
+extern "C" char lbl_802BB0FC[];
+extern float lbl_802FFD10;
+extern "C" char lbl_802BEE00[];
+extern "C" void fn_8002E380(char*, int);
+extern "C" void fn_80022DDC(void*);
 struct S_8002EEEC {
     unsigned char a;
     unsigned short b;
@@ -51,6 +64,58 @@ struct S_801F9280 {
 extern "C" struct S_801F9280 lbl_801F9280;
 extern "C" unsigned int lbl_802FEDDC;
 extern "C" unsigned int lbl_802FEDE0;
+#pragma opt_common_subs off
+extern "C" void fn_80027638(char* p, int flag) {
+    extern Effect lbl_802BEBE8[][16];
+    extern int lbl_802FEDD0[2];
+    int i, j;
+    *(int*)(p + 0x6dc) = 0;
+    *(int*)(p + 0x6e0) = 0;
+    *(int*)(p + 0x6e4) = lbl_80227384[0];
+    *(int*)(p + 0x6e8) = lbl_80227384[1];
+    *(int*)(p + 0x6ec) = lbl_80227384[2];
+    *(int*)(p + 0x564) = 0;
+    p[0xc60] = 0;
+    p[0xc61] = 0;
+    for (i = 0; i < 8; i++) *(int*)(p + 0x384 + i * 60) = 0;
+    for (i = 0; i < 10; i++) {
+        if (i != 0 || flag == 1) fn_8002E380(p, i);
+    }
+    for (i = 0; i < 3; i++) fn_80022DDC(p + 0x594 + i * 72);
+    for (i = 0; i < 4; i++) {
+        *(int*)(p + i * 4 + 0x6fc) = 0;
+        *(int*)(p + i * 4 + 0x70c) = 1;
+        *(int*)(p + i * 4 + 0x784) = 0;
+        *(int*)(p + i * 4 + 0x7a4) = 0;
+        *(int*)(p + i * 4 + 0x740) = 0;
+        *(int*)(p + i * 4 + 0x750) = 0;
+        *(int*)(p + i * 4 + 0x760) = 0;
+        p[i * 8 + 0x840] = 0;
+        p[i * 8 + 0x841] = 0;
+        p[i * 8 + 0x842] = 0;
+        p[i * 8 + 0x843] = 0;
+        p[i * 8 + 0x844] = 0;
+        p[i * 8 + 0x845] = 0;
+        p[i * 8 + 0x846] = 0;
+        p[i * 8 + 0x847] = 0;
+    }
+    for (i = 0; i < 9; i++) lbl_802BEE00[i] = i;
+    for (i = 0; i < 5; i++) *(int*)(p + i * 4 + 0x71c) = 0;
+    *(int*)(lbl_802BB0FC + 0x43c) = 0;
+    *(int*)(lbl_802BB0FC + 0x448) = 0;
+    *(int*)(lbl_802BB0FC + 0x460) = 0;
+    for (int row = 0; row < 2; row++) {
+        lbl_802FEDD0[row] = 0;
+        for (j = 0; j < 16; j++) {
+            Effect* e = &lbl_802BEBE8[row][j];
+            e->id = 0;
+            e->arg = 0;
+            e->angle = 0;
+            e->size = 0.0f;
+        }
+    }
+}
+#pragma opt_common_subs reset
 extern "C" void fn_800278EC(char* p) {
     extern unsigned int g_naviRuleFlags;
     extern unsigned int lbl_802FEDDC;
@@ -125,6 +190,99 @@ extern "C" void fn_800278EC(char* p) {
     *(int*)(p + 0x7d4) = 0x100;
 }
 
+extern "C" char lbl_80227390[];
+extern "C" int lbl_80231518[];
+extern "C" void fn_80029118(const char*, ...);
+extern "C" void fn_80030AE4(void*);
+extern "C" void fn_80031CDC(void*);
+extern "C" void fn_800320DC(void*);
+extern "C" void fn_8003267C(void*);
+extern "C" void fn_800329CC(void*);
+extern "C" void fn_80033718(void*);
+extern "C" void fn_80035850(void*);
+extern "C" void fn_80037880(void*);
+extern "C" void fn_8003916C(void*);
+extern "C" void fn_800399CC(void*);
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" void fn_800279A8(char* p, int* a, int* b, int frame, int flag) {
+    extern unsigned char lbl_802B7CA0[];
+    extern unsigned int g_naviRuleFlags, lbl_802FEDE4, lbl_802FEDEC;
+    extern int lbl_802FEDF8, lbl_802FEE00;
+    fn_80029118(p, lbl_80227390);
+    
+    *(char**)(lbl_802BB0FC + 0xf0) = p;
+    *(int*)(lbl_802BB0FC + 0x50) = 0;
+    *(int*)(lbl_802BB0FC + 0x58) = *(int*)(lbl_802BB0FC + 0x5c) = 0;
+    *(int*)(lbl_802BB0FC + 0x54) = frame;
+    *(int*)(lbl_802BB0FC + 0x3f4) = *(int*)(lbl_802BB0FC + 0x3f8) = -2;
+    for (int i = 0; i < 10; ++i) {
+        if (i || flag == 1) fn_8002E444(p, i);
+    }
+    fn_80027638(p, flag);
+    *(int**)(p + 0x564) = a;
+    *(int**)(p + 0x568) = b;
+    p[0xc60] = 1;
+    *(int*)(p + 0x6d8) = 0;
+    *(int*)(p + 0x778) = -1;
+    *(int*)(p + 0x780) = 0;
+    p[0xc66] = p[0xc65] = p[0xc63] = p[0xc62] = 0;
+    lbl_802FEDDC = 0;
+    p[0xc67] = 0;
+    for (int i = 0; i < 4; ++i) {
+        ((int*)(p + 0x730))[i] = 0;
+        ((int*)(p + 0x794))[i] = 0;
+        ((int*)(p + 0x7b4))[i] = 0;
+        ((unsigned char*)p)[0x828 + i] = 0xff;
+        ((unsigned char*)p)[0x82c + i] = 0xff;
+        ((unsigned char*)p)[0x834 + i] = 0xff;
+        ((unsigned char*)p)[0x838 + i] = 0xff;
+        ((unsigned char*)p)[0x83c + i] = 0xff;
+    }
+    g_naviRuleFlags = 0;
+    lbl_802FEDE4 = 6;
+    lbl_802FEDEC = 0;
+    lbl_802FEDF8 = 0;
+    lbl_802FEE00 = 0;
+    int flags = *(int*)(lbl_802B7CA0 + 0x3f4);
+    if (flags & 2) lbl_802FEDF8 = lbl_80231518[lbl_802B7CA0[0x1419]];
+    if (flags & 0x20) {
+        lbl_802FEE00 = 4;
+        if (flags & 0x400) lbl_802FEE00 = 5;
+    }
+    fn_80030AE4(p);
+    fn_80031CDC(p + 0x38);
+    fn_800320DC(p + 0x64);
+    fn_8003267C(p + 0x8C);
+    fn_800329CC(p + 0xB4);
+    fn_80033718(p + 0xE0);
+    fn_80035850(p + 0x198);
+    fn_80037880(p + 0x244);
+    fn_8003916C(p + 0x30C);
+    fn_800399CC(p + 0x364);
+    if (*(int**)(p + 0x564)) {
+        while (**(int**)(p + 0x564) < frame) {
+            if ((*(int**)(p + 0x564))[1] == 3) {
+                for (int i = 0; i < 10; ++i) fn_8002E444(p, i);
+                fn_80027638(p, 1);
+                break;
+            }
+            *(int**)(p + 0x564) += 7;
+        }
+    }
+    if (*(int**)(p + 0x568)) {
+        while (**(int**)(p + 0x568) < frame) {
+            if ((*(int**)(p + 0x568))[1] == 3) {
+                for (int i = 0; i < 10; ++i) fn_8002E444(p, i);
+                fn_80027638(p, 1);
+                break;
+            }
+            *(int**)(p + 0x568) += 7;
+        }
+    }
+}
+#pragma pop
+
 extern "C" void fn_80027C98(void) {
     extern unsigned int lbl_802FEDDC;
     lbl_802FEDDC |= 0x4000;
@@ -157,6 +315,69 @@ extern "C" void fn_8002A410(unsigned char* p);
 
 extern "C" void fn_80027D4C(unsigned char* p) {
     fn_8002A410(p);
+}
+
+extern "C" int fn_8002E0AC(void*, int, int, int, int, float, int, int);
+extern "C" void fn_8002E010(char*, int, int, float);
+extern "C" void fn_8002E3C4(char*, int);
+extern "C" void fn_8002E1E4(char*, int, float);
+extern "C" void fn_8002F3A0(void*, int, float);
+extern int lbl_802FED58, lbl_802FED50;
+extern unsigned char lbl_802B7CA0[];
+extern int lbl_80231458[][12];
+extern "C" int fn_80028E68(char* p, int idx) {
+    extern void* g_naviVoiceScripts[];
+    char* entry = p + idx * 0x3c;
+    switch (*(int*)(entry + 0x398)) {
+    case 1:
+        fn_8002E0AC(p, 4, *(int*)(entry + 0x39c), *(int*)(entry + 0x3b0),
+                    *(int*)(entry + 0x3b4), *(float*)(entry + 0x3b8), *(unsigned char*)(entry + 0x3bc), 1);
+        break;
+    case 2:
+        fn_8002E0AC(p, 4, (int)g_naviVoiceScripts[*(int*)(entry + 0x39c)], *(int*)(entry + 0x3b0),
+                    *(int*)(entry + 0x3b4), *(float*)(entry + 0x3b8), *(unsigned char*)(entry + 0x3bc), 1);
+        break;
+    case 12:
+        if (lbl_802FED58) {
+            lbl_802FED58--;
+            lbl_802FED50++;
+            break;
+        }
+        fn_8002E0AC(p, 4, (int)g_naviVoiceScripts[*(int*)(entry + 0x39c)], *(int*)(entry + 0x3b0),
+                    *(int*)(entry + 0x3b4), *(float*)(entry + 0x3b8), *(unsigned char*)(entry + 0x3bc), 0);
+        break;
+    case 3:
+        fn_8002E0AC(p, 6, *(int*)(entry + 0x39c), *(int*)(entry + 0x3b0),
+                    *(int*)(entry + 0x3b4), *(float*)(entry + 0x3b8), *(unsigned char*)(entry + 0x3bc), 1);
+        break;
+    case 4:
+        fn_8002E0AC(p, 6, (int)g_naviVoiceScripts[*(int*)(entry + 0x39c)], *(int*)(entry + 0x3b0),
+                    *(int*)(entry + 0x3b4), *(float*)(entry + 0x3b8), *(unsigned char*)(entry + 0x3bc), 1);
+        break;
+    case 5:
+        fn_8002E0AC(p, 8, (int)g_naviVoiceScripts[*(int*)(entry + 0x39c)], *(int*)(entry + 0x3b0),
+                    *(int*)(entry + 0x3b4), *(float*)(entry + 0x3b8), *(unsigned char*)(entry + 0x3bc), 1);
+        break;
+    case 6:
+        fn_8002E010(p, 0, *(int*)(entry + 0x39c), *(float*)(entry + 0x3b8));
+        break;
+    case 7:
+        fn_8002E3C4(p, 0);
+        break;
+    case 8:
+        fn_8002E010(p, 0, lbl_80231458[*(int*)(lbl_802BB0FC + 0x420)][lbl_802B7CA0[0x1419]], *(int*)(entry + 0x39c));
+        break;
+    case 9:
+        fn_8002E1E4(p, 0, *(int*)(entry + 0x39c));
+        break;
+    case 10:
+        fn_8002F3A0(*(void**)(entry + 0x39c), 0, *(float*)(entry + 0x3b8));
+        break;
+    case 11:
+        fn_8002F3A0(*(void**)(entry + 0x39c), 0, *(float*)(entry + 0x3b8));
+        break;
+    }
+    return 0;
 }
 
 extern "C" int fn_800290BC(unsigned char* p, int idx) {
@@ -510,6 +731,80 @@ extern "C" int fn_8002A94C(unsigned char* self) {
     return 0;
 }
 
+#pragma use_lmw_stmw off
+extern "C" unsigned char fn_8002B118(unsigned char* p, unsigned player, WeightedItem* list, WeightedItem* fallback, unsigned mask) {
+    extern unsigned lbl_802FC710;
+    WeightedItem choices[28];
+    int allowed;
+    WeightedItem* entry = list;
+    int i;
+    int count = 0, total = 0;
+    for (i = 0; i < 27; i++, entry++) {
+        int ok = 1;
+        unsigned char id = entry->id;
+        if (!id) break;
+        switch (id) {
+        case 20:
+            if ((unsigned char)lbl_802BB0FC[0x1ea + (unsigned char)player * 0x4c] >= 9) ok = 0;
+            break;
+        case 14:
+            if (*(unsigned*)(lbl_802BB0FC + 0x1d4 + (unsigned char)player * 0x4c) & 2) ok = 0;
+            break;
+        case 8:
+            if (fn_8002B484(p, player, 9)) ok = 0;
+            break;
+        case 16:
+            if (p[0xc67] & (1 << (unsigned char)player)) ok = 0;
+            break;
+        }
+        if (ok && !(mask & (1 << id)) && !fn_8002B484(p, player, id) && entry->weight > 0) {
+            total += entry->weight;
+            choices[count].weight = total;
+            choices[count].id = id;
+            count++;
+        }
+    }
+    choices[count].weight = 0;
+    choices[count].id = 3;
+    if (total != 0) {
+        unsigned seed = lbl_802FC710 = lbl_802FC710 * 1664525 + 1013904223;
+        int roll = (total * (seed & 0x7fff)) >> 15;
+        for (i = 0; i < count; i++) {
+            if (roll < choices[i].weight) break;
+        }
+        return choices[i].id;
+    }
+    else if (fallback) {
+        allowed = 1;
+        switch (fallback->id) {
+        case 9:
+            if (((int*)(p + 0x740))[(unsigned char)player]) allowed = 0;
+            break;
+        case 10:
+            if (((int*)(p + 0x750))[(unsigned char)player]) allowed = 0;
+            break;
+        case 13:
+            if (p[0x838] == 13 || p[0x839] == 13 || p[0x83a] == 13 || p[0x83b] == 13) {
+                p[0xc68] = 1;
+                allowed = 0;
+                fn_80029118((char*)p, lbl_802275B8);
+            } else if (((unsigned char*)lbl_802BB0FC)[0xee] || p[0xc68] || fn_8002B6D4((int)p, 13) || (lbl_802FEDDC & 0x80)) {
+                allowed = 0;
+            }
+            break;
+        }
+        if (allowed && !(mask & (1 << fallback->id)) && !fn_8002B484(p, player, fallback->id)) {
+            unsigned seed = lbl_802FC710 = lbl_802FC710 * 1664525 + 1013904223;
+            if (fallback->weight > ((100 * (seed & 0x7fff)) >> 15)) {
+                if (fallback->id == 13) p[0xc68] = 1;
+                return fallback->id;
+            }
+        }
+    }
+    return list[0].id;
+}
+#pragma use_lmw_stmw reset
+
 extern "C" int fn_8002B484(unsigned char* p, unsigned int a, unsigned char b) {
     unsigned char* base = (unsigned char*)lbl_802BB0FC + (unsigned char)a * 0x4c;
     p = base;
@@ -698,6 +993,80 @@ extern "C" void fn_8002D404(void) {
     lbl_802FEDDC &= 0xfffffdff;
 }
 
+extern "C" int fn_8005C498(void);
+extern "C" int fn_8005C4A0(void);
+extern "C" void fn_80030418(int id, int mode);
+extern "C" void fn_8002DD88(void) {
+    extern char lbl_802BEF44[];
+    extern unsigned int lbl_802FF194;
+    int mode = *(int*)(lbl_802BB0FC + 0x420);
+    if (fn_8005C498() >= *(short*)(lbl_802BEF44 + 0x108)) {
+        *(unsigned int*)(lbl_802BB0FC + 0x444) |= 4;
+        *(unsigned int*)(lbl_802BB0FC + 0x450) |= 4;
+        *(unsigned int*)(lbl_802BB0FC + 0x45c) |= 4;
+        *(unsigned int*)(lbl_802BB0FC + 0x468) |= 4;
+        *(unsigned int*)(lbl_802BB0FC + 0x468) &= ~0x40;
+        if (fn_8005C498() >= *(short*)(lbl_802BEF44 + 0x106)) {
+            *(unsigned int*)(lbl_802BB0FC + 0x468) |= 0x40;
+        }
+    } else {
+        *(unsigned int*)(lbl_802BB0FC + 0x444) &= ~4;
+        *(unsigned int*)(lbl_802BB0FC + 0x450) &= ~4;
+        *(unsigned int*)(lbl_802BB0FC + 0x45c) &= ~4;
+        *(unsigned int*)(lbl_802BB0FC + 0x468) &= ~0x44;
+    }
+    if (fn_8005C4A0() >= *(short*)(lbl_802BEF44 + 0x10a)) {
+        *(unsigned int*)(lbl_802BB0FC + 0x46c) |= 1;
+        lbl_802FF194 |= 2;
+    } else {
+        *(unsigned int*)(lbl_802BB0FC + 0x46c) &= ~1;
+        lbl_802FF194 &= ~2;
+    }
+    if (lbl_802FEDDC & 0x10000000) {
+        if (!(lbl_802FEDDC & 0x100)) {
+            switch (mode) {
+            case 0:
+                if (*(int*)(lbl_802BB0FC + 0x43c) == 0) {
+                    fn_80030418(19, mode);
+                }
+                break;
+            case 1:
+                if (*(int*)(lbl_802BB0FC + 0x448) == 0) {
+                    fn_80030418(19, mode);
+                }
+                break;
+            case 2:
+                break;
+            case 3:
+                if (*(int*)(lbl_802BB0FC + 0x460) == 0) {
+                    fn_80030418(10, mode);
+                }
+                break;
+            }
+        }
+    } else {
+        switch (mode) {
+        case 0:
+            if (*(int*)(lbl_802BB0FC + 0x43c) == 19) {
+                fn_80030418(0, mode);
+            }
+            break;
+        case 1:
+            if (*(int*)(lbl_802BB0FC + 0x448) == 19) {
+                fn_80030418(0, mode);
+            }
+            break;
+        case 2:
+            break;
+        case 3:
+            if (*(int*)(lbl_802BB0FC + 0x460) == 10) {
+                fn_80030418(0, mode);
+            }
+            break;
+        }
+    }
+}
+
 extern "C" void fn_8002E444(char* p, int idx);
 extern "C" void fn_8002E010(char* p, int idx, int val, float f) {
     if (idx < 0 || idx >= 10) {
@@ -720,7 +1089,7 @@ extern "C" int fn_8002302C(void* speech, int mode);
 extern "C" void NaviSpeech_start(void*, unsigned int, int, int, int, int, float);
 #pragma push
 #pragma use_lmw_stmw off
-extern "C" int fn_8002E0AC(void* obj, int idx, int id, int a, int b, int c, int reset, float f) {
+extern "C" int fn_8002E0AC(void* obj, int idx, int id, int a, int b, float f, int c, int reset) {
     
     void* speech;
     if (idx != 4 && idx != 6 && idx != 8) return -1;
@@ -906,14 +1275,14 @@ extern "C" void fn_8002EF5C(int type, unsigned char a, unsigned char b, unsigned
 }
 #pragma pop
 
-extern "C" int fn_8002E0AC(void* obj, int a, int b, int c, int d, int e, int f, float g);
+extern "C" int fn_8002E0AC(void* obj, int a, int b, int c, int d, float g, int e, int f);
 extern "C" void NaviAudio_stopSe(int);
 extern "C" void* fn_80024BC8(void);
 extern "C" int fn_8002F0A8(int param_1) {
     extern float lbl_802FFD10;
     void* obj = *(void**)(lbl_802BB0FC + 0xf0);
     if (obj != 0) {
-        return fn_8002E0AC(obj, 4, param_1, 0, 0, 0, 1, lbl_802FFD10);
+        return fn_8002E0AC(obj, 4, param_1, 0, 0, lbl_802FFD10, 0, 1);
     }
     return -1;
 }
@@ -923,7 +1292,7 @@ extern "C" int fn_8002F100(int param_1, int param_2) {
     extern float lbl_802FFD10;
     void* obj = *(void**)(lbl_802BB0FC + 0xf0);
     if (obj != 0) {
-        return fn_8002E0AC(obj, 4, (int)g_naviVoiceScripts[param_1], param_2, 0, 0, 1, lbl_802FFD10);
+        return fn_8002E0AC(obj, 4, (int)g_naviVoiceScripts[param_1], param_2, 0, lbl_802FFD10, 0, 1);
     }
     return -1;
 }
@@ -1186,7 +1555,7 @@ extern "C" void fn_8002FAD4(int a) {
     void* obj = *(void**)(lbl_802BB0FC + 0xf0);
     if (obj != 0) {
         int r = fn_80021994();
-        fn_8002E0AC(obj, 4, (int)g_naviVoiceScripts[lbl_802278A8[*(int*)(lbl_802BB0FC + 0x420)]], v, r, 0, 1, lbl_802FFD10);
+        fn_8002E0AC(obj, 4, (int)g_naviVoiceScripts[lbl_802278A8[*(int*)(lbl_802BB0FC + 0x420)]], v, r, lbl_802FFD10, 0, 1);
     }
 }
 
@@ -1212,6 +1581,32 @@ extern "C" void fn_8002FBB4(unsigned char* table, unsigned char count, unsigned 
     }
 }
 
+extern "C" void fn_8002FCE8(unsigned char* table, unsigned char* work, unsigned char count, unsigned char start) {
+    int i, j;
+    for (i = 0; i < count; i++) {
+        table[i] = work[i] = i;
+    }
+    for (i = 0; i < count; i++) {
+        int remaining = count - i;
+        unsigned int seed = lbl_802FC710 = lbl_802FC710 * 1664525 + 1013904223;
+        int index = remaining * (seed & 0x7fff) >> 15;
+        for (j = 0; j < count; j++) {
+            if (work[j] < count) {
+                if (index) {
+                    index--;
+                } else {
+                    table[i] = work[j];
+                    work[j] = 0xff;
+                    break;
+                }
+            }
+        }
+    }
+    for (i = 0; i < count; i++) {
+        table[i] += start;
+    }
+}
+
 extern "C" void fn_800300C0(int id, unsigned int flags, int val, int idx, float f);
 extern "C" void fn_8002FF34(int a, unsigned int b, unsigned int c, int d) {
     extern short lbl_802278B8[];
@@ -1222,7 +1617,7 @@ extern "C" void fn_8002FF34(int a, unsigned int b, unsigned int c, int d) {
 extern "C" void fn_80115D38(void*, short, short, short);
 extern "C" void fn_80017FEC(int, int, void*, void*, void*, int, int);
 extern "C" void fn_8002FF80(void* pos, int idx, float scale) {
-    struct Effect { short id; int arg; float size; short angle; };
+
     extern Effect lbl_802BEBE8[][16];
     extern int lbl_802FEDD0[2];
     extern void* lbl_802278F8[];

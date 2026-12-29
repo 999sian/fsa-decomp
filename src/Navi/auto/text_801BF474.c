@@ -95,6 +95,36 @@ extern "C" u8* __OSLockSramEx(void) {
     return puVar3 + 0x14;
 }
 
+#pragma opt_lifetimes off
+extern "C" BOOL fn_801BF7E0(BOOL commit, u32 offset) {
+    u8* scb = Scb_802F6CC0;
+    if (commit) {
+        if (offset == 0) {
+            if ((scb[0x13] & 3) > 2U) scb[0x13] = scb[0x13] & ~3U;
+            volatile u16* sums = (u16*)scb;
+            sums[0] = sums[1] = 0;
+            for (u16* p = (u16*)(scb + 12); p < (u16*)(scb + 20); ++p) {
+                sums[0] += *p;
+                sums[1] += ~*p;
+            }
+        }
+        volatile u32* dirty = (u32*)(scb + 0x40);
+        if (offset < *dirty) *dirty = offset;
+        if (*dirty <= 0x14) {
+            u8* ex = scb + 0x14;
+            u16 mode = *(u16*)(ex + 0x28);
+            if ((mode & 0x7c00) == 0x5000 || (mode & 0xc0) == 0xc0)
+                *(u16*)(ex + 0x28) = 0;
+        }
+        u32 pos = *dirty;
+        *(u32*)(scb + 0x4c) = fn_801BF4D4(scb + pos, pos, 0x40 - pos);
+        if (*(volatile s32*)(scb + 0x4c)) *dirty = 0x40;
+    }
+    *(BOOL*)(scb + 0x48) = FALSE;
+    OSRestoreInterrupts(*(BOOL*)(scb + 0x44));
+    return *(BOOL*)(scb + 0x4c);
+}
+#pragma opt_lifetimes reset
 extern "C" BOOL __OSUnlockSram(BOOL commit) {
     return fn_801BF7E0(commit, 0U);
 }

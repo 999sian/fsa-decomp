@@ -245,7 +245,39 @@ extern "C" void JUTException_setFPException(u32 param_1) {
 
 extern "C" void fn_80123628(void*, const char*);
 extern "C" void fn_8012359C(void*, const char*, ...);
-extern "C" void fn_8011D690(u8*, u32, u32);
+static inline bool findModuleSection(u32 addr, u32* id, u32* section, u32* offset, u8** path) {
+    if (!addr) return false;
+    {
+        for (u32* mod = *(u32**)0x800030C8; mod; mod = (u32*)mod[1]) {
+            u32* sec = (u32*)mod[4];
+            for (u32 i = 0; i < mod[3]; sec += 2, ++i) {
+                if (sec[1]) {
+                    u32 base = sec[0] & ~1;
+                    if (base <= addr && addr < base + sec[1]) {
+                        if (id) *id = mod[0];
+                        if (section) *section = i;
+                        if (offset) *offset = addr - base;
+                        if (path) *path = (u8*)mod[5];
+                        return true;
+                    }
+                }
+            }
+        }
+    }
+    return false;
+}
+static inline void getModuleName(char* dst, u8* src) {
+    u8* p;
+    for (p = src; *p; ++p)
+        if (*p == '\\') src = p;
+    if (*src == '\\') ++src;
+    for (int i = 0; *src && i < 32; ++i) {
+        if (*src == '.') break;
+        *dst++ = *src++;
+    }
+    *dst = 0;
+}
+extern "C" bool fn_8011D690(u8*, u32, u8);
 extern "C" void fn_80123D00(void*, u32);
 extern "C" void fn_8011EA30(s32);
 extern "C" void fn_8011D34C(u8* param_1) {
@@ -271,6 +303,182 @@ extern "C" void fn_8011D34C(u8* param_1) {
         e = (u32*)e[0];
     }
 }
+
+extern char lbl_802FDD44[7];
+extern char lbl_802FDD4C[8];
+#pragma use_lmw_stmw off
+#pragma opt_propagation off
+extern "C" void fn_8011D448(void* self, u16 error, OSContext* context, u32 dsisr, u32 dar) {
+    char* s = JUTException_sMessageQueue;
+    if (lbl_802FF304 == NULL) {
+        return;
+    }
+
+    if (error < 17) {
+        u32 off = error * 4;
+        const char* tbl = s + 0xfc;
+        fn_8012359C(lbl_802FF304, s + 0x248, context, *(const char**)(tbl + off));
+    } else {
+        fn_8012359C(lbl_802FF304, s + 0x268, context);
+    }
+
+    if (error == 16) {
+        u32 fpe = JUTException_fpscr & (((JUTException_fpscr & 0xf8) << 22) | 0x01f80700);
+        if (fpe & 0x20000000) {
+            fn_8012359C(lbl_802FF304, s + 0x278);
+            if (JUTException_fpscr & 0x01000000) {
+                fn_8012359C(lbl_802FF304, lbl_802FDD44);
+            }
+            if (JUTException_fpscr & 0x00800000) {
+                fn_8012359C(lbl_802FF304, s + 0x294);
+            }
+            if (JUTException_fpscr & 0x00400000) {
+                fn_8012359C(lbl_802FF304, s + 0x2ac);
+            }
+            if (JUTException_fpscr & 0x00200000) {
+                fn_8012359C(lbl_802FF304, lbl_802FDD4C);
+            }
+            if (JUTException_fpscr & 0x00100000) {
+                fn_8012359C(lbl_802FF304, s + 0x2c4);
+            }
+            if (JUTException_fpscr & 0x00080000) {
+                fn_8012359C(lbl_802FF304, s + 0x2d4);
+            }
+            if (JUTException_fpscr & 0x00000400) {
+                fn_8012359C(lbl_802FF304, s + 0x2e8);
+            }
+            if (JUTException_fpscr & 0x00000200) {
+                fn_8012359C(lbl_802FF304, s + 0x2fc);
+            }
+            if (JUTException_fpscr & 0x00000100) {
+                fn_8012359C(lbl_802FF304, s + 0x314);
+            }
+        }
+        if (fpe & 0x10000000) {
+            fn_8012359C(lbl_802FF304, s + 0x330);
+        }
+        if (fpe & 0x08000000) {
+            fn_8012359C(lbl_802FF304, s + 0x340);
+        }
+        if (fpe & 0x04000000) {
+            fn_8012359C(lbl_802FF304, s + 0x354);
+        }
+        if (fpe & 0x02000000) {
+            fn_8012359C(lbl_802FF304, s + 0x36c);
+        }
+    }
+
+    fn_8012359C(lbl_802FF304, s + 0x384, context->srr0, context->srr1);
+    fn_8012359C(lbl_802FF304, s + 0x3a0, dsisr, dar);
+}
+#pragma opt_propagation reset
+#pragma use_lmw_stmw reset
+extern char lbl_802FDD40[4];
+extern char lbl_802FDD54[4];
+extern char lbl_802905A0[];
+typedef u32* QueryOutU32;
+typedef char* QueryOutBuf;
+extern "C" BOOL fn_8011EC68(void*, u32, s32, QueryOutU32, QueryOutU32, QueryOutBuf, u32, u32, u8);
+extern "C" bool fn_8011D690(u8*, u32 addr, u8 print) {
+    char buffer[256];
+    char name[33];
+    u8* path;
+    u32 id, section, offset, start, size;
+    if (addr < 0x80000000 || addr > 0x82ffffff)
+        return false;
+    char* prefix = !print ? lbl_802FDD54 : lbl_802FDD40;
+    bool found = findModuleSection(addr, &id, &section, &offset, &path);
+    if (found == true) {
+        getModuleName(name, path);
+        fn_8012359C(lbl_802FF304, lbl_802905A0, prefix, name, offset, section);
+        print = 0;
+    }
+    if (lbl_802C6170[0]) {
+        BOOL result;
+        if (found == true)
+            result = fn_8011EC68(name, offset, section, &start, &size, buffer, 256, 1, print);
+        else
+            result = fn_8011EC68(0, addr, -1, &start, &size, buffer, 256, 1, print);
+        if ((u8)result == 1) return true;
+    }
+    return false;
+}
+
+static inline void search_name_part(u8* src, u8* dst, int dst_length) {
+    for (u8* p = src; *p; p++) {
+        if (*p == '\\') {
+            src = p;
+        }
+    }
+    if (*src == '\\') {
+        src++;
+    }
+    for (int i = 0; (*src != 0) && (i < dst_length);) {
+        if (*src == '.')
+            break;
+        *dst++ = *src++;
+        i++;
+    }
+    *dst = '\0';
+}
+
+static inline bool showMapInfo_inline(char* s, u32 addr, u8 print) {
+    char buffer[256];
+    char name[36];
+    u8* path;
+    u32 id, section, offset, start, size;
+    if (addr < 0x80000000 || addr > 0x82ffffff)
+        return false;
+    char* prefix = !print ? lbl_802FDD54 : lbl_802FDD40;
+    bool found = findModuleSection(addr, &id, &section, &offset, &path);
+    if (found == true) {
+        search_name_part(path, (u8*)name, 32);
+        fn_8012359C(lbl_802FF304, s + 0x428, prefix, name, offset, section);
+        print = 0;
+    }
+    if (lbl_802C6170[0]) {
+        BOOL result;
+        if (found == true)
+            result = fn_8011EC68(name, offset, section, &start, &size, buffer, 256, 1, print);
+        else
+            result = fn_8011EC68(0, addr, -1, &start, &size, buffer, 256, 1, print);
+        if ((u8)result == 1) return true;
+    }
+    return false;
+}
+
+#pragma use_lmw_stmw off
+extern "C" void fn_8011D8E8(u8* self, OSContext* context) {
+    char* s = JUTException_sMessageQueue;
+    if (lbl_802FF304 == NULL) {
+        return;
+    }
+
+    bool found_address_register = false;
+    fn_80123628(lbl_802FF304, s + 0x440);
+
+    for (int i = 0; i < 31; i++) {
+        u32 address = context->gpr[i];
+
+        if (address >= 0x80000000 && address <= 0x82ffffff) {
+            found_address_register = true;
+
+            fn_8012359C(lbl_802FF304, s + 0x46c, i, address);
+            if (!showMapInfo_inline(s, address, 1)) {
+                fn_80123628(lbl_802FF304, s + 0x47c);
+            }
+            fn_80123D00(lbl_802FF360, 1);
+            fn_8011EA30(*(s32*)(self + 0x90));
+        }
+    }
+
+    if (!found_address_register) {
+        fn_80123628(lbl_802FF304, s + 0x490);
+    }
+}
+#pragma use_lmw_stmw reset
+
+#pragma use_lmw_stmw reset
 
 extern "C" u32 fn_8011DF90(void* param_1) {
     u32 val = *(u32*)((u8*)param_1 + 0x84);
@@ -379,20 +587,116 @@ extern "C" char lbl_802FDD58[4];
 extern "C" void fn_801E6768(void*, char*);
 extern "C" void fn_801E66C0(void*, char*);
 extern "C" u8 fn_8011ED50(void*, u32, s32, u32, u32, u32, u32, u32, u8);
-extern "C" BOOL fn_8011EC68(void* param_1, u32 param_2, s32 param_3, u32 param_4, u32 param_5, u32 param_6, u32 param_7, u32 param_8, u8 param_9) {
+extern "C" BOOL fn_8011EC68(void* param_1, u32 param_2, s32 param_3, QueryOutU32 param_4, QueryOutU32 param_5, QueryOutBuf param_6, u32 param_7, u32 param_8, u8 param_9) {
     char buf[0x50];
     if (param_1) {
         fn_801E6768(buf, (char*)param_1);
         fn_801E66C0(buf, lbl_802FDD58);
-        if (fn_8011ED50(buf, param_2, param_3, param_4, param_5, param_6, param_7, param_8, param_9) == 1) {
+        if (fn_8011ED50(buf, param_2, param_3, (u32)param_4, (u32)param_5, (u32)param_6, param_7, param_8, param_9) == 1) {
             return 1;
         }
     } else if (lbl_802C6170[0]) {
-        if (fn_8011ED50(*(void**)(*(void**)lbl_802C6170[0]), param_2, -1, param_4, param_5, param_6, param_7, param_8, param_9) == 1) {
+        if (fn_8011ED50(*(void**)(*(void**)lbl_802C6170[0]), param_2, -1, (u32)param_4, (u32)param_5, (u32)param_6, param_7, param_8, param_9) == 1) {
             return 1;
         }
     }
     return 0;
+}
+
+extern "C" void fn_8012413C(void*);
+extern "C" void fn_80124160(void*, int);
+extern "C" bool fn_801241A4(void*, void*);
+extern "C" void fn_8012424C(void*);
+extern "C" int fn_801242AC(void*, char*, int);
+extern "C" u32 fn_801E6878(const char*, char**, int);
+extern const char lbl_80290710[];
+extern "C" u8 fn_8011ED50(void* file, u32 address, s32 section, u32 start, u32 size, u32 buffer, u32 limit, u32 flags, u8 first) {
+    u32 capacity = limit;
+    u8 header = first;
+    u8 stream[0x878];
+    char line[512];
+    char title[16];
+    if (!file) return false;
+    fn_8012413C(stream);
+    int index = 0;
+    if (!fn_801241A4(stream, file)) {
+        fn_80124160(stream, -1);
+        return false;
+    }
+    u8 found = false;
+    for (;;) {
+        u8 valid = false;
+        ++index;
+        for (;;) {
+            if (fn_801242AC(stream, line, 512) < 0) break;
+            if (line[0] != '.') continue;
+            char* p = line + 1;
+            char* dst = title;
+            int i = 0;
+            while (*p) {
+                *dst = *p;
+                if (*p == ' ' || i == 15) break;
+                ++dst;
+                ++i;
+                ++p;
+            }
+            title[i] = 0;
+            if (!*p) break;
+            if (p[1] == 's' && p[2] == 'e' && p[3] == 'c' && p[4] == 't') {
+                valid = true;
+                break;
+            }
+        }
+        if (!valid) break;
+        if (section < 0 || section == index) {
+            int len;
+            for (;;) {
+                len = fn_801242AC(stream, line, 512);
+                if (len <= 4) break;
+                if (len < 28 || line[28] != '4') continue;
+                u32 addr = ((line[18] - '0') << 28) | fn_801E6878(line + 19, 0, 16);
+                u32 bytes = fn_801E6878(line + 11, 0, 16);
+                if (addr > address || address >= addr + bytes) continue;
+                if (start) *(u32*)start = addr;
+                if (size) *(u32*)size = bytes;
+                if (buffer) {
+                    char* src = line + 30;
+                    char* dst = (char*)buffer;
+                    u32 n = 0;
+                    while (n < capacity - 1) {
+                        u8 c = *src;
+                        if (c < 32U && c != 9U) break;
+                        if ((c == ' ' || c == 9U) && n) {
+                            if (dst[-1] != ' ') {
+                                *dst++ = ' ';
+                                ++n;
+                            }
+                        } else {
+                            *dst++ = c;
+                            ++n;
+                        }
+                        ++src;
+                    }
+                    if (n && dst[-1] == ' ') --dst;
+                    *dst = 0;
+                    if ((u8)flags) {
+                        if (header) fn_80123628(lbl_802FF304, lbl_802FDD40);
+                        fn_8012359C(lbl_802FF304, lbl_80290710, address, title, addr, bytes, (char*)buffer);
+                        header = false;
+                    }
+                }
+                found = true;
+                break;
+            }
+            if (section >= 0 && section == index) {
+                if ((u8)flags && header) fn_80123628(lbl_802FF304, lbl_802FDD40);
+                break;
+            }
+        }
+    }
+    fn_8012424C(stream);
+    fn_80124160(stream, -1);
+    return found != 0;
 }
 
 extern "C" void fn_8011F094(void* param_1, void* param_2)

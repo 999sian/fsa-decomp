@@ -1,5 +1,6 @@
 #include "types.h"
 #include "Navi/d_npc_t.h"
+#include "dolphin/mtx.h"
 extern u8 lbl_802BB0FC[];
 extern u8 lbl_802C5144[];
 extern u8 g_mDoHIO_root[];
@@ -54,8 +55,207 @@ extern StateFunc_80082364 lbl_80283238;
 // Navi Trackers (framework.dol) code that had no source file yet.
 // .text 0x8008065c-0x800868f4 (51 functions). split_file divides it into the game's real files.
 
+extern void* lbl_80283AF0[];
+extern void* lbl_80281904[];
+extern s16 lbl_801FA088[];
+extern const f32 lbl_803008F8;
+extern const f32 lbl_803008FC;
+extern const f32 lbl_80300900;
+extern const f32 lbl_80300908;
+extern const f32 lbl_8030090C;
+extern const f32 lbl_80300910;
+extern const f32 lbl_80300914;
+extern const f32 lbl_80300918;
+extern const f32 lbl_8030091C;
+extern const f32 lbl_80300920;
+extern const f32 lbl_80300924;
+extern const f32 lbl_80300928;
+extern const f32 lbl_8030092C;
+extern const f32 lbl_80300930;
+extern const f32 lbl_80300934;
 extern void* lbl_80283B18[];
 extern "C" void fn_8015AB1C(void* ptr);
+
+struct daTtr_HIO_base {
+    void* vtable;
+    daTtr_HIO_base() { vtable = lbl_80283AF0; }
+    ~daTtr_HIO_base() { vtable = lbl_80283AF0; }
+};
+
+struct dJnt_HIO_c {
+    /* 0x00 */ void* vtable;
+    /* 0x04 */ s16 unk_0x04[6];
+    /* 0x10 */ s16 unk_0x10[6];
+    /* 0x1C */ s16 unk_0x1C[6];
+    /* 0x28 */ s16 unk_0x28;
+    /* 0x2A */ u8 unk_0x2A;
+    dJnt_HIO_c() { vtable = lbl_80281904; }
+    ~dJnt_HIO_c() { vtable = lbl_80281904; }
+};
+
+struct daTtr_eye_HIO_c {
+    /* 0x00 */ void* vtable;
+    /* 0x04 */ s8 unk_0x04;
+    /* 0x08 */ f32 unk_0x08;
+    /* 0x0C */ f32 unk_0x0C;
+    /* 0x10 */ f32 unk_0x10;
+    /* 0x14 */ f32 unk_0x14;
+    /* 0x18 */ f32 unk_0x18;
+    /* 0x1C */ f32 unk_0x1C;
+    /* 0x20 */ u8 unk_0x20;
+    daTtr_eye_HIO_c() {
+        vtable = lbl_80283B18;
+        unk_0x04 = -1;
+        unk_0x08 = 0.0f;
+        unk_0x0C = 0.0f;
+        unk_0x10 = 10000.0f;
+        unk_0x14 = 0.0f;
+        unk_0x18 = 10.0f;
+        unk_0x1C = 0.0f;
+        unk_0x20 = 0;
+    }
+    ~daTtr_eye_HIO_c() { vtable = lbl_80283B18; }
+};
+
+struct daTtr_HIO_c : daTtr_HIO_base {
+    /* 0x04 */ s8 childNo;
+    /* 0x08 */ s32 refCount;
+    /* 0x0C */ dJnt_HIO_c mNpc;
+    /* 0x38 */ daTtr_eye_HIO_c mEye;
+    /* 0x5C */ u8 pad_0x5C[0x0C];
+    /* 0x68 */ f32 unk_0x68[3];
+    /* 0x74 */ s16 unk_0x74[3];
+    /* 0x7C */ f32 unk_0x7C;
+    /* 0x80 */ f32 unk_0x80;
+    /* 0x84 */ f32 unk_0x84;
+    /* 0x88 */ f32 unk_0x88;
+    /* 0x8C */ f32 unk_0x8C;
+    /* 0x90 */ f32 unk_0x90;
+    /* 0x94 */ f32 unk_0x94;
+    /* 0x98 */ f32 unk_0x98;
+    /* 0x9C */ f32 unk_0x9C;
+    /* 0xA0 */ f32 unk_0xA0[4];
+    /* 0xB0 */ f32 unk_0xB0[4];
+    /* 0xC0 */ f32 unk_0xC0;
+    /* 0xC4 */ f32 unk_0xC4;
+    /* 0xC8 */ f32 unk_0xC8;
+    /* 0xCC */ f32 unk_0xCC;
+    /* 0xD0 */ f32 unk_0xD0;
+    /* 0xD4 */ f32 unk_0xD4;
+    /* 0xD8 */ f32 unk_0xD8;
+    /* 0xDC */ f32 unk_0xDC;
+    /* 0xE0 */ f32 unk_0xE0;
+    /* 0xE4 */ f32 unk_0xE4;
+    /* 0xE8 */ s16 unk_0xE8[4];
+    /* 0xF0 */ s16 unk_0xF0;
+    /* 0xF2 */ s16 unk_0xF2;
+    /* 0xF4 */ s16 unk_0xF4;
+    /* 0xF6 */ s16 unk_0xF6;
+    /* 0xF8 */ s16 unk_0xF8;
+    /* 0xFA */ s16 unk_0xFA;
+    /* 0xFC */ s16 unk_0xFC;
+    /* 0xFE */ s16 unk_0xFE;
+    /* 0x100 */ s16 unk_0x100;
+    /* 0x102 */ s16 unk_0x102;
+    /* 0x104 */ s16 unk_0x104;
+    /* 0x106 */ s16 unk_0x106;
+    /* 0x108 */ s16 unk_0x108;
+    /* 0x10A */ s16 unk_0x10A;
+    /* 0x10C */ u8 unk_0x10C;
+    /* 0x10D */ u8 unk_0x10D;
+    /* 0x10E */ u8 unk_0x10E;
+    /* 0x10F */ u8 unk_0x10F;
+    /* 0x110 */ u8 unk_0x110;
+    /* 0x111 */ u8 unk_0x111;
+    /* 0x112 */ u8 unk_0x112;
+    /* 0x113 */ u8 unk_0x113;
+    /* 0x114 */ u8 unk_0x114;
+    /* 0x115 */ u8 unk_0x115;
+    /* 0x116 */ u8 unk_0x116;
+    /* 0x117 */ u8 unk_0x117;
+    daTtr_HIO_c();
+    ~daTtr_HIO_c() {}
+};
+
+daTtr_HIO_c::daTtr_HIO_c() {
+    static const s16 angles[6] = {1500, 0, -1500, -3000, 0, 0};
+    static const f32 offsets[4] = {-0.07f, -0.08f, -0.09f, -0.1f};
+    static const f32 heights[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+
+    childNo = -1;
+    refCount = 0;
+    for (int i = 0; i < 6; i++) {
+        mNpc.unk_0x10[i] = 0x7fff;
+    }
+    for (int i = 0; i < 6; i++) {
+        mNpc.unk_0x1C[i] = -0x8000;
+    }
+    mNpc.unk_0x28 = 0x800;
+    for (int i = 0; i < 6; i++) {
+        mNpc.unk_0x04[i] = 0;
+    }
+    mNpc.unk_0x2A = 0;
+
+    unk_0xF0 = 0;
+    unk_0xF2 = -0xc71;
+    unk_0xF4 = 0;
+    unk_0x10C = 0;
+    unk_0x8C = 1.0f;
+    unk_0xF6 = 0;
+    unk_0x117 = 0;
+    unk_0x7C = 16.0f;
+    unk_0x80 = 1.0f;
+    unk_0x10D = 0;
+    unk_0x110 = 0;
+    unk_0x10E = 0;
+    unk_0x10F = 4;
+    unk_0x115 = 0;
+    unk_0xF8 = 10;
+    unk_0x111 = 1;
+    unk_0x112 = 0;
+    unk_0xFA = 0;
+    unk_0x113 = 0;
+    unk_0x114 = 0;
+    unk_0xFC = 300;
+    unk_0xFE = 600;
+    unk_0x68[0] = 24.0f;
+    unk_0x68[1] = 63.0f;
+    unk_0x68[2] = 76.0f;
+    unk_0x74[0] = 0;
+    unk_0x74[1] = 0;
+    unk_0x74[2] = 0;
+    unk_0xE4 = 12.0f;
+    unk_0x10A = 0x200;
+    unk_0x84 = 0.0f;
+    unk_0x88 = 0.0f;
+    unk_0x90 = 0.0f;
+    unk_0x94 = 0.05f;
+    unk_0x100 = 0x1800;
+    unk_0x98 = 0.1f;
+    unk_0x9C = -0.025f;
+    unk_0x102 = 30;
+    unk_0x104 = 60;
+    unk_0x106 = 300;
+    unk_0x108 = 300;
+
+    for (int i = 0; i < 4; i++) {
+        unk_0xA0[i] = offsets[i];
+        unk_0xB0[i] = heights[i];
+    }
+    for (int i = 0; i < 4; i++) {
+        unk_0xE8[i] = angles[i];
+    }
+    unk_0xC0 = 0.6f;
+    unk_0xC4 = 0.8f;
+    unk_0xC8 = 0.8f;
+    unk_0xCC = 1.2f;
+    unk_0xD0 = 1.0f;
+    unk_0xD4 = 1.0f;
+    unk_0xD8 = 0.6f;
+    unk_0xDC = 1.0f;
+    unk_0xE0 = 0.9f;
+}
+
 extern "C" void* fn_800808C4(void* ptr, s16 param_2) {
     if (ptr != nullptr) {
         *(void**)ptr = lbl_80283B18;
@@ -708,6 +908,65 @@ extern "C" bool fn_8008325C(u8* param_1, u8* param_2, void* param_3, u16 param_4
     param_1[0x46c] = 0;
     return true;
 }
+
+extern "C" s16 fn_80015CA4(s16*);
+extern u32 lbl_802FC710;
+#pragma push
+#pragma use_lmw_stmw off
+#pragma opt_propagation off
+extern "C" BOOL fn_80083348(u8* p) {
+    u8* base = lbl_80283020;
+    if (*(s8*)(p + 0x462) == 0) {
+        if (*(int*)(p + 0x400) != 0) {
+            *(int*)(p + 0x400) = 0;
+            u8* entry = base + 0x2dc;
+            entry += *(int*)(p + 0x400) * 12;
+            *(u16*)(p + 0x43c) = *(u16*)entry;
+            u8* model = *(u8**)(*(u8**)(p + 0x38c) + 4);
+            *(void**)(p + 0x390) = fn_800638A4(&lbl_802FCC10, (void*)lbl_801FA21C[*(u16*)(p + 0x43c)], lbl_802B7CA0 + 0x2200, 0x40);
+            if (!*(void**)(p + 0x390)) {
+                JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), base + 0xa8, 0x743, &lbl_802FCC18, base + 0x378);
+                OSPanic(base + 0xa8, 0x743, &lbl_802FCC1C);
+            }
+            if (fn_8000DABC(p + 0x394, model + 0x58, *(void**)(p + 0x390), 1, *(u16*)(entry + 2), *(f32*)(entry + 4), *(s16*)(entry + 8), *(s16*)(entry + 10))) {
+                *(f32*)(p + 0x414) = 1.0f;
+                p[0x464] = 0;
+                *(f32*)(p + 0x410) = *(f32*)(*(u8**)(p + 0x398) + 0x10);
+            }
+        }
+        u32 seed = lbl_802FC710;
+        seed *= 1664525;
+        seed += 1013904223;
+        lbl_802FC710 = seed;
+        s16* waits = (s16*)(base + 0x540);
+        *(s16*)(p + 0x432) = waits[seed & 7];
+        p[0x462]++;
+    } else if (*(s8*)(p + 0x462) != -1) {
+        p[0x464] = fn_8000D6F4(p + 0x394);
+        f32* anim = *(f32**)(p + 0x398);
+        f32 speed = anim[3];
+        if (speed < 0.0f) {
+            if (*(f32*)(p + 0x410) < anim[4]) {
+                p[0x464] = 1;
+            }
+        } else if (*(f32*)(p + 0x410) > anim[4]) {
+            p[0x464] = 1;
+        }
+        *(f32*)(p + 0x410) = (*(f32**)(p + 0x398))[4];
+        if (0.0f == speed && fn_80015CA4((s16*)(p + 0x432)) == 0) {
+            u32 seed = lbl_802FC710;
+            seed *= 1664525;
+            seed += 1013904223;
+            lbl_802FC710 = seed;
+            s16* waits = (s16*)(base + 0x540);
+            *(s16*)(p + 0x432) = waits[seed & 7];
+            (*(f32**)(p + 0x398))[3] = *(f32*)(p + 0x414);
+        }
+    }
+    return TRUE;
+}
+#pragma pop
+
 #pragma pop
 extern "C" s32 fn_80083584(u8* p) {
     if (*(s8*)(p + 0x462) == 0) {
@@ -816,6 +1075,90 @@ extern "C" void fn_800856CC(u8* p) {
     *(s16*)(p + 0x33e) = *(s16*)(p + 0x44c);
 }
 
+extern u8 lbl_802C5138[], g_NaviCameraStatus;
+extern s8 lbl_802FF1A8;
+extern f32 lbl_802F0BC0[][2];
+extern const f32 lbl_80300974, lbl_80300978, lbl_8030097C, lbl_80300980;
+extern "C" void fn_8000CEC4(void*);
+extern "C" void __register_global_object(void*, void (*)(void*), void*);
+extern "C" void fn_800766B0(Vec*, u8*);
+extern "C" void fn_800858A4(u8*, Vec*, Vec*, f32*, f32*);
+extern "C" f32 fn_80116314(f32*, f32, f32, f32, f32);
+extern u8 lbl_802C5138[];
+extern u8 g_NaviCameraStatus;
+#pragma opt_unroll_loops off
+#pragma opt_propagation off
+extern "C" void fn_80085C80(u8* p) {
+    u8* base = lbl_802C5138;
+    Mtx m;
+    Vec dir, target, tmp;
+    f32 x, y;
+    if (!lbl_802FF1A8) {
+        u8* storage = base + 0x130;
+        Vec* axis = (Vec*)storage;
+        *(f32*)(base + 0x130) = lbl_80300904;
+        axis->y = lbl_803008F8;
+        axis->z = lbl_803008F8;
+        __register_global_object(axis, fn_8000CEC4, base + 0x124);
+        lbl_802FF1A8 = 1;
+    }
+    u8* model = *(u8**)(p + 0x358);
+    u8* data = *(u8**)(model + 4);
+    u8* buf = *(u8**)(data + 0x84);
+    fn_801C5D74((*(Mtx**)(buf + 12))[(s8)p[0x45b]], m);
+    PSMTXMultVecSR(m, (Vec*)(base + 0x130), &dir);
+    if (p[0x2fd] == 3) {
+        fn_800766B0(&tmp, p);
+        target.x = tmp.x;
+        target.y = tmp.y;
+        target.z = tmp.z;
+    } else if (p[0x466] == 4) {
+        u8* cam = *(u8**)(lbl_802B7CA0 + 0x13e4);
+        if (!*(int*)(lbl_802BB0FC + 0x424) && (!g_NaviCameraStatus || g_NaviCameraStatus == 1 || g_NaviCameraStatus == 4)) {
+            target.x = *(f32*)(cam + 0xd8);
+            target.y = *(f32*)(cam + 0xdc);
+            target.z = *(f32*)(cam + 0xe0);
+        } else {
+            u16 angle = *(s16*)(p + 0x13e);
+            f32 height = *(f32*)(p + 0x12c) - lbl_80300974;
+            f32 sine = lbl_802F0BC0[angle >> 5][0];
+            f32 cosine = lbl_802F0BC0[angle >> 5][1];
+            target.y = height;
+            target.z = lbl_803008FC * cosine;
+            target.x = lbl_803008FC * sine;
+        }
+    }
+    if (*(int*)(p + 0x3fc)) {
+        y = x = lbl_803008F8;
+    } else if (p[0x2fd] == 4) {
+        y = x = lbl_803008F8;
+    } else if (p[0x2fd] == 5) {
+        u8* params = base + 12;
+            f32* hio = (f32*)params;
+        x = hio[36];
+        y = hio[37];
+    } else if (p[0x2fd] == 1) {
+        if (p[0x2fe]) {
+            fn_800858A4(p, &dir, &target, &x, &y);
+        } else {
+            u8* params = base + 12;
+            f32* hio = (f32*)params;
+            x = hio[38];
+            y = hio[39];
+        }
+    } else if (p[0x466] != 4) {
+        u8* params = base + 12;
+            f32* hio = (f32*)params;
+        x = hio[40 + p[0x466]];
+        y = hio[44 + p[0x466]];
+    } else {
+        fn_800858A4(p, &dir, &target, &x, &y);
+    }
+    fn_80116314((f32*)(p + 0x424), x, lbl_80300978, lbl_8030097C, lbl_80300980);
+    fn_80116314((f32*)(p + 0x428), y, lbl_80300978, lbl_8030097C, lbl_80300980);
+}
+#pragma opt_propagation reset
+#pragma opt_unroll_loops reset
 extern "C" void fn_80081328(void);
 extern "C" void fn_80086710(void) {
     fn_80081328();

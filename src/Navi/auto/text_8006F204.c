@@ -222,6 +222,110 @@ extern "C" BOOL fn_800704C4(void)
     return TRUE;
 }
 
+extern "C" void fn_80015CA4(u8*);
+extern "C" void dNavi_setParticles2Dto2F(f32*, f32*);
+extern "C" void fn_80024D98(f32*, int);
+extern "C" s16 fn_80064C40(s16, s16);
+extern "C" f32 fn_80067EB0(f32, f32);
+extern "C" int fn_80069CF4(int, int);
+extern "C" void fn_8007081C(void*, u32*);
+extern "C" void fn_800708F8(void*);
+extern "C" void fn_800709B4(void*, u8**);
+extern u8 lbl_80280AE8[];
+extern u8 lbl_802BF4C4[];
+extern f32 lbl_802F0BC0[][2];
+extern u8 lbl_802FF05A;
+extern u8 lbl_802FF05B;
+extern f32 lbl_803004E0;
+extern f32 lbl_803004E8;
+extern f32 lbl_803004EC;
+extern f32 lbl_803004F0;
+extern f32 lbl_803004F4;
+extern f32 lbl_803004F8;
+extern f32 lbl_803004FC;
+extern f32 lbl_80300500;
+extern f32 lbl_80300504;
+extern f32 lbl_80300508;
+#pragma opt_lifetimes off
+#pragma use_lmw_stmw off
+#pragma fp_contract off
+extern "C" void fn_800704CC(void* arg) {
+    u8* actor = (u8*)arg;
+    fn_80015CA4(actor + 0x364);
+    fn_80015CA4(actor + 0x366);
+    if (lbl_802FF05A && !(*(s16*)(actor + 0x364))) {
+        f32 pos[3], scale[3];
+        pos[0] = fn_80067EB0(lbl_803004E8, lbl_803004EC);
+        pos[1] = fn_80067EB0(lbl_803004F0, lbl_803004F4);
+        pos[2] = lbl_803004E0;
+        f32 size = lbl_803004F8 * fn_80067EB0((*(f32*)(lbl_802BF4C4 + 0x268)), (*(f32*)(lbl_802BF4C4 + 0x26c)));
+        scale[2] = lbl_803004FC;
+        scale[0] = scale[1] = size;
+        dNavi_setParticles2Dto2F(pos, scale);
+        fn_80024D98(pos, 0x84);
+        (*(s16*)(actor + 0x364)) = fn_80064C40((*(s16*)(lbl_802BF4C4 + 0x278)), (*(s16*)(lbl_802BF4C4 + 0x27a)));
+    }
+    if (lbl_802FF05B && !(*(s16*)(actor + 0x366))) {
+        u8* p = actor + 0x24c;
+        for (int i = 0; i < 5; i++, p += 0x38) {
+            if (!(*(int*)(p + 0x28))) {
+                (*(int*)(p + 0x28)) = 1;
+                (*(s16*)(actor + 0x366)) = fn_80064C40((*(s16*)(lbl_802BF4C4 + 0x27c)), (*(s16*)(lbl_802BF4C4 + 0x27e)));
+                break;
+            }
+        }
+    }
+    u8* p = actor + 0x24c;
+    for (int i = 0; i < 5; i++, p += 0x38) {
+        if ((*(int*)(p + 0x28)) == 0) continue;
+        if ((*(int*)(p + 0x28)) == 1) {
+            int index = fn_80069CF4(0, 32);
+            s16 offset = fn_80064C40(-24, 48) << 8;
+            u8* entry = lbl_80280AE8 + index * 12;
+            s16 angle = *(s16*)(entry + 8) + offset;
+            (*(int*)(p + 0x28))++;
+            fn_8007081C(actor, (u32*)p);
+            (*(s16*)(p + 0x20)) = 0;
+            (*(s16*)(p + 0x22)) = 0;
+            (*(s16*)(p + 0x24)) = angle;
+            (*(f32*)(p + 0x8)) = *(f32*)entry;
+            (*(f32*)(p + 0xc)) = *(f32*)(entry + 4);
+            (*(f32*)(p + 0x10)) = lbl_803004E0;
+            (*(f32*)(p + 0x2c)) = fn_80067EB0((*(f32*)(lbl_802BF4C4 + 0x260)), (*(f32*)(lbl_802BF4C4 + 0x264)));
+            (*(f32*)(p + 0x30)) = (*(f32*)(lbl_802BF4C4 + 0x25c));
+            (*(s16*)(p + 0x34)) = 0;
+            (*(s16*)(p + 0x36)) = (*(s16*)(lbl_802BF4C4 + 0x280));
+        } else if ((*(int*)(p + 0x28)) == -1) {
+            (*(int*)(p + 0x28)) = 0;
+            fn_800709B4(actor, (u8**)p);
+        } else {
+            int outside = 0;
+            if ((*(s16*)(p + 0x24)) < 0) {
+                if ((*(f32*)(p + 0x8)) > lbl_80300500) outside = 1;
+            } else if ((*(f32*)(p + 0x8)) < lbl_80300504) outside = 1;
+            if ((*(f32*)(p + 0xc)) < lbl_80300508 || outside == 1) {
+                (*(int*)(p + 0x28)) = -1;
+            } else {
+                (*(s16*)(p + 0x34)) += (*(s16*)(p + 0x36));
+                f32* dir = lbl_802F0BC0[(u16)(*(s16*)(p + 0x24)) >> 5];
+                f32 movement[3];
+                movement[0] = (*(f32*)(p + 0x2c)) * dir[0];
+                movement[1] = -((*(f32*)(p + 0x2c)) * dir[1]);
+                f32 sway = (*(f32*)(p + 0x30)) * lbl_802F0BC0[(u16)(*(s16*)(p + 0x34)) >> 5][0];
+                (*(f32*)(p + 0x8)) += movement[0];
+                (*(f32*)(p + 0xc)) += movement[1];
+                dir = lbl_802F0BC0[(u16)((*(s16*)(p + 0x24)) + 0x4000) >> 5];
+                (*(f32*)(p + 0x14)) = (*(f32*)(p + 0x8)) + sway * dir[0];
+                (*(f32*)(p + 0x18)) = (*(f32*)(p + 0xc)) - sway * dir[1];
+                ((void (*)(void*, void*))fn_800708F8)(actor, p);
+            }
+        }
+    }
+}
+#pragma fp_contract reset
+#pragma use_lmw_stmw reset
+#pragma opt_lifetimes reset
+
 extern "C" int dPa_control_set(void* a, s32 b, s32 c, void* d, void* e, void* f, s32 g, s32 h, s32 i, s32 j, s32 k);
 extern "C" void dNavi_startFallingEffectSe(void* a, s32 b);
 extern void* g_dPa_control;

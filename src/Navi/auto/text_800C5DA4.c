@@ -54,11 +54,15 @@ struct VObj_800C954C {
     virtual void v6();
     virtual void v7();
 };
+extern u8 lbl_802BB0FC[];
+extern u8 g_naviPads[];
 extern char g_mDoHIO_root[];
 extern "C" void mDoHIO_deleteChild(void* self, s8 idx = 0);
 extern "C" void fn_800C8D48(u8* param_1, s32 param_2);
 extern "C" void fn_800C8D90(u8* param_1);
 extern "C" void fn_800C8DF4(u8* param_1);
+extern "C" void fn_8002F308(s32 a);
+extern "C" void fn_800C8E40(u8* p);
 struct VObj_800C8D90 {
     virtual void v0();
     virtual void v1();
@@ -207,6 +211,67 @@ extern "C" s32 fn_800C7018(u8* p) {
     }
     return finished;
 }
+
+extern "C" u32 mDoMemCd_getStatus(void*, s32);
+extern "C" void fn_80016244(void*);
+extern "C" void fn_800C7230(u8* p) {
+    u16 left = 0;
+    u16 right = 0;
+    u16 decide = 0;
+    for (int i = 0; i < NAVI_PAD_NUM; ++i) {
+        u8 player = i;
+        if ((1 << player) & lbl_802BB0FC[0xec]) {
+            NaviPad* pad = &((NaviPad*)g_naviPads)[i];
+            left |= pad->repeat.left;
+            right |= pad->repeat.right;
+            decide |= pad->trig.a;
+        }
+    }
+
+    if (decide) {
+        (*(u8**)(p + 0x70))[0xb0] = 0;
+        p[0x8f] = 1;
+        p[0x8d] = 1;
+        if (p[0x7c] == 0) {
+            dNavi_startSe(0xad, 0);
+            if (mDoMemCd_getStatus(g_mDoMemCd_control, 0) != 2) {
+                p[0x8c] = 2;
+                p[0x88] = 0x15;
+            } else {
+                lbl_802B7CA0[0x141d] = 0;
+                fn_80016244(g_mDoMemCd_control);
+                p[0x88] = 0x14;
+            }
+        } else {
+            p[0x8a] = 1;
+            p[0x8f] = 1;
+            dNavi_startSe(0xab, 0);
+            dNavi_startStreamVoice(0x53);
+            NaviMessage_setPicturePanes(*(void**)(p + 0xc), 0, 0, 0, 0);
+            u8* q = p + ((p[0x40] ^ 1) * 4);
+            NaviMessage_writeText(*(void**)(p + 0xc), *(u32*)(q + 0x38), 0, *(u32*)(q + 0x2c), 0, 0x260, 0, 0);
+            p[0x88] = 2;
+        }
+    } else if (left) {
+        if (p[0x7c] != 0) {
+            dNavi_startSe(0xae, 0);
+            dNavi_startStreamVoice(0x50);
+            --p[0x7c];
+            fn_800C8D90(p);
+            fn_800C8DF4(p);
+        }
+    } else if (right) {
+        if (p[0x7c] != 1) {
+            dNavi_startSe(0xae, 0);
+            dNavi_startStreamVoice(0x51);
+            ++p[0x7c];
+            fn_800C8D90(p);
+            fn_800C8DF4(p);
+        }
+    }
+    fn_800C8E40(p);
+}
+
 #pragma pop
 
 #pragma use_lmw_stmw reset
@@ -317,6 +382,59 @@ extern "C" void fn_800C78E0(u8* p) {
         fn_800C8D90(p);
         p[0x88] = 5;
     }
+}
+
+extern "C" void fn_800F0D04(void*, u8*, u8);
+extern "C" void fn_800C79EC(u8* p) {
+    u16 left = 0;
+    u16 right = 0;
+    u16 decide = 0;
+    for (int i = 0; i < NAVI_PAD_NUM; ++i) {
+        u8 player = i;
+        if ((1 << player) & lbl_802BB0FC[0xec]) {
+            NaviPad* pad = &((NaviPad*)g_naviPads)[i];
+            left |= pad->repeat.left;
+            right |= pad->repeat.right;
+            decide |= pad->trig.a;
+        }
+    }
+
+    if (decide) {
+        (*(u8**)(p + 0x70))[0xb0] = 0;
+        p[0x8d] = 1;
+        if (p[0x7c] == 0) {
+            p[0x8f] = 1;
+            dNavi_startSe(0xad, 0);
+            NaviMessage_setPicturePanes(*(void**)(p + 0xc), 0, 0, 0, 0);
+            u8* q = p + ((p[0x40] ^ 1) * 4);
+            NaviMessage_writeText(*(void**)(p + 0xc), *(u32*)(q + 0x38), 0, *(u32*)(q + 0x2c), 0, 0x25e, 0, 0);
+            fn_800F0D04(lbl_802B7CA0, *(u8**)(p + 0x90), ((u8*)lbl_802B7CA0)[0x1370]);
+            fn_80017248(*(u8**)(p + 0x90), ((u8*)lbl_802B7CA0)[0x1370]);
+            p[0x88] = 1;
+        } else {
+            p[0x8f] = 0;
+            dNavi_startSe(0xab, 0);
+            NaviMessage_setPicturePanes(*(void**)(p + 0xc), 0, 0, 0, 0);
+            u8* q = p + ((p[0x40] ^ 1) * 4);
+            NaviMessage_writeText(*(void**)(p + 0xc), *(u32*)(q + 0x38), 0, *(u32*)(q + 0x2c), 0, 0x267, 0, 0);
+            p[0x88] = 0x11;
+        }
+    } else if (left) {
+        if (p[0x7c] != 0) {
+            dNavi_startSe(0xae, 0);
+            --p[0x7c];
+            fn_800C8D90(p);
+            fn_800C8DF4(p);
+        }
+    } else if (right) {
+        if (p[0x7c] != 1) {
+            dNavi_startSe(0xae, 0);
+            ++p[0x7c];
+            fn_800C8D90(p);
+            fn_800C8DF4(p);
+        }
+    }
+    fn_800C8E40(p);
 }
 
 extern "C" void fn_800C7CAC(u8* p) {
@@ -494,6 +612,65 @@ extern "C" void fn_800C83E0(u8* p) {
         p[0x88] = 0xe;
     }
 }
+
+extern "C" void fn_800C84EC(u8* p) {
+    u16 left = 0;
+    u16 right = 0;
+    u16 decide = 0;
+    for (int i = 0; i < NAVI_PAD_NUM; ++i) {
+        u8 player = i;
+        if ((1 << player) & lbl_802BB0FC[0xec]) {
+            NaviPad* pad = &((NaviPad*)g_naviPads)[i];
+            left |= pad->repeat.left;
+            right |= pad->repeat.right;
+            decide |= pad->trig.a;
+        }
+    }
+
+    if (decide) {
+        (*(u8**)(p + 0x70))[0xb0] = 0;
+        p[0x8d] = 1;
+        if (p[0x7c] == 0) {
+            dNavi_startSe(0xad, 0);
+            dNavi_startStreamVoice(0x5a);
+            p[0x8e] = 1;
+            lbl_802B7CA0[0x141a] = 1;
+            fn_8002F308(0x1e);
+            p[0x88] = 0x16;
+        } else {
+            dNavi_startSe(0xab, 0);
+            if (p[0x8a] != 0) {
+                NaviMessage_setPicturePanes(*(void**)(p + 0xc), 0, 0, 0, 0);
+                u8* q = p + ((p[0x40] ^ 1) * 4);
+                NaviMessage_writeText(*(void**)(p + 0xc), *(u32*)(q + 0x38), 0, *(u32*)(q + 0x2c), 0, 0x2bb, 0, 0);
+                p[0x88] = 0xf;
+            } else {
+                dNavi_startStreamVoice(0x5b);
+                fn_8002F308(0x1e);
+                p[0x8e] = 0;
+                p[0x88] = 0x16;
+            }
+        }
+    } else if (left) {
+        if (p[0x7c] != 0) {
+            dNavi_startSe(0xae, 0);
+            dNavi_startStreamVoice(0x58);
+            --p[0x7c];
+            fn_800C8D90(p);
+            fn_800C8DF4(p);
+        }
+    } else if (right) {
+        if (p[0x7c] != 1) {
+            dNavi_startSe(0xae, 0);
+            dNavi_startStreamVoice(0x59);
+            ++p[0x7c];
+            fn_800C8D90(p);
+            fn_800C8DF4(p);
+        }
+    }
+    fn_800C8E40(p);
+}
+
 #pragma pop
 
 extern "C" void fn_800C8790(u8* p) {
@@ -510,6 +687,61 @@ extern "C" void fn_800C8790(u8* p) {
         fn_800C8D90(p);
         p[0x88] = 0x10;
     }
+}
+
+extern "C" void fn_8002F308(s32 a);
+extern "C" void fn_80058A28(s32 a);
+extern "C" void fn_800C8E40(u8* p);
+extern "C" void fn_800C8828(u8* p) {
+    u16 left = 0;
+    u16 right = 0;
+    u16 decide = 0;
+    for (int i = 0; i < NAVI_PAD_NUM; ++i) {
+        u8 player = i;
+        if ((1 << player) & lbl_802BB0FC[0xec]) {
+            NaviPad* pad = &((NaviPad*)g_naviPads)[i];
+            left |= pad->repeat.left;
+            right |= pad->repeat.right;
+            decide |= pad->trig.a;
+        }
+    }
+
+    if (decide) {
+        p[0x8d] = 1;
+        (*(u8**)(p + 0x70))[0xb0] = 0;
+        if (p[0x7c] == 0) {
+            dNavi_startSe(0xad, 0);
+            dNavi_startStreamVoice(0x5b);
+            fn_8002F308(0x1e);
+            p[0x8b] = 0xf;
+            fn_80058A28(0x70);
+            p[0x88] = 0x17;
+        } else {
+            p[0x8f] = 0;
+            p[0x8a] = 0;
+            dNavi_startSe(0xab, 0);
+            dNavi_startStreamVoice(0x4f);
+            NaviMessage_setPicturePanes(*(void**)(p + 0xc), 0, 0, 0, 0);
+            u8* q = p + ((p[0x40] ^ 1) * 4);
+            NaviMessage_writeText(*(void**)(p + 0xc), *(u32*)(q + 0x38), 0, *(u32*)(q + 0x2c), 0, 0x267, 0, 0);
+            p[0x88] = 0x11;
+        }
+    } else if (left) {
+        if (p[0x7c] != 0) {
+            dNavi_startSe(0xae, 0);
+            --p[0x7c];
+            fn_800C8D90(p);
+            fn_800C8DF4(p);
+        }
+    } else if (right) {
+        if (p[0x7c] != 1) {
+            dNavi_startSe(0xae, 0);
+            ++p[0x7c];
+            fn_800C8D90(p);
+            fn_800C8DF4(p);
+        }
+    }
+    fn_800C8E40(p);
 }
 
 extern "C" void fn_800C8A98(u8* p) {

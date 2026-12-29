@@ -23,7 +23,7 @@ extern char lbl_8028EB08[];
 extern char lbl_8028EB18[];
 extern char lbl_802C5B2C[];
 extern char g_mDoHIO_root[];
-extern "C" void mDoHIO_deleteChild(void* p);
+extern "C" void mDoHIO_deleteChild(void* p, s8 flag);
 extern "C" void* fn_8015A90C(u32 size);
 extern "C" void* J2DScreen_ctor(void* self);
 extern "C" void* JUTAssertion_getSDevice(void);
@@ -71,7 +71,6 @@ extern "C" void fn_8010CFE0(u8* p) {
 
 extern "C" void fn_8010D01C(u8* p) {
     VObj_800A1A64* obj;
-    s32 n;
     obj = *(VObj_800A1A64**)(p + 0x18);
     if (obj != nullptr) {
         obj->v0(1);
@@ -84,11 +83,12 @@ extern "C" void fn_8010D01C(u8* p) {
     if (obj != nullptr) {
         obj->v0(1);
     }
-    if ((s8)lbl_802C5B2C[4] >= 0) {
-        n = *(s32*)(lbl_802C5B2C + 8) - 1;
+    s8 flag = *(s8*)(lbl_802C5B2C + 4);
+    if (flag >= 0) {
+        s32 n = *(s32*)(lbl_802C5B2C + 8) - 1;
         *(s32*)(lbl_802C5B2C + 8) = n;
         if (n == 0) {
-            mDoHIO_deleteChild(g_mDoHIO_root + 4);
+            mDoHIO_deleteChild(g_mDoHIO_root + 4, flag);
             lbl_802C5B2C[4] = -1;
         }
     }

@@ -17,6 +17,8 @@ extern void* lbl_80286DC8[];
 extern "C" void fn_8015AB1C(void* ptr);
 extern char lbl_802B7CA0[];
 extern f32 lbl_80300B80;
+extern "C" f32 NaviConnectScreen_calcRate(void*, s32, s32, s32);
+extern f32 lbl_80300B90;
 extern "C" void fn_80179CB4(void*, void*, f32, f32);
 extern "C" void fn_80060794(void*, void*, void*, void*);
 extern "C" void mDoHIO_deleteChild(void*);
@@ -284,8 +286,47 @@ extern "C" void fn_800A4718(u8* param_1) {
 extern "C" void fn_800A4764(void) {
 }
 
-extern "C" f32 NaviConnectScreen_calcRate(void*, s32, s32, s32);
-extern f32 lbl_80300B90;
+extern "C" s32 NaviConnectScreen_slidePaper(void* self, s16 frame, u8 duration, s32 curve, s32 fade, f32 startX, f32 endX) {
+    NaviConnectScreen* screen = (NaviConnectScreen*)self;
+    int mode = fade;
+    int i;
+    if (frame < 0) return 0;
+    if (frame > duration) return 1;
+    f32 rate = NaviConnectScreen_calcRate(self, duration, frame, curve);
+    f32 offset = rate * (endX - startX);
+    offset = startX + offset;
+    screen->paperPane->move(screen->paperX + offset, screen->paperY);
+    screen->titlePanes[0]->move(screen->titleX + offset, screen->titleY);
+    screen->cubePanes[0]->move(screen->cubeX + offset, screen->cubeY);
+    screen->cablePanes[0]->move(screen->cableX + offset, screen->cableY);
+    screen->connectPanes[0]->move(screen->connectX + offset, screen->connectY);
+    if (mode != NAVI_CONNECT_FADE_NONE) {
+        if (mode == NAVI_CONNECT_FADE_OUT) rate = lbl_80300B90 - rate;
+        screen->paperPane->setAlpha(screen->paperAlpha * rate);
+        for (i = 0; i < 5; ++i) {
+            J2DPane* pane = screen->cubePanes[i];
+            f32 alpha = screen->cubeAlphas[i];
+            pane->setAlpha(alpha * rate);
+        }
+        for (i = 0; i < 30; ++i) {
+            J2DPane* pane = *(J2DPane**)((u8*)screen + i * 4 + 0xb8);
+            f32 alpha = screen->cableAlphas[i];
+            pane->setAlpha(alpha * rate);
+        }
+        for (i = 0; i < 7; ++i) {
+            J2DPane* pane = screen->titlePanes[i];
+            f32 alpha = screen->titleAlphas[i];
+            pane->setAlpha(alpha * rate);
+        }
+        for (i = 0; i < 9; ++i) {
+            J2DPane* pane = screen->connectPanes[i];
+            f32 alpha = screen->connectAlphas[i];
+            pane->setAlpha(alpha * rate);
+        }
+    }
+    return 0;
+}
+
 // Slides the scroll vertically from startOffsetY to endOffsetY (relative to its resting place) over
 // `duration` frames, fading its panes in or out on the way (NaviConnectFade). `curve` is a NaviPonCurve.
 // Returns 1 once `frame` is past the end, 0 before that.

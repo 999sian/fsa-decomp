@@ -284,6 +284,42 @@ extern "C" void fn_800CB05C(NaviMessageWindow* window)
     }
 }
 
+extern "C" f32 fn_800CB720(void*, s32, s32, s32);
+extern "C" u8 lbl_80288760[];
+#pragma use_lmw_stmw off
+extern "C" void fn_800CB1F0(NaviMessageWindow* w) {
+    const u8* base = lbl_80288760;
+    if (w->unk_0x154[3] == 0) {
+        w->unk_0x154[3] = g_messageWindowHIO.unk_0x11[0];
+        f32 y0 = fn_80177B10(w->cursorParts[0])->top;
+        w->cursorParts[0]->move(((f32*)(base + 0xb4))[w->unk_0x154[1]], y0);
+        f32 y1 = fn_80177B10(w->cursorParts[1])->top;
+        w->cursorParts[1]->move(((f32*)(base + 0xcc))[w->unk_0x154[1]], y1);
+        fn_80177BF0(w->cursorParts[0], (w->cursorParts[0]->bounds.right - w->cursorParts[0]->bounds.left) / 2.0f,
+                    (w->cursorParts[0]->bounds.bottom - w->cursorParts[0]->bounds.top) / 2.0f, 'z',
+                    w->unk_0x144[0] - *(f32*)&g_messageWindowHIO.unk_0x11[7] + ((f32*)(base + 0xc0))[w->unk_0x154[1]]);
+        fn_80177BF0(w->cursorParts[1], (w->cursorParts[0]->bounds.right - w->cursorParts[0]->bounds.left) / 2.0f,
+                    (w->cursorParts[0]->bounds.bottom - w->cursorParts[0]->bounds.top) / 2.0f, 'z',
+                    w->unk_0x144[1] + *(f32*)&g_messageWindowHIO.unk_0x11[7] + ((f32*)(base + 0xd8))[w->unk_0x154[1]]);
+        if (++w->unk_0x154[1] > 2)
+            w->unk_0x154[1] = 0;
+    } else {
+        --w->unk_0x154[3];
+    }
+    f32 t = fn_800CB720(w, g_messageWindowHIO.unk_0x11[3], w->unk_0x154[2], 0);
+    if (w->unk_0x154[0])
+        t = 1.0f - t;
+    u32 alpha = (g_messageWindowHIO.unk_0x11[1] - g_messageWindowHIO.unk_0x11[2]) * t;
+    w->cursorParts[0]->setAlpha((u8)(g_messageWindowHIO.unk_0x11[2] + alpha));
+    w->cursorParts[1]->setAlpha((u8)(g_messageWindowHIO.unk_0x11[2] + alpha));
+    if (!w->unk_0x154[2]) {
+        w->unk_0x154[2] = g_messageWindowHIO.unk_0x11[3];
+        w->unk_0x154[0] ^= 1;
+    } else {
+        --w->unk_0x154[2];
+    }
+}
+#pragma use_lmw_stmw reset
 extern "C" f32 fn_800CB720(void* self, s32 frames, s32 t, s32 curve);
 #pragma use_lmw_stmw off
 extern "C" s32 dFileError_moveWindow(NaviMessageWindow* window, s16 t, u8 frames, s32 curve, s32 fade, f32 start, f32 end) {

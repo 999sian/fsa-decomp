@@ -1,4 +1,5 @@
 #include "types.h"
+extern "C" f32 fn_800BAA10(u8*, int, int, s32);
 struct Screen_800B8204 {
     virtual void v0();
     virtual void v1();
@@ -50,7 +51,7 @@ struct VObj_800B95E4 {
     virtual void v4();
     virtual void v5();
     virtual void v6();
-    virtual void setAlpha(u8 alpha);
+    virtual void setAlpha(s32 alpha);
     virtual void v8();
     virtual void calcMtx();
 
@@ -83,6 +84,8 @@ struct Obj_800B72AC {
 // Navi Trackers (framework.dol) code that had no source file yet.
 // .text 0x800b0ee8-0x800bace4 (71 functions). split_file divides it into the game's real files.
 
+extern char lbl_802FD2E8[4];
+extern "C" int fn_801E41AC(char*, const char*, ...);
 extern void* lbl_8028794C[];
 extern "C" void fn_8015AB1C(void* ptr);
 extern void* lbl_80287910[];
@@ -203,6 +206,69 @@ extern "C" void fn_800B4D64(u8* p) {
     fn_800B4458(p);
 }
 
+extern "C" u8 fn_800B51E8(void*, int);
+extern "C" void fn_800B97C0(u8*);
+extern "C" void fn_800B9800(u8*);
+extern "C" void* fn_800BA9E4(void** self, void* tex);
+extern "C" void NaviMessage_setPicturePanes(void* self, int, int, int, int);
+extern "C" void NaviMessage_writeText(void* self, void*, int, void*, int, u16, int, int);
+extern unsigned char lbl_802873A8[];
+extern float lbl_80300C8C;
+#pragma opt_propagation off
+extern "C" void fn_800B4E7C(u8* p) {
+    u8* table = lbl_802873A8;
+    if (p[0x399]) {
+        if (p[0x39c]) p[0x60] = 1;
+        else p[0x60] = 0;
+    }
+    *(u32*)(p + 0x3a4) = 0;
+    int id = (lbl_802313EC + p[0x387])[p[0x388] * 4];
+    if ((u16)(*(u16*)(lbl_802B7CA0 + 12) & (1 << fn_800B51E8(p, p[0x387] + p[0x388] * 4)))) {
+        void* tex = fn_800BA9E4((void**)p, *(void**)((table + 0x120) + id * 4));
+        void* pic = ((void**)(p + 0x78))[p[0x37d]];
+        (*(void (***)(void*, void*, int))pic)[0x110 / 4](pic, tex, 0);
+        NaviMessage_setPicturePanes(*(void**)(p + 12), 0, 0, 0, 0);
+        u8* q = p + (p[0x37d]) * 4;
+        NaviMessage_writeText(*(void**)(p + 12), *(void**)(q + 0x70), 0, *(void**)(q + 0x64), 0, ((u16*)(table + 0x150))[id], 0, 0);
+    } else {
+        void* tex = fn_800BA9E4((void**)p, table + 0x218);
+        void* pic = ((void**)(p + 0x78))[p[0x37d]];
+        (*(void (***)(void*, void*, int))pic)[0x110 / 4](pic, tex, 0);
+        ((u8**)(p + 0x70))[p[0x37d]][0] = 0;
+    }
+    u8* row = p;
+    for (int i = 0; i < 12; ++i, row += 4) {
+        f32 scale = lbl_80300C8C;
+        if (!p[0x60] && i == p[0x387] + p[0x388] * 4)
+            scale = *(f32*)(lbl_802C55A4 + 0x10);
+        ((VObj_800B95E4**)(row + 0xe4))[0]->scale(scale, scale);
+        ((VObj_800B95E4**)(row + 0x114))[0]->scale(scale, scale);
+    }
+    u32 mode = (lbl_802BB0FC[16] >> 1) & 1;
+    u8 level = ((u8(*)[12])(lbl_802B7CA0 + 0x93c))[mode][fn_800B51E8(p, p[0x387] + p[0x388] * 4)];
+    if (!level) {
+        ((u8**)(p + 0x188))[p[0x37d]][0xb0] = 0;
+    } else {
+        ((u8**)(p + 0x188))[p[0x37d]][0xb0] = 1;
+        fn_801E41AC(((char**)(p + 0x194))[p[0x37d]], lbl_802FD2E8, (level - 1) * 10 + 50);
+    }
+    p[0x37e] = 0;
+    p[0x37f] = 0;
+    p[0x382] = 0;
+    p[0x383] = 0;
+    fn_800B78BC(p, fn_800B51E8(p, p[0x387] + p[0x388] * 4), p[0x381]);
+    if (p[0x60] == 1) {
+        fn_800B97C0(p);
+    } else {
+        fn_800B9800(p);
+        if (p[0x398] == 1) {
+            ((u8**)(p + 0x78))[p[0x37d]][0xb0] = 0;
+            ((u8**)(p + 0x64))[p[0x37d]][0xb0] = 0;
+        }
+    }
+}
+#pragma opt_propagation reset
+
 extern "C" unsigned char fn_800B51E8(void* self, int i) {
     return lbl_802313EC[i];
 }
@@ -308,7 +374,7 @@ extern "C" void fn_800B5A38(u8* p) {
     }
 }
 
-extern "C" s32 fn_800BA3EC(u8* p, s32 a, s32 b, s32 c, s32 d);
+extern "C" s32 fn_800BA3EC(u8* p, s16 frame, u8 duration, s32 curve, s32 fade);
 extern "C" void fn_800B5AF8(u8* p) {
     if (p[0x39e] != 0) {
         p[0x39e]--;
@@ -426,6 +492,42 @@ extern "C" void fn_800B69D4(u8* p, int dx, int dy) {
     }
 }
 
+extern "C" void fn_800B6E5C(u8*);
+extern "C" void fn_800B6B48(u8* p, int dy) {
+    u8 initial = p[0x386];
+    int x = initial;
+    if (!(u16)(*(u16*)(lbl_802B7CA0 + 0xc) & (1 << lbl_802313EC[initial]))) {
+        for (x = 3; x >= 0; --x) {
+            if ((u16)(*(u16*)(lbl_802B7CA0 + 0xc) & (1 << lbl_802313EC[x]))) break;
+        }
+    }
+    if (dy) {
+        int y = dy < 0 ? 2 : 0;
+        while (!(u16)(*(u16*)(lbl_802B7CA0 + 0xc) & (1 << lbl_802313EC[x + y * 4]))) {
+            y += dy;
+            if (y > 2) y = 0;
+            else if (y < 0) y = 2;
+        }
+        if (y != p[0x388] || x != p[0x387]) {
+            dNavi_startSe(0xa1, 0);
+            p[0x389] = p[0x387] + p[0x388] * 4;
+            p[0x387] = x;
+            p[0x388] = y;
+            fn_800B6E5C(p);
+        } else {
+            dNavi_startSe(0xa1, 0);
+            p[0x384] = 0;
+            f32* scale = (f32*)(lbl_802C55A4 + 0x10);
+            ((VObj_800B95E4**)(p + 0xe4))[p[0x387] + p[0x388] * 4]->scale(*scale, *scale);
+            ((VObj_800B95E4**)(p + 0x114))[p[0x387] + p[0x388] * 4]->scale(*scale, *scale);
+            if (!p[0x39d])
+                dNavi_startStreamVoice(lbl_80287510[p[0x387] + p[0x388] * 4]);
+            *(s32*)(p + 0x394) = 0;
+            p[0x38a] = 1;
+        }
+    }
+}
+
 extern "C" void fn_800B6D90(u8* p) {
     if ((u16)(*(u16*)(lbl_802B7CA0 + 0xc) & (1 << lbl_802313EC[p[0x387] + p[0x388] * 4])) != 0) {
         p[0x384] = 0;
@@ -465,8 +567,44 @@ extern "C" void fn_800B6F18(u8* p) {
     fn_800B6F64(p);
 }
 
+extern "C" void* fn_800BA9E4(void**, void*);
+extern "C" void NaviMessage_setPicturePanes(void*, int, int, int, int);
+extern "C" void NaviMessage_writeText(void*, void*, int, void*, int, u16, int, int);
+extern u8 lbl_802873A8[];
+extern f32 lbl_80300C8C;
+#pragma opt_propagation off
+extern "C" void fn_800B6F64(u8* p) {
+    u8* table = lbl_802873A8;
+    int index = p[0x387] + p[0x388] * 4;
+    int id = (lbl_802313EC + p[0x387])[p[0x388] * 4];
+    if ((u16)(*(u16*)(lbl_802B7CA0 + 12) & (1 << lbl_802313EC[index]))) {
+        void* tex = fn_800BA9E4((void**)p, ((void**)(table + 0x120))[id]);
+        void* pic = ((void**)(p + 0x78))[p[0x37d] ^ 1];
+        (*(void (***)(void*, void*, int))pic)[0x110 / 4](pic, tex, 0);
+        NaviMessage_setPicturePanes(*(void**)(p + 12), 0, 0, 0, 0);
+        u8* q = p + (p[0x37d] ^ 1) * 4;
+        NaviMessage_writeText(*(void**)(p + 12), *(void**)(q + 0x70), 0, *(void**)(q + 0x64), 0, ((u16*)(table + 0x150))[id], 0, 0);
+    } else {
+        void* tex = fn_800BA9E4((void**)p, table + 0x218);
+        void* pic = ((void**)(p + 0x78))[p[0x37d] ^ 1];
+        (*(void (***)(void*, void*, int))pic)[0x110 / 4](pic, tex, 0);
+        ((u8**)(p + 0x70))[p[0x37d] ^ 1][0] = 0;
+    }
+    ((VObj_800B95E4**)(p + 0xe4))[index]->scale(*(f32*)(lbl_802C55A4 + 0x10), *(f32*)(lbl_802C55A4 + 0x10));
+    ((VObj_800B95E4**)(p + 0x114))[index]->scale(*(f32*)(lbl_802C55A4 + 0x10), *(f32*)(lbl_802C55A4 + 0x10));
+    ((VObj_800B95E4**)(p + 0xe4))[p[0x389]]->scale(lbl_80300C8C, lbl_80300C8C);
+    ((VObj_800B95E4**)(p + 0x114))[p[0x389]]->scale(lbl_80300C8C, lbl_80300C8C);
+    u8 level = lbl_802B7CA0[0x93c + ((lbl_802BB0FC[16] >> 1) & 1) * 12 + lbl_802313EC[p[0x387] + p[0x388] * 4]];
+    if (!level) {
+        ((u8**)(p + 0x188))[p[0x37d] ^ 1][0xb0] = 0;
+        return;
+    }
+    ((u8**)(p + 0x188))[p[0x37d] ^ 1][0xb0] = 1;
+    fn_801E41AC(((char**)(p + 0x194))[p[0x37d] ^ 1], lbl_802FD2E8, (level - 1) * 10 + 50);
+}
+#pragma opt_propagation reset
 extern unsigned char lbl_802C55A4[];
-extern "C" int fn_800BA614(u8* p, u8 a, u8 b, int c);
+extern "C" int fn_800BA614(u8* p, s16 a, u8 b, int c);
 extern "C" void fn_800B7234(u8* p) {
     if (p[0x37e] != 0) {
         s32 r = fn_800BA614(p, p[0x37f], lbl_802C55A4[0xc], 0);
@@ -525,6 +663,20 @@ extern "C" void fn_800B7448(u8* p) {
     }
 }
 
+extern "C" void fn_800B8000(u8* p) {
+    f32 pos[3];
+    void* pane = (*(Screen_800B8204**)(p + 8))->search(0x705F6D617077ULL);
+    f32 x = (*(f32*)(p + 0x18) + (fn_80177B10(((void**)(p + 0x84))[p[0x387] + p[0x388] * 4])[0] + fn_80177B10(pane)[0])) - lbl_80300C9C;
+    f32 y = (*(f32*)(p + 0x1c) + (fn_80177B10(((void**)(p + 0x84))[p[0x387] + p[0x388] * 4])[1] + fn_80177B10(pane)[1])) - lbl_80300CA0;
+    pos[0] = x;
+    pos[1] = y;
+    pos[2] = lbl_80300C88;
+    if (g_dPa_control) dPa_control_set(g_dPa_control, 9, 0x7c, pos, 0, 0, 0xff, 0, 0, 0, 0);
+    if (g_dPa_control) dPa_control_set(g_dPa_control, 9, 0x7d, pos, 0, 0, 0xff, 0, 0, 0, 0);
+    if (g_dPa_control) dPa_control_set(g_dPa_control, 9, 0x7e, pos, 0, 0, 0xff, 0, 0, 0, 0);
+    *(void**)(p + 0x3a4) = g_dPa_control ? dPa_control_set(g_dPa_control, 9, 0x7b, pos, 0, 0, 0xff, 0, 0, 0, 0) : 0;
+}
+
 #pragma use_lmw_stmw off
 extern "C" void fn_800B8204(u8* p) {
     f32 pos[3];
@@ -544,7 +696,7 @@ extern "C" int fn_8002F87C(void);
 extern "C" int dNavi_getPlayingVoice(void);
 extern "C" void fn_8002F9B4(void);
 extern "C" void fn_80130974(void* obj);
-extern "C" void fn_8015FDA8(void* a, void* b);
+extern "C" void* fn_8015FDA8(void* a, void* b);
 extern "C" void fn_800B9570(u8* p);
 extern "C" void fn_800B83C0(u8* p) {
     if (fn_8002F87C() == 0 && dNavi_getPlayingVoice() == 0) {
@@ -613,6 +765,35 @@ extern "C" void fn_800B8638(u8* p) {
     *(u32*)(p + 0x378) = 4;
 }
 
+extern "C" void fn_800B86CC(u8* p) {
+    u8* hio = lbl_802C55A4;
+    s32 a = fn_800B9A08(p, p[0x37c] - hio[0x44], hio[0x14], 0, 1, 0.0f, -*(f32*)(hio + 0x38), 0.0f, 0.0f);
+    s32 b = fn_800B9C48(p, p[0x37c], lbl_802C55A4[0x1c], 0, 1, 0.0f, *(f32*)(lbl_802C55A4 + 0x20));
+    s32 c;
+    if ((u16)(*(u16*)(lbl_802B7CA0 + 0xc) & (1 << fn_800B51E8(p, p[0x387] + p[0x388] * 4))) != 0) {
+        c = fn_800B9D60(p, p[0x37c] - hio[0x44], lbl_802C55A4[0x24], 0, 1, 0.0f, *(f32*)(lbl_802C55A4 + 0x28));
+    } else {
+        c = 1;
+    }
+    p[0x37c]++;
+    if (a == 1 && b == 1 && c == 1) {
+        p[0x37c] = 0;
+        u32* state = lbl_802BB0FC;
+        state[0x10] &= ~2;
+        fn_800B4458(p);
+        fn_800B48F8(p);
+        fn_800B78BC(p, fn_800B51E8(p, p[0x387] + p[0x388] * 4), p[0x381]);
+        u8 level = ((u8(*)[12])(lbl_802B7CA0 + 0x93c))[((state[0x10] >> 1) & 1)][fn_800B51E8(p, p[0x387] + p[0x388] * 4)];
+        if (!level) {
+            ((u8**)(p + 0x188))[p[0x37d]][0xb0] = 0;
+        } else {
+            ((u8**)(p + 0x188))[p[0x37d]][0xb0] = 1;
+            fn_801E41AC(((char**)(p + 0x194))[p[0x37d]], lbl_802FD2E8, (level - 1) * 10 + 50);
+        }
+        *(s32*)(p + 0x378) = 13;
+    }
+}
+
 extern "C" void fn_800B96CC(u8*);
 #pragma use_lmw_stmw off
 extern "C" void fn_800B8910(u8* p) {
@@ -639,6 +820,37 @@ extern "C" void fn_800B8910(u8* p) {
         p[0x38a] = 0;
         p[0x3a2] = 2;
         *(s32*)(p + 0x378) = 4;
+    }
+}
+
+extern char lbl_802FD2E8[4];
+extern "C" int fn_801E41AC(char*, const char*, ...);
+extern "C" void fn_800B8AB8(u8* p) {
+    u8* hio = lbl_802C55A4;
+    s32 a = fn_800B9A08(p, p[0x37c] - hio[0x44], hio[0x14], 0, 1, 0.0f, *(f32*)(hio + 0x38), 0.0f, 0.0f);
+    s32 b = fn_800B9C48(p, p[0x37c], lbl_802C55A4[0x1c], 0, 1, 0.0f, *(f32*)(lbl_802C55A4 + 0x20));
+    s32 c;
+    if ((u16)(*(u16*)(lbl_802B7CA0 + 0xc) & (1 << fn_800B51E8(p, p[0x387] + p[0x388] * 4))) != 0) {
+        c = fn_800B9D60(p, p[0x37c] - hio[0x44], lbl_802C55A4[0x24], 0, 1, 0.0f, *(f32*)(lbl_802C55A4 + 0x28));
+    } else {
+        c = 1;
+    }
+    p[0x37c]++;
+    if (a == 1 && b == 1 && c == 1) {
+        p[0x37c] = 0;
+        u32* state = lbl_802BB0FC;
+        state[0x10] |= 2;
+        fn_800B4458(p);
+        fn_800B48F8(p);
+        fn_800B78BC(p, fn_800B51E8(p, p[0x387] + p[0x388] * 4), p[0x381]);
+        u8 level = ((u8(*)[12])(lbl_802B7CA0 + 0x93c))[((state[0x10] >> 1) & 1)][fn_800B51E8(p, p[0x387] + p[0x388] * 4)];
+        if (!level) {
+            ((u8**)(p + 0x188))[p[0x37d]][0xb0] = 0;
+        } else {
+            ((u8**)(p + 0x188))[p[0x37d]][0xb0] = 1;
+            fn_801E41AC(((char**)(p + 0x194))[p[0x37d]], lbl_802FD2E8, (level - 1) * 10 + 50);
+        }
+        *(s32*)(p + 0x378) = 15;
     }
 }
 
@@ -670,6 +882,34 @@ extern "C" void fn_800B8CF8(u8* p) {
     }
 }
 
+extern "C" void fn_800B9800(u8* p);
+extern "C" f32 fn_80116064(f32 max);
+extern "C" void fn_800B8EA4(u8* p) {
+    if (fn_8002F87C() == 0 && dNavi_getPlayingVoice() == 0) {
+        p[0x389] = p[0x387] + p[0x388] * 4;
+        (*(u8**)(p + 0x30))[0xb0] = 1;
+        p[0x387] = 0;
+        p[0x388] = 0;
+        fn_800B95E4(p);
+        ((VObj_800B95E4**)(p + 0xe4))[p[0x387] + p[0x388] * 4]->scale(*(f32*)(lbl_802C55A4 + 0x10), *(f32*)(lbl_802C55A4 + 0x10));
+        ((VObj_800B95E4**)(p + 0x114))[p[0x387] + p[0x388] * 4]->scale(*(f32*)(lbl_802C55A4 + 0x10), *(f32*)(lbl_802C55A4 + 0x10));
+        fn_800B9800(p);
+        fn_800B78BC(p, fn_800B51E8(p, p[0x387] + p[0x388] * 4), p[0x381] ^ 1);
+        fn_800B7528(p);
+        fn_800B6F64(p);
+        fn_800B72AC(p);
+        p[0x52] = (u8)fn_80116064((f32)p[0x51]);
+        if (p[0x52] > p[0x51] - 1) {
+            p[0x52] = p[0x51] - 1;
+        }
+        p[0x54] = p[0x52] + p[0x51] * 4;
+        p[0x39e] = 30;
+        p[0x53] = 0xff;
+        p[0x55] = 0;
+        *(u32*)(p + 0x378) = 0x11;
+    }
+}
+
 #pragma use_lmw_stmw reset
 
 #pragma dont_inline on
@@ -698,6 +938,34 @@ extern "C" void fn_800B915C(u8* p) {
         *(s32*)(p + 0x378) = 18;
     }
 }
+
+extern "C" void fn_800B929C(u8* p) {
+    if (p[0x39e]) {
+        p[0x39e]--;
+        return;
+    }
+    dNavi_startSe(0x9f, 0);
+    dNavi_startStreamVoice(lbl_80287510[p[0x387] + p[0x388] * 4]);
+    ((u8*)lbl_802B7CA0)[0x3fc] = (((u8*)lbl_802B7CA0)[0x3fc] & 0xf0) | (u8)(p[0x387] + p[0x388] * 4);
+    ((u8*)lbl_802B7CA0)[0x3fc] = (((u8*)lbl_802B7CA0)[0x3fc] & 15) | ((lbl_802BB0FC[16] & 2) << 3);
+    (*(u8**)(p + 0x30))[0xb0] = 0;
+    f32 pos[3];
+    void* pane = (*(Screen_800B8204**)(p + 8))->search(0x705F6D617077ULL);
+    f32 x = (*(f32*)(p + 0x18) + (fn_80177B10(((void**)(p + 0x84))[p[0x387] + p[0x388] * 4])[0] + fn_80177B10(pane)[0])) - lbl_80300C9C;
+    f32 y = (*(f32*)(p + 0x1c) + (fn_80177B10(((void**)(p + 0x84))[p[0x387] + p[0x388] * 4])[1] + fn_80177B10(pane)[1])) - lbl_80300CA0;
+    pos[0] = x;
+    pos[1] = y;
+    pos[2] = lbl_80300C88;
+    if (g_dPa_control) dPa_control_set(g_dPa_control, 9, 0x7c, pos, 0, 0, 0xff, 0, 0, 0, 0);
+    if (g_dPa_control) dPa_control_set(g_dPa_control, 9, 0x7d, pos, 0, 0, 0xff, 0, 0, 0, 0);
+    if (g_dPa_control) dPa_control_set(g_dPa_control, 9, 0x7e, pos, 0, 0, 0xff, 0, 0, 0, 0);
+    *(void**)(p + 0x3a4) = g_dPa_control ? dPa_control_set(g_dPa_control, 9, 0x7b, pos, 0, 0, 0xff, 0, 0, 0, 0) : 0;
+    int index = p[0x387] + p[0x388] * 4;
+    lbl_802B7CA0[0x1419] = *(index + lbl_802313EC);
+    p[0x39f] = 1;
+    *(s32*)(p + 0x378) = 5;
+}
+
 #pragma dont_inline reset
 extern "C" void fn_800B9570(u8* param_1) {
     *(u8*)(*(u8**)(param_1 + 0x30) + 0xb0) = 1;
@@ -821,6 +1089,32 @@ extern "C" void fn_800B99CC(u8* p) {
     fn_80060794(base, base + 0x204, base + 0x208, p + 4);
 }
 
+extern "C" s32 fn_800B9A08(u8* p, s16 idx, u8 max, s32 curve, s32 fade, f32 x0, f32 x1, f32 y0, f32 y1) {
+    if (idx < 0) return 0;
+    s32 frame = idx;
+    s32 duration = max;
+    if (frame > duration) return 1;
+    f32 rate = fn_800BAA10(p, duration, frame, curve);
+    f32 dy = rate * (y1 - y0);
+    f32 dx = rate * (x1 - x0);
+    (*(VObj_800B95E4**)(p + 0x10))->v2(*(f32*)(p + 0x18) + (x0 + dx), *(f32*)(p + 0x1c) + (y0 + dy));
+    if (fade != 2) {
+        if (fade == 1) rate = 1.0f - rate;
+        (*(VObj_800B95E4**)(p + 0x10))->setAlpha((s32)(p[0x14] * rate));
+        s32 side = p[0x37d];
+        f32 alpha;
+        u8 value = p[0x6c + side];
+        ((VObj_800B95E4**)(p + 0x64))[side]->setAlpha((s32)(value * rate));
+        side = p[0x37d];
+        alpha = p[0x80 + side];
+        ((VObj_800B95E4**)(p + 0x78))[side]->setAlpha((s32)(alpha * rate));
+        side = p[0x37d];
+        alpha = p[0x190 + side];
+        ((VObj_800B95E4**)(p + 0x188))[side]->setAlpha((s32)(alpha * rate));
+    }
+    return 0;
+}
+
 extern "C" f32 fn_800BAA10(u8*, int, int, s32);
 extern "C" s32 fn_800B9C48(u8* p, s16 t, u8 a, s32 b, s32 c, f32 x, f32 y) {
     if (t < 0) return 0;
@@ -836,6 +1130,7 @@ extern "C" s32 fn_800B9C48(u8* p, s16 t, u8 a, s32 b, s32 c, f32 x, f32 y) {
     return 0;
 }
 
+#pragma fp_contract off
 extern "C" s32 fn_800BA298(u8* p, s32 a, s32 b, s32 curve, s32 fade) {
     if ((s16)a < 0) return 0;
     int frame = (s16)a;
@@ -847,6 +1142,53 @@ extern "C" s32 fn_800BA298(u8* p, s32 a, s32 b, s32 curve, s32 fade) {
         ((VObj_800B95E4**)(p + 0xe4))[p[0x387] + p[0x388]*4]->setAlpha(((p + p[0x387] + p[0x388]*4)[0x170] * rate));
         ((VObj_800B95E4**)(p + 0x114))[p[0x387] + p[0x388]*4]->setAlpha(((p + p[0x387] + p[0x388]*4)[0x17c] * rate));
     }
+    return 0;
+}
+#pragma fp_contract reset
+extern "C" s32 fn_800BA3EC(u8* p, s16 frame, u8 duration, s32 curve, s32 fade) {
+    if (frame < 0) return 0;
+    if (frame > duration) return 1;
+    f32 rate = fn_800BAA10(p, duration, frame, curve);
+    f32 inv = 1.0f - rate;
+    f32 offset = (*(f32*)(lbl_802C55A4 + 0x30) - 1.0f) * inv;
+    f32 scale = 1.0f + offset;
+    ((VObj_800B95E4**)(p + 0xe4))[p[0x387] + p[0x388] * 4]->scale(scale, scale);
+    ((VObj_800B95E4**)(p + 0x114))[p[0x387] + p[0x388] * 4]->scale(scale, scale);
+    if (fade != 2) {
+        if (fade == 1) rate = inv;
+        Obj_800B72AC* obj = (Obj_800B72AC*)p;
+        obj->pane78[obj->sel]->setAlpha(obj->alpha80[obj->sel] * rate);
+        obj->pane64[obj->sel]->setAlpha(obj->alpha6c[obj->sel] * rate);
+        obj->pane188[obj->sel]->setAlpha(obj->alpha190[obj->sel] * rate);
+    }
+    return 0;
+}
+
+extern "C" int fn_800BA614(u8* p, s16 frame, u8 frameNum, int curve) {
+    if (frame < 0) return 0;
+    s32 idx = frame;
+    s32 max = frameNum;
+    if (idx > max) return 1;
+    f32 rate = fn_800BAA10(p, max, idx, curve);
+    f32 rest = 1.0f - rate;
+    s32 side = p[0x37d];
+    f32 a0 = p[0x190 + side];
+    ((VObj_800B95E4**)(p + 0x188))[side]->setAlpha((s32)(a0 * rest));
+    side = p[0x37d];
+    f32 a1 = p[0x80 + side];
+    ((VObj_800B95E4**)(p + 0x78))[side]->setAlpha((s32)(a1 * rest));
+    side = p[0x37d];
+    f32 a2 = p[0x6c + side];
+    ((VObj_800B95E4**)(p + 0x64))[side]->setAlpha((s32)(a2 * rest));
+    side = p[0x37d] ^ 1;
+    f32 a3 = p[0x190 + side];
+    ((VObj_800B95E4**)(p + 0x188))[side]->setAlpha((s32)(a3 * rate));
+    side = p[0x37d] ^ 1;
+    f32 a4 = p[0x80 + side];
+    ((VObj_800B95E4**)(p + 0x78))[side]->setAlpha((s32)(a4 * rate));
+    side = p[0x37d] ^ 1;
+    f32 a5 = p[0x6c + side];
+    ((VObj_800B95E4**)(p + 0x64))[side]->setAlpha((s32)(a5 * rate));
     return 0;
 }
 
@@ -881,8 +1223,8 @@ extern "C" s32 fn_800BA888(u8* p, s16 frame, u8 duration, s32 curve, s32 fade, f
 }
 #pragma pop
 
-extern "C" void fn_800BA9E4(void** p, void* x) {
-    fn_8015FDA8(x, *p);
+extern "C" void* fn_800BA9E4(void** p, void* x) {
+    return fn_8015FDA8(x, *p);
 }
 
 extern char lbl_802B7CA0[];

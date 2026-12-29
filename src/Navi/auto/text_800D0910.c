@@ -4,7 +4,7 @@
 #include "Navi/d_pon.h"
 
 extern "C" void fn_8017A4F8(void* p);
-extern "C" void mDoHIO_deleteChild(void* p);
+extern "C" void mDoHIO_deleteChild(void* p, s8 flag);
 extern f64 lbl_80300F90;
 
 struct PonDigit : J2DPane {
@@ -20,8 +20,8 @@ struct PonDigit : J2DPane {
     virtual void slot10();
     virtual void slot11();
     virtual void slot12();
-    virtual void slot13();
-    virtual void slot14();
+    virtual void slot13(void*);
+    virtual void slot14(void*);
     virtual void slot15();
     virtual void slot16();
     virtual void slot17();
@@ -66,6 +66,20 @@ struct PonDigit : J2DPane {
     virtual void slot56();
 
     virtual void* changeTexture(s32, u8);
+};
+struct PonWaku : PonDigit {
+    virtual void slot59();
+    virtual void slot60();
+    virtual void slot61();
+    virtual void slot62();
+    virtual void slot63();
+    virtual void slot64();
+    virtual void slot65();
+    struct Color {
+        u8 r, g, b, a;
+        Color(u8 r, u8 g, u8 b, u8 a) : r(r), g(g), b(b), a(a) {}
+    };
+    virtual void setColors(Color, Color);
 };
 
 struct VObj_800D3274 {
@@ -257,7 +271,9 @@ extern "C" void NaviPonScreen_slideIn(u8* self) {
     }
 }
 
-extern "C" void NaviPonScreen_beginRound(u8*);
+extern "C" void NaviPonScreen_beginRound(NaviPonScreen*);
+extern "C" int fn_801E41AC(char* buffer, const char* format, ...);
+extern "C" s32 fn_800D2F3C(void* screen, void* name);
 extern "C" void NaviPonScreen_setSigns(u8*);
 extern "C" void NaviPonScreen_showRoundResult(u8*);
 extern "C" void NaviPonScreen_revealSigns(u8*);
@@ -273,7 +289,7 @@ extern "C" void NaviPonScreen_play(u8* self) {
     switch (*(s32*)(lbl_802BB0FC + NAVI_EVENT_OFFSET)) {
     case NAVI_PON_EVENT_BEGIN_ROUND:
         if (!pon->roundBegun) {
-            NaviPonScreen_beginRound(self);
+            NaviPonScreen_beginRound(pon);
             pon->roundBegun = TRUE;
         }
         break;
@@ -339,6 +355,52 @@ extern "C" void NaviPonScreen_slideOut(u8* self) {
     }
 }
 
+extern "C" void fn_80178998(void*);
+extern char lbl_802FD504[8];
+extern char lbl_802893B8[];
+extern "C" void NaviPonScreen_beginRound(NaviPonScreen* p) {
+    int i;
+    char name[16];
+    ++p->unk_0x26C;
+    fn_801E41AC(name, lbl_802FD504, p->unk_0x26C);
+    ((PonDigit*)p->numberPane)->changeTexture(fn_800D2F3C(p, name), 0);
+    if (p->unk_0x26C == 1) {
+        p->titleSliding = 1;
+    }
+    if (p->linkNo != -1) {
+        p->unk_0xA0 = 0;
+        ((f32*)p->unk_0x9C)[2] = p->unk_0xA0;
+        fn_8017A4F8(p->screen);
+        ((PonDigit*)p->wakuPanes[p->linkNo][0])->slot14(0);
+        p->linkAnmFrame = 0;
+        ((f32*)p->linkAnm)[2] = p->linkAnmFrame;
+        fn_80178998(p->linkPanes[p->linkNo]);
+        ((PonDigit*)p->linkPanes[p->linkNo])->slot13(0);
+        p->linkNo = -1;
+    }
+    p->playLinkAnm = 0;
+    p->revealingSigns = 0;
+    p->showMarks = 0;
+    p->playFlyingAnm = 0;
+    p->flyingAnmFrame = 0;
+    ((f32*)p->flyingAnm)[2] = p->flyingAnmFrame;
+    fn_8017A4F8(p->screen);
+    for (i = 0; i < NAVI_PON_PLAYER_NUM; i++) {
+        p->flyingPanes[i]->visible = 0;
+        p->hitCounts[i] = 0;
+        for (int j = 0; j < 4; j++) {
+            p->signPanes[i][j]->visible = 0;
+            p->atariPanes[i][j]->visible = 0;
+            p->hasSign[i][j] = 0;
+            ((PonDigit*)p->jikanPanes[i][j])->changeTexture(fn_800D2F3C(p, lbl_802893B8), 0);
+            ((PonWaku*)p->wakuPanes[i][j])->setColors(*(PonWaku::Color*)&p->wakuColors0[i][j], *(PonWaku::Color*)&p->wakuColors1[i][j]);
+        }
+        for (int j = 0; j < 5; j++) {
+            p->batuPanes[i][j]->visible = 0;
+        }
+    }
+}
+
 #pragma use_lmw_stmw reset
 extern "C" u8 lbl_802BB0FC[];
 extern void* lbl_802892D0[];
@@ -374,10 +436,57 @@ extern "C" void NaviPonScreen_setSigns(u8* p) {
     }
 }
 
+extern void* lbl_802FD4D8[2];
+extern "C" void fn_800D2948(u8*, int);
+extern "C" void NaviPonScreen_showRoundResult(u8* self) {
+    int i, j, winner, best;
+    NaviPonScreen* p = (NaviPonScreen*)self;
+    best = 5000;
+    winner = -1;
+    for (i = 0; i < 4; i++) {
+        if (((NaviGameInfo*)lbl_802B7CA0)->playerMask & (1 << (u8)i)) {
+            int missed = 0;
+            for (j = 0; j < 4; j++) {
+                if (p->signPanes[i][j]->visible && !p->atariPanes[i][j]->visible) {
+                    ((PonDigit*)p->signPanes[i][j])->changeTexture(fn_800D2F3C(p, lbl_802FD4D8[p->unk_0x269]), 0);
+                    missed = 1;
+                }
+            }
+            if (missed) {
+                p->batuPanes[i][0]->visible = 1;
+                p->hitCounts[i] = 0xff;
+            }
+            if (p->hitCounts[i] != 0xff) {
+                fn_800D2948(self, i);
+                int time = *(s32*)(lbl_802BB0FC + 0x188 + 4*i);
+                if (time < best) {
+                    best = time;
+                    winner = i;
+                }
+            }
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        if (((NaviGameInfo*)lbl_802B7CA0)->playerMask & (1 << (u8)i)) {
+            if (p->hitCounts[i] == 0xff) {
+                ((PonWaku*)p->wakuPanes[i][1])->setColors(PonWaku::Color(100,100,100,255), PonWaku::Color(100,100,100,255));
+                ((PonWaku*)p->wakuPanes[i][2])->setColors(PonWaku::Color(100,100,100,255), PonWaku::Color(100,100,100,255));
+                ((PonWaku*)p->wakuPanes[i][3])->setColors(PonWaku::Color(100,100,100,255), PonWaku::Color(100,100,100,255));
+            } else if (i == winner) {
+                p->linkNo = i;
+                ((PonWaku*)p->wakuPanes[i][0])->setColors(PonWaku::Color(0,0,0,0), PonWaku::Color(255,98,95,255));
+                ((PonDigit*)p->linkPanes[i])->slot13(p->linkAnm);
+                ((PonDigit*)p->wakuPanes[i][0])->slot14(p->unk_0x9C);
+                p->playLinkAnm = 1;
+            }
+        }
+    }
+}
+
 extern "C" int fn_801E41AC(char*, const char*, ...);
 extern char lbl_802893C8[];
 #pragma use_lmw_stmw off
-extern "C" void fn_800D2948(u8* p, u16 player) {
+extern "C" void fn_800D2948(u8* p, int player) {
     char buf[40];
     s32 score = *(s32*)(lbl_802BB0FC + 0x188 + player * 4);
     fn_801E41AC(buf, lbl_802893C8, score / 1000);
@@ -555,11 +664,11 @@ extern "C" void fn_800D3274(u8* p) {
     }
     o = *(VObj_800D3274**)(p + 0x4);
     o->v7();
-    s32 c = ((s8*)g_naviPonHIO)[4];
+    s8 c = ((s8*)g_naviPonHIO)[4];
     if (c >= 0) {
         *(s32*)((u8*)g_naviPonHIO + 8) = *(s32*)((u8*)g_naviPonHIO + 8) - 1;
         if (*(s32*)((u8*)g_naviPonHIO + 8) == 0) {
-            mDoHIO_deleteChild((u8*)g_mDoHIO_root + 4);
+            mDoHIO_deleteChild((u8*)g_mDoHIO_root + 4, c);
             ((s8*)g_naviPonHIO)[4] = -1;
         }
     }

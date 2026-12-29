@@ -46,6 +46,15 @@ typedef struct TRKOpenFileMessage {
 	/* 0x0E */ u8 pad_0x0E[TRK_MESSAGE_SIZE - 0xE];
 } TRKOpenFileMessage;
 
+// DSMSG_CloseFile
+typedef struct TRKCloseFileMessage {
+	/* 0x00 */ u32 length;
+	/* 0x04 */ u8 command; // MessageCommandID
+	/* 0x05 */ u8 pad_0x05[3];
+	/* 0x08 */ int file; // handle
+	/* 0x0C */ u8 pad_0x0C[TRK_MESSAGE_SIZE - 0xC];
+} TRKCloseFileMessage;
+
 // DSMSG_PositionFile
 typedef struct TRKPositionFileMessage {
 	/* 0x00 */ u32 length;

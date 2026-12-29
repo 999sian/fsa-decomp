@@ -122,6 +122,47 @@ extern "C" void fn_80111248(u8* self) {
     self[0x118] = 2;
 }
 
+extern "C" f32* fn_80177B10(J2DPane*);
+extern f32 lbl_80301350;
+extern f32 lbl_80301354;
+#pragma push
+#pragma use_lmw_stmw off
+#pragma fp_contract off
+extern "C" void fn_8011126C(StaffRollScreen* self) {
+    self->pagePanes[0]->move(self->pageX[0], fn_80177B10(self->pagePanes[0])[1] - ((StaffRollHIO*)g_staffRollHIO)->scrollSpeed);
+    self->pagePanes[1]->move(self->pageX[0], fn_80177B10(self->pagePanes[1])[1] - ((StaffRollHIO*)g_staffRollHIO)->scrollSpeed);
+    if (self->lastLineSet == 1) {
+        f32 y = fn_80177B10(self->staffPane)[1];
+        f32 pageY = fn_80177B10(self->pagePanes[self->lastLinePage])[1];
+        f32 lineY = fn_80177B10(self->linePanes[self->lastLinePage][self->lastLine])[1];
+        J2DPane* line = self->linePanes[self->lastLinePage][self->lastLine];
+        f32 height = line->bounds.bottom - line->bounds.top;
+        if (lineY + (y + pageY) <= lbl_80301350 - height * lbl_80301354) {
+            self->waitTimer = ((StaffRollHIO*)g_staffRollHIO)->endDelay;
+            self->state = STAFF_ROLL_STATE_WAIT_STREAM;
+        }
+    } else if (fn_80177B10(self->pagePanes[self->page])[1] <= lbl_80301358) {
+        self->page ^= 1;
+        for (int i = 0; i < STAFF_ROLL_LINE_NUM; i++) {
+            self->lineBuffers[self->page][i][0] = 0;
+        }
+        if (self->messageNo <= self->lastMessageNo) {
+            for (s32 i = 0; i < STAFF_ROLL_LINE_NUM; i++) {
+                NaviMessage_writeText(self->message, (u32)self->lineBuffers[self->page][i], 0, (u32)self->linePanes[self->page][i], 0, self->messageNo, 0, 0);
+                self->messageNo++;
+                if (self->messageNo > self->lastMessageNo) {
+                    self->lastLineSet = 1;
+                    self->lastLinePage = self->page;
+                    self->lastLine = i;
+                    break;
+                }
+            }
+        }
+        self->pagePanes[self->page]->move(self->pageX[self->page], lbl_80301344 + fn_80177B10(self->pagePanes[self->page])[0]);
+    }
+}
+#pragma pop
+
 extern "C" void fn_801115C4(u8* self) {
     s32 iVar2;
     void* piVar1;

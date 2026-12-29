@@ -1,6 +1,9 @@
 #include "types.h"
 #include "Navi/JSystem/J2DPicture.h"
 #include "Navi/power_menu.h"
+#include "Navi/d_pad.h"
+extern "C" void fn_8002F358(s32, s32);
+extern "C" void dNavi_startStreamVoice(s32 id);
 
 extern u8 lbl_802BB0FC[];
 extern char lbl_8028EE98[]; // "it_linkTinkleSet_00.bti"
@@ -248,11 +251,75 @@ extern "C" void fn_8010F170(u8* p) {
     }
 }
 
+extern u8 g_naviPads[];
+extern s32 lbl_8028EDC8[], lbl_8028EE04[];
+extern "C" void fn_8010F9F8(u8*);
+extern "C" void fn_8010F28C(u8* p) {
+    PowerMenu* menu = (PowerMenu*)p;
+    u16 left = 0;
+    u16 right = 0;
+    u16 decide = 0;
+    u16 cancel = 0;
+    if (menu->waitTimer) {
+        --menu->waitTimer;
+        return;
+    }
+    for (int i = 0; i < NAVI_PAD_NUM; ++i) {
+        u8 player = i;
+        if ((1 << player) & lbl_802BB0FC[0xEC]) { // NaviPlayInfo::connectedPlayerMask
+            NaviPad* pad = &((NaviPad*)g_naviPads)[i];
+            left |= pad->repeat.left;
+            right |= pad->repeat.right;
+            decide |= pad->trig.a;
+            cancel |= pad->trig.b;
+        }
+    }
+
+    if (decide) {
+        dNavi_startSe(0xad, 0);
+        menu->unk_0xD7 = 1;
+        *(s32*)(lbl_802BB0FC + 0x70) = menu->meterLevel;
+        lbl_802B7CA0[0x410] = menu->meterLevel;
+        menu->nextResult = 1;
+        menu->waitTimer = 14;
+        menu->state = 6;
+    } else if (cancel) {
+        dNavi_startStreamVoice(0x4d);
+        dNavi_startSe(0xab, 0);
+        menu->unk_0xD7 = 5;
+        menu->state = 4;
+    } else if (left) {
+        if (menu->meterLevel != 0) {
+            --menu->meterLevel;
+            fn_8002F358(lbl_8028EDC8[menu->meterLevel], 0);
+            fn_8010FD00(p);
+            fn_8010FACC(p);
+        }
+    } else if (right) {
+        if (menu->meterLevel != 10) {
+            ++menu->meterLevel;
+            fn_8002F358(lbl_8028EDC8[menu->meterLevel], 0);
+            fn_8010FD00(p);
+            fn_8010FACC(p);
+        }
+    }
+    fn_8010F9F8(p);
+    if (menu->unk_0xD2 == 0) {
+        fn_8002F358(lbl_8028EE04[menu->unk_0xD0], 0);
+        ++menu->unk_0xD0;
+        if (menu->unk_0xD0 > 6)
+            menu->unk_0xD0 = 0;
+        menu->unk_0xD2 = ((PowerMenuParams*)lbl_802C5B44)->unk_0x26;
+    } else {
+        --menu->unk_0xD2;
+    }
+}
+
 extern u8 lbl_802C5B44[];
 extern u8 g_mDoHIO_root[];
 extern f32 lbl_80301310;
 extern "C" void* fn_80177B10(void* p);
-extern "C" void mDoHIO_deleteChild(void* p);
+extern "C" void mDoHIO_deleteChild(void* p, s8 flag);
 struct VObj_8010FD00 {
     virtual void v0();
     virtual void v1();
@@ -393,6 +460,39 @@ extern "C" void fn_8010F9F8(u8* param_1) {
     }
 }
 
+extern "C" void fn_8010FACC(u8* p) {
+    PowerMenu* menu = (PowerMenu*)p;
+    char* base = lbl_8028EB90;
+    char** digits = (char**)(base + 0x210);
+    int value = menu->meterLevel * 10 + 50;
+    if (value / 100 == 0) {
+        ((u8*)menu->powerNumber[0])[0xb0] = 0;
+    } else {
+        ((u8*)menu->powerNumber[0])[0xb0] = 1;
+        ((NaviJ2DPictureEx*)menu->powerNumber[0])->changeTexture(fn_80110494(p, *(char**)((base + 0x210) + (value / 100) * 4)), 0);
+    }
+    value %= 100;
+    ((NaviJ2DPictureEx*)menu->powerNumber[1])->changeTexture(fn_80110494(p, *(char**)((base + 0x210) + (value / 10) * 4)), 0);
+    ((NaviJ2DPictureEx*)menu->powerNumber[2])->changeTexture(fn_80110494(p, *(char**)((base + 0x210) + (value % 10) * 4)), 0);
+    for (int i = 0; i < 3; i++) {
+        u8* src = (u8*)(base + 0x11c) + menu->meterLevel * 4;
+        u32 color;
+        u8 rgba[4];
+        rgba[0] = src[0];
+        rgba[1] = src[1];
+        rgba[2] = src[2];
+        rgba[3] = src[3];
+        color = *(u32*)rgba;
+        J2DPane* pane = menu->powerNumber[i];
+        typedef void (*SetColor)(J2DPane*, u32*);
+        (*(SetColor**)pane)[0x12c / 4](pane, &color);
+    }
+    typedef NaviJ2DPictureEx* (*Search)(void*, u64);
+    void* found = (*(Search**)menu->screen)[0x3c / 4](menu->screen, 0x74696e6b6c65ULL);
+    NaviJ2DPictureEx* picture = (NaviJ2DPictureEx*)found;
+    picture->changeTexture(fn_80110494(p, *(char**)((base + 0xf0) + (menu->meterLevel) * 4)), 0);
+}
+
 extern "C" void fn_8010FD00(u8* param_1) {
     f32* r = (f32*)fn_80177B10(*(void**)(param_1 + 0xb8));
     u8 b = param_1[0xc1];
@@ -493,11 +593,12 @@ extern "C" void fn_801103DC(u8* param_1) {
         b->v0(1);
     }
     (*(VObj_801103DC**)(param_1 + 0x10))->v7();
-    if ((s8)lbl_802C5B44[4] >= 0) {
+    s8 flag = *(s8*)(lbl_802C5B44 + 4);
+    if (flag >= 0) {
         s32 n = *(s32*)(lbl_802C5B44 + 8) - 1;
         *(s32*)(lbl_802C5B44 + 8) = n;
         if (n == 0) {
-            mDoHIO_deleteChild(g_mDoHIO_root + 4);
+            mDoHIO_deleteChild(g_mDoHIO_root + 4, flag);
             *(s8*)(lbl_802C5B44 + 4) = -1;
         }
     }

@@ -315,13 +315,22 @@ extern "C" void fn_8004AF7C(void* param_1, void* param_2) {
     }
 }
 
+struct Obj_8004B074 {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+};
+
 extern "C" void fn_8004B070(void) {
 }
 
 extern "C" void fn_8004B074(void* param_1, void* param_2, void* param_3, void* param_4) {
-    register void* vtable = *(void**)param_1;
-    (*(void(**)(void))((char*)vtable + 0x20))();
-    
+    ((Obj_8004B074*)param_1)->v6();
+
     if (*(u8*)((char*)param_1 + 0x13) == 0) {
         *(void**)((char*)param_1 + 0x4) = param_2;
         *(u32*)((char*)param_2 + 0xf4) = *(u32*)((char*)param_2 + 0xf4) | 0x40;
@@ -369,9 +378,8 @@ extern "C" void* fn_8004B16C(void** param_1, s16 param_2) {
 }
 
 extern "C" void fn_8004B1DC(void* param_1, void* param_2, void* param_3, void* param_4) {
-    register void* vtable = *(void**)param_1;
-    (*(void(**)(void))((char*)vtable + 0x20))();
-    
+    ((Obj_8004B074*)param_1)->v6();
+
     if (*(u8*)((char*)param_1 + 0x13) == 0) {
         *(void**)((char*)param_1 + 0x4) = param_2;
         *(u32*)((char*)param_2 + 0xf4) = *(u32*)((char*)param_2 + 0xf4) | 0x40;
@@ -1087,6 +1095,61 @@ extern "C" void* fn_8004D70C(void** param_1, s16 param_2) {
         }
     }
     return param_1;
+}
+
+extern "C" void fn_801AFE98(void*, void*);
+extern "C" void GXSetTevColorOp(int , int , int , int , int , int);
+extern "C" void GXSetTevAlphaOp(int , int , int , int , int , int);
+extern "C" void GXEnableTexOffsets(int , int , int);
+extern "C" void GXSetCullMode(int value);
+extern "C" void GXSetCoPlanar(int value);
+extern "C" void GXClearVtxDesc();
+extern "C" void fn_801D9F18(int , int);
+extern "C" void fn_801DA39C(int , int , int , int , int);
+extern "C" void GXSetCurrentMtx(int value);
+extern "C" void GXSetChanCtrl(int , int , int , int , int , int , int);
+extern "C" void GXSetNumChans(int value);
+extern "C" void fn_8004D77C(void*, void* p) {
+    extern char lbl_80246BC0[];
+    extern char* lbl_802FF0A0;
+    extern unsigned char lbl_802FF0A4;
+    char* str = lbl_80246BC0;
+    char* result;
+    if (p == 0) {
+        JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), str + 0x18, 0x462, &lbl_802FC1B0, str + 0x4c);
+        OSPanic(str + 0x18, 0x462, &lbl_802FC1B4);
+    }
+    if (lbl_802FF0A0 != 0 && p != 0 && *(u32*)((char*)p + 0xc0) != 0xffffffff) {
+        if (*(u32*)((char*)p + 0xc0) >= lbl_802FF0A4) {
+            JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), str + 0x18, 0x477, &lbl_802FC1B0, str + 0x5c);
+            OSPanic(str + 0x18, 0x477, &lbl_802FC1B4);
+        }
+        result = lbl_802FF0A0 + *(u32*)((char*)p + 0xc0) * 0xc4;
+    } else {
+        result = 0;
+    }
+    if (!result) return;
+    if (*(void**)(result + 4)) {
+        fn_801AFE98(*(char**)result + 0x58, *(void**)(result + 4));
+    }
+    GXSetTevColorOp(0, 0, 0, 0, 1, 0);
+    GXSetTevAlphaOp(0, 0, 0, 0, 1, 0);
+    GXEnableTexOffsets(0, 1, 1);
+    GXEnableTexOffsets(1, 1, 1);
+    GXEnableTexOffsets(2, 1, 1);
+    GXSetCullMode(0);
+    GXSetCoPlanar(0);
+    GXClearVtxDesc();
+    fn_801D9F18(9, 2);
+    fn_801D9F18(0xD, 2);
+    fn_801DA39C(0, 9, 1, 1, 0);
+    fn_801DA39C(0, 0xD, 1, 1, 0);
+    fn_801DA39C(1, 9, 1, 4, 0);
+    fn_801DA39C(1, 0xD, 1, 4, 0);
+    GXSetCurrentMtx(0);
+    GXSetChanCtrl(4, 0, 0, 1, 0, 0, 2);
+    GXSetChanCtrl(5, 0, 0, 1, 0, 0, 2);
+    GXSetNumChans(0);
 }
 
 extern "C" void fn_80130CB8(void*, int);

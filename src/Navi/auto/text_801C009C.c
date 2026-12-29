@@ -1,3 +1,4 @@
+#include "dolphin/os/OSTime.h"
 // Navi Trackers (framework.dol) code that had no source file yet.
 // .text 0x801c009c-0x801c22b0 (35 functions). split_file divides it into the game's real files.
 
@@ -13,6 +14,11 @@ extern unsigned char* RunQueue_802F6D18[32][2];
 extern "C" void OSSetCurrentContext(void*);
 extern "C" void OSClearStack(int);
 extern char _stack_addr[], _stack_end[];
+extern "C" void* OSGetCurrentContext(void);
+extern "C" unsigned int OSSaveContext(void* context);
+extern "C" void OSLoadContext(void* context);
+extern "C" int OSEnableInterrupts(void);
+extern "C" int OSDisableInterrupts(void);
 
 extern "C" void fn_801C009C(void) {}
 
@@ -222,9 +228,82 @@ extern "C" void __OSPromoteThread(unsigned char* thread, int prio) {
     } while (thread != 0);
 }
 
+extern "C" unsigned char* SelectThread(int yield) {
+    void* context;
+    unsigned char* current;
+    unsigned char* next;
+    int priority;
+    unsigned char** queue;
+    unsigned char* base = (unsigned char*)RunQueue_802F6D18;
+
+    if (*(volatile int*)&Reschedule_802FF7D0 > 0) return 0;
+
+    context = OSGetCurrentContext();
+    current = *(unsigned char**)0x800000E4;
+    if (context != current) return 0;
+
+    if (current) {
+        if (*(unsigned short*)(current + 0x2c8) == 2) {
+            if (!yield) {
+                priority = __cntlzw(*(volatile unsigned int*)&RunQueueBits_802FF7C8);
+                if (*(int*)(current + 0x2d0) <= priority) return 0;
+            }
+            *(unsigned short*)(current + 0x2c8) = 1;
+            *(unsigned char***)(current + 0x2dc) = (unsigned char**)(base + *(int*)(current + 0x2d0) * 8);
+            unsigned char* tail = (*(unsigned char***)(current + 0x2dc))[1];
+            if (tail == 0) {
+                (*(unsigned char***)(current + 0x2dc))[0] = current;
+            } else {
+                *(unsigned char**)(tail + 0x2e0) = current;
+            }
+            *(unsigned char**)(current + 0x2e4) = tail;
+            *(unsigned char**)(current + 0x2e0) = 0;
+            (*(unsigned char***)(current + 0x2dc))[1] = current;
+            *(volatile unsigned int*)&RunQueueBits_802FF7C8 |= 1u << (31 - *(int*)(current + 0x2d0));
+            *(volatile int*)&RunQueueHint_802FF7CC = 1;
+        }
+        if (!(*(unsigned short*)(current + 0x1a2) & 2) && OSSaveContext(current)) return 0;
+    }
+
+    if (*(volatile unsigned int*)&RunQueueBits_802FF7C8 == 0) {
+        ((void (*)(void*, void*))SwitchThreadCallback_802FE980)(*(void**)0x800000E4, 0);
+        *(unsigned char**)0x800000E4 = 0;
+        OSSetCurrentContext(base + 0x730);
+        do {
+            OSEnableInterrupts();
+            while (*(volatile unsigned int*)&RunQueueBits_802FF7C8 == 0) {
+            }
+            OSDisableInterrupts();
+        } while (*(volatile unsigned int*)&RunQueueBits_802FF7C8 == 0);
+        OSClearContext(base + 0x730);
+    }
+
+    *(volatile int*)&RunQueueHint_802FF7CC = 0;
+    priority = __cntlzw(*(volatile unsigned int*)&RunQueueBits_802FF7C8);
+    queue = (unsigned char**)(base + priority * 8);
+    next = queue[0];
+    unsigned char* head = *(unsigned char**)(next + 0x2e0);
+    if (head == 0) {
+        queue[1] = 0;
+    } else {
+        *(unsigned char**)(head + 0x2e4) = 0;
+    }
+    queue[0] = head;
+    if (queue[0] == 0) {
+        *(volatile unsigned int*)&RunQueueBits_802FF7C8 &= ~(1u << (31 - priority));
+    }
+    *(unsigned char***)(next + 0x2dc) = 0;
+    *(unsigned short*)(next + 0x2c8) = 2;
+    ((void (*)(void*, void*))SwitchThreadCallback_802FE980)(*(void**)0x800000E4, next);
+    *(unsigned char**)0x800000E4 = next;
+    OSSetCurrentContext(next);
+    OSLoadContext(next);
+    return next;
+}
+
 extern "C" unsigned char* fn_801C03E0(unsigned char* thread, int priority);
 
-extern "C" void SelectThread(int);
+extern "C" unsigned char* SelectThread(int yield);
 extern "C" void fn_801C0848(void) {
     int level = OSDisableInterrupts();
     SelectThread(1);
@@ -467,6 +546,118 @@ extern "C" void fn_801C0E4C(unsigned char* p) {
     fn_801C13D0(p + 0x2e8);
     OSRestoreInterrupts(level);
 }
+
+#pragma push
+#pragma opt_lifetimes off
+#pragma peephole off
+#pragma dont_inline on
+extern "C" int fn_801C0EEC(unsigned char* thread) {
+    int enabled = OSDisableInterrupts();
+    int count = (*(int*)(thread + 0x2cc))--;
+    if (*(int*)(thread + 0x2cc) < 0) {
+        *(int*)(thread + 0x2cc) = 0;
+    } else if (*(int*)(thread + 0x2cc) == 0) {
+        switch (*(unsigned short*)(thread + 0x2c8)) {
+        case 1: {
+            int min;
+            int prio;
+            unsigned int* link;
+            min = *(int*)(thread + 0x2d4);
+            for (link = *(unsigned int**)(thread + 0x2f4); link != 0; link = *(unsigned int**)((unsigned char*)link + 0x10)) {
+                if (*link != 0) {
+                    prio = *(int*)(*link + 0x2d0);
+                    if (prio < min) {
+                        min = prio;
+                    }
+                }
+            }
+            *(int*)(thread + 0x2d0) = min;
+            *(unsigned char***)(thread + 0x2dc) = RunQueue_802F6D18[*(int*)(thread + 0x2d0)];
+            unsigned char* prev;
+            unsigned char** queue = *(unsigned char***)(thread + 0x2dc);
+            prev = queue[1];
+            if (prev == 0) {
+                queue[0] = thread;
+            } else {
+                *(unsigned char**)(prev + 0x2e0) = thread;
+            }
+            *(unsigned char**)(thread + 0x2e4) = prev;
+            *(unsigned char**)(thread + 0x2e0) = 0;
+            (*(unsigned char***)(thread + 0x2dc))[1] = thread;
+            *(volatile unsigned int*)&RunQueueBits_802FF7C8 |= 1 << (31 - *(int*)(thread + 0x2d0));
+            *(volatile int*)&RunQueueHint_802FF7CC = 1;
+            break;
+        }
+        case 4: {
+            unsigned char* next = *(unsigned char**)(thread + 0x2e0);
+            unsigned char* prev = *(unsigned char**)(thread + 0x2e4);
+            if (next == 0) {
+                (*(unsigned char***)(thread + 0x2dc))[1] = prev;
+            } else {
+                *(unsigned char**)(next + 0x2e4) = prev;
+            }
+            if (prev == 0) {
+                (*(unsigned char***)(thread + 0x2dc))[0] = next;
+            } else {
+                *(unsigned char**)(prev + 0x2e0) = next;
+            }
+            int min;
+            int prio;
+            unsigned int* link;
+            min = *(int*)(thread + 0x2d4);
+            for (link = *(unsigned int**)(thread + 0x2f4); link != 0; link = *(unsigned int**)((unsigned char*)link + 0x10)) {
+                if (*link != 0) {
+                    prio = *(int*)(*link + 0x2d0);
+                    if (prio < min) {
+                        min = prio;
+                    }
+                }
+            }
+            *(int*)(thread + 0x2d0) = min;
+            unsigned char* after = (*(unsigned char***)(thread + 0x2dc))[0];
+            for (; after != 0 && *(int*)(after + 0x2d0) <= *(int*)(thread + 0x2d0);
+                 after = *(unsigned char**)(after + 0x2e0)) {
+            }
+            if (after == 0) {
+                unsigned char* tail = (*(unsigned char***)(thread + 0x2dc))[1];
+                if (tail == 0) {
+                    (*(unsigned char***)(thread + 0x2dc))[0] = thread;
+                } else {
+                    *(unsigned char**)(tail + 0x2e0) = thread;
+                }
+                *(unsigned char**)(thread + 0x2e4) = tail;
+                *(unsigned char**)(thread + 0x2e0) = 0;
+                (*(unsigned char***)(thread + 0x2dc))[1] = thread;
+            } else {
+                *(unsigned char**)(thread + 0x2e0) = after;
+                unsigned char* before = *(unsigned char**)(after + 0x2e4);
+                *(unsigned char**)(after + 0x2e4) = thread;
+                *(unsigned char**)(thread + 0x2e4) = before;
+                if (before == 0) {
+                    (*(unsigned char***)(thread + 0x2dc))[0] = thread;
+                } else {
+                    *(unsigned char**)(before + 0x2e0) = thread;
+                }
+            }
+            unsigned char* mutex = *(unsigned char**)(thread + 0x2f0);
+            if (mutex) {
+                unsigned char* owner = *(unsigned char**)(mutex + 8);
+                do {
+                    if (*(int*)(owner + 0x2cc) > 0) break;
+                    int priority = __OSGetEffectivePriority((unsigned int*)owner);
+                    if (*(int*)(owner + 0x2d0) == priority) break;
+                    owner = fn_801C03E0(owner, priority);
+                } while (owner);
+            }
+            break;
+        }
+        }
+        if (*(volatile int*)&RunQueueHint_802FF7CC) SelectThread(0);
+    }
+    OSRestoreInterrupts(enabled);
+    return count;
+}
+#pragma pop
 
 #pragma inline_depth(0)
 extern "C" int fn_801C1174(unsigned char* thread) {
@@ -730,5 +921,29 @@ extern "C" void fn_801C1F10(int days, int* cal) {
     cal[4] = month;
     cal[3] = days - monthDays[month] + 1;
 }
-#pragma peephole reset
-#pragma opt_lifetimes reset
+
+extern "C" OSTime fn_801E1598(OSTime, OSTime);
+#pragma push
+#pragma dont_inline on
+#pragma peephole off
+extern "C" void fn_801C20AC(OSTime ticks, OSCalendarTime* td) {
+    int days, seconds;
+    OSTime fraction = fn_801E1598(ticks, (*(volatile u32*)0x800000F8 >> 2));
+    if (fraction < 0) {
+        fraction += (*(volatile u32*)0x800000F8 >> 2);
+    }
+    td->usec = fn_801E1598((fraction * 8 / ((*(volatile u32*)0x800000F8 >> 2) / 125000)), 1000);
+    td->msec = fn_801E1598((fraction / ((*(volatile u32*)0x800000F8 >> 2) / 1000)), 1000);
+    ticks -= fraction;
+    days = ticks / (*(volatile u32*)0x800000F8 >> 2) / 86400 + 730485;
+    seconds = fn_801E1598(ticks / (*(volatile u32*)0x800000F8 >> 2), 86400);
+    if (seconds < 0) {
+        days--;
+        seconds += 86400;
+    }
+    fn_801C1F10(days, (int*)td);
+    td->hour = seconds / 60 / 60;
+    td->min = seconds / 60 % 60;
+    td->sec = seconds % 60;
+}
+#pragma pop

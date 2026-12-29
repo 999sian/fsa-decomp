@@ -1,5 +1,6 @@
 #include "types.h"
 #include "Navi/d_menuStart.h"
+#include "Navi/d_pad.h"
 struct VObj_800A1A64 {
     virtual void v0();
     virtual void v1();
@@ -263,6 +264,95 @@ extern "C" void NaviMenuStart_stateSlideIn(u8* self) {
             menuStart->state = NAVI_MENU_START_STATE_SELECT;
         }
     }
+}
+
+extern u8 g_naviPads[];
+extern u8 lbl_802BB0FC[];
+extern "C" void fn_80030664();
+extern "C" void dNavi_startSe(u32, int);
+extern "C" void fn_800F4374(u8*);
+extern "C" void fn_800F3EC8(u8* p) {
+    if (p[0x5f]) {
+        --p[0x5f];
+        return;
+    }
+    u16 left = 0;
+    u16 right = 0;
+    u16 decide = 0;
+    u16 cancel = 0;
+    for (int i = 0; i < NAVI_PAD_NUM; ++i) {
+        u8 player = i;
+        if ((1 << player) & lbl_802BB0FC[0xec]) {
+            NaviPad* pad = &((NaviPad*)g_naviPads)[i];
+            left |= pad->repeat.left;
+            right |= pad->repeat.right;
+            decide |= pad->trig.a;
+            cancel |= pad->trig.b;
+        }
+    }
+
+    if (decide) {
+        (*(u8**)(p + 0x4c))[0xb0] = 0;
+        if (!p[0x58]) {
+            dNavi_startSe(0xad, 0);
+            if (p[0x63] == 1) {
+                p[0x62] = 1;
+                dNavi_startStreamVoice(0x43);
+                fn_80030664();
+                lbl_802B7CA0[0x3f8] |= 1 << *(u32*)(lbl_802BB0FC + 0x420);
+                *(u16*)(lbl_802B7CA0 + 8) |= 1 << (u8)lbl_802B7CA0[0x1419];
+            } else {
+                p[0x62] = 14;
+                dNavi_startStreamVoice(15);
+            }
+            p[0x60] = 1;
+        } else {
+            p[0x62] = 1;
+            dNavi_startSe(0xab, 0);
+            if (p[0x63] == 1) {
+                dNavi_startStreamVoice(0x44);
+                p[0x60] = 2;
+            } else {
+                dNavi_startStreamVoice(0x5c);
+                p[0x60] = 1;
+            }
+        }
+        p[0x5f] = 14;
+        p[0x5e] = 2;
+    } else if (cancel) {
+        dNavi_startSe(0xab, 0);
+        if (p[0x63] == 1)
+            dNavi_startStreamVoice(0x5e);
+        else
+            dNavi_startStreamVoice(0x31);
+        (*(u8**)(p + 0x4c))[0xb0] = 0;
+        p[0x62] = 1;
+        p[0x60] = 2;
+        p[0x5e] = 2;
+    } else if (left) {
+        if (p[0x58] != 0) {
+            dNavi_startSe(0xae, 0);
+            if (p[0x63] == 1)
+                dNavi_startStreamVoice(73);
+            else
+                dNavi_startStreamVoice(71);
+            p[0x58]--;
+            NaviMenuStart_moveCursor(p);
+            NaviMenuStart_resetCursorBlink(p);
+        }
+    } else if (right) {
+        if (p[0x58] != 1) {
+            dNavi_startSe(0xae, 0);
+            if (p[0x63] == 1)
+                dNavi_startStreamVoice(74);
+            else
+                dNavi_startStreamVoice(72);
+            p[0x58]++;
+            NaviMenuStart_moveCursor(p);
+            NaviMenuStart_resetCursorBlink(p);
+        }
+    }
+    fn_800F4374(p);
 }
 
 extern "C" void fn_800F4248(u8* p) {

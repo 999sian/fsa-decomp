@@ -76,6 +76,58 @@ extern "C" void OSCreateAlarm(u32* p) {
     p[1] = 0;
 }
 
+extern "C" void PPCMtdec(u32 ticks);
+extern "C" u64 __OSGetSystemTime();
+extern "C" void InsertAlarm(OSAlarm* entry, u64 time, void* handler) {
+    register s64 fire = time;
+    OSAlarm* alarm = entry;
+    OSAlarm* next;
+    if ((s64)alarm->period > 0) {
+        s64 now = __OSGetSystemTime();
+        fire = alarm->start;
+        if ((s64)alarm->start < now)
+            fire += (s64)alarm->period * ((now - (s64)fire) / (s64)alarm->period + 1);
+    }
+    alarm->handler = handler;
+    alarm->fire = fire;
+    for (next = AlarmQueue_802FF750.head; next; next = next->next) {
+        if ((s64)next->fire > (s64)fire) {
+            alarm->prev = next->prev;
+            next->prev = alarm;
+            alarm->next = next;
+            if (alarm->prev) {
+                alarm->prev->next = alarm;
+            } else {
+                AlarmQueue_802FF750.head = alarm;
+                s64 delta = alarm->fire - __OSGetSystemTime();
+                if (delta < 0)
+                    PPCMtdec(0);
+                else if (delta < 0x80000000LL)
+                    PPCMtdec((u32)delta);
+                else
+                    PPCMtdec(0x7fffffff);
+            }
+            return;
+        }
+    }
+    alarm->next = 0;
+    OSAlarm* prev = AlarmQueue_802FF750.tail;
+    AlarmQueue_802FF750.tail = alarm;
+    alarm->prev = prev;
+    if (prev) {
+        prev->next = alarm;
+    } else {
+        AlarmQueue_802FF750.head = AlarmQueue_802FF750.tail = alarm;
+        s64 delta = alarm->fire - __OSGetSystemTime();
+        if (delta < 0)
+            PPCMtdec(0);
+        else if (delta < 0x80000000LL)
+            PPCMtdec((u32)delta);
+        else
+            PPCMtdec(0x7fffffff);
+    }
+}
+
 extern "C" u64 __OSGetSystemTime(void);
 extern "C" BOOL OSDisableInterrupts(void);
 extern "C" BOOL OSRestoreInterrupts(BOOL level);
@@ -131,6 +183,60 @@ extern "C" void OSCancelAlarm(OSAlarm* alarm) {
     OSRestoreInterrupts(enabled);
 }
 
+extern "C" void OSLoadContext(void*);
+extern "C" void OSClearContext(void*);
+extern "C" void OSSetCurrentContext(void*);
+extern "C" int OSDisableScheduler();
+extern "C" int OSEnableScheduler();
+extern "C" void __OSReschedule();
+#pragma scheduling 750
+extern "C" void DecrementerExceptionCallback(s32 exception, void* context) {
+    u64 temp[0x2c8 / 8];
+    const s64 now = __OSGetSystemTime();
+    OSAlarm* alarm = AlarmQueue_802FF750.head;
+    if (!alarm)
+        OSLoadContext(context);
+    if ((s64)alarm->fire > now) {
+        s64 delta = alarm->fire - __OSGetSystemTime();
+        if (delta < 0)
+            PPCMtdec(0);
+        else if (delta < 0x80000000LL)
+            PPCMtdec((u32)delta);
+        else
+            PPCMtdec(0x7fffffff);
+        OSLoadContext(context);
+    }
+    OSAlarm* next = alarm->next;
+    AlarmQueue_802FF750.head = next;
+    if (!next)
+        AlarmQueue_802FF750.tail = 0;
+    else
+        next->prev = 0;
+    void* handler = alarm->handler;
+    alarm->handler = 0;
+    if ((s64)alarm->period > 0)
+        InsertAlarm(alarm, 0, handler);
+    next = AlarmQueue_802FF750.head;
+    if (next) {
+        s64 delta = next->fire - __OSGetSystemTime();
+        if (delta < 0)
+            PPCMtdec(0);
+        else if (delta < 0x80000000LL)
+            PPCMtdec((u32)delta);
+        else
+            PPCMtdec(0x7fffffff);
+    }
+    OSDisableScheduler();
+    OSClearContext(temp);
+    OSSetCurrentContext(temp);
+    ((void (*)(OSAlarm*, void*))handler)(alarm, context);
+    OSClearContext(temp);
+    OSSetCurrentContext(context);
+    OSEnableScheduler();
+    __OSReschedule();
+    OSLoadContext(context);
+}
+#pragma scheduling reset
 extern "C" int fn_801CA8A4(OSAlarm* alarm);
 extern "C" int fn_801BBB7C(int param_1) {
     int iVar1;

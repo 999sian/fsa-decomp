@@ -152,7 +152,7 @@ extern char lbl_802B7CA0[];
 extern char lbl_802BB0FC[];
 extern f32 lbl_80301204;
 extern "C" void fn_80179CB4(void*, void*, f32, f32);
-extern "C" void fn_8015FDA8(void*, void*);
+extern "C" void* fn_8015FDA8(void*, void*);
 extern u8 lbl_8028D80C[];
 extern u32 lbl_802FECA4;
 extern "C" u8 mDoHIO_createChild(void* a, void* b, void* c);
@@ -559,6 +559,62 @@ extern "C" void fn_80100524(void* param_1) {
     }
 }
 
+extern "C" void fn_801005E8(u8* p) {
+    extern void* lbl_802FECA8;
+    struct Resource {
+        virtual ~Resource();
+    };
+    struct Archive {
+        virtual void v08();
+        virtual void v0C();
+        virtual void v10();
+        virtual void v14();
+        virtual void v18();
+        virtual void v1C();
+        virtual void v20();
+        virtual void v24();
+    };
+    if (fn_8002F87C() == 0) {
+        s16& frame = *(s16*)(p + 0xec);
+        if (!frame) dNavi_startSe((void*)0x9c, 0);
+        s32 result = fn_801086F8(p, frame, lbl_802C5A84[0x10], 0, 1, lbl_80301204, *(f32*)(lbl_802C5A84 + 0xc));
+        frame++;
+        if (result != 1) return;
+        frame = 0;
+        delete *(Resource**)(p + 0x14);
+        delete *(Resource**)(p + 0x1c);
+        delete *(Resource**)(p + 0x120);
+        delete *(Resource**)(p + 0x138);
+        delete *(Resource**)(p + 0x130);
+        delete *(Resource**)(p + 0x140);
+        delete *(Resource**)(p + 0x144);
+        delete *(Resource**)(p + 0x148);
+        delete *(Resource**)(p + 0x154);
+        delete *(Resource**)(p + 0x158);
+        delete *(Resource**)(p + 0x15c);
+        delete *(Resource**)(p + 0x168);
+        delete *(Resource**)(p + 0x178);
+        delete *(Resource**)(p + 0x180);
+        delete *(Resource**)(p + 0x17c);
+        *(Resource**)(p + 0x120) = 0;
+        *(Resource**)(p + 0x138) = 0;
+        *(Resource**)(p + 0x130) = 0;
+        *(Resource**)(p + 0x140) = 0;
+        *(Resource**)(p + 0x144) = 0;
+        *(Resource**)(p + 0x148) = 0;
+        *(Resource**)(p + 0x154) = 0;
+        *(Resource**)(p + 0x158) = 0;
+        *(Resource**)(p + 0x15c) = 0;
+        *(Resource**)(p + 0x168) = 0;
+        *(Resource**)(p + 0x178) = 0;
+        *(Resource**)(p + 0x180) = 0;
+        *(Resource**)(p + 0x17c) = 0;
+        ((Archive*)lbl_802FECA8)->v24();
+        p[0x194] = 0;
+        p[0xee] = 0x21;
+    }
+}
+
 extern "C" void fn_8010095C(void* param_1) {
     if (fn_8002F87C() != 0) {
         if (*(u16*)((u8*)param_1 + 0x18c) != 0) {
@@ -669,6 +725,60 @@ extern "C" void fn_80100B38(void* self) {
     }
 }
 
+extern "C" f32* fn_80177B10(void*);
+extern "C" void fn_8006ED94(int,int,int,int,int,int,int,int);
+extern f32 lbl_80301218;
+extern f32 lbl_8030121C;
+extern const s32 lbl_80301220[2];
+#pragma fp_contract off
+extern "C" void fn_80100C8C(u8* p) {
+    if (*(u16*)(p + 0x18c)) {
+        dNavi_startSe((void*)0xad, 0);
+        (*(u8**)(p + 0x110))[0xb0] = 0;
+        (*(u8**)(p + 0x114))[0xb0] = 0;
+        (*(u8**)(p + 0x11c))[0xb0] = 1;
+        (*(u8**)(p + 0x128))[0xb0] = 0;
+        (*(u8**)(p + 0x13c))[0xb0] = 0;
+        (*(u8**)(p + 0x104))[0xb0] = 1;
+        *(s16*)(p + 0x528) = 8;
+        p[0xf2] = 14;
+        p[0x188] = 1;
+        *(int*)(p + 0x124) = 0;
+        fn_8002F7C0((void*)9, 0);
+        if (p[0x190]) {
+            lbl_802FF189 = 1;
+            p[0x190] = 0;
+        }
+        p[0x189] = 25;
+        return;
+    }
+    ++*(int*)(p + 0x14c);
+    if (*(int*)(p + 0x14c) >= *(s16*)(*(u8**)(p + 0x144) + 6)) {
+        (*(u8**)(p + 0x128))[0xb0] = 0;
+        (*(u8**)(p + 0x13c))[0xb0] = 0;
+        (*(u8**)(p + 0x104))[0xb0] = 1;
+        f32* pane = *(f32**)(p + 0x114);
+        f32 xPos = fn_80177B10(pane)[0];
+        f32 x = (xPos + (pane[10] - pane[8]) / 2.0f) / lbl_8030121C;
+        pane = *(f32**)(p + 0x114);
+        f32 yPos = fn_80177B10(pane)[1];
+        f32 y = (yPos + (pane[11] - pane[9]) / 2.0f) / lbl_8030121C;
+        *(s16*)(lbl_802BB0FC + 0x2d4) = x;
+        *(s16*)(lbl_802BB0FC + 0x2d6) = y;
+        fn_8006ED94(0, 1, 1, 0, 1, 0, 0, 0);
+        p[0x190] = 1;
+        p[0xef] = lbl_802C5A84[0x63];
+        p[0x189] = 21;
+    }
+    if (*(int*)(p + 0x14c) == 90) {
+        dNavi_startSe((void*)0x34, 0);
+    }
+    (*(f32**)(p + 0x140))[2] = *(int*)(p + 0x14c);
+    (*(f32**)(p + 0x144))[2] = *(int*)(p + 0x14c);
+    (*(f32**)(p + 0x148))[2] = *(int*)(p + 0x14c);
+    fn_8017A4F8(*(void**)(p + 0x1c));
+}
+#pragma fp_contract reset
 extern "C" void fn_80100EFC(void* self) {
     u8* p = (u8*)self;
     if (*(u16*)(p + 0x18c) != 0) {
@@ -1110,6 +1220,60 @@ extern "C" void fn_80101BE0(void* self) {
     }
 }
 
+#pragma push
+#pragma fp_contract off
+#pragma use_lmw_stmw off
+extern "C" void fn_80101D4C(u8* p) {
+    if (*(u16*)(p + 0x18c) != 0) {
+        dNavi_startSe((void*)0xad, 0);
+        (*(u8**)(p + 0x104))[0xb0] = 0;
+        (*(u8**)(p + 0x128))[0xb0] = 1;
+        (*(u8**)(p + 0x150))[0xb0] = 0;
+        (*(u8**)(p + 0x164))[0xb0] = 1;
+        *(s16*)(p + 0x528) = 8;
+        p[0xf2] = 14;
+        p[0x188] = 1;
+        if (p[0x190] != 0) {
+            lbl_802FF189 = 1;
+            p[0x190] = 0;
+        }
+        p[0x189] = 0x36;
+        return;
+    }
+    if (fn_8002F87C() == 0) {
+        (*(u8**)(p + 0x128))[0xb0] = 0;
+        (*(u8**)(p + 0x150))[0xb0] = 0;
+        (*(u8**)(p + 0x104))[0xb0] = 1;
+        (*(u8**)(p + 0x11c))[0xb0] = 0;
+        fn_8002F358(0x68, 0);
+        f32* pane = *(f32**)(p + 0x114);
+        f32 xPos = fn_80177B10(pane)[0];
+        f32 x1 = (xPos + (pane[10] - pane[8]) / 2.0f) / lbl_8030121C;
+        pane = *(f32**)(p + 0x114);
+        f32 yPos = fn_80177B10(pane)[1];
+        f32 y1 = (yPos + (pane[11] - pane[9]) / 2.0f) / lbl_8030121C;
+        pane = *(f32**)(p + 0x118);
+        f32 xPos2 = fn_80177B10(pane)[0];
+        f32 x2 = (xPos2 + (pane[10] - pane[8]) / 2.0f) / lbl_8030121C;
+        pane = *(f32**)(p + 0x118);
+        f32 yPos2 = fn_80177B10(pane)[1];
+        f32 y2 = (yPos2 + (pane[11] - pane[9]) / 2.0f) / lbl_8030121C;
+        *(s16*)(lbl_802BB0FC + 0x2d4) = x1;
+        *(s16*)(lbl_802BB0FC + 0x2d6) = y1;
+        *(s16*)(lbl_802BB0FC + 0x2e0) = x2;
+        *(s16*)(lbl_802BB0FC + 0x2e2) = y2;
+        s32 count = 2;
+        for (s32 i = 0; i < 2; i++) {
+            fn_8006ED94(0, i + 1, count, lbl_80301220[i], 1, 0, 0, 0);
+            count = 0;
+        }
+        p[0x190] = 1;
+        p[0xef] = lbl_802C5A84[0x63];
+        p[0x189] = 0x32;
+    }
+}
+#pragma pop
+
 extern "C" void fn_80101FD0(void* self) {
     u8* p = (u8*)self;
     if (*(u16*)(p + 0x18c) != 0) {
@@ -1420,9 +1584,116 @@ extern "C" void fn_801028D0(void* param_1) {
     }
 }
 
+extern void* lbl_802FECA8;
+extern "C" void fn_80102934(u8* p) {
+    struct Resource {
+        virtual ~Resource();
+    };
+    struct Archive {
+        virtual void v08();
+        virtual void v0C();
+        virtual void v10();
+        virtual void v14();
+        virtual void v18();
+        virtual void v1C();
+        virtual void v20();
+        virtual void v24();
+    };
+    if (fn_8002F87C() == 0) {
+        delete *(Resource**)(p + 0x14);
+        delete *(Resource**)(p + 0x1c);
+        delete *(Resource**)(p + 0x120);
+        delete *(Resource**)(p + 0x138);
+        delete *(Resource**)(p + 0x130);
+        delete *(Resource**)(p + 0x140);
+        delete *(Resource**)(p + 0x144);
+        delete *(Resource**)(p + 0x148);
+        delete *(Resource**)(p + 0x154);
+        delete *(Resource**)(p + 0x158);
+        delete *(Resource**)(p + 0x15c);
+        delete *(Resource**)(p + 0x168);
+        delete *(Resource**)(p + 0x178);
+        delete *(Resource**)(p + 0x180);
+        delete *(Resource**)(p + 0x17c);
+        *(Resource**)(p + 0x120) = 0;
+        *(Resource**)(p + 0x138) = 0;
+        *(Resource**)(p + 0x130) = 0;
+        *(Resource**)(p + 0x140) = 0;
+        *(Resource**)(p + 0x144) = 0;
+        *(Resource**)(p + 0x148) = 0;
+        *(Resource**)(p + 0x154) = 0;
+        *(Resource**)(p + 0x158) = 0;
+        *(Resource**)(p + 0x15c) = 0;
+        *(Resource**)(p + 0x168) = 0;
+        *(Resource**)(p + 0x178) = 0;
+        *(Resource**)(p + 0x180) = 0;
+        *(Resource**)(p + 0x17c) = 0;
+        ((Archive*)lbl_802FECA8)->v24();
+        p[0x194] = 0;
+        p[0xee] = 0x21;
+    }
+}
+
 extern "C" void fn_80102BA4(u8* p) {
     p[0xf0] = 1;
     p[0xee] = 0x22;
+}
+
+extern "C" void fn_80102BB8(u8* p) {
+    extern void* lbl_802FECA8;
+    struct Resource {
+        virtual ~Resource();
+    };
+    struct Archive {
+        virtual void v08();
+        virtual void v0C();
+        virtual void v10();
+        virtual void v14();
+        virtual void v18();
+        virtual void v1C();
+        virtual void v20();
+        virtual void v24();
+    };
+    if (fn_8002F87C() == 0) {
+        s16& frame = *(s16*)(p + 0xec);
+        if (!frame) dNavi_startSe((void*)0x9c, 0);
+        s32 result = fn_80108810(p, frame, lbl_802C5A84[0x10], 0, 1, lbl_80301204, *(f32*)(lbl_802C5A84 + 0xc));
+        frame++;
+        if (result != 1) return;
+        frame = 0;
+        delete *(Resource**)(p + 0x14);
+        delete *(Resource**)(p + 0x1c);
+        delete *(Resource**)(p + 0x120);
+        delete *(Resource**)(p + 0x138);
+        delete *(Resource**)(p + 0x130);
+        delete *(Resource**)(p + 0x140);
+        delete *(Resource**)(p + 0x144);
+        delete *(Resource**)(p + 0x148);
+        delete *(Resource**)(p + 0x154);
+        delete *(Resource**)(p + 0x158);
+        delete *(Resource**)(p + 0x15c);
+        delete *(Resource**)(p + 0x168);
+        delete *(Resource**)(p + 0x178);
+        delete *(Resource**)(p + 0x180);
+        delete *(Resource**)(p + 0x17c);
+        *(Resource**)(p + 0x120) = 0;
+        *(Resource**)(p + 0x138) = 0;
+        *(Resource**)(p + 0x130) = 0;
+        *(Resource**)(p + 0x140) = 0;
+        *(Resource**)(p + 0x144) = 0;
+        *(Resource**)(p + 0x148) = 0;
+        *(Resource**)(p + 0x154) = 0;
+        *(Resource**)(p + 0x158) = 0;
+        *(Resource**)(p + 0x15c) = 0;
+        *(Resource**)(p + 0x168) = 0;
+        *(Resource**)(p + 0x178) = 0;
+        *(Resource**)(p + 0x180) = 0;
+        *(Resource**)(p + 0x17c) = 0;
+        ((Archive*)lbl_802FECA8)->v24();
+        p[0x193] = 0;
+        p[0x194] = 0;
+        p[0xee] = 0x21;
+    }
 }
 
 extern "C" s32 fn_8002F87C(void);
@@ -1441,6 +1712,12 @@ extern "C" void fn_80102E88(char* param_1) {
 extern "C" s32 fn_80109038(void* p, s16 frame, u8 count, s32 curve, s32 mode, f32 from, f32 to);
 extern "C" s32 fn_80109150(void* p, s16 frame, u8 count, s32 curve, s32 mode, f32 from, f32 to);
 extern "C" void fn_8010348C(u8* p);
+extern "C" void fn_80103440(u8* p);
+extern "C" void fn_80103560(Unk80103560* p);
+extern "C" void fn_801035EC(Unk80103560* p);
+extern "C" void fn_801036C8(u8* p);
+extern u8 lbl_802FDB30[4];
+extern u8 g_naviPads[];
 extern "C" void fn_80103664(Unk80103664* p);
 extern "C" void fn_80102EFC(u8* p) {
     s32 r1 = fn_80109038(p, *(s16*)(p + 0xec), *(u8*)(lbl_802C5A84 + 0x50), 0, 0, *(f32*)(lbl_802C5A84 + 0x4c), 0.0f);
@@ -1462,6 +1739,87 @@ extern "C" void fn_80102EFC(u8* p) {
         p[0xee] = 4;
     }
 }
+
+#pragma push
+#pragma use_lmw_stmw off
+#pragma opt_common_subs off
+extern "C" void fn_80103000(u8* p) {
+    struct Pad {
+        u8 pad[0x33];
+        u8 b : 1;
+        u8 unk33 : 7;
+        u8 left : 1;
+        u8 right : 1;
+        u8 down : 1;
+        u8 up : 1;
+        u8 unk34 : 4;
+        u8 pad2[0x1b];
+    };
+    int i;
+    u16 up = 0;
+    u16 down = 0;
+    u16 left = 0;
+    u16 right = 0;
+    u16 b = 0;
+    for (i = 0; i < 4; i++) {
+        u8 player = i;
+        if ((1 << player) & (u8)lbl_802BB0FC[0xec]) {
+            Pad* pad = &((Pad*)g_naviPads)[i];
+            up |= pad->up;
+            down |= pad->down;
+            left |= pad->left;
+            right |= pad->right;
+            b |= pad->b;
+        }
+    }
+    if (up) {
+        dNavi_startSe((void*)0x32, 0);
+        p[0x4cd]--;
+        if ((s8)p[0x4cd] < 0) {
+            p[0x4cd] = 2;
+        }
+        p[0x4cc] = 0;
+        fn_80103664((Unk80103664*)p);
+        fn_80103440(p);
+    } else if (down) {
+        dNavi_startSe((void*)0x32, 0);
+        p[0x4cd]++;
+        if ((s8)p[0x4cd] > 2) {
+            p[0x4cd] = 0;
+        }
+        p[0x4cc] = 0;
+        fn_80103664((Unk80103664*)p);
+        fn_80103440(p);
+    } else if (left) {
+        dNavi_startSe((void*)0x32, 0);
+        p[0x4cc]--;
+        if ((s8)p[0x4cc] < 0) {
+            p[0x4cc] = lbl_802FDB30[(s8)p[0x4cd]];
+        }
+        fn_80103664((Unk80103664*)p);
+        fn_80103440(p);
+    } else if (right) {
+        dNavi_startSe((void*)0x32, 0);
+        p[0x4cc]++;
+        if ((s8)p[0x4cc] > lbl_802FDB30[(s8)p[0x4cd]]) {
+            p[0x4cc] = 0;
+        }
+        fn_80103664((Unk80103664*)p);
+        fn_80103440(p);
+    } else if (b) {
+        if (p[0x525] == 1) {
+            fn_80103560((Unk80103560*)p);
+        }
+        dNavi_startSe((void*)0xab, 0);
+        fn_8002F7C0((void*)0xf, 0);
+        (*(u8**)(p + 0x46c))[0xb0] = 0;
+        p[0xf2] = 9;
+        p[0xee] = 5;
+    }
+    fn_801035EC((Unk80103560*)p);
+    fn_801036C8(p);
+}
+#pragma pop
 
 extern VObj_80108104* lbl_802FECAC;
 extern "C" void fn_801032C0(u8* p) {
@@ -1976,6 +2334,55 @@ extern "C" void fn_80106540(char* p) {
     *(unsigned char*)(p + 0x409) = 0;
 }
 
+extern f32 lbl_802FDB6C[2];
+extern f32 lbl_80301248;
+extern f32 lbl_8030123C;
+extern "C" void fn_80106568(u8* p) {
+    if (*(u16*)(p + 0x40a) && !*(u16*)(p + 0x40c)) {
+        u8* pane = *(u8**)(p + 0x3f4);
+        *(f32*)(pane + 0xc0) = lbl_80301204;
+        ((VObj_80108104*)pane)->v9();
+        *(f32*)(*(u8**)(p + 0x400) + 8) = lbl_80301204;
+        u8* icon = *(u8**)(p + 0x3fc);
+        if (icon[0xb0]) icon[0xb0] = 0;
+    } else if (!*(u16*)(p + 0x40a) && *(u16*)(p + 0x40c)) {
+        u8* pane = *(u8**)(p + 0x3f4);
+        *(f32*)(pane + 0xc0) = lbl_80301248;
+        ((VObj_80108104*)pane)->v9();
+        *(f32*)(*(u8**)(p + 0x400) + 8) = lbl_80301204;
+        u8* icon = *(u8**)(p + 0x3f8);
+        if (icon[0xb0]) icon[0xb0] = 0;
+    } else {
+        u8* icon = *(u8**)(p + 0x3fc);
+        if (!icon[0xb0]) icon[0xb0] = 1;
+        icon = *(u8**)(p + 0x3f8);
+        if (!icon[0xb0]) icon[0xb0] = 1;
+        if (!p[0x408]) {
+            p[0x409] ^= 1;
+            u8* pane = *(u8**)(p + 0x3f4);
+            *(f32*)(pane + 0xc0) = lbl_802FDB6C[p[0x409]];
+            ((VObj_80108104*)pane)->v9();
+            if (*(u16*)(p + 0x40a) && *(u16*)(p + 0x40c))
+                p[0x408] = ((u8*)lbl_802C5A84)[0x48] / 2;
+            else
+                p[0x408] = lbl_802C5A84[0x48];
+        } else {
+            p[0x408]--;
+        }
+        if (*(u16*)(p + 0x40a) && *(u16*)(p + 0x40c)) {
+            *(f32*)(*(u8**)(p + 0x400) + 8) = lbl_8030123C;
+        } else {
+            (*(s32*)(p + 0x404))++;
+            register s32 frame = *(s32*)(p + 0x404);
+            s16 length = *(s16*)(*(u8**)(p + 0x400) + 6);
+            if (frame >= length)
+                *(s32*)(p + 0x404) = frame - length;
+            *(f32*)(*(u8**)(p + 0x400) + 8) = *(s32*)(p + 0x404);
+        }
+    }
+    fn_8017A4F8(*(void**)(p + 0x3c));
+}
+
 extern "C" void fn_80106780(u8* p) {
     s32 r = fn_80108928(p, *(s16*)(p + 0xec), *(u8*)(lbl_802C5A84 + 0x3c), 0.0f, 0, 1, 0.0f, 0.0f, *(f32*)(lbl_802C5A84 + 0x38));
     (*(s16*)(p + 0xec))++;
@@ -2034,6 +2441,132 @@ extern "C" void fn_80106978(void* param_1) {
     }
 }
 
+extern VObj_80108104* lbl_802FECB0;
+extern VObj_80108104* lbl_802FECB4;
+extern VObj_80108104* lbl_802FEC68;
+extern VObj_80108104* lbl_802FEC90;
+extern VObj_80108104* lbl_802FECB8;
+extern "C" void fn_80106A0C(u8* p) {
+    struct Resource { virtual ~Resource(); };
+    if (fn_8002F87C()) return;
+    u8* base = (u8*)lbl_802C5A84;
+    s32 result = fn_80108928(p, *(s16*)(p + 0xec), base[0x3c], 0.0f, 0, 1, *(f32*)(base + 0x34), 0.0f, 0.0f);
+    ++*(s16*)(p + 0xec);
+    if (result != 1) return;
+    *(s16*)(p + 0xec) = 0;
+    switch ((s8)p[0x45a]) {
+    case 0:
+    case 1:
+        delete *(Resource**)(p + 0x24);
+        delete *(Resource**)(p + 0x278);
+        *(void**)(p + 0x24) = 0;
+        *(void**)(p + 0x278) = 0;
+        lbl_802FECB0->v7();
+        break;
+    case 2:
+    case 3:
+        delete *(Resource**)(p + 0x34);
+        delete *(Resource**)(p + 0x3c);
+        delete *(Resource**)(p + 0x2c);
+        delete *(Resource**)(p + 0x278);
+        delete *(Resource**)(p + 0x400);
+        *(void**)(p + 0x34) = 0;
+        *(void**)(p + 0x3c) = 0;
+        *(void**)(p + 0x2c) = 0;
+        *(void**)(p + 0x278) = 0;
+        *(void**)(p + 0x400) = 0;
+        lbl_802FECB4->v7();
+        lbl_802FEC68->v7();
+        lbl_802FEC90->v7();
+        break;
+    case 4:
+        delete *(Resource**)(p + 0x4c);
+        delete *(Resource**)(p + 0x44);
+        delete *(Resource**)(p + 0x278);
+        *(void**)(p + 0x44) = 0;
+        *(void**)(p + 0x278) = 0;
+        *(void**)(p + 0x238) = 0;
+        *(void**)(p + 0x23c) = 0;
+        lbl_802FECB8->v7();
+        lbl_802FEC90->v7();
+        break;
+    }
+    p[0x194] = 0;
+    p[0xee] = 0x21;
+}
+
+extern "C" void fn_800F7E94(void*);
+extern "C" void fn_800F97E4(void*);
+extern "C" void fn_800FCC6C(void*);
+extern "C" void fn_801074D8(void*, int);
+extern "C" void fn_80107998(void*, int);
+extern "C" void fn_80106CBC(void* self) {
+    u8* p = (u8*)self;
+    struct Resource { virtual ~Resource(); };
+    switch ((s8)p[0x459]) {
+    case 0:
+    case 1:
+        delete *(Resource**)(p + 0x24);
+        delete *(Resource**)(p + 0x278);
+        *(void**)(p + 0x24) = 0;
+        *(void**)(p + 0x278) = 0;
+        lbl_802FECB0->v7();
+        break;
+    case 2:
+    case 3:
+        delete *(Resource**)(p + 0x34);
+        delete *(Resource**)(p + 0x3c);
+        delete *(Resource**)(p + 0x2c);
+        delete *(Resource**)(p + 0x278);
+        delete *(Resource**)(p + 0x400);
+        *(void**)(p + 0x34) = 0;
+        *(void**)(p + 0x3c) = 0;
+        *(void**)(p + 0x2c) = 0;
+        *(void**)(p + 0x278) = 0;
+        *(void**)(p + 0x400) = 0;
+        lbl_802FECB4->v7();
+        lbl_802FEC68->v7();
+        lbl_802FEC90->v7();
+        break;
+    case 4:
+        delete *(Resource**)(p + 0x4c);
+        delete *(Resource**)(p + 0x44);
+        delete *(Resource**)(p + 0x278);
+        *(void**)(p + 0x44) = 0;
+        *(void**)(p + 0x278) = 0;
+        *(void**)(p + 0x238) = 0;
+        *(void**)(p + 0x23c) = 0;
+        lbl_802FECB8->v7();
+        lbl_802FEC90->v7();
+        break;
+    }
+    switch ((s8)p[0x45a]) {
+    case 0:
+        fn_800F7E94(p);
+        if (!p[0x45b]) fn_801074D8(p, 0);
+        else fn_801074D8(p, 2);
+        break;
+    case 1:
+        fn_800F7E94(p);
+        if (!p[0x45b]) fn_801074D8(p, 1);
+        else fn_801074D8(p, 3);
+        break;
+    case 2:
+        fn_800F97E4(p);
+        if (!p[0x45b]) fn_80107998(p, 0);
+        else fn_80107998(p, 2);
+        break;
+    case 3:
+        fn_800F97E4(p);
+        if (!p[0x45b]) fn_80107998(p, 1);
+        else fn_80107998(p, 3);
+        break;
+    case 4:
+        fn_800FCC6C(p);
+        break;
+    }
+}
+
 extern "C" int fn_800F0E14(void*, u8);
 extern u8 lbl_8028D6F8[];
 extern char lbl_802FDB4C[4];
@@ -2073,7 +2606,131 @@ extern "C" void fn_80107010(u8* p) {
     q = p + p[0x256] * 4;
     NaviMessage_writeText(*(void**)(p + 0x60), *(u32*)(q + 0x240), 0, *(u32*)(q + 0x238), 0, lbl_8028D6E4[p[0x257]], 1, 1);
 }
-#pragma pop
+
+extern u8 lbl_8028C5E0[];
+extern "C" void* fn_801099C0(void*, void*, void*);
+#pragma opt_propagation off
+extern "C" void fn_801071C4(void* self) {
+    u8* p = (u8*)self;
+    struct Picture {
+        virtual void v0();
+        virtual void v1();
+        virtual void v2();
+        virtual void v3();
+        virtual void v4();
+        virtual void v5();
+        virtual void v6();
+        virtual void v7();
+        virtual void v8();
+        virtual void v9();
+        virtual void v10();
+        virtual void v11();
+        virtual void v12();
+        virtual void v13();
+        virtual void v14();
+        virtual void v15();
+        virtual void v16();
+        virtual void v17();
+        virtual void v18();
+        virtual void v19();
+        virtual void v20();
+        virtual void v21();
+        virtual void v22();
+        virtual void v23();
+        virtual void v24();
+        virtual void v25();
+        virtual void v26();
+        virtual void v27();
+        virtual void v28();
+        virtual void v29();
+        virtual void v30();
+        virtual void v31();
+        virtual void v32();
+        virtual void v33();
+        virtual void v34();
+        virtual void v35();
+        virtual void v36();
+        virtual void v37();
+        virtual void v38();
+        virtual void v39();
+        virtual void v40();
+        virtual void v41();
+        virtual void v42();
+        virtual void v43();
+        virtual void v44();
+        virtual void v45();
+        virtual void v46();
+        virtual void v47();
+        virtual void v48();
+        virtual void v49();
+        virtual void v50();
+        virtual void v51();
+        virtual void v52();
+        virtual void v53();
+        virtual void v54();
+        virtual void v55();
+        virtual void v56();
+        virtual void v57();
+        virtual void v58();
+        virtual void v59();
+        virtual void v60();
+        virtual void v61();
+        virtual void v62();
+        virtual void v63();
+        virtual void v64();
+        virtual void v65();
+        virtual void changeTexture(void*, u8);
+    };
+    u8* base = lbl_8028C5E0;
+    (*(u8**)(p + 0x44c))[0xb0] = 0;
+    (*(u8**)(p + 0x450))[0xb0] = 0;
+    (*(u8**)(p + 0x454))[0xb0] = 0;
+    (*(u8**)(p + 0x444))[0xb0] = 0;
+    (*(u8**)(p + 0x448))[0xb0] = 0;
+    NaviMessage_setPicturePanes(*(void**)(p + 0x60), 0, 0, 0, 0);
+    u16* messages = (u16*)(base + 0x1170);
+    NaviMessage_writeText(*(void**)(p + 0x60), *(u32*)(p + 0x440), 0, *(u32*)(p + 0x43c), 0, messages[p[0x257]], 1, 0);
+    switch (p[0x257]) {
+    case 1:
+    case 5:
+        (*(u8**)(p + 0x444))[0xb0] = 1;
+        (*(u8**)(p + 0x44c))[0xb0] = 1;
+        (*(u8**)(p + 0x450))[0xb0] = 1;
+        (*(Picture**)(p + 0x44c))->changeTexture(fn_801099C0(p, base + 0x21ec, lbl_802FEC90), 0);
+        (*(Picture**)(p + 0x450))->changeTexture(fn_801099C0(p, base + 0x21ec, lbl_802FEC90), 0);
+        break;
+    case 0:
+    case 4:
+        (*(u8**)(p + 0x444))[0xb0] = 1;
+        (*(u8**)(p + 0x44c))[0xb0] = 1;
+        (*(u8**)(p + 0x450))[0xb0] = 1;
+        (*(Picture**)(p + 0x44c))->changeTexture(fn_801099C0(p, base + 0x2200, lbl_802FEC90), 0);
+        (*(Picture**)(p + 0x450))->changeTexture(fn_801099C0(p, base + 0x2200, lbl_802FEC90), 0);
+        break;
+    case 2:
+        (*(u8**)(p + 0x444))[0xb0] = 1;
+        (*(u8**)(p + 0x448))[0xb0] = 1;
+        (*(Picture**)(p + 0x448))->changeTexture(fn_801099C0(p, base + 0x2214, lbl_802FEC90), 0);
+        break;
+    case 3:
+    case 7:
+        (*(u8**)(p + 0x444))[0xb0] = 1;
+        (*(u8**)(p + 0x44c))[0xb0] = 1;
+        (*(u8**)(p + 0x450))[0xb0] = 1;
+        (*(Picture**)(p + 0x44c))->changeTexture(fn_801099C0(p, base + 0x2228, lbl_802FEC90), 0);
+        (*(Picture**)(p + 0x450))->changeTexture(fn_801099C0(p, base + 0x2228, lbl_802FEC90), 0);
+        break;
+    case 6:
+        (*(u8**)(p + 0x444))[0xb0] = 1;
+        (*(u8**)(p + 0x448))[0xb0] = 1;
+        (*(Picture**)(p + 0x448))->changeTexture(fn_801099C0(p, base + 0x223c, lbl_802FEC90), 0);
+        break;
+    case 8:
+        (*(u8**)(p + 0x454))[0xb0] = 1;
+        break;
+    }
+}
+#pragma opt_propagation reset
 extern "C" void fn_80107490(void* p) {
     if (dNavi_getPlayingVoice(p) == 0) {
         *(u8*)((u8*)p + 0xf1) = *(u8*)((u8*)p + 0xf0);
@@ -2549,8 +3206,8 @@ extern "C" void fn_80109960(void) {
     }
 }
 
-extern "C" void fn_801099C0(void* self, void* a, void* b) {
-    fn_8015FDA8(a, b);
+extern "C" void* fn_801099C0(void* self, void* a, void* b) {
+    return fn_8015FDA8(a, b);
 }
 
 extern "C" void fn_80109C10(void* param_1) {

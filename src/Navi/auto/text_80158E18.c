@@ -306,6 +306,101 @@ extern "C" void fn_80158E18(u32* p) {
     *(volatile u32*)0xCC008000 = (cnt1 << 4) | cnt0 | (mode << 2);
 }
 
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" void fn_80159138(u32 fmt, int* p) {
+    u32 posCnt = 1, posType = 4, posFrac = 0;
+    u32 nrmCnt = 0, nrmType = 4, nbt = 0;
+    u32 col0Cnt = 1, col0Type = 5;
+    u32 col1Cnt = 1, col1Type = 5;
+    u32 tex0Cnt = 1, tex0Type = 4, tex0Frac = 0;
+    u32 tex1Cnt = 1, tex1Type = 4, tex1Frac = 0;
+    u32 tex2Cnt = 1, tex2Type = 4, tex2Frac = 0;
+    u32 tex3Cnt = 1, tex3Type = 4, tex3Frac = 0;
+    u32 tex4Cnt = 1, tex4Type = 4, tex4Frac = 0;
+    u32 tex5Cnt = 1, tex5Type = 4, tex5Frac = 0;
+    u32 tex6Cnt = 1, tex6Type = 4, tex6Frac = 0;
+    u32 tex7Cnt = 1, tex7Type = 4, tex7Frac = 0;
+    for (; p[0] != 255; p += 4) {
+        switch (p[0]) {
+        case 9:
+            posCnt = p[1];
+            posType = p[2];
+            posFrac = ((u8*)p)[12];
+            break;
+        case 10:
+        case 25:
+            nrmType = p[2];
+            if (p[1] == 2) {
+                nrmCnt = 1;
+                nbt = 1;
+            } else {
+                nrmCnt = p[1];
+                nbt = 0;
+            }
+            break;
+        case 11:
+            col0Cnt = p[1];
+            col0Type = p[2];
+            break;
+        case 12:
+            col1Cnt = p[1];
+            col1Type = p[2];
+            break;
+        case 13:
+            tex0Cnt = p[1];
+            tex0Type = p[2];
+            tex0Frac = ((u8*)p)[12];
+            break;
+        case 14:
+            tex1Cnt = p[1];
+            tex1Type = p[2];
+            tex1Frac = ((u8*)p)[12];
+            break;
+        case 15:
+            tex2Cnt = p[1];
+            tex2Type = p[2];
+            tex2Frac = ((u8*)p)[12];
+            break;
+        case 16:
+            tex3Cnt = p[1];
+            tex3Type = p[2];
+            tex3Frac = ((u8*)p)[12];
+            break;
+        case 17:
+            tex4Cnt = p[1];
+            tex4Type = p[2];
+            tex4Frac = ((u8*)p)[12];
+            break;
+        case 18:
+            tex5Cnt = p[1];
+            tex5Type = p[2];
+            tex5Frac = ((u8*)p)[12];
+            break;
+        case 19:
+            tex6Cnt = p[1];
+            tex6Type = p[2];
+            tex6Frac = ((u8*)p)[12];
+            break;
+        case 20:
+            tex7Cnt = p[1];
+            tex7Type = p[2];
+            tex7Frac = ((u8*)p)[12];
+            break;
+        }
+    }
+    *(volatile u8*)0xCC008000 = 8;
+    *(volatile u8*)0xCC008000 = fmt + 0x70;
+    *(volatile u32*)0xCC008000 = ((nbt << 31) | ((1U << 30) | ((tex0Frac << 25) | ((tex0Type << 22) | ((tex0Cnt << 21) | ((col1Type << 18) | ((col1Cnt << 17) | ((col0Type << 14) | ((col0Cnt << 13) | ((nrmType << 10) | ((nrmCnt << 9) | ((posFrac << 4) | (posCnt | (posType << 1))))))))))))));
+    *(volatile u8*)0xCC008000 = 8;
+    *(volatile u8*)0xCC008000 = fmt + 0x80;
+    *(volatile u32*)0xCC008000 = ((1U << 31) | ((tex4Type << 28) | ((tex4Cnt << 27) | ((tex3Frac << 22) | ((tex3Type << 19) | ((tex3Cnt << 18) | ((tex2Frac << 13) | ((tex2Type << 10) | ((tex2Cnt << 9) | ((tex1Frac << 4) | (tex1Cnt | (tex1Type << 1))))))))))));
+    *(volatile u8*)0xCC008000 = 8;
+    *(volatile u8*)0xCC008000 = fmt + 0x90;
+    *(volatile u32*)0xCC008000 = ((tex7Frac << 27) | ((tex7Type << 24) | ((tex7Cnt << 23) | ((tex6Frac << 18) | ((tex6Type << 15) | ((tex6Cnt << 14) | ((tex5Frac << 9) | ((tex5Type << 6) | (tex4Frac | (tex5Cnt << 5))))))))));
+}
+#pragma pop
+
 extern "C" void fn_8015949C(int attr, u32 base, u8 stride)
 {
     int idx;
@@ -679,6 +774,20 @@ extern "C" void* JKRHeap_findFromRoot(void* ptr) {
     return ret;
 }
 
+extern "C" void* fn_8015ABF8(void*);
+extern "C" void* fn_8015ABE4(void*);
+typedef void* NaviHeapIter; // JSUTreeIterator<JKRHeap>: the tree node it is at
+typedef NaviHeapIter NaviHeapIterStep;
+typedef void* NaviHeapTreePtr;
+extern "C" NaviHeapTreePtr fn_8015ABAC(void* tree);
+typedef bool NaviHeapIterBool;
+extern "C" NaviHeapIterBool fn_8015AB94(NaviHeapIter*, NaviHeapTreePtr);
+extern "C" void fn_8015ABDC(void**, void*);
+extern "C" void* fn_8015ABD0(void**);
+extern "C" void fn_8015ABB4(NaviHeapIterStep*);
+extern "C" char* fn_8000BF04(void*);
+extern "C" char* fn_8000BEE0(void*);
+extern "C" char* fn_8000BECC(void*);
 extern "C" int fn_8015A3E4(void* heap, u32 start, u32 size) {
     struct HeapObj {
         virtual void vf8(int);
@@ -848,40 +957,131 @@ extern "C" int fn_8015AB8C() {
     return 0;
 }
 
-extern "C" int fn_8015AB94(int* p, int v) {
-    return (unsigned int)((v - *p) | (*p - v)) >> 31;
+// JSUTree<JKRHeap> and JSUTreeIterator<JKRHeap>: the inline methods JKRHeap::find walks the child heaps with.
+// Tree nodes start with a JSUPtrList (0x00 first link, 0x08 number of links), then a JSUPtrLink at 0x0C.
+#pragma push
+#pragma dont_inline off
+
+// JSUPtrList::getFirstLink
+extern "C" inline char* fn_8000BF04(void* list) {
+    return *(char**)list;
 }
 
-extern "C" int fn_8015ABAC()
-{
-	return 0;
+// JSUTree::getFirstChild
+extern "C" inline char* fn_8000BEE0(void* tree) {
+    char* child = fn_8000BF04(tree);
+    if (child != 0) child -= 0xc;
+    return child;
 }
 
-extern "C" void fn_8015ABB4(char** p) {
-    char* q = *(char**)(*p + 0x18);
-    if (q != 0) q -= 0xc;
-    *p = q;
+// JSUTree::getNextChild
+extern "C" inline char* fn_8000BECC(void* tree) {
+    char* next = *(char**)((char*)tree + 0x18);
+    if (next != 0) next -= 0xc;
+    return next;
 }
 
-extern "C" void* fn_8015ABD0(void** p) {
-    return ((void**)*p)[3];
+// JSUTreeIterator::operator!=
+extern "C" inline NaviHeapIterBool fn_8015AB94(NaviHeapIter* iter, NaviHeapTreePtr tree) {
+    return *iter != (void*)tree;
 }
 
-extern "C" void fn_8015ABDC(void** param_1, void* param_2) {
-    *param_1 = param_2;
+// JSUTree::getEndChild
+extern "C" inline NaviHeapTreePtr fn_8015ABAC(void* tree) {
+    return 0;
 }
 
-extern "C" void* fn_8015ABE4(void* p) {
-    return ((void**)p)[2];
+// JSUTreeIterator::operator++
+extern "C" void fn_8015ABB4(NaviHeapIterStep* iter) {
+    *iter = fn_8000BECC(*iter);
+}
+
+// JSUTreeIterator::operator->
+extern "C" inline void* fn_8015ABD0(void** iter) {
+    return ((void**)*iter)[3];
+}
+
+// JSUTreeIterator::JSUTreeIterator
+extern "C" inline void fn_8015ABDC(void** iter, void* tree) {
+    *iter = tree;
+}
+
+// JSUTree::getObject
+extern "C" inline void* fn_8000BEFC(void* tree) {
+    return ((void**)tree)[3];
 }
 
 extern "C" void* fn_8015ABEC(void** p) {
-    return ((void**)*p)[3];
+    return fn_8000BEFC(*p);
 }
 
-extern "C" void* fn_8015ABF8(void* p) {
-    return ((void**)p)[2];
+// JSUPtrList::getNumLinks
+extern "C" inline void* fn_8015ABF8(void* list) {
+    return ((void**)list)[2];
 }
+
+// JSUTree::getNumChildren
+extern "C" void* fn_8015ABE4(void* tree) {
+    return fn_8015ABF8(tree);
+}
+
+// JKRHeap::find: the innermost heap that holds ptr, 0 when it isn't in this heap.
+#pragma use_lmw_stmw off
+#pragma opt_common_subs off
+#pragma opt_loop_invariants off
+#pragma inline_depth(4)
+#pragma inline_max_size(4000)
+#pragma inline_max_total_size(20000)
+extern "C" void* fn_80159EEC(char* heap, void* ptr) {
+    if (*(void**)(heap + 0x30) <= ptr && ptr < *(void**)(heap + 0x34)) {
+        if (fn_8015ABE4(heap + 0x40) != 0) {
+            struct { void* node; } iter;
+            for (fn_8015ABDC(&iter.node, fn_8000BEE0(heap + 0x40)); fn_8015AB94(&iter.node, fn_8015ABAC(heap + 0x40)); fn_8015ABB4(&iter.node)) {
+                void* result = fn_80159EEC((char*)fn_8015ABD0(&iter.node), ptr);
+                if (result != 0) return result;
+            }
+        }
+        return heap;
+    }
+    return 0;
+}
+
+// JKRHeap::findAllHeap: like find, but looks in every child heap, even when ptr isn't in this heap.
+extern "C" void* fn_8015A168(char* heap, void* ptr) {
+    if (fn_8015ABE4(heap + 0x40) != 0) {
+        struct { void* node; } iter;
+        for (fn_8015ABDC(&iter.node, fn_8000BEE0(heap + 0x40)); fn_8015AB94(&iter.node, fn_8015ABAC(heap + 0x40)); fn_8015ABB4(&iter.node)) {
+            void* result = fn_8015A168((char*)fn_8015ABD0(&iter.node), ptr);
+            if (result != 0) return result;
+        }
+    }
+    if (*(void**)(heap + 0x30) <= ptr && ptr < *(void**)(heap + 0x34)) {
+        return heap;
+    }
+    return 0;
+}
+
+typedef bool NaviSubHeapRet;
+typedef void* NaviSubHeapSelf;
+typedef void* NaviSubHeapArg;
+extern "C" NaviSubHeapRet fn_8015A674(NaviSubHeapSelf self, NaviSubHeapArg heap) {
+    if (!heap) {
+        return false;
+    }
+    if (fn_8015ABE4((char*)self + 0x40) != 0) {
+        struct { void* node; } iter;
+        for (fn_8015ABDC(&iter.node, fn_8000BEE0((char*)self + 0x40)); fn_8015AB94(&iter.node, fn_8015ABAC((char*)self + 0x40)); fn_8015ABB4(&iter.node)) {
+            if (fn_8015ABEC(&iter.node) == heap) {
+                return true;
+            }
+            if (fn_8015A674(fn_8015ABEC(&iter.node), heap)) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+#pragma pop
 
 extern "C" int fn_80159AE4(char** start, int* size, void* arg);
 extern void* lbl_802975C4[];
@@ -1018,6 +1218,69 @@ extern "C" u8* fn_8015AEE8(u8* self, u32 size, int align) {
     }
     OSUnlockMutex(self + 0x18);
     return ptr;
+}
+
+extern "C" u8* fn_8015C538(u8*, u32, u8, u8, u8, u8);
+extern u32 lbl_802FF568;
+extern u32 lbl_802FF56C;
+extern u8* lbl_802FF570;
+extern u8* lbl_802FF574;
+extern u8* lbl_802FF578;
+extern "C" u8* fn_8015B004(u8* p, u32 size, u32 align) {
+    size = (size + 3) & ~3;
+    u32 mask = align - 1;
+    u32 best = -1;
+    u32 pad = 0;
+    u8* found = 0;
+    for (u8* b = *(u8**)(p + 0x78); b; b = *(u8**)(b + 12)) {
+        u32 addr = (u32)(b + 16);
+        u32 offset = ((addr + mask) & ~mask) - addr;
+        u32 len = *(u32*)(b + 4);
+        if (len >= size + offset && best > len) {
+            best = len;
+            found = b;
+            pad = offset;
+            if (p[0x6c] || len == size) break;
+        }
+    }
+    lbl_802FF568 = best;
+    lbl_802FF56C = pad;
+    lbl_802FF570 = found;
+    if (found) {
+        if (pad >= 16) {
+            u8* prev = *(u8**)(found + 8);
+            u8* next = *(u8**)(found + 12);
+            u8* block = fn_8015C538(found, pad - 16, 0, 0, 0, 0);
+            u8* rest = block ? fn_8015C538(block, size, p[0x6d], 0, 0, 0) : 0;
+            if (rest) fn_8015BBEC(p, found, prev, rest);
+            else fn_8015BBEC(p, found, prev, next);
+            if (rest) fn_8015BBEC(p, rest, found, next);
+            fn_8015BB50((char*)p, (char*)block);
+            lbl_802FF574 = rest;
+            lbl_802FF578 = block;
+            return block + 16;
+        }
+        if (pad) {
+            u8* prev = *(u8**)(found + 8);
+            u8* next = *(u8**)(found + 12);
+            fn_8015BC38(p, found);
+            u32 len = *(u32*)(found + 4);
+            found += pad;
+            *(u32*)(found + 4) = len - pad;
+            u8* rest = fn_8015C538(found, size, p[0x6d], pad, 0, 0);
+            if (rest) fn_8015BBEC(p, rest, prev, next);
+            fn_8015BB50((char*)p, (char*)found);
+            return found + 16;
+        }
+        u8* prev = *(u8**)(found + 8);
+        u8* next = *(u8**)(found + 12);
+        u8* rest = fn_8015C538(found, size, p[0x6d], 0, 0, 0);
+        fn_8015BC38(p, found);
+        if (rest) fn_8015BBEC(p, rest, prev, next);
+        fn_8015BB50((char*)p, (char*)found);
+        return found + 16;
+    }
+    return 0;
 }
 
 extern "C" u8* fn_8015C538(u8* p, u32 size, u8 a, u8 b, u8 c, u8 d);
@@ -1198,7 +1461,7 @@ extern "C" s32 fn_8015B760(u8* heap, u32 addr, u32 size) {
         return size;
     }
     if (size > *(u32*)(block + 4)) {
-        u8* end = (u8*)((u32)block + *(u32*)(block + 4) + 16);
+        u8* end = *(u32*)(block + 4) + (block + 16);
         u8* found = 0;
         for (u8* p = *(u8**)(heap + 0x78); p; p = *(u8**)(p + 12)) {
             if (p == end) {
@@ -2165,7 +2428,7 @@ extern "C" void* fn_8015D4A0(void* heap) {
 #pragma use_lmw_stmw off
 extern "C" u32 OSGetTick();
 extern "C" void fn_80124110(char*);
-extern "C" u8 fn_8015A674(char*, u32);
+extern "C" NaviSubHeapRet fn_8015A674(NaviSubHeapSelf, NaviSubHeapArg);
 extern char lbl_80297878[];
 extern void (*lbl_802FF598)(void*, void*);
 extern void (*lbl_802FF59C)(void*, void*);
@@ -2194,7 +2457,7 @@ extern "C" void fn_8015D544(void* prev, void* next) {
                 u32 saved = *(u32*)(thread + 0x74);
                 heap = saved;
                 if (!saved) heap = JKRHeap_sCurrentHeap;
-                else if (!fn_8015A674(lbl_802FF548, saved)) {
+                else if (!fn_8015A674((NaviSubHeapSelf)lbl_802FF548, (NaviSubHeapArg)saved)) {
                     switch (*(int*)(thread + 0x78)) {
                     case 0: break;
                     case 1: fn_80124110(lbl_80297878); heap = JKRHeap_sCurrentHeap; break;

@@ -136,10 +136,14 @@ struct NaviJ3DMaterial {
     /* 0x00 */ void* vtable;
     /* 0x04 */ NaviJ3DMaterial* next; // next material of the same joint
     /* 0x08 */ NaviJ3DShape* shape;
-    /* 0x0C */ u8 unk_0xC[0x20];
+    /* 0x0C */ u8 unk_0xC[0x14];
+    /* 0x20 */ u32 diffFlag; // the same for materials that can share a display list
+    /* 0x24 */ u8 unk_0x24[8];
     /* 0x2C */ NaviJ3DTevBlock* tevBlock;
-    /* 0x30 */ u8 unk_0x30[0xC];
+    /* 0x30 */ u8 unk_0x30[8];
+    /* 0x38 */ NaviJ3DMaterial* origMaterial; // the unique material this one was made from
     /* 0x3C */ void* materialAnm; // J3DMaterialAnm; an address from 0xC0000000 up isn't one
+    /* 0x40 */ u8 unk_0x40[0xC];
 
     void* getMaterialAnm() const {
         if ((u32)materialAnm < 0xC0000000) {
@@ -179,10 +183,11 @@ struct NaviJ3DJoint {
 struct NaviJ3DMaterialTable {
     /* 0x0 */ void* vtable;
     /* 0x4 */ u16 materialNum;
-    /* 0x6 */ u16 unk_0x6;
+    /* 0x6 */ u16 uniqueMatNum;
     /* 0x8 */ NaviJ3DMaterial** materials;
     /* 0xC */ NaviJUTNameTab* materialNames;
-    /* 0x10 */ u8 unk_0x10[0xC];
+    /* 0x10 */ NaviJ3DMaterial* uniqueMaterials; // array of uniqueMatNum, or NULL
+    /* 0x14 */ u8 unk_0x14[8];
     /* 0x1C */ u16 locked; // TRUE: the materials' display lists can't be changed
     /* 0x1E */ u8 unk_0x1E[2];
 }; // size 0x20

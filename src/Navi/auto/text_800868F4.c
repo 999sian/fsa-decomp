@@ -3,9 +3,9 @@
 
 extern char lbl_802C5144[];
 extern char lbl_802C5138[];
-extern "C" void* fn_8008065C(void* p);
+extern "C" void* __ct__11daTtr_HIO_cFv(void* p);
 extern "C" void fn_80086880(void* p, short param_2);
 extern "C" void __register_global_object(void* object, void* destructor, void* regmem);
 extern "C" void fn_800868F4(void) {
-    __register_global_object(fn_8008065C(lbl_802C5144), (void*)fn_80086880, lbl_802C5138);
+    __register_global_object(__ct__11daTtr_HIO_cFv(lbl_802C5144), (void*)fn_80086880, lbl_802C5138);
 }

@@ -23,7 +23,7 @@ struct Picture_800CFB90 : VObj_800D02D8 {
     virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
     virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
     virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
-    virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
+    virtual void v20(); virtual void v21(); virtual void setTransform(void*); virtual void setColorAnm(void*);
     virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27();
     virtual void v28(); virtual void v29(); virtual void v30(); virtual void v31();
     virtual void v32(); virtual void v33(); virtual void v34(); virtual void v35();
@@ -39,6 +39,22 @@ struct Picture_800CFB90 : VObj_800D02D8 {
     u8 pad[0xac];
     u8 visible;
 };
+struct QuizPicture : Picture_800CFB90 {
+    virtual void v67(); virtual void v68(); virtual void v69();
+    virtual void v70(); virtual void v71(); virtual void v72(); virtual void v73();
+    struct Color { u32 rgba; };
+    virtual void setColors(Color, Color);
+};
+struct QuizFontSize { f32 width, height; };
+static inline void setQuizFontSize(J2DPane* pane, QuizFontSize size, f32 minimum) {
+    QuizFontSize* font = (QuizFontSize*)((u8*)pane + 0x11c);
+    f32 width = size.width;
+    f32 height = size.height;
+    font->width = width > minimum ? width : minimum;
+    font->height = height > minimum ? height : minimum;
+}
+extern "C" void* fn_800D0544(void*, void*);
+extern "C" void fn_8017A4F8(void*);
 extern f32 lbl_80300F48;
 extern f64 lbl_80300F58;
 extern "C" f32 NaviQuizScreen_getCurveRate(u8* p, s32 idx, s32 t, s32 b, f32 from, f32 to);
@@ -241,6 +257,53 @@ extern "C" void NaviQuizScreen_slideOut(u8* self) {
         quiz->finished = TRUE;
     }
 }
+
+extern "C" f32* fn_80177B10(void*);
+extern "C" int fn_801E41AC(char*, const char*, ...);
+extern char lbl_802FD4A8[8];
+#pragma use_lmw_stmw off
+extern "C" void fn_800CF4C8(u8* self) {
+    int j, i;
+    char name[16];
+    ((NaviQuizScreen*)self)->flags = 0;
+    fn_801E41AC(name, lbl_802FD4A8, *(s32*)(lbl_802BB0FC+0x12c)+1);
+    NaviQuizScreen* p = (NaviQuizScreen*)self;
+    ((Picture_800CFB90*)p->numberPane)->changeTexture(fn_800D0544(p, name), 0);
+    if (!p->titleSlideDone) p->titleSliding = 1;
+    p->unk_0x286 = 0;
+    p->playAnswerAnm = 0;
+    p->playPictureAnm = 0;
+    p->pictureAnmFrame = 0;
+    for (i=0; i<4; i++) p->answers[i].picture->visible = 0;
+    if (p->answerNo != NAVI_QUIZ_NO_ANSWER) {
+        p->answerColorAnmFrame = 0;
+        ((f32*)p->answerColorAnm)[2] = p->answerColorAnmFrame;
+        fn_8017A4F8(p->screen);
+        ((Picture_800CFB90*)p->answers[p->answerNo].waku[0])->setColorAnm(0);
+        p->linkAnmFrame = 0;
+        ((f32*)p->linkAnm)[2] = p->linkAnmFrame;
+        fn_80178998(p->linkPanes[p->answerNo][0]);
+        ((Picture_800CFB90*)p->linkPanes[p->answerNo][0])->setTransform(0);
+        f32 zero = lbl_80300F38;
+        for (i=0; i<4; i++) {
+            *p->answerTexts[i] = 0;
+            setQuizFontSize(p->answers[i].text, *(QuizFontSize*)&p->fontWidth, zero);
+            for (j=0; j<3; j++) {
+                f32 y = fn_80177B10(p->rupeePanes[i][j])[1];
+                p->rupeePanes[i][j]->move(p->rupeeX[i][j], y);
+                p->rupeePanes[i][j]->visible = 0;
+            }
+            for (int k=0; k<4; k++) {
+                p->linkPanes[i][k]->visible = 0;
+                p->batuPanes[i][k]->visible = 0;
+            }
+            for (j=0; j<5; j++) {
+                ((QuizPicture*)p->answers[i].waku[j])->setColors(*(QuizPicture::Color*)&p->blackColors[i][j], *(QuizPicture::Color*)&p->whiteColors[i][j]);
+            }
+        }
+    }
+}
+#pragma use_lmw_stmw reset
 
 extern "C" void* fn_800D0544(void*, void*);
 extern "C" s32 fn_80021994(void*);

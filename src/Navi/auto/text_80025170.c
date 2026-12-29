@@ -43,6 +43,21 @@ struct StateObj_800274C8 {
 struct NaviSlot34 { NaviEnt18 e[2]; s16 cur; s16 next; };
 extern u8 lbl_802BC618[];
 extern u8 lbl_802BBD28[];
+struct NaviComPacket {
+    u8 input3Lo : 2;
+    u8 input2Hi : 6;
+    u8 input2Lo : 4;
+    u8 input1Hi : 4;
+    u8 input1Lo : 6;
+    u8 input0Hi : 2;
+    u8 input0Lo;
+    u16 data : 12;
+    u16 state : 4;
+    u8 sequence;
+    u8 input3Hi;
+    u32 payload[2];
+    u32 checksum;
+};
 extern u8 lbl_802BC548[];
 extern u8 lbl_802BE378[];
 extern char lbl_802FBDB8[6];
@@ -301,6 +316,64 @@ extern "C" void fn_80025878(u8* p) {
     }
 }
 
+extern "C" int fn_800264AC(u8);
+extern "C" void fn_800263B4(NaviEnt1C*, u8);
+extern "C" void fn_800264D4(u8);
+extern "C" void fn_80026448(u8);
+extern "C" u16 fn_80026248(u8);
+extern "C" void fn_80015870(u8*);
+extern "C" BOOL NaviGbaCom_runActive(NaviGbaCom*, int);
+#pragma optimization_level 4
+extern "C" void fn_800258D4(u8* p) {
+    extern void NaviPad_setGbaButtons(u8, int);
+    extern u8 lbl_802BB0FC[], lbl_802BB918[];
+    u8* base = lbl_802BB918;
+    if ((s32)g_NaviComReady == 1) {
+        volatile u8 i;
+        for (i = 0; i < 4; i++) {
+            int offset = i * 0xd4 + 0x40;
+            fn_80015870(p + offset);
+        }
+        u8* events = base + 0xdb0;
+        u8* flags = base + 0x21f0;
+        u32* current = (u32*)(base + 0x3270);
+        u32* previous = (u32*)(base + 0x3280);
+        for (i = 0; i < 4; i++) {
+            if ((u32)fn_800264AC(i)) {
+                NaviEnt1C packet, tmp;
+                fn_800263B4(&tmp, i);
+                packet = tmp;
+                fn_800264D4(i);
+                fn_80026448(i);
+                u8* bytes = (u8*)&packet;
+                NaviPad_setGbaButtons(i, (u16)(bytes[3] | ((bytes[2] & 3) << 8)));
+                *(u16*)(lbl_802BB0FC + i * 0x4c + 0x1a4) = *(u16*)(bytes + 6);
+                *(u16*)(lbl_802BB0FC + i * 0x4c + 0x1a6) = *(u16*)(bytes + 4);
+                *(int*)(lbl_802BB0FC + i * 0x14 + 0x84) = packet.a[2];
+                *(int*)(lbl_802BB0FC + i * 0x14 + 0x88) = packet.a[3];
+                *(int*)(lbl_802BB0FC + i * 0x14 + 0x8c) = packet.a[4];
+                *(int*)(lbl_802BB0FC + i * 0x14 + 0x90) = packet.a[5];
+                *(int*)(lbl_802BB0FC + i * 0x14 + 0x94) = packet.a[6];
+            }
+            *(u16*)(lbl_802BB0FC + i * 2 + 0xe4) = fn_80026248(i);
+            lbl_802BB0FC[i * 0x4c + 0x1ed] = lbl_802FEDBC[i];
+            previous[i] = current[i];
+            for (int entry = 0, word = 0, j = 0; j < 108; entry += 12, word += 4, j++) {
+                if (*(int*)(events + (i * 0x510 + entry)) == 1)
+                    *(int*)(events + (i * 0x510 + entry)) = 0;
+                if (flags[i * 0x21c + j + 0x1b0]) {
+                    flags[i * 0x21c + j + 0x1b0] = 0;
+                    *(int*)(lbl_802BB0FC + i * 4 + 0xd4) = *(int*)(flags + (i * 0x21c + word));
+                }
+            }
+        }
+        u8* channel = p + 0x40;
+        for (i = 0; i < 4; i++, channel += 0xd4)
+            NaviGbaCom_runActive((NaviGbaCom*)channel, (int)(p + 0x390));
+    }
+}
+#pragma optimization_level reset
+#pragma opt_propagation reset
 extern "C" s32 fn_80025DE4(void);
 extern "C" void NaviPad_setGbaButtons(u8, int);
 extern u8 lbl_802BB0FC[];
@@ -499,16 +572,18 @@ extern "C" void fn_800261D4(u8 i, u16 param_2) {
     *(u16*)(p + 0x200) = param_2;
 }
 
-extern "C" void fn_80026248(u8 i) {
+extern "C" u16 fn_80026248(u8 i) {
     u8* c;
     u8* p = lbl_802BE378 + i * 0x204;
     u8 n = p[0x202];
-    if (*(u16*)(p + n * 2) == 0) {
-        return;
+    u16 value = *(u16*)(p + n * 2);
+    if (value == 0) {
+        return value;
     }
     *(u16*)(p + n * 2) = 0;
     c = p + 0x202;
     (*c)++;
+    return value;
 }
 
 extern "C" void fn_8002628C(u8 i, s32 j, u32 v) {
@@ -736,6 +811,68 @@ extern "C" int fn_800268A4()
 	return 0;
 }
 
+extern "C" u8 fn_800275B8(u8*);
+#pragma opt_loop_invariants off
+extern "C" void fn_800268AC(void) {
+    NaviComPacket msg;
+    u32 input[4];
+    u8 i;
+    for (i = 0; i < 4; i++) {
+        if ((u8)(*(volatile u8*)&lbl_802FED9D & (u8)(1 << i))) input[i] = ((u32*)lbl_802BBD28)[i];
+        else input[i] = 0;
+    }
+    msg.input0Lo = input[0];
+    msg.input0Hi = input[0] >> 8;
+    msg.input1Lo = input[1] & 63;
+    msg.input1Hi = input[1] >> 6;
+    msg.input2Lo = input[2];
+    msg.input2Hi = input[2] >> 4;
+    msg.input3Lo = input[3];
+    msg.input3Hi = input[3] >> 2;
+    msg.sequence = (*(volatile u8*)&lbl_802FEDA0);
+    ++(*(volatile u8*)&lbl_802FEDA0);
+    msg.state = (u8)*(u32*)(lbl_802B7CA0 + 0x3444);
+    if (!fn_800275B8(&lbl_802FEDC1)) {
+        ++lbl_802FEDC0;
+        lbl_802FEDC0 &= 3;
+        lbl_802FEDC1 = lbl_802FFD08[lbl_802FEDC0];
+    }
+    u32* packet = (u32*)&msg;
+    u32 bits = (lbl_802FEDC0 & 3) << 10;
+    u32* flags = (u32*)(lbl_802BB0FC + 0x4c);
+    if (*flags & 1) {
+        *flags &= ~1;
+        msg.data = bits | (*(u32*)(lbl_802BB0FC + 0xf4) & 1023);
+    } else {
+        msg.data = bits;
+    }
+    if (*flags & 2) {
+        *flags &= ~2;
+        packet[2] = *(u32*)(lbl_802BB0FC + 0x7c);
+        packet[3] = *(u32*)(lbl_802BB0FC + 0x80);
+    } else {
+        packet[2] = packet[3] = 0;
+    }
+    packet[i] = packet[0] + packet[1] + packet[2] + packet[3];
+    for (i = 0; i < 4; i++) {
+        if ((u8)(*(volatile u8*)&lbl_802FED9D & (u8)(1 << i))) {
+            u8* q = lbl_802BC548 + i * 0x34;
+            *(u32*)(q + ((*(volatile s16*)(q + 0x32)) * 24 + 0)) = packet[0];
+            *(u32*)(q + ((*(volatile s16*)(q + 0x32)) * 24 + 4)) = packet[1];
+            *(u32*)(q + ((*(volatile s16*)(q + 0x32)) * 24 + 8)) = packet[2];
+            *(u32*)(q + ((*(volatile s16*)(q + 0x32)) * 24 + 12)) = packet[3];
+            *(u32*)(q + ((*(volatile s16*)(q + 0x32)) * 24 + 16)) = packet[4];
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        if ((u8)(*(volatile u8*)&lbl_802FED9D & (u8)(1 << i))) {
+            u8* q = lbl_802BC548 + i * 0x34;
+            *(u32*)(q + ((*(volatile s16*)(q + 0x32)) * 24 + 20)) = 1;
+            if (++(*(volatile s16*)(q + 0x32)) >= 2) (*(volatile s16*)(q + 0x32)) = 0;
+        }
+    }
+}
+#pragma opt_loop_invariants reset
 extern "C" void fn_80026BD8(u8 idx) {
     u32* w = (u32*)(lbl_802BC618 + idx * 0x2c);
     w[0] = 0;

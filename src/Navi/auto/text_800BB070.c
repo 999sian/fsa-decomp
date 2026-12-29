@@ -41,6 +41,7 @@ extern "C" void fn_8000829C(int, int);
 extern "C" void NaviSelectScreen_initPanes(u8*);
 
 #include "Navi/d_naviSelect.h"
+#include "Navi/d_particle.h"
 extern "C" void fn_8015AB1C(void* ptr);
 extern char lbl_802B7CA0[];
 extern f32 lbl_80300CE8;
@@ -409,6 +410,85 @@ extern "C" void fn_800BD3BC(void* param_1) {
         }
         *(f32*)(*(u8**)(p + 0xd8) + 8) = (f32)*(s32*)(p + 0xdc);
     }
+}
+
+extern f32 lbl_80300CFC, lbl_80300D00;
+#pragma opt_propagation off
+extern "C" void fn_800BD438(u8* p) {
+    f32 pos[3];
+    pos[0] = lbl_80300CFC;
+    pos[1] = lbl_80300D00;
+    pos[2] = *(f32*)(*(u8**)(lbl_802B7CA0 + 0x13e4) + 0xe0);
+    switch (p[0x40]) {
+    case 0:
+        if (g_dPa_control) {
+            dPa_control_set(g_dPa_control, 8, 0x4c, pos, 0, 0, NAVI_PA_ALPHA_OPAQUE, 0, 0, 0, 0);
+        }
+        if (g_dPa_control) {
+            dPa_control_set(g_dPa_control, 8, 0x4d, pos, 0, 0, NAVI_PA_ALPHA_OPAQUE, 0, 0, 0, 0);
+        }
+        break;
+    case 1:
+        pos[2] = lbl_80300CE8;
+        if (g_dPa_control) {
+            dPa_control_set(g_dPa_control, 8, 0x48, pos, 0, 0, NAVI_PA_ALPHA_OPAQUE, 0, 0, 0, 0);
+        }
+        if (g_dPa_control) {
+            dPa_control_set(g_dPa_control, 8, 0x49, pos, 0, 0, NAVI_PA_ALPHA_OPAQUE, 0, 0, 0, 0);
+        }
+        if (g_dPa_control) {
+            dPa_control_set(g_dPa_control, 8, 0x4a, pos, 0, 0, NAVI_PA_ALPHA_OPAQUE, 0, 0, 0, 0);
+        }
+        if (g_dPa_control) {
+            dPa_control_set(g_dPa_control, 8, 0x4b, pos, 0, 0, NAVI_PA_ALPHA_OPAQUE, 0, 0, 0, 0);
+        }
+        break;
+    case 2:
+        pos[2] = lbl_80300CE8;
+        if (g_dPa_control) {
+            dPa_control_set(g_dPa_control, 8, 0x44, pos, 0, 0, NAVI_PA_ALPHA_OPAQUE, 0, 0, 0, 0);
+        }
+        if (g_dPa_control) {
+            dPa_control_set(g_dPa_control, 8, 0x45, pos, 0, 0, NAVI_PA_ALPHA_OPAQUE, 0, 0, 0, 0);
+        }
+        if (g_dPa_control) {
+            dPa_control_set(g_dPa_control, 8, 0x46, pos, 0, 0, NAVI_PA_ALPHA_OPAQUE, 0, 0, 0, 0);
+        }
+        if (g_dPa_control) {
+            dPa_control_set(g_dPa_control, 8, 0x47, pos, 0, 0, NAVI_PA_ALPHA_OPAQUE, 0, 0, 0, 0);
+        }
+        break;
+    }
+}
+#pragma opt_propagation reset
+extern "C" int fn_800BD710(void* param_1, s16 param_2, f32 param_3, f32 param_4, u8 param_5, u32 unused, s32 param_7) {
+    u8* p = (u8*)param_1;
+    if (param_2 < 0) {
+        return 0;
+    }
+    s32 idx = param_2;
+    s32 max = param_5;
+    if (idx > max) {
+        return 1;
+    }
+    f32 rate = fn_800BDD94(param_1, max, idx);
+    f32 d = rate * (param_4 - param_3);
+    (*(VObj_800BD938**)(p + 0x14))->v4(*(f32*)(p + 0x18) + (param_3 + d), *(f32*)(p + 0x1c));
+    (*(VObj_800BD938**)(p + 0xbc))->v4(*(f32*)(p + 0xc0) + (param_3 + d), *(f32*)(p + 0xc4));
+    if (param_7 != 2) {
+        if (param_7 == 1) {
+            rate = lbl_80300D04 - rate;
+        }
+        (*(VObj_800BD938**)(p + 0x14))->v9((s32)((f32)p[0x20] * rate));
+        (*(VObj_800BD938**)(p + 0xbc))->v9((s32)((f32)p[0xc8] * rate));
+        s32 side = p[0xb8];
+        f32 alpha = p[0x98 + side];
+        ((VObj_800BD938**)(p + 0x90))[side]->v9((s32)(alpha * rate));
+        side = p[0xb8];
+        alpha = p[0xac + side];
+        ((VObj_800BD938**)(p + 0xa4))[side]->v9((s32)(alpha * rate));
+    }
+    return 0;
 }
 
 extern "C" int fn_800BD938(void* param_1, s16 param_2, f32 param_3, f32 param_4, u8 param_5, u32 unused, s32 param_7) {

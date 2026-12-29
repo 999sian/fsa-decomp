@@ -21,7 +21,7 @@ struct VObj_801A7A38 {
 extern "C" void fn_801E10DC(void* p);
 extern u8 lbl_8029B188[];
 
-extern "C" void fn_801A59E8(void);
+extern "C" void fn_801A59E8(u8*, Mtx);
 extern "C" void fn_801E012C(void);
 extern "C" void fn_801A66A8(u8* param_1, s32 param_2);
 extern "C" void fn_801A670C(u8* param_1, s32 param_2);
@@ -58,8 +58,192 @@ extern "C" void fn_801A598C(u8* param_1, s32 param_2) {
     }
 }
 
-extern "C" void fn_801A59C8(void) {
-    fn_801A59E8();
+extern "C" void fn_801A59C8(u8* p, Mtx view) {
+    fn_801A59E8(p, view);
+}
+
+extern Mtx lbl_8029AFC0, lbl_8029AFF0;
+extern "C" void fn_8019349C(void*, void*, Mtx);
+extern "C" void fn_80193604(void*, Mtx);
+extern "C" void fn_80193550(void*, void*, Mtx);
+extern "C" void fn_801936B4(void*, Mtx);
+extern "C" void fn_8019381C(Mtx, void*, Mtx);
+extern "C" void fn_801C5DA8(Mtx, Mtx, Mtx);
+extern "C" void fn_801A59E8(u8* p, Mtx view) {
+    Mtx44 a;
+    Mtx44 b;
+    u32 maya = (p[1] >> 7) & 1;
+    switch (p[1] & 0x3f) {
+    case 8:
+    case 9:
+    case 11:
+        if (maya == 0) {
+            fn_8019349C(p + 0x10, p + 4, b);
+        } else if (maya == 1) {
+            fn_80193604(p + 0x10, b);
+        }
+        fn_801C5DA8(b, lbl_8029AFC0, b);
+        fn_8019381C(b, p + 0x24, a);
+        fn_801C5DA8(a, view, (MtxPtr)(p + 0x64));
+        break;
+    case 7:
+        if (maya == 0) {
+            fn_8019349C(p + 0x10, p + 4, a);
+        } else if (maya == 1) {
+            fn_80193604(p + 0x10, a);
+        }
+        fn_801C5DA8(a, lbl_8029AFC0, a);
+        fn_801C5DA8(a, view, (MtxPtr)(p + 0x64));
+        break;
+    case 10:
+        if (maya == 0) {
+            fn_80193550(p + 0x10, p + 4, b);
+        } else if (maya == 1) {
+            fn_801936B4(p + 0x10, b);
+        }
+        fn_801C5DA8(b, lbl_8029AFF0, b);
+        fn_8019381C(b, p + 0x24, a);
+        fn_801C5DA8(a, view, (MtxPtr)(p + 0x64));
+        break;
+    case 6:
+        if (maya == 0) {
+            fn_80193550(p + 0x10, p + 4, a);
+        } else if (maya == 1) {
+            fn_801936B4(p + 0x10, a);
+        }
+        fn_801C5DA8(a, lbl_8029AFF0, a);
+        fn_801C5DA8(a, view, (MtxPtr)(p + 0x64));
+        break;
+    case 1:
+        if (maya == 0) {
+            fn_80193550(p + 0x10, p + 4, a);
+        } else if (maya == 1) {
+            fn_801936B4(p + 0x10, a);
+        }
+        fn_801C5DA8(a, view, (MtxPtr)(p + 0x64));
+        break;
+    case 2:
+    case 3:
+    case 5:
+        if (maya == 0) {
+            fn_80193550(p + 0x10, p + 4, b);
+        } else if (maya == 1) {
+            fn_801936B4(p + 0x10, b);
+        }
+        fn_8019381C(b, p + 0x24, a);
+        fn_801C5DA8(a, view, (MtxPtr)(p + 0x64));
+        break;
+    case 4:
+        if (maya == 0) {
+            fn_80193550(p + 0x10, p + 4, b);
+        } else if (maya == 1) {
+            fn_801936B4(p + 0x10, b);
+        }
+        fn_8019381C(b, p + 0x24, (MtxPtr)(p + 0x64));
+        break;
+    default:
+        if (maya == 0) {
+            fn_80193550(p + 0x10, p + 4, (MtxPtr)(p + 0x64));
+        } else if (maya == 1) {
+            fn_801936B4(p + 0x10, (MtxPtr)(p + 0x64));
+        }
+        break;
+    }
+}
+
+extern Mtx lbl_8029B050, lbl_8029B080;
+extern "C" void fn_801A5CD4(u8* p, Mtx view) {
+    Mtx44 a;
+    Mtx44 b;
+    u32 maya = (p[1] >> 7) & 1;
+    switch (p[1] & 0x3f) {
+    case 8:
+    case 11:
+        if (maya == 0) {
+            fn_8019349C(p + 0x10, p + 4, b);
+        } else if (maya == 1) {
+            fn_80193604(p + 0x10, b);
+        }
+        fn_801C5DA8(b, lbl_8029B050, b);
+        fn_8019381C(b, p + 0x24, a);
+        fn_801C5DA8(a, view, (MtxPtr)(p + 0x64));
+        break;
+    case 9:
+        if (maya == 0) {
+            fn_8019349C(p + 0x10, p + 4, b);
+        } else if (maya == 1) {
+            fn_80193604(p + 0x10, b);
+        }
+        fn_801C5DA8(b, lbl_8029B050, b);
+        fn_8019381C(b, p + 0x24, (MtxPtr)(p + 0x64));
+        break;
+    case 7:
+        if (maya == 0) {
+            fn_8019349C(p + 0x10, p + 4, a);
+        } else if (maya == 1) {
+            fn_80193604(p + 0x10, a);
+        }
+        fn_801C5DA8(a, lbl_8029B050, (MtxPtr)(p + 0x64));
+        break;
+    case 10:
+        if (maya == 0) {
+            fn_80193550(p + 0x10, p + 4, b);
+        } else if (maya == 1) {
+            fn_801936B4(p + 0x10, b);
+        }
+        fn_801C5DA8(b, lbl_8029B080, b);
+        fn_8019381C(b, p + 0x24, a);
+        fn_801C5DA8(a, view, (MtxPtr)(p + 0x64));
+        break;
+    case 6:
+        if (maya == 0) {
+            fn_80193550(p + 0x10, p + 4, a);
+        } else if (maya == 1) {
+            fn_801936B4(p + 0x10, a);
+        }
+        fn_801C5DA8(a, lbl_8029B080, (MtxPtr)(p + 0x64));
+        break;
+    case 1:
+        if (maya == 0) {
+            fn_80193550(p + 0x10, p + 4, (MtxPtr)(p + 0x64));
+        } else if (maya == 1) {
+            fn_801936B4(p + 0x10, (MtxPtr)(p + 0x64));
+        }
+        break;
+    case 2:
+    case 5:
+        if (maya == 0) {
+            fn_80193550(p + 0x10, p + 4, b);
+        } else if (maya == 1) {
+            fn_801936B4(p + 0x10, b);
+        }
+        fn_8019381C(b, p + 0x24, a);
+        fn_801C5DA8(a, view, (MtxPtr)(p + 0x64));
+        break;
+    case 3:
+        if (maya == 0) {
+            fn_80193550(p + 0x10, p + 4, b);
+        } else if (maya == 1) {
+            fn_801936B4(p + 0x10, b);
+        }
+        fn_8019381C(b, p + 0x24, (MtxPtr)(p + 0x64));
+        break;
+    case 4:
+        if (maya == 0) {
+            fn_80193550(p + 0x10, p + 4, b);
+        } else if (maya == 1) {
+            fn_801936B4(p + 0x10, b);
+        }
+        fn_8019381C(b, p + 0x24, (MtxPtr)(p + 0x64));
+        break;
+    default:
+        if (maya == 0) {
+            fn_80193550(p + 0x10, p + 4, (MtxPtr)(p + 0x64));
+        } else if (maya == 1) {
+            fn_801936B4(p + 0x10, (MtxPtr)(p + 0x64));
+        }
+        break;
+    }
 }
 
 extern "C" BOOL fn_801A602C(u8* param_1) {

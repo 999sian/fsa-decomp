@@ -42,7 +42,9 @@ struct NaviCamera {
     /* 0x170 */ Mtx invViewMtx;
     /* 0x1A0 */ Mtx44 projViewMtx;
     /* 0x1E0 */ Mtx viewMtxNoTrans; // viewMtx without its translation
-    /* 0x210 */ u8 unk_0x210[0x54];
+    /* 0x210 */ u8 unk_0x210[0x28];
+    /* 0x238 */ u8 phase[8];        // how far the loading of its files is (request_of_phase_process_class)
+    /* 0x240 */ u8 unk_0x240[0x24];
     /* 0x264 */ NaviCameraStateFunc stateFunc;
     /* 0x270 */ u8 unk_0x270[0x24];
     /* 0x294 */ Vec eyeStep;    // added to eye each frame of an ordered move

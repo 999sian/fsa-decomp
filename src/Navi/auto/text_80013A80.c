@@ -52,6 +52,8 @@ extern "C" s32 fn_8002663C(void);
 extern "C" void fn_80026630(void);
 extern "C" void fn_800266A8(void);
 extern s32 lbl_802FED98;
+extern u8 lbl_802B7CA0[];
+extern "C" u32 fn_80015C28(u32);
 extern s8 lbl_802FEBE8[4]; // per player
 extern "C" void fn_80015B1C(void* p);
 extern struct Unk80204EA4 lbl_80204F64;
@@ -533,6 +535,89 @@ extern "C" void fn_80014790(void* p, s32 arg) {
         }
     }
     (self->*self->m_func)(a);
+}
+
+extern "C" s32 fn_800266DC();
+extern "C" u8 fn_80026694();
+extern "C" void fn_80026758();
+extern "C" u32 fn_80026DFC(u8);
+extern "C" u32 fn_80026D3C(u8);
+extern "C" void fn_80026610(u8);
+extern StateFunc_80014790 lbl_80204ED4, lbl_80204EE0;
+extern "C" s32 fn_8001487C(StateObj_80014790* self) {
+    s32 mode;
+    u32 color;
+    u8* p = (u8*)self;
+    if (self->m_state == 0) {
+        p[0x60] = 16;
+        p[0x5a] = 0;
+        self->m_state++;
+    } else if (self->m_state != -1) {
+        mode = fn_800266DC();
+        if (lbl_802B7CA0[0x344c]) {
+            if (!mode) {
+                if (p[0x57] == 1) {
+                    fn_80015A00(p);
+                    *(u32*)(p + 0x28) = 0xefefefef;
+                } else {
+                    *(u32*)(p + 0x28) = 0xffffffff;
+                }
+            } else {
+                lbl_802FED98 = 0xafafaf00;
+                fn_80026758();
+            }
+        } else if ((u32)lbl_802FED98 == 0) {
+            if (!fn_80026694() || !mode) {
+                if (p[0x57] == 1) {
+                    fn_80015A00(p);
+                    *(u32*)(p + 0x28) = 0xefefefef;
+                } else {
+                    *(u32*)(p + 0x28) = 0xffffffff;
+                }
+            } else {
+                u32 value = 0xafafaf00;
+                if (mode == 2)
+                    value = 0xcfcfcf00;
+                lbl_802FED98 = value;
+                fn_80026758();
+            }
+        }
+        color = lbl_802FED98;
+        if (color) {
+            if (fn_80026DFC(p[0x50])) {
+                color |= fn_80026D3C(p[0x50]);
+                StateFunc_80014790 f = lbl_80204ED4;
+                if (self->m_func != f) {
+                    if (self->m_func) {
+                        self->m_state = -1;
+                        (self->*self->m_func)(0);
+                    }
+                    self->m_func = f;
+                    self->m_state = 0;
+                    (self->*self->m_func)(0);
+                }
+            } else {
+                StateFunc_80014790 f = lbl_80204EE0;
+                if (self->m_func != f) {
+                    if (self->m_func) {
+                        self->m_state = -1;
+                        (self->*self->m_func)(0);
+                    }
+                    self->m_func = f;
+                    self->m_state = 0;
+                    (self->*self->m_func)(0);
+                }
+            }
+            *(u32*)(p + 0x28) = fn_80015C28(color);
+            fn_80026610(p[0x50]);
+            if (fn_8002663C()) {
+                lbl_802FED98 = 0;
+                fn_80026630();
+                fn_800266A8();
+            }
+        }
+    }
+    return 1;
 }
 
 extern "C" u32 fn_80015C28(u32);

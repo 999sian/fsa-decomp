@@ -29,6 +29,28 @@ struct SaveMgr_800F0C44 {
  * Finds the place (from 0) a new score takes in one of a course's rankings, behind the scores that are as good.
  * Returns -1 if it doesn't get in; it has to beat the last place for that.
  */
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" void fn_800F0044(NaviSaveData* save, int ranking, int course, int place, u16 score, u8 name0, u8 name1, u8 flags, u8 hi, u8 lo) {
+    for (int i = NAVI_RANKING_PLACE_NUM - 2; i >= place; --i) {
+        save->rankingScores[ranking][course][i + 1] = save->rankingScores[ranking][course][i];
+        save->rankingNames[ranking][course][i + 1][0] = save->rankingNames[ranking][course][i][0];
+        save->rankingNames[ranking][course][i + 1][1] = save->rankingNames[ranking][course][i][1];
+        save->unk_0x7D4[ranking][course][i + 1] = save->unk_0x7D4[ranking][course][i];
+        if (ranking == 1) {
+            save->unk_0x8C4[course][i + 1] = save->unk_0x8C4[course][i];
+        }
+    }
+    save->rankingScores[ranking][course][place] = score;
+    save->rankingNames[ranking][course][place][0] = name0;
+    save->rankingNames[ranking][course][place][1] = name1;
+    save->unk_0x7D4[ranking][course][place] = flags;
+    if (ranking == 1) {
+        save->unk_0x8C4[course][place] = ((hi & 0xf) << 4) | (lo & 0xf);
+    }
+}
+#pragma pop
+
 extern "C" int NaviSave_getRankingPlace(NaviSaveData* save, int ranking, int course, u16 score) {
     if (score <= save->rankingScores[ranking][course][NAVI_RANKING_PLACE_NUM - 1]) return -1;
     if (score > save->rankingScores[ranking][course][0]) return 0;
@@ -186,6 +208,80 @@ extern "C" void fn_800F1C74(u8* p, int stage) {
     }
     *(int*)(p + 0xcc) = i;
 }
+
+extern u32 lbl_802FC710;
+extern "C" int fn_800F1D78(u8* p) {
+    int total[9], available[9];
+    int count = 0, groups = 0;
+    int result, pick;
+    int i, j;
+    for (i = 0; i < 9; i++) {
+        total[i] = 0;
+        available[i] = 0;
+    }
+    for (i = 0; i < *(int*)(p + 0xcc); i++) {
+        if (!(p[0xec + i] & 3)) {
+            for (j = 0; j < *(int*)(p + 0xcc); j++) {
+                if ((p[0xec + j] & 3) &&
+                    *(s16*)(p + i * 4 + 8) == *(s16*)(p + j * 4 + 8) &&
+                    *(s16*)(p + i * 4 + 10) == *(s16*)(p + j * 4 + 10)) {
+                    p[0xec + i] |= 4;
+                }
+            }
+        }
+    }
+    for (i = 0; i < *(int*)(p + 0xcc); i++) {
+        total[p[0xfc + i]]++;
+        if (!(p[0xec + i] & 7)) {
+            count++;
+            available[p[0xfc + i]]++;
+        }
+    }
+    for (i = 0; i < 9; i++) {
+        if (total[i] && total[i] == available[i]) groups++;
+    }
+    if (groups) {
+        pick = (groups * ((lbl_802FC710 = lbl_802FC710 * 1664525 + 1013904223) & 0x7fff)) >> 15;
+        for (i = 0; i < 9; i++) {
+            if (total[i] && total[i] == available[i]) {
+                if (pick) {
+                    pick--;
+                    continue;
+                }
+                pick = (total[i] * ((lbl_802FC710 = lbl_802FC710 * 1664525 + 1013904223) & 0x7fff)) >> 15;
+                for (j = 0; j < *(int*)(p + 0xcc); j++) {
+                    int group = p[0xfc + j];
+                    if (group == i) {
+                        if (pick) {
+                            pick--;
+                        } else {
+                            result = j;
+                            goto done;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    pick = (count * ((lbl_802FC710 = lbl_802FC710 * 1664525 + 1013904223) & 0x7fff)) >> 15;
+    for (i = 0; i < *(int*)(p + 0xcc); i++) {
+        if (!(p[0xec + i] & 7)) {
+            if (pick) {
+                pick--;
+            } else {
+                result = i;
+                goto done;
+            }
+        }
+    }
+    result = 0;
+done:
+    for (i = 0; i < *(int*)(p + 0xcc); i++) {
+        p[0xec + i] &= ~4;
+    }
+    return result;
+}
+
 #pragma pop
 extern "C" u8 fn_800F26B0(u8* param_1, s32 param_2) {
     s32 v = *(s32*)(param_1 + 0xd8);

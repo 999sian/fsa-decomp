@@ -1,4 +1,14 @@
 #include "types.h"
+extern "C" char lbl_80203B80[];
+extern "C" void OSReport_Error(const char*, ...);
+extern "C" void OSPanic(const char*, int, const char*, ...);
+extern "C" void fn_801AC4DC(void*, void*);
+extern "C" void* __nw__FUl(u32);
+struct Heap_8000E448 {
+    virtual void m0();
+    virtual void m1();
+    virtual u32 getHeapType();
+};
 struct Strip_8001199C {
     u8 pad[8];
     void* positions[2];
@@ -56,7 +66,7 @@ extern "C" u8 lbl_80301D1C[2];
 extern "C" void* lbl_802046F4[];
 extern "C" void* lbl_80204984[];
 extern "C" void fn_801AA6C0(void* p, s32 v);
-extern "C" void fn_800104BC(void* self, void* p2, f32 f, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10, u32 a11, u32 a12, u32 a13, u32 a14);
+extern "C" int fn_800104BC(void* self, void* p2, f32 f, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10, u32 a11, u32 a12, u32 a13, u32 a14);
 
 // Navi Trackers (framework.dol) code that had no source file yet.
 // .text 0x8000d404-0x80012630 (157 functions). split_file divides it into the game's real files.
@@ -75,6 +85,61 @@ extern "C" void* fn_8000D440(void* ptr, s16 param_2) {
     return ptr;
 }
 
+extern char g_j3dSys[];
+extern f32 lbl_802FF238;
+extern Vec lbl_802EE5C8;
+extern Mtx lbl_802EE58C;
+extern "C" void fn_801C5DA8(void*, void*, void*);
+extern "C" void fn_801C5D74(void*, void*);
+#pragma scheduling on
+extern "C" void fn_8000D47C(void* matrix, void* transform, u16 joint) {
+    f32* m = (f32*)matrix;
+    f32* a = (f32*)transform;
+    u8 unit;
+    if ((f32)__fabs(a[0] - lbl_802FFB68) < lbl_802FF238 &&
+        (f32)__fabs(a[1] - lbl_802FFB68) < lbl_802FF238 &&
+        (f32)__fabs(a[2] - lbl_802FFB68) < lbl_802FF238) {
+        (*(u8**)(*(char**)(*(char**)(g_j3dSys + 0x38) + 0x84) + 4))[joint] = 1;
+        unit = 1;
+    } else {
+        (*(u8**)(*(char**)(*(char**)(g_j3dSys + 0x38) + 0x84) + 4))[joint] = 0;
+        unit = 0;
+    }
+    m[3] = a[5];
+    m[7] = a[6];
+    m[11] = a[7];
+    if (!unit) {
+        f32 x = a[0], y = a[1], z = a[2];
+        m[0] *= x;
+        m[1] *= y;
+        m[2] *= z;
+        m[4] *= x;
+        m[5] *= y;
+        m[6] *= z;
+        m[8] *= x;
+        m[9] *= y;
+        m[10] *= z;
+    }
+    char* model = *(char**)(g_j3dSys + 0x38);
+    if ((*(u8***)(*(char**)(model + 4) + 0x28))[joint][0x17] == 1) {
+        f32 x = lbl_802FFB68 / lbl_802EE5C8.x;
+        f32 y = lbl_802FFB68 / lbl_802EE5C8.y;
+        f32 z = lbl_802FFB68 / lbl_802EE5C8.z;
+        m[0] *= x;
+        m[1] *= x;
+        m[2] *= x;
+        m[4] *= y;
+        m[5] *= y;
+        m[6] *= y;
+        m[8] *= z;
+        m[9] *= z;
+        m[10] *= z;
+    }
+    fn_801C5DA8(lbl_802EE58C, m, lbl_802EE58C);
+    fn_801C5D74(lbl_802EE58C, (*(Mtx**)(*(char**)(*(char**)(g_j3dSys + 0x38) + 0x84) + 12))[joint]);
+    lbl_802EE5C8 = *(Vec*)a;
+}
+#pragma scheduling reset
 extern "C" void fn_801B016C(void*, void*);
 extern "C" void fn_801B0240(void*, void*);
 extern "C" void fn_801AA6F0(void*);
@@ -107,10 +172,194 @@ extern "C" u8 fn_8000D6F4(void* self) {
     return (u8)result;
 }
 
+#pragma use_lmw_stmw off
+extern "C" int fn_8000D798(u8** self, void* model, u8* anim, int play, int mode, f32 speed, int start, int end) {
+    char* base = lbl_80203B80;
+    bool ok = !play;
+    if (!ok) {
+        ok = self[1] != nullptr;
+        if (!ok) {
+            if ((*(u32 (***) (void*))JKRHeap_sCurrentHeap)[4](JKRHeap_sCurrentHeap) != 0x534C4944) {
+            OSReport_Error(base);
+            ok = false;
+        } else {
+            ok = true;
+        }
+        }
+    }
+    if (ok) ok = model != nullptr;
+    if (ok) ok = anim != nullptr;
+    if (!ok) {
+        JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), base + 0x1c, 0x18b, lbl_802FB810, base + 0x54);
+        OSPanic(base + 0x1c, 0x18b, lbl_802FB814);
+    }
+    self[2] = anim;
+    fn_801AC4DC(self[2], model);
+    if (play) {
+        s16 maxFrame = *(s16*)(self[2]+6);
+        if (mode < 0) mode = self[2][4];
+        if (!self[1]) {
+            if ((*(u32 (***) (void*))JKRHeap_sCurrentHeap)[4](JKRHeap_sCurrentHeap) != 0x534C4944) {
+            OSReport_Error(base);
+            ok = false;
+        } else {
+            ok = true;
+        }
+            if (!ok) {
+                JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), base + 0x1c, 0x148, lbl_802FB810, base + 0x2c);
+        OSPanic(base + 0x1c, 0x148, lbl_802FB814);
+            }
+            u8* ctrl = (u8*)__nw__FUl(20);
+            if (ctrl) {
+                *(void***)ctrl = lbl_80204984;
+                fn_801AA6C0(ctrl, 0);
+            }
+            self[1] = ctrl;
+            if (!self[1]) return 0;
+        }
+        u8* p = self[1];
+        *(s16*)(p+6) = (s16)start;
+        *(f32*)(p+16) = (s16)start;
+        if ((s16)end < 0) fn_801AA6C0(self[1], maxFrame);
+        else fn_801AA6C0(self[1], end);
+        self[1][4] = mode;
+        *(f32*)(self[1]+12) = speed;
+        if (speed >= lbl_802FFB6C) *(f32*)(self[1]+16) = (s16)start;
+        else *(f32*)(self[1]+16) = *(s16*)(self[1]+8);
+        *(s16*)(self[1]+10) = *(f32*)(self[1]+16);
+        return 1;
+    }
+    return 1;
+}
+#pragma use_lmw_stmw reset
 extern "C" void mDoExt_bpkAnm_entry(void* self, void* arg, f32 value) {
     *(f32*)(*(u8**)((u8*)self + 8) + 8) = value;
     fn_801B016C(arg, *(void**)((u8*)self + 8));
 }
+
+extern "C" void fn_801ACD84(void*, void*);
+#pragma use_lmw_stmw off
+extern "C" int fn_8000DABC(u8** self, void* model, u8* anim, int play, int attr, f32 speed, int start, int end) {
+    int mode = attr;
+    char* base = lbl_80203B80;
+    bool ok = !play;
+    if (!ok) ok = self[1] != nullptr;
+        if (!ok) {
+            if ((*(u32 (***) (void*))JKRHeap_sCurrentHeap)[4](JKRHeap_sCurrentHeap) != 0x534C4944) {
+            OSReport_Error(base);
+            ok = false;
+        } else {
+            ok = true;
+        }
+        }
+    if (ok) ok = model != nullptr;
+    if (ok) ok = anim != nullptr;
+    if (!ok) {
+        JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), base + 0x1c, 0x1bc, lbl_802FB810, base + 0xb8);
+        OSPanic(base + 0x1c, 0x1bc, lbl_802FB814);
+    }
+    self[2] = anim;
+    fn_801ACD84(self[2], model);
+    if (play) {
+        s16 maxFrame = *(s16*)(self[2]+6);
+        if (mode < 0) mode = self[2][4];
+        if (!self[1]) {
+            if ((*(u32 (***) (void*))JKRHeap_sCurrentHeap)[4](JKRHeap_sCurrentHeap) != 0x534C4944) {
+            OSReport_Error(base);
+            ok = false;
+        } else {
+            ok = true;
+        }
+            if (!ok) {
+                JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), base + 0x1c, 0x148, lbl_802FB810, base + 0x2c);
+        OSPanic(base + 0x1c, 0x148, lbl_802FB814);
+            }
+            u8* ctrl = (u8*)__nw__FUl(20);
+            if (ctrl) {
+                *(void***)ctrl = lbl_80204984;
+                fn_801AA6C0(ctrl, 0);
+            }
+            self[1] = ctrl;
+            if (!self[1]) return 0;
+        }
+        u8* p = self[1];
+        *(s16*)(p+6) = (s16)start;
+        *(f32*)(p+16) = (s16)start;
+        if ((s16)end < 0) fn_801AA6C0(self[1], maxFrame);
+        else fn_801AA6C0(self[1], end);
+        self[1][4] = mode;
+        *(f32*)(self[1]+12) = speed;
+        if (speed >= lbl_802FFB6C) *(f32*)(self[1]+16) = (s16)start;
+        else *(f32*)(self[1]+16) = *(s16*)(self[1]+8);
+        *(s16*)(self[1]+10) = *(f32*)(self[1]+16);
+        return 1;
+    }
+    return 1;
+}
+#pragma use_lmw_stmw reset
+extern "C" void fn_801ACED4(void*, void*);
+#pragma use_lmw_stmw off
+extern "C" int fn_8000DE00(u8** self, void* model, u8* anim, int play, int attr, f32 speed, int start, int end) {
+    char* base = lbl_80203B80;
+    s16 mode = attr;
+    bool ok = play == 0;
+    if (!ok) {
+        bool allocated = self[1] != nullptr;
+        ok = allocated;
+        if (!ok) {
+            if ((*(u32 (***) (void*))JKRHeap_sCurrentHeap)[4](JKRHeap_sCurrentHeap) != 0x534C4944) {
+            OSReport_Error(base);
+            ok = false;
+        } else {
+            ok = true;
+        }
+        }
+    }
+    if (ok) ok = model != nullptr;
+    if (ok) ok = anim != nullptr;
+    if (!ok) {
+        JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), base + 0x1c, 0x1ec, lbl_802FB810, base + 0x11c);
+        OSPanic(base + 0x1c, 0x1ec, lbl_802FB814);
+    }
+    self[2] = anim;
+    fn_801ACED4(self[2], model);
+    if (play) {
+        s16 maxFrame = *(s16*)(self[2]+6);
+        if (mode < 0) mode = self[2][4];
+        if (!self[1]) {
+            if ((*(u32 (***) (void*))JKRHeap_sCurrentHeap)[4](JKRHeap_sCurrentHeap) != 0x534C4944) {
+            OSReport_Error(base);
+            ok = false;
+        } else {
+            ok = true;
+        }
+            if (!ok) {
+                JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), base + 0x1c, 0x148, lbl_802FB810, base + 0x2c);
+        OSPanic(base + 0x1c, 0x148, lbl_802FB814);
+            }
+            u8* ctrl = (u8*)__nw__FUl(20);
+            if (ctrl) {
+                *(void***)ctrl = lbl_80204984;
+                fn_801AA6C0(ctrl, 0);
+            }
+            self[1] = ctrl;
+            if (!self[1]) return 0;
+        }
+        u8* p = self[1];
+        *(s16*)(p+6) = (s16)start;
+        *(f32*)(p+16) = (s16)start;
+        if ((s16)end < 0) fn_801AA6C0(self[1], maxFrame);
+        else fn_801AA6C0(self[1], end);
+        self[1][4] = mode;
+        *(f32*)(self[1]+12) = speed;
+        if (speed >= lbl_802FFB6C) *(f32*)(self[1]+16) = (s16)start;
+        else *(f32*)(self[1]+16) = *(s16*)(self[1]+8);
+        *(s16*)(self[1]+10) = *(f32*)(self[1]+16);
+        return 1;
+    }
+    return 1;
+}
+#pragma use_lmw_stmw reset
 
 extern "C" void fn_801B033C(void*, void*);
 extern "C" void mDoExt_btkAnm_entry(void* self, void* arg, f32 value) {
@@ -118,11 +367,225 @@ extern "C" void mDoExt_btkAnm_entry(void* self, void* arg, f32 value) {
     fn_801B033C(arg, *(void**)((u8*)self + 8));
 }
 
+#pragma opt_propagation off
+extern "C" void fn_801AD598(void*, void*);
+#pragma use_lmw_stmw off
+extern "C" int fn_8000E124(u8** self, void* model, u8* anim, int play, int mode, f32 speed, int start, int end) {
+    char* base = lbl_80203B80;
+    bool ok = !play;
+    if (!ok) ok = self[1] != nullptr;
+    if (!ok) {
+            if ((*(u32 (***) (void*))JKRHeap_sCurrentHeap)[4](JKRHeap_sCurrentHeap) != 0x534C4944) {
+            OSReport_Error(base);
+            ok = false;
+        } else {
+            ok = true;
+        }
+    }
+    if (ok) ok = model != nullptr;
+    if (ok) ok = anim != nullptr;
+    if (!ok) {
+        JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), base + 0x1c, 0x21c, lbl_802FB810, base + 0x180);
+        OSPanic(base + 0x1c, 0x21c, lbl_802FB814);
+    }
+    self[2] = anim;
+    fn_801AD598(self[2], model);
+    if (play) {
+        s16 maxFrame = *(s16*)(self[2]+6);
+        if (mode < 0) mode = self[2][4];
+        if (!self[1]) {
+            if ((*(u32 (***) (void*))JKRHeap_sCurrentHeap)[4](JKRHeap_sCurrentHeap) != 0x534C4944) {
+            OSReport_Error(base);
+            ok = false;
+        } else {
+            ok = true;
+        }
+            if (!ok) {
+                JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), base + 0x1c, 0x148, lbl_802FB810, base + 0x2c);
+        OSPanic(base + 0x1c, 0x148, lbl_802FB814);
+            }
+            u8* ctrl = (u8*)__nw__FUl(20);
+            if (ctrl) {
+                *(void***)ctrl = lbl_80204984;
+                fn_801AA6C0(ctrl, 0);
+            }
+            self[1] = ctrl;
+            if (!self[1]) return 0;
+        }
+        u8* p = self[1];
+        *(s16*)(p+6) = (s16)start;
+        *(f32*)(p+16) = (s16)start;
+        if ((s16)end < 0) fn_801AA6C0(self[1], maxFrame);
+        else fn_801AA6C0(self[1], end);
+        self[1][4] = mode;
+        *(f32*)(self[1]+12) = speed;
+        if (speed >= lbl_802FFB6C) *(f32*)(self[1]+16) = (s16)start;
+        else *(f32*)(self[1]+16) = *(s16*)(self[1]+8);
+        *(s16*)(self[1]+10) = *(f32*)(self[1]+16);
+        return 1;
+    }
+    return 1;
+}
+#pragma use_lmw_stmw reset
+#pragma opt_propagation reset
+
 extern "C" void fn_801B05E0(void*, void*);
 extern "C" void mDoExt_brkAnm_entry(void* self, void* arg, f32 value) {
     *(f32*)(*(u8**)((u8*)self + 8) + 8) = value;
     fn_801B05E0(arg, *(void**)((u8*)self + 8));
 }
+
+extern void* lbl_8029B5F8[];
+#pragma use_lmw_stmw off
+extern "C" int fn_8000E448(u8** obj, void* model, u8* anim, int play, int mode, f32 speed, int start, int end, bool reuse) {
+    u8** self = obj;
+    bool ok = reuse;
+    char* base = lbl_80203B80;
+    if (!ok) {
+            if (((Heap_8000E448*)JKRHeap_sCurrentHeap)->getHeapType() != 0x534C4944) {
+            OSReport_Error(base);
+            ok = false;
+        } else {
+            ok = true;
+        }
+    }
+    if (ok) ok = model != nullptr;
+    if (ok) ok = anim != nullptr;
+    if (!ok) {
+        JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), base + 0x1c, 0x24a, lbl_802FB810, base + 0x1e4);
+        OSPanic(base + 0x1c, 0x24a, lbl_802FB814);
+    }
+    self[2] = anim;
+    if (!reuse) {
+        u8* calc = (u8*)__nw__FUl(12);
+        if (calc) {
+            u8* anm = self[2];
+            *(void***)calc = lbl_8029B5F8;
+            *(u8**)(calc+4) = anm;
+            *(u32*)(calc+8) = 1;
+        }
+        self[3] = calc;
+        if (!self[3]) return 0;
+    } else {
+        *(u8**)(self[3]+4) = self[2];
+    }
+    if (play) {
+        s16 maxFrame = *(s16*)(self[2]+6);
+        int attr;
+        if (mode < 0) attr = self[2][4];
+        else attr = mode;
+        if (!self[1]) {
+            if (((Heap_8000E448*)JKRHeap_sCurrentHeap)->getHeapType() != 0x534C4944) {
+            OSReport_Error(base);
+            ok = false;
+        } else {
+            ok = true;
+        }
+            if (!ok) {
+                JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), base + 0x1c, 0x148, lbl_802FB810, base + 0x2c);
+        OSPanic(base + 0x1c, 0x148, lbl_802FB814);
+            }
+            u8* ctrl = (u8*)__nw__FUl(20);
+            if (ctrl) {
+                *(void***)ctrl = lbl_80204984;
+                fn_801AA6C0(ctrl, 0);
+            }
+            self[1] = ctrl;
+            if (!self[1]) return 0;
+        }
+        u8* p = self[1];
+        *(s16*)(p+6) = (s16)start;
+        *(f32*)(p+16) = (s16)start;
+        if ((s16)end < 0) fn_801AA6C0(self[1], maxFrame);
+        else fn_801AA6C0(self[1], end);
+        self[1][4] = attr;
+        *(f32*)(self[1]+12) = speed;
+        if (speed >= 0.0f) *(f32*)(self[1]+16) = (s16)start;
+        else *(f32*)(self[1]+16) = *(s16*)(self[1]+8);
+        *(s16*)(self[1]+10) = *(f32*)(self[1]+16);
+        return 1;
+    }
+    return 1;
+}
+
+#pragma push
+#pragma opt_propagation off
+#pragma scheduling on
+#pragma use_lmw_stmw off
+extern "C" int fn_8000E7B0(u8** self, u8* anim, int play, int mode, f32 speed, int start, int end, bool reuse) {
+    extern void* lbl_802048F0[];
+    char* base = lbl_80203B80;
+    bool ok = reuse;
+    if (!ok) {
+            if (((Heap_8000E448*)JKRHeap_sCurrentHeap)->getHeapType() != 0x534C4944) {
+            OSReport_Error(base);
+            ok = false;
+        } else {
+            ok = true;
+        }
+    }
+    if (ok) ok = anim != nullptr;
+    if (!ok) {
+        JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), base + 0x1c, 0x27e, lbl_802FB810, base + 0x228);
+        OSPanic(base + 0x1c, 0x27e, lbl_802FB814);
+    }
+    self[2] = anim;
+    if (!reuse) {
+        u8* calc = (u8*)__nw__FUl(12);
+        if (calc) {
+            u8* anm = self[2];
+            *(void***)calc = lbl_80204948;
+            *(void***)calc = lbl_8020491C;
+            *(u8**)(calc+4) = anm;
+            *(void***)calc = lbl_802048F0;
+        }
+        self[3] = calc;
+        if (!self[3]) return 0;
+    } else {
+        (*(void (***)(void*, void*))self[3])[3](self[3], self[2]);
+    }
+    if (play) {
+        s16 maxFrame = *(s16*)(self[2]+6);
+        u8 attr;
+        if (mode < 0) attr = self[2][4];
+        else attr = mode;
+        if (!self[1]) {
+            if (((Heap_8000E448*)JKRHeap_sCurrentHeap)->getHeapType() != 0x534C4944) {
+            OSReport_Error(base);
+            ok = false;
+        } else {
+            ok = true;
+        }
+            if (!ok) {
+                JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), base + 0x1c, 0x148, lbl_802FB810, base + 0x2c);
+        OSPanic(base + 0x1c, 0x148, lbl_802FB814);
+            }
+            u8* ctrl = (u8*)__nw__FUl(20);
+            if (ctrl) {
+                *(void***)ctrl = lbl_80204984;
+                fn_801AA6C0(ctrl, 0);
+            }
+            self[1] = ctrl;
+            if (!self[1]) return 0;
+        }
+        u8* p = self[1];
+        *(s16*)(p+6) = (s16)start;
+        *(f32*)(p+16) = (s16)start;
+        if ((s16)end < 0) fn_801AA6C0(self[1], maxFrame);
+        else fn_801AA6C0(self[1], end);
+        self[1][4] = attr;
+        *(f32*)(self[1]+12) = speed;
+        if (speed >= 0.0f) *(f32*)(self[1]+16) = (s16)start;
+        else *(f32*)(self[1]+16) = *(s16*)(self[1]+8);
+        *(s16*)(self[1]+10) = *(f32*)(self[1]+16);
+        return 1;
+    }
+    return 1;
+}
+#pragma use_lmw_stmw reset
+#pragma pop
+
+#pragma use_lmw_stmw reset
 
 extern "C" void fn_8000EAE0(void* ptr, u32 value) {
     *(u32*)((char*)ptr + 4) = value;
@@ -691,6 +1154,55 @@ extern "C" void fn_8000FA44(void* p) {
     fn_80159BA4(p);
 }
 
+extern "C" void fn_801BA428(s16, s16, s16, void*);
+extern "C" void fn_801BA4F4(void*, void*, void*, f32);
+extern "C" void fn_801C62AC(void*, void*);
+extern "C" void fn_8000D47C(void*, void*, u16);
+#pragma use_lmw_stmw off
+#pragma fp_contract off
+extern "C" void fn_8000FB70(char* self) {
+    char* p = self;
+    typedef void (*GetTransform)(char*, int, f32*);
+    u16 joint = *(u16*)(lbl_802FF704 + 0x14);
+    *(char**)(g_j3dSys + 0x30) = p;
+    u16 index = joint;
+    Mtx m;
+    f32 single[8], a[8], b[8];
+    Quaternion q, r, out;
+    char* anim;
+    if (*(int*)(p + 4) == 1) {
+        anim = *(char**)(*(char**)(p + 8) + 4);
+        (*(GetTransform**)anim)[4](anim, index, single);
+        fn_801AF744(single);
+    } else {
+        anim = *(char**)(*(char**)(p + 8) + 4);
+        (*(GetTransform**)anim)[4](anim, index, a);
+        fn_801BA428(((s16*)a)[6], ((s16*)a)[7], ((s16*)a)[8], &q);
+        out = q;
+        for (s32 i = 1; i < *(int*)(p + 4); i++) {
+            anim = *(char**)(*(char**)(p + 8) + 8*i + 4);
+            if (anim) {
+                (*(GetTransform**)anim)[4](anim, index, b);
+                f32 t = (*(f32**)(p + 8))[2*i];
+                f32 u = lbl_802FFB68 - t;
+                fn_801BA428(((s16*)b)[6], ((s16*)b)[7], ((s16*)b)[8], &r);
+                fn_801BA4F4(&q, &r, &out, t);
+                a[5] = a[5] * u + b[5] * t;
+                a[6] = a[6] * u + b[6] * t;
+                a[7] = a[7] * u + b[7] * t;
+                a[0] = a[0] * u + b[0] * t;
+                a[1] = a[1] * u + b[1] * t;
+                a[2] = a[2] * u + b[2] * t;
+                q = out;
+            }
+        }
+        fn_801C62AC(m, &out);
+        fn_8000D47C(m, a, joint);
+    }
+}
+#pragma fp_contract reset
+#pragma use_lmw_stmw reset
+
 extern "C" float lbl_802FFB68;
 extern "C" float lbl_802FFB6C;
 extern "C" char lbl_80203B80[];
@@ -800,6 +1312,129 @@ extern "C" void* fn_80010428(void* ptr, s16 param_2) {
     }
     return ptr;
 }
+
+extern "C" void* fn_80011CF4(u8*, u32, u32);
+extern "C" void fn_80010A58(u8*, u8*, int, f32, f32, f32, f32);
+extern "C" void* fn_8015AA14(u32);
+extern "C" void* fn_801E0F6C(void*, void*, void*, u32, u32);
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" int fn_800104BC(void* p, void* data, f32 speed, u32 cb1, u32 cb2, u32 anm, u32 loop, u32 start, u32 end, u32 a13, u32 a14, u32 type, u32 flags) {
+    u8*& model = *(u8**)((u8*)p + 4);
+    u8*& transforms = *(u8**)((u8*)p + 0x20);
+    Quaternion*& rotations = *(Quaternion**)((u8*)p + 0x24);
+    u32 count;
+    model = 0;
+    transforms = 0;
+    rotations = 0;
+    if (!data) return 0;
+    if (*(u32*)((u8*)data + 0x1c) == 1 && !type) {
+        if (*(u16*)((u8*)data + 0x74) == 1) type = 0x20000;
+        else type = 0x80000;
+    }
+    model = (u8*)fn_80011CF4((u8*)data, type, flags);
+    if (!model) return 0;
+    if (type != 0x80000) {
+        u16 i;
+        u8* md = *(u8**)(model + 4);
+        for (i = 0; i < *(u16*)(md + 0x5c); i++) {
+            void* mat = (*(void***)(md + 0x60))[i];
+            (*(void (***)(void*))mat)[11](mat);
+        }
+    }
+    fn_80010A58((u8*)p, (u8*)anm, loop, 0.0f, speed, (int)start, (int)end);
+    *(f32*)((u8*)p + 0x2c) = -1.0f;
+    count = *(u16*)((u8*)data + 0x2c);
+    transforms = (u8*)fn_801E0F6C(fn_8015AA14(count * 32 + 16), 0, 0, 32, count);
+    if (transforms) {
+        u16 joints = *(u16*)((u8*)data + 0x2c);
+        rotations = (Quaternion*)fn_8015AA14(joints * 16);
+        if (rotations) {
+            u8* md = *(u8**)(model + 4);
+            u8* t = transforms;
+            int n = *(u16*)(md + 0x2c);
+            Quaternion* q = rotations;
+            for (int i = 0; i < n; t += 32, q++, i++) {
+                u8* joint = (*(u8***)(md + 0x28))[(u16)i];
+                *(Vec*)t = *(Vec*)(joint + 0x18);
+                *(u32*)(t + 12) = *(u32*)(joint + 0x24);
+                *(s16*)(t + 16) = *(s16*)(joint + 0x28);
+                *(Vec*)(t + 20) = *(Vec*)(joint + 0x2c);
+                fn_801BA428(((s16*)t)[6], ((s16*)t)[7], ((s16*)t)[8], q);
+            }
+            *(u32*)((u8*)p + 0x34) = cb1;
+            *(u32*)((u8*)p + 0x38) = cb2;
+            return 1;
+        }
+    }
+    if (transforms) transforms = 0;
+    if (rotations) rotations = 0;
+    if (model) model = 0;
+    return 0;
+}
+
+#pragma push
+#pragma opt_propagation off
+#pragma opt_lifetimes off
+#pragma scheduling on
+#pragma use_lmw_stmw off
+#pragma fp_contract off
+extern "C" void fn_80010748(char* p) {
+    typedef void (*GetTransform)(void*, int, f32*);
+    if (!*(void**)(p + 4)) return;
+    u16 joint = *(u16*)(lbl_802FF704 + 0x14);
+    *(char**)(g_j3dSys + 0x30) = p;
+    Mtx m;
+    f32 single[8], a[8];
+    Quaternion tmp, r;
+    f32* data = *(f32**)(p + 0x20);
+    f32* t = !data ? single : data + joint * 8;
+    Quaternion* rotations = *(Quaternion**)(p + 0x24);
+    Quaternion* q = !rotations ? &tmp : rotations + joint;
+    void* anim = *(void**)(p + 8);
+    if (!anim) {
+        char* md = *(char**)(*(char**)(p + 4) + 4);
+        char* src = (*(char***)(md + 0x28))[joint];
+        *(Vec*)t = *(Vec*)(src + 0x18);
+        *(u32*)(t + 3) = *(u32*)(src + 0x24);
+        *(s16*)(t + 4) = *(s16*)(src + 0x28);
+        *(Vec*)(t + 5) = *(Vec*)(src + 0x2c);
+        void* cb = *(void**)(p + 0x34);
+        if (cb) (*(GetTransform**)cb)[3](cb, joint, t);
+        fn_801BA428(((s16*)t)[6], ((s16*)t)[7], ((s16*)t)[8], q);
+        fn_801AF744(t);
+    } else if (*(f32*)(p + 0x28) >= lbl_802FFB68 || !data || !rotations) {
+        (*(GetTransform**)anim)[4](anim, joint, t);
+        void* cb = *(void**)(p + 0x34);
+        if (cb) (*(GetTransform**)cb)[3](cb, joint, t);
+        fn_801BA428(((s16*)t)[6], ((s16*)t)[7], ((s16*)t)[8], q);
+        fn_801AF744(t);
+    } else {
+        f32 prev = *(f32*)(p + 0x2c);
+        f32 w = (*(f32*)(p + 0x28) - prev) / (lbl_802FFB68 - prev);
+        f32 inv = lbl_802FFB68 - w;
+        (*(GetTransform**)anim)[4](anim, joint, a);
+        void* cb = *(void**)(p + 0x34);
+        if (cb) (*(GetTransform**)cb)[3](cb, joint, a);
+        fn_801BA428(((s16*)a)[6], ((s16*)a)[7], ((s16*)a)[8], &r);
+        fn_801BA4F4(q, &r, q, w);
+        fn_801C62AC(m, q);
+        t[5] = t[5] * inv + a[5] * w;
+        t[6] = t[6] * inv + a[6] * w;
+        t[7] = t[7] * inv + a[7] * w;
+        t[0] = t[0] * inv + a[0] * w;
+        t[1] = t[1] * inv + a[1] * w;
+        t[2] = t[2] * inv + a[2] * w;
+        fn_8000D47C(m, t, joint);
+    }
+    void* end = *(void**)(p + 0x38);
+    if (end) (*(void (***)(void*, int))end)[3](end, joint);
+}
+#pragma fp_contract reset
+#pragma use_lmw_stmw reset
+#pragma pop
+
+#pragma pop
 
 extern "C" void fn_80010C28(void* self, f32 value);
 #pragma push

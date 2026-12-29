@@ -46,7 +46,12 @@ struct NaviJFWDisplay {
 struct NaviJUTVideo {
     /* 0x00 */ void* vtable;
     /* 0x04 */ void* renderMode; // GXRenderModeObj
-    /* 0x08 */ u8 unk_0x08[0x30];
+    /* 0x08 */ u8 unk_0x08[0x1C];
+    /* 0x24 */ void (*preRetraceCallback)(void* retraceCount);
+    /* 0x28 */ void (*postRetraceCallback)(void* retraceCount);
+    /* 0x2C */ bool isSetBlack;
+    /* 0x30 */ s32 setBlackFrameCount; // retraces the screen still stays black
+    /* 0x34 */ void* message;
     /* 0x38 */ u8 messageQueue[0x20]; // OSMessageQueue: gets the retrace count at every retrace
 };
 

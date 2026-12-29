@@ -1,8 +1,24 @@
 #include "dolphin/os/OSFastCast.h"
 #include "types.h"
+#include "JSystem/JSupport/JSUStream.h"
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 typedef void (*VirtualMethod0)(void*, s16);
 typedef void (*DispatchFn)(void*, void*, int, void*, void*);
+struct AramLoadCommand {
+    u8 link[0x28];
+    u8* file;
+    u32 address;
+    u8* block;
+    int expand;
+    void (*callback)(void*);
+    u32 offset;
+    u32 limit;
+    u32* transferred;
+    u8 unk48[8];
+    s32 result;
+};
+extern "C" u8 lbl_802FE3A0;
+extern "C" void fn_801CBA20(void);
 
 // Navi Trackers (framework.dol) code that had no source file yet.
 // .text 0x80165600-0x801663e0 (14 functions). split_file divides it into the game's real files.
@@ -99,7 +115,96 @@ extern "C" void* fn_8016579C(void* a, void* b, u32 c, u32 d, u32 e, u32 f, u32 g
     }
     return p;
 }
-#pragma pop
+
+extern "C" void OSLockMutex(void*);
+extern "C" void OSUnlockMutex(void*);
+extern "C" void* OSGetCurrentThread();
+extern "C" void* fn_801675D4(void*, void*);
+extern "C" s32 DVDReadPrio(void*, void*, int, int, int);
+extern "C" void DCInvalidateRange(void*, u32);
+extern "C" int fn_80166A54(void*);
+extern "C" u8* fn_8015EC90(void*, u32, int);
+extern "C" s32 fn_8015FA08(void*, u32, u32, u32, u32*);
+extern "C" void fn_80165DD0(void*, u32, u32, u32, u32, int, u32*);
+extern "C" void JSUPtrList_append(void*, void*);
+extern u8 lbl_802EE334[];
+extern u8* lbl_802FF5A0;
+#pragma opt_propagation off
+extern "C" s32 fn_80165850(void* p) {
+    void* stream;
+    u32 size;
+    u8 ok = 1;
+    u8* file = ((AramLoadCommand*)p)->file;
+    int compression = 0;
+    u32 expanded;
+    OSLockMutex(file + 0x34);
+    if (((AramLoadCommand*)p)->transferred) *((AramLoadCommand*)p)->transferred = 0;
+    if (*(void**)(file+0x50)) {
+        ok = 0;
+    } else {
+        *(void**)(file+0x50) = OSGetCurrentThread();
+        stream = fn_8015A9A8(16, JKRHeap_sSystemHeap, -4);
+        if (stream) stream = fn_801675D4(stream, file);
+        *(void**)(file+0x54) = stream;
+        u32 length = ((JKRFile*)file)->getFileSize();
+        if (((AramLoadCommand*)p)->limit && length > ((AramLoadCommand*)p)->limit) length = ((AramLoadCommand*)p)->limit;
+        size = (length+31)&~31;
+        if (((AramLoadCommand*)p)->expand == 1) {
+            u8 buf[64];
+            u8* header = (u8*)(((u32)buf+31)&~31);
+            for (;;) {
+                if (DVDReadPrio(file+0x5c, header, 32, 0, 2) >= 0) break;
+                if (!lbl_802FE3A0) {
+                    delete (JSUInputStream*)stream;
+                    return 0;
+                }
+                fn_801CBA20();
+            }
+            DCInvalidateRange(header, 32);
+            int kind = fn_80166A54(header);
+            if (kind == 3) kind = 0;
+            compression = kind;
+            u32 unpacked = (header[4]<<24)|(header[5]<<16)|(header[6]<<8)|header[7];
+            expanded = unpacked;
+            if (((AramLoadCommand*)p)->limit && unpacked > ((AramLoadCommand*)p)->limit) expanded = ((AramLoadCommand*)p)->limit;
+        }
+        if (!compression) ((AramLoadCommand*)p)->expand = 0;
+        if (((AramLoadCommand*)p)->expand == 1) {
+            if (!((AramLoadCommand*)p)->address && !((AramLoadCommand*)p)->block) {
+                ((AramLoadCommand*)p)->block = fn_8015EC90(*(void**)(lbl_802FF5A0+0x94), expanded, 0);
+                if (((AramLoadCommand*)p)->block) ((AramLoadCommand*)p)->address = *(u32*)(((AramLoadCommand*)p)->block+0x14);
+                *(void**)(file+0x4c) = ((AramLoadCommand*)p)->block;
+            }
+            if (((AramLoadCommand*)p)->block) ((AramLoadCommand*)p)->address = *(u32*)(((AramLoadCommand*)p)->block+0x14);
+            if (!((AramLoadCommand*)p)->address) {
+                *(void**)(file+0x50) = 0;
+                return 0;
+            }
+        } else {
+            if (!((AramLoadCommand*)p)->address && !((AramLoadCommand*)p)->block) {
+                ((AramLoadCommand*)p)->block = fn_8015EC90(*(void**)(lbl_802FF5A0+0x94), size, 0);
+            }
+            if (((AramLoadCommand*)p)->block) ((AramLoadCommand*)p)->address = *(u32*)(((AramLoadCommand*)p)->block+0x14);
+            if (!((AramLoadCommand*)p)->address) {
+                *(void**)(file+0x50) = 0;
+                return 0;
+            }
+        }
+        if (compression == 0) {
+            ((AramLoadCommand*)p)->result = fn_8015FA08(stream, ((AramLoadCommand*)p)->address, size-((AramLoadCommand*)p)->offset, ((AramLoadCommand*)p)->offset, ((AramLoadCommand*)p)->transferred);
+        } else if (compression == 1) {
+            ((AramLoadCommand*)p)->result = fn_8015FA08(stream, ((AramLoadCommand*)p)->address, size-((AramLoadCommand*)p)->offset, ((AramLoadCommand*)p)->offset, ((AramLoadCommand*)p)->transferred);
+        } else if (compression == 2) {
+            ((AramLoadCommand*)p)->result = 0;
+            fn_80165DD0(((AramLoadCommand*)p)->file, ((AramLoadCommand*)p)->address, size, expanded, ((AramLoadCommand*)p)->offset, 0, ((AramLoadCommand*)p)->transferred);
+        }
+        if (!((AramLoadCommand*)p)->callback) JSUPtrList_append(lbl_802EE334, ((AramLoadCommand*)p));
+        else ((AramLoadCommand*)p)->callback(((AramLoadCommand*)p));
+    }
+    OSUnlockMutex(file+0x34);
+    return ok == 1 ? (s32)((AramLoadCommand*)p) : 0;
+}
+#pragma opt_propagation reset
 extern char lbl_8029836C[];
 extern "C" void fn_80167074(void*, int);
 extern char lbl_802984EC[];
@@ -174,6 +279,83 @@ extern "C" void* fn_80165D44(void* param_1, s16 param_2) {
     }
     return param_1;
 }
+
+extern s32 lbl_802FF668, lbl_802FF664;
+extern "C" void* fn_8016628C(void*);
+extern "C" s32 fn_80166378(u32);
+extern u32 lbl_802FF648, lbl_802FF64C, lbl_802FF650, lbl_802FF658;
+extern u32 lbl_802FF670, lbl_802FF674, lbl_802FF678;
+extern u32* lbl_802FF680;
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" int fn_80165F50(u8* src, u32 dst) {
+    u32 end;
+    u8* ref;
+    int bits = 0;
+    int flags = 0;
+    int length;
+    u32 written = 0;
+    u32 address = dst;
+    if (src[0] != 'Y' || src[1] != 'a' || src[2] != 'z' || src[3] != '0')
+        return -1;
+    end = dst + (*(u32*)(src+4) - lbl_802FF670);
+    if (end > dst + lbl_802FF678) end = dst + lbl_802FF678;
+    src += 16;
+    do {
+        if (!bits) {
+            if ((u32)src > (u32)lbl_802FF668 && (u32)lbl_802FF664 > 0)
+                src = (u8*)fn_8016628C(src);
+            flags = *src++;
+            bits = 8;
+        }
+        if (flags & 128) {
+            if (lbl_802FF674 >= lbl_802FF670) {
+                *(u8*)lbl_802FF65C++ = *src;
+                dst++;
+                written++;
+                if (lbl_802FF65C == lbl_802FF658)
+                    address += fn_80166378(address);
+                if (dst == end) break;
+            }
+            *(u8*)lbl_802FF650++ = *src;
+            if (lbl_802FF650 == lbl_802FF64C)
+                lbl_802FF650 = lbl_802FF648;
+            src++;
+            lbl_802FF674++;
+        } else {
+            int first = src[0];
+            length = first >> 4;
+            int distance = ((first & 15) << 8) | src[1];
+            src += 2;
+            ref = (u8*)lbl_802FF650 - distance - 1;
+            if ((u32)ref < lbl_802FF648) ref += lbl_802FF64C - lbl_802FF648;
+            if (length == 0) length = *src++ + 18;
+            else length += 2;
+            do {
+                if (lbl_802FF674 >= lbl_802FF670) {
+                    *(u8*)lbl_802FF65C++ = *ref;
+                    dst++;
+                    written++;
+                    if (lbl_802FF65C == lbl_802FF658)
+                        address += fn_80166378(address);
+                    if (dst == end) break;
+                }
+                *(u8*)lbl_802FF650++ = *ref;
+                if (lbl_802FF650 == lbl_802FF64C)
+                    lbl_802FF650 = lbl_802FF648;
+                ref++;
+                if ((u32)ref == lbl_802FF64C) ref = (u8*)lbl_802FF648;
+                lbl_802FF674++;
+            } while (--length);
+        }
+        flags <<= 1;
+        bits--;
+    } while (dst < end);
+    fn_80166378(address);
+    *lbl_802FF680 = written;
+    return 0;
+}
+#pragma pop
 
 extern "C" s32 lbl_802FF640;
 extern "C" s32 lbl_802FF644;

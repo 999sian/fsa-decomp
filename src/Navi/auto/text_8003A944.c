@@ -1,4 +1,5 @@
 #include "types.h"
+#include "JSystem/J2D/J2DPicture.h"
 // Navi Trackers (framework.dol) code that had no source file yet.
 // .text 0x8003a944-0x80041b7c (90 functions). split_file divides it into the game's real files.
 
@@ -170,6 +171,24 @@ union Size_8003C040 {
     u32 words[2];
 };
 
+struct Font_8003BCF4 {
+    virtual void m0();
+    virtual void m1();
+    virtual void m2();
+    virtual void m3();
+    virtual void m4();
+    virtual void m5();
+    virtual void m6();
+    virtual void m7();
+    virtual void m8();
+    virtual void getWidthEntry(int, u8*);
+    virtual int getWidth();
+    virtual void m11();
+    virtual void m12();
+    virtual void m13();
+    virtual bool isLeadByte(int);
+};
+
 struct VObj_8003B920 {
     virtual void m0();
     virtual void m1();
@@ -303,11 +322,148 @@ extern "C" void fn_8003B94C(void* a, s32 mode, void* p) {
     }
 }
 
+extern void* lbl_802FEC7C;
+extern "C" void* fn_8015FDA8(const char*, void*);
+#pragma opt_propagation off
+extern "C" void fn_8003B9D0(J2DPicture** panes, u32 id, int type, u8 x, u8 y) {
+    u8 index = id;
+    char* names = lbl_80246468;
+    if (panes[index]) {
+        panes[index]->resize(x, y);
+        switch (type) {
+        case 0: {
+            panes[index]->changeTexture((ResTIMG*)fn_8015FDA8(names + 0xcc, lbl_802FEC7C), 0);
+            break;
+        }
+        case 1: {
+            panes[index]->changeTexture((ResTIMG*)fn_8015FDA8(names + 0xe4, lbl_802FEC7C), 0);
+            break;
+        }
+        case 3: {
+            panes[index]->changeTexture((ResTIMG*)fn_8015FDA8(names + 0xfc, lbl_802FEC7C), 0);
+            break;
+        }
+        case 4: {
+            panes[index]->changeTexture((ResTIMG*)fn_8015FDA8(names + 0x114, lbl_802FEC7C), 0);
+            break;
+        }
+        case 5: {
+            panes[index]->changeTexture((ResTIMG*)fn_8015FDA8(names + 0x128, lbl_802FEC7C), 0);
+            break;
+        }
+        case 8: {
+            panes[index]->changeTexture((ResTIMG*)fn_8015FDA8(names + 0x13c, lbl_802FEC7C), 0);
+            break;
+        }
+        case 9: {
+            panes[index]->changeTexture((ResTIMG*)fn_8015FDA8(names + 0x154, lbl_802FEC7C), 0);
+            break;
+        }
+        case 10: {
+            panes[index]->changeTexture((ResTIMG*)fn_8015FDA8(names + 0x168, lbl_802FEC7C), 0);
+            break;
+        }
+        case 11: {
+            panes[index]->changeTexture((ResTIMG*)fn_8015FDA8(names + 0x180, lbl_802FEC7C), 0);
+            break;
+        }
+        case 12: {
+            panes[index]->changeTexture((ResTIMG*)fn_8015FDA8(names + 0x194, lbl_802FEC7C), 0);
+            break;
+        }
+        case 13: {
+            panes[index]->changeTexture((ResTIMG*)fn_8015FDA8(names + 0x1a8, lbl_802FEC7C), 0);
+            break;
+        }
+        case 14: {
+            panes[index]->changeTexture((ResTIMG*)fn_8015FDA8(names + 0x1bc, lbl_802FEC7C), 0);
+            break;
+        }
+        }
+        panes[index]->show();
+    }
+}
+#pragma opt_propagation reset
 extern "C" u32 fn_8003BCA4(void* a, u16 idx) {
     u32* p = (u32*)fn_80160564(0x524f4f54, lbl_80246678, lbl_802FECC8);
     return *(u32*)((u8*)p + idx * 4 + 0x2c);
 }
 
+extern "C" s32 fn_8003C040(u8*, u8*, f32*, f32);
+extern "C" void fn_8003C19C(void*, s32, void*);
+extern "C" unsigned long strlen(const char*);
+extern char lbl_802FC13C[8];
+extern f32 lbl_802FFDAC;
+#pragma push
+#pragma use_lmw_stmw off
+#pragma fp_contract off
+extern "C" f32 fn_8003BCF4(u8* self, char* out, u8* pane, int index) {
+    char buffer[256], line[128], prefix[16];
+    u8* data = (u8*)fn_80160564(0x524f4f54, lbl_802464E8, lbl_802FECC8) + 32;
+    u8* entry = data + index*8;
+    u32 offset = *(u32*)(data+4) + *(u32*)(entry+16);
+    int lines = 0;
+    char* src = (char*)data + (offset + 8);
+    char* buf = buffer;
+    f32 width = 0.0f;
+    *(f32*)(self+44) = *(f32*)(pane+284);
+    *(f32*)(self+48) = *(f32*)(pane+288);
+    Font_8003BCF4* font = *(Font_8003BCF4**)(self+52);
+    f32 scale = *(f32*)(self+44) / font->getWidth();
+    char* dst = line;
+    buffer[0] = 0;
+    out[0] = 0;
+    line[0] = 0;
+    while (*src) {
+        if ((u8)*src == 26) {
+            src += *src;
+        } else {
+            font = *(Font_8003BCF4**)(self+52);
+            if (font->isLeadByte((u8)*src)) {
+                u8 metric[3];
+                int high = dst[0] = src[0];
+                int low = dst[1] = src[1];
+                int code = ((high<<8) & 0xff00) | (u8)low;
+                src += 2;
+                dst += 2;
+                font = *(Font_8003BCF4**)(self+52);
+                font->getWidthEntry(code,metric);
+                width += (int)metric[1];
+            } else {
+                int ch = *src++;
+                *dst++ = ch;
+                if (ch == 10) {
+                    *dst = 0;
+                    fn_8003C040(self, pane, &scale, width);
+                    f32 space = *(f32*)(pane+40) - *(f32*)(pane+32) - width * scale;
+                    fn_8003C19C(self, (s32)(space * lbl_802FFDAC), buf);
+                    fn_801E66C0(buf, line);
+                    width = 0.0f;
+                    dst = line;
+                    lines++;
+                } else {
+                    u8 metric[3];
+                    font = *(Font_8003BCF4**)(self+52);
+                    font->getWidthEntry(ch,metric);
+                    width += (int)metric[1];
+                }
+            }
+        }
+        *dst = 0;
+    }
+    if (strlen(line) && line[0] != 10) {
+        f32 height = *(f32*)(pane+44) - *(f32*)(pane+36) - (lines == 0 ? *(f32*)(self+48) : *(f32*)(self+48) + *(f32*)(pane+280));
+        fn_801E41AC(prefix, lbl_802FC13C, (s32)(height * lbl_802FFDAC));
+        fn_801E66C0(out, prefix);
+        fn_8003C040(self, pane, &scale, width);
+        f32 space = *(f32*)(pane+40) - *(f32*)(pane+32) - width * scale;
+        fn_8003C19C(self, (s32)(space * lbl_802FFDAC), buf);
+        fn_801E66C0(buf, line);
+        fn_801E66C0(out, buf);
+    }
+    return width;
+}
+#pragma pop
 extern f32 lbl_802FFDA8;
 extern "C" s32 fn_8003C040(u8* self, u8* pane, f32* scale, f32 width) {
     if (width * *scale > *(f32*)(pane + 0x28) - *(f32*)(pane + 0x20)) {
@@ -737,6 +893,88 @@ extern "C" void fn_8003E1A4(void) {
     *(f32*)(a + 0x0c) = *(f32*)(b + 0x74);
 }
 
+extern u8 lbl_802BF11C[];
+extern u8 lbl_802469AC[];
+extern u8 lbl_802FC160[8];
+extern "C" void* __nw__FUli(u32, int);
+extern "C" void* fn_800639B4(void*, void*, void*, int);
+struct PacketBase_8003E4B8 {
+    void* vtable;
+    u32 fields[3];
+    PacketBase_8003E4B8() {
+        vtable = lbl_80299A8C;
+        fields[2] = fields[1] = fields[0] = 0;
+    }
+    ~PacketBase_8003E4B8() {}
+};
+
+struct Packet_8003E4B8 : PacketBase_8003E4B8 {
+    void* resource;
+    u8 entries[100][0x38];
+    u8 tail[0x1c];
+
+    void* operator new(unsigned long size, int align) { return __nw__FUli(size, align); }
+    void initEntries() {
+        fn_801E0DB8(entries, (void*)fn_8003CCF0, (void*)fn_8003CCB4, 0x38, 100);
+    }
+    Packet_8003E4B8() {
+        vtable = lbl_80246A88;
+        initEntries();
+    }
+    ~Packet_8003E4B8() {}
+};
+
+extern u8 lbl_802469BC[];
+#pragma use_lmw_stmw off
+extern "C" void fn_8003E280() {
+    u8* camera = *(u8**)(lbl_802B7CA0 + 0x13e4);
+    void* res = fn_800639B4(lbl_802FC160, lbl_802469AC, lbl_802B7CA0 + 0x2200, 0x40);
+    u8*& obj = *(u8**)((u8*)lbl_802BF110 + 8);
+    *(void**)(obj + 0x10) = res;
+    *(void**)(obj + 0x14) = fn_800639B4(lbl_802FC160, lbl_802469BC, lbl_802B7CA0 + 0x2200, 0x40);
+    u8* eye = obj;
+    *(f32*)(eye + 0x1608) = *(f32*)(camera + 0xd8);
+    *(f32*)(eye + 0x160c) = *(f32*)(camera + 0xdc);
+    *(f32*)(eye + 0x1610) = *(f32*)(camera + 0xe0);
+    u8* center = obj;
+    *(f32*)(center + 0x1614) = *(f32*)(camera + 0xe4);
+    *(f32*)(center + 0x1618) = *(f32*)(camera + 0xe8);
+    *(f32*)(center + 0x161c) = *(f32*)(camera + 0xec);
+    *(f32*)(obj + 0x162c) = 0.0f;
+    *(f32*)(obj + 0x1630) = 0.0f;
+    *(f32*)(obj + 0x1634) = 0.0f;
+    *(f32*)(obj + 0x1638) = 0.0f;
+    *(f32*)(obj + 0x163c) = 0.0f;
+    *(f32*)(obj + 0x1640) = 0.0f;
+    obj[0x1644] = 0;
+    *(f32*)(obj + 0x1620) = 0.0f;
+    *(f32*)(obj + 0x1624) = 0.0f;
+    *(f32*)(obj + 0x1628) = 0.0f;
+    for (int i = 0; i < 100; i++) {
+        obj[0x18 + i * 0x38] = 0;
+        *(f32*)(obj + 0x48 + i * 0x38) = -2500.0f;
+    }
+    *(s16*)(obj + 0x1600) = 0;
+}
+#pragma use_lmw_stmw reset
+extern "C" void fn_8003E4B8() {
+    u8* player = *(u8**)(lbl_802B7CA0 + 0x13e4);
+    u8* p = (u8*)new (32) Packet_8003E4B8;
+    u8*& obj = *(u8**)(lbl_802BF11C + 8);
+    obj = p;
+    if (obj) {
+        *(void**)(obj + 0x10) = fn_800639B4(lbl_802FC160, lbl_802469AC, lbl_802B7CA0 + 0x2200, 0x40);
+        for (int i = 0; i < 100; i++) {
+            obj[0x14 + i * 0x38] = 0;
+        }
+        *(s16*)(obj + 0x1608) = 0;
+        u8* dst = obj;
+        *(f32*)(dst + 0x15f4) = *(f32*)(player + 0xd8);
+        *(f32*)(dst + 0x15f8) = *(f32*)(player + 0xdc);
+        *(f32*)(dst + 0x15fc) = *(f32*)(player + 0xe0);
+    }
+}
+
 extern "C" void fn_80040120(void) {
     extern void* lbl_802BF0E8[];
     if (lbl_802BF0E8[1] != nullptr) {
@@ -878,7 +1116,47 @@ extern "C" s32 fn_80041190(s32 arg) {
     return 1;
 }
 
-extern "C" void fn_80041348(void* self);
+extern u8 lbl_802FEF60[8];
+extern u8 lbl_802FEF68[4];
+struct VObj_80041348 {
+    virtual void m0();
+    virtual void m1();
+    virtual void m2();
+    virtual void m3();
+    virtual void m4();
+    virtual void m5();
+    virtual void m6();
+    virtual void m7();
+    virtual void m8();
+    virtual void m9();
+    virtual void* vf30();
+    virtual void m11();
+    virtual void m12();
+    virtual void m13();
+    virtual void m14();
+    virtual void m15();
+    virtual void m16();
+    virtual void m17();
+    virtual void m18();
+    virtual void m19();
+    virtual void m20();
+    virtual u16* vf5C(s32 a);
+    virtual void vf60(s32 a, void* b);
+    virtual void m23();
+    virtual void* vf68(s32 a);
+    virtual void vf6C(s32 a, void* b);
+    virtual void m26();
+    virtual void* vf74(s32 a);
+    virtual void m28();
+    virtual void m29();
+    virtual u8 vf80(s32 a);
+    virtual void m31();
+    virtual void m32();
+    virtual void m33();
+    virtual void m34();
+    virtual void vf94(u8 a);
+};
+extern "C" void fn_80041348(void* self, void* param_2);
 extern "C" void fn_80041740(void* self);
 extern "C" void fn_80041854(void* self);
 extern "C" void fn_80041968(void* self);
@@ -903,6 +1181,61 @@ extern "C" void fn_80041268(void* self, void* param_2, s32 param_3) {
         }
     }
 }
+
+#pragma use_lmw_stmw off
+extern "C" void fn_80041348(void* self, void* param_2) {
+    int num;
+    int stage;
+    u16* colorChan = (*(VObj_80041348**)((u8*)self + 0x24))->vf5C(0);
+    *colorChan = (*colorChan & ~0x3c) | 0x4;
+    *colorChan &= ~0x7800;
+    stage = *(s16*)((u8*)(*(VObj_80041348**)((u8*)self + 0x2c))->vf68(3) + 6);
+    num = 0xff;
+    if (stage > 0) {
+        if ((*(VObj_80041348**)((u8*)self + 0x2c))->vf80(stage - 1) == 0xd) {
+            num = stage - 1;
+        }
+    }
+    if (num != 0xff) {
+        if (((u8*)param_2)[0x8f] != 0) {
+            (*(VObj_80041348**)((u8*)self + 0x2c))->vf94((u8)(num + 1));
+            if ((*(VObj_80041348**)((u8*)self + 0x2c))->vf74(1) != 0) {
+                (*(VObj_80041348**)((u8*)self + 0x2c))->vf6C(1, (u8*)param_2 + 0x8c);
+                *colorChan = (*colorChan & ~0x3c) | 0xc;
+                *colorChan &= ~0x7800;
+            }
+        } else {
+            (*(VObj_80041348**)((u8*)self + 0x2c))->vf94((u8)num);
+        }
+    }
+    u8* p = (u8*)(*(VObj_80041348**)((u8*)self + 0x2c))->vf68(0);
+    if (p != 0) {
+        *(s16*)(lbl_802FEF60 + 6) = *(s16*)(p + 6);
+        (*(VObj_80041348**)((u8*)self + 0x2c))->vf60(0, lbl_802FEF60);
+    }
+    u8* q = (u8*)(*(VObj_80041348**)((u8*)self + 0x2c))->vf74(0);
+    if (q != 0) {
+        lbl_802FEF68[3] = q[3];
+        (*(VObj_80041348**)((u8*)self + 0x2c))->vf6C(0, lbl_802FEF68);
+    }
+    if ((*(VObj_80041348**)((u8*)self + 0x34))->vf30() != 0) {
+        u8* r = (u8*)(*(VObj_80041348**)((u8*)self + 0x34))->vf30();
+        if (r[0] != 0) {
+            r[0] = 2;
+            *(f32*)(r + 4) = lbl_802FEE74;
+            *(f32*)(r + 8) = lbl_802FEE78;
+            if (*(f32*)(r + 4) > *(f32*)(r + 8)) {
+                *(f32*)(r + 4) = *(f32*)(r + 8);
+            }
+            *(f32*)(r + 0xc) = *(f32*)(*(u8**)(lbl_802B7CA0 + 0x16c0) + 0xc8);
+            *(f32*)(r + 0x10) = *(f32*)(*(u8**)(lbl_802B7CA0 + 0x16c0) + 0xcc);
+            r[0x14] = lbl_802FEFAC[0];
+            r[0x15] = lbl_802FEFAC[1];
+            r[0x16] = lbl_802FEFAC[2];
+        }
+    }
+}
+#pragma use_lmw_stmw reset
 
 extern "C" void fn_800415DC(void) {}
 
