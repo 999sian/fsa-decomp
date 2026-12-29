@@ -50,10 +50,10 @@ extern "C" void* fn_800FF060(void* this_, s16 freeFlag) {
 
 // Time display at lbl_8053AF00: hundredths at +0x28, seconds at +0x2c, shown flags at +0x30.
 
-#pragma opt_common_subs off
 extern "C" void fn_800FF0C0(Actor* this_) {
-    s32 minutes, value, rem;
-    s32 id, variant;
+    int minutes;
+    struct { s32 rem; } time;
+    struct { s32 variant; } counter;
     s32 i;
     s32 count;
     JGeometry::TVec3<f32> saved;
@@ -62,36 +62,31 @@ extern "C" void fn_800FF0C0(Actor* this_) {
         count = Game_CountActivePlayers(gGameContext);
         for (i = 0; i < count; i++) {
             lbl_8053AF00[0x30] |= (u8)(1 << i);
-            value = *(s32*)((u8*)this_ + 0x250 + i * (s32)sizeof(s32));
-            minutes = value / 60;
-            rem = value - 60 * minutes;
-            int frac = (s32)((f32)rem / lbl_8053C110);
+            minutes = *(s32*)((u8*)this_ + 0x250 + i * (s32)sizeof(s32)) / 60;
+            int frac;
+            frac = (s32)((f32)(*(s32*)((u8*)this_ + 0x250 + i * (s32)sizeof(s32)) - 60 * minutes) / 0.6f);
             (lbl_8053AF00 + 0x2c)[i] = minutes;
             (lbl_8053AF00 + 0x28)[i] = frac;
         }
         lbl_8053AF00[0x30] |= (u8)(1 << (*(s32*)((u8*)this_ + 0x240) + 4));
         if (*(s32*)((u8*)this_ + 0x230) == 4) {
-            saved = *(JGeometry::TVec3<f32>*)((u8*)this_ + 0xc);
+            saved = *(JGeometry::TVec3<f32>*)&this_->field_0C;
             Vec* q = (Vec*)GetPlayerPosition(*(s32*)((u8*)this_ + 0x240));
             this_->field_0C.x = q->x;
             this_->field_0C.y = q->y;
             this_->field_0C.z = q->z;
             this_->field_0C.y -= lbl_8053C114;
-            Actor_DrawSprite(this_, lbl_80463B78, (void*)0x314, 0, (void*)-1, lbl_8053C118, lbl_8053C118);
+            Actor_DrawSprite(this_, lbl_80463B78, (void*)0x314, 0, (void*)-1, 1.0f, 1.0f);
             if (GetPlayerRoom(*(s32*)((u8*)this_ + 0x240)) != 0) {
-                Actor_SyncSpriteToGba(*(u32*)((u8*)this_ + 0x198), GetPlayerRoom(*(s32*)((u8*)this_ + 0x240)), (u8*)this_ + 0xc, (void*)0x314, 0, 2, -1, 0, 0, 0);
+                Actor_SyncSpriteToGba(*(u32*)((u8*)this_ + 0x198), GetPlayerRoom(*(s32*)((u8*)this_ + 0x240)), &this_->field_0C, (void*)0x314, 0, 2, -1, 0, 0, 0);
             }
             this_->field_0C.x = saved.x;
             this_->field_0C.y = saved.y;
             this_->field_0C.z = saved.z;
         }
     }
-    variant = *(u8*)((u8*)this_ + 0x235);
-    id = *(s32*)((u8*)this_ + 0x23c);
-    id = (variant << 1) + id;
-    Actor_DrawSprite(this_, lbl_80463B8C, (void*)(id + 0x311), 0, 0, lbl_8053C118, lbl_8053C118);
+    Actor_DrawSprite(this_, lbl_80463B8C, (void*)(0x311 + ((u8*)this_)[0x235] * 2 + *(s32*)((u8*)this_ + 0x23c)), 0, 0, 1.0f, 1.0f);
 }
-#pragma opt_common_subs reset
 #include "Game/HitRect.h"
 struct GSYA : Actor {
     s32 state;

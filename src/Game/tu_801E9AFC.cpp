@@ -159,7 +159,7 @@ extern "C" void fn_801E9C00(s16 param_1, f32* param_2) {
 }
 
 extern "C" u8* GetAreaManager(void);
-extern "C" u8 fn_802DCD0C(void);
+extern "C" bool fn_802DCD0C(void);
 extern "C" void fn_8013B438(void* p);
 extern "C" void fn_801E8080(void* actor);
 extern "C" void fn_801E801C(void* actor);
@@ -296,6 +296,7 @@ static inline void fsaDrawTextured(FsaSlot* slots, u8 both) {
         fsaDrawSlotActors(s);
     }
 }
+#pragma opt_lifetimes off
 extern "C" void fn_801E9C74(u8* param) {
     struct L {
         static inline void entries(FsaSlot* slots, int idx, bool textured, s32& n) {
@@ -308,30 +309,49 @@ extern "C" void fn_801E9C74(u8* param) {
                 }
             }
         }
-        static inline void draw(FsaSlotManager* mgr, u8 both, bool textured) {
+        static inline void actors(FsaSlot* slots, const s32 idx, s32& n, s32& i) {
+            n = slots[idx].unk74;
+            for (i = 0; i < n; i++) {
+                s32 id = slots[idx].unk64[i];
+                if (id >= 0) {
+                    void* actor = ActorPool_GetByHandle(GetActorPool(), id);
+                    if (actor) fn_801E6DE8(actor);
+                }
+            }
+        }
+        static inline void draw(FsaSlotManager* mgr, bool both, bool textured) {
             FsaSlot* slots = mgr->slots;
             if (both) {
                 s32 n;
+                s32 ai;
                 entries(slots, 0, textured, n);
-                if (textured) fsaDrawActors(slots, 0);
+                if (textured) actors(slots, 0, n, ai);
                 entries(slots, 1, textured, n);
-                if (textured) fsaDrawActors(slots, 1);
+                if (textured) actors(slots, 1, n, ai);
             } else {
                 FsaSlot* s = &slots[mgr->current];
                 fsaDrawSlot(s, textured);
                 if (textured) fsaDrawSlotActors(s);
             }
         }
-        static inline bool two(FsaSlot* s, bool& a) { a = (u8)(s[0].count > 0 || s[1].count > 0); return (u8)(a || s[0].unk74 > 0 || s[1].unk74 > 0); }
-        static inline bool one(FsaSlot* s, bool& a) { a = fsaHasEntries(s); return (u8)(a || s->unk74 > 0); }
+        static inline u8 hasOp2(FsaSlot* s) { return s[0].count > 0 || s[1].count > 0; }
+        static inline u8 hasTr2(FsaSlot* s, bool a) { return a || s[0].unk74 > 0 || s[1].unk74 > 0; }
+        static inline u8 hasTr1(FsaSlot* s, bool a) { return a || s->unk74 > 0; }
     };
     bool b;
     FsaSlotManager* mgr = (FsaSlotManager*)param;
     bool a;
 
     GetAreaManager();
-    u8 both = fn_802DCD0C();
-    b = both ? L::two(mgr->slots, a) : L::one(&mgr->slots[mgr->current], a);
+    bool both = fn_802DCD0C();
+    if (both) {
+        a = L::hasOp2(mgr->slots);
+        b = L::hasTr2(mgr->slots, a) != 0;
+    } else {
+        FsaSlot* s = &mgr->slots[mgr->current];
+        a = fsaHasEntries(s);
+        b = L::hasTr1(s, a) != 0;
+    }
     if (!a && !b) {
         return;
     }
@@ -347,7 +367,7 @@ extern "C" void fn_801E9C74(u8* param) {
         L::draw(mgr, both, true);
     }
 }
-
+#pragma opt_lifetimes reset
 extern "C" const f32 lbl_8053F668;
 extern "C" const f32 lbl_8053F66C;
 extern "C" const f32 lbl_8053F670;

@@ -87,12 +87,6 @@ static inline void SpawnSetPos(Vec* pos, f32 x, f32 y, f32 z) {
     pos->z=z;
 }
 
-/* A random point in the air around the actor. */
-static inline void SpawnPosAround(Vec* pos, ActorExt* a, f32 radius) {
-    SpawnSetPos(pos,a->field_0C.x+(radius-2.0f*radius*SpawnRandom()),
-                a->field_0C.y+(radius-2.0f*radius*SpawnRandom()),50.0f*SpawnRandom()+300.0f);
-}
-
 /* Byte 0x131df + room: the room is seen from the side. */
 static inline u8 SpawnRoomIsSide(s32 room) {
     u8* rooms=GetAreaManager();
@@ -115,82 +109,35 @@ static inline f32* SpawnRoomBox(s32 room) {
 #pragma inline_max_size(4000)
 #pragma inline_max_total_size(20000)
 extern "C" void fn_802A8284(ActorExt* a) {
-    struct Wave { static inline void spawn(ActorExt* a,Vec& pos,f32* box) {
-        for(s32 i=0;i<2;i++) {
-            if(SpawnRoomIsSide(a->field_04)) {
-                if(a->m244==6||a->m244==7||a->m244==12){
-                    f32 radius=8.0f*(f32)((a->field_90>>8)&15);
-                    s32 isZero=SpawnRadiusZero(radius);
-                    if(isZero&0xff)radius=64.0f;
-                    pos.x=a->field_0C.x+(radius-2.0f*radius*SpawnRandom());
-                }else pos.x=box[0]+(box[2]-box[0])*SpawnRandom();
-                pos.z=0.0f;
-            } else if(a->m244==6||a->m244==7||a->m244==12) {
-                f32 radius=8.0f*(f32)((a->field_90>>8)&15);
-                s32 isZero=SpawnRadiusZero(radius);
-                if(isZero&0xff)radius=64.0f;
-                SpawnPosAround(&pos,a,radius);
-            } else {
-                SpawnPosInBox(&pos,box);
-            }
-            s32 pick=100.0f*SpawnRandom();
-            s32 type;
-            if(pick<5)type=2;else if(pick<20)type=1;else type=0;
-            Actor_Spawn(GetActorPool(),'RUPY',a->field_04,&pos,type);
-            ++a->m23C;
-            if((s32)a->m23C>=a->m240)break;
-        }
-        if((s32)a->m23C>=a->m240) {
-            for(s32 j=0;j<(s32)a->m234;j++) {
-                pos.x=a->field_0C.x;pos.y=a->field_0C.y;pos.z=a->field_0C.z;
-                if(SpawnRoomIsSide(a->field_04)) {pos.y=a->field_0C.y;pos.z=0.0f;}
-                else if(a->m244==6||a->m244==7||a->m244==12) {
-                    f32 radius=8.0f*(f32)((a->field_90>>8)&15);
-                    s32 isZero=SpawnRadiusZero(radius);
-                    if(isZero&0xff)radius=64.0f;
-                    SpawnPosAround(&pos,a,radius);
-                } else {
-                    SpawnPosInBox(&pos,box);
-                }
-                if(a->m244==7){Actor_CreateByID(GetActorPool(),'LPLK',a->field_04,&a->field_0C,0x400,-1,-1);break;}
-                Actor_Spawn(GetActorPool(),'RUPY',a->field_04,&pos,4);
-            }
-        }
-    }
-    static inline void drop(ActorExt* a,Vec& pos,f32* box) {
-        SpawnPosInBox(&pos,box);
-        s32 room=a->field_04;
-        if(*(u8*)((u32)GetAreaManager()+0x131df+room)) {pos.y=a->field_0C.y;pos.z=0.0f;}
-        if((s32)a->m248==0){
-            if(a->m244==1){
-                s32 handle=Actor_CreateByID(GetActorPool(),'HBMB',a->field_04,&pos,3,-1,-1);
-                if(handle>=0){
-                    Actor* spawned=ActorPool_GetByHandle(GetActorPool(),handle);
-                    if(spawned){Vec velocity;velocity.x=0.0f;velocity.y=0.0f;velocity.z=1.0f;
-                    JGeometry::setTVec3f((f32*)&velocity,(f32*)&spawned->field_3C);}
-                }
-                a->m248=30;
-            }else Actor_CreateByID(GetActorPool(),'POPO',a->field_04,&pos,1,-1,-1);
-            ++a->m23C;
-        }
+    struct Around { static inline void set(Vec* pos,ActorExt* a,f32 radius,f32 range) {
+        SpawnSetPos(pos,a->field_0C.x+(radius-range*SpawnRandom()),
+                    a->field_0C.y+(radius-range*SpawnRandom()),50.0f*SpawnRandom()+300.0f);
     } };
-    struct Launch { static inline void run(ActorExt* a,Vec& pos,u32 id,u32 param) {
-        s32 handle=Actor_CreateByID(GetActorPool(),id,a->field_04,&pos,param,-1,-1);
-        if(handle>=0) {
-            Actor* spawned=ActorPool_GetByHandle(GetActorPool(),handle);
-            if(spawned){Vec velocity;velocity.x=0.0f;velocity.y=0.0f;velocity.z=-1.0f;
-            JGeometry::setTVec3f((f32*)&velocity,(f32*)&spawned->field_3C);}
-        }
+    struct Launch { static inline void set(Actor* spawned,f32 speed) {
+        Vec velocity;velocity.x=0.0f;velocity.y=0.0f;velocity.z=speed;
+        JGeometry::setTVec3f((f32*)&velocity,(f32*)&spawned->field_3C);
     } };
-    struct Update { static inline void run(ActorExt* a) {
-    f32* box=SpawnRoomBox(a->field_04);
-    Vec pos;
+    struct Update { static inline void run(ActorExt* a,Vec& pos) {
+    s32 areaRoom;
+    s32 type;
+    s32 handle;
+    s32 room;
+    s32 i;
+    s32 j;
+    s32 k;
+    u32 id;
+    u32 param;
+    s32 angle;
+    f32* box;
+    room=a->field_04;
+    u8* rooms=GetAreaManager();
+    if(room<8)box=(f32*)(rooms+0xcc);
+    else box=(f32*)(rooms+0xdc);
     switch((s32)a->m230) {
     case 0: {
         if(a->m244==3||a->m244==12){Actor_PlayJingle(a,3);a->m230=1;break;}
         if(!(u8)a->v11())break;
-        u32 id;
-        u32 param=0;
+        param=0;
         if((s32)a->m248>0)--a->m248;
         if(a->m24C>0)--a->m24C;
         if(a->m24C!=0) {
@@ -211,7 +158,7 @@ extern "C" void fn_802A8284(ActorExt* a) {
         case 13:param=0;id='ROPE';break;
         }
         if(a->m244==2||a->m244==4||(u32)(a->m244-8)<=3||a->m244==13) {
-            for(s32 i=0;i<a->m240;i++) {
+            for(i=0,angle=i;i<a->m240;angle+=0x2000,i++) {
                 if(a->m244==8) {
                     if(i==0) {
                         SpawnSetPos(&pos,48.0f*sincosTable___5JMath[0x400]+a->field_0C.x,48.0f*sincosTable___5JMath[0x401]+a->field_0C.y,1000.0f);
@@ -224,16 +171,21 @@ extern "C" void fn_802A8284(ActorExt* a) {
                     f32 radius=8.0f*(f32)((a->field_90>>8)&15);
                     s32 isZero=SpawnRadiusZero(radius);
                     if(isZero&0xff)radius=64.0f;
-                    SpawnPosAround(&pos,a,radius);
+                    f32 range=2.0f*radius;
+                    Around::set(&pos,a,radius,range);
                 } else {
-                    s32 idx=((u16)(i*0x2000)>>5);
+                    s32 idx=(u16)(s16)angle>>5;
+                    f32 left=a->field_0C.x;
                     f32 y=lbl_80540868*sincosTable___5JMath[idx*2+1]+a->field_0C.y;
-                    f32 x=a->field_0C.x;
-                    x=lbl_80540868*sincosTable___5JMath[idx*2]+x;
+                    f32 x=lbl_80540868*sincosTable___5JMath[idx*2]+left;
                     pos.z=1000.0f;pos.x=x;pos.y=y;
                 }
                 if(SpawnRoomIsSide(a->field_04)) {pos.y=a->field_0C.y;pos.z=0.0f;}
-                Launch::run(a,pos,id,param);
+                handle=Actor_CreateByID(GetActorPool(),id,a->field_04,&pos,param,-1,-1);
+                if(handle>=0) {
+                    Actor* spawned=ActorPool_GetByHandle(GetActorPool(),handle);
+                    if(spawned)Launch::set(spawned,-1.0f);
+                }
             }
             a->m248=40;a->m230=4;
         }
@@ -257,12 +209,65 @@ extern "C" void fn_802A8284(ActorExt* a) {
     case 2: {
         { u8* camera=*(u8**)(gGraphicsMgr+0x24);if(!camera[0x7f4])camera[0x7f5]=1; }
         pos.x=a->field_0C.x;pos.y=a->field_0C.y;pos.z=a->field_0C.z;
-        Wave::spawn(a,pos,box);
+        for(j=0;j<2;j++) {
+            if(SpawnRoomIsSide(a->field_04)) {
+                if(a->m244==6||a->m244==7||a->m244==12){
+                    f32 radius=8.0f*(f32)((a->field_90>>8)&15);
+                    s32 isZero=SpawnRadiusZero(radius);
+                    if(isZero&0xff)radius=64.0f;
+                    pos.x=a->field_0C.x+(radius-2.0f*radius*SpawnRandom());
+                }else pos.x=box[0]+(box[2]-box[0])*SpawnRandom();
+                pos.z=0.0f;
+            } else if(a->m244==6||a->m244==7||a->m244==12) {
+                f32 radius=8.0f*(f32)((a->field_90>>8)&15);
+                s32 isZero=SpawnRadiusZero(radius);
+                if(isZero&0xff)radius=64.0f;
+                f32 range=2.0f*radius;
+                Around::set(&pos,a,radius,range);
+            } else {
+                SpawnPosInBox(&pos,box);
+            }
+            s32 pick=100.0f*SpawnRandom();
+            if(pick<5)type=2;else if(pick<20)type=1;else type=0;
+            Actor_Spawn(GetActorPool(),'RUPY',a->field_04,&pos,type);
+            ++a->m23C;
+            if((s32)a->m23C>=a->m240)break;
+        }
+        if((s32)a->m23C>=a->m240) {
+            for(k=0;k<(s32)a->m234;k++) {
+                pos.x=a->field_0C.x;pos.y=a->field_0C.y;pos.z=a->field_0C.z;
+                if(SpawnRoomIsSide(a->field_04)) {pos.y=a->field_0C.y;pos.z=0.0f;}
+                else if(a->m244==6||a->m244==7||a->m244==12) {
+                    f32 radius=8.0f*(f32)((a->field_90>>8)&15);
+                    s32 isZero=SpawnRadiusZero(radius);
+                    if(isZero&0xff)radius=64.0f;
+                    f32 range=2.0f*radius;
+                    Around::set(&pos,a,radius,range);
+                } else {
+                    SpawnPosInBox(&pos,box);
+                }
+                if(a->m244==7){Actor_CreateByID(GetActorPool(),'LPLK',a->field_04,&a->field_0C,0x400,-1,-1);break;}
+                Actor_Spawn(GetActorPool(),'RUPY',a->field_04,&pos,4);
+            }
+        }
         break;
     }
     case 3: {
         if(a->m244==1){ u8* camera=*(u8**)(gGraphicsMgr+0x24);if(!camera[0x7f4])camera[0x7f5]=1; }
-        Wave::drop(a,pos,box);
+        SpawnPosInBox(&pos,box);
+        areaRoom=a->field_04;
+        if(*(u8*)((u32)GetAreaManager()+0x131df+areaRoom)) {pos.y=a->field_0C.y;pos.z=0.0f;}
+        if((s32)a->m248==0){
+            if(a->m244==1){
+                handle=Actor_CreateByID(GetActorPool(),'HBMB',a->field_04,&pos,3,-1,-1);
+                if(handle>=0){
+                    Actor* spawned=ActorPool_GetByHandle(GetActorPool(),handle);
+                    if(spawned)Launch::set(spawned,1.0f);
+                }
+                a->m248=30;
+            }else Actor_CreateByID(GetActorPool(),'POPO',a->field_04,&pos,1,-1,-1);
+            ++a->m23C;
+        }
         break;
     }
     case 4:
@@ -279,7 +284,8 @@ extern "C" void fn_802A8284(ActorExt* a) {
         }
     }
     } };
-    Update::run(a);
+    Vec pos;
+    Update::run(a,pos);
 }
 extern "C" void fn_802A92FC(ActorExt* param_1)
 {

@@ -42,6 +42,80 @@ extern "C" f32 fn_80116314(f32* p, f32 target, f32 rate, f32 maxStep, f32 minSte
     return diff;
 }
 
+extern "C" u8 fn_80115B18(f32*, f32*);
+extern "C" void fn_801158C0(f32*, f32*, f32*);
+extern "C" f32 fn_801C6970(f32*);
+extern "C" void fn_801C6910(f32*, f32*, f32);
+extern "C" void fn_801C68EC(f32*, f32*, f32*);
+extern "C" f32 fn_801C6A28(f32*, f32*);
+extern f64 lbl_80301478;
+extern f64 lbl_80301480;
+extern f64 lbl_80301488;
+extern f32 lbl_802FEAB0[];
+extern f32 lbl_80301490;
+#pragma fp_contract off
+static inline f32 calcStepSqrt(f32 x) {
+    if (x > lbl_80301470) {
+        f64 guess = __frsqrte(x);
+        guess = lbl_80301478 * guess * (lbl_80301480 - x * (guess * guess));
+        guess = lbl_80301478 * guess * (lbl_80301480 - x * (guess * guess));
+        guess = lbl_80301478 * guess * (lbl_80301480 - x * (guess * guess));
+        return (f32)(x * guess);
+    } else if (x < lbl_80301488) {
+        return lbl_802FEAB0[0];
+    } else {
+        f32 copy = x;
+        int bits = *(int*)&copy;
+        int kind;
+        switch (bits & 0x7f800000) {
+        case 0x7f800000: if (bits & 0x7fffff) kind = 1; else kind = 2; break;
+        case 0: if (bits & 0x7fffff) kind = 5; else kind = 3; break;
+        default: kind = 4; break;
+        }
+        if (kind == 1) return lbl_802FEAB0[0];
+    }
+    return x;
+}
+#pragma opt_propagation off
+#pragma fp_contract off
+extern "C" f32 fn_801163D4(f32* p, f32* target, f32 rate, f32 maxStep, f32 minStep) {
+    if (fn_80115B18(p, target)) {
+        f32 delta[3];
+        f32 tmp[3];
+        fn_801158C0(tmp, p, target);
+        delta[0] = tmp[0];
+        delta[1] = tmp[1];
+        delta[2] = tmp[2];
+        f32 len = calcStepSqrt(fn_801C6970(delta));
+        if (len < minStep) {
+            f32 x = target[0];
+            f32 y = target[1];
+            p[0] = x;
+            f32 z = target[2];
+            p[1] = y;
+            p[2] = z;
+        } else {
+            f32 step = len * rate;
+            fn_801C6910(delta, delta, rate);
+            if (!((f32)__fabs(step) < lbl_80301490)) {
+                if (step > maxStep) fn_801C6910(delta, delta, maxStep / step);
+                else if (step < minStep) fn_801C6910(delta, delta, minStep / step);
+                fn_801C68EC(p, delta, p);
+            } else {
+                f32 x = target[0];
+            f32 y = target[1];
+                p[0] = x;
+                f32 z = target[2];
+                p[1] = y;
+                p[2] = z;
+            }
+        }
+    }
+    return calcStepSqrt(fn_801C6A28(p, target));
+}
+#pragma fp_contract reset
+#pragma opt_propagation reset
+
 extern "C" int fn_80116708(s16* p, s16 target, s16 rate, s16 maxStep, s16 minStep) {
     s16 cur = *p;
     if (cur != target) {

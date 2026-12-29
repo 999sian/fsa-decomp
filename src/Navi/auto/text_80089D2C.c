@@ -23,6 +23,37 @@ extern NaviVoiceHIO g_naviVoiceHIO;
 extern u32* g_naviVoiceScripts[];
 extern int lbl_80284458[];
 
+extern "C" void fn_8005A220(int, char*);
+extern "C" void fn_801EA358(char*);
+extern char lbl_802FCD60[4];
+extern char lbl_802FCD5C[4];
+#pragma use_lmw_stmw off
+#pragma opt_propagation off
+extern "C" void fn_80089D2C(NaviSoundTest* self) {
+    int data = (int)lbl_80284458;
+    char name[256];
+    fn_8005A220(self->soundNo, name);
+    fn_801EA358(name);
+    if (self->soundFrames != 1000000) {
+        int minutes = self->soundFrames / 3600;
+        int seconds = self->soundFrames / 60 % 60;
+        int ms = self->soundFrames % 60 * 1000 / 60;
+        fn_8011AED8(120, 80, data + 0xa8, (char)(self->cursor == 0 ? 'O' : ' '), self->soundNo, name);
+        fn_8011AED8(120, 100, data + 0xbc, minutes, seconds, ms, self->soundFrames, self->unk_0x224);
+    } else {
+        fn_8011AED8(120, 80, data + 0xd8, (char)(self->cursor == 0 ? 'O' : ' '), self->soundNo, name);
+        fn_8011AED8(120, 100, data + 0xf0);
+    }
+    fn_8011AED8(120, 120, data + 0x100, (char)(self->cursor == 1 ? 'O' : ' '), self->scriptNo);
+    fn_8011AED8(120, 140, data + 0x110, (char)(self->cursor == 2 ? 'O' : ' '), self->channel);
+    fn_8011AED8(120, 160, data + 0x120, (char)(self->cursor == 3 ? 'O' : ' '), self->hokanNo);
+    fn_8011AED8(120, 180, data + 0x130, (char)(self->cursor == 4 ? 'O' : ' '), g_naviVoiceHIO.hokan[self->hokanNo]);
+    fn_8011AED8(120, 200, data + 0x140, (char)(self->cursor == 5 ? 'O' : ' '), g_naviVoiceHIO.name);
+    fn_8011AED8(120, 220, data + 0x150, (char)(self->cursor == 6 ? 'O' : ' '), g_naviVoiceHIO.yuukou == 1 ? lbl_802FCD5C : lbl_802FCD60);
+    fn_8011AED8(120, 240, data + 0x160, (char)(self->cursor == 7 ? 'O' : ' '), ((char**)(data + 0x9c))[self->mixMode]);
+}
+#pragma use_lmw_stmw reset
+#pragma opt_propagation reset
 extern "C" void fn_8008A040(u8* self) {
     int data = (int)lbl_80284458;
     fn_8011AED8(120, 80, data + 0x298, (char)(*(int*)(self + 0x210) == 0 ? 'O' : ' '), ((char**)(data + 0x170))[*(int*)(self + 0x234)]);

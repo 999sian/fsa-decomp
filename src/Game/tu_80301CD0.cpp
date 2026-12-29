@@ -386,6 +386,7 @@ static inline void tu80301_sortPass(s32* p, s32 n, const PlayerRow_80301CD0* row
     }
 }
 
+
 static inline s32 tu80301_slotRank(const Slot_80301CD0* slot) {
     return fn_803074A4(slot->type, slot->id | (slot->idHi << 8));
 }
@@ -479,7 +480,8 @@ extern "C" void fn_803020C8(s32 a, s32 b, s32 c, u8 d) {
 extern "C" void fn_80302F9C(u8*, u8, u8, f32);
 #pragma opt_common_subs on
 #pragma opt_propagation off
-extern "C" void fn_803022C4(const PlayerRow_80301CD0* row, s32 slot, u8 a0, u8 m0) {
+extern "C" void fn_803022C4(const PlayerRow_80301CD0* row, s32 slot, u8 a0In, u8 m0) {
+    u8 a0 = a0In;
     s32 order[4];
     s32* p;
     s32* first;
@@ -565,6 +567,11 @@ extern "C" void fn_803022C4(const PlayerRow_80301CD0* row, s32 slot, u8 a0, u8 m
 }
 // Draws a player's sprites that go behind the room's, with the players' among them by rank and y.
 extern "C" void fn_8030275C(const PlayerRow_80301CD0* row, s32 slot, u8 a0, u8 m0) {
+    struct RankHelper {
+        static inline s32 get(s32 mask, s32 player, s32 index) {
+            return (((mask >> index) & 1) != ((mask >> ((s32*)lbl_80506DD8)[player]) & 1)) ? -1 : lbl_80506DA8[player * 4 + index];
+        }
+    };
     s32 order[4];
     s32* p;
     s32* __restrict first;
@@ -572,9 +579,9 @@ extern "C" void fn_8030275C(const PlayerRow_80301CD0* row, s32 slot, u8 a0, u8 m
     s32 x;
     s32 y;
     s32 n;
-    s32 rank;
     s32 leftRank;
     s32 rightRank;
+    s32 rank;
     order[0] = 0;
     order[1] = 1;
     order[2] = 2;
@@ -614,7 +621,7 @@ extern "C" void fn_8030275C(const PlayerRow_80301CD0* row, s32 slot, u8 a0, u8 m
     }
 
     while (left >= 0 || right >= 0 || count >= 0) {
-        rank = count >= 0 ? tu80301_rank(row->mask, slot, order[count]) : 0xff;
+        rank = count >= 0 ? RankHelper::get(row->mask, slot, order[count]) : 0xff;
         if (left >= 0) {
             leftRank = tu80301_slotRank(&lists->left[left]);
         } else {
@@ -629,7 +636,7 @@ extern "C" void fn_8030275C(const PlayerRow_80301CD0* row, s32 slot, u8 a0, u8 m
             if (rightRank >= 2) {
                 right = 0;
             } else {
-                fn_80302F9C((u8*)&lists->right[right], a0, m0, lbl_80506D78[slot]);
+                fn_80302F9C((u8*)&lists->right[right], a0, m0, slot[lbl_80506D78]);
             }
             right--;
             for (; right >= 0; right--) {
@@ -641,14 +648,14 @@ extern "C" void fn_8030275C(const PlayerRow_80301CD0* row, s32 slot, u8 a0, u8 m
             if (leftRank >= 2) {
                 left = 0;
             } else {
-                fn_80302F9C((u8*)&lists->left[left], a0, m0, lbl_80506D78[slot]);
+                fn_80302F9C((u8*)&lists->left[left], a0, m0, slot[lbl_80506D78]);
             }
             left--;
             for (; left >= 0; left--) {
                 if (lists->left[left].flag != 1 || lists->left[left].f2 != 0x80) break;
             }
         } else {
-            if (tu80301_rank(row->mask, slot, order[count]) >= 2) {
+            if (RankHelper::get(row->mask, slot, order[count]) >= 2) {
                 count = 0;
             } else {
                 DrawPlayerSprite((u8*)&row->slots[order[count]], slot, order[count], row->mask, a0);
@@ -1247,30 +1254,72 @@ static inline void tu80301_checksum(s32 i) {
     PACKET_OF(i)[0] = sum;
 }
 extern "C" void fn_8030801C(s32 param_1, s32 i);
-extern "C" void fn_80306A94(void* ctx, int player);
-#pragma opt_common_subs off
+extern "C" void fn_80306A94(void* ctx, s32 player);
+#pragma opt_common_subs on
 extern "C" void fn_80304FB0(s32 param_1) {
-    u32 high;
-    s32 wordIndex;
+    struct GbaPacket68 {
+        u8 checksum;
+        u8 f1;
+        u8 f2;
+        u8 code : 4;
+        u8 rest : 4;
+        u8 pad4[4];
+        u32 words[0x60 / 4];
+    };
+    struct Local {
+        static void fillPacket(s32 i) {
+            s32 n;
+            s32 limit = gGbaPacketWordCounts[gGbaPacketSizeIndex] - 2;
+            for (n = 0; n < limit; n++) {
+                u32 high = LINK_DATA_OF(i)[gGbaLinkReadPos[i] + 1];
+                u32 low = LINK_DATA_OF(i)[gGbaLinkReadPos[i]];
+                u32 word = (high << 16) | low;
+                ((GbaPacket68*)gGbaLinkPackets)[i].words[n] = tu80301_swapWord(word);
+                gGbaLinkReadPos[i] += 2;
+                if (gGbaLinkReadPos[i] >= gGbaLinkLength[i]) {
+                    gGbaLinkDone[i] = 1;
+                    gGbaLinkTimer[i] = 0;
+                    ((GbaPacket68*)gGbaLinkPackets)[i].code = 12;
+                    n++;
+                    break;
+                }
+            }
+            for (; n < limit; n++) ((GbaPacket68*)gGbaLinkPackets)[i].words[n] = 0;
+        }
+        static void checksum(s32 i) {
+            u32 sum = 0;
+            if (MSG_QUEUE_OF(i)[lbl_80504A18[i]].f118 == 0) {
+                int limit;
+                u8* q;
+                int b;
+                q = (u8*)((GbaPacket68*)gGbaLinkPackets)[i].words;
+                limit = gGbaPacketWordCounts[gGbaPacketSizeIndex] * 4;
+                for (b = 8; b < limit; b++) sum += *q++;
+            } else {
+                int limit;
+                u8* q;
+                int b;
+                q = (u8*)((GbaPacket68*)gGbaLinkPackets)[i].words;
+                limit = gGbaPacketWordCounts[gGbaPacketSizeIndex] * 4;
+                for (b = 8; b < limit; b++) sum += *q++;
+            }
+            ((GbaPacket68*)gGbaLinkPackets)[i].checksum = sum;
+        }
+    };
     u32* words;
-    u8(*states)[0xe0];
     gGbaPacketSizeIndex = 0;
-    states = lbl_804DB798;
-    if (states[0][0xd8] || states[0][0xd9]) gGbaPacketSizeIndex++;
-    const u8 (*scan)[0xe0] = states;
-    for (int k = 1; k < 4; k++) {
-        ++scan;
-        if ((*scan)[0xd8] || (*scan)[0xd9]) gGbaPacketSizeIndex++;
+    for (s32 k = 0; k < 4; k++) {
+        if (lbl_804DB798[k][0xd8] || lbl_804DB798[k][0xd9]) gGbaPacketSizeIndex++;
     }
     if (gGbaPacketSizeIndex) gGbaPacketSizeIndex = (gGbaPacketSizeIndex - 1) & 3;
     s32 i;
-    for (i = 0; i < 4; i++, states++) {
+    for (i = 0; i < 4; i++) {
         s32 owner = ResolveLinkedPlayerIndex(i);
         volatile s32 port = i;
         if (tu80301_isPadWaiting(i)) {
             if (lbl_8053ACD0 && tu80301_isPlayerOn(i)) {
                 fn_80306A94((void*)param_1, i);
-                fn_802F53F4(*(u8**)(gGraphicsMgr + 0x20), i, PACKET_OF(i));
+                fn_802F53F4(*(u8**)(gGraphicsMgr + 0x20), i, (u8*)&((GbaPacket68*)gGbaLinkPackets)[i]);
                 lbl_80506D78[i] += lbl_80541668;
                 tu80301_fadeStep(i, owner, false);
                 tu80301_fadeCounter(owner);
@@ -1311,9 +1360,9 @@ extern "C" void fn_80304FB0(s32 param_1) {
             fn_8030801C(param_1, i);
             continue;
         }
-        if (states[0][0xdc]) {
+        if (lbl_804DB798[i][0xdc]) {
             fn_80303CE4(i);
-            states[0][0xdc] = 0;
+            lbl_804DB798[i][0xdc] = 0;
         }
         lbl_80506D78[i] += lbl_80541668;
         tu80301_fadeStep(i, owner, true);
@@ -1329,7 +1378,7 @@ extern "C" void fn_80304FB0(s32 param_1) {
         if (entry->f118 == 0 || elsewhere == 1) {
             if (lbl_8053AD20[i] == 1) {
                 if (gGbaLinkDone[i] == 1) {
-                    if ((*(u32*)&states[0][0x60] >> 24) == 3) {
+                    if ((*(u32*)&lbl_804DB798[i][0x60] >> 24) == 3) {
                         lbl_8053AD20[i] = 0;
                     } else {
                         gGbaLinkTimer[i]++;
@@ -1338,19 +1387,19 @@ extern "C" void fn_80304FB0(s32 param_1) {
                             gGbaLinkReadPos[i] = 0;
                             gGbaLinkDone[i] = 0;
                             lbl_8053AD28[i] = 1;
-                            ((Packet_80301CD0*)PACKET_OF(i))->code = 10;
+                            ((GbaPacket68*)gGbaLinkPackets)[i].code = 10;
                             GbaLink_WritePacketHeader(param_1, i);
-                            tu80301_fillPacket(i);
-                            tu80301_checksum(i);
+                            Local::fillPacket(i);
+                            Local::checksum(i);
                         } else {
                             fn_8030801C(param_1, i);
                         }
                     }
                 } else if (lbl_8053AD28[i] == 1) {
-                    ((Packet_80301CD0*)PACKET_OF(i))->code = 11;
+                    ((GbaPacket68*)gGbaLinkPackets)[i].code = 11;
                     GbaLink_WritePacketHeader(param_1, i);
-                    tu80301_fillPacket(i);
-                    tu80301_checksum(i);
+                    Local::fillPacket(i);
+                    Local::checksum(i);
                 } else {
                     GbaLink_ReceiveChunk(param_1, i, 0);
                 }
@@ -1368,10 +1417,10 @@ extern "C" void fn_80304FB0(s32 param_1) {
                 if (lbl_8053ACD0 && tu80301_isPlayerOn(i)) fn_80306A94((void*)param_1, i);
                 else fn_8030801C(param_1, i);
             }
-            if (tu80301_isPlayerOn(i)) fn_802F53F4(*(u8**)(gGraphicsMgr + 0x20), i, PACKET_OF(i));
+            if (tu80301_isPlayerOn(i)) fn_802F53F4(*(u8**)(gGraphicsMgr + 0x20), i, (u8*)&((GbaPacket68*)gGbaLinkPackets)[i]);
         } else if (entry->f10c) {
             fn_8030801C(param_1, i);
-            if ((*(u32*)&states[0][0x60] >> 24) == 2) {
+            if ((*(u32*)&lbl_804DB798[i][0x60] >> 24) == 2) {
                 if ((u32)entry->f114 == 0xffffffff) lbl_8053ACD4[i] = 0;
                 else if (entry->f114 == 0x2033000) lbl_8053ACE0[i] = 1;
                 entry->f118 = 0;
@@ -1391,34 +1440,36 @@ extern "C" void fn_80304FB0(s32 param_1) {
                 }
             }
         } else if (entry->f119 == 1) {
-            ((Packet_80301CD0*)PACKET_OF(i))->code = 7;
+            ((GbaPacket68*)gGbaLinkPackets)[i].code = 7;
             GbaLink_WritePacketHeader(param_1, i);
             s32 n;
             for (n = 0; n < gGbaPacketWordCounts[gGbaPacketSizeIndex] - 2; n++) {
                 u32 word = MSG_WORDS_OF(i)[entry->f104];
                 entry->f104++;
-                ((u32*)PACKET_OF(i))[n + 2] = word;
+                ((GbaPacket68*)gGbaLinkPackets)[i].words[n] = word;
                 if (entry->f104 >= entry->f100) {
-                    ((Packet_80301CD0*)PACKET_OF(i))->code = 8;
+                    ((GbaPacket68*)gGbaLinkPackets)[i].code = 8;
                     entry->f10c = 60;
                     break;
                 }
             }
-            tu80301_checksum(i);
+            Local::checksum(i);
         } else {
-            ((Packet_80301CD0*)PACKET_OF(i))->code = 6;
+            ((GbaPacket68*)gGbaLinkPackets)[i].code = 6;
             GbaLink_WritePacketHeader(param_1, i);
             const u16* text;
             if (entry->f114 == 0x600c000 || entry->f114 == 0x600e000) text = (u16*)fn_80403328(entry->text);
             else text = (u16*)gGameContext->text->convert('????', entry->text);
             words = MSG_WORDS_OF(i);
-            for (wordIndex = 0; wordIndex < entry->f100; wordIndex++) {
-                high = *text++;
-                *words++ = (high << 16) | *text++;
+            for (s32 n = 0; n < entry->f100; n++) {
+                u32 hi = text[0];
+                u32 lo = text[1];
+                text += 2;
+                words[n] = (hi << 16) | lo;
             }
-            ((u32*)PACKET_OF(i))[2] = tu80301_swapWord(entry->f11a);
-            ((u32*)PACKET_OF(i))[3] = tu80301_swapWord(entry->f114);
-            tu80301_checksum(i);
+            ((GbaPacket68*)gGbaLinkPackets)[i].words[0] = tu80301_swapWord(entry->f11a);
+            ((GbaPacket68*)gGbaLinkPackets)[i].words[1] = tu80301_swapWord(entry->f114);
+            Local::checksum(i);
             entry->f104 = 0;
             entry->f119 = 1;
         }
@@ -1648,7 +1699,7 @@ extern "C" s32 fn_803066F0(void*,s32,s32);
 
 extern "C" u64 fn_802D7AC4(void*,s32);
 #pragma opt_propagation on
-extern "C" void fn_80306A94(void* ctx,int player) {
+extern "C" void fn_80306A94(void* ctx,s32 player) {
     if(((u8*)gGameContext)[0x82] & (u8)(1<<player))
         ((Packet_80301CD0*)(gGbaLinkPackets+player*0x68))->code=5;
     else ((Packet_80301CD0*)(gGbaLinkPackets+player*0x68))->code=14;
@@ -1722,7 +1773,12 @@ nextPlayer:;
         if(GbaLink_GetState(player)>=1 && GbaLink_GetState(player)<=5) active=1;
         ((Ctl4_80301CD0*)(gGbaLinkPackets+player*0x68+0xf))->x=active!=0;
     }
-    ((Ctl4_80301CD0*)(gGbaLinkPackets+player*0x68+0x17))->x=(fn_8022F5B0(owner) && !fn_802D7804(GetAreaManager(),GetPlayerRoom(owner),2))!=0;
+    {
+        s32 room;
+        u8 enabled=0;
+        if(fn_8022F5B0(owner) && (room=GetPlayerRoom(owner),!fn_802D7804(GetAreaManager(),room,2))) enabled=1;
+        ((Ctl4_80301CD0*)(gGbaLinkPackets+player*0x68+0x17))->x=enabled!=0;
+    }
     tu80301_clearCtl(p,gGbaPacketWordCounts[gGbaPacketSizeIndex]-7);
     s32 count=0;
     if(Player_IsEnabled(player)) count=fn_803066F0((void*)ctx,player,gGbaPacketWordCounts[gGbaPacketSizeIndex]-7);

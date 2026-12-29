@@ -1,0 +1,4 @@
+extern void L_01_sub_0203EC74(u8*),L_01_sub_0203EB04(u8*,int),L_01_sub_0203EDA8(int,void*,int,u8*);
+extern int L_01_sub_0203E16C(u8**),L_01_sub_0203EB58(u8*,int,u8*,u8*);
+extern u8* L_01_sub_0203E1D8(u8**);
+int L_01_sub_0203E8E8(u8*p){u8*old=*(u8**)(p+104)-1;u8*v=L_01_sub_0203E1D8((u8**)(p+104));int result;if(!L_01_sub_0203EB58(p+20,1,v,*(u8**)(p+104))){*(u8**)(p+104)=v;result=0;}else{L_01_sub_0203EDA8(4,(void*)0x0203F420,p[120],old);result=1;}return result;}

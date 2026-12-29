@@ -8,8 +8,8 @@
 
 | Metric | Matched | Remaining |
 | --- | --- | ---: |
-| Code bytes | **31.11%** (627,872 / 2,018,048) | 1,390,176 |
-| Functions | **65.88%** (5,350 / 8,121) | 2,771 |
+| Code bytes | **42.52%** (858,084 / 2,018,048) | 1,159,964 |
+| Functions | **70.87%** (5,755 / 8,121) | 2,366 |
 
 Navi Trackers uses a separate executable on the Japanese disc.
 

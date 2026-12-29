@@ -78,6 +78,7 @@ struct NaviJUTGbaRequest {
     /* 0x10 */ u32 command;      // NaviJUTGbaCommand
     /* 0x14 */ u32 retryCommand; // command to run again, 0 when it's finished
     /* 0x18 */ u32 retryDelay;   // ticks to sleep before that
+    /* 0x1C */ s32 received;     // whether a command was already waiting
 }; // size 0x20
 
 struct NaviJUTGba {

@@ -42,3 +42,4 @@ u32 G4SP01_sub_02024A1C(u32 x)
   i = v;
   return i & 255;
 }
+

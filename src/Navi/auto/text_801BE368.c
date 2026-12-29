@@ -1,6 +1,8 @@
 #include "dolphin/os/OSMutex.h"
 #include "dolphin/os.h"
 #include "dolphin/os/OSCache.h"
+#include "string.h"
+#include "dolphin/dvd.h"
 // Navi Trackers (framework.dol) code that had no source file yet.
 // .text 0x801be368-0x801bf0c8 (21 functions). split_file divides it into the game's real files.
 
@@ -18,6 +20,32 @@ static struct {
     OSResetFunctionInfo* head;
     OSResetFunctionInfo* tail;
 } ResetFunctionQueue;
+static u32 bootThisDol;
+extern "C" BOOL __OSSyncSram(void);
+
+static inline void KillThreads()
+{
+    OSThread* next;
+    for (OSThread* thread = *(OSThread**)0x800000DC; thread; thread = next) {
+        next = thread->linkActive.next;
+        switch (thread->state) {
+        case 1:
+        case 4:
+            OSCancelThread(thread);
+            break;
+        }
+    }
+}
+
+static inline BOOL CallResetFunctions(BOOL final)
+{
+    BOOL error = FALSE;
+    for (OSResetFunctionInfo* info = ResetFunctionQueue.head; info && !error; info = info->next) {
+        error |= !info->func(final);
+    }
+    error |= !__OSSyncSram();
+    return error ? FALSE : TRUE;
+}
 
 extern "C" void fn_801BE368(OSMutex* mutex)
 {
@@ -276,6 +304,77 @@ extern "C" void fn_801BE940(void)
     lbl_802FF790 = 1;
 }
 
+extern u32 lbl_802F6CA0[];
+extern "C" BOOL __OSIsGcam;
+extern "C" void fn_801BE940(void);
+extern "C" void fn_801BED90(int);
+extern "C" void fn_801BE930(void*);
+extern "C" void fn_801CEF74(u8);
+extern "C" void fn_801CEFA0(u8);
+extern "C" void fn_801CECB4(u32);
+#pragma peephole off
+#pragma scheduling off
+extern "C" void __OSReboot(u32 resetCode, BOOL forceMenu)
+{
+    OSContext context;
+    DVDCommandBlock stream, header, code;
+    OSTime start, timeout;
+    OSDisableInterrupts();
+    u32* loader = lbl_802F6CA0;
+    *(u32*)0x800030F0 = resetCode;
+    *(u8*)0x800030E2 = 1;
+    *(u32*)0x812FDFF0 = *(volatile u32*)&lbl_802FF788;
+    *(u32*)0x812FDFEC = *(volatile u32*)&lbl_802FF78C;
+    OSClearContext(&context);
+    OSSetCurrentContext(&context);
+    DVDInit();
+    DVDSetAutoInvalidation(TRUE);
+    DVDResume();
+    lbl_802FF790 = FALSE;
+    __DVDPrepareResetAsync((DVDCBCallback)fn_801BE940);
+    __OSMaskInterrupts(0xffffffe0);
+    __OSUnmaskInterrupts(0x400);
+    OSEnableInterrupts();
+    start = OSGetTime();
+    timeout = *(u32*)0x800000F8 >> 2;
+    while (lbl_802FF790 != TRUE) {
+        if (DVDCheckDisk() == FALSE || OSGetTime() - start > timeout)
+            fn_801BED90(0);
+    }
+    if (!__OSIsGcam && (DVDGetCurrentDiskID()->streaming ? TRUE : FALSE)) {
+        fn_801CEF74(0);
+        fn_801CEFA0(0);
+        DVDCancelStreamAsync(&stream, 0);
+        start = OSGetTime();
+    timeout = *(u32*)0x800000F8 >> 2;
+        while (DVDGetCommandBlockStatus(&stream) != 0) {
+            if (DVDCheckDisk() == FALSE || OSGetTime() - start > timeout)
+                fn_801BED90(0);
+        }
+        fn_801CECB4(0);
+    }
+    DVDReadAbsAsyncPrio(&header, loader, 0x20, 0x2440, 0, 0);
+    start = OSGetTime();
+    timeout = *(u32*)0x800000F8 >> 2;
+    while (DVDGetCommandBlockStatus(&header) != 0) {
+        if (DVDCheckDisk() == FALSE || OSGetTime() - start > timeout)
+            fn_801BED90(0);
+    }
+    u32 size = (loader[6] + 31) & ~31;
+    DVDReadAbsAsyncPrio(&code, (void*)0x81300000, size, loader[5] + 0x20 + 0x2440, 0, 0);
+    start = OSGetTime();
+    timeout = *(u32*)0x800000F8 >> 2;
+    while (DVDGetCommandBlockStatus(&code) != 0) {
+        if (DVDCheckDisk() == FALSE || OSGetTime() - start > timeout)
+            fn_801BED90(0);
+    }
+    ICInvalidateRange((void*)0x81300000, size);
+    OSDisableInterrupts();
+    ICFlashInvalidate();
+    fn_801BE930((void*)0x81300000);
+}
+#pragma peephole reset
+#pragma scheduling reset
 extern "C" void fn_801BEC7C(u32 param_1, u32 param_2)
 {
     lbl_802FF788 = param_1;
@@ -333,6 +432,60 @@ extern "C" void fn_801BED90(int param_1)
     Reset(param_1 << 3);
 }
 
+extern "C" void __OSStopAudioSystem(void);
+extern "C" BOOL __PADDisableRecalibration(BOOL);
+extern "C" u8* __OSLockSram(void);
+extern "C" BOOL __OSUnlockSram(BOOL);
+extern "C" void __OSReboot(u32, BOOL);
+#pragma push
+#pragma opt_common_subs off
+#pragma push
+#pragma opt_propagation off
+#pragma peephole off
+extern "C" void OSResetSystem(BOOL reset, u32 resetCode, BOOL forceMenu)
+{
+    BOOL recalibrate;
+    OSDisableScheduler();
+    __OSStopAudioSystem();
+    if (reset == OS_RESET_SHUTDOWN || (reset == OS_RESET_RESTART && bootThisDol)) {
+        recalibrate = __PADDisableRecalibration(TRUE);
+    }
+    while (!CallResetFunctions(FALSE)) {}
+    if (reset == OS_RESET_HOTRESET && forceMenu) {
+        u8* sram = __OSLockSram();
+        sram[0x13] |= 0x40;
+        __OSUnlockSram(TRUE);
+        while (!__OSSyncSram()) {}
+        resetCode = 0;
+    }
+    OSDisableInterrupts();
+    CallResetFunctions(TRUE);
+    LCDisable();
+    if (reset == OS_RESET_HOTRESET) {
+        u16* reg = (u16*)0xcc002000;
+        OSDisableInterrupts();
+        reg[1] = 0;
+        ICFlashInvalidate();
+        Reset(resetCode << 3);
+    } else if (reset == OS_RESET_RESTART) {
+        *(u32*)0x800030ec = bootThisDol;
+        if (bootThisDol) __PADDisableRecalibration(recalibrate);
+        KillThreads();
+        OSEnableScheduler();
+        __OSReboot(resetCode, forceMenu);
+    }
+    KillThreads();
+    u8* base = (u8*)0x80000000;
+    memset(base + 0x0040, 0, 0x8c);
+    memset(base + 0x00d4, 0, 0x14);
+    memset(base + 0x00f4, 0, 4);
+    memset(base + 0x3000, 0, 0xc0);
+    memset(base + 0x30c8, 0, 0xc);
+    memset(base + 0x30e2, 0, 1);
+    __PADDisableRecalibration(recalibrate);
+}
+#pragma pop
+#pragma pop
 extern "C" u32 OSGetResetCode(void)
 {
     u32 code;

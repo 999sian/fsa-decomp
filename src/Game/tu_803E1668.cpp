@@ -1829,15 +1829,19 @@ extern "C" void fn_803E831C(u8* p) {
                 } else {
                     s32 slot = *row;
                     *(f32*)(p + 0x184 + slot * 4) = 300.0f;
-                    s32 i;
                     f32 hidden = 0.0f;
                     alphas = p + slot * 5;
                     tags = (u64*)(base + 0x6d8);
                     tags += slot * 5;
-                    for (i = 0; i < 5; i++, alphas++, tags++) {
-                        f32 alpha = alphas[0x333];
-                        (*(J2DPane**)(p + 0xc))->search(*tags)->setAlpha((u8)(alpha * hidden));
-                    }
+                    struct HiddenPanes {
+                        static inline void run(u8* p, u8*& alphas, u64*& tags, f32 hidden) {
+                            for (s32 i = 0; i < 5; i++, alphas++, tags++) {
+                                f32 alpha = alphas[0x333];
+                                (*(J2DPane**)(p + 0xc))->search(*tags)->setAlpha((u8)(alpha * hidden));
+                            }
+                        }
+                    };
+                    HiddenPanes::run(p, alphas, tags, hidden);
                 }
             }
         }

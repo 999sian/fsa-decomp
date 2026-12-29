@@ -217,7 +217,17 @@ extern "C" void fn_80352870(TutlSpawner* self)
         if(id>=0) {
             char* actor=(char*)ActorPool_GetByHandle(GetActorPool(),id);
             if(actor) {
-                JGeometry::TVec3<f32> velocity(-2.5f-gTurtleGame->randf(),gTurtleGame->randf()/2.0f-0.25f,0.0f);
+                struct Roll {
+                    static inline f32 next(JMARandFast& random) {
+                        union { f32 f; u32 s; } out;
+                        out.s = (random.get() >> 9) | 0x3f800000;
+                        f32 value = out.f;
+                        value -= 1.0f;
+                        return value;
+                    }
+                    static inline f32 get(TurtleGame* game) { return next(game->mRandom); }
+                };
+                JGeometry::TVec3<f32> velocity(-2.5f - Roll::get(gTurtleGame), 0.5f * Roll::get(gTurtleGame) - 0.25f, 0.0f);
                 V(actor,0x3c)=velocity;
                 V(actor,0x254)=self->mPathEnd;
                 V(actor,0x260)=self->mPathStart;

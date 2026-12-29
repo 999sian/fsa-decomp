@@ -393,6 +393,7 @@ inline void GOAL::startGoal(JGeometry::TVec3f& pos, s32& i) {
     mState = 1;
 }
 
+#pragma opt_lifetimes on
 void GOAL::update() {
     u8 slot;
     s32 i;
@@ -449,8 +450,8 @@ void GOAL::update() {
             }
             setRoomSwitch(GetAreaManager(), goal->mSwitch, 1, 0xff);
             goal->mState = 2;
-            goal->mFairyTimer = frames(230);
-            goal->mTimer = frames(300);
+            goal->mFairyTimer = goal->frames(230);
+            goal->mTimer = goal->frames(300);
         }
         break;
     case 2:
@@ -511,7 +512,7 @@ void GOAL::update() {
                     SetPlayerPoseAtPosition(goal->mPlayer[i], &goal->mPlayerPos[i], 0x3e, 0xff, -0x80, -0x80, 1);
                 }
                 goal->mStep = 0;
-                goal->mTimer = frames(400);
+                goal->mTimer = goal->frames(400);
                 goal->mState = 4;
                 gHud[0xdc] |= 0x10;
                 fn_802D7970(GetAreaManager(), 30);
@@ -545,7 +546,7 @@ void GOAL::update() {
                         actor[0x11c] = 0;
                     }
                 }
-                goal->mFadeDelay = frames(10);
+                goal->mFadeDelay = goal->frames(10);
                 goal->mFadeAlpha = 0xff;
             }
         } else {
@@ -584,7 +585,7 @@ void GOAL::update() {
                             SetPlayerPoseAtPosition(goal->mPlayer[j], &goal->mPlayerPos[j], 0x3e, 0xff, -0x80, -0x80, 1);
                         }
                         goal->mStep = 0;
-                        goal->mTimer = frames(400);
+                        goal->mTimer = goal->frames(400);
                         goal->mState = 4;
                         gHud[0xdc] |= 0x10;
                         fn_802D7970(GetAreaManager(), 30);
@@ -613,7 +614,7 @@ void GOAL::update() {
                                 actor[0x11c] = 0;
                             }
                         }
-                        goal->mFadeDelay = frames(10);
+                        goal->mFadeDelay = goal->frames(10);
                         goal->mFadeAlpha = 0xff;
                     }
                 }
@@ -660,7 +661,7 @@ void GOAL::update() {
         goal->mTimer--;
         if (goal->mTimer == 0) {
             goal->mStep++;
-            goal->mTimer = frames(sGoalStepTimes[goal->mStep]);
+            goal->mTimer = goal->frames(sGoalStepTimes[goal->mStep]);
             for (i = 0; i < 4; i++) {
                 if (goal->mPlayer[i] >= 0) {
                     SetPlayerPoseAtPosition(goal->mPlayer[i], &goal->mPlayerPos[i], goal->mStep + 0xdb, 0xff, -0x80, -0x80, 1);
@@ -669,7 +670,7 @@ void GOAL::update() {
                     }
                 }
             }
-            goal->mTimer = frames(2);
+            goal->mTimer = goal->frames(2);
             if (goal->mStep == 13) {
                 for (i = 0; i < 4; i++) {
                     if (goal->mPlayer[i] >= 0) {
@@ -682,11 +683,11 @@ void GOAL::update() {
                         PlayPlayerSoundByIndex(goal->mPlayer[i], 0x2000e);
                     }
                 }
-                goal->mTimer = frames(130);
+                goal->mTimer = goal->frames(130);
                 goal->mState = 6;
                 fn_80133B58();
             }
-        } else if (goal->mTimer < frames(380) && goal->mStep == 0) {
+        } else if (goal->mTimer < goal->frames(380) && goal->mStep == 0) {
             for (i = 0; i < 4; i++) {
                 if (!fn_80230188(i)) {
                     fn_80230AD4(i);
@@ -696,7 +697,7 @@ void GOAL::update() {
         break;
     case 6:
         goal->mTimer--;
-        if (goal->mTimer == frames(70)) {
+        if (goal->mTimer == goal->frames(70)) {
             for (i = 0; i < 4; i++) {
                 if (goal->mIdleEmitA[i] != NULL) {
                     goal->mIdleEmitA[i]->becomeInvalidEmitter();
@@ -716,7 +717,7 @@ void GOAL::update() {
             SpawnParticleEffect(goal->mRoom, &pos, 1.0f, sGoalClearEffects[goal->mPlayer[i]][2], 1, 0, 0, 0, 1);
             SpawnParticleEffect(goal->mRoom, &pos, 1.0f, sGoalClearEffects[goal->mPlayer[i]][3], 1, 0, 0, 0, 1);
         }
-        goal->mFadeDelay = frames(30);
+        goal->mFadeDelay = goal->frames(30);
         PlayPlayerSoundByIndex(0, 0x20023);
         goal->mState = 8;
         break;
@@ -732,7 +733,7 @@ void GOAL::update() {
         goal->mTimer--;
         if (goal->mTimer == 0) {
             goal->mState = 10;
-            goal->mTimer = frames(120);
+            goal->mTimer = goal->frames(120);
         }
         break;
     case 10:
@@ -758,13 +759,13 @@ void GOAL::update() {
             if (goal->mFairySlot >= 4) {
                 goal->mFairySlot = 0;
             }
-            goal->mFairyTimer = frames(20);
+            goal->mFairyTimer = goal->frames(20);
         }
     }
 
     goal->mAnimTimer--;
     if (goal->mAnimTimer == 0) {
-        goal->mAnimTimer = frames(9);
+        goal->mAnimTimer = goal->frames(9);
         goal->mAnimFrame++;
         if (goal->mAnimFrame > 2) {
             goal->mAnimFrame = 0;
@@ -795,7 +796,7 @@ void GOAL::update() {
         goal->mIdleDelay--;
     }
 }
-
+#pragma opt_lifetimes reset
 extern "C" void* fn_802A64E8(void* this_, short how) {
     if (this_) {
         volatile u32* slot = (volatile u32*)this_;

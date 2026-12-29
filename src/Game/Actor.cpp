@@ -2575,7 +2575,6 @@ extern "C" s32 fn_80237774(u32 i);
 extern "C" s32 ClassifyBamAngleToQuadrant(u32 ang);
 extern "C" f32 lbl_8053F754;
 extern "C" f32 lbl_8053F770;
-#pragma opt_propagation off
 extern "C" void Actor_FindNearestPlayer(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode) {
     struct Rect { f32 x, y, w, h; };
     struct Mgr {

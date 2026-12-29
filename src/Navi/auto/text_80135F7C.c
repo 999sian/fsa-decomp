@@ -1,5 +1,41 @@
 #include "types.h"
 
+extern void* lbl_80292EC4[];
+struct Block_80139AA8 {
+    u32 size;
+    u16 type;
+    u16 length;
+};
+
+struct Base_80139AA8 {
+    void* data;
+    u32 length;
+    void** vtable;
+    u32 unkC;
+    u32 unk10;
+    void* body;
+
+};
+
+extern void* lbl_80292EB4[];
+extern "C" void fn_80136418(void*);
+
+extern void* lbl_80292E70[];
+extern "C" void fn_80136A40(void*);
+
+extern void* lbl_80292E2C[];
+extern "C" void fn_80136AA0(void*);
+
+extern void* lbl_80292DE4[];
+extern "C" void fn_80136EA0(void*);
+
+extern void* lbl_80292DA4[];
+extern "C" void fn_801377A0(void*);
+
+extern void* lbl_80292D58[];
+extern "C" void fn_801382A8(void*);
+
+
 struct Div_80136594 {
     int quot;
     int rem;
@@ -8,13 +44,52 @@ struct Div_80136594 {
 struct Base_8013AA24 {
     u32 unk[2];
 };
+struct Attributes_8013949C {
+    void** list;
+    u8* range;
+    u32* value;
+};
+
+struct Function_8013949C {
+    virtual void v0();
+    virtual void v3();
+    virtual Attributes_8013949C getAttributes();
+    virtual void v5();
+    virtual void prepare();
+};
+
+struct Block_8013949C : Base_8013AA24 {
+    virtual void v0();
+    virtual void parse(u32*, void*);
+    u32 unkC[2];
+    Function_8013949C* function;
+};
+
+// The object that runs the others.
+struct Control_8013AA24 {
+    /* 0x00 */ u8 unk_0x00[0x54];
+    /* 0x54 */ s32 suspend;
+};
+
+// An object that is moved forward through its commands.
 struct Obj_8013AA24 : Base_8013AA24 {
     virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
+    virtual void begin();
+    virtual void end();
+    virtual void v3(u32, u8*, u32);
+    virtual void wait(u32 frames);
     virtual void data(const void*, u32, const void*, u32);
+
+    /* 0x0C */ u8 unk_0x0C[8];
+    /* 0x14 */ Control_8013AA24* control;
+    /* 0x18 */ u8 unk_0x18[4];
+    /* 0x1C */ u16 flags; // 0x8000: stopped
+    /* 0x1E */ bool started;
+    /* 0x20 */ s32 suspend;
+    /* 0x24 */ u8* command;
+    /* 0x28 */ u8* nextCommand;
+    /* 0x2C */ u32 waitFrames;
+    /* 0x30 */ s32 state;
 };
 
 struct VObj_801367EC {
@@ -184,6 +259,23 @@ extern "C" f64 fn_80137644(void* param_1, f64* param_2);
 extern "C" void fn_801376D0(void* param_1, void* param_2);
 extern "C" u32 fn_8013BD28(void* param_1, u32* param_2);
 
+struct System_8013B48C {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual int findObject(void**, const void*, int);
+};
+
 struct VObj_8013BC94 {
     virtual void v0();
     virtual void v1();
@@ -246,10 +338,127 @@ struct NaviTracker {
     virtual s32 fn_15(u32*, u32, s32);
 };
 
-struct It_80138B20 { void* p; };
-struct Tag_80138B20 {};
-struct It2_80138DA8 { void* a; void* b; };
-extern "C" void fn_80138E2C(void*, It2_80138DA8, It2_80138DA8, It2_80138DA8, void*, Tag_80138B20);
+// JStudio::TFunctionValue_list_parameter's iterator: elements are pairs of floats, the first is the key.
+struct IteratorBase {}; // std::iterator
+struct PairIter : public IteratorBase {
+    f32* p;
+
+    explicit PairIter(f32* value) : p(value) {}
+    f32& operator*() const { return *p; }
+    PairIter& operator++() { p += 2; return *this; }
+    PairIter& operator--() { p -= 2; return *this; }
+    PairIter& operator+=(s32 n) { p += n * 2; return *this; }
+    PairIter& operator-=(s32 n) { p -= n * 2; return *this; }
+};
+
+static inline bool operator==(const PairIter& a, const PairIter& b) { return a.p == b.p; }
+
+struct HermiteIter : public IteratorBase {
+    f32* p;
+    u32 stride;
+
+    HermiteIter(f32* value, u32 s) : p(value), stride(s) {}
+    f32& operator*() const { return *p; }
+    HermiteIter& operator++() { p += stride; return *this; }
+    HermiteIter& operator--() { p -= stride; return *this; }
+    HermiteIter& operator+=(s32 n) { p += stride * n; return *this; }
+    HermiteIter& operator-=(s32 n) { p -= stride * n; return *this; }
+};
+
+static inline bool operator==(const HermiteIter& a, const HermiteIter& b) { return a.p == b.p; }
+
+static inline s32 HermiteIter_distance(HermiteIter first, HermiteIter last) {
+    return (u32)(last.p - first.p) / last.stride;
+}
+
+static inline s32 PairIter_distance(PairIter first, PairIter last) {
+    return (u32)(last.p - first.p) / 2;
+}
+
+struct LessF64 {
+    bool operator()(const f64& a, const f64& b) const { return a < b; }
+};
+
+extern "C" PairIter fn_80139364(PairIter first, PairIter last, const f64& val, LessF64 less); // std::upper_bound
+extern "C" HermiteIter fn_801393E4(HermiteIter first, HermiteIter last, const f64& val, LessF64 less); // std::upper_bound
+
+static inline s32 getDistance(const PairIter& first, const PairIter& last) {
+    return PairIter_distance(first, last);
+}
+
+static inline s32 getDistance(const HermiteIter& first, const HermiteIter& last) {
+    return HermiteIter_distance(first, last);
+}
+
+static inline PairIter findUpperBound_all(const PairIter& first, const PairIter& last, const f64& val, const LessF64& less) {
+    return fn_80139364(first, last, val, less);
+}
+
+static inline HermiteIter findUpperBound_all(const HermiteIter& first, const HermiteIter& last, const f64& val, const LessF64& less) {
+    return fn_801393E4(first, last, val, less);
+}
+
+// These start next to the value's probable place and take steps that grow 8 times each.
+template <typename Iterator, typename T, typename Predicate>
+inline Iterator findUpperBound_begin(Iterator first, Iterator last, const T& val, Predicate less) {
+    if (first == last) {
+        return last;
+    }
+    s32 dist = getDistance(first, last);
+    s32 step = 1;
+    Iterator it(first);
+    while (true) {
+        if (less(val, *it)) {
+            if (step == 1) {
+                return it;
+            }
+            break;
+        }
+        dist -= step;
+        first = it;
+        if (dist <= 0) {
+            it = last;
+            break;
+        }
+        it += step;
+        step *= 8;
+    }
+    return findUpperBound_all(first, it, val, less);
+}
+
+template <typename Iterator, typename T, typename Predicate>
+inline Iterator findUpperBound_end(Iterator first, Iterator last, const T& val, Predicate less) {
+    if (first == last) {
+        return last;
+    }
+    --last;
+    s32 dist = getDistance(first, last);
+    s32 step = 1;
+    Iterator it(last);
+    while (true) {
+        if (!less(val, *it)) {
+            if (step == 1) {
+                return ++it;
+            }
+            break;
+        }
+        dist -= step;
+        last = it;
+        if (dist <= 0) {
+            it = first;
+            break;
+        }
+        it -= step;
+        step *= 8;
+    }
+    ++last;
+    return findUpperBound_all(it, last, val, less);
+}
+
+typedef PairIter It_80138B20;
+typedef LessF64 Tag_80138B20;
+typedef HermiteIter It2_80138DA8;
+extern "C" HermiteIter fn_80138E2C(HermiteIter, HermiteIter, HermiteIter, void*, Tag_80138B20);
 extern "C" It_80138B20 fn_80138B7C(It_80138B20, It_80138B20, It_80138B20, void*, Tag_80138B20);
 
 struct VObj_801398CC {
@@ -540,12 +749,14 @@ extern "C" void fn_80136404(f64* p, f64 a, f64 b) {
     p[2] = b - a;
 }
 
+#pragma dont_inline on
 extern "C" void fn_80136418(void* param_1) {
     *(void**)param_1 = lbl_802985C8;
     *(void**)((u8*)param_1 + 4) = lbl_80298B14;
     *(u32*)((u8*)param_1 + 8) = 0;
     *(u32*)((u8*)param_1 + 0xc) = 0;
 }
+#pragma dont_inline reset
 
 extern "C" BOOL fn_8013647C(void);
 extern "C" BOOL fn_8013647C(void)
@@ -745,6 +956,64 @@ extern "C" void fn_80136B94(void* p) {
     }
 }
 
+#pragma fp_contract off
+extern "C" f64 fn_80136C3C(u8* p, f64 x) {
+    f64 origin = *(f64*)(p + 0x28);
+    x = origin + *(f64*)(p + 0x30) * (x - origin) - *(f64*)(p + 8);
+    if (x < 0.0) {
+        u32 i = *(u32*)(p + 0x38);
+        u32 tmp = 0;
+        u32* entry = &lbl_80201F60[i];
+        if (i >= 4) entry = &tmp;
+        u32 func = *entry;
+        if (!func) func = lbl_80201F60[0];
+        x = ((f64 (*)(f64, f64))func)(x, *(f64*)(p + 0x18));
+    } else if (x >= *(f64*)(p + 0x18)) {
+        u32 i = *(u32*)(p + 0x3c);
+        u32 tmp = 0;
+        u32* entry = &lbl_80201F60[i];
+        if (i >= 4) entry = &tmp;
+        u32 func = *entry;
+        if (!func) func = lbl_80201F60[0];
+        x = ((f64 (*)(f64, f64))func)(x, *(f64*)(p + 0x18));
+    }
+    f64& start = *(f64*)(p + 8);
+    f64& end = *(f64*)(p + 0x10);
+    f64& first = *(f64*)(p + 0x48);
+    f64& last = *(f64*)(p + 0x50);
+    x += start;
+    switch (*(s8*)(p + 0x21)) {
+    default:
+        return x < start ? first : last;
+    case 2:
+        return x < end ? first : last;
+    case 3:
+    midpoint:
+        return x < 0.5 * (start + end) ? first : last;
+    case 4:
+        if (x < start) return first;
+        if (x >= end) return last;
+        switch (*(s32*)(p + 0x40)) {
+        case 0:
+        default:
+            goto midpoint;
+        case 1:
+        case 3:
+            return first + (x - start) * (last - first) / *(f64*)(p + 0x18);
+        case 2:
+            f64 h2, u, t, dx;
+            dx = x - start;
+            t = dx * (1.0 / (end - start));
+            u = t - 1.0;
+            h2 = (3.0 + -2.0 * t) * (t * t);
+            return t * (u * dx) * lbl_80301830 + (dx * (u * u) * lbl_80301830 +
+                ((1.0 - h2) * first + h2 * last));
+        }
+    }
+}
+#pragma fp_contract reset
+
+#pragma dont_inline on
 extern "C" void fn_80136EA0(void* p) {
     extern void* lbl_80292A64[];
     *(void**)p = lbl_80292BB4;
@@ -764,6 +1033,7 @@ extern "C" void fn_80136EA0(void* p) {
     *(f64*)((u8*)p + 0x50) = *(f32*)&lbl_802FEAB0;
     *(s32*)((u8*)p + 0x58) = 0;
 }
+#pragma dont_inline reset
 
 extern "C" int fn_80136F18(void) {
     return 4;
@@ -886,6 +1156,7 @@ double fn_801376D0(u8* s, u8* t) {
          + ((1.0 / 6.0) + 0.5 * (u + u2 - u3)) * p2;
 }
 
+#pragma dont_inline on
 extern "C" void fn_801377A0(void* param_1) {
     u8* p = (u8*)param_1;
     void* vt2 = lbl_80292A08;
@@ -908,6 +1179,7 @@ extern "C" void fn_801377A0(void* param_1) {
     *(s32*)(p + 0x54) = *(s32*)(p + 0x4c);
     *(s32*)(p + 0x58) = 0;
 }
+#pragma dont_inline reset
 
 extern "C" int fn_80137824(void) {
     return 5;
@@ -954,7 +1226,7 @@ extern "C" void fn_8013788C(void* param_1) {
     *(s32*)((u8*)param_1 + 0x58) = 0;
 }
 
-extern "C" void fn_80138004(void* param_1, void* param_2);
+extern "C" f64 fn_80138004(f32** obj, f64 x);
 extern "C" void fn_801378E4(u8* p) {
     switch (*(s8*)(p + 0x20)) {
     case 0:
@@ -1022,6 +1294,89 @@ extern "C" f64 fn_80137F88(void* p, f32 x) {
     return b * 0.0 + (a * 0.0 + (h1 * q[-1] + h2 * q[1]));
 }
 
+#pragma fp_contract off
+extern "C" f64 fn_80138004(f32** obj, f64 x) {
+    f32* p = obj[21];
+    int right = obj[20] - p;
+    int left = p - obj[19];
+    f64 d = p[0], c = p[-2], y1 = p[-1], y2 = p[1];
+    f64 f, a, b, e, y3, y0;
+    switch (left) {
+    case 2:
+        e = p[2];
+        y3 = p[3];
+        b = 2.0 * c - d;
+        a = 2.0 * c - e;
+        y0 = 2.0 * y1 - y2;
+        switch (right) {
+        case 2:
+        case 4:
+            f = 2.0 * e - d;
+            break;
+        default:
+            f = p[4];
+        }
+        break;
+    case 4:
+        b = p[-4];
+        y0 = p[-3];
+        a = 2.0 * b - c;
+        switch (right) {
+        case 2:
+            e = 2.0 * d - c;
+            f = 2.0 * d - b;
+            y3 = 2.0 * y2 - y1;
+            break;
+        case 4:
+            e = p[2];
+            y3 = p[3];
+            f = 2.0 * e - d;
+            break;
+        default:
+            y3 = p[3];
+            e = p[2];
+            f = p[4];
+        }
+        break;
+    default:
+        y0 = p[-3];
+        b = p[-4];
+        a = p[-6];
+        switch (right) {
+        case 2:
+            e = 2.0 * d - c;
+            f = 2.0 * d - b;
+            y3 = 2.0 * y2 - y1;
+            break;
+        case 4:
+            e = p[2];
+            y3 = p[3];
+            f = 2.0 * e - d;
+            break;
+        default:
+            y3 = p[3];
+            e = p[2];
+            f = p[4];
+        }
+        break;
+    }
+    f64 inv = 1.0 / (d - c);
+    f64 l = (d - x) * inv;
+    f64 r = (x - c) * inv;
+    l /= d - b;
+    r /= e - c;
+    f64 u = (d - x) * l;
+    f64 v = (x - b) * l + (e - x) * r;
+    f64 w = (x - c) * r;
+    u /= d - a;
+    v /= e - b;
+    w /= f - c;
+    return (x - c) * w * y3 + (((x - b) * v + (f - x) * w) * y2 +
+           ((d - x) * u * y0 + ((x - a) * u + (e - x) * v) * y1));
+}
+#pragma fp_contract reset
+
+#pragma dont_inline on
 extern "C" void fn_801382A8(void* param_1) {
     *(void**)param_1 = lbl_80292BB4;
     *(f64*)((u8*)param_1 + 0x8) = lbl_802FEAB0[0];
@@ -1044,6 +1399,7 @@ extern "C" void fn_801382A8(void* param_1) {
     *(u32*)((u8*)param_1 + 0x5c) = *(u32*)((u8*)param_1 + 0x4c);
     *(u32*)((u8*)param_1 + 0x60) = *(u32*)((u8*)param_1 + 0x50);
 }
+#pragma dont_inline reset
 
 extern "C" u32 fn_80138340(void) {
     return 6;
@@ -1155,11 +1511,23 @@ extern "C" It_80138B20 fn_80138B20(It_80138B20* a, It_80138B20* b, It_80138B20* 
     return fn_80138B7C(*a, *b, *c, d, t);
 }
 
-extern "C" void fn_80138DA8(void* p, It2_80138DA8 a, It2_80138DA8 b, It2_80138DA8 c, void* d) {
+extern "C" It_80138B20 fn_80138B7C(It_80138B20 first, It_80138B20 last, It_80138B20 current, void* value, Tag_80138B20 less) {
+    const f64& val = *(f64*)value;
+    return (current == last || less(val, *current)) ? findUpperBound_end(first, current, val, less)
+                                                    : findUpperBound_begin(current, last, val, less);
+}
+extern "C" HermiteIter fn_80138DA8(HermiteIter a, HermiteIter b, HermiteIter c, void* d) {
     Tag_80138B20 t;
-    fn_80138E2C(p, a, b, c, d, t);
+    return fn_80138E2C(a, b, c, d, t);
 }
 
+#pragma scheduling 750
+extern "C" HermiteIter fn_80138E2C(HermiteIter first, HermiteIter last, HermiteIter current, void* value, Tag_80138B20 less) {
+    const f64& val = *(f64*)value;
+    return (current == last || less(val, *current)) ? findUpperBound_end(first, current, val, less)
+                                                    : findUpperBound_begin(current, last, val, less);
+}
+#pragma scheduling reset
 extern void* lbl_80292974[];
 extern "C" void* fn_80139110(void* ptr, s16 param_2) {
     if (ptr != nullptr) {
@@ -1248,31 +1616,14 @@ extern "C" void* fn_801392DC(void* ptr, s16 param_2) {
     return ptr;
 }
 
-extern "C" void fn_80139364(KeyIter* ret, KeyIter* first, KeyIter* last, f64* val) {
-    KeyIter f = *first;
-    KeyIter l = *last;
-    s32 len = (u32)KeyIter_distance(f, l) >> 1;
-    f64 v = *val;
+// std::upper_bound
+extern "C" PairIter fn_80139364(PairIter first, PairIter last, const f64& val, LessF64 less) {
+    s32 len = PairIter_distance(first, last);
     while (len > 0) {
         s32 half = len / 2;
-        f32* mid = first->p + half * 2;
-        if (!(v < *mid)) {
-            first->p = mid + 2;
-            len = len - (half + 1);
-        } else {
-            len = half;
-        }
-    }
-    *ret = *first;
-}
-
-extern "C" StrideIter fn_801393E4(StrideIter first, StrideIter last, const f64& val) {
-    s32 len = StrideIter_distance(first, last);
-    while (len > 0) {
-        s32 half = len / 2;
-        StrideIter mid = first;
+        PairIter mid = first;
         mid += half;
-        if (!(val < *mid.p)) {
+        if (!less(val, *mid)) {
             first = ++mid;
             len = len - (half + 1);
         } else {
@@ -1282,6 +1633,102 @@ extern "C" StrideIter fn_801393E4(StrideIter first, StrideIter last, const f64& 
     return first;
 }
 
+extern "C" HermiteIter fn_801393E4(HermiteIter first, HermiteIter last, const f64& val, LessF64 less) {
+    s32 len = HermiteIter_distance(first, last);
+    while (len > 0) {
+        s32 half = len / 2;
+        HermiteIter mid = first;
+        mid += half;
+        if (!less(val, *mid)) {
+            first = ++mid;
+            len = len - (half + 1);
+        } else {
+            len = half;
+        }
+    }
+    return first;
+}
+
+extern "C" void fn_8013A424(void**, u32*);
+extern "C" void* fn_80139950(u8*, u32, u32);
+extern "C" void* fn_801399E4(void*, u32);
+extern "C" void fn_80167CB8(void*, void*, void**);
+#pragma push
+#pragma dont_inline on
+#pragma use_lmw_stmw off
+extern "C" void fn_8013949C(void* self, void* block, void* control) {
+    u32 data[4];
+    const Attributes_8013949C& attrs = ((Block_8013949C*)self)->function->getAttributes();
+    void** list = attrs.list;
+    u8* range = attrs.range;
+    u32* value = attrs.value;
+    u8* start = *(u8**)block;
+    u8* end = start + *(u32*)start;
+    u8* next = start + ((*(u16*)(start + 6) + 3) & ~3);
+    next += 8;
+    while (next < end) {
+        void* iter = next;
+        fn_8013A424(&iter, data);
+        u32* p = (u32*)data[2];
+        switch (data[1]) {
+        case 1:
+            ((Block_8013949C*)self)->parse(data, control);
+            break;
+        case 16:
+            if (list) {
+                u32 count = *p;
+                u32* cursor = p + 1;
+                for (; count; --count) {
+                    u32 len = *cursor;
+                    void** found = (void**)fn_80139950((u8*)control, (u32)(cursor + 1), len);
+                    if (found) {
+                        void* item = found[5];
+                        fn_80167CB8(list, list[2], &item);
+                    }
+                    cursor = (u32*)(((len + 3) & ~3) + (u32)cursor);
+                    ++cursor;
+                }
+            }
+            break;
+        case 17:
+            if (list) {
+                u32* cursor = p;
+                u32 count = *p;
+                for (; count--; ++cursor) {
+                    void** found = (void**)fn_801399E4(control, *cursor);
+                    if (found) {
+                        void* item = found[5];
+                        fn_80167CB8(list, list[2], &item);
+                    }
+
+                }
+            }
+            break;
+        case 18:
+            if (range) fn_80136404((f64*)range, ((f32*)p)[0], ((f32*)p)[1]);
+            break;
+        case 19:
+            if (range) range[0x18] = *p;
+            break;
+        case 20:
+            if (range) range[0x19] = *p;
+            break;
+        case 21:
+            if (range) {
+                u32 a = ((u16*)p)[0], b = ((u16*)p)[1];
+                ((u32*)range)[12] = a;
+                ((u32*)range)[13] = b;
+            }
+            break;
+        case 22:
+            if (value) *value = *p;
+            break;
+        }
+        next = (u8*)data[3];
+    }
+    ((Block_8013949C*)self)->function->prepare();
+}
+#pragma pop
 extern "C" void fn_801396C0(u32* dst, u32* src) {
     *dst = *src;
 }
@@ -1442,6 +1889,147 @@ extern "C" void* fn_80139A60(void* ptr, s16 param_2) {
     return ptr;
 }
 
+#pragma opt_propagation off
+extern "C" Base_80139AA8* fn_80139AA8(void*, Block_80139AA8** block) {
+    u16 type = (*block)->type;
+    switch (type) {
+    case 1: {
+        Base_80139AA8* obj = (Base_80139AA8*)::operator new(0x40);
+        if (obj) {
+            u16 length;
+            void* data;
+            Block_80139AA8* header = *block;
+            Base_80139AA8* result = obj;
+            length = header->length;
+            data = 0;
+            if (length) data = header + 1;
+            obj->data = data;
+            obj->length = length;
+            obj->vtable = lbl_80292EC4;
+            obj->unkC = 0;
+            obj->unk10 = 0;
+            obj->body = result + 1;
+            result->vtable = lbl_80292EB4;
+            fn_80136418(result + 1);
+            obj = result;
+        }
+        return obj;
+    }
+    case 2: {
+        Base_80139AA8* obj = (Base_80139AA8*)::operator new(0x28);
+        if (obj) {
+            u16 length;
+            void* data;
+            Block_80139AA8* header = *block;
+            Base_80139AA8* result = obj;
+            length = header->length;
+            data = 0;
+            if (length) data = header + 1;
+            obj->data = data;
+            obj->length = length;
+            obj->vtable = lbl_80292EC4;
+            obj->unkC = 0;
+            obj->unk10 = 0;
+            obj->body = result + 1;
+            result->vtable = lbl_80292E70;
+            fn_80136A40(result + 1);
+            obj = result;
+        }
+        return obj;
+    }
+    case 3: {
+        Base_80139AA8* obj = (Base_80139AA8*)::operator new(0x70);
+        if (obj) {
+            u16 length;
+            void* data;
+            Block_80139AA8* header = *block;
+            Base_80139AA8* result = obj;
+            length = header->length;
+            data = 0;
+            if (length) data = header + 1;
+            obj->data = data;
+            obj->length = length;
+            obj->vtable = lbl_80292EC4;
+            obj->unkC = 0;
+            obj->unk10 = 0;
+            obj->body = result + 1;
+            result->vtable = lbl_80292E2C;
+            fn_80136AA0(result + 1);
+            obj = result;
+        }
+        return obj;
+    }
+    case 4: {
+        Base_80139AA8* obj = (Base_80139AA8*)::operator new(0x78);
+        if (obj) {
+            u16 length;
+            void* data;
+            Block_80139AA8* header = *block;
+            Base_80139AA8* result = obj;
+            length = header->length;
+            data = 0;
+            if (length) data = header + 1;
+            obj->data = data;
+            obj->length = length;
+            obj->vtable = lbl_80292EC4;
+            obj->unkC = 0;
+            obj->unk10 = 0;
+            obj->body = result + 1;
+            result->vtable = lbl_80292DE4;
+            fn_80136EA0(result + 1);
+            obj = result;
+        }
+        return obj;
+    }
+    case 5: {
+        Base_80139AA8* obj = (Base_80139AA8*)::operator new(0x78);
+        if (obj) {
+            u16 length;
+            void* data;
+            Block_80139AA8* header = *block;
+            Base_80139AA8* result = obj;
+            length = header->length;
+            data = 0;
+            if (length) data = header + 1;
+            obj->data = data;
+            obj->length = length;
+            obj->vtable = lbl_80292EC4;
+            obj->unkC = 0;
+            obj->unk10 = 0;
+            obj->body = result + 1;
+            result->vtable = lbl_80292DA4;
+            fn_801377A0(result + 1);
+            obj = result;
+        }
+        return obj;
+    }
+    case 6: {
+        Base_80139AA8* obj = (Base_80139AA8*)::operator new(0x80);
+        if (obj) {
+            u16 length;
+            void* data;
+            Block_80139AA8* header = *block;
+            Base_80139AA8* result = obj;
+            length = header->length;
+            data = 0;
+            if (length) data = header + 1;
+            obj->data = data;
+            obj->length = length;
+            obj->vtable = lbl_80292EC4;
+            obj->unkC = 0;
+            obj->unk10 = 0;
+            obj->body = result + 1;
+            result->vtable = lbl_80292D58;
+            fn_801382A8(result + 1);
+            obj = result;
+        }
+        return obj;
+    }
+    default:
+        return 0;
+    }
+}
+#pragma opt_propagation reset
 extern "C" void fn_80139DB0(void* param_1, fn_80139DB0_Obj* param_2) {
     if (param_2 != nullptr) {
         param_2->fn_0(1);
@@ -1505,6 +2093,8 @@ extern "C" BOOL fn_80139E6C(void* param_1, u8** param_2, u32* param_3) {
     }
     return n <= 0x100;
 }
+
+
 
 extern "C" void fn_8013949C(void*, void*, void*);
 extern "C" bool fn_80139F08(void* self, const void** ppData, u32* puBlock, u32 flags) {
@@ -1676,6 +2266,78 @@ extern "C" void* fn_8013A5EC(void* ptr, s16 param_2) {
     return ptr;
 }
 
+extern "C" void fn_8013A880(u8* p);
+extern "C" u8 fn_8013A634(Obj_8013AA24* self, u32 frames) {
+    bool waited = false;
+    while (true) {
+        if (self->flags & 0x8000) {
+            switch (self->state) {
+            case 8:
+                break;
+            case 2:
+            case 4:
+                self->state = 8;
+                if (self->started) {
+                    self->end();
+                }
+                break;
+            case 1:
+            default:
+                break;
+            }
+            return 1;
+        }
+        if (self->state == 8) {
+            self->begin();
+            self->state = 2;
+        }
+        if ((self->control != NULL && self->control->suspend > 0) || self->suspend > 0) {
+            if (self->started) {
+                self->state = 4;
+                self->wait(frames);
+            }
+            return 1;
+        }
+        while (true) {
+            u8* command = self->nextCommand;
+            self->command = command;
+            if (command == NULL) {
+                if (self->started) {
+                    if (!waited) {
+                        self->wait(0);
+                    }
+                    self->started = false;
+                    self->state = 1;
+                    self->end();
+                }
+                return 0;
+            }
+            if (!self->started) {
+                self->started = true;
+                self->begin();
+            }
+            self->state = 2;
+            if (self->waitFrames == 0) {
+                fn_8013A880((u8*)self);
+                if (self->waitFrames == 0) {
+                    break;
+                }
+            }
+            waited = true;
+            u32 left = self->waitFrames;
+            if (frames >= left) {
+                frames -= left;
+                self->waitFrames = 0;
+                self->wait(left);
+            } else {
+                self->waitFrames = left - frames;
+                self->wait(frames);
+                return 1;
+            }
+        }
+    }
+}
+
 extern "C" void fn_8013A424(void** a, u32* b) {
     void* r = fn_80167818(a[0], b, b + 1, 0);
     u32 n = *b;
@@ -1697,6 +2359,61 @@ extern "C" void fn_8013A874(void) {}
 extern "C" void fn_8013A878(void) {}
 
 extern "C" void fn_8013A87C(void) {}
+
+extern const u32 lbl_80301888;
+extern "C" void fn_8013B368(u32**, u8*);
+extern "C" void fn_8013B3B4(u32**, Chunk_8013B368*);
+extern "C" void fn_8013AA24(u8*, int, u8*, u32);
+extern "C" void fn_8013A880(u8* p) {
+    u32* src = *(u32**)(p + 0x24);
+    Chunk_8013B368 cmd;
+    fn_8013B368(&src, (u8*)&cmd);
+    u8 type = cmd.type;
+    u32 size = cmd.size;
+    u8* data = cmd.data;
+    u8* end = cmd.end;
+    *(u8**)(p + 0x28) = end;
+    switch (type) {
+    case 0: break;
+    case 1:
+        switch ((u8)(size >> 16)) {
+        case 1: *(u16*)(p + 0x1C) |= (u16)size; break;
+        case 2: *(u16*)(p + 0x1C) &= (u16)size; break;
+        case 3: *(u16*)(p + 0x1C) ^= (u16)size; break;
+        }
+        break;
+    case 2:
+        *(u32*)(p + 0x2C) = size;
+        break;
+    case 3: {
+        s32 offset = size;
+        if (size & 0x800000) offset |= lbl_80301888;
+        *(u8**)(p + 0x28) = *(u8**)(p + 0x24) + offset;
+        break;
+    }
+    case 4: {
+        s32 offset = size;
+        if (size & 0x800000) offset |= lbl_80301888;
+        *(u32*)(p + 0x20) += offset;
+        break;
+    }
+    case 0x80: {
+        u32* ptr = 0;
+        while (data < end) {
+            ptr = (u32*)data;
+            Chunk_8013B368 chunk;
+            fn_8013B3B4(&ptr, &chunk);
+            u32 id = *(u32*)&chunk;
+            if (id <= 255)
+                fn_8013AA24(p, id, chunk.data, chunk.size);
+            else
+                ((Obj_8013AA24*)p)->v3(id, chunk.data, chunk.size);
+            data = chunk.end;
+        }
+        break;
+    }
+    }
+}
 
 extern "C" void fn_8013AA24(u8* p, int cmd, u8* data, u32 size) {
     switch (cmd) {
@@ -1726,12 +2443,11 @@ extern "C" void fn_8013AA24(u8* p, int cmd, u8* data, u32 size) {
     }
 }
 
-extern "C" u8 fn_8013A634(void* p, void* q);
 #pragma use_lmw_stmw off
-extern "C" u8 fn_8013AE14(void* param_1, void* param_2)
+extern "C" u8 fn_8013AE14(void* param_1, u32 param_2)
 {
     *(u32*)((u8*)param_1 + 0x54) = *(u32*)((u8*)param_1 + 0x40);
-    u8 result = fn_8013A634((u8*)param_1 + 0x20, param_2);
+    u8 result = fn_8013A634((Obj_8013AA24*)((u8*)param_1 + 0x20), param_2);
     u32 andMask = 0xf;
     u32 orMask = 0;
     Iter_8013A388 end;
@@ -1747,7 +2463,7 @@ extern "C" u8 fn_8013AE14(void* param_1, void* param_2)
         pcur->node = *(void**)node;
         u8* obj = node - 0xc;
         u8 r = 0;
-        if (fn_8013A634(obj, param_2) || result) {
+        if (fn_8013A634((Obj_8013AA24*)obj, param_2) || result) {
             r = 1;
         }
         result = r;
@@ -1932,6 +2648,54 @@ extern "C" void* fn_8013B42C(void* param_1, s16 param_2) {
         }
     }
     return param_1;
+}
+
+extern "C" void* fn_8013B620(void*, void*, void*);
+extern "C" void* fn_8013B6EC(void*, void*, void*);
+extern "C" void* fn_8013B7B8(void*, void*, void*);
+extern "C" void* fn_8013B884(void*, void*, void*);
+extern "C" void* fn_8013B950(void*, void*, void*);
+extern "C" int fn_8013B48C(u8* self, void** __restrict out, u8** __restrict data) {
+    void* (*create)(void*, void*, void*);
+    int type;
+    void* object;
+    *out = 0;
+    u8* block = *data;
+    switch (*(s32*)(block + 4)) {
+    case 'JACT':
+        type = 2;
+        create = fn_8013B620;
+        break;
+    case 'JCMR':
+        type = 3;
+        create = fn_8013B6EC;
+        break;
+    case 'JABL':
+        type = 4;
+        create = fn_8013B7B8;
+        break;
+    case 'JLIT':
+        type = 5;
+        create = fn_8013B884;
+        break;
+    case 'JFOG':
+        type = 6;
+        create = fn_8013B950;
+        break;
+    default:
+        return 0;
+    }
+    System_8013B48C* system = *(System_8013B48C**)(self + 0xc);
+    switch (system->findObject(&object, block + 12, type)) {
+    case 0:
+        *out = create(data, object, *(void**)(self + 0xc));
+        return 1;
+    case 2:
+        return 1;
+    case 1:
+    default:
+        return 0;
+    }
 }
 
 extern "C" void* fn_8015A90C(s32 size);

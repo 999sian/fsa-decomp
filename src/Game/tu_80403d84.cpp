@@ -2926,10 +2926,10 @@ static inline void menuFormatLevelTitle(u8* self, const u64* row, const s32* ids
 }
 static inline f32 menuBoundsX(J2DPane* pane) { return *(f32*)(getBounds__7J2DPaneFv(pane) + 0); }
 static inline f32 menuBoundsY(J2DPane* pane) { return *(f32*)(getBounds__7J2DPaneFv(pane) + 4); }
-#pragma opt_lifetimes on
-#pragma opt_common_subs on
-#pragma opt_loop_invariants off
+#pragma opt_loop_invariants on
 extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
+	f32 x;
+	f32 y;
 	u8* g;
 	u8* arc;
 	u8* g2;
@@ -2938,7 +2938,6 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	const u64* rows;
 	const u64* tags;
 	const u64* pairs;
-	s32 k;
 	u8* pane;
 	s32 prev;
 
@@ -3046,15 +3045,21 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	((J2DTextBox*)(*(J2DPane**)(self + 0x18))->search(0x546d6d743031ULL))->setFont(font);
 
 	tags = sLevelNames[0];
-	*(f32*)(self + 0x404) = menuBoundsX((*(J2DPane**)(self + 0x10))->search(0x506c766375ULL)) - menuBoundsX(menuSearch(*(J2DPane**)(self + 0x10), tags[3]));
-	*(f32*)(self + 0x408) = menuBoundsY((*(J2DPane**)(self + 0x10))->search(0x506c766375ULL)) - menuBoundsY(menuSearch(*(J2DPane**)(self + 0x10), tags[3]));
+	{
+		f32 left = *(f32*)(getBounds__7J2DPaneFv((*(J2DPane**)(self + 0x10))->search(tags[3])) + 0);
+		*(f32*)(self + 0x404) = *(f32*)(getBounds__7J2DPaneFv((*(J2DPane**)(self + 0x10))->search(0x506c766375ULL)) + 0) - left;
+		f32 top = *(f32*)(getBounds__7J2DPaneFv((*(J2DPane**)(self + 0x10))->search(tags[3])) + 4);
+		*(f32*)(self + 0x408) = *(f32*)(getBounds__7J2DPaneFv((*(J2DPane**)(self + 0x10))->search(0x506c766375ULL)) + 4) - top;
+	}
 	(*(J2DPane**)(self + 0x10))->search(0x506c766375ULL)->setAlpha(0);
 
 	{
-		total = menuBoundsY(menuSearch(*(J2DPane**)(self + 0x10), sLevelNames[0][0])) + menuBoundsY(menuSearch(*(J2DPane**)(self + 0x10), tags[6]));
-		f32 y = total;
-		y /= 2.0f;
-		menuSearch(*(J2DPane**)(self + 0x10), tags[3])->move(menuBoundsX(menuSearch(*(J2DPane**)(self + 0x10), sLevelNames[0][0])), y);
+		struct Bound { f32 value; } lower;
+		lower.value = *(f32*)(getBounds__7J2DPaneFv((*(J2DPane**)(self + 0x10))->search(tags[6])) + 4);
+		x = *(f32*)(getBounds__7J2DPaneFv((*(J2DPane**)(self + 0x10))->search(sLevelNames[0][0])) + 4);
+		y = (x + lower.value) / 2.0f;
+		x = *(f32*)(getBounds__7J2DPaneFv((*(J2DPane**)(self + 0x10))->search(sLevelNames[0][0])) + 0);
+		menuSearch(*(J2DPane**)(self + 0x10), tags[3])->move(x, y);
 	}
 	menuSearch(*(J2DPane**)(self + 0x10), tags[4])->move(
 		menuBoundsX(menuSearch(*(J2DPane**)(self + 0x10), tags[1])),
@@ -3075,13 +3080,12 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	}
 
 	{
-		u8* q;
-		const u64* row;
-		u8* p = self;
-		for (s32 n = 0; n < 8; n++, p += 0x14, rows += 3) {
-			q = p;
-			row = rows;
-			for (s32 j = 0; j < 3; j++, q += 4, row++) {
+		for (s32 n = 0; n < 8; n++) {
+			u8* p = self + n * 0x14;
+			const u64* names = rows + n * 3;
+			for (s32 j = 0; j < 3; j++) {
+				u8* q = p + j * 4;
+				const u64* row = names + j;
 				*(PaneRef**)(q + 0x28) = menuNewRef();
 				PaneState_Init(*(void**)(q + 0x28), menuSearch(*(J2DPane**)(self + 0x10), *row));
 			}
@@ -3107,9 +3111,9 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	*(PaneRef**)(self + 0xd0) = menuNewRef();
 	PaneState_Init(*(void**)(self + 0xd0), (*(J2DPane**)(self + 0xc))->search(0x004e646174613038ULL));
 	{
-		u8* p = self;
-		const u64* row = sPieceNames;
-		for (s32 i = 0; i < 0x12; i++, p += 4, row++) {
+		for (s32 i = 0; i < 0x12; i++) {
+			u8* p = self + 4 * i;
+			const u64* row = sPieceNames + i;
 			*(PaneRef**)(p + 0xd4) = menuNewRef();
 			PaneState_Init(*(void**)(p + 0xd4), menuSearch(*(J2DPane**)(self + 0xc), *row));
 		}
@@ -3123,21 +3127,20 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 
 	pairs = sPointNames[0];
 	{
-		for (s32 i = 0; i < 0x20; i++) {
-			u8* p = self + i * 4;
-			const u64* row = pairs + i * 2;
-			*(PaneRef**)(p + 0x128) = menuNewRef();
-			PaneState_Init(*(void**)(p + 0x128), menuSearch(*(J2DPane**)(self + 0x10), row[0]));
-			if (i != 2 && i != 6 && i != 0xa && i != 0xe && i != 0x12 && i != 0x16 && i != 0x1a && i != 0x1d) {
+		for (s32 prev = 0; prev < 0x20; prev++) {
+			u8* pane = self + prev * 4;
+			const u64* row = sPointNames[prev];
+			*(PaneRef**)(pane + 0x128) = menuNewRef();
+			PaneState_Init(*(void**)(pane + 0x128), (*(J2DPane**)(self + 0x10))->search(row[0]));
+			if (prev != 2 && prev != 6 && prev != 0xa && prev != 0xe && prev != 0x12 && prev != 0x16 && prev != 0x1a && prev != 0x1d) {
 				((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(row[0]))->setBlackWhite(JUtility::TColor(255, 255, 120, 0), JUtility::TColor(255, 255, 120, 255));
 				((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(row[1]))->setBlackWhite(JUtility::TColor(255, 255, 120, 0), JUtility::TColor(255, 255, 120, 255));
 			}
 		}
 	}
 	{
-		s32 i;
-		u8* p = self;
-		for (i = 0; i < 0x18; i++, p += 4) {
+		for (s32 i = 0; i < 0x18; i++) {
+			u8* p = self + i * 4;
 			*(PaneRef**)(p + 0x1a8) = menuNewRef();
 			PaneState_Init(*(void**)(p + 0x1a8), menuSearch(*(J2DPane**)(self + 0x10), sPlaceNames[i / 3][i % 3]));
 		}
@@ -3527,10 +3530,6 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	*(s32*)(g2 + SHARED_STATE_OFFSET(0x1c0)) = (*(JKRHeap**)(g + 8))->getTotalFreeSize();
 	return self;
 }
-#pragma opt_loop_invariants reset
-#pragma opt_propagation on
-#pragma opt_common_subs reset
-#pragma opt_lifetimes reset
 
 struct T5B10 {
 	u8 pad[0x10];

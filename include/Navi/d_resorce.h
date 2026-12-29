@@ -42,6 +42,8 @@ struct dRes_info_c {
     /* 0x18 */ void* mHeap;
     /* 0x1C */ JKRSolidHeap* mDataHeap; // holds what is built from the files
     /* 0x20 */ void** mRes;
+
+    dRes_archive_c* getArchive() { return mArchive; }
 }; // size 0x24
 
 #define NAVI_RES_CONTROL_INFO_NUM 0x40

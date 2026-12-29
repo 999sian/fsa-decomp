@@ -192,8 +192,8 @@ public:
     virtual s32 v19();
 };
 
-extern "C" void GetAreaManager(void);
-extern "C" u8 fn_802DCD0C(void);
+extern "C" void* GetAreaManager(void);
+extern "C" u8 fn_802DCD0C(void* areaManager);
 extern "C" void fn_801583D4(void* thisObj, f32 x, f32 y, f32 z);
 extern "C" void fn_801583E4(f32* dst, const f32* src);
 extern "C" f32 fn_80154744(void);
@@ -231,7 +231,7 @@ extern f32 lbl_8053D3B8, lbl_8053D3BC, lbl_8053D3C8, lbl_8053D3CC, lbl_8053D3D0,
 extern f32 lbl_8053D3DC, lbl_8053D3E0, lbl_8053D3E4, lbl_8053D3E8, lbl_8053D3EC, lbl_8053D3F0;
 extern f32 lbl_8053D3F8, lbl_8053D400, lbl_8053D404;
 extern "C" void fn_80155B44(char* actor) {
-    char* list[1024];
+    char* list[1024]; // compiled
     JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)(actor + 0xc);
     JGeometry::TVec3<f32> shotVel;
     JGeometry::TVec3<f32> bombVel;
@@ -243,7 +243,6 @@ extern "C" void fn_80155B44(char* actor) {
     JGeometry::TVec3<f32> vel3;
     u16 angle = 0;
     f32 dist = 0.0f;
-    int dir = 0;
     u8 hit = 0;
     u8 flag = 1;
     char* o;
@@ -251,12 +250,11 @@ extern "C" void fn_80155B44(char* actor) {
     s32 i;
     s32 n;
     char* self = actor;
-    char* position;
+    int dir = 0;
 
     if (*(u16*)(self + 0x94) == 2) {
         if (*(u16*)(self + 0x2aa) == 0xffff) {
-            GetAreaManager();
-            if (!fn_802DCD0C()) {
+            if (!fn_802DCD0C(GetAreaManager())) {
                 f32 xy[2];
                 s32 room = *(s32*)(self + 0x4);
                 f32 y = *(f32*)(self + 0x10);
@@ -286,8 +284,8 @@ extern "C" void fn_80155B44(char* actor) {
             *(u32*)(self + 0xb0) = 0x12202;
         }
     }
-    position = self + 0xc;
-    if (*(u32*)(self + 0x90) == 3 && (s32)getMapCellType(position, *(s32*)(self + 0x4)) != 0x21 &&
+    const u32 mode = *(u32*)(self + 0x90);
+    if (mode == 3 && (s32)getMapCellType(self + 0xc, *(s32*)(self + 0x4)) != 0x21 &&
         !fn_8022517C(self + 0xc, *(s32*)(self + 0x4))) {
         *(f32*)(self + 0x298) = 1.0f;
         *(s32*)(self + 0x278) = 0;
@@ -318,8 +316,9 @@ extern "C" void fn_80155B44(char* actor) {
     if (*(s32*)(self + 0x230) != 8 && *(s32*)(self + 0x230) != 0xb) {
         if (*(s32*)(self + 0x254) == 0) {
             u32 kind = 'NULL';
+            char* const bounds = self + 0x60;
             if (*(u32*)(self + 0x90) == 2 && *(s32*)(self + 0x258) == 0 && *(s32*)(self + 0x284) < 0) {
-                fn_80154590(self + 0x60, -12.0f, -12.0f, 12.0f, 12.0f);
+                fn_80154590(bounds, -12.0f, -12.0f, 12.0f, 12.0f);
                 *(s32*)(self + 0x284) = fn_801F2718(self, 'HBMB');
                 fn_80154590(self + 0x60, -8.0f, -8.0f, 8.0f, 8.0f);
                 idx = *(s32*)(self + 0x284);
@@ -327,7 +326,7 @@ extern "C" void fn_80155B44(char* actor) {
                     o = (char*)ActorPool_GetByHandle(GetActorPool(), idx);
                     if (o != 0) {
                         if (*(s32*)(o + 0x238) != 0 && *(u16*)(o + 0x94) == 0) {
-                            *(s32*)(self + 0x98) = ClassifyBamAngleToQuadrant((s32)(JMath::atanTable_.atan2_(*(f32*)(o + 0xc) - *(f32*)(self + 0xc), *(f32*)(o + 0x10) - *(f32*)(self + 0x10)) * 10430.378f));
+                            *(s32*)(self + 0x98) = ClassifyBamAngleToQuadrant((s32)(JMath::atanTable_.atan2_(*(f32*)(o + 0xc) - *(f32*)(self + 0xc), *(f32*)(o + 0x10) - *(f32*)(self + 0x10)) * lbl_8053D398));
                             fn_801583E4(&pos.x, (f32*)(self + 0xc));
                             pos.x += lbl_8049FDA8[*(s32*)(self + 0x98) * 2];
                             pos.z += lbl_8049FDA8[*(s32*)(self + 0x98) * 2 + 1];
@@ -599,7 +598,7 @@ extern "C" void fn_80155B44(char* actor) {
             dist = fn_80154378(dx * dx + dy * dy);
             {
                 f32 heading = JMath::atanTable_.atan2_(-dx, -dy);
-                heading *= 10430.378f;
+                heading = heading * lbl_8053D398;
                 angle = (s32)heading;
             }
             if (dir != -1) {
@@ -614,11 +613,9 @@ extern "C" void fn_80155B44(char* actor) {
                     ey = *(f32*)(o + 0x10) - *(f32*)(self + 0x10);
                     *(s32*)(self + 0x250) = (s32)((f32)(*(s32*)(self + 0x27c) & 7) * fn_80154744()) + 20;
                     if (fn_80154378(ex * ex + ey * ey) > 40.0f) {
-                        {
-                f32 heading = JMath::atanTable_.atan2_(ex, ey);
-                heading *= 10430.378f;
-                angle = (s32)heading;
-            }
+                        f32 heading = JMath::atanTable_.atan2_(ex, ey);
+                        heading *= lbl_8053D398;
+                        angle = (s32)heading;
                         angle += (s32)(4096.0f - 8192.0f * fn_80154744());
                     }
                 }

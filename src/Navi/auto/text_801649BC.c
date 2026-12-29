@@ -45,6 +45,93 @@ extern "C" s32 fn_80164A10(s32 p0, s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p
     }
 }
 
+extern u32 lbl_802FF624, lbl_802FF62C, lbl_802FF628, lbl_802FF610, lbl_802FF60C, lbl_802FF608;
+extern u32* lbl_802FF634;
+extern "C" u8* fn_801654A8(u8*);
+extern "C" int fn_8016511C(u32 address, void* output) {
+    u8* src = (u8*)address;
+    u8* end;
+    int flags = 0;
+    u32 written = 0;
+    u8* dst = (u8*)output;
+    int bits = 0;
+    if (src[0] != 'Y' || src[1] != 'a' || src[2] != 'z' || src[3] != '0')
+        return -1;
+    end = dst + (*(u32*)(src + 4) - lbl_802FF624);
+    if (end > dst + lbl_802FF62C)
+        end = dst + lbl_802FF62C;
+    src += 16;
+    do {
+        if (!bits) {
+            if ((u32)src > lbl_802FF61C && lbl_802FF618) {
+                src = (u8*)fn_801654A8(src);
+                if (!src) return -1;
+            }
+            flags = *src++;
+            bits = 8;
+        }
+        if (flags & 0x80) {
+            if (lbl_802FF624) {
+                if (lbl_802FF628 >= lbl_802FF624) {
+                    *dst++ = *src;
+                    written++;
+                    if (dst == end) break;
+                }
+                *(u8*)lbl_802FF610++ = *src;
+                if (lbl_802FF610 == lbl_802FF60C)
+                    lbl_802FF610 = lbl_802FF608;
+                src++;
+            } else {
+                *dst++ = *src++;
+                written++;
+                if (dst == end) break;
+            }
+            lbl_802FF628++;
+        } else {
+            int distance = ((src[0] & 15) << 8) | src[1];
+            int length = src[0] >> 4;
+            src += 2;
+            u8* ref;
+            if (lbl_802FF624) {
+                ref = (u8*)lbl_802FF610 - distance - 1;
+                if ((u32)ref < lbl_802FF608)
+                    ref += lbl_802FF60C - lbl_802FF608;
+            } else {
+                ref = dst - distance - 1;
+            }
+            if (length == 0) length = *src++ + 18;
+            else length += 2;
+            if (lbl_802FF624) {
+                do {
+                    if (lbl_802FF628 >= lbl_802FF624) {
+                        *dst++ = *ref;
+                        written++;
+                        if (dst == end) break;
+                    }
+                    *(u8*)lbl_802FF610++ = *ref;
+                    if (lbl_802FF610 == lbl_802FF60C)
+                        lbl_802FF610 = lbl_802FF608;
+                    if ((u32)++ref == lbl_802FF60C)
+                        ref = (u8*)lbl_802FF608;
+                    lbl_802FF628++;
+                } while (--length);
+            } else {
+                do {
+                    *dst++ = *ref;
+                    written++;
+                    if (dst == end) break;
+                    ref++;
+                    lbl_802FF628++;
+                } while (--length);
+            }
+        }
+        flags <<= 1;
+        bits--;
+    } while (dst < end);
+    *lbl_802FF634 = written;
+    return 0;
+}
+
 extern "C" void* fn_801653D4(void) {
     u32 n;
     u32 len;

@@ -658,7 +658,7 @@ extern "C" void fn_8016B8AC(u8* self) {
     }
 }
 
-#pragma opt_propagation reset
+#pragma opt_propagation on
 extern "C" void fn_8016B910(u8* self) {
     extern const u32 lbl_8053D924;
     extern const u32 lbl_8053D928;
@@ -677,7 +677,7 @@ extern "C" void fn_8016B910(u8* self) {
             k = 1.0f / *(f32*)(camera + 0x858);
             camY = *(f32*)(camera + 0x20);
             f32 camX = *(f32*)(camera + 0x10);
-            int w = *(u16*)(mode + 4);
+            s32 w = *(u16*)(mode + 4);
             int h = *(u16*)(mode + 6);
             size.x = k * (0.5f * (sx * (f32)w));
             size.y = k * (0.5f * (sy * (f32)h));
@@ -686,13 +686,8 @@ extern "C" void fn_8016B910(u8* self) {
             pos.y = -camY * sy;
             pos.z = 0.0f;
         }
-        static inline void view(JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f32>& size) {
-            u8* camera;
-            u8* screen;
-            screen = *(u8**)(gGraphicsMgr + 0x20);
-            camera = *(u8**)(gGraphicsMgr + 0x24);
-            u8* mode = *(u8**)(sManager__8JUTVideo + 4);
-            f32 sx, sy, k, camY, camX;
+        static inline void view(u8* screen, u8* camera, u8* mode, JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f32>& size) {
+            f32 sx, sy, camY, camX, k;
             sx = 0.125f / (f32)*(s32*)(screen + 0x2380);
             sy = 0.125f / (f32)*(s32*)(screen + 0x2384);
             k = 1.0f / *(f32*)(camera + 0x858);
@@ -701,12 +696,12 @@ extern "C" void fn_8016B910(u8* self) {
             int h, w;
             w = *(u16*)(mode + 4);
             h = *(u16*)(mode + 6);
-            size.z = 0.0f;
-            pos.x = -camX * sx;
-            pos.y = -camY * sy;
             pos.z = 0.0f;
+            size.z = 0.0f;
             size.x = k * (0.5f * (sx * (f32)w));
             size.y = k * (0.5f * (sy * (f32)h));
+            pos.x = -camX * sx;
+            pos.y = -camY * sy;
         }
     };
     JGeometry::TVec3<f32> pos;
@@ -733,7 +728,11 @@ extern "C" void fn_8016B910(u8* self) {
 
     {
         f32 offX = (1.0f / 4096.0f) * (f32)(*(s32*)(self + 0x1c0) & 0xfff);
-        Calc::view(pos, size);
+        u8* screen = *(u8**)(gGraphicsMgr + 0x20);
+        u8* camera = *(u8**)(gGraphicsMgr + 0x24);
+        u8* mode = *(u8**)(sManager__8JUTVideo + 4);
+        Calc::view(screen, camera, mode, pos, size);
+        pos.z = 0.0f;
         pos.mul(JGeometry::TVec3<f32>(0.1f, 0.1f, 1.0f));
         size.mul(JGeometry::TVec3<f32>(3.0f, 2.25f, 3.0f));
         pos.x -= offX;
@@ -750,9 +749,13 @@ extern "C" void fn_8016B910(u8* self) {
 
     {
         f32 offX = (1.0f / 4096.0f) * (f32)(*(s32*)(self + 0x1c0) & 0xfff);
-        Calc::view(pos, size);
-        pos.mul(JGeometry::TVec3<f32>(0.2f, 0.2f, 1.0f));
         f32 offY = (1.0f / 4096.0f) * (f32)((*(s32*)(self + 0x1c0) + 0x514) & 0xfff);
+        u8* screen = *(u8**)(gGraphicsMgr + 0x20);
+        u8* camera = *(u8**)(gGraphicsMgr + 0x24);
+        u8* mode = *(u8**)(sManager__8JUTVideo + 4);
+        Calc::view(screen, camera, mode, pos, size);
+        pos.z = 0.0f;
+        pos.mul(JGeometry::TVec3<f32>(0.2f, 0.2f, 1.0f));
         size.mul(JGeometry::TVec3<f32>(2.5f, 1.875f, 2.5f));
         pos.x -= offX;
         pos.y -= offY;
@@ -766,9 +769,13 @@ extern "C" void fn_8016B910(u8* self) {
 
     {
         f32 offX = (1.0f / 4096.0f) * (f32)((*(s32*)(self + 0x1c0) + 0xc1c) & 0xfff);
-        Calc::view(pos, size);
-        pos.mul(JGeometry::TVec3<f32>(0.3f, 0.3f, 1.0f));
         f32 offY = (1.0f / 4096.0f) * (f32)((*(s32*)(self + 0x1c0) + 0x514) & 0xfff);
+        u8* screen = *(u8**)(gGraphicsMgr + 0x20);
+        u8* camera = *(u8**)(gGraphicsMgr + 0x24);
+        u8* mode = *(u8**)(sManager__8JUTVideo + 4);
+        Calc::view(screen, camera, mode, pos, size);
+        pos.z = 0.0f;
+        pos.mul(JGeometry::TVec3<f32>(0.3f, 0.3f, 1.0f));
         size.mul(JGeometry::TVec3<f32>(2.0f, 1.5f, 2.0f));
         pos.x -= offX;
         pos.y -= offY;
@@ -780,13 +787,51 @@ extern "C" void fn_8016B910(u8* self) {
     }
     tu16B_drawQuad(fw, fh, pos, size);
 }
-#pragma opt_propagation reset
 extern "C" void fn_8016C2FC(u8* self) {
     extern const u32 lbl_8053D918;
     extern const u32 lbl_8053D91C;
     extern const u32 lbl_8053D920;
     if (self[0x1C8] == 0) return;
     if (*(void**)(self + 0x104) == 0) return;
+    struct Calc {
+        static inline void view(JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f32>& size) {
+            const u8* camera;
+            const u8* screen = *(u8**)(gGraphicsMgr + 0x20);
+            camera = *(u8**)(gGraphicsMgr + 0x24);
+            const u8* mode = *(u8**)(sManager__8JUTVideo + 4);
+            f32 camY = *(f32*)(camera + 0x20);
+            f32 camX = *(f32*)(camera + 0x10);
+            s32 h, w;
+            w = *(u16*)(mode + 4);
+            h = *(u16*)(mode + 6);
+            f32 sx = 0.125f / (f32)*(s32*)(screen + 0x2380);
+            f32 sy = 0.125f / (f32)*(s32*)(screen + 0x2384);
+            f32 k = 1.0f / *(f32*)(camera + 0x858);
+            size.z = 0.0f;
+            size.x = k * (0.5f * (sx * w));
+            size.y = k * (0.5f * (sy * h));
+            pos.x = -camX * sx;
+            pos.y = -camY * sy;
+        }
+        static inline void viewD(const u8* screen, const u8* camera, JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f32>& size) {
+            const u8* mode = *(u8**)(sManager__8JUTVideo + 4);
+            f32 sx, sy, k, camX, camY;
+            sx = 0.125f / (f32)*(s32*)(screen + 0x2380);
+            sy = 0.125f / (f32)*(s32*)(screen + 0x2384);
+            k = 1.0f / *(f32*)(camera + 0x858);
+            camY = *(f32*)(camera + 0x20);
+            camX = *(f32*)(camera + 0x10);
+            s32 h, w;
+            w = *(u16*)(mode + 4);
+            h = *(u16*)(mode + 6);
+            camY = -camY;
+            camX = -camX;
+            size.z = 0.0f;
+            size.x = k * (0.5f * (sx * w));
+            size.y = k * (0.5f * (sy * h));
+            pos.set(-camX * sx, -camY * sy, 0.0f);
+        }
+    };
     JGeometry::TVec3<f32> pos;
     JGeometry::TVec3<f32> size;
     f32 offX, offY;
@@ -819,12 +864,11 @@ extern "C" void fn_8016C2FC(u8* self) {
     tu16B_drawQuad(fw, fh, pos, size);
 
     {
-        const s32 phase = *(s32*)(self + 0x1c0);
-        offY = (f32)((phase + 0x514U) & 0xfff);
-        offX = (f32)(phase & 0xfff);
-        offY *= 1.0f / 4096.0f;
-        screenTexRect(pos, size);
-        offX *= 1.0f / 4096.0f;
+        s32 scrollX = *(s32*)(self + 0x1c0) & 0xfff;
+        s32 scrollY = (*(s32*)(self + 0x1c0) + 0x514) & 0xfff;
+        offX = (1.0f / 4096.0f) * (f32)scrollX;
+        offY = (1.0f / 4096.0f) * (f32)scrollY;
+        Calc::view(pos, size);
         pos.x -= offX;
         pos.y -= offY;
         size.mul(JGeometry::TVec3<f32>(2.5f, 1.875f, 2.5f));
@@ -834,10 +878,15 @@ extern "C" void fn_8016C2FC(u8* self) {
 
     {
         s32 scrollX = (*(s32*)(self + 0x1c0) + 0xc1c) & 0xfff;
-        s32 scrollY = (*(s32*)(self + 0x1c0) + 0x514) & 0xfff;
-        offX = (1.0f / 4096.0f) * (f32)scrollX;
-        screenTexRect(pos, size);
-        offY = (1.0f / 4096.0f) * (f32)scrollY;
+        s32 phase = *(s32*)(self + 0x1c0);
+        offX = (f32)scrollX;
+        extern const f32 lbl_8053D980;
+        offX = lbl_8053D980 * offX;
+        const u8* screen = *(u8**)(gGraphicsMgr + 0x20);
+        const u8* camera = *(u8**)(gGraphicsMgr + 0x24);
+        Calc::viewD(screen, camera, pos, size);
+        offY = (f32)((phase + 0x514) & 0xfff);
+        offY = lbl_8053D980 * offY;
         pos.x -= offX;
         pos.y -= offY;
         size.mul(JGeometry::TVec3<f32>(2.0f, 1.5f, 2.0f));
@@ -1806,10 +1855,6 @@ static inline JUTTexture* loadOptionalTexture(JKRArchive* arc, const char* name,
 #pragma opt_propagation off
 extern const char lbl_8053DA04[8];
 extern "C" void* fn_8016F0BC(u8* self, JKRHeap* heap) {
-    JKRArchive* arc;
-    u8* tex;
-    JUTTexture* optionalTex;
-    void* res;
     u32 strs = (u32)lbl_80466368;
     __construct_array(self + 0x140, (void*)fn_8016FDE0, 0, 0x1c, 4);
     *(JKRSolidHeap**)self = JKRSolidHeap::create(0xffffffff, heap, false);
@@ -1846,12 +1891,14 @@ extern "C" void* fn_8016F0BC(u8* self, JKRHeap* heap) {
         fn_8016A3BC(*(JKRArchive**)(tbl2 + 0x10), (const char*)(strs + 0x2c4), 0, 0, 0, 0, 0x220000, *(JKRHeap**)self, (J3DModel**)(self + 0xec), 0, 0, 0, 0);
     }
     {
-        u8* p = self;
-        const char* (*ent)[3] = lbl_804A0790;
+        u32 slot = 0;
+        u32 off = 0;
         for (s32 i = 0; i < 6; ++i) {
-            fn_8016A3BC(*(JKRArchive**)(tbl2 + 0x10), (*ent)[0], (*ent)[1], 0, (*ent)[2], 0, 0x10240000, *(JKRHeap**)self, (J3DModel**)(p + 0x3c), (J3DAnmTextureSRTKey**)(p + 0x54), 0, (J3DAnmTevRegKey**)(p + 0x6c), 0);
-            p += 4;
-            ++ent;
+            u8* p = (u8*)((u32)self + slot);
+            const char** ent = (const char**)((u8*)lbl_804A0790 + off);
+            fn_8016A3BC(*(JKRArchive**)(tbl2 + 0x10), ent[0], ent[1], 0, ent[2], 0, 0x10240000, *(JKRHeap**)self, (J3DModel**)(p + 0x3c), (J3DAnmTextureSRTKey**)(p + 0x54), 0, (J3DAnmTevRegKey**)(p + 0x6c), 0);
+            slot += 4;
+            off += 12;
         }
     }
     fn_8016A3BC(*(JKRArchive**)(tbl2 + 0x10), (const char*)(strs + 0x2d0), (const char*)(strs + 0x2e4), 0, (const char*)(strs + 0x2f8), 0, 0x11240000, *(JKRHeap**)self, (J3DModel**)(self + 0x84), (J3DAnmTextureSRTKey**)(self + 0x88), 0, (J3DAnmTevRegKey**)(self + 0x8c), 0);
@@ -1861,158 +1908,18 @@ extern "C" void* fn_8016F0BC(u8* self, JKRHeap* heap) {
     fn_8016A3BC(*(JKRArchive**)(tbl + 0x14), (const char*)(strs + 0x398), (const char*)(strs + 0x3a8), 0, (const char*)(strs + 0x3b8), 0, 0x240000, *(JKRHeap**)self, (J3DModel**)(self + 0xe0), (J3DAnmTextureSRTKey**)(self + 0xe4), 0, (J3DAnmTevRegKey**)(self + 0xe8), 0);
     ((JKRSolidHeap*)*(void**)self)->adjustSize();
     heap->becomeCurrentHeap();
-    {
-        tex = (u8*)__nw__FUlP7JKRHeapi(0x40, heap, 0);
-        if (tex) {
-            res = ((JKRArchive*)*(void**)(gGameContext + 0xa4))->getResource(0x3f3f3f3f, (const char*)(strs + 0x3c8));
-            *(void**)(tex + 0x28) = 0;
-            storeTIMG__10JUTTextureFPC7ResTIMGUc((char*)tex, res, 0);
-            tex[0x3b] &= 2;
-        }
-        *(u8**)(self + 0xf4) = tex;
-    }
-    {
-        tex = (u8*)__nw__FUlP7JKRHeapi(0x40, heap, 0);
-        if (tex) {
-            res = ((JKRArchive*)*(void**)(gGameContext + 0xa4))->getResource(0x3f3f3f3f, (const char*)(strs + 0x3d8));
-            *(void**)(tex + 0x28) = 0;
-            storeTIMG__10JUTTextureFPC7ResTIMGUc((char*)tex, res, 0);
-            tex[0x3b] &= 2;
-        }
-        *(u8**)(self + 0xf8) = tex;
-    }
-    {
-        tex = (u8*)__nw__FUlP7JKRHeapi(0x40, heap, 0);
-        if (tex) {
-            res = ((JKRArchive*)*(void**)(gGameContext + 0xa4))->getResource(0x3f3f3f3f, (const char*)(strs + 0x3e4));
-            *(void**)(tex + 0x28) = 0;
-            storeTIMG__10JUTTextureFPC7ResTIMGUc((char*)tex, res, 0);
-            tex[0x3b] &= 2;
-        }
-        *(u8**)(self + 0xfc) = tex;
-    }
-    {
-        tex = (u8*)__nw__FUlP7JKRHeapi(0x40, heap, 0);
-        if (tex) {
-            res = ((JKRArchive*)*(void**)(gGameContext + 0xa4))->getResource(0x3f3f3f3f, (const char*)(strs + 0x3f4));
-            *(void**)(tex + 0x28) = 0;
-            storeTIMG__10JUTTextureFPC7ResTIMGUc((char*)tex, res, 0);
-            tex[0x3b] &= 2;
-        }
-        *(u8**)(self + 0x100) = tex;
-    }
-    {
-        arc = *(JKRArchive**)(tbl2 + 0x10);
-        optionalTex = 0;
-        if (arc && arc->getResource(0x54494d47, (const char*)(strs + 0x40c))) {
-            optionalTex = (JUTTexture*)__nw__FUlP7JKRHeapi(0x40, heap, 0);
-            if (optionalTex) {
-                res = arc->getResource(0x54494d47, (const char*)(strs + 0x40c));
-                optionalTex->mEmbPalette = 0;
-                storeTIMG__10JUTTextureFPC7ResTIMGUc((char*)optionalTex, res, 0);
-                optionalTex->mFlags &= 2;
-            }
-        }
-        *(JUTTexture**)(self+0x104) = optionalTex;
-    }
-    {
-        arc = *(JKRArchive**)(tbl2 + 0x10);
-        optionalTex = 0;
-        if (arc && arc->getResource(0x54494d47, (const char*)(strs + 0x418))) {
-            optionalTex = (JUTTexture*)__nw__FUlP7JKRHeapi(0x40, heap, 0);
-            if (optionalTex) {
-                res = arc->getResource(0x54494d47, (const char*)(strs + 0x418));
-                optionalTex->mEmbPalette = 0;
-                storeTIMG__10JUTTextureFPC7ResTIMGUc((char*)optionalTex, res, 0);
-                optionalTex->mFlags &= 2;
-            }
-        }
-        *(JUTTexture**)(self+0x108) = optionalTex;
-    }
-    {
-        arc = *(JKRArchive**)(tbl2 + 0x10);
-        optionalTex = 0;
-        if (arc && arc->getResource(0x54494d47, (const char*)(strs + 0x424))) {
-            optionalTex = (JUTTexture*)__nw__FUlP7JKRHeapi(0x40, heap, 0);
-            if (optionalTex) {
-                res = arc->getResource(0x54494d47, (const char*)(strs + 0x424));
-                optionalTex->mEmbPalette = 0;
-                storeTIMG__10JUTTextureFPC7ResTIMGUc((char*)optionalTex, res, 0);
-                optionalTex->mFlags &= 2;
-            }
-        }
-        *(JUTTexture**)(self+0x10c) = optionalTex;
-    }
-    {
-        arc = *(JKRArchive**)(tbl2 + 0x10);
-        optionalTex = 0;
-        if (arc && arc->getResource(0x54494d47, (const char*)(strs + 0x434))) {
-            optionalTex = (JUTTexture*)__nw__FUlP7JKRHeapi(0x40, heap, 0);
-            if (optionalTex) {
-                res = arc->getResource(0x54494d47, (const char*)(strs + 0x434));
-                optionalTex->mEmbPalette = 0;
-                storeTIMG__10JUTTextureFPC7ResTIMGUc((char*)optionalTex, res, 0);
-                optionalTex->mFlags &= 2;
-            }
-        }
-        *(JUTTexture**)(self+0x110) = optionalTex;
-    }
-    {
-        arc = *(JKRArchive**)(tbl2 + 0x10);
-        optionalTex = 0;
-        if (arc && arc->getResource(0x54494d47, lbl_8053DA04)) {
-            optionalTex = (JUTTexture*)__nw__FUlP7JKRHeapi(0x40, heap, 0);
-            if (optionalTex) {
-                res = arc->getResource(0x54494d47, lbl_8053DA04);
-                optionalTex->mEmbPalette = 0;
-                storeTIMG__10JUTTextureFPC7ResTIMGUc((char*)optionalTex, res, 0);
-                optionalTex->mFlags &= 2;
-            }
-        }
-        *(JUTTexture**)(self+0x114) = optionalTex;
-    }
-    {
-        arc = *(JKRArchive**)(tbl2 + 0x10);
-        optionalTex = 0;
-        if (arc && arc->getResource(0x54494d47, (const char*)(strs + 0x440))) {
-            optionalTex = (JUTTexture*)__nw__FUlP7JKRHeapi(0x40, heap, 0);
-            if (optionalTex) {
-                res = arc->getResource(0x54494d47, (const char*)(strs + 0x440));
-                optionalTex->mEmbPalette = 0;
-                storeTIMG__10JUTTextureFPC7ResTIMGUc((char*)optionalTex, res, 0);
-                optionalTex->mFlags &= 2;
-            }
-        }
-        *(JUTTexture**)(self+0x118) = optionalTex;
-    }
-    {
-        arc = *(JKRArchive**)(tbl2 + 0x10);
-        optionalTex = 0;
-        if (arc && arc->getResource(0x54494d47, (const char*)(strs + 0x450))) {
-            optionalTex = (JUTTexture*)__nw__FUlP7JKRHeapi(0x40, heap, 0);
-            if (optionalTex) {
-                res = arc->getResource(0x54494d47, (const char*)(strs + 0x450));
-                optionalTex->mEmbPalette = 0;
-                storeTIMG__10JUTTextureFPC7ResTIMGUc((char*)optionalTex, res, 0);
-                optionalTex->mFlags &= 2;
-            }
-        }
-        *(JUTTexture**)(self+0x11c) = optionalTex;
-    }
-    {
-        arc = *(JKRArchive**)(tbl2 + 0x10);
-        optionalTex = 0;
-        if (arc && arc->getResource(0x54494d47, (const char*)(strs + 0x460))) {
-            optionalTex = (JUTTexture*)__nw__FUlP7JKRHeapi(0x40, heap, 0);
-            if (optionalTex) {
-                res = arc->getResource(0x54494d47, (const char*)(strs + 0x460));
-                optionalTex->mEmbPalette = 0;
-                storeTIMG__10JUTTextureFPC7ResTIMGUc((char*)optionalTex, res, 0);
-                optionalTex->mFlags &= 2;
-            }
-        }
-        *(JUTTexture**)(self+0x120) = optionalTex;
-    }
+    *(JUTTexture**)(self + 0xf4) = loadStageTexture((const char*)(strs + 0x3c8), heap);
+    *(JUTTexture**)(self + 0xf8) = loadStageTexture((const char*)(strs + 0x3d8), heap);
+    *(JUTTexture**)(self + 0xfc) = loadStageTexture((const char*)(strs + 0x3e4), heap);
+    *(JUTTexture**)(self + 0x100) = loadStageTexture((const char*)(strs + 0x3f4), heap);
+    *(JUTTexture**)(self + 0x104) = loadOptionalTexture(*(JKRArchive**)(tbl2 + 0x10), (const char*)(strs + 0x40c), heap);
+    *(JUTTexture**)(self + 0x108) = loadOptionalTexture(*(JKRArchive**)(tbl2 + 0x10), (const char*)(strs + 0x418), heap);
+    *(JUTTexture**)(self + 0x10c) = loadOptionalTexture(*(JKRArchive**)(tbl2 + 0x10), (const char*)(strs + 0x424), heap);
+    *(JUTTexture**)(self + 0x110) = loadOptionalTexture(*(JKRArchive**)(tbl2 + 0x10), (const char*)(strs + 0x434), heap);
+    *(JUTTexture**)(self + 0x114) = loadOptionalTexture(*(JKRArchive**)(tbl2 + 0x10), lbl_8053DA04, heap);
+    *(JUTTexture**)(self + 0x118) = loadOptionalTexture(*(JKRArchive**)(tbl2 + 0x10), (const char*)(strs + 0x440), heap);
+    *(JUTTexture**)(self + 0x11c) = loadOptionalTexture(*(JKRArchive**)(tbl2 + 0x10), (const char*)(strs + 0x450), heap);
+    *(JUTTexture**)(self + 0x120) = loadOptionalTexture(*(JKRArchive**)(tbl2 + 0x10), (const char*)(strs + 0x460), heap);
     {
         s32 i = 0;
         u8* p = self;

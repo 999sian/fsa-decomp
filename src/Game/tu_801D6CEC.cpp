@@ -454,29 +454,35 @@ extern "C" void fn_801D72C0(Tu6CECGroup* g, Tu6CECVec p) {
     }
     i = 0;
     off = 0;
-    for (; i < 16; i++, off += 0xfff) {
+    for (; i < BGBL_RING_COUNT; i++, off += BGBL_ANGLE_STEP) {
         id = g->ids[i];
         if (id >= 0) {
-            char* a = (char*)ActorPool_GetByHandle(GetActorPool(), id);
-            if (a != 0) {
+            char* projectile = (char*)ActorPool_GetByHandle(GetActorPool(), id);
+            if (projectile != 0) {
                 s16 ang = -(s16)(g->mAngle + off);
                 JGeometry::TVec3<f32> d;
-                f32 radius = g->mRadius;
+                const f32& radius = g->mRadius;
                 f32 posZ = g->pos[2];
-                f32 py = g->pos[1];
-                f32 px = g->pos[0];
-                f32 cs = JMASSin(ang);
-                f32 sn = JMASCos(ang);
-                f32 center = 0.0f;
-                f32 x = px + (center * sn - radius * cs);
-                f32 y = py + (center * cs + radius * sn);
+                struct Center {
+                    static f32 rotateX(f32 x, f32 y, f32 sn, f32 cs) { return x * cs - y * sn; }
+                    static f32 rotateY(f32 x, f32 y, f32 sn, f32 cs) { return x * sn + y * cs; }
+                    static f32 getX(const Tu6CECGroup* g) { return g->pos[0]; }
+                    static const f32& getY(const Tu6CECGroup* g) { return g->pos[1]; }
+                };
+                
+                const f32& sine = JMASSin(ang);
+                f32 cosine = JMASCos(ang);
+                f32 offsetX = 0.0f;
+                f32 dx = Center::rotateX(offsetX, radius, sine, cosine);
+                f32 x = Center::getX(g) + dx;
+                f32 y = Center::getY(g) + Center::rotateY(offsetX, radius, sine, cosine);
                 d.x = x;
                 d.y = y;
                 d.z = posZ;
                 d.sub(*(JGeometry::TVec3<f32>*)g->pos);
                 d.normalize();
                 d.scale(lbl_8053F18C);
-                *(JGeometry::TVec3<f32>*)(a + 0x3c) = JGeometry::TVec3<f32>(d.x, d.y, center);
+                *(JGeometry::TVec3<f32>*)(projectile + 0x3c) = JGeometry::TVec3<f32>(d.x, d.y, 0.0f);
             }
         }
     }

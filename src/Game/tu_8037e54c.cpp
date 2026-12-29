@@ -347,7 +347,10 @@ static inline bool isShared() {
     }
 }
 // Tag (owner actor id) of the actor that started the message.
-static inline s32 originalTag80383EB0(s32 p) { return ResolveLinkedPlayerIndex(p); }
+static inline s32 originalTag80383EB0(s32 p) {
+    p = ResolveLinkedPlayerIndex(p);
+    return p;
+}
 static inline s32 resolvePlayer(s32 p) {
     if (isShared()) {
         s32 r = fn_8022F340(p);
@@ -900,6 +903,7 @@ static inline u8 isPartyMessageById(s32 p, u32 id) {
     return isPartyMessageIndex(p, messageIndexById(id));
 }
 
+
 static inline u32 followingMessage(s32 p, u32 id) {
     s32 q = resolvePlayer(p);
     Inf1* inf = &gMsgMgr->p8->inf;
@@ -909,44 +913,139 @@ static inline u32 followingMessage(s32 p, u32 id) {
     return fn_80383EB0(q, next);
 }
 
-extern "C" u8 Msg_TryShowForPlayer(s32 a, u32 id, s32 payload, s32 room, const JGeometry::TVec3<f32>* pos, u32 flags) {
-    f32 out[3];
-    u32 flags16;
-    s32 p = resolvePlayer(a);
-    if (!gGameContext->b7f && !(flags & 0x2000)) return 0;
-    u32 index = fn_80383EB0(p, messageIndexById(id));
-    id = gMsgMgr->p8->inf.entries[index].id;
-    if (fn_802D46D8(GetAreaManager(), p, index, 0) == 1) {
-        index = followingMessage(p, index);
-        id = gMsgMgr->p8->inf.entries[index].id;
+static inline u8 showMessageByIdP(s32 player, s32 source, u32 id, s32 value, JGeometry::TVec3<f32> pos, u32 flags) {
+    typedef u8 (*ShowFn)(s32, s32, s32, u32, s32, const JGeometry::TVec3<f32>*, u32);
+    u32 index = messageIndexById(id);
+    return ((ShowFn)fn_8038A42C)((s32)gMsgMgr, player, source, index, value, &pos, flags);
+}
+static inline u8 showMessageByIdQ(s32 player, s32 value, s32 source, u32 id, JGeometry::TVec3<f32> pos, u32 flags) {
+    typedef u8 (*ShowFn)(s32, s32, s32, u32, s32, const JGeometry::TVec3<f32>*, u32);
+    u32 index = messageIndexById(id);
+    return ((ShowFn)fn_8038A42C)((s32)gMsgMgr, player, source, index, value, &pos, flags);
+}
+static inline u8 showMessageByIdR(s32 manager, s32 value, s32 player, s32 source, u32 id, JGeometry::TVec3<f32> pos, u32 flags) {
+    typedef u8 (*ShowFn)(s32, s32, s32, u32, s32, const JGeometry::TVec3<f32>*, u32);
+    u32 index = messageIndexById(id);
+    return ((ShowFn)fn_8038A42C)((s32)gMsgMgr, player, source, index, value, &pos, flags);
+}
+static inline u8 showMessageByIdS(s32 manager, s32 player, s32 source, u32 id, s32 value, JGeometry::TVec3<f32> pos, u32 flags) {
+    typedef u8 (*ShowFn)(s32, s32, s32, u32, s32, const JGeometry::TVec3<f32>*, u32);
+    return ((ShowFn)fn_8038A42C)((s32)gMsgMgr, player, source, messageIndexById(id), value, &pos, flags);
+}
+static inline u32 messageIndexByIdI(const u32 id) {
+    u32 i;
+    u32 result;
+    Inf1* inf = &gMsgMgr->p8->inf;
+    for (i = 0; i < inf->count; i++) {
+        if (inf->entries[i].id == id) { result = i; break; }
     }
-    if (gGameContext->b7e == 0 || ((flags16 = flags & 0xffff), (flags & 0x40))) {
-        if (room < 8) { JGeometry::TVec3<f32> v; v = *pos; return showMessageById((s32)gMsgMgr, p, a, id, payload, v, flags); }
+    if (i >= inf->count) result = 0x12b;
+    return result;
+}
+static inline u8 showMessageByIdT(s32 manager, s32 player, s32 source, u32 id, s32 value, JGeometry::TVec3<f32> pos, u32 flags) {
+    typedef u8 (*ShowFn)(s32, s32, s32, u32, s32, const JGeometry::TVec3<f32>*, u32);
+    u32 index = messageIndexByIdI(id);
+    return ((ShowFn)fn_8038A42C)((s32)gMsgMgr, player, source, index, value, &pos, flags);
+}
+static inline u8 canShowMessageI(s32 p) {
+    if (!fn_80303750(resolvePlayer(p))) return 0;
+    s32 i;
+    u8 hit;
+    for (i=0;i<4;++i) {
+        if ((gGameContext->b82 & (u8)(1<<i)) && fn_80390818(gMsgMgr->sub[i])==1) {
+            hit=1;
+            goto found;
+        }
+    }
+    hit=0;
+found:
+    if (hit) return 0;
+    return 1;
+}
+static inline u8 isPartyMessageIndexX(s32 p, u32 id) {
+    s32 q;
+    Inf1* inf;
+    char* e;
+    q = resolvePlayer(p);
+    inf = &gMsgMgr->p8->inf;
+    e = (char*)inf + inf->size + 8 + inf->entries[id].offset;
+    if (e[0] == 0x1a && e[2] == 2 && e[4] == 0x1f) return 1;
+    if (e[0] == 0x1a && e[2] == 2 && e[4] == 0x2f && ((u8*)gMsgMgr)[0xed] == 0 &&
+        Game_CountActivePlayers(gGameContext) >= 2 && GetPlayerRoom(ResolveLinkedPlayerIndex(q)) >= 8) {
+        ((u8*)gMsgMgr)[0xed] = 1;
+        *(s32*)((u8*)gMsgMgr + 0x110) = q;
+        ((u8*)gMsgMgr)[0xee] = e[5];
+        return 1;
+    }
+    return 0;
+}
+static inline void notifyOthersQ(s32 q, s32 f4, s32 payload, s32 f2) {
+    for (s32 i = 0; i < 4; i++) {
+        if (i != q && (gGameContext->b82 & (u8)(1 << i))) {
+            if (GetPlayerFormation(i) == 4) fn_8022FBB8(ResolveLinkedPlayerIndex(i), payload); else fn_8022FBB8(i, payload);
+            ((u8*)gMsgMgr->sub[resolvePlayer(i)])[0x24] = 9;
+            if (!f4 && !f2) fn_802308E0(i);
+        }
+    }
+}
+
+#pragma push
+#pragma opt_propagation on
+extern "C" u8 Msg_TryShowForPlayer(s32 input, u32 id, s32 data, s32 room, const JGeometry::TVec3<f32>* pos, u32 flags) {
+    typedef u8 (*ShowFn)(s32, s32, s32, u32, s32, u32);
+    typedef u8 (*ReadyFn)(s32, s32, u32, u32);
+    struct P { s32 v; } player;
+    s32 source = input;
+    f32 out[3];
+    f32 in[2];
+    u16 flags16;
+    player.v = resolvePlayer(source);
+    if (!gGameContext->b7f && !(flags & 0x2000)) return 0;
+    long message = messageIndexById(id);
+    u32 index = fn_80383EB0(player.v, message);
+    id = gMsgMgr->p8->inf.entries[index].id;
+    if (fn_802D46D8(GetAreaManager(), player.v, index, 0) == 1) {
+        id = gMsgMgr->p8->inf.entries[followingMessage(player.v, index)].id;
+    }
+
+    if (gGameContext->b7e == 0 || ((flags16 = flags), (flags & 0x40))) {
+        if (room < 8) {
+            JGeometry::TVec3<f32> v; v = *pos;
+            return showMessageById((s32)gMsgMgr, player.v, source, id, data, v, flags);
+        }
         if (!fn_8022C8EC(0)) {
-            f32 in[2];
-            in[0] = lbl_805430F8; in[1] = lbl_805430FC;
+            in[0] = lbl_805430F8;
+            in[1] = lbl_805430FC;
             fn_8030C4A0(*(u8**)(gGraphicsMgr + 0x24), in, 1, out);
             JGeometry::TVec3<f32> v; v = *(JGeometry::TVec3<f32>*)out;
-            return showMessageById((s32)gMsgMgr, p, a, id, payload, v, flags);
+            return showMessageById((s32)gMsgMgr, player.v, source, id, data, v, flags);
         }
-        if (canShowMessage(p)) { JGeometry::TVec3<f32> v; v = *pos; return showMessageById((s32)gMsgMgr, p, a, id, payload, v, flags); }
-        return ((u8(*)(s32, s32, s32, u32, s32, u32))fn_8038C60C)((s32)gMsgMgr, p, a, id, payload, flags);
-    }
-    if (isPartyMessageById(p, id)) {
-        if (((u8(*)(s32, s32, u32, u32))MsgMgr_AreOtherPlayersReady)((s32)gMsgMgr, p, messageIndexById(id), flags)) {
+        if (canShowMessage(player.v)) {
             JGeometry::TVec3<f32> v; v = *pos;
-            if (showMessageById((s32)gMsgMgr, p, a, id, payload, v, flags)) {
-                notifyOthers(resolvePlayer(a), payload, flags16 & 4, flags16 & 2);
+            return showMessageById((s32)gMsgMgr, player.v, source, id, data, v, flags);
+        }
+        return ((ShowFn)fn_8038C60C)((s32)gMsgMgr, player.v, source, id, data, flags);
+    }
+    const u32 partyIndex = messageIndexById(id);
+    if (isPartyMessageIndex(player.v, partyIndex)) {
+        const u32 readyIndex = messageIndexById(id);
+        if (((ReadyFn)MsgMgr_AreOtherPlayersReady)((s32)gMsgMgr, player.v, readyIndex, flags)) {
+            JGeometry::TVec3<f32> v; v = *pos;
+            if (showMessageById((s32)gMsgMgr, player.v, source, id, data, v, flags)) {
+                notifyOthers(resolvePlayer(source), data, flags16 & 4, flags16 & 2);
                 return 1;
             }
         }
     } else {
-        if (canShowMessage(p)) { JGeometry::TVec3<f32> v; v = *pos; return showMessageById((s32)gMsgMgr, p, a, id, payload, v, flags); }
-        return ((u8(*)(s32, s32, s32, u32, s32, u32))fn_8038C60C)((s32)gMsgMgr, p, a, id, payload, flags);
+        if (canShowMessage(player.v)) {
+            JGeometry::TVec3<f32> v; v = *pos;
+            return showMessageById((s32)gMsgMgr, player.v, source, id, data, v, flags);
+        }
+        return ((ShowFn)fn_8038C60C)((s32)gMsgMgr, player.v, source, id, data, flags);
     }
     return 0;
 }
-#pragma opt_lifetimes on
+#pragma pop
 extern "C" void MessageWindow_Reset(void* p);
 extern "C" void fn_80390E68(void* p);
 extern "C" void fn_8038D454() {
@@ -1022,6 +1121,11 @@ extern "C" u8 IsPlayerCarrying(s32 p);
 extern "C" s32 fn_80236100(s32 p);
 extern "C" s32 fn_802373EC(s32 p);
 
+static inline BOOL stageFlagSet(s32 stage, s32 part) {
+    if (stage < 0 || stage > 7) return FALSE;
+    if (part < 0 || part > 3) return FALSE;
+    return (*(u32*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x28) & (1 << (stage * 4 + part))) != 0;
+}
 // Follows a "is the player carrying ..." branch: cmd[5] selects what has to be carried.
 static inline s32 nextIfCarrying(s32 original, s32 player, s8* cmd) {
     u8 kind = cmd[5];
@@ -1062,19 +1166,22 @@ static inline s32 nextIfCarrying(s32 original, s32 player, s8* cmd) {
     return no;
 }
 
-extern "C" u32 fn_80383EB0(s32 requester, s32 q) {
+#pragma push
+#pragma opt_lifetimes on
+extern "C" u32 fn_80383EB0(s32 p, s32 entry) {
     s8 op;
-    int original;
+
     s8* cmd;
-    u8 kind;
-    s32 p;
-    s32 player;
     s32 result;
     s32 shift;
-    original = (int)ResolveLinkedPlayerIndex(requester);
-    player = resolvePlayer(requester);
-    p = q;
+    s32 handle;
+
+    struct Index { s32 value; } linked;
+    linked.value = ResolveLinkedPlayerIndex(p);
+    int player = resolvePlayer(p);
+
     shift = player * 2;
+    p = entry;
     while (true) {
         Inf1* inf = &gMsgMgr->p8->inf;
         cmd = (s8*)inf + inf->size + inf->entries[p].offset + 8;
@@ -1098,44 +1205,46 @@ extern "C" u32 fn_80383EB0(s32 requester, s32 q) {
             break;
         }
         case 16: {
-            kind = cmd[5];
+            u8 kind = cmd[5];
             s32 yes = *(s32*)(cmd + 6);
             u32 consume = ((u8*)cmd)[14];
             s32 no = *(s32*)(cmd + 10);
+            s32 who = linked.value;
             switch (kind) {
             case 0: case 1: case 2: case 16:
-                if (GetPlayerCarriedType(original) == 'KEY0') {
-                    s32 handle = GetPlayerCarriedHandle(original);
+                if (GetPlayerCarriedType(who) == 'KEY0') {
+                    handle = GetPlayerCarriedHandle(who);
                     s32 k = *(s32*)((u8*)ActorPool_GetByHandle(GetActorPool(), handle) + 0x280);
                     if ((k == 0 && kind == 0) || (k == 1 && kind == 1) || (k == 2 && kind == 2) || (k == 9 && kind == 16)) {
-                        no = yes; if (consume) fn_8023EE28(original);
+                        no = yes; if (consume) fn_8023EE28(who);
                     }
                 } break;
-            case 3: if (GetPlayerCarriedType(original) == 'BORD') { no = yes; if (consume) fn_8023EE28(original); } break;
-            case 4: if (GetPlayerCarriedType(original) == 'STON') { no = yes; if (consume) fn_8023EE28(original); } break;
-            case 5: if (GetPlayerCarriedType(original) == 'HBMB') { no = yes; if (consume) fn_8023EE28(original); } break;
-            case 6: if (GetPlayerCarriedType(original) == 'NIWA') { no = yes; if (consume) fn_8023EE28(original); } break;
-            case 7: if (GetPlayerCarriedType(original) == 'GRAS') { no = yes; if (consume) fn_8023EE28(original); } break;
+            case 3: if (GetPlayerCarriedType(who) == 'BORD') { no = yes; if (consume) fn_8023EE28(who); } break;
+            case 4: if (GetPlayerCarriedType(who) == 'STON') { no = yes; if (consume) fn_8023EE28(who); } break;
+            case 5: if (GetPlayerCarriedType(who) == 'HBMB') { no = yes; if (consume) fn_8023EE28(who); } break;
+            case 6: if (GetPlayerCarriedType(who) == 'NIWA') { no = yes; if (consume) fn_8023EE28(who); } break;
+            case 7: if (GetPlayerCarriedType(who) == 'GRAS') { no = yes; if (consume) fn_8023EE28(who); } break;
             case 8: case 9: case 10:
-                if (GetPlayerCarriedType(original) == 'TUBO') {
-                    s32 handle = GetPlayerCarriedHandle(original);
+                if (GetPlayerCarriedType(who) == 'TUBO') {
+                    handle = GetPlayerCarriedHandle(who);
                     u32 k = (*(u32*)((u8*)ActorPool_GetByHandle(GetActorPool(), handle) + 0x90) >> 7) & 31;
                     if ((k == 0 && kind == 10) || (k == 1 && kind == 8) || (k == 2 && kind == 9)) {
-                        no = yes; if (consume) fn_8023EE28(original);
+                        no = yes; if (consume) fn_8023EE28(who);
                     }
                 } break;
             case 11: case 12: case 13: case 14:
-                if (GetPlayerCarriedType(original) == 'PLAY') {
+                if (GetPlayerCarriedType(who) == 'PLAY') {
                     if ((fn_8023ECF0(player) == 0 && kind == 11) ||
-                        (fn_8023ECF0(original) == 1 && kind == 12) ||
-                        (fn_8023ECF0(original) == 2 && kind == 13) ||
-                        (fn_8023ECF0(original) == 3 && kind == 14)) no = yes;
+                        (fn_8023ECF0(who) == 1 && kind == 12) ||
+                        (fn_8023ECF0(who) == 2 && kind == 13) ||
+                        (fn_8023ECF0(who) == 3 && kind == 14)) no = yes;
                 } break;
-            case 15: if (!IsPlayerCarrying(original)) no = yes; break;
+            case 15: if (!IsPlayerCarrying(who)) no = yes; break;
             }
             p = no; break;
         }
         case 23: {
+            u32 i;
             u32 n = (u8)cmd[5];
             u32* seed = (u32*)((u8*)gGameContext + GAME_RNG_SEED);
             *seed = *seed * 0x19660d + 0x3c6ef35f;
@@ -1145,7 +1254,6 @@ extern "C" u32 fn_80383EB0(s32 requester, s32 q) {
             if (v > (s32)n) v = n;
             Inf1* table = &gMsgMgr->p8->inf;
             u32 wanted = table->entries[p].id + v;
-            u32 i;
 
             for (i = 0; i < table->count; i++) {
                 if (table->entries[i].id == wanted) { result = i; break; }
@@ -1164,9 +1272,8 @@ extern "C" u32 fn_80383EB0(s32 requester, s32 q) {
         }
         case 29: {
             s32 threshold = *(s32*)(cmd + 5);
-            s32 yes = *(s32*)(cmd + 9);
-            p = *(s32*)(cmd + 13);
-            if (fn_80236100(player) >= threshold) p = yes;
+            s32 yes = *(s32*)(cmd + 9), no = *(s32*)(cmd + 13);
+            if (fn_80236100(player) >= threshold) p = yes; else p = no;
             break;
         }
         case 32: {
@@ -1178,21 +1285,26 @@ extern "C" u32 fn_80383EB0(s32 requester, s32 q) {
             } break;
         }
         case 33: {
-            s32 yes = *(s32*)(cmd + 5), no = *(s32*)(cmd + 9);
-            s32 room = *(s32*)(lbl_80529DEC + SHARED_STAGE);
-            s32 bit = *(s32*)(lbl_80529DEC + SHARED_STAGE_PART);
+            struct Stage { s32 no; } stage;
+            s32 room; s32 bit; s32 yes;
             int set;
+            yes = *(s32*)(cmd + 5);
+            stage.no = *(s32*)(cmd + 9);
+            room = *(s32*)(lbl_80529DEC + SHARED_STAGE);
+            bit = *(s32*)(lbl_80529DEC + SHARED_STAGE_PART);
             if (room < 0 || room > 7) set = 0;
             else if (bit < 0 || bit > 3) set = 0;
             else set = (*(u32*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x28) & (1 << (room * 4 + bit))) != 0;
-            if (set) p = yes; else p = no;
+            if (set) p = yes; else p = stage.no;
             break;
         }
         case 35: {
+            s32 yes, no;
+            u8 which;
             u32 index = (u8)cmd[5];
             u16 bit = *(u16*)(cmd + 6);
-            s32 yes = *(s32*)(cmd + 8), no = *(s32*)(cmd + 12);
-            u8 which;
+            yes = *(s32*)(cmd + 8);
+            no = *(s32*)(cmd + 12);
             if (index >= 1 && index <= 4) which = index - 1;
             else which = player;
             if (fn_802D7E5C(GetAreaManager(), which, bit)) p = yes; else p = no;
@@ -1212,12 +1324,12 @@ extern "C" u32 fn_80383EB0(s32 requester, s32 q) {
             s32 yes = *(s32*)(cmd + 5), no = *(s32*)(cmd + 9);
             if (fn_802373EC(player) == 1) p = yes; else p = no; break;
         }
-        case 51: break;
+        case 51: continue;
         }
     }
     return p;
 }
-
+#pragma pop
 extern "C" void fn_8038911C(s32 p, s32 v) {
     s32 i = resolvePlayer(p);
     if (v > 99999) {
@@ -2318,32 +2430,35 @@ static inline void resolveInto2(s32& out, s32 p) {
     }
     out = p;
 }
+#pragma push
 #pragma opt_propagation off
-#pragma opt_lifetimes off
-extern "C" void fn_803895EC(s32 index, const s32 player, s32 a, u8 b, u8 c) {
+extern "C" void fn_803895EC(s32 unused, s32 p, s32 arg, u8 clear, u8 update) {
     s32 orig;
+    u8 c = 0, b = 0;
+    s32 a = 0;
     s32 self;
-    index = player;
-    orig = index;
-    resolveInto2(self, index);
-    for (index = 0; index < 4; index++) {
-        if (isActive(index) == 9) {
+    a += arg;
+    b += clear;
+    c += update;
+    orig = p;
+    resolveInto2(self, p);
+    for (p = 0; p < 4; p++) {
+        if (isActive(p) == 9) {
             if (c) {
-                if (index == self) {
+                if (p == self) {
                     fn_8022FB1C(orig, a);
-                } else if (GetPlayerFormation(index) == 4) {
-                    fn_8022FB1C(ResolveLinkedPlayerIndex(index), a);
+                } else if (GetPlayerFormation(p) == 4) {
+                    fn_8022FB1C(ResolveLinkedPlayerIndex(p), a);
                 } else {
-                    fn_8022FB1C(index, a);
+                    fn_8022FB1C(p, a);
                 }
             }
-            if (b) fn_8023061C(index, 0);
-            *((u8*)gMsgMgr->sub[resolvePlayer(index)] + 0x24) = 0;
+            if (b) fn_8023061C(p, 0);
+            *((u8*)gMsgMgr->sub[resolvePlayer(p)] + 0x24) = 0;
         }
     }
 }
-#pragma opt_lifetimes reset
-#pragma opt_propagation reset
+#pragma pop
 extern "C" u8 fn_80303750(s32 p);
 extern "C" void MsgSub_TrySetMessageId(void* sub, u32 id, s32 z);
 static inline void setActive(s32 p, u8 v) {
@@ -2796,7 +2911,7 @@ extern "C" u8 fn_80390894(void* sub, u32 v);
 extern "C" void fn_80390B64(void* sub);
 extern "C" u8 fn_802D46D8(void* cfg, s32 index, u32 bit, u8 set);
 extern "C" void OSReport(const char* fmt, ...);
-#pragma opt_loop_invariants off
+#pragma opt_common_subs on
 extern "C" u8 fn_803865B8(s32 p) {
     s32 i = resolvePlayer(p);
     BOOL done = (gMsgMgr->be7 & (u8)(1 << resolvePlayer(i))) != 0;
@@ -2863,7 +2978,7 @@ extern "C" u8 fn_803865B8(s32 p) {
     }
     return 0;
 }
-#pragma opt_loop_invariants reset
+#pragma opt_common_subs reset
 extern "C" u8 fn_80387494(s32 p) {
     s32 slot = resolvePlayer(p);
     if (isActive(slot) == 0) {
@@ -3040,30 +3155,23 @@ static inline void notifyOtherPlayers(s32 a, s32 p3, u16 flags) {
         }
     }
 }
-
 #pragma opt_lifetimes on
-extern "C" u8 fn_8038AD24(s32 a, u32 id, s32 p3, s32 arg_room, const JGeometry::TVec3<f32>* pos, u16 flags) {
+extern "C" u8 fn_8038AD24(s32 a, u32 id, s32 p3, s32 room, const JGeometry::TVec3<f32>* pos, u16 flags) {
     f32 out[3];
     f32 in[2];
-    s32 room = arg_room;
-    const s32 p = resolvePlayer(a);
+    s32 p = resolvePlayer(a);
+    struct { s32 room; } display;
     if (!gGameContext->b7f && !(flags & 0x2000)) return 0;
-    
     id = fn_80383EB0(p, id);
     if (id == 0xea || id == 0xeb) {
         if (fn_802D46D8(GetAreaManager(), p, id, 0) == 1) return 0;
     } else if (fn_802D46D8(GetAreaManager(), p, id, 0) == 1) {
-        const s32 q = resolvePlayer(p);
-        const Inf1* inf = &gMsgMgr->p8->inf;
-        const char* e = (const char*)inf + inf->size + 8 + inf->entries[id].offset;
-        u32 next = id;
-        if (e[0] == 0x1a && e[2] == 2 && e[4] == 5) next = *(const u32*)(e + 5);
-        id = fn_80383EB0(q, next);
+        id = followingMessage(p, id);
     }
     if (gGameContext->b7e == 0 || (flags & 0x40)) {
-        if (room < 8) {
-            JGeometry::TVec3<f32> v;
-            v = *pos;
+        display.room = room;
+        if ((s32)display.room < 8) {
+            JGeometry::TVec3<f32> v; v = *pos;
             return fn_8038A42C((s32)gMsgMgr, p, a, id, p3, &v, flags);
         }
         if (!fn_8022C8EC(0)) {
@@ -3073,27 +3181,26 @@ extern "C" u8 fn_8038AD24(s32 a, u32 id, s32 p3, s32 arg_room, const JGeometry::
             JGeometry::TVec3<f32> v(*(Vec*)out);
             return fn_8038A42C((s32)gMsgMgr, p, a, id, p3, &v, flags);
         }
-        if (canShowMessage(p)) {
-            JGeometry::TVec3<f32> v;
-            v = *pos;
+        display.room = canShowMessage(p);
+        if (display.room) {
+            JGeometry::TVec3<f32> v; v = *pos;
             return fn_8038A42C((s32)gMsgMgr, p, a, id, p3, &v, flags);
         }
         return fn_8038A984((s32)gMsgMgr, p, a, id, p3, flags);
     }
-    room = flags;
-    if (isPartyMessage(p, id)) {
+    u16 notifyFlags = flags;
+    if (isPartyMessageIndex(p, id)) {
         if (MsgMgr_AreOtherPlayersReady((s32)gMsgMgr, p, id, flags)) {
-            JGeometry::TVec3<f32> v;
-            v = *pos;
+            JGeometry::TVec3<f32> v; v = *pos;
             if (fn_8038A42C((s32)gMsgMgr, p, a, id, p3, &v, flags)) {
-                notifyOtherPlayers(a, p3, room);
+                notifyOtherPlayers(a, p3, notifyFlags);
                 return 1;
             }
         }
     } else {
-        if (canShowMessage(p)) {
-            JGeometry::TVec3<f32> v;
-            v = *pos;
+        display.room = canShowMessage(p);
+        if (display.room) {
+            JGeometry::TVec3<f32> v; v = *pos;
             return fn_8038A42C((s32)gMsgMgr, p, a, id, p3, &v, flags);
         }
         return fn_8038A984((s32)gMsgMgr, p, a, id, p3, flags);

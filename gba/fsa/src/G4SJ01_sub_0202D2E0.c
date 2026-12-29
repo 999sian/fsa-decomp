@@ -1,0 +1,4 @@
+s16 G4SJ01_sub_0202D2BC(void);
+void G4SJ01_sub_0202ECE4(u16,s16);
+extern u16 D_020304E8[];
+void G4SJ01_sub_0202D2E0(void){s16 i=G4SJ01_sub_0202D2BC();if(i>=0 && D_020304E8[i]&256)G4SJ01_sub_0202ECE4(4,0);}

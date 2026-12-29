@@ -104,10 +104,29 @@ extern "C" void fn_801168BC(s16* angle, s16 value); // cSAngle's constructor
 // cSAngle: an angle, 0x10000 for a full turn.
 struct NaviAngle {
     s16 value;
+    NaviAngle() {}
+    NaviAngle(s16 v) { fn_801168BC(&value, v); }
 };
 
+struct NaviXyz {
+    f32 x;
+    f32 y;
+    f32 z;
+    NaviXyz() {}
+    NaviXyz(const Vec& v) {
+        x = v.x;
+        y = v.y;
+        z = v.z;
+    }
+    ~NaviXyz() {}
+};
+
+extern "C" void fn_8001FE98(NaviDemoManager*, void*, int, f32);
+extern "C" BOOL fn_80113E74(u8*);
+extern NaviCameraStateFunc lbl_8028F5C0;
+
 extern u8 lbl_802B7CA0[];
-extern u8 lbl_8028F1E0[];
+extern NaviCameraPreset lbl_8028F1E0[];
 extern void* lbl_8028F648[];
 extern u8 lbl_802C5BFC[];
 extern u8 lbl_802C5B90[];
@@ -263,6 +282,97 @@ extern "C" s32 fn_80111FE0(NaviCameraFiles* self) {
     return 4;
 }
 
+extern u8 g_mDoHIO_root[];
+extern u8 g_fapGmHIO[];
+extern Vec lbl_802C5BB4;
+extern const Vec lbl_801FDBA4[]; // positions of the light
+extern u8 lbl_80301398[4]; // first view of each stage
+extern u8 lbl_802FEB3C;
+extern void* lbl_802FDC70[2]; // the steps of loading the files: fn_80111EA0, fn_80111EC0
+extern char lbl_802FDC78[8];
+extern NaviCameraStateFunc lbl_8028F50C;
+extern "C" s32 fn_80021240(void* phase, void* steps, void* self);
+extern "C" s8 mDoHIO_createChild(void* root, const char* name, void* object);
+extern "C" BOOL NaviCamera_setState(NaviCamera* self, NaviCameraStateFunc* newState, int arg);
+
+static inline void setVec(Vec* vec, f32 x, f32 y, f32 z) {
+    vec->x = x;
+    vec->y = y;
+    vec->z = z;
+}
+
+static inline u8* getWindow(void) {
+    return lbl_802B7CA0 + 0x1398;
+}
+
+static inline void setCurrentView(void* window, void* viewport, void* view) {
+    *(void**)(lbl_802B7CA0 + 0x16b8) = window;
+    *(void**)(lbl_802B7CA0 + 0x16bc) = viewport;
+    *(void**)(lbl_802B7CA0 + 0x16c0) = view;
+}
+
+static inline void setCamera(NaviCamera* camera) {
+    *(NaviCamera**)(lbl_802B7CA0 + 0x13e4) = camera;
+}
+
+static inline s32 getStage(void) {
+    return *(s32*)(lbl_802BB0FC + 0x424);
+}
+
+static inline void setLightTarget(f32 x, f32 y, f32 z) {
+    *(f32*)(lbl_802BB0FC + 0x414) = x;
+    *(f32*)(lbl_802BB0FC + 0x418) = y;
+    *(f32*)(lbl_802BB0FC + 0x41c) = z;
+}
+
+// Puts the camera at its current view, looking through the given window.
+static inline void setUpView(NaviCamera* camera, u8* window) {
+    setCamera(camera);
+    camera->near = 5.0f;
+    camera->far = 160000.0f;
+    camera->fovy = 35.0f;
+    f32 aspect = *(f32*)(window + 8) / *(f32*)(window + 0xc);
+    camera->aspect = aspect * *(f32*)(g_fapGmHIO + 0xc);
+    setVec(&camera->eye, lbl_8028F1E0[camera->view].eye.x, lbl_8028F1E0[camera->view].eye.y,
+           lbl_8028F1E0[camera->view].eye.z);
+    setVec(&camera->center, lbl_8028F1E0[camera->view].center.x, lbl_8028F1E0[camera->view].center.y,
+           lbl_8028F1E0[camera->view].center.z);
+    camera->bank = 0;
+    setVec(&camera->up, 0.0f, 1.0f, 0.0f);
+    setLightTarget(0.0f, 0.0f, 0.0f);
+    setCurrentView(window, window, camera);
+}
+
+// Creates the camera: loads its files, and once they are there puts it at the first view of the stage.
+extern "C" s32 fn_8011217C(NaviCamera* self) {
+    s32 phase = fn_80021240(self->phase, lbl_802FDC70, self);
+    if (phase == 4) {
+        self->view = lbl_80301398[getStage()];
+        setUpView(self, getWindow());
+        lbl_802FEB3C = 0;
+        NaviCamera_viewSetup((u8*)self);
+        if (lbl_802FF20D == 3) {
+            *(f32*)(lbl_802BB0FC + 0x408) = lbl_801FDBA4[1].x;
+            *(f32*)(lbl_802BB0FC + 0x40c) = lbl_801FDBA4[1].y;
+            *(f32*)(lbl_802BB0FC + 0x410) = lbl_801FDBA4[1].z;
+            self->view = lbl_80301398[0];
+            NaviCameraStateFunc state = lbl_8028F50C;
+            NaviCamera_setState(self, &state, 0);
+        } else {
+            *(f32*)(lbl_802BB0FC + 0x408) = lbl_801FDBA4[0].x;
+            *(f32*)(lbl_802BB0FC + 0x40c) = lbl_801FDBA4[0].y;
+            *(f32*)(lbl_802BB0FC + 0x410) = lbl_801FDBA4[0].z;
+            g_NaviCameraStatus = 0;
+            setVec(&lbl_802C5BB4, 0.0f, 0.0f, 0.0f);
+        }
+        if (((NaviCameraHIO*)lbl_802C5BFC)->childNo < 0) {
+            ((NaviCameraHIO*)lbl_802C5BFC)->childNo = mDoHIO_createChild(g_mDoHIO_root + 4, lbl_802FDC78, lbl_802C5BFC);
+        }
+        ((NaviCameraHIO*)lbl_802C5BFC)->unk_0x08++;
+    }
+    return phase;
+}
+
 #pragma dont_inline on
 extern "C" BOOL fn_801123B4(u8* p) {
     if (lbl_802C5BFC[0x74] != 0) {
@@ -314,6 +424,46 @@ extern "C" BOOL NaviCamera_setState(NaviCamera* self, NaviCameraStateFunc* newSt
     return TRUE;
 }
 
+extern "C" s16 fn_80015CA4(s16*);
+extern NaviCameraStateFunc lbl_8028F548;
+extern "C" BOOL fn_80112CC4(NaviCamera* self) {
+    if (self->step == NAVI_CAMERA_STEP_ENTER) {
+        g_NaviCameraStatus = NAVI_CAMERA_STATUS_ORDER;
+        self->timers[0] = ((NaviCameraHIO*)lbl_802C5BFC)->unk_0x72;
+        Vec* view = (Vec*)lbl_802C5B90;
+        self->eyeStep.x = (view[0].x - self->eye.x) / self->timers[0];
+        self->eyeStep.y = (view[0].y - self->eye.y) / self->timers[0];
+        self->eyeStep.z = (view[0].z - self->eye.z) / self->timers[0];
+        self->centerStep.x = (view[1].x - self->center.x) / self->timers[0];
+        self->centerStep.y = (view[1].y - self->center.y) / self->timers[0];
+        self->centerStep.z = (view[1].z - self->center.z) / self->timers[0];
+        self->step++;
+    } else if (self->step != NAVI_CAMERA_STEP_LEAVE) {
+        if (fn_80015CA4(self->timers)) {
+            self->eye.x += self->eyeStep.x;
+            self->eye.y += self->eyeStep.y;
+            self->eye.z += self->eyeStep.z;
+            self->center.x += self->centerStep.x;
+            self->center.y += self->centerStep.y;
+            self->center.z += self->centerStep.z;
+        } else {
+            g_NaviCameraStatus = NAVI_CAMERA_STATUS_MOVED;
+            Vec* view = (Vec*)lbl_802C5B90;
+            self->eye.x = view[0].x;
+            self->eye.y = view[0].y;
+            self->eye.z = view[0].z;
+            self->center.x = view[1].x;
+            self->center.y = view[1].y;
+            self->center.z = view[1].z;
+        }
+        if (!(g_NaviCameraOrder & 4)) {
+            NaviCameraStateFunc next = lbl_8028F548;
+            NaviCamera_setState(self, &next, 0);
+        }
+    }
+    return TRUE;
+}
+
 // State function: leaves the camera's view alone while it is ordered to hold, then goes back to the normal state.
 extern "C" BOOL NaviCamera_stateHold(NaviCamera* self) {
     if (self->step == NAVI_CAMERA_STEP_ENTER) {
@@ -326,7 +476,174 @@ extern "C" BOOL NaviCamera_stateHold(NaviCamera* self) {
     return TRUE;
 }
 
-extern "C" BOOL fn_80113E74(void) {
+extern NaviCameraStateFunc lbl_8028F560;
+extern u8 lbl_802BEF44[];
+extern "C" s16 fn_80022434(s16);
+extern "C" void fn_801C68C8(const Vec*, const Vec*, Vec*);
+extern "C" BOOL fn_801130CC(NaviCamera* self) {
+    if (self->step == NAVI_CAMERA_STEP_ENTER) {
+        g_NaviCameraStatus = 3;
+        Vec* view = (Vec*)self->unk_0x270;
+        view[0].x = self->eye.x;
+        view[0].y = self->eye.y;
+        view[0].z = self->eye.z;
+        view[1].x = self->center.x;
+        view[1].y = self->center.y;
+        view[1].z = self->center.z;
+        Vec eye;
+        Vec* pos = &eye;
+        setVec(pos, lbl_802C5BB4.x, lbl_802C5BB4.y, lbl_802C5BB4.z);
+        pos->z += *(f32*)(lbl_802BEF44 + 8);
+        setVec(&self->eye, pos->x, pos->y, pos->z);
+        setVec(&self->center, lbl_802C5BB4.x, lbl_802C5BB4.y, lbl_802C5BB4.z);
+        self->timers[0] = fn_80022434(*(s16*)(lbl_802BEF44 + 0x18));
+        self->timers[1] = fn_80022434(*(s16*)(lbl_802BEF44 + 0x1a));
+        self->eyeStep.x = (view[0].x - ((f32*)pos)[0]) / self->timers[0];
+        self->eyeStep.y = (view[0].y - ((f32*)pos)[1]) / self->timers[0];
+        self->eyeStep.z = (view[0].z - ((f32*)pos)[2]) / self->timers[0];
+        self->centerStep.x = (view[1].x - lbl_802C5BB4.x) / self->timers[0];
+        self->centerStep.y = (view[1].y - lbl_802C5BB4.y) / self->timers[0];
+        self->centerStep.z = (view[1].z - lbl_802C5BB4.z) / self->timers[0];
+        self->step++;
+    } else if (self->step != NAVI_CAMERA_STEP_LEAVE) {
+        if (self->step == 1) {
+            if (!fn_80015CA4(self->timers + 1)) self->step++;
+        } else {
+            Vec* eye = &self->eye;
+            Vec* center = &self->center;
+            fn_801C68C8(eye, &self->eyeStep, eye);
+            fn_801C68C8(center, &self->centerStep, center);
+            if (!fn_80015CA4(self->timers)) {
+                NaviCameraStateFunc next = lbl_8028F560;
+                NaviCamera_setState(self, &next, 0);
+            }
+        }
+    }
+    return TRUE;
+}
+
+extern "C" BOOL fn_80113984(NaviCamera* self) {
+    NaviView* view = *(NaviView**)(lbl_802B7CA0 + 0x13e4);
+    if (self->step == NAVI_CAMERA_STEP_ENTER) {
+        ((Vec*)((u8*)self + 0x270))->x = view->eye.x;
+        ((Vec*)((u8*)self + 0x270))->y = view->eye.y;
+        ((Vec*)((u8*)self + 0x270))->z = view->eye.z;
+        ((Vec*)((u8*)self + 0x27c))->x = view->center.x;
+        ((Vec*)((u8*)self + 0x27c))->y = view->center.y;
+        ((Vec*)((u8*)self + 0x27c))->z = view->center.z;
+        ((Vec*)((u8*)self + 0x288))->x = view->up.x;
+        ((Vec*)((u8*)self + 0x288))->y = view->up.y;
+        ((Vec*)((u8*)self + 0x288))->z = view->up.z;
+        *(s16*)((u8*)self + 0x2b8) = NaviAngle(view->bank).value;
+        *(f32*)((u8*)self + 0x2bc) = view->fovy;
+        *(f32*)((u8*)self + 0x2cc) = 0.0f;
+        g_NaviCameraStatus = NAVI_CAMERA_STATUS_EASING;
+        s32 idx;
+        if (g_NaviCameraOrder & 8) {
+            if (self->prevView == 2) {
+                idx = 6;
+            } else {
+                idx = 7;
+            }
+        } else if (self->view == 1) {
+            if (self->prevView == 2) {
+                idx = 2;
+            } else if (self->prevView == 3) {
+                idx = 4;
+            } else {
+                idx = 0;
+            }
+        } else if (self->view == 2) {
+            idx = 3;
+        } else if (self->view == 3) {
+            idx = 5;
+        } else {
+            idx = 1;
+        }
+        fn_8001FE98(lbl_802FEC58, ((void**)((u8*)self + 0x2d8))[idx], 0, 0.0f);
+        self->step++;
+    } else if (self->step != NAVI_CAMERA_STEP_LEAVE) {
+        NaviXyz center(view->center);
+        NaviXyz eye(view->eye);
+        NaviXyz up(view->up);
+        NaviAngle bank(view->bank);
+        if (self->step == 1) {
+            if (fn_80113E74((u8*)self)) {
+                self->step++;
+            }
+            view->fovy = 35.0f;
+        } else {
+            NaviCameraStateFunc next = lbl_8028F5C0;
+            NaviCamera_setState(self, &next, 0);
+        }
+    }
+    return TRUE;
+}
+
+extern "C" BOOL fn_80113E74(u8*);
+extern u8 lbl_801FDB18[];
+extern u8 lbl_802FF1B0;
+extern "C" int fn_80019930();
+extern "C" void fn_8001FE98(NaviDemoManager*, void*, int, f32);
+extern "C" void fn_80058628(int, int, int);
+#pragma optimization_level 3
+extern "C" BOOL fn_80113C38(u8* p) {
+    NaviView* view = *(NaviView**)(lbl_802B7CA0 + 0x13e4);
+    s8& state = *(s8*)(p + 0x300);
+    if (!state) {
+        ((Vec*)(p + 0x270))->x = view->eye.x;
+        ((Vec*)(p + 0x270))->y = view->eye.y;
+        ((Vec*)(p + 0x270))->z = view->eye.z;
+        ((Vec*)(p + 0x27c))->x = view->center.x;
+        ((Vec*)(p + 0x27c))->y = view->center.y;
+        ((Vec*)(p + 0x27c))->z = view->center.z;
+        ((Vec*)(p + 0x288))->x = view->up.x;
+        ((Vec*)(p + 0x288))->y = view->up.y;
+        ((Vec*)(p + 0x288))->z = view->up.z;
+        NaviAngle bank;
+        fn_801168BC(&bank.value, view->bank);
+        *(s16*)(p + 0x2b8) = bank.value;
+        *(f32*)(p + 0x2bc) = view->fovy;
+        *(f32*)(p + 0x2cc) = 0.0f;
+        *(s16*)(p + 0x304) = 60;
+        *(s16*)(p + 0x306) = *(s16*)(lbl_802C5BFC + 0x70);
+        g_NaviCameraStatus = 1;
+        view->eye = ((Vec*)(lbl_801FDB18 + 0x1c))[lbl_802FF20D];
+        view->center = ((Vec*)(lbl_801FDB18 + 0x4c))[lbl_802FF20D];
+        view->fovy = ((f32*)(lbl_801FDB18 + 0x7c))[lbl_802FF20D];
+        state++;
+    } else if (state != -1) {
+        volatile Vec center;
+        center.x = view->center.x;
+        center.y = view->center.y;
+        center.z = view->center.z;
+        volatile Vec eye;
+        eye.x = view->eye.x;
+        eye.y = view->eye.y;
+        eye.z = view->eye.z;
+        volatile Vec up;
+        up.x = view->up.x;
+        up.y = view->up.y;
+        up.z = view->up.z;
+        NaviAngle bank;
+        fn_801168BC(&bank.value, view->bank);
+        if (state == 1) {
+            if (!fn_80019930()) {
+                fn_8001FE98(lbl_802FEC58, *(void**)(p + 0x2d0), 0, 0.0f);
+                fn_80058628(1, 11, 1);
+                state++;
+            }
+        } else if (state == 2) {
+            if (fn_80113E74(p))
+                state++;
+        } else {
+            lbl_802FF1B0 = 2;
+        }
+    }
+    return 1;
+}
+#pragma optimization_level reset
+extern "C" BOOL fn_80113E74(u8* p) {
     NaviView* view = *(NaviView**)(lbl_802B7CA0 + 0x13e4);
     NaviAngle bank;
     fn_801168BC(&bank.value, view->bank);
@@ -404,9 +721,9 @@ extern "C" void NaviCamera_viewSetup(u8* camera) {
     mDoMtx_concatProjView(view->projMtx, view->viewMtx, view->projViewMtx);
 }
 
-extern "C" void fn_8011217C(void);
-extern "C" void fn_80114118(void) {
-    fn_8011217C();
+extern "C" s32 fn_8011217C(NaviCamera* self);
+extern "C" s32 fn_80114118(NaviCamera* self) {
+    return fn_8011217C(self);
 }
 
 extern u8 lbl_802B7CA0[];
@@ -536,12 +853,10 @@ extern "C" void fn_801145CC(f32* out, u8* obj) {
     out[2] = *(f32*)(obj + 0x41c);
 }
 
-extern u8 lbl_8028F1E0[];
-extern u8 lbl_80301398;
 extern "C" void fn_801145E8(void* out, s32 idx) {
-    u8* tbl = &lbl_80301398;
+    u8* tbl = lbl_80301398;
     s32 off = tbl[idx] * 0x18;
-    u32* src = (u32*)(lbl_8028F1E0 + off);
+    u32* src = (u32*)((u8*)lbl_8028F1E0 + off);
     u32 a = src[0];
     u32 b = src[1];
     ((u32*)out)[0] = a;

@@ -1,0 +1,4 @@
+extern void (*D_02026AC0[])(void);void C_03_sub_02025D64(void (*fn)(void));void C_03_sub_0200FDE0(u16 i){C_03_sub_02025D64(D_02026AC0[i]);}
+void C_03_sub_0201001C(int offset,u8 *base,int x,int layer,int y,int page){u16 *p=(u16*)(base+offset);u16 *d;x=(x&15)*4;y=(y&15)*128;d=(u16*)((layer?0x600c000:0x600a000)+y+x+page);d[0]=p[0];d[1]=p[1];d+=32;d[0]=p[2];d[1]=p[3];}
+extern u8 D_0202692A[];extern struct PlayerFlags {u8 unk[430],flags[170];} D_03002FF0[];void C_00_sub_0202080C(u16);void C_03_sub_0200FAC0(int n,int i){struct PlayerFlags *p=D_03002FF0+i;u8 j=D_0202692A[n];if(j!=255){p->flags[j]=0;if((unsigned)(j-12)>1)C_00_sub_0202080C(i);}}
+extern u8 D_0202FF60[];extern u16 D_020301D8[][4];void C_03_sub_02010100(int i,int page,int off,u8 *base){u16 *d=(u16*)(base+page);u16 *p=D_020301D8[*(u16*)(off+i*8+D_0202FF60)];d[0]=p[0];d[1]=p[1];d+=32;d[0]=p[2];d[1]=p[3];}

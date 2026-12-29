@@ -525,7 +525,6 @@ static inline void copyXY_69574(JGeometry::TVec2<f32>& out, const JGeometry::TVe
 }
 
 #pragma push
-#pragma opt_deadstores off
 #pragma opt_propagation off
 extern "C" void fn_80269574(u8* self)
 {
@@ -533,6 +532,15 @@ extern "C" void fn_80269574(u8* self)
     JGeometry::TVec3<f32> probe;
     JGeometry::TVec3<f32> push;
     JGeometry::TVec3<f32> tilePos;
+    s32 r;
+    u8* e;
+    int idx;
+    u32 w;
+    void* t;
+    s32 n;
+    int k;
+    u8* player;
+    u8* target;
     s32 i;
 
 
@@ -554,11 +562,11 @@ probesDone:
         for (s32 j = 0; j < 8; j++) {
             if (!self[0x68 + j] && !self[0x88 + j] && !self[0x38 + j]) goto linkDone;
         }
-        u8* player = owner_69574(self);
+        player = owner_69574(self);
         if (canLinkSelf_69574(player)) {
             fn_802381B8((void*)Player_GetLinkTargetIndex(owner_69574(self)));
-            player = owner_69574(self);
-            linkSelf_69574(player);
+            target = owner_69574(self);
+            linkSelf_69574(target);
         }
     }
 linkDone:
@@ -611,22 +619,22 @@ warpScan:
         }
     }
     {
-        int idx = -1;
+        idx = -1;
         for (;;) {
-            s32 r = ActorPool_FindNextOfType(GetActorPool(), 0x57415250, idx);
+            r = ActorPool_FindNextOfType(GetActorPool(), 0x57415250, idx);
             idx = r;
             if (r < 0) break;
-            u8* e = (u8*)ActorPool_GetByHandle(GetActorPool(), (void*)r);
+            e = (u8*)ActorPool_GetByHandle(GetActorPool(), (void*)r);
             if (e == NULL) continue;
             u8* pl = owner_69574(self);
             if (*(s32*)(pl + 0x3b4) != *(s32*)(e + 4)) continue;
-            u32 w = *(u32*)(e + 0x90);
+            w = *(u32*)(e + 0x90);
             u8 type = w;
             if (type == 4) {
                 if (IsPlayerLinked(*(void**)(pl + 4))) continue;
                 if (!IsPlayerLinked(*(void**)(owner_69574(self) + 4)) && GetPlayerFormation(*(void**)(owner_69574(self) + 4)) == 4) {
-                    void* t = *(void**)(owner_69574(self) + 4);
-                    s32 n = fn_80248778(owner_69574(self));
+                    t = *(void**)(owner_69574(self) + 4);
+                    n = fn_80248778(owner_69574(self));
                     s32 m = fn_80234004(t);
                     if (m != n) continue;
                 }
@@ -642,7 +650,7 @@ warpScan:
                     goto afterRelink;
                 }
             } else if (type == 7) {
-                s32 k = (w >> 24) & 7;
+                k = (w >> 24) & 7;
                 f32 ox;
                 f32 oy;
                 if (k == 0) {
@@ -667,13 +675,16 @@ warpScan:
                     goto end;
                 }
             } else if (type == 8) {
+                s32 room, roomY;
                 f32* org;
                 warpPos.set(*(JGeometry::TVec3<f32>*)(pl + 8));
                 s32 k = (w >> 24) & 7;
                 if (k != 0) k += 7;
-                org = roomOrigin_69574(*(s32*)(owner_69574(self) + 0x3b4));
+                room = *(s32*)(owner_69574(self) + 0x3b4);
+                org = roomOrigin_69574(room);
                 warpPos.x -= org[0];
-                org = roomOrigin_69574(*(s32*)(owner_69574(self) + 0x3b4));
+                roomY = *(s32*)(owner_69574(self) + 0x3b4);
+                org = roomOrigin_69574(roomY);
                 warpPos.y -= org[1];
                 org = roomOrigin_69574(k);
                 warpPos.x += org[0];
@@ -704,7 +715,10 @@ warpScan:
     }
 relink:
     if (Player_IsInState39(owner_69574(self))) goto afterRelink;
-    if (roomFlag_69574(owner_69574(self))) goto afterRelink;
+    {
+        s32 room = *(s32*)(owner_69574(self) + 0x3b4);
+        if (*(u8*)((u32)GetAreaManager() + 0x131df + room)) goto afterRelink;
+    }
     if (isBusy_69574(self) == 1) goto afterRelink;
     if (owner_69574(self)[0x1216] == 1) goto afterRelink;
     if (*(s32*)(owner_69574(self) + 0x1228) > 0) goto afterRelink;
@@ -713,7 +727,10 @@ relink:
         for (i = 0; i < 8; i++) {
             if (!self[0x68 + i] && !self[0x88 + i] && !self[0x38 + i]) goto afterRelink;
         }
-        canLinkSelf_69574(owner_69574(self));
+        JGeometry::TVec3<f32>* pos;
+        u8* pl = owner_69574(self);
+        pos = (JGeometry::TVec3<f32>*)(pl + 8);
+        canLinkAtP_69574(pl, pos);
     } else {
         s32 tries = *(s32*)(self + 0xb0);
         u8* pl = owner_69574(self);
@@ -748,7 +765,8 @@ relink:
         }
     }
 afterRelink:
-    if (roomFlag_69574(owner_69574(self))) {
+    s32 probeRoom = *(s32*)(owner_69574(self) + 0x3b4);
+    if (*(u8*)((u32)GetAreaManager() + 0x131df + probeRoom)) {
         probe.x = lbl_8046BA88[2][0];
         probe.y = lbl_8046BA88[2][1];
         probe.z = lbl_8046BA88[2][2];
@@ -766,8 +784,10 @@ setB7:
         for (i = 0; i < 8; i++) {
             if ((!self[0x78 + i] && !self[0x38 + i]) || isBusy_69574(self) == 1) goto climbDone;
         }
+        s32 climbRoom;
         u8* pl = owner_69574(self);
-        if (roomFlag_69574(pl)) {
+        climbRoom = *(s32*)(pl + 0x3b4);
+        if (*(u8*)((u32)GetAreaManager() + 0x131df + climbRoom)) {
             Player_RequestState(pl, 0x4b);
         } else {
             Player_RequestState(pl, 0x4a);
@@ -785,7 +805,8 @@ climbDone:
         }
     }
 dropDone:
-    if (roomFlag_69574(owner_69574(self)) && !checkLedge_69574(self)) {
+    s32 dropRoom = *(s32*)(owner_69574(self) + 0x3b4);
+    if (*(u8*)((u32)GetAreaManager() + 0x131df + dropRoom) && !checkLedge_69574(self)) {
         if (Player_IsLinked(owner_69574(self)) || fn_80240D50(owner_69574(self))) {
             if (self[0x3a] == 1 || self[0x2a] == 1) {
                 self[0xb4] = 0;
@@ -857,27 +878,35 @@ latchDone:
             (!fn_80241230(owner_69574(self)) && allHits_69574(self)) || *(s32*)(self + 0xa8) >= 0x3c) {
             respawn_69574(owner_69574(self), 0x22);
         } else {
+            static const Vec sPushTbl[8] = {
+                {-0.5f, 0.0f, 0.0f}, {0.5f, 0.0f, 0.0f}, {0.0f, -0.5f, 0.0f}, {0.0f, 0.5f, 0.0f},
+                {-0.3f, -0.3f, 0.0f}, {0.3f, -0.3f, 0.0f}, {-0.3f, 0.3f, 0.0f}, {0.3f, 0.3f, 0.0f},
+            };
             u32 row = 0;
-            for (s32 i = 0; i < 8; row += sizeof(JGeometry::TVec3<f32>), ++i) {
+            for (s32 i = 0; i < 8; row += sizeof(Vec), ++i) {
                 if (self[0x38 + i]) {
-                    const JGeometry::TVec3<f32>* offset = (const JGeometry::TVec3<f32>*)((const u8*)lbl_8046BA08 + row);
-                    f32 x = offset->x;
+                    const Vec* offset = (const Vec*)((const u8*)sPushTbl + row);
                     self[0x48 + i] = 1;
-                    f32 y = offset->y;
                     self[0x9a] = 1;
-                    push.set(x, y, offset->z);
+                    push.x = offset->x;
+                    push.y = offset->y;
+                    push.z = offset->z;
                     if (self[0xb7]) {
                         push.scale(lbl_8054026C);
                     }
                     if (i >= 4) {
                         if (i == 4) {
-                            if (roomFlagB_69574(owner_69574(self)) && self[0x3a] == 1) {
+                            s32 room = *(s32*)(owner_69574(self) + 0x3b4);
+                            u8* area = GetAreaManager();
+                            if (area[room + 0x131df] && self[0x3a] == 1) {
                                 push.x = lbl_80540228;
                             } else if (self[0x38] == 1 || self[0x3a] == 1) {
                                 push.scale(lbl_8054026C);
                             }
                         } else if (i == 5) {
-                            if (roomFlagB_69574(owner_69574(self)) && self[0x3a] == 1) {
+                            s32 room = *(s32*)(owner_69574(self) + 0x3b4);
+                            u8* area = GetAreaManager();
+                            if (area[room + 0x131df] && self[0x3a] == 1) {
                                 push.x = lbl_80540228;
                             } else if (self[0x39] == 1 || self[0x3a] == 1) {
                                 push.scale(lbl_8054026C);
@@ -903,7 +932,8 @@ latchDone:
         *(f32*)(owner_69574(self) + 0xd24) = lbl_80540228;
         goto end;
     }
-    if (roomFlag_69574(owner_69574(self))) goto end;
+    s32 groundRoom = *(s32*)(owner_69574(self) + 0x3b4);
+    if (*(u8*)((u32)GetAreaManager() + 0x131df + groundRoom)) goto end;
     if (self[0x4a] != 1) goto end;
     if (self[0x4b] == 1) goto end;
     if (sidePushed_69574(self)) goto end;

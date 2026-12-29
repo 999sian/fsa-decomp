@@ -512,37 +512,38 @@ extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b)
             }
         }
         if (!blended) {
+            f32 high;
             f32 diff[4];
-            
+            struct Delta { f32 value; } d0, d2;
             f32 negative[4];
             f32 positive[4];
-            f32 delta3 = bottom - old[3];
-            f32 delta1 = right - old[2];
-            f32 delta0 = old[0] - left;
-            f32 delta2 = old[1] - top;
+            const f32 delta1 = right - old[2];
+            d0.value = old[0] - left;
+            const f32 delta3 = bottom - old[3];
+            d2.value = old[1] - top;
             diff[1] = delta1;
-            diff[2] = delta2;
+            diff[2] = d2.value;
             diff[3] = delta3;
-            diff[0] = delta0;
-            const f32 high = cameraMax4(diff);
-            f32 low = 0.0f;
+            diff[0] = d0.value;
+            high = cameraMax4(diff);
+            f32 low = lbl_805416C8;
             for (s32 k = 0; k < 4; k++) if (diff[k] < low) low = diff[k];
             for (s32 k = 0; k < 4; k++) {
-                if (diff[k] < 0.0f) {
-                    if (*(s32*)(p + 0x1c4 + k * 4) == 0 || diff[k ^ 1] > 0.0f) {
+                if (diff[k] < lbl_805416C8) {
+                    if (*(s32*)(p + 0x1c4 + k * 4) == 0 || diff[k ^ 1] > lbl_805416C8) {
                         if (diff[k ^ 1] < 0.1f) negative[k] = cfg[4] * diff[k] / low;
                         else negative[k] = cfg[3] * diff[k] / low;
-                    } else negative[k] = 0.0f;
-                } else negative[k] = 0.0f;
+                    } else negative[k] = lbl_805416C8;
+                } else negative[k] = lbl_805416C8;
                 if (*(s32*)(p + 0x1c4 + k * 4) > 0) --*(s32*)(p + 0x1c4 + k * 4);
             }
             f32 rate = cfg[3];
             s32 delay = *(s32*)(entry + 0x18);
             for (s32 k = 0; k < 4; k++) {
-                if (diff[k] > 0.0f) {
+                if (diff[k] > lbl_805416C8) {
                     positive[k] = rate * diff[k] / high;
                     if (*(s32*)(p + 0x1c4 + k * 4) < delay) *(s32*)(p + 0x1c4 + k * 4) = delay;
-                } else positive[k] = 0.0f;
+                } else positive[k] = lbl_805416C8;
             }
             f32 speed = cfg[7];
             left = cameraApproach(old[0], left, speed, -positive[0], negative[0]);

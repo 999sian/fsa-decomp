@@ -83,7 +83,7 @@ static inline f32 deathRandom320374() {
     return *(f32*)&bits-lbl_80541AEC;
 }
 #pragma opt_lifetimes off
-#pragma opt_common_subs off
+#pragma opt_common_subs on
 #pragma opt_propagation on
 // The PAL version leaves nothing behind when an actor of state 3 would have dropped a kind 2 item.
 #if defined(VERSION_G4SP01)
@@ -202,7 +202,7 @@ extern "C" void fn_80320374(char* p) {
         if (id>=0) {
             item=(char*)ActorPool_GetByHandle(GetActorPool(),id);
             if (item!=0) {
-                seedVelocity.set(lbl_80541AE0,lbl_80541AE0,lbl_80541AE4*deathRandom320374());
+                seedVelocity.set(0.0f,0.0f,lbl_80541AE4*deathRandom320374());
                 V6(item,0x3c)=seedVelocity;
             }
         }
@@ -242,13 +242,13 @@ extern "C" void fn_80320374(char* p) {
                 item=(char*)ActorPool_GetByHandle(GetActorPool(),id);
                 if (item!=0) V6(item,0x3c)=V6(p,0x3c);
             }
-            if (lbl_80541AE0 == F6(p,0x3c)) {
-                bombPos.set(F6(p,0xc),F6(p,0x10),lbl_80541AE0);
+            if (0.0f == F6(p,0x3c)) {
+                bombPos.set(F6(p,0xc),F6(p,0x10),0.0f);
                 kind=Actor_CreateByID(GetActorPool(),'BMTY',*(s32*)(p+4),&bombPos.x,2,-1,-1);
                 if (kind>=0) {
                     item=(char*)ActorPool_GetByHandle(GetActorPool(),kind);
                     if (item!=0) {
-                        f32 x=lbl_80541AF8*F6(p,0x40);
+                        f32 x=0.7f*F6(p,0x40);
                         bombVel1.set(x,x,F6(p,0x44));
                         V6(item,0x3c)=bombVel1;
                     }
@@ -257,16 +257,16 @@ extern "C" void fn_80320374(char* p) {
                 if (kind>=0) {
                     item=(char*)ActorPool_GetByHandle(GetActorPool(),kind);
                     if (item!=0) {
-                        bombVel2.set(lbl_80541AF8*-F6(p,0x40),F6(p,0x40)*lbl_80541AF8,F6(p,0x44));
+                        bombVel2.set(0.7f*-F6(p,0x40),0.7f*F6(p,0x40),F6(p,0x44));
                         V6(item,0x3c)=bombVel2;
                     }
                 }
-            } else if (lbl_80541AE0 == F6(p,0x40)) {
+            } else if (0.0f == F6(p,0x40)) {
                 kind=Actor_CreateByID(GetActorPool(),'BMTY',*(s32*)(p+4),(f32*)(p+0xc),2,-1,-1);
                 if (kind>=0) {
                     item=(char*)ActorPool_GetByHandle(GetActorPool(),kind);
                     if (item!=0) {
-                        f32 x=lbl_80541AF8*F6(p,0x3c);
+                        f32 x=0.7f*F6(p,0x3c);
                         bombVel3.set(x,x,F6(p,0x44));
                         V6(item,0x3c)=bombVel3;
                     }
@@ -275,7 +275,7 @@ extern "C" void fn_80320374(char* p) {
                 if (kind>=0) {
                     item=(char*)ActorPool_GetByHandle(GetActorPool(),kind);
                     if (item!=0) {
-                        bombVel4.set(lbl_80541AF8*F6(p,0x3c),lbl_80541AF8*-F6(p,0x3c),F6(p,0x44));
+                        bombVel4.set(0.7f*F6(p,0x3c),0.7f*-F6(p,0x3c),F6(p,0x44));
                         V6(item,0x3c)=bombVel4;
                     }
                 }

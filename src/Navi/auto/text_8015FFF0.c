@@ -529,6 +529,105 @@ extern "C" u32 fn_80160D3C(void* self, u16* p, u32 off, u16 id) {
     return fn_801E6578((u8*)(*(u32*)((u8*)self + 0x54)) + off, p + 2) == 0;
 }
 
+extern "C" char* fn_80161710(u16*, char*, s8);
+extern "C" void* fn_80161874(void*, char**, s8);
+extern "C" int fn_801618B8(int);
+extern "C" u16 fn_801618C0(u16*);
+#pragma use_lmw_stmw off
+extern "C" void* fn_80160D88(void* self, char* path, void* index) {
+    u16 name0[132];
+    int i0;
+    char* next0;
+    u8* entry0;
+    u8* dir0;
+    if (!path) return *(u8**)((u8*)self+0x48) + (u32)index * 16;
+    next0 = fn_80161710(name0, path, '/');
+    dir0 = *(u8**)((u8*)self+0x48) + (u32)index * 16;
+    entry0 = *(u8**)((u8*)self+0x4c) + *(u32*)(dir0+12)*20;
+    u8* strings0 = *(u8**)((u8*)self+0x54);
+    for (i0=0; i0<*(u16*)(dir0+10); i0++, entry0+=20) {
+        u32 off = *(u32*)(entry0+4) & 0xffffff;
+        u16 id = *(u16*)(entry0+2);
+        u16 hash = name0[0];
+        bool equal = hash != id ? false : fn_801E6578(strings0 + off, name0+2) == 0;
+        if (equal) {
+            if ((*(u32*)(entry0+4) >> 24) & 2) {
+                u32 child0 = *(u32*)(entry0+8);
+                u16 name1[132];
+                int i1;
+                char* next1;
+                u8* entry1;
+                u8* dir1;
+                if (!next0) return *(u8**)((u8*)self+0x48) + child0 * 16;
+                next1 = fn_80161710(name1, next0, '/');
+                dir1 = *(u8**)((u8*)self+0x48) + child0 * 16;
+                entry1 = *(u8**)((u8*)self+0x4c) + *(u32*)(dir1+12)*20;
+                u8* strings1 = *(u8**)((u8*)self+0x54);
+                for (i1=0; i1<*(u16*)(dir1+10); i1++, entry1+=20) {
+                    u32 off = *(u32*)(entry1+4) & 0xffffff;
+                    u16 id = *(u16*)(entry1+2);
+                    u16 hash = name1[0];
+                    bool equal = hash != id ? false : fn_801E6578(strings1 + off, name1+2) == 0;
+                    if (equal) {
+                        if ((*(u32*)(entry1+4) >> 24) & 2) {
+                            u32 child1 = *(u32*)(entry1+8);
+                            u16 name2[132];
+                            int i2;
+                            char* next2;
+                            u8* entry2;
+                            u8* dir2;
+                            if (!next1) return *(u8**)((u8*)self+0x48) + child1 * 16;
+                            next2 = fn_80161710(name2, next1, '/');
+                            dir2 = *(u8**)((u8*)self+0x48) + child1 * 16;
+                            entry2 = *(u8**)((u8*)self+0x4c) + *(u32*)(dir2+12)*20;
+                            for (i2=0; i2<*(u16*)(dir2+10); i2++, entry2+=20) {
+                                u32 off = *(u32*)(entry2+4) & 0xffffff;
+                                u16 id = *(u16*)(entry2+2);
+                                bool equal = fn_801618C0(name2) != id ? false : fn_801E6578(*(u8**)((u8*)self+0x54) + off, (void*)fn_801618B8((int)name2)) == 0;
+                                if (equal) {
+                                    if ((*(u32*)(entry2+4) >> 24) & 2) {
+                                        u32 child2 = *(u32*)(entry2+8);
+                                        u16 name3[132];
+                                        int i3;
+                                        char* next3;
+                                        u8* entry3;
+                                        u8* dir3;
+                                        next3 = next2;
+                                        if (!next3) return *(u8**)((u8*)self+0x48) + child2 * 16;
+                                        fn_80161874(name3, &next3, '/');
+                                        dir3 = *(u8**)((u8*)self+0x48) + child2 * 16;
+                                        entry3 = *(u8**)((u8*)self+0x4c) + *(u32*)(dir3+12)*20;
+                                        for (i3=0; i3<*(u16*)(dir3+10); i3++, entry3+=20) {
+                                            u32 off = *(u32*)(entry3+4) & 0xffffff;
+                                            u16 id = *(u16*)(entry3+2);
+                                            u8 equal = (u8)fn_80160D3C(self, name3, off, id);
+                                            if (equal) {
+                                                if ((*(u32*)(entry3+4) >> 24) & 2) {
+                                                    u32 child3 = *(u32*)(entry3+8);
+                                                    return fn_80160D88(self, next3, (void*)child3);
+                                                }
+                                                break;
+                                            }
+                                        }
+                                        return NULL;
+                                    }
+                                    break;
+                                }
+                            }
+                            return NULL;
+                        }
+                        break;
+                    }
+                }
+                return NULL;
+            }
+            break;
+        }
+    }
+    return NULL;
+}
+#pragma use_lmw_stmw reset
+
 extern "C" void* fn_801610AC(void* p, u32 key, void* name) {
     u16 buf[2];
     u8 tmp[0x124];
@@ -569,6 +668,105 @@ extern "C" void* fn_801610AC(void* p, u32 key, void* name) {
     }
     return NULL;
 }
+
+#pragma use_lmw_stmw off
+extern "C" void* fn_801611A8(void* self, char* path, void* index) {
+    u16 name0[132];
+    u8* entry0;
+    int i0;
+    char* next0;
+    u8* dir0;
+    if (path) {
+        next0 = fn_80161710(name0, path, '/');
+        dir0 = *(u8**)((u8*)self+0x48) + (u32)index * 16;
+        entry0 = *(u8**)((u8*)self+0x4c) + *(u32*)(dir0+12)*20;
+        u8* strings0 = *(u8**)((u8*)self+0x54);
+        for (i0=0; i0<*(u16*)(dir0+10); i0++, entry0+=20) {
+            u32 off = *(u32*)(entry0+4) & 0xffffff;
+            u16 id = *(u16*)(entry0+2);
+            u16 hash = name0[0];
+            bool equal = hash != id ? false : fn_801E6578(strings0 + off, name0+2) == 0;
+            if (equal) {
+                if ((*(u32*)(entry0+4) >> 24) & 2) {
+                    u32 child0 = *(u32*)(entry0+8);
+                    u16 name1[132];
+                    u8* entry1;
+                int i1;
+                char* next1;
+                u8* dir1;
+                    if (next0) {
+                        next1 = fn_80161710(name1, next0, '/');
+                        dir1 = *(u8**)((u8*)self+0x48) + child0 * 16;
+                        entry1 = *(u8**)((u8*)self+0x4c) + *(u32*)(dir1+12)*20;
+                        u8* strings1 = *(u8**)((u8*)self+0x54);
+                        for (i1=0; i1<*(u16*)(dir1+10); i1++, entry1+=20) {
+                            u32 off = *(u32*)(entry1+4) & 0xffffff;
+                            u16 id = *(u16*)(entry1+2);
+                            u16 hash = name1[0];
+                            bool equal = hash != id ? false : fn_801E6578(strings1 + off, name1+2) == 0;
+                            if (equal) {
+                                if ((*(u32*)(entry1+4) >> 24) & 2) {
+                                    u32 child1 = *(u32*)(entry1+8);
+                                    u16 name2[132];
+                                    int i2;
+                            u8* entry2;
+                            u8* dir2;
+                            char* next2;
+                                    if (next1) {
+                                        next2 = fn_80161710(name2, next1, '/');
+                                        dir2 = *(u8**)((u8*)self+0x48) + child1 * 16;
+                                        entry2 = *(u8**)((u8*)self+0x4c) + *(u32*)(dir2+12)*20;
+                                        for (i2=0; i2<*(u16*)(dir2+10); i2++, entry2+=20) {
+                                            u32 off = *(u32*)(entry2+4) & 0xffffff;
+                                            u16 id = *(u16*)(entry2+2);
+                                            bool equal = fn_801618C0(name2) != id ? false : fn_801E6578(*(u8**)((u8*)self+0x54) + off, (void*)fn_801618B8((int)name2)) == 0;
+                                            if (equal) {
+                                                if ((*(u32*)(entry2+4) >> 24) & 2) {
+                                                    u32 child2 = *(u32*)(entry2+8);
+                                                    u16 name3[132];
+                                                    int i3;
+                                        u8* entry3;
+                                        u8* dir3;
+                                        char* next3;
+                                                    next3 = next2;
+                                                    if (next3) {
+                                                        fn_80161874(name3, &next3, '/');
+                                                        dir3 = *(u8**)((u8*)self+0x48) + child2 * 16;
+                                                        entry3 = *(u8**)((u8*)self+0x4c) + *(u32*)(dir3+12)*20;
+                                                        for (i3=0; i3<*(u16*)(dir3+10); i3++, entry3+=20) {
+                                                            u32 off = *(u32*)(entry3+4) & 0xffffff;
+                                                            u16 id = *(u16*)(entry3+2);
+                                                            u8 equal = (u8)fn_80160D3C(self, name3, off, id);
+                                                            if (equal) {
+                                                                if ((*(u32*)(entry3+4) >> 24) & 2) {
+                                                                    u32 child3 = *(u32*)(entry3+8);
+                                                                    return fn_801611A8(self, next3, (void*)child3);
+                                                                }
+                                                                return next3 == NULL ? entry3 : NULL;
+                                                            }
+                                                        }
+                                                    }
+                                                    return NULL;
+                                                }
+                                                return next2 == NULL ? entry2 : NULL;
+                                            }
+                                        }
+                                    }
+                                    return NULL;
+                                }
+                                return next1 == NULL ? entry1 : NULL;
+                            }
+                        }
+                    }
+                    return NULL;
+                }
+                return next0 == NULL ? entry0 : NULL;
+            }
+        }
+    }
+    return NULL;
+}
+#pragma use_lmw_stmw reset
 
 #pragma dont_inline reset
 
@@ -948,6 +1146,115 @@ extern "C" int JKRAramArchive_mountFixed(NaviJKRAramArchive* archive, s32 entryN
     return 1;
 }
 
+extern "C" void* fn_80159BE0(u32, int, void*);
+extern "C" void* fn_801644F8(void* file, s32 entry);
+extern "C" void* JKRHeap_alloc(void* heap, u32, int);
+extern "C" void fn_80159CB4(void* heap, void*);
+extern "C" int fn_801E2F8C(int alignment);
+extern "C" void* memset(void* dst, int, u32);
+extern "C" void* fn_80164A10(s32 entry, void*, int, u32, int, int, u32, int, int);
+extern "C" void DCInvalidateRange(void* addr, u32);
+extern u8* lbl_802FF5A0;
+extern "C" void* fn_8015EC90(void*, u32, int);
+extern "C" void fn_80165654(s32, u32, int, u32, int, int);
+#pragma use_lmw_stmw off
+#pragma opt_propagation off
+extern "C" char JKRAramArchive_open(void* self_p, void* entryNum_p) {
+    struct VDvdFile {
+        virtual ~VDvdFile();
+    };
+    int alignment;
+    NaviJKRFileEntry* mem;
+    s32 entryNum = (s32)entryNum_p;
+
+    NaviJKRAramArchive* self = (NaviJKRAramArchive*)self_p;
+    self->arcInfo = 0;
+    self->directories = 0;
+    self->fileEntries = nullptr;
+    self->stringTable = nullptr;
+
+    self->aramBlock = nullptr;
+    void* dvdFile = fn_8015A9A8(0xf8, JKRHeap_sSystemHeap, self->mountDirection == 1 ? 4 : -4);
+    if (dvdFile != nullptr) {
+        dvdFile = fn_801644F8(dvdFile, entryNum);
+    }
+    self->dvdFile = dvdFile;
+    if (self->dvdFile == nullptr) {
+        self->mountMode = 0;
+        return 0;
+    }
+
+    mem = (NaviJKRFileEntry*)JKRHeap_alloc(JKRHeap_sSystemHeap, 32, -32);
+    if (mem == nullptr) {
+        self->mountMode = 0;
+    } else {
+        fn_80164A10(entryNum, mem, 1, 32, 0, 1, 0, (int)&self->compression, 0);
+        DCInvalidateRange(mem, 32);
+        alignment = -32;
+        if (self->mountDirection == 1) alignment = 32;
+
+        u32 infoSize = (mem->size + 31) & ~31;
+        self->arcInfo = (NaviJKRArcDataInfo*)fn_80159BE0(infoSize, alignment, self->heap);
+        if (self->arcInfo == nullptr) {
+            self->mountMode = 0;
+        } else {
+            fn_80164A10(entryNum, self->arcInfo, 1, infoSize, 0, 1, 32, 0, 0);
+            DCInvalidateRange(self->arcInfo, infoSize);
+
+            self->directories = (NaviJKRDirectory*)((u8*)self->arcInfo + self->arcInfo->directoryOffset);
+            self->fileEntries = (NaviJKRFileEntry*)((u8*)self->arcInfo + self->arcInfo->fileEntryOffset);
+            self->stringTable = (const char*)((u8*)self->arcInfo + self->arcInfo->stringTableOffset);
+            self->expandSizes = nullptr;
+
+            u8 compressedFiles = 0;
+            NaviJKRFileEntry* fileEntry = self->fileEntries;
+            for (int i = 0; i < self->arcInfo->numFileEntries; i++) {
+                u8 flag = fileEntry->flagsAndNameOffset >> 24;
+                if (flag & 1) {
+                    compressedFiles |= (flag & 4);
+                }
+                fileEntry++;
+            }
+
+            if (compressedFiles != 0) {
+                int align = fn_801E2F8C(alignment);
+                self->expandSizes = (u32*)fn_80159BE0(self->arcInfo->numFileEntries << 2, align, self->heap);
+                if (self->expandSizes == nullptr) {
+                    JKRHeap_free(self->arcInfo, 0);
+                    self->mountMode = 0;
+                    goto cleanup;
+                }
+                memset(self->expandSizes, 0, self->arcInfo->numFileEntries << 2);
+            }
+            s32 direction = self->mountDirection;
+            u32 blockSize = ((u32)mem->data + 31) & ~31;
+            u8* aram = lbl_802FF5A0;
+            self->aramBlock = fn_8015EC90(*(void**)(aram + 0x94),
+                                            blockSize, direction != 1);
+            if (self->aramBlock == nullptr) {
+                if (self->arcInfo) JKRHeap_free(self->arcInfo, 0);
+                if (self->expandSizes) JKRHeap_free(self->expandSizes, 0);
+                self->mountMode = 0;
+            } else {
+                fn_80165654(entryNum, *(u32*)((u8*)self->aramBlock + 0x14), 1,
+                            mem->dataOffset + mem->size, 0, 0);
+            }
+        }
+    }
+cleanup:
+    if (mem != nullptr) {
+        fn_80159CB4(JKRHeap_sSystemHeap, mem);
+    }
+    if (self->mountMode == 0) {
+        if (self->dvdFile != nullptr) {
+            delete (VDvdFile*)self->dvdFile;
+        }
+        return 0;
+    }
+    return 1;
+}
+#pragma use_lmw_stmw reset
+#pragma opt_propagation reset
 extern "C" u32 fn_801627E4(u32, u32, void*, int, u8**);
 #pragma push
 #pragma use_lmw_stmw off
@@ -1196,6 +1503,94 @@ extern "C" void* fn_80162B80(NaviJKRDvdArchive* self, s16 param_2) {
     }
     return self;
 }
+
+extern "C" void* fn_801644F8(void*, s32);
+extern "C" void* JKRHeap_alloc(void*, u32, int);
+extern "C" void fn_80159CB4(void*, void*);
+extern "C" int fn_801E2F8C(int);
+extern "C" void* memset(void*, int, u32);
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" u8 fn_80162CAC(void* self_p, void* entryNum_p) {
+    struct VDvdFile {
+        virtual ~VDvdFile();
+    };
+    NaviJKRDvdArchive* self = (NaviJKRDvdArchive*)self_p;
+    s32 entryNum = (s32)entryNum_p;
+
+    self->arcInfo = nullptr;
+    self->dataOffset = 0;
+    self->directories = nullptr;
+    self->fileEntries = nullptr;
+    self->stringTable = nullptr;
+
+    void* dvdFile = fn_8015A9A8(0xf8, JKRHeap_sSystemHeap, 0);
+    if (dvdFile != nullptr) {
+        dvdFile = fn_801644F8(dvdFile, entryNum);
+    }
+    self->dvdFile = dvdFile;
+    if (self->dvdFile == nullptr) {
+        self->mountMode = 0;
+        return 0;
+    }
+
+    NaviJKRFileEntry* mem = (NaviJKRFileEntry*)JKRHeap_alloc(JKRHeap_sSystemHeap, 32, 32);
+    if (mem == nullptr) {
+        self->mountMode = 0;
+    } else {
+        fn_80164A10(entryNum, mem, 1, 32, 0, 1, 0, (int)&self->compression, 0);
+        DCInvalidateRange(mem, 32);
+        int alignment = self->mountDirection == 1 ? 32 : -32;
+
+        self->arcInfo = (NaviJKRArcDataInfo*)fn_80159BE0(mem->size, alignment, self->heap);
+        if (self->arcInfo == nullptr) {
+            self->mountMode = 0;
+        } else {
+            fn_80164A10(entryNum, self->arcInfo, 1, mem->size, 0, 1, 32, 0, 0);
+            DCInvalidateRange(self->arcInfo, mem->size);
+
+            self->directories = (NaviJKRDirectory*)((u8*)self->arcInfo + self->arcInfo->directoryOffset);
+            self->fileEntries = (NaviJKRFileEntry*)((u8*)self->arcInfo + self->arcInfo->fileEntryOffset);
+            self->stringTable = (const char*)((u8*)self->arcInfo + self->arcInfo->stringTableOffset);
+            self->expandSizes = nullptr;
+
+            u8 compressedFiles = 0;
+            NaviJKRFileEntry* fileEntry = self->fileEntries;
+            for (int i = 0; i < self->arcInfo->numFileEntries; i++) {
+                u8 flag = fileEntry->flagsAndNameOffset >> 24;
+                if (flag & 1) {
+                    compressedFiles |= (flag & 4);
+                }
+                fileEntry++;
+            }
+
+            if (compressedFiles != 0) {
+                int align = fn_801E2F8C(alignment);
+                self->expandSizes = (u32*)fn_80159BE0(self->arcInfo->numFileEntries << 2, align, self->heap);
+                if (self->expandSizes == nullptr) {
+                    fn_80159CB4(JKRHeap_sSystemHeap, self->arcInfo);
+                    self->mountMode = 0;
+                    goto cleanup;
+                }
+                memset(self->expandSizes, 0, self->arcInfo->numFileEntries << 2);
+            }
+            self->dataOffset = mem->dataOffset + mem->size;
+        }
+    }
+cleanup:
+    if (mem != nullptr) {
+        fn_80159CB4(JKRHeap_sSystemHeap, mem);
+    }
+    if (self->mountMode == 0) {
+        if (self->dvdFile != nullptr) {
+            delete (VDvdFile*)self->dvdFile;
+        }
+        return 0;
+    }
+    return 1;
+}
+#pragma pop
+
 #pragma pop
 
 inline void* JKRAllocFromHeap(void* heap, u32 size, int alignment) {

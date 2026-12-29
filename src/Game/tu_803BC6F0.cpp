@@ -4243,7 +4243,7 @@ extern "C" void fn_803CC62C(u8* p) {
     }
 }
 
-#pragma opt_lifetimes off
+#pragma opt_lifetimes on
 extern "C" void fn_803CC760(u8* p) {
     struct B {
         static inline void bind(u8* p, s32 recvOff, const u64* names, s32 n, s32 flagOff) {
@@ -4252,6 +4252,25 @@ extern "C" void fn_803CC760(u8* p) {
             }
         }
     };
+    struct C {
+        static inline void bindButtons(u8* p, u8* rowp, s32 row) {
+            switch (row) {
+            case 0:
+                for (s32 i = 0; i < 4; i++) PaneState_SetChildAlpha(*(void**)(rowp + 0x24), (*(J2DPane**)(p + 8))->search(sStartButtonNames[i]), p[0x19f + i]);
+                break;
+            case 1:
+                for (s32 i = 0; i < 4; i++) PaneState_SetChildAlpha(*(void**)(rowp + 0x24), (*(J2DPane**)(p + 8))->search(sCopyButtonNames[i]), p[0x19f + i]);
+                break;
+            case 2:
+                for (s32 i = 0; i < 4; i++) PaneState_SetChildAlpha(*(void**)(rowp + 0x24), (*(J2DPane**)(p + 8))->search(sDeleteButtonNames[i]), p[0x19f + i]);
+                break;
+            case 3:
+                for (s32 i = 0; i < 4; i++) PaneState_SetChildAlpha(*(void**)(rowp + 0x24), (*(J2DPane**)(p + 8))->search(sBackButtonNames[i]), p[0x19f + i]);
+                break;
+            }
+        }
+    };
+    s32 i;
     const u8* timing = gMenuSettings;
     s16 start = *(s16*)(timing + 0x168);
     s16 time = *(s16*)(timing + 0x16a);
@@ -4292,15 +4311,19 @@ extern "C" void fn_803CC760(u8* p) {
         B::bind(p, 8, sPanelFrontNames, 0x13, 0x183);
     }
 
-    for (s32 row = 0; row < 4; row++) {
+    s32 row = 0;
+    u8* rowp = p;
+    while (row < 4) {
         if (*(s16*)(p + 0xd8) > rowStart + row * step) {
-            ((Fn5Fn)fn_80402940)(*(void**)(p + row * 4 + 0x24), rowTime, 0, lbl_80543458, lbl_8054349C);
-            PaneState_FadeAlpha(*(void**)(p + row * 4 + 0x24), rowTime, *(u8*)(*(u8**)(p + row * 4 + 0x24) + 0x28), 0);
-            bindButtonPanes(p, row);
+            ((Fn5Fn)fn_80402940)(*(void**)(rowp + 0x24), rowTime, 0, lbl_80543458, lbl_8054349C);
+            PaneState_FadeAlpha(*(void**)(rowp + 0x24), rowTime, *(u8*)(*(u8**)(rowp + 0x24) + 0x28), 0);
+            C::bindButtons(p, rowp, row);
         }
+        row++;
+        rowp += 4;
     }
 
-    for (s32 i = 0; i < 2; i++, order++) {
+    for (i = 0; i < 2; i++, order++) {
         if (*(s16*)(p + 0xd8) > c + i * b) {
             ((Fn5Fn)fn_80402B10)(*(void**)(p + *order * 4 + 0x38), a, 0, lbl_80543498, lbl_80543458);
             PaneState_FadeAlpha(*(void**)(p + *order * 4 + 0x38), a, 0, *(u8*)(*(u8**)(p + *order * 4 + 0x38) + 0x28));
@@ -4332,7 +4355,7 @@ extern "C" void fn_803CC760(u8* p) {
         p[0x110] = 5;
     }
 }
-#pragma opt_lifetimes reset
+#pragma opt_lifetimes off
 extern "C" void* gMsgWindow;
 extern "C" void fn_803C1734(u8* p);
 extern "C" void fn_803BF9C4(u8* p);

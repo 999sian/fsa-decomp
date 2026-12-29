@@ -264,6 +264,8 @@ s32 fgn2FloatFrameTimes[8] = {4, 4, 4, 4, 4, 4, 4, 4};
 s32 fgn2FallFrameTimes[5] = {4, 4, 4, 8, 4};
 u16 fgn2OrbEffects[4][2] = {{0x374, 0x375}, {0x378, 0x379}, {0x372, 0x373}, {0x376, 0x377}};
 u16 fgn2BurstEffects[4][2] = {{0x368, 0x369}, {0x36c, 0x36d}, {0x366, 0x367}, {0x36a, 0x36b}};
+#pragma push
+#pragma opt_dead_assignments off
 extern "C" void fn_80187530(char* this_) {
     Vec pos;
     Vec v54;
@@ -899,10 +901,11 @@ extern "C" void fn_80187530(char* this_) {
         }
         break;
     case 29: {
-        s32 h;
-        char* spawned;
-        char* shooter;
+        s32 h; // x
+         char* spawned;
         char* owner;
+        char* shooter;
+        struct Fgn2S { u8 pad[0x28c]; f32 speed; };
         if (*(u32*)(this_ + 0x90) != 11) {
             for (i = 0; i < 4; i++) {
                 if (i != *(u16*)(this_ + 0x94)) {
@@ -968,8 +971,7 @@ extern "C" void fn_80187530(char* this_) {
             if (k >= 0 &&
                 (*(u16*)(this_ + 0x94) == k || *(u16*)(this_ + 0x94) == GetPlayerLinkTargetIndex(k) || k == GetPlayerLinkTargetIndex(*(u16*)(this_ + 0x94))) &&
                 *(u32*)(this_ + 0x90) == 10) {
-                shooter = fn_8015445C(*(s32*)(this_ + 0x274));
-                if (shooter != 0) {
+                if ((shooter = fn_8015445C(*(s32*)(this_ + 0x274))) != 0) {
                     f32 dx;
                     f32 dz;
                     *(u16*)(this_ + 0x94) = k;
@@ -1178,7 +1180,7 @@ extern "C" void fn_80187530(char* this_) {
         }
     }
 }
-#pragma opt_propagation reset
+#pragma pop
 extern "C" s32 ResolveLinkedPlayerIndex(s32 idx);
 extern "C" u8 Player_IsEnabled(s32 idx);
 extern "C" s32 GetPlayerRoom(s32 idx);

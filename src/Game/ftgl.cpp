@@ -123,147 +123,159 @@ static inline s32 ftglPickTarget(char* p) {
 
 extern "C" void fn_80317378(char* p) {
     f32 box[4];
+    s32& roomId = *(s32*)(p + 4);
+    JGeometry::TVec3<f32>& pos = *(JGeometry::TVec3<f32>*)(p + 0xc);
+    JGeometry::TVec3<f32>& velocity = *(JGeometry::TVec3<f32>*)(p + 0x3c);
+    s32& handle = *(s32*)(p + 0x198);
     s32& state = *(s32*)(p + 0x230);
     s32& targetPlayer = *(s32*)(p + 0x234);
-    box[0] = *(f32*)(p + 0x60);
-    box[1] = *(f32*)(p + 0x64);
-    box[2] = *(f32*)(p + 0x68);
-    box[3] = *(f32*)(p + 0x6c);
-    box[0] += *(f32*)(p + 0xc);
-    box[1] += *(f32*)(p + 0x10);
-    box[2] += *(f32*)(p + 0xc);
-    box[3] += *(f32*)(p + 0x10);
+    s32& timer = *(s32*)(p + 0x238);
+    s32& frame = *(s32*)(p + 0x23c);
+    s32& animation = *(s32*)(p + 0x240);
+    s32& step = *(s32*)(p + 0x244);
+    s32& elapsed = *(s32*)(p + 0x248);
+    AnimEffectRec*& effect = *(AnimEffectRec**)(p + 0x24c);
+    const f32* bounds = (f32*)(p + 0x60);
+    const f32* flightBounds = (f32*)(p + 0x260);
+    u8& bgmStarted = *(u8*)(p + 0x270);
+
+    for (int i = 0; i < 4; i++) {
+        box[i] = bounds[i];
+    }
+    box[0] += pos.x;
+    box[1] += pos.y;
+    box[2] += pos.x;
+    box[3] += pos.y;
     if (state < 9) {
-        Players_RegisterArea(box, *(s32*)(p + 0x4), *(s32*)(p + 0x198));
+        Players_RegisterArea(box, roomId, handle);
     }
     switch (state) {
     case 0:
-        *(s32*)(p + 0x238) -= 1;
-        if (*(s32*)(p + 0x238) <= 0) {
+        timer--;
+        if (timer <= 0) {
             for (s32 i = 0; i < 4; i++) {
-                s32 room = *(s32*)(p + 0x4);
-                s32 r = GetPlayerRoom(i);
-                if (r == room && IsPlayerCarrying(i)) {
+                s32 room = roomId;
+                s32 playerRoom = GetPlayerRoom(i);
+                if (playerRoom == room && IsPlayerCarrying(i)) {
                     fn_80230C6C(i);
                 }
             }
             state = 1;
         }
-        if (*(u8*)(p + 0x270) == 0) {
+        if (!bgmStarted) {
             Sound_StartBgm(gSoundMgr, 0x1000025, 0, 0);
-            *(u8*)(p + 0x270) = 1;
+            bgmStarted = 1;
         }
         break;
     case 1:
         if (fn_801F68E0(GetActorPool())) {
-            s32 nearest = ftglPickTarget(p);
-            targetPlayer = nearest;
-            *(s32*)(p + 0x238) = 0x3c;
+            targetPlayer = ftglPickTarget(p);
+            timer = 60;
             state = 2;
             Actor_PlaySound(p, 0x50050, 0);
         }
         break;
     case 3:
-        *(s32*)(p + 0x238) = 0x78;
+        timer = 120;
         state = 4;
         break;
-    case 5:
-        fn_8022FE80(*(s32*)(p + 0x234), *(s32*)(p + 0x4), *(s32*)(p + 0x198), 0, 0);
-        {
-            s32 r = Talk_GetRequestingPlayer(*(s32*)(p + 0x198));
-            if (r >= 0) {
-                s32 h = *(s32*)(p + 0x198);
-                s32 room0 = *(s32*)(p + 0x4);
-                if (fn_8038AD24(r, 0x50d, h, room0, *(JGeometry::TVec3<f32>*)(p + 0xc), 0x102)) {
-                    state = 6;
-                    s32 room = *(s32*)(p + 0x4);
-                    fn_80316E50(*(AnimEffectRec**)(p + 0x24c), room, JGeometry::TVec3<f32>(*(JGeometry::TVec3<f32>*)(p + 0xc)));
-                }
+    case 5: {
+        fn_8022FE80(targetPlayer, roomId, handle, 0, 0);
+        s32 speaker = Talk_GetRequestingPlayer(handle);
+        if (speaker >= 0) {
+            s32 requestHandle = handle;
+            s32 requestRoom = roomId;
+            if (fn_8038AD24(speaker, 0x50d, requestHandle, requestRoom, pos, 0x102)) {
+                state = 6;
+                s32 room = roomId;
+                fn_80316E50(effect, room, JGeometry::TVec3<f32>(pos));
             }
         }
         break;
+    }
     case 6:
-        fn_8022FE80(*(s32*)(p + 0x234), *(s32*)(p + 0x4), *(s32*)(p + 0x198), 1, 0);
+        fn_8022FE80(targetPlayer, roomId, handle, 1, 0);
         if (fn_803865B8(targetPlayer)) {
             state = 7;
         }
         break;
     case 7:
-        fn_8022FE80(*(s32*)(p + 0x234), *(s32*)(p + 0x4), *(s32*)(p + 0x198), 0, 0);
-        if (fn_8038470C(*(s32*)(p + 0x234), 0x50e)) {
+        fn_8022FE80(targetPlayer, roomId, handle, 0, 0);
+        if (fn_8038470C(targetPlayer, 0x50e)) {
             state = 8;
-            s32 room = *(s32*)(p + 0x4);
-            fn_80316E50(*(AnimEffectRec**)(p + 0x24c), room, JGeometry::TVec3<f32>(*(JGeometry::TVec3<f32>*)(p + 0xc)));
+            s32 room = roomId;
+            fn_80316E50(effect, room, JGeometry::TVec3<f32>(pos));
         }
         break;
     case 8:
-        fn_8022FE80(*(s32*)(p + 0x234), *(s32*)(p + 0x4), *(s32*)(p + 0x198), 1, 0);
-        if (Talk_IsFinished(targetPlayer, *(s32*)(p + 0x198))) {
+        fn_8022FE80(targetPlayer, roomId, handle, 1, 0);
+        if (Talk_IsFinished(targetPlayer, handle)) {
             state = 9;
             targetPlayer = -1;
-            *(s32*)(p + 0x240) = 1;
-            *(s32*)(p + 0x244) = 0;
-            *(s32*)(p + 0x248) = 0;
+            animation = 1;
+            step = 0;
+            elapsed = 0;
         }
         break;
     case 9:
-        if (*(s32*)(p + 0x240) >= 2) {
-            *(f32*)(p + 0x3c) = lbl_805418C8;
-            *(f32*)(p + 0x44) = lbl_805418CC;
+        if (animation >= 2) {
+            velocity.x = lbl_805418C8;
+            velocity.z = lbl_805418CC;
             state = 10;
             fn_801F6884(GetActorPool());
         }
+        // Fall through: movement also runs while waiting for the animation.
     case 10:
-        if (*(f32*)(p + 0x14) >= lbl_805418D0) {
-            *(f32*)(p + 0x44) = lbl_805418D4;
+        if (pos.z >= lbl_805418D0) {
+            velocity.z = lbl_805418D4;
         }
-        ((JGeometry::TVec3<f32>*)(p + 0xc))->add(*(JGeometry::TVec3<f32>*)(p + 0x3c));
-        box[0] = *(f32*)(p + 0x260);
-        box[1] = *(f32*)(p + 0x264);
-        box[2] = *(f32*)(p + 0x268);
-        box[3] = *(f32*)(p + 0x26c);
-        box[0] += *(f32*)(p + 0xc);
-        box[1] += *(f32*)(p + 0x10);
-        box[2] += *(f32*)(p + 0xc);
-        box[3] += *(f32*)(p + 0x10);
-        if (!fn_8022B978(*(s32*)(p + 0x4), box, 1)) {
-            *(s32*)(p + 0x238) = 0x3c;
+        pos.add(velocity);
+        box[0] = flightBounds[0];
+        box[1] = flightBounds[1];
+        box[2] = flightBounds[2];
+        box[3] = flightBounds[3];
+        box[0] += pos.x;
+        box[1] += pos.y;
+        box[2] += pos.x;
+        box[3] += pos.y;
+        if (!fn_8022B978(roomId, box, 1)) {
+            timer = 60;
             state = 11;
         }
         break;
     case 11:
-        *(f32*)(p + 0xc) = lbl_805418D8;
-        *(f32*)(p + 0x10) = lbl_805418DC;
-        *(f32*)(p + 0x14) = lbl_805418D4;
-        *(s32*)(p + 0x4) = 0;
-        *(f32*)(p + 0x3c) = lbl_805418E0;
-        *(f32*)(p + 0x44) = lbl_805418CC;
+        pos.x = lbl_805418D8;
+        pos.y = lbl_805418DC;
+        pos.z = lbl_805418D4;
+        roomId = 0;
+        velocity.x = lbl_805418E0;
+        velocity.z = lbl_805418CC;
         state = 12;
         Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), p + 0xc);
         fn_80138B7C(gGameContext);
         break;
     case 12:
-        *(s32*)(p + 0x238) -= 1;
-        if (*(s32*)(p + 0x238) <= 0) {
+        timer--;
+        if (timer <= 0) {
             state = 13;
             Actor_PlaySound(p, 0x5001b, 0);
         }
         Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), p + 0xc);
         break;
     case 13:
-        if (*(f32*)(p + 0x14) >= lbl_805418D0) {
-            *(f32*)(p + 0x44) = lbl_805418D4;
+        if (pos.z >= lbl_805418D0) {
+            velocity.z = lbl_805418D4;
         }
-        ((JGeometry::TVec3<f32>*)(p + 0xc))->add(*(JGeometry::TVec3<f32>*)(p + 0x3c));
-        box[0] = *(f32*)(p + 0x260);
-        box[1] = *(f32*)(p + 0x264);
-        box[2] = *(f32*)(p + 0x268);
-        box[3] = *(f32*)(p + 0x26c);
-        box[0] += *(f32*)(p + 0xc);
-        box[1] += *(f32*)(p + 0x10);
-        box[2] += *(f32*)(p + 0xc);
-        box[3] += *(f32*)(p + 0x10);
-        if (!fn_8022B978(*(s32*)(p + 0x4), box, 1)) {
+        pos.add(velocity);
+        box[0] = flightBounds[0];
+        box[1] = flightBounds[1];
+        box[2] = flightBounds[2];
+        box[3] = flightBounds[3];
+        box[0] += pos.x;
+        box[1] += pos.y;
+        box[2] += pos.x;
+        box[3] += pos.y;
+        if (!fn_8022B978(roomId, box, 1)) {
             Actor_Deactivate(p);
         } else {
             Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), p + 0xc);
@@ -271,35 +283,36 @@ extern "C" void fn_80317378(char* p) {
         break;
     case 2:
     case 4:
-        *(s32*)(p + 0x238) -= 1;
-        if (*(s32*)(p + 0x238) <= 0) {
+        timer--;
+        if (timer <= 0) {
             state++;
         }
         break;
     }
     if (state == 8 && targetPlayer >= 0) {
-        u32 code = fn_80316E74(*(AnimEffectRec**)(p + 0x24c), targetPlayer);
-        if (fn_80316E34(*(AnimEffectRec**)(p + 0x24c)) >= 0) {
-            *(s32*)(p + 0x23c) = fn_80316E34(*(AnimEffectRec**)(p + 0x24c));
-            if (code != 0xffffffff) {
-                Actor_PlaySound(p, code, 0);
+        u32 soundId = fn_80316E74(effect, targetPlayer);
+        if (fn_80316E34(effect) >= 0) {
+            frame = fn_80316E34(effect);
+            if (soundId != 0xffffffff) {
+                Actor_PlaySound(p, soundId, 0);
             }
         } else {
-            *(s32*)(p + 0x23c) = 0x14;
+            frame = 0x14;
         }
     } else if (state >= 3) {
-        s16* anim = lbl_804AADC8[*(s32*)(p + 0x240)];
-        *(s32*)(p + 0x23c) = anim[*(s32*)(p + 0x244) * 2];
-        s32 dur = anim[*(s32*)(p + 0x244) * 2 + 1];
-        if (dur > 0) {
-            *(s32*)(p + 0x248) += 1;
-            if (*(s32*)(p + 0x248) >= dur) {
-                *(s32*)(p + 0x248) = 0;
-                *(s32*)(p + 0x244) += 1;
-                if (anim[*(s32*)(p + 0x244) * 2] < 0) {
-                    *(s32*)(p + 0x244) = 0;
-                    if (*(s32*)(p + 0x240) < 3) {
-                        *(s32*)(p + 0x240) += 1;
+        // Each animation lists frame/duration pairs, ending with a negative frame.
+        const s16* anim = lbl_804AADC8[animation];
+        frame = anim[step * 2];
+        s32 duration = anim[step * 2 + 1];
+        if (duration > 0) {
+            elapsed++;
+            if (elapsed >= duration) {
+                elapsed = 0;
+                step++;
+                if (anim[step * 2] < 0) {
+                    step = 0;
+                    if (animation < 3) {
+                        animation++;
                     }
                 }
             }

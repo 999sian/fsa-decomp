@@ -1,0 +1,6 @@
+extern u32 D_020304EC[];
+extern s16 D_03000008[];
+int G4SJ01_sub_0202D528(u16 i){
+ u32 j=(D_020304EC[i]&0xff0000)>>16;
+ return D_03000008[j]==i;
+}

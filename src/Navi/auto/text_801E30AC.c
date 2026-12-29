@@ -23,7 +23,7 @@ extern "C" int fn_801E6DB0(struct FileFlags* file, int mode);
 extern "C" void __begin_critical_region(int);
 extern "C" void __end_critical_region(int);
 extern "C" double fn_801E997C(double);
-extern "C" void fn_801E9310(int param);
+extern "C" double fn_801E9310(double x, double y, int iy);
 extern "C" int fn_801E7F88(void* param);
 extern unsigned char lbl_8029EC18[];
 extern unsigned char lbl_8029EA18[];
@@ -50,7 +50,34 @@ struct Decimal_801E54B4 {
     } sig;
 };
 
-extern "C" void fn_801E6F54(void);
+enum justification_options { left_justification, right_justification, zero_fill };
+
+enum sign_options { only_minus, sign_always, space_holder };
+
+enum argument_options {
+    normal_argument,
+    char_argument,
+    short_argument,
+    long_argument,
+    long_long_argument,
+    long_double_argument,
+    wchar_argument
+};
+
+struct print_format {
+    /* 0x00 */ unsigned char justification_options;
+    /* 0x01 */ unsigned char sign_options;
+    /* 0x02 */ unsigned char precision_specified;
+    /* 0x03 */ unsigned char alternate_form;
+    /* 0x04 */ unsigned char argument_options;
+    /* 0x05 */ unsigned char conversion_char;
+    /* 0x08 */ int field_width;
+    /* 0x0C */ int precision;
+};
+
+extern "C" float lbl_802FEAB0[];
+extern "C" double fn_801E6F54(double);
+extern "C" double fn_801EA338(double);
 #pragma push
 #pragma optimization_level 1
 extern "C" void fn_801E2238(void);
@@ -758,6 +785,289 @@ extern "C" void fn_801E54B4(Decimal_801E54B4* dec, int new_length) {
 
     dec->sig.length = new_length;
 }
+
+extern "C" void fn_801E22E8(void*, Decimal_801E54B4*, double);
+extern "C" void fn_801E6768(char*, const char*);
+extern "C" char* fn_801E5C74(long, char*, print_format);
+#pragma push
+#pragma optimization_level 0
+extern "C" char* fn_801E5604(double num, char* buff, print_format format) {
+    extern char lbl_80202858[];
+    Decimal_801E54B4 dec;
+    print_format expfmt;
+    char* p = buff;
+    char digit;
+    double value = num;
+    short* bits = (short*)&value;
+    long i;
+    short fmt[2];
+    if (format.precision > 509) return 0;
+    *(char*)fmt = 0;
+    fmt[1] = 32;
+    fn_801E22E8(fmt, &dec, num);
+    if (dec.sig.text[0] == (unsigned)'I') {
+        if (*bits & 0x8000) {
+            p = buff - 5;
+            if (format.conversion_char == (unsigned)'A') fn_801E6768(p, lbl_80202858 + 1);
+            else fn_801E6768(p, lbl_80202858 + 6);
+        } else {
+            p = buff - 4;
+            if (format.conversion_char == (unsigned)'A') fn_801E6768(p, lbl_80202858 + 11);
+            else fn_801E6768(p, lbl_80202858 + 15);
+        }
+        return p;
+    }
+    if (dec.sig.text[0] == (unsigned)'N') {
+        if (*(unsigned char*)&num & 0x80) {
+            p = buff - 5;
+            if (format.conversion_char == (unsigned)'A') fn_801E6768(p, lbl_80202858 + 19);
+            else fn_801E6768(p, lbl_80202858 + 24);
+        } else {
+            p = buff - 4;
+            if (format.conversion_char == (unsigned)'A') fn_801E6768(p, lbl_80202858 + 29);
+            else fn_801E6768(p, lbl_80202858 + 33);
+        }
+        return p;
+    }
+    expfmt.justification_options = right_justification;
+    expfmt.sign_options = sign_always;
+    expfmt.precision_specified = 0;
+    expfmt.alternate_form = 0;
+    expfmt.argument_options = normal_argument;
+    expfmt.field_width = 0;
+    expfmt.precision = 1;
+    expfmt.conversion_char = 'd';
+    {
+    short exponent = (*bits >> 4) & 0x7ff;
+    long power = exponent - 1023;
+    p = fn_801E5C74(power, buff, expfmt);
+    }
+    if (format.conversion_char == (unsigned)'a') *--p = 'p';
+    else *--p = 'P';
+    char* bytes = (char*)&num;
+    for (i = format.precision; i >= 1; --i) {
+        int index = i / 2 + 1;
+        digit = bytes[index];
+        if (i % 2) digit &= 15;
+        else digit = (digit >> 4) & 15;
+        if (digit < 10) digit += '0';
+        else {
+            digit -= 10;
+            if (format.conversion_char == (unsigned)'a') digit += 'a';
+            else digit += 'A';
+        }
+        *--p = digit;
+    }
+    if (format.precision || format.alternate_form) *--p = '.';
+    *--p = '1';
+    if (format.conversion_char == (unsigned)'a') *--p = 'x';
+    else *--p = 'X';
+    *--p = '0';
+    if (*bits & 0x8000) *--p = '-';
+    else if (format.sign_options == sign_always) *--p = '+';
+    else if (format.sign_options == space_holder) *--p = ' ';
+    return p;
+}
+#pragma pop
+
+extern "C" char* fn_801E5974(long long num, char* buff, print_format format) {
+    unsigned long long unsigned_num, base;
+    char* p;
+    int n, digits;
+    int minus = 0;
+    unsigned_num = num;
+    minus = 0;
+
+    p = buff;
+    *--p = 0;
+    digits = 0;
+
+    if (!num && !format.precision && !(format.alternate_form && format.conversion_char == (unsigned char)'o')) {
+        return p;
+    }
+
+    switch (format.conversion_char) {
+    case 'd':
+    case 'i':
+        base = 10;
+        if (num < 0) {
+            unsigned_num = -unsigned_num;
+            minus = 1;
+        }
+        break;
+    case 'o':
+        base = 8;
+        format.sign_options = only_minus;
+        break;
+    case 'u':
+        base = 10;
+        format.sign_options = only_minus;
+        break;
+    case 'x':
+    case 'X':
+        base = 16;
+        format.sign_options = only_minus;
+        break;
+    }
+
+    do {
+        n = unsigned_num % base;
+        unsigned_num /= base;
+
+        if (n < 10) {
+            n += '0';
+        } else {
+            n -= 10;
+            if (format.conversion_char == (unsigned char)'x') {
+                n += 'a';
+            } else {
+                n += 'A';
+            }
+        }
+
+        *--p = n;
+        ++digits;
+    } while (unsigned_num != 0);
+
+    if (base == 8 && format.alternate_form && *(unsigned char*)p != '0') {
+        *--p = '0';
+        ++digits;
+    }
+
+    if (format.justification_options == zero_fill) {
+        format.precision = format.field_width;
+        if (minus || format.sign_options != only_minus) {
+            --format.precision;
+        }
+        if (base == 16 && format.alternate_form) {
+            format.precision -= 2;
+        }
+    }
+
+    if (buff - p + format.precision > 509) {
+        return 0;
+    }
+
+    while (digits < format.precision) {
+        *--p = '0';
+        ++digits;
+    }
+
+    if (base == 16 && format.alternate_form) {
+        *--p = format.conversion_char;
+        *--p = '0';
+    }
+
+    if (minus) {
+        *--p = '-';
+    } else if (format.sign_options == sign_always) {
+        *--p = '+';
+    } else if (format.sign_options == space_holder) {
+        *--p = ' ';
+    }
+
+    return p;
+}
+
+extern "C" char* fn_801E5C74(long num, char* buff, print_format format) {
+    unsigned long unsigned_num, base;
+    char* p;
+    int n, digits;
+    int minus = 0;
+    unsigned_num = num;
+    minus = 0;
+
+    p = buff;
+    *--p = 0;
+    digits = 0;
+
+    if (!num && !format.precision && !(format.alternate_form && format.conversion_char == (unsigned char)'o')) {
+        return p;
+    }
+
+    switch (format.conversion_char) {
+    case 'd':
+    case 'i':
+        base = 10;
+        if (num < 0) {
+            unsigned_num = -unsigned_num;
+            minus = 1;
+        }
+        break;
+    case 'o':
+        base = 8;
+        format.sign_options = only_minus;
+        break;
+    case 'u':
+        base = 10;
+        format.sign_options = only_minus;
+        break;
+    case 'x':
+    case 'X':
+        base = 16;
+        format.sign_options = only_minus;
+        break;
+    }
+
+    do {
+        n = unsigned_num % base;
+        unsigned_num /= base;
+
+        if (n < 10) {
+            n += '0';
+        } else {
+            n -= 10;
+            if (format.conversion_char == (unsigned char)'x') {
+                n += 'a';
+            } else {
+                n += 'A';
+            }
+        }
+
+        *--p = n;
+        ++digits;
+    } while (unsigned_num != 0);
+
+    if (base == 8 && format.alternate_form && *(unsigned char*)p != '0') {
+        *--p = '0';
+        ++digits;
+    }
+
+    if (format.justification_options == zero_fill) {
+        format.precision = format.field_width;
+        if (minus || format.sign_options != only_minus) {
+            --format.precision;
+        }
+        if (base == 16 && format.alternate_form) {
+            format.precision -= 2;
+        }
+    }
+
+    if (buff - p + format.precision > 509) {
+        return 0;
+    }
+
+    while (digits < format.precision) {
+        *--p = '0';
+        ++digits;
+    }
+
+    if (base == 16 && format.alternate_form) {
+        *--p = format.conversion_char;
+        *--p = '0';
+    }
+
+    if (minus) {
+        *--p = '-';
+    } else if (format.sign_options == sign_always) {
+        *--p = '+';
+    } else if (format.sign_options == space_holder) {
+        *--p = ' ';
+    }
+
+    return p;
+}
+
 #pragma pop
 extern "C" unsigned int lbl_802FEAA8;
 extern "C" unsigned int fn_801E63D0(void) {
@@ -1039,6 +1349,83 @@ extern "C" unsigned long fn_801E6980(const char* str, char** end, int base) {
     return value;
 }
 
+extern "C" unsigned long fn_801E6A3C(int base, int max_width, int (*ReadProc)(void*, int, int), void* ReadProcArg, int* chars_scanned, int* negative, int* overflow) {
+    enum { Start = 1, Sign = 2, Zero = 4, First = 8, Digits = 16, Done = 32, Fail = 64 };
+    unsigned state = Start;
+    register int count = 0, spaces = 0;
+    unsigned long value = 0, limit = 0;
+    int c;
+    *negative = *overflow = 0;
+    if (base < 0 || base == 1 || base > 36 || max_width < 1)
+        state = 64;
+    else
+        c = (++count, ReadProc(ReadProcArg, 0, 0));
+    if (base) limit = 0xffffffffUL / base;
+    while (count <= max_width && c != -1 && !(state & 96)) {
+        switch (state) {
+        case 1:
+            if (fn_801E3140(c)) {
+                c = (++count, ReadProc(ReadProcArg, 0, 0));
+                --count;
+                ++spaces;
+                break;
+            }
+            if (c == '+') c = (++count, ReadProc(ReadProcArg, 0, 0));
+            else if (c == '-') {
+                c = (++count, ReadProc(ReadProcArg, 0, 0));
+                *negative = 1;
+            }
+            state = 2;
+            break;
+        case 2:
+            if ((!base || base == 16) && c == '0') {
+                state = 4;
+                c = (++count, ReadProc(ReadProcArg, 0, 0));
+            } else state = 8;
+            break;
+        case 4:
+            if (c == 'X' || c == 'x') {
+                base = 16;
+                state = 8;
+                c = (++count, ReadProc(ReadProcArg, 0, 0));
+            } else {
+                if (!base) base = 8;
+                state = 16;
+            }
+            break;
+        case 8:
+        case 16:
+            if (!base) base = 10;
+            if (!limit) limit = 0xffffffffUL / base;
+            if (fn_801E315C(c)) {
+                c -= '0';
+                if (c >= base) {
+                    state = state == Digits ? Done : Fail;
+                    c += '0';
+                    break;
+                }
+            } else {
+                if (!fn_801E3178(c) || fn_801E30AC(c) - 'A' + 10 >= base) {
+                    state = state == Digits ? Done : Fail;
+                    break;
+                }
+                c = fn_801E30AC(c) - 'A' + 10;
+            }
+            if (value > limit) *overflow = 1;
+            value *= base;
+            if (c > 0xffffffffUL - value) *overflow = 1;
+            value += c;
+            state = 16;
+            c = (++count, ReadProc(ReadProcArg, 0, 0));
+            break;
+        }
+    }
+    if (!(state & 52)) value = *chars_scanned = 0;
+    else *chars_scanned = --count + spaces;
+    ReadProc(ReadProcArg, c, 1);
+    return value;
+}
+
 #pragma pop
 extern "C" int fn_801E6DB0(FileFlags* file, int mode) {
     register int orientation;
@@ -1088,6 +1475,203 @@ extern "C" int fn_801E6EBC(volatile int a, void* buf, unsigned long* len, volati
     }
     fn_801EF5AC(a, buf, len, d);
     return 0;
+}
+
+extern "C" double fn_801E6F54(double x) {
+    double t, w, p, q, c, r, s;
+    int hx, ix;
+    hx = *(int*)&x;
+    ix = hx & 0x7fffffff;
+    if (ix >= 0x3ff00000) {
+        if (((ix-0x3ff00000) | ((int*)&x)[1]) == 0)
+            return x*1.5707963267948966+x*6.123233995736766e-17;
+        return lbl_802FEAB0[0];
+    }
+    if (ix < 0x3fe00000) {
+        if (ix < 0x3e400000) {
+            if (1.0e300+x > 1.0) return x;
+        } else t = x*x;
+        p = t*(0.166666666666666657414+t*(-0.325565818622400915405+t*(0.201212532134862925881+t*(-0.0400555345006794114027+t*(0.000791534994289814532176+0.000034793310759602116757*t)))));
+        q = 1.0+t*(-2.40339491173441421878+t*(2.02094576023350569471+t*(-0.688283971605453293030+0.0770381505559019352791*t)));
+        w = p/q;
+        return x+x*w;
+    }
+    w = 1.0-__fabs(x);
+    t = w*0.5;
+    p = t*(0.166666666666666657414+t*(-0.325565818622400915405+t*(0.201212532134862925881+t*(-0.0400555345006794114027+t*(0.000791534994289814532176+0.000034793310759602116757*t)))));
+    q = 1.0+t*(-2.40339491173441421878+t*(2.02094576023350569471+t*(-0.688283971605453293030+0.0770381505559019352791*t)));
+    s = fn_801EA338(t);
+    if (ix >= 0x3fef3333) {
+        w = p/q;
+        t = 1.5707963267948966-(2.0*(s+s*w)-6.123233995736766e-17);
+    } else {
+        w = s;
+        ((int*)&w)[1] = 0;
+        c = (t-w*w)/(s+w);
+        r = p/q;
+        p = 2.0*s*r-(6.123233995736766e-17-2.0*c);
+        q = 0.7853981633974483-2.0*w;
+        t = 0.7853981633974483-(p-q);
+    }
+    return hx > 0 ? t : -t;
+}
+
+extern "C" double fn_801E9524(double);
+extern "C" double fn_801E718C(double y, double x) {
+    double z;
+    int k, m, hx, hy;
+    unsigned ix, iy, lx, ly;
+    hx = *(int*)&x;
+    ix = hx & 0x7fffffff;
+    lx = ((unsigned*)&x)[1];
+    hy = *(int*)&y;
+    iy = hy & 0x7fffffff;
+    ly = ((unsigned*)&y)[1];
+    if ((ix | ((lx | -lx) >> 31)) > 0x7ff00000 || (iy | ((ly | -ly) >> 31)) > 0x7ff00000)
+        return x + y;
+    if (((hx - 0x3ff00000) | lx) == 0) return fn_801E9524(y);
+    m = ((hy >> 31) & 1) | ((hx >> 30) & 2);
+    if ((iy | ly) == 0) {
+        switch (m) {
+        case 0:
+        case 1: return y;
+        case 2: return 3.141592653589793;
+        case 3: return -3.141592653589793;
+        }
+    }
+    if ((ix | lx) == 0) return hy < 0 ? -1.5707963267948966 : 1.5707963267948966;
+    if (ix == 0x7ff00000) {
+        if (iy == 0x7ff00000) {
+            switch (m) {
+            case 0: return 0.7853981633974483;
+            case 1: return -0.7853981633974483;
+            case 2: return 2.356194490192345;
+            case 3: return -2.356194490192345;
+            }
+        } else {
+            switch (m) {
+            case 0: return 0.0;
+            case 1: return -0.0;
+            case 2: return 3.141592653589793;
+            case 3: return -3.141592653589793;
+            }
+        }
+    }
+    if (iy == 0x7ff00000) return hy < 0 ? -1.5707963267948966 : 1.5707963267948966;
+    k = (int)(iy - ix) >> 20;
+    if (k > 60) z = 1.5707963267948966;
+    else if (hx < 0 && k < -60) z = 0.0;
+    else z = fn_801E9524(__fabs(y / x));
+    switch (m) {
+    case 0: return z;
+    case 1:
+        *(unsigned*)&z ^= 0x80000000;
+        return z;
+    case 2: return 3.141592653589793 - (z - 1.2246467991473532e-16);
+    default: return (z - 1.2246467991473532e-16) - 3.141592653589793;
+    }
+}
+
+extern const double lbl_80202880[];
+extern "C" double fn_801E741C(double x, double y) {
+    int n, hx, hy, hz, ix, iy, i;
+    unsigned sx, lx, ly, lz;
+    hx = *(int*)&x;
+    lx = ((unsigned*)&x)[1];
+    hy = *(int*)&y;
+    ly = ((unsigned*)&y)[1];
+    sx = hx & 0x80000000;
+    hx ^= sx;
+    hy &= 0x7fffffff;
+    if (!(hy | ly) || hx >= 0x7ff00000 || (hy | ((ly | -ly) >> 31)) > 0x7ff00000)
+        return (x*y)/(x*y);
+    if (hx <= hy) {
+        if (hx < hy || lx < ly) return x;
+        if (lx == ly) return lbl_80202880[sx >> 31];
+    }
+    if (hx < 0x100000) {
+        if (!hx) {
+            for (ix = -1043, i = lx; i > 0; i <<= 1) --ix;
+        } else {
+            for (ix = -1022, i = hx << 11; i > 0; i <<= 1) --ix;
+        }
+    } else ix = (hx >> 20) - 1023;
+    if (hy < 0x100000) {
+        if (!hy) {
+            for (iy = -1043, i = ly; i > 0; i <<= 1) --iy;
+        } else {
+            for (iy = -1022, i = hy << 11; i > 0; i <<= 1) --iy;
+        }
+    } else iy = (hy >> 20) - 1023;
+    if (ix >= -1022) hx = 0x100000 | (hx & 0xfffff);
+    else {
+        n = -1022 - ix;
+        if (n <= 31) {
+            hx = (hx << n) | (lx >> (32-n));
+            lx <<= n;
+        } else {
+            hx = lx << (n-32);
+            lx = 0;
+        }
+    }
+    if (iy >= -1022) hy = 0x100000 | (hy & 0xfffff);
+    else {
+        n = -1022 - iy;
+        if (n <= 31) {
+            hy = (hy << n) | (ly >> (32-n));
+            ly <<= n;
+        } else {
+            hy = ly << (n-32);
+            ly = 0;
+        }
+    }
+    n = ix - iy;
+    while (n--) {
+        hz = hx - hy;
+        lz = lx - ly;
+        if (lx < ly) --hz;
+        if (hz < 0) {
+            hx = hx + hx + (lx >> 31);
+            lx += lx;
+        } else {
+            if (!(hz | lz)) return lbl_80202880[sx >> 31];
+            hx = hz + hz + (lz >> 31);
+            lx = lz + lz;
+        }
+    }
+    hz = hx - hy;
+    lz = lx - ly;
+    if (lx < ly) --hz;
+    if (hz >= 0) {
+        hx = hz;
+        lx = lz;
+    }
+    if (!(hx | lx)) return lbl_80202880[sx >> 31];
+    while (hx < 0x100000) {
+        hx = hx + hx + (lx >> 31);
+        lx += lx;
+        --iy;
+    }
+    if (iy >= -1022) {
+        hx = (hx - 0x100000) | ((iy + 1023) << 20);
+        *(int*)&x = hx | sx;
+        ((unsigned*)&x)[1] = lx;
+    } else {
+        n = -1022 - iy;
+        if (n <= 20) {
+            lx = (lx >> n) | (hx << (32-n));
+            hx >>= n;
+        } else if (n <= 31) {
+            lx = (hx << (32-n)) | (lx >> n);
+            hx = sx;
+        } else {
+            lx = hx >> (n-32);
+            hx = sx;
+        }
+        *(int*)&x = hx | sx;
+        ((unsigned*)&x)[1] = lx;
+    }
+    return x;
 }
 
 extern const double lbl_803021D8;
@@ -1141,6 +1725,115 @@ extern "C" double fn_801E9270(double x, double y, int iy) {
     r = lbl_80302260 + z * (lbl_80302268 + z * (lbl_80302270 + z * (lbl_80302278 + lbl_80302280 * z)));
     if (iy == 0) return x + v * (lbl_80302288 + z * r);
     else return x - ((z * (lbl_80302290 * y - v * r) - y) - lbl_80302288 * v);
+}
+
+extern f64 lbl_80202A98[];
+extern "C" f64 fn_801E9310(f64 x, f64 y, int iy) {
+    f64 z, r, v, w, s, t, a;
+    int ix, hx;
+    hx = *(int*)&x;
+    ix = hx & 0x7fffffff;
+    if (ix < 0x3e300000 && (int)x == 0) {
+        if (((iy + 1) | (ix | ((int*)&x)[1])) == 0)
+            { w = __fabs(x); return 1.0 / w; }
+        return iy == 1 ? x : -1.0 / x;
+    }
+    if (ix >= 0x3fe59428) {
+        if (hx < 0) {
+            x = -x;
+            y = -y;
+        }
+        z = 0.7853981633974483 - x;
+        w = 3.061616997868383e-17 - y;
+        x = z + w;
+        y = 0.0;
+    }
+    f64* T = lbl_80202A98;
+    z = x*x;
+    w = z*z;
+    r = T[1]+w*(T[3]+w*(T[5]+w*(T[7]+w*(T[9]+w*T[11]))));
+    v = z*(T[2]+w*(T[4]+w*(T[6]+w*(T[8]+w*(T[10]+w*T[12])))));
+    s = z*x;
+    r = y + z*(s*(r+v)+y);
+    r += T[0]*s;
+    w = x+r;
+    if (ix >= 0x3fe59428) {
+        v = (f64)iy;
+        return (f64)(1-((hx>>30)&2))*(v-2.0*(x-(w*w/(w+v)-r)));
+    }
+    if (iy == 1) return w;
+    z = w;
+    ((int*)&z)[1] = 0;
+    v = r-(z-x);
+    t = a = -1.0/w;
+    ((int*)&t)[1] = 0;
+    s = 1.0+t*z;
+    return t+a*(s+t*v);
+}
+
+extern "C" double fn_801E9524(double x) {
+    static const double atanhi[] = {
+        0.4636476090008061,
+        0.7853981633974483,
+        0.982793723247329,
+        1.5707963267948966
+    };
+    static const double atanlo[] = {
+        2.2698777452961687e-17,
+        3.061616997868383e-17,
+        1.3903311031230998e-17,
+        6.123233995736766e-17
+    };
+    static const double aT[] = {
+        0.3333333333333293,
+        -0.19999999999876483,
+        0.14285714272503466,
+        -0.11111110405462356,
+        0.09090887133436507,
+        -0.0769187620504483,
+        0.06661073137387531,
+        -0.058335701337905735,
+        0.049768779946159324,
+        -0.036531572744216916,
+        0.016285820115365782
+    };
+    double w, s1, s2, z;
+    int ix, hx, id;
+    hx = *(int*)&x;
+    ix = hx & 0x7fffffff;
+    if (ix >= 0x44100000) {
+        if (ix > 0x7ff00000 || (ix == 0x7ff00000 && ((int*)&x)[1])) return x+x;
+        if (hx > 0) return atanhi[3]+atanlo[3];
+        return -atanhi[3]-atanlo[3];
+    }
+    if (ix < 0x3fdc0000) {
+        if (ix < 0x3e200000 && 1.0e300+x > 1.0) return x;
+        id = -1;
+    } else {
+        x = __fabs(x);
+        if (ix < 0x3ff30000) {
+            if (ix < 0x3fe60000) {
+                id = 0;
+                x = (2.0*x-1.0)/(2.0+x);
+            } else {
+                id = 1;
+                x = (x-1.0)/(x+1.0);
+            }
+        } else if (ix < 0x40038000) {
+            id = 2;
+            x = (x-1.5)/(1.0+1.5*x);
+        } else {
+            id = 3;
+            x = -1.0/x;
+        }
+    }
+    z = x*x;
+    w = z*z;
+    s1 = z*(aT[0]+w*(aT[2]+w*(aT[4]+w*(aT[6]+w*(aT[8]+w*aT[10])))));
+    s2 = w*(aT[1]+w*(aT[3]+w*(aT[5]+w*(aT[7]+w*aT[9]))));
+    if (id < 0) return x-x*(s1+s2);
+    z = atanhi[id]-((x*(s1+s2)-atanlo[id])-x);
+    return hx < 0 ? -z : z;
 }
 
 extern "C" double fn_801E973C(double x) {
@@ -1426,23 +2119,108 @@ extern "C" double fn_801E9EE8(double x) {
     }
 }
 
-extern "C" void fn_801E9F60(void) {
-    fn_801E6F54();
+extern "C" double fn_801E9F60(double x) {
+    return fn_801E6F54(x);
 }
 
-extern "C" void fn_801E718C(void);
-extern "C" void fn_801E9F80(void) {
-    fn_801E718C();
+extern "C" double fn_801E718C(double, double);
+extern "C" double fn_801E9F80(double y, double x) {
+    return fn_801E718C(y, x);
 }
 
-extern "C" void fn_801E741C(void);
-extern "C" void fn_801E9FA0(void) {
-    fn_801E741C();
+extern "C" double fn_801E741C(double, double);
+extern "C" double fn_801E9FA0(double x, double y) {
+    return fn_801E741C(x, y);
 }
 
 extern "C" double fn_801E7758(void);
 extern "C" double fn_801E9FC0(void) {
     return fn_801E7758();
+}
+
+extern "C" float lbl_802FEAB0[];
+extern "C" double fn_801E9FE0(double x) {
+    double z;
+    int ix0, m, t, i;
+    unsigned r, t1, s1, ix1, q1;
+    int s0, q;
+    ix0 = ((int*)&x)[0];
+    ix1 = ((unsigned*)&x)[1];
+    if ((ix0 & 0x7ff00000) == 0x7ff00000) {
+        lbl_802FFAA8 = 33;
+        return x*x + x;
+    }
+    if (ix0 <= 0) {
+        if ((ix1 | (ix0 & 0x7fffffff)) == 0) return x;
+        if (ix0 < 0) {
+            lbl_802FFAA8 = 33;
+            return lbl_802FEAB0[0];
+        }
+    }
+    m = ix0 >> 20;
+    if (!m) {
+        while (!ix0) {
+            ix0 |= ix1 >> 11;
+            ix1 <<= 21;
+            m -= 21;
+        }
+        for (i = 0; !(ix0 & 0x100000); i++) ix0 <<= 1;
+        m -= i - 1;
+        ix0 |= ix1 >> (32 - i);
+        ix1 <<= i;
+    }
+    m -= 1023;
+    ix0 = (ix0 & 0xfffff) | 0x100000;
+    if (m & 1) {
+        ix0 += (int)(ix0 + (ix1 >> 31));
+        ix1 += ix1;
+    }
+    m >>= 1;
+    ix0 += (int)(ix0 + (ix1 >> 31));
+    ix1 += ix1;
+    q = q1 = s0 = s1 = 0;
+    for (r = 0x200000; r; r >>= 1) {
+        t = s0 + r;
+        if (t <= ix0) {
+            s0 = t + r;
+            ix0 -= t;
+            q += r;
+        }
+        ix0 += (int)(ix0 + (ix1 >> 31));
+        ix1 += ix1;
+    }
+    for (r = 0x80000000; r; r >>= 1) {
+        t1 = s1 + r;
+        t = s0;
+        if (t < ix0 || (t == ix0 && t1 <= ix1)) {
+            s1 = t1 + r;
+            if ((t1 & 0x80000000) == 0x80000000 && !(s1 & 0x80000000)) s0++;
+            ix0 -= t;
+            if (ix1 < t1) ix0--;
+            ix1 -= t1;
+            q1 += r;
+        }
+        ix0 += (int)(ix0 + (ix1 >> 31));
+        ix1 += ix1;
+    }
+    if (ix0 | ix1) {
+        z = 1.0 - 1e-300;
+        if (z >= 1.0) {
+            z = 1.0 + 1e-300;
+            if (q1 == 0xffffffff) {
+                q1 = 0;
+                q++;
+            } else if (z > 1.0) q1 += 2;
+            else q1 += q1 & 1;
+        }
+    }
+    ix0 = (q >> 1) + 0x3fe00000;
+    ix1 = q1 >> 1;
+    if ((q & 1) == 1) ix1 |= 0x80000000;
+    ix0 += m << 20;
+    ((int*)&z)[0] = ix0;
+    ((unsigned*)&z)[1] = ix1;
+    return z;
 }
 
 extern "C" float fn_801EA204(float x) {
@@ -1488,9 +2266,9 @@ extern "C" int fn_801EA2B8(double f1_param) {
     return 4;
 }
 
-extern "C" void fn_801E9FE0(void);
-extern "C" void fn_801EA338(void) {
-    fn_801E9FE0();
+extern "C" double fn_801E9FE0(double);
+extern "C" double fn_801EA338(double x) {
+    return fn_801E9FE0(x);
 }
 
 extern "C" void fn_801EA358(unsigned char* param_1) {

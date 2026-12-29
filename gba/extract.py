@@ -50,15 +50,20 @@ def navi(disc):
         raw = data[f'Navi/{key}/marv_load.bin']
         table, start = (0x190, 0x1a4) if i == 7 else (0x1ac, 0x1cc)
         end = word(raw, table) - 0x02000000
+        stop = word(raw, table + 8) - 0x02000000
         stage = unpack(raw[:end], start)
         if pack(stage) != raw[start:end]:
             raise ValueError(f'{key}: loader LZ10 round trip failed')
-        clients[key] = word(raw, start - 4), stage
+        if word(raw, start - 8) != 0x02000000 + start or word(raw, table + 4) != 0x0203E000:
+            raise ValueError(f'{key}: unexpected loader layout')
+        # The variant runs from the loader blob, a compressed client stage and a
+        # separately loaded resident stage. Keep the three address ranges.
+        clients[key] = [(0x02000000, raw), (word(raw, start - 4), stage), (word(raw, table + 4), raw[end:stop])]
     for i in range(12):
         key = f'C_{i:02}'
         # Code crosses the end of part 1. Parts 2–6 are LZ10 continuations.
         course = b''.join(data[f'Navi/RULE0/{key}/marvbin_{n}.bin'] for n in range(1, 7))
         if len(course) != 0x35000:
             raise ValueError(f'{key}: incomplete course')
-        clients[key] = 0x02000000, course
+        clients[key] = [(0x02000000, course)]
     return clients

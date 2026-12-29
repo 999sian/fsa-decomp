@@ -29,7 +29,12 @@ extern "C" void fn_801D0F40(char* p);
 extern "C" void __construct_array(void* ptr, void* ctor, void* dtor, u32 size, u32 n);
 extern "C" void __ct__Q29JGeometry8TVec2_f_Fv();
 extern f32 lbl_8053F5FC;
+extern f32 lbl_8053F600;
+extern f32 lbl_8053F604;
 extern f32 lbl_8053F608;
+extern f32 lbl_8053F60C;
+extern f32 lbl_8053F610;
+extern f64 lbl_8053F618;
 struct Fsob8B10 { u8 pad[0x24]; void* m24; };
 extern Fsob8B10* gGraphicsMgr;
 
@@ -178,101 +183,470 @@ static inline void fsobCalcPoint(FsobPath* path, u8 seg, u8 step, JGeometry::TVe
         break;
     }
     }
+         out->set(x, y);
+ }
+
+ static inline void fsobCalcPointP(FsobPath* path, u8 seg, u8 step, JGeometry::TVec2<f32>* out) {
+    char* q = (char*)path + (s32)seg * 8;
+    const f32* px1 = (const f32*)(q + 0x2b0);
+    const f32* py1 = (const f32*)(q + 0x2b4);
+    const f32* px2 = (const f32*)(q + 0x2b8);
+    const f32* py2 = (const f32*)(q + 0x2bc);
+    const f32* px0 = (const f32*)(q + 0x2a8);
+    const f32* py0 = (const f32*)(q + 0x2ac);
+    const f32* px3 = (const f32*)(q + 0x2c0);
+    const f32* py3 = (const f32*)(q + 0x2c4);
+    f32 x, y;
+    switch (step) {
+    case 0: x = *px1; y = *py1; break;
+    case 16: x = *px2; y = *py2; break;
+    default: {
+        f32 x0, y0, x1, y1, x2, y2, x3, y3;
+        if (seg == 0) { x0 = *(const f32*)((const char*)path + 0x2b0); y0 = *(const f32*)((const char*)path + 0x2b4); }
+        else { x0 = *px0; y0 = *py0; }
+        x1 = *px1; y1 = *py1;
+        x2 = *px2; y2 = *py2;
+        if (seg == path->pointCount - 2) { x3 = x2; y3 = y2; }
+        else { x3 = *px3; y3 = *py3; }
+        f32 t = 0.0625f * (f32)step;
+        y = fn_801CD6D8(y0, y1, y2, y3, t);
+        x = fn_801CD6D8(x0, x1, x2, x3, t);
+        break;
+    }
+    }
     out->set(x, y);
 }
+static inline void fsobCalcPointQ(FsobPath* path, u8 seg, u8 step, JGeometry::TVec2<f32>* out) {
+    u8* q = (u8*)path + (s32)seg * 8;
+    const f32* px1 = (const f32*)(q + 0x2b0);
+    const f32* py1 = (const f32*)(q + 0x2b4);
+    const f32* px2 = (const f32*)(q + 0x2b8);
+    const f32* py2 = (const f32*)(q + 0x2bc);
+    const f32* px0 = (const f32*)(q + 0x2a8);
+    const f32* py0 = (const f32*)(q + 0x2ac);
+    const f32* px3 = (const f32*)(q + 0x2c0);
+    const f32* py3 = (const f32*)(q + 0x2c4);
+    f32 x, y;
+    switch (step) {
+    case 0: x = *px1; y = *py1; break;
+    case 16: x = *px2; y = *py2; break;
+    default: {
+        f32 x0, y0, x1, y1, x2, y2, x3, y3;
+        if (seg == 0) { x0 = *(const f32*)((const char*)path + 0x2b0); y0 = *(const f32*)((const char*)path + 0x2b4); }
+        else { x0 = *px0; y0 = *py0; }
+        x1 = *px1; y1 = *py1;
+        x2 = *px2; y2 = *py2;
+        if (seg == path->pointCount - 2) { x3 = x2; y3 = y2; }
+        else { x3 = *px3; y3 = *py3; }
+        f32 t = 0.0625f * (f32)step;
+        y = fn_801CD6D8(y0, y1, y2, y3, t);
+        x = fn_801CD6D8(x0, x1, x2, x3, t);
+        break;
+    }
+    }
+    out->set(x, y);
+}
+static inline void fsobCalcPointR(FsobPath* path, u8 seg, u8 step, JGeometry::TVec2<f32>* out) {
+    FsobPath* q = (FsobPath*)((char*)path + (s32)seg * 8);
+    const f32* px1 = &q->points[0].x;
+    const f32* py1 = &q->points[0].y;
+    const f32* px2 = &q->points[1].x;
+    const f32* py2 = &q->points[1].y;
+    const f32* px0 = &q->points[-1].x;
+    const f32* py0 = &q->points[-1].y;
+    const f32* px3 = &q->points[2].x;
+    const f32* py3 = &q->points[2].y;
+    f32 x, y;
+    switch (step) {
+    case 0: x = *px1; y = *py1; break;
+    case 16: x = *px2; y = *py2; break;
+    default: {
+        f32 x0, y0, x1, y1, x2, y2, x3, y3;
+        if (seg == 0) { x0 = *(const f32*)((const char*)path + 0x2b0); y0 = *(const f32*)((const char*)path + 0x2b4); }
+        else { x0 = *px0; y0 = *py0; }
+        x1 = *px1; y1 = *py1;
+        x2 = *px2; y2 = *py2;
+        if (seg == path->pointCount - 2) { x3 = x2; y3 = y2; }
+        else { x3 = *px3; y3 = *py3; }
+        f32 t = 0.0625f * (f32)step;
+        y = fn_801CD6D8(y0, y1, y2, y3, t);
+        x = fn_801CD6D8(x0, x1, x2, x3, t);
+        break;
+    }
+    }
+    out->set(x, y);
+}
+static inline void fsobCalcPointS(FsobPath* path, u8 seg, u8 step, JGeometry::TVec2<f32>* out) {
+    FsobPath* q = (FsobPath*)((char*)path + (s32)seg * 8);
+    f32 x, y;
+    switch (step) {
+    case 0: x = q->points[0].x; y = q->points[0].y; break;
+    case 16: x = q->points[1].x; y = q->points[1].y; break;
+    default: {
+        f32 x0, y0, x1, y1, x2, y2, x3, y3;
+        if (seg == 0) { x0 = *(const f32*)((const char*)path + 0x2b0); y0 = *(const f32*)((const char*)path + 0x2b4); }
+        else { x0 = q->points[-1].x; y0 = q->points[-1].y; }
+        x1 = q->points[0].x; y1 = q->points[0].y;
+        x2 = q->points[1].x; y2 = q->points[1].y;
+        if (seg == path->pointCount - 2) { x3 = x2; y3 = y2; }
+        else { x3 = q->points[2].x; y3 = q->points[2].y; }
+        f32 t = 0.0625f * (f32)step;
+        y = fn_801CD6D8(y0, y1, y2, y3, t);
+        x = fn_801CD6D8(x0, x1, x2, x3, t);
+        break;
+    }
+    }
+    out->set(x, y);
+}
+static inline void fsobCalcPointT(FsobPath* path, u8 seg, u8 step, JGeometry::TVec2<f32>* out) {
+    u32 q = (u32)path + (s32)seg * 8;
+    const f32* px1 = (const f32*)(q + 0x2b0);
+    const f32* py1 = (const f32*)(q + 0x2b4);
+    const f32* px2 = (const f32*)(q + 0x2b8);
+    const f32* py2 = (const f32*)(q + 0x2bc);
+    const f32* px0 = (const f32*)(q + 0x2a8);
+    const f32* py0 = (const f32*)(q + 0x2ac);
+    const f32* px3 = (const f32*)(q + 0x2c0);
+    const f32* py3 = (const f32*)(q + 0x2c4);
+    f32 x, y;
+    switch (step) {
+    case 0: x = *px1; y = *py1; break;
+    case 16: x = *px2; y = *py2; break;
+    default: {
+        f32 x0, y0, x1, y1, x2, y2, x3, y3;
+        if (seg == 0) { x0 = *(const f32*)((const char*)path + 0x2b0); y0 = *(const f32*)((const char*)path + 0x2b4); }
+        else { x0 = *px0; y0 = *py0; }
+        x1 = *px1; y1 = *py1;
+        x2 = *px2; y2 = *py2;
+        if (seg == path->pointCount - 2) { x3 = x2; y3 = y2; }
+        else { x3 = *px3; y3 = *py3; }
+        f32 t = 0.0625f * (f32)step;
+        y = fn_801CD6D8(y0, y1, y2, y3, t);
+        x = fn_801CD6D8(x0, x1, x2, x3, t);
+        break;
+    }
+    }
+    out->set(x, y);
+}
+static inline void fsobCalcPointRaw(FsobPath* path, u8 seg, u8 step, JGeometry::TVec2<f32>* out) {
+    char* q = (char*)path + (s32)seg * 8;
+    f32 x, y;
+    switch (step) {
+    case 0: x = *(f32*)(q + 0x2b0); y = *(f32*)(q + 0x2b4); break;
+    case 16: x = *(f32*)(q + 0x2b8); y = *(f32*)(q + 0x2bc); break;
+    default: {
+        f32 x0, y0, x1, y1, x2, y2, x3, y3;
+        if (seg == 0) { x0 = *(f32*)((char*)path + 0x2b0); y0 = *(f32*)((char*)path + 0x2b4); }
+        else { x0 = *(f32*)(q + 0x2a8); y0 = *(f32*)(q + 0x2ac); }
+        x1 = *(f32*)(q + 0x2b0); y1 = *(f32*)(q + 0x2b4);
+        x2 = *(f32*)(q + 0x2b8); y2 = *(f32*)(q + 0x2bc);
+        if (seg == path->pointCount - 2) { x3 = x2; y3 = y2; }
+        else { x3 = *(f32*)(q + 0x2c0); y3 = *(f32*)(q + 0x2c4); }
+        f32 t = 0.0625f * (f32)step;
+        y = fn_801CD6D8(y0, y1, y2, y3, t);
+        x = fn_801CD6D8(x0, x1, x2, x3, t);
+        break;
+    }
+    }
+    out->set(x, y);
+}
+static inline void fsobCalcPointRaw2(FsobPath* path, u8 seg, u8 step, JGeometry::TVec2<f32>* out) {
+    f32 x, y;
+    switch (step) {
+    case 0: x = *(f32*)((char*)path + (s32)seg * 8 + 0x2b0); y = *(f32*)((char*)path + (s32)seg * 8 + 0x2b4); break;
+    case 16: x = *(f32*)((char*)path + (s32)seg * 8 + 0x2b8); y = *(f32*)((char*)path + (s32)seg * 8 + 0x2bc); break;
+    default: {
+        f32 x0, y0, x1, y1, x2, y2, x3, y3;
+        if (seg == 0) { x0 = *(f32*)((char*)path + 0x2b0); y0 = *(f32*)((char*)path + 0x2b4); }
+        else { x0 = *(f32*)((char*)path + (s32)seg * 8 + 0x2a8); y0 = *(f32*)((char*)path + (s32)seg * 8 + 0x2ac); }
+        x1 = *(f32*)((char*)path + (s32)seg * 8 + 0x2b0); y1 = *(f32*)((char*)path + (s32)seg * 8 + 0x2b4);
+        x2 = *(f32*)((char*)path + (s32)seg * 8 + 0x2b8); y2 = *(f32*)((char*)path + (s32)seg * 8 + 0x2bc);
+        if (seg == path->pointCount - 2) { x3 = x2; y3 = y2; }
+        else { x3 = *(f32*)((char*)path + (s32)seg * 8 + 0x2c0); y3 = *(f32*)((char*)path + (s32)seg * 8 + 0x2c4); }
+        f32 t = 0.0625f * (f32)step;
+        y = fn_801CD6D8(y0, y1, y2, y3, t);
+        x = fn_801CD6D8(x0, x1, x2, x3, t);
+        break;
+    }
+    }
+    out->set(x, y);
+}
+static inline void fsobCalcPointRaw3(FsobPath* path, u8 seg, u8 step, JGeometry::TVec2<f32>* out) {
+    char* q = (char*)path + seg * 8 + 0x2b0;
+    f32 x, y;
+    switch (step) {
+    case 0: x = *(f32*)(q + 0); y = *(f32*)(q + 4); break;
+    case 16: x = *(f32*)(q + 8); y = *(f32*)(q + 12); break;
+    default: {
+        f32 x0, y0, x1, y1, x2, y2, x3, y3;
+        if (seg == 0) { x0 = *(f32*)((char*)path + 0x2b0); y0 = *(f32*)((char*)path + 0x2b4); }
+        else { x0 = *(f32*)(q - 8); y0 = *(f32*)(q - 4); }
+        x1 = *(f32*)(q + 0); y1 = *(f32*)(q + 4);
+        x2 = *(f32*)(q + 8); y2 = *(f32*)(q + 12);
+        if (seg == path->pointCount - 2) { x3 = x2; y3 = y2; }
+        else { x3 = *(f32*)(q + 16); y3 = *(f32*)(q + 20); }
+        f32 t = 0.0625f * (f32)step;
+        y = fn_801CD6D8(y0, y1, y2, y3, t);
+        x = fn_801CD6D8(x0, x1, x2, x3, t);
+        break;
+    }
+    }
+    out->set(x, y);
+}
+static inline void fsobSampleLbl(FsobPath* path, u8 seg, u8 step, f32& outX, f32& outY) {
+     f32 x3, y3;
+     f32 x1, y1;
+     f32 x0, y0;
+     f32 x, y;
+     switch (step) {
+     case 0:
+         x = path->points[seg].x;
+         y = path->points[seg].y;
+         break;
+     case 16:
+         x = path->points[seg + 1].x;
+         y = path->points[seg + 1].y;
+         break;
+     default: {
+         if (seg == 0) {
+             x0 = path->points[0].x;
+             y0 = path->points[0].y;
+         } else {
+             x0 = path->points[seg - 1].x;
+             y0 = path->points[seg - 1].y;
+         }
+         x1 = path->points[seg].x;
+         y1 = path->points[seg].y;
+         f32 x2 = path->points[seg + 1].x;
+         f32 y2 = path->points[seg + 1].y;
+         if (seg == path->pointCount - 2) {
+             x3 = path->points[seg + 1].x;
+             y3 = path->points[seg + 1].y;
+         } else {
+             x3 = path->points[seg + 2].x;
+             y3 = path->points[seg + 2].y;
+         }
+         f32 t = lbl_8053F604 * (f32)step;
+         y = fn_801CD6D8(y0, y1, y2, y3, t);
+         x = fn_801CD6D8(x0, x1, x2, x3, t);
+         break;
+     }
+     }
+     outX = x;
+     outY = y;
+ }
 
-extern "C" void fn_801E801C(char* p) {
+ static inline void fsobSampleAddr(FsobPath* path, u8 seg, u8 step, f32& outX, f32& outY) {
+     const f32* px1 = &path->points[seg].x;
+     const f32* py1 = &path->points[seg].y;
+     const f32* px2 = &path->points[seg + 1].x;
+     const f32* py2 = &path->points[seg + 1].y;
+     const f32* px0 = &path->points[seg - 1].x;
+     const f32* py0 = &path->points[seg - 1].y;
+     const f32* px3 = &path->points[seg + 2].x;
+     const f32* py3 = &path->points[seg + 2].y;
+     f32 x, y;
+     switch (step) {
+     case 0:
+         x = *px1;
+         y = *py1;
+         break;
+     case 16:
+         x = *px2;
+         y = *py2;
+         break;
+     default: {
+         f32 x0, y0, x1, y1, x2, y2, x3, y3;
+         if (seg == 0) {
+             x0 = path->points[0].x;
+             y0 = path->points[0].y;
+         } else {
+             x0 = *px0;
+             y0 = *py0;
+         }
+         u8 n = path->pointCount;
+         x2 = *px2;
+         y2 = *py2;
+         x1 = *px1;
+         y1 = *py1;
+         if (seg == n - 2) {
+             x3 = x2;
+             y3 = y2;
+         } else {
+             x3 = *px3;
+             y3 = *py3;
+         }
+         f32 t = 0.0625f * (f32)step;
+         y = fn_801CD6D8(y0, y1, y2, y3, t);
+         x = fn_801CD6D8(x0, x1, x2, x3, t);
+         break;
+     }
+     }
+     outX = x;
+     outY = y;
+ }
+
+ static inline f32 fsobSqrtLbl(f32 x) {
+     if (x <= lbl_8053F5FC)
+         return x;
+     f32 y = __frsqrte(x);
+     y = lbl_8053F60C * y * (lbl_8053F610 - x * (y * y));
+     return x * y;
+ }
+
+ extern "C" void fn_801E801C(char* p) {
     static f32 radius = -256.0f;
     if (*(s32*)(p + 0x248) == 0) {
         fn_801EA108(fn_801E9AFC(), p + 0xc, *(s16*)(p + 0x3bc), radius);
     }
 }
 
-#pragma opt_propagation off
+#pragma opt_common_subs off
 extern "C" void fn_801E8080(FsobPath* self) {
- char* p=(char*)self;
- JGeometry::TVec2<f32> pos;
- f32 length=0.0f,lastX,lastY;
- volatile s32 count=(*(u8*)(p+0x2ad)-1)*32+2;
- u8 split=0;
- f32 normal=*(f32*)((char*)fn_801E9AFC()+0x178);
- f32 special=*(f32*)((char*)fn_801E9AFC()+0x17c);
- f32 tilt=normal;
- if(*(u8*)(p+0x3b0)==0 && *(f32*)(p+0x3b4)==0.0f) { fn_801EA344(fn_801E9AFC()); }
- else { fn_801EA304(fn_801E9AFC()); tilt=special; if(!(*(u32*)(p+0x230)&0x4000)) split=1; }
- if(split) {
- s32 steps=(u8)(1.0f+*(f32*)(p+0x3b4));
- s32 first=*(u8*)(p+0x3b0)*32+steps*2+2;
- GXBegin((GXPrimitive)0x98,GX_VTXFMT0,first);
- pos.set(*(f32*)(p+0x2b0),*(f32*)(p+0x2b4));
- s32 emitted=0;
- u8 end=*(u8*)(p+0x3b0);
- for(u8 seg=0;seg<=end;seg++) {
- char* q=p+seg*8;
- for(u8 step=1;step<=16;step++) {
- f32 x,y; fsobSample(p,seg,step,x,y);
- f32 dy=y-pos.y,dx=x-pos.x;
- if(seg==0 && step==1) {lastX=dx;lastY=dy;}
- { s32 b=(s32)(JMath::atanTable_.atan2Radian(dx,dy)*10430.4f);
-s32 a=(s32)(JMath::atanTable_.atan2Radian(lastX,lastY)*10430.4f);
-fn_801E8B1C(p,&pos.x,a,b,length,special); }
- pos.set(x,y); lastX=dx;lastY=dy;
- length+=JGeometry::TUtilf::sqrt(dx*dx+dy*dy);
- emitted+=2;
- if(emitted>=first-2) goto first_done;
- }}
- first_done:
- f32 d=JGeometry::TUtilf::sqrt(lastX*lastX+lastY*lastY);
- f32 partial=length-d;
- partial+=d*(*(f32*)(p+0x3b4)-(u8)*(f32*)(p+0x3b4));
- { s32 b=(s32)(JMath::atanTable_.atan2Radian(lastX,lastY)*10430.4f);
-s32 a=(s32)(JMath::atanTable_.atan2Radian(lastX,lastY)*10430.4f);
-fn_801E8B1C(p,(f32*)(p+0xc),a,b,partial,special); }
- fn_801EA344(fn_801E9AFC());
- GXBegin((GXPrimitive)0x98,GX_VTXFMT0,count-first+4);
- { s32 b=(s32)(JMath::atanTable_.atan2Radian(lastX,lastY)*10430.4f);
-s32 a=(s32)(JMath::atanTable_.atan2Radian(lastX,lastY)*10430.4f);
-fn_801E8B1C(p,(f32*)(p+0xc),a,b,partial,normal); }
- u8 start=*(u8*)(p+0x3b0);
- s32 begin=steps+1;
- s32 finish=*(u8*)(p+0x2ad)-1;
- for(u8 seg=start;seg<finish;seg++) {
- char* q=p+seg*8;
- for(u8 step=1;step<=16;step++) {
- if(seg<=start && step<begin) continue;
- f32 x,y; fsobSample(p,seg,step,x,y);
- f32 dy=y-pos.y,dx=x-pos.x;
- { s32 b=(s32)(JMath::atanTable_.atan2Radian(dx,dy)*10430.4f);
-s32 a=(s32)(JMath::atanTable_.atan2Radian(lastX,lastY)*10430.4f);
-fn_801E8B1C(p,&pos.x,a,b,length,normal); }
- pos.set(x,y);lastX=dx;lastY=dy;
- length+=JGeometry::TUtilf::sqrt(dx*dx+dy*dy);
- }}
- { s32 b=(s32)(JMath::atanTable_.atan2Radian(lastX,lastY)*10430.4f);
-s32 a=(s32)(JMath::atanTable_.atan2Radian(lastX,lastY)*10430.4f);
-fn_801E8B1C(p,&pos.x,a,b,length,normal); }
- } else {
- GXBegin((GXPrimitive)0x98,GX_VTXFMT0,count);
- pos.set(*(f32*)(p+0x2b0),*(f32*)(p+0x2b4));
- s32 end=*(u8*)(p+0x2ad)-1;
- for(u8 seg=0;seg<end;seg++) {
- char* q=p+seg*8;
- for(u8 step=1;step<=16;step++) {
- f32 x,y; fsobSample(p,seg,step,x,y);
- f32 dy=y-pos.y,dx=x-pos.x;
- if(seg==0 && step==1) {lastX=dx;lastY=dy;}
- { s32 b=(s32)(JMath::atanTable_.atan2Radian(dx,dy)*10430.4f);
-s32 a=(s32)(JMath::atanTable_.atan2Radian(lastX,lastY)*10430.4f);
-fn_801E8B1C(p,&pos.x,a,b,length,tilt); }
- pos.set(x,y);lastX=dx;lastY=dy;
- length+=JGeometry::TUtilf::sqrt(dx*dx+dy*dy);
- }}
- { s32 b=(s32)(JMath::atanTable_.atan2Radian(lastX,lastY)*10430.4f);
-s32 a=(s32)(JMath::atanTable_.atan2Radian(lastX,lastY)*10430.4f);
-fn_801E8B1C(p,&pos.x,a,b,length,tilt); }
- }
+    char* p = (char*)self;
+    f32 length = 0.0f;
+    f32 lastX, lastY;
+    s32 steps;
+    s32 count = (*(u8*)(p + 0x2ad) - 1) * 32 + 2;
+    JGeometry::TVec2<f32> pos;
+    u8 split = 0;
+    f32 normal = *(f32*)((char*)fn_801E9AFC() + 0x178);
+    f32 special = *(f32*)((char*)fn_801E9AFC() + 0x17c);
+    f32 tilt = normal;
+    if (*(u8*)(p + 0x3b0) == 0 && *(f32*)(p + 0x3b4) == 0.0f) {
+        fn_801EA344(fn_801E9AFC());
+    } else {
+        fn_801EA304(fn_801E9AFC());
+        tilt = special;
+        if (!(*(u32*)(p + 0x230) & 0x4000)) split = 1;
+    }
+    if (split) {
+        steps = (s32)(u8)(1.0f + *(f32*)(p + 0x3b4));
+        s32 first = *(u8*)(p + 0x3b0) * 32 + steps * 2 + 2;
+        GXBegin((GXPrimitive)0x98, GX_VTXFMT0, first);
+        pos.set(*(f32*)(p + 0x2b0), *(f32*)(p + 0x2b4));
+        s32 emitted = 0;
+        u8 end = *(u8*)(p + 0x3b0);
+        for (u8 seg = 0; seg <= end; seg++) {
+            for (u8 step = 1; step <= 16; step++) {
+                JGeometry::TVec2<f32> pt;
+                fsobCalcPointRaw2(self, seg, step, &pt);
+                f32 x = pt.x;
+                f32 y = pt.y;
+                f32 dx = x - pos.x;
+                f32 dy = y - pos.y;
+                if (seg == 0 && step == 1) { lastX = dx; lastY = dy; }
+                f32 ang = JMath::atanTable_.atan2Radian(dx, dy);
+                ang *= 10430.4f;
+                s32 b = (s32)ang;
+                ang = JMath::atanTable_.atan2Radian(lastX, lastY);
+                ang *= 10430.4f;
+                s32 a = (s32)ang;
+                fn_801E8B1C(p, &pos.x, a, b, length, special);
+                pos.set(x, y);
+                lastX = dx;
+                lastY = dy;
+                length += JGeometry::TUtilf::sqrt(dx * dx + dy * dy);
+                emitted += 2;
+                if (emitted >= first - 2) goto first_done;
+            }
+        }
+    first_done:;
+        f32 d = JGeometry::TUtilf::sqrt(lastX * lastX + lastY * lastY);
+        f32 partial = length - d;
+        partial += d * (*(f32*)(p + 0x3b4) - (u8)*(f32*)(p + 0x3b4));
+        {
+            f32 ang = JMath::atanTable_.atan2Radian(lastX, lastY);
+            ang *= 10430.4f;
+            s32 b = (s32)ang;
+            ang = JMath::atanTable_.atan2Radian(lastX, lastY);
+            ang *= 10430.4f;
+            s32 a = (s32)ang;
+            fn_801E8B1C(p, (f32*)(p + 0xc), a, b, partial, special);
+        }
+        fn_801EA344(fn_801E9AFC());
+        GXBegin((GXPrimitive)0x98, GX_VTXFMT0, count - first + 4);
+        {
+            f32 ang = JMath::atanTable_.atan2Radian(lastX, lastY);
+            ang *= 10430.4f;
+            s32 b = (s32)ang;
+            ang = JMath::atanTable_.atan2Radian(lastX, lastY);
+            ang *= 10430.4f;
+            s32 a = (s32)ang;
+            fn_801E8B1C(p, (f32*)(p + 0xc), a, b, partial, normal);
+        }
+        u8 start = *(u8*)(p + 0x3b0);
+        s32 begin = steps + 1;
+        s32 finish = *(u8*)(p + 0x2ad) - 1;
+        for (u8 seg = start; seg < finish; seg++) {
+            for (u8 step = 1; step <= 16; step++) {
+                if (seg <= start && step < begin) continue;
+                JGeometry::TVec2<f32> pt;
+                fsobCalcPointRaw2(self, seg, step, &pt);
+                f32 x = pt.x;
+                f32 y = pt.y;
+                f32 dx = x - pos.x;
+                f32 dy = y - pos.y;
+                f32 ang = JMath::atanTable_.atan2Radian(dx, dy);
+                ang *= 10430.4f;
+                s32 b = (s32)ang;
+                ang = JMath::atanTable_.atan2Radian(lastX, lastY);
+                ang *= 10430.4f;
+                s32 a = (s32)ang;
+                fn_801E8B1C(p, &pos.x, a, b, length, normal);
+                pos.set(x, y);
+                lastX = dx;
+                lastY = dy;
+                length += JGeometry::TUtilf::sqrt(dx * dx + dy * dy);
+            }
+        }
+        {
+            f32 ang = JMath::atanTable_.atan2Radian(lastX, lastY);
+            ang *= 10430.4f;
+            s32 b = (s32)ang;
+            ang = JMath::atanTable_.atan2Radian(lastX, lastY);
+            ang *= 10430.4f;
+            s32 a = (s32)ang;
+            fn_801E8B1C(p, &pos.x, a, b, length, normal);
+        }
+    } else {
+        GXBegin((GXPrimitive)0x98, GX_VTXFMT0, count);
+        pos.set(*(f32*)(p + 0x2b0), *(f32*)(p + 0x2b4));
+        s32 end = *(u8*)(p + 0x2ad) - 1;
+        for (u8 seg = 0; seg < end; seg++) {
+            for (u8 step = 1; step <= 16; step++) {
+                JGeometry::TVec2<f32> pt;
+                fsobCalcPointRaw2(self, seg, step, &pt);
+                f32 x = pt.x;
+                f32 y = pt.y;
+                f32 dx = x - pos.x;
+                f32 dy = y - pos.y;
+                if (seg == 0 && step == 1) { lastX = dx; lastY = dy; }
+                f32 ang = JMath::atanTable_.atan2Radian(dx, dy);
+                ang *= 10430.4f;
+                s32 b = (s32)ang;
+                ang = JMath::atanTable_.atan2Radian(lastX, lastY);
+                ang *= 10430.4f;
+                s32 a = (s32)ang;
+                fn_801E8B1C(p, &pos.x, a, b, length, tilt);
+                pos.set(x, y);
+                lastX = dx;
+                lastY = dy;
+                length += JGeometry::TUtilf::sqrt(dx * dx + dy * dy);
+            }
+        }
+        {
+            f32 ang = JMath::atanTable_.atan2Radian(lastX, lastY);
+            ang *= 10430.4f;
+            s32 b = (s32)ang;
+            ang = JMath::atanTable_.atan2Radian(lastX, lastY);
+            ang *= 10430.4f;
+            s32 a = (s32)ang;
+            fn_801E8B1C(p, &pos.x, a, b, length, tilt);
+        }
+    }
 }
-#pragma opt_propagation reset
+#pragma opt_common_subs reset
 extern f32 lbl_8053F5F8;
 extern f32 lbl_8053F600;
 extern f32 lbl_8053F60C;
@@ -308,51 +682,66 @@ static inline void fsobEmitVert(f32 px, f32 py, f32 base, f32 dx, f32 dy, f32 u,
 }
 static s8 lbl_8053AC44;
 static f32 lbl_8053AC40;
+#pragma push
+#pragma opt_lifetimes off
+#pragma opt_propagation off
 extern "C" void fn_801E8B1C(void* p0, f32* pos, s32 a, s32 b, f32 scale, f32 tilt) {
-    if (lbl_8053AC44 == 0) {
+    if (!lbl_8053AC44) {
         lbl_8053AC44 = 1;
         lbl_8053AC40 = -256.0f;
     }
-    f32 u0, sA, f, cA, cq, sq, base, sk;
-    JGeometry::TVec2<f32> delta;
-    JGeometry::TVec2<f32> center;
-    u16 ua = (u16)a;
+    f32 u1, r1, r2, px, py, u0, sA, f, cA, cq, sq, base, sk;
+    s16 d;
+    const int ua = (u16)a;
     f32 t = 0.5f * (f32)(ua + (u16)b);
-    s32 idx = (s32)(t + (t > lbl_8053F5FC ? 0.5f : -0.5f));
-    center.y = pos[1];
-    center.x = pos[0];
-    s16 d = (s16)((s16)idx - a);
-    base = lbl_8053AC40;
+    u0 = (t > lbl_8053F5FC ? 0.5f : -0.5f);
+    const char* sine = (const char*)&JMath::sincosTable_.mTable[0].first;
+    const char* cosine = (const char*)&JMath::sincosTable_.mTable[0].second;
+    int mid = (ua >> 5) * 8;
+    sA = *(const f32*)(sine + mid);
+    cA = *(const f32*)(cosine + mid);
+    mid = (int)(t + u0);
     u0 = 1.0f;
     sk = scale * (u0 / (4.0f * tilt));
-    sA = JMath::sincosTable_.mTable[ua >> 5].first;
-    cA = JMath::sincosTable_.mTable[ua >> 5].second;
-    f = fsobMiterScale(u0, d);
-    s16 q = (s16)(d - 0x4000);
-    cq = JMath::sincosTable_.mTable[(u16)(s16)-q >> 5].second;
-    sq = JMath::sincosTable_.mTable[(u16)(s16)-q >> 5].first;
-    f32 u1 = 0.0f;
-    delta.y = sA * sq + cA * cq;
-    delta.x = sA * cq - cA * sq;
-    cA = delta.y * f;
-    sA = delta.x * f;
+    py = pos[1];
+    px = pos[0];
+    d = (s16)mid - a;
+    r2 = lbl_8053F624;
+    base = lbl_8053AC40;
+    u1 = 0.0f;
+    r1 = JMath::sincosTable_.mTable[(u16)d >> 5].second;
+    r1 = u0 / r1;
+    const s16 idx = (s16)(d - 0x4000);
+    cq = JMath::sincosTable_.mTable[(u16)(s16)-idx >> 5].second;
+    sq = JMath::sincosTable_.mTable[(u16)(s16)-idx >> 5].first;
+    f = r2 * r1;
+    r1 = cA * cq;
+    r2 = cA * sq;
+    cA = sA * sq + r1;
+    sA = sA * cq - r2;
+    cA *= f;
+    sA *= f;
     volatile PPCWGPipe* fifo = (volatile PPCWGPipe*)GXFIFO_ADDR;
-    fifo->f32 = center.x + sA;
-    fifo->f32 = base + (center.y + cA);
+    r2 = py + cA;
+    r1 = px + sA;
+    f = -sA;
+    sA = base + r2;
+    fifo->f32 = r1;
+    cA = -cA;
+    r1 = px + f;
+    fifo->f32 = sA;
+    r2 = py + cA;
     fifo->f32 = base;
     fifo->f32 = u0;
+    r2 = base + r2;
     fifo->f32 = sk;
-    f = -sA;
-    cA = -cA;
-    fifo->f32 = center.x + f;
-    fifo->f32 = base + (center.y + cA);
+    fifo->f32 = r1;
+    fifo->f32 = r2;
     fifo->f32 = base;
     fifo->f32 = u1;
     fifo->f32 = sk;
 }
-#pragma opt_propagation reset
-#pragma opt_lifetimes reset
-
+#pragma pop
 extern "C" f32 fn_801CD6D8(f32 p0, f32 p1, f32 p2, f32 p3, f32 t);
 extern "C" void fn_801E9C00(s16 angle, f32* out);
 extern f32 lbl_8053F604;

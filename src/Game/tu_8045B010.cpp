@@ -17,12 +17,11 @@ extern "C" u16 fn_8045B010(void* const* base, JAISoundID id) {
     const SoundInfo_8045A640* info = reinterpret_cast<const SoundInfo_8045A640*>(base - 1);
     return fn_8045AD64(info, id);
 }
-#pragma optimization_level 4
+#pragma exceptions off
 extern "C" u16 fn_8045B018(void* const* base, JAISoundID id) {
-    const SoundInfo_8045A640* info = reinterpret_cast<const SoundInfo_8045A640*>(base - 1);
-    return fn_8045ABC8(info, id);
+    return fn_8045ABC8(reinterpret_cast<const SoundInfo_8045A640*>(base - 1), id);
 }
-#pragma optimization_level reset
+#pragma exceptions reset
 extern "C" void* fn_8045B020(u8* streamMgr, s16 deleteFlag) {
     // Adjust from JAIStreamDataMgr to the owning SoundInfo before destruction.
     SoundInfo_8045A640* info = reinterpret_cast<SoundInfo_8045A640*>(streamMgr - 8);
@@ -31,7 +30,8 @@ extern "C" void* fn_8045B020(u8* streamMgr, s16 deleteFlag) {
 extern "C" s32 fn_8045A6F4(void* p);
 #pragma exceptions off
 extern "C" s32 fn_8045B028(void** streamMgr) {
-    return fn_8045A6F4(&streamMgr[-2]);
+    void** info = streamMgr - 2;
+    return fn_8045A6F4(info);
 }
 #pragma exceptions reset
 extern "C" void PlayMenuSound(void* a, u32 b, s32 c);

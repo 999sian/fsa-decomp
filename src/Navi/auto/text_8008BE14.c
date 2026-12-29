@@ -1,4 +1,5 @@
 #include "types.h"
+#include "JSystem/J3D/J3DPE.h"
 // Navi Trackers (framework.dol) code that had no source file yet.
 // .text 0x8008be14-0x8008db20 (36 functions). split_file divides it into the game's real files.
 
@@ -47,7 +48,7 @@ inline s16 naviTarget_getMapY(const NaviPlayInfo* info, s32 slot) { return info-
 
 extern void* lbl_80284C98[];
 extern "C" void fn_8015AB1C(void* ptr);
-extern "C" void fn_8008BE64(void);
+extern "C" int fn_8008BE64(u8* p);
 extern char lbl_802BB0FC[];
 extern char lbl_801FDAC8[];
 extern f32 lbl_802C53E4[];
@@ -167,8 +168,49 @@ extern "C" void fn_8008BE14(void* p) {
     f[6] = 1.0f;
 }
 
-extern "C" void fn_8008BE44(void) {
-    fn_8008BE64();
+extern "C" int fn_8008BE44(u8* p) {
+    return fn_8008BE64(p);
+}
+
+extern char lbl_80284A20[];
+extern char lbl_802FCED0;
+extern char lbl_802FCED4;
+extern char lbl_802FCEDC;
+extern f32 lbl_80300A6C;
+extern "C" int fn_8000DE00(void*, void*, void*, int, int, int, int, f32);
+extern "C" int fn_8008BE64(u8* p) {
+    char* str = lbl_80284A20;
+    char* ctrl = lbl_802B7CA0 + 0x2200;
+    void* res = fn_800638A4((char*)&lbl_802FCEC8, 4, ctrl, 0x40);
+    if (!res) {
+        JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), str + 0x18, 179, &lbl_802FCED0, str + 40);
+        fn_80007AB8(str + 0x18, 179, &lbl_802FCED4);
+    }
+    *(void**)(p + 0x24c) = fn_80011CF4(res, 0, 0x11020203);
+    if (!*(void**)(p + 0x24c)) {
+        JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), str + 0x18, 183, &lbl_802FCED0, str + 60);
+        fn_80007AB8(str + 0x18, 183, &lbl_802FCED4);
+    }
+    void* data = fn_800638A4((char*)&lbl_802FCEC8, 5, ctrl, 0x40);
+    if (!data) {
+        JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), str + 0x18, 187, &lbl_802FCED0, str + 40);
+        fn_80007AB8(str + 0x18, 187, &lbl_802FCED4);
+    }
+    *(void**)(p + 0x250) = fn_80011CF4(data, 0, 0x11020203);
+    if (!*(void**)(p + 0x250)) {
+        JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), str + 0x18, 191, &lbl_802FCED0, str + 80);
+        fn_80007AB8(str + 0x18, 191, &lbl_802FCED4);
+    }
+    void* anm = fn_800638A4((char*)&lbl_802FCEC8, 8, ctrl, 0x40);
+    if (!anm) {
+        JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), str + 0x18, 195, &lbl_802FCED0, str + 100);
+        fn_80007AB8(str + 0x18, 195, &lbl_802FCED4);
+    }
+    if (!fn_8000DE00(p + 0x254, (u8*)data + 0x58, anm, 1, 2, 0, -1, lbl_80300A6C)) {
+        JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), str + 0x18, 197, &lbl_802FCED0, &lbl_802FCEDC);
+        fn_80007AB8(str + 0x18, 197, &lbl_802FCED4);
+    }
+    return 1;
 }
 
 extern "C" BOOL fn_8008C0A4(char* p) {
@@ -324,6 +366,76 @@ extern "C" s32 fn_8008C5F4(u8* self) {
     return 1;
 }
 
+extern char lbl_802C53C0[];
+extern char lbl_802FCF0C[8];
+extern char g_mDoHIO_root[];
+extern f32 lbl_80300A78, lbl_80300A84, lbl_80300A88;
+extern u32 g_naviRuleFlags, lbl_802FF1F0;
+extern "C" int fn_801E41AC(char*, const char*, ...);
+extern "C" int fn_80119414(void*, const char*);
+extern "C" void OSPanic(const char*, int, const char*, ...);
+extern "C" s8 mDoHIO_createChild(void*, const char*, void*);
+extern char lbl_802FCF0C[8];
+#pragma push
+#pragma opt_loop_invariants off
+#pragma opt_propagation off
+#pragma use_lmw_stmw off
+extern "C" int fn_8008C6E0(void* self) {
+    char* base = lbl_802C53C0;
+    char* str = lbl_80284B68;
+    
+    lbl_802FF1EC = *(s32*)(lbl_802BB0FC + 0x424);
+    char* data = *(char**)(*(char**)(((char*)self) + 0x24c) + 4);
+    char* index = (char*)self;
+    char* pos = (char*)self;
+    char* table = *(char**)(data + 0x6c);
+    ResTIMG* src = *(ResTIMG**)(lbl_802B7CA0 + 0x21dc);
+    ResTIMG*& tex = *(ResTIMG**)(table + 4);
+    *tex = *src;
+    tex->mImageDataOffset = (u32)src + tex->mImageDataOffset - (u32)tex;
+    tex->mPaletteOffset = (u32)src + tex->mPaletteOffset - (u32)tex;
+    for (int i = 0; i < 9; i++, index += 4, pos += 12) {
+        char name[16];
+        fn_801E41AC(name, lbl_802FCF0C, i);
+        s32& idx = *(s32*)(index + 0x2bc);
+        idx = fn_80119414(*(void**)(data + 0x54), name);
+        if (idx < 0) {
+            JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), str + 0x18, 378, lbl_802FCF00, str + 0x44);
+            OSPanic(str + 0x18, 378, lbl_802FCF04);
+        }
+        char* joint = (*(char***)(data + 0x28))[(u16)idx];
+        *(Vec3_8008C994*)(pos + 0x250) = *(Vec3_8008C994*)(joint + 0x2c);
+    }
+    Vec3_8008C994* a = (Vec3_8008C994*)(base + 0xc);
+    Vec3_8008C994* b = (Vec3_8008C994*)(base + 0x24);
+    f32 scale, z, y, x;
+    x = lbl_80300A78;
+    y = lbl_80300A84;
+    z = lbl_80300A88;
+    *(f32*)(base + 0xc) = x;
+    a->y = y;
+    a->z = z;
+    *(f32*)(base + 0x24) = x;
+    b->y = y;
+    b->z = z;
+    lbl_802FF1E0[0] = 0;
+    lbl_802FF1E0[1] = 0;
+    lbl_802FF1E0[2] = 0;
+    scale = lbl_80300A7C;
+    *(f32*)((char*)self + 0x144) = scale;
+    *(f32*)((char*)self + 0x148) = scale;
+    *(f32*)((char*)self + 0x14c) = scale;
+    *(Arg_8008CF88*)(((char*)self) + 0x2e4) = lbl_802026C0;
+    *(f32*)(base + 0x48 + 0xc) = x;
+    fn_8008CEDC(((char*)self));
+    char* hio = base + 0x48;
+    if (hio[4] < 0) hio[4] = mDoHIO_createChild(g_mDoHIO_root + 4, str + 0x58, hio);
+    (*(int*)(base + 0x48 + 8))++;
+    lbl_802FF1F0 = 0;
+    return 4;
+}
+#pragma pop
+
 extern "C" s32 fn_8008C994(u8* p) {
     s32 flag = 1;
     fn_8008D058((StateObj_8008CF88*)p, 0);
@@ -380,6 +492,74 @@ extern "C" s32 fn_8008CB14(u8* self) {
         }
     }
     return 1;
+}
+
+extern const Arg_8008CF88 lbl_80284BF0;
+extern const Arg_8008CF88 lbl_80284BFC;
+extern s32 lbl_802FEDEC;
+extern u32 lbl_802FF1F0, g_naviRuleFlags;
+extern "C" void fn_8002F358(int, int);
+extern "C" BOOL fn_8008CBE4(u8* p) {
+    s8& state = *(s8*)(p + 0x2e0);
+    s32& mode = *(s32*)(p + 0x300);
+    if (state == 0) {
+        mode = lbl_802FEDEC;
+        if (mode == 1) state = 2;
+        else state = 1;
+        fn_8002F358(0x94, 0);
+        lbl_802FF1F0 |= 1;
+    } else if (state == -1) {
+        lbl_802FF1F0 &= ~1;
+        lbl_802C5408[0x37] = 0;
+    } else {
+        switch (state) {
+        case 1:
+            if ((u16)(lbl_802FF1E0[1] += *(s16*)(lbl_802C5408 + 0x30)) >= 0x8000) {
+                lbl_802FF1E0[1] = -0x8000;
+                if (mode == 0) {
+                    lbl_802FF1F0 &= ~1;
+                    state = 3;
+                } else state = 2;
+            }
+            break;
+        case 2:
+            if ((u16)(lbl_802FF1E0[0] += *(s16*)(lbl_802C5408 + 0x30)) >= 0x8000) {
+                lbl_802FF1E0[0] = -0x8000;
+                lbl_802FF1F0 &= ~1;
+                state = 3;
+            }
+            break;
+        case 3: {
+            BOOL ready = FALSE;
+            if (!(g_naviRuleFlags & 1)) ready = TRUE;
+            if (ready) {
+                if (mode == 0) state = 5;
+                else state = 4;
+                fn_8002F358(0x93, 0);
+                lbl_802FF1F0 |= 1;
+            }
+            break;
+        }
+        case 4:
+            if ((lbl_802FF1E0[0] -= *(s16*)(lbl_802C5408 + 0x30)) <= 0) {
+                lbl_802FF1E0[0] = 0;
+                if (mode == 1) {
+                    Arg_8008CF88 arg = lbl_80284BF0;
+                    fn_8008CF88(p, &arg, 0);
+                } else state = 5;
+            }
+            break;
+        case 5:
+        default:
+            if ((lbl_802FF1E0[1] -= *(s16*)(lbl_802C5408 + 0x30)) <= 0) {
+                lbl_802FF1E0[1] = 0;
+                Arg_8008CF88 arg = lbl_80284BFC;
+                fn_8008CF88(p, &arg, 0);
+            }
+            break;
+        }
+    }
+    return TRUE;
 }
 
 extern f32 lbl_80300A8C;
@@ -560,7 +740,7 @@ extern "C" int fn_8008D4DC(char* p) {
             v = (u8)*(s16*)(lbl_802C5408 + 0x2e);
             elem = ((char**)*(char**)(obj + 0x60))[i];
             o = *(char**)(elem + 0x34);
-            r = ((char*(*)(char*))((*(void***)o)[0xf]))(o);
+            r = (char*)((J3DPEBlock*)o)->getAlphaComp();
             r[2] = v;
         }
         fn_8000EBB8(*(void**)(p + 0x24c));
@@ -580,7 +760,8 @@ extern f32 lbl_80300AA0;
 extern f32 lbl_80300AA4;
 extern f32 lbl_80300AA8;
 extern "C" void fn_8000CAD0(void*, s32);
-extern "C" void PSMTXMultVec(void*, void*, void*);
+#include <dolphin/mtx.h>
+#include "JSystem/ResTIMG.h"
 // Where a point of the map is in the world.
 extern "C" cXyz fn_8008D5BC(NaviMapPoint point) {
     cXyz pos(0.0f, 0.0f, 0.0f);
@@ -591,7 +772,7 @@ extern "C" cXyz fn_8008D5BC(NaviMapPoint point) {
     fn_8000CAD0(g_mDoMtx_stack_now, lbl_802FF1E0[1]);
     fn_8000CA54(g_mDoMtx_stack_now, lbl_802FF1E0[0]);
     fn_8000CBFC(g_mDoMtx_stack_now, lbl_802FF1E0[2]);
-    PSMTXMultVec(g_mDoMtx_stack_now, &pos, &pos);
+    PSMTXMultVec((MtxPtr)g_mDoMtx_stack_now, (Vec*)&pos, (Vec*)&pos);
     return pos;
 }
 

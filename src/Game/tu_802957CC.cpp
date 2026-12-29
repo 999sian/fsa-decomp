@@ -53,10 +53,8 @@ extern "C" void Actor_PlaySound(void* a, s32 code, s32 z);
 extern "C" void* GetActorPool();
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 static inline void clearHouseActors(char* self, s32 countOffset, s32 handleOffset) {
-    char* entry;
-    s32 index;
-    for (index = 0, entry = self; index < *(s32*)(self + countOffset); entry += 4, index++) {
-        char* actor = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(entry + handleOffset));
+    for (s32 index = 0; index < *(s32*)(self + countOffset); index++) {
+        char* actor = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(self + index * 4 + handleOffset));
         if (actor) *(u8*)(actor + 0x11c) = 0;
     }
 }
@@ -813,9 +811,6 @@ extern "C" void fn_8029A974(char* self);
 
 // Puts the block's own tiles into the room map (once).
 static inline void stampHouseGrid(char* self) {
-    char* row;
-    s32 i, j;
-    char* col;
     JGeometry::TVec3f gridBase;
     if (*(u8*)(self + 0x24c) == 0) {
         *(u8*)(self + 0x24c) = 1;
@@ -826,10 +821,10 @@ static inline void stampHouseGrid(char* self) {
         gridBase.y += 8.0f;
         gridBase.z = 0.0f;
         JGeometry::TVec3f grid(gridBase);
-        for (i = 0, row = self; i < 6; i++, row += 0xc) {
+        for (s32 i = 0; i < 6; i++) {
             grid.y = gridBase.y;
-            for (j = 0, col = row; j < 6; j++, col += 2) {
-                fn_802A381C(lbl_8053AC98, &grid, 0, *(u16*)(col + 0x3b0));
+            for (s32 j = 0; j < 6; j++) {
+                fn_802A381C(lbl_8053AC98, &grid, 0, *(u16*)(self + i * 0xc + j * 2 + 0x3b0));
                 fn_802A381C(lbl_8053AC98, &grid, 1, 0);
                 grid.y += 16.0f;
             }
@@ -840,9 +835,6 @@ static inline void stampHouseGrid(char* self) {
 
 // Takes the block's tiles back out of the room map, restoring what was saved.
 static inline void unstampHouseGrid(char* self) {
-    s32 i, j;
-    char* row;
-    char* col;
     JGeometry::TVec3f gridBase;
     if (*(u8*)(self + 0x24c) != 0 && *(s32*)(self + 0x2ac) <= 0) {
         gridBase = *(JGeometry::TVec3f*)(self + 0xc);
@@ -852,12 +844,12 @@ static inline void unstampHouseGrid(char* self) {
         gridBase.y += 8.0f;
         gridBase.z = 0.0f;
         JGeometry::TVec3f grid(gridBase);
-        for (i = 0, row = self; i < 6; i++, row += 0xc) {
+        for (s32 i = 0; i < 6; i++) {
             grid.y = gridBase.y;
-            for (j = 0, col = row; j < 6; j++, col += 2) {
-                *(u16*)(col + 0x3b0) = getMapTileId(&grid, 0);
-                fn_802A381C(lbl_8053AC98, &grid, 0, *(u16*)(col + 0x368));
-                fn_802A381C(lbl_8053AC98, &grid, 1, *(u16*)(col + 0x320));
+            for (s32 j = 0; j < 6; j++) {
+                *(u16*)(self + i * 0xc + j * 2 + 0x3b0) = getMapTileId(&grid, 0);
+                fn_802A381C(lbl_8053AC98, &grid, 0, *(u16*)(self + i * 0xc + j * 2 + 0x368));
+                fn_802A381C(lbl_8053AC98, &grid, 1, *(u16*)(self + i * 0xc + j * 2 + 0x320));
                 grid.y += 16.0f;
             }
             grid.x += 16.0f;
@@ -876,19 +868,16 @@ static inline void saveHouseGrid(char* self) {
     gridBase.y += 8.0f;
     gridBase.z = 0.0f;
     JGeometry::TVec3f grid(gridBase);
-    s32 i, j;
-    char* row;
-    char* col;
-    for (i = 0, row = self; i < 6; i++, row += 0xc) {
+    for (s32 i = 0; i < 6; i++) {
         grid.y = gridBase.y;
-        for (j = 0, col = row; j < 6; j++, col += 2) {
-            *(u16*)(col + 0x320) = getMapTileId(&grid, 1);
-            *(u16*)(col + 0x368) = getMapTileId(&grid, 0);
+        for (s32 j = 0; j < 6; j++) {
+            *(u16*)(self + i * 0xc + j * 2 + 0x320) = getMapTileId(&grid, 1);
+            *(u16*)(self + i * 0xc + j * 2 + 0x368) = getMapTileId(&grid, 0);
             if (*(u8*)(self + 0x2b5) == 0) {
                 if (*(s32*)(self + 0x244) == 0 || *(s32*)(self + 0x244) == 2)
-                    *(u16*)(col + 0x3b0) = 0x78;
+                    *(u16*)(self + i * 0xc + j * 2 + 0x3b0) = 0x78;
                 else
-                    *(u16*)(col + 0x3b0) = 0x360;
+                    *(u16*)(self + i * 0xc + j * 2 + 0x3b0) = 0x360;
             }
             grid.y += 16.0f;
         }
@@ -937,14 +926,25 @@ static inline bool houseSamePos(const JGeometry::TVec3f& a, const JGeometry::TVe
 
 static inline bool housePointInside(const f32* p, f32 x0, f32 y0, f32 x1, f32 y1) {
     bool in = false;
-    if (p[0] >= x0 && p[1] >= y0 && p[0] < x1 && p[1] < y1) {
-        in = true;
+    f32 x = p[0];
+    if (x >= x0) {
+        f32 y = p[1];
+        if (y >= y0 && x < x1 && y < y1) {
+            in = true;
+        }
     }
     return in;
 }
 
-static inline u8 houseAltSounds() {
-    return *(u8*)((char*)GetAreaManager() + 0x131f2);
+// Type of the actor touching the block; left alone when there's none.
+static inline void houseTouchingType(char* self, u32& type) {
+    s32 id = fn_801F82CC(GetActorPool(), self, 0, 32.0f);
+    if (id >= 0) {
+        char* a = (char*)ActorPool_GetByHandle(GetActorPool(), id);
+        if (a) {
+            type = *(u32*)(a + 0x1a0);
+        }
+    }
 }
 
 // No player stands on the block or is inside the house it leads to.
@@ -1024,10 +1024,8 @@ static inline void houseStopEmitter(char* slot) {
 
 // Pushes the players away from the incoming actors while the block is being moved.
 static inline void housePushIncoming(char* self) {
-    s32 i;
-    char* q;
-    for (i = 0, q = self; i < *(s32*)(self + 0x2a0); q += 4, i++) {
-        char* a = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(q + 0x26c));
+    for (s32 i = 0; i < *(s32*)(self + 0x2a0); i++) {
+        char* a = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(self + i * 4 + 0x26c));
         if (a) {
             u8 zero = ((JGeometry::TVec3f*)(self + 0x250))->isZero();
             if (zero != 0) {
@@ -1069,21 +1067,17 @@ static inline void houseMoveLinked(s32 handle, s32 offset, JGeometry::TVec3f d) 
 }
 
 static inline void houseMoveLinks(char* self, JGeometry::TVec3f d) {
-    s32 i;
-    char* q;
-    for (i = 0, q = self; i < *(s32*)(self + 0x29c); q += 4, i++) {
-        houseMoveLinked(*(s32*)(q + 0x25c), 0x238, d);
+    for (s32 i = 0; i < *(s32*)(self + 0x29c); i++) {
+        houseMoveLinked(*(s32*)(self + i * 4 + 0x25c), 0x238, d);
     }
-    for (i = 0, q = self; i < *(s32*)(self + 0x2a0); q += 4, i++) {
-        houseMoveLinked(*(s32*)(q + 0x26c), 0xc, d);
+    for (s32 i = 0; i < *(s32*)(self + 0x2a0); i++) {
+        houseMoveLinked(*(s32*)(self + i * 4 + 0x26c), 0xc, d);
     }
 }
 
 static inline void houseMoveFlames(char* self, JGeometry::TVec3f d) {
-    s32 i;
-    char* q;
-    for (i = 0, q = self; i < *(s32*)(self + 0x2a4); q += 4, i++) {
-        char* a = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(q + 0x27c));
+    for (s32 i = 0; i < *(s32*)(self + 0x2a4); i++) {
+        char* a = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(self + i * 4 + 0x27c));
         if (a) {
             *(JGeometry::TVec3f*)(a + 0xc) = *(JGeometry::TVec3f*)(a + 0xc) + d;
         }
@@ -1099,25 +1093,24 @@ static inline void houseCarry(char* self, JGeometry::TVec3f d) {
 }
 
 extern "C" void fn_80296A84(u8* this_) {
-    char* self = (char*)this_;
-    s32 id;
-    char* a;
+    char* self;
     char* e;
-    JGeometry::TVec3f* pos = (JGeometry::TVec3f*)(self + 0xc);
-    JGeometry::TVec3f* vel = (JGeometry::TVec3f*)(self + 0x3c);
-    JGeometry::TVec3f* push = (JGeometry::TVec3f*)(self + 0x250);
 
-    pos->set(*(JGeometry::TVec3f*)(self + 0x238));
-    for (u32 i = 0; i < 4; i++) {
-        if (GetPlayerRoom(i) == HouseRoom(self)) {
+    ((JGeometry::TVec3f*)(this_ + 0xc))->set(*(JGeometry::TVec3f*)(this_ + 0x238));
+    for (s32 i = 0; i < 4; i++) {
+        if (GetPlayerRoom(i) == HouseRoom((char*)this_)) {
             JGeometry::TBox2f area;
-            area.set(*(JGeometry::TBox2f*)(self + 0x60));
-            area.addPos(*(JGeometry::TVec2f*)(self + 0xc));
+            area.set(*(JGeometry::TBox2f*)(this_ + 0x60));
+            area.addPos(*(JGeometry::TVec2f*)(this_ + 0xc));
             fn_8030C058(((void**)gGraphicsMgr)[9], &area);
             break;
         }
     }
 
+    self = (char*)this_;
+    JGeometry::TVec3f* pos = (JGeometry::TVec3f*)(self + 0xc);
+    JGeometry::TVec3f* vel = (JGeometry::TVec3f*)(self + 0x3c);
+    JGeometry::TVec3f* push = (JGeometry::TVec3f*)(self + 0x250);
     if (*(u8*)(self + 0x2bb) == 1) {
         u8 done = 1;
         for (s32 i = 0; i < 4; i++) {
@@ -1138,7 +1131,6 @@ extern "C" void fn_80296A84(u8* this_) {
     switch (*(s32*)(self + 0x230)) {
     case 0: {
         u32 tag;
-        s32 id;
         s32 player;
         JGeometry::TBox2f box;
         box.set(*(JGeometry::TBox2f*)(self + 0x60));
@@ -1150,7 +1142,7 @@ extern "C" void fn_80296A84(u8* this_) {
                     TryPlayerPickUpActor(player, *(void**)(self + 0x198), 1, 0)) {
                     *(s32*)(self + 0x234) = 0x32;
                     clearHouseActors(self, 0x2a0, 0x26c);
-                    clearHouseFollowers(self, 0x29c, 0x25c);
+                    clearHouseActors(self, 0x29c, 0x25c);
                     *(s32*)(self + 0x230) = 1;
                     break;
                 }
@@ -1161,13 +1153,7 @@ extern "C" void fn_80296A84(u8* this_) {
         }
         if (*(s32*)(self + 0x234) == 0) {
             tag = 'NULL';
-            id = fn_801F82CC(GetActorPool(), self, 0, 32.0f);
-            if (id >= 0) {
-                a = (char*)ActorPool_GetByHandle(GetActorPool(), id);
-                if (a) {
-                    tag = *(u32*)(a + 0x1a0);
-                }
-            }
+            houseTouchingType(self, tag);
             if ((*(s32*)(self + 0x244) != 1 || (*(u8*)(self + 0x2b6) == 1 && *(u8*)(self + 0x2b7) == 1)) &&
                 (fn_8023A30C() || tag == 'BBMB') && push->isZero()) {
                 *(s32*)(self + 0x234) = 0x32;
@@ -1263,18 +1249,16 @@ extern "C" void fn_80296A84(u8* this_) {
                 } else {
                     u16 idsA[4] = { 0x321, 0x322, 0x323, 0x324 };
                     u16 idsB[4] = { 0x31d, 0x31e, 0x31f, 0x320 };
-                    u32 flag = houseAltSounds();
-                    s32 i;
-                    char* q;
-                    for (i = 0, q = self; i < 4; q += 4, i++) {
-                        if (*(void**)(q + 0x310) == 0) {
+                    u8 flag = *((bool*)GetAreaManager() + 0x131f2);
+                    for (s32 i = 0; i < 4; i++) {
+                        if (*(void**)(self + i * 4 + 0x310) == 0) {
                             s32 snd = idsA[i];
                             if ((u8)flag == 1) {
                                 snd = idsB[i];
                             }
-                            *(s32*)(q + 0x310) = SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 1.0f, snd, 0, 0, 0, 0, 1);
+                            *(s32*)(self + i * 4 + 0x310) = SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 1.0f, snd, 0, 0, 0, 0, 1);
                         } else {
-                            UpdateEmitterPosition(*(void**)(q + 0x310), self + 0xc, 0, 0, 1);
+                            UpdateEmitterPosition(*(void**)(self + i * 4 + 0x310), self + 0xc, 0, 0, 1);
                         }
                     }
                 }
@@ -1320,8 +1304,7 @@ extern "C" void fn_80296A84(u8* this_) {
         } else if (pos->z <= 0.0f) {
             pos->z = 0.0f;
             unstampHouseGrid(self);
-            s32 dest = HouseRoom(self);
-            AreaManager_ShakeRoom(GetAreaManager(), dest, 8.0f, 0.0f, 1);
+            AreaManager_ShakeRoom(GetAreaManager(), HouseRoom(self), 8.0f, 0.0f, 1);
             SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 1.0f, 0x263, 0, 0, 0, 0, 1);
             *(s32*)(self + 0x230) = 0;
             *(s32*)(self + 0x234) = 0x3c;
@@ -1350,8 +1333,10 @@ extern "C" void fn_80296A84(u8* this_) {
             pos->set(*(JGeometry::TVec3f*)GetPlayerPos(*(s32*)(self + 0xc8)));
             if (!houseSamePos(*pos, *(JGeometry::TVec3f*)(self + 0x238), JGeometry::TUtil<f32>::epsilon())) {
                 for (s32 i = 0; i < 4; i++) {
-                    if (!IsPlayerLinked(i) && GetPlayerRoom(i) == HouseRoom(self)) {
-                        fn_802D79A4(GetAreaManager(), i, 0.8f, 0.08f, 1.0f);
+                    if (!IsPlayerLinked(i)) {
+                        if (GetPlayerRoom(i) == HouseRoom(self)) {
+                            fn_802D79A4(GetAreaManager(), i, 0.8f, 0.08f, 1.0f);
+                        }
                     }
                 }
             }
@@ -1403,7 +1388,7 @@ extern "C" void fn_80296A84(u8* this_) {
     }
     ((JGeometry::TVec3f*)(self + 0x238))->set(*pos);
 }
-
+#pragma opt_lifetimes reset
 // Registers the actor's world-space collision rectangles with each enabled player.
 extern "C" void fn_802984B0(void* actorObject) {
     char* actor = (char*)actorObject;

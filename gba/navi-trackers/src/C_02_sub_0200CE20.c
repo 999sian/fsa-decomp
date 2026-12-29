@@ -1,0 +1,2 @@
+extern u8 D_0202CA6C[];extern u16 D_030049D4[];void C_02_sub_02025CD0(void*,void*);
+void C_02_sub_0200CE20(void){C_02_sub_02025CD0(D_0202CA6C,D_030049D4);D_030049D4[0x89d]=512;D_030049D4[0x89f]=0;D_030049D4[0x89e]=0;}

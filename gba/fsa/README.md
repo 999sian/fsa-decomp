@@ -12,6 +12,6 @@ python3 gba/check.py G4SJ01 /path/to/Japan.iso
 python3 gba/check.py G4SP01 /path/to/Europe.ciso
 ```
 
-The [extractor](../extract.py) checks the untouched client and unpacked stage against [regions.json](regions.json). The [verifier](../check.py) assembles [startup.s](startup.s), reads the two embedded headers from your disc, and checks the LZ10 round trip using the original remaining body. It then compiles each C file separately and resolves external references using [symbols.s](symbols.s) before comparing the function bytes. Most functions use `agbcc -mthumb-interwork -O2`; the marked runtime routines use `old_agbcc -O2 -fno-builtin`.
+The [extractor](../extract.py) checks the untouched client and unpacked stage against [regions.json](regions.json). The [verifier](../check.py) assembles [startup.s](startup.s), reads the two embedded headers from your disc, and checks the LZ10 round trip using the original remaining body. It compiles each C source file, extracts the named function symbol, resolves its calls and data references against [symbols.s](symbols.s) and the original instruction stream, and compares the bytes. Most functions use `agbcc -mthumb-interwork -O2`; the marked runtime routines use `old_agbcc -O2 -fno-builtin`.
 
 This is **not a complete client rebuild**. The boot-time disc ID, tick and checksum patches are not applied to the reference inputs. No disc, extracted archive, handheld binary or compiler is distributed. See [COPYING.NEWLIB](../COPYING.NEWLIB) and [NOTICE](../../NOTICE) for the adapted runtime functions.

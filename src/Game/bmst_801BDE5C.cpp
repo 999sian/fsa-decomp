@@ -339,16 +339,7 @@ static inline void bmstGetOrbPos(char* this_, JGeometry::TVec3<f32>* out) {
     out->x = x;
     out->y = y;
 }
-static inline void bmstGetOrbPos2(char* this_, JGeometry::TVec3<f32>* out) {
-    f32 z = *(f32*)(this_ + 0x14);
-    s16 angle = *(s16*)(this_ + 0x2a8);
-    f32 c = JMASCos(angle);
-    f32 y = -15.0f + (6.0f * c + *(f32*)(this_ + 0x10));
-    out->z = z;
-    f32 x = 10.0f * JMASSin(angle) + *(f32*)(this_ + 0xc);
-    out->x = x;
-    out->y = y;
-}
+
 static inline BOOL bmstIsOrbInFront(char* this_, const JGeometry::TVec3<f32>& pos) {
     BOOL front = FALSE;
     if (pos.y >= -15.0f + *(f32*)(this_ + 0x10)) {
@@ -356,18 +347,9 @@ static inline BOOL bmstIsOrbInFront(char* this_, const JGeometry::TVec3<f32>& po
     }
     return front;
 }
-// Fires the bomb away from the centre.
-static inline void bmstLaunchBomb(char* bomb, s16 angle, BOOL front) {
-    *(s16*)(bomb + 0x94) = front;
-    f32 c = JMASCos(angle);
-    JGeometry::TVec2<f32> dir;
-    dir.set(10.0f * JMASSin(angle), 6.0f * c);
-    dir.normalize();
-    dir.scale(10.5f);
-    JGeometry::TVec3<f32> vel(dir.x, dir.y, 0.0f);
-    *(JGeometry::TVec3<f32>*)(bomb + 0x3c) = vel;
-}
-static inline void bmstLaunchBomb2(char* bomb, char* this_, BOOL front) {
+
+// Fire away from the centre of the ellipse at constant speed.
+static inline void bmstLaunchBomb(char* bomb, char* this_, BOOL front) {
     *(s16*)(bomb + 0x94) = front;
     s16 angle = *(s16*)(this_ + 0x2a8);
     f32 c = JMASCos(angle);
@@ -378,150 +360,22 @@ static inline void bmstLaunchBomb2(char* bomb, char* this_, BOOL front) {
     JGeometry::TVec3<f32> vel(dir.x, dir.y, 0.0f);
     *(JGeometry::TVec3<f32>*)(bomb + 0x3c) = vel;
 }
-static inline void bmstLaunchBomb3(char* bomb, BOOL front, s16 angle) {
-    *(s16*)(bomb + 0x94) = front;
-    f32 c = JMASCos(angle);
-    JGeometry::TVec2<f32> dir;
-    dir.set(10.0f * JMASSin(angle), 6.0f * c);
-    dir.normalize();
-    dir.scale(10.5f);
-    JGeometry::TVec3<f32> vel(dir.x, dir.y, 0.0f);
-    *(JGeometry::TVec3<f32>*)(bomb + 0x3c) = vel;
-}
-static inline void bmstSetupBomb3(char* this_, s32 id, const JGeometry::TVec3<f32>& pos) {
-    if (id >= 0) {
-        char* bomb = (char*)ActorPool_GetByHandle(GetActorPool(), id);
-        if (bomb != 0) {
-            bmstLaunchBomb3(bomb, bmstIsOrbInFront(this_, pos), *(s16*)(this_ + 0x2a8));
-        }
-    }
-}
-static inline void bmstLaunchBomb4(char* bomb, BOOL front, char* this_) {
-    s16 angle = *(s16*)(this_ + 0x2a8);
-    *(s16*)(bomb + 0x94) = front;
-    f32 c = JMASCos(angle);
-    JGeometry::TVec2<f32> dir;
-    dir.set(10.0f * JMASSin(angle), 6.0f * c);
-    dir.normalize();
-    dir.scale(10.5f);
-    JGeometry::TVec3<f32> vel(dir.x, dir.y, 0.0f);
-    *(JGeometry::TVec3<f32>*)(bomb + 0x3c) = vel;
-}
-static inline void bmstSetupBomb4(char* this_, s32 id, const JGeometry::TVec3<f32>& pos) {
-    if (id >= 0) {
-        char* bomb = (char*)ActorPool_GetByHandle(GetActorPool(), id);
-        if (bomb != 0) {
-            bmstLaunchBomb4(bomb, bmstIsOrbInFront(this_, pos), this_);
-        }
-    }
-}
-static inline bool bmstIsOrbInFrontB(char* this_, const JGeometry::TVec3<f32>& pos) {
-    if (pos.y >= -15.0f + *(f32*)(this_ + 0x10)) {
-        return true;
-    }
-    return false;
-}
-static inline void bmstLaunchBomb6(char* bomb, BOOL front, char* this_) {
-    s16 angle = *(s16*)(this_ + 0x2a8);
-    *(s16*)(bomb + 0x94) = front;
-    f32 c = JMASCos(angle);
-    JGeometry::TVec2<f32> dir;
-    dir.set(10.0f * JMASSin(angle), 6.0f * c);
-    dir.normalize();
-    dir.scale(10.5f);
-    JGeometry::TVec3<f32> vel(dir.x, dir.y, 0.0f);
-    *(JGeometry::TVec3<f32>*)(bomb + 0x3c) = vel;
-}
-static inline void bmstSetupBomb6(char* this_, s32 id, const JGeometry::TVec3<f32>& pos) {
-    if (id >= 0) {
-        char* bomb = (char*)ActorPool_GetByHandle(GetActorPool(), id);
-        if (bomb != 0) {
-            bmstLaunchBomb6(bomb, bmstIsOrbInFrontB(this_, pos), this_);
-        }
-    }
-}
-static inline void bmstLaunchBomb7(char* bomb, BOOL front, char* this_) {
-    s16 angle = *(s16*)(this_ + 0x2a8);
-    *(s16*)(bomb + 0x94) = front;
-    JGeometry::TVec2<f32> dir;
-    f32 s = JMASSin(angle);
-    dir.y = 6.0f * JMASCos(angle);
-    dir.x = 10.0f * s;
-    dir.normalize();
-    dir.scale(10.5f);
-    JGeometry::TVec3<f32> vel(dir.x, dir.y, 0.0f);
-    *(JGeometry::TVec3<f32>*)(bomb + 0x3c) = vel;
-}
-static inline void bmstSetupBomb7(char* this_, s32 id, const JGeometry::TVec3<f32>& pos) {
-    if (id >= 0) {
-        char* bomb = (char*)ActorPool_GetByHandle(GetActorPool(), id);
-        if (bomb != 0) {
-            bmstLaunchBomb7(bomb, bmstIsOrbInFront(this_, pos), this_);
-        }
-    }
-}
-static inline void bmstSetupBomb8(char* this_, s32 id, const JGeometry::TVec3<f32>& pos) {
-    if (id >= 0) {
-        char* bomb = (char*)ActorPool_GetByHandle(GetActorPool(), id);
-        if (bomb != 0) {
-            s16 front = 0;
-            if (pos.y >= -15.0f + *(f32*)(this_ + 0x10)) {
-                front = 1;
-            }
-            s16 angle = *(s16*)(this_ + 0x2a8);
-            *(s16*)(bomb + 0x94) = front;
-            f32 c = JMASCos(angle);
-            JGeometry::TVec2<f32> dir;
-            dir.set(10.0f * JMASSin(angle), 6.0f * c);
-            dir.normalize();
-            dir.scale(10.5f);
-            JGeometry::TVec3<f32> vel(dir.x, dir.y, 0.0f);
-            *(JGeometry::TVec3<f32>*)(bomb + 0x3c) = vel;
-        }
-    }
-}
-static inline void bmstGetOrbPos3(char* this_, JGeometry::TVec3<f32>* out) {
-    s16 angle = *(s16*)(this_ + 0x2a8);
-    f32 z = *(f32*)(this_ + 0x14);
-    f32 c = JMASCos(angle);
-    f32 y = *(f32*)(this_ + 0x10);
-    out->z = z;
-    y = -15.0f + (6.0f * c + y);
-    f32 x = 10.0f * JMASSin(angle) + *(f32*)(this_ + 0xc);
-    out->x = x;
-    out->y = y;
-}
-static inline void bmstSetupBomb5(char* this_, s32 id, const JGeometry::TVec3<f32>& pos) {
-    if (id >= 0) {
-        char* bomb = (char*)ActorPool_GetByHandle(GetActorPool(), id);
-        if (bomb != 0) {
-            BOOL front = bmstIsOrbInFront(this_, pos);
-            bmstLaunchBomb3(bomb, front, *(s16*)(this_ + 0x2a8));
-        }
-    }
-}
-static inline void bmstSetupBomb2(char* this_, s32 id, const JGeometry::TVec3<f32>& pos) {
-    if (id >= 0) {
-        char* bomb = (char*)ActorPool_GetByHandle(GetActorPool(), id);
-        if (bomb != 0) {
-            bmstLaunchBomb2(bomb, this_, bmstIsOrbInFront(this_, pos));
-        }
-    }
-}
+
 static inline void bmstSetupBomb(char* this_, s32 id, const JGeometry::TVec3<f32>& pos) {
     if (id >= 0) {
         char* bomb = (char*)ActorPool_GetByHandle(GetActorPool(), id);
         if (bomb != 0) {
-            bmstLaunchBomb(bomb, *(s16*)(this_ + 0x2a8), bmstIsOrbInFront(this_, pos));
+            bmstLaunchBomb(bomb, this_, bmstIsOrbInFront(this_, pos));
         }
     }
 }
 
 #pragma dont_inline on
-extern "C" void Bmst_LaunchBomb(char* this_) {
+extern "C" void Bmst_LaunchBomb(char* __restrict this_) {
     JGeometry::TVec3<f32> pos;
     bmstGetOrbPos(this_, &pos);
-    bmstSetupBomb8(this_, Actor_CreateByID(GetActorPool(), 'LNBM', *(u32*)(this_ + 4), &pos, *(u32*)(this_ + 0x198), -1, -1), pos);
+    bmstSetupBomb(this_, Actor_CreateByID(GetActorPool(), 'LNBM', *(u32*)(this_ + 4), &pos,
+                                         *(u32*)(this_ + 0x198), -1, -1), pos);
 }
 #pragma dont_inline reset
 

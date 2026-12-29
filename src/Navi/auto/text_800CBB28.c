@@ -1,4 +1,45 @@
 #include "types.h"
+struct Pane_800CBC38 {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual Pane_800CBC38* search(u64 tag);
+
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual void v34();
+    virtual void v35();
+    virtual void v36();
+    virtual void setFont(void*);
+};
 struct VObj_800A1A64 {
     virtual void v0();
     virtual void v1();
@@ -35,6 +76,42 @@ struct VObj_800CC1C4 {
 extern "C" f32 fn_800CC3D8(void* self, s32 n, s32 i);
 extern "C" void fn_80179CB4(void*, void*, f32, f32);
 extern "C" void fn_80060794(void*, void*, void*, void*);
+extern "C" f32* fn_80177B10(void*);
+extern "C" void fn_8017823C(void*, int, int);
+extern "C" void fn_80181BA8(void*, int, const char*, ...);
+extern "C" char* J2DTextBox_getStringPtr(void*);
+extern "C" void NaviMessage_setPicturePanes(void*, void*, void*, void*, void*);
+extern "C" void NaviMessage_writeText(void*, char*, int, void*, int, int, int, int);
+extern char lbl_802FD434[1];
+extern "C" void fn_800CBC38(u8* self) {
+    Pane_800CBC38* panes[10];
+    *(Pane_800CBC38**)(self + 20) = (*(Pane_800CBC38**)(self + 12))->search(0x4E64617461673031ULL);
+    self[24] = (*(u8**)(self + 20))[0xB2];
+    *(f32*)(self + 28) = fn_80177B10(*(u8**)(self + 20))[0];
+    *(f32*)(self + 32) = fn_80177B10(*(u8**)(self + 20))[1];
+    panes[0] = (*(Pane_800CBC38**)(self + 12))->search(0x5077623031ULL);
+    panes[1] = (*(Pane_800CBC38**)(self + 12))->search(0x5077623032ULL);
+    panes[2] = (*(Pane_800CBC38**)(self + 12))->search(0x5077623033ULL);
+    panes[3] = (*(Pane_800CBC38**)(self + 12))->search(0x5077623034ULL);
+    panes[4] = (*(Pane_800CBC38**)(self + 12))->search(0x5077623035ULL);
+    panes[5] = (*(Pane_800CBC38**)(self + 12))->search(0x507762623031ULL);
+    panes[6] = (*(Pane_800CBC38**)(self + 12))->search(0x507762623032ULL);
+    panes[7] = (*(Pane_800CBC38**)(self + 12))->search(0x507762623033ULL);
+    panes[8] = (*(Pane_800CBC38**)(self + 12))->search(0x507762623034ULL);
+    panes[9] = (*(Pane_800CBC38**)(self + 12))->search(0x5477743031ULL);
+    for (int i = 0; i < 10; i++) {
+        fn_8017823C(panes[i], 1, 0);
+    }
+    panes[9]->setFont(*(void**)(*(u8**)(self + 16) + 52));
+    fn_80181BA8(panes[9], 512, lbl_802FD434);
+    const int messageId = 0x266;
+    char* str = J2DTextBox_getStringPtr(panes[9]);
+    NaviMessage_setPicturePanes(*(void**)(self + 16), 0, 0, 0, 0);
+    NaviMessage_writeText(*(void**)(self + 16), str, 0, panes[9], 0, messageId, 0, 0);
+    *(Pane_800CBC38**)(self + 36) = (*(Pane_800CBC38**)(self + 12))->search(0x5077626C6B3031ULL);
+    self[40] = (*(u8**)(self + 36))[0xB2];
+}
+
 extern "C" void fn_800CBF04(u8* param_1) {
     u8* a = lbl_802C56EC;
     f32 b = lbl_80300E9C;

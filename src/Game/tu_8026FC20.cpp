@@ -1252,17 +1252,16 @@ bool fn_802728AC(char* p, const f32* box, s32 room, s32 id) {
     }
     return 1;
 }
-#pragma optimization_level 3
-bool fn_802729F0(char* p, s32 id) {
+#pragma push
+bool fn_802729F0(char* __restrict p, s32 id) {
     for (int i = 0; i < 80; i++) {
-        if (S32(p, 0xef0) >= 0 && S32(p, 0xef0) == id) {
-            return 1;
-        }
+        s32 v = S32(p, 0xef0);
+        if (v >= 0 && v == id) return true;
         p += 4;
     }
-    return 0;
+    return false;
 }
-#pragma optimization_level reset
+#pragma pop
 BOOL fn_80272B4C(PlayerAreas* pa, const f32* pt) {
     for (int i = 0; i < 0x50; i++) {
         if (pa->mId[i] >= 0 && fn_802413F0((char*)pa) && pa->mOwner[i] == S32(pa, 0x3b4)) {

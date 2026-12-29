@@ -1,0 +1,1 @@
+extern u8 D_020268AA[];extern struct PlayerFlags {u8 unk[430],flags[170];} D_03002FF0[];void C_05_sub_020207A8(u16);void C_05_sub_0200FA6C(int n,int i){struct PlayerFlags *p=D_03002FF0+i;u8 j=D_020268AA[n];if(j!=255){p->flags[j]=0;if((unsigned)(j-12)>1)C_05_sub_020207A8(i);}}

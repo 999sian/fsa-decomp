@@ -99,7 +99,7 @@ extern "C" void fn_8001A454(void* self, int a, int b, int c);
 extern u8 lbl_802B7CA0[];
 extern u8 lbl_80284340[];
 extern u8 lbl_8028407C[];
-extern "C" void fn_80021240(void* a, void* b, void* c);
+extern "C" s32 fn_80021240(void* a, void* b, void* c);
 extern "C" void fn_8011AC24(void* a, void* b);
 extern "C" void JKRHeap_free(void* a, s32 b);
 extern void* lbl_802FF2B0;
@@ -120,12 +120,22 @@ extern u8 lbl_80283CAC[];
 extern "C" int mDoRst_resetProc(void);
 extern "C" void fn_800636F4(void* a, void* b, int c);
 extern "C" void fn_8001F37C(void);
-extern "C" void fn_800C57A8(void);
+extern "C" void fn_800C57A8(u8*);
 extern "C" void fn_80058B64(int x);
 extern "C" void fn_8004D270(void* p);
 extern "C" void fn_800C576C(void);
 extern "C" void fn_8001C984(void);
 extern "C" void fn_8001AA98(void (*f)(void), int b);
+struct VObj_Fader_800880D4 {
+    virtual void v0();
+    virtual void v1(s32);
+};
+extern "C" s32 fn_800137B8(void*, s32, s32);
+extern "C" void* JUTAssertion_getSDevice(void);
+extern "C" void JUTAssertion_showAssert_f(void*, void*, ...);
+extern "C" void OSPanic(const char*, int, const char*, ...);
+extern "C" void* __nw__FUl(u32);
+extern "C" void* fn_8005E74C(void*, void*, s32, s32, s32);
 struct VObj_80088954 {
     virtual void v0(s32);
 };
@@ -190,6 +200,95 @@ extern "C" void* fn_800873FC(void* ptr, s16 param_2) {
         }
     }
     return ptr;
+}
+
+extern NaviFunc_800878A0 lbl_80283CC8, lbl_80283CD4;
+extern "C" s16 fn_80015CA4(s16*);
+extern "C" int fn_80020658();
+extern "C" void fn_80020808();
+extern "C" void fn_8002096C();
+extern "C" void dButtonIcon_create(void*);
+extern "C" void fn_800C5444(void*, int);
+extern "C" u32 fn_80025DE4();
+extern "C" void fn_8002F358(int, int);
+extern "C" BOOL fn_80087470(NaviObj_800878A0* self) {
+    extern u8 g_naviPads[];
+    if (self->m_state == 0) {
+        self->m_414 = 60;
+        self->m_416 = 0;
+        self->m_state++;
+    } else if (self->m_state != -1) {
+        if (lbl_802FF1B0 == 2) {
+            if (!fn_80015CA4(&self->m_414)) {
+                NaviFunc_800878A0 func = lbl_80283CC8;
+                if (self->m_func != func) {
+                    if (self->m_func) {
+                        self->m_state = -1;
+                        (self->*self->m_func)(0);
+                    }
+                    self->m_func = func;
+                    self->m_state = 0;
+                    self->m_414 = 0;
+                    self->m_416 = 0;
+                    self->m_418 = 0;
+                    self->m_41a = 0;
+                    self->m_41c = 0.0f;
+                    (self->*self->m_func)(0);
+                }
+            }
+        } else {
+            if (self->m_state == 1 && fn_80020658()) {
+                fn_80020808();
+                fn_8002096C();
+                if (!self->m_424) {
+                    void** icon = (void**)__nw__FUl(0x3c);
+                    if (icon) {
+                        icon[0] = lbl_80283D2C;
+                        icon[1] = lbl_8027EC78;
+                        icon[1] = lbl_802883C4;
+                    }
+                    self->m_424 = (u8*)icon;
+                    dButtonIcon_create(self->m_424);
+                    fn_800C5444(self->m_424, 2);
+                }
+                self->m_428 = 1;
+                self->m_state++;
+            }
+            if (self->m_state == 2) {
+                if (fn_80025DE4() || ((u8*)lbl_802BB0FC)[0xec]) {
+                    self->m_428 = 2;
+                    self->m_state++;
+                }
+            } else if (!fn_80025DE4() && !((u8*)lbl_802BB0FC)[0xec]) {
+                self->m_428 = 1;
+                self->m_state = 2;
+            } else {
+                for (int i = 0; i < 4; i++) {
+                    if (g_naviPads[i * 0x50 + 0x30] & 1) {
+                        fn_8002F358(0xad, 0);
+                        self->m_428 = 1;
+                        NaviFunc_800878A0 func = lbl_80283CD4;
+                        if (self->m_func != func) {
+                            if (self->m_func) {
+                                self->m_state = -1;
+                                (self->*self->m_func)(0);
+                            }
+                            self->m_func = func;
+                            self->m_state = 0;
+                            self->m_414 = 0;
+                            self->m_416 = 0;
+                            self->m_418 = 0;
+                            self->m_41a = 0;
+                            self->m_41c = 0.0f;
+                            (self->*self->m_func)(0);
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    return TRUE;
 }
 
 extern "C" void* fn_80087788(void* ptr, s16 param_2) {
@@ -285,7 +384,7 @@ extern "C" s32 fn_80087A68(void* param_1) {
         fn_8001F37C();
         lbl_802B7CA0[0x1418] = 0;
         if (*(void**)((u8*)param_1 + 0x424) != 0) {
-            fn_800C57A8();
+            fn_800C57A8(*(u8**)((u8*)param_1 + 0x424));
             if (*(void**)((u8*)param_1 + 0x424) != 0) {
                 ((VObj_80088954*)*(void**)((u8*)param_1 + 0x424))->v0(1);
             }
@@ -297,6 +396,154 @@ extern "C" s32 fn_80087A68(void* param_1) {
     return 0;
 }
 
+extern u8 lbl_80283C9C[];
+extern u8* JFWDisplay_sManager;
+extern u16* lbl_802FB7C8;
+extern s32 lbl_802FED8C, lbl_802FED90;
+extern u8 lbl_802FF20D;
+extern f32 lbl_803009D8, lbl_803009DC, lbl_803009E0;
+extern "C" void fn_80020F9C(void*);
+extern "C" void fn_800213C8(void*);
+extern "C" void fn_800196C4(int,int,int,int);
+extern "C" void fn_8003C418();
+extern "C" void fn_8005CC04(void*,f32,f32,f32,f32,f32,f32);
+extern "C" void fn_8005CC20(void*,f32,f32,f32,f32);
+extern "C" void fn_8003CEF0();
+extern "C" void fn_8001F300();
+extern "C" s32 fn_80087B18(NaviObj_800878A0* p) {
+    s32 phase = fn_80021240((u8*)p + 0x1c4, lbl_80283C9C, lbl_80283CAC);
+    if (phase == 4) {
+        lbl_802FF1B0 = 0;
+        fn_80020F9C(lbl_802B7CA0 + 0x3400);
+        lbl_802FED8C = 0;
+        lbl_802FED90 = 0;
+        p->m_404 = 60;
+        fn_800213C8(lbl_802BB0FC);
+        lbl_802FF20D = 3;
+        fn_800196C4(0, 31, 0, 0);
+        fn_8003C418();
+        fn_80063F94();
+        lbl_802B7CA0[0x1418] = 1;
+        u8* view = lbl_802B7CA0 + 0x1398;
+        f32 w, h;
+        h = lbl_802FB7C8[3];
+        w = lbl_802FB7C8[2];
+        fn_8005CC04(view, 0, 0, w, h, 0, 1);
+        fn_8005CC20(view, 0, 0, w, h);
+        lbl_802B7CA0[0x13c0] = 0;
+        lbl_802B7CA0[0x13c1] = 2;
+        u8* display = JFWDisplay_sManager;
+        *(u32*)(display + 0x20) = (*(volatile u32*)0x800000f8 >> 2) / 60;
+        *(u16*)(display + 0x1c) = 0;
+        fn_8003CEF0();
+        fn_8001F300();
+        fn_80017FEC(7, 0, NULL, NULL, NULL, -1, NULL);
+        fn_80017FEC(8, 0, NULL, NULL, NULL, -1, NULL);
+        NaviXyz pos;
+        NaviSxyz angle;
+        pos.set(lbl_803009D8, lbl_803009DC, lbl_803009E0);
+        angle.set(0, 0, 0);
+        fn_80017FEC(0x12, 0, &pos, &angle, NULL, -1, NULL);
+        fn_80017FEC(0x1a, 0, NULL, NULL, NULL, -1, NULL);
+        p->m_424 = NULL;
+    }
+    return phase;
+}
+
+extern char lbl_80283D38[ ];
+extern char lbl_802FCCC8[4], lbl_802FCCCC[4], lbl_802FCCD4[8];
+extern s32 lbl_802FF1B8, lbl_802FF138, lbl_802FF13C;
+extern u32 lbl_802FC710;
+extern void* g_dPa_control;
+extern "C" s32 cLib_calcTimer_s32(s32*);
+extern "C" int fn_80063AF8(void*, int);
+extern "C" s32 fn_800638A4(char*, s32, void*, s32);
+extern "C" void fn_8004D130(void*, void*);
+extern "C" s64 OSGetTime();
+extern "C" void fn_801C20AC(s64, s32*);
+#pragma opt_propagation off
+extern "C" BOOL fn_80087D6C(NaviObj_800883E4* self) {
+    char* base = lbl_80283D38;
+    if (!self->m_state) {
+        self->m_state++;
+    } else if (self->m_state != -1) {
+        s32 timer = cLib_calcTimer_s32((s32*)&self->m_1d0);
+        if ((int)(u8)self->m_state == 1) {
+            u8* data = lbl_802B7CA0 + 0x2200;
+            int result;
+            if (fn_80063AF8(data, 0x40)) {
+                result = 0;
+            } else if ((int)*(u8*)(lbl_802FF1B8 + 0xc) == 0) {
+                result = 0;
+            } else {
+                s32 id = fn_800638A4(lbl_802FCCD4, 3, data, 0x40);
+                if (!id) {
+                    JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), base + 0x24, 203, lbl_802FCCC8, base + 0x98);
+                    OSPanic(base + 0x24, 203, lbl_802FCCCC);
+                }
+                lbl_802FF138 = id;
+                id = fn_800638A4(lbl_802FCCD4, 4, data, 0x40);
+                if (!id) {
+                    JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), base + 0x24, 207, lbl_802FCCC8, base + 0x98);
+                    OSPanic(base + 0x24, 207, lbl_802FCCCC);
+                }
+                lbl_802FF13C = id;
+                void* resource = *(void**)(lbl_802FF1B8 + 0x1c);
+                if (g_dPa_control) fn_8004D130(g_dPa_control, resource);
+                if ((void*)lbl_802FF1B8) {
+                    ((void (*)(s32, int))(*(void***)(lbl_802FF1B8 + 0x10))[2])(lbl_802FF1B8, 1);
+                }
+                lbl_802B7CA0[0x141a] = 0;
+                lbl_802B7CA0[0x141b] = 0;
+                lbl_802B7CA0[0x141c] = 0;
+                lbl_802B7CA0[0x141d] = 0;
+                ((u8*)lbl_802BB0FC)[0x1e8] = 0x47;
+                ((u8*)lbl_802BB0FC)[0x1e9] = 0x47;
+                ((u8*)lbl_802BB0FC)[0x234] = 0x47;
+                ((u8*)lbl_802BB0FC)[0x235] = 0x47;
+                ((u8*)lbl_802BB0FC)[0x280] = 0x47;
+                ((u8*)lbl_802BB0FC)[0x281] = 0x47;
+                ((u8*)lbl_802BB0FC)[0x2cc] = 0x47;
+                ((u8*)lbl_802BB0FC)[0x2cd] = 0x47;
+                *(s32*)((u8*)lbl_802BB0FC + 0x428) = 15;
+                *(s32*)((u8*)lbl_802BB0FC + 0x420) = 0;
+                *(s32*)((u8*)lbl_802BB0FC + 0x424) = 0;
+                *(s32*)((u8*)lbl_802BB0FC + 0x74) = -1;
+                s32 date[10];
+                fn_801C20AC(OSGetTime(), date);
+                lbl_802FC710 = date[8];
+                u32 seed = lbl_802FC710;
+                seed *= 1664525;
+                seed += 1013904223;
+                lbl_802FC710 = seed;
+                u32 index = ((seed & 0x7fff) * 3) >> 15;
+                s32* table = (s32*)(base + 0x8c);
+                *(s32*)(lbl_802B7CA0 + 0x343c) = table[index];
+                result = 4;
+            }
+            if (result == 4) self->m_state++;
+        } else if (!timer) {
+            NaviFunc_800883E4 func = *(NaviFunc_800883E4*)(base + 0xb4);
+            if (fn_801E10A0(&self->m_func, &func) != 0) {
+                if (fn_801E1070(&self->m_func) != 0) {
+                    self->m_state = -1;
+                    (self->*self->m_func)(0);
+                }
+                self->m_func = func;
+                self->m_state = 0;
+                self->m_1e4 = 0;
+                self->m_1e6 = 0;
+                self->m_1e8 = 0;
+                self->m_1ea = 0;
+                self->m_1ec = 0.0f;
+                self->m_1f0 = 0.0f;
+                (self->*self->m_func)(0);
+            }
+        }
+    }
+    return TRUE;
+}
+#pragma opt_propagation reset
 extern "C" int fn_80088080(void* param_1) {
     register s8 byte = *(s8*)((u8*)param_1 + 0x1d4);
     if (!byte) {
@@ -307,6 +554,80 @@ extern "C" int fn_80088080(void* param_1) {
     return 1;
 }
 
+extern u8 lbl_801FA260[];
+extern char lbl_80283D38[];
+extern char lbl_802FCCC8[4], lbl_802FCCCC[4], lbl_802FCCD4[8], lbl_802FCCDC[8], lbl_802FCCE4[8];
+extern "C" void* fn_8005E74C(void*, void*, s32, s32, s32);
+extern "C" void JFWDisplay_waitBlanking(u8*, s32);
+extern "C" void fn_80012A60(s32);
+extern s32 g_mDoRst_reset;
+extern s32 lbl_802FEBC4;
+extern s32 lbl_802FEBCC;
+extern u8 lbl_802FF2E9;
+extern void* lbl_802FF2D4;
+extern s32 lbl_802FF2D8;
+extern s32 lbl_802FF0B4;
+extern s32 lbl_802FF1B8;
+#pragma push
+#pragma opt_propagation off
+extern "C" s32 fn_800880D4(NaviObj_800883E4* self) {
+    char* strBase = lbl_80283D38;
+    void* new_var[2];
+    new_var[1] = lbl_801FA260;
+    new_var[0] = __nw__FUl(0x178);
+    if (new_var[0] != NULL) {
+        new_var[0] = fn_8005E74C(new_var[0], new_var[1], 0, 0, 0xff);
+    }
+    self->m_1cc = new_var[0];
+    if (self->m_1cc == NULL) {
+        JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), strBase + 0x24, 0x8e, lbl_802FCCC8, strBase + 0x34);
+        OSPanic(strBase + 0x24, 0x8e, lbl_802FCCCC);
+    }
+    u8* mgr = JFWDisplay_sManager;
+    *(u32*)(mgr + 0x20) = (*(u32*)0x800000F8 / 4) / 60;
+    *(u16*)(mgr + 0x1c) = 0;
+    JFWDisplay_waitBlanking(JFWDisplay_sManager, 0);
+    VObj_Fader_800880D4* fader = *(VObj_Fader_800880D4**)(JFWDisplay_sManager + 4);
+    if (fader != NULL) {
+        fader->v1(0x1e);
+    }
+    *(s32*)&self->m_1d0 = 0x96;
+    g_mDoRst_reset = 0;
+    lbl_802FEBC4 = 0;
+    lbl_802FEBCC = 0;
+    lbl_802FF2E9 = 0;
+    lbl_802FF2D4 = (void*)fn_80012A60;
+    lbl_802FF2D8 = 0;
+    NaviFunc_800883E4* state = &self->m_func;
+    NaviFunc_800883E4 func = *(NaviFunc_800883E4*)(strBase + 0x18);
+    if (fn_801E10A0(state, &func) != 0) {
+        if (fn_801E1070(state) != 0) {
+            self->m_state = -1;
+            (self->**state)(0);
+        }
+        *state = func;
+        self->m_state = 0;
+        self->m_1e4 = 0;
+        self->m_1e6 = 0;
+        self->m_1e8 = 0;
+        self->m_1ea = 0;
+        self->m_1ec = 0.0f;
+        self->m_1f0 = 0.0f;
+        (self->**state)(0);
+    }
+    u8* resCtrl = lbl_802B7CA0 + 0x2200;
+    if (fn_8006347C(lbl_802FCCD4, resCtrl, 0x40, strBase + 0x48, 0, 0) != 1) {
+        JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), strBase + 0x24, 0xa7, lbl_802FCCC8, lbl_802FCCDC);
+        OSPanic(strBase + 0x24, 0xa7, lbl_802FCCCC);
+    }
+    if (fn_8006347C(lbl_802FCCE4, resCtrl, 0x40, strBase + 0x48, 0, 0) != 1) {
+        JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), strBase + 0x24, 0xab, lbl_802FCCC8, lbl_802FCCDC);
+        OSPanic(strBase + 0x24, 0xab, lbl_802FCCCC);
+    }
+    lbl_802FF1B8 = fn_800137B8(strBase + 0x5c, 0, lbl_802FF0B4);
+    return 4;
+}
+#pragma pop
 extern "C" s32 fn_80088384(u8* param_1) {
     if (mDoRst_resetProc() != 0) {
         VObj_80088954* p = *(VObj_80088954**)(param_1 + 0x1cc);
@@ -364,9 +685,25 @@ extern "C" void fn_80088574(void* param_1) {
     fn_800885B4(param_1);
 }
 
-extern "C" void fn_80088690(void);
-extern "C" void fn_80088594(void) {
-    fn_80088690();
+struct DvdCmdBase_80088690 {
+    u8 pad0[0xc];
+    u8 status;
+    u8 pad1[3];
+};
+
+struct DvdCmd_80088690 : DvdCmdBase_80088690 {
+    virtual ~DvdCmd_80088690();
+    u8 pad2[8];
+    void* data;
+};
+
+struct GXColor_80088690 {
+    u8 r, g, b, a;
+};
+
+extern "C" s32 fn_80088690(void* param_1);
+extern "C" s32 fn_80088594(void* param_1) {
+    return fn_80088690(param_1);
 }
 
 extern u8 lbl_80283E58[];
@@ -376,6 +713,15 @@ extern "C" s32 fn_800137B8(void*, s32, s32);
 extern "C" void* JUTAssertion_getSDevice(void);
 extern "C" void JUTAssertion_showAssert_f(void*, void*, ...);
 extern "C" void fn_80007AB8(void*, s32, void*, ...);
+extern "C" void OSPanic(const char*, int, const char*, ...);
+extern "C" void* fn_8015AA14(u32);
+extern "C" void* __nw__FUl(u32);
+extern "C" void* fn_80119904(void*, void*, int);
+extern s8* lbl_802FF1C8;
+extern char lbl_80283FC4[];
+extern u8* JFWDisplay_sManager;
+extern GXColor_80088690 lbl_802FBA70;
+extern GXColor_80088690 lbl_802FB7A4;
 extern "C" s32 fn_800885B4(void* param_1) {
     u8* self = (u8*)param_1;
     u8* base = lbl_80283E58;
@@ -390,6 +736,62 @@ extern "C" s32 fn_800885B4(void* param_1) {
         fn_80007AB8(base + 0x1c, 0x5e, &lbl_802FCCFC);
     }
     return 2;
+}
+
+extern "C" s32 fn_80088690(void* param_1) {
+    u8* self = (u8*)param_1;
+    char* strBase = (char*)lbl_80283E58;
+    DvdCmd_80088690* cmd = *(DvdCmd_80088690**)(self + 0x1cc);
+
+    if ((s32)cmd->status == 0 || (s32)(*(DvdCmd_80088690**)(self + 0x1d0))->status == 0) {
+        return 0;
+    }
+
+    *(void**)(self + 0x1d4) = cmd->data;
+    if (*(void**)(self + 0x1d4) == NULL) {
+        JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), strBase + 0x1c, 0x83, &lbl_802FCCF8, strBase + 0x74);
+        OSPanic(strBase + 0x1c, 0x83, (const char*)&lbl_802FCCFC);
+    }
+
+    delete *(DvdCmd_80088690**)(self + 0x1cc);
+
+    MenuInfo_80088BA0* info = *(MenuInfo_80088BA0**)(self + 0x1d4);
+    info->categories = (MenuCategory_80088BA0*)((u32)info->categories + (u32)info);
+    for (int i = 0; i < info->num; i++) {
+        info->categories[i].stages = (MenuStage_80088BA0*)((u32)info + (u32)info->categories[i].stages);
+    }
+
+    if (lbl_802FF1C8 == NULL) {
+        lbl_802FF1C8 = (s8*)fn_8015AA14(info->num);
+        if (lbl_802FF1C8 == NULL) {
+            JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), strBase + 0x1c, 0x91, &lbl_802FCCF8, strBase + 0x80);
+            OSPanic(strBase + 0x1c, 0x91, (const char*)&lbl_802FCCFC);
+        }
+        for (int i = 0; i < info->num; i++) {
+            lbl_802FF1C8[i] = 0;
+        }
+    }
+
+    *(void**)(self + 0x1d8) = (*(DvdCmd_80088690**)(self + 0x1d0))->data;
+    delete *(DvdCmd_80088690**)(self + 0x1d0);
+
+    if (*(void**)(self + 0x1d8) != NULL) {
+        void* font = __nw__FUl(0x70);
+        if (font != NULL) {
+            fn_80119904(font, *(void**)(self + 0x1d8), 0);
+            *(void**)font = lbl_80283FC4;
+        }
+        *(void**)(self + 0x1dc) = font;
+        if (*(void**)(self + 0x1dc) != NULL) {
+            fn_8011AC24(lbl_802FF2B0, *(void**)(self + 0x1dc));
+        }
+    }
+
+    u8* mgr = JFWDisplay_sManager;
+    *(u32*)(mgr + 0x20) = (*(u32*)0x800000F8 / 4) / 60;
+    *(u16*)(mgr + 0x1c) = 0;
+    lbl_802FB7A4 = lbl_802FBA70;
+    return 4;
 }
 
 extern "C" void* fn_800888E0(void* ptr, s16 param_2) {

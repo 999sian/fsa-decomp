@@ -91,16 +91,16 @@ static inline void MenuLayout8045(T80454DEC* self, f32 off) {
     }
 }
 #pragma opt_lifetimes on
-extern "C" s32 fn_80453B14(void* this_) {
-    T80454DEC* const self = static_cast<T80454DEC*>(this_);
+extern "C" s32 fn_80453B14(T80454DEC* self) {
+    s32 i, j;
     s32 v;
     f32 off;
     *(s32*)((u8*)self + 0x58) = 9;
     switch (self->state) {
     case 2: {
-        s16 duration = *(s16*)(gMenuSettings + 0x8c);
         u8* backdrop = (u8*)self->backdrop;
-        PaneState_FadeAlpha(backdrop, duration, 0, backdrop[0x28]);
+        u8 alpha = *(volatile u8*)(backdrop + 0x28);
+        PaneState_FadeAlpha(backdrop, *(volatile s16*)(gMenuSettings + 0x8c), 0, alpha);
         if (fn_80402940(self->panel, *(s16*)(gMenuSettings + 0x8c), 0, gContinueMenuHiddenY, (f32)*(s16*)(gMenuSettings + 0x90))) {
             *(s16*)((u8*)self->panel + 0x22) = 0;
             self->state = 3;
@@ -123,9 +123,9 @@ extern "C" s32 fn_80453B14(void* this_) {
             self->selected--;
             self->field20 = 1;
             {
-                const u64* tag = (const u64*)gContinueMenuChoiceTags;
-                for (s32 i = 0; i < 3; ++i, ++tag) {
-                    if (i == self->selected) {
+                for (j = 0; j < 3; ++j) {
+                    const u64* tag = (const u64*)gContinueMenuChoiceTags + j;
+                    if (j == self->selected) {
                         ((J2DPicture*)self->screen->search(*tag))->setWhite(JUtility::TColor(255, 237, 160, 255));
                         ((J2DPicture*)self->screen->search(*tag))->setBlack(JUtility::TColor(39, 16, 0, 0));
                     } else {
@@ -139,10 +139,9 @@ extern "C" s32 fn_80453B14(void* this_) {
             self->selected++;
             self->field20 = 1;
             {
-                s32 i;
-                const u64* tag = (const u64*)gContinueMenuChoiceTags;
-                for (i = 0; i < 3; ++i, ++tag) {
-                    if (i == self->selected) {
+                for (j = 0; j < 3; ++j) {
+                    const u64* tag = (const u64*)gContinueMenuChoiceTags + j;
+                    if (j == self->selected) {
                         ((J2DPicture*)self->screen->search(*tag))->setWhite(JUtility::TColor(255, 237, 160, 255));
                         ((J2DPicture*)self->screen->search(*tag))->setBlack(JUtility::TColor(39, 16, 0, 0));
                     } else {
@@ -163,10 +162,9 @@ extern "C" s32 fn_80453B14(void* this_) {
         } else if (Pad_IsTriggered(gPadState, 0x200, -1)) {
             self->selected = 0;
             {
-                s32 i;
-                const u64* tag = (const u64*)gContinueMenuChoiceTags;
-                for (i = 0; i < 3; ++i, ++tag) {
-                    if (i == self->selected) {
+                for (s32 j = 0; j < 3; ++j) {
+                    const u64* tag = (const u64*)gContinueMenuChoiceTags + j;
+                    if (j == self->selected) {
                         ((J2DPicture*)self->screen->search(*tag))->setWhite(JUtility::TColor(255, 237, 160, 255));
                         ((J2DPicture*)self->screen->search(*tag))->setBlack(JUtility::TColor(39, 16, 0, 0));
                     } else {
@@ -198,11 +196,10 @@ extern "C" s32 fn_80453B14(void* this_) {
     case 0xa:
         (self->field20)++;
         {
-            s16 t = self->field20;
-            if (t < 5) {
-                v = t;
-            } else if (t < 10) {
-                v = 10 - t;
+            if (self->field20 < 5) {
+                v = self->field20;
+            } else if (self->field20 < 10) {
+                v = 10 - self->field20;
             } else {
                 v = 0;
             }
@@ -235,7 +232,10 @@ extern "C" s32 fn_80453B14(void* this_) {
         }
         break;
     case 0xc:
-        PaneState_FadeAlpha(self->backdrop, *(s16*)(gMenuSettings + 0x94), *(u8*)((u8*)self->backdrop + 0x28), 0);
+        {
+            u8 alpha = *(volatile u8*)((u8*)self->backdrop + 0x28);
+            PaneState_FadeAlpha(self->backdrop, *(volatile s16*)(gMenuSettings + 0x94), alpha, 0);
+        }
         if (fn_80402940(self->panel, *(s16*)(gMenuSettings + 0x94), 0, (f32)*(s16*)(gMenuSettings + 0x90), gContinueMenuHiddenY)) {
             self->state = 2;
             PaneState_MoveFromCenter(self->panel, gContinueMenuZero, gContinueMenuHiddenY);
@@ -304,9 +304,9 @@ extern "C" s32 fn_80453B14(void* this_) {
             *(s16*)((u8*)self->panel + 0x22) = 0;
             self->selected = 0;
             {
-                s32 i;
-                const u64* tag = (const u64*)gContinueMenuChoiceTags;
-                for (i = 0; i < 3; ++i, ++tag) {
+                i = 0;
+                do {
+                    const u64* tag = (const u64*)gContinueMenuChoiceTags + i;
                     if (i == self->selected) {
                         ((J2DPicture*)self->screen->search(*tag))->setWhite(JUtility::TColor(255, 237, 160, 255));
                         ((J2DPicture*)self->screen->search(*tag))->setBlack(JUtility::TColor(39, 16, 0, 0));
@@ -314,7 +314,7 @@ extern "C" s32 fn_80453B14(void* this_) {
                         ((J2DPicture*)self->screen->search(*tag))->setWhite(JUtility::TColor(167, 76, 42, 255));
                         ((J2DPicture*)self->screen->search(*tag))->setBlack(JUtility::TColor(0, 0, 0, 0));
                     }
-                }
+                } while (++i < 3);
             }
             self->screen->search(0x506b656e633031ULL)->move(self->left[self->selected], self->top[self->selected]);
             self->screen->search(0x506b656e633032ULL)->move(self->right[self->selected], self->bottom[self->selected]);

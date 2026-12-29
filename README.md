@@ -19,8 +19,8 @@ The three regional GameCube builds share one source tree. A change can improve s
 
 | Project | Matched C functions | Match rate | Set aside | Snapshot |
 | --- | ---: | ---: | ---: | --- |
-| [Four Swords Adventures (3 regions)](gba/fsa/README.md) | 68 / 513 | **13.26%** | 72 | 2026-12-29 |
-| [Navi Trackers (19 variants)](gba/navi-trackers/README.md) | 47 / 5,463 | **0.86%** | 302 | 2026-12-29 |
+| [Four Swords Adventures (3 regions)](gba/fsa/README.md) | 465 / 498 | **93.37%** | 87 | 2026-12-29 |
+| [Navi Trackers (19 variants)](gba/navi-trackers/README.md) | 1,249 / 5,464 | **22.86%** | 302 | 2026-12-29 |
 
 These are individual compiler matches, not fully linked clients. FSA counts each region separately. Navi counts identical functions shared across variants once. Both exclude set-aside functions from the match rate.
 
@@ -30,10 +30,10 @@ These are individual compiler matches, not fully linked clients. FSA counts each
 
 | Release | Code | Functions | Bytes left | Functions left | Build | Snapshot |
 | --- | ---: | ---: | ---: | ---: | --- | --- |
-| [USA (Rev 0)](docs/versions/G4SE01.md) | **95.49%** | 99.33% | 200,372 | 77 | Verified | 2026-12-29 |
-| [Japan](docs/versions/G4SJ01.md) | **87.23%** | 97.28% | 567,700 | 315 | Verified | 2026-12-29 |
-| [Europe](docs/versions/G4SP01.md) | **86.39%** | 96.76% | 619,344 | 375 | Verified | 2026-12-29 |
-| [Navi Trackers (Japan)](docs/versions/G4SJ01_NT.md) | **31.11%** | 65.88% | 1,390,176 | 2,771 | Verified | 2026-12-29 |
+| [USA (Rev 0)](docs/versions/G4SE01.md) | **97.30%** | 99.54% | 119,736 | 53 | Verified | 2026-12-29 |
+| [Japan](docs/versions/G4SJ01.md) | **89.02%** | 97.53% | 488,096 | 285 | Verified | 2026-12-29 |
+| [Europe](docs/versions/G4SP01.md) | **88.10%** | 97.01% | 541,392 | 346 | Verified | 2026-12-29 |
+| [Navi Trackers (Japan)](docs/versions/G4SJ01_NT.md) | **42.52%** | 70.87% | 1,159,964 | 2,366 | Verified | 2026-12-29 |
 
 ≥ marks a lower bound and ≤ an upper bound. Partial comparisons include unmeasured functions in the totals. Unverified means the snapshot has no recorded build verification.
 <!-- TARGETS_END -->

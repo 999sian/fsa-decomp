@@ -2069,11 +2069,15 @@ extern "C" s32 fn_8039D770(MsgProc* p, u32 event, u8* data) {
     case 0x20018:
     case 0x2001d:
         return 1;
-    case 0x2001e:
+    case 0x2001e: {
+        struct H {
+            static void put(u32 color, char* b, char* dst) {
+                snprintf(b, 30, lbl_80475DC8, color);
+                strcat(dst, b);
+            }
+        };
         if (p->cur > p->lineTab[p->layout->m15c] && data[0] < 5) {
-            const char* format = (data[0] < 5 ? lbl_80475DC8 : lbl_80475DC8);
-            snprintf(buf, 30, format, p->layout->m154 = lbl_80475D64[*data]);
-            strcat(p->str2c0, buf);
+            H::put(p->layout->m154 = lbl_80475D64[*data], buf, p->str2c0);
             if ((p->layout->font->flags & 0x40) != 0 || *((u8*)p->layout + 0x1a2) == 0) {
                 snprintf(buf, 30, lbl_80475DC8, 0xff);
                 strcat(p->str2c4, buf);
@@ -2084,6 +2088,7 @@ extern "C" s32 fn_8039D770(MsgProc* p, u32 event, u8* data) {
             p->m2d0 += strlen(buf);
         }
         return 1;
+    }
     case 0x2001f:
     case 0x20020:
     case 0x20021:
@@ -2502,7 +2507,6 @@ extern "C" s32 fn_8039D770(MsgProc* p, u32 event, u8* data) {
     }
     return 0;
 }
-
 static inline u16 msgToWideScan(u16 c) {
     const MsgCharMap* entry = lbl_80475830;
     for (int i = 0; entry->ascii != 0xffff; ++entry, ++i) {

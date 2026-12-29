@@ -627,53 +627,50 @@ extern "C" void fn_8029DB2C(void* p, u32 a, u32 room, s32 flag, u32 v1, u32 v2, 
         MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), a1, n, v6);
     }
 }
-#pragma opt_propagation reset
-extern "C" void fn_8029DD50(void* p, const s32 a, s32 tileIndex, s32 vertical, u32 first, u32 second, u32 v3, u32 v4) {
-    // Tile indices wrap at the edge of each 16x16 block.
-    s32 rm = tileIndex;
-    s32 idx;
-    u32 base;
-    u32 third = 0, fourth = 0;
+#pragma opt_propagation off
+#pragma opt_lifetimes off
+static inline void BgTile_Set(u32 layer, s32 tile, u16 value) {
+    MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), layer, tile, value);
+}
+extern "C" void fn_8029DD50(void* p, u32 layer, s32 tile, s32 vertical, u32 first, u32 second, u32 v3, u32 v4) {
+    u32 column, fourth = 0, third = 0;
+    s32 newBlock, oldBlock;
+    s32 rm = tile;
+    s32 next, last;
+    u32 row;
     third += v3;
     fourth += v4;
     if (vertical == 0) {
-        base = a;
-        MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), base, rm, first);
-        rm++;
-        if ((rm & 0xf) == 0) {
-            rm += 0xf0;
-        }
-        MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), base, rm, second);
-        rm++;
-        if ((rm & 0xf) == 0) {
-            rm += 0xf0;
-        }
-        MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), base, rm, third);
-        rm++;
-        if ((rm & 0xf) == 0) {
-            rm += 0xf0;
-        }
-        MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), base, rm, fourth);
+        row = layer;
+        BgTile_Set(row, rm, first);
+        if (!(++rm & 15)) rm += 0xf0;
+        BgTile_Set(row, rm, second);
+        if (!(++rm & 15)) rm += 0xf0;
+        BgTile_Set(row, rm, third);
+        if (!(++rm & 15)) rm += 0xf0;
+        BgTile_Set(row, rm, fourth);
     } else {
-        MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), a, rm, first);
-        idx = rm + 0x10;
-        if ((rm & 0x100) != (idx & 0x100)) {
-            idx = rm + 0x110;
-        }
-        MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), a, idx, second);
-        rm = idx + 0x10;
-        if ((idx & 0x100) != (rm & 0x100)) {
-            rm = idx + 0x110;
-        }
-        MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), a, rm, third);
-        idx = rm + 0x10;
-        if ((rm & 0x100) != (idx & 0x100)) {
-            idx = rm + 0x110;
-        }
-        MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), a, idx, fourth);
+        column = layer;
+        BgTile_Set(column, rm, first);
+        next = rm + 0x10;
+        oldBlock = rm & 0x100;
+        newBlock = next & 0x100;
+        if (oldBlock != newBlock) next = rm + 0x110;
+        BgTile_Set(column, next, second);
+        rm = next + 0x10;
+        oldBlock = next & 0x100;
+        newBlock = rm & 0x100;
+        if (oldBlock != newBlock) rm = next + 0x110;
+        BgTile_Set(column, rm, third);
+        last = rm + 0x10;
+        oldBlock = rm & 0x100;
+        newBlock = last & 0x100;
+        if (oldBlock != newBlock) last = rm + 0x110;
+        BgTile_Set(column, last, fourth);
     }
 }
-
+#pragma opt_lifetimes reset
+#pragma opt_propagation on
 extern "C" void fn_8029DEBC(void* p, s32 a, s32 room, s32 flag, s32 c, s32 value) {
     if (flag == 0) {
         MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), a, room, c);
@@ -2376,3 +2373,5 @@ extern "C" void fn_802A3E94(void) {
         __init__memPool___26JASPoolAllocObject_5JAISe = 1;
     }
 }
+// Register this file's static initialiser.
+__declspec(section ".ctors") extern void (*const fn_802A3E94_reference)(void) = fn_802A3E94;

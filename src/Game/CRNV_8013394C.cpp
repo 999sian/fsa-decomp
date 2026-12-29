@@ -76,44 +76,48 @@ static inline void releaseHandles(u8* self) {
     }
 }
 
-static inline bool changeState(u8* self, s32 state) {
-    if (*(s32*)(self + 0x230) == 1) {
-        return false;
-    }
-    *(s32*)(self + 0x230) = state;
-    switch (*(s32*)(self + 0x230)) {
-    case 0:
-        *(s32*)(self + 0x238) = -1;
-        break;
-    case 2:
-        *(f32*)(self + 0x23c) = lbl_8053CD34;
-        break;
-    case 3:
-        releaseHandles(self);
-        detach__5ActorFv(self);
-        break;
-    }
-    return true;
-}
-
-#pragma opt_common_subs off
+#pragma push
+#pragma opt_propagation off
+#pragma opt_loop_invariants off
+// Start every idle figure rising. A figure in conversation has to wait.
 extern "C" s32 fn_80133B58(void) {
-    struct Result { BOOL success; } result;
-    result.success = TRUE;
-    const s32 type = 'CRNV';
-    for (s32 id = ActorPool_FindFirstOfType(GetActorPool(), type); id != -1;
-         id = ActorPool_FindNextOfType(GetActorPool(), type, id)) {
-        u8* actor = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
-        if (actor == NULL) {
-            break;
+    struct Loop {
+        static inline bool change(u8*& actor) {
+            if (((CrnvActor*)actor)->mState == CRNV_STATE_TALKING) return false;
+            ((CrnvActor*)actor)->mState = CRNV_STATE_RISING;
+            switch (((CrnvActor*)actor)->mState) {
+            case CRNV_STATE_WAITING:
+                ((CrnvActor*)actor)->mTalkingPlayer = -1;
+                break;
+            case CRNV_STATE_RISING:
+                ((CrnvActor*)actor)->mRiseSpeed = lbl_8053CD34;
+                break;
+            case CRNV_STATE_GONE:
+                crnvReleaseEffects(actor);
+                detach__5ActorFv(actor);
+                break;
+            }
+            return true;
         }
-        if (!changeState(actor, 2)) {
-            result.success = FALSE;
+        static inline BOOL run(s32& id, u8*& actor) {
+            s32 prefix;
+            BOOL success = TRUE;
+            id = ActorPool_FindFirstOfType(GetActorPool(), 'CRNV');
+            prefix = 'CRNV' & 0xffff0000;
+            while (id != -1) {
+                actor = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
+                if (!actor) break;
+                if (!change(actor)) success = FALSE;
+                id = ActorPool_FindNextOfType(GetActorPool(), prefix + ('CRNV' & 0xffff), id);
+            }
+            return success;
         }
-    }
-    return result.success;
+    };
+    s32 id;
+    u8* actor;
+    return Loop::run(id, actor);
 }
-#pragma opt_common_subs reset
+#pragma pop
 extern "C" void v06__5ActorFv(void* this_);
 extern "C" void Actor_DrawSobSprite(void* this_, const char* name, s32 id, void* rec, s32 a, s32 b, s32 c, f32 s0, f32 s1);
 extern const char lbl_804652D8[];

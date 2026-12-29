@@ -470,7 +470,7 @@ static inline void platformTileCoords(JGeometry::TBox2f& b, Actor* a, s32& x, s3
 #pragma opt_lifetimes off
 extern "C" void fn_802ADC18(Actor* a) {
     u8* p = (u8*)a;
-    s32 hit, sbal, k, count, tx, i;
+    s32 hit, sbal, k, count, tx, room, i;
     JGeometry::TBox2f b;
     JGeometry::TVec2<f32> pt;
     JGeometry::TBox2f box;
@@ -636,7 +636,8 @@ extern "C" void fn_802ADC18(Actor* a) {
                     f32 bx, step, by, x, y;
                     u8* p = (u8*)a;
                     x = a->field_0C.x;
-                    s32 room = *(s32*)(p + 4);
+                    s32 room = 0;
+                    room += (s32)a->field_04;
                     u8* mgr = (u8*)GetAreaManager();
                     b = *(JGeometry::TBox2f*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
                     by = b.i.y;
@@ -713,12 +714,13 @@ extern "C" void fn_802ADC18(Actor* a) {
                     Actor_PlaySound(a, 0x30001, 0);
                 } else {
                     struct L7 {
-                        static inline void fillParam(Actor* a, JGeometry::TBox2f& b, s32& i) {
+                        static inline void fillParam(Actor* a, s32& room, JGeometry::TBox2f& b, s32& i) {
                             f32 step, bx, by, x, y;
                             s32 j;
                             u8* p = (u8*)a;
                             x = lbl_805408F0 + a->field_0C.x;
-                            s32 room = *(s32*)(p + 4);
+                            room = 0;
+                            room += (s32)a->field_04;
                             u8* mgr = (u8*)GetAreaManager();
                             b = *(JGeometry::TBox2f*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
                             by = b.i.y;
@@ -741,7 +743,7 @@ extern "C" void fn_802ADC18(Actor* a) {
                             }
                         }
                     };
-                    L7::fillParam(a, b, i);
+                    L7::fillParam(a, room, b, i);
                 }
                 *(u8*)(p + 0x11c) = 0;
             }
@@ -759,6 +761,7 @@ extern "C" void fn_802ADC18(Actor* a) {
         break;
     }
 }
+#pragma opt_lifetimes reset
 // Init: decodes the spawn parameter (type, two settings, size), sets the hit box for the type and,
 // for types 2 and up, stamps tile 6 over every 16px map tile the object covers.
 extern "C" void fn_802AEE10(Actor* a) {

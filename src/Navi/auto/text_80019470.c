@@ -786,7 +786,7 @@ extern "C" s32 fn_8001ACC4(void) {
     return lbl_802FEC14++;
 }
 
-extern "C" void fn_8001B1F8(void);
+extern "C" s32 fn_8001B1F8(void*);
 extern "C" void* fn_8001ACEC(void* param_1) {
     extern void* fn_8001D57C(void*, void*);
     void* temp = fn_8001C010();
@@ -937,7 +937,69 @@ extern "C" s32 fn_8001B1DC(void* param_1) {
     return 0;
 }
 
-#pragma dont_inline on
+extern "C" s32 fn_8001BDC0(void*);
+static inline s32 cancelCreateRequest(void* i_request) {
+    create_request* request = (create_request*)i_request;
+    base_process_class* proc;
+    if (request != NULL && request->mIsCancelling == FALSE) {
+        request->mIsCancelling = TRUE;
+        proc = request->mpRes;
+        if (proc != NULL && fn_8001B9CC(proc) == 0) { // deletes the process
+            return 0;
+        }
+        if (request->mpCtRqMtd != NULL && (s32)fpcMtd_Method((void*)request->mpCtRqMtd->mpCancel, request) == 0) {
+            return 0;
+        }
+        fpcCtTg_CreateQTo(request);
+        fn_8001BFE0(request->mpLayer); // fpcLy_CreatedMesg
+        fn_8001BEA4(&request->mMethodTag); // fpcLy_CancelQTo
+        if (request->mpCtRqMtd != NULL && (s32)fpcMtd_Method((void*)request->mpCtRqMtd->mpDelete, request) == 0) {
+            return 0;
+        }
+        if (request->mpRes != NULL) {
+            request->mpRes->mpCtRq = NULL;
+        }
+        cMl_free(request);
+        return 1;
+    }
+    return 1;
+}
+
+#pragma push
+#pragma dont_inline off
+#pragma inline_depth(8)
+extern "C" s32 fn_8001B1F8(void* arg) {
+    create_request* request = (create_request*)arg;
+    s32 step = 4;
+    process_method_tag_func handler;
+    if (request->mpCtRqMtd && (handler = request->mpCtRqMtd->mpHandler)) {
+        request->mIsDoing = TRUE;
+        s32 result = handler(request);
+        request->mIsDoing = FALSE;
+        step = result;
+    }
+    switch (step) {
+    case 4:
+        if (!fn_8001BDC0(request->mpRes))
+            return cancelCreateRequest(request);
+        fpcCtTg_CreateQTo(request);
+        fn_8001BFE0(request->mpLayer); // fpcLy_CreatedMesg
+        fn_8001BEA4(&request->mMethodTag); // fpcLy_CancelQTo
+        if (request->mpCtRqMtd != NULL && (s32)fpcMtd_Method((void*)request->mpCtRqMtd->mpDelete, request) == 0) {
+            return 0;
+        }
+        if (request->mpRes != NULL) {
+            request->mpRes->mpCtRq = NULL;
+        }
+        cMl_free(request);
+        return 1;
+    case 3:
+    case 5:
+        return cancelCreateRequest(request);
+    }
+    return 1;
+}
+#pragma pop
 extern "C" int fn_8001B494(void) {
     return fn_8001B014((int)fn_8001B1F8, NULL);
 }
@@ -2137,6 +2199,126 @@ extern "C" u32 fn_8001EFE4(void) {
     return 2;
 }
 
+#pragma inline_depth(8)
+extern "C" s32 fn_8001EFEC(void* p) {
+    s32 phase = fn_8011527C((char*)p + 0x48, p);
+    switch (phase) {
+    case 1:
+    case 3:
+    case 5:
+        break;
+    case 2:
+        {
+            s32 phase = fn_8011527C((char*)p + 0x48, p);
+            switch (phase) {
+            case 1:
+            case 3:
+            case 5:
+                break;
+            case 2:
+                {
+                    s32 phase = fn_8011527C((char*)p + 0x48, p);
+                    switch (phase) {
+                    case 1:
+                    case 3:
+                    case 5:
+                        break;
+                    case 2:
+                        {
+                            s32 phase = fn_8011527C((char*)p + 0x48, p);
+                            switch (phase) {
+                            case 1:
+                            case 3:
+                            case 5:
+                                break;
+                            case 2:
+                                {
+                                    s32 phase = fn_8011527C((char*)p + 0x48, p);
+                                    switch (phase) {
+                                    case 1:
+                                    case 3:
+                                    case 5:
+                                        break;
+                                    case 2:
+                                        {
+                                            s32 phase = fn_8011527C((char*)p + 0x48, p);
+                                            switch (phase) {
+                                            case 1:
+                                            case 3:
+                                            case 5:
+                                                break;
+                                            case 2:
+                                                {
+                                                    s32 phase = fn_8011527C((char*)p + 0x48, p);
+                                                    switch (phase) {
+                                                    case 1:
+                                                    case 3:
+                                                    case 5:
+                                                        break;
+                                                    case 2:
+                                                        {
+                                                            s32 phase = fn_8011527C((char*)p + 0x48, p);
+                                                            switch (phase) {
+                                                            case 1:
+                                                            case 3:
+                                                            case 5:
+                                                                break;
+                                                            case 2:
+                                                                {
+                                                                    s32 phase = fn_8011527C((char*)p + 0x48, p);
+                                                                    switch (phase) {
+                                                                    case 1:
+                                                                    case 3:
+                                                                    case 5:
+                                                                        break;
+                                                                    case 2:
+                                                                        return fn_8001EFEC(p);
+                                                                    case 4:
+                                                                        phase = 4;
+                                                                    }
+                                                                    return phase;
+                                                                }
+                                                            case 4:
+                                                                phase = 4;
+                                                            }
+                                                            return phase;
+                                                        }
+                                                    case 4:
+                                                        phase = 4;
+                                                    }
+                                                    return phase;
+                                                }
+                                            case 4:
+                                                phase = 4;
+                                            }
+                                            return phase;
+                                        }
+                                    case 4:
+                                        phase = 4;
+                                    }
+                                    return phase;
+                                }
+                            case 4:
+                                phase = 4;
+                            }
+                            return phase;
+                        }
+                    case 4:
+                        phase = 4;
+                    }
+                    return phase;
+                }
+            case 4:
+                phase = 4;
+            }
+            return phase;
+        }
+    case 4:
+        phase = 4;
+    }
+    return phase;
+}
+
 extern "C" BOOL fn_8001F25C(void) {
     return TRUE;
 }
@@ -2457,6 +2639,94 @@ extern "C" int fn_8001F914(u8* self, void** dest, int unused, int type) {
         *out = result;
     }
     return *out ? 0 : 1;
+}
+
+extern char lbl_802058D0[];
+extern char lbl_8029138C[];
+extern char lbl_802059DC[ ];
+extern char lbl_8020597C[];
+extern char lbl_8029308C[];
+extern char lbl_80292F5C[];
+extern char lbl_80291484[];
+extern char lbl_80292CAC[];
+extern char lbl_802FBA18[4];
+extern char lbl_802FBA1C[4];
+extern double lbl_802FFCE0;
+extern "C" void* fn_80132A3C(void*);
+extern "C" void fn_80132D1C(void*, void*);
+extern "C" u8* fn_8001FA4C(u8* p) {
+    static char file[] = "d_demo.cpp";
+    static char demoCheck[] = "g_demo != 0";
+    static char systemCheck[] = "mSystem != 0";
+    static char controlCheck[] = "mControl != 0";
+    static char stageCheck[] = "mStage != 0";
+    static char factoryCheck[] = "mFactory != 0";
+    void** slots = (void**)p;
+    p[0x10] = 0;
+    p[0x11] = 0;
+    slots[5] = 0;
+    for (int i = 0; i < 10; i++) slots[i + 6] = 0;
+    void** obj0 = (void**)::operator new(8);
+    if (obj0) {
+        *(void* volatile*)obj0 = lbl_80291320;
+        *(void* volatile*)obj0 = lbl_8029138C;
+        obj0[0] = lbl_802059DC;
+        obj0[1] = 0;
+    }
+    slots[0] = obj0;
+    if (!slots[0]) {
+        JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), file, 646, lbl_802FBA18, systemCheck);
+        OSPanic(file, 646, lbl_802FBA1C);
+    }
+    void** obj1 = (void**)::operator new(248);
+    if (obj1) {
+        obj1 = (void**)fn_80132A3C(obj1);
+    }
+    slots[1] = obj1;
+    if (!slots[1]) {
+        JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), file, 648, lbl_802FBA18, controlCheck);
+        OSPanic(file, 648, lbl_802FBA1C);
+    }
+    void** obj2 = (void**)::operator new(16);
+    if (obj2) {
+        void* parent = slots[0];
+        *(void* volatile*)obj2 = lbl_8020597C;
+        obj2[1] = 0;
+        obj2[2] = 0;
+        obj2[0] = lbl_8029308C;
+        obj2[3] = parent;
+    }
+    slots[2] = obj2;
+    if (!slots[2]) {
+        JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), file, 650, lbl_802FBA18, stageCheck);
+        OSPanic(file, 650, lbl_802FBA1C);
+    }
+    void** obj3 = (void**)::operator new(20);
+    if (obj3) {
+        *(void* volatile*)obj3 = lbl_80292F5C;
+        obj3[0] = lbl_80291484;
+        ((void* volatile*)obj3)[2] = 0;
+        ((void* volatile*)obj3)[3] = 0;
+        obj3[1] = 0;
+        obj3[2] = obj3 + 2;
+        obj3[3] = obj3 + 2;
+        obj3[4] = lbl_80292CAC;
+    }
+    slots[3] = obj3;
+    if (!slots[3]) {
+        JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), file, 653, lbl_802FBA18, factoryCheck);
+        OSPanic(file, 653, lbl_802FBA1C);
+    }
+    *(double*)((u8*)slots[1] + 0x58) = lbl_802FFCE0;
+    void** control = (void**)slots[1];
+    u8* list = (u8*)slots[3];
+    void* link = !list ? 0 : list + 16;
+    control[3] = list;
+    control[25] = link;
+    fn_80132D1C(slots[3], slots[2]);
+    ((void**)slots[0])[1] = p + 16;
+    slots[16] = 0;
+    return p;
 }
 
 extern "C" void fn_8001FFB8(void*);
@@ -3128,12 +3398,15 @@ extern "C" s32 fn_8001B9CC(void* p) {
             return FALSE;
         if ((int)proc->unk_0xA == 1)
             return FALSE;
-        if (cTg_IsUse__FP16create_tag_class(&proc->mDtTg))
+        layer_class* layer;
+        void* priority;
+        void* tag = &proc->mDtTg;
+        if (cTg_IsUse__FP16create_tag_class(tag))
             return TRUE;
         if (fpcBs_Is_JustOfType(g_fpcNd_type, (void*)proc->mSubType)) {
             if (!fpcNd_IsDeleteTiming(proc))
                 return FALSE;
-            layer_class* layer = &((process_node_class*)proc)->mLayer;
+            layer = &((process_node_class*)proc)->mLayer;
             if (!fn_8001C148((u8*)layer)) { // fpcLy_Cancel
                 JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), lbl_80205668, 198, lbl_802FB9E0, lbl_802FB9E4);
                 fn_80007AB8(lbl_80205668, 198, lbl_802FB9E8); // OSPanic
@@ -3141,7 +3414,19 @@ extern "C" s32 fn_8001B9CC(void* p) {
             if (!fpcLyIt_OnlyHere(layer, (int)fpcDt_Delete, 0))
                 return FALSE;
         }
-        if (fpcDt_ToQueue(proc) == TRUE) {
+        BOOL queued;
+        if ((int)proc->unk_0xA != 1 && (s32)fpcBs_IsDelete(proc) == TRUE) {
+            priority = &proc->mPi;
+            if (fpcPi_IsInQueue(priority) == TRUE)
+                fpcPi_Delete(priority);
+            proc->mDtTg.mpLayer = proc->mLyTg.mpLayer;
+            fpcDtTg_ToDeleteQ(tag);
+            fn_8001BF94(proc->mLyTg.mpLayer);
+            queued = TRUE;
+        } else {
+            queued = FALSE;
+        }
+        if (queued == TRUE) {
             // A process that's still being created isn't in the executor yet: its creation is aborted
             if (fpcEx_IsExist(proc->mBsPcId) == TRUE) {
                 if (!fpcEx_ExecuteQTo(proc))

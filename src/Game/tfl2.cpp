@@ -319,6 +319,19 @@ static inline JGeometry::TBox2f& tfl2RoomBox(s32 room) {
     return *(JGeometry::TBox2f*)(room < 8 ? &cfg->rectA : &cfg->rectB);
 }
 // Index of the map tile at world position `pos`; `box` receives the room's rectangle
+static inline s32 tfl2TileIndexF(s32 y, s32 x) {
+    if (x < 0) {
+        x = 0;
+    } else if (x >= 0x200) {
+        x = 0x1ff;
+    }
+    if (y < 0) {
+        y = 0;
+    } else if (y >= 0x200) {
+        y = 0x1ff;
+    }
+    return ((y << 1) & 0x200) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf);
+}
 static inline s32 tfl2TileIndexAt(JGeometry::TBox2f& box, const Vec* pos, s32 room) {
     f32 x = pos->x;
     f32 y = pos->y;
@@ -428,21 +441,250 @@ static inline void tfl2FillParam(u8* p, JGeometry::TBox2f& box, s32& i) {
         s32 tx = (s32)(x - left);
         y = *(f32*)(p + 0x10);
         for (j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
+            s32 tile = tfl2TileIndex(tx, (s32)(y - top));
+            MapData_SetTile(gGraphicsMgr->x20, *(u32*)(p + 4), tile, *(s32*)(p + 0x240) & 0xffff);
+            y += step;
+        }
+        x += step;
+    }
+}
+static inline void tfl2FillParamA(u8* p, JGeometry::TBox2f& box, s32& i) {
+    f32 step, left, top, x, y;
+    s32 j;
+    x = 48.0f + *(f32*)(p + 0xc);
+    u32 room = *(u32*)(p + 4);
+    Tfl2RoomCfg* cfg = GetAreaManager();
+    box = *(JGeometry::TBox2f*)(room < 8 ? &cfg->rectA : &cfg->rectB);
+    top = box.i.y;
+    step = 16.0f;
+    left = box.i.x;
+    for (i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
+        s32 tx = (s32)(x - left);
+        y = *(f32*)(p + 0x10);
+        for (j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
+            s32 tile = tfl2TileIndex(tx, (s32)(y - top));
+            MapData_SetTile(gGraphicsMgr->x20, *(u32*)(p + 4), tile, *(s32*)(p + 0x240) & 0xffff);
+            y += step;
+        }
+        x += step;
+    }
+}
+static inline void tfl2FillParamB(u8* p, JGeometry::TBox2f& box, s32& i) {
+    s32 room = *(s32*)(p + 4);
+    f32 step, left, top, x, y;
+    s32 j;
+    x = 48.0f + *(f32*)(p + 0xc);
+    Tfl2RoomCfg* cfg = GetAreaManager();
+    box = *(JGeometry::TBox2f*)(room < 8 ? &cfg->rectA : &cfg->rectB);
+    top = box.i.y;
+    step = 16.0f;
+    left = box.i.x;
+    for (i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
+        s32 tx = (s32)(x - left);
+        y = *(f32*)(p + 0x10);
+        for (j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
+            s32 tile = tfl2TileIndex(tx, (s32)(y - top));
+            MapData_SetTile(gGraphicsMgr->x20, *(u32*)(p + 4), tile, *(s32*)(p + 0x240) & 0xffff);
+            y += step;
+        }
+        x += step;
+    }
+}
+static inline void tfl2FillParamC(u8* p, JGeometry::TBox2f& box, s32 room, s32& i) {
+    f32 step, left, top, x, y;
+    s32 j;
+    x = 48.0f + *(f32*)(p + 0xc);
+    Tfl2RoomCfg* cfg = GetAreaManager();
+    box = *(JGeometry::TBox2f*)(room < 8 ? &cfg->rectA : &cfg->rectB);
+    top = box.i.y;
+    step = 16.0f;
+    left = box.i.x;
+    for (i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
+        s32 tx = (s32)(x - left);
+        y = *(f32*)(p + 0x10);
+        for (j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
+            s32 tile = tfl2TileIndex(tx, (s32)(y - top));
+            MapData_SetTile(gGraphicsMgr->x20, *(u32*)(p + 4), tile, *(s32*)(p + 0x240) & 0xffff);
+            y += step;
+        }
+        x += step;
+    }
+}
+static inline void tfl2FillParamD(u8* p, JGeometry::TBox2f& box, s32& i) {
+    f32 step, left, top, x, y;
+    s32 j;
+    x = 48.0f + *(f32*)(p + 0xc);
+    s32 room = *(s32*)(p + 4);
+    Tfl2RoomCfg* cfg = GetAreaManager();
+    box = *(JGeometry::TBox2f*)(room < 8 ? &cfg->rectA : &cfg->rectB);
+    top = box.i.y;
+    step = 16.0f;
+    left = box.i.x;
+    for (i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
+        s32 tx = (s32)(x - left);
+        y = *(f32*)(p + 0x10);
+        for (j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
             s32 ty = (s32)(y - top);
-            s32 cx = tx;
-            if (cx < 0) {
-                cx = 0;
-            } else if (cx >= 0x200) {
-                cx = 0x1ff;
-            }
-            if (ty < 0) {
-                ty = 0;
-            } else if (ty >= 0x200) {
-                ty = 0x1ff;
-            }
-            MapData_SetTile(gGraphicsMgr->x20, *(u32*)(p + 4),
-                            ((ty << 1) & 0x200) | (cx & 0x100) | (ty & 0xf0) | ((cx >> 4) & 0xf),
-                            *(s32*)(p + 0x240) & 0xffff);
+            s32 tile = tfl2TileIndex(tx, ty);
+            MapData_SetTile(gGraphicsMgr->x20, *(u32*)(p + 4), tile, *(s32*)(p + 0x240) & 0xffff);
+            y += step;
+        }
+        x += step;
+    }
+}
+static inline void tfl2FillParamE(u8* p, JGeometry::TBox2f& box, s32& i) {
+    f32 step, left, top, x, y;
+    s32 j;
+    x = 48.0f + *(f32*)(p + 0xc);
+    s32 room = *(s32*)(p + 4);
+    Tfl2RoomCfg* cfg = GetAreaManager();
+    box = *(JGeometry::TBox2f*)(room < 8 ? &cfg->rectA : &cfg->rectB);
+    top = box.i.y;
+    step = 16.0f;
+    left = box.i.x;
+    for (i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
+        s32 tx = (s32)(x - left);
+        y = *(f32*)(p + 0x10);
+        for (j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
+            s32 ty = (s32)(y - top);
+            s32 tile = tfl2TileIndexF(ty, tx);
+            MapData_SetTile(gGraphicsMgr->x20, *(u32*)(p + 4), tile, *(s32*)(p + 0x240) & 0xffff);
+            y += step;
+        }
+        x += step;
+    }
+}
+static inline void tfl2FillParamF(u8* p, JGeometry::TBox2f& box, s32& i) {
+    f32 step, left, top, x, y;
+    s32 j;
+    x = 48.0f + *(f32*)(p + 0xc);
+    s32 room = *(s32*)(p + 4);
+    Tfl2RoomCfg* cfg = GetAreaManager();
+    box = *(JGeometry::TBox2f*)(room < 8 ? &cfg->rectA : &cfg->rectB);
+    top = box.i.y;
+    step = 16.0f;
+    left = box.i.x;
+    for (i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
+        s32 tx = (s32)(x - left);
+        y = *(f32*)(p + 0x10);
+        for (j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
+            s32 ty = (s32)(y - top);
+            s32 cx = tx, cy = ty;
+            if (cy < 0) cy = 0; else if (cy >= 0x200) cy = 0x1ff;
+            if (cx < 0) cx = 0; else if (cx >= 0x200) cx = 0x1ff;
+            s32 tile = ((cy << 1) & 0x200) | (cx & 0x100) | (cy & 0xf0) | ((cx >> 4) & 0xf);
+            MapData_SetTile(gGraphicsMgr->x20, *(u32*)(p + 4), tile, *(s32*)(p + 0x240) & 0xffff);
+            y += step;
+        }
+        x += step;
+    }
+}
+static inline void tfl2FillParamG(u8* p, JGeometry::TBox2f& box, s32& i) {
+    f32 step, left, top, x, y;
+    s32 j;
+    x = 48.0f + *(f32*)(p + 0xc);
+    s32 room = *(s32*)(p + 4);
+    Tfl2RoomCfg* cfg = GetAreaManager();
+    box = *(JGeometry::TBox2f*)(room < 8 ? &cfg->rectA : &cfg->rectB);
+    top = box.i.y;
+    step = 16.0f;
+    left = box.i.x;
+    for (i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
+        s32 tx = (s32)(x - left);
+        y = *(f32*)(p + 0x10);
+        for (j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
+            s32 ty = (s32)(y - top);
+            s32 cx = tx, cy = ty;
+            if (cx < 0) cx = 0; else if (cx >= 0x200) cx = 0x1ff;
+            if (cy < 0) cy = 0; else if (cy >= 0x200) cy = 0x1ff;
+            s32 tile = ((cy << 1) & 0x200) | (cx & 0x100) | (cy & 0xf0) | ((cx >> 4) & 0xf);
+            MapData_SetTile(gGraphicsMgr->x20, *(u32*)(p + 4), tile, *(s32*)(p + 0x240) & 0xffff);
+            y += step;
+        }
+        x += step;
+    }
+}
+static inline void tfl2FillParamH(u8* p, JGeometry::TBox2f& box, s32& i) {
+    f32 step, left, top, x, y;
+    s32 j;
+    x = 48.0f + *(f32*)(p + 0xc);
+    int room = (int)*(s32*)(p + 4);
+    Tfl2RoomCfg* cfg = GetAreaManager();
+    box = *(JGeometry::TBox2f*)(room < 8 ? &cfg->rectA : &cfg->rectB);
+    top = box.i.y;
+    step = 16.0f;
+    left = box.i.x;
+    for (i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
+        s32 tx = (s32)(x - left);
+        y = *(f32*)(p + 0x10);
+        for (j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
+            s32 tile = tfl2TileIndex(tx, (s32)(y - top));
+            MapData_SetTile(gGraphicsMgr->x20, *(u32*)(p + 4), tile, *(s32*)(p + 0x240) & 0xffff);
+            y += step;
+        }
+        x += step;
+    }
+}
+static inline void tfl2FillParamI(u8* p, JGeometry::TBox2f& box, s32& i) {
+    f32 step, left, top, x, y;
+    s32 j;
+    x = 48.0f + *(f32*)(p + 0xc);
+    s32 room = *(s32*)(p + 4);
+    Tfl2RoomCfg* cfg = GetAreaManager();
+    box = *(JGeometry::TBox2f*)(room < 8 ? &cfg->rectA : &cfg->rectB);
+    top = box.i.y;
+    step = 16.0f;
+    left = box.i.x;
+    for (i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
+        int tx = (int)(x - left);
+        y = *(f32*)(p + 0x10);
+        for (j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
+            s32 tile = tfl2TileIndex(tx, (s32)(y - top));
+            MapData_SetTile(gGraphicsMgr->x20, *(u32*)(p + 4), tile, *(s32*)(p + 0x240) & 0xffff);
+            y += step;
+        }
+        x += step;
+    }
+}
+static inline void tfl2FillParamJ(u8* p, JGeometry::TBox2f& box, s32& i) {
+    f32 step, left, top, x, y;
+    s32 j;
+    x = 48.0f + *(f32*)(p + 0xc);
+    s32 room = *(s32*)(p + 4);
+    Tfl2RoomCfg* cfg = GetAreaManager();
+    box = *(JGeometry::TBox2f*)(room < 8 ? &cfg->rectA : &cfg->rectB);
+    top = box.i.y;
+    step = 16.0f;
+    left = box.i.x;
+    for (i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
+        s32 tx = (s32)(x - left);
+        y = *(f32*)(p + 0x10);
+        for (j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
+            int ty = (int)(y - top);
+            s32 tile = tfl2TileIndex(tx, ty);
+            MapData_SetTile(gGraphicsMgr->x20, *(u32*)(p + 4), tile, *(s32*)(p + 0x240) & 0xffff);
+            y += step;
+        }
+        x += step;
+    }
+}
+static inline void tfl2FillParamK(u8* p, JGeometry::TBox2f& box, s32& i) {
+    f32 step, left, top, x, y;
+    s32 j;
+    x = 48.0f + *(f32*)(p + 0xc);
+    s32 room = *(s32*)(p + 4);
+    Tfl2RoomCfg* cfg = GetAreaManager();
+    box = *(JGeometry::TBox2f*)(room < 8 ? &cfg->rectA : &cfg->rectB);
+    top = box.i.y;
+    step = 16.0f;
+    left = box.i.x;
+    for (i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
+        int tx = (int)(x - left);
+        y = *(f32*)(p + 0x10);
+        for (j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
+            int ty = (int)(y - top);
+            s32 tile = tfl2TileIndex(tx, ty);
+            MapData_SetTile(gGraphicsMgr->x20, *(u32*)(p + 4), tile, *(s32*)(p + 0x240) & 0xffff);
             y += step;
         }
         x += step;
@@ -496,6 +738,35 @@ static inline void tfl2Effect(u8* p,s32 id,s32 mode) {
 #pragma opt_lifetimes off
 extern "C" void fn_802F25C0(u8* p) {
     struct L {
+static inline void tfl2RestoreTiles(u8* p, JGeometry::TBox2f& box, s32& room, const u16*& row) {
+    f32 left, step, top, x, y;
+    x = *(f32*)(p + 0xc);
+    room = 0;
+    room += *(s32*)(p + 4);
+    Tfl2RoomCfg* cfg = GetAreaManager();
+    box = *(JGeometry::TBox2f*)(room < 8 ? &cfg->rectA : &cfg->rectB);
+    top = box.i.y;
+    step = 16.0f;
+    left = box.i.x;
+    s32 kind;
+    for (s32 i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
+        s32 tx = (s32)(x - left);
+        y = *(f32*)(p + 0x10);
+        row = tfl2Tiles[i];
+        for (s32 j = 0; j < tfl2TileY[kind = *(s32*)(p + 0x234)]; j++) {
+            s32 ty = (s32)(y - top);
+            s32 tile = tfl2TileIndex(tx, ty);
+            if (kind != 1) {
+                MapData_SetTile(gGraphicsMgr->x20, *(u32*)(p + 4), tile, (u16)(*(u16*)(p + 0x250) & 0xffff));
+            } else {
+                MapData_SetTile(gGraphicsMgr->x20, *(u32*)(p + 4), tile, *row);
+            }
+            ++row;
+            y += step;
+        }
+        x += step;
+    }
+}
         static inline void effect5(u8* p, s32 id, s32 mode) {
             JGeometry::TVec3<f32> v(32.0f + *(f32*)(p + 0xc),
                                     32.0f + *(f32*)(p + 0x10), 0.0f);
@@ -514,6 +785,8 @@ extern "C" void fn_802F25C0(u8* p) {
             if (y < 0) y = 0; else if (y >= 0x200) y = 0x1ff;
         }
     };
+    
+    const u16* row; /*x*/
     s32 player, ball, j, count, tx, i;
     JGeometry::TVec2<f32> pos2;
     JGeometry::TBox2f region;
@@ -618,6 +891,29 @@ extern "C" void fn_802F25C0(u8* p) {
             x += step;
         }
     }
+    static inline void fillParam(u8* p, JGeometry::TBox2f& box, s32& i) {
+        f32 step, left, top, x, y;
+        s32 room;
+        s32 j;
+        x = 48.0f + *(f32*)(p + 0xc);
+        room = 0;
+        room += *(s32*)(p + 4);
+        Tfl2RoomCfg* cfg = GetAreaManager();
+        box = *(JGeometry::TBox2f*)(room < 8 ? &cfg->rectA : &cfg->rectB);
+        top = box.i.y;
+        step = 16.0f;
+        left = box.i.x;
+        for (i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
+            s32 tx = (s32)(x - left);
+            y = *(f32*)(p + 0x10);
+            for (j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
+                s32 tile = tfl2TileIndex(tx, (s32)(y - top));
+                MapData_SetTile(gGraphicsMgr->x20, *(u32*)(p + 4), tile, *(s32*)(p + 0x240) & 0xffff);
+                y += step;
+            }
+            x += step;
+        }
+    }
     };
     switch (*(s32*)(p + 0x230)) {
     case 0: {
@@ -687,7 +983,7 @@ extern "C" void fn_802F25C0(u8* p) {
         *(f32*)(p + 0x248) -= 0.04f;
         if (*(f32*)(p + 0x248) < 0.0f) {
             *(f32*)(p + 0x248) = 0.0f;
-            tfl2RestoreTiles(p, region);
+            L::tfl2RestoreTiles(p, region, player, row);
             *(s32*)(p + 0x230) = 2;
             L::effect5(p, 0x381, 1);
             tfl2Effect(p, 0x382, 1);
@@ -734,7 +1030,7 @@ extern "C" void fn_802F25C0(u8* p) {
                     }
                     Actor_PlaySound(p, 0x30001, 0);
                 } else {
-                    tfl2FillParam(p, region, i);
+                    F::fillParam(p, region, i);
                 }
                 p[0x11c] = 0;
             }

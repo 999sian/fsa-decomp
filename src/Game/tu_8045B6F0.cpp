@@ -7,8 +7,10 @@ extern "C" char* fn_80255AC0(char* p, s16 del);
 
 #pragma push
 #pragma exceptions off
-#pragma optimize_for_size on
+#pragma optimize_for_size off
+#pragma optimization_level 4
 extern "C" char* fn_8045B6F0(char* disposer, s16 deleteFlag) {
+    // Adjust from the JKRDisposer base back to the enclosing object.
     return fn_80255AC0(disposer - 0x18, deleteFlag);
 }
 #pragma pop

@@ -43,8 +43,7 @@ struct NaviQuizData {
 
 // The panes of one of the four answers.
 struct NaviQuizAnswerPanes {
-    /* 0x00 */ J2DPane* waku[4]; // frame: waku1_4, waku1_3, waku1_2, waku1_1
-    /* 0x10 */ J2DPane* number;  // bango01
+    /* 0x00 */ J2DPane* waku[5]; // color targets: waku1_4, waku1_3, waku1_2, waku1_1, bango01
     /* 0x14 */ J2DPane* text;    // mojiq01
     /* 0x18 */ J2DPane* picture; // pictq01
 }; // size 0x1C

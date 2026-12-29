@@ -107,7 +107,8 @@ struct NpcHIO_80077DA0 {
 
 extern "C" void* fn_80077DA0(void* param_1) {
     NpcHIO_80077DA0* self = (NpcHIO_80077DA0*)param_1;
-    self->vtable = lbl_8028216C;
+    NpcHIO_80077DA0* base = self;
+    base->vtable = lbl_8028216C;
     self->npcVtable = lbl_80281904;
     self->subVtable = lbl_80282198;
     self->unk_0x3C = -1;
@@ -175,7 +176,7 @@ extern "C" void* fn_80077DA0(void* param_1) {
     self->unk_0x94 = 1.0f;
     self->unk_0x98 = 0.6f;
     self->unk_0x9C = 1.0f;
-    return self;
+    return base;
 }
 
 extern "C" void* fn_80077F44(void* ptr, s16 param_2) {
@@ -188,79 +189,11 @@ extern "C" void* fn_80077F44(void* ptr, s16 param_2) {
     return ptr;
 }
 
-extern "C" void fn_800175B8(void* p);
-extern "C" void fn_8003C2A4(void* p);
-extern void* lbl_8027F6DC[];
-extern void* lbl_8027FB48[];
-extern void* lbl_8027FB70[];
-extern void* lbl_8027FCA8[];
-extern void* lbl_8027FCD0[];
-extern void* lbl_8027FDCC[];
-static inline void initBase_80077F8C(void* base) {
-    u8* q = (u8*)base;
-    fn_800175B8(q);
-    *(void**)(q + 0x250) = lbl_8027F6DC;
-    *(u32*)(q + 0x254) = 0;
-    *(void**)(q + 0x250) = lbl_8027FCD0;
-    *(u32*)(q + 0x258) = 0;
-    *(void**)(q + 0x25c) = lbl_8027F6DC;
-    *(u32*)(q + 0x260) = 0;
-    *(void**)(q + 0x25c) = lbl_8027FCA8;
-    *(u32*)(q + 0x264) = 0;
-    *(void**)(q + 0x26c) = lbl_8027F6DC;
-    *(u32*)(q + 0x270) = 0;
-    *(void**)(q + 0x26c) = lbl_8027FB70;
-    *(u32*)(q + 0x274) = 0;
-    *(void**)(q + 0x278) = lbl_8027F6DC;
-    *(u32*)(q + 0x27c) = 0;
-    *(void**)(q + 0x278) = lbl_8027FCD0;
-    *(u32*)(q + 0x280) = 0;
-    *(void**)(q + 0x284) = lbl_8027F6DC;
-    *(u32*)(q + 0x288) = 0;
-    *(void**)(q + 0x284) = lbl_8027FCA8;
-    *(u32*)(q + 0x28c) = 0;
-    *(void**)(q + 0x294) = lbl_8027F6DC;
-    *(u32*)(q + 0x298) = 0;
-    *(void**)(q + 0x294) = lbl_8027FCD0;
-    *(u32*)(q + 0x29c) = 0;
-}
+#include "Navi/d_npc_t.h"
+#include "dolphin/mtx.h"
 #pragma push
-#pragma optimization_level 3
 #pragma use_lmw_stmw off
-extern "C" void* fn_80077F8C(void* self) {
-    u8* p = (u8*)self;
-    initBase_80077F8C(p);
-    fn_8003C2A4(p + 0x310);
-    *(void**)(p + 0x360) = lbl_8027F6DC;
-    *(u32*)(p + 0x364) = 0;
-    *(void**)(p + 0x360) = lbl_8027FB48;
-    *(u32*)(p + 0x368) = 0;
-    *(void**)(p + 0x36c) = lbl_8027F6DC;
-    *(u32*)(p + 0x370) = 0;
-    *(void**)(p + 0x36c) = lbl_8027FCD0;
-    *(u32*)(p + 0x374) = 0;
-    *(void**)(p + 0x380) = lbl_8027F6DC;
-    *(u32*)(p + 0x384) = 0;
-    *(void**)(p + 0x380) = lbl_8027FB48;
-    *(u32*)(p + 0x388) = 0;
-    *(void**)(p + 0x38c) = lbl_8027F6DC;
-    *(u32*)(p + 0x390) = 0;
-    *(void**)(p + 0x38c) = lbl_8027FB70;
-    *(u32*)(p + 0x394) = 0;
-    *(void**)(p + 0x3a0) = lbl_8027F6DC;
-    *(u32*)(p + 0x3a4) = 0;
-    *(void**)(p + 0x3a0) = lbl_8027FB48;
-    *(u32*)(p + 0x3a8) = 0;
-    *(void**)(p + 0x3b0) = lbl_8027F6DC;
-    *(u32*)(p + 0x3b4) = 0;
-    *(void**)(p + 0x3b0) = lbl_8027FDCC;
-    *(u32*)(p + 0x3bc) = 0;
-    *(void**)(p + 0x3c8) = lbl_8027F6DC;
-    *(u32*)(p + 0x3cc) = 0;
-    *(void**)(p + 0x3c8) = lbl_8027FDCC;
-    *(u32*)(p + 0x3d4) = 0;
-    return p;
-}
+Actor_80077F8C::Actor_80077F8C() {}
 #pragma pop
 
 extern "C" BOOL fn_8007820C(void);
@@ -696,6 +629,54 @@ extern "C" BOOL fn_80079E60(char* p, s32 index) {
     }
     return TRUE;
 }
+
+extern "C" u32 fn_801E63D0();
+extern "C" u8 fn_8000D6F4(void*);
+extern "C" BOOL fn_80079F84(void* param_1) {
+    char* p = (char*)param_1;
+    char* base = (char*)lbl_80281938;
+    if (!p[0x444]) {
+        if (*(int*)(p + 0x3f8) != 0) {
+                *(int*)(p + 0x3f8) = 0;
+            char* entry = base + 0x300;
+            entry += *(int*)(p + 0x3f8) * 12;
+                *(u16*)(p + 0x42e) = *(u16*)entry;
+            char* model = *(char**)(*(char**)(p + 0x378) + 4);
+                *(void**)(p + 0x37c) = fn_800638A4(&lbl_802FCB30, lbl_801F9E54[*(u16*)(p + 0x42e)], lbl_802B7CA0 + 0x2200, 0x40);
+            if (!*(void**)(p + 0x37c)) {
+                JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), base + 0xac, 0x5e1, lbl_802FCB34, base + 0x36c);
+                OSPanic(base + 0xac, 0x5e1, lbl_802FCB38);
+            }
+            if (fn_8000DABC(p + 0x380, model + 0x58, *(void**)(p + 0x37c), 1, *(u16*)(entry + 2), *(f32*)(entry + 4), *(s16*)(entry + 8), *(s16*)(entry + 10))) {
+                *(f32*)(p + 0x408) = 1.0f;
+                p[0x446] = 0;
+                *(f32*)(p + 0x404) = *(f32*)(*(char**)(p + 0x384) + 0x10);
+            }
+        }
+        u32 index = fn_801E63D0() & 7;
+        volatile s16* delays = (s16*)(base + 0x414);
+        *(s16*)(p + 0x426) = delays[index];
+        ++p[0x444];
+    } else if (p[0x444] != -1) {
+        p[0x446] = fn_8000D6F4(p + 0x380);
+        f32 speed = (*(f32**)(p + 0x384))[3];
+        if (speed < 0.0f) {
+            if (*(f32*)(p + 0x404) < (*(f32**)(p + 0x384))[4])
+                p[0x446] = 1;
+        } else if (*(f32*)(p + 0x404) > (*(f32**)(p + 0x384))[4]) {
+            p[0x446] = 1;
+        }
+        *(f32*)(p + 0x404) = (*(f32**)(p + 0x384))[4];
+        if (speed == 0.0f && !fn_80015CA4((s16*)(p + 0x426))) {
+            u32 index = fn_801E63D0() & 7;
+        volatile s16* delays = (s16*)(base + 0x414);
+        *(s16*)(p + 0x426) = delays[index];
+            (*(f32**)(p + 0x384))[3] = *(f32*)(p + 0x408);
+        }
+    }
+    return TRUE;
+}
+
 #pragma pop
 
 #pragma pop
@@ -798,6 +779,82 @@ extern "C" void fn_8007AE34(u8* p) {
         p[0x449] = p[0x448];
         *(f32*)(p + 0x414) = *(s16*)(p + 0x432) / 4096.0f;
     }
+}
+
+extern "C" void fn_8000CEC4(void*, int);
+extern "C" void __register_global_object(void*, void (*)(void*, int), void*);
+extern "C" void fn_801C5D74(Mtx, Mtx);
+extern "C" void fn_8007AFDC(void*, Vec*, Vec*, f32*, f32*);
+extern "C" f32 fn_80116314(f32*, f32, f32, f32, f32);
+extern s8 lbl_802FF199;
+extern Vec lbl_802C5008, lbl_80281FB8[];
+extern u8 lbl_802C4FFC[], g_NaviCameraStatus;
+extern f32 lbl_802F0BC0[][2];
+static inline f32 npcSin(u16 a) { return lbl_802F0BC0[a >> 5][0]; }
+static inline f32 npcCos(u16 a) { return lbl_802F0BC0[a >> 5][1]; }
+extern f32 lbl_80300644, lbl_8030072C, lbl_80300730, lbl_80300734, lbl_80300738, lbl_8030073C, lbl_80300740, lbl_80300744;
+static inline void setTargetPos(Vec* v, f32 x, f32 y, f32 z) {
+    v->x = x;
+    v->y = y;
+    v->z = z;
+}
+
+extern "C" void fn_8007B3B8(u8* p) {
+    Mtx m;
+    Vec dir, target;
+    f32 x, y;
+    if (!lbl_802FF199) {
+        lbl_802C5008.x = 0.0f;
+        lbl_802C5008.z = 0.0f;
+        lbl_802C5008.y = 1.0f;
+        __register_global_object(&lbl_802C5008, fn_8000CEC4, lbl_802C4FFC);
+        lbl_802FF199 = 1;
+    }
+    fn_801C5D74((*(Mtx**)(*(u8**)(*(u8**)(*(u8**)(p + 0x358) + 4) + 0x84) + 0xc))[(s8)p[0x451]], m);
+    PSMTXMultVecSR(m, &lbl_802C5008, &dir);
+    if (*(int*)(p + 0x3e0) == 14) {
+        if (*(f32*)(p + 0x400) > lbl_8030072C && *(f32*)(p + 0x400) < lbl_80300730)
+            p[0x456] = 1;
+        else
+            p[0x456] = 0;
+    } else {
+        p[0x456] = 0;
+    }
+    if (p[0x456] == 1) {
+        f32 (*joint)[4] = (*(Mtx**)(*(u8**)(*(u8**)(*(u8**)(p + 0x358) + 4) + 0x84) + 0xc))[(s8)p[0x441]];
+        setTargetPos(&target, joint[0][3], joint[1][3], joint[2][3]);
+    } else if (p[0x448] == 4) {
+        u8* camera = *(u8**)(lbl_802B7CA0 + 0x13e4);
+        if (*(int*)(lbl_802BB0FC + 0x424) == 2 && !g_NaviCameraStatus) {
+            target.x = *(f32*)(camera + 0xd8);
+            target.y = *(f32*)(camera + 0xdc);
+            target.z = *(f32*)(camera + 0xe0);
+        } else {
+            u16 angle = *(s16*)(p + 0x13e);
+            f32 scale = lbl_80300644;
+            f32 h = *(f32*)(p + 0x12c) - lbl_80300734;
+            f32 c = npcCos(angle);
+            f32 a = npcSin(angle);
+            target.y = h;
+            target.z = scale * c;
+            target.x = scale * a;
+        }
+    } else {
+        setTargetPos(&target, lbl_80281FB8[p[0x448]].x, *(f32*)(p + 0x12c), lbl_80281FB8[p[0x448]].z);
+    }
+    if (*(u32*)(lbl_802BB0FC + 0x45c) & 0x80) {
+        if (!*(int*)(p + 0x3f4))
+            fn_8007AFDC(p, &dir, &target, &x, &y);
+        else {
+            x = 0.0f;
+            y = 0.0f;
+        }
+    } else {
+        x = 0.0f;
+        y = lbl_80300738;
+    }
+    fn_80116314((f32*)(p + 0x418), x, lbl_8030073C, lbl_80300740, lbl_80300744);
+    fn_80116314((f32*)(p + 0x41c), y, lbl_8030073C, lbl_80300740, lbl_80300744);
 }
 
 extern "C" void fn_80078384(void);

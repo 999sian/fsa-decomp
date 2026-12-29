@@ -39,17 +39,26 @@ struct Light_8013E81C {
     virtual void fn_12();
     virtual void fn_13();
     virtual void fn_14();
-    virtual void fn_15();
+    virtual void getPosition(Vec*);
     virtual void setPosition(Vec*);
-    virtual void fn_17();
+    virtual u32 getColor();
     virtual void setColor(u32*);
     virtual void fn_19();
     virtual void fn_20();
     virtual void fn_21();
     virtual void fn_22();
-    virtual void fn_23();
+    virtual void getDirection(Vec*);
     virtual void setDirection(Vec*);
 };
+extern "C" void fn_801336CC(void*, void*, u32*);
+extern "C" void fn_80133624(void*, void*, Vec*);
+extern "C" void fn_801C68C8(Vec*, Vec*, Vec*);
+extern "C" double fn_801E9F80(double, double);
+extern "C" void fn_8013345C();
+extern u8 lbl_80201ED0[], lbl_80201EE0[], lbl_80201EEC[];
+extern f32 lbl_803018A0, lbl_803018C0;
+extern f64 lbl_803018A8, lbl_803018B0, lbl_803018B8;
+extern f32 lbl_802FEAB0[];
 // .text 0x8013e314-0x8013eb20 (13 functions). split_file divides it into the game's real files.
 
 struct PmfObj_8013E374;
@@ -120,6 +129,67 @@ extern "C" void* fn_8013E44C(void* ptr, s16 param_2) {
     }
     return ptr;
 }
+
+#pragma fp_contract off
+extern "C" void fn_8013E50C(u8* self, void* arg) {
+    Vec* pos;
+    Vec local[2];
+    Vec world[2];
+    Vec target;
+    VObj_8013E314* obj = *(VObj_8013E314**)(self + 0x114);
+    obj->fn_5(obj->fn_4() | 1);
+    u8* scene = *(u8**)((u8*)arg + 0x14);
+    Light_8013E81C*& light = *(Light_8013E81C**)(self + 0x114);
+    u32 color = light->getColor();
+    fn_801336CC(self, lbl_80201ED0, &color);
+    light->getPosition(local);
+    light->getDirection(local + 1);
+    if (!scene[0x75]) {
+        pos = local;
+    } else {
+        PSMTXMultVec((MtxPtr)(scene + 0xc8), local, world);
+        PSMTXMultVecSR((MtxPtr)(scene + 0xc8), local + 1, world + 1);
+        pos = world;
+    }
+    fn_80133624(self, lbl_80201EE0, pos);
+    f32 x = pos[1].x;
+    f32 z = pos[1].z;
+    f32 r = x*x + z*z;
+    f32 y = pos[1].y;
+    if (r > lbl_803018A0) {
+        f64 t = __frsqrte(r);
+        t = lbl_803018A8 * t * (lbl_803018B0 - r * (t*t));
+        t = lbl_803018A8 * t * (lbl_803018B0 - r * (t*t));
+        t = lbl_803018A8 * t * (lbl_803018B0 - r * (t*t));
+        r = r * t;
+    } else if (r < lbl_803018B8) {
+        r = lbl_802FEAB0[0];
+    } else {
+        f32 value = r;
+        int bits = *(int*)&value;
+        int kind;
+        switch (bits & 0x7f800000) {
+        case 0x7f800000: if (bits & 0x7fffff) kind = 1; else kind = 2; break;
+        case 0: if (bits & 0x7fffff) kind = 5; else kind = 3; break;
+        default: kind = 4; break;
+        }
+        if (kind == 1) r = lbl_802FEAB0[0];
+    }
+    f32 yaw = fn_801E9F80(x, z);
+    f32 pitch = fn_801E9F80(y, r);
+    const f32 scale = lbl_803018C0;
+    u8* angles = *(u8**)(self + 4);
+    *(void**)(angles + 0xd0) = (void*)fn_8013345C;
+    *(u32*)(angles + 0xcc) = 0;
+    *(f32*)(angles + 0xd4) = scale * yaw;
+    angles = *(u8**)(self + 4);
+    *(void**)(angles + 0xe4) = (void*)fn_8013345C;
+    *(u32*)(angles + 0xe0) = 0;
+    *(f32*)(angles + 0xe8) = scale * pitch;
+    fn_801C68C8(pos, pos + 1, &target);
+    fn_80133624(self, lbl_80201EEC, &target);
+}
+#pragma fp_contract reset
 
 extern "C" void fn_8013E7C8(void* param_1) {
     VObj_8013E314* o = *(VObj_8013E314**)((u8*)param_1 + 0x114);

@@ -184,6 +184,7 @@ extern "C" int fn_801CB248(int param_1) {
 extern int lbl_802FF8E4;
 extern int lbl_802FF8EC;
 extern int lbl_802F7BC8[];
+extern u64 lbl_802FF910;
 extern int lbl_802FF938;
 extern "C" void fn_801C12E4(int param);
 extern "C" void fn_801CBA74(void* a, void* b, void* c, void* d, void* e);
@@ -241,6 +242,65 @@ extern "C" void fn_801CBA20(void) {
     }
 }
 
+#pragma opt_dead_assignments off
+extern "C" void fn_801CBA74(void* config, void* a, void* b, void* c, void* d) {
+    u8* p = (u8*)config;
+    volatile u32* top = (volatile u32*)a;
+    volatile u32* bottom = (volatile u32*)b;
+    volatile u32* rightTop = (volatile u32*)c;
+    volatile u32* rightBottom = (volatile u32*)d;
+    u16* regs = (u16*)lbl_802F7BC8;
+    {
+        s32 stride = p[0x2c] << 5;
+        *top = *(volatile u32*)(p + 0x30) + ((*(u16*)(p + 0x16) / 16 * 32) + stride * *(u16*)(p + 0xe));
+        *bottom = *(s32*)(p + 0x20) == 0 ? *top : *top + stride;
+        if ((*(u16*)(p + 0xa) - (*(u16*)(p + 0xa) / 2) * 2) == 1) {
+            u32 tmp = *top;
+            *top = *bottom;
+            *bottom = tmp;
+        }
+        *top &= 0x3fffffff;
+        *bottom &= 0x3fffffff;
+    }
+    if (*(s32*)(p + 0x44)) {
+        s32 stride = p[0x2c] << 5;
+        *rightTop = *(volatile u32*)(p + 0x48) + ((*(u16*)(p + 0x16) / 16 * 32) + stride * *(u16*)(p + 0xe));
+        *rightBottom = *(s32*)(p + 0x20) == 0 ? *rightTop : *rightTop + stride;
+        if ((*(u16*)(p + 0xa) - (*(u16*)(p + 0xa) / 2) * 2) == 1) {
+            u32 tmp = *rightTop;
+            *rightTop = *rightBottom;
+            *rightBottom = tmp;
+        }
+        *rightTop &= 0x3fffffff;
+        *rightBottom &= 0x3fffffff;
+    }
+    u32 shift = (*top < 0x1000000 && *bottom < 0x1000000 && *rightTop < 0x1000000 && *rightBottom < 0x1000000) ? 0 : 1;
+    if (shift) {
+        *top >>= 5;
+        *bottom >>= 5;
+        *rightTop >>= 5;
+        *rightBottom >>= 5;
+    }
+    regs[15] = *top;
+    lbl_802FF910 |= 1ULL << 48;
+    regs[14] = *top >> 16 | p[0x3c] << 8 | shift << 12;
+    lbl_802FF910 |= 1ULL << 49;
+    regs[19] = *bottom;
+    lbl_802FF910 |= 1ULL << 44;
+    regs[18] = *bottom >> 16;
+    lbl_802FF910 |= 1ULL << 45;
+    if (*(s32*)(p + 0x44)) {
+        regs[17] = *rightTop;
+        lbl_802FF910 |= 1ULL << 46;
+        regs[16] = *rightTop >> 16;
+        lbl_802FF910 |= 1ULL << 47;
+        regs[21] = *rightBottom;
+        lbl_802FF910 |= 1ULL << 42;
+        regs[20] = *rightBottom >> 16;
+        lbl_802FF910 |= 1ULL << 43;
+    }
+}
+#pragma opt_dead_assignments reset
 extern unsigned long long lbl_802FF910;
 extern "C" void fn_801CBD48(u16 top, u16 height, u8 equ, u16 acv, u16 prbOdd, u16 prbEven, u16 psbOdd, u16 psbEven, int black) {
     u16 divisor, scale;
@@ -423,6 +483,68 @@ extern "C" u32 fn_801CC9A0(void) {
     return 0;
 }
 
+#include "dolphin/vi.h"
+extern VIPositionInfo lbl_802F7CB8; // HorVer
+#define CurrTiming ((VITimingInfo*)lbl_802FF928)
+// __VIDisplayPositionToXY: turns the beam's counters into a position on the screen. y is -1 while the beam is
+// outside of the picture.
+#pragma scheduling 603
+extern "C" void fn_801CCAA0(u32 hct, u32 vct, s16* x, s16* y) {
+    u32 halfLine = ((vct - 1) << 1) + ((hct - 1) / CurrTiming->hlw);
+
+    if (lbl_802F7CB8.nonInter == VI_INTERLACE) {
+        if (halfLine < CurrTiming->numHalfLines) {
+            if (halfLine < CurrTiming->prbOdd + CurrTiming->equ * 3) {
+                *y = -1;
+            } else if (halfLine >= CurrTiming->numHalfLines - CurrTiming->psbOdd) {
+                *y = -1;
+            } else {
+                *y = (halfLine - CurrTiming->equ * 3 - CurrTiming->prbOdd) & ~1;
+            }
+        } else {
+            halfLine -= CurrTiming->numHalfLines;
+            if (halfLine < CurrTiming->prbEven + CurrTiming->equ * 3) {
+                *y = -1;
+            } else if (halfLine >= CurrTiming->numHalfLines - CurrTiming->psbEven) {
+                *y = -1;
+            } else {
+                *y = ((halfLine - CurrTiming->equ * 3 - CurrTiming->prbEven) & ~1) + 1;
+            }
+        }
+    } else if (lbl_802F7CB8.nonInter == VI_NON_INTERLACE) {
+        if (halfLine >= CurrTiming->numHalfLines) {
+            halfLine -= CurrTiming->numHalfLines;
+        }
+        if (halfLine < CurrTiming->prbOdd + CurrTiming->equ * 3) {
+            *y = -1;
+        } else if (halfLine >= CurrTiming->numHalfLines - CurrTiming->psbOdd) {
+            *y = -1;
+        } else {
+            *y = (halfLine - CurrTiming->equ * 3 - CurrTiming->prbOdd) & ~1;
+        }
+    } else if (lbl_802F7CB8.nonInter == VI_PROGRESSIVE) {
+        if (halfLine < CurrTiming->numHalfLines) {
+            if (halfLine < CurrTiming->prbOdd + CurrTiming->equ * 3) {
+                *y = -1;
+            } else if (halfLine >= CurrTiming->numHalfLines - CurrTiming->psbOdd) {
+                *y = -1;
+            } else {
+                *y = halfLine - CurrTiming->equ * 3 - CurrTiming->prbOdd;
+            }
+        } else {
+            halfLine -= CurrTiming->numHalfLines;
+            if (halfLine < CurrTiming->prbEven + CurrTiming->equ * 3) {
+                *y = -1;
+            } else if (halfLine >= CurrTiming->numHalfLines - CurrTiming->psbEven) {
+                *y = -1;
+            } else {
+                *y = (halfLine - CurrTiming->equ * 3 - CurrTiming->prbEven) & ~1;
+            }
+        }
+    }
+    *x = hct - 1;
+}
+#pragma scheduling reset
 extern "C" void* memset(void* s, int c, unsigned long n);
 extern "C" void fn_801CD3B8(int unused, unsigned long param) {
     s32 out[4];
@@ -2035,6 +2157,61 @@ extern "C" void* fn_801D9F10(void)
 	return lbl_802FFA4C;
 }
 
+extern "C" void fn_801D9F18(int attr, int type) {
+    switch (attr) {
+    case 0: GX_SET_REG(*(u32*)(__GXData + 0x14), type, 31, 31); break;
+    case 1: GX_SET_REG(*(u32*)(__GXData + 0x14), type, 30, 30); break;
+    case 2: GX_SET_REG(*(u32*)(__GXData + 0x14), type, 29, 29); break;
+    case 3: GX_SET_REG(*(u32*)(__GXData + 0x14), type, 28, 28); break;
+    case 4: GX_SET_REG(*(u32*)(__GXData + 0x14), type, 27, 27); break;
+    case 5: GX_SET_REG(*(u32*)(__GXData + 0x14), type, 26, 26); break;
+    case 6: GX_SET_REG(*(u32*)(__GXData + 0x14), type, 25, 25); break;
+    case 7: GX_SET_REG(*(u32*)(__GXData + 0x14), type, 24, 24); break;
+    case 8: GX_SET_REG(*(u32*)(__GXData + 0x14), type, 23, 23); break;
+    case 9: GX_SET_REG(*(u32*)(__GXData + 0x14), type, 21, 22); break;
+    case 10:
+        if (type) {
+            u8* gx = __GXData;
+            u8 enabled = 1;
+            gx[0x4d4] = enabled;
+            gx[0x4d5] = 0;
+            *(int*)(gx + 0x4d0) = type;
+        } else {
+            __GXData[0x4d4] = 0;
+        }
+        break;
+    case 25:
+        if (type) {
+            u8* gx = __GXData;
+            u8 enabled = 1;
+            gx[0x4d5] = enabled;
+            gx[0x4d4] = 0;
+            *(int*)(gx + 0x4d0) = type;
+        } else {
+            __GXData[0x4d5] = 0;
+        }
+        break;
+    case 11: GX_SET_REG(*(u32*)(__GXData + 0x14), type, 17, 18); break;
+    case 12: GX_SET_REG(*(u32*)(__GXData + 0x14), type, 15, 16); break;
+    case 13: GX_SET_REG(*(u32*)(__GXData + 0x18), type, 30, 31); break;
+    case 14: GX_SET_REG(*(u32*)(__GXData + 0x18), type, 28, 29); break;
+    case 15: GX_SET_REG(*(u32*)(__GXData + 0x18), type, 26, 27); break;
+    case 16: GX_SET_REG(*(u32*)(__GXData + 0x18), type, 24, 25); break;
+    case 17: GX_SET_REG(*(u32*)(__GXData + 0x18), type, 22, 23); break;
+    case 18: GX_SET_REG(*(u32*)(__GXData + 0x18), type, 20, 21); break;
+    case 19: GX_SET_REG(*(u32*)(__GXData + 0x18), type, 18, 19); break;
+    case 20: GX_SET_REG(*(u32*)(__GXData + 0x18), type, 16, 17); break;
+    }
+    u8* state = __GXData;
+    if (state[0x4d4] || state[0x4d5]) {
+        int normal = *(int*)(state + 0x4d0);
+        GX_SET_REG(*(u32*)(__GXData + 0x14), normal, 19, 20);
+    } else {
+        GX_SET_REG(*(u32*)(__GXData + 0x14), 0, 19, 20);
+    }
+    *(u32*)(__GXData + 0x5ac) |= 8;
+}
+
 extern "C" void __GXSetVCD(void)
 {
     vu8* fifo = (vu8*)0xCC008000;
@@ -2103,6 +2280,182 @@ extern "C" void GXClearVtxDesc(void)
     *(u32*)(gx + 0x5ac) |= 8;
 }
 
+#pragma push
+#pragma optimization_level 1
+#pragma opt_lifetimes on
+#pragma scheduling 603
+#pragma peephole on
+extern "C" void fn_801DA39C(GXVtxFmt vtxfmt, GXAttr attr, GXCompCnt cnt, GXCompType type, u8 frac) {
+    u8* base = __GXData + (vtxfmt << 2);
+    u32* va = (u32*)(base + 0x1c);
+    u32* vb = (u32*)(base + 0x3c);
+    u32* vc = (u32*)(base + 0x5c);
+
+    switch (attr) {
+    case GX_VA_POS:
+        GX_SET_REG(*va, cnt, 31, 31);
+        GX_SET_REG(*va, type, 28, 30);
+        GX_SET_REG(*va, frac, 23, 27);
+        break;
+    case GX_VA_NRM:
+    case GX_VA_NBT:
+        GX_SET_REG(*va, type, 19, 21);
+        if (cnt == GX_NRM_NBT3) {
+            cnt = GX_NRM_NBT;
+            GX_SET_REG(*va, cnt, 22, 22);
+            GX_SET_REG(*va, cnt, 0, 0);
+        } else {
+            GX_SET_REG(*va, cnt, 22, 22);
+            GX_SET_REG(*va, 0, 0, 0);
+        }
+        break;
+    case GX_VA_CLR0:
+        GX_SET_REG(*va, cnt, 18, 18);
+        GX_SET_REG(*va, type, 15, 17);
+        break;
+    case GX_VA_CLR1:
+        GX_SET_REG(*va, cnt, 14, 14);
+        GX_SET_REG(*va, type, 11, 13);
+        break;
+    case GX_VA_TEX0:
+        GX_SET_REG(*va, cnt, 10, 10);
+        GX_SET_REG(*va, type, 7, 9);
+        GX_SET_REG(*va, frac, 2, 6);
+        break;
+    case GX_VA_TEX1:
+        GX_SET_REG(*vb, cnt, 31, 31);
+        GX_SET_REG(*vb, type, 28, 30);
+        GX_SET_REG(*vb, frac, 23, 27);
+        break;
+    case GX_VA_TEX2:
+        GX_SET_REG(*vb, cnt, 22, 22);
+        GX_SET_REG(*vb, type, 19, 21);
+        GX_SET_REG(*vb, frac, 14, 18);
+        break;
+    case GX_VA_TEX3:
+        GX_SET_REG(*vb, cnt, 13, 13);
+        GX_SET_REG(*vb, type, 10, 12);
+        GX_SET_REG(*vb, frac, 5, 9);
+        break;
+    case GX_VA_TEX4:
+        GX_SET_REG(*vb, cnt, 4, 4);
+        GX_SET_REG(*vb, type, 1, 3);
+        GX_SET_REG(*vc, frac, 27, 31);
+        break;
+    case GX_VA_TEX5:
+        GX_SET_REG(*vc, cnt, 26, 26);
+        GX_SET_REG(*vc, type, 23, 25);
+        GX_SET_REG(*vc, frac, 18, 22);
+        break;
+    case GX_VA_TEX6:
+        GX_SET_REG(*vc, cnt, 17, 17);
+        GX_SET_REG(*vc, type, 14, 16);
+        GX_SET_REG(*vc, frac, 9, 13);
+        break;
+    case GX_VA_TEX7:
+        GX_SET_REG(*vc, cnt, 8, 8);
+        GX_SET_REG(*vc, type, 5, 7);
+        GX_SET_REG(*vc, frac, 0, 4);
+        break;
+    default:
+        break;
+    }
+
+    u8* gx = __GXData;
+    *(u32*)(gx + 0x5ac) |= 0x10;
+    gx[0x5ab] |= (u8)(1 << (u8)vtxfmt);
+}
+#pragma pop
+extern "C" void GXSetVtxAttrFmtv(GXVtxFmt vtxfmt, const GXVtxAttrFmtList* list)
+{
+	u8* base = __GXData + (vtxfmt << 2);
+	u32* va = (u32*)(base + 0x1c);
+	u32* vb = (u32*)(base + 0x3c);
+	u32* vc = (u32*)(base + 0x5c);
+
+	while (list->attr != GX_VA_NULL) {
+		GXAttr attr = list->attr;
+		u8 frac = list->frac;
+		GXCompType type = list->type;
+		GXCompCnt cnt = list->cnt;
+
+		switch (attr) {
+		case GX_VA_POS:
+			GX_SET_REG(*va, cnt, 31, 31);
+			GX_SET_REG(*va, type, 28, 30);
+			GX_SET_REG(*va, frac, 23, 27);
+			break;
+		case GX_VA_NRM:
+		case GX_VA_NBT:
+			GX_SET_REG(*va, type, 19, 21);
+			if (cnt == GX_NRM_NBT3) {
+				u32 one = 1;
+				GX_SET_REG(*va, one, 22, 22);
+				GX_SET_REG(*va, one, 0, 0);
+			} else {
+				GX_SET_REG(*va, cnt, 22, 22);
+				GX_SET_REG(*va, 0, 0, 0);
+			}
+			break;
+		case GX_VA_CLR0:
+			GX_SET_REG(*va, cnt, 18, 18);
+			GX_SET_REG(*va, type, 15, 17);
+			break;
+		case GX_VA_CLR1:
+			GX_SET_REG(*va, cnt, 14, 14);
+			GX_SET_REG(*va, type, 11, 13);
+			break;
+		case GX_VA_TEX0:
+			GX_SET_REG(*va, cnt, 10, 10);
+			GX_SET_REG(*va, type, 7, 9);
+			GX_SET_REG(*va, frac, 2, 6);
+			break;
+		case GX_VA_TEX1:
+			GX_SET_REG(*vb, cnt, 31, 31);
+			GX_SET_REG(*vb, type, 28, 30);
+			GX_SET_REG(*vb, frac, 23, 27);
+			break;
+		case GX_VA_TEX2:
+			GX_SET_REG(*vb, cnt, 22, 22);
+			GX_SET_REG(*vb, type, 19, 21);
+			GX_SET_REG(*vb, frac, 14, 18);
+			break;
+		case GX_VA_TEX3:
+			GX_SET_REG(*vb, cnt, 13, 13);
+			GX_SET_REG(*vb, type, 10, 12);
+			GX_SET_REG(*vb, frac, 5, 9);
+			break;
+		case GX_VA_TEX4:
+			GX_SET_REG(*vb, cnt, 4, 4);
+			GX_SET_REG(*vb, type, 1, 3);
+			GX_SET_REG(*vc, frac, 27, 31);
+			break;
+		case GX_VA_TEX5:
+			GX_SET_REG(*vc, cnt, 26, 26);
+			GX_SET_REG(*vc, type, 23, 25);
+			GX_SET_REG(*vc, frac, 18, 22);
+			break;
+		case GX_VA_TEX6:
+			GX_SET_REG(*vc, cnt, 17, 17);
+			GX_SET_REG(*vc, type, 14, 16);
+			GX_SET_REG(*vc, frac, 9, 13);
+			break;
+		case GX_VA_TEX7:
+			GX_SET_REG(*vc, cnt, 8, 8);
+			GX_SET_REG(*vc, type, 5, 7);
+			GX_SET_REG(*vc, frac, 0, 4);
+			break;
+		default:
+			break;
+		}
+		list++;
+	}
+
+	u8* gx = __GXData;
+	*(u32*)(gx + 0x5ac) |= 0x10;
+	gx[0x5ab] |= (u8)(1 << (u8)vtxfmt);
+}
+#pragma pop
 extern "C" void __GXSetVAT(void)
 {
     u8* gx = __GXData;
@@ -2124,6 +2477,108 @@ extern "C" void __GXSetVAT(void)
     __GXData[0x5ab] = 0;
 }
 
+#pragma push
+#pragma optimization_level 1
+#pragma scheduling 603
+#pragma peephole on
+extern "C" void fn_801DA914(int fmt, int attr, u32* cnt, int* type, u8* frac) {
+    u32* va;
+    u32* vb;
+    u32* vc;
+    int nrmFrac;
+
+    attr -= 9;
+    u32* gx = (u32*)__GXData + fmt;
+    va = gx + 7;
+    vb = gx + 15;
+    vc = gx + 23;
+
+    switch (attr) {
+    case 0:
+        *cnt = *va & 1;
+        *type = (*va >> 1) & 7;
+        *frac = (*va >> 4) & 0x1f;
+        break;
+    case 1:
+    case 16:
+        *cnt = (*va >> 9) & 1;
+        if ((int)*cnt == 1 && (*va >> 31) != 0) {
+            *cnt = 2;
+        }
+        *type = (*va >> 10) & 7;
+        switch (*type) {
+        case 1:
+            nrmFrac = 6;
+            break;
+        case 3:
+            nrmFrac = 14;
+            break;
+        case 2:
+        default:
+            nrmFrac = 0;
+            break;
+        }
+        *frac = nrmFrac;
+        break;
+    case 2:
+        *cnt = (*va >> 13) & 1;
+        *type = (*va >> 14) & 7;
+        *frac = 0;
+        break;
+    case 3:
+        *cnt = (*va >> 17) & 1;
+        *type = (*va >> 18) & 7;
+        *frac = 0;
+        break;
+    case 4:
+        *cnt = (*va >> 21) & 1;
+        *type = (*va >> 22) & 7;
+        *frac = (*va >> 25) & 0x1f;
+        break;
+    case 5:
+        *cnt = *vb & 1;
+        *type = (*vb >> 1) & 7;
+        *frac = (*vb >> 4) & 0x1f;
+        break;
+    case 6:
+        *cnt = (*vb >> 9) & 1;
+        *type = (*vb >> 10) & 7;
+        *frac = (*vb >> 13) & 0x1f;
+        break;
+    case 7:
+        *cnt = (*vb >> 18) & 1;
+        *type = (*vb >> 19) & 7;
+        *frac = (*vb >> 22) & 0x1f;
+        break;
+    case 8:
+        *cnt = (*vb >> 27) & 1;
+        *type = (*vb >> 28) & 7;
+        *frac = *vc & 0x1f;
+        break;
+    case 9:
+        *cnt = (*vc >> 5) & 1;
+        *type = (*vc >> 6) & 7;
+        *frac = (*vc >> 9) & 0x1f;
+        break;
+    case 10:
+        *cnt = (*vc >> 14) & 1;
+        *type = (*vc >> 15) & 7;
+        *frac = (*vc >> 18) & 0x1f;
+        break;
+    case 11:
+        *cnt = (*vc >> 23) & 1;
+        *type = (*vc >> 24) & 7;
+        *frac = *vc >> 27;
+        break;
+    default:
+        nrmFrac = 0;
+        *cnt = 1;
+        *type = nrmFrac;
+        *frac = nrmFrac;
+        break;
+    }
+}
+#pragma pop
 extern "C" void fn_801DA364(void)
 {
 	register u8* gx = __GXData;
@@ -2220,6 +2675,77 @@ extern "C" void fn_801DAC08(s32 attr, void* base, u8 stride)
 extern "C" void GXInvalidateVtxCache(void)
 {
     *(volatile u8*)0xCC008000 = 0x48;
+}
+
+extern "C" void GXSetTexCoordGen2(GXTexCoordID coord, GXTexGenType type, GXTexGenSrc src, u32 mtx, GXBool normalize, u32 post) {
+    u8 row = 5;
+    u32 reg = 0;
+    u8 form = 0;
+    switch (src) {
+    case 0: row = 0; form = 1; break;
+    case 1: row = 1; form = 1; break;
+    case 2: row = 3; form = 1; break;
+    case 3: row = 4; form = 1; break;
+    case 19: row = 2; break;
+    case 20: row = 2; break;
+    case 4: row = 5; break;
+    case 5: row = 6; break;
+    case 6: row = 7; break;
+    case 7: row = 8; break;
+    case 8: row = 9; break;
+    case 9: row = 10; break;
+    case 10: row = 11; break;
+    case 11: row = 12; break;
+    }
+    switch (type) {
+    case 1:
+        GX_SET_REG(reg, 0, 30, 30);
+        GX_SET_REG(reg, form, 29, 29);
+        GX_SET_REG(reg, 0, 25, 27);
+        GX_SET_REG(reg, row, 20, 24);
+        break;
+    case 0:
+        GX_SET_REG(reg, 1, 30, 30);
+        GX_SET_REG(reg, form, 29, 29);
+        GX_SET_REG(reg, 0, 25, 27);
+        GX_SET_REG(reg, row, 20, 24);
+        break;
+    case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9:
+        GX_SET_REG(reg, 0, 30, 30);
+        GX_SET_REG(reg, form, 29, 29);
+        GX_SET_REG(reg, 1, 25, 27);
+        GX_SET_REG(reg, row, 20, 24);
+        GX_SET_REG(reg, src - 12, 17, 19);
+        GX_SET_REG(reg, type - 2, 14, 16);
+        break;
+    case 10:
+        GX_SET_REG(reg, 0, 30, 30);
+        GX_SET_REG(reg, form, 29, 29);
+        if (src == 19) GX_SET_REG(reg, 2, 25, 27);
+        else GX_SET_REG(reg, 3, 25, 27);
+        GX_SET_REG(reg, 2, 20, 24);
+        break;
+    }
+    *(volatile u8*)0xCC008000 = 0x10;
+    *(volatile u32*)0xCC008000 = coord + 0x1040;
+    *(volatile u32*)0xCC008000 = reg;
+    u32 dual = 0;
+    GX_SET_REG(dual, post - 64, 26, 31);
+    GX_SET_REG(dual, normalize, 23, 23);
+    *(volatile u8*)0xCC008000 = 0x10;
+    *(volatile u32*)0xCC008000 = coord + 0x1050;
+    *(volatile u32*)0xCC008000 = dual;
+    switch (coord) {
+    case 0: GX_SET_REG(*(u32*)(__GXData + 0x80), mtx, 20, 25); break;
+    case 1: GX_SET_REG(*(u32*)(__GXData + 0x80), mtx, 14, 19); break;
+    case 2: GX_SET_REG(*(u32*)(__GXData + 0x80), mtx, 8, 13); break;
+    case 3: GX_SET_REG(*(u32*)(__GXData + 0x80), mtx, 2, 7); break;
+    case 4: GX_SET_REG(*(u32*)(__GXData + 0x84), mtx, 26, 31); break;
+    case 5: GX_SET_REG(*(u32*)(__GXData + 0x84), mtx, 20, 25); break;
+    case 6: GX_SET_REG(*(u32*)(__GXData + 0x84), mtx, 14, 19); break;
+    default: GX_SET_REG(*(u32*)(__GXData + 0x84), mtx, 8, 13); break;
+    }
+    fn_801DF650(coord + 1);
 }
 
 extern "C" void GXSetNumTexGens(u8 count)
@@ -3119,6 +3645,100 @@ extern "C" void __GetImageTileCount(GXTexFmt format, u16 width, u16 height, u32*
     }
 }
 
+#pragma scheduling 603
+#pragma fp_contract off
+extern "C" void GXInitTexObj(GXTexObj* obj, void* imagePtr, u16 width, u16 height, GXTexFmt format, GXTexWrapMode sWrap, GXTexWrapMode tWrap, GXBool useMIPmap) {
+    struct GXTexObjPrivLocal {
+        u32 mode0;
+        u32 mode1;
+        u32 image0;
+        u32 image3;
+        void* userData;
+        GXTexFmt format;
+        u32 tlutName;
+        u16 loadCount;
+        u8 loadFormat;
+        u8 flags;
+    };
+    u32 imageBase;
+    u16 b, a;
+
+    GXTexObjPrivLocal* internal = (GXTexObjPrivLocal*)obj;
+    memset(internal, 0, sizeof(*internal));
+
+    GX_SET_REG(internal->mode0, sWrap, 30, 31);
+    GX_SET_REG(internal->mode0, tWrap, 28, 29);
+    GX_SET_REG(internal->mode0, 1, 27, 27);
+
+    if (useMIPmap) {
+        u32 maxDimSize;
+        internal->flags |= 1;
+        if ((u32)(format - 8) <= 2) {
+            GX_SET_REG(internal->mode0, 5, 24, 26);
+        } else {
+            GX_SET_REG(internal->mode0, 6, 24, 26);
+        }
+
+        maxDimSize = width > height ? 31 - __cntlzw(width) : 31 - __cntlzw(height);
+
+        GX_SET_REG(internal->mode1, (maxDimSize) * 16.0f, 16, 23);
+    } else {
+        GX_SET_REG(internal->mode0, 4, 24, 26);
+    }
+
+    internal->format = format;
+    GX_SET_REG(internal->image0, width - 1, 22, 31);
+    GX_SET_REG(internal->image0, height - 1, 12, 21);
+
+    GX_SET_REG(internal->image0, format & 0xf, 8, 11);
+    imageBase = (u32)imagePtr >> 5;
+    GX_SET_REG(internal->image3, imageBase, 11, 31);
+
+    switch (format & 0xf) {
+    case 0:
+    case 8:
+        internal->loadFormat = 1;
+        a = 3;
+        b = 3;
+        break;
+    case 1:
+    case 2:
+    case 9:
+        internal->loadFormat = 2;
+        a = 3;
+        b = 2;
+        break;
+    case 3:
+    case 4:
+    case 5:
+    case 10:
+        internal->loadFormat = 2;
+        a = 2;
+        b = 2;
+        break;
+    case 6:
+        internal->loadFormat = 3;
+        a = 2;
+        b = 2;
+        break;
+    case 0xe:
+        internal->loadFormat = 0;
+        a = 3;
+        b = 3;
+        break;
+    default:
+        internal->loadFormat = 2;
+        a = 2;
+        b = 2;
+        break;
+    }
+
+    internal->loadCount = (GET_TILE_COUNT(width, a) * GET_TILE_COUNT(height, b)) & 0x7fff;
+
+    internal->flags |= 2;
+}
+#pragma fp_contract reset
+#pragma scheduling reset
 extern "C" void fn_801DCAC0(s32 arg0, void* arg1) {
     s32 idx;
     u32 val;
@@ -3666,6 +4286,69 @@ extern "C" void __GXSetSUTexRegs(void) {
     }
 }
 
+#pragma push
+#pragma scheduling 603
+extern "C" void __GXSetTmemConfig(s32 config) {
+    volatile u32 pad[2];
+    switch (config) {
+    case 2:
+        GX_BP_LOAD_REG(0x8C0D8000);
+        GX_BP_LOAD_REG(0x900DC000);
+        GX_BP_LOAD_REG(0x8D0D8800);
+        GX_BP_LOAD_REG(0x910DC800);
+        GX_BP_LOAD_REG(0x8E0D9000);
+        GX_BP_LOAD_REG(0x920DD000);
+        GX_BP_LOAD_REG(0x8F0D9800);
+        GX_BP_LOAD_REG(0x930DD800);
+        GX_BP_LOAD_REG(0xAC0DA000);
+        GX_BP_LOAD_REG(0xB00DC400);
+        GX_BP_LOAD_REG(0xAD0DA800);
+        GX_BP_LOAD_REG(0xB10DCC00);
+        GX_BP_LOAD_REG(0xAE0DB000);
+        GX_BP_LOAD_REG(0xB20DD400);
+        GX_BP_LOAD_REG(0xAF0DB800);
+        GX_BP_LOAD_REG(0xB30DDC00);
+        break;
+    case 1:
+        GX_BP_LOAD_REG(0x8C0D8000);
+        GX_BP_LOAD_REG(0x900DC000);
+        GX_BP_LOAD_REG(0x8D0D8800);
+        GX_BP_LOAD_REG(0x910DC800);
+        GX_BP_LOAD_REG(0x8E0D9000);
+        GX_BP_LOAD_REG(0x920DD000);
+        GX_BP_LOAD_REG(0x8F0D9800);
+        GX_BP_LOAD_REG(0x930DD800);
+        GX_BP_LOAD_REG(0xAC0DA000);
+        GX_BP_LOAD_REG(0xB00DE000);
+        GX_BP_LOAD_REG(0xAD0DA800);
+        GX_BP_LOAD_REG(0xB10DE800);
+        GX_BP_LOAD_REG(0xAE0DB000);
+        GX_BP_LOAD_REG(0xB20DF000);
+        GX_BP_LOAD_REG(0xAF0DB800);
+        GX_BP_LOAD_REG(0xB30DF800);
+        break;
+    case 0:
+    default:
+        GX_BP_LOAD_REG(0x8C0D8000);
+        GX_BP_LOAD_REG(0x900DC000);
+        GX_BP_LOAD_REG(0x8D0D8400);
+        GX_BP_LOAD_REG(0x910DC400);
+        GX_BP_LOAD_REG(0x8E0D8800);
+        GX_BP_LOAD_REG(0x920DC800);
+        GX_BP_LOAD_REG(0x8F0D8C00);
+        GX_BP_LOAD_REG(0x930DCC00);
+        GX_BP_LOAD_REG(0xAC0D9000);
+        GX_BP_LOAD_REG(0xB00DD000);
+        GX_BP_LOAD_REG(0xAD0D9400);
+        GX_BP_LOAD_REG(0xB10DD400);
+        GX_BP_LOAD_REG(0xAE0D9800);
+        GX_BP_LOAD_REG(0xB20DD800);
+        GX_BP_LOAD_REG(0xAF0D9C00);
+        GX_BP_LOAD_REG(0xB30DDC00);
+        break;
+    }
+}
+#pragma pop
 extern "C" void fn_801DDE38(int param_1, u32 param_2, u32 param_3, u32 param_4, u32 param_5, u32 param_6, u32 param_7, u32 param_8, u8 param_9, u32 param_10) {
     u32 r0 = 0;
     r0 = __rlwimi(r0, param_2, 0, 30, 31);

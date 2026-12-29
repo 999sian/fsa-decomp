@@ -18,9 +18,9 @@ struct Color_800C5104 {
 struct VObj_800C5104 {
     virtual void v00(); virtual void v01(); virtual void v02(); virtual void v03(); virtual void v04();
     virtual void v05(); virtual void v06(); virtual void v07(); virtual void v08(); virtual void v09();
-    virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14();
+    virtual void v10(); virtual void v11(); virtual void v12(); virtual VObj_800C5104* search(u64); virtual void v14();
     virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
-    virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24();
+    virtual void v20(); virtual void v21(); virtual void v22(); virtual void setAnimation(void*); virtual void v24();
     virtual void v25(); virtual void v26(); virtual void v27(); virtual void v28(); virtual void v29();
     virtual void v30(); virtual void v31(); virtual void v32(); virtual void v33(); virtual void v34();
     virtual void v35(); virtual void v36(); virtual void v37(); virtual void v38(); virtual void v39();
@@ -33,7 +33,13 @@ struct VObj_800C5104 {
     virtual void setString(const char*, s32);
     virtual void v68(); virtual void v69(); virtual void v70(); virtual void v71(); virtual void v72();
     virtual void setColor(Color_800C5104);
+    virtual void v74(); virtual void v75(); virtual void v76();
+    virtual void* getMaterial();
 };
+extern "C" void* fn_8015FDA8(const char*, void*);
+extern "C" NaviJ2DAnmBase* fn_8018A8E0(void*);
+extern "C" void fn_80169FEC(void*);
+extern char lbl_80288158[];
 
 struct VObj_800C56A0 {
     virtual void v0();
@@ -84,9 +90,9 @@ extern "C" void dButtonIcon_setScreen(u8*);
 extern "C" void dButtonIcon_initPosition(u8*);
 // Creates the button icon: registers its settings with the debug menu if they aren't there yet, loads the screen
 // "botan.blo" from the archive, looks up its panes and puts it at the start of its slide, idle.
+static char name[] = "\x83\x7b\x83\x5e\x83\x93\x83\x41\x83\x43\x83\x52\x83\x93"; // "button icon" in Shift JIS
+static char file[] = "d_buttonIcon.cpp";
 extern "C" void dButtonIcon_create(u8* p) {
-    static char name[] = "\x83\x7b\x83\x5e\x83\x93\x83\x41\x83\x43\x83\x52\x83\x93"; // "button icon" in Shift JIS
-    static char file[] = "d_buttonIcon.cpp";
     static char check[] = "mBtn.screen != 0";
     static char layout[] = "botan.blo";
     NaviButtonIcon* icon = (NaviButtonIcon*)p;
@@ -110,6 +116,34 @@ extern "C" void dButtonIcon_create(u8* p) {
     icon->playLightAnm = FALSE;
     icon->hasLight = FALSE;
     icon->state = 0;
+}
+
+extern "C" void dButtonIcon_setScreen(u8* p) {
+    static char animation[] = "botanLight.bpk";
+    static char check[] = "bpk != 0";
+    static char texture[] = "ba_kettei.bti";
+    NaviButtonIcon* icon = (NaviButtonIcon*)p;
+    void* bpk = fn_8015FDA8(animation, icon->archive);
+    if (!bpk) {
+        JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), file, 131, lbl_802FD3B0, check);
+        OSPanic(file, 131, lbl_802FD3B4);
+    }
+    icon->lightAnm = fn_8018A8E0(bpk);
+    ((NaviJ2DAnmBase*)icon->lightAnm)->searchUpdateMaterialID((NaviJ2DScreen*)icon->screen);
+    icon->lightAnmFrame = 0;
+    icon->basePane = ((VObj_800C5104*)icon->screen)->search('p_basew');
+    icon->baseY = fn_80177B10(icon->basePane)[1];
+    icon->aPane = ((VObj_800C5104*)icon->screen)->search('p_aw');
+    icon->bPane = ((VObj_800C5104*)icon->screen)->search('p_bw');
+    VObj_800C5104* center = ((VObj_800C5104*)icon->screen)->search('center_a');
+    fn_80169FEC(center->getMaterial());
+    center->setAnimation(icon->lightAnm);
+    icon->wordPane = ((VObj_800C5104*)icon->screen)->search('word_a');
+    fn_80169FEC(((VObj_800C5104*)icon->wordPane)->getMaterial());
+    ((VObj_800C5104*)icon->wordPane)->setAnimation(icon->lightAnm);
+    icon->ketteiPane = ((VObj_800C5104*)icon->screen)->search('kettei');
+    icon->modoruPane = ((VObj_800C5104*)icon->screen)->search('modoru');
+    ((VObj_800C5104*)icon->ketteiPane)->setString(texture, 0);
 }
 
 extern "C" void dButtonIcon_initPosition(u8* p) {

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "Navi/d_backMode.h"
 #include "Navi/d_backMode.h"
+#include "Navi/d_pad.h"
 struct VObj_800C8D90 {
     virtual void v0();
     virtual void v1();
@@ -251,6 +252,73 @@ extern "C" void fn_8010BAA0(NaviState_8010ABB0* p) {
     (p->*lbl_8028EA24[((u8*)p)[0x9a]])();
 }
 
+extern u8 g_naviPads[];
+extern u8 lbl_802BB0FC[];
+extern "C" s32 fn_80025DE4(void);
+extern "C" void fn_8010C23C(u8* p);
+#pragma use_lmw_stmw off
+extern "C" void fn_8010BAE0(u8* self) {
+    NaviBackMode* backMode = (NaviBackMode*)self;
+    int i;
+    u16 left = 0;
+    u16 right = 0;
+    u16 decide = 0;
+    for (i = 0; i < NAVI_PAD_NUM; ++i) {
+        u8 player = i;
+        if ((1 << player) & lbl_802BB0FC[0xEC]) {
+            NaviPad* pad = &((NaviPad*)g_naviPads)[i];
+            left |= pad->repeat.left;
+            right |= pad->repeat.right;
+            decide |= pad->trig.a;
+        }
+        if (*(s32*)(lbl_802BB0FC + 0x44) == 1 && ((1 << i) & fn_80025DE4())) {
+            NaviPad* pad = &((NaviPad*)g_naviPads)[i];
+            left |= pad->repeat.left;
+            right |= pad->repeat.right;
+            decide |= pad->trig.a;
+        }
+    }
+
+    if (decide) {
+        backMode->cursorPane->visible = FALSE;
+        if (backMode->answer == NAVI_BACK_MODE_ANSWER_YES) {
+            backMode->buttonIconState = 1;
+            dNavi_startSe(0xaa, 0);
+            if ((u8)lbl_802B7CA0[0x141a] != 0 && (u8)lbl_802B7CA0[0x141c] == 0) {
+                backMode->state = NAVI_BACK_MODE_STATE_CONFIRM_OPEN;
+            } else {
+                dNavi_startStreamVoice(6);
+                *(u32*)(lbl_802BB0FC + 0xf8) |= 0x20000000;
+                backMode->result = NAVI_BACK_MODE_RESULT_YES;
+                backMode->state = NAVI_BACK_MODE_STATE_YES;
+            }
+        } else {
+            backMode->buttonIconState = 3;
+            dNavi_startStreamVoice(7);
+            dNavi_startSe(0xa8, 0);
+            backMode->state = NAVI_BACK_MODE_STATE_NO;
+        }
+    } else if (left) {
+        if (backMode->answer != 0) {
+            dNavi_startSe(0xae, 0);
+            dNavi_startStreamVoice(3);
+            backMode->answer--;
+            fn_8010C18C(self);
+            fn_8010C1F0(self);
+        }
+    } else if (right) {
+        if (backMode->answer != 1) {
+            dNavi_startSe(0xae, 0);
+            dNavi_startStreamVoice(4);
+            backMode->answer++;
+            fn_8010C18C(self);
+            fn_8010C1F0(self);
+        }
+    }
+    fn_8010C23C(self);
+}
+#pragma use_lmw_stmw reset
+
 extern "C" void fn_8010BD04(u8* param_1) {
     if (dNavi_getPlayingVoice(param_1) == 0) {
         param_1[0x9b] = 0x3c;
@@ -299,6 +367,54 @@ extern "C" void fn_8010BE20(u8* param_1) {
         param_1[0x9d] = 2;
         param_1[0x9a] = 6;
     }
+}
+
+extern "C" void fn_8010C23C(u8*);
+extern "C" void fn_8010BEC4(NaviBackMode* mode) {
+    u16 left = 0;
+    u16 right = 0;
+    u16 decide = 0;
+    for (int i = 0; i < NAVI_PAD_NUM; ++i) {
+        u8 player = i;
+        if ((1 << player) & lbl_802BB0FC[0xEC]) { // NaviPlayInfo::connectedPlayerMask
+            NaviPad* pad = &((NaviPad*)g_naviPads)[i];
+            left |= pad->repeat.left;
+            right |= pad->repeat.right;
+            decide |= pad->trig.a;
+        }
+    }
+
+    if (decide) {
+        mode->cursorPane->visible = FALSE;
+        mode->buttonIconState = 1;
+        if (mode->answer == NAVI_BACK_MODE_ANSWER_YES) {
+            dNavi_startSe(0xaa, 0);
+            dNavi_startStreamVoice(6);
+            *(u32*)(lbl_802BB0FC + 0xf8) |= 0x20000000;
+            mode->result = NAVI_BACK_MODE_RESULT_YES;
+            mode->state = NAVI_BACK_MODE_STATE_YES;
+        } else {
+            dNavi_startSe(0xa8, 0);
+            mode->state = NAVI_BACK_MODE_STATE_CONFIRM_CLOSE;
+        }
+    } else if (left) {
+        if (mode->answer != 0) {
+            dNavi_startSe(0xae, 0);
+            dNavi_startStreamVoice(3);
+            --mode->answer;
+            fn_8010C18C((u8*)mode);
+            fn_8010C1F0((u8*)mode);
+        }
+    } else if (right) {
+        if (mode->answer != 1) {
+            dNavi_startSe(0xae, 0);
+            dNavi_startStreamVoice(4);
+            ++mode->answer;
+            fn_8010C18C((u8*)mode);
+            fn_8010C1F0((u8*)mode);
+        }
+    }
+    fn_8010C23C((u8*)mode);
 }
 
 extern "C" void fn_8010C0EC(u8* param_1) {

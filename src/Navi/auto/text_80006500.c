@@ -3,6 +3,7 @@
 #include "types.h"
 #include "Navi/m_Do/m_Do_graphic.h"
 #include "Navi/f_ap_game.h"
+#include "Navi/f_op_view.h"
 #include "Navi/JSystem/JUTException.h" // NaviGXRenderModeObj
 #include "Navi/JSystem/jut_proc_bar.h"
 #include "dolphin/gx/GXCull.h"
@@ -10,6 +11,8 @@
 #include "dolphin/gx/GXTev.h"
 #include "dolphin/gx/GXTransform.h"
 #include "stdarg.h"
+#include "dolphin/mtx.h"
+#include "dolphin/gx.h"
 
 // Bits of fapGm_HIO_c::unk_0x07.
 #define NAVI_HIO_DEBUG_PRINT 1      // show JUTDbPrint's text
@@ -111,6 +114,138 @@ extern char lbl_802FB708[8];
 extern char lbl_80203400[];
 extern s8 mDoMain_developmentMode;
 extern u8 lbl_8029F0E0[];
+extern "C" void fn_80006EF0(void);
+extern "C" void NaviCom_updateActivePlayers(void*);
+extern "C" void OSDisableScheduler();
+extern "C" void OSEnableScheduler();
+extern "C" void OSInit();
+extern "C" void OSSetArenaLo(s32);
+extern "C" void fn_80006500();
+extern "C" int fn_80007FB0();
+extern "C" s32 fn_80008158();
+extern "C" int fn_8000B414();
+extern "C" void fn_8000BF1C();
+extern "C" void fn_8000C478();
+extern "C" s32 fn_8000F484();
+extern "C" s32 fn_8000F5E4();
+extern "C" void fn_80017490();
+extern "C" void fn_800174C4(s32);
+extern "C" void fn_800204F0(void *);
+extern "C" void fn_800204F4();
+extern "C" void fn_80020F9C(void *);
+extern "C" void fn_800229C0();
+extern "C" void fn_80022CF0(s32, s32);
+extern "C" void fn_80022D54();
+extern "C" void fn_80025268(void*);
+extern "C" void fn_800252B4(void*);
+extern "C" void fn_80025878(void*);
+extern "C" void fn_800268A4();
+extern "C" void fn_8004CF74();
+extern "C" s32 fn_80159DB4(void *);
+extern "C" s32 fn_8015BAE8(void *);
+extern "C" void fn_801BBE40();
+extern "C" s32 fn_801BBE50(s32, s32, s32);
+extern "C" void fn_801BBEC0(s32, s32);
+extern "C" void fn_801C1638();
+extern "C" s32 mDoExt_getArchiveHeap();
+extern "C" s32 mDoExt_getZeldaHeap();
+extern "C" void mDoMemCd_update(void*);
+extern "C" s32 JKRHeap_sSystemHeap;
+extern "C" u8 g_mDoMemCd_control[];
+extern "C" u8 lbl_802033E0[];
+extern "C" void* lbl_8029F3F8[4];
+extern "C" u8 lbl_802BB924[];
+extern "C" u8 lbl_802FB70F;
+extern "C" u8 lbl_802FEAE0;
+extern "C" u8 lbl_802FEAF8;
+extern "C" u8 lbl_802FEAFA;
+extern "C" u32 lbl_802FEB04;
+extern "C" s32 lbl_802FF548;
+#pragma opt_strength_reduction off
+extern "C" void* fn_80006A70(void*) {
+    u8* base = lbl_802033E0;
+    OSInit();
+    fn_8004FA30();
+    s32 lo = (s32)OSGetArenaLo();
+    s32 hi = lo + 0x500000;
+    OSSetArenaLo(hi);
+    fn_8000C478();
+    fn_80006EF0();
+    lo = fn_801BBE50(lo, hi, 1);
+    fn_801BBEC0((lo + 31) & ~31, hi & ~31);
+    fn_801BBE40();
+    fn_80022CF0(lo, hi);
+    fn_8000B414();
+    fn_80008158();
+    ((s32*)(base + 0x4c))[1] = lbl_802FF548;
+    ((s32*)(base + 0x70))[1] = JKRHeap_sSystemHeap;
+    ((s32*)(base + 0x94))[1] = mDoExt_getZeldaHeap();
+    ((s32*)(base + 0xb8))[1] = fn_8000F484();
+    ((s32*)(base + 0xdc))[1] = mDoExt_getArchiveHeap();
+    ((s32*)(base + 0x100))[1] = fn_8000F5E4();
+    s32 mode = 0;
+    if (mDoMain_developmentMode) mode = 3;
+    s32* console = (s32*)lbl_802FF270;
+    console[22] = mode;
+    console[16] = 32;
+    console[17] = 42;
+    fn_800174C4(32);
+    lbl_802FEAF8 = 0;
+    fn_800204F0(lbl_802B7CA0 + 0x1388);
+    fn_80020F9C(lbl_802B7CA0 + 0x3400);
+    fn_80025268(lbl_802BB924);
+    fn_8004CF74();
+    fn_800204F4();
+    for (;;) {
+        ++lbl_802FEB04;
+        if (lbl_802FEAE0 && lbl_802FEB04 % lbl_802FEAE0 == 0) fn_8000BF1C();
+        mDoMemCd_update(g_mDoMemCd_control);
+        fn_800252B4(lbl_802BB924);
+        fn_80007FB0();
+        fn_800229C0();
+        fn_80025878(lbl_802BB924);
+        fn_800268A4();
+        fn_80017490();
+        fn_80022D54();
+        if (mDoMain_developmentMode) {
+            if (lbl_802FEAFA) {
+                u32* pad = (u32*)lbl_8029F3F8[2];
+                fn_8000BF1C();
+                fn_801C1638();
+                bool sample = (pad[6] & ~16) == 0x60 && (pad[7] & 16);
+                s32** entries = (s32**)(base + 0x124);
+                for (int i = 0; i < 6; i++, entries++) {
+                    s32* entry = *entries;
+                    s32 used = fn_8015BAE8((void*)entry[1]);
+                    s32 freeSize = fn_80159DB4((void*)entry[1]);
+                    if (entry[2] < used) entry[2] = used;
+                    if (entry[3] > freeSize) entry[3] = freeSize;
+                    if (sample) {
+                        entry = *entries;
+                        u8* heap = (u8*)entry[1];
+                        OSDisableScheduler();
+                        int count = 0;
+                        for (u8* node = *(u8**)(heap + 0x80); node; node = *(u8**)(node + 12)) count++;
+                        OSEnableScheduler();
+                        entry[7] = count;
+                        entry[8] = fn_8015BAE8((void*)entry[1]);
+                    }
+                }
+            }
+            u32* pad = (u32*)lbl_8029F3F8[2];
+            if ((pad[6] & ~16) == 0x20 && (pad[7] & 16)) lbl_802FEAF8 ^= 1;
+            if (lbl_802FEAF8) {
+                if ((pad[6] & ~16) == 0x40 && (pad[7] & 16)) {
+                    if (lbl_802FB70F < 5) ++lbl_802FB70F;
+                    else lbl_802FB70F = 1;
+                }
+                fn_80006500();
+            }
+        }
+        NaviCom_updateActivePlayers(lbl_802BB924);
+    }
+}
+#pragma opt_strength_reduction reset
 extern "C" void main() {
     u8 stack[0xF000] ATTRIBUTE_ALIGN(32);
     fn_8004F8C8();
@@ -150,6 +285,44 @@ extern "C" void fn_80006EF0(void) {
     lbl_802FEB08 = 0;
 }
 
+#include "dolphin/os/OSModule.h"
+extern "C" u32 OSGetStackPointer();
+extern "C" int fn_801E43D4(const char*, va_list);
+extern "C" int fn_801E445C(const char*, ...);
+extern u8 lbl_802FEB0B, lbl_802FEB10, lbl_802FEB11, lbl_802FB768;
+extern u8* lbl_802FEB0C;
+extern u32 lbl_802FEB14;
+extern char lbl_802FB76C[8], lbl_802FB774[8], lbl_802FB77C[8], lbl_802FB784[4];
+
+static inline u32 reportCaller(u32 depth) {
+    u32* frame = (u32*)OSGetStackPointer();
+    for (u32 i = 0; i <= depth; i++) {
+        frame = (u32*)frame[0];
+        if (!frame || frame == (u32*)-1) return 0;
+    }
+    return frame[1];
+}
+
+static inline int reportSection(u32 addr, u32* id, u32* section, u32* offset) {
+    if (!addr) return -1;
+    for (OSModuleInfo* mod = *(OSModuleInfo**)0x800030c8; mod; mod = mod->link.next) {
+        u32 i, start;
+        OSSectionInfo* entry = (OSSectionInfo*)mod->sectionInfoOffset;
+        for (i = 0; i < mod->numSections; entry++, i++) {
+            if (entry->size) {
+                start = entry->offset & ~1;
+                if (start <= addr && addr < start + entry->size) {
+                    if (id) *id = mod->id;
+                    if (section) *section = i;
+                    if (offset) *offset = addr - start;
+                    return 0;
+                }
+            }
+        }
+    }
+    return -1;
+}
+
 extern "C" void fn_80006EFC(void) {
     if (lbl_802FEB20 != 0) {
         return;
@@ -157,6 +330,85 @@ extern "C" void fn_80006EFC(void) {
     lbl_802FEB20 = 1;
 }
 
+#pragma push
+#pragma opt_lifetimes off
+extern "C" void OSReport(const char* msg, ...) {
+    va_list args;
+    va_start(args, msg);
+    if (!lbl_802FEB20) fn_80006EFC();
+    if (!lbl_802FEB0B && lbl_802FEB08) return;
+    u8* thread = (u8*)OSGetCurrentThread();
+    if (thread && *(u16*)(thread + 0x2c8) != 2) thread = 0;
+    if (lbl_802FEB0C && lbl_802FEB0C != thread) return;
+    if (lbl_802FEB10) {
+        int index = -1;
+        BOOL enabled = OSDisableInterrupts();
+        u8* it;
+        for (it = *(u8**)0x800000dc; it; it = *(u8**)(it + 0x2fc), index++) {
+            if (it == thread) break;
+        }
+        OSRestoreInterrupts(enabled);
+        fn_801E445C(lbl_802FB76C, it ? index : -1);
+    }
+    if (lbl_802FEB11) {
+        fn_801E445C(lbl_802FB774);
+        for (u32 depth = 3; depth <= lbl_802FB768; depth++) {
+            u32 offset, section, id;
+            u32 addr = reportCaller(depth);
+            fn_801E445C(lbl_802FB77C, reportSection(addr, &id, &section, &offset) == 0 ?
+                        (section << 28) + (offset & 0x1ffffff) : addr);
+        }
+        fn_801E445C(lbl_802FB784);
+    }
+    fn_801E43D4(msg, args);
+    va_end(args);
+    lbl_802FEB14++;
+}
+
+extern "C" void OSReport(const char*, ...);
+extern char lbl_80203708[], lbl_8020372C[];
+extern u32 lbl_802FEB18;
+extern "C" void OSReport_FatalError(const char* fmt, ...) {
+    va_list args;
+    va_start(args, fmt);
+    lbl_802FEB0B = 1;
+    OSReport(lbl_80203708);
+    if (!lbl_802FEB20) fn_80006EFC();
+    if (lbl_802FEB0B || !lbl_802FEB08) {
+        u8* thread = (u8*)OSGetCurrentThread();
+        if (thread && *(u16*)(thread + 0x2c8) != 2) thread = NULL;
+        if (!lbl_802FEB0C || lbl_802FEB0C == thread) {
+            if (lbl_802FEB10) {
+                int index = -1;
+                BOOL enabled = OSDisableInterrupts();
+                u8* p;
+                for (p = *(u8**)0x800000dc; p; p = *(u8**)(p + 0x2fc), index++) {
+                    if (p == thread) break;
+                }
+                OSRestoreInterrupts(enabled);
+                fn_801E445C(lbl_802FB76C, p ? index : -1);
+            }
+            if (lbl_802FEB11) {
+                fn_801E445C(lbl_802FB774);
+                for (u32 i = 3; i <= lbl_802FB768; i++) {
+                    u32 offset, section, id;
+                    u32 addr = reportCaller(i);
+                    fn_801E445C(lbl_802FB77C, reportSection(addr, &id, &section, &offset) == 0 ?
+                        (section << 28) + (offset & 0x1ffffff) : addr);
+                }
+                fn_801E445C(lbl_802FB784);
+            }
+            fn_801E43D4(fmt, args);
+            lbl_802FEB14++;
+        }
+    }
+    OSReport(lbl_8020372C);
+    lbl_802FEB0B = 0;
+    lbl_802FEB18++;
+    va_end(args);
+}
+
+#pragma pop
 extern char lbl_80203708[];
 extern "C" int fn_801E43D4(const char* fmt, va_list args);
 extern "C" void OSReport(const char* msg, ...);
@@ -305,6 +557,73 @@ extern "C" void fn_8000829C(u8 param_1, u8 param_2) {
     g_mDoCPd_cpadInfo[0x137] = param_2;
 }
 
+extern "C" void fn_80008504(void);
+extern "C" void JFWDisplay_createManager(void*, u32, int, bool);
+extern "C" void* fn_80120880(void*, int, int, int, int, GXColor);
+static inline GXColor transparentBlack() {
+    GXColor color;
+    color.a = color.b = color.g = color.r = 0;
+    return color;
+}
+extern "C" u32 fn_801DCD94(int, int, int, int, int);
+extern "C" u8* fn_80159BE0(u32, int, void*);
+extern "C" void fn_80174E9C(int);
+extern "C" void fn_801CC8B4(int);
+extern char lbl_802037EC[];
+extern void* lbl_802FEB28;
+extern u8 *lbl_802FEB2C, *lbl_802FEB30, *lbl_802FEB34;
+extern u8 lbl_802FEB39, lbl_802FEB3B, lbl_802FB7AC, lbl_802FB7AD;
+extern GXColor lbl_802FB7A4, lbl_802FB7A8;
+#pragma inline_depth 1
+extern "C" void fn_800082C8(void) {
+    JFWDisplay_createManager(0, JKRHeap_sCurrentHeap, 2, true);
+    ((u32*)JFWDisplay_sManager)[6] = 1;
+    void* fader = ::operator new(0x28);
+    if (fader) {
+        u16** video = (u16**)JUTVideo_sManager;
+        fader = fn_80120880(fader, 0, 0, video[1][2], video[1][3], transparentBlack());
+    }
+    if (!fader) {
+        JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), lbl_802037D8, 0x1B6, lbl_802FB790, lbl_802037EC);
+        OSPanic(lbl_802037D8, 0x1B6, lbl_802FB794);
+    }
+    ((void**)JFWDisplay_sManager)[1] = fader;
+    lbl_802FEB28 = fader;
+    ((void**)JFWDisplay_sManager)[1] = fader;
+    lbl_802FF348->mHeapBarVisible = false;
+    lbl_802FF348->mVisible = false;
+    lbl_802FF2B0->visible = false;
+    fn_80008504();
+    u32 size = fn_801DCD94(304, 224, 6, 0, 0) + 32;
+    lbl_802FEB2C = fn_80159BE0(size, 32, 0);
+    lbl_802FEB30 = lbl_802FEB2C + 32;
+    fn_801162F4(lbl_802FEB2C, 0, size);
+    lbl_802FEB2C[0] = 6;
+    lbl_802FEB2C[1] = 0;
+    ((u16*)lbl_802FEB2C)[1] = 304;
+    ((u16*)lbl_802FEB2C)[2] = 224;
+    lbl_802FEB2C[20] = 1;
+    lbl_802FEB2C[21] = 1;
+    ((u32*)lbl_802FEB2C)[7] = 32;
+    size = fn_801DCD94(304, 224, 3, 0, 0);
+    lbl_802FEB34 = fn_80159BE0(size, 32, 0);
+    fn_801162F4(lbl_802FEB34, 0, size);
+    fn_80174E9C(1024);
+    lbl_802FEB39 = 0;
+    lbl_802FEB3B = 0;
+    lbl_802FB7A4.r = lbl_802FBA70.r;
+    lbl_802FB7A4.g = lbl_802FBA70.g;
+    lbl_802FB7A4.b = lbl_802FBA70.b;
+    lbl_802FB7A4.a = lbl_802FBA70.a;
+    lbl_802FB7A8.r = lbl_802FBA70.r;
+    lbl_802FB7A8.g = lbl_802FBA70.g;
+    lbl_802FB7A8.b = lbl_802FBA70.b;
+    lbl_802FB7A8.a = lbl_802FBA70.a;
+    lbl_802FB7AC = 1;
+    lbl_802FB7AD = 1;
+    fn_801CC8B4(1);
+}
+#pragma inline_depth reset
 extern "C" void fn_80008504(void) {
     char* str = lbl_802037C0;
     void* val = (void*)JKRHeap_sCurrentHeap;
@@ -368,9 +687,185 @@ extern "C" int fn_80008618(void) {
     return 1;
 }
 
+extern Mtx lbl_80203B38;
+extern const GXColor lbl_80302380; // black, transparent
+extern "C" void fn_801C6830(Mtx44, f32, f32, f32, f32, f32, f32);
+extern "C" void fn_801DF12C(Mtx44, GXProjectionType);
+extern "C" void fn_801D9F18(GXAttr, GXAttrType);
+extern "C" void fn_801DA39C(GXVtxFmt, GXAttr, GXCompCnt, GXCompType, u8);
+// Fills the alpha of the whole screen with one value, leaving its colors alone, then goes back to the view's
+// projection.
+extern "C" void fn_800087C8(NaviView* view, u8 alpha) {
+    GXSetNumChans(1);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, 0, GX_DF_NONE, GX_AF_NONE);
+    GXSetNumTexGens(0);
+    GXSetNumTevStages(1);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_A0);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetZCompLoc(GX_TRUE);
+    GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
+    GXSetBlendMode(GX_BM_NONE, GX_BL_ZERO, GX_BL_ZERO, GX_LO_OR);
+    GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_OR, GX_ALWAYS, 0);
+    GXSetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, lbl_802FBA70);
+    GXSetFogRangeAdj(GX_FALSE, 0, NULL);
+    GXSetCullMode(GX_CULL_NONE);
+    GXSetDither(GX_TRUE);
+    GXSetColorUpdate(GX_FALSE);
+    GXSetAlphaUpdate(GX_TRUE);
+    GXColor color = lbl_80302380;
+    color.a = alpha;
+    GXSetTevColor(GX_TEVREG0, color);
+    Mtx44 projection;
+    fn_801C6830(projection, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 10.0f); // C_MTXOrtho
+    fn_801DF12C(projection, GX_ORTHOGRAPHIC);
+    GXLoadPosMtxImm(lbl_80203B38, GX_PNMTX0);
+    GXSetCurrentMtx(GX_PNMTX0);
+    GXClearVtxDesc();
+    fn_801D9F18(GX_VA_POS, GX_DIRECT);
+    fn_801DA39C(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S8, 0);
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    GXPosition3s8(0, 0, -5);
+    GXPosition3s8(1, 0, -5);
+    GXPosition3s8(1, 1, -5);
+    GXPosition3s8(0, 1, -5);
+    GXEnd();
+    GXSetColorUpdate(GX_TRUE);
+    GXSetAlphaUpdate(GX_FALSE);
+    fn_801DF12C(view->projMtx, GX_PERSPECTIVE);
+}
+
+extern "C" void fn_80008A40(NaviView* view, GXColor* color) {
+    GXSetNumChans(1);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, 0, GX_DF_NONE, GX_AF_NONE);
+    GXSetChanMatColor(GX_COLOR0, *color);
+    GXSetNumTexGens(0);
+    GXSetNumTevStages(1);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_RASC);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetZCompLoc(GX_TRUE);
+    GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_DSTALPHA, GX_BL_ONE, GX_LO_OR);
+    GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_OR, GX_ALWAYS, 0);
+    GXSetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, lbl_802FBA70);
+    GXSetFogRangeAdj(GX_FALSE, 0, NULL);
+    GXSetCullMode(GX_CULL_NONE);
+    GXSetDstAlpha(GX_TRUE, 0);
+    GXSetDither(GX_TRUE);
+    GXSetColorUpdate(GX_TRUE);
+    GXSetAlphaUpdate(GX_TRUE);
+    Mtx44 projection;
+    fn_801C6830(projection, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 10.0f); // C_MTXOrtho
+    fn_801DF12C(projection, GX_ORTHOGRAPHIC);
+    GXLoadPosMtxImm(lbl_80203B38, GX_PNMTX0);
+    GXSetCurrentMtx(GX_PNMTX0);
+    GXClearVtxDesc();
+    fn_801D9F18(GX_VA_POS, GX_DIRECT);
+    fn_801DA39C(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S8, 0);
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    GXPosition3s8(0, 0, -5);
+    GXPosition3s8(1, 0, -5);
+    GXPosition3s8(1, 1, -5);
+    GXPosition3s8(0, 1, -5);
+    GXEnd();
+    GXSetColorUpdate(GX_TRUE);
+    GXSetAlphaUpdate(GX_FALSE);
+    GXSetDstAlpha(GX_FALSE, 0);
+    fn_801DF12C(view->projMtx, GX_PERSPECTIVE);
+}
+
+extern u8 lbl_802FEB3A;
+extern GXTexObj lbl_8029F548;
+extern Mtx lbl_8029F568;
+extern "C" void fn_80008CC4(NaviView* view) {
+    if (!lbl_802FEB39) return;
+    GXLoadTexObj(&lbl_8029F548, GX_TEXMAP0);
+    GXColor color;
+    color.a = lbl_802FEB3A;
+    GXSetNumChans(0);
+    GXSetNumTexGens(1);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
+    GXLoadTexMtxImm(lbl_8029F568, GX_TEXMTX0, GX_MTX2x4);
+    GXSetNumTevStages(1);
+    GXSetTevColor(GX_TEVREG0, color);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_TEXC);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_A0);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetZCompLoc(GX_TRUE);
+    GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
+    GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_OR, GX_ALWAYS, 0);
+    GXSetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, lbl_802FBA70);
+    GXSetCullMode(GX_CULL_NONE);
+    GXSetDither(GX_TRUE);
+    Mtx44 projection;
+    fn_801C6830(projection, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 10.0f); // C_MTXOrtho
+    fn_801DF12C(projection, GX_ORTHOGRAPHIC);
+    GXLoadPosMtxImm(lbl_80203B38, GX_PNMTX0);
+    GXSetCurrentMtx(GX_PNMTX0);
+    GXClearVtxDesc();
+    fn_801D9F18(GX_VA_POS, GX_DIRECT);
+    fn_801D9F18(GX_VA_TEX0, GX_DIRECT);
+    fn_801DA39C(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S8, 0);
+    fn_801DA39C(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_S8, 0);
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    GXPosition3s8(0, 0, -5);
+    GXTexCoord2s8(0, 0);
+    GXPosition3s8(1, 0, -5);
+    GXTexCoord2s8(1, 0);
+    GXPosition3s8(1, 1, -5);
+    GXTexCoord2s8(1, 1);
+    GXPosition3s8(0, 1, -5);
+    GXTexCoord2s8(0, 1);
+    GXEnd();
+    fn_801DF12C(view->projMtx, GX_PERSPECTIVE);
+}
+
 extern u8 lbl_802FEB60;
 extern "C" void fn_80008F6C(void) {
     fn_801C13D0(&lbl_802FEB60);
+}
+
+extern GXColor lbl_802FB7B8, lbl_802FB7BC;
+extern "C" void fn_80009AD0() {
+    GXSetNumChans(0);
+    GXSetNumTexGens(1);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
+    GXSetNumTevStages(1);
+    GXSetTevColor(GX_TEVREG0, lbl_802FB7B8);
+    GXSetTevColor(GX_TEVREG1, lbl_802FB7BC);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_C0, GX_CC_C1, GX_CC_TEXC, GX_CC_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_KONST);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetZCompLoc(GX_TRUE);
+    GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY);
+    GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_OR, GX_ALWAYS, 0);
+    GXSetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, lbl_802FBA70);
+    GXSetClipMode(GX_CLIP_DISABLE);
+    GXSetCullMode(GX_CULL_NONE);
+    GXSetDither(GX_TRUE);
+    GXSetNumIndStages(0);
+    GXSetTevDirect(GX_TEVSTAGE0);
+    Mtx44 projection;
+    fn_801C6830(projection, 0.0f, 448.0f, 0.0f, 608.0f, 0.0f, 10.0f);
+    fn_801DF12C(projection, GX_ORTHOGRAPHIC);
+    GXLoadPosMtxImm(lbl_80203B38, GX_PNMTX0);
+    GXSetCurrentMtx(GX_PNMTX0);
+    GXClearVtxDesc();
+    fn_801D9F18(GX_VA_POS, GX_DIRECT);
+    fn_801D9F18(GX_VA_TEX0, GX_DIRECT);
+    fn_801DA39C(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
+    fn_801DA39C(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_S8, 0);
 }
 
 extern "C" u32 fn_8000A1AC(void) {

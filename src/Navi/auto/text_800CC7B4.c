@@ -1,5 +1,6 @@
 #include "types.h"
 #include "Navi/d_event_bingo.h"
+#include "JSystem/JUtility/TColor.h"
 struct VObj_800CC1C4 {
     virtual void v0();
     virtual void v1();
@@ -37,6 +38,73 @@ struct Unk_800CDA38 {
 extern u8 g_mDoHIO_root[];
 extern "C" void mDoHIO_deleteChild(void*, s8 = 0);
 
+struct BingoPicture : J2DPane {
+    virtual void slot1();
+    virtual void slot2();
+    virtual void slot3();
+    virtual void slot4();
+    virtual void slot5();
+    virtual void slot6();
+    virtual void slot7();
+    virtual void slot8();
+    virtual void slot9();
+    virtual void slot10();
+    virtual void slot11();
+    virtual void slot12();
+    virtual void slot13();
+    virtual void slot14();
+    virtual void slot15();
+    virtual void slot16();
+    virtual void slot17();
+    virtual void slot18();
+    virtual void slot19();
+    virtual void slot20();
+    virtual void slot21();
+    virtual void slot22();
+    virtual void slot23();
+    virtual void slot24();
+    virtual void slot25();
+    virtual void slot26();
+    virtual void slot27();
+    virtual void slot28();
+    virtual void slot29();
+    virtual void slot30();
+    virtual void slot31();
+    virtual void slot32();
+    virtual void slot33();
+    virtual void slot34();
+    virtual void slot35();
+    virtual void slot36();
+    virtual void slot37();
+    virtual void slot38();
+    virtual void slot39();
+    virtual void slot40();
+    virtual void slot41();
+    virtual void slot42();
+    virtual void slot43();
+    virtual void slot44();
+    virtual void slot45();
+    virtual void slot46();
+    virtual void slot47();
+    virtual void slot48();
+    virtual void slot49();
+    virtual void slot50();
+    virtual void slot51();
+    virtual void slot52();
+    virtual void slot53();
+    virtual void slot54();
+    virtual void slot55();
+    virtual void slot56();
+    virtual void* changeTexture(void* img, u8 id);
+    virtual void slot58();
+    virtual void slot59();
+    virtual void slot60();
+    virtual void slot61();
+    virtual void slot62();
+    virtual void slot63();
+    virtual bool setWhite(JUtility::TColor color);
+};
+
 struct VObj_800A1A64 {
     virtual void v0();
     virtual void v1();
@@ -56,7 +124,7 @@ extern f32 lbl_80300EF0;
 extern "C" void fn_80179CB4(void*, void*, f32, f32);
 extern "C" void fn_80060794(void*, void*, void*, void*);
 extern f32 lbl_80300EE4;
-extern "C" f32 NaviBingoScreen_getCurveRate(void* self, s32 n, s32 i);
+extern "C" f32 NaviBingoScreen_getCurveRate(void* self, s32 n, s32 i, s32 curve);
 extern u8 lbl_802BB0FC[];
 extern u8 lbl_80288A50[];
 extern u8 g_naviBingoHIO[];
@@ -131,6 +199,67 @@ extern "C" void fn_800CCFEC(u8* self) {
     fn_800CD444(self);
 }
 
+extern char lbl_802FD46C[8];
+extern u8 lbl_802FEE50;
+extern "C" int fn_801E41AC(char*, const char*, ...);
+extern "C" void fn_8002F3F8(s32, s32, s32);
+extern "C" void* fn_800CDAD0(void*, void*);
+extern "C" void fn_800CD6E0(u8*);
+extern "C" void fn_800CD070(NaviBingoScreen* self) {
+    char buf[64];
+    char* strings = lbl_802889F0;
+    u8* playInfo = lbl_802BB0FC;
+    u8 count = *(u32*)(playInfo + 0x118);
+
+    if (count > self->unk_0x97 && lbl_802FEE50 != 0) {
+        lbl_802FEE50 = 0;
+        u8 item = playInfo[0x11c + self->unk_0x97];
+        if (self->unk_0x96 <= 7) {
+            self->cellPanes[self->unk_0x96]->visible = 1;
+            self->cellKPanes[self->unk_0x96]->visible = 1;
+            fn_801E41AC(buf, strings + 0x78, item);
+            ((BingoPicture*)self->cellPanes[self->unk_0x96])->changeTexture(fn_800CDAD0(self, buf), 0);
+            fn_8002F3F8(0x71, 0, self->unk_0x96 * 12 + 16);
+            self->unk_0x96++;
+        }
+        if (self->unk_0x96 == 7) {
+            fn_800CD6E0((u8*)self);
+            self->markerPane->visible = 1;
+        }
+        self->unk_0x97++;
+    }
+
+    if (count > self->unk_0x99) {
+        if (self->unk_0x98 <= 7) {
+            self->unk_0x98++;
+            if (self->unk_0x98 >= 3) {
+                fn_801E41AC(buf, lbl_802FD46C, self->unk_0x98);
+                ((BingoPicture*)self->numberPane)->changeTexture(fn_800CDAD0(self, buf), 0);
+            }
+            if (self->unk_0x98 == 3) {
+                self->titleOpening = 1;
+            }
+            if (self->unk_0x98 == 6) {
+                ((BingoPicture*)self->starPanes[self->starSide ^ 1])->changeTexture(fn_800CDAD0(self, strings + 0x8c), 0);
+                self->nextPrizeColor[0] = 0xff;
+                self->nextPrizeColor[1] = 0xff;
+                self->nextPrizeColor[2] = 0x64;
+                self->nextPrizeColor[3] = 0xff;
+                self->prizeFading = 1;
+            }
+            if (self->unk_0x98 == 8) {
+                ((BingoPicture*)self->starPanes[self->starSide ^ 1])->changeTexture(fn_800CDAD0(self, strings + 0xa0), 0);
+                self->nextPrizeColor[0] = 0x64;
+                self->nextPrizeColor[1] = 0x96;
+                self->nextPrizeColor[2] = 0xff;
+                self->nextPrizeColor[3] = 0xff;
+                self->prizeFading = 1;
+            }
+        }
+        self->unk_0x99++;
+    }
+}
+
 extern "C" void fn_800CD304(u8* self) {
     s32 iVar1;
     s32 iVar2;
@@ -166,6 +295,35 @@ extern "C" void fn_800CD3C4(u8* self) {
         }
     }
 }
+
+#pragma push
+#pragma fp_contract off
+extern "C" void fn_800CD444(u8* p) {
+    NaviBingoScreen* self = (NaviBingoScreen*)p;
+    if (self->prizeFading) {
+        NaviBingoHIO* hio = (NaviBingoHIO*)g_naviBingoHIO;
+        JUtility::TColor color;
+        f32 t = NaviBingoScreen_getCurveRate(self, hio->prizeFadeFrames, self->frame, 0);
+        color.r = (f32)self->prizeColor[0] - t * ((f32)self->prizeColor[0] - (f32)self->nextPrizeColor[0]);
+        color.g = (f32)self->prizeColor[1] - t * ((f32)self->prizeColor[1] - (f32)self->nextPrizeColor[1]);
+        color.b = (f32)self->prizeColor[2] - t * ((f32)self->prizeColor[2] - (f32)self->nextPrizeColor[2]);
+        color.a = self->prizeColor[3];
+        ((BingoPicture*)self->prizePane)->setWhite(color);
+        self->starPanes[self->starSide]->setAlpha(self->starAlphas[self->starSide] * (1.0f - t));
+        self->starPanes[self->starSide ^ 1]->setAlpha(self->starAlphas[self->starSide ^ 1] * t);
+        self->frame++;
+        if (self->frame > hio->prizeFadeFrames) {
+            self->starSide ^= 1;
+            self->frame = 0;
+            self->prizeFading = 0;
+            self->prizeColor[0] = self->nextPrizeColor[0];
+            self->prizeColor[1] = self->nextPrizeColor[1];
+            self->prizeColor[2] = self->nextPrizeColor[2];
+            self->prizeColor[3] = self->nextPrizeColor[3];
+        }
+    }
+}
+#pragma pop
 
 extern "C" void fn_800CD6E0(u8* self) {
     u8* tbl = g_naviBingoHIO;
@@ -211,7 +369,7 @@ extern "C" s32 NaviBingoScreen_moveBoardPane(u8* self, s16 frame, u8 frameNum, B
     if (frame > frameNum) {
         return 1;
     }
-    f32 rate = NaviBingoScreen_getCurveRate(self, frameNum, frame);
+    f32 rate = NaviBingoScreen_getCurveRate(self, frameNum, frame, curve);
     f32 moved = rate * (endOffsetY - startOffsetY);
     bingo->boardPane->move(bingo->boardX, bingo->boardY + (startOffsetY + moved));
     if (fade != NAVI_BINGO_FADE_NONE) {
@@ -237,7 +395,7 @@ extern "C" s32 NaviBingoScreen_moveTitlePane(u8* self, s16 frame, u8 frameNum, B
     if (frame > frameNum) {
         return 1;
     }
-    f32 rate = NaviBingoScreen_getCurveRate(self, frameNum, frame);
+    f32 rate = NaviBingoScreen_getCurveRate(self, frameNum, frame, curve);
     f32 moved = rate * (endOffsetX - startOffsetX);
     bingo->titlePane->move(bingo->titleX + (startOffsetX + moved), bingo->titleY);
     if (fade != NAVI_BINGO_FADE_NONE) {
@@ -270,9 +428,9 @@ extern "C" void fn_800CDA38(u8* p) {
     }
 }
 
-extern "C" void fn_8015FDA8(void*, void*);
-extern "C" void fn_800CDAD0(void* param_1, void* param_2) {
-    fn_8015FDA8(param_2, *(void**)((u8*)param_1 + 4));
+extern "C" void* fn_8015FDA8(void*, void*);
+extern "C" void* fn_800CDAD0(void* param_1, void* param_2) {
+    return fn_8015FDA8(param_2, *(void**)((u8*)param_1 + 4));
 }
 
 extern "C" void fn_800CDD24(void* param_1) {

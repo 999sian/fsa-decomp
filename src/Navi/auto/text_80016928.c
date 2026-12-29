@@ -33,6 +33,127 @@ extern "C" void fn_801E4250(void*, s32, void*, ...);
 extern "C" void fn_801C20AC(s64, u32*);
 extern u8 lbl_80204FF0[];
 extern void* lbl_802FECC4;
+extern u8 lbl_802B0880[];
+extern u8 lbl_802B2880[];
+extern "C" u32 fn_8001719C(u8*);
+extern "C" int mDoMemCdRWm_CheckCardStat(u8*);
+#pragma use_lmw_stmw off
+extern "C" void* memset(void* dst, int val, unsigned long n);
+extern "C" void mDoMemCdRWm_BuildHeader(void* param_1);
+extern "C" void mDoMemCdRWm_SetCardStat(CARDFileInfo* file);
+extern "C" u32 fn_800170A0(u16* p, u32 n);
+#pragma use_lmw_stmw off
+extern "C" s32 mDoMemCdRWm_Store(CARDFileInfo* file, void* src, u32 size) {
+    s32 ret;
+    u32 checksum;
+
+    mDoMemCdRWm_BuildHeader(lbl_802B0880);
+    ret = CARDWrite(file, lbl_802B0880, 0x2000, 0);
+    if (ret != CARD_RESULT_READY) {
+        return ret;
+    }
+
+    if (!mDoMemCdRWm_CheckCardStat((u8*)file)) {
+        memset(lbl_802B0880, 0, 0x2000);
+        ret = CARDWrite(file, lbl_802B0880, 0x2000, 0x2000);
+        if (ret != CARD_RESULT_READY) {
+            return ret;
+        }
+        ret = CARDWrite(file, lbl_802B0880, 0x2000, 0x4000);
+        if (ret != CARD_RESULT_READY) {
+            return ret;
+        }
+    }
+
+    memset(lbl_802B0880, 0, 0x2000);
+    {
+        struct Data {
+            u16 header;
+            u8 id[8];
+            u8 data[0x1ff2];
+            u32 checksum;
+        };
+        Data* buf = (Data*)lbl_802B0880;
+        buf->header = 0;
+        memcpy(buf->id, (u8*)&g_mDoMemCd_control + 0x1fdc, 8);
+        memcpy(buf->data, src, size);
+        checksum = fn_800170A0((u16*)buf, 0x1ffc);
+        buf->checksum = checksum;
+    }
+
+    ret = CARDWrite(file, lbl_802B0880, 0x2000, 0x2000);
+    if (ret != CARD_RESULT_READY) {
+        return ret;
+    }
+    ret = CARDRead(file, lbl_802B0880, 0x2000, 0x2000);
+    if (ret != CARD_RESULT_READY) {
+        return ret;
+    }
+    if (checksum != fn_800170A0((u16*)lbl_802B0880, 0x1ffc)) {
+        return ret;
+    }
+
+    ret = CARDWrite(file, lbl_802B0880, 0x2000, 0x4000);
+    if (ret != CARD_RESULT_READY) {
+        return ret;
+    }
+    ret = CARDRead(file, lbl_802B0880, 0x2000, 0x4000);
+    if (ret != CARD_RESULT_READY) {
+        return ret;
+    }
+    if (checksum != fn_800170A0((u16*)lbl_802B0880, 0x1ffc)) {
+        return ret;
+    }
+
+    mDoMemCdRWm_SetCardStat(file);
+    return ret;
+}
+#pragma use_lmw_stmw reset
+
+extern "C" s32 mDoMemCdRWm_Restore(CARDFileInfo* file, void* dst, u32 size) {
+    int repaired = 0;
+    u8* main = lbl_802B0880;
+    u8* backup = lbl_802B2880;
+    s32 result = CARDRead(file, main, 0x2000, 0x2000);
+    if (result) return result;
+    u8* a = main + 0x262;
+    int a0 = fn_8001719C(a);
+    int a1 = fn_8001719C(a + 0x9c4);
+    int a2 = fn_8001719C(a + 0x1388);
+    result = CARDRead(file, backup, 0x2000, 0x4000);
+    if (result) return result;
+    u8* b = backup + 0x262;
+    int b0 = fn_8001719C(b);
+    int b1 = fn_8001719C(b + 0x9c4);
+    int b2 = fn_8001719C(b + 0x1388);
+    if (!a0 && b0) {
+        memcpy(a, b, 0x9c4);
+        repaired = 1;
+    }
+    if (!a1 && b1) {
+        memcpy(a + 0x9c4, b + 0x9c4, 0x9c4);
+        repaired = 1;
+    }
+    if (!a2 && b2) {
+        memcpy(a + 0x1388, b + 0x1388, 0x9c4);
+        repaired = 1;
+    }
+    if (!mDoMemCdRWm_CheckCardStat((u8*)file)) return -4;
+    if (repaired) {
+        result = CARDWrite(file, main, 0x2000, 0x2000);
+        if (result) return result;
+        result = CARDWrite(file, main, 0x2000, 0x4000);
+        if (result) return result;
+    }
+    memcpy(dst, main + 10, size);
+    *(u32*)((u8*)&g_mDoMemCd_control + 0x1fd8) = *(u16*)main;
+    memcpy((u8*)&g_mDoMemCd_control + 0x1fdc, main + 2, 8);
+    u64 serial;
+    CARDGetSerialNo(g_mDoMemCd_control.cardSlot, &serial);
+    *(u64*)g_mDoMemCd_control.cardSerialNo = serial;
+    return 0;
+}
+#pragma use_lmw_stmw reset
 extern "C" void mDoMemCdRWm_BuildHeader(void* param_1)
 {
     u8* self = (u8*)param_1;

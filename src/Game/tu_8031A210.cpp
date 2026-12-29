@@ -34,6 +34,11 @@ extern "C" void Actor_DrawShadow(s32, void*, DrawRec*, s32, void*, s32, s32);
 extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 extern "C" s32 lbl_804AB038[];
 extern "C" char lbl_804716C8[];
+static const u16 sHnryEffect0[8] = {0x34e, 0x34e, 0x34e, 0x34e, 0x34e, 0x351, 0x351, 0x354};
+static const u16 sHnryEffect1[8] = {0x34f, 0x34f, 0x34f, 0x34f, 0x34f, 0x352, 0x352, 0x355};
+static const u16 sHnryEffect2[8] = {0x350, 0x350, 0x350, 0x350, 0x350, 0x353, 0x353, 0x356};
+static const s32 sHnryFrames[4] = {60, 62, 64, 66};
+static const s32 sHnryHeldFrames[4] = {60, 62, 64, 66};
 extern "C" const f32 lbl_80541948, lbl_80541934, lbl_80541930, lbl_80541920;
 // Draws HNRY's current sprite and queues the matching GBA sprite.
 extern "C" void fn_8031A270(Actor* actor) {
@@ -176,12 +181,14 @@ static inline void hnryCollect(u8* self, s32 player) {
     *(s32*)(self + 0x230) = Hnry::STATE_COLLECTED;
     *(s32*)(self + 0xb0) = 0;
 }
-extern "C" void fn_8031A6A4(register u8* self) {
+extern "C" void fn_8031A6A4(char* actor) {
+    s32 id;
+    char* self = actor;
     u8 hit;
-    s32 i;
-    if ((*(u8*)(self+0x281))==1) {
+    s32 room;
+    if (((Hnry*)self)->mHideUntilSpawn == 1) {
         if((u8)((Actor*)self)->v11()==1) {
-            s32 room=(*(s32*)(self+0x4));
+            room=(*(s32*)(self+0x4));
             if(room>=8) Actor_CreateByID(GetActorPool(),0x4b4d5249,room,self+0xc,3,-1,-1);
             else SpawnParticleEffect(room,self+0xc,lbl_80541948,0x503,1,0,0,0,1);
             Actor_PlayJingle((Actor*)self,0x42);
@@ -199,9 +206,14 @@ extern "C" void fn_8031A6A4(register u8* self) {
     }
     if((*(s32*)(self+0x230))!=1 && (*(s32*)(self+0x230))!=2) (*(JGeometry::TVec3f*)(self+0xc)).add((*(JGeometry::TVec3f*)(self+0x3c)));
     if((*(s32*)(self+0x230))!=5 && (*(s32*)(self+0x230))!=6) {
-        f32 range=lbl_80541944;
-        (*(s32*)(self+0x27c)) += (s32)(range*actorRandomUnit())+0x200;
-        ApproachClamped(self+0x2b8,lbl_80541928*sincosTable___5JMath[(u16)(*(s32*)(self+0x27c))>>5].sin+lbl_80541928,lbl_8054194C,lbl_80541940);
+        struct Bob {
+            static inline void run(char* self) {
+                f32 range=lbl_80541944;
+                (*(s32*)(self+0x27c)) += (s32)(range*actorRandomUnit())+0x200;
+                ApproachClamped(self+0x2b8,lbl_80541928*sincosTable___5JMath[(u16)(*(s32*)(self+0x27c))>>5].sin+lbl_80541928,lbl_8054194C,lbl_80541940);
+            }
+        };
+        Bob::run(self);
     }
     JGeometry::TBox2f box;
     box.set((*(JGeometry::TBox2f*)(self+0x60)));
@@ -213,7 +225,7 @@ extern "C" void fn_8031A6A4(register u8* self) {
         s32 player=FindPlayerInBox(&box,(*(s32*)(self+0x4)),0,(*(f32*)(self+0x14)));
         if(actorRoomMode((*(s32*)(self+0x4)))!=0) hit=Actor_ResolveTerrainCollision((Actor*)self,0,0);
         if(player<0) {
-            for(i=0;i<4;i++) {
+            for(s32 i=0;i<4;i++) {
                 if(fn_80230188(i) || Player_IsBeingCarried(i)) continue;
                 if(fn_8023B9CC(i,&box,(*(s32*)(self+0x4)),&old2,1)==1 || fn_8023B848(i,&box,(*(s32*)(self+0x4)),&old2)==1) {
                     player=i; break;
@@ -222,11 +234,11 @@ extern "C" void fn_8031A6A4(register u8* self) {
         }
         if(player>=0 && !fn_80234C5C(player) && !fn_8022B7C4(player) && !fn_80230188(player) && !Player_IsBeingCarried(player)) {
             if((*(u16*)(self+0x94))==5) {
-                if(actorRoomMode((*(s32*)(self+0x4)))!=0) hnryCollect(self,player);
-                else if((*(f32*)(self+0x14))-GetPlayerPosition(player)->z<=lbl_80541930) hnryCollect(self,player);
+                if(actorRoomMode((*(s32*)(self+0x4)))!=0) hnryCollect((u8*)self,player);
+                else if((*(f32*)(self+0x14))-GetPlayerPosition(player)->z<=lbl_80541930) hnryCollect((u8*)self,player);
             } else if((*(s32*)(self+0x274))==0) {
                 if(actorRoomMode((*(s32*)(self+0x4)))!=0 || GetPlayerPosition(player)->z>lbl_80541950 || fn_80234ECC(player)) {
-                    hnryCollect(self,player);
+                    hnryCollect((u8*)self,player);
                 }
             } else if(actorRoomMode((*(s32*)(self+0x4)))!=0 || fn_8023ED8C(player) || fn_8023EBB8(player) || fn_80233DA4(player) ||
                       (*(s32*)(self+0x270))==5 || (*(s32*)(self+0x270))==6 || (s32)(*(s32*)(self+0x270))==7) {
@@ -238,10 +250,10 @@ extern "C" void fn_8031A6A4(register u8* self) {
                 JGeometry::TVec3f spawn(playerPos.x, playerPos.y-lbl_80541954, playerPos.z);
                 if(fn_80233E40(player)) SetPlayerPoseAtPosition(player,&playerPos,0x336,255,-128,-128,1);
                 else SetPlayerPoseAtPosition(player,&playerPos,0xed,255,-128,-128,1);
-                i=player;
-                if(IsPlayerLinked(player)==1) i=GetPlayerLinkTargetIndex(player);
+                s32 msgPlayer=player;
+                if(IsPlayerLinked(player)==1) msgPlayer=GetPlayerLinkTargetIndex(player);
                 if(*(s32*)((u8*)GetAreaManager()+4)==0 && *(s32*)((u8*)GetAreaManager()+8)==0 && !AreaManager_IsSwitchSet(GetAreaManager(),0)) {
-                    Hud_ShowMessage(gHud,0x13f,i,0);
+                    Hud_ShowMessage(gHud,0x13f,msgPlayer,0);
                     AreaManager_SetSwitch(GetAreaManager(),0,1);
                 }
                 Actor_CreateByID(GetActorPool(),0x494d5550,(*(s32*)(self+0x4)),&spawn,(*(s32*)(self+0x270))+0xa00000+(player<<24)+(player<<26)+4,-1,-1);
@@ -250,52 +262,56 @@ extern "C" void fn_8031A6A4(register u8* self) {
             }
             goto afterPickup;
         pickup:
-            hnryCollect(self,player);
+            hnryCollect((u8*)self,player);
         afterPickup: ;
         }
         if((*(s32*)(self+0x230))==0) {
-            for(i=0;i<4;i++) {
+            for(s32 i=0;i<4;i++) {
                 if(fn_80233D20(i)==1) {
                     JGeometry::TVec3f a(*GetPlayerPosition(i));
                     JGeometry::TVec3f b((*(JGeometry::TVec3f*)(self+0xc)));
                     a.y-=a.z; a.z=0.0f;
                     b.y-=b.z; b.z=0.0f;
                     if(PSVECDistance(&a,&b)<lbl_80541958) {
-                        hnryCollect(self,i); break;
+                        hnryCollect((u8*)self,i); break;
                     }
                 }
             }
         }
         (*(JGeometry::TVec3f*)(self+0xc))=save;
     }
-    static const u16 effect0[8]={0x34e,0x34e,0x34e,0x34e,0x34e,0x351,0x351,0x354};
-    static const u16 effect1[8]={0x34f,0x34f,0x34f,0x34f,0x34f,0x352,0x352,0x355};
-    static const u16 effect2[8]={0x350,0x350,0x350,0x350,0x350,0x353,0x353,0x356};
-    static const s32 frames[4]={60,62,64,66};
-    static const s32 heldFrames[4]={60,62,64,66};
     switch((*(s32*)(self+0x230))) {
     case 0:
         if((*(u8*)(self+0x286))==1) {
-            s32 id=-1;
-            bool near=false;
-            for(;;) {
-                id=ActorPool_FindNextOfType(GetActorPool(),0x424f4d45,id);
-                if(id<0) break;
-                u8* other=ActorPool_GetByHandle(GetActorPool(),id);
-                if(!other) continue;
-                f32 dy=(*(f32*)(self+0x10))-(*(f32*)(self+0x14))-*(f32*)(other+0x10);
-                f32 dx=(*(f32*)(self+0xc))-*(f32*)(other+0xc);
-                f32 xx=dx*dx;
-                f32 yy=dy*dy;
-                f32 len=JGeometry::TUtilf::sqrt(yy+xx);
-                if(len<lbl_8054192C) { near=true;break; }
-            }
-            JGeometry::TVec3f toPlayer;
-            f32 distance;
-            if(!near) Actor_GetNearestPlayerDir((Actor*)self,&toPlayer,&distance,0);
-            if(near==true || distance<lbl_8054192C)
-                ApproachClamped(self+0x248,lbl_80541930,lbl_80541934,lbl_80541938);
-            else ApproachClamped(self+0x248,0.0f,lbl_8054193C,lbl_80541940);
+            struct B {
+                static inline void run(char* self, s32& id) {
+                    id=-1;
+                    bool near=false;
+                    for(;;) {
+                        id=ActorPool_FindNextOfType(GetActorPool(),0x424f4d45,id);
+                        if(id<0) break;
+                        u8* other=ActorPool_GetByHandle(GetActorPool(),id);
+                        if(!other) continue;
+                        JGeometry::TVec2f delta;
+                        delta.y = *(f32*)(self+0x10);
+                        delta.y -= *(f32*)(self+0x14);
+                        delta.x = *(f32*)(self+0xc);
+                        delta.x -= *(f32*)(other+0xc);
+                        delta.y -= *(f32*)(other+0x10);
+                        f32 xx = delta.x * delta.x, yy = delta.y * delta.y;
+                        f32 sum = xx + yy;
+                        f32 len = JGeometry::TUtilf::sqrt(sum);
+                        if(len<lbl_8054192C) { near=true;break; }
+                    }
+                    JGeometry::TVec3f toPlayer;
+                    f32 distance;
+                    if(!near) Actor_GetNearestPlayerDir((Actor*)self,&toPlayer,&distance,0);
+                    if(near==true || distance<lbl_8054192C)
+                        ApproachClamped(self+0x248,lbl_80541930,lbl_80541934,lbl_80541938);
+                    else ApproachClamped(self+0x248,0.0f,lbl_8054193C,lbl_80541940);
+                }
+            };
+            B::run(self, id);
         }
         (*(s32*)(self+0x260))+=(s32)(lbl_80541944*actorRandomUnit())+0x200;
         switch((int)(*(u16*)(self+0x94))) {
@@ -324,8 +340,9 @@ extern "C" void fn_8031A6A4(register u8* self) {
             if(mode!=0 && hit==1) wall=true;
             bool high=false;
             if((*(f32*)(self+0x14))>lbl_80541964 && (*(s32*)(self+0x98))==1) high=true;
-            if((*(s32*)(self+0x250))==0 || (*(u8*)(self+0x280))!=mode || wall || high) {
-                if((*(s32*)(self+0x250))==0 || wall || high) {
+            s32 timer=(*(s32*)(self+0x250));
+            if(timer==0 || (*(u8*)(self+0x280))!=mode || wall || high) {
+                if(timer==0 || wall || high) {
                     if(high) (*(f32*)(self+0x14))=lbl_80541968;
                     (*(s32*)(self+0x250))=500; (*(s32*)(self+0x98))^=1;
                 }
@@ -352,9 +369,9 @@ extern "C" void fn_8031A6A4(register u8* self) {
         break;
     case 1:
         Actor_PlaySound((Actor*)self,0x5006d,0);
-        SpawnParticleEffect((*(s32*)(self+0x4)),self+0xc,lbl_80541948,effect0[(*(s32*)(self+0x270))],0,0,0,0,1);
-        SpawnParticleEffect((*(s32*)(self+0x4)),self+0xc,lbl_80541948,effect1[(*(s32*)(self+0x270))],0,0,0,0,1);
-        SpawnParticleEffect((*(s32*)(self+0x4)),self+0xc,lbl_80541948,effect2[(*(s32*)(self+0x270))],0,0,0,0,1);
+        SpawnParticleEffect((*(s32*)(self+0x4)),self+0xc,lbl_80541948,sHnryEffect0[(*(s32*)(self+0x270))],0,0,0,0,1);
+        SpawnParticleEffect((*(s32*)(self+0x4)),self+0xc,lbl_80541948,sHnryEffect1[(*(s32*)(self+0x270))],0,0,0,0,1);
+        SpawnParticleEffect((*(s32*)(self+0x4)),self+0xc,lbl_80541948,sHnryEffect2[(*(s32*)(self+0x270))],0,0,0,0,1);
         (*(s32*)(self+0x258))=10; (*(s32*)(self+0x230))=2;
     case 2:
         if((*(s32*)(self+0x258))<=0) (*(s32*)(self+0x230))=(*(s32*)(self+0x234));
@@ -366,7 +383,7 @@ extern "C" void fn_8031A6A4(register u8* self) {
         f32 len=JGeometry::TUtilf::sqrt(xx+yy);
         (*(JGeometry::TVec3f*)(self+0x3c)).normalize();
         (*(f32*)(self+0x44))=lbl_80541974/len;
-        (*(f32*)(self+0x244))=((*(f32*)(self+0x44))*(*(f32*)(self+0x44)))*lbl_80541978;
+        (*(f32*)(self+0x244))=((*(f32*)(self+0x44))*(*(f32*)(self+0x44)))/128.0f;
         (*(JGeometry::TVec3f*)(self+0xc)).add((*(JGeometry::TVec3f*)(self+0x3c)));
         (*(s32*)(self+0x230))=4;
     }
@@ -415,10 +432,10 @@ extern "C" void fn_8031A6A4(register u8* self) {
     }
     ++(*(s32*)(self+0x24c));
     if((*(s32*)(self+0x230))==6) {
-        if((*(s32*)(self+0x24c))>heldFrames[(*(s32*)(self+0x25c))]) ++(*(s32*)(self+0x25c));
+        if((*(s32*)(self+0x24c))>sHnryHeldFrames[(*(s32*)(self+0x25c))]) ++(*(s32*)(self+0x25c));
         if((*(s32*)(self+0x25c))>=4) { (*(s32*)(self+0x25c))=0; (*(s32*)(self+0x24c))=0; }
     } else {
-        if((*(s32*)(self+0x24c))>frames[(*(s32*)(self+0x25c))]) ++(*(s32*)(self+0x25c));
+        if((*(s32*)(self+0x24c))>sHnryFrames[(*(s32*)(self+0x25c))]) ++(*(s32*)(self+0x25c));
         if((*(s32*)(self+0x25c))>=4) {
             (*(s32*)(self+0x25c))=0; (*(s32*)(self+0x24c))=0;
             if((*(s32*)(self+0x270))==4) { ++(*(s32*)(self+0x278)); (*(s32*)(self+0x278)) &= 3; }
@@ -428,11 +445,11 @@ extern "C" void fn_8031A6A4(register u8* self) {
         JGeometry::TVec3f pos((*(f32*)(self+0xc)),(*(f32*)(self+0x10))-(*(f32*)(self+0x14)),0.0f);
         Camera_AddFocusPoint(*(void**)(gGraphicsMgr+0x24),&pos);
     }
-    if((*(s32*)(self+0x250))>0) --(*(s32*)(self+0x250));
-    if((*(s32*)(self+0x254))>0) --(*(s32*)(self+0x254));
-    if((*(s32*)(self+0x258))>0) --(*(s32*)(self+0x258));
+    s32* timers = (s32*)(actor + 0x250);
+    if (timers[0] > 0) --timers[0];
+    if (timers[1] > 0) --timers[1];
+    if (timers[2] > 0) --timers[2];
 }
-
 // Initializes HNRY from its spawn parameters, including its movement, collision bounds, and starting state.
 extern "C" void fn_8031B994(Actor* actor) {
     char* randomState;

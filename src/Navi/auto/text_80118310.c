@@ -1,4 +1,11 @@
 #include "types.h"
+
+struct NaviPadRecorder {
+    virtual void v0();
+    virtual void read(s8* status);
+    virtual void write(s8* status);
+    u8 active;
+};
 extern "C" void fn_801192D8(char*, s32, u8, u8, u16, u32);
 struct Palette_80118C44 {
     u8 data[0x18];
@@ -20,6 +27,26 @@ extern "C" void fn_801DEDBC(s32, s32, s32, s32);
 extern "C" void fn_801DA39C(s32, s32, s32, s32, s32);
 extern "C" void fn_801DA364(void);
 extern "C" void fn_801D9F18(s32, s32);
+#include <dolphin/gx/GXStruct.h>
+#include "std/math.h"
+extern "C" void GXSetNumChans(s32);
+extern "C" void GXSetNumTevStages(s32);
+extern "C" void GXSetNumTexGens(s32);
+extern "C" void GXSetTevOrder(s32, s32, s32, s32);
+extern "C" void GXSetChanCtrl(s32, s32, s32, s32, s32, s32, s32);
+extern "C" void GXSetTevColor(s32, GXColor);
+extern "C" void GXSetTevColorIn(s32, s32, s32, s32, s32);
+extern "C" void GXSetTevAlphaIn(s32, s32, s32, s32, s32);
+extern "C" void GXSetTevColorOp(s32, s32, s32, s32, s32, s32);
+extern "C" void GXSetTevAlphaOp(s32, s32, s32, s32, s32, s32);
+extern "C" void GXSetBlendMode(s32, s32, s32, s32);
+extern "C" void GXClearVtxDesc(void);
+
+// JUtility::TColor (JSystem/JUtility/TColor.h can't be included next to this file's GX prototypes)
+struct NaviTColor : public GXColor {
+    NaviTColor(const NaviTColor& other) { *(u32*)&r = *(u32*)&other.r; }
+    operator u32() const { return *(u32*)&r; }
+};
 
 extern "C" void fn_8011C280(int);
 
@@ -99,6 +126,7 @@ extern u8 lbl_802FF2CC[4];
 extern "C" void fn_8011BF78(s32 chan, u8 stop);
 extern u32 lbl_802FF2D0;
 extern u32 lbl_80290128[];
+extern "C" void PADControlMotor(s32, u32);
 extern "C" void fn_801CE100(long chan, unsigned long command);
 extern s32 lbl_802FF2C4;
 extern u32 lbl_8029016C[];
@@ -830,6 +858,36 @@ extern "C" void fn_80119E5C(void) {
     fn_801D9F18(0xd, 1);
 }
 
+extern "C" void fn_80119F54(VFont_801197E4* self, GXColor black, GXColor white) {
+    if (*(u32*)&black == 0 && *(u32*)&white == 0xffffffff) {
+        self->setGX();
+        return;
+    }
+    GXSetNumChans(1);
+    GXSetNumTevStages(2);
+    GXSetNumTexGens(1);
+    GXSetTevOrder(0, 0, 0, 0xff);
+    GXSetChanCtrl(4, 0, 0, 1, 0, 0, 2);
+    GXSetTevColor(1, black);
+    GXSetTevColor(2, white);
+    GXSetTevColorIn(0, 2, 4, 8, 0xf);
+    GXSetTevAlphaIn(0, 1, 2, 4, 7);
+    GXSetTevColorOp(0, 0, 0, 0, 1, 0);
+    GXSetTevAlphaOp(0, 0, 0, 0, 1, 0);
+    GXSetTevOrder(1, 0xff, 0xff, 4);
+    GXSetTevColorIn(1, 0xf, 0, 0xa, 0xf);
+    GXSetTevAlphaIn(1, 7, 0, 5, 7);
+    GXSetTevColorOp(1, 0, 0, 0, 1, 0);
+    GXSetTevAlphaOp(1, 0, 0, 0, 1, 0);
+    GXSetBlendMode(1, 4, 5, 0xf);
+    fn_801DA39C(0, 9, 1, 3, 0);
+    fn_801DA39C(0, 0xb, 1, 5, 0);
+    fn_801DA39C(0, 0xd, 1, 2, 0xf);
+    GXClearVtxDesc();
+    fn_801D9F18(9, 1);
+    fn_801D9F18(0xb, 1);
+    fn_801D9F18(0xd, 1);
+}
 extern "C" void fn_8011A5B8(VObj_8011A74C* param_1, s32 param_2, void* param_3, void* param_4) {
     if (param_4 != 0) {
         param_1->v9(param_2, param_4);
@@ -1264,6 +1322,80 @@ extern "C" void fn_8011B1F8(u8* p) {
     p[0xa8] = 1;
 }
 
+extern u8 lbl_802C5FB0[];
+extern u32 lbl_802FF2C8, lbl_802FF2C0;
+extern int lbl_802FDCF8, lbl_802FDCFC;
+extern "C" u32 PADRead(void*);
+extern "C" void PADClamp(void*);
+extern "C" void PADClampCircle(void*);
+extern "C" BOOL PADReset(u32);
+extern "C" u32 fn_8011BB8C(void*, s8, s8, int, int, u32);
+extern "C" void fn_8011B9E0(void*, const void*, u32);
+extern "C" void fn_8011B4C0(u8*);
+extern "C" void fn_8011B8F8();
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" u32 fn_8011B20C() {
+    u8* base = lbl_802C5FB0;
+    lbl_802FF2C8 = PADRead(base + 0x18);
+    switch (lbl_802FDCFC) {
+    case 1: PADClamp(base + 0x18); break;
+    case 2: PADClampCircle(base + 0x18); break;
+    }
+    s8* status = (s8*)base + 0x18;
+    u8* buttons = base + 0x48;
+    u8* stick = base + 0x108;
+    u8* sub = base + 0x148;
+    u32 reset = 0;
+    u32 mask;
+    for (int i = 0; i < 4; i++, status += 12, buttons += 48, stick += 16, sub += 16) {
+        mask = 0x80000000U >> i;
+        if (status[10] == 0) {
+            u32 bits = fn_8011BB8C(stick, status[2], status[3], lbl_802FDCF8, 0, *(u32*)buttons) << 24;
+            bits |= fn_8011BB8C(sub, status[4], status[5], lbl_802FDCF8, 1, *(u32*)buttons) << 16;
+            fn_8011B9E0(buttons, status, bits);
+        } else if (status[10] == -1) {
+            fn_8011BB8C(stick, 0, 0, lbl_802FDCF8, 0, 0);
+            fn_8011BB8C(sub, 0, 0, lbl_802FDCF8, 1, 0);
+            fn_8011B9E0(buttons, NULL, 0);
+            if (!(lbl_802FF2C0 & mask)) reset |= mask;
+        } else {
+            *(u32*)(buttons + 4) = 0;
+            *(u32*)(buttons + 8) = 0;
+            *(u32*)(buttons + 24) = 0;
+        }
+    }
+    for (u8* link = *(u8**)(base + 12); link; link = *(u8**)(link + 12)) {
+        u8* pad = *(u8**)link;
+        NaviPadRecorder* replay = *(NaviPadRecorder**)(pad + 0x94);
+        if (replay && replay->active) {
+            s8 data[12];
+            replay->read(data);
+            pad = *(u8**)link;
+            u32 bits = fn_8011BB8C(pad + 0x48, data[2], data[3], lbl_802FDCF8, 0, *(u32*)(pad + 24)) << 24;
+            pad = *(u8**)link;
+            bits |= fn_8011BB8C(pad + 0x58, data[4], data[5], lbl_802FDCF8, 1, *(u32*)(pad + 24)) << 16;
+            fn_8011B9E0(*(u8**)link + 24, data, bits);
+        } else {
+            if (*(s16*)(pad + 0x7c) == -1) fn_8011B4C0(pad);
+            fn_8011B5D4(*(u8**)link);
+        }
+        pad = *(u8**)link;
+        NaviPadRecorder* record = *(NaviPadRecorder**)(pad + 0x90);
+        if (record && record->active) {
+            s16 port = *(s16*)(pad + 0x7c);
+            if (port >= 0) {
+                int offset = port * 12;
+                s8* input = (s8*)base + 0x18 + offset;
+                if (!input[10]) record->write(input);
+            }
+        }
+    }
+    if (reset) PADReset(reset);
+    fn_8011B8F8();
+    return lbl_802FF2C8;
+}
+#pragma pop
 extern "C" void fn_8011B4C0(u8* param_1) {
     s32 i;
     for (i = 0; i < 4; i++) {
@@ -1289,6 +1421,93 @@ extern "C" void fn_8011B568(u8* param_1, s32 param_2, s64 param_3) {
     }
 }
 
+extern "C" s64 OSGetTime();
+extern "C" void fn_8011BFE8(void*, s16);
+extern "C" void fn_8011C454(u8*, s32, u32);
+extern u8* lbl_802C6144;
+extern u32 lbl_802FDD08;
+extern u32 lbl_802FDD0C;
+#pragma opt_propagation off
+extern "C" void fn_8011B5D4(void* self) {
+    u8* p = (u8*)self;
+    u8* base = lbl_802C5FB0;
+    s16 port = *(s16*)(p + 0x7c);
+    if (port == -1) return;
+    if (port >= 0 && port < 4) {
+        u8* subBase = base + 0x148;
+        u8* status = base + 0x18;
+        u8* buttonBase = base + 0x48;
+        u8* stickBase = base + 0x108;
+        u8* buttons = buttonBase + port * 0x30;
+        *(s32*)(p + 0x18) = *(s32*)(buttons + 0x0);
+        *(s32*)(p + 0x1C) = *(s32*)(buttons + 0x4);
+        *(s32*)(p + 0x20) = *(s32*)(buttons + 0x8);
+        *(u8*)(p + 0x24) = *(u8*)(buttons + 0xC);
+        *(u8*)(p + 0x25) = *(u8*)(buttons + 0xD);
+        *(u8*)(p + 0x26) = *(u8*)(buttons + 0xE);
+        *(u8*)(p + 0x27) = *(u8*)(buttons + 0xF);
+        *(f32*)(p + 0x28) = *(f32*)(buttons + 0x10);
+        *(f32*)(p + 0x2C) = *(f32*)(buttons + 0x14);
+        *(s32*)(p + 0x30) = *(s32*)(buttons + 0x18);
+        *(s32*)(p + 0x34) = *(s32*)(buttons + 0x1C);
+        *(s32*)(p + 0x38) = *(s32*)(buttons + 0x20);
+        *(s32*)(p + 0x3C) = *(s32*)(buttons + 0x24);
+        *(s32*)(p + 0x40) = *(s32*)(buttons + 0x28);
+        *(s32*)(p + 0x44) = *(s32*)(buttons + 0x2C);
+        u8* stick = stickBase + *(s16*)(p + 0x7c) * 16;
+        *(f32*)(p + 0x48) = *(f32*)(stick + 0x0);
+        *(f32*)(p + 0x4C) = *(f32*)(stick + 0x4);
+        *(f32*)(p + 0x50) = *(f32*)(stick + 0x8);
+        *(s16*)(p + 0x54) = *(s16*)(stick + 0xC);
+        *(u8*)(p + 0x56) = *(u8*)(stick + 0xE);
+        *(u8*)(p + 0x57) = *(u8*)(stick + 0xF);
+        u8* sub = subBase + *(s16*)(p + 0x7c) * 16;
+        *(f32*)(p + 0x58) = *(f32*)(sub + 0x0);
+        *(f32*)(p + 0x5C) = *(f32*)(sub + 0x4);
+        *(f32*)(p + 0x60) = *(f32*)(sub + 0x8);
+        *(s16*)(p + 0x64) = *(s16*)(sub + 0xC);
+        *(u8*)(p + 0x66) = *(u8*)(sub + 0xE);
+        *(u8*)(p + 0x67) = *(u8*)(sub + 0xF);
+        p[0x7e] = (status + *(s16*)(p + 0x7c) * 12)[10];
+    }
+    if (!p[0xa8] || lbl_802FDD08 != (*(u32*)(p + 0x18) & lbl_802FDD0C)) {
+        p[0x98] = 0;
+    } else if (!lbl_802FF2E9) {
+        if (p[0x98] == 1) {
+            if (OSGetTime() - *(s64*)(p + 0xa0) >= (((s64)lbl_802FF2E0 << 32) | lbl_802FF2E4)) {
+                lbl_802FF2E9 = 1;
+                lbl_802FF2EC = *(s16*)(p + 0x7c);
+                if (lbl_802FF2D4) lbl_802FF2D4(*(s16*)(p + 0x7c), lbl_802FF2D8);
+            }
+        } else {
+            p[0x98] = 1;
+            *(s64*)(p + 0xa0) = OSGetTime();
+        }
+    }
+    for (u8* link = lbl_802C6144; link; link = *(u8**)(link + 12)) {
+        s16 channel;
+        u8* pattern = *(u8**)link;
+        if (pattern[16]) {
+            channel = *(s16*)(p + 0x7c);
+            if (channel >= 0 && channel < 4) {
+                if ((*(u32*)(p + 24) & *(u32*)(pattern + 24)) == *(u32*)(pattern + 20)) {
+                    if (pattern[channel + 32] == 1) {
+                        fn_8011C454(*(u8**)link, *(s16*)(p + 0x7c), OSGetTime() - ((s64*)(pattern + 40))[channel]);
+                    } else {
+                        pattern[channel + 32] = 1;
+                        u8* obj = *(u8**)link;
+                        ((s64*)(obj + 40))[*(s16*)(p + 0x7c)] = OSGetTime();
+                    }
+                } else {
+                    pattern[channel + 32] = 0;
+                }
+            }
+        }
+    }
+    port = *(s16*)(p + 0x7c);
+    if (port >= 0 && port < 4) fn_8011BFE8(p + 0x68, port);
+}
+#pragma opt_propagation reset
 extern "C" void fn_8011B8F8(void) {
     if (lbl_802FF2E9 == 0) {
         if (OSGetResetSwitchState() != 0) {
@@ -1443,6 +1662,45 @@ extern "C" void fn_8011BB70(void* param_1) {
     *(s16*)((char*)param_1 + 0xc) = 0;
 }
 
+extern f32 lbl_80301560, lbl_80301564;
+extern "C" f64 fn_801E9F80(f64, f64);
+extern "C" u32 fn_8011BE50(f32*, u32);
+#pragma fp_contract off
+extern f32 lbl_80301564;
+#pragma fp_contract off
+extern "C" u32 fn_8011BB8C(void* stick, s8 x, s8 y, int mode, int sub, u32 buttons) {
+    int radius;
+    switch (lbl_802FDCFC) {
+    case 1: radius = 42; if (!sub) radius = 54; break;
+    case 2: radius = 29; if (!sub) radius = 38; break;
+    default: radius = 57; if (!sub) radius = 69; break;
+    }
+    ((s8*)stick)[14] = x;
+    ((s8*)stick)[15] = y;
+    ((f32*)stick)[0] = (f32)x / radius;
+    ((f32*)stick)[1] = (f32)y / radius;
+    ((f32*)stick)[2] = std::sqrtf(((f32*)stick)[0] * ((f32*)stick)[0] + ((f32*)stick)[1] * ((f32*)stick)[1]);
+    if (((f32*)stick)[2] > 1.0f) {
+        if (mode == 1) {
+            ((f32*)stick)[0] /= ((f32*)stick)[2];
+            ((f32*)stick)[1] /= ((f32*)stick)[2];
+        }
+        ((f32*)stick)[2] = 1.0f;
+    }
+    if (((f32*)stick)[2] > lbl_80301540) {
+        if (lbl_80301540 == ((f32*)stick)[1]) {
+            if (((f32*)stick)[0] > lbl_80301540) {
+                ((s16*)stick)[6] = 0x4000;
+            } else {
+                ((s16*)stick)[6] = -0x4000;
+            }
+        } else {
+            ((s16*)stick)[6] = lbl_80301564 * (f32)fn_801E9F80(((f32*)stick)[0], -((f32*)stick)[1]);
+        }
+    }
+    return fn_8011BE50((f32*)stick, buttons >> (sub == 0 ? 24 : 16));
+}
+#pragma fp_contract reset
 extern f32 lbl_802FDD00;
 extern f32 lbl_802FDD04;
 extern "C" u32 fn_8011BE50(f32* p, u32 flags) {
@@ -1493,6 +1751,83 @@ extern "C" void fn_8011BF78(s32 chan, u8 stop) {
     }
 }
 
+#pragma opt_common_subs off
+extern "C" void fn_8011BFE8(void* self_void, s16 port) {
+    struct CRumble {
+        u32 mFrame;
+        u32 mLength;
+        u8* mData;
+        u32 mFrameCount;
+        u8* mData2;
+
+        static inline u8 getBit(u8* data, int idx) {
+            return (0x80 >> (idx & 7)) & data[idx >> 3];
+        }
+    };
+
+    CRumble* self = (CRumble*)self_void;
+    int chan = port;
+    u32* maskTbl = lbl_80290128;
+    s32 maskOff = chan << 2;
+
+    u32 bits = lbl_802FF2D0 & *(u32*)((u8*)maskTbl + maskOff);
+    if (!((-bits | bits) >> 31)) {
+        self->mFrame = 0;
+        self->mLength = 0;
+        self->mData = NULL;
+        self->mFrameCount = 0;
+        self->mData2 = NULL;
+    }
+
+    if (self->mLength == 0) {
+        return;
+    }
+
+    if (self->mFrame >= self->mLength) {
+        if (lbl_802FF2D0 & *(u32*)((u8*)maskTbl + maskOff)) {
+            PADControlMotor(chan, 2);
+            lbl_802FF2CC[chan] = 0;
+        }
+        self->mLength = 0;
+    } else if (self->mFrameCount == 0) {
+        if (lbl_802FF2CC[port] == 0) {
+            if (lbl_802FF2D0 & *(u32*)((u8*)maskTbl + maskOff)) {
+                PADControlMotor(chan, 1);
+                lbl_802FF2CC[chan] = 1;
+            }
+        }
+        return;
+    } else {
+        s32 rem = self->mFrame % self->mFrameCount;
+        bool bit = CRumble::getBit(self->mData, rem) != 0;
+        u8 status = lbl_802FF2CC[port] != 0;
+        if (bit && !status) {
+            if (lbl_802FF2D0 & *(u32*)((u8*)maskTbl + maskOff)) {
+                PADControlMotor(chan, 1);
+                lbl_802FF2CC[chan] = 1;
+            }
+        } else if (!bit) {
+            bool hard = false;
+            u8* data2 = self->mData2;
+            if (data2 != NULL) {
+                hard = CRumble::getBit(data2, rem) != 0;
+            }
+            if (status) {
+                if (lbl_802FF2D0 & *(u32*)((u8*)maskTbl + maskOff)) {
+                    PADControlMotor(chan, (u8)(hard ? 2 : 0));
+                    lbl_802FF2CC[chan] = 0;
+                }
+            } else if (hard) {
+                if (lbl_802FF2D0 & *(u32*)((u8*)maskTbl + maskOff)) {
+                    PADControlMotor(chan, 2);
+                    lbl_802FF2CC[chan] = 0;
+                }
+            }
+        }
+    }
+    self->mFrame++;
+}
+#pragma opt_common_subs reset
 extern "C" void* fn_8011C244(s32 id) {
     u32** list = lbl_802C5FBC;
     u32* p;
