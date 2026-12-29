@@ -1,0 +1,288 @@
+{
+  "date": "2026-12-29",
+  "functions": [
+    68,
+    513
+  ],
+  "set_aside": 72,
+  "matches": {
+    "G4SE01_clientEntry": {
+      "address": "0x02025A0C",
+      "size": 14
+    },
+    "G4SE01_copy44B0To1220": {
+      "address": "0x02026D88",
+      "size": 24
+    },
+    "G4SE01_copy4D10To1540": {
+      "address": "0x02026D70",
+      "size": 24
+    },
+    "G4SE01_copyThreeHalfwords": {
+      "address": "0x0202812C",
+      "size": 18
+    },
+    "G4SE01_dispatchCommand1529": {
+      "address": "0x020270F0",
+      "size": 96
+    },
+    "G4SE01_initBg0Graphics": {
+      "address": "0x020264F8",
+      "size": 172
+    },
+    "G4SE01_initJoyBus": {
+      "address": "0x02025DB0",
+      "size": 132
+    },
+    "G4SE01_joyReset": {
+      "address": "0x02025CCC",
+      "size": 48
+    },
+    "G4SE01_joySendComplete": {
+      "address": "0x02025C20",
+      "size": 172
+    },
+    "G4SE01_serialIrq": {
+      "address": "0x02025CFC",
+      "size": 180
+    },
+    "G4SE01_sub_02025A1C": {
+      "address": "0x02025A1C",
+      "size": 110
+    },
+    "G4SE01_sub_02025E34": {
+      "address": "0x02025E34",
+      "size": 216
+    },
+    "G4SE01_sub_02025F0C": {
+      "address": "0x02025F0C",
+      "size": 38
+    },
+    "G4SE01_sub_02025F34": {
+      "address": "0x02025F34",
+      "size": 68
+    },
+    "G4SE01_sub_02027150": {
+      "address": "0x02027150",
+      "size": 40
+    },
+    "G4SE01_sub_02027484": {
+      "address": "0x02027484",
+      "size": 84
+    },
+    "G4SE01_sub_020274D8": {
+      "address": "0x020274D8",
+      "size": 88
+    },
+    "G4SE01_sub_02027624": {
+      "address": "0x02027624",
+      "size": 132
+    },
+    "G4SE01_sub_02027A78": {
+      "address": "0x02027A78",
+      "size": 44
+    },
+    "G4SE01_sub_02027DDC": {
+      "address": "0x02027DDC",
+      "size": 2
+    },
+    "G4SE01_sub_02028140": {
+      "address": "0x02028140",
+      "size": 44
+    },
+    "G4SE01_sub_0202F374": {
+      "address": "0x0202F374",
+      "size": 26,
+      "compiler": "old_agbcc"
+    },
+    "G4SE01_sub_0202F390": {
+      "address": "0x0202F390",
+      "size": 94,
+      "compiler": "old_agbcc"
+    },
+    "G4SE01_updateKeys": {
+      "address": "0x02026D40",
+      "size": 48
+    },
+    "G4SJ01_clientEntry": {
+      "address": "0x02025A0C",
+      "size": 14
+    },
+    "G4SJ01_joyReset": {
+      "address": "0x02025CCC",
+      "size": 48
+    },
+    "G4SJ01_joySendComplete": {
+      "address": "0x02025C20",
+      "size": 172
+    },
+    "G4SJ01_serialIrq": {
+      "address": "0x02025CFC",
+      "size": 180
+    },
+    "G4SJ01_sub_02025A1C": {
+      "address": "0x02025A1C",
+      "size": 110
+    },
+    "G4SJ01_sub_02025DB0": {
+      "address": "0x02025DB0",
+      "size": 132
+    },
+    "G4SJ01_sub_02025F0C": {
+      "address": "0x02025F0C",
+      "size": 38
+    },
+    "G4SJ01_sub_02025F34": {
+      "address": "0x02025F34",
+      "size": 68
+    },
+    "G4SJ01_sub_02026D3C": {
+      "address": "0x02026D3C",
+      "size": 48
+    },
+    "G4SJ01_sub_02026D6C": {
+      "address": "0x02026D6C",
+      "size": 24
+    },
+    "G4SJ01_sub_02026D84": {
+      "address": "0x02026D84",
+      "size": 24
+    },
+    "G4SJ01_sub_020270EC": {
+      "address": "0x020270EC",
+      "size": 96
+    },
+    "G4SJ01_sub_0202714C": {
+      "address": "0x0202714C",
+      "size": 40
+    },
+    "G4SJ01_sub_02027480": {
+      "address": "0x02027480",
+      "size": 84
+    },
+    "G4SJ01_sub_020274D4": {
+      "address": "0x020274D4",
+      "size": 88
+    },
+    "G4SJ01_sub_02027620": {
+      "address": "0x02027620",
+      "size": 132
+    },
+    "G4SJ01_sub_02027A74": {
+      "address": "0x02027A74",
+      "size": 44
+    },
+    "G4SJ01_sub_02027DD8": {
+      "address": "0x02027DD8",
+      "size": 2
+    },
+    "G4SJ01_sub_02028128": {
+      "address": "0x02028128",
+      "size": 18
+    },
+    "G4SJ01_sub_0202813C": {
+      "address": "0x0202813C",
+      "size": 44
+    },
+    "G4SJ01_sub_0202F6F4": {
+      "address": "0x0202F6F4",
+      "size": 26,
+      "compiler": "old_agbcc"
+    },
+    "G4SJ01_sub_0202F710": {
+      "address": "0x0202F710",
+      "size": 94,
+      "compiler": "old_agbcc"
+    },
+    "G4SP01_clientEntry": {
+      "address": "0x02024A0C",
+      "size": 14
+    },
+    "G4SP01_joyReset": {
+      "address": "0x02024CCC",
+      "size": 48
+    },
+    "G4SP01_joySendComplete": {
+      "address": "0x02024C20",
+      "size": 172
+    },
+    "G4SP01_serialIrq": {
+      "address": "0x02024CFC",
+      "size": 180
+    },
+    "G4SP01_sub_02024A1C": {
+      "address": "0x02024A1C",
+      "size": 110
+    },
+    "G4SP01_sub_02024DB0": {
+      "address": "0x02024DB0",
+      "size": 132
+    },
+    "G4SP01_sub_02024F0C": {
+      "address": "0x02024F0C",
+      "size": 38
+    },
+    "G4SP01_sub_02024F34": {
+      "address": "0x02024F34",
+      "size": 68
+    },
+    "G4SP01_sub_02025FA0": {
+      "address": "0x02025FA0",
+      "size": 48
+    },
+    "G4SP01_sub_02025FD0": {
+      "address": "0x02025FD0",
+      "size": 24
+    },
+    "G4SP01_sub_02025FE8": {
+      "address": "0x02025FE8",
+      "size": 24
+    },
+    "G4SP01_sub_02026350": {
+      "address": "0x02026350",
+      "size": 96
+    },
+    "G4SP01_sub_020263B0": {
+      "address": "0x020263B0",
+      "size": 40
+    },
+    "G4SP01_sub_020266E4": {
+      "address": "0x020266E4",
+      "size": 84
+    },
+    "G4SP01_sub_02026738": {
+      "address": "0x02026738",
+      "size": 88
+    },
+    "G4SP01_sub_02026884": {
+      "address": "0x02026884",
+      "size": 132
+    },
+    "G4SP01_sub_02026CD8": {
+      "address": "0x02026CD8",
+      "size": 44
+    },
+    "G4SP01_sub_0202703C": {
+      "address": "0x0202703C",
+      "size": 2
+    },
+    "G4SP01_sub_0202738C": {
+      "address": "0x0202738C",
+      "size": 18
+    },
+    "G4SP01_sub_020273A0": {
+      "address": "0x020273A0",
+      "size": 44
+    },
+    "G4SP01_sub_0202E5D4": {
+      "address": "0x0202E5D4",
+      "size": 26,
+      "compiler": "old_agbcc"
+    },
+    "G4SP01_sub_0202E5F0": {
+      "address": "0x0202E5F0",
+      "size": 94,
+      "compiler": "old_agbcc"
+    }
+  }
+}

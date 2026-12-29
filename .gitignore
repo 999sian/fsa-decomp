@@ -49,6 +49,8 @@ compile_commands.json
 *.bin
 *.raw
 *.sav
+*.gba
+*.srm
 *.zip
 *.7z
 

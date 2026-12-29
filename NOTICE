@@ -9,6 +9,13 @@ notices and contributor history. Credits identify sources, not clearance.
 File-specific terms
 -------------------
 
+* GBA clients: gba/fsa/src/ includes adaptations of newlib's bzero.c
+  and memcpy.c from libc/string/ in pret/agbcc, revision
+  da598c1d918402c42c0c0d7128ba14567f3175e9. See the source comments
+  and gba/COPYING.NEWLIB. This product includes software developed at
+  Cygnus Solutions and software developed by the University of California,
+  Berkeley. Retain those notices with the applicable sources.
+
 * Math library: src/MSL_C/MSL_Common_Embedded/Math/Double_precision/
   contains fdlibm sources. LICENSES/Sun-fdlibm.txt maps the 1993 SunSoft
   and SunPro notices and the 2004 Sun notice to the individual C files and

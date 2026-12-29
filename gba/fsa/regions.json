@@ -1,0 +1,50 @@
+{
+  "G4SE01": {
+    "sha1": "05025ac26d3a3342163194be9b5e6f1a6533ff25",
+    "size": 33436,
+    "stage2_base": 33708032,
+    "stage2_sha1": "2dce5f71829df48494d6e237b737bf4c492148f5",
+    "stage2_size": 44440,
+    "stage2_offset": 616,
+    "header_code": "g4sj",
+    "header_checksum": 120,
+    "irq_table": 33750272,
+    "runtime_patches": {
+      "disc_id": 172,
+      "checksum": 189,
+      "tick": 200
+    }
+  },
+  "G4SJ01": {
+    "sha1": "adab28c9f0723997b0b58add8d304a08dc489ad0",
+    "size": 34168,
+    "stage2_base": 33708032,
+    "stage2_sha1": "6fdb3111493999eeb1881d145c13c04b06deb2c3",
+    "stage2_size": 45472,
+    "stage2_offset": 616,
+    "header_code": "g4sj",
+    "header_checksum": 120,
+    "irq_table": 33751240,
+    "runtime_patches": {
+      "disc_id": 172,
+      "checksum": 189,
+      "tick": 200
+    }
+  },
+  "G4SP01": {
+    "sha1": "4f367c0aa54dc7d69854ca0fea9fd41174549764",
+    "size": 34264,
+    "stage2_base": 33703936,
+    "stage2_sha1": "647d398bf01d94c8bf300bfeefd64edb9d3e0b13",
+    "stage2_size": 45668,
+    "stage2_offset": 616,
+    "header_code": "g4sp",
+    "header_checksum": 125,
+    "irq_table": 33747404,
+    "runtime_patches": {
+      "disc_id": 172,
+      "checksum": 189,
+      "tick": 200
+    }
+  }
+}

@@ -1,4 +1,4 @@
-"""Render the four snapshot views. Does not run builds or infer verification."""
+"""Render the progress dashboard and four GameCube pages without running builds."""
 import json
 from datetime import date
 from pathlib import Path
@@ -62,7 +62,22 @@ def render(root=ROOT):
     path = root / "README.md"
     old = path.read_text()
     start, end = "<!-- TARGETS_START -->", "<!-- TARGETS_END -->"
-    summary = [start, f"**{count} of 4 targets complete.** Each target needs 100% of code bytes and functions matched, a full comparison and a verified retail build.", "",
+    gba_rows = []
+    for folder, name in (("fsa", "Four Swords Adventures (3 regions)"), ("navi-trackers", "Navi Trackers (19 variants)")):
+        snapshot = json.loads((root / "gba" / folder / "progress.json").read_text())
+        day = date.fromisoformat(snapshot["date"])
+        matched, total = snapshot["functions"]
+        percent, _ = measure(snapshot["functions"], partial=False)
+        aside = snapshot["set_aside"]
+        if type(aside) is not int or aside < 0:
+            raise ValueError("Invalid set-aside count")
+        gba_rows.append(f"| [{name}](gba/{folder}/README.md) | {matched:,} / {total:,} | **{percent}** | {aside:,} | {day} |")
+    summary = [start, "### Game Boy Advance (GBA) clients", "",
+               "| Project | Matched C functions | Match rate | Set aside | Snapshot |",
+               "| --- | ---: | ---: | ---: | --- |", *gba_rows, "",
+               "These are individual compiler matches, not fully linked clients. FSA counts each region separately. Navi counts identical functions shared across variants once. Both exclude set-aside functions from the match rate.", "",
+               "### GameCube executables", "",
+               f"**{count} of 4 targets complete.** Each target needs 100% of code bytes and functions matched, a full comparison and a verified retail build.", "",
                "| Release | Code | Functions | Bytes left | Functions left | Build | Snapshot |",
                "| --- | ---: | ---: | ---: | ---: | --- | --- |", *rows, "",
                "≥ marks a lower bound and ≤ an upper bound. Partial comparisons include unmeasured functions in the totals. Unverified means the snapshot has no recorded build verification.", end]

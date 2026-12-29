@@ -2,15 +2,28 @@
 
 [![Build Status](https://github.com/999sian/fsa-decomp/actions/workflows/build.yml/badge.svg)](https://github.com/999sian/fsa-decomp/actions/workflows/build.yml)
 
-This project targets **all three regional releases** of *The Legend of Zelda: Four Swords Adventures* for GameCube and **Navi Trackers**, a separate executable on the Japanese disc. The goal is readable C/C++ that compiles with the original Metrowerks compiler and matches each retail executable byte for byte.
+This project targets **all three regional releases** of *The Legend of Zelda: Four Swords Adventures* for GameCube and **Navi Trackers**, a separate executable on the Japanese disc. The GameCube goal is readable C/C++ that compiles with the original Metrowerks compiler and matches each retail executable byte for byte.
+
+Two separate Game Boy Advance (GBA) projects cover the multiboot clients sent to linked handhelds: Four Swords Adventures for the US, Japan and Europe, and all 19 Navi Trackers variants.
 
 ## Progress Tracker
 
-The US, Japanese and European builds share one source tree. A change can improve several releases, but each build earns progress only when its own compiled code matches. Navi Trackers has a separate executable and its own totals.
+The three regional GameCube builds share one source tree. A change can improve several releases, but each build earns progress only when its own compiled code matches. Navi Trackers has a separate executable and its own totals. GBA matches do not count toward GameCube completion.
 
-[Dashboard data](docs/target-progress.json) · [How to refresh the reports](docs/progress-reporting.md)
+[GameCube data](docs/target-progress.json) · [FSA GBA data](gba/fsa/progress.json) · [Navi Trackers GBA data](gba/navi-trackers/progress.json) · [How to refresh the reports](docs/progress-reporting.md)
 
 <!-- TARGETS_START -->
+### Game Boy Advance (GBA) clients
+
+| Project | Matched C functions | Match rate | Set aside | Snapshot |
+| --- | ---: | ---: | ---: | --- |
+| [Four Swords Adventures (3 regions)](gba/fsa/README.md) | 68 / 513 | **13.26%** | 72 | 2026-12-29 |
+| [Navi Trackers (19 variants)](gba/navi-trackers/README.md) | 47 / 5,463 | **0.86%** | 302 | 2026-12-29 |
+
+These are individual compiler matches, not fully linked clients. FSA counts each region separately. Navi counts identical functions shared across variants once. Both exclude set-aside functions from the match rate.
+
+### GameCube executables
+
 **0 of 4 targets complete.** Each target needs 100% of code bytes and functions matched, a full comparison and a verified retail build.
 
 | Release | Code | Functions | Bytes left | Functions left | Build | Snapshot |

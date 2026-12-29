@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - docs/target-progress.json
+      - gba/fsa/progress.json
+      - gba/navi-trackers/progress.json
       - tools/target_dashboard.py
       - .github/workflows/target-dashboard.yml
   workflow_dispatch:
@@ -24,6 +26,6 @@ jobs:
           python3 tools/target_dashboard.py
           git add README.md docs/versions/G4{SE01,SJ01,SP01,SJ01_NT}.md
           if ! git diff --cached --quiet; then
-            git -c user.name=999sian -c user.email=71638559+999sian@users.noreply.github.com commit -m 'Refresh regional progress views'
+            git -c user.name=999sian -c user.email=71638559+999sian@users.noreply.github.com commit -m 'Refresh progress dashboard'
             git push origin HEAD:main
           fi
