@@ -16,16 +16,9 @@ extern "C" void OSPanic(void*, int, void*, ...);
 extern "C" int fn_8000DABC(void*, void*, void*, int, u16, f32, s16, s16);
 extern u8 lbl_802FCBA0[4];
 extern "C" int fn_80020EA4(void* p, int x);
-extern "C" void* fn_8007BF68(u8* p);
+extern "C" void* __ct__14Actor_8007BF68Fv(u8* p);
 extern "C" int fn_800183AC(void* p, void* f, s32 a);
-extern "C" void* fn_800175B8(void* p);
-extern "C" void fn_8003C2A4(void* p);
-extern void* lbl_8027F6DC[];
-extern void* lbl_8027FB48[];
-extern void* lbl_8027FB70[];
-extern void* lbl_8027FCA8[];
-extern void* lbl_8027FCD0[];
-extern void* lbl_8027FDCC[];
+#include "Navi/d_npc_t.h"
 extern "C" int fn_8007CEDC(u8* p);
 extern "C" int dPa_control_set(void* a, s32 b, s32 c, void* d, void* e, void* f, s32 g, s32 h, s32 i, s32 j, s32 k);
 extern u8 g_j3dSys[];
@@ -161,60 +154,7 @@ extern "C" void* fn_8007BF20(void* ptr, s16 param_2) {
 
 #pragma push
 #pragma use_lmw_stmw off
-extern "C" void* fn_8007BF68(u8* p) {
-    u8* q = p;
-    fn_800175B8(p);
-    *(void**)(q + 0x250) = lbl_8027F6DC;
-    *(u32*)(q + 0x254) = 0;
-    *(void**)(q + 0x250) = lbl_8027FCD0;
-    *(u32*)(q + 0x258) = 0;
-    *(void**)(q + 0x25c) = lbl_8027F6DC;
-    *(u32*)(q + 0x260) = 0;
-    *(void**)(q + 0x25c) = lbl_8027FCA8;
-    *(u32*)(q + 0x264) = 0;
-    *(void**)(q + 0x26c) = lbl_8027F6DC;
-    *(u32*)(q + 0x270) = 0;
-    *(void**)(q + 0x26c) = lbl_8027FB70;
-    *(u32*)(q + 0x274) = 0;
-    *(void**)(q + 0x278) = lbl_8027F6DC;
-    *(u32*)(q + 0x27c) = 0;
-    *(void**)(q + 0x278) = lbl_8027FCD0;
-    *(u32*)(q + 0x280) = 0;
-    *(void**)(q + 0x284) = lbl_8027F6DC;
-    *(u32*)(q + 0x288) = 0;
-    *(void**)(q + 0x284) = lbl_8027FCA8;
-    *(u32*)(q + 0x28c) = 0;
-    *(void**)(q + 0x294) = lbl_8027F6DC;
-    *(u32*)(q + 0x298) = 0;
-    *(void**)(q + 0x294) = lbl_8027FCD0;
-    *(u32*)(q + 0x29c) = 0;
-    fn_8003C2A4(p + 0x310);
-    *(void**)(p + 0x360) = lbl_8027F6DC;
-    *(u32*)(p + 0x364) = 0;
-    *(void**)(p + 0x360) = lbl_8027FB48;
-    *(u32*)(p + 0x368) = 0;
-    *(void**)(p + 0x36c) = lbl_8027F6DC;
-    *(u32*)(p + 0x370) = 0;
-    *(void**)(p + 0x36c) = lbl_8027FCD0;
-    *(u32*)(p + 0x374) = 0;
-    *(void**)(p + 0x380) = lbl_8027F6DC;
-    *(u32*)(p + 0x384) = 0;
-    *(void**)(p + 0x380) = lbl_8027FB48;
-    *(u32*)(p + 0x388) = 0;
-    *(void**)(p + 0x38c) = lbl_8027F6DC;
-    *(u32*)(p + 0x390) = 0;
-    *(void**)(p + 0x38c) = lbl_8027FB70;
-    *(u32*)(p + 0x394) = 0;
-    *(void**)(p + 0x3a0) = lbl_8027F6DC;
-    *(u32*)(p + 0x3a4) = 0;
-    *(void**)(p + 0x3a0) = lbl_8027FB48;
-    *(u32*)(p + 0x3a8) = 0;
-    *(void**)(p + 0x3b0) = lbl_8027F6DC;
-    *(u32*)(p + 0x3b4) = 0;
-    *(void**)(p + 0x3b0) = lbl_8027FDCC;
-    *(u32*)(p + 0x3bc) = 0;
-    return p;
-}
+Actor_8007BF68::Actor_8007BF68() {}
 #pragma pop
 
 extern "C" void fn_8007C0C0(u8* p) {
@@ -332,7 +272,7 @@ extern "C" int fn_8007C604(u8* p) {
     if (iVar1 == 4) {
         if ((*(u32*)(p + 0xf8) & 8) == 0) {
             if (p != nullptr) {
-                fn_8007BF68(p);
+                __ct__14Actor_8007BF68Fv(p);
             }
             *(u32*)(p + (u32)0xf8) |= 8;
         }
@@ -352,20 +292,18 @@ extern "C" int fn_8007CEDC(u8* p)
     fn_8007D940(p);
     p[0x2f5] = 0;
     p[0x44c] = 0;
-    f32 f0 = lbl_803007D4;
     p[0x448] = 4;
-    f32 f1 = lbl_803007C8;
     *(s16*)(p + 0x432) = 10;
     p[0x44a] = 0;
     p[0x44b] = 0;
     *(s16*)(p + 0x434) = 0;
     *(s16*)(p + 0x436) = 0;
     p[0x44d] = 1;
-    *(f32*)(p + 0x410) = f1;
+    *(f32*)(p + 0x410) = 0.0f;
     p[0x2fc] = 0;
     p[0x452] = 0;
-    *(f32*)(p + 0x2e4) = f1;
-    *(f32*)(p + 0x2e8) = f0;
+    *(f32*)(p + 0x2e4) = 0.0f;
+    *(f32*)(p + 0x2e8) = 1.0f;
     if (*(s8*)(lbl_802C5024 + 4) < 0) {
         lbl_802C5024[4] = mDoHIO_createChild(g_mDoHIO_root + 4, lbl_802FCBE0, lbl_802C5024);
     }
@@ -730,12 +668,12 @@ extern "C" BOOL fn_8007E558(u8* p) {
     if (*(s8*)(p + 0x443) == 0) {
         if (*(int*)(p + 0x3ec) != 0) {
             void* res;
+            u16* ids = ((AnmDataPool*)base)->ids;
             *(int*)(p + 0x3ec) = 0;
             u8* entry = base + 0x554;
             entry += *(int*)(p + 0x3ec) * 12;
             *(u16*)(p + 0x42a) = *(u16*)entry;
             u8* model = *(u8**)(*(u8**)(p + 0x378) + 4);
-            u16* ids = ((AnmDataPool*)base)->ids;
             ids += *(u16*)(p + 0x42a);
             res = fn_800638A4(lbl_802FCBA0, *ids, lbl_802B7CA0 + 0x2200, 0x40);
             if (!res) {

@@ -53,7 +53,7 @@ extern "C" void fn_800493F4(void);
 extern "C" void fn_8004940C(void);
 extern "C" void fn_8004A174(void);
 extern "C" void fn_8004A188(void);
-extern "C" void* fn_8015A958(u32 size, int alignment); // operator new
+extern "C" void* __nw__FUli(u32 size, int alignment); // operator new
 extern "C" void* fn_80040628(void* ptr, s16 param_2);
 extern "C" void fn_801E0DB8(void*, void*, void*, int, int);
 extern f32 lbl_803000F8;
@@ -181,7 +181,7 @@ extern "C" void fn_8004A380(void) {
     switch (lbl_802BF128[0]) {
     case 0:
         if (*(s32*)(lbl_802BF128 + 4) != 0) {
-            void* p = fn_8015A958(sizeof(NaviEffectSlots_8004A380), 0x20);
+            void* p = __nw__FUli(sizeof(NaviEffectSlots_8004A380), 0x20);
             if (p != nullptr) {
                 fn_801E0DB8(p, (void*)fn_8004A37C, (void*)fn_80040628, sizeof(NaviEffectSlot_8004A380), 30);
             }

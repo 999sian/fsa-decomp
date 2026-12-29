@@ -12,7 +12,7 @@ struct Obj_8013AA24 : Base_8013AA24 {
     virtual void v0();
     virtual void v1();
     virtual void v2();
-    virtual void v3();
+    virtual void v3(u32, u8*, u32);
     virtual void v4();
     virtual void data(const void*, u32, const void*, u32);
 };
@@ -183,6 +183,23 @@ extern "C" f64 fn_80137610(void* param_1, f64* param_2);
 extern "C" f64 fn_80137644(void* param_1, f64* param_2);
 extern "C" void fn_801376D0(void* param_1, void* param_2);
 extern "C" u32 fn_8013BD28(void* param_1, u32* param_2);
+
+struct System_8013B48C {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual int findObject(void**, const void*, int);
+};
 
 struct VObj_8013BC94 {
     virtual void v0();
@@ -1698,6 +1715,61 @@ extern "C" void fn_8013A878(void) {}
 
 extern "C" void fn_8013A87C(void) {}
 
+extern const u32 lbl_80301888;
+extern "C" void fn_8013B368(u32**, u8*);
+extern "C" void fn_8013B3B4(u32**, Chunk_8013B368*);
+extern "C" void fn_8013AA24(u8*, int, u8*, u32);
+extern "C" void fn_8013A880(u8* p) {
+    u32* src = *(u32**)(p + 0x24);
+    Chunk_8013B368 cmd;
+    fn_8013B368(&src, (u8*)&cmd);
+    u8 type = cmd.type;
+    u32 size = cmd.size;
+    u8* data = cmd.data;
+    u8* end = cmd.end;
+    *(u8**)(p + 0x28) = end;
+    switch (type) {
+    case 0: break;
+    case 1:
+        switch ((u8)(size >> 16)) {
+        case 1: *(u16*)(p + 0x1C) |= (u16)size; break;
+        case 2: *(u16*)(p + 0x1C) &= (u16)size; break;
+        case 3: *(u16*)(p + 0x1C) ^= (u16)size; break;
+        }
+        break;
+    case 2:
+        *(u32*)(p + 0x2C) = size;
+        break;
+    case 3: {
+        s32 offset = size;
+        if (size & 0x800000) offset |= lbl_80301888;
+        *(u8**)(p + 0x28) = *(u8**)(p + 0x24) + offset;
+        break;
+    }
+    case 4: {
+        s32 offset = size;
+        if (size & 0x800000) offset |= lbl_80301888;
+        *(u32*)(p + 0x20) += offset;
+        break;
+    }
+    case 0x80: {
+        u32* ptr = 0;
+        while (data < end) {
+            ptr = (u32*)data;
+            Chunk_8013B368 chunk;
+            fn_8013B3B4(&ptr, &chunk);
+            u32 id = *(u32*)&chunk;
+            if (id <= 255)
+                fn_8013AA24(p, id, chunk.data, chunk.size);
+            else
+                ((Obj_8013AA24*)p)->v3(id, chunk.data, chunk.size);
+            data = chunk.end;
+        }
+        break;
+    }
+    }
+}
+
 extern "C" void fn_8013AA24(u8* p, int cmd, u8* data, u32 size) {
     switch (cmd) {
     case 1: {
@@ -1932,6 +2004,54 @@ extern "C" void* fn_8013B42C(void* param_1, s16 param_2) {
         }
     }
     return param_1;
+}
+
+extern "C" void* fn_8013B620(void*, void*, void*);
+extern "C" void* fn_8013B6EC(void*, void*, void*);
+extern "C" void* fn_8013B7B8(void*, void*, void*);
+extern "C" void* fn_8013B884(void*, void*, void*);
+extern "C" void* fn_8013B950(void*, void*, void*);
+extern "C" int fn_8013B48C(u8* self, void** __restrict out, u8** __restrict data) {
+    void* (*create)(void*, void*, void*);
+    int type;
+    void* object;
+    *out = 0;
+    u8* block = *data;
+    switch (*(s32*)(block + 4)) {
+    case 'JACT':
+        type = 2;
+        create = fn_8013B620;
+        break;
+    case 'JCMR':
+        type = 3;
+        create = fn_8013B6EC;
+        break;
+    case 'JABL':
+        type = 4;
+        create = fn_8013B7B8;
+        break;
+    case 'JLIT':
+        type = 5;
+        create = fn_8013B884;
+        break;
+    case 'JFOG':
+        type = 6;
+        create = fn_8013B950;
+        break;
+    default:
+        return 0;
+    }
+    System_8013B48C* system = *(System_8013B48C**)(self + 0xc);
+    switch (system->findObject(&object, block + 12, type)) {
+    case 0:
+        *out = create(data, object, *(void**)(self + 0xc));
+        return 1;
+    case 2:
+        return 1;
+    case 1:
+    default:
+        return 0;
+    }
 }
 
 extern "C" void* fn_8015A90C(s32 size);

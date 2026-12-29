@@ -3128,12 +3128,15 @@ extern "C" s32 fn_8001B9CC(void* p) {
             return FALSE;
         if ((int)proc->unk_0xA == 1)
             return FALSE;
-        if (cTg_IsUse__FP16create_tag_class(&proc->mDtTg))
+        layer_class* layer;
+        void* priority;
+        void* tag = &proc->mDtTg;
+        if (cTg_IsUse__FP16create_tag_class(tag))
             return TRUE;
         if (fpcBs_Is_JustOfType(g_fpcNd_type, (void*)proc->mSubType)) {
             if (!fpcNd_IsDeleteTiming(proc))
                 return FALSE;
-            layer_class* layer = &((process_node_class*)proc)->mLayer;
+            layer = &((process_node_class*)proc)->mLayer;
             if (!fn_8001C148((u8*)layer)) { // fpcLy_Cancel
                 JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), lbl_80205668, 198, lbl_802FB9E0, lbl_802FB9E4);
                 fn_80007AB8(lbl_80205668, 198, lbl_802FB9E8); // OSPanic
@@ -3141,7 +3144,19 @@ extern "C" s32 fn_8001B9CC(void* p) {
             if (!fpcLyIt_OnlyHere(layer, (int)fpcDt_Delete, 0))
                 return FALSE;
         }
-        if (fpcDt_ToQueue(proc) == TRUE) {
+        BOOL queued;
+        if ((int)proc->unk_0xA != 1 && (s32)fpcBs_IsDelete(proc) == TRUE) {
+            priority = &proc->mPi;
+            if (fpcPi_IsInQueue(priority) == TRUE)
+                fpcPi_Delete(priority);
+            proc->mDtTg.mpLayer = proc->mLyTg.mpLayer;
+            fpcDtTg_ToDeleteQ(tag);
+            fn_8001BF94(proc->mLyTg.mpLayer);
+            queued = TRUE;
+        } else {
+            queued = FALSE;
+        }
+        if (queued == TRUE) {
             // A process that's still being created isn't in the executor yet: its creation is aborted
             if (fpcEx_IsExist(proc->mBsPcId) == TRUE) {
                 if (!fpcEx_ExecuteQTo(proc))

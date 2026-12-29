@@ -357,7 +357,7 @@ extern "C" void fn_800D0410(u8* p) {
     fn_80060794(base, base + 0x204, base + 0x208, p + 8);
 }
 
-extern "C" void mDoHIO_deleteChild(void* p);
+extern "C" void mDoHIO_deleteChild(void* p, s8 child);
 extern unsigned char g_mDoHIO_root[];
 extern "C" void fn_800D044C(u8* p) {
     VObjDel* o;
@@ -377,13 +377,14 @@ extern "C" void fn_800D044C(u8* p) {
     if (o != nullptr) {
         o->v0(1);
     }
-    s8* tbl = (s8*)g_naviQuizHIO;
     (*(VObjDel**)(p + 4))->v7();
-    if (tbl[4] >= 0) {
+    s8* tbl = (s8*)g_naviQuizHIO;
+    s8 child = tbl[4];
+    if (child >= 0) {
         s32 n = *(s32*)(tbl + 8) - 1;
         *(s32*)(tbl + 8) = n;
         if (n == 0) {
-            mDoHIO_deleteChild(g_mDoHIO_root + 4);
+            mDoHIO_deleteChild(g_mDoHIO_root + 4, child);
             tbl[4] = -1;
         }
     }

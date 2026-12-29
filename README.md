@@ -1,9 +1,9 @@
 # The Legend of Zelda: Four Swords Adventures
 
 [![Build Status](https://github.com/999sian/fsa-decomp/actions/workflows/build.yml/badge.svg)](https://github.com/999sian/fsa-decomp/actions/workflows/build.yml)
-[![Matched Code](https://img.shields.io/badge/Code-30.68%25-yellow.svg)](https://github.com/999sian/fsa-decomp)
-[![Matched Functions](https://img.shields.io/badge/Functions-62.67%25-green.svg)](https://github.com/999sian/fsa-decomp)
-[![Linked Objects](https://img.shields.io/badge/Linked_Files-444%20%2F%20889-blue.svg)](https://github.com/999sian/fsa-decomp)
+[![Matched Code](https://img.shields.io/badge/Code-33.30%25-yellow.svg)](https://github.com/999sian/fsa-decomp)
+[![Matched Functions](https://img.shields.io/badge/Functions-67.12%25-green.svg)](https://github.com/999sian/fsa-decomp)
+[![Linked Objects](https://img.shields.io/badge/Linked_Files-180%20%2F%20529-blue.svg)](https://github.com/999sian/fsa-decomp)
 
 A matching decompilation of **The Legend of Zelda: Four Swords Adventures** (GameCube), targeting **G4SE01 — USA, Rev 0**. This branch carries the **Navi Trackers** (Tetra's Trackers) work: the separate Japanese executable `framework.dol`, built as `G4SJ01_NT`.
 
@@ -23,7 +23,7 @@ The goal of this project is to produce readable, idiomatic C/C++ source code tha
 
 ### Navi Trackers / Tetra's Trackers (JP)
 
-The Japanese disc ships a second executable, `files/DOL/framework.dol` (SHA-1 `ab5f67bcf0687923d8dc1caf5afeb3bb9fe69011`), built as the separate **`G4SJ01_NT`** target. Current progress: **15.47%** of code bytes matched (312,136 / 2,018,048) and **4,178 / 8,121** functions.
+The Japanese disc ships a second executable, `files/DOL/framework.dol` (SHA-1 `ab5f67bcf0687923d8dc1caf5afeb3bb9fe69011`), built as the separate **`G4SJ01_NT`** target. See the [verified snapshot](docs/versions/G4SJ01_NT.md) and [dashboard data](docs/target-progress.json).
 
 ```sh
 python3 configure.py --version G4SJ01_NT
@@ -34,17 +34,17 @@ sha1sum -c config/G4SJ01_NT/build.sha1
 
 ## Progress Tracker
 
-Current progress is automatically tracked against compiler-verified metadata from `main.dol`:
+The badges and table report Navi Trackers (`G4SJ01_NT`) against `framework.dol`. The retail checksum also covers original objects for unfinished code.
 
 <!-- PROGRESS_START -->
 | Category | Matched Code | Matched Functions | Linked Files | Progress |
 | :--- | :--- | :--- | :--- | :--- |
-| **Overall** | **2.27%** (102,988 / 4,542,176 B) | **5.19%** (601 / 11,585 fns) | **116 / 116** | `░░░░░░░░░░░░░░░` |
-| **Game Code** | **0.00%** (0 / 0 B) | **0.00%** (0 / 0 fns) | **0 / 0** | `░░░░░░░░░░░░░░░` |
-| **SDK Code** | **100.00%** (62,908 / 62,908 B) | **100.00%** (392 / 392 fns) | **86 / 86** | `███████████████` |
-| **JSystem Code** | **100.00%** (40,080 / 40,080 B) | **100.00%** (209 / 209 fns) | **30 / 30** | `███████████████` |
+| **Overall** | **33.30%** (671,920 / 2,018,048 B) | **67.12%** (5,451 / 8,121 fns) | **180 / 529** | `█████░░░░░░░░░░` |
+| **Game Code** | **29.29%** (557,140 / 1,902,060 B) | **64.97%** (4,929 / 7,587 fns) | **103 / 452** | `████░░░░░░░░░░░` |
+| **SDK Code** | **100.00%** (113,600 / 113,600 B) | **100.00%** (515 / 515 fns) | **75 / 75** | `███████████████` |
+| **JSystem Code** | **100.00%** (1,180 / 1,180 B) | **100.00%** (7 / 7 fns) | **2 / 2** | `███████████████` |
 
-*Fuzzy code matching stands at **2.27%** (includes near-matches).*
+*Fuzzy code matching stands at **43.36%** (includes near-matches).*
 <!-- PROGRESS_END -->
 ---
 

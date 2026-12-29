@@ -664,11 +664,11 @@ extern "C" void fn_800AB4C4(u8* p) {
     if (ready == 1 && done[0] == 1 && done[1] == 1 && fade == 1) {
         *(s16*)(p + 0x3d8) = 0;
         p[0x3da] = 2;
-        (*(u8**)(p + 0xa4))[0xb0] = 1;
-        (*(u8**)(p + 0x244))[0xb0] = 0;
-        (*(u8**)(p + 0x390))[0xb0] = 0;
-        (*(u8**)(p + 0x348))[0xb0] = 0;
-        (*(u8**)(p + 0x358))[0xb0] = 0;
+        (*(J2DPane**)(p + 0xa4))->show();
+        (*(J2DPane**)(p + 0x244))->hide();
+        (*(J2DPane**)(p + 0x390))->hide();
+        (*(J2DPane**)(p + 0x348))->hide();
+        (*(J2DPane**)(p + 0x358))->hide();
         p[0x4c] ^= 1;
         *(s32*)(p + 0x3e0) = *(s16*)(lbl_802C5524 + 0x6a);
         p[0x3dd] = 0;
@@ -727,29 +727,23 @@ extern "C" void fn_800AB9B0(u8* p)
 extern float lbl_80300C08;
 extern "C" void dNavi_startSe(u32, int);
 #pragma use_lmw_stmw off
-extern "C" void fn_800ABAC0(u8 *p)
-{
-  s32 a = fn_800AE60C(p, p[0x3b0], *((s16 *) (p + 0x3d8)), lbl_802C5524[0x34], 0.0f, 0.0f, 68.0f * ((f32) p[0x3b0]), *((f32 *) (lbl_802C5524 + 0x38)), 0, 1);
-  int new_var;
-  s32 b = fn_800AEE04(p, *((s16 *) (p + 0x3d8)), lbl_802C5524[0x58], 1);
-  s32 c = fn_800AE784(p, *((s16 *) (p + 0x3d8)), lbl_802C5524[0x4c], 0.0f, -(*((f32 *) (lbl_802C5524 + 0x50))), 0, 1);
-  (*((s16 *) (p + 0x3d8)))++;
-  new_var = 1;
-  if (((a == new_var) && (b == new_var)) && (c == new_var))
-  {
-    *((s16 *) (p + 0x3d8)) = 0;
-    fn_800AD010(p);
-    fn_800AD488(p, p[0x3b0], ((p[0x3e9] & 7) & (new_var << p[0x3b0])) != 0);
-    fn_800A923C(p, 0);
-    (*((u8 **) (p + 0x390)))[0xb0] = 0;
-    if (1)
-    {
-      (*((u8 **) (p + 0x244)))[0xb0] = new_var;
-      p[0x4c] ^= new_var;
+extern "C" void fn_800ABAC0(u8* p) {
+    u8 idx = p[0x3b0];
+    int a = fn_800AE60C(p, idx, *(s16*)(p + 0x3d8), lbl_802C5524[0x34], 0.0f, 0.0f, -68.0f * (f32)idx, *(f32*)(lbl_802C5524 + 0x38), 0, 1);
+    int b = fn_800AEE04(p, *(s16*)(p + 0x3d8), lbl_802C5524[0x58], 1);
+    int c = fn_800AE784(p, *(s16*)(p + 0x3d8), lbl_802C5524[0x4c], 0.0f, -*(f32*)(lbl_802C5524 + 0x50), 0, 1);
+    (*(s16*)(p + 0x3d8))++;
+    if (a == 1 && b == 1 && c == 1) {
+        *(s16*)(p + 0x3d8) = 0;
+        fn_800AD010(p);
+        fn_800AD488(p, p[0x3b0], ((p[0x3e9] & 7) & (1 << p[0x3b0])) != 0);
+        fn_800A923C(p, 0);
+        (*(u8**)(p + 0x390))[0xb0] = 0;
+        (*(u8**)(p + 0x244))[0xb0] = 1;
+        p[0x4c] ^= 1;
+        p[0x3ac] = 0x21;
+        dNavi_startSe(0xa3, 0);
     }
-    p[0x3ac] = 0x21;
-    dNavi_startSe(0xa3, 0);
-  }
 }
 #pragma use_lmw_stmw reset
 

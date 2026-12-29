@@ -137,25 +137,30 @@ extern "C" int fn_8002185C();
 extern "C" int fn_800220CC(unsigned char, int);
 extern unsigned int lbl_802447D8[][4];
 extern unsigned int lbl_802FC710;
-extern "C" int fn_80031BB8(unsigned char* p, unsigned char player) {
-    if (*(int*)(lbl_802BB0FC + 0x420) != 1) {
-        return 0;
-    }
-    int idx = player;
-    unsigned int mask = 1U << idx;
-    if (p[0x34] & mask) {
-        return 0;
-    }
-    if (p[0x32]) {
-        return 0;
-    }
-    int row = fn_8002185C();
-    unsigned int seed = lbl_802FC710 = lbl_802FC710 * 1664525 + 1013904223;
-    if (((seed & 0x7fff) * 100 >> 15) < lbl_802447D8[row][fn_800220CC(idx, 0)]) {
-        p[0x34] |= mask;
-        return 1;
-    }
+extern "C" int fn_80031BB8(unsigned char *p, unsigned char player)
+{
+  if ((*((int *) (lbl_802BB0FC + 0x420))) != 1)
+  {
     return 0;
+  }
+  int idx = player;
+  int mask;
+  if (p[0x34] & (1 << idx))
+  {
+    return 0;
+  }
+  if (p[0x32])
+  {
+    return 0;
+  }
+  int row = fn_8002185C();
+  unsigned int seed = lbl_802FC710 = (lbl_802FC710 * 1664525) + 1013904223;
+  if ((((seed & 0x7fff) * 100) >> 15) < lbl_802447D8[row][fn_800220CC(idx, 0)])
+  {
+    p[0x34] |= 1 << idx;
+    return 1;
+  }
+  return 0;
 }
 
 extern "C" void fn_80031CBC(void* p) {
@@ -495,22 +500,29 @@ extern "C" void fn_80034DB8(char* p) {
     }
 }
 
-extern "C" void fn_80034F50(char* p) {
-    int count = *(int*)(lbl_802BB0FC + 0x12c);
-    if (count + 1 < 3 || *(unsigned char*)(lbl_802BEF44 + 0x62)) {
-        *(int*)(p + 0x198) = *(unsigned int*)(lbl_802BB0FC + 0x58) + (int)(lbl_802FFD44 * *(float*)(lbl_802BEF44 + 0x4c));
-        *(unsigned int*)(p + 0x1a0) |= 0x1000;
-        *(int*)(lbl_802BB0FC + 0x12c) = (count + 1) % 3;
-    } else {
-        *(int*)(p + 0x198) = *(unsigned int*)(lbl_802BB0FC + 0x58) + (int)(lbl_802FFD44 * *(float*)(lbl_802BEF44 + 0x50));
-        *(unsigned int*)(p + 0x1a0) |= 0x80000;
-        *(int*)(p + 0x220) = 0;
-        if (!lbl_802FEE44) {
-            lbl_802FEE44 = 1;
-            lbl_802FEE43 |= 4;
-            lbl_802FEE30 |= 0x8000;
-        }
+extern "C" void fn_80034F50(char *p)
+{
+  char *timer;
+  int delay, time;
+  int count = *((int *) (lbl_802BB0FC + 0x12c));
+  if (((count + 1) < 3) || (*((unsigned char *) (lbl_802BEF44 + 0x62))))
+  {
+    *((int *) (p + 0x198)) = ((int) (lbl_802FFD44 * (*((float *) (lbl_802BEF44 + 0x4c))))) + (*((int *) (timer = lbl_802BB0FC + 0x58)));
+    *((unsigned int *) (p + 0x1a0)) |= 0x1000;
+    *((int *) (lbl_802BB0FC + 0x12c)) = (count + 1) % 3;
+  }
+  else
+  {
+    *((int *) (p + 0x198)) = ((int) (lbl_802FFD44 * (*((float *) (lbl_802BEF44 + 0x50))))) + (time = (*((int *) (lbl_802BB0FC + 0x58))));
+    *((unsigned int *) (p + 0x1a0)) |= 0x80000;
+    *((int *) (p + 0x220)) = 0;
+    if (!lbl_802FEE44)
+    {
+      lbl_802FEE44 = 1;
+      lbl_802FEE43 |= 4;
+      lbl_802FEE30 |= 0x8000;
     }
+  }
 }
 
 extern "C" void fn_80035304(void* p) {

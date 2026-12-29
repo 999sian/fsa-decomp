@@ -1,10 +1,10 @@
 #include "types.h"
+#include "Navi/d_npc_t.h"
 extern u8 lbl_802BB0FC[];
 extern u8 lbl_802C5144[];
 extern u8 g_mDoHIO_root[];
 
 extern "C" int fn_80020EA4(u8* p, int q);
-extern "C" void* fn_8008090C(u8* p);
 extern "C" int fn_800183AC(u8* p, void* f, void* q);
 extern "C" int fn_80081BA0(u8* p);
 extern "C" void fn_80081308();
@@ -76,62 +76,7 @@ extern void* lbl_8027FCD0[];
 extern void* lbl_8027FDCC[];
 #pragma push
 #pragma use_lmw_stmw off
-extern "C" void* fn_8008090C(u8* p) {
-    union { u8* a; u32 b; } u;
-    u.a = p;
-    u8* q = (u8*)u.b;
-    fn_800175B8(p);
-    *(void**)(q + 0x250) = lbl_8027F6DC;
-    *(u32*)(q + 0x254) = 0;
-    *(void**)(q + 0x250) = lbl_8027FCD0;
-    *(u32*)(q + 0x258) = 0;
-    *(void**)(q + 0x25c) = lbl_8027F6DC;
-    *(u32*)(q + 0x260) = 0;
-    *(void**)(q + 0x25c) = lbl_8027FCA8;
-    *(u32*)(q + 0x264) = 0;
-    *(void**)(q + 0x26c) = lbl_8027F6DC;
-    *(u32*)(q + 0x270) = 0;
-    *(void**)(q + 0x26c) = lbl_8027FB70;
-    *(u32*)(q + 0x274) = 0;
-    *(void**)(q + 0x278) = lbl_8027F6DC;
-    *(u32*)(q + 0x27c) = 0;
-    *(void**)(q + 0x278) = lbl_8027FCD0;
-    *(u32*)(q + 0x280) = 0;
-    *(void**)(q + 0x284) = lbl_8027F6DC;
-    *(u32*)(q + 0x288) = 0;
-    *(void**)(q + 0x284) = lbl_8027FCA8;
-    *(u32*)(q + 0x28c) = 0;
-    *(void**)(q + 0x294) = lbl_8027F6DC;
-    *(u32*)(q + 0x298) = 0;
-    *(void**)(q + 0x294) = lbl_8027FCD0;
-    *(u32*)(q + 0x29c) = 0;
-    fn_8003C2A4(p + 0x310);
-    *(void**)(p + 0x360) = lbl_8027F6DC;
-    *(u32*)(p + 0x364) = 0;
-    *(void**)(p + 0x360) = lbl_8027FB48;
-    *(u32*)(p + 0x368) = 0;
-    *(void**)(p + 0x36c) = lbl_8027F6DC;
-    *(u32*)(p + 0x370) = 0;
-    *(void**)(p + 0x36c) = lbl_8027FCD0;
-    *(u32*)(p + 0x374) = 0;
-    *(void**)(p + 0x378) = lbl_8027F6DC;
-    *(u32*)(p + 0x37c) = 0;
-    *(void**)(p + 0x378) = lbl_8027FDCC;
-    *(u32*)(p + 0x384) = 0;
-    *(void**)(p + 0x394) = lbl_8027F6DC;
-    *(u32*)(p + 0x398) = 0;
-    *(void**)(p + 0x394) = lbl_8027FB48;
-    *(u32*)(p + 0x39c) = 0;
-    *(void**)(p + 0x3a0) = lbl_8027F6DC;
-    *(u32*)(p + 0x3a4) = 0;
-    *(void**)(p + 0x3a0) = lbl_8027FB70;
-    *(u32*)(p + 0x3a8) = 0;
-    *(void**)(p + 0x3b4) = lbl_8027F6DC;
-    *(u32*)(p + 0x3b8) = 0;
-    *(void**)(p + 0x3b4) = lbl_8027FB48;
-    *(u32*)(p + 0x3bc) = 0;
-    return p;
-}
+Actor_8008090C::Actor_8008090C() {}
 #pragma pop
 
 extern "C" void* fn_80080A64(u8* p) {

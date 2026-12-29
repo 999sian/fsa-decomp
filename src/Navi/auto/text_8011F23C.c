@@ -1,5 +1,7 @@
+#define GX_WGPIPE_VOLATILE
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
+extern "C" f32 fn_801C6988(const Vec*);
 #include "Navi/JSystem/studio_object.h"
 extern "C" f32 fn_801326B0(u16 n, void* t, f32 x = 0.0f);
 extern "C" void fn_80130BC4(void* a, JGeometry::TVec3f* out);
@@ -458,6 +460,44 @@ extern "C" void fn_8011F6CC(u8* p, u16 b, u16 c, const void* fmt, ...) {
 extern "C" void fn_8011F848(void* p, NaviRGB8* c) {
     fn_8011F878(p, c->r, c->g, c->b);
 }
+
+extern f64 lbl_80301578;
+extern f64 lbl_80301580;
+extern f64 lbl_80301588;
+extern f64 lbl_80301590;
+extern f64 lbl_80301598;
+extern f64 lbl_803015A0;
+extern f64 lbl_803015A8;
+extern f64 lbl_803015B0;
+extern f64 lbl_803015B8;
+extern f64 lbl_803015C0;
+extern "C" void fn_8011F878(void* self, u8 r, u8 g, u8 b) {
+    u8* p = (u8*)self;
+    f64 cb_b = lbl_80301580 * (s32)b;
+    f64 cb_r = lbl_80301588 * (s32)r;
+    f64 cb_g = lbl_80301590 * (s32)g;
+    u16 cb = lbl_80301578 + (cb_b + (cb_r - cb_g));
+    f64 cr_r = lbl_80301580 * (s32)r;
+    f64 cr_g = lbl_80301598 * (s32)g;
+    f64 cr_b = lbl_803015A0 * (s32)b;
+    u16 cr = lbl_80301578 + (cr_r - cr_g - cr_b);
+    f64 y_b = lbl_803015B0 * (s32)b;
+    f64 y_r = lbl_803015B8 * (s32)r;
+    f64 y_g = lbl_803015C0 * (s32)g;
+    u16 y = (s32)(lbl_803015A8 + (y_b + (y_r + y_g))) << 8;
+    p[0x18] = r;
+    p[0x19] = g;
+    p[0x1a] = b;
+    p[0x1b] = 255;
+    *(u16*)(p + 0x1c) = y;
+    *(u16*)(p + 0x1e) = cb;
+    *(u16*)(p + 0x20) = (u32)cb >> 1;
+    *(u16*)(p + 0x22) = (u32)cb >> 2;
+    *(u16*)(p + 0x24) = cr;
+    *(u16*)(p + 0x26) = (u32)cr >> 1;
+    *(u16*)(p + 0x28) = (u32)cr >> 2;
+}
+
 #pragma dont_inline reset
 
 extern "C" void fn_8011FA0C(void)
@@ -1343,6 +1383,43 @@ extern "C" void fn_8012424C(void* p) {
     }
 }
 
+extern "C" void fn_8013EE0C();
+extern "C" void OSReport(const char*, ...);
+extern "C" char lbl_80290B00[];
+extern "C" char lbl_80290B10[];
+extern "C" void* fn_80124B50(void*);
+extern "C" int fn_801C0884(void*, void* (*)(void*), void*, void*, u32, int, u16);
+extern "C" void fn_801C0EEC(void* thread);
+#pragma use_lmw_stmw off
+extern "C" void* fn_801244E4(void* buf) {
+    if (buf) {
+        *(void* volatile*)&lbl_802FF370 = buf;
+    } else {
+        lbl_802FF370 = ::operator new(0x4de0);
+    }
+    fn_8013EE0C();
+    OSReport(lbl_80290B00);
+    for (int i = 0; i < 4; i++) {
+        u8* e = (u8*)lbl_802FF370 + 0x4c60 + i * 0x5c;
+        u8* dst = e;
+        for (u32 j = 0; j < 0x5c; j++)
+            *dst++ = 0;
+        *(int*)(e + 0x28) = i;
+        *(int*)(e + 0x2c) = 0;
+        *(int*)(e + 0x30) = 0;
+        *(int*)(e + 0x24) = 0;
+        fn_801BDDBC(e, e + 0x20, 1);
+    }
+    for (int i = 0; i < 4; i++) {
+        u8* e = (u8*)lbl_802FF370 + 0x4c60 + i * 0x5c;
+        OSReport(lbl_80290B10, i);
+        fn_801C0884((u8*)lbl_802FF370 + i * 0x318, fn_80124B50, e,
+                    (u8*)lbl_802FF370 + 0x1c60 + i * 0x1000, 0x1000, 8, 0);
+        fn_801C0EEC((u8*)lbl_802FF370 + i * 0x318);
+    }
+    return lbl_802FF370;
+}
+#pragma use_lmw_stmw reset
 extern "C" void fn_80124674(void* self, s32 idx, u32 a, u32 b, u32 c, u32 d, u32 e, u32 f) {
     u8* p = (u8*)lbl_802FF370 + idx * 0x5c + 0x4c60;
     *(u32*)(p + 0x2c) = c;
@@ -1522,6 +1599,8 @@ extern "C" void fn_80124DAC(OSAlarm* alarm, OSContext* ctx) {
 }
 
 #include "dolphin/os/OSThread.h"
+#include "dolphin/gx/GXVert.h"
+#include "dolphin/mtx.h"
 extern "C" void fn_80124DD0(void* a, void* b, OSTime tick) {
     NaviThreadAlarm timer;
     register BOOL level;
@@ -1881,6 +1960,38 @@ extern "C" void fn_80127AC8(u8* self, u8** data) {
         }
     }
 }
+
+extern "C" void fn_801C622C(Mtx dst, f32 x, f32 y, f32 z);
+extern "C" void fn_801C5D74(Mtx src, Mtx dst);
+extern "C" void fn_801322A4(const Vec* dir, Mtx mtx);
+extern "C" void fn_80127C08(u8* self, u8* work) {
+    typedef JGeometry::TVec3f V;
+    Mtx scale, rot, global;
+    u8*& e = *(u8**)work;
+    *(f32*)(work + 0x34) = *(u16*)(e + 0x54);
+    *(f32*)(work + 0x38) = *(f32*)(e + 0x30);
+    *(f32*)(work + 0x3c) = *(f32*)(e + 0x2c);
+    *(int*)(work + 0x1f4) = 0;
+    *(int*)(work + 0x1ec) = 0;
+    *(int*)(work + 0x1f0) = 1;
+    *(int*)(work + 0x1f8) = 2 * (u16)(u32)*(u16*)(**(u8***)(self + 0x2c) + 0x76) + 1;
+    fn_801C622C(scale, ((V*)e)->x, ((V*)e)->y, ((V*)e)->z);
+    fn_80132450(*(s16*)(e + 0x4c) * 182, *(s16*)(e + 0x4e) * 182, *(s16*)(e + 0x50) * 182, rot);
+    fn_801C622C(global, ((V*)(e + 0x98))->x, ((V*)(e + 0x98))->y, ((V*)(e + 0x98))->z);
+    fn_801C5DA8(e + 0x68, global, global);
+    global[0][3] = *(f32*)(e + 0xa4);
+    global[1][3] = *(f32*)(e + 0xa8);
+    global[2][3] = *(f32*)(e + 0xac);
+    fn_801C5D74((MtxPtr)(e + 0x68), (MtxPtr)(work + 0x78));
+    fn_801C5DA8(work + 0x78, rot, work + 0xa8);
+    fn_801C5DA8(work + 0xa8, scale, work + 0xd8);
+    ((V*)(work + 0x108))->set(*(V*)(e + 0xc));
+    ((V*)(work + 0x114))->mul(*(V*)(e + 0x98), *(V*)e);
+    fn_801322A4((Vec*)(e + 0x18), (MtxPtr)(work + 0x48));
+    ((V*)(work + 0x12c))->set(*(V*)(e + 0x98));
+    PSMTXMultVec(global, (Vec*)(e + 0xc), (Vec*)(work + 0x138));
+}
+
 #pragma use_lmw_stmw reset
 
 #pragma use_lmw_stmw reset
@@ -2170,6 +2281,8 @@ extern "C" void fn_80128914(void)
 	fn_801DACA4(0, 1, 4, 0x3c, 0, 0x7d);
 }
 
+extern "C" void GXLoadTexMtxImm(const f32 (*)[4], u32, u32);
+
 extern "C" void fn_8012894C(void) {
     fn_801DACA4(0, 1, 4, 0x1e, 0, 0x7d);
 }
@@ -2177,6 +2290,101 @@ extern "C" void fn_8012894C(void) {
 extern "C" void fn_80128984(void) {
     fn_801DACA4(0, 0, 0, 0x1e, 0, 0x7d);
 }
+
+#pragma push
+#pragma fp_contract off
+extern "C" void fn_801289BC(u8* workData) {
+    struct Bsp {
+        u8* pBsd;
+        const void* mTexCrdMtxAnmTbl;
+        u32 getTilingS() const { return (*(u32*)(pBsd + 8) >> 25) & 1; }
+        u32 getTilingT() const { return (*(u32*)(pBsd + 8) >> 26) & 1; }
+        f32 getInitTransX() const { return ((f32*)mTexCrdMtxAnmTbl)[0]; }
+        f32 getInitTransY() const { return ((f32*)mTexCrdMtxAnmTbl)[1]; }
+        f32 getInitScaleX() const { return ((f32*)mTexCrdMtxAnmTbl)[2]; }
+        f32 getInitScaleY() const { return ((f32*)mTexCrdMtxAnmTbl)[3]; }
+        f32 getInitRot() const { return ((f32*)mTexCrdMtxAnmTbl)[4]; }
+        f32 getIncTransX() const { return ((f32*)mTexCrdMtxAnmTbl)[5]; }
+        f32 getIncTransY() const { return ((f32*)mTexCrdMtxAnmTbl)[6]; }
+        f32 getIncScaleX() const { return ((f32*)mTexCrdMtxAnmTbl)[7]; }
+        f32 getIncScaleY() const { return ((f32*)mTexCrdMtxAnmTbl)[8]; }
+        f32 getIncRot() const { return ((f32*)mTexCrdMtxAnmTbl)[9]; }
+    };
+    Bsp* baseShape = *(Bsp**)(*(u8**)(workData + 4) + 0x1c);
+    f32 tickCount = *(u32*)(*(u8**)workData + 0x100);
+    f32 halfTilingS = 0.5f * (1.0f + baseShape->getTilingS());
+    f32 halfTilingT = 0.5f * (1.0f + baseShape->getTilingT());
+    f32 transX = (tickCount * baseShape->getIncTransX()) + baseShape->getInitTransX();
+    f32 transY = (tickCount * baseShape->getIncTransY()) + baseShape->getInitTransY();
+    f32 scaleX = (tickCount * baseShape->getIncScaleX()) + baseShape->getInitScaleX();
+    f32 scaleY = (tickCount * baseShape->getIncScaleY()) + baseShape->getInitScaleY();
+    s16 rotation = (tickCount * baseShape->getIncRot()) + baseShape->getInitRot();
+    f32 sinRotation = NaviSin(rotation);
+    f32 cosRotation = NaviCos(rotation);
+    f32 mtx[3][4];
+    mtx[0][0] = scaleX * cosRotation;
+    mtx[0][1] = -scaleX * sinRotation;
+    mtx[0][2] = 0.0f;
+    mtx[0][3] = halfTilingS + (scaleX * ((sinRotation * (halfTilingT + transY)) - (cosRotation * (halfTilingS + transX))));
+    mtx[1][0] = scaleY * sinRotation;
+    mtx[1][1] = scaleY * cosRotation;
+    mtx[1][2] = 0.0f;
+    mtx[1][3] = halfTilingT + (-scaleY * ((sinRotation * (halfTilingS + transX)) + (cosRotation * (halfTilingT + transY))));
+    mtx[2][0] = 0.0f;
+    mtx[2][1] = 0.0f;
+    mtx[2][2] = 1.0f;
+    mtx[2][3] = 0.0f;
+    GXLoadTexMtxImm(mtx, 0x1e, 1);
+    GXSetTexCoordGen2(0, 1, 4, 0x1e, 0, 0x7d);
+}
+#pragma pop
+
+#pragma push
+#pragma fp_contract off
+extern "C" void fn_80128B88(u8* workData, u8* particle) {
+    struct Bsp {
+        u8* pBsd;
+        const void* mTexCrdMtxAnmTbl;
+        u32 getTilingS() const { return (*(u32*)(pBsd + 8) >> 25) & 1; }
+        u32 getTilingT() const { return (*(u32*)(pBsd + 8) >> 26) & 1; }
+        f32 getInitTransX() const { return ((f32*)mTexCrdMtxAnmTbl)[0]; }
+        f32 getInitTransY() const { return ((f32*)mTexCrdMtxAnmTbl)[1]; }
+        f32 getInitScaleX() const { return ((f32*)mTexCrdMtxAnmTbl)[2]; }
+        f32 getInitScaleY() const { return ((f32*)mTexCrdMtxAnmTbl)[3]; }
+        f32 getInitRot() const { return ((f32*)mTexCrdMtxAnmTbl)[4]; }
+        f32 getIncTransX() const { return ((f32*)mTexCrdMtxAnmTbl)[5]; }
+        f32 getIncTransY() const { return ((f32*)mTexCrdMtxAnmTbl)[6]; }
+        f32 getIncScaleX() const { return ((f32*)mTexCrdMtxAnmTbl)[7]; }
+        f32 getIncScaleY() const { return ((f32*)mTexCrdMtxAnmTbl)[8]; }
+        f32 getIncRot() const { return ((f32*)mTexCrdMtxAnmTbl)[9]; }
+    };
+    Bsp* baseShape = *(Bsp**)(*(u8**)(workData + 4) + 0x1c);
+    f32 particleAge = *(s16*)(particle + 0x80);
+    f32 halfTilingS = 0.5f * (1.0f + baseShape->getTilingS());
+    f32 halfTilingT = 0.5f * (1.0f + baseShape->getTilingT());
+    f32 transX = (particleAge * baseShape->getIncTransX()) + baseShape->getInitTransX();
+    f32 transY = (particleAge * baseShape->getIncTransY()) + baseShape->getInitTransY();
+    f32 scaleX = (particleAge * baseShape->getIncScaleX()) + baseShape->getInitScaleX();
+    f32 scaleY = (particleAge * baseShape->getIncScaleY()) + baseShape->getInitScaleY();
+    s16 rotation = (particleAge * baseShape->getIncRot()) + baseShape->getInitRot();
+    f32 sinRotation = NaviSin(rotation);
+    f32 cosRotation = NaviCos(rotation);
+    f32 mtx[3][4];
+    mtx[0][0] = scaleX * cosRotation;
+    mtx[0][1] = -scaleX * sinRotation;
+    mtx[0][2] = 0.0f;
+    mtx[0][3] = halfTilingS + (scaleX * ((sinRotation * (halfTilingT + transY)) - (cosRotation * (halfTilingS + transX))));
+    mtx[1][0] = scaleY * sinRotation;
+    mtx[1][1] = scaleY * cosRotation;
+    mtx[1][2] = 0.0f;
+    mtx[1][3] = halfTilingT + (-scaleY * ((sinRotation * (halfTilingS + transX)) + (cosRotation * (halfTilingT + transY))));
+    mtx[2][0] = 0.0f;
+    mtx[2][1] = 0.0f;
+    mtx[2][2] = 1.0f;
+    mtx[2][3] = 0.0f;
+    GXLoadTexMtxImm(mtx, 0x1e, 1);
+}
+#pragma pop
 
 extern "C" void fn_80128D4C(u8* a)
 {
@@ -2296,6 +2504,55 @@ extern "C" void fn_801290F0(u8* self, void* p) {
     fn_801DF378(buf, 0x1e, 0);
 }
 
+#pragma push
+#pragma fp_contract off
+extern "C" void fn_80129128(void* work, Mtx mtx) {
+    struct Bsp {
+        u8* pBsd;
+        const void* mTexCrdMtxAnmTbl;
+        u32 getTilingS() const { return (*(u32*)(pBsd + 8) >> 25) & 1; }
+        u32 getTilingT() const { return (*(u32*)(pBsd + 8) >> 26) & 1; }
+        f32 getInitTransX() const { return ((f32*)mTexCrdMtxAnmTbl)[0]; }
+        f32 getInitTransY() const { return ((f32*)mTexCrdMtxAnmTbl)[1]; }
+        f32 getInitScaleX() const { return ((f32*)mTexCrdMtxAnmTbl)[2]; }
+        f32 getInitScaleY() const { return ((f32*)mTexCrdMtxAnmTbl)[3]; }
+        f32 getInitRot() const { return ((f32*)mTexCrdMtxAnmTbl)[4]; }
+        f32 getIncTransX() const { return ((f32*)mTexCrdMtxAnmTbl)[5]; }
+        f32 getIncTransY() const { return ((f32*)mTexCrdMtxAnmTbl)[6]; }
+        f32 getIncScaleX() const { return ((f32*)mTexCrdMtxAnmTbl)[7]; }
+        f32 getIncScaleY() const { return ((f32*)mTexCrdMtxAnmTbl)[8]; }
+        f32 getIncRot() const { return ((f32*)mTexCrdMtxAnmTbl)[9]; }
+    };
+    u8* workData = (u8*)work;
+    Bsp* baseShape = *(Bsp**)(*(u8**)(workData + 4) + 0x1c);
+    f32 tickCount = *(u32*)(*(u8**)workData + 0x100);
+    f32 halfTilingS = 0.5f * (1.0f + baseShape->getTilingS());
+    f32 halfTilingT = 0.5f * (1.0f + baseShape->getTilingT());
+    f32 transX = (tickCount * baseShape->getIncTransX()) + baseShape->getInitTransX();
+    f32 transY = (tickCount * baseShape->getIncTransY()) + baseShape->getInitTransY();
+    f32 scaleX = (tickCount * baseShape->getIncScaleX()) + baseShape->getInitScaleX();
+    f32 scaleY = (tickCount * baseShape->getIncScaleY()) + baseShape->getInitScaleY();
+    s16 rotation = (tickCount * baseShape->getIncRot()) + baseShape->getInitRot();
+    f32 sinRotation = NaviSin(rotation);
+    f32 cosRotation = NaviCos(rotation);
+    f32 m[3][4];
+    m[0][0] = scaleX * cosRotation;
+    m[0][1] = -scaleX * sinRotation;
+    m[0][2] = halfTilingS + (scaleX * ((sinRotation * (halfTilingT + transY)) - (cosRotation * (halfTilingS + transX))));
+    m[0][3] = 0.0f;
+    m[1][0] = scaleY * sinRotation;
+    m[1][1] = scaleY * cosRotation;
+    m[1][2] = halfTilingT + (-scaleY * ((sinRotation * (halfTilingS + transX)) + (cosRotation * (halfTilingT + transY))));
+    m[1][3] = 0.0f;
+    m[2][0] = 0.0f;
+    m[2][1] = 0.0f;
+    m[2][2] = 1.0f;
+    m[2][3] = 0.0f;
+    fn_801C5DA8(m, workData + 0x1b4, m);
+    fn_801C5DA8(m, mtx, m);
+    GXLoadTexMtxImm(m, 0x1e, 0);
+}
+#pragma pop
 extern "C" void fn_801C6630(f32 (*a)[4], void* b, void* c);
 extern "C" void fn_801DF0BC(void* p, s32 n);
 extern u8 lbl_80290DA0[32];
@@ -2595,6 +2852,33 @@ extern "C" void fn_8012A5B0(void* a, u8* p) {
         fn_801D9F18(0xd, 2);
     }
 }
+
+#pragma push
+#pragma fp_contract off
+extern "C" void fn_8012A650(u8* work, u8* particle) {
+    if (*(u32*)(particle + 0x7c) & 8) {
+        return;
+    }
+
+    JGeometry::TVec3f pos(*(JGeometry::TVec3f*)particle);
+    JGeometry::TVec3f vel;
+    vel.set(*(JGeometry::TVec3f*)(particle + 0x24));
+    if (vel.isZero()) {
+        return;
+    }
+    vel.setLength(*(f32*)(work + 0x148) * (25.0f * *(f32*)(particle + 0x64)));
+    vel.sub(pos, vel);
+    fn_801D9F18(9, 1);
+    fn_801D9F18(0xd, 1);
+    fn_801DB8C4(0xa8, 1, 2);
+    GXPosition3f32(pos.x, pos.y, pos.z);
+    GXTexCoord2f32(0.0f, 0.0f);
+    GXPosition3f32(vel.x, vel.y, vel.z);
+    GXTexCoord2f32(0.0f, 1.0f);
+    fn_801D9F18(9, 2);
+    fn_801D9F18(0xd, 2);
+}
+#pragma pop
 
 extern "C" void* fn_8012A804(void* p) {
     return *(void**)((char*)p + 4);
@@ -2984,6 +3268,29 @@ extern "C" void fn_8012C6E8(u8* p) {
     pos[2].z = z;
 }
 
+#pragma push
+#pragma fp_contract off
+extern "C" void fn_8012C804(u8* p) {
+    s16 theta;
+    if (*(u32*)(**(u8***)(*(u8**)(*(u8**)p + 0xE8) + 0x2C) + 8) & 2) {
+        s16 angle = (s16)((*(s32*)(p + 0x44) << 16) / *(s32*)(p + 0x40));
+        theta = angle * *(f32*)(p + 0x3C);
+        (*(s32*)(p + 0x44))++;
+    } else {
+        theta = *(f32*)(p + 0x3C) * (*(NaviEmitterRandom**)p)->get_r_ss();
+    }
+    f32 rnd = (*(NaviEmitterRandom**)p)->get_r_f();
+    if (*(u32*)(**(u8***)(*(u8**)(*(u8**)p + 0xE8) + 0x2C) + 8) & 1) {
+        rnd = 1.0f - rnd * rnd;
+    }
+    f32 rad = *(f32*)(p + 0x34) * (*(f32*)(p + 0x38) + rnd * (1.0f - *(f32*)(p + 0x38)));
+    JGeometry::TVec3f* v = (JGeometry::TVec3f*)(p + 0x10);
+    v->set(rad * NaviSin(theta), 0.0f, rad * NaviCos(theta));
+    v[1].mul(*v, *(JGeometry::TVec3f*)(p + 0x114));
+    v[2].set(v->x, 0.0f, v->z);
+}
+#pragma pop
+
 extern "C" void fn_8012C9B0(u8* p) {
     u32 sp10, spC, sp8, r;
     f32 a, b, c, x, y, z;
@@ -3060,7 +3367,7 @@ extern "C" void fn_8012CAB8(void);
 extern "C" void fn_8012CD40(u8*);
 extern "C" void fn_8012CEBC(u8*);
 extern "C" void fn_8012C60C(u8* p);
-extern "C" void fn_8012C804(void);
+extern "C" void fn_8012C804(u8*);
 extern "C" void fn_8012C6E8(u8*);
 extern "C" void fn_8012D010(void* ptr) {
     u32 type = (*(u32*)(*(u8**)ptr + 8) >> 8) & 7;
@@ -3081,7 +3388,7 @@ extern "C" void fn_8012D010(void* ptr) {
         *(void (**)(void))((u8*)ptr + 4) = (void (*)(void))fn_8012C60C;
         break;
     case 5:
-        *(void (**)(void))((u8*)ptr + 4) = fn_8012C804;
+        *(void (**)(void))((u8*)ptr + 4) = (void (*)(void))fn_8012C804;
         break;
     case 6:
         *(void (**)(void))((u8*)ptr + 4) = (void (*)(void))fn_8012C6E8;
@@ -3155,6 +3462,44 @@ extern "C" void fn_8012D4C8(u8* self, u8* workData, u8* block) {
         ((JGeometry::TVec3f*)(self + 4))->scale(b->getMag());
     }
 }
+
+extern "C" void fn_8012D604(u8* p, void*, u8* field, u8* particle) {
+    typedef JGeometry::TVec3<f32> Vec3;
+    Vec3 force(*(Vec3*)(p + 4));
+    if (!(*(u32*)(particle + 0x7C) & 4)) {
+        u8* data = *(u8**)field;
+        u32 flags = *(u32*)(data + 8) >> 16;
+        if (flags & 0x78) {
+            f32 fade;
+            f32 time = *(f32*)(particle + 0x84);
+            fade = 1.0f;
+            if (((flags & 8) && time < *(f32*)(data + 0x38)) ||
+                ((flags & 16) && time >= *(f32*)(data + 0x3C))) {
+                fade = 0.0f;
+            } else if ((flags & 64) && time >= *(f32*)(data + 0x34)) {
+                f32 delta = (*(f32*)(data + 0x3C) - time);
+                fade = delta * *(f32*)(field + 12);
+            } else if ((flags & 32) && time < *(f32*)(data + 0x30)) {
+                f32 delta = (time - *(f32*)(data + 0x38));
+                fade = delta * *(f32*)(field + 8);
+            }
+            force.scale(fade);
+        }
+    }
+    switch ((*(u32*)(*(u8**)field + 8) >> 8) & 3) {
+    case 0: ((Vec3*)(particle + 0x3C))->add(force); break;
+    case 1: ((Vec3*)(particle + 0x30))->add(force); break;
+    case 2: ((Vec3*)(particle + 0x48))->add(force); break;
+    }
+    if ((*(u32*)(*(u8**)field + 8) >> 16) & 4) {
+        f32 length = fn_801C6988((const Vec*)(particle + 0x30));
+        f32 limit = *(f32*)(*(u8**)field + 0x28);
+        if (length > limit) {
+            ((Vec3*)(particle + 0x30))->scale(limit / length);
+        }
+    }
+}
+
 #pragma fp_contract reset
 extern "C" void fn_8012D7F8(u8* p, u8* a, u8* b) {
     JGeometry::TVec3f* out = (JGeometry::TVec3f*)(p + 0x10);
@@ -3467,6 +3812,48 @@ extern "C" void fn_8012FDE0(u8* p)
             if (fn_801268E4(*(void**)(actor + 0xe8), *(void**)(p + 0x20), actor) && !(*(u32*)(actor + 0xf4) & 0x200)) {
                 fn_80130090((void**)p, actor);
             }
+        }
+    }
+}
+
+extern "C" void GXSetTevColorOp(int, int, int, int, int, int);
+extern "C" void GXSetTevAlphaOp(int, int, int, int, int, int);
+extern "C" void GXEnableTexOffsets(int, int, int);
+extern "C" void GXSetCullMode(int);
+extern "C" void GXSetCoPlanar(int);
+extern "C" void GXClearVtxDesc(void);
+extern "C" void fn_801DA39C(int, int, int, int, int);
+extern "C" void GXSetCurrentMtx(int);
+extern "C" void GXSetChanCtrl(int, int, int, int, int, int, int);
+extern "C" void GXSetNumChans(int);
+extern "C" void fn_8013010C(void*);
+extern "C" void fn_8012FE90(u8* p, Mtx* m, u8 group) {
+    fn_801C5D74(m[0], (f32 (*)[4])(*(u8**)(p + 0x20) + 0x184));
+    fn_801C5D74(m[1], (f32 (*)[4])(*(u8**)(p + 0x20) + 0x1b4));
+    fn_8013010C(p);
+    GXSetTevColorOp(0, 0, 0, 0, 1, 0);
+    GXSetTevAlphaOp(0, 0, 0, 0, 1, 0);
+    GXEnableTexOffsets(0, 1, 1);
+    GXEnableTexOffsets(1, 1, 1);
+    GXEnableTexOffsets(2, 1, 1);
+    GXSetCullMode(0);
+    GXSetCoPlanar(0);
+    GXClearVtxDesc();
+    fn_801D9F18(9, 2);
+    fn_801D9F18(0xD, 2);
+    fn_801DA39C(0, 9, 1, 1, 0);
+    fn_801DA39C(0, 0xD, 1, 1, 0);
+    fn_801DA39C(1, 9, 1, 4, 0);
+    fn_801DA39C(1, 0xD, 1, 4, 0);
+    GXSetCurrentMtx(0);
+    GXSetChanCtrl(4, 0, 0, 1, 0, 0, 2);
+    GXSetChanCtrl(5, 0, 0, 1, 0, 0, 2);
+    GXSetNumChans(0);
+    for (u8* node = (*(u8***)p)[group * 3]; node; node = *(u8**)(node + 12)) {
+        u8* emitter = *(u8**)node;
+        if (!(*(u32*)(emitter + 0xf4) & 4)) {
+            *(void**)(*(u8**)(p + 0x20) + 8) = (*(void***)(p + 0x1c))[emitter[0x113]];
+            fn_80126E48(*(u8**)(emitter + 0xe8), *(u8**)(p + 0x20), emitter);
         }
     }
 }
@@ -3856,10 +4243,53 @@ extern "C" void fn_80132450(s16 a, s16 b, s16 c, void* out) {
     m[3] = lbl_80301794;
 }
 
-extern "C" void fn_80132524(void* a, void* b, void* c, void* d);
+extern "C" void fn_80132524(f32 m[][4], f32 rot[][4], f32* scale, f32* pos);
 extern "C" void fn_801324FC(void* a, void* b, void* c) {
     struct Vec3f buf;
-    fn_80132524(a, b, &buf, c);
+    fn_80132524((f32 (*)[4])a, (f32 (*)[4])b, (f32*)&buf, (f32*)c);
+}
+
+extern "C" f32 fn_801C6988(const Vec*);
+extern "C" void fn_801C5D48(f32 (*)[4]);
+extern "C" void fn_80132524(f32 m[][4], f32 rot[][4], f32* scale, f32* pos) {
+    JGeometry::TVec3f v;
+    v.set(m[0][0], m[1][0], m[2][0]);
+    scale[0] = fn_801C6988(&v);
+    v.set(m[0][1], m[1][1], m[2][1]);
+    scale[1] = fn_801C6988(&v);
+    v.set(m[0][2], m[1][2], m[2][2]);
+    scale[2] = fn_801C6988(&v);
+    fn_801C5D48(rot);
+    if (0.0f != scale[0]) {
+        f32 inv = 1.0f / scale[0];
+        f32 x = m[0][0] * inv;
+        f32 y = m[1][0] * inv;
+        f32 z = m[2][0] * inv;
+        rot[0][0] = x;
+        rot[1][0] = y;
+        rot[2][0] = z;
+    }
+    if (0.0f != scale[1]) {
+        f32 inv = 1.0f / scale[1];
+        f32 x = m[0][1] * inv;
+        f32 y = m[1][1] * inv;
+        f32 z = m[2][1] * inv;
+        rot[0][1] = x;
+        rot[1][1] = y;
+        rot[2][1] = z;
+    }
+    if (0.0f != scale[2]) {
+        f32 inv = 1.0f / scale[2];
+        f32 x = m[0][2] * inv;
+        f32 y = m[1][2] * inv;
+        f32 z = m[2][2] * inv;
+        rot[0][2] = x;
+        rot[1][2] = y;
+        rot[2][2] = z;
+    }
+    pos[0] = m[0][3];
+    pos[1] = m[1][3];
+    pos[2] = m[2][3];
 }
 
 extern "C" f32 fn_801326B0(u16 arg0, void* arg1, f32 farg0) {
@@ -4288,6 +4718,52 @@ extern "C" void fn_80132FA0(u8* p, u8** q, u32 flags) {
     fn_801678C8(p + 8, &local, f);
 }
 
+extern "C" double fn_801E98A8(double);
+extern "C" double fn_801E9E10(double);
+#pragma push
+#pragma fp_contract off
+extern "C" void fn_80133000(Mtx dst, const Vec& scale, const Vec& rot, const Vec& trans) {
+    Mtx scaleMtx;
+    fn_801C622C(scaleMtx, scale.x, scale.y, scale.z);
+    Mtx tmpMtx;
+    Mtx rotMtx;
+
+    f32 y, cy, z, cz, cx, sx, sy, rx, ry, rz, sz;
+    z = rot.z;
+    y = rot.y;
+    rx = 0.017453292519943295f * rot.x;
+    cx = (f32)fn_801E98A8(rx);
+    sx = (f32)fn_801E9E10(rx);
+    ry = 0.017453292519943295f * y;
+    cy = (f32)fn_801E98A8(ry);
+    sy = (f32)fn_801E9E10(ry);
+    rz = 0.017453292519943295f * z;
+    cz = (f32)fn_801E98A8(rz);
+    sz = (f32)fn_801E9E10(rz);
+
+    f32 sx_sz, sx_cz, cx_sz, cx_cz;
+    cx_cz = cx * cz;
+    sx_cz = sx * cz;
+    cx_sz = cx * sz;
+    sx_sz = sx * sz;
+
+    rotMtx[0][0] = cy * cz;
+    rotMtx[1][0] = cy * sz;
+    rotMtx[2][0] = -sy;
+    rotMtx[2][1] = sx * cy;
+    rotMtx[2][2] = cx * cy;
+    rotMtx[0][1] = sx_cz * sy - cx_sz;
+    rotMtx[0][2] = sx_sz + cx_cz * sy;
+    rotMtx[1][1] = cx_cz + sx_sz * sy;
+    rotMtx[1][2] = cx_sz * sy - sx_cz;
+    rotMtx[0][3] = 0.0f;
+    rotMtx[1][3] = 0.0f;
+    rotMtx[2][3] = 0.0f;
+
+    fn_801C5DA8(rotMtx, scaleMtx, tmpMtx);
+    fn_801C61E0(tmpMtx, dst, trans.x, trans.y, trans.z);
+}
+#pragma pop
 extern void* lbl_80292694[];
 extern "C" void* fn_80133414(void* ptr, s16 param_2) {
     if (ptr != nullptr) {
@@ -4348,16 +4824,40 @@ typedef void (*DispatchFn)(void*, void*, int, void*, void*);
 extern "C" void fn_80133584(void* a, void* b, int c, unsigned int type, void* d, void* e) {
     DispatchFn fn;
     switch (type) {
-    case 0: fn = (DispatchFn)fn_801338F8; break;
-    case 1: fn = (DispatchFn)fn_80133910; break;
-    case 2: fn = (DispatchFn)fn_8013393C; break;
-    case 3: fn = (DispatchFn)fn_80133968; break;
-    case 4: fn = (DispatchFn)fn_801339D8; break;
-    case 18:
+    case 1: fn = (DispatchFn)fn_801338F8; break;
+    case 2: fn = (DispatchFn)fn_80133910; break;
+    case 3: fn = (DispatchFn)fn_8013393C; break;
+    case 16: fn = (DispatchFn)fn_80133968; break;
+    case 18: fn = (DispatchFn)fn_801339D8; break;
     default: return;
     }
     fn(a, b, c, d, e);
 }
+
+// Sets several variables, listed in indices, from consecutive values of the same type (see fn_80133584).
+inline void fn_80133584_n(void* a, void* b, const u32* indices, u32 num, unsigned int type, void* d, void* e) {
+    const u32* end;
+    const u32* p;
+    u32 size;
+    u8* content = (u8*)d;
+    DispatchFn fn;
+    switch (type) {
+    case 1: fn = (DispatchFn)fn_801338F8; size = 0; break;
+    case 2: fn = (DispatchFn)fn_80133910; size = 4; break;
+    case 3: fn = (DispatchFn)fn_8013393C; size = 4; break;
+    case 18: fn = (DispatchFn)fn_801339D8; size = 4; break;
+    default: return;
+    }
+    p = indices;
+    end = indices + num;
+    while (p != end) {
+        fn(a, b, *p++, content, (void*)size);
+        content += size;
+    }
+}
+
+extern "C" const u32 lbl_80201E74[];
+extern "C" const u32 lbl_80201E80[];
 
 extern "C" void fn_80133624(u8* self, int* idx, f32* vals) {
     int i0 = idx[0];
@@ -4554,6 +5054,57 @@ extern "C" void* fn_8013414C(void* ptr, s16 param_2) {
     return ptr;
 }
 
+// How a paragraph gives the value of an adaptor's variable (JStudio).
+enum AdaptorOperation_80134200 {
+    ADAPTOR_OP_VOID = 1,
+    ADAPTOR_OP_IMMEDIATE = 2,
+    ADAPTOR_OP_TIME = 3,
+    ADAPTOR_OP_FUNCTION_NAME = 0x10,
+    ADAPTOR_OP_FUNCTION_INDEX = 0x12
+};
+
+// Sets one variable of an adaptor.
+static inline void adaptor_setValue_80134200(void* adaptor, void* object, u32 id, u32 op, const void* content, u32 size) {
+    DispatchFn fn;
+    switch (op) {
+    case ADAPTOR_OP_VOID: fn = (DispatchFn)fn_801338F8; break;
+    case ADAPTOR_OP_IMMEDIATE: fn = (DispatchFn)fn_80133910; break;
+    case ADAPTOR_OP_TIME: fn = (DispatchFn)fn_8013393C; break;
+    case ADAPTOR_OP_FUNCTION_NAME: fn = (DispatchFn)fn_80133968; break;
+    case ADAPTOR_OP_FUNCTION_INDEX: fn = (DispatchFn)fn_801339D8; break;
+    default: return;
+    }
+    fn(adaptor, object, id, (void*)content, (void*)size);
+}
+
+// Sets several variables of an adaptor from consecutive values.
+static inline void adaptor_setValues_80134200(void* adaptor, void* object, const u32* ids, u32 count, u32 op, const void* content, u32 size) {
+    const u32* end;
+    const u32* id;
+    u32 stride;
+    const u8* value = (const u8*)content;
+    DispatchFn fn;
+    switch (op) {
+    case ADAPTOR_OP_VOID: fn = (DispatchFn)fn_801338F8; stride = 0; break;
+    case ADAPTOR_OP_IMMEDIATE: fn = (DispatchFn)fn_80133910; stride = 4; break;
+    case ADAPTOR_OP_TIME: fn = (DispatchFn)fn_8013393C; stride = 4; break;
+    case ADAPTOR_OP_FUNCTION_INDEX: fn = (DispatchFn)fn_801339D8; stride = 4; break;
+    default: return;
+    }
+    id = ids;
+    end = ids + count;
+    while (id != end) {
+        fn(adaptor, object, *id++, (void*)value, (void*)stride);
+        value += stride;
+    }
+}
+
+extern "C" const u32 lbl_80201E74[3];
+extern "C" const u32 lbl_80201E80[4];
+extern "C" const u32 lbl_80201EA8[3];
+extern "C" const u32 lbl_80201EB4[4];
+extern "C" const u32 lbl_80301818[2];
+
 extern void* lbl_802924B4[];
 extern "C" u8* fn_801341A8(u8* p, void* a, void* b) {
     fn_8013A57C();
@@ -4563,6 +5114,33 @@ extern "C" u8* fn_801341A8(u8* p, void* a, void* b) {
     return p;
 }
 
+#pragma use_lmw_stmw off
+extern "C" void fn_80134200(u8* p, u32 code, const void* content, u32 size) {
+    void* adaptor = *(void**)(p + 0x34);
+    if (adaptor == 0) {
+        return;
+    }
+    u32 count;
+    const u32* ids;
+    u32 id;
+    u32 op = code & 0x1f;
+    switch (code >> 5) {
+    case 0x1d: id = 0; goto single;
+    case 0x1e: id = 1; goto single;
+    case 0x1f: id = 2; goto single;
+    case 0x20: id = 3; goto single;
+    case 0x21: ids = lbl_80201E74; count = 3; goto multiple;
+    case 0x22: ids = lbl_80201E80; count = 4; goto multiple;
+    default: return;
+    }
+    return;
+single:
+    adaptor_setValue_80134200(adaptor, p, id, op, content, size);
+    return;
+multiple:
+    adaptor_setValues_80134200(adaptor, p, ids, count, op, content, size);
+}
+#pragma use_lmw_stmw reset
 extern void* lbl_80292438[];
 extern "C" void* fn_801343E4(void* ptr, s16 param_2) {
     if (ptr != nullptr) {
@@ -4609,6 +5187,36 @@ extern "C" u8* fn_801348F4(u8* p, void* a, void* b) {
     return p;
 }
 
+#pragma use_lmw_stmw off
+extern "C" void fn_8013494C(u8* p, u32 code, const void* content, u32 size) {
+    void* adaptor = *(void**)(p + 0x34);
+    if (adaptor == 0) {
+        return;
+    }
+    u32 count;
+    const u32* ids;
+    u32 id;
+    u32 op = code & 0x1f;
+    switch (code >> 5) {
+    case 0x1d: id = 0; goto single;
+    case 0x1e: id = 1; goto single;
+    case 0x1f: id = 2; goto single;
+    case 0x20: id = 3; goto single;
+    case 0x2b: id = 4; goto single;
+    case 0x2c: id = 5; goto single;
+    case 0x21: ids = lbl_80201EA8; count = 3; goto multiple;
+    case 0x22: ids = lbl_80201EB4; count = 4; goto multiple;
+    case 0x2d: ids = lbl_80301818; count = 2; goto multiple;
+    default: return;
+    }
+    return;
+single:
+    adaptor_setValue_80134200(adaptor, p, id, op, content, size);
+    return;
+multiple:
+    adaptor_setValues_80134200(adaptor, p, ids, count, op, content, size);
+}
+#pragma use_lmw_stmw reset
 extern void* lbl_802922F4[];
 extern "C" void* fn_80134B3C(void* ptr, s16 param_2) {
     if (ptr != nullptr) {

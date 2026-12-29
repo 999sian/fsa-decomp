@@ -107,7 +107,8 @@ struct NpcHIO_80077DA0 {
 
 extern "C" void* fn_80077DA0(void* param_1) {
     NpcHIO_80077DA0* self = (NpcHIO_80077DA0*)param_1;
-    self->vtable = lbl_8028216C;
+    NpcHIO_80077DA0* base = self;
+    base->vtable = lbl_8028216C;
     self->npcVtable = lbl_80281904;
     self->subVtable = lbl_80282198;
     self->unk_0x3C = -1;
@@ -175,7 +176,7 @@ extern "C" void* fn_80077DA0(void* param_1) {
     self->unk_0x94 = 1.0f;
     self->unk_0x98 = 0.6f;
     self->unk_0x9C = 1.0f;
-    return self;
+    return base;
 }
 
 extern "C" void* fn_80077F44(void* ptr, s16 param_2) {
@@ -188,79 +189,10 @@ extern "C" void* fn_80077F44(void* ptr, s16 param_2) {
     return ptr;
 }
 
-extern "C" void fn_800175B8(void* p);
-extern "C" void fn_8003C2A4(void* p);
-extern void* lbl_8027F6DC[];
-extern void* lbl_8027FB48[];
-extern void* lbl_8027FB70[];
-extern void* lbl_8027FCA8[];
-extern void* lbl_8027FCD0[];
-extern void* lbl_8027FDCC[];
-static inline void initBase_80077F8C(void* base) {
-    u8* q = (u8*)base;
-    fn_800175B8(q);
-    *(void**)(q + 0x250) = lbl_8027F6DC;
-    *(u32*)(q + 0x254) = 0;
-    *(void**)(q + 0x250) = lbl_8027FCD0;
-    *(u32*)(q + 0x258) = 0;
-    *(void**)(q + 0x25c) = lbl_8027F6DC;
-    *(u32*)(q + 0x260) = 0;
-    *(void**)(q + 0x25c) = lbl_8027FCA8;
-    *(u32*)(q + 0x264) = 0;
-    *(void**)(q + 0x26c) = lbl_8027F6DC;
-    *(u32*)(q + 0x270) = 0;
-    *(void**)(q + 0x26c) = lbl_8027FB70;
-    *(u32*)(q + 0x274) = 0;
-    *(void**)(q + 0x278) = lbl_8027F6DC;
-    *(u32*)(q + 0x27c) = 0;
-    *(void**)(q + 0x278) = lbl_8027FCD0;
-    *(u32*)(q + 0x280) = 0;
-    *(void**)(q + 0x284) = lbl_8027F6DC;
-    *(u32*)(q + 0x288) = 0;
-    *(void**)(q + 0x284) = lbl_8027FCA8;
-    *(u32*)(q + 0x28c) = 0;
-    *(void**)(q + 0x294) = lbl_8027F6DC;
-    *(u32*)(q + 0x298) = 0;
-    *(void**)(q + 0x294) = lbl_8027FCD0;
-    *(u32*)(q + 0x29c) = 0;
-}
+#include "Navi/d_npc_t.h"
 #pragma push
-#pragma optimization_level 3
 #pragma use_lmw_stmw off
-extern "C" void* fn_80077F8C(void* self) {
-    u8* p = (u8*)self;
-    initBase_80077F8C(p);
-    fn_8003C2A4(p + 0x310);
-    *(void**)(p + 0x360) = lbl_8027F6DC;
-    *(u32*)(p + 0x364) = 0;
-    *(void**)(p + 0x360) = lbl_8027FB48;
-    *(u32*)(p + 0x368) = 0;
-    *(void**)(p + 0x36c) = lbl_8027F6DC;
-    *(u32*)(p + 0x370) = 0;
-    *(void**)(p + 0x36c) = lbl_8027FCD0;
-    *(u32*)(p + 0x374) = 0;
-    *(void**)(p + 0x380) = lbl_8027F6DC;
-    *(u32*)(p + 0x384) = 0;
-    *(void**)(p + 0x380) = lbl_8027FB48;
-    *(u32*)(p + 0x388) = 0;
-    *(void**)(p + 0x38c) = lbl_8027F6DC;
-    *(u32*)(p + 0x390) = 0;
-    *(void**)(p + 0x38c) = lbl_8027FB70;
-    *(u32*)(p + 0x394) = 0;
-    *(void**)(p + 0x3a0) = lbl_8027F6DC;
-    *(u32*)(p + 0x3a4) = 0;
-    *(void**)(p + 0x3a0) = lbl_8027FB48;
-    *(u32*)(p + 0x3a8) = 0;
-    *(void**)(p + 0x3b0) = lbl_8027F6DC;
-    *(u32*)(p + 0x3b4) = 0;
-    *(void**)(p + 0x3b0) = lbl_8027FDCC;
-    *(u32*)(p + 0x3bc) = 0;
-    *(void**)(p + 0x3c8) = lbl_8027F6DC;
-    *(u32*)(p + 0x3cc) = 0;
-    *(void**)(p + 0x3c8) = lbl_8027FDCC;
-    *(u32*)(p + 0x3d4) = 0;
-    return p;
-}
+Actor_80077F8C::Actor_80077F8C() {}
 #pragma pop
 
 extern "C" BOOL fn_8007820C(void);

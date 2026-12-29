@@ -32,6 +32,19 @@ inline BOOL fn_8005AAC0_isBadPtr(const void* const p) {
     }
     return bad;
 }
+extern char lbl_8027D500[];
+inline BOOL fn_8005ABF0_isBadPtr(const void* const p) {
+    const u32 addr = (u32)p;
+    BOOL bad;
+    if ((addr & 0xF0000000) != 0x80000000) {
+        fn_8005C330((const char*)1, lbl_8027D36C, lbl_8027D500, addr);
+        bad = TRUE;
+    } else {
+        bad = FALSE;
+    }
+    return bad;
+}
+extern "C" void fn_80149580(void* voice);
 extern u8 lbl_802FF0F8;
 extern u32 lbl_802FF0FC;
 extern s32 lbl_802FF104;
@@ -72,7 +85,7 @@ extern u8 lbl_8027D7C0[];
 extern s32 lbl_8027D340[];
 extern u8 lbl_802FF140;
 extern f32 lbl_802FF144;
-extern const f32 lbl_802FF148;
+extern f32 lbl_802FF148;
 extern const f32 lbl_803002D0;
 extern const f32 lbl_803002F4;
 extern const f32 lbl_80300338;
@@ -626,6 +639,59 @@ extern "C" void fn_800583D8(s32 idx) {
     }
 }
 
+extern "C" void fn_800590D0(s32, s32*, s32*);
+extern "C" void fn_8005CB2C(int);
+extern "C" s32 fn_8005C764(s32);
+extern "C" void fn_8005C940(s32);
+extern s32 lbl_802FF124;
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" void fn_8005845C(void* handle, s32 id, s32 mode, f32 volume, s32 x, s32 y) {
+    u8* p;
+    u8* slots = lbl_802C05F0;
+    fn_8005C424();
+    if (((s32)handle >= 1) && ((s32)handle <= 0xFFFF) && ((mode == 1) || (mode == 2)) && (fn_80058D70(id) != 0)) {
+        fn_8005B454(0xC0, id, 0);
+        if (fn_80058DB8(id) != 0) {
+            fn_8005B454(0xC0, id, 1);
+        }
+        p = (u8*)fn_80059190((s32)handle);
+        if (p) {
+            fn_800595FC(p);
+        }
+        fn_800590D0(id, &x, &y);
+        if (id == 0x89) {
+            lbl_802FF124 = 1;
+        }
+        if ((id == 2) || (id == 0x70) || (id == 0x25)) {
+            lbl_802FF124 = 0;
+        }
+        p = (u8*)fn_80059190(0);
+        if (p == 0) {
+            p = slots + (id % 16) * 0x18;
+            fn_800595FC(p);
+        }
+        *(s16*)(p + 0x8) = (s32)handle;
+        *(s32*)(p + 0x0) = id;
+        *(u8*)(p + 0x13) = mode;
+        *(s16*)(p + 0x10) = 0x80;
+        *(s32*)(p + 0x4) = 0;
+        *(f32*)(p + 0xC) = volume;
+        *(u8*)(p + 0x14) = (s8) x;
+        *(u8*)(p + 0x15) = (s8) y;
+        fn_80059338(p);
+        fn_8005B6CC(0xC0, id, 0);
+        if (fn_80058DB8(id) != 0) {
+            fn_8005B6CC(0xC0, id, 1);
+        }
+        fn_8005CB2C(id);
+        fn_8005C764(id);
+        fn_8005C940(id);
+    }
+    fn_8005C460();
+}
+#pragma pop
+
 extern "C" void fn_80058628(void* a, s32 b, s32 c) {
     fn_8005845C(a, b, c, 0.0f, -1, -1);
 }
@@ -688,8 +754,8 @@ extern "C" s32 fn_800587CC(s32 param_1, s32 param_2) {
     return result;
 }
 
-extern "C" s32 fn_801E6840(s32);
-extern "C" s32 fn_801E6510(s32, void*, s32);
+extern "C" u32 strlen(const char*);
+extern "C" int strncmp(const char*, const char*, u32);
 extern u32 lbl_802FC724;
 extern "C" s32 fn_8005887C(s32 param_1) {
     extern f64 lbl_80300238;
@@ -865,10 +931,10 @@ extern "C" s32 fn_80058DB8(s32 param_1) {
     if (valid == 0) {
         return 0;
     }
-    t = fn_801E6840(*(s32*)(p + 8));
+    t = strlen(*(char**)(p + 8));
     t += *(s32*)(p + 8);
     t -= 6;
-    r = fn_801E6510(t, &lbl_802FC724, 3);
+    r = strncmp((char*)t, (char*)&lbl_802FC724, 3);
     return (u32)r == 0 ? 1 : 0;
 }
 
@@ -996,6 +1062,10 @@ extern "C" void fn_800595FC(void* p) {
 }
 #pragma pop
 
+extern "C" s32 fn_8005CB9C(s32 param_1, s32 param_2);
+typedef u8 VoiceParam; // volume, pan... (0-0x7f)
+extern "C" void fn_8005A688(void* a, VoiceParam b, VoiceParam c, VoiceParam d, f32 f);
+
 extern "C" s32 fn_80059FE8(s32 mode, void* p) {
     s32 result;
     double v = fn_80059DA0(p);
@@ -1014,6 +1084,37 @@ extern "C" s32 fn_80059FE8(s32 mode, void* p) {
         break;
     }
     return result;
+}
+
+extern "C" void fn_8005A06C(void* p) {
+    u8* q = (u8*)p;
+    s32 ch = q[0x16] * 2 + 128;
+    s32 stereo = fn_80058DB8(*(s32*)q);
+    s32 volume;
+    s32 pan;
+    if (q != NULL && q[0x12] != 0) {
+        if (fn_80058D70(*(s32*)q) != 0) {
+            switch (lbl_8026D4BC[*(s32*)q * 0xc]) {
+            case 0:
+                break;
+            case 1:
+            case 2:
+            case 3:
+                volume = fn_8005CB9C(*(s32*)q, *(u16*)(q + 0xa));
+                if (stereo) {
+                    pan = 0;
+                } else {
+                    pan = q[0x14];
+                }
+                volume /= 256;
+                fn_8005A688((void*)ch, volume, pan, q[0x15], *(f32*)(q + 0xc));
+                if (stereo) {
+                    fn_8005A688((void*)(ch + 1), volume, 0x7f, q[0x15], *(f32*)(q + 0xc));
+                }
+                break;
+            }
+        }
+    }
 }
 
 extern "C" char* fn_8005A220(s32 param_1, char* out) {
@@ -1088,6 +1189,7 @@ extern "C" double fn_80059DA0(void*);
 extern const double lbl_803002B0;
 extern u8 lbl_802C0770[];
 extern "C" void fn_8005ABF0(void*);
+extern "C" BOOL fn_8005AD7C(u32);
 extern "C" void fn_8005A484(void) {
     s32 i = 0;
     do {
@@ -1096,9 +1198,48 @@ extern "C" void fn_8005A484(void) {
     } while (i < 0x10);
 }
 
+extern char lbl_8027D490[];
+extern "C" void fn_8005A830(void*, s32, s32, s32, s32, s32, f32);
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" void fn_8005A4D4(s32 id, s32 key, s32 a, s32 b, s32 c, s32 d, s32 e, f32 volume) {
+    u8* voice;
+    int i;
+    u8* voices = lbl_802C0770;
+    voice = voices;
+    if (id <= 0) return;
+    for (i = 0; i < 16; i++, voice += 0x2c) {
+        if (*(s32*)(voice + 0x14) == id)
+            fn_8005ABF0(voice);
+    }
+    for (i = 0; i < 16; i++) {
+        voice = voices + i * 0x2c;
+        if (!fn_8005AD7C((u32)voice)) goto found;
+    }
+    {
+            fn_8005C330((const char*)1, lbl_8027D490);
+            int j;
+            int lowest = 1000001;
+            for (j = 0; j < 16; j++) {
+                u8* p = voices + j * 0x2c;
+                int priority = *(s32*)(lbl_8026D4BC + *(s32*)(p + 0x10) * 12 + 4);
+                if (priority <= lowest) {
+                    voice = p;
+                    lowest = priority;
+                }
+            }
+    }
+found:
+    fn_8005ABF0(voice);
+    *(s32*)(voice + 0x10) = key;
+    *(s32*)(voice + 0x14) = id;
+    fn_8005A830(voice, a, b, c, d, e, volume);
+}
+#pragma pop
+
 extern "C" void* fn_8005AE08(void*);
-extern "C" void fn_8005AAC0(void*, f32, int, int, int);
-extern "C" void fn_8005A688(void* a, f32 f, int b, int c, int d) {
+extern "C" void fn_8005AAC0(void*, f32, VoiceParam, VoiceParam, VoiceParam);
+extern "C" void fn_8005A688(void* a, VoiceParam b, VoiceParam c, VoiceParam d, f32 f) {
     void* p = fn_8005AE08(a);
     if (p != 0) {
         fn_8005AAC0(p, f, b, c, d);
@@ -1151,7 +1292,7 @@ extern "C" BOOL fn_8005AD7C(u32 p);
 extern "C" u32 fn_8005B32C(u8* p);
 extern "C" void fn_80148D3C(void* voice, u8 a, u8 b, u8 c, u8 d, u8 e);
 extern "C" void fn_801490D8(void* voice, u32 rate);
-extern "C" void fn_8005AAC0(void* p, f32 f, int b, int c, int d) {
+extern "C" void fn_8005AAC0(void* p, f32 f, VoiceParam b, VoiceParam c, VoiceParam d) {
     u8 n;
     if (fn_8005AAC0_isBadPtr(p)) {
         return;
@@ -1171,6 +1312,31 @@ extern "C" void fn_8005AAC0(void* p, f32 f, int b, int c, int d) {
     fn_80148D3C(*(void**)((u8*)p + 4), ((u8*)p)[0x24], ((u8*)p)[0x25], ((u8*)p)[0x26], ((u8*)p)[0x27],
                 ((u8*)p)[0x28]);
     fn_801490D8(*(void**)((u8*)p + 4), fn_8005B32C((u8*)p));
+    n = lbl_802FF0F8;
+    if (n != 0) {
+        n--;
+        lbl_802FF0F8 = n;
+        if (n == 0) {
+            OSRestoreInterrupts(lbl_802FF0FC);
+        }
+    }
+}
+
+extern "C" void fn_8005ABF0(void* voice) {
+    u8* p = (u8*)voice;
+    u8 n;
+    if (fn_8005ABF0_isBadPtr(p)) {
+        return;
+    }
+    n = lbl_802FF0F8;
+    lbl_802FF0F8 = n + 1;
+    if (n == 0) {
+        lbl_802FF0FC = OSDisableInterrupts();
+    }
+    if (fn_8005AD7C((u32)p)) {
+        fn_80149580(*(void**)(p + 4));
+    }
+    fn_8005A74C(p);
     n = lbl_802FF0F8;
     if (n != 0) {
         n--;
@@ -1849,10 +2015,11 @@ extern "C" s32 fn_8005C854(s32 param) {
 }
 
 extern "C" void fn_8005C940(s32 id) {
+    s32 i;
     if (id == 0x45) {
         u8* found = NULL;
         u8* p = lbl_802C05F0;
-        for (s32 i = 0; i < 16; i++, p += 0x18) {
+        for (i = 0; i < 16; i++, p += 0x18) {
             if (p[0x12] && *(s32*)p <= 45) {
                 found = p;
             }
@@ -1864,7 +2031,7 @@ extern "C" void fn_8005C940(s32 id) {
     } else if (id == 0x46) {
         u8* found = NULL;
         u8* p = lbl_802C05F0;
-        for (s32 i = 0; i < 16; i++, p += 0x18) {
+        for (i = 0; i < 16; i++, p += 0x18) {
             if (p[0x12] && *(s32*)p <= 45) {
                 found = p;
             }
@@ -1955,6 +2122,29 @@ extern "C" s32 fn_8005CB9C(s32 param_1, s32 param_2) {
     return 1;
 }
 
+extern "C" void fn_801D9F18(s32 a, s32 b);
+extern "C" void GXClearVtxDesc(void);
+extern "C" void GXSetNumChans(s32 a);
+extern "C" void GXSetChanCtrl(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
+extern "C" void GXSetChanMatColor(s32 a, void* b);
+extern "C" void GXSetNumTexGens(s32 a);
+extern "C" void GXSetNumTevStages(s32 a);
+extern "C" void GXSetTevOrder(s32 a, s32 b, s32 c, s32 d);
+extern "C" void GXSetTevOp(s32 a, s32 b);
+extern "C" void GXSetBlendMode(s32 a, s32 b, s32 c, s32 d);
+extern "C" void GXSetPointSize(s32 a, s32 b);
+extern "C" void GXBegin(s32 a, s32 b, s32 c);
+extern f32 lbl_802F0BC0[][2]; // JMath's sine/cosine table: {sin, cos} pairs, indexed by angle >> 5
+
+inline f32 NaviSin(s16 angle) { return lbl_802F0BC0[(u16)angle >> 5][0]; }
+inline f32 NaviCos(s16 angle) { return lbl_802F0BC0[(u16)angle >> 5][1]; }
+
+static inline void NaviPosition3s16(const s16 x, const s16 y, const s16 z) {
+    *(volatile s16*)0xCC008000 = x;
+    *(volatile s16*)0xCC008000 = y;
+    *(volatile s16*)0xCC008000 = z;
+}
+
 extern "C" void fn_8005CC04(void* self, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) {
     *(f32*)((u8*)self + 0x0) = a;
     *(f32*)((u8*)self + 0x4) = b;
@@ -1971,35 +2161,56 @@ extern "C" void fn_8005CC20(void* self, f32 a, f32 b, f32 c, f32 d) {
     *(f32*)((u8*)self + 0x24) = d;
 }
 
-extern "C" void fn_801D9F18(s32 a, s32 b);
-extern "C" void fn_801DCCA0(s32 a);
-extern "C" void fn_801DCCDC(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
-extern "C" void fn_801DCBB0(s32 a, void* b);
-extern "C" void fn_801DAF24(s32 a);
-extern "C" void fn_801DEA4C(s32 a);
-extern "C" void fn_801DE8B0(s32 a, s32 b, s32 c, s32 d);
-extern "C" void fn_801DE310(s32 a, s32 b);
-extern "C" void fn_801DEDBC(s32 a, s32 b, s32 c, s32 d);
-extern "C" void fn_801DBA5C(s32 a, s32 b);
-extern "C" void fn_801DB8C4(s32 a, s32 b, s32 c);
+#pragma push
+#pragma fp_contract off
+extern "C" void fn_8005CC34(u8* p) {
+    s16 x[3];
+    s16 y[3];
+    u32 color;
+    f32 cos = NaviCos(*(s16*)(p + 0xc));
+    f32 sin = NaviSin(*(s16*)(p + 0xc));
+    int angle = 0;
+    for (int i = 0; i < 3; i++, angle -= 0x5555) {
+        f32 dx = *(f32*)(p + 0x10) * NaviSin(angle);
+        f32 dy = *(f32*)(p + 0x14) * NaviCos(angle);
+        x[i] = *(s16*)(p + 4) + (s32)(dx * cos + dy * sin);
+        y[i] = *(s16*)(p + 6) + (s32)(dy * cos - dx * sin);
+    }
+    GXClearVtxDesc();
+    fn_801D9F18(9, 1);
+    GXSetNumChans(1);
+    GXSetChanCtrl(4, 0, 0, 0, 0, 0, 2);
+    color = *(u32*)(p + 8);
+    GXSetChanMatColor(4, &color);
+    GXSetNumTexGens(0);
+    GXSetNumTevStages(1);
+    GXSetTevOrder(0, 0xff, 0xff, 4);
+    GXSetTevOp(0, 4);
+    GXSetBlendMode(1, 4, 5, 0xf);
+    GXBegin(0x90, 0, 3);
+    NaviPosition3s16(x[0], y[0], 0);
+    NaviPosition3s16(x[1], y[1], 0);
+    NaviPosition3s16(x[2], y[2], 0);
+}
+#pragma pop
 extern "C" void fn_8005CDE8(u8* param_1) {
     u32 local[2];
     s16 a;
     s16 b;
     volatile s16* hw;
-    fn_801DA364();
+    GXClearVtxDesc();
     fn_801D9F18(9, 1);
-    fn_801DCCA0(1);
-    fn_801DCCDC(4, 0, 0, 0, 0, 0, 2);
+    GXSetNumChans(1);
+    GXSetChanCtrl(4, 0, 0, 0, 0, 0, 2);
     local[0] = *(u32*)(param_1 + 8);
-    fn_801DCBB0(4, local);
-    fn_801DAF24(0);
-    fn_801DEA4C(1);
-    fn_801DE8B0(0, 0xff, 0xff, 4);
-    fn_801DE310(0, 4);
-    fn_801DEDBC(1, 4, 5, 0xf);
-    fn_801DBA5C(param_1[0xc], 0);
-    fn_801DB8C4(0xb8, 0, 1);
+    GXSetChanMatColor(4, local);
+    GXSetNumTexGens(0);
+    GXSetNumTevStages(1);
+    GXSetTevOrder(0, 0xff, 0xff, 4);
+    GXSetTevOp(0, 4);
+    GXSetBlendMode(1, 4, 5, 0xf);
+    GXSetPointSize(param_1[0xc], 0);
+    GXBegin(0xb8, 0, 1);
     a = *(s16*)(param_1 + 6);
     hw = (volatile s16*)0xCC008000;
     b = *(s16*)(param_1 + 4);
@@ -2257,6 +2468,47 @@ extern "C" void fn_800607C4(void* self, VObj_8005E8B8** start, VObj_8005E8B8** e
 }
 
 extern "C" void fn_8006081C(void) {
+}
+
+extern "C" void* fn_800638A4(void*, int, void*, int);
+extern "C" void fn_80012220(void*, void*, int, int);
+extern "C" int fn_801DD3D8(void*);
+extern "C" int fn_801DD3E4(void*);
+extern "C" void OSPanic(const char*, int, const char*, ...);
+extern "C" void fn_80060820(f32 speed) {
+    struct Color { u8 r, g, b, a; };
+    extern Color lbl_802FBA74, lbl_802FC72C;
+    extern char lbl_802FC730[8], lbl_802FC738[4], lbl_802FC73C[4];
+    extern u8 lbl_8027EA7C[];
+    extern const Color lbl_803002F8;
+    extern const f32 lbl_80300328, lbl_8030032C, lbl_80300330, lbl_80300334, lbl_80300338, lbl_8030033C;
+    lbl_802FF140 = 1;
+    speed = -speed;
+    lbl_802FF148 = speed;
+    lbl_802FC72C = lbl_802FBA74;
+    lbl_802FF144 = speed >= lbl_803002D0 ? lbl_803002D0 : lbl_803002F4;
+    void* res = fn_800638A4(lbl_802FC730, 100, lbl_802B7CA0 + 0x2200, 0x40);
+    if (!res) {
+        JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), lbl_8027EA6C, 0xf7b, lbl_802FC738, lbl_8027EA7C);
+        OSPanic((const char*)lbl_8027EA6C, 0xf7b, lbl_802FC73C);
+    }
+    u8* tex = lbl_802C2D7C + 4;
+    fn_80012220(res, tex, 0, 0);
+    *(f32*)(lbl_802C2D7C + 0x24) = lbl_80300328;
+    *(f32*)(lbl_802C2D7C + 0x28) = lbl_8030032C;
+    *(f32*)(lbl_802C2D7C + 0x2c) = lbl_80300330;
+    *(f32*)(lbl_802C2D7C + 0x30) = lbl_80300334;
+    *(f32*)(lbl_802C2D7C + 0x34) = lbl_80300338;
+    *(f32*)(lbl_802C2D7C + 0x38) = lbl_8030033C;
+    Color color = lbl_803002F8;
+    *(Color*)(lbl_802C2D7C + 0x3c) = color;
+    lbl_802C2D7C[0x40] = 1;
+    if (lbl_802C2D7C[0x40] && fn_801DD3D8(tex) == 2)
+        lbl_802C2D7C[0x40] = 0;
+    lbl_802C2D7C[0x41] = 1;
+    if (lbl_802C2D7C[0x41] && fn_801DD3E4(tex) == 2)
+        lbl_802C2D7C[0x41] = 0;
+    lbl_802C2D7C[0x42] = 0;
 }
 
 extern "C" void fn_800609E8(void) {
