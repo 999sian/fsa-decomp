@@ -4,7 +4,9 @@
 
 This project targets **all three regional releases** of *The Legend of Zelda: Four Swords Adventures* for GameCube and **Navi Trackers**, a separate executable on the Japanese disc. The GameCube goal is readable C/C++ that compiles with the original Metrowerks compiler and matches each retail executable byte for byte.
 
-Two separate Game Boy Advance (GBA) projects cover the multiboot clients sent to linked handhelds: Four Swords Adventures for the US, Japan and Europe, and all 19 Navi Trackers variants.
+The discs also contain **Game Boy Advance (GBA) programs**. The GameCube sends them over the link cable into the handheld’s RAM, where they run without a cartridge. We’re decompiling both sides of that connection.
+
+[Progress](#progress-tracker) · [Build the GameCube executables](#building) · [Verify the GBA clients](#verifying-the-gba-clients)
 
 ## Progress Tracker
 
@@ -36,7 +38,7 @@ These are individual compiler matches, not fully linked clients. FSA counts each
 ≥ marks a lower bound and ≤ an upper bound. Partial comparisons include unmeasured functions in the totals. Unverified means the snapshot has no recorded build verification.
 <!-- TARGETS_END -->
 
-Code progress counts matched bytes, so matching a large function contributes more than matching a small one. Each target is measured against its own executable with objdiff. A verified retail checksum can include original objects for unfinished code.
+GameCube code progress counts matched bytes, so matching a large function contributes more than matching a small one. Each GameCube target is measured against its own executable with objdiff. A verified retail checksum can include original objects for unfinished code.
 
 ### USA breakdown (`G4SE01`)
 
@@ -127,6 +129,24 @@ The three regional targets use the same build process. Each expects its correspo
 A successful retail checksum can include assembly for unmatched functions. The [progress table](#progress-tracker) measures how much code matches from source.
 
 See the [cross-version notes](docs/versions/README.md) for how functions and source files correspond across regions.
+
+## Verifying the GBA clients
+
+The GBA projects use ARM and Thumb code, not the GameCube’s PowerPC code. Run their checks separately from `ninja` using your own disc image.
+
+- **[Four Swords Adventures](gba/fsa/README.md)** — The US, Japanese and European releases each have a `client_thread.bin`. The [regional sources](gba/fsa/src/) include link-cable communication, button input and graphics setup.
+- **[Navi Trackers](gba/navi-trackers/README.md)** — The Japanese disc contains seven loaders and twelve course programs. The [shared sources](gba/navi-trackers/src/) are checked against every recorded variant that uses them.
+
+Follow the linked setup instructions, then run the command for your disc from the repository root. The Japanese disc supports both checks; Navi Trackers requires an uncompressed ISO.
+
+```sh
+python3 gba/check.py G4SE01 /path/to/USA.iso
+python3 gba/check.py G4SJ01 /path/to/Japan.iso
+python3 gba/check.py G4SP01 /path/to/Europe.ciso
+python3 gba/check.py G4SJ01_NT /path/to/Japan.iso
+```
+
+The [verifier](gba/check.py) compiles each published C function, resolves its references at the original GBA address and compares the resulting bytes with the disc. A passing check verifies those functions, not a complete rebuild of the handheld program.
 
 ---
 
