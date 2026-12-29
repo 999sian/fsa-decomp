@@ -3,6 +3,18 @@
 
 #include <stdarg.h>
 
+#ifndef _MSL_WIDE_CHAR
+#define _MSL_WIDE_CHAR
+#endif
+#include "PowerPC_EABI_Support/MSL_C/MSL_Common/ansi_files.h"
+
+extern "C" void fn_801E3068(unsigned char* file);
+extern "C" void fn_801E419C(void);
+extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
+extern "C" unsigned char* fn_801E3CD4(unsigned char* s, int c, unsigned int n);
+extern "C" int fn_801E2F9C(unsigned long* file, unsigned long* length);
+extern "C" int fn_801E3740(void* a, unsigned long b, int c);
+
 extern "C" unsigned char lbl_8029E7B0[];
 extern "C" int fn_801E4650(void* fn, void* lock, void* a, void* b);
 extern "C" void* fn_801E45E8(void* param_1, void* param_2, unsigned long param_3);
@@ -10,12 +22,15 @@ extern "C" int fn_801E6DB0(struct FileFlags* file, int mode);
 
 extern "C" void __begin_critical_region(int);
 extern "C" void __end_critical_region(int);
-extern "C" double fn_801E997C(void);
+extern "C" double fn_801E997C(double);
 extern "C" void fn_801E9310(int param);
 extern "C" int fn_801E7F88(void* param);
 extern unsigned char lbl_8029EC18[];
 extern unsigned char lbl_8029EA18[];
 extern "C" int fn_801E3B6C(unsigned char* s, unsigned short c);
+extern "C" int fn_801E63F4(void*, int, int);
+extern "C" unsigned long fn_801E6A3C(int base, int max_width, int (*ReadProc)(void*, int, int), void* ReadProcArg, int* chars_scanned, int* negative, int* overflow);
+extern "C" int lbl_802FFAA8;
 
 struct FileFlags {
     unsigned char pad[4];
@@ -23,6 +38,16 @@ struct FileFlags {
     unsigned short type : 3;
     unsigned short orient : 2;
     unsigned short unk1 : 4;
+};
+
+struct Decimal_801E54B4 {
+    char sign;
+    char unk1;
+    short exp;
+    struct {
+        unsigned char length;
+        unsigned char text[36];
+    } sig;
 };
 
 extern "C" void fn_801E6F54(void);
@@ -43,7 +68,7 @@ extern "C" int fn_801E30AC(int param_1) {
 }
 
 extern unsigned char lbl_8029EB18[];
-extern "C" int fn_801E30E8(int param_1) {
+extern "C" int tolower(int param_1) {
     register int result;
     if (param_1 == -1) {
         result = -1;
@@ -53,34 +78,214 @@ extern "C" int fn_801E30E8(int param_1) {
     return result;
 }
 
-#pragma pop
-extern "C" unsigned char fn_801E3124(unsigned int param_1) {
+extern "C" int fn_801E3124(int param_1) {
     return lbl_8029EA18[(unsigned char)param_1] & 0x80;
 }
 
-extern "C" unsigned char fn_801E3140(unsigned int param_1) {
-    unsigned char* p = lbl_8029EA18 + (unsigned char)param_1;
-    return *p & 6;
+extern "C" int fn_801E3140(int param_1) {
+    return lbl_8029EA18[(unsigned char)param_1] & 6;
 }
 
-extern "C" unsigned char fn_801E315C(unsigned int param_1) {
-    unsigned char* p = lbl_8029EA18 + (unsigned char)param_1;
-    return *p & 0x10;
+extern "C" int fn_801E315C(int param_1) {
+    return lbl_8029EA18[(unsigned char)param_1] & 0x10;
 }
 
-extern "C" unsigned char fn_801E3178(unsigned int param_1) {
-    unsigned char* p = lbl_8029EA18 + (unsigned char)param_1;
-    return *p & 0xc0;
+extern "C" int fn_801E3178(int param_1) {
+    return lbl_8029EA18[(unsigned char)param_1] & 0xc0;
 }
 
-extern "C" unsigned long fn_801E3194(void* a, int b, unsigned long c, void* d);
+#pragma push
+#pragma optimization_level 0
+#pragma bool off
+extern "C" unsigned long fn_801E3194(void* ptr, register int memb_size, unsigned long num_memb, register FILE* file) {
+    register unsigned long rem_bytes;
+    register unsigned char* cur_ptr;
+    register unsigned long bytes_written;
+    register int always_buffer;
+    unsigned long num_bytes;
+    register int result;
+
+    if (fn_801E6DB0((struct FileFlags*)file, 0) == 0) {
+        fn_801E6DB0((struct FileFlags*)file, -1);
+    }
+
+    rem_bytes = memb_size * num_memb;
+
+    if (rem_bytes == 0 || file->mState.error || file->mMode.file_kind == __closed_file) {
+        return 0;
+    }
+
+    if (file->mMode.file_kind == __console_file) {
+        fn_801E419C();
+    }
+
+    always_buffer = !file->mMode.binary_io || file->mMode.buffer_mode == 2 || file->mMode.buffer_mode == 1;
+
+    if (file->mState.io_state == __neutral && file->mMode.io_mode & 2) {
+        if (file->mMode.io_mode & 4) {
+            if (fn_801E3740(file, 0, 2)) {
+                return 0;
+            }
+        }
+        file->mState.io_state = __writing;
+        fn_801E3068((unsigned char*)file);
+    }
+
+    if (file->mState.io_state != __writing) {
+        file->mState.error = 1;
+        file->mBufferLength = 0;
+        return 0;
+    }
+
+    cur_ptr = (unsigned char*)ptr;
+    bytes_written = 0;
+
+    if (rem_bytes && (file->mBufferPtr != file->mBuffer || always_buffer)) {
+        file->mBufferLength = file->mBufferSize - (file->mBufferPtr - file->mBuffer);
+
+        do {
+            register unsigned char* newline = 0;
+
+            num_bytes = file->mBufferLength;
+            if (num_bytes > rem_bytes) {
+                num_bytes = rem_bytes;
+            }
+
+            if (file->mMode.buffer_mode == 1 && num_bytes) {
+                if ((newline = fn_801E3CD4(cur_ptr, '\n', num_bytes)) != 0) {
+                    num_bytes = newline + 1 - cur_ptr;
+                }
+            }
+
+            if (num_bytes) {
+                memcpy(file->mBufferPtr, cur_ptr, num_bytes);
+                cur_ptr += num_bytes;
+                bytes_written += num_bytes;
+                rem_bytes -= num_bytes;
+                file->mBufferPtr += num_bytes;
+                file->mBufferLength -= num_bytes;
+            }
+
+            if (file->mBufferLength == 0 || newline != 0 || file->mMode.buffer_mode == 0) {
+                result = fn_801E2F9C((unsigned long*)file, 0);
+                if (result) {
+                    file->mState.error = 1;
+                    file->mBufferLength = 0;
+                    rem_bytes = 0;
+                    break;
+                }
+            }
+        } while (rem_bytes && always_buffer);
+    }
+
+    if (rem_bytes && !always_buffer) {
+        register char* save_buffer = file->mBuffer;
+        register unsigned long save_size = file->mBufferSize;
+
+        file->mBuffer = (char*)cur_ptr;
+        file->mBufferSize = rem_bytes;
+        file->mBufferPtr = (char*)cur_ptr + rem_bytes;
+
+        if (fn_801E2F9C((unsigned long*)file, &num_bytes) != 0) {
+            file->mState.error = 1;
+            file->mBufferLength = 0;
+        }
+
+        bytes_written += num_bytes;
+
+        file->mBuffer = save_buffer;
+        file->mBufferSize = save_size;
+        fn_801E3068((unsigned char*)file);
+        file->mBufferLength = 0;
+    }
+
+    if (file->mMode.buffer_mode != 2) {
+        file->mBufferLength = 0;
+    }
+
+    return (bytes_written + memb_size - 1) / memb_size;
+}
+#pragma pop
+
+#pragma pop
+
+#pragma push
+#pragma optimization_level 0
 extern "C" unsigned long fn_801E34D0(void* a, int b, unsigned long c, void* d) {
-    unsigned long ret;
+    register unsigned long ret;
+
     __begin_critical_region(2);
-    ret = fn_801E3194(*(void* volatile*)&a, *(volatile int*)&b, *(volatile unsigned long*)&c, *(void* volatile*)&d);
+    ret = fn_801E3194(a, b, c, (FILE*)d);
     __end_critical_region(2);
     return ret;
 }
+#pragma pop
+extern "C" long fn_801E21CC(void);
+extern "C" int fn_801E2F9C(unsigned long* file, unsigned long* length);
+extern "C" void* fn_801E399C(void* volatile param_1);
+#pragma push
+#pragma optimization_level 0
+#pragma dont_inline on
+extern "C" int fn_801E3530(register void* file) {
+    struct LocalFile {
+        int handle;
+        struct {
+            unsigned long open_mode : 2;
+            unsigned long io_mode : 3;
+            unsigned long buffer_mode : 2;
+            unsigned long type : 3;
+            unsigned long orient : 2;
+            unsigned long binary_io : 1;
+        } mode;
+        struct {
+            unsigned long io_state : 3;
+            unsigned long free_buffer : 1;
+            unsigned char eof;
+            unsigned char error;
+        } state;
+        unsigned char padC[0xc];
+        unsigned long position;
+        unsigned char pad1C[0xc];
+        unsigned long buffer_length;
+    };
+    unsigned long long pos;
+
+    if (file == 0) {
+        return fn_801E21CC();
+    }
+    if (((LocalFile*)file)->state.error != 0 || ((LocalFile*)file)->mode.type == 0) {
+        return -1;
+    }
+    if (((LocalFile*)file)->mode.io_mode == 1) {
+        return 0;
+    }
+    if (((LocalFile*)file)->state.io_state >= 3) {
+        ((LocalFile*)file)->state.io_state = 2;
+    }
+    if (((LocalFile*)file)->state.io_state == 2) {
+        ((LocalFile*)file)->buffer_length = 0;
+    }
+    if (((LocalFile*)file)->state.io_state != 1) {
+        ((LocalFile*)file)->state.io_state = 0;
+        return 0;
+    }
+    if (((LocalFile*)file)->mode.type == 1) {
+        pos = (unsigned long)fn_801E399C(file);
+    } else {
+        pos = 0;
+    }
+    if (fn_801E2F9C((unsigned long*)file, 0) != 0) {
+        ((LocalFile*)file)->state.error = 1;
+        ((LocalFile*)file)->buffer_length = 0;
+        return -1;
+    }
+    ((LocalFile*)file)->state.io_state = 0;
+    ((LocalFile*)file)->position = pos;
+    ((LocalFile*)file)->buffer_length = 0;
+    return 0;
+}
+#pragma dont_inline reset
+#pragma pop
 
 extern "C" int fn_801E3530(void*);
 extern "C" void fn_801E1B54(void*);
@@ -132,15 +337,18 @@ extern "C" int fn_801E367C(register void* file) {
 }
 #pragma pop
 extern "C" unsigned long fn_801E37A4(void* a, int b, unsigned long c);
-extern "C" unsigned long fn_801E3740(void* a, int b, unsigned long c) {
-    unsigned long ret;
-    int bb = *(volatile int*)&b;
+#pragma push
+#pragma optimization_level 0
+extern "C" int fn_801E3740(void* a, unsigned long b, int c) {
+    register long offset = (long)b;
+    register int ret;
+
     __begin_critical_region(2);
-    ret = fn_801E37A4(*(void* volatile*)&a, bb, *(volatile unsigned long*)&c);
+    ret = fn_801E37A4(a, offset, c);
     __end_critical_region(2);
     return ret;
 }
-
+#pragma pop
 extern "C" void* fn_801E39E4(void*);
 extern "C" void* fn_801E399C(void* volatile param_1) {
     void* r;
@@ -191,6 +399,23 @@ extern "C" int fn_801E3B6C(unsigned char* s, unsigned short c) {
     return n;
 }
 
+#pragma push
+#pragma optimization_level 0
+extern "C" int memcmp(const void* a, const void* b, unsigned long n) {
+    const unsigned char* p = (const unsigned char*)a - 1;
+    const unsigned char* q = (const unsigned char*)b - 1;
+    unsigned long length = n;
+    (void)length;
+    n++;
+    while (--n) {
+        if (*++p != *++q) {
+            return *p < *q ? -1 : 1;
+        }
+    }
+    return 0;
+}
+#pragma pop
+
 extern "C" int fn_801E3C54(unsigned char* s1, unsigned char* s2, unsigned int n) {
     unsigned char* p1 = s1 - 1;
     unsigned char* p2 = s2 - 1;
@@ -237,6 +462,58 @@ extern "C" char* fn_801E3D2C(char* str, int c, unsigned long n) {
     return result;
 }
 
+extern "C" void fn_801E3E8C(unsigned char* dst, const unsigned char* src, unsigned long n);
+extern "C" void fn_801E3F48(unsigned char* dst, const unsigned char* src, unsigned long n);
+extern "C" void fn_801E4018(unsigned char* dst, const unsigned char* src, unsigned long n);
+extern "C" void fn_801E40D0(unsigned char* dst, const unsigned char* src, unsigned long n);
+#pragma push
+#pragma optimization_level 0
+#pragma bool off
+extern "C" void* memmove(void* dst, const void* src, unsigned long len) {
+    const char* csrc;
+    char* cdst;
+    int reverse = (unsigned long)src < (unsigned long)dst;
+
+    if (len >= 32) {
+        if (((unsigned long)dst ^ (unsigned long)src) & 3) {
+            if (!reverse) {
+                fn_801E3F48((unsigned char*)dst, (const unsigned char*)src, len);
+            } else {
+                fn_801E3E8C((unsigned char*)dst, (const unsigned char*)src, len);
+            }
+        } else {
+            if (!reverse) {
+                fn_801E40D0((unsigned char*)dst, (const unsigned char*)src, len);
+            } else {
+                fn_801E4018((unsigned char*)dst, (const unsigned char*)src, len);
+            }
+        }
+        return dst;
+    } else {
+        if (!reverse) {
+            csrc = ((const char*)src) - 1;
+            cdst = ((char*)dst) - 1;
+            len++;
+            while (--len > 0) {
+                *++cdst = *++csrc;
+            }
+        } else {
+            csrc = (const char*)src + len;
+            cdst = (char*)dst + len;
+            len++;
+            while (--len > 0) {
+                *--cdst = *--csrc;
+            }
+        }
+    }
+    return dst;
+    {
+        int a = 0, b = 0;
+        (void)a;
+        (void)b;
+    }
+}
+#pragma pop
 extern "C" void fn_801E3E8C(unsigned char* dst, const unsigned char* src, unsigned long n) {
     unsigned long i;
     unsigned long chunks;
@@ -426,6 +703,62 @@ extern "C" void* fn_801E45E8(void* param_1, void* param_2, unsigned long param_3
     return param_1;
 }
 
+#pragma push
+#pragma optimization_level 0
+#pragma bool off
+extern "C" void fn_801E54B4(Decimal_801E54B4* dec, int new_length) {
+    char c;
+    char* p;
+    int carry;
+
+    if (new_length < 0) {
+    return_zero:
+        dec->exp = 0;
+        dec->sig.length = 1;
+        *dec->sig.text = '0';
+        return;
+    }
+
+    if (new_length >= dec->sig.length) {
+        return;
+    }
+
+    p = (char*)dec->sig.text + new_length + 1;
+    c = *--p - '0';
+
+    if (c == 5) {
+        char* q = &((char*)dec->sig.text)[dec->sig.length];
+
+        while (--q > p && *q == '0')
+            ;
+        carry = (q == p) ? p[-1] & 1 : 1;
+    } else {
+        carry = (c > 5);
+    }
+
+    while (new_length != 0) {
+        c = *--p - '0' + carry;
+
+        if ((carry = (c > 9)) != 0 || c == 0) {
+            --new_length;
+        } else {
+            *p = c + '0';
+            break;
+        }
+    }
+
+    if (carry != 0) {
+        dec->exp += 1;
+        dec->sig.length = 1;
+        *dec->sig.text = '1';
+        return;
+    } else if (new_length == 0) {
+        goto return_zero;
+    }
+
+    dec->sig.length = new_length;
+}
+#pragma pop
 extern "C" unsigned int lbl_802FEAA8;
 extern "C" unsigned int fn_801E63D0(void) {
     lbl_802FEAA8 = lbl_802FEAA8 * 0x41c64e6d + 0x3039;
@@ -483,23 +816,113 @@ extern "C" char* fn_801E64A4(char* str, int c) {
     return result;
 }
 
-extern "C" char* fn_801E6704(char* dst, const char* src, unsigned long n) {
-    register unsigned char* q = (unsigned char*)dst - 1;
-    register const unsigned char* p = (const unsigned char*)src - 1;
-    volatile unsigned char zero = 0;
-
+#pragma push
+#pragma optimization_level 0
+extern "C" int strncmp(const char* a, const char* b, unsigned long n) {
+    const unsigned char* p = (const unsigned char*)a - 1;
+    const unsigned char* q = (const unsigned char*)b - 1;
+    unsigned long x, y;
     n++;
+    while (--n) {
+        if ((x = *++p) != (y = *++q)) return x - y;
+        if (!x) break;
+    }
+    return 0;
+}
 
+#pragma push
+#pragma optimization_level 0
+extern "C" int strcmp(const char* str1, const char* str2) {
+    register unsigned char* left = (unsigned char*)str1;
+    register unsigned char* right = (unsigned char*)str2;
+    unsigned long k1, k2;
+    unsigned long align, l1, r1, x;
+
+    l1 = *left;
+    r1 = *right;
+    if (l1 - r1) {
+        return l1 - r1;
+    }
+
+    if ((align = ((int)left & 3)) != ((int)right & 3)) {
+        goto bytecopy;
+    }
+    if (align) {
+        if (l1 == 0) {
+            return 0;
+        }
+        for (align = 3 - align; align; align--) {
+            l1 = *(++left);
+            r1 = *(++right);
+            if (l1 - r1) {
+                return l1 - r1;
+            }
+            if (l1 == 0) {
+                return 0;
+            }
+        }
+        left++;
+        right++;
+    }
+
+    k1 = 0x80808080;
+    k2 = 0xFEFEFEFF;
+    l1 = *(unsigned long*)left;
+    r1 = *(unsigned long*)right;
+    x = l1 + k2;
+    if (x & k1) {
+        goto adjust;
+    }
+    while (l1 == r1) {
+        l1 = *(++((unsigned long*)(left)));
+        r1 = *(++((unsigned long*)(right)));
+        x = l1 + k2;
+        if (x & k1) {
+            goto adjust;
+        }
+    }
+    if (l1 > r1) {
+        return 1;
+    }
+    return -1;
+
+adjust:
+    l1 = *left;
+    r1 = *right;
+    if (l1 - r1) {
+        return l1 - r1;
+    }
+bytecopy:
+    if (l1 == 0) {
+        return 0;
+    }
+    do {
+        l1 = *(++left);
+        r1 = *(++right);
+        if (l1 - r1) {
+            return l1 - r1;
+        }
+        if (l1 == 0) {
+            return 0;
+        }
+    } while (1);
+}
+#pragma pop
+
+extern "C" char* strncpy(char* dst, const char* src, unsigned long n) {
+    unsigned char* q = (unsigned char*)dst - 1;
+    const unsigned char* p = (const unsigned char*)src - 1;
+    volatile unsigned char zero = 0;
+    n++;
     while (--n) {
         if (!(*++q = *++p)) {
-            while (--n)
-                *++q = 0;
+            while (--n) *++q = 0;
             break;
         }
     }
-
     return dst;
 }
+#pragma pop
 
 extern "C" void fn_801E6768(char* dst, const char* src) {
     register unsigned char *destb, *fromb;
@@ -546,7 +969,7 @@ bytecopy:
 
 #pragma push
 #pragma optimization_level 0
-extern "C" unsigned long fn_801E6840(const char* str) {
+extern "C" unsigned long strlen(const char* str) {
     register unsigned long len = -1;
     register unsigned char* p = (unsigned char*)str - 1;
 
@@ -556,6 +979,36 @@ extern "C" unsigned long fn_801E6840(const char* str) {
 
     return len;
 }
+
+#pragma push
+#pragma optimization_level 0
+extern "C" long fn_801E6878(register const char* str, register char** end, int base) {
+    struct {
+        char* NextChar;
+        int NullCharDetected;
+    } isc;
+    register unsigned long uvalue;
+    register long svalue;
+    int count, negative, overflow;
+
+    isc.NextChar = (char*)str;
+    isc.NullCharDetected = 0;
+
+    uvalue = fn_801E6A3C(base, 0x7FFFFFFF, fn_801E63F4, (void*)&isc, &count, &negative, &overflow);
+
+    if (end)
+        *end = (char*)str + count;
+
+    if (overflow || (!negative && uvalue > 0x7FFFFFFF) || (negative && uvalue > 0x80000000)) {
+        svalue = (negative ? -0x7FFFFFFF - 1 : 0x7FFFFFFF);
+        lbl_802FFAA8 = 0x22;
+    } else {
+        svalue = (negative ? (long)-uvalue : (long)uvalue);
+    }
+
+    return svalue;
+}
+#pragma pop
 
 extern "C" int fn_801E63F4(void*, int, int);
 extern "C" unsigned long fn_801E6A3C(int base, int max_width, int (*ReadProc)(void*, int, int), void* ReadProcArg, int* chars_scanned, int* negative, int* overflow);
@@ -690,10 +1143,100 @@ extern "C" double fn_801E9270(double x, double y, int iy) {
     else return x - ((z * (lbl_80302290 * y - v * r) - y) - lbl_80302288 * v);
 }
 
+extern "C" double fn_801E973C(double x) {
+    int i0, i1, j0;
+    unsigned int i, j;
+    i0 = *(int*)&x;
+    i1 = *(1 + (int*)&x);
+    j0 = ((i0 >> 20) & 0x7ff) - 0x3ff;
+    if (j0 < 20) {
+        if (j0 < 0) {
+            if (1.0e300 + x > 0.0) {
+                if (i0 < 0) {
+                    i0 = 0x80000000;
+                    i1 = 0;
+                } else if ((i0 | i1) != 0) {
+                    i0 = 0x3ff00000;
+                    i1 = 0;
+                }
+            }
+        } else {
+            i = (0x000fffff) >> j0;
+            if (((i0 & i) | i1) == 0) {
+                return x;
+            }
+            if (1.0e300 + x > 0.0) {
+                if (i0 > 0) {
+                    i0 += (0x00100000) >> j0;
+                }
+                i0 &= (~i);
+                i1 = 0;
+            }
+        }
+    } else if (j0 > 51) {
+        if (j0 == 0x400) {
+            return x + x;
+        } else {
+            return x;
+        }
+    } else {
+        i = ((unsigned)(0xffffffff)) >> (j0 - 20);
+        if ((i1 & i) == 0) {
+            return x;
+        }
+        if (1.0e300 + x > 0.0) {
+            if (i0 > 0) {
+                if (j0 == 20) {
+                    i0 += 1;
+                } else {
+                    j = i1 + (1 << (52 - j0));
+                    if (j < (unsigned int)i1) {
+                        i0 += 1;
+                    }
+                    i1 = j;
+                }
+            }
+            i1 &= (~i);
+        }
+    }
+    *(int*)&x = i0;
+    *(1 + (int*)&x) = i1;
+    return x;
+}
+
+#pragma dont_inline on
 extern "C" double fn_801E9880(double x, double y) {
     *(unsigned int*)&x = (*(unsigned int*)&x & 0x7fffffff) | (*(unsigned int*)&y & 0x80000000);
     return x;
 }
+#pragma dont_inline reset
+
+// MSL's header version of fpclassify for doubles (out of line: fn_801EA2B8)
+inline int classifyDouble(double x) {
+    switch (*(int*)&x & 0x7ff00000) {
+    case 0x7ff00000:
+        if ((*(int*)&x & 0x000fffff) || (*(1 + (int*)&x) & 0xffffffff)) {
+            return 1;
+        } else {
+            return 2;
+        }
+        break;
+    case 0:
+        if ((*(int*)&x & 0x000fffff) || (*(1 + (int*)&x) & 0xffffffff)) {
+            return 5;
+        } else {
+            return 3;
+        }
+        break;
+    }
+    return 4;
+}
+
+extern const double lbl_80302328;
+extern const double lbl_80302330;
+extern const double lbl_80302338;
+extern const double lbl_80302340;
+extern const double lbl_80302348;
 
 extern double lbl_80302308;
 extern "C" double fn_801E8328(double x, double y);
@@ -722,6 +1265,104 @@ extern "C" double fn_801E98A8(double x) {
         }
     }
 }
+
+extern "C" double fn_801E997C(double x) {
+    extern const double lbl_80302310, lbl_80302318;
+    int hi;
+    unsigned lo;
+    int exp;
+    unsigned mask, sum;
+    hi = ((int*)&x)[0];
+    lo = ((unsigned*)&x)[1];
+    exp = ((hi >> 20) & 0x7ff) - 1023;
+    if (exp < 20) {
+        if (exp < 0) {
+            if (lbl_80302310 + x > lbl_80302318) {
+                if (hi >= 0) {
+                    hi = lo = 0;
+                } else if ((hi & 0x7fffffff) | lo) {
+                    hi = 0xbff00000;
+                    lo = 0;
+                }
+            }
+        } else {
+            mask = 0xfffff >> exp;
+            if ((lo | (hi & mask)) == 0) return x;
+            if (lbl_80302310 + x > lbl_80302318) {
+                if (hi < 0) hi += 0x100000 >> exp;
+                hi &= ~mask;
+                lo = 0;
+            }
+        }
+    } else if (exp > 51) {
+        if (exp == 1024) return x + x;
+        return x;
+    } else {
+        mask = 0xffffffffU >> (exp - 20);
+        if (!(lo & mask)) return x;
+        if (lbl_80302310 + x > lbl_80302318) {
+            if (hi < 0) {
+                if (exp == 20) {
+                    hi++;
+                } else {
+                    sum = lo + (1U << (52 - exp));
+                    if (sum < lo) hi++;
+                    lo = sum;
+                }
+            }
+            lo &= ~mask;
+        }
+    }
+    ((int*)&x)[0] = hi;
+    ((unsigned*)&x)[1] = lo;
+    return x;
+}
+
+#pragma dont_inline reset
+extern "C" double fn_801E9B50(double x, int n) {
+    int k, hx, lx;
+
+    if (!(classifyDouble(x) > 2) || lbl_80302328 == x) {
+        return x;
+    }
+
+    hx = *(int*)&x;
+    lx = *(1 + (int*)&x);
+    k = (hx & 0x7ff00000) >> 20;
+    if (k == 0) {
+        if ((lx | (hx & 0x7fffffff)) == 0) {
+            return x;
+        }
+        x *= lbl_80302330;
+        hx = *(int*)&x;
+        k = ((hx & 0x7ff00000) >> 20) - 54;
+        if (n < -50000) {
+            return lbl_80302338 * x;
+        }
+    }
+    if (k == 0x7ff) {
+        return x + x;
+    }
+    k = k + n;
+    if (k > 0x7fe) {
+        return lbl_80302340 * fn_801E9880(lbl_80302340, x);
+    }
+    if (k > 0) {
+        *(int*)&x = (hx & 0x800fffff) | (k << 20);
+        return x;
+    }
+    if (k <= -54) {
+        if (n > 50000) {
+            return lbl_80302340 * fn_801E9880(lbl_80302340, x);
+        } else {
+            return lbl_80302338 * fn_801E9880(lbl_80302338, x);
+        }
+    }
+    k += 54;
+    *(int*)&x = (hx & 0x800fffff) | (k << 20);
+    return lbl_80302348 * x;
+}
+#pragma dont_inline on
 
 extern "C" double fn_801E9D14(double x, double* iptr)
 {
@@ -804,8 +1445,8 @@ extern "C" double fn_801E9FC0(void) {
     return fn_801E7758();
 }
 
-extern "C" float fn_801EA204(void) {
-    return (float)fn_801E997C();
+extern "C" float fn_801EA204(float x) {
+    return (float)fn_801E997C(x);
 }
 
 extern const double lbl_80302320;

@@ -66,6 +66,10 @@ static void CompleteTransfer(s32 chan)
 }
 
 /**
+ * Starts an immediate transfer of 1 to 4 bytes with the channel's selected device (type: EXI_READ or
+ * EXI_WRITE). It ends later: `callback` is called if given, otherwise wait with EXISync. Returns FALSE if the
+ * channel is busy or has no device selected.
+ *
  * @note Address: 0x800DFC48
  * @note Size: 0x25C
  */
@@ -83,7 +87,7 @@ BOOL EXIImm(s32 chan, void* buf, s32 len, u32 type, EXICallback callback)
 	exi->tcCallback = callback;
 	if (exi->tcCallback) {
 		EXIClearInterrupts(chan, FALSE, TRUE, FALSE);
-		__OSUnmaskInterrupts(OS_INTERRUPTMASK_EXI_0_TC >> (3 * chan));
+		__OSUnmaskInterrupts(EXI_CHAN_INTERRUPTMASK(OS_INTERRUPTMASK_EXI_0_TC, chan));
 	}
 
 	exi->state |= EXI_STATE_IMM;
@@ -92,17 +96,19 @@ BOOL EXIImm(s32 chan, void* buf, s32 len, u32 type, EXICallback callback)
 		u32 data;
 		int i;
 
+		// pack the bytes into the register, the first one on top
 		data = 0;
 		for (i = 0; i < len; i++) {
 			data |= ((u8*)buf)[i] << ((3 - i) * 8);
 		}
-		EXIREG(chan, 4) = data;
+		EXIREG(chan, EXI_REG_IMM) = data;
 	}
 
+	// CompleteTransfer copies the received bytes to buf
 	exi->immBuf = buf;
 	exi->immLen = (type != EXI_WRITE) ? len : 0;
 
-	EXIREG(chan, 3) = EXI_0CR(1, 0, type, len - 1);
+	EXIREG(chan, EXI_REG_CONTROL) = EXI_0CR(1, 0, type, len - 1);
 
 	OSRestoreInterrupts(enabled);
 
@@ -166,8 +172,10 @@ BOOL EXIDma(s32 chan, void* buf, s32 len, u32 type, EXICallback callback)
 }
 
 /**
- * @note Address: 0x800E0030
- * @note Size: 0x24C
+ * Waits for the channel's current transfer to end and finishes it (an immediate read's data goes to its buffer).
+ *
+ * @return FALSE if no device is selected, or if the transfer read the ID of a debugging device (USB adapter,
+ *         IS viewer, ethernet viewer) on a machine that isn't meant to have one: the caller then sees an error.
  */
 BOOL EXISync(s32 chan)
 {
@@ -176,13 +184,16 @@ BOOL EXISync(s32 chan)
 	BOOL enabled;
 
 	while (exi->state & EXI_STATE_SELECTED) {
-		if (((EXIREG(chan, 3) & 1) >> 0) == 0) {
+		if (((EXIREG(chan, EXI_REG_CONTROL) & EXI_CONTROL_TSTART) >> 0) == 0) {
 			enabled = OSDisableInterrupts();
 			if (exi->state & EXI_STATE_SELECTED) {
 				CompleteTransfer(chan);
+				// An ID read is recognized by its 4 byte length, its 1 MHz clock and the value it got.
+				// 0x8200 is the code of a disc drive (0x8000 | DriveInfo.deviceCode) that is let through.
 				if (__OSGetDIConfig() != 0xff || ((OSGetConsoleType() & 0xF0000000) == OS_CONSOLE_TDEVKIT) || exi->immLen != 4
-				    || (EXIREG(chan, 0) & 0x00000070) != (EXI_FREQ_1M << 4)
-				    || (EXIREG(chan, 4) != EXI_USB_ADAPTER && EXIREG(chan, 4) != EXI_IS_VIEWER && EXIREG(chan, 4) != 0x04220001)
+				    || (EXIREG(chan, EXI_REG_STAT) & EXI_CPR_CLK(7)) != EXI_CPR_CLK(EXI_FREQ_1M)
+				    || (EXIREG(chan, EXI_REG_IMM) != EXI_USB_ADAPTER && EXIREG(chan, EXI_REG_IMM) != EXI_IS_VIEWER
+				        && EXIREG(chan, EXI_REG_IMM) != EXI_ETHER_VIEWER)
 				    || __OSDeviceCode == 0x8200) {
 					rc = TRUE;
 				}
@@ -515,6 +526,9 @@ static void EXIIntrruptHandler(__OSInterrupt interrupt, OSContext* context)
 }
 
 /**
+ * Handles a channel's "transfer complete" interrupt: stores the data received by EXIImm and calls the
+ * callback given to EXIImm or EXIDma, once. (The misspelt name is the SDK's own.)
+ *
  * @note Address: 0x800E0AB4
  * @note Size: 0x218
  */
@@ -525,6 +539,7 @@ static void TCIntrruptHandler(__OSInterrupt interrupt, OSContext* context)
 	EXIControl* exi;
 	EXICallback callback;
 
+	// each channel has three interrupts: EXI, TC, EXT
 	chan = (interrupt - __OS_INTERRUPT_EXI_0_TC) / 3;
 	exi  = &Ecb[chan];
 	__OSMaskInterrupts(OS_INTERRUPTMASK(interrupt));
@@ -534,6 +549,7 @@ static void TCIntrruptHandler(__OSInterrupt interrupt, OSContext* context)
 		exi->tcCallback = 0;
 		CompleteTransfer(chan);
 
+		// run the callback in a context of its own, so it can't overwrite the interrupted one
 		OSClearContext(&exceptionContext);
 		OSSetCurrentContext(&exceptionContext);
 
@@ -543,7 +559,7 @@ static void TCIntrruptHandler(__OSInterrupt interrupt, OSContext* context)
 		OSSetCurrentContext(context);
 	}
 
-	// needed for stack fixing
+	// unused, but needed for the stack frame to match
 	{
 		s32 dummy1;
 		s32 dummy2;
@@ -580,24 +596,29 @@ static void EXTIntrruptHandler(__OSInterrupt interrupt, OSContext* context)
 }
 
 /**
+ * Sets up the expansion bus (memory cards, serial ports): waits for running transfers to end, resets the three
+ * channels, installs their interrupt handlers, then probes the memory card slots (in the boot ROM) or looks
+ * for a Barnacle debug serial port (in a game).
+ *
  * @note Address: 0x800E0D9C
  * @note Size: 0x1D4
  */
 void EXIInit(void)
 {
 	u32 id;
-	while (((EXIREG(0, 3) & 0x1) == 1) || ((EXIREG(1, 3) & 0x1) == 1) || ((EXIREG(2, 3) & 0x1) == 1)) {
+	while (((EXIREG(0, EXI_REG_CONTROL) & EXI_CONTROL_TSTART) == 1) || ((EXIREG(1, EXI_REG_CONTROL) & EXI_CONTROL_TSTART) == 1)
+	       || ((EXIREG(2, EXI_REG_CONTROL) & EXI_CONTROL_TSTART) == 1)) {
 		continue;
 	}
 
 	__OSMaskInterrupts(OS_INTERRUPTMASK_EXI_0_EXI | OS_INTERRUPTMASK_EXI_0_TC | OS_INTERRUPTMASK_EXI_0_EXT | OS_INTERRUPTMASK_EXI_1_EXI
 	                   | OS_INTERRUPTMASK_EXI_1_TC | OS_INTERRUPTMASK_EXI_1_EXT | OS_INTERRUPTMASK_EXI_2_EXI | OS_INTERRUPTMASK_EXI_2_TC);
 
-	EXIREG(0, 0) = 0;
-	EXIREG(1, 0) = 0;
-	EXIREG(2, 0) = 0;
+	EXIREG(0, EXI_REG_STAT) = 0;
+	EXIREG(1, EXI_REG_STAT) = 0;
+	EXIREG(2, EXI_REG_STAT) = 0;
 
-	EXIREG(0, 0) = 0x00002000;
+	EXIREG(0, EXI_REG_STAT) = EXI_STAT_ROM_DISABLE;
 
 	__OSSetInterruptHandler(__OS_INTERRUPT_EXI_0_EXI, EXIIntrruptHandler);
 	__OSSetInterruptHandler(__OS_INTERRUPT_EXI_0_TC, TCIntrruptHandler);
@@ -608,14 +629,13 @@ void EXIInit(void)
 	__OSSetInterruptHandler(__OS_INTERRUPT_EXI_2_EXI, EXIIntrruptHandler);
 	__OSSetInterruptHandler(__OS_INTERRUPT_EXI_2_TC, TCIntrruptHandler);
 
+	// remembered, so EXIGetID needn't ask serial port 1 again
 	EXIGetID(0, 2, &IDSerialPort1);
 
 	if (__OSInIPL) {
-		__EXIProbeStartTime[0] = __EXIProbeStartTime[1] = 0;
-		Ecb[0].idTime = Ecb[1].idTime = 0;
-		__EXIProbe(0);
-		__EXIProbe(1);
+		EXIProbeReset();
 	} else if (EXIGetID(0, 0, &id) && id == 0x07010000) {
+		// this device (unidentified) in one memory card slot: look for the Barnacle on the other channel
 		__OSEnableBarnacle(1, 0);
 	} else if (EXIGetID(1, 0, &id) && id == 0x07010000) {
 		__OSEnableBarnacle(0, 2);
@@ -712,8 +732,12 @@ static void UnlockedHandler(s32 chan, OSContext* context)
 }
 
 /**
- * @note Address: 0x800E1180
- * @note Size: 0x3B0
+ * Reads the 32-bit ID of the device at (chan, dev) into *id.
+ *
+ * The ID of serial port 1 and the IDs of the memory card slots (device 0 of channels 0 and 1) are cached.
+ * A slot's cached ID stays valid until its probe start time changes, i.e. until the card is swapped.
+ *
+ * @return 0 on failure; the probe start time for a memory card slot, 1 for any other device.
  */
 s32 EXIGetID(s32 chan, u32 dev, u32* id)
 {
@@ -734,6 +758,7 @@ s32 EXIGetID(s32 chan, u32 dev, u32* id)
 			return 0;
 		}
 
+		// Same card as last time: use the cached ID.
 		if (exi->idTime == __EXIProbeStartTime[chan]) {
 			*id = exi->id;
 			return exi->idTime;
@@ -750,10 +775,11 @@ s32 EXIGetID(s32 chan, u32 dev, u32* id)
 	if (!err) {
 		err = !EXISelect(chan, dev, EXI_FREQ_1M);
 		if (!err) {
+			// Command 0 asks the device for its ID.
 			cmd = 0;
 			err |= !EXIImm(chan, &cmd, 2, EXI_WRITE, NULL);
 			err |= !EXISync(chan);
-			err |= !EXIImm(chan, id, 4, EXI_READ, NULL);
+			err |= !EXIImm(chan, id, sizeof(*id), EXI_READ, NULL);
 			err |= !EXISync(chan);
 			err |= !EXIDeselect(chan);
 		}
@@ -764,6 +790,7 @@ s32 EXIGetID(s32 chan, u32 dev, u32* id)
 	if (chan < 2 && dev == 0) {
 		EXIDetach(chan);
 		enabled = OSDisableInterrupts();
+		// The ID is only good if the card wasn't swapped while reading it.
 		err |= (startTime != __EXIProbeStartTime[chan]);
 		if (!err) {
 			exi->id     = *id;
@@ -774,7 +801,7 @@ s32 EXIGetID(s32 chan, u32 dev, u32* id)
 		return err ? 0 : exi->idTime;
 	}
 
-	return err ? 0 : !0;
+	return err ? 0 : 1;
 }
 
 /**

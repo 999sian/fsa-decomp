@@ -1,5 +1,7 @@
 #include "types.h"
 #include <dolphin/os/OSContext.h>
+extern "C" u32 OSGetTick(void);
+extern "C" void fn_8013FE08(s32, s32);
 // Navi Trackers (framework.dol) code that had no source file yet.
 // .text 0x8013edb8-0x80140b80 (37 functions). split_file divides it into the game's real files.
 
@@ -15,14 +17,16 @@ extern "C" void fn_8013F620(s32, s32);
 extern "C" void OSInitAlarm(void);
 extern "C" void OSInitThreadQueue(void* queue);
 extern "C" void OSRegisterResetFunction(void* info);
-extern "C" void fn_801D1360(void);
-extern "C" void fn_801D134C(u32 v);
-extern "C" s32 fn_801D1314(void);
+extern "C" void DSPInit(void);
+extern "C" void DSPSendMailToDSP(u32 v);
+extern "C" u32 DSPCheckMailToDSP(void);
 extern "C" void fn_801404EC(void);
 extern "C" void fn_8013EDB8(s32 idx);
 extern "C" s32 fn_80140520(s32 idx);
 extern "C" s32 fn_801406B0(s32 idx, s32 a, s32 b, void (*cb)(s32));
-extern "C" s32 fn_8013F21C(s32 idx);
+extern "C" s32 fn_8013F21C(s32 idx, s32 color, s32 speed, u8* program, s32 length, u8* status, void (*callback)(void));
+extern "C" s32 fn_8013F0A8(s32 idx, u8* percent);
+extern "C" void fn_8013F358(s32 idx, s32 r);
 extern "C" void fn_8013F400(s32 idx, s32 r);
 extern "C" void fn_8013F4D0(s32 idx, s32 r);
 extern "C" void fn_801408CC(void* p);
@@ -68,7 +72,7 @@ void fn_8013EE0C(void)
         q += 0x40;
     } while (i < 4);
     OSInitAlarm();
-    fn_801D1360();
+    DSPInit();
     lbl_802FF388 = 0;
     OSRegisterResetFunction(lbl_80293868);
 }
@@ -132,6 +136,72 @@ extern "C" s32 fn_8013F008(s32 idx, s32 param_2) {
 
 extern "C" s32 fn_8013F098(void) {
     return lbl_802FF388 = 1;
+}
+
+extern "C" int OSDisableInterrupts(void);
+extern "C" int OSRestoreInterrupts(int);
+extern "C" s64 OSGetTime(void);
+extern "C" s32 fn_8013F0A8(s32 idx, u8* percent) {
+    u8* b = lbl_802C6A80 + (idx << 8);
+    u8* p = b + 0x40;
+    int enabled = OSDisableInterrupts();
+    s32 result;
+    if (*(void**)(p + 0x14)) {
+        result = 2;
+        u8 progress = *(s32*)(p + 0x34) * 100 / *(s32*)(p + 0x64);
+        if (*(s64*)(p + 0x28)) {
+            s64 elapsed = OSGetTime() - *(s64*)(p + 0x28);
+            if (elapsed / (*(u32*)0x800000F8 / 4 / 1000) < 5500) {
+                progress = progress * elapsed / ((s64)(*(u32*)0x800000F8 / 4 / 1000) * 5500);
+            }
+            if (progress >= 100) progress = 100;
+        }
+        if (percent) *percent = progress;
+    } else if (*(void**)(b + 0x1c)) {
+        result = 2;
+    } else {
+        result = 0;
+    }
+    OSRestoreInterrupts(enabled);
+    return result;
+}
+
+extern "C" s32 fn_8013F21C(s32 idx, s32 color, s32 speed, u8* program, s32 length, u8* status, void (*callback)(void)) {
+    s32 ret;
+    u8* p = lbl_802C6A80 + (idx << 8) + 0x40;
+    u8 percent;
+
+    if (idx & ~3) {
+        return 4;
+    }
+    if (length == 0 || 0x40000 < length) {
+        return 4;
+    }
+    if (speed < -4 || speed > 4) {
+        return 4;
+    }
+    if (color < 0 || color > 6) {
+        return 4;
+    }
+    if (!(program[0xac] * program[0xad] * program[0xae] * program[0xaf])) {
+        return 4;
+    }
+    ret = fn_8013F0A8(idx, &percent);
+    if (ret != 0) {
+        return ret;
+    }
+    *(s32*)p = color;
+    *(s32*)(p + 4) = speed;
+    *(u8**)(p + 8) = program;
+    *(s32*)(p + 0xc) = length;
+    *(u8**)(p + 0x10) = status;
+    *(void (**)(void))(p + 0x14) = callback;
+    *(s32*)(p + 0x34) = ((volatile u8*)lbl_80293878)[8];
+    ret = fn_8013EEB0(idx, *(s32*)(p + 0x10), (s32)fn_8013F358);
+    if (ret != 0) {
+        *(s32*)(p + 0x14) = 0;
+    }
+    return ret;
 }
 
 extern "C" void fn_8013F358(s32 idx, s32 r) {
@@ -221,6 +291,110 @@ extern "C" void fn_8013F5A0(s32 idx, s32 param_2) {
     *(s32*)(s + 0x20) = param_2;
 }
 
+extern "C" void fn_8013F7FC(s32, s32);
+#pragma push
+#pragma scheduling off
+extern "C" void fn_8013F620(s32 idx, s32 result) {
+    u8* table = lbl_80293878;
+    u8* channel = lbl_802C6A80 + (idx << 8);
+    u8* p = channel + 0x40;
+    if (!result) {
+        *(u32*)(p + 0x58) = (*(u32**)(channel + 0xf8))[8];
+        *(s32*)(p + 0x5c) = (*(s32**)(channel + 0xf8))[9];
+        if (!p[0x1b] || !p[0x1a] || !(*(u32*)(p + 0x58) & (table[5] << 9)) ||
+            !p[0x19] || !(*(u32*)(p + 0x58) >> 15) || !p[0x18]) {
+            result = 3;
+        } else {
+            *(s32*)(p + 0x20) = ~table[0x24] & (*(s32*)(p + 0xc) + table[0x24]);
+            s32 minSize = table[0x14] << table[0x21];
+            if (*(s32*)(p + 0x20) < minSize) *(s32*)(p + 0x20) = minSize;
+            *(s32*)(p + 0x64) = *(s32*)(p + 0x20);
+            *(s32*)(p + 0x20) -= minSize;
+            *(s32*)(p + 0x20) >>= table[0x20];
+            p[0x1c] = *(s32*)(p + 0x5c);
+            p[0x1d] = *(s32*)(p + 0x5c) >> 8;
+            p[0x1f] = *(s32*)(p + 0x5c) >> 24;
+            p[0x1e] = *(s32*)(p + 0x5c) >> 16;
+            *(s32*)(p + 0x38) = (table[0x26] + 1) << table[0x22];
+            *(s32*)(p + 0x34) = table[8];
+            *(s64*)(p + 0x28) = OSGetTime();
+            *(s32*)(p + 0x30) = 1;
+            result = fn_801402B8(idx, p + 0x1c, *(s32*)(p + 0x10), (s32)fn_8013F7FC);
+        }
+    }
+    if (result) {
+        *(s64*)(p + 0x28) = 0;
+        void (*cb)(s32, s32) = *(void (**)(s32, s32))(p + 0x14);
+        if (cb) {
+            *(s32*)(p + 0x14) = 0;
+            cb(idx, result);
+        }
+    }
+    *(s32*)(channel + 0x20) = result;
+}
+#pragma pop
+extern "C" void fn_8013FC94(s32 idx, s32 result) {
+    u8* b = lbl_802C6A80 + (idx << 8);
+    u8* p = b + 0x40;
+    if (!result) {
+        for ((*(int*)(p + 0x20)) = 0x21; (*(int*)(p + 0x20)) < 0x24; (*(int*)(p + 0x20))++) {
+            result = ((p[0x18] ^ ((u32*)p + 15)[lbl_80293878[*(int*)(p + 0x20)]]) |
+                      ((p[0x19] ^ (((u32*)p + 15)[lbl_80293878[*(int*)(p + 0x20)]] >> 8)) |
+                       ((p[0x1a] ^ (((u32*)p + 15)[lbl_80293878[*(int*)(p + 0x20)]] >> 16)) |
+                        (p[0x1b] ^ (((u32*)p + 15)[lbl_80293878[*(int*)(p + 0x20)]] >> 24))))) << 24;
+            if (!result) break;
+        }
+        if (result) {
+            result = 3;
+        } else {
+            *(u32*)(p + 0x24) = OSGetTick();
+            result = fn_8013EEB0(idx, *(s32*)(p + 0x10), (s32)fn_8013FE08);
+        }
+    }
+    if (result) {
+        *(u32*)(p + 0x2c) = 0;
+        *(u32*)(p + 0x28) = 0;
+        void (*cb)(s32, s32) = *(void (**)(s32, s32))(p + 0x14);
+        if (cb) {
+            *(s32*)(p + 0x14) = 0;
+            cb(idx, result);
+        }
+    }
+    *(s32*)(b + 0x20) = result;
+}
+
+extern "C" void fn_8013FF64(s32, s32);
+extern "C" u32 OSGetTick(void);
+extern "C" s64 fn_80140724(s32, s64);
+extern "C" void fn_8013FE08(s32 idx, s32 result) {
+    u8* b = lbl_802C6A80 + (idx << 8);
+    u8* p = b + 0x40;
+    if (!result) {
+        u32 elapsed = OSGetTick() - *(unsigned int*)(p + 0x24);
+        u32 clock = *(unsigned int*)0x800000F8 / 4;
+        if (clock * 10 <= elapsed) {
+            result = 3;
+        } else if (**(u8**)(p + 0x10) & 0x32) {
+            result = 3;
+        } else if (**(u8**)(p + 0x10) != 8) {
+            result = fn_8013EEB0(idx, *(s32*)(p + 0x10), (s32)fn_8013FE08);
+        } else {
+            fn_80140724(idx, (clock / 1000) * 8);
+            result = fn_80140188(idx, p + 0x18, *(s32*)(p + 0x10), fn_8013FF64);
+            fn_80140724(idx, (*(unsigned int*)0x800000F8 / 4 / 125000) * 60 / 8);
+        }
+    }
+    if (result) {
+        *(s64*)(p + 0x28) = 0;
+        void (*cb)(s32, s32) = *(void (**)(s32, s32))(p + 0x14);
+        if (cb) {
+            *(s32*)(p + 0x14) = 0;
+            cb(idx, result);
+        }
+    }
+    *(s32*)(b + 0x20) = result;
+}
+
 extern "C" void fn_8013FF64(s32 idx, s32 param_2) {
     u8* s = lbl_802C6A80 + (idx << 8);
     u8* t = s + 0x40;
@@ -263,10 +437,12 @@ extern "C" void fn_80140060(s32 idx, s32 param_2) {
     *(s32*)(s + 0x20) = param_2;
 }
 
-extern "C" void fn_801400E0(s32 idx) {
-    if (fn_8013F21C(idx) == 0) {
-        fn_80140520(idx);
+extern "C" s32 fn_801400E0(s32 idx, s32 color, s32 speed, u8* program, s32 length, u8* status) {
+    s32 ret = fn_8013F21C(idx, color, speed, program, length, status, fn_801404EC);
+    if (ret != 0) {
+        return ret;
     }
+    return fn_80140520(idx);
 }
 
 extern "C" void fn_80140128(s32 idx) {
@@ -360,6 +536,40 @@ extern "C" void fn_80140410(int idx, int param_2, OSContext* param_3) {
     }
 }
 
+extern "C" int SITransfer(int, void*, u32, void*, u32, void (*)(int, int, OSContext*), s64);
+extern "C" void __OSReschedule(void);
+extern "C" void fn_8014058C(int idx, u32 type) {
+    u8* b = lbl_802C6A80 + (idx * 0x100);
+    OSContext ctx;
+    OSContext* old;
+    void (*cb)(int);
+    void (*cb2)(int, int);
+    if (lbl_802FF388 == 0) {
+        if ((type & 0xff) || (type & 0xffff0000) != 0x40000) {
+            *(s32*)(b + 0x20) = 1;
+        } else {
+            if (SITransfer(idx, b, *(u32*)(b + 0xc), b + 5, *(u32*)(b + 0x10), fn_80140410, *(s64*)(b + 0x30))) return;
+            *(s32*)(b + 0x20) = 2;
+        }
+        cb = *(void (**)(int))(b + 0x38);
+        if (cb != 0) {
+            *(s32*)(b + 0x38) = 0;
+            cb(idx);
+        }
+        if (*(void (**)(int, int))(b + 0x1c)) {
+            old = OSGetCurrentContext();
+            OSClearContext(&ctx);
+            OSSetCurrentContext(&ctx);
+            cb2 = *(void (**)(int, int))(b + 0x1c);
+            *(s32*)(b + 0x1c) = 0;
+            cb2(idx, *(s32*)(b + 0x20));
+            OSClearContext(&ctx);
+            OSSetCurrentContext(old);
+            __OSReschedule();
+        }
+    }
+}
+
 extern "C" s64 fn_80140724(s32 idx, s64 value)
 {
     s32* p = (s32*)((u8*)lbl_802C6A80 + idx * 0x100);
@@ -387,10 +597,10 @@ extern "C" void fn_80140748(u8* param_1) {
         idx = -1;
     }
     b = lbl_802C6A80 + (idx << 8);
-    fn_801D134C(0xabba0000);
-    while (fn_801D1314() != 0) {}
-    fn_801D134C(*(u32*)(b + 0xf8));
-    while (fn_801D1314() != 0) {}
+    DSPSendMailToDSP(0xabba0000);
+    while (DSPCheckMailToDSP() != 0) {}
+    DSPSendMailToDSP(*(u32*)(b + 0xf8));
+    while (DSPCheckMailToDSP() != 0) {}
 }
 
 extern "C" void fn_80140824(u8* p)

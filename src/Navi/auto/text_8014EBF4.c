@@ -58,3 +58,19 @@ extern "C" void fn_8014EC70(u8* p) {
     *(q + a) = lo;
 }
 
+#pragma scheduling 603
+extern "C" void fn_8014ED48(void) {
+    u32 i, j;
+    for (i = 0; i < 8; i++) {
+        for (j = 0; j < 16; j++) {
+            lbl_802E2400[i * 16 + j] = 0xff;
+        }
+    }
+    for (i = 0; i < 32; i++) {
+        lbl_802E2480[i] = 0xff;
+    }
+    for (i = 32; i < 64; i++) {
+        lbl_802E2480[i] = 0xff;
+    }
+}
+#pragma scheduling reset

@@ -1,4 +1,13 @@
 #include "types.h"
+extern u8 lbl_802EE640[][3];
+#include "dolphin/mtx.h"
+#include "JSystem/J3D/J3DTevBlock.h"
+#include "JSystem/J3D/J3DDrawBuffer.h"
+#include "JSystem/J3D/J3DMaterial.h"
+#include "JSystem/J3D/J3DPacket.h"
+#include "JSystem/J3D/J3DSys.h"
+#include "JSystem/J3D/J3DTexture.h"
+#include "dolphin/gd.h"
 // Navi Trackers (framework.dol) code that had no source file yet.
 // .text 0x801a53a0-0x801a7b40 (33 functions). split_file divides it into the game's real files.
 
@@ -19,7 +28,8 @@ extern "C" void fn_801A670C(u8* param_1, s32 param_2);
 extern "C" void fn_801A676C(u8* param_1, s32 param_2, u8 param_3);
 extern "C" void fn_801A6CEC(u8* param_1, s32 param_2);
 extern u8 lbl_802F0408[];
-extern u8 lbl_802EE470[];
+extern u8 lbl_802F0B08[32][3];
+extern u8 g_j3dSys[];
 extern u32* lbl_802FFA80;
 extern "C" void fn_8018F6A4(u32 a, f32 b, f32 c, f32 d);
 extern "C" void fn_8018F27C(u32 a, f32 b, f32 c, f32 d, f32 e, f32 f, f32 g);
@@ -41,7 +51,7 @@ extern "C" void fn_801A53A0(u8* param_1, u32 param_2) {
 }
 
 extern "C" void fn_801A598C(u8* param_1, s32 param_2) {
-    if (*(u32*)(lbl_802EE470 + 0x34) & 0x40000000) {
+    if (*(u32*)(g_j3dSys + 0x34) & 0x40000000) {
         fn_801A670C(param_1, param_2);
     } else {
         fn_801A66A8(param_1, param_2);
@@ -60,9 +70,36 @@ extern "C" BOOL fn_801A602C(u8* param_1) {
 }
 
 extern "C" void fn_80190684(void* param_1, u16 param_2);
-extern u8 lbl_802EE470[];
+extern u8 g_j3dSys[];
 extern "C" u16 fn_801A6050(void* param_1) {
     return *(u32*)((u8*)param_1 + 1);
+}
+
+extern u16 lbl_802EE5D4[][4];
+extern "C" void fn_801905F4(u32,void*);
+extern "C" void fn_8019054C(u32,u16,u16,u32);
+extern "C" void fn_801903A0(u32,u8,u8,u8,u8,f32,f32,f32,u8,u8,u8);
+extern "C" void fn_801907F0(void*,u32,u32);
+extern "C" void fn_80190758(u32,u32,u8);
+extern "C" void fn_801A605C(u32 id, u16* index) {
+    unsigned int n = *index;
+    ResTIMG* t = ((J3DSys*)g_j3dSys)->getTexture()->getResTIMG((u16)n);
+    lbl_802EE5D4[id][0] = t->mSizeX;
+    lbl_802EE5D4[id][1] = t->mSizeY;
+    GDOverflowCheck(20);
+    fn_801905F4(id, (u8*)t + t->mImageDataOffset);
+    fn_8019054C(id, t->mSizeX, t->mSizeY, t->mTextureFormat & 15);
+    fn_801903A0(id, t->mWrapS, t->mWrapT, t->mMinFilterType, t->mMagFilterType,
+                0.125f * t->mMinLOD, 0.125f * t->mMaxLOD, 0.01f * t->mLODBias,
+                t->mIsBiasClamp, t->mDoEdgeLOD, t->mIsMaxAnisotropy);
+    if (t->mPaletteFormat == 1) {
+        u32 size = 1;
+        if (t->mPaletteEntryCount > 16) size = 16;
+        GDOverflowCheck(20);
+        u32 addr = 0xf0000 + (id << 13);
+        fn_801907F0((u8*)t + t->mPaletteOffset, addr, size);
+        fn_80190758(id, addr, t->mLutFormat);
+    }
 }
 
 extern "C" void fn_801A6214(void* param_1, const u16* param_2) {
@@ -71,9 +108,61 @@ extern "C" void fn_801A6214(void* param_1, const u16* param_2) {
 
 extern "C" void fn_801A6238(u8* param_1) {
     if (*param_1 == 1) {
-        *(u8**)(lbl_802EE470 + 0x118) = param_1 + 4;
+        *(u8**)(g_j3dSys + 0x118) = param_1 + 4;
     } else {
-        *(u8**)(lbl_802EE470 + 0x118) = NULL;
+        *(u8**)(g_j3dSys + 0x118) = NULL;
+    }
+}
+
+#pragma use_lmw_stmw off
+extern "C" void fn_801A626C(void) {
+    u8 matrices[] = {30, 33, 36, 39, 42, 45, 48, 51, 54, 57, 60};
+    u32 i, j;
+    int k;
+    u32 row;
+    for (i = 0, row = 0; i < 11; i++, row += 231) {
+        for (j = 0; j < 21; j++) {
+            for (k = 0; k < 11; k++) {
+                u32 idx = k + (j * 11 + row);
+                lbl_802EE640[idx][0] = i;
+                lbl_802EE640[idx][1] = j;
+                lbl_802EE640[idx][2] = matrices[k];
+            }
+        }
+    }
+}
+#pragma use_lmw_stmw reset
+extern u8 J3DTevs_alphaCmpTable[][3];
+#pragma use_lmw_stmw off
+/**
+ * Fills J3DTevs_alphaCmpTable, which turns an alpha compare ID (see calcAlphaCmpID) back into its parts:
+ * the first comparison (GXCompare), the operator joining both (GXAlphaOp) and the second comparison.
+ * It's makeAlphaCmpTable of JSystem's J3DTevs.cpp.
+ */
+extern "C" void J3DTevs_makeAlphaCmpTable(void) {
+    u32 comp0, op, comp0Offset, opOffset;
+    for (comp0 = 0, comp0Offset = 0; comp0 < 8; comp0++, comp0Offset += 32) {
+        for (op = 0, opOffset = 0; op < 4; op++, opOffset += 8) {
+            for (u32 comp1 = 0; comp1 < 8; comp1++) {
+                u32 id = comp0Offset + opOffset + comp1;
+                J3DTevs_alphaCmpTable[id][0] = comp0;
+                J3DTevs_alphaCmpTable[id][1] = op;
+                J3DTevs_alphaCmpTable[id][2] = comp1;
+            }
+        }
+    }
+}
+#pragma use_lmw_stmw reset
+extern "C" void fn_801A652C(void) {
+    for (int i = 0; i < 2; i++) {
+        for (int j = 0; j < 8; j++) {
+            for (int k = 0; k < 2; k++) {
+                int index = ((j << 1) | (i << 4)) + k;
+                lbl_802F0B08[index][0] = i;
+                lbl_802F0B08[index][1] = j;
+                lbl_802F0B08[index][2] = k;
+            }
+        }
     }
 }
 
@@ -170,6 +259,104 @@ extern "C" void fn_801A73A4(u8* param_1) {
         }
     }
     *(u32*)(param_1 + 0x20) = 0;
+}
+
+extern "C" bool J3DMatPacket_isSame(void* matPacket, void* other);
+extern "C" void J3DMatPacket_addShapePacket(void* matPacket, void* shapePacket);
+#pragma use_lmw_stmw off
+// Adds a material packet to the draw buffer, in the list picked by the address of its first texture's image, so
+// materials that share a texture are drawn together. If the list already has a packet with the same material, that
+// one takes over this packet's shapes and FALSE is returned. Packets whose material has changed go in the first list
+// without being compared. JSystem's J3DDrawBuffer::entryMatSort.
+extern "C" BOOL J3DDrawBuffer_entryMatSort(J3DDrawBuffer* buffer, J3DMatPacket* matPacket) {
+    matPacket->drawClear();
+    matPacket->getShapePacket()->drawClear();
+    if (matPacket->mDiffFlag & J3DMatPacket::J3DMP_IsChanged) {
+        matPacket->mNextPacket = buffer->mBuffer[0];
+        buffer->mBuffer[0] = matPacket;
+        return TRUE;
+    }
+    J3DMaterial* material = matPacket->mMaterial;
+    J3DTexture* texture = ((J3DSys*)g_j3dSys)->mTexture;
+    J3DTevBlock* tevBlock = material->mTevBlock;
+    u16 texNo = tevBlock->getTexNo(0);
+    u32 hash;
+    if (texNo == 0xffff) {
+        hash = 0;
+    } else {
+        ResTIMG* image = &texture->mRes[texNo];
+        hash = ((u32)image + image->mImageDataOffset) >> 5;
+    }
+    u32 slot = hash & (buffer->mBufferSize - 1);
+    if (!buffer->mBuffer[slot]) {
+        buffer->mBuffer[slot] = matPacket;
+        return TRUE;
+    }
+    for (J3DMatPacket* packet = (J3DMatPacket*)buffer->mBuffer[slot]; packet; packet = (J3DMatPacket*)packet->mNextPacket) {
+        if (J3DMatPacket_isSame(packet, matPacket)) {
+            J3DMatPacket_addShapePacket(packet, matPacket->mShapePacket);
+            return FALSE;
+        }
+    }
+    matPacket->mNextPacket = buffer->mBuffer[slot];
+    buffer->mBuffer[slot] = matPacket;
+    return TRUE;
+}
+
+extern "C" BOOL fn_801A75E8(J3DDrawBuffer* buffer, J3DMatPacket* matPacket) {
+    J3DMaterialAnm* anm = matPacket->mMaterialAnm;
+    u32 slot = (u32)anm & (buffer->mBufferSize - 1);
+    if (!anm) {
+        return J3DDrawBuffer_entryMatSort(buffer, matPacket);
+    }
+    matPacket->drawClear();
+    matPacket->getShapePacket()->drawClear();
+    if (!buffer->mBuffer[slot]) {
+        buffer->mBuffer[slot] = matPacket;
+        return TRUE;
+    }
+    for (J3DMatPacket* packet = (J3DMatPacket*)buffer->mBuffer[slot]; packet; packet = (J3DMatPacket*)packet->mNextPacket) {
+        if (packet->mMaterialAnm == anm) {
+            J3DMatPacket_addShapePacket(packet, matPacket->mShapePacket);
+            return FALSE;
+        }
+    }
+    matPacket->mNextPacket = buffer->mBuffer[slot];
+    buffer->mBuffer[slot] = matPacket;
+    return TRUE;
+}
+
+#pragma use_lmw_stmw reset
+
+extern "C" BOOL fn_801A77D0(u8* buffer, u8* packet) {
+    *(u8**)(packet + 4) = NULL;
+    *(u8**)(packet + 8) = NULL;
+    u8* shape = *(u8**)(packet + 0x2c);
+    *(u8**)(shape + 4) = NULL;
+    *(u8**)(shape + 8) = NULL;
+    MtxPtr m = *(MtxPtr*)(buffer + 0x1c);
+    Vec pos;
+    pos.x = m[0][3];
+    pos.y = m[1][3];
+    pos.z = m[2][3];
+    Vec v = pos;
+    f32* row = (f32*)(g_j3dSys + 0x20);
+    f32 depth = -((v.z * row[2] + v.x * row[0]) + (lbl_80301D38 * row[3] + v.y * row[1]));
+    f32 step = *(f32*)(buffer + 0x18);
+    u32 index;
+    if (*(f32*)(buffer + 0x10) + step < depth) {
+        if (*(f32*)(buffer + 0x14) - step > depth) {
+            index = (u32)(depth / step);
+        } else {
+            index = *(u32*)(buffer + 4) - 1;
+        }
+    } else {
+        index = 0;
+    }
+    index = *(u32*)(buffer + 4) - 1 - index;
+    *(u8**)(packet + 4) = (*(u8***)buffer)[index];
+    (*(u8***)buffer)[index] = packet;
+    return TRUE;
 }
 
 extern "C" BOOL fn_801A78EC(u8* param_1, u8* param_2) {

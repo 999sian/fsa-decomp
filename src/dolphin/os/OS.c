@@ -12,7 +12,10 @@ DECL_SECT(".init") extern char _db_stack_end[];
 #define PAD3_BUTTON_ADDR        0x800030E4
 #define OS_DVD_DEVICECODE       0x800030E6
 #define DEBUGFLAG_ADDR          0x800030E8
-#define OS_DEBUG_ADDRESS_2      0x800030E9
+#define OS_PADSPEC_ADDR         0x800030E9 // copy of the BI2 pad spec, kept across restarts
+#define OS_DEVICECODE_GCAM      0x9000     // __OSDeviceCode on a GCAM (Triforce arcade) board
+#define OS_HID2_WPE             0x40000000 // HID2: write-gather pipe enable
+#define OS_CONSOLE_TYPE_MASK    0xF0000000 // retail / development / TDEV
 #define DB_EXCEPTIONRET_OFFSET  0xC
 #define DB_EXCEPTIONDEST_OFFSET 0x8
 #define MSR_RI_BIT              0x1E
@@ -274,32 +277,26 @@ static void InquiryCallback(s32 result, DVDCommandBlock* block)
 }
 
 /**
+ * Boots the Dolphin OS, once: reads the disc's debug settings (BI2), sets the arena (heap) bounds, starts
+ * every OS subsystem, reports the console over OSReport, then clears the arena and queries the disc drive.
+ *
  * @note Address: 0x800EB27C
  * @note Size: 0x3D8
  */
 void OSInit(void)
 {
-	/*
-	Initializes the Dolphin operating system.
-	    - most of the main operations get farmed out to other functions
-	    - loading debug info and setting up heap bounds largely happen here
-	    - a lot of OS reporting also gets controlled here
-	*/
-	// pretty sure this is the min(/max) amount of pointers etc for the stack to match
-	BI2Debug* DebugInfo;
+	BI2Debug* bi2;
 	void* debugArenaLo;
-	u32 inputConsoleType;
-	u32 tdev;
+	u32 consoleType;
+	u32 hwRevision;
 
-	// check if we've already done all this or not
-	if ((BOOL)AreWeInitialized == FALSE) { // fantastic name
-		AreWeInitialized = TRUE;           // flag to make sure we don't have to do this again
+	if ((BOOL)AreWeInitialized == FALSE) {
+		AreWeInitialized = TRUE;
 
-		// SYSTEM //
 		__OSStartTime = __OSGetSystemTime();
 		OSDisableInterrupts();
 
-		// set some PPC things
+		// stop and clear the performance counters
 		PPCMtmmcr0(0);
 		PPCMtmmcr1(0);
 		PPCMtpmc1(0);
@@ -309,49 +306,39 @@ void OSInit(void)
 		PPCDisableSpeculation();
 		PPCSetFpNonIEEEMode();
 
-		// DEBUG //
-		// load some DVD stuff
-		BI2DebugFlag = 0;                           // debug flag from the DVD BI2 header
-		BootInfo     = (OSBootInfo*)OS_BASE_CACHED; // set pointer to BootInfo
+		BI2DebugFlag = 0;
+		BootInfo     = (OSBootInfo*)OS_BASE_CACHED;
 
-		__DVDLongFileNameFlag = (u32)0; // flag to tell us whether we make it through the debug loading
+		__DVDLongFileNameFlag = (u32)0;
 
-		// time to grab a bunch of debug info from the DVD
-		// the address for where the BI2 debug info is, is stored at OS_BI2_DEBUG_ADDRESS
-		DebugInfo = (BI2Debug*)*((u32*)OS_BI2_DEBUG_ADDRESS);
+		bi2 = (BI2Debug*)*((u32*)OS_BI2_DEBUG_ADDRESS);
 
-		// if the debug info address exists, grab some debug info
-		if (DebugInfo != NULL) {
-			BI2DebugFlag               = &DebugInfo->debugFlag;     // debug flag from DVD BI2
-			__PADSpec                  = (u32)DebugInfo->padSpec;   // some other info from DVD BI2
-			*((u8*)DEBUGFLAG_ADDR)     = (u8)*BI2DebugFlag;         // store flag in mem
-			*((u8*)OS_DEBUG_ADDRESS_2) = (u8)__PADSpec;             // store other info in mem
-		} else if (BootInfo->arenaHi) {                             // if the top of the heap is already set
-			BI2DebugFlagHolder = (u32*)*((u8*)DEBUGFLAG_ADDR);      // grab whatever's stored at 0x800030E8
-			BI2DebugFlag       = (u32*)&BI2DebugFlagHolder;         // flag is then address of flag holder
-			__PADSpec          = (u32) * ((u8*)OS_DEBUG_ADDRESS_2); // pad spec is whatever's at 0x800030E9
+		if (bi2 != NULL) {
+			// keep a copy of both settings in low memory, for when BI2 is gone
+			BI2DebugFlag            = &bi2->debugFlag;
+			__PADSpec               = (u32)bi2->padSpec;
+			*((u8*)DEBUGFLAG_ADDR)  = (u8)*BI2DebugFlag;
+			*((u8*)OS_PADSPEC_ADDR) = (u8)__PADSpec;
+		} else if (BootInfo->arenaHi) {
+			// no BI2: use the copies
+			BI2DebugFlagHolder = (u32*)*((u8*)DEBUGFLAG_ADDR);
+			BI2DebugFlag       = (u32*)&BI2DebugFlagHolder;
+			__PADSpec          = (u32) * ((u8*)OS_PADSPEC_ADDR);
 		}
 
-		__DVDLongFileNameFlag = 1; // we made it through debug!
+		__DVDLongFileNameFlag = 1;
 
-		// HEAP //
-		// set up bottom of heap (ArenaLo)
-		// grab address from BootInfo if it exists, otherwise use default __ArenaLo
+		// the boot info's arena bounds override the linker's
 		OSSetArenaLo((BootInfo->arenaLo == NULL) ? __ArenaLo : BootInfo->arenaLo);
 
-		// if the input arenaLo is null, and debug flag location exists (and flag is < 2),
-		//     set arenaLo to just past the end of the db stack
+		// no debugger (flag < 2): the arena can start right after the debug stack, rounded up to 32 bytes
 		if ((BootInfo->arenaLo == NULL) && (BI2DebugFlag != 0) && (*BI2DebugFlag < 2)) {
 			debugArenaLo = (char*)(((u32)_db_stack_end + 0x1f) & ~0x1f);
 			OSSetArenaLo(debugArenaLo);
 		}
 
-		// set up top of heap (ArenaHi)
-		// grab address from BootInfo if it exists, otherwise use default __ArenaHi
 		OSSetArenaHi((BootInfo->arenaHi == NULL) ? __ArenaHi : BootInfo->arenaHi);
 
-		// OS INIT AND REPORT //
-		// initialise a whole bunch of OS stuff
 		OSExceptionInit();
 		__OSInitSystemCall();
 		OSInitAlarm();
@@ -365,12 +352,11 @@ void OSInit(void)
 		__OSInitSram();
 		__OSThreadInit();
 		__OSInitAudioSystem();
-		PPCMthid2(PPCMfhid2() & 0xBFFFFFFF);
+		PPCMthid2(PPCMfhid2() & ~OS_HID2_WPE);
 		if ((BOOL)__OSInIPL == FALSE) {
 			__OSInitMemoryProtection();
 		}
 
-		// begin OS reporting
 		OSReport("\nDolphin OS\n");
 #ifdef VERSION_G4SJ01_NT
 		OSReport("Kernel built : %s %s\n", "Nov 26 2003", "05:18:37");
@@ -379,26 +365,21 @@ void OSInit(void)
 #endif
 		OSReport("Console Type : ");
 
-		// this is a function in the same file, but it doesn't seem to match
-		// inputConsoleType = OSGetConsoleType();
-
-		// inputConsoleType = (BootInfo == NULL || (inputConsoleType = BootInfo->consoleType) == 0) ? 0x10000002 : BootInfo->consoleType;
-		if (BootInfo == NULL || (inputConsoleType = BootInfo->consoleType) == 0) {
-			inputConsoleType = OS_CONSOLE_ARTHUR; // default console type
+		// same as OSGetConsoleType(), but calling it doesn't match
+		if (BootInfo == NULL || (consoleType = BootInfo->consoleType) == 0) {
+			consoleType = OS_CONSOLE_ARTHUR;
 		} else {
-			inputConsoleType = BootInfo->consoleType;
+			consoleType = BootInfo->consoleType;
 		}
 
-		// work out what console type this corresponds to and report it
-		// consoleTypeSwitchHi = inputConsoleType & 0xF0000000;
-		switch (inputConsoleType & 0xF0000000) { // check "first" byte
+		switch (consoleType & OS_CONSOLE_TYPE_MASK) {
 		case OS_CONSOLE_RETAIL:
-			OSReport("Retail %d\n", inputConsoleType);
+			OSReport("Retail %d\n", consoleType);
 			break;
 		case OS_CONSOLE_DEVELOPMENT:
 		case OS_CONSOLE_TDEVKIT:
-			// consoleTypeSwitchLo = (inputConsoleType & 0x0FFFFFFF);
-			switch (inputConsoleType & 0x0FFFFFFF) { // if "first" byte is 2, check "the rest"
+			// SDK bug: the mask removes the top digit these constants all have, so only the default is ever reached
+			switch (consoleType & ~OS_CONSOLE_TYPE_MASK) {
 			case OS_CONSOLE_EMULATOR:
 				OSReport("Mac Emulator\n");
 				break;
@@ -411,38 +392,34 @@ void OSInit(void)
 			case OS_CONSOLE_MINNOW:
 				OSReport("EPPC Minnow\n");
 				break;
-			default: // if none of the above, just report the info we have
-				tdev = (u32)inputConsoleType & 0x0FFFFFFF;
-				OSReport("Development HW%d (%08x)\n", tdev - 3, inputConsoleType);
+			default:
+				hwRevision = (u32)consoleType & ~OS_CONSOLE_TYPE_MASK;
+				OSReport("Development HW%d (%08x)\n", hwRevision - 3, consoleType);
 				break;
 			}
 			break;
-		default: // if none of the above, just report the info we have
-			OSReport("%08x\n", inputConsoleType);
+		default:
+			OSReport("%08x\n", consoleType);
 			break;
 		}
 
-		// report memory size
 		OSReport("Memory %d MB\n", (u32)BootInfo->memorySize >> 0x14U);
-		// report heap bounds
 		OSReport("Arena : 0x%x - 0x%x\n", OSGetArenaLo(), OSGetArenaHi());
-		// report OS version
 		OSRegisterVersion(__OSVersion);
 
-		// if location of debug flag exists, and flag is >= 2, enable MetroTRKInterrupts
+		// a debugger is attached (flag >= 2)
 		if (BI2DebugFlag && ((*BI2DebugFlag) >= 2)) {
 			EnableMetroTRKInterrupts();
 		}
 
-		// free up memory and re-enable things
 		ClearArena();
 		OSEnableInterrupts();
 
-		// check if we can load OS from IPL; if not, grab it from DVD (?)
+		// find out which disc drive this is; InquiryCallback stores the answer in __OSDeviceCode
 		if ((BOOL)__OSInIPL == FALSE) {
 			DVDInit();
 			if ((BOOL)__OSIsGcam) {
-				__OSDeviceCode = 0x9000;
+				__OSDeviceCode = OS_DEVICECODE_GCAM;
 				return;
 			}
 			DCInvalidateRange(&DriveInfo, sizeof(DriveInfo));
@@ -484,6 +461,10 @@ void __OSDBJUMPEND(void);
 #define NOP 0x60000000
 
 /**
+ * Installs the CPU's exception vectors: copies OSExceptionVector to each exception's fixed address in low
+ * memory, with that exception's number patched in, then points every entry of the handler table at
+ * OSDefaultExceptionHandler. Exceptions the debugger (TRK) has taken over are left alone.
+ *
  * @note Address: 0x800EB654
  * @note Size: 0x280
  */
@@ -492,24 +473,22 @@ static void OSExceptionInit(void)
 	__OSException exception;
 	void* destAddr;
 
-	// These two vars help us change the exception number embedded
-	// in the exception handler code.
-	u32* opCodeAddr;
-	u32 oldOpCode;
+	// the instruction in OSExceptionVector that loads the exception number, and its unpatched opcode
+	u32* setNumberOp;
+	u32 oldSetNumberOp;
 
-	// Address range of the actual code to be copied.
-	u8* handlerStart;
-	u32 handlerSize;
+	// the code to copy
+	u8* vectorStart;
+	u32 vectorSize;
 
-	// Install the first level exception vector.
-	opCodeAddr   = (u32*)__OSEVSetNumber;
-	oldOpCode    = *opCodeAddr;
-	handlerStart = (u8*)__OSEVStart;
-	handlerSize  = (u32)((u8*)__OSEVEnd - (u8*)__OSEVStart);
+	setNumberOp    = (u32*)__OSEVSetNumber;
+	oldSetNumberOp = *setNumberOp;
+	vectorStart    = (u8*)__OSEVStart;
+	vectorSize     = (u32)((u8*)__OSEVEnd - (u8*)__OSEVStart);
 
-	// Install the DB integrator, only if we are the first OSInit to be run
+	// Install the debugger's entry point, unless an earlier OSInit already did (the boot ROM clears low memory)
 	destAddr = (void*)OSPhysicalToCached(OS_DBJUMPPOINT_ADDR);
-	if (*(u32*)destAddr == 0) // Lomem should be zero cleared only once by BS2
+	if (*(u32*)destAddr == 0)
 	{
 		DBPrintf("Installing OSDBIntegrator\n");
 		memcpy(destAddr, (void*)__OSDBINTSTART, (u32)__OSDBINTEND - (u32)__OSDBINTSTART);
@@ -518,51 +497,44 @@ static void OSExceptionInit(void)
 		ICInvalidateRange(destAddr, (u32)__OSDBINTEND - (u32)__OSDBINTSTART);
 	}
 
-	// Copy the right vector into the table
 	for (exception = 0; exception < __OS_EXCEPTION_MAX; exception++) {
 		if (BI2DebugFlag && (*BI2DebugFlag >= 2) && __DBIsExceptionMarked(exception)) {
-			// this DBPrintf is suspicious.
 			DBPrintf(">>> OSINIT: exception %d commandeered by TRK\n", exception);
 			continue;
 		}
 
-		// Modify the copy of code in text before transferring
-		// to the exception table.
-		*opCodeAddr = oldOpCode | exception;
+		// Patch the original in place, then copy it
+		*setNumberOp = oldSetNumberOp | exception;
 
-		// Modify opcodes at __DBVECTOR if necessary
 		if (__DBIsExceptionMarked(exception)) {
+			// jump to the debugger first
 			DBPrintf(">>> OSINIT: exception %d vectored to debugger\n", exception);
 			memcpy((void*)__DBVECTOR, (void*)__OSDBJUMPSTART, (u32)__OSDBJUMPEND - (u32)__OSDBJUMPSTART);
 		} else {
-			// make sure the opcodes are still nop
+			// undo the jump a previous exception may have needed
 			u32* ops = (u32*)__DBVECTOR;
-			int cb;
+			int offset;
 
-			for (cb = 0; cb < (u32)__OSDBJUMPEND - (u32)__OSDBJUMPSTART; cb += sizeof(u32)) {
+			for (offset = 0; offset < (u32)__OSDBJUMPEND - (u32)__OSDBJUMPSTART; offset += sizeof(u32)) {
 				*ops++ = NOP;
 			}
 		}
 
-		// Install the modified handler.
 		destAddr = (void*)OSPhysicalToCached(__OSExceptionLocations[(u32)exception]);
-		memcpy(destAddr, handlerStart, handlerSize);
-		DCFlushRangeNoSync(destAddr, handlerSize);
+		memcpy(destAddr, vectorStart, vectorSize);
+		DCFlushRangeNoSync(destAddr, vectorSize);
 		__sync();
-		ICInvalidateRange(destAddr, handlerSize);
+		ICInvalidateRange(destAddr, vectorSize);
 	}
 
-	// initialize pointer to exception table
 	OSExceptionTable = OSPhysicalToCached(OS_EXCEPTIONTABLE_ADDR);
 
-	// install default exception handlers
 	for (exception = 0; exception < __OS_EXCEPTION_MAX; exception++) {
 		__OSSetExceptionHandler(exception, OSDefaultExceptionHandler);
 	}
 
-	// restore the old opcode, so that we can re-start an application without
-	// downloading the text segments
-	*opCodeAddr = oldOpCode;
+	// Restore the patched opcode, so the application can be restarted without reloading its code
+	*setNumberOp = oldSetNumberOp;
 
 	DBPrintf("Exceptions initialized...\n");
 }

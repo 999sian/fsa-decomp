@@ -6,7 +6,6 @@ extern "C" void fn_80158D4C(void);
 extern "C" void fn_80142140(u32, u32, u32, u32);
 extern "C" void fn_80158D14(void);
 extern "C" void fn_801471D4(u32 a, u32 b, u32 c, u32 d) {
-    u32 buf[2];
     fn_80158D4C();
     fn_80142140(a, b, c, d);
     fn_80158D14();

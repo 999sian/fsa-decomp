@@ -1316,6 +1316,7 @@ typedef enum _GXBPRegs {
 	GX_BP_REG_COPYCLEARAR    = 0x4F,
 	GX_BP_REG_COPYCLEARGB    = 0x50,
 	GX_BP_REG_COPYCLEARZ     = 0x51,
+	GX_BP_REG_COPYEXECUTE    = 0x52, // writing it starts the copy
 	GX_BP_REG_COPYFILTER0    = 0x53,
 	GX_BP_REG_COPYFILTER1    = 0x54,
 
@@ -1759,6 +1760,50 @@ typedef enum _GXBPRasIRef {
 	GX_BP_RAS1_IREF_TXC3_END = 10,
 } GXBPRasIRef;
 
+// BP locators for raster 1 texture reference: what a pair of TEV stages takes as inputs.
+typedef enum _GXBPRasTRef {
+	// Texmap ID (even stage) [29-31]
+	GX_BP_RAS1_TREF_MAP_EVEN_ST  = 29,
+	GX_BP_RAS1_TREF_MAP_EVEN_END = 31,
+
+	// Texcoord ID (even stage) [26-28]
+	GX_BP_RAS1_TREF_TXC_EVEN_ST  = 26,
+	GX_BP_RAS1_TREF_TXC_EVEN_END = 28,
+
+	// Texture enable (even stage) [25-25]
+	GX_BP_RAS1_TREF_ENABLE_TEX_EVEN_ST  = 25,
+	GX_BP_RAS1_TREF_ENABLE_TEX_EVEN_END = 25,
+
+	// Color channel (even stage) [22-24]
+	GX_BP_RAS1_TREF_COLORCHAN_EVEN_ST  = 22,
+	GX_BP_RAS1_TREF_COLORCHAN_EVEN_END = 24,
+
+	// Texmap ID (odd stage) [17-19]
+	GX_BP_RAS1_TREF_MAP_ODD_ST  = 17,
+	GX_BP_RAS1_TREF_MAP_ODD_END = 19,
+
+	// Texcoord ID (odd stage) [14-16]
+	GX_BP_RAS1_TREF_TXC_ODD_ST  = 14,
+	GX_BP_RAS1_TREF_TXC_ODD_END = 16,
+
+	// Texture enable (odd stage) [13-13]
+	GX_BP_RAS1_TREF_ENABLE_TEX_ODD_ST  = 13,
+	GX_BP_RAS1_TREF_ENABLE_TEX_ODD_END = 13,
+
+	// Color channel (odd stage) [10-12]
+	GX_BP_RAS1_TREF_COLORCHAN_ODD_ST  = 10,
+	GX_BP_RAS1_TREF_COLORCHAN_ODD_END = 12,
+} GXBPRasTRef;
+
+// Color channel IDs the raster 1 texture reference takes (not the same as GXChannelID).
+typedef enum _GXBPRasColorChan {
+	GX_BP_RAS_COLORCHAN_COLOR0      = 0,
+	GX_BP_RAS_COLORCHAN_COLOR1      = 1,
+	GX_BP_RAS_COLORCHAN_ALPHA_BUMP  = 5,
+	GX_BP_RAS_COLORCHAN_ALPHA_BUMPN = 6,
+	GX_BP_RAS_COLORCHAN_ZERO        = 7,
+} GXBPRasColorChan;
+
 // BP locators for setup size.
 typedef enum _GXBPSUSSize {
 	// Use line offsets [13-13]
@@ -1853,6 +1898,43 @@ typedef enum _GXBPZControl {
 	GX_BP_ZCONTROL_BEFORE_TEX_ST  = 25,
 	GX_BP_ZCONTROL_BEFORE_TEX_END = 25,
 } GXBPZControl;
+
+// BP locators for the copy command.
+typedef enum _GXBPCopyExecute {
+	// Clear the EFB after copying [20-20]
+	GX_BP_COPYEXECUTE_CLEAR_ST  = 20,
+	GX_BP_COPYEXECUTE_CLEAR_END = 20,
+
+	// Copy to the XFB (1) or a texture (0) [17-17]
+	GX_BP_COPYEXECUTE_TO_XFB_ST  = 17,
+	GX_BP_COPYEXECUTE_TO_XFB_END = 17,
+
+	// Color conversion, a GXBPCopyConversion (textures only) [15-16]
+	GX_BP_COPYEXECUTE_CONVERSION_ST  = 15,
+	GX_BP_COPYEXECUTE_CONVERSION_END = 16,
+
+	// Scale vertically by GX_BP_REG_DISPCOPYSCALEY (XFB only) [21-21]
+	GX_BP_COPYEXECUTE_SCALE_Y_ST  = 21,
+	GX_BP_COPYEXECUTE_SCALE_Y_END = 21,
+
+	// Halve the width and height, for making mipmaps [22-22]
+	GX_BP_COPYEXECUTE_HALF_SCALE_ST  = 22,
+	GX_BP_COPYEXECUTE_HALF_SCALE_END = 22,
+
+	// Texture format, lower 3 bits [25-27]
+	GX_BP_COPYEXECUTE_TEX_FMT_LO_ST  = 25,
+	GX_BP_COPYEXECUTE_TEX_FMT_LO_END = 27,
+
+	// Texture format, highest bit [28-28]
+	GX_BP_COPYEXECUTE_TEX_FMT_HI_ST  = 28,
+	GX_BP_COPYEXECUTE_TEX_FMT_HI_END = 28,
+} GXBPCopyExecute;
+
+// How a copy to a texture converts the EFB's colors.
+typedef enum _GXBPCopyConversion {
+	GX_BP_COPY_CONVERSION_RGB = 2, // keep RGB
+	GX_BP_COPY_CONVERSION_YUV = 3, // convert RGB to YUV, for intensity formats
+} GXBPCopyConversion;
 
 // BP locators for field mask.
 typedef enum _GXBPFieldMask {

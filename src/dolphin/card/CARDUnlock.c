@@ -76,51 +76,54 @@ u32 exnor(u32 data, u32 lshift)
 }
 
 /**
- * @note Address: 0x800D5920
- * @note Size: 0x16C
+ * @brief Returns data with its 32 bits in reverse order (bit 0 becomes bit 31, and so on).
  */
 u32 bitrev(u32 data)
 {
-	u32 wk;
-	u32 i;
-	u32 k = 0;
-	u32 j = 1;
+	u32 reversed;
+	u32 bit;
+	u32 lowBitsDone = 0;
+	u32 rightShift  = 1;
 
-	wk = 0;
-	for (i = 0; i < 32; i++) {
-		if (i > 15) {
-			if (i == 31) {
-				wk |= (((data & (0x01 << 31)) >> 31) & 0x01);
+	reversed = 0;
+	for (bit = 0; bit < 32; bit++) {
+		if (bit > 15) {
+			// Upper half: bits 16..31 move right by 1, 3, 5, ... 31.
+			if (bit == 31) {
+				reversed |= (((data & (0x01 << 31)) >> 31) & 0x01);
 			} else {
-				wk |= ((data & (0x01 << i)) >> j);
-				j += 2;
+				reversed |= ((data & (0x01 << bit)) >> rightShift);
+				rightShift += 2;
 			}
 		} else {
-			wk |= ((data & (0x01 << i)) << (31 - i - k));
-			k++;
+			// Lower half: bits 0..15 move left by 31, 29, 27, ... 1.
+			reversed |= ((data & (0x01 << bit)) << (31 - bit - lowBitsDone));
+			lowBitsDone++;
 		}
 	}
-	return wk;
+	return reversed;
 }
 
 /**
- * @note Address: 0x800D5A8C
- * @note Size: 0x144
+ * Sends a read command during the unlock sequence and receives readLen bytes into buffer.
+ * What matters to the card is the address it's given: with mode 0, data is split up like a normal read address
+ * (the first, random one that seeds the scrambling); with any other mode its upper 16 bits are sent as they are.
+ * Returns CARD_RESULT_READY, or CARD_RESULT_NOCARD if any transfer fails.
  */
-s32 ReadArrayUnlock(s32 channel, u32 data, void* buffer, s32 rlen, s32 mode)
+s32 ReadArrayUnlock(s32 channel, u32 data, void* buffer, s32 readLen, s32 mode)
 {
 	CARDControl* card;
 	BOOL err;
 	u8 cmd[5];
 
 	card = &__CARDBlock[channel];
-	if (!EXISelect(channel, 0, 4)) {
+	if (!EXISelect(channel, 0, EXI_FREQ_16M)) {
 		return CARD_RESULT_NOCARD;
 	}
 
 	data &= 0xfffff000;
-	memset(cmd, 0, 5);
-	cmd[0] = 0x52;
+	memset(cmd, 0, sizeof(cmd));
+	cmd[0] = CARD_CMD_READ;
 	if (mode == 0) {
 		cmd[1] = SEC_AD1(data);
 		cmd[2] = SEC_AD2(data);
@@ -132,9 +135,10 @@ s32 ReadArrayUnlock(s32 channel, u32 data, void* buffer, s32 rlen, s32 mode)
 	}
 
 	err = FALSE;
-	err |= !EXIImmEx(channel, cmd, 5, 1);
-	err |= !EXIImmEx(channel, card->workArea->header.buffer, card->latency, 1);
-	err |= !EXIImmEx(channel, buffer, rlen, 0);
+	err |= !EXIImmEx(channel, cmd, sizeof(cmd), EXI_WRITE);
+	// Filler bytes that give the card time to respond.
+	err |= !EXIImmEx(channel, card->workArea->header.buffer, card->latency, EXI_WRITE);
+	err |= !EXIImmEx(channel, buffer, readLen, EXI_READ);
 	err |= !EXIDeselect(channel);
 
 	return err ? CARD_RESULT_NOCARD : CARD_RESULT_READY;
@@ -348,20 +352,21 @@ void InitCallback(void* dspTask)
 }
 
 /**
- * @note Address: 0x800D685C
- * @note Size: 0x324
+ * Finishes unlocking a memory card, once the DSP has computed the answer to the card's challenge.
+ * Sends the answer back in two 16-bit halves, each scrambled with the card's running key and followed by a random
+ * number of bytes to throw away, then checks that the card is unlocked and carries on with the mount.
  */
 void DoneCallback(void* dspTask)
 {
-	u8 rbuf[64];
+	u8 dummyBuf[64];
 	u32 data;
-	s32 dummy;
-	s32 rlen;
-	u32 rshift;
+	s32 dummyLen;
+	s32 readLen;
+	u32 shift;
 
-	u8 unk;
-	u32 wk, wk1;
-	u32 Ans2;
+	u8 status;
+	u32 key, feedback;
+	u32 answer;
 
 	s32 chan;
 	CARDControl* card;
@@ -379,41 +384,43 @@ void DoneCallback(void* dspTask)
 		}
 	}
 
+	// Same layout of the work area as in __CARDUnlock.
 	param  = (CARDDecodeParameters*)card->workArea;
 	input  = (u8*)((u8*)param + sizeof(CARDDecodeParameters));
 	input  = (u8*)OSRoundUp32B(input);
 	output = input + 32;
 
-	Ans2  = *(u32*)output;
-	dummy = DummyLen();
-	rlen  = dummy;
-	data  = ((Ans2 ^ card->scramble) & 0xffff0000);
-	if (ReadArrayUnlock(chan, data, rbuf, rlen, 1) < 0) {
+	answer   = *(u32*)output;
+	dummyLen = DummyLen();
+	readLen  = dummyLen;
+	data     = ((answer ^ card->scramble) & 0xffff0000);
+	if (ReadArrayUnlock(chan, data, dummyBuf, readLen, 1) < 0) {
 		EXIUnlock(chan);
 		__CARDMountCallback(chan, CARD_RESULT_NOCARD);
 		return;
 	}
 
-	rshift         = (u32)((dummy + 4 + card->latency) * 8 + 1);
-	wk             = exnor(card->scramble, rshift);
-	wk1            = ~(wk ^ (wk << 7) ^ (wk << 15) ^ (wk << 23));
-	card->scramble = (wk | ((wk1 >> 31) & 0x00000001));
+	// Advance the key by the number of bits transferred.
+	shift          = (u32)((dummyLen + 4 + card->latency) * 8 + 1);
+	key            = exnor(card->scramble, shift);
+	feedback       = ~(key ^ (key << 7) ^ (key << 15) ^ (key << 23));
+	card->scramble = (key | ((feedback >> 31) & 0x00000001));
 
-	dummy = DummyLen();
-	rlen  = dummy;
-	data  = (((Ans2 << 16) ^ card->scramble) & 0xffff0000);
-	if (ReadArrayUnlock(chan, data, rbuf, rlen, 1) < 0) {
+	dummyLen = DummyLen();
+	readLen  = dummyLen;
+	data     = (((answer << 16) ^ card->scramble) & 0xffff0000);
+	if (ReadArrayUnlock(chan, data, dummyBuf, readLen, 1) < 0) {
 		EXIUnlock(chan);
 		__CARDMountCallback(chan, CARD_RESULT_NOCARD);
 		return;
 	}
-	result = __CARDReadStatus(chan, &unk);
+	result = __CARDReadStatus(chan, &status);
 	if (!EXIProbe(chan)) {
 		EXIUnlock(chan);
 		__CARDMountCallback(chan, CARD_RESULT_NOCARD);
 		return;
 	}
-	if (result == CARD_RESULT_READY && !(unk & 0x40)) {
+	if (result == CARD_RESULT_READY && !(status & CARD_STATUS_UNLOCKED)) {
 		EXIUnlock(chan);
 		result = CARD_RESULT_IOERROR;
 	}

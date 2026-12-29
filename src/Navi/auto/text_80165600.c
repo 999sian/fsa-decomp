@@ -67,7 +67,7 @@ struct VObj_80165D44 {
 };
 
 extern "C" void* fn_8015A9A8(int, void*, int);
-extern "C" void* lbl_802FF540;
+extern "C" void* JKRHeap_sSystemHeap;
 extern "C" void* fn_80165D04(void* p);
 extern "C" s32 fn_80165850(void* p);
 extern "C" void fn_80164484(void* p);
@@ -81,7 +81,7 @@ extern u32 lbl_802FF65C;
 #pragma push
 #pragma use_lmw_stmw off
 extern "C" void* fn_8016579C(void* a, void* b, u32 c, u32 d, u32 e, u32 f, u32 g) {
-    void* p = fn_8015A9A8(0x54, lbl_802FF540, -4);
+    void* p = fn_8015A9A8(0x54, JKRHeap_sSystemHeap, -4);
     if (p != nullptr) {
         p = fn_80165D04(p);
         *(void**)((u8*)p + 0x28) = a;

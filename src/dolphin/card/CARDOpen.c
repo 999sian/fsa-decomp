@@ -48,26 +48,29 @@ s32 __CARDAccess(CARDControl* card, CARDDir* entry)
 }
 
 /**
- * @note Address: 0x800D9718
- * @note Size: 0x134
+ * Checks whether the running game may write to a file. The file's owner always may; otherwise the
+ * file must be marked global (no game or company code) or company-wide (no game code, same company).
+ * Returns CARD_RESULT_READY, or the error from __CARDAccess.
  */
 s32 __CARDIsWritable(CARDControl* card, CARDDir* entry)
 {
 	const DVDDiskID* diskID = card->diskID;
 	s32 result;
-	u8 perm;
+	u8 permission;
 
 	result = __CARDAccess(card, entry);
 	if (result == CARD_RESULT_NOPERM) {
-		perm = (u8)(entry->permission & __CARDPermMask);
+		permission = (u8)(entry->permission & __CARDPermMask);
 
-		if ((perm & 0x20)
-		    && (memcmp(entry->gameName, __CARDDiskNone.gameName, 4) == 0 && memcmp(entry->company, __CARDDiskNone.company, 2) == 0)) {
+		if ((permission & CARD_ATTR_GLOBAL)
+		    && (memcmp(entry->gameName, __CARDDiskNone.gameName, sizeof(entry->gameName)) == 0
+		        && memcmp(entry->company, __CARDDiskNone.company, sizeof(entry->company)) == 0)) {
 			return CARD_RESULT_READY;
 		}
 
-		if ((perm & 0x40)
-		    && (memcmp(entry->gameName, __CARDDiskNone.gameName, 4) == 0 && memcmp(entry->company, diskID->company, 2) == 0)) {
+		if ((permission & CARD_ATTR_COMPANY)
+		    && (memcmp(entry->gameName, __CARDDiskNone.gameName, sizeof(entry->gameName)) == 0
+		        && memcmp(entry->company, diskID->company, sizeof(entry->company)) == 0)) {
 			return CARD_RESULT_READY;
 		}
 	}
@@ -75,6 +78,9 @@ s32 __CARDIsWritable(CARDControl* card, CARDDir* entry)
 }
 
 /**
+ * Checks whether the running game may read a memory card file: any file it may write, and any other
+ * game's file that is marked public. Returns CARD_RESULT_READY if it may.
+ *
  * @note Address: 0x800D984C
  * @note Size: 0xF4
  */
@@ -82,7 +88,7 @@ s32 __CARDIsReadable(CARDControl* card, CARDDir* entry)
 {
 	s32 result = __CARDIsWritable(card, entry);
 
-	if (result == CARD_RESULT_NOPERM && (entry->permission & 0x4)) {
+	if (result == CARD_RESULT_NOPERM && (entry->permission & CARD_ATTR_PUBLIC)) {
 		return CARD_RESULT_READY;
 	}
 
@@ -121,14 +127,14 @@ static s32 __CARDGetFileNo(CARDControl* card, char* fileName, s32* outFileNo)
 }
 
 /**
- * @note Address: 0x800D9940
- * @note Size: 0x11C
+ * Opens the current game's file called fileName on the memory card in slot chan, and fills in fileInfo for the calls
+ * that read, write or close it. Returns a CARD_RESULT code; on failure fileInfo->chan is left at -1.
  */
 s32 CARDOpen(s32 chan, char* fileName, CARDFileInfo* fileInfo)
 {
 	CARDControl* card;
-	CARDDirectoryBlock* dir;
-	CARDDir* ent;
+	CARDDirectoryBlock* dirBlock;
+	CARDDir* entry;
 	s32 result;
 	s32 fileNo;
 
@@ -139,15 +145,15 @@ s32 CARDOpen(s32 chan, char* fileName, CARDFileInfo* fileInfo)
 	}
 	result = __CARDGetFileNo(card, fileName, &fileNo);
 	if (0 <= result) {
-		dir = __CARDGetDirBlock(card);
-		ent = &dir->entries[fileNo];
-		if (!CARDIsValidBlockNo(card, ent->startBlock)) {
+		dirBlock = __CARDGetDirBlock(card);
+		entry    = &dirBlock->entries[fileNo];
+		if (!CARDIsValidBlockNo(card, entry->startBlock)) {
 			result = CARD_RESULT_BROKEN;
 		} else {
 			fileInfo->chan   = chan;
 			fileInfo->fileNo = fileNo;
 			fileInfo->offset = 0;
-			fileInfo->iBlock = ent->startBlock;
+			fileInfo->iBlock = entry->startBlock;
 		}
 	}
 	return __CARDPutControlBlock(card, result);

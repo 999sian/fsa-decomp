@@ -88,20 +88,21 @@ void GXSetDispCopyDst(u16 width, u16 height)
 }
 
 /**
- * @note Address: 0x800E5D70
- * @note Size: 0x130
+ * Sets the size and format of the texture that GXCopyTex makes from the EFB. With useMIPmap, the copy is
+ * scaled down to half the width and height of its source. Nothing is sent to the hardware until GXCopyTex.
  */
 void GXSetTexCopyDst(u16 width, u16 height, GXTexFmt format, GXBool useMIPmap)
 {
-	u32 sp20, sp1C, sp18;
-	u32 value;
-	u8 depthRelated;
+	u32 rowTiles, colTiles, planes;
+	u32 formatHighBit;
+	u8 copyFormat;
 
-	gx->cpTexZ = GX_NONE;
+	gx->cpTexZ = GX_FALSE;
 
-	depthRelated = format & 0xf;
+	// The hardware's format number is the format without its Z (0x10) and copy (0x20) flags, except for Z16
+	copyFormat = format & 0xf;
 	if (format == GX_TF_Z16) {
-		depthRelated = 0xb;
+		copyFormat = 0xb;
 	}
 
 	switch (format) {
@@ -109,30 +110,30 @@ void GXSetTexCopyDst(u16 width, u16 height, GXTexFmt format, GXBool useMIPmap)
 	case GX_TF_I8:
 	case GX_TF_IA4:
 	case GX_TF_IA8:
-	case GX_CTF_A8:
-		GX_SET_REG(gx->cpTex, 3, 15, 16);
+	case GX_CTF_YUVA8:
+		GX_SET_REG(gx->cpTex, GX_BP_COPY_CONVERSION_YUV, GX_BP_COPYEXECUTE_CONVERSION_ST, GX_BP_COPYEXECUTE_CONVERSION_END);
 		break;
 	default:
-		GX_SET_REG(gx->cpTex, 2, 15, 16);
+		GX_SET_REG(gx->cpTex, GX_BP_COPY_CONVERSION_RGB, GX_BP_COPYEXECUTE_CONVERSION_ST, GX_BP_COPYEXECUTE_CONVERSION_END);
 		break;
 	}
 
 	gx->cpTexZ = (format & 0x10) == 0x10;
 
-	value = depthRelated >> 3;
+	formatHighBit = copyFormat >> 3;
 
-	GX_SET_REG(gx->cpTex, value, 28, 28);
+	GX_SET_REG(gx->cpTex, formatHighBit, GX_BP_COPYEXECUTE_TEX_FMT_HI_ST, GX_BP_COPYEXECUTE_TEX_FMT_HI_END);
 
-	depthRelated &= 7;
+	copyFormat &= 7;
 
-	__GetImageTileCount(format, width, height, &sp20, &sp1C, &sp18);
+	__GetImageTileCount(format, width, height, &rowTiles, &colTiles, &planes);
 
-	gx->cpTexStride = GX_NONE;
-	GX_SET_REG(gx->cpTexStride, sp20 * sp18, 22, 31);
-	GX_SET_REG(gx->cpTexStride, 0x4D, 0, 7);
+	gx->cpTexStride = 0;
+	GX_SET_REG(gx->cpTexStride, rowTiles * planes, 22, 31);
+	GX_SET_REG(gx->cpTexStride, GX_BP_REG_DISPCOPYSTRIDE, 0, 7);
 
-	GX_SET_REG(gx->cpTex, useMIPmap, 22, 22);
-	GX_SET_REG(gx->cpTex, depthRelated, 25, 27);
+	GX_SET_REG(gx->cpTex, useMIPmap, GX_BP_COPYEXECUTE_HALF_SCALE_ST, GX_BP_COPYEXECUTE_HALF_SCALE_END);
+	GX_SET_REG(gx->cpTex, copyFormat, GX_BP_COPYEXECUTE_TEX_FMT_LO_ST, GX_BP_COPYEXECUTE_TEX_FMT_LO_END);
 }
 
 /**
@@ -159,9 +160,11 @@ void GXSetCopyClamp(GXFBClamp clamp)
 	GX_SET_REG(gx->cpTex, clamp2, 30, 30);
 }
 
+// A copy's vertical scale as the hardware takes it: EFB lines per XFB line, 1.8 fixed point (0x100: no scaling).
+#define GX_COPY_YSCALE(yScale) ((u32)(256.0f / (yScale)) & 0x1FF)
+
 /**
- * @note Address: N/A
- * @note Size: 0x58
+ * How many XFB lines a copy of `height` EFB lines makes, at a GX_COPY_YSCALE scale. At most 0x400.
  */
 static u32 __GXGetNumXfbLines(u32 height, u32 scale)
 {
@@ -203,66 +206,69 @@ u16 GXGetNumXfbLines(const u16 efbHeight, f32 yScale)
 }
 
 /**
- * @note Address: 0x800E5FAC
- * @note Size: 0x238
+ * Finds the vertical scale (for GXSetDispCopyYScale) that copies efbHeight lines to about xfbHeight lines.
+ * The hardware rounds the scale, so the plain ratio can miss: the height it's computed from is lowered while the
+ * copy has too many lines, then raised while it has too few. When raised, the last scale that was still short of
+ * xfbHeight is returned, so the copy never has more lines than asked for.
  */
 f32 GXGetYScaleFactor(u16 efbHeight, u16 xfbHeight)
 {
 	u32 scale;
-	u32 height1;
-	u32 height2;
-	f32 scale2;
-	f32 scale1;
+	u32 targetHeight;
+	u32 numLines;
+	f32 result;
+	f32 yScale;
 
-	height1 = xfbHeight;
-	scale1  = (f32)xfbHeight / (f32)efbHeight;
-	scale   = (u32)(256.0f / scale1) & 0x1FF;
-	height2 = __GXGetNumXfbLines(efbHeight, scale);
+	targetHeight = xfbHeight;
+	yScale       = (f32)xfbHeight / (f32)efbHeight;
+	scale        = GX_COPY_YSCALE(yScale);
+	numLines     = __GXGetNumXfbLines(efbHeight, scale);
 
-	while (height2 > xfbHeight) {
-		height1--;
-		scale1  = (f32)height1 / (f32)efbHeight;
-		scale   = (u32)(256.0f / scale1) & 0x1FF;
-		height2 = __GXGetNumXfbLines(efbHeight, scale);
+	while (numLines > xfbHeight) {
+		targetHeight--;
+		yScale   = (f32)targetHeight / (f32)efbHeight;
+		scale    = GX_COPY_YSCALE(yScale);
+		numLines = __GXGetNumXfbLines(efbHeight, scale);
 	}
 
-	scale2 = scale1;
-	while (height2 < xfbHeight) {
-		scale2 = scale1;
-		height1++;
-		scale1  = (f32)height1 / (f32)efbHeight;
-		scale   = (u32)(256.0f / scale1) & 0x1FF;
-		height2 = __GXGetNumXfbLines(efbHeight, scale);
+	result = yScale;
+	while (numLines < xfbHeight) {
+		result = yScale;
+		targetHeight++;
+		yScale   = (f32)targetHeight / (f32)efbHeight;
+		scale    = GX_COPY_YSCALE(yScale);
+		numLines = __GXGetNumXfbLines(efbHeight, scale);
 	}
 
-	return scale2;
+	return result;
 }
 
 /**
- * @note Address: 0x800E61E4
- * @note Size: 0xCC
+ * Sets how much a copy from the EFB to the XFB is stretched vertically (1.0: not at all).
+ * Returns how many XFB lines the current display copy source makes at that scale.
  */
-u32 GXSetDispCopyYScale(f32 vertScale)
+u32 GXSetDispCopyYScale(f32 yScale)
 {
 	u32 scale;
-	GXBool check;
-	u32 height;
+	GXBool doScale;
+	u32 efbHeight;
 	u32 reg;
 
-	scale = (u32)(256.0f / vertScale) & 0x1FF;
-	check = (scale != 0x100);
+	scale   = GX_COPY_YSCALE(yScale);
+	doScale = (scale != 0x100);
 
 	reg = 0;
 	GX_SET_REG(reg, scale, 23, 31);
-	GX_SET_REG(reg, 0x4E, 0, 7);
+	GX_SET_REG(reg, GX_BP_REG_DISPCOPYSCALEY, 0, 7);
 	GX_BP_LOAD_REG(reg);
 	gx->bpSentNot = GX_FALSE;
 
-	GX_SET_REG(gx->cpDisp, check, 21, 21);
+	GX_SET_REG(gx->cpDisp, doScale, GX_BP_COPYEXECUTE_SCALE_Y_ST, GX_BP_COPYEXECUTE_SCALE_Y_END);
 
-	height = (gx->cpDispSize >> 10 & 0x3FF) + 1;
+	// The register holds the height minus 1.
+	efbHeight = (gx->cpDispSize >> 10 & 0x3FF) + 1;
 
-	return __GXGetNumXfbLines(height, scale);
+	return __GXGetNumXfbLines(efbHeight, scale);
 }
 
 /**
@@ -292,89 +298,93 @@ void GXSetCopyClear(GXColor clearColor, u32 clearZ)
 }
 
 /**
- * @note Address: 0x800E6328
- * @note Size: 0x208
+ * Sets how EFB pixels are filtered when they're copied to the XFB or a texture.
+ * useAA: samplePattern gives the x and y of the 3 samples of 4 pixels (0-11, in 1/12 of a pixel) for
+ * antialiasing; otherwise all are at the pixel's center.
+ * doVertFilt: vFilt gives the weights (64 is 1.0) that blend a line with its neighbours to reduce flicker: 2 for
+ * the line above, 3 for the line itself, 2 for the line below. Otherwise only the line itself counts.
  */
 void GXSetCopyFilter(GXBool useAA, u8 samplePattern[12][2], GXBool doVertFilt, u8 vFilt[7])
 {
-	u32 vals[4];
-	u32 unk1;
-	u32 unk2;
+	u32 sampleRegs[4];
+	u32 vertFiltReg0;
+	u32 vertFiltReg1;
 
 	if (useAA) {
-		vals[0] = 0;
-		GX_SET_REG(vals[0], samplePattern[0][0], 28, 31);
-		GX_SET_REG(vals[0], samplePattern[0][1], 24, 27);
-		GX_SET_REG(vals[0], samplePattern[1][0], 20, 23);
-		GX_SET_REG(vals[0], samplePattern[1][1], 16, 19);
-		GX_SET_REG(vals[0], samplePattern[2][0], 12, 15);
-		GX_SET_REG(vals[0], samplePattern[2][1], 8, 11);
-		GX_SET_REG(vals[0], 1, 0, 7);
+		sampleRegs[0] = 0;
+		GX_SET_REG(sampleRegs[0], samplePattern[0][0], 28, 31);
+		GX_SET_REG(sampleRegs[0], samplePattern[0][1], 24, 27);
+		GX_SET_REG(sampleRegs[0], samplePattern[1][0], 20, 23);
+		GX_SET_REG(sampleRegs[0], samplePattern[1][1], 16, 19);
+		GX_SET_REG(sampleRegs[0], samplePattern[2][0], 12, 15);
+		GX_SET_REG(sampleRegs[0], samplePattern[2][1], 8, 11);
+		GX_SET_REG(sampleRegs[0], GX_BP_REG_DISPCOPYFILTER0, 0, 7);
 
-		vals[1] = 0;
-		GX_SET_REG(vals[1], samplePattern[3][0], 28, 31);
-		GX_SET_REG(vals[1], samplePattern[3][1], 24, 27);
-		GX_SET_REG(vals[1], samplePattern[4][0], 20, 23);
-		GX_SET_REG(vals[1], samplePattern[4][1], 16, 19);
-		GX_SET_REG(vals[1], samplePattern[5][0], 12, 15);
-		GX_SET_REG(vals[1], samplePattern[5][1], 8, 11);
-		GX_SET_REG(vals[1], 2, 0, 7);
+		sampleRegs[1] = 0;
+		GX_SET_REG(sampleRegs[1], samplePattern[3][0], 28, 31);
+		GX_SET_REG(sampleRegs[1], samplePattern[3][1], 24, 27);
+		GX_SET_REG(sampleRegs[1], samplePattern[4][0], 20, 23);
+		GX_SET_REG(sampleRegs[1], samplePattern[4][1], 16, 19);
+		GX_SET_REG(sampleRegs[1], samplePattern[5][0], 12, 15);
+		GX_SET_REG(sampleRegs[1], samplePattern[5][1], 8, 11);
+		GX_SET_REG(sampleRegs[1], GX_BP_REG_DISPCOPYFILTER1, 0, 7);
 
-		vals[2] = 0;
-		GX_SET_REG(vals[2], samplePattern[6][0], 28, 31);
-		GX_SET_REG(vals[2], samplePattern[6][1], 24, 27);
-		GX_SET_REG(vals[2], samplePattern[7][0], 20, 23);
-		GX_SET_REG(vals[2], samplePattern[7][1], 16, 19);
-		GX_SET_REG(vals[2], samplePattern[8][0], 12, 15);
-		GX_SET_REG(vals[2], samplePattern[8][1], 8, 11);
-		GX_SET_REG(vals[2], 3, 0, 7);
+		sampleRegs[2] = 0;
+		GX_SET_REG(sampleRegs[2], samplePattern[6][0], 28, 31);
+		GX_SET_REG(sampleRegs[2], samplePattern[6][1], 24, 27);
+		GX_SET_REG(sampleRegs[2], samplePattern[7][0], 20, 23);
+		GX_SET_REG(sampleRegs[2], samplePattern[7][1], 16, 19);
+		GX_SET_REG(sampleRegs[2], samplePattern[8][0], 12, 15);
+		GX_SET_REG(sampleRegs[2], samplePattern[8][1], 8, 11);
+		GX_SET_REG(sampleRegs[2], GX_BP_REG_DISPCOPYFILTER2, 0, 7);
 
-		vals[3] = 0;
-		GX_SET_REG(vals[3], samplePattern[9][0], 28, 31);
-		GX_SET_REG(vals[3], samplePattern[9][1], 24, 27);
-		GX_SET_REG(vals[3], samplePattern[10][0], 20, 23);
-		GX_SET_REG(vals[3], samplePattern[10][1], 16, 19);
-		GX_SET_REG(vals[3], samplePattern[11][0], 12, 15);
-		GX_SET_REG(vals[3], samplePattern[11][1], 8, 11);
-		GX_SET_REG(vals[3], 4, 0, 7);
+		sampleRegs[3] = 0;
+		GX_SET_REG(sampleRegs[3], samplePattern[9][0], 28, 31);
+		GX_SET_REG(sampleRegs[3], samplePattern[9][1], 24, 27);
+		GX_SET_REG(sampleRegs[3], samplePattern[10][0], 20, 23);
+		GX_SET_REG(sampleRegs[3], samplePattern[10][1], 16, 19);
+		GX_SET_REG(sampleRegs[3], samplePattern[11][0], 12, 15);
+		GX_SET_REG(sampleRegs[3], samplePattern[11][1], 8, 11);
+		GX_SET_REG(sampleRegs[3], GX_BP_REG_DISPCOPYFILTER3, 0, 7);
 	} else {
-		vals[0] = 0x01666666;
-		vals[1] = 0x02666666;
-		vals[2] = 0x03666666;
-		vals[3] = 0x04666666;
+		// Every x and y is 6, the center.
+		sampleRegs[0] = GX_BP_REG_DISPCOPYFILTER0 << 24 | 0x666666;
+		sampleRegs[1] = GX_BP_REG_DISPCOPYFILTER1 << 24 | 0x666666;
+		sampleRegs[2] = GX_BP_REG_DISPCOPYFILTER2 << 24 | 0x666666;
+		sampleRegs[3] = GX_BP_REG_DISPCOPYFILTER3 << 24 | 0x666666;
 	}
 
-	GX_BP_LOAD_REG(vals[0]);
-	GX_BP_LOAD_REG(vals[1]);
-	GX_BP_LOAD_REG(vals[2]);
-	GX_BP_LOAD_REG(vals[3]);
+	GX_BP_LOAD_REG(sampleRegs[0]);
+	GX_BP_LOAD_REG(sampleRegs[1]);
+	GX_BP_LOAD_REG(sampleRegs[2]);
+	GX_BP_LOAD_REG(sampleRegs[3]);
 
-	unk1 = 0;
-	GX_SET_REG(unk1, 0x53, 0, 7);
-	unk2 = 0;
-	GX_SET_REG(unk2, 0x54, 0, 7);
+	vertFiltReg0 = 0;
+	GX_SET_REG(vertFiltReg0, GX_BP_REG_COPYFILTER0, 0, 7);
+	vertFiltReg1 = 0;
+	GX_SET_REG(vertFiltReg1, GX_BP_REG_COPYFILTER1, 0, 7);
 
 	if (doVertFilt) {
-		GX_SET_REG(unk1, vFilt[0], 26, 31);
-		GX_SET_REG(unk1, vFilt[1], 20, 25);
-		GX_SET_REG(unk1, vFilt[2], 14, 19);
-		GX_SET_REG(unk1, vFilt[3], 8, 13);
-		GX_SET_REG(unk2, vFilt[4], 26, 31);
-		GX_SET_REG(unk2, vFilt[5], 20, 25);
-		GX_SET_REG(unk2, vFilt[6], 14, 19);
+		GX_SET_REG(vertFiltReg0, vFilt[0], 26, 31);
+		GX_SET_REG(vertFiltReg0, vFilt[1], 20, 25);
+		GX_SET_REG(vertFiltReg0, vFilt[2], 14, 19);
+		GX_SET_REG(vertFiltReg0, vFilt[3], 8, 13);
+		GX_SET_REG(vertFiltReg1, vFilt[4], 26, 31);
+		GX_SET_REG(vertFiltReg1, vFilt[5], 20, 25);
+		GX_SET_REG(vertFiltReg1, vFilt[6], 14, 19);
 
 	} else {
-		GX_SET_REG(unk1, 0, 26, 31);
-		GX_SET_REG(unk1, 0, 20, 25);
-		GX_SET_REG(unk1, 21, 14, 19);
-		GX_SET_REG(unk1, 22, 8, 13);
-		GX_SET_REG(unk2, 21, 26, 31);
-		GX_SET_REG(unk2, 0, 20, 25);
-		GX_SET_REG(unk2, 0, 14, 19);
+		GX_SET_REG(vertFiltReg0, 0, 26, 31);
+		GX_SET_REG(vertFiltReg0, 0, 20, 25);
+		GX_SET_REG(vertFiltReg0, 21, 14, 19);
+		GX_SET_REG(vertFiltReg0, 22, 8, 13);
+		GX_SET_REG(vertFiltReg1, 21, 26, 31);
+		GX_SET_REG(vertFiltReg1, 0, 20, 25);
+		GX_SET_REG(vertFiltReg1, 0, 14, 19);
 	}
 
-	GX_BP_LOAD_REG(unk1);
-	GX_BP_LOAD_REG(unk2);
+	GX_BP_LOAD_REG(vertFiltReg0);
+	GX_BP_LOAD_REG(vertFiltReg1);
 
 	gx->bpSentNot = GX_FALSE;
 }
@@ -389,32 +399,37 @@ void GXSetDispCopyGamma(GXGamma gamma)
 }
 
 /**
- * @note Address: 0x800E6544
- * @note Size: 0x168
+ * @brief Copies the embedded frame buffer to the external frame buffer at dest, using the source area, size,
+ * stride and filters set beforehand. With doClear, also clears the EFB to the copy clear color and Z.
+ *
+ * The pixel engine registers that would get in the way of the copy are overridden for its duration, then
+ * reloaded from their shadow copies in gx.
  */
 void GXCopyDisp(void* dest, GXBool doClear)
 {
 	u32 reg;
-	u32 newDest;
-	GXBool check;
+	u32 physAddr;
+	GXBool changedZControl;
 
 	if (doClear) {
+		// The clear has to reach every pixel: Z test always passes, no blending or logic op.
 		reg = gx->zmode;
-		GX_SET_REG(reg, 1, 31, 31);
-		GX_SET_REG(reg, 7, 28, 30);
+		GX_SET_REG(reg, GX_TRUE, GX_BP_ZMODE_TEST_ENABLE_ST, GX_BP_ZMODE_TEST_ENABLE_END);
+		GX_SET_REG(reg, GX_ALWAYS, GX_BP_ZMODE_COMPARE_ST, GX_BP_ZMODE_COMPARE_END);
 		GX_BP_LOAD_REG(reg);
 
 		reg = gx->cmode0;
-		GX_SET_REG(reg, 0, 31, 31);
-		GX_SET_REG(reg, 0, 30, 30);
+		GX_SET_REG(reg, GX_FALSE, GX_BP_BLENDMODE_ENABLE_ST, GX_BP_BLENDMODE_ENABLE_END);
+		GX_SET_REG(reg, GX_FALSE, GX_BP_BLENDMODE_LOGIC_OP_ST, GX_BP_BLENDMODE_LOGIC_OP_END);
 		GX_BP_LOAD_REG(reg);
 	}
 
-	check = GX_FALSE;
-	if ((doClear || (gx->peCtrl & 0x7) == 3) && (gx->peCtrl >> 6 & 0x1) == 1) {
-		check = GX_TRUE;
-		reg   = gx->peCtrl;
-		GX_SET_REG(reg, 0, 25, 25);
+	// Turn off "Z compare before texturing" if it is on.
+	changedZControl = GX_FALSE;
+	if ((doClear || (gx->peCtrl & 0x7) == GX_PF_Z24) && (gx->peCtrl >> 6 & 0x1) == GX_TRUE) {
+		changedZControl = GX_TRUE;
+		reg             = gx->peCtrl;
+		GX_SET_REG(reg, GX_FALSE, GX_BP_ZCONTROL_BEFORE_TEX_ST, GX_BP_ZCONTROL_BEFORE_TEX_END);
 		GX_BP_LOAD_REG(reg);
 	}
 
@@ -422,15 +437,17 @@ void GXCopyDisp(void* dest, GXBool doClear)
 	GX_BP_LOAD_REG(gx->cpDispSize);
 	GX_BP_LOAD_REG(gx->cpDispStride);
 
-	newDest = (u32)dest & 0x3FFFFFFF;
-	reg     = 0;
-	GX_SET_REG(reg, newDest >> 5, 11, 31);
-	GX_SET_REG(reg, 0x4B, 0, 7);
+	// The destination is a physical address in units of 32 bytes.
+	physAddr = (u32)dest & 0x3FFFFFFF;
+	reg      = 0;
+	GX_SET_REG(reg, physAddr >> 5, 11, 31);
+	GX_SET_REG(reg, GX_BP_REG_TEXCOPYDST, 0, 7);
 	GX_BP_LOAD_REG(reg);
 
+	// Bit 20: clear after copying. Bit 17: display copy rather than texture copy.
 	GX_SET_REG(gx->cpDisp, doClear, 20, 20);
-	GX_SET_REG(gx->cpDisp, 1, 17, 17);
-	GX_SET_REG(gx->cpDisp, 0x52, 0, 7);
+	GX_SET_REG(gx->cpDisp, GX_TRUE, 17, 17);
+	GX_SET_REG(gx->cpDisp, GX_BP_REG_COPYEXECUTE, 0, 7);
 	GX_BP_LOAD_REG(gx->cpDisp);
 
 	if (doClear) {
@@ -438,7 +455,7 @@ void GXCopyDisp(void* dest, GXBool doClear)
 		GX_BP_LOAD_REG(gx->cmode0);
 	}
 
-	if (check) {
+	if (changedZControl) {
 		GX_BP_LOAD_REG(gx->peCtrl);
 	}
 
@@ -446,57 +463,61 @@ void GXCopyDisp(void* dest, GXBool doClear)
 }
 
 /**
- * @note Address: 0x800E66AC
- * @note Size: 0x18C
+ * Copies the part of the EFB set by GXSetTexCopySrc to a texture at dest, in the format set by GXSetTexCopyDst.
+ * doClear: also clears that part of the EFB to the GXSetCopyClear color and Z. Clearing needs the Z test on and
+ * always passing, and no blending, so those are set for the copy and put back after it.
+ * A Z texture is copied with the pixel format set to Z24, also just for the copy.
  */
 void GXCopyTex(void* dest, GXBool doClear)
 {
 	u32 reg;
-	u32 reg2;
-	u32 newDest;
-	GXBool check;
+	u32 zControl;
+	u32 physAddr;
+	GXBool zControlChanged;
 
 	if (doClear) {
 		reg = gx->zmode;
-		GX_SET_REG(reg, 1, 31, 31);
-		GX_SET_REG(reg, 7, 28, 30);
+		GX_SET_REG(reg, GX_TRUE, GX_BP_ZMODE_TEST_ENABLE_ST, GX_BP_ZMODE_TEST_ENABLE_END);
+		GX_SET_REG(reg, GX_ALWAYS, GX_BP_ZMODE_COMPARE_ST, GX_BP_ZMODE_COMPARE_END);
 		GX_BP_LOAD_REG(reg);
 
 		reg = gx->cmode0;
-		GX_SET_REG(reg, 0, 31, 31);
-		GX_SET_REG(reg, 0, 30, 30);
+		GX_SET_REG(reg, GX_FALSE, GX_BP_BLENDMODE_ENABLE_ST, GX_BP_BLENDMODE_ENABLE_END);
+		GX_SET_REG(reg, GX_FALSE, GX_BP_BLENDMODE_LOGIC_OP_ST, GX_BP_BLENDMODE_LOGIC_OP_END);
 		GX_BP_LOAD_REG(reg);
 	}
 
-	check = GX_FALSE;
-	reg2  = gx->peCtrl;
-	if (gx->cpTexZ && (reg2 & 0x7) != 3) {
-		check = GX_TRUE;
-		GX_SET_REG(reg2, 3, 29, 31);
+	zControlChanged = GX_FALSE;
+	zControl        = gx->peCtrl;
+	if (gx->cpTexZ && (zControl & 0x7) != GX_PF_Z24) {
+		zControlChanged = GX_TRUE;
+		GX_SET_REG(zControl, GX_PF_Z24, GX_BP_ZCONTROL_PIXEL_FMT_ST, GX_BP_ZCONTROL_PIXEL_FMT_END);
 	}
 
-	if ((doClear || (reg2 & 0x7) == 3) && (reg2 >> 6 & 0x1) == 1) {
-		check = GX_TRUE;
-		GX_SET_REG(reg2, 0, 25, 25);
+	// Z before texturing has to be off to clear, or to copy Z.
+	if ((doClear || (zControl & 0x7) == GX_PF_Z24) && (zControl >> 6 & 0x1) == GX_TRUE) {
+		zControlChanged = GX_TRUE;
+		GX_SET_REG(zControl, GX_FALSE, GX_BP_ZCONTROL_BEFORE_TEX_ST, GX_BP_ZCONTROL_BEFORE_TEX_END);
 	}
 
-	if (check) {
-		GX_BP_LOAD_REG(reg2);
+	if (zControlChanged) {
+		GX_BP_LOAD_REG(zControl);
 	}
 
 	GX_BP_LOAD_REG(gx->cpTexSrc);
 	GX_BP_LOAD_REG(gx->cpTexSize);
 	GX_BP_LOAD_REG(gx->cpTexStride);
 
-	newDest = (u32)dest & 0x3FFFFFFF;
-	reg     = 0;
-	GX_SET_REG(reg, newDest >> 5, 11, 31);
-	GX_SET_REG(reg, 0x4B, 0, 7);
+	// The hardware takes the physical address, in 32-byte blocks.
+	physAddr = (u32)dest & 0x3FFFFFFF;
+	reg      = 0;
+	GX_SET_REG(reg, physAddr >> 5, 11, 31);
+	GX_SET_REG(reg, GX_BP_REG_TEXCOPYDST, 0, 7);
 	GX_BP_LOAD_REG(reg);
 
-	GX_SET_REG(gx->cpTex, doClear, 20, 20);
-	GX_SET_REG(gx->cpTex, 0, 17, 17);
-	GX_SET_REG(gx->cpTex, 0x52, 0, 7);
+	GX_SET_REG(gx->cpTex, doClear, GX_BP_COPYEXECUTE_CLEAR_ST, GX_BP_COPYEXECUTE_CLEAR_END);
+	GX_SET_REG(gx->cpTex, GX_FALSE, GX_BP_COPYEXECUTE_TO_XFB_ST, GX_BP_COPYEXECUTE_TO_XFB_END);
+	GX_SET_REG(gx->cpTex, GX_BP_REG_COPYEXECUTE, 0, 7);
 	GX_BP_LOAD_REG(gx->cpTex);
 
 	if (doClear) {
@@ -504,7 +525,7 @@ void GXCopyTex(void* dest, GXBool doClear)
 		GX_BP_LOAD_REG(gx->cmode0);
 	}
 
-	if (check) {
+	if (zControlChanged) {
 		GX_BP_LOAD_REG(gx->peCtrl);
 	}
 

@@ -105,7 +105,7 @@ vu32 __PIRegs[12] AT_ADDRESS(0xCC003000);
 #define PI_INTRPT_CP        (0x800)   // command FIFO
 #define PI_INTRPT_DEBUG     (0x1000)  // external debugger
 #define PI_INTRPT_HSP       (0x2000)  // high speed port
-#define PI_INTRPT_RSWST     (0x10000) // reset switch state (1 when pressed)
+#define PI_INTRPT_RSWST     (0x10000) // reset switch state (0 when pressed)
 
 // Memory Interface registers.
 vu16 __MEMRegs[64] AT_ADDRESS(0xCC004000);
@@ -124,6 +124,13 @@ vu16 __MEMRegs[64] AT_ADDRESS(0xCC004000);
 #define MEM_INTRPT_ADDR_HI (18) // address that caused interrupt
 
 #define MEM_UNK_FLAG (20) // unknown memory flag, set in __OSInitMemoryProtection
+
+// MEM interrupt causes (MEM_INTRPT_SRC), and their enable bits (MEM_INTRPT_MASK).
+#define MEM_INTRPT_REGION_0 (0x1)  // access to protected region 0
+#define MEM_INTRPT_REGION_1 (0x2)  // access to protected region 1
+#define MEM_INTRPT_REGION_2 (0x4)  // access to protected region 2
+#define MEM_INTRPT_REGION_3 (0x8)  // access to protected region 3
+#define MEM_INTRPT_ADDRESS  (0x10) // access outside of memory
 
 // Digital Signal Processor registers (for audio mixing).
 vu16 __DSPRegs[32] AT_ADDRESS(0xCC005000);
@@ -152,6 +159,23 @@ vu16 __DSPRegs[32] AT_ADDRESS(0xCC005000);
 
 #define DSP_DMA_START_FLAG (0x8000) // set to start DSP
 
+// Interrupt bits of DSP_CONTROL_STATUS.
+#define DSP_CONTROL_AI_INTRPT        (0x8)   // audio DMA interrupt pending
+#define DSP_CONTROL_AI_INTRPT_MASK   (0x10)  // audio DMA interrupt enabled
+#define DSP_CONTROL_ARAM_INTRPT      (0x20)  // ARAM DMA interrupt pending
+#define DSP_CONTROL_ARAM_INTRPT_MASK (0x40)  // ARAM DMA interrupt enabled
+#define DSP_CONTROL_DSP_INTRPT       (0x80)  // DSP interrupt pending
+#define DSP_CONTROL_DSP_INTRPT_MASK  (0x100) // DSP interrupt enabled
+
+// Other bits of DSP_CONTROL_STATUS.
+#define DSP_CONTROL_RESET     (0x1)   // set to reset the DSP, clear once it's done
+#define DSP_CONTROL_HALT      (0x4)   // DSP stopped
+#define DSP_CONTROL_ARAM_BUSY (0x200) // ARAM DMA in progress
+#define DSP_CONTROL_DMA_BUSY  (0x400) // DSP DMA in progress
+#define DSP_CONTROL_INIT      (0x800) // cleared to load the DSP's first code from ARAM
+
+#define DSP_MAILBOX_FULL (0x8000) // DSP_MAILBOX_x_HI: a mail is waiting to be read
+
 // DVD Interface registers.
 vu32 __DIRegs[16] AT_ADDRESS(0xCC006000);
 
@@ -166,6 +190,24 @@ vu32 __DIRegs[16] AT_ADDRESS(0xCC006000);
 #define DI_CONTROL      (7)
 #define DI_MM_BUF       (8) // Main memory buffer
 #define DI_CONFIG       (9)
+
+// DI_STATUS bits. Each interrupt's bit is its enable bit << 1; writing it back clears it.
+#define DI_STATUS_BREAK      (0x1)  // set to cancel the transfer
+#define DI_STATUS_DE_MASK    (0x2)  // device error interrupt enabled
+#define DI_STATUS_DE_INT     (0x4)  // device error interrupt
+#define DI_STATUS_TC_MASK    (0x8)  // transfer complete interrupt enabled
+#define DI_STATUS_TC_INT     (0x10) // transfer complete interrupt
+#define DI_STATUS_BREAK_MASK (0x20) // break complete interrupt enabled
+#define DI_STATUS_BREAK_INT  (0x40) // break complete interrupt
+
+// DI_COVER_STATUS bits.
+#define DI_COVER_OPEN (0x1) // the cover is open
+#define DI_COVER_MASK (0x2) // cover interrupt enabled
+#define DI_COVER_INT  (0x4) // cover interrupt
+
+// DI_CONTROL bits
+#define DI_CONTROL_TSTART (0x1) // start the command
+#define DI_CONTROL_DMA    (0x2) // transfer the data by DMA
 
 // Serial Interface registers.
 vu32 __SIRegs[64] AT_ADDRESS(0xCC006400);
@@ -195,6 +237,20 @@ vu32 __SIRegs[64] AT_ADDRESS(0xCC006400);
 
 #define SI_IO_BUFFER (32) // start of buffer (32 to 63)
 
+// SI_CC_STAT bits; see also SICommFlags.
+#define SI_CC_STAT_TCINT      0x80000000 // transfer complete interrupt
+#define SI_CC_STAT_TCINTMSK   0x40000000 // transfer complete interrupt enabled
+#define SI_CC_STAT_COMERR     0x20000000 // the transfer failed: SI_STAT says why
+#define SI_CC_STAT_RDSTINT    0x10000000 // read status (polling) interrupt
+#define SI_CC_STAT_RDSTINTMSK 0x08000000 // read status (polling) interrupt enabled
+
+// SI_STAT: a channel's error bits, cleared by writing them back.
+#define SI_STAT_ERROR_MASK(chan) (0xF000000 >> (8 * (chan)))
+
+// SI_POLL fields.
+#define SI_POLL_X(poll)      (((poll) & 0x03FF0000) >> 16)   // lines between two polls
+#define SI_POLL_EN_BIT(chan) (SI_CHAN0_BIT >> (31 - 7 + (chan))) // channel is polled
+
 // Expansion/External Interface registers.
 vu32 __EXIRegs[16] AT_ADDRESS(0xCC006800);
 
@@ -218,6 +274,16 @@ vu32 __EXIRegs[16] AT_ADDRESS(0xCC006800);
 #define EXI_CHAN_2_CONTROL  (13) // control register
 #define EXI_CHAN_2_IMM      (14) // immediate data
 
+// Bits of EXI_CHAN_x_STAT.
+#define EXI_STAT_EXI_INTRPT_MASK (0x1)    // device interrupt enabled
+#define EXI_STAT_EXI_INTRPT      (0x2)    // device interrupt pending
+#define EXI_STAT_TC_INTRPT_MASK  (0x4)    // transfer complete interrupt enabled
+#define EXI_STAT_TC_INTRPT       (0x8)    // transfer complete interrupt pending
+#define EXI_STAT_EXT_INTRPT_MASK (0x400)  // device removal interrupt enabled
+#define EXI_STAT_EXT_INTRPT      (0x800)  // device removal interrupt pending
+#define EXI_STAT_EXT_CONNECTED   (0x1000) // device inserted
+#define EXI_STAT_ROM_DISABLE     (0x2000) // boot ROM descrambler disabled (channel 0 only)
+
 // Audio Streaming Interface registers.
 vu32 __AIRegs[8] AT_ADDRESS(0xCC006C00);
 
@@ -229,8 +295,8 @@ vu32 __AIRegs[8] AT_ADDRESS(0xCC006C00);
 
 #define AI_CONTROL_PLAY_STATE          (0x1)
 #define AI_CONTROL_STREAM_SAMPLE_RATE  (0x2)
-#define AI_CONTROL_DSP_SAMPLE_COUNT    (0x4)
-#define AI_CONTROL_UNKNOWN8            (0x8)
+#define AI_CONTROL_INTRPT_MASK         (0x4) // sample counter interrupt enabled
+#define AI_CONTROL_INTRPT              (0x8) // sample counter interrupt pending
 #define AI_CONTROL_STREAM_SAMPLE_COUNT (0x20)
 #define AI_CONTROL_DSP_SAMPLE_RATE     (0x40)
 

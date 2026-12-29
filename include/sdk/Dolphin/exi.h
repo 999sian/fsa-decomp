@@ -22,26 +22,46 @@ extern "C" {
 
 #define EXIREG(chan, idx) (__EXIRegs[((chan) * EXI_REG_MAX) + (idx)])
 
+// Registers of a channel, for EXIREG's idx.
+#define EXI_REG_STAT     0 // parameters/status (EXI_STAT_*, EXI_CPR_*)
+#define EXI_REG_DMA_ADDR 1 // DMA start address
+#define EXI_REG_LEN      2 // DMA transfer length
+#define EXI_REG_CONTROL  3 // control register (EXI_0CR)
+#define EXI_REG_IMM      4 // immediate data
+
+#define EXI_CONTROL_TSTART 0x1 // EXI_REG_CONTROL: set to start a transfer, clear once it's done
+
+#define EXI_DMA_ADDR_MASK 0x3ffffe0 // EXI_REG_DMA_ADDR: a physical address, 32 byte aligned
+
+// EXI interrupts come in threes per channel (EXI, TC, EXT): the channel's OS_INTERRUPTMASK, from channel 0's.
+#define EXI_CHAN_INTERRUPTMASK(chan0Mask, chan) ((chan0Mask) >> (3 * (chan)))
+
 #define EXI_CPR_CS(x)  ((1u << (x)) << 7)
 #define EXI_CPR_CLK(x) ((x) << 4)
 
+// EXI_REG_STAT: the enable bits of the EXI (0x1), TC (0x4) and EXT (0x400) interrupts. Keeping only these also
+// deselects the device, and writes 0 to the interrupts' status bits, which leaves them as they are.
+#define EXI_CPR_INTERRUPT_ENABLES 0x405
+
+// When the device in slot A/B was first seen, in tenths of a second since boot, plus 1 (0: no device).
 s32 __EXIProbeStartTime[2] AT_ADDRESS(OS_BASE_CACHED | 0x30C0);
+#define EXI_PROBE_SETTLE_TIME (300 / 100) // how long a device must be plugged in to be used, in the same unit
 
 //////////////////////////////////
 
 /////////// EXI STRUCTS //////////
 // Struct for handling expansion information (size 0x40).
 typedef struct EXIControl {
-	EXICallback exiCallback; // _00
-	EXICallback tcCallback;  // _04
-	EXICallback extCallback; // _08
-	vu32 state;              // _0C
-	int immLen;              // _10
+	EXICallback exiCallback; // _00, device interrupt
+	EXICallback tcCallback;  // _04, transfer complete
+	EXICallback extCallback; // _08, device removed
+	vu32 state;              // _0C, EXI_STATE_* flags
+	int immLen;              // _10, bytes to copy to immBuf when the immediate transfer ends (0 for a write)
 	u8* immBuf;              // _14
-	u32 dev;                 // _18
-	u32 id;                  // _1C
-	s32 idTime;              // _20
-	int items;               // _24
+	u32 dev;                 // _18, device the channel is locked for
+	u32 id;                  // _1C, ID of the attached device
+	s32 idTime;              // _20, when id was read (0: not read)
+	int items;               // _24, number of entries in queue
 	struct {
 		u32 dev;
 		EXICallback callback;

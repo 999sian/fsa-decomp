@@ -1,6 +1,10 @@
 #include "Dolphin/ar.h"
 
+#ifdef VERSION_G4SJ01_NT
+const char* __ARQVersion = "<< Dolphin SDK - ARQ\trelease build: Nov 26 2003 05:19:43 (0x2301) >>";
+#else
 const char* __ARQVersion = "<< Dolphin SDK - ARQ\trelease build: Apr 17 2003 12:33:56 (0x2301) >>";
+#endif
 
 static ARQRequest* __ARQRequestQueueHi;
 static ARQRequest* __ARQRequestTailHi;
@@ -43,8 +47,9 @@ void __ARQPopTaskQueueHi()
 }
 
 /**
- * @note Address: 0x800D41BC
- * @note Size: 0x100
+ * Starts the next piece of low priority ARAM DMA. Takes the next request off the low priority queue if none is in
+ * progress, then transfers at most __ARQChunkSize bytes of it, so that high priority requests can get in between
+ * pieces. The request's callback is only set for its last piece; the ARQ interrupt handler calls it.
  */
 void __ARQServiceQueueLo()
 {
@@ -56,7 +61,7 @@ void __ARQServiceQueueLo()
 
 	if (__ARQRequestPendingLo) {
 		if (__ARQRequestPendingLo->length <= __ARQChunkSize) {
-
+			// The last piece.
 			if (__ARQRequestPendingLo->type == ARQ_TYPE_MRAM_TO_ARAM) {
 				ARStartDMA(__ARQRequestPendingLo->type, __ARQRequestPendingLo->source, __ARQRequestPendingLo->dest,
 				           __ARQRequestPendingLo->length);
@@ -89,8 +94,8 @@ void __ARQCallbackHack()
 }
 
 /**
- * @note Address: 0x800D42C0
- * @note Size: 0xCC
+ * Called when an ARAM DMA transfer is done. Tells the owner of the request that just finished, then starts the
+ * next transfer: a high priority request if one is queued, otherwise the next piece of a low priority one.
  */
 void __ARQInterruptServiceRoutine()
 {
@@ -100,6 +105,7 @@ void __ARQInterruptServiceRoutine()
 		__ARQCallbackHi       = nullptr;
 
 	} else if (__ARQCallbackLo) {
+		// Only set once the last piece of a low priority request has been started.
 		(*__ARQCallbackLo)((u32)__ARQRequestPendingLo);
 		__ARQRequestPendingLo = nullptr;
 		__ARQCallbackLo       = nullptr;
@@ -136,8 +142,10 @@ void ARQInit()
 }
 
 /**
- * @note Address: 0x800D43FC
- * @note Size: 0x15C
+ * Queues a copy between main memory and ARAM (the audio memory), and starts it if none is running.
+ * task is the caller's, and has to stay valid until callback is called at the end of the copy (callback can be null).
+ * type is the direction (ARQ_TYPE_), owner is only kept for the caller. High priority requests go first and are
+ * copied in one go; low priority ones in chunks, so that high priority ones can get in between.
  */
 void ARQPostRequest(ARQRequest* task, u32 owner, u32 type, u32 priority, u32 source, u32 dest, u32 length, ARQCallback callback)
 {
@@ -153,11 +161,12 @@ void ARQPostRequest(ARQRequest* task, u32 owner, u32 type, u32 priority, u32 sou
 	if (callback) {
 		task->callback = callback;
 	} else {
-		task->callback = (ARQCallback)&__ARQCallbackHack;
+		task->callback = (ARQCallback)&__ARQCallbackHack; // does nothing
 	}
 
 	enabled = OSDisableInterrupts();
 
+	// Add it to the end of its priority's queue.
 	switch (priority) {
 	case ARQ_PRIORITY_LOW:
 		if (__ARQRequestQueueLo) {
@@ -181,6 +190,7 @@ void ARQPostRequest(ARQRequest* task, u32 owner, u32 type, u32 priority, u32 sou
 		break;
 	}
 
+	// If no copy is running, start the next one. Otherwise the interrupt at the end of the running one does.
 	if ((__ARQRequestPendingHi == nullptr) && (__ARQRequestPendingLo == nullptr)) {
 		__ARQPopTaskQueueHi();
 

@@ -10,8 +10,7 @@ extern "C" int fn_8014637C(int param_1, int param_2, int param_3)
 	unsigned int id = fn_8014DDC0();
 	while (id != 0xffffffff) {
 		unsigned int idx = id & 0xff;
-		unsigned int off = idx * 0x404 + 0xf4;
-		if (id == *(unsigned int*)(lbl_802FF3E0 + off)) {
+		if (id == ((unsigned int*)lbl_802FF3E0)[idx * (0x404 / 4) + 0xf4 / 4]) {
 			unsigned char* e = lbl_802FF3E0 + idx * 0x404;
 			if (*(unsigned long long*)(e + 0x114) & 2) {
 				fn_80155784(param_2, idx, e[0x20b], param_3);
@@ -19,7 +18,7 @@ extern "C" int fn_8014637C(int param_1, int param_2, int param_3)
 				fn_80155784(param_2, idx, e[0x122], param_3);
 			}
 			result = 1;
-			id = *(unsigned int*)(lbl_802FF3E0 + (idx * 0x404 + 0xec));
+			id = ((unsigned int*)lbl_802FF3E0)[idx * (0x404 / 4) + 0xec / 4];
 		} else {
 			return result;
 		}

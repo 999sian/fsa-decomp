@@ -17,6 +17,7 @@ struct J3DFileHeader
     u32 mBlockCount;  // _0C
     u8 _10[0x10];     // _10
 
+    u32 getBlockCount() const { return mBlockCount; }
     const J3DFileBlockBase *getFirstBlock() const { return reinterpret_cast<const J3DFileBlockBase *>(this + 1); }
 };
 

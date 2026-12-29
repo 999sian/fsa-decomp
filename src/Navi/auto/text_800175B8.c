@@ -3,6 +3,89 @@
 // Navi Trackers (framework.dol) code that had no source file yet.
 // .text 0x800175b8-0x80018c90 (23 functions). split_file divides it into the game's real files.
 
+struct NaviXyz {
+    f32 x, y, z;
+    void operator=(const NaviXyz& other) {
+        x = other.x;
+        y = other.y;
+        z = other.z;
+    }
+};
+
+struct NaviSxyz {
+    s16 x, y, z;
+    void operator=(const NaviSxyz& other) {
+        x = other.x;
+        y = other.y;
+        z = other.z;
+    }
+};
+
+// Creation parameters handed to a new actor (fopAcM_prm_class).
+struct NaviActorPrm {
+    /* 0x00 */ u32 parameters;
+    /* 0x04 */ NaviXyz pos;
+    /* 0x10 */ NaviSxyz angle;
+    /* 0x16 */ u16 setId;
+    /* 0x18 */ u8 scale[3];
+    /* 0x1C */ s32 parentId;
+    /* 0x20 */ s8 subtype;
+};
+
+extern "C" void* fn_801148BC(s32 align, s32 size);
+extern "C" void* fn_801162F4(void* dst, int value, u32 size);
+extern "C" void* fn_8001C010(void);
+extern "C" s32 fn_8001F26C(void* layer, s16 procName, void* createFunc, void* createData, void* append);
+extern "C" s32 fn_8001D470(s32 procName, void* createFunc, void* createData, void* append);
+extern NaviXyz lbl_802C5C94;
+extern NaviSxyz lbl_802FF220;
+
+// fopAcM_CreateAppend
+inline NaviActorPrm* naviActor_createAppend() {
+    NaviActorPrm* append = (NaviActorPrm*)fn_801148BC(-4, sizeof(NaviActorPrm));
+    if (append != NULL) {
+        fn_801162F4(append, 0, sizeof(NaviActorPrm));
+        append->setId = 0xffff;
+        append->scale[0] = 10;
+        append->scale[1] = 10;
+        append->scale[2] = 10;
+        append->parentId = -1;
+        append->subtype = -1;
+    }
+    return append;
+}
+
+// createAppend
+inline NaviActorPrm* naviActor_createAppend(u32 parameters, NaviXyz* pos, NaviSxyz* angle, NaviXyz* scale, s8 subtype) {
+    NaviActorPrm* append = naviActor_createAppend();
+    if (append == NULL) {
+        return NULL;
+    }
+    if (pos != NULL) {
+        append->pos = *pos;
+    } else {
+        append->pos = lbl_802C5C94;
+    }
+    if (angle != NULL) {
+        append->angle = *angle;
+    } else {
+        append->angle = lbl_802FF220;
+    }
+    if (scale != NULL) {
+        append->scale[0] = 10.0f * scale->x;
+        append->scale[1] = 10.0f * scale->y;
+        append->scale[2] = 10.0f * scale->z;
+    } else {
+        append->scale[0] = 10;
+        append->scale[1] = 10;
+        append->scale[2] = 10;
+    }
+    append->parameters = parameters;
+    append->parentId = -1;
+    append->subtype = subtype;
+    return append;
+}
+
 extern "C" s32 fn_8001D5B8(void*, void*);
 extern "C" s32 fn_8001D5F4(void*, void*);
 extern "C" void fn_8001AAFC(void*);
@@ -106,6 +189,28 @@ extern "C" void fn_80017FCC(void) {
     fn_8001C9FC();
 }
 
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" s32 fn_80017FEC(s16 procName, u32 parameters, NaviXyz* pos, NaviSxyz* angle, NaviXyz* scale, s8 subtype, void* createFunc) {
+    NaviActorPrm* append = naviActor_createAppend(parameters, pos, angle, scale, subtype);
+    if (append == NULL) {
+        return -1;
+    }
+    return fn_8001F26C(fn_8001C010(), procName, createFunc, NULL, append);
+}
+
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" s32 fn_800181AC(s32 procName, u32 parameters, NaviXyz* pos, NaviSxyz* angle, NaviXyz* scale, s8 subtype, void* createFunc, void* createData) {
+    NaviActorPrm* append = naviActor_createAppend(parameters, pos, angle, scale, subtype);
+    if (append == NULL) {
+        return 0;
+    }
+    return fn_8001D470(procName, createFunc, createData, append);
+}
+#pragma pop
+
+#pragma pop
 extern "C" void fn_8001873C(u8* p, f32 a, f32 b, f32 c) {
     f32 local = *(f32*)(p + 0x230);
     if (!((f32)__fabs(b) < lbl_802FF238)) {

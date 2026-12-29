@@ -5,9 +5,9 @@
 extern "C" void fn_80158D4C(void);
 extern "C" void fn_80141EA4(u32 param_1, u16 param_2);
 extern "C" void fn_80158D14(void);
-extern "C" void fn_801470FC(void *param_1, u32 param_2)
+extern "C" void fn_801470FC(u32 param_1, u16 param_2)
 {
     fn_80158D4C();
-    fn_80141EA4((u32)param_1, (u16)param_2);
+    fn_80141EA4(param_1, param_2);
     fn_80158D14();
 }

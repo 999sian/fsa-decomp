@@ -36,8 +36,8 @@ void __GXSetDirtyState(void)
 }
 
 /**
- * @note Address: 0x800E5988
- * @note Size: 0xD0
+ * Starts drawing a primitive: sends any pending state changes to the GP, then writes the draw command
+ * (primitive type and vertex format) and the vertex count to the FIFO. The caller writes the vertices next.
  */
 void GXBegin(GXPrimitive type, GXVtxFmt fmt, u16 vert_num)
 {

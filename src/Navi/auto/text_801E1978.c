@@ -1,6 +1,34 @@
 #include "types.h"
+#include "PowerPC_EABI_Support/MSL_C/MSL_Common/ansi_fp.h"
 // Navi Trackers (framework.dol) code that had no source file yet.
 // .text 0x801e1978-0x801e30a0 (31 functions). split_file divides it into the game's real files.
+
+struct FixSubBlock;
+
+struct FixBlock {
+    FixBlock* prev_;
+    FixBlock* next_;
+    u32 client_size_;
+    FixSubBlock* start_;
+    u32 n_allocated_;
+};
+
+struct FixSubBlock {
+    FixBlock* block_;
+    FixSubBlock* next_;
+};
+
+struct FixStart {
+    FixBlock* tail_;
+    FixBlock* head_;
+};
+
+struct __mem_pool_obj {
+    void* start_;
+    FixStart fix_start[6];
+};
+
+extern const u32 lbl_80202760[]; // fix_pool_sizes
 
 extern "C" void* memset(void* p, int c, size_t n);
 extern "C" void fn_801E20C8(u32* a, u32* b);
@@ -115,6 +143,62 @@ extern "C" void fn_801E1B90(void* volatile param_1, u8* param_2) {
     }
 }
 
+#pragma push
+#pragma optimization_level 0
+#pragma scheduling on
+#pragma peephole on
+extern "C" void fn_801E1C2C(void* param_1, u32* param_2, u32 param_3) {
+    u32 i = 0;
+    FixSubBlock* p;
+    FixStart* fs;
+    FixBlock* b;
+
+    while (param_3 > lbl_80202760[i]) {
+        ++i;
+    }
+
+    fs = &((__mem_pool_obj*)param_1)->fix_start[i];
+    p = (FixSubBlock*)((char*)param_2 - 4);
+    b = p->block_;
+
+    if (b->start_ == 0 && fs->head_ != b) {
+        if (fs->tail_ == b) {
+            fs->head_ = fs->head_->prev_;
+            fs->tail_ = fs->tail_->prev_;
+        } else {
+            b->prev_->next_ = b->next_;
+            b->next_->prev_ = b->prev_;
+            b->next_ = fs->head_;
+            b->prev_ = b->next_->prev_;
+            b->prev_->next_ = b;
+            b->next_->prev_ = b;
+            fs->head_ = b;
+        }
+    }
+
+    p->next_ = b->start_;
+    b->start_ = p;
+
+    if (--b->n_allocated_ == 0) {
+        if (fs->head_ == b) {
+            fs->head_ = b->next_;
+        }
+        if (fs->tail_ == b) {
+            fs->tail_ = b->prev_;
+        }
+        b->prev_->next_ = b->next_;
+        b->next_->prev_ = b->prev_;
+        if (fs->head_ == b) {
+            fs->head_ = 0;
+        }
+        if (fs->tail_ == b) {
+            fs->tail_ = 0;
+        }
+        fn_801E1E24((u32*)param_1, (u32*)b);
+    }
+}
+#pragma pop
+
 extern "C" void* fn_801E1DB0(void) {
     if (lbl_802FFAA0 == 0) {
         fn_801E1DF4(lbl_802F86E0);
@@ -187,7 +271,7 @@ extern "C" void fn_801E1F1C(volatile u32* b, volatile u32* volatile* list) {
     }
 }
 
-extern "C" void fn_801E2000(u32* param_1, u32** param_2) {
+extern "C" u32* fn_801E2000(u32* param_1, u32** param_2) {
     u32 uVar1;
     u32* puVar2;
     if ((*param_1 & 4) == 0 && (uVar1 = param_1[-1], (uVar1 & 2) == 0)) {
@@ -202,8 +286,40 @@ extern "C" void fn_801E2000(u32* param_1, u32** param_2) {
         }
         *(u32*)(param_1[3] + 8) = param_1[2];
         *(u32*)(*(u32*)(param_1[3] + 8) + 0xc) = param_1[3];
+        return puVar2;
+    }
+    return param_1;
+}
+
+#pragma optimization_level 1
+#pragma dont_inline on
+extern "C" void fn_801E20C8(u32* a, u32* b) {
+    volatile u32* block = b;
+    u32 flags = *block;
+    register u32 size = *block & ~7;
+    *block = flags & ~2;
+    *(u32*)((char*)b + size) &= ~4;
+    *(u32*)((char*)b + (size - 4)) = size;
+    u32* volatile* list = (u32* volatile*)((char*)a + ((a[3] & ~7) - 4));
+    if (*list) {
+        block[2] = (*list)[2];
+        ((u32*)block[2])[3] = (u32)b;
+        block[3] = (u32)*list;
+        (*list)[2] = (u32)b;
+        *list = b;
+        *list = fn_801E2000(*list, (u32**)list);
+        fn_801E1F1C(*list, (volatile u32* volatile*)list);
+    } else {
+        *list = b;
+        block[2] = (u32)b;
+        block[3] = (u32)b;
+    }
+    if (a[2] < (**list & ~7)) {
+        a[2] = **list & ~7;
     }
 }
+#pragma dont_inline reset
+#pragma optimization_level reset
 
 extern "C" u8 lbl_8029E7B0[];
 extern "C" int fn_801E3530(void* p);
@@ -244,6 +360,55 @@ extern "C" void fn_801E22E8(u8* fmt, double x, u8* d) {
     }
 }
 
+#pragma push
+#pragma optimization_level 0
+extern "C" int fn_801EA2B8(double x);
+extern "C" double fn_801E9AC4(double x, int* exp);
+extern "C" int fn_801E2E38(double x);
+extern "C" void fn_801E2524(void* d, long exp);
+extern "C" double fn_801E9B50(double x, int exp);
+extern "C" double fn_801E9D14(double x, double* iptr);
+extern "C" void fn_801E2B9C(u8* p, u64 value);
+extern "C" void fn_801E29E4(decimal* result, const decimal* x, const decimal* y);
+extern "C" void fn_801E23D4(u8* d, double x) {
+    s8 sign = (s8)(((int)(*(int*)&x & 0x80000000)) != 0);
+
+    if (0.0 == x) {
+        d[0] = sign;
+        *(s16*)(d + 2) = 0;
+        d[4] = 1;
+        d[5] = 0;
+        return;
+    }
+
+    if (!(fn_801EA2B8(x) > 2)) {
+        d[0] = sign;
+        *(s16*)(d + 2) = 0;
+        d[4] = 1;
+        d[5] = fn_801EA2B8(x) == 1 ? 'N' : 'I';
+        return;
+    }
+
+    if (sign != 0) {
+        x = -x;
+    }
+
+    {
+        int exp;
+        double frac = fn_801E9AC4(x, &exp);
+        s32 num_bits_extract = 53 - fn_801E2E38(frac);
+        double integer;
+        decimal arr[2];
+
+        fn_801E2524(&arr[0], exp - num_bits_extract);
+        frac = fn_801E9D14(fn_801E9B50(frac, num_bits_extract), &integer);
+        fn_801E2B9C((u8*)&arr[1], (u64)integer);
+        fn_801E29E4((decimal*)d, &arr[1], &arr[0]);
+        d[0] = sign;
+    }
+}
+#pragma pop
+
 extern "C" void fn_801E28E8(u8* param_1, char* param_2, s16 param_3) {
     s32 i = 0;
     char* q;
@@ -275,7 +440,109 @@ extern "C" void fn_801E28E8(u8* param_1, char* param_2, s16 param_3) {
     fn_801E2D28(param_1, param_1[4]);
 }
 
+#pragma push
+#pragma optimization_level 0
+#pragma scheduling on
+#pragma peephole on
+extern "C" void fn_801E29E4(decimal* result, const decimal* x, const decimal* y) {
+    u32 accumulator = 0;
+    u8 mantissa[SIGDIGLEN * 2];
+    int i = x->sig.length + y->sig.length - 1;
+    u8* pDigit;
+    u8* ip = mantissa + i + 1;
+    u8* ep = ip;
+
+    result->sign = 0;
+
+    for (; i > 0; i--) {
+        int k = y->sig.length - 1;
+        int j = i - k - 1;
+        int l;
+        int t;
+        const u8* jp;
+        const u8* kp;
+        u8 digit;
+
+        if (j < 0) {
+            j = 0;
+            k = i - 1;
+        }
+
+        jp = x->sig.text + j;
+        kp = y->sig.text + k;
+        l = k + 1;
+        t = x->sig.length - j;
+
+        if (l > t) {
+            l = t;
+        }
+
+        for (; l > 0; l--, kp--, jp++) {
+            accumulator += *jp * *kp;
+        }
+
+        digit = (u8)(accumulator % 10);
+        *--ip = digit;
+        accumulator /= 10;
+    }
+
+    result->exp = (s16)(x->exp + y->exp);
+
+    if (accumulator) {
+        *--ip = (u8)(accumulator);
+        result->exp++;
+    }
+
+    for (i = 0; i < SIGDIGLEN && ip < ep; i++) {
+        result->sig.text[i] = *ip;
+        pDigit = ++ip;
+    }
+    result->sig.length = (u8)(i);
+
+    if (ip < ep && *ip >= 5) {
+        if (*ip == 5) {
+            u8* jp = ip + 1;
+            for (; jp < ep; jp++) {
+                if (*jp != 0) {
+                    goto round;
+                }
+            }
+            if ((ip[-1] & 1) == 0) {
+                return;
+            }
+        }
+    round:
+        fn_801E2D28((u8*)result, result->sig.length);
+    }
+}
 #pragma pop
+
+#pragma opt_propagation off
+extern "C" void fn_801E2B9C(u8* p, u64 value) {
+    register u8* first;
+    register u8* last;
+    p[0] = 0;
+    if (value == 0) {
+        *(s16*)(p + 2) = 0;
+        p[4] = 1;
+        p[5] = 0;
+        return;
+    }
+    p[4] = 0;
+    while (value != 0) {
+        *(p + (u32)(p[4]++ + 5)) = value % 10;
+        value /= 10;
+    }
+    first = p + 5;
+    last = p + (u32)(p[4] + 5);
+    while (first < last) {
+        register u8 tmp = *first;
+        *first++ = *last;
+        *last-- = tmp;
+    }
+    *(s16*)(p + 2) = p[4] - 1;
+}
+#pragma opt_propagation reset
 extern "C" s32 fn_801E2D9C(u8* param_1, s32 param_2);
 extern "C" void fn_801E2D28(u8* param_1, s32 param_2);
 extern "C" void fn_801E367C(u8* param_1);
@@ -396,25 +663,33 @@ extern "C" int fn_801E2F8C(int param_1) {
 }
 
 #pragma dont_inline on
-extern "C" int fn_801E2F9C(u32* p, u32* out) {
-    u32 n;
+extern "C" int fn_801E2F9C(u32 *p, u32 *out)
+{
+  u32 n = p[9] - p[7];
+  if (n != 0)
+  {
     int r;
-    if ((n = p[9] - p[7]) != 0) {
-        p[10] = n;
-        if (!((((u8*)p)[5] >> 3) & 1)) {
-            fn_801E309C((void*)p[7], &p[10]);
-        }
-        r = ((int (*)(u32, u32, u32*, u32))p[0x10])(p[0], p[7], &p[10], p[0x12]);
-        if (out != 0) {
-            *out = p[10];
-        }
-        if (r != 0) {
-            return r;
-        }
-        p[6] += p[10];
+    p[10] = n;
+    if (n)
+    {
     }
-    fn_801E3068((u8*)p);
-    return 0;
+    if (!(((((((((((((u8 *) p)[5] & 0xFFu) & 0xFFu) & 0xFFu) & 0xFFu) & 0xFFu) & 0xFFu) & 0xFFu) & 0xFFu) & 0xFFu) >> 3) & 1))
+    {
+      fn_801E309C((void *) p[7], &p[10]);
+    }
+    r = ((int (*)(u32, u32, u32 *, u32)) p[0x10])(p[0], p[7], &p[10], p[0x12]);
+    if (out != 0)
+    {
+      *out = p[10];
+    }
+    if (r != 0)
+    {
+      return r;
+    }
+    p[6] += p[10];
+  }
+  fn_801E3068((u8 *) p);
+  return 0;
 }
 #pragma dont_inline reset
 

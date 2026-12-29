@@ -1,9 +1,12 @@
 #include "dolphin/types.h"
+extern "C" {
+#include "dolphin/exi.h"
+}
 // Navi Trackers (framework.dol) code that had no source file yet.
 // .text 0x801bf474-0x801c0018 (19 functions). split_file divides it into the game's real files.
 
 extern u8 Scb_802F6CC0[];
-extern "C" void fn_801BF7E0(u32 param_1, u32 param_2);
+extern "C" BOOL fn_801BF7E0(BOOL commit, u32 offset);
 extern "C" BOOL OSDisableInterrupts(void);
 extern "C" BOOL OSRestoreInterrupts(BOOL level);
 extern "C" u64 OSGetTime(void);
@@ -18,6 +21,52 @@ extern "C" void fn_801BF474(void) {
     }
 }
 
+extern "C" u32 fn_801BF4D4(u8* buffer, u32 offset, u32 size) {
+    BOOL err;
+    u32 cmd;
+    if (!EXILock(0, 1, (EXICallback)fn_801BF474)) return FALSE;
+    if (!EXISelect(0, 1, 3)) {
+        EXIUnlock(0);
+        return FALSE;
+    }
+    cmd = 0xA0000000 | ((offset << 6) + 0x100);
+    err = EXIImm(0, &cmd, 4, 1, 0) ? FALSE : TRUE;
+    err |= EXISync(0) ? FALSE : TRUE;
+    err |= EXIImmEx(0, buffer, size, 1) ? FALSE : TRUE;
+    err |= EXIDeselect(0) ? FALSE : TRUE;
+    EXIUnlock(0);
+    return err ? FALSE : TRUE;
+}
+
+extern "C" void DCInvalidateRange(void*, u32);
+extern "C" u16 OSGetGbsMode(void);
+extern "C" void OSSetGbsMode(u16);
+#pragma scheduling off
+extern "C" void __OSInitSram(void) {
+    BOOL sync = FALSE;
+    u8* scb = Scb_802F6CC0;
+    *(BOOL*)(scb + 0x44) = sync;
+    *(BOOL*)(scb + 0x48) = sync;
+    DCInvalidateRange(scb, 64);
+    if (!EXILock(0, 1, 0)) {
+        sync = FALSE;
+    } else if (!EXISelect(0, 1, 3)) {
+        EXIUnlock(0);
+    } else {
+        u32 cmd = 0x20000100;
+        BOOL err = EXIImm(0, &cmd, 4, 1, 0) ? FALSE : TRUE;
+        err |= EXISync(0) ? FALSE : TRUE;
+        err |= EXIDma(0, scb, 64, 0, 0) ? FALSE : TRUE;
+        err |= EXISync(0) ? FALSE : TRUE;
+        err |= EXIDeselect(0) ? FALSE : TRUE;
+        EXIUnlock(0);
+        sync = err ? FALSE : TRUE;
+    }
+    *(BOOL*)(scb + 0x4c) = sync;
+    *(u32*)(scb + 0x40) = 64;
+    OSSetGbsMode(OSGetGbsMode());
+}
+#pragma scheduling reset
 extern "C" u8* __OSLockSram(void) {
     u8* puVar3 = Scb_802F6CC0;
     BOOL uVar2 = OSDisableInterrupts();
@@ -44,6 +93,10 @@ extern "C" u8* __OSLockSramEx(void) {
         *flag = 1;
     }
     return puVar3 + 0x14;
+}
+
+extern "C" BOOL __OSUnlockSram(BOOL commit) {
+    return fn_801BF7E0(commit, 0U);
 }
 
 extern "C" void __OSUnlockSramEx(u32 param_1) {
@@ -83,6 +136,23 @@ extern "C" u8 fn_801BFBF4(void) {
     u8 bVar1 = (puVar3[0x13] >> 7) & 1;
     fn_801BF7E0(0, 0);
     return bVar1;
+}
+
+extern "C" u16 OSGetWirelessID(s32 channel) {
+    const u16* ids = (const u16*)(__OSLockSramEx() + 0x1c);
+    u16 id = ids[channel];
+    __OSUnlockSramEx(0);
+    return id;
+}
+
+extern "C" void OSSetWirelessID(s32 channel, u16 id) {
+    u16* ids = (u16*)(__OSLockSramEx() + 0x1c);
+    if (ids[channel] != id) {
+        ids[channel] = id;
+        __OSUnlockSramEx(1);
+    } else {
+        __OSUnlockSramEx(0);
+    }
 }
 
 extern "C" u16 fn_801BFC64(u32 param_1) {

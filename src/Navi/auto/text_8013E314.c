@@ -1,5 +1,6 @@
 #include "types.h"
 #include "types.h"
+#include "dolphin/mtx.h"
 
 struct VObj_8013E314 {
     virtual void fn_0();
@@ -19,6 +20,36 @@ struct VObj_8013E314 {
     virtual void fn_14(s32);
 };
 // Navi Trackers (framework.dol) code that had no source file yet.
+
+#include "dolphin/mtx.h"
+
+struct Light_8013E81C {
+    virtual void fn_0();
+    virtual void fn_1();
+    virtual void fn_2();
+    virtual void update();
+    virtual void fn_4();
+    virtual void fn_5();
+    virtual void fn_6();
+    virtual void fn_7();
+    virtual void fn_8();
+    virtual void fn_9();
+    virtual void fn_10();
+    virtual void fn_11();
+    virtual void fn_12();
+    virtual void fn_13();
+    virtual void fn_14();
+    virtual void fn_15();
+    virtual void setPosition(Vec*);
+    virtual void fn_17();
+    virtual void setColor(u32*);
+    virtual void fn_19();
+    virtual void fn_20();
+    virtual void fn_21();
+    virtual void fn_22();
+    virtual void fn_23();
+    virtual void setDirection(Vec*);
+};
 // .text 0x8013e314-0x8013eb20 (13 functions). split_file divides it into the game's real files.
 
 struct PmfObj_8013E374;
@@ -93,6 +124,60 @@ extern "C" void* fn_8013E44C(void* ptr, s16 param_2) {
 extern "C" void fn_8013E7C8(void* param_1) {
     VObj_8013E314* o = *(VObj_8013E314**)((u8*)param_1 + 0x114);
     o->fn_5(o->fn_4() & 0xfffffffe);
+}
+
+extern "C" void fn_801337AC(void*, u32*, void*);
+extern "C" void fn_80133694(void*, Vec*, void*);
+extern "C" void fn_801C68EC(Vec*, Vec*, Vec*);
+extern "C" double fn_801E98A8(double);
+extern "C" double fn_801E9E10(double);
+extern u8 lbl_80201ED0[];
+extern u8 lbl_80201EE0[];
+extern u8 lbl_80201EEC[];
+extern f32 lbl_803018C4;
+extern "C" void fn_8013E81C(void* ptr, u8* arg) {
+    Vec local[2];
+    Vec world[2];
+    Vec target;
+    u32 color;
+    u8* scene = *(u8**)(arg + 0x14);
+    u8* self = (u8*)ptr;
+    Light_8013E81C*& light = *(Light_8013E81C**)(self + 0x114);
+    fn_801337AC(self, &color, lbl_80201ED0);
+    u32 value = color;
+    light->setColor(&value);
+    fn_80133694(self, local, lbl_80201EE0);
+    switch (*(s32*)(self + 0x118)) {
+    case 1: {
+        u8* angles = *(u8**)(self + 4);
+        f32 yaw = *(f32*)(angles + 0xc8);
+        f32 radius;
+        f32 pitch = lbl_803018C4 * *(f32*)(angles + 0xdc);
+        radius = fn_801E98A8(pitch);
+        f32 y = fn_801E9E10(pitch);
+        yaw = lbl_803018C4 * yaw;
+        f32 x = fn_801E9E10(yaw);
+        local[1].y = y;
+        local[1].x = radius * x;
+        local[1].z = radius * (f32)fn_801E98A8(yaw);
+        break;
+    }
+    case 2:
+        fn_80133694(self, &target, lbl_80201EEC);
+        fn_801C68EC(&target, local, local + 1);
+        break;
+    }
+    Vec* pos;
+    if (!scene[0x74]) {
+        pos = local;
+    } else {
+        PSMTXMultVec(*(Mtx*)(scene + 0x98), local, world);
+        PSMTXMultVecSR(*(Mtx*)(scene + 0x98), local + 1, world + 1);
+        pos = world;
+    }
+    light->setPosition(pos);
+    light->setDirection(pos + 1);
+    light->update();
 }
 
 extern "C" void fn_8013E9E4(void* param_1, void* param_2, void* param_3, void* param_4, void* param_5, void* param_6) {

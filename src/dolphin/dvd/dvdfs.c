@@ -72,67 +72,70 @@ static BOOL isSame(const char* path, const char* string)
 }
 
 /**
- * @note Address: 0x800DC164
- * @note Size: 0x2F4
+ * Finds a file or directory on the disc and returns its index in the file system table (FST), or -1.
+ * The path may be absolute or relative to the current directory, may use "." and "..", and ignores case.
+ * Unless __DVDLongFileNameFlag is set, a name that isn't in 8.3 format is a fatal error.
  */
-s32 DVDConvertPathToEntrynum(char* pathPtr)
+s32 DVDConvertPathToEntrynum(char* path)
 {
 	const char* ptr;
-	char* stringPtr;
+	char* entryName;
 	BOOL isDir;
-	u32 length;
-	u32 dirLookAt;
+	u32 nameLength;
+	u32 dirEntry;
 	u32 i;
-	const char* origPathPtr = pathPtr;
-	const char* extentionStart;
+	const char* origPath = path;
+	const char* extensionStart;
 	BOOL illegal;
-	BOOL extention;
+	BOOL hasExtension;
 
-	dirLookAt = currentDirectory;
+	dirEntry = currentDirectory;
 
+	// Each turn resolves one component of the path, inside dirEntry.
 	while (1) {
 
-		if (*pathPtr == '\0') {
-			return (s32)dirLookAt;
-		} else if (*pathPtr == '/') {
-			dirLookAt = 0;
-			pathPtr++;
+		if (*path == '\0') {
+			return (s32)dirEntry;
+		} else if (*path == '/') {
+			dirEntry = 0; // the root directory
+			path++;
 			continue;
-		} else if (*pathPtr == '.') {
-			if (*(pathPtr + 1) == '.') {
-				if (*(pathPtr + 2) == '/') {
-					dirLookAt = parentDir(dirLookAt);
-					pathPtr += 3;
+		} else if (*path == '.') {
+			if (*(path + 1) == '.') {
+				if (*(path + 2) == '/') {
+					dirEntry = parentDir(dirEntry);
+					path += 3;
 					continue;
-				} else if (*(pathPtr + 2) == '\0') {
-					return (s32)parentDir(dirLookAt);
+				} else if (*(path + 2) == '\0') {
+					return (s32)parentDir(dirEntry);
 				}
-			} else if (*(pathPtr + 1) == '/') {
-				pathPtr += 2;
+			} else if (*(path + 1) == '/') {
+				path += 2;
 				continue;
-			} else if (*(pathPtr + 1) == '\0') {
-				return (s32)dirLookAt;
+			} else if (*(path + 1) == '\0') {
+				return (s32)dirEntry;
 			}
 		}
 
+		// Find the end of the component, checking for the 8.3 format on the way.
 		if (__DVDLongFileNameFlag == 0) {
-			extention = FALSE;
-			illegal   = FALSE;
+			hasExtension = FALSE;
+			illegal      = FALSE;
 
-			for (ptr = pathPtr; (*ptr != '\0') && (*ptr != '/'); ptr++) {
+			for (ptr = path; (*ptr != '\0') && (*ptr != '/'); ptr++) {
 				if (*ptr == '.') {
-					if ((ptr - pathPtr > 8) || (extention == TRUE)) {
+					if ((ptr - path > 8) || (hasExtension == TRUE)) {
 						illegal = TRUE;
 						break;
 					}
-					extention      = TRUE;
-					extentionStart = ptr + 1;
+					hasExtension   = TRUE;
+					extensionStart = ptr + 1;
 
 				} else if (*ptr == ' ')
 					illegal = TRUE;
 			}
 
-			if ((extention == TRUE) && (ptr - extentionStart > 3))
+			if ((hasExtension == TRUE) && (ptr - extensionStart > 3))
 				illegal = TRUE;
 
 			if (illegal)
@@ -140,25 +143,26 @@ s32 DVDConvertPathToEntrynum(char* pathPtr)
 				            "DVDConvertEntrynumToPath(possibly DVDOpen or DVDChangeDir or DVDOpenDir): "
 				            "specified directory or file (%s) doesn't match standard 8.3 format. This is a "
 				            "temporary restriction and will be removed soon\n",
-				            origPathPtr);
+				            origPath);
 		} else {
-			for (ptr = pathPtr; (*ptr != '\0') && (*ptr != '/'); ptr++)
+			for (ptr = path; (*ptr != '\0') && (*ptr != '/'); ptr++)
 				;
 		}
 
-		isDir  = (*ptr == '\0') ? FALSE : TRUE;
-		length = (u32)(ptr - pathPtr);
+		isDir      = (*ptr == '\0') ? FALSE : TRUE;
+		nameLength = (u32)(ptr - path);
 
-		ptr = pathPtr;
+		ptr = path;
 
-		for (i = dirLookAt + 1; i < nextDir(dirLookAt); i = entryIsDir(i) ? nextDir(i) : (i + 1)) {
+		// Look for it in the directory, skipping over what's inside subdirectories.
+		for (i = dirEntry + 1; i < nextDir(dirEntry); i = entryIsDir(i) ? nextDir(i) : (i + 1)) {
 			if ((entryIsDir(i) == FALSE) && (isDir == TRUE)) {
 				continue;
 			}
 
-			stringPtr = FstStringStart + stringOff(i);
+			entryName = FstStringStart + stringOff(i);
 
-			if (isSame(ptr, stringPtr) == TRUE) {
+			if (isSame(ptr, entryName) == TRUE) {
 				goto next_hier;
 			}
 		}
@@ -170,8 +174,8 @@ s32 DVDConvertPathToEntrynum(char* pathPtr)
 			return (s32)i;
 		}
 
-		dirLookAt = i;
-		pathPtr += length + 1;
+		dirEntry = i;
+		path += nameLength + 1;
 	}
 }
 
@@ -194,8 +198,9 @@ BOOL DVDFastOpen(s32 entrynum, DVDFileInfo* fileInfo)
 }
 
 /**
- * @note Address: 0x800DC4CC
- * @note Size: 0xC8
+ * Finds a file on the disc by its path and fills in fileInfo, ready for reading. Nothing is read from the disc:
+ * the position and length come from the file table in memory. Returns FALSE if there is no such file (with a
+ * warning) or if it's a directory.
  */
 BOOL DVDOpen(char* fileName, DVDFileInfo* fileInfo)
 {
@@ -205,7 +210,7 @@ BOOL DVDOpen(char* fileName, DVDFileInfo* fileInfo)
 	entry = DVDConvertPathToEntrynum(fileName);
 
 	if (0 > entry) {
-		DVDGetCurrentDir(currentDir, 128);
+		DVDGetCurrentDir(currentDir, sizeof(currentDir));
 		OSReport("Warning: DVDOpen(): file '%s' was not found under %s.\n", fileName, currentDir);
 		return FALSE;
 	}
@@ -249,13 +254,16 @@ static u32 myStrncpy(char* dest, char* src, u32 maxlen)
 }
 
 /**
- * @note Address: 0x800DC5B8
- * @note Size: 0x160
+ * @brief Writes the absolute path of a disc file table (FST) entry to path, by recursing up to the root.
+ *
+ * The result is cut off at maxlen characters and is not null-terminated: the caller does that.
+ *
+ * @return The number of characters written; 0 for the root directory (entry 0).
  */
 static u32 entryToPath(u32 entry, char* path, u32 maxlen)
 {
 	char* name;
-	u32 loc;
+	u32 length;
 
 	if (entry == 0) {
 		return 0;
@@ -263,17 +271,17 @@ static u32 entryToPath(u32 entry, char* path, u32 maxlen)
 
 	name = FstStringStart + stringOff(entry);
 
-	loc = entryToPath(parentDir(entry), path, maxlen);
+	length = entryToPath(parentDir(entry), path, maxlen);
 
-	if (loc == maxlen) {
-		return loc;
+	if (length == maxlen) {
+		return length;
 	}
 
-	*(path + loc++) = '/';
+	*(path + length++) = '/';
 
-	loc += myStrncpy(path + loc, name, maxlen - loc);
+	length += myStrncpy(path + length, name, maxlen - length);
 
-	return loc;
+	return length;
 }
 
 /**
@@ -366,16 +374,17 @@ static void cbForReadAsync(s32 result, DVDCommandBlock* block)
 }
 
 /**
- * @note Address: 0x800DCA80
- * @note Size: 0x118
+ * Reads length bytes of an open file, from offset on, into addr, and puts the calling thread to sleep until that's
+ * done. The part to read may end past the file's end by less than DVD_MIN_TRANSFER_SIZE, so that length can be rounded
+ * up. Returns the number of bytes read, or DVD_RESULT_FATAL_ERROR or DVD_RESULT_CANCELED.
  */
 s32 DVDReadPrio(DVDFileInfo* fileInfo, void* addr, s32 length, s32 offset, s32 prio)
 {
-	BOOL result;
+	BOOL started;
 	DVDCommandBlock* block;
 	s32 state;
 	BOOL enabled;
-	s32 retVal;
+	s32 result;
 
 	if (!((0 <= offset) && (offset <= fileInfo->length))) {
 		OSErrorLine(820, "DVDRead(): specified area is out of the file  ");
@@ -387,35 +396,37 @@ s32 DVDReadPrio(DVDFileInfo* fileInfo, void* addr, s32 length, s32 offset, s32 p
 
 	block = &(fileInfo->cBlock);
 
-	result = DVDReadAbsAsyncPrio(block, addr, length, (s32)(fileInfo->startAddr + offset), cbForReadSync, prio);
+	started = DVDReadAbsAsyncPrio(block, addr, length, (s32)(fileInfo->startAddr + offset), cbForReadSync, prio);
 
-	if (result == FALSE) {
-		return -1;
+	if (started == FALSE) {
+		return DVD_RESULT_FATAL_ERROR;
 	}
 
 	enabled = OSDisableInterrupts();
 
 	while (TRUE) {
+		// volatile: the DVD interrupt changes it while this thread sleeps
 		state = ((volatile DVDCommandBlock*)block)->state;
 
 		if (state == DVD_STATE_END) {
-			retVal = (s32)block->transferredSize;
+			result = (s32)block->transferredSize;
 			break;
 		}
 		if (state == DVD_STATE_FATAL_ERROR) {
-			retVal = DVD_RESULT_FATAL_ERROR;
+			result = DVD_RESULT_FATAL_ERROR;
 			break;
 		}
 		if (state == DVD_STATE_CANCELED) {
-			retVal = DVD_RESULT_CANCELED;
+			result = DVD_RESULT_CANCELED;
 			break;
 		}
 
+		// cbForReadSync wakes this queue
 		OSSleepThread(&__DVDThreadQueue);
 	}
 
 	OSRestoreInterrupts(enabled);
-	return retVal;
+	return result;
 }
 
 /**

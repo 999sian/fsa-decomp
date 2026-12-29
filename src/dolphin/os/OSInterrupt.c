@@ -125,6 +125,10 @@ void __OSInterruptInit()
 }
 
 /**
+ * Updates one hardware interrupt mask register: the one holding the highest-priority interrupt in `mask`.
+ * Each of its interrupts is enabled unless `current` masks it. Returns `mask` without the interrupts just
+ * handled, so callers repeat until it's 0.
+ *
  * @note Address: 0x800EED28
  * @note Size: 0x2D8
  */
@@ -132,6 +136,7 @@ static u32 SetInterruptMask(OSInterruptMask mask, OSInterruptMask current)
 {
 	u32 reg;
 
+	// pending bits are cleared before writing back: writing 1 to one would acknowledge that interrupt
 	switch (__cntlzw(mask)) {
 	case __OS_INTERRUPT_MEM_0:
 	case __OS_INTERRUPT_MEM_1:
@@ -140,19 +145,19 @@ static u32 SetInterruptMask(OSInterruptMask mask, OSInterruptMask current)
 	case __OS_INTERRUPT_MEM_ADDRESS:
 		reg = 0;
 		if (!(current & OS_INTERRUPTMASK_MEM_0)) {
-			reg |= 0x1;
+			reg |= MEM_INTRPT_REGION_0;
 		}
 		if (!(current & OS_INTERRUPTMASK_MEM_1)) {
-			reg |= 0x2;
+			reg |= MEM_INTRPT_REGION_1;
 		}
 		if (!(current & OS_INTERRUPTMASK_MEM_2)) {
-			reg |= 0x4;
+			reg |= MEM_INTRPT_REGION_2;
 		}
 		if (!(current & OS_INTERRUPTMASK_MEM_3)) {
-			reg |= 0x8;
+			reg |= MEM_INTRPT_REGION_3;
 		}
 		if (!(current & OS_INTERRUPTMASK_MEM_ADDRESS)) {
-			reg |= 0x10;
+			reg |= MEM_INTRPT_ADDRESS;
 		}
 		__MEMRegs[MEM_INTRPT_MASK] = (u16)reg;
 		mask &= ~OS_INTERRUPTMASK_MEM;
@@ -162,15 +167,16 @@ static u32 SetInterruptMask(OSInterruptMask mask, OSInterruptMask current)
 	case __OS_INTERRUPT_DSP_ARAM:
 	case __OS_INTERRUPT_DSP_DSP:
 		reg = __DSPRegs[DSP_CONTROL_STATUS];
-		reg &= ~0x1F8;
+		reg &= ~(DSP_CONTROL_AI_INTRPT | DSP_CONTROL_AI_INTRPT_MASK | DSP_CONTROL_ARAM_INTRPT | DSP_CONTROL_ARAM_INTRPT_MASK
+		         | DSP_CONTROL_DSP_INTRPT | DSP_CONTROL_DSP_INTRPT_MASK);
 		if (!(current & OS_INTERRUPTMASK_DSP_AI)) {
-			reg |= 0x10;
+			reg |= DSP_CONTROL_AI_INTRPT_MASK;
 		}
 		if (!(current & OS_INTERRUPTMASK_DSP_ARAM)) {
-			reg |= 0x40;
+			reg |= DSP_CONTROL_ARAM_INTRPT_MASK;
 		}
 		if (!(current & OS_INTERRUPTMASK_DSP_DSP)) {
-			reg |= 0x100;
+			reg |= DSP_CONTROL_DSP_INTRPT_MASK;
 		}
 		__DSPRegs[DSP_CONTROL_STATUS] = (u16)reg;
 		mask &= ~OS_INTERRUPTMASK_DSP;
@@ -178,9 +184,9 @@ static u32 SetInterruptMask(OSInterruptMask mask, OSInterruptMask current)
 
 	case __OS_INTERRUPT_AI_AI:
 		reg = __AIRegs[AI_CONTROL];
-		reg &= ~0x2C;
+		reg &= ~(AI_CONTROL_INTRPT_MASK | AI_CONTROL_INTRPT | AI_CONTROL_STREAM_SAMPLE_COUNT);
 		if (!(current & OS_INTERRUPTMASK_AI_AI)) {
-			reg |= 0x4;
+			reg |= AI_CONTROL_INTRPT_MASK;
 		}
 		__AIRegs[AI_CONTROL] = reg;
 		mask &= ~OS_INTERRUPTMASK_AI;
@@ -190,15 +196,16 @@ static u32 SetInterruptMask(OSInterruptMask mask, OSInterruptMask current)
 	case __OS_INTERRUPT_EXI_0_TC:
 	case __OS_INTERRUPT_EXI_0_EXT:
 		reg = __EXIRegs[EXI_CHAN_0_STAT];
-		reg &= ~0x2C0F;
+		reg &= ~(EXI_STAT_EXI_INTRPT_MASK | EXI_STAT_EXI_INTRPT | EXI_STAT_TC_INTRPT_MASK | EXI_STAT_TC_INTRPT
+		         | EXI_STAT_EXT_INTRPT_MASK | EXI_STAT_EXT_INTRPT | EXI_STAT_ROM_DISABLE);
 		if (!(current & OS_INTERRUPTMASK_EXI_0_EXI)) {
-			reg |= 0x1;
+			reg |= EXI_STAT_EXI_INTRPT_MASK;
 		}
 		if (!(current & OS_INTERRUPTMASK_EXI_0_TC)) {
-			reg |= 0x4;
+			reg |= EXI_STAT_TC_INTRPT_MASK;
 		}
 		if (!(current & OS_INTERRUPTMASK_EXI_0_EXT)) {
-			reg |= 0x400;
+			reg |= EXI_STAT_EXT_INTRPT_MASK;
 		}
 		__EXIRegs[EXI_CHAN_0_STAT] = reg;
 		mask &= ~OS_INTERRUPTMASK_EXI_0;
@@ -208,16 +215,17 @@ static u32 SetInterruptMask(OSInterruptMask mask, OSInterruptMask current)
 	case __OS_INTERRUPT_EXI_1_TC:
 	case __OS_INTERRUPT_EXI_1_EXT:
 		reg = __EXIRegs[EXI_CHAN_1_STAT];
-		reg &= ~0xC0F;
+		reg &= ~(EXI_STAT_EXI_INTRPT_MASK | EXI_STAT_EXI_INTRPT | EXI_STAT_TC_INTRPT_MASK | EXI_STAT_TC_INTRPT
+		         | EXI_STAT_EXT_INTRPT_MASK | EXI_STAT_EXT_INTRPT);
 
 		if (!(current & OS_INTERRUPTMASK_EXI_1_EXI)) {
-			reg |= 0x1;
+			reg |= EXI_STAT_EXI_INTRPT_MASK;
 		}
 		if (!(current & OS_INTERRUPTMASK_EXI_1_TC)) {
-			reg |= 0x4;
+			reg |= EXI_STAT_TC_INTRPT_MASK;
 		}
 		if (!(current & OS_INTERRUPTMASK_EXI_1_EXT)) {
-			reg |= 0x400;
+			reg |= EXI_STAT_EXT_INTRPT_MASK;
 		}
 		__EXIRegs[EXI_CHAN_1_STAT] = reg;
 		mask &= ~OS_INTERRUPTMASK_EXI_1;
@@ -226,12 +234,12 @@ static u32 SetInterruptMask(OSInterruptMask mask, OSInterruptMask current)
 	case __OS_INTERRUPT_EXI_2_EXI:
 	case __OS_INTERRUPT_EXI_2_TC:
 		reg = __EXIRegs[EXI_CHAN_2_STAT];
-		reg &= ~0xF;
+		reg &= ~(EXI_STAT_EXI_INTRPT_MASK | EXI_STAT_EXI_INTRPT | EXI_STAT_TC_INTRPT_MASK | EXI_STAT_TC_INTRPT);
 		if (!(current & OS_INTERRUPTMASK_EXI_2_EXI)) {
-			reg |= 0x1;
+			reg |= EXI_STAT_EXI_INTRPT_MASK;
 		}
 		if (!(current & OS_INTERRUPTMASK_EXI_2_TC)) {
-			reg |= 0x4;
+			reg |= EXI_STAT_TC_INTRPT_MASK;
 		}
 
 		__EXIRegs[EXI_CHAN_2_STAT] = reg;
@@ -248,37 +256,38 @@ static u32 SetInterruptMask(OSInterruptMask mask, OSInterruptMask current)
 	case __OS_INTERRUPT_PI_PE_TOKEN:
 	case __OS_INTERRUPT_PI_PE_FINISH:
 	case __OS_INTERRUPT_PI_HSP:
-		reg = 0xF0;
+		// these four stay enabled here: they're masked in their own registers, above
+		reg = PI_INTRPT_EXI | PI_INTRPT_AI | PI_INTRPT_DSP | PI_INTRPT_MEM;
 
 		if (!(current & OS_INTERRUPTMASK_PI_CP)) {
-			reg |= 0x800;
+			reg |= PI_INTRPT_CP;
 		}
 		if (!(current & OS_INTERRUPTMASK_PI_SI)) {
-			reg |= 0x8;
+			reg |= PI_INTRPT_SI;
 		}
 		if (!(current & OS_INTERRUPTMASK_PI_DI)) {
-			reg |= 0x4;
+			reg |= PI_INTRPT_DVD;
 		}
 		if (!(current & OS_INTERRUPTMASK_PI_RSW)) {
-			reg |= 0x2;
+			reg |= PI_INTRPT_RSW;
 		}
 		if (!(current & OS_INTERRUPTMASK_PI_ERROR)) {
-			reg |= 0x1;
+			reg |= PI_INTRPT_ERR;
 		}
 		if (!(current & OS_INTERRUPTMASK_PI_VI)) {
-			reg |= 0x100;
+			reg |= PI_INTRPT_VI;
 		}
 		if (!(current & OS_INTERRUPTMASK_PI_DEBUG)) {
-			reg |= 0x1000;
+			reg |= PI_INTRPT_DEBUG;
 		}
 		if (!(current & OS_INTERRUPTMASK_PI_PE_TOKEN)) {
-			reg |= 0x200;
+			reg |= PI_INTRPT_PE_TOKEN;
 		}
 		if (!(current & OS_INTERRUPTMASK_PI_PE_FINISH)) {
-			reg |= 0x400;
+			reg |= PI_INTRPT_PE_FINISH;
 		}
 		if (!(current & OS_INTERRUPTMASK_PI_HSP)) {
-			reg |= 0x2000;
+			reg |= PI_INTRPT_HSP;
 		}
 		__PIRegs[PI_INTRPT_MASK] = reg;
 		mask &= ~OS_INTERRUPTMASK_PI;
@@ -340,8 +349,9 @@ OSInterruptMask __OSUnmaskInterrupts(OSInterruptMask global)
 }
 
 /**
- * @note Address: 0x800EF110
- * @note Size: 0x344
+ * Handles an external interrupt: works out which devices raised it, runs the handler of the highest priority
+ * one that isn't masked, then reschedules and resumes the interrupted context. Never returns to its caller,
+ * since OSLoadContext jumps back into the interrupted code.
  */
 void __OSDispatchInterrupt(__OSException exception, OSContext* context)
 {
@@ -353,65 +363,66 @@ void __OSDispatchInterrupt(__OSException exception, OSContext* context)
 	__OSInterrupt interrupt;
 	__OSInterruptHandler handler;
 	intsr = __PIRegs[PI_INTRPT_SRC];
-	intsr &= ~PI_INTRPT_RSWST;
+	intsr &= ~PI_INTRPT_RSWST; // the reset switch's state, not an interrupt
 
 	if (intsr == 0 || (intsr & __PIRegs[PI_INTRPT_MASK]) == 0) {
 		OSLoadContext(context);
 	}
 
+	// Turn the hardware's cause bits into OS_INTERRUPTMASK bits.
 	cause = 0;
 
 	if (intsr & PI_INTRPT_MEM) {
 		reg = __MEMRegs[MEM_INTRPT_SRC];
-		if (reg & 0x1)
+		if (reg & MEM_INTRPT_REGION_0)
 			cause |= OS_INTERRUPTMASK_MEM_0;
-		if (reg & 0x2)
+		if (reg & MEM_INTRPT_REGION_1)
 			cause |= OS_INTERRUPTMASK_MEM_1;
-		if (reg & 0x4)
+		if (reg & MEM_INTRPT_REGION_2)
 			cause |= OS_INTERRUPTMASK_MEM_2;
-		if (reg & 0x8)
+		if (reg & MEM_INTRPT_REGION_3)
 			cause |= OS_INTERRUPTMASK_MEM_3;
-		if (reg & 0x10)
+		if (reg & MEM_INTRPT_ADDRESS)
 			cause |= OS_INTERRUPTMASK_MEM_ADDRESS;
 	}
 
 	if (intsr & PI_INTRPT_DSP) {
 		reg = __DSPRegs[DSP_CONTROL_STATUS];
-		if (reg & 0x8)
+		if (reg & DSP_CONTROL_AI_INTRPT)
 			cause |= OS_INTERRUPTMASK_DSP_AI;
-		if (reg & 0x20)
+		if (reg & DSP_CONTROL_ARAM_INTRPT)
 			cause |= OS_INTERRUPTMASK_DSP_ARAM;
-		if (reg & 0x80)
+		if (reg & DSP_CONTROL_DSP_INTRPT)
 			cause |= OS_INTERRUPTMASK_DSP_DSP;
 	}
 
 	if (intsr & PI_INTRPT_AI) {
 		reg = __AIRegs[AI_CONTROL];
-		if (reg & 0x8)
+		if (reg & AI_CONTROL_INTRPT)
 			cause |= OS_INTERRUPTMASK_AI_AI;
 	}
 
 	if (intsr & PI_INTRPT_EXI) {
 		reg = __EXIRegs[EXI_CHAN_0_STAT];
-		if (reg & 0x2)
+		if (reg & EXI_STAT_EXI_INTRPT)
 			cause |= OS_INTERRUPTMASK_EXI_0_EXI;
-		if (reg & 0x8)
+		if (reg & EXI_STAT_TC_INTRPT)
 			cause |= OS_INTERRUPTMASK_EXI_0_TC;
-		if (reg & 0x800)
+		if (reg & EXI_STAT_EXT_INTRPT)
 			cause |= OS_INTERRUPTMASK_EXI_0_EXT;
 
 		reg = __EXIRegs[EXI_CHAN_1_STAT];
-		if (reg & 0x2)
+		if (reg & EXI_STAT_EXI_INTRPT)
 			cause |= OS_INTERRUPTMASK_EXI_1_EXI;
-		if (reg & 0x8)
+		if (reg & EXI_STAT_TC_INTRPT)
 			cause |= OS_INTERRUPTMASK_EXI_1_TC;
-		if (reg & 0x800)
+		if (reg & EXI_STAT_EXT_INTRPT)
 			cause |= OS_INTERRUPTMASK_EXI_1_EXT;
 
 		reg = __EXIRegs[EXI_CHAN_2_STAT];
-		if (reg & 0x2)
+		if (reg & EXI_STAT_EXI_INTRPT)
 			cause |= OS_INTERRUPTMASK_EXI_2_EXI;
-		if (reg & 0x8)
+		if (reg & EXI_STAT_TC_INTRPT)
 			cause |= OS_INTERRUPTMASK_EXI_2_TC;
 	}
 
@@ -438,6 +449,7 @@ void __OSDispatchInterrupt(__OSException exception, OSContext* context)
 
 	unmasked = cause & ~(__OSPriorInterruptMask | __OSCurrentInterruptMask);
 	if (unmasked) {
+		// The table's last entry matches everything, so this always finds one.
 		for (prio = InterruptPrioTable;; ++prio) {
 			if (unmasked & *prio) {
 				interrupt = (__OSInterrupt)__cntlzw(unmasked & *prio);
@@ -447,6 +459,7 @@ void __OSDispatchInterrupt(__OSException exception, OSContext* context)
 
 		handler = __OSGetInterruptHandler(interrupt);
 		if (handler) {
+			// Memory protection interrupts aren't recorded as the last interrupt.
 			if (__OS_INTERRUPT_MEM_ADDRESS < interrupt) {
 				__OSLastInterrupt     = interrupt;
 				__OSLastInterruptTime = OSGetTime();

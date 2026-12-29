@@ -13,7 +13,7 @@ extern "C" void fn_80157F24(int i);
 extern "C" void fn_8014EAE4(u32 p);
 extern "C" void fn_80158D4C(void);
 extern "C" void fn_80158D14(void);
-extern "C" void fn_80157F98(u32 p);
+extern "C" void hwDeactivateStudio(u32 p);
 
 extern "C" void fn_80147610(u32 param_1)
 {
@@ -44,5 +44,5 @@ extern "C" void fn_80147610(u32 param_1)
     lbl_802FF3CC[id] = 0xff;
     lbl_802FF3BC[id] = 0xff;
     fn_80158D14();
-    fn_80157F98(param_1);
+    hwDeactivateStudio(param_1);
 }

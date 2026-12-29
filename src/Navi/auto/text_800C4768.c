@@ -1,4 +1,7 @@
 #include "types.h"
+#include "Navi/JSystem/J2DScreen.h"
+#include "Navi/d_buttonIcon.h"
+#include "Navi/d_anm_player.h"
 struct VObj_800A1A64 {
     virtual void v0();
     virtual void v1();
@@ -60,15 +63,58 @@ extern char lbl_80288398[];
 extern char lbl_80288388[];
 extern "C" void fn_800C5434(u8* param_1);
 extern "C" void fn_800C5444(u8* param_1, s32 param_2);
-extern u8 lbl_802C565C[];
+extern u8 g_buttonIconHIO[];
 extern "C" s32 fn_800C56A0(u8* p, s16 a, u8 b, s32 c, f32 d, f32 e);
 extern "C" f32 fn_800C5824(u8* p, u8 b, s16 a);
 extern "C" f32* fn_80177B10(void* p);
 extern "C" void fn_800C5648(u8* p);
 extern "C" void fn_800C5444(u8* p, s32 n);
-extern "C" void fn_800C4AC0(u8* p) {
+extern u8 g_mDoHIO_root[];
+extern void* lbl_802FECA0;
+extern char lbl_802FD3B0[4];
+extern char lbl_802FD3B4[4];
+extern "C" s8 mDoHIO_createChild(void*, const char*, void*);
+extern "C" void* __nw__FUl(unsigned long);
+extern "C" void* J2DScreen_ctor(void*);
+extern "C" void* JUTAssertion_getSDevice();
+extern "C" void JUTAssertion_showAssert_f(void*, const char*, int, const char*, ...);
+extern "C" void OSPanic(const char*, int, const char*, ...);
+extern "C" bool J2DScreen_setPriority(void*, const char*, u32, void*);
+extern "C" void dButtonIcon_setScreen(u8*);
+extern "C" void dButtonIcon_initPosition(u8*);
+// Creates the button icon: registers its settings with the debug menu if they aren't there yet, loads the screen
+// "botan.blo" from the archive, looks up its panes and puts it at the start of its slide, idle.
+extern "C" void dButtonIcon_create(u8* p) {
+    static char name[] = "\x83\x7b\x83\x5e\x83\x93\x83\x41\x83\x43\x83\x52\x83\x93"; // "button icon" in Shift JIS
+    static char file[] = "d_buttonIcon.cpp";
+    static char check[] = "mBtn.screen != 0";
+    static char layout[] = "botan.blo";
+    NaviButtonIcon* icon = (NaviButtonIcon*)p;
+    NaviButtonIconHIO* hio = (NaviButtonIconHIO*)g_buttonIconHIO;
+    if (hio->childID < 0) {
+        hio->childID = mDoHIO_createChild(g_mDoHIO_root + 4, name, hio);
+    }
+    ((NaviButtonIconHIO*)g_buttonIconHIO)->userCount++;
+    icon->archive = lbl_802FECA0;
+    void* screen = __nw__FUl(0x118); // sizeof(J2DScreen)
+    if (screen) screen = J2DScreen_ctor(screen);
+    icon->screen = screen;
+    if (!icon->screen) {
+        JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), file, 106, lbl_802FD3B0, check);
+        OSPanic(file, 106, lbl_802FD3B4);
+    }
+    J2DScreen_setPriority(icon->screen, layout, 0x100000, icon->archive);
+    dButtonIcon_setScreen(p);
+    dButtonIcon_initPosition(p);
+    icon->lightRequested = FALSE;
+    icon->playLightAnm = FALSE;
+    icon->hasLight = FALSE;
+    icon->state = 0;
+}
+
+extern "C" void dButtonIcon_initPosition(u8* p) {
     f32 f = lbl_80300D8C;
-    u8* d = lbl_802C565C;
+    u8* d = g_buttonIconHIO;
     p[0x38] = 0;
     fn_800C56A0(p, p[0x38], d[0xc], 0, *(f32*)(d + 0x10), f);
 }
@@ -81,7 +127,7 @@ extern "C" void fn_800C4B04(u8* p) {
 extern "C" void fn_800C4B50(void) {}
 
 extern "C" void fn_800C4B54(u8* p) {
-    u8* d = lbl_802C565C;
+    u8* d = g_buttonIconHIO;
     f32 f = *(f32*)(d + 0x10);
     s32 iVar1 = fn_800C56A0(p, p[0x38], d[0xc], 0, lbl_80300D8C, f);
     p[0x38]++;
@@ -101,7 +147,7 @@ extern "C" void fn_800C4BDC(u8* p) {
     if (p[0x38] == 0 && p[0x35] == 1) {
         fn_8002F358(0x2e, 0);
     }
-    iVar1 = fn_800C56A0(p, p[0x38], lbl_802C565C[0xc], 1, *(f32*)(lbl_802C565C + 0x10), lbl_80300D8C);
+    iVar1 = fn_800C56A0(p, p[0x38], g_buttonIconHIO[0xc], 1, *(f32*)(g_buttonIconHIO + 0x10), lbl_80300D8C);
     p[0x38]++;
     if (iVar1 == 1) {
         if (p[0x35] == 1) {
@@ -114,7 +160,7 @@ extern "C" void fn_800C4BDC(u8* p) {
 }
 
 extern "C" void fn_800C4C88(u8* param_1) {
-    s32 iVar1 = fn_800C56A0(param_1, param_1[0x38], lbl_802C565C[0xc], 0, 0.0f, *(f32*)(lbl_802C565C + 0x10));
+    s32 iVar1 = fn_800C56A0(param_1, param_1[0x38], g_buttonIconHIO[0xc], 0, 0.0f, *(f32*)(g_buttonIconHIO + 0x10));
     param_1[0x38]++;
     if (iVar1 == 1) {
         param_1[0x38] = 0;
@@ -125,7 +171,7 @@ extern "C" void fn_800C4C88(u8* param_1) {
 }
 
 extern "C" void fn_800C4D04(u8* param_1) {
-    s32 iVar1 = fn_800C56A0(param_1, param_1[0x38], lbl_802C565C[0xc], 0, 0.0f, *(f32*)(lbl_802C565C + 0x10));
+    s32 iVar1 = fn_800C56A0(param_1, param_1[0x38], g_buttonIconHIO[0xc], 0, 0.0f, *(f32*)(g_buttonIconHIO + 0x10));
     param_1[0x38]++;
     if (iVar1 == 1) {
         param_1[0x38] = 0;
@@ -140,7 +186,7 @@ extern "C" void fn_800C4D04(u8* param_1) {
 }
 
 extern "C" void fn_800C4DA4(u8* param_1) {
-    s32 iVar1 = fn_800C56A0(param_1, param_1[0x38], lbl_802C565C[0xc], 0, 0.0f, *(f32*)(lbl_802C565C + 0x10));
+    s32 iVar1 = fn_800C56A0(param_1, param_1[0x38], g_buttonIconHIO[0xc], 0, 0.0f, *(f32*)(g_buttonIconHIO + 0x10));
     param_1[0x38]++;
     if (iVar1 == 1) {
         param_1[0x38] = 0;
@@ -152,7 +198,7 @@ extern "C" void fn_800C4DA4(u8* param_1) {
 }
 
 extern "C" void fn_800C4E28(u8* param_1) {
-    u8* tbl = lbl_802C565C;
+    u8* tbl = g_buttonIconHIO;
     s32 iVar1 = fn_800C56A0(param_1, param_1[0x38], tbl[0xc], 0, lbl_80300D8C, *(f32*)(tbl + 0x10));
     param_1[0x38]++;
     if (iVar1 == 1) {
@@ -174,7 +220,7 @@ extern "C" void fn_800C4EB4(u8* param_1) {
 }
 
 extern "C" void fn_800C4F00(u8* param_1) {
-    s32 iVar1 = fn_800C56A0(param_1, param_1[0x38], lbl_802C565C[0xc], 0, lbl_80300D8C, *(f32*)(lbl_802C565C + 0x10));
+    s32 iVar1 = fn_800C56A0(param_1, param_1[0x38], g_buttonIconHIO[0xc], 0, lbl_80300D8C, *(f32*)(g_buttonIconHIO + 0x10));
     param_1[0x38]++;
     if (iVar1 == 1) {
         param_1[0x38] = 0;
@@ -186,7 +232,7 @@ extern "C" void fn_800C4F00(u8* param_1) {
 }
 
 extern "C" void fn_800C4F84(u8* param_1) {
-    s32 iVar1 = fn_800C56A0(param_1, param_1[0x38], lbl_802C565C[0xc], 0, lbl_80300D8C, *(f32*)(lbl_802C565C + 0x10));
+    s32 iVar1 = fn_800C56A0(param_1, param_1[0x38], g_buttonIconHIO[0xc], 0, lbl_80300D8C, *(f32*)(g_buttonIconHIO + 0x10));
     param_1[0x38]++;
     if (iVar1 == 1) {
         param_1[0x38] = 0;
@@ -203,7 +249,7 @@ extern "C" void fn_800C5008(u8* param_1) {
     Color_800C5104 color;
     s32 iVar1;
 
-    iVar1 = fn_800C56A0(param_1, param_1[0x38], lbl_802C565C[0xc], 0, lbl_80300D8C, *(f32*)(lbl_802C565C + 0x10));
+    iVar1 = fn_800C56A0(param_1, param_1[0x38], g_buttonIconHIO[0xc], 0, lbl_80300D8C, *(f32*)(g_buttonIconHIO + 0x10));
     param_1[0x38]++;
     if (iVar1 == 1) {
         param_1[0x38] = 0;
@@ -223,7 +269,7 @@ extern "C" void fn_800C5008(u8* param_1) {
 
 extern char lbl_8028837C[];
 extern "C" void fn_800C5104(u8* param_1) {
-    u8* tbl = lbl_802C565C;
+    u8* tbl = g_buttonIconHIO;
     s32 iVar1 = fn_800C56A0(param_1, param_1[0x38], tbl[0xc], 0, lbl_80300D8C, *(f32*)(tbl + 0x10));
     param_1[0x38]++;
     if (iVar1 == 1) {
@@ -245,7 +291,7 @@ extern "C" void fn_800C5104(u8* param_1) {
 }
 
 extern "C" void fn_800C51FC(u8* param_1) {
-    s32 iVar1 = fn_800C56A0(param_1, param_1[0x38], lbl_802C565C[0xc], 0, 0.0f, *(f32*)(lbl_802C565C + 0x10));
+    s32 iVar1 = fn_800C56A0(param_1, param_1[0x38], g_buttonIconHIO[0xc], 0, 0.0f, *(f32*)(g_buttonIconHIO + 0x10));
     param_1[0x38]++;
     if (iVar1 == 1) {
         param_1[0x38] = 0;
@@ -261,7 +307,7 @@ extern "C" void fn_800C51FC(u8* param_1) {
 
 #pragma dont_inline on
 extern "C" void fn_800C529C(u8* param_1) {
-    s32 iVar1 = fn_800C56A0(param_1, param_1[0x38], lbl_802C565C[0xc], 0, lbl_80300D8C, *(f32*)(lbl_802C565C + 0x10));
+    s32 iVar1 = fn_800C56A0(param_1, param_1[0x38], g_buttonIconHIO[0xc], 0, lbl_80300D8C, *(f32*)(g_buttonIconHIO + 0x10));
     param_1[0x38]++;
     if (iVar1 == 1) {
         param_1[0x38] = 0;
@@ -283,7 +329,7 @@ extern "C" void fn_800C529C(u8* param_1) {
 #pragma dont_inline reset
 extern "C" void fn_800C539C(u8* param_1) {
     void* obj;
-    s32 iVar1 = fn_800C56A0(param_1, param_1[0x38], lbl_802C565C[0xc], 0, 0.0f, *(f32*)(lbl_802C565C + 0x10));
+    s32 iVar1 = fn_800C56A0(param_1, param_1[0x38], g_buttonIconHIO[0xc], 0, 0.0f, *(f32*)(g_buttonIconHIO + 0x10));
     param_1[0x38]++;
     if (iVar1 == 1) {
         param_1[0x38] = 0;
@@ -362,14 +408,7 @@ extern "C" void fn_800C55B8(u8* param_1, u8 param_2) {
 
 extern "C" void fn_800C55C8(u8* param_1) {
     if (param_1[0x34] != 0) {
-        u8* p;
-
-        *(s32*)(param_1 + 0x30) = *(s32*)(param_1 + 0x30) + 1;
-        p = *(u8**)(param_1 + 0x2c);
-        if (*(s32*)(param_1 + 0x30) >= *(s16*)(p + 6)) {
-            *(s32*)(param_1 + 0x30) = *(s32*)(param_1 + 0x30) - *(s16*)(p + 6);
-        }
-        *(f32*)(*(u8**)(param_1 + 0x2c) + 8) = (f32)*(s32*)(param_1 + 0x30);
+        ((NaviAnmPlayer*)(param_1 + 0x2c))->play();
         fn_8017A4F8(*(void**)(param_1 + 8));
     }
 }

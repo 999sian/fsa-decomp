@@ -7,16 +7,28 @@ struct S_8002EEEC {
 };
 
 struct S_Slot3C {
-    unsigned char unk_0x00[0x14];
-    int state;
-    unsigned char unk_0x18[0x24];
+    int active;
+    int unk_0x04[2];
+    int unk_0x0C[2];
+    union {
+        int state;
+        int unk_0x14[2];
+    };
+    int unk_0x1C, unk_0x20, unk_0x24, unk_0x28, unk_0x2C, unk_0x30;
+    float unk_0x34;
+    unsigned char unk_0x38, flag, unk_0x3A, unk_0x3B;
+};
+
+struct S_80029A54 {
+    unsigned char unk_0x00[0x384];
+    S_Slot3C slots[8];
 };
 
 extern "C" void fn_80057C38(void);
 extern "C" int fn_80058740(int, void*);
 extern "C" int fn_8005887C(void*);
-extern "C" void fn_800589CC(int);
-extern "C" int fn_80058C08(void);
+extern "C" void NaviAudio_stopSe(int);
+extern "C" int NaviAudio_getSeHandle(void);
 extern "C" void fn_80058628(int, void*, int);
 extern "C" void fn_80058654(int, void*, int, float);
 extern "C" int fn_800218C4(void*);
@@ -28,6 +40,9 @@ extern "C" unsigned char lbl_8022F534[];
 extern "C" unsigned char lbl_802FBE3C[8];
 extern "C" unsigned int lbl_802FEE30;
 extern "C" int fn_8002B484(unsigned char* p, unsigned int a, unsigned char b);
+extern "C" int fn_800294AC(int, int, int, int, int, int, int, float, unsigned char, unsigned char);
+extern "C" void fn_80029A54(S_80029A54* self);
+extern "C" void fn_8002E444(char* p, int idx);
 extern "C" int lbl_802FEE08;
 extern "C" unsigned int lbl_80227878[];
 struct S_801F9280 {
@@ -37,7 +52,7 @@ extern "C" struct S_801F9280 lbl_801F9280;
 extern "C" unsigned int lbl_802FEDDC;
 extern "C" unsigned int lbl_802FEDE0;
 extern "C" void fn_800278EC(char* p) {
-    extern unsigned int lbl_802FEDD8;
+    extern unsigned int g_naviRuleFlags;
     extern unsigned int lbl_802FEDDC;
     extern unsigned int lbl_802FEDE0;
     extern unsigned int lbl_802FEDE4;
@@ -71,7 +86,7 @@ extern "C" void fn_800278EC(char* p) {
     extern unsigned char lbl_802FEE45;
 
     *(int*)(p + 0x7c4) = -1;
-    lbl_802FEDD8 = 0;
+    g_naviRuleFlags = 0;
     lbl_802FEDE4 = 6;
     lbl_802FEDEC = 0;
     lbl_802FEDF0 = 0;
@@ -165,7 +180,7 @@ extern "C" int fn_800290BC(unsigned char* p, int idx) {
 extern "C" void fn_80029118(const char*, ...) {
 }
 
-extern "C" void fn_80029168(const char*, ...) {
+extern "C" void fn_80029168(void*, const char*, ...) {
 }
 
 extern "C" void fn_800291B8(const char*, ...) {
@@ -174,7 +189,117 @@ extern "C" void fn_800291B8(const char*, ...) {
 extern "C" void fn_80029208(const char*, ...) {
 }
 
-extern "C" int fn_800294AC(int, int, float, int, int, int, int, int, int, int);
+extern "C" unsigned int lbl_802C5C78[];
+extern "C" void fn_80029258(char* self) {
+    int prev = *(int*)(lbl_802BB0FC + 0x54);
+    int step = lbl_802C5C78[0] % 3 == 0 ? 16 : 17;
+
+    *(int*)(lbl_802BB0FC + 0x54) = prev + step;
+    *(int*)(self + 0x6d4) = *(int*)(lbl_802BB0FC + 0x54) % 1000;
+    *(int*)(self + 0x6d0) = *(int*)(lbl_802BB0FC + 0x54) / 1000;
+    *(int*)(self + 0x6cc) = *(int*)(self + 0x6d0) / 60;
+    *(int*)(self + 0x6c8) = *(int*)(self + 0x6cc) / 60;
+    *(int*)(self + 0x6c4) = *(int*)(self + 0x6c8) / 24;
+    *(int*)(self + 0x6c0) = *(int*)(self + 0x6c4) / 30;
+    *(int*)(self + 0x6bc) = *(int*)(self + 0x6c4) / 365;
+    *(int*)(self + 0x6d0) %= 60;
+    *(int*)(self + 0x6cc) %= 60;
+    *(int*)(self + 0x6c8) %= 24;
+    *(int*)(self + 0x6c4) %= 30;
+    *(int*)(self + 0x6c0) = *(int*)(self + 0x6c0) % 12 + 1;
+
+    *(int*)(lbl_802BB0FC + 0x58) = *(int*)(lbl_802BB0FC + 0x54) - *(int*)(lbl_802BB0FC + 0x50);
+    if (*(int*)(lbl_802BB0FC + 0x58) < 0) {
+        *(int*)(lbl_802BB0FC + 0x58) += 24 * 60 * 60 * 1000;
+    }
+    switch (*(unsigned char*)(self + 0xc61)) {
+    case 0:
+        *(int*)(lbl_802BB0FC + 0x60) = *(int*)(lbl_802BB0FC + 0x54) - *(int*)(lbl_802BB0FC + 0x5c);
+        if (*(int*)(lbl_802BB0FC + 0x60) < 0) {
+            *(int*)(lbl_802BB0FC + 0x60) += 24 * 60 * 60 * 1000;
+        }
+        break;
+    case 1:
+        *(int*)(lbl_802BB0FC + 0x5c) += *(int*)(lbl_802BB0FC + 0x54) - prev;
+        break;
+    }
+}
+
+extern "C" char lbl_80227524[];
+extern "C" int fn_800294AC(int self, int entry, int c, int d, int e, int f, int g, float h, unsigned char i, unsigned char j) {
+    S_80029A54* p = (S_80029A54*)self;
+    int* src = (int*)entry;
+    int n;
+    for (n = 0; n < 8; n++) {
+        if (p->slots[n].active == 0) {
+            (*(int*)(self + 0x6dc))++;
+            p->slots[n].active = *(int*)(self + 0x6dc);
+            p->slots[n].unk_0x04[0] = src[0];
+            p->slots[n].unk_0x04[1] = src[1];
+            p->slots[n].unk_0x0C[0] = src[2];
+            p->slots[n].unk_0x0C[1] = src[3];
+            p->slots[n].unk_0x14[0] = src[4];
+            p->slots[n].unk_0x14[1] = src[5];
+            p->slots[n].unk_0x1C = src[6];
+            p->slots[n].unk_0x20 = d;
+            p->slots[n].unk_0x24 = e;
+            p->slots[n].unk_0x28 = c;
+            p->slots[n].unk_0x2C = f;
+            p->slots[n].unk_0x30 = g;
+            p->slots[n].unk_0x34 = h;
+            p->slots[n].unk_0x38 = i;
+            p->slots[n].flag = 0;
+            p->slots[n].unk_0x3A = 0;
+            if (src[1] != 0) {
+                p->slots[n].unk_0x3A |= 1;
+            }
+            if (src[4] != 0) {
+                p->slots[n].unk_0x3A |= 2;
+            }
+            if ((void*)d != 0) {
+                p->slots[n].unk_0x3A |= 4;
+            }
+            if (j != 0) {
+                if (p->slots[n].unk_0x0C[1] < 0) {
+                    p->slots[n].unk_0x04[0] = *(int*)(lbl_802BB0FC + 0x58) - p->slots[n].unk_0x0C[1];
+                } else {
+                    p->slots[n].unk_0x04[0] = *(int*)(lbl_802BB0FC + 0x58);
+                }
+            } else {
+                p->slots[n].unk_0x04[0] += *(int*)(lbl_802BB0FC + 0x5c) - *(int*)(lbl_802BB0FC + 0x50);
+            }
+            break;
+        }
+    }
+    if (n == 8) {
+        fn_80029168((void*)self, lbl_80227524, c);
+        return 0;
+    }
+    return *(int*)(self + 0x6dc);
+}
+
+extern "C" struct S_801F9280 lbl_8022ED34[];
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" int fn_80029904(S_80029A54* p, int id, int force);
+extern "C" void fn_8002964C(S_80029A54* self, int entry, int c, int d, int e, int f, int g, float h, unsigned char i, unsigned char j, unsigned char replace) {
+    int kind = *(int*)(lbl_802BB0FC + 0x420);
+    int found = 0;
+    int n;
+    for (n = 0; n < 8; n++) {
+        if (self->slots[n].active != 0 && (self->slots[n].unk_0x1C == 2 || self->slots[n].unk_0x1C == 3 || self->slots[n].unk_0x1C == 4)) {
+            fn_80029904(self, self->slots[n].active, 1);
+            found = 1;
+            n--;
+        }
+    }
+    if (found != 0 && replace != 0) {
+        fn_800294AC((int)self, (int)&lbl_8022ED34[kind], 0xf, 0, 0, 0, 0, 0.0f, 0, 1);
+    }
+    fn_800294AC((int)self, entry, c, d, e, f, g, h, i, j);
+}
+#pragma pop
+extern "C" int fn_800294AC(int, int, int, int, int, int, int, float, unsigned char, unsigned char);
 extern "C" int fn_80029794(int a, int b, int c) {
     if ((lbl_802FEDDC & 0x200) && *(int*)(b + 8) != 0x9e) {
         int s = *(int*)(b + 0x18);
@@ -182,7 +307,7 @@ extern "C" int fn_80029794(int a, int b, int c) {
             return 1;
         }
     }
-    return fn_800294AC(a, b, c, lbl_802FFD10, 0, 0, *(int*)(b + 8), 0, 0, 0);
+    return fn_800294AC(a, b, c, 0, 0, *(int*)(b + 8), 0, 0.0f, 0, 0);
 }
 
 #pragma push
@@ -192,7 +317,7 @@ extern "C" int fn_80029810(int a, int x, int y, int z, int c, int d, int e, int 
     tbl.v[4] = x;
     tbl.v[5] = y;
     tbl.v[6] = z;
-    return fn_800294AC(a, (int)&tbl, f, c, d, e, g, h, i, j);
+    return fn_800294AC(a, (int)&tbl, c, d, e, g, h, f, i, j);
 }
 #pragma pop
 extern "C" unsigned char* fn_800298BC(unsigned char* self, int id) {
@@ -206,6 +331,105 @@ extern "C" unsigned char* fn_800298BC(unsigned char* self, int id) {
     return 0;
 }
 
+extern "C" int fn_80029904(S_80029A54* p, int id, int force) {
+    typedef void (*SlotCallback)(S_80029A54*);
+    for (int i = 0; i < 8; i++) {
+        if (p->slots[i].active == id) {
+            if (p->slots[i].flag == 1) {
+                if (force == 0) {
+                    return 0;
+                }
+                if ((SlotCallback)p->slots[i].unk_0x24 != 0) {
+                    ((SlotCallback)p->slots[i].unk_0x24)(p);
+                }
+                switch (p->slots[i].state) {
+                case 1:
+                case 2:
+                    fn_8002E444((char*)p, 4);
+                    fn_8002E444((char*)p, 5);
+                    break;
+                case 3:
+                case 4:
+                    fn_8002E444((char*)p, 6);
+                    fn_8002E444((char*)p, 7);
+                    break;
+                case 5:
+                    fn_8002E444((char*)p, 8);
+                    break;
+                case 6:
+                case 8:
+                    fn_8002E444((char*)p, 0);
+                    break;
+                }
+            }
+            p->slots[i].active = 0;
+            p->slots[i].flag = 0;
+            fn_80029A54(p);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// S_Slot3C with its table entry (words 0x04-0x1C) as one struct, the way the original copies it.
+struct S_EventSlot {
+    int active;
+    S_801F9280 entry;
+    int unk_0x20, unk_0x24, unk_0x28, unk_0x2C, unk_0x30;
+    float unk_0x34;
+    unsigned char unk_0x38, flag, unk_0x3A, unk_0x3B;
+
+    void copy(const S_EventSlot& other) {
+        active = other.active;
+        entry = other.entry;
+        unk_0x20 = other.unk_0x20;
+        unk_0x24 = other.unk_0x24;
+        unk_0x28 = other.unk_0x28;
+        unk_0x2C = other.unk_0x2C;
+        unk_0x30 = other.unk_0x30;
+        unk_0x34 = other.unk_0x34;
+        unk_0x38 = other.unk_0x38;
+        flag = other.flag;
+        unk_0x3A = other.unk_0x3A;
+        unk_0x3B = other.unk_0x3B;
+    }
+};
+
+struct S_EventSlots {
+    unsigned char unk_0x00[0x384];
+    S_EventSlot slots[8];
+};
+
+extern "C" void fn_80029A54(S_80029A54* self_) {
+    S_EventSlots* self = (S_EventSlots*)self_;
+    for (int i = 0; i < 7; i++) {
+        if (!self->slots[i].active) {
+            for (int j = i + 1; j < 8; j++) {
+                if (self->slots[j].active) {
+                    self->slots[i].copy(self->slots[j]);
+                    self->slots[j].active = 0;
+                    self->slots[j].flag = 0;
+                    break;
+                }
+            }
+        }
+    }
+}
+
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" int fn_8002A040(S_80029A54* self) {
+    int found = 0;
+    for (int n = 0; n < 8; n++) {
+        if (self->slots[n].active != 0 && (self->slots[n].unk_0x1C == 2 || self->slots[n].unk_0x1C == 3 || self->slots[n].unk_0x1C == 4)) {
+            fn_80029904(self, self->slots[n].active, 1);
+            found = 1;
+            n--;
+        }
+    }
+    return found;
+}
+#pragma pop
 extern "C" int fn_8002A2B8(unsigned char* p, int id) {
     int i;
     int j = 0;
@@ -273,6 +497,29 @@ extern "C" void fn_8002A410(unsigned char* p) {
             }
         }
     }
+}
+
+extern "C" int fn_8002A94C(unsigned char* self) {
+    int i;
+    unsigned char* p = self;
+    for (i = 0; i < 8; i++, p += 0x3c) {
+        if (*(int*)(p + 0x384) != 0 && p[0x3bd] == 1) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+extern "C" int fn_8002B484(unsigned char* p, unsigned int a, unsigned char b) {
+    unsigned char* base = (unsigned char*)lbl_802BB0FC + (unsigned char)a * 0x4c;
+    p = base;
+    for (int i = 0; i < 8; i++, p++) {
+        if (b == p[0x1d8]) return 1;
+    }
+    if (b == 8) {
+        return fn_8002B484(p, a, 9);
+    }
+    return 0;
 }
 
 extern "C" int fn_8002B620(unsigned char* self, unsigned char idx, unsigned char val) {
@@ -467,6 +714,41 @@ extern "C" void fn_8002E010(char* p, int idx, int val, float f) {
     e[3] = 1;
 }
 
+#pragma push
+#pragma dont_inline on
+extern "C" int fn_8002302C(void* speech, int mode);
+extern "C" void NaviSpeech_start(void*, unsigned int, int, int, int, int, float);
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" int fn_8002E0AC(void* obj, int idx, int id, int a, int b, int c, int reset, float f) {
+    
+    void* speech;
+    if (idx != 4 && idx != 6 && idx != 8) return -1;
+    struct Slot { unsigned short id; char type, flag; };
+    struct Work { char pad[0x56C]; Slot slots[10]; struct Entry { char data[0x48]; } entries[3]; };
+    Slot* state = &((Work*)obj)->slots[idx];
+    if ((unsigned char)reset) {
+        fn_8002E444((char*)obj, idx);
+        fn_8002E444((char*)obj, idx + 1);
+    }
+    int index;
+    switch (idx) {
+    case 6: index = 1; break;
+    case 8: index = 2; break;
+    default: index = 0; break;
+    }
+    speech = &((Work*)obj)->entries[index];
+    NaviSpeech_start(speech, id, idx + 1, a, b, c, f);
+    fn_8002302C(speech, 1);
+    if ((unsigned)id < 0x152B) state->id = id;
+    else state->id = *(unsigned int*)id;
+    state->type = 3;
+    state->flag = 1;
+    return idx + 1;
+}
+#pragma pop
+#pragma pop
+
 extern "C" void fn_8002E1E4(char* p, int idx, float f) {
     if (idx < 0 || idx >= 10) {
         return;
@@ -476,6 +758,32 @@ extern "C" void fn_8002E1E4(char* p, int idx, float f) {
     fn_80058654(idx + 1, (void*)*(unsigned short*)e, 1, f);
     e[2] = 2;
     e[3] = 1;
+}
+
+extern "C" int fn_8002302C(void*, int);
+extern "C" void fn_8002E264(char* p) {
+    for (int i = 0; i < 10; i++) {
+        struct Entry { char data[0x48]; };
+        struct Work { char pad[0x594]; Entry entries[3]; };
+        unsigned int state = ((unsigned char*)p)[0x56e + i * 4];
+        int id = i + 1;
+        if (state == 3) {
+            if (i == 4 || i == 6 || i == 8) {
+                int index;
+                switch (i) {
+                case 6: index = 1; break;
+                case 8: index = 2; break;
+                default: index = 0; break;
+                }
+                if (fn_8002302C(&((Work*)p)->entries[index], 1)) {
+                    fn_8002E444(p, i);
+                    if (index != 2) fn_8002E444(p, i + 1);
+                }
+            }
+        } else if (state && !fn_80058740(id, 0)) {
+            fn_8002E444(p, i);
+        }
+    }
 }
 
 extern "C" void fn_8002E380(char* p, int idx) {
@@ -514,10 +822,10 @@ extern "C" void fn_8002E55C(unsigned char* obj) {
         fn_8005887C((void*)lbl_802FEE28) == 1000000) {
         int p = lbl_802FEE28;
         if (obj[0x56e] == 3) {
-            fn_800589CC(1);
-            fn_800589CC(2);
+            NaviAudio_stopSe(1);
+            NaviAudio_stopSe(2);
         } else if (obj[0x56e] != 0) {
-            fn_800589CC(1);
+            NaviAudio_stopSe(1);
         }
         float f;
         lbl_802FEE28 = 0;
@@ -562,8 +870,44 @@ extern "C" void fn_8002EF20(unsigned char a, int b, unsigned char c, unsigned sh
     *(int*)(p + 0x4c) |= 2;
 }
 
+extern "C" int fn_80021994();
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" void fn_8002EF5C(int type, unsigned char a, unsigned char b, unsigned char c, unsigned char d, int mode, int value) {
+    extern char lbl_8022784C[];
+    union Header { struct { unsigned char type, mode; short value; } fields; unsigned int word; } header;
+    union Data { unsigned char bytes[4]; unsigned int word; } data;
+    if (((unsigned char*)lbl_802BB0FC)[0xEE] && (unsigned char)type == 8) {
+        int idx = fn_80021994();
+        unsigned char v;
+        if (a && idx == 0) { v = a; type = 31; }
+        else if (b && idx == 1) { v = b; type = 31; }
+        else if (c && idx == 2) { v = c; type = 31; }
+        else if (d && idx == 3) { v = d; type = 31; }
+        if ((unsigned char)type == 31) {
+            a = b = c = d = v;
+            fn_800291B8(lbl_8022784C);
+        }
+    }
+    {
+    header.fields.type = type;
+    header.fields.mode = mode;
+    header.fields.value = value;
+    data.bytes[0] = a;
+    data.bytes[1] = b;
+    data.bytes[2] = c;
+    data.bytes[3] = d;
+    Header h = header;
+    *(unsigned int*)(lbl_802BB0FC + 0x7C) = h.word;
+    Data params = data;
+    *(unsigned int*)(lbl_802BB0FC + 0x80) = params.word;
+    *(unsigned int*)(lbl_802BB0FC + 0x4C) |= 2;
+    }
+}
+#pragma pop
+
 extern "C" int fn_8002E0AC(void* obj, int a, int b, int c, int d, int e, int f, float g);
-extern "C" void fn_800589CC(int);
+extern "C" void NaviAudio_stopSe(int);
 extern "C" void* fn_80024BC8(void);
 extern "C" int fn_8002F0A8(int param_1) {
     extern float lbl_802FFD10;
@@ -575,11 +919,11 @@ extern "C" int fn_8002F0A8(int param_1) {
 }
 
 extern "C" int fn_8002F100(int param_1, int param_2) {
-    extern void* lbl_80225C94[];
+    extern void* g_naviVoiceScripts[];
     extern float lbl_802FFD10;
     void* obj = *(void**)(lbl_802BB0FC + 0xf0);
     if (obj != 0) {
-        return fn_8002E0AC(obj, 4, (int)lbl_80225C94[param_1], param_2, 0, 0, 1, lbl_802FFD10);
+        return fn_8002E0AC(obj, 4, (int)g_naviVoiceScripts[param_1], param_2, 0, 0, 1, lbl_802FFD10);
     }
     return -1;
 }
@@ -597,10 +941,10 @@ extern "C" void* fn_8002F198(void) {
     void* ret = &lbl_802BB0FC;
     if (obj != 0) {
         if (obj[0x57e] == 3) {
-            fn_800589CC(5);
-            fn_800589CC(6);
+            NaviAudio_stopSe(5);
+            NaviAudio_stopSe(6);
         } else if (obj[0x57e] != 0) {
-            fn_800589CC(5);
+            NaviAudio_stopSe(5);
         }
         *(unsigned short*)(obj + 0x57c) = 0;
         ret = obj + 0x594;
@@ -613,16 +957,16 @@ extern "C" void* fn_8002F198(void) {
     return ret;
 }
 
-extern "C" void fn_8005867C(int, void*, int, int, int, float);
+extern "C" void NaviAudio_startSePanPitch(int, void*, int, int, int, float);
 extern "C" void fn_8002F228(void* p) {
     extern float lbl_802FFD10;
     unsigned char* obj = *(unsigned char**)(lbl_802BB0FC + 0xf0);
     if (obj != 0) {
         if (obj[0x56e] == 3) {
-            fn_800589CC(1);
-            fn_800589CC(2);
+            NaviAudio_stopSe(1);
+            NaviAudio_stopSe(2);
         } else if (obj[0x56e] != 0) {
-            fn_800589CC(1);
+            NaviAudio_stopSe(1);
         }
         lbl_802FEE28 = 0;
         *(unsigned short*)(obj + 0x56c) = 0;
@@ -652,22 +996,22 @@ extern "C" void fn_8002F330(void) {
 }
 
 extern "C" void fn_8002F358(void* p, int off) {
-    int r = fn_80058C08();
+    int r = NaviAudio_getSeHandle();
     r = off + r;
     fn_80058628(r, p, 1);
 }
 
 extern "C" void fn_8002F3A0(void* p, int off, float f) {
-    fn_80058654(off + fn_80058C08(), p, 1, f);
+    fn_80058654(off + NaviAudio_getSeHandle(), p, 1, f);
 }
 
 extern "C" void fn_8002F3F8(void* p, int off, int v) {
     extern float lbl_802FFD10;
-    fn_8005867C(off + fn_80058C08(), p, 1, v, -1, lbl_802FFD10);
+    NaviAudio_startSePanPitch(off + NaviAudio_getSeHandle(), p, 1, v, -1, lbl_802FFD10);
 }
 
-extern "C" void fn_8002F458(void* p, int off) {
-    int r = fn_80058C08();
+extern "C" void dNavi_startSe(void* p, int off) {
+    int r = NaviAudio_getSeHandle();
     r = off + r;
     fn_80058628(r, p, 1);
 }
@@ -675,16 +1019,41 @@ extern "C" void fn_8002F458(void* p, int off) {
 extern "C" void fn_8002F4A0(void* p, int idx) {
     extern float lbl_802FFD10;
     extern void* lbl_80227868[];
-    fn_8005867C(idx + fn_80058C08(), p, 1, (int)lbl_80227868[idx], -1, lbl_802FFD10);
+    NaviAudio_startSePanPitch(idx + NaviAudio_getSeHandle(), p, 1, (int)lbl_80227868[idx], -1, lbl_802FFD10);
 }
 
 extern "C" void fn_8002F500(void* p) {
     if ((lbl_802FEDDC & 0x200) == 0) {
-        fn_80058628(fn_80058C08(), p, 1);
+        fn_80058628(NaviAudio_getSeHandle(), p, 1);
     }
 }
 
-extern "C" void* fn_8002F6BC(void) {
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" void dNavi_startStreamVoice(int voice) {
+    extern unsigned int lbl_802FC710;
+    extern int lbl_802FEE04;
+    extern int lbl_802FEE10;
+    extern char lbl_802BEF44[];
+    extern char lbl_8022FA94[];
+    extern int lbl_802300B4[];
+    S_80029A54* obj;
+    lbl_802FC710 = lbl_802FC710 * 0x19660d + 0x3c6ef35f;
+    lbl_802FEE10 = (int)(60.0f * *(float*)(lbl_802BEF44 + 0xf8)) + (((unsigned int)(int)(60.0f * *(float*)(lbl_802BEF44 + 0xfc)) * (lbl_802FC710 & 0x7fff)) >> 15);
+    obj = *(S_80029A54**)(lbl_802BB0FC + 0xf0);
+    if (obj != 0) {
+        fn_8002A040(obj);
+        int kind = 1;
+        int line = *(int*)(lbl_8022FA94 + voice * 16 + *(int*)(lbl_802BB0FC + 0x420) * 4);
+        if (line < 0) {
+            kind = 2;
+            line = -line;
+        }
+        lbl_802FEE04 = fn_80029810((int)obj, kind, line, lbl_802300B4[voice], 0xe, 0, 0, 0, 0.0f, 0, 0, 1);
+    }
+}
+#pragma pop
+extern "C" void* dNavi_getPlayingVoice(void) {
     extern int lbl_802FEE04;
     int i;
     unsigned char* p;
@@ -760,10 +1129,10 @@ extern "C" void fn_8002F8D4(int param_1) {
     if (obj != 0 && lbl_802FEE08 != param_1) {
         uVar1 = lbl_80227878[param_1];
         if (obj[0x56e] == 3) {
-            fn_800589CC(1);
-            fn_800589CC(2);
+            NaviAudio_stopSe(1);
+            NaviAudio_stopSe(2);
         } else if (obj[0x56e] != 0) {
-            fn_800589CC(1);
+            NaviAudio_stopSe(1);
         }
         lbl_802FEE28 = 0;
         f = *(float*)&lbl_802FFD10;
@@ -810,14 +1179,14 @@ extern "C" void fn_8002FA80(int a, int b, int c, int d) {
 
 extern "C" int fn_80021994(void);
 extern "C" void fn_8002FAD4(int a) {
-    extern void* lbl_80225C94[];
+    extern void* g_naviVoiceScripts[];
     extern int lbl_802278A8[];
     extern float lbl_802FFD10;
     int v = a << 24;
     void* obj = *(void**)(lbl_802BB0FC + 0xf0);
     if (obj != 0) {
         int r = fn_80021994();
-        fn_8002E0AC(obj, 4, (int)lbl_80225C94[lbl_802278A8[*(int*)(lbl_802BB0FC + 0x420)]], v, r, 0, 1, lbl_802FFD10);
+        fn_8002E0AC(obj, 4, (int)g_naviVoiceScripts[lbl_802278A8[*(int*)(lbl_802BB0FC + 0x420)]], v, r, 0, 1, lbl_802FFD10);
     }
 }
 
@@ -826,11 +1195,57 @@ extern "C" void fn_8002FB68(int param_1, int param_2) {
     fn_8002F0A8(*(int*)(lbl_8023061C + param_1 * 0x50 + param_2 * 16 + *(int*)(lbl_802BB0FC + 0x420) * 4));
 }
 
+extern unsigned lbl_802FC710;
+extern unsigned lbl_802C5C78[];
+extern "C" void fn_8002FBB4(unsigned char* table, unsigned char count, unsigned char start) {
+    int i;
+    for (i = 0; i < count; i++) {
+        table[i] = i + start;
+    }
+    for (i = 0; i < (lbl_802C5C78[0] & 0xfff) + 100; i++) {
+        unsigned int seed = lbl_802FC710 = lbl_802FC710 * 1664525 + 1013904223;
+        unsigned int index = (count - 1) * (seed & 0x7fff) >> 15;
+        unsigned char* p = table + index;
+        unsigned char temp = p[0];
+        p[0] = p[1];
+        p[1] = temp;
+    }
+}
+
 extern "C" void fn_800300C0(int id, unsigned int flags, int val, int idx, float f);
 extern "C" void fn_8002FF34(int a, unsigned int b, unsigned int c, int d) {
     extern short lbl_802278B8[];
     extern float lbl_802FFD30;
     fn_800300C0(0x18, ((d << 16) + (b & 0xf)) | 0x70, lbl_802278B8[c & 0x1f], 0, lbl_802FFD30);
+}
+
+extern "C" void fn_80115D38(void*, short, short, short);
+extern "C" void fn_80017FEC(int, int, void*, void*, void*, int, int);
+extern "C" void fn_8002FF80(void* pos, int idx, float scale) {
+    struct Effect { short id; int arg; float size; short angle; };
+    extern Effect lbl_802BEBE8[][16];
+    extern int lbl_802FEDD0[2];
+    extern void* lbl_802278F8[];
+    float size[3];
+    short rot[3];
+    fn_80115D38(rot, 0, 0, 0);
+    int i;
+    Effect* row = lbl_802BEBE8[idx];
+    for (i = 0; i < 16; ++i) {
+        if (row[i].id) {
+            Effect* e = (Effect*)((char*)lbl_802BEBE8 + idx * 256 + i * 16);
+            rot[1] = e->angle;
+            size[2] = size[1] = size[0] = scale * e->size;
+            fn_80017FEC(row[i].id, e->arg, pos, rot, size, -1, 0);
+            row[i].id = 0;
+            break;
+        }
+    }
+    if (lbl_802FEDD0[idx]) {
+        void* se = lbl_802278F8[lbl_802FEDD0[idx]];
+        fn_80058628(NaviAudio_getSeHandle(), se, 1);
+        lbl_802FEDD0[idx] = 0;
+    }
 }
 
 extern "C" void fn_80030250(int param_1) {
@@ -872,6 +1287,46 @@ extern "C" int fn_80030390(unsigned char c) {
         }
     }
     return 0;
+}
+
+extern "C" void fn_80030418(int value, int index) {
+    unsigned int id = value & 0xffff;
+    switch (index) {
+    case 0: {
+        unsigned int* entry = (unsigned int*)(lbl_802BB0FC + 0x43c);
+        if (!(entry[2] & 2)) {
+            if (value < 0) entry[0] = 0;
+            else entry[0] = id;
+        }
+        break;
+    }
+    case 1: {
+        unsigned int* entry = (unsigned int*)(lbl_802BB0FC + 0x448);
+        if (!(entry[2] & 2)) {
+            if (value < 0) entry[0] = 0;
+            else entry[0] = id;
+        }
+        break;
+    }
+    case 2: {
+        unsigned int* entry = (unsigned int*)(lbl_802BB0FC + 0x454);
+        if (!(entry[2] & 2)) {
+            if (value >= 0) entry[0] = id;
+            if (value & 0x20000) entry[2] |= 0x40;
+        }
+        break;
+    }
+    case 3: {
+        unsigned int* entry = (unsigned int*)(lbl_802BB0FC + 0x460);
+        if (!(entry[2] & 2)) {
+            if (value < 0) entry[0] = 0;
+            else entry[0] = id;
+            if (value & 0x10000) entry[2] |= 0x100;
+            if (value & 0x20000) entry[2] |= 0x200;
+        }
+        break;
+    }
+    }
 }
 
 extern "C" void fn_80030534(void* node_, int a, int b) {

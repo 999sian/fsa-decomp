@@ -1,4 +1,6 @@
 #include "types.h"
+extern "C" u32 fn_8005BBEC(s32, s32, s32, s32, s32);
+extern "C" void fn_8005BE20(u8*);
 // Navi Trackers (framework.dol) code that had no source file yet.
 // .text 0x80057614-0x800618fc (176 functions). split_file divides it into the game's real files.
 
@@ -7,12 +9,28 @@ extern char lbl_8027D36C[];
 extern char lbl_8027D49C[];
 extern "C" void fn_8005C330(const char*, ...);
 
-inline BOOL fn_8005A74C_isBadPtr(void* p) {
-    if (((u32)p & 0xF0000000) != 0x80000000) {
-        fn_8005C330((const char*)1, lbl_8027D36C, lbl_8027D49C, p);
-        return TRUE;
+inline BOOL fn_8005A74C_isBadPtr(const void* const p) {
+    const u32 addr = (u32)p;
+    BOOL bad;
+    if ((addr & 0xF0000000) != 0x80000000) {
+        fn_8005C330((const char*)1, lbl_8027D36C, lbl_8027D49C, addr);
+        bad = TRUE;
+    } else {
+        bad = FALSE;
     }
-    return FALSE;
+    return bad;
+}
+extern char lbl_8027D4EC[];
+inline BOOL fn_8005AAC0_isBadPtr(const void* const p) {
+    const u32 addr = (u32)p;
+    BOOL bad;
+    if ((addr & 0xF0000000) != 0x80000000) {
+        fn_8005C330((const char*)1, lbl_8027D36C, lbl_8027D4EC, addr);
+        bad = TRUE;
+    } else {
+        bad = FALSE;
+    }
+    return bad;
 }
 extern u8 lbl_802FF0F8;
 extern u32 lbl_802FF0FC;
@@ -60,7 +78,7 @@ extern const f32 lbl_803002F4;
 extern const f32 lbl_80300338;
 extern const f32 lbl_80300340;
 extern u8 lbl_802C2D7C[];
-extern void* lbl_802FF328;
+extern void* JUTVideo_sManager;
 extern u8 lbl_802BF75C[];
 extern u8 lbl_8027EA6C[];
 extern "C" void fn_801DC264(s32, s32, s32, s32);
@@ -68,8 +86,8 @@ extern "C" void fn_801DBBFC(s32, s32, s32, s32);
 extern "C" void fn_801DBCAC(s32, s32, s32, s32);
 extern "C" void fn_801DC5E8(void*, u8);
 extern "C" void fn_801DB4F8(void);
-extern "C" void* fn_8011FD10(void);
-extern "C" void fn_8011FD18(void*, void*, s32, ...);
+extern "C" void* JUTAssertion_getSDevice(void);
+extern "C" void JUTAssertion_showAssert_f(void*, void*, s32, ...);
 extern "C" void fn_80007AB8(void*, s32, ...);
 extern "C" void fn_80089634(void* p, s32 n);
 extern "C" void fn_80058B64(s32 a);
@@ -89,7 +107,7 @@ extern u8 lbl_802C2D60[];
 extern "C" void fn_801473F8(s32, void*, void*, s32, s32, void*, void*, s32, s32);
 extern "C" void fn_8005C5DC(void);
 extern "C" void fn_8017E1A4(void*, s32);
-extern "C" void fn_80057AE0(s32);
+extern "C" void NaviAudio_setOutputMode(s32);
 extern "C" void fn_80057D38(void);
 extern "C" void fn_8005CB00(void);
 extern "C" void fn_8005B400(void);
@@ -137,7 +155,7 @@ extern "C" u32 fn_8005B97C(s32, s32, s32);
 extern "C" void fn_8005B6CC(s32, s32, s32);
 extern "C" void fn_8005C460(void);
 extern "C" s32 fn_80059190(s32 idx);
-extern "C" void fn_800595FC(void);
+extern "C" void fn_800595FC(void*);
 struct VObj_8005E8B8 {
     virtual void v0();
     virtual void v1();
@@ -202,9 +220,73 @@ extern "C" void fn_80057614(u8* p) {
     *(u32*)(p + 0xf6c) = 0;
 }
 
+extern "C" s32 fn_80025824(void*);
+extern "C" void fn_80058A28(s32);
+extern "C" void NaviCamera_setState(void*, void*, s32);
+extern "C" void fn_80057620(u8* p) {
+    extern u8 lbl_802BB924[];
+    extern s32 lbl_80249D40[];
+    extern u32 lbl_80249D94[];
+    extern u8 g_NaviCameraStatus;
+    s32* camera = *(s32**)(lbl_802B7CA0 + 0x13e4);
+    s32 result = fn_80025824(lbl_802BB924);
+    if (*(s32*)(p + 0xf6c) == 0) {
+        *(s32*)(lbl_802BB0FC + 0x44) = 0;
+        if (camera) {
+            struct State { u32 words[3]; };
+            State state = *(State*)lbl_80249D94;
+            NaviCamera_setState(camera, &state, 0);
+            (*(s32*)(p + 0xf6c))++;
+        }
+    } else if (*(s32*)(p + 0xf6c) == -1) {
+        if (result == 4) {
+            for (camera = lbl_80249D40; *camera; camera++) {
+                fn_80058A28(*camera);
+            }
+            fn_80089634(p, 1);
+            *(u32*)(lbl_802BB0FC + 0x428) &= ~4;
+        }
+    } else if (g_NaviCameraStatus != 1) {
+        *(s32*)(p + 0xf6c) = -1;
+    }
+}
+
 extern "C" void fn_80057734(u8* p) {
     *(u32*)(p + 0xf6c) = 0;
     fn_80075618(0);
+}
+
+extern "C" s32 fn_8005625C(void);
+extern "C" s32 cLib_calcTimer_s32(s32*);
+extern "C" void dNavi_startStreamVoice(s32);
+extern "C" void fn_80057760(u8* p) {
+    extern s32 lbl_802FF190;
+    s32 state = *(s32*)(p + 0xf6c);
+    if (state == 0) {
+        *(s32*)(lbl_802BB0FC + 0x44) = 16;
+        *(s32*)(p + 0xf6c) = state + 1;
+        *(s32*)(p + 0xf70) = 20;
+        *(s32*)(p + 0xf74) = 0;
+        *(s32*)(p + 0xf78) = 90;
+    } else if (state == -1) {
+        if (fn_8005625C()) {
+            fn_80089634(p, 14);
+        } else {
+            fn_80089634(p, 16);
+        }
+    } else {
+        if (!*(s32*)(p + 0xf74) && !cLib_calcTimer_s32((s32*)(p + 0xf78))) {
+            *(s32*)(p + 0xf74) = 1;
+            dNavi_startStreamVoice(97);
+        }
+        if (*(s32*)(p + 0xf6c) == 1) {
+            if (!cLib_calcTimer_s32((s32*)(p + 0xf70))) {
+                (*(s32*)(p + 0xf6c))++;
+            }
+        } else if (!lbl_802FF190) {
+            *(s32*)(p + 0xf6c) = -1;
+        }
+    }
 }
 
 extern "C" void fn_80057868(void) {
@@ -289,7 +371,7 @@ extern "C" void fn_800579FC(void) {
     fn_8005C074();
     fn_80158214((s32)buf);
     fn_801554E0(0x40, 0x20, 0x20, 1, 0, 0x800000);
-    fn_80057AE0(lbl_802FF101);
+    NaviAudio_setOutputMode(lbl_802FF101);
     fn_80057D38();
     fn_8005CB00();
     fn_8005B400();
@@ -304,7 +386,7 @@ extern "C" void fn_800579FC(void) {
     fn_8005C330(0, lbl_8027D35C);
 }
 
-extern "C" void fn_80057AE0(s32 param_1) {
+extern "C" void NaviAudio_setOutputMode(s32 param_1) {
     if (lbl_802FF100 != 0 && lbl_802FF101 < 2) {
         lbl_802FF101 = param_1;
         fn_80147300(lbl_802FC720[param_1]);
@@ -525,7 +607,7 @@ extern "C" unsigned char lbl_802C05B0[];
 extern "C" void fn_8005869C(s32 param_1, s32 param_2);
 
 extern "C" unsigned char lbl_802C05B0[];
-extern "C" void fn_800589CC(s32 param_1);
+extern "C" void NaviAudio_stopSe(s32 param_1);
 extern "C" void fn_800583D8(s32 idx) {
     s32 id = idx + 0x8000;
     unsigned char* e = lbl_802C05B0 + idx * 4 + 8;
@@ -533,7 +615,7 @@ extern "C" void fn_800583D8(s32 idx) {
     case 0:
     case 1:
         if (e[2] != 0) {
-            fn_800589CC(id);
+            NaviAudio_stopSe(id);
         }
         if (e != 0) {
             *(unsigned short*)e = 0;
@@ -552,7 +634,7 @@ extern "C" void fn_80058654(void* a, s32 b, s32 c, f32 d) {
     fn_8005845C(a, b, c, d, -1, -1);
 }
 
-extern "C" void fn_8005867C(void* a, s32 b, s32 c, f32 d, s32 e, s32 f) {
+extern "C" void NaviAudio_startSePanPitch(void* a, s32 b, s32 c, f32 d, s32 e, s32 f) {
     fn_8005845C(a, b, c, d, e, f);
 }
 
@@ -658,11 +740,12 @@ extern "C" s32 fn_80058930(s32 idx) {
     return r;
 }
 
-extern "C" void fn_800589CC(s32 param_1) {
+extern "C" void NaviAudio_stopSe(s32 param_1) {
     fn_8005C424();
     if (param_1 >= 1 && param_1 <= 0xffff) {
-        if ((u32)fn_80059190(param_1) != 0) {
-            fn_800595FC();
+        u32 handle = fn_80059190(param_1);
+        if (handle != 0) {
+            fn_800595FC((void*)handle);
         }
     }
     fn_8005C460();
@@ -714,7 +797,7 @@ extern "C" void fn_80058BC4(void) {
     fn_8005C460();
 }
 
-extern "C" s32 fn_80058C08(s32 idx) {
+extern "C" s32 NaviAudio_getSeHandle(s32 idx) {
     u8* p = lbl_8026D4BC + idx * 0xc;
     if (fn_80058D70(idx) != 0) {
         return (p[1] << 3) + 0x4000;
@@ -748,8 +831,8 @@ extern "C" void fn_80058D00(void) {
     } while (i < 0x10);
 }
 
-extern "C" void fn_80058D50(void) {
-    fn_800595FC();
+extern "C" void fn_80058D50(void* p) {
+    fn_800595FC(p);
 }
 
 extern "C" s32 fn_80058D70(s32 idx) {
@@ -863,6 +946,56 @@ extern "C" void fn_800592CC(void* p) {
     }
 }
 
+extern "C" void fn_8005CAD4(int);
+extern "C" s32 fn_8005C854(s32);
+extern "C" void fn_8005A6F4(void*);
+extern "C" u32 strlen(const char*);
+extern "C" int strncmp(const char*, const char*, u32);
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" void fn_800595FC(void* p) {
+    u8* q = (u8*)p;
+    s32 id = *(s32*)q;
+    s32 ch = q[0x16] * 2 + 128;
+    if (!q) return;
+    fn_8005CAD4(id);
+    if (!q[0x12]) return;
+    s32 key = *(s32*)q;
+    u8* entry = lbl_8026D4BC + key * 12;
+    int valid;
+    if (key <= 0 || key > 0x152a) valid = 0;
+    else if (!*entry || *entry >= 4) valid = 0;
+    else valid = 1;
+    int stereo;
+    if (!valid) stereo = 0;
+    else {
+        u32 len = strlen(*(char**)(entry + 8));
+        stereo = strncmp(len + *(char**)(entry + 8) - 6, (char*)&lbl_802FC724, 3) == 0;
+    }
+    switch (*entry) {
+    case 1: case 2: case 3:
+        fn_8005A6F4((void*)ch);
+        fn_8005B6CC(ch, *(s32*)q, 0);
+        if (stereo) {
+            fn_8005A6F4((void*)(ch+1));
+            fn_8005B6CC(ch+1, *(s32*)q, 1);
+        }
+    }
+    if (q != 0) {
+    *(s32*)(q + 0x0) = 0;
+    *(s32*)(q + 0x4) = 0;
+    *(s16*)(q + 0x8) = 0;
+    q[0x12] = 0;
+    q[0x13] = 0;
+    *(s16*)(q + 0xa) = 0;
+    *(float*)(q + 0xc) = 0.0f;
+    q[0x14] = 0x40;
+    q[0x15] = 0;
+    }
+    fn_8005C854(id);
+}
+#pragma pop
+
 extern "C" s32 fn_80059FE8(s32 mode, void* p) {
     s32 result;
     double v = fn_80059DA0(p);
@@ -881,6 +1014,69 @@ extern "C" s32 fn_80059FE8(s32 mode, void* p) {
         break;
     }
     return result;
+}
+
+extern "C" char* fn_8005A220(s32 param_1, char* out) {
+    u8* p = lbl_8026D4BC + param_1 * 0xc;
+    s32 valid;
+    char* s;
+    char* name;
+    s32 i;
+    out[0] = 0;
+    if (param_1 <= 0 || param_1 > 0x152a) {
+        valid = 0;
+    } else if (p[0] == 0 || p[0] >= 4) {
+        valid = 0;
+    } else {
+        valid = 1;
+    }
+    if (valid == 0) {
+        return out;
+    }
+    name = *(char**)(p + 8);
+    for (s = name; *s != 0; s++) {
+        if (*s == '/') {
+            name = s + 1;
+        }
+    }
+    for (i = 0; i < 0xff; i++, name++) {
+        if (*name == '.') {
+            break;
+        }
+        out[i] = *name;
+    }
+    out[i] = 0;
+    return out;
+}
+
+extern char lbl_8027D45C[];
+extern char lbl_8027D478[];
+extern "C" void fn_8005A74C(u8*);
+extern "C" void* fn_8005BF40(s32, s32, s32);
+extern "C" u32 fn_8005B2C8(void*, u32, void*, u32, void*);
+extern "C" u32 fn_80148694(int, void*, int, int, int, int, int, int, int, int, int, u32 (*)(void*, u32, void*, u32, void*), void*, int);
+extern "C" void fn_8005A33C(void) {
+    extern u8 lbl_802C0770[];
+    u8* p = lbl_802C0770;
+    if (lbl_802FF0F8++ == 0) {
+        lbl_802FF0FC = OSDisableInterrupts();
+    }
+    for (int i = 0; i < 16; i++, p += 0x2c) {
+        fn_8005A74C(p);
+        *(void**)p = fn_8005BF40(0x580, 2, i);
+        if (!*(void**)p) {
+            fn_8005C330((const char*)1, lbl_8027D45C);
+        } else {
+            *(u32*)(p + 4) = fn_80148694(255, *(void**)p, 0x9a0, 48000, 0, 64, 0, 0,
+                                        0, 0, 0x30001, fn_8005B2C8, p, 0);
+            if (*(u32*)(p + 4) == -1) {
+                fn_8005C330((const char*)1, lbl_8027D478);
+            }
+        }
+    }
+    if (lbl_802FF0F8 && --lbl_802FF0F8 == 0) {
+        OSRestoreInterrupts(lbl_802FF0FC);
+    }
 }
 
 extern "C" void fn_8005A480(void) {}
@@ -922,7 +1118,6 @@ extern "C" BOOL fn_8005A720(void* a) {
 
 extern "C" void fn_8005A74C(u8* p) {
     u8 n;
-    f32 f;
     if (fn_8005A74C_isBadPtr(p)) {
         return;
     }
@@ -932,10 +1127,9 @@ extern "C" void fn_8005A74C(u8* p) {
         lbl_802FF0FC = OSDisableInterrupts();
     }
     *(u32*)(p + 0x14) = 0;
-    f = lbl_80300230;
     *(u32*)(p + 0x18) = 0;
     *(u32*)(p + 0x1c) = 0;
-    *(f32*)(p + 0x20) = f;
+    *(f32*)(p + 0x20) = 0.0f;
     p[0x24] = 0;
     p[0x25] = 0x40;
     p[0x26] = 0;
@@ -943,6 +1137,40 @@ extern "C" void fn_8005A74C(u8* p) {
     p[0x27] = 0;
     p[0x28] = 0;
     *(u32*)(p + 0x10) = 0;
+    n = lbl_802FF0F8;
+    if (n != 0) {
+        n--;
+        lbl_802FF0F8 = n;
+        if (n == 0) {
+            OSRestoreInterrupts(lbl_802FF0FC);
+        }
+    }
+}
+
+extern "C" BOOL fn_8005AD7C(u32 p);
+extern "C" u32 fn_8005B32C(u8* p);
+extern "C" void fn_80148D3C(void* voice, u8 a, u8 b, u8 c, u8 d, u8 e);
+extern "C" void fn_801490D8(void* voice, u32 rate);
+extern "C" void fn_8005AAC0(void* p, f32 f, int b, int c, int d) {
+    u8 n;
+    if (fn_8005AAC0_isBadPtr(p)) {
+        return;
+    }
+    if (!fn_8005AD7C((u32)p)) {
+        return;
+    }
+    ((u8*)p)[0x24] = b;
+    ((u8*)p)[0x25] = c;
+    ((u8*)p)[0x26] = d;
+    *(f32*)((u8*)p + 0x20) = f;
+    n = lbl_802FF0F8;
+    lbl_802FF0F8 = n + 1;
+    if (n == 0) {
+        lbl_802FF0FC = OSDisableInterrupts();
+    }
+    fn_80148D3C(*(void**)((u8*)p + 4), ((u8*)p)[0x24], ((u8*)p)[0x25], ((u8*)p)[0x26], ((u8*)p)[0x27],
+                ((u8*)p)[0x28]);
+    fn_801490D8(*(void**)((u8*)p + 4), fn_8005B32C((u8*)p));
     n = lbl_802FF0F8;
     if (n != 0) {
         n--;
@@ -1061,6 +1289,124 @@ extern "C" void fn_8005B400(void) {
 
 extern "C" void fn_8005B450(void) {}
 
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" void fn_8005B6CC(s32 value, s32 id, s32 group) {
+    u8* p;
+    int i;
+    int done = 0;
+    if (lbl_802FF0F8++ == 0) {
+        lbl_802FF0FC = OSDisableInterrupts();
+    }
+    while (!done) {
+        done = 1;
+        p = (u8*)fn_8005BBEC(id, group, value, 1, 3);
+        if (!p) break;
+        for (i = 0; i < p[1]; i++) {
+            s32 current = p[i + 2];
+            if (current == value) {
+                if (p[1] == 1) {
+                    p[1] = 0;
+                    p[2] = 0;
+                    if (p[0] == 1) {
+                        p[0] = 2;
+                    } else {
+                        fn_8005BE20(p);
+                    }
+                } else if (p[1] >= 2) {
+                    for (int j = i; j < p[1] - 1; j++) {
+                        p[j + 2] = p[j + 3];
+                    }
+                    p[p[1] + 1] = 0;
+                    p[1]--;
+                }
+                if (id < 0) done = 0;
+            }
+        }
+    }
+    if (lbl_802FF0F8 && --lbl_802FF0F8 == 0) {
+        OSRestoreInterrupts(lbl_802FF0FC);
+    }
+}
+#pragma pop
+extern "C" s32 fn_8005B82C(s32 a, s32 id, s32 b) {
+    u8* ptr;
+    s32 result;
+    u8 n = lbl_802FF0F8;
+    lbl_802FF0F8 = n + 1;
+    if (n == 0) {
+        lbl_802FF0FC = OSDisableInterrupts();
+    }
+    if (a < 1 || a > 255) {
+        result = 0;
+    } else {
+        int valid;
+        u8* entry = lbl_8026D4BC + id * 12;
+        if (id <= 0 || id > 0x152a) {
+            valid = 0;
+        } else {
+            u8 type = *entry;
+            if (type == 0 || type >= 4) valid = 0;
+            else valid = 1;
+        }
+        if (!valid) result = 0;
+        else if (lbl_802FC71C[*entry]) result = 1;
+        else {
+            ptr = (u8*)fn_8005BBEC(id, b, a, 3, -1);
+            if (ptr != NULL) result = 1;
+            else result = 0;
+        }
+    }
+    n = lbl_802FF0F8;
+    if (n != 0) {
+        n--;
+        lbl_802FF0F8 = n;
+        if (n == 0) {
+            OSRestoreInterrupts(lbl_802FF0FC);
+        }
+    }
+    if (result != 0) {
+        return *(s32*)(ptr + 0x18);
+    }
+    return 0;
+}
+
+extern "C" u32 fn_8005BBEC(s32, s32, s32, s32, s32);
+extern "C" u32 fn_8005B97C(s32 a, s32 id, s32 b) {
+    u32 result;
+    u8 n = lbl_802FF0F8;
+    lbl_802FF0F8 = n + 1;
+    if (n == 0) {
+        lbl_802FF0FC = OSDisableInterrupts();
+    }
+    if (a < 1 || a > 255) {
+        result = 1;
+    } else {
+        int valid;
+        u8* entry = lbl_8026D4BC + id * 12;
+        if (id <= 0 || id > 0x152a) {
+            valid = 0;
+        } else {
+            u8 type = *entry;
+            if (type == 0 || type >= 4) valid = 0;
+            else valid = 1;
+        }
+        if (!valid) result = 1;
+        else if (lbl_802FC71C[*entry]) result = 0;
+        else if (fn_8005BBEC(id, b, a, 1, 3)) result = 0;
+        else result = 1;
+    }
+    n = lbl_802FF0F8;
+    if (n != 0) {
+        n--;
+        lbl_802FF0F8 = n;
+        if (n == 0) {
+            OSRestoreInterrupts(lbl_802FF0FC);
+        }
+    }
+    return result;
+}
+
 extern "C" u8 fn_8005BAB4(s32 idx) {
     u8* base = lbl_8026D4BC;
     s32 off = idx * 0xc;
@@ -1113,8 +1459,51 @@ extern "C" void fn_8005BB28(u8* p) {
     }
 }
 
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" u32 fn_8005BBEC(s32 id, s32 group, s32 value, s32 a, s32 b) {
+    u8* base = lbl_802C0A30;
+    u8* result = 0;
+    u8 n = lbl_802FF0F8;
+    lbl_802FF0F8 = n + 1;
+    if (n == 0) {
+        lbl_802FF0FC = OSDisableInterrupts();
+    }
+    int i = 0;
+    u8* p = base;
+    for (; i < 64; i++, p += 0x5c) {
+        if (p[0x12] != group) continue;
+        if (id >= 0) {
+            if (*(s32*)(p + 0x14) != id) continue;
+        } else if (!*(s32*)(p + 0x14)) continue;
+        if (a >= 0 && p[0] != a) {
+            if (b < 0) continue;
+            if (b >= 0 && *(volatile u8*)p != b) continue;
+        }
+        if (value >= 0) {
+            int count = p[1];
+            int j;
+            for (j = 0; j < count; j++) {
+                if (p[j + 2] == value) break;
+            }
+            if (j >= count) continue;
+        }
+        result = p;
+        break;
+    }
+    n = lbl_802FF0F8;
+    if (n != 0) {
+        n--;
+        lbl_802FF0F8 = n;
+        if (n == 0) {
+            OSRestoreInterrupts(lbl_802FF0FC);
+        }
+    }
+    return (u32)result;
+}
+#pragma pop
 extern "C" s32 fn_801C7D34(void* p);
-extern "C" void fn_8005BE20(void);
+extern "C" void fn_8005BE20(u8*);
 extern char lbl_8027D65C[];
 extern char lbl_8027D69C[];
 extern char lbl_8027D6C4[];
@@ -1130,7 +1519,7 @@ extern "C" void fn_8005BD38(s32 p1, u8* p2) {
         for (s32 i = 0; i < 0x40; i++) {
             if (q + 0x20 == p2) {
                 if (q[0] == 2) {
-                    fn_8005BE20();
+                    fn_8005BE20(q);
                 } else {
                     q[0] = 3;
                 }
@@ -1139,6 +1528,65 @@ extern "C" void fn_8005BD38(s32 p1, u8* p2) {
             q += 0x5c;
         }
         fn_8005C330((const char*)0, lbl_8027D6C4);
+    }
+}
+
+extern "C" void fn_8005C038(s32);
+extern "C" void fn_8005BE20(u8* p) {
+    u8 n = lbl_802FF0F8;
+    lbl_802FF0F8 = n + 1;
+    if (n == 0) {
+        lbl_802FF0FC = OSDisableInterrupts();
+    }
+    if (*(u32*)(p + 0x18)) {
+        fn_8005C038(*(s32*)(p + 0x18));
+        *(u32*)(p + 0x18) = 0;
+        *(u32*)(p + 0x1c) = 0;
+    }
+    {
+    u8 n = lbl_802FF0F8;
+    lbl_802FF0F8 = n + 1;
+    if (n == 0) {
+        lbl_802FF0FC = OSDisableInterrupts();
+    }
+    p[0] = 0;
+    p[1] = 0;
+    p[2] = 0;
+    p[3] = 0;
+    p[4] = 0;
+    p[5] = 0;
+    p[6] = 0;
+    p[7] = 0;
+    p[8] = 0;
+    p[9] = 0;
+    p[10] = 0;
+    p[11] = 0;
+    p[12] = 0;
+    p[13] = 0;
+    p[14] = 0;
+    p[15] = 0;
+    p[16] = 0;
+    p[17] = 0;
+    p[18] = 0;
+    *(u32*)(p + 0x14) = 0;
+    *(u32*)(p + 0x18) = 0;
+    *(u32*)(p + 0x1c) = 0;
+    n = lbl_802FF0F8;
+    if (n != 0) {
+        n--;
+        lbl_802FF0F8 = n;
+        if (n == 0) {
+            OSRestoreInterrupts(lbl_802FF0FC);
+        }
+    }
+}
+    n = lbl_802FF0F8;
+    if (n != 0) {
+        n--;
+        lbl_802FF0F8 = n;
+        if (n == 0) {
+            OSRestoreInterrupts(lbl_802FF0FC);
+        }
     }
 }
 
@@ -1400,6 +1848,34 @@ extern "C" s32 fn_8005C854(s32 param) {
     return 1;
 }
 
+extern "C" void fn_8005C940(s32 id) {
+    if (id == 0x45) {
+        u8* found = NULL;
+        u8* p = lbl_802C05F0;
+        for (s32 i = 0; i < 16; i++, p += 0x18) {
+            if (p[0x12] && *(s32*)p <= 45) {
+                found = p;
+            }
+        }
+        if (found) {
+            found[0x13] = 2;
+            *(s16*)(found + 0x10) = 0x80;
+        }
+    } else if (id == 0x46) {
+        u8* found = NULL;
+        u8* p = lbl_802C05F0;
+        for (s32 i = 0; i < 16; i++, p += 0x18) {
+            if (p[0x12] && *(s32*)p <= 45) {
+                found = p;
+            }
+        }
+        if (found) {
+            found[0x13] = 1;
+            *(s16*)(found + 0x10) = 0x80;
+        }
+    }
+}
+
 extern int lbl_802FF128;
 extern int lbl_802FF12C;
 extern int lbl_802FF130;
@@ -1606,6 +2082,44 @@ extern "C" s32 fn_8005F8A4(u8* p, void* arg) {
     return 1;
 }
 
+extern "C" void GXSetAlphaCompare(s32, s32, s32, s32, s32);
+extern "C" void GXSetChanCtrl(s32, s32, s32, s32, s32, s32, s32);
+extern "C" void GXSetTevColor(s32, void*);
+extern "C" void GXClearVtxDesc(void);
+extern "C" void GXSetArray(s32, void*, s32);
+extern "C" void GXLoadPosMtxImm(void*, s32);
+extern "C" void GXSetCurrentMtx(s32);
+extern "C" void GXCallDisplayList(void*, s32);
+extern "C" void GXSetColorUpdate(s32);
+extern "C" void GXSetAlphaUpdate(s32);
+extern "C" void fn_8005FBDC(u8* self) {
+    struct DisplayData {
+        u8 pad[0x1080];
+        u8 first[0x60];
+        u8 second[0x3c];
+        u8 vertices[0xc4];
+        u8 common[0x40];
+    };
+    DisplayData& data = *(DisplayData*)lbl_8027D7C0;
+    u32 buf[2];
+    GXSetChanCtrl(2, 0, 0, 0, 0, 0, 2);
+    GXSetAlphaCompare(7, 0, 1, 7, 0);
+    buf[0] = lbl_802FBA78;
+    GXSetTevColor(1, buf);
+    fn_801DA39C(0, 9, 1, 4, 0);
+    GXClearVtxDesc();
+    fn_801D9F18(9, 2);
+    GXSetArray(9, data.vertices, 0xc);
+    GXLoadPosMtxImm(self + 0x10, 0);
+    GXSetCurrentMtx(0);
+    GXCallDisplayList(data.first, 0x40);
+    GXCallDisplayList(data.common, 0x40);
+    GXCallDisplayList(data.second, 0x20);
+    GXCallDisplayList(data.common, 0x40);
+    GXSetColorUpdate(1);
+    GXSetAlphaUpdate(0);
+}
+
 extern "C" void fn_8005FCEC(void* self) {
     u8* base = lbl_8027D7C0;
     u32 buf[2];
@@ -1667,9 +2181,39 @@ extern "C" void fn_8005FEB4(u8* self) {
     *self = 0;
 }
 
+extern "C" void fn_801A7344(void*, s16);
+extern "C" void fn_801E0D40(void*, void*, u32, u32);
+extern "C" u8* fn_8006058C(u8* p, s16 freeMem) {
+    if (p) {
+        fn_801A7344(((void**)p)[0], 1);
+        fn_801A7344(((void**)p)[1], 1);
+        fn_801A7344(((void**)p)[2], 1);
+        fn_801A7344(((void**)p)[3], 1);
+        fn_801A7344(((void**)p)[4], 1);
+        fn_801A7344(((void**)p)[5], 1);
+        fn_801A7344(((void**)p)[6], 1);
+        fn_801A7344(((void**)p)[7], 1);
+        fn_801A7344(((void**)p)[8], 1);
+        fn_801A7344(((void**)p)[9], 1);
+        fn_801A7344(((void**)p)[10], 1);
+        if (*(void**)(p + 0x2ac)) {
+            fn_8015AB1C(*(void**)(p + 0x2ac));
+        }
+        if (*(void**)(p + 0x2b0)) {
+            fn_8015AB1C(*(void**)(p + 0x2b0));
+        }
+        fn_8015AB1C(*(void**)(p + 0xdb4));
+        fn_801E0D40(p + 0xb88, (void*)fn_80011E54, 0x14, 2);
+        if (freeMem > 0) {
+            fn_8015AB1C(p);
+        }
+    }
+    return p;
+}
+
 extern "C" void fn_801A73A4(u32);
 extern "C" void fn_80060EF0(void* param_1);
-extern u8 lbl_802EE470[];
+extern u8 g_j3dSys[];
 extern "C" void fn_8006069C(u32* p) {
     fn_801A73A4(p[0]);
     fn_801A73A4(p[1]);
@@ -1682,8 +2226,8 @@ extern "C" void fn_8006069C(u32* p) {
     fn_801A73A4(p[8]);
     fn_801A73A4(p[9]);
     fn_801A73A4(p[10]);
-    *(u32*)(lbl_802EE470 + 0x48) = p[4];
-    *(u32*)(lbl_802EE470 + 0x4c) = p[5];
+    *(u32*)(g_j3dSys + 0x48) = p[4];
+    *(u32*)(g_j3dSys + 0x4c) = p[5];
     p[0x1b] = (u32)(p + 0xb);
     p[0x2d] = (u32)(p + 0x1d);
     p[0x3f] = (u32)(p + 0x2f);
@@ -1740,13 +2284,13 @@ extern "C" void fn_800609E8(void) {
 }
 
 extern "C" void fn_80060A80(void* self) {
-    s32 v = *(s32*)((u8*)lbl_802FF328 + 4);
+    s32 v = *(s32*)((u8*)JUTVideo_sManager + 4);
     fn_801DC264(0, v + 0x1a, 0, v + 0x32);
     fn_801DBBFC(0, 0, 0x168, 0x120);
     fn_801DBCAC(0x168, 0x120, 6, 0);
     fn_801DC5E8(*(void**)((u8*)self + 0xdb4), lbl_802BF75C[0xf]);
     fn_801DB4F8();
-    v = *(s32*)((u8*)lbl_802FF328 + 4);
+    v = *(s32*)((u8*)JUTVideo_sManager + 4);
     fn_801DC264(1, v + 0x1a, 1, v + 0x32);
 }
 
@@ -1794,14 +2338,14 @@ extern "C" void fn_80060EF0(void* param_1) {
 }
 
 extern const f32 lbl_8030036C;
-extern "C" f32* fn_8003C318(f32* out);
+extern "C" f32* NaviLight_getPosition(f32* out);
 extern "C" u8 fn_80060B20(u8* a, u8* b, u8* c, f32* d, s32 e, f32 f, f32 g, f32 h);
 extern "C" BOOL fn_800612EC(u8* self, f32 a, f32 b, s8 kind, s32 c, u8* d) {
     f32 tmp[3];
     f32 v[3];
     f32 scale;
 
-    fn_8003C318(tmp);
+    NaviLight_getPosition(tmp);
     v[0] = tmp[0];
     v[1] = tmp[1];
     v[2] = tmp[2];
@@ -1827,7 +2371,7 @@ extern "C" s32 fn_800613EC(void* self, s32 val) {
         return 0;
     }
     if (base[3] >= 0x1a) {
-        fn_8011FD18(fn_8011FD10(), lbl_8027EA6C, 0x111b, "%s", "mModelNum < MODE");
+        JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), lbl_8027EA6C, 0x111b, "%s", "mModelNum < MODE");
         fn_80007AB8(lbl_8027EA6C, 0x111b, "Halt");
     }
     u32 idx = base[3];

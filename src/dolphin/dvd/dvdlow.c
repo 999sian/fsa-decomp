@@ -16,6 +16,20 @@ static vu32 WorkAroundType               = 0;
 static u32 WorkAroundSeekLocation        = 0;
 static volatile OSTime LastReadFinished  = 0;
 static OSTime LastReadIssued             = 0;
+
+// Values of WorkAroundType: how DVDLowRead works around the drive's trouble with some reads.
+#define DVD_WA_NONE         0 // it just reads
+#define DVD_WA_WAIT_OR_SEEK 1 // it waits, or seeks first, when the read is near the previous one
+
+// Drive command (DI_CMD_BUF_0) that reads disk data into memory.
+#define DVD_CMD_READ 0xa8000000
+
+// Reads longer than this (10 MB) get a longer timeout.
+#define DVD_LONG_READ_LENGTH 0xa00000
+
+// 32 KB block of the disk (what the drive reads and caches at once) an offset is in.
+#define DVD_BLOCK(offset) ((offset) >> 15)
+
 static volatile BOOL LastCommandWasRead  = FALSE;
 static vu32 NextCommandNumber            = 0;
 
@@ -76,8 +90,9 @@ static BOOL ProcessNextCommand()
 }
 
 /**
- * @note Address: 0x800DB2F0
- * @note Size: 0x2E0
+ * Handles the DVD interface interrupt: works out what happened, acknowledges it, and passes it as DVD_INTTYPE_*
+ * bits to the callback of the current low-level command. A completed command that has another one queued in
+ * CommandList starts that one instead.
  */
 WEAKFUNC void __DVDInterruptHandler(__OSInterrupt interrupt, OSContext* context)
 {
@@ -95,26 +110,26 @@ WEAKFUNC void __DVDInterruptHandler(__OSInterrupt interrupt, OSContext* context)
 		Prev.length      = Curr.length;
 		Prev.offset      = Curr.offset;
 		if (StopAtNextInt == TRUE) {
-			cause |= 8;
+			cause |= DVD_INTTYPE_BR;
 		}
 	}
 
 	LastCommandWasRead = FALSE;
 	StopAtNextInt      = FALSE;
-	reg                = __DIRegs[0];
-	mask               = reg & 0x2a;
-	intr               = (reg & 0x54) & (mask << 1);
+	reg                = __DIRegs[DI_STATUS];
+	mask               = reg & (DI_STATUS_DE_MASK | DI_STATUS_TC_MASK | DI_STATUS_BREAK_MASK);
+	intr               = (reg & (DI_STATUS_DE_INT | DI_STATUS_TC_INT | DI_STATUS_BREAK_INT)) & (mask << 1);
 
-	if (intr & 0x40) {
-		cause |= 8;
+	if (intr & DI_STATUS_BREAK_INT) {
+		cause |= DVD_INTTYPE_BR;
 	}
 
-	if (intr & 0x10) {
-		cause |= 1;
+	if (intr & DI_STATUS_TC_INT) {
+		cause |= DVD_INTTYPE_TC;
 	}
 
-	if (intr & 4) {
-		cause |= 2;
+	if (intr & DI_STATUS_DE_INT) {
+		cause |= DVD_INTTYPE_DE;
 	}
 
 	if (cause) {
@@ -122,40 +137,42 @@ WEAKFUNC void __DVDInterruptHandler(__OSInterrupt interrupt, OSContext* context)
 		OSCancelAlarm(&AlarmForTimeout);
 	}
 
-	__DIRegs[0] = intr | mask;
+	__DIRegs[DI_STATUS] = intr | mask;
 
+	// Just after a reset, cover interrupts only go to the reset's own callback.
 	if (ResetOccurred && (__OSGetSystemTime() - LastResetEnd) < OSMillisecondsToTicks(200)) {
-		reg  = __DIRegs[1];
-		mask = reg & 0x2;
-		intr = (reg & 4) & (mask << 1);
-		if (intr & 4) {
+		reg  = __DIRegs[DI_COVER_STATUS];
+		mask = reg & DI_COVER_MASK;
+		intr = (reg & DI_COVER_INT) & (mask << 1);
+		if (intr & DI_COVER_INT) {
 			if (ResetCoverCallback) {
-				ResetCoverCallback(4);
+				ResetCoverCallback(DVD_INTTYPE_CVR);
 			}
 			ResetCoverCallback = NULL;
 		}
 
-		__DIRegs[1] = __DIRegs[1];
+		__DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
 	} else if (WaitingCoverClose) {
-		reg  = __DIRegs[1];
-		mask = reg & 2;
-		intr = (reg & 4) & (mask << 1);
+		reg  = __DIRegs[DI_COVER_STATUS];
+		mask = reg & DI_COVER_MASK;
+		intr = (reg & DI_COVER_INT) & (mask << 1);
 
-		if (intr & 4) {
-			cause |= 4;
+		if (intr & DI_COVER_INT) {
+			cause |= DVD_INTTYPE_CVR;
 		}
 
-		__DIRegs[1]       = intr | mask;
-		WaitingCoverClose = FALSE;
+		__DIRegs[DI_COVER_STATUS] = intr | mask;
+		WaitingCoverClose         = FALSE;
 	} else {
-		__DIRegs[1] = 0;
+		__DIRegs[DI_COVER_STATUS] = 0;
 	}
 
-	if ((cause & 8) && !Breaking) {
-		cause &= ~8;
+	// Ignore a break nobody asked for.
+	if ((cause & DVD_INTTYPE_BR) && !Breaking) {
+		cause &= ~DVD_INTTYPE_BR;
 	}
 
-	if ((cause & 1)) {
+	if ((cause & DVD_INTTYPE_TC)) {
 		if (ProcessNextCommand()) {
 			return;
 		}
@@ -221,8 +238,9 @@ static void SetTimeoutAlarm(OSTime timeout)
 }
 
 /**
- * @note Address: 0x800DB6C4
- * @note Size: 0x110
+ * Sends the drive the command to read `length` bytes at disk offset `offset` into `addr` by DMA, and returns without
+ * waiting for it. `callback` gets the DVD_INTTYPE_* it ended with, or is called by the timeout alarm if the drive
+ * doesn't answer within 10 seconds (20 for a long read).
  */
 static void Read(void* addr, u32 length, u32 offset, DVDLowCallback callback)
 {
@@ -231,15 +249,15 @@ static void Read(void* addr, u32 length, u32 offset, DVDLowCallback callback)
 	Callback           = callback;
 	LastReadIssued     = __OSGetSystemTime();
 
-	__DIRegs[2] = 0xa8000000;
-	__DIRegs[3] = offset / 4;
-	__DIRegs[4] = length;
-	__DIRegs[5] = (u32)addr;
-	__DIRegs[6] = length;
-	LastLength  = length;
-	__DIRegs[7] = 3;
+	__DIRegs[DI_CMD_BUF_0]    = DVD_CMD_READ;
+	__DIRegs[DI_CMD_BUF_1]    = offset / 4; // the drive counts in 4-byte words
+	__DIRegs[DI_CMD_BUF_2]    = length;
+	__DIRegs[DI_DMA_MEM_ADDR] = (u32)addr;
+	__DIRegs[DI_DMA_LENGTH]   = length;
+	LastLength                = length;
+	__DIRegs[DI_CONTROL]      = DI_CONTROL_DMA | DI_CONTROL_TSTART;
 
-	if (length > 0xa00000) {
+	if (length > DVD_LONG_READ_LENGTH) {
 		SetTimeoutAlarm(OSSecondsToTicks(20));
 	} else {
 		SetTimeoutAlarm(OSSecondsToTicks(10));
@@ -325,35 +343,37 @@ static void WaitBeforeRead(void* addr, u32 length, u32 offset, DVDLowCallback ca
 }
 
 /**
- * @note Address: 0x800DB854
- * @note Size: 0x298
+ * Reads `length` bytes at disk offset `offset` into `addr`; `callback` gets the DVD_INTTYPE_* it ended with.
+ * With the workaround on, a read that may hit the drive's cache isn't sent as is: if it carries on from the
+ * previous one it's held until 5 ms after that one's end, otherwise the drive is made to seek first.
  */
 WEAKFUNC BOOL DVDLowRead(void* addr, u32 length, u32 offset, DVDLowCallback callback)
 {
-	OSTime diff;
-	u32 prev;
+	OSTime sinceLastRead;
+	u32 prevLastBlock;
 
-	__DIRegs[6] = length;
-	Curr.addr   = addr;
-	Curr.length = length;
-	Curr.offset = offset;
+	__DIRegs[DI_DMA_LENGTH] = length;
+	Curr.addr               = addr;
+	Curr.length             = length;
+	Curr.offset             = offset;
 
-	if (WorkAroundType == 0) {
+	if (WorkAroundType == DVD_WA_NONE) {
 		DoJustRead(addr, length, offset, callback);
-	} else if (WorkAroundType == 1) {
+	} else if (WorkAroundType == DVD_WA_WAIT_OR_SEEK) {
 		if (FirstRead) {
 			SeekTwiceBeforeRead(addr, length, offset, callback);
 		} else {
 			if (!HitCache(&Curr, &Prev)) {
 				DoJustRead(addr, length, offset, callback);
 			} else {
-				prev = (Prev.offset + Prev.length - 1) >> 15;
-				if (prev == Curr.offset >> 15 || prev + 1 == Curr.offset >> 15) {
-					diff = __OSGetSystemTime() - LastReadFinished;
-					if (OSMillisecondsToTicks(5) < diff) {
+				prevLastBlock = DVD_BLOCK(Prev.offset + Prev.length - 1);
+				if (prevLastBlock == DVD_BLOCK(Curr.offset) || prevLastBlock + 1 == DVD_BLOCK(Curr.offset)) {
+					sinceLastRead = __OSGetSystemTime() - LastReadFinished;
+					if (OSMillisecondsToTicks(5) < sinceLastRead) {
 						DoJustRead(addr, length, offset, callback);
 					} else {
-						WaitBeforeRead(addr, length, offset, callback, OSMillisecondsToTicks(5) - diff + OSMicrosecondsToTicks(500));
+						WaitBeforeRead(addr, length, offset, callback,
+						               OSMillisecondsToTicks(5) - sinceLastRead + OSMicrosecondsToTicks(500));
 					}
 				} else {
 					SeekTwiceBeforeRead(addr, length, offset, callback);

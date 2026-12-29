@@ -4,21 +4,50 @@
 
 extern "C" void fn_8015AB1C(void*);
 extern "C" void fn_8015D29C(void*, int);
-extern char lbl_80290778[];
-extern u32 lbl_802FF2F4;
+extern char JUTException_vtable[];
+extern u32 JUTException_sPreUserCallback;
+extern u8* JUTException_sErrorManager;
+extern void* JKRHeap_sSystemHeap;
+extern "C" void* fn_8015A9A8(u32, void*, int);
+extern "C" void JKRThread_construct(void*, u32, int, int);
+extern "C" s32 fn_801C0EEC(void*);
 extern void* lbl_802C6170[];
 extern "C" void* fn_801E6578(void* param_1, void* param_2);
 extern "C" void* fn_8015A90C(u32 size);
 extern "C" void fn_80166B58(void* param_1, void* param_2);
-extern "C" void fn_80166C84(void* param_1, void* param_2);
+extern "C" void JSUPtrList_append(void* param_1, void* param_2);
 extern "C" s64 OSGetTime(void);
 extern u32 lbl_802FE970;
-extern "C" void fn_8011C8E8();
-extern "C" void OSSetErrorHandler(u32 code, void* handler);
+#include "dolphin/os/OSContext.h"
+#include "dolphin/os/OSMemory.h"
+#include "dolphin/base/PPCArch.h"
+#include "Navi/JSystem/JUTException.h"
+#include "stdarg.h"
+#include "string.h"
+
+struct ExceptionMessage {
+    u32 callback;
+    u16 error;
+    OSContext* context;
+    u32 dsisr;
+    u32 dar;
+};
+extern "C" char JUTException_sMessageQueue[];
+extern ExceptionMessage JUTException_exCallbackObject;
+extern u32 JUTException_msr;
+extern u32 JUTException_fpscr;
+extern "C" int fn_801BDE1C(void*, void*, int);
+extern "C" s32 OSEnableScheduler(void);
+extern "C" void fn_801C0848(void);
+extern "C" void JUTException_errorHandler(u16, OSContext*, u32, u32);
+extern "C" void JUTException_setFPException(u32);
+extern u32 JUTException_sPostUserCallback;
+extern "C" void OSSetErrorHandler(u16 code, void* handler);
 extern "C" void fn_80166C08(void*, int);
 extern void* lbl_802FF2FC;
 extern void* lbl_802FF300;
 extern void* lbl_802FF304;
+extern "C" void fn_8012359C(void*, const char*, ...);
 extern void* lbl_802FF360;
 extern f32 lbl_8030156C;
 extern f32 lbl_80301570;
@@ -72,23 +101,155 @@ extern "C" void* fn_8011C660(void* param_1, s16 param_2) {
     return param_1;
 }
 
-extern "C" void fn_8011CB8C(u32 param_1) {
+/**
+ * JUTException::create: returns the thread that shows the crash screen. The first call creates it with its default
+ * settings, sends the CPU's errors to it and starts it. directPrint (JUTDirectPrint) draws the crash screen's text.
+ */
+extern "C" u8* JUTException_create(void* directPrint) {
+    if (!JUTException_sErrorManager) {
+        NaviJUTException* exception = (NaviJUTException*)fn_8015A9A8(sizeof(NaviJUTException), JKRHeap_sSystemHeap, 0); // operator new
+        if (exception) {
+            JKRThread_construct(exception, NAVI_JUTEXCEPTION_STACK_SIZE, NAVI_JUTEXCEPTION_MSG_COUNT, 0);
+            exception->vtable = JUTException_vtable;
+            exception->directPrint = (NaviJUTDirectPrint*)directPrint;
+            OSSetErrorHandler(OS_ERROR_DSI, (void*)JUTException_errorHandler);
+            OSSetErrorHandler(OS_ERROR_ISI, (void*)JUTException_errorHandler);
+            OSSetErrorHandler(OS_ERROR_PROGRAM, (void*)JUTException_errorHandler);
+            OSSetErrorHandler(OS_ERROR_ALIGNMENT, (void*)JUTException_errorHandler);
+            OSSetErrorHandler(OS_ERROR_PROTECTION, (void*)JUTException_errorHandler);
+            JUTException_setFPException(0);
+            JUTException_sPreUserCallback = 0;
+            JUTException_sPostUserCallback = 0;
+            exception->gamePad = NULL;
+            exception->padPort = NAVI_JUTEXCEPTION_PAD_PORT_INVALID;
+            exception->printWaitTime0 = 10;
+            exception->printWaitTime1 = 10;
+            exception->traceSuppress = -1; // no limit
+            exception->unk_0x98 = 0;
+            exception->printFlags = NAVI_JUTEXCEPTION_PRINT_ALL;
+        }
+        JUTException_sErrorManager = (u8*)exception;
+        fn_801C0EEC(exception->threadRecord); // OSResumeThread
+    }
+    return JUTException_sErrorManager;
+}
+
+extern void* JUTException_sMessageBuffer;
+extern "C" void fn_801BDDBC(void*, void**, int);
+extern "C" int fn_801BDEE4(void*, ExceptionMessage**, int);
+extern "C" void fn_801CB248(int);
+extern "C" void fn_801CB28C(int);
+extern "C" u32 fn_801CC8AC();
+extern "C" int OSDisableInterrupts();
+extern "C" void JUTException_createFB(u8*);
+extern "C" void JUTDirectPrint_changeFrameBuffer(u32, u32, u16, u16);
+extern "C" void JUTException_printContext(u8*, u16, OSContext*, u32, u32);
+#pragma use_lmw_stmw off
+// JUTException::run: the exception thread. Waits for JUTException_errorHandler to hand over an error, points the
+// direct printer at the framebuffer on screen (making one if there is none), calls the game's own handler if it set
+// one, and prints the crash screen.
+extern "C" void JUTException_run(u8* self) {
+    PPCMtmsr(PPCMfmsr() & ~NAVI_MSR_FP_EXCEPTIONS);
+    fn_801BDDBC(JUTException_sMessageQueue, &JUTException_sMessageBuffer, 1); // OSInitMessageQueue
+    for (;;) {
+        ExceptionMessage* message;
+        fn_801BDEE4(JUTException_sMessageQueue, &message, 1); // OSReceiveMessage, OS_MESSAGE_BLOCK
+        fn_801CB248(0); // VISetPreRetraceCallback
+        fn_801CB28C(0); // VISetPostRetraceCallback
+        void (*callback)(u16, OSContext*, u32, u32) = (void (*)(u16, OSContext*, u32, u32))message->callback;
+        u16 error = message->error;
+        OSContext* context = message->context;
+        u32 dsisr = message->dsisr;
+        u32 dar = message->dar;
+        if (error < (u32)NAVI_OS_ERROR_MAX) {
+            ((NaviJUTException*)self)->stackPointer = context->gpr[1];
+        }
+        ((NaviJUTException*)self)->frameMemory = (NaviJUTExternalFB*)fn_801CC8AC(); // VIGetCurrentFrameBuffer
+        if (!((NaviJUTException*)self)->frameMemory) {
+            JUTException_createFB(JUTException_sErrorManager);
+        }
+        NaviJUTDirectPrint* directPrint = ((NaviJUTException*)JUTException_sErrorManager)->directPrint;
+        JUTDirectPrint_changeFrameBuffer((u32)directPrint, (u32)((NaviJUTException*)self)->frameMemory, directPrint->fbWidth, directPrint->fbHeight);
+        if (callback) {
+            callback(error, context, dsisr, dar);
+        }
+        OSDisableInterrupts();
+        // The callback may have changed the framebuffer.
+        ((NaviJUTException*)self)->frameMemory = (NaviJUTExternalFB*)fn_801CC8AC();
+        directPrint = ((NaviJUTException*)JUTException_sErrorManager)->directPrint;
+        JUTDirectPrint_changeFrameBuffer((u32)directPrint, (u32)((NaviJUTException*)self)->frameMemory, directPrint->fbWidth, directPrint->fbHeight);
+        JUTException_printContext(JUTException_sErrorManager, error, context, dsisr, dar);
+    }
+}
+#pragma use_lmw_stmw reset
+// Called by the OS when the CPU raises an exception. Saves the registers the crash screen shows, turns this error's
+// handler and the memory protection off so that they can't get in the way, and hands the error over to the exception
+// thread (JUTException_run), which shows it.
+extern "C" void JUTException_errorHandler(u16 error, OSContext* context, u32 dsisr, u32 dar) {
+    JUTException_msr = PPCMfmsr();
+    JUTException_fpscr = context->fpscr;
+    OSFillFPUContext(context);
+    OSSetErrorHandler(error, nullptr);
+    if (error == 15) { // OS_ERROR_PROTECTION
+        OSProtectRange(OS_PROTECT_CHAN0, nullptr, 0, OS_PROTECT_CONTROL_RDWR);
+        OSProtectRange(OS_PROTECT_CHAN1, nullptr, 0, OS_PROTECT_CONTROL_RDWR);
+        OSProtectRange(OS_PROTECT_CHAN2, nullptr, 0, OS_PROTECT_CONTROL_RDWR);
+        OSProtectRange(OS_PROTECT_CHAN3, nullptr, 0, OS_PROTECT_CONTROL_RDWR);
+    }
+    JUTException_exCallbackObject.callback = JUTException_sPreUserCallback;
+    JUTException_exCallbackObject.error = error;
+    JUTException_exCallbackObject.context = context;
+    JUTException_exCallbackObject.dsisr = dsisr;
+    JUTException_exCallbackObject.dar = dar;
+    fn_801BDE1C(JUTException_sMessageQueue, &JUTException_exCallbackObject, 1); // OS_MESSAGE_BLOCK
+    OSEnableScheduler();
+    fn_801C0848();
+}
+
+extern "C" int fn_801E4334(char*,u32,const char*,va_list);
+extern "C" void OSPanic(const char*,int,const char*,...);
+extern "C" void OSReport(const char*,...);
+extern "C" void* OSGetCurrentThread();
+extern "C" void fn_801C1174(void*);
+extern OSContext lbl_802C6180;
+extern char lbl_802902B8[];
+extern "C" void fn_8011C9EC(const char* file, int line, const char* fmt, ...) {
+    char buffer[256];
+    va_list args;
+    va_start(args, fmt);
+    fn_801E4334(buffer, 255, fmt, args);
+    va_end(args);
+    if (!JUTException_sErrorManager) OSPanic(file, line, buffer);
+    memcpy(&lbl_802C6180, OSGetCurrentContext(), sizeof(OSContext));
+    *(u32*)(JUTException_sErrorManager + 0xa0) = (u32)OSGetStackPointer();
+    JUTException_exCallbackObject.callback = JUTException_sPreUserCallback;
+    JUTException_exCallbackObject.error = 255;
+    JUTException_exCallbackObject.context = &lbl_802C6180;
+    JUTException_exCallbackObject.dsisr = 0;
+    JUTException_exCallbackObject.dar = 0;
+    if (!lbl_802FF304 || (lbl_802FF304 && !(*(u32*)((u8*)lbl_802FF304 + 0x58) & 2)))
+        OSReport(lbl_802902B8, buffer, file, line);
+    if (lbl_802FF304) fn_8012359C(lbl_802FF304, lbl_802902B8, buffer, file, line);
+    fn_801BDE1C(JUTException_sMessageQueue, &JUTException_exCallbackObject, 1);
+    fn_801C1174(OSGetCurrentThread());
+}
+
+extern "C" void JUTException_setFPException(u32 param_1) {
     lbl_802FE970 = param_1;
     if (param_1 != 0) {
-        OSSetErrorHandler(0x10, (void*)fn_8011C8E8);
+        OSSetErrorHandler(0x10, (void*)JUTException_errorHandler);
     } else {
         OSSetErrorHandler(0x10, nullptr);
     }
 }
 
-extern "C" char lbl_80290178[];
 extern "C" void fn_80123628(void*, const char*);
 extern "C" void fn_8012359C(void*, const char*, ...);
 extern "C" void fn_8011D690(u8*, u32, u32);
 extern "C" void fn_80123D00(void*, u32);
 extern "C" void fn_8011EA30(s32);
 extern "C" void fn_8011D34C(u8* param_1) {
-    char* s = lbl_80290178;
+    char* s = JUTException_sMessageQueue;
     u32 i;
     u32* e;
     if (lbl_802FF304 == 0) {
@@ -144,48 +305,51 @@ extern "C" void fn_8011EA30(s32 param_1) {
     }
 }
 
-extern "C" u8 lbl_8029E284[];
+extern "C" NaviGXRenderModeObj GXNtsc480Int;
 extern "C" void* OSGetArenaHi(void);
-extern "C" void fn_8011F174(void* param_1, u32 param_2, u16 param_3, u32 param_4, u32 param_5);
-extern "C" void fn_8011F668(u32, u32, u16, u16);
+extern "C" void JUTExternalFB_construct(void* param_1, u32 param_2, u16 param_3, u32 param_4, u32 param_5);
+extern "C" void JUTDirectPrint_changeFrameBuffer(u32 print, u32 framebuffer, u16 width, u16 height);
 extern "C" void fn_801CBEE8(void*);
 extern "C" void fn_801CC840(u32);
 extern "C" void fn_801CC8B4(u32);
 extern "C" void fn_801CC710(void);
 extern "C" u32 fn_801CC930(void);
-extern "C" void fn_8011EAC0(u8* param_1) {
-    u8* r = lbl_8029E284;
-    u32 hi = (u32)OSGetArenaHi();
-    u32 size = (u16)((*(u16*)(lbl_8029E284 + 4) + 15) & 0xFFF0) * *(u16*)(lbl_8029E284 + 8) * 2;
-    u32 fb = (hi - size) & ~0x1F;
-    u32 p = (fb - 0x14) & ~0x1F;
-    if (p != 0) {
-        fn_8011F174((void*)p, (u32)r, 1, fb, size);
+// JUTException::createFB: makes a framebuffer for the crash screen when the game has none. Takes the memory at the top
+// of the arena, with the JUTExternalFB header just below the pixels, points the direct printer and the video interface
+// at it, and waits three retraces for it to be on screen.
+extern "C" void JUTException_createFB(u8* self) {
+    NaviGXRenderModeObj* renderMode = &GXNtsc480Int;
+    u32 arenaHi = (u32)OSGetArenaHi();
+    u32 size = (u16)((GXNtsc480Int.fbWidth + 15) & 0xFFF0) * GXNtsc480Int.xfbHeight * 2; // 2 bytes per pixel
+    u32 framebuffer = (arenaHi - size) & ~0x1F;
+    u32 externalFB = (framebuffer - sizeof(NaviJUTExternalFB)) & ~0x1F;
+    if (externalFB != 0) {
+        JUTExternalFB_construct((void*)externalFB, (u32)renderMode, NAVI_GX_GM_1_7, framebuffer, size);
     }
-    fn_8011F668(*(u32*)(param_1 + 0x80), fb, *(u16*)(r + 4), *(u16*)(r + 6));
-    fn_801CBEE8(r);
-    fn_801CC840(fb);
-    fn_801CC8B4(0);
-    fn_801CC710();
+    JUTDirectPrint_changeFrameBuffer((u32)((NaviJUTException*)self)->directPrint, framebuffer, renderMode->fbWidth, renderMode->efbHeight);
+    fn_801CBEE8(renderMode); // VIConfigure
+    fn_801CC840(framebuffer); // VISetNextFrameBuffer
+    fn_801CC8B4(FALSE); // VISetBlack
+    fn_801CC710(); // VIFlush
     fn_801CC710();
     for (s32 i = 0; i < 3; i++) {
-        u32 a = fn_801CC930();
-        while (a == fn_801CC930()) {
+        u32 retraceCount = fn_801CC930(); // VIGetRetraceCount
+        while (retraceCount == fn_801CC930()) {
         }
     }
-    *(u32*)(param_1 + 0x7c) = p;
+    ((NaviJUTException*)self)->frameMemory = (NaviJUTExternalFB*)externalFB;
 }
 
 extern "C" u32 fn_8011EBB4(u32 param_1) {
-    u32 old = lbl_802FF2F4;
-    lbl_802FF2F4 = param_1;
+    u32 old = JUTException_sPreUserCallback;
+    JUTException_sPreUserCallback = param_1;
     return old;
 }
 
-extern u32 lbl_802FF2F8;
+extern u32 JUTException_sPostUserCallback;
 extern "C" u32 fn_8011EBC4(u32 param_1) {
-    u32 old = lbl_802FF2F8;
-    lbl_802FF2F8 = param_1;
+    u32 old = JUTException_sPostUserCallback;
+    JUTException_sPostUserCallback = param_1;
     return old;
 }
 
@@ -206,7 +370,7 @@ extern "C" void fn_8011EBD4(void* param_1) {
         if (new_node != nullptr) {
             fn_80166B58((u8*)new_node + 4, new_node);
             *(void**)new_node = param_1;
-            fn_80166C84((void**)&lbl_802C6170, (u8*)new_node + 4);
+            JSUPtrList_append((void**)&lbl_802C6170, (u8*)new_node + 4);
         }
     }
 }
@@ -260,7 +424,7 @@ extern "C" void fn_8011F094(void* param_1, void* param_2)
     }
 }
 
-extern "C" void fn_8011F174(void* param_1, u32 param_2, u16 param_3, u32 param_4, u32 param_5) {
+extern "C" void JUTExternalFB_construct(void* param_1, u32 param_2, u16 param_3, u32 param_4, u32 param_5) {
     *(u32*)param_1 = param_2;
     *(u32*)((u8*)param_1 + 4) = param_5;
     *(u16*)((u8*)param_1 + 12) = 1;
@@ -270,7 +434,7 @@ extern "C" void fn_8011F174(void* param_1, u32 param_2, u16 param_3, u32 param_4
 
 extern "C" void* fn_8011F194(void* param_1, s16 param_2) {
     if (param_1 != nullptr) {
-        *(void**)param_1 = (void*)lbl_80290778;
+        *(void**)param_1 = (void*)JUTException_vtable;
         fn_8015D29C(param_1, 0);
         if (param_2 > 0) {
             fn_8015AB1C(param_1);

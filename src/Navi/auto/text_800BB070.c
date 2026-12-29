@@ -16,6 +16,31 @@ struct VObj_800A1A64 {
 // .text 0x800bb070-0x800be068 (37 functions). split_file divides it into the game's real files.
 
 extern void* lbl_80287BCC[];
+extern "C" void fn_801130CC(void*);
+extern "C" void fn_801133F8(void*);
+struct NaviSelectAction {
+    s32 thisDelta;
+    s32 vtableOffset;
+    void (*method)(void*);
+};
+static NaviSelectAction lbl_80287958[] = {
+    {0, -1, fn_801130CC},
+    {0, -1, fn_801133F8},
+};
+extern char lbl_802FD338[4];
+extern char lbl_802FD33C[4];
+extern void* g_naviSelectArchive;
+extern "C" s8 mDoHIO_createChild(void*, const char*, void*);
+extern "C" void* __nw__FUl(unsigned long);
+extern "C" void* J2DScreen_ctor(void*);
+extern "C" void* JUTAssertion_getSDevice();
+extern "C" void JUTAssertion_showAssert_f(void*, const char*, int, const char*, ...);
+extern "C" void OSPanic(const char*, int, const char*, ...);
+extern "C" bool J2DScreen_setPriority(void*, const char*, u32, void*);
+extern "C" void fn_8000829C(int, int);
+extern "C" void NaviSelectScreen_initPanes(u8*);
+
+#include "Navi/d_naviSelect.h"
 extern "C" void fn_8015AB1C(void* ptr);
 extern char lbl_802B7CA0[];
 extern f32 lbl_80300CE8;
@@ -23,7 +48,10 @@ extern f32 lbl_80300D04;
 extern u8 lbl_802BB0FC[];
 extern u8 lbl_802FD350[4];
 extern f64 lbl_80300CE0;
-extern u8 lbl_802C55FC[];
+extern u8 g_mDoHIO_root[];
+extern "C" void mDoHIO_deleteChild(void*, s8);
+
+extern u8 g_naviSelectHIO[];
 extern "C" void fn_8002F9B4();
 extern "C" void fn_8002FA24(s32 a);
 extern "C" f32 fn_800BDD94(void*, u8, s32);
@@ -51,7 +79,7 @@ struct Unk800BB070 {
     u8 count;
 };
 extern "C" void fn_80179CB4(void*, void*, f32, f32);
-extern "C" void fn_800BC6F4(u8* p);
+extern "C" void NaviSelectScreen_resetSlide(u8* p);
 extern "C" int fn_800BD710(void* param_1, s16 param_2, f32 param_3, f32 param_4, u8 param_5, u32 unused, s32 param_7);
 
 struct FadeParam {
@@ -67,10 +95,43 @@ struct FadeParam {
     u8 unk19;
 };
 extern "C" int fn_800BD938(void* param_1, s16 param_2, f32 param_3, f32 param_4, u8 param_5, u32 unused, s32 param_7);
-extern "C" void fn_800BB210(u8* p);
+extern "C" void NaviSelectScreen_resetChoice(u8* p);
+// Creates the navigator select screen: registers its tuning values with the HIO debug tool if they aren't yet, loads
+// "navi_select.blo" from the archive, looks up its panes and puts everything in its starting state.
+extern "C" void NaviSelectScreen_create(u8* self) {
+    static char name[] = "\x83\x69\x83\x72\x83\x51\x81\x5b\x83\x5e\x81\x5b\x91\x49\x91\xf0"; // "Navigator select" in Japanese (Shift JIS)
+    static char file[] = "d_naviSelect.cpp";
+    static char check[] = "nsel.screen != 0";
+    static char layout[] = "navi_select.blo";
+    NaviSelectScreen* select = (NaviSelectScreen*)self;
+    NaviSelectHIO* hio = (NaviSelectHIO*)g_naviSelectHIO;
+    if (hio->childNo < 0) {
+        hio->childNo = mDoHIO_createChild(g_mDoHIO_root + 4, name, hio);
+    }
+    ((NaviSelectHIO*)g_naviSelectHIO)->useCount++;
+    select->archive = g_naviSelectArchive;
+    void* screen = __nw__FUl(NAVI_SELECT_J2D_SCREEN_SIZE);
+    if (screen) screen = J2DScreen_ctor(screen);
+    select->screen = screen;
+    if (!select->screen) {
+        JUTAssertion_showAssert_f(JUTAssertion_getSDevice(), file, 146, lbl_802FD338, check); // "%s"
+        OSPanic(file, 146, lbl_802FD33C);
+    }
+    J2DScreen_setPriority(select->screen, layout, NAVI_SELECT_SCREEN_FLAGS, select->archive);
+    fn_8000829C(20, 10); // stores two settings for each of the four controllers, probably the button repeat's timing
+    NaviSelectScreen_initPanes(self);
+    NaviSelectScreen_resetSlide(self);
+    NaviSelectScreen_resetChoice(self);
+    if ((u8)lbl_802B7CA0[0x141a] != 0) { // flag in the game info, set by text_800CBB28.c
+        select->state = NAVI_SELECT_STATE_WAIT_PLAYERS;
+    } else {
+        select->state = NAVI_SELECT_STATE_SELECT;
+    }
+}
+
 extern "C" void fn_800BB1B4(u8* param_1) {
-    fn_800BC6F4(param_1);
-    fn_800BB210(param_1);
+    NaviSelectScreen_resetSlide(param_1);
+    NaviSelectScreen_resetChoice(param_1);
     if (*(u8*)(lbl_802B7CA0 + 0x141a) != 0) {
         param_1[0xd4] = 0;
     } else {
@@ -102,24 +163,55 @@ extern "C" int fn_800BB6E8(u8* p, u8* q) {
     return 1;
 }
 
-extern "C" void fn_800BC6F4(u8* p) {
+extern "C" void NaviSelectScreen_resetSlide(u8* p) {
     *(s16*)(p + 0xe2) = 0;
-    fn_800BD710(p, *(s16*)(p + 0xe2), lbl_802C55FC[0x10], lbl_80300CE8, 0, 0, 0);
-    fn_800BD938(p, *(s16*)(p + 0xe2), *(f32*)(lbl_802C55FC + 0x14), lbl_80300CE8, lbl_802C55FC[0x18], 0, 0);
+    fn_800BD710(p, *(s16*)(p + 0xe2), g_naviSelectHIO[0x10], lbl_80300CE8, 0, 0, 0);
+    fn_800BD938(p, *(s16*)(p + 0xe2), *(f32*)(g_naviSelectHIO + 0x14), lbl_80300CE8, g_naviSelectHIO[0x18], 0, 0);
 }
 
-extern "C" void fn_8002F458(s32, s32);
+extern "C" void dNavi_startSe(s32 id, s32 arg);
+extern "C" void dNavi_startStreamVoice(s32);
+extern "C" void fn_800BD00C(u8* self);
+extern "C" BOOL fn_800BC784(u8* p) {
+    BOOL done = FALSE;
+    int a, b;
+    if (*(s16*)(p + 0xe2) == 0) {
+        dNavi_startSe(0xa4, 0);
+    }
+    FadeParam* d = (FadeParam*)g_naviSelectHIO;
+    u8 n = d->unk10;
+    a = fn_800BD710(p, *(s16*)(p + 0xe2), d->unkC, lbl_80300CE8, n, 0, 0);
+    d = (FadeParam*)g_naviSelectHIO;
+    n = d->unk18;
+    b = fn_800BD938(p, *(s16*)(p + 0xe2) - d->unk11, d->unk14, lbl_80300CE8, n, 0, 0);
+    ++*(s16*)(p + 0xe2);
+    if (a == 1 && b == 1) {
+        *(s16*)(p + 0xe2) = 0;
+        p[0xe6] = 0;
+        fn_800BD00C(p);
+        dNavi_startStreamVoice(0x2a);
+        if (*(u8*)(lbl_802B7CA0 + 0x141a) == 0) {
+            p[0xe4] = 2;
+        } else {
+            (*(u8**)(p + 0x34))[0xb0] = 0;
+        }
+        done = TRUE;
+    }
+    return done;
+}
+
+extern "C" void dNavi_startSe(s32, s32);
 extern "C" BOOL fn_800BC8A4(u8* p) {
     BOOL ret = FALSE;
     int a;
     int b;
     if (*(s16*)(p + 0xe2) == 0) {
-        fn_8002F458(0xa6, 0);
+        dNavi_startSe(0xa6, 0);
     }
-    FadeParam* d = (FadeParam*)lbl_802C55FC;
+    FadeParam* d = (FadeParam*)g_naviSelectHIO;
     u8 n = d->unk10;
     a = fn_800BD710(p, *(s16*)(p + 0xe2) - d->unk11, lbl_80300CE8, d->unkC, n, 0, 1);
-    d = (FadeParam*)lbl_802C55FC;
+    d = (FadeParam*)g_naviSelectHIO;
     n = d->unk18;
     b = fn_800BD938(p, *(s16*)(p + 0xe2), lbl_80300CE8, d->unk14, n, 0, 1);
     (*(s16*)(p + 0xe2))++;
@@ -160,7 +252,7 @@ extern "C" void fn_800BCDD4(u8* p) {
     v = lbl_802FD350[p[0x40]];
     *(s32*)(lbl_802BB0FC + 0x420) = v;
     *(s32*)(lbl_802BB0FC + 0x424) = v;
-    p[0xe5] = lbl_802C55FC[0x1b];
+    p[0xe5] = g_naviSelectHIO[0x1b];
     p[0xd4] = 3;
 }
 
@@ -175,13 +267,13 @@ extern "C" void fn_800BCE58(u8* p) {
     }
 }
 
-extern "C" s32 fn_8002F6BC(void* p);
+extern "C" s32 dNavi_getPlayingVoice(void* p);
 extern "C" void fn_8002F9B4(void);
 extern u8 lbl_802BB0FC[];
-extern u8 lbl_802C55FC[];
-extern "C" s32 fn_800BDA50(u8* p, u8 a, u8 b, s32 c);
+extern u8 g_naviSelectHIO[];
+extern "C" s32 fn_800BDA50(u8* p, s16 frame, u8 frameNum, s32 curve);
 extern "C" void fn_800BCEAC(u8* p) {
-    if (fn_8002F6BC(p) == 0) {
+    if (dNavi_getPlayingVoice(p) == 0) {
         if (p[0xe0] == 3) {
             fn_8002F9B4();
         }
@@ -191,7 +283,7 @@ extern "C" void fn_800BCEAC(u8* p) {
 }
 
 extern "C" void fn_800BCF00(u8* p) {
-    if (fn_8002F6BC(p) == 0) {
+    if (dNavi_getPlayingVoice(p) == 0) {
         fn_8002F9B4();
         *(s32*)(lbl_802BB0FC + 0x420) = 0;
         *(s32*)(lbl_802BB0FC + 0x424) = 0;
@@ -271,18 +363,18 @@ extern "C" void fn_800BD144(u8* p) {
     fn_800BD190(p);
 }
 
-extern "C" void fn_8003ABDC(void*, u32, u32, u32, u32);
-extern "C" void fn_8003ABF0(void*, u32, u32, u32, u32, u16, u32, u32);
+extern "C" void NaviMessage_setPicturePanes(void*, u32, u32, u32, u32);
+extern "C" void NaviMessage_writeText(void*, u32, u32, u32, u32, u16, u32, u32);
 extern "C" u16 lbl_802FD328[4];
 extern "C" u16 lbl_802FD330[4];
 extern "C" void fn_800BD190(u8* p) {
     u8* q;
-    fn_8003ABDC(*(void**)(p + 0xc), 0, 0, 0, 0);
+    NaviMessage_setPicturePanes(*(void**)(p + 0xc), 0, 0, 0, 0);
     q = p + ((p[0xb8] ^ 1) * 4);
-    fn_8003ABF0(*(void**)(p + 0xc), *(u32*)(q + 0x9c), 0, *(u32*)(q + 0x90), 0, lbl_802FD328[p[0x40]], 0, 0);
-    fn_8003ABDC(*(void**)(p + 0xc), 0, 0, 0, 0);
+    NaviMessage_writeText(*(void**)(p + 0xc), *(u32*)(q + 0x9c), 0, *(u32*)(q + 0x90), 0, lbl_802FD328[p[0x40]], 0, 0);
+    NaviMessage_setPicturePanes(*(void**)(p + 0xc), 0, 0, 0, 0);
     q = p + ((p[0xb8] ^ 1) * 4);
-    fn_8003ABF0(*(void**)(p + 0xc), *(u32*)(q + 0xb0), 0, *(u32*)(q + 0xa4), 0, lbl_802FD330[p[0x40]], 0, 0);
+    NaviMessage_writeText(*(void**)(p + 0xc), *(u32*)(q + 0xb0), 0, *(u32*)(q + 0xa4), 0, lbl_802FD330[p[0x40]], 0, 0);
 }
 
 extern "C" void fn_800BD268(u8* param_1) {
@@ -297,7 +389,7 @@ extern "C" void fn_800BD268(u8* param_1) {
 
 extern "C" void fn_800BD344(u8* p) {
     if (p[0xb9] != 0) {
-        s32 r = fn_800BDA50(p, p[0xba], lbl_802C55FC[0x19], 0);
+        s32 r = fn_800BDA50(p, p[0xba], g_naviSelectHIO[0x19], 0);
         p[0xba]++;
         if (r == 1) {
             p[0xba] = 0;
@@ -341,9 +433,54 @@ extern "C" int fn_800BD938(void* param_1, s16 param_2, f32 param_3, f32 param_4,
     return 0;
 }
 
+extern "C" s32 fn_800BDA50(u8* p, s16 frame, u8 frameNum, s32 curve) {
+    if (frame < 0) {
+        return 0;
+    }
+    s32 idx = frame;
+    s32 max = frameNum;
+    if (idx > max) {
+        return 1;
+    }
+    f32 rate = fn_800BDD94(p, max, idx);
+    s32 side = p[0xb8] ^ 1;
+    f32 a0 = p[0x98 + side];
+    ((VObj_800BD938**)(p + 0x90))[side]->v9((s32)(a0 * rate));
+    side = p[0xb8];
+    f32 rest = lbl_80300D04 - rate;
+    f32 a1 = p[0x98 + side];
+    ((VObj_800BD938**)(p + 0x90))[side]->v9((s32)(a1 * rest));
+    side = p[0xb8] ^ 1;
+    f32 a2 = p[0xac + side];
+    ((VObj_800BD938**)(p + 0xa4))[side]->v9((s32)(a2 * rate));
+    side = p[0xb8];
+    f32 a3 = p[0xac + side];
+    ((VObj_800BD938**)(p + 0xa4))[side]->v9((s32)(a3 * rest));
+    return 0;
+}
+
 extern "C" void fn_800BDC20(u8* p) {
     char* base = lbl_802B7CA0 + 0x1424;
     fn_80060794(base, base + 0xfc, base + 0x100, p + 4);
+}
+
+// Deletes the navigator select screen's J2DScreen and animations and frees the archive's resources. The last screen
+// alive also takes the tuning values off the HIO debug tool.
+extern "C" void NaviSelectScreen_delete(u8* self) {
+    NaviSelectScreen* select = (NaviSelectScreen*)self;
+    delete (J2DPane*)select->screen;
+    delete (NaviSelectAnm*)select->cursorAnm;
+    delete (NaviSelectAnm*)select->zoomAnms[0];
+    delete (NaviSelectAnm*)select->zoomAnms[1];
+    delete (NaviSelectAnm*)select->zoomAnms[2];
+    delete (NaviSelectAnm*)select->newAnm;
+    ((NaviSelectArchive*)select->archive)->removeResourceAll();
+
+    s8 childNo = ((NaviSelectHIO*)g_naviSelectHIO)->childNo;
+    if (childNo >= 0 && --((NaviSelectHIO*)g_naviSelectHIO)->useCount == 0) {
+        mDoHIO_deleteChild(g_mDoHIO_root + 4, childNo);
+        ((NaviSelectHIO*)g_naviSelectHIO)->childNo = -1;
+    }
 }
 
 extern "C" void fn_800BDFBC(void* param_1) {

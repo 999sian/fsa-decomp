@@ -1,16 +1,38 @@
 #include "types.h"
+#include "Navi/JSystem/JKRArchive.h"
+
+struct NaviArchiveSizeOps {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual u32 getSize(void*);
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void setExpandSize(NaviJKRFileEntry*, u32);
+    virtual u32 getExpandSize(NaviJKRFileEntry*);
+};
 extern "C" int fn_801E6578(void* a, void* b);
-extern "C" void* lbl_802FF5F8;
-extern void* lbl_802FF5F0;
+extern "C" void* JKRArchive_sCurrentDirID;
+extern void* JKRFileLoader_sCurrentVolume;
 extern "C" void* fn_801611A8(void*, char*, void*);
 extern "C" void* fn_801615C4(void);
-extern "C" void fn_80159C6C(void*, int);
+extern "C" void JKRHeap_free(void*, int);
 extern "C" void* fn_80160D88(void*, char*, void*);
 extern "C" int fn_801C7D34(void*);
 extern "C" void fn_80166FC4(void*, void*);
 extern "C" void fn_8011C9EC(const char*, int, const char*, ...);
 extern "C" char lbl_802EE2EC[];
-extern "C" char lbl_802EE2D4[];
+extern "C" char JKRFileLoader_sVolumeList[];
 extern "C" char lbl_802981A8[];
 extern "C" char lbl_802981B8[];
 extern "C" char lbl_802FE368[4];
@@ -107,14 +129,16 @@ extern "C" void* fn_801601C4(void* ptr, s16 param_2) {
     return ptr;
 }
 
-extern "C" void* fn_80160220(s32 id, void* owner) {
-    extern void* lbl_802FF544;
+extern "C" void* fn_8015A9A8(int, void*, int);
+
+extern "C" void* JKRArchive_check_mount_already(s32 id, void* owner) {
+    extern void* JKRHeap_sCurrentHeap;
     void** node;
     u8* p;
     if (owner == 0) {
-        owner = lbl_802FF544;
+        owner = JKRHeap_sCurrentHeap;
     }
-    for (node = *(void***)lbl_802EE2D4; node != 0; node = (void**)node[3]) {
+    for (node = *(void***)JKRFileLoader_sVolumeList; node != 0; node = (void**)node[3]) {
         p = (u8*)node[0];
         if (*(u32*)(p + 0x2c) == 0x52415243 && *(s32*)(p + 0x40) == id && *(void**)(p + 0x38) == owner) {
             (*(s32*)(p + 0x34))++;
@@ -122,6 +146,64 @@ extern "C" void* fn_80160220(s32 id, void* owner) {
         }
     }
     return 0;
+}
+
+extern "C" u8* JKRMemArchive_construct(u8*, void*, void*);
+extern "C" u8* fn_80161EC0(u8*, void*, void*);
+extern "C" u8* fn_80162AD0(u8*, void*, void*);
+extern "C" u8* fn_801636F8(u8*, void*, void*);
+extern "C" void* fn_8016028C(s32 id, int mode, void* heap, s32 direction) {
+    struct Archive {
+        virtual ~Archive();
+    };
+    void* archive;
+    void* mounted = JKRArchive_check_mount_already(id, heap);
+    if (mounted) {
+        return mounted;
+    }
+    s32 align = -4;
+    if (direction == 1) {
+        align = 4;
+    }
+    switch (mode) {
+    case 1: {
+        void* p = fn_8015A9A8(0x70, heap, align);
+        if (p) {
+            p = JKRMemArchive_construct((u8*)p, (void*)id, (void*)direction);
+        }
+        archive = p;
+        break;
+    }
+    case 2: {
+        void* p = fn_8015A9A8(0x6c, heap, align);
+        if (p) {
+            p = fn_80161EC0((u8*)p, (void*)id, (void*)direction);
+        }
+        archive = p;
+        break;
+    }
+    case 3: {
+        void* p = fn_8015A9A8(0x6c, heap, align);
+        if (p) {
+            p = fn_80162AD0((u8*)p, (void*)id, (void*)direction);
+        }
+        archive = p;
+        break;
+    }
+    case 4: {
+        void* p = fn_8015A9A8(0x80, heap, align);
+        if (p) {
+            p = fn_801636F8((u8*)p, (void*)id, (void*)direction);
+        }
+        archive = p;
+        break;
+    }
+    }
+    if (archive && !*((u8*)archive + 0x3c)) {
+        delete (Archive*)archive;
+        archive = NULL;
+    }
+    return archive;
 }
 
 extern "C" BOOL fn_80160464(void* self, char* p) {
@@ -134,12 +216,12 @@ extern "C" BOOL fn_80160464(void* self, char* p) {
         }
         r = fn_80160D88(self, p, 0);
     } else {
-        r = fn_80160D88(self, p, lbl_802FF5F8);
+        r = fn_80160D88(self, p, JKRArchive_sCurrentDirID);
     }
     found = r != NULL;
     if (found) {
-        lbl_802FF5F0 = self;
-        lbl_802FF5F8 = (void*)(((s32)r - *(s32*)((u8*)self + 0x48)) / 16);
+        JKRFileLoader_sCurrentVolume = self;
+        JKRArchive_sCurrentDirID = (void*)(((s32)r - *(s32*)((u8*)self + 0x48)) / 16);
     }
     return found;
 }
@@ -156,7 +238,7 @@ extern "C" int fn_80160564(void* a, void* b, void* p) {
     if (p != 0) {
         return ((Obj*)p)->v18(a, b);
     }
-    for (node = *(void***)lbl_802EE2D4; node != 0; node = (void**)node[3]) {
+    for (node = *(void***)JKRFileLoader_sVolumeList; node != 0; node = (void**)node[3]) {
         Obj* o = (Obj*)node[0];
         if (o->m2c == 0x52415243) {
             ret = o->v18(a, b);
@@ -176,14 +258,14 @@ extern "C" int fn_8016061C(void* a, char* p) {
         virtual void v12(); virtual void v13();
         virtual int v40(void*, int);
     };
-    extern void* lbl_802FF5F8;
+    extern void* JKRArchive_sCurrentDirID;
     extern void* fn_801611A8(void*, char*, void*);
     Obj* o = (Obj*)a;
     void* r;
     if (*p == '/') {
         r = fn_801611A8(o, p + 1, 0);
     } else {
-        r = fn_801611A8(o, p, lbl_802FF5F8);
+        r = fn_801611A8(o, p, JKRArchive_sCurrentDirID);
     }
     if (r != 0) {
         return o->v40(r, 0);
@@ -282,7 +364,7 @@ extern "C" int fn_8016086C(void* self, void* a, void* b, char* p) {
     if (*p == '/') {
         r = fn_801611A8(self, p + 1, 0);
     } else {
-        r = fn_801611A8(self, p, lbl_802FF5F8);
+        r = fn_801611A8(self, p, JKRArchive_sCurrentDirID);
     }
     if (r != 0) {
         ((Obj*)self)->v44(a, b, r, &out);
@@ -296,7 +378,7 @@ extern "C" void fn_80160910(u8* p) {
         u8* entry = *(u8**)(p + 0x4c);
         for (u32 i = 0; i < *(u32*)(*(u8**)(p + 0x44) + 8); i++) {
             if (*(void**)(entry + 0x10) != NULL) {
-                fn_80159C6C(*(void**)(entry + 0x10), *(s32*)(p + 0x38));
+                JKRHeap_free(*(void**)(entry + 0x10), *(s32*)(p + 0x38));
                 *(void**)(entry + 0x10) = NULL;
             }
             entry += 0x14;
@@ -310,14 +392,14 @@ extern "C" BOOL fn_801609A8(u8* a, void* b) {
         return 0;
     }
     *(u32*)(p + 0x10) = 0;
-    fn_80159C6C(b, *(s32*)(a + 0x38));
+    JKRHeap_free(b, *(s32*)(a + 0x38));
     return 1;
 }
 
 extern "C" void* fn_801615C4(void);
-extern "C" void fn_80159C6C(void*, int);
+extern "C" void JKRHeap_free(void*, int);
 extern "C" void* fn_80160D88(void*, char*, void*);
-extern "C" void* lbl_802FF5F8;
+extern "C" void* JKRArchive_sCurrentDirID;
 extern "C" BOOL fn_80160A08(void) {
     u8* p = (u8*)fn_801615C4();
     if (p == NULL) {
@@ -343,7 +425,7 @@ extern "C" u16 fn_80160A78(void* a, char* p) {
         }
         r = (u8*)fn_80160D88(a, p, 0);
     } else {
-        r = (u8*)fn_80160D88(a, p, lbl_802FF5F8);
+        r = (u8*)fn_80160D88(a, p, JKRArchive_sCurrentDirID);
     }
     if (r != NULL) {
         return *(u16*)(r + 0xa);
@@ -351,12 +433,12 @@ extern "C" u16 fn_80160A78(void* a, char* p) {
     return 0;
 }
 
-extern "C" void* fn_80159E8C(void* ptr);
+extern "C" void* JKRHeap_findFromRoot(void* ptr);
 extern "C" void* fn_80160044(void*, void*, void*, u16);
 extern "C" void* fn_8015A9A8(int, void*, int);
-extern void* lbl_802FF544;
-extern void* lbl_802FF540;
-extern void* lbl_802FF5F0;
+extern void* JKRHeap_sCurrentHeap;
+extern void* JKRHeap_sSystemHeap;
+extern void* JKRFileLoader_sCurrentVolume;
 #pragma dont_inline on
 extern "C" u32 fn_80160AD8(void* self, char* p) {
     u8* r;
@@ -369,10 +451,10 @@ extern "C" u32 fn_80160AD8(void* self, char* p) {
         }
         r = (u8*)fn_80160D88(self, p, 0);
     } else {
-        r = (u8*)fn_80160D88(self, p, lbl_802FF5F8);
+        r = (u8*)fn_80160D88(self, p, JKRArchive_sCurrentDirID);
     }
     if (r != NULL) {
-        obj = fn_8015A9A8(0x24, lbl_802FF540, 0);
+        obj = fn_8015A9A8(0x24, JKRHeap_sSystemHeap, 0);
         if (obj != NULL) {
             ret = (u32)fn_80160044(obj, self, *(void**)(r + 0xc), *(u16*)(r + 0xa));
             return ret;
@@ -415,14 +497,14 @@ extern "C" void* fn_80160C34(void* self, void* a, int b) {
     *((u8*)self + 0x3c) = b;
     *(s32*)((u8*)self + 0x34) = 1;
     *(s32*)((u8*)self + 0x58) = 1;
-    *(void**)((u8*)self + 0x38) = fn_80159E8C(self);
+    *(void**)((u8*)self + 0x38) = JKRHeap_findFromRoot(self);
     if (*(void**)((u8*)self + 0x38) == NULL) {
-        *(void**)((u8*)self + 0x38) = lbl_802FF544;
+        *(void**)((u8*)self + 0x38) = JKRHeap_sCurrentHeap;
     }
     *(void**)((u8*)self + 0x40) = a;
-    if (lbl_802FF5F0 == NULL) {
-        lbl_802FF5F0 = self;
-        lbl_802FF5F8 = NULL;
+    if (JKRFileLoader_sCurrentVolume == NULL) {
+        JKRFileLoader_sCurrentVolume = self;
+        JKRArchive_sCurrentDirID = NULL;
     }
     return self;
 }
@@ -548,7 +630,7 @@ extern "C" char* fn_80161710(u16* p, char* s, s8 term) {
 #pragma dont_inline reset
 
 extern "C" char lbl_80297EF0[];
-extern "C" char fn_801621C0(void* p, void* a);
+extern "C" char JKRAramArchive_open(void* p, void* a);
 extern "C" void fn_801617D8(u8* p, s32 a, void* v) {
     s32 idx = (a - *(s32*)(p + 0x4c)) / 20;
     void** arr = *(void***)(p + 0x50);
@@ -573,10 +655,12 @@ extern "C" void* fn_80161824(u8* p, s32 a) {
 
 #pragma use_lmw_stmw reset
 extern "C" void* fn_80160C34(void*, void*, int);
+extern "C" void* fn_80164A10(s32, void*, int, u32, int, int, u32, int, int);
+extern "C" void DCInvalidateRange(void*, u32);
 extern "C" u8 fn_80161A2C(void*, void*, void*);
-extern "C" void fn_80166D3C(void*, void*);
+extern "C" void JSUPtrList_prepend(void*, void*);
 extern "C" char lbl_80297DD4[];
-extern "C" char lbl_802EE2D4[];
+extern "C" char JKRFileLoader_sVolumeList[];
 extern "C" char* fn_80161710(u16* p, char* s, s8 term);
 extern "C" void* fn_80161874(void* a, char** b, s8 term) {
     *b = fn_80161710((u16*)a, *b, term);
@@ -587,7 +671,7 @@ extern "C" int fn_801618B8(int p) { return p + 4; }
 
 extern "C" u16 fn_801618C0(u16* p) { return *p; }
 
-extern "C" u8* fn_801618C8(u8* p, void* a, void* b) {
+extern "C" u8* JKRMemArchive_construct(u8* p, void* a, void* b) {
     fn_80160C34(p, a, 1);
     *(void**)p = lbl_80297DD4;
     p[0x30] = 0;
@@ -597,7 +681,7 @@ extern "C" u8* fn_801618C8(u8* p, void* a, void* b) {
     }
     *(u32*)(p + 0x2c) = 0x52415243;
     *(int*)(p + 0x28) = *(int*)(p + 0x54) + *(int*)(*(u8**)(p + 0x48) + 4);
-    fn_80166D3C(lbl_802EE2D4, p + 0x18);
+    JSUPtrList_prepend(JKRFileLoader_sVolumeList, p + 0x18);
     p[0x30] = 1;
     return p;
 }
@@ -607,9 +691,9 @@ extern "C" void* fn_80161984(void* param_1, s16 param_2) {
         *(void**)param_1 = (void*)lbl_80297DD4;
         if (*((u8*)param_1 + 0x30) == 1) {
             if (*((u8*)param_1 + 0x6c) != 0 && *(void**)((u8*)param_1 + 0x64) != nullptr) {
-                fn_80159C6C(*(void**)((u8*)param_1 + 0x64), *(int*)((u8*)param_1 + 0x38));
+                JKRHeap_free(*(void**)((u8*)param_1 + 0x64), *(int*)((u8*)param_1 + 0x38));
             }
-            fn_80166FC4(lbl_802EE2D4, (u8*)param_1 + 0x18);
+            fn_80166FC4(JKRFileLoader_sVolumeList, (u8*)param_1 + 0x18);
             *((u8*)param_1 + 0x30) = 0;
         }
         fn_80160CDC(param_1, 0);
@@ -618,6 +702,39 @@ extern "C" void* fn_80161984(void* param_1, s16 param_2) {
         }
     }
     return param_1;
+}
+
+extern "C" u8 fn_80161A2C(void* ptr, void* entry, void* direction) {
+    NaviJKRMemArchive* p = (NaviJKRMemArchive*)ptr;
+    p->arcHeader = 0;
+    p->arcInfo = 0;
+    p->archiveData = 0;
+    p->directories = 0;
+    p->fileEntries = 0;
+    p->stringTable = 0;
+    p->isOpen = 0;
+    p->mountDirection = (s32)direction;
+    if (p->mountDirection == 1) {
+        u32 size;
+        p->arcHeader = fn_80164A10((s32)entry, 0, 1, 0, (int)p->heap, 1, 0, (int)&p->compression, (int)&size);
+        if (p->arcHeader) DCInvalidateRange(p->arcHeader, size);
+    } else {
+        u32 size;
+        p->arcHeader = fn_80164A10((s32)entry, 0, 1, 0, (int)p->heap, 2, 0, (int)&p->compression, (int)&size);
+        if (p->arcHeader) DCInvalidateRange(p->arcHeader, size);
+    }
+    if (!p->arcHeader) {
+        p->mountMode = 0;
+    } else {
+        p->arcInfo = (NaviJKRArcDataInfo*)((u8*)p->arcHeader + ((u32*)p->arcHeader)[2]);
+        p->directories = (NaviJKRDirectory*)((u8*)p->arcInfo + p->arcInfo->directoryOffset);
+        p->fileEntries = (NaviJKRFileEntry*)((u8*)p->arcInfo + p->arcInfo->fileEntryOffset);
+        p->stringTable = (char*)p->arcInfo + p->arcInfo->stringTableOffset;
+        u32* header = (u32*)p->arcHeader;
+        p->archiveData = (u8*)((u32)header + header[2] + header[3]);
+        p->isOpen = 1;
+    }
+    return p->mountMode != 0 ? true : false;
 }
 
 extern "C" u32 fn_80161B94(u8* a, u8* b, u32* out) {
@@ -726,13 +843,12 @@ extern "C" u32 fn_80161DF4(void* param_1, u8* param_2) {
     return (u32)param_2[4] << 24 | (u32)param_2[5] << 16 | (u32)param_2[6] << 8 | (u32)param_2[7];
 }
 
-extern "C" void fn_8015E1F4(void* p, u32 a, u32 b, s32 flag, u32 c, s32 zero, s32 neg, u32* out);
 extern "C" char lbl_80297E28[];
 extern "C" char lbl_80297E3C[];
 #pragma dont_inline on
 extern "C" void* fn_80160BE8(void* self);
 extern "C" char lbl_802FE2E0[];
-extern "C" void* fn_80161E84(void* self) {
+extern "C" void* JKRAramArchive_construct(void* self) {
     fn_80160BE8(self);
     *(void**)self = lbl_80297EF0;
     return self;
@@ -743,63 +859,209 @@ extern "C" u8* fn_80161EC0(u8* p, void* a, void* b) {
     fn_80160C34(p, a, 2);
     *(void**)p = lbl_80297EF0;
     *(void**)(p + 0x60) = b;
-    ok = fn_801621C0(p, a);
+    ok = JKRAramArchive_open(p, a);
     if (!ok) {
         return p;
     }
     *(u32*)(p + 0x2c) = 0x52415243;
     *(int*)(p + 0x28) = *(int*)(p + 0x54) + *(int*)(*(u8**)(p + 0x48) + 4);
-    fn_80166D3C(lbl_802EE2D4, p + 0x18);
+    JSUPtrList_prepend(JKRFileLoader_sVolumeList, p + 0x18);
     p[0x30] = 1;
     return p;
 }
 
+extern char lbl_80297EF0[];
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" void* fn_80161F70(NaviJKRAramArchive* self, s16 param_2) {
+    struct VObj {
+        virtual ~VObj();
+    };
+    if (self != nullptr) {
+        self->vtable = (void*)lbl_80297EF0;
+        if (self->isMounted == 1) {
+            if (self->arcInfo) {
+                NaviJKRFileEntry* fileEntries = self->fileEntries;
+                for (int i = 0; i < self->arcInfo->numFileEntries; i++) {
+                    if (fileEntries->data != nullptr) {
+                        JKRHeap_free(fileEntries->data, (int)self->heap);
+                    }
+                    fileEntries++;
+                }
+                JKRHeap_free(self->arcInfo, (int)self->heap);
+                self->arcInfo = nullptr;
+            }
+            if (self->expandSizes) {
+                JKRHeap_free(self->expandSizes, 0);
+                self->expandSizes = nullptr;
+            }
+            if (self->dvdFile) {
+                delete (VObj*)self->dvdFile;
+            }
+            if (self->aramBlock) {
+                delete (VObj*)self->aramBlock;
+            }
+            fn_80166FC4(JKRFileLoader_sVolumeList, self->volumeLink);
+            self->isMounted = 0;
+        }
+        fn_80160CDC(self, 0);
+        if (param_2 > 0) {
+            fn_8015AB1C(self);
+        }
+    }
+    return self;
+}
+#pragma pop
+
 #pragma dont_inline on
-extern "C" int fn_801620C0(u8* p, s32 a, void* b) {
-    if (a < 0) {
+/**
+ * JKRAramArchive::mountFixed: mounts the archive file with this DVD entry number into ARAM, using an archive object
+ * that already exists. mountDirection is a NaviJKRMountDirection. Returns 0 if the entry number is invalid, the file
+ * is already mounted or it can't be opened.
+ */
+extern "C" int JKRAramArchive_mountFixed(NaviJKRAramArchive* archive, s32 entryNum, void* mountDirection) {
+    if (entryNum < 0) {
         return 0;
     }
-    if (fn_80160220(a, lbl_802FF544) != NULL) {
+    if (JKRArchive_check_mount_already(entryNum, JKRHeap_sCurrentHeap) != NULL) {
         return 0;
     }
-    p[0x30] = 0;
-    *(void**)(p + 0x60) = b;
-    p[0x3c] = 2;
-    *(s32*)(p + 0x34) = 1;
-    *(s32*)(p + 0x58) = 2;
-    *(void**)(p + 0x38) = lbl_802FF544;
-    *(s32*)(p + 0x40) = a;
-    if (lbl_802FF5F0 == NULL) {
-        lbl_802FF5F0 = p;
-        lbl_802FF5F8 = NULL;
+    archive->isMounted = FALSE;
+    archive->mountDirection = (s32)mountDirection;
+    archive->mountMode = NAVI_JKR_MOUNT_ARAM;
+    archive->mountCount = 1;
+    archive->unk_0x58 = 2;
+    archive->heap = JKRHeap_sCurrentHeap;
+    archive->entryNum = entryNum;
+    if (JKRFileLoader_sCurrentVolume == NULL) {
+        JKRFileLoader_sCurrentVolume = archive;
+        JKRArchive_sCurrentDirID = NULL;
     }
-    u8 ok = fn_801621C0(p, (void*)a);
-    if (ok == 0) {
+    u8 opened = JKRAramArchive_open(archive, (void*)entryNum);
+    if (opened == 0) {
         return 0;
     }
-    *(u32*)(p + 0x2c) = 0x52415243;
-    *(int*)(p + 0x28) = *(int*)(p + 0x54) + *(int*)(*(u8**)(p + 0x48) + 4);
-    fn_80166D3C(lbl_802EE2D4, p + 0x18);
-    p[0x30] = 1;
+    archive->volumeType = NAVI_JKR_VOLUME_TYPE_RARC;
+    archive->volumeName = archive->stringTable + archive->directories->nameOffset;
+    JSUPtrList_prepend(JKRFileLoader_sVolumeList, archive->volumeLink);
+    archive->isMounted = TRUE;
     return 1;
 }
+
+extern "C" u32 fn_801627E4(u32, u32, void*, int, u8**);
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" void* fn_801624FC(NaviJKRAramArchive* self, NaviJKRFileEntry* fileEntry, u32* pSize) {
+    struct VAramArchive {
+        virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+        virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+        virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
+        virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
+        virtual void setExpandSize(NaviJKRFileEntry*, u32);
+        virtual u32 getExpandSize(NaviJKRFileEntry*);
+    };
+    u32 sizeRef;
+    u8* data;
+
+    if (pSize == nullptr) {
+        pSize = &sizeRef;
+    }
+
+    u32 flags = fileEntry->flagsAndNameOffset >> 24;
+    int compression;
+    if (!(flags & 4)) {
+        compression = 0;
+    } else if (flags & 128) {
+        compression = 2;
+    } else {
+        compression = 1;
+    }
+
+    if (fileEntry->data == nullptr) {
+        u32 size = fn_801627E4(fileEntry->dataOffset + *(u32*)((u8*)self->aramBlock + 0x14), fileEntry->size, self->heap, compression, &data);
+        *pSize = size;
+        if (size == 0) {
+            return nullptr;
+        }
+        fileEntry->data = data;
+        if (compression == 2) {
+            ((VAramArchive*)self)->setExpandSize(fileEntry, *pSize);
+        }
+    } else if (compression == 2) {
+        *pSize = ((VAramArchive*)self)->getExpandSize(fileEntry);
+    } else {
+        *pSize = fileEntry->size;
+    }
+
+    return fileEntry->data;
+}
+#pragma pop
+
+extern "C" void fn_8015A580(void*, void*, u32);
+extern "C" s32 fn_80162724(u32 src, u32 size, void* dst, u32 dstSize, s32 mode);
+#pragma use_lmw_stmw off
+extern "C" void* fn_80162620(NaviJKRAramArchive* archive, void* dst, u32 dstSize, NaviJKRFileEntry* entry, u32* outSize) {
+    struct Obj {
+        virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+        virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+        virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
+        virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
+        virtual void v16();
+        virtual u32 getExpandSize(NaviJKRFileEntry* entry);
+    };
+    u32 size = entry->size;
+    if (size > dstSize) {
+        size = dstSize;
+    }
+    u32 flags = entry->flagsAndNameOffset >> 24;
+    s32 mode;
+    if (!(flags & 4)) {
+        mode = 0;
+    } else if (flags & 0x80) {
+        mode = 2;
+    } else {
+        mode = 1;
+    }
+    if (entry->data == NULL) {
+        dstSize = (s32)dstSize & ~0x1f;
+        size = fn_80162724(entry->dataOffset + *(u32*)((u8*)archive->aramBlock + 0x14), size, dst, (s32)dstSize, mode);
+    } else {
+        if (mode == 2) {
+            u32 expandSize = ((Obj*)archive)->getExpandSize(entry);
+            if (expandSize != 0) {
+                size = expandSize;
+            }
+        }
+        if (size > dstSize) {
+            size = dstSize;
+        }
+        fn_8015A580(dst, entry->data, size);
+    }
+    if (outSize != NULL) {
+        *outSize = size;
+    }
+    return dst;
+}
+#pragma use_lmw_stmw reset
+
 #pragma dont_inline reset
-extern "C" s32 fn_80162724(void* p, u32 a, u32 b, u32 c, s32 mode) {
+extern "C" void fn_8015E1F4(void* p, u32 a, u32 b, s32 flag, u32 c, s32 zero, s32 neg, u32* out);
+extern "C" s32 fn_80162724(u32 src, u32 size, void* dst, u32 dstSize, s32 mode) {
     u32 out;
     u32 w;
     u32 h;
-    h = c & ~0x1f;
-    w = (a + 0x1f) & ~0x1f;
+    h = dstSize & ~0x1f;
+    w = (size + 0x1f) & ~0x1f;
     switch (mode) {
     case 0:
         if (w > h) {
             w = h;
         }
-        fn_8015E1F4(p, b, w, 0, h, 0, -1, &out);
+        fn_8015E1F4((void*)src, (u32)dst, w, 0, h, 0, -1, &out);
         return out;
     case 1:
     case 2:
-        fn_8015E1F4(p, b, w, 1, h, 0, -1, &out);
+        fn_8015E1F4((void*)src, (u32)dst, w, 1, h, 0, -1, &out);
         return out;
     default:
         fn_8011C9EC(lbl_80297E28, 0x28f, "%s", lbl_80297E3C);
@@ -807,6 +1069,65 @@ extern "C" s32 fn_80162724(void* p, u32 a, u32 b, u32 c, s32 mode) {
     }
 }
 
+extern "C" void* fn_80159BE0(u32 size, int align, void* heap);
+#pragma use_lmw_stmw off
+extern "C" u32 fn_801627E4(u32 src, u32 size, void* heap, int mode, u8** outBuffer) {
+    u32 resSize;
+    void* allocated;
+    u8* buffer;
+    u32 alignedSize;
+    alignedSize = (size + 0x1f) & ~0x1f;
+    switch (mode) {
+    case 0:
+        allocated = fn_80159BE0(alignedSize, 0x20, heap);
+        buffer = (u8*)allocated;
+        fn_8015E1F4((void*)src, (u32)buffer, alignedSize, 0, alignedSize, 0, -1, NULL);
+        *outBuffer = buffer;
+        return size;
+    case 1:
+    case 2: {
+        u8 headerBuffer[64];
+        u8* header = (u8*)(((u32)headerBuffer + 0x1f) & ~0x1f);
+        fn_8015E1F4((void*)src, (u32)header, 0x20, 0, 0, 0, -1, NULL);
+        u32 expandSize = ((u32)header[4] << 24 | (u32)header[5] << 16 | (u32)header[6] << 8 | header[7]) + 0x1f & ~0x1f;
+        buffer = (u8*)fn_80159BE0(expandSize, 0x20, heap);
+        fn_8015E1F4((void*)src, (u32)buffer, alignedSize, 1, expandSize, (s32)heap, -1, &resSize);
+        *outBuffer = buffer;
+        return resSize;
+    }
+    default:
+        fn_8011C9EC(lbl_80297E28, 0x2c9, "%s", lbl_80297E3C);
+        return 0;
+    }
+}
+#pragma use_lmw_stmw reset
+
+#pragma push
+#pragma opt_lifetimes off
+#pragma use_lmw_stmw off
+extern "C" u32 fn_8016293C(const NaviJKRAramArchive* self, const void* resource) {
+    if (self->expandSizes == NULL) {
+        return ((NaviArchiveSizeOps*)self)->getSize((void*)resource);
+    }
+    NaviJKRFileEntry* fileEntry = (NaviJKRFileEntry*)fn_801615C4();
+    if (fileEntry == NULL) {
+        return -1;
+    }
+    if (((fileEntry->flagsAndNameOffset >> 24) & 4) == 0) {
+        return ((NaviArchiveSizeOps*)self)->getSize((void*)resource);
+    }
+    u32 expandSize = ((NaviArchiveSizeOps*)self)->getExpandSize(fileEntry);
+    if (expandSize != 0) {
+        return expandSize;
+    }
+    u8 buf[64];
+    u8* bufPtr = (u8*)(((u32)buf + 31) & ~31);
+    fn_8015E1F4((void*)(fileEntry->dataOffset + *(u32*)((u8*)self->aramBlock + 0x14)), (u32)bufPtr, sizeof(buf) / 2, 0, 0, 0, -1, NULL);
+    expandSize = (bufPtr[4] << 24) | (bufPtr[5] << 16) | (bufPtr[6] << 8) | bufPtr[7];
+    ((NaviArchiveSizeOps*)self)->setExpandSize(fileEntry, expandSize);
+    return expandSize;
+}
+#pragma pop
 extern "C" void fn_8015D0B8(void*, int);
 extern char lbl_80297E68[];
 extern "C" void* fn_80162A70(void* param_1, s16 param_2) {
@@ -833,11 +1154,273 @@ extern "C" u8* fn_80162AD0(u8* p, void* a, void* b) {
     }
     *(u32*)(p + 0x2c) = 0x52415243;
     *(int*)(p + 0x28) = *(int*)(p + 0x54) + *(int*)(*(u8**)(p + 0x48) + 4);
-    fn_80166D3C(lbl_802EE2D4, p + 0x18);
+    JSUPtrList_prepend(JKRFileLoader_sVolumeList, p + 0x18);
     p[0x30] = 1;
     return p;
 }
 
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" void* fn_80162B80(NaviJKRDvdArchive* self, s16 param_2) {
+    struct VDvdFile {
+        virtual ~VDvdFile();
+    };
+    if (self != nullptr) {
+        self->vtable = (void*)lbl_80298054;
+        if (self->isMounted == 1) {
+            if (self->arcInfo) {
+                NaviJKRFileEntry* fileEntries = self->fileEntries;
+                for (int i = 0; i < self->arcInfo->numFileEntries; i++) {
+                    if (fileEntries->data != nullptr) {
+                        JKRHeap_free(fileEntries->data, (int)self->heap);
+                    }
+                    fileEntries++;
+                }
+                JKRHeap_free(self->arcInfo, (int)self->heap);
+                self->arcInfo = nullptr;
+            }
+            if (self->expandSizes) {
+                JKRHeap_free(self->expandSizes, 0);
+                self->expandSizes = nullptr;
+            }
+            if (self->dvdFile) {
+                delete (VDvdFile*)self->dvdFile;
+            }
+            fn_80166FC4(JKRFileLoader_sVolumeList, self->volumeLink);
+            self->isMounted = 0;
+        }
+        fn_80160CDC(self, 0);
+        if (param_2 > 0) {
+            fn_8015AB1C(self);
+        }
+    }
+    return self;
+}
+#pragma pop
+
+inline void* JKRAllocFromHeap(void* heap, u32 size, int alignment) {
+    return fn_80159BE0(size, alignment, heap);
+}
+
+inline void* JKRDvdToMainRam(s32 entryNum, u8* dst, int expandSwitch, u32 dstSize, void* heap, int allocDirection, u32 offset, int* outCompression, u32* outSize) {
+    return fn_80164A10(entryNum, dst, expandSwitch, dstSize, (int)heap, allocDirection, offset, (int)outCompression, (int)outSize);
+}
+
+extern "C" u32 fn_80163390(s32, u32, u32, void*, int, s32, u8**);
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" void* fn_80162F58(NaviJKRDvdArchive* self, NaviJKRFileEntry* fileEntry, u32* pSize) {
+    struct VDvdArchive {
+        virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+        virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+        virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
+        virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
+        virtual void setExpandSize(NaviJKRFileEntry*, u32);
+        virtual u32 getExpandSize(NaviJKRFileEntry*);
+    };
+    u32 sizeRef;
+    u8* data;
+
+    if (pSize == nullptr) {
+        pSize = &sizeRef;
+    }
+
+    u32 flags = fileEntry->flagsAndNameOffset >> 24;
+    int compression;
+    if (!(flags & 4)) {
+        compression = 0;
+    } else if (flags & 128) {
+        compression = 2;
+    } else {
+        compression = 1;
+    }
+
+    if (fileEntry->data == nullptr) {
+        u32 size = fn_80163390(self->entryNum, self->dataOffset + fileEntry->dataOffset, fileEntry->size, self->heap, compression, self->compression, &data);
+        *pSize = size;
+        if (size == 0) {
+            return nullptr;
+        }
+        fileEntry->data = data;
+        if (compression == 2) {
+            ((VDvdArchive*)self)->setExpandSize(fileEntry, *pSize);
+        }
+    } else if (compression == 2) {
+        *pSize = ((VDvdArchive*)self)->getExpandSize(fileEntry);
+    } else {
+        *pSize = fileEntry->size;
+    }
+
+    return fileEntry->data;
+}
+#pragma pop
+
+extern "C" u32 fn_80163188(s32 entryNum, u32 offset, u32 size, void* dst, u32 dstSize, s32 mode, s32 arcMode);
+extern "C" void fn_8015A580(void* dst, void* src, u32 size);
+#pragma use_lmw_stmw off
+extern "C" void* fn_80163080(NaviJKRDvdArchive* archive, void* dst, s32 dstSize, NaviJKRFileEntry* entry, u32* outSize) {
+    struct Obj {
+        virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+        virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+        virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
+        virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
+        virtual void v16();
+        virtual u32 getExpandSize(NaviJKRFileEntry* entry);
+    };
+    u32 size = entry->size;
+    u32 flags = entry->flagsAndNameOffset >> 24;
+    s32 mode;
+    if (!(flags & 4)) {
+        mode = 0;
+    } else if (flags & 0x80) {
+        mode = 2;
+    } else {
+        mode = 1;
+    }
+    if (entry->data == NULL) {
+        dstSize = (s32)((u32)dstSize & ~0x1f);
+        size = fn_80163188(archive->entryNum, archive->dataOffset + entry->dataOffset, entry->size, dst, dstSize, mode,
+                           archive->compression);
+    } else {
+        if (mode == 2) {
+            u32 expandSize = ((Obj*)archive)->getExpandSize(entry);
+            if (expandSize != 0) {
+                size = expandSize;
+            }
+        }
+        if (size > (u32)dstSize) {
+            size = dstSize;
+        }
+        fn_8015A580(dst, entry->data, size);
+    }
+    if (outSize != NULL) {
+        *outSize = size;
+    }
+    return dst;
+}
+
+// JKRDvdArchive.cpp's strings
+static char sDvdArchiveFile[] = "JKRDvdArchive.cpp";
+static char sDvdArchiveNotForSzp[] = "Sorry, not applied for SZP archive.\n";
+static char sDvdArchiveBadSequence[] = "??? bad sequence\n";
+static char sDvdArchiveNotSzp[] = "Sorry, not applied SZP archive.\n";
+
+#pragma use_lmw_stmw off
+extern "C" u32 fn_80163188(s32 entryNum, u32 offset, u32 size, void* dst, u32 dstSize, s32 fileMode, s32 archiveMode) {
+    u32 alignedSize;
+    u32 alignedDstSize;
+    alignedSize = (size + 0x1f) & ~0x1f;
+    alignedDstSize = dstSize & ~0x1f;
+    switch (archiveMode) {
+    case 0:
+        switch (fileMode) {
+        case 0:
+            if (alignedSize > alignedDstSize) {
+                alignedSize = alignedDstSize;
+            }
+            JKRDvdToMainRam(entryNum, (u8*)dst, 0, alignedSize, NULL, 1, offset, NULL, NULL);
+            DCInvalidateRange(dst, alignedSize);
+            return alignedSize;
+        case 1:
+        case 2: {
+            u8 headerBuffer[64];
+            u32 readSize;
+            u32 expandSize;
+            u8* header = (u8*)(((u32)headerBuffer + 0x1f) & ~0x1f);
+            JKRDvdToMainRam(entryNum, header, 2, 0x20, NULL, 1, offset, NULL, NULL);
+            DCInvalidateRange(header, 0x20);
+            expandSize = (u32)header[4] << 24 | (u32)header[5] << 16 | (u32)header[6] << 8 | header[7];
+            readSize = (expandSize + 0x1f) & ~0x1f;
+            if (readSize > alignedDstSize) {
+                readSize = alignedDstSize;
+            }
+            JKRDvdToMainRam(entryNum, (u8*)dst, 1, readSize, NULL, 1, offset, NULL, NULL);
+            DCInvalidateRange(dst, readSize);
+            return expandSize;
+        }
+        }
+    case 2:
+        if (size > alignedDstSize) {
+            size = alignedDstSize;
+        }
+        JKRDvdToMainRam(entryNum, (u8*)dst, 1, size, NULL, 1, offset, NULL, NULL);
+        DCInvalidateRange(dst, size);
+        return size;
+    case 1:
+        fn_8011C9EC(sDvdArchiveFile, 0x289, "%s", sDvdArchiveNotForSzp);
+    default:
+        fn_8011C9EC(sDvdArchiveFile, 0x28d, "%s", sDvdArchiveBadSequence);
+        return 0;
+    }
+}
+#pragma use_lmw_stmw reset
+
+#pragma use_lmw_stmw off
+extern "C" u32 fn_80163390(s32 entryNum, u32 offset, u32 size, void* heap, int fileMode, s32 archiveMode, u8** outBuffer) {
+    u32 alignedSize;
+    alignedSize = (size + 0x1f) & ~0x1f;
+    switch (archiveMode) {
+    case 0:
+        switch (fileMode) {
+        case 0: {
+            u8* buffer = (u8*)JKRAllocFromHeap(heap, alignedSize, 0x20);
+            JKRDvdToMainRam(entryNum, buffer, 0, alignedSize, NULL, 1, offset, NULL, NULL);
+            DCInvalidateRange(buffer, alignedSize);
+            *outBuffer = buffer;
+            return alignedSize;
+        }
+        case 1:
+        case 2: {
+            u8 headerBuffer[64];
+            u8* buffer;
+            u32 expandSize;
+            u8* header = (u8*)(((u32)headerBuffer + 0x1f) & ~0x1f);
+            JKRDvdToMainRam(entryNum, header, 2, 0x20, NULL, 1, offset, NULL, NULL);
+            DCInvalidateRange(header, 0x20);
+            expandSize = (u32)header[4] << 24 | (u32)header[5] << 16 | (u32)header[6] << 8 | header[7];
+            buffer = (u8*)JKRAllocFromHeap(heap, expandSize, 0x20);
+            JKRDvdToMainRam(entryNum, buffer, 1, expandSize, NULL, 1, offset, NULL, NULL);
+            DCInvalidateRange(buffer, expandSize);
+            *outBuffer = buffer;
+            return expandSize;
+        }
+        }
+    case 2: {
+        u8* buffer = (u8*)JKRAllocFromHeap(heap, alignedSize, 0x20);
+        JKRDvdToMainRam(entryNum, buffer, 1, size, NULL, 1, offset, NULL, NULL);
+        DCInvalidateRange(buffer, size);
+        *outBuffer = buffer;
+        return alignedSize;
+    }
+    case 1:
+        fn_8011C9EC(sDvdArchiveFile, 0x2f2, "%s", sDvdArchiveNotSzp);
+    default:
+        fn_8011C9EC(sDvdArchiveFile, 0x2f6, "%s", sDvdArchiveBadSequence);
+        return 0;
+    }
+}
+#pragma use_lmw_stmw reset
+
+extern "C" void DCInvalidateRange(void*, u32);
+extern "C" void* fn_80164A10(s32, void*, int, u32, int, int, u32, int, int);
+extern "C" u32 fn_801635B4(NaviJKRDvdArchive* self, void* data) {
+    u32* sizes = self->expandSizes;
+    if (sizes == 0) return ((NaviArchiveSizeOps*)self)->getSize(data);
+    NaviJKRFileEntry* entry = (NaviJKRFileEntry*)fn_801615C4();
+    if (!entry) return -1;
+    if (!((entry->flagsAndNameOffset >> 24) & 4)) return ((NaviArchiveSizeOps*)self)->getSize(data);
+    u32 size = ((NaviArchiveSizeOps*)self)->getExpandSize(entry);
+    if (size) return size;
+    u32 buffer[16];
+    u8* header = (u8*)(((u32)buffer + 31) & ~31);
+    fn_80164A10(self->entryNum, header, 2, 32, 0, 1, self->dataOffset + entry->dataOffset, 0, 0);
+    DCInvalidateRange(header, 32);
+    size = (header[4] << 24) | (header[5] << 16) | (header[6] << 8) | header[7];
+    ((NaviArchiveSizeOps*)self)->setExpandSize(entry, size);
+    return size;
+}
+
+#pragma use_lmw_stmw reset
 extern "C" u8 fn_801638F8(void*, void*);
 extern "C" char lbl_80298158[];
 extern "C" u8* fn_801636F8(u8* p, void* a, void* b) {
@@ -851,10 +1434,166 @@ extern "C" u8* fn_801636F8(u8* p, void* a, void* b) {
     }
     *(u32*)(p + 0x2c) = 0x52415243;
     *(int*)(p + 0x28) = *(int*)(p + 0x54) + *(int*)(*(u8**)(p + 0x48) + 4);
-    fn_80166D3C(lbl_802EE2D4, p + 0x18);
+    JSUPtrList_prepend(JKRFileLoader_sVolumeList, p + 0x18);
     p[0x30] = 1;
     return p;
 }
+
+extern "C" void* fn_801637A8(NaviJKRCompArchive* archive, s16 deleting) {
+    struct Obj {
+        virtual void destroy(int deleting);
+    };
+    if (archive != NULL) {
+        archive->vtable = lbl_80298158;
+        if (archive->arcInfo != NULL) {
+            NaviJKRFileEntry* entry = archive->fileEntries;
+            for (u32 i = 0; i < archive->arcInfo->numFileEntries; i++) {
+                if (!((entry->flagsAndNameOffset >> 24) & 0x10) && entry->data != NULL) {
+                    JKRHeap_free(entry->data, (int)archive->heap);
+                }
+                entry++;
+            }
+            JKRHeap_free(archive->arcInfo, (int)archive->heap);
+            archive->arcInfo = NULL;
+        }
+        Obj* block = (Obj*)archive->aramBlock;
+        if (block != NULL) {
+            if (block != NULL) {
+                block->destroy(1);
+            }
+        }
+        if (archive->expandSizes != NULL) {
+            JKRHeap_free(archive->expandSizes, 0);
+            archive->expandSizes = NULL;
+        }
+        Obj* file = (Obj*)archive->dvdFile;
+        if (file != NULL) {
+            if (file != NULL) {
+                file->destroy(1);
+            }
+        }
+        fn_80166FC4(JKRFileLoader_sVolumeList, archive->volumeLink);
+        archive->isMounted = FALSE;
+        fn_80160CDC(archive, 0);
+        if (deleting > 0) {
+            fn_8015AB1C(archive);
+        }
+    }
+    return archive;
+}
+
+#pragma use_lmw_stmw off
+#pragma dont_inline on
+extern "C" void* fn_80163E7C(NaviJKRCompArchive* self, NaviJKRFileEntry* fileEntry, u32* pSize) {
+    struct VDvdArchive {
+        virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+        virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+        virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
+        virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
+        virtual void setExpandSize(NaviJKRFileEntry*, u32);
+        virtual u32 getExpandSize(NaviJKRFileEntry*);
+    };
+    u32 sizeRef;
+    unsigned int size = fileEntry->size;
+    u32 fileSize = size;
+    u32 flags = fileEntry->flagsAndNameOffset >> 24;
+    int compression;
+    if (!(flags & 4)) {
+        compression = 0;
+    } else if (flags & 128) {
+        compression = 2;
+    } else {
+        compression = 1;
+    }
+
+    if (!pSize) {
+        pSize = &sizeRef;
+    }
+    if (!fileEntry->data) {
+        if (flags & 0x10) {
+            fileEntry->data = self->memData + fileEntry->dataOffset;
+            *pSize = size;
+        } else if (flags & 0x20) {
+            u8* data;
+            *pSize = fn_801627E4(fileEntry->dataOffset + *(u32*)((u8*)self->aramBlock + 0x14) - self->memDataSize, fileEntry->size, self->heap, compression, &data);
+            fileEntry->data = data;
+            if (compression == 2) {
+                ((VDvdArchive*)self)->setExpandSize(fileEntry, *pSize);
+            }
+        } else if (flags & 0x40) {
+            u8* data;
+            u32 result = fn_80163390(self->entryNum, self->dataOffset + fileEntry->dataOffset, fileEntry->size, self->heap, compression, self->compression, &data);
+            if (pSize) {
+                *pSize = result;
+            }
+            fileEntry->data = data;
+            if (compression == 2) {
+                ((VDvdArchive*)self)->setExpandSize(fileEntry, *pSize);
+            }
+        }
+    } else if (pSize) {
+        *pSize = fileSize;
+    }
+    return fileEntry->data;
+}
+#pragma dont_inline reset
+#pragma use_lmw_stmw reset
+
+extern "C" char lbl_802980A8[];
+extern "C" char lbl_802980BC[];
+#pragma use_lmw_stmw off
+#pragma dont_inline on
+extern "C" void* fn_8016400C(NaviJKRCompArchive* archive, void* dst, u32 dstSize, NaviJKRFileEntry* entry, u32* outSize) {
+    struct Obj {
+        virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+        virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+        virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
+        virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
+        virtual void v16();
+        virtual u32 getExpandSize(NaviJKRFileEntry* entry);
+    };
+    u32 size = 0;
+    u32 fileSize = entry->size;
+    u32 alignedSize = (fileSize + 0x1f) & ~0x1f;
+    u32 flags = entry->flagsAndNameOffset >> 24;
+    s32 mode;
+    if (!(flags & 4)) {
+        mode = 0;
+    } else if (flags & 0x80) {
+        mode = 2;
+    } else {
+        mode = 1;
+    }
+    if (entry->data != NULL) {
+        if (mode == 2) {
+            u32 expandSize = ((Obj*)archive)->getExpandSize(entry);
+            if (expandSize != 0) {
+                fileSize = expandSize;
+            }
+        }
+        if (fileSize > dstSize) {
+            fileSize = dstSize;
+        }
+        fn_8015A580(dst, entry->data, fileSize);
+        size = fileSize;
+    } else if (flags & 0x10) {
+        size = fn_80161D1C(archive->memData + entry->dataOffset, alignedSize, dst, dstSize & ~0x1f, mode);
+    } else if (flags & 0x20) {
+        size = fn_80162724(entry->dataOffset + *(u32*)((u8*)archive->aramBlock + 0x14) - archive->memDataSize, alignedSize, dst,
+                           dstSize & ~0x1f, mode);
+    } else if (flags & 0x40) {
+        size = fn_80163188(archive->entryNum, archive->dataOffset + entry->dataOffset, alignedSize, dst, dstSize & ~0x1f, mode,
+                           archive->compression);
+    } else {
+        fn_8011C9EC(lbl_802980A8, 0x308, "%s", lbl_802980BC);
+    }
+    if (outSize != NULL) {
+        *outSize = size;
+    }
+    return dst;
+}
+#pragma dont_inline reset
+#pragma use_lmw_stmw reset
 
 extern "C" void fn_801641A8(u8* p) {
     if (*(void**)(p + 0x44) != NULL && p[0x3c] != 1) {
@@ -863,7 +1602,7 @@ extern "C" void fn_801641A8(u8* p) {
             u8 flags = *(u32*)(entry + 4) >> 24;
             if (*(void**)(entry + 0x10) != NULL) {
                 if ((flags & 0x10) == 0) {
-                    fn_80159C6C(*(void**)(entry + 0x10), *(s32*)(p + 0x38));
+                    JKRHeap_free(*(void**)(entry + 0x10), *(s32*)(p + 0x38));
                 }
                 *(void**)(entry + 0x10) = NULL;
             }
@@ -877,14 +1616,53 @@ extern "C" BOOL fn_8016424C(u8* a, void* b) {
         return 0;
     }
     if ((*(u32*)(p + 4) >> 24 & 0x10) == 0) {
-        fn_80159C6C(b, *(s32*)(a + 0x38));
+        JKRHeap_free(b, *(s32*)(a + 0x38));
     }
     *(u32*)(p + 0x10) = 0;
     return 1;
 }
 
+extern "C" char lbl_802980D0[];
+#pragma use_lmw_stmw off
+#pragma opt_propagation off
+extern "C" u32 fn_801642C0(const NaviJKRCompArchive* self, const void* resource) {
+    if (self->expandSizes == NULL) {
+        return ((NaviArchiveSizeOps*)self)->getSize((void*)resource);
+    }
+    NaviJKRFileEntry* fileEntry = (NaviJKRFileEntry*)fn_801615C4();
+    if (fileEntry == NULL) {
+        return -1;
+    }
+    u32 flags = fileEntry->flagsAndNameOffset >> 24;
+    if ((flags & 4) == 0) {
+        return ((NaviArchiveSizeOps*)self)->getSize((void*)resource);
+    }
+    if (flags & 0x10) {
+        u8* header = (u8*)resource;
+        return (header[4] << 24) | (header[5] << 16) | (header[6] << 8) | header[7];
+    }
+    u8 buf[64];
+    u8* bufPtr = (u8*)(((u32)buf + 31) & ~31);
+    if (flags & 0x20) {
+        fn_8015E1F4((void*)(fileEntry->dataOffset + *(u32*)((u8*)self->aramBlock + 0x14)), (u32)bufPtr, sizeof(buf) / 2, 0, 0, 0, -1, NULL);
+        DCInvalidateRange(bufPtr, sizeof(buf) / 2);
+    } else if (flags & 0x40) {
+        s32 offset = self->dataOffset;
+        offset += fileEntry->dataOffset;
+        fn_80164A10(self->entryNum, bufPtr, 2, sizeof(buf) / 2, 0, 1, offset, 0, 0);
+        DCInvalidateRange(bufPtr, sizeof(buf) / 2);
+    } else {
+        fn_8011C9EC(lbl_802980A8, 943, "%s", lbl_802980D0);
+    }
+    u32 expandSize = (bufPtr[4] << 24) | (bufPtr[5] << 16) | (bufPtr[6] << 8) | bufPtr[7];
+    ((NaviArchiveSizeOps*)self)->setExpandSize(fileEntry, expandSize);
+    return expandSize;
+}
+#pragma opt_propagation reset
+#pragma use_lmw_stmw reset
+
 extern "C" void* fn_801615C4(void);
-extern "C" void fn_80159C6C(void*, int);
+extern "C" void JKRHeap_free(void*, int);
 extern "C" void* fn_80160D88(void*, char*, void*);
 extern void fn_80166B70(void* p, int r4);
 extern void fn_8015D0B8(void* p, int r4);
@@ -892,9 +1670,9 @@ extern void fn_8015AB1C(void* p);
 extern void fn_801BE368(void* p);
 extern void fn_801BDDBC(void* p, void* p2, int r5);
 extern "C" u32 fn_801C7C6C(u32 r4, void* p);
-extern "C" void fn_80166C84(u32 r3, void* p);
+extern "C" void JSUPtrList_append(u32 r3, void* p);
 extern "C" void fn_801CA1E4(void* p);
-extern void fn_8015D050(void);
+extern void JKRDisposer_construct(void);
 extern void fn_80166B58(void* p, void* p2);
 extern "C" void fn_80164644(u8* p) {
     *(u8**)(p + 0x98) = p;
@@ -913,7 +1691,7 @@ extern "C" u8 fn_801646B0(u8* p, u32 r4) {
         p[0x18] = (result != 0);
         
         if (p[0x18] != 0) {
-            fn_80166C84((u32)lbl_802EE2EC, p + 0xe4);
+            JSUPtrList_append((u32)lbl_802EE2EC, p + 0xe4);
             fn_801CA1E4(p + 0x5c);
         }
     }
@@ -927,7 +1705,7 @@ extern "C" u8 fn_80164728(u8* p, u32 r4) {
         p[0x18] = (result != 0);
         
         if (p[0x18] != 0) {
-            fn_80166C84((u32)lbl_802EE2EC, p + 0xe4);
+            JSUPtrList_append((u32)lbl_802EE2EC, p + 0xe4);
             fn_801CA1E4(p + 0x5c);
         }
     }

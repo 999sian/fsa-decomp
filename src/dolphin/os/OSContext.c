@@ -507,13 +507,13 @@ ASM void OSInitContext(register OSContext* context, register u32 pc, register u3
 }
 
 /**
- * @note Address: 0x800ED24C
- * @note Size: 0x2A8
+ * Prints a context to the debug console: the general purpose and special registers, the floating point registers
+ * if they were saved, and a back trace of up to 16 stack frames.
  */
 void OSDumpContext(OSContext* context)
 {
 	u32 i;
-	u32* p;
+	u32* frame;
 
 	OSReport("------------------------- Context 0x%08x -------------------------\n", context);
 
@@ -535,6 +535,7 @@ void OSDumpContext(OSContext* context)
 		OSContext fpuContext;
 		BOOL enabled;
 
+		// Converting the registers uses the FPU: do it in a temporary context, so the current one's aren't lost.
 		enabled        = OSDisableInterrupts();
 		currentContext = OSGetCurrentContext();
 		OSClearContext(&fpuContext);
@@ -554,9 +555,10 @@ void OSDumpContext(OSContext* context)
 		OSRestoreInterrupts(enabled);
 	}
 
+	// r1 is the stack pointer; each frame starts with the address of its caller's frame, then the saved LR.
 	OSReport("\nAddress:      Back Chain    LR Save\n");
-	for (i = 0, p = (u32*)context->gpr[1]; p && (u32)p != 0xffffffff && i++ < 16; p = (u32*)*p) {
-		OSReport("0x%08x:   0x%08x    0x%08x\n", p, p[0], p[1]);
+	for (i = 0, frame = (u32*)context->gpr[1]; frame && (u32)frame != 0xffffffff && i++ < 16; frame = (u32*)*frame) {
+		OSReport("0x%08x:   0x%08x    0x%08x\n", frame, frame[0], frame[1]);
 	}
 }
 

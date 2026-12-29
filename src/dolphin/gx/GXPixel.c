@@ -2,13 +2,17 @@
 #include "math.h"
 
 /**
- * @note Address: 0x800E8BE0
- * @note Size: 0x224
+ * Sets the fog's curve and color. Fog begins at startz and is full at endz; nearz and farz are the projection's
+ * planes. Bit 3 of type tells an orthographic projection from a perspective one, bits 0-2 are the curve.
+ * The hardware turns a pixel's depth z into its place between startz and endz, and then applies the curve:
+ *   orthographic: a * z - c
+ *   perspective:  a / (b - z) - c, with b as a mantissa and a shift
+ * a and c are sent as floats cut to 11 bits of mantissa.
  */
 void GXSetFog(GXFogType type, f32 startz, f32 endz, f32 nearz, f32 farz, GXColor color)
 {
 	f32 a, c;
-	u32 a_bits, c_bits;
+	u32 aBits, cBits;
 
 	u32 fogColorReg  = 0;
 	u32 fogParamReg0 = 0;
@@ -16,7 +20,7 @@ void GXSetFog(GXFogType type, f32 startz, f32 endz, f32 nearz, f32 farz, GXColor
 	u32 fogParamReg2 = 0;
 	u32 fogParamReg3 = 0;
 
-	u32 fsel     = type & 7;
+	u32 curve    = type & 7;
 	BOOL isOrtho = (type >> 3) & 1;
 
 	if (isOrtho) {
@@ -28,56 +32,57 @@ void GXSetFog(GXFogType type, f32 startz, f32 endz, f32 nearz, f32 farz, GXColor
 			c = (1.0f / (endz - startz)) * (startz - nearz);
 		}
 	} else {
-		f32 tmpA, tmpB, tmpC;
-		u32 expB, magB, shiftB;
+		f32 perspA, bMantissa, perspC;
+		u32 bExponent, bMagnitude, bShift;
 
 		if (farz == nearz || endz == startz) {
-			tmpA = 0.0f;
-			tmpB = 0.5f;
-			tmpC = 0.0f;
+			perspA    = 0.0f;
+			bMantissa = 0.5f;
+			perspC    = 0.0f;
 		} else {
-			tmpA = (farz * nearz) / ((farz - nearz) * (endz - startz));
-			tmpB = farz / (farz - nearz);
-			tmpC = startz / (endz - startz);
+			perspA    = (farz * nearz) / ((farz - nearz) * (endz - startz));
+			bMantissa = farz / (farz - nearz);
+			perspC    = startz / (endz - startz);
 		}
 
-		expB = 0;
-		while (tmpB > 1.0) {
-			tmpB /= 2.0f;
-			expB++;
+		// Bring b between 0.5 and 1.
+		bExponent = 0;
+		while (bMantissa > 1.0) {
+			bMantissa /= 2.0f;
+			bExponent++;
 		}
-		while (tmpB > 0.0f && tmpB < 0.5) {
-			tmpB *= 2.0f;
-			expB--;
+		while (bMantissa > 0.0f && bMantissa < 0.5) {
+			bMantissa *= 2.0f;
+			bExponent--;
 		}
 
-		a      = tmpA / (1 << expB + 1);
-		magB   = 8388638.0f * tmpB;
-		shiftB = expB + 1;
-		c      = tmpC;
+		a          = perspA / (1 << bExponent + 1);
+		bMagnitude = 8388638.0f * bMantissa; // about 2^23 (8388608)
+		bShift     = bExponent + 1;
+		c          = perspC;
 
-		GX_SET_REG(fogParamReg1, magB, GX_BP_FOGPARAM1_B_MAG_ST, GX_BP_FOGPARAM1_B_MAG_END);
-		GX_SET_REG(fogParamReg2, shiftB, GX_BP_FOGPARAM2_B_SHIFT_ST, GX_BP_FOGPARAM2_B_SHIFT_END);
+		GX_SET_REG(fogParamReg1, bMagnitude, GX_BP_FOGPARAM1_B_MAG_ST, GX_BP_FOGPARAM1_B_MAG_END);
+		GX_SET_REG(fogParamReg2, bShift, GX_BP_FOGPARAM2_B_SHIFT_ST, GX_BP_FOGPARAM2_B_SHIFT_END);
 
 		GX_SET_REG(fogParamReg1, GX_BP_REG_FOGPARAM1, 0, 7);
 		GX_SET_REG(fogParamReg2, GX_BP_REG_FOGPARAM2, 0, 7);
 	}
 
-	a_bits = *(u32*)&a;
-	c_bits = *(u32*)&c;
+	aBits = *(u32*)&a;
+	cBits = *(u32*)&c;
 
-	GX_SET_REG(fogParamReg0, a_bits >> 12, GX_BP_FOGPARAM0_A_MANT_ST, GX_BP_FOGPARAM0_A_MANT_END);
-	GX_SET_REG(fogParamReg0, a_bits >> 23, GX_BP_FOGPARAM0_A_EXP_ST, GX_BP_FOGPARAM0_A_EXP_END);
-	GX_SET_REG(fogParamReg0, a_bits >> 31, GX_BP_FOGPARAM0_A_SIGN_ST, GX_BP_FOGPARAM0_A_SIGN_END);
+	GX_SET_REG(fogParamReg0, aBits >> 12, GX_BP_FOGPARAM0_A_MANT_ST, GX_BP_FOGPARAM0_A_MANT_END);
+	GX_SET_REG(fogParamReg0, aBits >> 23, GX_BP_FOGPARAM0_A_EXP_ST, GX_BP_FOGPARAM0_A_EXP_END);
+	GX_SET_REG(fogParamReg0, aBits >> 31, GX_BP_FOGPARAM0_A_SIGN_ST, GX_BP_FOGPARAM0_A_SIGN_END);
 
 	GX_SET_REG(fogParamReg0, GX_BP_REG_FOGPARAM0, 0, 7);
 
-	GX_SET_REG(fogParamReg3, c_bits >> 12, GX_BP_FOGPARAM3_C_MANT_ST, GX_BP_FOGPARAM3_C_MANT_END);
-	GX_SET_REG(fogParamReg3, c_bits >> 23, GX_BP_FOGPARAM3_C_EXP_ST, GX_BP_FOGPARAM3_C_EXP_END);
-	GX_SET_REG(fogParamReg3, c_bits >> 31, GX_BP_FOGPARAM3_C_SIGN_ST, GX_BP_FOGPARAM3_C_SIGN_END);
+	GX_SET_REG(fogParamReg3, cBits >> 12, GX_BP_FOGPARAM3_C_MANT_ST, GX_BP_FOGPARAM3_C_MANT_END);
+	GX_SET_REG(fogParamReg3, cBits >> 23, GX_BP_FOGPARAM3_C_EXP_ST, GX_BP_FOGPARAM3_C_EXP_END);
+	GX_SET_REG(fogParamReg3, cBits >> 31, GX_BP_FOGPARAM3_C_SIGN_ST, GX_BP_FOGPARAM3_C_SIGN_END);
 
 	GX_SET_REG(fogParamReg3, isOrtho, GX_BP_FOGPARAM3_PROJ_ST, GX_BP_FOGPARAM3_PROJ_END);
-	GX_SET_REG(fogParamReg3, fsel, GX_BP_FOGPARAM3_FSEL_ST, GX_BP_FOGPARAM3_FSEL_END);
+	GX_SET_REG(fogParamReg3, curve, GX_BP_FOGPARAM3_FSEL_ST, GX_BP_FOGPARAM3_FSEL_END);
 
 	GX_SET_REG(fogParamReg3, GX_BP_REG_FOGPARAM3, 0, 7);
 
@@ -124,30 +129,33 @@ void GXInitFogAdjTable(GXFogAdjTable* table, u16 width, const Mtx44 proj)
 }
 
 /**
- * @note Address: 0x800E8FB4
- * @note Size: 0x124
+ * Turns the fog's range adjustment on or off. Fog depends on depth alone, which makes it too thin towards the
+ * sides of the screen; the adjustment scales it by the distance from the column `center` instead.
+ * `table` (from GXInitFogAdjTable) holds the scale, 4.8 fixed point, every 32 pixels from the center. It's
+ * only read when enabling.
  */
 void GXSetFogRangeAdj(GXBool enable, u16 center, GXFogAdjTable* table)
 {
-	u32 fogRangeReg;
-	u32 fogRangeRegK;
+	u32 rangeReg;
+	u32 scaleReg;
 	u32 i;
 
 	if (enable) {
+		// Each register takes two of the table's values
 		for (i = 0; i < ARRAY_SIZE(table->fogVals); i += 2) {
-			fogRangeRegK = 0;
-			GX_SET_REG(fogRangeRegK, table->fogVals[i], GX_BP_FOGRANGEK_HI_ST, GX_BP_FOGRANGEK_HI_END);
-			GX_SET_REG(fogRangeRegK, table->fogVals[i + 1], GX_BP_FOGRANGEK_LO_ST, GX_BP_FOGRANGEK_LO_END);
-			GX_SET_REG(fogRangeRegK, GX_BP_REG_FOGRANGEK0 + (i / 2), 0, 7);
-			GX_BP_LOAD_REG(fogRangeRegK);
+			scaleReg = 0;
+			GX_SET_REG(scaleReg, table->fogVals[i], GX_BP_FOGRANGEK_HI_ST, GX_BP_FOGRANGEK_HI_END);
+			GX_SET_REG(scaleReg, table->fogVals[i + 1], GX_BP_FOGRANGEK_LO_ST, GX_BP_FOGRANGEK_LO_END);
+			GX_SET_REG(scaleReg, GX_BP_REG_FOGRANGEK0 + (i / 2), 0, 7);
+			GX_BP_LOAD_REG(scaleReg);
 		}
 	}
 
-	fogRangeReg = 0;
-	GX_SET_REG(fogRangeReg, center + 342, GX_BP_FOGRANGE_CENTER_ST, GX_BP_FOGRANGE_CENTER_END);
-	GX_SET_REG(fogRangeReg, enable, GX_BP_FOGRANGE_ENABLED_ST, GX_BP_FOGRANGE_ENABLED_END);
-	GX_SET_REG(fogRangeReg, GX_BP_REG_FOGRANGE, 0, 7);
-	GX_BP_LOAD_REG(fogRangeReg);
+	rangeReg = 0;
+	GX_SET_REG(rangeReg, center + 342, GX_BP_FOGRANGE_CENTER_ST, GX_BP_FOGRANGE_CENTER_END); // the hardware's x starts at 342
+	GX_SET_REG(rangeReg, enable, GX_BP_FOGRANGE_ENABLED_ST, GX_BP_FOGRANGE_ENABLED_END);
+	GX_SET_REG(rangeReg, GX_BP_REG_FOGRANGE, 0, 7);
+	GX_BP_LOAD_REG(rangeReg);
 
 	gx->bpSentNot = GX_FALSE;
 }
@@ -225,24 +233,25 @@ void GXSetZCompLoc(GXBool beforeTex)
 }
 
 /**
- * @note Address: 0x800E91EC
- * @note Size: 0xD4
+ * Sets the pixel format of the embedded frame buffer (EFB), and the compression used for 16-bit Z.
+ * Registers are only sent to the GPU when the format changes. GX_PF_RGB565_Z16 also turns multisampling on.
  */
 void GXSetPixelFmt(GXPixelFmt pixelFmt, GXZFmt16 zFmt)
 {
-	GXBool isZ16;
+	GXBool isMultisample;
+	// Pixel format to the hardware's number: Y8, U8 and V8 share 4, told apart by cmode1's YUV format below; YUV420 is 5
 	static u32 p2f[GX_MAX_PIXELFMT]
 	    = { GX_PF_RGB8_Z24, GX_PF_RGBA6_Z24, GX_PF_RGB565_Z16, GX_PF_Z24, GX_PF_Y8, GX_PF_Y8, GX_PF_Y8, GX_PF_U8 };
 
-	const u32 zControlRegOld = gx->peCtrl;
+	const u32 oldPeCtrl = gx->peCtrl;
 
 	GX_SET_REG(gx->peCtrl, p2f[pixelFmt], GX_BP_ZCONTROL_PIXEL_FMT_ST, GX_BP_ZCONTROL_PIXEL_FMT_END);
 	GX_SET_REG(gx->peCtrl, zFmt, GX_BP_ZCONTROL_Z_FMT_ST, GX_BP_ZCONTROL_Z_FMT_END);
 
-	if (zControlRegOld != gx->peCtrl) {
+	if (oldPeCtrl != gx->peCtrl) {
 		GX_BP_LOAD_REG(gx->peCtrl);
-		isZ16 = (pixelFmt == GX_PF_RGB565_Z16) ? GX_TRUE : GX_FALSE;
-		GX_SET_REG(gx->genMode, isZ16, GX_BP_GENMODE_MULTISAMPLE_ST, GX_BP_GENMODE_MULTISAMPLE_END);
+		isMultisample = (pixelFmt == GX_PF_RGB565_Z16) ? GX_TRUE : GX_FALSE;
+		GX_SET_REG(gx->genMode, isMultisample, GX_BP_GENMODE_MULTISAMPLE_ST, GX_BP_GENMODE_MULTISAMPLE_END);
 		gx->dirtyState |= GX_DIRTY_GEN_MODE;
 	}
 

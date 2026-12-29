@@ -1,19 +1,19 @@
 #include "Dolphin/card.h"
 
 /**
- * @note Address: 0x800D73CC
- * @note Size: 0x1B0
+ * Computes the two checksums that protect a memory card block: the 16-bit sum of its halfwords, and the
+ * sum of their complements. length is in bytes. A sum of 0xffff is stored as 0.
  */
 void __CARDCheckSum(void* ptr, int length, u16* checksum, u16* checksumInv)
 {
-	u16* p;
+	u16* data;
 	int i;
 
 	length /= sizeof(u16);
 	*checksum = *checksumInv = 0;
-	for (i = 0, p = ptr; i < length; i++, p++) {
-		*checksum += *p;
-		*checksumInv += ~*p;
+	for (i = 0, data = ptr; i < length; i++, data++) {
+		*checksum += *data;
+		*checksumInv += ~*data;
 	}
 	if (*checksum == 0xffff) {
 		*checksum = 0;
@@ -24,14 +24,14 @@ void __CARDCheckSum(void* ptr, int length, u16* checksum, u16* checksumInv)
 }
 
 /**
- * @note Address: 0x800D757C
- * @note Size: 0x284
+ * Checks the memory card's ID block: its size and checksums, that it was formatted as this very card (the serial
+ * holds the card's flash ID, scrambled with the time of the format), and that its font encoding is the console's.
  */
 static s32 VerifyID(CARDControl* card)
 {
 	CARDID* id;
-	u16 checksum;
-	u16 checksumInv;
+	u16 checkSum;
+	u16 checkSumInv;
 	OSSramEx* sramEx;
 	OSTime rand;
 	int i;
@@ -42,21 +42,21 @@ static s32 VerifyID(CARDControl* card)
 		return CARD_RESULT_BROKEN;
 	}
 
-	__CARDCheckSum(id, sizeof(CARDID) - sizeof(u32), &checksum, &checksumInv);
-	if (id->checkSum != checksum || id->checkSumInv != checksumInv) {
+	__CARDCheckSum(id, sizeof(CARDID) - sizeof(u32), &checkSum, &checkSumInv);
+	if (id->checkSum != checkSum || id->checkSumInv != checkSumInv) {
 		return CARD_RESULT_BROKEN;
 	}
 
-	rand   = *(OSTime*)&id->serial[12];
+	rand   = *(OSTime*)&id->serial[CARD_SERIAL_TIME];
 	sramEx = __OSLockSramEx();
 
-	for (i = 0; i < 12; i++) {
-		rand = (rand * 1103515245 + 12345) >> 16;
+	for (i = 0; i < CARD_SERIAL_FLASH_ID_SIZE; i++) {
+		rand = CARD_SERIAL_RAND(rand);
 		if (id->serial[i] != (u8)(sramEx->flashID[card - __CARDBlock][i] + rand)) {
 			__OSUnlockSramEx(FALSE);
 			return CARD_RESULT_BROKEN;
 		}
-		rand = ((rand * 1103515245 + 12345) >> 16) & 0x7FFF;
+		rand = CARD_SERIAL_RAND(rand) & 0x7FFF;
 	}
 
 	__OSUnlockSramEx(FALSE);
@@ -68,8 +68,10 @@ static s32 VerifyID(CARDControl* card)
 }
 
 /**
- * @note Address: 0x800D7800
- * @note Size: 0x240
+ * Checks the checksums of both copies of the card's directory and returns how many are damaged.
+ * When both are good and none is in use yet, the older copy is overwritten with the newer and becomes the
+ * current one. `outCurrent` (may be NULL) receives the index of the current copy, or of the damaged one
+ * (card->currentDir is then NULL).
  */
 static s32 VerifyDir(CARDControl* card, int* outCurrent)
 {
@@ -95,6 +97,7 @@ static s32 VerifyDir(CARDControl* card, int* outCurrent)
 
 	if (errors == 0) {
 		if (card->currentDir == 0) {
+			// checkCode goes up with every update: the lower one is the older copy.
 			if ((check[0]->checkCode - check[1]->checkCode) < 0) {
 				current = 0;
 			} else {
@@ -114,15 +117,17 @@ static s32 VerifyDir(CARDControl* card, int* outCurrent)
 }
 
 /**
- * @note Address: 0x800D7A40
- * @note Size: 0x284
+ * Checks both copies of the card's FAT (checksum and free block count) and returns how many are damaged.
+ * When both are good and none is in use yet, the older copy is overwritten with the newer and becomes the
+ * current one. `outCurrent` (may be NULL) receives the index of the current copy, or of the damaged one
+ * (card->currentFat is then NULL).
  */
 static s32 VerifyFAT(CARDControl* card, int* outCurrent)
 {
 	CARDFatBlock* fat[2];
-	CARDFatBlock* fatp;
-	u16 nBlock;
-	u16 cFree;
+	CARDFatBlock* fatCopy;
+	u16 block;
+	u16 freeBlocks;
 	int i;
 	u16 checkSum;
 	u16 checkSumInv;
@@ -131,23 +136,23 @@ static s32 VerifyFAT(CARDControl* card, int* outCurrent)
 
 	current = errors = 0;
 	for (i = 0; i < 2; i++) {
-		fatp = fat[i] = CARDGetFatBlock(card, i);
+		fatCopy = fat[i] = CARDGetFatBlock(card, i);
 
-		__CARDCheckSum(&fatp->checkCode, CARD_SYSTEM_BLOCK_SIZE - sizeof(u32), &checkSum, &checkSumInv);
-		if (fatp->checkSum != checkSum || fatp->checkSumInv != checkSumInv) {
+		__CARDCheckSum(&fatCopy->checkCode, CARD_SYSTEM_BLOCK_SIZE - sizeof(u32), &checkSum, &checkSumInv);
+		if (fatCopy->checkSum != checkSum || fatCopy->checkSumInv != checkSumInv) {
 			++errors;
 			current          = i;
 			card->currentFat = nullptr;
 			continue;
 		}
 
-		cFree = 0;
-		for (nBlock = CARD_NUM_SYSTEM_BLOCK; nBlock < card->cBlock; nBlock++) {
-			if (((u16*)fatp)[nBlock] == CARD_FAT_AVAIL) {
-				cFree++;
+		freeBlocks = 0;
+		for (block = CARD_NUM_SYSTEM_BLOCK; block < card->cBlock; block++) {
+			if (((u16*)fatCopy)[block] == CARD_FAT_AVAIL) {
+				freeBlocks++;
 			}
 		}
-		if (cFree != fatp->freeBlocks) {
+		if (freeBlocks != fatCopy->freeBlocks) {
 			++errors;
 			current          = i;
 			card->currentFat = nullptr;
@@ -157,6 +162,7 @@ static s32 VerifyFAT(CARDControl* card, int* outCurrent)
 
 	if (0 == errors) {
 		if (card->currentFat == 0) {
+			// checkCode goes up with every update: the lower one is the older copy.
 			if (((s16)fat[0]->checkCode - (s16)fat[1]->checkCode) < 0) {
 				current = 0;
 			} else {
@@ -201,23 +207,25 @@ s32 __CARDVerify(CARDControl* card)
 }
 
 /**
- * @note Address: 0x800D7D50
- * @note Size: 0x590
+ * Checks the memory card's file system and repairs what it can.
+ * A damaged directory or FAT is restored from its backup copy; blocks marked as used that belong to no file
+ * are freed. Returns CARD_RESULT_BROKEN when both copies are bad or a file's block chain is inconsistent.
+ * `xferBytes` (may be NULL) receives how many bytes the repair will write, 0 if nothing needed fixing.
  */
 s32 CARDCheckExAsync(s32 channel, s32* xferBytes, CARDCallback callback)
 {
 	CARDControl* card;
 	CARDDirectoryBlock* dir[2];
 	CARDFatBlock* fat[2];
-	u16* map;
+	u16* useCounts; // how many files use each block
 	s32 result;
 	int errors;
-	int currentFat;
+	int currentFat; // which of the two copies is in use
 	int currentDir;
 	s32 fileNo;
-	u16 iBlock;
-	u16 cBlock;
-	u16 cFree;
+	u16 block;
+	u16 fileBlocks;
+	u16 freeBlocks;
 	BOOL updateFat    = FALSE;
 	BOOL updateDir    = FALSE;
 	BOOL updateOrphan = FALSE;
@@ -247,6 +255,7 @@ s32 CARDCheckExAsync(s32 channel, s32* xferBytes, CARDCallback callback)
 	fat[0] = &card->workArea->blockAllocMap;
 	fat[1] = &card->workArea->blockAllocMapBackup;
 
+	// One bad copy: overwrite it with the good one.
 	switch (errors) {
 	case 0:
 		break;
@@ -263,45 +272,48 @@ s32 CARDCheckExAsync(s32 channel, s32* xferBytes, CARDCallback callback)
 		break;
 	}
 
-	map = (u16*)fat[currentFat ^ 1];
-	memset(map, 0, CARD_SYSTEM_BLOCK_SIZE);
+	// The backup FAT's memory holds the use counts for now; it's copied back from the current FAT below.
+	useCounts = (u16*)fat[currentFat ^ 1];
+	memset(useCounts, 0, CARD_SYSTEM_BLOCK_SIZE);
 
+	// Follow every file's block chain: it must have the file's length and share no block.
 	for (fileNo = 0; fileNo < CARD_MAX_FILE; fileNo++) {
-		CARDDir* ent;
+		CARDDir* entry;
 
-		ent = &card->currentDir->entries[fileNo];
-		if (ent->gameName[0] == 0xff) {
+		entry = &card->currentDir->entries[fileNo];
+		if (entry->gameName[0] == 0xff) { // unused entry
 			continue;
 		}
 
-		for (iBlock = ent->startBlock, cBlock = 0; iBlock != 0xFFFF && cBlock < ent->length;
-		     iBlock = ((u16*)card->currentFat)[iBlock], ++cBlock) {
-			if (!CARDIsValidBlockNo(card, iBlock) || 1 < ++map[iBlock]) {
+		for (block = entry->startBlock, fileBlocks = 0; block != CARD_FAT_CHAIN_END && fileBlocks < entry->length;
+		     block = ((u16*)card->currentFat)[block], ++fileBlocks) {
+			if (!CARDIsValidBlockNo(card, block) || 1 < ++useCounts[block]) {
 				return __CARDPutControlBlock(card, CARD_RESULT_BROKEN);
 			}
 		}
-		if (cBlock != ent->length || iBlock != 0xFFFF) {
+		if (fileBlocks != entry->length || block != CARD_FAT_CHAIN_END) {
 			return __CARDPutControlBlock(card, CARD_RESULT_BROKEN);
 		}
 	}
 
-	cFree = 0;
-	for (iBlock = CARD_NUM_SYSTEM_BLOCK; iBlock < card->cBlock; iBlock++) {
+	// Free the blocks no file uses, and correct the free block count.
+	freeBlocks = 0;
+	for (block = CARD_NUM_SYSTEM_BLOCK; block < card->cBlock; block++) {
 		u16 nextBlock;
 
-		nextBlock = ((u16*)card->currentFat)[iBlock];
-		if (map[iBlock] == 0) {
+		nextBlock = ((u16*)card->currentFat)[block];
+		if (useCounts[block] == 0) {
 			if (nextBlock != CARD_FAT_AVAIL) {
-				((u16*)card->currentFat)[iBlock] = CARD_FAT_AVAIL;
-				updateOrphan                     = TRUE;
+				((u16*)card->currentFat)[block] = CARD_FAT_AVAIL;
+				updateOrphan                    = TRUE;
 			}
-			cFree++;
-		} else if (!CARDIsValidBlockNo(card, nextBlock) && nextBlock != 0xFFFF) {
+			freeBlocks++;
+		} else if (!CARDIsValidBlockNo(card, nextBlock) && nextBlock != CARD_FAT_CHAIN_END) {
 			return __CARDPutControlBlock(card, CARD_RESULT_BROKEN);
 		}
 	}
-	if (cFree != card->currentFat->freeBlocks) {
-		card->currentFat->freeBlocks = cFree;
+	if (freeBlocks != card->currentFat->freeBlocks) {
+		card->currentFat->freeBlocks = freeBlocks;
 		updateOrphan                 = TRUE;
 	}
 	if (updateOrphan) {

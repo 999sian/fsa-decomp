@@ -32,8 +32,11 @@ void __OSResetSWInterruptHandler(__OSInterrupt interrupt, OSContext* context)
 }
 
 /**
- * @note Address: 0x800F07C4
- * @note Size: 0x298
+ * Returns whether the reset button counts as pressed, debounced: a press has to last 100 us to count, and still
+ * counts for 40 ms after the button is let go.
+ *
+ * When GameChoice holds a time limit, the button also reads as pressed by itself once that many minutes have
+ * passed since the console started: on for 2 seconds, off for 2 seconds, and so on.
  */
 BOOL OSGetResetButtonState()
 {
@@ -48,6 +51,7 @@ BOOL OSGetResetButtonState()
 
 	reg = __PIRegs[PI_INTRPT_SRC];
 	if (!(reg & PI_INTRPT_RSWST)) {
+		// The button is down.
 		if (!Down) {
 			Down     = TRUE;
 			state    = HoldUp ? TRUE : FALSE;
@@ -56,6 +60,7 @@ BOOL OSGetResetButtonState()
 			state = (HoldUp || (OSMicrosecondsToTicks(100) < now - HoldDown)) ? TRUE : FALSE;
 		}
 	} else if (Down) {
+		// It was just let go.
 		Down  = FALSE;
 		state = LastState;
 		if (state) {
@@ -72,10 +77,11 @@ BOOL OSGetResetButtonState()
 
 	LastState = state;
 
-	if (GameChoice & 0x1F) {
-		OSTime fire = (GameChoice & 0x1F) * 60;
+	if (GameChoice & OS_GAMECHOICE_RESET_MINUTES) {
+		OSTime fire = (GameChoice & OS_GAMECHOICE_RESET_MINUTES) * 60;
 		fire        = __OSStartTime + OSSecondsToTicks(fire);
 		if (fire < now) {
+			// From here on, now counts the 2 second periods since the limit.
 			now -= fire;
 			now = OSTicksToSeconds(now) / 2;
 			if ((now & 1) == 0) {

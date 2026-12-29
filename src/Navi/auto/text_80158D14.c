@@ -6,8 +6,7 @@ extern u16 lbl_802FF534;
 extern u32 lbl_802FF538;
 void OSRestoreInterrupts(u32 level);
 void fn_80158D14(void) {
-    lbl_802FF534--;
-    if (lbl_802FF534 == 0) {
+    if (--lbl_802FF534 == 0) {
         OSRestoreInterrupts(lbl_802FF538);
     }
 }

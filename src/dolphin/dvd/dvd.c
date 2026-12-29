@@ -39,6 +39,22 @@ static void stateTimeout();
 void __DVDInterruptHandler(__OSInterrupt interrupt, OSContext* context);
 DVDCommandBlock* __DVDPopWaitingQueue();
 
+// What to do about a drive error (CategorizeError).
+#define ERROR_CATEGORY_DISK        0 // the disk is out or was changed: act on the drive's status
+#define ERROR_CATEGORY_FATAL       1
+#define ERROR_CATEGORY_RETRY       2 // stop the motor, then let the user retry
+#define ERROR_CATEGORY_RECOVERABLE 3 // try the last state again
+
+// Where stateReady takes up again after a command was canceled (ResumeFromHere).
+#define RESUME_NONE          0
+#define RESUME_WRONG_DISK    1
+#define RESUME_RETRY         2
+#define RESUME_NO_DISK       3
+#define RESUME_COVER_OPEN    4
+#define RESUME_FATAL_ERROR   5
+#define RESUME_DISK_CHANGED  6
+#define RESUME_MOTOR_STOPPED 7
+
 typedef void (*stateFunc)(DVDCommandBlock* block);
 stateFunc LastState;
 
@@ -77,8 +93,9 @@ static void defaultOptionalCommandChecker(DVDCommandBlock* block, DVDLowCallback
 }
 
 /**
- * @note Address: 0x800DCD2C
- * @note Size: 0xCC
+ * Sets up the DVD library, once: the file system, the command queue, the drive's interrupt and the thread queue
+ * that synchronous calls sleep on. When the game was started by a debugger (JTAG), the disc's file table still
+ * has to be loaded; when nothing left a boot magic in low memory, we are running in the boot ROM.
  */
 void DVDInit()
 {
@@ -93,15 +110,15 @@ void DVDInit()
 	__DVDInitWA();
 	bootInfo   = (OSBootInfo*)OSPhysicalToCached(0x0000);
 	IDShouldBe = &(bootInfo->DVDDiskID);
-	__OSSetInterruptHandler(21, __DVDInterruptHandler);
-	__OSUnmaskInterrupts(0x400);
+	__OSSetInterruptHandler(__OS_INTERRUPT_PI_DI, __DVDInterruptHandler);
+	__OSUnmaskInterrupts(OS_INTERRUPTMASK_PI_DI);
 	OSInitThreadQueue(&__DVDThreadQueue);
-	__DIRegs[DI_STATUS]       = 42;
+	__DIRegs[DI_STATUS]       = DI_STATUS_DE_MASK | DI_STATUS_TC_MASK | DI_STATUS_BREAK_MASK;
 	__DIRegs[DI_COVER_STATUS] = 0;
 	if (bootInfo->magic == OS_BOOTINFO_MAGIC_JTAG) {
 		OSReport("load fst\n");
 		__fstLoad();
-	} else if (bootInfo->magic != 0xD15EA5E) {
+	} else if (bootInfo->magic != OS_BOOTINFO_MAGIC) {
 		FirstTimeInBootrom = TRUE;
 	}
 }
@@ -274,8 +291,8 @@ static BOOL CheckCancel(u32 resume)
 }
 
 /**
- * @note Address: 0x800DD0D4
- * @note Size: 0x294
+ * Low-level callback for stateGettingError: the drive's error word is in DI_MM_BUF. Depending on the error,
+ * fails the executing command, retries it, or waits for the user to close the cover or insert the disk.
  */
 static void cbForStateGettingError(u32 intType)
 {
@@ -284,53 +301,54 @@ static void cbForStateGettingError(u32 intType)
 	u32 errorCategory;
 	u32 resume;
 
-	if (intType == 16) {
-		executing->state = -1;
+	if (intType == DVD_INTTYPE_TO) {
+		executing->state = DVD_STATE_FATAL_ERROR;
 		stateTimeout();
 		return;
 	}
 
-	if (intType & 2) {
-		executing->state = -1;
-		stateError(0x1234567);
+	if (intType & DVD_INTTYPE_DE) {
+		executing->state = DVD_STATE_FATAL_ERROR;
+		stateError(DVD_ERROR_DEVICE);
 		return;
 	}
 
 	error  = __DIRegs[DI_MM_BUF];
-	status = error & 0xff000000;
+	status = error & DVD_DRIVE_STATUS_MASK;
 
 	errorCategory = CategorizeError(error);
 
-	if (errorCategory == 1) {
-		executing->state = -1;
+	if (errorCategory == ERROR_CATEGORY_FATAL) {
+		executing->state = DVD_STATE_FATAL_ERROR;
 		stateError(error);
 		return;
 	}
 
-	if ((errorCategory == 2) || (errorCategory == 3)) {
-		resume = 0;
+	// If the command is being canceled, the next one has to deal with the drive's state.
+	if ((errorCategory == ERROR_CATEGORY_RETRY) || (errorCategory == ERROR_CATEGORY_RECOVERABLE)) {
+		resume = RESUME_NONE;
 	} else {
-		if (status == 0x01000000)
-			resume = 4;
-		else if (status == 0x02000000)
-			resume = 6;
-		else if (status == 0x03000000)
-			resume = 3;
+		if (status == DVD_DRIVE_STATUS_COVER_OPEN)
+			resume = RESUME_COVER_OPEN;
+		else if (status == DVD_DRIVE_STATUS_DISK_CHANGED)
+			resume = RESUME_DISK_CHANGED;
+		else if (status == DVD_DRIVE_STATUS_NO_DISK)
+			resume = RESUME_NO_DISK;
 		else
-			resume = 5;
+			resume = RESUME_FATAL_ERROR;
 	}
 
 	if (CheckCancel(resume))
 		return;
 
-	if (errorCategory == 2) {
+	if (errorCategory == ERROR_CATEGORY_RETRY) {
 		__DVDStoreErrorCode(error);
 		stateGoToRetry();
 		return;
 	}
 
-	if (errorCategory == 3) {
-		if ((error & 0x00ffffff) == 0x00031100) {
+	if (errorCategory == ERROR_CATEGORY_RECOVERABLE) {
+		if ((error & DVD_DRIVE_ERROR_MASK) == DVD_DRIVE_ERROR_UNRECOVERED_READ) {
 			DVDLowSeek(executing->offset, cbForUnrecoveredError);
 		} else {
 			LastState(executing);
@@ -338,21 +356,21 @@ static void cbForStateGettingError(u32 intType)
 		return;
 	}
 
-	if (status == 0x01000000) {
-		executing->state = 5;
+	if (status == DVD_DRIVE_STATUS_COVER_OPEN) {
+		executing->state = DVD_STATE_COVER_OPEN;
 		stateMotorStopped();
 		return;
-	} else if (status == 0x02000000) {
-		executing->state = 3;
+	} else if (status == DVD_DRIVE_STATUS_DISK_CHANGED) {
+		executing->state = DVD_STATE_COVER_CLOSED;
 		stateCoverClosed();
 		return;
-	} else if (status == 0x03000000) {
-		executing->state = 4;
+	} else if (status == DVD_DRIVE_STATUS_NO_DISK) {
+		executing->state = DVD_STATE_NO_DISK;
 		stateMotorStopped();
 		return;
 	} else {
-		executing->state = -1;
-		stateError(0x1234567);
+		executing->state = DVD_STATE_FATAL_ERROR;
+		stateError(DVD_ERROR_DEVICE);
 		return;
 	}
 }
@@ -413,46 +431,53 @@ void stateGoToRetry()
 }
 
 /**
- * @note Address: 0x800DD490
- * @note Size: 0x158
+ * Low-level callback for stateGoToRetry: the motor was stopped after an error the user has to retry from.
+ * Puts the executing command in the retry state, which waits for the cover to be opened and closed.
+ * If the failed command was one that identifies the disk or sets up the drive, the drive has to be reset too.
  */
-void cbForStateGoToRetry(u32 p1)
+void cbForStateGoToRetry(u32 intType)
 {
-	if (p1 == 16) {
-		executing->state = -1;
+	if (intType == DVD_INTTYPE_TO) {
+		executing->state = DVD_STATE_FATAL_ERROR;
 		stateTimeout();
 		return;
 	}
 
-	if (p1 & 2) {
-		executing->state = -1;
-		stateError(0x1234567);
+	if (intType & DVD_INTTYPE_DE) {
+		executing->state = DVD_STATE_FATAL_ERROR;
+		stateError(DVD_ERROR_DEVICE);
 		return;
 	}
 
 	NumInternalRetry = 0;
 
-	if ((CurrCommand == 4) || (CurrCommand == 5) || (CurrCommand == 13) || (CurrCommand == 15)) {
+	if ((CurrCommand == DVD_COMMAND_BSREAD) || (CurrCommand == DVD_COMMAND_READID) || (CurrCommand == DVD_COMMAND_AUDIO_BUFFER_CONFIG)
+	    || (CurrCommand == DVD_COMMAND_BS_CHANGE_DISK)) {
 		ResetRequired = TRUE;
 	}
 
-	if (!CheckCancel(2)) {
-		executing->state = 11;
+	if (!CheckCancel(RESUME_RETRY)) {
+		executing->state = DVD_STATE_RETRY;
 		stateMotorStopped();
 	}
 }
 
 /**
+ * Checks that the disk whose ID was just read (CurrDiskID) is the right one. For a disk change that's the disk
+ * the command asked for: it becomes the game's disk (IDShouldBe) and its BB2 block and file system table are read
+ * next. For any other command it's the disk the game was already using, and the command goes on.
+ * With the wrong disk, the motor is stopped and the user has to change it (cbForStateCheckID1).
+ *
  * @note Address: 0x800DD5E8
  * @note Size: 0xE0
  */
 static void stateCheckID()
 {
 	switch (CurrCommand) {
-	case 3:
+	case DVD_COMMAND_CHANGE_DISK:
 		if (DVDCompareDiskID(&CurrDiskID, executing->id) != FALSE) {
 			memcpy(IDShouldBe, &CurrDiskID, sizeof(DVDDiskID));
-			executing->state = 1;
+			executing->state = DVD_STATE_BUSY;
 			DCInvalidateRange(&BB2, sizeof(DVDBB2));
 			LastState = stateCheckID2a;
 			stateCheckID2a(executing);
@@ -518,44 +543,44 @@ static void stateCheckID2(DVDCommandBlock* block)
 }
 
 /**
- * @note Address: 0x800DD7DC
- * @note Size: 0x114
+ * Called when the drive's motor has been stopped because the disk in it isn't the one the game wants (stateCheckID).
+ * Puts the command in the wrong disk state, which waits for the user to change the disk, unless it was cancelled.
  */
-void cbForStateCheckID1(u32 p1)
+void cbForStateCheckID1(u32 intType)
 {
-	if (p1 == 16) {
-		executing->state = -1;
+	if (intType == DVD_INTTYPE_TO) {
+		executing->state = DVD_STATE_FATAL_ERROR;
 		stateTimeout();
 		return;
 	}
 
-	if (p1 & 2) {
-		executing->state = -1;
-		stateError(0x1234567);
+	if (intType & DVD_INTTYPE_DE) {
+		executing->state = DVD_STATE_FATAL_ERROR;
+		stateError(DVD_ERROR_DEVICE);
 		return;
 	}
 
 	NumInternalRetry = 0;
 
-	if (!CheckCancel(1)) {
-		executing->state = 6;
+	if (!CheckCancel(RESUME_WRONG_DISK)) {
+		executing->state = DVD_STATE_WRONG_DISK;
 		stateMotorStopped();
 	}
 }
 
 /**
- * @note Address: 0x800DD8F0
- * @note Size: 0xE4
+ * Low-level callback for the read of the disk's BB2 block (where the file system table is): `intType` (DVD_INTTYPE_*)
+ * says how it ended. Goes on to read the FST, or asks the drive what went wrong.
  */
-void cbForStateCheckID2(u32 p1)
+void cbForStateCheckID2(u32 intType)
 {
-	if (p1 == 16) {
-		executing->state = -1;
+	if (intType == DVD_INTTYPE_TO) {
+		executing->state = DVD_STATE_FATAL_ERROR;
 		stateTimeout();
 		return;
 	}
 
-	if (p1 & 1) {
+	if (intType & DVD_INTTYPE_TC) {
 		NumInternalRetry = 0;
 		stateReadingFST();
 
@@ -565,22 +590,22 @@ void cbForStateCheckID2(u32 p1)
 }
 
 /**
- * @note Address: 0x800DD9D4
- * @note Size: 0xFC
+ * Called when the drive has been given the audio buffer settings of the right disk (stateCheckID3), the last step of
+ * the disk check after the disk was changed. Starts the waiting command, unless it was cancelled.
  */
-static void cbForStateCheckID3(u32 p1)
+static void cbForStateCheckID3(u32 intType)
 {
-	if (p1 == 16) {
-		executing->state = -1;
+	if (intType == DVD_INTTYPE_TO) {
+		executing->state = DVD_STATE_FATAL_ERROR;
 		stateTimeout();
 		return;
 	}
 
-	if (p1 & 1) {
+	if (intType & DVD_INTTYPE_TC) {
 		NumInternalRetry = 0;
 
-		if (!CheckCancel(0)) {
-			executing->state = 1;
+		if (!CheckCancel(RESUME_NONE)) {
+			executing->state = DVD_STATE_BUSY;
 			stateBusy(executing);
 		}
 
@@ -602,22 +627,23 @@ static void AlarmHandler(OSAlarm* alarm, OSContext* context)
 }
 
 /**
- * @note Address: 0x800DDB14
- * @note Size: 0xCC
+ * Handles the cover having been closed: the disk in the drive may be another one. The boot commands, which don't
+ * depend on the game's disk, end with DVD_RESULT_COVER_CLOSED, as their callers have to start over. For any other
+ * command the drive is reset and, once it has had time to spin up, the disk's ID is read to check it (AlarmHandler).
  */
 static void stateCoverClosed()
 {
-	DVDCommandBlock* cmdBlock;
+	DVDCommandBlock* finished;
 	switch (CurrCommand) {
-	case 4:
-	case 5:
-	case 13:
-	case 15:
+	case DVD_COMMAND_BSREAD:
+	case DVD_COMMAND_READID:
+	case DVD_COMMAND_AUDIO_BUFFER_CONFIG:
+	case DVD_COMMAND_BS_CHANGE_DISK:
 		__DVDClearWaitingQueue();
-		cmdBlock  = executing;
+		finished  = executing;
 		executing = &DummyCommandBlock;
-		if (cmdBlock->callback) {
-			(cmdBlock->callback)(-4, cmdBlock);
+		if (finished->callback) {
+			(finished->callback)(DVD_RESULT_COVER_CLOSED, finished);
 		}
 		stateReady();
 		break;
@@ -668,19 +694,24 @@ static void stateMotorStopped()
 }
 
 /**
+ * Called once the cover is closed after the motor was stopped (see stateMotorStopped): turns the cover
+ * interrupt off and handles the closed cover, which resets the drive or ends the command, depending on
+ * which one it is.
+ *
  * @note Address: 0x800DDCA8
  * @note Size: 0xE4
  */
-void cbForStateMotorStopped(u32 p1)
+void cbForStateMotorStopped(u32 intType)
 {
 	__DIRegs[DI_COVER_STATUS] = 0;
-	executing->state          = 3;
+	executing->state          = DVD_STATE_COVER_CLOSED;
 	stateCoverClosed();
 }
 
 /**
- * @note Address: 0x800DDD8C
- * @note Size: 0x230
+ * Takes the next command from the waiting queue and starts it, unless the queue is empty or DVDPause was
+ * called (`executing` is then NULL). After a fatal error every command fails at once. If the last command was
+ * canceled while the disk needed attention, the new one starts from there (ResumeFromHere) instead.
  */
 void stateReady()
 {
@@ -700,11 +731,11 @@ void stateReady()
 	executing = __DVDPopWaitingQueue();
 
 	if (FatalErrorFlag) {
-		executing->state = -1;
+		executing->state = DVD_STATE_FATAL_ERROR;
 		finished         = executing;
 		executing        = &DummyCommandBlock;
 		if (finished->callback) {
-			(finished->callback)(-1, finished);
+			(finished->callback)(DVD_RESULT_FATAL_ERROR, finished);
 		}
 		stateReady();
 		return;
@@ -714,37 +745,39 @@ void stateReady()
 
 	if (ResumeFromHere) {
 		switch (ResumeFromHere) {
-		case 2:
-			executing->state = 11;
+		case RESUME_RETRY:
+			executing->state = DVD_STATE_RETRY;
 			stateMotorStopped();
 			break;
 
-		case 3:
-			executing->state = 4;
+		case RESUME_NO_DISK:
+			executing->state = DVD_STATE_NO_DISK;
 			stateMotorStopped();
 			break;
 
-		case 4:
-			executing->state = 5;
+		case RESUME_COVER_OPEN:
+			executing->state = DVD_STATE_COVER_OPEN;
 			stateMotorStopped();
 			break;
-		case 1:
-		case 7:
-		case 6:
-			executing->state = 3;
+
+		// The disk may be another one: read its ID again.
+		case RESUME_WRONG_DISK:
+		case RESUME_MOTOR_STOPPED:
+		case RESUME_DISK_CHANGED:
+			executing->state = DVD_STATE_COVER_CLOSED;
 			stateCoverClosed();
 			break;
 
-		case 5:
-			executing->state = -1;
+		case RESUME_FATAL_ERROR:
+			executing->state = DVD_STATE_FATAL_ERROR;
 			stateError(CancelLastError);
 			break;
 		}
 
-		ResumeFromHere = 0;
+		ResumeFromHere = RESUME_NONE;
 
 	} else {
-		executing->state = 1;
+		executing->state = DVD_STATE_BUSY;
 		stateBusy(executing);
 	}
 }
@@ -753,98 +786,102 @@ void stateReady()
 #define DVDMIN(a, b) (((a) > (b)) ? (b) : (a))
 
 /**
- * @note Address: 0x800DDFBC
- * @note Size: 0x320
+ * Sends the block's command to the drive; cbForStateBusy handles its end. For a read longer than
+ * DVD_MAX_TRANSFER_SIZE it's called again for each chunk. Writing DI_COVER_STATUS back to itself
+ * clears a pending cover interrupt.
  */
 void stateBusy(DVDCommandBlock* block)
 {
 	DVDCommandBlock* finished;
 	LastState = stateBusy;
 	switch (block->command) {
-	case 5:
+	case DVD_COMMAND_READID:
 		__DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
 		block->currTransferSize   = sizeof(DVDDiskID);
 		DVDLowReadDiskID(block->addr, cbForStateBusy);
 		break;
-	case 1:
-	case 4:
+	case DVD_COMMAND_READ:
+	case DVD_COMMAND_BSREAD:
 		if (!block->length) {
+			// Nothing to read: finish right away.
 			finished        = executing;
 			executing       = &DummyCommandBlock;
-			finished->state = 0;
+			finished->state = DVD_STATE_END;
 			if (finished->callback) {
-				finished->callback(0, finished);
+				finished->callback(DVD_RESULT_GOOD, finished);
 			}
 			stateReady();
 		} else {
 			__DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
-			block->currTransferSize   = DVDMIN(block->length - block->transferredSize, 0x80000);
+			block->currTransferSize   = DVDMIN(block->length - block->transferredSize, DVD_MAX_TRANSFER_SIZE);
 			DVDLowRead((void*)((u8*)block->addr + block->transferredSize), block->currTransferSize, block->offset + block->transferredSize,
 			           cbForStateBusy);
 		}
 		break;
 
-	case 2:
+	case DVD_COMMAND_SEEK:
 		__DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
 		DVDLowSeek(block->offset, cbForStateBusy);
 		break;
 
-	case 3:
+	case DVD_COMMAND_CHANGE_DISK:
 		DVDLowStopMotor(cbForStateBusy);
 		break;
 
-	case 15:
+	case DVD_COMMAND_BS_CHANGE_DISK:
 		DVDLowStopMotor(cbForStateBusy);
 		break;
 
-	case 6:
+	case DVD_COMMAND_INITSTREAM:
 		__DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
 		if (AutoFinishing) {
+			// The previous stream was told to stop at its end: ask whether it has before starting this one.
 			executing->currTransferSize = 0;
-			DVDLowRequestAudioStatus(0, cbForStateBusy);
+			DVDLowRequestAudioStatus(DVD_AUDIO_STATUS_ERROR, cbForStateBusy);
 		} else {
 			executing->currTransferSize = 1;
-			DVDLowAudioStream(0, block->length, block->offset, cbForStateBusy);
+			DVDLowAudioStream(DVD_AUDIO_STREAM_START, block->length, block->offset, cbForStateBusy);
 		}
 		break;
 
-	case 7:
+	case DVD_COMMAND_CANCELSTREAM:
 		__DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
-		DVDLowAudioStream(0x10000, 0, 0, cbForStateBusy);
+		DVDLowAudioStream(DVD_AUDIO_STREAM_CANCEL, 0, 0, cbForStateBusy);
 		break;
 
-	case 8:
+	case DVD_COMMAND_STOP_STREAM_AT_END:
 		__DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
 		AutoFinishing             = TRUE;
-		DVDLowAudioStream(0, 0, 0, cbForStateBusy);
+		DVDLowAudioStream(DVD_AUDIO_STREAM_START, 0, 0, cbForStateBusy);
 		break;
 
-	case 9:
+	case DVD_COMMAND_REQUEST_AUDIO_ERROR:
 		__DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
-		DVDLowRequestAudioStatus(0, cbForStateBusy);
+		DVDLowRequestAudioStatus(DVD_AUDIO_STATUS_ERROR, cbForStateBusy);
 		break;
 
-	case 10:
+	case DVD_COMMAND_REQUEST_PLAY_ADDR:
 		__DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
-		DVDLowRequestAudioStatus(0x10000, cbForStateBusy);
+		DVDLowRequestAudioStatus(DVD_AUDIO_STATUS_PLAY_ADDR, cbForStateBusy);
 		break;
 
-	case 11:
+	case DVD_COMMAND_REQUEST_START_ADDR:
 		__DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
-		DVDLowRequestAudioStatus(0x20000, cbForStateBusy);
+		DVDLowRequestAudioStatus(DVD_AUDIO_STATUS_START_ADDR, cbForStateBusy);
 		break;
 
-	case 12:
+	case DVD_COMMAND_REQUEST_LENGTH:
 		__DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
-		DVDLowRequestAudioStatus(0x30000, cbForStateBusy);
+		DVDLowRequestAudioStatus(DVD_AUDIO_STATUS_LENGTH, cbForStateBusy);
 		break;
 
-	case 13:
+	case DVD_COMMAND_AUDIO_BUFFER_CONFIG:
+		// Here offset is whether to enable the buffer, and length its size.
 		__DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
 		DVDLowAudioBufferConfig(block->offset, block->length, cbForStateBusy);
 		break;
 
-	case 14:
+	case DVD_COMMAND_INQUIRY:
 		__DIRegs[DI_COVER_STATUS] = __DIRegs[DI_COVER_STATUS];
 		block->currTransferSize   = sizeof(DVDDriveInfo);
 		DVDLowInquiry(block->addr, cbForStateBusy);
@@ -902,29 +939,31 @@ static BOOL IsDmaCommand(u32 command)
 }
 
 /**
- * @note Address: 0x800DE2DC
- * @note Size: 0x638
+ * Low-level callback for the command started by stateBusy: `intType` (DVD_INTTYPE_*) says how it ended.
+ * Finishes the executing command and calls its callback, starts its next chunk if a read isn't complete,
+ * or goes to the state that handles the cancel, disk change, error or timeout.
  */
-void cbForStateBusy(u32 p1)
+void cbForStateBusy(u32 intType)
 {
 	DVDCommandBlock* finished;
 
-	if (p1 == 16) {
-		executing->state = -1;
+	if (intType == DVD_INTTYPE_TO) {
+		executing->state = DVD_STATE_FATAL_ERROR;
 		stateTimeout();
 		return;
 	}
 
-	if ((CurrCommand == 3) || (CurrCommand == 15)) {
-		if (p1 & 2) {
-			executing->state = -1;
-			stateError(0x1234567);
+	// Disk changes only stop the motor; the user then has to swap the disk.
+	if ((CurrCommand == DVD_COMMAND_CHANGE_DISK) || (CurrCommand == DVD_COMMAND_BS_CHANGE_DISK)) {
+		if (intType & DVD_INTTYPE_DE) {
+			executing->state = DVD_STATE_FATAL_ERROR;
+			stateError(DVD_ERROR_DEVICE);
 			return;
 		}
 
 		NumInternalRetry = 0;
 
-		if (CurrCommand == 15) {
+		if (CurrCommand == DVD_COMMAND_BS_CHANGE_DISK) {
 			ResetRequired = TRUE;
 		}
 
@@ -932,39 +971,41 @@ void cbForStateBusy(u32 p1)
 			return;
 		}
 
-		executing->state = 7;
+		executing->state = DVD_STATE_MOTOR_STOPPED;
 		stateMotorStopped();
 		return;
 	}
 
+	// DI_DMA_LENGTH holds the bytes the drive had left to transfer.
 	if (IsDmaCommand(CurrCommand)) {
-		executing->transferredSize += executing->currTransferSize - __DIRegs[6];
+		executing->transferredSize += executing->currTransferSize - __DIRegs[DI_DMA_LENGTH];
 	}
 
-	if (p1 & 8) {
+	if (intType & DVD_INTTYPE_BR) {
 		Canceling = FALSE;
 		finished  = executing;
 		executing = &DummyCommandBlock;
 
-		finished->state = 10;
+		finished->state = DVD_STATE_CANCELED;
 		if (finished->callback) {
-			(*finished->callback)(-3, finished);
+			(*finished->callback)(DVD_RESULT_CANCELED, finished);
 		}
 		if (CancelCallback) {
-			(CancelCallback)(0, finished);
+			(CancelCallback)(DVD_RESULT_GOOD, finished);
 		}
 		stateReady();
 
 		return;
 	}
 
-	if (p1 & 1) {
+	if (intType & DVD_INTTYPE_TC) {
 		NumInternalRetry = 0;
 
 		if (CheckCancel(0))
 			return;
 
 		if (IsDmaCommand(CurrCommand)) {
+			// Long reads are done in chunks: start the next one.
 			if (executing->transferredSize != executing->length) {
 				stateBusy(executing);
 				return;
@@ -973,7 +1014,7 @@ void cbForStateBusy(u32 p1)
 			finished  = executing;
 			executing = &DummyCommandBlock;
 
-			finished->state = 0;
+			finished->state = DVD_STATE_END;
 			if (finished->callback) {
 				(finished->callback)((s32)finished->transferredSize, finished);
 			}
@@ -981,7 +1022,8 @@ void cbForStateBusy(u32 p1)
 		} else if (IsImmCommandWithResult(CurrCommand)) {
 			s32 result;
 
-			if ((CurrCommand == 11) || (CurrCommand == 10)) {
+			// The drive gives disk addresses in words.
+			if ((CurrCommand == DVD_COMMAND_REQUEST_START_ADDR) || (CurrCommand == DVD_COMMAND_REQUEST_PLAY_ADDR)) {
 				result = (s32)(__DIRegs[DI_MM_BUF] << 2);
 			} else {
 				result = (s32)__DIRegs[DI_MM_BUF];
@@ -989,20 +1031,21 @@ void cbForStateBusy(u32 p1)
 			finished  = executing;
 			executing = &DummyCommandBlock;
 
-			finished->state = 0;
+			finished->state = DVD_STATE_END;
 			if (finished->callback) {
 				(finished->callback)(result, finished);
 			}
 			stateReady();
-		} else if (CurrCommand == 6) {
+		} else if (CurrCommand == DVD_COMMAND_INITSTREAM) {
+			// currTransferSize is 0 while asking whether the previous stream still plays, 1 once this one is sent.
 			if (executing->currTransferSize == 0) {
 				if (__DIRegs[DI_MM_BUF] & 1) {
 					finished  = executing;
 					executing = &DummyCommandBlock;
 
-					finished->state = 9;
+					finished->state = DVD_STATE_IGNORED;
 					if (finished->callback) {
-						(finished->callback)(-2, finished);
+						(finished->callback)(DVD_RESULT_IGNORED, finished);
 					}
 					stateReady();
 				} else {
@@ -1014,9 +1057,9 @@ void cbForStateBusy(u32 p1)
 				finished  = executing;
 				executing = &DummyCommandBlock;
 
-				finished->state = 0;
+				finished->state = DVD_STATE_END;
 				if (finished->callback) {
-					(finished->callback)(0, finished);
+					(finished->callback)(DVD_RESULT_GOOD, finished);
 				}
 				stateReady();
 			}
@@ -1024,21 +1067,23 @@ void cbForStateBusy(u32 p1)
 			finished  = executing;
 			executing = &DummyCommandBlock;
 
-			finished->state = 0;
+			finished->state = DVD_STATE_END;
 			if (finished->callback) {
-				(finished->callback)(0, finished);
+				(finished->callback)(DVD_RESULT_GOOD, finished);
 			}
 			stateReady();
 		}
 
 	} else {
-		if (CurrCommand == 14) {
-			executing->state = -1;
-			stateError(0x01234567);
+		if (CurrCommand == DVD_COMMAND_INQUIRY) {
+			executing->state = DVD_STATE_FATAL_ERROR;
+			stateError(DVD_ERROR_DEVICE);
 			return;
 		}
 
-		if ((CurrCommand == 1 || CurrCommand == 4 || CurrCommand == 5 || CurrCommand == 14)
+		// An error after all the data arrived doesn't matter.
+		if ((CurrCommand == DVD_COMMAND_READ || CurrCommand == DVD_COMMAND_BSREAD || CurrCommand == DVD_COMMAND_READID
+		     || CurrCommand == DVD_COMMAND_INQUIRY)
 		    && (executing->transferredSize == executing->length)) {
 
 			if (CheckCancel(0)) {
@@ -1047,7 +1092,7 @@ void cbForStateBusy(u32 p1)
 			finished  = executing;
 			executing = &DummyCommandBlock;
 
-			finished->state = 0;
+			finished->state = DVD_STATE_END;
 			if (finished->callback) {
 				(finished->callback)((s32)finished->transferredSize, finished);
 			}
@@ -1087,58 +1132,60 @@ static BOOL issueCommand(s32 prio, DVDCommandBlock* block)
 }
 
 /**
- * @note Address: 0x800DE914
- * @note Size: 0xDC
+ * Queues a read of `length` bytes into `addr`, from `offset`, counted from the start of the disk instead of a
+ * file's. `prio` picks the waiting queue (lower numbers go first); `callback` is called when the read ends.
  */
 BOOL DVDReadAbsAsyncPrio(DVDCommandBlock* block, void* addr, s32 length, s32 offset, DVDCBCallback callback, s32 prio)
 {
-	BOOL idle;
-	block->command         = 1;
+	BOOL queued;
+	block->command         = DVD_COMMAND_READ;
 	block->addr            = addr;
 	block->length          = length;
 	block->offset          = offset;
 	block->transferredSize = 0;
 	block->callback        = callback;
 
-	idle = issueCommand(prio, block);
-	return idle;
+	queued = issueCommand(prio, block);
+	return queued;
 }
 
 /**
- * @note Address: 0x800DE9F0
- * @note Size: 0xD0
+ * Queues an asynchronous read of length bytes at offset from the start of the disc (not of a file) into addr.
+ * Like DVDReadAbsAsyncPrio, but always at priority 2 and with the separate BSREAD command.
+ * callback runs when the read finishes. Returns whether the command could be queued.
  */
 BOOL DVDReadAbsAsyncForBS(DVDCommandBlock* block, void* addr, s32 length, s32 offset, DVDCBCallback callback)
 {
-	BOOL idle;
-	block->command         = 4;
+	BOOL queued;
+
+	block->command         = DVD_COMMAND_BSREAD;
 	block->addr            = addr;
 	block->length          = length;
 	block->offset          = offset;
 	block->transferredSize = 0;
 	block->callback        = callback;
 
-	idle = issueCommand(2, block);
-	return idle;
+	queued = issueCommand(2, block);
+	return queued;
 }
 
 /**
- * @note Address: 0x800DEAC0
- * @note Size: 0xD4
+ * Queues an asynchronous read of the disc's ID (the first 0x20 bytes of the disc) into diskID.
+ * callback runs when the read finishes. Returns whether the command could be queued.
  */
 BOOL DVDReadDiskID(DVDCommandBlock* block, DVDDiskID* diskID, DVDCBCallback callback)
 {
-	BOOL idle;
-	block->command = 5;
-	block->addr    = diskID;
-	block->length  = sizeof(DVDDiskID);
-	;
+	BOOL queued;
+
+	block->command         = DVD_COMMAND_READID;
+	block->addr            = diskID;
+	block->length          = sizeof(DVDDiskID);
 	block->offset          = 0;
 	block->transferredSize = 0;
 	block->callback        = callback;
 
-	idle = issueCommand(2, block);
-	return idle;
+	queued = issueCommand(2, block);
+	return queued;
 }
 
 /**
@@ -1231,22 +1278,22 @@ static BOOL DVDStopStreamAtEndAsync(DVDCommandBlock* block, DVDCBCallback callba
 }
 
 /**
- * @note Address: 0x800DEC50
- * @note Size: 0xD0
+ * Queues an asynchronous request for information about the disc drive itself, stored in info.
+ * callback runs when it finishes. Returns whether the command could be queued.
  */
 BOOL DVDInquiryAsync(DVDCommandBlock* block, DVDDriveInfo* info, DVDCBCallback callback)
 {
-	BOOL idle;
+	BOOL queued;
 
-	block->command         = 14;
+	block->command         = DVD_COMMAND_INQUIRY;
 	block->addr            = (void*)info;
 	block->length          = sizeof(DVDDriveInfo);
 	block->transferredSize = 0;
 	block->callback        = callback;
 
-	idle = issueCommand(2, block);
+	queued = issueCommand(2, block);
 
-	return idle;
+	return queued;
 }
 
 /**
@@ -1349,26 +1396,29 @@ void DVDResume()
 }
 
 /**
- * @note Address: 0x800DEEBC
- * @note Size: 0x27C
+ * Cancels a command. A waiting one, or one held up until the user deals with the disk, is canceled at once;
+ * one the drive is working on is canceled by the driver's callbacks when they next check `Canceling`.
+ * `callback` (may be NULL) is called once it's done, after the block's own callback got DVD_RESULT_CANCELED.
+ * Returns FALSE if a cancel is already under way or the command can't be canceled right now.
  */
 BOOL DVDCancelAsync(DVDCommandBlock* block, DVDCBCallback callback)
 {
 	BOOL enabled;
-	DVDLowCallback old;
-	u32 tmp; // dumb ass compiler
+	DVDLowCallback oldCallback;
+	u32 unused; // needed to match: takes room in the stack frame
 
 	enabled = OSDisableInterrupts();
 
 	switch (block->state) {
-	case -1:
-	case 0:
-	case 10:
+	case DVD_STATE_FATAL_ERROR:
+	case DVD_STATE_END:
+	case DVD_STATE_CANCELED:
+		// Already over.
 		if (callback)
-			(*callback)(0, block);
+			(*callback)(DVD_RESULT_GOOD, block);
 		break;
 
-	case 1:
+	case DVD_STATE_BUSY:
 		if (Canceling) {
 			OSRestoreInterrupts(enabled);
 			return FALSE;
@@ -1376,28 +1426,29 @@ BOOL DVDCancelAsync(DVDCommandBlock* block, DVDCBCallback callback)
 
 		Canceling      = TRUE;
 		CancelCallback = callback;
-		if (block->command == 4 || block->command == 1) {
+		if (block->command == DVD_COMMAND_BSREAD || block->command == DVD_COMMAND_READ) {
 			DVDLowBreak();
 		}
 		break;
 
-	case 2:
+	case DVD_STATE_WAITING:
 		__DVDDequeueWaitingQueue(block);
-		block->state = 10;
+		block->state = DVD_STATE_CANCELED;
 		if (block->callback)
-			(block->callback)(-3, block);
+			(block->callback)(DVD_RESULT_CANCELED, block);
 		if (callback)
-			(*callback)(0, block);
+			(*callback)(DVD_RESULT_GOOD, block);
 		break;
 
-	case 3:
+	case DVD_STATE_COVER_CLOSED:
 		switch (block->command) {
-		case 5:
-		case 4:
-		case 13:
-		case 15:
+		case DVD_COMMAND_READID:
+		case DVD_COMMAND_BSREAD:
+		case DVD_COMMAND_AUDIO_BUFFER_CONFIG:
+		case DVD_COMMAND_BS_CHANGE_DISK:
+			// stateCoverClosed has already ended these.
 			if (callback)
-				(*callback)(0, block);
+				(*callback)(DVD_RESULT_GOOD, block);
 			break;
 
 		default:
@@ -1411,35 +1462,37 @@ BOOL DVDCancelAsync(DVDCommandBlock* block, DVDCBCallback callback)
 		}
 		break;
 
-	case 4:
-	case 5:
-	case 6:
-	case 7:
-	case 11:
-		old = DVDLowClearCallback();
-		if (old != cbForStateMotorStopped) {
+	case DVD_STATE_NO_DISK:
+	case DVD_STATE_COVER_OPEN:
+	case DVD_STATE_WRONG_DISK:
+	case DVD_STATE_MOTOR_STOPPED:
+	case DVD_STATE_RETRY:
+		// The motor is stopped and the driver waits for the cover: stop waiting.
+		oldCallback = DVDLowClearCallback();
+		if (oldCallback != cbForStateMotorStopped) {
 			OSRestoreInterrupts(enabled);
 			return FALSE;
 		}
 
-		if (block->state == 4)
-			ResumeFromHere = 3;
-		if (block->state == 5)
-			ResumeFromHere = 4;
-		if (block->state == 6)
-			ResumeFromHere = 1;
-		if (block->state == 11)
-			ResumeFromHere = 2;
-		if (block->state == 7)
-			ResumeFromHere = 7;
+		// The next command has to deal with the disk first (stateReady).
+		if (block->state == DVD_STATE_NO_DISK)
+			ResumeFromHere = RESUME_NO_DISK;
+		if (block->state == DVD_STATE_COVER_OPEN)
+			ResumeFromHere = RESUME_COVER_OPEN;
+		if (block->state == DVD_STATE_WRONG_DISK)
+			ResumeFromHere = RESUME_WRONG_DISK;
+		if (block->state == DVD_STATE_RETRY)
+			ResumeFromHere = RESUME_RETRY;
+		if (block->state == DVD_STATE_MOTOR_STOPPED)
+			ResumeFromHere = RESUME_MOTOR_STOPPED;
 
 		executing    = &DummyCommandBlock;
-		block->state = 10;
+		block->state = DVD_STATE_CANCELED;
 		if (block->callback) {
-			(block->callback)(-3, block);
+			(block->callback)(DVD_RESULT_CANCELED, block);
 		}
 		if (callback) {
-			(callback)(0, block);
+			(callback)(DVD_RESULT_GOOD, block);
 		}
 		stateReady();
 		break;
@@ -1539,70 +1592,75 @@ DVDDiskID* DVDGetCurrentDiskID()
 }
 
 /**
+ * Tells whether the game's disc is still in the drive and usable, without starting a drive command.
+ * While the drive is idle or paused, the cover must be closed, must have no cover interrupt pending,
+ * and no error recovery (ResumeFromHere) may be pending.
+ *
  * @note Address: 0x800DF210
  * @note Size: 0xF8
  */
 BOOL DVDCheckDisk()
 {
 	BOOL enabled;
-	s32 result;
+	s32 isDiskReady;
 	s32 state;
 	u32 coverReg;
 
 	enabled = OSDisableInterrupts();
 
 	if (FatalErrorFlag) {
-		state = -1;
+		state = DVD_STATE_FATAL_ERROR;
 	} else if (PausingFlag) {
-		state = 8;
+		state = DVD_STATE_PAUSING;
 	} else {
 		if (executing == (DVDCommandBlock*)NULL) {
-			state = 0;
+			state = DVD_STATE_END;
 		} else if (executing == &DummyCommandBlock) {
-			state = 0;
+			state = DVD_STATE_END;
 		} else {
 			state = executing->state;
 		}
 	}
 
 	switch (state) {
-	case 1:
-	case 9:
-	case 10:
-	case 2:
-		result = TRUE;
+	case DVD_STATE_BUSY:
+	case DVD_STATE_IGNORED:
+	case DVD_STATE_CANCELED:
+	case DVD_STATE_WAITING:
+		isDiskReady = TRUE;
 		break;
 
-	case -1:
-	case 11:
-	case 7:
-	case 3:
-	case 4:
-	case 5:
-	case 6:
-		result = FALSE;
+	case DVD_STATE_FATAL_ERROR:
+	case DVD_STATE_RETRY:
+	case DVD_STATE_MOTOR_STOPPED:
+	case DVD_STATE_COVER_CLOSED:
+	case DVD_STATE_NO_DISK:
+	case DVD_STATE_COVER_OPEN:
+	case DVD_STATE_WRONG_DISK:
+		isDiskReady = FALSE;
 		break;
 
-	case 0:
-	case 8:
-		coverReg = __DIRegs[1];
-		if (((coverReg >> 2) & 1) || (coverReg & 1)) {
-			result = FALSE;
+	case DVD_STATE_END:
+	case DVD_STATE_PAUSING:
+		coverReg = __DIRegs[DI_COVER_STATUS];
+		if (((coverReg & DI_COVER_INT) >> 2) || (coverReg & DI_COVER_OPEN)) {
+			isDiskReady = FALSE;
 		} else if (ResumeFromHere != 0) {
-			result = FALSE;
+			isDiskReady = FALSE;
 		} else {
-			result = TRUE;
+			isDiskReady = TRUE;
 		}
 	}
 
 	OSRestoreInterrupts(enabled);
 
-	return result;
+	return isDiskReady;
 }
 
 /**
- * @note Address: 0x800DF308
- * @note Size: 0x11C
+ * Gets the DVD driver ready for a reset: empties the queue of waiting commands and cancels the one being executed,
+ * without calling that one's own callback. `callback` is called once the cancelling is over; if a cancel was already
+ * under way, it replaces that cancel's callback.
  */
 void __DVDPrepareResetAsync(DVDCBCallback callback)
 {

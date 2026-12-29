@@ -118,7 +118,7 @@ vu32 __AIRegs[8] : 0xCC006C00;
 #define PI_INTRPT_CP        (0x800)   // command FIFO
 #define PI_INTRPT_DEBUG     (0x1000)  // external debugger
 #define PI_INTRPT_HSP       (0x2000)  // high speed port
-#define PI_INTRPT_RSWST     (0x10000) // reset switch state (1 when pressed)
+#define PI_INTRPT_RSWST     (0x10000) // reset switch state (0 when pressed)
 
 
 // offsets for __MEMRegs[i]

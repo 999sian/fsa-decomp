@@ -14,31 +14,33 @@ CARDFatBlock* __CARDGetFatBlock(CARDControl* card)
 }
 
 /**
- * @note Address: 0x800D6E08
- * @note Size: 0xD4
+ * Runs when the FAT has been written to the card. If the write worked, switches to the other of the two FAT copies
+ * in the work area and brings it up to date, so the next update leaves the one just written alone.
+ * Then passes the result on to the callback given to __CARDUpdateFatBlock.
  */
 void WriteCallback(s32 channel, s32 result)
 {
 	CARDControl* card;
 	CARDCallback callback;
 	CARDFatBlock* fat;
-	CARDFatBlock* fatBack;
+	CARDFatBlock* fatBackup;
 
 	card = &__CARDBlock[channel];
 
 	if (result >= 0) {
-		fat     = &card->workArea->blockAllocMap;
-		fatBack = &card->workArea->blockAllocMapBackup;
+		fat       = &card->workArea->blockAllocMap;
+		fatBackup = &card->workArea->blockAllocMapBackup;
 
 		if (card->currentFat == fat) {
-			card->currentFat = fatBack;
-			memcpy(fatBack, fat, 0x2000);
+			card->currentFat = fatBackup;
+			memcpy(fatBackup, fat, CARD_SYSTEM_BLOCK_SIZE);
 		} else {
 			card->currentFat = fat;
-			memcpy(fat, fatBack, 0x2000);
+			memcpy(fat, fatBackup, CARD_SYSTEM_BLOCK_SIZE);
 		}
 	}
 
+	// No API call is waiting for the result: the card is free again
 	if (card->apiCallback == nullptr) {
 		__CARDPutControlBlock(card, result);
 	}
@@ -51,14 +53,15 @@ void WriteCallback(s32 channel, s32 result)
 }
 
 /**
- * @note Address: 0x800D6EDC
- * @note Size: 0xC8
+ * Runs when the card sector that holds the current FAT copy has been erased, and starts writing the FAT there;
+ * WriteCallback takes over from then on. If the erase failed or the write can't start, passes the error on to the
+ * callback given to __CARDUpdateFatBlock.
  */
 void EraseCallback(s32 channel, s32 result)
 {
 	CARDControl* card;
 	CARDCallback callback;
-	u32 temp[2]; /* this compiler sucks */
+	u32 unused[2]; // only here to make the stack frame the original's size
 	CARDFatBlock* fat;
 	u32 addr;
 
@@ -67,6 +70,7 @@ void EraseCallback(s32 channel, s32 result)
 		goto error;
 	}
 
+	// The work area mirrors the card's system blocks, one per sector
 	fat    = __CARDGetFatBlock(card);
 	addr   = ((u32)fat - (u32)card->workArea) / CARD_SYSTEM_BLOCK_SIZE * card->sectorSize;
 	result = __CARDWrite(channel, addr, CARD_SYSTEM_BLOCK_SIZE, fat, WriteCallback);
@@ -77,6 +81,7 @@ void EraseCallback(s32 channel, s32 result)
 	return;
 
 error:
+	// No API call is waiting for the result: the card is free again
 	if (card->apiCallback == nullptr) {
 		__CARDPutControlBlock(card, result);
 	}
@@ -88,8 +93,9 @@ error:
 }
 
 /**
- * @note Address: 0x800D6FA4
- * @note Size: 0x118
+ * Allocates cBlock free blocks for a file: links them into a chain in the FAT, searching from the last block allocated
+ * and wrapping around at the end of the card, and leaves the chain's first block in card->startBlock. Then starts
+ * writing the FAT to the card; callback gets that write's result.
  */
 s32 __CARDAllocBlock(s32 chan, u32 cBlock, CARDCallback callback)
 {
@@ -98,7 +104,7 @@ s32 __CARDAllocBlock(s32 chan, u32 cBlock, CARDCallback callback)
 	u16 iBlock;
 	u16 startBlock;
 	u16 prevBlock;
-	u16 count;
+	u16 count; // blocks looked at
 
 	card = &__CARDBlock[chan];
 	if (!card->attached) {
@@ -111,27 +117,29 @@ s32 __CARDAllocBlock(s32 chan, u32 cBlock, CARDCallback callback)
 	}
 
 	fat->freeBlocks -= cBlock;
-	startBlock = 0xFFFF;
+	startBlock = CARD_FAT_CHAIN_END;
 	iBlock     = fat->lastAllocBlock;
 	count      = 0;
 	while (0 < cBlock) {
-		if (card->cBlock - 5 < ++count) {
+		// Every block was looked at: freeBlocks was wrong
+		if (card->cBlock - CARD_NUM_SYSTEM_BLOCK < ++count) {
 			return CARD_RESULT_BROKEN;
 		}
 
 		iBlock++;
 		if (!CARDIsValidBlockNo(card, iBlock)) {
-			iBlock = 5;
+			iBlock = CARD_NUM_SYSTEM_BLOCK;
 		}
 
-		if (((u16*)fat)[iBlock] == 0x0000u) {
-			if (startBlock == 0xFFFF) {
+		// The FAT, seen as an array of u16, has each block's next block at the block's own number
+		if (((u16*)fat)[iBlock] == CARD_FAT_AVAIL) {
+			if (startBlock == CARD_FAT_CHAIN_END) {
 				startBlock = iBlock;
 			} else {
 				((u16*)fat)[prevBlock] = iBlock;
 			}
 			prevBlock           = iBlock;
-			((u16*)fat)[iBlock] = 0xFFFF;
+			((u16*)fat)[iBlock] = CARD_FAT_CHAIN_END;
 			--cBlock;
 		}
 	}

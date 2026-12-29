@@ -910,3 +910,35 @@ extern "C" BOOL fn_801CA690(void) {
     return result;
 }
 
+extern "C" void fn_801C692C(const Vec* src, Vec* unit);
+extern "C" void fn_801C69EC(const Vec* a, const Vec* b, Vec* axb);
+#pragma push
+#pragma fp_contract off
+#pragma scheduling off
+extern "C" void fn_801C6350(f32 m[3][4], const Vec* camPos, const Vec* camUp, const Vec* target) {
+    Vec vLook, vRight, vUp;
+
+    vLook.x = camPos->x - target->x;
+    vLook.y = camPos->y - target->y;
+    vLook.z = camPos->z - target->z;
+    fn_801C692C(&vLook, &vLook);
+    fn_801C69EC(camUp, &vLook, &vRight);
+    fn_801C692C(&vRight, &vRight);
+    fn_801C69EC(&vLook, &vRight, &vUp);
+
+    m[0][0] = vRight.x;
+    m[0][1] = vRight.y;
+    m[0][2] = vRight.z;
+    m[0][3] = -(camPos->x * vRight.x + camPos->y * vRight.y + camPos->z * vRight.z);
+
+    m[1][0] = vUp.x;
+    m[1][1] = vUp.y;
+    m[1][2] = vUp.z;
+    m[1][3] = -(camPos->x * vUp.x + camPos->y * vUp.y + camPos->z * vUp.z);
+
+    m[2][0] = vLook.x;
+    m[2][1] = vLook.y;
+    m[2][2] = vLook.z;
+    m[2][3] = -(camPos->x * vLook.x + camPos->y * vLook.y + camPos->z * vLook.z);
+}
+#pragma pop

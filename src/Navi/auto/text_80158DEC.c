@@ -1,9 +1,8 @@
-#include "types.h"
+#include "Navi/musyx_hardware.h"
 // Navi Trackers (framework.dol) code that had no source file yet.
 // .text 0x80158dec-0x80158e18 (1 functions). split_file divides it into the game's real files.
 
-extern void (*lbl_802FF4EC[])(void);
-extern "C" void fn_80158DEC(void)
+void fn_80158DEC(void* ptr)
 {
-    lbl_802FF4EC[1]();
+    lbl_802FF4EC.release(ptr);
 }

@@ -98,8 +98,40 @@ extern "C" void fn_801BB764(OSAlarm* alarm, u64 start, u64 period, void* handler
     OSRestoreInterrupts(enabled);
 }
 
+extern "C" void PPCMtdec(u32);
+extern "C" void OSCancelAlarm(OSAlarm* alarm) {
+    OSAlarm* next;
+    BOOL enabled = OSDisableInterrupts();
+    if (!alarm->handler) {
+        OSRestoreInterrupts(enabled);
+        return;
+    }
+    next = alarm->next;
+    if (!next)
+        AlarmQueue_802FF750.tail = alarm->prev;
+    else
+        next->prev = alarm->prev;
+    OSAlarm* prev = alarm->prev;
+    if (prev) {
+        prev->next = next;
+    } else {
+        AlarmQueue_802FF750.head = next;
+        if (next) {
+            s64 now = __OSGetSystemTime();
+            s64 delta = next->fire - now;
+            if (delta < 0)
+                PPCMtdec(0);
+            else if (delta < 0x80000000LL)
+                PPCMtdec((u32)delta);
+            else
+                PPCMtdec(0x7fffffff);
+        }
+    }
+    alarm->handler = 0;
+    OSRestoreInterrupts(enabled);
+}
+
 extern "C" int fn_801CA8A4(OSAlarm* alarm);
-extern "C" void fn_801BB7E0(OSAlarm* alarm);
 extern "C" int fn_801BBB7C(int param_1) {
     int iVar1;
     OSAlarm* iVar3;
@@ -111,7 +143,7 @@ extern "C" int fn_801BBB7C(int param_1) {
         while (iVar3 != 0) {
             iVar1 = fn_801CA8A4(iVar3);
             if (iVar1 == 0) {
-                fn_801BB7E0(iVar3);
+                OSCancelAlarm(iVar3);
             }
             iVar3 = iVar2;
             iVar2 = (iVar2 != 0) ? iVar2->next : 0;

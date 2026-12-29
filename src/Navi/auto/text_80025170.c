@@ -1,4 +1,7 @@
 #include "types.h"
+#include "Navi/gba_link.h"
+#include "Navi/d_naviMap.h"
+#include "Navi/f_op_actor.h"
 // Navi Trackers (framework.dol) code that had no source file yet.
 // .text 0x80025170-0x800275d8 (75 functions). split_file divides it into the game's real files.
 
@@ -7,7 +10,7 @@ extern u8 lbl_802FED9D;
 extern u8 lbl_802FED9E;
 extern u8 lbl_802FED9F;
 extern u8 lbl_802FEDA4;
-extern u8 lbl_8029F408[];
+extern u8 g_mDoCPd_cpadInfo[];
 extern "C" void fn_801E0D40(void*, void*, s32, s32);
 extern "C" void fn_800251D8(u8* p);
 extern "C" void* fn_80026E54(void*, s16);
@@ -18,14 +21,23 @@ struct NaviEnt14 { int a[3]; int val; int b; };
 struct NaviSlot2C { NaviEnt14 e[2]; s16 cur; s16 next; };
 struct NaviEnt18 { int a[5]; int val; };
 struct NaviEnt1C { int a[7]; };
+struct NaviEnt0C { int a, b; u8 flag; };
+struct NaviSlot21C { int values[108]; u8 flags[108]; };
+extern NaviEnt0C lbl_802BC6C8[4][108];
+extern NaviSlot21C lbl_802BDB08[4];
+extern s16 lbl_802FEDA8[4];
+extern s16 lbl_802FEDB0[4];
 struct StateObj_800274C8;
 typedef BOOL (StateObj_800274C8::*StateFunc_800274C8)(int);
 struct StateObj_800274C8 {
-    u8 pad[0xb8];
+    u8 pad[0x51];
+    u8 m_51, m_52, m_53, m_54, m_55;
+    u8 pad56[0xac - 0x56];
+    StateFunc_800274C8 m_funcAC;
     StateFunc_800274C8 m_func;
     u8 pad2[4];
     s16 m_unk[4];
-    u8 pad3;
+    s8 pad3;
     s8 m_state;
 };
 struct NaviSlot34 { NaviEnt18 e[2]; s16 cur; s16 next; };
@@ -44,14 +56,14 @@ extern u8 lbl_80226364[];
 extern u8 lbl_80226374[];
 extern u8 lbl_80226394[];
 extern u32 lbl_802262BC[];
-extern u8 lbl_8029FDB4[];
+extern u8 g_mDoHIO_root[];
 extern u8 lbl_802A354C[];
-extern u32 lbl_802FED94;
+extern u32 g_NaviComReady;
 extern "C" void fn_801E41AC(void* dst, void* src, ...);
 extern "C" u32 fn_800137B8(void*, s32, s32);
-extern "C" void fn_80159C6C(void*, s32);
-extern "C" void fn_800252B4(void);
-extern "C" u8 fn_800126C8(void*, void*, void*);
+extern "C" void JKRHeap_free(void*, s32);
+extern "C" void fn_800252B4(u8*);
+extern "C" u8 mDoHIO_createChild(void*, void*, void*);
 extern "C" void fn_80021220(void*, s32);
 
 extern "C" void fn_8015AB1C(void*);
@@ -71,7 +83,7 @@ extern "C" void fn_800251D8(u8* param_1) {
     u8* p = param_1;
     s32 i = 0;
     do {
-        fn_80159C6C(*(void**)(p + 0x394), 0);
+        JKRHeap_free(*(void**)(p + 0x394), 0);
         *(u32*)(p + 0x394) = 0;
         i++;
         *(u32*)(p + 0x3c4) = 0;
@@ -79,14 +91,62 @@ extern "C" void fn_800251D8(u8* param_1) {
     } while (i < 0xc);
     fn_80021220(param_1, 0);
     fn_80021220(param_1 + 8, 0);
-    lbl_802FED94 = 0;
+    g_NaviComReady = 0;
 }
 
-extern "C" void fn_80025268(void) {
-    fn_800252B4();
-    lbl_802A354C[4] = fn_800126C8(lbl_8029FDB4 + 4, lbl_80226364, lbl_802A354C);
+extern "C" void fn_80025268(u8* p) {
+    fn_800252B4(p);
+    lbl_802A354C[4] = mDoHIO_createChild(g_mDoHIO_root + 4, lbl_80226364, lbl_802A354C);
 }
 
+extern u8 lbl_802FEDA0, lbl_802FEDA1, lbl_802FEDB8, lbl_802FEDBC[4], lbl_802FEDC0, lbl_802FEDC1;
+extern u32 lbl_802FED88, lbl_802FED8C, lbl_802FED90, lbl_802FED98;
+extern u8 lbl_802FFD08[4];
+extern "C" void fn_80026E90(u8*, u8, int);
+extern "C" void fn_800262B8(u8);
+extern "C" void fn_800267BC(u8);
+extern "C" void fn_80026BD8(u8);
+extern "C" void fn_80025FC0(u8);
+extern "C" void fn_8002611C(u8);
+#pragma use_lmw_stmw off
+extern "C" void fn_800252B4(u8* p) {
+    extern u32 lbl_802026C0[3];
+    extern u8 lbl_802BB918[];
+    if ((int)g_NaviComReady == 1) return;
+    *(StateFunc_800274C8*)(p + 0x3f4) = *(StateFunc_800274C8*)lbl_802026C0;
+    for (u8 i = 0; i < 4; i++) {
+        fn_80026E90(p + (0x40 + i * 0xd4), i, 1);
+        (&lbl_802FEDA4)[i] = 0;
+        ((u32*)(lbl_802BB918 + 0x410))[i] = 0;
+        fn_800262B8(i);
+        fn_800267BC(i);
+        fn_80026BD8(i);
+        fn_80025FC0(i);
+        (&lbl_802FEDB8)[i] = 0;
+        fn_8002611C(i);
+        lbl_802FEDBC[i] = 0;
+        for (s16 j = 0; j < 8; j++)
+            ((u16 (*)[8])(lbl_802BB918 + 0x3290))[i][j] = 0;
+        ((u32*)(lbl_802BB918 + 0x3270))[i] = 0;
+        ((u32*)(lbl_802BB918 + 0x3280))[i] = 0;
+    }
+    lbl_802FED9C = 0;
+    lbl_802FED9D = 0;
+    lbl_802FED9E = 0;
+    lbl_802FED9F = 0;
+    lbl_802FEDA0 = 0;
+    lbl_802FEDA1 = 0;
+    lbl_802FED98 = 0;
+    *(u32*)(p + 0x390) = 0;
+    p[0x401] = 0;
+    lbl_802FED88 = 0;
+    lbl_802FED8C = 0;
+    lbl_802FED90 = 0;
+    lbl_802FEDC0 = 0;
+    lbl_802FEDC1 = lbl_802FFD08[lbl_802FEDC0];
+    g_NaviComReady = 1;
+}
+#pragma use_lmw_stmw reset
 extern "C" void fn_8002544C(u8* param_1) {
     fn_800254CC(param_1);
 }
@@ -96,14 +156,25 @@ extern "C" void fn_8002546C(u8* param_1) {
     fn_80025570(param_1);
 }
 
-extern "C" int fn_8002566C(u8* param_1);
+extern "C" int NaviCom_requestCourseFiles(u8* param_1);
 extern "C" void fn_8002548C(u8* param_1) {
-    fn_8002566C(param_1);
+    NaviCom_requestCourseFiles(param_1);
 }
 
-extern "C" void fn_80025710(void);
-extern "C" void fn_800254AC(void) {
-    fn_80025710();
+// A DVD thread command that loads a file into memory (mDoDvdThd_toMainRam_c).
+struct NaviLoadRequest {
+    /* 0x00 */ u8 unk_0x00[0xc];
+    /* 0x0C */ u8 ready;
+    /* 0x10 */ virtual ~NaviLoadRequest();
+    /* 0x14 */ u8 mountDirection;
+    /* 0x18 */ s32 entryNumber;
+    /* 0x1C */ void* data;
+    /* 0x20 */ u32 size;
+    /* 0x24 */ u32 heap;
+};
+extern "C" int NaviCom_waitCourseFiles(u8* p);
+extern "C" void fn_800254AC(u8* p) {
+    NaviCom_waitCourseFiles(p);
 }
 
 #pragma use_lmw_stmw off
@@ -175,7 +246,7 @@ extern "C" s32 fn_80025570(u8* param_1) {
 }
 
 #pragma use_lmw_stmw reset
-extern "C" int fn_8002566C(u8* param_1) {
+extern "C" int NaviCom_requestCourseFiles(u8* param_1) {
     u8 buf[0x100];
     u8 r = lbl_802B7CA0[0x1419];
     s32 i = 3;
@@ -192,6 +263,29 @@ extern "C" int fn_8002566C(u8* param_1) {
     } while (i < 0xc);
     return 2;
 }
+
+#pragma use_lmw_stmw off
+// Phase function: waits until all the course's files are loaded, then keeps their data and size and deletes the
+// load requests.
+extern "C" int NaviCom_waitCourseFiles(u8* p) {
+    NaviCom* self = (NaviCom*)p;
+    for (int i = NAVI_COM_COURSE_FILE_FIRST; i < NAVI_COM_FILE_NUM; i++) {
+        if (self->loadRequests[i] && (int)((NaviLoadRequest*)self->loadRequests[i])->ready == 0) {
+            return NAVI_PHASE_INIT;
+        }
+    }
+    for (int i = NAVI_COM_COURSE_FILE_FIRST; i < NAVI_COM_FILE_NUM; i++) {
+        if (self->loadRequests[i]) {
+            self->files[i] = ((NaviLoadRequest*)self->loadRequests[i])->data;
+            self->fileSizes[i] = ((NaviLoadRequest*)self->loadRequests[i])->size;
+            delete (NaviLoadRequest*)self->loadRequests[i];
+            self->loadRequests[i] = 0;
+        }
+    }
+    return NAVI_PHASE_COMPLETE;
+}
+#pragma use_lmw_stmw reset
+
 #pragma use_lmw_stmw reset
 extern "C" void fn_80025824(void* p) {
     fn_80021240(p, &lbl_802FBDC0, p);
@@ -204,6 +298,31 @@ extern "C" void fn_8002584C(u8* p) {
 extern "C" void fn_80025878(u8* p) {
     for (u8 i = 0; i < 4; i++) {
         fn_800274C8(p + i * 0xd4 + 0x40);
+    }
+}
+
+extern "C" s32 fn_80025DE4(void);
+extern "C" void NaviPad_setGbaButtons(u8, int);
+extern u8 lbl_802BB0FC[];
+// Updates which players' GBAs have an active link, here and in the play info. The buttons of the others are released.
+extern "C" void NaviCom_updateActivePlayers(NaviCom* self) {
+    fn_80025DE4();
+    if ((s32)g_NaviComReady == 1) {
+        for (volatile u8 i = 0; i < NAVI_COM_GBA_NUM; i++) {
+            int active;
+            if (!self->gba[i].enabled) active = false;
+            else if (!self->gba[i].started) active = false;
+            else if (self->gba[i].stopped == 1) active = false;
+            else active = (u8)(self->gba[i].phase == NAVI_GBA_PHASE_ACTIVE);
+            if (active) {
+                self->gba[i].unk_0xAB = 1;
+                self->activeMask |= 1 << i;
+            } else {
+                self->activeMask &= ~(1 << i);
+                NaviPad_setGbaButtons(i, 0);
+            }
+        }
+        ((NaviPlayInfo*)lbl_802BB0FC)->connectedPlayerMask = self->activeMask;
     }
 }
 
@@ -246,7 +365,7 @@ extern "C" BOOL fn_80025D0C(u8* p1) {
 extern "C" s32 fn_80025DE4(void) {
     s32 r = 0;
     s32 i;
-    s8* p = (s8*)lbl_8029F408;
+    s8* p = (s8*)g_mDoCPd_cpadInfo;
     for (i = 0; i < 4; i++) {
         if (p[0x48] == 0) {
             r |= 1 << i;
@@ -254,6 +373,64 @@ extern "C" s32 fn_80025DE4(void) {
         p += 0x50;
     }
     return r;
+}
+
+struct NaviQueueState {
+    u8 pad[0x420];
+    NaviSlot slots[4];
+    u8 padC30[0x180];
+    NaviEnt0C entries[4][108];
+    NaviSlot21C commands[4];
+    u8 pad2A60[0x810];
+    int values[4];
+    u8 pad3280[0x10];
+    u16 ids[4][8];
+};
+extern u8 lbl_802BB918[];
+extern u8 lbl_802FEDBC[4];
+extern "C" void fn_800261D4(u8, u16);
+#pragma use_lmw_stmw off
+extern "C" void fn_80025E60(u8 i) {
+    NaviQueueState* base = (NaviQueueState*)lbl_802BB918;
+    NaviSlot* slots = base->slots;
+    NaviSlot* slot = slots + i;
+    u16 id = *(u16*)((u8*)slot + slot->next * 32);
+    u32 cmd = *(u32*)(slot->e[slot->next].pad + 8);
+    int value = *(int*)(slot->e[slot->next].pad + 12);
+    if (id > 0x600 && id <= 0x608U) base->ids[i][id - 0x601U] = id;
+    lbl_802FEDBC[i] = ((u32)((u8*)slot)[slot->next * 32 + 2] >> 2) & 63;
+    fn_800261D4(i, *(u16*)slot->e[slot->next].pad);
+    u32 type = cmd >> 16;
+    if (type == 15) base->values[i] = value;
+    if (type == 1 || type == 10) {
+        NaviEnt0C (*entries)[108];
+        s16 index = (cmd & 15) + (s16)((cmd >> 4) & 15) * 10;
+        if (type == 1) {
+            entries = base->entries;
+            entries[i][index].a = 1;
+            entries[i][index].b = value;
+            entries[i][index].flag = cmd >> 8;
+        } else if (type == 10) {
+            NaviSlot21C* commands = base->commands;
+            commands[i].flags[index] = 1;
+            commands[i].values[index] = cmd;
+        }
+    }
+}
+#pragma use_lmw_stmw reset
+
+extern "C" void fn_80025FC0(u8 player) {
+    NaviEnt0C* entries = lbl_802BC6C8[player];
+    NaviSlot21C* slot = &lbl_802BDB08[player];
+    lbl_802FEDA8[player] = -10;
+    lbl_802FEDB0[player] = -1;
+    for (int i = 0; i < 108; ++i) {
+        entries[i].a = 0;
+        slot->flags[i] = 0;
+        entries[i].b = 0;
+        entries[i].flag = 0;
+        slot->values[i] = 0;
+    }
 }
 
 extern "C" void fn_8002611C(u8 i) {
@@ -650,7 +827,7 @@ extern "C" void* fn_80026E54(void* ptr, s16 param_2) {
 extern "C" void fn_80013DA0(void);
 extern "C" void fn_80026EC4(u8* p);
 extern u32 lbl_802026C0[3];
-extern "C" void fn_80026E90(u8* p) {
+extern "C" void fn_80026E90(u8* p, u8, int) {
     fn_80013DA0();
     fn_80026EC4(p);
 }
@@ -668,11 +845,38 @@ extern "C" void fn_80026EC4(u8* p) {
     p[0xd2] = 0;
 }
 
-extern "C" BOOL fn_80026F14(s8* p) {
+extern "C" BOOL NaviGbaCom_activeIdle(s8* p) {
     if (p[0xd0] == 0) {
         p[0xd0]++;
     }
     return TRUE;
+}
+
+extern NaviGbaComStateFunc NaviGbaCom_activeIdleFunc;
+// Runs the state function of a player's GBA while its link is active, entering the idle state first if there is
+// none yet. Returns what the state function returns, FALSE when the link isn't active.
+extern "C" BOOL NaviGbaCom_runActive(NaviGbaCom* self, int arg) {
+    BOOL active;
+    if (!self->enabled) active = FALSE;
+    else if (!self->started) active = FALSE;
+    else if (self->stopped == 1) active = FALSE;
+    else active = (u8)(self->phase == NAVI_GBA_PHASE_ACTIVE);
+    if (active) {
+        if (!self->activeState) {
+            NaviGbaComStateFunc newState = NaviGbaCom_activeIdleFunc;
+            if (self->activeState != newState) {
+                if (self->activeState) {
+                    self->activeStep = -1;
+                    (self->*self->activeState)(0);
+                }
+                self->activeState = newState;
+                self->activeStep = 0;
+                (self->*self->activeState)(0);
+            }
+        }
+        return (self->*self->activeState)(arg);
+    }
+    return FALSE;
 }
 
 extern "C" int fn_801E1070(void* p);

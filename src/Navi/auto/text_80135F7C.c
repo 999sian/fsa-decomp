@@ -1,5 +1,22 @@
 #include "types.h"
 
+struct Div_80136594 {
+    int quot;
+    int rem;
+};
+
+struct Base_8013AA24 {
+    u32 unk[2];
+};
+struct Obj_8013AA24 : Base_8013AA24 {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void data(const void*, u32, const void*, u32);
+};
+
 struct VObj_801367EC {
     virtual void v0();
     virtual void v1();
@@ -30,6 +47,102 @@ struct VObj_8013B620 {
 struct VObj_8013B7B8 {
     virtual void v0();
     virtual void v1(void* a);
+};
+
+struct Block_8013B178 {
+    u32 unk_0x0;
+    u32 type;
+    u16 unk_0x8;
+    u16 idSize;
+    u8 id[1];
+
+    const void* getContent() const {
+        u32 offset = ((idSize + 3) & ~3) + 0xc;
+        return (const u8*)this + offset;
+    }
+};
+inline u32 alignUp_8013B178(u32 size, u32 align) { return (size + align - 1) & ~(align - 1); }
+struct ParseBlock_8013B178 {
+    const Block_8013B178* raw;
+
+    const Block_8013B178* get() const { return raw; }
+    u32 getType() const { return get()->type; }
+    u16 getIdSize() const { return get()->idSize; }
+    const void* getId() const { return get()->id; }
+    u32 getHeaderSize() const { return alignUp_8013B178(getIdSize(), 4) + 0xc; }
+    const void* getContent() const {
+        return (const void*)((s32)raw + (s32)getHeaderSize());
+    }
+};
+extern "C" void fn_80167A18(void* a, void* b, void* c, void* d);
+struct NodeIter_8013B178 {
+    void* node;
+    NodeIter_8013B178(void* n) { node = n; }
+};
+struct Iter_8013B178 {
+    NodeIter_8013B178 it;
+    Iter_8013B178(NodeIter_8013B178 i) : it(i) {}
+};
+struct List_8013B178 {
+    u32 size;
+    void* next;
+    void* prev;
+
+    NodeIter_8013B178 nodeEnd() { return NodeIter_8013B178(&next); }
+    Iter_8013B178 end() { return Iter_8013B178(nodeEnd()); }
+
+    void pushBack(void* node) {
+        void* it[6];
+        void* const end = &next;
+        it[1] = end;
+        it[0] = end;
+        it[5] = end;
+        it[4] = end;
+        it[3] = end;
+        fn_80167A18(&it[2], this, &it[3], node);
+    }
+};
+extern "C" inline NodeIter_8013B178 listInsert_8013B178(List_8013B178* list, Iter_8013B178 it, void* node) {
+    NodeIter_8013B178 fn_80167A18(void*, NodeIter_8013B178, void*);
+    return fn_80167A18(list, it.it, node);
+}
+extern "C" inline void listInsert_80139F08(List_8013B178* list, Iter_8013B178 it, void* node) {
+    NodeIter_8013B178 fn_80167A18(void*, NodeIter_8013B178, void*);
+    fn_80167A18(list, it.it, node);
+}
+extern "C" inline void listPushBack_80139F08(List_8013B178* list, void* node) {
+    listInsert_80139F08(list, list->end(), node);
+}
+struct List_80139F08 {
+    u32 size;
+    void* next;
+    void* prev;
+    NodeIter_8013B178 nodeEnd() { return NodeIter_8013B178(&next); }
+    Iter_8013B178 end() { return Iter_8013B178(nodeEnd()); }
+    void pushBack2(void* node) {
+        listInsert_80139F08((List_8013B178*)this, end(), node);
+    }
+};
+struct Object_8013B178 {
+    u8 unk_0x0[0x14];
+    void* control;
+    u8 unk_0x18[6];
+    u8 m_0x1e;
+    u8 unk_0x1f[9];
+    const void* m_0x28;
+    u32 m_0x2c;
+    u32 m_0x30;
+
+    void setSequence(const void* content) {
+        m_0x1e = 0;
+        m_0x30 = 0;
+        m_0x28 = content;
+        m_0x2c = 0;
+    }
+};
+struct Factory_8013B178 {
+    virtual void v0();
+    virtual Object_8013B178* create(const Block_8013B178** block);
 };
 
 struct Iter_8013A388 {
@@ -477,6 +590,38 @@ extern "C" f64 fn_80136528(void* param_1, u32* param_2) {
     }
     void* elem = begin[idx];
     return ((f64 (*)(void*))(*(void***)elem)[7])(elem);
+}
+
+extern "C" Div_80136594 fn_801E2F18(int, int);
+extern "C" f64 fn_801E997C(f64);
+extern "C" f64 fn_80136594(Vec_801367EC* p, int* mode, f64 x) {
+    VObj_801367EC** b = p->begin;
+    int count = !b ? 0 : ((int)p->end - (int)b) / 4;
+    if (count <= 1) return 0.0;
+    int i = (int)fn_801E997C(b[0]->v5(x));
+    switch (*mode) {
+    case 0:
+    case 3:
+    default:
+        if (i < 0) i = 0;
+        else if (i >= count - 1) i = count - 2;
+        break;
+    case 1:
+        i = fn_801E2F18(i, count - 1).rem;
+        if (i < 0) i = count - 1 + i;
+        break;
+    case 2:
+        if (count - 1 == 1) i = 0;
+        else {
+            int period = 2 * (count - 2);
+            i = fn_801E2F18(i, period).rem;
+            if (i < 0) i += period;
+            if (i >= count - 1) i = period - i;
+        }
+        break;
+    }
+    i++;
+    return b[i]->v5(x);
 }
 
 extern "C" void fn_80136700(void* param_1, f64 param_2, f64* param_3) {
@@ -1246,6 +1391,7 @@ extern "C" void fn_801398CC(u8* p) {
 }
 
 extern "C" void fn_8013A388(void** a, void** b, void** c, u32 d);
+#pragma dont_inline on
 extern "C" void* fn_80139950(u8* self, u32 a, u32 b) {
     u32 key[2];
     void* first[2];
@@ -1265,6 +1411,7 @@ extern "C" void* fn_80139950(u8* self, u32 a, u32 b) {
     if (tmp[0] != end) return (u8*)tmp[0] - 0xc;
     return 0;
 }
+#pragma dont_inline reset
 
 extern "C" void* fn_801399E4(void* list, u32 index)
 {
@@ -1357,6 +1504,40 @@ extern "C" BOOL fn_80139E6C(void* param_1, u8** param_2, u32* param_3) {
         return FALSE;
     }
     return n <= 0x100;
+}
+
+extern "C" void fn_8013949C(void*, void*, void*);
+extern "C" bool fn_80139F08(void* self, const void** ppData, u32* puBlock, u32 flags) {
+    ParseBlock_8013B178 ob;
+    const void* raw = *ppData;
+    ob.raw = (const Block_8013B178*)raw;
+    *ppData = (const u8*)raw + *(const u32*)raw;
+    *puBlock = *(const u32*)ob.raw;
+    u8* control = *(u8**)((u8*)self + 4);
+    if (flags & 0x10) {
+        u16 idSize = *(const u16*)((const u8*)ob.raw + 6);
+        const void* id = NULL;
+        if (idSize != 0) {
+            id = (const u8*)ob.raw + 8;
+        }
+        if (fn_80139950(control, (u32)id, idSize) != NULL) {
+            return true;
+        }
+    }
+    if (flags & 0x20) {
+        return true;
+    }
+    Factory_8013B178* factory = *(Factory_8013B178**)(control + 4);
+    if (factory == NULL) {
+        return false;
+    }
+    void* obj = factory->create(&ob.raw);
+    if (obj == NULL) {
+        return (flags & 0x40) != 0;
+    }
+    fn_8013949C(obj, &ob, control);
+    listPushBack_80139F08((List_8013B178*)(control + 8), (u8*)obj + 0xc);
+    return true;
 }
 
 #pragma dont_inline on
@@ -1517,6 +1698,34 @@ extern "C" void fn_8013A878(void) {}
 
 extern "C" void fn_8013A87C(void) {}
 
+extern "C" void fn_8013AA24(u8* p, int cmd, u8* data, u32 size) {
+    switch (cmd) {
+    case 1: {
+        u32 word = *(u32*)data;
+        switch ((u8)(word >> 16)) {
+        case 1: *(u16*)(p + 0x1c) |= (u16)word; break;
+        case 2: *(u16*)(p + 0x1c) &= (u16)word; break;
+        case 3: *(u16*)(p + 0x1c) ^= (u16)word; break;
+        }
+        break;
+    }
+    case 2: *(u32*)(p + 0x2c) = *(u32*)data; break;
+    case 3: *(u32*)(p + 0x28) = *(u32*)(p + 0x24) + *(u32*)data; break;
+    case 0x80:
+        ((Obj_8013AA24*)p)->data(0, 0, data, size);
+        break;
+    case 0x81: {
+        u32 len = *(u16*)(data + 2);
+        u32 offset = (len + 3) & ~3;
+        offset += 4;
+        u8* next = data + offset;
+        ((Obj_8013AA24*)p)->data(data + 4, len, next, size - (next - data));
+        break;
+    }
+    case 0x82: break;
+    }
+}
+
 extern "C" u8 fn_8013A634(void* p, void* q);
 #pragma use_lmw_stmw off
 extern "C" u8 fn_8013AE14(void* param_1, void* param_2)
@@ -1635,6 +1844,44 @@ extern "C" void fn_8013B140(VObj_8013B140* self, u32* p)
     self->v6(&v);
 }
 
+extern "C" Object_8013B178* fn_8013AD80(void* control, const void* id, u32 idSize);
+#pragma push
+#pragma opt_propagation off
+#pragma opt_lifetimes off
+extern "C" BOOL fn_8013B178(void* self, const ParseBlock_8013B178& block, u32 flags) {
+    NodeIter_8013B178 fn_80167A18(void*, NodeIter_8013B178, void*);
+    const Block_8013B178* raw = block.raw;
+    u8* control = *(u8**)((u8*)self + 4);
+    if (raw->type == 0xFFFFFFFF) {
+        ((Object_8013B178*)(control + 0x20))->setSequence(raw->getContent());
+        return TRUE;
+    }
+    if (flags & 0x10) {
+        Object_8013B178* found = fn_8013AD80(control, raw->id, raw->idSize);
+        if (found != NULL) {
+            const Block_8013B178* current = block.raw;
+            u32 size = ((current->idSize + 3) & ~3) + 0xc;
+            found->setSequence((const u8*)current + size);
+            return TRUE;
+        }
+    }
+    if (flags & 0x20) {
+        return TRUE;
+    }
+    Factory_8013B178* factory = *(Factory_8013B178**)(control + 0xc);
+    if (factory == NULL) {
+        return FALSE;
+    }
+    Object_8013B178* object = factory->create((const Block_8013B178**)&block);
+    if (object == NULL) {
+        return (flags >> 6) & 1;
+    }
+    object->control = control;
+    NodeIter_8013B178 result = listInsert_8013B178((List_8013B178*)(control + 0x10),
+                                                   ((List_8013B178*)(control + 0x10))->end(), (u8*)object + 0xc);
+    return TRUE;
+}
+#pragma pop
 extern "C" void fn_8013B368(u32** src, u8* dst)
 {
     u32* p = *src;
@@ -1861,6 +2108,7 @@ extern "C" s32 fn_8013BAB4(void* a, f32* b, VObj_8013BA1C* c, u32 d) {
     return 1;
 }
 
+#pragma dont_inline on
 extern "C" s32 fn_8013BB4C(void* a, u8* b, VObj_8013BA1C* c, u32 d) {
     u8 out[48];
     u8 tmp[48];
@@ -1876,6 +2124,7 @@ extern "C" s32 fn_8013BB4C(void* a, u8* b, VObj_8013BA1C* c, u32 d) {
     fn_801C5DA8(pos, tmp, a);
     return 1;
 }
+#pragma dont_inline reset
 
 extern "C" s32 fn_8013BBF0(void* a, f32* b, void* c, u32 d) {
     u8 out[48];
@@ -1948,6 +2197,57 @@ extern "C" void* fn_8013BEB0(void* ptr, s16 param_2) {
         }
     }
     return ptr;
+}
+
+extern "C" void fn_8013C6BC(void*, void*);
+extern "C" void fn_8013345C(void);
+extern u8 lbl_802C6690[];
+extern u8 lbl_802C66F4[];
+extern "C" void fn_8013BFB4(void* param_1, void* param_2) {
+    struct VObj {
+        virtual void vf0();
+        virtual void vf1();
+        virtual void vf2();
+        virtual void vf3();
+        virtual u32 vf4();
+        virtual void vf5(u32);
+    };
+    struct Entry1 {
+        s32 unk0;
+        s32 id;
+        u8 pad[0xc];
+        f32 (VObj::*fn)();
+    };
+    struct Entry2 {
+        s32 unk0;
+        s32 id;
+        u8 pad0[0x10];
+        f32 (VObj::*fn)();
+        u8 pad1[0xc];
+    };
+    struct Slot {
+        u8 pad[4];
+        s32 unk4;
+        void* func;
+        f32 value;
+    };
+    VObj* o = *(VObj**)((u8*)param_1 + 0x128);
+    o->vf5(o->vf4() | 1);
+    fn_8013C6BC(param_1, *(void**)((u8*)param_2 + 0x14));
+    for (Entry1* e = (Entry1*)lbl_802C6690; e->id != -1; e++) {
+        f32 val = ((*(VObj**)((u8*)param_1 + 0x128))->*(e->fn))();
+        Slot* s = (Slot*)((u8*)*(void**)((u8*)param_1 + 4) + e->id * 0x14);
+        s->func = (void*)fn_8013345C;
+        s->unk4 = 0;
+        s->value = val;
+    }
+    for (Entry2* e2 = (Entry2*)lbl_802C66F4; e2->id != -1; e2++) {
+        f32 val = ((*(VObj**)((u8*)param_1 + 0x128))->*(e2->fn))();
+        Slot* s = (Slot*)((u8*)*(void**)((u8*)param_1 + 4) + e2->id * 0x14);
+        s->func = (void*)fn_8013345C;
+        s->unk4 = 0;
+        s->value = val;
+    }
 }
 
 extern "C" void fn_8013C0E4(void* param_1) {
@@ -2096,6 +2396,156 @@ extern "C" void fn_8013C508(void* a, void* b, void* c, void* d, void* e) {
     }
 }
 
+extern u8 lbl_80201E50[];
+extern u8 lbl_80201E5C[];
+extern u8 lbl_80201E68[];
+extern "C" void fn_80133694(void*, f32*, const void*);
+extern "C" void PSMTXMultVec(void*, f32*, f32*);
+extern "C" void fn_801331C0(f32*, f32*, f32*, f32*);
+#pragma push
+#pragma dont_inline on
+extern "C" void fn_8013C544(void* param_1, void* param_2) {
+    u8* other = (u8*)param_2;
+    u8* self = (u8*)param_1;
+    f32 pos[9];
+    f32 v[9];
+    f32 m[12];
+    f32* p;
+    f32* q;
+    u8 ok;
+    fn_80133694(self, pos, lbl_80201E50);
+    fn_80133694(self, pos + 3, lbl_80201E5C);
+    fn_80133694(self, pos + 6, lbl_80201E68);
+    if (self[0x140] == 0) {
+        if (other[0x74] == 0) {
+            q = pos;
+        } else {
+            PSMTXMultVec(other + 0x98, pos, v);
+            f32 y = pos[4] + *(f32*)(other + 0x90);
+            v[3] = pos[3];
+            v[4] = y;
+            v[5] = pos[5];
+            q = v;
+        }
+        p = q;
+    } else {
+        p = pos;
+        switch (*(s32*)(self + 0x134)) {
+        case 0:
+            if (!(u8)fn_8013BA1C(m, (u8*)p, *(VObj_8013BA1C**)(self + 0x138), *(u32*)(self + 0x13c))) {
+                ok = 0;
+            } else {
+                fn_801331C0(v + 6, v + 3, v, m);
+                ok = 1;
+            }
+            if (!ok) {
+                return;
+            }
+            p = v;
+            break;
+        case 1:
+            break;
+        }
+    }
+    struct Pane {
+        virtual void vf8(f32*);
+        virtual void vfc(f32*);
+        virtual void vf10(f32*);
+        virtual void vf14(f32*);
+        virtual void vf18(f32*);
+        virtual void vf1c(f32*);
+        virtual void vf20(f32*);
+        virtual void vf24(f32*);
+        virtual void vf28(f32*);
+        virtual void vf2c(f32*);
+        virtual void vf30(f32*);
+        virtual void vf34(f32*);
+        virtual void vf38(f32*);
+        virtual void vf3c(f32*);
+        virtual void vf40(f32*);
+        virtual void vf44(f32*);
+        virtual void vf48(f32*);
+        virtual void vf4c(f32*);
+        virtual void vf50(f32*);
+    };
+    (*(Pane**)(self + 0x128))->vf40(p);
+    (*(Pane**)(self + 0x128))->vf50(p + 3);
+    (*(Pane**)(self + 0x128))->vf48(p + 6);
+}
+
+extern "C" void fn_80133624(void*, const void*, f32*);
+#pragma push
+#pragma dont_inline off
+extern "C" void fn_8013C6BC(void* param_1, void* param_2) {
+    struct Actor {
+        virtual void vf08();
+        virtual void vf0c();
+        virtual void vf10();
+        virtual void vf14();
+        virtual void vf18();
+        virtual void vf1c();
+        virtual void vf20();
+        virtual void vf24();
+        virtual void vf28();
+        virtual void vf2c();
+        virtual void vf30();
+        virtual void vf34();
+        virtual void vf38();
+        virtual void vf3c(f32*);
+        virtual void vf40();
+        virtual void vf44(f32*);
+        virtual void vf48();
+        virtual void vf4c(f32*);
+    };
+    struct Vec3 {
+        f32 x, y, z;
+        void set(f32 b, f32 a, const f32& c) { y = b; x = a; z = c; }
+    };
+    f32 pos[9];
+    f32 v[9];
+    f32 m[12];
+    f32* p;
+    f32* q;
+    u8 ok;
+
+    (*(Actor**)((u8*)param_1 + 0x128))->vf3c(pos);
+    (*(Actor**)((u8*)param_1 + 0x128))->vf4c(pos + 3);
+    (*(Actor**)((u8*)param_1 + 0x128))->vf44(pos + 6);
+    if (*(u8*)((u8*)param_1 + 0x140) == 0) {
+        if (*(u8*)((u8*)param_2 + 0x75) == 0) {
+            q = pos;
+        } else {
+            PSMTXMultVec((u8*)param_2 + 0xc8, pos, v);
+            ((Vec3*)(v + 3))->set(pos[4] + *(f32*)((u8*)param_2 + 0x94), pos[3], pos[5]);
+            q = v;
+        }
+        p = q;
+    } else {
+        p = pos;
+        switch (*(s32*)((u8*)param_1 + 0x134)) {
+        case 0:
+            if (!(u8)fn_8013BB4C(m, (u8*)p, *(VObj_8013BA1C**)((u8*)param_1 + 0x138), *(u32*)((u8*)param_1 + 0x13c))) {
+                ok = 0;
+            } else {
+                fn_801331C0(v + 6, v + 3, v, m);
+                ok = 1;
+            }
+            if (!ok) {
+                return;
+            }
+            p = v;
+            break;
+        case 1:
+            break;
+        }
+    }
+    fn_80133624(param_1, lbl_80201E50, p);
+    fn_80133624(param_1, lbl_80201E5C, p + 3);
+    fn_80133624(param_1, lbl_80201E68, p + 6);
+}
+#pragma pop
+
+#pragma pop
 extern "C" u32 fn_80136314(u32 i);
 #pragma dont_inline on
 extern "C" void fn_8013C838(void* a, void* b, f32 x) {

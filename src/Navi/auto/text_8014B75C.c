@@ -1,7 +1,7 @@
 // Navi Trackers (framework.dol) code that had no source file yet.
 // .text 0x8014b75c-0x8014b830 (1 functions). split_file divides it into the game's real files.
 #include <types.h>
-extern "C" void fn_8014CF34(u8* e);
+extern "C" void macSetExternalKeyoff(u8* e);
 extern "C" void fn_8014EA44(s32 idx);
 extern void* lbl_802FF3E0;
 extern u8 lbl_802D4A80[];
@@ -30,7 +30,7 @@ extern "C" void fn_8014B75C(u8* param_1, u32* param_2)
                     if (bVar3) {
                         fn_8014EA44(uVar4);
                     } else {
-                        fn_8014CF34(e);
+                        macSetExternalKeyoff(e);
                     }
                 }
             }

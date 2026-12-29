@@ -2,113 +2,114 @@
 #include "Dolphin/os.h"
 
 /**
- * @note Address: 0x800E1C70
- * @note Size: 0x5FC
+ * Writes the commands that set the vertex descriptor into the current display list.
+ * `attrList` says how each vertex attribute is supplied (none, direct or indexed) and ends with GX_VA_NULL.
+ * Attributes it leaves out are off, except the position, which defaults to GX_DIRECT.
  */
-void GDSetVtxDescv(GXVtxDescList* lists)
+void GDSetVtxDescv(GXVtxDescList* attrList)
 {
-	u32 v1  = 0; // r31
-	u32 v2  = 0; // r30
-	u32 v3  = 0; // r29
-	u32 v4  = 0; // r28
-	u32 v5  = 0; // r27
-	u32 v6  = 1; // r26
-	u32 v7  = 0; // r25
-	u32 v8  = 0; // r24
-	u32 v9  = 0; // r23
-	u32 v10 = 0; // r22
-	u32 v11 = 0; // r21
-	u32 v12 = 0; // r20
-	u32 v13 = 0; // r19
-	u32 v14 = 0; // r18
-	u32 v15 = 0; // r17
-	u32 v16 = 0; // r16
-	u32 v17 = 0; // r15
+	u32 normalCount   = 0; // 0: none, 1: normal, 2: normal, binormal and tangent
+	u32 colorCount    = 0;
+	u32 texCoordCount = 0;
+	u32 posMtxIdx     = 0;
+	u32 texMtxIdxMask = 0; // one bit per texture matrix index
+	u32 posType       = GX_DIRECT;
+	u32 normalType    = 0;
+	u32 color0Type    = 0;
+	u32 color1Type    = 0;
+	u32 tex0Type      = 0;
+	u32 tex1Type      = 0;
+	u32 tex2Type      = 0;
+	u32 tex3Type      = 0;
+	u32 tex4Type      = 0;
+	u32 tex5Type      = 0;
+	u32 tex6Type      = 0;
+	u32 tex7Type      = 0;
 
-	while (lists->mAttr != GX_VA_NULL) {
-		switch (lists->mAttr) {
+	while (attrList->mAttr != GX_VA_NULL) {
+		switch (attrList->mAttr) {
 		case GX_VA_PNMTXIDX:
-			v4 = lists->mType;
+			posMtxIdx = attrList->mType;
 			break;
 		case GX_VA_TEX0MTXIDX:
-			v5 = v5 & ~0x1 | lists->mType;
+			texMtxIdxMask = texMtxIdxMask & ~0x1 | attrList->mType;
 			break;
 		case GX_VA_TEX1MTXIDX:
-			v5 = v5 & ~0x2 | lists->mType << 1;
+			texMtxIdxMask = texMtxIdxMask & ~0x2 | attrList->mType << 1;
 			break;
 		case GX_VA_TEX2MTXIDX:
-			v5 = v5 & ~0x4 | lists->mType << 2;
+			texMtxIdxMask = texMtxIdxMask & ~0x4 | attrList->mType << 2;
 			break;
 		case GX_VA_TEX3MTXIDX:
-			v5 = v5 & ~0x8 | lists->mType << 3;
+			texMtxIdxMask = texMtxIdxMask & ~0x8 | attrList->mType << 3;
 			break;
 		case GX_VA_TEX4MTXIDX:
-			v5 = v5 & ~0x10 | lists->mType << 4;
+			texMtxIdxMask = texMtxIdxMask & ~0x10 | attrList->mType << 4;
 			break;
 		case GX_VA_TEX5MTXIDX:
-			v5 = v5 & ~0x20 | lists->mType << 5;
+			texMtxIdxMask = texMtxIdxMask & ~0x20 | attrList->mType << 5;
 			break;
 		case GX_VA_TEX6MTXIDX:
-			v5 = v5 & ~0x40 | lists->mType << 6;
+			texMtxIdxMask = texMtxIdxMask & ~0x40 | attrList->mType << 6;
 			break;
 		case GX_VA_TEX7MTXIDX:
-			v5 = v5 & ~0x80 | lists->mType << 7;
+			texMtxIdxMask = texMtxIdxMask & ~0x80 | attrList->mType << 7;
 			break;
 
 		case GX_VA_POS:
-			v6 = lists->mType;
+			posType = attrList->mType;
 			break;
 		case GX_VA_NRM:
-			if (lists->mType != GX_NONE) {
-				v1 = 1;
-				v7 = lists->mType;
+			if (attrList->mType != GX_NONE) {
+				normalCount = 1;
+				normalType  = attrList->mType;
 			}
 			break;
 		case GX_VA_NBT:
-			if (lists->mType != GX_NONE) {
-				v1 = 2;
-				v7 = lists->mType;
+			if (attrList->mType != GX_NONE) {
+				normalCount = 2;
+				normalType  = attrList->mType;
 			}
 			break;
 		case GX_VA_CLR0:
-			v8 = lists->mType;
-			v2 += (v8 != 0);
+			color0Type = attrList->mType;
+			colorCount += (color0Type != GX_NONE);
 			break;
 		case GX_VA_CLR1:
-			v9 = lists->mType;
-			v2 += (v9 != 0);
+			color1Type = attrList->mType;
+			colorCount += (color1Type != GX_NONE);
 			break;
 		case GX_VA_TEX0:
-			v10 = lists->mType;
-			v3 += (v10 != 0);
+			tex0Type = attrList->mType;
+			texCoordCount += (tex0Type != GX_NONE);
 			break;
 		case GX_VA_TEX1:
-			v11 = lists->mType;
-			v3 += (v11 != 0);
+			tex1Type = attrList->mType;
+			texCoordCount += (tex1Type != GX_NONE);
 			break;
 		case GX_VA_TEX2:
-			v12 = lists->mType;
-			v3 += (v12 != 0);
+			tex2Type = attrList->mType;
+			texCoordCount += (tex2Type != GX_NONE);
 			break;
 		case GX_VA_TEX3:
-			v13 = lists->mType;
-			v3 += (v13 != 0);
+			tex3Type = attrList->mType;
+			texCoordCount += (tex3Type != GX_NONE);
 			break;
 		case GX_VA_TEX4:
-			v14 = lists->mType;
-			v3 += (v14 != 0);
+			tex4Type = attrList->mType;
+			texCoordCount += (tex4Type != GX_NONE);
 			break;
 		case GX_VA_TEX5:
-			v15 = lists->mType;
-			v3 += (v15 != 0);
+			tex5Type = attrList->mType;
+			texCoordCount += (tex5Type != GX_NONE);
 			break;
 		case GX_VA_TEX6:
-			v16 = lists->mType;
-			v3 += (v16 != 0);
+			tex6Type = attrList->mType;
+			texCoordCount += (tex6Type != GX_NONE);
 			break;
 		case GX_VA_TEX7:
-			v17 = lists->mType;
-			v3 += (v17 != 0);
+			tex7Type = attrList->mType;
+			texCoordCount += (tex7Type != GX_NONE);
 			break;
 
 		case GX_POS_MTX_ARRAY:
@@ -117,84 +118,89 @@ void GDSetVtxDescv(GXVtxDescList* lists)
 		case GX_LIGHT_ARRAY:
 			break;
 		}
-		lists++;
+		attrList++;
 	}
-	__GDCheckOverflowed(1);
-	__GDWriteU8(8);
-	__GDCheckOverflowed(1);
-	__GDWriteU8(80);
-	__GDCheckOverflowed(4);
-	__GDWriteU32(v4 | v5 << 1 | v6 << 9 | v7 << 11 | v8 << 13 | v9 << 15);
 
 	__GDCheckOverflowed(1);
-	__GDWriteU8(8);
+	__GDWriteU8(GX_FIFO_CMD_LOAD_CP_REG);
 	__GDCheckOverflowed(1);
-	__GDWriteU8(96);
+	__GDWriteU8(GX_CP_REG_VCD_LO);
 	__GDCheckOverflowed(4);
-	__GDWriteU32(v10 | v11 << 2 | v12 << 4 | v13 << 6 | v14 << 8 | v15 << 10 | v16 << 12 | v17 << 14);
+	__GDWriteU32(posMtxIdx | texMtxIdxMask << 1 | posType << 9 | normalType << 11 | color0Type << 13 | color1Type << 15);
 
 	__GDCheckOverflowed(1);
-	__GDWriteU8(16);
-	__GDCheckOverflowed(2);
-	__GDWriteU16(0);
-	__GDCheckOverflowed(2);
-	__GDWriteU16(4104);
+	__GDWriteU8(GX_FIFO_CMD_LOAD_CP_REG);
+	__GDCheckOverflowed(1);
+	__GDWriteU8(GX_CP_REG_VCD_HI);
 	__GDCheckOverflowed(4);
-	__GDWriteU32(v2 | v1 << 2 | v3 << 4);
+	__GDWriteU32(tex0Type | tex1Type << 2 | tex2Type << 4 | tex3Type << 6 | tex4Type << 8 | tex5Type << 10 | tex6Type << 12
+	             | tex7Type << 14);
+
+	__GDCheckOverflowed(1);
+	__GDWriteU8(GX_FIFO_CMD_LOAD_XF_REG);
+	__GDCheckOverflowed(2);
+	__GDWriteU16(0); // number of registers to load, minus one
+	__GDCheckOverflowed(2);
+	__GDWriteU16(GX_XF_REG_INVERTEXSPEC);
+	__GDCheckOverflowed(4);
+	__GDWriteU32(colorCount | normalCount << 2 | texCoordCount << 4);
 }
 
 /**
- * @note Address: 0x800E226C
- * @note Size: 0x20C
+ * Writes the commands that set a vertex attribute's array (its address and the bytes between two elements) to the
+ * current display list. GDSetArrayRaw does the same with a physical address.
  */
 void GDSetArray(GXAttr attr, const void* data, u8 stride)
 {
-	u32 v1;
+	u32 arrayIndex; // the array registers start at GX_VA_POS; NBT shares the normals' array
 	if (attr == GX_VA_NBT) {
-		v1 = 1;
+		arrayIndex = GX_VA_NRM - GX_VA_POS;
 	} else {
-		v1 = attr - 9;
+		arrayIndex = attr - GX_VA_POS;
 	}
 
 	__GDCheckOverflowed(1);
-	__GDWriteU8(8);
+	__GDWriteU8(GX_CMD_LOAD_CP_REG);
 	__GDCheckOverflowed(1);
-	__GDWriteU8(v1 + 160);
+	__GDWriteU8(arrayIndex + GX_CP_REG_ARRAYBASE);
 	__GDCheckOverflowed(4);
-	__GDWriteU32(OS_BASE_CACHED + (u32)data);
+	__GDWriteU32(OSCachedToPhysical(data));
 
 	__GDCheckOverflowed(1);
-	__GDWriteU8(8);
+	__GDWriteU8(GX_CMD_LOAD_CP_REG);
 	__GDCheckOverflowed(1);
-	__GDWriteU8(v1 + 176);
+	__GDWriteU8(arrayIndex + GX_CP_REG_ARRAYSTRIDE);
 	__GDCheckOverflowed(4);
 	__GDWriteU32(stride);
 }
 
 /**
- * @note Address: 0x800E2478
- * @note Size: 0x208
+ * Writes to the current display list the commands that set where the vertex array of `attr` is and the size of
+ * its elements, like GXSetArray. `data` is written as is, unlike GDSetArray's
+ * pointer; J3DShape passes 0 for an attribute that has no array.
  */
 void GDSetArrayRaw(GXAttr attr, u32 data, u8 stride)
 {
-	u32 v1;
+	u32 arrayIndex; // the hardware counts its arrays from the position's
+
 	if (attr == GX_VA_NBT) {
-		v1 = 1;
+		// Normals with binormals and tangents share the normals' array.
+		arrayIndex = GX_VA_NRM - GX_VA_POS;
 	} else {
-		v1 = attr - 9;
+		arrayIndex = attr - GX_VA_POS;
 	}
 
 	__GDCheckOverflowed(1);
-	__GDWriteU8(8);
+	__GDWriteU8(GX_FIFO_CMD_LOAD_CP_REG);
 	__GDCheckOverflowed(1);
-	__GDWriteU8(v1 + 160);
+	__GDWriteU8(arrayIndex + GX_CP_REG_ARRAYBASE);
 	__GDCheckOverflowed(4);
 	__GDWriteU32(data);
 
 	__GDCheckOverflowed(1);
-	__GDWriteU8(8);
+	__GDWriteU8(GX_FIFO_CMD_LOAD_CP_REG);
 	__GDCheckOverflowed(1);
-	__GDWriteU8(v1 + 176);
+	__GDWriteU8(arrayIndex + GX_CP_REG_ARRAYSTRIDE);
 	__GDCheckOverflowed(4);
 	__GDWriteU32(stride);
 }

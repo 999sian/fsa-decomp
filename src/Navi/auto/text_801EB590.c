@@ -1,4 +1,5 @@
 #include "types.h"
+#include "Navi/trk_msgbuf.h"
 extern "C" void TRKConstructEvent(void* event, int eventType);
 extern "C" int TRKPostEvent(void* event);
 extern "C" void MWTRACE(u8, char*, ...);
@@ -6,7 +7,11 @@ extern "C" int TRKGetFreeBuffer(int*, void**);
 extern "C" int TRKAppendBuffer_ui8(void*, const u8*, int);
 extern "C" void* TRKGetBuffer(int);
 extern "C" void TRKReleaseBuffer(int);
-extern "C" int fn_801EC874(void*, int*, int, int, int);
+extern "C" int TRKSendRequest(void*, int*, int, int, int);
+extern "C" int fn_801EE50C(void* data, unsigned long start, unsigned long* length, int accessOptions, int read); // TRKTargetAccessMemory
+extern "C" void fn_801EAEC8(void* buffer, int keepData); // TRKResetBuffer
+extern "C" int fn_801EADF4(void* buffer, void* data, unsigned int length); // TRKAppendBuffer
+extern "C" int fn_801EA854(void* buffer); // TRKMessageSend
 extern void* lbl_802FA410[];
 extern char lbl_80202FBC[];
 extern char lbl_80202FC4[];
@@ -126,6 +131,145 @@ extern "C" int TRKDoContinue()
 		TRKWriteUARTN(&msg, 0x40);
 		return TRKTargetContinue();
 	}
+}
+
+extern "C" int TRKSetBufferPosition(void*,u32);
+extern "C" int fn_801EAD68(void*,void*,u32);
+extern "C" int fn_801EE50C(void*,u32,u32*,int,int);
+extern "C" int TRKDoWriteMemory(MessageBuffer* buf)
+{
+    u8 data[0x80c];
+    struct Reply {
+        u32 length;
+        u8 type, pad[3], status, rest[55];
+    } reply;
+    u32 count;
+    char* strings = lbl_80202DE0;
+    int result;
+    u8 flags = buf->data[8];
+    int sent;
+    u16 size;
+    u32 address = *(u32*)&buf->data[16];
+    size = *(u16*)&buf->data[12];
+    MWTRACE(1, strings + 0x180, buf->data[4], address, size, flags);
+    if (flags & 2) {
+        Reply error;
+        memset(&error, 0, 64);
+        error.type = 0x80;
+        error.length = 64;
+        error.status = 0x12;
+        TRKWriteUARTN(&error, 64);
+        return 0;
+    }
+    count = size;
+    TRKSetBufferPosition(buf, 64);
+    fn_801EAD68(buf, data, count);
+    result = fn_801EE50C(data, address, &count, ((flags >> 3) & 1) ^ 1, 0);
+    fn_801EAEC8(buf, 0);
+    if (!result) {
+        memset(&reply, 0, 64);
+        reply.length = 64;
+        reply.type = 0x80;
+        reply.status = result;
+        result = fn_801EADF4(buf, &reply, 64);
+    }
+    if (result) {
+        Reply error;
+        switch (result) {
+        case 0x702: result = 0x15; break;
+        case 0x700: result = 0x13; break;
+        case 0x704: result = 0x21; break;
+        case 0x705: result = 0x22; break;
+        case 0x706: result = 0x20; break;
+        default: result = 3; break;
+        }
+        memset(&error, 0, 64);
+        error.type = 0x80;
+        error.length = 64;
+        error.status = result;
+        TRKWriteUARTN(&error, 64);
+        return 0;
+    }
+    MWTRACE(1, strings + 0x60);
+    sent = fn_801EA854(buf);
+    MWTRACE(1, strings + 0x80, sent);
+    return sent;
+}
+
+extern "C" int TRKDoReadMemory(MessageBuffer* buffer)
+{
+	u8 data[0x800];
+	TRKCommandReply reply;
+	unsigned long accessLength;
+	int result;
+	int replyError;
+	int options;
+	u32 length;
+	u32 start;
+	char* strings = lbl_80202DE0;
+
+	start = *(u32*)(buffer->data + 16);
+	length = *(u16*)(buffer->data + 12);
+	options = buffer->data[8];
+	MWTRACE(1, strings + 0x1b0, buffer->data[4], start, length, options);
+
+	if (options & DSMSGMEMORY_Extended) {
+		TRKCommandReply ack;
+		memset(&ack, 0, sizeof(ack));
+		ack.command = DSMSG_ReplyACK;
+		ack.length = sizeof(ack);
+		ack.error = DSREPLY_UnsupportedOptionError;
+		TRKWriteUARTN(&ack, sizeof(ack));
+		return DS_NoError;
+	}
+
+	accessLength = length;
+	result = fn_801EE50C(data, start, &accessLength, options & DSMSGMEMORY_Userview ? 0 : 1, 1);
+	fn_801EAEC8(buffer, 0);
+
+	if (result == DS_NoError) {
+		memset(&reply, 0, sizeof(reply));
+		reply.error = result;
+		reply.length = accessLength + sizeof(reply);
+		reply.command = DSMSG_ReplyACK;
+		fn_801EADF4(buffer, &reply, sizeof(reply));
+		result = fn_801EADF4(buffer, data, accessLength);
+	}
+
+	if (result) {
+		switch (result) {
+		case DS_CWDSException:
+			replyError = DSREPLY_CWDSException;
+			break;
+		case DS_InvalidMemory:
+			replyError = DSREPLY_InvalidMemoryRange;
+			break;
+		case DS_InvalidProcessID:
+			replyError = DSREPLY_InvalidProcessID;
+			break;
+		case DS_InvalidThreadID:
+			replyError = DSREPLY_InvalidThreadID;
+			break;
+		case DS_OSError:
+			replyError = DSREPLY_OSError;
+			break;
+		default:
+			replyError = DSREPLY_CWDSError;
+			break;
+		}
+		TRKCommandReply ack;
+		memset(&ack, 0, sizeof(ack));
+		ack.command = DSMSG_ReplyACK;
+		ack.length = sizeof(ack);
+		ack.error = replyError;
+		TRKWriteUARTN(&ack, sizeof(ack));
+		return DS_NoError;
+	}
+
+	MWTRACE(1, strings + 0x60);
+	result = fn_801EA854(buffer);
+	MWTRACE(1, strings + 0x80, result);
+	return result;
 }
 
 extern "C" int TRKDoSupportMask()
@@ -259,7 +403,47 @@ extern "C" void fn_801EC4B8(u8* param_1, int param_2)
 	MWTRACE(8, lbl_80202FC4);
 }
 
-extern "C" int fn_801EC670(int param_1, int* param_2)
+/**
+ * Asks the debugger on the PC to move the position in an open file. Gives the new position (-1 if there is no answer)
+ * and the DSIOResult, and returns the DSError of the exchange.
+ */
+extern "C" int TRKRequestPositionFile(int file, int* position, u8 mode, int* ioResult)
+{
+	int err;
+	TRKFileReply* reply;
+	int replyId;
+	int requestId;
+	void* requestBuffer;
+	TRKPositionFileMessage msg;
+
+	memset(&msg, 0, sizeof(msg));
+	msg.command = DSMSG_PositionFile;
+	msg.length = sizeof(msg);
+	msg.file = file;
+	msg.position = *position;
+	msg.mode = mode;
+	err = TRKGetFreeBuffer(&requestId, &requestBuffer);
+	if (err == DS_NoError) {
+		err = TRKAppendBuffer_ui8(requestBuffer, (u8*)&msg, sizeof(msg));
+	}
+	if (err == DS_NoError) {
+		*ioResult = DS_IONoError;
+		*position = -1;
+		err = TRKSendRequest(requestBuffer, &replyId, 3, 3, 0);
+		if (err == DS_NoError) {
+			reply = (TRKFileReply*)TRKGetBuffer(replyId);
+			if (reply != 0) {
+				*ioResult = reply->ioResult;
+				*position = reply->position;
+			}
+		}
+		TRKReleaseBuffer(replyId);
+	}
+	TRKReleaseBuffer(requestId);
+	return err;
+}
+
+extern "C" int TRKRequestCloseFile(int param_1, int* param_2)
 {
 	int err;
 	int* p;
@@ -284,7 +468,7 @@ extern "C" int fn_801EC670(int param_1, int* param_2)
 	}
 	if (err == 0) {
 		*param_2 = 0;
-		err = fn_801EC874(buf, &handle2, 3, 3, 0);
+		err = TRKSendRequest(buf, &handle2, 3, 3, 0);
 		if (err == 0) {
 			p = (int*)TRKGetBuffer(handle2);
 			if (err == 0) {
@@ -297,3 +481,125 @@ extern "C" int fn_801EC670(int param_1, int* param_2)
 	return err;
 }
 
+extern "C" unsigned long fn_801E6840(const char* str);
+/**
+ * Asks the debugger on the PC to open a file. Gives the file's handle (0 if it can't be asked) and the DSIOResult,
+ * and returns the DSError of the exchange.
+ * Bug: when no answer comes, reply is read without having been set.
+ */
+extern "C" int TRKRequestOpenFile(const char* name, u8 mode, int* file, int* ioResult)
+{
+	int err;
+	TRKFileReply* reply;
+	int replyId;
+	int requestId;
+	void* requestBuffer;
+	TRKOpenFileMessage msg;
+
+	memset(&msg, 0, sizeof(msg));
+	*file = 0;
+	msg.command = DSMSG_OpenFile;
+	msg.length = sizeof(msg) + fn_801E6840(name) + 1; // strlen
+	msg.mode = mode;
+	msg.nameLength = fn_801E6840(name) + 1;
+
+	TRKGetFreeBuffer(&requestId, &requestBuffer);
+	err = TRKAppendBuffer_ui8(requestBuffer, (u8*)&msg, sizeof(msg));
+	if (err == DS_NoError) {
+		err = TRKAppendBuffer_ui8(requestBuffer, (const u8*)name, fn_801E6840(name) + 1);
+	}
+
+	if (err == DS_NoError) {
+		*ioResult = DS_IONoError;
+		err = TRKSendRequest(requestBuffer, &replyId, 7, 3, 0);
+		if (err == DS_NoError) {
+			reply = (TRKFileReply*)TRKGetBuffer(replyId);
+		}
+		*ioResult = reply->ioResult;
+		*file = reply->file;
+		TRKReleaseBuffer(replyId);
+	}
+	TRKReleaseBuffer(requestId);
+	return err;
+}
+
+extern "C" int fn_801EA854(void*);
+extern "C" int TRKTestForPacket(void);
+extern "C" int TRKSetBufferPosition(void*, u32);
+extern "C" void TRKProcessInput(int);
+#pragma inline_depth(0)
+extern "C" int TRKSendRequest(void* msgBuf, int* bufferId, int p1, int p2, int p3)
+{
+	int error = DS_NoError;
+	MessageBuffer* buffer;
+	u32 counter;
+	int count;
+	u8 msgCmd;
+	int msgReplyError;
+	BOOL badReply = TRUE;
+
+	*bufferId = -1;
+
+	for (count = p2 + 1; count != 0 && *bufferId == -1 && error == DS_NoError; count--) {
+		MWTRACE(1, "Calling MessageSend\n");
+		error = fn_801EA854(msgBuf);
+		if (error == DS_NoError) {
+			if (p3) {
+				counter = 0;
+			}
+
+			while (TRUE) {
+				do {
+					*bufferId = TRKTestForPacket();
+					if (*bufferId != -1)
+						break;
+				} while (!p3 || ++counter < 79999980);
+
+				if (*bufferId == -1)
+					break;
+
+				badReply = 0;
+
+				buffer = (MessageBuffer*)TRKGetBuffer(*bufferId);
+				TRKSetBufferPosition(buffer, 0);
+				fn_801EC4B8(&buffer->data[0], buffer->length);
+				msgCmd = buffer->data[4];
+				MWTRACE(1, "msg_command : 0x%02x hdr->cmdID 0x%02x\n", msgCmd, msgCmd);
+
+				if (msgCmd >= DSMSG_ReplyACK)
+					break;
+
+				TRKProcessInput(*bufferId);
+				*bufferId = -1;
+			}
+
+			if (*bufferId != -1) {
+				if (buffer->length < 0x40) {
+					badReply = TRUE;
+				}
+				if (error == DS_NoError && !badReply) {
+					msgReplyError = buffer->data[8];
+					MWTRACE(1, "msg_error : 0x%02x\n", msgReplyError);
+				}
+				if (error == DS_NoError && !badReply) {
+					if ((int)msgCmd != DSMSG_ReplyACK || msgReplyError != DSREPLY_NoError) {
+						MWTRACE(8, "RequestSend : Bad ack or non ack received msg_command : 0x%02x msg_error 0x%02x\n", msgCmd,
+						        msgReplyError);
+						badReply = TRUE;
+					}
+				}
+				if (error != DS_NoError || badReply) {
+					TRKReleaseBuffer(*bufferId);
+					*bufferId = -1;
+				}
+			}
+		}
+	}
+
+	if (*bufferId == -1) {
+		error = DS_Error800;
+	}
+
+	return error;
+}
+#pragma inline_depth(8)

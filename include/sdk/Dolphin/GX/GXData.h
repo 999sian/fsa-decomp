@@ -109,6 +109,7 @@ typedef struct _GXData {
 	u32 genMode; // _204
 
 	// Texture regions
+	// Default texture cache regions, one for each texture map (set up in GXInit, picked by __GXDefaultTexRegionCallback).
 	GXTexRegion TexRegions0[GX_MAX_TEXMAP]; // _208
 	GXTexRegion TexRegions1[GX_MAX_TEXMAP]; // _288
 	GXTexRegion TexRegions2[GX_MAX_TEXMAP]; // _308
@@ -172,6 +173,16 @@ extern void* __peReg;
 #define GX_PE_ADDR  (0x0C001000)
 #define GX_PI_ADDR  (0x0C003000)
 #define GX_MEM_ADDR (0x0C004000)
+
+// Register offsets, in 16-bit units.
+#define GX_CP_ENABLE_REG 1 // command processor control: FIFO reading, linking and interrupts
+#define GX_CP_CLEAR_REG  2 // write GX_CP_CLEAR_* to clear the FIFO interrupts
+
+#define GX_CP_CLEAR_OVERFLOW  1
+#define GX_CP_CLEAR_UNDERFLOW 2
+
+#define GX_MEM_PE_COUNT_HI_REG 0x27 // count of the pixel engine's memory requests
+#define GX_MEM_PE_COUNT_LO_REG 0x28
 
 // i hate writing out the damn volatile shit so many times
 #define GX_GET_MEM_REG(offset) (*(vu16*)((vu16*)(__memReg) + (offset)))
