@@ -3,8 +3,9 @@
 
 #include "types.h"
 
-extern "C" void fn_80150490(u32 studio);
-extern "C" void fn_80157F98(u32 studio)
+extern "C" void salDeactivateStudio(u32 studio);
+// Switches a studio off (DSPstudioinfo::state = 0). Only the low byte of `studio` is used.
+extern "C" void hwDeactivateStudio(u32 studio)
 {
-    fn_80150490(studio);
+    salDeactivateStudio(studio);
 }

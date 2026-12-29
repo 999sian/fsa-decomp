@@ -8,6 +8,10 @@
 extern "C" {
 #endif // ifdef __cplusplus
 
+// Command that ties a wireless controller to its receiver; the rest of the word is its SI_WIRELESS_* ID.
+#define SI_COMMAND_PROBE_DEVICE (0x4D << 24) // asks for a WaveBird; also holds the channel and the 14-bit wireless ID
+#define SI_COMMAND_FIX_DEVICE (0x4E << 24)
+
 ///////////////// SI TYPES /////////////////
 // SI callback function type.
 typedef void (*SICallback)(s32 chan, u32 sr, OSContext* context);
@@ -33,20 +37,20 @@ typedef struct SIControl {
 	SICallback callback; // _10
 } SIControl;
 
-// Struct to set and store flags (size 0x4).
+// Fields of the SI_CC_STAT register (size 0x4).
 typedef struct SICommFlags {
-	u32 tcint : 1;
-	u32 tcintmsk : 1;
-	u32 comerr : 1;
-	u32 rdstint : 1;
-	u32 rdstintmsk : 1;
+	u32 tcint : 1;      // transfer complete interrupt; write 1 to clear it
+	u32 tcintmsk : 1;   // enables the transfer complete interrupt
+	u32 comerr : 1;     // the transfer failed, SI_STAT says why
+	u32 rdstint : 1;    // read status interrupt: a polled channel has answered
+	u32 rdstintmsk : 1; // enables the read status interrupt
 	u32 pad0 : 4;
-	u32 outlngth : 7;
+	u32 outlngth : 7; // bytes to send, 0 for 128
 	u32 pad1 : 1;
-	u32 inlngth : 7;
+	u32 inlngth : 7; // bytes to receive, 0 for 128
 	u32 pad2 : 5;
 	u32 channel : 2;
-	u32 tstart : 1;
+	u32 tstart : 1; // write 1 to start the transfer; stays 1 until it's over
 } SICommFlags;
 
 // Union to control setting flags or overall word value (size 0x4).

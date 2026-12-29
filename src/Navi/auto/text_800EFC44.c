@@ -1,4 +1,5 @@
 #include "types.h"
+#include "Navi/d_save.h"
 // Navi Trackers (framework.dol) code that had no source file yet.
 // .text 0x800efc44-0x800f2894 (21 functions). split_file divides it into the game's real files.
 
@@ -24,6 +25,18 @@ struct SaveMgr_800F0C44 {
     u8 pad[0x258];
     SaveSlot_800F0C44 slots[1];
 };
+/**
+ * Finds the place (from 0) a new score takes in one of a course's rankings, behind the scores that are as good.
+ * Returns -1 if it doesn't get in; it has to beat the last place for that.
+ */
+extern "C" int NaviSave_getRankingPlace(NaviSaveData* save, int ranking, int course, u16 score) {
+    if (score <= save->rankingScores[ranking][course][NAVI_RANKING_PLACE_NUM - 1]) return -1;
+    if (score > save->rankingScores[ranking][course][0]) return 0;
+    for (int place = NAVI_RANKING_PLACE_NUM - 1; place >= 0; --place) {
+        if (save->rankingScores[ranking][course][place] >= score) return place + 1;
+    }
+}
+
 extern "C" s32 fn_800F0C44(void* param_1, s32 p, s32 idx) {
     p += idx * 0x9c4;
     memcpy((void*)(p + 0x258), lbl_802B7CA0, 0x9b8);
@@ -137,6 +150,43 @@ extern "C" void fn_800F0F34(u8* p) {
     lbl_802FF1FC = 0;
 }
 
+static inline void setPoint_800F1C74(s16* pos, s16 x, s16 y) {
+    pos[0] = x;
+    pos[1] = y;
+}
+extern u16 (*lbl_8028C410[])[2];
+extern s16 (*lbl_8028C440[])[2];
+extern "C" void fn_8009D0D8(s16*);
+extern "C" u8 fn_800F2790(void*, s16*);
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" void fn_800F1C74(u8* p, int stage) {
+    int i;
+    u16 (*entry)[2] = lbl_8028C410[stage];
+    s16 (*base)[2] = lbl_8028C440[stage];
+    for (i = 0; i < 16; entry++, i++) {
+        u16 index = (*entry)[0];
+        if (index == 0xff) break;
+        s16 pos[2];
+        setPoint_800F1C74(pos, base[index][0], base[index][1]);
+        u16 offset = (*entry)[1];
+        s16 delta[2];
+        delta[0] = (offset & 63) * 8;
+        delta[1] = ((offset >> 8) & 63) * 8;
+        pos[0] += delta[0];
+        pos[1] += delta[1];
+        setPoint_800F1C74((s16*)(p + 8 + i*4), pos[0], pos[1]);
+        fn_8009D0D8(pos);
+        setPoint_800F1C74((s16*)(p + 0x48 + i*4), pos[0], pos[1]);
+        s16 copy[2];
+        copy[0] = pos[0];
+        copy[1] = pos[1];
+        p[0xfc+i] = fn_800F2790(p, copy);
+        p[0x10c+i] = 0;
+    }
+    *(int*)(p + 0xcc) = i;
+}
+#pragma pop
 extern "C" u8 fn_800F26B0(u8* param_1, s32 param_2) {
     s32 v = *(s32*)(param_1 + 0xd8);
     s32 r = v % 5;

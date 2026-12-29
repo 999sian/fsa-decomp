@@ -1,7 +1,18 @@
 
 
+#define GX_WGPIPE_VOLATILE
 #include "types.h"
 #include "JSystem/J2D/J2DMatBlock.h"
+#include "dolphin/gx.h"
+#include "JSystem/J2D/J2DPane.h"
+#include "JSystem/JGadget/binary.h"
+#include "JSystem/J2D/J2DGrafContext.h"
+#include "stdarg.h"
+#include "JSystem/J2D/J2DPrint.h"
+#include "Navi/JSystem/J2DMatBlock.h"
+#include "JSystem/J2D/J2DMaterial.h"
+#include "JSystem/JUtility/JUTResource.h"
+#include "JSystem/J2D/J2DMaterialFactory.h"
 
 struct Link_80167A94 {
     Link_80167A94* next;
@@ -44,6 +55,43 @@ struct Owner_80174620 {
 extern const Rec_80174620 lbl_8020225C;
 
 struct RGB8_8017261C { u8 r, g, b; };
+struct Vec2_80168C60 { f32 x, y; };
+
+struct TransformInfo_80178C9C {
+    f32 sx, sy, sz;
+    s16 rx, ry, rz;
+    f32 tx, ty, tz;
+};
+
+struct AnmTransform_80178C9C {
+    virtual void vf0();
+    virtual void vf1();
+    virtual void getTransform(u16, TransformInfo_80178C9C*) const;
+};
+
+struct Pane_80178C9C {
+    virtual void vf0();
+    virtual void vf1();
+    virtual void vf2();
+    virtual void vf3();
+    virtual void vf4();
+    virtual void vf5();
+    virtual void vf6();
+    virtual void vf7();
+    virtual void vf8();
+    virtual void calcMtx();
+
+    u16 mAnimPaneIndex;
+    u8 pad_06[0xB2];
+    f32 mAngleX;
+    f32 mAngleY;
+    f32 mAngleZ;
+    u8 pad_C4[8];
+    f32 mScaleX;
+    f32 mScaleY;
+    f32 mOffsetX;
+    f32 mOffsetY;
+};
 
 struct VObj_80174F08 {
     virtual void vf0();
@@ -76,7 +124,8 @@ struct VObj_80178E10 {
 extern "C" s32 fn_80166A54(void);
 extern "C" void fn_801667B4(void* a, u32 b, u32 c, u32 d);
 extern "C" void fn_80166970(void* a, u32 b, u32 c, u32 d);
-extern "C" void fn_80176728(void* self, void* other, u8 b, u32 unused, u32 c, u32 d, f32* f);
+extern "C" void JSUPtrList_append(void*, void*);
+extern "C" void fn_80176728(J2DPane* self, J2DPane* parent, bool isVisible, u64 tag, const JGeometry::TBox2f& box);
 extern "C" void fn_801768C8(void* self, u32 a, u32 b, u32 c);
 struct Rgba4_80166424 {
     u8 r;
@@ -91,6 +140,23 @@ extern "C" u32 lbl_8030238C;
 typedef void VFn_80169B1C(u32*, int);
 extern "C" void fn_80172264(void* p);
 extern "C" void* fn_801721FC(void* self);
+extern "C" void fn_801721F0(u8* p);
+extern "C" void fn_80172464(void);
+extern "C" void fn_80172444(void);
+extern "C" void fn_80092F7C(void);
+extern "C" void fn_8017215C(void);
+extern "C" void fn_801E0DB8(void* ptr, void* ctor, void* dtor, u32 size, u32 count);
+extern void* lbl_80298B14[];
+extern void* lbl_80298A58[];
+// Element constructors of the J2DTevBlock arrays
+extern "C" void fn_80092F7C();
+extern "C" void fn_8017215C();
+extern "C" void fn_801721F0(u8* p);
+extern "C" void fn_80172444();
+extern "C" void fn_80172464(void);
+extern "C" void fn_801E0DB8(void* arr, void* ctor, void* dtor, u32 size, u32 n); // __construct_array
+extern "C" void* lbl_80298980[];
+extern "C" void* lbl_80298B14[];
 extern "C" char lbl_80202278[];
 extern "C" u8 lbl_80301AC8[2];
 extern "C" void* fn_801749F0(void* p, void* q);
@@ -460,7 +526,7 @@ extern "C" void fn_80166C70(void* param_1) {
 }
 #pragma dont_inline reset
 
-extern "C" u32 fn_80166D3C(void** param_1, void* param_2) {
+extern "C" u32 JSUPtrList_prepend(void** param_1, void* param_2) {
     u32 uVar1 = (*(void**)((u8*)param_2 + 4) == nullptr);
     if (!uVar1) {
         uVar1 = fn_80166FC4(*(void**)((u8*)param_2 + 4), param_2);
@@ -527,6 +593,7 @@ extern "C" void* fn_80167074(void* ptr, s16 param_2) {
 }
 #pragma dont_inline reset
 
+#pragma dont_inline on
 extern "C" void read__14JSUInputStreamFPvl(UnkVObj_801670D0* self, u32 unused, s32 n)
 {
     s32 v = self->vf5();
@@ -534,6 +601,7 @@ extern "C" void read__14JSUInputStreamFPvl(UnkVObj_801670D0* self, u32 unused, s
         *((u8*)self + 4) |= 1;
     }
 }
+#pragma dont_inline reset
 
 extern "C" s32 fn_80167128(UnkVObj_80167128* self, s32 n)
 {
@@ -687,6 +755,33 @@ extern "C" void* fn_80167880(void* ptr, s16 param_2) {
     return ptr;
 }
 
+#pragma use_lmw_stmw off
+extern "C" bool fn_801678C8(JGadget::binary::TParse_header_block* self, const void** ppData, u32 flags) {
+    u32 count, size;
+    if (ppData == nullptr || *ppData == nullptr) {
+        return false;
+    }
+    bool check, result;
+    result = check = false;
+    check = self->checkNext(ppData, &count, flags);
+    result = check;
+    if (!(flags & 1) && !check) {
+        return check;
+    }
+    while (count > 0) {
+        check = false;
+        if (self->parseBlock_next(ppData, &size, flags) && result) {
+            check = true;
+        }
+        result = check;
+        if (!(flags & 2) && !check) {
+            return check;
+        }
+        count--;
+    }
+    return result;
+}
+#pragma use_lmw_stmw reset
 extern "C" void* fn_801679DC(void* ptr, s16 param_2) {
     if (ptr != nullptr && param_2 > 0) {
         fn_8015AB1C(ptr);
@@ -725,44 +820,103 @@ extern "C" void fn_80167A94(List_80167A94* self, u32* arg1) {
     }
 }
 
+extern "C" void* fn_8015A90C(u32 size); // operator new
+extern f32 lbl_80301A78; // 0.0f
+// GXPosition3f32 with plain value parameters, as in the SDK's GXFifo.h.
+static inline void NaviPosition3f32(f32 x, f32 y, f32 z) {
+    GXWGFifo.f32 = x;
+    GXWGFifo.f32 = y;
+    GXWGFifo.f32 = z;
+}
+// JGadget::TVector_pointer_void
+struct NaviPointerVector {
+    u32 mAllocator;
+    u32* mBegin;
+    u32* mEnd;
+    u32 mCapacity;
+    u32 (*mExtend)(u32 capacity, u32 size, u32 count);
+
+    // Frees the buffer it holds when it goes out of scope.
+    struct Deallocator {
+        NaviPointerVector* mOwner;
+        u32* mBuffer;
+        Deallocator(NaviPointerVector* owner, u32* buffer) : mOwner(owner), mBuffer(buffer) {}
+        ~Deallocator() { fn_8015AB1C(mBuffer); }
+    };
+
+    u32* end() { return mEnd; }
+    u32 size() const {
+        if (mBegin == nullptr) {
+            return 0;
+        }
+        return mEnd - mBegin;
+    }
+    u32 getExtendedSize(u32 count) const {
+        u32 oldSize = size();
+        u32 needed = oldSize + count;
+        u32 extended = mExtend(mCapacity, oldSize, count);
+        return needed > extended ? needed : extended;
+    }
+    static u32* copyBackward(u32* first, u32* last, u32* dst) {
+        while (last > first) {
+            *--dst = *--last;
+        }
+        return dst;
+    }
+    static void destroyRange(u32* first, u32* last) {
+        for (; first != last; ++first) {
+        }
+    }
+    static u32* copy(u32* first, u32* last, u32* dst) {
+        for (; first < last; ++first, ++dst) {
+            *dst = *first;
+        }
+        return dst;
+    }
+    void destroy(u32* first) {
+        for (; first != mEnd; ++first) {
+        }
+    }
+    u32* erase(u32* first, u32* last) {
+        u32* it = copy(last, mEnd, first);
+        destroy(it);
+        mEnd = it;
+        return first;
+    }
+    void clear() { erase(mBegin, mEnd); }
+};
+inline void NaviPointerVector_dt(NaviPointerVector* self) {
+    if (self != nullptr) {
+        self->clear();
+        fn_8015AB1C(self->mBegin);
+    }
+}
+
 extern "C" s32 fn_80167B7C(void* a, s32 b) { return b << 1; }
 
+extern "C" void* fn_80167BB0(NaviPointerVector* self, s16 flag) {
+    if (self != nullptr) {
+        NaviPointerVector_dt(self);
+        if (flag > 0) {
+            fn_8015AB1C(self);
+        }
+    }
+    return self;
+}
+
 extern "C" void fn_80168280(void);
-extern "C" void* fn_80167E08(void);
+extern "C" u32* fn_80167E08(NaviPointerVector* self, u32* pos, u32 count);
 extern "C" void fn_80167CB8(void) {
     fn_80168280();
 }
 
-extern "C" void* fn_80167CD8(u8* param_1, u32* param_2, u32* param_3) {
-    u32* dst = param_2;
-    u32 n = ((u32)*(u32**)(param_1 + 8) + 3 - (u32)param_3) >> 2;
-    if (param_3 < *(u32**)(param_1 + 8)) {
-        for (u32 i = n >> 3; i != 0; i--) {
-            dst[0] = param_3[0];
-            dst[1] = param_3[1];
-            dst[2] = param_3[2];
-            dst[3] = param_3[3];
-            dst[4] = param_3[4];
-            dst[5] = param_3[5];
-            dst[6] = param_3[6];
-            dst[7] = param_3[7];
-            param_3 += 8;
-            dst += 8;
-        }
-        n &= 7;
-        for (; n != 0; n--) {
-            *dst++ = *param_3++;
-        }
-    }
-    for (u32* p = dst; p != *(u32**)(param_1 + 8); p++) {
-    }
-    *(u32**)(param_1 + 8) = dst;
-    return param_2;
+extern "C" u32* fn_80167CD8(NaviPointerVector* self, u32* first, u32* last) {
+    return self->erase(first, last);
 }
 
 extern "C" void fn_80167D90(u8* param_1, u32 param_2, u32 param_3, u32* param_4) {
     if (param_3 != 0) {
-        u32* p = (u32*)fn_80167E08();
+        u32* p = fn_80167E08((NaviPointerVector*)param_1, (u32*)param_2, param_3);
         if (p != *(u32**)(param_1 + 8)) {
             u32 v = *param_4;
             for (u32 i = param_3; i != 0; i--) {
@@ -775,6 +929,159 @@ extern "C" void fn_80167D90(u8* param_1, u32 param_2, u32 param_3, u32* param_4)
     }
 }
 
+#pragma use_lmw_stmw off
+extern "C" u32* fn_80167E08(NaviPointerVector* self, u32* pos, u32 count) {
+    // The integer copies of the positions keep them apart from the pointers they come from.
+    u32 first = (u32)pos;
+    u32* dst;
+    u32* end;
+    u32* src2;
+    if (count == 0) {
+        return pos;
+    }
+    if (count + self->size() <= self->mCapacity) {
+        u32* newEnd = (u32*)first + count;
+        if (newEnd < self->mEnd) {
+            u32* src = self->mEnd - count;
+            NaviPointerVector::copy(src, self->mEnd, self->mEnd);
+            NaviPointerVector::copyBackward((u32*)first, src, self->mEnd);
+            NaviPointerVector::destroyRange((u32*)first, newEnd);
+            self->mEnd += count;
+            return pos;
+        } else {
+            NaviPointerVector::copy((u32*)first, self->mEnd, newEnd);
+            NaviPointerVector::destroyRange((u32*)first, self->mEnd);
+            self->mEnd += count;
+            return pos;
+        }
+    }
+    u32 capacity = self->getExtendedSize(count);
+    u32* buffer = (u32*)fn_8015A90C(capacity * sizeof(u32));
+    if (buffer == nullptr) {
+        return self->end();
+    }
+    NaviPointerVector::Deallocator deallocator(self, buffer);
+    u32* gap = NaviPointerVector::copy(self->mBegin, (u32*)first, buffer);
+    u32 inserted = (u32)gap;
+    dst = gap + count;
+    end = self->mEnd;
+    for (src2 = (u32*)first; src2 < end; ++src2, ++dst) {
+        *dst = *src2;
+    }
+    NaviPointerVector::destroyRange(self->mBegin, self->mEnd);
+    deallocator.mBuffer = self->mBegin;
+    self->mEnd = buffer + (count + (self->mEnd - self->mBegin));
+    self->mBegin = buffer;
+    self->mCapacity = capacity;
+    return (u32*)inserted;
+}
+
+extern "C" void fn_801688F0(J2DGrafContext* self, JUtility::TColor colorTL, JUtility::TColor colorTR, JUtility::TColor colorBR, JUtility::TColor colorBL) {
+    self->mColorTL = colorTL;
+    self->mColorTR = colorTR;
+    self->mColorBR = colorBR;
+    self->mColorBL = colorBL;
+
+    self->_B0.mType = 1;
+    self->_B0.mSrcFactor = 4;
+    self->_B0.mDestFactor = 5;
+    self->mLinePart.mType = 1;
+    self->mLinePart.mSrcFactor = 4;
+    self->mLinePart.mDestFactor = 5;
+    self->mBoxPart.mType = 1;
+    self->mBoxPart.mSrcFactor = 4;
+    self->mBoxPart.mDestFactor = 5;
+
+    if ((u8)u32(self->mColorTL) != 0xFF) {
+        return;
+    }
+    self->_B0.mType = 0;
+    self->_B0.mSrcFactor = 1;
+    self->_B0.mDestFactor = 0;
+
+    if ((u8)u32(self->mColorBR) != 0xFF) {
+        return;
+    }
+    self->mLinePart.mType = 0;
+    self->mLinePart.mSrcFactor = 1;
+    self->mLinePart.mDestFactor = 0;
+
+    if ((u8)u32(self->mColorTR) != 0xFF) {
+        return;
+    }
+    if ((u8)u32(self->mColorBL) != 0xFF) {
+        return;
+    }
+    self->mBoxPart.mType = 0;
+    self->mBoxPart.mSrcFactor = 1;
+    self->mBoxPart.mDestFactor = 0;
+}
+
+extern "C" void fn_801DA39C(s32 vtxfmt, s32 attr, s32 cnt, s32 type, u8 frac);
+extern "C" void fn_80168A38(u8* self, const f32* box) {
+    GXSetBlendMode((GXBlendMode)self[0xb6], (GXBlendFactor)self[0xb7], (GXBlendFactor)self[0xb8], GX_LO_SET);
+    GXLoadPosMtxImm((MtxPtr)(self + 0x80), 0);
+    fn_801DA39C(0, 9, 1, 4, 0);
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    NaviPosition3f32(box[0], box[1], 0.0f);
+    GXColor1u32(*(u32*)(self + 0x24));
+    NaviPosition3f32(box[2], box[1], 0.0f);
+    GXColor1u32(*(u32*)(self + 0x28));
+    NaviPosition3f32(box[2], box[3], 0.0f);
+    GXColor1u32(*(u32*)(self + 0x30));
+    NaviPosition3f32(box[0], box[3], 0.0f);
+    GXColor1u32(*(u32*)(self + 0x2c));
+    GXEnd();
+    fn_801DA39C(0, 9, 1, 3, 0);
+}
+
+extern "C" void fn_80168B40(u8* self, const f32* box) {
+    GXSetBlendMode((GXBlendMode)self[0xb6], (GXBlendFactor)self[0xb7], (GXBlendFactor)self[0xb8], GX_LO_SET);
+    GXLoadPosMtxImm((MtxPtr)(self + 0x80), 0);
+    fn_801DA39C(0, 9, 1, 4, 0);
+    GXBegin(GX_LINESTRIP, GX_VTXFMT0, 5);
+    NaviPosition3f32(box[0], box[1], 0.0f);
+    GXColor1u32(*(u32*)(self + 0x24));
+    NaviPosition3f32(box[2], box[1], 0.0f);
+    GXColor1u32(*(u32*)(self + 0x28));
+    NaviPosition3f32(box[2], box[3], 0.0f);
+    GXColor1u32(*(u32*)(self + 0x30));
+    NaviPosition3f32(box[0], box[3], 0.0f);
+    GXColor1u32(*(u32*)(self + 0x2c));
+    NaviPosition3f32(box[0], box[1], 0.0f);
+    GXColor1u32(*(u32*)(self + 0x24));
+    GXEnd();
+    fn_801DA39C(0, 9, 1, 3, 0);
+}
+
+#pragma dont_inline on
+extern "C" void fn_80168C60(u8* self, Vec2_80168C60 pos) {
+    struct Helper {
+        void line(u8* s, Vec2_80168C60 start, Vec2_80168C60 end) {
+            GXSetBlendMode((GXBlendMode)s[0xb3], (GXBlendFactor)s[0xb4], (GXBlendFactor)s[0xb5], GX_LO_SET);
+            GXLoadPosMtxImm((MtxPtr)(s + 0x80), 0);
+            fn_801DA39C(0, 9, 1, 4, 0);
+            GXBegin(GX_LINES, GX_VTXFMT0, 2);
+            *(volatile f32*)0xCC008000 = start.x;
+            *(volatile f32*)0xCC008000 = start.y;
+            *(volatile f32*)0xCC008000 = 0.0f;
+            *(volatile u32*)0xCC008000 = *(u32*)(s + 0x24);
+            *(volatile f32*)0xCC008000 = end.x;
+            *(volatile f32*)0xCC008000 = end.y;
+            *(volatile f32*)0xCC008000 = lbl_80301A78;
+            *(volatile u32*)0xCC008000 = *(u32*)(s + 0x2c);
+            fn_801DA39C(0, 9, 1, 3, 0);
+        }
+    };
+
+    Helper h;
+    h.line(self, *(Vec2_80168C60*)(self + 0x38), pos);
+    *(f32*)(self + 0x38) = pos.x;
+    *(f32*)(self + 0x3c) = pos.y;
+}
+#pragma dont_inline reset
+
+#pragma use_lmw_stmw reset
 extern "C" void fn_8015AB1C(void* ptr);
 extern void* lbl_80298520[];
 extern "C" void* fn_80168D68(void* ptr, s16 param_2) {
@@ -802,6 +1109,7 @@ extern "C" void fn_80168E00(void)
 }
 
 extern "C" void fn_801682D8(void* p, f32 a, f32 b, f32 c, f32 d);
+extern "C" void fn_80168A0C(void* p, u8 v);
 extern "C" void* lbl_80298574[];
 extern "C" f32 lbl_80301A90;
 extern "C" void* fn_80168E64(void* self, f32 unused0, f32 unused1, f32 a, f32 b, f32 c, f32 d) {
@@ -828,27 +1136,65 @@ extern "C" void* fn_80168E64(void* self, f32 unused0, f32 unused1, f32 a, f32 b,
     return self;
 }
 
-extern "C" void fn_801688F0(void* p, u32* a, u32* b, u32* c, u32* d);
-extern "C" void fn_80168A0C(void* p, s32 v);
-extern "C" void fn_80168B40(void* p, s32 v);
-extern "C" void fn_801693F4(void* a, s32* b, s32 c) {
-    s32 vals[5];
+#pragma fp_contract off
+extern "C" void fn_80169010(J2DOrthoGraph* self, JGeometry::TBox2<f32>* param_0, const JGeometry::TBox2<f32>* param_1) {
+    f32 widthPower = self->getWidthPower();
+    f32 heightPower = self->getHeightPower();
+    f32 ix = self->mBounds.i.x >= 0 ? self->mBounds.i.x : 0;
+    f32 iy = self->mBounds.i.y >= 0 ? self->mBounds.i.y : 0;
+    f32 f0 = ix + widthPower * (param_1->i.x - self->mOrtho.i.x);
+    f32 f2 = ix + widthPower * (param_1->f.x - self->mOrtho.i.x);
+    f32 f1 = iy + heightPower * (param_1->i.y - self->mOrtho.i.y);
+    f32 f3 = iy + heightPower * (param_1->f.y - self->mOrtho.i.y);
+    param_0->set(f0, f1, f2, f3);
+    param_0->intersect(self->mScissorBounds);
+}
+
+extern "C" void fn_8016912C(f32 param_0, f32 param_1, f32 param_2, f32 param_3, JUtility::TColor color, int line_width) {
+    struct Base {
+        void** vt;
+        u8 pad[0xb8];
+        Base(f32 a, f32 b, f32 c, f32 d) { fn_801682D8(this, a, b, c, d); }
+        ~Base() { vt = lbl_80298520; }
+        void setLineWidth(u8 w) { fn_80168A0C(this, w); }
+        void setColor(JUtility::TColor c) { fn_801688F0((J2DGrafContext*)this, c, c, c, c); }
+        void moveTo(JGeometry::TVec2f pos) { *(JGeometry::TVec2f*)((u8*)this + 0x38) = pos; }
+        void moveTo(f32 x, f32 y) { moveTo(JGeometry::TVec2f(x, y)); }
+        void lineTo(f32 x, f32 y) {
+            struct LocalVec : Vec2_80168C60 {
+                LocalVec(f32 ix, f32 iy) { x = ix; y = iy; }
+            };
+            fn_80168C60((u8*)this, LocalVec(x, y));
+        }
+    };
+    struct Derived : Base {
+        u8 pad2[0x18];
+        Derived() : Base(0.0f, 0.0f, 0.0f, 0.0f) {
+            vt = lbl_80298574;
+            ((VObj_801693F4*)this)->vf7();
+        }
+        ~Derived() { vt = lbl_80298574; }
+    };
+    Derived oGrph;
+    oGrph.setLineWidth(line_width);
+    oGrph.setColor(color);
+    oGrph.moveTo(param_0, param_1);
+    oGrph.lineTo(param_2, param_3);
+}
+
+#pragma fp_contract reset
+extern "C" void fn_80168B40(u8* self, const f32* box);
+extern "C" void fn_801693F4(void* a, u32* b, s32 c) {
     Obj_801693F4 obj;
     Obj_801693F4* p = &obj;
-    s32 v;
 
     fn_801682D8(p, lbl_80301A90, lbl_80301A90, lbl_80301A90, lbl_80301A90);
     p->vt = lbl_80298574;
     ((VObj_801693F4*)p)->vf7();
-    v = *b;
-    vals[4] = v;
-    vals[3] = v;
-    vals[2] = v;
-    vals[1] = v;
-    vals[0] = v;
-    fn_801688F0(p, (u32*)&vals[0], (u32*)&vals[1], (u32*)&vals[2], (u32*)&vals[3]);
+    JUtility::TColor color(*b);
+    fn_801688F0((J2DGrafContext*)p, (u32)color, (u32)color, (u32)color, (u32)color);
     fn_80168A0C(p, c);
-    fn_80168B40(p, (s32)a);
+    fn_80168B40((u8*)p, (const f32*)a);
     p->vt = lbl_80298574;
     p->vt = lbl_80298520;
 }
@@ -950,6 +1296,41 @@ extern "C" int fn_801699F4()
 	return 0;
 }
 
+extern "C" void fn_8016AD10(u8*);
+extern "C" void fn_8016AD30(u8*);
+extern "C" void fn_8016AE2C(void*);
+extern "C" void fn_8016AFCC(void*);
+extern "C" void fn_801720B8(void*);
+extern "C" u8 lbl_80298BE0[];
+extern "C" u8 lbl_80301AD0[4];
+extern "C" void* fn_801699FC(u8* self) {
+    extern u16 lbl_80301ADE;
+    *(void**)self = lbl_80298644;
+    *(void**)(self + 0x24) = lbl_80298660;
+    fn_801E0DB8(self + 0x10, (void*)fn_80092F7C, 0, 4, 2);
+    fn_801E0DB8(self + 0x1a, (void*)fn_8016AD30, 0, 2, 4);
+    fn_8016AE2C(self + 0x10);
+    *(void**)(self + 0x6c) = lbl_80298BE0;
+    fn_801E0DB8(self + 0x2c, (void*)fn_8016AD10, 0, 4, 8);
+    fn_8016AFCC(self + 0x28);
+    *(u16*)(self + 0x78) = lbl_80301ADE;
+    self[0x7a] = 0;
+    self[0x7b] = 0;
+    self[0x7c] = lbl_80301AD0[0];
+    self[0x7d] = lbl_80301AD0[1];
+    self[0x7e] = lbl_80301AD0[2];
+    self[0x7f] = lbl_80301AD0[3];
+    fn_801720B8(self + 0x78);
+    *(u32*)(self + 4) = 0;
+    *(u16*)(self + 0xc) = 0xffff;
+    *(u32*)(self + 0x70) = 0;
+    *(u32*)(self + 0x74) = 0;
+    *(u32*)(self + 0x84) = 0;
+    *(u32*)(self + 8) = 1;
+    self[0xe] = 1;
+    return self;
+}
+
 extern "C" u32* fn_80169B1C(u32* self, short param_2)
 {
     if (self != NULL) {
@@ -1013,6 +1394,25 @@ extern "C" void fn_80169FEC(void* param_1)
             *(u16*)(p + 0x40) = 0xFFFF;
         }
         *(void**)((u8*)param_1 + 0x84) = p;
+    }
+}
+
+extern "C" void fn_8016A0B4(J2DMaterial* self, J2DAnmColor* animation) {
+    if (animation == nullptr && self->mAnmPtr == nullptr) {
+        return;
+    }
+    self->makeAnmPointer();
+    self->mAnmPtr->mColorAnm = animation;
+    self->mAnmPtr->mColorIds[0] = 0xFFFF;
+    if (animation != nullptr) {
+        u16 materialNum = animation->getUpdateMaterialNum();
+        u16 index = self->mIndex;
+        for (u16 i = 0; i < materialNum; i++) {
+            if (index == animation->getUpdateMaterialID(i)) {
+                self->mAnmPtr->mColorIds[0] = i;
+                return;
+            }
+        }
     }
 }
 
@@ -1179,16 +1579,85 @@ extern "C" void fn_8016AFCC(void* p) {
     }
 }
 
+extern "C" void fn_80169510(J2DTexMtx*);
+extern "C" void fn_8016B200(J2DTexGenBlock* self, u32 index, J2DTexMtx& mtx) {
+    if (self->mTexMtxes[index] == nullptr) {
+        self->mTexMtxes[index] = new J2DTexMtx(mtx.getTexMtxInfo());
+        if (self->mTexMtxes[index] == nullptr) {
+            return;
+        }
+    } else {
+        self->mTexMtxes[index]->setTexMtxInfo(mtx.getTexMtxInfo());
+    }
+    fn_80169510(self->mTexMtxes[index]);
+}
+
 extern "C" int fn_8016B410()
 {
 	return 0;
 }
 
 extern "C" void fn_80177728(void* self, f32* rect);
+extern "C" void* fn_80178494(void* self);
 extern "C" void fn_80177C20(void* self, f32 c);
 extern "C" int fn_8016B418()
 {
 	return 0;
+}
+
+extern "C" void* fn_8016B420(void* self) {
+    u8* p = (u8*)self;
+    *(void**)p = lbl_80298B14;
+    *(void**)p = lbl_80298A58;
+    fn_801E0DB8(p + 0x8, (void*)&fn_80172444, nullptr, 4, 1);
+    fn_801E0DB8(p + 0xc, (void*)&fn_80172464, nullptr, 8, 4);
+    fn_801E0DB8(p + 0x2c, (void*)&fn_801721FC, nullptr, 8, 1);
+    fn_801E0DB8(p + 0x34, (void*)&fn_80092F7C, nullptr, 4, 4);
+    fn_801E0DB8(p + 0x46, (void*)&fn_801721F0, nullptr, 1, 4);
+    fn_801E0DB8(p + 0x4c, (void*)&fn_8017215C, nullptr, 4, 1);
+    *(u32*)(p + 0x50) = 0;
+    *(u8*)(p + 0x5c) = 0;
+    ((VObj_80174F08*)self)->vf0();
+    return self;
+}
+
+extern "C" void* __nw__FUl(u32);
+extern "C" void fn_80118C44(void*, const void*, u8);
+extern "C" void fn_80118DF0(void*, const void*, void*);
+extern "C" bool fn_8016B918(u8* self, u32 id, const void* timg, void* tlut) {
+    if (id != 0 || timg == nullptr) {
+        return false;
+    }
+
+    u8* tex = *(u8**)(self + 0x50);
+    if (tex != nullptr && *(void**)(tex + 0x20) != nullptr) {
+        return false;
+    }
+
+    if (tex == nullptr) {
+        u8* p = (u8*)__nw__FUl(0x40);
+        if (p != nullptr) {
+            *(void**)(p + 0x28) = nullptr;
+            fn_80118C44(p, timg, 0);
+            p[0x3b] &= 2;
+        }
+        *(u8**)(self + 0x50) = p;
+        if (*(u8**)(self + 0x50) == nullptr) {
+            return false;
+        }
+        if (tlut != nullptr) {
+            fn_80118DF0(*(u8**)(self + 0x50), timg, tlut);
+        }
+    } else if (tlut == nullptr) {
+        fn_80118C44(tex, timg, 0);
+    } else {
+        fn_80118DF0(tex, timg, tlut);
+    }
+
+    self[0x5c] = (self[0x5c] & 0x80) | 1;
+    *(void**)(self + 0x54) = nullptr;
+    *(u16*)(self + 4) = 0xFFFF;
+    return true;
 }
 
 extern "C" void fn_80118BD0(void*, int);
@@ -1315,6 +1784,25 @@ extern "C" void fn_8016C1F4(u8* p, int unused, u32 idx)
     }
 }
 
+extern "C" void* fn_8016C23C(u8* self) {
+    struct Obj {
+        virtual void initialize();
+    };
+    *(void**)self = lbl_80298B14;
+    *(void**)self = lbl_80298980;
+    fn_801E0DB8(self + 0xa, (void*)fn_80172444, 0, 4, 2);
+    fn_801E0DB8(self + 0x12, (void*)fn_80172464, 0, 8, 4);
+    fn_801E0DB8(self + 0x33, (void*)fn_801721FC, 0, 8, 2);
+    fn_801E0DB8(self + 0x44, (void*)fn_80092F7C, 0, 4, 4);
+    fn_801E0DB8(self + 0x58, (void*)fn_801721F0, 0, 1, 4);
+    fn_801E0DB8(self + 0x5c, (void*)fn_8017215C, 0, 4, 2);
+    *(u32*)(self + 0x64) = 0;
+    *(u32*)(self + 0x68) = 0;
+    *(u8*)(self + 0x78) = 0;
+    ((Obj*)self)->initialize();
+    return self;
+}
+
 extern "C" void* lbl_80298980[];
 extern "C" void* lbl_80298B14[];
 extern "C" void* fn_8016C34C(void* self, s16 param_2) {
@@ -1367,6 +1855,50 @@ extern "C" s32 fn_8016C774(void* self, u8 count) {
         i++;
     }
     return 1;
+}
+
+#pragma use_lmw_stmw off
+extern "C" bool fn_8016CB28(NaviJ2DTevBlock2* self, u32 id, NaviJUTTexture* tex)
+{
+    if (id >= 2 || tex == nullptr) {
+        return false;
+    }
+
+    u8 texNo = 0;
+    for (; texNo < 2; texNo++) {
+        if (self->textures[texNo] == nullptr || self->textures[texNo]->texInfo == nullptr) {
+            break;
+        }
+    }
+
+    if (texNo < id) {
+        return false;
+    }
+
+    if (texNo == 2) {
+        return false;
+    }
+
+    if (self->textures[1] != nullptr && self->textures[1]->texInfo == nullptr) {
+        if (self->ownedFlags & NAVI_J2D_OWNS_TEXTURE(1)) {
+            fn_80118BD0(self->textures[1], 1);
+        }
+
+        self->ownedFlags &= ~NAVI_J2D_OWNS_TEXTURE(1);
+    }
+
+    if (id == 0) {
+        self->textures[1] = self->textures[0];
+        self->palettes[1] = self->palettes[0];
+        self->texNo[1] = self->texNo[0];
+    }
+
+    self->textures[id] = tex;
+    self->palettes[id] = nullptr;
+    self->texNo[id] = NAVI_J2D_TEX_NO_NONE;
+    ((NaviJ2DTevBlock*)self)->shiftDeleteFlag(id, true);
+    self->ownedFlags &= ~NAVI_J2D_OWNS_TEXTURE(id);
+    return true;
 }
 
 #pragma use_lmw_stmw off
@@ -1507,6 +2039,27 @@ extern "C" void fn_8016D5BC(u8* p, int unused, u32 idx)
     if (obj != 0 && *(void**)(obj + 0x20) != 0) {
         fn_801191F0(obj);
     }
+}
+
+extern "C" void* fn_8016D604(u8* self) {
+    struct Obj {
+        virtual void initialize();
+    };
+    *(void**)self = lbl_80298B14;
+    *(void**)self = lbl_802988A8;
+    fn_801E0DB8(self + 0xe, (void*)fn_80172444, 0, 4, 4);
+    fn_801E0DB8(self + 0x1e, (void*)fn_80172464, 0, 8, 4);
+    fn_801E0DB8(self + 0x3f, (void*)fn_801721FC, 0, 8, 4);
+    fn_801E0DB8(self + 0x60, (void*)fn_80092F7C, 0, 4, 4);
+    fn_801E0DB8(self + 0x78, (void*)fn_801721F0, 0, 1, 4);
+    fn_801E0DB8(self + 0x7c, (void*)fn_8017215C, 0, 4, 4);
+    *(u32*)(self + 0x8c) = 0;
+    *(u32*)(self + 0x90) = 0;
+    *(u32*)(self + 0x94) = 0;
+    *(u32*)(self + 0x98) = 0;
+    *(u8*)(self + 0xb0) = 0;
+    ((Obj*)self)->initialize();
+    return self;
 }
 
 extern "C" void* fn_8016D71C(void* param_1, s16 param_2) {
@@ -1683,6 +2236,32 @@ extern "C" void fn_8016ED24(u8* p, int unused, u32 idx)
     }
 }
 
+extern "C" void *lbl_802987D0[];
+extern "C" void* fn_8016ED6C(u8* self) {
+    struct Obj {
+        virtual void initialize();
+    };
+    *(void**)self = lbl_80298B14;
+    *(void**)self = lbl_802987D0;
+    fn_801E0DB8(self + 0x16, (void*)fn_80172444, 0, 4, 8);
+    fn_801E0DB8(self + 0x36, (void*)fn_80172464, 0, 8, 4);
+    fn_801E0DB8(self + 0x57, (void*)fn_801721FC, 0, 8, 8);
+    fn_801E0DB8(self + 0x98, (void*)fn_80092F7C, 0, 4, 4);
+    fn_801E0DB8(self + 0xb8, (void*)fn_801721F0, 0, 1, 4);
+    fn_801E0DB8(self + 0xbc, (void*)fn_8017215C, 0, 4, 8);
+    *(u32*)(self + 0xdc) = 0;
+    *(u32*)(self + 0xe0) = 0;
+    *(u32*)(self + 0xe4) = 0;
+    *(u32*)(self + 0xe8) = 0;
+    *(u32*)(self + 0xec) = 0;
+    *(u32*)(self + 0xf0) = 0;
+    *(u32*)(self + 0xf4) = 0;
+    *(u32*)(self + 0xf8) = 0;
+    *(u8*)(self + 0x120) = 0;
+    ((Obj*)self)->initialize();
+    return self;
+}
+
 extern "C" void* lbl_802987D0[];
 extern "C" void* fn_8016EE94(u8* self, s16 param_2) {
     if (self != nullptr) {
@@ -1846,6 +2425,29 @@ extern "C" void fn_80170574(u8* p, int unused, u32 idx) {
     if (obj != 0 && *(void**)(obj + 0x20) != 0) {
         fn_801191F0(obj);
     }
+}
+
+extern "C" void* lbl_802986F8[ ];
+extern "C" void* fn_801705BC(u8* self) {
+    *(void**)self = lbl_80298B14;
+    *(void**)self = lbl_802986F8;
+    fn_801E0DB8(self + 0x16, (void*)fn_80172444, 0, 4, 16);
+    fn_801E0DB8(self + 0x56, (void*)fn_80172464, 0, 8, 4);
+    fn_801E0DB8(self + 0x77, (void*)fn_801721FC, 0, 8, 16);
+    fn_801E0DB8(self + 0xf8, (void*)fn_80092F7C, 0, 4, 4);
+    fn_801E0DB8(self + 0x128, (void*)fn_801721F0, 0, 1, 4);
+    fn_801E0DB8(self + 0x12c, (void*)fn_8017215C, 0, 4, 16);
+    *(u32*)(self + 0x16c) = 0;
+    *(u32*)(self + 0x170) = 0;
+    *(u32*)(self + 0x174) = 0;
+    *(u32*)(self + 0x178) = 0;
+    *(u32*)(self + 0x17c) = 0;
+    *(u32*)(self + 0x180) = 0;
+    *(u32*)(self + 0x184) = 0;
+    *(u32*)(self + 0x188) = 0;
+    *(u8*)(self + 0x1b0) = 0;
+    ((NaviJ2DTevBlock*)self)->initialize();
+    return self;
 }
 
 extern "C" void* lbl_802986F8[];
@@ -2023,6 +2625,30 @@ extern "C" void fn_80171E5C(u8* p, u32 unused, u32 idx) {
     }
 }
 
+extern "C" void fn_80171EA4(u8* p) {
+    extern u8 lbl_80301AB4[2];
+    extern u8 lbl_80301AC0[2];
+    p[4] = 0;
+    for (int i = 0; i < 4; i++) {
+        p[5+i*2] = lbl_80301AB4[0];
+        p[6+i*2] = lbl_80301AB4[1];
+    }
+    Rec_80174620* m = (Rec_80174620*)(p + 16);
+    for (int i = 3; i > 0; --i, ++m) {
+        m[0].a.x = lbl_8020225C.a.x;
+        m[0].a.y = lbl_8020225C.a.y;
+        m[0].a.z = lbl_8020225C.a.z;
+        m[0].b.x = lbl_8020225C.b.x;
+        m[0].b.y = lbl_8020225C.b.y;
+        m[0].b.z = lbl_8020225C.b.z;
+        m[0].g = lbl_8020225C.g;
+    }
+    for (int i = 0; i < 4; i++) {
+        p[100+i*2] = lbl_80301AC0[0];
+        p[101+i*2] = lbl_80301AC0[1];
+    }
+}
+
 extern "C" void fn_801DE24C(s32);
 extern "C" void fn_801698EC(u8* p, s32 x);
 extern "C" void fn_8016991C(u8* p, s32 x);
@@ -2092,7 +2718,8 @@ void fn_801725EC(J2DTevBlock16* p, u32 i, u16 texNo) { p->mTexIndices[i] = texNo
 u16 fn_801725FC(const J2DTevBlock16* p, u32 i) { return p->mTexIndices[i]; }
 void fn_8017260C(J2DTevBlock16* p, u16 fontNo) { p->mFontNo = fontNo; }
 u16 fn_80172614(const J2DTevBlock16* p) { return p->mFontNo; }
-void fn_8017261C(J2DTevBlock16* p, u32 i, J2DTevOrder order) { p->mOrders[i] = order; }
+// J2DTevBlock16::setTevOrder: sets which texture coordinate, texture map and color channel a TEV stage uses.
+void J2DTevBlock16_setTevOrder(J2DTevBlock16* block, u32 stage, J2DTevOrder order) { block->mOrders[stage] = order; }
 J2DTevOrder* fn_80172640(J2DTevBlock16* p, u32 i) { return p->mOrders + i; }
 void fn_80172654(J2DTevBlock16* p, u32 i, J2DGXColorS10 color) { p->mColors[i] = color; }
 J2DGXColorS10* fn_80172680(J2DTevBlock16* p, u32 i) { return p->mColors + i; }
@@ -2558,6 +3185,17 @@ extern "C" Rec_80174620 fn_80174620(Owner_80174620* owner, int slot, int idx) {
     return def;
 }
 
+extern "C" const J2DIndTevStageInfo lbl_8020228C;
+extern "C" J2DIndTevStage fn_8017470C(u8* self, int index, int stage) {
+    J2DIndInitData* data = *(J2DIndInitData**)(self + 0xc);
+    J2DIndTevStage fallback(lbl_8020228C);
+    J2DIndInitData* entry;
+    if (data && (entry = data + index)->mUseData == 1) {
+        return *(J2DIndTevStageInfo*)((u8*)entry + (u16)(stage * 12 + 0x68));
+    }
+    return fallback;
+}
+
 extern "C" void fn_80174858(Unk80174858Pair* out, void* ptr, u32 index, u32 subindex) {
     Unk80174858Pair fallback;
     fallback.x = lbl_80301AC0[0];
@@ -2723,6 +3361,70 @@ extern "C" void fn_80174FA0(void* param_1, f32 param_2, f32 param_3)
 	*(f32*)((u8*)param_1 + 0x34) = c;
 }
 
+extern "C" u8 lbl_802FF69C;
+extern "C" void fn_80176294(void*);
+extern "C" int fn_801E4334(void*, u32, const char*, va_list);
+extern "C" void fn_80175400(void*, void*, int, int, int, f32*, u8, int);
+extern "C" f32 fn_80174FBC(u8* self, f32 x, f32 y, u8 alpha, const char* fmt, ...) {
+    va_list args;
+    f32 size[2];
+    *(f32*)(self + 0x24) = x;
+    *(f32*)(self + 0x28) = y;
+    *(f32*)(self + 0x2c) = x;
+    *(f32*)(self + 0x30) = y;
+    *(f32*)(self + 0x34) = 0.0f;
+    va_start(args, fmt);
+    fn_80176294(self);
+    int len = fn_801E4334(lbl_802FF690, (u32)lbl_802FF698, fmt, args);
+    va_end(args);
+    if (len < 0) {
+        return 0.0f;
+    }
+    if (len >= (u32)lbl_802FF698) {
+        lbl_802FF69C = 1;
+        len = (u32)lbl_802FF698 - 1;
+    }
+    fn_80175400(self, lbl_802FF690, len, 0x7fffffff, 0, size, alpha, 1);
+    return size[0];
+}
+
+extern "C" void fn_80175BC4(J2DPrint* self, int code) {
+    switch (code) {
+    case 8: // backspace
+        self->mCursorX -= self->mRotation;
+        self->mRotation = 0.0f;
+        break;
+    case 9: // tab
+        if (self->mActiveFontWidth > 0) {
+            f32 oldX = self->mCursorX;
+            self->mCursorX = (f32)(self->mActiveFontWidth + self->mActiveFontWidth * ((int)oldX / self->mActiveFontWidth));
+            self->mRotation = self->mCursorX - oldX;
+        }
+        break;
+    case 10: // line feed
+        self->mRotation = 0.0f;
+        self->mCursorX = self->mPositionX;
+        self->mCursorY += self->mActiveScaleY;
+        break;
+    case 13: // carriage return
+        self->mRotation = 0.0f;
+        self->mCursorX = self->mPositionX;
+        break;
+    case 28: // cursor right
+        self->mCursorX += 1.0f;
+        break;
+    case 29: // cursor left
+        self->mCursorX -= 1.0f;
+        break;
+    case 30: // cursor up
+        self->mCursorY -= 1.0f;
+        break;
+    case 31: // cursor down
+        self->mCursorY += 1.0f;
+        break;
+    }
+}
+
 extern "C" void fn_80176294(void* param_1)
 {
 	u8* p = (u8*)param_1;
@@ -2742,7 +3444,111 @@ extern "C" void fn_80176294(void* param_1)
 	*(f32*)(p + 0x1c) = *(f32*)(p + 0x54);
 }
 
+extern "C" s32 fn_801E6878(const char* str, char** endPtr, int base);
+extern "C" u32 fn_801E6980(const char* str, char** endPtr, int base);
+extern "C" s32 fn_80176308(void* self, const u8** strPtr, s32 min, s32 max, int base) {
+    const u8* inputStr = *strPtr;
+
+    if (inputStr[0] != '[') {
+        return min;
+    }
+
+    (*strPtr)++;
+
+    s32 value = 0;
+    char* endStr;
+
+    if (base == 10) {
+        value = fn_801E6878((const char*)*strPtr, &endStr, base);
+    } else if (base == 16) {
+        value = fn_801E6980((const char*)*strPtr, &endStr, base);
+
+        if ((u32)endStr - (u32)*strPtr != 8) {
+            if ((u32)endStr - (u32)*strPtr == 6) {
+                value = (value << 8) | 0xFF;
+            } else {
+                *strPtr = inputStr;
+                return max;
+            }
+        }
+    }
+
+    if (endStr[0] != ']') {
+        *strPtr = inputStr;
+        return max;
+    }
+
+    if ((char*)*strPtr == (char*)endStr) {
+        *strPtr = (const u8*)endStr + 1;
+        return min;
+    }
+
+    *strPtr = (const u8*)endStr + 1;
+    return value;
+}
+
+extern "C" f32 fn_8017641C(void* self, const u8** strPtr, f32 min, f32 max, int base) {
+    const u8* inputStr = *strPtr;
+
+    if (inputStr[0] != '[') {
+        return min;
+    }
+
+    (*strPtr)++;
+
+    s32 value = 0;
+    char* endStr;
+
+    if (base == 10) {
+        value = fn_801E6878((const char*)*strPtr, &endStr, base);
+    } else if (base == 16) {
+        value = fn_801E6980((const char*)*strPtr, &endStr, base);
+
+        if ((u32)endStr - (u32)*strPtr != 8) {
+            if ((u32)endStr - (u32)*strPtr == 6) {
+                value = (value << 8) | 0xFF;
+            } else {
+                *strPtr = inputStr;
+                return max;
+            }
+        }
+    }
+
+    if (endStr[0] != ']') {
+        *strPtr = inputStr;
+        return max;
+    }
+
+    if ((char*)*strPtr == (char*)endStr) {
+        *strPtr = (const u8*)endStr + 1;
+        return min;
+    }
+
+    *strPtr = (const u8*)endStr + 1;
+    return value;
+}
+
 extern "C" void fn_80166C70(void* p);
+// JSUTree<T>::JSUTree(T* owner): the list of children, then the link in the parent's list
+struct NaviJSUTree {
+    /* 0x00 */ u8 list[0xc];
+    /* 0x0C */ u32 link[4];
+};
+// Constructs the JSUTree member of `owner` at `offset`
+inline void NaviJSUTreeConstruct(void* owner, u32 offset) {
+    u8* tree = (u8*)owner + offset;
+    fn_80166C70(tree);
+    fn_80166B58((u32*)(tree + 0xc), (u32)owner);
+}
+// The members of J2DPane its stream constructor sets
+struct NaviJ2DPaneBase {
+    /* 0x00 */ void* vtable;
+    /* 0x04 */ u8 unk_0x4[4];
+    /* 0x08 */ u32 bloBlockType;
+    /* 0x0C */ u8 unk_0xC[0xd0];
+    /* 0xDC */ NaviJSUTree tree;
+    /* 0xF8 */ void* transform;
+};
 extern "C" void* fn_80176550(void* param_1)
 {
 	u8* sub;
@@ -2799,16 +3605,51 @@ extern "C" void fn_80176610(void* p_self)
 #pragma use_lmw_stmw off
 extern "C" void* fn_80176698(void* p_self, void* p_other, u8 b, u32 r6, u32 c, u32 d, f32* f)
 {
-    u32 unused;
     u32* self = (u32*)p_self;
     u8* sub = (u8*)p_self + 0xdc;
     *(void**)p_self = lbl_80298C88;
     fn_80166C70(sub);
     fn_80166B58((u32*)(sub + 0xc), (u32)p_self);
     self[0x3e] = 0;
-    fn_80176728(p_self, p_other, b, unused, c, d, f);
+    ((void (*)(J2DPane*, J2DPane*, bool, u64, const JGeometry::TBox2f&))fn_80176728)((J2DPane*)p_self, (J2DPane*)p_other, b, ((u64)c << 32) | d, *(const JGeometry::TBox2f*)f);
     return p_self;
 }
+
+extern "C" void fn_80176728(J2DPane* self, J2DPane* parent, bool isVisible, u64 tag, const JGeometry::TBox2f& box) {
+    struct TreeHelper {
+        static inline void appendChild(JSUTree<J2DPane>* list, JSUTree<J2DPane>* child) {
+            JSUPtrList_append(list, (JSUPtrLink*)child);
+        }
+    };
+    self->mBloBlockType = 'PAN1';
+    self->mIsVisible = isVisible;
+    self->mTag = tag;
+    self->mMessageID = 0;
+    self->mBounds.set(box);
+    if (parent) {
+        TreeHelper::appendChild(&parent->mTree, &self->mTree);
+    }
+
+    self->mAnimPaneIndex = -1;
+    self->mAngleX = 0.0f;
+    self->mAngleY = 0.0f;
+    self->mAngleZ = 0.0f;
+    self->mAnchorPoint.set(0.0f, 0.0f);
+    self->mBasePosition = J2DPOS_TopLeft;
+    self->mRotationAxis = J2DROTATE_Z;
+    self->mScale.x = 1.0f;
+    self->mScale.y = 1.0f;
+    self->mCullMode = GX_CULL_NONE;
+    self->mAlpha = 255;
+    self->mIsInfluencedAlpha = true;
+    self->mColorAlpha = 255;
+    self->mIsConnected = 0;
+    self->calcMtx();
+
+    fn_80176E24(self, (int)parent);
+    self->calcMtx();
+}
+
 #pragma use_lmw_stmw off
 extern "C" void* fn_80176848(void* p_self, u32 unused, u32 a, u32 b, u32 c)
 {
@@ -2820,6 +3661,41 @@ extern "C" void* fn_80176848(void* p_self, u32 unused, u32 a, u32 b, u32 c)
     self[0x3e] = 0;
     fn_801768C8(p_self, a, b, c);
     return p_self;
+}
+
+extern "C" void fn_80167298(UnkVObj_801670D0* input, void* buf, s32 size);
+extern "C" void fn_80167354(UnkVObj_801670D0* input, s32 offset, s32 origin);
+extern "C" void fn_80176AE4(void* self, void* parent, UnkVObj_801670D0* input);
+extern "C" void fn_801784B0(void* self, void* parent, UnkVObj_801670D0* input);
+extern "C" void* fn_801769BC(u8* self, void* parent, UnkVObj_801670D0* input, u8 version)
+{
+    struct Header {
+        u32 blockType;
+        s32 blockLength;
+    };
+    u8* tree = self + 0xdc;
+    *(void**)self = lbl_80298C88;
+    fn_80166C70(tree);
+    fn_80166B58((u32*)(tree + 0xc), (u32)self);
+    *(u32*)(self + 0xf8) = 0;
+    if (version == 0) {
+        Header header;
+        int position = ((UnkVObj_801671B0*)input)->vf5();
+        read__14JSUInputStreamFPvl(input, (u32)&header, sizeof(Header));
+        *(u32*)(self + 8) = header.blockType;
+        position += header.blockLength;
+        fn_80176AE4(self, parent, input);
+        fn_80167354(input, position, 0);
+    } else {
+        Header header;
+        int position = ((UnkVObj_801671B0*)input)->vf5();
+        fn_80167298(input, &header, sizeof(Header));
+        *(u32*)(self + 8) = header.blockType;
+        position += header.blockLength;
+        fn_801784B0(self, parent, input);
+        fn_80167354(input, position, 0);
+    }
+    return self;
 }
 
 #pragma dont_inline on
@@ -2878,8 +3754,27 @@ extern "C" void fn_801779C4(void* self, f32 a, f32 b) {
     ((Obj*)self)->vf2c();
 }
 
+extern "C" void fn_80177A08(J2DPane* self, f32 x, f32 y) {
+    JGeometry::TBox2<f32> box = self->mBounds;
+
+    f32 offsetX = self->mOffset.x;
+    f32 offsetY = self->mOffset.y;
+    box.addPos(offsetX, offsetY);
+
+    const J2DPane* parent = (const J2DPane*)fn_80178494(self);
+    if (parent) {
+        f32 parentX = -parent->mBounds.i.x;
+        f32 parentY = -parent->mBounds.i.y;
+        box.addPos(parentX, parentY);
+    }
+
+    box.f.x = box.i.x + x;
+    box.f.y = box.i.y + y;
+    fn_80177728(self, (f32*)&box);
+}
+
 extern "C" f32 lbl_802EE358[];
-extern "C" void* fn_80178494(void* self, u32 v, f32 a, f32 b, f32 c, f32 d, f32 e);
+extern "C" void* fn_80178494(void* self);
 extern "C" void* fn_80177B10(void* self) {
     u32 v;
     f32* lbl = lbl_802EE358;
@@ -2892,7 +3787,7 @@ extern "C" void* fn_80177B10(void* self) {
     lbl[1] = lbl[1] + *(f32*)((u8*)self + 0xd8);
     lbl[2] = lbl[2] + *(f32*)((u8*)self + 0xd4);
     lbl[3] = lbl[3] + *(f32*)((u8*)self + 0xd8);
-    if (fn_80178494(self, v, lbl[2], lbl[1], lbl[0], *(f32*)((u8*)self + 0xd4), *(f32*)((u8*)self + 0xd8)) != nullptr) {
+    if (fn_80178494(self) != nullptr) {
     }
     return lbl;
 }
@@ -3056,6 +3951,26 @@ extern "C" u8 fn_80177F0C(char* self, void* arg)
     return 0;
 }
 
+extern "C" void fn_801C61AC(Mtx, f32, f32, f32);
+extern "C" void fn_801C5F6C(Mtx, char, f32);
+extern "C" void fn_801C5DA8(Mtx, Mtx, Mtx);
+extern "C" void fn_801C6254(Mtx, Mtx, f32, f32, f32);
+extern "C" void fn_801C61E0(Mtx, Mtx, f32, f32, f32);
+extern "C" void fn_80177F94(u8* self, f32 x, f32 y, f32 ox, f32 oy) {
+    Mtx rx, ry, rz, rot, trans, tmp;
+    f32 dx = *(f32*)(self + 0xc4) - ox;
+    f32 dy = *(f32*)(self + 0xc8) - oy;
+    fn_801C61AC(trans, -dx, -dy, 0.0f);
+    fn_801C5F6C(rx, 'x', 0.017453292f * *(f32*)(self + 0xb8));
+    fn_801C5F6C(ry, 'y', 0.017453292f * *(f32*)(self + 0xbc));
+    fn_801C5F6C(rz, 'z', 0.017453292f * -*(f32*)(self + 0xc0));
+    fn_801C5DA8(rz, rx, tmp);
+    fn_801C5DA8(ry, tmp, rot);
+    fn_801C6254(trans, *(Mtx*)(self + 0x50), *(f32*)(self + 0xcc), *(f32*)(self + 0xd0), 1.0f);
+    fn_801C5DA8(rot, *(Mtx*)(self + 0x50), tmp);
+    fn_801C61E0(tmp, *(Mtx*)(self + 0x50), x + dx, y + dy, 0.0f);
+}
+
 extern "C" void fn_801780D4(char* self, u8 v)
 {
     char* n;
@@ -3113,6 +4028,42 @@ extern "C" void* fn_80178424(char* self)
     return *(void**)(l + 0xc);
 }
 
+extern "C" void* fn_801189FC(JUTResReference* self, JSURandomInputStream* stream, u32 resType, JKRArchive* archive);
+extern "C" J2DDataManage* lbl_802FF6A0;
+extern "C" void* fn_80178774(J2DPane* self, JSURandomInputStream* stream, u32 resType, JKRArchive* archive)
+{
+    JUTResReference resRef;
+
+    void* pointer;
+    if (archive == nullptr) {
+        if (lbl_802FF6A0 == nullptr) {
+            pointer = fn_801189FC(&resRef, stream, resType, nullptr);
+        } else {
+            s32 prevPos = stream->getPosition();
+            pointer = fn_801189FC(&resRef, stream, resType, nullptr);
+            if (pointer == nullptr) {
+                fn_80167354((UnkVObj_801670D0*)stream, prevPos, 0);
+                pointer = lbl_802FF6A0->get(stream);
+            }
+        }
+    } else {
+        s32 prevPos = stream->getPosition();
+        pointer = fn_801189FC(&resRef, stream, resType, archive);
+        if (pointer == nullptr) {
+            fn_80167354((UnkVObj_801670D0*)stream, prevPos, 0);
+            pointer = fn_801189FC(&resRef, stream, resType, nullptr);
+        }
+
+        if (pointer == nullptr) {
+            if (lbl_802FF6A0 != nullptr) {
+                fn_80167354((UnkVObj_801670D0*)stream, prevPos, 0);
+                pointer = lbl_802FF6A0->get(stream);
+            }
+        }
+    }
+    return pointer;
+}
+
 extern "C" void fn_801788C0(VObj_801788C0* self, Msg_801788C0* p)
 {
     if (p != nullptr) {
@@ -3146,6 +4097,21 @@ extern "C" void fn_801788C0(VObj_801788C0* self, Msg_801788C0* p)
 }
 
 extern "C" void fn_80178990(u8* p, u32 v) { *(u32*)(p + 0xf8) = v; }
+
+extern "C" void fn_80178C9C(Pane_80178C9C* self, const AnmTransform_80178C9C* transform) {
+    if (self->mAnimPaneIndex != 0xFFFF && transform != nullptr) {
+        TransformInfo_80178C9C info;
+        transform->getTransform(self->mAnimPaneIndex, &info);
+        self->mScaleX = info.sx;
+        self->mScaleY = info.sz;
+        self->mAngleX = 360.0f * (f32)(u16)info.rx / 65535.0f;
+        self->mAngleY = 360.0f * (f32)(u16)info.rz / 65535.0f;
+        self->mAngleZ = 360.0f * (f32)(u16)info.ry / 65535.0f;
+        self->mOffsetX = info.tx;
+        self->mOffsetY = info.tz;
+        self->calcMtx();
+    }
+}
 
 extern "C" void fn_80178DA4(void* param_1)
 {

@@ -3,8 +3,10 @@
 
 #include "types.h"
 
-extern "C" int fn_801587F0(u32 size);
-extern "C" int fn_8015814C(u32 size)
+extern "C" int aramAllocateStreamBuffer(u32 size);
+// Reserves a stream buffer of `size` bytes (rounded up to 32) in ARAM. Returns its handle, 0xFF if there is no
+// room. Part of MusyX, the sound library.
+extern "C" int hwInitStream(u32 size)
 {
-    return fn_801587F0(size);
+    return aramAllocateStreamBuffer(size);
 }

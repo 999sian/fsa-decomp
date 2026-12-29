@@ -2,10 +2,13 @@
 // .text 0x80147720-0x80147740 (1 functions). split_file divides it into the game's real files.
 
 #include "types.h"
+#include "Navi/musyx_studio.h"
 
-extern "C" int fn_80157FEC(u8 studio, u8* input);
+extern "C" int hwRemoveInput(u8 studio, SND_STUDIO_INPUT* desc);
 
-extern "C" int fn_80147720(u8 studio, u8* input)
+// Disconnects an input that synthAddStudioInput connected to the studio. `desc` must be the same pointer.
+// Returns 1 on success, 0 if the input isn't there.
+extern "C" int synthRemoveStudioInput(u8 studio, SND_STUDIO_INPUT* desc)
 {
-    return fn_80157FEC(studio, input);
+    return hwRemoveInput(studio, desc);
 }

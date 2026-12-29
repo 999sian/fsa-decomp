@@ -1,3 +1,4 @@
+#include "types.h"
 #include "Navi/m_Do_hostIO.h"
 // Navi Trackers (framework.dol) code that had no source file yet.
 // .text 0x8001267c-0x80012804 (4 functions). split_file divides it into the game's real files.
@@ -17,36 +18,39 @@ extern "C" void* fn_8001267C(void* ptr, s16 param_2) {
 
 extern "C" void fn_800126C4(void) {}
 
-extern char lbl_802049C8[];
-extern char lbl_80204A10[];
-extern char lbl_80204A4C[];
-extern "C" void fn_800074C0(const char* fmt, ...);
+extern char mDoHIO_msgAlreadyRegistered[];
+extern char mDoHIO_msgNoFreeEntry[];
+extern char mDoHIO_msgAlreadyDeleted[];
+extern "C" void OSReport_Error(const char* fmt, ...);
 extern "C" char* strncpy(char* dst, const char* src, unsigned long size);
-extern "C" s32 fn_800126C8(mDoHIO_subRoot_c* self, const void* src, void* key) {
+// Registers object with the host IO under name, in the first free slot.
+// Returns the slot, or -1 when the object is already registered or the table is full.
+extern "C" s32 mDoHIO_createChild(mDoHIO_subRoot_c* self, const void* name, u32 object) {
     s32 i;
     for (i = 0; i < HIO_CHILD_MAX; i++) {
-        if (self->children[i].object == key) {
-            fn_800074C0(lbl_802049C8);
+        if (self->children[i].object == object) {
+            OSReport_Error(mDoHIO_msgAlreadyRegistered);
             return -1;
         }
     }
     for (i = 0; i < HIO_CHILD_MAX; i++) {
         if (self->children[i].object == 0) {
-            strncpy((char*)self->children[i].name, (const char*)src, HIO_CHILD_NAME_SIZE);
-            self->children[i].object = key;
+            strncpy((char*)self->children[i].name, (const char*)name, HIO_CHILD_NAME_SIZE);
+            self->children[i].object = object;
             return (s8)i;
         }
     }
-    fn_800074C0(lbl_80204A10);
+    OSReport_Error(mDoHIO_msgNoFreeEntry);
     return -1;
 }
 
-extern "C" void mDoHIO_deleteChild(mDoHIO_subRoot_c* self, s8 idx) {
-    if (idx >= 0) {
-        if (self->children[idx].object == 0) {
-            fn_800074C0(lbl_80204A4C, &self->children[idx]);
+// Frees slot childNo, reporting an error when nothing is registered there. Negative slots are ignored.
+extern "C" void mDoHIO_deleteChild(mDoHIO_subRoot_c* self, s8 childNo) {
+    if (childNo >= 0) {
+        if (self->children[childNo].object == 0) {
+            OSReport_Error(mDoHIO_msgAlreadyDeleted, &self->children[childNo]);
         } else {
-            self->children[idx].object = 0;
+            self->children[childNo].object = 0;
         }
     }
 }

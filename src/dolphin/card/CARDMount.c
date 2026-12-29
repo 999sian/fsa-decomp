@@ -12,14 +12,14 @@ void __CARDMountCallback(s32 channel, s32 result);
 static void DoUnmount(s32 channel, s32 result);
 
 /**
- * @note Address: 0x800D8334
- * @note Size: 0xCC
+ * Whether the EXI ID of a connected device is that of a memory card the library can use: it has a known size (4 to
+ * 128 megabits) and sector size, and at least 8 sectors.
  */
 static BOOL IsCard(u32 id)
 {
-	u32 size;
+	u32 size; // in megabits
 	s32 sectorSize;
-	if (id & (0xFFFF0000) && (id != 0x80000004 || __CARDVendorID == 0xFFFF)) {
+	if (id & (0xFFFF0000) && (id != CARD_EXI_ID_VENDOR_SPECIFIC || __CARDVendorID == CARD_VENDOR_NONE)) {
 		return FALSE;
 	}
 
@@ -27,7 +27,7 @@ static BOOL IsCard(u32 id)
 		return FALSE;
 	}
 
-	size = id & 0xfc;
+	size = CARD_EXI_ID_SIZE(id);
 	switch (size) {
 	case 4:
 	case 8:
@@ -41,7 +41,7 @@ static BOOL IsCard(u32 id)
 		break;
 	}
 
-	sectorSize = SectorSizeTable[(id & 0x00003800) >> 11];
+	sectorSize = SectorSizeTable[CARD_EXI_ID_SECTOR_SIZE(id)];
 	if (sectorSize == 0) {
 		return FALSE;
 	}
@@ -67,8 +67,9 @@ BOOL CARDProbe(s32 channel)
 }
 
 /**
- * @note Address: 0x800D8438
- * @note Size: 0x17C
+ * Checks whether a memory card is in a slot, without mounting it. When the result is CARD_RESULT_READY, stores
+ * its size in megabits and its sector size in bytes; either pointer can be NULL. CARD_RESULT_BUSY means the slot
+ * can't tell yet, CARD_RESULT_WRONGDEVICE that something other than a memory card is connected.
  */
 s32 CARDProbeEx(s32 channel, s32* memSize, s32* sectorSize)
 {
@@ -82,7 +83,7 @@ s32 CARDProbeEx(s32 channel, s32* memSize, s32* sectorSize)
 		return CARD_RESULT_FATAL_ERROR;
 	}
 
-	if (GameChoice & 0x80) {
+	if (GameChoice & OS_GAMECHOICE_NO_CARD) {
 		return CARD_RESULT_NOCARD;
 	}
 
@@ -95,6 +96,7 @@ s32 CARDProbeEx(s32 channel, s32* memSize, s32* sectorSize)
 	} else if (probe == 0) {
 		result = CARD_RESULT_BUSY;
 	} else if (card->attached) {
+		// Mounted, or being mounted: the sizes are known once the first step is done
 		if (card->mountStep < 1) {
 			result = CARD_RESULT_BUSY;
 		} else {
@@ -106,16 +108,16 @@ s32 CARDProbeEx(s32 channel, s32* memSize, s32* sectorSize)
 			}
 			result = CARD_RESULT_READY;
 		}
-	} else if ((EXIGetState(channel) & 8)) {
+	} else if ((EXIGetState(channel) & EXI_STATE_ATTACHED)) {
 		result = CARD_RESULT_WRONGDEVICE;
 	} else if (!EXIGetID(channel, 0, &id)) {
 		result = CARD_RESULT_BUSY;
 	} else if (IsCard(id)) {
 		if (memSize) {
-			*memSize = (s32)(id & 0xfc);
+			*memSize = (s32)CARD_EXI_ID_SIZE(id);
 		}
 		if (sectorSize) {
-			*sectorSize = SectorSizeTable[(id & 0x00003800) >> 11];
+			*sectorSize = SectorSizeTable[CARD_EXI_ID_SECTOR_SIZE(id)];
 		}
 		result = CARD_RESULT_READY;
 	} else {
@@ -127,8 +129,9 @@ s32 CARDProbeEx(s32 channel, s32* memSize, s32* sectorSize)
 }
 
 /**
- * @note Address: 0x800D85B4
- * @note Size: 0x410
+ * Runs the next step of mounting the memory card in `channel`.
+ * Step 0 identifies the card and unlocks it if needed, step 1 checks its vendor and turns its interrupt on, and
+ * steps 2 and up each read one system block into the work area; __CARDMountCallback moves on to the next one.
  */
 static s32 DoMount(s32 channel)
 {
@@ -139,7 +142,7 @@ static s32 DoMount(s32 channel)
 	OSSramEx* sram;
 	int i;
 	u8 checkSum;
-	int step;
+	int blockNo;
 
 	card = &__CARDBlock[channel];
 
@@ -157,10 +160,10 @@ static s32 DoMount(s32 channel)
 
 		card->cid = id;
 
-		card->size       = (u16)(id & 0xFC);
-		card->sectorSize = SectorSizeTable[(id & 0x00003800) >> 11];
+		card->size       = (u16)CARD_EXI_ID_SIZE(id);
+		card->sectorSize = SectorSizeTable[CARD_EXI_ID_SECTOR_SIZE(id)];
 		card->cBlock     = (u16)((card->size * 1024 * 1024 / 8) / card->sectorSize);
-		card->latency    = LatencyTable[(id & 0x00000700) >> 8];
+		card->latency    = LatencyTable[CARD_EXI_ID_LATENCY(id)];
 
 		result = __CARDClearStatus(channel);
 		if (result < 0) {
@@ -176,12 +179,13 @@ static s32 DoMount(s32 channel)
 			goto error;
 		}
 
-		if (!(status & 0x40)) {
+		if (!(status & CARD_STATUS_UNLOCKED)) {
 			result = __CARDUnlock(channel, card->id);
 			if (result < 0) {
 				goto error;
 			}
 
+			// Remember the card's flash ID in SRAM.
 			checkSum = 0;
 			sram     = __OSLockSramEx();
 			for (i = 0; i < 12; i++) {
@@ -195,6 +199,7 @@ static s32 DoMount(s32 channel)
 		} else {
 			card->mountStep = 1;
 
+			// Already unlocked: the flash ID saved in SRAM must be intact.
 			checkSum = 0;
 			sram     = __OSLockSramEx();
 			for (i = 0; i < 12; i++) {
@@ -209,14 +214,14 @@ static s32 DoMount(s32 channel)
 	}
 
 	if (card->mountStep == 1) {
-		if (card->cid == 0x80000004) {
+		if (card->cid == CARD_EXI_ID_VENDOR_SPECIFIC) {
 			u16 vendorID;
 
 			sram     = __OSLockSramEx();
 			vendorID = *(u16*)sram->flashID[channel];
 			__OSUnlockSramEx(FALSE);
 
-			if (__CARDVendorID == 0xffff || vendorID != __CARDVendorID) {
+			if (__CARDVendorID == CARD_VENDOR_NONE || vendorID != __CARDVendorID) {
 				result = CARD_RESULT_WRONGDEVICE;
 				goto error;
 			}
@@ -234,9 +239,9 @@ static s32 DoMount(s32 channel)
 		DCInvalidateRange(card->workArea, CARD_WORKAREA_SIZE);
 	}
 
-	step   = card->mountStep - 2;
-	result = __CARDRead(channel, (u32)card->sectorSize * step, CARD_SYSTEM_BLOCK_SIZE,
-	                    (u8*)card->workArea + (CARD_SYSTEM_BLOCK_SIZE * step), __CARDMountCallback);
+	blockNo = card->mountStep - 2;
+	result  = __CARDRead(channel, (u32)card->sectorSize * blockNo, CARD_SYSTEM_BLOCK_SIZE,
+	                     (u8*)card->workArea + (CARD_SYSTEM_BLOCK_SIZE * blockNo), __CARDMountCallback);
 	if (result < 0) {
 		__CARDPutControlBlock(card, result);
 	}
@@ -249,8 +254,9 @@ error:
 }
 
 /**
- * @note Address: 0x800D89C4
- * @note Size: 0x138
+ * Carries on with mounting a memory card each time one of DoMount's steps ends. Runs the next step, or checks the
+ * system blocks once they've all been read. When mounting is over, whether it worked or not, releases the card and
+ * gives the result to the callback passed to CARDMountAsync.
  */
 void __CARDMountCallback(s32 channel, s32 result)
 {
@@ -271,6 +277,7 @@ void __CARDMountCallback(s32 channel, s32 result)
 		}
 		break;
 	case CARD_RESULT_UNLOCKED:
+		// The EXI channel is free now: lock it and run the current step. If it's been taken again, keep waiting.
 		card->unlockCallback = __CARDMountCallback;
 		if (!EXILock(channel, 0, __CARDUnlockedHandler)) {
 			return;
@@ -295,8 +302,10 @@ void __CARDMountCallback(s32 channel, s32 result)
 }
 
 /**
- * @note Address: 0x800D8AFC
- * @note Size: 0x1A0
+ * Starts mounting the memory card in `channel`: attaches to its EXI channel, resets its control block and runs
+ * the first mount step. The remaining steps follow from callbacks and read the card's system blocks into
+ * `workArea` (CARD_WORKAREA_SIZE bytes). `attachCallback` gets the final result; `detachCallback` is called if
+ * the card is removed later. If the channel is locked, mounting starts once it's free.
  */
 s32 CARDMountAsync(s32 channel, CARDMemoryCard* workArea, CARDCallback detachCallback, CARDCallback attachCallback)
 {
@@ -306,7 +315,7 @@ s32 CARDMountAsync(s32 channel, CARDMemoryCard* workArea, CARDCallback detachCal
 	if (channel < 0 || 2 <= channel) {
 		return CARD_RESULT_FATAL_ERROR;
 	}
-	if (GameChoice & 0x80) {
+	if (GameChoice & OS_GAMECHOICE_NO_CARD) {
 		return CARD_RESULT_NOCARD;
 	}
 	card = &__CARDBlock[channel];
@@ -317,7 +326,8 @@ s32 CARDMountAsync(s32 channel, CARDMemoryCard* workArea, CARDCallback detachCal
 		return CARD_RESULT_BUSY;
 	}
 
-	if (!card->attached && (EXIGetState(channel) & 0x08)) {
+	// Something other than the CARD library is attached to the channel.
+	if (!card->attached && (EXIGetState(channel) & EXI_STATE_ATTACHED)) {
 		OSRestoreInterrupts(enabled);
 		return CARD_RESULT_WRONGDEVICE;
 	}
@@ -336,11 +346,11 @@ s32 CARDMountAsync(s32 channel, CARDMemoryCard* workArea, CARDCallback detachCal
 
 	card->mountStep = 0;
 	card->attached  = TRUE;
-	EXISetExiCallback(channel, 0);
+	EXISetExiCallback(channel, nullptr);
 	OSCancelAlarm(&card->alarm);
 
-	card->currentDir = 0;
-	card->currentFat = 0;
+	card->currentDir = nullptr;
+	card->currentFat = nullptr;
 
 	OSRestoreInterrupts(enabled);
 

@@ -1,4 +1,4 @@
-#include "Navi/m_Do_hostIO.h"
+#include "types.h"
 struct VObj_800A1A64 {
     virtual void v0(s32 b);
  virtual void v1();
@@ -22,12 +22,14 @@ extern s32 lbl_802FDBDC;
 extern char lbl_8028EB08[];
 extern char lbl_8028EB18[];
 extern char lbl_802C5B2C[];
+extern char g_mDoHIO_root[];
+extern "C" void mDoHIO_deleteChild(void* p);
 extern "C" void* fn_8015A90C(u32 size);
-extern "C" void* fn_80178E80(void* self);
-extern "C" void* fn_8011FD10(void);
-extern "C" void fn_8011FD18(void* a, void* b, s32 c, void* d, void* e, ...);
+extern "C" void* J2DScreen_ctor(void* self);
+extern "C" void* JUTAssertion_getSDevice(void);
+extern "C" void JUTAssertion_showAssert_f(void* a, void* b, s32 c, void* d, void* e, ...);
 extern "C" void fn_80007AB8(void* a, s32 b, void* c, ...);
-extern "C" void fn_80179030(void* a, void* b, s32 c, void* d);
+extern "C" void J2DScreen_setPriority(void* a, void* b, s32 c, void* d);
 extern "C" void fn_8010CDD8(u8* p);
 extern "C" void fn_80179CB4(void*, void*, f32, f32);
 extern "C" void fn_80060794(void*, void*, void*, void*);
@@ -35,15 +37,15 @@ extern "C" void fn_8010CD28(u8* p) {
     *(s32*)(p + 0xc) = lbl_802FEC60;
     void* obj = fn_8015A90C(0x118);
     if (obj != nullptr) {
-        obj = fn_80178E80(obj);
+        obj = J2DScreen_ctor(obj);
     }
     *(void**)(p + 8) = obj;
     if (*(void**)(p + 8) == nullptr) {
-        void* v = fn_8011FD10();
-        fn_8011FD18(v, lbl_8028EB08, 0x67, &lbl_802FDBD0, lbl_8028EB18);
+        void* v = JUTAssertion_getSDevice();
+        JUTAssertion_showAssert_f(v, lbl_8028EB08, 0x67, &lbl_802FDBD0, lbl_8028EB18);
         fn_80007AB8(lbl_8028EB08, 0x67, &lbl_802FDBD4);
     }
-    fn_80179030(*(void**)(p + 8), &lbl_802FDBDC, 0x100000, *(void**)(p + 0xc));
+    J2DScreen_setPriority(*(void**)(p + 8), &lbl_802FDBDC, 0x100000, *(void**)(p + 0xc));
     fn_8010CDD8(p);
 }
 
@@ -82,12 +84,11 @@ extern "C" void fn_8010D01C(u8* p) {
     if (obj != nullptr) {
         obj->v0(1);
     }
-    s8 childNo = (s8)lbl_802C5B2C[4];
-    if (childNo >= 0) {
+    if ((s8)lbl_802C5B2C[4] >= 0) {
         n = *(s32*)(lbl_802C5B2C + 8) - 1;
         *(s32*)(lbl_802C5B2C + 8) = n;
         if (n == 0) {
-            mDoHIO_deleteChild(&g_mDoHIO_root.subRoot, childNo);
+            mDoHIO_deleteChild(g_mDoHIO_root + 4);
             lbl_802C5B2C[4] = -1;
         }
     }

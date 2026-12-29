@@ -27,14 +27,17 @@ void GDFlushCurrToMem()
 }
 
 /**
+ * Pads the current display list with zero bytes (the GX no-op command) until its write pointer is on a
+ * 32-byte boundary, as the GP needs. Doesn't check for the end of the list's buffer.
+ *
  * @note Address: 0x800E1B48
  * @note Size: 0xF8
  */
 void GDPadCurr32()
 {
-	u32 i = ((u32)__GDCurrentDL->data & 31);
-	if (i) {
-		for (i; i < 32; i++) {
+	u32 lineOffset = ((u32)__GDCurrentDL->data & 31);
+	if (lineOffset) {
+		for (; lineOffset < 32; lineOffset++) {
 			__GDWrite(0);
 		}
 	}

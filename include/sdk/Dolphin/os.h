@@ -130,6 +130,9 @@ extern u32 __OSFpscrEnableBits; /** TODO: find a wrapper for this. Symbol is def
 
 u16 __OSWirelessPadFixMode AT_ADDRESS(OS_BASE_CACHED | 0x30E0);
 u8 GameChoice AT_ADDRESS(OS_BASE_CACHED | 0x30E3);
+#define OS_GAMECHOICE_NO_CARD       0x80 // GameChoice bit: the CARD library acts as if no memory card were inserted
+#define OS_GAMECHOICE_NO_RECALIBRATE 0x40      // GameChoice bit: resetting a controller keeps its origin (__PADDisableRecalibration)
+#define OS_GAMECHOICE_RESET_MINUTES 0x1F // GameChoice bits: minutes until the reset button reads as pressed by itself (0 = never)
 
 volatile int __OSTVMode AT_ADDRESS(OS_BASE_CACHED | 0xCC);
 

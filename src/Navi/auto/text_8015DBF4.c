@@ -3,7 +3,7 @@
 
 extern "C" void fn_8015D29C(void* p, s32 a);
 extern "C" void* fn_8015A9A8(s32 size, void* vtbl, s32 a);
-extern "C" void* JKRAram_construct(void* p, void* a, void* b, s32 c);
+extern "C" void* JKRAram_construct(NaviJKRAram* aram, u32 audioSize, u32 graphSize, s32 priority);
 extern "C" void fn_8015F67C(void* p);
 extern "C" void fn_80166478(void* p);
 extern "C" void fn_801C0EEC(void* p);
@@ -61,7 +61,7 @@ extern "C" void* fn_8015DC9C(void* param_1, void* param_2, void* param_3, void* 
     if (lbl_802FF5A0 == 0) {
         void* obj = fn_8015A9A8(0xa4, JKRHeap_sSystemHeap, 0);
         if (obj != 0) {
-            obj = JKRAram_construct(obj, param_1, param_2, param_5);
+            obj = JKRAram_construct((NaviJKRAram*)obj, (u32)param_1, (u32)param_2, param_5);
         }
         lbl_802FF5A0 = obj;
     }
@@ -78,33 +78,43 @@ extern "C" u32 fn_801CF704();
 extern "C" u32 fn_801CF5D0(u32);
 extern "C" void* JKRAramHeap_construct(u8*, u32, u32);
 #pragma use_lmw_stmw off
-extern "C" void* JKRAram_construct(void* p, void* audioSize, void* graphSize, s32 priority) {
-    JKRThread_construct(p, 0x4000, 0x10, priority);
-    *(void**)p = JKRAram_vtable;
-    u32 base = fn_801CF638((u8*)p + 0x98, 3);
-    fn_801D1148();
-    u32 size = fn_801CF704();
-    *(u32*)((u8*)p + 0x80) = (u32)audioSize;
-    if ((u32)graphSize == 0xffffffff) {
-        *(u32*)((u8*)p + 0x88) = size - (u32)audioSize - base;
-        *(u32*)((u8*)p + 0x90) = 0;
+/**
+ * JKRAram::JKRAram: starts the ARAM library and divides ARAM into an audio, a graph and a user area. Makes the heap
+ * that hands out the graph area. The user area gets what the other two leave, or nothing when graphSize is
+ * NAVI_JKRARAM_GRAPH_SIZE_REST.
+ */
+extern "C" void* JKRAram_construct(NaviJKRAram* aram, u32 audioSize, u32 graphSize, s32 priority) {
+    JKRThread_construct(aram, NAVI_JKRARAM_STACK_SIZE, NAVI_JKRARAM_MSG_COUNT, priority);
+    aram->vtable = JKRAram_vtable;
+
+    u32 aramBase = fn_801CF638(aram->allocSizes, NAVI_JKRARAM_ALLOC_MAX); // ARInit
+    fn_801D1148(); // ARQInit
+    u32 aramSize = fn_801CF704(); // ARGetSize
+
+    aram->audioMemorySize = audioSize;
+    if (graphSize == NAVI_JKRARAM_GRAPH_SIZE_REST) {
+        aram->graphMemorySize = aramSize - audioSize - aramBase;
+        aram->userMemorySize = 0;
     } else {
-        *(u32*)((u8*)p + 0x88) = (u32)graphSize;
-        *(u32*)((u8*)p + 0x90) = size - ((u32)audioSize + (u32)graphSize) - base;
+        aram->graphMemorySize = graphSize;
+        aram->userMemorySize = aramSize - (audioSize + graphSize) - aramBase;
     }
-    *(u32*)((u8*)p + 0x7c) = fn_801CF5D0(*(u32*)((u8*)p + 0x80));
-    *(u32*)((u8*)p + 0x84) = fn_801CF5D0(*(u32*)((u8*)p + 0x88));
-    if (*(u32*)((u8*)p + 0x90)) {
-        *(u32*)((u8*)p + 0x8c) = fn_801CF5D0(*(u32*)((u8*)p + 0x90));
+
+    // fn_801CF5D0 is ARAlloc
+    aram->audioMemory = fn_801CF5D0(aram->audioMemorySize);
+    aram->graphMemory = fn_801CF5D0(aram->graphMemorySize);
+    if (aram->userMemorySize) {
+        aram->userMemory = fn_801CF5D0(aram->userMemorySize);
     } else {
-        *(u32*)((u8*)p + 0x8c) = 0;
+        aram->userMemory = 0;
     }
-    void* heap = fn_8015A9A8(0x44, JKRHeap_sSystemHeap, 0);
+
+    void* heap = fn_8015A9A8(sizeof(NaviJKRAramHeap), JKRHeap_sSystemHeap, 0); // operator new
     if (heap) {
-        heap = JKRAramHeap_construct((u8*)heap, *(u32*)((u8*)p + 0x84), *(u32*)((u8*)p + 0x88));
+        heap = JKRAramHeap_construct((u8*)heap, aram->graphMemory, aram->graphMemorySize);
     }
-    *(void**)((u8*)p + 0x94) = heap;
-    return p;
+    aram->aramHeap = (NaviJKRAramHeap*)heap;
+    return aram;
 }
 #pragma use_lmw_stmw reset
 
@@ -166,7 +176,10 @@ extern u32* JKRAram_tsPtr;
 extern u32 JKRAram_tsArea;
 #pragma push
 #pragma use_lmw_stmw off
-extern "C" int JKRAram_decompressToMainRam(u32 src, void* dst, u32 length, u32 limit, u32 offset, u32* written) {
+// Decompresses SZS data from ARAM to main memory, reading it through a small buffer. Skips the first
+// `fileOffset` bytes of the decompressed data and writes at most `maxDest`; the number of bytes
+// written goes to `writtenSize`, unless it's NULL. A `srcLength` of 0 means the length is unknown.
+extern "C" int JKRAram_decompressToMainRam(u32 srcAddress, void* dst, u32 srcLength, u32 maxDest, u32 fileOffset, u32* writtenSize) {
     int enabled = OSDisableInterrupts();
     if (!JKRAram_isInitMutex) {
         fn_801BE368(JKRAram_decompMutex);
@@ -174,27 +187,28 @@ extern "C" int JKRAram_decompressToMainRam(u32 src, void* dst, u32 length, u32 l
     }
     OSRestoreInterrupts(enabled);
     fn_801BE3A0(JKRAram_decompMutex);
-    u32 size = JKRAram_sSZSBufferSize;
-    JKRAram_szpBuf = JKRHeap_alloc(JKRHeap_sSystemHeap, size, 32);
-    JKRAram_szpEnd = JKRAram_szpBuf + size;
-    if (offset) {
-        JKRAram_refBuf = JKRHeap_alloc(JKRHeap_sSystemHeap, 0x1120, 0);
-        JKRAram_refEnd = JKRAram_refBuf + 0x1120;
+    u32 bufferSize = JKRAram_sSZSBufferSize;
+    JKRAram_szpBuf = JKRHeap_alloc(JKRHeap_sSystemHeap, bufferSize, 32);
+    JKRAram_szpEnd = JKRAram_szpBuf + bufferSize;
+    if (fileOffset) {
+        // skipped data isn't in dst, so copies need a history buffer of their own
+        JKRAram_refBuf = JKRHeap_alloc(JKRHeap_sSystemHeap, NAVI_SZS_REF_BUFFER_SIZE, 0);
+        JKRAram_refEnd = JKRAram_refBuf + NAVI_SZS_REF_BUFFER_SIZE;
         JKRAram_refCurrent = JKRAram_refBuf;
     } else {
         JKRAram_refBuf = 0;
     }
-    JKRAram_srcAddress = src;
+    JKRAram_srcAddress = srcAddress;
     JKRAram_srcOffset = 0;
-    u32 remaining = 0xffffffff;
-    if (length) {
-        remaining = length;
+    u32 transLeft = NAVI_SZS_LENGTH_UNKNOWN;
+    if (srcLength) {
+        transLeft = srcLength;
     }
-    JKRAram_transLeft = remaining;
-    JKRAram_fileOffset = offset;
+    JKRAram_transLeft = transLeft;
+    JKRAram_fileOffset = fileOffset;
     JKRAram_readCount = 0;
-    JKRAram_maxDest = limit;
-    JKRAram_tsPtr = written ? written : &JKRAram_tsArea;
+    JKRAram_maxDest = maxDest;
+    JKRAram_tsPtr = writtenSize ? writtenSize : &JKRAram_tsArea;
     *JKRAram_tsPtr = 0;
     JKRAram_decompSZS(JKRAram_firstSrcData(), dst);
     JKRHeap_free(JKRAram_szpBuf, 0);

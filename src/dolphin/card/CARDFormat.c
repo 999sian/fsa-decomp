@@ -2,8 +2,10 @@
 #include "Dolphin/hw_regs.h"
 
 /**
- * @note Address: 0x800D8E2C
- * @note Size: 0x144
+ * Carries on with formatting a card each time one of its erases or writes ends. formatStep counts them: first the
+ * system blocks are erased one by one, then each is written from the work area. After the last one the main copies of
+ * the directory and the FAT are made current, refreshed from their backups. Then, or on an error, the card is
+ * released and the caller's callback gets the result.
  */
 static void FormatCallback(s32 channel, s32 result)
 {
@@ -22,9 +24,9 @@ static void FormatCallback(s32 channel, s32 result)
 			return;
 		}
 	} else if (card->formatStep < 2 * CARD_NUM_SYSTEM_BLOCK) {
-		int step = card->formatStep - CARD_NUM_SYSTEM_BLOCK;
-		result   = __CARDWrite(channel, (u32)card->sectorSize * step, CARD_SYSTEM_BLOCK_SIZE,
-		                       (u8*)card->workArea + (CARD_SYSTEM_BLOCK_SIZE * step), FormatCallback);
+		int block = card->formatStep - CARD_NUM_SYSTEM_BLOCK;
+		result    = __CARDWrite(channel, (u32)card->sectorSize * block, CARD_SYSTEM_BLOCK_SIZE,
+		                        (u8*)card->workArea + (CARD_SYSTEM_BLOCK_SIZE * block), FormatCallback);
 		if (result >= 0) {
 			return;
 		}

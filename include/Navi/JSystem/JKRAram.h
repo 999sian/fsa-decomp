@@ -8,7 +8,7 @@
 // for the Navi sources that don't use the classes themselves yet.
 
 // JSystem's names for the symbols that still have placeholder names:
-//   fn_8015EF8C   JKRAramBlock::JKRAramBlock
+//   JKRAramBlock_construct   JKRAramBlock::JKRAramBlock
 //   fn_8015F000   JKRAramBlock::~JKRAramBlock
 //   lbl_80297AB0  JKRAramBlock's vtable
 //   fn_8015F0BC   JKRAramBlock::allocHead
@@ -22,6 +22,20 @@
 //   fn_80166FC4   JSUPtrList::remove
 //   fn_8015A9A8   operator new(size, heap, alignment)
 //   fn_8015AB1C   operator delete
+//
+// and the SDK's names:
+//   fn_801BE368   OSInitMutex
+//   fn_801BE3A0   OSLockMutex
+//   fn_801BE47C   OSUnlockMutex
+//   fn_801BC2AC   DCStoreRangeNoSync
+//   fn_801CF638   ARInit
+//   fn_801CF5D0   ARAlloc
+//   fn_801CF704   ARGetSize
+//   fn_801D1148   ARQInit
+
+// The decompressor's history buffer: an SZS (Yaz0) copy reaches back 0x1000 bytes and is up to 0x111 long.
+#define NAVI_SZS_REF_BUFFER_SIZE 0x1120
+#define NAVI_SZS_LENGTH_UNKNOWN 0xFFFFFFFF // read until the decompressor has all it needs
 
 struct NaviJKRAramBlock;
 

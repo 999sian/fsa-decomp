@@ -1,4 +1,5 @@
 #include "dolphin/os/OSFastCast.h"
+#include "Navi/JSystem/JKRAram.h"
 typedef void (*VirtualMethod0)(void*, s16);
 typedef void (*DispatchFn)(void*, void*, int, void*, void*);
 
@@ -6,14 +7,14 @@ typedef void (*DispatchFn)(void*, void*, int, void*, void*);
 // .text 0x8015eabc-0x8015eef4 (8 functions). split_file divides it into the game's real files.
 
 extern "C" void fn_8015AB1C(void* ptr);
-extern "C" void fn_8015D050(void*);
-extern "C" char lbl_80297A94[];
-extern "C" void* lbl_802EE28C[];
+extern "C" void JKRDisposer_construct(void*);
+extern "C" char __vt__11JKRAramHeap[];
+extern "C" void* sAramList__11JKRAramHeap[];
 extern "C" void fn_801BE368(void*);
-extern "C" void* fn_80159E8C(void*);
+extern "C" void* JKRHeap_findFromRoot(void*);
 extern "C" void* fn_8015A9A8(u32, void*, int);
-extern "C" void* fn_8015EF8C(void*, u32, int, u32, int, int);
-extern "C" void fn_80166C84(void*, void*);
+extern "C" void* JKRAramBlock_construct(void*, u32, int, u32, int, int);
+extern "C" void JSUPtrList_append(void*, void*);
 extern "C" void fn_80166C08(void*, int);
 typedef void (*VirtualMethod0)(void*, s16);
 extern "C" void* fn_8015EABC(void* param_1, s16 param_2) {
@@ -26,25 +27,27 @@ extern "C" void* fn_8015EABC(void* param_1, s16 param_2) {
     return param_1;
 }
 
-extern "C" void* JKRAramHeap_construct(u8* param_1, u32 param_2, u32 param_3) {
-    fn_8015D050(param_1);
-    *(void**)param_1 = lbl_80297A94;
-    fn_801BE368(param_1 + 0x18);
-    *(void**)(param_1 + 0x30) = fn_80159E8C(param_1);
-    *(u32*)(param_1 + 0x3c) = param_3 & ~0x1f;
-    *(u32*)(param_1 + 0x34) = (param_2 + 0x1f) & ~0x1f;
-    *(u32*)(param_1 + 0x38) = *(u32*)(param_1 + 0x34) + *(u32*)(param_1 + 0x3c);
-    *(u8*)(param_1 + 0x40) = 0xff;
-    u8* q = (u8*)fn_8015A9A8(0x24, *(void**)(param_1 + 0x30), 0);
-    if (q) {
-        q = (u8*)fn_8015EF8C(q, *(u32*)(param_1 + 0x34), 0, *(u32*)(param_1 + 0x3c), 0xff, 0);
+// JKRAramHeap::JKRAramHeap(u32 baseAddress, u32 size): sets up a heap over a 32-byte aligned stretch of ARAM, and
+// lists one free block that covers all of it.
+extern "C" void* JKRAramHeap_construct(NaviJKRAramHeap* self, u32 baseAddress, u32 size) {
+    JKRDisposer_construct(self);
+    self->vtable = __vt__11JKRAramHeap;
+    fn_801BE368(self->mutex); // OSInitMutex
+    self->heap = JKRHeap_findFromRoot(self);
+    self->size = size & ~0x1f;
+    self->headAddress = (baseAddress + 0x1f) & ~0x1f;
+    self->tailAddress = self->headAddress + self->size;
+    self->groupId = 0xff;
+    NaviJKRAramBlock* block = (NaviJKRAramBlock*)fn_8015A9A8(sizeof(NaviJKRAramBlock), self->heap, 0); // operator new
+    if (block) {
+        block = (NaviJKRAramBlock*)JKRAramBlock_construct(block, self->headAddress, 0, self->size, 0xff, 0);
     }
-    fn_80166C84(lbl_802EE28C, q + 4);
-    return param_1;
+    JSUPtrList_append(sAramList__11JKRAramHeap, &block->link);
+    return self;
 }
 
-extern "C" char lbl_80297A94[];
-extern "C" void* lbl_802EE28C[];
+extern "C" char __vt__11JKRAramHeap[];
+extern "C" void* sAramList__11JKRAramHeap[];
 extern "C" void fn_8015D0B8(void*, int);
 extern "C" void fn_8015AB1C(void*);
 extern "C" void fn_801BE3A0(void*);
@@ -64,8 +67,8 @@ extern "C" void* fn_8015EBE8(void* param_1, s16 param_2) {
         Node* next;
     };
     if (param_1) {
-        *(void**)param_1 = lbl_80297A94;
-        Node* node = (Node*)lbl_802EE28C[0];
+        *(void**)param_1 = __vt__11JKRAramHeap;
+        Node* node = (Node*)sAramList__11JKRAramHeap[0];
         while (node) {
             Node* cur = node;
             node = node->next;
@@ -99,7 +102,7 @@ extern "C" int fn_8015ED10(char* p, u32 size) {
     u32 aligned = (size + 0x1f) & ~0x1f;
     u32 best = -1;
     char* obj = 0;
-    for (n = *(char**)lbl_802EE28C; n != 0; n = *(char**)(n + 0xc)) {
+    for (n = *(char**)sAramList__11JKRAramHeap; n != 0; n = *(char**)(n + 0xc)) {
         o = *(char**)n;
         if (*(u32*)(o + 0x1c) >= aligned && best > *(u32*)(o + 0x1c)) {
             best = *(u32*)(o + 0x1c);
@@ -120,7 +123,7 @@ extern "C" int fn_8015ED98(char* p, u32 size) {
     char* n;
     char* obj = 0;
     u32 aligned = (size + 0x1f) & ~0x1f;
-    for (n = *(char**)((char*)lbl_802EE28C + 4); n != 0; n = *(char**)(n + 0x8)) {
+    for (n = *(char**)((char*)sAramList__11JKRAramHeap + 4); n != 0; n = *(char**)(n + 0x8)) {
         o = *(char**)n;
         if (*(u32*)(o + 0x1c) >= aligned) {
             obj = o;
@@ -138,7 +141,7 @@ extern "C" u32 fn_8015EE10(char* p) {
     char* n;
     u32 max = 0;
     fn_801BE3A0(p + 0x18);
-    for (n = *(char**)&lbl_802EE28C; n != 0; n = *(char**)(n + 0xc)) {
+    for (n = *(char**)&sAramList__11JKRAramHeap; n != 0; n = *(char**)(n + 0xc)) {
         o = *(char**)n;
         if (*(u32*)(o + 0x1c) > max) {
             max = *(u32*)(o + 0x1c);
@@ -152,7 +155,7 @@ extern "C" long fn_8015EE88(char* p) {
     char* n;
     long sum = 0;
     fn_801BE3A0(p + 0x18);
-    for (n = *(char**)lbl_802EE28C; n != 0; n = *(char**)(n + 0xc)) {
+    for (n = *(char**)sAramList__11JKRAramHeap; n != 0; n = *(char**)(n + 0xc)) {
         sum += *(long*)(*(char**)n + 0x1c);
     }
     fn_801BE47C(p + 0x18);

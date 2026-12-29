@@ -34,8 +34,8 @@
 //   fn_8000E124  mDoExt_brkAnm::init
 //   fn_80010334  mDoExt_McaMorf::mDoExt_McaMorf
 //   fn_80010C6C  mDoExt_McaMorf::play
-//   fn_8011FD10  JUTAssertion::getSDevice
-//   fn_8011FD18  JUTAssertion::showAssert_f
+//   JUTAssertion_getSDevice  JUTAssertion::getSDevice
+//   JUTAssertion_showAssert_f  JUTAssertion::showAssert_f
 //   fn_80007AB8  OSPanic
 //   lbl_802B7CA0  g_dComIfG_gameInfo
 

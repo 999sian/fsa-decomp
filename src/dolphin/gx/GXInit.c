@@ -93,13 +93,14 @@ static void DisableWriteGatherPipe()
 }
 
 /**
- * @note Address: 0x800E2680
- * @note Size: 0xFC
+ * The default GXTexRegionCallback: picks the part of texture memory that caches a texture loaded into the given map.
+ * RGBA8 textures and those with mipmaps get a region with one part in each half of texture memory (TexRegions1, or
+ * TexRegions2 for RGBA8 with mipmaps). All others, and every color index texture, get one from the lower half.
  */
 static GXTexRegion* __GXDefaultTexRegionCallback(const GXTexObj* obj, GXTexMapID id)
 {
-	GXTexFmt format; // r31
-	GXBool isMipMap; // r3
+	GXTexFmt format;
+	GXBool isMipMap;
 
 	format   = GXGetTexObjFmt(obj);
 	isMipMap = GXGetTexObjMipMap(obj);
@@ -139,8 +140,10 @@ static GXTlutRegion* __GXDefaultTlutRegionCallback(u32 tlut)
 }
 
 /**
- * @note Address: 0x800E27A0
- * @note Size: 0x190
+ * Reset function of GX. The OS calls it with `final` FALSE until it returns TRUE: it does once the pixel
+ * engine's memory request count has stayed the same for at least 10 timer ticks, so that drawing has settled.
+ * With `final` TRUE it removes the callbacks, flushes the write gather pipe, turns the command processor's FIFO
+ * off and aborts the graphics pipeline.
  */
 BOOL __GXShutdown(BOOL final)
 {
@@ -148,20 +151,19 @@ BOOL __GXShutdown(BOOL final)
 	static OSTime time;
 	static u32 calledOnce = 0;
 
-	u32 val;
 	u32 newPeCount;
 	OSTime newTime;
 
 	if (!final) {
 		if (!calledOnce) {
-			peCount    = GXReadMEMReg(0x28, 0x27);
+			peCount    = GXReadMEMReg(GX_MEM_PE_COUNT_LO_REG, GX_MEM_PE_COUNT_HI_REG);
 			time       = OSGetTime();
 			calledOnce = 1;
 			return FALSE;
 		}
 
 		newTime    = OSGetTime();
-		newPeCount = GXReadMEMReg(0x28, 0x27);
+		newPeCount = GXReadMEMReg(GX_MEM_PE_COUNT_LO_REG, GX_MEM_PE_COUNT_HI_REG);
 
 		if (newTime - time < 10) {
 			return FALSE;
@@ -178,6 +180,7 @@ BOOL __GXShutdown(BOOL final)
 		GXSetDrawSyncCallback(nullptr);
 		GXSetDrawDoneCallback(nullptr);
 
+		// 32 bytes, a full burst: pushes out whatever the write gather pipe still holds.
 		GX_WRITE_U32(0);
 		GX_WRITE_U32(0);
 		GX_WRITE_U32(0);
@@ -189,8 +192,8 @@ BOOL __GXShutdown(BOOL final)
 
 		PPCSync();
 
-		GX_SET_CP_REG(1, 0);
-		GX_SET_CP_REG(2, 3);
+		GX_SET_CP_REG(GX_CP_ENABLE_REG, 0);
+		GX_SET_CP_REG(GX_CP_CLEAR_REG, GX_CP_CLEAR_OVERFLOW | GX_CP_CLEAR_UNDERFLOW);
 
 		gx->abtWaitPECopy = GX_TRUE;
 

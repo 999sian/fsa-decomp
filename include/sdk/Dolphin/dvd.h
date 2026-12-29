@@ -75,12 +75,16 @@ typedef struct DVDDirEntry {
 	char* name;   // _08
 } DVDDirEntry;
 
-// Struct for handing queues.
+// Number of command priorities (0 is the most urgent), each with its own waiting queue.
+#define DVD_PRIO_COUNT 4
+
+// Link of a circular waiting queue. The queue itself is one, and so is the start of each
+// DVDCommandBlock waiting in it (next/prev).
 typedef struct DVDQueue DVDQueue;
 
 struct DVDQueue {
-	DVDQueue* mHead; // _00
-	DVDQueue* mTail; // _04
+	DVDQueue* mHead; // _00, next command (the first one, in the queue itself)
+	DVDQueue* mTail; // _04, previous command (the last one, in the queue itself)
 };
 
 // DVD Boot information instructions.
@@ -231,12 +235,70 @@ enum {
 #define DVD_FILEINFO_BUSY  1
 
 // DVD results.
-#define DVD_RESULT_GOOD        0
-#define DVD_RESULT_FATAL_ERROR -1
-#define DVD_RESULT_IGNORED     -2
-#define DVD_RESULT_CANCELED    -3
+#define DVD_RESULT_GOOD         0
+#define DVD_RESULT_FATAL_ERROR  -1
+#define DVD_RESULT_IGNORED      -2
+#define DVD_RESULT_CANCELED     -3
+#define DVD_RESULT_COVER_CLOSED -4 // the cover was opened and closed: the disc may be another one
 
 #define DVD_AIS_SUCCESS 0
+
+// Commands (DVDCommandBlock.command).
+#define DVD_COMMAND_READ                1
+#define DVD_COMMAND_SEEK                2
+#define DVD_COMMAND_CHANGE_DISK         3
+#define DVD_COMMAND_BSREAD              4
+#define DVD_COMMAND_READID              5
+#define DVD_COMMAND_INITSTREAM          6
+#define DVD_COMMAND_CANCELSTREAM        7
+#define DVD_COMMAND_STOP_STREAM_AT_END  8
+#define DVD_COMMAND_REQUEST_AUDIO_ERROR 9
+#define DVD_COMMAND_REQUEST_PLAY_ADDR   10
+#define DVD_COMMAND_REQUEST_START_ADDR  11
+#define DVD_COMMAND_REQUEST_LENGTH      12
+#define DVD_COMMAND_AUDIO_BUFFER_CONFIG 13
+#define DVD_COMMAND_INQUIRY             14
+#define DVD_COMMAND_BS_CHANGE_DISK      15
+
+// Subcommands of DVDLowAudioStream.
+#define DVD_AUDIO_STREAM_START  0x00000 // with length and offset 0: stop at the end of the current one
+#define DVD_AUDIO_STREAM_CANCEL 0x10000
+
+// Subcommands of DVDLowRequestAudioStatus.
+#define DVD_AUDIO_STATUS_ERROR      0x00000
+#define DVD_AUDIO_STATUS_PLAY_ADDR  0x10000
+#define DVD_AUDIO_STATUS_START_ADDR 0x20000
+#define DVD_AUDIO_STATUS_LENGTH     0x30000
+
+// Longest read sent to the drive at once; longer ones are done in chunks.
+#define DVD_MAX_TRANSFER_SIZE 0x80000
+
+// Interrupt types passed to a DVDLowCallback (flags, except the timeout, which comes alone).
+#define DVD_INTTYPE_TC  1  // transfer complete
+#define DVD_INTTYPE_DE  2  // device error
+#define DVD_INTTYPE_CVR 4  // cover closed
+#define DVD_INTTYPE_BR  8  // break (transfer cancelled)
+#define DVD_INTTYPE_TO  16 // timeout
+
+// Error codes the driver stores itself (the others come from the drive).
+#define DVD_ERROR_DEVICE  0x1234567
+#define DVD_ERROR_TIMEOUT 0x1234568
+
+// Error word the drive answers to DVDLowRequestError: its status in the top byte, the error code below.
+#define DVD_DRIVE_STATUS_MASK 0xff000000
+#define DVD_DRIVE_ERROR_MASK  0x00ffffff
+
+// Drive status (the top byte).
+#define DVD_DRIVE_STATUS_COVER_OPEN   0x01000000
+#define DVD_DRIVE_STATUS_DISK_CHANGED 0x02000000 // the cover was closed again
+#define DVD_DRIVE_STATUS_NO_DISK      0x03000000
+
+// Drive error codes.
+#define DVD_DRIVE_ERROR_MOTOR_STOPPED    0x020400
+#define DVD_DRIVE_ERROR_NO_MEDIUM        0x023a00
+#define DVD_DRIVE_ERROR_UNRECOVERED_READ 0x031100
+#define DVD_DRIVE_ERROR_MEDIUM_CHANGED   0x062800
+#define DVD_DRIVE_ERROR_REMOVAL_REQUEST  0x0b5a01 // the user is taking the disk out
 
 //////////////////////////////////
 

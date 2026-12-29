@@ -19,6 +19,7 @@ extern "C" {
 #define CARD_READ_SIZE     (512)
 #define CARD_MAX_FILE      (127)
 #define CARD_COMMENT_SIZE  (64)
+#define CARD_OFFSET_NONE   (0xFFFFFFFF) // offset of an icon, banner or comment the file doesn't have
 #define CARD_FILENAME_MAX  (32)
 #define CARD_ICON_MAX      (8)
 #define CARD_ICON_WIDTH    (32)
@@ -144,13 +145,23 @@ struct CARDControl {
 	const DVDDiskID* diskID;        // _10C
 };
 
+// Parts of CARDID.serial, written when the card is formatted.
+#define CARD_SERIAL_FLASH_ID_SIZE 12 // bytes 0-11: the card's flash ID, each byte offset by CARD_SERIAL_RAND
+#define CARD_SERIAL_TIME          12 // OSTime of the format, which seeds CARD_SERIAL_RAND
+#define CARD_SERIAL_COUNTER_BIAS  20 // u32, from SRAM
+#define CARD_SERIAL_LANGUAGE      24 // u32, from SRAM
+#define CARD_SERIAL_DTV_STATUS    28 // u32, the video interface's DTV status
+
+// Next value of the random sequence that scrambles the flash ID.
+#define CARD_SERIAL_RAND(rand) (((rand) * 1103515245 + 12345) >> 16)
+
 // CARD identification struct (size 0x200).
 // NB: we had this as part of CARDHeaderBlock before.
 struct CARDID {
-	u8 serial[0x20];   // _00, flashID(0xC), timebase(8), counterBias(4), lang(4), XXX(4).
+	u8 serial[0x20];   // _00, see CARD_SERIAL_*
 	u16 deviceID;      // _20
-	u16 size;          // _22
-	u16 encode;        // _24
+	u16 size;          // _22, in megabits
+	u16 encode;        // _24, font encoding (__CARDGetFontEncode)
 	u8 padding[0x1D4]; // _26
 	s16 checkCode;     // _1FA
 	u16 checkSum;      // _1FC
@@ -352,6 +363,7 @@ CARDFatBlock* __CARDGetFatBlock(CARDControl* card);
 #define CARD_FAT_CHECKCODE   0x0002u
 #define CARD_FAT_FREEBLOCKS  0x0003u
 #define CARD_FAT_LASTSLOT    0x0004u
+#define CARD_FAT_CHAIN_END   0xFFFF // next-block value of a file's last block
 
 #define CARD_PAGE_SIZE 128u
 #define CARD_SEG_SIZE  512u
@@ -360,6 +372,32 @@ CARDFatBlock* __CARDGetFatBlock(CARDControl* card);
 #define CARD_SYSTEM_BLOCK_SIZE (8 * 1024u)
 
 #define CARD_MAX_MOUNT_STEP (CARD_NUM_SYSTEM_BLOCK + 2)
+
+// Commands sent to the card (CARDControl.cmd[0]); an address follows the first three.
+#define CARD_CMD_READ         0x52 // read a segment (CARD_SEG_SIZE)
+#define CARD_CMD_ERASE_SECTOR 0xF1
+#define CARD_CMD_WRITE_PAGE   0xF2 // write a page (CARD_PAGE_SIZE)
+#define CARD_CMD_WRITE_BYTE   0xF3
+#define CARD_CMD_ERASE_CARD   0xF4
+
+// Commands sent as an EXI word: the first bytes of the word, most significant first.
+#define CARD_CMD_READ_STATUS  0x83000000 // 2 bytes, the card answers with its status byte
+#define CARD_CMD_CLEAR_STATUS 0x89000000 // 1 byte
+
+// CARDControl.mode of a command that transfers no data (otherwise EXI_READ or EXI_WRITE).
+#define CARD_MODE_NO_TRANSFER 0xFFFFFFFF
+
+// Card status byte, see __CARDReadStatus.
+#define CARD_STATUS_PROGRAM_ERROR 0x08 // the last write failed
+#define CARD_STATUS_ERASE_ERROR   0x10
+#define CARD_STATUS_UNLOCKED      0x40
+
+// Fields of a card's EXI device ID.
+#define CARD_EXI_ID_SIZE(id)         ((id) & 0xFC)                // in Mbits
+#define CARD_EXI_ID_SECTOR_SIZE(id)  (((id) & 0x00003800) >> 11) // index into SectorSizeTable
+#define CARD_EXI_ID_LATENCY(id)      (((id) & 0x00000700) >> 8)  // index into LatencyTable
+#define CARD_EXI_ID_VENDOR_SPECIFIC  0x80000004                   // only accepted when its vendor is __CARDVendorID
+#define CARD_VENDOR_NONE             0xFFFF                       // __CARDVendorID when no such vendor is set
 
 // Useful conversion macros.
 #define TRUNC(n, a)  (((u32)(n)) & ~((a) - 1))

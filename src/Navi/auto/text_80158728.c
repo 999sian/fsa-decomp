@@ -51,7 +51,7 @@ extern "C" void fn_801587EC(void)
 }
 
 extern "C" u8 lbl_802EBD98[];
-extern "C" u32 fn_801588FC(u32 param_1, u32* param_2) {
+extern "C" u32 aramGetStreamBufferAddress(u32 param_1, u32* param_2) {
     if (param_2 != NULL) {
         *param_2 = *(u32*)(lbl_802EBD98 + 0x8 + (param_1 & 0xff) * 0x10);
     }

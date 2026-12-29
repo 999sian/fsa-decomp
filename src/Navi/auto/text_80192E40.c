@@ -1,5 +1,10 @@
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
+#include "JSystem/J3D/J3DPacket.h"
+#include "JSystem/J3D/J3DTransform.h"
+#include "JSystem/J3D/J3DSys.h"
+#include "JSystem/J3D/J3DModel.h"
+#include "JSystem/J3D/J3DMtxBuffer.h"
 
 typedef struct {
     u32 a;
@@ -12,7 +17,10 @@ typedef struct {
 } NaviEntry36;
 
 extern u32 lbl_802FF6B8;
-extern NaviEntry12 lbl_80299AD0[];
+
+// g_j3dSys as the JSystem class it is.
+#define NAVI_J3DSYS (*(J3DSys*)g_j3dSys)
+extern NaviEntry12 sMtxLoadPipeline__11J3DShapeMtx[];
 extern "C" void fn_801937C8(void* e, s32 idx);
 extern "C" void fn_801E10DC(void* p, s32 idx, NaviEntry12 tmp);
 extern void* lbl_80299E10[];
@@ -109,15 +117,18 @@ extern "C" void* fn_80192F60(void* ptr, s16 param_2) {
     return ptr;
 }
 
+// J3DVertexBuffer::setArray; J3DVertexBuffer is a file of its own in the original: J3DPacket calls it.
+#pragma dont_inline on
 extern "C" void fn_80192F9C(u32* p) {
-    extern u32 lbl_802EE470[];
+    extern u32 g_j3dSys[];
     u32 a = p[11];
     u32 b = p[12];
     u32 c = p[13];
-    lbl_802EE470[67] = a;
-    lbl_802EE470[68] = b;
-    lbl_802EE470[69] = c;
+    g_j3dSys[67] = a;
+    g_j3dSys[68] = b;
+    g_j3dSys[69] = c;
 }
+#pragma dont_inline reset
 
 extern "C" void fn_80192FC0(void* p) {
     *(s16*)p = 0;
@@ -156,6 +167,30 @@ extern "C" void fn_80193010(f32* m) {
     m[10] = sz;
 }
 
+extern "C" void fn_801C692C(const Vec* src, Vec* dst);
+#pragma fp_contract off
+extern "C" void fn_80193100(f32* m) {
+    f32 x = m[0] * m[0] + m[4] * m[4] + m[8] * m[8];
+    f32 z = m[2] * m[2] + m[6] * m[6] + m[10] * m[10];
+    if (x > 0.0f) {
+        x = JMAFastSqrt(x);
+    }
+    if (z > 0.0f) {
+        z = JMAFastSqrt(z);
+    }
+    Vec vec = { 0.0f, -m[9], m[5] };
+    fn_801C692C(&vec, &vec);
+    m[0] = x;
+    m[2] = 0.0f;
+    m[4] = 0.0f;
+    m[6] = vec.y * z;
+    m[8] = 0.0f;
+    m[10] = vec.z * z;
+}
+#pragma fp_contract reset
+
+// J3DTransform's functions are in a file of their own in the original: J3DShapeMtx calls this one.
+#pragma dont_inline on
 extern "C" s32 fn_8019323C(f32 (*m)[4], f32* out) {
     f32 c00 = m[1][1] * m[2][2] - m[1][2] * m[2][1];
     f32 c01 = m[1][2] * m[2][0] - m[1][0] * m[2][2];
@@ -182,6 +217,7 @@ extern "C" s32 fn_8019323C(f32 (*m)[4], f32* out) {
     out[8] = c22 * invDet;
     return 1;
 }
+#pragma dont_inline reset
 
 #pragma fp_contract off
 extern "C" void fn_80193304(u8* p, f32* out) {
@@ -337,6 +373,8 @@ extern "C" void fn_80193764(f32* a, f32* b) {
 extern "C" f32 __psq_l(void* p, int off, int w, int gqr);
 extern "C" void __psq_st(f32 v, void* p, int off, int w, int gqr);
 extern "C" f32 __ps_mul(f32 a, f32 b);
+#pragma push
+#pragma dont_inline on
 extern "C" void fn_801937C8(void* e, s32 idx) {
     JGeometry::TVec3f* a = (JGeometry::TVec3f*)e;
     const JGeometry::TVec3f* b = (const JGeometry::TVec3f*)idx;
@@ -344,6 +382,39 @@ extern "C" void fn_801937C8(void* e, s32 idx) {
     a[1].mul(*b);
     a[2].mul(*b);
 }
+
+extern "C" void fn_8019381C(const Mtx a, const Mtx44 b, Mtx out) {
+    for (int i = 0; i < 3; ++i) {
+        f32 x = a[i][0], y = a[i][1], z = a[i][2], w = a[i][3];
+        for (int j = 0; j < 4; ++j) {
+            out[i][j] = x * b[0][j] + y * b[1][j] + z * b[2][j] + w * b[3][j];
+        }
+    }
+}
+
+extern "C" void fn_801DD204(GXTexObj*, void*, u16, u16, u8, u8, u8, u8, int);
+extern "C" void fn_801DD5E0(GXTlutObj*, void*, u8, u16);
+extern "C" void fn_801DD618(GXTlutObj*, int);
+extern "C" void fn_801DD24C(GXTexObj*, u8, u8, f32, f32, f32, u8, u8, u8);
+extern "C" void fn_80193A1C(u8* self, u16 index, int map) {
+    GXTexObj tex;
+    GXTlutObj tlut;
+    u8* img = *(u8**)(self + 4) + index * 0x20;
+    if (!img[8]) {
+        GXInitTexObj(&tex, img + *(u32*)(img + 28), *(u16*)(img + 2), *(u16*)(img + 4),
+                     (GXTexFmt)img[0], (GXTexWrapMode)img[6], (GXTexWrapMode)img[7], img[16]);
+    } else {
+        fn_801DD204(&tex, img + *(u32*)(img + 28), *(u16*)(img + 2), *(u16*)(img + 4),
+                    img[0], img[6], img[7], img[16], map);
+        fn_801DD5E0(&tlut, img + *(u32*)(img + 12), img[9], *(u16*)(img + 10));
+        fn_801DD618(&tlut, map);
+    }
+    fn_801DD24C(&tex, img[20], img[21], 0.125f * (s8)img[22], 0.125f * (s8)img[23],
+                0.01f * *(s16*)(img + 26), img[18], img[17], img[19]);
+    GXLoadTexObj(&tex, (GXTexMapID)map);
+}
+
+#pragma pop
 
 extern "C" u32 fn_80193B74(u32* p, u32 n) {
     p[3] = (n + 0x1f) & ~0x1f;
@@ -561,7 +632,7 @@ extern "C" void* fn_80194084(void* ptr, s16 param_2) {
     return ptr;
 }
 
-extern "C" void fn_801940F0(u32* p, u32* node) {
+extern "C" void J3DMatPacket_addShapePacket(u32* p, u32* node) {
     u32 head = p[11];
     if (head == 0) {
         p[11] = (u32)node;
@@ -604,7 +675,7 @@ extern "C" u32 fn_80194174(u32* p) {
     return q[2];
 }
 
-extern "C" s32 fn_801941D4(u32* p, u32* q) {
+extern "C" s32 J3DMatPacket_isSame(u32* p, u32* q) {
     s32 r = 0;
     s32 a = p[13];
     if (a == q[13]) {
@@ -687,6 +758,44 @@ struct Navi801951A0 {
     virtual void v6();
     virtual void v7(u32 a, u32 b, u8* buf);
 };
+extern u8 g_j3dSys[];
+extern u8 lbl_802FF6C1;                      // J3DShapeMtx::sLODFlag
+extern J3DTexMtxObj* lbl_802FF6D4;           // J3DDifferedTexMtx::sTexMtxObj
+extern "C" void fn_801A8538(const J3DModelData* modelData); // J3DModelData::syncJ3DSysFlags
+
+// J3DShapePacket::prepareDraw, inlined in draw and drawFast.
+static inline void naviShapePacket_prepareDraw(J3DShapePacket* packet) {
+    fn_80192F9C((u32*)packet->mModel->getVertexBuffer());
+    NAVI_J3DSYS.setModel(packet->mModel);
+    NAVI_J3DSYS.setShapePacket(packet);
+
+    lbl_802FF6C1 = packet->mModel->checkFlag(J3DMODEL_LevelOfDetail);
+
+    if (packet->mModel->checkFlag(J3DMODEL_SkinPosCpu)) {
+        packet->mShape->onFlag(J3DShape_SkinPos);
+    } else {
+        packet->mShape->offFlag(J3DShape_SkinPos);
+    }
+
+    if (packet->mModel->checkFlag(J3DMODEL_SkinNrmCpu) && packet->mShape->checkFlag(J3DShape_EnableLOD) == false) {
+        packet->mShape->onFlag(J3DShape_SkinNorm);
+    } else {
+        packet->mShape->offFlag(J3DShape_SkinNorm);
+    }
+
+    packet->mShape->setCurrentViewNoPtr(packet->mMtxBuffer->getCurrentViewNoPtr());
+    packet->mShape->setScaleFlagArray(packet->mMtxBuffer->getScaleFlagArray());
+    packet->mShape->setDrawMtx(packet->mMtxBuffer->getDrawMtxPtrPtr());
+
+    if (!packet->mShape->getNBTFlag()) {
+        packet->mShape->setNrmMtx(packet->mMtxBuffer->getNrmMtxPtrPtr());
+    } else {
+        packet->mShape->setNrmMtx(packet->mMtxBuffer->getBumpMtxPtrPtr()[packet->mShape->getBumpMtxOffset()]);
+    }
+
+    fn_801A8538(packet->mModel->getModelData());
+}
+
 extern "C" int fn_801945C4(u8* p, u32 param_2) {
     u32* a;
     s32 iVar1;
@@ -718,14 +827,53 @@ extern "C" int fn_801945C4(u8* p, u32 param_2) {
     return iVar4;
 }
 
+extern "C" void fn_80194680(J3DShapePacket* packet) {
+    if (!packet->checkFlag(J3DShape_Hidden) && packet->mShape) {
+        naviShapePacket_prepareDraw(packet);
+
+        if (packet->mTexMtxObj) {
+            J3DMaterial* material = packet->mShape->getMaterial();
+            lbl_802FF6D0 = (u32)material->getTexGenBlock();
+            lbl_802FF6D4 = packet->getTexMtxObj();
+        } else {
+            lbl_802FF6D0 = 0;
+        }
+
+        J3DDisplayListObj* displayList = packet->mDisplayList;
+        if (displayList) {
+            GXCallDisplayList(displayList->mDisplayList[0], displayList->mSize);
+        }
+
+        packet->mShape->draw();
+    }
+}
+
+extern "C" void fn_80194830(u32* a) {
+    J3DShapePacket* packet = (J3DShapePacket*)a;
+    if (!packet->checkFlag(J3DShape_Hidden) && packet->mShape) {
+        naviShapePacket_prepareDraw(packet);
+
+        if (packet->mTexMtxObj) {
+            J3DMaterial* material = packet->mShape->getMaterial();
+            lbl_802FF6D0 = (u32)material->getTexGenBlock();
+            lbl_802FF6D4 = packet->getTexMtxObj();
+        } else {
+            lbl_802FF6D0 = 0;
+        }
+
+        packet->mShape->drawFast();
+    }
+}
+
 extern "C" void fn_801949C8(void) {
 }
 
 extern NaviEntry12 lbl_8029B128[];
 extern u16 lbl_802EE628[];
-extern u8 lbl_802EE470[];
-extern "C" void fn_801949CC(s32 param_1, u8* p) {
-    fn_801E10DC(p, param_1, lbl_8029B128[*(u32*)(p + 0xc)]);
+extern u8 g_j3dSys[];
+extern "C" bool fn_801949CC(J3DMatPacket* packet, J3DDrawBuffer* buffer) {
+    sortFunc func = ((sortFunc*)lbl_8029B128)[buffer->mSortType];
+    return (buffer->*func)(packet);
 }
 
 extern "C" void fn_80194A2C(void) {
@@ -752,23 +900,23 @@ extern "C" void fn_80194A68(u32 param_1, s32 param_2, s16 param_3) {
 }
 
 extern "C" void fn_80194AAC(u32 param_1, s32 param_2, s32 param_3) {
-    fn_80191A60(*(u8**)(*(u8**)(lbl_802EE470 + 0x40) + 0x30), param_2 * 3);
-    fn_80191EA0(lbl_802EE470, param_2, param_3);
+    fn_80191A60(*(u8**)(*(u8**)(g_j3dSys + 0x40) + 0x30), param_2 * 3);
+    fn_80191EA0(g_j3dSys, param_2, param_3);
 }
 
 extern "C" void fn_80194B0C(u32 param_1, s32 param_2) {
-    fn_80191E7C((u32*)lbl_802EE470);
-    fn_80191AE0(*(u32*)(*(u32*)(lbl_802EE470 + 0x40) + 0x30), param_2 * 3);
+    fn_80191E7C((u32*)g_j3dSys);
+    fn_80191AE0(*(u32*)(*(u32*)(g_j3dSys + 0x40) + 0x30), param_2 * 3);
 }
 
 extern "C" void fn_80194B58(u32 param_1, s32 param_2) {
-    fn_80191A60((u8*)(*(u32*)(*(u32*)(lbl_802EE470 + 0x40) + 0x30)), param_2 * 3);
-    fn_80191AE0(*(u32*)(*(u32*)(lbl_802EE470 + 0x40) + 0x30), param_2 * 3);
+    fn_80191A60((u8*)(*(u32*)(*(u32*)(g_j3dSys + 0x40) + 0x30)), param_2 * 3);
+    fn_80191AE0(*(u32*)(*(u32*)(g_j3dSys + 0x40) + 0x30), param_2 * 3);
 }
 
 extern "C" void fn_801951A0(Navi801951A0* p, u32 param_2, u32 param_3) {
     u8 buf[48];
-    fn_801C5DA8(*(u32*)(*(u32*)(lbl_802EE470 + 0x40) + 0x30), (u8*)*(u32*)(lbl_802EE470 + 0x104) + (u16)param_3 * 0x30, buf);
+    fn_801C5DA8(*(u32*)(*(u32*)(g_j3dSys + 0x40) + 0x30), (u8*)*(u32*)(g_j3dSys + 0x104) + (u16)param_3 * 0x30, buf);
     if (lbl_802FF6D0 != 0) {
         fn_80194BB0(buf);
     }
@@ -780,46 +928,46 @@ extern "C" void fn_80191BB8(u32 a, u32 b);
 extern u32 lbl_802FF6C4;
 extern "C" void fn_80195248(Navi801951A0* p, u32 param_2, u32 param_3) {
     u8 buf[48];
-    fn_801C5DA8(*(u32*)(*(u32*)(lbl_802EE470 + 0x40) + 0x30), (u8*)*(u32*)(lbl_802EE470 + 0x104) + (u16)param_3 * 0x30, buf);
+    fn_801C5DA8(*(u32*)(*(u32*)(g_j3dSys + 0x40) + 0x30), (u8*)*(u32*)(g_j3dSys + 0x104) + (u16)param_3 * 0x30, buf);
     if (lbl_802FF6D0 != 0) {
         fn_80194BB0(buf);
     }
-    fn_80191A60((u8*)*(u32*)(*(u32*)(lbl_802EE470 + 0x40) + 0x30), param_2 * 3);
+    fn_80191A60((u8*)*(u32*)(*(u32*)(g_j3dSys + 0x40) + 0x30), param_2 * 3);
     p->v7(param_2, param_3, buf);
 }
 
 extern "C" void fn_801952FC(void* p, u32 param_2, u32 param_3) {
     u8 buf[48];
-    fn_801C5DA8(*(u32*)(*(u32*)(lbl_802EE470 + 0x40) + 0x30), (u8*)*(u32*)(lbl_802EE470 + 0x104) + (u16)param_3 * 0x30, buf);
+    fn_801C5DA8(*(u32*)(*(u32*)(g_j3dSys + 0x40) + 0x30), (u8*)*(u32*)(g_j3dSys + 0x104) + (u16)param_3 * 0x30, buf);
     if (lbl_802FF6D0 != 0) {
         fn_80194BB0(buf);
     }
     param_2 *= 3;
     fn_80191A60(buf, param_2);
-    fn_80191AE0(*(u32*)(*(u32*)(lbl_802EE470 + 0x40) + 0x30), param_2);
+    fn_80191AE0(*(u32*)(*(u32*)(g_j3dSys + 0x40) + 0x30), param_2);
     if (lbl_802FF6C4 == 0x2000) {
-        fn_80191BB8(*(u32*)(*(u32*)(lbl_802EE470 + 0x40) + 0x30), param_2 + 0x1e);
+        fn_80191BB8(*(u32*)(*(u32*)(g_j3dSys + 0x40) + 0x30), param_2 + 0x1e);
     }
 }
 
 extern "C" void fn_801953A4(void* p, u32 param_2, u32 param_3) {
     u8 buf[48];
     if (lbl_802FF6D0 != 0) {
-        fn_801C5DA8(*(u32*)(*(u32*)(lbl_802EE470 + 0x40) + 0x30), (u8*)*(u32*)(lbl_802EE470 + 0x104) + (u16)param_3 * 0x30, buf);
+        fn_801C5DA8(*(u32*)(*(u32*)(g_j3dSys + 0x40) + 0x30), (u8*)*(u32*)(g_j3dSys + 0x104) + (u16)param_3 * 0x30, buf);
         fn_80194BB0(buf);
     }
     param_2 *= 3;
-    fn_80191A60((u8*)*(u32*)(*(u32*)(lbl_802EE470 + 0x40) + 0x30), param_2);
-    fn_80191AE0(*(u32*)(*(u32*)(lbl_802EE470 + 0x40) + 0x30), param_2);
+    fn_80191A60((u8*)*(u32*)(*(u32*)(g_j3dSys + 0x40) + 0x30), param_2);
+    fn_80191AE0(*(u32*)(*(u32*)(g_j3dSys + 0x40) + 0x30), param_2);
     if (lbl_802FF6C4 == 0x2000) {
-        fn_80191BB8(*(u32*)(*(u32*)(lbl_802EE470 + 0x40) + 0x30), param_2 + 0x1e);
+        fn_80191BB8(*(u32*)(*(u32*)(g_j3dSys + 0x40) + 0x30), param_2 + 0x1e);
     }
 }
 
 extern "C" void fn_80195458(Navi801951A0* p, u32 param_2, u32 param_3) {
     u8 buf[48];
-    fn_801C5DA8(*(u32*)(*(u32*)(lbl_802EE470 + 0x40) + 0x30), (u8*)*(u32*)(lbl_802EE470 + 0x104) + (u16)param_3 * 0x30, buf);
-    fn_801C5DA8((u32)buf, (u8*)*(u32*)(*(u32*)(*(u32*)(lbl_802EE470 + 0x38) + 4) + 0x3c) + (param_3 & 0xffff) * 0x30, buf);
+    fn_801C5DA8(*(u32*)(*(u32*)(g_j3dSys + 0x40) + 0x30), (u8*)*(u32*)(g_j3dSys + 0x104) + (u16)param_3 * 0x30, buf);
+    fn_801C5DA8((u32)buf, (u8*)*(u32*)(*(u32*)(*(u32*)(g_j3dSys + 0x38) + 4) + 0x3c) + (param_3 & 0xffff) * 0x30, buf);
     if (lbl_802FF6D0 != 0) {
         fn_80194BB0(buf);
     }
@@ -827,59 +975,227 @@ extern "C" void fn_80195458(Navi801951A0* p, u32 param_2, u32 param_3) {
     p->v7(param_2, param_3, buf);
 }
 
-extern "C" void fn_8019552C(u8* p) {
+extern "C" void load__11J3DShapeMtxCFv(u8* p) {
     u16 idx = *(u16*)(p + 4);
-    NaviEntry12 tmp = lbl_80299AD0[lbl_802FF6B8];
+    NaviEntry12 tmp = sMtxLoadPipeline__11J3DShapeMtx[lbl_802FF6B8];
     fn_801E10DC(p, 0, tmp);
 }
 
-extern "C" void fn_80195588(u8* p, s32 x, NaviEntry36* src, NaviEntry36* dst) {
-    u16 idx = *(u16*)(p + 4);
-    dst[idx] = src[idx];
-    fn_801937C8(&dst[idx], x);
+extern "C" void fn_80195588(u8* p, s32 x, Mtx33* src, Mtx33* dst) {
+    J3DPSMtx33Copy(src[*(u16*)(p + 4)], dst[*(u16*)(p + 4)]);
+    fn_801937C8(dst[*(u16*)(p + 4)], x);
 }
 
 extern "C" void fn_801DAC08(s32 attr, void* base, s32 stride);
-extern NaviEntry12 lbl_80299B30[];
-extern u32 lbl_802FF6C8[];
-extern "C" void fn_801955EC(u8* p) {
-    u8* sub = *(u8**)(lbl_802EE470 + 0x38);
-    u8* mdl = *(u8**)(sub + 0x84);
-    NaviEntry12 tmp = lbl_80299B30[lbl_802FF6B8];
-    lbl_802FF6C8[0] = *(u32*)(mdl + 0x34);
-    lbl_802FF6C8[1] = *(u32*)(mdl + 0x10);
-    u8* tbl = *(u8**)(*(u8**)(sub + 4) + 0x48);
-    u32 b = lbl_802FF6C8[tbl[*(u16*)(p + 4)]];
-    *(u32*)(lbl_802EE470 + 0x104) = b;
-    fn_801DAC08(0x15, (void*)b, 0x30);
-    fn_801E10DC(p, 0, tmp);
+extern NaviEntry12 sMtxLoadPipeline__21J3DShapeMtxConcatView[];
+extern u32 sMtxPtrTbl__21J3DShapeMtxConcatView[];
+extern "C" void fn_801955EC(const J3DShapeMtxConcatView* shapeMtx) {
+    J3DShapeMtxConcatView::sMtxPtrTbl[0] = (MtxP)NAVI_J3DSYS.getModel()->mMtxBuffer->mUserAnmMtx[0];
+    J3DShapeMtxConcatView::sMtxPtrTbl[1] = (MtxP)NAVI_J3DSYS.getModel()->mMtxBuffer->getWeightAnmMtx(0);
+    J3DShapeMtxConcatView::LoadMtxConcatViewFunction func = J3DShapeMtxConcatView::sMtxLoadPipeline[lbl_802FF6B8];
+    NAVI_J3DSYS.mModelDrawMtx = (Mtx*)J3DShapeMtxConcatView::sMtxPtrTbl[NAVI_J3DSYS.mModel->mModelData->mJointTree.mMtxData.mDrawMtxFlag[shapeMtx->mUseMtxIndex]];
+    GXSetArray(GX_POS_MTX_ARRAY, NAVI_J3DSYS.mModelDrawMtx, sizeof(Mtx));
+    (shapeMtx->*func)(0, NAVI_J3DSYS.mModel->mModelData->mJointTree.getDrawMtxIndex(shapeMtx->mUseMtxIndex));
 }
 
-extern "C" void fn_801957E4(u8* p) {
-    u16* list = *(u16**)(p + 0xc);
-    u32 idx = lbl_802FF6B8;
-    s32 count = *(u16*)(p + 8);
-    NaviEntry12 tmp = lbl_80299AD0[idx];
-    s32 i;
-    for (i = 0; i < count; i++) {
-        u16 v = list[0];
-        if (v != 0xffff) {
-            fn_801E10DC(p, i, tmp);
+extern u8* lbl_802FF6BC;
+extern u8 lbl_802FF6C0;
+extern "C" void fn_80191B4C(Mtx33 mtx, u32 row);
+extern "C" void fn_80191C50(Mtx33 mtx, u32 row);
+extern "C" void fn_801956C0(const J3DShapeMtxConcatView* shapeMtx, int slot, u16 drawIdx, Mtx nrmMtx) {
+    if (lbl_802FF6BC[drawIdx] == 1) {
+        if (lbl_802FF6C4 == 0x2000) {
+            fn_80191BB8((u32)nrmMtx, GX_TEXMTX0);
         }
-        list++;
+        if (!lbl_802FF6C0) {
+            fn_80191AE0((u32)nrmMtx, 0);
+        } else {
+            Mtx33 mtx;
+            Vec* scale = NAVI_J3DSYS.getNBTScale();
+            J3DPSMtx33CopyFrom34(nrmMtx, mtx);
+            fn_801937C8(mtx, (s32)scale);
+            fn_80191B4C(mtx, 0);
+        }
+    } else {
+        Mtx33 mtx;
+        fn_8019323C(nrmMtx, mtx[0]);
+        if (lbl_802FF6C4 == 0x2000) {
+            fn_80191C50(mtx, GX_TEXMTX0);
+        }
+        if (!lbl_802FF6C0) {
+            fn_80191B4C(mtx, 0);
+        } else {
+            Vec* scale = NAVI_J3DSYS.getNBTScale();
+            fn_801937C8(mtx, (s32)scale);
+            fn_80191B4C(mtx, 0);
+        }
     }
 }
 
-extern "C" void fn_80195890(u8* p, s32 x, NaviEntry36* src, NaviEntry36* dst) {
-    s32 i;
-    for (i = 0; i < *(u16*)(p + 8); i++) {
-        if (((u16*)*(void**)(p + 0xc))[i] != 0xffff) {
-            dst[((u16*)*(void**)(p + 0xc))[i]] = src[((u16*)*(void**)(p + 0xc))[i]];
-            fn_801937C8(&dst[((u16*)*(void**)(p + 0xc))[i]], x);
+void J3DShapeMtxMulti::load() const {
+    LoadMtxIndxFunction func = sMtxLoadPipeline[lbl_802FF6B8];
+    int count = mUseMtxNum;
+    u16* table = mUseMtxIndexTable;
+    for (int i = 0; i < count; i++) {
+        if (table[i] != 0xFFFF) {
+            (this->*func)(i, table[i]);
         }
     }
 }
 
+#pragma use_lmw_stmw off
+extern "C" void fn_80195890(u8* p, s32 x, Mtx33* src, Mtx33* dst) {
+    int count = *(u16*)(p + 8);
+    for (int i = 0; i < count; i++) {
+        if ((*(u16**)(p + 0xc))[i] != 0xffff) {
+            J3DPSMtx33Copy(src[(*(u16**)(p + 0xc))[i]], dst[(*(u16**)(p + 0xc))[i]]);
+            fn_801937C8(dst[(*(u16**)(p + 0xc))[i]], x);
+        }
+    }
+}
+
+#pragma use_lmw_stmw off
+extern "C" void J3DShapeMtxMultiConcatView_load(const J3DShapeMtxMultiConcatView* shapeMtx) {
+    J3DShapeMtxConcatView::sMtxPtrTbl[0] = (MtxP)NAVI_J3DSYS.getModel()->mMtxBuffer->mUserAnmMtx[0];
+    J3DShapeMtxConcatView::sMtxPtrTbl[1] = (MtxP)NAVI_J3DSYS.getModel()->mMtxBuffer->getWeightAnmMtx(0);
+    if (!lbl_802FF6C1) {
+        J3DShapeMtxConcatView::LoadMtxConcatViewFunction func = J3DShapeMtxConcatView::sMtxLoadPipeline[lbl_802FF6B8];
+        int useMtxNum;
+        int i;
+        u16 drawMtxIndex;
+        u16* useMtxIndexTable = shapeMtx->mUseMtxIndexTable;
+        useMtxNum = shapeMtx->mUseMtxNum;
+        for (i = 0; i < useMtxNum; useMtxIndexTable++, i++) {
+            u16 useMtxIndex = *useMtxIndexTable;
+            if (useMtxIndex != 0xffff) {
+                drawMtxIndex = NAVI_J3DSYS.getModel()->getModelData()->mJointTree.getDrawMtxIndex(useMtxIndex);
+                u8 drawMtxFlag = NAVI_J3DSYS.getModel()->getModelData()->mJointTree.getDrawMtxFlag(useMtxIndex);
+                NAVI_J3DSYS.setModelDrawMtx((Mtx*)J3DShapeMtxConcatView::sMtxPtrTbl[drawMtxFlag]);
+                (shapeMtx->*func)(i, drawMtxIndex);
+            }
+        }
+    } else {
+        u16* importantMtxIndices = NAVI_J3DSYS.getModel()->getModelData()->mJointTree.getWEvlpImportantMtxIndex();
+        NAVI_J3DSYS.setModelDrawMtx((Mtx*)J3DShapeMtxConcatView::sMtxPtrTbl[0]);
+        int useMtxNum;
+        int i;
+        u16 importantMtxIndex;
+        u16* useMtxIndexTable = shapeMtx->mUseMtxIndexTable;
+        useMtxNum = shapeMtx->mUseMtxNum;
+        for (i = 0; i < useMtxNum; useMtxIndexTable++, i++) {
+            u32 pipeline = lbl_802FF6B8;
+            J3DShapeMtxConcatView::LoadMtxConcatViewFunction func = J3DShapeMtxConcatView::sMtxLoadLODPipeline[pipeline];
+            u16 useMtxIndex = *useMtxIndexTable;
+            if (useMtxIndex != 0xffff) {
+                importantMtxIndex = importantMtxIndices[useMtxIndex];
+                if (importantMtxIndex != lbl_802EE628[i]) {
+                    u8 drawMtxFlag = NAVI_J3DSYS.getModel()->getModelData()->mJointTree.getDrawMtxFlag(useMtxIndex);
+                    if (drawMtxFlag == 0) {
+                        func = J3DShapeMtxConcatView::sMtxLoadPipeline[pipeline];
+                    }
+                    (shapeMtx->*func)(i, importantMtxIndex);
+                    lbl_802EE628[i] = importantMtxIndex;
+                }
+            }
+        }
+    }
+}
+#pragma use_lmw_stmw reset
+
+extern "C" void fn_80195B3C(const J3DShapeMtxConcatView* shapeMtx, int slot, u16 drawIdx, Mtx nrmMtx) {
+    if (lbl_802FF6BC[drawIdx] == 1) {
+        if (lbl_802FF6C4 == 0x2000) {
+            fn_80191BB8((u32)nrmMtx, slot * 3 + GX_TEXMTX0);
+        }
+        if (!lbl_802FF6C0) {
+            fn_80191AE0((u32)nrmMtx, slot * 3);
+        } else {
+            Mtx33 mtx;
+            Vec* scale = NAVI_J3DSYS.getNBTScale();
+            J3DPSMtx33CopyFrom34(nrmMtx, mtx);
+            fn_801937C8(mtx, (s32)scale);
+            fn_80191B4C(mtx, 0);
+        }
+    } else {
+        Mtx33 mtx;
+        fn_8019323C(nrmMtx, mtx[0]);
+        if (lbl_802FF6C4 == 0x2000) {
+            fn_80191C50(mtx, slot * 3 + GX_TEXMTX0);
+        }
+        if (!lbl_802FF6C0) {
+            fn_80191B4C(mtx, slot * 3);
+        } else {
+            Vec* scale = NAVI_J3DSYS.getNBTScale();
+            fn_801937C8(mtx, (s32)scale);
+            fn_80191B4C(mtx, slot * 3);
+        }
+    }
+}
+
+#pragma push
+#pragma dont_inline on
+extern "C" void fn_80195C74(const J3DShapeMtxConcatView* shapeMtx) {
+    Mtx mtx;
+    J3DModel* model = NAVI_J3DSYS.mModel;
+    u16 drawIdx = model->mModelData->mJointTree.mMtxData.mDrawMtxIdx[shapeMtx->mUseMtxIndex];
+    if (model->mModelData->mJointTree.mMtxData.mDrawMtxFlag[shapeMtx->mUseMtxIndex] == 0) {
+        fn_801C5DA8((u32)NAVI_J3DSYS.mViewMtx, (u8*)model->mMtxBuffer->mUserAnmMtx[drawIdx], (u8*)mtx);
+    } else {
+        fn_801C5DA8((u32)NAVI_J3DSYS.mViewMtx, (u8*)model->mMtxBuffer->mWeightEnvelopeMatrices[drawIdx], (u8*)mtx);
+    }
+    fn_80193010((f32*)mtx);
+    fn_80191A60((u8*)mtx, 0);
+    mtx[0][0] = 1.0f / mtx[0][0];
+    mtx[1][1] = 1.0f / mtx[1][1];
+    mtx[2][2] = 1.0f / mtx[2][2];
+    mtx[0][3] = 0.0f;
+    mtx[1][3] = 0.0f;
+    mtx[2][3] = 0.0f;
+    if (!lbl_802FF6C0) {
+        fn_80191AE0((u32)mtx, 0);
+    } else {
+        fn_80193764((f32*)mtx, (f32*)NAVI_J3DSYS.mNBTScale);
+        fn_80191AE0((u32)mtx, 0);
+    }
+}
+
+extern "C" void fn_80193100(f32*);
+extern "C" void fn_80195D7C(const J3DShapeMtxConcatView* shapeMtx) {
+    Mtx mtx;
+    Mtx* view = &NAVI_J3DSYS.mViewMtx;
+    u16 idx = shapeMtx->mUseMtxIndex;
+    J3DModel* model = NAVI_J3DSYS.mModel;
+    u16 drawIdx = model->mModelData->mJointTree.mMtxData.mDrawMtxIdx[idx];
+    if (model->mModelData->mJointTree.mMtxData.mDrawMtxFlag[idx] == 0) {
+        fn_801C5DA8((u32)view, (u8*)model->mMtxBuffer->mUserAnmMtx[drawIdx], (u8*)mtx);
+    } else {
+        fn_801C5DA8((u32)view, (u8*)model->mMtxBuffer->mWeightEnvelopeMatrices[drawIdx], (u8*)mtx);
+    }
+    fn_80193100((f32*)mtx);
+    fn_80191A60((u8*)mtx, 0);
+    if (lbl_802FF6BC[shapeMtx->mUseMtxIndex] == 1) {
+        if (!lbl_802FF6C0) {
+            fn_80191AE0((u32)mtx, 0);
+        } else {
+            fn_80193764((f32*)mtx, (f32*)NAVI_J3DSYS.mNBTScale);
+            fn_80191AE0((u32)mtx, 0);
+        }
+    
+    } else {
+        Mtx33 normal;
+        fn_8019323C(mtx, normal[0]);
+        if (!lbl_802FF6C0) {
+            fn_80191B4C(normal, 0);
+        } else {
+            fn_801937C8(normal, (s32)NAVI_J3DSYS.mNBTScale);
+            fn_80191B4C(normal, 0);
+        }
+    }
+}
+
+#pragma pop
+
+#pragma use_lmw_stmw reset
 extern void* lbl_80299CF8[];
 extern "C" void* fn_80195EB8(void* ptr, s16 param_2) {
     if (ptr != nullptr) {

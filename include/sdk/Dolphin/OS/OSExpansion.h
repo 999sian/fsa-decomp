@@ -63,6 +63,11 @@ void __OSEnableBarnacle(s32 chan, u32 dev);
 
 #define EXI_IS_VIEWER 0x05070000
 
+#define EXI_AD16 0x04120000 // debug display on serial port 2
+
+#define EXI_NET_CARD_FLAG 0x80000000 // with an EXI_MEMORY_CARD_* size: a "Net Card"
+#define EXI_NO_DEVICE     0xffffffff // ID read when nothing answers
+
 // Freq defines.
 #define EXI_FREQ_1M  0
 #define EXI_FREQ_2M  1

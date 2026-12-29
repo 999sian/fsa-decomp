@@ -37,9 +37,13 @@ typedef struct PADStatus {
 #define PAD_BUTTON_MENU  0x1000
 #define PAD_BUTTON_START 0x1000
 
+// Not buttons: flags the controller sends in the same bits.
+#define PAD_USE_ORIGIN 0x0080 // its sticks and triggers are relative to an origin
+#define PAD_GET_ORIGIN 0x2000 // its origin changed and must be read again
+
 #define PAD_ALL                                                                                                                          \
 	(PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT | PAD_BUTTON_DOWN | PAD_BUTTON_UP | PAD_TRIGGER_Z | PAD_TRIGGER_R | PAD_TRIGGER_L | PAD_BUTTON_A \
-	 | PAD_BUTTON_B | PAD_BUTTON_X | PAD_BUTTON_Y | PAD_BUTTON_MENU | 0x2000 | 0x0080)
+	 | PAD_BUTTON_B | PAD_BUTTON_X | PAD_BUTTON_Y | PAD_BUTTON_MENU | PAD_GET_ORIGIN | PAD_USE_ORIGIN)
 
 #define PAD_SPEC_0 0
 #define PAD_SPEC_1 1
@@ -77,6 +81,10 @@ typedef struct PADStatus {
 #define PAD_MODE_5 5
 #define PAD_MODE_6 6
 #define PAD_MODE_7 7
+
+// The analog mode as it's sent in the polling command.
+#define PAD_ANALOG_MODE(mode) ((mode) << 8)
+#define PAD_ANALOG_MODE_MASK  PAD_ANALOG_MODE(7)
 
 #define PADButtonDown(buttonLast, button) ((u16)(((buttonLast) ^ (button)) & (button)))
 

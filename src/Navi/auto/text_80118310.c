@@ -1,6 +1,14 @@
 #include "types.h"
+extern "C" void fn_801192D8(char*, s32, u8, u8, u16, u32);
+struct Palette_80118C44 {
+    u8 data[0x18];
+    Palette_80118C44(s32 slot, int fmt, int alpha, int count, u32 table) {
+        fn_801192D8((char*)this, slot, fmt, alpha, count, table);
+    }
+};
 #include <dolphin/gx/GXFifo.h>
 #include <cstring>
+#include <stdarg.h>
 
 extern "C" void fn_801DCCA0(s32);
 extern "C" void fn_801DAF24(s32);
@@ -14,6 +22,7 @@ extern "C" void fn_801DA364(void);
 extern "C" void fn_801D9F18(s32, s32);
 
 extern "C" void fn_8011C280(int);
+
 extern void* lbl_80290080[];
 extern u8 lbl_802FF2A0;
 extern u8* lbl_802FF2A4;
@@ -21,6 +30,27 @@ extern void* JKRHeap_sSystemHeap;
 extern "C" void* JKRHeap_alloc(void*, s32, s32);
 extern "C" void* GXInit(void*, s32);
 extern "C" void fn_801D97E0(void*, void*, void*);
+
+// JUTFont's virtual functions (JSystem/JUtility/JUTFont.h can't be included next to this file's GX prototypes)
+struct VFont_801197E4 {
+    virtual void v0();
+    virtual void setGX();
+    virtual void setGX2();
+    virtual f32 drawChar_scale(f32 x, f32 y, f32 w, f32 h, int chr, bool flag);
+    virtual int getLeading();
+    virtual int getAscent();
+    virtual int getDescent();
+    virtual int getHeight();
+    virtual int getWidth();
+    virtual void getWidthEntry(int chr, void* width);
+    virtual int getCellWidth();
+    virtual int getCellHeight();
+    virtual int getFontType();
+    virtual void* getResFont();
+    virtual bool isLeadByte(int chr);
+    virtual void loadImage(int code, int texMap);
+    virtual void setBlock();
+};
 
 struct VObj_8011A74C {
     virtual void v0(void);
@@ -48,10 +78,10 @@ extern s32 lbl_802FF2E0;
 extern u32 lbl_802FF2E4;
 extern "C" s32 fn_8011A7C8(void* a, s32 b);
 extern "C" void* fn_8015A90C(u32);
-extern "C" void fn_8011AC74(void*, s32, s32, u16, u16);
-extern void* lbl_802FF328;
+extern "C" void fn_8011AC74(void*, int, int, int, int);
+extern void* JUTVideo_sManager;
 extern void* lbl_802FF2B0;
-extern void* lbl_802FF544;
+extern void* JKRHeap_sCurrentHeap;
 extern "C" BOOL fn_8011C3C8(u32);
 extern "C" u16 fn_801194E4(void* param_1, char* param_2);
 extern "C" int fn_801E6578(void* a, void* b);
@@ -92,7 +122,9 @@ extern "C" void fn_80118E24(void* a, void* b, void* c, s32 d);
 extern "C" void fn_80119004(void* p);
 extern "C" void fn_801190F4(void* p, u8 v);
 extern "C" void fn_8011972C(void* p, u8* src);
-extern "C" u8 fn_80119AD4(void*);
+extern "C" bool fn_80119AD4(void*, void*, void*);
+extern "C" void fn_80119C0C(u8* self);
+extern "C" void* fn_8015AAB0(u32 size, void* heap, int align);
 extern "C" void fn_80119A04(void*);
 extern "C" void fn_80119A28(void*);
 extern u8 lbl_802900DC[];
@@ -113,6 +145,12 @@ extern "C" void fn_80166C08(void*, int);
 extern "C" void fn_8015AB1C(void*);
 extern "C" void fn_801670D0(int, void*, int);
 extern "C" void fn_80118B58(void*, int, int);
+// Zero vector at the start of this file's .rodata, before fn_80118378's initialisers.
+extern const f32 lbl_801FDBC0[3] = { 0.0f, 0.0f, 0.0f };
+
+extern "C" double fn_801E9EE8(double);
+extern "C" void fn_801C69EC(const void* a, const void* b, void* out);
+extern "C" void fn_801C692C(const void* src, void* dst);
 extern "C" void* fn_80118310(void* param_1, s16 param_2) {
     if (param_1) {
         fn_80166C08(param_1, 0);
@@ -128,6 +166,83 @@ extern "C" void fn_80118364(void* param_1) {
     *(float*)((char*)param_1 + 0x58) = 100000.0f;
 }
 
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" void fn_80118378(void* self) {
+    struct Vec3 {
+        f32 x, y, z;
+    };
+    struct Clipper {
+        void* vtbl;
+        Vec3 mLeftPlane;
+        Vec3 mRightPlane;
+        Vec3 mTopPlane;
+        Vec3 mBottomPlane;
+        u8 pad34[0x18];
+        f32 mFovY;
+        f32 mAspect;
+        f32 mNear;
+        f32 mFar;
+    };
+    Clipper* c = (Clipper*)self;
+    f32 y = c->mNear * (f32)fn_801E9EE8(0.017453293f * (0.5f * c->mFovY));
+    f32 x = c->mAspect * y;
+    Vec3 bottomLeft = { -x, -y, -c->mNear };
+    Vec3 topLeft = { -x, y, -c->mNear };
+    Vec3 topRight = { x, y, -c->mNear };
+    Vec3 bottomRight = { x, -y, -c->mNear };
+    fn_801C69EC(&topLeft, &bottomLeft, &c->mLeftPlane);
+    fn_801C69EC(&topRight, &topLeft, &c->mRightPlane);
+    fn_801C69EC(&bottomRight, &topRight, &c->mTopPlane);
+    fn_801C69EC(&bottomLeft, &bottomRight, &c->mBottomPlane);
+    fn_801C692C(&c->mLeftPlane, &c->mLeftPlane);
+    fn_801C692C(&c->mRightPlane, &c->mRightPlane);
+    fn_801C692C(&c->mTopPlane, &c->mTopPlane);
+    fn_801C692C(&c->mBottomPlane, &c->mBottomPlane);
+}
+#pragma pop
+
+extern "C" void PSMTXMultVec(void*, void*, void*);
+#pragma push
+#pragma fp_contract off
+extern "C" s32 fn_801184E8(void* self, void* mtx, void* pt, f32 radius) {
+    struct Vec3 {
+        f32 x, y, z;
+    };
+    struct Clipper {
+        void* vtbl;
+        Vec3 mLeftPlane;
+        Vec3 mRightPlane;
+        Vec3 mTopPlane;
+        Vec3 mBottomPlane;
+        u8 pad34[0x20];
+        f32 mNear;
+        f32 mFar;
+    };
+    Clipper* c = (Clipper*)self;
+    Vec3 viewPos;
+    PSMTXMultVec(mtx, pt, &viewPos);
+    if (-viewPos.z < c->mNear - radius) {
+        return 1;
+    }
+    if (-viewPos.z > c->mFar + radius) {
+        return 1;
+    }
+    if (viewPos.x * c->mLeftPlane.x + viewPos.y * c->mLeftPlane.y + viewPos.z * c->mLeftPlane.z > radius) {
+        return 1;
+    }
+    if (viewPos.x * c->mRightPlane.x + viewPos.y * c->mRightPlane.y + viewPos.z * c->mRightPlane.z > radius) {
+        return 1;
+    }
+    if (viewPos.x * c->mTopPlane.x + viewPos.y * c->mTopPlane.y + viewPos.z * c->mTopPlane.z > radius) {
+        return 1;
+    }
+    if (viewPos.x * c->mBottomPlane.x + viewPos.y * c->mBottomPlane.y + viewPos.z * c->mBottomPlane.z > radius) {
+        return 1;
+    }
+    return 0;
+}
+#pragma pop
 extern "C" BOOL fn_801189F4(void);
 extern "C" BOOL fn_801189F4(void)
 {
@@ -181,8 +296,76 @@ extern "C" void* fn_80118BD0(u8* p, s16 n) {
     return p;
 }
 
+extern "C" void fn_80118F5C(u8*, void*);
+extern "C" void fn_80118C44(u8* p, u8* img, u8 lutID) {
+    if (img && lutID < 16) {
+        u8*& info = *(u8**)(p + 0x20);
+        Palette_80118C44*& palette = *(Palette_80118C44**)(p + 0x28);
+        info = img;
+        *(u8**)(p + 0x24) = info + *(u32*)(info + 0x1c);
+        if (!*(u32*)(info + 0x1c))
+            *(u8**)(p + 0x24) = info + 0x20;
+        *(void**)(p + 0x2c) = 0;
+        p[0x3a] = 0;
+        p[0x30] = info[6];
+        p[0x31] = info[7];
+        p[0x32] = info[0x14];
+        p[0x33] = info[0x15];
+        *(s16*)(p + 0x34) = (s8)info[0x16];
+        *(s16*)(p + 0x36) = (s8)info[0x17];
+        *(s16*)(p + 0x38) = *(s16*)(info + 0x1a);
+        u16 count = *(u16*)(info + 0xa);
+        if (!count) {
+            fn_80119004(p);
+            return;
+        }
+        int slot = count > 256 ? lutID % 4 + 16 : lutID;
+        if (!palette || !(p[0x3b] & 2)) {
+            palette = new Palette_80118C44(slot, info[9], info[1], *(volatile u16*)(info + 0xa), (u32)info + *(u32*)(info + 0xc));
+            p[0x3b] = (p[0x3b] & 1) | 2;
+        } else {
+            fn_801192D8((char*)palette, slot, info[9], info[1], *(u16*)(info + 0xa), (u32)info + *(u32*)(info + 0xc));
+        }
+        fn_80118F5C(p, palette);
+    }
+}
+
 extern "C" void fn_80118DF0(void* a, void* b, u8* c) {
     fn_80118E24(a, b, c, c != 0 ? c[0xc] : 0);
+}
+
+extern "C" void fn_80118FB4(u8*);
+extern "C" void fn_801192D8(char*, s32, u8, u8, u16, u32);
+extern "C" void fn_80118E24(void* a, void* b, void* c, s32 slot) {
+    u8* p = (u8*)a;
+    
+    if (b) {
+        u8*& img = *(u8**)(p + 0x20);
+        img = (u8*)b;
+        *(u8**)(p + 0x24) = img + *(u32*)(img + 0x1c);
+        if (!*(u32*)(img + 0x1c)) *(u8**)(p + 0x24) = img + 0x20;
+        if (p[0x3b] & 2) fn_8015AB1C(*(void**)(p + 0x28));
+        *(void**)(p + 0x28) = ((u8*)c);
+        p[0x3b] &= 1;
+        *(u32*)(p + 0x2c) = 0;
+        if (((u8*)c)) {
+            p[0x3a] = slot;
+            if (slot != ((u8*)c)[12]) {
+                u32 count = *(u16*)((u8*)c + 20);
+                u8 format = ((u8*)c)[13];
+                fn_801192D8((char*)((u8*)c), slot, format, ((u8*)c)[22], count, *(u32*)(((u8*)c) + 16));
+            }
+        }
+        p[48] = img[6];
+        p[49] = img[7];
+        p[50] = img[20];
+        p[51] = img[21];
+        *(s16*)(p + 52) = (s8)img[22];
+        *(s16*)(p + 54) = (s8)img[23];
+        u8* data = img;
+        *(s16*)(p + 56) = *(s16*)(data + 26);
+        fn_80118FB4(p);
+    }
 }
 
 extern "C" void fn_80118F5C(u8* p, void* b) {
@@ -255,7 +438,7 @@ extern "C" void fn_80119240(u8* self, u8 param_2, u8* param_3) {
     fn_801DD5E0(self, *(u32*)(self + 0x10), self[0xd], *(u16*)(self + 0x14));
 }
 
-extern "C" void fn_801192D8(char* param_1, u8 param_2, u8 param_3, u8 param_4, u16 param_5, u32 param_6) {
+extern "C" void fn_801192D8(char* param_1, s32 param_2, u8 param_3, u8 param_4, u16 param_5, u32 param_6) {
     param_1[0xc] = param_2;
     param_1[0xd] = param_3;
     param_1[0x16] = param_4;
@@ -394,6 +577,8 @@ extern "C" void fn_801196B4(void* p) {
     *(u8*)(c + 0x4) = 0;
 }
 
+#pragma push
+#pragma dont_inline on
 extern "C" void fn_8011972C(void* p, u8* src) {
     u8* d = (u8*)p;
     u8 b0 = src[0];
@@ -417,6 +602,7 @@ extern "C" void fn_8011972C(void* p, u8* src) {
     d[0x1a] = b2;
     d[0x1b] = b3;
 }
+#pragma pop
 
 extern "C" void fn_80119780(void* p, u8* a, u8* b) {
     u8* d = (u8*)p;
@@ -446,6 +632,25 @@ extern "C" void fn_80119780(void* p, u8* a, u8* b) {
     d[0x1b] = b3;
 }
 
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" f32 fn_801197E4(VFont_801197E4* font, const u8* str, u32 len, bool flag, f32 x, f32 y, f32 w, f32 h) {
+    f32 startX = x;
+    for (; len > 0; len--, str++) {
+        int chr = *str;
+        if (font->isLeadByte(*str)) {
+            str++;
+            chr <<= 8;
+            chr |= *str;
+            len--;
+        }
+        x += font->drawChar_scale(x, y, w, h, chr, flag);
+        flag = true;
+    }
+    return x - startX;
+}
+#pragma pop
+
 extern "C" BOOL fn_80119A54(void* param_1, void* param_2, void* param_3);
 #pragma dont_inline on
 extern "C" void* fn_80119904(void* p, void* a, void* b) {
@@ -458,6 +663,8 @@ extern "C" void* fn_80119904(void* p, void* a, void* b) {
 }
 #pragma dont_inline reset
 
+extern "C" void fn_80123F9C(const char*);
+extern const char lbl_80290090[];
 extern "C" void* fn_80119978(void* param_1, s16 param_2) {
     if (param_1 != nullptr) {
         *(void**)param_1 = lbl_802900DC;
@@ -493,7 +700,7 @@ extern "C" void fn_80119A28(void* param_1) {
 }
 
 extern "C" BOOL fn_80119A54(void* param_1, void* param_2, void* param_3) {
-    if (fn_80119AD4(param_1) == 0) {
+    if (!fn_80119AD4(param_1, param_2, param_3)) {
         fn_8015AB40(*(void**)((u8*)param_1 + 0x50));
         *(u32*)((u8*)param_1 + 0x48) = 0;
         *(u32*)((u8*)param_1 + 0x50) = 0;
@@ -509,6 +716,102 @@ extern "C" BOOL fn_80119A54(void* param_1, void* param_2, void* param_3) {
     }
     return TRUE;
 }
+
+extern "C" bool fn_80119AD4(void* self, void* resource, void* heap) {
+    u8* p = (u8*)self;
+    fn_80119A04(p);
+    fn_80119A28(p);
+    fn_801196E0(p);
+    if (resource == nullptr) {
+        return false;
+    }
+    *(void**)(p + 0x48) = resource;
+    p[4] = true;
+    fn_80119C0C(p);
+    *(void***)(p + 0x50) = (void**)fn_8015AAB0((*(u16*)(p + 0x60) + *(u16*)(p + 0x62) + *(u16*)(p + 0x64)) * 4, heap, 0);
+    void** blocks = *(void***)(p + 0x50);
+    if (blocks == nullptr) {
+        return false;
+    }
+    if (*(u16*)(p + 0x60) != 0) {
+        *(void***)(p + 0x54) = blocks;
+        blocks += *(u16*)(p + 0x60);
+    }
+    if (*(u16*)(p + 0x62) != 0) {
+        *(void***)(p + 0x58) = blocks;
+        blocks += *(u16*)(p + 0x62);
+    }
+    if (*(u16*)(p + 0x64) != 0) {
+        *(void***)(p + 0x5c) = blocks;
+    }
+    ((VFont_801197E4*)self)->setBlock();
+    return true;
+}
+
+extern "C" void fn_80119C0C(u8* self) {
+    *(u16*)(self + 0x60) = 0;
+    *(u16*)(self + 0x62) = 0;
+    *(u16*)(self + 0x64) = 0;
+    u8* block = *(u8**)(self + 0x48) + 0x20;
+    for (u32 i = 0; i < *(u32*)(*(u8**)(self + 0x48) + 0xc); i++) {
+        switch (*(s32*)block) {
+        case 'INF1':
+            break;
+        case 'WID1':
+            *(u16*)(self + 0x60) += 1;
+            break;
+        case 'GLY1':
+            *(u16*)(self + 0x62) += 1;
+            break;
+        case 'MAP1':
+            *(u16*)(self + 0x64) += 1;
+            break;
+        default:
+            fn_80123F9C(lbl_80290090);
+            break;
+        }
+        block += *(u32*)(block + 4);
+    }
+}
+
+extern void* lbl_801FDC00[];
+extern const char lbl_802900B0[];
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" void fn_80119D18(u8* self) {
+    int widthNum = 0;
+    int glyphNum = 0;
+    int mapNum = 0;
+    *(u16*)(self + 0x68) = 0xFFFF;
+    u8* data = *(u8**)(self + 0x48) + 0x20;
+    for (u32 i = 0; i < *(u32*)(*(u8**)(self + 0x48) + 0xc); i++, data += *(u32*)(data + 4)) {
+        switch (*(s32*)data) {
+        case 'INF1':
+            *(u8**)(self + 0x4c) = data;
+            *(void**)(self + 0x6c) = &lbl_801FDC00[*(u16*)(*(u8**)(self + 0x4c) + 8)];
+            break;
+        case 'WID1':
+            (*(u8***)(self + 0x54))[widthNum] = data;
+            widthNum++;
+            break;
+        case 'GLY1':
+            (*(u8***)(self + 0x58))[glyphNum] = data;
+            glyphNum++;
+            break;
+        case 'MAP1':
+            (*(u8***)(self + 0x5c))[mapNum] = data;
+            if (*(u16*)(self + 0x68) > *(u16*)((*(u8***)(self + 0x5c))[mapNum] + 0xa)) {
+                *(u16*)(self + 0x68) = *(u16*)((*(u8***)(self + 0x5c))[mapNum] + 0xa);
+            }
+            mapNum++;
+            break;
+        default:
+            fn_80123F9C(lbl_802900B0);
+            break;
+        }
+    }
+}
+#pragma pop
 
 extern "C" void fn_80119E5C(void) {
     fn_801DCCA0(1);
@@ -584,6 +887,116 @@ extern "C" void fn_8011A798(u8* param_1, s32 param_2) {
     fn(param_2);
 }
 
+extern const u16 lbl_801FDC0C[];
+extern "C" s32 fn_8011AAF4(s32, u32, u16*);
+extern "C" s32 fn_8011A7C8(void* self, s32 chr) {
+    struct MapBlock {
+        u32 header[2];
+        u16 mMappingMethod, mStartCode, mEndCode, mNumEntries, mLeading;
+    };
+    struct Font : VFont_801197E4 {
+        u8 pad[0x48];
+        u16* info;
+        u8 pad2[0xc];
+        MapBlock** maps;
+        u32 unk60;
+        u16 count, unk66, maxCode;
+    };
+    Font* font = (Font*)self;
+    u32 ret = font->info[9];
+    if ((((VFont_801197E4*)self)->getFontType() == 2) && (font->maxCode >= 0x8000U) && (chr >= 0x20) && (chr < 0x7FU))
+    {
+        chr = lbl_801FDC0C[chr - 32];
+    }
+
+    MapBlock** maps = font->maps;
+    for (int i = 0; i < font->count; i++)
+    {
+        if ((maps[i]->mStartCode <= chr) && (chr <= maps[i]->mEndCode))
+        {
+            if (maps[i]->mMappingMethod == 0)
+            {
+                ret = chr - maps[i]->mStartCode;
+                break;
+            }
+            else if (maps[i]->mMappingMethod == 2)
+            {
+                ret = *(&maps[i]->mLeading + ((chr - maps[i]->mStartCode)));
+                break;
+            }
+            else if (maps[i]->mMappingMethod == 3)
+            {
+
+                u16 *entries = &maps[i]->mLeading;
+                int low = 0;
+                int high = maps[i]->mNumEntries - 1;
+
+                while (high >= low)
+                {
+                    int mid = (high + low) / 2;
+
+                    if (chr < entries[mid * 2])
+                    {
+                        high = mid - 1;
+                        continue;
+                    }
+
+                    if (chr > entries[mid * 2])
+                    {
+                        low = mid + 1;
+                        continue;
+                    }
+
+                    ret = entries[mid * 2 + 1];
+                    break;
+                }
+            }
+            else if (maps[i]->mMappingMethod == 1)
+            {
+                u16 *leading = nullptr;
+                if (maps[i]->mNumEntries == 1)
+                {
+                    leading = &maps[i]->mLeading;
+                }
+                ret = fn_8011AAF4((s32)self, chr, leading);
+                break;
+            }
+            break;
+        }
+    }
+    return ret;
+}
+
+extern "C" void GXInitTexObj(void*, void*, u16, u16, int, int, int, u8);
+extern "C" void GXLoadTexObj(void*, int);
+extern f32 lbl_80301508;
+extern "C" void fn_8011A974(u8* p, int code, int map) {
+    int i;
+    int page;
+    u16**& blocks = *(u16***)(p + 0x58);
+    for (i = 0; i < *(u16*)(p + 0x62); i++) {
+        if (blocks[i][4] <= code && code <= blocks[i][5]) {
+            code -= blocks[i][4];
+            break;
+        }
+    }
+    if (i == *(u16*)(p + 0x62)) return;
+    int cells = blocks[i][11] * blocks[i][12];
+    page = code / cells;
+    code %= cells;
+    int row = code / blocks[i][11];
+    *(int*)(p + 0x1c) = code % blocks[i][11] * blocks[i][6];
+    *(int*)(p + 0x20) = row * blocks[i][7];
+    if (page != *(int*)(p + 0x44) || i != *(u16*)(p + 0x66)) {
+        u16* block = blocks[i];
+        GXInitTexObj(p + 0x24, (u8*)block + 32 + page * *(u32*)(block + 8), block[13], block[14], block[10], 0, 0, 0);
+        fn_801DD24C(p + 0x24, 1, 1, 0, 0, 0, lbl_80301508, lbl_80301508, lbl_80301508);
+        *(int*)(p + 0x44) = page;
+        *(u16*)(p + 0x66) = i;
+    }
+    GXLoadTexObj(p + 0x24, map);
+}
+
 extern "C" s32 fn_8011AAF4(s32 param_1, u32 param_2, u16* param_3) {
     s32 iVar2 = (param_2 & 0xff) - 0x40;
     s32 iVar3 = (param_2 >> 8) & 0xff;
@@ -619,7 +1032,7 @@ extern "C" void* fn_8011AB78(void* param_1, void* param_2) {
     if (lbl_802FF2B0 == 0) {
         void* obj;
         if (param_2 == 0) {
-            param_2 = lbl_802FF544;
+            param_2 = JKRHeap_sCurrentHeap;
         }
         obj = fn_8015A90C(0x14);
         if (obj != 0) {
@@ -627,7 +1040,7 @@ extern "C" void* fn_8011AB78(void* param_1, void* param_2) {
             *(s32*)(o + 8) = -1;
             *(void**)(o + 4) = param_1;
             *(s32*)(o + 0) = 0;
-            *(void**)(o + 0x10) = param_2 != 0 ? param_2 : lbl_802FF544;
+            *(void**)(o + 0x10) = param_2 != 0 ? param_2 : JKRHeap_sCurrentHeap;
             o[8] = 0xff;
             o[9] = 0xff;
             o[0xa] = 0xff;
@@ -648,29 +1061,150 @@ extern "C" void* fn_8011AC24(void* p, void* v) {
 }
 
 extern "C" void fn_8011AC3C(void* param_1) {
-    u16* p = *(u16**)((u8*)lbl_802FF328 + 4);
+    u16* p = *(u16**)((u8*)JUTVideo_sManager + 4);
     fn_8011AC74(param_1, 0, 0, p[2], p[3]);
 }
 
-extern "C" void fn_801197E4(void* p, s32 a, s32 b, s32 c, f32 d, f32 e, f32 f, f32 g);
+extern void* lbl_80298574[];
+extern void* lbl_80298520[];
+extern "C" void fn_80168E64(void*, f32, f32, f32, f32, f32, f32);
+extern "C" void fn_80168F48(void*);
+extern "C" void fn_8011ADE8(u8*, s32, s32, s32, const u8*);
+extern "C" void JKRHeap_free(void*, void*);
+#pragma push
 #pragma use_lmw_stmw off
-extern "C" void fn_8011ADE8(u8* param_1, s32 param_2, s32 param_3, s32 param_4, s32 param_5) {
+extern "C" void fn_8011AC74(void* param_1, int left, int top, int right, int bottom) {
+    struct Node {
+        Node* next;
+        s16 x;
+        s16 y;
+        s16 duration;
+        s16 len;
+        u8 str[1];
+    };
+    struct DbPrint {
+        Node* list;
+        VFont_801197E4* font;
+        u32 color;
+        u8 visible;
+        u8 pad[3];
+        void* heap;
+    };
+    struct GrafContext {
+        void* vtable;
+        u8 pad[0xd0];
+        ~GrafContext() { vtable = lbl_80298520; }
+    };
+    struct OrthoGraph : GrafContext {
+        ~OrthoGraph() { vtable = lbl_80298574; }
+    };
+
+    Node* pList = (Node*)&((DbPrint*)param_1)->list;
+    Node* currList = ((DbPrint*)param_1)->list;
+    Node* next;
+
+    if (((DbPrint*)param_1)->font) {
+        if (currList) {
+            OrthoGraph orthograph;
+            fn_80168E64(&orthograph, left, top, right, bottom, -1.0f, 1.0f);
+            fn_80168F48(&orthograph);
+            ((DbPrint*)param_1)->font->setGX();
+            u32 color = ((DbPrint*)param_1)->color;
+            fn_8011972C(((DbPrint*)param_1)->font, (u8*)&color);
+            while (currList) {
+                if (((DbPrint*)param_1)->visible) {
+                    fn_8011ADE8((u8*)param_1, currList->x, currList->y, currList->len, currList->str);
+                }
+                if (--currList->duration <= 0) {
+                    next = currList->next;
+                    JKRHeap_free(currList, ((DbPrint*)param_1)->heap);
+                    pList->next = next;
+                    currList = next;
+                } else {
+                    pList = currList;
+                    currList = currList->next;
+                }
+            }
+        }
+    }
+}
+#pragma pop
+
+extern "C" s32 fn_801E4334(char* buf, u32 size, const char* fmt, va_list args);
+extern "C" void fn_801E6768(char* dst, const char* src);
+extern "C" void* fn_80159BE0(u32 size, int align, void* heap);
+
+// One queued line of on-screen debug text; the characters follow the header.
+struct DbPrintLine_8011AED8 {
+    DbPrintLine_8011AED8* next;
+    s16 x;
+    s16 y;
+    s16 duration;
+    s16 length;
+    char text[1];
+};
+
+struct DbPrint_8011AED8 {
+    DbPrintLine_8011AED8* first;
+    void* font;
+    u32 color;
+    u8 visible;
+    void* heap;
+
+    void enter(int x, int y, int duration, const char* str, int len) {
+        if ((len >= 0x100 ? 0xff : len) > 0) {
+            void* lineHeap = heap;
+            DbPrintLine_8011AED8* line = (DbPrintLine_8011AED8*)fn_80159BE0((len >= 0x100 ? 0xff : len) + 0x10, -4, lineHeap);
+            if (line != nullptr) {
+                line->x = x;
+                line->y = y;
+                line->duration = duration;
+                line->length = len >= 0x100 ? 0xff : len;
+                fn_801E6768(line->text, str);
+                line->next = first;
+                first = line;
+            }
+        }
+    }
+};
+
+extern "C" f32 fn_801197E4(VFont_801197E4* font, const u8* str, u32 len, bool flag, f32 x, f32 y, f32 w, f32 h);
+#pragma push
+#pragma dont_inline on
+#pragma use_lmw_stmw off
+extern "C" void fn_8011ADE8(u8* param_1, s32 param_2, s32 param_3, s32 param_4, const u8* param_5) {
     VObj_8011A74C* obj = *(VObj_8011A74C**)(param_1 + 4);
     f32 f7 = (f32)(s32)obj->v7();
     f32 f8 = (f32)(s32)obj->v8();
-    fn_801197E4(obj, param_5, param_4, 1, (f32)param_2, (f32)param_3, f8, f7);
+    fn_801197E4((VFont_801197E4*)obj, param_5, param_4, true, (f32)param_2, (f32)param_3, f8, f7);
 }
-#pragma use_lmw_stmw reset
-extern "C" void fn_8015D050(void*);
+
+#pragma push
+#pragma dont_inline off
+#pragma use_lmw_stmw off
+extern "C" void fn_8011AED8(int x, int y, const char* fmt, ...) {
+    char buf[0x100];
+    va_list args;
+    va_start(args, fmt);
+    int len = fn_801E4334(buf, 0x100, fmt, args);
+    if (len >= 0) {
+        DbPrint_8011AED8* manager = (DbPrint_8011AED8*)lbl_802FF2B0;
+        manager->enter(x, y, 1, buf, len);
+    }
+}
+#pragma pop
+
+#pragma pop
+extern "C" void JKRDisposer_construct(void*);
 extern "C" void fn_8011B9A4(void*);
 extern "C" void fn_8011BB70(void*);
 extern "C" void fn_80166B58(void*, void*);
-extern "C" void fn_80166C84(void*, void*);
+extern "C" void JSUPtrList_append(void*, void*);
 extern "C" void fn_8011B5D4(void*);
 extern "C" void fn_8011B184(void);
 extern "C" void fn_8011B1F8(u8* p);
 extern "C" void* fn_8011B004(u8* p, s32 del) {
-    fn_8015D050(p);
+    JKRDisposer_construct(p);
     *(void**)p = lbl_8029016C;
     fn_8011B9A4(p + 0x18);
     fn_8011BB70(p + 0x48);
@@ -683,7 +1217,7 @@ extern "C" void* fn_8011B004(u8* p, s32 del) {
         lbl_802FF2BC[del]++;
     }
     fn_8011B184();
-    fn_80166C84(lbl_802C5FBC, p + 0x80);
+    JSUPtrList_append(lbl_802C5FBC, p + 0x80);
     fn_8011B5D4(p);
     *(u32*)(p + 0x90) = 0;
     *(u32*)(p + 0x94) = 0;
@@ -795,6 +1329,112 @@ extern "C" void fn_8011B9A4(void* param_1) {
     *(s32*)(p + 0x2c) = 0;
 }
 
+#pragma push
+#pragma opt_propagation off
+extern "C" void fn_8011B9E0(void* self_, const void* padStatus_, u32 stick_buttons) {
+    struct PadStatusLocal {
+        u16 button;
+        s8 stickX;
+        s8 stickY;
+        s8 substickX;
+        s8 substickY;
+        u8 triggerLeft;
+        u8 triggerRight;
+        u8 analogA;
+        u8 analogB;
+        s8 err;
+    };
+    struct CButtonLocal {
+        u32 mButton;
+        u32 mTrigger;
+        u32 mRelease;
+        u8 mAnalogA;
+        u8 mAnalogB;
+        u8 mAnalogL;
+        u8 mAnalogR;
+        f32 mAnalogLf;
+        f32 mAnalogRf;
+        u32 mRepeat;
+        u32 mRepeatTimer;
+        u32 mRepeatLastButton;
+        u32 mRepeatMask;
+        u32 mRepeatDelay;
+        u32 mRepeatFrequency;
+    };
+    CButtonLocal* self = (CButtonLocal*)self_;
+    const PadStatusLocal* padStatus = (const PadStatusLocal*)padStatus_;
+
+    u32 tempButtons;
+    u32 buttons;
+
+    if (padStatus != nullptr) {
+        tempButtons = padStatus->button;
+    } else {
+        tempButtons = 0;
+    }
+
+    buttons = stick_buttons | tempButtons;
+    self->mRepeat = 0;
+
+    if (self->mRepeatDelay != 0) {
+        if (self->mRepeatMask != 0) {
+            u32 repeatButtons = buttons & self->mRepeatMask;
+            self->mRepeat = 0;
+
+            if (repeatButtons == 0) {
+                self->mRepeatLastButton = 0;
+                self->mRepeatTimer = 0;
+            } else {
+                u32 mask;
+                u32 last = self->mRepeatLastButton;
+                if (last == repeatButtons) {
+                    self->mRepeatTimer++;
+                    if (self->mRepeatTimer == self->mRepeatDelay ||
+                        (self->mRepeatTimer > self->mRepeatDelay &&
+                         ((self->mRepeatTimer - self->mRepeatDelay) % self->mRepeatFrequency) == 0)) {
+                        self->mRepeat = repeatButtons;
+                    }
+                } else {
+                    mask = 0xFFFFFFFF;
+                    self->mRepeat = repeatButtons & (last ^ mask);
+                    self->mRepeatLastButton = repeatButtons;
+                    self->mRepeatTimer = 0;
+                }
+            }
+        }
+    }
+
+    {
+        u32 mask = 0xFFFFFFFF;
+        u32 btn;
+        u32 rmask;
+        u32 rep;
+        self->mTrigger = buttons & (buttons ^ self->mButton);
+        btn = self->mButton;
+        self->mRelease = btn & (buttons ^ btn);
+        self->mButton = buttons;
+        rmask = self->mRepeatMask;
+        mask = rmask ^ mask;
+        rep = self->mRepeat;
+        self->mRepeat = rep | (mask & self->mTrigger);
+    }
+
+    if (padStatus != nullptr) {
+        self->mAnalogA = padStatus->analogA;
+        self->mAnalogB = padStatus->analogB;
+        self->mAnalogL = padStatus->triggerLeft;
+        self->mAnalogR = padStatus->triggerRight;
+    } else {
+        self->mAnalogA = 0;
+        self->mAnalogB = 0;
+        self->mAnalogL = 0;
+        self->mAnalogR = 0;
+    }
+
+    self->mAnalogLf = (f32)(int)self->mAnalogL / 150.0f;
+    self->mAnalogRf = (f32)(int)self->mAnalogR / 150.0f;
+}
+#pragma pop
 extern "C" void fn_8011BB70(void* param_1) {
     f32 v = lbl_80301540;
     *(f32*)((char*)param_1 + 0x0) = v;
@@ -866,6 +1506,55 @@ extern "C" void* fn_8011C244(s32 id) {
     return 0;
 }
 
+extern u32 lbl_80290138[];
+extern "C" void PADControlMotor(s32, u32);
+#pragma use_lmw_stmw off
+static inline u8* findMotorPad(int i) {
+    for (u32* link = lbl_802C5FBC[0]; link; link = (u32*)link[3]) {
+        u8* pad = (u8*)link[0];
+        if (i == *(s16*)(pad + 0x7c)) return pad;
+    }
+    return 0;
+}
+
+static inline bool motorEnabled(int port) {
+    u32 bits = lbl_802FF2D0 & lbl_80290128[port];
+    return (-bits | bits) >> 31;
+}
+
+static inline void stopPadMotor(u8* pad) {
+    int port = *(s16*)(pad + 0x7c);
+    *(u32*)(pad + 0x6c) = 0;
+    if (motorEnabled(port)) {
+        PADControlMotor(port, 2);
+        lbl_802FF2CC[port] = 0;
+    }
+}
+
+#pragma use_lmw_stmw off
+extern "C" void fn_8011C280(int mask) {
+    int port;
+    int flags = mask;
+    for (int i = 0; i < 4; i++) {
+        if (!(lbl_802FF2D0 & lbl_80290138[i])) {
+            if (lbl_802FF2CC[i] && (lbl_802FF2D0 & lbl_80290128[i])) {
+                PADControlMotor(i, 0);
+                lbl_802FF2CC[i] = 0;
+            }
+            u8* pad = findMotorPad(i);
+            if (pad) {
+                port = *(s16*)(pad + 0x7c);
+                *(u32*)(pad + 0x6c) = 0;
+                if (motorEnabled(port)) {
+                    PADControlMotor(port, 2);
+                    lbl_802FF2CC[port] = 0;
+                }
+            }
+        }
+    }
+    lbl_802FF2D0 = flags & 0xf0000000;
+}
+#pragma use_lmw_stmw reset
 extern "C" void fn_8011C3AC(void* param_1, s32 a, s32 b, s32 c) {
     s32* p = (s32*)param_1;
     p[8] = 0;

@@ -1,4 +1,11 @@
 #include "types.h"
+extern "C" void fn_80166FC4(void*, void*);
+extern "C" void fn_80166B70(void*, u32);
+extern "C" void fn_80166C08(void*, int);
+extern "C" void* fn_8015D0B8(void*, s16);
+extern "C" char* lbl_802FF548;
+extern u32 JKRHeap_sCurrentHeap;
+extern char lbl_802971B4[];
 #include "dolphin/os/OSFastCast.h"
 extern "C" int fn_8015CAD4(void* p, u32 r4, s32 r5);
 extern "C" u8* fn_8015C57C(u8* p, u32 size, u8 a, u8 b, u8 c, u8 flags);
@@ -10,6 +17,54 @@ extern "C" void fn_8011C9EC(const char*, int, const char*, ...);
 extern char lbl_80297240[];
 extern char lbl_80297250[];
 extern char lbl_802FE168;
+extern char lbl_80297218[];
+extern char lbl_802FE16C;
+extern char lbl_802FE174;
+extern char lbl_802FE17C;
+extern char lbl_802FE184;
+extern "C" void OSLockMutex(void*);
+extern "C" void OSUnlockMutex(void*);
+extern "C" void fn_80123F9C(const char*);
+
+// JKRExpHeap::CMemBlock: the header in front of each block of an expanding heap.
+struct NaviJKRExpHeapBlock {
+    /* 0x00 */ u16 magic; // 'HM' (0x484d)
+    /* 0x02 */ u8 flags;  // bit 7: temporary block, the rest: alignment
+    /* 0x03 */ u8 groupId;
+    /* 0x04 */ u32 size;
+    /* 0x08 */ NaviJKRExpHeapBlock* prev;
+    /* 0x0C */ NaviJKRExpHeapBlock* next;
+}; // size 0x10
+
+// View of JKRExpHeap (JSystem/JKernel/JKRHeap.h).
+struct NaviJKRExpHeap {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual bool check();
+    /* 0x04 */ u8 unk_0x04[0x14];
+    /* 0x18 */ u8 mutex[0x18];
+    /* 0x30 */ u32 start;
+    /* 0x34 */ u32 end;
+    /* 0x38 */ u32 heapSize;
+    /* 0x3C */ u8 unk_0x3C[0x3c];
+    /* 0x78 */ NaviJKRExpHeapBlock* freeHead;
+    /* 0x7C */ NaviJKRExpHeapBlock* freeTail;
+    /* 0x80 */ NaviJKRExpHeapBlock* usedHead;
+    /* 0x84 */ NaviJKRExpHeapBlock* usedTail;
+};
+
+// The JKRExpHeap strings in lbl_80297218, from the ones its dump functions print on.
+struct NaviJKRExpHeapStrings {
+    /* 0x000 */ char unk_0x000[0x1b0];
+    /* 0x1B0 */ char dumpHeader[0x38];
+    /* 0x1E8 */ char usedBlocks[0x10];
+    /* 0x1F8 */ char invalidBlock[0x3c];
+    /* 0x234 */ char block[0x28];
+    /* 0x25C */ char freeBlocks[0x10];
+    /* 0x26C */ char total[1];
+};
+extern "C" void fn_80123EC0(const char*, ...);
 extern "C" u32 fn_80159E0C(void* p, u32 r4);
 extern "C" void* fn_80159BE0(u32 size, u32 r4, void* p);
 extern "C" void* fn_8015C89C(void* p, void* p2, u32 size, void* r6, void* r7);
@@ -18,7 +73,7 @@ extern "C" void fn_801BE47C(void*);
 extern "C" void fn_8015A48C(void*);
 extern "C" void fn_80124034(const char* fmt, ...);
 extern "C" void fn_801BDDBC(void* p, void* data, u32 count);
-extern "C" void fn_80166C84(void* p, void* p2);
+extern "C" void JSUPtrList_append(void* p, void* p2);
 extern u8 lbl_802EE20C[];
 extern char lbl_8029765C[];
 extern char lbl_80297690[];
@@ -28,8 +83,16 @@ extern "C" void fn_801C0E4C(void* p);
 extern "C" void OSCancelThread(void* p);
 extern char lbl_8029783C[];
 extern void* lbl_802977D0[];
-extern "C" void* fn_8015D050(void* p);
+extern "C" void* JKRDisposer_construct(void* p);
 extern "C" void fn_80166B58(void* a, void* b);
+extern "C" void fn_80166C70(void* list);
+extern "C" void OSInitMutex(void* mutex);
+extern "C" u32 fn_80159B94(u32 param_1);
+extern "C" u32 fn_80159BA4(u32 param_1);
+extern "C" void fn_8015A60C(void);
+extern u32 lbl_802FF54C;
+extern u8 lbl_802FF550;
+extern u8 lbl_802FE140;
 extern "C" void fn_8015D3E4(void* p, u32 a, u32 b, u32 c);
 extern "C" void fn_8015D374(u8* p, void* r4, u32 r5);
 struct VObj_80088CF8;
@@ -393,6 +456,70 @@ extern "C" void fn_8015980C(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 b0, u32 
     *(volatile u32*)0xCC008000 = regA;
     *(volatile u32*)0xCC008000 = regB;
 }
+
+#pragma push
+#pragma dont_inline off
+extern "C" void* fn_801598A4(void* p, void* data, u32 size, void* parent, u32 errorFlag) {
+    JKRDisposer_construct(p);
+    *(void**)p = lbl_802971B4;
+    fn_80166C70((void*)((u32)p + 0x40));
+    fn_80166B58((u8*)((u32)p + 0x40) + 0xc, p);
+    fn_80166C70((u8*)p + 0x5c);
+    OSInitMutex((u8*)p + 0x18);
+    *(u32*)((u8*)p + 0x38) = size;
+    *(u8**)((u8*)p + 0x30) = (u8*)data;
+    *(u8**)((u8*)p + 0x34) = (u8*)data + size;
+    if (parent == 0) {
+        fn_80159B94((u32)p);
+        fn_80159BA4((u32)p);
+    } else {
+        u8* link = (u8*)p + 0x40;
+        if (link) {
+            link += 0xc;
+        }
+        JSUPtrList_append((u8*)parent + 0x40, link);
+        if (JKRHeap_sSystemHeap == (u32)lbl_802FF548) {
+            fn_80159B94((u32)p);
+        }
+        if (JKRHeap_sCurrentHeap == (u32)lbl_802FF548) {
+            fn_80159BA4((u32)p);
+        }
+    }
+    *((u8*)p + 0x68) = errorFlag;
+    if (*((u8*)p + 0x68) == 1 && lbl_802FF54C == 0) {
+        lbl_802FF54C = (u32)fn_8015A60C;
+    }
+    *((u8*)p + 0x3c) = lbl_802FE140;
+    *((u8*)p + 0x3d) = lbl_802FF550;
+    *((u8*)p + 0x69) = 0;
+    return p;
+}
+#pragma pop
+extern "C" void* fn_801599D0(void* self, int del) {
+    s16 flag = del;
+    if (self) {
+        char* p = (char*)self;
+        *(void**)p = lbl_802971B4;
+        char* tree = p + 0x40;
+        void* parent = *(void**)(p + 0x50);
+        if (tree) fn_80166FC4(parent, tree + 0xc);
+        char* child = *(char**)(lbl_802FF548 + 0x40);
+        if (child) child -= 0xc;
+        if (JKRHeap_sCurrentHeap == (u32)p)
+            JKRHeap_sCurrentHeap = child == 0 ? (u32)lbl_802FF548 : *(u32*)(child + 0xc);
+        if (JKRHeap_sSystemHeap == (u32)p)
+            JKRHeap_sSystemHeap = child == 0 ? (u32)lbl_802FF548 : *(u32*)(child + 0xc);
+        if (p + 0x5c) fn_80166C08(p + 0x5c, 0);
+        if (p + 0x40) {
+            if (p + 0x4c) fn_80166B70(p + 0x4c, 0);
+            if (p + 0x40) fn_80166C08(p + 0x40, 0);
+        }
+        fn_8015D0B8(p, 0);
+        if (flag > 0) fn_8015AB1C(p);
+    }
+    return self;
+}
+
 #pragma dont_inline reset
 extern "C" int fn_80159AE4(char** outStart, int* outSize, void* arg) {
     char* lo = (char*)OSGetArenaLo();
@@ -421,10 +548,10 @@ extern "C" u32 fn_80159B94(u32 param_1) {
     return old;
 }
 
-extern u32 lbl_802FF544;
+extern u32 JKRHeap_sCurrentHeap;
 extern "C" u32 fn_80159BA4(u32 param_1) {
-    u32 old = lbl_802FF544;
-    lbl_802FF544 = param_1;
+    u32 old = JKRHeap_sCurrentHeap;
+    JKRHeap_sCurrentHeap = param_1;
     return old;
 }
 
@@ -438,8 +565,8 @@ extern "C" void* fn_80159BE0(u32 size, u32 align, void* p) {
     if (p != 0) {
         return JKRHeap_alloc(p, size, align);
     }
-    if (lbl_802FF544 != 0) {
-        return JKRHeap_alloc((void*)lbl_802FF544, size, align);
+    if (JKRHeap_sCurrentHeap != 0) {
+        return JKRHeap_alloc((void*)JKRHeap_sCurrentHeap, size, align);
     }
     return 0;
 }
@@ -455,14 +582,14 @@ extern "C" void* JKRHeap_alloc(void* p, u32 size, u32 align) {
 }
 
 extern "C" char* lbl_802FF548;
-extern "C" void* fn_80159E8C(void* ptr);
+extern "C" void* JKRHeap_findFromRoot(void* ptr);
 extern "C" void fn_80159CB4(void* heap, void* p);
 #pragma push
 #pragma dont_inline on
 extern "C" void JKRHeap_free(void* p, int heap) {
     void* h = (void*)heap;
     if (h == 0) {
-        h = fn_80159E8C(p);
+        h = JKRHeap_findFromRoot(p);
         if (h == 0) {
             return;
         }
@@ -540,7 +667,7 @@ extern "C" u32 fn_80159E0C(void* p, u32 align) {
 extern "C" void* fn_80159EEC(char* heap, void* ptr);
 extern "C" void* fn_8015A168(char* heap, void* ptr);
 #pragma dont_inline on
-extern "C" void* fn_80159E8C(void* ptr) {
+extern "C" void* JKRHeap_findFromRoot(void* ptr) {
     void* ret;
     if (lbl_802FF548 == 0) {
         ret = 0;
@@ -619,8 +746,8 @@ extern "C" int __nw__FUl(int a) {
         virtual void v4(); virtual void v5(); virtual void v6();
         virtual int v8(int, int);
     };
-    if (lbl_802FF544 != 0) {
-        return ((Obj*)lbl_802FF544)->v8(a, 4);
+    if (JKRHeap_sCurrentHeap != 0) {
+        return ((Obj*)JKRHeap_sCurrentHeap)->v8(a, 4);
     }
     return 0;
 }
@@ -631,8 +758,8 @@ extern "C" int fn_8015A958(int a, int b) {
         virtual void v4(); virtual void v5(); virtual void v6();
         virtual int v8(int, int);
     };
-    if (lbl_802FF544 != 0) {
-        return ((Obj*)lbl_802FF544)->v8(a, b);
+    if (JKRHeap_sCurrentHeap != 0) {
+        return ((Obj*)JKRHeap_sCurrentHeap)->v8(a, b);
     }
     return 0;
 }
@@ -646,8 +773,8 @@ extern "C" int fn_8015A9A8(int a, void* p, int c) {
     if (p != 0) {
         return ((Obj*)p)->v8(a);
     }
-    if (lbl_802FF544 != 0) {
-        return ((Obj*)lbl_802FF544)->v8(a);
+    if (JKRHeap_sCurrentHeap != 0) {
+        return ((Obj*)JKRHeap_sCurrentHeap)->v8(a);
     }
     return 0;
 }
@@ -658,8 +785,8 @@ extern "C" int fn_8015AA14(int a) {
         virtual void v4(); virtual void v5(); virtual void v6();
         virtual int v8(int, int);
     };
-    if (lbl_802FF544 != 0) {
-        return ((Obj*)lbl_802FF544)->v8(a, 4);
+    if (JKRHeap_sCurrentHeap != 0) {
+        return ((Obj*)JKRHeap_sCurrentHeap)->v8(a, 4);
     }
     return 0;
 }
@@ -670,8 +797,8 @@ extern "C" int fn_8015AA60(int a, int b) {
         virtual void v4(); virtual void v5(); virtual void v6();
         virtual int v8(int, int);
     };
-    if (lbl_802FF544 != 0) {
-        return ((Obj*)lbl_802FF544)->v8(a, b);
+    if (JKRHeap_sCurrentHeap != 0) {
+        return ((Obj*)JKRHeap_sCurrentHeap)->v8(a, b);
     }
     return 0;
 }
@@ -685,8 +812,8 @@ extern "C" int fn_8015AAB0(int a, void* p) {
     if (p != 0) {
         return ((Obj*)p)->v8(a);
     }
-    if (lbl_802FF544 != 0) {
-        return ((Obj*)lbl_802FF544)->v8(a);
+    if (JKRHeap_sCurrentHeap != 0) {
+        return ((Obj*)JKRHeap_sCurrentHeap)->v8(a);
     }
     return 0;
 }
@@ -758,7 +885,7 @@ extern "C" void* fn_8015ABF8(void* p) {
 
 extern "C" int fn_80159AE4(char** start, int* size, void* arg);
 extern void* lbl_802975C4[];
-extern "C" void fn_801598A4(void* p);
+extern "C" void* fn_801598A4(void* p, void* data, u32 size, void* parent, u32 errorFlag);
 extern "C" void fn_8015C518(void* p, int a, int b, int c, int d, int e);
 extern "C" char* fn_8015ADE8(char* base, char* data, int size, int flag, void* arg);
 extern "C" char* lbl_802FF548;
@@ -828,7 +955,7 @@ extern "C" void fn_8015AD64(Unk8015AD64* p) {
 }
 
 extern "C" char* fn_8015ADE8(char* p, char* param_2, int param_3, int param_4, void* param_5) {
-    fn_801598A4(p);
+    fn_801598A4(p, param_2, param_3, (void*)param_4, (u32)param_5);
     *(void**)p = lbl_802975C4;
     p[0x6c] = 0;
     *(u8*)(p + 0x6d) = 0xff;
@@ -842,8 +969,13 @@ extern "C" char* fn_8015ADE8(char* p, char* param_2, int param_3, int param_4, v
 
 extern void* lbl_802975C4[];
 extern "C" void fn_8015A530(void*);
-extern "C" void fn_801599D0(void*, int);
+extern "C" void* fn_801599D0(void*, int);
 extern "C" void fn_8015AB1C(void* p);
+extern char lbl_80297218[];
+extern "C" u8* fn_8015B004(u8* p, u32 size, u32 align);
+extern "C" u8* fn_8015B260(u8* p, u32 size);
+extern "C" u8* fn_8015B344(u8* p, u32 size, u32 align);
+extern "C" u8* fn_8015B4A4(u8* p, u32 size);
 extern "C" void* fn_8015AE80(void* p, s16 param_2) {
     if (p != nullptr) {
         *(void**)p = lbl_802975C4;
@@ -854,6 +986,38 @@ extern "C" void* fn_8015AE80(void* p, s16 param_2) {
         }
     }
     return p;
+}
+
+extern "C" void OSLockMutex(void*);
+extern "C" void OSUnlockMutex(void*);
+extern "C" u8* fn_8015AEE8(u8* self, u32 size, int align) {
+    u8* ptr;
+    OSLockMutex(self + 0x18);
+    if (size < 4) {
+        size = 4;
+    }
+    if (align >= 0) {
+        if (align <= 4) {
+            ptr = fn_8015B260(self, size);
+        } else {
+            ptr = fn_8015B004(self, size, align);
+        }
+    } else {
+        int tailAlign = -align;
+        if (tailAlign <= 4) {
+            ptr = fn_8015B4A4(self, size);
+        } else {
+            ptr = fn_8015B344(self, size, tailAlign);
+        }
+    }
+    if (ptr == nullptr) {
+        fn_80124034(lbl_80297218, size);
+        if (self[0x68] == 1 && lbl_802FF54C != 0) {
+            ((void (*)(void*, u32, int))lbl_802FF54C)(self, size, align);
+        }
+    }
+    OSUnlockMutex(self + 0x18);
+    return ptr;
 }
 
 extern "C" u8* fn_8015C538(u8* p, u32 size, u8 a, u8 b, u8 c, u8 d);
@@ -885,6 +1049,50 @@ extern "C" u8* fn_8015B260(u8* p, u32 size) {
     }
     return 0;
 }
+
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" u8* fn_8015B344(u8* p, u32 size, u32 align) {
+    u32 end, len, start;
+    u8* node;
+    u32 left = 0;
+    u8* found = 0;
+    u8* ret = 0;
+    u32 used;
+    for (node = *(u8**)(p + 0x7c); node; node = *(u8**)(node + 8)) {
+        len = *(u32*)(node + 4);
+        end = (u32)node + len;
+        end += 0x10;
+        start = (end - size) & ~(align - 1);
+        used = end - start;
+        if (len >= used) {
+            found = node;
+            left = len - used;
+            ret = (u8*)(start - 0x10);
+            break;
+        }
+    }
+    if (found) {
+        if (left >= 0x10) {
+            fn_8015C518(ret, 0, 0, used, p[0x6d], 0x80);
+            *(u32*)(found + 4) = *(u32*)(found + 4) - used - 0x10;
+            fn_8015BB50((char*)p, (char*)ret);
+            return ret + 0x10;
+        } else if (left) {
+            fn_8015BC38(p, found);
+            fn_8015C518(ret, 0, 0, used, p[0x6d], (u8)(left | 0x80));
+            fn_8015BB50((char*)p, (char*)ret);
+            return ret + 0x10;
+        } else {
+            fn_8015BC38(p, found);
+            fn_8015C518(ret, 0, 0, used, p[0x6d], 0x80);
+            fn_8015BB50((char*)p, (char*)ret);
+            return ret + 0x10;
+        }
+    }
+    return 0;
+}
+#pragma pop
 
 extern "C" u8* fn_8015B4A4(u8* p, u32 size) {
     u8* node;
@@ -974,6 +1182,52 @@ extern "C" char fn_8015B708(char* p, char v) {
     fn_801BE47C(p + 0x18);
     return old;
 }
+
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" s32 fn_8015B760(u8* heap, u32 addr, u32 size) {
+    OSLockMutex(heap + 0x18);
+    u8* block = (u8*)fn_8015C634(addr);
+    if (!block || addr < *(u32*)(heap + 0x30) || *(u32*)(heap + 0x34) < addr) {
+        OSUnlockMutex(heap + 0x18);
+        return -1;
+    }
+    size = (size + 3) & ~3;
+    if (size == *(u32*)(block + 4)) {
+        OSUnlockMutex(heap + 0x18);
+        return size;
+    }
+    if (size > *(u32*)(block + 4)) {
+        u8* end = (u8*)((u32)block + *(u32*)(block + 4) + 16);
+        u8* found = 0;
+        for (u8* p = *(u8**)(heap + 0x78); p; p = *(u8**)(p + 12)) {
+            if (p == end) {
+                found = p;
+                break;
+            }
+        }
+        if (!found) {
+            OSUnlockMutex(heap + 0x18);
+            return -1;
+        }
+        if (size > 16 + *(u32*)(block + 4) + *(u32*)(found + 4)) {
+            OSUnlockMutex(heap + 0x18);
+            return -1;
+        }
+        fn_8015BC38(heap, found);
+        *(u32*)(block + 4) += *(u32*)(found + 4) + 16;
+        if (*(u32*)(block + 4) - size > 16) {
+            u8* rest = fn_8015C538(block, size, block[3], block[2], 0, 0);
+            if (rest) fn_8015BC6C(heap, rest);
+        }
+    } else if (*(u32*)(block + 4) - size > 16) {
+        u8* rest = fn_8015C538(block, size, block[3], block[2], 0, 0);
+        if (rest) fn_8015BC6C(heap, rest);
+    }
+    OSUnlockMutex(heap + 0x18);
+    return *(u32*)(block + 4);
+}
+#pragma pop
 
 extern "C" long fn_8015B91C(char* p, unsigned long addr) {
     char* n;
@@ -1094,6 +1348,281 @@ extern "C" void fn_8015BC38(u8* list, u8* node) {
     *(u8**)(next + 0x8) = prev;
 }
 
+extern "C" void fn_8015BE50(u8* list, u8* block);
+#pragma use_lmw_stmw off
+extern "C" void fn_8015BC6C(void* heap, void* ptr) {
+    u8* list = (u8*)heap;
+    u8* block = (u8*)ptr;
+    u8* original = (u8*)ptr;
+    u8* first;
+    u32 size = *(u32*)(original + 4);
+    *(u16*)original = 0;
+    u8* end = original + size;
+    u32 offset = original[2] & 0x7f;
+    if (offset) {
+        block = original - offset;
+        size += offset;
+        block[3] = 0;
+        end = block + size;
+        block[2] = 0;
+        *(u32*)(block + 4) = size;
+    }
+    first = *(u8**)(list + 0x78);
+    if (!first) {
+        fn_8015C518(block, 0, 0, size, 0, 0);
+        *(u8**)(list + 0x78) = block;
+        *(u8**)(list + 0x7c) = block;
+        *(u8**)(list + 0x78) = block;
+        *(u8**)(block + 8) = NULL;
+        *(u8**)(list + 0x7c) = block;
+        *(u8**)(block + 12) = NULL;
+        *(u16*)block = 0;
+        return;
+    }
+    if (first >= end) {
+        fn_8015C518(block, 0, 0, size, 0, 0);
+        u8* next = *(u8**)(list + 0x78);
+        *(u8**)(list + 0x78) = block;
+        *(u8**)(block + 8) = NULL;
+        if (!next) {
+            *(u8**)(list + 0x7c) = block;
+            *(u8**)(block + 12) = NULL;
+        } else {
+            *(u8**)(next + 8) = block;
+            *(u8**)(block + 12) = next;
+        }
+        *(u16*)block = 0;
+        fn_8015BE50(list, block);
+        return;
+    }
+    if (*(u8**)(list + 0x7c) <= block) {
+        fn_8015C518(block, 0, 0, size, 0, 0);
+        u8* prev = *(u8**)(list + 0x7c);
+        if (!prev) {
+            *(u8**)(list + 0x78) = block;
+            *(u8**)(block + 8) = NULL;
+        } else {
+            *(u8**)(prev + 12) = block;
+            *(u8**)(block + 8) = prev;
+        }
+        *(u8**)(list + 0x7c) = block;
+        *(u8**)(block + 12) = NULL;
+        *(u16*)block = 0;
+        fn_8015BE50(list, *(u8**)(block + 8));
+        return;
+    }
+    for (u8* node = first; node; node = *(u8**)(node + 12)) {
+        if (node < block && block < *(u8**)(node + 12)) {
+            *(u8**)(block + 12) = *(u8**)(node + 12);
+            *(u8**)(block + 8) = node;
+            *(u8**)(node + 12) = block;
+            *(u8**)(*(u8**)(block + 12) + 8) = block;
+            block[3] = 0;
+            fn_8015BE50(list, block);
+            fn_8015BE50(list, node);
+            return;
+        }
+    }
+}
+#pragma use_lmw_stmw reset
+
+extern char lbl_80297218[];
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" void fn_8015BE50(u8* list, u8* block) {
+    u8* node = block;
+    char* str = lbl_80297218;
+    u8* end = node + *(u32*)(block + 4);
+    u8* next = *(u8**)(block + 0xc);
+    u8* start = next - (next[2] & 0x7f);
+    end = (u8*)((u32)end + 0x10);
+    if (end > start) {
+        fn_80124034(str + 0x4c);
+        ((VObj_8003B920*)JKRHeap_sCurrentHeap)->m5();
+        fn_8011C9EC(str + 0x28, 0x71c, &lbl_802FE168, str + 0x70);
+    }
+    if (end == start) {
+        u32 size = *(u32*)(next + 4) + (next[2] & 0x7f);
+        *(u32*)(node + 4) = size + *(u32*)(node + 4) + 0x10;
+        u8* prev = *(u8**)(node + 8);
+        u8* after = *(u8**)(next + 0xc);
+        if (prev == 0) {
+            *(u8**)(list + 0x78) = node;
+            *(u8**)(node + 0x8) = 0;
+        } else {
+            *(u8**)(prev + 0xc) = node;
+            *(u8**)(node + 0x8) = prev;
+        }
+        if (after == 0) {
+            *(u8**)(list + 0x7c) = node;
+            *(u8**)(node + 0xc) = 0;
+        } else {
+            *(u8**)(after + 0x8) = node;
+            *(u8**)(node + 0xc) = after;
+        }
+        *(u16*)node = 0;
+    }
+}
+
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" void fn_80124110(char* message);
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" bool fn_8015BF60(u8* heap) {
+    char* str = lbl_80297218;
+    OSLockMutex(heap + 0x18);
+    u32 total = 0;
+    bool ok = true;
+    for (u8* p = *(u8**)(heap + 0x80); p; p = *(u8**)(p + 12)) {
+        u16 magic = *(u16*)p;
+        if (magic != 0x484D) {
+            u8 lo = magic;
+            u8 hi = magic >> 8;
+            ok = false;
+            fn_80124034(str + 0x7C, p, hi, lo);
+        }
+        u8* next = *(u8**)(p + 12);
+        if (next) {
+            if (*(u16*)next != 0x484D) {
+                ok = false;
+                fn_80124034(str + 0xA8, p, next);
+                break;
+            }
+            if (*(u8**)(next + 8) != p) {
+                ok = false;
+                fn_80124034(str + 0xD8, next, *(u8**)(next + 8));
+            }
+        } else if (*(u8**)(heap + 0x84) != p) {
+            ok = false;
+            fn_80124034(str + 0x104, p, *(u8**)(heap + 0x84));
+        }
+        total += *(u32*)(p + 4) + (p[2] & 0x7F);
+        total += 16;
+    }
+    for (u8* p = *(u8**)(heap + 0x78); p; p = *(u8**)(p + 12)) {
+        total += *(u32*)(p + 4) + 16;
+        u8* next = *(u8**)(p + 12);
+        if (next) {
+            if (*(u8**)(next + 8) != p) {
+                ok = false;
+                fn_80124034(str + 0xD8, next, *(u8**)(next + 8));
+            }
+            if (p + 16 + *(u32*)(p + 4) > *(u8**)(p + 12)) {
+                ok = false;
+                fn_80124034(str + 0x130, p, *(u32*)(p + 4));
+            }
+        } else if (*(u8**)(heap + 0x7C) != p) {
+            ok = false;
+            fn_80124034(str + 0x104, p, *(u8**)(heap + 0x7C));
+        }
+    }
+    if (total != *(u32*)(heap + 0x38)) {
+        ok = false;
+        fn_80124034(str + 0x158, *(u32*)(heap + 0x38), total);
+    }
+    if (!ok) fn_80124110(str + 0x188);
+    OSUnlockMutex(heap + 0x18);
+    return ok;
+}
+
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" bool fn_8015C148(NaviJKRExpHeap* self) {
+    NaviJKRExpHeapStrings* strs = (NaviJKRExpHeapStrings*)lbl_80297218;
+    OSLockMutex(self->mutex);
+    bool result = self->check();
+    u32 usedBytes = 0;
+    u32 usedCount = 0;
+    u32 freeCount = 0;
+    fn_80123F9C(strs->dumpHeader);
+    fn_80123F9C(strs->usedBlocks);
+    if (self->usedHead == NULL) {
+        fn_80123F9C(&lbl_802FE16C);
+    }
+    for (NaviJKRExpHeapBlock* block = self->usedHead; block; block = block->next) {
+        if (block->magic != 0x484d) {
+            fn_80123EC0(strs->invalidBlock, block);
+            break;
+        }
+        int alignment = block->flags & 0x7f;
+        void* content = block + 1;
+        const char* type = (block->flags & 0x80) ? &lbl_802FE174 : &lbl_802FE17C;
+        fn_80123EC0(strs->block, type, content, block->size, block->groupId, alignment, block->prev, block->next);
+        usedBytes += sizeof(NaviJKRExpHeapBlock) + block->size + (block->flags & 0x7f);
+        usedCount++;
+    }
+    fn_80123F9C(strs->freeBlocks);
+    if (self->freeHead == NULL) {
+        fn_80123F9C(&lbl_802FE16C);
+    }
+    for (NaviJKRExpHeapBlock* block = self->freeHead; block; block = block->next) {
+        fn_80123EC0(strs->block, &lbl_802FE184, block + 1, block->size, block->groupId, block->flags & 0x7f, block->prev, block->next);
+        freeCount++;
+    }
+    fn_80123EC0(strs->total, usedBytes, self->heapSize, 100.0f * ((f32)usedBytes / (f32)self->heapSize), usedCount, freeCount);
+    OSUnlockMutex(self->mutex);
+    return result;
+}
+
+#pragma push
+#pragma use_lmw_stmw off
+#pragma dont_inline off
+extern "C" bool fn_8015C318(NaviJKRExpHeap* self) {
+    NaviJKRExpHeapStrings* strs = (NaviJKRExpHeapStrings*)lbl_80297218;
+    OSLockMutex(self->mutex);
+    bool result = self->check();
+    u32 usedBytes = 0;
+    u32 usedCount = 0;
+    u32 freeCount = 0;
+    fn_80123F9C(strs->dumpHeader);
+    fn_80123F9C(strs->usedBlocks);
+    if (self->usedHead == NULL) {
+        fn_80123F9C(&lbl_802FE16C);
+    } else {
+        NaviJKRExpHeapBlock* last = NULL;
+        while (true) {
+            NaviJKRExpHeapBlock* block = (NaviJKRExpHeapBlock*)0xffffffff;
+            for (NaviJKRExpHeapBlock* iter = self->usedHead; iter; iter = iter->next) {
+                if (last < iter && iter < block) {
+                    block = iter;
+                }
+            }
+            if (block == (NaviJKRExpHeapBlock*)0xffffffff) {
+                break;
+            }
+            if (block->magic != 0x484d) {
+                fn_80123EC0(strs->invalidBlock);
+                break;
+            }
+            int alignment = block->flags & 0x7f;
+            void* content = block + 1;
+            const char* type = (block->flags & 0x80) ? &lbl_802FE174 : &lbl_802FE17C;
+            fn_80123EC0(strs->block, type, content, block->size, block->groupId, alignment, block->prev, block->next);
+            usedBytes += sizeof(NaviJKRExpHeapBlock) + block->size + (block->flags & 0x7f);
+            usedCount++;
+            last = block;
+        }
+    }
+    fn_80123F9C(strs->freeBlocks);
+    if (self->freeHead == NULL) {
+        fn_80123F9C(&lbl_802FE16C);
+    }
+    for (NaviJKRExpHeapBlock* block = self->freeHead; block; block = block->next) {
+        fn_80123EC0(strs->block, &lbl_802FE184, block + 1, block->size, block->groupId, block->flags & 0x7f, block->prev, block->next);
+        freeCount++;
+    }
+    fn_80123EC0(strs->total, usedBytes, self->heapSize, 100.0f * ((f32)usedBytes / (f32)self->heapSize), usedCount, freeCount);
+    OSUnlockMutex(self->mutex);
+    return result;
+}
+#pragma pop
+
+#pragma pop
+
+#pragma pop
+
+#pragma pop
 extern "C" void fn_8015C518(void* p, int a, int b, int c, int d, int e) {
     *(u16*)p = 0x484d;
     ((u8*)p)[2] = e;
@@ -1245,8 +1774,8 @@ extern "C" void fn_8015C83C(Unk8015AD64* p) {
 
 extern "C" void fn_80166FC4(void* a, void* b);
 extern "C" void fn_80166B70(void* a, u32 b);
-extern "C" void* fn_8015C89C(void* p, void* p2, u32 size, void* r6, void* r7) {
-    fn_801598A4(p);
+extern "C" void* fn_8015C89C(void* p, void* param_2, u32 param_3, void* param_4, void* param_5) {
+    fn_801598A4(p, param_2, param_3, param_4, (u32)param_5);
     *(void**)p = lbl_802977D0;
     *(u32*)((u8*)p + 0x6c) = *(u32*)((u8*)p + 0x38);
     *(u32*)((u8*)p + 0x70) = *(u32*)((u8*)p + 0x30);
@@ -1417,6 +1946,45 @@ extern "C" int fn_8015CDF8(unsigned char* p) {
     return result;
 }
 
+extern "C" void OSLockMutex(void*);
+extern "C" void OSUnlockMutex(void*);
+extern "C" void fn_80123EC0(const char*, ...);
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" bool fn_8015CE84(void* self) {
+    struct Strs {
+        u8 pad[0x124];
+        char s1[0x14];
+        char s2[0x14];
+        char s3[0x14];
+    };
+    struct SolidHeap {
+        virtual void v0();
+        virtual void v1();
+        virtual void v2();
+        virtual bool check();
+        u8 pad04[0x14];
+        u8 mMutex[0x18];
+        u32 mStart;
+        u32 mEnd;
+        u32 mSize;
+        u8 pad3c[0x34];
+        u32 mSolidHead;
+        u32 mSolidTail;
+    };
+    Strs* strs = (Strs*)lbl_80297628;
+    SolidHeap* heap = (SolidHeap*)self;
+    bool result = heap->check();
+    OSLockMutex(heap->mMutex);
+    s32 total = (heap->mSolidHead - heap->mStart) + (heap->mEnd - heap->mSolidTail);
+    fn_80123EC0(strs->s1, heap->mStart, heap->mSolidHead - heap->mStart);
+    fn_80123EC0(strs->s2, heap->mSolidTail, heap->mEnd - heap->mSolidTail);
+    fn_80123EC0(strs->s3, total, heap->mSize, 100.0f * ((f32)total / (f32)heap->mSize));
+    OSUnlockMutex(heap->mMutex);
+    return result;
+}
+#pragma pop
+
 extern "C" void fn_8015CF88(void* p, u32* r4, u32 r5) {
     r4[5] = r5;
     u32 n = fn_80159DE0(p);
@@ -1454,12 +2022,13 @@ extern "C" void fn_8015D030(void) {
     fn_80159DB4();
 }
 
-extern "C" void* fn_8015D050(void* p) {
+extern "C" void* JKRDisposer_construct(void* p) {
     *(void**)p = lbl_8029783C;
-    fn_80166B58((u8*)p + 0x8, p);
-    *(u32*)((u8*)p + 0x4) = (u32)fn_80159E8C(p);
+    u8* obj = (u8*)p;
+    fn_80166B58(obj + 0x8, obj);
+    *(u32*)((u8*)p + 0x4) = (u32)JKRHeap_findFromRoot(p);
     if (*(u32*)((u8*)p + 0x4) != 0) {
-        fn_80166C84(*(u8**)((u8*)p + 0x4) + 0x5c, (void*)((u32)p + 0x8));
+        JSUPtrList_append(*(u8**)((u8*)p + 0x4) + 0x5c, (void*)((u32)p + 0x8));
     }
     return p;
 }
@@ -1482,7 +2051,7 @@ extern "C" void* fn_8015D0B8(void* p, s16 param_2) {
 
 extern "C" void* JKRThread_construct(void* p, u32 a2, u32 a3, u32 a4) {
     u32 ret;
-    fn_8015D050(p);
+    JKRDisposer_construct(p);
     *(void**)p = lbl_802979B8;
     fn_80166B58((u8*)p + 0x18, p);
     *(u32*)((u8*)p + 0x68) = 0;
@@ -1490,7 +2059,7 @@ extern "C" void* JKRThread_construct(void* p, u32 a2, u32 a3, u32 a4) {
     *(u32*)((u8*)p + 0x6c) = 0;
     *(u8*)((u8*)p + 0x60) = 0;
     *(u32*)((u8*)p + 0x70) = 0;
-    ret = (u32)fn_80159E8C(p);
+    ret = (u32)JKRHeap_findFromRoot(p);
     if (ret == 0) {
         ret = JKRHeap_sSystemHeap;
     }
@@ -1500,7 +2069,7 @@ extern "C" void* JKRThread_construct(void* p, u32 a2, u32 a3, u32 a4) {
 }
 
 extern "C" void* fn_8015D1F4(void* p, u8* a2, u32 a3) {
-    fn_8015D050(p);
+    JKRDisposer_construct(p);
     *(void**)p = lbl_802979B8;
     fn_80166B58((u8*)p + 0x18, p);
     *(u32*)((u8*)p + 0x68) = 0;
@@ -1517,36 +2086,34 @@ extern "C" void* fn_8015D1F4(void* p, u8* a2, u32 a3) {
 }
 
 extern "C" void* fn_8015D29C(void* p, s16 param_2) {
-    s16 sVar1 = param_2;
-    void* pvVar1 = p;
-    if (pvVar1 != 0) {
-        *(void**)pvVar1 = lbl_802979B8;
-        fn_80166FC4(lbl_802EE20C, (u8*)pvVar1 + 0x18);
-        if (*(u32*)((u8*)pvVar1 + 0x28) != 0) {
-            if (fn_801C0288(*(void**)((u8*)pvVar1 + 0x2c)) == 0) {
-                fn_801C0E4C(*(void**)((u8*)pvVar1 + 0x2c));
-                OSCancelThread(*(void**)((u8*)pvVar1 + 0x2c));
+    if (p != 0) {
+        *(void**)p = lbl_802979B8;
+        fn_80166FC4(lbl_802EE20C, (void*)((u32)p + 0x18));
+        if (*(u32*)((u8*)p + 0x28) != 0) {
+            if (fn_801C0288(*(void**)((u8*)p + 0x2c)) == 0) {
+                fn_801C0E4C(*(void**)((u8*)p + 0x2c));
+                OSCancelThread(*(void**)((u8*)p + 0x2c));
             }
-            JKRHeap_free(*(void**)((u8*)pvVar1 + 0x58), *(s32*)((u8*)pvVar1 + 0x28));
-            JKRHeap_free(*(void**)((u8*)pvVar1 + 0x2c), *(s32*)((u8*)pvVar1 + 0x28));
-            JKRHeap_free(*(void**)((u8*)pvVar1 + 0x50), 0);
+            JKRHeap_free(*(void**)((u8*)p + 0x58), *(s32*)((u8*)p + 0x28));
+            JKRHeap_free(*(void**)((u8*)p + 0x2c), *(s32*)((u8*)p + 0x28));
         }
-        if ((u32)pvVar1 + 0x18 != 0) {
-            fn_80166B70((u8*)pvVar1 + 0x18, 0);
+        JKRHeap_free(*(void**)((u8*)p + 0x50), 0);
+        if ((s32)p + 0x18 != 0) {
+            fn_80166B70((u8*)p + 0x18, 0);
         }
-        fn_8015D0B8(pvVar1, 0);
-        if (sVar1 > 0) {
-            fn_8015AB1C(pvVar1);
+        fn_8015D0B8(p, 0);
+        if (param_2 > 0) {
+            fn_8015AB1C(p);
         }
     }
-    return pvVar1;
+    return p;
 }
 
 extern "C" void fn_8015D374(u8* p, void* r4, u32 r5) {
     *(u32*)(p + 0x54) = r5;
     *(void**)(p + 0x50) = fn_80159BE0(*(u32*)(p + 0x54) << 2, 0, r4);
     fn_801BDDBC(p + 0x30, *(void**)(p + 0x50), *(u32*)(p + 0x54));
-    fn_80166C84(lbl_802EE20C, p + 0x18);
+    JSUPtrList_append(lbl_802EE20C, p + 0x18);
     *(u32*)(p + 0x74) = 0;
     *(u32*)(p + 0x78) = 0;
 }
@@ -1563,8 +2130,8 @@ extern "C" void fn_8015D474(VObj_80088CF8* obj) {
     obj->m1();
 }
 
-extern "C" void fn_801C00A0(void (*fn)(void));
-extern "C" void fn_8015D544(void);
+extern "C" void fn_801C00A0(void (*fn)(void*, void*));
+extern "C" void fn_8015D544(void*, void*);
 extern u32 lbl_802FF584;
 extern u32 lbl_802FF588;
 extern u32 lbl_802FF590;
@@ -1572,7 +2139,7 @@ extern u32 lbl_802FF594;
 extern "C" void* fn_8015D4A0(void* heap) {
     u32* p;
     if (heap == 0) {
-        heap = (void*)lbl_802FF544;
+        heap = (void*)JKRHeap_sCurrentHeap;
     }
     p = (u32*)fn_8015A9A8(0x28, heap, 0);
     if (p != 0) {
@@ -1591,6 +2158,143 @@ extern "C" void* fn_8015D4A0(void* heap) {
         *(u8*)(p + 2) = 1;
     }
     lbl_802FF584 = (u32)p;
+    return p;
+}
+
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" u32 OSGetTick();
+extern "C" void fn_80124110(char*);
+extern "C" u8 fn_8015A674(char*, u32);
+extern char lbl_80297878[];
+extern void (*lbl_802FF598)(void*, void*);
+extern void (*lbl_802FF59C)(void*, void*);
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" void fn_8015D544(void* prev, void* next) {
+    if (lbl_802FF598) lbl_802FF598(prev, next);
+    u8* thread;
+    u8* link;
+    u32 heap = 0;
+    lbl_802FF588++;
+    for (link = *(u8**)lbl_802EE20C; link; link = *(u8**)(link + 12)) {
+        thread = *(u8**)link;
+        if (*(void**)(thread + 0x2C) == prev) {
+            u32 current = JKRHeap_sCurrentHeap;
+            if (current == 0) current = JKRHeap_sCurrentHeap;
+            *(u32*)(thread + 0x74) = current;
+            if (thread[0x60]) *(u32*)(thread + 0x64) += OSGetTick() - *(u32*)(thread + 0x6C);
+        }
+        if (*(void**)(thread + 0x2C) == next) {
+            if (thread[0x60]) {
+                *(u32*)(thread + 0x6C) = OSGetTick();
+                (*(u32*)(thread + 0x68))++;
+            }
+            if (((u8*)lbl_802FF584)[8]) {
+                u32 saved = *(u32*)(thread + 0x74);
+                heap = saved;
+                if (!saved) heap = JKRHeap_sCurrentHeap;
+                else if (!fn_8015A674(lbl_802FF548, saved)) {
+                    switch (*(int*)(thread + 0x78)) {
+                    case 0: break;
+                    case 1: fn_80124110(lbl_80297878); heap = JKRHeap_sCurrentHeap; break;
+                    case 2: heap = JKRHeap_sCurrentHeap; break;
+                    case 3: heap = JKRHeap_sSystemHeap; break;
+                    }
+                }
+            }
+        }
+    }
+    if (heap) fn_80159BA4(heap);
+    if (lbl_802FF59C) lbl_802FF59C(prev, next);
+}
+#pragma pop
+extern "C" void fn_80122FD0(void*);
+extern "C" void fn_8012359C(void*, const char*, ...);
+extern "C" void fn_80123628(void*, const char*);
+extern "C" int fn_801E41AC(char*, const char*, ...);
+extern "C" f32 fn_801E1714(u64);
+extern char lbl_80297848[];
+extern char lbl_802FE1D8[];
+extern const f32 lbl_80301A68;
+extern const f32 lbl_80301A6C;
+extern char lbl_802FE1D8[3];
+#pragma use_lmw_stmw off
+extern "C" void fn_8015D6D0(u8* self, u8* names, void* console) {
+    char* formats = lbl_80297848;
+    u8* link;
+    u32 count;
+    char* name;
+    u8* thread;
+    char* header = formats + 0x5c;
+    char* divider = formats + 0x80;
+    if (console) {
+        fn_80122FD0(console);
+        fn_8012359C(console, header, lbl_802FF588, *(u32*)(self + 0x1c), *(u32*)(self + 0x10));
+        fn_80123628(console, divider);
+    }
+    for (link = *(u8**)lbl_802EE20C; link; link = *(u8**)(link + 12)) {
+        thread = *(u8**)link;
+        if (thread[0x60]) {
+            char buffer[16];
+            name = NULL;
+            if (names) {
+                for (u8* p = names; *(char**)(p + 4); p += 8) {
+                    if (*(s32*)p == *(s32*)(thread + 0x70)) {
+                        name = *(char**)(p + 4);
+                        break;
+                    }
+                }
+            }
+            if (!name) {
+                fn_801E41AC(buffer, "%d", *(s32*)(thread + 0x70));
+                name = buffer;
+            }
+            s64 ticks = *(u64*)(self + 0x18);
+            count = *(u32*)(thread + 0x68);
+            f32 ratio = *(u32*)(thread + 0x64) / fn_801E1714(ticks);
+            u32 whole = (u32)(lbl_80301A68 * ratio);
+            u32 fraction = (u32)(lbl_80301A6C * ratio) % 10;
+            if (console) {
+                fn_8012359C(console, formats + 0xa8, name, count, whole, fraction);
+            }
+        }
+    }
+}
+#pragma use_lmw_stmw reset
+
+#pragma pop
+
+extern char lbl_8029794C[];
+extern u8 lbl_802EE224[];
+extern "C" void* fn_8015D868(void* p, s16 param_2) {
+    if (p != 0) {
+        *(void**)p = lbl_8029794C;
+        fn_80166FC4(lbl_802EE224, (void*)((u32)p + 0x7c));
+        if ((s32)p + 0x7c != 0) {
+            fn_80166B70((u8*)p + 0x7c, 0);
+        }
+        if (p != 0) {
+            *(void**)p = lbl_802979B8;
+            fn_80166FC4(lbl_802EE20C, (void*)((u32)p + 0x18));
+            if (*(u32*)((u8*)p + 0x28) != 0) {
+                if (fn_801C0288(*(void**)((u8*)p + 0x2c)) == 0) {
+                    fn_801C0E4C(*(void**)((u8*)p + 0x2c));
+                    OSCancelThread(*(void**)((u8*)p + 0x2c));
+                }
+                JKRHeap_free(*(void**)((u8*)p + 0x58), *(s32*)((u8*)p + 0x28));
+                JKRHeap_free(*(void**)((u8*)p + 0x2c), *(s32*)((u8*)p + 0x28));
+            }
+            JKRHeap_free(*(void**)((u8*)p + 0x50), 0);
+            if ((s32)p + 0x18 != 0) {
+                fn_80166B70((u8*)p + 0x18, 0);
+            }
+            fn_8015D0B8(p, 0);
+        }
+        if (param_2 > 0) {
+            fn_8015AB1C(p);
+        }
+    }
     return p;
 }
 
@@ -1643,7 +2347,7 @@ extern "C" void* fn_8015DA98(void* p, s16 param_2) {
         lbl_802FF580 = 0;
         if (p != 0) {
             *(void**)p = lbl_802979B8;
-            fn_80166FC4(lbl_802EE20C, (u8*)p + 0x18);
+            fn_80166FC4(lbl_802EE20C, (void*)((u32)p + 0x18));
             if (*(u32*)((u8*)p + 0x28) != 0) {
                 if (fn_801C0288(*(void**)((u8*)p + 0x2c)) == 0) {
                     fn_801C0E4C(*(void**)((u8*)p + 0x2c));
@@ -1653,7 +2357,7 @@ extern "C" void* fn_8015DA98(void* p, s16 param_2) {
                 JKRHeap_free(*(void**)((u8*)p + 0x2c), *(s32*)((u8*)p + 0x28));
             }
             JKRHeap_free(*(void**)((u8*)p + 0x50), 0);
-            if ((u32)p + 0x18 != 0) {
+            if ((s32)p + 0x18 != 0) {
                 fn_80166B70((u8*)p + 0x18, 0);
             }
             fn_8015D0B8(p, 0);

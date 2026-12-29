@@ -1,14 +1,16 @@
 #include "Dolphin/card.h"
 
 /**
- * @note Address: 0x800D9E48
- * @note Size: 0x1B8
+ * Moves an open file to a byte offset, ready to read or write length bytes there.
+ * A file's blocks are a linked list in the FAT, so seeking follows the chain from the current block,
+ * or from the file's first block when going backwards. On success, the card's control block is left
+ * claimed and stored in outCard; on failure it's released.
  */
 s32 __CARDSeek(CARDFileInfo* fileInfo, s32 length, s32 offset, CARDControl** outCard)
 {
 	CARDControl* card;
 	CARDDirectoryBlock* dir;
-	CARDDir* ent;
+	CARDDir* entry;
 	s32 result;
 	CARDFatBlock* fat;
 
@@ -21,9 +23,10 @@ s32 __CARDSeek(CARDFileInfo* fileInfo, s32 length, s32 offset, CARDControl** out
 		return __CARDPutControlBlock(card, CARD_RESULT_FATAL_ERROR);
 	}
 
-	dir = __CARDGetDirBlock(card);
-	ent = &dir->entries[fileInfo->fileNo];
-	if (ent->length * card->sectorSize <= offset || ent->length * card->sectorSize < offset + length) {
+	// The whole range has to be inside the file
+	dir   = __CARDGetDirBlock(card);
+	entry = &dir->entries[fileInfo->fileNo];
+	if (entry->length * card->sectorSize <= offset || entry->length * card->sectorSize < offset + length) {
 		return __CARDPutControlBlock(card, CARD_RESULT_LIMIT);
 	}
 
@@ -31,11 +34,13 @@ s32 __CARDSeek(CARDFileInfo* fileInfo, s32 length, s32 offset, CARDControl** out
 	fileInfo->length = length;
 	if (offset < fileInfo->offset) {
 		fileInfo->offset = 0;
-		fileInfo->iBlock = ent->startBlock;
+		fileInfo->iBlock = entry->startBlock;
 		if (!CARDIsValidBlockNo(card, fileInfo->iBlock)) {
 			return __CARDPutControlBlock(card, CARD_RESULT_BROKEN);
 		}
 	}
+
+	// Each FAT entry holds the number of the file's next block
 	fat = __CARDGetFatBlock(card);
 	while (fileInfo->offset < TRUNC(offset, card->sectorSize)) {
 		fileInfo->offset += card->sectorSize;
@@ -52,8 +57,9 @@ s32 __CARDSeek(CARDFileInfo* fileInfo, s32 length, s32 offset, CARDControl** out
 }
 
 /**
- * @note Address: 0x800DA000
- * @note Size: 0x130
+ * Called each time CARDReadAsync has read a sector (or part of one): moves on to the file's next block and
+ * reads it, calling itself again. When the whole length is read, or on an error or a cancel (which makes the
+ * file's length negative), the card is released and the user's callback gets the result.
  */
 static void ReadCallback(s32 channel, s32 result)
 {
@@ -61,42 +67,44 @@ static void ReadCallback(s32 channel, s32 result)
 	CARDCallback callback;
 	CARDFatBlock* fat;
 	CARDFileInfo* fileInfo;
-	s32 length;
+	s32 bytesRead;
 
 	card = &__CARDBlock[channel];
 	if (result < 0) {
-		goto error;
+		goto finish;
 	}
 
 	fileInfo = card->fileInfo;
 	if (fileInfo->length < 0) {
 		result = CARD_RESULT_CANCELED;
-		goto error;
+		goto finish;
 	}
 
-	length = (s32)TRUNC(fileInfo->offset + card->sectorSize, card->sectorSize) - fileInfo->offset;
-	fileInfo->length -= length;
+	// The last read went up to the end of its sector
+	bytesRead = (s32)TRUNC(fileInfo->offset + card->sectorSize, card->sectorSize) - fileInfo->offset;
+	fileInfo->length -= bytesRead;
 	if (fileInfo->length <= 0) {
-		goto error;
+		goto finish;
 	}
 
+	// The FAT holds the number of the block that follows each block
 	fat = __CARDGetFatBlock(card);
-	fileInfo->offset += length;
+	fileInfo->offset += bytesRead;
 	fileInfo->iBlock = ((u16*)fat)[fileInfo->iBlock];
 	if (!CARDIsValidBlockNo(card, fileInfo->iBlock)) {
 		result = CARD_RESULT_BROKEN;
-		goto error;
+		goto finish;
 	}
 
 	result = __CARDRead(channel, card->sectorSize * (u32)fileInfo->iBlock,
 	                    (fileInfo->length < card->sectorSize) ? fileInfo->length : card->sectorSize, card->buffer, ReadCallback);
 	if (result < 0) {
-		goto error;
+		goto finish;
 	}
 
 	return;
 
-error:
+finish:
 	callback          = card->apiCallback;
 	card->apiCallback = nullptr;
 	__CARDPutControlBlock(card, result);
@@ -104,15 +112,16 @@ error:
 }
 
 /**
- * @note Address: 0x800DA130
- * @note Size: 0x144
+ * Starts reading length bytes of an open file into buffer, from a byte offset in the file. Both have to be multiples
+ * of CARD_SEG_SIZE. Only the part inside the first block is requested here; ReadCallback reads the blocks after it,
+ * then calls callback (if given) with the result. Returns a negative CARD_RESULT_* if the read couldn't start.
  */
 s32 CARDReadAsync(CARDFileInfo* fileInfo, void* buffer, s32 length, s32 offset, CARDCallback callback)
 {
 	CARDControl* card;
 	s32 result;
 	CARDDirectoryBlock* dir;
-	CARDDir* ent;
+	CARDDir* entry;
 
 	if (OFFSET(offset, CARD_SEG_SIZE) != 0 || OFFSET(length, CARD_SEG_SIZE) != 0) {
 		return CARD_RESULT_FATAL_ERROR;
@@ -123,8 +132,8 @@ s32 CARDReadAsync(CARDFileInfo* fileInfo, void* buffer, s32 length, s32 offset, 
 	}
 
 	dir    = __CARDGetDirBlock(card);
-	ent    = &dir->entries[fileInfo->fileNo];
-	result = __CARDIsReadable(card, ent);
+	entry  = &dir->entries[fileInfo->fileNo];
+	result = __CARDIsReadable(card, entry);
 
 	if (result < 0) {
 		return __CARDPutControlBlock(card, result);
@@ -133,6 +142,7 @@ s32 CARDReadAsync(CARDFileInfo* fileInfo, void* buffer, s32 length, s32 offset, 
 	DCInvalidateRange(buffer, (u32)length);
 	card->apiCallback = callback ? callback : __CARDDefaultApiCallback;
 
+	// From here on, offset is inside the block and length stops at the block's end
 	offset = (s32)OFFSET(fileInfo->offset, card->sectorSize);
 	length = (length < card->sectorSize - offset) ? length : card->sectorSize - offset;
 	result = __CARDRead(fileInfo->chan, card->sectorSize * (u32)fileInfo->iBlock + offset, length, buffer, ReadCallback);

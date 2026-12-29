@@ -5,6 +5,36 @@
 
 #define NAVI_PON_PLAYER_NUM 4
 
+// NaviPonScreen::hitCounts of a player whose panes show crosses instead of hits
+#define NAVI_PON_HITS_CROSSED 0xff
+
+// Where the players' results are in lbl_802BB0FC.
+#define NAVI_PON_HITS_OFFSET 0x13C // u8, the first byte of a record for each player
+#define NAVI_PON_HITS_STRIDE 12
+#define NAVI_PON_RESULT_OFFSET 0x16C // u8 of flags for each player
+
+// Those flags. What sets each of them isn't known yet.
+#define NAVI_PON_RESULT_FLYING 0x10 // gets a cross and the "flying" pane, probably for a false start
+#define NAVI_PON_RESULT_CROSSED 0xA0 // either bit: gets crosses instead of hits
+
+// NaviPonScreen::state: index into the state functions.
+enum NaviPonState {
+    NAVI_PON_STATE_SLIDE_IN,
+    NAVI_PON_STATE_PLAY,
+    NAVI_PON_STATE_SLIDE_OUT
+};
+
+// The game events (at NAVI_EVENT_OFFSET of lbl_802BB0FC, see Navi/d_envBlend.h) the screen reacts to.
+enum NaviPonEvent {
+    NAVI_PON_EVENT_CLOSE_0B = 0x0B,
+    NAVI_PON_EVENT_CLOSE_46 = 0x46,
+    NAVI_PON_EVENT_BEGIN_ROUND = 0x47,
+    NAVI_PON_EVENT_SET_SIGNS = 0x48,
+    NAVI_PON_EVENT_SHOW_MARKS = 0x4B,
+    NAVI_PON_EVENT_REVEAL_SIGNS = 0x4E,
+    NAVI_PON_EVENT_ROUND_RESULT = 0xBE
+};
+
 // What to do with a pane's alpha while it slides.
 enum NaviPonFade {
     NAVI_PON_FADE_IN,
@@ -65,7 +95,7 @@ struct NaviPonHIO {
     /* 0x11 */ u8 playerSlideFrames;
     /* 0x12 */ u8 titleSlideFrames;
     /* 0x14 */ f32 titleStartOffsetX; // where the title pane slides in from
-    /* 0x18 */ u8 unk_0x18;
+    /* 0x18 */ u8 signInterval; // frames between one sign and the next
 };
 
 // The four-player screen laid out by "pon.blo". The comments give the names of the panes.
@@ -93,30 +123,30 @@ struct NaviPonScreen {
     /* 0x134 */ void* linkAnm; // J2DAnmBase
     /* 0x138 */ s32 linkAnmFrame;
     /* 0x13C */ void* jikanPanes[NAVI_PON_PLAYER_NUM][4]; // jikan1_1, jikan1_3..jikan1_5, ...
-    /* 0x17C */ void* unk_0x17C[NAVI_PON_PLAYER_NUM][4];
-    /* 0x1BC */ void* atariPanes[NAVI_PON_PLAYER_NUM][4]; // atari1_1..atari4_4
-    /* 0x1FC */ void* batuPanes[NAVI_PON_PLAYER_NUM][5]; // batu1_1..batu4_5
-    /* 0x24C */ void* flyingPanes[NAVI_PON_PLAYER_NUM]; // flying1..flying4
+    /* 0x17C */ J2DPane* signPanes[NAVI_PON_PLAYER_NUM][4];
+    /* 0x1BC */ J2DPane* atariPanes[NAVI_PON_PLAYER_NUM][4]; // atari1_1..atari4_4, the hits
+    /* 0x1FC */ J2DPane* batuPanes[NAVI_PON_PLAYER_NUM][5]; // batu1_1..batu4_5, the crosses: [0] is always shown, with [roundLength]
+    /* 0x24C */ J2DPane* flyingPanes[NAVI_PON_PLAYER_NUM]; // flying1..flying4
     /* 0x25C */ void* flyingAnm; // J2DAnmBase
     /* 0x260 */ s32 flyingAnmFrame;
     /* 0x264 */ u8 state; // index of the state function to run
     /* 0x265 */ u8 playFlyingAnm;
     /* 0x266 */ u8 playLinkAnm;
-    /* 0x267 */ u8 unk_0x267;
-    /* 0x268 */ u8 unk_0x268;
+    /* 0x267 */ u8 revealingSigns; // the players' signs are appearing one after the other
+    /* 0x268 */ u8 showMarks; // the players' hits and crosses are being shown
     /* 0x269 */ u8 unk_0x269;
-    /* 0x26A */ u8 unk_0x26A;
-    /* 0x26B */ u8 unk_0x26B;
+    /* 0x26A */ u8 roundLength; // copy of the s32 at 0x130 of lbl_802BB0FC, at most 4
+    /* 0x26B */ u8 nextSign; // which of each player's signs appears next
     /* 0x26C */ u8 unk_0x26C;
     /* 0x26D */ u8 slideFrame; // frame of the slide-in, shared by title and players
     /* 0x26E */ s8 linkNo; // link pane to animate, -1 for none
-    /* 0x26F */ u8 unk_0x26F[NAVI_PON_PLAYER_NUM][4];
-    /* 0x27F */ u8 unk_0x27F[4];
+    /* 0x26F */ u8 hasSign[NAVI_PON_PLAYER_NUM][4]; // set for the first roundLength signs
+    /* 0x27F */ u8 hitCounts[NAVI_PON_PLAYER_NUM]; // NAVI_PON_HITS_CROSSED for a player who got the crosses
     /* 0x283 */ u8 titleSliding;
     /* 0x284 */ u8 titleSlideDone;
-    /* 0x285 */ u8 unk_0x285;
+    /* 0x285 */ u8 signTimer; // frames until the next sign appears
     /* 0x286 */ u8 finished; // tells the owner to move on
-    /* 0x287 */ u8 unk_0x287;
+    /* 0x287 */ u8 roundBegun; // the screen has been reset for the round
 }; // size 0x288
 
 #endif

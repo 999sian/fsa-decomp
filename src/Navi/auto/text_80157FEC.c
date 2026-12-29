@@ -3,10 +3,10 @@
 
 #include "types.h"
 
-extern "C" int fn_80153568(int studio, int input);
-extern "C" u8 lbl_802E3B10[];
+extern "C" int salRemoveStudioInput(int studio, int input);
+extern "C" u8 dspStudio[];
 
-extern "C" int fn_80157FEC(u8 studio, u8* input)
+extern "C" int hwRemoveInput(u8 studio, u8* input)
 {
-    return fn_80153568((int)(lbl_802E3B10 + studio * 0xbc), (int)input);
+    return salRemoveStudioInput((int)(dspStudio + studio * 0xbc), (int)input);
 }

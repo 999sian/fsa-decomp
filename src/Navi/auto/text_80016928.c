@@ -1,11 +1,13 @@
-#include "Navi/m_Do_hostIO.h"
+#include "types.h"
 #include "dolphin/card.h"
 #include "Navi/f_ap_game.h"
+#include "Navi/m_Do_MemCard.h"
 // Navi Trackers (framework.dol) code that had no source file yet.
 // .text 0x80016928-0x8001757c (13 functions). split_file divides it into the game's real files.
 
 extern void* fapGm_HIO_c_vtable[];
 extern "C" void fn_8015AB1C(void* ptr);
+extern char g_mDoHIO_root[];
 extern char lbl_80205058[];
 extern char g_fapGmHIO[];
 extern "C" void fn_8001A53C(void);
@@ -19,8 +21,10 @@ extern "C" void fn_80019AE0(void);
 extern "C" void fn_80019790(void);
 extern "C" void fn_8001AB40(void);
 extern "C" void fn_8001A4AC(s32, s32, s32, s32);
-extern "C" void fn_801D7F2C(u8 param_1, u32 param_2, void* param_3);
-extern u8 lbl_802AE880[];
+extern "C" u8 mDoHIO_createChild(void*, void*, void*);
+extern "C" s32 fn_801D7F2C(s32 chan, s32 fileNo, CARDStat* stat);
+extern "C" s32 fn_801D81B4(s32 chan, s32 fileNo, CARDStat* stat);
+extern struct mDoMemCd_Ctrl_c g_mDoMemCd_control;
 
 
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
@@ -29,7 +33,7 @@ extern "C" void fn_801E4250(void*, s32, void*, ...);
 extern "C" void fn_801C20AC(s64, u32*);
 extern u8 lbl_80204FF0[];
 extern void* lbl_802FECC4;
-extern "C" void fn_80016D58(void* param_1)
+extern "C" void mDoMemCdRWm_BuildHeader(void* param_1)
 {
     u8* self = (u8*)param_1;
     u8* base = lbl_80204FF0;
@@ -46,34 +50,34 @@ extern "C" void fn_80016D58(void* param_1)
     memcpy(self + 0xe00, r31 + *(u32*)(r31 + 0x1c), (u32)*(u16*)(r31 + 0xa) * 2 + 0x400);
 }
 
-extern "C" void fn_801D81B4(u8, u32, CARDStat*);
-extern "C" void fn_80016E48(CARDFileInfo* file)
+// Sets what the console's memory card screen shows for the save file: its banner, one still icon and its comment.
+extern "C" void mDoMemCdRWm_SetCardStat(CARDFileInfo* file)
 {
     CARDStat stat;
-    fn_801D7F2C(lbl_802AE880[0x1fa4], file->fileNo, &stat);
-    CARDSetIconAddress(&stat, 0);
-    CARDSetCommentAddress(&stat, 0x1c00);
+    fn_801D7F2C(g_mDoMemCd_control.cardSlot, file->fileNo, &stat);
+    CARDSetIconAddress(&stat, NAVI_MEMCARD_BANNER_OFFSET);
+    CARDSetCommentAddress(&stat, NAVI_MEMCARD_COMMENT_OFFSET);
     CARDSetBannerFormat(&stat, CARD_STAT_BANNER_C8);
     CARDSetBannerFormat(&stat, CARD_STAT_BANNER_C8);
     CARDSetIconAnim(&stat, CARD_STAT_ANIM_LOOP);
     CARDSetIconFormat(&stat, 0, CARD_STAT_ICON_C8);
-    for (int j = 1; j < CARD_ICON_MAX; j++) {
-        CARDSetIconFormat(&stat, j, CARD_STAT_ICON_NONE);
+    for (int icon = 1; icon < CARD_ICON_MAX; icon++) {
+        CARDSetIconFormat(&stat, icon, CARD_STAT_ICON_NONE);
     }
     CARDSetIconSpeed(&stat, 0, CARD_STAT_SPEED_SLOW);
-    for (int i = 1; i < CARD_ICON_MAX; i++) {
-        CARDSetIconSpeed(&stat, i, CARD_STAT_SPEED_END);
+    for (int frame = 1; frame < CARD_ICON_MAX; frame++) {
+        CARDSetIconSpeed(&stat, frame, CARD_STAT_SPEED_END);
     }
-    fn_801D81B4(lbl_802AE880[0x1fa4], file->fileNo, &stat);
+    fn_801D81B4(g_mDoMemCd_control.cardSlot, file->fileNo, &stat);
 }
 
-extern "C" int fn_80016FA0(u8* param_1)
+extern "C" int mDoMemCdRWm_CheckCardStat(u8* param_1)
 {
     u8 buf[0x78];
     u16 a;
     u16 b;
 
-    fn_801D7F2C(lbl_802AE880[0x1fa4], *(u32*)(param_1 + 4), buf);
+    fn_801D7F2C(g_mDoMemCd_control.cardSlot, *(u32*)(param_1 + 4), (CARDStat*)buf);
     if (*(u32*)(buf + 0x30) == 0 && *(u32*)(buf + 0x38) == 0x1c00 && (buf[0x2e] & 3) == 1 && !(buf[0x2e] & 4)) {
         a = *(u16*)(buf + 0x34);
         if ((a & 3) == 1 && ((a >> 2) & 3) == 0 && ((a >> 4) & 3) == 0 && ((a >> 6) & 3) == 0 && ((a >> 8) & 3) == 0 && ((a >> 10) & 3) == 0 && ((a >> 12) & 3) == 0 && ((a >> 14) & 3) == 0) {
@@ -294,7 +298,7 @@ extern "C" void fn_800174C4(void)
     fn_80019790();
     fn_8001AB40();
     fn_8001A4AC(1, 0x7fff, 0, 0);
-    g_fapGmHIO[4] = fn_800126C8(&g_mDoHIO_root.subRoot, lbl_80205058, g_fapGmHIO);
+    g_fapGmHIO[4] = mDoHIO_createChild(g_mDoHIO_root + 4, lbl_80205058, g_fapGmHIO);
 }
 
 extern "C" void* fapGm_HIO_c_dt(void* ptr, s16 param_2) {

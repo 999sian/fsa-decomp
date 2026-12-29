@@ -394,48 +394,64 @@ void GXSetZTexture(GXZTexOp op, GXTexFmt format, u32 bias)
 }
 
 /**
- * @note Address: 0x800E8A1C
- * @note Size: 0x19C
+ * Chooses what TEV stage `stage` takes as inputs: a texture coordinate, a texture map and a rasterized color
+ * channel. Null values turn an input off, and GX_TEX_DISABLE or-ed into `map` keeps the map assigned without
+ * looking it up. Each hardware register holds an even stage and the odd one after it.
  */
 void GXSetTevOrder(GXTevStageID stage, GXTexCoordID coord, GXTexMapID map, GXChannelID color)
 {
-	static int c2r[] = { 0, 1, 0, 1, 0, 1, 7, 5, 6 };
+	// Hardware color channel for each GXChannelID.
+	static int c2r[] = {
+		GX_BP_RAS_COLORCHAN_COLOR0,      // GX_COLOR0
+		GX_BP_RAS_COLORCHAN_COLOR1,      // GX_COLOR1
+		GX_BP_RAS_COLORCHAN_COLOR0,      // GX_ALPHA0
+		GX_BP_RAS_COLORCHAN_COLOR1,      // GX_ALPHA1
+		GX_BP_RAS_COLORCHAN_COLOR0,      // GX_COLOR0A0
+		GX_BP_RAS_COLORCHAN_COLOR1,      // GX_COLOR1A1
+		GX_BP_RAS_COLORCHAN_ZERO,        // GX_COLOR_ZERO
+		GX_BP_RAS_COLORCHAN_ALPHA_BUMP,  // GX_ALPHA_BUMP
+		GX_BP_RAS_COLORCHAN_ALPHA_BUMPN, // GX_ALPHA_BUMPN
+	};
 
 	u32* reg;
-	u32 tempMap;
-	u32 tempCoord;
+	u32 hwMap;
+	u32 hwCoord;
 
 	reg                 = &gx->tref[stage / 2];
 	gx->texmapId[stage] = map;
 
-	tempMap = map & ~0x100;
-	tempMap = (tempMap >= GX_MAX_TEXMAP) ? GX_TEXMAP0 : tempMap;
+	hwMap = map & ~GX_TEX_DISABLE;
+	hwMap = (hwMap >= GX_MAX_TEXMAP) ? GX_TEXMAP0 : hwMap;
 
 	if (coord >= GX_MAX_TEXCOORD) {
-		tempCoord     = GX_TEXCOORD0;
+		hwCoord       = GX_TEXCOORD0;
 		gx->tevTcEnab = gx->tevTcEnab & ~(1 << stage);
 	} else {
-		tempCoord     = coord;
+		hwCoord       = coord;
 		gx->tevTcEnab = gx->tevTcEnab | (1 << stage);
 	}
 
 	if (stage & 1) {
-		GX_SET_REG(*reg, tempMap, 17, 19);
-		GX_SET_REG(*reg, tempCoord, 14, 16);
-		GX_SET_REG(*reg, (color == GX_COLOR_NULL ? 7 : c2r[color]), 10, 12);
-		GX_SET_REG(*reg, ((map != GX_TEXMAP_NULL) && !(map & 0x100)), 13, 13);
+		GX_SET_REG(*reg, hwMap, GX_BP_RAS1_TREF_MAP_ODD_ST, GX_BP_RAS1_TREF_MAP_ODD_END);
+		GX_SET_REG(*reg, hwCoord, GX_BP_RAS1_TREF_TXC_ODD_ST, GX_BP_RAS1_TREF_TXC_ODD_END);
+		GX_SET_REG(*reg, (color == GX_COLOR_NULL ? GX_BP_RAS_COLORCHAN_ZERO : c2r[color]), GX_BP_RAS1_TREF_COLORCHAN_ODD_ST,
+		           GX_BP_RAS1_TREF_COLORCHAN_ODD_END);
+		GX_SET_REG(*reg, ((map != GX_TEXMAP_NULL) && !(map & GX_TEX_DISABLE)), GX_BP_RAS1_TREF_ENABLE_TEX_ODD_ST,
+		           GX_BP_RAS1_TREF_ENABLE_TEX_ODD_END);
 
 	} else {
-		GX_SET_REG(*reg, tempMap, 29, 31);
-		GX_SET_REG(*reg, tempCoord, 26, 28);
-		GX_SET_REG(*reg, (color == GX_COLOR_NULL ? 7 : c2r[color]), 22, 24);
-		GX_SET_REG(*reg, ((map != GX_TEXMAP_NULL) && !(map & 0x100)), 25, 25);
+		GX_SET_REG(*reg, hwMap, GX_BP_RAS1_TREF_MAP_EVEN_ST, GX_BP_RAS1_TREF_MAP_EVEN_END);
+		GX_SET_REG(*reg, hwCoord, GX_BP_RAS1_TREF_TXC_EVEN_ST, GX_BP_RAS1_TREF_TXC_EVEN_END);
+		GX_SET_REG(*reg, (color == GX_COLOR_NULL ? GX_BP_RAS_COLORCHAN_ZERO : c2r[color]), GX_BP_RAS1_TREF_COLORCHAN_EVEN_ST,
+		           GX_BP_RAS1_TREF_COLORCHAN_EVEN_END);
+		GX_SET_REG(*reg, ((map != GX_TEXMAP_NULL) && !(map & GX_TEX_DISABLE)), GX_BP_RAS1_TREF_ENABLE_TEX_EVEN_ST,
+		           GX_BP_RAS1_TREF_ENABLE_TEX_EVEN_END);
 	}
 
 	GX_BP_LOAD_REG(*reg);
 
 	gx->bpSentNot = GX_FALSE;
-	gx->dirtyState |= 1;
+	gx->dirtyState |= GX_DIRTY_SU_TEX;
 }
 
 /**

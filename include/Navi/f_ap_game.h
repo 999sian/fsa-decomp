@@ -30,8 +30,8 @@ struct fapGm_HIO_c {
     /* 0x20 */ GXColor unk_0x20;
     /* 0x24 */ f32 unk_0x24;
     /* 0x28 */ f32 unk_0x28;
-    /* 0x2C */ u16 width;
-    /* 0x2E */ u16 height;
+    /* 0x2C */ s16 width;
+    /* 0x2E */ s16 height;
     /* 0x30 */ u8 unk_0x30;
     /* 0x31 */ u8 unk_0x31[0xB];
     /* 0x3C */ GXColor unk_0x3C;

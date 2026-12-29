@@ -9,6 +9,70 @@ typedef struct {
 extern "C" s32 fn_801D28AC(s32 chan, void* cb);
 #include <Dolphin/mtx.h>
 #include <Dolphin/GX/GXFifo.h>
+#include "Dolphin/hw_regs.h"
+#include "dolphin/ar/ar.h"
+#include "Dolphin/GX/GXEnum.h"
+
+#define GET_TILE_COUNT(a, b) (((a) + (1 << (b)) - 1) >> (b))
+
+// Same macros as sdk/Dolphin/GX/GXHardware.h (bits numbered from the top).
+#define GX_SET_REG(reg, x, st, end) ((reg) = __rlwimi((reg), (x), 31 - (end), (st), (end)))
+#define GX_BP_LOAD_REG(data)                \
+	*(volatile u8*)0xCC008000  = 0x61;      \
+	*(volatile u32*)0xCC008000 = (data)
+
+
+static inline void __GXGetTexTileShift(u32 format, u32* widthTiles, u32* heightTiles)
+{
+	switch (format) {
+	case GX_TF_I4:
+	case GX_TF_C4:
+	case GX_TF_CMPR:
+	case GX_CTF_R4:
+	case GX_CTF_Z4:
+		*widthTiles  = 3;
+		*heightTiles = 3;
+		break;
+
+	case GX_TF_I8:
+	case GX_TF_IA4:
+	case GX_TF_C8:
+	case GX_TF_Z8:
+	case GX_CTF_RA4:
+	case GX_CTF_R8:
+	case GX_CTF_G8:
+	case GX_CTF_B8:
+	case GX_CTF_A8:
+	case GX_CTF_Z8M:
+	case GX_CTF_Z8L:
+		*widthTiles  = 3;
+		*heightTiles = 2;
+		break;
+
+	case GX_TF_IA8:
+	case GX_TF_RGB565:
+	case GX_TF_RGB5A3:
+	case GX_TF_RGBA8:
+	case GX_TF_C14X2:
+	case GX_TF_Z16:
+	case GX_TF_Z24X8:
+	case GX_CTF_RA8:
+	case GX_CTF_GB8:
+	case GX_CTF_RG8:
+	case GX_CTF_Z16L:
+		*widthTiles  = 2;
+		*heightTiles = 2;
+		break;
+
+	default:
+		*heightTiles = 0;
+		*widthTiles  = 0;
+		break;
+	}
+}
+
+
+#include "dolphin/gx/GXStruct.h"
 extern "C" void* __OSSetInterruptHandler(s32 interrupt, void (*handler)(void*, void*));
 extern "C" void OSInitThreadQueue(void* queue);
 extern "C" void __OSUnmaskInterrupts(u32 mask);
@@ -76,6 +140,11 @@ extern u8 lbl_8029E5C0[];
 
 extern "C" int OSDisableInterrupts(void);
 extern "C" void OSRestoreInterrupts(int state);
+extern "C" void PPCSync(void);
+extern "C" void fn_801D9D20(u8 enable);
+extern "C" void fn_801D9D54(u32 a, u8 b);
+extern "C" void fn_801D9D84(u32 a, u8 b);
+extern void* lbl_802FFA48;
 extern "C" void fn_801C5050(int);
 extern "C" void OSClearContext(void*);
 extern "C" void OSSetCurrentContext(void*);
@@ -119,11 +188,47 @@ extern int lbl_802FF938;
 extern "C" void fn_801C12E4(int param);
 extern "C" void fn_801CBA74(void* a, void* b, void* c, void* d, void* e);
 extern "C" void fn_801CBD48(unsigned short a, unsigned short b, unsigned char c, unsigned short d, unsigned short e, unsigned short f, unsigned short g, unsigned short h, int param_1);
-extern "C" void fn_801CB2D0(int param_1) {
+extern "C" u8* fn_801CB2D0(int param_1) {
     if (param_1 > 0x1a) {
+        return NULL;
+    }
+    return ((u8* (*)())jumptable_8029D79C[param_1])();
+}
+
+extern "C" void fn_801CB370(int mode) {
+    u32 format = (u32)mode >> 2;
+    u32 scan = mode & 2;
+    *(u32*)0x800000cc = format;
+    u8* timing = ((u8* (*)(int))fn_801CB2D0)(mode);
+    volatile u16* vi = (volatile u16*)0xcc002000;
+    vi[1] = 2;
+    for (volatile u32 i = 0; i < 1000; i++) {}
+    vi[1] = 0;
+    vi[3] = *(u16*)(timing + 0x1A);
+    vi[2] = timing[0x1E] | (timing[0x1D] << 8);
+    vi[5] = timing[0x1C] | (timing[0x1F] << 7);
+    vi[4] = (*(u16*)(timing + 0x20) * 2) & 0xFFFE;
+    vi[0] = (u16) timing[0x0];
+    vi[7] = *(u16*)(timing + 0x4) + ((*(u16*)(timing + 0x2) * 2) - 2);
+    vi[6] = *(u16*)(timing + 0x8) + 2;
+    vi[9] = *(u16*)(timing + 0x6) + ((*(u16*)(timing + 0x2) * 2) - 2);
+    vi[8] = *(u16*)(timing + 0xA) + 2;
+    vi[11] = timing[0xC] | (*(u16*)(timing + 0x10) << 5);
+    vi[10] = timing[0xE] | (*(u16*)(timing + 0x14) << 5);
+    vi[13] = timing[0xD] | (*(u16*)(timing + 0x12) << 5);
+    vi[12] = timing[0xF] | (*(u16*)(timing + 0x16) << 5);
+    vi[36] = 0x2828;
+    vi[27] = 1;
+    vi[26] = 0x1001;
+    vi[25] = *(u16*)(timing + 0x1A) + 1;
+    vi[24] = (((s32) *(u16*)(timing + 0x18) / 2) + 1) | 0x1000;
+    if ((mode != 2) && (mode != 3) && (mode != 0x1A)) {
+        vi[1] = (s16) ((scan * 4) | 1 | (format << 8));
+        vi[54] = 0;
         return;
     }
-    ((void (*)())jumptable_8029D79C[param_1])();
+    vi[1] = (s16) ((format << 8) | 5);
+    vi[54] = 1;
 }
 
 extern "C" void fn_801CBA20(void) {
@@ -134,6 +239,76 @@ extern "C" void fn_801CBA20(void) {
     if (original != new_val) {
         OSRestoreInterrupts(interrupt_state);
     }
+}
+
+extern unsigned long long lbl_802FF910;
+extern "C" void fn_801CBD48(u16 top, u16 height, u8 equ, u16 acv, u16 prbOdd, u16 prbEven, u16 psbOdd, u16 psbEven, int black) {
+    u16 divisor, scale;
+    int prb1, psb1, prb2, psb2;
+    u16* regs = (u16*)lbl_802F7BC8;
+    if (regs[54] & 1) {
+        divisor = 1;
+        scale = 2;
+    } else {
+        divisor = 2;
+        scale = 1;
+    }
+    if (top - top / 2 * 2 == 0) {
+        prb1 = prbOdd + scale * top;
+        psb1 = psbOdd + scale * (divisor * acv - height - top);
+        prb2 = prbEven + scale * top;
+        psb2 = psbEven + scale * (divisor * acv - height - top);
+    } else {
+        prb1 = prbEven + scale * top;
+        psb1 = psbEven + scale * (divisor * acv - height - top);
+        prb2 = prbOdd + scale * top;
+        psb2 = psbOdd + scale * (divisor * acv - height - top);
+    }
+    u16 lines = height / divisor;
+    if (black) {
+        prb1 += lines * 2 - 2;
+        prb2 += lines * 2 - 2;
+        lines = 0;
+        psb1 += 2;
+        psb2 += 2;
+    }
+    regs[0] = equ | (lines << 4);
+    lbl_802FF910 |= 1ULL << 63;
+    regs[7] = prb1;
+    lbl_802FF910 |= 1ULL << 56;
+    regs[6] = psb1;
+    lbl_802FF910 |= 1ULL << 57;
+    regs[9] = prb2;
+    lbl_802FF910 |= 1ULL << 54;
+    regs[8] = psb2;
+    lbl_802FF910 |= 1ULL << 55;
+}
+
+extern int lbl_802FF918;
+extern int lbl_802FF908;
+extern u64 lbl_802FF910;
+extern u64 lbl_802FF920;
+extern int lbl_802FF8E8;
+extern int lbl_802FF930;
+extern "C" u64 fn_801E16C8(u64, int);
+extern "C" u64 fn_801E16A4(u64, int);
+extern "C" void fn_801CC710(void) {
+    u16* regs = (u16*)lbl_802F7BC8;
+    int enabled = OSDisableInterrupts();
+    lbl_802FF918 |= lbl_802FF908;
+    lbl_802FF908 = 0;
+    lbl_802FF920 |= lbl_802FF910;
+    while (*(volatile u64*)&lbl_802FF910) {
+        u64 changed = lbl_802FF910;
+        u32 index = __cntlzw(fn_801E16C8(changed, 32));
+        unsigned int low = changed & 0xffffffff;
+        index = index < 32 ? index : 32 + __cntlzw(low);
+        (regs + 60)[index] = regs[index];
+        lbl_802FF910 &= ~fn_801E16A4(1, 63 - index);
+    }
+    lbl_802FF8E8 = 1;
+    lbl_802FF930 = ((int*)regs)[72];
+    OSRestoreInterrupts(enabled);
 }
 
 extern "C" void fn_801CC840(int param_1) {
@@ -192,6 +367,27 @@ int fn_801CC938(void) {
         }
     }
     return 0;
+}
+
+extern "C" u32 VIGetCurrentLine(void)
+{
+    u16* timing = (u16*)lbl_802FF928;
+    int state = OSDisableInterrupts();
+    u32 v = __VIRegs[22] & 0x7ff;
+    u32 h, prev;
+    do {
+        prev = v;
+        v = __VIRegs[22] & 0x7ff;
+        h = __VIRegs[23] & 0x7ff;
+    } while (prev != v);
+    --h;
+    --v;
+    u32 halfLine = v * 2 + h / ((u16*)lbl_802FF928)[13];
+    OSRestoreInterrupts(state);
+    if (halfLine >= timing[12]) {
+        halfLine -= timing[12];
+    }
+    return halfLine >> 1;
 }
 
 extern "C" u32 fn_801CC9A0(void) {
@@ -443,6 +639,19 @@ extern "C" void fn_801CEC14(u32 start, u32 length) {
 }
 
 volatile unsigned long __AIRegs[8] : 0xCC006C00;
+extern const char* lbl_802FEA08;
+extern void* lbl_802FF970;
+extern void* lbl_802FF974;
+extern void* lbl_802FF978;
+extern BOOL lbl_802FF980;
+extern u32 lbl_802FF988, lbl_802FF98C;
+extern u32 lbl_802FF990, lbl_802FF994;
+extern u32 lbl_802FF998, lbl_802FF99C;
+extern u32 lbl_802FF9A0, lbl_802FF9A4;
+extern u32 lbl_802FF9A8, lbl_802FF9AC;
+extern "C" s64 OSGetTime(void);
+extern "C" void fn_801CF138(void*, void*);
+extern "C" void fn_801CF1B4(void*, void*);
 extern "C" BOOL fn_801CEE7C(void);
 extern "C" BOOL fn_801CEF64(void);
 extern "C" void fn_801CEF74(u8 param_1);
@@ -554,6 +763,120 @@ extern "C" void fn_801CEFA0(u32 param_1) {
 
 extern "C" u32 fn_801CEFBC(void) {
     return (*(vu32*)0xcc006c04 >> 8) & 0xff;
+}
+
+#pragma push
+#pragma dont_inline on
+#pragma opt_propagation off
+extern "C" void fn_801CEFCC(void* stack) {
+    u32 zero;
+    if (lbl_802FF980 == 1) return;
+    OSRegisterVersion(lbl_802FEA08);
+    u32 clock = (*(u32*)0x800000F8 / 4) / 125000;
+    u32 t0 = clock * 31524 / 8000;
+    u32 t1 = clock * 42024 / 8000;
+    u32 t2 = clock * 42000 / 8000;
+    u32 t3 = clock * 63000 / 8000;
+    u32 margin = clock * 3000 / 8000;
+    lbl_802FF98C = t0;
+    lbl_802FF994 = t1;
+    zero = 0;
+    lbl_802FF99C = t2;
+    lbl_802FF9AC = margin;
+    lbl_802FF9A4 = t3;
+    u32 control = (__AIRegs[0] & ~0x20) | 0x20;
+    lbl_802FF988 = zero;
+    lbl_802FF990 = zero;
+    lbl_802FF998 = zero;
+    lbl_802FF9A0 = zero;
+    lbl_802FF9A8 = zero;
+    u32 volume = __AIRegs[1];
+    __AIRegs[0] = control;
+    __AIRegs[1] = volume & ~0xff00;
+    __AIRegs[1] &= ~0xff;
+    __AIRegs[3] = zero;
+    fn_801CEE90(1);
+    fn_801CED9C(0);
+    lbl_802FF970 = (void*)zero;
+    lbl_802FF974 = (void*)zero;
+    lbl_802FF978 = stack;
+    __OSSetInterruptHandler(5, fn_801CF1B4);
+    __OSUnmaskInterrupts(0x04000000);
+    __OSSetInterruptHandler(8, fn_801CF138);
+    __OSUnmaskInterrupts(0x00800000);
+    lbl_802FF980 = 1;
+}
+
+#pragma push
+#pragma peephole off
+#pragma opt_loop_invariants off
+extern "C" void fn_801CF2B8(void) {
+    s64 rising_32khz = 0;
+    s64 rising_48khz = 0;
+    s64 diff = 0;
+    s64 temp = 0;
+    u32 temp0 = 0;
+    u32 temp1 = 0;
+    u32 done = 0;
+
+    temp = 0;
+
+    while (!done) {
+        __AIRegs[0] = (__AIRegs[0] & ~0x20) | 0x20;
+        __AIRegs[0] &= ~2;
+        __AIRegs[0] = (__AIRegs[0] & ~1) | 1;
+
+        temp0 = __AIRegs[2];
+        while (temp0 == __AIRegs[2])
+            ;
+        rising_32khz = OSGetTime();
+
+        __AIRegs[0] = (__AIRegs[0] & ~2) | 2;
+        __AIRegs[0] = (__AIRegs[0] & ~1) | 1;
+
+        temp1 = __AIRegs[2];
+        while (temp1 == __AIRegs[2])
+            ;
+        rising_48khz = OSGetTime();
+
+        diff = rising_48khz - rising_32khz;
+        __AIRegs[0] &= ~2;
+        __AIRegs[0] &= ~1;
+
+        if (diff < (*(s64*)&lbl_802FF988 - *(s64*)&lbl_802FF9A8)) {
+            temp = *(s64*)&lbl_802FF998;
+            done = 1;
+        } else if (diff >= (*(s64*)&lbl_802FF988 + *(s64*)&lbl_802FF9A8)
+                   && diff < (*(s64*)&lbl_802FF990 - *(s64*)&lbl_802FF9A8)) {
+            temp = *(s64*)&lbl_802FF9A0;
+            done = 1;
+        } else {
+            done = 0;
+        }
+    }
+
+    while ((rising_48khz + temp) > OSGetTime())
+        ;
+}
+#pragma pop
+extern "C" ARCallback ARRegisterDMACallback(ARCallback callback) {
+    ARCallback old = (ARCallback)lbl_802FF9B0;
+    BOOL enabled = OSDisableInterrupts();
+    lbl_802FF9B0 = (void*)callback;
+    OSRestoreInterrupts(enabled);
+    return old;
+}
+
+extern "C" void ARStartDMA(u32 type, u32 mainmem_addr, u32 aram_addr, u32 length) {
+    BOOL enabled = OSDisableInterrupts();
+    __DSPRegs[16] = (__DSPRegs[16] & ~0x3FF) | (mainmem_addr >> 16);
+    __DSPRegs[17] = (__DSPRegs[17] & ~0xFFE0) | (mainmem_addr & 0xFFFF);
+    __DSPRegs[18] = (__DSPRegs[18] & ~0x3FF) | (aram_addr >> 16);
+    __DSPRegs[19] = (__DSPRegs[19] & ~0xFFE0) | (aram_addr & 0xFFFF);
+    __DSPRegs[20] = (__DSPRegs[20] & ~0x8000) | (type << 15);
+    __DSPRegs[20] = (__DSPRegs[20] & ~0x3FF) | (length >> 16);
+    __DSPRegs[21] = (__DSPRegs[21] & ~0xFFE0) | (length & 0xFFFF);
+    OSRestoreInterrupts(enabled);
 }
 
 extern "C" void fn_801CF4E0(s32 a, u32 b, u32 c, u32 d) {
@@ -687,34 +1010,49 @@ extern "C" u32 DSPCheckMailFromDSP(void) {
 }
 
 extern "C" u32 DSPReadMailFromDSP(void) {
-    volatile u16* p = (volatile u16*)(0xCC000000 + 0x5000);
-    return (p[2] << 16) | p[3];
+    vu16 (*regs)[32] = (vu16 (*)[32])0xcc005000;
+    return ((*regs)[2] << 16) | (*regs)[3];
 }
 
 extern void* lbl_802FFA0C;
 extern void* lbl_802FFA14;
-extern "C" void DSPSendMailToDSP(u32 a) {
-    vu16* reg = (vu16*)0xcc005000;
-    reg[0] = (u16)(a >> 16);
-    reg[1] = (u16)a;
+extern "C" void __DSP_insert_task(void*);
+extern "C" void __DSP_boot_task(void*);
+extern void* __DSP_first_task;
+extern "C" void DSPSendMailToDSP(u32 mail) {
+    vu16* regs = (vu16*)0xcc005000;
+    u32 high = mail / 65536U;
+    regs[0] = high;
+    regs[1] = mail;
 }
 
 extern "C" void DSPInit(void) {
-    __DSP_debug_printf((const char*)(lbl_8029DAA8 + 0x48), (u8*)(lbl_8029DAA8 + 0x68), (u8*)(lbl_8029DAA8 + 0x74));
-    if (lbl_802FF9F8 != 1) {
-        OSRegisterVersion((const char*)lbl_802FEA20);
-        int state = OSDisableInterrupts();
-        __OSSetInterruptHandler(7, fn_801D14E4);
-        __OSUnmaskInterrupts(0x1000000);
-        *(volatile u16*)0xcc00500a = (*(volatile u16*)0xcc00500a & 0xff57) | 0x800;
-        *(volatile u16*)0xcc00500a = *(volatile u16*)0xcc00500a & 0xff53;
-        lbl_802FFA08 = 0;
-        lbl_802FFA14 = 0;
-        lbl_802FFA0C = 0;
-        lbl_802FFA10 = 0;
-        lbl_802FF9F8 = 1;
-        OSRestoreInterrupts(state);
+    const char* strings = (const char*)lbl_8029DAA8;
+    __DSP_debug_printf(strings + 0x48, strings + 0x68, strings + 0x74);
+    if (lbl_802FF9F8 == 1) return;
+    OSRegisterVersion((const char*)lbl_802FEA20);
+    int state = OSDisableInterrupts();
+    __OSSetInterruptHandler(7, fn_801D14E4);
+    __OSUnmaskInterrupts(0x1000000);
+    u32 control = __DSPRegs[DSP_CONTROL_STATUS];
+    control &= ~0xA8;
+    __DSPRegs[DSP_CONTROL_STATUS] = control | 0x800;
+    __DSPRegs[DSP_CONTROL_STATUS] &= 0xff53;
+    lbl_802FFA10 = lbl_802FFA0C = lbl_802FFA14 = lbl_802FFA08 = 0;
+    lbl_802FF9F8 = 1;
+    OSRestoreInterrupts(state);
+}
+
+extern "C" void* DSPAddTask(void* task) {
+    int enabled = OSDisableInterrupts();
+    __DSP_insert_task(task);
+    ((vu32*)task)[0] = 0;
+    ((vu32*)task)[2] = 1;
+    OSRestoreInterrupts(enabled);
+    if (task == __DSP_first_task) {
+        __DSP_boot_task(task);
     }
+    return task;
 }
 
 extern "C" void fn_801D1AA8(void* p);
@@ -1435,6 +1773,43 @@ block_10:
 #pragma peephole reset
 extern "C" void fn_801D9850(void* base, u32 hi, u32 lo);
 extern "C" void fn_801D97E0(s32* fifo, s32 readPtr, s32 writePtr);
+extern "C" void fn_801C0EEC(void*);
+extern "C" void fn_801C1174(void*);
+extern "C" void fn_801D9640(s16 interrupt, void* context)
+{
+    extern void* lbl_802FFA50;
+    extern int lbl_802FFA58;
+    extern u32 lbl_802FFA60;
+    extern void (*lbl_802FFA5C)(void);
+    u64 tmp[0x59];
+    *(u32*)(__GXData + 12) = *__cpReg;
+    if (((((u32*)__GXData)[2] >> 3) & 1) && ((*(u32*)(__GXData + 12) >> 1) & 1)) {
+        fn_801C0EEC(lbl_802FFA50);
+        lbl_802FFA58 = 0;
+        fn_801D9D84(1, 1);
+        fn_801D9D54(1, 0);
+    }
+    if (((((u32*)__GXData)[2] >> 2) & 1) && ((*(u32*)(__GXData + 12) >> 0) & 1)) {
+        lbl_802FFA60++;
+        fn_801D9D54(0, 1);
+        fn_801D9D84(1, 0);
+        lbl_802FFA58 = 1;
+        fn_801C1174(lbl_802FFA50);
+    }
+    if (((((u32*)__GXData)[2] >> 5) & 1) && ((*(u32*)(__GXData + 12) >> 4) & 1)) {
+        u32* gx = (u32*)__GXData;
+        gx[2] = __rlwimi(((u32*)__GXData)[2], 0, 5, 26, 26);
+        __cpReg[1] = gx[2];
+        if (lbl_802FFA5C) {
+            OSClearContext(tmp);
+            OSSetCurrentContext(tmp);
+            lbl_802FFA5C();
+            OSClearContext(tmp);
+            OSSetCurrentContext(context);
+        }
+    }
+}
+
 extern "C" void GXInitFifoBase(GXFifoObj* obj, void* base, u32 size) {
     s32* fifo = (s32*)obj;
     fifo[0] = (s32)base;
@@ -1461,6 +1836,76 @@ extern "C" void fn_801D9850(void* base, u32 hi, u32 lo) {
     *(u32*)((u8*)base + 0x10) = lo;
 }
 
+extern "C" void GXSetCPUFifo(GXFifoObj* obj) {
+    u32* fifo = (u32*)obj;
+    int enabled = OSDisableInterrupts();
+    lbl_802FFA48 = fifo;
+    if (fifo == lbl_802FFA4C) {
+        u32 reg;
+        ((volatile u32*)__piReg)[3] = fifo[0] & 0x3FFFFFFF;
+        ((volatile u32*)__piReg)[4] = fifo[1] & 0x3FFFFFFF;
+        reg = 0;
+        reg = __rlwimi(reg, fifo[6], 0, 6, 26);
+        reg = __rlwimi(reg, 0, 26, 5, 5);
+        ((volatile u32*)__piReg)[5] = reg;
+        lbl_802FFA54 = 1;
+        fn_801D9D84(1, 1);
+        fn_801D9D54(1, 0);
+        fn_801D9D20(1);
+    } else {
+        u32 reg;
+        if (lbl_802FFA54 != 0) {
+            fn_801D9D20(0);
+            lbl_802FFA54 = 0;
+        }
+        fn_801D9D54(0, 0);
+        ((volatile u32*)__piReg)[3] = fifo[0] & 0x3FFFFFFF;
+        ((volatile u32*)__piReg)[4] = fifo[1] & 0x3FFFFFFF;
+        reg = 0;
+        reg = __rlwimi(reg, fifo[6], 0, 6, 26);
+        reg = __rlwimi(reg, 0, 26, 5, 5);
+        ((volatile u32*)__piReg)[5] = reg;
+    }
+    PPCSync();
+    OSRestoreInterrupts(enabled);
+}
+
+extern "C" void fn_801D9CFC(void);
+extern "C" void fn_801D9CD8(void);
+extern "C" void GXSetGPFifo(GXFifoObj* obj) {
+    u32* fifo = (u32*)obj;
+    int enabled = OSDisableInterrupts();
+    fn_801D9CFC();
+    fn_801D9D54(0, 0);
+    lbl_802FFA4C = fifo;
+    __cpReg[16] = fifo[0];
+    __cpReg[18] = fifo[1];
+    __cpReg[24] = fifo[7];
+    __cpReg[26] = fifo[6];
+    __cpReg[28] = fifo[5];
+    __cpReg[20] = fifo[3];
+    __cpReg[22] = fifo[4];
+    __cpReg[17] = (fifo[0] & 0x3FFFFFFF) >> 16;
+    __cpReg[19] = (fifo[1] & 0x3FFFFFFF) >> 16;
+    __cpReg[25] = (s32)fifo[7] >> 16;
+    __cpReg[27] = (fifo[6] & 0x3FFFFFFF) >> 16;
+    __cpReg[29] = (fifo[5] & 0x3FFFFFFF) >> 16;
+    __cpReg[21] = fifo[3] >> 16;
+    __cpReg[23] = fifo[4] >> 16;
+    PPCSync();
+    if (lbl_802FFA48 == lbl_802FFA4C) {
+        lbl_802FFA54 = 1;
+        fn_801D9D54(1, 0);
+        fn_801D9D20(1);
+    } else {
+        lbl_802FFA54 = 0;
+        fn_801D9D54(0, 0);
+        fn_801D9D20(0);
+    }
+    fn_801D9D84(1, 1);
+    fn_801D9CD8();
+    OSRestoreInterrupts(enabled);
+}
 extern "C" void fn_801D9B30(void* arg0) {
     s32* out = (s32*)arg0;
     int state = OSDisableInterrupts();
@@ -1488,6 +1933,17 @@ extern "C" void fn_801D9BF8(u8* a, u8* b, u8* c, u8* d, u8* e)
 	*c = (*(u32*)(gx + 0xc) >> 2) & 1;
 	*d = (*(u32*)(gx + 0xc) >> 3) & 1;
 	*e = (*(u32*)(gx + 0xc) >> 4) & 1;
+}
+
+extern GXBreakPtCallback lbl_802FFA5C;
+extern "C" GXBreakPtCallback GXSetBreakPtCallback(GXBreakPtCallback callback)
+{
+    GXBreakPtCallback* slot = &lbl_802FFA5C;
+    GXBreakPtCallback old = *slot;
+    BOOL state = OSDisableInterrupts();
+    *slot = callback;
+    OSRestoreInterrupts(state);
+    return old;
 }
 
 extern "C" void __GXFifoInit(void) {
@@ -1579,6 +2035,95 @@ extern "C" void* fn_801D9F10(void)
 	return lbl_802FFA4C;
 }
 
+extern "C" void __GXSetVCD(void)
+{
+    vu8* fifo = (vu8*)0xCC008000;
+    *fifo = 8;
+    u8* gx = __GXData;
+    *fifo = 0x50;
+    *(vu32*)fifo = *(u32*)(gx + 0x14);
+    *fifo = 8;
+    *fifo = 0x60;
+    *(vu32*)fifo = *(u32*)(gx + 0x18);
+    int normals;
+    if (gx[0x4d5]) normals = 2;
+    else if (gx[0x4d4]) normals = 1;
+    else normals = 0;
+    u8* xf = __GXData;
+    u32 colors = (33u - __cntlzw((*(u32*)(gx + 0x14) >> 13) & 15)) >> 1;
+    u32 tex = (33u - __cntlzw(*(u32*)(xf + 0x18) & 0xffff)) >> 1;
+    *fifo = 0x10;
+    *(vu32*)fifo = 0x1008;
+    *(vu32*)fifo = (normals << 2) | colors | (tex << 4);
+    *(u16*)(xf + 2) = 1;
+}
+
+extern u8 lbl_802FEA48[4];
+extern u8 lbl_802FEA4C[4];
+extern u8 lbl_802FEA50[4];
+extern "C" void __GXCalculateVLim(void)
+{
+    if (*(u16*)(__GXData + 4) != 0) {
+        u32 lo = *(u32*)(__GXData + 0x14);
+        u32 hi = *(u32*)(__GXData + 0x18);
+        u32 vat = *(u32*)(__GXData + 0x1c);
+        u32 size = lo & 1;
+        size += (lo >> 1) & 1;
+        size += (lo >> 2) & 1;
+        size += (lo >> 3) & 1;
+        size += (lo >> 4) & 1;
+        size += (lo >> 5) & 1;
+        size += (lo >> 6) & 1;
+        size += (lo >> 7) & 1;
+        size += (lo >> 8) & 1;
+        size += lbl_802FEA50[(lo >> 9) & 3];
+        size += lbl_802FEA50[(lo >> 11) & 3] * (((vat >> 9) & 1) == 1 ? 3 : 1);
+        size += lbl_802FEA48[(lo >> 13) & 3];
+        size += lbl_802FEA48[(lo >> 15) & 3];
+        size += lbl_802FEA4C[hi & 3];
+        size += lbl_802FEA4C[(hi >> 2) & 3];
+        size += lbl_802FEA4C[(hi >> 4) & 3];
+        size += lbl_802FEA4C[(hi >> 6) & 3];
+        size += lbl_802FEA4C[(hi >> 8) & 3];
+        size += lbl_802FEA4C[(hi >> 10) & 3];
+        size += lbl_802FEA4C[(hi >> 12) & 3];
+        size += lbl_802FEA4C[(hi >> 14) & 3];
+        *(u16*)(__GXData + 6) = size;
+    }
+}
+
+extern "C" void GXClearVtxDesc(void)
+{
+    u8* gx;
+    *(vu32*)((gx = __GXData) + 0x14) = 0;
+    *(vu32*)(gx + 0x14) = __rlwimi(*(vu32*)(gx + 0x14), GX_DIRECT, 9, 21, 22);
+    *(u32*)(gx + 0x18) = 0;
+    gx[0x4d4] = GX_FALSE;
+    gx[0x4d5] = GX_FALSE;
+    *(u32*)(gx + 0x5ac) |= 8;
+}
+
+extern "C" void __GXSetVAT(void)
+{
+    u8* gx = __GXData;
+    vu8* fifo = (vu8*)0xCC008000;
+    u8 i = 0;
+    for (u32 off = 0; i < 8; off += 4, ++i) {
+        if (gx[0x5ab] & (1 << i)) {
+            *fifo = 8;
+            *fifo = i | 0x70;
+            *(vu32*)fifo = *(u32*)(gx + (u16)(off + 0x1c));
+            *fifo = 8;
+            *fifo = i | 0x80;
+            *(vu32*)fifo = *(u32*)(gx + (u16)(off + 0x3c));
+            *fifo = 8;
+            *fifo = i | 0x90;
+            *(vu32*)fifo = *(u32*)(gx + (u16)(off + 0x5c));
+        }
+    }
+    __GXData[0x5ab] = 0;
+}
+
 extern "C" void fn_801DA364(void)
 {
 	register u8* gx = __GXData;
@@ -1624,6 +2169,27 @@ void fn_801DAB94(u32 fmt, s32* list)
     list[0] = 0xff;
 }
 
+extern "C" void GXSetArray(s32 attr, void* base, u8 stride)
+{
+    s32 idx, cpAttr;
+    if (attr == 0x19) attr = 10;
+    cpAttr = attr - 9;
+    *(volatile u8*)0xCC008000 = 8;
+    *(volatile u8*)0xCC008000 = cpAttr | 0xA0;
+    *(volatile u32*)0xCC008000 = (u32)base & 0x3FFFFFFF;
+    idx = cpAttr - 12;
+    if (idx >= 0 && idx < 4) {
+        ((u32*)(__GXData + 0x88))[idx] = (u32)base & 0x3FFFFFFF;
+    }
+    *(volatile u8*)0xCC008000 = 8;
+    *(volatile u8*)0xCC008000 = cpAttr | 0xB0;
+    *(volatile u32*)0xCC008000 = stride;
+    idx = cpAttr - 12;
+    if (idx >= 0 && idx < 4) {
+        ((u32*)(__GXData + 0x98))[idx] = stride;
+    }
+}
+
 extern "C" void fn_801DAC08(s32 attr, void* base, u8 stride)
 {
     s32 cpAttr;
@@ -1654,6 +2220,16 @@ extern "C" void fn_801DAC08(s32 attr, void* base, u8 stride)
 extern "C" void GXInvalidateVtxCache(void)
 {
     *(volatile u8*)0xCC008000 = 0x48;
+}
+
+extern "C" void GXSetNumTexGens(u8 count)
+{
+    u8* gx = __GXData;
+    *(u32*)&gx[0x204] = __rlwimi(*(u32*)&gx[0x204], count, 0, 28, 31);
+    *(volatile u8*)0xCC008000 = 0x10;
+    *(volatile u32*)0xCC008000 = 0x103f;
+    *(volatile u32*)0xCC008000 = count;
+    *(u32*)&gx[0x5ac] |= 4;
 }
 
 extern "C" void fn_801DAF24(u32 v)
@@ -1708,6 +2284,96 @@ extern "C" void fn_801DAFF4(void)
 	PPCSync();
 }
 
+extern volatile u16* __memReg;
+extern "C" s64 OSGetTime(void);
+
+static inline u32 __GXReadMEMCounterU32(u32 regAddrL, u32 regAddrH)
+{
+	u32 ctrH0, ctrH1, ctrL;
+	volatile u16* high = &__memReg[regAddrH];
+	volatile u16* low = &__memReg[regAddrL];
+	ctrH0 = *high;
+	do {
+		ctrH1 = ctrH0;
+		ctrH0 = *high;
+		ctrL = *low;
+	} while (ctrH0 != ctrH1);
+	return (ctrH0 << 16) | ctrL;
+}
+
+static inline void __GXAbortWait(u32 clocks)
+{
+	s64 time0, time1;
+	time0 = OSGetTime();
+	do {
+		time1 = OSGetTime();
+	} while (time1 - time0 <= clocks / 4);
+}
+
+static inline void __GXAbortWaitPECopyDone(void)
+{
+	u32 peCnt0, peCnt1;
+	peCnt0 = __GXReadMEMCounterU32(40, 39);
+	do {
+		peCnt1 = peCnt0;
+		__GXAbortWait(32);
+		peCnt0 = __GXReadMEMCounterU32(40, 39);
+	} while (peCnt0 != peCnt1);
+}
+extern "C" void __GXAbort(void)
+{
+	if (__GXData[0x5AA] && fn_801D9F10()) {
+		volatile u16* high = __memReg + 39;
+		volatile u16* low = __memReg + 40;
+		u32 count, last, lo, prev, hi;
+		hi = *high;
+		do {
+			prev = hi;
+			hi = *high;
+			lo = *low;
+		} while (hi != prev);
+		count = (hi << 16) | lo;
+		do {
+			last = count;
+			s64 start = OSGetTime();
+			while (OSGetTime() - start <= 8) {}
+			high = __memReg + 39;
+			low = __memReg + 40;
+			hi = *high;
+			do {
+				prev = hi;
+				hi = *high;
+				lo = *low;
+			} while (hi != prev);
+			count = (hi << 16) | lo;
+		} while (count != last);
+	}
+	volatile u32* pi = (volatile u32*)0xCC003000;
+	pi[6] = 1;
+	s64 start = OSGetTime();
+	while (OSGetTime() - start <= 50) {}
+	pi[6] = 0;
+	start = OSGetTime();
+	while (OSGetTime() - start <= 5) {}
+}
+
+extern "C" void fn_801D9DB4(void);
+#pragma push
+#pragma dont_inline off
+#pragma opt_propagation off
+extern "C" void fn_801DB1BC(void)
+{
+	if (__GXData[0x5aa] && fn_801D9F10()) {
+		__GXAbortWaitPECopyDone();
+	}
+	volatile u32* pi = (volatile u32*)0xCC003000;
+	pi[6] = 1;
+	__GXAbortWait(200);
+	pi[6] = 0;
+	__GXAbortWait(20);
+	fn_801D9DB4();
+}
+#pragma pop
 extern "C" void fn_801DB478(void) {
     int interrupt_state = OSDisableInterrupts();
     *(volatile u8*)0xCC008000 = 0x61;
@@ -1726,6 +2392,73 @@ extern "C" void fn_801DB4F8(void) {
     u8* gx = __GXData;
     *(volatile u32*)0xCC008000 = *(u32*)(gx + 0x1dc);
     *(u16*)(gx + 2) = 0;
+}
+
+extern "C" void GXPokeAlphaMode(GXCompare func, u32 ref)
+{
+    ((volatile u16*)__peReg)[3] = (func << 8) | (u8)ref;
+}
+
+extern "C" void GXPokeAlphaRead(u32 mode)
+{
+    u32 reg = 0;
+    reg = __rlwimi(reg, mode, 0, 30, 31);
+    ((volatile u16*)__peReg)[4] = __rlwimi((u8)reg, 1, 2, 29, 29);
+}
+
+extern "C" void GXPokeAlphaUpdate(u8 enable)
+{
+    volatile u16* pe = (volatile u16*)__peReg;
+    pe[1] = __rlwimi(pe[1], enable, 4, 27, 27);
+}
+
+extern "C" void GXPokeBlendMode(GXBlendMode mode, GXBlendFactor src, GXBlendFactor dst, GXLogicOp op)
+{
+    u32 reg = ((volatile u16*)__peReg)[1];
+    reg = __rlwimi(reg, mode == GX_BM_BLEND || mode == GX_BM_SUBTRACT, 0, 31, 31);
+    reg = __rlwimi(reg, mode == GX_BM_SUBTRACT, 11, 20, 20);
+    reg = __rlwimi(reg, mode == GX_BM_LOGIC, 1, 30, 30);
+    reg = __rlwimi(reg, op, 12, 16, 19);
+    reg = __rlwimi(reg, src, 8, 21, 23);
+    reg = __rlwimi(reg, dst, 5, 24, 26);
+    ((volatile u16*)__peReg)[1] = __rlwimi(reg, 0x41, 24, 0, 7);
+}
+
+extern "C" void GXPokeColorUpdate(u8 enable)
+{
+    volatile u16* pe = (volatile u16*)__peReg;
+    pe[1] = __rlwimi(pe[1], enable, 3, 28, 28);
+}
+
+extern "C" void GXPokeDstAlpha(u8 enable, u8 alpha)
+{
+    volatile u16* pe = *(volatile u16* volatile*)&__peReg;
+    u32 reg = __rlwimi(0, alpha, 0, 24, 31);
+    pe[2] = __rlwimi(reg, enable, 8, 23, 23);
+}
+
+extern "C" void GXPokeDither(u8 enable)
+{
+    volatile u16* pe = (volatile u16*)__peReg;
+    pe[1] = __rlwimi(pe[1], enable, 2, 29, 29);
+}
+
+extern "C" void GXPokeZMode(u32 enable, u32 func, u32 update)
+{
+    volatile u16* pe = *(volatile u16* volatile*)&__peReg;
+    u32 mode = __rlwimi(0, enable & 255, 0, 31, 31);
+    mode = __rlwimi(mode, func, 1, 28, 30);
+    pe[0] = __rlwimi(mode, update, 4, 27, 27);
+}
+
+extern "C" void* GXSetDrawSyncCallback(void (*callback)(u16))
+{
+    extern void* lbl_802FFA68;
+    void* prev = lbl_802FFA68;
+    int state = OSDisableInterrupts();
+    lbl_802FFA68 = (void*)callback;
+    OSRestoreInterrupts(state);
+    return prev;
 }
 
 extern void* __peReg;
@@ -1802,6 +2535,16 @@ extern "C" void fn_801DB684(void* param_1, void* param_2) {
     u16 val = *(u16*)((u8*)__peReg + 0xa);
     val = __rlwimi(val, 1, 2, 29, 29);
     *(u16*)((u8*)__peReg + 0xa) = val;
+}
+
+extern "C" void* GXSetDrawDoneCallback(void (*callback)(void))
+{
+    extern void* lbl_802FFA6C;
+    void* prev = lbl_802FFA6C;
+    int state = OSDisableInterrupts();
+    lbl_802FFA6C = (void*)callback;
+    OSRestoreInterrupts(state);
+    return prev;
 }
 
 extern void* lbl_802FFA6C;
@@ -2067,6 +2810,65 @@ extern "C" void fn_801DC774(void)
 extern f32 lbl_80301ED0;
 extern f32 lbl_80301EE8;
 extern f32 lbl_80301EFC;
+extern "C" f32 fn_801EA294(f32);
+#pragma opt_common_subs off
+#pragma fp_contract off
+#pragma peephole off
+extern "C" void fn_801DC7AC(GXLightObj* light, f32 cutoff, s32 func) {
+    f32 a, b, c, d;
+    if (cutoff <= 0.0f || cutoff > 90.0f) {
+        func = 0;
+    }
+    f32 x = fn_801EA294(3.1415927f * cutoff / 180.0f);
+    switch (func) {
+    case 1:
+        a = -1000.0f * x;
+        b = 1000.0f;
+        c = 0.0f;
+        break;
+    case 2:
+        d = 1.0f / (1.0f - x);
+        a = -x * d;
+        b = d;
+        c = 0.0f;
+        break;
+    case 3:
+        d = 1.0f / (1.0f - x);
+        a = 0.0f;
+        b = -x * d;
+        c = d;
+        break;
+    case 4:
+        d = 1.0f / ((1.0f - x) * (1.0f - x));
+        a = d * (x * (x - 2.0f));
+        b = 2.0f * d;
+        c = -d;
+        break;
+    case 5:
+        d = 1.0f / ((1.0f - x) * (1.0f - x));
+        a = -4.0f * d * x;
+        b = 4.0f * (1.0f + x) * d;
+        c = -4.0f * d;
+        break;
+    case 6:
+        d = 1.0f / ((1.0f - x) * (1.0f - x));
+        a = 1.0f - d * (2.0f * x * x);
+        b = 4.0f * x * d;
+        c = -2.0f * d;
+        break;
+    case 0:
+    default:
+        a = 1.0f;
+        b = 0.0f;
+        c = 0.0f;
+    }
+    ((f32*)light)[4] = a;
+    ((f32*)light)[5] = b;
+    ((f32*)light)[6] = c;
+}
+#pragma peephole reset
+#pragma fp_contract reset
+#pragma opt_common_subs reset
 extern "C" void fn_801DC93C(void* arg0, s32 arg1, f32 farg0, f32 farg1) {
     f32* out = (f32*)arg0;
     f32 var_f3;
@@ -2118,6 +2920,203 @@ extern "C" void fn_801DCA1C(void* self, f32 a, f32 b, f32 c) {
 extern "C" void fn_801DCA38(void* p, u32* v)
 {
 	*(u32*)((u8*)p + 0xc) = *v;
+}
+
+extern "C" void GXSetChanAmbColor(GXChannelID chan, GXColor color)
+{
+    u32 idx, reg;
+    switch (chan) {
+    case GX_COLOR0:
+        idx = 0;
+        reg = *(u32*)&color & ~0xff;
+        reg = __rlwimi(reg, *(u32*)(__GXData + 0xa8), 0, 24, 31);
+        break;
+    case GX_COLOR1:
+        idx = 1;
+        reg = *(u32*)&color & ~0xff;
+        reg = __rlwimi(reg, *(u32*)(__GXData + 0xac), 0, 24, 31);
+        break;
+    case GX_ALPHA0:
+        idx = 0;
+        reg = *(u32*)(__GXData + 0xa8);
+        reg = __rlwimi(reg, color.a, 0, 24, 31);
+        break;
+    case GX_ALPHA1:
+        idx = 1;
+        reg = *(u32*)(__GXData + 0xac);
+        reg = __rlwimi(reg, color.a, 0, 24, 31);
+        break;
+    case GX_COLOR0A0:
+        idx = 0;
+        reg = *(u32*)&color;
+        break;
+    case GX_COLOR1A1:
+        idx = 1;
+        reg = *(u32*)&color;
+        break;
+    default: return;
+    }
+    *(vu8*)0xCC008000 = 0x10;
+    u8* gx = __GXData;
+    *(vu32*)0xCC008000 = idx + 0x100a;
+    *(vu32*)0xCC008000 = reg;
+    *(u16*)(gx + 2) = 1;
+    ((u32*)(gx + 0xa8))[idx] = reg;
+}
+
+extern "C" void GXSetChanMatColor(s32 channel, const u8* color) {
+    s32 idx;
+    u32 val;
+    switch (channel) {
+    case 0:
+        idx = 0;
+        val = (*(const u32*)color & ~0xff) | (*(u32*)(__GXData + 0xb0) & 0xff);
+        break;
+    case 1:
+        idx = 1;
+        val = (*(const u32*)color & ~0xff) | (*(u32*)(__GXData + 0xb4) & 0xff);
+        break;
+    case 2:
+        idx = 0;
+        val = __rlwimi(*(u32*)(__GXData + 0xb0), color[3], 0, 24, 31);
+        break;
+    case 3:
+        idx = 1;
+        val = color[3] | (*(u32*)(__GXData + 0xb4) & ~0xff);
+        break;
+    case 4:
+        val = *(const u32*)color;
+        idx = 0;
+        break;
+    case 5:
+        val = *(const u32*)color;
+        idx = 1;
+        break;
+    default:
+        return;
+    }
+    *(vu8*)0xCC008000 = 0x10;
+    u8* gx = __GXData;
+    *(vu32*)0xCC008000 = idx + 0x100c;
+    *(vu32*)0xCC008000 = val;
+    *(u16*)(gx + 2) = 1;
+    ((u32*)(gx + 0xb0))[idx] = val;
+}
+
+extern "C" void GXSetNumChans(u8 count)
+{
+    u8* gx = __GXData;
+    *(u32*)(gx + 0x204) = __rlwimi(*(u32*)(gx + 0x204), count, 4, 25, 27);
+    *(vu8*)0xCC008000 = 0x10;
+    *(vu32*)0xCC008000 = 0x1009;
+    *(vu32*)0xCC008000 = count;
+    *(u32*)(gx + 0x5ac) |= 4;
+}
+
+extern "C" void GXSetChanCtrl(GXChannelID chan, GXBool enable, GXColorSrc amb, GXColorSrc mat, u32 mask, GXDiffuseFn diff, GXAttnFn attn)
+{
+    u32 idx = chan & 3;
+    u32 reg = __rlwimi(0, enable, 1, 30, 30);
+    reg = __rlwimi(reg, mat, 0, 31, 31);
+    reg = __rlwimi(reg, amb, 6, 25, 25);
+    if (attn == GX_AF_SPEC) diff = GX_DF_NONE;
+    reg = __rlwimi(reg, diff, 7, 23, 24);
+    reg = __rlwimi(reg, (2u - attn) > 0u, 9, 22, 22);
+    reg = __rlwimi(reg, (0u - attn) > 0u, 10, 21, 21);
+    reg = __rlwimi(reg & ~0x3c, mask, 2, 26, 29);
+    reg = __rlwimi(reg & ~0x7800, mask, 7, 17, 20);
+    *(vu8*)0xCC008000 = 0x10;
+    *(vu32*)0xCC008000 = idx + 0x100e;
+    *(vu32*)0xCC008000 = reg;
+    if (chan == 4) {
+        *(vu8*)0xCC008000 = 0x10;
+        *(vu32*)0xCC008000 = 0x1010;
+        *(vu32*)0xCC008000 = reg;
+    } else if (chan == 5) {
+        *(vu8*)0xCC008000 = 0x10;
+        *(vu32*)0xCC008000 = 0x1011;
+        *(vu32*)0xCC008000 = reg;
+    }
+    *(u16*)(__GXData + 2) = 1;
+}
+
+extern "C" u32 fn_801DCD94(u16 width, u16 height, u32 format, GXBool mipmap, u8 max_lod)
+{
+	int widthTiles, heightTiles, tileSize, bufferSize, numX, numY, i;
+
+	switch (format) {
+    case 0: case 8: case 14: case 32: case 48:
+        widthTiles = 3; heightTiles = 3; break;
+    case 1: case 2: case 9: case 17: case 33: case 34: case 39: case 40: case 41: case 57: case 58:
+        widthTiles = 3; heightTiles = 2; break;
+    case 3: case 4: case 5: case 6: case 10: case 19: case 22: case 35: case 43: case 44: case 60:
+        widthTiles = 2; heightTiles = 2; break;
+    default:
+        widthTiles = heightTiles = 0; break;
+    }
+
+
+	if (format == GX_TF_RGBA8 || format == GX_TF_Z24X8) {
+		tileSize = 0x40;
+	} else {
+		tileSize = 0x20;
+	}
+
+	if (mipmap == GX_TRUE) {
+
+		bufferSize = 0;
+
+		for (i = 0; i < max_lod; i++) {
+			numX = ((width + (1 << widthTiles) - 1) >> widthTiles);
+			numY = ((height + (1 << heightTiles) - 1) >> heightTiles);
+
+			bufferSize += numX * numY * tileSize;
+			if (width == 1 && height == 1) {
+				break;
+			}
+
+			width  = (width >= 2) ? (width >>= 2) : 1;
+			height = (height >= 2) ? (height >>= 2) : 1;
+		}
+
+	} else {
+		numX       = ((width + (1 << widthTiles) - 1) >> widthTiles);
+		numY       = ((height + (1 << heightTiles) - 1) >> heightTiles);
+		bufferSize = numX * numY * tileSize;
+	}
+
+	return bufferSize;
+}
+
+extern "C" void __GetImageTileCount(GXTexFmt format, u16 width, u16 height, u32* xTiles, u32* yTiles, u32* planes)
+{
+    int xShift, yShift;
+    switch (format) {
+    case GX_TF_I4: case GX_TF_C4: case GX_TF_CMPR: case GX_CTF_R4: case GX_CTF_Z4:
+        xShift = 3; yShift = 3; break;
+    case GX_TF_I8: case GX_TF_IA4: case GX_TF_C8: case GX_TF_Z8:
+    case GX_CTF_RA4: case GX_CTF_A8: case GX_CTF_R8: case GX_CTF_G8:
+    case GX_CTF_B8: case GX_CTF_Z8M: case GX_CTF_Z8L:
+        xShift = 3; yShift = 2; break;
+    case GX_TF_IA8: case GX_TF_RGB565: case GX_TF_RGB5A3: case GX_TF_RGBA8:
+    case GX_TF_C14X2: case GX_TF_Z16: case GX_TF_Z24X8: case GX_CTF_RA8:
+    case GX_CTF_RG8: case GX_CTF_GB8: case GX_CTF_Z16L:
+        xShift = 2; yShift = 2; break;
+    default: xShift = yShift = 0;
+    }
+    if (!width) width = 1;
+    if (!height) height = 1;
+    int tileWidth = 1 << xShift;
+    int tileHeight = 1 << yShift;
+    *xTiles = (tileWidth - 1 + width) >> xShift;
+    *yTiles = (tileHeight - 1 + height) >> yShift;
+    int wide = 1;
+    if (format != GX_TF_RGBA8 && format != GX_TF_Z24X8) wide = 0;
+    if (wide) {
+        *planes = 2;
+    } else {
+        *planes = 1;
+    }
 }
 
 extern "C" void fn_801DCAC0(s32 arg0, void* arg1) {
@@ -2301,10 +3300,68 @@ extern "C" void fn_801DCEF0(s32 param_1, u16 param_2, u16 param_3, s32* param_4,
 
 #pragma dummy
 extern "C" void fn_801DCFB8(void* a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
+extern f32 lbl_80301F00;
+extern f32 lbl_80301F10;
+extern f32 lbl_80301F14;
+extern f32 lbl_80301F18;
+extern f32 lbl_80301F1C;
+extern f32 lbl_80301F20;
+extern f32 lbl_80301F24;
+
 extern "C" void fn_801DD204(u8* param_1, void* a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 val) {
     fn_801DCFB8(param_1, a, b, c, d, e, f, g);
     param_1[0x1f] &= ~2;
     *(s32*)(param_1 + 0x18) = val;
+}
+
+extern u8 lbl_802FEA90[6];
+extern "C" void fn_801DD24C(volatile u32* obj, s32 min_filt, s32 mag_filt, f32 min_lod, f32 max_lod, f32 lod_bias, u8 bias_clamp, u8 do_edge_lod, s32 max_aniso) {
+    u32 min_reg;
+    u32 max_reg;
+
+    if (lod_bias < lbl_80301F10) {
+        lod_bias = lbl_80301F10;
+    } else if (lod_bias >= lbl_80301F14) {
+        lod_bias = lbl_80301F18;
+    }
+    obj[0] = __rlwimi(obj[0], (s32)(lbl_80301F1C * lod_bias), 9, 15, 22);
+    switch (mag_filt) {
+    case 1:
+        mag_filt = 1;
+        break;
+    default:
+        mag_filt = 0;
+        break;
+    }
+    obj[0] = __rlwimi(obj[0], mag_filt, 4, 27, 27);
+    obj[0] = __rlwimi(obj[0], lbl_802FEA90[min_filt], 5, 24, 26);
+    switch (do_edge_lod) {
+    default:
+        min_filt = 0;
+        break;
+    case 0:
+        min_filt = 1;
+        break;
+    }
+    obj[0] = __rlwimi(obj[0], min_filt, 8, 23, 23);
+    obj[0] = __rlwimi(obj[0], 0, 17, 14, 14);
+    obj[0] = __rlwimi(obj[0], 0, 18, 13, 13);
+    obj[0] = __rlwimi(obj[0], max_aniso, 19, 11, 12);
+    obj[0] = __rlwimi(obj[0], bias_clamp, 21, 10, 10);
+    if (min_lod < *(volatile f32*)&lbl_80301F20) {
+        min_lod = lbl_80301F20;
+    } else if (min_lod > lbl_80301F24) {
+        min_lod = lbl_80301F24;
+    }
+    min_reg = (s32)(lbl_80301F00 * min_lod);
+    if (max_lod < *(volatile f32*)&lbl_80301F20) {
+        max_lod = lbl_80301F20;
+    } else if (max_lod > lbl_80301F24) {
+        max_lod = lbl_80301F24;
+    }
+    max_reg = (s32)(lbl_80301F00 * max_lod);
+    obj[1] = __rlwimi(obj[1], min_reg, 0, 24, 31);
+    obj[1] = __rlwimi(obj[1], max_reg, 8, 16, 23);
 }
 
 extern "C" s32 fn_801DD3B0(u32* param_1) {
@@ -2342,6 +3399,62 @@ extern "C" uint GXGetTexObjMipMap(int param_1)
 extern "C" u32 fn_801DD408(int param_1)
 {
     return *(u32*)(param_1 + 0x18);
+}
+
+extern u8 lbl_802FEA58[8];
+extern u8 lbl_802FEA60[8];
+extern u8 lbl_802FEA68[8];
+extern u8 lbl_802FEA70[8];
+extern u8 lbl_802FEA78[8];
+extern u8 lbl_802FEA80[8];
+extern u8 lbl_802FEA88[8];
+extern "C" void fn_801DD410(void* a, void* b, u32 id) {
+    u32* obj = (u32*)a;
+    u32* region = (u32*)b;
+    u32* tlut;
+    u8* gx;
+    u8* unit;
+
+    obj[0] = __rlwimi(obj[0], lbl_802FEA58[id], 24, 0, 7);
+    obj[1] = __rlwimi(obj[1], lbl_802FEA60[id], 24, 0, 7);
+    obj[2] = __rlwimi(obj[2], lbl_802FEA68[id], 24, 0, 7);
+    region[0] = __rlwimi(region[0], lbl_802FEA70[id], 24, 0, 7);
+    region[1] = __rlwimi(region[1], lbl_802FEA78[id], 24, 0, 7);
+    obj[3] = __rlwimi(obj[3], lbl_802FEA80[id], 24, 0, 7);
+
+    *(volatile u8*)0xCC008000 = 0x61;
+    *(volatile u32*)0xCC008000 = obj[0];
+    *(volatile u8*)0xCC008000 = 0x61;
+    *(volatile u32*)0xCC008000 = obj[1];
+    *(volatile u8*)0xCC008000 = 0x61;
+    *(volatile u32*)0xCC008000 = obj[2];
+    *(volatile u8*)0xCC008000 = 0x61;
+    *(volatile u32*)0xCC008000 = region[0];
+    *(volatile u8*)0xCC008000 = 0x61;
+    *(volatile u32*)0xCC008000 = region[1];
+    *(volatile u8*)0xCC008000 = 0x61;
+    *(volatile u32*)0xCC008000 = obj[3];
+
+    if (!(((u8*)obj)[0x1f] & 2)) {
+        tlut = (*(u32* (**)(u32))(__GXData + 0x4cc))(obj[6]);
+        tlut[1] = __rlwimi(tlut[1], lbl_802FEA88[id], 24, 0, 7);
+        *(volatile u8*)0xCC008000 = 0x61;
+        *(volatile u32*)0xCC008000 = tlut[1];
+    }
+
+    gx = __GXData;
+    unit = gx + id * 4;
+    *(u32*)(unit + 0x514) = obj[2];
+    *(u32*)(unit + 0x534) = obj[0];
+    *(u32*)(gx + 0x5ac) |= 1;
+    *(u16*)(gx + 2) = 0;
+}
+
+extern "C" void GXLoadTexObj(void* obj, GXTexMapID id)
+{
+    typedef void* (*RegionCallback)(const void*, GXTexMapID);
+    RegionCallback& callback = *(RegionCallback*)(__GXData + 0x4C8);
+    fn_801DD410(obj, callback(obj, id), id);
 }
 
 extern "C" void fn_801DD58C(void* a, u32 b)
@@ -2427,6 +3540,32 @@ extern "C" void GXInitTlutRegion(u32* p, u32 a, u32 b) {
     *p = __rlwimi(*p, 0x65, 24, 0, 7);
 }
 
+extern "C" void GXInvalidateTexAll(void)
+{
+    __GXFlushTextureState();
+    *(volatile u8*)0xCC008000 = 0x61;
+    *(volatile u32*)0xCC008000 = 0x66001000;
+    *(volatile u8*)0xCC008000 = 0x61;
+    *(volatile u32*)0xCC008000 = 0x66001100;
+    __GXFlushTextureState();
+}
+
+extern "C" void* GXSetTexRegionCallback(void* callback)
+{
+    void* volatile& slot = *(void* volatile*)(__GXData + 0x4C8);
+    void* old = slot;
+    slot = callback;
+    return old;
+}
+
+extern "C" void* GXSetTlutRegionCallback(void* callback)
+{
+    void* volatile& slot = *(void* volatile*)(__GXData + 0x4CC);
+    void* old = slot;
+    slot = callback;
+    return old;
+}
+
 extern "C" void fn_801DD7DC(void) {
     u32 hi = 0x66000000;
     __GXFlushTextureState();
@@ -2484,6 +3623,49 @@ extern "C" void fn_801DD8C8(s32 param_1, s32 param_2) {
     *(u16*)(gx + 2) = 0;
 }
 
+extern "C" void __GXSetSUTexRegs(void) {
+    u32 i;
+    u32 nTev;
+    u32 map;
+    s32 coord;
+    s32 nInd;
+    if (*(u32*)(__GXData + 0x594) == 0xFF) return;
+    nTev = ((*(u32*)(__GXData + 0x204) >> 10) & 15) + 1;
+    nInd = (*(u32*)(__GXData + 0x204) >> 16) & 7;
+    for (i = 0; i < nInd; i++) {
+        switch ((int)i) {
+        case 0:
+            map = (*(u32*)(__GXData + 0x120) >> 0) & 7;
+            coord = (*(u32*)(__GXData + 0x120) >> 3) & 7;
+            break;
+        case 1:
+            map = (*(u32*)(__GXData + 0x120) >> 6) & 7;
+            coord = (*(u32*)(__GXData + 0x120) >> 9) & 7;
+            break;
+        case 2:
+            map = (*(u32*)(__GXData + 0x120) >> 12) & 7;
+            coord = (*(u32*)(__GXData + 0x120) >> 15) & 7;
+            break;
+        case 3:
+            map = (*(u32*)(__GXData + 0x120) >> 18) & 7;
+            coord = (*(u32*)(__GXData + 0x120) >> 21) & 7;
+            break;
+        }
+        if (!(*(u32*)(__GXData + 0x594) & (1 << coord))) {
+            fn_801DD8C8(map, coord);
+        }
+    }
+    for (i = 0; i < nTev; i++) {
+        map = *(u32*)(__GXData + (0x554 + i * 4)) & ~0x100;
+        u32* ref = (u32*)(__GXData + (0x100 + (i >> 1) * 4));
+        coord = (i & 1) ? (*ref >> 15) & 7 : (*ref >> 3) & 7;
+        if (map != 0xFF && !(*(u32*)(__GXData + 0x594) & (1 << coord)) &&
+            (*(u32*)(__GXData + 0x598) & (1 << i))) {
+            fn_801DD8C8(map, coord);
+        }
+    }
+}
+
 extern "C" void fn_801DDE38(int param_1, u32 param_2, u32 param_3, u32 param_4, u32 param_5, u32 param_6, u32 param_7, u32 param_8, u8 param_9, u32 param_10) {
     u32 r0 = 0;
     r0 = __rlwimi(r0, param_2, 0, 30, 31);
@@ -2499,6 +3681,103 @@ extern "C" void fn_801DDE38(int param_1, u32 param_2, u32 param_3, u32 param_4, 
     r11 = __rlwimi(r11, param_8, 20, 11, 11);
     r11 = __rlwimi(r11, param_1 + 0x10, 24, 0, 7);
     *(volatile u32*)0xCC008000 = r11;
+    *(u16*)(__GXData + 2) = 0;
+}
+
+extern "C" void fn_801DDEA4(GXIndTexMtxID id, const Mtx23 mtx, s8 scale_exp)
+{
+	u32 val;
+	u32 field;
+	f32 mtx2[6];
+
+	// scale_exp range is -17..46
+	// we need it in range 0..63
+	scale_exp += 17;
+
+	switch (id) {
+	case GX_ITM_0:
+	case GX_ITM_1:
+	case GX_ITM_2:
+		val = id - 1;
+		break;
+	case GX_ITM_S0:
+	case GX_ITM_S1:
+	case GX_ITM_S2:
+		val = id - 5;
+		break;
+	case GX_ITM_T0:
+	case GX_ITM_T1:
+	case GX_ITM_T2:
+		val = id - 9;
+		break;
+	default:
+		val = 0;
+	}
+
+	field = 0;
+	GX_SET_REG(field, 1024.0f * mtx[0][0], 21, 31);
+	GX_SET_REG(field, 1024.0f * mtx[1][0], 10, 20);
+	GX_SET_REG(field, (scale_exp >> 0) & 3, 8, 9);
+	GX_SET_REG(field, val * 3 + 6, 0, 7);
+	GX_BP_LOAD_REG(field);
+
+	field = 0;
+	GX_SET_REG(field, 1024.0f * mtx[0][1], 21, 31);
+	GX_SET_REG(field, 1024.0f * mtx[1][1], 10, 20);
+	GX_SET_REG(field, (scale_exp >> 2) & 3, 8, 9);
+	GX_SET_REG(field, val * 3 + 7, 0, 7);
+	GX_BP_LOAD_REG(field);
+
+	field = 0;
+	GX_SET_REG(field, 1024.0f * mtx[0][2], 21, 31);
+	GX_SET_REG(field, 1024.0f * mtx[1][2], 10, 20);
+	GX_SET_REG(field, (scale_exp >> 4) & 3, 8, 9);
+	GX_SET_REG(field, val * 3 + 8, 0, 7);
+	GX_BP_LOAD_REG(field);
+
+	*(u16*)(__GXData + 2) = 0;
+}
+
+extern "C" void GXSetIndTexCoordScale(s32 stage, u32 scaleS, u32 scaleT) {
+    switch (stage) {
+    case 0: {
+        typedef union { u8 u8; u32 u32; } Pipe;
+        u8* gx = __GXData;
+        *(u32*)(gx + 0x128) = __rlwimi(*(u32*)(gx + 0x128), scaleS, 0, 28, 31);
+        *(u32*)(gx + 0x128) = __rlwimi(*(u32*)(gx + 0x128), scaleT, 4, 24, 27);
+        *(u32*)(gx + 0x128) = __rlwimi(*(u32*)(gx + 0x128), 0x25, 24, 0, 7);
+        ((volatile Pipe*)0xCC008000)->u8 = 0x61;
+        ((volatile Pipe*)0xCC008000)->u32 = *(u32*)(gx + 0x128);
+        break;
+    }
+    case 1: {
+        u8* gx = __GXData;
+        *(u32*)(gx + 0x128) = __rlwimi(*(u32*)(gx + 0x128), scaleS, 8, 20, 23);
+        *(u32*)(gx + 0x128) = __rlwimi(*(u32*)(gx + 0x128), scaleT, 12, 16, 19);
+        *(u32*)(gx + 0x128) = __rlwimi(*(u32*)(gx + 0x128), 0x25, 24, 0, 7);
+        *(u8*)0xCC008000 = 0x61;
+        *(u32*)0xCC008000 = *(u32*)(gx + 0x128);
+        break;
+    }
+    case 2: {
+        u8* gx = __GXData;
+        *(u32*)(gx + 0x12C) = __rlwimi(*(u32*)(gx + 0x12C), scaleS, 0, 28, 31);
+        *(u32*)(gx + 0x12C) = __rlwimi(*(u32*)(gx + 0x12C), scaleT, 4, 24, 27);
+        *(u32*)(gx + 0x12C) = __rlwimi(*(u32*)(gx + 0x12C), 0x26, 24, 0, 7);
+        *(u8*)0xCC008000 = 0x61;
+        *(u32*)0xCC008000 = *(u32*)(gx + 0x12C);
+        break;
+    }
+    case 3: {
+        u8* gx = __GXData;
+        *(u32*)(gx + 0x12C) = __rlwimi(*(u32*)(gx + 0x12C), scaleS, 8, 20, 23);
+        *(u32*)(gx + 0x12C) = __rlwimi(*(u32*)(gx + 0x12C), scaleT, 12, 16, 19);
+        *(u32*)(gx + 0x12C) = __rlwimi(*(u32*)(gx + 0x12C), 0x26, 24, 0, 7);
+        *(u8*)0xCC008000 = 0x61;
+        *(u32*)0xCC008000 = *(u32*)(gx + 0x12C);
+        break;
+    }
+    }
     *(u16*)(__GXData + 2) = 0;
 }
 
@@ -2547,6 +3826,12 @@ extern "C" void GXSetNumIndStages(u8 param_1) {
     u32* gx = (u32*)__GXData;
     gx[0x204 / 4] = __rlwimi(gx[0x204 / 4], param_1, 16, 13, 15);
     gx[0x5ac / 4] |= 6;
+}
+
+extern "C" void GXSetTevDirect(GXTevStageID stage)
+{
+    const GXBool useLod = GX_FALSE;
+    fn_801DDE38(stage, GX_INDTEXSTAGE0, GX_ITF_8, GX_ITB_NONE, GX_ITM_OFF, GX_ITW_OFF, GX_ITW_OFF, GX_FALSE, useLod, GX_ITBA_OFF);
 }
 
 extern "C" void fn_801DE270(int param_1) {
@@ -2968,12 +4253,58 @@ extern void __psq_st(f32 v, void* p, int off, int w, int gqr);
 extern "C" f32 __psq_l(void* p, int off, int w, int gqr);
 extern "C" void __psq_st(f32 v, void* p, int off, int w, int gqr);
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
+extern "C" void GXSetProjectionv(const f32* projection) {
+    u32 type = lbl_80301F68 == projection[0] ? 0 : 1;
+    u8* gx = __GXData;
+    *(u32*)(gx + 0x4d8) = type;
+    f32* values = (f32*)(gx + 0x4dc);
+    for (int i = 0; i < 6; ++i) values[i] = projection[i + 1];
+    *(vu8*)0xcc008000 = 0x10;
+    *(vu32*)0xcc008000 = 0x61020;
+    for (int i = 0; i < 6; ++i) *(volatile f32*)0xcc008000 = values[i];
+    *(vu32*)0xcc008000 = *(u32*)(gx + 0x4d8);
+    *(u16*)(gx + 2) = 1;
+}
+
 extern "C" void fn_801DF25C(f32* p) {
     u8* gx = __GXData;
     p[0] = *(s32*)(gx + 0x4d8) != 0 ? lbl_80301F6C : lbl_80301F68;
     for (s32 i = 0; i < 6; i++) {
         p[1 + i] = *(f32*)(gx + 0x4dc + i * 4);
     }
+}
+
+extern "C" void GXLoadPosMtxImm(Mtx m, u32 id) {
+    *(volatile u8*)0xCC008000 = 0x10;
+    *(volatile u32*)0xCC008000 = 0xB0000 | (id * 4);
+    for (int i = 0; i < 3; ++i)
+        for (int j = 0; j < 4; ++j)
+            *(volatile f32*)0xCC008000 = m[i][j];
+}
+
+extern "C" void GXLoadNrmMtxImm(Mtx m, u32 id) {
+    *(volatile u8*)0xCC008000 = 0x10;
+    *(volatile u32*)0xCC008000 = 0x80000 | (id * 3 + 0x400);
+    for (int i = 0; i < 3; ++i)
+        for (int j = 0; j < 3; ++j)
+            *(volatile f32*)0xCC008000 = m[i][j];
+}
+
+extern "C" void GXSetCurrentMtx(u32 id) {
+    u32* gx = (u32*)__GXData;
+    gx[32] = (id & 0x3F) | (gx[32] & ~0x3F);
+    fn_801DF650(GX_VA_PNMTXIDX);
+}
+
+extern "C" void GXLoadTexMtxImm(const Mtx m, u32 id, GXTexMtxType type) {
+    u32 addr = id >= 64 ? (id - 64) * 4 + 0x500 : id * 4;
+    u32 count = type == GX_MTX2x4 ? 8 : 12;
+    u32 header = addr | ((count - 1) << 16);
+    *(volatile u8*)0xCC008000 = 0x10;
+    *(volatile u32*)0xCC008000 = header;
+    for (u32 i = 0; i < count / 4; ++i)
+        for (int j = 0; j < 4; ++j)
+            *(volatile f32*)0xCC008000 = m[i][j];
 }
 
 extern "C" void fn_801DF344(u32 a) {
@@ -3010,6 +4341,18 @@ extern "C" void fn_801DF42C(void) {
     *(volatile f32*)0xCC008000 = fg + i;
 }
 
+extern "C" void GXSetViewport(f32 left, f32 top, f32 width, f32 height, f32 nearZ, f32 farZ) {
+    f32* gx = (f32*)__GXData;
+    gx[317] = left;
+    gx[318] = top;
+    gx[319] = width;
+    gx[320] = height;
+    gx[321] = nearZ;
+    gx[322] = farZ;
+    fn_801DF42C();
+    *(u16*)(__GXData + 2) = 1;
+}
+
 extern "C" void fn_801DF42C(void);
 #pragma dont_inline on
 extern "C" void fn_801DF4BC(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) {
@@ -3028,6 +4371,24 @@ extern "C" void fn_801DF504(f32* dst) {
     f32* src = (f32*)(__GXData + 0x4f4);
     dst[0] = src[0]; dst[1] = src[1]; dst[2] = src[2];
     dst[3] = src[3]; dst[4] = src[4]; dst[5] = src[5];
+}
+
+extern "C" void GXSetScissor(u32 left, u32 top, u32 width, u32 height) {
+    u8* gx = __GXData;
+    u32* scissor = (u32*)(gx + 0xf8);
+    top += 342;
+    left += 342;
+    scissor[0] = __rlwimi(scissor[0], top, 0, 21, 31);
+    scissor[0] = __rlwimi(scissor[0], left, 12, 9, 19);
+    height--;
+    width--;
+    scissor[1] = __rlwimi(scissor[1], top + height, 0, 21, 31);
+    scissor[1] = __rlwimi(scissor[1], left + width, 12, 9, 19);
+    *(volatile u8*)0xCC008000 = 0x61;
+    *(volatile u32*)0xCC008000 = scissor[0];
+    *(volatile u8*)0xCC008000 = 0x61;
+    *(volatile u32*)0xCC008000 = scissor[1];
+    *(u16*)(gx + 2) = 0;
 }
 
 extern "C" void fn_801DF528(u32 left, u32 top, u32 wd, u32 ht) {
@@ -3059,6 +4420,25 @@ extern "C" void fn_801DF5A0(s32* left, s32* top, s32* wd, s32* ht) {
     *top = tp - 0x156;
     *wd = ((br >> 12) & 0x7ff) - lf + 1;
     *ht = (br & 0x7ff) - tp + 1;
+}
+
+extern "C" void GXSetScissorBoxOffset(s32 x, s32 y) {
+    u32 x1 = (u32)(x + 342) / 2;
+    u32 y1 = (u32)(y + 342) / 2;
+    u32 cmd = __rlwimi(0, x1, 0, 22, 31);
+    cmd = __rlwimi(cmd, y1, 10, 12, 21);
+    cmd = __rlwimi(cmd, 0x59, 24, 0, 7);
+    *(volatile u8*)0xCC008000 = 0x61;
+    *(volatile u32*)0xCC008000 = cmd;
+    *(u16*)(__GXData + 2) = 0;
+}
+
+extern "C" void GXSetClipMode(GXClipMode mode) {
+    *(volatile u8*)0xCC008000 = 0x10;
+    *(volatile u32*)0xCC008000 = 0x1005;
+    u8* gx = __GXData;
+    *(volatile u32*)0xCC008000 = mode;
+    *(u16*)(gx + 2) = 1;
 }
 
 extern "C" void fn_801DF5E8(s32 x, s32 y) {

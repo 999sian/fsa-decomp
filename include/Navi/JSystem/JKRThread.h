@@ -7,7 +7,7 @@
 // for the Navi sources that don't use the classes themselves yet.
 
 // JSystem's names for the symbols that still have placeholder names:
-//   fn_8015D050   JKRDisposer::JKRDisposer
+//   JKRDisposer_construct   JKRDisposer::JKRDisposer
 //   fn_8015D0B8   JKRDisposer::~JKRDisposer
 //   JKRThread_construct   JKRThread::JKRThread(stackSize, msgCount, threadPriority)
 //   fn_8015D1F4   JKRThread::JKRThread(threadRecord, msgCount)
@@ -18,7 +18,7 @@
 //   lbl_802979B8  JKRThread's vtable
 //   lbl_802EE20C  JKRThread::sThreadList
 //   JKRHeap_sSystemHeap  JKRHeap::sSystemHeap
-//   fn_80159E8C   JKRHeap::findFromRoot
+//   JKRHeap_findFromRoot   JKRHeap::findFromRoot
 //   fn_80166B58   JSUPtrLink::JSUPtrLink
 
 // JKRThread::TLoad: how much time a thread gets, kept by JKRThreadSwitch
@@ -58,7 +58,7 @@ struct NaviJKRThread {
 //   lbl_802FF598  JKRThreadSwitch::mUserPreCallback
 //   lbl_802FF59C  JKRThreadSwitch::mUserPostCallback
 //   lbl_802EE20C  JKRThread::sThreadList
-//   lbl_802FF544  JKRHeap::sCurrentHeap
+//   JKRHeap_sCurrentHeap  JKRHeap::sCurrentHeap
 //   fn_8015A9A8   operator new(u32, JKRHeap*, int)
 //   fn_801C00A0   OSSetSwitchThreadCallback
 

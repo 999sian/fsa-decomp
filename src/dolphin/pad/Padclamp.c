@@ -36,8 +36,9 @@ static const PADClampRegion ClampRegion = {
 };
 
 /**
- * @note Address: 0x800F3048
- * @note Size: 0x130
+ * Removes the dead zone from a stick position and clamps it to the stick's octagonal gate.
+ * The octagon's corners are at (max, 0), (xy, xy) and (0, max) in each quadrant, measured after
+ * min (the dead zone) is subtracted. Positions outside are scaled back towards the centre.
  */
 void ClampStick(s8* px, s8* py, s8 max, s8 xy, s8 min)
 {
@@ -45,8 +46,9 @@ void ClampStick(s8* px, s8* py, s8 max, s8 xy, s8 min)
 	int y = *py;
 	int signX;
 	int signY;
-	int d;
+	int dist; // xy * max on the octagon's edge, more outside it
 
+	// Work in the positive quadrant; the signs are put back at the end
 	if (0 <= x) {
 		signX = 1;
 	} else {
@@ -78,16 +80,18 @@ void ClampStick(s8* px, s8* py, s8 max, s8 xy, s8 min)
 	}
 
 	if (xy * y <= xy * x) {
-		d = xy * x + (max - xy) * y;
-		if (xy * max < d) {
-			x = (s8)(xy * max * x / d);
-			y = (s8)(xy * max * y / d);
+		// Nearer the x axis: edge from (max, 0) to (xy, xy)
+		dist = xy * x + (max - xy) * y;
+		if (xy * max < dist) {
+			x = (s8)(xy * max * x / dist);
+			y = (s8)(xy * max * y / dist);
 		}
 	} else {
-		d = xy * y + (max - xy) * x;
-		if (xy * max < d) {
-			x = (s8)(xy * max * x / d);
-			y = (s8)(xy * max * y / d);
+		// Nearer the y axis: edge from (0, max) to (xy, xy)
+		dist = xy * y + (max - xy) * x;
+		if (xy * max < dist) {
+			x = (s8)(xy * max * x / dist);
+			y = (s8)(xy * max * y / dist);
 		}
 	}
 
@@ -96,8 +100,9 @@ void ClampStick(s8* px, s8* py, s8 max, s8 xy, s8 min)
 }
 
 /**
- * @note Address: 0x800F3178
- * @note Size: 0x1A8
+ * Clamps a stick position in place to a circle: takes the dead zone `min` off each axis (inside it the axis
+ * reads 0), then, if the result lies further than `radius` from the center, scales it back onto the circle,
+ * keeping its direction.
  */
 void ClampCircle(s8* px, s8* py, s8 radius, s8 min)
 {
@@ -150,13 +155,14 @@ inline void ClampTrigger(u8* trigger, u8 min, u8 max)
 }
 
 /**
- * @note Address: 0x800F3320
- * @note Size: 0x114
+ * Clamps the raw input of every connected controller to the range all controllers can reach: removes the dead zone
+ * around the centre of both sticks, limits them to an octagon, and does the same for the travel of the L and R triggers.
+ * status is an array of PAD_CHANMAX entries, as filled in by PADRead; entries with an error are left alone.
  */
 void PADClamp(PADStatus* status)
 {
-	int i;
-	for (i = 0; i < PAD_CHANMAX; i++, status++) {
+	int chan;
+	for (chan = 0; chan < PAD_CHANMAX; chan++, status++) {
 		if (status->err != PAD_ERR_NONE) {
 			continue;
 		}
@@ -169,13 +175,14 @@ void PADClamp(PADStatus* status)
 }
 
 /**
- * @note Address: 0x800F3434
- * @note Size: 0x10C
+ * Like PADClamp, but limits both sticks to a circle instead of an octagon: for every controller without an error,
+ * removes the dead zone of the sticks and of the L and R triggers and clamps them to the range all controllers can
+ * reach. status is an array of PAD_CHANMAX entries, as filled in by PADRead.
  */
 void PADClampCircle(PADStatus* status)
 {
-	int i;
-	for (i = 0; i < 4; ++i, status++) {
+	int chan;
+	for (chan = 0; chan < PAD_CHANMAX; ++chan, status++) {
 		if (status->err != PAD_ERR_NONE) {
 			continue;
 		}

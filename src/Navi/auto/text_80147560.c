@@ -9,7 +9,7 @@ extern u8 lbl_802FF3CC[];
 extern u8 lbl_802FF3BC[];
 extern "C" void fn_80158D4C(void);
 extern "C" void fn_80158D14(void);
-extern "C" void fn_80157F78(u8, u32, u32);
+extern "C" void hwActivateStudio(u8, u32, u32);
 extern "C" void fn_80147560(u8 ch, u32 a, u32 b) {
     fn_80158D4C();
     lbl_802D52F4[ch] = 0;
@@ -18,6 +18,6 @@ extern "C" void fn_80147560(u8 ch, u32 a, u32 b) {
     lbl_802FF3BC[ch] = 0xff;
     lbl_802D5354[ch][1] = 0;
     lbl_802D5354[ch][0] = 0;
-    fn_80157F78(ch, a, b);
+    hwActivateStudio(ch, a, b);
     fn_80158D14();
 }

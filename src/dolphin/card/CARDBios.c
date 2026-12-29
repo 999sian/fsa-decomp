@@ -42,8 +42,9 @@ void __CARDSyncCallback(s32 channel, s32 result)
 }
 
 /**
- * @note Address: 0x800D46A4
- * @note Size: 0xD8
+ * EXI's handler for a card being taken out of its slot. Marks the card as detached and ends the command it was
+ * running, if any, with CARD_RESULT_NOCARD. The detach callback given to CARDMount is only called if the card had
+ * been mounted completely.
  */
 void __CARDExtHandler(s32 channel, OSContext* context)
 {
@@ -62,6 +63,7 @@ void __CARDExtHandler(s32 channel, OSContext* context)
 			callback(channel, CARD_RESULT_NOCARD);
 		}
 
+		// While the card is busy, whoever is using it sets the result.
 		if (card->result != CARD_RESULT_BUSY) {
 			card->result = CARD_RESULT_NOCARD;
 		}
@@ -75,8 +77,8 @@ void __CARDExtHandler(s32 channel, OSContext* context)
 }
 
 /**
- * @note Address: 0x800D477C
- * @note Size: 0x118
+ * EXI interrupt handler: the card has finished a write or an erase. Checks its status, sends the command again if it
+ * failed and has retries left, and otherwise gives the result to card->exiCallback.
  */
 void __CARDExiHandler(s32 channel, OSContext* context)
 {
@@ -96,25 +98,28 @@ void __CARDExiHandler(s32 channel, OSContext* context)
 
 	if (!EXILock(channel, 0, 0)) {
 		result = CARD_RESULT_FATAL_ERROR;
-		goto fatal;
+		goto finish;
 	}
 
 	if ((result = __CARDReadStatus(channel, &status)) < 0 || (result = __CARDClearStatus(channel)) < 0) {
-		goto error;
+		goto unlock;
 	}
 
-	if ((result = (status & 0x18) ? CARD_RESULT_IOERROR : CARD_RESULT_READY) == CARD_RESULT_IOERROR && --card->retry > 0) {
+	if ((result = (status & (CARD_STATUS_ERASE_ERROR | CARD_STATUS_PROGRAM_ERROR)) ? CARD_RESULT_IOERROR : CARD_RESULT_READY)
+	        == CARD_RESULT_IOERROR
+	    && --card->retry > 0) {
+		// Retry unlocks the channel itself
 		result = Retry(channel);
 		if (result >= 0) {
 			return;
 		}
-		goto fatal;
+		goto finish;
 	}
 
-error:
+unlock:
 	EXIUnlock(channel);
 
-fatal:
+finish:
 	callback = card->exiCallback;
 	if (callback) {
 		card->exiCallback = nullptr;
@@ -181,6 +186,9 @@ s32 __CARDEnableInterrupt(s32 channel, BOOL enable)
 }
 
 /**
+ * Reads the card's status byte (CARD_STATUS_*) into `status`. Returns CARD_RESULT_READY, or
+ * CARD_RESULT_NOCARD if any of the EXI transfers fails.
+ *
  * @note Address: 0x800D4A80
  * @note Size: 0xF0
  */
@@ -189,15 +197,15 @@ s32 __CARDReadStatus(s32 channel, u8* status)
 	BOOL err;
 	u32 cmd;
 
-	if (!EXISelect(channel, 0, 4)) {
+	if (!EXISelect(channel, 0, EXI_FREQ_16M)) {
 		return CARD_RESULT_NOCARD;
 	}
 
-	cmd = 0x83000000;
+	cmd = CARD_CMD_READ_STATUS;
 	err = FALSE;
-	err |= !EXIImm(channel, &cmd, 2, 1, nullptr);
+	err |= !EXIImm(channel, &cmd, 2, EXI_WRITE, nullptr);
 	err |= !EXISync(channel);
-	err |= !EXIImm(channel, status, 1, 0, nullptr);
+	err |= !EXIImm(channel, status, sizeof(*status), EXI_READ, nullptr);
 	err |= !EXISync(channel);
 	err |= !EXIDeselect(channel);
 	return err ? CARD_RESULT_NOCARD : CARD_RESULT_READY;
@@ -292,40 +300,43 @@ void SetupTimeoutAlarm(CARDControl* card)
 }
 
 /**
- * @note Address: 0x800D4CC0
- * @note Size: 0x22C
+ * Sends the card's current command (card->cmd) again, after an I/O error or once the EXI channel, busy when
+ * the command was first issued, is free. The channel must be locked; it's unlocked here, except when a data
+ * transfer starts: __CARDTxHandler does it at the end of the transfer.
  */
 s32 Retry(s32 channel)
 {
 	CARDControl* card;
 	card = &__CARDBlock[channel];
 
-	if (!EXISelect(channel, 0, 4)) {
+	if (!EXISelect(channel, 0, EXI_FREQ_16M)) {
 		EXIUnlock(channel);
 		return CARD_RESULT_NOCARD;
 	}
 
 	SetupTimeoutAlarm(card);
 
-	if (!EXIImmEx(channel, card->cmd, card->cmdlen, 1)) {
+	if (!EXIImmEx(channel, card->cmd, card->cmdlen, EXI_WRITE)) {
 		EXIDeselect(channel);
 		EXIUnlock(channel);
 		return CARD_RESULT_NOCARD;
 	}
 
-	if (card->cmd[0] == 0x52 && !EXIImmEx(channel, card->workArea->header.buffer, card->latency, 1)) {
+	// Before a read the card needs some time: send it `latency` bytes, whatever they are.
+	if (card->cmd[0] == CARD_CMD_READ && !EXIImmEx(channel, card->workArea->header.buffer, card->latency, EXI_WRITE)) {
 		EXIDeselect(channel);
 		EXIUnlock(channel);
 		return CARD_RESULT_NOCARD;
 	}
 
-	if (card->mode == 0xffffffff) {
+	if (card->mode == CARD_MODE_NO_TRANSFER) {
 		EXIDeselect(channel);
 		EXIUnlock(channel);
 		return CARD_RESULT_READY;
 	}
 
-	if (!EXIDma(channel, card->buffer, (s32)((card->cmd[0] == 0x52) ? 512 : 128), card->mode, __CARDTxHandler)) {
+	if (!EXIDma(channel, card->buffer, (s32)((card->cmd[0] == CARD_CMD_READ) ? CARD_SEG_SIZE : CARD_PAGE_SIZE), card->mode,
+	            __CARDTxHandler)) {
 		EXIDeselect(channel);
 		EXIUnlock(channel);
 		return CARD_RESULT_NOCARD;
@@ -335,8 +346,9 @@ s32 Retry(s32 channel)
 }
 
 /**
- * @note Address: 0x800D4EEC
- * @note Size: 0x110
+ * Called when the EXI channel a command was waiting for is free: locks it and sends the command again, or keeps
+ * waiting if someone else was faster. If the wait or the command failed, tells the command's callback: a read's
+ * is txCallback, a write's or an erase's is exiCallback.
  */
 void UnlockedCallback(s32 channel, s32 result)
 {
@@ -356,7 +368,7 @@ void UnlockedCallback(s32 channel, s32 result)
 
 	if (result < 0) {
 		switch (card->cmd[0]) {
-		case 0x52:
+		case CARD_CMD_READ:
 			callback = card->txCallback;
 			if (callback) {
 				card->txCallback = nullptr;
@@ -364,9 +376,9 @@ void UnlockedCallback(s32 channel, s32 result)
 			}
 
 			break;
-		case 0xF2:
-		case 0xF4:
-		case 0xF1:
+		case CARD_CMD_WRITE_PAGE:
+		case CARD_CMD_ERASE_CARD:
+		case CARD_CMD_ERASE_SECTOR:
 			callback = card->exiCallback;
 			if (callback) {
 				card->exiCallback = nullptr;
@@ -378,8 +390,10 @@ void UnlockedCallback(s32 channel, s32 result)
 }
 
 /**
- * @note Address: 0x800D4FFC
- * @note Size: 0x1B4
+ * Begins a memory card command: installs the given callbacks (null keeps the current one), then locks and
+ * selects the card's EXI channel and arms the timeout alarm. On CARD_RESULT_READY the card is left selected
+ * for the caller to send its command. If the channel is locked by someone else it returns CARD_RESULT_BUSY,
+ * and UnlockedCallback retries once the channel is free.
  */
 s32 __CARDStart(s32 channel, CARDCallback txCallback, CARDCallback exiCallback)
 {
@@ -406,7 +420,7 @@ s32 __CARDStart(s32 channel, CARDCallback txCallback, CARDCallback exiCallback)
 		} else {
 			card->unlockCallback = nullptr;
 
-			if (!EXISelect(channel, 0, 4)) {
+			if (!EXISelect(channel, 0, EXI_FREQ_16M)) {
 				EXIUnlock(channel);
 				result = CARD_RESULT_NOCARD;
 			} else {
@@ -421,8 +435,9 @@ s32 __CARDStart(s32 channel, CARDCallback txCallback, CARDCallback exiCallback)
 }
 
 /**
- * @note Address: 0x800D51B0
- * @note Size: 0x134
+ * Starts reading one segment (CARD_SEG_SIZE bytes) at card->addr into card->buffer by DMA; callback gets the result
+ * when it ends. If the EXI channel is locked by someone else, that's still CARD_RESULT_READY: UnlockedCallback sends
+ * the command once the channel is free.
  */
 s32 __CARDReadSegment(s32 channel, CARDCallback callback)
 {
@@ -430,25 +445,24 @@ s32 __CARDReadSegment(s32 channel, CARDCallback callback)
 	s32 result;
 
 	card         = &__CARDBlock[channel];
-	card->cmd[0] = 0x52;
+	card->cmd[0] = CARD_CMD_READ;
 	card->cmd[1] = AD1(card->addr);
 	card->cmd[2] = AD2(card->addr);
 	card->cmd[3] = AD3(card->addr);
 	card->cmd[4] = BA(card->addr);
 	card->cmdlen = 5;
-	card->mode   = 0;
+	card->mode   = EXI_READ;
 	card->retry  = 0;
 
-	result = __CARDStart(channel, callback, 0);
+	result = __CARDStart(channel, callback, nullptr);
 	if (result == CARD_RESULT_BUSY) {
 		result = CARD_RESULT_READY;
 	} else if (result >= 0) {
-		if (!EXIImmEx(channel, card->cmd, card->cmdlen, 1)
-		    || !EXIImmEx(channel, card->workArea->header.buffer, card->latency,
-		                 1)
-		    || // XXX use DMA if possible
-		    !EXIDma(channel, card->buffer, 512, card->mode, __CARDTxHandler)) {
-			card->txCallback = 0;
+		// Between the command and the data, the card needs some time: send it `latency` bytes, whatever they are.
+		if (!EXIImmEx(channel, card->cmd, card->cmdlen, EXI_WRITE)
+		    || !EXIImmEx(channel, card->workArea->header.buffer, card->latency, EXI_WRITE)
+		    || !EXIDma(channel, card->buffer, CARD_SEG_SIZE, card->mode, __CARDTxHandler)) {
+			card->txCallback = nullptr;
 			EXIDeselect(channel);
 			EXIUnlock(channel);
 			result = CARD_RESULT_NOCARD;
@@ -460,8 +474,8 @@ s32 __CARDReadSegment(s32 channel, CARDCallback callback)
 }
 
 /**
- * @note Address: 0x800D52E4
- * @note Size: 0x11C
+ * Starts writing one page (CARD_PAGE_SIZE bytes) from card->buffer to card->addr by DMA; callback gets the result
+ * once the card has finished writing. Returns CARD_RESULT_READY if the write started or waits for the EXI channel.
  */
 s32 __CARDWritePage(s32 channel, CARDCallback callback)
 {
@@ -469,20 +483,21 @@ s32 __CARDWritePage(s32 channel, CARDCallback callback)
 	s32 result;
 
 	card         = &__CARDBlock[channel];
-	card->cmd[0] = 0xF2;
+	card->cmd[0] = CARD_CMD_WRITE_PAGE;
 	card->cmd[1] = AD1(card->addr);
 	card->cmd[2] = AD2(card->addr);
 	card->cmd[3] = AD3(card->addr);
 	card->cmd[4] = BA(card->addr);
 	card->cmdlen = 5;
-	card->mode   = 1;
+	card->mode   = EXI_WRITE;
 	card->retry  = 3;
 
 	result = __CARDStart(channel, nullptr, callback);
 	if (result == CARD_RESULT_BUSY) {
 		result = CARD_RESULT_READY;
 	} else if (result >= 0) {
-		if (!EXIImmEx(channel, card->cmd, card->cmdlen, 1) || !EXIDma(channel, card->buffer, 128, card->mode, __CARDTxHandler)) {
+		if (!EXIImmEx(channel, card->cmd, card->cmdlen, EXI_WRITE)
+		    || !EXIDma(channel, card->buffer, CARD_PAGE_SIZE, card->mode, __CARDTxHandler)) {
 			card->exiCallback = nullptr;
 			EXIDeselect(channel);
 			EXIUnlock(channel);
@@ -496,8 +511,8 @@ s32 __CARDWritePage(s32 channel, CARDCallback callback)
 }
 
 /**
- * @note Address: 0x800D5400
- * @note Size: 0xE0
+ * Starts erasing the sector at card address addr; callback gets the result once the card has finished. Returns
+ * CARD_RESULT_READY if the erase started or waits for the EXI channel.
  */
 s32 __CARDEraseSector(s32 channel, u32 addr, CARDCallback callback)
 {
@@ -505,11 +520,11 @@ s32 __CARDEraseSector(s32 channel, u32 addr, CARDCallback callback)
 	s32 result;
 
 	card         = &__CARDBlock[channel];
-	card->cmd[0] = 0xF1;
+	card->cmd[0] = CARD_CMD_ERASE_SECTOR;
 	card->cmd[1] = AD1(addr);
 	card->cmd[2] = AD2(addr);
 	card->cmdlen = 3;
-	card->mode   = -1;
+	card->mode   = CARD_MODE_NO_TRANSFER;
 	card->retry  = 3;
 
 	result = __CARDStart(channel, nullptr, callback);
@@ -517,7 +532,7 @@ s32 __CARDEraseSector(s32 channel, u32 addr, CARDCallback callback)
 	if (result == CARD_RESULT_BUSY) {
 		result = CARD_RESULT_READY;
 	} else if (result >= 0) {
-		if (!EXIImmEx(channel, card->cmd, card->cmdlen, 1)) {
+		if (!EXIImmEx(channel, card->cmd, card->cmdlen, EXI_WRITE)) {
 			card->exiCallback = nullptr;
 			result            = CARD_RESULT_NOCARD;
 		} else {
@@ -673,8 +688,8 @@ s32 CARDGetResultCode(s32 channel)
 }
 
 /**
- * @note Address: 0x800D56E8
- * @note Size: 0x150
+ * Reports how much room is left on the memory card in the given slot: the free space in bytes and the number of
+ * unused directory entries. Either output pointer may be null. Returns a CARD_RESULT_* code.
  */
 s32 CARDFreeBlocks(s32 channel, s32* byteNotUsed, s32* filesNotUsed)
 {
@@ -682,7 +697,7 @@ s32 CARDFreeBlocks(s32 channel, s32* byteNotUsed, s32* filesNotUsed)
 	s32 result;
 	CARDFatBlock* fat;
 	CARDDirectoryBlock* dir;
-	CARDDir* ent;
+	CARDDir* entry;
 	u16 fileNo;
 
 	result = __CARDGetControlBlock(channel, &card);
@@ -703,8 +718,9 @@ s32 CARDFreeBlocks(s32 channel, s32* byteNotUsed, s32* filesNotUsed)
 	if (filesNotUsed) {
 		*filesNotUsed = 0;
 		for (fileNo = 0; fileNo < CARD_MAX_FILE; fileNo++) {
-			ent = &dir->entries[fileNo];
-			if (ent->fileName[0] == 0xff) {
+			entry = &dir->entries[fileNo];
+			// Erased entries are filled with 0xff
+			if (entry->fileName[0] == 0xff) {
 				++*filesNotUsed;
 			}
 		}

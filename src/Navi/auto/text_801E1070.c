@@ -24,6 +24,34 @@ extern "C" int fn_801E10A0(int* param_1, int* param_2) {
     return 0;
 }
 
+extern "C" long long __div2i(unsigned long long a, unsigned long long b) {
+    unsigned signA = (unsigned)(a >> 32) & 0x80000000;
+    if (signA) a = -a;
+    unsigned signB = (unsigned)(b >> 32) & 0x80000000;
+    if (signB) b = -b;
+    int za = __cntlzw((unsigned)(a >> 32));
+    if (!(a >> 32)) za = 32 + __cntlzw((unsigned)a);
+    int zb = __cntlzw((unsigned)(b >> 32));
+    if (!(b >> 32)) zb = 32 + __cntlzw((unsigned)b);
+    if (za > zb) return 0;
+    int n = zb - za + 1;
+    unsigned long long r = n == 64 ? 0 : a >> n;
+    a <<= 64 - n;
+    unsigned carry = 0;
+    do {
+        r = r * 2 + (a >> 63);
+        a = a * 2 + carry;
+        long long diff = r - b;
+        carry = 0;
+        if (diff >= 0) {
+            r = diff;
+            carry = 1;
+        }
+    } while (--n);
+    a = a * 2 + carry;
+    return signA ^ signB ? -a : a;
+}
+
 extern "C" unsigned long long fn_801E14B4(unsigned long long a, unsigned long long b) {
     int lza;
     int lzb;
@@ -57,12 +85,44 @@ extern "C" unsigned long long fn_801E14B4(unsigned long long a, unsigned long lo
 
 extern "C" void fn_801E1594(void) {}
 
+extern "C" long long fn_801E1598(long long dividend, long long divisor) {
+    unsigned long long a = dividend;
+    unsigned long long b = divisor;
+    if (dividend < 0) a = -a;
+    if (divisor < 0) b = -b;
+    int lza = __cntlzw((unsigned int)(a >> 32));
+    if (!(a >> 32)) lza = __cntlzw((unsigned int)a) + 32;
+    int lzb = __cntlzw((unsigned int)(b >> 32));
+    if (!(b >> 32)) lzb = __cntlzw((unsigned int)b) + 32;
+    if (lza <= lzb) {
+        int n = lzb - lza + 1;
+        unsigned long long r = a >> n;
+        unsigned long long x = a << (64 - n);
+        do {
+            r = (r << 1) | (x >> 63);
+            x <<= 1;
+            if (r >= b) r -= b;
+        } while (--n);
+        a = r;
+    }
+    return dividend < 0 ? -a : a;
+}
+
 extern "C" unsigned long long fn_801E16A4(unsigned long long x, unsigned int n) {
     return x << n;
 }
 
 extern "C" unsigned long long fn_801E16C8(unsigned long long x, unsigned int n) {
     return x >> n;
+}
+
+extern "C" long long __shr2i(int hi, unsigned lo, int shift) {
+    int left = 32 - shift;
+    int right = shift - 32;
+    lo >>= shift;
+    lo |= (unsigned)hi << left;
+    if (right > 0) lo |= hi >> right;
+    return ((unsigned long long)(hi >> shift) << 32) | lo;
 }
 
 extern "C" long long fn_801E16EC(long long x, int n) {

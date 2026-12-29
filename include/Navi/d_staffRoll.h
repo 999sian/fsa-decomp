@@ -32,7 +32,7 @@
 //   fn_80060820    dDlst_list_c::wipeIn (speed)
 //   fn_80060794    dDlst_list_c::set, adds a drawable to a 2D list
 //   lbl_802FF140   dDlst_list_c::mWipe, a wipe is under way
-//   lbl_802FF278   JFWDisplay::sManager
+//   JFWDisplay_sManager   JFWDisplay::sManager
 
 #define STAFF_ROLL_PAGE_NUM 2
 #define STAFF_ROLL_LINE_NUM 13 // text lines on each page

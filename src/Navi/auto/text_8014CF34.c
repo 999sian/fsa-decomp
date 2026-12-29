@@ -1,30 +1,35 @@
 // Navi Trackers (framework.dol) code that had no source file yet.
 // .text 0x8014cf34-0x8014d028 (1 functions). split_file divides it into the game's real files.
-#include <types.h>
-extern "C" void fn_8014D2B4(void* self);
+#include "types.h"
+#include "Navi/musyx_input.h"
 
-extern "C" void fn_8014CF34(u8* self)
+extern "C" void macMakeActive(void* self);
+
+// Tells a voice that its key was released. The voice's macro goes on at its key off trap, or runs on if it was waiting
+// for a key off. While the sustain pedal is down this is held back until macSetPedalState releases it.
+extern "C" void macSetExternalKeyoff(u8* self)
 {
-    u32 done;
-    *(u64*)(self + 0x114) |= 8;
-    if (*(u32*)(self + 0x34) != 0) {
-        if ((*(u64*)(self + 0x114) & 0x10000000000ULL) == 0) {
-            if (self[0x68] != 0 && *(u32*)(self + 0x50) != 0) {
-                *(u32*)(self + 0x38) = *(u32*)(self + 0x5c);
-                *(u32*)(self + 0x34) = *(u32*)(self + 0x50);
-                *(u32*)(self + 0x50) = 0;
-                fn_8014D2B4(self);
-                done = 1;
+    SYNTH_VOICE* svoice = (SYNTH_VOICE*)self;
+    u32 trapped;
+    VOICE_FLAGS(svoice) |= VOICE_FLAG_KEYOFF;
+    if (svoice->addr != 0) {
+        if ((VOICE_FLAGS(svoice) & VOICE_FLAG_PEDAL) == 0) {
+            if (svoice->trapEventAny != 0 && svoice->trapEventAddr[MAC_TRAP_KEYOFF] != 0) {
+                svoice->curAddr = svoice->trapEventCurAddr[MAC_TRAP_KEYOFF];
+                svoice->addr = svoice->trapEventAddr[MAC_TRAP_KEYOFF];
+                svoice->trapEventAddr[MAC_TRAP_KEYOFF] = 0;
+                macMakeActive(svoice);
+                trapped = 1;
             } else {
-                done = 0;
+                trapped = 0;
             }
-            if (!done) {
-                if ((*(u64*)(self + 0x114) & 4ULL) != 0) {
-                    fn_8014D2B4(self);
+            if (!trapped) {
+                if ((VOICE_FLAGS(svoice) & VOICE_FLAG_WAIT_KEYOFF) != 0) {
+                    macMakeActive(svoice);
                 }
             }
         } else {
-            *(u64*)(self + 0x114) |= 0x40000000000ULL;
+            VOICE_FLAGS(svoice) |= VOICE_FLAG_PEDAL_KEYOFF;
         }
     }
 }

@@ -7,7 +7,8 @@ extern "C" void fn_8015D29C(void*, int);
 extern char lbl_80297BD4[];
 extern "C" void fn_801BDDBC(void*, void*, int);
 extern "C" int fn_801BDEE4(void*, void*, int);
-extern "C" void fn_8015F814(void);
+extern "C" struct AramStreamCommand;
+extern "C" u32 fn_8015F814(AramStreamCommand*);
 extern "C" void* JKRThread_construct(void*, int, int, void*);
 extern "C" void fn_801C0EEC(void*);
 extern "C" void* fn_8015A9A8(int, void*, int);
@@ -22,7 +23,7 @@ extern "C" void* fn_8015FE40(void*);
 extern "C" void fn_80166B70(void*, int);
 extern "C" void fn_8015D0B8(void*, int);
 extern char lbl_80297C10[];
-extern void* lbl_802FF5F0;
+extern void* JKRFileLoader_sCurrentVolume;
 extern "C" void fn_8015FBC0(u8* param_1);
 extern "C" void fn_801BDDBC(void*, void*, int);
 extern "C" void fn_801BDE1C(void*, void*, int);
@@ -39,7 +40,7 @@ struct VObj_8015FBCC {
     virtual s32 vf7(void);
 };
 
-extern "C" void fn_8015D050(void*);
+extern "C" void JKRDisposer_construct(void*);
 extern "C" void fn_80166B58(void*, void*);
 extern "C" void* fn_8015F67C(void* param_1)
 {
@@ -74,6 +75,18 @@ extern "C" void* fn_8015F73C(void* param_1, s16 param_2) {
     return param_1;
 }
 
+struct AramStreamCommand {
+    int mode;
+    u32 address, size, unkC;
+    void* stream;
+    s32 offset;
+    u32* transferred;
+    void* buffer;
+    u32 capacity;
+    VObj_8015FBCC* heap;
+    bool allocated;
+};
+#pragma use_lmw_stmw off
 extern "C" void fn_8015F79C(void)
 {
 	fn_801BDDBC(lbl_80297B40, lbl_80297B30, 4);
@@ -83,7 +96,7 @@ extern "C" void fn_8015F79C(void)
 		int iVar1 = *(int*)local_18;
 		switch (iVar1) {
 		case 2:
-			fn_8015F814();
+			fn_8015F814((AramStreamCommand*)local_18);
 			break;
 		case 1:
 			fn_8015F80C();
@@ -97,6 +110,72 @@ extern "C" void fn_8015F79C(void)
 extern "C" BOOL fn_8015F80C()
 {
 	return TRUE;
+}
+
+extern "C" void* fn_80159BE0(u32,int,void*);
+extern "C" void* JKRHeap_alloc(void*,u32,int);
+extern "C" void JKRHeap_free(void*,void*);
+extern "C" void fn_8011C9EC(char*,int,char*,...);
+extern "C" void fn_80167354(void*,s32,int);
+extern "C" int read__14JSUInputStreamFPvl(void*,void*,s32);
+extern "C" void fn_8015F248(int,void*,u32,u32,int);
+extern VObj_8015FBCC* JKRHeap_sCurrentHeap;
+extern char lbl_80297B60[], lbl_80297B74[];
+extern char lbl_802FE258[4];
+extern "C" u32 fn_8015F814(AramStreamCommand* request)
+{
+    AramStreamCommand* cmd = request;
+    u32 capacity;
+    u32 left = cmd->size;
+    s32 offset = cmd->offset;
+    u32 total = 0;
+    u32 dst = cmd->address;
+    u32 chunk;
+    void* buffer = cmd->buffer;
+    u32 size = cmd->capacity;
+    VObj_8015FBCC* heap = cmd->heap;
+    if (buffer) {
+        capacity = 0x8000;
+        if (size) capacity = size;
+        cmd->capacity = capacity;
+        cmd->allocated = false;
+    } else {
+        capacity = 0x8000;
+        if (size) capacity = size;
+        if (heap)
+            cmd->buffer = buffer = fn_80159BE0(capacity, -32, heap);
+        else
+            cmd->buffer = buffer = JKRHeap_alloc(JKRHeap_sSystemHeap, capacity, -32);
+        cmd->capacity = capacity;
+        cmd->allocated = true;
+    }
+    if (!buffer) {
+        if (!heap) JKRHeap_sCurrentHeap->vf7();
+        else heap->vf7();
+        fn_8011C9EC(lbl_80297B60, 172, lbl_802FE258, lbl_80297B74);
+    }
+    if (buffer) {
+        fn_80167354(cmd->stream, offset, 0);
+        while (left) {
+            chunk = left;
+            if (left > capacity) chunk = capacity;
+            if (!read__14JSUInputStreamFPvl(cmd->stream, buffer, chunk)) {
+                total = 0;
+                break;
+            }
+            fn_8015F248(0, buffer, dst, chunk, 0);
+            left -= chunk;
+            total += chunk;
+            dst += chunk;
+            if (cmd->transferred) *cmd->transferred += chunk;
+        }
+        if (cmd->allocated) {
+            JKRHeap_free(buffer, 0);
+            cmd->allocated = false;
+        }
+    }
+    fn_801BDE1C((u8*)cmd + 0x30, (void*)total, 0);
+    return total;
 }
 
 extern "C" void* fn_8015FA08(u32 a, u32 b, u32 c, u32 d, u32* e) {
@@ -176,7 +255,7 @@ extern "C" s32 fn_8015FBCC(VObj_8015FBCC *param_1)
 
 extern "C" void* fn_8015FC28(u32* param_1)
 {
-    fn_8015D050(param_1);
+    JKRDisposer_construct(param_1);
     *param_1 = (u32)lbl_80297C10;
     fn_80166B58(param_1 + 6, param_1);
     param_1[10] = 0;
@@ -188,8 +267,8 @@ extern "C" void* fn_8015FC28(u32* param_1)
 extern "C" void* fn_8015FC80(u8* p, s16 del) {
     if (p != 0) {
         *(void**)p = lbl_80297C10;
-        if (lbl_802FF5F0 == p) {
-            lbl_802FF5F0 = 0;
+        if (JKRFileLoader_sCurrentVolume == p) {
+            JKRFileLoader_sCurrentVolume = 0;
         }
         if (p + 0x18) {
             fn_80166B70(p + 0x18, 0);
@@ -238,7 +317,7 @@ extern "C" s32 fn_8015FDA8(u32 param_1, void* param_2) {
 
 extern "C" int fn_801E6578(void* a, void* b);
 extern "C" void* fn_8015FECC(void* a, int b);
-extern char lbl_802EE2D4[];
+extern char JKRFileLoader_sVolumeList[];
 extern "C" void* fn_8015FE40(void* param_1) {
     char buf[0x110];
     void** node;
@@ -246,10 +325,10 @@ extern "C" void* fn_8015FE40(void* param_1) {
 
     s = *(char**)param_1;
     if (*s != '/') {
-        return lbl_802FF5F0;
+        return JKRFileLoader_sCurrentVolume;
     }
     *(void**)param_1 = fn_8015FECC(buf, 0x101);
-    for (node = *(void***)lbl_802EE2D4; node != 0; node = (void**)node[3]) {
+    for (node = *(void***)JKRFileLoader_sVolumeList; node != 0; node = (void**)node[3]) {
         if (fn_801E6578(buf, ((void**)node[0])[0x28 / 4]) == 0) {
             return node[0];
         }

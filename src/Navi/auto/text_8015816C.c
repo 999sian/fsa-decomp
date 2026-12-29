@@ -3,8 +3,10 @@
 
 #include "types.h"
 
-extern "C" u32 fn_801588FC(u32 id, u32* size);
-extern "C" u32 fn_8015816C(u32 id)
+extern "C" u32 aramGetStreamBufferAddress(u32 id, u32* size);
+// Returns the ARAM address of a stream buffer, from the handle aramAllocateStreamBuffer gave for it.
+// Part of MusyX, the sound library.
+extern "C" u32 hwGetStreamPlayBuffer(u32 streamHandle)
 {
-    return fn_801588FC(id, NULL);
+    return aramGetStreamBufferAddress(streamHandle, NULL);
 }

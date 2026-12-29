@@ -3,7 +3,7 @@
 
 void fn_800D0844(void)
 {
-    extern unsigned char lbl_802C574C[];
+    extern unsigned char g_naviQuizHIO[];
     extern unsigned char lbl_802891CC[];
     extern unsigned char lbl_80288B18[];
     extern unsigned char lbl_802C5740[];
@@ -14,15 +14,15 @@ void fn_800D0844(void)
     unsigned int* src;
     unsigned int* dst;
 
-    *(void**)lbl_802C574C = lbl_802891CC;
-    lbl_802C574C[4] = -1;
-    *(unsigned int*)(lbl_802C574C + 8) = 0;
-    lbl_802C574C[0x11] = 10;
-    lbl_802C574C[0x10] = 0;
-    *(float*)(lbl_802C574C + 0xc) = lbl_80300F30;
-    lbl_802C574C[0x12] = 10;
-    *(float*)(lbl_802C574C + 0x14) = lbl_80300F34;
-    __register_global_object(lbl_802C574C, fn_800D07FC, lbl_802C5740);
+    *(void**)g_naviQuizHIO = lbl_802891CC;
+    g_naviQuizHIO[4] = -1;
+    *(unsigned int*)(g_naviQuizHIO + 8) = 0;
+    g_naviQuizHIO[0x11] = 10;
+    g_naviQuizHIO[0x10] = 0;
+    *(float*)(g_naviQuizHIO + 0xc) = lbl_80300F30;
+    g_naviQuizHIO[0x12] = 10;
+    *(float*)(g_naviQuizHIO + 0x14) = lbl_80300F34;
+    __register_global_object(g_naviQuizHIO, fn_800D07FC, lbl_802C5740);
 
     src = (unsigned int*)(lbl_80288B18 + 0x58c);
     dst = (unsigned int*)(lbl_80288B18 + 0x5b0);

@@ -4,7 +4,7 @@
 extern "C" void __register_global_object(void* obj, void* dtor, void* reg);
 extern "C" void fn_8000D440(void);
 extern "C" void fn_8000D404(void);
-extern "C" char lbl_8029F8D8[];
+extern "C" char g_mDoMtx_stack_now[];
 extern "C" char* lbl_802FB808;
 extern "C" char* lbl_802FB80C;
 extern "C" int lbl_802FEB98;
@@ -24,7 +24,7 @@ struct Unk8000D388List {
     }
 };
 extern "C" void fn_8000D388(void) {
-    char* base = lbl_8029F8D8;
+    char* base = g_mDoMtx_stack_now;
     Unk8000D388List* p;
     lbl_802FB808 = base + 0x30;
     lbl_802FB80C = lbl_802FB808 + 0x300;

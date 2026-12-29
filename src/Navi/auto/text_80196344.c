@@ -1,10 +1,42 @@
 #include "types.h"
 #include "types.h"
 #include "dolphin/gx/GXStruct.h"
+#define GX_WGPIPE_VOLATILE
+#include "dolphin/gx/GXVert.h"
+extern "C" void fn_801A7D54(s32, s32);
+struct VObj_801A2C70 {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual u8 v6();
+    virtual void v7();
+    virtual void v8();
+    virtual u32* v9(u32);
+    virtual void v10();
+    virtual void v11();
+    virtual s32 v12(u32);
+    virtual void v13();
+    virtual void v14();
+    virtual u32* v15(u32);
+};
 extern "C" void fn_80191388(int, void*);
 extern "C" void fn_80191220(int, void*);
 extern "C" void* lbl_8029AA18[];
 extern void* lbl_8029A0D4[];
+extern "C" void* lbl_8029A9AC[];
+extern "C" void* lbl_8029A91C[];
+extern "C" void fn_8000F25C();
+extern "C" void fn_80199200(void*);
+extern "C" void fn_80199230(void*);
+extern "C" void fn_80199250(void*);
+struct NBTScaleInfo_80197254 {
+    u8 hasScale;
+    f32 x, y, z;
+};
+extern NBTScaleInfo_80197254 lbl_80202660;
 extern u32 lbl_80301CF8;
 
 extern "C" void* lbl_8029AF34[];
@@ -32,7 +64,7 @@ struct VObj_801A2D78 {
     virtual void v5(); virtual void v6(); 
     virtual s32 v7();
     virtual void v8(); virtual void v9();
-    virtual void v10(); virtual void v11(); virtual void v12();
+    virtual void* v10(); virtual void v11(); virtual void v12();
     virtual u8* v13();
     virtual void v14(); virtual void v15();
     virtual u32* v16();
@@ -41,12 +73,40 @@ struct VObj_801A2D78 {
     virtual void v21(); virtual void v22();
     virtual u8 v26();
 };
+extern "C" void DCStoreRange(void*, u32);
+extern "C" void* memcpy(void*, const void*, unsigned long);
+
+struct VObj_801A1C80 {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual u32 v14();
+    virtual void v15();
+    virtual u32* v16(u32);
+    virtual void v17();
+    virtual void* v18(u32);
+    virtual void v19();
+    virtual void v20();
+    virtual void* v21();
+};
+
 struct VObj_801A18F4 {
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
     virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9();
     virtual void v10(); virtual void v11();
     virtual u8* v12(int);
-    virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17();
+    virtual void v13(); virtual void v14(); virtual u8* v15(int); virtual void v16(); virtual void v17();
     virtual u8 v18();
     virtual void v19(); virtual void v20();
     virtual u16* v21(int);
@@ -73,6 +133,9 @@ struct VObj_801988C0 {
     virtual void v1(u32);
 };
 struct Bytes4_801A3D94 { u8 b[4]; };
+extern "C" f32 lbl_80202504[3][4]; // identity matrix
+extern "C" void fn_801A5CD4(void* p, f32 (*mtx)[4]);
+extern "C" u32 fn_801C5E74(const f32 src[3][4], f32 inv[3][4]); // PSMTXInverse
 
 struct Rect16 {
     s16 x, y, w, h;
@@ -90,14 +153,17 @@ extern "C" void fn_80191924(u8 a, u16 b, void* c);
 extern "C" void fn_801E012C(void);
 
 extern "C" void fn_801A7E24(int);
-extern "C" void fn_801A7D78(void* p);
+namespace TexGenBlock {
+    extern "C" void fn_801A7E24(void*, void*);
+}
+extern "C" void fn_801A7D78(void* p, void* src);
 struct NaviSrc4 { u16 a; u8 b, c; };
 struct NaviRect16 { s16 x, y, w, h; };
 struct NaviColor8 { u8 r, g, b, a; };
 struct NaviColorArr_801A4C9C { u32 unk0; NaviColor8 colors[1]; };
 struct NaviBytes4 { u8 b[4]; };
 struct NaviBits2x2 { u8 hi : 4; u8 a : 2; u8 b : 2; u8 pad[7]; };
-extern u8 lbl_802EE470[];
+extern u8 g_j3dSys[];
 extern "C" void fn_80193CB4(void* p);
 extern "C" void fn_801A6238(void);
 extern "C" void fn_80193D9C(u32* p);
@@ -119,6 +185,29 @@ struct NaviRectHolder {
     NaviRect16 rects[4];
     NaviColor8 colors[4];
 };
+// GDSetCurrOffset / GDGetCurrPointer.
+inline void NaviGDSetCurrOffset(s32 offset) {
+    extern int* __GDCurrentDL;
+    __GDCurrentDL[2] = __GDCurrentDL[0] + offset;
+}
+inline u8* NaviGDGetCurrPointer() {
+    extern int* __GDCurrentDL;
+    return (u8*)__GDCurrentDL[2];
+}
+// J3DTevOrderInfo / J3DTexCoordScaleInfo and the display list loads J3D inlines for them.
+struct NaviTevOrder { u8 texCoord, texMap, colorChan, pad; };
+struct NaviTexCoordScale { u16 scaleS, scaleT, biasS, biasT; };
+// A tev block seen from one of its stages (block + stage * 4): 4- and 8-stage blocks, 16-stage block.
+struct NaviTevStage8 { u8 pad[0x10]; NaviTevOrder order; };
+struct NaviTevStage16 { u8 pad[0x18]; NaviTevOrder order; };
+template <class T>
+inline void NaviLoadTevOrder(u32 stage, const T& cur, const T& next) {
+    fn_80191090(stage, cur.order.texCoord, cur.order.texMap, cur.order.colorChan,
+                next.order.texCoord, next.order.texMap, next.order.colorChan);
+}
+inline void NaviLoadTexCoordScale(u8 coord, const NaviTexCoordScale& scale) {
+    fn_8019019C(coord, scale.scaleS, scale.biasS == 1, 0, scale.scaleT, scale.biasT == 1, 0);
+}
 extern void* lbl_80299E68[];
 extern "C" void fn_801DF0BC(void*, s32);
 extern "C" void fn_8015AB1C(void* ptr);
@@ -128,9 +217,63 @@ extern "C" void fn_80196344(void* self, void* a, s32 b) {
     *(s32*)((u8*)self + 4) = b;
 }
 
+extern "C" void GXCallDisplayList(void* list, u32 nbytes);
+
+// J3DShapeDraw::draw. The original has J3DShape in another file, so it's never inlined there.
+#pragma push
+#pragma dont_inline on
 extern "C" void fn_8019635C(void** self) {
-    fn_801DF0BC(self[2], (s32)self[1]);
+    GXCallDisplayList(self[2], (u32)self[1]);
 }
+#pragma pop
+
+// Writes a CP register through the GX FIFO.
+static inline void J3DLoadCPCmd(u8 cmd, u32 param) {
+    GXWGFifo.u8 = 8;
+    GXWGFifo.u8 = cmd;
+    GXWGFifo.u32 = param;
+}
+
+// Sets the base address of a vertex array (cmd 0xa0 position, 0xa1 normal, 0xa2 colour).
+static inline void J3DLoadArrayBasePtr(u8 cmd, const u32& data) {
+    GXWGFifo.u8 = 8;
+    GXWGFifo.u8 = cmd;
+    GXWGFifo.u32 = data & 0x7FFFFFFF;
+}
+
+struct NaviJ3DShape {
+    /* 0x00 */ void** vtbl;
+    /* 0x04 */ void* material;
+    /* 0x08 */ u16 index;
+    /* 0x0a */ u16 mtxGroupNum;
+    /* 0x0c */ u32 flags;
+    /* 0x10 */ f32 radius;
+    /* 0x14 */ f32 min[3];
+    /* 0x20 */ f32 max[3];
+    /* 0x2c */ u8* vcdVatCmd;
+    /* 0x30 */ void* vtxDesc;
+    /* 0x34 */ u8 hasNBT;
+    /* 0x38 */ void** shapeMtx;
+    /* 0x3c */ void*** shapeDraw;
+    /* 0x40 */ u32 currentMtx[2];
+    /* 0x48 */ u8 hasPNMTXIdx;
+};
+
+static inline void J3DLoadCurrentMtx(const u32* mtxIdxReg) {
+    GXWGFifo.u8 = 8;
+    GXWGFifo.u8 = 0x30;
+    u32 mtxIdxRegA = mtxIdxReg[0];
+    GXWGFifo.u32 = mtxIdxRegA;
+    u32 mtxIdxRegB = mtxIdxReg[1];
+    J3DLoadCPCmd(0x40, mtxIdxRegB);
+    GXWGFifo.u8 = 0x10;
+    GXWGFifo.u16 = 1;
+    GXWGFifo.u16 = 0x1018;
+    GXWGFifo.u32 = mtxIdxRegA;
+    GXWGFifo.u32 = mtxIdxRegB;
+}
+
+// J3DCurrentMtx::load: the matrix indices, to the CP and the XF.
 
 extern "C" void* fn_80196388(void* ptr, s16 param_2) {
     if (ptr != nullptr) {
@@ -142,7 +285,7 @@ extern "C" void* fn_80196388(void* ptr, s16 param_2) {
     return ptr;
 }
 
-extern "C" void fn_801963D0(void* self) {
+extern "C" void initialize__8J3DShapeFv(void* self) {
     extern f32 lbl_80301CD8;
     extern u32 lbl_802FF6A8;
     u8* p = (u8*)self;
@@ -315,6 +458,138 @@ extern "C" void fn_80196CDC(void* self) {
     ((void (*)(void*))((*(void***)self)[3]))(self);
 }
 
+extern "C" void fn_80196D8C(const NaviJ3DShape* self) {
+    extern u8* lbl_802FF6E0;
+    extern u32 lbl_802FF6B8;
+    u8* cmd = self->vcdVatCmd;
+    lbl_802FF6E0 = NULL;
+    if (cmd != NULL) {
+        GXCallDisplayList(cmd, 0xc0);
+        lbl_802FF6E0 = self->vcdVatCmd;
+    }
+    GXWGFifo.u8 = 8;
+    u32 flags = self->flags;
+    GXWGFifo.u8 = 0x30;
+    u32 mtxIdxRegA = self->currentMtx[0];
+    u8 hasNBT = self->hasNBT;
+    GXWGFifo.u32 = mtxIdxRegA;
+    u32 mtxIdxRegB = self->currentMtx[1];
+    J3DLoadCPCmd(0x40, mtxIdxRegB);
+    GXWGFifo.u8 = 0x10;
+    GXWGFifo.u16 = 1;
+    GXWGFifo.u16 = 0x1018;
+    GXWGFifo.u32 = mtxIdxRegA;
+    GXWGFifo.u32 = mtxIdxRegB;
+    lbl_802FF6B8 = (flags >> 2) & 7;
+    J3DLoadArrayBasePtr(0xa0, *(u32*)(g_j3dSys + 0x10c));
+    if (!hasNBT) {
+        J3DLoadArrayBasePtr(0xa1, *(u32*)(g_j3dSys + 0x110));
+    }
+    GXWGFifo.u8 = 8;
+    u16 n = self->mtxGroupNum;
+    GXWGFifo.u8 = 0xa2;
+    void*** draws = self->shapeDraw;
+    GXWGFifo.u32 = *(u32*)(g_j3dSys + 0x114) & 0x7FFFFFFF;
+
+    for (u16 i = 0; i < n; i++) {
+        if (draws[i] != NULL) {
+            fn_8019635C(draws[i]);
+        }
+    }
+}
+
+extern "C" void GXCallDisplayList(void*, u32);
+#pragma push
+#pragma dont_inline on
+extern "C" void fn_80196EE8(void* self) {
+    extern u32 lbl_802FF6E0;
+    u8* p = (u8*)self;
+    u32 a;
+    u32 b;
+    u32 dl = *(u32*)(p + 0x2c);
+    if (dl != lbl_802FF6E0) {
+        GXCallDisplayList((void*)*(u32*)(p + 0x2c), 0xc0);
+        lbl_802FF6E0 = *(u32*)(p + 0x2c);
+    }
+    extern u8 lbl_802FF6E4;
+    if (lbl_802FF6E4 && !p[0x48]) {
+        *(volatile u8*)0xCC008000 = 8;
+        *(volatile u8*)0xCC008000 = 0x30;
+        a = *(u32*)(p + 0x40);
+        b = *(u32*)(p + 0x44);
+        *(volatile u32*)0xCC008000 = a;
+        *(volatile u8*)0xCC008000 = 8;
+        *(volatile u8*)0xCC008000 = 0x40;
+        *(volatile u32*)0xCC008000 = b;
+        *(volatile u8*)0xCC008000 = 0x10;
+        *(volatile u16*)0xCC008000 = 1;
+        *(volatile u16*)0xCC008000 = 0x1018;
+        *(volatile u32*)0xCC008000 = a;
+        *(volatile u32*)0xCC008000 = b;
+    }
+    *(volatile u8*)0xCC008000 = 8;
+    u8 nbt = p[0x34];
+    *(volatile u8*)0xCC008000 = 0xA0;
+    *(volatile u32*)0xCC008000 = *(u32*)(g_j3dSys + 268) & 0x7fffffff;
+    if (!nbt) {
+        *(volatile u8*)0xCC008000 = 8;
+        *(volatile u8*)0xCC008000 = 0xA1;
+        *(volatile u32*)0xCC008000 = *(u32*)(g_j3dSys + 272) & 0x7fffffff;
+    }
+    *(volatile u8*)0xCC008000 = 8;
+    *(volatile u8*)0xCC008000 = 0xA2;
+    *(volatile u32*)0xCC008000 = *(u32*)(g_j3dSys + 276) & 0x7fffffff;
+    u16 count = *(u16*)(p + 0xa);
+    void*** list = *(void****)(p + 0x3c);
+    for (u16 i = 0; i < count; i++) {
+        if (list[i]) fn_8019635C(list[i]);
+    }
+}
+
+extern "C" void* fn_80197254(u32 flag) {
+    struct Base {
+        void* vtbl;
+        u8 pad[0x58];
+        Base() {
+            vtbl = lbl_8029A0D4;
+            vtbl = lbl_8029AA18;
+            fn_801E0DB8((u8*)this + 8, (void*)&fn_8000F25C, 0, 6, 8);
+            fn_80199200(this);
+        }
+    };
+    struct Derived4 : Base {
+        NBTScaleInfo_80197254 nbt;
+        Derived4() {
+            vtbl = lbl_8029A9AC;
+            nbt.hasScale = lbl_80202660.hasScale;
+            nbt.x = lbl_80202660.x;
+            nbt.y = lbl_80202660.y;
+            nbt.z = lbl_80202660.z;
+            fn_80199230(this);
+        }
+    };
+    struct DerivedBasic : Base {
+        NBTScaleInfo_80197254 nbt;
+        DerivedBasic() {
+            vtbl = lbl_8029A91C;
+            nbt.hasScale = lbl_80202660.hasScale;
+            nbt.x = lbl_80202660.x;
+            nbt.y = lbl_80202660.y;
+            nbt.z = lbl_80202660.z;
+            fn_80199250(this);
+        }
+    };
+
+    switch (flag) {
+    case 0x08000000:
+        return new Derived4();
+    case 0:
+    default:
+        return new DerivedBasic();
+    }
+}
+
+#pragma pop
 extern "C" void* fn_8019772C(int param_1)
 {
 	if (param_1 != 0) {
@@ -462,16 +737,16 @@ extern "C" u32 fn_80197B4C(void* param_1) {
 }
 
 extern "C" void fn_801981E4(void* param_1) {
-    *(u32*)(lbl_802EE470 + 0x54) = *(u32*)((u8*)param_1 + 0x10);
-    if (!(*(volatile u32*)(lbl_802EE470 + 0x34) & 2)) {
+    *(u32*)(g_j3dSys + 0x54) = *(u32*)((u8*)param_1 + 0x10);
+    if (!(*(volatile u32*)(g_j3dSys + 0x34) & 2)) {
         ((NaviVObj*)*(void**)((u8*)param_1 + 0x28))->vf21();
         fn_801A6238();
     }
 }
 
 extern "C" void fn_80198234(void* param_1) {
-    *(u32*)(lbl_802EE470 + 0x54) = *(u32*)((u8*)param_1 + 0x10);
-    if (!(*(volatile u32*)(lbl_802EE470 + 0x34) & 2)) {
+    *(u32*)(g_j3dSys + 0x54) = *(u32*)((u8*)param_1 + 0x10);
+    if (!(*(volatile u32*)(g_j3dSys + 0x34) & 2)) {
         fn_80193CB4(*(void**)((u8*)param_1 + 0x48));
         ((NaviVObj*)*(void**)((u8*)param_1 + 0x28))->vf21();
         fn_801A6238();
@@ -479,16 +754,16 @@ extern "C" void fn_80198234(void* param_1) {
 }
 
 extern "C" void fn_80198298(u8* param_1) {
-    *(u32*)(*(u8**)(lbl_802EE470 + 0x3c) + 0x34) = *(u32*)(param_1 + 0x20);
-    fn_80193D9C((u32*)*(u32*)(*(u8**)(lbl_802EE470 + 0x3c) + 0x20));
+    *(u32*)(*(u8**)(g_j3dSys + 0x3c) + 0x34) = *(u32*)(param_1 + 0x20);
+    fn_80193D9C((u32*)*(u32*)(*(u8**)(g_j3dSys + 0x3c) + 0x20));
     ((NaviVObj*)*(void**)(param_1 + 0x2c))->vf8();
     ((NaviVObj*)*(void**)(param_1 + 0x24))->vf2();
     ((NaviVObj*)*(void**)(param_1 + 0x28))->vf6();
-    fn_80193DFC((u32*)*(u32*)(*(u8**)(lbl_802EE470 + 0x3c) + 0x20));
+    fn_80193DFC((u32*)*(u32*)(*(u8**)(g_j3dSys + 0x3c) + 0x20));
 }
 
 extern "C" void fn_80198534(u8* param_1) {
-    if (*(volatile u32*)(lbl_802EE470 + 0x34) & 0x40000000) {
+    if (*(volatile u32*)(g_j3dSys + 0x34) & 0x40000000) {
         ((NaviVObj*)*(void**)(param_1 + 0x28))->vf3();
     } else {
         ((NaviVObj*)*(void**)(param_1 + 0x28))->vf1();
@@ -498,7 +773,7 @@ extern "C" void fn_80198534(u8* param_1) {
 }
 
 extern "C" void fn_801985AC(u8* param_1) {
-    u32* flags = (u32*)(lbl_802EE470 + 0x34);
+    u32* flags = (u32*)(g_j3dSys + 0x34);
     if (*flags & 0x40000000) {
         ((NaviVObj*)*(void**)(param_1 + 0x28))->vf4();
     } else {
@@ -610,18 +885,18 @@ extern "C" void fn_80198B3C(void) {
 extern "C" void fn_80198B40(void) {
 }
 
-extern u8 lbl_802EE470[];
+extern u8 g_j3dSys[];
 extern "C" void fn_80193CB4(void* param_1);
 extern "C" void fn_80198B44(void* param_1) {
-    *(u32*)(lbl_802EE470 + 0x54) = *(u32*)((u8*)param_1 + 0x10);
-    if (*(volatile u32*)(lbl_802EE470 + 0x34) & 2) {
+    *(u32*)(g_j3dSys + 0x54) = *(u32*)((u8*)param_1 + 0x10);
+    if (*(volatile u32*)(g_j3dSys + 0x34) & 2) {
         return;
     }
 }
 
 extern "C" void fn_80198B60(void* param_1) {
-    *(u32*)(lbl_802EE470 + 0x54) = *(u32*)((u8*)param_1 + 0x10);
-    if (!(*(volatile u32*)(lbl_802EE470 + 0x34) & 2)) {
+    *(u32*)(g_j3dSys + 0x54) = *(u32*)((u8*)param_1 + 0x10);
+    if (!(*(volatile u32*)(g_j3dSys + 0x34) & 2)) {
         fn_80193CB4(*(void**)((u8*)param_1 + 0x48));
     }
 }
@@ -658,15 +933,15 @@ extern "C" void fn_80198BFC(void) {
 }
 
 extern "C" void fn_80198C00(void* param_1) {
-    *(u32*)(lbl_802EE470 + 0x54) = *(u32*)((u8*)param_1 + 0x10);
-    if (*(volatile u32*)(lbl_802EE470 + 0x34) & 2) {
+    *(u32*)(g_j3dSys + 0x54) = *(u32*)((u8*)param_1 + 0x10);
+    if (*(volatile u32*)(g_j3dSys + 0x34) & 2) {
         return;
     }
 }
 
 extern "C" void fn_80198C1C(void* param_1) {
-    *(u32*)(lbl_802EE470 + 0x54) = *(u32*)((u8*)param_1 + 0x10);
-    if (!(*(volatile u32*)(lbl_802EE470 + 0x34) & 2)) {
+    *(u32*)(g_j3dSys + 0x54) = *(u32*)((u8*)param_1 + 0x10);
+    if (!(*(volatile u32*)(g_j3dSys + 0x34) & 2)) {
         fn_80193CB4(*(void**)((u8*)param_1 + 0x48));
     }
 }
@@ -1106,6 +1381,131 @@ extern "C" void fn_80199450(u8* p) {
     *(u32*)(p + 0x4) = 0;
 }
 
+extern const GXColorS10 lbl_80301D0C;
+extern const GXColor lbl_80301D18;
+extern "C" void fn_80199478(void* self) {
+    struct Stage {
+        u8 b0, b1, b2, b3;
+        u8 b4, b5, b6, b7;
+    };
+    struct ColorS10 {
+        u32 hi;
+        u32 lo;
+    };
+    struct TevColor : public GXColor {
+        TevColor& operator=(const GXColor& o) {
+            GXColor tmp = o;
+            r = tmp.r;
+            g = tmp.g;
+            b = tmp.b;
+            a = tmp.a;
+            return *this;
+        }
+    };
+    struct TevBlock2 {
+        void* vtbl;
+        u32 texNoOffset;
+        u16 texNo[2];
+        u8 orders[8];
+        ColorS10 colors[4];
+        u8 stageNum;
+        Stage stages[2];
+        TevColor kColors[4];
+        u8 kColorSels[2];
+        u8 kAlphaSels[2];
+        u8 swapTables[4];
+        u8 pad5d[3];
+        u8 indStages[8];
+        u32 regOffset;
+    };
+    TevBlock2* p = (TevBlock2*)self;
+    for (int i = 0; i < 2; i++) {
+        p->texNo[i] = 0xFFFF;
+    }
+    p->stageNum = 1;
+    for (int i = 0; i < 2; i++) {
+        p->stages[i].b0 = 0xC0 + i * 2;
+        p->stages[i].b4 = 0xC1 + i * 2;
+    }
+    for (int i = 0; i < 2; i++) {
+        p->kColorSels[i] = 0x0C;
+    }
+    for (int i = 0; i < 2; i++) {
+        p->kAlphaSels[i] = 0x1C;
+    }
+    for (int i = 0; i < 3; i++) {
+        p->colors[i] = *(const ColorS10*)&lbl_80301D0C;
+    }
+    for (int i = 0; i < 4; i++) {
+        p->kColors[i] = lbl_80301D18;
+    }
+    p->texNoOffset = 0;
+    p->regOffset = 0;
+}
+
+#pragma push
+#pragma use_lmw_stmw off
+extern "C" void fn_80199598(void* self) {
+    struct Stage {
+        u8 b0, b1, b2, b3;
+        u8 b4, b5, b6, b7;
+    };
+    struct ColorS10 {
+        u32 hi;
+        u32 lo;
+    };
+    struct TevColor : public GXColor {
+        TevColor& operator=(const GXColor& o) {
+            GXColor tmp = o;
+            r = tmp.r;
+            g = tmp.g;
+            b = tmp.b;
+            a = tmp.a;
+            return *this;
+        }
+    };
+    struct TevBlock4 {
+        void* vtbl;
+        u32 texNoOffset;
+        u16 texNo[4];
+        u8 orders[16];
+        u8 stageNum;
+        Stage stages[4];
+        u8 pad41;
+        u8 colors[32];
+        TevColor kColors[4];
+        u8 kColorSels[4];
+        u8 kAlphaSels[4];
+        u8 swapTables[4];
+        u8 pad7e[2];
+        u8 indStages[16];
+        u32 regOffset;
+    };
+    TevBlock4* p = (TevBlock4*)self;
+    for (int i = 0; i < 4; i++) {
+        p->texNo[i] = 0xFFFF;
+    }
+    p->stageNum = 1;
+    for (int i = 0; i < 4; i++) {
+        p->stages[i].b0 = 0xC0 + i * 2;
+        p->stages[i].b4 = 0xC1 + i * 2;
+    }
+    for (int i = 0; i < 4; i++) {
+        p->kColorSels[i] = 0x0C;
+    }
+    for (int i = 0; i < 4; i++) {
+        p->kAlphaSels[i] = 0x1C;
+    }
+    for (int i = 0; i < 3; i++) {
+        *(ColorS10*)(p->colors + i * 8) = *(const ColorS10*)&lbl_80301D0C;
+    }
+    for (int i = 0; i < 4; i++) {
+        p->kColors[i] = lbl_80301D18;
+    }
+    p->texNoOffset = 0;
+    p->regOffset = 0;
+}
+#pragma pop
 extern "C" void fn_80199984(void* param_1) {
     *(u8*)((char*)param_1 + 4) = 0;
 }
@@ -1484,6 +1884,27 @@ extern "C" void fn_8019DBF4(int param_1) {
     fn_801BC250((int)base, lbl_802FFA80[2] - (int)base);
 }
 
+#pragma use_lmw_stmw off
+extern "C" void fn_8019DCC4(u8* p)
+{
+    NaviGDSetCurrOffset(*(s32*)(p + 4));
+    u8* start = NaviGDGetCurrPointer();
+    u32 stageNum = p[0xd0];
+    for (u32 i = 0; i < 8; i++) {
+        if (*(u16*)(p + 8 + i * 2) != 0xffff) {
+            fn_801A605C(i, p + 8 + i * 2);
+        }
+    }
+    for (u32 i = 0; i < stageNum; i += 2) {
+        NaviLoadTevOrder(i, *(NaviTevStage16*)(p + i * 4), *(NaviTevStage16*)(p + (i + 1) * 4));
+        NaviLoadTexCoordScale(((NaviTevStage16*)(p + i * 4))->order.texCoord & 7,
+                              *(NaviTexCoordScale*)lbl_802EE5D4[((NaviTevStage16*)(p + i * 4))->order.texMap & 7]);
+        NaviLoadTexCoordScale(((NaviTevStage16*)(p + (i + 1) * 4))->order.texCoord & 7,
+                              *(NaviTexCoordScale*)lbl_802EE5D4[((NaviTevStage16*)(p + (i + 1) * 4))->order.texMap & 7]);
+    }
+    DCStoreRange(start, NaviGDGetCurrPointer() - start);
+}
+#pragma use_lmw_stmw reset
 extern "C" void fn_8019DE38(NaviVObj* p) {
     p->vf9();
     p->vf10();
@@ -1587,6 +2008,24 @@ extern "C" void fn_8019E098(int param_1) {
     fn_801BC250((int)base, lbl_802FFA80[2] - (int)base);
 }
 
+extern "C" void fn_8019E168(u8* p)
+{
+    extern int* __GDCurrentDL;
+    __GDCurrentDL[2] = __GDCurrentDL[0] + *(int*)(p + 4);
+    int saved = __GDCurrentDL[2];
+    for (u32 i = 0; i < 2; i++) {
+        if (*(u16*)(p + 8 + i * 2) != 0xffff) {
+            fn_801A605C(i, p + 8 + i * 2);
+        }
+    }
+    fn_80191090(0, p[0xc], p[0xd], p[0xe], p[0x10], p[0x11], p[0x12]);
+    u16* e = lbl_802EE5D4[p[0xd] & 7];
+    fn_8019019C(p[0xc], e[0], e[2] == 1, 0, e[1], e[3] == 1, 0);
+    e = lbl_802EE5D4[p[0x11] & 7];
+    fn_8019019C(p[0x10] & 7, e[0], e[2] == 1, 0, e[1], e[3] == 1, 0);
+    DCStoreRange((void*)saved, __GDCurrentDL[2] - saved);
+}
+
 extern "C" void fn_8019E2C4(NaviVObj* p) {
     p->vf9();
     p->vf10();
@@ -1643,6 +2082,27 @@ extern "C" void fn_8019E3A4(int param_1) {
     fn_801BC250((int)base, lbl_802FFA80[2] - (int)base);
 }
 
+#pragma use_lmw_stmw off
+extern "C" void fn_8019E474(u8* p)
+{
+    NaviGDSetCurrOffset(*(s32*)(p + 4));
+    u8* start = NaviGDGetCurrPointer();
+    u32 stageNum = p[0x20];
+    for (u32 i = 0; i < 8; i++) {
+        if (*(u16*)(p + 8 + i * 2) != 0xffff) {
+            fn_801A605C(i, p + 8 + i * 2);
+        }
+    }
+    for (u32 i = 0; i < stageNum; i += 2) {
+        NaviLoadTevOrder(i, *(NaviTevStage8*)(p + i * 4), *(NaviTevStage8*)(p + (i + 1) * 4));
+        NaviLoadTexCoordScale(((NaviTevStage8*)(p + i * 4))->order.texCoord & 7,
+                              *(NaviTexCoordScale*)lbl_802EE5D4[((NaviTevStage8*)(p + i * 4))->order.texMap & 7]);
+        NaviLoadTexCoordScale(((NaviTevStage8*)(p + (i + 1) * 4))->order.texCoord & 7,
+                              *(NaviTexCoordScale*)lbl_802EE5D4[((NaviTevStage8*)(p + (i + 1) * 4))->order.texMap & 7]);
+    }
+    DCStoreRange(start, NaviGDGetCurrPointer() - start);
+}
+#pragma use_lmw_stmw reset
 extern "C" void fn_8019E5E8(NaviVObj* p) {
     p->vf9();
     p->vf10();
@@ -1697,6 +2157,28 @@ extern "C" void fn_8019E6C8(int param_1) {
     fn_801BC250((int)base, lbl_802FFA80[2] - (int)base);
 }
 
+#pragma use_lmw_stmw off
+extern "C" void fn_8019E798(u8* p)
+{
+    NaviGDSetCurrOffset(*(s32*)(p + 4));
+    u8* start = NaviGDGetCurrPointer();
+    u32 stageNum = p[0x58];
+    for (u32 i = 0; i < 8; i++) {
+        if (*(u16*)(p + 8 + i * 2) != 0xffff) {
+            fn_801A605C(i, p + 8 + i * 2);
+        }
+    }
+    for (u32 i = 0; i < stageNum; i += 2) {
+        NaviLoadTevOrder(i, *(NaviTevStage16*)(p + i * 4), *(NaviTevStage16*)(p + (i + 1) * 4));
+        NaviLoadTexCoordScale(((NaviTevStage16*)(p + i * 4))->order.texCoord & 7,
+                              *(NaviTexCoordScale*)lbl_802EE5D4[((NaviTevStage16*)(p + i * 4))->order.texMap & 7]);
+        NaviLoadTexCoordScale(((NaviTevStage16*)(p + (i + 1) * 4))->order.texCoord & 7,
+                              *(NaviTexCoordScale*)lbl_802EE5D4[((NaviTevStage16*)(p + (i + 1) * 4))->order.texMap & 7]);
+    }
+    DCStoreRange(start, NaviGDGetCurrPointer() - start);
+}
+#pragma use_lmw_stmw reset
+
 extern "C" void fn_8019E90C(NaviVObj* p) {
     p->vf9();
     p->vf10();
@@ -1712,6 +2194,26 @@ extern "C" void fn_8019EA14(int param_1) {
         i++;
         p += 2;
     } while (i < 8);
+}
+
+extern "C" void fn_8019EA70(u8* p) {
+    extern int* __GDCurrentDL;
+    u8 n = p[0xd0];
+    for (u32 i = 0; i < n; i++) {
+        u32 w = *(u32*)(p + i * 8 + 0x38);
+        *(*(u8**)&__GDCurrentDL[2])++ = 0x61;
+        *(*(u8**)&__GDCurrentDL[2])++ = w >> 24;
+        *(*(u8**)&__GDCurrentDL[2])++ = w >> 16;
+        *(*(u8**)&__GDCurrentDL[2])++ = w >> 8;
+        *(*(u8**)&__GDCurrentDL[2])++ = w;
+
+        w = *(u32*)(p + i * 8 + 0x3c);
+        *(*(u8**)&__GDCurrentDL[2])++ = 0x61;
+        *(*(u8**)&__GDCurrentDL[2])++ = w >> 24;
+        *(*(u8**)&__GDCurrentDL[2])++ = w >> 16;
+        *(*(u8**)&__GDCurrentDL[2])++ = w >> 8;
+        *(*(u8**)&__GDCurrentDL[2])++ = w;
+    }
 }
 
 extern "C" void fn_8019EB78(int param_1) {
@@ -1874,6 +2376,26 @@ extern "C" void fn_8019F018(int param_1) {
     }
 }
 
+extern "C" void fn_8019F0B0(u8* p) {
+    extern int* __GDCurrentDL;
+    u8 n = p[0x34];
+    for (u32 i = 0; i < n; i++) {
+        u32 w = *(u32*)(p + i * 8 + 0x35);
+        *(*(u8**)&__GDCurrentDL[2])++ = 0x61;
+        *(*(u8**)&__GDCurrentDL[2])++ = w >> 24;
+        *(*(u8**)&__GDCurrentDL[2])++ = w >> 16;
+        *(*(u8**)&__GDCurrentDL[2])++ = w >> 8;
+        *(*(u8**)&__GDCurrentDL[2])++ = w;
+
+        w = *(u32*)(p + i * 8 + 0x39);
+        *(*(u8**)&__GDCurrentDL[2])++ = 0x61;
+        *(*(u8**)&__GDCurrentDL[2])++ = w >> 24;
+        *(*(u8**)&__GDCurrentDL[2])++ = w >> 16;
+        *(*(u8**)&__GDCurrentDL[2])++ = w >> 8;
+        *(*(u8**)&__GDCurrentDL[2])++ = w;
+    }
+}
+
 extern "C" void fn_8019F1B8(int param_1) {
     extern int* lbl_802FFA80;
     u8 n = *(u8*)(param_1 + 0x34);
@@ -1933,6 +2455,30 @@ extern "C" void fn_8019F380(int param_1) {
         word = *(u32*)(p + 0x62);
         fn_80191220(i, &word);
     }
+}
+
+extern "C" void fn_8019F418(int param_1)
+{
+	extern int* __GDCurrentDL;
+	u32 w;
+
+	u32 count = *(u8*)(param_1 + 0x20);
+	for (u32 i = 0; i < count; i++) {
+		w = *(u32*)(param_1 + 0x21);
+		*(*(u8**)&__GDCurrentDL[2])++ = 0x61;
+		*(*(u8**)&__GDCurrentDL[2])++ = w >> 24;
+		*(*(u8**)&__GDCurrentDL[2])++ = w >> 16;
+		*(*(u8**)&__GDCurrentDL[2])++ = w >> 8;
+		*(*(u8**)&__GDCurrentDL[2])++ = w;
+
+		w = *(u32*)(param_1 + 0x25);
+		*(*(u8**)&__GDCurrentDL[2])++ = 0x61;
+		*(*(u8**)&__GDCurrentDL[2])++ = w >> 24;
+		*(*(u8**)&__GDCurrentDL[2])++ = w >> 16;
+		*(*(u8**)&__GDCurrentDL[2])++ = w >> 8;
+		*(*(u8**)&__GDCurrentDL[2])++ = w;
+		param_1 += 8;
+	}
 }
 
 extern "C" void fn_8019F520(int param_1) {
@@ -2014,6 +2560,26 @@ extern "C" void fn_8019F718(int param_1) {
     } while (i < 4);
 }
 
+extern "C" void fn_8019F7B0(u8* p) {
+    extern int* __GDCurrentDL;
+    u8 n = p[0x58];
+    for (u32 i = 0; i < n; i++) {
+        u32 w = *(u32*)(p + i * 8 + 0x59);
+        *(*(u8**)&__GDCurrentDL[2])++ = 0x61;
+        *(*(u8**)&__GDCurrentDL[2])++ = w >> 24;
+        *(*(u8**)&__GDCurrentDL[2])++ = w >> 16;
+        *(*(u8**)&__GDCurrentDL[2])++ = w >> 8;
+        *(*(u8**)&__GDCurrentDL[2])++ = w;
+
+        w = *(u32*)(p + i * 8 + 0x5d);
+        *(*(u8**)&__GDCurrentDL[2])++ = 0x61;
+        *(*(u8**)&__GDCurrentDL[2])++ = w >> 24;
+        *(*(u8**)&__GDCurrentDL[2])++ = w >> 16;
+        *(*(u8**)&__GDCurrentDL[2])++ = w >> 8;
+        *(*(u8**)&__GDCurrentDL[2])++ = w;
+    }
+}
+
 extern "C" void fn_8019F8B8(int param_1) {
     extern int* lbl_802FFA80;
     u32 i = 0;
@@ -2075,7 +2641,7 @@ extern "C" void fn_8019FA54(int param_1)
 			lbl_802FFA80[2] = *(int *)(param_1 + 4) + off + lbl_802FFA80[0];
 			fn_801A6214((int)i, (void *)(ptr + 8));
 			off += 0x14;
-			if (*(u8*)(*(u8**)(*(u8**)(lbl_802EE470 + 0x58) + 4) + *(unsigned short *)(ptr + 8) * 0x20 + 8) == 1) {
+			if (*(u8*)(*(u8**)(*(u8**)(g_j3dSys + 0x58) + 4) + *(unsigned short *)(ptr + 8) * 0x20 + 8) == 1) {
 				off += 0x23;
 			}
 		}
@@ -2104,7 +2670,7 @@ extern "C" void fn_8019FB30(int param_1)
 			lbl_802FFA80[2] = *(int *)(param_1 + 4) + off + lbl_802FFA80[0];
 			fn_801A6214((int)i, (void *)(ptr + 8));
 			off += 0x14;
-			if (*(u8*)(*(u8**)(*(u8**)(lbl_802EE470 + 0x58) + 4) + *(unsigned short *)(ptr + 8) * 0x20 + 8) == 1) {
+			if (*(u8*)(*(u8**)(*(u8**)(g_j3dSys + 0x58) + 4) + *(unsigned short *)(ptr + 8) * 0x20 + 8) == 1) {
 				off += 0x23;
 			}
 		}
@@ -2211,6 +2777,154 @@ extern "C" void fn_801A18F4(u8* p, VObj_801A18F4* o) {
     } while (i < 4);
 }
 
+extern "C" void fn_801A19D8(u8* p, VObj_801A18F4* o) {
+    u32 i;
+    u8* d;
+    p[0xc] = o->v18();
+    d = p;
+    for (i = 0; i < 2; i++) {
+        u8* b = o->v12(i);
+        d[4] = b[0];
+        d[5] = b[1];
+        d[6] = b[2];
+        d[7] = b[3];
+        d += 4;
+    }
+    i = 0;
+    d = p;
+    do {
+        *(u16*)(d + 0xe) = *o->v21(i);
+        i++;
+        d += 2;
+    } while (i < 4);
+    i = 0;
+    d = p;
+    do {
+        if (o->v15(i)) {
+            u8* b = o->v15(i);
+            d[0x20] = b[0];
+            d[0x21] = b[1];
+            d[0x22] = b[2];
+            d[0x23] = b[3];
+        }
+        i++;
+        d += 4;
+    } while (i < 2);
+}
+
+extern "C" void fn_801A1B2C(u8* p, void* o_raw) {
+    struct VObj {
+        virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
+        virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9();
+        virtual void v10(); virtual void v11();
+        virtual u8* v12(u32);
+        virtual void v13(); virtual void v14();
+        virtual u8* v15(u32);
+        virtual void v16(); virtual void v17();
+        virtual u8 v18();
+        virtual void v19(); virtual void v20();
+        virtual u16* v21(u32);
+    };
+    VObj* o = (VObj*)o_raw;
+    u32 i;
+    u8* d;
+    p[0x14] = o->v18();
+    d = p;
+    for (i = 0; i < 2; i++) {
+        u8* b = o->v12(i);
+        d[4] = b[0];
+        d[5] = b[1];
+        d[6] = b[2];
+        d[7] = b[3];
+        d += 4;
+    }
+    i = 0;
+    d = p;
+    do {
+        *(u16*)(d + 0x16) = *o->v21(i);
+        i++;
+        d += 2;
+    } while (i < 4);
+    i = 0;
+    d = p;
+    do {
+        if (o->v15(i)) {
+            u8* b = o->v15(i);
+            d[0xc] = b[0];
+            d[0xd] = b[1];
+            d[0xe] = b[2];
+            d[0xf] = b[3];
+        }
+        i++;
+        d += 4;
+    } while (i < 2);
+}
+
+extern "C" void fn_801A1C80(u8* p, VObj_801A1C80* o) {
+    u32 i;
+    u8* d;
+    *(u32*)(p + 4) = o->v14();
+    d = p;
+    for (i = 0; i < 8; i++) {
+        *(u32*)(d + 8) = *o->v16(i);
+        d += 6;
+    }
+    i = 0;
+    d = p;
+    do {
+        if (o->v18(i) && *(void**)(d + 0x38)) {
+            memcpy(*(void**)(d + 0x38), o->v18(i), 0x94);
+            DCStoreRange(*(void**)(d + 0x38), 0x94);
+        }
+        i++;
+        d += 4;
+    } while (i < 8);
+}
+
+extern "C" void fn_801A1D8C(u8* p, VObj_801A1C80* o) {
+    u32 i;
+    u8* d;
+    *(u32*)(p + 4) = o->v14();
+    d = p;
+    for (i = 0; i < 4; i++) {
+        *(u32*)(d + 8) = *o->v16(i);
+        d += 6;
+    }
+    i = 0;
+    d = p;
+    do {
+        if (o->v18(i) && *(void**)(d + 0x38)) {
+            memcpy(*(void**)(d + 0x38), o->v18(i), 0x94);
+            DCStoreRange(*(void**)(d + 0x38), 0x94);
+        }
+        i++;
+        d += 4;
+    } while (i < 4);
+    TexGenBlock::fn_801A7E24(p + 0x5c, o->v21());
+}
+
+extern "C" void fn_801A1EB8(u8* p, VObj_801A1C80* o) {
+    u32 i;
+    u8* d;
+    *(u32*)(p + 4) = o->v14();
+    d = p;
+    for (i = 0; i < 8; i++) {
+        *(u32*)(d + 8) = *o->v16(i);
+        d += 6;
+    }
+    i = 0;
+    d = p;
+    do {
+        if (o->v18(i) && *(void**)(d + 0x38)) {
+            memcpy(*(void**)(d + 0x38), o->v18(i), 0x94);
+            DCStoreRange(*(void**)(d + 0x38), 0x94);
+        }
+        i++;
+        d += 4;
+    } while (i < 8);
+    TexGenBlock::fn_801A7E24(p + 0x5c, o->v21());
+}
+
 extern "C" void fn_801A219C(u8* p, VObj_801A219C* o) {
     u8* b;
     *(s16*)(p + 0x8) = o->v18(0);
@@ -2223,6 +2937,31 @@ extern "C" void fn_801A219C(u8* p, VObj_801A219C* o) {
     p[0x14] = b[6];
     p[0x15] = b[7];
     *(u32*)(p + 0x18) = *o->v47(0);
+}
+
+extern "C" void fn_801A2C70(u8* p, VObj_801A2C70* o) {
+    u32 i;
+    u8* d;
+    p[4] = o->v6();
+    d = p;
+    for (i = 0; i < 4; i++) {
+        *(u32*)(d + 5) = *o->v9(i);
+        d += 4;
+    }
+    i = 0;
+    d = p;
+    do {
+        fn_801A7D54((s32)(d + 0x18), o->v12(i));
+        i++;
+        d += 0x1c;
+    } while (i < 3);
+    i = 0;
+    d = p;
+    do {
+        *(u32*)(d + 0x6c) = *o->v15(i);
+        i++;
+        d += 4;
+    } while (i < 4);
 }
 
 extern "C" void fn_801A2D78(u8* p, VObj_801A2D78* o) {
@@ -2238,6 +2977,158 @@ extern "C" void fn_801A2D78(u8* p, VObj_801A2D78* o) {
         *(u16*)(p + 0xc) = *o->v20();
         p[0xe] = o->v26();
         break;
+    }
+}
+
+extern "C" void fn_801A2E60(u8* p, VObj_801A2D78* o) {
+    u8* q;
+    if (o->v10()) {
+        fn_801A7D78(p + 4, o->v10());
+    }
+    switch (o->v7()) {
+    case 0x5045464c:
+    case 0x50454647:
+        q = o->v13();
+        *(u16*)(p + 0x30) = *(u16*)q;
+        p[0x32] = q[2];
+        p[0x33] = q[3];
+        *(u32*)(p + 0x34) = *o->v16();
+        *(u16*)(p + 0x38) = *o->v20();
+        p[0x3a] = o->v26();
+        break;
+    }
+}
+
+extern "C" void fn_801C5D74(f32 (*)[4], f32 (*)[4]);
+extern "C" void fn_801A59C8(void* p, f32 (*mtx)[4]);
+extern "C" void fn_801A313C(u8* self, f32 (*mtx)[4]) {
+    for (int i = 0; i < 8; i++) {
+        u8* texMtx = *(u8**)(self + 0x38 + i * 4);
+        if (texMtx != NULL) {
+            u32 mode = texMtx[1] & 0x3f;
+            *(u16*)(self + 0xc + i * 6) = *(u8*)(self + 0xa + i * 6);
+            switch (mode) {
+            case 1:
+            case 6:
+            case 7:
+                fn_801A59C8(*(u8**)(self + 0x38 + i * 4), lbl_80202504);
+                break;
+            case 2:
+            case 8:
+                if (!(*(u32*)(g_j3dSys + 0x34) & 4)) {
+                    fn_801A59C8(*(u8**)(self + 0x38 + i * 4), mtx);
+                } else {
+                    fn_801A59C8(*(u8**)(self + 0x38 + i * 4), lbl_80202504);
+                }
+                break;
+            case 3:
+            case 9:
+                fn_801A59C8(*(u8**)(self + 0x38 + i * 4), lbl_80202504);
+                break;
+            case 5:
+            case 10:
+            case 11:
+                if (!(*(u32*)(g_j3dSys + 0x34) & 8)) {
+                    f32 tmp[3][4];
+                    fn_801C5D74(mtx, tmp);
+                    tmp[2][3] = tmp[1][3] = tmp[0][3] = 0.0f;
+                    fn_801A59C8(*(u8**)(self + 0x38 + i * 4), tmp);
+                } else {
+                    fn_801A59C8(*(u8**)(self + 0x38 + i * 4), lbl_80202504);
+                }
+                break;
+            default:
+                fn_801A59C8(*(u8**)(self + 0x38 + i * 4), lbl_80202504);
+                break;
+            }
+        }
+    }
+}
+
+extern "C" void fn_801A3284(u8* self) {
+    for (int i = 0; i < 8; i++) {
+        u8* texMtx = *(u8**)(self + 0x38 + i * 4);
+        if (texMtx != NULL) {
+            u32 mode = texMtx[1] & 0x3f;
+            *(u16*)(self + 0xc + i * 6) = *(u8*)(self + 0xa + i * 6);
+            switch (mode) {
+            case 1:
+            case 6:
+            case 7:
+                *(u16*)(self + 0xc + i * 6) = 30;
+                fn_801A5CD4(*(u8**)(self + 0x38 + i * 4), lbl_80202504);
+                break;
+            case 2:
+            case 8: {
+                f32 mtx[3][4];
+                fn_801C5E74((f32(*)[4])g_j3dSys, mtx);
+                *(u16*)(self + 0xc + i * 6) = 0;
+                fn_801A5CD4(*(u8**)(self + 0x38 + i * 4), mtx);
+                break;
+            }
+            case 3:
+            case 9:
+                *(u16*)(self + 0xc + i * 6) = 0;
+                fn_801A5CD4(*(u8**)(self + 0x38 + i * 4), lbl_80202504);
+                break;
+            case 5:
+            case 10:
+            case 11: {
+                f32 mtx[3][4];
+                fn_801C5E74((f32(*)[4])g_j3dSys, mtx);
+                mtx[0][3] = 0.0f;
+                mtx[1][3] = 0.0f;
+                mtx[2][3] = 0.0f;
+                *(u16*)(self + 0xc + i * 6) = 30;
+                fn_801A5CD4(*(u8**)(self + 0x38 + i * 4), mtx);
+                break;
+            }
+            default:
+                *(u16*)(self + 0xc + i * 6) = 60;
+                fn_801A5CD4(*(u8**)(self + 0x38 + i * 4), lbl_80202504);
+                break;
+            }
+        }
+    }
+}
+
+extern "C" f32 lbl_80202504[3][4];
+extern "C" void fn_801A5CD4(void* p, f32 (*mtx)[4]);
+extern "C" void fn_801A33C4(u8* self) {
+    for (int i = 0; i < 8; i++) {
+        u8* texMtx = *(u8**)(self + 0x38 + i * 4);
+        if (texMtx != NULL) {
+            u32 mode = texMtx[1] & 0x3f;
+            *(u16*)(self + 0xc + i * 6) = *(u8*)(self + 0xa + i * 6);
+            switch (mode) {
+            case 1:
+            case 6:
+            case 7:
+                *(u16*)(self + 0xc + i * 6) = 30;
+                fn_801A5CD4(*(u8**)(self + 0x38 + i * 4), lbl_80202504);
+                break;
+            case 2:
+            case 8:
+                *(u16*)(self + 0xc + i * 6) = 0;
+                fn_801A5CD4(*(u8**)(self + 0x38 + i * 4), lbl_80202504);
+                break;
+            case 3:
+            case 9:
+                *(u16*)(self + 0xc + i * 6) = 0;
+                fn_801A5CD4(*(u8**)(self + 0x38 + i * 4), lbl_80202504);
+                break;
+            case 5:
+            case 10:
+            case 11:
+                *(u16*)(self + 0xc + i * 6) = 30;
+                fn_801A5CD4(*(u8**)(self + 0x38 + i * 4), lbl_80202504);
+                break;
+            default:
+                *(u16*)(self + 0xc + i * 6) = 60;
+                fn_801A5CD4(*(u8**)(self + 0x38 + i * 4), lbl_80202504);
+                break;
+            }
+        }
     }
 }
 
@@ -2260,17 +3151,16 @@ extern "C" u32 fn_801A34F0(void) {
     return 0x5045464c;
 }
 
-extern "C" void fn_801A34FC(void* param_1) {
-    fn_801A7D78((u8*)param_1 + 4);
+extern "C" void fn_801A34FC(void* param_1, void* src) {
+    fn_801A7D78((u8*)param_1 + 4, src);
 }
 
-extern "C" void fn_801A3520(void* param_1) {
-    fn_801A7D78((u8*)param_1 + 4);
+extern "C" void fn_801A3520(void* param_1, void* src) {
+    fn_801A7D78((u8*)param_1 + 4, src);
 }
 
 extern "C" int fn_801A3544(int p) { return p + 4; }
 
-extern "C" void fn_801A7D78(void* p);
 extern "C" void fn_801A354C(u8* param_1, struct NaviSrc4* param_2) {
     struct NaviSrc4* dst = (struct NaviSrc4*)(param_1 + 0x30);
     u16 a = *(volatile u16*)&param_2->a;
@@ -2722,6 +3612,23 @@ extern "C" void fn_801A3D94(s32 p, u32 i, u8* src) {
     typedef struct { u8 r, g, b, a; } Col;
     ((Col*)(p + 0x62))[i] = *(Col*)src;
 }
+
+#pragma scheduling off
+#pragma opt_propagation off
+extern "C" void fn_801A3DC0(u8* block, u32 index, const u8* color) {
+    u32 offset = index * 4;
+    u8 r = color[0];
+    u8* dst = block + offset;
+    u32 g = color[1];
+    dst[0x62] = r;
+    u8 b = color[2];
+    dst[0x63] = g;
+    u8 a = color[3];
+    dst[0x64] = b;
+    dst[0x65] = a;
+}
+#pragma opt_propagation reset
+#pragma scheduling reset
 
 extern "C" int fn_801A3DEC(int param_1, int param_2) {
     return param_1 + param_2 * 4 + 0x62;
@@ -3411,6 +4318,31 @@ extern "C" void fn_801A4C9C(u8* param_1, s32 param_2, NaviColor8* param_3) {
     ((NaviColor8*)(param_1 + 4))[param_2] = *param_3;
 }
 
+#pragma scheduling off
+#pragma opt_propagation off
+#pragma opt_lifetimes off
+extern "C" void fn_801A4CC8(u8* block, u32 index, const u8* color) {
+    u8* dst;
+    u32 r;
+    u32 offset;
+    u8 g;
+    u8 b;
+    u8 a;
+
+    offset = index * 4;
+    r = color[0];
+    dst = block + offset;
+    g = color[1];
+    dst[4] = r;
+    b = color[2];
+    dst[5] = g;
+    a = color[3];
+    dst[6] = b;
+    dst[7] = a;
+}
+#pragma opt_lifetimes reset
+#pragma opt_propagation reset
+#pragma scheduling reset
 extern "C" int fn_801A4CF4(int param_1, int param_2) {
     return param_1 + param_2 * 4 + 4;
 }
@@ -3506,10 +4438,52 @@ extern "C" u32 fn_801A4E84(void) {
     return 0x434C4142;
 }
 
-extern "C" void fn_801A4E90(u8* p, s32 i, GXColor* src) {
-    ((GXColor*)(p + 0x20))[i] = *src;
+#pragma scheduling off
+#pragma opt_propagation off
+#pragma opt_lifetimes off
+extern "C" void fn_801A4E90(u8* block, u32 index, const u8* color) {
+    u8* dst;
+    u32 r;
+    u32 offset;
+    u8 g;
+    u8 b;
+    u8 a;
+
+    offset = index * 4;
+    r = color[0];
+    dst = block + offset;
+    g = color[1];
+    dst[0x20] = r;
+    b = color[2];
+    dst[0x21] = g;
+    a = color[3];
+    dst[0x22] = b;
+    dst[0x23] = a;
 }
 
+extern "C" void fn_801A4EBC(u8* block, u32 index, const u8* color) {
+    u8* dst;
+    u32 r;
+    u32 offset;
+    u8 g;
+    u8 b;
+    u8 a;
+
+    offset = index * 4;
+    r = color[0];
+    dst = block + offset;
+    g = color[1];
+    dst[0x20] = r;
+    b = color[2];
+    dst[0x21] = g;
+    a = color[3];
+    dst[0x22] = b;
+    dst[0x23] = a;
+}
+
+#pragma opt_lifetimes reset
+#pragma opt_propagation reset
+#pragma scheduling reset
 extern "C" u8* fn_801A4EE8(u8* p, s32 i) {
     return p + i * 4 + 0x20;
 }
@@ -3532,6 +4506,50 @@ extern "C" void* fn_801A4EFC(void* ptr, s16 param_2) {
     return ptr;
 }
 
+#pragma scheduling off
+#pragma opt_propagation off
+#pragma opt_lifetimes off
+extern "C" void fn_801A4F68(u8* block, u32 index, const u8* color) {
+    u8* dst;
+    u32 r;
+    u32 offset;
+    u8 g;
+    u8 b;
+    u8 a;
+
+    offset = index * 4;
+    r = color[0];
+    dst = block + offset;
+    g = color[1];
+    dst[4] = r;
+    b = color[2];
+    dst[5] = g;
+    a = color[3];
+    dst[6] = b;
+    dst[7] = a;
+}
+extern "C" void fn_801A4F94(u8* block, u32 index, const u8* color) {
+    u8* dst;
+    u32 r;
+    u32 offset;
+    u8 g;
+    u8 b;
+    u8 a;
+
+    offset = index * 4;
+    r = color[0];
+    dst = block + offset;
+    g = color[1];
+    dst[4] = r;
+    b = color[2];
+    dst[5] = g;
+    a = color[3];
+    dst[6] = b;
+    dst[7] = a;
+}
+#pragma opt_lifetimes reset
+#pragma opt_propagation reset
+#pragma scheduling reset
 extern "C" int fn_801A4FC0(int param_1, int param_2) {
     return param_1 + param_2 * 4 + 4;
 }

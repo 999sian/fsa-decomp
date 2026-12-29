@@ -52,7 +52,7 @@ extern "C" int fn_801148BC(void* a, void* b) {
 
 extern "C" int fn_80159CB4(void*, void*);
 extern "C" int (*lbl_8028F698[])();
-extern "C" void fn_801148F4(void* p) {
+extern "C" void cMl_free(void* p) {
     if (p != 0) {
         fn_80159CB4(lbl_802FF218, p);
     }

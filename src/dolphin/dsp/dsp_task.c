@@ -6,11 +6,14 @@ DSPTaskInfo* __DSP_last_task;
 DSPTaskInfo* __DSP_tmp_task;
 
 /**
- * @note Address: 0x800DAE50
- * @note Size: 0x1A0
+ * Switches the DSP from task `curr` to task `next`, by mailing it (waiting for each mail to be read) where to
+ * save `curr`'s DRAM (zeros when there is no task to save), what code to load into IRAM, and where to run it.
+ * A task that starts for the first time runs from its init vector with no DRAM to load; one that was
+ * suspended gets its saved DRAM back and runs from its resume vector.
  */
 void __DSP_exec_task(DSPTaskInfo* curr, DSPTaskInfo* next)
 {
+	// The DRAM to save: main memory address, length, DSP address.
 	if (curr) {
 		DSPSendMailToDSP((u32)(curr->dram_mmem_addr));
 		while (DSPCheckMailToDSP())
@@ -34,6 +37,7 @@ void __DSP_exec_task(DSPTaskInfo* curr, DSPTaskInfo* next)
 			;
 	}
 
+	// The code to load.
 	DSPSendMailToDSP((u32)(next->iram_mmem_addr));
 	while (DSPCheckMailToDSP())
 		;
@@ -44,6 +48,7 @@ void __DSP_exec_task(DSPTaskInfo* curr, DSPTaskInfo* next)
 	while (DSPCheckMailToDSP())
 		;
 
+	// Where to run it, and the DRAM to load.
 	if (DSP_TASK_STATE_INIT == next->state) {
 		DSPSendMailToDSP((u32)(next->dsp_init_vector));
 		while (DSPCheckMailToDSP())
@@ -75,11 +80,18 @@ void __DSP_exec_task(DSPTaskInfo* curr, DSPTaskInfo* next)
 	}
 }
 
-#define MSG_BASE 0x80F30000
+// Commands of the DSP's boot ROM; the value of each follows in the next mail.
+#define MSG_BASE              0x80F30000
+#define MSG_BOOT_MMEM_ADDR    (MSG_BASE | 0xA001) // main memory address of the code
+#define MSG_BOOT_IRAM_ADDR    (MSG_BASE | 0xC002) // where it goes in IRAM
+#define MSG_BOOT_IRAM_LENGTH  (MSG_BASE | 0xA002) // its length in bytes
+#define MSG_BOOT_DRAM_LENGTH  (MSG_BASE | 0xB002) // length of the DRAM image, 0 for none
+#define MSG_BOOT_START_VECTOR (MSG_BASE | 0xD001) // where to start running; boots the task
 
 /**
- * @note Address: 0x800DAFF0
- * @note Size: 0x18C
+ * Boots the DSP with its first task: waits for the boot ROM's ready mail, then mails it where the task's code
+ * is, where it goes in IRAM, its length and the vector to start at (no DRAM image is loaded). Each mail is
+ * waited on until the DSP has read it.
  */
 void __DSP_boot_task(DSPTaskInfo* task)
 {
@@ -91,27 +103,27 @@ void __DSP_boot_task(DSPTaskInfo* task)
 
 	mail = DSPReadMailFromDSP();
 
-	DSPSendMailToDSP(MSG_BASE | 0xA001);
+	DSPSendMailToDSP(MSG_BOOT_MMEM_ADDR);
 	while (DSPCheckMailToDSP()) { }
 	DSPSendMailToDSP((u32)(task->iram_mmem_addr));
 	while (DSPCheckMailToDSP()) { }
 
-	DSPSendMailToDSP(MSG_BASE | 0xC002);
+	DSPSendMailToDSP(MSG_BOOT_IRAM_ADDR);
 	while (DSPCheckMailToDSP()) { }
 	DSPSendMailToDSP((u32)(task->iram_addr & 0xffff));
 	while (DSPCheckMailToDSP()) { }
 
-	DSPSendMailToDSP(MSG_BASE | 0xA002);
+	DSPSendMailToDSP(MSG_BOOT_IRAM_LENGTH);
 	while (DSPCheckMailToDSP()) { }
 	DSPSendMailToDSP(task->iram_length);
 	while (DSPCheckMailToDSP()) { }
 
-	DSPSendMailToDSP(MSG_BASE | 0xB002);
+	DSPSendMailToDSP(MSG_BOOT_DRAM_LENGTH);
 	while (DSPCheckMailToDSP()) { }
 	DSPSendMailToDSP(0x00000000);
 	while (DSPCheckMailToDSP()) { }
 
-	DSPSendMailToDSP(MSG_BASE | 0xD001);
+	DSPSendMailToDSP(MSG_BOOT_START_VECTOR);
 	while (DSPCheckMailToDSP()) { }
 	DSPSendMailToDSP((u32)(0xffff & task->dsp_init_vector));
 	while (DSPCheckMailToDSP()) { }
@@ -120,6 +132,7 @@ void __DSP_boot_task(DSPTaskInfo* task)
 	__DSP_debug_printf("__DSP_boot_task()  : IRAM MMEM ADDR: 0x%08X\n", (u32)(task->iram_mmem_addr));
 	__DSP_debug_printf("__DSP_boot_task()  : IRAM DSP ADDR : 0x%08X\n", (u32)(task->iram_addr));
 	__DSP_debug_printf("__DSP_boot_task()  : IRAM LENGTH   : 0x%08X\n", (u32)(task->iram_length));
+	// The original prints the DRAM length here, not the address.
 	__DSP_debug_printf("__DSP_boot_task()  : DRAM MMEM ADDR: 0x%08X\n", (u32)(task->dram_length));
 	__DSP_debug_printf("__DSP_boot_task()  : Start Vector  : 0x%08X\n", (u32)(task->dsp_init_vector));
 }

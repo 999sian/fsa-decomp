@@ -2,9 +2,9 @@
 // .text 0x80153460-0x801535ec (3 functions). split_file divides it into the game's real files.
 #include "types.h"
 
-extern char lbl_802E3B10[];
+extern char dspStudio[];
 
-extern "C" char lbl_802E3B10[];
+extern "C" char dspStudio[];
 extern "C" void fn_80153460(int param_1)
 {
     int *p;
@@ -15,7 +15,7 @@ extern "C" void fn_80153460(int param_1)
     if (*(u32 *)(param_1 + 0x10) != 0) {
         *(int *)(*(int *)(param_1 + 0x10) + 0xc) = *(int *)(param_1 + 0xc);
     } else {
-        p = (int *)(lbl_802E3B10 + *(u8 *)(param_1 + 0xef) * 0xbc);
+        p = (int *)(dspStudio + *(u8 *)(param_1 + 0xef) * 0xbc);
         p[0x12] = *(int *)(param_1 + 0xc);
     }
     if (*(u32 *)(param_1 + 0xc) != 0) {
@@ -24,7 +24,7 @@ extern "C" void fn_80153460(int param_1)
     *(u8 *)(param_1 + 0xec) = 0;
 }
 
-extern "C" int fn_801534C0(int param_1, u8 *param_2)
+extern "C" int salAddStudioInput(int param_1, u8 *param_2)
 {
     char *e;
     u32 v;
@@ -49,7 +49,7 @@ extern "C" int fn_801534C0(int param_1, u8 *param_2)
     return 0;
 }
 
-extern "C" int fn_80153568(int param_1, int param_2)
+extern "C" int salRemoveStudioInput(int param_1, int param_2)
 {
     int i;
     char *e;

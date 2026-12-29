@@ -32,6 +32,20 @@ extern "C" void fn_80021220(void) {
     fn_8011526C();
 }
 
+extern "C" s32 fn_801153EC(s32, s32, s32);
+extern "C" void fn_80021240(s32 a, s32 b, s32 c) {
+    s32 z = c;
+    s32 y = b;
+    s32 x = a;
+    switch (fn_801153EC(x, y, z)) {
+    case 1:
+        break;
+    case 2:
+        fn_80021240(x, y, z);
+        break;
+    }
+}
+
 extern "C" s32 fn_8002185C(void) {
     s32 count = 0;
     s32 i;
@@ -231,6 +245,145 @@ extern "C" s32 fn_80021DDC(s32 param_1) {
            *(s32*)(lbl_802BB0FC + param_1 * 0x4c + 0x1ac);
 }
 
+extern "C" s32 fn_80021E14(s32 rank) {
+    s32 players[4][2];
+    s32 count = 0;
+    for (s32 i = 0; i < 4; i++) {
+        u32 mask = *(u32*)(lbl_802B7CA0 + 0x3440);
+        if (mask & (1 << i)) {
+            u8* p = lbl_802BB0FC + i * 0x4c;
+            players[count][0] = i;
+            players[count][1] = *(s32*)(p + 0x1ac) + *(s32*)(p + 0x1a8) + *(s32*)(p + 0x1b0) + *(s32*)(p + 0x1c8) + *(s32*)(p + 0x1cc);
+            count++;
+        }
+    }
+    if (count > 0) {
+        for (s32 end = count - 1; end > 0; end--) {
+            for (s32 j = 0; j < end; j++) {
+                if (players[j][1] < players[j + 1][1]) {
+                    s32 tmp = players[j][0];
+                    players[j][0] = players[j + 1][0];
+                    players[j + 1][0] = tmp;
+                    tmp = players[j][1];
+                    players[j][1] = players[j + 1][1];
+                    players[j + 1][1] = tmp;
+                }
+            }
+        }
+        if (rank >= count) {
+            rank = count - 1;
+        }
+        return players[rank][0];
+    }
+    return 0;
+}
+
+extern "C" s32 fn_80021F70(s32 rank) {
+    s32 players[4][2];
+    s32 count = 0;
+    for (s32 i = 0; i < 4; i++) {
+        if (*(u32*)(lbl_802B7CA0 + 0x3448) & (1 << i)) {
+            u8* p = lbl_802BB0FC + i * 0x4c;
+            players[count][0] = i;
+            players[count][1] = *(s32*)(p + 0x1ac) + *(s32*)(p + 0x1a8) + *(s32*)(p + 0x1b0) +
+                                *(s32*)(p + 0x1c8) + *(s32*)(p + 0x1cc);
+            count++;
+        }
+    }
+    if (count > 0) {
+        for (s32 end = count - 1; end > 0; end--) {
+            for (s32 j = 0; j < end; j++) {
+                if (players[j][1] < players[j + 1][1]) {
+                    s32 tmp = players[j][0];
+                    players[j][0] = players[j + 1][0];
+                    players[j + 1][0] = tmp;
+                    tmp = players[j][1];
+                    players[j][1] = players[j + 1][1];
+                    players[j + 1][1] = tmp;
+                }
+            }
+        }
+        if (rank >= count) rank = count - 1;
+        return players[rank][0];
+    }
+    return 0;
+}
+
+extern "C" s32 fn_800220CC(s32 player, int ties)
+{
+    s32 players[4][2];
+    s32 count = 0;
+    for (s32 i = 0; i < 4; i++) {
+        u32 mask = *(u32*)(lbl_802B7CA0 + 0x3440);
+        if (mask & (1 << i)) {
+            players[count][0] = i;
+            players[count][1] = fn_80021DDC(i);
+            count++;
+        }
+    }
+    if (count > 0) {
+        for (s32 end = count - 1; end > 0; end--) {
+            for (s32 j = 0; j < end; j++) {
+                if (players[j][1] < players[j+1][1]) {
+                    s32 tmp = players[j][0];
+                    players[j][0] = players[j+1][0];
+                    players[j+1][0] = tmp;
+                    tmp = players[j][1];
+                    players[j][1] = players[j+1][1];
+                    players[j+1][1] = tmp;
+                }
+            }
+        }
+        s32 rank = 0;
+        for (s32 i = 0; i < count; i++) {
+            if (ties) {
+                if (i && players[i][1] != players[i-1][1]) rank = i;
+                if (player == players[i][0]) return rank;
+            } else if (player == players[i][0]) {
+                return i;
+            }
+        }
+    }
+    return 0;
+}
+
+extern "C" s32 fn_80022280(s32 player, int ties)
+{
+    s32 players[4][2];
+    s32 count = 0;
+    for (s32 i = 0; i < 4; i++) {
+        if ((1 << i) & *(u32*)(lbl_802B7CA0 + 0x3448)) {
+            players[count][0] = i;
+            players[count][1] = fn_80021DDC(i);
+            count++;
+        }
+    }
+    if (count > 0) {
+        for (s32 end = count - 1; end > 0; end--) {
+            for (s32 j = 0; j < end; j++) {
+                if (players[j][1] < players[j+1][1]) {
+                    s32 tmp = players[j][0];
+                    players[j][0] = players[j+1][0];
+                    players[j+1][0] = tmp;
+                    tmp = players[j][1];
+                    players[j][1] = players[j+1][1];
+                    players[j+1][1] = tmp;
+                }
+            }
+        }
+        s32 rank = 0;
+        for (s32 i = 0; i < count; i++) {
+            if (ties) {
+                if (i && players[i][1] != players[i-1][1]) rank = i;
+                if (player == players[i][0]) return rank;
+            } else if (player == players[i][0]) {
+                return i;
+            }
+        }
+    }
+    return 0;
+}
+
 extern "C" void fn_80022434(void) {}
 
 extern "C" BOOL dNpc_setAnm(void* p, void* a, void* b, void* c, f32 f1, f32 f2, f32 f3, f32 f4) {
@@ -242,17 +395,35 @@ extern "C" BOOL dNpc_setAnm(void* p, void* a, void* b, void* c, f32 f1, f32 f2, 
     return ret;
 }
 
-extern void* lbl_802FF0BC;
-extern "C" int fn_8004D308(void* a, s32 b, s32 c, void* d, void* e, void* f, s32 g, s32 h, s32 i, s32 j, s32 k);
-extern "C" void fn_800224D4(void* p, s32 param_2) {
-    if (lbl_802FF0BC != 0) {
-        fn_8004D308(lbl_802FF0BC, 8, 0x2d, p, 0, (void*)param_2, 0xff, 0, 0, 0, 0);
+#include "Navi/d_particle.h"
+// Starts the three particles 0x2D to 0x2F, which make up one effect, at `pos`. `scale` points to their
+// scale (three floats), or is 0 for the default.
+extern "C" void dNavi_setParticles2Dto2F(void* pos, s32 scale) {
+    if (g_dPa_control != 0) {
+        dPa_control_set(g_dPa_control, 8, 0x2d, pos, 0, (void*)scale, NAVI_PA_ALPHA_OPAQUE, 0, 0, 0, 0);
     }
-    if (lbl_802FF0BC != 0) {
-        fn_8004D308(lbl_802FF0BC, 8, 0x2e, p, 0, (void*)param_2, 0xff, 0, 0, 0, 0);
+    if (g_dPa_control != 0) {
+        dPa_control_set(g_dPa_control, 8, 0x2e, pos, 0, (void*)scale, NAVI_PA_ALPHA_OPAQUE, 0, 0, 0, 0);
     }
-    if (lbl_802FF0BC != 0) {
-        fn_8004D308(lbl_802FF0BC, 8, 0x2f, p, 0, (void*)param_2, 0xff, 0, 0, 0, 0);
+    if (g_dPa_control != 0) {
+        dPa_control_set(g_dPa_control, 8, 0x2f, pos, 0, (void*)scale, NAVI_PA_ALPHA_OPAQUE, 0, 0, 0, 0);
+    }
+}
+
+// Starts the four particles 0 to 3, which make up one effect, at `pos`. `scale` points to their
+// scale (three floats), or is 0 for the default.
+extern "C" void dNavi_setParticles00to03(void* pos, s32 scale) {
+    if (g_dPa_control != 0) {
+        dPa_control_set(g_dPa_control, 8, 0, pos, 0, (void*)scale, NAVI_PA_ALPHA_OPAQUE, 0, 0, 0, 0);
+    }
+    if (g_dPa_control != 0) {
+        dPa_control_set(g_dPa_control, 8, 1, pos, 0, (void*)scale, NAVI_PA_ALPHA_OPAQUE, 0, 0, 0, 0);
+    }
+    if (g_dPa_control != 0) {
+        dPa_control_set(g_dPa_control, 8, 2, pos, 0, (void*)scale, NAVI_PA_ALPHA_OPAQUE, 0, 0, 0, 0);
+    }
+    if (g_dPa_control != 0) {
+        dPa_control_set(g_dPa_control, 8, 3, pos, 0, (void*)scale, NAVI_PA_ALPHA_OPAQUE, 0, 0, 0, 0);
     }
 }
 

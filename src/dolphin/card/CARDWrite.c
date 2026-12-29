@@ -3,8 +3,11 @@
 static void EraseCallback(s32 chan, s32 result);
 
 /**
- * @note Address: 0x800DA2BC
- * @note Size: 0x170
+ * @brief Runs after each sector of a CARDWriteAsync has been programmed.
+ *
+ * While data remains, follows the FAT chain to the file's next block and erases it (EraseCallback then
+ * writes it). After the last sector, stamps the directory entry with the current time and writes the
+ * directory back. On an error or a cancelled write, releases the card and reports to the user's callback.
  */
 static void WriteCallback(s32 channel, s32 result)
 {
@@ -12,7 +15,7 @@ static void WriteCallback(s32 channel, s32 result)
 	CARDCallback callback;
 	CARDFatBlock* fat;
 	CARDDirectoryBlock* dir;
-	CARDDir* ent;
+	CARDDir* entry;
 	CARDFileInfo* fileInfo;
 
 	card = &__CARDBlock[channel];
@@ -20,6 +23,7 @@ static void WriteCallback(s32 channel, s32 result)
 		goto error;
 	}
 
+	// CARDCancel makes the remaining length negative.
 	fileInfo = card->fileInfo;
 	if (fileInfo->length < 0) {
 		result = CARD_RESULT_CANCELED;
@@ -29,13 +33,14 @@ static void WriteCallback(s32 channel, s32 result)
 	fileInfo->length -= card->sectorSize;
 	if (fileInfo->length <= 0) {
 		dir               = __CARDGetDirBlock(card);
-		ent               = &dir->entries[fileInfo->fileNo];
-		ent->time         = (u32)OSTicksToSeconds(OSGetTime());
+		entry             = &dir->entries[fileInfo->fileNo];
+		entry->time       = (u32)OSTicksToSeconds(OSGetTime());
 		callback          = card->apiCallback;
 		card->apiCallback = nullptr;
 		result            = __CARDUpdateDir(channel, callback);
 
 	} else {
+		// Each FAT entry holds the number of the block that follows it in the file.
 		fat = __CARDGetFatBlock(card);
 		fileInfo->offset += card->sectorSize;
 		fileInfo->iBlock = ((u16*)fat)[fileInfo->iBlock];
@@ -88,16 +93,22 @@ error:
 }
 
 /**
- * @note Address: 0x800DA4DC
- * @note Size: 0x114
+ * @brief Starts writing `length` bytes from `buffer` to an open file, `offset` bytes from its start.
+ *
+ * Both `length` and `offset` must be multiples of the card's sector size. Only erases the first sector here;
+ * EraseCallback and WriteCallback then take turns, sector by sector, until everything is written. `callback`
+ * (may be null) gets the final result, but only if this function succeeds.
+ *
+ * @return a CARD_RESULT_* code, negative if the write couldn't be started.
  */
 s32 CARDWriteAsync(CARDFileInfo* fileInfo, void* buffer, s32 length, s32 offset, CARDCallback callback)
 {
 	CARDControl* card;
 	s32 result;
 	CARDDirectoryBlock* dir;
-	CARDDir* ent;
+	CARDDir* entry;
 
+	// Finds the block at the offset and takes hold of the card.
 	result = __CARDSeek(fileInfo, length, offset, &card);
 	if (result < 0) {
 		return result;
@@ -108,12 +119,13 @@ s32 CARDWriteAsync(CARDFileInfo* fileInfo, void* buffer, s32 length, s32 offset,
 	}
 
 	dir    = __CARDGetDirBlock(card);
-	ent    = &dir->entries[fileInfo->fileNo];
-	result = __CARDIsWritable(card, ent);
+	entry  = &dir->entries[fileInfo->fileNo];
+	result = __CARDIsWritable(card, entry);
 	if (result < 0) {
 		return __CARDPutControlBlock(card, result);
 	}
 
+	// The card is written by DMA, which reads main memory and not the cache.
 	DCStoreRange(buffer, (u32)length);
 	card->apiCallback = callback ? callback : __CARDDefaultApiCallback;
 	card->buffer      = buffer;

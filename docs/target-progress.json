@@ -3,14 +3,14 @@
     "name": "USA (Rev 0)",
     "id": "G4SE01",
     "code": [
-      3830164,
+      4208796,
       4442032
     ],
     "functions": [
-      11312,
+      11469,
       11558
     ],
-    "date": "2026-12-26",
+    "date": "2026-12-29",
     "executable": "main.dol",
     "partial": false,
     "verification": "verified"
@@ -19,14 +19,14 @@
     "name": "Japan",
     "id": "G4SJ01",
     "code": [
-      3595128,
+      3877096,
       4444796
     ],
     "functions": [
-      11111,
+      11245,
       11560
     ],
-    "date": "2026-12-26",
+    "date": "2026-12-29",
     "executable": "main.dol",
     "partial": false,
     "verification": "verified"
@@ -35,14 +35,14 @@
     "name": "Europe",
     "id": "G4SP01",
     "code": [
-      3643312,
+      3930820,
       4550164
     ],
     "functions": [
-      11083,
+      11211,
       11586
     ],
-    "date": "2026-12-26",
+    "date": "2026-12-29",
     "executable": "main.dol",
     "partial": false,
     "verification": "verified"
@@ -51,14 +51,14 @@
     "name": "Navi Trackers (Japan)",
     "id": "G4SJ01_NT",
     "code": [
-      410568,
+      627872,
       2018048
     ],
     "functions": [
-      4671,
+      5350,
       8121
     ],
-    "date": "2026-12-26",
+    "date": "2026-12-29",
     "executable": "framework.dol",
     "partial": false,
     "verification": "verified"

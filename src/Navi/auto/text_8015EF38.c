@@ -31,7 +31,7 @@ extern "C" void* fn_8015EF38(void* param_1, s16 param_2) {
 extern u8 lbl_80297AB0[];
 #pragma push
 #pragma use_lmw_stmw off
-extern "C" void* fn_8015EF8C(u8* p, u32 a, u32 b, u32 c, u8 d, u8 e) {
+extern "C" void* JKRAramBlock_construct(u8* p, u32 a, u32 b, u32 c, u8 d, u8 e) {
     *(void**)p = lbl_80297AB0;
     fn_80166B58(p + 4, p);
     *(u32*)(p + 0x14) = a;
@@ -115,6 +115,60 @@ extern "C" void fn_8015F228(void) {
     fn_8015F400();
 }
 
+extern "C" void OSLockMutex(void*);
+extern "C" void OSUnlockMutex(void*);
+extern "C" void OSReport(const char*, ...);
+extern "C" void fn_8011C9EC(const char*, int, const char*, ...);
+extern "C" u8* fn_8015F520(u8*);
+extern "C" void* fn_8015F590(u8*, s16);
+extern "C" void fn_801BDEE4(void*, void*, int);
+extern "C" int JSUPtrList_append(void*, void*);
+extern char lbl_80297AC0[];
+extern char lbl_802FE250[4];
+extern u8 lbl_802EE2B0[];
+extern u8 lbl_802EE2A4[];
+extern u8 lbl_802979D8[];
+extern void* JKRHeap_sSystemHeap;
+#pragma use_lmw_stmw off
+extern "C" int fn_8015F248(u32 mode, u32 src, u32 dst, u32 size, void* block) {
+    char* strings = lbl_80297AC0;
+    void* reply;
+    void** msg;
+    u32 direction = mode;
+    OSLockMutex(lbl_802EE2B0);
+    OSLockMutex(lbl_802EE2B0);
+    if ((src & 31) || (dst & 31)) {
+        OSReport(strings, mode);
+        OSReport(strings + 0x10, src);
+        OSReport(strings + 0x20, dst);
+        OSReport(strings + 0x34, size);
+        fn_8011C9EC(strings + 0x44, 108, lbl_802FE250, strings + 0x58);
+    }
+    msg = (void**)fn_8015A9A8(8, JKRHeap_sSystemHeap, -4);
+    u8* cmd = (u8*)fn_8015A9A8(0x98, JKRHeap_sSystemHeap, -4);
+    if (cmd)
+        cmd = fn_8015F520(cmd);
+    *(u32*)(cmd + 0x40) = mode;
+    *(u32*)(cmd + 0x48) = src;
+    *(u32*)(cmd + 0x4c) = dst;
+    *(void**)(cmd + 0x50) = block;
+    *(u32*)(cmd + 0x44) = size;
+    *(u32*)(cmd + 0x58) = 0;
+    *(u32*)msg = 1;
+    msg[1] = cmd;
+    fn_801BDE1C(lbl_802979D8, msg, 1);
+    if (*(u32*)(cmd + 0x58))
+        JSUPtrList_append(lbl_802EE2A4, cmd + 0x20);
+    OSUnlockMutex(lbl_802EE2B0);
+    OSLockMutex(lbl_802EE2B0);
+    fn_801BDEE4(cmd + 0x68, &reply, 1);
+    fn_80166FC4(lbl_802EE2A4, cmd + 0x20);
+    OSUnlockMutex(lbl_802EE2B0);
+    fn_8015F590(cmd, 1);
+    OSUnlockMutex(lbl_802EE2B0);
+    return 1;
+}
+#pragma use_lmw_stmw reset
 extern "C" void fn_8015F478(u8* p) {
     if (*(s32*)(p + 0x40) == 1) {
         DCInvalidateRange(*(void**)(p + 0x4c), *(u32*)(p + 0x44));

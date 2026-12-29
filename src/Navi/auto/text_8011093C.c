@@ -1,4 +1,4 @@
-#include "Navi/m_Do_hostIO.h"
+#include "types.h"
 #include "Navi/d_staffRoll.h"
 struct VObj_800A1A64 {
     virtual void v0();
@@ -27,11 +27,35 @@ extern "C" s32 fn_8002F2E0(s32 a);
 extern "C" s32 StaffRollScreen_fadeFilter(u8* self, s16 a, u8 b, u32 c, u32 d);
 extern f32 lbl_8030134C;
 extern u8 g_staffRollHIO[];
-extern void* lbl_802FF278;
+extern void* JFWDisplay_sManager;
 extern u8 lbl_802FF140;
 extern f32 lbl_80301340;
 extern "C" void fn_80060794(void*, void*, void*, void*);
 extern "C" f32 fn_801118D8(u8* self, u8 b, s16 a);
+struct Unk802C5B7C {
+    u8 pad0[4];
+    s8 unk4;
+    u8 pad5[3];
+    u32 unk8;
+};
+struct VObj_8011103C {
+    virtual void v0();
+    virtual void v1();
+    virtual void move(f32, f32);
+};
+struct VObj_80111840A {
+    virtual void v0(s32);
+};
+struct VObj_80111840B {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+};
 struct VObj_801116EC {
     virtual void m0();
     virtual void m1(s32 a);
@@ -42,8 +66,10 @@ struct VObj_801116EC {
     virtual void m6();
     virtual void m7(s32 a);
 };
-extern "C" void fn_8003ABDC(void*, u32, u32, s32, s32);
-extern "C" void fn_8003ABF0(void*, u32, s32, u32, s32, s32, s32, s32);
+extern "C" void NaviMessage_setPicturePanes(void*, u32, u32, s32, s32);
+extern "C" void NaviMessage_writeText(void*, u32, s32, u32, s32, s32, s32, s32);
+extern f32 lbl_80301344;
+extern f32 lbl_80301348;
 #pragma push
 #pragma use_lmw_stmw off
 // Resets the credits to their start: the filter pane on the fade-in's first frame, the first messages
@@ -55,10 +81,10 @@ extern "C" void StaffRollScreen_reset(StaffRollScreen* self) {
     self->page = 1;
     self->messageNo = STAFF_ROLL_FIRST_MESSAGE;
     self->lastMessageNo = STAFF_ROLL_LAST_MESSAGE;
-    fn_8003ABDC(self->message, 0, 0, 0, 0);
+    NaviMessage_setPicturePanes(self->message, 0, 0, 0, 0);
     for (int page = 0; page < STAFF_ROLL_PAGE_NUM; page++) {
         for (int line = 0; line < STAFF_ROLL_LINE_NUM; line++) {
-            fn_8003ABF0(self->message, (u32)self->lineBuffers[page][line], 0, (u32)self->linePanes[page][line], 0, self->messageNo, 0, 0);
+            NaviMessage_writeText(self->message, (u32)self->lineBuffers[page][line], 0, (u32)self->linePanes[page][line], 0, self->messageNo, 0, 0);
             self->messageNo++;
         }
     }
@@ -107,7 +133,7 @@ extern "C" void fn_801115C4(u8* self) {
         } else {
             self[0x11c] = 0x3c;
             b = self[0x11c];
-            piVar1 = *(void**)((u8*)lbl_802FF278 + 4);
+            piVar1 = *(void**)((u8*)JFWDisplay_sManager + 4);
             if (piVar1 != nullptr) {
                 void** vt = *(void***)piVar1;
                 ((void (*)(void*, u8))vt[4])(piVar1, b);
@@ -127,7 +153,7 @@ extern "C" void fn_80111648(u8* p) {
         lbl_802FF140 = 0;
         p[0x11c] = 0x1e;
         u8 t = p[0x11c];
-        VObj_801116EC* obj = *(VObj_801116EC**)((u8*)lbl_802FF278 + 4);
+        VObj_801116EC* obj = *(VObj_801116EC**)((u8*)JFWDisplay_sManager + 4);
         if (obj != 0) {
             obj->m1(t);
         }
@@ -176,6 +202,8 @@ extern "C" void fn_801117DC(u8* p) {
     }
 }
 
+extern u8 g_mDoHIO_root[];
+extern "C" void mDoHIO_deleteChild(void*, s8);
 // Deletes the staff roll's J2DScreen and frees the archive's resources. The last screen alive also takes the
 // tuning values off the HIO debug tool.
 extern "C" void StaffRollScreen_delete(StaffRollScreen* self) {
@@ -187,7 +215,7 @@ extern "C" void StaffRollScreen_delete(StaffRollScreen* self) {
     s8 childNo = ((StaffRollHIO*)g_staffRollHIO)->childNo;
     if (childNo >= 0) {
         if (--((StaffRollHIO*)g_staffRollHIO)->useCount == 0) {
-            mDoHIO_deleteChild(&g_mDoHIO_root.subRoot, childNo);
+            mDoHIO_deleteChild(g_mDoHIO_root + 4, childNo);
             ((StaffRollHIO*)g_staffRollHIO)->childNo = -1;
         }
     }

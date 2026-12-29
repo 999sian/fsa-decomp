@@ -5,7 +5,7 @@ extern "C" int fn_801465D0(void) {
 	extern unsigned char lbl_802FF3B0;
 	extern unsigned char* lbl_802FF3E0;
 	extern unsigned int fn_8014DDC0(void);
-	extern void fn_8014CF34(unsigned char*);
+	extern void macSetExternalKeyoff(unsigned char*);
 	int result = 0;
 	if (lbl_802FF3B0 != 0) {
 		unsigned int id;
@@ -13,7 +13,7 @@ extern "C" int fn_801465D0(void) {
 		for (id = fn_8014DDC0(); id != 0xffffffff; id = *(unsigned int*)(lbl_802FF3E0 + (idx * 0x404 + 0xec))) {
 			idx = id & 0xff;
 			if (id == *(unsigned int*)(lbl_802FF3E0 + (idx * 0x404 + 0xf4))) {
-				fn_8014CF34(lbl_802FF3E0 + idx * 0x404);
+				macSetExternalKeyoff(lbl_802FF3E0 + idx * 0x404);
 				result = 1;
 			}
 		}
