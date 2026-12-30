@@ -385,9 +385,9 @@ void Actor_FindNearestPlayer(void*, s32, void*, void*, void*, void*, s32, s32);
 void Players_OfferInteractionInArea(void*, s32, s32, s32, s32);
 s32 Talk_GetRequestingPlayer(s32);
 u8 fn_802300EC(s32);
-u8 fn_8038AD24(s32, s32, s32, s32, JGeometry::TVec3f, s32);
-void fn_8022FE80(s32, s32, s32, s32, s32);
-u8 fn_803865B8(s32);
+u8 Msg_OpenMessage(s32, s32, s32, s32, JGeometry::TVec3f, s32);
+void PlayerMgr_OfferInteraction(s32, s32, s32, s32, s32);
+u8 Msg_StepMessageWindow(s32);
 void fn_80384C58(s32, s32);
 s32 fn_8037EFB4(s32);
 void fn_80230534(s32);
@@ -431,7 +431,7 @@ static inline bool tlwpApproach(char* q, const TlwpVec& target) {
 static inline u8 tlwpSendPosition(char* p, const s32* table, const JGeometry::TVec3f& pos) {
     s32 handle=*(s32*)(p+0x198);
     s32 room=*(s32*)(p+4);
-    return fn_8038AD24(*(s32*)(p+0x244), table[*(s32*)(p+0x254)], handle, room, pos, 0x100);
+    return Msg_OpenMessage(*(s32*)(p+0x244), table[*(s32*)(p+0x254)], handle, room, pos, 0x100);
 }
 
 
@@ -480,8 +480,8 @@ extern "C" void fn_801B56A0(char* p) {
         if (!tlwpSendPosition(p, sTlwpMessages, pos)) break;
         *(s32*)(p + 0x230) = 2;
     case 2:
-        fn_8022FE80(*(s32*)(p + 0x244), *(s32*)(p + 4), *(s32*)(p + 0x198), 0, 0);
-        if (fn_803865B8(*(s32*)(p + 0x244))) {
+        PlayerMgr_OfferInteraction(*(s32*)(p + 0x244), *(s32*)(p + 4), *(s32*)(p + 0x198), 0, 0);
+        if (Msg_StepMessageWindow(*(s32*)(p + 0x244))) {
             fn_80384C58(*(s32*)(p + 0x244), *(s32*)(p + 0x198));
             switch (fn_8037EFB4(*(s32*)(p + 0x244))) {
             case 0:

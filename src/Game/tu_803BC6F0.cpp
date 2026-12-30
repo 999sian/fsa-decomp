@@ -4300,13 +4300,19 @@ extern "C" void fn_803CC760(u8* p) {
 
     *(s16*)(p + 0xd8) = *(s16*)(p + 0xd8) + 1;
     if (*(s16*)(p + 0xd8) > start) {
-        ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x14), time, 0, lbl_80543458, lbl_80543498);
+        struct Transition {
+        static inline void update(u8* p, int time) {
+((Fn5Fn)fn_80402B10)(*(void**)(p + 0x14), time, 0, lbl_80543458, lbl_80543498);
         PaneState_FadeAlpha(*(void**)(p + 0x14), time, *(u8*)(*(u8**)(p + 0x14) + 0x28), 0);
         ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x18), time, 0, lbl_80543458, lbl_80543498);
         PaneState_FadeAlpha(*(void**)(p + 0x18), time, *(u8*)(*(u8**)(p + 0x18) + 0x28), 0);
         ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x1c), time, 0, lbl_80543458, lbl_80543498);
         PaneState_FadeAlpha(*(void**)(p + 0x1c), time, *(u8*)(*(u8**)(p + 0x1c) + 0x28), 0);
-        B::bind(p, 4, sPanelNames, 0x51, 0x132);
+                }
+    };
+    Transition::update(p, time);
+
+    B::bind(p, 4, sPanelNames, 0x51, 0x132);
         B::bind(p, 8, sPanelFrontNames, 0x13, 0x183);
     }
 

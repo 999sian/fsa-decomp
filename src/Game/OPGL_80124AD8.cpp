@@ -169,7 +169,7 @@ extern "C" void* GetAreaManager(void);
 extern "C" void setRoomSwitch(void*, s32, s32, s32);
 extern "C" s32 fn_80123E80(u8*, s32);
 extern "C" void* ResolveLinkedPlayerIndex(void);
-extern "C" void fn_8022FE80(void*, s32, s32, s32, s32);
+extern "C" void PlayerMgr_OfferInteraction(void*, s32, s32, s32, s32);
 extern "C" void fn_8022FF8C(s32, void*, s32, s32, s32, s32);
 extern "C" u8 Talk_IsFinished(s32, s32);
 extern "C" void Camera_AddFocusPoint(void*, void*);
@@ -188,7 +188,7 @@ extern "C" u8 fn_801D208C(void*);
 extern "C" u8 fn_801227D4(void*);
 extern "C" s32 fn_801F68E0(void*);
 extern "C" u8 fn_8038BD08(s32, s32, s32, void*, s32);
-extern "C" u8 fn_803865B8(s32);
+extern "C" u8 Msg_StepMessageWindow(s32);
 extern "C" void Talk_TryFinish(s32);
 extern "C" void fn_80124CA8(u8* p, u32 param) {
     *(u8*)(p + 0x330) = 0;
@@ -386,7 +386,7 @@ extern "C" void fn_80124EA4(u8* this_) {
             *(f32*)(o + 0x1d8) = b;
         }
             fn_8012285C(this_);
-            fn_8022FE80(ResolveLinkedPlayerIndex(), *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 0, 0);
+            PlayerMgr_OfferInteraction(ResolveLinkedPlayerIndex(), *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 0, 0);
             fn_8012285C(this_);
             if (Talk_IsFinished((s32)ResolveLinkedPlayerIndex(), *(s32*)(this_ + 0x198))) {
                 self->v1b(*(s32*)(this_ + 0x3d0));
@@ -496,7 +496,7 @@ extern "C" void fn_80124EA4(u8* this_) {
         }
         break;
     case 15:
-        fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 0, 0);
+        PlayerMgr_OfferInteraction(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 0, 0);
         *(s32*)(this_ + 0x3c4) += 1;
         if (*(s32*)(this_ + 0x3c4) < 0x5a) {
             break;
@@ -511,8 +511,8 @@ extern "C" void fn_80124EA4(u8* this_) {
         }
         break;
     case 16:
-        fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
-        if (fn_803865B8(0)) {
+        PlayerMgr_OfferInteraction(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
+        if (Msg_StepMessageWindow(0)) {
             Talk_TryFinish(0);
             self->v1b(0xd);
         }
@@ -562,9 +562,9 @@ extern "C" int fn_80125648(void* this_) {
 extern "C" void* fn_8012FF9C(void);
 extern "C" u8 fn_80130030(void*, s32);
 extern "C" void* ResolveLinkedPlayerIndex(void);
-extern "C" void fn_8022FE80(void*, s32, s32, s32, s32);
+extern "C" void PlayerMgr_OfferInteraction(void*, s32, s32, s32, s32);
 extern "C" s32 Talk_GetRequestingPlayer(s32);
-extern "C" u8 fn_8038AD24(s32, s32, s32, s32, Vec*, s32);
+extern "C" u8 Msg_OpenMessage(s32, s32, s32, s32, Vec*, s32);
 extern "C" int fn_80125668(void* this_, s32 param_2) {
     struct VObj {
         virtual void v00();
@@ -608,13 +608,13 @@ extern "C" int fn_80125668(void* this_, s32 param_2) {
             break;
         default:
             fn_8012285C(this_);
-            fn_8022FE80(ResolveLinkedPlayerIndex(), *(s32*)((char*)this_ + 0x4), *(s32*)((char*)this_ + 0x198), 0, 0);
+            PlayerMgr_OfferInteraction(ResolveLinkedPlayerIndex(), *(s32*)((char*)this_ + 0x4), *(s32*)((char*)this_ + 0x198), 0, 0);
             s32 r = Talk_GetRequestingPlayer(*(s32*)((char*)this_ + 0x198));
             if (r >= 0) {
                 s32 handle = *(s32*)((char*)this_ + 0x198);
                 s32 room = *(s32*)((char*)this_ + 0x4);
                 JGeometry::TVec3<f32> v(*(Vec*)((char*)this_ + 0xc));
-                if (fn_8038AD24(r, 0x442, handle, room, &v, 0x28)) {
+                if (Msg_OpenMessage(r, 0x442, handle, room, &v, 0x28)) {
                     *(s32*)((char*)this_ + 0x3d0) = *(s32*)((char*)this_ + 0x33c);
                     ((VObj*)this_)->v19(3);
                 }

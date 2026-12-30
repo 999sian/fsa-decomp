@@ -1,15 +1,36 @@
 void G4SJ01_InitOamBuffers(void);
-extern struct State14F0 {
- u16 a,b,c,d; u8 pad[26]; u16 x; u8 pad2[8],v,w,pad3[4]; s8 i; u8 j,k,l,m,n,pad4[5],count,pad5[8]; s8 f,g,h,t,u;
-} gClientState;
+extern struct DisplayResetState gClientState;
 extern u8 D_030046B0;
-void G4SJ01_ResetDisplayAndOam(void){
- struct State14F0 *p=&gClientState;
- p->a=0x1200;p->c=0;p->v=16;p->w=16;p->d=0;
- *(u8 *)&p->g|=128; D_030046B0=0;p->h&=~32;
- p->j=255;p->i=-1;p->h&=~4;p->h|=2;p->g&=~3;
- p->k=15;p->l=0;p->m=0;p->n=0;p->x=0;
- p->t&=~16;p->t&=~32;p->h&=~8;p->g&=~48;
- p->f&=~112;p->t&=~64;p->u&=~1;
- G4SJ01_InitOamBuffers();
+
+/* Restore BG1 and sprite display defaults, then initialize both OAM buffers. */
+void G4SJ01_ResetDisplayAndOam(void)
+{
+    struct DisplayResetState *state = &gClientState;
+
+    state->displayControl = DISPLAY_BG1 | DISPLAY_OBJ;
+    state->blendControl = 0;
+    state->alphaA = 16;
+    state->alphaB = 16;
+    state->brightness = 0;
+    *(u8 *)&state->displayFlags |= 0x80;
+    D_030046B0 = 0;
+    state->transferFlags &= ~0x20;
+    state->mode = 0xFF;
+    state->paletteMode = -1;
+    state->transferFlags &= ~4;
+    state->transferFlags |= 2;
+    state->displayFlags &= ~3;
+    state->icon = 15;
+    state->meterValue = 0;
+    state->unk36 = 0;
+    state->meterCapacity = 0;
+    state->counter = 0;
+    state->animationFlags &= ~0x10;
+    state->animationFlags &= ~0x20;
+    state->transferFlags &= ~8;
+    state->displayFlags &= ~0x30;
+    state->effects &= ~0x70;
+    state->animationFlags &= ~0x40;
+    state->flags4A &= ~1;
+    G4SJ01_InitOamBuffers();
 }

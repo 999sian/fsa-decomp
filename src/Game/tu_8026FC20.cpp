@@ -2484,7 +2484,7 @@ void* Player_IsButtonHeld(char*, s32);
 u8 fn_8022BC38(s32, s32, void*);
 Vec* GetPlayerPosition(s32);
 u8 fn_80234D94(s32);
-u8 fn_8023B0F4(s32, void*, s32, s32, f32);
+u8 Player_CheckAreaByIndex(s32, void*, s32, s32, f32);
 extern u8* gGraphicsMgr;
 extern const f32 lbl_805402F0, lbl_805402F4, lbl_805402C0, lbl_805402C4, lbl_805402D8, lbl_80540300;
 extern const f64 lbl_805402F8;
@@ -2804,7 +2804,7 @@ void fn_80277F98(char* p) {
                 }
                 for (s32 i = 0; i < 4; i++) {
                     if (i != S32(p, 0x4) && (U8(gGameContext, 0x82) & (u8)(1 << i)) &&
-                        fn_8023B0F4(i, box, S32(p, 0x3b4), 0, lbl_8054028C)) {
+                        Player_CheckAreaByIndex(i, box, S32(p, 0x3b4), 0, lbl_8054028C)) {
                         S32(p, 0xd08) = i;
                         PlayPlayerSound(p, 0x2004b);
                         break;

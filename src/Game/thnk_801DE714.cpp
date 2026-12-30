@@ -5,7 +5,7 @@
 #include "math.h"
 extern "C" void fn_801DF9D8(void*, void*);
 extern "C" void fn_801E002C(void*, void*);
-extern "C" void fn_801E1AB4(void*, u8);
+extern "C" void Thnk_CreateHeldRupee(void*, u8);
 extern "C" void fn_801E2D88(void*);
 extern "C" s32 fn_802375B0(s32);
 extern "C" s32 Player_IsAvailable(s32);
@@ -13,13 +13,13 @@ extern "C" s32 Game_CountActivePlayers(void*);
 extern void* gGameContext;
 extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u8 fn_802308E0(s32);
-extern "C" u8 fn_8038AD24(s32,s32,s32,s32,void*,s32);
-extern "C" void fn_8023061C(s32,s32);
+extern "C" u8 Msg_OpenMessage(s32,s32,s32,s32,void*,s32);
+extern "C" void Players_SetGroupHoldMode(s32,s32);
 extern "C" u8 fn_801D0DD4(void*);
 extern "C" s32 Actor_FindPlayerInRange(void*,void*,f32);
 extern "C" s32 Actor_GetDirToPlayer(void*,void*,s32,s32);
 extern "C" void ApproachByStep(void*,f32,f32);
-extern "C" u8 fn_803865B8(s32);
+extern "C" u8 Msg_StepMessageWindow(s32);
 extern "C" s32 fn_8037EFB4(s32);
 extern "C" s32 fn_80236228(s32);
 extern "C" u8 fn_8038470C(s32,s32);
@@ -38,7 +38,7 @@ extern "C" void fn_8021835C(void* this_);
 extern "C" u8 fn_801CCF7C(void);
 extern "C" void* GetActorPool();
 extern "C" void Thnk_SetState(void* this_, s32 state);
-extern "C" void fn_8021FDB8(void* this_);
+extern "C" void Thnk_PositionHeldRupee(void* this_);
 extern "C" const f32 lbl_8053F488;
 extern "C" const f32 lbl_8053F4AC;
 extern "C" s32 ActorPool_FindRupeeKind8To11(void* mgr, void* a, s32 b);
@@ -82,7 +82,7 @@ extern "C" u8 fn_801CD290(s32 owner);
 extern "C" s32 GetOppositeDir(s32 owner);
 extern "C" u8 fn_801E3250(s32 owner, s32 flag);
 extern "C" u8 AnmSeqCtrl_IsEndStop(void* p);
-extern "C" void fn_8022FE80(s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void PlayerMgr_OfferInteraction(s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" u8 fn_801E2F40(void* this_);
 extern "C" void fn_801E2EE4(void* this_);
 extern "C" void fn_801F7AB8(void* base, s32 a, s32 b);
@@ -507,12 +507,12 @@ extern "C" void fn_801DEA70(void* this_) {
             if(playerRoom!=room)break;
             if(!(fabs(((f32*)GetPlayerPosition(*(s32*)(p+0x2a8)))[0]-*(f32*)(p+0xc))<lbl_8053F498))break;
             if(!(fabs(((f32*)GetPlayerPosition(*(s32*)(p+0x2a8)))[1]-*(f32*)(p+0x10))<lbl_8053F498))break;
-            fn_8022FE80(*(s32*)(p+0x2a8),*(s32*)(p+4),*(s32*)(p+0x198),0,0);
+            PlayerMgr_OfferInteraction(*(s32*)(p+0x2a8),*(s32*)(p+4),*(s32*)(p+0x198),0,0);
             if(*(s32*)(p+0x2a8)!=Talk_GetRequestingPlayer(*(s32*)(p+0x198)))break;
             if(!fn_802308E0(*(s32*)(p+0x2a8)))break;
             f32 v[3];v[0]=lbl_8053F480;v[1]=lbl_8053F480;v[2]=lbl_8053F480;
-            if(fn_8038AD24(*(s32*)(p+0x2a8),0xf0,*(s32*)(p+0x198),*(s32*)(p+4),v,4))Thnk_SetState(this_,15);
-            else fn_8023061C(*(s32*)(p+0x2a8),0);
+            if(Msg_OpenMessage(*(s32*)(p+0x2a8),0xf0,*(s32*)(p+0x198),*(s32*)(p+4),v,4))Thnk_SetState(this_,15);
+            else Players_SetGroupHoldMode(*(s32*)(p+0x2a8),0);
         } else {
             if(*(s32*)(p+0x2bc)>=0 || (*(u32*)(p+0x230)&0x4000) || !found)break;
             f32 dx=*(f32*)((char*)found+0xc)-*(f32*)(p+0xc);
@@ -570,19 +570,19 @@ extern "C" void fn_801DEA70(void* this_) {
         }else Thnk_SetState(this_,0);
         break;
     case 15:
-        if(!fn_803865B8(*(s32*)(p+0x2a8)))break;
+        if(!Msg_StepMessageWindow(*(s32*)(p+0x2a8)))break;
         if(fn_8037EFB4(*(s32*)(p+0x2a8))==0) {
             if(fn_80236228(*(s32*)(p+0x2a8))<20){if(fn_8038470C(*(s32*)(p+0x2a8),0xf1))Thnk_SetState(this_,17);}
             else {if(fn_80384C58(*(s32*)(p+0x2a8),*(s32*)(p+0x198)))Thnk_SetState(this_,18);}
         }else {if(fn_8038470C(*(s32*)(p+0x2a8),0xf2))Thnk_SetState(this_,16);}
         break;
     case 16:
-        if(fn_803865B8(*(s32*)(p+0x2a8)) && fn_80384C58(*(s32*)(p+0x2a8),*(s32*)(p+0x198))){
-            fn_8023061C(*(s32*)(p+0x2a8),0);
+        if(Msg_StepMessageWindow(*(s32*)(p+0x2a8)) && fn_80384C58(*(s32*)(p+0x2a8),*(s32*)(p+0x198))){
+            Players_SetGroupHoldMode(*(s32*)(p+0x2a8),0);
             thnkLeaveField(this_);
         }break;
     case 17:
-        if(fn_803865B8(*(s32*)(p+0x2a8)) && fn_80384C58(*(s32*)(p+0x2a8),*(s32*)(p+0x198)))Thnk_SetState(this_,18);
+        if(Msg_StepMessageWindow(*(s32*)(p+0x2a8)) && fn_80384C58(*(s32*)(p+0x2a8),*(s32*)(p+0x198)))Thnk_SetState(this_,18);
         break;
     case 18:{
         s32 first,second;
@@ -591,10 +591,10 @@ extern "C" void fn_801DEA70(void* this_) {
             *(f32*)(p+0x14)=height;
             fn_80237524(*(s32*)(p+0x2a8),0x180);
             fn_8023619C(*(s32*)(p+0x2a8),-20);
-            fn_8023061C(*(s32*)(p+0x2a8),0);
+            Players_SetGroupHoldMode(*(s32*)(p+0x2a8),0);
             *(u32*)(p+0x230)&=~0x100000;
             *(u32*)(p+0x230)|=0x80000;
-            fn_801E1AB4(this_,1);
+            Thnk_CreateHeldRupee(this_,1);
             Actor_PlaySound(this_,0x5001b,0);
             thnkLeaveField(this_);
         }
@@ -843,7 +843,7 @@ extern "C" void fn_801DF9D8(void* this_, void* obj) {
 extern "C" s32 ActorPool_FindRupeeInRadius(void* mgr, void* a, f32 f, void* p5, void* p6, s32 c);
 extern f32 lbl_8053F4B4, lbl_8053F4B8, lbl_8053F498, lbl_8053F4A0;
 extern "C" void fn_8020CF7C(void*);
-extern "C" void fn_801E1AB4(void*, u8);
+extern "C" void Thnk_CreateHeldRupee(void*, u8);
 
 
 #pragma opt_propagation off
@@ -1102,7 +1102,7 @@ if(!found) {
         f32 height;
         if (thnkCanDropAtTarget(p, height)) {
             if((fn_801CCF7C()&0xff)==0)Actor_PlaySound(this_,0x50019,0);
-            fn_801E1AB4(this_,0);
+            Thnk_CreateHeldRupee(this_,0);
                     *(u32*)(p + 0x230) |= 0x4000;
         *(f32*)(p + 0x2c8) = *(f32*)(p + 0x10);
         {
@@ -1395,12 +1395,12 @@ extern "C" void fn_801E0CF4(char* actor) {
                 }
                 break;
             case 0xf: case 0x10: case 0x11:
-                fn_8022FE80(work->mPlayer, work->mRoom, *(s32*)(self+0x198), 0, 0);
+                PlayerMgr_OfferInteraction(work->mPlayer, work->mRoom, *(s32*)(self+0x198), 0, 0);
                 break;
             }
         }
 
-        fn_8021FDB8(self);
+        Thnk_PositionHeldRupee(self);
         changeState = 0;
         switch (work->mState) {
         case 0: case 5: case 6: case 7:
@@ -1694,53 +1694,57 @@ extern "C" void Thnk_SetState(void* actor, s32 nextState) {
 extern "C" void* GetActorPool(void);
 extern "C" void detach__5ActorFv(void* this_);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
-extern "C" s32 fn_8032D564(void* obj, u32 arg);
-extern "C" void fn_8021FDB8(void* this_);
-extern "C" void fn_801E1AB4(void* this_, u8 flag) {
-    u8 create = 0;
-    f32 pos[3];
-    u32 param;
-    if (flag) {
-        pos[0] = ((ThnkWork*)this_)->mPosX;
-        pos[1] = ((ThnkWork*)this_)->mPosY;
-        pos[2] = ((ThnkWork*)this_)->mPosZ;
-        param = 2;
-        create = 1;
+extern "C" s32 Rupy_GetValueByKind(void* obj, u32 arg);
+extern "C" void Thnk_PositionHeldRupee(void* this_);
+// Create a held 20-point Force Gem or replace an inactive target with a held copy.
+extern "C" void Thnk_CreateHeldRupee(void* self, u8 useDefault) {
+    u8 shouldSpawn = 0;
+    f32 spawnPos[3];
+    u32 spawnParam;
+    if (useDefault) {
+        spawnPos[0] = ((ThnkWork*)self)->mPosX;
+        spawnPos[1] = ((ThnkWork*)self)->mPosY;
+        spawnPos[2] = ((ThnkWork*)self)->mPosZ;
+        spawnParam = 2;
+        shouldSpawn = 1;
     } else {
-        ThnkWork* target = (ThnkWork*)thnkFindTarget((ThnkWork*)this_);
-        pos[0] = target->mPosX;
-        pos[1] = target->mPosY;
-        pos[2] = target->mPosZ;
+        ThnkWork* target = (ThnkWork*)thnkFindTarget((ThnkWork*)self);
+        spawnPos[0] = target->mPosX;
+        spawnPos[1] = target->mPosY;
+        spawnPos[2] = target->mPosZ;
         s32 state = thnkTargetState(target);
-        param = target->mSpawnParam;
-        if (state == 0 || (u32)(state - 0xf) <= 1 || (u32)(state - 1) <= 1 || state == 9 || state == 0xd) {
+        spawnParam = target->mSpawnParam;
+        if (state == 0 || (u32)(state - 0xf) <= 1 || (u32)(state - 1) <= 1 ||
+            state == 9 || state == 0xd) {
             detach__5ActorFv(target);
         }
         if (target->mActive == 0) {
-            create = 1;
+            shouldSpawn = 1;
         }
     }
-    if (create) {
-        ((ThnkWork*)this_)->mFlags &= ~0x8000;
-        ((ThnkWork*)this_)->mRupeeId = Actor_CreateByID(GetActorPool(), 0x52555059, ((ThnkWork*)this_)->mRoom, pos, (u16)param | 0x10000, -1, -1);
-        if (((ThnkWork*)this_)->mRupeeId >= 0) {
-            if (!flag && thnkGetTargetId((ThnkWork*)this_, 1) >= 0) {
-                ((ThnkWork*)this_)->mFlags |= 0x8000;
+    if (shouldSpawn) {
+        ((ThnkWork*)self)->mFlags &= ~THNK_HAS_SECOND_TARGET;
+        ((ThnkWork*)self)->mRupeeId = Actor_CreateByID(
+            GetActorPool(), 'RUPY', ((ThnkWork*)self)->mRoom, spawnPos,
+            (u16)spawnParam | 0x10000, -1, -1);
+        if (((ThnkWork*)self)->mRupeeId >= 0) {
+            if (!useDefault && thnkGetTargetId((ThnkWork*)self, 1) >= 0) {
+                ((ThnkWork*)self)->mFlags |= THNK_HAS_SECOND_TARGET;
             }
-            ThnkWork* obj = (ThnkWork*)thnkGetActor(((ThnkWork*)this_)->mRupeeId);
-            if (obj != 0) {
-                obj->field_194 = 1;
-                ((ThnkWork*)this_)->mRupeeValue = fn_8032D564((u8*)obj, (u8)obj->mSpawnParam);
-                if (flag) {
-                    fn_8021FDB8(this_);
-                    obj->mBox60 = JGeometry::TBox2f(1.0f, 1.0f, -1.0f, -1.0f);
-                    obj->mBox70 = JGeometry::TBox2f(1.0f, 1.0f, -1.0f, -1.0f);
+            ThnkWork* rupee = (ThnkWork*)thnkGetActor(((ThnkWork*)self)->mRupeeId);
+            if (rupee != 0) {
+                rupee->field_194 = 1;
+                ((ThnkWork*)self)->mRupeeValue = Rupy_GetValueByKind((u8*)rupee, (u8)rupee->mSpawnParam);
+                if (useDefault) {
+                    Thnk_PositionHeldRupee(self);
+                    rupee->mBox60 = JGeometry::TBox2f(1.0f, 1.0f, -1.0f, -1.0f);
+                    rupee->mBox70 = JGeometry::TBox2f(1.0f, 1.0f, -1.0f, -1.0f);
                 }
             }
         }
-        ((ThnkWork*)this_)->mTargetIds[0] = -1;
-        ((ThnkWork*)this_)->mTargetIds[1] = -1;
-        ((ThnkWork*)this_)->mTargetIds[2] = -1;
+        ((ThnkWork*)self)->mTargetIds[0] = -1;
+        ((ThnkWork*)self)->mTargetIds[1] = -1;
+        ((ThnkWork*)self)->mTargetIds[2] = -1;
     }
 }
 extern "C" bool fn_801E1D7C(void* thisObj) {

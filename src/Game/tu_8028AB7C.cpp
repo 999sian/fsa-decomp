@@ -98,7 +98,7 @@ extern "C" void* SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 id, s32
 extern "C" u8 fn_8022F478(s32 i);
 extern "C" u8 fn_8022C8EC(s32 i);
 extern "C" s32 GetPlayerRoom(s32 i);
-extern "C" u8 fn_8023B0F4(s32 i, f32* p, u32 room, s32 flag, f32 r);
+extern "C" u8 Player_CheckAreaByIndex(s32 i, f32* p, u32 room, s32 flag, f32 r);
 extern "C" u8 fn_802317F0(s32 i, s32 a, void* p, void* q, u32 b);
 extern "C" void* fn_801F26CC(u8* this_, const void* p);
 extern "C" void* GetActorPool(void);
@@ -341,7 +341,7 @@ extern "C" void fn_8028AE2C(u8* this_) {
                 n = *(s32*)(this_ + 0x25c);
                 if (n < 1 || n > 4 || n == i + 1) {
                     room=*(s32*)(this_+4);
-                    if (fn_8023B0F4(i, (f32*)&box,room,0,0.0f)!=0 && this_[0x251]==0) {
+                    if (Player_CheckAreaByIndex(i, (f32*)&box,room,0,0.0f)!=0 && this_[0x251]==0) {
                     if (this_[i + 0x252] != 1) {
                         s32 r6 = 6;
                         this_[i + 0x252] = 1;
@@ -370,7 +370,7 @@ extern "C" void fn_8028AE2C(u8* this_) {
                         box.f.y += 1.0f;
                         t=*(s32*)(this_+4);
                         if (t==GetPlayerRoom(i) &&
-                            fn_8023B0F4(i, (f32*)&box,*(u32*)(this_+4),0,100.0f)==0)
+                            Player_CheckAreaByIndex(i, (f32*)&box,*(u32*)(this_+4),0,100.0f)==0)
                             this_[i+0x252]=0;
                     }
 

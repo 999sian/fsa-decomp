@@ -27,7 +27,7 @@ extern "C" void HitPlayerGroup(s32 i, s32 b, f32* p, s32 n);
 extern "C" s32 Actor_FindOverlappingPlayer(void* a, f32* b, u32* c, u32 e, s32 d);
 extern "C" u8 fn_801F2FAC(void* a);
 extern "C" u32 fn_801F2DB4(void* a, u32 b, u32 c, void* buf);
-extern "C" void fn_801EE8F4(void* a, void* outDir, f32* outLen, s32 n);
+extern "C" void Actor_GetNearestTargetablePlayerDir(void* a, void* outDir, f32* outLen, s32 n);
 extern "C" void Actor_FindNearestPlayer(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u8 Actor_SweepTerrainCollision(void* a, u32 id, void* f0C, void* f18, void* p80, f32* out1, f32* out2, u32 c);
@@ -260,7 +260,7 @@ extern "C" void fn_8014462C(u8* this_) {
     case 0:
         if (hit != 0 || *(s32*)(this_ + 0x238) == 0) {
             *(s32*)(this_ + 0x238) = (s32)(lbl_8053CFE4 * gGameContext->rnd.get_ufloat_1()) + 0x32;
-            fn_801EE8F4(this_, &v, 0, 0);
+            Actor_GetNearestTargetablePlayerDir(this_, &v, 0, 0);
             v.scale(lbl_8053CFE8);
             BzbrGame* game = gGameContext;
             *(f32*)(this_ + 0x3c) = v.x + lbl_8053CFE8 * game->rnd.get_ufloat_1();
@@ -415,7 +415,7 @@ extern "C" void HitPlayerGroup(s32 i, s32 b, f32* p, s32 n);
 extern "C" s32 Actor_FindOverlappingPlayer(void* a, f32* b, u32* c, u32 e, s32 d);
 extern "C" u8 fn_801F2FAC(void* a);
 extern "C" u32 fn_801F2DB4(void* a, u32 b, u32 c, void* buf);
-extern "C" void fn_801EE8F4(void* a, void* outDir, f32* outLen, s32 n);
+extern "C" void Actor_GetNearestTargetablePlayerDir(void* a, void* outDir, f32* outLen, s32 n);
 extern "C" void Actor_FindNearestPlayer(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u8 Actor_SweepTerrainCollision(void* a, u32 id, void* f0C, void* f18, void* p80, f32* out1, f32* out2, u32 c);

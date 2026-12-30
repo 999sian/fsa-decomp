@@ -39,7 +39,7 @@ extern "C" void* fn_802F184C(void* this_, short how) {
 extern "C" double cos(double);
 extern "C" double sin(double);
 extern "C" void SpriteMgr_DrawTileMap(void*,void*,void*,void*);
-extern "C" void fn_802F745C(void*,void*,void*,void*);
+extern "C" void Sprite_DrawTexture(void*,void*,void*,void*);
 extern const f64 lbl_80541448;
 extern const f32 lbl_80541450;
 extern const f32 lbl_80541458;
@@ -152,7 +152,7 @@ extern "C" void fn_802F18AC(u8* p) {
     tfl2SetVec(&pos, *(f32*)(p + 0xc) + tfl2CenterX[*(s32*)(p + 0x234)],
                *(f32*)(p + 0x10) + tfl2CenterY[*(s32*)(p + 0x234)], *(f32*)(p + 0x14));
     if (*(s32*)(p + 4) < 8) {
-        fn_802F745C(gGraphicsMgr->x20, &pos, texture, &rec);
+        Sprite_DrawTexture(gGraphicsMgr->x20, &pos, texture, &rec);
     }
 
     tfl2Translate(m, 0.0f, 0.0f, 0.0f);
@@ -739,9 +739,9 @@ static inline void tfl2Effect(u8* p,s32 id,s32 mode) {
 extern "C" void fn_802F25C0(u8* p) {
     struct L {
 // Sets the tiles under the fallen object to the one given by the actor's parameter
-static inline void tfl2FillParam(u8* p, JGeometry::TBox2f& box, s32& i, s32& room) {
+static inline void tfl2FillParam(u8* p, JGeometry::TBox2f& box, s32& i, s32& room, s32& ty) {
     f32 step, left, top, x, y;
-    s32 j;
+    s32 j, cx;
     x = 48.0f + *(f32*)(p + 0xc);
     room = 0;
     room += *(s32*)(p + 4);
@@ -754,7 +754,13 @@ static inline void tfl2FillParam(u8* p, JGeometry::TBox2f& box, s32& i, s32& roo
         s32 tx = (s32)(x - left);
         y = *(f32*)(p + 0x10);
         for (j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
-            s32 tile = tfl2TileIndex(tx, (s32)(y - top));
+            ty = (s32)(y - top);
+            cx = tx;
+            if (tx < 0) cx = 0;
+            else if (tx >= 512) cx = 511;
+            if (ty < 0) ty = 0;
+            else if (ty >= 512) ty = 511;
+            s32 tile = (((ty << 1) & 0x200) | (cx & 0x100) | (ty & 0xf0)) | __rlwinm(cx, 28, 28, 31);
             MapData_SetTile(gGraphicsMgr->x20, *(u32*)(p + 4), tile, *(s32*)(p + 0x240) & 0xffff);
             y += step;
         }
@@ -1028,7 +1034,7 @@ static inline void tfl2RestoreTiles(u8* p, JGeometry::TBox2f& box, s32& room, s3
                     }
                     Actor_PlaySound(p, 0x30001, 0);
                 } else {
-                    L::tfl2FillParam(p, region, i, j);
+                    L::tfl2FillParam(p, region, i, j, ball);
                 }
                 p[0x11c] = 0;
             }

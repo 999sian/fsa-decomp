@@ -1,18 +1,36 @@
-typedef struct {u32 a;u16 value,count;u8 pad[36],x,y,b[25],flags;} State;
-extern State gClientState;
-#define S gClientState
+extern struct VBlankClientState gClientState;
 extern vu8 D_03002560;
-u16 G4SJ01_UpdateBlendAndBg2Visibility(u16 n){
-if(S.flags&3){
-if((S.flags&12)||S.count>10)n&=0xfbff;
-S.value=236;if(S.count<16)S.count++;
-}else if(D_03002560){
-if(S.flags&12)n&=0xfbff;
-S.value=236;S.count=4;
-}else if((S.flags&12)==4){
-S.value=0x3844;S.x=8;S.y=15;S.count=0;
-}else if((S.flags&12)==8){
-S.value=0x3844;S.x=0;S.y=14;S.count=0;
-}else if(S.count)S.count--;
-else{S.value=0x2c40;S.x=9;S.y=7;}
-return n;}
+
+// Update the blend coefficients and hide BG2 during the darkening transition.
+u16 G4SJ01_UpdateBlendAndBg2Visibility(u16 displayControl)
+{
+    if (gClientState.displayFlags & DISPLAY_DARKEN_MASK) {
+        if ((gClientState.displayFlags & DISPLAY_BG2_BLEND_MASK) || gClientState.brightness > 10)
+            displayControl &= ~DISPLAY_BG2;
+        gClientState.blendControl = BLEND_DARKEN_BG2_BG3_BACKDROP;
+        if (gClientState.brightness < DISPLAY_FADE_STEPS)
+            gClientState.brightness++;
+    } else if (D_03002560) {
+        if (gClientState.displayFlags & DISPLAY_BG2_BLEND_MASK)
+            displayControl &= ~DISPLAY_BG2;
+        gClientState.blendControl = BLEND_DARKEN_BG2_BG3_BACKDROP;
+        gClientState.brightness = 4;
+    } else if ((gClientState.displayFlags & DISPLAY_BG2_BLEND_MASK) == DISPLAY_BG2_ALPHA_8_15) {
+        gClientState.blendControl = BLEND_BG2_OVER_BG3_OBJ_BACKDROP;
+        gClientState.alphaA = 8;
+        gClientState.alphaB = 15;
+        gClientState.brightness = 0;
+    } else if ((gClientState.displayFlags & DISPLAY_BG2_BLEND_MASK) == DISPLAY_BG2_ALPHA_0_14) {
+        gClientState.blendControl = BLEND_BG2_OVER_BG3_OBJ_BACKDROP;
+        gClientState.alphaA = 0;
+        gClientState.alphaB = 14;
+        gClientState.brightness = 0;
+    } else if (gClientState.brightness) {
+        gClientState.brightness--;
+    } else {
+        gClientState.blendControl = BLEND_ALPHA_NO_FIRST_TARGET;
+        gClientState.alphaA = 9;
+        gClientState.alphaB = 7;
+    }
+    return displayControl;
+}

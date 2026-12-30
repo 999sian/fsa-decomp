@@ -224,8 +224,8 @@ extern "C" void fn_8020D8C0(void*,void*,s32,s32);
 extern "C" void Players_OfferInteractionInArea(void*,s32,s32,s32,s32);
 extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u8 fn_802300EC(s32);
-extern "C" u8 fn_8038AD24(s32,s32,s32,s32,const JGeometry::TVec3f&,s32);
-extern "C" u8 fn_803865B8(s32);
+extern "C" u8 Msg_OpenMessage(s32,s32,s32,s32,const JGeometry::TVec3f&,s32);
+extern "C" u8 Msg_StepMessageWindow(s32);
 extern "C" s32 fn_8037EFB4(s32);
 extern "C" u8 fn_8038470C(s32,s32);
 extern "C" void fn_8038938C(s32,s32);
@@ -369,14 +369,14 @@ extern "C" void fn_8034B088(NwokActor* self) {
         if (self->mPlayer >= 0 && fn_802300EC(self->mPlayer)) {
             s32 handle = self->field_198;
             s32 room = self->field_04;
-            if (fn_8038AD24(self->mPlayer, self->mMessage, handle, room, (msg0 = *(JGeometry::TVec3f*)&self->field_0C, msg0), 0)) {
+            if (Msg_OpenMessage(self->mPlayer, self->mMessage, handle, room, (msg0 = *(JGeometry::TVec3f*)&self->field_0C, msg0), 0)) {
                 self->mState = 1;
             }
         }
         break;
     case 1:
         Players_OfferInteractionInArea(&box, self->field_04, self->field_198, 1, 0);
-        if (fn_803865B8(self->mPlayer)) {
+        if (Msg_StepMessageWindow(self->mPlayer)) {
             switch (fn_8037EFB4(self->mPlayer)) {
             case 0:
                 switch (self->mKind) {
@@ -461,7 +461,7 @@ extern "C" void fn_8034B088(NwokActor* self) {
         fn_8038938C(self->mPlayer, self->mGoal);
         s32 handle = self->field_198;
         s32 room = self->field_04;
-        if (fn_8038AD24(self->mPlayer, 0x42f, handle, room, (msg4 = *(JGeometry::TVec3f*)&self->field_0C, msg4), 0x112)) {
+        if (Msg_OpenMessage(self->mPlayer, 0x42f, handle, room, (msg4 = *(JGeometry::TVec3f*)&self->field_0C, msg4), 0x112)) {
             self->mState = 5;
         }
         break;
@@ -497,7 +497,7 @@ extern "C" void fn_8034B088(NwokActor* self) {
                 if (fn_802300EC(self->mPlayer)) {
                     s32 handle = self->field_198;
                     s32 room = self->field_04;
-                    if (fn_8038AD24(self->mPlayer, self->mMessage, handle, room, (msg6 = *(JGeometry::TVec3f*)&self->field_0C, msg6), 1)) {
+                    if (Msg_OpenMessage(self->mPlayer, self->mMessage, handle, room, (msg6 = *(JGeometry::TVec3f*)&self->field_0C, msg6), 1)) {
                         self->mState = 7;
                     }
                 }
@@ -510,7 +510,7 @@ extern "C" void fn_8034B088(NwokActor* self) {
             self->field_248++;
         }
         Players_OfferInteractionInArea(&box, self->field_04, self->field_198, 1, 0);
-        if (fn_803865B8(self->mPlayer)) {
+        if (Msg_StepMessageWindow(self->mPlayer)) {
             switch (self->mState) {
             case 7:
                 fn_8038938C(self->mPlayer, self->mGoal - self->field_270);
@@ -570,7 +570,7 @@ extern "C" void fn_8034B088(NwokActor* self) {
         }
         s32 handle = self->field_198;
         s32 room = self->field_04;
-        if (fn_8038AD24(self->mPlayer, self->mMessage, handle, room, (msg9 = *(JGeometry::TVec3f*)&self->field_0C, msg9), 0x112)) {
+        if (Msg_OpenMessage(self->mPlayer, self->mMessage, handle, room, (msg9 = *(JGeometry::TVec3f*)&self->field_0C, msg9), 0x112)) {
             self->mState = 10;
         }
         break;
@@ -582,7 +582,7 @@ extern "C" void fn_8034B088(NwokActor* self) {
             restrictArea = 0;
         }
         Players_OfferInteractionInArea(&box, self->field_04, self->field_198, restrictArea, 0);
-        if (!fn_803865B8(self->mPlayer)) {
+        if (!Msg_StepMessageWindow(self->mPlayer)) {
             break;
         }
         switch (self->mKind) {
@@ -651,7 +651,7 @@ extern "C" void fn_8034B088(NwokActor* self) {
         if (fn_802300EC(self->mPlayer)) {
             s32 handle = self->field_198;
             s32 room = self->field_04;
-            if (fn_8038AD24(self->mPlayer, self->mMessage, handle, room, (msg11 = *(JGeometry::TVec3f*)&self->field_0C, msg11), 0)) {
+            if (Msg_OpenMessage(self->mPlayer, self->mMessage, handle, room, (msg11 = *(JGeometry::TVec3f*)&self->field_0C, msg11), 0)) {
                 self->mState = 12;
             }
         }

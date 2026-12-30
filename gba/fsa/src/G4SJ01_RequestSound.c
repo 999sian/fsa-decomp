@@ -2,7 +2,7 @@ void G4SJ01_QueueSequenceStart(u16, u16, u16);
 void G4SJ01_QueueSequenceVolume(u16, u32, u8);
 extern u32 D_020304EC[];
 extern s16 gSoundIdBySlot[];
-extern u8 D_03000014[], gSoundRepeatCounts[];
+extern u8 gSoundSlotSkipCleanup[], gSoundRepeatCounts[];
 extern u8 gSound3RepeatTracking, gSound3RepeatTimer, gSound3RepeatCount;
 
 /* Queue a sound if its priority allows it, lowering the volume on repeated requests. */
@@ -54,6 +54,6 @@ void G4SJ01_RequestSound(u16 soundId)
 
     G4SJ01_QueueSequenceStart(slot, 0, sequenceId);
     gSoundIdBySlot[slot] = soundId;
-    D_03000014[slot] = 1;
+    gSoundSlotSkipCleanup[slot] = 1;
     G4SJ01_QueueSequenceVolume(slot, 1, volume);
 }

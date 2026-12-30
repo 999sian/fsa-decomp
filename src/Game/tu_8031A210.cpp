@@ -181,10 +181,9 @@ static inline void hnryCollect(u8* self, s32 player) {
     *(s32*)(self + 0x230) = Hnry::STATE_COLLECTED;
     *(s32*)(self + 0xb0) = 0;
 }
-extern "C" void fn_8031A6A4(char* actor) {
-    s32 id;
+extern "C" void fn_8031A6A4(char* self) {
+    int id;
     s32 msgPlayer;
-    char* self = actor;
     u8 hit;
     s32 room;
     if (((Hnry*)self)->mHideUntilSpawn == 1) {
@@ -285,7 +284,7 @@ extern "C" void fn_8031A6A4(char* actor) {
     case 0:
         if((*(u8*)(self+0x286))==1) {
             struct B {
-                static inline void run(char* self, s32& id) {
+                static inline void run(char* self, int& id) {
                     id=-1;
                     bool near=false;
                     for(;;) {
@@ -446,7 +445,7 @@ extern "C" void fn_8031A6A4(char* actor) {
         JGeometry::TVec3f pos((*(f32*)(self+0xc)),(*(f32*)(self+0x10))-(*(f32*)(self+0x14)),0.0f);
         Camera_AddFocusPoint(*(void**)(gGraphicsMgr+0x24),&pos);
     }
-    s32* timers = (s32*)(actor + 0x250);
+    s32* timers = (s32*)(self + 0x250);
     if (timers[0] > 0) --timers[0];
     if (timers[1] > 0) --timers[1];
     if (timers[2] > 0) --timers[2];

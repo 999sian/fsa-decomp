@@ -571,6 +571,9 @@ extern "C" void fn_8030275C(const PlayerRow_80301CD0* row, s32 slot, u8 a0, u8 m
         static inline s32 get(s32 mask, s32 player, s32 index) {
             return (((mask >> index) & 1) != ((mask >> ((s32*)lbl_80506DD8)[player]) & 1)) ? -1 : lbl_80506DA8[player * 4 + index];
         }
+        static inline s32 select(int count, const s32* order, const PlayerRow_80301CD0* row, s32 slot) {
+            return count >= 0 ? get(row->mask, slot, order[count]) : 0xff;
+        }
     };
     s32 order[4];
     s32* p;
@@ -579,8 +582,8 @@ extern "C" void fn_8030275C(const PlayerRow_80301CD0* row, s32 slot, u8 a0, u8 m
     s32 x;
     s32 y;
     s32 n;
-    s32 rank;
-    register int leftRank;
+
+    s32 leftRank;
     s32 rightRank;
     order[0] = 0;
     order[1] = 1;
@@ -607,7 +610,7 @@ extern "C" void fn_8030275C(const PlayerRow_80301CD0* row, s32 slot, u8 a0, u8 m
     SpriteLists_80301CD0* lists = &((SpriteLists_80301CD0*)lbl_80506F88)[slot];
     s32 left = 18;
     s32 right = 18;
-    s32 count = 3;
+    int count = 3;
     Slot_80301CD0* sprite;
     Slot_80301CD0* last = &lists->left[18];
     for (sprite = last; left >= 0; sprite--, left--) {
@@ -623,7 +626,7 @@ extern "C" void fn_8030275C(const PlayerRow_80301CD0* row, s32 slot, u8 a0, u8 m
 
     angles = lbl_80506D78;
     while (left >= 0 || right >= 0 || count >= 0) {
-        rank = count >= 0 ? RankHelper::get(row->mask, slot, order[count]) : 0xff;
+        s32 rank = RankHelper::select(count, order, row, slot);
         if (left >= 0) {
             leftRank = tu80301_slotRank(&lists->left[left]);
         } else {

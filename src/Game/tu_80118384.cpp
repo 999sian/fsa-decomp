@@ -87,7 +87,7 @@ ScreenFade* ScreenFade::getInstance() {
     return &sInstance;
 }
 
-extern "C" void fn_801183BC(u8* self)
+extern "C" void DemoState_ResumeClock(u8* self)
 {
     self[1] = 0;
     ScreenFade::getInstance()->mPaused = 0;
@@ -122,7 +122,7 @@ extern "C" BOOL DemoState_End(u8* self, u8 arg)
     return 1;
 }
 
-extern "C" BOOL fn_801186B0(u8* self, u32 param)
+extern "C" BOOL DemoState_TryStart(u8* self, u32 param)
 {
     void GetActorPool(void);
     int fn_801F68E0(void);

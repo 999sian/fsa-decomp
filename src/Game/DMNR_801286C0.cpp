@@ -2,6 +2,7 @@
 #include "Game/SinitPoolChain.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JUtility/JUTVideo.h"
+#include "Game/DMNR.h"
 
 extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119998(void*, s32, s32, s32, s32, s32, s32, s32);
@@ -9,7 +10,7 @@ extern "C" void DemoState_PauseClock(void*);
 extern "C" void DemoState_End(void*, s32);
 extern "C" void Sound_StartBgm(void*, s32, s32, s32);
 extern "C" void Sound_StopBgm(void*, s32);
-extern "C" void fn_8022FE80(s32, void*, void*, s32, s32);
+extern "C" void PlayerMgr_OfferInteraction(s32, void*, void*, s32, s32);
 extern "C" void* GetAreaManager(void);
 extern "C" void AreaManager_SetDestination(void*, s32, s32);
 extern "C" void fn_802DA8DC(void*);
@@ -59,7 +60,7 @@ static inline void spawnCase4(void* p) {
 }
 
 extern "C" void* GetDemoState(void);
-extern "C" void fn_80128728(void* p, s32 x);
+extern "C" void DMNR_SetState(void* p, s32 x);
 extern "C" const s32 lbl_80464FC0[];
 
 extern "C" char lbl_8049E500[];
@@ -82,7 +83,7 @@ extern "C" void* fn_801286C0(void* p, s16 n) {
 }
 
 // Run the cutscene's fade, music, dialogue, and actor changes on entry to the next state.
-extern "C" void fn_80128728(void* actor, s32 nextState) {
+extern "C" void DMNR_SetState(void* actor, s32 nextState) {
     switch (nextState) {
     case 0: {
         u8* screenFade = (u8*)getInstance__10ScreenFadeFv();
@@ -110,7 +111,7 @@ extern "C" void fn_80128728(void* actor, s32 nextState) {
         break;
     case 5: {
         JGeometry::TVec3<f32> messagePosition((f32)(s32)JUTVideo::getManager()->getFbWidth() / 2.0f, (f32)(s32)JUTVideo::getManager()->getEfbHeight() / 2.0f - lbl_8053CAEC, lbl_8053CAE4);
-        fn_8022FE80(0, *(void**)((u8*)actor + 4), *(void**)((u8*)actor + 0x198), 1, 0);
+        PlayerMgr_OfferInteraction(0, *(void**)((u8*)actor + 4), *(void**)((u8*)actor + 0x198), 1, 0);
         if (requestMessage(0, 0x231, *(u32*)((u8*)actor + 4), messagePosition, 0x62)) {
             DemoState_PauseClock(GetDemoState());
         }
@@ -122,7 +123,7 @@ extern "C" void fn_80128728(void* actor, s32 nextState) {
         break;
     case 7: {
         JGeometry::TVec3<f32> messagePosition((f32)(s32)JUTVideo::getManager()->getFbWidth() / 2.0f, (f32)(s32)JUTVideo::getManager()->getEfbHeight() / 2.0f - lbl_8053CAEC, lbl_8053CAE4);
-        fn_8022FE80(0, *(void**)((u8*)actor + 4), *(void**)((u8*)actor + 0x198), 1, 0);
+        PlayerMgr_OfferInteraction(0, *(void**)((u8*)actor + 4), *(void**)((u8*)actor + 0x198), 1, 0);
         if (requestMessage(0, 0x23c, *(u32*)((u8*)actor + 4), messagePosition, 0x62)) {
             DemoState_PauseClock(GetDemoState());
         }
@@ -166,21 +167,21 @@ extern "C" void fn_80128B34(void* p) {
     if (*(s32*)((u8*)GetDemoState() + 4) == 0xc) {
         s32 v = *(s32*)((u8*)GetDemoState() + 8);
         if (v == lbl_80464FC0[1]) {
-            fn_80128728(p, 1);
+            DMNR_SetState(p, 1);
         } else if (v == lbl_80464FC0[4]) {
-            fn_80128728(p, 4);
+            DMNR_SetState(p, 4);
         } else if (v == lbl_80464FC0[5]) {
-            fn_80128728(p, 5);
+            DMNR_SetState(p, 5);
         } else if (v == lbl_80464FC0[6]) {
-            fn_80128728(p, 6);
+            DMNR_SetState(p, 6);
         } else if (v == lbl_80464FC0[7]) {
-            fn_80128728(p, 7);
+            DMNR_SetState(p, 7);
         } else if (v == lbl_80464FC0[8]) {
-            fn_80128728(p, 8);
+            DMNR_SetState(p, 8);
         } else if (v == lbl_80464FC0[9]) {
-            fn_80128728(p, 9);
+            DMNR_SetState(p, 9);
         } else if (v == lbl_80464FC0[10]) {
-            fn_80128728(p, 10);
+            DMNR_SetState(p, 10);
         }
     }
 }
@@ -194,7 +195,7 @@ extern "C" void fn_8010DF98(void);
 extern "C" void PrologueText_SetScroll(u8* this_, f32 val);
 extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D7440(void* p, s32 x);
-extern "C" void fn_80128728(void* p, s32 x);
+extern "C" void DMNR_SetState(void* p, s32 x);
 extern "C" void fn_80128C58(s32 val) {
     *(u8*)(*(u8**)((u8*)gGraphicsMgr + 0x2c) + 0xc) = val;
 }
@@ -211,12 +212,12 @@ extern "C" void fn_80128C68(char* p) {
 extern "C" void fn_8010DF78(void* p);
 extern "C" s32 ApproachByStep(void* p, f32 a, f32 b);
 extern "C" void* getInstance__10ScreenFadeFv(void);
-extern "C" void fn_801183BC(void* p);
-extern "C" void fn_8022FE80(s32 a, void* b, void* c, s32 d, s32 e);
-extern "C" s32 fn_803865B8(s32 a);
+extern "C" void DemoState_ResumeClock(void* p);
+extern "C" void PlayerMgr_OfferInteraction(s32 a, void* b, void* c, s32 d, s32 e);
+extern "C" s32 Msg_StepMessageWindow(s32 a);
 extern "C" void Talk_TryFinish(s32 a);
 extern "C" void Sound_StopBgm(void* p, s32 x);
-extern "C" void fn_801186B0(void* p, s32 x);
+extern "C" void DemoState_TryStart(void* p, s32 x);
 extern "C" void* gSoundMgr;
 extern "C" const f32 lbl_8053CAF8;
 extern "C" const f32 lbl_8053CAFC;
@@ -227,85 +228,86 @@ extern "C" const f32 lbl_8053CB0C;
 extern "C" const f32 lbl_8053CB10;
 extern "C" const f32 lbl_8053CB14;
 extern "C" const f32 lbl_8053CB18;
-extern "C" void fn_80128CCC(char* p) {
-    f32 f0, f1, f2, f3, f4;
-    fn_8010DF78(p);
-    f0 = lbl_8053CAF8;
-    *(u8*)(*(u8**)((u8*)gGraphicsMgr + 0x24) + 0x179) = 1;
-    f1 = *(f32*)(p + 0x10);
-    u8* obj = *(u8**)((u8*)gGraphicsMgr + 0x24);
-    f3 = f0 + f1;
-    f4 = *(f32*)(p + 0xc);
-    f2 = f1 - f0;
-    if (obj[0x840] == 0) {
-        obj[0x840] = 1;
-        *(f32*)(obj + 0x844) = f4;
-        *(f32*)(obj + 0x848) = f2;
-        *(f32*)(obj + 0x84c) = f4;
-        *(f32*)(obj + 0x850) = f3;
-        *(f32*)(obj + 0x854) = lbl_8053CAE8;
-        *(f32*)(obj + 0x1d4) = lbl_8053CAFC;
-        *(f32*)(obj + 0x1d8) = lbl_8053CAFC;
+// Scroll the prologue text and resume the demo as fades and dialogue finish.
+extern "C" void DMNR_UpdatePrologue(DmnrActor* actor) {
+    f32 halfHeight, centerY, minY, maxY, centerX;
+    fn_8010DF78(actor);
+    halfHeight = lbl_8053CAF8;
+    (*(Camera**)((u8*)gGraphicsMgr + 0x24))->mUseDemoPreset = 1;
+    centerY = actor->mPos.y;
+    Camera* camera = *(Camera**)((u8*)gGraphicsMgr + 0x24);
+    maxY = halfHeight + centerY;
+    centerX = actor->mPos.x;
+    minY = centerY - halfHeight;
+    if (camera->mBlendRequested == 0) {
+        camera->mBlendRequested = 1;
+        camera->mBlendBox[0] = centerX;
+        camera->mBlendBox[1] = minY;
+        camera->mBlendBox[2] = centerX;
+        camera->mBlendBox[3] = maxY;
+        camera->mBlendWeight = lbl_8053CAE8;
+        camera->mPadding = lbl_8053CAFC;
+        camera->mMinHalfWidth = lbl_8053CAFC;
     }
-    s32 v = *(s32*)(p + 0x230);
-    if (v <= 9) {
-        u8* obj2 = *(u8**)((u8*)gGraphicsMgr + 0x30);
-        if (obj2[0x284] == 0) {
-            obj2[0x284] = 1;
-            *(f32*)(obj2 + 0x28c) = lbl_8053CB00;
+    s32 state = actor->mState;
+    if (state <= DMNR_REMOVE_EVENT) {
+        u8* effect = *(u8**)((u8*)gGraphicsMgr + 0x30);
+        if (effect[0x284] == 0) {
+            effect[0x284] = 1;
+            *(f32*)(effect + 0x28c) = lbl_8053CB00;
         }
     }
-    v = *(s32*)(p + 0x230);
-    if (v >= 1 && v <= 3) {
-        PrologueText_SetScroll((u8*)gPrologueText, *(f32*)(p + 0x238));
+    state = actor->mState;
+    if (state >= DMNR_SCROLL_IN && state <= DMNR_SCROLL_OUT) {
+        PrologueText_SetScroll((u8*)gPrologueText, actor->mTextScroll);
     }
-    switch (*(s32*)(p + 0x230)) {
-    case 0:
+    switch (actor->mState) {
+    case DMNR_START:
         if (*(u8*)GetDemoState() == 0) {
-            Sound_StopBgm(gSoundMgr, 0x3c);
-            fn_801186B0(GetDemoState(), 0xc);
+            Sound_StopBgm(gSoundMgr, 60);
+            DemoState_TryStart(GetDemoState(), 0xc);
         }
         break;
-    case 1:
-        ApproachByStep(p + 0x238, lbl_8053CB04, lbl_8053CB08);
+    case DMNR_SCROLL_IN:
+        ApproachByStep(&actor->mTextScroll, lbl_8053CB04, lbl_8053CB08);
         if (*(u8*)getInstance__10ScreenFadeFv() == 0) {
-            fn_80128728(p, 2);
+            DMNR_SetState(actor, DMNR_SCROLL);
         }
         break;
-    case 2:
-        if (ApproachByStep(p + 0x238, lbl_8053CB0C, lbl_8053CB08) == 0) {
-            fn_80128728(p, 3);
+    case DMNR_SCROLL:
+        if (ApproachByStep(&actor->mTextScroll, lbl_8053CB0C, lbl_8053CB08) == 0) {
+            DMNR_SetState(actor, DMNR_SCROLL_OUT);
         }
         break;
-    case 3:
-        ApproachByStep(p + 0x238, lbl_8053CB10, lbl_8053CB08);
-        if (*(s32*)((u8*)getInstance__10ScreenFadeFv() + 4) >= 0xb3) {
-            fn_801183BC(GetDemoState());
-            u8* p2 = (u8*)getInstance__10ScreenFadeFv();
-            p2[1] = 1;
+    case DMNR_SCROLL_OUT:
+        ApproachByStep(&actor->mTextScroll, lbl_8053CB10, lbl_8053CB08);
+        if (*(s32*)((u8*)getInstance__10ScreenFadeFv() + 4) >= 179) {
+            DemoState_ResumeClock(GetDemoState());
+            u8* fade = (u8*)getInstance__10ScreenFadeFv();
+            fade[1] = 1;
         }
         break;
-    case 5:
-        fn_8022FE80(0, *(void**)(p + 4), *(void**)(p + 0x198), 1, 0);
-        if ((u8)fn_803865B8(0)) {
+    case DMNR_FIRST_MESSAGE:
+        PlayerMgr_OfferInteraction(0, (void*)actor->mRoom, (void*)actor->mHandle, 1, 0);
+        if ((u8)Msg_StepMessageWindow(0)) {
             Talk_TryFinish(0);
-            fn_801183BC(GetDemoState());
+            DemoState_ResumeClock(GetDemoState());
         }
         break;
-    case 6:
-        ApproachByStep(p + 0x234, lbl_8053CB14, lbl_8053CB18);
+    case DMNR_EVENT:
+        ApproachByStep(&actor->mLayerValue, lbl_8053CB14, lbl_8053CB18);
         break;
-    case 7:
-        fn_8022FE80(0, *(void**)(p + 4), *(void**)(p + 0x198), 1, 0);
-        if ((u8)fn_803865B8(0)) {
+    case DMNR_SECOND_MESSAGE:
+        PlayerMgr_OfferInteraction(0, (void*)actor->mRoom, (void*)actor->mHandle, 1, 0);
+        if ((u8)Msg_StepMessageWindow(0)) {
             Talk_TryFinish(0);
-            fn_801183BC(GetDemoState());
+            DemoState_ResumeClock(GetDemoState());
         }
         break;
-    case 4:
-    case 8:
-    case 9:
-    case 10:
+    case DMNR_WAIT:
+    case DMNR_FADE_OUT:
+    case DMNR_REMOVE_EVENT:
+    case DMNR_END:
         break;
     }
 }
@@ -316,6 +318,6 @@ extern "C" void fn_80128F10(char* p) {
     DMNRSndObj* obj = *(DMNRSndObj**)((u8*)gGameContext + 0xa4);
     *(s32*)(p + 0x23c) = obj->v06(0x3f3f3f3f, lbl_80539F38);
     fn_802D7440(GetAreaManager(), 0);
-    fn_80128728(p, 0);
+    DMNR_SetState(p, 0);
 }
 

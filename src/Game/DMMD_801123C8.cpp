@@ -361,7 +361,7 @@ extern "C" void fn_80112FC8(u8* actor) {
     extern void Camera_AddFocusPoint(void*, void*);
     extern void Players_OfferInteractionInArea(void*, s32, s32, s32, s32);
     extern s32 Talk_GetRequestingPlayer(s32);
-    extern u8 fn_8038AD24(s32, s32, s32, s32, JGeometry::TVec3f, s32);
+    extern u8 Msg_OpenMessage(s32, s32, s32, s32, JGeometry::TVec3f, s32);
     extern void fn_8022FF8C(s32, void*, s32, s32, s32, s32);
     extern u8 Talk_IsFinished(s32, s32);
     extern u8 fn_801D208C(void*);
@@ -405,7 +405,7 @@ extern "C" void fn_80112FC8(u8* actor) {
             effectPosition.y += lbl_8053C658;
             s32 actorHandle = *(s32*)(actor + 0x198);
             s32 room = *(s32*)(actor + 0x4);
-            if (fn_8038AD24(playerIndex, 0x23e, actorHandle, room, effectPosition, 0x20)) {
+            if (Msg_OpenMessage(playerIndex, 0x23e, actorHandle, room, effectPosition, 0x20)) {
                 *(s32*)(actor + 0x240) = playerIndex;
                 fn_80112654(actor, 1);
             }

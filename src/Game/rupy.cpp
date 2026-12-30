@@ -192,13 +192,13 @@ static const u16 lbl_80471990[12] = {0x354, 0x354, 0x351, 0x351, 0x34e, 0x34e, 0
 static const u16 lbl_804719A8[12] = {0x355, 0x355, 0x352, 0x352, 0x34f, 0x34f, 0x34f, 0x34f, 0x34f, 0x34f, 0x34f, 0x34f};
 static const u16 lbl_804719C0[12] = {0x356, 0x356, 0x353, 0x353, 0x350, 0x350, 0x350, 0x350, 0x350, 0x350, 0x350, 0x350};
 // Worth of each rupee kind.
-static const u32 lbl_804719D8[12] = {1, 5, 20, 50, 100, 150, 200, 300, 1000, 1500, 2000, 3000};
+static const u32 sRupyValueByKind[12] = {1, 5, 20, 50, 100, 150, 200, 300, 1000, 1500, 2000, 3000};
 // Messages of the kinds from 4 on.
 static const s32 lbl_80471A08[8] = {0x194, 0x193, 0x192, 0x191, 0x1b7, 0x1b8, 0x1b9, 0x1ba};
 // Sprite archives, the second for the kinds from 8 on.
 static const char lbl_80471A28[] = "enemy_both2_sob.bin";
 static const char lbl_80471A3C[] = "enemy_gc_sob.bin";
-extern "C" u8 fn_8023B0F4(s32 idx, void* box, u32 room, s32 a, f32 f);
+extern "C" u8 Player_CheckAreaByIndex(s32 idx, void* box, u32 room, s32 a, f32 f);
 extern "C" u8 fn_80230188(s32 idx);
 extern "C" u8 fn_80234ECC(s32 idx);
 extern "C" u8 Player_IsBeingCarried(s32 idx);
@@ -309,7 +309,7 @@ extern "C" void fn_8032ABE0(void* this_) {
         // A player standing on it
         collector = -1;
         for (i = 0; i < 4; i++) {
-            if (fn_8023B0F4(i, box, rupee->mRoom, 0, rupee->mPos.z) == 1) {
+            if (Player_CheckAreaByIndex(i, box, rupee->mRoom, 0, rupee->mPos.z) == 1) {
                 if (rupee->mPos.z > lbl_80541D8C && rupee->field_94 != RUPY_SPAWN_THROWN) {
                     continue;
                 }
@@ -368,7 +368,7 @@ extern "C" void fn_8032ABE0(void* this_) {
                         detach__5ActorFv(this_);
                     }
                 } else {
-                    fn_8043D874(gHud, collector, lbl_804719D8[rupee->mKind], 0);
+                    fn_8043D874(gHud, collector, sRupyValueByKind[rupee->mKind], 0);
                     rupee->field_94 = RUPY_SPAWN_COLLECTED;
                     rupee->mCollector = collector;
                     rupee->mState = RUPY_COLLECTED;
@@ -377,7 +377,7 @@ extern "C" void fn_8032ABE0(void* this_) {
                 }
             } else {
                 PlayPlayerSoundByIndex(i, 0x20011);
-                fn_802362C4(collector, lbl_804719D8[rupee->mKind]);
+                fn_802362C4(collector, sRupyValueByKind[rupee->mKind]);
                 rupee->field_94 = RUPY_SPAWN_COLLECTED;
                 rupee->mCollector = collector;
                 rupee->mState = RUPY_COLLECTED;
@@ -1276,7 +1276,7 @@ extern "C" void fn_8032D534(char* p) {
     *(s32*)(p + 0x230) = 1;
 }
 
-extern "C" u32 fn_8032D564(void* p, s32 i) { return lbl_804719D8[i]; }
+extern "C" u32 Rupy_GetValueByKind(void* p, s32 i) { return sRupyValueByKind[i]; }
 
 // NONMATCHING (93.1%): the constant extent copy is scheduled before the
 // register saves here, after them in retail.

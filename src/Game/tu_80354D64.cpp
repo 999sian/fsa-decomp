@@ -40,7 +40,7 @@ extern "C" u16 getMapCellType(f32* pos);
 extern "C" s32 v17__5ActorFiPf(void* this_, s32 room, f32* pos);
 extern "C" s32 Actor_IsBlockedAtWithCooldown(void* this_, s32 a, s32 b, void* state);
 extern "C" u8 Actor_ResolveTerrainCollision(Actor* a, f32* out, u32 c);
-extern "C" u8 fn_8023B0F4(s32 idx, void* box, s32 a2, s32 a3, f32 f);
+extern "C" u8 Player_CheckAreaByIndex(s32 idx, void* box, s32 a2, s32 a3, f32 f);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" const Vec lbl_804722F0[];
 #pragma opt_propagation off
@@ -79,7 +79,7 @@ extern "C" s32 mrtaCanSlide(Actor* this_, u8 dir) {
         box.addPos(*(JGeometry::TVec2f*)&this_->mPos);
         canSlide = true;
         for (i = 0; i < 4; i++) {
-            if (fn_8023B0F4(i, &box, this_->mRoom, 0, 0.0f)) {
+            if (Player_CheckAreaByIndex(i, &box, this_->mRoom, 0, 0.0f)) {
                 playerPos = *(JGeometry::TVec3f*)GetPlayerPosition(i);
                 playerOffset.set(lbl_80472320[dir]);
                 playerPos += playerOffset;

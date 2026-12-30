@@ -195,7 +195,7 @@ extern "C" u8 fn_80126EF8(u8* this_) {
 extern "C" void Players_OfferInteractionInArea(void* box, s32 room, s32 h, s32 a, s32 b);
 extern "C" s32 Talk_GetRequestingPlayer(s32 h);
 extern "C" u8 fn_802300EC(void);
-extern "C" u8 fn_8038AD24(s32 a, s32 id, s32 h, s32 room, JGeometry::TVec3f pos, s32 c);
+extern "C" u8 Msg_OpenMessage(s32 a, s32 id, s32 h, s32 room, JGeometry::TVec3f pos, s32 c);
 extern const f32 lbl_8053CAB4;
 
 static inline s32 fzraTryTalk(u8* p, s32 msg) {
@@ -220,7 +220,7 @@ static inline s32 fzraTryTalk(u8* p, s32 msg) {
     v.y -= lbl_8053CAB4;
     s32 h = *(s32*)(p + 0x198);
     s32 room = *(s32*)(p + 0x4);
-    if (fn_8038AD24(r, msg, h, room, v, 0x28)) {
+    if (Msg_OpenMessage(r, msg, h, room, v, 0x28)) {
         return r;
     }
     return -1;
@@ -372,7 +372,7 @@ extern "C" void fn_801281A4(void* reg);
 extern "C" void Players_OfferInteractionInArea(void* box, s32 room, s32 h, s32 a, s32 b);
 extern "C" s32 Talk_GetRequestingPlayer(s32 h);
 extern "C" u8 fn_802300EC(void);
-extern "C" u8 fn_8038AD24(s32 a, s32 id, s32 h, s32 room, JGeometry::TVec3f pos, s32 c);
+extern "C" u8 Msg_OpenMessage(s32 a, s32 id, s32 h, s32 room, JGeometry::TVec3f pos, s32 c);
 extern "C" void fn_8022FF8C(s32 a, void* box, s32 room, s32 h, s32 b, s32 c);
 extern "C" u8 Talk_IsFinished(s32 a, s32 h);
 extern "C" s32 RailRing_CalcVelocity(void* ring, void* pos, f32* vel, s32* id, s16* ang, s16 maxTurn, f32 speed);

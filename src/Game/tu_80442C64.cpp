@@ -16,8 +16,8 @@ struct Tu80442Vec3 { f32 x; f32 y; f32 z; };
 extern "C" s32 PlayerIndexToPadChannel(s32 i);
 extern "C" u32 Pad_GetHeldButtons(void* p, s32 i, u32 mask);
 extern "C" u32 Pad_GetTriggeredButtons(void* p, s32 i, u32 mask);
-extern "C" void fn_8023061C(s32 p, s32 a);
-extern "C" void fn_8022FE80(s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void Players_SetGroupHoldMode(s32 p, s32 a);
+extern "C" void PlayerMgr_OfferInteraction(s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" s32 Talk_GetRequestingPlayer(s32 a);
 extern "C" u8 Talk_IsFinished(s32 a, s32 b);
 extern "C" u8 Msg_TryShowForPlayer(s32 a, s32 b, s32 c, s32 d, void* e, s32 f);
@@ -42,7 +42,7 @@ extern "C" void fn_80442CC4(void* actor) { // Select a message ID with the contr
         if (Pad_GetHeldButtons(gPadState, PlayerIndexToPadChannel(playerIndex), PAD_BUTTON_X) != 0) {
             if (Pad_GetTriggeredButtons(gPadState, PlayerIndexToPadChannel(playerIndex), PAD_BUTTON_A) != 0) {
                 gHud[playerIndex + 0x1f0] = 2;
-                fn_8023061C(playerIndex, 0);
+                Players_SetGroupHoldMode(playerIndex, 0);
                 *(u8*)(self + DEBUG_MESSAGE_ACTOR_ACTIVE) = 0;
                 return;
             }
@@ -84,13 +84,13 @@ extern "C" void fn_80442CC4(void* actor) { // Select a message ID with the contr
             if (Pad_GetHeldButtons(gPadState, PlayerIndexToPadChannel(playerIndex), PAD_TRIGGER_R) != 0) {
                 if (Pad_GetTriggeredButtons(gPadState, PlayerIndexToPadChannel(playerIndex), PAD_BUTTON_A) != 0) {
                     *(s32*)(self + DEBUG_MESSAGE_STATE) = DEBUG_MESSAGE_OPEN;
-                    fn_8023061C(playerIndex, 0);
+                    Players_SetGroupHoldMode(playerIndex, 0);
                 }
             }
         }
         break;
     case DEBUG_MESSAGE_OPEN: {
-        fn_8022FE80(playerIndex, *(s32*)(self + DEBUG_MESSAGE_ACTOR_ROOM), *(s32*)(self + DEBUG_MESSAGE_ACTOR_HANDLE), 0, 0);
+        PlayerMgr_OfferInteraction(playerIndex, *(s32*)(self + DEBUG_MESSAGE_ACTOR_ROOM), *(s32*)(self + DEBUG_MESSAGE_ACTOR_HANDLE), 0, 0);
         s32 ownerIndex = Talk_GetRequestingPlayer(*(s32*)(self + DEBUG_MESSAGE_ACTOR_HANDLE));
         if (ownerIndex == playerIndex) {
             s32 handle = *(s32*)(self + DEBUG_MESSAGE_ACTOR_HANDLE);
@@ -106,7 +106,7 @@ extern "C" void fn_80442CC4(void* actor) { // Select a message ID with the contr
         break;
     }
     case DEBUG_MESSAGE_WAIT:
-        fn_8022FE80(playerIndex, *(s32*)(self + DEBUG_MESSAGE_ACTOR_ROOM), *(s32*)(self + DEBUG_MESSAGE_ACTOR_HANDLE), 0, 0);
+        PlayerMgr_OfferInteraction(playerIndex, *(s32*)(self + DEBUG_MESSAGE_ACTOR_ROOM), *(s32*)(self + DEBUG_MESSAGE_ACTOR_HANDLE), 0, 0);
         if (Talk_IsFinished(playerIndex, *(s32*)(self + DEBUG_MESSAGE_ACTOR_HANDLE))) {
             gHud[playerIndex + 0x1f0] = 2;
             *(u8*)(self + DEBUG_MESSAGE_ACTOR_ACTIVE) = 0;

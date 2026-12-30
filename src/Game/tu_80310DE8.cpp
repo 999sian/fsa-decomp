@@ -8,7 +8,7 @@
 extern "C" void fn_802A3948(void* mgr, void* pos, s32 player, u32 room, s32 id);
 extern "C" void fn_802A3884(void* mgr, void* pos, s32 player, u32 room, s32 id);
 extern "C" void Actor_PlaySound(void* this_, u32 id, s32 c);
-extern "C" void fn_8023061C(s32 p, s32 a);
+extern "C" void Players_SetGroupHoldMode(s32 p, s32 a);
 extern "C" char lbl_804AAAE8[];
 extern "C" void __dt__5ActorFv(void* this_, s32 flag);
 extern "C" f32 lbl_805417A0;
@@ -62,7 +62,7 @@ extern "C" void fn_80310E98(u8* this_) {
         *(s32*)(this_ + 0x240) = 0x5a;
         *(s32*)(this_ + 0x230) = 2;
     } else if (*(s32*)(this_ + 0x230) == 3) {
-        fn_8023061C(*(s32*)(this_ + 0x234), 0);
+        Players_SetGroupHoldMode(*(s32*)(this_ + 0x234), 0);
         *(s32*)(this_ + 0x234) = -1;
         *(s32*)(this_ + 0x230) = 0;
     }

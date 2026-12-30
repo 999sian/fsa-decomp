@@ -60,6 +60,14 @@ struct TParse_TBlock_color : public TParse_TBlock {
 
 static const int gcTagBegin = '\x1A'; // All text control tags begin with this character
 
+enum TTagGroup {
+    TagGroup_System = 0xFF,
+    TagGroup_Word = 0xFE,
+    TagGroup_MessageIndex = 0xFD,
+    TagGroup_SelectOffset16 = 0xF6,
+    TagGroup_SelectOffset32 = 0xF5,
+};
+
 inline u32 getTagCode(u32 tag) { return tag & 0xFFFF; }
 inline u32 getTagGroup(u32 tag) { return (tag >> 0x10) & 0xFF; }
 

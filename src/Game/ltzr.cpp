@@ -146,12 +146,12 @@ extern "C" void fn_8033FC4C(Mtx m, LtzrVec scale, LtzrVec rot, LtzrVec trans) {
 }
 
 extern "C" void fn_802399D8(s32, f32*, s32, u32);
-extern "C" u8 fn_8023B0F4(s32, f32*, s32, f32, s32);
+extern "C" u8 Player_CheckAreaByIndex(s32, f32*, s32, f32, s32);
 extern "C" u8 fn_8022F478(s32);
 extern "C" s32 GetPlayerFormation(s32);
 extern "C" s32 GetPlayerRoom(s32);
-extern "C" void fn_8022E088(s32, s32, f32*);
-extern "C" void fn_8022DF48(s32);
+extern "C" void Players_GetCollisionProbePosition(s32, s32, f32*);
+extern "C" void Players_MarkPlatformContact(s32);
 extern "C" s32 Actor_FindPlayerInRange(void*, void*, f32);
 extern "C" u8 AnmSeqCtrl_IsEndPass(void*);
 extern "C" u8 AnmSeqCtrl_IsEndStop(void*);
@@ -218,7 +218,7 @@ static inline void ltzrTouch(char* p, s32 i) {
         f32 x;
         f32 y;
         JGeometry::TVec3<f32> pt;
-        fn_8022E088(i, j, (f32*)&pt);
+        Players_GetCollisionProbePosition(i, j, (f32*)&pt);
         pt.sub(*(JGeometry::TVec3<f32>*)(p + 0xc));
         pt.z = lbl_80542268;
         f32 ang = JMath::atanTable_.atan2_(pt.y, pt.x);
@@ -238,7 +238,7 @@ static inline void ltzrTouch(char* p, s32 i) {
             inside = 1;
         }
         if (inside) {
-            fn_8022DF48(i);
+            Players_MarkPlatformContact(i);
             return;
         }
     }
@@ -260,7 +260,7 @@ extern "C" void fn_8033FE04(char* p) {
         for (s32 i = 0; i < 4; i++) {
             if (fn_80233E40(i) == 1) {
                 fn_802399D8(i, (f32*)&rect, *(s32*)(p + 4), *(u32*)(p + 0x198));
-            } else if (fn_8023B0F4(i, (f32*)&rect, *(s32*)(p + 4), lbl_80542288, 0) == 1) {
+            } else if (Player_CheckAreaByIndex(i, (f32*)&rect, *(s32*)(p + 4), lbl_80542288, 0) == 1) {
                 if (!(fn_8022F478(i) && GetPlayerFormation(i) == 5)) {
                     if (*(s32*)(p + 0x248) != 5) {
                         Actor_PlaySound(p, 0x50032, 0);
@@ -406,7 +406,7 @@ static inline u8 ltzrTouches(char* p, s32 i) {
         f32 x;
         f32 y;
         JGeometry::TVec3<f32> pt;
-        fn_8022E088(i, j, (f32*)&pt);
+        Players_GetCollisionProbePosition(i, j, (f32*)&pt);
         pt.sub(*(JGeometry::TVec3<f32>*)(p + 0xc));
         pt.z = lbl_80542268;
         f32 ang = JMath::atanTable_.atan2_(pt.y, pt.x);
@@ -426,7 +426,7 @@ static inline u8 ltzrTouches(char* p, s32 i) {
             inside = 1;
         }
         if (inside) {
-            fn_8022DF48(i);
+            Players_MarkPlatformContact(i);
             return 1;
         }
     }

@@ -1,10 +1,10 @@
 extern u8 D_03002560,gPlayerSprites[],gClientState[],D_03005B58,D_03005C28[];
 extern u16 D_0203BCA0[],D_02039560[],D_0203BEA0[],D_02039760[],gFixedNumberTilemap[];
-void G4SJ01_sub_0202BF28(u16*,int,int,int);
+void G4SJ01_DrawGlyphHalf(u16*,int,int,int);
 void G4SJ01_sub_0202C018(void);
 #define MAP gFixedNumberTilemap
 #define POS D_03005C28
-#define DRAW(data,i,dy,part) G4SJ01_sub_0202BF28(data,POS[2*(i)],POS[2*(i)+1]+(dy),part)
+#define DRAW(data,i,dy,part) G4SJ01_DrawGlyphHalf(data,POS[2*(i)],POS[2*(i)+1]+(dy),part)
 void G4SJ01_sub_0202CB00(void){
 int i,j,tile=0x34c;
 if(D_03002560){
@@ -104,7 +104,7 @@ for(j=445;j<637;j+=32)MAP[j]=0x75a;
 MAP[608]=0xb5b;
 for(j=609;j<637;j++)MAP[j]=0xb59;
 MAP[637]=0xf5b;
-}else G4SJ01_sub_0202C8DC();
+}else G4SJ01_ClearLowerWindow();
 for(i=0;i<3;i++){
 for(j=i*64+417;j<=i*64+444;j++){
 MAP[j]=tile;MAP[j+32]=tile+16;

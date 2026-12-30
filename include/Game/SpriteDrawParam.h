@@ -8,9 +8,11 @@ union SpriteColor {
     u8 channel[4]; // r, g, b, a
 };
 
-// Options for the sprite renderer's draw functions (Map_DrawSpriteFrame, fn_802F745C).
+// Options for the sprite renderer's draw functions (Map_DrawSpriteFrame, Sprite_DrawTexture).
 // Same layout as DrawRec in ItemBase.h, without its constructor.
 struct SpriteDrawParam {
+    bool scalesWithHeight() const { return field_1F != 0; }
+
     /* 0x00 */ u8 mPalettes[0x10]; // palette to use in place of each of the 16
     /* 0x10 */ SpriteColor mColor0; // TEV register 0
     /* 0x14 */ SpriteColor mColor1; // TEV register 1

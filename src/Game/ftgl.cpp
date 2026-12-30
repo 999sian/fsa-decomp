@@ -61,10 +61,10 @@ extern "C" void* gGameContext;
 extern "C" s32 Game_CountActivePlayers(void* game);
 extern "C" s32 ResolveLinkedPlayerIndex(s32 a);
 extern "C" void Actor_PlaySound(char* p, s32 a, s32 b);
-extern "C" void fn_8022FE80(s32 a, s32 room, s32 h, s32 b, s32 c);
+extern "C" void PlayerMgr_OfferInteraction(s32 a, s32 room, s32 h, s32 b, s32 c);
 extern "C" s32 Talk_GetRequestingPlayer(s32 h);
-extern "C" u8 fn_8038AD24(s32 a, s32 id, s32 h, s32 room, JGeometry::TVec3<f32> pos, s32 c);
-extern "C" u8 fn_803865B8(s32 a);
+extern "C" u8 Msg_OpenMessage(s32 a, s32 id, s32 h, s32 room, JGeometry::TVec3<f32> pos, s32 c);
+extern "C" u8 Msg_StepMessageWindow(s32 a);
 extern "C" u8 fn_8038470C(s32 a, s32 id);
 extern "C" u8 Talk_IsFinished(s32 a, s32 h);
 extern "C" void fn_801F6884(void* p);
@@ -203,12 +203,12 @@ extern "C" void fn_80317378(char* p) {
         state = 4;
         break;
     case 5: {
-        fn_8022FE80(targetPlayer, roomId, handle, 0, 0);
+        PlayerMgr_OfferInteraction(targetPlayer, roomId, handle, 0, 0);
         s32 speaker = Talk_GetRequestingPlayer(handle);
         if (speaker >= 0) {
             s32 requestHandle = handle;
             s32 requestRoom = roomId;
-            if (fn_8038AD24(speaker, 0x50d, requestHandle, requestRoom, pos, 0x102)) {
+            if (Msg_OpenMessage(speaker, 0x50d, requestHandle, requestRoom, pos, 0x102)) {
                 state = 6;
                 s32 room = roomId;
                 fn_80316E50(effect, room, JGeometry::TVec3<f32>(pos));
@@ -217,13 +217,13 @@ extern "C" void fn_80317378(char* p) {
         break;
     }
     case 6:
-        fn_8022FE80(targetPlayer, roomId, handle, 1, 0);
-        if (fn_803865B8(targetPlayer)) {
+        PlayerMgr_OfferInteraction(targetPlayer, roomId, handle, 1, 0);
+        if (Msg_StepMessageWindow(targetPlayer)) {
             state = 7;
         }
         break;
     case 7:
-        fn_8022FE80(targetPlayer, roomId, handle, 0, 0);
+        PlayerMgr_OfferInteraction(targetPlayer, roomId, handle, 0, 0);
         if (fn_8038470C(targetPlayer, 0x50e)) {
             state = 8;
             s32 room = roomId;
@@ -231,7 +231,7 @@ extern "C" void fn_80317378(char* p) {
         }
         break;
     case 8:
-        fn_8022FE80(targetPlayer, roomId, handle, 1, 0);
+        PlayerMgr_OfferInteraction(targetPlayer, roomId, handle, 1, 0);
         if (Talk_IsFinished(targetPlayer, handle)) {
             state = 9;
             targetPlayer = -1;

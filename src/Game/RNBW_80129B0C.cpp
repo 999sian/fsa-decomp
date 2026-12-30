@@ -84,8 +84,8 @@ static inline void rnbwReleaseEffects(RnbwActor* actor) {
 }
 
 extern "C" s32 GetPlayerRoom(s32 player);
-extern "C" void fn_8022E088(s32 player, s32 index, JGeometry::TVec3f* out);
-extern "C" void fn_8022DF48(s32 player);
+extern "C" void Players_GetCollisionProbePosition(s32 player, s32 index, JGeometry::TVec3f* out);
+extern "C" void Players_MarkPlatformContact(s32 player);
 extern "C" void Player_ApplyPlatformMove(s32 player, JGeometry::TVec3f* delta);
 extern "C" void setRoomSwitch(void* mgr, s32 id, s32 state, s32 flag);
 extern const f32 lbl_8053CB3C;
@@ -114,7 +114,7 @@ static inline bool rnbwContains(Actor* actor, s32 player, JGeometry::TVec3f& pos
     x1 = actor->field_68;
     y1 = actor->field_6C;
     for (s32 j = 0; j < 8; j++) {
-        fn_8022E088(player, j, &pos);
+        Players_GetCollisionProbePosition(player, j, &pos);
         pos -= *(JGeometry::TVec3f*)&actor->field_0C;
         pos.z = 0.0f;
         f32 radians = JMath::atanTable_.atan2_(pos.y, pos.x);
@@ -126,7 +126,7 @@ static inline bool rnbwContains(Actor* actor, s32 player, JGeometry::TVec3f& pos
         bool hit = false;
         if (pos.x >= x0 && pos.y >= y0 && pos.x < x1 && pos.y < y1) hit = true;
         if (hit) {
-            fn_8022DF48(player);
+            Players_MarkPlatformContact(player);
             return true;
         }
     }

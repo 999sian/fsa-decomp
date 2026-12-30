@@ -1,3 +1,4 @@
+#include "Game/WaveController.h"
 #include "Game/PalSceneLayout.h"
 #include "types.h"
 #include "Game/FsaMenuAction.h"
@@ -3251,7 +3252,6 @@ extern "C" u8* gMsgMgr;
 extern "C" u8 lbl_804AF86C[];
 extern "C" void PaneState_Init(void* self, void* pane);
 extern "C" void fn_804372C4(void* self);
-extern "C" void fn_8045B46C(void* self, s32 a, void* b, s32 c, s32 d);
 // Sets the panes of one part to their saved alphas (at offset) times factor.
 static inline void MenuFadePart803E(u8* p, s32 screen, const u64*& names, s32 offset, s32 n, const f32 factor) {
     for (int i = 0; i < n; i++, names++) {
@@ -3277,10 +3277,6 @@ extern "C" void* __ct__13Menu_803EE254Fv(u8* self) {
     struct MenuAction803EE {
         u8 data[0x70];
         MenuAction803EE() { fn_804372C4(this); }
-    };
-    struct MenuWindow803EE {
-        u8 data[0x60];
-        MenuWindow803EE(s8 player, void* b, s32 c, s32 d) { fn_8045B46C(this, player, b, c, d); }
     };
     u8* base = (u8*)lbl_80477970;
     *(void**)self = __vt__13Menu_803EE254;
@@ -3576,7 +3572,7 @@ extern "C" void* __ct__13Menu_803EE254Fv(u8* self) {
     *(J2DPicture**)(self + 0x60) = new J2DPicture((ResTIMG*)resource);
     (*(J2DPicture**)(self + 0x60))->setBlackWhite(JUtility::TColor(0x000000ff), JUtility::TColor(0x00000000));
     for (int i = 0; i < 4; i++) {
-        *(MenuWindow803EE**)(self + 0x7c + i * 4) = new MenuWindow803EE((s8)i, 0, 0, 8);
+        *(PlayerSound**)(self + 0x7c + i * 4) = new PlayerSound((s8)i, 0, 0, 8);
     }
     return self;
 }

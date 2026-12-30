@@ -158,9 +158,9 @@ extern "C" void Actor_PlaySound(void*,u32,s32);
 extern "C" u16 Map_GetTerrainAtPosition(void*,s32);
 extern "C" s32 Actor_ResolveTerrainCollision(void*,s32,s32);
 extern "C" u8 IsPlayerPushing(s32);
-extern "C" s32 fn_80238CB4(s32);
+extern "C" s32 GetPlayerPushedActorHandle(s32);
 extern "C" void fn_80239878(s32,void*,s32,s32);
-extern "C" u8 fn_8023B0F4(s32,void*,s32,s32,f32);
+extern "C" u8 Player_CheckAreaByIndex(s32,void*,s32,s32,f32);
 extern "C" s32 fn_80238BC4(s32);
 extern "C" s32 fn_80239558(void*,s32,s32);
 extern "C" s32 fn_80239040(s32);
@@ -213,11 +213,11 @@ static inline void SmriPlayerBox(SmriActor* p, JGeometry::TBox2f& box) {
         if(p->players[i]==1){
             if(IsPlayerPushing(i)) {
                 s32 handle=p->field_198;
-                s32 cur=fn_80238CB4(i);
+                s32 cur=GetPlayerPushedActorHandle(i);
                 if(cur!=handle) continue;
             }
             fn_80239878(i,&box,p->field_04,(s32)p->field_198);
-        } else if(!fn_8023B0F4(i,&box,p->field_04,0,lbl_80541740)) p->players[i]=1;
+        } else if(!Player_CheckAreaByIndex(i,&box,p->field_04,0,lbl_80541740)) p->players[i]=1;
     }
 }
 

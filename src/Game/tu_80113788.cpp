@@ -70,11 +70,11 @@ extern "C" void* fn_8016A3AC(void);
 extern "C" void UpdateEmitterPosition(void* obj, void* p, s32 a, s32 b, s32 c);
 extern "C" void ApproachByStep(void* p, f32 a, f32 b);
 extern "C" void fn_801D1C18(void* p);
-extern "C" void fn_8022FE80(s32 a, u32 b, void* c, s32 d, s32 e);
-extern "C" u8 fn_803865B8(s32 a);
+extern "C" void PlayerMgr_OfferInteraction(s32 a, u32 b, void* c, s32 d, s32 e);
+extern "C" u8 Msg_StepMessageWindow(s32 a);
 extern "C" void Talk_TryFinish(s32 a);
 extern "C" void fn_80387494(s32 a);
-extern "C" void fn_801183BC(void);
+extern "C" void DemoState_ResumeClock(void);
 extern "C" void* Pad_IsTriggered(void* a, u32 b, s32 c);
 extern "C" void Actor_PlaySound(void* a, u32 b, u32 c);
 extern "C" s32 SpawnParticleEffect(void* obj, void* v, u16 a, s32 b, f32 c, u32 d, s32 e, s32 f, s32 g);
@@ -196,7 +196,7 @@ extern "C" int fn_80113788(char* self) {
 }
 
 extern "C" void PSMTXTrans(f32 mtx[3][4], f32 x, f32 y, f32 z);
-extern "C" void fn_802F745C(void* a, void* b, s32 c, void* d);
+extern "C" void Sprite_DrawTexture(void* a, void* b, s32 c, void* d);
 extern "C" void* gGraphicsMgr;
 extern "C" f32 lbl_8053C6A0;
 extern "C" void fn_80113790(char* self) {
@@ -254,7 +254,7 @@ extern "C" void fn_80113790(char* self) {
         pos.z = 0.0f;
         s32 tgt = *(s32*)(p + DEMO_ACTOR_OFFSET(0x260));
         if (*(s32*)(p + 4) < 8) {
-            fn_802F745C(*(void**)((u8*)gGraphicsMgr + 0x20), &pos, tgt, &args);
+            Sprite_DrawTexture(*(void**)((u8*)gGraphicsMgr + 0x20), &pos, tgt, &args);
         }
     }
 }
@@ -490,7 +490,7 @@ extern "C" void fn_80113EC4(char* self, s32 state) {
         screenPos.y = (s32)*(u16*)(render + 6) / 2.0f;
         screenPos.z = 0.0f;
         screenPos.y += -16.0f;
-        fn_8022FE80(0, *(u32*)(self + 4), *(void**)(self + 0x198), 1, 0);
+        PlayerMgr_OfferInteraction(0, *(u32*)(self + 4), *(void**)(self + 0x198), 1, 0);
         if (stateMessage(self, sMessageIds, screenPos, screenArg))
             DemoState_PauseClock(GetDemoState());
         break;
@@ -551,7 +551,7 @@ extern "C" void fn_80113EC4(char* self, s32 state) {
         ((void(*)(char*, f32))fn_801D1F14)(self + DEMO_ACTOR_OFFSET(0x264), 0.0f);
         break;
     case 13:
-        fn_8022FE80(0, *(u32*)(self + 4), *(void**)(self + 0x198), 1, 0);
+        PlayerMgr_OfferInteraction(0, *(u32*)(self + 4), *(void**)(self + 0x198), 1, 0);
         Talk_GetRequestingPlayer(*(s32*)(self + 0x198));
         fixedPos.set(0.0f, -16.0f, 0.0f);
         fn_8038BD08(0, 0x14b, *(s32*)(self + 4), fixedPos, 0x4022);
@@ -781,17 +781,17 @@ extern "C" void fn_80114C98(char* actor) {
         if (((u8*)GetDemoState())[1] == 0) {
             ApproachByStep(actor + DEMO_ACTOR_OFFSET(0x25c), lbl_8053C69C, lbl_8053C6C8);
         }
-        fn_8022FE80(0, *(u32*)(actor + 4), *(void**)(actor + 0x198), 1, 0);
-        if (fn_803865B8(0)) {
+        PlayerMgr_OfferInteraction(0, *(u32*)(actor + 4), *(void**)(actor + 0x198), 1, 0);
+        if (Msg_StepMessageWindow(0)) {
             Talk_TryFinish(0);
             GetDemoState();
-            fn_801183BC();
+            DemoState_ResumeClock();
             break;
         }
         if (stateRequestFlag(*(s32*)(actor + 0x238))) {
             fn_80387494(0);
             GetDemoState();
-            fn_801183BC();
+            DemoState_ResumeClock();
         }
         break;
     }
@@ -819,11 +819,11 @@ extern "C" void fn_80114C98(char* actor) {
     case 12:
         break;
     case 13: {
-        fn_8022FE80(0, *(u32*)(actor + 4), *(void**)(actor + 0x198), 1, 0);
-        if (fn_803865B8(0)) {
+        PlayerMgr_OfferInteraction(0, *(u32*)(actor + 4), *(void**)(actor + 0x198), 1, 0);
+        if (Msg_StepMessageWindow(0)) {
             Talk_TryFinish(0);
             GetDemoState();
-            fn_801183BC();
+            DemoState_ResumeClock();
         }
         break;
     }
@@ -886,11 +886,11 @@ extern "C" void* fn_8016A3AC(void);
 extern "C" void UpdateEmitterPosition(void* obj, void* p, s32 a, s32 b, s32 c);
 extern "C" void ApproachByStep(void* p, f32 a, f32 b);
 extern "C" void fn_801D1C18(void* p);
-extern "C" void fn_8022FE80(s32 a, u32 b, void* c, s32 d, s32 e);
-extern "C" u8 fn_803865B8(s32 a);
+extern "C" void PlayerMgr_OfferInteraction(s32 a, u32 b, void* c, s32 d, s32 e);
+extern "C" u8 Msg_StepMessageWindow(s32 a);
 extern "C" void Talk_TryFinish(s32 a);
 extern "C" void fn_80387494(s32 a);
-extern "C" void fn_801183BC(void);
+extern "C" void DemoState_ResumeClock(void);
 extern "C" void* Pad_IsTriggered(void* a, u32 b, s32 c);
 extern "C" void Actor_PlaySound(void* a, u32 b, u32 c);
 extern "C" void fn_80115248(char* self) {

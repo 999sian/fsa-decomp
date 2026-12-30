@@ -127,45 +127,46 @@ JASDSPChannel *JASDSPChannel::getLowestActiveChannel() {
     return &sDspChannels[best_idx];
 }
 
+// Process DSP completion and pending requests, then update playback through the channel callback.
 void JASDSPChannel::updateProc() {
-    int ret;
+    int callbackResult;
     if (mHandle->isFinish()) {
-        mFlags &= ~2;
+        mFlags &= ~FLAG_FORCE_STOP_PENDING;
         if (mStatus == STATUS_ACTIVE) {
             if (mCb != NULL) {
-                ret = mCb(CB_STOP, NULL, mCbData);
+                callbackResult = mCb(CB_STOP, NULL, mCbData);
             } else {
-                ret = -1;
+                callbackResult = -1;
             }
-            if (ret < 0) {
+            if (callbackResult < 0) {
                 mPriority = -1;
             }
         }
         mStatus = STATUS_INACTIVE;
         mHandle->replyFinishRequest();
         mHandle->flush();
-    } else if (mFlags & 2) {
-        mFlags &= ~2;
+    } else if (mFlags & FLAG_FORCE_STOP_PENDING) {
+        mFlags &= ~FLAG_FORCE_STOP_PENDING;
         mHandle->forceStop();
         mHandle->flush();
     } else if (mStatus != STATUS_RELEASE) {
-        if ((mFlags & 1) && mStatus == STATUS_INACTIVE) {
-            mFlags &= ~1;
+        if ((mFlags & FLAG_START_PENDING) && mStatus == STATUS_INACTIVE) {
+            mFlags &= ~FLAG_START_PENDING;
             mStatus = STATUS_ACTIVE;
             mHandle->init();
             if (mCb != NULL) {
-                ret = mCb(CB_START, mHandle, mCbData);
+                callbackResult = mCb(CB_START, mHandle, mCbData);
             } else {
-                ret = 0;
+                callbackResult = 0;
             }
-            if (ret < 0) {
+            if (callbackResult < 0) {
                 mStatus = STATUS_INACTIVE;
                 if (mCb != NULL) {
-                    ret = mCb(CB_STOP, NULL, mCbData);
+                    callbackResult = mCb(CB_STOP, NULL, mCbData);
                 } else {
-                    ret = -1;
+                    callbackResult = -1;
                 }
-                if (ret < 0) {
+                if (callbackResult < 0) {
                     mPriority = -1;
                 }
                 mHandle->flush();
@@ -174,28 +175,28 @@ void JASDSPChannel::updateProc() {
                 mHandle->flush();
             }
         } else if (mStatus != STATUS_INACTIVE) {
-            bool flush = false;
+            bool needsFlush = false;
             if (mCb != NULL) {
-                ret = mCb(CB_PLAY, mHandle, mCbData);
-                flush = true;
+                callbackResult = mCb(CB_PLAY, mHandle, mCbData);
+                needsFlush = true;
             } else {
-                ret = 0;
+                callbackResult = 0;
             }
-            if (ret < 0) {
+            if (callbackResult < 0) {
                 mStatus = STATUS_INACTIVE;
                 if (mCb != NULL) {
-                    ret = mCb(CB_STOP, NULL, mCbData);
+                    callbackResult = mCb(CB_STOP, NULL, mCbData);
                 } else {
-                    ret = -1;
+                    callbackResult = -1;
                 }
-                if (ret < 0) {
+                if (callbackResult < 0) {
                     mPriority = -1;
                 }
                 mHandle->playStop();
                 mHandle->flush();
             } else {
                 _0C++;
-                if (flush) {
+                if (needsFlush) {
                     mHandle->flush();
                 }
             }

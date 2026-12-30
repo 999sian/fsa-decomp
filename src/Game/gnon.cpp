@@ -802,8 +802,8 @@ extern "C" s32 fn_801545E8(void*);
 extern "C" s32 fn_8015461C(void*);
 extern "C" void* fn_801546D0(void*, void*);
 extern "C" s32 ResolveLinkedPlayerIndex(s32);
-extern "C" void fn_8022FE80(s32, s32, s32, s32, s32);
-extern "C" u8 fn_8038AD24(s32, s32, s32, s32, void*, s32);
+extern "C" void PlayerMgr_OfferInteraction(s32, s32, s32, s32, s32);
+extern "C" u8 Msg_OpenMessage(s32, s32, s32, s32, void*, s32);
 extern "C" u8 Talk_IsFinished(s32, s32);
 extern "C" void* fn_8018A63C();
 extern "C" void* fn_8018A6AC();
@@ -951,11 +951,11 @@ case 1: {
     fn_8017EB44(&saved.x);
     fn_8017EB1C(lbl_8053E2D8);
     *(s32*)(self + 0x28c) = 6;
-    fn_8022FE80(ResolveLinkedPlayerIndex(0), fn_8015461C(self), fn_801545E8(self), 0, 0);
+    PlayerMgr_OfferInteraction(ResolveLinkedPlayerIndex(0), fn_8015461C(self), fn_801545E8(self), 0, 0);
     fn_801546BC(&saved);
     saved.y = lbl_8053E2DC;
     f32 offset[3];
-    if (!fn_8038AD24(ResolveLinkedPlayerIndex(0), 0x34e, fn_801545E8(self), fn_8015461C(self), fn_801546D0(offset, &saved), 0x4102)) break;
+    if (!Msg_OpenMessage(ResolveLinkedPlayerIndex(0), 0x34e, fn_801545E8(self), fn_8015461C(self), fn_801546D0(offset, &saved), 0x4102)) break;
     *(s32*)(self + 0x230) = 2;
 }
 case 2: {
@@ -963,7 +963,7 @@ case 2: {
     saved.y += lbl_8053E29C;
     fn_8017EB44(&saved.x);
     fn_8017EB1C(lbl_8053E2D8);
-    fn_8022FE80(ResolveLinkedPlayerIndex(0), fn_8015461C(self), fn_801545E8(self), 0, 0);
+    PlayerMgr_OfferInteraction(ResolveLinkedPlayerIndex(0), fn_8015461C(self), fn_801545E8(self), 0, 0);
     if (!Talk_IsFinished(ResolveLinkedPlayerIndex(0), fn_801545E8(self))) break;
     fn_8018A63C();
     *(u16*)(self + 0x94) = 1;
@@ -1220,9 +1220,9 @@ case 17: {
     *(s32*)(self + 0x264) = 50;
     fn_801546BC(&saved);
     saved.y = lbl_8053E2DC;
-    fn_8022FE80(ResolveLinkedPlayerIndex(0), fn_8015461C(self), fn_801545E8(self), 0, 0);
+    PlayerMgr_OfferInteraction(ResolveLinkedPlayerIndex(0), fn_8015461C(self), fn_801545E8(self), 0, 0);
     f32 offset[3];
-    if (!fn_8038AD24(ResolveLinkedPlayerIndex(0), 0x2dd, fn_801545E8(self), fn_8015461C(self), fn_801546D0(offset, &saved), 0x102)) break;
+    if (!Msg_OpenMessage(ResolveLinkedPlayerIndex(0), 0x2dd, fn_801545E8(self), fn_8015461C(self), fn_801546D0(offset, &saved), 0x102)) break;
     *(s32*)(self + 0x28c) = 6;
     *(s32*)(self + 0x230) = 18;
     break;
@@ -1231,7 +1231,7 @@ case 18: {
     fn_80196D70(&saved.x, (f32*)(self + 0xc));
     fn_8017EC70(&saved.x, lbl_8053E298);
     fn_8017EB1C(lbl_8053E2D8);
-    fn_8022FE80(ResolveLinkedPlayerIndex(0), fn_8015461C(self), fn_801545E8(self), 0, 0);
+    PlayerMgr_OfferInteraction(ResolveLinkedPlayerIndex(0), fn_8015461C(self), fn_801545E8(self), 0, 0);
     if (!Talk_IsFinished(ResolveLinkedPlayerIndex(0), fn_801545E8(self))) break;
     fn_8018A63C();
     *(u16*)(self + 0x94) = 3;

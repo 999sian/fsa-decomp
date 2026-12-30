@@ -150,7 +150,7 @@ struct IbbmActor {
 extern "C" {
 extern void* gGraphicsMgr;
 extern void* gHud;
-void fn_80210630(void* this_, s32 a, s32 b, s32 c, s32 d);
+void Actor_DrawBakudanOrAtari(void* this_, s32 a, s32 b, s32 c, s32 d);
 void fn_80210A30(void* this_, IbbmRect* out);
 void fn_8030C058(void* dl, IbbmRect* r);
 void* GetActorPool();
@@ -180,7 +180,7 @@ void fn_8020FE50(void* this_) {
         if (p->mState == 2) {
             frame = (s32)p->mAnimProgress;
         }
-        fn_80210630(this_, 0, 0, 0, frame);
+        Actor_DrawBakudanOrAtari(this_, 0, 0, 0, frame);
     }
 }
 

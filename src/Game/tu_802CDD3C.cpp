@@ -132,7 +132,7 @@ static const char* sCoverTexNames[3] = {
     "umaana_1_migi_kabuse.bti",
     "umaana_1_mae_kabuse.bti",
 };
-extern "C" void fn_802F745C(void* mgr, void* pos, u32 tex, void* rec);
+extern "C" void Sprite_DrawTexture(void* mgr, void* pos, u32 tex, void* rec);
 extern "C" void PSMTXIdentity(f32 (*m)[4]);
 extern "C" u8 lbl_80540E28[8];
 extern "C" char* gGraphicsMgr;
@@ -141,7 +141,7 @@ extern "C" const f32 lbl_80540E30;
 static inline void fn_802CDD9C_draw(char* this_, void* pos, u32 tex, void* rec)
 {
     if ((s32)(*(u32*)(this_ + 0x4) + *(u8*)(this_ + 0x259)) < 8) {
-        fn_802F745C(*(void**)(gGraphicsMgr + 0x20), pos, tex, rec);
+        Sprite_DrawTexture(*(void**)(gGraphicsMgr + 0x20), pos, tex, rec);
     }
 }
 

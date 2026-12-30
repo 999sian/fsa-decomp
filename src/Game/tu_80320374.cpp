@@ -489,7 +489,7 @@ extern "C" void fn_8038BD08(s32,s32,s32,void*,s32);
 extern "C" void fn_80230F44(s32,s32);
 extern "C" u8 Talk_TryFinish(s32);
 extern "C" void* ActorPool_GetByHandle(void*,s32);
-extern "C" void fn_8023061C(s32,s32);
+extern "C" void Players_SetGroupHoldMode(s32,s32);
 extern "C" u8 fn_8023A51C(s32);
 extern "C" void* fn_8023A478(s32);
 extern "C" s32 fn_8023A240(s32);
@@ -725,7 +725,7 @@ extern "C" void fn_80321200(char* p) {
                 if(obj) B6(obj,0x11c)=0;
                 I6(p,0x2a0)=-1;
             }
-            fn_8023061C(I6(p,0x29c),0);
+            Players_SetGroupHoldMode(I6(p,0x29c),0);
             if(TryPlayerPickUpActor(I6(p,0x29c),I6(p,0x198),0,0)) {
                 char* emitter=*(char**)(p+0x2c4);
                 if(emitter) {I6(emitter,0xf4)|=1;I6(emitter,0x24)=1;I6(p,0x2c4)=0;}

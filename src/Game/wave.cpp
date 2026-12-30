@@ -1,4 +1,5 @@
 // TU 0x802e72a4-0x802e7634 — Actor 'WAVE' (Ambient Wave Sound/Effect Controller).
+#include "Game/WaveController.h"
 #include "Game/esd/types.h"
 
 extern "C" {
@@ -14,13 +15,6 @@ struct WaveTarget : WaveTargetBase {
     virtual void send(WaveMsg*);
 };
 
-class WaveController {
-public:
-    WaveController(s32 a, s32 b, s32 c);
-    ~WaveController();
-private:
-    unsigned char pad[0x5c];
-};
 
 struct WaveActor {
     /* 0x000 */ void* mVtable;

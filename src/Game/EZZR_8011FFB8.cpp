@@ -263,18 +263,18 @@ extern "C" s32 GetPlayerLinkTargetIndex(s32);
 extern "C" s32 fn_80122898(void*, s32);
 extern "C" void fn_8022FF8C(s32, void*, s32, s32, s32, s32);
 extern "C" u8 Talk_IsFinished(s32, s32);
-extern "C" void fn_8022FE80(s32, s32, s32, s32, s32);
+extern "C" void PlayerMgr_OfferInteraction(s32, s32, s32, s32, s32);
 extern "C" s32 Talk_GetRequestingPlayer(s32);
-extern "C" u8 fn_8038AD24(s32, u16, s32, s32, JGeometry::TVec3f*, s32);
+extern "C" u8 Msg_OpenMessage(s32, u16, s32, s32, JGeometry::TVec3f*, s32);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern "C" s32 ClassifyBamAngleToQuadrant(u32 ang);
 extern "C" s32 ApproachByStep(f32*, f32, f32);
 extern "C" void fn_80122730(void*, s32, s32, s32);
-extern "C" void fn_8023061C(s32, s32);
+extern "C" void Players_SetGroupHoldMode(s32, s32);
 extern "C" s32 fn_801F778C(void*, u32, Vec*, f32*);
 extern "C" u8 fn_802DCD0C(u8*);
 extern "C" u8* GetDemoState(void);
-extern "C" u8 fn_801186B0(u8*, s32);
+extern "C" u8 DemoState_TryStart(u8*, s32);
 extern "C" void DemoState_PauseClock(u8*);
 extern "C" void fn_8037AE00(void*);
 extern "C" s32 Game_CountActivePlayers(void*);
@@ -416,16 +416,16 @@ extern "C" void fn_80120570(EZZR* p) {
             p->v25(4);
             break;
         }
-        fn_8022FE80(*(s32*)((u8*)p + 0x3cc), p->field_04, p->field_198, 0, 0);
+        PlayerMgr_OfferInteraction(*(s32*)((u8*)p + 0x3cc), p->field_04, p->field_198, 0, 0);
         if (*(s32*)((u8*)p + 0x3cc) == Talk_GetRequestingPlayer(p->field_198)) {
-            if (fn_8038AD24(*(s32*)((u8*)p + 0x3cc), 0x2b3, p->field_198, p->field_04, (JGeometry::TVec3f*)&(const JGeometry::TVec3f&)JGeometry::TVec3f(lbl_8053C964, lbl_8053C964, lbl_8053C964), 2)) {
+            if (Msg_OpenMessage(*(s32*)((u8*)p + 0x3cc), 0x2b3, p->field_198, p->field_04, (JGeometry::TVec3f*)&(const JGeometry::TVec3f&)JGeometry::TVec3f(lbl_8053C964, lbl_8053C964, lbl_8053C964), 2)) {
                 p->v25(3);
                 *(s32*)((u8*)p + 0x3c8) = 0;
             }
         }
         break;
     case 3:
-        fn_8022FE80(*(s32*)((u8*)p + 0x3cc), p->field_04, p->field_198, 0, 0);
+        PlayerMgr_OfferInteraction(*(s32*)((u8*)p + 0x3cc), p->field_04, p->field_198, 0, 0);
         if (Talk_IsFinished(*(s32*)((u8*)p + 0x3cc), p->field_198)) {
             p->v25(4);
         }
@@ -435,21 +435,21 @@ extern "C" void fn_80120570(EZZR* p) {
             fn_80122730(p, p->field_98, 0, 0);
             break;
         }
-        fn_8022FE80(*(s32*)((u8*)p + 0x3cc), p->field_04, p->field_198, 0, 0);
+        PlayerMgr_OfferInteraction(*(s32*)((u8*)p + 0x3cc), p->field_04, p->field_198, 0, 0);
         if (*(s32*)((u8*)p + 0x3cc) == Talk_GetRequestingPlayer(p->field_198)) {
             s32 msg = 0x2b7;
             if (*(s32*)fn_80131F0C() == 1) {
                 msg = 0x2b4;
             }
-            if (fn_8038AD24(*(s32*)((u8*)p + 0x3cc), msg, p->field_198, p->field_04, (JGeometry::TVec3f*)&(const JGeometry::TVec3f&)JGeometry::TVec3f(lbl_8053C964, lbl_8053C964, lbl_8053C964), 2)) {
+            if (Msg_OpenMessage(*(s32*)((u8*)p + 0x3cc), msg, p->field_198, p->field_04, (JGeometry::TVec3f*)&(const JGeometry::TVec3f&)JGeometry::TVec3f(lbl_8053C964, lbl_8053C964, lbl_8053C964), 2)) {
                 p->v25(5);
             }
         }
         break;
     case 5:
-        fn_8022FE80(*(s32*)((u8*)p + 0x3cc), p->field_04, p->field_198, 0, 0);
+        PlayerMgr_OfferInteraction(*(s32*)((u8*)p + 0x3cc), p->field_04, p->field_198, 0, 0);
         if (Talk_IsFinished(*(s32*)((u8*)p + 0x3cc), p->field_198)) {
-            fn_8023061C(*(s32*)((u8*)p + 0x3cc), 0);
+            Players_SetGroupHoldMode(*(s32*)((u8*)p + 0x3cc), 0);
             p->v25(8);
         }
         break;
@@ -480,7 +480,7 @@ extern "C" void fn_80120570(EZZR* p) {
                 }
             }
         }
-        if (near && !fn_802DCD0C(GetAreaManager()) && fn_801186B0(GetDemoState(), 0xe)) {
+        if (near && !fn_802DCD0C(GetAreaManager()) && DemoState_TryStart(GetDemoState(), 0xe)) {
             u8* ctx = GetDemoState();
             ctx[2] = 1;
             DemoState_PauseClock(GetDemoState());

@@ -268,7 +268,7 @@ extern const f32 lbl_8053CCC8;
 extern const f32 lbl_8053CCD0;
 extern const f32 lbl_8053CCD4;
 extern const f32 lbl_8053CCE4;
-extern "C" u8 fn_8023B0F4(s32 i, WpcnBox* box, s32 room, s32 a, f32 r);
+extern "C" u8 Player_CheckAreaByIndex(s32 i, WpcnBox* box, s32 room, s32 a, f32 r);
 extern "C" u8 fn_80230188(s32 i);
 extern "C" void fn_802308E0(s32 i);
 extern "C" s32 ApproachByStep(f32* v, f32 target, f32 step);
@@ -285,7 +285,7 @@ extern "C" {
 static inline s32 wpcnFindPlayer(char* p, WpcnBox& box) {
     for (s32 i = 0; i < 4; ++i) {
         if ((*(u8*)(gGameContext + 0x82) & (u8)(1 << i)) &&
-            fn_8023B0F4(i, &box, *(s32*)(p + 4), 0, lbl_8053CCD4) &&
+            Player_CheckAreaByIndex(i, &box, *(s32*)(p + 4), 0, lbl_8053CCD4) &&
             !fn_80230188(i) && *(s32*)(p + 0x26c) < 0) {
             return i;
         }

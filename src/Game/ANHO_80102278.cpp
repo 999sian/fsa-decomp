@@ -52,10 +52,10 @@ extern "C" void Players_RegisterArea(void*,int,int);
 extern "C" void Players_OfferInteractionInArea(void*,int,int,int,int);
 extern "C" int Talk_GetRequestingPlayer(int);
 extern "C" u8 fn_802300EC(int);
-extern "C" u8 fn_8038AD24(int,int,int,int,const JGeometry::TVec3<f32>&,int);
+extern "C" u8 Msg_OpenMessage(int,int,int,int,const JGeometry::TVec3<f32>&,int);
 extern "C" void fn_802308E0(int);
-extern "C" void fn_801EE8F4(void*,void*,f32*,int);
-extern "C" u8 fn_803865B8(int);
+extern "C" void Actor_GetNearestTargetablePlayerDir(void*,void*,f32*,int);
+extern "C" u8 Msg_StepMessageWindow(int);
 extern "C" int fn_8037EFB4(int);
 extern "C" int fn_80236228(int);
 extern "C" void fn_8038470C(int,int);
@@ -68,7 +68,7 @@ extern "C" int fn_80236100(int);
 extern "C" u8 Talk_IsFinished(int,int);
 extern "C" void fn_80230534(int);
 extern "C" int GetPlayerRoom(int);
-extern "C" void fn_8022FE80(int,int,int,int,int);
+extern "C" void PlayerMgr_OfferInteraction(int,int,int,int,int);
 extern "C" void fn_8022B148();
 extern "C" void Actor_PlayJingle(void*,int);
 extern "C" void Sound_StartBgm(void*,int,int,int);
@@ -82,7 +82,7 @@ extern "C" u8 fn_80384C58(int,int);
 extern const u8 lbl_80539EB8[2];
 static inline u8 anhoStartMessage(const int player, const int message, const int handle, const int room, JGeometry::TVec3<f32>& copy, const JGeometry::TVec3<f32>& pos, int mode) {
     copy = pos;
-    return fn_8038AD24(player, message, handle, room, copy, mode);
+    return Msg_OpenMessage(player, message, handle, room, copy, mode);
 }
 
 #pragma push
@@ -127,11 +127,11 @@ extern "C" void fn_80102398(char* p) {
             s32 message = ((u8*)p)[0x236] == 1 ? 0x32E : 0x32E;
             s32 handle0 = *(s32*)(p+0x198);
             s32 room0 = *(s32*)(p+4);
-            if (fn_8038AD24(*(s32*)(p + 0x23c), message, handle0, room0, (temp0 = pos, temp0), 0)) {
+            if (Msg_OpenMessage(*(s32*)(p + 0x23c), message, handle0, room0, (temp0 = pos, temp0), 0)) {
                 for (iA = 0; iA < 4; iA++) fn_802308E0(iA);
                 *(s32*)(p + 0x230) = 1;
                 *(s32*)(p + 0x244) = 0;
-                fn_801EE8F4(p, &dir, &dist, *(s32*)(p + 0x23c) + 1);
+                Actor_GetNearestTargetablePlayerDir(p, &dir, &dist, *(s32*)(p + 0x23c) + 1);
                 if (dist < lbl_8053C1BC) {
                     f32 radians = JMath::atanTable_.atan2_(-dir.x, -dir.y);
                     u32 angle = (u16)(radians * lbl_8053C1C0);
@@ -154,7 +154,7 @@ extern "C" void fn_80102398(char* p) {
             ((u8*)c)[0x7F6] = 0;
         } }
         Players_OfferInteractionInArea(box, *(s32*)(p + 0x4), *(s32*)(p + 0x198), 1, 0);
-        if (fn_803865B8(*(s32*)(p + 0x23c))) {
+        if (Msg_StepMessageWindow(*(s32*)(p + 0x23c))) {
             switch (fn_8037EFB4(*(s32*)(p + 0x23c))) {
             case 0:
                 if (((u8*)p)[0x236] == 1 && fn_80236228(*(s32*)(p + 0x23c)) < 0) {
@@ -214,7 +214,7 @@ extern "C" void fn_80102398(char* p) {
             *(f32*)(c + 0x804) = cam.z;
             ((u8*)c)[0x7F6] = 0;
         } }
-        fn_8022FE80(*(s32*)(p + 0x23c), GetPlayerRoom(0), *(s32*)(p + 0x198),0,0);
+        PlayerMgr_OfferInteraction(*(s32*)(p + 0x23c), GetPlayerRoom(0), *(s32*)(p + 0x198),0,0);
         if (Talk_IsFinished(*(s32*)(p + 0x23c), *(s32*)(p + 0x198))) {
             *(s32*)(p + 0x230) = 4; *(s32*)(p + 0x244) = 0; *(s32*)(p + 0x240) = 3600;
             fn_80230534(0); fn_8022B148(); Actor_PlayJingle(p,0x3A);
@@ -242,19 +242,19 @@ extern "C" void fn_80102398(char* p) {
         ++*(s32*)(p + 0x244);
         if (((u8*)p)[0x250] == 0) ((u8*)p)[0x250] = fn_8023077C();
         if (*(s32*)(p + 0x244) > 50 && ((u8*)p)[0x250] == 1) {
-            fn_8022FE80(0,GetPlayerRoom(0),*(s32*)(p + 0x198),0,0);
+            PlayerMgr_OfferInteraction(0,GetPlayerRoom(0),*(s32*)(p + 0x198),0,0);
             if (Talk_GetRequestingPlayer(*(s32*)(p + 0x198)) == 0) {
                 s32 handle1 = *(s32*)(p+0x198);
                 s32 room1 = *(s32*)(p+4);
-                fn_8038AD24(0,0x331,handle1,room1,(temp1 = pos, temp1),2);
+                Msg_OpenMessage(0,0x331,handle1,room1,(temp1 = pos, temp1),2);
                 *(s32*)(p + 0x230)=6; *(s32*)(p + 0x244)=0; fn_8022B130();
             }
         }
         break;
     case 6:
         Camera_AddFocusPoint(*(void**)(gGraphicsMgr+0x24),p+0xC);
-        fn_8022FE80(0,GetPlayerRoom(0),*(s32*)(p + 0x198),0,0);
-        if (fn_803865B8(0) && fn_80384C58(0,*(s32*)(p + 0x198))) {
+        PlayerMgr_OfferInteraction(0,GetPlayerRoom(0),*(s32*)(p + 0x198),0,0);
+        if (Msg_StepMessageWindow(0) && fn_80384C58(0,*(s32*)(p + 0x198))) {
             ((Actor*)p)->v10(255,1);
             *(s32*)(p + 0x230)=7; *(s32*)(p + 0x244)=0; fn_80230534(0);
             struct L { static inline void best(char* p, int* deltas, char*& q, int*& d, int& best) {
@@ -288,9 +288,9 @@ extern "C" void fn_80102398(char* p) {
         if (*(s32*)(p+0x23C)>=0) {
             s32 handle2=*(s32*)(p+0x198);
             s32 room2=*(s32*)(p+4);
-            if (fn_8038AD24(*(s32*)(p+0x23C),0x332,handle2,room2,(temp2 = pos, temp2),0)) {
+            if (Msg_OpenMessage(*(s32*)(p+0x23C),0x332,handle2,room2,(temp2 = pos, temp2),0)) {
             *(s32*)(p+0x230)=8; *(s32*)(p+0x244)=0;
-                fn_801EE8F4(p, &dir2, &dist2, *(s32*)(p + 0x23c) + 1);
+                Actor_GetNearestTargetablePlayerDir(p, &dir2, &dist2, *(s32*)(p + 0x23c) + 1);
                 if (dist2 < lbl_8053C1BC) {
                     f32 radians = JMath::atanTable_.atan2_(-dir2.x, -dir2.y);
                     u32 angle = (u16)(radians * lbl_8053C1C0);

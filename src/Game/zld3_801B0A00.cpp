@@ -102,12 +102,12 @@ extern "C" void Actor_PlaySound(void* this_, s32 id, s32 a);
 extern "C" void* SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void UpdateEmitterPosition(void* h, void* pos, s32 a, s32 b, s32 c);
 extern "C" void Sound_StartBgm(void* mgr, s32 id, s32 a, s32 b);
-extern "C" void fn_8022FE80(s32 a, s32 room, s32 handle, s32 b, s32 c);
-extern "C" u8 fn_8038AD24(s32 a, s32 id, s32 handle, s32 room, const JGeometry::TVec3f& pos, s32 flags);
+extern "C" void PlayerMgr_OfferInteraction(s32 a, s32 room, s32 handle, s32 b, s32 c);
+extern "C" u8 Msg_OpenMessage(s32 a, s32 id, s32 handle, s32 room, const JGeometry::TVec3f& pos, s32 flags);
 extern "C" u8 Talk_IsFinished(s32 a, s32 handle);
 
 static inline u8 ZLD3_startMessage(s32 id, s32 room, s32 handle, const JGeometry::TVec3f& pos) {
-    return fn_8038AD24(0, id, handle, room, JGeometry::TVec3f(pos), 0x4102);
+    return Msg_OpenMessage(0, id, handle, room, JGeometry::TVec3f(pos), 0x4102);
 }
 extern "C" void AreaManager_SetDestination(void* mgr, s32 a, s32 b);
 extern "C" void fn_802DBD60(void* mgr);
@@ -209,7 +209,7 @@ extern "C" void fn_801B0A68(u8* this_) {
         *(s32*)(this_ + 0x244) = 0x3C;
         pos.x = pos.z = pos.y = 0.0f;
         pos.y = -10.0f;
-        fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 0, 0);
+        PlayerMgr_OfferInteraction(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 0, 0);
         if (ZLD3_startMessage(0x2D6, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), pos)) {
             *(s32*)(this_ + 0x230) = 4;
         }
@@ -219,7 +219,7 @@ extern "C" void fn_801B0A68(u8* this_) {
         pos.y -= 8.0f;
         ZLD3_setCamLock(pos);
         ZLD3_setCamZoom();
-        fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 0, 0);
+        PlayerMgr_OfferInteraction(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 0, 0);
         if (!Talk_IsFinished(0, *(s32*)(this_ + 0x198))) {
             break;
         }
@@ -269,14 +269,14 @@ extern "C" void fn_801B0A68(u8* this_) {
         *(s32*)(this_ + 0x244) = 0x78;
         pos.x = pos.z = pos.y = 0.0f;
         pos.y = -10.0f;
-        fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 0, 0);
+        PlayerMgr_OfferInteraction(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 0, 0);
         if (ZLD3_startMessage(0x2D7, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), pos)) {
             *(s32*)(this_ + 0x244) = 0;
             *(s32*)(this_ + 0x230) = 9;
         }
         break;
     case 9:
-        fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 0, 0);
+        PlayerMgr_OfferInteraction(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 0, 0);
         if (!Talk_IsFinished(0, *(s32*)(this_ + 0x198))) {
             break;
         }
@@ -362,7 +362,7 @@ extern "C" void fn_801B0A68(u8* this_) {
         }
         pos.x = pos.z = pos.y = 0.0f;
         pos.y = -10.0f;
-        fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 0, 0);
+        PlayerMgr_OfferInteraction(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 0, 0);
         if (ZLD3_startMessage(0x2E1, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), pos)) {
             *(s32*)(this_ + 0x230) = 18;
         }
@@ -372,7 +372,7 @@ extern "C" void fn_801B0A68(u8* this_) {
         pos.y += 100.0f;
         ZLD3_setCamLock(pos);
         ZLD3_setCamZoom();
-        fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 0, 0);
+        PlayerMgr_OfferInteraction(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 0, 0);
         if (!Talk_IsFinished(0, *(s32*)(this_ + 0x198))) {
             break;
         }

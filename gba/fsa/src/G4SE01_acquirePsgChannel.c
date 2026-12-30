@@ -4,7 +4,7 @@ extern u16 D_020300E0[];
 
 typedef struct {u8 id,state; void *owner; u8 priority,pad[111];} Channel;
 extern Channel D_03000A0C[];
-void G4SE01_sub_0202E454(void*,Channel*);
+void G4SE01_unlinkTrackVoice(void*,Channel*);
 #define REG(a) (*(volatile u8*)(0x04000000+(a)))
 void G4SE01_stopPsgChannel(Channel *p);
 Channel *G4SE01_acquirePsgChannel(u8 n,u8 priority){

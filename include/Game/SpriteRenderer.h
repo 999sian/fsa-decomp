@@ -1,7 +1,16 @@
 #ifndef GAME_SPRITE_RENDERER_H
 #define GAME_SPRITE_RENDERER_H
 
+enum SpriteGridMode {
+    SPRITE_GRID_HEIGHT = 1,
+    SPRITE_GRID_MATRIX = 2,
+};
+
 enum SpriteRendererOffset {
+    SPRITE_BG_ORIGIN_X = 0x2368,
+    SPRITE_BG_ORIGIN_Y = 0x236c,
+    SPRITE_BG_BUFFER_INDEX = 0x2388,
+    SPRITE_GRID_ACTIVITY = 0xc21c,
     SPRITE_BG_CHAR_BANKS = 0x4, /* u8*[2] */
     SPRITE_BG_CHAR_BANK1 = 0x8,
     SPRITE_BG_TILE_COPY = 0x238c, /* u8*: copy of bank 1 bytes 0x200..0x2ff */

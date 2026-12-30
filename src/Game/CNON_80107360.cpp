@@ -158,7 +158,7 @@ struct CNON_Box {
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 c);
 extern "C" void Actor_PlayJingle(void* this_, s32 id);
 extern "C" s32 GetPlayerFormation(s32);
-extern "C" u8 fn_8023B0F4(s32, CNON_Box*, s32, s32, f32);
+extern "C" u8 Player_CheckAreaByIndex(s32, CNON_Box*, s32, s32, f32);
 extern "C" u8 fn_8023162C(s32, void*);
 extern "C" void fn_80231590(s32, void*);
 extern "C" s32 Actor_FindOverlappingPlayer(void*, s32, s32, s32, s32);
@@ -205,7 +205,7 @@ static inline s32 CNON_findPlayer(CNON* this_) {
     box.y1 += y;
     for (s32 i = 0; i < 4; i++) {
         if (((*((u8*)gGameContext + 0x82) & (u8)(1 << i)) || GetPlayerFormation(i) == 4)
-            && fn_8023B0F4(i, &box, this_->m04, 0, lbl_8053C2F0) && this_->m26C < 0
+            && Player_CheckAreaByIndex(i, &box, this_->m04, 0, lbl_8053C2F0) && this_->m26C < 0
             && fn_8023162C(i, this_->m198))
         {
             return i;
@@ -308,7 +308,7 @@ static inline s32 CNON_findPlayerBox(CNON* this_, CNON_Box& box) {
     box.y1 += y;
     for (s32 i = 0; i < 4; i++) {
         if (((*((u8*)gGameContext + 0x82) & (u8)(1 << i)) || GetPlayerFormation(i) == 4)
-            && fn_8023B0F4(i, &box, this_->m04, 0, lbl_8053C2F0) && this_->m26C < 0
+            && Player_CheckAreaByIndex(i, &box, this_->m04, 0, lbl_8053C2F0) && this_->m26C < 0
             && fn_8023162C(i, this_->m198))
         {
             return i;

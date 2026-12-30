@@ -1,5 +1,6 @@
 // TU 0x802e0ab4-0x802e1b40 (actor PRTC).
 // Function bodies from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
+#include "Game/WaveController.h"
 #include "Game/esd/types.h"
 #include "JSystem/JGeometry/Vec.h"
 #define GAME_ACTOR_USE_SDK_VEC
@@ -8,13 +9,6 @@
 
 extern "C" u8 fn_802DEBA0(void);
 
-class WaveController {
-public:
-    WaveController(s32 a, s32 b, s32 c);
-    ~WaveController();
-private:
-    unsigned char pad[0x5c];
-};
 
 extern "C" void Actor_PlaySound(void* this_, u32 code, u32 z);
 extern "C" void* SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);

@@ -239,10 +239,10 @@ extern "C" void Players_RegisterArea(void*, s32, s32);
 extern "C" void Players_OfferInteractionInArea(void*, s32, s32, s32, s32);
 extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u8 fn_802300EC(s32);
-extern "C" u8 fn_8038AD24(s32, s32, s32, s32, const JGeometry::TVec3<f32>&, s32);
+extern "C" u8 Msg_OpenMessage(s32, s32, s32, s32, const JGeometry::TVec3<f32>&, s32);
 extern "C" void fn_802308E0(s32);
 extern "C" void Actor_GetNearestPlayerDir(void*, void*, f32*, s32);
-extern "C" u8 fn_803865B8(s32);
+extern "C" u8 Msg_StepMessageWindow(s32);
 extern "C" s32 fn_8037EFB4(s32);
 extern "C" void fn_8038470C(s32, s32);
 extern "C" s32 fn_802373EC(s32);
@@ -251,7 +251,7 @@ extern "C" void fn_802372F8(s32, s32, s32);
 extern "C" u8 Talk_IsFinished(s32, s32);
 extern "C" void fn_80230534(s32);
 extern "C" s32 GetPlayerRoom(s32);
-extern "C" void fn_8022FE80(s32, s32, s32, s32, s32);
+extern "C" void PlayerMgr_OfferInteraction(s32, s32, s32, s32, s32);
 extern "C" void fn_8022B22C();
 extern "C" void QueueMenuNumber(void*, s32, s32, s32, s32, s32, f32, f32, f32);
 extern "C" void Actor_PlayJingle(void*, s32);
@@ -379,7 +379,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
             s32 id0 = this_->m244 == 1 ? 0x328 : 0x31f;
             s32 handle0 = this_->m198;
             s32 room0 = this_->m04;
-            if (fn_8038AD24(this_->m238, id0, handle0, room0, (temp0 = pos, temp0), 0)) {
+            if (Msg_OpenMessage(this_->m238, id0, handle0, room0, (temp0 = pos, temp0), 0)) {
                 for (i = 0; i < 4; i++) fn_802308E0(i);
                 MGYA_ClearScores(this_);
                 this_->m230 = 1;
@@ -398,7 +398,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
             c[0x7F6] = 0;
         } }
         Players_OfferInteractionInArea(box, this_->m04, this_->m198, 1, 0);
-        if (fn_803865B8(this_->m238)) {
+        if (Msg_StepMessageWindow(this_->m238)) {
             switch (fn_8037EFB4(this_->m238)) {
             case 0:
                 fn_8038470C(this_->m238, this_->m244 == 1 ? 0x329 : 0x320);
@@ -451,7 +451,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
         } else if (this_->m258 <= lbl_8053C16C) {
             this_->m258 = lbl_8053C16C;
         }
-        fn_8022FE80(this_->m238, GetPlayerRoom(0), this_->m198, 0, 0);
+        PlayerMgr_OfferInteraction(this_->m238, GetPlayerRoom(0), this_->m198, 0, 0);
         if (Talk_IsFinished(this_->m238, this_->m198)) {
             this_->m230 = 4;
             this_->m234 = 0;
@@ -508,11 +508,11 @@ extern "C" void fn_80100D28(MGYA* this_) {
         s32 st = fn_801F68E0(GetActorPool());
         if (this_->m234 > 50 && st == 1) {
             this_->m238 = ResolveLinkedPlayerIndex(this_->m238);
-            fn_8022FE80(this_->m238, GetPlayerRoom(this_->m238), this_->m198, 0, 0);
+            PlayerMgr_OfferInteraction(this_->m238, GetPlayerRoom(this_->m238), this_->m198, 0, 0);
             if (Talk_GetRequestingPlayer(this_->m198) >= 0) {
                 s32 handle1 = this_->m198;
                 s32 room1 = this_->m04;
-                fn_8038AD24(this_->m238, 0x322, handle1, room1, (temp1 = pos, temp1), 2);
+                Msg_OpenMessage(this_->m238, 0x322, handle1, room1, (temp1 = pos, temp1), 2);
                 this_->m230 = 7;
                 this_->m234 = 0;
                 fn_8022B214();
@@ -524,8 +524,8 @@ extern "C" void fn_80100D28(MGYA* this_) {
         break;
     case 7:
         Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), &this_->mPos);
-        fn_8022FE80(this_->m238, GetPlayerRoom(this_->m238), this_->m198, 0, 0);
-        if (fn_803865B8(this_->m238)) {
+        PlayerMgr_OfferInteraction(this_->m238, GetPlayerRoom(this_->m238), this_->m198, 0, 0);
+        if (Msg_StepMessageWindow(this_->m238)) {
             if (this_->m234 > 0 && this_->m260[this_->m234 - 1] != 0) {
                 fn_8043D874(gHud, this_->m234 - 1, this_->m260[this_->m234 - 1] * 20, 0);
             }
@@ -555,8 +555,8 @@ extern "C" void fn_80100D28(MGYA* this_) {
         break;
     case 8:
         Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), &this_->mPos);
-        fn_8022FE80(this_->m238, GetPlayerRoom(this_->m238), this_->m198, 0, 0);
-        if (fn_803865B8(this_->m238) && fn_80384C58(this_->m238, this_->m198)) {
+        PlayerMgr_OfferInteraction(this_->m238, GetPlayerRoom(this_->m238), this_->m198, 0, 0);
+        if (Msg_StepMessageWindow(this_->m238) && fn_80384C58(this_->m238, this_->m198)) {
             this_->m230 = 9;
             this_->m234 = 0;
             fn_801F6884(GetActorPool());
@@ -577,7 +577,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
         if (this_->m238 >= 0) {
             s32 handle2 = this_->m198;
             s32 room2 = this_->m04;
-            if (fn_8038AD24(this_->m238, 0x328, handle2, room2, (temp2 = pos, temp2), 0)) {
+            if (Msg_OpenMessage(this_->m238, 0x328, handle2, room2, (temp2 = pos, temp2), 0)) {
                 this_->m230 = 10;
                 this_->m234 = 0;
                 MGYA_FacePlayer(this_, &dir2, &dist2);

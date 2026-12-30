@@ -39,17 +39,17 @@ extern "C" s32 SpfrStateStartFrames[];
 extern const char lbl_80465270[];
 extern const f32 lbl_8053CD00;
 extern "C" void Actor_DrawSobSprite(void* this_, const char* name, s32 id, struct SPFR_DrawParam* param, s32 a, s32 b, s32 c, f32 s0, f32 s1);
-extern "C" void fn_8022FE80(s32 a, s32 b, void* c, s32 d, s32 e);
+extern "C" void PlayerMgr_OfferInteraction(s32 a, s32 b, void* c, s32 d, s32 e);
 extern "C" void Players_OfferInteractionInArea(void* box, s32 room, void* handle, s32 a, s32 b);
 extern "C" void fn_8022FF8C(s32 a, void* box, s32 room, void* handle, s32 b, s32 c);
 extern "C" s32 Talk_GetRequestingPlayer(void* handle);
 extern "C" bool fn_802300EC(void);
-extern "C" bool fn_8038AD24(s32 a, s32 b, void* c, s32 d, void* e, s32 f);
+extern "C" bool Msg_OpenMessage(s32 a, s32 b, void* c, s32 d, void* e, s32 f);
 extern "C" bool Talk_IsFinished(s32 a, void* b);
-extern "C" bool fn_803865B8(s32 a);
+extern "C" bool Msg_StepMessageWindow(s32 a);
 extern "C" void Talk_TryFinish(s32 a);
-extern "C" void fn_801183BC(void);
-extern "C" void fn_801186B0(void* a, s32 b);
+extern "C" void DemoState_ResumeClock(void);
+extern "C" void DemoState_TryStart(void* a, s32 b);
 extern "C" void Actor_PlaySound(void* a, s32 b, s32 c);
 extern "C" void fn_8037AE00(void* a);
 extern "C" void fn_8010DF78(void);
@@ -92,7 +92,7 @@ static inline s32 spfrTrySpawn(char* p) {
     void* handle = *(void**)(p + 0x198);
     s32 room = *(s32*)(p + 4);
     v = pos;
-    if (fn_8038AD24(id, 0x2b6, handle, room, &v, 0x28)) {
+    if (Msg_OpenMessage(id, 0x2b6, handle, room, &v, 0x28)) {
         return id;
     }
     return -1;
@@ -116,7 +116,7 @@ static inline s32 spfrTrySpawn(char* p, JGeometry::TBox2f& box2, JGeometry::TVec
     void* handle = *(void**)(p + 0x198);
     s32 room = *(s32*)(p + 4);
     v = pos;
-    if (fn_8038AD24(id, 0x2b6, handle, room, &v, 0x28)) {
+    if (Msg_OpenMessage(id, 0x2b6, handle, room, &v, 0x28)) {
         return id;
     }
     return -1;
@@ -389,7 +389,7 @@ extern "C" void Spfr_SetState(char* p, s32 state) {
         break;
     }
     case 6: {
-        fn_8022FE80(0, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
+        PlayerMgr_OfferInteraction(0, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
         Talk_GetRequestingPlayer(*(void**)(p + 0x198));
         sfx = 0x2b5;
         if (*(s32*)(p + 0x238) == 1) {
@@ -410,7 +410,7 @@ extern "C" void Spfr_SetState(char* p, s32 state) {
         Sound_StartBgm(gSoundMgr, 0x1000021, 0, 0);
         break;
     case 9: {
-        fn_8022FE80(0, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
+        PlayerMgr_OfferInteraction(0, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
         Talk_GetRequestingPlayer(*(void**)(p + 0x198));
         vv9.x = lbl_8053CCF0;
         vv9.y = lbl_8053CD24;
@@ -468,7 +468,7 @@ extern "C" void Spfr_SetState(char* p, s32 state) {
         break;
     }
     case 15: {
-        fn_8022FE80(0, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
+        PlayerMgr_OfferInteraction(0, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
         Talk_GetRequestingPlayer(*(void**)(p + 0x198));
         vv15.x = lbl_8053CCF0;
         vv15.y = lbl_8053CD24;
@@ -496,7 +496,7 @@ extern "C" void Spfr_SetState(char* p, s32 state) {
         AnmSeqCtrl_SetSeq(p + SPFR_ANIM, 0, 2, 0);
         fn_801D1F14(p + SPFR_ANIM, lbl_8053CCF0);
     case 20: {
-        fn_8022FE80(0, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
+        PlayerMgr_OfferInteraction(0, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
         Talk_GetRequestingPlayer(*(void**)(p + 0x198));
         vv20.x = lbl_8053CCF0;
         vv20.y = lbl_8053CD24;
@@ -658,12 +658,12 @@ extern "C" void fn_80132F60(char* event) {
         switch (*(s32*)(event + 0x238)) {
         case 0:
             GetDemoState();
-            fn_801183BC();
+            DemoState_ResumeClock();
             Spfr_SetState(event, 4);
             break;
         case 1:
             if ((u8)((Actor*)event)->v11()) {
-                fn_801186B0(GetDemoState(), 0xe);
+                DemoState_TryStart(GetDemoState(), 0xe);
             }
             break;
         }
@@ -700,11 +700,11 @@ extern "C" void fn_80132F60(char* event) {
         }
         break;
     case 6:
-        fn_8022FE80(0, *(s32*)(event + 4), *(void**)(event + 0x198), 1, 0);
-        if (fn_803865B8(0)) {
+        PlayerMgr_OfferInteraction(0, *(s32*)(event + 4), *(void**)(event + 0x198), 1, 0);
+        if (Msg_StepMessageWindow(0)) {
             Talk_TryFinish(0);
             GetDemoState();
-            fn_801183BC();
+            DemoState_ResumeClock();
         }
         break;
     case 8:
@@ -743,30 +743,30 @@ extern "C" void fn_80132F60(char* event) {
         }
         break;
     case 9:
-        fn_8022FE80(0, *(s32*)(event + 4), *(void**)(event + 0x198), 1, 0);
-        if (fn_803865B8(0)) {
+        PlayerMgr_OfferInteraction(0, *(s32*)(event + 4), *(void**)(event + 0x198), 1, 0);
+        if (Msg_StepMessageWindow(0)) {
             Talk_TryFinish(0);
             GetDemoState();
-            fn_801183BC();
+            DemoState_ResumeClock();
         }
         break;
     case 12:
         fn_8037AE00(lbl_8053AD70);
         break;
     case 15:
-        fn_8022FE80(0, *(s32*)(event + 4), *(void**)(event + 0x198), 1, 0);
-        if (fn_803865B8(0)) {
+        PlayerMgr_OfferInteraction(0, *(s32*)(event + 4), *(void**)(event + 0x198), 1, 0);
+        if (Msg_StepMessageWindow(0)) {
             Talk_TryFinish(0);
             GetDemoState();
-            fn_801183BC();
+            DemoState_ResumeClock();
         }
         break;
     case 19:
-        fn_8022FE80(0, *(s32*)(event + 4), *(void**)(event + 0x198), 1, 0);
-        if (fn_803865B8(0)) {
+        PlayerMgr_OfferInteraction(0, *(s32*)(event + 4), *(void**)(event + 0x198), 1, 0);
+        if (Msg_StepMessageWindow(0)) {
             Talk_TryFinish(0);
             GetDemoState();
-            fn_801183BC();
+            DemoState_ResumeClock();
         }
         break;
     case 26:

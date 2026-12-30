@@ -140,7 +140,7 @@ extern "C" void Players_OfferInteractionInArea(TwtgBox*, s32, void*, s32, s32);
 extern "C" s32 Talk_GetRequestingPlayer(void*);
 extern "C" u8 fn_802300EC(void);
 extern "C" s32 Player_GetFacingByIndex(s32);
-extern "C" u8 fn_8038AD24(s32, s32, void*, s32, JGeometry::TVec3f, s32);
+extern "C" u8 Msg_OpenMessage(s32, s32, void*, s32, JGeometry::TVec3f, s32);
 extern "C" void fn_8022FF8C(s32, TwtgBox*, s32, void*, s32, s32);
 extern "C" u8 Talk_IsFinished(s32, void*);
 
@@ -163,7 +163,7 @@ extern "C" void fn_80313C20(char* p) {
             msg = *(s32*)(p + 0x268);
             void* room = *(void**)(p + 0x198);
             s32 player = *(s32*)(p + 4);
-            if (fn_8038AD24(slot, msg, room, player, *(JGeometry::TVec3f*)(p + 0xc), 0x220)) {
+            if (Msg_OpenMessage(slot, msg, room, player, *(JGeometry::TVec3f*)(p + 0xc), 0x220)) {
                 *(s32*)(p + 0x254) = slot;
                 *(s32*)(p + 0x268) = msg;
                 *(s32*)(p + 0x234) = 1;
@@ -187,9 +187,9 @@ extern "C" void Actor_GetNearestPlayerDir(void* p, JGeometry::TVec3f* out, f32* 
 extern "C" void fn_8013665C(void* game, s32 a, s32 b);
 extern u8 lbl_8053ABF8;
 extern u8 gGameSharedState[];
-extern "C" u8 fn_803865B8(s32 slot);
+extern "C" u8 Msg_StepMessageWindow(s32 slot);
 extern "C" u8 fn_8038470C(s32 slot, s32 msg);
-extern "C" void fn_8022FE80(s32 slot, s32 player, void* room, s32 a, s32 b);
+extern "C" void PlayerMgr_OfferInteraction(s32 slot, s32 player, void* room, s32 a, s32 b);
 extern "C" void fn_8013670C(char* game, s32 msg);
 extern "C" s32 fn_8037EFB4(s32 slot);
 extern "C" void fn_80384C58(s32 slot, void* room);
@@ -250,7 +250,7 @@ extern "C" void Twtg_UpdateStageChangeTalk(TwtgStateData* actor) {
         if (speaker >= 0 && fn_802300EC()) {
             void* talkHandle = actor->talkHandle;
             s32 roomId = actor->room;
-            if (fn_8038AD24(speaker, TWTG_STAGE_CHANGE_MESSAGE, talkHandle, roomId, actor->position, 0x110)) {
+            if (Msg_OpenMessage(speaker, TWTG_STAGE_CHANGE_MESSAGE, talkHandle, roomId, actor->position, 0x110)) {
                 actor->talkingPlayer = speaker;
                 actor->messageId = TWTG_STAGE_CHANGE_MESSAGE;
                 actor->messageOpen = 1;
@@ -268,7 +268,7 @@ extern "C" void Twtg_UpdateStageChangeTalk(TwtgStateData* actor) {
 static inline u8 twtgStartCapture(char* p, s32 slot, s32 msg, s32 flags) {
     void* room = *(void**)(p + 0x198);
     s32 player = *(s32*)(p + 4);
-    if (fn_8038AD24(slot, msg, room, player, *(JGeometry::TVec3f*)(p + 0xc), flags)) {
+    if (Msg_OpenMessage(slot, msg, room, player, *(JGeometry::TVec3f*)(p + 0xc), flags)) {
         *(s32*)(p + 0x254) = slot;
         *(s32*)(p + 0x268) = msg;
         *(s32*)(p + 0x234) = 1;
@@ -392,8 +392,8 @@ extern "C" void fn_80315EE8(char* p) {
             b.min.y += *(f32*)(p + 0x10);
             b.max.x += *(f32*)(p + 0xc);
             b.max.y += *(f32*)(p + 0x10);
-            fn_8022FE80(*(s32*)(p + 0x254), *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
-            if (fn_803865B8(*(s32*)(p + 0x254))) {
+            PlayerMgr_OfferInteraction(*(s32*)(p + 0x254), *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
+            if (Msg_StepMessageWindow(*(s32*)(p + 0x254))) {
                 if (fn_8037EFB4(*(s32*)(p + 0x254)) == 0) {
                     fn_80384C58(*(s32*)(p + 0x254), *(void**)(p + 0x198));
                     if (*(u8*)((char*)gGameContext + 0x7e) != 0 && *(u8*)((char*)gGameSharedState + SHARED_FLAG_OFFSET(0x24e)) != 0) {
@@ -420,7 +420,7 @@ extern "C" void fn_80315EE8(char* p) {
             b.min.y += *(f32*)(p + 0x10);
             b.max.x += *(f32*)(p + 0xc);
             b.max.y += *(f32*)(p + 0x10);
-            fn_8022FE80(*(s32*)(p + 0x254), *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
+            PlayerMgr_OfferInteraction(*(s32*)(p + 0x254), *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
             if (Talk_IsFinished(*(s32*)(p + 0x254), *(void**)(p + 0x198))) {
                 *(s32*)(p + 0x254) = -1;
                 *(s32*)(p + 0x234) = 0;
@@ -450,7 +450,7 @@ extern "C" s32 Game_CountActivePlayers(void* game);
 extern "C" void* GetAreaManager(void);
 extern "C" u8 fn_8038470C(s32 slot, s32 msg);
 extern "C" void fn_803894BC(s32 slot, s32 v);
-extern "C" u8 fn_803865B8(s32 slot);
+extern "C" u8 Msg_StepMessageWindow(s32 slot);
 extern void* gHud;
 extern "C" void fn_8043D874(void* mgr, s32 k, s32 a, s32 b);
 
@@ -538,7 +538,7 @@ extern "C" void fn_80313D7C(char* actor) {
             if (playerSlot >= 0 && fn_802300EC()) {
                 void* room = *(void**)(actor + 0x198);
                 s32 player = *(s32*)(actor + 4);
-                if (fn_8038AD24(playerSlot, 0x4db, room, player, *(JGeometry::TVec3f*)(actor + 0xc), 0x110)) {
+                if (Msg_OpenMessage(playerSlot, 0x4db, room, player, *(JGeometry::TVec3f*)(actor + 0xc), 0x110)) {
                     *(s32*)(actor + 0x254) = playerSlot;
                     *(s32*)(actor + 0x268) = 0x4db;
                     *(s32*)(actor + 0x234) = 1;
@@ -605,7 +605,7 @@ extern "C" void fn_80313D7C(char* actor) {
         }
     } else if (*(s32*)(actor + 0x234) == 1) {
         fn_8022FF8C(*(s32*)(actor + 0x254), &worldBounds, *(s32*)(actor + 4), *(void**)(actor + 0x198), 1, 0);
-        if (fn_803865B8(*(s32*)(actor + 0x254))) {
+        if (Msg_StepMessageWindow(*(s32*)(actor + 0x254))) {
             if (*(s32*)(actor + 0x238) < 8) {
                 *(s32*)(actor + 0x238) = *(s32*)(actor + 0x238) + 1;
                 *(s32*)(actor + 0x234) = 0;
@@ -641,7 +641,7 @@ extern "C" void fn_803142E4(TwtgStateData* actor) {
             if (speaker >= 0 && fn_802300EC()) {
                 void* talkHandle = actor->talkHandle;
                 s32 actorRoom = actor->room;
-                if (fn_8038AD24(speaker, TWTG_REWARD_GREETING, talkHandle, actorRoom, actor->position, 0x110)) {
+                if (Msg_OpenMessage(speaker, TWTG_REWARD_GREETING, talkHandle, actorRoom, actor->position, 0x110)) {
                     actor->talkingPlayer = speaker;
                     actor->messageId = TWTG_REWARD_GREETING;
                     actor->messageOpen = 1;
@@ -672,7 +672,7 @@ extern "C" void fn_803142E4(TwtgStateData* actor) {
         }
     } else if (actor->messageOpen == 1) {
         fn_8022FF8C(actor->talkingPlayer, &bounds, actor->room, actor->talkHandle, 1, 0);
-        if (fn_803865B8(actor->talkingPlayer)) {
+        if (Msg_StepMessageWindow(actor->talkingPlayer)) {
             if (actor->dialogueStep < 2) {
                 (actor->dialogueStep)++;
                 actor->messageOpen = 0;
@@ -709,7 +709,7 @@ extern "C" void fn_80315080(TwtgStateData* actor) {
             if (speaker >= 0 && fn_802300EC()) {
                 void* talkHandle = actor->talkHandle;
                 s32 actorRoom = actor->room;
-                if (fn_8038AD24(speaker, TWTG_REWARD_GREETING, talkHandle, actorRoom, actor->position, 0x110)) {
+                if (Msg_OpenMessage(speaker, TWTG_REWARD_GREETING, talkHandle, actorRoom, actor->position, 0x110)) {
                     actor->talkingPlayer = speaker;
                     actor->messageId = TWTG_REWARD_GREETING;
                     actor->messageOpen = 1;
@@ -744,7 +744,7 @@ extern "C" void fn_80315080(TwtgStateData* actor) {
         }
     } else if (actor->messageOpen == 1) {
         fn_8022FF8C(actor->talkingPlayer, &bounds, actor->room, actor->talkHandle, 1, 0);
-        if (fn_803865B8(actor->talkingPlayer)) {
+        if (Msg_StepMessageWindow(actor->talkingPlayer)) {
             if (actor->dialogueStep < 2) {
                 (actor->dialogueStep)++;
                 actor->messageOpen = 0;
@@ -807,7 +807,7 @@ extern "C" void fn_80315460(TwtgStateData* actor) {
             if (speaker >= 0 && fn_802300EC()) {
                 void* talkHandle = actor->talkHandle;
                 s32 actorRoom = actor->room;
-                if (fn_8038AD24(speaker, TWTG_REWARD_GREETING, talkHandle, actorRoom, actor->position, 0x110)) {
+                if (Msg_OpenMessage(speaker, TWTG_REWARD_GREETING, talkHandle, actorRoom, actor->position, 0x110)) {
                     actor->talkingPlayer = speaker;
                     actor->messageId = TWTG_REWARD_GREETING;
                     actor->messageOpen = 1;
@@ -846,7 +846,7 @@ extern "C" void fn_80315460(TwtgStateData* actor) {
         }
     } else if (actor->messageOpen == 1) {
         fn_8022FF8C(actor->talkingPlayer, &bounds, actor->room, actor->talkHandle, 1, 0);
-        if (fn_803865B8(actor->talkingPlayer)) {
+        if (Msg_StepMessageWindow(actor->talkingPlayer)) {
             if (actor->dialogueStep < 2) {
                 (actor->dialogueStep)++;
                 actor->messageOpen = 0;
@@ -913,7 +913,7 @@ extern "C" void fn_803146DC(TwtgStateData* actor) {
             if (playerSlot >= 0 && fn_802300EC()) {
                 void* talkHandle = actor->talkHandle;
                 s32 actorRoom = actor->room;
-                if (fn_8038AD24(playerSlot, 0x481, talkHandle, actorRoom, actor->position, 0x110)) {
+                if (Msg_OpenMessage(playerSlot, 0x481, talkHandle, actorRoom, actor->position, 0x110)) {
                     actor->talkingPlayer = playerSlot;
                     actor->messageId = 0x481;
                     actor->messageOpen = 1;
@@ -951,7 +951,7 @@ extern "C" void fn_803146DC(TwtgStateData* actor) {
         }
     } else if (actor->messageOpen == 1) {
         fn_8022FF8C(actor->talkingPlayer, &worldBounds, actor->room, actor->talkHandle, 1, 0);
-        if (fn_803865B8(actor->talkingPlayer)) {
+        if (Msg_StepMessageWindow(actor->talkingPlayer)) {
             if (actor->dialogueStep >= 1 && actor->dialogueStep <= 4) {
                 s32 score = fn_80235ACC(actor->dialogueStep - 1);
                 if (score != 0) {
@@ -1036,7 +1036,7 @@ extern "C" void fn_80314B1C(TwtgStateData* actor) {
             if (slot >= 0 && fn_802300EC()) {
                 void* talkHandle = actor->talkHandle;
                 s32 actorRoom = actor->room;
-                if (fn_8038AD24(slot, TWTG_REWARD_GREETING, talkHandle, actorRoom, actor->position, 0x110)) {
+                if (Msg_OpenMessage(slot, TWTG_REWARD_GREETING, talkHandle, actorRoom, actor->position, 0x110)) {
                     actor->talkingPlayer = slot;
                     actor->messageId = TWTG_REWARD_GREETING;
                     actor->messageOpen = 1;
@@ -1103,7 +1103,7 @@ extern "C" void fn_80314B1C(TwtgStateData* actor) {
         }
     } else if (actor->messageOpen == 1) {
         fn_8022FF8C(actor->talkingPlayer, &worldBounds, actor->room, actor->talkHandle, 1, 0);
-        if (fn_803865B8(actor->talkingPlayer)) {
+        if (Msg_StepMessageWindow(actor->talkingPlayer)) {
             if (actor->dialogueStep < 8) {
                 actor->dialogueStep = actor->dialogueStep + 1;
                 actor->messageOpen = 0;
@@ -1220,7 +1220,7 @@ extern "C" void fn_80315864(TwtgOrd* actor) {
         }
     } else if (dialogue->messageOpen == 1) {
         fn_8022FF8C(*(s32*)(actorBytes + 0x254), &worldTalkBounds, dialogue->room, dialogue->talkHandle, 1, 0);
-        if (fn_803865B8(*(s32*)(actorBytes + 0x254))) {
+        if (Msg_StepMessageWindow(*(s32*)(actorBytes + 0x254))) {
             if (dialogue->dialogueStep < 5) {
                 if (dialogue->dialogueStep == 0) {
                     dialogue->dialogueStep = 5 - Game_CountActivePlayers(gGameContext);

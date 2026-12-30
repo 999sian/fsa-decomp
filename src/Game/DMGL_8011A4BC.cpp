@@ -186,7 +186,7 @@ extern "C" void fn_8011AD30() {
 extern "C" void fn_8010DF78();
 extern "C" void* fn_801902C0();
 extern "C" void fn_8011888C(void* a, void* b);
-extern "C" void fn_801186B0(void* a, s32 b);
+extern "C" void DemoState_TryStart(void* a, s32 b);
 extern "C" void* getInstance__10ScreenFadeFv();
 extern "C" void fn_80119998(void* a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
 extern "C" void fn_801D1C18(void* p);
@@ -242,7 +242,7 @@ extern "C" void DMGL_Update(void* self) {
             box.addPos(*(JGeometry::TVec2<f32>*)(actor + 0xc));
             if (isPlayerOn(FindPlayerInBox((f32*)&box, *(void**)(actor + 4), lbl_8053C7D0, 0))) {
                 fn_8011888C(GetDemoState(), self);
-                fn_801186B0(GetDemoState(), 0xe);
+                DemoState_TryStart(GetDemoState(), 0xe);
                 fn_80119998(getInstance__10ScreenFadeFv(), 0xb4, 0, 2, 0, 1, 0x3c, 0);
                 *(s32*)(actor + 0x234) = DMGL_WARPING;
             }

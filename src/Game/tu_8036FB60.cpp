@@ -55,7 +55,7 @@ extern "C" void Player_AddDisplacement(int, void*);
 extern "C" int GetPlayerFormation(int);
 extern "C" u8 fn_802341D0(int);
 extern "C" void fn_803703C8(void* self);
-extern "C" void fn_8022FE80(int, int, int, int, int);
+extern "C" void PlayerMgr_OfferInteraction(int, int, int, int, int);
 extern "C" unsigned char Talk_TryFinish(int);
 extern "C" unsigned char fn_80230534(int);
 extern "C" void SetPlayerFormation(int, int, int);
@@ -452,7 +452,7 @@ extern "C" void fn_803706AC(char* self)
 {
 	fn_803703C8(self);
 	fn_8023077C();
-	fn_8022FE80(0, *(int*)(self + 0x4), *(int*)(self + 0x198), 1, 0);
+	PlayerMgr_OfferInteraction(0, *(int*)(self + 0x4), *(int*)(self + 0x198), 1, 0);
 	if (Talk_TryFinish(0)) {
 		int n = *(int*)(self + 0x394);
 		if (n >= 4) {
@@ -516,7 +516,7 @@ afterPlayerSetup:
 					if (((u8 (*)(int))fn_802300EC)(0)) {
 						// The message box opens at the centre of the screen.
 						pos.set((f32)(s32)JUTVideo::getManager()->getFbWidth() / 2.0f, (f32)(s32)JUTVideo::getManager()->getEfbHeight() / 2.0f, 0.0f);
-						fn_8022FE80(0, *(int*)(self + 0x4), *(int*)(self + 0x198), 1, 0);
+						PlayerMgr_OfferInteraction(0, *(int*)(self + 0x4), *(int*)(self + 0x198), 1, 0);
 						s32 msg;
 						s32 step = *(s32*)(self + 0x394);
 						if (step < 3) {
@@ -559,7 +559,7 @@ extern "C" void fn_80370A7C(char* self)
 				(f32)(s32)JUTVideo::getManager()->getFbWidth() / 2.0f,
 				(f32)(s32)JUTVideo::getManager()->getEfbHeight() / 2.0f,
 				0.0f);
-			fn_8022FE80(0, *(int*)(self + 0x4), *(int*)(self + 0x198), 1, 0);
+			PlayerMgr_OfferInteraction(0, *(int*)(self + 0x4), *(int*)(self + 0x198), 1, 0);
 			u32 owner = *(u32*)(self + 0x4);
 			JGeometry::TVec3<f32> copy(pos);
 			if (fn_8038BD08(0, lbl_80474F10[*(int*)(self + 0x394)], owner, &copy, 0x22)) {
@@ -567,7 +567,7 @@ extern "C" void fn_80370A7C(char* self)
 			}
 		}
 	} else {
-		fn_8022FE80(0, *(int*)(self + 0x4), *(int*)(self + 0x198), 1, 0);
+		PlayerMgr_OfferInteraction(0, *(int*)(self + 0x4), *(int*)(self + 0x198), 1, 0);
 		if (Talk_TryFinish(0)) {
 			fn_80230534(0);
 			SetPlayerFormation(0, 5, 0);
@@ -589,7 +589,7 @@ extern "C" void fn_80370C18(void* this_)
 {
 	char* p = (char*)this_;
 	fn_803703C8(this_);
-	fn_8022FE80(0, *(int*)(p + 4), *(int*)(p + 0x198), 1, 0);
+	PlayerMgr_OfferInteraction(0, *(int*)(p + 4), *(int*)(p + 0x198), 1, 0);
 	if (Talk_TryFinish(0)) {
 		*(int*)(p + 0x240) = 0x1e;
 		*(int*)(p + 0x230) = 6;
@@ -642,7 +642,7 @@ extern "C" void fn_80370C84(void* this_)
         JGeometry::TVec3<f32> pos;
         pos.set((f32)(s32)JUTVideo::getManager()->getFbWidth() / 2.0f,
             (f32)(s32)JUTVideo::getManager()->getEfbHeight() / 2.0f, 0.0f);
-        fn_8022FE80(0, *(int*)(self + 4), *(int*)(self + 0x198), 1, 0);
+        PlayerMgr_OfferInteraction(0, *(int*)(self + 4), *(int*)(self + 0x198), 1, 0);
         u32 room = *(u32*)(self + 4);
         if (((u8 (*)(s32, s32, u32, JGeometry::TVec3<f32>, s32))fn_8038BD08)(0, 0x502, room, pos, 0x22)) {
             *(s32*)(self + 0x230) = 5;
@@ -709,7 +709,7 @@ extern "C" void fn_8037100C(char* self)
 extern "C" void fn_803711F0(char* self)
 {
 	fn_803703C8(self);
-	fn_8022FE80(0, *(int*)(self + 0x4), *(int*)(self + 0x198), 1, 0);
+	PlayerMgr_OfferInteraction(0, *(int*)(self + 0x4), *(int*)(self + 0x198), 1, 0);
 	if (Talk_TryFinish(0) && fn_80230534(0)) {
 		*(int*)(self + 0x230) = 3;
 		*(int*)(self + 0x3a4) = -1;
@@ -780,7 +780,7 @@ extern "C" void fn_80371284(char* object)
             *(s32*)(object + 0x390) = 0;
         }
         JGeometry::TVec3<f32> messagePosition((f32)(s32)JUTVideo::sManager->getFbWidth() / 2.0f, (f32)(s32)JUTVideo::sManager->getEfbHeight() / 2.0f, lbl_80542DC4);
-        fn_8022FE80(0, *(s32*)(object + 0x4), *(s32*)(object + 0x198), 1, 0);
+        PlayerMgr_OfferInteraction(0, *(s32*)(object + 0x4), *(s32*)(object + 0x198), 1, 0);
         u32 room = *(u32*)(object + 0x4);
         if (!((u8 (*)(s32, s32, u32, JGeometry::TVec3<f32>, s32))fn_8038BD08)(0, 0x50f, room, messagePosition, 0x22)) {
             return;

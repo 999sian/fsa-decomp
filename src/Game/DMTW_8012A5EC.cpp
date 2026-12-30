@@ -6,11 +6,11 @@ extern s32 gGraphicsMgr;
 extern "C" void AreaManager_SetDestination(s32, s32, s32);
 extern "C" void fn_80136798(s32, s32, s32);
 extern "C" void GetDemoState(void);
-extern "C" void fn_801183BC(void);
+extern "C" void DemoState_ResumeClock(void);
 extern "C" s32 GetAreaManager(void);
 extern "C" s32 getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119468(s32, s32, s32);
-extern "C" u8 fn_803865B8(s32);
+extern "C" u8 Msg_StepMessageWindow(s32);
 extern "C" void Talk_TryFinish(s32);
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JUtility/JUTVideo.h"
@@ -65,12 +65,12 @@ DMTWStateFn lbl_8049E6EC[11] = {
 
 extern "C" u8 fn_8012A5EC(void*);
 extern "C" void* SpawnParticleEffect(u32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" void fn_8022FE80(int, int, int, u8, u8);
+extern "C" void PlayerMgr_OfferInteraction(int, int, int, u8, u8);
 extern "C" u8 fn_8038BD08(s32, s32, u32, JGeometry::TVec3<f32>*, s32);
 extern "C" void GetDemoState();
 extern "C" void DemoState_PauseClock();
-extern "C" void fn_801183BC();
-extern "C" u8 fn_803865B8(s32);
+extern "C" void DemoState_ResumeClock();
+extern "C" u8 Msg_StepMessageWindow(s32);
 extern "C" void Talk_TryFinish(s32);
 extern s32 lbl_804650C8[];
 extern const u8 lbl_8053CB60[4];
@@ -229,15 +229,15 @@ extern "C" void fn_8012A8C0__4DMTWFv(char* this_) {
 extern "C" void fn_8012A9A0__4DMTWFv(char* this_) {
     fn_8012A5EC(this_);
     if (*(u8*)(this_ + DMTW_SKIPPED) == 0) {
-        fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
-        if (fn_803865B8(0)) {
+        PlayerMgr_OfferInteraction(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
+        if (Msg_StepMessageWindow(0)) {
             Talk_TryFinish(0);
             *(s32*)(this_ + 0x250) = 0x28;
             this_[DMTW_SKIPPED] = 1;
         }
     } else if (*(s32*)(this_ + 0x250) == 0) {
         GetDemoState();
-        fn_801183BC();
+        DemoState_ResumeClock();
         char* mgr = *(char**)(gGraphicsMgr + 0x24);
         mgr[0x17a] = 1;
         mgr[0x179] = 0;
@@ -364,7 +364,7 @@ extern "C" void fn_8012AA84__4DMTWFv(u8* actor)
         messagePosition.set((f32)(s32)JUTVideo::getManager()->getFbWidth() / 2.0f,
                 (f32)(s32)JUTVideo::getManager()->getEfbHeight() / 2.0f, 0.0f);
         messagePosition.y += -16.0f;
-        fn_8022FE80(0, *(s32*)(actor + 4), *(s32*)(actor + 0x198), 1, 0);
+        PlayerMgr_OfferInteraction(0, *(s32*)(actor + 4), *(s32*)(actor + 0x198), 1, 0);
         u32 room = *(u32*)(actor + 4);
         messageAnchor = messagePosition;
         if (!fn_8038BD08((s32)0, lbl_804650C8[*(s32*)(actor + 0x254)], room, &messageAnchor, (s32)0x22)) {
@@ -397,11 +397,11 @@ extern "C" void fn_8012AA84__4DMTWFv(u8* actor)
 
 extern "C" void fn_8012B02C__4DMTWFv(char* this_) {
     fn_8012A5EC(this_);
-    fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
-    if (fn_803865B8(0)) {
+    PlayerMgr_OfferInteraction(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
+    if (Msg_StepMessageWindow(0)) {
         Talk_TryFinish(0);
         GetDemoState();
-        fn_801183BC();
+        DemoState_ResumeClock();
         *(s32*)(this_ + 0x250) = 0x604;
         ++*(s32*)(this_ + 0x230);
         *(f32*)(this_ + 0x244) = (*(f32*)(this_ + 0x23c) - (154.0f + *(f32*)(this_ + DMTW_SCREEN_Y))) / 270.0f;
@@ -432,7 +432,7 @@ extern "C" void fn_8012B0D8__4DMTWFv(char* this_) {
             (f32)(s32)JUTVideo::getManager()->getEfbHeight() / 2.0f,
             0.0f);
         pos.y += -16.0f;
-        fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
+        PlayerMgr_OfferInteraction(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
         u32 owner = *(u32*)(this_ + 4);
         JGeometry::TVec3<f32> copy(pos);
         if (fn_8038BD08(0, lbl_804650C8[*(s32*)(this_ + 0x254)], owner, &copy, 0x22)) {
@@ -586,7 +586,7 @@ extern "C" void fn_8012B218__4DMTWFv(char* this_) {
                 (f32)(s32)JUTVideo::getManager()->getFbWidth()/2.0f,
                 (f32)(s32)JUTVideo::getManager()->getEfbHeight()/2.0f,0.0f);
             pos.y+=-16.0f;
-            fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);
+            PlayerMgr_OfferInteraction(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);
             u32 owner=*(u32*)(p+4);
             if (!dmtwDialog(owner,lbl_804650C8[*(s32*)(p+0x254)],JGeometry::TVec3<f32>(pos))) return;
             ++*(s32*)(p+0x254);
@@ -638,11 +638,11 @@ extern "C" void fn_8012BC40__4DMTWFv(char* this_) {
 
 extern "C" void fn_8012BE2C__4DMTWFv(char* this_) {
     fn_8012A5EC(this_);
-    fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
-    if (fn_803865B8(0)) {
+    PlayerMgr_OfferInteraction(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
+    if (Msg_StepMessageWindow(0)) {
         Talk_TryFinish(0);
         GetDemoState();
-        fn_801183BC();
+        DemoState_ResumeClock();
         *(s32*)(this_ + 0x230) += 2;
         for (s32 i = 0; i < 4; i++) {
             *(JGeometry::TVec3<f32>*)(this_ + 0x2c8 + i * 12) = *(JGeometry::TVec3<f32>*)(this_ + DMTW_PLAYER_POS + lbl_8053CB60[i] * 12);
@@ -673,7 +673,7 @@ extern "C" void fn_8012C030__4DMTWFv(char* this_) {
             (f32)(s32)JUTVideo::getManager()->getEfbHeight() / 2.0f,
             0.0f);
         pos.y += -16.0f;
-        fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
+        PlayerMgr_OfferInteraction(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
         u32 owner = *(u32*)(this_ + 4);
         JGeometry::TVec3<f32> copy(pos);
         if (fn_8038BD08(0, lbl_804650C8[*(s32*)(this_ + 0x254)], owner, &copy, 0x22)) {
@@ -719,7 +719,7 @@ extern "C" void fn_8012C170__4DMTWFv(char* this_) {
         (f32)(s32)JUTVideo::getManager()->getEfbHeight() / 2.0f,
         0.0f);
     pos2.y += -16.0f;
-    fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
+    PlayerMgr_OfferInteraction(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
     u32 owner = *(u32*)(this_ + 4);
     JGeometry::TVec3<f32> copy(pos2);
     if (fn_8038BD08(0, lbl_804650C8[*(s32*)(this_ + 0x254)], owner, &copy, 0x22)) {

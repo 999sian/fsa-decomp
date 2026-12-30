@@ -1,3 +1,4 @@
+#include "Game/WaveController.h"
 #include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "Game/AreaEffects.h"
@@ -528,127 +529,137 @@ static inline void screenTexRect(JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f3
     pos.y = -camY * sy;
 }
 
-extern "C" void fn_8016B248(u8* self) {
-    if (*(void**)(self + 0x120) != 0 && self[0x1ce] != 0) {
-        struct Calc {
-            static inline void view1(u8* screen, u8* camera, int w, int h, JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f32>& size) {
-                f32 camY, sx, sy, k;
-                sx = 0.125f / (f32)*(s32*)(screen + 0x2380);
-                sy = 0.125f / (f32)*(s32*)(screen + 0x2384);
-                k = 1.0f / *(f32*)(camera + 0x858);
-                camY = *(f32*)(camera + 0x20);
-                f32 camX = *(f32*)(camera + 0x10);
-                size.x = k * (0.5f * (sx * (f32)w));
-                size.y = k * (0.5f * (sy * (f32)h));
-                size.z = 0.0f;
-                pos.x = -camX * sx;
-                pos.y = -camY * sy;
-                pos.z = 0.0f;
+// Draw the full-screen overlay with half-speed camera scrolling.
+extern "C" void AreaEffects_DrawParallaxOverlay(u8* self) {
+    AreaEffects* effects = (AreaEffects*)self;
+    if (effects->mParallaxOverlay != 0 && effects->mParallaxOverlayEnabled != 0) {
+        struct Overlay {
+            static inline void calcTexCoords(u8* spriteRenderer, Camera* camera, int width, int height, JGeometry::TVec3<f32>& center, JGeometry::TVec3<f32>& halfSize) {
+                f32 camY, scaleS, scaleT, pixelSize;
+                scaleS = 0.125f / (f32)*(s32*)(spriteRenderer + SPRITE_BG_WIDTH_TILES);
+                scaleT = 0.125f / (f32)*(s32*)(spriteRenderer + SPRITE_BG_HEIGHT_TILES);
+                pixelSize = 1.0f / camera->mViewScale;
+                camY = *(f32*)(camera->unk_0x0 + 0x20);
+                f32 camX = *(f32*)(camera->unk_0x0 + 0x10);
+                halfSize.x = pixelSize * (0.5f * (scaleS * (f32)width));
+                halfSize.y = pixelSize * (0.5f * (scaleT * (f32)height));
+                halfSize.z = 0.0f;
+                center.x = -camX * scaleS;
+                center.y = -camY * scaleT;
+                center.z = 0.0f;
             }
         };
-        JGeometry::TVec3<f32> pos;
-        JGeometry::TVec3<f32> size;
-        u8* screen = *(u8**)(gGraphicsMgr + 0x20);
-        u8* camera = *(u8**)(gGraphicsMgr + 0x24);
-        u8* mode = *(u8**)(sManager__8JUTVideo + 4);
-        int w = *(u16*)(mode + 4);
-        int h = *(u16*)(mode + 6);
-        f32 fw = (f32)w;
-        f32 fh = (f32)h;
+        JGeometry::TVec3<f32> center;
+        JGeometry::TVec3<f32> halfSize;
+        u8* spriteRenderer = *(u8**)(gGraphicsMgr + 0x20);
+        Camera* camera = *(Camera**)(gGraphicsMgr + 0x24);
+        u8* renderMode = *(u8**)(sManager__8JUTVideo + 4);
+        int width = *(u16*)(renderMode + 4);
+        int height = *(u16*)(renderMode + 6);
+        f32 quadWidth = (f32)width;
+        f32 quadHeight = (f32)height;
 
-        Calc::view1(screen, camera, w, h, pos, size);
-        pos.x -= 1.5f;
-        pos.y -= 0.5f;
-        pos.mul(JGeometry::TVec3<f32>(0.5f, 0.5f, 1.0f));
-        pos.x += 0.5f;
-        pos.y += 0.375f;
-        size.mul(JGeometry::TVec3<f32>(1.0f, 0.75f, 1.0f));
+        Overlay::calcTexCoords(spriteRenderer, camera, width, height, center, halfSize);
+        center.x -= 1.5f;
+        center.y -= 0.5f;
+        center.mul(JGeometry::TVec3<f32>(0.5f, 0.5f, 1.0f));
+        center.x += 0.5f;
+        center.y += 0.375f;
+        halfSize.mul(JGeometry::TVec3<f32>(1.0f, 0.75f, 1.0f));
 
         Graphics_SetViewportOrthoPort(gGraphicsMgr);
         Graphics_SetupTexturedDraw(gGraphicsMgr);
-        load__10JUTTextureF11_GXTexMapID(*(void**)(self + 0x120), 0);
+        load__10JUTTextureF11_GXTexMapID(effects->mParallaxOverlay, GX_TEXMAP0);
         GXSetZMode(GX_FALSE, GX_LEQUAL, GX_FALSE);
-        tu16B_drawQuad(fw, fh, pos, size);
+        tu16B_drawQuad(quadWidth, quadHeight, center, halfSize);
     }
 }
 #pragma opt_propagation reset
 extern "C" void AreaEffects_DrawLayeredOverlay(u8* self) {
-    extern f32 lbl_8053D980;
-    
-    
-    if (self[0x1cc] == 0 || *(void**)(self+0x110)==0) {
-        if (self[0x1cd]==0) return;
-        if (*(void**)(self+0x118)==0) return;
+    // Draw the drifting texture first, then the camera-relative overlay over the full screen.
+    AreaEffects* effects = (AreaEffects*)self;
+
+    if (effects->mPrimaryOverlayEnabled == 0 || effects->mPrimaryOverlay == 0) {
+        if (effects->mAlternateOverlayEnabled == 0) return;
+        if (effects->mAlternateOverlay == 0) return;
     }
-    struct Calc {
-        static inline void view1(u8* screen, u8* camera, u16 w, u16 h, JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f32>& size) {
-            f32 camY, sx, sy, k;
-            sx = 0.125f / (f32)*(s32*)(screen + 0x2380);
-            sy = 0.125f / (f32)*(s32*)(screen + 0x2384);
-            k = 1.0f / *(f32*)(camera + 0x858);
-            camY = *(f32*)(camera + 0x20);
-            f32 camX = *(f32*)(camera + 0x10);
-            size.x = k * (0.5f * (sx * (f32)(int)w));
-            size.y = k * (0.5f * (sy * (f32)(int)h));
-            size.z = 0.0f;
-            pos.x = -camX * sx;
-            pos.y = -camY * sy;
+    struct Overlay {
+        static inline void calcTexCoords(u8* spriteRenderer, Camera* camera, u16 width, u16 height, JGeometry::TVec3<f32>& center, JGeometry::TVec3<f32>& halfSize) {
+            f32 camY, scaleS, scaleT, pixelSize;
+            scaleS = 0.125f / (f32)*(s32*)(spriteRenderer + SPRITE_BG_WIDTH_TILES);
+            scaleT = 0.125f / (f32)*(s32*)(spriteRenderer + SPRITE_BG_HEIGHT_TILES);
+            pixelSize = 1.0f / camera->mViewScale;
+            camY = *(f32*)(camera->unk_0x0 + 0x20);
+            f32 camX = *(f32*)(camera->unk_0x0 + 0x10);
+            halfSize.x = pixelSize * (0.5f * (scaleS * (f32)(int)width));
+            halfSize.y = pixelSize * (0.5f * (scaleT * (f32)(int)height));
+            halfSize.z = 0.0f;
+            center.x = -camX * scaleS;
+            center.y = -camY * scaleT;
         }
     };
-    JGeometry::TVec3<f32> posA;
-    JGeometry::TVec3<f32> posB;
-    JGeometry::TVec3<f32> sizeA;
-    JGeometry::TVec3<f32> sizeB;
-    u8* screen = *(u8**)(gGraphicsMgr + 0x20);
-    u8* camera = *(u8**)(gGraphicsMgr + 0x24);
-    u8* mode = *(u8**)(sManager__8JUTVideo + 4);
-    int w = *(u16*)(mode + 4);
-    int h = *(u16*)(mode + 6);
-    f32 fw = (f32)(int)(u16)w;
-    f32 fh = (f32)(int)(u16)h;
-    f32 offset = (1.0f / 4096.0f) * (f32)(*(s32*)(self + 0x1c0) & 0xfff);
+    JGeometry::TVec3<f32> driftCenter;
+    JGeometry::TVec3<f32> overlayCenter;
+    JGeometry::TVec3<f32> driftHalfSize;
+    JGeometry::TVec3<f32> overlayHalfSize;
+    u8* spriteRenderer = *(u8**)(gGraphicsMgr + 0x20);
+    Camera* camera = *(Camera**)(gGraphicsMgr + 0x24);
+    GXRenderModeObj* renderMode = *(GXRenderModeObj**)(sManager__8JUTVideo + 4);
+    int width = renderMode->fbWidth;
+    int height = renderMode->efbHeight;
+    f32 screenWidth = (f32)(int)(u16)width;
+    f32 screenHeight = (f32)(int)(u16)height;
+    f32 drift = (1.0f / 4096.0f) * (f32)(effects->mFrameCount & 0xfff);
 
-    Calc::view1(screen, camera, w, h, posA, sizeA);
-    f32 x = posA.x;
-    f32 y = posA.y;
-    f32 sizeX = sizeA.x;
-    f32 sizeY = sizeA.y;
-    f32 sizeZ = sizeA.z;
-    JGeometry::TVec3<f32> scale(1.0f, 3.0f, 1.0f);
-    posA.z = 0.0f;
-    f32 z = posA.z;
-    posB.set(x, y, z);
-    posA.mul(scale);
-    sizeB.set(sizeX, sizeY, sizeZ);
-    sizeA.mul(JGeometry::TVec3<f32>(1.0f, 3.0f, 1.0f));
-    posA.x -= offset;
-    posB.mul(JGeometry::TVec3<f32>(1.0f, 0.75f, 1.0f));
-    sizeB.mul(JGeometry::TVec3<f32>(1.0f, 1.5f, 1.0f));
+    Overlay::calcTexCoords(spriteRenderer, camera, width, height, driftCenter, driftHalfSize);
+    f32 x = driftCenter.x;
+    f32 y = driftCenter.y;
+    f32 sizeX = driftHalfSize.x;
+    f32 sizeY = driftHalfSize.y;
+    f32 sizeZ = driftHalfSize.z;
+    JGeometry::TVec3<f32> driftScale(1.0f, 3.0f, 1.0f);
+    driftCenter.z = 0.0f;
+    f32 z = driftCenter.z;
+    overlayCenter.set(x, y, z);
+    driftCenter.mul(driftScale);
+    overlayHalfSize.set(sizeX, sizeY, sizeZ);
+    driftHalfSize.mul(JGeometry::TVec3<f32>(1.0f, 3.0f, 1.0f));
+    driftCenter.x -= drift;
+    overlayCenter.mul(JGeometry::TVec3<f32>(1.0f, 0.75f, 1.0f));
+    overlayHalfSize.mul(JGeometry::TVec3<f32>(1.0f, 1.5f, 1.0f));
     Graphics_SetViewportOrthoPort(gGraphicsMgr);
     Graphics_SetupTexturedDraw(gGraphicsMgr);
-    GXSetZMode(GX_FALSE,GX_LEQUAL,GX_FALSE);
-    if (self[0x1cc]) load__10JUTTextureF11_GXTexMapID(*(void**)(self+0x114),0);
-    else load__10JUTTextureF11_GXTexMapID(*(void**)(self+0x11c),0);
-    GXBegin(GX_QUADS,GX_VTXFMT0,4);
-    GXPosition3f32(0.0f,0.0f,0.0f);
-    GXTexCoord2f32(posA.x-sizeA.x,posA.y-sizeA.y);
-    GXPosition3f32(fw,0.0f,0.0f);
-    GXTexCoord2f32(posA.x+sizeA.x,posA.y-sizeA.y);
-    GXPosition3f32(fw,fh,0.0f);
-    GXTexCoord2f32(posA.x+sizeA.x,posA.y+sizeA.y);
-    GXPosition3f32(0.0f,fh,0.0f);
-    GXTexCoord2f32(posA.x-sizeA.x,posA.y+sizeA.y);
-    if(self[0x1cc]) load__10JUTTextureF11_GXTexMapID(*(void**)(self+0x110),0);
-    else load__10JUTTextureF11_GXTexMapID(*(void**)(self+0x118),0);
-    GXBegin(GX_QUADS,GX_VTXFMT0,4);
-    GXPosition3f32(0.0f,0.0f,0.0f);
-    GXTexCoord2f32(posB.x-sizeB.x,posB.y-sizeB.y);
-    GXPosition3f32(fw,0.0f,0.0f);
-    GXTexCoord2f32(posB.x+sizeB.x,posB.y-sizeB.y);
-    GXPosition3f32(fw,fh,0.0f);
-    GXTexCoord2f32(posB.x+sizeB.x,posB.y+sizeB.y);
-    GXPosition3f32(0.0f,fh,0.0f);
-    GXTexCoord2f32(posB.x-sizeB.x,posB.y+sizeB.y);
+    GXSetZMode(GX_FALSE, GX_LEQUAL, GX_FALSE);
+
+    if (effects->mPrimaryOverlayEnabled) {
+        load__10JUTTextureF11_GXTexMapID(effects->mPrimaryDrift, GX_TEXMAP0);
+    } else {
+        load__10JUTTextureF11_GXTexMapID(effects->mAlternateDrift, GX_TEXMAP0);
+    }
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    GXPosition3f32(0.0f, 0.0f, 0.0f);
+    GXTexCoord2f32(driftCenter.x - driftHalfSize.x, driftCenter.y - driftHalfSize.y);
+    GXPosition3f32(screenWidth, 0.0f, 0.0f);
+    GXTexCoord2f32(driftCenter.x + driftHalfSize.x, driftCenter.y - driftHalfSize.y);
+    GXPosition3f32(screenWidth, screenHeight, 0.0f);
+    GXTexCoord2f32(driftCenter.x + driftHalfSize.x, driftCenter.y + driftHalfSize.y);
+    GXPosition3f32(0.0f, screenHeight, 0.0f);
+    GXTexCoord2f32(driftCenter.x - driftHalfSize.x, driftCenter.y + driftHalfSize.y);
+
+    if (effects->mPrimaryOverlayEnabled) {
+        load__10JUTTextureF11_GXTexMapID(effects->mPrimaryOverlay, GX_TEXMAP0);
+    } else {
+        load__10JUTTextureF11_GXTexMapID(effects->mAlternateOverlay, GX_TEXMAP0);
+    }
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    GXPosition3f32(0.0f, 0.0f, 0.0f);
+    GXTexCoord2f32(overlayCenter.x - overlayHalfSize.x, overlayCenter.y - overlayHalfSize.y);
+    GXPosition3f32(screenWidth, 0.0f, 0.0f);
+    GXTexCoord2f32(overlayCenter.x + overlayHalfSize.x, overlayCenter.y - overlayHalfSize.y);
+    GXPosition3f32(screenWidth, screenHeight, 0.0f);
+    GXTexCoord2f32(overlayCenter.x + overlayHalfSize.x, overlayCenter.y + overlayHalfSize.y);
+    GXPosition3f32(0.0f, screenHeight, 0.0f);
+    GXTexCoord2f32(overlayCenter.x - overlayHalfSize.x, overlayCenter.y + overlayHalfSize.y);
 }
 #pragma opt_propagation reset
 extern "C" void fn_8016B8AC(u8* self) {
@@ -816,14 +827,12 @@ extern "C" void fn_8016C2FC(u8* self) {
             pos.x = -camX * sx;
             pos.y = -camY * sy;
         }
-        static inline void viewD(const u8* screen, const u8* camera, JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f32>& size) {
+        static inline void viewD(const u8* screen, const u8* camera, f32 camX, f32 camY, JGeometry::TVec3<f32>& pos, JGeometry::TVec3<f32>& size) {
             const u8* mode = *(u8**)(sManager__8JUTVideo + 4);
-            f32 sx, sy, k, camX, camY;
+            f32 sx, sy, k;
             sx = 0.125f / (f32)*(s32*)(screen + 0x2380);
             sy = 0.125f / (f32)*(s32*)(screen + 0x2384);
             k = 1.0f / *(f32*)(camera + 0x858);
-            camY = *(f32*)(camera + 0x20);
-            camX = *(f32*)(camera + 0x10);
             s32 h, w;
             w = *(u16*)(mode + 4);
             h = *(u16*)(mode + 6);
@@ -888,7 +897,7 @@ extern "C" void fn_8016C2FC(u8* self) {
         offX = lbl_8053D980 * offX;
         const u8* screen = *(u8**)(gGraphicsMgr + 0x20);
         const u8* camera = *(u8**)(gGraphicsMgr + 0x24);
-        Calc::viewD(screen, camera, pos, size);
+        Calc::viewD(screen, camera, *(f32*)(camera + 0x10), *(f32*)(camera + 0x20), pos, size);
         offY = (f32)((phase + 0x514) & 0xfff);
         offY = lbl_8053D980 * offY;
         pos.x -= offX;
@@ -1288,7 +1297,7 @@ extern "C" void fn_8016DB60(u8* self) {
     extern void fn_8016B910(u8*);
     extern void fn_8016B8AC(u8*);
     extern void AreaEffects_DrawLayeredOverlay(u8*);
-    extern void fn_8016B248(u8*);
+    extern void AreaEffects_DrawParallaxOverlay(u8*);
     extern void fn_8016B0B0(u8*);
     extern void fn_8016ACCC(u8*);
     extern void fn_8016AD28(u8*);
@@ -1341,7 +1350,7 @@ extern "C" void fn_8016DB60(u8* self) {
         fn_8016B910(self);
         fn_8016B8AC(self);
         AreaEffects_DrawLayeredOverlay(self);
-        fn_8016B248(self);
+        AreaEffects_DrawParallaxOverlay(self);
         fn_8016B0B0(self);
         fn_8016ACCC(self);
         fn_8016AD28(self);
@@ -1831,15 +1840,9 @@ extern "C" void fn_8016FDE0(void);
 extern "C" void __construct_array(void*, void*, void*, u32, u32);
 extern "C" void* __nw__FUlP7JKRHeapi(u32, JKRHeap*, s32);
 extern "C" void* __nw__FUl(u32);
-extern "C" void __ct__14WaveControllerFlll(void*, s32, s32, s32);
 
 extern "C" void storeTIMG__10JUTTextureFPC7ResTIMGUc(char* self, const void* timg, u8 palette);
 
-class WaveController {
-public:
-    WaveController(s32, s32, s32);
-    u8 mData[0x5c];
-};
 
 // Texture from the common archive.
 static inline JUTTexture* loadStageTexture(const char* name, JKRHeap* heap) {

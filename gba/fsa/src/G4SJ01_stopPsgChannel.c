@@ -1,18 +1,27 @@
-extern u16 D_020300E0[];
+void G4SJ01_unlinkTrackVoice(u8 *track, struct PsgVoice *voice);
 
-typedef struct {u8 id,state; void *owner; u8 priority,pad[111];} Channel;
-extern Channel D_03000A0C[];
-void G4SJ01_sub_0202E7D4(void*,Channel*);
-#define REG(a) (*(volatile u8*)(0x04000000+(a)))
-void G4SJ01_stopPsgChannel(Channel *p){
- if(p->state){
-  switch(p->id){
-  case 1: REG(0x63)=8; REG(0x65)=192; break;
-  case 2: REG(0x69)=8; REG(0x6D)=192; break;
-  case 3: REG(0x70)=0; break;
-  case 4: REG(0x79)=8; REG(0x7D)=192; break;
-  }
-  G4SJ01_sub_0202E7D4(p->owner,p);
-  p->state=0;
- }
+/* Silence the hardware channel and detach the voice from its track. */
+void G4SJ01_stopPsgChannel(struct PsgVoice *voice)
+{
+    if (voice->state) {
+        switch (voice->id) {
+        case PSG_SQUARE1:
+            SOUND_REG8(PSG_SQUARE1_ENVELOPE) = PSG_ENV_INCREASE;
+            SOUND_REG8(PSG_SQUARE1_CONTROL) = PSG_TRIGGER_WITH_LENGTH;
+            break;
+        case PSG_SQUARE2:
+            SOUND_REG8(PSG_SQUARE2_ENVELOPE) = PSG_ENV_INCREASE;
+            SOUND_REG8(PSG_SQUARE2_CONTROL) = PSG_TRIGGER_WITH_LENGTH;
+            break;
+        case PSG_WAVE:
+            SOUND_REG8(PSG_WAVE_CONTROL) = 0;
+            break;
+        case PSG_NOISE:
+            SOUND_REG8(PSG_NOISE_ENVELOPE) = PSG_ENV_INCREASE;
+            SOUND_REG8(PSG_NOISE_CONTROL) = PSG_TRIGGER_WITH_LENGTH;
+            break;
+        }
+        G4SJ01_unlinkTrackVoice(voice->track, voice);
+        voice->state = PSG_IDLE;
+    }
 }

@@ -903,7 +903,7 @@ extern "C" void fn_80187530(char* this_) {
     case 29: {
         s32 h;
         char* spawned;
-        char* shooter;
+
         char* owner;
         if (*(u32*)(this_ + 0x90) != 11) {
             for (i = 0; i < 4; i++) {
@@ -970,7 +970,7 @@ extern "C" void fn_80187530(char* this_) {
             if (k >= 0 &&
                 (*(u16*)(this_ + 0x94) == k || *(u16*)(this_ + 0x94) == GetPlayerLinkTargetIndex(k) || k == GetPlayerLinkTargetIndex(*(u16*)(this_ + 0x94))) &&
                 *(u32*)(this_ + 0x90) == 10) {
-                shooter = fn_8015445C(*(s32*)(this_ + 0x274));
+                char* shooter = fn_8015445C(*(s32*)(this_ + 0x274));
                 if (shooter != 0) {
                     f32 dx;
                     f32 dz;
@@ -1011,7 +1011,7 @@ extern "C" void fn_80187530(char* this_) {
         if (hit || *(s32*)(this_ + 0x108) == 0) {
             owner = fn_8015445C(*(s32*)(this_ + 0x274));
             for (i = 0; i < 4; i++) {
-                spawned = this_ + i * 4;
+                char* spawned = this_ + i * 4;
                 if (*(void**)(spawned + 0x2f4) != 0) {
                     forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((void* (*)(void))fn_8018A5F0)(), *(void**)(spawned + 0x2f4));
                     *(void**)(spawned + 0x2f4) = 0;

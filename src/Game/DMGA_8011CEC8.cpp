@@ -25,7 +25,7 @@ struct Actor {
     void detach();
 };
 extern "C" void* GetAreaManager(void);
-extern "C" void fn_801186B0(void* a, s32 b);
+extern "C" void DemoState_TryStart(void* a, s32 b);
 extern "C" void fn_80230BF4(s32 a, s32 b);
 extern "C" void* GetPlayerPosition(s32 a);
 extern "C" void SetPlayerPoseAtPosition(s32 a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g);
@@ -235,7 +235,7 @@ extern "C" void Dmga_SetStep(void* dmga, s32 step) {
     case 8:
         break;
     case 1: {
-        fn_801186B0(GetDemoState(), 0x11);
+        DemoState_TryStart(GetDemoState(), 0x11);
         DmgaRumbleAll(0);
         u8* demo = (u8*)GetDemoState();
         demo[2] = 1;

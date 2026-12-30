@@ -1,5 +1,5 @@
-void G4SJ01_sub_0202D55C(void *);
-void G4SJ01_sub_0202D310(void);
+void G4SJ01_InitSoundDriver(void *);
+void G4SJ01_ResetSoundSlotTracking(void);
 void G4SJ01_sub_0202D1F0(void);
 
 s16 G4SJ01_sub_0202D2BC(void);

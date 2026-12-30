@@ -23,8 +23,8 @@ extern "C" void* lbl_8053AC98;
 extern "C" f32 lbl_80475178[];
 extern "C" const Vec lbl_80475148[4];
 extern "C" void Actor_PlayJingle(u8* self, s32 a);
-extern "C" void fn_8022E088(s32 i, s32 j, Vec* out);
-extern "C" void fn_8022DF48(s32 i);
+extern "C" void Players_GetCollisionProbePosition(s32 i, s32 j, Vec* out);
+extern "C" void Players_MarkPlatformContact(s32 i);
 extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" s32 fn_80238BC4(u32 h);
 extern "C" s32 CountPlayersStandingOn(u32 h);
@@ -41,7 +41,7 @@ extern "C" Actor* fn_80376FA0(Actor* this_, s16 flag) {
     return this_;
 }
 
-extern "C" void fn_802F745C(void* a, void* b, void* c, void* d);
+extern "C" void Sprite_DrawTexture(void* a, void* b, void* c, void* d);
 extern "C" u32 Archive10_GetResource(u32 tag, const char* name);
 extern "C" char lbl_80475188[];
 extern "C" char lbl_80475198[];
@@ -56,14 +56,14 @@ extern "C" void fn_80377000(u8* this_) {
         {
             u32 res = Archive10_GetResource(0x54494D47, lbl_80475188);
             if (*(s32*)(this_ + 4) < 8) {
-                fn_802F745C(*(void**)(gGraphicsMgr + 0x20), this_ + 0xc, (void*)res, &rec);
+                Sprite_DrawTexture(*(void**)(gGraphicsMgr + 0x20), this_ + 0xc, (void*)res, &rec);
             }
         }
         break;
     case 1: {
         u32 res = Archive10_GetResource(0x54494D47, lbl_80475198);
         if (*(s32*)(this_ + 4) < 8) {
-            fn_802F745C(*(void**)(gGraphicsMgr + 0x20), this_ + 0xc, (void*)res, &rec);
+            Sprite_DrawTexture(*(void**)(gGraphicsMgr + 0x20), this_ + 0xc, (void*)res, &rec);
         }
     } break;
     }
@@ -106,7 +106,7 @@ static inline bool movingBlockContainsPlayerCached(u8* self, s32 player, s32& j)
     maxY += *(f32*)(self + 0x10);
     for (j = 0; j < 8; j++) {
         Vec point;
-        fn_8022E088(player, j, &point);
+        Players_GetCollisionProbePosition(player, j, &point);
         point.z = 0.0f;
         f32 x = point.x;
         bool inside = false;
@@ -266,7 +266,7 @@ extern "C" void fn_803771AC(u8* this_) {
             if (*(s32*)(this_ + 0x25c) == 0) Actor_PlayJingle(this_, 3);
         }
         for (s32 player = 0; player < 4; player++) {
-            if (movingBlockContainsPlayerCached(this_, player, i)) fn_8022DF48(player);
+            if (movingBlockContainsPlayerCached(this_, player, i)) Players_MarkPlatformContact(player);
         }
         break;
     }

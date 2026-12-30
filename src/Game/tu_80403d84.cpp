@@ -1,6 +1,7 @@
 // TU 0x80403d84-0x80414f6c.
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
 // Remaining functions of this TU are not yet decompiled.
+#include "Game/WaveController.h"
 #include "Game/PalMenuLayout.h"
 
 // Four level descriptions precede the menu state.
@@ -2864,8 +2865,6 @@ extern "C" char lbl_804AF86C[];
 extern "C" void PaneState_Init(void*, void*);
 extern "C" void fn_80444B68(void*);
 extern "C" void MemCardMenu_Init(void*, void*, s32);
-extern "C" void fn_8045B46C(void*, s8, void*, s32, s32);
-extern "C" void __ct__14WaveControllerFlll(void*, s32, s32, s32);
 extern "C" void* GetSharedArchiveResource(u32, const char*);
 extern "C" void fn_80440D78(void*, void*);
 extern "C" void fn_80440CE4(void*, void*);
@@ -2890,14 +2889,6 @@ struct MenuPointerObj {
 struct MenuCardObj {
 	u8 pad[0x2180];
 	MenuCardObj(void* archive, s32 mode) { MemCardMenu_Init(this, archive, mode); }
-};
-struct MenuSoundObj {
-	u8 pad[0x60];
-	MenuSoundObj(s8 port, void* owner, s32 a, s32 b) { fn_8045B46C(this, port, owner, a, b); }
-};
-struct MenuWaveObj {
-	u8 pad[0x5c];
-	MenuWaveObj(s32 a, s32 b, s32 c) { __ct__14WaveControllerFlll(this, a, b, c); }
 };
 static inline const ResTIMG* menuDigitPicture(s32 digit) {
 	return (const ResTIMG*)GetSharedArchiveResource('TIMG', lbl_804B1260[digit]);
@@ -3208,10 +3199,10 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 		s32 i = 0;
 		p = self;
 		for (; i < 4; i++, p += 4) {
-			*(MenuSoundObj**)(p + 0x2b8) = new MenuSoundObj(i, 0, 0, 8);
+			*(PlayerSound**)(p + 0x2b8) = new PlayerSound(i, 0, 0, 8);
 		}
 	}
-	*(MenuWaveObj**)(self + 0x2c8) = new MenuWaveObj(0, 0, 8);
+	*(WaveController**)(self + 0x2c8) = new WaveController(0, 0, 8);
 
 	{
 		ResTIMG* img = loadMenuPicture(sFirstPicture);

@@ -54,7 +54,7 @@ extern "C" void fn_80215ECC(void* p);
 extern "C" void fn_801ECB08(char* p, s32 state);
 extern "C" void Players_OfferInteractionInArea(f32* rect, u32 a, u32 b, u32 c, u32 d);
 extern "C" void* Talk_GetRequestingPlayer(void* h);
-extern "C" u8 fn_8038AD24(s32 obj, s32 snd, u32 a, u32 b, f32* vals, s32 c);
+extern "C" u8 Msg_OpenMessage(s32 obj, s32 snd, u32 a, u32 b, f32* vals, s32 c);
 extern "C" s32 fn_8037EFB4(s32 obj);
 extern "C" u8 fn_8038470C(s32 obj, s32 msg);
 extern "C" u8 fn_8023077C(void);
@@ -66,7 +66,7 @@ extern "C" s32 fn_80215E58(void* p, s32 a);
 extern "C" void fn_80215B6C(void* q, s32 a);
 extern "C" void fn_80215BCC(void* q, s32 a);
 extern "C" void fn_803894BC(s32 obj, s32 a);
-extern "C" void fn_8022FE80(s32 obj, u32 a, u32 b, s32 c, s32 d);
+extern "C" void PlayerMgr_OfferInteraction(s32 obj, u32 a, u32 b, s32 c, s32 d);
 extern "C" void fn_80230534(s32 a);
 extern "C" u8* GetAreaManager(void);
 extern "C" void fn_802D7844(u8* cfg, s32 a, s32 i);
@@ -77,7 +77,7 @@ extern "C" void SetPlayerPoseAtPosition(s32 i, void* pos, s32 a, s32 b, s32 c, s
 extern "C" void Actor_PlayJingle(void* p, s32 id);
 extern "C" void Hrmn_CheckFinishLine(char* p);
 extern u32 lbl_80469CB8[];
-extern "C" u8 fn_803865B8(void* obj);
+extern "C" u8 Msg_StepMessageWindow(void* obj);
 extern "C" u8 fn_80384C58(void* obj, void* b);
 extern char* gGameContext;
 extern char* gGraphicsMgr;
@@ -202,7 +202,7 @@ extern "C" void fn_801EBE7C(char* p) {
         vals[0] = lbl_8053F6C0;
         vals[1] = lbl_8053F6C0;
         vals[2] = lbl_8053F6C0;
-        if (fn_8038AD24(*(s32*)(p + 0x2b0), snd, *(u32*)(p + 0x198), *(u32*)(p + 0x4), vals, 0)) {
+        if (Msg_OpenMessage(*(s32*)(p + 0x2b0), snd, *(u32*)(p + 0x198), *(u32*)(p + 0x4), vals, 0)) {
             if (ready) {
                 fn_801ECB08(p, 1);
             } else {
@@ -213,7 +213,7 @@ extern "C" void fn_801EBE7C(char* p) {
     }
     case 1:
         Players_OfferInteractionInArea((f32*)&rect, *(u32*)(p + 0x4), *(u32*)(p + 0x198), 1, 0);
-        if (fn_803865B8(*(void**)(p + 0x2b0)) && fn_80384C58(*(void**)(p + 0x2b0), *(void**)(p + 0x198))) {
+        if (Msg_StepMessageWindow(*(void**)(p + 0x2b0)) && fn_80384C58(*(void**)(p + 0x2b0), *(void**)(p + 0x198))) {
             *(s32*)(p + 0x98) = 2;
             fn_801ECB08(p, 0);
         }
@@ -221,7 +221,7 @@ extern "C" void fn_801EBE7C(char* p) {
     case 2:
         hrmnCameraFocus(p);
         Players_OfferInteractionInArea((f32*)&rect, *(u32*)(p + 0x4), *(u32*)(p + 0x198), 1, 0);
-        if (fn_803865B8(*(void**)(p + 0x2b0))) {
+        if (Msg_StepMessageWindow(*(void**)(p + 0x2b0))) {
             if (fn_8037EFB4(*(s32*)(p + 0x2b0)) == 0) {
                 if (fn_8038470C(*(s32*)(p + 0x2b0), 0x35e)) {
                     fn_801ECB08(p, 3);
@@ -236,7 +236,7 @@ extern "C" void fn_801EBE7C(char* p) {
     case 3:
         hrmnCameraFocus(p);
         Players_OfferInteractionInArea((f32*)&rect, *(u32*)(p + 0x4), *(u32*)(p + 0x198), 1, 0);
-        if (fn_803865B8(*(void**)(p + 0x2b0)) && fn_80384C58(*(void**)(p + 0x2b0), *(void**)(p + 0x198))) {
+        if (Msg_StepMessageWindow(*(void**)(p + 0x2b0)) && fn_80384C58(*(void**)(p + 0x2b0), *(void**)(p + 0x198))) {
             if (fn_8023077C()) {
                 fn_801ECB08(p, 6);
             } else {
@@ -247,7 +247,7 @@ extern "C" void fn_801EBE7C(char* p) {
     case 4:
         hrmnCameraFocus(p);
         Players_OfferInteractionInArea((f32*)&rect, *(u32*)(p + 0x4), *(u32*)(p + 0x198), 1, 0);
-        if (fn_803865B8(*(void**)(p + 0x2b0)) && fn_80384C58(*(void**)(p + 0x2b0), *(void**)(p + 0x198))) {
+        if (Msg_StepMessageWindow(*(void**)(p + 0x2b0)) && fn_80384C58(*(void**)(p + 0x2b0), *(void**)(p + 0x198))) {
             *(s32*)(p + 0x98) = 2;
             fn_801ECB08(p, 0);
         }
@@ -313,14 +313,14 @@ extern "C" void fn_801EBE7C(char* p) {
         break;
     case 14:
         hrmnCameraLock(p);
-        fn_8022FE80(*(s32*)(p + 0x2b0), *(u32*)(p + 0x4), *(u32*)(p + 0x198), 0, 0);
+        PlayerMgr_OfferInteraction(*(s32*)(p + 0x2b0), *(u32*)(p + 0x4), *(u32*)(p + 0x198), 0, 0);
         if (*(s32*)(p + 0x2b0) == (s32)Talk_GetRequestingPlayer(*(void**)(p + 0x198))) {
             if (HrmnTable_GetRankedCount(p + 0x2b8) == 0) {
                 f32 vals[3];
                 vals[0] = lbl_8053F6C0;
                 vals[1] = lbl_8053F6C0;
                 vals[2] = lbl_8053F6C0;
-                if (fn_8038AD24(*(s32*)(p + 0x2b0), 0x365, *(u32*)(p + 0x198), *(u32*)(p + 0x4), vals, 2)) {
+                if (Msg_OpenMessage(*(s32*)(p + 0x2b0), 0x365, *(u32*)(p + 0x198), *(u32*)(p + 0x4), vals, 2)) {
                     fn_801ECB08(p, 0x10);
                 }
             } else {
@@ -329,7 +329,7 @@ extern "C" void fn_801EBE7C(char* p) {
                 vals[0] = lbl_8053F6C0;
                 vals[1] = lbl_8053F6C0;
                 vals[2] = lbl_8053F6C0;
-                if (fn_8038AD24(*(s32*)(p + 0x2b0), 0x366, *(u32*)(p + 0x198), *(u32*)(p + 0x4), vals, 2)) {
+                if (Msg_OpenMessage(*(s32*)(p + 0x2b0), 0x366, *(u32*)(p + 0x198), *(u32*)(p + 0x4), vals, 2)) {
                     *(u8*)(p + 0x2b4) += 1;
                     fn_801ECB08(p, 0xf);
                 }
@@ -338,8 +338,8 @@ extern "C" void fn_801EBE7C(char* p) {
         break;
     case 15:
         hrmnCameraLock(p);
-        fn_8022FE80(*(s32*)(p + 0x2b0), *(u32*)(p + 0x4), *(u32*)(p + 0x198), 0, 0);
-        if (fn_803865B8(*(void**)(p + 0x2b0))) {
+        PlayerMgr_OfferInteraction(*(s32*)(p + 0x2b0), *(u32*)(p + 0x4), *(u32*)(p + 0x198), 0, 0);
+        if (Msg_StepMessageWindow(*(void**)(p + 0x2b0))) {
             fn_80215B6C(p + 0x2b8, fn_80215E58(p + 0x2b8, *(u8*)(p + 0x2b4) - 1));
             if (*(u8*)(p + 0x2b4) >= HrmnTable_GetRankedCount(p + 0x2b8)) {
                 if (fn_8038470C(*(s32*)(p + 0x2b0), 0x36a)) {
@@ -355,8 +355,8 @@ extern "C" void fn_801EBE7C(char* p) {
         break;
     case 16:
         hrmnCameraLock(p);
-        fn_8022FE80(*(s32*)(p + 0x2b0), *(u32*)(p + 0x4), *(u32*)(p + 0x198), 0, 0);
-        if (fn_803865B8(*(void**)(p + 0x2b0)) && fn_80384C58(*(void**)(p + 0x2b0), *(void**)(p + 0x198))) {
+        PlayerMgr_OfferInteraction(*(s32*)(p + 0x2b0), *(u32*)(p + 0x4), *(u32*)(p + 0x198), 0, 0);
+        if (Msg_StepMessageWindow(*(void**)(p + 0x2b0)) && fn_80384C58(*(void**)(p + 0x2b0), *(void**)(p + 0x198))) {
             fn_80230534(0);
             for (i = 0; i < 4; i++) {
                 fn_802D7844(GetAreaManager(), 0, i);

@@ -46,7 +46,7 @@ extern const f32 lbl_80542304;
 extern "C" double sin(double);
 extern "C" double cos(double);
 extern "C" void* GetSharedArchiveResource(u32 type, const char* name);
-extern "C" void fn_802F745C(void* mgr, void* pos, void* res, DrawRec* rec);
+extern "C" void Sprite_DrawTexture(void* mgr, void* pos, void* res, DrawRec* rec);
 
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
@@ -133,7 +133,7 @@ extern "C" void fn_80341D08(Actor* this_, s32 id, f32 x, f32 y, f32 z, const voi
     JGeometry::TVec3f pos;
     pos=*(JGeometry::TVec3f*)(p+0xc);
     pos.x+=x; pos.y+=y; pos.z+=z;
-    if(*(s32*)(p+4)<8) fn_802F745C(*(void**)((u8*)gGraphicsMgr+0x20),&pos,(void*)id,(DrawRec*)&rec);
+    if(*(s32*)(p+4)<8) Sprite_DrawTexture(*(void**)((u8*)gGraphicsMgr+0x20),&pos,(void*)id,(DrawRec*)&rec);
 }
 
 // Draws the big bomb and shows its remaining fuse time once the countdown reaches single digits.
@@ -206,7 +206,7 @@ extern "C" void fn_80342368(Actor* actor) {
         drawParams.w18 = transform;
         drawParams.b2c = 0;
         void* timerTexture = GetSharedArchiveResource('TIMG', lbl_804AC558[secondsLeft]);
-        if (*(s32*)(bombBytes + 4) < 8) fn_802F745C(*(void**)((u8*)gGraphicsMgr + 0x20), bombBytes + 0xc, timerTexture, &drawParams);
+        if (*(s32*)(bombBytes + 4) < 8) Sprite_DrawTexture(*(void**)((u8*)gGraphicsMgr + 0x20), bombBytes + 0xc, timerTexture, &drawParams);
     }
 }
 

@@ -20,7 +20,7 @@ extern "C" void* Archive10_GetResource(u32 type, const char* name);
 extern "C" void* SpawnParticleEffect(s32 id, void* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void v01__5ActorFv(void* this_);
 extern "C" u8* gGraphicsMgr;
-extern "C" void fn_802F745C(void* a, void* b, s32 c, void* d);
+extern "C" void Sprite_DrawTexture(void* a, void* b, s32 c, void* d);
 extern int __float_epsilon[];
 
 extern const f32 lbl_8053CC54;
@@ -61,10 +61,10 @@ extern "C" void Smwl_Draw(Actor* this_) {
     void* pos = p + 0xc;
     s32 image = *(s32*)(p + 0x23c);
     if (drawShadow) {
-        fn_802F745C(*(void**)(gGraphicsMgr + 0x20), pos, image, &shadow);
+        Sprite_DrawTexture(*(void**)(gGraphicsMgr + 0x20), pos, image, &shadow);
     }
     if (*(s32*)(p + 0x4) < 8) {
-        fn_802F745C(*(void**)(gGraphicsMgr + 0x20), pos, image, &rec);
+        Sprite_DrawTexture(*(void**)(gGraphicsMgr + 0x20), pos, image, &rec);
     }
 }
 extern "C" void v03__5ActorFv(void* this_);

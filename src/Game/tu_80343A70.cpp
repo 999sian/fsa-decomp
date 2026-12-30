@@ -60,31 +60,33 @@ extern "C" void fn_80343AD0(char* this_) {
     v07__5ActorFv(this_);
 }
 
+#include "Game/BEEE.h"
 extern "C" const f32 lbl_80542350;
-extern "C" const f32 lbl_80542354;
+extern "C" const f32 sBeeSwarmGroundZ;
 extern "C" const f32 lbl_80542358;
-extern "C" char lbl_80471FE0[];
+extern "C" char sBeeSwarmSpriteArchive[];
 extern "C" void Actor_DrawSprite(void* this_, const char* tbl, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
-extern "C" void fn_80343B48(char* this_) {
-    DrawRec rec;
-    rec.b1d = -1;
-    rec.b1c = 1;
-    if (I7(this_, 0x274) == 2) {
-        rec.b20 = 0;
+// Draw each bee relative to the swarm center, then restore the actor position.
+extern "C" void BEEE_DrawSwarm(BEEE* swarm) {
+    DrawRec draw;
+    draw.b1d = -1;
+    draw.b1c = 1;
+    if (swarm->mDefeatedBy == 2) {
+        draw.b20 = 0;
     }
-    if (I7(this_, 0x230) != 0) {
-        for (s32 i = 0; i < 7; i++) {
-            if (i > 0) {
-                V7(this_, 0xc) = V7(this_ + i * 12, 0x2a4) + V7(this_, 0x2a4);
+    if (swarm->mState != 0) {
+        for (s32 bee = 0; bee < BEEE::SEGMENT_NUM; bee++) {
+            if (bee > 0) {
+                *(JGeometry::TVec3f*)&swarm->mPos = swarm->mSegPos[bee] + swarm->mSegPos[0];
             }
-            if (F7(this_, 0x14) <= 0.0f) {
-                F7(this_, 0x14) = lbl_80542354;
+            if (swarm->mPos.z <= 0.0f) {
+                swarm->mPos.z = sBeeSwarmGroundZ;
             }
-            Actor_DrawSprite(this_, lbl_80471FE0, 0x1cc + I7(this_, 0x240) + I7(this_, 0x254), &rec, 1, 1.0f, 1.0f);
+            Actor_DrawSprite(swarm, sBeeSwarmSpriteArchive, BEEE_SPRITE_BASE + swarm->mAnimFrame + swarm->mFacing[0], &draw, 1, 1.0f, 1.0f);
         }
-        V7(this_, 0xc) = V7(this_, 0x2a4);
-        if (I7(this_, 0x274) == 2 && F7(this_, 0x14) <= 0.0f) {
-            F7(this_, 0x14) = lbl_80542354;
+        *(JGeometry::TVec3f*)&swarm->mPos = swarm->mSegPos[0];
+        if (swarm->mDefeatedBy == 2 && swarm->mPos.z <= 0.0f) {
+            swarm->mPos.z = sBeeSwarmGroundZ;
         }
     }
 }
@@ -103,34 +105,6 @@ extern "C" u8 Actor_HitOverlappingPlayers(void*,s32,s32,s32);
 extern "C" u8 fn_8023A51C(s32);
 extern "C" u8 IsOutsideAreaBounds(void*,f32,s32);
 extern "C" void Actor_FindNearestPlayer(void*,s32,s32,s32,s32,s32*,s32,s32);
-
-/* A swarm: segment 0 is the hive's centre, segments 1..6 are offsets from it. */
-struct BEEE : public Actor {
-    enum { SEGMENT_NUM = 7 };
-
-    /* 0x230 */ s32 mState;
-    /* 0x234 */ u8 field_234;
-    /* 0x238 */ s32 mTimer;
-    /* 0x23C */ s32 mAnimTimer;
-    /* 0x240 */ s32 mAnimFrame;
-    /* 0x244 */ s32 mTargetPlayer;
-    /* 0x248 */ s32 mTargetBomb;
-    /* 0x24C */ s32 mTouchedPlayer;
-    /* 0x250 */ s32 mBounceCount;
-    /* 0x254 */ s32 mFacing[SEGMENT_NUM];
-    /* 0x270 */ s32 mType;
-    /* 0x274 */ s32 mDefeatedBy;
-    /* 0x278 */ f32 mSpeed[SEGMENT_NUM];
-    /* 0x294 */ u16 mAngle[SEGMENT_NUM];
-    /* 0x2A2 */ u16 mTargetAngle;
-    /* 0x2A4 */ JGeometry::TVec3<f32> mSegPos[SEGMENT_NUM];
-    /* 0x2F8 */ JGeometry::TVec3<f32> mSegVel[SEGMENT_NUM];
-    /* 0x34C */ JGeometry::TVec3<f32> mSegTargetVel[SEGMENT_NUM];
-
-    inline void scatter();
-    inline void steer();
-    inline s32 findNearestBomb();
-};
 
 struct Tu80343Pool {
     u8 pad[8];

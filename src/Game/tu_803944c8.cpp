@@ -1,6 +1,7 @@
 // TU 0x803944c8-0x803a3484.
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
 // Remaining functions of this TU are not yet decompiled.
+#include "Game/WaveController.h"
 #include "Game/RegionalOffsets.h"
 #include "types.h"
 struct MsgRodata;
@@ -15,7 +16,6 @@ extern void* gGameContext;
 #include <stdio.h>
 #include "JSystem/JMessage/control.h"
 extern "C" void* __nw__FUl(u32);
-extern "C" void fn_8045B46C(void*,s8,void*,s32,s32);
 extern "C" const ResTIMG* GetSharedArchiveResource(u32,const char*);
 extern "C" void __ct__Q28JMessage18TSequenceProcessorFPCQ28JMessage10TReferencePQ28JMessage8TControl(void*,void*,void*);
 extern "C" void __ct__Q28JMessage19TRenderingProcessorFPCQ28JMessage10TReference(void*,void*);
@@ -47,10 +47,6 @@ static inline f32 msgRandomScaledL(f32 range) {
     return range*(*(f32*)&bits-lbl_8054321C);
 }
 static inline f32 msgRandomScaled(f32 range) { return range*msgRandomUnit(); }
-struct MsgCursorInit {
-    u8 data[0x60];
-    MsgCursorInit(s8 player,void* pos) { fn_8045B46C(this,player,pos,0,8); }
-};
 struct MsgSequenceInit {
     u8 data[0x64];
     MsgSequenceInit(void* ref,void* control) {
@@ -185,11 +181,6 @@ static inline u8* msgNewRenderingOwner(u8* owner) {
         *(s32*)(sub+0x1d8)=0;*(s32*)(sub+0x1dc)=0;sub[0x1e8]=0;
     }
     return p;
-}
-static inline void* msgNewCursor(s8 player,void* pos) {
-    void* cursor=__nw__FUl(0x60);
-    if(cursor) fn_8045B46C(cursor,player,pos,0,8);
-    return cursor;
 }
 static inline u8* msgNewSequence(void* ref,void* control) {
     u8* p=(u8*)__nw__FUl(0x64);
@@ -1057,7 +1048,7 @@ extern "C" void* fn_803973E8(u8* p, void* font, s32 player, const char* name) {
         ((MsgDraw*)p)->icons[i][8]=255;
     }
     (*(u8*)(p+0x3b2))=0;(*(u8*)(p+0x3b3))=0;(*(u8*)(p+0x3b4))=0;(*(f32*)(p+0xa4))=0.0f;(*(f32*)(p+0xa8))=0.0f;(*(f32*)(p+0xac))=0.0f;
-    *(void**)(p+0x3bc)=new MsgCursorInit((s8)player,p+0xa4);
+    *(void**)(p+0x3bc)=new PlayerSound((s8)player, (JGeometry::TVec3f*)(p+0xa4), NULL, 8);
     (*(J2DScreen**)(p+0x20))=new J2DScreen;
     (*(J2DScreen**)(p+0x20))->setPriority(r+0x670,0x1100000,*(JKRArchive**)(gGameSharedState+SHARED_STATE_OFFSET(0x20)));
     (*(J2DScreen**)(p+0x24))=new J2DScreen;
@@ -1921,7 +1912,9 @@ extern "C" const char lbl_805432C4[4];
 extern "C" const char lbl_805432C8[4];
 extern "C" const char lbl_805432CC[4];
 extern "C" const char lbl_805432D4[4];
-extern "C" s32 fn_8039D770(MsgProc* p, u32 event, u8* data) {
+// Rendering processor do_tag: return false to pass an unhandled tag to JMessage.
+extern "C" bool fn_8039D770(MsgProc* p, u32 event, const void* payload, u32) {
+    const u8* data = static_cast<const u8*>(payload);
     char buf[30];
     if (p->layout->m1aa == 0) {
         switch (event) {
@@ -2070,19 +2063,17 @@ extern "C" s32 fn_8039D770(MsgProc* p, u32 event, u8* data) {
     case 0x2001d:
         return 1;
     case 0x2001e: {
-        struct H {
-            static void put(u32 color, char* b, char* dst) {
-                snprintf(b, 30, lbl_80475DC8, color);
-                strcat(dst, b);
-            }
-        };
-        if (p->cur > p->lineTab[p->layout->m15c] && data[0] < 5) {
-            H::put(p->layout->m154 = lbl_80475D64[*data], buf, p->str2c0);
+        u8 tag;
+        if (p->cur > p->lineTab[p->layout->m15c] && (tag = data[0]) < 5) {
+            const u32 color = lbl_80475D64[tag];
+            p->layout->m154 = color;
+            snprintf(buf, sizeof(buf), lbl_80475DC8, color);
+            strcat(p->str2c0, buf);
             if ((p->layout->font->flags & 0x40) != 0 || *((u8*)p->layout + 0x1a2) == 0) {
-                snprintf(buf, 30, lbl_80475DC8, 0xff);
+                snprintf(buf, sizeof(buf), lbl_80475DC8, 0xff);
                 strcat(p->str2c4, buf);
             } else {
-                snprintf(buf, 30, lbl_80475DC8, -1);
+                snprintf(buf, sizeof(buf), lbl_80475DC8, -1);
                 strcat(p->str2c4, buf);
             }
             p->m2d0 += strlen(buf);
@@ -2933,7 +2924,7 @@ struct MsgSystem {
     u8 pad60[0x68 - 0x60];
     void* icons[12];                         // 0x68 12-byte icon slots
     u8 pad98[0x3bc - 0x98];
-    MsgVObj8* cursorAnim;                    // 0x3bc MsgCursorInit
+    MsgVObj8* cursorAnim;                    // 0x3bc PlayerSound
 };
 
 // Destroys every resource in the container and resets its colour table.
@@ -3107,7 +3098,7 @@ extern "C" void fn_803A30C4(void*);
 extern "C" s32 fn_803A30BC(void*);
 extern "C" void fn_803A30B0(void*);
 extern "C" void fn_803A30A4(void*,u8,s32);
-extern "C" s32 fn_803A309C(void*);
+extern "C" WaveController* fn_803A309C(void*);
 extern "C" s32 fn_803A3094(void*);
 extern "C" void fn_803A3084(void*,s32,s32);
 extern "C" void fn_803A3078(void*);
@@ -3162,7 +3153,7 @@ extern "C" s32 GetPlayerCarriedHandle(s32);
 extern "C" u8 IsPlayerCarrying(s32);
 extern "C" s32 fn_803846A4(s32);
 extern "C" s32 fn_803846BC(s32);
-extern "C" void fn_8045B030(s32,u8,s32);
+extern "C" void fn_8045B030(WaveController*, u8, s8);
 extern "C" void Sound_StartBgm(void*,u32,s32,s32);
 extern "C" const u8 lbl_80475D24[];
 extern "C" const u8 lbl_80475D44[];
@@ -4733,7 +4724,7 @@ void fn_803A3070(void* p, s32 v) { *(s32*)((char*)p + 0x174) = v; }
 void fn_803A3078(void* p) { *(u8*)((char*)p + 0x3b1) = 0; }
 void fn_803A3084(void* p, s32 i, s32 v) { ((s32*)((char*)p + 0x180))[i] = v; }
 s32 fn_803A3094(void* p) { return *(s32*)((char*)p + 0x14c); }
-s32 fn_803A309C(void* p) { return *(s32*)((char*)p + 0x3bc); }
+WaveController* fn_803A309C(void* p) { return *(PlayerSound**)((char*)p + 0x3bc); }
 void fn_803A30A4(void* p, u8 a, s32 b) {
     *(s32*)((char*)p + 0x150) = b;
     *(u8*)((char*)p + 0x19e) = a;

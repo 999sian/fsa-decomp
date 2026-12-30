@@ -345,49 +345,46 @@ void J3DMtxBuffer::calcWeightEnvelopeMtx()
 	}
 }
 
-/**
- * @note Address: 0x8008902C
- * @note Size: 0x304
- */
-void J3DMtxBuffer::calcDrawMtx(u32 p1, const Vec& vec, const Mtx& mtx)
+// Build rigid and envelope draw matrices using the selected view transform or a direct copy.
+void J3DMtxBuffer::calcDrawMtx(u32 mode, const Vec& modelScale, const Mtx& modelMtx)
 {
-	switch (p1) {
-	case 0: {
-		unsigned int mtxNum;
+	switch (mode) {
+	case DrawMtxView: {
+		unsigned int rigidCount;
 		Mtx* viewMtx = j3dSys.getViewMtx();
-		mtxNum = mJointTree->getDrawFullWgtMtxNum();
-		for (u16 i = 0; i < mtxNum; i++) {
+		rigidCount = mJointTree->getDrawFullWgtMtxNum();
+		for (u16 i = 0; i < rigidCount; i++) {
 			PSMTXConcat(*viewMtx, *(Mtx*)getAnmMtx(mJointTree->getDrawMtxIndex(i)), *getDrawMtx(i));
 		}
 
-		if (mJointTree->getDrawMtxNum() > mtxNum) {
-			J3DPSMtxArrayConcat(*viewMtx, mWeightEnvelopeMatrices[0], *getDrawMtx(mtxNum), mJointTree->getWEvlpMtxNum());
+		if (mJointTree->getDrawMtxNum() > rigidCount) {
+			J3DPSMtxArrayConcat(*viewMtx, mWeightEnvelopeMatrices[0], *getDrawMtx(rigidCount), mJointTree->getWEvlpMtxNum());
 		}
 	} break;
 
-	case 1: {
-		unsigned int mtxNum = mJointTree->getDrawFullWgtMtxNum();
-		for (u16 i = 0; i < mtxNum; i++) {
+	case DrawMtxCopy: {
+		unsigned int rigidCount = mJointTree->getDrawFullWgtMtxNum();
+		for (u16 i = 0; i < rigidCount; i++) {
 			PSMTXCopy(*(Mtx*)getAnmMtx(mJointTree->getDrawMtxIndex(i)), *getDrawMtx(i));
 		}
 
-		u16 wgtNum = mJointTree->getDrawFullWgtMtxNum();
-		for (u16 i = 0; i < wgtNum; i++) {
+		u16 weightCopyCount = mJointTree->getDrawFullWgtMtxNum();
+		for (u16 i = 0; i < weightCopyCount; i++) {
 			PSMTXCopy(getWeightAnmMtx(i), *getWeightDrawMtx(this, i + mJointTree->getDrawFullWgtMtxNum()));
 		}
 	} break;
 
-	case 2: {
-		Mtx baseMtx;
-		J3DCalcViewBaseMtx(*j3dSys.getViewMtx(), vec, mtx, baseMtx);
-		u32 mtxNum = mJointTree->getDrawFullWgtMtxNum();
-		for (u16 i = 0; i < mtxNum; i++) {
-			PSMTXConcat(baseMtx, *(Mtx*)getAnmMtx(mJointTree->getDrawMtxIndex(i)), *getDrawMtx(i));
+	case DrawMtxViewBase: {
+		Mtx viewBaseMtx;
+		J3DCalcViewBaseMtx(*j3dSys.getViewMtx(), modelScale, modelMtx, viewBaseMtx);
+		u32 rigidCount = mJointTree->getDrawFullWgtMtxNum();
+		for (u16 i = 0; i < rigidCount; i++) {
+			PSMTXConcat(viewBaseMtx, *(Mtx*)getAnmMtx(mJointTree->getDrawMtxIndex(i)), *getDrawMtx(i));
 		}
 
-		mtxNum = mJointTree->getDrawFullWgtMtxNum();
-		if (mJointTree->getDrawMtxNum() > mtxNum) {
-			J3DPSMtxArrayConcat(baseMtx, mWeightEnvelopeMatrices[0], *getDrawMtx(mtxNum), mJointTree->getWEvlpMtxNum());
+		rigidCount = mJointTree->getDrawFullWgtMtxNum();
+		if (mJointTree->getDrawMtxNum() > rigidCount) {
+			J3DPSMtxArrayConcat(viewBaseMtx, mWeightEnvelopeMatrices[0], *getDrawMtx(rigidCount), mJointTree->getWEvlpMtxNum());
 		}
 	} break;
 	}

@@ -102,13 +102,13 @@ extern "C" void Pswb_UpdatePlayerPoses(Actor* actor) {
 extern "C" char lbl_804AE560[];
 extern "C" u8* gGameContext;
 extern "C" u8* gGraphicsMgr;
-extern "C" void fn_802F745C(u8*, u8*, u32, s32);
+extern "C" void Sprite_DrawTexture(u8*, u8*, u32, s32);
 extern "C" void fn_80373434(u8* this_) {
     JKRArchive* obj = *(JKRArchive**)(gGameContext + GAME_UI_ARCHIVE);
     const char* val = ((const char**)lbl_804AE560)[*(s32*)(this_ + 0x23c)];
     void* r = obj->getResource('TIMG', val);
     if (*(s32*)(this_ + 4) < 8) {
-        fn_802F745C(*(u8**)(gGraphicsMgr + 0x20), this_ + 0xc, (u32)r, 0);
+        Sprite_DrawTexture(*(u8**)(gGraphicsMgr + 0x20), this_ + 0xc, (u32)r, 0);
     }
 }
 

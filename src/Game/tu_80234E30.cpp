@@ -874,7 +874,7 @@ int fn_80238BC4(int a1) {
     return -1;
 }
 
-int fn_80238CB4(int idx) {
+int GetPlayerPushedActorHandle(int idx) {
     if (gPlayerMgr == NULL) return -1;
     if (isPlayerEnabled(idx)) return Player_GetPushedActorHandle(gPlayerMgr->players[idx]);
     return -1;
@@ -1226,7 +1226,7 @@ int fn_8023B004(int a1, int a2) {
     return -1;
 }
 
-int fn_8023B0F4(int idx, int a1, int a2, int a3, f32 f) {
+int Player_CheckAreaByIndex(int idx, int a1, int a2, int a3, f32 f) {
     if (gPlayerMgr == NULL) return 0;
     if (isPlayerEnabled(idx)) return fn_802730D8(gPlayerMgr->players[idx], a1, a2, a3, f);
     return 0;

@@ -15,7 +15,7 @@ extern "C" unsigned char sincosTable___5JMath[];
 extern "C" void* gGraphicsMgr;
 extern "C" u32 gFormationLiftTextures[2];
 extern "C" char sFormationLiftHoleTexture[];
-extern "C" void fn_802F745C(void*, const void*, void*, DrawRec*);
+extern "C" void Sprite_DrawTexture(void*, const void*, void*, DrawRec*);
 #include "JSystem/JMath/JMath.h"
 static inline void rotationEuler80359E18(f32 m[3][4], s16 rx, s16 ry, s16 rz, const f32 scale)
 {
@@ -46,7 +46,7 @@ static inline void rotationEuler80359E18(f32 m[3][4], s16 rx, s16 ry, s16 rz, co
     m[2][2] = scale * (cx * cy);
 }
 #define GAME_ACTOR_USE_SDK_VEC
-#include "Game/Actor.h"
+#include "Game/TiltPlatform.h"
 
 
 struct Unk8035A1D4 {
@@ -66,8 +66,8 @@ extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" char lbl_804AD348[];
 extern "C" unsigned char sincosTable___5JMath[];
 extern "C" const f32 lbl_8054286C;
-extern "C" const f32 lbl_8054287C;
-extern "C" const f32 lbl_80542880;
+extern "C" const f32 sTiltPlatformCenterBias;
+extern "C" const f32 sTiltPlatformDeadZone;
 extern "C" const f32 lbl_80542884;
 extern "C" const f32 lbl_8054288C;
 extern "C" u8* lbl_8053AC98;
@@ -95,12 +95,12 @@ struct Vec8035A860 {
 };
 extern "C" unsigned char sincosTable___5JMath[];
 extern "C" u8 Player_IsEnabled(s32 i);
-extern "C" void fn_8022DF48(void*);
-extern "C" void fn_8022E088(void*, s32, Vec8035A860*);
-extern "C" s32 fn_8035AE9C(u8* self, void* obj);
+extern "C" void Players_MarkPlatformContact(void*);
+extern "C" void Players_GetCollisionProbePosition(void*, s32, Vec8035A860*);
+extern "C" s32 TiltPlatform_CheckPlayerContact(u8* self, void* obj);
 extern "C" void fn_801F317C(u8* self, f32* out);
 extern "C" u8* fn_801902C0(void);
-extern "C" void fn_8022E088(void*, s32, Vec8035A860*);
+extern "C" void Players_GetCollisionProbePosition(void*, s32, Vec8035A860*);
 extern "C" void fn_8035AA54(u8* self);
 extern "C" void Actor_PlayJingle(u8* self, s32 i);
 extern "C" bool fn_8022D75C(void*);
@@ -328,7 +328,7 @@ static inline void probeContactsCounter80358F98(u8* self, s32& i, f32* box, f32*
         q[0x246] = 0;
         q[0x24a] = 0;
         if (!Player_IsEnabled(i)) continue;
-        q[0x246] = fn_8035AE9C(self, (void*)i);
+        q[0x246] = TiltPlatform_CheckPlayerContact(self, (void*)i);
         fn_801F317C(self, box);
         py = *(f32*)(self + 0x10);
         f32 c = __fabsf(*(f32*)(sincosTable___5JMath + ((u16)*(s16*)(self + 0x230) >> 5) * 8 + 4));
@@ -337,9 +337,9 @@ static inline void probeContactsCounter80358F98(u8* self, s32& i, f32* box, f32*
         if (fn_8023AAF8(i, box, *(s32*)(self + 0x4), (Vec8035A860*)v8)) {
             d = py - v8[1];
             if (self[0x24e] != 0 && lbl_8054286C == d) {
-                d = lbl_8054287C;
+                d = sTiltPlatformCenterBias;
             }
-            if (self[0x24e] == 0 && __fabsf(d) <= lbl_80542880) {
+            if (self[0x24e] == 0 && __fabsf(d) <= sTiltPlatformDeadZone) {
                 d = lbl_8054286C;
             }
             *(f32*)(self + 0x240) += lbl_80542884 * d;
@@ -437,9 +437,9 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
         if (fn_8023AAF8(i, box, *(s32*)(self + 0x4), (Vec8035A860*)v8)) {
             d = py - v8[1];
             if (self[0x24e] != 0 && lbl_8054286C == d) {
-                d = lbl_8054287C;
+                d = sTiltPlatformCenterBias;
             }
-            if (self[0x24e] == 0 && __fabsf(d) <= lbl_80542880) {
+            if (self[0x24e] == 0 && __fabsf(d) <= sTiltPlatformDeadZone) {
                 d = lbl_8054286C;
             }
             *(f32*)(self + 0x240) += lbl_80542884 * d;
@@ -550,7 +550,7 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
         f32 y1 = *(f32*)(self + 0x6c);
         for (i = 0; i < 4; i++) {
             for (j = 0; j < 8; j++) {
-                fn_8022E088((void*)i, j, (Vec8035A860*)&dv2);
+                Players_GetCollisionProbePosition((void*)i, j, (Vec8035A860*)&dv2);
                 dv2 -= *(JGeometry::TVec3f*)(self + 0xc);
                 dv2.z = lbl_8054286C;
                 bool inside = false;
@@ -641,7 +641,7 @@ extern "C" void state2__11Unk8035A1D4Fv(u8* self) {
         self[0x246 + i] = 0;
         self[0x24a + i] = 0;
         if (!Player_IsEnabled(i)) continue;
-        self[0x246 + i] = fn_8035AE9C(self, (void*)i);
+        self[0x246 + i] = TiltPlatform_CheckPlayerContact(self, (void*)i);
         fn_801F317C(self, box);
         py = *(f32*)(self + 0x10);
         f32 c = JMath::sincosTable_.cosShort(*(s16*)(self + 0x230));
@@ -650,9 +650,9 @@ extern "C" void state2__11Unk8035A1D4Fv(u8* self) {
         if (fn_8023AAF8(i, box, *(s32*)(self + 0x4), (Vec8035A860*)v8)) {
             d = py - v8[1];
             if (self[0x24e] != 0 && lbl_8054286C == d) {
-                d = lbl_8054287C;
+                d = sTiltPlatformCenterBias;
             }
-            if (self[0x24e] == 0 && __fabsf(d) <= lbl_80542880) {
+            if (self[0x24e] == 0 && __fabsf(d) <= sTiltPlatformDeadZone) {
                 d = lbl_8054286C;
             }
             *(f32*)(self + 0x240) += lbl_80542884 * d;
@@ -702,7 +702,7 @@ extern "C" void state2__11Unk8035A1D4Fv(u8* self) {
         }
         *(s16*)(self + 0x23a) = (s16)*(f32*)(self + 0x240);
     } else {
-        *(s16*)(self + 0x23a) = (s16)((-(lbl_8054287C * (f32)*(s16*)(self + 0x238)) - lbl_805428A8 * (f32)*(s16*)(self + 0x230)) / lbl_805428AC);
+        *(s16*)(self + 0x23a) = (s16)((-(sTiltPlatformCenterBias * (f32)*(s16*)(self + 0x238)) - lbl_805428A8 * (f32)*(s16*)(self + 0x230)) / lbl_805428AC);
     }
     *(s16*)(self + 0x238) += *(s16*)(self + 0x23a);
     s16 old = *(s16*)(self + 0x230);
@@ -796,7 +796,7 @@ extern "C" void state1__11Unk8035A1D4Fv(u8* actor) {
         playerSlot[0x246] = 0;
         playerSlot[0x24a] = 0;
         if (Player_IsEnabled(i)) {
-            playerSlot[0x246] = fn_8035AE9C(self, (void*)i);
+            playerSlot[0x246] = TiltPlatform_CheckPlayerContact(self, (void*)i);
             if (fn_80235448(i) && (s8)playerSlot[0x246] != 0) {
                 *(u8*)(self + 0x24e) |= 1 << i;
             }
@@ -810,8 +810,8 @@ extern "C" void state1__11Unk8035A1D4Fv(u8* actor) {
         s32 contactSide;
         if (fn_8023AAF8(i, collisionBox, *(s32*)(self + 4), (Vec8035A860*)contactPosition)) {
             contactOffsetY = pivotY - contactPosition[1];
-            if (self[0x24e] != 0 && lbl_8054286C == contactOffsetY) contactOffsetY = lbl_8054287C;
-            if (self[0x24e] == 0 && __fabs(contactOffsetY) <= lbl_80542880) contactOffsetY = lbl_8054286C;
+            if (self[0x24e] != 0 && lbl_8054286C == contactOffsetY) contactOffsetY = sTiltPlatformCenterBias;
+            if (self[0x24e] == 0 && __fabs(contactOffsetY) <= sTiltPlatformDeadZone) contactOffsetY = lbl_8054286C;
             *(f32*)(self + 0x240) += lbl_80542884 * contactOffsetY;
             contactSide = contactOffsetY >= lbl_8054286C ? 1 : -1;
         } else {
@@ -888,7 +888,7 @@ extern "C" void FormationLift_Draw(u8* self)
     u32 textureName = gFormationLiftTextures[*(u32*)(self + 0x90) & 0x7f];
     if (*(s32*)(self + 4) < 8) {
         void* texture = (*(ResMgr8035B0E0**)(gGameContext + GAME_UI_ARCHIVE))->vf18('TIMG', textureName);
-        fn_802F745C(*(void**)((u8*)gGraphicsMgr + 0x20), self + 0xc, texture, &rec);
+        Sprite_DrawTexture(*(void**)((u8*)gGraphicsMgr + 0x20), self + 0xc, texture, &rec);
     }
     if ((s32)((*(u32*)(self + 0x90) >> 7) & 0x1f) < 2) {
         *(s8*)&rec.b1c = -1;
@@ -910,7 +910,7 @@ extern "C" void FormationLift_Draw(u8* self)
         JGeometry::TVec3<f32> groundPos;
         groundPos.set(*(f32*)(self + 0xc), *(f32*)(self + 0x10), lbl_8054286C);
         if (*(s32*)(self + 4) < 8) {
-            fn_802F745C(*(void**)((u8*)gGraphicsMgr + 0x20), &groundPos, texture, &rec);
+            Sprite_DrawTexture(*(void**)((u8*)gGraphicsMgr + 0x20), &groundPos, texture, &rec);
         }
     }
 }
@@ -943,7 +943,7 @@ extern "C" void state0__11Unk8035A1D4Fv(u8* self) {
         p[0x246 + i] = 0;
         p[0x24a + i] = 0;
         if (Player_IsEnabled(i)) {
-            p[0x246 + i] = fn_8035AE9C(p, (void*)i);
+            p[0x246 + i] = TiltPlatform_CheckPlayerContact(p, (void*)i);
             fn_801F317C(p, box);
             py = *(f32*)(p + 0x10);
             f32 c = JMath::sincosTable_.cosShort(*(s16*)(p + 0x230));
@@ -951,8 +951,8 @@ extern "C" void state0__11Unk8035A1D4Fv(u8* self) {
             box[3] = (box[3] - py) * __fabsf(c) + py;
             if (fn_8023AAF8(i, box, *(s32*)(p + 4), (Vec8035A860*)tmp)) {
                 dy = py - tmp[1];
-                if (p[0x24e] != 0 && lbl_8054286C == dy) dy = lbl_8054287C;
-                if (p[0x24e] == 0 && __fabs(dy) <= lbl_80542880) dy = lbl_8054286C;
+                if (p[0x24e] != 0 && lbl_8054286C == dy) dy = sTiltPlatformCenterBias;
+                if (p[0x24e] == 0 && __fabs(dy) <= sTiltPlatformDeadZone) dy = lbl_8054286C;
                 *(f32*)(p + 0x240) += lbl_80542884 * dy;
                 r = dy >= lbl_8054286C ? 1 : -1;
             } else {
@@ -1022,7 +1022,7 @@ static inline bool hitsTiltedBox(u8* self, const JGeometry::TVec3f& p) {
     return p.x >= box.i.x && p.y >= box.i.y && p.x < box.f.x && p.y < box.f.y;
 }
 #pragma opt_propagation off
-extern "C" void fn_8035A860(u8* self, void* obj, f32 speed) {
+extern "C" void TiltPlatform_AdjustPlayerScale(u8* self, void* obj, f32 speed) {
     Vec8035A860 sc;
     JGeometry::TVec3f d;
     d = *(JGeometry::TVec3f*)GetPlayerPosition(obj);
@@ -1127,21 +1127,21 @@ extern "C" s8 fn_8035AC84(u8* self, s32 i) {
     s32 playerRoom = GetPlayerRoom((void*)i);
     if (playerRoom != room) return 0;
     if (GetPlayerPosition((void*)i)->z > 0.0f) {
-        fn_8022DF48((void*)i);
+        Players_MarkPlatformContact((void*)i);
         return 0;
     }
     for (s32 j = 0; j < 8; j++) {
         if ((*(s16*)(self + 0x230) >= 0x3c00 && *(s16*)(self + 0x230) <= 0x4400) || (*(s16*)(self + 0x230) <= -0x3c00 && *(s16*)(self + 0x230) >= -0x4400)) return 0;
         JGeometry::TVec3f pos;
-        fn_8022E088((void*)i, j, (Vec8035A860*)&pos);
+        Players_GetCollisionProbePosition((void*)i, j, (Vec8035A860*)&pos);
         pos.sub(*(JGeometry::TVec3f*)(self + 0xc));
         pos.z = 0.0f;
         if (hitsTiltedBox(self, pos)) {
-            fn_8022DF48((void*)i);
+            Players_MarkPlatformContact((void*)i);
             f32 dy = *(f32*)(self + 0x10) - GetPlayerPosition((void*)i)->y;
-            if (0.0f == dy) dy = lbl_8054287C;
+            if (0.0f == dy) dy = sTiltPlatformCenterBias;
             *(f32*)(self + 0x240) += dy;
-            fn_8035A860(self, (void*)i, dy);
+            TiltPlatform_AdjustPlayerScale(self, (void*)i, dy);
             if (dy >= 0.0f) return 1;
             return -1;
         }
@@ -1152,35 +1152,40 @@ extern "C" s8 fn_8035AC84(u8* self, s32 i) {
 extern "C" bool fn_8022D75C(void*);
 extern "C" bool fn_80230188(void*);
 extern "C" s32 GetPlayerRoom(void*);
-extern "C" void fn_8022DF48(void*);
-extern "C" void fn_8022E088(void*, s32, Vec8035A860*);
+extern "C" void Players_MarkPlatformContact(void*);
+extern "C" void Players_GetCollisionProbePosition(void*, s32, Vec8035A860*);
 extern "C" bool IsPlayerLinked(void*);
 extern "C" void Player_ApplyPlatformMove(s32, Vec8035A860*);
 extern "C" void Player_RequestKnockback(s32, f32*);
-extern "C" s32 fn_8035AE9C(u8* self, void* obj) {
-    if (fn_8022D75C(obj)) return 0;
-    if (fn_80230188(obj)) return 0;
-    s32 room = *(s32*)(self + 0x4);
-    s32 playerRoom = GetPlayerRoom(obj);
+// Accumulate the player's offset from the tilt axis and return the side they stand on.
+extern "C" s32 TiltPlatform_CheckPlayerContact(u8* actorData, void* playerIndex) {
+    TiltPlatform* platform = (TiltPlatform*)actorData;
+
+    if (fn_8022D75C(playerIndex)) return 0;
+    if (fn_80230188(playerIndex)) return 0;
+    s32 room = (s32)platform->field_04;
+    s32 playerRoom = GetPlayerRoom(playerIndex);
     if (playerRoom != room) return 0;
-    if (GetPlayerPosition(obj)->z > 0.0f) {
-        fn_8022DF48(obj);
+    if (GetPlayerPosition(playerIndex)->z > 0.0f) {
+        Players_MarkPlatformContact(playerIndex);
         return 0;
     }
-    for (s32 i = 0; i < 8; i++) {
-        if ((*(s16*)(self + 0x230) >= 0x3c00 && *(s16*)(self + 0x230) <= 0x4400) || (*(s16*)(self + 0x230) <= -0x3c00 && *(s16*)(self + 0x230) >= -0x4400)) return 0;
-        JGeometry::TVec3f pos;
-        fn_8022E088(obj, i, (Vec8035A860*)&pos);
-        pos.sub(*(JGeometry::TVec3f*)(self + 0xc));
-        pos.z = 0.0f;
-        if (hitsTiltedBox(self, pos)) {
-            fn_8022DF48(obj);
-            f32 dy = *(f32*)(self + 0x10) - GetPlayerPosition(obj)->y;
-            if (self[0x24e] != 0 && 0.0f == dy) dy = lbl_8054287C;
-            if (self[0x24e] == 0 && __fabsf(dy) <= lbl_80542880) dy = 0.0f;
-            *(f32*)(self + 0x240) += dy;
-            fn_8035A860(self, obj, dy);
-            if (dy >= 0.0f) return 1;
+    for (s32 probe = 0; probe < TILT_PROBE_COUNT; probe++) {
+        if ((platform->angle >= TILT_EDGE_ON_MIN && platform->angle <= TILT_EDGE_ON_MAX) ||
+            (platform->angle <= -TILT_EDGE_ON_MIN && platform->angle >= -TILT_EDGE_ON_MAX)) return 0;
+
+        JGeometry::TVec3f probePos;
+        Players_GetCollisionProbePosition(playerIndex, probe, (Vec8035A860*)&probePos);
+        probePos.sub(*(JGeometry::TVec3f*)&platform->field_0C);
+        probePos.z = 0.0f;
+        if (hitsTiltedBox(actorData, probePos)) {
+            Players_MarkPlatformContact(playerIndex);
+            f32 offsetY = platform->field_0C.y - GetPlayerPosition(playerIndex)->y;
+            if (platform->useCenterBias != 0 && 0.0f == offsetY) offsetY = sTiltPlatformCenterBias;
+            if (platform->useCenterBias == 0 && __fabsf(offsetY) <= sTiltPlatformDeadZone) offsetY = 0.0f;
+            platform->totalPlayerOffsetY += offsetY;
+            TiltPlatform_AdjustPlayerScale(actorData, playerIndex, offsetY);
+            if (offsetY >= 0.0f) return 1;
             return -1;
         }
     }

@@ -25,10 +25,10 @@ extern char lbl_804AC2D8[];
 void __dt__5ActorFv(void*, s32);
 extern const Vec sHeavyBlockMoveOffsets[];
 bool Actor_ResolveTerrainCollision(void*, JGeometry::TVec3f*, int);
-bool fn_8023B0F4(int, f32*, int, f32, int);
+bool Player_CheckAreaByIndex(int, f32*, int, f32, int);
 int GetPlayerFormation(int);
 bool fn_8022F478(int);
-int fn_80238CB4(int);
+int GetPlayerPushedActorHandle(int);
 s32 CountPlayersStandingOn(s32);
 s32 fn_80238BC4(s32);
 void fn_80238E08(s32);
@@ -93,18 +93,8 @@ extern "C" int __float_epsilon[];
 extern "C" const f32 lbl_805421C4;
 extern "C" s32 sHeavyBlockFrameDurations[];
 
-struct UnkObj8033D264 {
-    u8 pad0[4];
-    int unk4;
-    u8 pad8[4];
-    JGeometry::TVec3f mPos;
-    u8 pad18[0x3c - 0x18];
-    JGeometry::TVec3f mOffset;
-    u8 pad48[0x60 - 0x48];
-    f32 mRect[4];
-    u8 pad70[0x198 - 0x70];
-    int unk198;
-};
+#include "Game/HeavyBlock.h"
+typedef HeavyBlockCollision UnkObj8033D264;
 
 #include "Game/PyramidDecoration.h"
 
@@ -219,55 +209,57 @@ extern "C" void fn_8033CD44(PyramidDecoration* decoration) {
 }
 
 #pragma opt_propagation off
-extern "C" bool HeavyBlock_CanMove(UnkObj8033D264* self, u8 dir) {
-    f32 vy;
-    JGeometry::TVec3f saved;
-    JGeometry::TVec3f out;
-    JGeometry::TBox2f rect;
-    s32 h;
-    bool result = false;
-    saved = self->mPos;
-    self->mOffset.x = sHeavyBlockMoveOffsets[dir].x;
-    vy = sHeavyBlockMoveOffsets[dir].y;
-    self->mOffset.y = vy;
-    self->mOffset.z = sHeavyBlockMoveOffsets[dir].z;
-    self->mPos += self->mOffset;
-    out.set(0.0f, 0.0f, 0.0f);
-    if (Actor_ResolveTerrainCollision(self, &out, 0)) {
-        switch (dir) {
-        case 0:
-            if (out.x >= 0.0f) result = true;
+// Probe one step and check for overlapping players who are not pushing this block.
+extern "C" bool HeavyBlock_CanMove(UnkObj8033D264* block, u8 direction) {
+    HeavyBlockCollision* self = (HeavyBlockCollision*)block;
+    f32 stepY;
+    JGeometry::TVec3f originalPos;
+    JGeometry::TVec3f correction;
+    JGeometry::TBox2f destination;
+    s32 blockHandle;
+    bool canMove = false;
+    originalPos = self->mPos;
+    self->mVelocity.x = sHeavyBlockMoveOffsets[direction].x;
+    stepY = sHeavyBlockMoveOffsets[direction].y;
+    self->mVelocity.y = stepY;
+    self->mVelocity.z = sHeavyBlockMoveOffsets[direction].z;
+    self->mPos += self->mVelocity;
+    correction.set(0.0f, 0.0f, 0.0f);
+    if (Actor_ResolveTerrainCollision(self, &correction, 0)) {
+        switch (direction) {
+        case HEAVY_BLOCK_RIGHT:
+            if (correction.x >= 0.0f) canMove = true;
             break;
-        case 1:
-            if (out.x <= 0.0f) result = true;
+        case HEAVY_BLOCK_LEFT:
+            if (correction.x <= 0.0f) canMove = true;
             break;
-        case 2:
-            if (out.y >= 0.0f) result = true;
+        case HEAVY_BLOCK_POS_Y:
+            if (correction.y >= 0.0f) canMove = true;
             break;
-        case 3:
-            if (out.y <= 0.0f) result = true;
+        case HEAVY_BLOCK_NEG_Y:
+            if (correction.y <= 0.0f) canMove = true;
             break;
         }
     } else {
-        result = true;
+        canMove = true;
     }
-    if (!result) {
-        rect.set(*(JGeometry::TBox2f*)self->mRect);
-        rect.addPos(*(JGeometry::TVec2<f32>*)&self->mPos);
-        result = true;
-        for (int i = 0; i < 4; i++) {
-            if (fn_8023B0F4(i, (f32*)&rect, self->unk4, 0.0f, 0)) {
-                if (GetPlayerFormation(i) != 5 || !fn_8022F478(i)) {
-                    h = self->unk198;
-                    s32 r = fn_80238CB4(i);
-                    if (r != h) result = false;
+    if (!canMove) {
+        destination.set(*(JGeometry::TBox2f*)self->mRect);
+        destination.addPos(*(JGeometry::TVec2<f32>*)&self->mPos);
+        canMove = true;
+        for (int player = 0; player < 4; player++) {
+            if (Player_CheckAreaByIndex(player, (f32*)&destination, self->mRoom, 0.0f, 0)) {
+                if (GetPlayerFormation(player) != PLAYER_FORMATION_TRAIL || !fn_8022F478(player)) {
+                    blockHandle = self->mHandle;
+                    s32 pushedHandle = GetPlayerPushedActorHandle(player);
+                    if (pushedHandle != blockHandle) canMove = false;
                 }
             }
         }
     }
-    self->mPos = saved;
-    self->mOffset.set(0.0f, 0.0f, 0.0f);
-    return result;
+    self->mPos = originalPos;
+    self->mVelocity.set(0.0f, 0.0f, 0.0f);
+    return canMove;
 }
 #pragma opt_propagation reset
 extern f32 lbl_805421C8;

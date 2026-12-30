@@ -1,4 +1,5 @@
 #include "types.h"
+#include "Game/Camera.h"
 #include "dolphin/gx.h"
 #include "dolphin/mtx.h"
 #include "JSystem/JUtility/JUTVideo.h"
@@ -544,6 +545,7 @@ extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b)
         }
         if (!blended) {
             f32 diff[4];
+
             f32 negative[4];
             f32 positive[4];
             diff[1] = right - old[2];
@@ -681,55 +683,55 @@ static inline f32 cameraMidpoint(f32 lower, f32 upper) {
 }
 
 #pragma opt_common_subs on
-extern "C" void fn_8030DD8C(u8* p, const f32* rect, u8 flag) {
-    u32 h;
-    u32 w;
-    f32 negH;
-    f32 hh;
-    f32* r = (f32*)(p + 0x164);
+// Center the orthographic view on the world rectangle and clip drawing to the camera viewport.
+extern "C" void Camera_SetOrthoView(Camera* camera, const f32* rect, u8 updateLightMatrices) {
+    u32 height;
+    u32 width;
+    f32 negHalfHeight;
+    f32 halfHeight;
+    f32* bounds = camera->mViewBounds;
     const f32 left = rect[0];
-    JGeometry::TVec3f trans(0.5f * (left + rect[2]), 0.5f * (rect[1] + rect[3]), 2048.0f);
-    f32 hw = 0.5f * (rect[2] - left);
-    hh = 0.5f * (rect[3] - rect[1]);
-    r[0] = left;
-    r[1] = ((f32*)rect)[1];
-    r[2] = ((f32*)rect)[2];
-    r[3] = ((f32*)rect)[3];
-    f32* m = (f32*)(p + 0x74);
-    m[0] = 1.0f;
-    m[1] = 0.0f;
-    m[2] = 0.0f;
-    m[3] = 0.0f;
-    m[4] = 0.0f;
-    m[5] = 1.0f;
-    m[6] = -1.0f;
-    m[7] = 0.0f;
-    m[8] = 0.0f;
-    m[9] = 1.0f;
-    m[10] = 0.0f;
-    m[11] = 0.0f;
-    trans.negate();
-    m[3] = trans.x;
-    m[7] = trans.y;
-    m[11] = trans.z;
-    f32 negW = -hw;
-    negH = -hh;
-    C_MTXOrtho((MtxPtr)(p + 0xa4), negH, hh, negW, hw, 0.0f, 4096.0f);
-    if (flag) {
-        PSMTXCopy((MtxPtr)(p + 0x74), (MtxPtr)(p + 0xe4));
-        C_MTXLightOrtho((MtxPtr)(p + 0x114), hh, negH, negW, hw, 0.5f, 0.5f, 0.5f, 0.5f);
+    JGeometry::TVec3f center(0.5f * (left + rect[2]), 0.5f * (rect[1] + rect[3]), 2048.0f);
+    f32 halfWidth = 0.5f * (rect[2] - left);
+    halfHeight = 0.5f * (rect[3] - rect[1]);
+    bounds[0] = left;
+    bounds[1] = ((f32*)rect)[1];
+    bounds[2] = ((f32*)rect)[2];
+    bounds[3] = ((f32*)rect)[3];
+    camera->mView[0][0] = 1.0f;
+    camera->mView[0][1] = 0.0f;
+    camera->mView[0][2] = 0.0f;
+    camera->mView[0][3] = 0.0f;
+    camera->mView[1][0] = 0.0f;
+    camera->mView[1][1] = 1.0f;
+    camera->mView[1][2] = -1.0f;
+    camera->mView[1][3] = 0.0f;
+    camera->mView[2][0] = 0.0f;
+    camera->mView[2][1] = 1.0f;
+    camera->mView[2][2] = 0.0f;
+    camera->mView[2][3] = 0.0f;
+    center.negate();
+    camera->mView[0][3] = center.x;
+    camera->mView[1][3] = center.y;
+    camera->mView[2][3] = center.z;
+    f32 negHalfWidth = -halfWidth;
+    negHalfHeight = -halfHeight;
+    C_MTXOrtho(camera->mProjection, negHalfHeight, halfHeight, negHalfWidth, halfWidth, 0.0f, 4096.0f);
+    if (updateLightMatrices) {
+        PSMTXCopy(camera->mView, camera->mLightView);
+        C_MTXLightOrtho(camera->mLightProjection, halfHeight, negHalfHeight, negHalfWidth, halfWidth, 0.5f, 0.5f, 0.5f, 0.5f);
     }
-    GXSetProjection((MtxPtr)(p + 0xa4), GX_ORTHOGRAPHIC);
-    GXLoadPosMtxImm((MtxPtr)(p + 0x74), 0x18);
-    GXLoadNrmMtxImm((MtxPtr)(p + 0x74), 0x18);
-    GXSetCurrentMtx(0x18);
-    u32 y0;
-    u32 x0 = *(u32*)(p + 0x144);
-    w = *(u32*)(p + 0x14c) - x0;
-    y0 = *(u32*)(p + 0x148);
-    h = *(u32*)(p + 0x150) - y0;
-    GXSetViewport(x0, y0, w, h, 0.0f, 1.0f);
-    GXSetScissor(*(u32*)(p + 0x144), *(u32*)(p + 0x148), w, h);
+    GXSetProjection(camera->mProjection, GX_ORTHOGRAPHIC);
+    GXLoadPosMtxImm(camera->mView, GX_PNMTX8);
+    GXLoadNrmMtxImm(camera->mView, GX_PNMTX8);
+    GXSetCurrentMtx(GX_PNMTX8);
+    u32 viewportY;
+    u32 viewportX = camera->mViewportLeft;
+    width = camera->mViewportRight - viewportX;
+    viewportY = camera->mViewportTop;
+    height = camera->mViewportBottom - viewportY;
+    GXSetViewport(viewportX, viewportY, width, height, 0.0f, 1.0f);
+    GXSetScissor(camera->mViewportLeft, camera->mViewportTop, width, height);
     GXSetZScaleOffset(1.0f, 0.0f);
 }
 #pragma opt_common_subs reset

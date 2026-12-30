@@ -322,8 +322,8 @@ extern "C" s32 fn_801F26CC(void*,const void*);
 extern "C" void Players_OfferInteractionInArea(void*,s32,s32,s32,s32);
 extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u32 fn_8022C5EC(s32,u32);
-extern "C" u8 fn_8038AD24(s32,s32,s32,s32,void*,s32);
-extern "C" void fn_8022FE80(s32,s32,s32,s32,s32);
+extern "C" u8 Msg_OpenMessage(s32,s32,s32,s32,void*,s32);
+extern "C" void PlayerMgr_OfferInteraction(s32,s32,s32,s32,s32);
 extern "C" void Actor_FindNearestPlayer(void*,s32,void*,s32*,f32*,s32*,s32,s32);
 extern "C" u8 IsPlayerLinked(s32);
 extern "C" void fn_8022FF8C(s32,void*,s32,s32,s32,s32);
@@ -391,7 +391,7 @@ extern "C" void fn_80109FA4(u8* p) {
    if(player<0) player=-1;
    else if(!(gGameContext[0x82]&(u8)(1<<player))) player=-1;
    else if(!fn_8022C5EC(player,0x120)) player=-1;
-   else {s32 handleinteract5=*(s32*)(p+0x198); s32 roominteract5=*(s32*)(p+4);interact5=(*(JGeometry::TVec3<f32>*)(p+0xc));if(!fn_8038AD24(player,0x170,handleinteract5,roominteract5,&interact5,0x20)) player=-1;}
+   else {s32 handleinteract5=*(s32*)(p+0x198); s32 roominteract5=*(s32*)(p+4);interact5=(*(JGeometry::TVec3<f32>*)(p+0xc));if(!Msg_OpenMessage(player,0x170,handleinteract5,roominteract5,&interact5,0x20)) player=-1;}
    if(player>=0){(*(s32*)(p+0x304))=player;fn_801096C8(p,3);}
  }
  if((*(u8*)(p+0x2f8))){
@@ -405,10 +405,10 @@ extern "C" void fn_80109FA4(u8* p) {
  case 1:
    if(lbl_8053AA81){
       if((*(s32*)(p+0x328))==1){
-        fn_8022FE80(0,(*(s32*)(p+4)),(*(s32*)(p+0x198)),0,0);
+        PlayerMgr_OfferInteraction(0,(*(s32*)(p+4)),(*(s32*)(p+0x198)),0,0);
         if(Talk_GetRequestingPlayer((*(s32*)(p+0x198)))>=0){
           s32 handlepos4=*(s32*)(p+0x198); s32 roompos4=*(s32*)(p+4);pos4=(*(JGeometry::TVec3<f32>*)(p+0xc));
-          if(fn_8038AD24(0,0x170,handlepos4,roompos4,&pos4,0x28)){lbl_8053AA81=0;fn_801096C8(p,4);}
+          if(Msg_OpenMessage(0,0x170,handlepos4,roompos4,&pos4,0x28)){lbl_8053AA81=0;fn_801096C8(p,4);}
         }
       }
    }else{
@@ -425,7 +425,7 @@ extern "C" void fn_80109FA4(u8* p) {
        player=Talk_GetRequestingPlayer((*(s32*)(p+0x198)));
        if(player>=0 && !IsPlayerLinked(player)){
          s32 handleinteract=*(s32*)(p+0x198); s32 roominteract=*(s32*)(p+4);interact=(*(JGeometry::TVec3<f32>*)(p+0xc));
-         if(fn_8038AD24(player,0x230,handleinteract,roominteract,&interact,0x28)){(*(s32*)(p+0x300))=player;fn_801096C8(p,2);}
+         if(Msg_OpenMessage(player,0x230,handleinteract,roominteract,&interact,0x28)){(*(s32*)(p+0x300))=player;fn_801096C8(p,2);}
        }break;
      case 1:break;
      }
@@ -445,7 +445,7 @@ extern "C" void fn_80109FA4(u8* p) {
      c[0x840]=1;*(f32*)(c+0x844)=*(f32*)(c+0x84c)=(*(f32*)(p+0xc));*(f32*)(c+0x848)=*(f32*)(c+0x850)=(*(f32*)(p+0x10));
      *(f32*)(c+0x854)=lbl_8053C434;*(f32*)(c+0x1d4)=lbl_8053C438;*(f32*)(c+0x1d8)=lbl_8053C438;
    }
-   fn_8022FE80(0,(*(s32*)(p+4)),(*(s32*)(p+0x198)),0,0);
+   PlayerMgr_OfferInteraction(0,(*(s32*)(p+4)),(*(s32*)(p+0x198)),0,0);
    if(Talk_IsFinished(0,(*(s32*)(p+0x198)))){lbl_8053AA81=0;fn_801096C8(p,1);}
  }break;
  case 5:{
@@ -523,7 +523,7 @@ extern "C" void fn_80109FA4(u8* p) {
    (*(s32*)(p+0x31c))=Talk_GetRequestingPlayer((*(s32*)(p+0x198)));
    if((*(s32*)(p+0x31c))>=0 && (gGameContext[0x82]&(u8)(1<<(*(s32*)(p+0x31c))))){
      s32 handleinteract16=*(s32*)(p+0x198); s32 roominteract16=*(s32*)(p+4);interact16=(*(JGeometry::TVec3<f32>*)(p+0xc));
-     if(fn_8038AD24((*(s32*)(p+0x31c)),0x16e,handleinteract16,roominteract16,&interact16,0x28))fn_801096C8(p,17);
+     if(Msg_OpenMessage((*(s32*)(p+0x31c)),0x16e,handleinteract16,roominteract16,&interact16,0x28))fn_801096C8(p,17);
    }break;}
  case 17:
    fn_8022FF8C((*(s32*)(p+0x31c)),&rect,(*(s32*)(p+4)),(*(s32*)(p+0x198)),1,0);

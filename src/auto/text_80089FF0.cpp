@@ -27,13 +27,13 @@ extern "C" JUTException* lbl_8053A900;
 extern "C" void* __nw__FUlP7JKRHeapi(size_t size, JKRHeap* heap, int align);
 extern "C" void __ct__9JKRThreadFUlii(JKRThread* this_, u32 stackSize, int msgCount, int threadPriority);
 extern "C" u32 lbl_8053A918;
-extern "C" u32 lbl_8053A91C;
+extern "C" u32 JUTException_savedFPSCR;
 extern "C" u8 lbl_804BA1B0[];
 extern "C" OSMessageQueue lbl_80499390;
 extern "C" void JUTException_waitTime(s32 param_1);
 // The string literals of JUTException, pooled one after the other.
-extern char lbl_8045E878[];
-// Offsets of those strings from lbl_8045E878.
+extern char JUTException_messages[];
+// Offsets of those strings from JUTException_messages.
 enum ExceptionMessageOffset {
     MSG_FLOAT_NAN = 0xd4,           // "F%02d: Nan      "
     MSG_FLOAT_SIGNED_INF = 0xe8,    // "F%02d:+Inf     " (the original prints + for a set sign bit)
@@ -116,7 +116,7 @@ static inline void copyModuleName(u8* src, u8* dst, int length)
     }
     *dst = 0;
 }
-static inline bool showExceptionAddress(u32 addr, char* const base = lbl_8045E878)
+static inline bool showExceptionAddress(u32 addr, char* const base = JUTException_messages)
 {
           bool ok;
     NewLineFlag flag = true;
@@ -176,20 +176,20 @@ static void showFloat(f32 value, int col)
 {
     int kind = fpKind(value);
     if (kind == 1) {
-        JUTException_sConsole->print_f(lbl_8045E878 + 0xd4, col);
+        JUTException_sConsole->print_f(JUTException_messages + 0xd4, col);
     } else {
         kind = fpKind(value);
         if (kind == 2) {
             u8 sign = *(u8*)&value;
             if (sign & 0x80) {
-                JUTException_sConsole->print_f(lbl_8045E878 + 0xe8, col);
+                JUTException_sConsole->print_f(JUTException_messages + 0xe8, col);
             } else {
-                JUTException_sConsole->print_f(lbl_8045E878 + 0xf8, col);
+                JUTException_sConsole->print_f(JUTException_messages + 0xf8, col);
             }
         } else if (value == 0.0f) {
-            JUTException_sConsole->print_f(lbl_8045E878 + 0x108, col);
+            JUTException_sConsole->print_f(JUTException_messages + 0x108, col);
         } else {
-            JUTException_sConsole->print_f(lbl_8045E878 + 0x11c, col, value);
+            JUTException_sConsole->print_f(JUTException_messages + 0x11c, col, value);
         }
     }
 }
@@ -316,7 +316,7 @@ extern "C" void fn_8008A100(JUTException* this_)
 extern "C" void fn_8008A220(u16 param_1, OSContext* param_2, u32 param_3, u32 param_4)
 {
     lbl_8053A918 = PPCMfmsr();
-    lbl_8053A91C = *(u32*)((u8*)param_2 + 0x194);
+    JUTException_savedFPSCR = *(u32*)((u8*)param_2 + 0x194);
     OSFillFPUContext(param_2);
     OSSetErrorHandler(param_1, 0);
     if (param_1 == 0xf) {
@@ -380,7 +380,7 @@ extern "C" void fn_8008A4C4(unsigned int param_1)
 
 extern "C" void fn_8008A50C(JUTException* this_, OSContext* context)
 {
-    char* fmt = lbl_8045E878;
+    char* fmt = JUTException_messages;
     if (JUTException_sConsole != nullptr) {
         JUTException_sConsole->print(fmt + 0x128);
         for (int i = 0; i < 10; i++) {
@@ -482,7 +482,7 @@ extern "C" BOOL JUTException_printAddressInfo(JUTException* this_, u32 param_1, 
 extern "C" JUTConsole* JUTException_sConsole;
 extern "C" void fn_8008AC7C(JUTException* this_, OSContext* context)
 {
-    char* base = lbl_8045E878;
+    char* base = JUTException_messages;
     if (!JUTException_sConsole)
     {
         return;
@@ -510,66 +510,67 @@ extern "C" void fn_8008AC7C(JUTException* this_, OSContext* context)
     }
 }
 
-extern "C" char lbl_8053B86C;
-extern "C" char lbl_8053B874;
-extern "C" const char* lbl_804993D0[];
-extern "C" void fn_8008AD78(u32 param_1, u16 error, OSContext* context, u32 dsisr, u32 dar)
+extern "C" char JUTException_msgSNaN;
+extern "C" char JUTException_msgZeroDivZero;
+extern "C" const char* JUTException_errorNames[];
+// Print the exception cause, enabled floating-point faults and saved processor registers.
+extern "C" void JUTException_printErrorInfo(JUTException* exception, u16 error, OSContext* context, u32 dsisr, u32 dar)
 {
-    char* base = lbl_8045E878;
+    char* messages = JUTException_messages;
 
     if (JUTException_sConsole != nullptr) {
-        if (error < 0x11) {
-            JUTException_sConsole->print_f(base + 0x1c4, (u32)context, lbl_804993D0[error]);
+        if (error < OS_ERROR_MAX) {
+            JUTException_sConsole->print_f(messages + MSG_CONTEXT_EXCEPTION, (u32)context, JUTException_errorNames[error]);
         } else {
-            JUTException_sConsole->print_f(base + 0x1e4);
+            JUTException_sConsole->print_f(messages + MSG_CONTEXT);
         }
-        if (error == 0x10) {
-            u32 bits = lbl_8053A91C & (((lbl_8053A91C & 0xf8) << 22) | 0x1f80700);
-            if (bits & 0x20000000) {
-                JUTException_sConsole->print_f(base + 0x1f4);
-                if (lbl_8053A91C & 0x1000000) {
-                    JUTException_sConsole->print_f((const char*)&lbl_8053B86C);
+        if (error == OS_ERROR_FPE) {
+            u32 enabledExceptions = JUTException_savedFPSCR & (((JUTException_savedFPSCR & 0xf8) << 22) | 0x1f80700);
+            if (enabledExceptions & FPSCR_VX) {
+                JUTException_sConsole->print_f(messages + MSG_FPE_INVALID_OP);
+                if (JUTException_savedFPSCR & FPSCR_VXSNAN) {
+                    JUTException_sConsole->print_f((const char*)&JUTException_msgSNaN);
                 }
-                if (lbl_8053A91C & 0x800000) {
-                    JUTException_sConsole->print_f(base + 0x210);
+                if (JUTException_savedFPSCR & FPSCR_VXISI) {
+                    JUTException_sConsole->print_f(messages + MSG_FPE_INF_MINUS_INF);
                 }
-                if (lbl_8053A91C & 0x400000) {
-                    JUTException_sConsole->print_f(base + 0x228);
+                if (JUTException_savedFPSCR & FPSCR_VXIDI) {
+                    JUTException_sConsole->print_f(messages + MSG_FPE_INF_DIV_INF);
                 }
-                if (lbl_8053A91C & 0x200000) {
-                    JUTException_sConsole->print_f((const char*)&lbl_8053B874);
+                if (JUTException_savedFPSCR & FPSCR_VXZDZ) {
+                    JUTException_sConsole->print_f((const char*)&JUTException_msgZeroDivZero);
                 }
-                if (lbl_8053A91C & 0x100000) {
-                    JUTException_sConsole->print_f(base + 0x240);
+                if (JUTException_savedFPSCR & FPSCR_VXIMZ) {
+                    JUTException_sConsole->print_f(messages + MSG_FPE_INF_TIMES_ZERO);
                 }
-                if (lbl_8053A91C & 0x80000) {
-                    JUTException_sConsole->print_f(base + 0x250);
+                if (JUTException_savedFPSCR & FPSCR_VXVC) {
+                    JUTException_sConsole->print_f(messages + MSG_FPE_INVALID_COMPARE);
                 }
-                if (lbl_8053A91C & 0x400) {
-                    JUTException_sConsole->print_f(base + 0x264);
+                if (JUTException_savedFPSCR & FPSCR_VXSOFT) {
+                    JUTException_sConsole->print_f(messages + MSG_FPE_SOFTWARE);
                 }
-                if (lbl_8053A91C & 0x200) {
-                    JUTException_sConsole->print_f(base + 0x278);
+                if (JUTException_savedFPSCR & FPSCR_VXSQRT) {
+                    JUTException_sConsole->print_f(messages + MSG_FPE_INVALID_SQRT);
                 }
-                if (lbl_8053A91C & 0x100) {
-                    JUTException_sConsole->print_f(base + 0x290);
+                if (JUTException_savedFPSCR & FPSCR_VXCVI) {
+                    JUTException_sConsole->print_f(messages + MSG_FPE_INVALID_CONVERT);
                 }
             }
-            if (bits & 0x10000000) {
-                JUTException_sConsole->print_f(base + 0x2ac);
+            if (enabledExceptions & FPSCR_OX) {
+                JUTException_sConsole->print_f(messages + MSG_FPE_OVERFLOW);
             }
-            if (bits & 0x8000000) {
-                JUTException_sConsole->print_f(base + 0x2bc);
+            if (enabledExceptions & FPSCR_UX) {
+                JUTException_sConsole->print_f(messages + MSG_FPE_UNDERFLOW);
             }
-            if (bits & 0x4000000) {
-                JUTException_sConsole->print_f(base + 0x2d0);
+            if (enabledExceptions & FPSCR_ZX) {
+                JUTException_sConsole->print_f(messages + MSG_FPE_ZERO_DIVIDE);
             }
-            if (bits & 0x2000000) {
-                JUTException_sConsole->print_f(base + 0x2e8);
+            if (enabledExceptions & FPSCR_XX) {
+                JUTException_sConsole->print_f(messages + MSG_FPE_INEXACT);
             }
         }
-        JUTException_sConsole->print_f(base + 0x300, *(u32*)((u8*)context + 0x198), *(u32*)((u8*)context + 0x19c));
-        JUTException_sConsole->print_f(base + 0x31c, dsisr, dar);
+        JUTException_sConsole->print_f(messages + MSG_SRR, context->srr0, context->srr1);
+        JUTException_sConsole->print_f(messages + MSG_DSISR_DAR, dsisr, dar);
     }
 }
 
@@ -660,7 +661,7 @@ static inline bool showMapInfo2(u32 addr, char* const base)
 // Lists the general-purpose registers that hold what looks like an address, with the map-file symbol for each.
 extern "C" void JUTException_showGPRMap(JUTException* exception, u32* gpr)
 {
-    char* messages = lbl_8045E878;
+    char* messages = JUTException_messages;
     if (JUTException_sConsole != nullptr) {
         bool found = false;
         JUTException_sConsole->print(messages + MSG_GPRMAP_HEADER);
@@ -683,7 +684,7 @@ static BOOL FindModuleSection(u32 addr, u32* moduleId, s32* sectionIndex, u32* s
 extern "C" void fn_8008B508(JUTException* exception, JUTException::EInfoPage page, u16 error, OSContext* context, u32 dsisr, u32 dar)
 {
     // JUTException::printDebugInfo: prints one page of the crash report (registers, floats, stack trace or map lookups).
-    char* messages = lbl_8045E878;
+    char* messages = JUTException_messages;
 
     switch (page)
     {
@@ -703,7 +704,7 @@ extern "C" void fn_8008B508(JUTException* exception, JUTException::EInfoPage pag
         fn_8008A50C(exception, context);
         if (JUTException_sConsole != nullptr)
         {
-            JUTException_sConsole->print_f(messages + MSG_MSR_FPSCR, lbl_8053A918, lbl_8053A91C);
+            JUTException_sConsole->print_f(messages + MSG_MSR_FPSCR, lbl_8053A918, JUTException_savedFPSCR);
         }
         return;
     case JUTException::INFOPAGE_Stack:
@@ -841,7 +842,7 @@ extern "C" BOOL fn_8008B8B4(JUTException* exception, u32* trigger, u32* held)
 // Displays the exception report, with controller scrolling when a pad is available.
 extern "C" void fn_8008BE24(JUTException* exception, u16 error, OSContext* context, u32 dsisr, u32 dar)
 {
-    char* messageBase = lbl_8045E878;
+    char* messageBase = JUTException_messages;
     bool padAvailable;
     if (exception->mGamePad == (JUTGamePad*)0xFFFFFFFF)
     {
@@ -886,7 +887,7 @@ extern "C" void fn_8008BE24(JUTException* exception, u16 error, OSContext* conte
     int postCallbackRan = false;
     while (true)
     {
-        ((void (*)(JUTException*, u16, OSContext*, u32, u32))fn_8008AD78)(exception, error, context, dsisr, dar);
+        ((void (*)(JUTException*, u16, OSContext*, u32, u32))JUTException_printErrorInfo)(exception, error, context, dsisr, dar);
         JUTConsoleManager::sManager->drawDirect(true);
         JUTException_waitTime(exception->mPrintWaitTime0);
 

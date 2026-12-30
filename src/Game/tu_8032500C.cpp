@@ -544,7 +544,7 @@ extern "C" void Turtle_Explode(Actor* turtle) {
     }
 }
 
-extern "C" void fn_8023061C(s32 a, s32 b);
+extern "C" void Players_SetGroupHoldMode(s32 a, s32 b);
 extern "C" u8 TryPlayerPickUpActor(s32 a, s32 b, s32 c, s32 d);
 // Initializes collision bounds and selects the actor's initial movement from its spawn parameters.
 extern "C" void fn_803264C0(Actor* actor) {
@@ -648,7 +648,7 @@ extern "C" void fn_803264C0(Actor* actor) {
         actor->field_90 = 0;
         *(s32*)(actorBytes + 0x230) = 2;
         *(u32*)(actorBytes + 0xb0) = 0x73308;
-        fn_8023061C(*(s32*)(actorBytes + 0x26c), 0);
+        Players_SetGroupHoldMode(*(s32*)(actorBytes + 0x26c), 0);
         if (TryPlayerPickUpActor(*(s32*)(actorBytes + 0x26c), actor->field_198, 0, 0) == 1) {
             *(s32*)(actorBytes + 0x230) = 2;
         } else {

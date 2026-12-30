@@ -449,7 +449,7 @@ extern "C" s16 fn_80217374(void*,s16);
 extern "C" s16 fn_8021B904(void*,s16,u8);
 extern "C" void fn_801D11FC(void*);
 extern "C" void Actor_PlaySound(void*,u32,u32);
-extern "C" s32 fn_8032D564(void*,u32);
+extern "C" s32 Rupy_GetValueByKind(void*,u32);
 extern "C" u8 Actor_CanTargetPlayer(void*,s32);
 extern "C" u8 Actor_IsPlayerInRange(void*,s32,void*,f32);
 static inline bool tzokTargetOutOfRange(u8* p) {
@@ -558,7 +558,7 @@ extern "C" void fn_802055A4(u8* p, u8 flag) {
         f32 dx2=dx*dx; f32 dy2=dy*dy;
         if(dx2+dy2<=100.0f) {
             Actor_PlaySound(p,0x4009f,0);
-            s32 amount=fn_8032D564(actor,*(u32*)(actor+0x90)&255);
+            s32 amount=Rupy_GetValueByKind(actor,*(u32*)(actor+0x90)&255);
             s32 value=amount;
             if(amount>3000)value=3000;else if(amount<1)value=1;
             *(s32*)(p+0x344)+=value;

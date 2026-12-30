@@ -86,7 +86,7 @@ extern "C" u8* gGameContext;
 extern "C" s32 GetAreaManager(void);
 extern "C" BOOL Actor_ResolveTerrainCollision(void* p, s32 a, s32 b);
 extern "C" BOOL fn_80233DA4(s32 id);
-extern "C" BOOL fn_8023B0F4(s32 id, f32 t, f32* box, s32 room, s32 c);
+extern "C" BOOL Player_CheckAreaByIndex(s32 id, f32 t, f32* box, s32 room, s32 c);
 extern "C" Vec* GetPlayerPosition(s32 id);
 extern "C" s32 GetPlayerFormation(s32 id);
 extern "C" BOOL fn_8022F478(s32 id);
@@ -167,7 +167,7 @@ extern "C" void Carrot_Update(Carrot* self) {
                 pickupBox[3] += lbl_80542448;
             }
             s32 room = *(volatile s32*)((u8*)carrot + 4);
-            if ((u8)fn_8023B0F4(i, lbl_80542438, pickupBox, room, 0) == 1) {
+            if ((u8)Player_CheckAreaByIndex(i, lbl_80542438, pickupBox, room, 0) == 1) {
                 if (GetPlayerPosition(i)->z <= lbl_80542438) {
                     carrot->player = i;
                     break;

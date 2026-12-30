@@ -2913,7 +2913,7 @@ void fn_802857C8(char* p) {
 void Player_FaceNearestPlayer(char*);
 u8 Player_IsBeingCarried(s32);
 u8 fn_802300EC(s32);
-u8 fn_8023B0F4(s32, void*, s32, f32, s32);
+u8 Player_CheckAreaByIndex(s32, void*, s32, f32, s32);
 s32 Actor_CreateByID(void*, u32, u32, void*, u32, s32, s32);
 void fn_802857F0(char* p) {
     f32 zero = 0.0f;
@@ -2932,7 +2932,7 @@ void fn_802857F0(char* p) {
     Player_FaceNearestPlayer(p);
     fn_80268B3C(p);
     for (s32 i = 0; i < 4; i++) {
-        if (i != S32(p, 4) && (U8(gGameContext, 0x82) & (u8)(1 << i)) && !Player_IsBeingCarried(i) && fn_802300EC(i) && fn_8023B0F4(i, p + 0x4c0, S32(p, 0x3b4), kPlayerActionOne, 0) && S32(p, 0xd60) < 0) {
+        if (i != S32(p, 4) && (U8(gGameContext, 0x82) & (u8)(1 << i)) && !Player_IsBeingCarried(i) && fn_802300EC(i) && Player_CheckAreaByIndex(i, p + 0x4c0, S32(p, 0x3b4), kPlayerActionOne, 0) && S32(p, 0xd60) < 0) {
             S32(p, 0xd60) = i;
             if (Player_RequestState(p, 0)) {
                 S32(p, 0x11ec) = i;

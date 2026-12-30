@@ -1,3 +1,4 @@
+#include "Game/WaveController.h"
 #include "Game/RegionalOffsets.h"
 
 #if defined(VERSION_G4SJ01)
@@ -602,7 +603,6 @@ extern "C" void* __nw__FUl(u32 size);
 extern "C" void __construct_array(void* ptr, void* ctor, void* dtor, u32 size, u32 n);
 extern "C" void __ct__9J2DScreenFv(void* self);
 extern "C" void __ct__10J2DPictureFPC7ResTIMG(void* self, const void* res);
-extern "C" void __ct__14WaveControllerFlll(void* self, s32 a, s32 b, s32 c);
 extern "C" void getTotalFreeSize__7JKRHeapFv(void* heap);
 extern "C" void setPriority__9J2DScreenFPCcUlP10JKRArchive(void* self, const char* name, u32 a, void* archive);
 extern "C" void* getGlbResource__13JKRFileLoaderFPCcP13JKRFileLoader(const char* name, void* loader);
@@ -617,10 +617,6 @@ extern "C" void fn_8016A3BC(void* archive, u32 a, u32 b, u32 c, u32 d, u32 e, u3
 struct TObj1c {
     TObj1c() { fn_80428030(this); }
     u8 pad[0x1c];
-};
-struct WaveController {
-    WaveController(long a, long b, long c);
-    u8 pad[0x5c];
 };
 
 extern "C" u8* fn_803A59E0(u8* titleScreen) {

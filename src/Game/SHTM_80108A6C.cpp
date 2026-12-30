@@ -129,8 +129,8 @@ extern "C" s32 GetPlayerLinkTargetIndex(s32);
 extern "C" s32 PlayerIndexToPadChannel(s32);
 extern "C" u32 Pad_GetTriggeredButtons(void*, s32, u32);
 extern void* gPadState;
-extern "C" u8 fn_8038AD24(s32, u32, void*, s32, JGeometry::TVec3f, s32);
-extern "C" u8 fn_803865B8(s32);
+extern "C" u8 Msg_OpenMessage(s32, u32, void*, s32, JGeometry::TVec3f, s32);
+extern "C" u8 Msg_StepMessageWindow(s32);
 extern "C" s32 fn_8037EFB4(s32);
 extern "C" void fn_8038470C(s32, u32);
 extern "C" s32 fn_80237774(s32);
@@ -145,7 +145,7 @@ extern "C" void* GetPlayerPosition(s32);
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 owner, void* pos, u32 param, s32 a, s32 b);
 extern "C" u8 fn_80230188(s32);
-extern "C" void fn_8023061C(s32, s32);
+extern "C" void Players_SetGroupHoldMode(s32, s32);
 extern "C" void detach__5ActorFv(void* this_);
 extern const u16 lbl_80464028[8];
 extern const u32 lbl_8046403C[4];
@@ -186,7 +186,7 @@ extern "C" void fn_80108C34(ShtmActor* shopItem) {
             if (Pad_GetTriggeredButtons(gPadState, PlayerIndexToPadChannel(controllerPlayer), 0x120)) {
                 void* roomHandle = shopItem->mRoomHandle;
                 s32 roomId = shopItem->mRoomId;
-                if (fn_8038AD24(nearbyPlayer, lbl_8046403C[0], roomHandle, roomId, shopItem->mPromptPos, 0x28)) {
+                if (Msg_OpenMessage(nearbyPlayer, lbl_8046403C[0], roomHandle, roomId, shopItem->mPromptPos, 0x28)) {
                     shopItem->mBuyerPlayer = nearbyPlayer;
                     shopItem->mState = SHOP_OFFER_OPEN;
                 }
@@ -196,7 +196,7 @@ extern "C" void fn_80108C34(ShtmActor* shopItem) {
     }
     case SHOP_OFFER_OPEN:
         Players_OfferInteractionInArea(&worldBounds, shopItem->mRoomId, shopItem->mRoomHandle, 1, 0);
-        if (fn_803865B8(shopItem->mBuyerPlayer)) {
+        if (Msg_StepMessageWindow(shopItem->mBuyerPlayer)) {
             switch (fn_8037EFB4(shopItem->mBuyerPlayer)) {
             case 0: {
                 u8 canAfford;
@@ -319,7 +319,7 @@ extern "C" void fn_80108C34(ShtmActor* shopItem) {
     }
     case SHOP_WAIT_FOR_ITEM_GET:
         if (!fn_80230188(shopItem->mBuyerPlayer)) {
-            fn_8023061C(shopItem->mBuyerPlayer, 0);
+            Players_SetGroupHoldMode(shopItem->mBuyerPlayer, 0);
             shopItem->mState = SHOP_REMOVE_ITEM;
         }
         break;

@@ -99,10 +99,10 @@ extern "C" void Players_RegisterArea(void*, s32, s32);
 extern "C" void Players_OfferInteractionInArea(void*, s32, s32, s32, s32);
 extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u8 fn_802300EC(s32);
-extern "C" u8 fn_8038AD24(s32,s32,s32,s32,const JGeometry::TVec3f&,s32);
+extern "C" u8 Msg_OpenMessage(s32,s32,s32,s32,const JGeometry::TVec3f&,s32);
 extern "C" void fn_802308E0(s32);
 extern "C" void Actor_GetNearestPlayerDir(void*,void*,f32*,s32);
-extern "C" u8 fn_803865B8(s32);
+extern "C" u8 Msg_StepMessageWindow(s32);
 extern "C" s32 fn_8037EFB4(s32);
 extern "C" void fn_8038470C(s32,s32);
 extern "C" void fn_803894BC(s32,s32);
@@ -117,7 +117,7 @@ extern "C" void Actor_PlayJingle(void*,s32);
 extern "C" void Sound_StartBgm(void*,s32,s32,s32);
 extern "C" void* GetAreaManager();
 extern "C" void setRoomSwitch(void*,s32,s32,s32);
-extern "C" u8 fn_8023061C(s32,s32);
+extern "C" u8 Players_SetGroupHoldMode(s32,s32);
 extern "C" void SetPlayerPoseAtPosition(s32,void*,s32,s32,s32,s32,s32);
 extern "C" u8 IsPlayerLinked(s32);
 extern "C" u8 fn_8023A3DC(s32);
@@ -126,7 +126,7 @@ extern "C" void* GetActorPool();
 extern "C" s32 fn_801F68E0(void*);
 extern "C" void Camera_AddFocusPoint(void*,void*);
 extern "C" s32 ResolveLinkedPlayerIndex(s32);
-extern "C" void fn_8022FE80(s32,s32,s32,s32,s32);
+extern "C" void PlayerMgr_OfferInteraction(s32,s32,s32,s32,s32);
 extern "C" void fn_801003F4(s32*);
 extern "C" void fn_8022B260();
 extern "C" void fn_80138B7C(void*);
@@ -169,7 +169,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
         if(p->player>=0 && fn_802300EC(p->player)){
             s32 handle=p->field_198;
             s32 room=p->field_04;
-            if(fn_8038AD24(p->player,0x26b,handle,room,(temp0=pos,temp0),0)){
+            if(Msg_OpenMessage(p->player,0x26b,handle,room,(temp0=pos,temp0),0)){
                 for(int i=0;i<4;i++)fn_802308E0(i);
                 p->state=1;
                 Actor_GetNearestPlayerDir(this_,&dir,&dist,p->player+1);
@@ -192,7 +192,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
             c[0x7f6]=0;
         }}
         Players_OfferInteractionInArea(box,p->field_04,p->field_198,1,0);
-        if(fn_803865B8(p->player)){
+        if(Msg_StepMessageWindow(p->player)){
             switch(fn_8037EFB4(p->player)){
             case 0:
                 if(Game_CountActivePlayers(gGameContext)==1){
@@ -259,7 +259,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
         break;
     case 4:
         if(p->time==p->previousTime-180){
-            fn_8023061C(p->player,0);p->nextPlayer=-1;
+            Players_SetGroupHoldMode(p->player,0);p->nextPlayer=-1;
         }
         if(p->nextPlayer>=0){
             p->swapTimer++;
@@ -303,13 +303,13 @@ extern "C" void fn_800FF6F8(Actor* this_) {
         s32 status=fn_801F68E0(GetActorPool());
         if(p->timer>50 && status==1){
             p->player=ResolveLinkedPlayerIndex(p->player);
-            fn_8022FE80(p->player,GetPlayerRoom(p->player),p->field_198,0,0);
+            PlayerMgr_OfferInteraction(p->player,GetPlayerRoom(p->player),p->field_198,0,0);
             if(Talk_GetRequestingPlayer(p->field_198)>=0){
                 fn_801003F4((s32*)p);
                 fn_803894BC(p->player,1);
                 s32 handle=p->field_198;
                 s32 room=p->field_04;
-                fn_8038AD24(p->player,0x26e,handle,room,(temp1=pos,temp1),2);
+                Msg_OpenMessage(p->player,0x26e,handle,room,(temp1=pos,temp1),2);
                 p->state=6;p->timer=0;
                 fn_8022B260();fn_80138B7C(gGameContext);p->timer=0;
             }
@@ -317,8 +317,8 @@ extern "C" void fn_800FF6F8(Actor* this_) {
         break;}
     case 6:
         Camera_AddFocusPoint(*(void**)(gGraphicsMgr+0x24),&p->field_0C);
-        fn_8022FE80(p->player,GetPlayerRoom(p->player),p->field_198,0,0);
-        if(fn_803865B8(p->player)){
+        PlayerMgr_OfferInteraction(p->player,GetPlayerRoom(p->player),p->field_198,0,0);
+        if(Msg_StepMessageWindow(p->player)){
             if(p->timer>0){
                 s32 reward=lbl_8049C848[p->rank[p->timer-1]];
                 if(reward)fn_8043D874(gHud,p->order[p->timer-1],reward,0);
@@ -340,8 +340,8 @@ extern "C" void fn_800FF6F8(Actor* this_) {
         break;
     case 7:
         Camera_AddFocusPoint(*(void**)(gGraphicsMgr+0x24),&p->field_0C);
-        fn_8022FE80(p->player,GetPlayerRoom(p->player),p->field_198,0,0);
-        if(fn_803865B8(p->player) && fn_80384C58(p->player,p->field_198)){
+        PlayerMgr_OfferInteraction(p->player,GetPlayerRoom(p->player),p->field_198,0,0);
+        if(Msg_StepMessageWindow(p->player) && fn_80384C58(p->player,p->field_198)){
             p->v10(0xff,1);
             p->state=8;p->timer=0;
             fn_801F6884(GetActorPool());
@@ -354,7 +354,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
         if(p->player>=0){
             s32 handle=p->field_198;
             s32 room=p->field_04;
-            if(fn_8038AD24(p->player,0x370,handle,room,(temp2=pos,temp2),0)){
+            if(Msg_OpenMessage(p->player,0x370,handle,room,(temp2=pos,temp2),0)){
                 p->state=9;p->timer=0;
                 Actor_GetNearestPlayerDir(this_,&dir2,&dist2,p->player+1);
         if(dist2<lbl_8053C12C){

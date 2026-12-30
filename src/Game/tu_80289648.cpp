@@ -16,7 +16,7 @@
 #include "Game/ExtendingPlatform.h"
 #include "Game/ItemBase.h"
 
-extern "C" void fn_802F745C(void* a, void* b, void* c, DrawRec* d);
+extern "C" void Sprite_DrawTexture(void* a, void* b, void* c, DrawRec* d);
 extern "C" void PSMTXTrans(f32 m[3][4], f32 x, f32 y, f32 z);
 extern "C" const f32 sincosTable___5JMath[];
 extern "C" void* gGameContext;
@@ -36,8 +36,8 @@ struct ObjSlots {
 
 extern "C" void Actor_PlaySound(void* this_, u32 code, u32 z);
 extern "C" s32 GetPlayerRoom(s32 idx);
-extern "C" void fn_8022E088(s32 idx, s32 n, JGeometry::TVec3f* out);
-extern "C" void fn_8022DF48(s32 idx);
+extern "C" void Players_GetCollisionProbePosition(s32 idx, s32 n, JGeometry::TVec3f* out);
+extern "C" void Players_MarkPlatformContact(s32 idx);
 extern "C" void Player_ApplyPlatformMove(s32 idx, const JGeometry::TVec3f& v);
 
 static inline void tuSetBox(u8* self, f32 x0, f32 y0, f32 x1, f32 y1) {
@@ -75,11 +75,11 @@ static inline bool tuCheckHit4(u8* self, s32 idx, s32 room) {
     }
     for (s32 j = 0; j < 8; j++) {
         JGeometry::TVec3f v;
-        fn_8022E088(idx, j, &v);
+        Players_GetCollisionProbePosition(idx, j, &v);
         v -= *(JGeometry::TVec3f*)(self + 0xc);
         v.z = 0.0f;
         if (tuInBox4(v, (f32*)(self + 0x60))) {
-            fn_8022DF48(idx);
+            Players_MarkPlatformContact(idx);
             return true;
         }
     }
@@ -167,7 +167,7 @@ extern "C" void fn_802896A8(Actor* lift)
     void* textureName = lbl_8053A198;
     if ((s32)lift->mRoom < 8) {
         void* texture = (*(ObjSlots**)((u8*)gGameContext + GAME_UI_ARCHIVE))->v4(0x54494d47, textureName);
-        fn_802F745C(*(void**)((u8*)gGraphicsMgr + 0x20), &lift->mPos, texture, &draw);
+        Sprite_DrawTexture(*(void**)((u8*)gGraphicsMgr + 0x20), &lift->mPos, texture, &draw);
     }
 }
 

@@ -30,7 +30,7 @@ extern "C" const char* sGbaOutMarkerTex01[];
 extern "C" const char* sGbaOutMarkerTex02[];
 extern "C" const f32 lbl_80543C08;
 extern "C" void* GetSharedArchiveResource(u32, const char*);
-extern "C" void fn_802F745C(void*, void*, void*, TlwpDrawParam*);
+extern "C" void Sprite_DrawTexture(void*, void*, void*, TlwpDrawParam*);
 static inline f32 markerSin(f32 x) { return sin(x); }
 static inline f32 markerCos(f32 x) { return cos(x); }
 static inline void markerRotMtx(f32 m[3][4], f32 ax, f32 ay, f32 az, f32& s) {
@@ -79,12 +79,12 @@ extern "C" void DrawGbaOutMarkers(u8* self) {
                 void* tex = GetSharedArchiveResource('TIMG', sGbaOutMarkerTex01[player]);
                 s32 room = *(s32*)(self + 4);
                 void* pos = gGameSharedState + player * 12 + SHARED_STATE_OFFSET(0x1c4);
-                if (room < 8) fn_802F745C(*(void**)((u8*)gGraphicsMgr + 0x20), pos, tex, &param);
+                if (room < 8) Sprite_DrawTexture(*(void**)((u8*)gGraphicsMgr + 0x20), pos, tex, &param);
             } else if (self[0x240 + player] == 1) {
                 void* tex = GetSharedArchiveResource('TIMG', sGbaOutMarkerTex02[player]);
                 s32 room = *(s32*)(self + 4);
                 void* pos = gGameSharedState + player * 12 + SHARED_STATE_OFFSET(0x1c4);
-                if (room < 8) fn_802F745C(*(void**)((u8*)gGraphicsMgr + 0x20), pos, tex, &param);
+                if (room < 8) Sprite_DrawTexture(*(void**)((u8*)gGraphicsMgr + 0x20), pos, tex, &param);
             }
             gGameSharedState[SHARED_STATE_OFFSET(0x236)] &= ~mask;
         } else {

@@ -23,7 +23,7 @@ extern const f32 lbl_8053C240;
 extern const f32 lbl_8053C234;
 
 extern "C" void v06__5ActorFv(void* this_);
-extern "C" void fn_802F745C(void* mgr, JGeometry::TVec3f* pos, s32 id, void* out);
+extern "C" void Sprite_DrawTexture(void* mgr, JGeometry::TVec3f* pos, s32 id, void* out);
 extern char* gGraphicsMgr;
 extern const f32 lbl_8053C23C;
 extern "C" void __ct__5ActorFv(void* this_);
@@ -64,7 +64,7 @@ extern "C" void fn_80105654(char* p) {
     }
     s32 id = ((s32*)(p + 0x2f8))[idx];
     if (*(s32*)(p + 0x4) < 8) {
-        fn_802F745C(*(void**)(gGraphicsMgr + 0x20), &pos, id, p + 0x308);
+        Sprite_DrawTexture(*(void**)(gGraphicsMgr + 0x20), &pos, id, p + 0x308);
     }
 }
 
@@ -279,9 +279,9 @@ extern "C" void* fn_80105368(void* this_, s16 freeFlag) {
 
 extern "C" s32 GetPlayerRoom(s32 arg);
 extern "C" u8* GetAreaManager(void);
-extern "C" u8 fn_8023B0F4(s32 arg, f32* box, f32 zero, s32 id, s32 flag);
-extern "C" void fn_8022DF48(s32 arg);
-extern "C" void fn_8022E088(s32 arg, s32 idx, JGeometry::TVec3f* out);
+extern "C" u8 Player_CheckAreaByIndex(s32 arg, f32* box, f32 zero, s32 id, s32 flag);
+extern "C" void Players_MarkPlatformContact(s32 arg);
+extern "C" void Players_GetCollisionProbePosition(s32 arg, s32 idx, JGeometry::TVec3f* out);
 extern const f32 lbl_8053C22C;
 extern const f32 lbl_8053C230;
 extern const f32 lbl_8053C234;
@@ -296,8 +296,8 @@ static inline f32 clod_sqrtf(f32 x) { // same shape as JGeometry::TUtilf::sqrt, 
 }
 // Check whether `playerIndex` is standing on this cloud platform. In side-scrolling rooms
 // (AreaManager flag 0x131df + room), tests the cloud's world bounding box (expanded 2 units upward)
-// via fn_8023B0F4; in top-down rooms, tests the player's 8 foot sample points (fn_8022E088) against
-// the local bounding box. On hit, notifies the player's platform state (fn_8022DF48) and returns 1.
+// via Player_CheckAreaByIndex; in top-down rooms, tests the player's 8 foot sample points (Players_GetCollisionProbePosition) against
+// the local bounding box. On hit, notifies the player's platform state (Players_MarkPlatformContact) and returns 1.
 extern "C" s32 CLOD_IsPlayerRiding(char* actorRaw, s32 playerIndex) {
     struct ClodActor {
         /* 0x00 */ u8 pad0[0x4];
@@ -333,8 +333,8 @@ extern "C" s32 CLOD_IsPlayerRiding(char* actorRaw, s32 playerIndex) {
         box[2] += clod->pos.x;
         box[3] += clod->pos.y;
         box[1] -= lbl_8053C22C; // extend top edge by 2.0f
-        if (fn_8023B0F4(playerIndex, box, lbl_8053C228, clod->room, 0)) {
-            fn_8022DF48(playerIndex);
+        if (Player_CheckAreaByIndex(playerIndex, box, lbl_8053C228, clod->room, 0)) {
+            Players_MarkPlatformContact(playerIndex);
             return 1;
         }
         return 0;
@@ -345,7 +345,7 @@ extern "C" s32 CLOD_IsPlayerRiding(char* actorRaw, s32 playerIndex) {
     radToShortAngle = lbl_8053C230;
     for (s32 sampleIndex = 0; sampleIndex < PLAYER_SAMPLE_POINT_COUNT; sampleIndex++) {
         JGeometry::TVec3f sampleOffset;
-        fn_8022E088(playerIndex, sampleIndex, &sampleOffset);
+        Players_GetCollisionProbePosition(playerIndex, sampleIndex, &sampleOffset);
         sampleOffset -= clod->pos;
         sampleOffset.z = zero;
         f32 angleRad = JMath::atanTable_.atan2_(sampleOffset.y, sampleOffset.x);
@@ -359,7 +359,7 @@ extern "C" s32 CLOD_IsPlayerRiding(char* actorRaw, s32 playerIndex) {
             inside = 1;
         }
         if (inside) {
-            fn_8022DF48(playerIndex);
+            Players_MarkPlatformContact(playerIndex);
             return 1;
         }
     }

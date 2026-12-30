@@ -13,7 +13,7 @@ int G4SE01_GetPlayerSpritePriority(int);
 #define O gOamBuffer
 extern s16 gObjWidths[3][4],gObjHeights[3][4],gSineTableQ8[];
 extern struct Slot {u32 data[4];} gSpriteTransfersA[],gSpriteTransfersB[];
-void G4SE01_sub_020285C8(u32*,struct Oam*,u8);
+void G4SE01_PrepareSpriteTileTransfer(u32*,struct Oam*,u8);
 #define S gClientState
 #define W gObjWidths[o->shape][o->size]
 #define H gObjHeights[o->shape][o->size]
@@ -64,8 +64,8 @@ y+=P.y;
 o->x=nx;o->y=y;
 if(o->prio>1u){
 if(S.flags&64){
-if(S.a<16){int n=S.a;G4SE01_sub_020285C8(gSpriteTransfersA[n].data,o,n);S.a++;}
-}else if(S.b<16){int n=S.b;G4SE01_sub_020285C8(gSpriteTransfersB[n].data,o,n);S.b++;}
+if(S.a<16){int n=S.a;G4SE01_PrepareSpriteTileTransfer(gSpriteTransfersA[n].data,o,n);S.a++;}
+}else if(S.b<16){int n=S.b;G4SE01_PrepareSpriteTileTransfer(gSpriteTransfersB[n].data,o,n);S.b++;}
 if(!(((S.bits)>>P.color)&1))o->pal=P.color+12;else o->pal=7;
 }else{
 if(!(((S.bits)>>P.color)&1)){

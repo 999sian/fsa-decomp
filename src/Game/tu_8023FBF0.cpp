@@ -4816,7 +4816,7 @@ extern "C" u8 Player_RecordRoomRectHit(char*, JGeometry::TVec3<f32>*, s32);
 extern "C" u8 fn_8022D894(s32);
 extern "C" s32 Player_GetFacingByIndex(s32);
 extern "C" s32 fn_80238EDC(s32);
-extern "C" u8 fn_8023B0F4(s32, void*, s32, s32, f32);
+extern "C" u8 Player_CheckAreaByIndex(s32, void*, s32, s32, f32);
 extern "C" u8 fn_8025F590(char*);
 inline s32 countGrabSharing(char* p) {
     s32 me;
@@ -5019,7 +5019,7 @@ u8 fn_8024F63C(char* p) {
         if (found) {
             continue;
         }
-        if (!fn_8023B0F4(r30, (f32*)&box, S32(p, 0x3b4), 0, lbl_80540034)) {
+        if (!Player_CheckAreaByIndex(r30, (f32*)&box, S32(p, 0x3b4), 0, lbl_80540034)) {
             continue;
         }
         st=S32(p,0x1240);
@@ -5094,7 +5094,7 @@ u8 fn_80250030(char* p, s32 v) {
 
 extern "C" u8 fn_8022D930(s32);
 extern "C" u8 HasPlayerPushedWallLongEnough(s32);
-extern "C" s32 fn_80238CB4(s32);
+extern "C" s32 GetPlayerPushedActorHandle(s32);
 extern "C" char lbl_8046AE08[];
 
 #pragma opt_lifetimes on
@@ -5221,7 +5221,7 @@ u8 Player_UpdatePlayerPush(char* p) {
     for (int i = 0; i < 4; i++) {
         s32 me = S32(p, 4);
         if (i == me || !HasPlayerPushedWallLongEnough(i)) continue;
-        if (!fn_8023B0F4(i, &box, S32(p, 0x3b4), 0, 0.0f)) continue;
+        if (!Player_CheckAreaByIndex(i, &box, S32(p, 0x3b4), 0, 0.0f)) continue;
         f32 f;
         if (S32(p, 0x3dc) == 0) {
             f = !padActiveReal(p) ? 0.0f : fn_80309FCC(gPadState, PlayerIndexToPadChannel(S32(p, 0x11ec)));
@@ -5236,7 +5236,7 @@ u8 Player_UpdatePlayerPush(char* p) {
             f = !padActiveReal(p) ? 0.0f : fn_80309F20(gPadState, PlayerIndexToPadChannel(S32(p, 0x11ec)));
             if (f <= 0.0f) continue;
         }
-        if (fn_80238CB4(i) >= 0) S32(p, 0xd94) = fn_80238CB4(i);
+        if (GetPlayerPushedActorHandle(i) >= 0) S32(p, 0xd94) = GetPlayerPushedActorHandle(i);
         S32(p, 0xd9c) = i;
         S32(p, 0xd98) = 3;
         return 1;
@@ -6571,24 +6571,17 @@ extern "C" void* fn_802558E4(u8* p, s16 flag) {
     return p;
 }
 
-extern u8 lbl_804B20F8[];
-void fn_8045787C(char*, s32);
-char* fn_80255AC0(char* p, s16 del) {
-    if (p) {
-        PTR(p, 0x8) = lbl_804B20F8;
-        PTR(p, 0x18) = lbl_804B20F8 + 0x24;
-        fn_8045787C(p, 0);
-        if (del > 0) {
-            operator delete(p);
-        }
-    }
-    return p;
-}
+} // extern "C"
+
+#include "Game/WaveController.h"
+
+PlayerSound::~PlayerSound() {}
+
+extern "C" {
 
 extern "C" void __construct_array(void* p, void* ctor, void* dtor, u32 size, u32 n);
 extern "C" void __ct__Q29JGeometry8TVec3_f_Fv();
 extern "C" void fn_8018E890(void);
-extern "C" void fn_8045B46C(void* self, s32 a, void* b, s32 c, s32 d);
 extern "C" void fn_8030BDF8(void);
 struct Unk_8030BDF8 { Unk_8030BDF8(); u8 pad[0x2c0]; };
 struct Unk_8026F9E8 { Unk_8026F9E8(void* player); u8 pad[0xc0]; };
@@ -6597,7 +6590,6 @@ extern "C" void* __nw__FUl(u32 size);
 extern "C" char __vt__19JPAParticleCallBack[];
 extern "C" char __vt__18JPAEmitterCallBack[];
 extern "C" void* __ct__6PlayerFi(u8* p, s32 idx) {
-    void* obj;
     PTR(p, 0x0) = lbl_804A6F38;
     __construct_array(p + 0x38, (void*)__ct__Q29JGeometry8TVec3_f_Fv, 0, 0xc, 0x31);
     __construct_array(p + 0x4e0, (void*)fn_8018E890, 0, 0x10, 3);
@@ -6632,16 +6624,8 @@ extern "C" void* __ct__6PlayerFi(u8* p, s32 idx) {
     F32(p, 0x1258) = lbl_80540034;
     F32(p, 0x125c) = lbl_80540034;
     F32(p, 0x1260) = lbl_80540034;
-    obj = __nw__FUl(0x60);
-    if (obj) {
-        fn_8045B46C(obj, (s8)idx, p + 0x1258, 0, 8);
-    }
-    PTR(p, 0x1250) = obj;
-    obj = __nw__FUl(0x60);
-    if (obj) {
-        fn_8045B46C(obj, (s8)idx, 0, 0, 8);
-    }
-    PTR(p, 0x1254) = obj;
+    PTR(p, 0x1250) = new PlayerSound((s8)idx, (JGeometry::TVec3f*)(p + 0x1258), NULL, 8);
+    PTR(p, 0x1254) = new PlayerSound((s8)idx, NULL, NULL, 8);
     PTR(p, 0xbec) = new Unk_8030BDF8;
     PTR(p, 0xbf0) = new Unk_8026F9E8(p);
     U8(p, 0xcac) = 0;

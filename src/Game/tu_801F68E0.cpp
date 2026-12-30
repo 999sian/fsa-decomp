@@ -1,5 +1,6 @@
 // TU 0x801f68e0-0x801f9484.
 // Function bodies from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
+#include "Game/WaveController.h"
 #include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "float.h"
@@ -34,12 +35,6 @@ extern "C" void SoundSource_UpdatePositionAndTimers(void* handle);
 extern "C" u8 fn_8020D6AC(u8* a, s32 room, void* pos, s32 handle, s32 flag);
 
 class JKRHeap;
-class WaveController {
-public:
-	WaveController(s32 a, s32 b, s32 c);
-private:
-	unsigned char pad[0x5c];
-};
 extern void* lbl_804A5800[];
 extern u8 gGameSharedState[];
 static f32 lbl_804CABD8[3];
@@ -1506,7 +1501,7 @@ extern "C" u8* fn_801F9078(u8* self, JKRHeap* heap) {
 	lbl_804CABD8[2] = zero;
 	void** slot = (void**)self;
 	for (u32 i = 0; i < 0x400; i++) {
-		slot[0x403] = new (heap, 0) WaveController((s32)lbl_804CABD8, 0, 8);
+		slot[0x403] = new (heap, 0) WaveController((JGeometry::TVec3f*)lbl_804CABD8, 0, 8);
 		fn_80456120(slot[0x403]);
 		slot++;
 	}

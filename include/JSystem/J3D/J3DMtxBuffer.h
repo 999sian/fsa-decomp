@@ -40,7 +40,12 @@ struct J3DMtxBuffer : public J3DMtxBufferParent {
     int createDoubleDrawMtx(J3DModelData*, u32);
     int createBumpMtxArray(J3DModelData*, u32);
     void calcWeightEnvelopeMtx();
-    void calcDrawMtx(u32, const Vec&, const Mtx&);
+    enum DrawMtxMode {
+        DrawMtxView = 0,
+        DrawMtxCopy = 1,
+        DrawMtxViewBase = 2
+    };
+    void calcDrawMtx(u32 mode, const Vec& modelScale, const Mtx& modelMtx);
     void calcNrmMtx();
     void calcBBoardMtx();
 

@@ -98,7 +98,7 @@ void G4SP01_vblankIrq(void)
     REG16(0x04000202) = 1;
     REG16(0x04000202) = 2;
     G4SP01_UpdateSoundChannels();
-    G4SP01_dispatchCommand1529();
+    G4SP01_DispatchSoundCommand();
     G4SP01_UpdateSoundAfterCommand();
 }
 #undef COPY_WORDS

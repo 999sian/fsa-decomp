@@ -156,6 +156,12 @@ namespace JASDsp
 
 struct JASDSPChannel
 {
+    enum RequestFlag
+    {
+        FLAG_START_PENDING = 1,
+        FLAG_FORCE_STOP_PENDING = 2,
+    };
+
     enum CallbackType {
         CB_PLAY,
         CB_START,

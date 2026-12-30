@@ -67,7 +67,7 @@ void fn_8023EE28(s32 player);
 JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
 u8 fn_802308E0(s32 player);
 u8 fn_8023077C(void);
-u8 fn_8023061C(s32 player, s32 a);
+u8 Players_SetGroupHoldMode(s32 player, s32 a);
 u8 fn_80230534(s32 a);
 void fn_8037AE30(void* a);
 void fn_802C1D90(char* key);
@@ -721,7 +721,7 @@ extern "C" void fn_802C59D8(char* p) {
         if (d->timer == 0) {
             u8 done = 0;
             if (gGameContext[0x7e] == 1) {
-                if (fn_8023061C(d->player, 0) == 1) {
+                if (Players_SetGroupHoldMode(d->player, 0) == 1) {
                     done = 1;
                 }
             } else if (fn_80230534(0) == 1) {

@@ -490,14 +490,14 @@ s32 PlayerIndexToPadChannel(s32);
 u32 Pad_GetTriggeredButtons(void*, s32, s32);
 char* GetParticleSystem(void);
 void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*, void*);
-void fn_8023061C(s32, s32);
+void Players_SetGroupHoldMode(s32, s32);
 void Players_RegisterArea(void* box, s32 room, s32 handle);
 void Players_OfferInteractionInArea(void* box, s32 room, s32 handle, s32, s32);
 s32 Talk_GetRequestingPlayer(s32);
 u8 fn_802300EC(s32);
-u8 fn_8038AD24(s32, s32, s32, s32, const JGeometry::TVec3<f32>&, s32);
-void fn_8022FE80(s32, s32, s32, s32, s32);
-u8 fn_803865B8(s32);
+u8 Msg_OpenMessage(s32, s32, s32, s32, const JGeometry::TVec3<f32>&, s32);
+void PlayerMgr_OfferInteraction(s32, s32, s32, s32, s32);
+u8 Msg_StepMessageWindow(s32);
 s32 fn_8037EFB4(s32);
 void fn_8038470C(s32, s32);
 u8 Talk_IsFinished(s32, s32);
@@ -670,7 +670,7 @@ static inline void tennLaunchBall(Tenn* p, Tenn* o) {
 }
 
 static inline u8 tennShowMessage(s32 player, s32 msg, JGeometry::TVec3<f32> pos, s32 room, s32 handle, s32 flags) {
-    return fn_8038AD24(player, msg, handle, room, pos, flags);
+    return Msg_OpenMessage(player, msg, handle, room, pos, flags);
 }
 
 static inline void tennServeBall(Tenn* p) {
@@ -786,7 +786,7 @@ extern "C" void fn_801A17B8(Tenn* p) {
                         forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, p->emitters[i]);
                         p->emitters[i] = 0;
                     }
-                    fn_8023061C(p->ids[i], 0);
+                    Players_SetGroupHoldMode(p->ids[i], 0);
                     p->ids[i] = -1;
                 }
             }
@@ -837,8 +837,8 @@ extern "C" void fn_801A17B8(Tenn* p) {
     }
     case 2:
         tennFocusCamera(pos3);
-        fn_8022FE80(TENN(0x278), TENN(0x4), TENN(0x198), 0, 0);
-        if (fn_803865B8(TENN(0x278))) {
+        PlayerMgr_OfferInteraction(TENN(0x278), TENN(0x4), TENN(0x198), 0, 0);
+        if (Msg_StepMessageWindow(TENN(0x278))) {
             switch (fn_8037EFB4(TENN(0x278))) {
             case 0:
                 fn_8038470C(TENN(0x278), 0x354);
@@ -853,7 +853,7 @@ extern "C" void fn_801A17B8(Tenn* p) {
         break;
     case 3:
         tennFocusCamera(pos3);
-        fn_8022FE80(TENN(0x278), TENN(0x4), TENN(0x198), 0, 0);
+        PlayerMgr_OfferInteraction(TENN(0x278), TENN(0x4), TENN(0x198), 0, 0);
         if (Talk_IsFinished(TENN(0x278), TENN(0x198))) {
             fn_80230534(0);
             TENN(0x2c4) = 0xe10;
@@ -998,7 +998,7 @@ extern "C" void fn_801A17B8(Tenn* p) {
         }
         break;
     case 7:
-        fn_8022FE80(0, GetPlayerRoom(0), TENN(0x198), 0, 0);
+        PlayerMgr_OfferInteraction(0, GetPlayerRoom(0), TENN(0x198), 0, 0);
         if (Talk_GetRequestingPlayer(TENN(0x198)) == 0) {
             tennShowMessage(0, 0x356, pos, TENN(0x4), TENN(0x198), 0x102);
             TENN(0x23c) = 0;
@@ -1007,8 +1007,8 @@ extern "C" void fn_801A17B8(Tenn* p) {
         break;
     case 8:
         Camera_AddFocusPoint(*(void**)((char*)gGraphicsMgr + 0x24), at);
-        fn_8022FE80(0, GetPlayerRoom(0), TENN(0x198), 0, 0);
-        if (fn_803865B8(0)) {
+        PlayerMgr_OfferInteraction(0, GetPlayerRoom(0), TENN(0x198), 0, 0);
+        if (Msg_StepMessageWindow(0)) {
             TENN(0x250) = 0;
             fn_80138B7C(gGameContext);
             fn_8022AF2C();
@@ -1030,8 +1030,8 @@ extern "C" void fn_801A17B8(Tenn* p) {
         break;
     case 9:
         Camera_AddFocusPoint(*(void**)((char*)gGraphicsMgr + 0x24), at);
-        fn_8022FE80(0, GetPlayerRoom(0), TENN(0x198), 0, 0);
-        if (fn_803865B8(0) && fn_80384C58(0, TENN(0x198))) {
+        PlayerMgr_OfferInteraction(0, GetPlayerRoom(0), TENN(0x198), 0, 0);
+        if (Msg_StepMessageWindow(0) && fn_80384C58(0, TENN(0x198))) {
             s32 best;
             s32 wins;
             s32 bestIdx;

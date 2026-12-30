@@ -13,13 +13,6 @@ struct SdsmWave : SdsmWaveBase {
     virtual void v2();
     virtual void send(SdsmMsg*);
 };
-class WaveController {
-public:
-    WaveController(s32 a, s32 b, s32 c);
-    ~WaveController();
-private:
-    unsigned char pad[0x5c];
-};
 
 #undef ALIGN_NEXT
 #undef ALIGN_PREV
@@ -37,6 +30,7 @@ private:
 #define unknown jsys_unknown
 #endif
 #include "JSystem/JParticle/JPAEmitter.h"
+#include "Game/WaveController.h"
 
 
 struct SdsmActor {

@@ -1,4 +1,5 @@
 // TU 0x802e43e0-0x802e4c74 — Actor 'SEV2' (Scripted Stage Environment / Weather Controller).
+#include "Game/WaveController.h"
 #include "Game/esd/types.h"
 
 #undef ALIGN_NEXT
@@ -18,13 +19,6 @@
 #endif
 #include "JSystem/JGeometry/Vec.h"
 
-class WaveController {
-public:
-    WaveController(s32 a, s32 b, s32 c);
-    ~WaveController();
-private:
-    unsigned char pad[0x5c];
-};
 
 struct Sev2Actor {
     /* 0x000 */ void* mVtable;

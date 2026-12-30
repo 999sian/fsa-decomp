@@ -156,7 +156,7 @@ extern "C" void fn_80230AD4(s32);
 extern "C" void fn_80230BF4(s32, s32);
 extern "C" void PlayPlayerSoundByIndex(s32, s32);
 extern "C" void fn_802303FC(s32, JGeometry::TVec3<f32>*, u8);
-extern "C" void fn_8022E088(s32, s32, JGeometry::TVec3<f32>*);
+extern "C" void Players_GetCollisionProbePosition(s32, s32, JGeometry::TVec3<f32>*);
 extern "C" u8 Tile_IsBlockedAt(JGeometry::TVec3<f32>*, s32, s32);
 extern "C" u16 fn_8023CBC0(s32);
 extern "C" void SetPlayerPoseAtPosition(s32, JGeometry::TVec3<f32>*, s32, s32, s32, s32, s32);
@@ -412,21 +412,21 @@ extern "C" void fn_8028E1EC(u8* this_) {
                     if (rasnRoomMode(*(s32*)(this_ + 4)) == 0) {
                         cur.y -= 0.5f;
                     }
-                    fn_8022E088(i, 3, &dir);
+                    Players_GetCollisionProbePosition(i, 3, &dir);
                     break;
                 case 5:
                     if (rasnRoomMode(*(s32*)(this_ + 4)) == 0) {
                         cur.y += 0.5f;
                     }
-                    fn_8022E088(i, 2, &dir);
+                    Players_GetCollisionProbePosition(i, 2, &dir);
                     break;
                 case 6:
                     cur.x += 0.5f;
-                    fn_8022E088(i, 0, &dir);
+                    Players_GetCollisionProbePosition(i, 0, &dir);
                     break;
                 case 7:
                     cur.x -= 0.5f;
-                    fn_8022E088(i, 1, &dir);
+                    Players_GetCollisionProbePosition(i, 1, &dir);
                     break;
                 }
                 if (rasnKind(this_) >= 4 && Tile_IsBlockedAt(&dir, GetPlayerRoom(i), 1)) {

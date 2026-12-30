@@ -11,7 +11,7 @@ extern "C" void* GetActorPool(void);
 extern "C" u8* ActorPool_GetByHandle(void* mgr, s32 handle);
 extern "C" bool fn_801E1D9C(void* this_);
 
-extern "C" void fn_8021FDB8(const u8* self) {
+extern "C" void Thnk_PositionHeldRupee(const u8* self) {
     u8* this_ = (u8*)self;
     s32 handle = *(s32*)(self + 0x2bc);
     if (handle < 0) {

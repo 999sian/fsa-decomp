@@ -165,6 +165,7 @@ public:
     virtual ~DvdErrorChecker();
 };
 
-DvdErrorChecker lbl_8053ADE8;
+// Static initialization registers the DVD error checker for destruction and initializes the JAS pools.
+DvdErrorChecker gDvdErrorChecker;
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

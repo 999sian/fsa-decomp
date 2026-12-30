@@ -1568,7 +1568,7 @@ extern "C" void fn_80333148(char* actor) {
     extern char* GetAreaManager(void);
     extern int Game_CountActivePlayers(unsigned char*);
     extern int Actor_FindNearestPlayer(char*, void*, u16*, int, int, s32*, int, int);
-    extern void fn_8023061C(int, int);
+    extern void Players_SetGroupHoldMode(int, int);
     extern unsigned char TryPlayerPickUpActor(s32, s32, s32, s32);
 
     struct EnemyVirtuals {
@@ -1720,7 +1720,7 @@ extern "C" void fn_80333148(char* actor) {
     case 5:
         *(s32*)(enemy + 0xb8) = 2;
         *(s32*)(enemy + 0x290) = 0;
-        fn_8023061C(*(s32*)(enemy + 0x25c), 0);
+        Players_SetGroupHoldMode(*(s32*)(enemy + 0x25c), 0);
         if (TryPlayerPickUpActor(*(s32*)(enemy + 0x25c), *(s32*)(enemy + 0x198), 0, 0) == 1) {
             *(s32*)(enemy + 0x230) = 3;
         } else {

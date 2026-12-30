@@ -15,9 +15,18 @@ enum CameraTargetKind {
 // The camera (GraphicsMgr::camera, tu_8030C058.cpp). It keeps the players and every focus point in view.
 // Requests last one frame: fn_8030E154 clears them once it has placed the view.
 struct Camera {
-    /* 0x000 */ u8 unk_0x0[0x154];
+    /* 0x000 */ u8 unk_0x0[0x74];
+    /* 0x074 */ Mtx mView;
+    /* 0x0A4 */ Mtx44 mProjection;
+    /* 0x0E4 */ Mtx mLightView;
+    /* 0x114 */ Mtx mLightProjection;
+    /* 0x144 */ u32 mViewportLeft;
+    /* 0x148 */ u32 mViewportTop;
+    /* 0x14C */ u32 mViewportRight;
+    /* 0x150 */ u32 mViewportBottom;
     /* 0x154 */ f32 mAreaBounds[4];                 // minX, minY, maxX, maxY; the view stays inside
-    /* 0x164 */ u8 unk_0x164[0x179 - 0x164];
+    /* 0x164 */ f32 mViewBounds[4]; // left, top, right, bottom
+    /* 0x174 */ u8 unk_0x174[0x179 - 0x174];
     /* 0x179 */ u8 mUseDemoPreset;                  // request: use camera preset 3 (cutscene)
     /* 0x17A */ u8 unk_0x17A[0x17D - 0x17A];
     /* 0x17D */ u8 mHoldView;                       // request: leave the view as it is

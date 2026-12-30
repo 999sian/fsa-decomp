@@ -2,28 +2,8 @@
 #include "types.h"
 #include "JSystem/JAudio/Interface/JAISound.h"
 #include "JSystem/JAudio/Interface/JAISoundParams.h"
-#include "JSystem/JAudio/JAUSoundObject.h"
-#include "JSystem/JKernel/JKRDisposer.h"
-
-class WaveController {
-public:
-    WaveController(s32 pos, s32 heap, s32 handles);
-    JAUSoundObject mSound;
-    JKRDisposer mDisposer;
-    u8 m30;
-    u8 m31;
-    JGeometry::TVec3f* mPos;
-    JGeometry::TVec3f mPosCopy;
-    u8 m44;
-    u8 m45;
-    f32 m48;
-    f32 m4C;
-    u8 m50;
-    u8 m51;
-    u8 m52;
-    JAISoundID m54;
-    JAISoundID m58;
-};
+#include "Game/WaveController.h"
+#include "Game/FsaSoundInfo.h"
 
 
 extern u8* gSoundMgr;
@@ -34,28 +14,6 @@ typedef u32 (*VFnArg)(void*, void*);
 #include "JSystem/JMath/JMath.h"
 extern "C" int __float_epsilon[];
 extern "C" void fn_8045BA84(JGeometry::TVec3f v, JGeometry::TVec3f* out);
-struct WaveSoundInfo {
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void v15();
-    virtual void v16();
-    virtual void v17();
-    virtual void v18();
-    virtual bool v19(JAISoundID);
-};
 static inline f32 waveRandomPitch(JMath::TRandom_fast_* random, f32 half, f32 width) {
     f32 epsilon = ((f32*)&__float_epsilon)[0];
     f32 value = random->get_ufloat_1();
@@ -171,35 +129,12 @@ extern "C" void fn_80455F40(u8* param_1, void** param_2) {
     }
 }
 
-extern "C" int fn_804560D0(void* unused, u8** p) {
-    struct VObj {
-        virtual void v0();
-        virtual void v1();
-        virtual void v2();
-        virtual void v3();
-        virtual void v4();
-        virtual void v5();
-        virtual void v6();
-        virtual void v7();
-        virtual void v8();
-        virtual void v9();
-        virtual void v10();
-        virtual void v11();
-        virtual void v12();
-        virtual void v13();
-        virtual void v14();
-        virtual void v15();
-        virtual void v16();
-        virtual void v17();
-        virtual u32 v18(u32*);
-    };
-    u32 v;
-    VObj* obj = *(VObj**)(gSoundMgr + 0x40);
-    v = *(u32*)(*p + 0x18);
-    if (obj->v18(&v) & 0x8000) {
-        return 0;
+bool WaveController::stopOK(JAISoundHandle& handle) {
+    FsaSoundInfo* info = *(FsaSoundInfo**)(gSoundMgr + 0x40);
+    if (info->getSwBit(handle.sound_->getID()) & 0x8000) {
+        return false;
     }
-    return 1;
+    return true;
 }
 
 extern "C" void fn_80456120(u8* p) {
@@ -237,14 +172,14 @@ extern "C" void SoundSource_UpdatePositionAndTimers(u8* p) {
     }
 }
 
-extern "C" void* fn_80456334(WaveController* w, JAISoundID id, u32 x);
+extern "C" void* WaveController_StartSoundImpl(WaveController* w, JAISoundID id, u32 x);
 extern "C" void fn_804561D8(u8* p, JAISoundID id, u8 mode, u32 x, u8 y) {
     f32 pan;
     f32 vol;
     void** snd;
 
     p[0x44] = y;
-    snd = (void**)fn_80456334((WaveController*)p, id, x);
+    snd = (void**)WaveController_StartSoundImpl((WaveController*)p, id, x);
     if (*snd == NULL) {
         return;
     }
@@ -283,14 +218,14 @@ extern "C" void fn_804561D8(u8* p, JAISoundID id, u8 mode, u32 x, u8 y) {
     }
 }
 
-extern "C" void* fn_80456334(WaveController* w, JAISoundID id, u32 x) {
+extern "C" void* WaveController_StartSoundImpl(WaveController* w, JAISoundID id, u32 x) {
     if (w->m31 == 0) {
         return NULL;
     }
     if (gSoundMgr[SOUND_OFFSET(0x89)] != 0) {
         return NULL;
     }
-    WaveSoundInfo* info = *(WaveSoundInfo**)(gSoundMgr + 0x40);
+    FsaSoundInfo* info = *(FsaSoundInfo**)(gSoundMgr + 0x40);
     JAISeMgr* seMgr;
     u8 cat = id.mId.mBytes.mGroupId;
     seMgr = *(JAISeMgr**)(gSoundMgr + 0x34);
@@ -391,20 +326,20 @@ extern "C" void* fn_80456334(WaveController* w, JAISoundID id, u32 x) {
     case 0x3002f:
         if (w->mPos != NULL) {
             w->mPosCopy.set(*w->mPos);
-            w->mSound.mSoundPos = &w->mPosCopy;
+            w->mSoundPos = &w->mPosCopy;
         } else {
-            w->mSound.mSoundPos = NULL;
+            w->mSoundPos = NULL;
         }
-        (*(JAISoundHandles**)(gSoundMgr + 0x28))->setPos(*w->mSound.mSoundPos);
+        (*(JAISoundHandles**)(gSoundMgr + 0x28))->setPos(*w->mSoundPos);
         gSoundMgr[SOUND_OFFSET(0x75)] = 1;
         break;
     case 0x30025:
         seMgr->stopSoundID(JAISoundID(0x30025));
-        w->mSound.mSoundPos = NULL;
+        w->mSoundPos = NULL;
         break;
     case 0x20023:
         seMgr->stopSoundID(JAISoundID(0x20023));
-        w->mSound.mSoundPos = NULL;
+        w->mSoundPos = NULL;
         break;
     case 0x30021:
         if (w->m50 != 0) {
@@ -483,7 +418,7 @@ extern "C" void* fn_80456334(WaveController* w, JAISoundID id, u32 x) {
     case 0x3005a: {
         static JMath::TRandom_fast_ random(0);
         if (0.01f * random.get_ufloat_1() < 0.005f) {
-            w->mSound.startSound(JAISoundID(0x30028));
+            w->startSound(JAISoundID(0x30028));
             return NULL;
         }
         break;
@@ -491,7 +426,7 @@ extern "C" void* fn_80456334(WaveController* w, JAISoundID id, u32 x) {
     case 0x50055: {
         static JMath::TRandom_fast_ random(0);
         if (0.01f * random.get_ufloat_1() < 0.005f) {
-            w->mSound.startSound(JAISoundID(0x50056));
+            w->startSound(JAISoundID(0x50056));
             return NULL;
         }
         break;
@@ -502,54 +437,54 @@ extern "C" void* fn_80456334(WaveController* w, JAISoundID id, u32 x) {
             w->m58 = JAISoundID(0x3006a);
             break;
         case 0x3006a:
-            w->mSound.startSound(JAISoundID(0x3006b));
+            w->startSound(JAISoundID(0x3006b));
             w->m58 = JAISoundID(0x3006b);
             return NULL;
         case 0x3006b:
-            w->mSound.startSound(JAISoundID(0x3006c));
+            w->startSound(JAISoundID(0x3006c));
             w->m58 = JAISoundID(0x3006c);
             return NULL;
         case 0x3006c:
-            w->mSound.startSound(JAISoundID(0x3006d));
+            w->startSound(JAISoundID(0x3006d));
             w->m58 = JAISoundID(0x3006d);
             return NULL;
         }
         break;
     case 0x400d0:
-        w->mSound.startSound(JAISoundID(0x400ce));
+        w->startSound(JAISoundID(0x400ce));
         break;
     case 0x5001f:
-        w->mSound.startSound(JAISoundID(0x50020));
+        w->startSound(JAISoundID(0x50020));
         break;
     }
 
     if (w->mPos != NULL) {
         w->mPosCopy.set(*w->mPos);
-        w->mSound.mSoundPos = &w->mPosCopy;
+        w->mSoundPos = &w->mPosCopy;
     } else {
-        w->mSound.mSoundPos = NULL;
+        w->mSoundPos = NULL;
     }
     fn_8045BA84(w->mPosCopy, &out);
-    if (w->mSound.mSoundPos != NULL) {
-        f32 t = w->mSound.mSoundPos->y;
-        w->mSound.mSoundPos->y = w->mSound.mSoundPos->z;
-        w->mSound.mSoundPos->z = t;
+    if (w->mSoundPos != NULL) {
+        f32 t = w->mSoundPos->y;
+        w->mSoundPos->y = w->mSoundPos->z;
+        w->mSoundPos->z = t;
     }
     if (JASPoolAllocObject<JAISe>::getFreeMemCount() == 0) {
         return NULL;
     }
 
     typedef void (*PanFn)(u8*, void**, JGeometry::TVec3f, JAISoundID);
-    if (info->v19(id)) {
-        h = w->mSound.getHandleSoundID(id);
+    if (info->hasPriorityFlags(id)) {
+        h = w->getHandleSoundID(id);
         if (h == NULL) {
-            if ((h = w->mSound.getFreeHandle()) == NULL) {
-                h = w->mSound.getLowPrioSound(id);
+            if ((h = w->getFreeHandle()) == NULL) {
+                h = w->getLowPrioSound(id);
             }
             if (h != NULL) {
-                seMgr->startSound(id, h, w->mSound.mSoundPos);
+                seMgr->startSound(id, h, w->mSoundPos);
                 if (h->sound_ != NULL) {
-                    if (w->mSound.mSoundPos != NULL) {
+                    if (w->mSoundPos != NULL) {
                         if (id == 0x3001e || id == 0x3003c || id == 0x3001f || id == 0x30030 || id == 0x50027 ||
                             id == 0x50078 || id == 0x50079 || id == 0x4f || id == 0x50 || id == 0x30074 ||
                             id == 0x5003b || id == 0x30032 || cat == 6) {
@@ -601,11 +536,11 @@ extern "C" void* fn_80456334(WaveController* w, JAISoundID id, u32 x) {
             return NULL;
         }
         h->sound_->updateLifeTime(1);
-        if (w->mSound.mSoundPos != NULL) {
-            h->sound_->setPos(*w->mSound.mSoundPos);
+        if (w->mSoundPos != NULL) {
+            h->sound_->setPos(*w->mSoundPos);
         }
         if (h->sound_ != NULL) {
-            if (w->mSound.mSoundPos != NULL) {
+            if (w->mSoundPos != NULL) {
                 if (id == 0x3001e || id == 0x3003c || id == 0x3001f || id == 0x30030 || id == 0x50027 ||
                     id == 0x50078 || id == 0x50079 || id == 0x4f || id == 0x50 || id == 0x30074 ||
                     id == 0x5003b || id == 0x30032 || cat == 6) {
@@ -635,17 +570,17 @@ extern "C" void* fn_80456334(WaveController* w, JAISoundID id, u32 x) {
         return h;
     }
 
-    h = w->mSound.getHandleSoundID(id);
+    h = w->getHandleSoundID(id);
     if (h == NULL) {
-        h = w->mSound.getFreeHandle();
+        h = w->getFreeHandle();
     }
     if (h == NULL) {
-        h = w->mSound.getLowPrioSound(id);
+        h = w->getLowPrioSound(id);
     }
     if (h != NULL) {
-        seMgr->startSound(id, h, w->mSound.mSoundPos);
+        seMgr->startSound(id, h, w->mSoundPos);
         if (h->sound_ != NULL) {
-            if (w->mSound.mSoundPos != NULL) {
+            if (w->mSoundPos != NULL) {
                 if (id == 0x30036 || id == 0x3003d || id == 0x30090 || id == 0x3005c || id == 0x30031 ||
                     id == 0x30079 || id == 0x50057 || id == 0x30086 || id == 0x50076 || id == 0x30070 || cat == 6) {
                     ((JAISoundParamsMove*)((u8*)h->sound_ + 0x48))->movePan(0.5f, 0);
@@ -727,52 +662,29 @@ extern "C" void fn_80457840(u8* p, f32* src) {
     }
 }
 
-extern "C" char lbl_804B1E28[];
-extern "C" void __dt__11JKRDisposerFv(void*, s16);
-extern "C" void __dt__14JAUSoundObjectFv(void*, s16);
-extern "C" void* fn_8045787C(char* param_1, s16 param_2)
-{
-    if (param_1 != 0) {
-        *(char**)(param_1 + 8) = lbl_804B1E28;
-        *(char**)(param_1 + 0x18) = lbl_804B1E28 + 0x24;
-        __dt__11JKRDisposerFv(param_1 + 0x18, 0);
-        __dt__14JAUSoundObjectFv(param_1, 0);
-        if (param_2 > 0) {
-            operator delete(param_1);
-        }
-    }
-    return param_1;
-}
+WaveController::~WaveController() {}
 
 #pragma optimization_level 3
-extern "C" void __ct__14JAUSoundObjectFPQ29JGeometry8TVec3_f_UcP7JKRHeap(void* obj, JGeometry::TVec3f* pos, u8 handles, JKRHeap* heap);
-extern "C" void __ct__11JKRDisposerFv(void* obj);
-extern "C" WaveController* __ct__14WaveControllerFlll(WaveController* w, JGeometry::TVec3f* pos, JKRHeap* heap, u8 handles) {
-    __ct__14JAUSoundObjectFPQ29JGeometry8TVec3_f_UcP7JKRHeap(w, pos, handles, heap);
-    __ct__11JKRDisposerFv(&w->mDisposer);
-    ((char**)w)[2] = lbl_804B1E28;
-    ((char**)w)[6] = lbl_804B1E28 + 0x24;
-    w->m31 = 1;
-    w->mPos = pos;
+WaveController::WaveController(JGeometry::TVec3f* pos, JKRHeap* heap, u8 handles)
+    : JAUSoundObject(pos, handles, heap) {
+    m31 = 1;
+    mPos = pos;
     if (pos != NULL) {
-        w->mPosCopy.x = pos->x;
-        w->mPosCopy.y = pos->y;
-        w->mPosCopy.z = pos->z;
-        w->mSound.mSoundPos = &w->mPosCopy;
+        mPosCopy.set(*pos);
+        mSoundPos = &mPosCopy;
     } else {
-        w->mSound.mSoundPos = NULL;
+        mSoundPos = NULL;
     }
-    w->m44 = 0;
-    w->m45 = 0;
-    w->m50 = 0;
-    w->m51 = 0;
-    w->m52 = 0;
-    w->m4C = 1.0f;
-    w->m48 = 0.0f;
-    w->m54 = JAISoundID(0x400a5);
-    w->m58 = JAISoundID(0x3006d);
-    w->m30 = 0;
-    return w;
+    m44 = 0;
+    m45 = 0;
+    m50 = 0;
+    m51 = 0;
+    m52 = 0;
+    m4C = 1.0f;
+    m48 = 0.0f;
+    m54 = JAISoundID(0x400a5);
+    m58 = JAISoundID(0x3006d);
+    m30 = 0;
 }
 #pragma optimization_level reset
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

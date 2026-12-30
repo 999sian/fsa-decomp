@@ -2,12 +2,6 @@
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
 // Remaining functions of this TU are not yet decompiled.
 #include "types.h"
-extern "C" f64 __psq_l(const void*, s32, s32, s32);
-extern "C" void __psq_st(f64, void*, s32, s32, s32);
-extern "C" f64 __ps_mul(f64, f64);
-extern "C" f64 __ps_add(f64, f64);
-extern "C" f64 __ps_sub(f64, f64);
-extern "C" f64 __ps_merge00(f64, f64);
 extern u32 lbl_8053AE70;
 extern u8 lbl_8053AE78;
 extern "C" void fn_8042DA10();
@@ -36,7 +30,7 @@ extern void* lbl_8053AE24;
 extern void* lbl_8053AE2C;
 extern void* lbl_8053AE30;
 
-extern u8 lbl_8048F270[64];
+extern u8 lbl_8048F270[80];
 
 extern u32 Gwid;
 extern u32 Gbase;
@@ -167,7 +161,7 @@ struct THPPlayerState {
 };
 // .bss of this TU (0x8052A540-0x8052BFD8)
 static u8 lbl_8052A540[0x460];
-static u8 lbl_8052A9A0[0x100];
+static f32 lbl_8052A9A0[64];
 static u32 __THPLCWork512[3];
 static u32 __THPLCWork640[3];
 static u32 __THPMCUBuffer[6];
@@ -1894,185 +1888,395 @@ extern "C" void THPDecompressMCURowNxN() {
     ((THPFileInfo*)sTHPDecodeInfo)->dLC[2] += (width >> 4) * 0x40;
 }
 
-extern "C" void __THPInverseDCTY8(void* block, s32 off)
-{
-    u8* qtab = sTHPQuantTable;
-    u8* out = (u8*)lbl_8052A9A0 - 8;
-    u8* blk = (u8*)block;
-    f64 q = __psq_l(qtab, 0, 0, 0);
-    f64 v = __ps_mul(__psq_l(blk, 0, 0, 5), q);
-    u32 hi = *(u32*)(blk + 0xc) | *(u32*)(blk + 0x8);
-    s32 n = 4;
-    if (hi == 0 && *(u32*)(blk + 0x4) == 0) {
-        __psq_st(__ps_merge00(v, v), out + 8, 0, 0, 0);
-        __psq_st(__ps_merge00(v, v), out + 0x10, 0, 0, 0);
-        __psq_st(__ps_merge00(v, v), out + 0x18, 0, 0, 0);
-        __psq_st(__ps_merge00(v, v), out + 0x20, 0, 0, 0);
-    } else {
-        for (s32 i = 0; i < n; i++) {
-            f64 a = __ps_add(v, v);
-            f64 b = __ps_sub(v, v);
-            __psq_st(a, out + 8, 0, 0, 0);
-            __psq_st(b, out + 0x10, 0, 0, 0);
-            out += 8;
+// AAN factors: sqrt(2), 2*cos(pi/8), 2*(cos(pi/8)-sin(pi/8)),
+// -2*(cos(pi/8)+sin(pi/8)), then the level shift (128 * 8).
+extern "C" const f32 lbl_80543AD0, lbl_80543AD4, lbl_80543AD8, lbl_80543ADC, lbl_80543AE0;
+
+#ifdef __MWERKS__
+// One dequantized row. Each butterfly operates on an even and an odd
+// frequency in parallel. Short rows need only the low-frequency terms.
+static inline void THPIDCTRow(register const s16* in, register const f32* quant, register f32* row,
+                             register f32 root2, register f32 cosine, register f32 low, register f32 high) {
+    register f32 x01, x23, x45, x67, q;
+    register f32 a, b, c, d, sum, delta, rot, scale;
+    register f32 even01, even23, odd01, odd23, odd1, odd2, odd3;
+    register f32 out01, out23, out45, out67;
+    register u32 ac67, ac45, ac23, ac1;
+    asm {
+        psq_l x01, 0(in), 0, 5
+        psq_l q, 0(quant), 0, 0
+        lwz ac67, 12(in)
+        lwz ac45, 8(in)
+        ps_mul x01, x01, q
+        lwz ac23, 4(in)
+        lhz ac1, 2(in)
+    }
+    if (!(ac67 | ac45)) {
+        asm { ps_merge00 even01, x01, x01 }
+        if (!ac23) {
+            if (!ac1) {
+                asm {
+                    psq_st even01, 0(row), 0, 0
+                    psq_st even01, 8(row), 0, 0
+                    psq_st even01, 16(row), 0, 0
+                    psq_st even01, 24(row), 0, 0
+                }
+                return;
+            }
+            asm {
+                ps_msub odd1, x01, cosine, x01
+                ps_sub scale, cosine, low
+                ps_msub odd2, x01, root2, odd1
+                ps_merge11 odd01, x01, odd1
+                ps_nmsub odd3, x01, scale, odd2
+                ps_merge11 odd23, odd2, odd3
+                ps_merge00 even23, x01, x01
+            }
+        } else {
+            asm {
+                psq_l x23, 4(in), 0, 5
+                psq_l q, 8(quant), 0, 0
+                ps_mul x23, x23, q
+                ps_sub delta, x01, x23
+                ps_add sum, x01, x23
+                ps_mul scale, delta, cosine
+                ps_madd a, x23, root2, delta
+                ps_nmsub b, x23, root2, sum
+                ps_nmsub odd1, x23, high, scale
+                ps_nmsub odd3, x01, low, scale
+                ps_merge00 even01, sum, a
+                ps_sub odd1, odd1, sum
+                ps_merge00 even23, b, delta
+                ps_msub odd2, delta, root2, odd1
+                ps_merge11 odd01, sum, odd1
+                ps_sub odd3, odd3, odd2
+                ps_merge11 odd23, odd2, odd3
+            }
         }
+        asm {
+            ps_add out23, even23, odd23
+            ps_sub out45, even23, odd23
+        }
+    } else {
+        // Pair frequencies (0,3) with (4,5), and (2,1) with (6,7).
+        asm {
+            psq_l x23, 4(in), 0, 5
+            psq_l q, 8(quant), 0, 0
+            ps_mul x23, x23, q
+            psq_l x45, 8(in), 0, 5
+            psq_l q, 16(quant), 0, 0
+            ps_merge01 a, x01, x23
+            ps_merge01 b, x23, x01
+            ps_madd c, x45, q, a
+            ps_nmsub d, x45, q, a
+            psq_l x67, 12(in), 0, 5
+            psq_l q, 24(quant), 0, 0
+            ps_madd a, x67, q, b
+            ps_nmsub b, x67, q, b
+
+            ps_add sum, c, a
+            ps_sub scale, b, d
+            ps_msub rot, b, root2, a
+            ps_sub delta, c, a
+            ps_mul scale, scale, cosine
+            ps_add even01, d, rot
+            ps_sub even23, d, rot
+            ps_nmsub odd1, d, high, scale
+            ps_msub odd3, b, low, scale
+            ps_merge00 even01, sum, even01
+            ps_sub odd1, odd1, sum
+            ps_merge00 even23, even23, delta
+            ps_madd odd2, delta, root2, odd1
+            ps_merge11 odd01, sum, odd1
+            ps_sub odd3, odd3, odd2
+            ps_merge11 odd23, odd2, odd3
+            ps_sub out23, even23, odd23
+            ps_add out45, even23, odd23
+        }
+    }
+    asm {
+        ps_add out01, even01, odd01
+        ps_sub out67, even01, odd01
+        ps_merge10 out45, out45, out45
+        ps_merge10 out67, out67, out67
+        psq_st out01, 0(row), 0, 0
+        psq_st out23, 8(row), 0, 0
+        psq_st out45, 16(row), 0, 0
+        psq_st out67, 24(row), 0, 0
     }
 }
 
-extern "C" f64 __psq_l(const void*, s32, s32, s32);
-extern "C" void __psq_st(f64, void*, s32, s32, s32);
-extern "C" f64 __ps_mul(f64, f64);
-extern "C" f64 __ps_add(f64, f64);
-extern "C" f64 __ps_sub(f64, f64);
-extern "C" f64 __ps_merge00(f64, f64);
+// Two columns at once. GQR6 applies the final divide and clamps to [0,255].
+// Each 8x4 tile occupies 32 bytes, so row four begins in the next tile row.
+static inline void THPIDCTColumns(register const f32* col, register u8* top, register u8* bottom,
+                                 register f32 root2, register f32 cosine, register f32 low,
+                                 register f32 high, register f32 bias, bool more,
+                                 __vec2x32float__& next0, __vec2x32float__& next4,
+                                 __vec2x32float__& next2, __vec2x32float__& next6) {
+    register __vec2x32float__ x0 = next0, x4 = next4, x2 = next2, x6 = next6;
+    register f32 a, b, c, d, e0, e1, e2, e3, o0, o1, o2, o3, scale, sample;
+    asm {
+        ps_add a, x0, x4
+        ps_sub b, x0, x4
+        ps_add a, a, bias
+        ps_add c, x2, x6
+        ps_sub d, x2, x6
+        ps_add e0, a, c
+        ps_add b, b, bias
+        ps_msub d, d, root2, c
+        ps_sub e3, a, c
+        psq_l a, 32(col), 0, 0
+        psq_l c, 96(col), 0, 0
+        ps_add e1, b, d
+        ps_sub e2, b, d
+        psq_l b, 160(col), 0, 0
+        psq_l d, 224(col), 0, 0
+    }
+    if (more) {
+        asm {
+            psq_l x0, 8(col), 0, 0
+            psq_l x4, 136(col), 0, 0
+            psq_l x2, 72(col), 0, 0
+            psq_l x6, 200(col), 0, 0
+        }
+        next0 = x0;
+        next4 = x4;
+        next2 = x2;
+        next6 = x6;
+    }
+    asm {
+        ps_add scale, b, c
+        ps_add o2, a, d
+        ps_sub c, b, c
+        ps_sub d, a, d
+        ps_add o0, o2, scale
+        ps_sub o2, o2, scale
+        ps_add scale, c, d
+        ps_add sample, e0, o0
+        ps_sub e0, e0, o0
+        ps_mul scale, scale, cosine
+        ps_madd o1, c, high, scale
+        psq_st sample, 0(top), 0, 6
+        ps_msub o3, d, low, scale
+        ps_sub o1, o1, o0
+        psq_st e0, 24(bottom), 0, 6
+        ps_add sample, e1, o1
+        ps_msub o2, o2, root2, o1
+        ps_sub o1, e1, o1
+        psq_st sample, 8(top), 0, 6
+        ps_add sample, e2, o2
+        ps_add o3, o3, o2
+        psq_st sample, 16(top), 0, 6
+        ps_sub sample, e3, o3
+        psq_st o1, 16(bottom), 0, 6
+        ps_add e3, e3, o3
+        psq_st sample, 24(top), 0, 6
+        ps_sub e2, e2, o2
+        psq_st e3, 0(bottom), 0, 6
+        psq_st e2, 8(bottom), 0, 6
+    }
+}
+#else
+static void THPIDCTLine(const f32* x, int stride, f32 bias, f32* out) {
+    f32 a = x[0] + x[4 * stride] + bias;
+    f32 b = x[0] - x[4 * stride] + bias;
+    f32 c = x[2 * stride] + x[6 * stride];
+    f32 d = (x[2 * stride] - x[6 * stride]) * lbl_80543AD0 - c;
+    f32 even[] = {a + c, b + d, b - d, a - c};
+    a = x[5 * stride] + x[3 * stride];
+    b = x[stride] + x[7 * stride];
+    c = x[5 * stride] - x[3 * stride];
+    d = x[stride] - x[7 * stride];
+    f32 scale = (c + d) * lbl_80543AD4;
+    f32 odd[4];
+    odd[0] = b + a;
+    odd[1] = c * lbl_80543ADC + scale - odd[0];
+    odd[2] = (b - a) * lbl_80543AD0 - odd[1];
+    odd[3] = scale - d * lbl_80543AD8 - odd[2];
+    for (int i = 0; i < 4; ++i) {
+        out[i] = even[i] + odd[i];
+        out[7 - i] = even[i] - odd[i];
+    }
+}
+#endif
+
+static inline void THPIDCTRows(const s16* block, f32 root2, f32 cosine, f32 low, f32 high) {
+    const f32* quant = (const f32*)sTHPQuantTable;
+    f32* work = lbl_8052A9A0;
+    for (int i = 0; i < 64; i += 8) {
+#ifdef __MWERKS__
+        THPIDCTRow(block + i, quant + i, work + i, root2, cosine, low, high);
+#else
+        f32 row[8];
+        for (int j = 0; j < 8; ++j) row[j] = block[i + j] * quant[i + j];
+        THPIDCTLine(row, 1, 0, work + i);
+#endif
+    }
+}
+
+static inline void THPIDCTStore(u32 x, u32 y, f32 root2, f32 cosine, f32 low, f32 high, f32 bias) {
+    const f32* work = lbl_8052A9A0;
+    u8* top = (u8*)Gbase + y * Gwid + x * 4;
+    u8* bottom = top + Gwid * 4;
+#ifdef __MWERKS__
+    // Prime the even rows, then overlap the next pair's loads with the
+    // odd butterfly. The last pair has no following columns to fetch.
+    register const f32* col = work;
+    register __vec2x32float__ x0, x4, x2, x6;
+    asm {
+        psq_l x0, 0(col), 0, 0
+        psq_l x4, 128(col), 0, 0
+        psq_l x2, 64(col), 0, 0
+        psq_l x6, 192(col), 0, 0
+    }
+    for (int i = 0; i < 6; i += 2) {
+        THPIDCTColumns(col + i, top + i, bottom + i, root2, cosine, low, high, bias,
+                       true, x0, x4, x2, x6);
+    }
+    THPIDCTColumns(col + 6, top + 6, bottom + 6, root2, cosine, low, high, bias,
+                   false, x0, x4, x2, x6);
+#else
+    for (int i = 0; i < 8; ++i) {
+        f32 col[8];
+        THPIDCTLine(work + i, 8, lbl_80543AE0, col);
+        for (int j = 0; j < 8; ++j) {
+            f32 sample = col[j] * 0.125f;
+            (j < 4 ? top : bottom)[i + (j & 3) * 8] =
+                sample < 0 ? 0 : sample > 255 ? 255 : (u8)sample;
+        }
+    }
+#endif
+}
+
+extern "C" void __THPInverseDCTY8(void* block, s32 off) {
+    register f32 root2 = lbl_80543AD0, cosine = lbl_80543AD4;
+    register f32 low = lbl_80543AD8, high = lbl_80543ADC, bias = lbl_80543AE0;
+    THPIDCTRows((const s16*)block, root2, cosine, low, high);
+    THPIDCTStore(off, 8, root2, cosine, low, high, bias);
+}
+
 extern "C" void THPInverseDCTNoYPos(void* block, s32 off) {
-    s16* in = (s16*)block;
-    __vec2x32float__* q = (__vec2x32float__*)sTHPQuantTable;
-    __vec2x32float__* out = (__vec2x32float__*)lbl_8052A9A0;
-    for (s32 i = 0; i < 8; i++) {
-        __vec2x32float__ v = q[0];
-        if ((*(u32*)(in + 6) | *(u32*)(in + 4)) == 0 && *(u32*)(in + 2) == 0 && (u16)in[1] == 0) {
-            out[0] = v;
-            out[1] = v;
-            out[2] = v;
-            out[3] = v;
-        }
-        in += 8;
-        q += 4;
-        out += 4;
-    }
+    register f32 root2 = lbl_80543AD0, cosine = lbl_80543AD4;
+    register f32 low = lbl_80543AD8, high = lbl_80543ADC, bias = lbl_80543AE0;
+    THPIDCTRows((const s16*)block, root2, cosine, low, high);
+    THPIDCTStore(off, 0, root2, cosine, low, high, bias);
 }
 
-static inline u32 THPGetBits(u8* info, s32 n) {
-    s32 cnt = *(s32*)(info + 0x6a4);
-    s32 tmp = 33 - cnt;
-    s32 sh = cnt - 1;
-    u32 cw = *(u32*)(info + 0x6a0);
-    s32 v = n - tmp;
-    u32 code;
-    if (v <= 0) {
-        code = cw << sh;
-        *(s32*)(info + 0x6a4) = cnt + n;
-        code >>= 32 - n;
+// The luma AC loop keeps the word in a register. An exhausted word
+// contributes no high bits to the magnitude assembled across the refill.
+static inline u32 THPWordTail(register u32 word, register s32 shift) {
+#ifdef __MWERKS__
+    register u32 tail;
+    asm { slw tail, word, shift }
+    return tail;
+#else
+    return shift == 32 ? 0 : word << shift;
+#endif
+}
+
+// Read a nonzero JPEG magnitude, MSB first. cnt is one-based and may be
+// 33 (empty word); slw then produces zero, not a shift by zero.
+static inline u32 THPGetBits(register THPFileInfo* info, register s32 n, bool carry) {
+#ifdef __MWERKS__
+    register u32 bits, shift, extra, available, cursor, word, scratch;
+    asm {
+        lwz cursor, THPFileInfo.cnt(info)
+        subfic available, cursor, 33
+        lwz word, THPFileInfo.currByte(info)
+    }
+    if (carry) {
+        asm { subfc. extra, available, n }
     } else {
-        u32* p;
-        code = cw << sh;
-        p = *(u32**)(info + 0x69c);
-        cw = *++p;
-        *(u32*)(info + 0x6a0) = cw;
-        code += cw >> tmp;
-        *(u32**)(info + 0x69c) = p;
-        *(s32*)(info + 0x6a4) = v + 1;
-        code >>= 32 - n;
+        asm { subf. extra, available, n }
     }
-    return code;
+    asm {
+        subi shift, cursor, 1
+        bgt refill
+        add scratch, cursor, n
+        slw cursor, word, shift
+        stw scratch, THPFileInfo.cnt(info)
+        subfic scratch, n, 32
+        srw bits, cursor, scratch
+        b done
+
+    refill:
+        slw scratch, word, shift
+        lwz cursor, THPFileInfo.file(info)
+        lwzu word, 4(cursor)
+        addi extra, extra, 1
+        stw word, THPFileInfo.currByte(info)
+        srw word, word, available
+        add scratch, word, scratch
+        stw cursor, THPFileInfo.file(info)
+        stw extra, THPFileInfo.cnt(info)
+        subfic extra, n, 32
+        srw bits, scratch, extra
+    done:
+    }
+    return bits;
+#else
+    s32 available = 33 - info->cnt;
+    u32 bits = available ? info->currByte << (info->cnt - 1) : 0;
+    if (n > available) {
+        info->file += 4;
+        const u8* p = info->file;
+        info->currByte = (u32(p[0]) << 24) | (u32(p[1]) << 16) | (p[2] << 8) | p[3];
+        bits |= info->currByte >> available;
+        info->cnt = n - available + 1;
+    } else {
+        info->cnt += n;
+    }
+    return bits >> (32 - n);
+#endif
 }
 
-#pragma opt_propagation off
-extern "C" void THPHuffDecodeDCTCompV(u8* info, s16* block) {
+static inline s16 THPHuffDecodeDC(THPFileInfo* info, s16* block, int component) {
     s32 t;
-    s16 dc;
-    s16 diff;
+    s32 diff;
 
     __dcbz(block, 0);
-    t = fn_8042BF54(info, lbl_8053AE28);
+    t = fn_8042BF54((u8*)info, component == 0 ? lbl_8053AE20 : component == 1 ? lbl_8053AE24 : lbl_8053AE28);
     __dcbz(block, 32);
     diff = 0;
     __dcbz(block, 64);
 
     if (t) {
-        u32 tmp;
-        u32 cw;
-        s32 cnt;
-        s32 sh;
-        s32 v;
-        u32 code;
-        cnt = *(s32*)(info + 0x6a4);
-        tmp = 33 - cnt;
-        sh = cnt - 1;
-        cw = *(u32*)(info + 0x6a0);
-        v = t - tmp;
-        if (v <= 0) {
-            u32 c1 = cw << sh;
-            *(s32*)(info + 0x6a4) = cnt + t;
-            code = c1 >> (32 - t);
-        } else {
-            u32* p;
-            u32 c2;
-            c2 = cw << sh;
-            p = *(u32**)(info + 0x69c);
-            cw = *++p;
-            *(u32*)(info + 0x6a0) = cw;
-            c2 += cw >> tmp;
-            *(u32**)(info + 0x69c) = p;
-            *(s32*)(info + 0x6a4) = v + 1;
-            code = c2 >> (32 - t);
-        }
-        diff = code;
-        if (__cntlzw(diff) > 32 - t) {
-            code = (-1 << t) + code;
-            diff = code + 1;
+        diff = THPGetBits(info, t, component != 2);
+        if (__cntlzw((s16)diff) > 32 - t) {
+            diff = (~0u << t) + diff;
+            diff = (s16)(diff + 1);
         }
     }
 
     __dcbz(block, 96);
-    {
-        s32 k = 1;
-        dc = *(s16*)(info + 0x690) + diff;
-        *(s16*)(info + 0x690) = dc;
-        block[0] = dc;
+    return info->components[component].predDC += diff;
+}
 
-        for (; k < 64; k++) {
-            s32 size;
-            s32 run;
-            t = fn_8042BF54(info, lbl_8053AE34);
-            size = t & 15;
-            run = t >> 4;
-            if (size) {
-                u32 tmp;
-                u32 cw;
-                s32 cnt;
-                s32 sh;
-                s32 v;
-                u32 code;
-                k += run;
-                cnt = *(s32*)(info + 0x6a4);
-                tmp = 33 - cnt;
-                sh = cnt - 1;
-                cw = *(u32*)(info + 0x6a0);
-                v = size - tmp;
-                if (v <= 0) {
-                    u32 c1 = cw << sh;
-                    *(s32*)(info + 0x6a4) = cnt + size;
-                    code = c1 >> (32 - size);
-                } else {
-                    u32* p;
-                    u32 c2;
-                    c2 = cw << sh;
-                    p = *(u32**)(info + 0x69c);
-                    cw = *++p;
-                    *(u32*)(info + 0x6a0) = cw;
-                    c2 += cw >> tmp;
-                    *(u32**)(info + 0x69c) = p;
-                    *(s32*)(info + 0x6a4) = v + 1;
-                    code = c2 >> (32 - size);
-                }
-                if (__cntlzw(code) > 32 - size) {
-                    code = (-1 << size) + code;
-                    code += 1;
-                }
-                block[lbl_8048F270[k]] = code;
-            } else {
-                if (run != 15) {
-                    break;
-                }
-                k += 15;
-            }
+static inline s16 THPDecodeMagnitude(THPFileInfo* info, s32 size) {
+    u32 code = THPGetBits(info, size, false);
+    if (__cntlzw(code) > 32 - size) {
+        code = (~0u << size) + code;
+        code += 1;
+    }
+    return code;
+}
+
+extern "C" void THPHuffDecodeDCTCompV(u8* info, s16* block) {
+    block[0] = THPHuffDecodeDC((THPFileInfo*)info, block, 2);
+    for (s32 k = 1; k < 64; k++) {
+        s32 symbol = fn_8042BF54(info, lbl_8053AE34);
+        s32 size = symbol & 15;
+        s32 run = symbol >> 4;
+        if (size) {
+            k += run;
+            block[lbl_8048F270[k]] = THPDecodeMagnitude((THPFileInfo*)info, size);
+        } else {
+            if (run != 15) break;
+            k += 15;
         }
     }
 }
-#pragma opt_propagation reset
-#include "Game/THPDecoder.h"
+
 #pragma opt_propagation off
 #pragma opt_common_subs off
 extern "C" s32 fn_8042BF54(u8* info, void* h) {
@@ -2081,15 +2285,13 @@ extern "C" s32 fn_8042BF54(u8* info, void* h) {
  s32 cnt=*(s32*)(info+0x6a4);
  unsigned int buf=*(u32*)(info+0x6a0);
  u8* lengths=tab+0x20;
- s32 idx=__rlwnm(buf,cnt+4,27,31);
- s32 code;
+ u32 code=__rlwnm(buf,cnt+4,27,31);
  s32 value;
  s32 len;
  s32* maxCode;
  u32* p;
  if(cnt<=28) {
-  code=idx;
-  value=tab[idx]; len=lengths[idx];
+  value=tab[code]; len=lengths[code];
   if(value!=255) {
    cnt+=len; *(s32*)(info+0x6a4)=cnt; return value;
   }
@@ -2196,155 +2398,30 @@ slow_return:
 }
 #pragma opt_propagation reset
 #pragma opt_common_subs reset
-extern void* lbl_8053AE24;
-extern void* lbl_8053AE30;
-extern u8 lbl_8048F270[64];
-extern "C" s32 fn_8042BF54(u8* info, void* h);
-#pragma dont_inline on
-#pragma opt_propagation off
-#pragma opt_common_subs off
 extern "C" void THPHuffDecodeDCTCompU(u8* info, s16* block) {
-    s32 t;
-    s16 dc;
-    s16 diff;
-
-    __dcbz(block, 0);
-    t = fn_8042BF54(info, lbl_8053AE24);
-    __dcbz(block, 32);
-    diff = 0;
-    __dcbz(block, 64);
-
-    if (t) {
-        u32 tmp;
-        u32 cw;
-        s32 cnt;
-        s32 sh;
-        s32 v;
-        u32 code;
-        cnt = *(s32*)(info + 0x6a4);
-        tmp = 33-cnt;
-        sh = cnt-1;
-        cw = *(u32*)(info + 0x6a0);
-        v = (s32)((u32)t-tmp);
-        if (v <= 0) {
-            code = cw << sh;
-            *(s32*)(info + 0x6a4) = cnt + t;
-            code >>= 32 - t;
-        } else {
-            u32* p;
-            code = cw << sh;
-            p = *(u32**)(info + 0x69c);
-            cw = *++p;
-            *(u32*)(info + 0x6a0) = cw;
-            code += cw >> tmp;
-            *(u32**)(info + 0x69c) = p;
-            *(s32*)(info + 0x6a4) = v + 1;
-            code >>= 32 - t;
-        }
-        diff = code;
-        if (__cntlzw(diff) > 32 - t) {
-            code = (-1 << t) + code;
-            diff = code + 1;
-        }
-    }
-
-    __dcbz(block, 96);
-    s32 k = 1;
-    dc = *(s16*)(info + 0x68a) + diff;
-    *(s16*)(info + 0x68a) = dc;
-    block[0] = dc;
-
-    for (; k < 64; k++) {
-        t = fn_8042BF54(info, lbl_8053AE30);
-        s32 size = t & 15;
-        s32 run = t >> 4;
+    block[0] = THPHuffDecodeDC((THPFileInfo*)info, block, 1);
+    for (s32 k = 1; k < 64; k++) {
+        s32 symbol = fn_8042BF54(info, lbl_8053AE30);
+        s32 size = symbol & 15;
+        s32 run = symbol >> 4;
         if (size) {
-            s32 tmp;
-            u32 cw;
-            s32 cnt;
-            s32 sh;
-            s32 v;
-            u32 code;
             k += run;
-            cnt = *(s32*)(info + 0x6a4);
-            tmp = 33-cnt;
-            sh = cnt-1;
-            cw = *(u32*)(info + 0x6a0);
-            v = size-tmp;
-            if (v <= 0) {
-                code = cw << sh;
-                *(s32*)(info + 0x6a4) = cnt + size;
-                code >>= 32 - size;
-            } else {
-                u32* p;
-                code = cw << sh;
-                p = *(u32**)(info + 0x69c);
-                cw = *++p;
-                *(u32*)(info + 0x6a0) = cw;
-                code += cw >> tmp;
-                *(u32**)(info + 0x69c) = p;
-                *(s32*)(info + 0x6a4) = v + 1;
-                code >>= 32 - size;
-            }
-            if (__cntlzw(code) > 32 - size) {
-                code = (-1 << size) + code;
-                code += 1;
-            }
-            block[lbl_8048F270[k]] = code;
+            block[lbl_8048F270[k]] = THPDecodeMagnitude((THPFileInfo*)info, size);
         } else {
             if (run != 15) break;
             k += 15;
         }
     }
 }
+
+#pragma opt_propagation off
+#pragma opt_common_subs off
 extern "C" void THPHuffDecodeDCTCompY(u8* info, s16* block) {
-    s32 t;
-    s16 dc;
-    s16 diff;
-
-    __dcbz(block, 0);
-    t = fn_8042BF54(info, lbl_8053AE20);
-    __dcbz(block, 32);
-    diff = 0;
-    __dcbz(block, 64);
-
-    if (t) {
-        s32 cnt = *(s32*)(info + 0x6a4);
-        u32 tmp = 33 - cnt;
-        s32 sh = cnt - 1;
-        u32 cw = *(u32*)(info + 0x6a0);
-        s32 v = t - tmp;
-        u32 code;
-        if (v <= 0) {
-            code = cw << sh;
-            *(s32*)(info + 0x6a4) = cnt + t;
-            code >>= 32 - t;
-        } else {
-            u32* p;
-            code = cw << sh;
-            p = *(u32**)(info + 0x69c);
-            cw = *++p;
-            *(u32*)(info + 0x6a0) = cw;
-            code += cw >> tmp;
-            *(u32**)(info + 0x69c) = p;
-            *(s32*)(info + 0x6a4) = v + 1;
-            code >>= 32 - t;
-        }
-        diff = code;
-        if (__cntlzw(diff) > 32 - t) {
-            code = (-1 << t) + code;
-            diff = code + 1;
-        }
-    }
-
-    __dcbz(block, 96);
+    block[0] = THPHuffDecodeDC((THPFileInfo*)info, block, 0);
     s32 k = 1;
     s32 cnt;
     u8* lengths;
     u8* tab;
-    dc = *(s16*)(info+0x684) + diff;
-    *(s16*)(info+0x684) = dc;
-    block[0] = dc;
     tab = (u8*)lbl_8053AE2C;
     THPHuffmanTab* table = (THPHuffmanTab*)tab;
     cnt = *(s32*)(info+0x6a4);
@@ -2467,7 +2544,7 @@ ac_done:
                 cnt += size;
                 bits = (cw<<sh)>>(32-size);
             } else {
-                bits = cw<<sh;
+                bits = THPWordTail(cw, sh);
                 p = *(u32**)(info+0x69c);
                 cw = *++p;
                 *(u32**)(info+0x69c)=p;
@@ -2475,7 +2552,7 @@ ac_done:
                 cnt = v+1;
                 bits >>= 32-size;
             }
-            if(__cntlzw(bits)>32-size) { bits = (-1<<size)+bits; bits += 1; }
+            if(__cntlzw(bits)>32-size) { bits = (~0u<<size)+bits; bits += 1; }
             block[lbl_8048F270[k]]=bits;
         } else {
             if(run!=15) break;
@@ -2487,6 +2564,7 @@ ac_done:
 }
 #pragma opt_common_subs reset
 #pragma opt_propagation reset
+#pragma dont_inline on
 extern "C" void THPDecompressMCURow640x480() {
     // Decode a 16-line strip into locked cache and transfer its three planes to memory.
     enum {
@@ -2673,10 +2751,34 @@ extern "C" void fn_8042CD24() {
         mtspr GQR6, gqr6
     }
 }
-#endif
 
+// GQR5 loads signed coefficients. GQR6 stores unsigned samples at scale -3
+// to undo the factor of eight in the inverse transform.
+extern "C" void fn_8042CD38() {
+    register u32 gqr5, mode, gqr6;
+    asm {
+        mfspr gqr5, GQR5
+        mfspr gqr6, GQR6
+        li mode, 7
+        oris mode, mode, 7
+    }
+    lbl_8053AE68 = gqr5;
+    lbl_8053AE6C = gqr6;
+    asm {
+        mtspr GQR5, mode
+        li mode, 0x3d04
+        oris mode, mode, 0x3d04
+        mtspr GQR6, mode
+    }
+}
+#else
 extern "C" u32 __mfspr(u32);
 extern "C" void __mtspr(u32, u32);
+extern "C" void fn_8042CD24() {
+    __mtspr(917, lbl_8053AE68);
+    __mtspr(918, lbl_8053AE6C);
+}
+
 extern "C" void fn_8042CD38() {
     u32 gqr5 = __mfspr(917);
     u32 gqr6 = __mfspr(918);
@@ -2685,6 +2787,7 @@ extern "C" void fn_8042CD38() {
     __mtspr(917, 0x00070007);
     __mtspr(918, 0x3d043d04);
 }
+#endif
 
 static inline u8 getHuffmanValue(s32 code, u32 values, s32 offset) {
     values = offset + values;

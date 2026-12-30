@@ -28,9 +28,6 @@ typedef int UARTError;
 // Size of message buffer.
 #define TRKMSGBUF_SIZE (0x800 + 0x80)
 
-// Size of the fixed header every packet starts with; its first word is the size of the whole packet.
-#define TRK_PACKET_HEADER_SIZE 0x40
-
 // Struct for sending and receiving messages (size 0x88C).
 typedef struct MessageBuffer {
 	u32 _00;                 // _00, unknown
@@ -77,6 +74,15 @@ typedef struct TRKFramingState {
 	u8 fcsType;                 // _10
 } TRKFramingState;
 
+enum {
+	TRKMemoryCommandOffset = 4,
+	TRKMemoryOptionsOffset = 8,
+	TRKMemoryLengthOffset = 12,
+	TRKMemoryAddressOffset = 16,
+	TRKMemoryMaxPayload = 0x800,
+	TRKARAMAlignment = 32
+};
+
 // Command reply information (size 0x40).
 typedef struct CommandReply {
 	u32 _00; // _00
@@ -99,16 +105,13 @@ typedef struct TRKEvent {
 	MessageBufferID msgBufID; // _08
 } TRKEvent;
 
-#define TRK_EVENT_QUEUE_SIZE 2     // events the queue can hold
-#define TRK_FIRST_EVENT_ID   0x100 // lowest ID given to a queued event
-
 // Event queue (size 0x28).
 typedef struct TRKEventQueue {
-	u8 _00[4];                             // _00, unknown
-	int count;                             // _04, number of events in queue
-	int next;                              // _08, next event in `events` to handle (0 or 1)
-	TRKEvent events[TRK_EVENT_QUEUE_SIZE]; // _0C, ring buffer
-	NubEventID eventID;                    // _24, ID to assign next event, min TRK_FIRST_EVENT_ID
+	u8 _00[4];          // _00, unknown
+	int count;          // _04, number of events in queue
+	int next;           // _08, next event in `events` to handle (0 or 1)
+	TRKEvent events[2]; // _0C
+	NubEventID eventID; // _24, ID to assign next event, min 0x100
 } TRKEventQueue;
 
 // Struct for state information (size 0xB0).

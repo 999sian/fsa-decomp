@@ -5,6 +5,6 @@ extern s16 D_03000000;
 void G4SP01_sub_0202C0EC(void){
 switch(status){
 case 0:break;
-case 1: if(G4SP01_sub_0202DA20(4))status=2;break;
-case 2:case 3:if(!G4SP01_sub_0202DA20(4)){status=0;value=-1;}break;
+case 1: if(G4SP01_IsSequenceSlotActive(4))status=2;break;
+case 2:case 3:if(!G4SP01_IsSequenceSlotActive(4)){status=0;value=-1;}break;
 }}

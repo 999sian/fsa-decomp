@@ -1,14 +1,38 @@
-void G4SE01_sub_0202F070(const void*,void*);
-void G4SE01_CpuFastSet(const void*,void*,u32);
-void G4SE01_initBg0Graphics(void){
- int i;vu8 *bank;u32 mask;vu32 *dma;u16 *pal,*colors;vu16 *tile;
- G4SE01_sub_0202F070((void*)0x202f3fc,(void*)0x6006000);
- G4SE01_sub_0202F070((void*)0x202fb3c,(void*)0x600a000);
- dma=(vu32*)0x40000d4;pal=(u16*)0x202f93c;dma[0]=(u32)pal;dma[1]=0x5000000;dma[2]=0x84000080;dma[2];
- G4SE01_CpuFastSet(pal,(void*)0x3001540,128);
- colors=(u16*)0x30014f0;colors[15]=colors[16]=pal[0];
- tile=(vu16*)0x600a2c0;bank=(vu8*)0x3001210;mask=4095;for(i=95;i>=0;tile++,i--) *tile=((*bank+6)<<12)|(*tile&mask);
- *(vu16*)0x4000008=0x1201;
- *(vu16*)0x4000010=0;
- *(vu16*)0x4000012=0;
+extern vu8 gBootByteC5;
+extern u16 gAltBgPaletteBuffer[];
+extern struct TransferDisplayState gClientState;
+
+/* Load BG0 tiles, map and palettes, then select the boot channel's message colors. */
+void G4SE01_initBg0Graphics(void)
+{
+    int i;
+    vu8 *channel;
+    u32 tileMask;
+    vu32 *dma;
+    u16 *palette;
+    struct TransferDisplayState *display;
+    vu16 *entry;
+
+    G4SE01_LZ77UnCompVram(G4SE01_BG0_TILES_LZ, (void *)GLYPH_VRAM_BASE);
+    G4SE01_LZ77UnCompVram(G4SE01_BG0_MAP_LZ, (void *)BG0_INITIAL_MAP);
+
+    dma = BG_DMA3_REGS;
+    palette = G4SE01_BG0_PALETTE;
+    dma[0] = (u32)palette;
+    dma[1] = BG_PALETTE_RAM;
+    dma[2] = DMA3_COPY_WORDS | BG_PALETTE_WORDS;
+    dma[2];
+    G4SE01_CpuFastSet(palette, gAltBgPaletteBuffer, BG_PALETTE_WORDS);
+    display = &gClientState;
+    display->bgColor0 = display->altColor0 = palette[0];
+
+    entry = (vu16 *)BG0_MESSAGE_PALETTE_START;
+    channel = &gBootByteC5;
+    tileMask = BG_TILE_WITH_FLIPS_MASK;
+    for (i = BG0_INITIAL_PALETTE_ENTRIES - 1; i >= 0; entry++, i--)
+        *entry = ((*channel + BG0_MESSAGE_BASE_PALETTE) << 12) | (*entry & tileMask);
+
+    BG0_CONTROL_REG = BG0_PRIORITY_1_SCREEN_18;
+    BG0_HOFS_REG = 0;
+    BG0_VOFS_REG = 0;
 }

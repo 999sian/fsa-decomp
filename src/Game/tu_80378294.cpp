@@ -43,7 +43,7 @@ extern "C" int SpawnParticleEffect(int room, void* pos, f32 scale, int a, int b,
 extern "C" void Actor_PlaySound(void* this_, int id, int arg);
 extern "C" void* fn_801902C0(void);
 
-extern "C" void fn_802F745C(void* mgr, void* pos, void* res, DrawRec* rec);
+extern "C" void Sprite_DrawTexture(void* mgr, void* pos, void* res, DrawRec* rec);
 extern "C" void* Archive10_GetResource(u32 type, const char* name);
 extern "C" void* gGraphicsMgr;
 extern int __float_epsilon[];
@@ -74,7 +74,7 @@ extern "C" void fn_80378294(void* param_1) {
         }
         void* res = Archive10_GetResource(0x54494D47, lbl_804751E4);
         if (*(int*)(p + 4) < 8) {
-            fn_802F745C(*(void**)((u8*)gGraphicsMgr + 0x20), p + 0xc, res, &rec);
+            Sprite_DrawTexture(*(void**)((u8*)gGraphicsMgr + 0x20), p + 0xc, res, &rec);
         }
     }
 }

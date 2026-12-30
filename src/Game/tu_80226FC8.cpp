@@ -217,7 +217,7 @@ extern "C" s32 Gate_FindOverlappingActor(void* gate, f32 maxHeightDiff, const u3
     return foundHandle;
 }
 #pragma opt_propagation reset
-extern "C" u8 fn_8023B0F4(s32, f32*, u32, s32, f32);
+extern "C" u8 Player_CheckAreaByIndex(s32, f32*, u32, s32, f32);
 extern "C" u8 fn_8022C8EC(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" s32 fn_802373EC(s32);
@@ -246,7 +246,7 @@ extern "C" void fn_80227530(u8* gate, GateBox triggerBox) {
             s32 playerRoom = GetPlayerRoom(playerIndex);
             if (playerRoom != targetRoom) continue;
         }
-        if (fn_8023B0F4(playerIndex, (f32*)&triggerBox, *(u32*)(gate + 4), 0, 8.0f)) {
+        if (Player_CheckAreaByIndex(playerIndex, (f32*)&triggerBox, *(u32*)(gate + 4), 0, 8.0f)) {
             if (gate[playerIndex + 0x234] == 1) continue;
             gate[playerIndex + 0x234] = 1;
             if (fn_802373EC(playerIndex) == 1 && fn_8023725C(playerIndex) >= 2 && Player_IsInState39ByIndex(playerIndex)) continue;
@@ -269,7 +269,7 @@ extern "C" void fn_80227530(u8* gate, GateBox triggerBox) {
             triggerBox.y0 -= 1.0f;
             triggerBox.x1 += 1.0f;
             triggerBox.y1 += 1.0f;
-            if (!fn_8023B0F4(playerIndex, (f32*)&triggerBox, *(u32*)(gate + 4), 0, 0.0f)) gate[playerIndex + 0x234] = 0;
+            if (!Player_CheckAreaByIndex(playerIndex, (f32*)&triggerBox, *(u32*)(gate + 4), 0, 0.0f)) gate[playerIndex + 0x234] = 0;
         }
     }
 }
@@ -277,7 +277,7 @@ extern "C" void fn_80227530(u8* gate, GateBox triggerBox) {
 extern "C" u8 fn_8022D75C(s32);
 extern "C" u8 fn_8022D534(s32);
 extern "C" u8 IsPlayerLinked(s32);
-extern "C" u8 fn_8023B0F4(s32, f32*, u32, s32, f32);
+extern "C" u8 Player_CheckAreaByIndex(s32, f32*, u32, s32, f32);
 extern "C" void fn_802381B8(s32);
 extern "C" u8 fn_80234E30(s32);
 extern "C" u8 fn_8022C8EC(s32);
@@ -308,7 +308,7 @@ extern "C" void fn_802278A8(u8* gate, GateBox triggerBox) {
         if (IsPlayerLinked(playerIndex)) {
             s32 gateType = *(s32*)(gate + 0x90) & 0x7f;
             if ((gateType == 0 || (u32)(gateType - 1) <= 2 || gateType == 0x17 || gateType == 0x18) &&
-                fn_8023B0F4(playerIndex, (f32*)&triggerBox, *(u32*)(gate + 4), 0, 8.0f)) {
+                Player_CheckAreaByIndex(playerIndex, (f32*)&triggerBox, *(u32*)(gate + 4), 0, 8.0f)) {
                 fn_802381B8(playerIndex);
             }
         }
@@ -318,7 +318,7 @@ extern "C" void fn_802278A8(u8* gate, GateBox triggerBox) {
             s32 playerRoom = GetPlayerRoom(playerIndex);
             if (playerRoom != targetRoom) continue;
         }
-        if (fn_8023B0F4(playerIndex, (f32*)&triggerBox, *(u32*)(gate + 4), 0, 8.0f)) {
+        if (Player_CheckAreaByIndex(playerIndex, (f32*)&triggerBox, *(u32*)(gate + 4), 0, 8.0f)) {
             s32 mapRoom;
             if (((*(s32*)(gate + 0x90) & 0x7f) == 0x15 || (*(s32*)(gate + 0x90) & 0x7f) == 0x23) &&
                 (mapRoom = *(s32*)(gate + 4), ((GateRoomFlags*)GetAreaManager())->flag(mapRoom))) {
@@ -348,7 +348,7 @@ extern "C" void fn_802278A8(u8* gate, GateBox triggerBox) {
             triggerBox.y0 -= 1.0f;
             triggerBox.x1 += 1.0f;
             triggerBox.y1 += 1.0f;
-            if (!fn_8023B0F4(playerIndex, (f32*)&triggerBox, *(u32*)(gate + 4), 0, 0.0f)) gate[playerIndex + 0x234] = 0;
+            if (!Player_CheckAreaByIndex(playerIndex, (f32*)&triggerBox, *(u32*)(gate + 4), 0, 0.0f)) gate[playerIndex + 0x234] = 0;
         }
     }
 }
@@ -486,7 +486,7 @@ extern "C" void fn_80227F50(u8* p) {
                 f32 dy=((f32*)GetPlayerPosition(j))[1]-(*(f32*)(p+0x10));
                 playerBox.translate(0.0f,dy);
             }
-            if(fn_8023B0F4(j,(f32*)&playerBox,(*(u32*)(p+0x4)),0,8.0f))
+            if(Player_CheckAreaByIndex(j,(f32*)&playerBox,(*(u32*)(p+0x4)),0,8.0f))
                 {
                     u32 param=(*(u32*)(p+0x90));
                     u32 kind=param&0x7f;

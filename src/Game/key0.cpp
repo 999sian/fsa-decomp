@@ -424,7 +424,7 @@ extern "C" s32 GetPlayerLinkTargetIndex(s32 player);
 extern "C" u8 fn_802D46D8(void* mgr, s32 a, s32 b, s32 c);
 extern "C" u8 fn_802308E0(s32 a);
 extern "C" u8 fn_8023077C(void);
-extern "C" void fn_8022FE80(s32, s32, s32, u8, u8);
+extern "C" void PlayerMgr_OfferInteraction(s32, s32, s32, u8, u8);
 extern s32 gGameContext;
 extern "C" s32 fn_802C2300(char* p, u32 flags) {
     u8 slot;
@@ -464,11 +464,11 @@ extern "C" s32 fn_802C2300(char* p, u32 flags) {
     if (!fn_802D46D8(GetAreaManager(), *(s32*)(p + 0x2a0), 0x168, 0)) {
         if (*(u8*)(gGameContext + 0x7e) == 1) {
             if (fn_802308E0(*(s32*)(p + 0x2a0)) == 1) {
-                fn_8022FE80(*(s32*)(p + 0x2a4), *(s32*)(p + 4), *(s32*)(p + 0x198), 0, 0);
+                PlayerMgr_OfferInteraction(*(s32*)(p + 0x2a4), *(s32*)(p + 4), *(s32*)(p + 0x198), 0, 0);
             }
         } else {
             if (fn_8023077C() == 1) {
-                fn_8022FE80(*(s32*)(p + 0x2a4), *(s32*)(p + 4), *(s32*)(p + 0x198), 0, 0);
+                PlayerMgr_OfferInteraction(*(s32*)(p + 0x2a4), *(s32*)(p + 4), *(s32*)(p + 0x198), 0, 0);
             }
         }
         return 1;
@@ -1453,9 +1453,9 @@ extern "C" u8 fn_8023A51C(s32 a);
 extern "C" void* fn_8023A478(s32 a);
 extern "C" s32 fn_8023A240(void);
 extern "C" s32 Game_CountActivePlayers(s32 a);
-extern "C" void fn_8038AD24(s32 a, s32 b, s32 c, s32 d, JGeometry::TVec3<f32> e, s32 f);
+extern "C" void Msg_OpenMessage(s32 a, s32 b, s32 c, s32 d, JGeometry::TVec3<f32> e, s32 f);
 extern "C" u8 Talk_IsFinished(s32 a, s32 b);
-extern "C" u8 fn_8023061C(s32 a, s32 b);
+extern "C" u8 Players_SetGroupHoldMode(s32 a, s32 b);
 extern "C" u8 fn_80230534(s32 a);
 extern u8* gGraphicsMgr;
 
@@ -1801,20 +1801,20 @@ extern "C" void fn_802C4498(char* p) {
         }
         break;
     case 11: {
-        fn_8022FE80(*(s32*)(p + 0x2a4), *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
+        PlayerMgr_OfferInteraction(*(s32*)(p + 0x2a4), *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
         const s32 handle = *(s32*)(p + 0x198);
         s32 talkRoom = *(s32*)(p + 4);
-        fn_8038AD24(*(s32*)(p + 0x2a4), 0x168, handle, talkRoom, pos, 4);
+        Msg_OpenMessage(*(s32*)(p + 0x2a4), 0x168, handle, talkRoom, pos, 4);
         *(s32*)(p + 0x240) = 12;
         return;
     }
     case 12:
-        fn_8022FE80(*(s32*)(p + 0x2a4), *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
+        PlayerMgr_OfferInteraction(*(s32*)(p + 0x2a4), *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
         if (!Talk_IsFinished(*(s32*)(p + 0x2a4), *(s32*)(p + 0x198))) {
             return;
         }
         if (*(u8*)(gGameContext + 0x7e) == 1) {
-            if (fn_8023061C(*(s32*)(p + 0x2a0), 0) == 1) {
+            if (Players_SetGroupHoldMode(*(s32*)(p + 0x2a0), 0) == 1) {
                 *(s32*)(p + 0x240) = 2;
             }
         } else if (fn_80230534(0) == 1) {

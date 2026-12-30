@@ -1037,8 +1037,8 @@ extern "C" s32 fn_80350974(u8* self) {
 extern const f32 lbl_80542628;
 extern const f32 lbl_8054262C;
 extern "C" s32 GetPlayerRoom(s32 player);
-extern "C" void fn_8022E088(s32 player, s32 idx, JGeometry::TVec3<f32>* out);
-extern "C" void fn_8022DF48(s32 player);
+extern "C" void Players_GetCollisionProbePosition(s32 player, s32 idx, JGeometry::TVec3<f32>* out);
+extern "C" void Players_MarkPlatformContact(s32 player);
 extern const f32 lbl_80542600;
 extern const f32 lbl_80542604;
 static inline f32 tu8034_sqrtf(f32 x) { // same shape as JGeometry::TUtilf::sqrt, on this file's literals
@@ -1069,7 +1069,7 @@ extern "C" s32 fn_80351020(u8* this_, s32 player) {
     margin = lbl_8054262C;
     for (s32 i = 0; i < 8; i++) {
         JGeometry::TVec3f pt;
-        fn_8022E088(player, i, &pt);
+        Players_GetCollisionProbePosition(player, i, &pt);
         pt -= *(JGeometry::TVec3f*)(this_ + 0xc);
         pt.z = zero;
         f32 a = JMath::atanTable_.atan2_(pt.y, pt.x);
@@ -1092,7 +1092,7 @@ extern "C" s32 fn_80351020(u8* this_, s32 player) {
             in = 1;
         }
         if (in) {
-            fn_8022DF48(player);
+            Players_MarkPlatformContact(player);
             return 1;
         }
     }

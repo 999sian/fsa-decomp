@@ -30,9 +30,9 @@ These are individual compiler matches, not fully linked clients. FSA counts each
 
 | Release | Code | Functions | Bytes left | Functions left | Build | Snapshot |
 | --- | ---: | ---: | ---: | ---: | --- | --- |
-| [USA (Rev 0)](docs/versions/G4SE01.md) | **97.72%** | 99.62% | 101,100 | 44 | Verified | 2026-12-30 |
-| [Japan](docs/versions/G4SJ01.md) | **89.44%** | 97.61% | 469,460 | 276 | Verified | 2026-12-30 |
-| [Europe](docs/versions/G4SP01.md) | **88.51%** | 97.09% | 522,756 | 337 | Verified | 2026-12-30 |
+| [USA (Rev 0)](docs/versions/G4SE01.md) | **97.92%** | 99.71% | 92,376 | 34 | Verified | 2026-12-30 |
+| [Japan](docs/versions/G4SJ01.md) | **89.46%** | 97.69% | 468,368 | 267 | Verified | 2026-12-30 |
+| [Europe](docs/versions/G4SP01.md) | **88.70%** | 97.18% | 514,032 | 327 | Verified | 2026-12-30 |
 | [Navi Trackers (Japan)](docs/versions/G4SJ01_NT.md) | **42.52%** | 70.87% | 1,159,964 | 2,366 | Verified | 2026-12-30 |
 
 ≥ marks a lower bound and ≤ an upper bound. Partial comparisons include unmeasured functions in the totals. Unverified means the snapshot has no recorded build verification.
@@ -47,12 +47,12 @@ Category snapshot from December 30, 2026.
 <!-- PROGRESS_START -->
 | Category | Matched Code | Matched Functions | Linked Files | Progress |
 | :--- | :--- | :--- | :--- | :--- |
-| **Overall** | **97.72%** (4,340,932 / 4,442,032 B) | **99.62%** (11,514 / 11,558 fns) | **458 / 970** | `███████████████` |
-| **Game Code** | **97.19%** (3,470,376 / 3,570,768 B) | **99.39%** (6,733 / 6,774 fns) | **105 / 575** | `███████████████` |
+| **Overall** | **97.92%** (4,349,656 / 4,442,032 B) | **99.71%** (11,524 / 11,558 fns) | **497 / 970** | `███████████████` |
+| **Game Code** | **97.43%** (3,479,100 / 3,570,768 B) | **99.54%** (6,743 / 6,774 fns) | **141 / 575** | `███████████████` |
 | **SDK Code** | **99.94%** (237,244 / 237,392 B) | **99.91%** (1,065 / 1,066 fns) | **174 / 178** | `███████████████` |
-| **JSystem Code** | **99.91%** (633,312 / 633,868 B) | **99.97%** (3,716 / 3,717 fns) | **179 / 217** | `███████████████` |
+| **JSystem Code** | **99.91%** (633,312 / 633,868 B) | **99.97%** (3,716 / 3,717 fns) | **182 / 217** | `███████████████` |
 
-*Fuzzy code matching stands at **99.92%** (includes near-matches).*
+*Fuzzy code matching stands at **99.95%** (includes near-matches).*
 <!-- PROGRESS_END -->
 
 ## Target Releases
@@ -188,6 +188,8 @@ See [NOTICE](NOTICE) for attribution and file-specific terms. [CC0](LICENSE) app
 **Before redistribution:** review the SDK ports identified in NOTICE, including GX and `vec`, and the provenance of any generated source. A public repository or attribution alone does not establish permission. The [decompdecomp usage guidance](https://github.com/decompteam/decompdecomp#use-it-responsibly) advises against publishing game code it produces. Keep that output private.
 
 ### Community Research & Tooling
+
+- **[sh1ftmaker / fsa](https://github.com/sh1ftmaker/fsa)**: Shared their work with permission to reuse it. Their section layouts, function names and compiler matching research helped identify source-link and code-generation improvements.
 
 - **[Zelda-FSA-Modding](https://github.com/Venomalia/Zelda-FSA-Modding)** (Venomalia et al.):
   Pioneering reverse engineering research on Four Swords Adventures, including `main.dol` string dumps, disc formats, file layouts, and `framework.dol` documentation (see [`docs/community_notes.md`](docs/community_notes.md)).

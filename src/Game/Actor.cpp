@@ -19,20 +19,26 @@
 #include "JSystem/JGeometry/Util.h"
 #include "std/math.h"
 struct JMathSinCos { f32 sin; f32 cos; };
-static inline f32 fn_801EEC98_sqrt(f32 mag)
-{
-    static const f64 _half = .5;
-    static const f64 _three = 3.0;
-    if (mag > 0.0f) {
+
+extern "C" const f32 lbl_8053F740; // 0.0f
+extern "C" const f64 lbl_8053F758; // 0.5
+extern "C" const f64 lbl_8053F760; // 3.0
+extern "C" const f64 lbl_8053F768; // 0.0
+
+// Keep the std::sqrtf refinement order, but load the constants from the retail .sdata2 slice.
+static inline f32 actorTargetSqrt(f32 mag) {
+    if (mag > lbl_8053F740) {
+        const f64 half = lbl_8053F758;
+        const f64 three = lbl_8053F760;
         f64 tmpd = __frsqrte(mag);
-        tmpd = tmpd * _half * (_three - (mag * (tmpd * tmpd)));
-        tmpd = tmpd * _half * (_three - (mag * (tmpd * tmpd)));
-        tmpd = tmpd * _half * (_three - (mag * (tmpd * tmpd)));
+        tmpd = half * tmpd * (three - (mag * (tmpd * tmpd)));
+        tmpd = half * tmpd * (three - (mag * (tmpd * tmpd)));
+        tmpd = half * tmpd * (three - (mag * (tmpd * tmpd)));
         return mag * tmpd;
-    } else if (mag < 0.0) {
-        return *(f32*)__float_nan;
-    } else if (fpclassify(mag) == 1) {
-        return *(f32*)__float_nan;
+    } else if (mag < lbl_8053F768) {
+        return NAN;
+    } else if (isnan(mag)) {
+        return NAN;
     } else {
         return mag;
     }
@@ -163,7 +169,6 @@ extern u8 gSaveSlots[];                  /* array of 0xC8-byte records, flags at
 extern "C" void fn_80134DE4(void* a, s32 b, s32 c);
 extern "C" void Area_GbaToTvPos(f32* a, f32* b);
 extern "C" void HitPlayerGroup(u32 i, s32 b, f32* p, void* d);
-extern "C" f32 lbl_8053F740;
 extern "C" const f32 lbl_8053F74C;
 extern "C" f32 lbl_8053F790;
 extern void* gGraphicsMgr;
@@ -178,7 +183,6 @@ extern "C" s32 DirectionToAngle(u32 x);
 extern "C" u8 lbl_8052EBC0[];
 extern "C" f32 lbl_8053F73C;
 extern "C" const f32 lbl_8053F7A4;
-extern f32 lbl_8053F740; /* 0.0 */
 extern f32 lbl_8053F744; /* 512.0 */
 
 extern f32 lbl_8053F750; /* 3.0 */
@@ -198,7 +202,7 @@ extern f32 lbl_80539D44[]; /* FLT_EPSILON */
 extern "C" void* Registry_GetSlotValueOrFallback(void* a, u32 b);
 extern "C" u8 fn_802D7804(void* mgr, u32 id, u32 flags);
 extern "C" s32 fn_802D7948(void* mgr);
-extern "C" s32 fn_80456334(void* a, void* b, u32 c);
+extern "C" s32 WaveController_StartSoundImpl(void* a, void* b, u32 c);
 extern f32 lbl_80539D44[];
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 extern "C" u32 lbl_8053F728;
@@ -217,7 +221,7 @@ extern "C" f64 lbl_8053F788;
 extern "C" f64 lbl_8053F798;
 s32 Map_GetTerrainAtPosition(void* a, int b);
 u8 fn_802DEB58();
-void fn_802F745C(void* a, void* b, void* c, void* d);
+void Sprite_DrawTexture(void* a, void* b, void* c, void* d);
 void PSMTXScale(void* a, f32 b, f32 c, f32 d);
 void PSMTXConcat(void* a, void* b, void* c);
 extern u16 lbl_8053F730[4];
@@ -349,7 +353,6 @@ static inline void actorNormalizeCollision(JGeometry::TVec3<f32>* normal) {
     normal->normalize();
 }
 extern u32 lbl_80469F78[];
-extern f32 lbl_8053F740;
 extern u32 lbl_80469F84[];
 extern u32 lbl_80469F90[];
 extern u32 lbl_80469F9C[];
@@ -2115,7 +2118,6 @@ fail:
 
 s32 DirectionToAngle(u32 x);
 u8 lbl_8052EBC0[];
-f32 lbl_8053F740;
 
 
 /* --- 0x801F11B4: teleport the actor onto its spawn point -------------------
@@ -2330,7 +2332,7 @@ static s32 slotTail(Actor* a, u32 code, u32 z) {
         }
     }
     u32 buf = code;
-    return fn_80456334(p, &buf, z);
+    return WaveController_StartSoundImpl(p, &buf, z);
 }
 
 /* Plays sound `soundId` at an actor. In GBA rooms (8+) it plays nothing unless the
@@ -2420,56 +2422,58 @@ static inline f32 normalizePlayerDir(Vec* out, const JGeometry::TVec3f& dir) {
 
 // As in Actor_GetNearestPlayerDir, onlyPlayer is 0 (all) or 1 to 4. This stricter search
 // also excludes grabbed players and returns zero if nobody qualifies.
-extern "C" void fn_801EE8F4(Actor* actor, Vec* outDirection, f32* outDistance, int onlyPlayer) {
-    f32 nearestDistSq = 0.0f;
-    JGeometry::TVec3f nearest;
-    JGeometry::TVec3f actorPos;
-    actorPos.x = actor->mPos.x;
-    actorPos.y = actor->mPos.y;
-    actorPos.z = actor->mPos.z;
-    nearest.setAll(0.0f);
-    actorPos.y = actor->mPos.y - actor->mPos.z;
+extern "C" void Actor_GetNearestTargetablePlayerDir(Actor* actor, Vec* outDirection, f32* outDistance, int playerNumber) {
+    // Find the toNearestPlayer targetable player among all players (0) or a single player (1-4).
+    // With no target the direction stays zero, but a distance-only query reads an uninitialized value.
+    f32 nearestDistSq;
+    JGeometry::TVec3f toNearestPlayer;
+    JGeometry::TVec3f projectedActorPos;
+    projectedActorPos.x = actor->mPos.x;
+    projectedActorPos.y = actor->mPos.y;
+    projectedActorPos.z = actor->mPos.z;
+    toNearestPlayer.setAll(0.0f);
+    projectedActorPos.y = actor->mPos.y - actor->mPos.z;
 
-    bool first = true;
+    bool needFirstTarget = true;
     for (int player = 0; player < 4; player++) {
-        if (onlyPlayer != 0) {
-            player = onlyPlayer - 1;
+        if (playerNumber != 0) {
+            player = playerNumber - 1;
         }
         if (Player_IsEnabled(player)) {
-            bool sameArea = false;
+            bool inRoomRange = false;
             if (ee8f4_eq(GetPlayerRoom(player), (s32)actor->mRoom) || ee8f4_t(actor, player)) {
-                sameArea = true;
+                inRoomRange = true;
             }
-            if (sameArea && !fn_80230188(player) && !Player_IsGrabbed(player) &&
+            if (inRoomRange && !fn_80230188(player) && !Player_IsGrabbed(player) &&
                 !fn_8022F478(player) && !fn_80236B50(player) && !fn_8022D534(player)) {
                 JGeometry::TVec3f toPlayer;
-                JMathInlineVEC::PSVECSubtract((const SDKVec*)&actor->field_1AC[player], &actorPos, &toPlayer);
-                if (first) {
-                    first = false;
+                JMathInlineVEC::PSVECSubtract((const SDKVec*)&actor->field_1AC[player], &projectedActorPos, &toPlayer);
+                if (needFirstTarget) {
+                    needFirstTarget = false;
                     nearestDistSq = toPlayer.squared();
-                    nearest.set(toPlayer);
+                    toNearestPlayer.set(toPlayer);
                 } else {
                     f32 distSq = toPlayer.squared();
                     if (distSq < nearestDistSq) {
                         nearestDistSq = distSq;
-                        nearest.set(toPlayer);
+                        toNearestPlayer.set(toPlayer);
                     }
                 }
             }
         }
-        if (onlyPlayer != 0) {
+        if (playerNumber != 0) {
             break;
         }
     }
 
-    if (outDirection != 0) {
-        nearest.z = 0.0f;
-        if (outDistance != 0) {
-            *outDistance = normalizePlayerDir(outDirection, nearest);
+    if (outDirection != NULL) {
+        toNearestPlayer.z = 0.0f;
+        if (outDistance != NULL) {
+            *outDistance = normalizePlayerDir(outDirection, toNearestPlayer);
         } else {
-            normalizePlayerDir(outDirection, nearest);
+            normalizePlayerDir(outDirection, toNearestPlayer);
         }
-    } else if (outDistance != 0) {
+    } else if (outDistance != NULL) {
         *outDistance = JGeometry::TUtilf::sqrt(nearestDistSq);
     }
 }
@@ -2490,7 +2494,7 @@ extern "C" void Actor_FindNearestPlayer(void* unused, s32 idx, u16* angOut, s32*
     u16 ang;
     s32 bestPri2;
     s32 bestPri1;
-    register s32 bestIdx;
+    s32 bestIdx;
     Actor* a = ActorPool_GetByHandle(GetActorPool(), idx);
     f32 bestDist = lbl_8053F754;
     ang = 0;
@@ -2546,12 +2550,12 @@ extern "C" void Actor_FindNearestPlayer(void* unused, s32 idx, u16* angOut, s32*
 
         if (mode == 0 || mode == 2) {
             if (lbl_8053F754 == bestDist) {
-                bestDist = fn_801EEC98_sqrt(dx * dx + dy * dy);
+                bestDist = actorTargetSqrt(dx * dx + dy * dy);
                 f32 angle = JMath::atanTable_.atan2_(-dx, -dy);
                 ang = (u16)(s32)(angle * lbl_8053F770);
                 bestIdx = i;
-            } else if (bestDist > fn_801EEC98_sqrt(dx * dx + dy * dy)) {
-                bestDist = fn_801EEC98_sqrt(dx * dx + dy * dy);
+            } else if (bestDist > actorTargetSqrt(dx * dx + dy * dy)) {
+                bestDist = actorTargetSqrt(dx * dx + dy * dy);
                 f32 angle = JMath::atanTable_.atan2_(-dx, -dy);
                 ang = (u16)(s32)(angle * lbl_8053F770);
                 bestIdx = i;
@@ -2560,7 +2564,7 @@ extern "C" void Actor_FindNearestPlayer(void* unused, s32 idx, u16* angOut, s32*
         if (mode == 1 || mode == 3) {
             if (!(mode == 3 && i == sel) && bestPri1 < fn_80236228(i)) {
                 bestPri1 = fn_80236228(i);
-                bestDist = fn_801EEC98_sqrt(dx * dx + dy * dy);
+                bestDist = actorTargetSqrt(dx * dx + dy * dy);
                 f32 angle = JMath::atanTable_.atan2_(-dx, -dy);
                 ang = (u16)(s32)(angle * lbl_8053F770);
                 bestIdx = i;
@@ -2569,7 +2573,7 @@ extern "C" void Actor_FindNearestPlayer(void* unused, s32 idx, u16* angOut, s32*
         if (mode == 4 || mode == 5) {
             if (!(mode == 5 && i == sel) && bestPri2 < fn_80237774(i)) {
                 bestPri2 = fn_80237774(i);
-                bestDist = fn_801EEC98_sqrt(dx * dx + dy * dy);
+                bestDist = actorTargetSqrt(dx * dx + dy * dy);
                 f32 angle = JMath::atanTable_.atan2_(-dx, -dy);
                 ang = (u16)(s32)(angle * lbl_8053F770);
                 bestIdx = i;
@@ -2940,7 +2944,7 @@ extern "C" void Actor_DrawShadow(s32 room, const f32* pos, const u8* actorDraw, 
             }
         } else {
             if (room < ACTOR_TV_ROOM_COUNT) {
-                fn_802F745C(*(void**)((u8*)gGraphicsMgr + 0x20), &spritePos, texture, &param);
+                Sprite_DrawTexture(*(void**)((u8*)gGraphicsMgr + 0x20), &spritePos, texture, &param);
             }
         }
     } else {
@@ -3021,7 +3025,7 @@ extern "C" void Actor_DrawTexture(Actor* __restrict actor, void* texture, const 
     pos.x += dx;
     pos.y += dy;
     pos.z += dz;
-    if ((s32)actor->mRoom < ACTOR_TV_ROOM_COUNT) fn_802F745C(*(void**)((u8*)gGraphicsMgr + 0x20), &pos, texture, &draw);
+    if ((s32)actor->mRoom < ACTOR_TV_ROOM_COUNT) Sprite_DrawTexture(*(void**)((u8*)gGraphicsMgr + 0x20), &pos, texture, &draw);
 }
 #pragma opt_lifetimes reset
 /* --- 0x801F02BC: build the actor's hit/query record and submit it ----------

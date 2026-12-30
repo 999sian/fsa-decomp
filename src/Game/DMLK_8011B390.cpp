@@ -188,7 +188,7 @@ extern "C" void Camera_AddFocusPoint(u8* view, u8* pos);
 extern "C" void fn_8011B3F0(u8* this_);
 extern "C" void fn_802303FC(s32 idx, f32* v, s32 flag);
 extern "C" Vec* GetPlayerPosition(s32 i);
-extern "C" void fn_801186B0(void* r, s32 v);
+extern "C" void DemoState_TryStart(void* r, s32 v);
 extern "C" void Actor_PlaySound(u8* this_, s32 id, s32 flag);
 extern "C" u8 Actor_HitOverlappingPlayers(u8* this_, s32 a, s32 b, s32 c);
 static inline void dmlkSetAll(f32* v) {
@@ -318,7 +318,7 @@ extern "C" void fn_8011C308(u8* this_) {
         break;
     case 22:
         if (*(u8*)GetDemoState() == 0) {
-            fn_801186B0(GetDemoState(), 0x12);
+            DemoState_TryStart(GetDemoState(), 0x12);
             u8* state = (u8*)GetDemoState();
             state[2] = true;
         }

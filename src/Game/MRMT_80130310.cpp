@@ -88,7 +88,7 @@ static inline void setState(u8* p, s32 s) {
         break;
     }
 }
-extern "C" s32 fn_8022FE80(s32 a, void* b, s32 c, s32 d, s32 e);
+extern "C" s32 PlayerMgr_OfferInteraction(s32 a, void* b, s32 c, s32 d, s32 e);
 extern "C" u8 fn_8038BD08(s32 a, u16 id, void* b, Vec* pos, s32 c);
 extern "C" void fn_80125C58(void* p, s32 x);
 
@@ -174,7 +174,7 @@ extern "C" u8 lbl_8049EA58[]; /* MrmtMessage[MRMT_MESSAGE_COUNT] */
 extern "C" void* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void* a, s32 b);
 extern "C" void fn_80125BF4(void);
-extern "C" u8 fn_803865B8(s32 idx);
+extern "C" u8 Msg_StepMessageWindow(s32 idx);
 extern "C" void Talk_TryFinish(s32 idx);
 #pragma optimization_level 3
 // Per-frame update of MRMT: waits for the room's switch, lines up the four players, then shows the
@@ -267,9 +267,9 @@ extern "C" void fn_801306BC(u8* this_) {
             screen[0x284] = 1;
             *(f32*)(screen + 0x28c) = lbl_8053CC8C;
         }
-        fn_8022FE80(0, (void*)self->mRoomId, self->mHandle, 1, 0);
+        PlayerMgr_OfferInteraction(0, (void*)self->mRoomId, self->mHandle, 1, 0);
         u8 closed;
-        if (fn_803865B8(0) == 0) {
+        if (Msg_StepMessageWindow(0) == 0) {
             closed = 0;
         } else {
             Talk_TryFinish(0);
@@ -350,7 +350,7 @@ extern "C" s32 fn_8013056C(char* p, s32 id, s32 mode, s32 val) {
     if (mode == 1) {
         which = *(s32*)(p + 0x234);
     }
-    fn_8022FE80(0, *(void**)(p + 4), which, 1, 0);
+    PlayerMgr_OfferInteraction(0, *(void**)(p + 4), which, 1, 0);
     void* room = *(void**)(p + 4);
     JGeometry::setTVec3f((const f32*)(p + 0xc), (f32*)&pos);
     if (fn_8038BD08(0, (u16)id, room, &pos, 0x22) != 0) {

@@ -27,7 +27,7 @@ void G4SP01_FinishJoyBusTransfer(void)
         case TRANSFER_MAP_C000:
             if (gClientState.mode)
                 gClientState.copyMaps = 0;
-            G4SP01_ExpandMetatilesTo31000();
+            G4SP01_ExpandLayer1Metatiles();
             break;
         case TRANSFER_MAP_E000:
             if (gClientState.mode)

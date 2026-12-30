@@ -33,7 +33,7 @@ extern const char* sOsinSaidTextureNames[];
 extern const char sOsinSobName[];
 extern "C" void* GetAreaManager(void);
 extern "C" void Map_DrawSpriteFrame(void* a, void* b, void* c, u32 d, void* e, f32 f, f32 g);
-extern "C" void fn_802F745C(void* a, void* b, void* c, void* d);
+extern "C" void Sprite_DrawTexture(void* a, void* b, void* c, void* d);
 extern "C" void Actor_SyncSpriteToGba(void* p, s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 
 
@@ -79,7 +79,7 @@ extern "C" void Osin_Draw(Osin* osin) {
         } else {
             void* texture = (*(ResMgr**)(gGameContext + GAME_UI_ARCHIVE))->vf18('TIMG', sOsinSaidTextureNames[osin->anim]);
             if ((s32)osin->mRoom < 8) {
-                fn_802F745C(*(void**)(gGraphicsMgr + 0x20), &osin->mPos, texture, 0);
+                Sprite_DrawTexture(*(void**)(gGraphicsMgr + 0x20), &osin->mPos, texture, 0);
             }
         }
     }
@@ -99,7 +99,7 @@ extern "C" u8 Actor_ResolveTerrainCollision(Actor*,s32,s32);
 extern "C" void Players_RegisterArea(void*,s32,s32);
 extern "C" u8 Player_IsEnabled(s32);
 extern "C" u8 Player_IsBeingCarried(s32);
-extern "C" u8 fn_8023B0F4(s32,void*,s32,s32,f32);
+extern "C" u8 Player_CheckAreaByIndex(s32,void*,s32,s32,f32);
 extern "C" s32 GetPlayerFormation(s32);
 extern "C" s32 fn_8022E970(s32);
 extern "C" u8 isSamePlayerGroup(s32,s32);
@@ -175,7 +175,7 @@ extern "C" void fn_803279D0(Osin* p) {
         p->players[3]=0;
         for(s32 i=0;i<4;i++) {
             if(Player_IsEnabled(i) && !Player_IsBeingCarried(i) && (offset=i+0x254, OSIN_BYTE(p,offset)==0)) {
-                OSIN_BYTE(p,offset)=fn_8023B0F4(i,&inset,p->field_04,0,0.0f);
+                OSIN_BYTE(p,offset)=Player_CheckAreaByIndex(i,&inset,p->field_04,0,0.0f);
                 if(OSIN_BYTE(p,offset)!=0 && GetPlayerPosition(i)->y<p->field_0C.y) {
                     if(GetPlayerFormation(i)==4) p->weight++;
                     else p->weight+=fn_8022E970(i);
@@ -224,7 +224,7 @@ extern "C" void fn_803279D0(Osin* p) {
                 for(s32 i=0;i<4;i++) {
                     if(fn_80233EDC(i)==1) break;
                     if(Player_IsEnabled(i) && !Player_IsBeingCarried(i)) {
-                        p->players[i]=fn_8023B0F4(i,&inset,p->field_04,0,0.0f);
+                        p->players[i]=Player_CheckAreaByIndex(i,&inset,p->field_04,0,0.0f);
                         if(p->players[i]!=0 && GetPlayerPosition(i)->y<=box.i.y) {
                             p->weight++;
                             if(fn_8023ED8C(i)) p->weight++;
@@ -289,7 +289,7 @@ extern "C" void fn_803279D0(Osin* p) {
         case 4:
             for(s32 i=0;i<4;i++) {
                 if(Player_IsEnabled(i) && !Player_IsBeingCarried(i)) {
-                    p->players[i]=fn_8023B0F4(i,&inset,p->field_04,0,0.0f);
+                    p->players[i]=Player_CheckAreaByIndex(i,&inset,p->field_04,0,0.0f);
                     if(p->players[i]!=0 && GetPlayerPosition(i)->y<=box.i.y) {
                         p->weight++;
                         if(fn_8023ED8C(i)) p->weight++;

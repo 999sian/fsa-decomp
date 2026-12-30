@@ -204,14 +204,13 @@ extern "C" f32 fn_80154378(f32);
 extern "C" void fn_80154590(void*, f32, f32, f32, f32);
 extern "C" s32 fn_801F2718(void*, u32);
 struct OctorokXY {
-    OctorokXY(f32 x_, f32 y_) {
-        x = x_;
-        y = y_;
+    OctorokXY(f32 x, f32 y) {
+        coords[0] = x;
+        coords[1] = y;
     }
-    f32 x;
-    f32 y;
+    f32 coords[2];
 };
-extern "C" u32 fn_80226998(const void* p, s32 layer);
+extern "C" u16 fn_80226998(f32* p, u32 layer);
 extern "C" u8 fn_8022517C(void* p, s32 layer);
 extern "C" u8 fn_802DEB58(void);
 extern "C" s32 ActorPool_ListOfTypeInRoom(void* pool, u32 type, s32 room, char** out, s32 exceptId);
@@ -233,21 +232,19 @@ extern f32 lbl_8053D398, lbl_8053D3A0, lbl_8053D3A8, lbl_8053D3AC, lbl_8053D3B0,
 extern f32 lbl_8053D3B8, lbl_8053D3BC, lbl_8053D3C8, lbl_8053D3CC, lbl_8053D3D0, lbl_8053D3D4;
 extern f32 lbl_8053D3DC, lbl_8053D3E0, lbl_8053D3E4, lbl_8053D3E8, lbl_8053D3EC, lbl_8053D3F0;
 extern f32 lbl_8053D3F8, lbl_8053D400, lbl_8053D404;
+struct OctorokBombVelocity : JGeometry::TVec3f {
+    OctorokBombVelocity(f32 x, f32 y, f32 z) { fn_801583D4(this, x, y, z); }
+};
+
 extern "C" void fn_80155B44(char* actor) {
-    char* list[1024]; // compiled
+    char* list[1024];
     JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)(actor + 0xc);
     JGeometry::TVec3<f32> shotVel;
     JGeometry::TVec3<f32> bombVel;
-    JGeometry::TVec3<f32> zeroVel;
-    JGeometry::TVec3<f32> dropVel;
-    JGeometry::TVec3<f32> vel0;
-    JGeometry::TVec3<f32> vel1;
-    JGeometry::TVec3<f32> vel2;
-    JGeometry::TVec3<f32> vel3;
     u16 angle = 0;
-    f32 dist = 0.0f;
+    f32 dist = lbl_8053D378;
     u8 hit = 0;
-    u8 flag = 1;
+    int allowPush = true;
     char* o;
     s32 idx;
     s32 i;
@@ -258,23 +255,15 @@ extern "C" void fn_80155B44(char* actor) {
     if (*(u16*)(self + 0x94) == 2) {
         if (*(u16*)(self + 0x2aa) == 0xffff) {
             if (!fn_802DCD0C(GetAreaManager())) {
-                f32 xy[2];
-                s32 room = *(s32*)(self + 0x4);
-                f32 y = *(f32*)(self + 0x10);
-                f32 x = *(f32*)(self + 0xc);
-                xy[0] = x;
-                xy[1] = y;
-                *(u16*)(self + 0x2aa) = fn_80226998(xy, room);
+                const u32 room = ((Actor*)self)->mRoom;
+                OctorokXY xy(*(f32*)(self + 0xc), *(f32*)(self + 0x10));
+                *(u16*)(self + 0x2aa) = fn_80226998(xy.coords, room);
             }
             return;
         } else {
-            f32 xy[2];
-            s32 room = *(s32*)(self + 0x4);
-            f32 y = *(f32*)(self + 0x10);
-            f32 x = *(f32*)(self + 0xc);
-            xy[0] = x;
-            xy[1] = y;
-            if (*(u16*)(self + 0x2aa) == (u16)fn_80226998(xy, room)) {
+            const u32 room = ((Actor*)self)->mRoom;
+            OctorokXY xy(*(f32*)(self + 0xc), *(f32*)(self + 0x10));
+            if (*(u16*)(self + 0x2aa) == fn_80226998(xy.coords, room)) {
                 return;
             }
             *(s32*)(self + 0x254) = 0x28;
@@ -290,7 +279,7 @@ extern "C" void fn_80155B44(char* actor) {
     const u32 mode = *(u32*)(self + 0x90);
     if (mode == 3 && (s32)getMapCellType(self + 0xc, *(s32*)(self + 0x4)) != 0x21 &&
         !fn_8022517C(self + 0xc, *(s32*)(self + 0x4))) {
-        *(f32*)(self + 0x298) = 1.0f;
+        *(f32*)(self + 0x298) = lbl_8053D37C;
         *(s32*)(self + 0x278) = 0;
         *(u16*)(self + 0x94) = 0;
         *(u32*)(self + 0xb0) = 0x12205;
@@ -301,12 +290,12 @@ extern "C" void fn_80155B44(char* actor) {
     }
     if (*(s32*)(self + 0x230) != 8 && *(s32*)(self + 0x230) != 0xb) {
         if (*(u32*)(self + 0x90) == 3) {
-            flag = 0;
+            allowPush = false;
         }
     } else {
-        flag = 0;
+        allowPush = false;
     }
-    if (fn_801F3D94(self, flag) != 0) {
+    if (fn_801F3D94(self, (u8)(s16)allowPush) != 0) {
         if (*(u32*)(self + 0x90) == 3) {
             *(f32*)(self + 0x3c) = *(f32*)(self + 0x40) = *(f32*)(self + 0x44) = 0.0f;
             *(f32*)(self + 0x2ac) = *(f32*)(self + 0x2b0) = *(f32*)(self + 0x2b4) = 0.0f;
@@ -319,22 +308,25 @@ extern "C" void fn_80155B44(char* actor) {
     if (*(s32*)(self + 0x230) != 8 && *(s32*)(self + 0x230) != 0xb) {
         if (*(s32*)(self + 0x254) == 0) {
             u32 kind = 'NULL';
-            char* bounds = self + 0x60;
             if (*(u32*)(self + 0x90) == 2 && *(s32*)(self + 0x258) == 0 && *(s32*)(self + 0x284) < 0) {
-                fn_80154590(bounds, -12.0f, -12.0f, 12.0f, 12.0f);
-                *(s32*)(self + 0x284) = fn_801F2718(self, 'HBMB');
-                fn_80154590(self + 0x60, -8.0f, -8.0f, 8.0f, 8.0f);
+                const f32 pickupMin = lbl_8053D388;
+                const f32 pickupMax = lbl_8053D38C;
+                fn_80154590(self + 0x60, pickupMin, pickupMin, pickupMax, pickupMax);
+                const s32 handle = fn_801F2718(self, 'HBMB');
+                const f32 normalMin = lbl_8053D390;
+                const f32 normalMax = lbl_8053D394;
+                *(s32*)(self + 0x284) = handle;
+                fn_80154590(self + 0x60, normalMin, normalMin, normalMax, normalMax);
                 idx = *(s32*)(self + 0x284);
                 if (idx >= 0) {
                     o = (char*)ActorPool_GetByHandle(GetActorPool(), idx);
                     if (o != 0) {
                         if (*(s32*)(o + 0x238) != 0 && *(u16*)(o + 0x94) == 0) {
-                            *(s32*)(self + 0x98) = ClassifyBamAngleToQuadrant((s32)(JMath::atanTable_.atan2_(*(f32*)(o + 0xc) - *(f32*)(self + 0xc), *(f32*)(o + 0x10) - *(f32*)(self + 0x10)) * *(const volatile f32*)&lbl_8053D398));
+                            *(s32*)(self + 0x98) = ClassifyBamAngleToQuadrant((s32)(JMath::atanTable_.atan2_(*(f32*)(o + 0xc) - *(f32*)(self + 0xc), *(f32*)(o + 0x10) - *(f32*)(self + 0x10)) * lbl_8053D398));
                             fn_801583E4(&pos.x, (f32*)(self + 0xc));
                             pos.x += lbl_8049FDA8[*(s32*)(self + 0x98) * 2];
                             pos.z += lbl_8049FDA8[*(s32*)(self + 0x98) * 2 + 1];
-                            fn_801583D4(&zeroVel, 0.0f, 0.0f, 0.0f);
-                            *(JGeometry::TVec3<f32>*)(o + 0x3c) = zeroVel;
+                            *(JGeometry::TVec3f*)(o + 0x3c) = OctorokBombVelocity(0.0f, 0.0f, 0.0f);
                             *(JGeometry::TVec3<f32>*)(o + 0xc) = pos;
                             *(u32*)(o + 0x90) = 6;
                             *(s32*)(o + 0x24c) = 0;
@@ -374,8 +366,7 @@ extern "C" void fn_80155B44(char* actor) {
                     if (idx >= 0) {
                         o = (char*)ActorPool_GetByHandle(GetActorPool(), idx);
                         if (o != 0) {
-                            fn_801583D4(&dropVel, 0.0f, 0.0f, 5.0f);
-                            *(JGeometry::TVec3<f32>*)(o + 0x3c) = dropVel;
+                            *(JGeometry::TVec3f*)(o + 0x3c) = OctorokBombVelocity(0.0f, 0.0f, lbl_8053D39C);
                         }
                         *(s32*)(self + 0x284) = -1;
                     }
@@ -426,7 +417,7 @@ extern "C" void fn_80155B44(char* actor) {
         } else if (*(s32*)(self + 0x23c) == 0) {
             *(f32*)(self + 0x2ac) = *(f32*)(self + 0x2b0) = *(f32*)(self + 0x2b4) = 0.0f;
             *(s32*)(self + 0x25c) = 0;
-            *(s32*)(self + 0x260) = (s32)(1.99f * fn_80154744()) + 1;
+            *(s32*)(self + 0x260) = (s32)(lbl_8053D3A8 * fn_80154744()) + 1;
             *(s32*)(self + 0x238) = 8;
             *(s32*)(self + 0x230) = 2;
         } else {
@@ -439,7 +430,7 @@ extern "C" void fn_80155B44(char* actor) {
             if (*(s32*)(self + 0x280) >= 0 && *(s32*)(self + 0x288) == 1) {
                 *(s32*)(self + 0x230) = 3;
             }
-            if (*(s32*)(self + 0x240) == 0 && dir == *(s32*)(self + 0x98) && dist <= 100.0f) {
+            if (*(s32*)(self + 0x240) == 0 && dir == *(s32*)(self + 0x98) && dist <= lbl_8053D3AC) {
                 *(s32*)(self + 0x230) = 3;
             }
         }
@@ -526,7 +517,7 @@ extern "C" void fn_80155B44(char* actor) {
                     break;
                 }
                 }
-                *(s32*)(self + 0x23c) = (s32)(50.0f * fn_80154744()) + 0x32;
+                *(s32*)(self + 0x23c) = (s32)(lbl_8053D3B4 * fn_80154744()) + 0x32;
                 *(s32*)(self + 0x25c) = 0;
                 *(s32*)(self + 0x238) = 8;
                 *(s32*)(self + 0x230) = 0;
@@ -534,7 +525,7 @@ extern "C" void fn_80155B44(char* actor) {
                 *(s32*)(self + 0x260) = *(s32*)(self + 0x260) - 1;
             }
         }
-        if (dir == lbl_8049FF58[(*(s32*)(self + 0x98) << 2) + *(s32*)(self + 0x25c)] && dist <= 100.0f) {
+        if (dir == lbl_8049FF58[(*(s32*)(self + 0x98) << 2) + *(s32*)(self + 0x25c)] && dist <= lbl_8053D3AC) {
             *(s32*)(self + 0x230) = 3;
         }
         *(s32*)(self + 0x274) = lbl_8049FF18[(*(s32*)(self + 0x98) << 2) + *(s32*)(self + 0x25c)];
@@ -550,12 +541,12 @@ extern "C" void fn_80155B44(char* actor) {
         *(s32*)(self + 0x238) = 0;
         *(s32*)(self + 0x23c) = 20;
         fn_801583E4(&pos.x, (f32*)(self + 0xc));
-        pos.y -= 16.0f;
+        pos.y -= lbl_8053D3B8;
         SpawnParticleEffect(*(s32*)(self + 0x4), &pos, 0x33b, 0, 1, 0, 0, 1, 1.0f);
         Actor_PlaySound(self, 0x40063, 0);
         Actor_PlaySound(self, 0x40009, 0);
-        *(s32*)(self + 0x23c) = (s32)(250.0f * fn_80154744()) + 250;
-        *(s32*)(self + 0x240) = (s32)(10.0f * ((f32)(*(s32*)(self + 0x27c) & 7) * fn_80154744())) + 70;
+        *(s32*)(self + 0x23c) = (s32)(lbl_8053D3BC * fn_80154744()) + 250;
+        *(s32*)(self + 0x240) = (s32)(lbl_8053D3C0 * ((f32)(*(s32*)(self + 0x27c) & 7) * fn_80154744())) + 70;
         if (dir != -1) {
             *(s32*)(self + 0x98) = dir;
         }
@@ -570,7 +561,7 @@ extern "C" void fn_80155B44(char* actor) {
         *(f32*)(self + 0x294) = 1.5f * *(f32*)(self + 0x2a4) + 0.2f * fn_80154744();
         *(s32*)(self + 0x230) = 4;
         if (*(s32*)(self + 0x280) == -2) {
-            *(s32*)(self + 0x240) = (s32)(100.0f * fn_80154744()) + 150;
+            *(s32*)(self + 0x240) = (s32)(lbl_8053D3AC * fn_80154744()) + 150;
             *(s32*)(self + 0x230) = 5;
             break;
         }
@@ -615,7 +606,7 @@ extern "C" void fn_80155B44(char* actor) {
                     f32 ex = *(f32*)(o + 0xc) - *(f32*)(self + 0xc);
                     ey = *(f32*)(o + 0x10) - *(f32*)(self + 0x10);
                     *(s32*)(self + 0x250) = (s32)((f32)(*(s32*)(self + 0x27c) & 7) * fn_80154744()) + 20;
-                    if (fn_80154378(ex * ex + ey * ey) > 40.0f) {
+                    if (fn_80154378(ex * ex + ey * ey) > lbl_8053D3CC) {
                         f32 heading = JMath::atanTable_.atan2_(ex, ey);
                         heading *= lbl_8053D398;
                         angle = (s32)heading;
@@ -626,7 +617,7 @@ extern "C" void fn_80155B44(char* actor) {
             *(f32*)(self + 0x2ac) = *(f32*)(self + 0x294) * JMath::sincosTable_.sinShort(angle);
             *(f32*)(self + 0x2b0) = *(f32*)(self + 0x294) * JMath::sincosTable_.cosShort(angle);
         }
-        if ((dist < 2.0f && *(s32*)(self + 0x244) == 0) || *(s32*)(self + 0x240) == 0) {
+        if ((dist < lbl_8053D3D8 && *(s32*)(self + 0x244) == 0) || *(s32*)(self + 0x240) == 0) {
             *(s32*)(self + 0x25c) = 0;
             *(f32*)(self + 0x2ac) = *(f32*)(self + 0x2b0) = *(f32*)(self + 0x2b4) = 0.0f;
             *(s32*)(self + 0x238) = 8;
@@ -659,7 +650,7 @@ extern "C" void fn_80155B44(char* actor) {
         *(f32*)(self + 0x2b0) = 1.5f * JMath::sincosTable_.cosShort(*(u16*)(self + 0x234));
         if (*(s32*)(self + 0x240) == 0) {
             *(s32*)(self + 0x238) = 20;
-            *(s32*)(self + 0x23c) = (s32)(50.0f * fn_80154744()) + 0x32;
+            *(s32*)(self + 0x23c) = (s32)(lbl_8053D3B4 * fn_80154744()) + 0x32;
             *(s32*)(self + 0x240) = (s32)((f32)(*(s32*)(self + 0x27c) & 7) * fn_80154744()) + 30;
             *(f32*)(self + 0x2ac) = *(f32*)(self + 0x2b0) = *(f32*)(self + 0x2b4) = 0.0f;
             *(s32*)(self + 0x230) = 0;
@@ -670,7 +661,7 @@ extern "C" void fn_80155B44(char* actor) {
             *(s32*)(self + 0x98) = dir;
         }
         idx = *(s32*)(self + 0x280);
-        if ((idx < 0 && (dist > 100.0f || dir < 0)) || (idx >= 0 && *(s32*)(self + 0x288) == 1)) {
+        if ((idx < 0 && (dist > lbl_8053D3AC || dir < 0)) || (idx >= 0 && *(s32*)(self + 0x288) == 1)) {
             *(s32*)(self + 0x230) = 0xb;
             break;
         }
@@ -699,7 +690,7 @@ extern "C" void fn_80155B44(char* actor) {
                 *(s32*)(self + 0x26c) = 0;
                 *(s32*)(self + 0x270) = 0;
                 *(s32*)(self + 0x238) = 20;
-                *(s32*)(self + 0x23c) = (s32)(50.0f * fn_80154744()) + 0x32;
+                *(s32*)(self + 0x23c) = (s32)(lbl_8053D3B4 * fn_80154744()) + 0x32;
                 *(s32*)(self + 0x240) = (s32)((f32)(*(s32*)(self + 0x27c) & 7) * fn_80154744()) + 30;
                 *(s32*)(self + 0x230) = 0;
             } else if (*(u32*)(self + 0x90) != 3) {
@@ -708,7 +699,7 @@ extern "C" void fn_80155B44(char* actor) {
                 *(s32*)(self + 0x240) = (s32)(70.0f * ((f32)(*(s32*)(self + 0x27c) & 7) * fn_80154744())) + 70;
                 *(s32*)(self + 0x230) = 4;
                 if (*(s32*)(self + 0x280) == -2) {
-                    *(s32*)(self + 0x240) = (s32)(100.0f * fn_80154744()) + 150;
+                    *(s32*)(self + 0x240) = (s32)(lbl_8053D3AC * fn_80154744()) + 150;
                     *(s32*)(self + 0x230) = 5;
                 }
             }
@@ -717,27 +708,27 @@ extern "C" void fn_80155B44(char* actor) {
             fn_801583E4(&pos.x, (f32*)(self + 0xc));
             switch (*(s32*)(self + 0x98)) {
             case 0:
-                pos.x += 2.0f;
+                pos.x += lbl_8053D3D8;
                 if (*(s32*)(self + 0x230) == 9) {
-                    pos.y -= 10.0f;
+                    pos.y -= lbl_8053D3C0;
                 } else {
-                    pos.y -= 4.0f;
+                    pos.y -= lbl_8053D3DC;
                 }
                 break;
             case 1:
-                pos.x -= 2.0f;
+                pos.x -= lbl_8053D3D8;
                 if (*(s32*)(self + 0x230) == 9) {
-                    pos.y -= 10.0f;
+                    pos.y -= lbl_8053D3C0;
                 } else {
-                    pos.y -= 4.0f;
+                    pos.y -= lbl_8053D3DC;
                 }
                 break;
             case 2:
-                pos.x -= 2.0f;
+                pos.x -= lbl_8053D3D8;
                 break;
             case 3:
-                pos.x += 2.0f;
-                pos.y -= 10.0f;
+                pos.x += lbl_8053D3D8;
+                pos.y -= lbl_8053D3C0;
                 break;
             }
             idx = Actor_CreateByID(GetActorPool(), 'OKTM', *(s32*)(self + 0x4), &pos, 1, -1, -1);
@@ -748,23 +739,23 @@ extern "C" void fn_80155B44(char* actor) {
                 if (o != 0) {
                     switch (*(s32*)(self + 0x98)) {
                     case 0:
-                        shotVel.x = 3.0f;
+                        shotVel.x = lbl_8053D3E0;
                         shotVel.y = 0.0f;
                         shotVel.z = 0.0f;
                         break;
                     case 1:
-                        shotVel.x = -3.0f;
+                        shotVel.x = lbl_8053D3E4;
                         shotVel.y = 0.0f;
                         shotVel.z = 0.0f;
                         break;
                     case 2:
                         shotVel.x = 0.0f;
-                        shotVel.y = 3.0f;
+                        shotVel.y = lbl_8053D3E0;
                         shotVel.z = 0.0f;
                         break;
                     case 3:
                         shotVel.x = 0.0f;
-                        shotVel.y = -3.0f;
+                        shotVel.y = lbl_8053D3E4;
                         shotVel.z = 0.0f;
                         break;
                     }
@@ -787,7 +778,7 @@ extern "C" void fn_80155B44(char* actor) {
         *(s32*)(self + 0x274) = lbl_8049FF98[(*(s32*)(self + 0x98) << 2) + *(s32*)(self + 0x25c)];
         break;
     case 7:
-        if (dist <= 40.0f) {
+        if (dist <= lbl_8053D3CC) {
             *(s32*)(self + 0x230) = 3;
         }
         break;
@@ -803,8 +794,8 @@ extern "C" void fn_80155B44(char* actor) {
         if (dir < 0) {
             break;
         }
-        if ((*(s32*)(self + 0x248) == 0 && dist < 80.0f && idx < 0) || (idx >= 0 && *(s32*)(self + 0x288) == 0)) {
-            SpawnParticleEffect(*(s32*)(self + 0x4), self + 0xc, 0x358, 0, 1, 0, 0, 1, 0.15f);
+        if ((*(s32*)(self + 0x248) == 0 && dist < lbl_8053D3E8 && idx < 0) || (idx >= 0 && *(s32*)(self + 0x288) == 0)) {
+            SpawnParticleEffect(*(s32*)(self + 0x4), self + 0xc, 0x358, 0, 1, 0, 0, 1, lbl_8053D3EC);
             *(s32*)(self + 0x278) = 0;
             *(u32*)(self + 0xb0) = 0x12202;
             Actor_PlaySound(self, 0x40067, 0);
@@ -813,7 +804,7 @@ extern "C" void fn_80155B44(char* actor) {
         break;
     case 0xa:
         ApproachClamped((f32*)(self + 0x298), 1.0f, 0.3f, 1.0f);
-        if (*(f32*)(self + 0x298) > 0.9f) {
+        if (*(f32*)(self + 0x298) > lbl_8053D3F0) {
             *(f32*)(self + 0x298) = 1.0f;
             *(s32*)(self + 0x270) = 0;
             *(s32*)(self + 0x230) = 9;
@@ -823,7 +814,7 @@ extern "C" void fn_80155B44(char* actor) {
         *(u32*)(self + 0xb0) = 0x4000000;
         ApproachClamped((f32*)(self + 0x298), 0.0f, 0.3f, 1.0f);
         if (*(f32*)(self + 0x298) < 0.1f) {
-            SpawnParticleEffect(*(s32*)(self + 0x4), self + 0xc, 0x358, 0, 1, 0, 0, 1, 0.15f);
+            SpawnParticleEffect(*(s32*)(self + 0x4), self + 0xc, 0x358, 0, 1, 0, 0, 1, lbl_8053D3EC);
             Actor_PlaySound(self, 0x40067, 0);
             *(f32*)(self + 0x298) = 0.1f;
             *(s32*)(self + 0x248) = 10;
@@ -846,7 +837,7 @@ extern "C" void fn_80155B44(char* actor) {
         ApproachClamped((f32*)(self + 0x10), *(f32*)(self + 0x2bc), 0.1f, 0.5f);
         f32 dx = *(f32*)(self + 0xc) - *(f32*)(self + 0x2b8);
         f32 dy = *(f32*)(self + 0x10) - *(f32*)(self + 0x2bc);
-        if (*(s32*)(self + 0x23c) == 0 && fn_80154378(dx * dx + dy * dy) < 2.0f) {
+        if (*(s32*)(self + 0x23c) == 0 && fn_80154378(dx * dx + dy * dy) < lbl_8053D3D8) {
             if (*(u32*)(self + 0x90) == 2) {
                 if (*(s32*)(self + 0x274) != 0x14) {
                     Actor_PlaySound(self, 0x4001a, 0);
@@ -868,7 +859,7 @@ extern "C" void fn_80155B44(char* actor) {
                 }
                 return;
             } else {
-                *(f32*)(self + 0x2a0) -= 0.02f;
+                *(f32*)(self + 0x2a0) -= lbl_8053D3F8;
                 if (*(f32*)(self + 0x2a0) < 0.1f) {
                     if (*(u8*)(self + 0x2a8) == 1) {
                         SpawnParticleEffect(*(s32*)(self + 0x4), self + 0xc, 0x2a9, -1, 1, 0, 0, 1, 1.0f);
@@ -915,7 +906,7 @@ extern "C" void fn_80155B44(char* actor) {
     case 0xf:
         if (*(s32*)(self + 0x260) == 0) {
             if (*(s32*)(self + 0x23c) == 0 && dir == lbl_8049FE78[(*(s32*)(self + 0x98) << 2) + *(s32*)(self + 0x25c)] &&
-                dist <= 100.0f) {
+                dist <= lbl_8053D3AC) {
                 *(s32*)(self + 0x98) = dir;
                 *(s32*)(self + 0x238) = 0xf;
                 *(s32*)(self + 0x23c) = 0;
@@ -956,37 +947,33 @@ extern "C" void fn_80155B44(char* actor) {
                 idx = *(s32*)(self + 0x284);
                 if (idx >= 0) {
                     char* bomb = (char*)ActorPool_GetByHandle(GetActorPool(), idx);
-                    f32 spd = 1.4f + fn_80154744();
+                    f32 spd = lbl_8053D3FC + fn_80154744();
                     if (bomb != 0) {
                         if (*(s32*)(gGameSharedState + SHARED_STAGE) == 0 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 3) {
                             s32 row = *(s32*)(self + 0x290) * 4;
                             bombVel.x = lbl_804A0008[row + *(s32*)(self + 0x98)][0];
-                            if (777.0f == bombVel.x) {
+                            if (lbl_8053D400 == bombVel.x) {
                                 bombVel.x = spd;
                                 if (*(s32*)(self + 0x98) == 1) {
-                                    bombVel.x *= -1.0f;
+                                    bombVel.x *= lbl_8053D404;
                                 }
                             }
                             bombVel.y = lbl_804A0008[row + *(s32*)(self + 0x98)][1];
-                            bombVel.z = 3.0f;
+                            bombVel.z = lbl_8053D3E0;
                             *(JGeometry::TVec3<f32>*)(bomb + 0x3c) = bombVel;
                         } else {
                             switch (*(s32*)(self + 0x98)) {
                             case 0:
-                                fn_801583D4(&vel0, spd, 0.0f, 3.0f);
-                                *(JGeometry::TVec3<f32>*)(bomb + 0x3c) = vel0;
+                                *(JGeometry::TVec3f*)(bomb + 0x3c) = OctorokBombVelocity(spd, 0.0f, lbl_8053D3E0);
                                 break;
                             case 1:
-                                fn_801583D4(&vel1, -spd, 0.0f, 3.0f);
-                                *(JGeometry::TVec3<f32>*)(bomb + 0x3c) = vel1;
+                                *(JGeometry::TVec3f*)(bomb + 0x3c) = OctorokBombVelocity(-spd, 0.0f, lbl_8053D3E0);
                                 break;
                             case 2:
-                                fn_801583D4(&vel2, 0.0f, spd, 3.0f);
-                                *(JGeometry::TVec3<f32>*)(bomb + 0x3c) = vel2;
+                                *(JGeometry::TVec3f*)(bomb + 0x3c) = OctorokBombVelocity(0.0f, spd, lbl_8053D3E0);
                                 break;
                             case 3:
-                                fn_801583D4(&vel3, 0.0f, -spd, 3.0f);
-                                *(JGeometry::TVec3<f32>*)(bomb + 0x3c) = vel3;
+                                *(JGeometry::TVec3f*)(bomb + 0x3c) = OctorokBombVelocity(0.0f, -spd, lbl_8053D3E0);
                                 break;
                             }
                         }

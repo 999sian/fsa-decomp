@@ -1133,13 +1133,13 @@ dolphin/gba/GBAKey.c:
 Game/tu_80455CA4.cpp:
 	extab       start:0x80005698 end:0x800056FC
 	extabindex  start:0x800119B4 end:0x80011A2C
-	.text       start:0x80077204 end:0x80079198
+	.text       start:0x80077204 end:0x800791A0
 	.ctors      start:0x8045C948 end:0x8045C94C
 
 Game/tu_80457C08.cpp:
 	extab       start:0x800056FC end:0x80005704
 	extabindex  start:0x80011A2C end:0x80011A38
-	.text       start:0x80079198 end:0x8007938C
+	.text       start:0x800791A0 end:0x8007938C
 	.ctors      start:0x8045C94C end:0x8045C950
 
 Game/tu_80457DFC.cpp:
@@ -1151,19 +1151,19 @@ Game/tu_80457DFC.cpp:
 Game/tu_8045A640.cpp:
 	extab       start:0x80005870 end:0x800058C8
 	extabindex  start:0x80011B7C end:0x80011C00
-	.text       start:0x8007BB78 end:0x8007C524
+	.text       start:0x8007BB78 end:0x8007C544
 	.ctors      start:0x8045C954 end:0x8045C958
 
 Game/tu_8045B010.cpp:
 	extab       start:0x800058C8 end:0x800058F0
 	extabindex  start:0x80011C00 end:0x80011C3C
-	.text       start:0x8007C524 end:0x8007CC6C
+	.text       start:0x8007C544 end:0x8007CC74
 	.ctors      start:0x8045C958 end:0x8045C95C
 
 Game/tu_8045B6F0.cpp:
 	extab       start:0x800058F0 end:0x800058F8
 	extabindex  start:0x80011C3C end:0x80011C48
-	.text       start:0x8007CC6C end:0x8007D000
+	.text       start:0x8007CC74 end:0x8007D000
 	.ctors      start:0x8045C95C end:0x8045C960
 
 Game/tu_8045ba84.cpp:

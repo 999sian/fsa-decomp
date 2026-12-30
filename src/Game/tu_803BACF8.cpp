@@ -515,15 +515,14 @@ static inline void saveSetStatus(CARDFileInfo* fileInfo) {
 #pragma opt_propagation off
 extern "C" s32 fn_803BBF08(SaveCardFile* file, void* src, s32 unused, s32 size) {
 
-    s32 length = size;
+    const void* data = src;
 
     s32 result;
     OSCalendarTime cal;
     CARDStat stat;
     CARDStat status;
     bool valid;
-    u32 chk0;
-    u32 chk1;
+    s32 chk0, chk1;
 
 
     snprintf((char*)saveBanner + 0x1c00, 0x20, "Four Swords Adventures");
@@ -569,8 +568,8 @@ extern "C" s32 fn_803BBF08(SaveCardFile* file, void* src, s32 unused, s32 size) 
     u16* buf1 = (u16*)saveBlock1;
     *buf0 = 0;
     *buf1 = 0;
-    memcpy((u8*)buf0 + 0xa, src, length);
-    memcpy((u8*)buf1 + 0xa, src, length);
+    memcpy((u8*)buf0 + 0xa, data, size);
+    memcpy((u8*)buf1 + 0xa, data, size);
     memcpy((u8*)buf0 + 0x262, saveData0, 0x1d4c);
     memcpy((u8*)buf1 + 0x262, saveData1, 0x1d4c);
     ((u8*)buf0)[2] = ((u8*)buf1)[2] = gGameSharedState[0x245];

@@ -70,7 +70,7 @@ extern "C" u8 fn_802300EC(void);
 extern "C" void* GetActorPool(void);
 extern "C" s32 ActorPool_FindFirstOfType(void*, u32);
 extern "C" void* ActorPool_GetByHandle(void*, s32);
-extern "C" u8 fn_8038AD24(s32, u16, void*, s32, JGeometry::TVec3f, s32);
+extern "C" u8 Msg_OpenMessage(s32, u16, void*, s32, JGeometry::TVec3f, s32);
 extern "C" void fn_8022FF8C(s32, void*, s32, void*, s32, s32);
 extern "C" u8 Talk_IsFinished(s32, void*);
 extern "C" u8 Talk_TryFinish(s32);
@@ -141,7 +141,7 @@ extern "C" void fn_80108568(DealActor* this_) {
             }
             void* room = this_->mRoomHandle;
             s32 player = this_->mRoomId;
-            if (fn_8038AD24(slot, msg, room, player, this_->mPos, 0x28)) {
+            if (Msg_OpenMessage(slot, msg, room, player, this_->mPos, 0x28)) {
                 this_->mTalkingPlayer = slot;
                 this_->mState = 1;
             }

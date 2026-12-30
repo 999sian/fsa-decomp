@@ -1,5 +1,6 @@
 // TU 0x802f032c-0x802f184c (actor SWDL).
 // Function bodies from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
+#include "Game/WaveController.h"
 #include "Game/esd/types.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JMath/JMath.h"
@@ -420,13 +421,6 @@ extern "C" void* fn_802F14B4(void* this_, short how) {
 
 
 
-class WaveController {
-public:
-    WaveController(s32 a, s32 b, s32 c);
-    ~WaveController();
-private:
-    unsigned char pad[0x5c];
-};
 
 extern "C" u8 Glwp_GetAmbientEffectGroupByte(void);
 extern "C" s32 fn_80237060(s32 arg);

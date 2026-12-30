@@ -92,7 +92,7 @@ extern "C" void* fn_80438540(LimtActor* this_, s16 freeFlag) {
 }
 
 extern "C" void* GetSharedArchiveResource(u32 type, const char* name);
-extern "C" void fn_802F745C(void* mgr, void* pos, void* tex, LimtDrawParam* prm);
+extern "C" void Sprite_DrawTexture(void* mgr, void* pos, void* tex, LimtDrawParam* prm);
 extern "C" char* gGraphicsMgr;
 extern const char* lbl_804B1738[];
 
@@ -122,7 +122,7 @@ extern "C" void fn_804385A0(LimtActor* this_) {
     prm.mMtx = mtx;
     void* tex = GetSharedArchiveResource('TIMG', lbl_804B1738[this_->mCountStep]);
     if (this_->mRoomId < 8) {
-        fn_802F745C(*(void**)(gGraphicsMgr + 0x20), &this_->mPos, tex, &prm);
+        Sprite_DrawTexture(*(void**)(gGraphicsMgr + 0x20), &this_->mPos, tex, &prm);
     }
 }
 

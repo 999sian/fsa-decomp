@@ -21,7 +21,7 @@ struct Rupy : Actor {
     /* 0x25C */ s32 field_25C;
     /* 0x260 */ s32 mHasBounced;
     /* 0x264 */ s32 mCollector;       // player who picked it up, or -1
-    /* 0x268 */ s32 mKind;            // 0-11; what it's worth is in lbl_804719D8
+    /* 0x268 */ s32 mKind;            // 0-11; what it's worth is in sRupyValueByKind
     /* 0x26C */ s32 mTarget;          // actor handle for RUPY_FLY_TO_TARGET
     /* 0x270 */ s32 mBobAngle;
     /* 0x274 */ s32 mAppearTimer;

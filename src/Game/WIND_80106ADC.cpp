@@ -3,6 +3,7 @@
 // swapped vs f2/f0 when computing the room-centre position).
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
 #include "types.h"
+#include "Game/WaveController.h"
 
 // ---- shared declarations
 extern "C" void __dt__5ActorFv(void* this_, int flag);
@@ -160,17 +161,10 @@ extern "C" void fn_80106C84(u8* this_) {
     *(s32*)(this_ + 0x23C) += 1;
 }
 
-// ---- from Game/fn_80106EB0.cpp
+extern "C" void* WaveController_StartSoundImpl(WaveController*, JAISoundID, u32);
 
-extern "C" s32 fn_80456334(s32 a, void* ptr, s32 zero);
-
-// fn_80106EB0(a, ptr): a small thunk - dereferences the first word of
-// ptr into a stack temp and calls fn_80456334(a, &temp, 0). Reads as
-// an "unwrap and forward" helper, likely a virtual-call trampoline or
-// a param-adapter for fn_80456334.
-extern "C" s32 fn_80106EB0(s32 a, void* ptr) {
-    s32 temp = *(s32*)ptr;
-    return fn_80456334(a, &temp, 0);
+JAISoundHandle* WaveController::startSound(JAISoundID id) {
+    return (JAISoundHandle*)WaveController_StartSoundImpl(this, id, 0);
 }
 
 // ---- fn_80106EE0: init (spawns the wind effect at the room centre)
@@ -255,13 +249,6 @@ struct Actor {
     ~Actor();
 };
 
-class WaveController {
-public:
-    WaveController(s32 a, s32 b, s32 c);
-    ~WaveController();
-private:
-    unsigned char pad[0x5c];
-};
 
 extern void* lbl_8049CC98[];
 

@@ -49,26 +49,27 @@ void TProcessor::do_reset_(const char*) { }
 
 bool TProcessor::do_setBegin_isReady_() const { return true; }
 
-void TProcessor::do_tag_(u32 tag, const void* data, u32 size) {
+// Dispatch system commands, insert text, or start a selection using the tag's offset width.
+void TProcessor::do_tag_(u32 tag, const void* payload, u32 size) {
     int group = data::getTagGroup(tag);
     int code = data::getTagCode(tag);
     switch (group) {
-    case 0xFF:
-        if (do_systemTagCode(code, data, size) == false) {
-            do_systemTagCode_(code, data, size);
+    case data::TagGroup_System:
+        if (do_systemTagCode(code, payload, size) == false) {
+            do_systemTagCode_(code, payload, size);
         }
         break;
-    case 0xFE:
+    case data::TagGroup_Word:
         stack_pushCurrent(on_word(code));
         break;
-    case 0xFD:
+    case data::TagGroup_MessageIndex:
         stack_pushCurrent(on_message_limited(code));
         break;
-    case 0xF6:
-        on_select_begin(&process_onSelect_limited_, data, (const char*)data + size, code);
+    case data::TagGroup_SelectOffset16:
+        on_select_begin(&process_onSelect_limited_, payload, (const char*)payload + size, code);
         break;
-    case 0xF5:
-        on_select_begin(&process_onSelect_, data, (const char*)data + size, code);
+    case data::TagGroup_SelectOffset32:
+        on_select_begin(&process_onSelect_, payload, (const char*)payload + size, code);
         break;
     }
 }

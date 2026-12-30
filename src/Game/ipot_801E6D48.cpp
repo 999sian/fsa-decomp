@@ -12,7 +12,7 @@ extern "C" void __dl__FPv(void* this_);
 extern void* lbl_804A61C8[];
 extern void* lbl_804A4808[];
 extern void* lbl_8049CC34[];
-extern "C" void fn_80210630(void* this_, s32 flag18, s32 zero1, s32 zero2, s32 extra);
+extern "C" void Actor_DrawBakudanOrAtari(void* this_, s32 flag18, s32 zero1, s32 zero2, s32 extra);
 extern "C" void fn_801CDD58(void* this_);
 extern "C" void* fn_801E9AFC();
 extern "C" s32 fn_801EA6D8(void* entryPtr, u32 variant, s32 id);
@@ -105,7 +105,7 @@ extern "C" void fn_801E6F28(void* this_) {
     if (*(s32*)((char*)this_ + 0x248) == 2) {
         extra = (s32)*(f32*)((char*)this_ + 0x2a8);
     }
-    fn_80210630(this_, (flags >> 13) & 1, 0, 0, extra);
+    Actor_DrawBakudanOrAtari(this_, (flags >> 13) & 1, 0, 0, extra);
 }
 
 extern "C" void fn_801E6F80(void* this_) {

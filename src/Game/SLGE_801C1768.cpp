@@ -13,7 +13,7 @@ extern "C" void ReleaseEmitter(void* p);
 extern "C" void fn_8021FAB8(u8* p, s32 n);
 extern "C" void __dt__5ActorFv(u8* this_, s32 flags);
 extern "C" void __dl__FPv(void* p);
-extern "C" void fn_802F745C(void* a, void* b, void* c, void* d);
+extern "C" void Sprite_DrawTexture(void* a, void* b, void* c, void* d);
 extern "C" u32 gGraphicsMgr;
 
 extern "C" s32 RandomInt(s32 n);
@@ -108,7 +108,7 @@ extern "C" void fn_801C1918(u8* this_) {
         *(s8*)&rec.b1d = -2;
         void* res = *(void**)(this_ + SLGE_OFFSET(0x2d4));
         if (*(s32*)(this_ + 4) < 8) {
-            fn_802F745C(*(void**)(gGraphicsMgr + 0x20), this_ + 0xc, res, &rec);
+            Sprite_DrawTexture(*(void**)(gGraphicsMgr + 0x20), this_ + 0xc, res, &rec);
         }
     }
 }

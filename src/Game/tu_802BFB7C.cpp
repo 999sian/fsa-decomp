@@ -374,12 +374,12 @@ extern "C" void Lsti_PushOutOfPlayers(char* self) {
 extern "C" f32 lbl_80540C60;
 extern "C" f32 lbl_80540C68;
 extern "C" s32 FindPlayerInBox(f32* box, s32 room, s32 zero, f32 z = lbl_80540C40);
-extern "C" void fn_8022FE80(s32 a, s32 room, s32 handle, s32 d, s32 e);
+extern "C" void PlayerMgr_OfferInteraction(s32 a, s32 room, s32 handle, s32 d, s32 e);
 extern "C" BOOL Talk_IsFinished(s32 a, s32 b);
-extern "C" BOOL fn_8023061C(s32 a, s32 b);
+extern "C" BOOL Players_SetGroupHoldMode(s32 a, s32 b);
 extern "C" BOOL fn_80230534(s32 a);
 extern "C" void Actor_Deactivate(char* p);
-extern "C" void fn_8038AD24(s32 a, s32 b, s32 c, s32 d, void* e, s32 f);
+extern "C" void Msg_OpenMessage(s32 a, s32 b, s32 c, s32 d, void* e, s32 f);
 extern "C" void SpawnParticleEffect(s32 room, void* pos, f32 f, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void Actor_PlaySound(char* p, s32 id, s32 zero);
 extern "C" BOOL fn_802DE9A0(void);
@@ -485,12 +485,12 @@ extern "C" void fn_802C07DC(char* p) {
                         }
                         if (*(u8*)(gGameContext + 0x7e) == 1) {
                             if ((u8)fn_802308E0(*(s32*)(p + 0x260)) == 1) {
-                                fn_8022FE80(*(s32*)(p + 0x25c), *(s32*)(p + 4), *(s32*)(p + 0x198), 0, 0);
+                                PlayerMgr_OfferInteraction(*(s32*)(p + 0x25c), *(s32*)(p + 4), *(s32*)(p + 0x198), 0, 0);
                                 *(s32*)(p + 0x230) = 2;
                                 return;
                             }
                         } else if (fn_8023077C() == 1) {
-                            fn_8022FE80(*(s32*)(p + 0x25c), *(s32*)(p + 4), *(s32*)(p + 0x198), 0, 0);
+                            PlayerMgr_OfferInteraction(*(s32*)(p + 0x25c), *(s32*)(p + 4), *(s32*)(p + 0x198), 0, 0);
                             *(s32*)(p + 0x230) = 2;
                             return;
                         }
@@ -561,22 +561,22 @@ extern "C" void fn_802C07DC(char* p) {
         }
         break;
     case 2:
-        fn_8022FE80(*(s32*)(p + 0x25c), *(s32*)(p + 4), *(s32*)(p + 0x198), 0, 0);
+        PlayerMgr_OfferInteraction(*(s32*)(p + 0x25c), *(s32*)(p + 4), *(s32*)(p + 0x198), 0, 0);
         {
             s32 handle = *(s32*)(p + 0x198);
             s32 area = *(s32*)(p + 4);
             position = *(JGeometry::TVec3<f32>*)(p + 0xc);
-            fn_8038AD24(*(s32*)(p + 0x25c), 0x151, handle, area, &position, 4);
+            Msg_OpenMessage(*(s32*)(p + 0x25c), 0x151, handle, area, &position, 4);
         }
         *(s32*)(p + 0x230) = 3;
         break;
     case 3:
-        fn_8022FE80(*(s32*)(p + 0x25c), *(s32*)(p + 4), *(s32*)(p + 0x198), 0, 0);
+        PlayerMgr_OfferInteraction(*(s32*)(p + 0x25c), *(s32*)(p + 4), *(s32*)(p + 0x198), 0, 0);
         if (!(u8)Talk_IsFinished(*(s32*)(p + 0x25c), *(s32*)(p + 0x198))) {
             return;
         }
         if (*(u8*)(gGameContext + 0x7e) == 1) {
-            if ((u8)fn_8023061C(*(s32*)(p + 0x260), 0) == 1) {
+            if ((u8)Players_SetGroupHoldMode(*(s32*)(p + 0x260), 0) == 1) {
                 *(s32*)(p + 0x230) = 0;
             }
         } else {

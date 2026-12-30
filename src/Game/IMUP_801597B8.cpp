@@ -260,9 +260,9 @@ extern "C" void PlayPlayerSoundByIndex(s32 h, s32 id);
 extern "C" void fn_801F6718(void* a, void* b, s32 c, void* d, s32 e, s32 f);
 extern "C" void* PlayerIndexToPadChannel(s32 i);
 extern "C" void* Pad_GetTriggeredButtons(void* p, void* q, s32 n);
-extern "C" u8 fn_803865B8(s32 h);
+extern "C" u8 Msg_StepMessageWindow(s32 h);
 extern "C" u8 Talk_TryFinish(s32 h);
-extern "C" u8 fn_8023061C(void* h, s32 n);
+extern "C" u8 Players_SetGroupHoldMode(void* h, s32 n);
 extern "C" u8 fn_80230224(s32 h, s32 n);
 extern "C" u8 fn_80230534(s32 n);
 extern "C" void fn_8037E8D4(s32 h);
@@ -529,7 +529,7 @@ extern "C" void fn_8015A374(char* this_) {
     case 1:
         if (*(s32*)(this_ + 0x238) <= 0) {
             if (*(s32*)(this_ + 0x26c) != 0) {
-                if (*(s32*)(this_ + 0x25c) != 0 || fn_803865B8(*(s32*)(this_ + 0x250))) {
+                if (*(s32*)(this_ + 0x25c) != 0 || Msg_StepMessageWindow(*(s32*)(this_ + 0x250))) {
                     ((FSAVirtBase*)this_)->m7();
                 }
                 break;
@@ -551,7 +551,7 @@ extern "C" void fn_8015A374(char* this_) {
                 if (gGameContext[0x7e] == 1) {
                     if (Talk_TryFinish(*(s32*)(this_ + 0x24c))) {
                         if (*(s32*)(this_ + 0x268) != 0) {
-                            if (fn_8023061C(*(void**)(this_ + 0x274), 0) == 1) {
+                            if (Players_SetGroupHoldMode(*(void**)(this_ + 0x274), 0) == 1) {
                                 ((FSAVirtBase*)this_)->m7();
                             }
                         } else {
@@ -595,7 +595,7 @@ extern "C" void fn_8015A374(char* this_) {
             if (gGameContext[0x7e] == 1) {
                 if (Talk_TryFinish(*(s32*)(this_ + 0x24c))) {
                     if (*(s32*)(this_ + 0x268) != 0) {
-                        if (fn_8023061C(*(void**)(this_ + 0x274), 0) == 1) {
+                        if (Players_SetGroupHoldMode(*(void**)(this_ + 0x274), 0) == 1) {
                             ((FSAVirtBase*)this_)->m7();
                             break;
                         }

@@ -91,7 +91,7 @@ extern "C" void PlayPlayerSoundByIndex(s32 player, s32 id);
 extern "C" void fn_80230BF4(s32 a, s32 b);
 extern "C" void SetPlayerPoseAtPosition(s32 i, JGeometry::TVec3<f32>* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void DemoState_PauseClock(void*);
-extern "C" void fn_801183BC(void*);
+extern "C" void DemoState_ResumeClock(void*);
 extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
 extern "C" void fn_801D1F14(void*, f32);
 extern "C" void* SpawnParticleEffect(s32, void*, s32, s32, s32, s32, s32, s32, f32);
@@ -244,7 +244,7 @@ extern "C" void fn_80117074(char* actor, s32 nextState) {
         break;
     }
     case 6:
-        fn_801183BC(GetDemoState());
+        DemoState_ResumeClock(GetDemoState());
         break;
     case 7: {
         burstOrigin = &burstPosition;
@@ -351,14 +351,14 @@ extern "C" s32 fn_8023561C(s32 i);
 extern "C" s32 Player_GetFacingByIndex(s32 i);
 extern "C" void Actor_FindNearestPlayer(char* p, s32 h, s32* a, s32* b, f32* c, s32* d, s32 e, s32 f);
 extern "C" void fn_8023077C(void);
-extern "C" void fn_8022FE80(s32 a, s32 room, s32 h, s32 b, s32 c);
+extern "C" void PlayerMgr_OfferInteraction(s32 a, s32 room, s32 h, s32 b, s32 c);
 extern "C" void Talk_GetRequestingPlayer(s32 h);
 extern "C" u8 fn_8038BD08(s32 a, s32 id, s32 room, f32* v, s32 c);
-extern "C" s32 fn_803865B8(s32 a);
+extern "C" s32 Msg_StepMessageWindow(s32 a);
 extern "C" s32 fn_8037EFB4(s32 a);
 extern "C" void Talk_IsFinished(s32 a, s32 h);
 extern "C" void fn_80230534(s32 a);
-extern "C" void fn_801186B0(void* p, s32 n);
+extern "C" void DemoState_TryStart(void* p, s32 n);
 extern "C" void Actor_PlaySound(char* p, s32 a, s32 b);
 extern "C" void fn_801D1C18(void* p);
 extern "C" void fn_802303FC(s32 i, JGeometry::TVec3<f32>* v, s32 c);
@@ -492,7 +492,7 @@ extern "C" void fn_801177C0(char* this_) {
                 break;
             }
             fn_8023077C();
-            fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
+            PlayerMgr_OfferInteraction(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
             Talk_GetRequestingPlayer(*(s32*)(this_ + 0x198));
             s32 id = 0x4b2;
             if (*(u8*)(this_ + 0x230) != 0) {
@@ -511,8 +511,8 @@ extern "C" void fn_801177C0(char* this_) {
         }
         break;
     case 1:
-        fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
-        if ((u8)fn_803865B8(0)) {
+        PlayerMgr_OfferInteraction(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
+        if ((u8)Msg_StepMessageWindow(0)) {
             switch (fn_8037EFB4(0)) {
             case 0:
                 Talk_IsFinished(0, *(s32*)(this_ + 0x198));
@@ -521,7 +521,7 @@ extern "C" void fn_801177C0(char* this_) {
                     SetPlayerPoseAtPosition(i, GetPlayerPosition(i), 0x3f, 0xff, -0x80, -0x80, 1);
                 }
                 fn_80230534(0);
-                fn_801186B0(GetDemoState(), 2);
+                DemoState_TryStart(GetDemoState(), 2);
                 break;
             case 1:
             default:

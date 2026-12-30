@@ -98,7 +98,7 @@ extern "C" void* fn_802EE630(void* this_, short how) {
 #include "Game/ItemBase.h"
 #include "JSystem/JGeometry/Vec.h"
 extern u8* gGraphicsMgr;
-extern "C" void fn_802F745C(void*, void*, void*, DrawRec*);
+extern "C" void Sprite_DrawTexture(void*, void*, void*, DrawRec*);
 
 extern "C" void fn_802ED834(u8* this_) {
     if (*(void**)(this_ + 0x2cc) != 0) {
@@ -111,7 +111,7 @@ extern "C" void fn_802ED834(u8* this_) {
         s32 id = *(s32*)(this_ + 4);
         void* res = *(void**)(this_ + 0x2cc);
         if (id < 8) {
-            fn_802F745C(*(void**)(gGraphicsMgr + 0x20), this_ + 0xc, res, &rec);
+            Sprite_DrawTexture(*(void**)(gGraphicsMgr + 0x20), this_ + 0xc, res, &rec);
         }
     }
 }

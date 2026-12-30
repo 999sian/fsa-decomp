@@ -72,10 +72,8 @@ static s32 VerifyID(CARDControl* card)
 	return CARD_RESULT_READY;
 }
 
-/**
- * @note Address: 0x800D7800
- * @note Size: 0x240
- */
+/* Count invalid directory copies and report the failed or active index.
+ * When both pass and no directory is active, refresh the older copy from the newer one. */
 static s32 VerifyDir(CARDControl* card, int* outCurrent)
 {
 	CARDDirectoryBlock* dir[2];
@@ -83,39 +81,39 @@ static s32 VerifyDir(CARDControl* card, int* outCurrent)
 	u16 checkSum;
 	u16 checkSumInv;
 	int i;
-	int errors;
-	int current;
+	int invalidCount;
+	int copyIndex;
 
-	current = errors = 0;
+	copyIndex = invalidCount = 0;
 	for (i = 0; i < 2; i++) {
 		dir[i]   = CARDGetDirectoryBlock(card, i);
 		check[i] = &dir[i]->check;
 		__CARDCheckSum(dir[i], CARD_SYSTEM_BLOCK_SIZE - sizeof(u32), &checkSum, &checkSumInv);
 		if (check[i]->checkSum != checkSum || check[i]->checkSumInv != checkSumInv) {
-			++errors;
-			current          = i;
+			++invalidCount;
+			copyIndex = i;
 			card->currentDir = nullptr;
 		}
 	}
 
-	if (errors == 0) {
+	if (invalidCount == 0) {
 		if (card->currentDir == 0) {
 			if ((check[0]->checkCode - check[1]->checkCode) < 0) {
-				current = 0;
+				copyIndex = 0;
 			} else {
-				current = 1;
+				copyIndex = 1;
 			}
-			card->currentDir = dir[current];
-			memcpy(dir[current], dir[current ^ 1], CARD_SYSTEM_BLOCK_SIZE);
+			card->currentDir = dir[copyIndex];
+			memcpy(dir[copyIndex], dir[copyIndex ^ 1], CARD_SYSTEM_BLOCK_SIZE);
 		} else {
-			current = (card->currentDir == dir[0]) ? 0 : 1;
+			copyIndex = (card->currentDir == dir[0]) ? 0 : 1;
 		}
 	}
 
 	if (outCurrent) {
-		*outCurrent = current;
+		*outCurrent = copyIndex;
 	}
-	return errors;
+	return invalidCount;
 }
 
 /*

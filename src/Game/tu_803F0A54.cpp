@@ -1,3 +1,4 @@
+#include "Game/WaveController.h"
 #include "Game/PalSceneLayout.h"
 #include "types.h"
 #include "dolphin/pad.h"
@@ -3151,7 +3152,6 @@ extern "C" u8 lbl_804AF86C[];
 extern "C" void* load__20J2DAnmLoaderDataBaseFPCv(const void* data);
 extern "C" void PaneState_Init(void* self, void* pane);
 extern "C" void fn_804372C4(void* self);
-extern "C" void fn_8045B46C(void* self, s32 a, void* b, s32 c, s32 d);
 extern "C" void fn_80440D78(void* p, void* r);
 extern "C" void fn_80440CE4(void* p, void* r);
 static inline JUTFont* MenuFont803F() { return *(JUTFont**)(gMsgMgr + MSG_MGR_FONT); }
@@ -3187,10 +3187,6 @@ extern "C" void* __ct__13Menu_803FCBC4Fv(u8* self) {
     struct MenuAction803FC {
         u8 data[0x70];
         MenuAction803FC() { fn_804372C4(this); }
-    };
-    struct MenuWindow803FC {
-        u8 data[0x60];
-        MenuWindow803FC(s8 player, void* b, s32 c, s32 d) { fn_8045B46C(this, player, b, c, d); }
     };
     u8* base = (u8*)lbl_80478A60;
     *(void**)self = __vt__13Menu_803FC904;
@@ -3483,7 +3479,7 @@ extern "C" void* __ct__13Menu_803FCBC4Fv(u8* self) {
     *(f32*)(self + 0x8c) = lbl_8054372C;
     *(f32*)(self + 0x90) = lbl_8054372C;
     for (int i = 0; i < 4; i++) {
-        *(MenuWindow803FC**)(self + 0x78 + i * 4) = new MenuWindow803FC((s8)i, 0, 0, 8);
+        *(PlayerSound**)(self + 0x78 + i * 4) = new PlayerSound((s8)i, 0, 0, 8);
     }
     return self;
 }

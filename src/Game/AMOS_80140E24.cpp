@@ -84,7 +84,7 @@ extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern "C" void Actor_HitOverlappingPlayers(void*, s32, s32, s32);
 extern "C" void Actor_FindNearestPlayer(void*, s32, s32, s32*, s32, s32*, s32, s32);
 extern "C" s32 Player_GetFacingByIndex(s32);
-extern "C" void fn_801EE8F4(void*, void*, s32, s32);
+extern "C" void Actor_GetNearestTargetablePlayerDir(void*, void*, s32, s32);
 extern "C" u8* fn_8020D58C();
 extern "C" void fn_8020D7D0(void*, s32);
 extern "C" u8 Tile_IsBlockedAt(void*, s32, s32);
@@ -231,7 +231,7 @@ extern "C" void fn_80141064(u8* this_) {
                     return;
                 }
             }
-            fn_801EE8F4(this_, &pos, 0, 0);
+            Actor_GetNearestTargetablePlayerDir(this_, &pos, 0, 0);
             pos.scale(lbl_8053CEA8);
             f32 z = 2.0f;
             (*(f32*)(this_+0x3c)) = pos.x;

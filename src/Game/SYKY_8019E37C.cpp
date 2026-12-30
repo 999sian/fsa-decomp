@@ -430,9 +430,9 @@ extern "C" s32 GetPlayerRoom(s32);
 extern "C" void Players_OfferInteractionInArea(void*,s32,s32,s32,s32);
 extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u8 fn_802300EC(s32);
-extern "C" u8 fn_8038AD24(s32,s32,s32,s32,void*,s32);
-extern "C" void fn_801EE8F4(void*,void*,f32*,s32);
-extern "C" u8 fn_803865B8(s32);
+extern "C" u8 Msg_OpenMessage(s32,s32,s32,s32,void*,s32);
+extern "C" void Actor_GetNearestTargetablePlayerDir(void*,void*,f32*,s32);
+extern "C" u8 Msg_StepMessageWindow(s32);
 extern "C" s32 fn_8037EFB4(s32);
 extern "C" void fn_8038470C(s32,s32);
 extern "C" u8 Talk_IsFinished(s32,s32);
@@ -446,7 +446,7 @@ extern "C" s32 fn_8023725C(s32);
 extern "C" s32 fn_801F68E0(void*);
 extern "C" void fn_80230C6C(s32);
 extern "C" u8* ActorPool_GetByHandle(void*,s32);
-extern "C" void fn_8022FE80(s32,s32,s32,s32,s32);
+extern "C" void PlayerMgr_OfferInteraction(s32,s32,s32,s32,s32);
 extern "C" u8 fn_80384C58(s32,s32);
 extern "C" void fn_801F6884(void*);
 extern const s32 lbl_804A2B08[];
@@ -521,8 +521,8 @@ extern "C" void fn_8019F3AC(u8* p) {
      (*(s32*)(p+0x250))=Talk_GetRequestingPlayer((*(s32*)(p+0x198)));
      if((*(s32*)(p+0x250))<0 || !fn_802300EC((*(s32*)(p+0x250))))break;
      s32 handle=(*(s32*)(p+0x198));s32 room=(*(s32*)(p+4));copy0=marker;
-     if(!fn_8038AD24((*(s32*)(p+0x250)),0x342,handle,room,&copy0,0))break;
-     fn_801EE8F4(p,&dir0,&dist0,(*(s32*)(p+0x250))+1);
+     if(!Msg_OpenMessage((*(s32*)(p+0x250)),0x342,handle,room,&copy0,0))break;
+     Actor_GetNearestTargetablePlayerDir(p,&dir0,&dist0,(*(s32*)(p+0x250))+1);
      if(dist0<lbl_8053E4C0){
   u16 a=sykyFacingAngle(-dir0.x,-dir0.y);
   if(a<0x2000 || a>=0xe000)(*(s32*)(p+0x98))=3;
@@ -536,8 +536,8 @@ extern "C" void fn_8019F3AC(u8* p) {
      (*(s32*)(p+0x250))=Talk_GetRequestingPlayer((*(s32*)(p+0x198)));
      if((*(s32*)(p+0x250))<0)break;
      s32 handle=(*(s32*)(p+0x198));s32 room=(*(s32*)(p+4));copy1=marker;
-     if(!fn_8038AD24((*(s32*)(p+0x250)),0x334,handle,room,&copy1,0))break;
-     fn_801EE8F4(p,&dir1,&dist1,(*(s32*)(p+0x250))+1);
+     if(!Msg_OpenMessage((*(s32*)(p+0x250)),0x334,handle,room,&copy1,0))break;
+     Actor_GetNearestTargetablePlayerDir(p,&dir1,&dist1,(*(s32*)(p+0x250))+1);
      if(dist1<lbl_8053E4C0){
   u16 a=sykyFacingAngle(-dir1.x,-dir1.y);
   if(a<0x2000 || a>=0xe000)(*(s32*)(p+0x98))=3;
@@ -550,7 +550,7 @@ extern "C" void fn_8019F3AC(u8* p) {
  }break;
  case 1:
    Players_OfferInteractionInArea(&box,(*(s32*)(p+4)),(*(s32*)(p+0x198)),1,0);
-   if(fn_803865B8((*(s32*)(p+0x250)))){
+   if(Msg_StepMessageWindow((*(s32*)(p+0x250)))){
      switch(fn_8037EFB4((*(s32*)(p+0x250)))){
        case 0:fn_8038470C((*(s32*)(p+0x250)),0x335);(*(s32*)(p+0x230))=2;break;
        case 1:fn_8038470C((*(s32*)(p+0x250)),0x336);(*(s32*)(p+0x230))=8;break;
@@ -563,7 +563,7 @@ extern "C" void fn_8019F3AC(u8* p) {
      Sound_StartBgm(gSoundMgr,0x1000007,1,0);fn_8022B194();
      (*(s32*)(p+0x98))=2;(*(s32*)(p+0x24c))=0;(*(s32*)(p+0x250))=0;(*(s32*)(p+0x254))=0;(*(s32*)(p+0x258))=0;(*(s32*)(p+0x25c))=0;(*(s32*)(p+0x260))=0;
      (*(s32*)(p+0x23c))=120;(*(s32*)(p+0x240))=0;(*(s32*)(p+0x244))=0;
-     fn_801EE8F4(p,&dir2,&dist2,2);
+     Actor_GetNearestTargetablePlayerDir(p,&dir2,&dist2,2);
      if(dist2<lbl_8053E4C0){
   u16 a=sykyFacingAngle(-dir2.x,-dir2.y);
   if(a<0x2000 || a>=0xe000)(*(s32*)(p+0x98))=3;
@@ -639,15 +639,15 @@ extern "C" void fn_8019F3AC(u8* p) {
    if((*(s32*)(p+0x24c))>50){
      (*(s32*)(p+0x24c))=51;
      if((*(s32*)(p+0x2ac))<0){for(int i=0;i<4;i++)if(!fn_8022F478(i)){(*(s32*)(p+0x2ac))=i;break;}}
-     fn_8022FE80((*(s32*)(p+0x2ac)),GetPlayerRoom((*(s32*)(p+0x2ac))),(*(s32*)(p+0x198)),0,0);
+     PlayerMgr_OfferInteraction((*(s32*)(p+0x2ac)),GetPlayerRoom((*(s32*)(p+0x2ac))),(*(s32*)(p+0x198)),0,0);
      if((*(s32*)(p+0x2ac))==Talk_GetRequestingPlayer((*(s32*)(p+0x198)))){
        s32 player=(*(s32*)(p+0x2ac));s32 handle=(*(s32*)(p+0x198));s32 room=(*(s32*)(p+4));copy4=marker;
-       fn_8038AD24(player,0x337,handle,room,&copy4,2);(*(s32*)(p+0x230))=5;
+       Msg_OpenMessage(player,0x337,handle,room,&copy4,2);(*(s32*)(p+0x230))=5;
      }
    }break;
  case 5:
-   fn_8022FE80((*(s32*)(p+0x2ac)),GetPlayerRoom((*(s32*)(p+0x2ac))),(*(s32*)(p+0x198)),0,0);
-   if(fn_803865B8((*(s32*)(p+0x2ac))) && fn_80384C58((*(s32*)(p+0x2ac)),(*(s32*)(p+0x198)))){
+   PlayerMgr_OfferInteraction((*(s32*)(p+0x2ac)),GetPlayerRoom((*(s32*)(p+0x2ac))),(*(s32*)(p+0x198)),0,0);
+   if(Msg_StepMessageWindow((*(s32*)(p+0x2ac))) && fn_80384C58((*(s32*)(p+0x2ac)),(*(s32*)(p+0x198)))){
      fn_801F6884(GetActorPool());
      sykyRestorePlayers((SykySavedPlayers*)p);
      fn_80138B7C(gGameContext);((Actor*)p)->v10(0xff,1);fn_8022B17C();(*(s32*)(p+0x230))=6;
@@ -657,8 +657,8 @@ extern "C" void fn_8019F3AC(u8* p) {
    (*(s32*)(p+0x250))=Talk_GetRequestingPlayer((*(s32*)(p+0x198)));
    if((*(s32*)(p+0x250))<0 || !fn_802300EC((*(s32*)(p+0x250))))break;
    s32 handle=(*(s32*)(p+0x198));s32 room=(*(s32*)(p+4));copy6=marker;
-   if(!fn_8038AD24((*(s32*)(p+0x250)),0x338,handle,room,&copy6,0))break;
-   fn_801EE8F4(p,&dir6,&dist6,(*(s32*)(p+0x250))+1);
+   if(!Msg_OpenMessage((*(s32*)(p+0x250)),0x338,handle,room,&copy6,0))break;
+   Actor_GetNearestTargetablePlayerDir(p,&dir6,&dist6,(*(s32*)(p+0x250))+1);
    if(dist6<lbl_8053E4C0){
   u16 a=sykyFacingAngle(-dir6.x,-dir6.y);
   if(a<0x2000 || a>=0xe000)(*(s32*)(p+0x98))=3;

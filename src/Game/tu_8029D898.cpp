@@ -1,3 +1,4 @@
+#include "Game/WaveController.h"
 #include "Game/RegionalOffsets.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JGeometry/Box.h"
@@ -5,13 +6,6 @@
 #include "Game/WaveTileState.h"
 
 
-class WaveController {
-public:
-    WaveController(s32 a, s32 b, s32 c);
-    ~WaveController();
-private:
-    unsigned char pad[0x5c];
-};
 
 struct WaveSubBase { u8 pad[8]; };
 struct WaveSub : WaveSubBase {

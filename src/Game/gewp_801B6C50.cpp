@@ -67,9 +67,9 @@ extern "C" void* fn_801F6884(void* reg);
 extern "C" JPABaseEmitter* SpawnParticleEffect(u32 room, JGeometry::TVec3<f32>* pos, u32 kind, u32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
 extern "C" s32 ResolveLinkedPlayerIndex(s32 p);
 extern "C" void ApproachClamped(f32* p, f32 target, f32 a, f32 b);
-extern "C" void fn_8022FE80(s32 a, u32 room, void* b, s32 c, s32 d);
-extern "C" u8 fn_8038AD24(s32 a, u32 b, void* c, u32 d, JGeometry::TVec3<f32> pos, s32 flags);
-extern "C" u8 fn_803865B8(s32 p);
+extern "C" void PlayerMgr_OfferInteraction(s32 a, u32 room, void* b, s32 c, s32 d);
+extern "C" u8 Msg_OpenMessage(s32 a, u32 b, void* c, u32 d, JGeometry::TVec3<f32> pos, s32 flags);
+extern "C" u8 Msg_StepMessageWindow(s32 p);
 extern "C" GewpEffMgr* GetParticleSystem(void);
 extern "C" s32 fn_8037EFB4(s32 p);
 extern "C" void fn_80237524(s32 a, s32 b);
@@ -156,20 +156,20 @@ extern "C" void fn_801B6C54(Gewp* p) {
             JGeometry::TVec3<f32> v;
             v.x = v.y = v.z = 0.0f;
             v.y = -10.0f;
-            fn_8022FE80(ResolveLinkedPlayerIndex(0), p->room, p->x198, 0, 0);
+            PlayerMgr_OfferInteraction(ResolveLinkedPlayerIndex(0), p->room, p->x198, 0, 0);
             u32 player;
             void* room;
             room = p->x198;
             player = p->room;
-            if (fn_8038AD24(ResolveLinkedPlayerIndex(0), 0x240, room, player, v, 0x4102)) {
+            if (Msg_OpenMessage(ResolveLinkedPlayerIndex(0), 0x240, room, player, v, 0x4102)) {
                 p->state = 2;
             }
         }
         break;
     case 2:
         GEWP_ROOT->request(ResolveLinkedPlayerIndex(0));
-        fn_8022FE80(ResolveLinkedPlayerIndex(0), p->room, p->x198, 0, 0);
-        if (fn_803865B8(ResolveLinkedPlayerIndex(0))) {
+        PlayerMgr_OfferInteraction(ResolveLinkedPlayerIndex(0), p->room, p->x198, 0, 0);
+        if (Msg_StepMessageWindow(ResolveLinkedPlayerIndex(0))) {
             for (s32 i = 0; i < 4; i++) {
                 if (p->eff[i] != 0) {
                     GewpEffMgr* m = GetParticleSystem();

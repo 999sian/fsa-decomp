@@ -137,7 +137,7 @@ extern "C" f32 lbl_80542BBC;
 extern "C" f32 lbl_80542BC0;
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
 extern "C" void* Archive10_GetResource(u32 type, const char* name);
-extern "C" void fn_802F745C(void* mgr, void* pos, void* tex, void* prm);
+extern "C" void Sprite_DrawTexture(void* mgr, void* pos, void* tex, void* prm);
 extern "C" void* gGraphicsMgr;
 extern "C" const char lbl_80474C10[];
 extern "C" const s32 lbl_80474B88[];
@@ -534,7 +534,7 @@ extern "C" void fn_803628D4(char* self) {
 extern "C" void fn_80362B14(char* self) {
     void* tex = Archive10_GetResource(0x54494d47, lbl_80474C10);
     if (*(s32*)(self + 4) < 8) {
-        fn_802F745C(*(void**)((char*)gGraphicsMgr + 0x20), self + 0xc, tex, NULL);
+        Sprite_DrawTexture(*(void**)((char*)gGraphicsMgr + 0x20), self + 0xc, tex, NULL);
     }
 }
 

@@ -1,6 +1,7 @@
 // TU 0x803a8dfc-0x803b7dcc.
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
 // Remaining functions of this TU are not yet decompiled.
+#include "Game/WaveController.h"
 #include "Game/PalSceneLayout.h"
 #include "types.h"
 
@@ -3956,12 +3957,6 @@ extern "C" Menu_Dtor* MenuMain_Destroy(Menu_Dtor* menu, s16 freeFlag) {
 extern "C" void __construct_array(void* p, void* ctor, void* dtor, s32 size, s32 count);
 extern "C" void __ct__Q29JGeometry8TVec3_f_Fv(void);
 extern "C" void OSReport(const char*, ...);
-class WaveController {
-public:
-    WaveController(s32, s32, s32);
-private:
-    u8 field_00[0x5c];
-};
 static inline void MsgReportFontSize(const char* format, const J2DPane* pane) {
     OSReport(format, *(const u16*)((const u8*)pane + 0x132));
 }
@@ -3974,8 +3969,6 @@ extern "C" void __mtspr(u32,u32);
 extern "C" void OSReport(const char*,...);
 extern "C" void* load__20J2DAnmLoaderDataBaseFPCv(const void*);
 extern "C" void* GetSharedArchiveResource(u32,const char*);
-extern "C" void fn_8045B46C(void*,s8,s32,s32,s32);
-extern "C" void __ct__14WaveControllerFlll(void*,s32,s32,s32);
 extern "C" void* fn_803B6FD8(u8* p) {
  const char* base=(const char*)lbl_80476208;
  f32 height;
@@ -4088,12 +4081,8 @@ obj=(*(J2DScreen**)(p+4))->search(0x00506c7465737434ULL);height=*(f32*)((u8*)obj
 (*(u8**)(p+164))[0xb0]=0;
 (*(u8**)(p+160))[0xb0]=0;
 *(f32*)(p+0x244)=lbl_805433C8;*(f32*)(p+0x248)=lbl_805433C8;*(f32*)(p+0x24c)=lbl_805433C8;
-struct Cursor {
-    u8 pad0[0x60];
-    inline Cursor(s8 index, s32 a, s32 b, s32 c) { fn_8045B46C(this, index, a, b, c); }
-};
-{u8* row=p; s32 i; for(i=0;i<4;i++,row+=4) *(Cursor**)(row+0x174)=new Cursor(i,0,0,8);}
-*(WaveController**)(p+0x184)=new WaveController((s32)(p+0x244),0,8);
+{u8* row=p; s32 i; for(i=0;i<4;i++,row+=4) *(PlayerSound**)(row+0x174)=new PlayerSound(i,0,0,8);}
+*(WaveController**)(p+0x184)=new WaveController((JGeometry::TVec3f*)(p+0x244),0,8);
 ((JGeometry::TVec3f*)(p+0x250))[0].set(lbl_805433C8,lbl_805433C8,lbl_805433C8);*(s32*)(p+712)=-1;
 ((JGeometry::TVec3f*)(p+0x250))[1].set(lbl_805433C8,lbl_805433C8,lbl_805433C8);*(s32*)(p+716)=-1;
 ((JGeometry::TVec3f*)(p+0x250))[2].set(lbl_805433C8,lbl_805433C8,lbl_805433C8);*(s32*)(p+720)=-1;

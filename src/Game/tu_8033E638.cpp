@@ -123,9 +123,9 @@ extern "C" void Lots_Draw(Actor* self) {
 
 extern "C" void fn_8023DEDC(int, const JGeometry::TVec3<f32>*);
 extern "C" void fn_8022CB94(int);
-extern "C" void fn_8022DF48(int);
+extern "C" void Players_MarkPlatformContact(int);
 extern "C" void* GetPlayerPosition(int);
-extern "C" void fn_8022E088(int, int, JGeometry::TVec2<f32>*);
+extern "C" void Players_GetCollisionProbePosition(int, int, JGeometry::TVec2<f32>*);
 extern "C" int GetPlayerRoom(int);
 extern "C" const f32 lbl_80542230, lbl_80542234;
 struct FsaVirtBase {
@@ -179,7 +179,7 @@ static inline u8 platformHasPlayer(u8* p, int player, int room) {
     if (actualRoom != room) return 0;
     for (int j = 0; j < 8; ++j) {
         JGeometry::TVec3<f32> point;
-        fn_8022E088(player, j, (JGeometry::TVec2<f32>*)&point);
+        Players_GetCollisionProbePosition(player, j, (JGeometry::TVec2<f32>*)&point);
         point -= *(JGeometry::TVec3<f32>*)(p + 0xc);
         point.z = 0.0f;
         f32 angleF = JMath::atanTable_.atan2_(point.y, point.x);
@@ -191,7 +191,7 @@ static inline u8 platformHasPlayer(u8* p, int player, int room) {
         point.z = 0.0f;
         platformPolar(point, length, angle);
         if ((u8)platformContains((f32*)(p + 0x60), point)) {
-            fn_8022DF48(player);
+            Players_MarkPlatformContact(player);
             return 1;
         }
     }
@@ -316,9 +316,9 @@ extern "C" const f64 lbl_80542238;
 extern "C" void PSVECAdd(const Vec* a, const Vec* b, Vec* c);
 extern "C" void fn_8023DEDC(int, const JGeometry::TVec3<f32>*);
 extern "C" void fn_8022CB94(int);
-extern "C" void fn_8022DF48(int);
+extern "C" void Players_MarkPlatformContact(int);
 extern "C" void* GetPlayerPosition(int);
-extern "C" void fn_8022E088(int, int, JGeometry::TVec2<f32>*);
+extern "C" void Players_GetCollisionProbePosition(int, int, JGeometry::TVec2<f32>*);
 extern "C" int GetPlayerRoom(int);
 
 

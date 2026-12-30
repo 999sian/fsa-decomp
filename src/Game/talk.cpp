@@ -41,7 +41,7 @@ extern "C" {
 void fn_80394194(void) {}
 }
 
-extern "C" u8 fn_8038AD24(u32 a, u32 b, u32 c, u32 d, JGeometry::TVec3<f32>* pos, u32 flags);
+extern "C" u8 Msg_OpenMessage(u32 a, u32 b, u32 c, u32 d, JGeometry::TVec3<f32>* pos, u32 flags);
 extern "C" void* GetAreaManager(void);
 extern "C" u8 fn_802DCD0C(void* mgr);
 extern "C" u8 fn_80384C58(u32 a, u32 b);
@@ -55,7 +55,7 @@ extern "C" void fn_80394198(TalkActor* p) {
     case 0: {
         u32 id = p->mRoomId;
         JGeometry::TVec3<f32> pos(p->mPos);
-        if (fn_8038AD24(hi, lo, p->mSpeakerHandle, id, &pos, 0x1004)) {
+        if (Msg_OpenMessage(hi, lo, p->mSpeakerHandle, id, &pos, 0x1004)) {
             p->mState = 1;
         } else {
             p->mActiveFlag = 0;

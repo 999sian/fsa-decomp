@@ -1,6 +1,6 @@
 #include "Game/RegionalOffsets.h"
 #include "types.h"
-#include "JSystem/ResTIMG.h"
+#include "Game/MovingPlatform.h"
 #include "JSystem/JGeometry/Util.h"
 #include "JSystem/JMath/JMath.h"
 #include "JSystem/JGeometry/Vec.h"
@@ -34,7 +34,7 @@ extern "C" f32 lbl_805400A4;
 extern "C" u32 lbl_804A6F48[];
 extern "C" char* gGameContext;
 extern "C" char* gGraphicsMgr;
-extern "C" void* fn_802F745C(void* a, void* b, void* c, void* d);
+extern "C" void* Sprite_DrawTexture(void* a, void* b, void* c, void* d);
 
 
 extern "C" char lbl_804A6F6C[];
@@ -90,12 +90,12 @@ extern "C" void fn_80255FAC(Actor* param_1) {
     u32 name = lbl_804A6F48[*(u32*)(p + 0x90) & 0x7f];
     if (*(s32*)(p + 0x4) < 8) {
         void* tex = (*(ResMgrView**)(gGameContext + GAME_UI_ARCHIVE))->getRes('TIMG', name);
-        fn_802F745C(*(void**)(gGraphicsMgr + 0x20), p + 0xc, tex, &rec);
+        Sprite_DrawTexture(*(void**)(gGraphicsMgr + 0x20), p + 0xc, tex, &rec);
     }
 }
 
 extern "C" void fn_80256410(Actor* param_1);
-extern "C" s32 fn_802565BC(Actor* a, s32 arg);
+extern "C" s32 MovingPlatform_CheckPlayerContact(Actor* a, s32 arg);
 extern "C" void Player_ApplyPlatformMove(s32 player, const JGeometry::TVec3<f32>& v);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
 extern "C" void Player_AddDisplacement(s32 player, const JGeometry::TVec3<f32>& v);
@@ -106,7 +106,7 @@ extern "C" void __psq_st(f64 v, void* ptr, s32 offset, s32 w, s32 i);
 static inline void mp_zfirst_direct(Actor* a, int count) {
     u8* p = (u8*)a;
     for (int i = 0; i < count; i++) {
-        if ((u8)fn_802565BC(a, i) != 0) {
+        if ((u8)MovingPlatform_CheckPlayerContact(a, i) != 0) {
             if ((*(u32*)(p + 0x90) >> 27) == 0 || a->v11() == 1) {
                 Player_ApplyPlatformMove(i, *(JGeometry::TVec3<f32>*)(p + 0xc) - *(JGeometry::TVec3<f32>*)(p + 0x18));
                 if ((*(s32*)(p + 0x90) & 0x7f) < 6) {
@@ -142,7 +142,7 @@ static inline void mp_zfirst_direct(Actor* a, int count) {
 static inline void mp_xyfirst_direct(Actor* a, int count) {
     u8* p = (u8*)a;
     for (int i = 0; i < count; i++) {
-        if ((u8)fn_802565BC(a, i) != 0) {
+        if ((u8)MovingPlatform_CheckPlayerContact(a, i) != 0) {
             if ((*(u32*)(p + 0x90) >> 27) == 0 || a->v11() == 1) {
                 Player_ApplyPlatformMove(i, *(JGeometry::TVec3<f32>*)(p + 0xc) - *(JGeometry::TVec3<f32>*)(p + 0x18));
                 if ((*(s32*)(p + 0x90) & 0x7f) < 6) {
@@ -178,7 +178,7 @@ static inline void mp_xyfirst_direct(Actor* a, int count) {
 static inline void mp_zfirst_only_tmp(Actor* a, int count) {
     u8* p = (u8*)a;
     for (int i = 0; i < count; i++) {
-        if ((u8)fn_802565BC(a, i) != 0) {
+        if ((u8)MovingPlatform_CheckPlayerContact(a, i) != 0) {
             if ((*(u32*)(p + 0x90) >> 27) == 0 || a->v11() == 1) {
                 Player_ApplyPlatformMove(i, *(JGeometry::TVec3<f32>*)(p + 0xc) - *(JGeometry::TVec3<f32>*)(p + 0x18));
                 if ((*(s32*)(p + 0x90) & 0x7f) < 6) {
@@ -219,7 +219,7 @@ static inline JGeometry::TVec3<f32> subZ(const JGeometry::TVec3<f32>& a, const J
 
 static inline void mp_subZ_no_p(Actor* a, int count) {
     for (int i = 0; i < count; i++) {
-        if ((u8)fn_802565BC(a, i) != 0) {
+        if ((u8)MovingPlatform_CheckPlayerContact(a, i) != 0) {
             if ((*(u32*)((u8*)a + 0x90) >> 27) == 0 || a->v11() == 1) {
                 Player_ApplyPlatformMove(i, *(JGeometry::TVec3<f32>*)((u8*)a + 0xc) - *(JGeometry::TVec3<f32>*)((u8*)a + 0x18));
                 if ((*(s32*)((u8*)a + 0x90) & 0x7f) < 6) {
@@ -248,7 +248,7 @@ static inline void mp_subZ_no_p(Actor* a, int count) {
 static inline void mp_subZ_with_p(Actor* a, int count) {
     u8* p = (u8*)a;
     for (int i = 0; i < count; i++) {
-        if ((u8)fn_802565BC(a, i) != 0) {
+        if ((u8)MovingPlatform_CheckPlayerContact(a, i) != 0) {
             if ((*(u32*)(p + 0x90) >> 27) == 0 || a->v11() == 1) {
                 Player_ApplyPlatformMove(i, *(JGeometry::TVec3<f32>*)(p + 0xc) - *(JGeometry::TVec3<f32>*)(p + 0x18));
                 if ((*(s32*)(p + 0x90) & 0x7f) < 6) {
@@ -276,7 +276,7 @@ static inline void mp_subZ_with_p(Actor* a, int count) {
 
 static inline void mp_no_p_std(Actor* a, int count) {
     for (int i = 0; i < count; i++) {
-        if ((u8)fn_802565BC(a, i) != 0) {
+        if ((u8)MovingPlatform_CheckPlayerContact(a, i) != 0) {
             if ((*(u32*)((u8*)a + 0x90) >> 27) == 0 || a->v11() == 1) {
                 Player_ApplyPlatformMove(i, *(JGeometry::TVec3<f32>*)((u8*)a + 0xc) - *(JGeometry::TVec3<f32>*)((u8*)a + 0x18));
                 if ((*(s32*)((u8*)a + 0x90) & 0x7f) < 6) {
@@ -306,7 +306,7 @@ static inline void mp_no_p_std(Actor* a, int count) {
 static inline void movePlayers(Actor* a, int count) {
     u8* p = (u8*)a;
     for (int i = 0; i < count; i++) {
-        if ((u8)fn_802565BC(a, i) != 0) {
+        if ((u8)MovingPlatform_CheckPlayerContact(a, i) != 0) {
             if ((*(u32*)(p + 0x90) >> 27) == 0 || a->v11() == 1) {
                 Player_ApplyPlatformMove(i, *(JGeometry::TVec3<f32>*)(p + 0xc) - *(JGeometry::TVec3<f32>*)(p + 0x18));
                 if ((*(s32*)(p + 0x90) & 0x7f) < 6) {
@@ -366,7 +366,7 @@ extern "C" void fn_802561D0(Actor* a) {
         fn_80256410(a);
     }
     for (i = 0; i < 4; i++) {
-        if ((u8)fn_802565BC(a, i) != 0) {
+        if ((u8)MovingPlatform_CheckPlayerContact(a, i) != 0) {
             Local::moveOne(a, i);
         }
     }
@@ -431,8 +431,8 @@ extern "C" void fn_80256410(Actor* param_1)
     }
 }
 
-extern "C" void fn_8022E088(s32 idx, s32 i, Vec* out);
-extern "C" void fn_8022DF48(s32 idx);
+extern "C" void Players_GetCollisionProbePosition(s32 idx, s32 i, Vec* out);
+extern "C" void Players_MarkPlatformContact(s32 idx);
 extern "C" s32 GetPlayerRoom(s32 idx);
 #pragma opt_common_subs off
 // Byte-pair offset of a texel in an 8x8-tiled CI4 image.
@@ -475,73 +475,74 @@ static inline u8 textureHit(const ResTIMG* image, s32 x, s32 y) {
     return hit;
 }
 
-extern "C" s32 fn_802565BC(Actor* a, s32 arg) {
-    u8* p = (u8*)a;
-    s32 i;
-    s32 room = *(s32*)(p + 0x4);
-    s32 actualRoom = GetPlayerRoom(arg);
-    if (actualRoom != room) {
+// Mark contact when any player probe lands on an opaque texel in platform space.
+extern "C" s32 MovingPlatform_CheckPlayerContact(Actor* actor, s32 player) {
+    MovingPlatformView* platform = (MovingPlatformView*)actor;
+    s32 probe;
+    s32 room = platform->room;
+    s32 playerRoom = GetPlayerRoom(player);
+    if (playerRoom != room) {
         return 0;
     }
-    for (i = 0; i < 8; i++) {
-        JGeometry::TVec3<f32> d;
-        fn_8022E088(arg, i, &d);
-        d -= *(JGeometry::TVec3<f32>*)(p + 0xc);
-        d.z = 0.0f;
+    for (probe = 0; probe < 8; probe++) {
+        JGeometry::TVec3<f32> local;
+        Players_GetCollisionProbePosition(player, probe, &local);
+        local -= platform->position;
+        local.z = 0.0f;
         f32 angle;
-        s32 turn = (s32)((angle = JMath::atanTable_.atan2_(d.y, d.x)) *= 10430.378f);
-        s32 ang = turn - *(s16*)(p + 0x238);
-        const f32 dx = d.x;
-        f32 len = JGeometry::TUtilf::sqrt((f32)(dx * dx) + (f32)(d.y * d.y));
-        d.z = 0.0f;
-        const f32* trig = (const f32*)&JMath::sincosTable_.mTable[(u16)ang >> 5];
-        d.x = len * trig[1];
-        d.y = len * trig[0];
+        s32 probeAngle = (s32)((angle = JMath::atanTable_.atan2_(local.y, local.x)) *= 10430.378f);
+        s32 localAngle = probeAngle - platform->rotation;
+        const f32 dx = local.x;
+        f32 radius = JGeometry::TUtilf::sqrt((f32)(dx * dx) + (f32)(local.y * local.y));
+        local.z = 0.0f;
+        const f32* trig = (const f32*)&JMath::sincosTable_.mTable[(u16)localAngle >> 5];
+        local.x = radius * trig[1];
+        local.y = radius * trig[0];
         u8 inside = 0;
-        f32 minX = *(f32*)(p + 0x60);
-        f32 minY = *(f32*)(p + 0x64);
-        f32 maxX = *(f32*)(p + 0x68);
-        f32 maxY = *(f32*)(p + 0x6c);
-        if (d.x >= minX && d.y >= minY && d.x < maxX && d.y < maxY) {
+        f32 minX = platform->minX;
+        f32 minY = platform->minY;
+        f32 maxX = platform->maxX;
+        f32 maxY = platform->maxY;
+        if (local.x >= minX && local.y >= minY && local.x < maxX && local.y < maxY) {
             inside = 1;
         }
         if (inside) {
-            const ResTIMG* image = *(ResTIMG**)(p + 0x23c);
-            s32 y = (s32)d.y + *(u16*)((u8*)image + 4) / 2;
-            s32 x = (s32)d.x + *(u16*)((u8*)image + 2) / 2;
-            u8 hit = 0;
+            const ResTIMG* image = platform->collisionImage;
+            s32 y = (s32)local.y + *(u16*)((u8*)image + 4) / 2;
+            s32 x = (s32)local.x + *(u16*)((u8*)image + 2) / 2;
+            u8 opaque = 0;
             if (x >= 0 && x < image->mSizeX && y >= 0 && y < image->mSizeY) {
                 switch (image->mTextureFormat) {
-                case 8:
+                case GX_TF_C4:
                     switch (image->mLutFormat) {
-                    case 2: {
-                        u32 index;
+                    case GX_TL_RGB5A3: {
+                        u32 paletteIndex;
                         s32 tileX = x >> 3;
                         s32 tileY = y >> 3;
-                        s32 width = (image->mSizeX + 7) & 0xfff8;
-                        s32 offset = (x & 7) + ((y & 7) << 3) + ((tileX + tileY * (width >> 3)) << 6);
+                        s32 paddedWidth = (image->mSizeX + 7) & 0xfff8;
+                        s32 offset = (x & 7) + ((y & 7) << 3) + ((tileX + tileY * (paddedWidth >> 3)) << 6);
                         const u8* data = (const u8*)image;
                         u8 packed = data[image->mImageDataOffset + (offset >> 1)];
-                        index = (packed >> 4) & 7;
+                        paletteIndex = (packed >> 4) & 7;
                         if (x & 1) {
-                            index = packed & 7;
+                            paletteIndex = packed & 7;
                         }
-                        index = (u8)index * 2;
-                        u16 color = *(u16*)((u8*)image + image->mPaletteOffset + index);
+                        paletteIndex = (u8)paletteIndex * 2;
+                        u16 color = *(u16*)((u8*)image + image->mPaletteOffset + paletteIndex);
                         if ((color & 0x8000) || (color & 0xf000) == 0x7000) {
-                            hit = 1;
+                            opaque = 1;
                         }
                         break;
                     }
-                    case 1:
-                        hit = 1;
+                    case GX_TL_RGB565:
+                        opaque = 1;
                         break;
                     }
                     break;
                 }
             }
-            if (hit) {
-                fn_8022DF48(arg);
+            if (opaque) {
+                Players_MarkPlatformContact(player);
                 return 1;
             }
         }

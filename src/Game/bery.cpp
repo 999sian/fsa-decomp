@@ -397,18 +397,18 @@ extern "C" u8 IsPlayerCarrying(s32);
 extern "C" u8 Player_IsBeingCarried(s32);
 extern "C" s32 fn_80237060(s32);
 extern "C" void fn_8022FF8C(s32, void*, s32, void*, s32, s32);
-extern "C" u8 fn_8023B0F4(s32, void*, s32, s32, f32);
+extern "C" u8 Player_CheckAreaByIndex(s32, void*, s32, s32, f32);
 extern "C" s32 Talk_GetRequestingPlayer(void*);
-extern "C" u8 fn_8038AD24(s32,s32,void*,s32,void*,s32);
+extern "C" u8 Msg_OpenMessage(s32,s32,void*,s32,void*,s32);
 extern "C" void Players_OfferInteractionInArea(void*,s32,void*,s32,s32);
-extern "C" u8 fn_803865B8(s32);
+extern "C" u8 Msg_StepMessageWindow(s32);
 extern "C" int fn_80237810(s32);
 extern "C" s32 fn_80237774(s32);
 extern "C" void fn_80236554(s32,s32,s32);
 extern "C" void Actor_PlaySound(void*,s32,s32);
 extern "C" u8 fn_80236E3C(s32);
 extern "C" void SetPlayerPoseAtPosition(s32,void*,s32,s32,s32,s32,s32);
-extern "C" u8 fn_8023061C(s32,s32);
+extern "C" u8 Players_SetGroupHoldMode(s32,s32);
 extern "C" void fn_80230EB8(s32,s32);
 extern "C" void* ActorPool_GetByHandle(void*,s32);
 extern "C" u8 isSamePlayerGroup(s32,s32);
@@ -477,7 +477,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                         if (fn_8023725C(fn_8022F340(k)) >= 2 || fn_8023725C(fn_8022F340(k)) == 0) continue;
                     }
                     fn_8022FF8C(k, &nearBox, this_->mRoom, this_->m198, 0, 1);
-                } else if (!fn_8023B0F4(k, &farBox, this_->mRoom, 0, lbl_80543118)) {
+                } else if (!Player_CheckAreaByIndex(k, &farBox, this_->mRoom, 0, lbl_80543118)) {
                     this_->m238 = -1;
                 }
             }
@@ -492,7 +492,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                 void* handle = this_->m198;
                 s32 room = this_->mRoom;
                 JGeometry::TVec3f pos = this_->mPos;
-                if (fn_8038AD24(this_->mPlayer, this_->mMsg, handle, room, &pos, 0x2080)) {
+                if (Msg_OpenMessage(this_->mPlayer, this_->mMsg, handle, room, &pos, 0x2080)) {
                     this_->m238 = this_->mPlayer;
                     this_->mState = 1;
                 }
@@ -501,7 +501,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
         }
         case 1:
             Players_OfferInteractionInArea(&nearBox, this_->mRoom, this_->m198, 0, 1);
-            if (fn_803865B8(this_->mPlayer)) {
+            if (Msg_StepMessageWindow(this_->mPlayer)) {
                 switch ((s32)this_->mParam) {
                 case 0:
                     if (Talk_IsFinished(this_->mPlayer, this_->m198)) {
@@ -543,7 +543,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
             }
             break;
         case 3:
-            if (fn_80237810(fn_8022F340(this_->mPlayer)) == ((s32*)(gGameSharedState + SHARED_STATE_OFFSET(0xd8)))[fn_8022F340(this_->mPlayer)] && this_->m25C == 0 && fn_8023061C(this_->mPlayer, 0) == 1) {
+            if (fn_80237810(fn_8022F340(this_->mPlayer)) == ((s32*)(gGameSharedState + SHARED_STATE_OFFSET(0xd8)))[fn_8022F340(this_->mPlayer)] && this_->m25C == 0 && Players_SetGroupHoldMode(this_->mPlayer, 0) == 1) {
                 this_->m25C = 30; this_->mKind = 0; this_->mState = 6;
             }
             index = fn_8022F340(this_->mPlayer);
@@ -565,8 +565,8 @@ extern "C" void fn_8038E368(BeryFull* this_) {
         case 6: {
             for (s32 k = 0; k < 4; k++) {
                 if (k == this_->mPlayer) {
-                    if (!fn_8023B0F4(k, &farBox, this_->mRoom, 0, lbl_80543118)) { this_->mState = 0; goto state_done; }
-                } else if (fn_8023B0F4(k, &farBox, this_->mRoom, 0, lbl_80543118) && !fn_8022F478(k)) {
+                    if (!Player_CheckAreaByIndex(k, &farBox, this_->mRoom, 0, lbl_80543118)) { this_->mState = 0; goto state_done; }
+                } else if (Player_CheckAreaByIndex(k, &farBox, this_->mRoom, 0, lbl_80543118) && !fn_8022F478(k)) {
                     if (!isSamePlayerGroup(k, this_->mPlayer) || GetPlayerFormation(this_->mPlayer) == 4) { this_->mState = 0; goto state_done; }
                 }
             }
@@ -680,7 +680,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                     u8* e = (u8*)this_->m2A4;
                     *(u32*)(e + 0xf4) |= 1; *(s32*)(e + 0x24) = 1; this_->m2A4 = 0;
                 }
-                if (fn_8023061C(this_->mPlayer, 0) == 1) {
+                if (Players_SetGroupHoldMode(this_->mPlayer, 0) == 1) {
                     if (!((u8*)gGameContext)[0x7f]) detach__5ActorFv(this_);
                     else {
                         this_->mState = 13; Actor_PlaySound(this_, 0x40090, 0);

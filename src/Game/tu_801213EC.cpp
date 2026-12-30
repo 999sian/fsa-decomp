@@ -170,7 +170,7 @@ void fn_801D267C(void*);
 void Players_OfferInteractionInArea(void*, s32, void*, s32, s32);
 s32 Talk_GetRequestingPlayer(void*);
 u8 fn_802300EC(void);
-u8 fn_8038AD24(s32, u16, void*, s32, GameLowVec, s32);
+u8 Msg_OpenMessage(s32, u16, void*, s32, GameLowVec, s32);
 
 extern u8 lbl_8053AAA0;
 extern void* gGameContext;
@@ -796,7 +796,7 @@ extern "C" s32 fn_80122898(u8* self, s32 msg) {
     }
     void* room = *(void**)(self + 0x198);
     s32 player = *(s32*)(self + 4);
-    if (fn_8038AD24(slot, (u16)msg, room, player, position, 0x28)) {
+    if (Msg_OpenMessage(slot, (u16)msg, room, player, position, 0x28)) {
         *(s32*)(self + 0x34C) = slot;
         return slot;
     }

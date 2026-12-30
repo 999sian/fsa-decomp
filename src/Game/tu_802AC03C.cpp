@@ -39,7 +39,7 @@ extern "C" void fn_802AC0A8(void) {}
 
 extern "C" u8 Talk_TryFinish(s32 p);
 extern "C" void TileMgr_ReplaceVerticalTilePair(void* mgr, u32 a, s32 room, u32 b, s32 c, s32 d);
-extern "C" u8 fn_8023061C(s32 p, s32 a);
+extern "C" u8 Players_SetGroupHoldMode(s32 p, s32 a);
 extern "C" u8 fn_80230534(s32 a);
 extern "C" u8 IsPlayerLinked(s32 p);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 p);
@@ -117,7 +117,7 @@ extern "C" void EventTriggerActor_Update(EventTriggerActor* self) {
         break;
     case STATE_RELEASE_PLAYERS:
         if (gGameContext[CTX_OFF_SPLIT_SCREEN] == 1) {
-            if (fn_8023061C(self->mMappedPlayer, 0) == 1) {
+            if (Players_SetGroupHoldMode(self->mMappedPlayer, 0) == 1) {
                 self->mActiveFlag = 0;
             }
         } else if (fn_80230534(0) == 1) {

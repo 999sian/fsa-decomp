@@ -56,7 +56,7 @@ void* GetPlayerPosition(s32 idx);
 u8 Player_IsBeingCarried(s32 idx);
 u8 isSamePlayerGroup(s32 idx, s32 other);
 u8 fn_80235580(s32 idx);
-u8 fn_8023B0F4(s32 idx, void* box, s32 a2, s32 a3, f32 f);
+u8 Player_CheckAreaByIndex(s32 idx, void* box, s32 a2, s32 a3, f32 f);
 s32 GetPlayerFormation(s32 idx);
 s32 fn_8022E23C(s32 idx, void* p);
 void fn_8022CC20(s32 idx);
@@ -240,7 +240,7 @@ extern "C" s32 fn_80168C38(char* this_) {
         }
         continue;
     hit:
-        if (fn_8023B0F4(i, box, *(s32*)(this_ + 4), 0, 0.0f)) {
+        if (Player_CheckAreaByIndex(i, box, *(s32*)(this_ + 4), 0, 0.0f)) {
             found = i;
         }
     }

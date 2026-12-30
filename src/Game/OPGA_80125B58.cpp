@@ -192,7 +192,7 @@ extern "C" u8 fn_802300EC(void);
 extern "C" void Players_OfferInteractionInArea(f32* box, s32 room, s32 handle, s32 a, s32 b);
 extern "C" void fn_8022FF8C(s32 a, f32* box, s32 room, s32 handle, s32 b, s32 c);
 extern "C" u8 Talk_IsFinished(s32 a, s32 b);
-extern "C" u8 fn_8038AD24(s32 a, u16 kind, s32 handle, s32 room, JGeometry::TVec3f p, s32 e);
+extern "C" u8 Msg_OpenMessage(s32 a, u16 kind, s32 handle, s32 room, JGeometry::TVec3f p, s32 e);
 extern "C" void Players_RegisterArea(f32* box, s32 room, s32 handle);
 extern "C" void Camera_AddFocusPoint(void* a, void* b);
 extern "C" void fn_801D1C18(void* p);
@@ -214,7 +214,7 @@ inline s32 opgaSpawn(u8* this_, u16 kind) {
     pos.y -= lbl_8053CA74;
     s32 room = *(s32*)(this_ + 0x198);
     s32 id = *(s32*)(this_ + 4);
-    if (fn_8038AD24(player, kind, room, id, pos, 0x28)) return player;
+    if (Msg_OpenMessage(player, kind, room, id, pos, 0x28)) return player;
     return -1;
 }
 

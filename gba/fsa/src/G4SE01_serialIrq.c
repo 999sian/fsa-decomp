@@ -1,8 +1,33 @@
-typedef struct {vu8 a:8,b:8,count:8; u8 pad[4],x,y;} IrqState;
-#define J (*(IrqState*)0x3005a40)
-void G4SE01_serialIrq(void){
-IrqState *p;u16 f=*(vu16*)0x4000140;
-if(((f&4)&&!G4SE01_joySendComplete())||((f&2)&&!G4SE01_joyReceive(*(vu32*)0x4000150))){*(vu16*)0x4000158=0;J.a=0;J.b=0;}
-if(f&1){G4SE01_joyReset();if(J.y<=2 && ++J.x>=30)G4SE01_sub_0202F078();J.y=0;p=&J;}
-else {u8 y=J.y;p=&J;if(y>1)p->x=0;else p->y=y+1;}
-*(vu16*)0x4000140=f;*(vu8*)0x300589c=0;p->count=0;}
+/* Handle send completion before receive, then process resets and acknowledge the snapshot. */
+void G4SE01_serialIrq(void)
+{
+    extern JoyBusSession gJoyBusSession;
+    JoyBusSession *session;
+    u16 events = JOY_CONTROL_REG;
+
+    if (((events & JOY_IRQ_SEND_COMPLETE) && !G4SE01_OnJoyBusSendComplete()) ||
+        ((events & JOY_IRQ_RECEIVE) && !G4SE01_joyReceive(JOY_RX_REG))) {
+        JOY_STATUS_REG = 0;
+        gJoyBusSession.connected = 0;
+        gJoyBusSession.handshake = 0;
+    }
+
+    if (events & JOY_IRQ_RESET) {
+        G4SE01_joyReset();
+        if (gJoyBusSession.irqsSinceReset <= 2 && ++gJoyBusSession.resetCount >= JOY_RESET_LIMIT)
+            G4SE01_TryJoyBusHardReset();
+        gJoyBusSession.irqsSinceReset = 0;
+        session = &gJoyBusSession;
+    } else {
+        u8 irqs = gJoyBusSession.irqsSinceReset;
+        session = &gJoyBusSession;
+        if (irqs > 1)
+            session->resetCount = 0;
+        else
+            session->irqsSinceReset = irqs + 1;
+    }
+
+    JOY_CONTROL_REG = events;
+    *(vu8 *)0x0300589C = 0;
+    session->counter = 0;
+}

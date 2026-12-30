@@ -1,20 +1,20 @@
-typedef struct {u8 id,a,pad[2],b,c,d,e,rest[112];} Channel;
-extern u8 D_02030240[];
 extern u32 G4SE01_sPitchRatios[];
-extern u16 D_02030150[];
-extern Channel gPsgChannels[];
-extern u32 gLoadedPsgWave;
-extern u8 D_03000014[];
-extern u8 gSoundRepeatCounts[];
-extern u8 gSound3RepeatTracking;
-extern u8 gSound3RepeatTimer;
-extern u8 gSound3RepeatCount;
-extern u16 gSoundIdBySlot[];
+extern u16 G4SE01_sPsgFrequencyValues[];
 
-u32 G4SE01_getVoicePitch(u8 *p,u8 a,u8 b){
- s16 i=a+48-b;
- if(i<0)i=0; else if(i>=120)i=120;
- if(!*p)return G4SE01_sPitchRatios[i];
- else if(*p==4)return i;
- else return D_02030150[i];
+/* Transpose from the instrument root key to a PCM ratio, noise index or PSG frequency value. */
+u32 G4SE01_getVoicePitch(u8 *voiceType, u8 key, u8 rootKey)
+{
+    s16 index = key + NOTE_CENTER_KEY - rootKey;
+
+    if (index < 0)
+        index = 0;
+    else if (index >= VOICE_PITCH_INDEX_LIMIT)
+        index = VOICE_PITCH_INDEX_LIMIT;
+
+    if (*voiceType == VOICE_PCM)
+        return G4SE01_sPitchRatios[index];
+    else if (*voiceType == PSG_NOISE)
+        return index;
+    else
+        return G4SE01_sPsgFrequencyValues[index];
 }

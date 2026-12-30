@@ -203,7 +203,7 @@ static inline bool isPlayerInRoom(s32 player, s32 room) {
 extern "C" void Players_RegisterArea(f32* box, s32 room, s32 p);
 extern "C" s32 GetPlayerFormation(s32);
 extern "C" bool fn_8022F478(s32);
-extern "C" bool fn_8023B0F4(s32, f32*, s32, s32, f32);
+extern "C" bool Player_CheckAreaByIndex(s32, f32*, s32, s32, f32);
 extern "C" s32 Actor_FindOverlappingPlayer(void*, s32, s32, s32, s32);
 extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F82CC(void*, void*, u8, f32);
@@ -303,7 +303,7 @@ extern "C" void fn_8015BC7C(char* this_) {
             } else if (!fn_8022F478(idx[k])) {
                 ok = true;
             }
-            if (ok == true && fn_8023B0F4(idx[k], boxB, *(s32*)(this_ + 4), 0, 0.0f)) {
+            if (ok == true && Player_CheckAreaByIndex(idx[k], boxB, *(s32*)(this_ + 4), 0, 0.0f)) {
                 target = idx[k];
                 break;
             }

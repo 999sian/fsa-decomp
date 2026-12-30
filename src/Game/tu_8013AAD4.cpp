@@ -323,7 +323,7 @@ extern "C" void Graphics_SetupTexturedDraw() {
 // result untouched.
 extern "C" s32 Camera_LoadModelMatrix(void* subObj);
 extern "C" s32 fn_8030DD68(void* subObj);
-extern "C" s32 fn_8030DD8C(void* subObj);
+extern "C" s32 Camera_SetOrthoView(void* subObj);
 
 // GraphicsMgr_LoadModelMatrix(this) - forwards to Camera_LoadModelMatrix(this->0x24), the same 3rd
 // sub-object fn_8013AC90 reads off the singleton.
@@ -331,16 +331,16 @@ extern "C" s32 GraphicsMgr_LoadModelMatrix(void* this_) {
     return Camera_LoadModelMatrix(*(void**)((char*)this_ + 0x24));
 }
 
-// fn_8013B3F0(this) - sibling of GraphicsMgr_LoadModelMatrix: forwards to fn_8030DD68
+// GraphicsMgr_SelectPNMTX8(this) - sibling of GraphicsMgr_LoadModelMatrix: forwards to fn_8030DD68
 // instead of Camera_LoadModelMatrix, same this->0x24 sub-object.
-extern "C" s32 fn_8013B3F0(void* this_) {
+extern "C" s32 GraphicsMgr_SelectPNMTX8(void* this_) {
     return fn_8030DD68(*(void**)((char*)this_ + 0x24));
 }
 
 // fn_8013B414(this) - sibling of GraphicsMgr_LoadModelMatrix/3F0: forwards to
-// fn_8030DD8C, same this->0x24 sub-object.
+// Camera_SetOrthoView, same this->0x24 sub-object.
 extern "C" s32 fn_8013B414(void* this_) {
-    return fn_8030DD8C(*(void**)((char*)this_ + 0x24));
+    return Camera_SetOrthoView(*(void**)((char*)this_ + 0x24));
 }
 
 // ---- from Game/fn_8013B438.cpp

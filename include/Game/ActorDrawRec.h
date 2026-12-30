@@ -2,6 +2,7 @@
 #define GAME_ACTORDRAWREC_H
 #include "types.h"
 enum { ACTOR_HIT_FLASH_FRAMES = 25, ACTOR_TV_ROOM_COUNT = 8 };
+enum { BAKUDAN_TEXTURE_BASE = 0, ATARI_TEXTURE_BASE = 4 }; // right, left, down, up in each set
 
 struct UnkDrawRec {
     /* 0x00 */ u8  field_00[0x10];

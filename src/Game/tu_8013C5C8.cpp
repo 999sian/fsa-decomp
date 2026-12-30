@@ -56,6 +56,7 @@ struct EffExecCallBack : public JPAEmitterCallBack {
     virtual ~EffExecCallBack();
     virtual void executeAfter(JPABaseEmitter*);
 };
+// MWCC registers this callback for destruction before the nine shared JAS pools.
 static EffDrawCallBack sEffDrawCallBack;
 struct JPAParticleCallBack;
 class JPAEmitterManager {
@@ -537,8 +538,8 @@ extern "C" void* fn_8013F6F8(void* this_, s16 freeFlag) {
     return this_;
 }
 
-// The TU static initializer is compiler-generated from sEffDrawCallBack,
-// tu13_effCallBack's local static EffExecCallBack, and JASFakeMatchFSA.h at EOF.
+// At startup, MWCC constructs sEffDrawCallBack and initializes the JAS pools from
+// JASFakeMatchFSA.h. The local EffExecCallBack is constructed on first use.
 
 extern "C" void deleteAllParticle__14JPABaseEmitterFv(void*);
 

@@ -48,8 +48,8 @@ extern "C" s32 Yasi_CanBeActiveHere(YasiActor* this_, u32 param2, u32 param3) {
     return Actor_IsBlockedAtWithCooldown(this_, param2, param3, &this_->mState);
 }
 
-extern const f32 lbl_80541168;
-extern const f32 lbl_8054116C;
+extern const f32 sYasiGroundZ;
+extern const f32 sYasiUnitScale;
 extern const f32 lbl_80541170;
 extern "C" void* GetActorPool();
 extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr, u32 param, s32 p6, s32 p7);
@@ -59,32 +59,33 @@ extern "C" void Actor_PlaySound(void* this_, s32 p1, s32 p2);
 extern "C" u8 fn_802DE9A0();
 extern "C" u8 fn_802DEB58();
 
-// YASI break handler: spawns 'KMRI' smoke on GBA and tile-dependent splash/shatter effects
-extern "C" void Yasi_Break(YasiActor* p) {
-    if (p->mRoomId >= 8) {
-        YasiVec pos(p->mPos);
-        pos.z = lbl_80541168;
-        Actor_CreateByID(GetActorPool(), 'KMRI', p->mRoomId, &pos, 0, -1, -1);
+// Play terrain-specific break effects and deactivate the actor.
+extern "C" void Yasi_Break(YasiActor* actor) {
+    if (actor->mRoomId >= YASI_FIRST_GBA_ROOM) {
+        YasiVec smokePos(actor->mPos);
+        smokePos.z = sYasiGroundZ;
+        Actor_CreateByID(GetActorPool(), YASI_SMOKE_ACTOR_ID, actor->mRoomId, &smokePos, 0, -1, -1);
     }
-    if (getMapCellType(&p->mPos, p->mRoomId) == 0xd || getMapCellType(&p->mPos, p->mRoomId) == 0x39) {
-        SpawnParticleEffect(p->mRoomId, &p->mPos, lbl_8054116C, 0x3d0, 0, 1, 0, 0, 1);
-        Actor_PlaySound(p, 0x30022, 0);
-    } else if (getMapCellType(&p->mPos, p->mRoomId) == 0xe) {
+    if (getMapCellType(&actor->mPos, actor->mRoomId) == YASI_CELL_DEEP_WATER ||
+        getMapCellType(&actor->mPos, actor->mRoomId) == YASI_CELL_SHALLOW_WATER) {
+        SpawnParticleEffect(actor->mRoomId, &actor->mPos, sYasiUnitScale, YASI_EFFECT_WATER_SPLASH, 0, 1, 0, 0, 1);
+        Actor_PlaySound(actor, YASI_SOUND_WATER_SPLASH, 0);
+    } else if (getMapCellType(&actor->mPos, actor->mRoomId) == YASI_CELL_PIT) {
         if (fn_802DE9A0()) {
-            SpawnParticleEffect(p->mRoomId, &p->mPos, lbl_8054116C, 0x2a9, -1, 1, 0, 0, 1);
-            SpawnParticleEffect(p->mRoomId, &p->mPos, lbl_8054116C, 0x2aa, 0, 0, 0, 0, 1);
-            Actor_PlaySound(p, 0x5005f, 0);
+            SpawnParticleEffect(actor->mRoomId, &actor->mPos, sYasiUnitScale, YASI_EFFECT_PIT_A_SPLASH, -1, 1, 0, 0, 1);
+            SpawnParticleEffect(actor->mRoomId, &actor->mPos, sYasiUnitScale, YASI_EFFECT_PIT_A_RIPPLE, 0, 0, 0, 0, 1);
+            Actor_PlaySound(actor, YASI_SOUND_PIT_A_SPLASH, 0);
         } else if (fn_802DEB58()) {
-            SpawnParticleEffect(p->mRoomId, &p->mPos, lbl_8054116C, 0x45e, -1, 1, 0, 0, 1);
-            SpawnParticleEffect(p->mRoomId, &p->mPos, lbl_8054116C, 0x45f, 0, 0, 0, 0, 1);
-            Actor_PlaySound(p, 0x5003f, 0);
+            SpawnParticleEffect(actor->mRoomId, &actor->mPos, sYasiUnitScale, YASI_EFFECT_PIT_B_SPLASH, -1, 1, 0, 0, 1);
+            SpawnParticleEffect(actor->mRoomId, &actor->mPos, sYasiUnitScale, YASI_EFFECT_PIT_B_RIPPLE, 0, 0, 0, 0, 1);
+            Actor_PlaySound(actor, YASI_SOUND_PIT_B_SPLASH, 0);
         }
     } else {
-        SpawnParticleEffect(p->mRoomId, &p->mPos, lbl_8054116C, 0x8c, 1, 0, 0, 0, 1);
-        SpawnParticleEffect(p->mRoomId, &p->mPos, lbl_8054116C, 0x7a, 1, 0, 0, 0, 1);
-        Actor_PlaySound(p, 0x30003, 0);
+        SpawnParticleEffect(actor->mRoomId, &actor->mPos, sYasiUnitScale, YASI_EFFECT_SHATTER_A, 1, 0, 0, 0, 1);
+        SpawnParticleEffect(actor->mRoomId, &actor->mPos, sYasiUnitScale, YASI_EFFECT_SHATTER_B, 1, 0, 0, 0, 1);
+        Actor_PlaySound(actor, YASI_SOUND_BREAK, 0);
     }
-    p->mActiveFlag = 0;
+    actor->mActiveFlag = 0;
 }
 
 struct YasiDrawKey {
@@ -145,7 +146,7 @@ extern "C" void fn_802DF754(YasiActor* p) {
         param.color = GetPlayerDrawSubLayer(p->mCarrierPlayer) + 1;
         param.palette = GetPlayerDrawLayer(p->mCarrierPlayer);
     }
-    Actor_DrawSobSprite(p, lbl_8046E998, 0x1ae, &param, 7, 0, 1, lbl_8054116C, lbl_8054116C);
+    Actor_DrawSobSprite(p, lbl_8046E998, 0x1ae, &param, 7, 0, 1, sYasiUnitScale, sYasiUnitScale);
 }
 
 struct YasiVT {
@@ -182,8 +183,8 @@ extern "C" void fn_802DF8C8(YasiActor* p) {
     if (*(u8*)(gGameContext + 0x7f) != 0) {
         hit = 0;
     }
-    if (p->mPos.z < lbl_80541168 || Actor_ResolveTerrainCollision(p, 0, 0)) {
-        if (p->mPos.z < lbl_80541168) {
+    if (p->mPos.z < sYasiGroundZ || Actor_ResolveTerrainCollision(p, 0, 0)) {
+        if (p->mPos.z < sYasiGroundZ) {
             if (getMapTileId(&p->mPos, p->mRoomId) == 0x90) {
                 fn_802A381C(lbl_8053AC98, &p->mPos, p->mRoomId, 0x91);
             } else if (getMapTileId(&p->mPos, p->mRoomId) == 0x91) {

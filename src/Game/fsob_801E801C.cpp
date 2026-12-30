@@ -528,7 +528,6 @@ static inline void fsobCalcPointQ2(FsobPath* path, u8 seg, u8 step, const f32* p
 extern "C" void Fsob_DrawBasePass(FsobPath* path) {
     FsobPath* self = path;
     char* p = (char*)self;
-    f32 special;
     f32 length = 0.0f;
     f32 lastX, lastY;
     s32 steps;
@@ -536,7 +535,7 @@ extern "C" void Fsob_DrawBasePass(FsobPath* path) {
     JGeometry::TVec2<f32> pos;
     u8 split = 0;
     f32 normal = *(f32*)((char*)fn_801E9AFC() + 0x178);
-    special = *(f32*)((char*)fn_801E9AFC() + 0x17c);
+    f32 special = *(f32*)((char*)fn_801E9AFC() + 0x17c);
     f32 tilt = normal;
     if (*(u8*)(p + 0x3b0) == 0 && *(f32*)(p + 0x3b4) == 0.0f) {
         fn_801EA344(fn_801E9AFC());
@@ -549,7 +548,8 @@ extern "C" void Fsob_DrawBasePass(FsobPath* path) {
         steps = (s32)(u8)(1.0f + *(f32*)(p + 0x3b4));
         s32 first = *(u8*)(p + 0x3b0) * 32 + steps * 2 + 2;
         GXBegin((GXPrimitive)0x98, GX_VTXFMT0, first);
-        pos.set(*(f32*)(p + 0x2b0), *(f32*)(p + 0x2b4));
+        f32 startX = *(f32*)(p + 0x2b0);
+        pos.set(startX, *(f32*)(p + 0x2b4));
         s32 emitted = 0;
         u8 end = *(u8*)(p + 0x3b0);
         for (u8 seg = 0; seg <= end; seg++) {
@@ -558,8 +558,8 @@ extern "C" void Fsob_DrawBasePass(FsobPath* path) {
                 fsobCalcPointRaw2(self, seg, step, &pt);
                 f32 x = pt.x;
                 f32 y = pt.y;
-                const f32 dx = x - pos.x;
-                const f32 dy = y - pos.y;
+                f32 dx = x - pos.x;
+                f32 dy = y - pos.y;
                 if (seg == 0 && step == 1) { lastX = dx; lastY = dy; }
                 f32 ang = JMath::atanTable_.atan2Radian(dx, dy);
                 ang *= 10430.4f;
@@ -610,8 +610,8 @@ extern "C" void Fsob_DrawBasePass(FsobPath* path) {
                 fsobCalcPointRaw2(self, seg, step, &pt);
                 f32 x = pt.x;
                 f32 y = pt.y;
-                const f32 dx = x - pos.x;
-                const f32 dy = y - pos.y;
+                f32 dx = x - pos.x;
+                f32 dy = y - pos.y;
                 f32 ang = JMath::atanTable_.atan2Radian(dx, dy);
                 ang *= 10430.4f;
                 s32 b = (s32)ang;
@@ -636,7 +636,8 @@ extern "C" void Fsob_DrawBasePass(FsobPath* path) {
         }
     } else {
         GXBegin((GXPrimitive)0x98, GX_VTXFMT0, count);
-        pos.set(*(f32*)(p + 0x2b0), *(f32*)(p + 0x2b4));
+        f32 startX = *(f32*)(p + 0x2b0);
+        pos.set(startX, *(f32*)(p + 0x2b4));
         s32 end = *(u8*)(p + 0x2ad) - 1;
         for (u8 seg = 0; seg < end; seg++) {
             for (u8 step = 1; step <= 16; step++) {
@@ -644,8 +645,8 @@ extern "C" void Fsob_DrawBasePass(FsobPath* path) {
                 fsobCalcPointRaw2(self, seg, step, &pt);
                 f32 x = pt.x;
                 f32 y = pt.y;
-                const f32 dx = x - pos.x;
-                const f32 dy = y - pos.y;
+                f32 dx = x - pos.x;
+                f32 dy = y - pos.y;
                 if (seg == 0 && step == 1) { lastX = dx; lastY = dy; }
                 f32 ang = JMath::atanTable_.atan2Radian(dx, dy);
                 ang *= 10430.4f;

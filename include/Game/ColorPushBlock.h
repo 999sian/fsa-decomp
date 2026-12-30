@@ -3,6 +3,13 @@
 
 #include "types.h"
 
+enum ColorBlockDirection {
+    COLOR_BLOCK_POS_X,
+    COLOR_BLOCK_NEG_X,
+    COLOR_BLOCK_POS_Y,
+    COLOR_BLOCK_NEG_Y
+};
+
 /* Fields of ColorPushBlock::mSpawnParam. */
 enum {
     COLOR_BLOCK_DIRECTION_MASK = 3,     /* the one direction it can be pushed in */

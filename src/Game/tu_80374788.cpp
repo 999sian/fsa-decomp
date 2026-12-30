@@ -42,54 +42,63 @@ extern "C" void fn_803747E8(Actor* this_) {
 #pragma pop
 extern "C" f32 const lbl_80542EDC;
 extern "C" u8 Actor_ResolveTerrainCollision(Actor* actor, s32 delta, s32 flags);
-extern "C" const Vec lbl_804750F0[];
-extern "C" bool fn_8023B0F4(int, void*, int, f32, int);
+extern "C" const Vec gColorBlockProbeOffsets[];
+extern "C" bool Player_CheckAreaByIndex(int, void*, int, f32, int);
 extern "C" int GetPlayerFormation(int);
 extern "C" bool fn_8022F478(int);
-extern "C" int fn_80238CB4(int);
+extern "C" int GetPlayerPushedActorHandle(int);
 #pragma push
 #pragma opt_propagation off
-extern "C" bool fn_80374964(Actor* p, u8 dir) {
-    f32 vy;
-    JGeometry::TVec3f saved;
-    JGeometry::TVec3f delta;
-    JGeometry::TBox2f box;
-    s32 handle;
-    bool ok = false;
-    saved = *(JGeometry::TVec3f*)&p->field_0C;
-    p->field_3C.x = lbl_804750F0[dir].x;
-    vy = lbl_804750F0[dir].y;
-    p->field_3C.y = vy;
-    p->field_3C.z = lbl_804750F0[dir].z;
-    *(JGeometry::TVec3f*)&p->field_0C += *(JGeometry::TVec3f*)&p->field_3C;
-    delta.set(0.0f, 0.0f, 0.0f);
-    if (Actor_ResolveTerrainCollision(p, (s32)&delta, 0)) {
-        switch (dir) {
-        case 0: if (delta.x >= 0.0f) ok = true; break;
-        case 1: if (delta.x <= 0.0f) ok = true; break;
-        case 2: if (delta.y >= 0.0f) ok = true; break;
-        case 3: if (delta.y <= 0.0f) ok = true; break;
+// Probe one tile ahead and check for blocking players if terrain pushes the block back.
+extern "C" bool ColorPushBlock_CanMove(Actor* block, u8 direction) {
+    f32 probeY;
+    JGeometry::TVec3f savedPos;
+    JGeometry::TVec3f correction;
+    JGeometry::TBox2f bounds;
+    s32 blockHandle;
+    bool canMove = false;
+    savedPos = *(JGeometry::TVec3f*)&block->field_0C;
+    block->field_3C.x = gColorBlockProbeOffsets[direction].x;
+    probeY = gColorBlockProbeOffsets[direction].y;
+    block->field_3C.y = probeY;
+    block->field_3C.z = gColorBlockProbeOffsets[direction].z;
+    *(JGeometry::TVec3f*)&block->field_0C += *(JGeometry::TVec3f*)&block->field_3C;
+    correction.set(0.0f, 0.0f, 0.0f);
+    if (Actor_ResolveTerrainCollision(block, (s32)&correction, 0)) {
+        switch (direction) {
+        case COLOR_BLOCK_POS_X:
+            if (correction.x >= 0.0f) canMove = true;
+            break;
+        case COLOR_BLOCK_NEG_X:
+            if (correction.x <= 0.0f) canMove = true;
+            break;
+        case COLOR_BLOCK_POS_Y:
+            if (correction.y >= 0.0f) canMove = true;
+            break;
+        case COLOR_BLOCK_NEG_Y:
+            if (correction.y <= 0.0f) canMove = true;
+            break;
         }
     } else {
-        ok = true;
+        canMove = true;
     }
-    if (!ok) {
-        box.set(*(JGeometry::TBox2f*)&p->field_60);
-        box.addPos(*(JGeometry::TVec2f*)&p->field_0C);
-        ok = true;
-        for (int i = 0; i < 4; i++) {
-            if (fn_8023B0F4(i, &box, p->field_04, 0.0f, 0)) {
-                if (GetPlayerFormation(i) != 5 || !fn_8022F478(i)) {
-                    handle = p->field_198;
-                    s32 r = fn_80238CB4(i);
-                    if (r != handle) ok = false;
+    if (!canMove) {
+        bounds.set(*(JGeometry::TBox2f*)&block->field_60);
+        bounds.addPos(*(JGeometry::TVec2f*)&block->field_0C);
+        canMove = true;
+        for (int player = 0; player < 4; player++) {
+            if (Player_CheckAreaByIndex(player, &bounds, block->field_04, 0.0f, 0)) {
+                if (GetPlayerFormation(player) != 5 || !fn_8022F478(player)) {
+                    blockHandle = block->field_198;
+                    s32 pushedHandle = GetPlayerPushedActorHandle(player);
+                    if (pushedHandle != blockHandle) canMove = false;
                 }
             }
         }
     }
-    *(JGeometry::TVec3f*)&p->field_0C = saved;
-    ((JGeometry::TVec3f*)&p->field_3C)->set(0.0f, 0.0f, 0.0f);
-    return ok;
+    *(JGeometry::TVec3f*)&block->field_0C = savedPos;
+    ((JGeometry::TVec3f*)&block->field_3C)->set(0.0f, 0.0f, 0.0f);
+    return canMove;
 }
 #pragma pop
 extern "C" f32 lbl_80542EE0;
@@ -162,7 +171,7 @@ extern "C" void fn_80374BAC(Actor* this_) {
             u16 current = getMapCellType(&(*(JGeometry::TVec3f*)(p + 0xc)), *(s32*)(p + 4));
             if (current == 0x50 && (tile == 0 || tile == 0x50)) {
                 JGeometry::TVec3f saved((*(JGeometry::TVec3f*)(p + 0x3c)));
-                if (fn_80374964(this_, *(u32*)(p + 0x90) & 3) == 1) {
+                if (ColorPushBlock_CanMove(this_, *(u32*)(p + 0x90) & 3) == 1) {
                     (*(JGeometry::TVec3f*)(p + 0x3c)) = saved;
                     (*(JGeometry::TVec3f*)(p + 0x230)).x = (*(JGeometry::TVec3f*)(p + 0xc)).x;
                     (*(JGeometry::TVec3f*)(p + 0x230)).y = (*(JGeometry::TVec3f*)(p + 0xc)).y;
@@ -212,7 +221,7 @@ extern "C" void fn_80374BAC(Actor* this_) {
         if (*(s32*)(p + 0x240) - 1 != hit) return;
     }
     if (direction != (s32)(*(u32*)(p + 0x90) & 3)) return;
-    if (!fn_80374964(this_, direction)) return;
+    if (!ColorPushBlock_CanMove(this_, direction)) return;
     if (*(u8*)(p + 0x248) == 0) {
         AreaManager_SetActorFlag(GetAreaManager(), *(s32*)(p + 0x16c), direction + 1);
     }

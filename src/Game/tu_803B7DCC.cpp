@@ -1,3 +1,4 @@
+#include "Game/WaveController.h"
 #include "Game/SinitPoolChain.h"
 #include "types.h"
 #include "JSystem/J2D/J2DPicture.h"
@@ -344,25 +345,11 @@ extern "C" void __ct__Q29JGeometry8TVec3_f_Fv(void);
 extern "C" void* __nw__FUl(u32 size);
 extern "C" void* GetSharedArchiveResource(u32 type, const char* name);
 extern "C" void __ct__10J2DPictureFPC7ResTIMG(void* self, const void* res);
-extern "C" void fn_8045B46C(void* self, s32 a, s32 b, s32 c, s32 d);
-extern "C" void __ct__14WaveControllerFlll(void* self, void* a, s32 b, s32 c);
 extern u8 lbl_80476520[];
 extern u8 lbl_80476534[];
 extern void* gGameContext;
 extern const f32 lbl_80543440;
-struct WaveControllerValue {
-    u8 storage[0x60];
-    WaveControllerValue(u8 value, s32 pos, s32 heap, s32 handles) {
-        fn_8045B46C(this, value, pos, heap, handles);
-    }
-};
 
-class WaveController {
-public:
-    WaveController(s32 pos, s32 heap, s32 handles);
-private:
-    u8 pad[0x5c];
-};
 
 // StageScreen constructor: registers itself as gStageScreen, loads the screen's resources,
 // creates its background picture and wave controllers, clears the 50 emitter slots and the
@@ -392,8 +379,8 @@ extern "C" void* StageScreen_ctor(u8* this_) {
     *(f32*)(this_ + 0xec) = lbl_80543440;
     *(f32*)(this_ + 0xf0) = lbl_80543440;
     *(f32*)(this_ + 0xf4) = lbl_80543440;
-    *(void**)(this_ + 0x1c) = new WaveControllerValue(0, 0, 0, 8);
-    *(void**)(this_ + 0x20) = new WaveController((s32)(this_ + 0xec), 0, 8);
+    *(void**)(this_ + 0x1c) = new PlayerSound(0, 0, 0, 8);
+    *(void**)(this_ + 0x20) = new WaveController((JGeometry::TVec3f*)(this_ + 0xec), 0, 8);
     stageSel = gGameSharedState;
     // effect positions (0xF8, 10 x TVec3f) and their handles (0x170, 10 x s32)
     *(f32*)(this_ + 0xf8) = lbl_80543440;

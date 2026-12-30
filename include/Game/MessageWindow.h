@@ -1,7 +1,14 @@
 #ifndef GAME_MESSAGE_WINDOW_H
 #define GAME_MESSAGE_WINDOW_H
 
+struct MessageWindowPrefix {
+    unsigned char unk_00[0x24];
+    unsigned char state;
+};
+
 enum MessageWindowState {
+    MESSAGE_WINDOW_IDLE = 0,
+    MESSAGE_WINDOW_COMPANION = 9,
     MESSAGE_WINDOW_START = 1,
     MESSAGE_WINDOW_WAITING = 5,
     MESSAGE_WINDOW_START_POSITIONED = 6,

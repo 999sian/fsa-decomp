@@ -140,7 +140,7 @@ extern "C" u8 fn_801F305C(Actor*);
 extern "C" s32 fn_801F2718(Actor*,u32);
 extern "C" s32 Actor_FindOverlappingPlayer(Actor*,s32,s32,s32,s32);
 extern "C" void Actor_FindNearestPlayer(Actor*,s32,s16*,s32*,s32,s32,s32,s32);
-extern "C" void fn_801EE8F4(Actor*,void*,void*,s32);
+extern "C" void Actor_GetNearestTargetablePlayerDir(Actor*,void*,void*,s32);
 extern "C" void Camera_AddFocusPoint(void*,void*);
 extern "C" void Actor_HitOverlappingPlayers(Actor*,s32,s32,s32);
 extern "C" void Sound_StartBgm(void*,s32,s32,s32);
@@ -283,7 +283,7 @@ extern "C" void fn_8014292C(Actor* p) {
             }
         } else {
             Vec direction;
-            fn_801EE8F4(p,&direction,0,0);
+            Actor_GetNearestTargetablePlayerDir(p,&direction,0,0);
             if(direction.x<0.0f) p->field_3C.x-=lbl_8053CF84;
             else p->field_3C.x+=lbl_8053CF84;
             if(p->field_94!=2 && p->field_94!=6) {
@@ -302,7 +302,7 @@ extern "C" void fn_8014292C(Actor* p) {
         Actor_HitOverlappingPlayers(p,-100,-1,1);
         break;
     case 2: {
-        fn_801EE8F4(p,0,&playerDistance,0);
+        Actor_GetNearestTargetablePlayerDir(p,0,&playerDistance,0);
         if(playerDistance<lbl_8053CF90) {
             POOH_F32(p,0x270)=lbl_8053CF5C;
             SpawnParticleEffect(p->field_04,&p->field_0C,0x1fd,1,1,0,0,1,lbl_8053CF30);

@@ -84,7 +84,7 @@ extern "C" u16 getMapTileId(void*, s32);
 extern "C" void* fn_8020D58C(void);
 extern "C" u8 fn_8020D6AC(void* a, s32 room, void* v, void* h, s32 c);
 extern "C" u8 fn_802A1490(void* g, void* v);
-extern "C" u8 fn_8023B0F4(s32 idx, void* box, s32 room, s32 a, f32 f);
+extern "C" u8 Player_CheckAreaByIndex(s32 idx, void* box, s32 room, s32 a, f32 f);
 extern "C" const Vec sHousProbeStep[];
 extern "C" f32 sHousPlayerStep[];
 extern "C" u8 Hous_CanPush(void* p, u8 mode);
@@ -468,7 +468,7 @@ extern "C" u8 Hous_CanPush(void* house, u8 dir) {
         box.f.y = *(f32*)(self + 0x6c);
         box.addPos(*(JGeometry::TVec2f*)(self + 0xc));
         for (s32 player = 0; player < 4; player++) {
-            if (fn_8023B0F4(player, &box, *(s32*)(self + 4), 0, 0.0f)) {
+            if (Player_CheckAreaByIndex(player, &box, *(s32*)(self + 4), 0, 0.0f)) {
                 JGeometry::TVec3f* playerPos = (JGeometry::TVec3f*)GetPlayerPosition(player);
                 JGeometry::TVec3f movedPos;
                 JGeometry::TVec3f step;

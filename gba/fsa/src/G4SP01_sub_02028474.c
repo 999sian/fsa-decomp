@@ -3,5 +3,5 @@ extern Display gClientState;
 extern struct {u16 pad[18],x,y;} gPlayerSprites;
 #define S gClientState
 #define P gPlayerSprites
-void G4SP01_sub_02028480(void);
-void G4SP01_sub_02028474(void){G4SP01_sub_02028480();}
+void G4SP01_StagePlayerScroll(void);
+void G4SP01_sub_02028474(void){G4SP01_StagePlayerScroll();}

@@ -81,11 +81,11 @@ extern "C" const f32 lbl_80541520;
 extern "C" f32 lbl_80541598;
 extern "C" f32 lbl_80541510;
 extern "C" f32 lbl_80541514;
-extern "C" f32 lbl_80541518;
+extern "C" f32 sSpriteDrawOne;
 
 extern void* gGraphicsMgr;
 extern "C" void GraphicsMgr_LoadModelMatrix(void* mgr, void* mtx);
-extern "C" void fn_8013B3F0(void* mgr);
+extern "C" void GraphicsMgr_SelectPNMTX8(void* mgr);
 extern void* sManager__8JUTVideo;
 extern "C" void fn_802FC80C(u8* this_);
 static inline void WarpMatrixSet802F(MtxPtr m, f32 xx, f32 yx, f32 zx, f32 tx, f32 xy, f32 yy, f32 zy, f32 ty, f32 xz, f32 yz, f32 zz, f32 tz) {
@@ -93,7 +93,7 @@ static inline void WarpMatrixSet802F(MtxPtr m, f32 xx, f32 yx, f32 zx, f32 tx, f
     m[1][0]=xy; m[1][1]=yy; m[1][2]=zy; m[1][3]=ty;
     m[2][0]=xz; m[2][1]=yz; m[2][2]=zz; m[2][3]=tz;
 }
-extern "C" u8 fn_802F58A8(u8* this_, f32* src, MtxPtr mtx);
+extern "C" u8 SpriteRenderer_BuildGridMatrix(u8* this_, f32* src, MtxPtr mtx);
 
 extern "C" GXColor lbl_805414F0;
 extern "C" GXColor lbl_80543F50;
@@ -240,7 +240,7 @@ static inline f32 SpriteDepthOffset802F(f32* pos, u8* ent) {
 }
 extern "C" void Graphics_SetupTexturedDraw(void* mgr);
 static inline int Tu802F93F4_c5(int v) {
-    f32 f = __fmadds((f32)v, lbl_80541518, lbl_805414F8);
+    f32 f = __fmadds((f32)v, sSpriteDrawOne, lbl_805414F8);
     int r = (int)f;
     if (r < 0) {
         r = 0;
@@ -280,7 +280,7 @@ extern "C" void fn_802F5040(f32* __restrict position, u8* drawParams, f32* origi
         GraphicsMgr_LoadModelMatrix(gGraphicsMgr, modelMatrix);
         origin[0] = origin[1] = origin[2] = lbl_805414F8;
     } else {
-        fn_8013B3F0(gGraphicsMgr);
+        GraphicsMgr_SelectPNMTX8(gGraphicsMgr);
         f32 x=position[0];
         f32 y=position[1];
         f32 z=position[2];
@@ -372,92 +372,82 @@ extern "C" void fn_802F53F4(u8* this_, s32 idx, u8* data) {
 #pragma push
 #pragma opt_common_subs on
 #pragma opt_propagation off
-extern "C" void fn_802F5570(u8* this_, f32* __restrict src, u8* ent, f32* outPos, u8** outEnt, MtxPtr mtx, u8* dst) {
-    if (ent == NULL || *(s32*)(ent + 0x38) == 2) {
-        if (fn_802F58A8(this_, src, mtx) != 0) {
-            if (ent != NULL) {
-            *(Tu802F5040Ids*)dst=*(Tu802F5040Ids*)ent;
-            dst[0x10] = ent[0x10];
-            dst[0x11] = ent[0x11];
-            dst[0x12] = ent[0x12];
-            dst[0x13] = ent[0x13];
-            dst[0x14] = ent[0x14];
-            dst[0x15] = ent[0x15];
-            dst[0x16] = ent[0x16];
-            dst[0x17] = ent[0x17];
-            *(u32*)(dst + 0x18) = *(u32*)(ent + 0x18);
-            dst[0x1c] = ent[0x1c];
-            dst[0x1d] = ent[0x1d];
-            dst[0x1e] = ent[0x1e];
-            dst[0x1f] = ent[0x1f];
-            dst[0x20] = ent[0x20];
-            dst[0x21] = ent[0x21];
-            dst[0x22] = ent[0x22];
-            dst[0x23] = ent[0x23];
-            dst[0x24] = ent[0x24];
-            dst[0x25] = ent[0x25];
-            dst[0x26] = ent[0x26];
-            *(u32*)(dst + 0x28) = *(u32*)(ent + 0x28);
-            dst[0x2c] = ent[0x2c];
-            dst[0x2d] = ent[0x2d];
-            dst[0x2e] = ent[0x2e];
-            *(u32*)(dst + 0x30) = *(u32*)(ent + 0x30);
-            *(u32*)(dst + 0x34) = *(u32*)(ent + 0x34);
-            *(u32*)(dst + 0x38) = *(u32*)(ent + 0x38);
-            if (*(MtxPtr*)(dst + 0x18) != NULL) {
-                PSMTXConcat(*(MtxPtr*)(dst + 0x18), mtx, mtx);
+extern "C" void SpriteRenderer_ResolveGridTransform(u8* renderer, f32* __restrict position, u8* params, f32* outPos, u8** outParams, MtxPtr matrix, u8* scratch) {
+    // Follow the background grid with a local matrix or just its interpolated height.
+    if (params == NULL || *(s32*)(params + 0x38) == SPRITE_GRID_MATRIX) {
+        if (SpriteRenderer_BuildGridMatrix(renderer, position, matrix) != 0) {
+            if (params != NULL) {
+                *(ActorDrawParam*)scratch = *(ActorDrawParam*)params;
+                if (((ActorDrawParam*)scratch)->mMatrix != NULL) {
+                    PSMTXConcat(((ActorDrawParam*)scratch)->mMatrix, matrix, matrix);
+                }
             }
-            }
-            *(MtxPtr*)(dst + 0x18) = mtx;
-            *outEnt = dst;
+            ((ActorDrawParam*)scratch)->mMatrix = matrix;
+            *outParams = scratch;
         } else {
-            *outEnt = ent;
+            *outParams = params;
         }
-        f32 x=src[0]; f32 y=src[1]; outPos[0]=x; f32 z=src[2]; outPos[1]=y; outPos[2]=z;
-    } else if (*(s32*)(ent + 0x38) == 1) {
-        f32 z = src[2];
+        f32 x = position[0];
+        f32 y = position[1];
+        outPos[0] = x;
+        f32 z = position[2];
+        outPos[1] = y;
+        outPos[2] = z;
+    } else if (*(s32*)(params + 0x38) == SPRITE_GRID_HEIGHT) {
+        f32 z = position[2];
         f32 height = z;
-        if (*(s32*)(this_ + 0xc21c) > 0) {
-            f32 loX; f32 x;
-            x = src[0]; loX = *(f32*)(this_ + 0x2368);
-            if (x >= loX && x < 8.0f * (f32)*(s32*)(this_ + 0x2380) + loX) {
-                f32 loY; f32 y;
-                y = src[1]; loY = *(f32*)(this_ + 0x236c);
-                if (y >= loY && y < 8.0f * (f32)*(s32*)(this_ + 0x2384) + loY) {
-                    int ix; int iy;
-                    f32 dy; f32 dx;
-                    dx = x - loX;
-                    dy = y - loY;
+        if (*(s32*)(renderer + SPRITE_GRID_ACTIVITY) > 0) {
+            f32 originX;
+            f32 x;
+            x = position[0];
+            originX = *(f32*)(renderer + SPRITE_BG_ORIGIN_X);
+            if (x >= originX && x < 8.0f * (f32)*(s32*)(renderer + SPRITE_BG_WIDTH_TILES) + originX) {
+                f32 originY;
+                f32 y;
+                y = position[1];
+                originY = *(f32*)(renderer + SPRITE_BG_ORIGIN_Y);
+                if (y >= originY && y < 8.0f * (f32)*(s32*)(renderer + SPRITE_BG_HEIGHT_TILES) + originY) {
+                    int column;
+                    int row;
+                    f32 dy;
+                    f32 dx;
+                    dx = x - originX;
+                    dy = y - originY;
                     y = 0.125f;
-                    ix = (s32)(y * dx);
-                    iy = (s32)(y * dy);
+                    column = (s32)(y * dx);
+                    row = (s32)(y * dy);
                     x = 1.0f;
-                    f32 fx = y * (dx - 8.0f * (f32)ix);
-                    f32 fy = y * (dy - 8.0f * (f32)iy);
-                    u8* table = this_;
-                    table += *(s32*)(this_ + 0x2388) * 4;
-                    Vec* cell = &(*(Vec(**)[65])(table + 0x100))[iy][ix];
+                    f32 fx = y * (dx - 8.0f * (f32)column);
+                    f32 fy = y * (dy - 8.0f * (f32)row);
+                    u8* bufferSlot = renderer;
+                    bufferSlot += *(s32*)(renderer + SPRITE_BG_BUFFER_INDEX) * 4;
+                    Vec* cell = &(*(Vec(**)[SPRITE_BG_VERTICES_PER_ROW])(bufferSlot + SPRITE_POSITION_BUFFERS))[row][column];
                     dy = 1.0f - fx;
                     height += (x - fy) * (cell[0].z * dy + cell[1].z * fx)
-                            + fy * (dy * cell[65].z + fx * cell[66].z);
+                            + fy * (dy * cell[SPRITE_BG_VERTICES_PER_ROW].z + fx * cell[SPRITE_BG_VERTICES_PER_ROW + 1].z);
                 }
             }
         }
-        f32 x = src[0];
-        f32 y = src[1];
+        f32 x = position[0];
+        f32 y = position[1];
         z += height;
         outPos[0] = x;
         outPos[1] = y;
         outPos[2] = z;
-        *outEnt = ent;
+        *outParams = params;
     } else {
-        f32 x=src[0]; f32 y=src[1]; outPos[0]=x; f32 z=src[2]; outPos[1]=y; outPos[2]=z;
-        *outEnt = ent;
+        f32 x = position[0];
+        f32 y = position[1];
+        outPos[0] = x;
+        f32 z = position[2];
+        outPos[1] = y;
+        outPos[2] = z;
+        *outParams = params;
     }
 }
 #pragma pop
 // Interpolate the warp grid position and orientation for a point inside the sprite area.
-extern "C" u8 fn_802F58A8(u8* spriteSystem, f32* point, MtxPtr outMatrix) {
+extern "C" u8 SpriteRenderer_BuildGridMatrix(u8* spriteSystem, f32* point, MtxPtr outMatrix) {
     typedef JGeometry::TVec3<f32> V3;
     bool inBounds = false;
     if (*(s32*)(spriteSystem + 0xc21c) > 0) {
@@ -1057,7 +1047,7 @@ extern "C" u8 fn_802F6800(u8* this_, f32* __restrict src, s32 param_3, s32 param
                 if (matrix != 0) {
                     JMath::gekko_ps_copy12(trail->mtx, matrix);
                     trail->rec.mtx = trail->mtx;
-                } else if (lbl_80541518 != trail->scale) {
+                } else if (sSpriteDrawOne != trail->scale) {
                     PSMTXIdentity(trail->mtx);
                     trail->rec.mtx = trail->mtx;
                 }
@@ -1259,7 +1249,7 @@ static inline void WarpTextureOffsetVertex802F(u8* self,s32 vertexOffset,s32 col
     GXWGFifo.f32=u;GXWGFifo.f32=v;GXWGFifo.f32=s;GXWGFifo.f32=t;
 }
 #pragma opt_lifetimes on
-extern "C" void fn_802F745C(Tu802F5040Tbl* base, void* elem, s32 a, void* __restrict ptr) {
+extern "C" void Sprite_DrawTexture(Tu802F5040Tbl* base, void* elem, s32 a, void* __restrict ptr) {
     f32 origin[3];
     f32 x,y,cosine,sine;
 
@@ -1344,17 +1334,18 @@ int y=0.125f*((((f32)(row*8)+oy)-oz)-grid->originY);
 if(y<0)y=0;else if(y>64)y=64;
 f32 t=(f32)(row*8)/128.0f+f26,nextT=0.0625f+t;
 int baseRow=y*65;
+int x;
 for(int col=0;col<countX;col++){
 f32 u=(f32)col*unitU;
-int x=0.125f*((f32)(col*8)+ox-grid->originX);
+x=0.125f*((f32)(col*8)+ox-grid->originX);
 if(x<0)x=0;else if(x>64)x=64;
 f32 ss=(f32)(col*8)/128.0f+f27,nextS=0.0625f+ss;
 {
 const Vec& pos = *(grid->positions[grid->current] + baseRow + x);
 const GXColor& clr = *(grid->colors[grid->current] + baseRow + x);
-f32 pz = pos.z + oz;
+f32 py = grid->originY + pos.y;
 f32 px = pos.x + grid->originX;
-f32 py = pos.y + grid->originY;
+f32 pz = oz + pos.z;
 u8 cr = clr.r, cg = clr.g, cb = clr.b, ca = clr.a;
 GXPosition3f32(px, oz + py, pz); GXColor4u8(cr, cg, cb, ca); GXTexCoord2f32(u, v); GXTexCoord2f32(ss, t);
 }
@@ -1529,7 +1520,7 @@ extern "C" void Map_DrawSpriteFrame(Tu802F5040Tbl* base, void* elem, s32 a, s32 
     s32 offsetY, offsetX, index;
     s32 lastPriority = -1;
     s32 lastPalette = -1;
-    fn_802F5570(((u8*)base),((f32*)elem),((u8*)ptr),origin,&resolved,matrix,(u8*)&record);
+    SpriteRenderer_ResolveGridTransform(((u8*)base),((f32*)elem),((u8*)ptr),origin,&resolved,matrix,(u8*)&record);
     if (resolved) {
         depth=SpriteDepthOffset802F(origin, resolved);
     } else depth=0.0f;
@@ -1653,31 +1644,46 @@ extern "C" void SpriteDraw_SetupGX(void*, u8* rec) {
     GXSetCullMode(GX_CULL_NONE);
 }
 #pragma opt_propagation reset
-extern "C" void SpriteDraw_LoadMatrix(void* self, f32* __restrict p, u8* o, u8* out, f32 f) {
-    Mtx m;
-    *out = 0;
-    if ((o && *(void**)(o+0x18)) || (0.0f != p[2] && (!o || o[0x1f]))) {
-        if (o && *(void**)(o+0x18)) {
-            JMath::gekko_ps_copy12(m, *(void**)(o+0x18));
-            if (0.0f == m[0][0] && 0.0f == m[1][1] && 0.0f == m[2][2]) {
-                m[0][0] = lbl_80541518;
-                m[1][1] = lbl_80541518;
-                m[2][2] = lbl_80541518;
+// Load the sprite transform with optional height scaling, or select GX_PNMTX8 for untransformed sprites.
+extern "C" void SpriteDraw_LoadMatrix(void* renderer, f32* __restrict origin, u8* drawParams, u8* transformed, f32 depth) {
+    Mtx matrix;
+    SpriteDrawParam* params = (SpriteDrawParam*)drawParams;
+
+    *transformed = 0;
+    if ((drawParams && params->mMatrix) || (0.0f != origin[2] && (!drawParams || params->scalesWithHeight()))) {
+        if (drawParams && params->mMatrix) {
+            JMath::gekko_ps_copy12(matrix, params->mMatrix);
+            if (0.0f == matrix[0][0] && 0.0f == matrix[1][1] && 0.0f == matrix[2][2]) {
+                matrix[0][0] = sSpriteDrawOne;
+                matrix[1][1] = sSpriteDrawOne;
+                matrix[2][2] = sSpriteDrawOne;
             }
-        } else PSMTXIdentity(m);
-        if (0.0f != p[2] && (!o || o[0x1f])) {
-            f32 s = SpriteDraw_HeightToScale(p[2]);
-            m[0][0] *= s; m[1][0] *= s; m[2][0] *= s;
-            m[0][1] *= s; m[1][1] *= s; m[2][1] *= s;
-            m[0][2] *= s; m[1][2] *= s; m[2][2] *= s;
-            m[0][3] *= s; m[1][3] *= s; m[2][3] *= s;
+        } else {
+            PSMTXIdentity(matrix);
         }
-        m[0][3] += p[0];
-        m[1][3] += p[1] + f;
-        m[2][3] += p[2] + f;
-        GraphicsMgr_LoadModelMatrix(gGraphicsMgr,m);
-        *out = 1;
-    } else fn_8013B3F0(gGraphicsMgr);
+        if (0.0f != origin[2] && (!drawParams || params->scalesWithHeight())) {
+            f32 scale = SpriteDraw_HeightToScale(origin[2]);
+            matrix[0][0] *= scale;
+            matrix[1][0] *= scale;
+            matrix[2][0] *= scale;
+            matrix[0][1] *= scale;
+            matrix[1][1] *= scale;
+            matrix[2][1] *= scale;
+            matrix[0][2] *= scale;
+            matrix[1][2] *= scale;
+            matrix[2][2] *= scale;
+            matrix[0][3] *= scale;
+            matrix[1][3] *= scale;
+            matrix[2][3] *= scale;
+        }
+        matrix[0][3] += origin[0];
+        matrix[1][3] += origin[1] + depth;
+        matrix[2][3] += origin[2] + depth;
+        GraphicsMgr_LoadModelMatrix(gGraphicsMgr, matrix);
+        *transformed = 1;
+    } else {
+        GraphicsMgr_SelectPNMTX8(gGraphicsMgr);
+    }
 }
 
 // Converts a little endian BGR555 palette to RGB5A3. The first color of every row is
@@ -1847,7 +1853,7 @@ extern "C" void SpriteMgr_LoadSch(u8* this_, const u8* src, u32 a, s32 idx, u8* 
     LoadTiles802F(this_, ((u8**)(this_ + 0x88))[idx] + (u32)dst, src, a, len);
 }
 extern "C" void Map_DrawSpriteFrame(Tu802F5040Tbl* base, void* elem, s32 a, s32 b, void* ptr, f32 f1, f32 f2);
-extern "C" void fn_802F745C(Tu802F5040Tbl* base, void* elem, s32 a, void* ptr);
+extern "C" void Sprite_DrawTexture(Tu802F5040Tbl* base, void* elem, s32 a, void* ptr);
 extern "C" void SpriteMgr_DrawTileMap(Tu802F5040Tbl* base, void* elem, s32 a, void* ptr);
 extern "C" void SpriteMgr_DrawTrails(Tu802F5040Tbl* base);
 extern "C" u16 MapData_GetTile(Tu802F5040Tbl* base, s32 idx, s32 off) {
@@ -2055,9 +2061,9 @@ static inline void DecalLayerColor802F(const GXColor& layer, u8 alpha) {
 #pragma opt_lifetimes off
 extern "C" void fn_802FA3FC(void* mgr) {
     f32 scale[1];
-    scale[0] = lbl_80541518;
-    const f32 tileSize = 16.0f;
-    const f32 offset = 614.4f;
+    scale[0] = sSpriteDrawOne;
+
+
     u8* cur;
     s32 cnt;
     char stage;
@@ -2141,10 +2147,10 @@ extern "C" void fn_802FA3FC(void* mgr) {
                 for (b = 0; b < 2; b++) {
                     for (row = 0; row < 16 && a * 16 + row < *(s32*)(p + 0x2384) / 2; row++) {
                         s32 keyRow = (a * 2 + b) * 16 + row;
-                        py = offset + (tileSize * (f32)(a * 16 + row) + oy);
+                        py = 614.4f + (16.0f * (f32)(a * 16 + row) + oy);
                         for (col = 0; col < 16 && b * 16 + col < *(s32*)(p + 0x2380) / 2; col++) {
                             key = map[keyRow * 16 + col];
-                            px = tileSize * (f32)(b * 16 + col) + ox;
+                            px = 16.0f * (f32)(b * 16 + col) + ox;
                             for (j = 0; j < cnt; j++) {
                                 u8* ent = cur + j * 0x28;
                                 if (*(u16*)ent != key) {
@@ -2451,7 +2457,7 @@ extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData,
     s32* viewport=(s32*)viewportData;
     JGeometry::TBox2<f32> box((f32)rect[0],(f32)rect[1],(f32)(rect[0]+rect[2]),(f32)(rect[1]+rect[3]));
     fn_8013B414(gGraphicsMgr,&box,0);
-    GXSetViewport(viewport[0],viewport[1],viewport[2],viewport[3],lbl_805414F8,lbl_80541518);
+    GXSetViewport(viewport[0],viewport[1],viewport[2],viewport[3],lbl_805414F8,sSpriteDrawOne);
     GXSetScissor(viewport[0],viewport[1],viewport[2],viewport[3]);
     ScrollByte802F* sb=(ScrollByte802F*)registerPtr;
     startX=(sb[0xb].hi<<5)|(sb[0xb].bit<<4)|sb[0xf].hi;
@@ -2462,7 +2468,7 @@ extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData,
         u8 special=0;
         if (((((((u8*)registerPtr)[2]>>2)&7)-1)&7)==0 || self[0x134+player]!=0) special=1;
         color=((u16*)(self+0x114))[special ? 1 : 2];
-        fn_8013B3F0(gGraphicsMgr);
+        GraphicsMgr_SelectPNMTX8(gGraphicsMgr);
         f32 bgTop,bgLeft,right,bottom;
         bottom=(f32)(rect[1]+rect[3]);
         bgTop=(f32)rect[1];
@@ -2513,7 +2519,7 @@ extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData,
     }
     fn_8030275C((u8*)registerPtr,player,enabled,self[0x134+player]!=0);
     if (enabled) {
-        fn_8013B3F0(gGraphicsMgr);
+        GraphicsMgr_SelectPNMTX8(gGraphicsMgr);
         if ((((u8*)registerPtr)[0x17]>>3)&1) {
             u8* game=(u8*)gGameContext;
             if ((!(u8)((u32)__cntlzw(11 - *(s32*)(game + 0x4c)) >> 5) && game[0x88]==0) || RendererFadeAlpha802F()<255) {
@@ -2529,7 +2535,7 @@ extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData,
         if (*(s32*)(game+0x4c)==11) fade=true;
         else fade=game[0x88]==2;
         if (fade) {
-            fn_8013B3F0(gGraphicsMgr);
+            GraphicsMgr_SelectPNMTX8(gGraphicsMgr);
             JGeometry::TBox2<f32> overlay((f32)rect[0],(f32)rect[1],(f32)(rect[0]+rect[2]),(f32)(rect[1]+rect[3]));
             fn_8013B004(&overlay,&JUtility::TColor(0,0,0,RendererFadeAlpha802F()));
         }
@@ -2537,7 +2543,7 @@ extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData,
     fn_803022C4((u8*)registerPtr,player,enabled,self[0x134+player]!=0);
     if (effect) {
         step=effect+1;
-        fn_8013B3F0(gGraphicsMgr);
+        GraphicsMgr_SelectPNMTX8(gGraphicsMgr);
         GXClearVtxDesc();
         GXSetVtxDesc(GX_VA_POS,GX_DIRECT);
         GXSetVtxDesc(GX_VA_CLR0,GX_DIRECT);
@@ -2577,8 +2583,12 @@ extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData,
     }
     if (enabled) {
         if (opacity<255) {
-            fn_8013B3F0(gGraphicsMgr);
-            FillRect802F((f32)rect[0],(f32)rect[1],(f32)(rect[0]+rect[2]),(f32)(rect[1]+rect[3]),0,0,0,255-opacity);
+            GraphicsMgr_SelectPNMTX8(gGraphicsMgr);
+            f32 b=(f32)(rect[1]+rect[3]);
+            f32 t=(f32)(rect[1]);
+            f32 l=(f32)(rect[0]);
+            f32 r=(f32)(rect[0]+rect[2]);
+            FillRect802F(l,t,r,b,0,0,0,255-opacity);
         }
     }
     fn_8030DFE8(*(void**)((u8*)gGraphicsMgr+0x24),1);
@@ -2849,8 +2859,8 @@ static inline void WarpBounds802F(s32* dst, u8* pane, s32 off, s32 tx, s32 ty, f
     s32 cx = ((s32)*(f32*)(pane+off)-w)>>1;
     s32 cy = ((s32)*(f32*)(pane+off+8)-h)>>1;
     u8* point = pane + 0x40 + pane[0xa4]*12 + (off<0x80 ? 0 : 0x18);
-    dst[0] = (pos.x+(f32)w*x)*(lbl_80541518-sx) + sx*((f32)tx+((f32)cx+*(f32*)point));
-    dst[1] = (pos.y+(f32)h*y)*(lbl_80541518-sy) + sy*((f32)ty+((f32)cy+*(f32*)(point+4)));
+    dst[0] = (pos.x+(f32)w*x)*(sSpriteDrawOne-sx) + sx*((f32)tx+((f32)cx+*(f32*)point));
+    dst[1] = (pos.y+(f32)h*y)*(sSpriteDrawOne-sy) + sy*((f32)ty+((f32)cy+*(f32*)(point+4)));
     dst[2] = w;
     dst[3] = h;
 }
@@ -2957,7 +2967,7 @@ extern "C" void fn_802FCE74(HudTimers* hud) {
     hud->_248=clear;
     hud->paneShown=clear;
     f32 scale[4],other[4];
-    u8* zoom = hud->zoomed;
+    u8* zoom = hud->zoomed + 4;
     for(i=0;i<4;i++, zoom++) {
         f32 t=0.05f*(f32)(hud->timer[i]-20);
         f32 angle=90.0f*(0.0f>=t ? 0.0f : t);
@@ -2966,7 +2976,7 @@ extern "C" void fn_802FCE74(HudTimers* hud) {
         else v=sincosTable___5JMath[((s32)(5.688889f*angle)&0x7ff)*2];
         scale[i]=v; other[i]=scale[i];
         u8 off = 0;
-        hud->visible[i]=off; hud->windowed[i]=off; *zoom=off;
+        hud->visible[i]=off; hud->windowed[i]=off; zoom[-4]=off;
     }
     if(*(u8*)((u8*)gGameContext+0x7e)) {
         width=lbl_80541584; height=lbl_8054158C;
@@ -3201,7 +3211,7 @@ extern "C" void fn_802FDDD4(u8* this_) {
     *(s32*)(this_ + 0xc21c) = 0;
     Vec* v;
     f32 d;
-    for (s32 k = 0; k < 16; k++) {
+    for (int k = 0; k < 16; k++) {
         Tu802F5040Effect& e = ((Tu802F5040Effects*)this_)->entries[k];
         if (!e.type) continue;
         JGeometry::TVec3<f32> center;
@@ -3210,7 +3220,7 @@ extern "C" void fn_802FDDD4(u8* this_) {
         switch (e.type) {
         case 2: {
             f32 radius, width, amp, low, high, time;
-            time = e.timer / 60.0f;
+            time = (f32)e.timer / 60.0f;
             width = 96.0f * e.a;
             amp = 0.25f * (e.b * time);
             radius = 4.0f * ((1.0f - time) * width);
@@ -3236,7 +3246,7 @@ extern "C" void fn_802FDDD4(u8* this_) {
             break;
         }
         case 1: {
-            f32 amp = 8.0f * (e.b * WarpSqrt802F(e.timer / 5.0f));
+            f32 amp = 8.0f * (e.b * WarpSqrt802F((f32)e.timer / 5.0f));
             f32 radius = 48.0f * e.a;
             f32 rate = 180.0f / radius;
             f32 limit = radius * radius;
@@ -3253,7 +3263,7 @@ extern "C" void fn_802FDDD4(u8* this_) {
             break;
         }
         case 3: {
-            f32 t = e.timer / 18.0f;
+            f32 t = (f32)e.timer / 18.0f;
             f32 amp = 0.7f * (t * (t * (e.b * WarpSwing802F(3000.0f * WarpSqrt802F(1.0f - t)))));
             if (amp < 0.0f) amp *= 0.5f;
             f32 width = 40.0f * e.a;
@@ -3306,7 +3316,7 @@ extern "C" void fn_802FDDD4(u8* this_) {
         }
         case 6: {
             f32 amp, radius, rate, limit;
-            amp = 32.0f * (e.b * WarpSqrt802F(e.timer / 300.0f));
+            amp = 32.0f * (e.b * WarpSqrt802F((f32)e.timer / 300.0f));
             radius = 128.0f * e.a;
             rate = 90.0f / radius;
             limit = radius * radius;
@@ -3415,7 +3425,7 @@ extern "C" void SpriteMgr_DrawTrails(Tu802F5040Tbl* renderer) {
                 Map_DrawSpriteFrame(renderer, cursor + 0x23a4, *(s32*)(cursor + 0x23b0), *(u32*)(cursor + 0x23b4),
                             cursor + 0x23c0, 1.0f, 1.0f);
             } else if (*(u32*)(cursor + 0x23b8) != 0) {
-                fn_802F745C(renderer, cursor + 0x23a4, *(s32*)(cursor + 0x23b8), cursor + 0x23c0);
+                Sprite_DrawTexture(renderer, cursor + 0x23a4, *(s32*)(cursor + 0x23b8), cursor + 0x23c0);
             } else if (*(u32*)(cursor + 0x23bc) != 0) {
                 SpriteMgr_DrawTileMap(renderer, cursor + 0x23a4, *(s32*)(cursor + 0x23bc), cursor + 0x23c0);
             }
@@ -3492,9 +3502,9 @@ extern "C" void fn_802FF2D8(u8* this_) {
     for (i = 0; i < *(s32*)(this_ + 0xe424); i++) {
         e = p + 0xd324;
         if (*(u32*)(e + 0xc) != 0) {
-            Map_DrawSpriteFrame((Tu802F5040Tbl*)this_, e, *(u32*)(e + 0xc), *(u32*)(e + 0x10), e + 0x1c, lbl_80541518, lbl_80541518);
+            Map_DrawSpriteFrame((Tu802F5040Tbl*)this_, e, *(u32*)(e + 0xc), *(u32*)(e + 0x10), e + 0x1c, sSpriteDrawOne, sSpriteDrawOne);
         } else if (*(u32*)(e + 0x14) != 0) {
-            fn_802F745C((Tu802F5040Tbl*)this_, e, *(u32*)(e + 0x14), e + 0x1c);
+            Sprite_DrawTexture((Tu802F5040Tbl*)this_, e, *(u32*)(e + 0x14), e + 0x1c);
         } else if (*(u32*)(e + 0x18) != 0) {
             SpriteMgr_DrawTileMap((Tu802F5040Tbl*)this_, e, *(u32*)(e + 0x18), e + 0x1c);
         }
@@ -3530,9 +3540,9 @@ extern "C" void fn_802FF3F0(u8* this_) {
     for (i = 0; i < *(s32*)(this_ + 0xd320); i++) {
         e = p + 0xc220;
         if (*(u32*)(e + 0xc) != 0) {
-            Map_DrawSpriteFrame((Tu802F5040Tbl*)this_, e, *(u32*)(e + 0xc), *(u32*)(e + 0x10), e + 0x1c, lbl_80541518, lbl_80541518);
+            Map_DrawSpriteFrame((Tu802F5040Tbl*)this_, e, *(u32*)(e + 0xc), *(u32*)(e + 0x10), e + 0x1c, sSpriteDrawOne, sSpriteDrawOne);
         } else if (*(u32*)(e + 0x14) != 0) {
-            fn_802F745C((Tu802F5040Tbl*)this_, e, *(u32*)(e + 0x14), e + 0x1c);
+            Sprite_DrawTexture((Tu802F5040Tbl*)this_, e, *(u32*)(e + 0x14), e + 0x1c);
         } else if (*(u32*)(e + 0x18) != 0) {
             SpriteMgr_DrawTileMap((Tu802F5040Tbl*)this_, e, *(u32*)(e + 0x18), e + 0x1c);
         }

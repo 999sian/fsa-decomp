@@ -34,7 +34,7 @@ extern "C" void* gGraphicsMgr;
 extern "C" u8 lbl_8046D818[];
 extern const f32 lbl_80540D70;
 extern const f32 lbl_80540D74;
-extern "C" void fn_802F745C(void* a, void* b, u32 c, u8* d);
+extern "C" void Sprite_DrawTexture(void* a, void* b, u32 c, u8* d);
 extern "C" void* ResolveLinkedPlayerIndex(s32 i);
 extern "C" void* GetPlayerPosition(void* p);
 extern "C" void SpawnParticleEffect(void* obj, void* pos, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
@@ -77,7 +77,7 @@ extern "C" void fn_802C99A4(u8* this_) {
     rec.w18 = mtx;
     void* tex = (*(ObjSlots**)((u8*)gGameContext + GAME_UI_ARCHIVE))->v4('TIMG', lbl_8046D818);
     if (*(s32*)(this_ + 4) < 8) {
-        fn_802F745C(*(void**)((u8*)gGraphicsMgr + 0x20), this_ + 0xc, (u32)tex, (u8*)&rec);
+        Sprite_DrawTexture(*(void**)((u8*)gGraphicsMgr + 0x20), this_ + 0xc, (u32)tex, (u8*)&rec);
     }
 }
 

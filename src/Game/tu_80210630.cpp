@@ -10,8 +10,10 @@ extern "C" void fn_801CEBD0(void);
 #undef Vec
 #include "Game/Actor.h"
 #include "Game/ItemBase.h"
+#include "Game/ActorDrawRec.h"
+#include "JSystem/ResTIMG.h"
 
-// Draw parameters passed to fn_802F745C (same struct as in limt.cpp).
+// Draw parameters passed to Sprite_DrawTexture (same struct as in limt.cpp).
 struct LimtDrawParam {
 	LimtDrawParam() : m40(-1), m44(-1) {
 		for (u8 i = 0; i < 16; i++) {
@@ -57,10 +59,10 @@ struct LimtDrawParam {
 };
 
 extern "C" void* Archive10_GetResource(unsigned int tag, void* id);
-extern "C" void fn_802F745C(void* mgr, void* pos, void* tex, void* rec);
-extern "C" void* lbl_804A61A8[];
-extern "C" const float lbl_8046A470[];
-extern "C" const float lbl_8046A480[];
+extern "C" void Sprite_DrawTexture(void* mgr, void* pos, void* tex, void* rec);
+extern "C" void* gBakudanAtariTextureNames[];
+extern "C" const float gBakudanAtariPivotX[];
+extern "C" const float gBakudanAtariPivotY[];
 extern "C" const float lbl_8053FAC0;
 extern "C" const float lbl_8053FAC4;
 extern "C" const float lbl_8053FAC8;
@@ -87,24 +89,25 @@ static inline void setMtxScale(f32 (*m)[4], f32 x, f32 y, f32 z)
 	m[2][2] = z;
 }
 
-extern "C" void fn_80210630(Actor* __restrict p, unsigned char flag, unsigned char a, unsigned char b, unsigned char c)
+// Draw the directional bakudan or atari texture on TV with its pivot at the actor's position.
+extern "C" void Actor_DrawBakudanOrAtari(Actor* __restrict actor, unsigned char useAtari, unsigned char layer, unsigned char subLayer, unsigned char color1Red)
 {
-	s32 base = flag ? 4 : 0;
-	void* tex = Archive10_GetResource(0x54494D47, lbl_804A61A8[base + p->field_98]);
-	DrawRec prm;
-	f32 mat[3][4];
-	JGeometry::TVec3<f32> v;
-	prm.mLayer = a;
-	prm.mSubLayer = b;
-	*(u8*)&prm.w14 = c;
-	setMtxTranslate(mat, 0.0f, 0.0f, 0.0f);
-	setMtxScale(mat, 0.33333334f * p->field_54.x, 0.33333334f * p->field_54.y, 0.33333334f * p->field_54.z);
-	prm.mMatrix = mat;
-	v = *(JGeometry::TVec3<f32>*)&p->field_0C;
-	v.x += mat[0][0] * (0.5f * *(u16*)((char*)tex + 2) - lbl_8046A470[p->field_98]);
-	v.y += mat[1][1] * (0.5f * *(u16*)((char*)tex + 4) - lbl_8046A480[p->field_98]);
-	if ((s32)p->field_04 < 8) {
-		fn_802F745C(*(void**)(gGraphicsMgr + 0x20), &v, tex, &prm);
+	s32 textureBase = useAtari ? 4 : 0;
+	void* texture = Archive10_GetResource('TIMG', gBakudanAtariTextureNames[textureBase + actor->field_98]);
+	DrawRec draw;
+	f32 matrix[3][4];
+	JGeometry::TVec3<f32> position;
+	draw.mLayer = layer;
+	draw.mSubLayer = subLayer;
+	*(u8*)&draw.w14 = color1Red;
+	setMtxTranslate(matrix, 0.0f, 0.0f, 0.0f);
+	setMtxScale(matrix, 0.33333334f * actor->field_54.x, 0.33333334f * actor->field_54.y, 0.33333334f * actor->field_54.z);
+	draw.mMatrix = matrix;
+	position = *(JGeometry::TVec3<f32>*)&actor->field_0C;
+	position.x += matrix[0][0] * (0.5f * *(u16*)((char*)texture + 2) - gBakudanAtariPivotX[actor->field_98]);
+	position.y += matrix[1][1] * (0.5f * *(u16*)((char*)texture + 4) - gBakudanAtariPivotY[actor->field_98]);
+	if ((s32)actor->field_04 < ACTOR_TV_ROOM_COUNT) {
+		Sprite_DrawTexture(*(void**)(gGraphicsMgr + 0x20), &position, texture, &draw);
 	}
 }
 

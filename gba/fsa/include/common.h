@@ -14,27 +14,61 @@ typedef volatile u32 vu32;
 typedef volatile s32 vs32;
 typedef int s32_bool;
 void G4SE01_ResetDisplayAndOam(void);
-void G4SE01_sub_02027760(void);
+void G4SE01_UpdateBrightnessFade(void);
 struct In;
 struct Out;
+struct InstrumentSelection {
+    u32 unk00[2];
+    u16 **bankMap;
+    u8 pad0C[52];
+    u16 bank, program;
+};
+struct InstrumentBanks {
+    u32 unk00;
+    u32 *offsets;
+};
+struct InstrumentKeyEntry {
+    u16 offset;
+    u8 pan, pad;
+};
+struct InstrumentRange {
+    u8 maxKey, pad;
+    u16 offset;
+};
+enum {
+    INSTR_MAP_MASK = 0xF0,
+    INSTR_KEY_MAP = 16,
+    INSTR_FIXED_KEY = 17,
+    INSTR_RANGE_MAP = 18
+};
 void G4SE01_resolveInstrument(struct In *, u8, struct Out *);
 void G4SJ01_resolveInstrument(struct In *, u8, struct Out *);
 void G4SP01_resolveInstrument(struct In *, u8, struct Out *);
 void G4SE01_UpdateScrollWave(void);
-void G4SE01_sub_0202A124(int,int,int,int,int,int,int);
+void G4SE01_WriteLayer0MetatileColumn6(int,int,int,int,int,int,int);
 void G4SE01_clientEntry(void);
-int G4SJ01_sub_0202EB40(int);
+int G4SJ01_IsSequenceSlotActive(int);
 void G4SJ01_ClearBgMapMemory(void);
-void G4SJ01_sub_0202E1F0(void);
+void G4SJ01_ClearTrackTempoAndVoicePointers(void);
 int G4SJ01_sub_0202D528(u16);
 int G4SP01_sub_0202C408(u16);
 void G4SP01_sub_0202DC80(u16,u32,int,int);
 void G4SE01_joyReset(void);
-void G4SJ01_joyReset(void);
-int G4SJ01_joySendComplete(void);
-int G4SJ01_joyReceive(u32);
 void G4SE01_serialIrq(void);
-void G4SE01_initJoyBus(void);
+void G4SE01_TryJoyBusHardReset(void);
+void G4SJ01_TryJoyBusHardReset(void);
+void G4SJ01_joyReset(void);
+int G4SJ01_joyReceive(u32);
+int G4SJ01_OnJoyBusSendComplete(void);
+#define JOY_CONTROL_REG (*(vu16 *)0x04000140)
+#define JOY_RX_REG (*(vu32 *)0x04000150)
+enum {
+    JOY_IRQ_RESET = 1,
+    JOY_IRQ_RECEIVE = 2,
+    JOY_IRQ_SEND_COMPLETE = 4,
+    JOY_RESET_LIMIT = 30
+};
+void G4SE01_InitJoyBusHardware(void);
 void G4SE01_InitJoyBusSession(void);
 int G4SE01_TickJoyBusTimeout(void);
 void G4SE01_sub_02025F34(void);
@@ -46,15 +80,15 @@ void G4SE01_CpuFastSet(const void *, void *, u32);
 u32 G4SE01___udivsi3(u32, u32);
 u32 G4SE01___umodsi3(u32, u32);
 void G4SE01_copy44B0To1220(void);
-void G4SE01_dispatchCommand1529(void);
+void G4SE01_DispatchSoundCommand(void);
 void G4SE01_sub_02027150(u8);
 void G4SE01_BuildScrollWaveTable(u16 *, u8, u16);
-void G4SE01_sub_020274D8(void);
-void G4SE01_sub_02027624(u8);
+void G4SE01_InitScrollWave(void);
+void G4SE01_StartMosaicTransition(u8);
 void G4SE01_RunCallbackIfCurrentState(u8);
 void G4SE01_copyThreeHalfwords(const u16 *, u16 *);
 void G4SE01_sub_02028140(void);
-int G4SE01_joySendComplete(void);
+int G4SE01_OnJoyBusSendComplete(void);
 int G4SE01_joyReceive(u32);
 void G4SE01_vblankIrq(void);
 void G4SE01_UpdateSoundAfterCommand(void);
@@ -62,35 +96,37 @@ void G4SE01_sub_0202CE30(u8);
 void G4SE01_InitSound(void);
 void G4SE01_sub_0202CE48(void);
 int G4SE01_sub_0202E480(u8 **);
-void G4SE01_sub_0202D264(void);
-void G4SE01_sub_0202E764(int, int);
-void G4SE01_sub_0202E728(int);
-void G4SE01_sub_0202CFF8(void);
+void G4SE01_InitFixedKeyInstrument(void);
+void G4SE01_FadeOutSequenceSlot(int, int);
+void G4SE01_StopSequenceSlot(int);
+void G4SE01_UpdateSoundSlotTracking(void);
 void G4SE01_InitOamBuffers(void);
 void G4SE01_ResetOamAndInitAffineMatrices(void);
 struct T;
 void G4SE01_startPsgNote(struct T *,u8,u8,u32);
 void G4SJ01_startPsgNote(struct T *,u8,u8,u32);
 void G4SP01_startPsgNote(struct T *,u8,u8,u32);
-void G4SE01_sub_020280C8(void);
-void G4SE01_sub_02029CE4(int, int);
-void G4SE01_sub_0202D35C(void);
+void G4SE01_StageOamAndFlip(void);
+void G4SE01_WriteLayer1Metatile(int, int);
+void G4SE01_InitPsgChannels(void);
 u8 G4SE01_getNoiseRegisterValue(u16);
 u32 G4SE01_getVoicePitch(u8 *,u8,u8);
-void G4SE01_sub_02029C94(int,int);
-void G4SE01_sub_02029D34(int,int,int,int);
-void G4SE01_sub_02029D8C(int,int,int,int);
-void G4SE01_sub_02029DF0(int,int,int,int,int);
+void G4SE01_WriteLayer0Metatile(int,int);
+void G4SJ01_WriteLayer0Metatile(int,int);
+void G4SE01_WriteMetatileRow2(int,int,int,int);
+void G4SE01_WriteMetatileColumn2(int,int,int,int);
+void G4SE01_WriteLayer0MetatileRow4AtSecond(int,int,int,int,int);
 struct Packed;
 int G4SE01_GetObjectSpritePriority(struct Packed *);
-void G4SE01_sub_02029BF4(int,int,int);
-void G4SE01_sub_02029EF4(int,int,int,int,int,int,int);
-void G4SE01_sub_0202A074(int,int,int,int,int,int,int);
-void G4SE01_sub_0202C55C(void);
+int G4SJ01_GetObjectSpritePriority(struct Packed *);
+void G4SE01_WriteLayer1MetatileColumn2AtBottom(int,int,int);
+void G4SE01_WriteLayer0MetatileRow6(int,int,int,int,int,int,int);
+void G4SE01_WriteLayer0MetatileRow6AtSecond(int,int,int,int,int,int,int);
+void G4SE01_ClearLowerWindow(void);
 void G4SE01_DrawObjectSprite(struct Packed *);
 void G4SJ01_initBg0Graphics(void);
 void G4SP01_initBg0Graphics(void);
-void G4SP01_sub_020255B8(void);
+void G4SP01_DrawBg0Message(void);
 void G4SE01_InitClient(void);
 void G4SJ01_InitClient(void);
 void G4SP01_initClient(void);
@@ -105,8 +141,8 @@ extern u8 gLzFlagMask,gLzFlags;
 extern u8 *gLzOutput,*gLzInput;
 void G4SE01_decodeLzUntilInputLimit(int);
 
-void G4SJ01_sub_020276A4(void);
-void G4SJ01_sub_02029BF0(int, int, int);
+void G4SJ01_UpdateMosaic(void);
+void G4SJ01_WriteLayer1MetatileColumn2AtBottomLinear(int, int, int);
 struct State030014F0 {
     u16 unk0, repeatedNibbles;
     u8 unk4[57], count, scaleTimer[4], scaleActive[4];
@@ -127,6 +163,17 @@ int G4SP01_GetObjectSpritePriority(struct Packed *);
 void G4SP01_DrawObjectSprite(struct Packed *);
 
 enum {
+    DISPLAY_DARKEN_MASK = 0x03,
+    DISPLAY_BG2_BLEND_MASK = 0x0C,
+    DISPLAY_BG2_ALPHA_8_15 = 4,
+    DISPLAY_BG2_ALPHA_0_14 = 8,
+    BLEND_DARKEN_BG2_BG3_BACKDROP = 0x00EC,
+    BLEND_BG2_OVER_BG3_OBJ_BACKDROP = 0x3844,
+    BLEND_ALPHA_NO_FIRST_TARGET = 0x2C40,
+    DISPLAY_FADE_RAMP_UP = 0x10,
+    DISPLAY_FADE_RAMP_DOWN = 0x20,
+    DISPLAY_FADE_HOLD = 0x30,
+    DISPLAY_FADE_STEPS = 16,
     DISPLAY_MODE_MASK = 0x30,
     DISPLAY_USE_BUFFER_B = 0x40,
     DISPLAY_SKIP_BG_AND_PALETTE = 0x80,
@@ -142,11 +189,24 @@ int G4SP01_TickJoyBusTimeout(void);
 void G4SP01_ApplyBg2Bg3Scroll(void);
 void G4SP01_RunCallbackIfCurrentState(u8);
 void G4SP01_UpdateSoundChannels(void);
-void G4SP01_dispatchCommand1529(void);
+void G4SP01_DispatchSoundCommand(void);
 void G4SP01_UpdateSoundAfterCommand(void);
 
 struct VBlankSpriteTransfer {
     u8 *src, *dst;
+};
+
+enum {
+    SOUND_CMD_NONE = 0,
+    SOUND_CMD_LAST_EFFECT = 16,
+    SOUND_CMD_START_SLOT4 = 17,
+    SOUND_CMD_FADE_SLOT4 = 18,
+    SOUND_CMD_FADE_TICKS = 60
+};
+
+struct OamBufferState {
+    u8 unused[0x47];
+    u8 lowFlags:6, useBufferB:1, highFlag:1;
 };
 
 struct VBlankClientState {
@@ -170,7 +230,7 @@ int G4SJ01_TickJoyBusTimeout(void);
 void G4SJ01_ApplyBg2Bg3Scroll(void);
 void G4SJ01_RunCallbackIfCurrentState(u8);
 void G4SJ01_UpdateSoundChannels(void);
-void G4SJ01_dispatchCommand1529(void);
+void G4SJ01_DispatchSoundCommand(void);
 void G4SJ01_UpdateSoundAfterCommand(void);
 
 enum {
@@ -192,6 +252,7 @@ struct DutySequence {
 };
 enum {
     NOTE_CENTER_KEY = 48,
+    VOICE_PITCH_INDEX_LIMIT = 120,
     INSTR_SEQUENCE = 1,
     INSTR_BASE_TEMPO = 16,
     SLIDE_FROM_NOTE = 2,
@@ -272,12 +333,21 @@ struct NoteTrack {
     u16 *tempo;
     struct NoteVoice *head;
     u16 delay;
-    u8 pad12[10], slideEnabled, slideFlags, slideKey, pad1F;
+    u8 pad12[2];
+    u32 unk14, unk18;
+    u8 slideEnabled, slideFlags, slideKey, pad1F;
     u16 slideStart, slideTime;
-    u8 pad24[37], reuseVoice, muted, pan, unk4C, unk4D, param4E;
+    u8 storage[12];
+    u8 *cursor;
+    u32 unk34;
+    u8 pad38[12];
+    u16 unk44, unk46;
+    u8 unk48, reuseVoice, muted, pan, unk4C, unk4D, param4E;
     s8 bend;
-    u8 bendRange, transpose, priority;
+    u8 bendRange, transpose, priority, flag53;
 };
+
+enum { TRACK_PRIORITY_DEFAULT = 3, TRACK_PRIORITY_ALT = 12 };
 
 struct PsgVoice {
     u8 id, state, pad02[2];
@@ -300,6 +370,17 @@ struct PsgTriggerVoice {
     union { u8 *wave; struct DutySequence *sequence; u8 duty; } waveform;
 };
 enum { PSG_WAVE_ENABLE_BANK1 = 0xc0, PSG_NOISE_SHORT = 8, PSG_NOISE_TRIGGER = 0x80 };
+enum { PSG_IDLE = 0, PSG_ACTIVE = 1, PSG_WAVE_RELEASING = 2 };
+enum { PSG_SQUARE1 = 1, PSG_SQUARE2, PSG_WAVE, PSG_NOISE };
+enum {
+    PSG_SQUARE1_CONTROL = 0x65, PSG_SQUARE2_CONTROL = 0x6D,
+    PSG_WAVE_CONTROL = 0x70, PSG_TRIGGER_WITH_LENGTH = 0xC0
+};
+enum {
+    PSG_SQUARE1_LENGTH_DUTY = 0x62, PSG_SQUARE1_ENVELOPE = 0x63, PSG_SQUARE1_FREQ = 0x64,
+    PSG_SQUARE2_LENGTH_DUTY = 0x68, PSG_SQUARE2_ENVELOPE = 0x69, PSG_SQUARE2_FREQ = 0x6C,
+    PSG_NOISE_ENVELOPE = 0x79, PSG_NOISE_CONTROL = 0x7D
+};
 #define PSG_WAVE_RAM 0x04000090
 #define SOUND_REG8(offset) (*(volatile u8 *)(0x04000000 + (offset)))
 #define SOUND_REG16(offset) (*(volatile u16 *)(0x04000000 + (offset)))
@@ -338,7 +419,7 @@ struct OamMatrixEntry {
     s16 coefficient;
 };
 
-enum { OAM_ENTRY_COUNT = 128, SINE_QUARTER_TURN = 64, OAM_BUFFER_B = 0x40 };
+enum { OAM_ENTRY_COUNT = 128, OAM_WORD_COUNT = OAM_ENTRY_COUNT * sizeof(struct OamMatrixEntry) / sizeof(u32), SINE_QUARTER_TURN = 64, OAM_BUFFER_B = 0x40 };
 
 struct SpriteOamEntry {
     u32 y:8, affineMode:2, objMode:2, mosaic:1, bpp:1, shape:2;
@@ -359,6 +440,17 @@ struct SpriteBuildState {
 
 enum {
     SPRITE_HIDDEN_X = 384,
+    SPRITE_KIND_SECONDARY = 2,
+    SPRITE_PRIORITY_SKIP = -1,
+    SPRITE_PRIORITY_LAST = 4,
+    SPRITE_FRAME_HALFWORD_MASK = 0x3FF << 1,
+    SPRITE_SKIP_FRAME = 973,
+    SPRITE_FRAME_FLIP_Y = 0x200,
+    SPRITE_FRAME_ID_MASK = 0x1FF,
+    SPRITE_SECONDARY_LAST_SKIPPED_FRAME = 36,
+    SPRITE_SECONDARY_FIRST_PRIORITY_4_FRAME = 57,
+    SPRITE_LAST_SINGLE_USE_FRAME = 68,
+    SPRITE_FIRST_SPECIAL_FRAME = 894,
     SPRITE_ROTATE = 1,
     SPRITE_FLIP_Y = 2,
     OBJ_AFFINE_DOUBLE = 3,
@@ -440,7 +532,9 @@ typedef struct {
     volatile u8 flag : 8;
     volatile u8 transfer : 8;
     volatile u8 cursor : 8;
-    u8 pad06[3];
+    vu8 skipModeReset : 8;
+    u8 resetCount;
+    u8 irqsSinceReset;
     u8 packetWords;
     u8 pad0A[6];
     u32 receivedKey;
@@ -450,6 +544,28 @@ typedef struct {
     u32 *incoming;
     u32 *completed;
 } JoyBusSession;
+
+typedef struct {
+    u8 pad00[6];
+    vu8 skipModeReset:8;
+    u8 pad07[2], packetWords;
+    vu32 gameCode, receivedKey, expectedKey;
+    u8 bootSlot, channel, cartridgeFixedByte, multiboot;
+    u32 bootTick, unused20, cartridgeCode;
+    u8 remainingBlockData[48];
+    u32 buffers[3];
+} JoyBusSessionInit;
+
+#define JOY_REG_RCNT (*(vu16 *)0x04000134)
+#define JOY_REG_IF (*(vu16 *)0x04000202)
+#define RCNT_GPIO 0x8000
+#define RCNT_JOYBUS 0xC000
+#define JOY_IRQ_ENABLE 0x40
+#define JOY_SERIAL_IRQ 0x80
+#define JOY_INITIAL_PACKET_WORDS 26
+#define JOY_SESSION_BYTES 100
+#define JOY_REG_IE (*(vu16 *)0x04000200)
+#define JOY_REG_IME (*(vu16 *)0x04000208)
 
 enum DisplayControlBits {
     DISPLAY_BG0 = 0x100, DISPLAY_BG1 = 0x200, DISPLAY_BG2 = 0x400,
@@ -493,11 +609,24 @@ enum {
 };
 
 enum {
+    SEQUENCE_SLOT_COUNT = 20,
+    SEQUENCE_PLAYING = 1,
+    SEQUENCE_FADING_OUT = 2,
     SEQUENCE_TRACK_COUNT = 10,
     TRACK_SET_MUTE = 0x100,
     TRACK_SET_PAN,
     TRACK_SET_PARAM_4E,
     TRACK_SET_BEND
+};
+
+enum {
+    SEQUENCE_FADE_OUT = 0x200,
+    SEQUENCE_SET_FLAG0 = 0x201
+};
+
+struct SequenceSlotCommand {
+    u16 opcode, pad02;
+    u32 argument, slotMask;
 };
 
 struct TrackCommand {
@@ -509,7 +638,10 @@ struct SequenceSlot {
     int arg;
     u8 *data;
     struct NoteTrack *tracks[SEQUENCE_TRACK_COUNT];
-    u8 pad30[18], active, unk43;
+    u16 step;
+    s16 extraStep;
+    u16 gain, gainDelta, targetGain, fadeTicks;
+    u8 flags, pad3D[3], volume, unk41, active, unk43;
     int unk44;
 };
 
@@ -533,7 +665,7 @@ struct EnvelopeVoice {
 enum { PSG_ENV_INCREASE = 8, PSG_ENV_MAX_PERIOD = 7, PSG_ENV_MAX_VOLUME = 15 };
 
 struct ScrollWaveState {
-    u16 unused00[7], bg2ScrollY, bg3ScrollX, bg3ScrollY;
+    u16 unused00[6], bg2ScrollX, bg2ScrollY, bg3ScrollX, bg3ScrollY;
     u16 unused14[10], phaseQ8, amplitude;
     u8 unused2C[26];
     s8 effects, displayFlags, flags;
@@ -541,6 +673,7 @@ struct ScrollWaveState {
 };
 
 enum {
+    SCROLL_WAVE_LINES = 160,
     SCROLL_MODE_MASK = 0x70,
     SCROLL_WAVE_ACTIVE = 0x80,
     SCROLL_WAVE_BG2 = 0x40,
@@ -555,3 +688,183 @@ void G4SP01_AppendSpriteFrameToOam(struct Packed *);
 void G4SP01_copyThreeHalfwords(const u16 *, u16 *);
 struct SpriteTileTransferSlot { u32 data[4]; };
 enum { SPRITE_TRANSFER_LIMIT = 16, SPRITE_TRANSFER_A_FLAG = 0x40 };
+
+enum {
+    GLYPH_VRAM_BASE = 0x06006000,
+    GLYPH_TILE_SIZE = 8,
+    GLYPH_TILE_BYTES = 32,
+    GLYPH_BOTTOM_WORD_OFFSET = 128,
+    GLYPH_ROW_STRIDE = 28,
+    GLYPH_FIRST_TILE = 44
+};
+
+#define BG0_MESSAGE_TILES ((void *)0x060068C0)
+#define BG0_MESSAGE_MAP ((u16 *)0x0600A300)
+#define BG0_MESSAGE_PALETTE_START ((u16 *)0x0600A2C0)
+enum {
+    BG0_MESSAGE_ENTRIES = 128,
+    BG0_MESSAGE_PALETTE_ENTRIES = 160,
+    BG0_MESSAGE_BASE_PALETTE = 6,
+    BG_TILE_WITH_FLIPS_MASK = 0x0FFF,
+    BG0_INITIAL_PALETTE_ENTRIES = 96,
+    BG_PALETTE_WORDS = 128,
+    BG_PALETTE_RAM = 0x05000000,
+    BG0_INITIAL_MAP = 0x0600A000,
+    BG0_PRIORITY_1_SCREEN_18 = 0x1201
+};
+
+enum {
+    BG_BLOCK_ENTRIES = 32 * 32,
+    BG_BLOCK_COLUMN_MASK = 32 - 1,
+    METATILE_COLUMN_STEP = 2,
+    METATILE_COLUMN_STEP_ACROSS_BLOCK = BG_BLOCK_ENTRIES - 32 + METATILE_COLUMN_STEP,
+    METATILE_ROW_STEP = 2 * 32,
+    METATILE_ROW_STEP_ACROSS_BLOCK = BG_BLOCK_ENTRIES + METATILE_ROW_STEP
+};
+
+void G4SP01_WriteLayer0Metatile(int pos, int metatile);
+void G4SP01_WriteLayer0MetatileColumn6(int anchor, int first, int second, int third, int fourth, int fifth, int sixth);
+
+enum {
+    MOSAIC_IDLE, MOSAIC_GROW, MOSAIC_SHRINK, MOSAIC_HOLD,
+    MOSAIC_FRAME_COUNT = 32
+};
+
+struct MosaicState {
+    u16 displayControl, mosaic;
+    u16 blendControl, brightness;
+    u8 unused08[52], stateId, frame, unused3E[9];
+    unsigned char lowFlags:4, mode:2, highFlags:2;
+    u8 unused48:3, flag3:1, palettePending:1;
+};
+
+struct DisplayResetState {
+    u16 displayControl, mosaic, blendControl, brightness;
+    u8 pad08[26];
+    u16 counter;
+    u8 pad24[8], alphaA, alphaB, pad2E[4];
+    s8 paletteMode;
+    u8 mode, icon, meterValue, unk36, meterCapacity;
+    u8 pad38[5], count, pad3E[8];
+    s8 effects, displayFlags, transferFlags, animationFlags, flags4A;
+};
+
+#define METATILE_TILES ((u16 *)0x0203C000)
+#define LAYER1_TILEMAP ((u16 *)0x02031000)
+enum { METATILE_TILE_COUNT = 4, BG_BLOCK_WIDTH = 32 };
+
+struct ScrollBufferState {
+    u16 unused00[6], scrollAX, scrollAY, scrollBX, scrollBY;
+    u16 unused14[15];
+    u8 paletteMode, mode, unused34[19], displayFlags;
+    u8 lowFlags:3, copyMaps:1, copyPalette:1;
+};
+
+struct PlayerScrollSource {
+    u16 unused00[18], x, y;
+};
+
+enum { DISPLAY_BUFFER_B = 0x40, BG_SCROLL_MASK = 0x1ff, METATILE_INDEX_MASK = 0x3fff };
+
+enum { CRC8_POLYNOMIAL = 0xCD, CRC8_CARRY = 0x100 };
+
+enum {
+    TILE_4BPP_HALFWORDS = 16,
+    TILE_4BPP_PIXELS_PER_HALFWORD = 4,
+    TILE_4BPP_PIXEL_BITS = 4,
+    TILE_4BPP_PIXEL_MASK = 0xF
+};
+
+struct VoiceEnvelopeStep {
+    s16 duration, value;
+};
+
+struct VoiceEnvelope {
+    int current, target;
+    u16 remaining;
+    s16 delta;
+    struct VoiceEnvelopeStep *steps;
+    s8 index;
+};
+
+enum { VOICE_ENVELOPE_WORD = 0x40 / sizeof(int) };
+int G4SE01_SignedDiv(int numerator, int denominator);
+int G4SP01_SignedDiv(int numerator, int denominator);
+
+void G4SE01_LZ77UnCompVram(const void *, void *);
+#define G4SE01_BG0_TILES_LZ ((void *)0x0202F3FC)
+#define G4SE01_BG0_PALETTE ((u16 *)0x0202F93C)
+#define G4SE01_BG0_MAP_LZ ((void *)0x0202FB3C)
+#define BG_DMA3_REGS ((vu32 *)0x040000D4)
+#define BG0_CONTROL_REG (*(vu16 *)0x04000008)
+#define BG0_HOFS_REG (*(vu16 *)0x04000010)
+#define BG0_VOFS_REG (*(vu16 *)0x04000012)
+
+void G4SJ01_LZ77UnCompVram(const void *, void *);
+#define G4SJ01_BG0_TILES_LZ ((void *)0x0202F77C)
+#define G4SJ01_BG0_PALETTE ((u16 *)0x0202FD2C)
+#define G4SJ01_BG0_MAP_LZ ((void *)0x0202FF2C)
+
+enum { TRACKED_SOUND_SLOTS = 5, SOUND_ID_NONE = 0xFFFF, SOUND3_REPEAT_LIMIT_TICKS = 70 };
+int G4SE01_IsSequenceSlotActive(int slot);
+void G4SE01_UpdateSoundSlotTracking(void);
+
+struct SequenceCommand {
+    u16 opcode;
+    u32 argument, value;
+};
+
+enum {
+    SEQ_CMD_START,
+    SEQ_CMD_START_TRACK,
+    SEQ_CMD_FADE_OUT,
+    SEQ_CMD_SET_FLAG0,
+    SEQ_CMD_SET_EXTRA_STEP,
+    SEQ_CMD_SET_PARAM_41,
+    SEQ_CMD_SET_PARAM_44
+};
+
+struct SequenceSlotParams {
+    u8 pad00[0x32];
+    u16 extraStep;
+    u8 pad34[13], param41, active, unk43, param44, pad45[3];
+};
+
+int G4SP01_IsSequenceSlotActive(int slot);
+void G4SP01_UpdateSoundSlotTracking(void);
+
+#define MEMCPY_WORD_BYTES sizeof(long)
+#define MEMCPY_BLOCK_BYTES (MEMCPY_WORD_BYTES << 2)
+
+void G4SJ01_WriteLayer1Metatile(int pos, int metatile);
+void G4SJ01_WriteMetatileColumn2(int pos, int top, int bottom, int layer);
+
+void G4SP01_WriteLayer1Metatile(int pos, int metatile);
+void G4SP01_WriteMetatileColumn2(int pos, int top, int bottom, int layer);
+
+struct SpriteTileAttributes {
+    u16 attr0, attr1;
+    u16 tile:10, priority:2, palette:4;
+};
+
+enum {
+    OBJ_TILE_BYTES = 32,
+    SPRITE_TILES_PER_SLOT = 2,
+    SPRITE_SLOT_BYTES = SPRITE_TILES_PER_SLOT * OBJ_TILE_BYTES,
+    SPRITE_FIRST_BANK_SLOTS = 8,
+    SPRITE_SECOND_BANK_TILE = 448
+};
+#define SPRITE_TILE_SOURCE ((u8 *)0x02030000)
+#define OBJ_TILE_VRAM ((u8 *)0x06010000)
+#define SPRITE_SECOND_BANK_VRAM (OBJ_TILE_VRAM + SPRITE_SECOND_BANK_TILE * OBJ_TILE_BYTES)
+
+enum {
+    PSG_SWEEP = 0x60, PSG_DUTY_ENVELOPE = 0x62,
+    SOUND_MIX_L = 0x80, SOUND_MIX_H = 0x82,
+    SOUND_MASTER = 0x84, SOUND_BIAS = 0x88,
+    SOUND_MASTER_ENABLE = 0x80, SOUND_BIAS_65KHZ = 0x4000
+};
+
+enum { CPU_FILL_HALFWORDS = 0x01000000 };
+extern u8 gSoundSlotSkipCleanup[], gSoundRepeatCounts[];
+extern u8 gSound3RepeatTracking, gSound3RepeatTimer, gSound3RepeatCount;

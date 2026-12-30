@@ -531,11 +531,11 @@ case -4: *(s32*)(this_ + 0x1fd0) = 2; break;
 #pragma opt_loop_invariants reset
 // ---- from src/Game/fn_803BAA1C_dtor.cpp ----
 extern "C" void __dl__FPv(void* this_);
-extern void* lbl_804AFB48[];
+extern void* gSaveCardManagerVTable[];
 
-extern "C" void* fn_803BAA1C(void* this_, s16 freeFlag) {
+extern "C" void* SaveCardManager_Destroy(void* this_, s16 freeFlag) {
     if (this_ != 0) {
-        *(void**)this_ = lbl_804AFB48;
+        *(void**)this_ = gSaveCardManagerVTable;
         if (freeFlag > 0) {
             __dl__FPv(this_);
         }
@@ -545,7 +545,7 @@ extern "C" void* fn_803BAA1C(void* this_, s16 freeFlag) {
 
 // ---- from src/Game/fn_803BAA64.cpp ----
 extern char gSaveCardManager[];
-extern u8 lbl_80510E60[0x1000];
+extern u8 gSaveCardThreadStack[0x1000];
 
 extern "C" void* OSGetCurrentThread(void);
 extern "C" void fn_800855CC(void* buf, void* thread, s32 flags);
@@ -593,53 +593,54 @@ extern "C" char __init__memPool___27JASPoolAllocObject_6JAISeq;
 extern "C" char memPool___26JASPoolAllocObject_5JAISe[];
 extern "C" void __dt__18JASMemPool_5JAISeFv(void*);
 extern "C" char __init__memPool___26JASPoolAllocObject_5JAISe;
-extern "C" void fn_803BAAB0(void) {
-    u8* base = lbl_80510E60 + 0x10000;
-    *(void**)(base - 0x4cc0) = lbl_804AFB48;
-    __register_global_object(base - 0x4cc0, (void*)fn_803BAA1C, base - 0x4ce0);
+// Install the save card manager's vtable and register destructors for it and newly initialized audio pools.
+extern "C" void SaveCardManager_InitStatics(void) {
+    u8* bssBase = gSaveCardThreadStack + 0x10000;
+    *(void**)(bssBase - 0x4cc0) = gSaveCardManagerVTable;
+    __register_global_object(bssBase - 0x4cc0, (void*)SaveCardManager_Destroy, bssBase - 0x4ce0);
     if (__init__memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr == 0) {
         __ct__17JASGenericMemPoolFv(memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr);
-        __register_global_object(memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr, (void*)__dt__50JASMemPool_MultiThreaded_Q28JASTrack11TChannelMgrFv, base - 0x2ca0);
+        __register_global_object(memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr, (void*)__dt__50JASMemPool_MultiThreaded_Q28JASTrack11TChannelMgrFv, bssBase - 0x2ca0);
         __init__memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr = 1;
     }
     if (__init__memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack == 0) {
         __ct__17JASGenericMemPoolFv(memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack);
-        __register_global_object(memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack, (void*)__dt__35JASMemPool_MultiThreaded_8JASTrackFv, base - 0x2c94);
+        __register_global_object(memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack, (void*)__dt__35JASMemPool_MultiThreaded_8JASTrackFv, bssBase - 0x2c94);
         __init__memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack = 1;
     }
     if (__init__memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel == 0) {
         __ct__17JASGenericMemPoolFv(memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel);
-        __register_global_object(memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel, (void*)__dt__38JASMemPool_MultiThreaded_10JASChannelFv, base - 0x2c88);
+        __register_global_object(memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel, (void*)__dt__38JASMemPool_MultiThreaded_10JASChannelFv, bssBase - 0x2c88);
         __init__memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel = 1;
     }
     if (__init__memPool___37JASPoolAllocObject_15JASPoolObj3_FSA == 0) {
         __ct__17JASGenericMemPoolFv(memPool___37JASPoolAllocObject_15JASPoolObj3_FSA);
-        __register_global_object(memPool___37JASPoolAllocObject_15JASPoolObj3_FSA, (void*)__dt__29JASMemPool_15JASPoolObj3_FSAFv, base - 0x2c7c);
+        __register_global_object(memPool___37JASPoolAllocObject_15JASPoolObj3_FSA, (void*)__dt__29JASMemPool_15JASPoolObj3_FSAFv, bssBase - 0x2c7c);
         __init__memPool___37JASPoolAllocObject_15JASPoolObj3_FSA = 1;
     }
     if (__init__memPool___37JASPoolAllocObject_15JASPoolObj4_FSA == 0) {
         __ct__17JASGenericMemPoolFv(memPool___37JASPoolAllocObject_15JASPoolObj4_FSA);
-        __register_global_object(memPool___37JASPoolAllocObject_15JASPoolObj4_FSA, (void*)__dt__29JASMemPool_15JASPoolObj4_FSAFv, base - 0x2c70);
+        __register_global_object(memPool___37JASPoolAllocObject_15JASPoolObj4_FSA, (void*)__dt__29JASMemPool_15JASPoolObj4_FSAFv, bssBase - 0x2c70);
         __init__memPool___37JASPoolAllocObject_15JASPoolObj4_FSA = 1;
     }
     if (__init__memPool___30JASPoolAllocObject_9JAIStream == 0) {
         __ct__17JASGenericMemPoolFv(memPool___30JASPoolAllocObject_9JAIStream);
-        __register_global_object(memPool___30JASPoolAllocObject_9JAIStream, (void*)__dt__22JASMemPool_9JAIStreamFv, base - 0x2c64);
+        __register_global_object(memPool___30JASPoolAllocObject_9JAIStream, (void*)__dt__22JASMemPool_9JAIStreamFv, bssBase - 0x2c64);
         __init__memPool___30JASPoolAllocObject_9JAIStream = 1;
     }
     if (__init__memPool___35JASPoolAllocObject_13JAISoundChild == 0) {
         __ct__17JASGenericMemPoolFv(memPool___35JASPoolAllocObject_13JAISoundChild);
-        __register_global_object(memPool___35JASPoolAllocObject_13JAISoundChild, (void*)__dt__27JASMemPool_13JAISoundChildFv, base - 0x2c58);
+        __register_global_object(memPool___35JASPoolAllocObject_13JAISoundChild, (void*)__dt__27JASMemPool_13JAISoundChildFv, bssBase - 0x2c58);
         __init__memPool___35JASPoolAllocObject_13JAISoundChild = 1;
     }
     if (__init__memPool___27JASPoolAllocObject_6JAISeq == 0) {
         __ct__17JASGenericMemPoolFv(memPool___27JASPoolAllocObject_6JAISeq);
-        __register_global_object(memPool___27JASPoolAllocObject_6JAISeq, (void*)__dt__19JASMemPool_6JAISeqFv, base - 0x2c4c);
+        __register_global_object(memPool___27JASPoolAllocObject_6JAISeq, (void*)__dt__19JASMemPool_6JAISeqFv, bssBase - 0x2c4c);
         __init__memPool___27JASPoolAllocObject_6JAISeq = 1;
     }
     if (__init__memPool___26JASPoolAllocObject_5JAISe == 0) {
         __ct__17JASGenericMemPoolFv(memPool___26JASPoolAllocObject_5JAISe);
-        __register_global_object(memPool___26JASPoolAllocObject_5JAISe, (void*)__dt__18JASMemPool_5JAISeFv, base - 0x2c40);
+        __register_global_object(memPool___26JASPoolAllocObject_5JAISe, (void*)__dt__18JASMemPool_5JAISeFv, bssBase - 0x2c40);
         __init__memPool___26JASPoolAllocObject_5JAISe = 1;
     }
 }
@@ -660,7 +661,7 @@ extern "C" void fn_803BA980(char* this_) {
     *(u8*)(this_ + 0x1ff5) = 2;
     OSInitMutex(this_ + 0x1fd4);
     OSInitCond(this_ + 0x1fec);
-    OSCreateThread(lbl_80511E60, fn_803BAA64, 0, lbl_80510E60 + sizeof(lbl_80510E60), sizeof(lbl_80510E60),
+    OSCreateThread(lbl_80511E60, fn_803BAA64, 0, gSaveCardThreadStack + sizeof(gSaveCardThreadStack), sizeof(gSaveCardThreadStack),
                    OSGetThreadPriority(OSGetCurrentThread()) + 1, 1);
     OSResumeThread(lbl_80511E60);
 }

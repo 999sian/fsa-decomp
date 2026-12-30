@@ -995,7 +995,7 @@ int fn_8022DEAC(int index)
     return 0;
 }
 
-void fn_8022DF48(int index)
+void Players_MarkPlatformContact(int index)
 {
     if (gPlayerMgr == NULL) return;
     if (isPlayerEnabled(index)) fn_8024B274(gPlayerMgr->players[index]);
@@ -1009,7 +1009,7 @@ const JGeometry::TVec2<f32>& fn_8022DFD4(int index)
     return fn_802422C4(gPlayerMgr->players[index]);
 }
 
-void fn_8022E088(int index, int a0, JGeometry::TVec2<f32>* a1)
+void Players_GetCollisionProbePosition(int index, int a0, JGeometry::TVec2<f32>* a1)
 {
     if (gPlayerMgr == NULL) return;
     if (isPlayerEnabled(index)) Player_GetCollisionProbePosition(gPlayerMgr->players[index], a0, a1);
@@ -1192,7 +1192,7 @@ int fn_8022FA80(int index)
     return 0;
 }
 
-int fn_8022FB1C(int index, int a0)
+int Players_EndInteractionWithActor(int index, int a0)
 {
     if (gPlayerMgr == NULL) return 0;
     if (isPlayerEnabled(index)) return fn_8024C460(gPlayerMgr->players[index], a0);
@@ -1229,7 +1229,7 @@ int Talk_GetRequestingPlayer(int value)
     return -1;
 }
 
-void fn_8022FE80(int index, int room, int handle, u8 mode, u8 flags)
+void PlayerMgr_OfferInteraction(int index, int room, int handle, u8 mode, u8 flags)
 {
     if (gPlayerMgr == NULL) return;
     Player_OfferInteraction(gPlayerMgr->players[index], room, handle, mode, flags);
@@ -1322,7 +1322,7 @@ u8 fn_80230534(int value)
     return 1;
 }
 
-int fn_8023061C(int index, int a1)
+int Players_SetGroupHoldMode(int index, int a1)
 {
     if (gPlayerMgr == NULL) return 0;
     if (!isPlayerEnabled(index)) return 0;
@@ -1765,10 +1765,6 @@ struct PlayerBoxes8022 {
 };
 #define PB(p) ((PlayerBoxes8022*)(p))
 
-struct PlainVec8022 {
-    f32 x, y, z;
-};
-
 static inline JGeometry::TVec3<f32> negated8022(const JGeometry::TVec3<f32>& v)
 {
     JGeometry::TVec3<f32> r;
@@ -1818,7 +1814,7 @@ int Player_CheckGallopHit(Player*, void*, int, void*);
 int fn_80256F44(Player*, void*, int, void*);
 int fn_80272224(Player*, JGeometry::TBox2<f32>*, int, int, int, int);
 JGeometry::TBox2<f32>& fn_80233BA0(JGeometry::TBox2<f32>& destination, const JGeometry::TBox2<f32>& source);
-JGeometry::TVec3<f32> fn_80233BC4(JGeometry::TVec3<f32>& left, const JGeometry::TVec3<f32>& right);
+JGeometry::TVec3<f32> fn_80233BC4(const JGeometry::TVec3<f32>& left, const JGeometry::TVec3<f32>& right);
 f32 fn_80233C08(JGeometry::TVec3<f32>& value);
 bool fn_80233C9C(const JGeometry::TBox2<f32>& left, const JGeometry::TBox2<f32>& right);
 
@@ -2007,10 +2003,10 @@ void Players_CheckPlayerCollisions(void)
                 PlayPlayerSound(a, 0x20002);
                 HitPlayerGroup(j, 0, PB(a)->m8, 0x10);
                 PlayPlayerSound(b, 0x20002);
-                *(PlainVec8022*)&PB(a)->m35c = ((PlainVec8022 (*)(JGeometry::TVec3<f32>&, const JGeometry::TVec3<f32>&))fn_80233BC4)(*GetPlayerPosition(i), *GetPlayerPosition(j));
+                PB(a)->m35c.set(fn_80233BC4(*GetPlayerPosition(i), *GetPlayerPosition(j)));
                 fn_80233C08(PB(a)->m35c);
                 PB(a)->m35c.scale(lbl_80540028);
-                *(PlainVec8022*)&PB(b)->m35c = ((PlainVec8022 (*)(JGeometry::TVec3<f32>&, const JGeometry::TVec3<f32>&))fn_80233BC4)(*GetPlayerPosition(j), *GetPlayerPosition(i));
+                PB(b)->m35c.set(fn_80233BC4(*GetPlayerPosition(j), *GetPlayerPosition(i)));
                 fn_80233C08(PB(b)->m35c);
                 PB(b)->m35c.scale(lbl_80540028);
                 continue;
@@ -2020,10 +2016,10 @@ void Players_CheckPlayerCollisions(void)
                 JGeometry::TBox2<f32> box;
                 fn_80233BA0(box, PB(b)->m5ec);
                 if ((u8)fn_80272224(b, &box, PB(a)->m3b4, PB(a)->m458 == 1 ? PB(a)->m3f0 : PB(a)->m3dc, 1, 1)) {
-                    *(PlainVec8022*)&PB(a)->m35c = ((PlainVec8022 (*)(JGeometry::TVec3<f32>&, const JGeometry::TVec3<f32>&))fn_80233BC4)(*GetPlayerPosition(i), *GetPlayerPosition(j));
+                    PB(a)->m35c.set(fn_80233BC4(*GetPlayerPosition(i), *GetPlayerPosition(j)));
                     fn_80233C08(PB(a)->m35c);
                     PB(a)->m35c.scale(lbl_80540028);
-                    *(PlainVec8022*)&PB(b)->m35c = ((PlainVec8022 (*)(JGeometry::TVec3<f32>&, const JGeometry::TVec3<f32>&))fn_80233BC4)(*GetPlayerPosition(j), *GetPlayerPosition(i));
+                    PB(b)->m35c.set(fn_80233BC4(*GetPlayerPosition(j), *GetPlayerPosition(i)));
                     fn_80233C08(PB(b)->m35c);
                     PB(b)->m35c.scale(lbl_80540028);
                 } else if (((u8*)gGameContext)[0x7f]) {
@@ -2085,45 +2081,13 @@ JGeometry::TBox2<f32>& fn_80233BA0(JGeometry::TBox2<f32>& destination, const JGe
     return destination;
 }
 
-static inline void subtractVecZFirst(register const Vec* left, register const Vec* right, register Vec* dst)
-{
-#ifdef __MWERKS__
-    // Reuse the left Z register for the XY result to keep Z subtraction first.
-    register f32 lxy, rxy, tmp, rz, dz;
-    // clang-format off
-    __asm {
-        psq_l  tmp, 8(left), 1, 0
-        psq_l  rz, 8(right), 1, 0
-        ps_sub dz, tmp, rz
-        psq_st dz, 8(dst), 1, 0
-
-        psq_l  lxy, 0(left), 0, 0
-        psq_l  rxy, 0(right), 0, 0
-        ps_sub tmp, lxy, rxy
-        psq_st tmp, 0(dst), 0, 0
-    }
-    // clang-format on
-#else
-    dst->x = left->x - right->x;
-    dst->y = left->y - right->y;
-    dst->z = left->z - right->z;
-#endif
-}
-
-static inline void subtractInPlace(JGeometry::TVec3<f32>& left, const JGeometry::TVec3<f32>& right)
-{
-    subtractVecZFirst(&left, &right, &left);
-}
-
-#pragma push
-#pragma peephole off
-JGeometry::TVec3<f32> fn_80233BC4(JGeometry::TVec3<f32>& left, const JGeometry::TVec3<f32>& right)
+JGeometry::TVec3<f32> fn_80233BC4(const JGeometry::TVec3<f32>& left, const JGeometry::TVec3<f32>& right)
 {
     JGeometry::TVec3<f32> difference(left);
-    subtractInPlace(difference, right);
+    difference -= right;
     return difference;
 }
-#pragma pop
+
 f32 fn_80233C08(JGeometry::TVec3<f32>& value)
 {
     f32 squared = value.squared();

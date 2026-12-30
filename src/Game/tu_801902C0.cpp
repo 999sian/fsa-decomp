@@ -1,13 +1,8 @@
+#include "Game/WaveController.h"
 #include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JKernel/JKRArchive.h"
 
-class WaveController {
-public:
-    WaveController(s32 a, s32 b, s32 c);
-private:
-    u8 pad[0x5c];
-};
 struct WaveSubBase { u8 pad[8]; };
 struct WaveSub : WaveSubBase {
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
@@ -503,7 +498,6 @@ extern "C" void* create__12JKRSolidHeapFUlP7JKRHeapb(u32 size, void* parent, boo
 extern "C" void becomeCurrentHeap__7JKRHeapFv(void* heap);
 extern "C" void adjustSize__12JKRSolidHeapFv(void* heap);
 extern "C" void* __nw__FUl(u32 size);
-extern "C" void __ct__14WaveControllerFlll(void* self, s32 a, s32 b, s32 c);
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" void fn_8016A3BC(void* archive, const void* a, const void* b, const void* c, const void* d, const void* e, u32 f, void* heap, void* p0, void* p1, const void* g, void* p2, void* h);
 extern "C" const char lbl_80467508[];

@@ -104,7 +104,7 @@ for(j=445;j<637;j+=32)MAP[j]=0x71d;
 MAP[608]=0xb0d;
 for(j=609;j<637;j++)MAP[j]=0xb59;
 MAP[637]=0xf0d;
-}else G4SE01_sub_0202C55C();
+}else G4SE01_ClearLowerWindow();
 for(i=0;i<3;i++){
 for(j=i*64+417;j<=i*64+444;j++){
 MAP[j]=tile;MAP[j+32]=tile+16;

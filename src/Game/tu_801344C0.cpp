@@ -19,7 +19,7 @@ extern u8 gGameSharedState[];
 extern const _GXRenderModeObj lbl_8048C1B8;
 extern const _GXRenderModeObj lbl_8048C17C;
 extern u8 gSaveCardManager[];
-extern s32 lbl_8053ADE8;
+extern s32 gDvdErrorChecker;
 extern u8* lbl_8053AAF0;
 extern u8* gGameContext;
 extern void* lbl_8053ACA8;
@@ -173,7 +173,7 @@ void main(void)
             if (gGameSharedState[0x251] != 0 && gGameSharedState[0x251] <= 0x5a) {
                 gGameSharedState[0x251]++;
             }
-        } while (fn_80401518(&lbl_8053ADE8) != 0);
+        } while (fn_80401518(&gDvdErrorChecker) != 0);
 
         if (lbl_8053AAF0[BOOT_SCREEN_STATE] >= 4) {
             JFWDisplay::getManager()->beginRender();

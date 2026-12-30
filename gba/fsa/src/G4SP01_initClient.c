@@ -15,8 +15,8 @@ void G4SP01_RegisterRamReset(int);
 void G4SP01_CpuSet(void *, void *, int);
 void G4SP01_clearBgMapsAndBuffer(void);
 void G4SP01_initSound(void);
-void G4SP01_initOamBuffers(void);
-void G4SP01_initJoyBus(void);
+void G4SP01_InitOamBuffers(void);
+void G4SP01_InitJoyBusSession(void);
 
 #define REG16(addr) (*(volatile u16 *)(addr))
 #define DMA3(src, dst, control) do { \
@@ -49,7 +49,7 @@ void G4SP01_initClient(void)
     DMA3(&vramFill, 0x06010000, DMA3_FILL_WORDS | 0x2000);
     vramFill = 0;
     DMA3(&vramFill, 0x06000000, DMA3_FILL_WORDS | 0x4000);
-    G4SP01_initOamBuffers();
+    G4SP01_InitOamBuffers();
     G4SP01_clearBgMapsAndBuffer();
     *(u8 *)0x030014E4 = 0;
     G4SP01_initBg0Graphics();
@@ -113,5 +113,5 @@ void G4SP01_initClient(void)
         REG16(0x04000200) |= IRQ_GAME_PAK;
     REG16(0x04000004) = 8;
     REG16(0x04000208) = 1;
-    G4SP01_initJoyBus();
+    G4SP01_InitJoyBusSession();
 }

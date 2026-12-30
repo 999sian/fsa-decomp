@@ -26,7 +26,7 @@ struct EffArgs {
 
 extern "C" void fn_801158B8(u8* this_ = 0);
 extern "C" void fn_8010DF58(void*);
-extern "C" void fn_802F745C(void* mgr, f32* pos, void* tgt, EffArgs* args);
+extern "C" void Sprite_DrawTexture(void* mgr, f32* pos, void* tgt, EffArgs* args);
 extern void* gGraphicsMgr;
 extern f32 lbl_8053C730;
 extern "C" void PSMTXTrans(f32 m[3][4], f32 x, f32 y, f32 z);
@@ -52,11 +52,11 @@ extern "C" void __dt__13Base_8010E074Fv(void*, s32);
 extern "C" void __dl__FPv(void*);
 extern "C" void fn_8010DF78(void);
 extern "C" void* GetDemoState(void);
-extern "C" void fn_801183BC(void);
+extern "C" void DemoState_ResumeClock(void);
 extern "C" void Camera_AddFocusPoint(void* a, void* b);
 extern "C" void Actor_PlaySound(void* p, s32 a, s32 b);
-extern "C" void fn_8022FE80(s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" u8 fn_803865B8(s32 a);
+extern "C" void PlayerMgr_OfferInteraction(s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" u8 Msg_StepMessageWindow(s32 a);
 extern "C" void Talk_TryFinish(s32 a);
 extern "C" void UpdateEmitterPosition(void* p, void* a, s32 b, s32 c, s32 d);
 extern "C" void fn_801EB418(void* a, void* b);
@@ -124,7 +124,7 @@ extern "C" void fn_801158B8(u8* this_) {
     pos.z = 0.0f;
     void* tgt = *(void**)(this_ + 0x32c);
     if (*(s32*)(this_ + 4) < 8) {
-        fn_802F745C(*(void**)((u8*)gGraphicsMgr + 0x20), &pos.x, tgt, &args);
+        Sprite_DrawTexture(*(void**)((u8*)gGraphicsMgr + 0x20), &pos.x, tgt, &args);
     }
 }
 
@@ -338,7 +338,7 @@ extern "C" void DMGF_SetState(DMGFActor* self, s32 state) {
             (f32)(s32)JUTVideo::getManager()->getFbWidth() / 2.0f,
             (f32)(s32)JUTVideo::getManager()->getEfbHeight() / 2.0f - lbl_8053C6E4,
             0.0f);
-        fn_8022FE80(0, self->mRoom, self->mHandle, 1, 0);
+        PlayerMgr_OfferInteraction(0, self->mRoom, self->mHandle, 1, 0);
         s32 room = self->mRoom;
         JGeometry::TVec3<f32> pos;
         pos = screenCentre;
@@ -461,7 +461,7 @@ extern "C" void fn_80116458(u8* this_) {
         if (tgt != 0) {
             f32* pos = (f32*)(this_ + 0xc);
             if (*(s32*)(this_ + 4) < 8) {
-                fn_802F745C(*(void**)((u8*)gGraphicsMgr + 0x20), pos, tgt, &args);
+                Sprite_DrawTexture(*(void**)((u8*)gGraphicsMgr + 0x20), pos, tgt, &args);
             }
         }
     }
@@ -511,7 +511,7 @@ extern "C" void fn_8011661C(u8* this_) {
         // 48 below where it started, the cutscene goes on
         if (actor->mPos.y - actor->mStartPos.y >= lbl_8053C720) {
             GetDemoState();
-            fn_801183BC();
+            DemoState_ResumeClock();
         }
         fn_80115A7C((char*)this_);
         break;
@@ -570,12 +570,12 @@ extern "C" void fn_8011661C(u8* this_) {
             Actor_PlaySound(this_, DMGF_SOUND_TALK, 0);
             break;
         }
-        fn_8022FE80(0, actor->mRoom, actor->mHandle, 1, 0);
+        PlayerMgr_OfferInteraction(0, actor->mRoom, actor->mHandle, 1, 0);
         // once the message has been read, close it and let the cutscene go on
-        if (fn_803865B8(0)) {
+        if (Msg_StepMessageWindow(0)) {
             Talk_TryFinish(0);
             GetDemoState();
-            fn_801183BC();
+            DemoState_ResumeClock();
         }
         break;
     }

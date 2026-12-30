@@ -55,7 +55,7 @@ extern "C" Actor* fn_802ACEA4(Actor* p, s16 n) {
 
 #include "Game/ItemBase.h"
 #include "JSystem/JKernel/JKRFileLoader.h"
-extern "C" void fn_802F745C(void* mgr, Vec* pos, void* resource, DrawRec* rec);
+extern "C" void Sprite_DrawTexture(void* mgr, Vec* pos, void* resource, DrawRec* rec);
 extern "C" void SpriteMgr_DrawTileMap(void* mgr, Vec* pos, void* resource, DrawRec* rec);
 extern "C" void* GetAreaManager();
 extern "C" f64 lbl_805408D0;
@@ -178,7 +178,7 @@ extern "C" void TrapDoor_Draw(Actor* self) {
     platformSetVec(&pitCenter, self->field_0C.x + platformCenterX[*(s32*)((u8*)self + 0x234)],
                    self->field_0C.y + platformCenterY[*(s32*)((u8*)self + 0x234)], self->field_0C.z);
     if ((s32)self->field_04 < 8) {
-        fn_802F745C(*(void**)((u8*)gGraphicsMgr + 0x20), &pitCenter, pitTexture, &rec);
+        Sprite_DrawTexture(*(void**)((u8*)gGraphicsMgr + 0x20), &pitCenter, pitTexture, &rec);
     }
 
     // Left half.

@@ -89,20 +89,11 @@ extern FsaRenderManager* gGraphicsMgr;
 extern "C" const char lbl_8046E040[];
 extern "C" s32 lbl_8046DFD0[];
 
-struct CFActor : Actor {
-    s32 field_230;
-    s32 field_234[3];
-    s32 field_240, field_244, field_248, field_24c, field_250, field_254;
-    Vec field_258;
-    s32 field_264, field_268, field_26c;
-    f32 field_270;
-    s32 field_274[256];
-    s32 field_674;
-};
+#include "Game/CFActor.h"
 extern "C" const f64 lbl_80540E70;
 extern "C" const f32 lbl_80540E78;
 extern "C" const f32 lbl_80540E80;
-extern "C" const f32 lbl_80540E7C;
+extern "C" const f32 sCFSpawnOffsetX;
 extern "C" const f32 lbl_80540E84;
 extern "C" void Map_DrawSpriteFrame(u32 sobRenderer, Vec* pos, u32 sobResource, s32 spriteId,
                             f32 scaleX, f32 scaleY, SobDrawParams* drawParams);
@@ -130,7 +121,7 @@ extern "C" void Sound_StartBgm(void* a, s32 b, s32 c, s32 d);
 extern "C" s32 SpawnParticleEffect(u32 id, void* p, u32 f, u32 a, u32 b, u32 c, u32 d, u32 e, f32 g);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 extern "C" const f32 lbl_80540E88;
-extern "C" const f32 lbl_80540E8C;
+extern "C" const f32 sCFInitialFadeAlpha;
 extern "C" const f32 lbl_80540E90;
 extern "C" const f32 lbl_80540E94;
 extern "C" const f32 lbl_80540E98;
@@ -163,17 +154,17 @@ extern "C" Actor* fn_802CFDCC(Actor* p, s16 n) {
 // one (sNextFrame) by the fade alpha at +0x270 and draws a shadow under it.
 extern "C" void CF_Draw(Actor* actor) {
     CFActor* self = (CFActor*)actor;
-    if (*(u8*)&self->field_26c == 1) {
+    if (self->markerVisible == 1) {
         SobDrawParams drawParams;
 
         drawParams.renderFlags[1] = -1;
-        drawParams.primaryColor.rgba.a = 255.0 - self->field_270;
+        drawParams.primaryColor.rgba.a = 255.0 - self->fadeAlpha;
         drawSobCF(actor, JGeometry::TVec3f(actor->field_0C.x + 8.0f, actor->field_0C.y + 24.0f, actor->field_0C.z),
-                  self->field_264 + 0x175, drawParams);
+                  self->markerFrame + 0x175, drawParams);
 
-        drawParams.primaryColor.rgba.a = self->field_270;
+        drawParams.primaryColor.rgba.a = self->fadeAlpha;
         drawSobCF(actor, JGeometry::TVec3f(actor->field_0C.x + 8.0f, actor->field_0C.y + 24.0f, actor->field_0C.z),
-                  sNextFrame[self->field_264] + 0x175, drawParams);
+                  sNextFrame[self->markerFrame] + 0x175, drawParams);
 
         drawShadowCF(actor->field_04, JGeometry::TVec3f(actor->field_0C.x + 8.0f, actor->field_0C.y + 24.0f, actor->field_0C.z), 30.0f);
     }
@@ -190,33 +181,33 @@ extern "C" void fn_802D010C(Actor* actor) {
     s32 uniqueBombAllowed;
     s32 spawnIndex;
 
-    switch (spawner->field_230) {
+    switch (spawner->state) {
     case SPAWNER_WAITING:
     case SPAWNER_SPAWNING:
-        if (spawner->field_250 == 0 || (u8)spawner->v11()) {
-            if (spawner->field_230 == SPAWNER_WAITING) {
-                spawner->field_230 = SPAWNER_SPAWNING;
-                spawner->field_268 = 12;
-                spawner->field_264 = 0;
+        if (spawner->activationCondition == 0 || (u8)spawner->v11()) {
+            if (spawner->state == SPAWNER_WAITING) {
+                spawner->state = SPAWNER_SPAWNING;
+                spawner->frameTimer = 12;
+                spawner->markerFrame = 0;
                 if (fn_802DE764(0, 3, 10)) {
                     Sound_StartBgm(gSoundMgr, 0x1000021, 0, 0);
                 }
             }
-            spawner->field_248--;
-            if (spawner->field_248 == 0) {
+            spawner->spawnTimer--;
+            if (spawner->spawnTimer == 0) {
                 if (fn_802DE764(0, 3, 6)) {
-                    if (spawner->field_240 == 0) {
-                        spawner->field_254 = 1;
+                    if (spawner->spawnCount == 0) {
+                        spawner->spawnTypeIndex = 1;
                     } else {
-                        spawner->field_254 = 0;
+                        spawner->spawnTypeIndex = 0;
                     }
                 }
-                spawner->field_248 = spawner->field_24c;
-                if (spawner->field_240 < spawner->field_244) {
-                    s32 spawnType = spawner->field_234[spawner->field_254];
+                spawner->spawnTimer = spawner->spawnInterval;
+                if (spawner->spawnCount < spawner->spawnLimit) {
+                    s32 spawnType = spawner->spawnTypes[spawner->spawnTypeIndex];
                     switch (spawnType) {
                     case 0:
-                        spawner->field_274[spawner->field_240] = Actor_CreateByID(GetActorPool(), 'HINO', spawner->field_04, &spawner->field_258.x, 0, -1, -1);
+                        spawner->spawnedHandles[spawner->spawnCount] = Actor_CreateByID(GetActorPool(), 'HINO', spawner->field_04, &spawner->spawnPos.x, 0, -1, -1);
                         break;
                     case 1:
                     case 2:
@@ -229,136 +220,137 @@ extern "C" void fn_802D010C(Actor* actor) {
                     case 14:
                     case 18:
                         spawnParam = sSpawnParams[spawnType];
-                        spawner->field_274[spawner->field_240] = Actor_CreateByID(GetActorPool(), 'SLR1', spawner->field_04, &spawner->field_258.x, spawnParam, -1, -1);
+                        spawner->spawnedHandles[spawner->spawnCount] = Actor_CreateByID(GetActorPool(), 'SLR1', spawner->field_04, &spawner->spawnPos.x, spawnParam, -1, -1);
                         break;
                     case 6:
                     case 7:
                     case 8:
                     case 9:
                         spawnParam = sSpawnParams[spawnType];
-                        spawner->field_274[spawner->field_240] = Actor_CreateByID(GetActorPool(), 'RUPY', spawner->field_04, &spawner->field_258.x, spawnParam, -1, -1);
+                        spawner->spawnedHandles[spawner->spawnCount] = Actor_CreateByID(GetActorPool(), 'RUPY', spawner->field_04, &spawner->spawnPos.x, spawnParam, -1, -1);
                         break;
                     case 12:
                     case 15:
                     case 17:
                         spawnParam = sSpawnParams[spawnType];
-                        spawner->field_274[spawner->field_240] = Actor_CreateByID(GetActorPool(), 'BMTY', spawner->field_04, &spawner->field_258.x, spawnParam, -1, -1);
+                        spawner->spawnedHandles[spawner->spawnCount] = Actor_CreateByID(GetActorPool(), 'BMTY', spawner->field_04, &spawner->spawnPos.x, spawnParam, -1, -1);
                         break;
                     case 19:
                         spawnParam = sSpawnParams[spawnType];
-                        spawner->field_274[spawner->field_240] = Actor_CreateByID(GetActorPool(), 'HNRY', spawner->field_04, &spawner->field_258.x, spawnParam, -1, -1);
+                        spawner->spawnedHandles[spawner->spawnCount] = Actor_CreateByID(GetActorPool(), 'HNRY', spawner->field_04, &spawner->spawnPos.x, spawnParam, -1, -1);
                         break;
                     case 16:
                         if (ActorPool_FindFirstOfType(GetActorPool(), 'BMTY') < 0) {
-                            spawner->field_274[spawner->field_240] = Actor_CreateByID(GetActorPool(), 'BMTY', spawner->field_04, &spawner->field_258.x, 0x14, -1, -1);
+                            spawner->spawnedHandles[spawner->spawnCount] = Actor_CreateByID(GetActorPool(), 'BMTY', spawner->field_04, &spawner->spawnPos.x, 0x14, -1, -1);
                         }
                         break;
                     }
-                    spawner->field_240++;
-                    if (spawner->field_240 >= spawner->field_244) {
-                        spawner->field_230 = SPAWNER_TRACKING;
+                    spawner->spawnCount++;
+                    if (spawner->spawnCount >= spawner->spawnLimit) {
+                        spawner->state = SPAWNER_TRACKING;
                     }
                 } else {
-                    spawner->field_230 = SPAWNER_TRACKING;
+                    spawner->state = SPAWNER_TRACKING;
                 }
-            } else if (spawner->field_248 == 29) {
+            } else if (spawner->spawnTimer == 29) {
                 uniqueBombAllowed = -1;
                 s32 roll = RandomInt(100);
                 if (roll < 10) {
-                    spawner->field_254 = 2;
+                    spawner->spawnTypeIndex = 2;
                 } else if (roll < 40) {
-                    spawner->field_254 = 1;
+                    spawner->spawnTypeIndex = 1;
                 } else {
-                    spawner->field_254 = 0;
+                    spawner->spawnTypeIndex = 0;
                 }
-                if (spawner->field_234[spawner->field_254] == 16) {
+                if (spawner->spawnTypes[spawner->spawnTypeIndex] == 16) {
                     if (ActorPool_FindFirstOfType(GetActorPool(), 'BMTY') < 0) {
                         uniqueBombAllowed = 1;
                     }
                 }
-                s32 spawnType = spawner->field_234[spawner->field_254];
+                s32 spawnType = spawner->spawnTypes[spawner->spawnTypeIndex];
                 if (!(spawnType == 10 || (u32)(spawnType - 11) <= 4 || spawnType == 17 || spawnType == 19 || spawnType == 16) || uniqueBombAllowed >= 0) {
-                    SpawnParticleEffect(spawner->field_04, &JGeometry::TVec3f(spawner->field_258.x, spawner->field_258.y - 2.0f, spawner->field_258.z), 0x1d3, 0, 0, 0, 0, 1, 1.0f);
-                    SpawnParticleEffect(spawner->field_04, &JGeometry::TVec3f(spawner->field_258.x, spawner->field_258.y - 2.0f, spawner->field_258.z), 0x1d4, 0, -1, 0, 0, 1, 1.0f);
-                    SpawnParticleEffect(spawner->field_04, &JGeometry::TVec3f(spawner->field_258.x, spawner->field_258.y - 2.0f, spawner->field_258.z), 0x1d5, 0, 0, 0, 0, 1, 1.0f);
+                    SpawnParticleEffect(spawner->field_04, &JGeometry::TVec3f(spawner->spawnPos.x, spawner->spawnPos.y - 2.0f, spawner->spawnPos.z), 0x1d3, 0, 0, 0, 0, 1, 1.0f);
+                    SpawnParticleEffect(spawner->field_04, &JGeometry::TVec3f(spawner->spawnPos.x, spawner->spawnPos.y - 2.0f, spawner->spawnPos.z), 0x1d4, 0, -1, 0, 0, 1, 1.0f);
+                    SpawnParticleEffect(spawner->field_04, &JGeometry::TVec3f(spawner->spawnPos.x, spawner->spawnPos.y - 2.0f, spawner->spawnPos.z), 0x1d5, 0, 0, 0, 0, 1, 1.0f);
                 }
             }
-        } else if (spawner->field_230 == SPAWNER_SPAWNING) {
-            spawner->field_230 = SPAWNER_WAITING;
-            spawner->field_264 = 3;
+        } else if (spawner->state == SPAWNER_SPAWNING) {
+            spawner->state = SPAWNER_WAITING;
+            spawner->markerFrame = 3;
         }
-        if (spawner->field_230 == SPAWNER_SPAWNING) {
-            if (spawner->field_268 == 0) {
-                spawner->field_268 = sFrameTime[spawner->field_264];
-                spawner->field_264 = sNextFrame[spawner->field_264];
-                spawner->field_270 = 0.0f;
+        if (spawner->state == SPAWNER_SPAWNING) {
+            if (spawner->frameTimer == 0) {
+                spawner->frameTimer = sFrameTime[spawner->markerFrame];
+                spawner->markerFrame = sNextFrame[spawner->markerFrame];
+                spawner->fadeAlpha = 0.0f;
             } else {
-                spawner->field_268--;
+                spawner->frameTimer--;
             }
         }
-        ApproachClamped(&spawner->field_270, 255.0f, 0.9f, 20.0f);
+        ApproachClamped(&spawner->fadeAlpha, 255.0f, 0.9f, 20.0f);
         break;
     case SPAWNER_TRACKING:
-        for (spawnIndex = 0; spawnIndex < spawner->field_244 + 1; spawnIndex++) {
-            spawnedHandle = spawner->field_274[spawnIndex];
+        for (spawnIndex = 0; spawnIndex < spawner->spawnLimit + 1; spawnIndex++) {
+            spawnedHandle = spawner->spawnedHandles[spawnIndex];
             if (spawnedHandle >= 0) {
                 if (ActorPool_GetByHandle(GetActorPool(), spawnedHandle) == 0) {
-                    spawner->field_274[spawnIndex] = -1;
-                    spawner->field_674++;
+                    spawner->spawnedHandles[spawnIndex] = -1;
+                    spawner->removedCount++;
                 }
             }
         }
-        if (spawner->field_674 >= spawner->field_244 - 1) {
+        if (spawner->removedCount >= spawner->spawnLimit - 1) {
             Actor_Deactivate(spawner);
         }
         break;
     }
 }
-extern "C" const f32 lbl_80540E7C;
-extern "C" const f32 lbl_80540E8C;
-extern "C" const f32 lbl_80540E9C;
-extern "C" const f32 lbl_80540EA0;
-extern "C" const f32 lbl_80540EA4;
-extern "C" void fn_802D06BC(Actor* p) {
-    CFActor* self = (CFActor*)p;
+extern "C" const f32 sCFSpawnOffsetX;
+extern "C" const f32 sCFInitialFadeAlpha;
+extern "C" const f32 sCFBoundsMin;
+extern "C" const f32 sCFBoundsMax;
+extern "C" const f32 sCFSpawnOffsetY;
+// Decode the spawn settings and hide the marker if any slot requires it.
+extern "C" void CF_Init(Actor* actor) {
+    CFActor* spawner = (CFActor*)actor;
 
-    for (int i = 0; i < 256; i++) {
-        self->field_274[i] = -1;
+    for (int index = 0; index < CF_MAX_SPAWNS; index++) {
+        spawner->spawnedHandles[index] = -1;
     }
-    p->field_60 = lbl_80540E9C;
-    p->field_64 = lbl_80540E9C;
-    p->field_68 = lbl_80540EA0;
-    p->field_6C = lbl_80540EA0;
-    self->field_234[0] = (p->field_90 >> 22) & 0x1f;
-    self->field_234[1] = (p->field_90 >> 17) & 0x1f;
-    self->field_234[2] = (p->field_90 >> 12) & 0x1f;
-    self->field_24c = ((p->field_90 >> 7) & 0x1f) * 30;
-    if (self->field_24c == 0) {
-        self->field_24c = 10;
+    actor->field_60 = sCFBoundsMin;
+    actor->field_64 = sCFBoundsMin;
+    actor->field_68 = sCFBoundsMax;
+    actor->field_6C = sCFBoundsMax;
+    spawner->spawnTypes[0] = (actor->field_90 >> 22) & 0x1f;
+    spawner->spawnTypes[1] = (actor->field_90 >> 17) & 0x1f;
+    spawner->spawnTypes[2] = (actor->field_90 >> 12) & 0x1f;
+    spawner->spawnInterval = ((actor->field_90 >> 7) & 0x1f) * CF_INTERVAL_UNIT;
+    if (spawner->spawnInterval == 0) {
+        spawner->spawnInterval = CF_DEFAULT_INTERVAL;
     }
-    self->field_248 = 1;
-    self->field_244 = p->field_90 & 0x7f;
-    if (self->field_244 == 0) {
-        self->field_244 = 0x100;
+    spawner->spawnTimer = 1;
+    spawner->spawnLimit = actor->field_90 & 0x7f;
+    if (spawner->spawnLimit == 0) {
+        spawner->spawnLimit = CF_MAX_SPAWNS;
     }
-    self->field_240 = 0;
-    self->field_250 = p->field_90 >> 27;
-    self->field_230 = 0;
-    self->field_264 = 3;
-    self->field_268 = 0;
-    self->field_674 = 0;
-    *(u8*)&self->field_26c = 1;
-    for (int j = 0; j < 3; j++) {
-        s32 kind = self->field_234[j];
-        if (kind == 10 || kind == 0x11 || kind == 0x13 || (u32)(kind - 0xb) <= 2 || kind == 0xf || kind == 0xe) {
-            *(u8*)&self->field_26c = 0;
+    spawner->spawnCount = 0;
+    spawner->activationCondition = actor->field_90 >> 27;
+    spawner->state = 0;
+    spawner->markerFrame = 3;
+    spawner->frameTimer = 0;
+    spawner->removedCount = 0;
+    spawner->markerVisible = 1;
+    for (int slot = 0; slot < CF_SPAWN_SLOTS; slot++) {
+        s32 spawnType = spawner->spawnTypes[slot];
+        if (spawnType == 10 || spawnType == 0x11 || spawnType == 0x13 || (u32)(spawnType - 0xb) <= 2 || spawnType == 0xf || spawnType == 0xe) {
+            spawner->markerVisible = 0;
         }
     }
-    self->field_270 = lbl_80540E8C;
-    self->field_254 = 0;
-    self->field_258.x = lbl_80540E7C + p->field_0C.x;
-    self->field_258.y = lbl_80540EA4 + p->field_0C.y;
-    self->field_258.z = p->field_0C.z;
+    spawner->fadeAlpha = sCFInitialFadeAlpha;
+    spawner->spawnTypeIndex = 0;
+    spawner->spawnPos.x = sCFSpawnOffsetX + actor->field_0C.x;
+    spawner->spawnPos.y = sCFSpawnOffsetY + actor->field_0C.y;
+    spawner->spawnPos.z = actor->field_0C.z;
 }
 
 

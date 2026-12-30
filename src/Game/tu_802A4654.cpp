@@ -241,7 +241,7 @@ extern "C" void setRoomSwitch(void* mgr, s32 id, s32 a, s32 b);
 extern "C" void fn_802D7970(void* mgr, s32 a);
 extern "C" s32 Game_CountActivePlayers(void* game);
 extern "C" s32 ResolveLinkedPlayerIndex(s32 i);
-extern "C" bool fn_8023B0F4(s32 player, void* box, s32 room, s32 a, f32 f);
+extern "C" bool Player_CheckAreaByIndex(s32 player, void* box, s32 room, s32 a, f32 f);
 extern "C" s32 FindPlayerInBox(void* box, s32 room, f32 f, s32 a);
 extern "C" bool fn_8023077C(void);
 extern "C" void fn_802382D0(s32, s32);
@@ -276,7 +276,7 @@ static inline u8 scanGoalMultiPlayer(Goal* this_, GoalBox& box, u8 (&found)[4], 
         box.add(px, py);
         this_->mPlayer[i] = -1;
         for (j = 0; j < num; j++) {
-            if (fn_8023B0F4(ResolveLinkedPlayerIndex(j), &box, this_->mRoom, 0, 0.0f)) {
+            if (Player_CheckAreaByIndex(ResolveLinkedPlayerIndex(j), &box, this_->mRoom, 0, 0.0f)) {
                 this_->mPlayer[i] = ResolveLinkedPlayerIndex(j);
                 found[ResolveLinkedPlayerIndex(j)] = 1;
                 setGoalPos(this_, this_->mPlayerPos[i], i);
@@ -478,7 +478,7 @@ void GOAL::update() {
                 box.add(px, py);
                 goal->mPlayer[i] = -1;
                 for (j = 0; j < num; j++) {
-                    if (fn_8023B0F4(ResolveLinkedPlayerIndex(j), &box, goal->mRoom, 0, 0.0f)) {
+                    if (Player_CheckAreaByIndex(ResolveLinkedPlayerIndex(j), &box, goal->mRoom, 0, 0.0f)) {
                         goal->mPlayer[i] = ResolveLinkedPlayerIndex(j);
                         found[ResolveLinkedPlayerIndex(j)] = 1;
                         goal->mPlayerPos[i].x = goal->mPos.x + (f32)sGoalOffsX[goal->mType][i];

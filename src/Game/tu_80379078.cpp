@@ -77,7 +77,7 @@ extern "C" void* fn_80379078(void* param_1, short param_2) {
 }
 
 extern "C" u32 Archive10_GetResource(u32 tag, const char* name);
-extern "C" void fn_802F745C(void* mgr, void* pos, void* tex, LimtDrawParam* prm);
+extern "C" void Sprite_DrawTexture(void* mgr, void* pos, void* tex, LimtDrawParam* prm);
 extern "C" u8* gGraphicsMgr;
 extern "C" const char* lbl_804AE8E0[];
 extern "C" int __float_epsilon[];
@@ -112,7 +112,7 @@ extern "C" void fn_803790D8(u8* this_) {
     pos.x += 8.0f;
     u32 tex = Archive10_GetResource(0x54494D47, lbl_804AE8E0[this_[0x241]]);
     if (*(s32*)(this_ + 4) < 8) {
-        fn_802F745C(*(void**)(gGraphicsMgr + 0x20), &pos, (void*)tex, &prm);
+        Sprite_DrawTexture(*(void**)(gGraphicsMgr + 0x20), &pos, (void*)tex, &prm);
     }
 }
 

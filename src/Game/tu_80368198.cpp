@@ -15,11 +15,11 @@ extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern "C" s16 fn_8023CBC0(s32);
 extern "C" void SetPlayerPoseAtPosition(s32,void*,u16,s32,s32,s32,s32);
 extern "C" void ApproachByStep(f32*,f32,f32);
-extern "C" void fn_8022FE80(s32,s32,s32,s32,s32);
+extern "C" void PlayerMgr_OfferInteraction(s32,s32,s32,s32,s32);
 extern u32 lbl_80474C68[];
 extern "C" u8 fn_8038BD08(s32,u32,s32,void*,s32);
 extern "C" void DemoState_PauseClock(void*);
-extern "C" u8 fn_803865B8(s32);
+extern "C" u8 Msg_StepMessageWindow(s32);
 extern "C" void Talk_TryFinish(s32);
 
 
@@ -116,7 +116,7 @@ extern const f32 lbl_80542C58;
 extern const f32 lbl_80542C6C;
 extern f32 lbl_80542CC0;
 extern "C" void PSMTXTrans(f32 m[3][4], f32 x, f32 y, f32 z);
-extern "C" void fn_802F745C(void* mgr, f32* pos, void* tgt, EffArgs* args);
+extern "C" void Sprite_DrawTexture(void* mgr, f32* pos, void* tgt, EffArgs* args);
 
 extern const char lbl_80474C38[];
 struct Tbl80474C38 {
@@ -195,7 +195,7 @@ extern "C" void* __nw__FUl(u32 size);
 extern "C" void __ct__10J2DPictureFPC7ResTIMG(void* this_, void* res);
 extern "C" void Graphics_SetOrthoPort(void* p);
 extern "C" void* GetDemoState(void);
-extern "C" void fn_801183BC(void);
+extern "C" void DemoState_ResumeClock(void);
 extern void* gGameContext;
 extern char* lbl_8053A1C8;
 extern void* sManager__8JUTVideo;
@@ -238,7 +238,7 @@ extern "C" void fn_80368198(Sub8036C0EC* this_) {
             *(u8*)(self + 0x270) = 0;
             this_->v24(0x26);
             GetDemoState();
-            fn_801183BC();
+            DemoState_ResumeClock();
         }
     }
 }
@@ -683,8 +683,8 @@ void Unk8036C300::state1() {
             if (!((u8*)GetDemoState())[1]) {
                 ApproachByStep((f32*)(self + 0x284), 0.0f, -0.0002f);
             }
-            fn_8022FE80(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
-            if (fn_803865B8(0)) {
+            PlayerMgr_OfferInteraction(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
+            if (Msg_StepMessageWindow(0)) {
                 Talk_TryFinish(0);
                 ((Sub8036C0EC*)this)->v24(25);
                 *(s32*)(self + 0x25c) = 0;
@@ -714,7 +714,7 @@ void Unk8036C300::state1() {
             }
             if ((*(s32*)(self + 0x294) | *(s32*)(self + 0x298) | *(s32*)(self + 0x29c) | *(s32*)(self + 0x2a0) | *(s32*)(self + 0x2a4)) == 0) {
                 GetDemoState();
-                fn_801183BC();
+                DemoState_ResumeClock();
             }
             break;
         case 28:
@@ -733,12 +733,12 @@ void Unk8036C300::state1() {
                 pos.y = height / 2.0f;
                 pos.z = 0.0f;
                 pos.y += -16.0f;
-                fn_8022FE80(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
+                PlayerMgr_OfferInteraction(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
                 s32 room = *(s32*)(self + 4);
                 fn_8038BD08(0, 0x848, room, &Vec3(pos), 0x62);
             } else if (*(s32*)(self + 0x258) == 49) {
-                fn_8022FE80(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
-                if (!fn_803865B8(0)) {
+                PlayerMgr_OfferInteraction(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
+                if (!Msg_StepMessageWindow(0)) {
                     ++*(s32*)(self + 0x258);
                 } else {
                     Talk_TryFinish(0);
@@ -769,14 +769,14 @@ void Unk8036C300::state1() {
                     pos.y = height / 2.0f;
                     pos.z = 0.0f;
                     pos.y += -16.0f;
-                    fn_8022FE80(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
+                    PlayerMgr_OfferInteraction(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
                     s32 room = *(s32*)(self + 4);
                     fn_8038BD08(0, sMessageIds[*(s32*)(self + 0x268)], room, &Vec3(pos), 0x62);
                     ++*(s32*)(self + 0x268);
                 }
             } else {
-                fn_8022FE80(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
-                if (fn_803865B8(0)) {
+                PlayerMgr_OfferInteraction(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
+                if (Msg_StepMessageWindow(0)) {
                     Talk_TryFinish(0);
                     ((Sub8036C0EC*)this)->v24(32);
                 }
@@ -793,8 +793,8 @@ void Unk8036C300::state1() {
             }
             break;
         case 34:
-            fn_8022FE80(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
-            if (fn_803865B8(0)) {
+            PlayerMgr_OfferInteraction(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
+            if (Msg_StepMessageWindow(0)) {
                 Talk_TryFinish(0);
                 ((Sub8036C0EC*)this)->v24(35);
             }
@@ -809,14 +809,14 @@ void Unk8036C300::state1() {
                     pos.y = height / 2.0f;
                     pos.z = 0.0f;
                     pos.y += -16.0f;
-                    fn_8022FE80(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
+                    PlayerMgr_OfferInteraction(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
                     s32 room = *(s32*)(self + 4);
                     fn_8038BD08(0, sMessageIds[*(s32*)(self + 0x268)], room, &Vec3(pos), 0x62);
                     ++*(s32*)(self + 0x268);
                 }
             } else {
-                fn_8022FE80(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
-                if (fn_803865B8(0)) {
+                PlayerMgr_OfferInteraction(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
+                if (Msg_StepMessageWindow(0)) {
                     Talk_TryFinish(0);
                     ((Sub8036C0EC*)this)->v24(36);
                 }
@@ -886,7 +886,7 @@ void Unk8036C300::state1() {
             }
             if (done >= 6) {
                 GetDemoState();
-                fn_801183BC();
+                DemoState_ResumeClock();
             }
             break;
         }
@@ -942,7 +942,7 @@ void Unk8036C300::state0() {
                     *(s32*)(self + 0x240) = 0xd;
                     fn_80387494(0);
                     GetDemoState();
-                    fn_801183BC();
+                    DemoState_ResumeClock();
                     if (*(void**)(self + 0x230) != 0) {
                         fn_803676CC(*(void**)(self+0x230));
                         detach__5ActorFv(*(void**)(self + 0x230));
@@ -1041,7 +1041,7 @@ void Unk8036C300::state0() {
                 v.y=(f32)height*lbl_80542CA4;
                 v.z=lbl_80542C6C;
                 v.y+=-16.0f;
-                fn_8022FE80(0,*(s32*)(self+4),*(s32*)(self+0x198),1,0);
+                PlayerMgr_OfferInteraction(0,*(s32*)(self+4),*(s32*)(self+0x198),1,0);
                 s32 room=*(s32*)(self+4);
                 spawnPos=*(JGeometry::TVec3f*)&v;
                 if(fn_8038BD08(0,lbl_80474C68[*(s32*)(self+0x268)],room,&spawnPos,0x62)) {
@@ -1050,8 +1050,8 @@ void Unk8036C300::state0() {
                 }
             }
         } else {
-            fn_8022FE80(0,*(s32*)(self+4),*(s32*)(self+0x198),1,0);
-            if(fn_803865B8(0)) {
+            PlayerMgr_OfferInteraction(0,*(s32*)(self+4),*(s32*)(self+0x198),1,0);
+            if(Msg_StepMessageWindow(0)) {
                 Talk_TryFinish(0);
                 ((Sub8036C0EC*)this)->v24(6);
             }
@@ -1068,8 +1068,8 @@ void Unk8036C300::state0() {
     }
     case 7:
         *(s32*)(self+0x24c)=225;
-        fn_8022FE80(0,*(s32*)(self+4),*(s32*)(self+0x198),1,0);
-        if(fn_803865B8(0)) {
+        PlayerMgr_OfferInteraction(0,*(s32*)(self+4),*(s32*)(self+0x198),1,0);
+        if(Msg_StepMessageWindow(0)) {
             Talk_TryFinish(0);
             ((Sub8036C0EC*)this)->v24(8);
         }
@@ -1094,8 +1094,8 @@ void Unk8036C300::state0() {
         camera.y=-*(f32*)(mgr+0x20);
         camera.z=lbl_80542C6C;
         if(!(PSVECDistance((Vec*)&v,(Vec*)&camera)>=0.1f)) {
-            fn_8022FE80(0,*(s32*)(self+4),*(s32*)(self+0x198),1,0);
-            if(fn_803865B8(0)) {
+            PlayerMgr_OfferInteraction(0,*(s32*)(self+4),*(s32*)(self+0x198),1,0);
+            if(Msg_StepMessageWindow(0)) {
                 Talk_TryFinish(0);
                 ((Sub8036C0EC*)this)->v24(11);
                 *(s32*)(*(u8**)(self+0x230)+0x238)=6;
@@ -1111,11 +1111,11 @@ void Unk8036C300::state0() {
     case 13:
         *(s32*)(self+0x24c)=225;
         if(!*((u8*)GetDemoState()+1))ApproachByStep((f32*)(self+0x284),0.0f,lbl_80542CA0);
-        fn_8022FE80(0,*(s32*)(self+4),*(s32*)(self+0x198),1,0);
-        if(fn_803865B8(0)) {
+        PlayerMgr_OfferInteraction(0,*(s32*)(self+4),*(s32*)(self+0x198),1,0);
+        if(Msg_StepMessageWindow(0)) {
             Talk_TryFinish(0);
             GetDemoState();
-            fn_801183BC();
+            DemoState_ResumeClock();
         }
         break;
     case 17: break;
@@ -1252,7 +1252,7 @@ extern "C" void fn_8036A894(void* this_) {
         pos.z = 0.0f;
         void* tgt = *(void**)(p + 0x310);
         if (*(s32*)(p + 4) < 8) {
-            fn_802F745C(*(void**)((u8*)gGraphicsMgr + 0x20), &pos.x, tgt, &args);
+            Sprite_DrawTexture(*(void**)((u8*)gGraphicsMgr + 0x20), &pos.x, tgt, &args);
         }
     }
 }
@@ -1492,7 +1492,7 @@ extern "C" void fn_8036B03C(void* this_, s32 state) {
         pos.y = height / 2.0f;
         pos.z = 0.0f;
         pos.y += -16.0f;
-        fn_8022FE80(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
+        PlayerMgr_OfferInteraction(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
         s32 room = *(s32*)(self + 4);
         fn_8038BD08(0, sMessageIds[*(s32*)(self + 0x268)], room, &Vec3(pos), 0x62);
         ++*(s32*)(self + 0x268);
@@ -1508,7 +1508,7 @@ extern "C" void fn_8036B03C(void* this_, s32 state) {
         pos.y = height / 2.0f;
         pos.z = 0.0f;
         pos.y += -16.0f;
-        fn_8022FE80(0, *(s32*)(self + 4), *(s32*)(self + 0x25c), 1, 0);
+        PlayerMgr_OfferInteraction(0, *(s32*)(self + 4), *(s32*)(self + 0x25c), 1, 0);
         s32 room = *(s32*)(self + 4);
         fn_8038BD08(0, sMessageIds[*(s32*)(self + 0x268)], room, &Vec3(pos), 0x62);
         ++*(s32*)(self + 0x268);
@@ -1522,7 +1522,7 @@ extern "C" void fn_8036B03C(void* this_, s32 state) {
         pos.y = height / 2.0f;
         pos.z = 0.0f;
         pos.y += -16.0f;
-        fn_8022FE80(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
+        PlayerMgr_OfferInteraction(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
         s32 room = *(s32*)(self + 4);
         fn_8038BD08(0, sMessageIds[*(s32*)(self + 0x268)], room, &Vec3(pos), 0x62);
         ++*(s32*)(self + 0x268);
@@ -1537,7 +1537,7 @@ extern "C" void fn_8036B03C(void* this_, s32 state) {
         pos.y = height / 2.0f;
         pos.z = 0.0f;
         pos.y += -16.0f;
-        fn_8022FE80(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
+        PlayerMgr_OfferInteraction(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
         s32 room = *(s32*)(self + 4);
         fn_8038BD08(0, sMessageIds[*(s32*)(self + 0x268)], room, &Vec3(pos), 0x62);
         ++*(s32*)(self + 0x268);
@@ -1618,7 +1618,7 @@ extern "C" void fn_8036B03C(void* this_, s32 state) {
         talkPos.y = height / 2.0f;
         talkPos.z = 0.0f;
         talkPos.y += -16.0f;
-        fn_8022FE80(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
+        PlayerMgr_OfferInteraction(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
         s32 room = *(s32*)(self + 4);
         if (fn_8038BD08(0, sMessageIds[*(s32*)(self + 0x268)], room, &Vec3(talkPos), 0x62)) {
             ++*(s32*)(self + 0x268);
@@ -1692,7 +1692,7 @@ extern "C" void fn_8036B03C(void* this_, s32 state) {
         pos.y = height / 2.0f;
         pos.z = 0.0f;
         pos.y += -16.0f;
-        fn_8022FE80(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
+        PlayerMgr_OfferInteraction(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
         s32 room = *(s32*)(self + 4);
         fn_8038BD08(0, sMessageIds[*(s32*)(self + 0x268)], room, &Vec3(pos), 0x62);
         ++*(s32*)(self + 0x268);

@@ -1,16 +1,4 @@
-
 #include "types.h"
-
-extern "C" void* fn_8045787C(char*, s16);
-
-#pragma optimize_for_size on
-extern "C" void* fn_80457C08(char* disposer, s16 del) {
-    return fn_8045787C(disposer - 0x18, del);
-}
-#pragma optimize_for_size reset
-static void __sinit_tu_80457C08_cpp(void) {}
-
-#pragma exceptions reset
 #include "JSystem/JAudio/System/JASHeapCtrl.h"
 #include "JSystem/JAudio/System/JASTrack.h"
 

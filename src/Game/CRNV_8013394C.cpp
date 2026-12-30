@@ -133,7 +133,7 @@ extern "C" void v03__5ActorFv(void*);
 extern "C" void Players_OfferInteractionInArea(void*,s32,s32,s32,s32);
 extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" bool fn_802300EC(s32);
-extern "C" bool fn_8038AD24(s32,s32,s32,s32,const JGeometry::TVec3f&,s32);
+extern "C" bool Msg_OpenMessage(s32,s32,s32,s32,const JGeometry::TVec3f&,s32);
 extern "C" void fn_8022FF8C(s32,void*,s32,s32,s32,s32);
 extern "C" bool Talk_IsFinished(s32,s32);
 extern "C" void ApproachByStep(f32*,f32,f32);
@@ -164,7 +164,7 @@ Players_OfferInteractionInArea(&box2,*(s32*)(p+4),*(s32*)(p+0x198),1,0);
 r=Talk_GetRequestingPlayer(*(s32*)(p+0x198));
 if(r<0 || r>=4) return -1;
 if(!fn_802300EC(r)) return -1;
-{ s32 handle=*(s32*)(p+0x198); s32 area=*(s32*)(p+4); if(fn_8038AD24(r,msg,handle,area,(pos = *(JGeometry::TVec3f*)(p+0xc),pos),0x28)) return r; }
+{ s32 handle=*(s32*)(p+0x198); s32 area=*(s32*)(p+4); if(Msg_OpenMessage(r,msg,handle,area,(pos = *(JGeometry::TVec3f*)(p+0xc),pos),0x28)) return r; }
 return -1;
 }
 #pragma opt_propagation reset

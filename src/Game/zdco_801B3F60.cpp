@@ -67,11 +67,11 @@ extern "C" void* GetAreaManager();
 extern "C" void setRoomSwitch(void*, s32, s32, s32);
 extern "C" void AreaManager_ShakeRoom(void*, s32, s32, f32, f32);
 extern "C" void Players_OfferInteractionInArea(f32*, s32, s32, s32, s32);
-extern "C" void fn_8022FE80(s32, s32, s32, s32, s32);
+extern "C" void PlayerMgr_OfferInteraction(s32, s32, s32, s32, s32);
 extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u8 fn_802300EC(s32);
-extern "C" u8 fn_8038AD24(s32, s32, s32, s32, JGeometry::TVec3<f32>, s32);
-extern "C" u8 fn_803865B8(s32);
+extern "C" u8 Msg_OpenMessage(s32, s32, s32, s32, JGeometry::TVec3<f32>, s32);
+extern "C" u8 Msg_StepMessageWindow(s32);
 extern "C" u8 fn_80384C58(s32, s32);
 extern "C" u8 Talk_IsFinished(s32, s32);
 extern "C" void Actor_FindNearestPlayer(void*, s32, u16*, s32*, f32*, s32*, s32, s32);
@@ -136,7 +136,7 @@ extern "C" void fn_801B3FC4(u8* p) {
             pos.y -= lbl_8053E9C4;
             s32 handle=*(s32*)(p+0x198);
             s32 room=*(s32*)(p+4);
-            if (fn_8038AD24(*(s32*)(p + 0x248), lbl_804A3740[*(s32*)(p + 0x258)], handle, room, pos, 0)) {
+            if (Msg_OpenMessage(*(s32*)(p + 0x248), lbl_804A3740[*(s32*)(p + 0x258)], handle, room, pos, 0)) {
                 *(s32*)(p + 0x230) = 3;
             }
         }
@@ -157,8 +157,8 @@ extern "C" void fn_801B3FC4(u8* p) {
         *(u16*)(p + 0x94) = 0;
         break;
     case 3:
-        fn_8022FE80(*(s32*)(p + 0x248), *(s32*)(p + 0x4), *(s32*)(p + 0x198), 1, 0);
-        if (fn_803865B8(*(s32*)(p + 0x248)) && fn_80384C58(*(s32*)(p + 0x248), *(s32*)(p + 0x198))) {
+        PlayerMgr_OfferInteraction(*(s32*)(p + 0x248), *(s32*)(p + 0x4), *(s32*)(p + 0x198), 1, 0);
+        if (Msg_StepMessageWindow(*(s32*)(p + 0x248)) && fn_80384C58(*(s32*)(p + 0x248), *(s32*)(p + 0x198))) {
             *(s32*)(p + 0x230) = 0;
         }
         break;
@@ -245,7 +245,7 @@ activate:
         if (*(s32*)(p + 0x248) < 0) *(s32*)(p + 0x248) = 0;
         s32 handle=*(s32*)(p+0x198);
         s32 room=*(s32*)(p+4);
-        if (fn_8038AD24(*(s32*)(p + 0x248), lbl_804A3740[*(s32*)(p + 0x258)], handle, room, v, 0x4102)) {
+        if (Msg_OpenMessage(*(s32*)(p + 0x248), lbl_804A3740[*(s32*)(p + 0x258)], handle, room, v, 0x4102)) {
             *(s32*)(p + 0x230) = 7;
         }
         break;
@@ -270,7 +270,7 @@ activate:
             c[0x284] = 1;
             *(f32*)(c + 0x28c) = lbl_8053E9F8;
         }
-        fn_8022FE80(*(s32*)(p + 0x248), *(s32*)(p + 0x4), *(s32*)(p + 0x198), 0, 0);
+        PlayerMgr_OfferInteraction(*(s32*)(p + 0x248), *(s32*)(p + 0x4), *(s32*)(p + 0x198), 0, 0);
         if (Talk_IsFinished(*(s32*)(p + 0x248), *(s32*)(p + 0x198))) {
             if (*(s32*)(p + 0x250) == 3) {
                 fn_801F6884(GetActorPool());

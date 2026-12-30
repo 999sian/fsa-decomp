@@ -81,7 +81,7 @@ extern u8* gGraphicsMgr;
 extern const char sGnl2SpriteArchive[];
 extern const char sGnl2MatTexture[];
 extern "C" void Actor_DrawSprite(void* actor, const char* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
-extern "C" void fn_802F745C(void* mgr, void* pos, void* tex, DrawRec* prm);
+extern "C" void Sprite_DrawTexture(void* mgr, void* pos, void* tex, DrawRec* prm);
 
 // GNL2 draw: while the puzzle runs (state <= 3) draws its four floor points, each pressed (state 1) or not,
 // by moving the actor to each point in turn; layout 5 also draws the floor mat on the TV.
@@ -108,7 +108,7 @@ extern "C" void Gnl2_Draw(u8* this_) {
         void* matTexture = (*(Gnl2ResMgr**)(gGameContext + GAME_UI_ARCHIVE))->vf18('TIMG', sGnl2MatTexture);
         JGeometry::TVec3<f32> matPos(80.0f + *(f32*)(this_ + 0xc), 48.0f + *(f32*)(this_ + 0x10), *(f32*)(this_ + 0x14));
         if (*(s32*)(this_ + 4) < 8) {
-            fn_802F745C(*(void**)(gGraphicsMgr + 0x20), &matPos, matTexture, &rec);
+            Sprite_DrawTexture(*(void**)(gGraphicsMgr + 0x20), &matPos, matTexture, &rec);
         }
     }
 }

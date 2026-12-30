@@ -1076,11 +1076,8 @@ struct FsaAudience : FsaAudience1 {
     FsaAudience() {}
     virtual ~FsaAudience();
 };
-class WaveController {
-public:
-    WaveController(s32 a, s32 b, s32 c);
-    u8 pad[0x5c];
-};
+#include "Game/WaveController.h"
+#include "Game/FsaSoundInfo.h"
 #include "JSystem/JKernel/JKRArchive.h"
 #include "Game/FsaAudience.h"
 extern "C" u32 lbl_8053A220;
@@ -1097,18 +1094,12 @@ extern "C" char* lbl_8053A248;
 extern "C" char* lbl_8053A24C;
 extern "C" f32 lbl_8053AF78;
 extern "C" u8 lbl_80491600[];
-extern "C" void* lbl_80495470[];
-extern "C" char lbl_804B2098[];
-extern "C" void* __vt__16JAIStreamDataMgr[];
 extern "C" void fn_8003C8D8(void*);
 extern "C" void fn_8045A0E4(int count);
-extern "C" void __ct__12JAISoundInfoFb(void*, bool);
-extern "C" void __ct__14WaveControllerFlll(void*, s32, void*, s32);
 #pragma opt_lifetimes on
 extern "C" void fn_80459AE4(u8* audio, s32 audioHeap, u32 audioMemSize, void* audioArchiveData, JKRArchive* sequenceArchive)
 {
     // Initialize the audio engine, sound managers, effect lines, and sequence archives.
-    JAUSoundInfo* soundInfo;
     JASDsp::FxlineConfig_* lineConfig;
     u8 line;
     JAU_JASInitializer jasInitializer;
@@ -1165,24 +1156,12 @@ extern "C" void fn_80459AE4(u8* audio, s32 audioHeap, u32 audioMemSize, void* au
         delayBuffer = new ((JKRHeap*)audioHeap, 0x20) s16[(lineConfig->mBufCount * 0xa0) / sizeof(s16)];
         JASDsp::setFXLine(line, delayBuffer, lineConfig);
     }
-    *(WaveController**)(audio + 0x14) = new WaveController(0, audioHeap, 4);
+    *(WaveController**)(audio + 0x14) = new WaveController(NULL, (JKRHeap*)audioHeap, 4);
     for (int player = 0; player < 4; player++) {
-        *(WaveController**)(audio + player * 4 + 0x18) = new WaveController(0, audioHeap, 4);
+        *(WaveController**)(audio + player * 4 + 0x18) = new WaveController(NULL, (JKRHeap*)audioHeap, 4);
     }
-    *(WaveController**)(audio + 0x28) = new WaveController(0, audioHeap, 1);
-    u8* soundData = (u8*)operator new(0x10, (JKRHeap*)audioHeap, 0);
-    if (soundData) {
-        __ct__12JAISoundInfoFb(soundData, true);
-        soundInfo = (JAUSoundInfo*)(soundData + 4);
-        JASGlobalInstance<JAUSoundInfo>::sInstance = soundInfo;
-        *(void**)soundInfo = lbl_80495470;
-        *(void**)(soundData + 8) = __vt__16JAIStreamDataMgr;
-        *(void**)soundData = lbl_804B2098;
-        *(void**)(soundData + 4) = lbl_804B2098 + 0x24;
-        *(void**)(soundData + 8) = lbl_804B2098 + 0x34;
-        *(u32*)(soundData + 0xc) = 0;
-    }
-    *(u8**)(audio + 0x40) = soundData;
+    *(WaveController**)(audio + 0x28) = new WaveController(NULL, (JKRHeap*)audioHeap, 1);
+    *(FsaSoundInfo**)(audio + 0x40) = new ((JKRHeap*)audioHeap, 0) FsaSoundInfo();
     if (sequenceArchive == 0) {
         sequenceArchive = JKRArchive::mount(lbl_8053A24C, JKRArchive::MOUNT_DVD, (JKRHeap*)audioHeap, JKRArchive::MOUNT_DIRECTION_HEAD);
     }

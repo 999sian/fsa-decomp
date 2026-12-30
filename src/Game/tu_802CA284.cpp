@@ -19,7 +19,7 @@ extern "C" u8* GetAreaManager(void);
 extern "C" s32 ResolveLinkedPlayerIndex(s32 i, void* m);
 extern "C" Vec* GetPlayerPosition(s32 i = 0);
 extern "C" void* GetSharedArchiveResource(u32 tag, const char* name);
-extern "C" void fn_802F745C(void* obj, Vec* pos, void* tex, u8* idx);
+extern "C" void Sprite_DrawTexture(void* obj, Vec* pos, void* tex, u8* idx);
 extern u8* gGraphicsMgr;
 extern "C" u8 lbl_80540D88[4];
 extern "C" u8 lbl_80540D8C[4];
@@ -76,7 +76,7 @@ extern "C" void fn_802CA284(u8* actor) {
                     texture = GetSharedArchiveResource(0x54494D47, lbl_804A8F50[*(s32*)(playerSlot + 0x244)]);
                     iconPosition.set(*(f32*)(iconActor + 0xc), *(f32*)(iconActor + 0x10) - lbl_80540D9C, *(f32*)(iconActor + 0x14));
                     if (*(s32*)(iconActor + 4) < 8) {
-                        fn_802F745C(*(void**)(gGraphicsMgr + 0x20), &iconPosition, texture, (u8*)&draw);
+                        Sprite_DrawTexture(*(void**)(gGraphicsMgr + 0x20), &iconPosition, texture, (u8*)&draw);
                     }
                     break;
                 }
@@ -102,7 +102,7 @@ extern "C" void fn_802CA284(u8* actor) {
                     texture = GetSharedArchiveResource(0x54494D47, lbl_8046D8CC);
                     iconPosition.set(*(f32*)(iconActor + 0xc), *(f32*)(iconActor + 0x10) - lbl_80540D9C, *(f32*)(iconActor + 0x14));
                     if (*(s32*)(iconActor + 4) < 8) {
-                        fn_802F745C(*(void**)(gGraphicsMgr + 0x20), &iconPosition, texture, (u8*)&draw);
+                        Sprite_DrawTexture(*(void**)(gGraphicsMgr + 0x20), &iconPosition, texture, (u8*)&draw);
                     }
                     break;
                 }
@@ -128,7 +128,7 @@ extern "C" void fn_802CA284(u8* actor) {
                     texture = GetSharedArchiveResource(0x54494D47, lbl_8046D8E0);
                     iconPosition.set(*(f32*)(iconActor + 0xc), *(f32*)(iconActor + 0x10) - lbl_80540D9C, *(f32*)(iconActor + 0x14));
                     if (*(s32*)(iconActor + 4) < 8) {
-                        fn_802F745C(*(void**)(gGraphicsMgr + 0x20), &iconPosition, texture, (u8*)&draw);
+                        Sprite_DrawTexture(*(void**)(gGraphicsMgr + 0x20), &iconPosition, texture, (u8*)&draw);
                     }
                     break;
                 }
@@ -158,7 +158,7 @@ extern "C" void fn_802CA284(u8* actor) {
                     texture = GetSharedArchiveResource(0x54494D47, lbl_804A8F60[*(s32*)(playerSlot + 0x28c) - 4]);
                     iconPosition.set(*(f32*)(iconActor + 0xc), *(f32*)(iconActor + 0x10) - lbl_80540D9C, *(f32*)(iconActor + 0x14));
                     if (*(s32*)(iconActor + 4) < 8) {
-                        fn_802F745C(*(void**)(gGraphicsMgr + 0x20), &iconPosition, texture, (u8*)&draw);
+                        Sprite_DrawTexture(*(void**)(gGraphicsMgr + 0x20), &iconPosition, texture, (u8*)&draw);
                     }
                     break;
                 }

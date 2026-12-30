@@ -1,0 +1,9 @@
+typedef struct {u16 type;u32 a,b;} Entry;
+extern Entry *D_03000284,*D_03000288,*D_0300028C,*D_03000290,D_03000050[];
+#define head D_03000284
+#define tail D_03000288
+typedef struct {u8 pad[60];u8 flag:1;u8 gap[5],state,rest[5];} Slot;
+extern Slot gSequenceSlots[];
+extern u32 D_03000048,D_0300004C;
+
+void G4SJ01_SetSequenceSlotFlag0(int i,u8 v){gSequenceSlots[i].flag=v;}

@@ -216,8 +216,8 @@ public:
     virtual u8 v11();
 };
 extern "C" s32 GetPlayerRoom(s32 player);
-extern "C" void fn_8022E088(s32 player, s32 idx, JGeometry::TVec3<f32>* out);
-extern "C" void fn_8022DF48(s32 player);
+extern "C" void Players_GetCollisionProbePosition(s32 player, s32 idx, JGeometry::TVec3<f32>* out);
+extern "C" void Players_MarkPlatformContact(s32 player);
 extern "C" s32 fn_801F2718(void* actor, u32 type);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
@@ -236,7 +236,7 @@ static const f32 sOiwaTileOffsets[4][2] = {
 
 // Is a player's ball inside the box?
 static inline u8 oiwaBallInBox(s32 i, s32 j, JGeometry::TVec3<f32>& pt, f32 x0, f32 y0, f32 x1, f32 y1) {
-    fn_8022E088(i, j, &pt);
+    Players_GetCollisionProbePosition(i, j, &pt);
     u8 in = 0;
     f32 px, py;
     if ((px = pt.x) >= x0 && (py = pt.y) >= y0 && px < x1 && py < y1) {
@@ -301,7 +301,7 @@ static inline void oiwaUpdate(char* this_) {
                     y1 += *(f32*)(this_ + 0x10);
                     for (j = 0; j < 8; j++) {
                         if (oiwaBallInBox(i, j, ballPos, x0, y0, x1, y1)) {
-                            fn_8022DF48(i);
+                            Players_MarkPlatformContact(i);
                             break;
                         }
                     }
@@ -514,7 +514,7 @@ extern "C" void Players_RegisterArea(OiwaRect* box, u32 room, u32 id);
 extern "C" s32 CountPlayersStandingOn(u32 id);
 extern "C" s32 fn_80238BC4(u32 id);
 extern "C" void fn_80238E08(u32 id);
-extern "C" s32 fn_80238CB4(s32 player);
+extern "C" s32 GetPlayerPushedActorHandle(s32 player);
 extern "C" void PlayPlayerSoundByIndex(s32 player, s32 id);
 extern "C" void fn_80238D50(u32 id);
 extern "C" void WRTC_stepVecToward(void* vel, OiwaV3 target, f32 rate);
@@ -530,7 +530,7 @@ static inline void oiwaBox(OiwaRect* b, char* this_) {
 
 static inline u8 oiwaBallIn(s32 i, s32 j, f32 x0, f32 y0, f32 x1, f32 y1) {
     JGeometry::TVec3<f32> pt;
-    fn_8022E088(i, j, &pt);
+    Players_GetCollisionProbePosition(i, j, &pt);
     u8 in = 0;
     f32 px, py;
     if ((px = pt.x) >= x0 && (py = pt.y) >= y0 && px < x1 && py < y1) {
@@ -605,7 +605,7 @@ extern "C" void fn_800F555C(char* this_) {
             s32 id;
             for (s32 i = 0; i < 4; i++) {
                 id = *(s32*)(this_ + 0x198);
-                s32 r = fn_80238CB4(i);
+                s32 r = GetPlayerPushedActorHandle(i);
                 if (r == id) {
                     PlayPlayerSoundByIndex(i, 0x10012);
                 }
@@ -717,7 +717,7 @@ extern "C" void fn_800F555C(char* this_) {
                 y1 += *(f32*)(this_ + 0x10);
                 for (s32 j = 0; j < 8; j++) {
                     if (oiwaBallIn(i, j, x0, y0, x1, y1)) {
-                        fn_8022DF48(i);
+                        Players_MarkPlatformContact(i);
                         break;
                     }
                 }

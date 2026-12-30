@@ -4,7 +4,7 @@
 extern "C" void v03__5ActorFv(void* this_);
 extern "C" void v01__5ActorFv(void* this_);
 extern "C" u8* GetDemoState(void);
-extern "C" u8 fn_801186B0(u8* mgr, s32 id);
+extern "C" u8 DemoState_TryStart(u8* mgr, s32 id);
 extern "C" void __dt__5ActorFv(void* this_, s16 freeFlag);
 void operator delete(void* p);
 extern void* lbl_8049DAD8[];
@@ -36,7 +36,7 @@ extern "C" void fn_8011A0F8(tu_8011A0F8_Actor* this_) {
             if (*GetDemoState() != 0) {
                 return;
             }
-            if (!fn_801186B0(GetDemoState(), this_->mEventId)) {
+            if (!DemoState_TryStart(GetDemoState(), this_->mEventId)) {
                 return;
             }
             this_->mHasFired = 1;

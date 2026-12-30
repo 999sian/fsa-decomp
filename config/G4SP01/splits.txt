@@ -5184,13 +5184,13 @@ Game/tu_80379870.cpp:
 Game/tu_80455CA4.cpp:
 	extab       start:0x8001167C end:0x800116D8
 	extabindex  start:0x800216E4 end:0x80021750
-	.text       start:0x80470470 end:0x804723D4
+	.text       start:0x80470470 end:0x804723DC
 	.ctors      start:0x80476DD0 end:0x80476DD4
 
 Game/tu_80457C08.cpp:
 	extab       start:0x800116D8 end:0x800116E0
 	extabindex  start:0x80021750 end:0x8002175C
-	.text       start:0x804723D4 end:0x804725C8
+	.text       start:0x804723DC end:0x804725C8
 	.ctors      start:0x80476DD4 end:0x80476DD8
 
 Game/tu_80457DFC.cpp:
@@ -5202,19 +5202,19 @@ Game/tu_80457DFC.cpp:
 Game/tu_8045A640.cpp:
 	extab       start:0x8001184C end:0x800118A4
 	extabindex  start:0x800218A0 end:0x80021924
-	.text       start:0x80474E0C end:0x804757DC
+	.text       start:0x80474E0C end:0x804757FC
 	.ctors      start:0x80476DDC end:0x80476DE0
 
 Game/tu_8045B010.cpp:
 	extab       start:0x800118A4 end:0x800118C4
 	extabindex  start:0x80021924 end:0x80021954
-	.text       start:0x804757DC end:0x80475EBC
+	.text       start:0x804757FC end:0x80475EC4
 	.ctors      start:0x80476DE0 end:0x80476DE4
 
 Game/tu_8045B6F0.cpp:
 	extab       start:0x800118C4 end:0x800118CC
 	extabindex  start:0x80021954 end:0x80021960
-	.text       start:0x80475EBC end:0x80476250
+	.text       start:0x80475EC4 end:0x80476250
 	.ctors      start:0x80476DE4 end:0x80476DE8
 
 Game/tu_8045ba84.cpp:

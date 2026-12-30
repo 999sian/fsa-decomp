@@ -300,7 +300,7 @@ extern "C" bool Player_IsEnabled(s32 idx);
 extern "C" s32 GetPlayerRoom(s32 idx);
 extern "C" bool fn_8022F478(s32 idx);
 extern "C" bool fn_80230188(s32 idx);
-extern "C" void fn_8023061C(s32 idx, s32 p);
+extern "C" void Players_SetGroupHoldMode(s32 idx, s32 p);
 extern "C" f32* GetPlayerPosition(s32 idx);
 extern "C" u8 IsPlayerLinked(s32 idx);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 idx);
@@ -821,7 +821,7 @@ extern "C" void fn_8018AFFC(char* this_) {
         fn_8018DC70(this_, 0);
         if (*(u8*)(this_ + 0x27a) != 1) break;
         if (*(s32*)(this_ + 0x27c) >= 0) {
-            fn_8023061C(*(s32*)(this_ + 0x27c), 0);
+            Players_SetGroupHoldMode(*(s32*)(this_ + 0x27c), 0);
             *(s32*)(this_ + 0x27c) = -1;
             *(u8*)(this_ + 0x29c) = 0;
         }
@@ -1012,7 +1012,7 @@ extern "C" void fn_8018AFFC(char* this_) {
                 Actor_PlaySound(this_, 0x4005c, 0);
                 bph2_setAnim(this_, 7);
                 *(s32*)(this_ + 0x25c) = 1;
-                fn_8023061C(*(s32*)(this_ + 0x254), 0);
+                Players_SetGroupHoldMode(*(s32*)(this_ + 0x254), 0);
                 *(u8*)(this_ + 0x29c) = 0;
             } else {
                 *(s32*)(this_ + 0x254) = -1;
@@ -1052,7 +1052,7 @@ extern "C" void fn_8018AFFC(char* this_) {
             }
         }
         if (fn_8022D75C(*(s32*)(this_ + 0x254)) == 1) break;
-        fn_8023061C(*(s32*)(this_ + 0x254), 0);
+        Players_SetGroupHoldMode(*(s32*)(this_ + 0x254), 0);
         *(s32*)(this_ + 0x258) = 0;
         *(s32*)(this_ + 0x230) = 0x17;
     case 0x17:
@@ -1331,7 +1331,7 @@ extern "C" bool Player_IsEnabled(s32 idx);
 extern "C" s32 GetPlayerRoom(s32 idx);
 extern "C" bool fn_8022F478(s32 idx);
 extern "C" bool fn_80230188(s32 idx);
-extern "C" void fn_8023061C(s32 idx, s32 p);
+extern "C" void Players_SetGroupHoldMode(s32 idx, s32 p);
 extern "C" f32* GetPlayerPosition(s32 idx);
 extern "C" void Player_AddDisplacement(s32 idx, f32* pos);
 extern "C" bool fn_80236BEC(s32 idx);
@@ -1456,7 +1456,7 @@ extern "C" s32 fn_8018DA6C(char* this_) {
         for (i = 0; i < 4; i++) {
             if (Player_IsEnabled(i) && (v = *(s32*)(this_ + 0x4), v == GetPlayerRoom(i)) && !fn_8022F478(i) &&
                 fn_80230188(i) && *(u8*)(this_ + 0x29c) == 1) {
-                fn_8023061C(i, 0);
+                Players_SetGroupHoldMode(i, 0);
                 *(u8*)(this_ + 0x29c) = 0;
             }
         }

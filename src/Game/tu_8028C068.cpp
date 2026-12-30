@@ -101,7 +101,7 @@ extern "C" void fn_8028C190(u8* this_) {
     }
 }
 
-extern "C" int fn_80238CB4(int idx);
+extern "C" int GetPlayerPushedActorHandle(int idx);
 extern "C" void* GetPlayerPosition(int idx);
 extern "C" BOOL fn_8028C364(u8* this_, u8 mode) {
     s32 n;
@@ -124,7 +124,7 @@ extern "C" BOOL fn_8028C364(u8* this_, u8 mode) {
     for (i = 0; i < 4; i++) {
         s32 h;
         n = *(s32*)(this_ + 0x198);
-        h = fn_80238CB4(i);
+        h = GetPlayerPushedActorHandle(i);
         if (h == n) {
             if (mode <= 1) {
                 v = *(f32*)((u8*)GetPlayerPosition(i) + 0x4);
@@ -167,7 +167,7 @@ extern "C" BOOL fn_8028C364(u8* this_, u8 mode) {
 extern "C" const f32 sYasiStepOffsets[][3];
 extern "C" const f32 sYasiProbeOffsets[][3];
 extern "C" u8 Actor_ResolveTerrainCollision(void*, void*, s32);
-extern "C" u8 fn_8023B0F4(int, void*, s32, s32, f32);
+extern "C" u8 Player_CheckAreaByIndex(int, void*, s32, s32, f32);
 extern "C" int GetPlayerFormation(int);
 extern "C" u8 fn_8022F478(int);
 extern "C" u8 Yasi_CheckPlayerClearance(u8* yasi, u8 direction) {
@@ -207,10 +207,10 @@ extern "C" u8 Yasi_CheckPlayerClearance(u8* yasi, u8 direction) {
         clear = 1;
         bounds.addPos(*(JGeometry::TVec2<f32>*)&actor->mPos);
         for (player = 0; player < 4; player++) {
-            if (fn_8023B0F4(player, &bounds, (s32)actor->mRoom, 0, 0.0f)) {
+            if (Player_CheckAreaByIndex(player, &bounds, (s32)actor->mRoom, 0, 0.0f)) {
                 if (GetPlayerFormation(player) == 5 && fn_8022F478(player)) continue;
                 actorHandle = actor->field_198;
-                int playerHandle = fn_80238CB4(player);
+                int playerHandle = GetPlayerPushedActorHandle(player);
                 if (playerHandle != actorHandle) clear = 0;
             }
         }

@@ -443,10 +443,10 @@ static inline void navi_invsqrt_inplace(f32& x) {
 }
 extern "C" u16* fn_8021F064(void);
 extern "C" u8 fn_8021F094(void);
-extern "C" void fn_8022FE80(s32 a, void* b, void* c, s32 d, s32 e);
+extern "C" void PlayerMgr_OfferInteraction(s32 a, void* b, void* c, s32 d, s32 e);
 extern "C" s32 Talk_GetRequestingPlayer(void* a);
 extern "C" u8 Msg_TryShowForPlayer(s32 a, s32 b, s32 c, s32 d, void* e, s32 f);
-extern "C" u8 fn_803865B8(s32 a);
+extern "C" u8 Msg_StepMessageWindow(s32 a);
 extern "C" u8 fn_80384C58(s32 a, void* b);
 // The fairy's per-frame state machine: the opening sequence, waiting hidden until a player comes
 // in range, appearing, talking (the leader; group members report to the companion registry),
@@ -513,7 +513,7 @@ extern "C" void Navi_UpdateState(char* p) {
                 break;
             }
         }
-        fn_8022FE80(navi->mPlayer, (void*)navi->mRoomId, *(void**)(p + 0x198), 0, 0);
+        PlayerMgr_OfferInteraction(navi->mPlayer, (void*)navi->mRoomId, *(void**)(p + 0x198), 0, 0);
         if (navi->mPlayer != Talk_GetRequestingPlayer(*(void**)(p + 0x198))) {
             break;
         }
@@ -535,8 +535,8 @@ extern "C" void Navi_UpdateState(char* p) {
         if (!(navi->mFlags & NAVI_FLAG_LEADER)) {
             break;
         }
-        fn_8022FE80(navi->mPlayer, (void*)navi->mRoomId, *(void**)(p + 0x198), 0, 0);
-        if (!fn_803865B8(navi->mPlayer)) {
+        PlayerMgr_OfferInteraction(navi->mPlayer, (void*)navi->mRoomId, *(void**)(p + 0x198), 0, 0);
+        if (!Msg_StepMessageWindow(navi->mPlayer)) {
             break;
         }
         if (!fn_80384C58(navi->mPlayer, *(void**)(p + 0x198))) {

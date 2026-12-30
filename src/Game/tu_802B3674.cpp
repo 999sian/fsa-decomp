@@ -1,3 +1,4 @@
+#include "Game/WaveController.h"
 #include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
@@ -929,13 +930,6 @@ struct Vec802B {
     f32 x, y, z;
 };
 
-class WaveController {
-public:
-    WaveController(s32 a, s32 b, s32 c);
-    ~WaveController();
-private:
-    unsigned char pad[0x5c];
-};
 
 typedef void (*VFn802B)(char*);
 typedef u8 (*VFnB802B)(char*);

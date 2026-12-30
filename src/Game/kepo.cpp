@@ -525,13 +525,13 @@ extern "C" void fn_8021923C(u8* self) {
     void AnmSeqCtrl_SetSeq(void* anim, s32 a, s32 b, s32 c);
     void Actor_PlaySound(void* self, u32 id, s32 c);
     void Actor_GetHitBox(u8* a, f32* out);
-    void fn_8022FE80(s32 a, s32 b, s32 c, s32 d, s32 e);
+    void PlayerMgr_OfferInteraction(s32 a, s32 b, s32 c, s32 d, s32 e);
     s32 Talk_GetRequestingPlayer(s32 h);
     void Players_OfferInteractionInArea(f32* box, s32 room, s32 h, s32 a, s32 b);
     u8 fn_8038BD08(s32 a, s32 id, s32 room, f32* v, s32 c);
     u8 Msg_TryShowForPlayer(s32 a, s32 id, s32 h, s32 room, f32* v, s32 c);
     u8 Talk_IsFinished(s32 a, s32 h);
-    u8 fn_803865B8(s32 a);
+    u8 Msg_StepMessageWindow(s32 a);
     u8 fn_80384C58(s32 a, s32 h);
     s32 Actor_FindPlayerInRange(u8* self, f32* pos, f32 speed);
     u8 fn_8023077C(void);
@@ -579,7 +579,7 @@ extern "C" void fn_8021923C(u8* self) {
     switch (*(s32*)(self + 0x248)) {
     case 0:
         *(s32*)(self + 0x2b8) = 0;
-        fn_8022FE80(*(s32*)(self + 0x2b8), *(s32*)(self + 4), *(s32*)(self + 0x198), 0, 0);
+        PlayerMgr_OfferInteraction(*(s32*)(self + 0x2b8), *(s32*)(self + 4), *(s32*)(self + 0x198), 0, 0);
         if (Talk_GetRequestingPlayer(*(s32*)(self + 0x198)) == *(s32*)(self + 0x2b8)) {
             v0[0] = lbl_8053FC5C;
             v0[1] = lbl_8053FC88;
@@ -590,8 +590,8 @@ extern "C" void fn_8021923C(u8* self) {
         }
         break;
     case 1:
-        fn_8022FE80(*(s32*)(self + 0x2b8), *(s32*)(self + 4), *(s32*)(self + 0x198), 0, 0);
-        if (!fn_803865B8(*(s32*)(self + 0x2b8))) break;
+        PlayerMgr_OfferInteraction(*(s32*)(self + 0x2b8), *(s32*)(self + 4), *(s32*)(self + 0x198), 0, 0);
+        if (!Msg_StepMessageWindow(*(s32*)(self + 0x2b8))) break;
         if (!fn_80384C58(*(s32*)(self + 0x2b8), *(s32*)(self + 0x198))) break;
         Kepo_SetState(self, 4);
         break;
@@ -668,7 +668,7 @@ extern "C" void fn_8021923C(u8* self) {
         }
         break;
     case 8:
-        fn_8022FE80(*(s32*)(self + 0x2b8), *(s32*)(self + 4), *(s32*)(self + 0x198), 0, 0);
+        PlayerMgr_OfferInteraction(*(s32*)(self + 0x2b8), *(s32*)(self + 4), *(s32*)(self + 0x198), 0, 0);
         if (Talk_GetRequestingPlayer(*(s32*)(self + 0x198)) != *(s32*)(self + 0x2b8)) break;
         v8[0] = lbl_8053FC5C;
         v8[1] = lbl_8053FC88;
@@ -681,8 +681,8 @@ extern "C" void fn_8021923C(u8* self) {
         Kepo_SetState(self, 9);
         break;
     case 9:
-        fn_8022FE80(*(s32*)(self + 0x2b8), *(s32*)(self + 4), *(s32*)(self + 0x198), 0, 0);
-        if (!fn_803865B8(*(s32*)(self + 0x2b8))) break;
+        PlayerMgr_OfferInteraction(*(s32*)(self + 0x2b8), *(s32*)(self + 4), *(s32*)(self + 0x198), 0, 0);
+        if (!Msg_StepMessageWindow(*(s32*)(self + 0x2b8))) break;
         if (!fn_80384C58(*(s32*)(self + 0x2b8), *(s32*)(self + 0x198))) break;
         if (*(u32*)(self + 0x230) & 0x10000) {
             n = Game_CountActivePlayers(gGameContext);

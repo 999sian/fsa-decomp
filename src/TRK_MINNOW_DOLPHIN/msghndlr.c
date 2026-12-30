@@ -171,36 +171,33 @@ void TRKDoCPUType(void)
 	// UNUSED FUNCTION
 }
 
-/**
- * @note Address: 0x800BD150
- * @note Size: 0x244
- */
+// Reply with the requested memory bytes, skipping any leading ARAM alignment padding.
 DSError TRKDoReadMemory(MessageBuffer* buffer)
 {
-	u8 buf[0x820] __attribute__((aligned(32)));
-	size_t tempLength;
+	u8 readBuffer[TRKMemoryMaxPayload + TRKARAMAlignment] __attribute__((aligned(TRKARAMAlignment)));
+	size_t bytesRead;
 	int result;
 	int replyErr;
 	int options;
-	size_t length;
-	u32 start;
+	size_t requestedLength;
+	u32 address;
 
-	start   = *(u32*)(buffer->data + 16);
-	length  = *(u16*)(buffer->data + 12);
-	options = buffer->data[8];
+	address         = *(u32*)(buffer->data + TRKMemoryAddressOffset);
+	requestedLength = *(u16*)(buffer->data + TRKMemoryLengthOffset);
+	options         = buffer->data[TRKMemoryOptionsOffset];
 
-	MWTRACE(1, "ReadMemory (0x%02x) : 0x%08x 0x%08x 0x%08x\n", buffer->data[4], start, length, options);
+	MWTRACE(1, "ReadMemory (0x%02x) : 0x%08x 0x%08x 0x%08x\n", buffer->data[TRKMemoryCommandOffset], address, requestedLength, options);
 
 	if (options & DSMSGMEMORY_Extended) {
 		return TRKStandardACK(buffer, DSMSG_ReplyACK, DSREPLY_UnsupportedOptionError);
 	}
 
-	tempLength = length;
+	bytesRead = requestedLength;
 
 	if (options & DSMSGMEMORY_Space_data) {
-		result = TRKTargetAccessARAM(buf, start, &tempLength, TRUE);
+		result = TRKTargetAccessARAM(readBuffer, address, &bytesRead, TRUE);
 	} else {
-		result = TRKTargetAccessMemory(buf, start, &tempLength, options & DSMSGMEMORY_Userview ? 0 : 1, TRUE);
+		result = TRKTargetAccessMemory(readBuffer, address, &bytesRead, options & DSMSGMEMORY_Userview ? MEMACCESS_UserMemory : MEMACCESS_DebuggerMemory, TRUE);
 	}
 
 	TRKResetBuffer(buffer, 0);
@@ -209,14 +206,14 @@ DSError TRKDoReadMemory(MessageBuffer* buffer)
 		CommandReply reply;
 		memset(&reply, 0, sizeof(CommandReply));
 		reply.replyError.b = result;
-		reply._00          = tempLength + 0x40;
+		reply._00          = bytesRead + sizeof(CommandReply);
 		reply.commandID.b  = DSMSG_ReplyACK;
 		TRKAppendBuffer(buffer, &reply, sizeof(CommandReply));
 
-		if (options & 0x40) {
-			result = TRKAppendBuffer(buffer, buf + (start & 0x1F), tempLength);
+		if (options & DSMSGMEMORY_Space_data) {
+			result = TRKAppendBuffer(buffer, readBuffer + (address & (TRKARAMAlignment - 1)), bytesRead);
 		} else {
-			result = TRKAppendBuffer(buffer, buf, tempLength);
+			result = TRKAppendBuffer(buffer, readBuffer, bytesRead);
 		}
 	}
 

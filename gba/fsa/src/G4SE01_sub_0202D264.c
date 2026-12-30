@@ -1,5 +1,0 @@
-typedef struct {u8 a,b;u16 c,d;u8 e,f;} State;
-void G4SE01_sub_0202D264(void){
- State *s=(State*)0x3000028;
- s->a=0;s->b=0;s->c=0;s->d=0;s->e=0;s->f=48;
-}
