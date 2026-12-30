@@ -2661,6 +2661,16 @@ extern "C" void fn_8042CC50(u32 param_1, u32 param_2, u32 param_3)
     fn_8042CD24();
 }
 
+// Restore the quantization registers saved by fn_8042CD38 before THP decoding.
+extern "C" void fn_8042CD24() {
+    register u32 gqr5 = lbl_8053AE68;
+    register u32 gqr6 = lbl_8053AE6C;
+    asm {
+        mtspr GQR5, gqr5
+        mtspr GQR6, gqr6
+    }
+}
+
 extern "C" u32 __mfspr(u32);
 extern "C" void __mtspr(u32, u32);
 extern "C" void fn_8042CD38() {
