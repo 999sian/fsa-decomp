@@ -1,4 +1,4 @@
-/* identical to C_00_sub_02013288 (matched), with its names changed by decompdecomp */
+/* identical to C_00_sub_02013288 (matched); symbol names adapted automatically */
 typedef struct {u8 pad[0x2128];u16 index;} State;
 extern State D_03003950;
 typedef struct {u8 pad[0x212];u16 flag, gap[4], value, gap2[5], count;} Entry;

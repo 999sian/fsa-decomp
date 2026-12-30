@@ -1,4 +1,4 @@
-/* identical to C_00_sub_0201A168 (matched), with its names changed by decompdecomp */
+/* identical to C_00_sub_0201A168 (matched); symbol names adapted automatically */
 typedef struct {u8 pad[0xc04];u16 timer,gap[8],state,unknown;u8 owner;} View;
 extern u8 D_03003950[];
 #define SLOT(i) ((View*)(base+(i)*60))

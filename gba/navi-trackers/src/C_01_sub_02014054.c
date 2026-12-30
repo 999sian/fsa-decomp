@@ -1,4 +1,4 @@
-/* identical to C_00_sub_02014064 (matched), with its names changed by decompdecomp */
+/* identical to C_00_sub_02014064 (matched); symbol names adapted automatically */
 typedef struct {
  u8 pad[0x44]; s16 delta; u16 unk46, counter, pad4A[2], direction;
  u8 pad50[0x2C]; u16 timer, pad7E[5], state;

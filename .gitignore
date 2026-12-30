@@ -63,7 +63,7 @@ docs/reference/*.txt
 docs/versions/function_map.csv
 
 # local tool state (report, index, twins)
-.decomp-wtf/
+.decomp-*/
 .decomp/
 .omp/
 *.body

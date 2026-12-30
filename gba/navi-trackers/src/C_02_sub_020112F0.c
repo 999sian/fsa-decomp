@@ -1,4 +1,4 @@
-/* identical to C_00_sub_02011344 (matched), with its names changed by decompdecomp */
+/* identical to C_00_sub_02011344 (matched); symbol names adapted automatically */
 extern u8 D_030053D4[], D_03003950[];
 extern u8 D_02030F4C[][4], D_03002FF0[][600];
 #define H(p,o) (*(u16 *)((p)+(o)))

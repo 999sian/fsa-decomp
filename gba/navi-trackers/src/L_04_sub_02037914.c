@@ -1,4 +1,4 @@
-/* identical to L_01_sub_020378BC (matched), with its names changed by decompdecomp */
+/* identical to L_01_sub_020378BC (matched); symbol names adapted automatically */
 void L_04_sub_02039A88(void);
 extern u8 D_03002D80[],D_03002FF0[];
 extern struct ObjState {u8 pad[0x7ec];u16 timer;u8 gap[45],flag,rest[79],busy;} D_03003080;

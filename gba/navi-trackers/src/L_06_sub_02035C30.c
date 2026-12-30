@@ -1,4 +1,4 @@
-/* identical to L_01_sub_02035BE8 (matched), with its names changed by decompdecomp */
+/* identical to L_01_sub_02035BE8 (matched); symbol names adapted automatically */
 extern struct {u16 slot[4][38];u8 gap[0x819-304],state,pad[2],id;} D_03003080;
 extern struct {u8 pad[0x115a];u16 color;} D_03000C60;
 #define G D_03003080

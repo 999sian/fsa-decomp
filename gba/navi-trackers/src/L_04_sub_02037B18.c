@@ -1,4 +1,4 @@
-/* identical to L_01_sub_02037AC0 (matched), with its names changed by decompdecomp */
+/* identical to L_01_sub_02037AC0 (matched); symbol names adapted automatically */
 extern u8 D_03004100[];
 struct Loader {u8 pad[0x772];u16 seed;u8 a[0x7ee - 0x774];u16 delay;u8 c[0x27],tick,d[0x2d],state,e,flag;};
 extern struct Loader D_03003080;

@@ -1,4 +1,4 @@
-/* identical to C_00_sub_02021EC8 (matched), with its names changed by decompdecomp */
+/* identical to C_00_sub_02021EC8 (matched); symbol names adapted automatically */
 typedef struct {u8 pad[20];u16 field14;u8 gap[42];u8 field40,rest[3],field44,gap45[2],field47,pad48[4];} C00SlotFlags;
 extern C00SlotFlags D_03003950[];
 void C_02_sub_02021E74(void){u16 i;for(i=0;i<4;i++)D_03003950[i].field47=1;}

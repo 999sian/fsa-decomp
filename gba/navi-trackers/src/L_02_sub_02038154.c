@@ -1,4 +1,4 @@
-/* identical to L_01_sub_020380B0 (matched), with its names changed by decompdecomp */
+/* identical to L_01_sub_020380B0 (matched); symbol names adapted automatically */
 typedef struct {u8 pad[0x724];u32 tiles[256];} TileMap;
 extern TileMap D_03003080;
 void L_02_sub_02038154(u8 i){L_02_sub_0203AC24((void*)(0x600a000+D_03003080.tiles[i]*32),(void*)0x6010200,8);L_02_sub_0203AC24((void*)(0x600a200+D_03003080.tiles[i]*32),(void*)0x6010600,8);}

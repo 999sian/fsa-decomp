@@ -1,4 +1,4 @@
-"""Check the published GBA functions without a running decompdecomp instance."""
+"""Verify published GBA functions against a local disc image."""
 import argparse
 import hashlib
 import json

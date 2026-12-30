@@ -1,4 +1,4 @@
-/* identical to C_00_sub_02020D34 (matched), with its names changed by decompdecomp */
+/* identical to C_00_sub_02020D34 (matched); symbol names adapted automatically */
 extern u16 D_03002FF0[],D_03003950[];
 extern u8 D_03000C60[],D_03002FD1[];
 typedef struct {u8 pad[304];u32 queue[64];u8 gap[33],write,read;} Queue;

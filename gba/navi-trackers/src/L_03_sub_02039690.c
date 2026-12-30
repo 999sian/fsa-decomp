@@ -1,4 +1,4 @@
-/* identical to L_01_sub_020394E0 (matched), with its names changed by decompdecomp */
+/* identical to L_01_sub_020394E0 (matched); symbol names adapted automatically */
 extern u8 D_03004100[];
 extern u16 D_03002FF0[];
 u16 L_01_sub_0203939C(u32 x,u32 y){u16 a=(x&0xfff8)>>2,b=(y>>3)*64;int i=a+b;u16 t=D_03004100[i];t|=D_03004100[i+1]<<8;return t;}

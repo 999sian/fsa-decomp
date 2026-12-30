@@ -1,4 +1,4 @@
-/* identical to C_00_sub_02018410 (matched), with its names changed by decompdecomp */
+/* identical to C_00_sub_02018410 (matched); symbol names adapted automatically */
 typedef struct {int x,y,z;u16 pad[4],active,id,a[6],timer,b[2],count,c[8];} Effect;
 extern Effect D_03004530[];
 extern struct {u8 pad[0xbe0];Effect pool[62];u8 gap[0x1aa2-0xbe0-62*60];u16 index;s16 x,mid,y;u8 rest[26];u16 type;} D_03003950;

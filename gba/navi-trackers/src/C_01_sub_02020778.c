@@ -1,4 +1,4 @@
-/* identical to L_01_sub_020366A0 (matched), with its names changed by decompdecomp */
+/* identical to L_01_sub_020366A0 (matched); symbol names adapted automatically */
 typedef struct {u32 data[6]; u8 pad[0x36f-24]; volatile u8 flags; u8 gap[5],enabled;} Link;
 extern Link D_030024B0;
 extern u8 D_03002D80[];

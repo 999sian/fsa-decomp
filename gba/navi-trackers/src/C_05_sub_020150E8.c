@@ -1,4 +1,4 @@
-/* identical to C_00_sub_0201514C (matched), with its names changed by decompdecomp */
+/* identical to C_00_sub_0201514C (matched); symbol names adapted automatically */
 extern struct {u16 pad[0x1073],index;u8 gap[472],flag;} D_03003950;extern u8 D_03000C60[],D_03002FF0[];
 extern u16 D_020271D4[];
 extern void (*D_0203E008)(int,int);

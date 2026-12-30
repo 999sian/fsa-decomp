@@ -1,4 +1,4 @@
-/* identical to C_00_sub_0200D044 (matched), with its names changed by decompdecomp */
+/* identical to C_00_sub_0200D044 (matched); symbol names adapted automatically */
 typedef struct {u16 v[300];} Player;
 extern Player D_03002FF0[];
 extern struct {u8 pad[0x80e];u16 timer;u8 rest[0x1023],id;} D_03000C60;

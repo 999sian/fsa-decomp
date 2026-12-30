@@ -1,4 +1,4 @@
-/* identical to L_01_sub_020391E8 (matched), with its names changed by decompdecomp */
+/* identical to L_01_sub_020391E8 (matched); symbol names adapted automatically */
 struct State {int x,y,a[13];u16 b[14],c[6];u8 pad[15],mode,active,d,e,f,g,h;};
 #define S ((struct State *)0x03002ff0)
 void L_01_sub_020391C0(void){}

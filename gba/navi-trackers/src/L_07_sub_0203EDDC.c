@@ -1,4 +1,4 @@
-/* identical to L_01_sub_0203EC74 (matched), with its names changed by decompdecomp */
+/* identical to L_01_sub_0203EC74 (matched); symbol names adapted automatically */
 typedef struct {s16 step; u16 speed,unk4; s8 depth; u8 delay; s16 amplitude,unkA; u16 phase; s16 output;} Wave;
 void L_07_sub_0203EDDC(Wave *p){p->depth=0; p->output=0;}
 void L_01_sub_0203EC70(int *p,int x){p[2]=x;}

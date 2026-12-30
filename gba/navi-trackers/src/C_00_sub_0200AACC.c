@@ -1,4 +1,4 @@
-/* identical to C_00_sub_02009E88 (matched), with its names changed by decompdecomp */
+/* identical to C_00_sub_02009E88 (matched); symbol names adapted automatically */
 extern u16 D_03002FF0[][300];
 void C_00_sub_0200AACC(u16 mask,u16 i){u16 (*base)[300]=D_03002FF0;base[i][79]|=mask;}
 void C_00_sub_02009E7C(void){}

@@ -1,4 +1,4 @@
-/* identical to C_00_sub_020021DC (matched), with its names changed by decompdecomp */
+/* identical to C_00_sub_020021DC (matched); symbol names adapted automatically */
 extern u8 D_03003950[],D_03000C60[];
 extern u16 D_03002FF0[][300];
 extern void (*D_020260FC[])(u16 *);

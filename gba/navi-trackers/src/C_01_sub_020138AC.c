@@ -1,4 +1,4 @@
-/* identical to C_00_sub_020138BC (matched), with its names changed by decompdecomp */
+/* identical to C_00_sub_020138BC (matched); symbol names adapted automatically */
 typedef struct {u8 pad[20];int y;u8 gap[48];u16 speed;u8 gap2[4];u16 flag;u8 gap3[44];u16 timer;u8 gap4[10];u16 state;u8 tail[26];} Obj164;
 extern struct {u8 pad[416];Obj164 obj[4];u8 rest[0x2128-416-656];u16 index;} D_03003950;
 extern struct {Obj164 obj[4];u8 rest[0x1f46-656];u16 bits;} D_03003AF0;

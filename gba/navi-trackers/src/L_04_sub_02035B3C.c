@@ -1,4 +1,4 @@
-/* identical to L_01_sub_02035AF4 (matched), with its names changed by decompdecomp */
+/* identical to L_01_sub_02035AF4 (matched); symbol names adapted automatically */
 extern struct {u8 pad[0x766];u16 pending;u8 gap[177],state,gap2[6],flags,ready;} D_03003080;
 extern struct {u8 pad[48];u32 a[64];u16 b[64][2];u8 gap[31],write,unk,end,read;} D_03002D80;
 void L_01_sub_0203AB94(void*,void*,u32);

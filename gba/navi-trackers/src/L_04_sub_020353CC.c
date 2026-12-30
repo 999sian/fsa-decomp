@@ -1,4 +1,4 @@
-/* identical to L_01_UpdateKeys (matched), with its names changed by decompdecomp */
+/* identical to L_01_UpdateKeys (matched); symbol names adapted automatically */
 extern u8 D_03000C60[],D_0203AE14[],D_03001672[];
 extern struct State {u16 pad[952];u16 value;} D_03003080;
 typedef struct {u32 a,b;} Entry;

@@ -1,4 +1,4 @@
-/* identical to L_03_sub_0203A524 (matched), with its names changed by decompdecomp */
+/* identical to L_03_sub_0203A524 (matched); symbol names adapted automatically */
 extern struct World{u8 pad[0x812];u16 time;u8 gap[52],active[256];} D_03003080;extern u8 D_03002FF0[];
 extern u32 D_0203D3E0[];
 void L_03_sub_0203A50C(u16*p){L_03_sub_0203ACFC(p,D_0203D3E0[p[23]]);}

@@ -1,4 +1,4 @@
-/* identical to L_01_BlendPalette (matched), with its names changed by decompdecomp */
+/* identical to L_01_BlendPalette (matched); symbol names adapted automatically */
 int L_07_sub_0203524C(int a,int b,int t){
  int x,y,result;
  x=a&31; y=b&31;

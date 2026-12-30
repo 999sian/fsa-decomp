@@ -1,4 +1,4 @@
-/* identical to L_01_sub_0203E12C (matched), with its names changed by decompdecomp */
+/* identical to L_01_sub_0203E12C (matched); symbol names adapted automatically */
 extern u8 D_03000040[];
 void L_01_sub_0203E144(void){L_01_sub_0203E28C(D_03000040);L_01_sub_0203EF24();}
 void L_07_sub_0203E134(int a,int b){L_07_sub_0203E2B0(L_07_sub_0203E318(),a,b);}

@@ -1,4 +1,4 @@
-/* identical to L_01_sub_02038F78 (matched), with its names changed by decompdecomp */
+/* identical to L_01_sub_02038F78 (matched); symbol names adapted automatically */
 typedef struct {int x,y,z,px,py,pz,vx,vy,t,dx,dy;u8 pad[16];u16 timer;u8 gap[52],dir,a,b,frame;} Motion;
 extern Motion D_03002FF0;
 #define g D_03002FF0

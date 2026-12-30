@@ -1,4 +1,4 @@
-/* identical to C_00_sub_02013B84 (matched), with its names changed by decompdecomp */
+/* identical to C_00_sub_02013B84 (matched); symbol names adapted automatically */
 void C_02_sub_020105E4(u16);
 typedef struct {u8 pad[0x1b4];struct {s32 y;u8 rest[160];} players[4];u8 tail[0x2128-0x1b4-656];u16 index; u8 gap[0xb0]; u16 flags;} State;
 extern State D_03003950;

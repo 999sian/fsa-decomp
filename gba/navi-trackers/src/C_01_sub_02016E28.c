@@ -1,4 +1,4 @@
-/* identical to C_00_sub_02016E38 (matched), with its names changed by decompdecomp */
+/* identical to C_00_sub_02016E38 (matched); symbol names adapted automatically */
 typedef struct {u8 pad[64];u16 active,type;u8 gap[68];u16 state;u8 tail[26];} Record;
 extern Record D_03003AF0[];
 typedef void (*Handler)(Record*,u16);

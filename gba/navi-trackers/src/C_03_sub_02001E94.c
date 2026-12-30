@@ -1,4 +1,4 @@
-/* identical to C_00_sub_02001E94 (matched), with its names changed by decompdecomp */
+/* identical to C_00_sub_02001E94 (matched); symbol names adapted automatically */
 typedef struct {u8 pad[256];u16 x;u8 gap[6];u16 y;u8 rest[74];u16 state;u8 tail[258];} Player600;
 extern Player600 D_03002FF0[];
 extern struct {u8 pad[0x21e0];u16 timer;u8 gap[165];u8 index;u8 rest[99];u8 flag;} D_03003950;

@@ -1,4 +1,4 @@
-/* identical to C_00_sub_020226C8 (matched), with its names changed by decompdecomp */
+/* identical to C_00_sub_020226C8 (matched); symbol names adapted automatically */
 extern struct PlayerRecord {u8 pad[0x1b0],flag,tail[0xa7];} D_03002FF0[];
 void C_01_sub_020226B8(int unused,u16 i){
  struct PlayerRecord *p=&D_03002FF0[i]; if(p->flag){p->flag=0;C_01_sub_020207FC(i);}

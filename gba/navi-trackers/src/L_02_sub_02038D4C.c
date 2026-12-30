@@ -1,4 +1,4 @@
-/* identical to L_01_sub_02038CA8 (matched), with its names changed by decompdecomp */
+/* identical to L_01_sub_02038CA8 (matched); symbol names adapted automatically */
 extern struct L01Object D_03003080[];
 extern void (*D_0203AE04[])(struct L01Object *);
 extern u16 D_03002FF0[];

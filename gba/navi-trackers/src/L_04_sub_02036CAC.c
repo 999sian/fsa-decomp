@@ -1,4 +1,4 @@
-/* identical to L_01_sub_02036C54 (matched), with its names changed by decompdecomp */
+/* identical to L_01_sub_02036C54 (matched); symbol names adapted automatically */
 typedef struct { u8 pad[0x240]; u32 count; u8 pad244[16]; u8 flag; } WaitState;
 extern WaitState D_03002D80;
 extern vu8 D_030024B0[];

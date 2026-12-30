@@ -1,4 +1,4 @@
-/* identical to L_01_sub_0203ED24 (matched), with its names changed by decompdecomp */
+/* identical to L_01_sub_0203ED24 (matched); symbol names adapted automatically */
 struct Mod {u32 unk;u8 mode,delay,x,timer;s16 a,value;u16 phase;s16 result;};
 void L_07_sub_0203EE8C(struct Mod*p){int z=0;p->timer=p->delay;p->a=z;p->phase=z;p->value=z;p->result=0;}
 int L_01_sub_0203ED34(struct Mod*p){return p->result;}

@@ -1,4 +1,4 @@
-/* identical to C_00_sub_02020538 (matched), with its names changed by decompdecomp */
+/* identical to C_00_sub_02020538 (matched); symbol names adapted automatically */
 extern struct Scene {u8 pad[0x22ab],a,state,timer,flag;} D_03003950;
 extern struct System {u8 pad[2048]; u16 flags,b[4],c,d,value; u8 rest[0x1833-0x810],index;} D_03000C60;
 extern struct Player {u8 pad[400];u16 val;u8 rest[170],status,end[27];} D_03002FF0[];

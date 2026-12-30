@@ -1,4 +1,4 @@
-/* identical to C_00_sub_0200E910 (matched), with its names changed by decompdecomp */
+/* identical to C_00_sub_0200E910 (matched); symbol names adapted automatically */
 #define PLAYER(i) ((u8 *)0x03002FF0 + (i)*600)
 void C_01_sub_02025D28(const void*,void*,u32);
 void C_00_sub_0200EBE4(void);

@@ -1,4 +1,4 @@
-/* identical to C_00_sub_0200C950 (matched), with its names changed by decompdecomp */
+/* identical to C_00_sub_0200C950 (matched); symbol names adapted automatically */
 extern u8 D_03003950[],D_03000C60[];
 extern NTPlayerRecord D_03002FF0[];
 extern void (*D_0203E008)(int,int);

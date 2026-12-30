@@ -1,4 +1,4 @@
-/* identical to C_00_sub_02023104 (matched), with its names changed by decompdecomp */
+/* identical to C_00_sub_02023104 (matched); symbol names adapted automatically */
 typedef struct {u16 state,phase,pad[3],delta,x,timer;u8 rest[52],flag,end[7];} Slot;
 extern Slot D_03003950[];
 extern struct Player {u16 pad[132],x,rest[167];} D_03002FF0[];

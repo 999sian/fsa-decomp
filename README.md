@@ -185,7 +185,7 @@ We gratefully acknowledge source code, structures, and headers adapted from the 
 
 See [NOTICE](NOTICE) for attribution and file-specific terms. [CC0](LICENSE) applies only to rights the contributors can dedicate. It does not replace other licences or grant rights to Nintendo's game, SDK, content or trademarks. Retain original notices.
 
-**Before redistribution:** review the SDK ports identified in NOTICE, including GX and `vec`, and the provenance of any generated source. A public repository or attribution alone does not establish permission. The [decompdecomp usage guidance](https://github.com/decompteam/decompdecomp#use-it-responsibly) advises against publishing game code it produces. Keep that output private.
+**Before redistribution:** review the SDK ports identified in NOTICE, including GX and `vec`, and the provenance of any generated source. A public repository or attribution alone does not establish permission. Keep generated game code private unless you have permission to redistribute it.
 
 ### Community Research & Tooling
 

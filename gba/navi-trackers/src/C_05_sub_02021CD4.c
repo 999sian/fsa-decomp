@@ -1,4 +1,4 @@
-/* identical to C_00_sub_02021D38 (matched), with its names changed by decompdecomp */
+/* identical to C_00_sub_02021D38 (matched); symbol names adapted automatically */
 extern u8 D_03003950[];
 void C_05_sub_02021CD4(void){
  if(!D_03003950[0x22ab])D_03003950[0x22ab]=4;

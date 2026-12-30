@@ -1,4 +1,4 @@
-/* identical to L_01_sub_02039C78 (matched), with its names changed by decompdecomp */
+/* identical to L_01_sub_02039C78 (matched); symbol names adapted automatically */
 typedef struct {s32 x,y; u8 pad[54]; u16 a,px,py,b; u8 gap[44]; u8 keys,unk,c,d,e,f;} LoaderState;
 extern LoaderState D_03002FF0;
 extern u8 D_0203D1DC[];

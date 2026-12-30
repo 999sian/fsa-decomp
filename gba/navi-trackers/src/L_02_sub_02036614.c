@@ -1,4 +1,4 @@
-/* identical to L_01_sub_02036570 (matched), with its names changed by decompdecomp */
+/* identical to L_01_sub_02036570 (matched); symbol names adapted automatically */
 int L_01_sub_02036054(int a,int b,int t){
  int x,y,result;
  x=a&31; y=b&31;

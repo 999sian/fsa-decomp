@@ -1,4 +1,4 @@
-/* identical to C_00_sub_020176E8 (matched), with its names changed by decompdecomp */
+/* identical to C_00_sub_020176E8 (matched); symbol names adapted automatically */
 typedef struct {u16 v[77];u8 a,b,pad[8];} Actor;
 extern struct Game {u8 pad[416]; Actor actors[4]; u8 rest[7416]; u16 index;} D_03003950;
 extern Actor D_03003AC_00_sub_020176E8[];

@@ -1,4 +1,4 @@
-/* identical to L_01_sub_020377F4 (matched), with its names changed by decompdecomp */
+/* identical to L_01_sub_020377F4 (matched); symbol names adapted automatically */
 extern u8 D_03003080[],D_03004100[];
 #define B D_03003080
 void L_04_sub_0203784C(void){if(B[0x81f]<3) B[0x81f]=3;}

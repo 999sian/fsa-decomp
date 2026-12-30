@@ -1,4 +1,4 @@
-/* identical to C_00_sub_02005538 (matched), with its names changed by decompdecomp */
+/* identical to C_00_sub_02005538 (matched); symbol names adapted automatically */
 extern C00Player D_03002FF0[];
 extern u8 D_03003950[];
 void C_00_sub_02008D04(void);

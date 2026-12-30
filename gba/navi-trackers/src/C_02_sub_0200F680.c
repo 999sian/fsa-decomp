@@ -1,4 +1,4 @@
-/* identical to C_00_sub_0200F6D4 (matched), with its names changed by decompdecomp */
+/* identical to C_00_sub_0200F6D4 (matched); symbol names adapted automatically */
 extern u8 D_03002495,D_02026B3E[],D_03003950[];
 extern struct PlayerFlags {u8 unk[430],flags[170];} D_03002FF0[];
 extern void C_00_sub_020226C8(int,int);

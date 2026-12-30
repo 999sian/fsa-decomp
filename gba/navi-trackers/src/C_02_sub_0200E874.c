@@ -1,4 +1,4 @@
-/* identical to C_00_sub_0200E8C8 (matched), with its names changed by decompdecomp */
+/* identical to C_00_sub_0200E8C8 (matched); symbol names adapted automatically */
 typedef struct {u8 pad[451],mode,x[2],timer,y,state,z[143];} Actor;
 extern Actor D_03002FF0[];
 #define PLAYER(i) D_03002FF0[i]

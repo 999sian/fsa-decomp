@@ -1,4 +1,4 @@
-/* identical to C_00_sub_020223AC (matched), with its names changed by decompdecomp */
+/* identical to C_00_sub_020223AC (matched); symbol names adapted automatically */
 extern u8 D_03003950[], D_03002FF0[];
 extern u16 D_03001872[];
 void C_02_sub_02025CC4(void);

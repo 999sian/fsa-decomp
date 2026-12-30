@@ -1,4 +1,4 @@
-/* identical to C_00_sub_0201BC88 (matched), with its names changed by decompdecomp */
+/* identical to C_00_sub_0201BC88 (matched); symbol names adapted automatically */
 typedef struct {u8 pad[64];u16 active,type;u8 gap[54];u16 phase;u8 tail[40];} NTObject164;
 extern struct {u8 pad[416];NTObject164 obj[12];} D_03003950;
 extern NTObject164 D_03003AF0[];

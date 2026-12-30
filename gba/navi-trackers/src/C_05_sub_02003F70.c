@@ -1,4 +1,4 @@
-/* identical to C_00_sub_02003F70 (matched), with its names changed by decompdecomp */
+/* identical to C_00_sub_02003F70 (matched); symbol names adapted automatically */
 typedef struct {u8 pad[452],state,b[147];} PlayerState; extern PlayerState D_03002FF0[]; extern u8 D_03003950[];
 extern void (*D_020261C8[])(u16);
 extern u8 C_05_sub_02022A98(u16);

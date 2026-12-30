@@ -1,4 +1,4 @@
-/* identical to L_01_sub_02036CE4 (matched), with its names changed by decompdecomp */
+/* identical to L_01_sub_02036CE4 (matched); symbol names adapted automatically */
 typedef struct {
     u8 pad[20]; u32 status; u8 pad18[0x2d8-24]; u32 command;
     u8 pad2dc[8]; u16 ticks; u16 queue[64]; u8 pad366[4];

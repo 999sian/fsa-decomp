@@ -1,4 +1,4 @@
-/* identical to C_00_sub_02014380 (matched), with its names changed by decompdecomp */
+/* identical to C_00_sub_02014380 (matched); symbol names adapted automatically */
 extern u8 D_03000C60[],D_020271C9[],D_02027179[];
 void C_00_EnqueueRepeatedValue(u32,u32,u32);
 extern union State {u8 b[9000];u16 h[4500];} D_03003950;

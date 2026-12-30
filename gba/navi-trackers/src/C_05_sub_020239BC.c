@@ -1,4 +1,4 @@
-/* identical to C_00_sub_02023A20 (matched), with its names changed by decompdecomp */
+/* identical to C_00_sub_02023A20 (matched); symbol names adapted automatically */
 void C_00_sub_02025F7C(u16,void (*)(u16));
 typedef struct {u16 state,phase,pad[5],timer,rest[30];} Slot;
 extern struct {Slot slots[4];u8 gap[0x21f0-304];u16 count;u8 gap2[199],enabled,id,gap3[39],busy;} D_03003950;

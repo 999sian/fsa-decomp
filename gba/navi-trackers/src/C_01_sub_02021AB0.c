@@ -1,4 +1,4 @@
-/* identical to C_00_sub_02021AC0 (matched), with its names changed by decompdecomp */
+/* identical to C_00_sub_02021AC0 (matched); symbol names adapted automatically */
 extern struct {u8 pad[0x21dc];u16 timer;u8 gap[0x105],state,b,c,tail[15],flag,more[14],enabled;} D_03003950;
 #define G D_03003950
 void C_01_sub_02021AB0(void){G.flag=1;}

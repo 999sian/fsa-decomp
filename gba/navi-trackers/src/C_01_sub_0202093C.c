@@ -1,4 +1,4 @@
-/* identical to C_00_sub_0202094C (matched), with its names changed by decompdecomp */
+/* identical to C_00_sub_0202094C (matched); symbol names adapted automatically */
 extern u8 D_03000C60[],D_03002FF0[];
 struct Queue {u8 pad[48];u32 words[64];u8 gap[287];u8 pos;};
 extern struct Queue D_03002D80;

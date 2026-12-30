@@ -1,4 +1,4 @@
-/* identical to C_02_sub_02024EB0 (matched), with its names changed by decompdecomp */
+/* identical to C_02_sub_02024EB0 (matched); symbol names adapted automatically */
 void C_05_sub_02025CEC();
 typedef void (*Action)(C00Slot *,u16);
 extern Action D_0202C9A8[];

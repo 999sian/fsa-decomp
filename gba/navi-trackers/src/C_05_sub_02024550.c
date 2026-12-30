@@ -1,4 +1,4 @@
-/* identical to C_00_sub_020245B4 (matched), with its names changed by decompdecomp */
+/* identical to C_00_sub_020245B4 (matched); symbol names adapted automatically */
 extern C00Slot D_03003950[];
 extern struct Player {u8 pad[352];u16 value;u8 end[246];} D_03002FF0[];
 extern u8 D_03000C60[];
