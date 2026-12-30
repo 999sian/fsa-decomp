@@ -371,7 +371,7 @@ extern "C" void fn_8013DC44(u8* this_) {
 }
 
 extern "C" const char* lbl_8049F118[];
-extern "C" u8 lbl_80529DEC[];
+extern "C" u8 gGameSharedState[];
 extern "C" void fn_8013DDEC(u8* this_) {
     struct ResMgr {
         virtual void v0();
@@ -410,7 +410,7 @@ extern "C" void fn_8013DDEC(u8* this_) {
     tu13_addEmitter(set, 0x359, 0, 0);
     tu13_addEmitter(set, 0x35a, 0, 0);
     tu13_addEmitter(set, 0x35b, 0, 0);
-    res = *(ResMgr**)(lbl_80529DEC + SHARED_SCENE_ARCHIVE);
+    res = *(ResMgr**)(gGameSharedState + SHARED_SCENE_ARCHIVE);
     if (res != 0) {
         for (i = 0; i < 5; i++) {
             void* tex = res->getRes(0x54494d47, ((EffTexSwap*)lbl_8049F118)[i].res);

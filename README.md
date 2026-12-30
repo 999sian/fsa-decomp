@@ -19,7 +19,7 @@ The three regional GameCube builds share one source tree. A change can improve s
 
 | Project | Matched C functions | Match rate | Set aside | Snapshot |
 | --- | ---: | ---: | ---: | --- |
-| [Four Swords Adventures (3 regions)](gba/fsa/README.md) | 465 / 498 | **93.37%** | 87 | 2026-12-29 |
+| [Four Swords Adventures (3 regions)](gba/fsa/README.md) | 477 / 498 | **95.78%** | 87 | 2026-12-30 |
 | [Navi Trackers (19 variants)](gba/navi-trackers/README.md) | 1,249 / 5,464 | **22.86%** | 302 | 2026-12-29 |
 
 These are individual compiler matches, not fully linked clients. FSA counts each region separately. Navi counts identical functions shared across variants once. Both exclude set-aside functions from the match rate.
@@ -30,10 +30,10 @@ These are individual compiler matches, not fully linked clients. FSA counts each
 
 | Release | Code | Functions | Bytes left | Functions left | Build | Snapshot |
 | --- | ---: | ---: | ---: | ---: | --- | --- |
-| [USA (Rev 0)](docs/versions/G4SE01.md) | **97.30%** | 99.54% | 119,736 | 53 | Verified | 2026-12-29 |
-| [Japan](docs/versions/G4SJ01.md) | **89.02%** | 97.53% | 488,096 | 285 | Verified | 2026-12-29 |
-| [Europe](docs/versions/G4SP01.md) | **88.10%** | 97.01% | 541,392 | 346 | Verified | 2026-12-29 |
-| [Navi Trackers (Japan)](docs/versions/G4SJ01_NT.md) | **42.52%** | 70.87% | 1,159,964 | 2,366 | Verified | 2026-12-29 |
+| [USA (Rev 0)](docs/versions/G4SE01.md) | **97.72%** | 99.62% | 101,100 | 44 | Verified | 2026-12-30 |
+| [Japan](docs/versions/G4SJ01.md) | **89.44%** | 97.61% | 469,460 | 276 | Verified | 2026-12-30 |
+| [Europe](docs/versions/G4SP01.md) | **88.51%** | 97.09% | 522,756 | 337 | Verified | 2026-12-30 |
+| [Navi Trackers (Japan)](docs/versions/G4SJ01_NT.md) | **42.52%** | 70.87% | 1,159,964 | 2,366 | Verified | 2026-12-30 |
 
 ≥ marks a lower bound and ≤ an upper bound. Partial comparisons include unmeasured functions in the totals. Unverified means the snapshot has no recorded build verification.
 <!-- TARGETS_END -->
@@ -42,17 +42,17 @@ GameCube code progress counts matched bytes, so matching a large function contri
 
 ### USA breakdown (`G4SE01`)
 
-Category snapshot from December 29, 2026.
+Category snapshot from December 30, 2026.
 
 <!-- PROGRESS_START -->
 | Category | Matched Code | Matched Functions | Linked Files | Progress |
 | :--- | :--- | :--- | :--- | :--- |
-| **Overall** | **95.49%** (4,241,660 / 4,442,032 B) | **99.33%** (11,481 / 11,558 fns) | **458 / 970** | `██████████████░` |
-| **Game Code** | **94.41%** (3,371,104 / 3,570,768 B) | **98.91%** (6,700 / 6,774 fns) | **105 / 575** | `██████████████░` |
+| **Overall** | **97.72%** (4,340,932 / 4,442,032 B) | **99.62%** (11,514 / 11,558 fns) | **458 / 970** | `███████████████` |
+| **Game Code** | **97.19%** (3,470,376 / 3,570,768 B) | **99.39%** (6,733 / 6,774 fns) | **105 / 575** | `███████████████` |
 | **SDK Code** | **99.94%** (237,244 / 237,392 B) | **99.91%** (1,065 / 1,066 fns) | **174 / 178** | `███████████████` |
 | **JSystem Code** | **99.91%** (633,312 / 633,868 B) | **99.97%** (3,716 / 3,717 fns) | **179 / 217** | `███████████████` |
 
-*Fuzzy code matching stands at **99.88%** (includes near-matches).*
+*Fuzzy code matching stands at **99.92%** (includes near-matches).*
 <!-- PROGRESS_END -->
 
 ## Target Releases

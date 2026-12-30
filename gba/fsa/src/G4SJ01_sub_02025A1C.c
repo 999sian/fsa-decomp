@@ -1,4 +1,3 @@
-/* identical to G4SE01_sub_02025A1C (matched), with its names changed by decompdecomp */
 u32 G4SJ01_sub_02025A1C(u32 x)
 {
   u32 v = 0;
@@ -42,4 +41,3 @@ u32 G4SJ01_sub_02025A1C(u32 x)
   i = v;
   return i & 255;
 }
-

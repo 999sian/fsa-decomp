@@ -686,7 +686,7 @@ typedef void* (*VtSearch)(void*, u32, u32, u32);
 typedef void (*VtSet)(void*, void*);
 extern "C" void* __nw__FUl(u32 size);
 extern "C" void PaneState_Init(void* obj, void* pane);
-extern "C" u8 lbl_80529DEC[];
+extern "C" u8 gGameSharedState[];
 extern "C" void* lbl_804AF86C[];
 extern void* gMsgMgr;
 static inline JUTFont* MessageFont() { return *(JUTFont**)((u8*)gMsgMgr+MSG_FONT_OFFSET); }
@@ -740,7 +740,7 @@ T80431_Helper* h = (T80431_Helper*)__nw__FUl(0x14);
 if(h) {
  h->vt = lbl_804B1600; lbl_8053AEC4 = (s32)h;
  h->screen = new J2DScreen;
- h->screen->setPriority(lbl_8048F390,0x1100000,*(JKRArchive**)(lbl_80529DEC+SHARED_STATE_OFFSET(0x20)));
+ h->screen->setPriority(lbl_8048F390,0x1100000,*(JKRArchive**)(gGameSharedState+SHARED_STATE_OFFSET(0x20)));
  h->objA = new T80431_Res;
  PaneState_Init(h->objA,h->screen->search('Pmmwk02'));
  h->objB = new T80431_Res;
@@ -751,7 +751,7 @@ if(h) {
 }
 self->helper=h;
 self->screen=new J2DScreen;
-self->screen->setPriority(lbl_8048F424,0x1100000,*(JKRArchive**)(lbl_80529DEC+SHARED_STATE_OFFSET(0x20)));
+self->screen->setPriority(lbl_8048F424,0x1100000,*(JKRArchive**)(gGameSharedState+SHARED_STATE_OFFSET(0x20)));
 self->objC = (Slot0*)new T80431_Res;
 PaneState_Init(self->objC,self->screen->search('Ndata01'));
 self->a[0] = (Slot0*)new T80431_Res;

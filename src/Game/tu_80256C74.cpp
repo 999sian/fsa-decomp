@@ -13,7 +13,7 @@ extern "C" f32 fn_8022C6AC(u32);
 extern "C" u8 fn_8022C310(u32);
 extern "C" u8 fn_8024B24C(void*);
 extern "C" s32 Player_GetFormation(void*);
-extern "C" u8 fn_80243194(void*, s32);
+extern "C" u8 Player_IsInSameGroup(void*, s32);
 extern "C" void fn_8023E690(s32, void*);
 extern "C" void fn_8024BAEC(void*);
 extern const f32 lbl_805400E4;
@@ -36,18 +36,7 @@ static inline bool playerListBusy(u8* list) {
     return false;
 }
 
-struct PlayerArrowPosition {
-    u8 pad[0xb00];
-    s32 ids[3];
-    u8 padB0C[0xb30 - 0xb0c];
-    s32 bombs[2];
-    u8 padB38[0xb40 - 0xb38];
-    s32 rooms[3];
-    u8 padB4C[0x12c0 - 0xb4c];
-    s32 effectHandle;
-    u8 pad12C4[0x12fc - 0x12c4];
-    JGeometry::TVec3<f32> pos;
-};
+#include "Game/PlayerItems.h"
 
 static inline f32 playerVelocitySquared(const JGeometry::TVec3<f32>& velocity) {
     return velocity.squared();
@@ -74,7 +63,7 @@ s32 fn_802416C4(void*);
 s32 fn_80241794(void*);
 u8 Player_RequestState(void*, s32);
 void fn_802BAA00(void*);
-s32 fn_802415CC(void*);
+s32 Player_GetEquippedItemLevel(void*);
 u8 Player_IsLinked(void*);
 s32 Player_GetLinkTargetIndex(void*);
 u8 fn_80230188(s32);
@@ -128,8 +117,8 @@ extern u8* lbl_8053AC98;
 
 extern u8* gGameContext;
 extern const f32 lbl_805400C0;
-extern const f32 lbl_805400C4;
-extern const f32 lbl_805400C8;
+extern const f32 sPlayerActionZero;
+extern const f32 sPlayerActionProbeOffsetY;
 extern const f32 lbl_805400CC;
 extern const f32 lbl_805400D0;
 extern const f32 lbl_805400D4;
@@ -445,7 +434,7 @@ extern "C" u8 fn_802577E0(u8* p) {
 
 extern "C" u8 fn_8022B334(s32);
 extern "C" u8 fn_8022B160(void*);
-extern "C" void fn_80241618(void*, s32, s32);
+extern "C" void Player_SetEquippedItem(void*, s32, s32);
 extern "C" s32 fn_802373EC(s32);
 extern "C" s32 GetPlayerCarriedType(s32);
 extern "C" void Player_GetCollisionProbePosition(void*, s32, void*);
@@ -453,7 +442,7 @@ extern "C" u8 fn_8025F500(void*);
 extern "C" u8 fn_802518AC(void*, s32);
 extern "C" u8 fn_80246228(void*);
 extern "C" u8 lbl_8053ABB8[4];
-extern "C" const JGeometry::TVec3<f32> lbl_8046B220[];
+extern "C" const JGeometry::TVec3<f32> sBombOffsetByDirection[];
 static inline u8 playerRoomFlag(u8* p) {
     s32 room = S32(p, 0x3b4);
     return *(u8*)((u32)GetAreaManager() + 0x131df + room);
@@ -475,91 +464,92 @@ static inline s32 playerCountIds(void* p, s32 offset) {
     return playerCountUsed((s32*)((u8*)p + offset));
 }
 #pragma opt_lifetimes off
-extern "C" void fn_8025785C(PlayerArrowPosition* player) {
+extern "C" void Player_HandleItemUse(PlayerArrowPosition* player) {
+    // Sync the linked player's item, then request its action or place a bomb directly.
     s32 cursor;
-    s32 id;
-    s32 i;
+    s32 bombHandle;
+    s32 bombSlot;
     s32 room;
-    u8* p = (u8*)player;
-    if (S32(p, 0xb74) > 0) S32(p, 0xb74)--;
-    if (!fn_8022B334(S32(p, 0x4))) goto end;
-    if (Player_IsLinked(p)) {
+    u8* data = (u8*)player;
+    if (S32(data, 0xb74) > 0) S32(data, 0xb74)--;
+    if (!fn_8022B334(S32(data, 0x4))) goto finish;
+    if (Player_IsLinked(data)) {
         cursor = 0;
-        cursor += fn_802416C4(p);
-        s32 linkedKind = fn_802373EC(Player_GetLinkTargetIndex(p));
-        if (linkedKind != cursor) {
-            fn_80241618(p, fn_802373EC(Player_GetLinkTargetIndex(p)), 1);
+        cursor += fn_802416C4(data);
+        s32 linkedItem = fn_802373EC(Player_GetLinkTargetIndex(data));
+        if (linkedItem != cursor) {
+            Player_SetEquippedItem(data, fn_802373EC(Player_GetLinkTargetIndex(data)), 1);
         }
     }
-    if (!fn_8022C310(S32(p, 0x4))) goto end;
-    if (fn_802416C4(p) == 1) {
-        Player_RequestState(p, 0x39);
-    } else if (fn_802416C4(p) == 2) {
-        Player_RequestState(p, 0x48);
-    } else if (fn_802416C4(p) == 3) {
-        if (S32(p, 0xb18) < 0 && playerCountIds(p, 0xb00) < 3) Player_RequestState(p, 0x3d);
-    } else if (fn_802416C4(p) == 4) {
-        if (S32(p, 0xb18) < 0 && S32(p, 0xb74) <= 0) {
+    if (!fn_8022C310(S32(data, 0x4))) goto finish;
+    if (fn_802416C4(data) == 1) {
+        Player_RequestState(data, 0x39);
+    } else if (fn_802416C4(data) == 2) {
+        Player_RequestState(data, 0x48);
+    } else if (fn_802416C4(data) == 3) {
+        if (S32(data, 0xb18) < 0 && playerCountIds(data, 0xb00) < 3) Player_RequestState(data, 0x3d);
+    } else if (fn_802416C4(data) == 4) {
+        if (S32(data, 0xb18) < 0 && S32(data, 0xb74) <= 0) {
             if (((u8 (*)(void))fn_8022B160)() == 0 ||
-                ((!Player_IsLinked(p) || Player_GetFormation(p) == 4) && !lbl_8053ABB8[S32(p, 0x4)])) {
-                Player_RequestState(p, 0x3a);
+                ((!Player_IsLinked(data) || Player_GetFormation(data) == 4) && !lbl_8053ABB8[S32(data, 0x4)])) {
+                Player_RequestState(data, 0x3a);
             }
         }
-    } else if (fn_802416C4(p) == 5) {
-        Player_RequestState(p, 0x3c);
-    } else if (fn_802416C4(p) == 6) {
-        if (fn_802415CC(p) >= 2) Player_RequestState(p, 0x45);
-        else if (fn_802415CC(p) >= 2 || playerCountIds(p, 0xb1c) < 3) Player_RequestState(p, 0x44);
-    } else if (fn_802416C4(p) == 7) {
-        if (fn_8025F500(p)) {
-            u8* actor = ActorPool_GetByHandle(GetActorPool(), S32(p, 0xd68));
-            if (actor && S32(actor, 0x1a4)) goto end;
+    } else if (fn_802416C4(data) == 5) {
+        Player_RequestState(data, 0x3c);
+    } else if (fn_802416C4(data) == 6) {
+        if (Player_GetEquippedItemLevel(data) >= 2) Player_RequestState(data, 0x45);
+        else if (Player_GetEquippedItemLevel(data) >= 2 || playerCountIds(data, 0xb1c) < 3) Player_RequestState(data, 0x44);
+    } else if (fn_802416C4(data) == 7) {
+        if (fn_8025F500(data)) {
+            u8* carriedActor = ActorPool_GetByHandle(GetActorPool(), S32(data, 0xd68));
+            if (carriedActor && S32(carriedActor, 0x1a4)) goto finish;
         }
         for (cursor = 0; cursor < 4; cursor++) {
-            if (fn_80243194(p, cursor) && GetPlayerCarriedType(cursor) == 'RCK2') goto end;
+            if (Player_IsInSameGroup(data, cursor) && GetPlayerCarriedType(cursor) == 'RCK2') goto finish;
         }
-        room = S32(p, 0x3b4);
+        room = S32(data, 0x3b4);
         if (*(u8*)((u32)GetAreaManager() + 0x131df + room)) {
-            if (!fn_802518AC(p, 1)) {
-                JGeometry::TVec3f pos;
-                Player_GetCollisionProbePosition(p, 2, &pos);
-                pos.y += lbl_805400C8;
-                if (getMapCellType(&pos, S32(p, 0x3b4)) != 2) goto chooseAction;
-                goto end;
+            if (!fn_802518AC(data, 1)) {
+                JGeometry::TVec3f probePos;
+                Player_GetCollisionProbePosition(data, 2, &probePos);
+                probePos.y += sPlayerActionProbeOffsetY;
+                if (getMapCellType(&probePos, S32(data, 0x3b4)) != 2) goto chooseCarryAction;
+                goto finish;
             }
-        } else if (F32(p, 0x10) > lbl_805400C4) goto end;
-    chooseAction:
-        if (Player_IsCarrying(p)) Player_RequestState(p, 0x14);
-        else Player_RequestState(p, 0x46);
-    } else if (fn_802416C4(p) == 8) {
-        for (i = 0, cursor = (s32)player; i < 2; i++, cursor += 4) {
+        } else if (F32(data, 0x10) > sPlayerActionZero) goto finish;
+    chooseCarryAction:
+        if (Player_IsCarrying(data)) Player_RequestState(data, 0x14);
+        else Player_RequestState(data, 0x46);
+    } else if (fn_802416C4(data) == PLAYER_ITEM_BOMBS) {
+        for (bombSlot = 0, cursor = (s32)player; bombSlot < PLAYER_BOMB_SLOTS; bombSlot++, cursor += 4) {
             if (((PlayerArrowPosition*)cursor)->bombs[0] < 0) {
-                JGeometry::TVec3f v;
-                v.set(lbl_8046B220[S32(p, 0x3dc)]);
-                v.add(V3(p, 0x8));
-                v.z = lbl_805400C4;
-                if (getMapCellType(&v, S32(p, 0x3b4)) == 0xe) goto end;
-                if (fn_802415CC(p) >= 2) {
-                    id = Actor_CreateByID(GetActorPool(), 'HBMB', S32(p, 0x3b4), &v, 8, -1, S32(p, 0x4));
+                JGeometry::TVec3f bombPos;
+                bombPos.set(sBombOffsetByDirection[S32(data, 0x3dc)]);
+                bombPos.add(V3(data, 0x8));
+                bombPos.z = sPlayerActionZero;
+                if (getMapCellType(&bombPos, S32(data, 0x3b4)) == 0xe) goto finish;
+                if (Player_GetEquippedItemLevel(data) >= 2) {
+                    bombHandle = Actor_CreateByID(GetActorPool(), 'HBMB', S32(data, 0x3b4), &bombPos, PLAYER_BOMB_UPGRADED, -1, S32(data, 0x4));
                 } else {
-                    id = Actor_CreateByID(GetActorPool(), 'HBMB', S32(p, 0x3b4), &v, 0, -1, S32(p, 0x4));
+                    bombHandle = Actor_CreateByID(GetActorPool(), 'HBMB', S32(data, 0x3b4), &bombPos, 0, -1, S32(data, 0x4));
                 }
-                if (ActorPool_GetByHandle(GetActorPool(), id)) {
-                    player->bombs[i] = id;
-                    PlayPlayerSound(p, 0x20006);
-                    goto end;
+                if (ActorPool_GetByHandle(GetActorPool(), bombHandle)) {
+                    player->bombs[bombSlot] = bombHandle;
+                    PlayPlayerSound(data, PLAYER_BOMB_PLACE_SOUND);
+                    goto finish;
                 }
             }
         }
-    } else if (fn_802416C4(p) == 9) {
-        Player_RequestState(p, 0x47);
-    } else if (fn_802416C4(p) == 10) {
-        if (S32(p, 0xb18) < 0) Player_RequestState(p, 0x3b);
-    } else if (fn_80246228(p)) {
-        U8(p, 0x1200) = 1;
+    } else if (fn_802416C4(data) == 9) {
+        Player_RequestState(data, 0x47);
+    } else if (fn_802416C4(data) == 10) {
+        if (S32(data, 0xb18) < 0) Player_RequestState(data, 0x3b);
+    } else if (fn_80246228(data)) {
+        U8(data, 0x1200) = 1;
     }
-end:
-    U8(p, 0x1174) = 0;
+finish:
+    U8(data, 0x1174) = 0;
 }
 #pragma opt_lifetimes reset
 extern "C" BOOL fn_80257DB4(u8* p) {
@@ -614,7 +604,7 @@ extern "C" BOOL fn_80257DB4(u8* p) {
     if (fn_80240DAC(p)) {
         return FALSE;
     }
-    if (F32(p, 0x10) > lbl_805400C4) {
+    if (F32(p, 0x10) > sPlayerActionZero) {
         return FALSE;
     }
     if (Player_CheckField_0xc9c(p)) {
@@ -658,12 +648,12 @@ extern "C" void fn_80258070(u8* p) {
 extern "C" void fn_802580E0(u8* p) {
     f32 target;
     if (fn_80270A8C(p)) {
-        target = lbl_805400C4;
+        target = sPlayerActionZero;
     } else if (U8(gGameContext, 0x7f)) {
         if (fn_802416C4(p) == 2) {
             target = lbl_805400CC;
         } else {
-            target = lbl_805400C4;
+            target = sPlayerActionZero;
         }
     } else {
         target = lbl_805400D0;
@@ -817,21 +807,21 @@ extern "C" void fn_802586D0(u8* p) {
         JGeometry::TVec3<f32> pos = V3(p, 0x8);
         switch (S32(p, 0x3dc)) {
         case 0:
-            pos.y -= lbl_805400C8;
+            pos.y -= sPlayerActionProbeOffsetY;
             break;
         case 1:
-            pos.y -= lbl_805400C8;
+            pos.y -= sPlayerActionProbeOffsetY;
             break;
         case 2:
-            pos.x += lbl_805400C8;
+            pos.x += sPlayerActionProbeOffsetY;
             break;
         case 3:
-            pos.x -= lbl_805400C8;
+            pos.x -= sPlayerActionProbeOffsetY;
             break;
         }
         u32 flags;
         s32 owner = S32(p, 0x4);
-        flags = (fn_802415CC(p) << 12) | ((S32(p, 0x3dc) & 3) << 4) | (owner & 3) | 0x140;
+        flags = (Player_GetEquippedItemLevel(p) << 12) | ((S32(p, 0x3dc) & 3) << 4) | (owner & 3) | 0x140;
         flags = Actor_CreateByID(GetActorPool(), 0x46495245, S32(p, 0x3b4), &pos, flags, -1, owner);
         if (ActorPool_GetByHandle(GetActorPool(), flags)) {
             S32(p, 0xb3c) = flags;
@@ -855,7 +845,7 @@ extern "C" void fn_8025888C(void) {
 // hit effect. A recoil (+0x3fd == 1) uses its own short frame table. Ends by returning to state 0.
 extern "C" void fn_80258890(u8* p) {
     JGeometry::TVec3<f32> ahead = V3(p, 0x8);
-    ahead.z = lbl_805400C4;
+    ahead.z = sPlayerActionZero;
     switch (S32(p, 0x3dc)) { // facing direction
     case 0:
         ahead.x += lbl_805400DC;
@@ -946,7 +936,7 @@ extern "C" void fn_80258BA8(u8* p) {
 extern "C" void fn_80258BBC(u8* p) {
     s32 state = S32(p, 0x1244);
     if (state != 5 && state != 7) {
-        F32(p, 0x10) = lbl_805400C4;
+        F32(p, 0x10) = sPlayerActionZero;
     }
     U8(p, 0xb79) = 0;
     U8(p, 0x1204) = 0;
@@ -955,31 +945,31 @@ extern "C" void fn_80258BBC(u8* p) {
 #pragma opt_common_subs off
 #pragma opt_propagation on
 extern "C" void fn_80258BE8(u8* p) {
- if (fn_8022C6AC(U32(p,4)) > lbl_805400C4) {
-if (lbl_805400C4 == F32(p,0x344)) {
+ if (fn_8022C6AC(U32(p,4)) > sPlayerActionZero) {
+if (sPlayerActionZero == F32(p,0x344)) {
  F32(p,0x344) = lbl_805400E4 * Player_GetStickXByIndex(PTR(p,4));
-} else if (F32(p,0x344) > lbl_805400C4) {
- if (F32(p,0x34c) >= lbl_805400C4) F32(p,0x344) += lbl_805400E8 * Player_GetStickXByIndex(PTR(p,4));
+} else if (F32(p,0x344) > sPlayerActionZero) {
+ if (F32(p,0x34c) >= sPlayerActionZero) F32(p,0x344) += lbl_805400E8 * Player_GetStickXByIndex(PTR(p,4));
  else F32(p,0x344) += lbl_805400EC * Player_GetStickXByIndex(PTR(p,4));
  if (F32(p,0x344) <= lbl_805400F0 || U8(PTR(p,0xbf0),0x48)) F32(p,0x344) = lbl_805400F0;
-} else if (F32(p,0x344) < lbl_805400C4) {
- if (F32(p,0x34c) >= lbl_805400C4) F32(p,0x344) += lbl_805400E8 * Player_GetStickXByIndex(PTR(p,4));
+} else if (F32(p,0x344) < sPlayerActionZero) {
+ if (F32(p,0x34c) >= sPlayerActionZero) F32(p,0x344) += lbl_805400E8 * Player_GetStickXByIndex(PTR(p,4));
  else F32(p,0x344) += lbl_805400EC * Player_GetStickXByIndex(PTR(p,4));
  if (F32(p,0x344) >= lbl_805400F4 || U8(PTR(p,0xbf0),0x49)) F32(p,0x344) = lbl_805400F4;
 }
-if (lbl_805400C4 == F32(p,0x348)) {
+if (sPlayerActionZero == F32(p,0x348)) {
  F32(p,0x348) = lbl_805400E4 * -Player_GetStickYByIndex(PTR(p,4));
-} else if (F32(p,0x348) > lbl_805400C4) {
- if (F32(p,0x34c) >= lbl_805400C4) F32(p,0x348) -= lbl_805400E8 * Player_GetStickYByIndex(PTR(p,4));
+} else if (F32(p,0x348) > sPlayerActionZero) {
+ if (F32(p,0x34c) >= sPlayerActionZero) F32(p,0x348) -= lbl_805400E8 * Player_GetStickYByIndex(PTR(p,4));
  else F32(p,0x348) -= lbl_805400EC * Player_GetStickYByIndex(PTR(p,4));
  if (F32(p,0x348) <= lbl_805400F0 || U8(PTR(p,0xbf0),0x4a)) F32(p,0x348) = lbl_805400F0;
-} else if (F32(p,0x348) < lbl_805400C4) {
- if (F32(p,0x34c) >= lbl_805400C4) F32(p,0x348) -= lbl_805400E8 * Player_GetStickYByIndex(PTR(p,4));
+} else if (F32(p,0x348) < sPlayerActionZero) {
+ if (F32(p,0x34c) >= sPlayerActionZero) F32(p,0x348) -= lbl_805400E8 * Player_GetStickYByIndex(PTR(p,4));
  else F32(p,0x348) -= lbl_805400EC * Player_GetStickYByIndex(PTR(p,4));
  if (F32(p,0x348) >= lbl_805400F4 || U8(PTR(p,0xbf0),0x4b)) F32(p,0x348) = lbl_805400F4;
 }
 f32 savedZ = F32(p,0x34c);
- F32(p,0x34c)=lbl_805400C4;
+ F32(p,0x34c)=sPlayerActionZero;
  f32 mag=V3(p,0x344).length();
  if(mag>=lbl_805400F8)mag=lbl_805400F8;
  V3(p,0x344).normalize(); V3(p,0x344).scale(mag);
@@ -991,10 +981,10 @@ f32 savedZ = F32(p,0x34c);
  f32 sq=xSquared+ySquared;
  if (!(sq<=lbl_805400D8 * *(f32*)__float_epsilon)) {
  f32 savedZ=F32(p,0x34c);
- F32(p,0x34c)=lbl_805400C4;
+ F32(p,0x34c)=sPlayerActionZero;
  f32 mag=velocity.length();
  if(fn_8022C274(U32(p,4))) {
- if(savedZ>=lbl_805400C4) {
+ if(savedZ>=sPlayerActionZero) {
  mag+=lbl_805400E8; if(mag>=lbl_805400F8)mag=lbl_805400F8;
  }else {mag+=lbl_805400EC;if(mag>=lbl_805400F8)mag=lbl_805400F8;}
  }else {mag-=lbl_80540100;if(mag<=lbl_805400F0)mag=lbl_805400F0;}
@@ -1003,7 +993,7 @@ f32 savedZ = F32(p,0x34c);
  }
  }
  if(playerVelocitySquared(V3(p,0x344))<=lbl_805400D8 * *(f32*)__float_epsilon) {
- if(!(F32(p,0x10)>lbl_805400C4)) goto afterPhysics;
+ if(!(F32(p,0x10)>sPlayerActionZero)) goto afterPhysics;
  }
  if(U8(p,0x3fa)<1) goto afterPhysics;
  F32(p,0x34c)-=lbl_80540104;
@@ -1015,33 +1005,33 @@ f32 savedZ = F32(p,0x34c);
  if(rooms[0x131df+room]) {
  F32(p,8)+=F32(p,0x344);F32(p,0xc)-=F32(p,0x34c);
  F32(p,0x10)=lbl_805400C0;
- if(F32(p,0x34c)<lbl_805400C4 && U8(PTR(p,0xbf0),0x4a)) {
- V3(p,0x368).set(F32(p,0x344),F32(p,0x348),lbl_805400C4);
- F32(p,0x344)=lbl_805400C4;F32(p,0x348)=lbl_805400C4;F32(p,0x34c)=lbl_805400C4;F32(p,0x10)=lbl_805400C4;
- if (oldHeight > lbl_805400C4) {
+ if(F32(p,0x34c)<sPlayerActionZero && U8(PTR(p,0xbf0),0x4a)) {
+ V3(p,0x368).set(F32(p,0x344),F32(p,0x348),sPlayerActionZero);
+ F32(p,0x344)=sPlayerActionZero;F32(p,0x348)=sPlayerActionZero;F32(p,0x34c)=sPlayerActionZero;F32(p,0x10)=sPlayerActionZero;
+ if (oldHeight > sPlayerActionZero) {
  if ((fn_8024B24C(p) || U8(p, 0x1204)) && Player_GetFormation(p) == 5 && !Player_IsLinked(p)) {
  for (s32 i = 0; i < 4; ++i) {
- if (fn_80243194(p, i) && i != S32(p, 4)) fn_8023E690(i, p + 8);
+ if (Player_IsInSameGroup(p, i) && i != S32(p, 4)) fn_8023E690(i, p + 8);
  } fn_8024BAEC(p);
  } }
  }
  }else {
  V3(p,8)+=V3(p,0x344);
- if(F32(p,0x34c)<lbl_805400C4 && F32(p,0x10)<=lbl_805400C4) {
- F32(p,0x10)=lbl_805400C4;
- V3(p,0x368).set(F32(p,0x344),F32(p,0x348),lbl_805400C4);
- F32(p,0x344)=lbl_805400C4;F32(p,0x348)=lbl_805400C4;F32(p,0x34c)=lbl_805400C4;
- if (oldHeight > lbl_805400C4) {
+ if(F32(p,0x34c)<sPlayerActionZero && F32(p,0x10)<=sPlayerActionZero) {
+ F32(p,0x10)=sPlayerActionZero;
+ V3(p,0x368).set(F32(p,0x344),F32(p,0x348),sPlayerActionZero);
+ F32(p,0x344)=sPlayerActionZero;F32(p,0x348)=sPlayerActionZero;F32(p,0x34c)=sPlayerActionZero;
+ if (oldHeight > sPlayerActionZero) {
  if ((fn_8024B24C(p) || U8(p, 0x1204)) && Player_GetFormation(p) == 5 && !Player_IsLinked(p)) {
  for (s32 i = 0; i < 4; ++i) {
- if (fn_80243194(p, i) && i != S32(p, 4)) fn_8023E690(i, p + 8);
+ if (Player_IsInSameGroup(p, i) && i != S32(p, 4)) fn_8023E690(i, p + 8);
  } fn_8024BAEC(p);
  } }
  }
  }
  }
  afterPhysics:
- if(U8(p,0xb79)==0 && F32(p,0x10)>lbl_805400C4 && fn_802415CC(p)>=2 && fn_8022C310(U32(p,4))) {
+ if(U8(p,0xb79)==0 && F32(p,0x10)>sPlayerActionZero && Player_GetEquippedItemLevel(p)>=2 && fn_8022C310(U32(p,4))) {
  U8(p,0x3fb)=0;U8(p,0x3fa)=0;U8(p,0x3fc)=0;F32(p,0x34c)=lbl_8054010C;U8(p,0xb79)=1;
  }
  if(U8(p,0x3fa)<4) U8(p,0x3fb)=0;
@@ -1052,13 +1042,13 @@ f32 savedZ = F32(p,0x34c);
  else if(U8(p,0x3fa)<25) U8(p,0x3fb)=5;
  else if(U8(p,0x3fa)<29) U8(p,0x3fb)=6;
  else if(U8(p,0x3fa)<33) U8(p,0x3fb)=7;
- else if(F32(p,0x10)<=lbl_805400C4) {
- F32(p,0x10)=lbl_805400C4;
+ else if(F32(p,0x10)<=sPlayerActionZero) {
+ F32(p,0x10)=sPlayerActionZero;
  if(fn_8022C310(U32(p,4))) {
  U8(p,0x3fb)=0;U8(p,0x3fa)=0;U8(p,0x3fc)=0;
  F32(p,0x34c)=lbl_8054010C;U8(p,0xb79)=0;
  if(fn_8024B24C(p) && Player_GetFormation(p)==5 && !Player_IsLinked(p)) {
- for(s32 i=0;i<4;++i) if(fn_80243194(p,i) && i!=S32(p,4))fn_8023E690(i,p+8);
+ for(s32 i=0;i<4;++i) if(Player_IsInSameGroup(p,i) && i!=S32(p,4))fn_8023E690(i,p+8);
  fn_8024BAEC(p);
  }
  if(fn_8024B24C(p))U8(p,0x1204)=1;else U8(p,0x1204)=0;
@@ -1070,9 +1060,9 @@ f32 savedZ = F32(p,0x34c);
  if(U8(p,0x3fa)>=8) {
  s32 room=S32(p,0x3b4);
  u8* rooms=(u8*)GetAreaManager();
- if(rooms[0x131df+room] && F32(p,0x34c)<lbl_805400C4 && F32(p,0x10)<=lbl_805400D4) {
+ if(rooms[0x131df+room] && F32(p,0x34c)<sPlayerActionZero && F32(p,0x10)<=lbl_805400D4) {
  JGeometry::TVec3<f32> pos;
- Player_GetCollisionProbePosition(p,2,&pos);pos.y+=lbl_805400C8;
+ Player_GetCollisionProbePosition(p,2,&pos);pos.y+=sPlayerActionProbeOffsetY;
  if(getMapCellType(&pos,S32(p,0x3b4))!=2)Player_RequestState(p,0);
  }
  }
@@ -1089,26 +1079,26 @@ extern "C" void PlayPlayerSound(void*, s32);
 extern "C" u8 fn_8024B24C(void*);
 extern "C" s32 Player_GetFormation(void*);
 extern "C" u8 Player_IsLinked(void*);
-extern "C" u8 fn_80243194(void*, s32);
+extern "C" u8 Player_IsInSameGroup(void*, s32);
 extern "C" void fn_8023E690(s32, void*);
 extern "C" void fn_8024BAEC(void*);
 extern "C" void fn_80259660(u8* p) {
     U8(p, 0x458) = 0;
     Player_UpdateFacing(p);
-    F32(p, 0x344) = lbl_805400C4;
-    F32(p, 0x348) = lbl_805400C4;
-    F32(p, 0x34c) = lbl_805400C4;
+    F32(p, 0x344) = sPlayerActionZero;
+    F32(p, 0x348) = sPlayerActionZero;
+    F32(p, 0x34c) = sPlayerActionZero;
     F32(p, 0x34c) = lbl_8054010C;
     PlayPlayerSound(p, 0x10002);
-    F32(p, 0x368) = lbl_805400C4;
-    F32(p, 0x36c) = lbl_805400C4;
-    F32(p, 0x370) = lbl_805400C4;
+    F32(p, 0x368) = sPlayerActionZero;
+    F32(p, 0x36c) = sPlayerActionZero;
+    F32(p, 0x370) = sPlayerActionZero;
     U8(p, 0xb79) = 0;
     U8(p, 0x1204) = 0;
     if (fn_8024B24C(p)) {
         if (Player_GetFormation(p) == 5 && !Player_IsLinked(p)) {
             for (s32 i = 0; i < 4; i++) {
-                if (fn_80243194(p, i) && i != S32(p, 0x4)) {
+                if (Player_IsInSameGroup(p, i) && i != S32(p, 0x4)) {
                     fn_8023E690(i, p + 8);
                 }
             }
@@ -1760,7 +1750,7 @@ static inline void Player_SetAnimSpeedLevel(u8* p) {
 extern "C" void fn_8025B22C(u8* p) {
     Player_SetAnimSpeedLevel(p);
     if (U8(p, 0x3fa) == 6) {
-        if (fn_802415CC(p) >= 2) {
+        if (Player_GetEquippedItemLevel(p) >= 2) {
             s32 owner = U32(p, 4);
             S32(p, 0xb18) = Actor_CreateByID(GetActorPool(), 'BOME', S32(p, 0x3b4), p + 0x8, ((U32(p, 0x3e8) & 7) << 4) | ((u32)owner & 3) | 0x100, -1, (u32)owner);
         } else {
@@ -1913,7 +1903,7 @@ extern "C" void fn_8025B3F0(u8* p) {
         tu8025_copyVec(&V3(p, 0x5c0), (const JGeometry::TVec3<f32>*)blastHitPositions, S32(p, 0x3dc));
     }
     V3(p, 0x5c0) += V3(p, 0x8);
-    F32(p, 0x5c8) = lbl_805400C4;
+    F32(p, 0x5c8) = sPlayerActionZero;
     u8 prev = U8(p, 0xb99);
     if (fn_8022B244()) {
         if (U8(p, 0x3fa) == 1) {
@@ -1952,30 +1942,30 @@ extern "C" void fn_8025B3F0(u8* p) {
         if (Player_GetFormation(p) != 5 && !fn_80240AF0(p)) {
             scale /= (f32)fn_802487FC(p);
         }
-        if (fn_802415CC(p) <= 1) {
+        if (Player_GetEquippedItemLevel(p) <= 1) {
             scale *= lbl_805400C0;
         }
         if (U8(p, 0xb9b) == 1) {
             if (S32(p, 0x3b4) < 8) {
-                SpriteMgr_AddWarpEffect(*(void**)(gGraphicsMgr + 0x20), (JGeometry::TVec3<f32>*)(p + 0x5c0), 2, 0, lbl_805400D4, lbl_805400C8 * scale);
+                SpriteMgr_AddWarpEffect(*(void**)(gGraphicsMgr + 0x20), (JGeometry::TVec3<f32>*)(p + 0x5c0), 2, 0, lbl_805400D4, sPlayerActionProbeOffsetY * scale);
             }
             PlayPlayerSound(p, 0x2002B);
             SpawnParticleEffect(S32(p, 0x3b4), p + 0x5c0, 0x23b, 0, 0, 0, 0, 1, lbl_805400D4);
             SpawnParticleEffect(S32(p, 0x3b4), p + 0x5c0, 0x23c, 0, 0, 0, 0, 1, lbl_805400D4);
             SpawnParticleEffect(S32(p, 0x3b4), p + 0x5c0, 0x23d, 0, 0, 0, 0, 1, lbl_80540134);
-            SpawnParticleEffect(S32(p, 0x3b4), p + 0x5c0, 0x23e, 0, 0, 0, 0, 1, lbl_805400C8);
-            SpawnParticleEffect(S32(p, 0x3b4), p + 0x5c0, 0x23f, 0, 0, 0, 0, 1, lbl_805400C8);
+            SpawnParticleEffect(S32(p, 0x3b4), p + 0x5c0, 0x23e, 0, 0, 0, 0, 1, sPlayerActionProbeOffsetY);
+            SpawnParticleEffect(S32(p, 0x3b4), p + 0x5c0, 0x23f, 0, 0, 0, 0, 1, sPlayerActionProbeOffsetY);
             u16 kind = getMapCellType(p + 0x5c0, S32(p, 0x3b4));
             if (kind == 0x39 || kind == 0xd) {
-                SpawnParticleEffect(S32(p, 0x3b4), p + 0x5c0, 0x3d0, 0, 0, 0, 0, 1, lbl_805400C8);
+                SpawnParticleEffect(S32(p, 0x3b4), p + 0x5c0, 0x3d0, 0, 0, 0, 0, 1, sPlayerActionProbeOffsetY);
             } else {
-                SpawnParticleEffect(S32(p, 0x3b4), p + 0x5c0, 0x3cf, 0, 0, 0, 0, 1, lbl_805400C8);
+                SpawnParticleEffect(S32(p, 0x3b4), p + 0x5c0, 0x3cf, 0, 0, 0, 0, 1, sPlayerActionProbeOffsetY);
             }
-            AreaManager_ShakeRoom(GetAreaManager(), S32(p, 0x3b4), 0, lbl_805400E0, lbl_805400C4);
+            AreaManager_ShakeRoom(GetAreaManager(), S32(p, 0x3b4), 0, lbl_805400E0, sPlayerActionZero);
             fn_80134DE4(gGameContext, 2, 0);
         } else {
             if (S32(p, 0x3b4) < 8) {
-                SpriteMgr_AddWarpEffect(*(void**)(gGraphicsMgr + 0x20), (JGeometry::TVec3<f32>*)(p + 0x5c0), 1, 0, lbl_805400C8, scale);
+                SpriteMgr_AddWarpEffect(*(void**)(gGraphicsMgr + 0x20), (JGeometry::TVec3<f32>*)(p + 0x5c0), 1, 0, sPlayerActionProbeOffsetY, scale);
             }
             PlayPlayerSound(p, 0x20024);
             SpawnParticleEffect(S32(p, 0x3b4), p + 0x5c0, 0x23d, 0, 0, 0, 0, 1, lbl_805400D4);
@@ -2179,7 +2169,7 @@ extern "C" void fn_8025BEB0(u8* p) {
         } else {
             spread = 1;
             ++U8(p, 0x3fa);
-            if (fn_802415CC(p) >= 2 && U8(p, 0x3fc) >= 0x30) {
+            if (Player_GetEquippedItemLevel(p) >= 2 && U8(p, 0x3fc) >= 0x30) {
                 for (i = 0; i < 3; i++) {
                     if (arrow->ids[i] >= 0) {
                         spread = 0;
@@ -2198,7 +2188,7 @@ extern "C" void fn_8025BEB0(u8* p) {
                 case 0: pos.y -= lbl_805400E0; break;
                 case 1: pos.y -= lbl_805400E0; break;
                 case 2: break;
-                case 3: pos.x -= lbl_805400C8; break;
+                case 3: pos.x -= sPlayerActionProbeOffsetY; break;
                 }
                 if (U8(p, 0x3fc) >= 0x30) {
                     actorID = S32(p,4);
@@ -2258,9 +2248,9 @@ extern "C" void fn_8025BEB0(u8* p) {
 #pragma opt_lifetimes reset
 extern "C" void fn_8025C79C(u8* p) {
     U8(p, 0x458) = 0;
-    F32(p, 0x344) = lbl_805400C4;
-    F32(p, 0x348) = lbl_805400C4;
-    F32(p, 0x34c) = lbl_805400C4;
+    F32(p, 0x344) = sPlayerActionZero;
+    F32(p, 0x348) = sPlayerActionZero;
+    F32(p, 0x34c) = sPlayerActionZero;
     S32(p, 0x40c) = 0;
 }
 
@@ -2304,7 +2294,7 @@ extern "C" void fn_8025C894(u8* p) {
         U8(p, 0x3fb) = 1;
     } else if (state == 6) {
         if (U8(p, 0x3fc) < 0x30) {
-            if (fn_802415CC(p) >= 2) {
+            if (Player_GetEquippedItemLevel(p) >= 2) {
                 U8(p, 0x3fc) += 2;
                 if (U8(p, 0x3fc) >= 0x30) {
                     U8(p, 0x3fc) = 0x30;
@@ -2414,7 +2404,7 @@ extern "C" void fn_8025C894(u8* p) {
             u8* slot = p;
             for (s32 i = 0; i < 3; ++i, slot += 4) {
                 if (S32(slot, 0xb00) >= 0) {
-                    if (fn_802415CC(p) >= 2) continue;
+                    if (Player_GetEquippedItemLevel(p) >= 2) continue;
                     break;
                 }
                 JGeometry::TVec3<f32> pos = V3(p, 8);
@@ -2422,7 +2412,7 @@ extern "C" void fn_8025C894(u8* p) {
                 case 0: pos.y -= lbl_805400E0; break;
                 case 1: pos.y -= lbl_805400E0; break;
                 case 2: break;
-                case 3: pos.x -= lbl_805400C8; break;
+                case 3: pos.x -= sPlayerActionProbeOffsetY; break;
                 }
                 if (U8(p, 0x3fc) >= 0x30) {
                     actorID = S32(p,4);
@@ -2468,9 +2458,9 @@ extern "C" void fn_8025C894(u8* p) {
 
 extern "C" void fn_8025D090(u8* p) {
     U8(p, 0x458) = 0;
-    F32(p, 0x344) = lbl_805400C4;
-    F32(p, 0x348) = lbl_805400C4;
-    F32(p, 0x34c) = lbl_805400C4;
+    F32(p, 0x344) = sPlayerActionZero;
+    F32(p, 0x348) = sPlayerActionZero;
+    F32(p, 0x34c) = sPlayerActionZero;
     S32(p, 0x40c) = 0;
 }
 
@@ -2495,14 +2485,14 @@ extern "C" void fn_8025D0B0(u8* player) {
     } else {
         switch (S32(player, FORCED_MOVE_DIRECTION)) {
         case FORCED_MOVE_POSITIVE_X:
-            if (Player_GetStickXByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) < lbl_805400C4) {
+            if (Player_GetStickXByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) < sPlayerActionZero) {
                 S32(player, FORCED_MOVE_EXIT_TIMER) = 1;
                 break;
             }
-            if (Player_GetStickYByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) > lbl_805400C4) {
+            if (Player_GetStickYByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) > sPlayerActionZero) {
                 F32(player, FORCED_MOVE_X) = F32(player, FORCED_MOVE_X) + lbl_80540148;
                 F32(player, FORCED_MOVE_Y) = F32(player, FORCED_MOVE_Y) - lbl_80540148;
-                if (Player_GetStickXByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) == lbl_805400C4) {
+                if (Player_GetStickXByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) == sPlayerActionZero) {
                     U8(player, FORCED_MOVE_TURN_FRAMES)++;
                     if (U8(player, FORCED_MOVE_TURN_FRAMES) > 8) {
                         if (U8(PTR(player, FORCED_MOVE_CONTACT), FORCED_MOVE_CONTACT_LOCK_Y) != 0) {
@@ -2514,10 +2504,10 @@ extern "C" void fn_8025D0B0(u8* player) {
                         }
                     }
                 }
-            } else if (Player_GetStickYByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) < lbl_805400C4) {
+            } else if (Player_GetStickYByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) < sPlayerActionZero) {
                 F32(player, FORCED_MOVE_X) = F32(player, FORCED_MOVE_X) + lbl_80540148;
                 F32(player, FORCED_MOVE_Y) = F32(player, FORCED_MOVE_Y) + lbl_80540148;
-                if (Player_GetStickXByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) == lbl_805400C4) {
+                if (Player_GetStickXByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) == sPlayerActionZero) {
                     U8(player, FORCED_MOVE_TURN_FRAMES)++;
                     if (U8(player, FORCED_MOVE_TURN_FRAMES) > 8) {
                         if (U8(PTR(player, FORCED_MOVE_CONTACT), FORCED_MOVE_CONTACT_LOCK_Y) != 0) {
@@ -2535,14 +2525,14 @@ extern "C" void fn_8025D0B0(u8* player) {
             }
             break;
         case FORCED_MOVE_NEGATIVE_X:
-            if (Player_GetStickXByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) > lbl_805400C4) {
+            if (Player_GetStickXByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) > sPlayerActionZero) {
                 S32(player, FORCED_MOVE_EXIT_TIMER) = 1;
                 break;
             }
-            if (Player_GetStickYByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) > lbl_805400C4) {
+            if (Player_GetStickYByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) > sPlayerActionZero) {
                 F32(player, FORCED_MOVE_X) = F32(player, FORCED_MOVE_X) - lbl_80540148;
                 F32(player, FORCED_MOVE_Y) = F32(player, FORCED_MOVE_Y) - lbl_80540148;
-                if (Player_GetStickXByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) == lbl_805400C4) {
+                if (Player_GetStickXByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) == sPlayerActionZero) {
                     U8(player, FORCED_MOVE_TURN_FRAMES)++;
                     if (U8(player, FORCED_MOVE_TURN_FRAMES) > 8) {
                         if (U8(PTR(player, FORCED_MOVE_CONTACT), FORCED_MOVE_CONTACT_LOCK_Y) != 0) {
@@ -2554,10 +2544,10 @@ extern "C" void fn_8025D0B0(u8* player) {
                         }
                     }
                 }
-            } else if (Player_GetStickYByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) < lbl_805400C4) {
+            } else if (Player_GetStickYByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) < sPlayerActionZero) {
                 F32(player, FORCED_MOVE_X) = F32(player, FORCED_MOVE_X) - lbl_80540148;
                 F32(player, FORCED_MOVE_Y) = F32(player, FORCED_MOVE_Y) + lbl_80540148;
-                if (Player_GetStickXByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) == lbl_805400C4) {
+                if (Player_GetStickXByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) == sPlayerActionZero) {
                     U8(player, FORCED_MOVE_TURN_FRAMES)++;
                     if (U8(player, FORCED_MOVE_TURN_FRAMES) > 8) {
                         if (U8(PTR(player, FORCED_MOVE_CONTACT), FORCED_MOVE_CONTACT_LOCK_Y) != 0) {
@@ -2575,14 +2565,14 @@ extern "C" void fn_8025D0B0(u8* player) {
             }
             break;
         case FORCED_MOVE_POSITIVE_Y:
-            if (Player_GetStickYByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) > lbl_805400C4) {
+            if (Player_GetStickYByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) > sPlayerActionZero) {
                 S32(player, FORCED_MOVE_EXIT_TIMER) = 1;
                 break;
             }
-            if (Player_GetStickXByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) > lbl_805400C4) {
+            if (Player_GetStickXByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) > sPlayerActionZero) {
                 F32(player, FORCED_MOVE_X) = F32(player, FORCED_MOVE_X) + lbl_80540148;
                 F32(player, FORCED_MOVE_Y) = F32(player, FORCED_MOVE_Y) + lbl_80540148;
-                if (Player_GetStickYByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) == lbl_805400C4) {
+                if (Player_GetStickYByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) == sPlayerActionZero) {
                     U8(player, FORCED_MOVE_TURN_FRAMES)++;
                     if (U8(player, FORCED_MOVE_TURN_FRAMES) > 8) {
                         S32(player, FORCED_MOVE_DIRECTION) = FORCED_MOVE_POSITIVE_X;
@@ -2590,10 +2580,10 @@ extern "C" void fn_8025D0B0(u8* player) {
                         U8(player, FORCED_MOVE_TURN_FRAMES) = 0;
                     }
                 }
-            } else if (Player_GetStickXByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) < lbl_805400C4) {
+            } else if (Player_GetStickXByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) < sPlayerActionZero) {
                 F32(player, FORCED_MOVE_X) = F32(player, FORCED_MOVE_X) - lbl_80540148;
                 F32(player, FORCED_MOVE_Y) = F32(player, FORCED_MOVE_Y) + lbl_80540148;
-                if (Player_GetStickYByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) == lbl_805400C4) {
+                if (Player_GetStickYByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) == sPlayerActionZero) {
                     U8(player, FORCED_MOVE_TURN_FRAMES)++;
                     if (U8(player, FORCED_MOVE_TURN_FRAMES) > 8) {
                         S32(player, FORCED_MOVE_DIRECTION) = FORCED_MOVE_NEGATIVE_X;
@@ -2607,14 +2597,14 @@ extern "C" void fn_8025D0B0(u8* player) {
             }
             break;
         case FORCED_MOVE_NEGATIVE_Y:
-            if (Player_GetStickYByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) < lbl_805400C4) {
+            if (Player_GetStickYByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) < sPlayerActionZero) {
                 S32(player, FORCED_MOVE_EXIT_TIMER) = 1;
                 break;
             }
-            if (Player_GetStickXByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) > lbl_805400C4) {
+            if (Player_GetStickXByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) > sPlayerActionZero) {
                 F32(player, FORCED_MOVE_X) = F32(player, FORCED_MOVE_X) + lbl_80540148;
                 F32(player, FORCED_MOVE_Y) = F32(player, FORCED_MOVE_Y) - lbl_80540148;
-                if (Player_GetStickYByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) == lbl_805400C4) {
+                if (Player_GetStickYByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) == sPlayerActionZero) {
                     U8(player, FORCED_MOVE_TURN_FRAMES)++;
                     if (U8(player, FORCED_MOVE_TURN_FRAMES) > 8) {
                         S32(player, FORCED_MOVE_DIRECTION) = FORCED_MOVE_POSITIVE_X;
@@ -2622,10 +2612,10 @@ extern "C" void fn_8025D0B0(u8* player) {
                         U8(player, FORCED_MOVE_TURN_FRAMES) = 0;
                     }
                 }
-            } else if (Player_GetStickXByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) < lbl_805400C4) {
+            } else if (Player_GetStickXByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) < sPlayerActionZero) {
                 F32(player, FORCED_MOVE_X) = F32(player, FORCED_MOVE_X) - lbl_80540148;
                 F32(player, FORCED_MOVE_Y) = F32(player, FORCED_MOVE_Y) - lbl_80540148;
-                if (Player_GetStickYByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) == lbl_805400C4) {
+                if (Player_GetStickYByIndex(PTR(player, FORCED_MOVE_PLAYER_INDEX)) == sPlayerActionZero) {
                     U8(player, FORCED_MOVE_TURN_FRAMES)++;
                     if (U8(player, FORCED_MOVE_TURN_FRAMES) > 8) {
                         S32(player, FORCED_MOVE_DIRECTION) = FORCED_MOVE_NEGATIVE_X;
@@ -2707,19 +2697,19 @@ extern "C" void fn_8025D7E4(u8* p) {
     F32(p, 0x348) = y;
     F32(p, 0x34c) = x;
     PlayPlayerSound(p, 0x20010);
-    if (*(volatile const f32*)&lbl_805400C4 != F32(p, 0x348)) {
-        AreaManager_ShakeRoom(GetAreaManager(), S32(p, 0x3b4), 0, lbl_805400E0, *(volatile const f32*)&lbl_805400C4);
+    if (*(volatile const f32*)&sPlayerActionZero != F32(p, 0x348)) {
+        AreaManager_ShakeRoom(GetAreaManager(), S32(p, 0x3b4), 0, lbl_805400E0, *(volatile const f32*)&sPlayerActionZero);
     } else {
-        AreaManager_ShakeRoom(GetAreaManager(), S32(p, 0x3b4), 0, *(volatile const f32*)&lbl_805400C4, lbl_805400E0);
+        AreaManager_ShakeRoom(GetAreaManager(), S32(p, 0x3b4), 0, *(volatile const f32*)&sPlayerActionZero, lbl_805400E0);
     }
     fn_80134DE4(gGameContext, 1, 0);
     JGeometry::TVec3<f32> offset;
     if (S32(p, 0x3dc) == 0 || S32(p, 0x3dc) == 1) {
-        offset.set(lbl_805400C4, lbl_80540130, lbl_805400C4);
+        offset.set(sPlayerActionZero, lbl_80540130, sPlayerActionZero);
     } else {
-        offset.z = lbl_805400C4;
-        offset.y = lbl_805400C4;
-        offset.x = lbl_805400C4;
+        offset.z = sPlayerActionZero;
+        offset.y = sPlayerActionZero;
+        offset.x = sPlayerActionZero;
     }
     JGeometry::TVec3<f32> direction;
     dy = -F32(p, 0x348);
@@ -2776,7 +2766,7 @@ static inline u16 dashGetTile8025_r1(u8* p, JGeometry::TVec3<f32>& check) {
     s32 room = S32(p, 0x3b4);
     if (*(u8*)((u32)GetAreaManager() + 0x131df + room)) {
         Player_GetCollisionProbePosition(p, 2, &check);
-        check.y += lbl_805400C8;
+        check.y += sPlayerActionProbeOffsetY;
         tile = getMapCellType(&check, S32(p, 0x3b4));
     } else {
         tile = getMapCellType(p + 8, S32(p, 0x3b4));
@@ -2936,7 +2926,7 @@ extern "C" void fn_8025DACC(u8* p) {
             }
         }
     }
-    if (fn_802415CC(p) >= 2) {
+    if (Player_GetEquippedItemLevel(p) >= 2) {
         if (playerRoomFlag(p) == 0) {
             if (Player_IsLinked(p)) {
                 s32 value = fn_8023A1A4(Player_GetLinkTargetIndex(p));

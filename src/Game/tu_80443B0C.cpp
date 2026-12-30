@@ -328,7 +328,7 @@ extern "C" void* fn_80444A24(T80444A24* this_, s16 flag) {
 
 extern "C" void* __nw__FUl(u32 size);
 extern "C" void PaneState_Init(void* a, void* b);
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 extern "C" const char lbl_8048FBEC[];
 extern "C" void* lbl_804AF86C[];
 extern const f32 lbl_80543D70;
@@ -373,7 +373,7 @@ extern "C" void* fn_80444B68(void* this_) {
     *(s32*)(self + 0x3c) = -1;
 
     *(J2DScreen**)(self + 4) = new J2DScreen;
-    menu->screen->setPriority(lbl_8048FBEC, 0x1100000, *(JKRArchive**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x34)));
+    menu->screen->setPriority(lbl_8048FBEC, 0x1100000, *(JKRArchive**)(gGameSharedState + SHARED_STATE_OFFSET(0x34)));
 
     p = new MenuPane80444B68;
     menu->panes[0] = (MenuPane80444B68*)p;

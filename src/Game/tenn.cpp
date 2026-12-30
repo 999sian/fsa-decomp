@@ -262,7 +262,7 @@ extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" Vec* GetPlayerPosition(s32);
 extern "C" s32 fn_801F2718(void*, u32);
 extern "C" void Camera_AddFocusPoint(void*, void*);
-extern "C" u8 fn_801F6758(void*, f32, s32);
+extern "C" u8 IsOutsideAreaBounds(void*, f32, s32);
 static inline f32 tennSinAt(const f32* table, s16 angle) {
     return table[((u16)angle >> 5) * 2];
 }
@@ -453,7 +453,7 @@ extern "C" void fn_801A0F90(void* this_) {
     }
 
     if (*(s32*)(tenn + 0x230) != 0x11
-        && (*(s32*)(tenn + 0x108) == 0 || (u8)landed == 1 || fn_801F6758(tenn + 0xc, lbl_8053E55C, *(s32*)(tenn + 0x4)))) {
+        && (*(s32*)(tenn + 0x108) == 0 || (u8)landed == 1 || IsOutsideAreaBounds(tenn + 0xc, lbl_8053E55C, *(s32*)(tenn + 0x4)))) {
         *(s32*)(tenn + 0x23c) = 50;
         if (*(s32*)(tenn + 0x108) != 0) {
             handle = *(s32*)(tenn + 0x320);

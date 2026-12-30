@@ -283,7 +283,7 @@ extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F7664(void* list, void* pos, s32 a);
 extern "C" char* ActorPool_GetByHandle(void* list, s32 id);
 extern "C" s32 Map_GetTerrainAtPosition(void* pos, s32 room);
-extern "C" u8 fn_801F6758(void* pos, f32 range, s32 room);
+extern "C" u8 IsOutsideAreaBounds(void* pos, f32 range, s32 room);
 extern "C" u8 fn_801F2B20(void* this_, s32 a);
 static inline s32 wnwnTargetId(char* this_) {
     return WN_S32(0x254);
@@ -657,7 +657,7 @@ extern "C" void fn_80184FC0(char* this_) {
         by1 += p.y;
         c9.x = lbl_8053DF4C * (bx0 - bx1) + bx1;
         c9.y = lbl_8053DF4C * (by0 - by1) + by1;
-        if (((u16)Map_GetTerrainAtPosition(&c9, WN_S32(4)) == 0xc || fn_801F6758(&w->pos, lbl_8053DFBC, WN_S32(4))) &&
+        if (((u16)Map_GetTerrainAtPosition(&c9, WN_S32(4)) == 0xc || IsOutsideAreaBounds(&w->pos, lbl_8053DFBC, WN_S32(4))) &&
             WN_S32(0x258) == 0) {
             WN_S32(0x258) = 1;
             WN_S32(0x238) = 100;
@@ -685,7 +685,7 @@ extern "C" void fn_80184FC0(char* this_) {
                 }
             }
         }
-        if (WN_S32(0x258) == 2 && fn_801F6758(&w->pos, lbl_8053DFB0, WN_S32(4))) {
+        if (WN_S32(0x258) == 2 && IsOutsideAreaBounds(&w->pos, lbl_8053DFB0, WN_S32(4))) {
             this_[0x11c] = 0;
         }
         break;

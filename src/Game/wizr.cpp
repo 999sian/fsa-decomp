@@ -183,7 +183,7 @@ extern "C" u8 fn_80236B50(s32 player);
 extern "C" u8 fn_8022D534(s32 player);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 player);
 extern "C" s32 GetPlayerRoom(s32 player);
-extern "C" u8 fn_801F6758(void* pos, f32 margin, s32 room);
+extern "C" u8 IsOutsideAreaBounds(void* pos, f32 margin, s32 room);
 extern const f32 lbl_8053DBE0;
 extern const f32 lbl_8053DBE4;
 extern const f32 lbl_8053DBF0;
@@ -196,7 +196,7 @@ extern const f32 lbl_8053DC0C;
 static inline void wizrSetBox(char* this_, f32 x, f32 y) { fn_80154590(this_ + 0x80, x, x, y, y); }
 
 static inline u8 wizrIsOutside(char* this_, void* pos, f32 margin) {
-    return fn_801F6758(pos, margin, *(s32*)(this_ + 4));
+    return IsOutsideAreaBounds(pos, margin, *(s32*)(this_ + 4));
 }
 
 static inline bool wizrPlayerInRoom(s32 room, s32 player) { return room == GetPlayerRoom(player); }

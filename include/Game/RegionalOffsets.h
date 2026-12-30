@@ -2,7 +2,7 @@
 #define GAME_REGIONAL_OFFSETS_H
 
 // Byte offsets for partial views of the game context (gGameContext),
-// shared state (lbl_80529DEC), and sound manager (gSoundMgr).
+// shared state (gGameSharedState), and sound manager (gSoundMgr).
 // Some actor libraries use the numeric VERSION switch exclusively.
 #if defined(VERSION_G4SP01) || (defined(VERSION) && VERSION == 2)
 enum { GAME_UI_ARCHIVE = 0xa8, GAME_RNG_SEED = 0xb8, GAME_FLAG_FE = 0x102 };

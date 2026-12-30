@@ -289,7 +289,7 @@ static inline u8 bomePathCheck(JGeometry::TVec3<f32>* point, s32 room, s32 index
 extern "C" u8 fn_8022C274(s32);
 extern "C" u8 fn_8022D75C(s32);
 extern "C" s32 fn_802373EC(s32);
-extern "C" u8 fn_801F6758(void*, s32, f32);
+extern "C" u8 IsOutsideAreaBounds(void*, s32, f32);
 extern "C" void Camera_AddFocusPoint(void*, void*);
 extern "C" void Actor_PlaySound(void*, u32, s32);
 extern "C" void fn_802A20F0(void*, void*, s32, s32, s32, s32);
@@ -322,7 +322,7 @@ if(*(s32*)(p+0x23c)==0){
 if((f32)__fabs(*(f32*)(p+0x3c)-*(f32*)(p+0x364))>lbl_8053D8C8)ApproachClamped(p+0x3c,*(f32*)(p+0x364),lbl_8053D8CC,lbl_8053D8D0);else *(f32*)(p+0x364)=*(f32*)(p+0x3c);
 if((f32)__fabs(*(f32*)(p+0x40)-*(f32*)(p+0x368))>lbl_8053D8C8)ApproachClamped(p+0x40,*(f32*)(p+0x368),lbl_8053D8CC,lbl_8053D8D0);else *(f32*)(p+0x368)=*(f32*)(p+0x40);
 }
-if(((u8(*)(void*,f32,s32))fn_801F6758)(p+0xc,lbl_8053D8D4,*(s32*)(p+4)))p[0x11c]=0;
+if(((u8(*)(void*,f32,s32))IsOutsideAreaBounds)(p+0xc,lbl_8053D8D4,*(s32*)(p+4)))p[0x11c]=0;
 if(*(s32*)(p+0x268)<5){
 JGeometry::TVec3<f32> probe;
 probe.zero();
@@ -381,7 +381,7 @@ Bome_GetWallBounds(p,p+0xc,*(s32*)(p+4),p+0x370);
 }
 }
 }
-if((*(s32*)(p+4)==0&&((u8(*)(void*,f32,s32))fn_801F6758)(p+0xc,lbl_8053D8F0,*(s32*)(p+4))==1)||(*(s32*)(p+4)>=8&&
+if((*(s32*)(p+4)==0&&((u8(*)(void*,f32,s32))IsOutsideAreaBounds)(p+0xc,lbl_8053D8F0,*(s32*)(p+4))==1)||(*(s32*)(p+4)>=8&&
 bomeOutside((Vec*)(p+0xc),lbl_8053D8F4,(f32*)(p+0x370))==1)){
 vel.zero();((JGeometry::TVec3<f32>*)(p+0x364))->zero();
 }
@@ -443,7 +443,7 @@ if(*(s32*)(p+0x23c)>0)--*(s32*)(p+0x23c);
 if(*(s32*)(p+0x240)>0)--*(s32*)(p+0x240);
 if(*(s32*)(p+0x244)!=0){--*(s32*)(p+0x258);if(*(s32*)(p+0x258)<=0)p[0x11c]=0;}
 if(*(s32*)(p+0x234)==0){++*(s32*)(p+0x250);*(s32*)(p+0x250)&=3;*(s32*)(p+0x234)=2;if(*(s32*)(p+0x250)==0)Actor_PlaySound(p,0x3008d,0);}
-if(!((u8(*)(void*,f32,s32))fn_801F6758)(p+0xc,0.0f,*(s32*)(p+4)))fn_802A20F0(lbl_8053AC98,p+0xc,*(s32*)(p+0x90),*(s32*)(p+4),0,0);
+if(!((u8(*)(void*,f32,s32))IsOutsideAreaBounds)(p+0xc,0.0f,*(s32*)(p+4)))fn_802A20F0(lbl_8053AC98,p+0xc,*(s32*)(p+0x90),*(s32*)(p+4),0,0);
 }
 
 // Bome (boomerang) init: decodes the spawn param (owner player, throw direction, fast flag),

@@ -46,8 +46,8 @@ extern const f32 lbl_80543A4C;
 
 extern u8* gGameContext;
 
-extern u8 lbl_80529DEC[];
-static inline s32* HudCounts() { return (s32*)lbl_80529DEC; }
+extern u8 gGameSharedState[];
+static inline s32* HudCounts() { return (s32*)gGameSharedState; }
 extern "C" u32 fn_80237774(s32 i);
 extern "C" u8 IsPlayerLinked(s32 i);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 i);
@@ -623,7 +623,7 @@ extern "C" void fn_8042165C(HudSpotState* this_) {
 
 #pragma opt_lifetimes off
 // Fades player `player`'s HUD window by 0.1 a frame: out to 0 when the player isn't present (bit in +0x25d), else
-// to full when their count in lbl_80529DEC is non-zero, or to 0.6 when it is zero. When the alpha changed (or
+// to full when their count in gGameSharedState is non-zero, or to 0.6 when it is zero. When the alpha changed (or
 // `force`), every pane of the window gets its base alpha times the window's.
 extern "C" void Hud_FadePlayerWindow(u8* this_, s32 player, u8 force) {
     u8* tags = (u8*)lbl_8048E1B8;
@@ -638,7 +638,7 @@ extern "C" void Hud_FadePlayerWindow(u8* this_, s32 player, u8 force) {
         }
         (*(u8**)(gGraphicsMgr + 0x20))[0x217 + player] = 1;
     } else {
-        s32* counts = (s32*)lbl_80529DEC;
+        s32* counts = (s32*)gGameSharedState;
         if (counts[HUD_HEALTH / 4 + player] == 0) {
             if (oldAlpha > lbl_80543A48) {
                 ((f32*)(this_ + 0x118))[player] = oldAlpha - lbl_80543A44;
@@ -877,13 +877,13 @@ extern "C" void fn_80422824(u8* p) {
 }
 
 #pragma opt_lifetimes on
-// Draws a player's Force Gem count (the table at lbl_80529DEC + 0xe8) as four digits, clamped
+// Draws a player's Force Gem count (the table at gGameSharedState + 0xe8) as four digits, clamped
 // to 9999; a negative count (down to -5000) is drawn in red with a minus sign in front.
 extern "C" void Hud_UpdateForceGemCounter(u8* this_, u32 player) {
     if (this_[0x257] & (u8)(1 << player)) {
         s32 count;
         s32 slot = 0;
-        s32 value = ((s32*)(lbl_80529DEC + HUD_FORCE_GEMS))[player];
+        s32 value = ((s32*)(gGameSharedState + HUD_FORCE_GEMS))[player];
         s32 j;
         s32 digit;
         void* tex;
@@ -936,7 +936,7 @@ extern "C" void fn_80423804(u8* hud, u32 playerIndex) {
     s32 remainingHealth;
     if (hud[ACTIVE_PLAYERS] & (u8)(1 << playerIndex)) {
         remainingCapacity = fn_80237810(playerIndex);
-        s32 displayedHealth = ((s32*)(lbl_80529DEC + HUD_HEALTH))[playerIndex];
+        s32 displayedHealth = ((s32*)(gGameSharedState + HUD_HEALTH))[playerIndex];
         remainingHealth = displayedHealth;
         if (remainingCapacity > MAX_HEALTH) {
             remainingCapacity = MAX_HEALTH;
@@ -1220,15 +1220,15 @@ extern "C" void fn_80425128(u8* this_) {
         bit = 1 << i;
         flag = (gGameContext[0x82] & (u8)bit) != 0;
         if (flag != 0) {
-            ((u32*)lbl_80529DEC)[HUD_HEALTH / 4 + i] = fn_80237774(i);
+            ((u32*)gGameSharedState)[HUD_HEALTH / 4 + i] = fn_80237774(i);
             for (j = 0; j < 4; j++) {
                 if (j != i && IsPlayerLinked(j) && GetPlayerLinkTargetIndex(j) == i) {
-                    ((u32*)lbl_80529DEC)[HUD_HEALTH / 4 + j] = ((u32*)lbl_80529DEC)[HUD_HEALTH / 4 + i];
+                    ((u32*)gGameSharedState)[HUD_HEALTH / 4 + j] = ((u32*)gGameSharedState)[HUD_HEALTH / 4 + i];
                 }
             }
             this_[0x256] |= (u8)bit;
             *(u32*)(this_ + 0x168 + i * 4) = 0;
-            ((u32*)lbl_80529DEC)[HUD_FORCE_GEMS / 4 + i] = fn_80236100(i);
+            ((u32*)gGameSharedState)[HUD_FORCE_GEMS / 4 + i] = fn_80236100(i);
             this_[0x257] |= (u8)bit;
             *(u32*)(this_ + 0x178 + i * 4) = 0;
         }
@@ -1280,7 +1280,7 @@ extern "C" void fn_80425234(u8* this_, s32 i, s32 val, u8 flag) {
     } else {
         fn_802362C4(k, val);
     }
-    table = (u32*)lbl_80529DEC;
+    table = (u32*)gGameSharedState;
     table[HUD_FORCE_GEMS / 4 + k] = fn_80236100(k);
     ((u32*)(this_ + 0x178))[k] = 0;
     this_[0x257] |= (u8)(1 << k);
@@ -1288,7 +1288,7 @@ extern "C" void fn_80425234(u8* this_, s32 i, s32 val, u8 flag) {
 
 // Copies player i's counter to every player linked to i.
 static inline void SyncLinkedCount(s32 i) {
-    u8* table = lbl_80529DEC;
+    u8* table = gGameSharedState;
     for (int j = 0; j < 4; j++) {
         if (j != i && IsPlayerLinked(j) && GetPlayerLinkTargetIndex(j) == i) {
             *(s32*)(table + j * 4 + HUD_HEALTH) = *(s32*)(table + i * 4 + HUD_HEALTH);
@@ -1300,13 +1300,13 @@ extern "C" void fn_80230EB8(s32 i, s32 a);
 extern u8 gMenuSettings[];
 
 // Displayed count of player i.
-static inline s32 ShownCount1(s32 i) { return ((s32*)(lbl_80529DEC + HUD_HEALTH))[i]; }
+static inline s32 ShownCount1(s32 i) { return ((s32*)(gGameSharedState + HUD_HEALTH))[i]; }
 
 // Steps player i's displayed count toward the real one by 2 every other frame.
 static inline void StepCount2(u8* this_, s32 i) {
     s32 shown;
     s32 over;
-    s32* count = &((s32*)(lbl_80529DEC + HUD_FORCE_GEMS))[i];
+    s32* count = &((s32*)(gGameSharedState + HUD_FORCE_GEMS))[i];
     shown = *count;
     if (shown < (s32)fn_80236100(i)) {
         ((s32*)(this_ + 0x178))[i] = ((s32*)(this_ + 0x178))[i] + 1;
@@ -1359,7 +1359,7 @@ struct HudResizePane {
 
 static inline BOOL HudBitSet(u8 flags, u8 mask) { return (flags & mask) != 0; }
 
-// The counters the HUD currently shows (lbl_80529DEC).
+// The counters the HUD currently shows (gGameSharedState).
 struct HudShownCounts {
     u8 pad0[HUD_HEALTH];
     s32 countD8[4];
@@ -1417,8 +1417,8 @@ extern "C" void fn_804253E0(u8* hud, s32 playerIndex) {
     if (ShownCount1(playerIndex) < (s32)fn_80237774(playerIndex)) {
         ((s32*)(hud + 0x168))[playerIndex] = ((s32*)(hud + 0x168))[playerIndex] + 1;
         if (((s32*)(hud + 0x168))[playerIndex] >= 10) {
-            ((s32*)(lbl_80529DEC + HUD_HEALTH))[playerIndex] = ((s32*)(lbl_80529DEC + HUD_HEALTH))[playerIndex] + 1;
-            countsOnIncrease = lbl_80529DEC;
+            ((s32*)(gGameSharedState + HUD_HEALTH))[playerIndex] = ((s32*)(gGameSharedState + HUD_HEALTH))[playerIndex] + 1;
+            countsOnIncrease = gGameSharedState;
             for (increaseLinkIndex = 0; increaseLinkIndex < 4; increaseLinkIndex++) {
                 if (increaseLinkIndex != playerIndex && IsPlayerLinked(increaseLinkIndex) && GetPlayerLinkTargetIndex(increaseLinkIndex) == playerIndex) {
                     *(s32*)(countsOnIncrease + increaseLinkIndex * 4 + HUD_HEALTH) = *(s32*)(countsOnIncrease + playerIndex * 4 + HUD_HEALTH);
@@ -1429,16 +1429,16 @@ extern "C" void fn_804253E0(u8* hud, s32 playerIndex) {
             fn_80230EB8(playerIndex, 9);
             ((s16*)(hud + 0x1e8))[playerIndex] = *(s16*)(gMenuSettings + 0x74) * *(s16*)(gMenuSettings + 0x76) + 0x1e;
             ((s32*)(hud + 0x1b8))[playerIndex] = ((s32*)(hud + 0x1a8))[playerIndex];
-            ((s32*)(hud + 0x1a8))[playerIndex] = ((s32*)(lbl_80529DEC + HUD_HEALTH))[playerIndex];
+            ((s32*)(hud + 0x1a8))[playerIndex] = ((s32*)(gGameSharedState + HUD_HEALTH))[playerIndex];
             ((s32*)(hud + 0x1c8))[playerIndex] = fn_80237810(playerIndex);
         }
     } else if (ShownCount1(playerIndex) > (s32)fn_80237774(playerIndex)) {
         s32 playerBit = 1 << playerIndex;
-        lbl_80529DEC[SHARED_FLAG_OFFSET(0x24a)] |= (u8)playerBit;
+        gGameSharedState[SHARED_FLAG_OFFSET(0x24a)] |= (u8)playerBit;
         ((s32*)(hud + 0x168))[playerIndex] = ((s32*)(hud + 0x168))[playerIndex] + 1;
         if (((s32*)(hud + 0x168))[playerIndex] >= 10) {
-            ((s32*)(lbl_80529DEC + HUD_HEALTH))[playerIndex] = ((s32*)(lbl_80529DEC + HUD_HEALTH))[playerIndex] - 1;
-            countsOnDecrease = lbl_80529DEC;
+            ((s32*)(gGameSharedState + HUD_HEALTH))[playerIndex] = ((s32*)(gGameSharedState + HUD_HEALTH))[playerIndex] - 1;
+            countsOnDecrease = gGameSharedState;
             for (decreaseLinkIndex = 0; decreaseLinkIndex < 4; decreaseLinkIndex++) {
                 if (decreaseLinkIndex != playerIndex && IsPlayerLinked(decreaseLinkIndex) && GetPlayerLinkTargetIndex(decreaseLinkIndex) == playerIndex) {
                     *(s32*)(countsOnDecrease + decreaseLinkIndex * 4 + HUD_HEALTH) = *(s32*)(countsOnDecrease + playerIndex * 4 + HUD_HEALTH);
@@ -1449,7 +1449,7 @@ extern "C" void fn_804253E0(u8* hud, s32 playerIndex) {
         }
         ((s16*)(hud + 0x1e8))[playerIndex] = *(s16*)(gMenuSettings + 0x74) * *(s16*)(gMenuSettings + 0x76) + 0x1e;
         ((s32*)(hud + 0x1b8))[playerIndex] = ((s32*)(hud + 0x1a8))[playerIndex];
-        ((s32*)(hud + 0x1a8))[playerIndex] = ((s32*)(lbl_80529DEC + HUD_HEALTH))[playerIndex];
+        ((s32*)(hud + 0x1a8))[playerIndex] = ((s32*)(gGameSharedState + HUD_HEALTH))[playerIndex];
         ((s32*)(hud + 0x1c8))[playerIndex] = fn_80237810(playerIndex);
     } else {
         ((s32*)(hud + 0x168))[playerIndex] = 0;
@@ -1506,7 +1506,7 @@ static inline void HudUpdatePlayer(void* obj, s32 i) {
             }
         }
         if (this_[0x255] & mask) {
-            s32 v = ((HudShownCounts*)lbl_80529DEC)->count108[i];
+            s32 v = ((HudShownCounts*)gGameSharedState)->count108[i];
             if (v > 0x180) {
                 v = 0x180;
             }
@@ -1737,9 +1737,9 @@ static inline BOOL HudBitOn(u8 flags, u8 mask) { return (flags & mask) ? TRUE : 
 
 // Takes a player's counters from the game.
 static inline void HudLoadPlayerCounts(s32 i) {
-    ((HudShownCounts*)lbl_80529DEC)->countD8[i] = fn_80237774(i);
-    ((HudShownCounts*)lbl_80529DEC)->countE8[i] = fn_80236100(i);
-    ((HudShownCounts*)lbl_80529DEC)->count108[i] = fn_802375B0(i);
+    ((HudShownCounts*)gGameSharedState)->countD8[i] = fn_80237774(i);
+    ((HudShownCounts*)gGameSharedState)->countE8[i] = fn_80236100(i);
+    ((HudShownCounts*)gGameSharedState)->count108[i] = fn_802375B0(i);
 }
 
 // Marks whether a player's window is in use.
@@ -1942,16 +1942,16 @@ extern "C" void* fn_80426DEC(u8* this_) {
     *(u8**)(p + 0xf0) = animator;
 
     *(u8**)(p + 4) = hudCtorScreen();
-    setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(p + 4), "main_bat.blo", 0x1100000, *(void**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x4c)));
+    setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(p + 4), "main_bat.blo", 0x1100000, *(void**)(gGameSharedState + SHARED_STATE_OFFSET(0x4c)));
     u8* screens = p;
     for (s32 i = 0; i < 4; i++, screens += 4) {
         *(J2DScreen**)(screens + 8) = new J2DScreen();
-        setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(screens + 8), "main_hubuki.blo", 0x1100000, *(void**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x4c)));
+        setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(screens + 8), "main_hubuki.blo", 0x1100000, *(void**)(gGameSharedState + SHARED_STATE_OFFSET(0x4c)));
         *(J2DScreen**)(screens + 0x2c) = new J2DScreen();
-        setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(screens + 0x2c), "main_diving.blo", 0x1100000, *(void**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x20)));
+        setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(screens + 0x2c), "main_diving.blo", 0x1100000, *(void**)(gGameSharedState + SHARED_STATE_OFFSET(0x20)));
     }
     *(u8**)(p + 0x18) = hudCtorScreen();
-    setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(p + 0x18), "main_bat_ranking.blo", 0x1100000, *(void**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x4c)));
+    setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(p + 0x18), "main_bat_ranking.blo", 0x1100000, *(void**)(gGameSharedState + SHARED_STATE_OFFSET(0x4c)));
 
     GetHeart(*(u8**)(p + 4), 0x5070316c693031ULL)[0xb0] = 0;
     GetHeart(*(u8**)(p + 4), 0x5070326c693031ULL)[0xb0] = 0;

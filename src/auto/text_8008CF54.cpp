@@ -24,7 +24,7 @@ static inline f32 dolsqrtfull(f32 mag) {
     }
 }
 
-extern "C" void fn_8008E364(u32);
+extern "C" void JUTGamePad_CRumble_setEnabled(u32);
 extern "C" u32 fn_8008E4A4(u32);
 extern "C" void JUTGamePad_CRumble_stopMotor(int, int);
 extern "C" void PADControlMotor(s32, u32);
@@ -32,7 +32,7 @@ extern "C" BOOL PADRecalibrate(u32);
 extern "C" int OSGetResetSwitchState(void);
 extern "C" u8 lbl_8053A950;
 extern "C" u8 JUTGamePad_sResetOccurred;
-extern "C" u32 lbl_8053A93C;
+extern "C" u32 JUTGamePad_sResetCallback;
 extern "C" u32 lbl_8053A940;
 extern "C" u32 lbl_8053A954;
 extern "C" u32 JUTGamePad_CRumble_mEnabled;
@@ -268,7 +268,7 @@ extern "C" void JUTGamePad_checkResetCallback(int param_1, int param_2, s64 para
 {
     if (param_3 >= *(s64*)&lbl_8053A948) {
         JUTGamePad_sResetOccurred = 1;
-        u32 func_ptr = lbl_8053A93C;
+        u32 func_ptr = JUTGamePad_sResetCallback;
         lbl_8053A954 = *(s16*)(param_1 + 0x7c);
         if (func_ptr != 0) {
             ((void (*)(int, u32))(func_ptr))(*(s16*)(param_1 + 0x7c), lbl_8053A940);
@@ -333,17 +333,17 @@ extern "C" void JUTGamePad_checkResetSwitch(void)
     if (lbl_8053A950 == 1) {
         JUTGamePad_sResetOccurred = 1;
         lbl_8053A954 = 0xffffffff;
-        if (lbl_8053A93C != 0) {
-            void (*fn)(s32, u32) = (void (*)(s32, u32))lbl_8053A93C;
+        if (JUTGamePad_sResetCallback != 0) {
+            void (*fn)(s32, u32) = (void (*)(s32, u32))JUTGamePad_sResetCallback;
             fn(-1, lbl_8053A940);
         }
     }
     lbl_8053A950 = 0;
 }
 
-extern "C" void fn_8008D8E4(void)
+extern "C" void JUTGamePad_disableRumbleAndRecalibrate(void)
 {
-    fn_8008E364(0);
+    JUTGamePad_CRumble_setEnabled(0);
     fn_8008E4A4(0xf0000000);
 }
 
@@ -636,7 +636,7 @@ extern "C" int fn_8008E328(int param_1)
     return 0;
 }
 
-extern "C" void fn_8008E364(u32 param_1)
+extern "C" void JUTGamePad_CRumble_setEnabled(u32 param_1)
 {
     s32 i;
     for (i = 0; i < 4; i++) {

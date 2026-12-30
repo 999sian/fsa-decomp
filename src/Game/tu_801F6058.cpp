@@ -262,7 +262,7 @@ extern "C" s32 fn_801F6718(void* mgr, u8 b, s32 owner, void* pos, u16 f, u8 g) {
 	return Actor_CreateByID(mgr, 0x53435245, owner, pos, f | (b << 16) | (g << 24), -1, -1);
 }
 
-extern "C" BOOL fn_801F6758(f32* pos, s32 idx, f32 margin) {
+extern "C" BOOL IsOutsideAreaBounds(f32* pos, s32 idx, f32 margin) {
 	char* base = GetAreaManager();
 	f32* r;
 	if (idx < 8) {

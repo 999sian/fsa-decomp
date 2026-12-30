@@ -133,7 +133,7 @@ extern "C" void Actor_PlayJingle(void* p, s32 a);
 extern "C" void Camera_AddFocusPoint(void* view, JGeometry::TVec3<f32>* pos);
 extern u8 lbl_8053AC00;
 extern void* gHud;
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 extern u8 gSaveSlots[];
 extern const f32 lbl_805411C8;
 extern const f32 lbl_805411D4;
@@ -425,7 +425,7 @@ extern "C" void fn_802E2C28(u8* this_) {
             ((Gnl2Self*)this_)->vf30(0xff, 1);
         }
         if (fn_802DE7CC()) {
-            if (!gnl2StageFlag(*(s32*)(lbl_80529DEC + SHARED_STAGE), *(s32*)(lbl_80529DEC + SHARED_STAGE_PART))) {
+            if (!gnl2StageFlag(*(s32*)(gGameSharedState + SHARED_STAGE), *(s32*)(gGameSharedState + SHARED_STAGE_PART))) {
                 Hud_ShowMessage(gHud, 0x341, 0, 0);
             }
         }

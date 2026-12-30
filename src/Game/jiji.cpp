@@ -338,7 +338,7 @@ extern "C" void AreaManager_ShakeRoom(void*,s32,s32,f32,f32);
 extern "C" void* GetParticleSystem();
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*,void*);
 extern u8* gGraphicsMgr;
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 extern u8 gMenuSettings[];
 extern JijiAction lbl_804AEC48[];
 static inline void jijiFace(u8* p,s32 player) {
@@ -489,7 +489,7 @@ extern "C" void fn_8037BC30(u8* p) {
             break;
         }
         *(s32*)(p+0x244)=Talk_GetRequestingPlayer(*(s32*)(p+0x198));
-        if(*(s32*)(lbl_80529DEC+SHARED_STAGE)>=8 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==0)
+        if(*(s32*)(gGameSharedState+SHARED_STAGE)>=8 && *(s32*)(gGameSharedState+SHARED_STAGE_PART)==0)
             *(s32*)(p+0x250)=fn_8037E54C(*(s32*)(p+0x244));
         else if(*(u8*)(gMenuSettings+4)) *(s32*)(p+0x250)=*(s16*)(gMenuSettings+6);
         if(*(s32*)(p+0x244)<0) break;

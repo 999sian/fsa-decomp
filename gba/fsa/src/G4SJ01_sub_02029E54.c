@@ -1,4 +1,3 @@
-/* identical to G4SE01_sub_02029E60 (matched), with its names changed by decompdecomp */
 void G4SJ01_sub_02029C88(int,int);
 void G4SJ01_sub_02029E54(int x,int a,int b,int c,int d){
  int y;

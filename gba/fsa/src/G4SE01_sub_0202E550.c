@@ -1,10 +1,10 @@
 struct SlotE550 {int arg; u8 *data; int entries[10]; int field30; u16 value,delta,target,count; u8 pad[6],active,field43; int field44;};
-extern struct SlotE550 D_03000C64[];
+extern struct SlotE550 gSequenceSlots[];
 u8 G4SE01_sub_0202DFC8(int);
 void G4SE01_sub_0202E550(void){
  int i,j,any;
  for(i=0;i<20;i++){
- struct SlotE550 *s=&D_03000C64[i];
+ struct SlotE550 *s=&gSequenceSlots[i];
  if(!s->active)continue;
  if(!s->count){
  if(s->active==2){G4SE01_sub_0202E728(i);continue;}

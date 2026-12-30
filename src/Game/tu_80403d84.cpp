@@ -155,7 +155,7 @@ struct EC80Row {
 
 extern "C" extern EC80Row gSaveSlots[16];
 extern "C" extern u8* gGameContext;
-extern "C" char lbl_80529DEC[];
+extern "C" char gGameSharedState[];
 extern "C" u8 gMenuSettings[];
 extern u8 gLevelArrowToChoice2[8];
 extern u8 gLevelArrowToChoice0[8];
@@ -665,21 +665,21 @@ static inline void menuSetCursorCheck(u8* self, s32 col, s32 val) {
 	*(f32*)(self + 0x394) = coord[index][0];
 	*(f32*)(self + 0x398) = coord[index][1];
 	{s32 n=*(s32*)(self+0x340),slot=*(s32*)(self+0x348);
-	if(!menuStageSlotSet(n,slot)&&!((u8*)lbl_80529DEC)[SHARED_FLAG_OFFSET(0x254)])*(s32*)(self+0x388)=val;}
+	if(!menuStageSlotSet(n,slot)&&!((u8*)gGameSharedState)[SHARED_FLAG_OFFSET(0x254)])*(s32*)(self+0x388)=val;}
 }
 extern "C" void fn_8040F480(u8* self) {
 u8 mode=0;
 *(s32*)(self+MAP_OFFSET(0x668))=6;
 fn_8042EB24(lbl_8053AEC4);fn_8037AA58();
-u8* gs=(u8*)lbl_80529DEC;
+u8* gs=(u8*)gGameSharedState;
 switch((int)gs[SHARED_STATE_OFFSET(0x237)]){
 case 5:case 9:
-*(s32*)(self+0x348)=*(s32*)(lbl_80529DEC+SHARED_STAGE_PART);*(s32*)(self+0x340)=*(s32*)(lbl_80529DEC+SHARED_STAGE);
+*(s32*)(self+0x348)=*(s32*)(gGameSharedState+SHARED_STAGE_PART);*(s32*)(self+0x340)=*(s32*)(gGameSharedState+SHARED_STAGE);
 if(!(((u8*)gSaveSlots)[gSaveSlots[0].selfIndex*0xc8+0x85]&2))mode=2;else mode=0;break;
-case 6:*(s32*)(self+0x348)=*(s32*)(lbl_80529DEC+SHARED_STAGE_PART);*(s32*)(self+0x340)=*(s32*)(lbl_80529DEC+SHARED_STAGE);mode=2;break;
-case 7:*(s32*)(self+0x348)=*(s32*)(lbl_80529DEC+SHARED_STAGE_PART);*(s32*)(self+0x340)=*(s32*)(lbl_80529DEC+SHARED_STAGE);mode=1;break;
+case 6:*(s32*)(self+0x348)=*(s32*)(gGameSharedState+SHARED_STAGE_PART);*(s32*)(self+0x340)=*(s32*)(gGameSharedState+SHARED_STAGE);mode=2;break;
+case 7:*(s32*)(self+0x348)=*(s32*)(gGameSharedState+SHARED_STAGE_PART);*(s32*)(self+0x340)=*(s32*)(gGameSharedState+SHARED_STAGE);mode=1;break;
 }
-if(!((u8*)lbl_80529DEC)[SHARED_FLAG_OFFSET(0x23f)]){
+if(!((u8*)gGameSharedState)[SHARED_FLAG_OFFSET(0x23f)]){
 fn_80404D70(self);
 if(gs[SHARED_STATE_OFFSET(0x237)]==5&&mode==0){
 if(fn_803B8EBC(7))*(s32*)(self+0x340)=0;else{
@@ -943,17 +943,17 @@ extern "C" void fn_804108B4(u8* self) {
 			*(f32*)(self + 0x400) = 0.0f;
 		}
 	}
-	if (((u8*)lbl_80529DEC)[SHARED_FLAG_OFFSET(0x23f)]) {
+	if (((u8*)gGameSharedState)[SHARED_FLAG_OFFSET(0x23f)]) {
 		Menu_AnimateIndicators(self);
 	} else if (*(u32*)(self + 0x38c) & 0x10) {
 		Menu_AnimateIndicators(self);
 	}
 	if (*(s32*)(self + 0x350) == 0x16) {
 		*(s32*)(self + MAP_OFFSET(0x668)) = 7;
-		lbl_80529DEC[SHARED_FLAG_OFFSET(0x242)] = 0;
+		gGameSharedState[SHARED_FLAG_OFFSET(0x242)] = 0;
 		*(u8*)(gMsgMgr + 0xe9) = 0;
 		*(s32*)(gMsgMgr + 0x44) = 0;
-		lbl_80529DEC[SHARED_FLAG_OFFSET(0x242)] = 0;
+		gGameSharedState[SHARED_FLAG_OFFSET(0x242)] = 0;
 	}
 	if (self[MAP_OFFSET(0x65d)]) {
 		u8* q;
@@ -1134,7 +1134,7 @@ struct SoundHolder {
 };
 
 u8 fn_80404270(void* self, s32 idx) {
-	if (!((u8*)lbl_80529DEC)[SHARED_FLAG_OFFSET(0x23f)] && gGameContext[0x7e] && !((u8*)self)[MAP_OFFSET(0x656)] && !fn_804045F8(self, idx)) {
+	if (!((u8*)gGameSharedState)[SHARED_FLAG_OFFSET(0x23f)] && gGameContext[0x7e] && !((u8*)self)[MAP_OFFSET(0x656)] && !fn_804045F8(self, idx)) {
 		if (idx == 0) {
 			if (EC80Bit28(idx, 1)) goto found;
 		}
@@ -1412,16 +1412,16 @@ extern "C" void fn_80411230(u8* self) {
 		x = ((f32)lbl_8048C9DC[*(s32*)(self + 0x340)].x -
 		     ((f32*)getBounds__7J2DPaneFv((*(Screen411**)(self + 0x10))->search(0x4E646174613036ULL)))[0]) - w * lbl_805438C8;
 		(*(Screen411**)(self + 0x10))->search(0x507068753031ULL)->move(x, y);
-	} else if (slot == 10 && *(s32*)(self + 0x348) == 2 && *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x120)) < 7 &&
-	           !Tu411SlotDone(*(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x120))) && Tu411ShowState(*(s32*)(self + 0x350))) {
+	} else if (slot == 10 && *(s32*)(self + 0x348) == 2 && *(s32*)(gGameSharedState + SHARED_STATE_OFFSET(0x120)) < 7 &&
+	           !Tu411SlotDone(*(s32*)(gGameSharedState + SHARED_STATE_OFFSET(0x120))) && Tu411ShowState(*(s32*)(self + 0x350))) {
 		if ((*(Screen411**)(self + 0x10))->search(0x507068753031ULL)->visible == 0) {
 			(*(Screen411**)(self + 0x10))->search(0x507068753031ULL)->show();
 		}
 		(*(Screen411**)(self + 0x10))->search(0x507068753031ULL)->setAlpha((int)((f32)self[MAP_OFFSET(0x65b)] * *(f32*)(self + 0x3fc)));
-		s32 sy = *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x120));
+		s32 sy = *(s32*)(gGameSharedState + SHARED_STATE_OFFSET(0x120));
 		Pane411* p = (*(Screen411**)(self + 0x10))->search(0x507068753031ULL);
 		f32 h = p->y1 - p->y0;
-		s32 sx = *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x120));
+		s32 sx = *(s32*)(gGameSharedState + SHARED_STATE_OFFSET(0x120));
 		p = (*(Screen411**)(self + 0x10))->search(0x507068753031ULL);
 		posX = p->x1 - p->x0;
 		x = ((f32)lbl_8048C9DC[sy].y -
@@ -1610,7 +1610,7 @@ extern "C" void fn_80409330(u8* self) {
 	}
 }
 
-extern "C" char lbl_80529DEC[];
+extern "C" char gGameSharedState[];
 // Menu state 20: plays two cues on the four player sound holders (frames 1 and 26), then after
 // 36 frames (or at once when skipping) stores the chosen stage and part in the shared state.
 // A stage's final part (part 2, or part 1 of stage 7) is redirected to stage 10 part 2. Also
@@ -1646,20 +1646,20 @@ extern "C" void StateMenu_CommitStageSelection(void* menu) {
 	}
 	if (*(s16*)((char*)menu + 0x41e) >= 0x24 || *(u8*)((char*)menu + MAP_OFFSET(0x663)) != 0) {
 		stage = *(s32*)((char*)menu + 0x340);
-		*(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x120)) = stage;
-		*(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x124)) = *(s32*)((char*)menu + 0x348);
+		*(s32*)(gGameSharedState + SHARED_STATE_OFFSET(0x120)) = stage;
+		*(s32*)(gGameSharedState + SHARED_STATE_OFFSET(0x124)) = *(s32*)((char*)menu + 0x348);
 		if ((stage == 0 && *(s32*)((char*)menu + 0x348) == 2) || (stage == 1 && *(s32*)((char*)menu + 0x348) == 2) ||
 			(stage == 2 && *(s32*)((char*)menu + 0x348) == 2) || (stage == 3 && *(s32*)((char*)menu + 0x348) == 2) ||
 			(stage == 4 && *(s32*)((char*)menu + 0x348) == 2) || (stage == 5 && *(s32*)((char*)menu + 0x348) == 2) ||
 			(stage == 6 && *(s32*)((char*)menu + 0x348) == 2) || (stage == 7 && *(s32*)((char*)menu + 0x348) == 1)) {
 			*(s32*)((char*)menu + 0x340) = 10;
 			*(s32*)((char*)menu + 0x348) = 2;
-			*(u8*)(lbl_80529DEC + SHARED_FLAG_OFFSET(0x24b)) = 0;
+			*(u8*)(gGameSharedState + SHARED_FLAG_OFFSET(0x24b)) = 0;
 		}
-		*(s32*)(lbl_80529DEC + SHARED_STAGE) = *(s32*)((char*)menu + 0x340);
+		*(s32*)(gGameSharedState + SHARED_STAGE) = *(s32*)((char*)menu + 0x340);
 		stage = *(s32*)((char*)menu + 0x340);
 		part = *(s32*)((char*)menu + 0x348);
-		*(s32*)(lbl_80529DEC + SHARED_STAGE_PART) = part;
+		*(s32*)(gGameSharedState + SHARED_STAGE_PART) = part;
 		if (stage < 0 || stage > 7) {
 			cleared = 0;
 		} else if (part < 0 || part > 3) {
@@ -1673,9 +1673,9 @@ extern "C" void StateMenu_CommitStageSelection(void* menu) {
 			cleared = (-cleared | cleared) >> 31;
 		}
 		if ((s32)cleared != 0) {
-			*(u8*)(lbl_80529DEC + SHARED_FLAG_OFFSET(0x254)) = 1;
+			*(u8*)(gGameSharedState + SHARED_FLAG_OFFSET(0x254)) = 1;
 		} else {
-			*(u8*)(lbl_80529DEC + SHARED_FLAG_OFFSET(0x254)) = 0;
+			*(u8*)(gGameSharedState + SHARED_FLAG_OFFSET(0x254)) = 0;
 		}
 		*(s32*)((char*)menu + 0x350) = 0x16;
 	}
@@ -1862,7 +1862,7 @@ else{*(f32*)(self+0x394)+=speed*dx/dist;*(f32*)(self+0x398)+=speed*dy/dist;u32 i
 if(*(f32*)(self+0x394)==tx)*(s32*)(self+0x360)=16;
 else{f32 angle=JMath::atanTable_.atan2_(-dx,-dy);angle*=10430.378f;u16 a=(s32)angle;if(a<0x2000||a>=0xe000)*(s32*)(self+0x360)=24;else if(a>=0x2000&&a<0x6000)*(s32*)(self+0x360)=8;else if(a>=0x6000&&a<=0xa000)*(s32*)(self+0x360)=16;else *(s32*)(self+0x360)=0;}}
 if(*(s32*)(self+0x340)<=7&&*(f32*)(self+0x394)==tx)fn_804054B8((T5B10*)self);else if((*(J2DPane**)(self+0x10))->search(0x004e646174613130ULL)->isVisible())(*(J2DPane**)(self+0x10))->search(0x004e646174613130ULL)->hide();
-if(self[0x40c]){if(Pad_IsRepeated(gPadState,8,-1)){--*(s32*)(self+0x348);if(*(s32*)(self+0x348)<0)*(s32*)(self+0x348)=3;*(s32*)(self+0x34c)=*(s32*)(self+0x348);{if(self[MAP_OFFSET(0x65e)]==1){(*(Obj240**)(self+0x120))->f22=0;(*(Obj240**)(self+0x120))->f26=0;(*(Obj240**)(self+0x124))->f26=0;self[MAP_OFFSET(0x65e)]=0;}PlayMenuSound(gSoundMgr,38,-1);}}else if(Pad_IsRepeated(gPadState,4,-1)){++*(s32*)(self+0x348);if(*(s32*)(self+0x348)>=4)*(s32*)(self+0x348)=0;*(s32*)(self+0x34c)=*(s32*)(self+0x348);{if(self[MAP_OFFSET(0x65e)]==1){(*(Obj240**)(self+0x120))->f22=0;(*(Obj240**)(self+0x120))->f26=0;(*(Obj240**)(self+0x124))->f26=0;self[MAP_OFFSET(0x65e)]=0;}PlayMenuSound(gSoundMgr,38,-1);}}else if(Pad_IsTriggered(gPadState,0x1000,-1)){if(gGameContext[0x7e]==1){lbl_80529DEC[SHARED_STATE_OFFSET(0x237)]=4;*(s32*)(self+MAP_OFFSET(0x668))=4;*(s32*)(lbl_80529DEC+SHARED_STAGE)=*(s32*)(self+0x340);*(s32*)(lbl_80529DEC+SHARED_STAGE_PART)=*(s32*)(self+0x348);PlayMenuSound(gSoundMgr,11,-1);}}else if(Pad_IsTriggered(gPadState,0x100,-1)){*(f32*)(self+0x394)=tx;f32 zero=lbl_80543898;*(f32*)(self+0x398)=ty;PaneState_MoveFromCenter(*(void**)(self+0x120),zero,zero);for(int i=0;i<2;i++){PaneRef* ref=*(PaneRef**)(self+0x120+i*4);ref->pane->setAlpha(ref->alpha);}if(*(s32*)(self+0x340)!=8 && *(s32*)(self+0x340)!=9 && *(s32*)(self+0x340)!=10 && *(s32*)(self+0x340)!=11 && *(s32*)(self+0x340)!=12){char name[11];snprintf(name,11,sPictureFormat,*(s32*)(self+0x340)+1,*(s32*)(self+0x348)+1);resource=loadMenuPicture(name);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->remove((u8)0);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->append(resource,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->setBlendRatio(lbl_80543898,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->remove((u8)0);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->append(resource,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->setBlendRatio(lbl_80543898,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC);FormatMessageAndMeasure(self+MAP_LEVEL_TEXT(0),sLevelTexts0[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+MAP_LEVEL_TEXT(1),sLevelTexts1[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+MAP_LEVEL_TEXT(2),sLevelTexts2[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+MAP_LEVEL_TEXT(3),sLevelTexts3[*(s32*)(self+0x340)],0,0,0);}self[MAP_OFFSET(0x65e)]=1;Sound_StopBgm(gSoundMgr,10);*(s16*)(self+0x41e)=0;(*(J2DPane**)(self+0x10))->search(0x004e646174613130ULL)->hide();*(s32*)(self+0x350)=20;PlayMenuSound(gSoundMgr,11,-1);}else if(Pad_IsTriggered(gPadState,0x200,-1)){if(self[MAP_OFFSET(0x663)]){if(self[MAP_OFFSET(0x663)]==0){for(int i=0;i<2;i++){u8* e=*(u8**)(self+0x308+i*4);if(e){*(u32*)(e+0xf4)|=1;*(s32*)(e+0x24)=1;*(void**)(self+0x308+i*4)=0;}}}self[MAP_OFFSET(0x663)]=0;*(f32*)(self+0x39c)=0.0f;}fn_804049DC(self);}}else{if(Pad_IsRepeated(gPadState,8,-1)){if(*(s32*)(self+0x340)<=7){int enabled;if(gGameContext[0x7e]){enabled=((u8)(1<<*(s32*)(self+0x340))&gSaveSlots[gSaveSlots[0].selfIndex].field7a)!=0;}else enabled=0;if(enabled)LevelSelect_MoveCursorByArrow(self,0);else fn_80405B10((T5B10*)self,0);}else{--*(s32*)(self+0x348);*(s32*)(self+0x34c)=*(s32*)(self+0x348);if(*(s32*)(self+0x348)<0){*(s32*)(self+0x348)=0;*(s32*)(self+0x34c)=*(s32*)(self+0x348);}else {if(self[MAP_OFFSET(0x65e)]==1){(*(Obj240**)(self+0x120))->f22=0;(*(Obj240**)(self+0x120))->f26=0;(*(Obj240**)(self+0x124))->f26=0;self[MAP_OFFSET(0x65e)]=0;}PlayMenuSound(gSoundMgr,38,-1);}}}else if(Pad_IsRepeated(gPadState,4,-1)){if(*(s32*)(self+0x340)<=7){int enabled;if(gGameContext[0x7e]){enabled=((u8)(1<<*(s32*)(self+0x340))&gSaveSlots[gSaveSlots[0].selfIndex].field7a)!=0;}else enabled=0;if(enabled)LevelSelect_MoveCursorByArrow(self,2);else fn_80405B10((T5B10*)self,2);}else{++*(s32*)(self+0x348);*(s32*)(self+0x34c)=*(s32*)(self+0x348);if(*(s32*)(self+0x348)>=4){*(s32*)(self+0x348)=3;*(s32*)(self+0x34c)=*(s32*)(self+0x348);}else {if(self[MAP_OFFSET(0x65e)]==1){(*(Obj240**)(self+0x120))->f22=0;(*(Obj240**)(self+0x120))->f26=0;(*(Obj240**)(self+0x124))->f26=0;self[MAP_OFFSET(0x65e)]=0;}PlayMenuSound(gSoundMgr,38,-1);}}}else if(Pad_IsRepeated(gPadState,1,-1)){if(*(s32*)(self+0x340)<=7){int enabled;if(gGameContext[0x7e]){enabled=((u8)(1<<*(s32*)(self+0x340))&gSaveSlots[gSaveSlots[0].selfIndex].field7a)!=0;}else enabled=0;if(enabled)LevelSelect_MoveCursorByArrow(self,3);else fn_80405B10((T5B10*)self,3);}}else if(Pad_IsRepeated(gPadState,2,-1)){if(*(s32*)(self+0x340)<=7){int enabled;if(gGameContext[0x7e]){enabled=((u8)(1<<*(s32*)(self+0x340))&gSaveSlots[gSaveSlots[0].selfIndex].field7a)!=0;}else enabled=0;if(enabled)LevelSelect_MoveCursorByArrow(self,1);else fn_80405B10((T5B10*)self,1);}}else if(Pad_IsTriggered(gPadState,0x1000,-1)){if(gGameContext[0x7e]==1){lbl_80529DEC[SHARED_STATE_OFFSET(0x237)]=4;*(s32*)(self+MAP_OFFSET(0x668))=4;*(s32*)(lbl_80529DEC+SHARED_STAGE)=*(s32*)(self+0x340);*(s32*)(lbl_80529DEC+SHARED_STAGE_PART)=*(s32*)(self+0x348);PlayMenuSound(gSoundMgr,11,-1);}}else if(Pad_IsTriggered(gPadState,0x100,-1)){*(f32*)(self+0x394)=tx;f32 zero=lbl_80543898;*(f32*)(self+0x398)=ty;PaneState_MoveFromCenter(*(void**)(self+0x120),zero,zero);for(int i=0;i<2;i++){PaneRef* ref=*(PaneRef**)(self+0x120+i*4);ref->pane->setAlpha(ref->alpha);}if(*(s32*)(self+0x340)!=8 && *(s32*)(self+0x340)!=9 && *(s32*)(self+0x340)!=10 && *(s32*)(self+0x340)!=11 && *(s32*)(self+0x340)!=12){char name[11];snprintf(name,11,sPictureFormat,*(s32*)(self+0x340)+1,*(s32*)(self+0x348)+1);resource=loadMenuPicture(name);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->remove((u8)0);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->append(resource,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->setBlendRatio(lbl_80543898,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->remove((u8)0);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->append(resource,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->setBlendRatio(lbl_80543898,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC);FormatMessageAndMeasure(self+MAP_LEVEL_TEXT(0),sLevelTexts0[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+MAP_LEVEL_TEXT(1),sLevelTexts1[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+MAP_LEVEL_TEXT(2),sLevelTexts2[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+MAP_LEVEL_TEXT(3),sLevelTexts3[*(s32*)(self+0x340)],0,0,0);}self[MAP_OFFSET(0x65e)]=1;Sound_StopBgm(gSoundMgr,10);*(s16*)(self+0x41e)=0;(*(J2DPane**)(self+0x10))->search(0x004e646174613130ULL)->hide();*(s32*)(self+0x350)=20;PlayMenuSound(gSoundMgr,11,-1);}else if(Pad_IsTriggered(gPadState,0x200,-1)){if(self[MAP_OFFSET(0x663)]){for(int i=0;i<2;i++){u8* e=*(u8**)(self+0x308+i*4);if(e){*(u32*)(e+0xf4)|=1;*(s32*)(e+0x24)=1;*(void**)(self+0x308+i*4)=0;}}self[MAP_OFFSET(0x663)]=0;*(f32*)(self+0x39c)=0.0f;}fn_80404648((MenuPanes*)self);}}
+if(self[0x40c]){if(Pad_IsRepeated(gPadState,8,-1)){--*(s32*)(self+0x348);if(*(s32*)(self+0x348)<0)*(s32*)(self+0x348)=3;*(s32*)(self+0x34c)=*(s32*)(self+0x348);{if(self[MAP_OFFSET(0x65e)]==1){(*(Obj240**)(self+0x120))->f22=0;(*(Obj240**)(self+0x120))->f26=0;(*(Obj240**)(self+0x124))->f26=0;self[MAP_OFFSET(0x65e)]=0;}PlayMenuSound(gSoundMgr,38,-1);}}else if(Pad_IsRepeated(gPadState,4,-1)){++*(s32*)(self+0x348);if(*(s32*)(self+0x348)>=4)*(s32*)(self+0x348)=0;*(s32*)(self+0x34c)=*(s32*)(self+0x348);{if(self[MAP_OFFSET(0x65e)]==1){(*(Obj240**)(self+0x120))->f22=0;(*(Obj240**)(self+0x120))->f26=0;(*(Obj240**)(self+0x124))->f26=0;self[MAP_OFFSET(0x65e)]=0;}PlayMenuSound(gSoundMgr,38,-1);}}else if(Pad_IsTriggered(gPadState,0x1000,-1)){if(gGameContext[0x7e]==1){gGameSharedState[SHARED_STATE_OFFSET(0x237)]=4;*(s32*)(self+MAP_OFFSET(0x668))=4;*(s32*)(gGameSharedState+SHARED_STAGE)=*(s32*)(self+0x340);*(s32*)(gGameSharedState+SHARED_STAGE_PART)=*(s32*)(self+0x348);PlayMenuSound(gSoundMgr,11,-1);}}else if(Pad_IsTriggered(gPadState,0x100,-1)){*(f32*)(self+0x394)=tx;f32 zero=lbl_80543898;*(f32*)(self+0x398)=ty;PaneState_MoveFromCenter(*(void**)(self+0x120),zero,zero);for(int i=0;i<2;i++){PaneRef* ref=*(PaneRef**)(self+0x120+i*4);ref->pane->setAlpha(ref->alpha);}if(*(s32*)(self+0x340)!=8 && *(s32*)(self+0x340)!=9 && *(s32*)(self+0x340)!=10 && *(s32*)(self+0x340)!=11 && *(s32*)(self+0x340)!=12){char name[11];snprintf(name,11,sPictureFormat,*(s32*)(self+0x340)+1,*(s32*)(self+0x348)+1);resource=loadMenuPicture(name);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->remove((u8)0);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->append(resource,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->setBlendRatio(lbl_80543898,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->remove((u8)0);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->append(resource,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->setBlendRatio(lbl_80543898,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC);FormatMessageAndMeasure(self+MAP_LEVEL_TEXT(0),sLevelTexts0[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+MAP_LEVEL_TEXT(1),sLevelTexts1[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+MAP_LEVEL_TEXT(2),sLevelTexts2[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+MAP_LEVEL_TEXT(3),sLevelTexts3[*(s32*)(self+0x340)],0,0,0);}self[MAP_OFFSET(0x65e)]=1;Sound_StopBgm(gSoundMgr,10);*(s16*)(self+0x41e)=0;(*(J2DPane**)(self+0x10))->search(0x004e646174613130ULL)->hide();*(s32*)(self+0x350)=20;PlayMenuSound(gSoundMgr,11,-1);}else if(Pad_IsTriggered(gPadState,0x200,-1)){if(self[MAP_OFFSET(0x663)]){if(self[MAP_OFFSET(0x663)]==0){for(int i=0;i<2;i++){u8* e=*(u8**)(self+0x308+i*4);if(e){*(u32*)(e+0xf4)|=1;*(s32*)(e+0x24)=1;*(void**)(self+0x308+i*4)=0;}}}self[MAP_OFFSET(0x663)]=0;*(f32*)(self+0x39c)=0.0f;}fn_804049DC(self);}}else{if(Pad_IsRepeated(gPadState,8,-1)){if(*(s32*)(self+0x340)<=7){int enabled;if(gGameContext[0x7e]){enabled=((u8)(1<<*(s32*)(self+0x340))&gSaveSlots[gSaveSlots[0].selfIndex].field7a)!=0;}else enabled=0;if(enabled)LevelSelect_MoveCursorByArrow(self,0);else fn_80405B10((T5B10*)self,0);}else{--*(s32*)(self+0x348);*(s32*)(self+0x34c)=*(s32*)(self+0x348);if(*(s32*)(self+0x348)<0){*(s32*)(self+0x348)=0;*(s32*)(self+0x34c)=*(s32*)(self+0x348);}else {if(self[MAP_OFFSET(0x65e)]==1){(*(Obj240**)(self+0x120))->f22=0;(*(Obj240**)(self+0x120))->f26=0;(*(Obj240**)(self+0x124))->f26=0;self[MAP_OFFSET(0x65e)]=0;}PlayMenuSound(gSoundMgr,38,-1);}}}else if(Pad_IsRepeated(gPadState,4,-1)){if(*(s32*)(self+0x340)<=7){int enabled;if(gGameContext[0x7e]){enabled=((u8)(1<<*(s32*)(self+0x340))&gSaveSlots[gSaveSlots[0].selfIndex].field7a)!=0;}else enabled=0;if(enabled)LevelSelect_MoveCursorByArrow(self,2);else fn_80405B10((T5B10*)self,2);}else{++*(s32*)(self+0x348);*(s32*)(self+0x34c)=*(s32*)(self+0x348);if(*(s32*)(self+0x348)>=4){*(s32*)(self+0x348)=3;*(s32*)(self+0x34c)=*(s32*)(self+0x348);}else {if(self[MAP_OFFSET(0x65e)]==1){(*(Obj240**)(self+0x120))->f22=0;(*(Obj240**)(self+0x120))->f26=0;(*(Obj240**)(self+0x124))->f26=0;self[MAP_OFFSET(0x65e)]=0;}PlayMenuSound(gSoundMgr,38,-1);}}}else if(Pad_IsRepeated(gPadState,1,-1)){if(*(s32*)(self+0x340)<=7){int enabled;if(gGameContext[0x7e]){enabled=((u8)(1<<*(s32*)(self+0x340))&gSaveSlots[gSaveSlots[0].selfIndex].field7a)!=0;}else enabled=0;if(enabled)LevelSelect_MoveCursorByArrow(self,3);else fn_80405B10((T5B10*)self,3);}}else if(Pad_IsRepeated(gPadState,2,-1)){if(*(s32*)(self+0x340)<=7){int enabled;if(gGameContext[0x7e]){enabled=((u8)(1<<*(s32*)(self+0x340))&gSaveSlots[gSaveSlots[0].selfIndex].field7a)!=0;}else enabled=0;if(enabled)LevelSelect_MoveCursorByArrow(self,1);else fn_80405B10((T5B10*)self,1);}}else if(Pad_IsTriggered(gPadState,0x1000,-1)){if(gGameContext[0x7e]==1){gGameSharedState[SHARED_STATE_OFFSET(0x237)]=4;*(s32*)(self+MAP_OFFSET(0x668))=4;*(s32*)(gGameSharedState+SHARED_STAGE)=*(s32*)(self+0x340);*(s32*)(gGameSharedState+SHARED_STAGE_PART)=*(s32*)(self+0x348);PlayMenuSound(gSoundMgr,11,-1);}}else if(Pad_IsTriggered(gPadState,0x100,-1)){*(f32*)(self+0x394)=tx;f32 zero=lbl_80543898;*(f32*)(self+0x398)=ty;PaneState_MoveFromCenter(*(void**)(self+0x120),zero,zero);for(int i=0;i<2;i++){PaneRef* ref=*(PaneRef**)(self+0x120+i*4);ref->pane->setAlpha(ref->alpha);}if(*(s32*)(self+0x340)!=8 && *(s32*)(self+0x340)!=9 && *(s32*)(self+0x340)!=10 && *(s32*)(self+0x340)!=11 && *(s32*)(self+0x340)!=12){char name[11];snprintf(name,11,sPictureFormat,*(s32*)(self+0x340)+1,*(s32*)(self+0x348)+1);resource=loadMenuPicture(name);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->remove((u8)0);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->append(resource,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3031ULL))->setBlendRatio(lbl_80543898,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->remove((u8)0);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->append(resource,lbl_805438BC);((J2DPicture*)(*(J2DPane**)(self+0x10))->search(0x0050706c616e3032ULL))->setBlendRatio(lbl_80543898,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC,lbl_805438BC);FormatMessageAndMeasure(self+MAP_LEVEL_TEXT(0),sLevelTexts0[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+MAP_LEVEL_TEXT(1),sLevelTexts1[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+MAP_LEVEL_TEXT(2),sLevelTexts2[*(s32*)(self+0x340)],0,0,0);FormatMessageAndMeasure(self+MAP_LEVEL_TEXT(3),sLevelTexts3[*(s32*)(self+0x340)],0,0,0);}self[MAP_OFFSET(0x65e)]=1;Sound_StopBgm(gSoundMgr,10);*(s16*)(self+0x41e)=0;(*(J2DPane**)(self+0x10))->search(0x004e646174613130ULL)->hide();*(s32*)(self+0x350)=20;PlayMenuSound(gSoundMgr,11,-1);}else if(Pad_IsTriggered(gPadState,0x200,-1)){if(self[MAP_OFFSET(0x663)]){for(int i=0;i<2;i++){u8* e=*(u8**)(self+0x308+i*4);if(e){*(u32*)(e+0xf4)|=1;*(s32*)(e+0x24)=1;*(void**)(self+0x308+i*4)=0;}}self[MAP_OFFSET(0x663)]=0;*(f32*)(self+0x39c)=0.0f;}fn_80404648((MenuPanes*)self);}}
 if(self[MAP_OFFSET(0x663)]){*(s16*)(self+0x434)+=0x200;*(s16*)(self+0x436)+=0x400;*(f32*)(self+0x3a0)=15.0f*JMASinShort(*(s16*)(self+0x434));*(f32*)(self+0x3a4)=5.0f*JMASinShort(*(s16*)(self+0x436));u32 id=0x400e3;(*(SoundHolder**)(self+0x2c8))->play(&id);}
 }
 
@@ -2944,7 +2944,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	*(u8**)self = lbl_804B1288;
 	__construct_array(self + 0x310, (void*)__ct__Q28JUtility6TColorFv, 0, 4, 6);
 	__construct_array(self + 0x328, (void*)__ct__Q28JUtility6TColorFv, 0, 4, 6);
-	g = (u8*)lbl_80529DEC;
+	g = (u8*)gGameSharedState;
 	lbl_8053ADF8 = self;
 	g[SHARED_FLAG_OFFSET(0x23f)] = 0;
 	self[0x40c] = 0;
@@ -2953,10 +2953,10 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	OSReport(sHeapCheckText, (f32)(s32)heap->getFreeSize() / 1024.0f, total);
 
 	*(MenuPointerObj**)(self + 4) = new MenuPointerObj();
-	*(MenuCardObj**)(self + 8) = new MenuCardObj(*(void**)((u8*)lbl_80529DEC + SHARED_STATE_OFFSET(0x34)), 0);
+	*(MenuCardObj**)(self + 8) = new MenuCardObj(*(void**)((u8*)gGameSharedState + SHARED_STATE_OFFSET(0x34)), 0);
 
 	*(J2DScreen**)(self + 0xc) = new J2DScreen();
-	arc = (u8*)lbl_80529DEC;
+	arc = (u8*)gGameSharedState;
 	(*(J2DScreen**)(self + 0xc))->setPriority(lbl_805439A0, 0x1100000, *(JKRArchive**)(arc + SHARED_STATE_OFFSET(0x34)));
 	OSInitFastCast();
 	*(void**)(self + 0x1c) = J2DAnmLoaderDataBase::load(JKRFileLoader::getGlbResource(lbl_805439A8, *(JKRFileLoader**)(arc + SHARED_STATE_OFFSET(0x34))));
@@ -2969,7 +2969,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	*(J2DScreen**)(self + 0x14) = new J2DScreen();
 	(*(J2DScreen**)(self + 0x14))->setPriority(sTenScreen, 0x1100000, *(JKRArchive**)(arc + SHARED_STATE_OFFSET(0x34)));
 	*(J2DScreen**)(self + 0x18) = new J2DScreen();
-	(*(J2DScreen**)(self + 0x18))->setPriority(sMessageScreen, 0x1100000, *(JKRArchive**)((u8*)lbl_80529DEC + SHARED_STATE_OFFSET(0x20)));
+	(*(J2DScreen**)(self + 0x18))->setPriority(sMessageScreen, 0x1100000, *(JKRArchive**)((u8*)gGameSharedState + SHARED_STATE_OFFSET(0x20)));
 
 	(*(J2DPane**)(self + 0x10))->search(0x004e646174613130ULL)->hide();
 	(*(J2DPane**)(self + 0x10))->search(0x506c693031ULL)->hide();
@@ -3295,8 +3295,8 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	}
 	*(s32*)(self + 0x30c) = 0;
 	*(s32*)(self + 0x308) = 0;
-	*(s32*)(self + 0x348) = *(s32*)((u8*)lbl_80529DEC + SHARED_STAGE_PART);
-	*(s32*)(self + 0x340) = *(s32*)((u8*)lbl_80529DEC + SHARED_STAGE);
+	*(s32*)(self + 0x348) = *(s32*)((u8*)gGameSharedState + SHARED_STAGE_PART);
+	*(s32*)(self + 0x340) = *(s32*)((u8*)gGameSharedState + SHARED_STAGE);
 	self[0x438] = 0;
 	self[0x456] = 0;
 	*(f32*)(self + 0x3a8) = 1.0f;
@@ -3521,7 +3521,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	}
 	fn_80408F38(self, 0.0f);
 
-	g2 = (u8*)lbl_80529DEC;
+	g2 = (u8*)gGameSharedState;
 	prev = *(s32*)(g2 + SHARED_STATE_OFFSET(0x1c0));
 	if (prev != 0 && prev != (s32)(*(JKRHeap**)(g + 8))->getTotalFreeSize()) {
 		prev = *(s32*)(g2 + SHARED_STATE_OFFSET(0x1c0));
@@ -3917,7 +3917,7 @@ extern "C" void fn_804069E8(u8* menu) {
     u8* slot;
     s32 row;
     if (currentRow == 10 && *(s32*)(menu + 0x348) == 2) {
-        row = *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x120));
+        row = *(s32*)(gGameSharedState + SHARED_STATE_OFFSET(0x120));
     } else {
         row = currentRow;
     }
@@ -4064,7 +4064,7 @@ struct StyleHelper {
   s=idx3%3;
   if(s<0||s>=3) return 255;
   s32 offset=g*3;
-  u8* row=(u8*)lbl_80529DEC+offset;
+  u8* row=(u8*)gGameSharedState+offset;
   return row[s+SHARED_STATE_OFFSET(0x1fc)];
  }
 };
@@ -4379,10 +4379,10 @@ extern "C" void fn_8040D3D0(u8* self) {
 		menu->state = 14;
 	} else if (Pad_IsTriggered(gPadState, 0x1000, -1)) {
 		if (gGameContext[0x7e] == 1) {
-			lbl_80529DEC[SHARED_STATE_OFFSET(0x237)] = 3;
+			gGameSharedState[SHARED_STATE_OFFSET(0x237)] = 3;
 			menu->result = MENU_RESULT_LEAVE;
-			*(s32*)(lbl_80529DEC + SHARED_STAGE) = menu->selection;
-			*(s32*)(lbl_80529DEC + SHARED_STAGE_PART) = menu->subSelection;
+			*(s32*)(gGameSharedState + SHARED_STAGE) = menu->selection;
+			*(s32*)(gGameSharedState + SHARED_STAGE_PART) = menu->subSelection;
 			PlayMenuSound(gSoundMgr, MENU_SOUND_CONFIRM, -1);
 		}
 	} else if (Pad_IsTriggered(gPadState, 0x200, -1)) {

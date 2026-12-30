@@ -1,9 +1,8 @@
-/* identical to G4SE01_sub_0202DFC8 (matched), with its names changed by decompdecomp */
 int G4SP01_sub_0202D6E0(u8 **);
 extern void G4SP01__call_via_r7(void);
-extern void G4SJ01_sub_0202E300(void);
+extern void G4SP01__call_via_r2(void);
 extern void _call_via_r7(void) __attribute__((alias("G4SP01__call_via_r7")));
-extern void _call_via_r2(void) __attribute__((alias("G4SJ01_sub_0202E300")));
+extern void _call_via_r2(void) __attribute__((alias("G4SP01__call_via_r2")));
 struct Player {int a;u8 *base;struct T *tracks[10];u16 step;s16 extra;u8 pad[8],flags,b[3],vol,c[3],mode;};
 struct T {u8 *pc;int a;struct Player *player;int b;u16 f16,pad;int f20,f24;u8 active,flags,key,p;u16 f32,f34;u8 *stack[3],**sp;int wait,c,d;u16 f64,f66,len,delay;u8 velocity,f73,f74,f75,f76,f77,f78,f79,f80,f81,f82,f83;};
 extern void (*D_03000048)(struct T*,u8,u8,u32);
@@ -32,7 +31,7 @@ if(op<96){n=t->len;v=t->velocity;}
 else{n=(u16)G4SP01_sub_0202D6E0(&t->pc);t->len=n;v=READ();t->velocity=v;op-=96;}
 n*=150;
 if(D_03000048&&(p->mode&1))D_03000048(t,op,v,n);
-else G4SP01_sub_0202CC20(t,op,v,n);
+else G4SP01_startPsgNote(t,op,v,n);
 if(t->f83==1)t->wait+=n;
 }else if(op==192){n=t->delay;n*=150;t->wait+=n;}else if(op==193){n=(u16)G4SP01_sub_0202D6E0(&t->pc);t->delay=n;
 n*=150;t->wait+=n;

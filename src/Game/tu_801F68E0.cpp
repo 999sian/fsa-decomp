@@ -41,7 +41,7 @@ private:
 	unsigned char pad[0x5c];
 };
 extern void* lbl_804A5800[];
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 static f32 lbl_804CABD8[3];
 extern f32 lbl_8053F828;
 extern "C" char* fn_80085A10(u32 minSize, u32 size, u32 align, void* heap, u8 a5);
@@ -699,7 +699,7 @@ extern "C" u8 fn_801F75B4(ActorPool* pool, s32 param, f32* rect) {
 extern "C" u8 fn_80134CC8(PoolHolder* holder);
 extern "C" void fn_801A3CFC(PoolActor* actor);
 extern "C" void fn_801E9AFC(void);
-extern "C" void fn_801E9C74(void);
+extern "C" void FsaSlotManager_Draw(void);
 extern "C" u8* GetAreaManager(void);
 extern "C" void Actor_GetHitBox(const Actor* a, f32* out);
 extern s32 lbl_8053A168;
@@ -722,7 +722,7 @@ extern "C" void fn_801F8658(ActorPool* pool) {
     }
     if (!paused) {
         fn_801E9AFC();
-        fn_801E9C74();
+        FsaSlotManager_Draw();
     }
 }
 
@@ -794,7 +794,7 @@ extern "C" void fn_801F871C(ActorPool* base) {
     for (u32 k = 0; k < 0x400; k++) base->mPending[k] = -1;
     bVar8 = 0;
     *(s32*)((u8*)base + 0x301c) = 0;
-    if ((((u8*)gGameContext)[0x7f] != 0 && (fn_80239D38() != 0 || fn_80134CC8(gGameContext) != 0)) || lbl_80529DEC[SHARED_FLAG_OFFSET(0x240)] != 0) {
+    if ((((u8*)gGameContext)[0x7f] != 0 && (fn_80239D38() != 0 || fn_80134CC8(gGameContext) != 0)) || gGameSharedState[SHARED_FLAG_OFFSET(0x240)] != 0) {
         bVar8 = 1;
     }
     cVar13 = ((u8*)gGameContext)[0x94];
@@ -1491,8 +1491,8 @@ extern "C" ActorPoolFull* fn_801F8F6C(ActorPoolFull* self, s16 freeFlag) {
 extern "C" u8* fn_801F9078(u8* self, JKRHeap* heap) {
 	*(void***)self = lbl_804A5800;
 	bool flag = false;
-	s32 st = *(s32*)(lbl_80529DEC + SHARED_STAGE);
-	if ((st == 9 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 3) || (st == 8 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)) {
+	s32 st = *(s32*)(gGameSharedState + SHARED_STAGE);
+	if ((st == 9 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 3) || (st == 8 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2)) {
 		flag = true;
 	}
 	u32 n = flag ? 0x200 : 0x400;

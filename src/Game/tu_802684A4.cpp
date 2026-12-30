@@ -376,7 +376,7 @@ extern "C" void fn_8026947C(Obj8026942C* o, JGeometry::TVec3<f32>* out) {
 }
 
 extern "C" u8 Player_IsInState39(void*);
-extern "C" s32 fn_802415CC(void*);
+extern "C" s32 Player_GetEquippedItemLevel(void*);
 extern "C" u8 fn_80240670(void*);
 extern "C" void* fn_8022F340(void*);
 extern "C" u8 fn_80234950(void*);
@@ -485,7 +485,7 @@ static inline u8 respawn_69574(u8* pl, s32 kind) {
 #define isCarried_69574(p)                                                                                             \
     (Player_GetFormation(owner_69574(p)) == 5 && fn_80240670(owner_69574(p)) &&                                                \
      fn_80234950(fn_8022F340(*(void**)(owner_69574(p) + 4))))
-#define isRiding_69574(p) (Player_IsInState39(owner_69574(p)) && fn_802415CC(owner_69574(p)) >= 2)
+#define isRiding_69574(p) (Player_IsInState39(owner_69574(p)) && Player_GetEquippedItemLevel(owner_69574(p)) >= 2)
 static inline u8 roomFlagAt_69574(s32 idx) { return GetAreaManager()[idx]; }
 static inline f32 sqrt_69574(f32 x) {
     if (x <= lbl_80540228) return x;
@@ -1619,13 +1619,13 @@ extern "C" u8 fn_8026E5F8(u8* p, Vec2f* pos) {
 extern "C" void fn_802381B8(void*);
 extern "C" u8 fn_80241230(void*);
 extern "C" u8 Player_IsInState39(void*);
-extern "C" s32 fn_802415CC(void*);
+extern "C" s32 Player_GetEquippedItemLevel(void*);
 extern "C" u8 fn_8024F5E4(void*);
 extern "C" u8 fn_8026EB1C(u8* p, u16 param);
 extern "C" u16 Map_GetTerrainAtPosition(Vec2f*, s32);
 extern "C" u16 fn_80226998(Vec2f*, s32);
 extern "C" u8* gGameContext;
-extern "C" u8 lbl_80529DEC[];
+extern "C" u8 gGameSharedState[];
 extern Vec2f lbl_8046B9C8[];
 // Searches for a valid landing tile in the requested direction and queues the player's move.
 extern "C" void fn_8026E68C(u8* moveContext, u16 direction) {
@@ -1635,13 +1635,13 @@ extern "C" void fn_8026E68C(u8* moveContext, u16 direction) {
         moveContext[*(s32*)(moveContext + 0x1c) + 0x38] = 1;
         return;
     }
-    if (Player_IsInState39(*(void**)(moveContext + 4)) && fn_802415CC(*(void**)(moveContext + 4)) >= 2) {
+    if (Player_IsInState39(*(void**)(moveContext + 4)) && Player_GetEquippedItemLevel(*(void**)(moveContext + 4)) >= 2) {
         moveContext[*(s32*)(moveContext + 0x1c) + 0x38] = 1;
         return;
     }
     if (!fn_80240670(*(void**)(moveContext + 4)) &&
         (fn_8026EB1C(moveContext, direction) || fn_8024F5E4(*(void**)(moveContext + 4)) || Player_IsInState39(*(void**)(moveContext + 4)) ||
-         (gGameContext[0x7f] && *(s32*)(lbl_80529DEC + SHARED_STAGE) == 2 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 1))) {
+         (gGameContext[0x7f] && *(s32*)(gGameSharedState + SHARED_STAGE) == 2 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 1))) {
         Vec2f landingPos;
         landingPos.x = *(f32*)(moveContext + 8);
         landingPos.y = *(f32*)(moveContext + 0xc);

@@ -216,7 +216,7 @@ extern "C" s32 GetPlayerLinkTargetIndex(s32);
 extern "C" void fn_8017EAF8(char*, void*);
 extern "C" s32 ClassifyBamAngleToQuadrant(u16);
 extern "C" void fn_8017EAB4(void*);
-extern "C" u8 fn_801F6758(void*, s32, f32);
+extern "C" u8 IsOutsideAreaBounds(void*, s32, f32);
 extern "C" void fn_80154590(void*, f32, f32, f32, f32);
 extern "C" s32 fn_80154510(void*);
 extern "C" u8 Actor_HitOverlappingPlayers(void*, s32, s32, s32);
@@ -837,7 +837,7 @@ extern "C" void fn_80187530(char* this_) {
         break;
     case 19:
         if (*(s32*)(this_ + 0x234) != 0) {
-            if (((u8 (*)(void*, f32, s32))fn_801F6758)(this_ + 0xc, lbl_8053E098, *(s32*)(this_ + 4))) {
+            if (((u8 (*)(void*, f32, s32))IsOutsideAreaBounds)(this_ + 0xc, lbl_8053E098, *(s32*)(this_ + 4))) {
                 fn_801546BC(this_ + 0x2b0);
                 fn_801546BC(this_ + 0x3c);
             }
@@ -901,11 +901,10 @@ extern "C" void fn_80187530(char* this_) {
         }
         break;
     case 29: {
-        s32 h; // x
-         char* spawned;
-        char* owner;
+        s32 h;
+        char* spawned;
         char* shooter;
-        struct Fgn2S { u8 pad[0x28c]; f32 speed; };
+        char* owner;
         if (*(u32*)(this_ + 0x90) != 11) {
             for (i = 0; i < 4; i++) {
                 if (i != *(u16*)(this_ + 0x94)) {
@@ -928,7 +927,7 @@ extern "C" void fn_80187530(char* this_) {
             if (*(s32*)(this_ + 0x254) == 0) Actor_PlaySound(this_, 0x3002b, 0);
             (*(s32*)(this_ + 0x254))++;
         }
-        if (*(s32*)(this_ + 0x254) > 50 && fn_801F6758(this_ + 0xc, fn_8015461C(this_), lbl_8053DFE4)) {
+        if (*(s32*)(this_ + 0x254) > 50 && IsOutsideAreaBounds(this_ + 0xc, fn_8015461C(this_), lbl_8053DFE4)) {
             hit = 1;
             if (*(u32*)(this_ + 0x90) == 10 && *(u8*)(this_ + 0x2f0) != 0) {
                 for (i = 0; i < 4; i++) {
@@ -944,7 +943,7 @@ extern "C" void fn_80187530(char* this_) {
                 }
                 SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, fgn2BurstEffects[*(u16*)(this_ + 0x94)][0], lbl_8053DFF4, 1, 2, 0, 0, 1);
                 SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, fgn2BurstEffects[*(u16*)(this_ + 0x94)][1], lbl_8053DFF4, 1, 2, 0, 0, 1);
-                s32 a2 = ((u16 (*)(f32, f32))fn_8015465C)(lbl_8053E09C - *(f32*)(this_ + 0xc), lbl_8053E038 - *(f32*)(this_ + 0x10));
+                int a2 = ((u16 (*)(f32, f32))fn_8015465C)(lbl_8053E09C - *(f32*)(this_ + 0xc), lbl_8053E038 - *(f32*)(this_ + 0x10));
                 a2 += 0xd000;
                 fn_801546BC(&v54);
                 for (i = 0; i < 7; i++, a2 += 0x1000) {
@@ -971,7 +970,8 @@ extern "C" void fn_80187530(char* this_) {
             if (k >= 0 &&
                 (*(u16*)(this_ + 0x94) == k || *(u16*)(this_ + 0x94) == GetPlayerLinkTargetIndex(k) || k == GetPlayerLinkTargetIndex(*(u16*)(this_ + 0x94))) &&
                 *(u32*)(this_ + 0x90) == 10) {
-                if ((shooter = fn_8015445C(*(s32*)(this_ + 0x274))) != 0) {
+                shooter = fn_8015445C(*(s32*)(this_ + 0x274));
+                if (shooter != 0) {
                     f32 dx;
                     f32 dz;
                     *(u16*)(this_ + 0x94) = k;
@@ -1011,14 +1011,14 @@ extern "C" void fn_80187530(char* this_) {
         if (hit || *(s32*)(this_ + 0x108) == 0) {
             owner = fn_8015445C(*(s32*)(this_ + 0x274));
             for (i = 0; i < 4; i++) {
-                char* q = this_ + i * 4;
-                if (*(void**)(q + 0x2f4) != 0) {
-                    forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((void* (*)(void))fn_8018A5F0)(), *(void**)(q + 0x2f4));
-                    *(void**)(q + 0x2f4) = 0;
+                spawned = this_ + i * 4;
+                if (*(void**)(spawned + 0x2f4) != 0) {
+                    forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((void* (*)(void))fn_8018A5F0)(), *(void**)(spawned + 0x2f4));
+                    *(void**)(spawned + 0x2f4) = 0;
                 }
-                if (*(void**)(q + 0x304) != 0) {
-                    forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((void* (*)(void))fn_8018A5F0)(), *(void**)(q + 0x304));
-                    *(void**)(q + 0x304) = 0;
+                if (*(void**)(spawned + 0x304) != 0) {
+                    forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((void* (*)(void))fn_8018A5F0)(), *(void**)(spawned + 0x304));
+                    *(void**)(spawned + 0x304) = 0;
                 }
             }
             if (*(u32*)(this_ + 0x90) == 10) {
@@ -1133,7 +1133,7 @@ extern "C" void fn_80187530(char* this_) {
         if (h < 0) return;
         other = fn_8015445C(h);
         if (other == 0) return;
-        char* o = other;
+        o = other;
         if ((*(u16*)(this_ + 0x94) != fn_8018A590(o) &&
              *(u16*)(this_ + 0x94) != GetPlayerLinkTargetIndex(fn_8018A590(o)) &&
              fn_8018A590(o) != GetPlayerLinkTargetIndex(*(u16*)(this_ + 0x94))) ||

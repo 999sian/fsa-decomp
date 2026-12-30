@@ -10,10 +10,3 @@ void G4SE01_sub_0202ED7C(void){
   p=G4SE01_sub_0202E83C();
  }
 }
-void G4SE01_sub_0202ED30(Packet *p){
- switch(p->cmd){
- case 0x301:G4SE01__call_via_r1(p->arg,p->cb);break;
- case 0x302:D_0300004C=p->cb;break;
- case 0x303:D_03000048=p->cb;break;
- }
-}

@@ -102,7 +102,7 @@ void PaneState_MoveFromCenter(void*, f32, f32);
 extern s32 gSoundMgr;
 extern char lbl_80477898[];
 extern void* lbl_8053ACA8;
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 extern u8 gMenuSettings[];
 u8 fn_80457F80(s32, u32*, s32);
 void OSSetSaveRegion(void*, void*);
@@ -433,7 +433,7 @@ extern "C" void fn_803DD764(void* self_) {
                     ResetByte& getResetByte(int i) { return mResetData.mBytes[i]; }
                 };
                 for (int i = 0; i < 32; ++i) {
-                    ResetByte& b = ((ResetGameInfo*)lbl_80529DEC)->getResetByte(i);
+                    ResetByte& b = ((ResetGameInfo*)gGameSharedState)->getResetByte(i);
                     *(u8*)(i - 0x7f900000) = b.mValue;
                 }
                 OSSetSaveRegion((void*)0x80700000, (void*)0x8070001f);
@@ -675,7 +675,7 @@ extern "C" void fn_803DD970(u8* self)
 extern "C" s32 gPadState;
 extern "C" s32 gGameContext;
 extern "C" s32 gSoundMgr;
-extern "C" u8 lbl_80529DEC[];
+extern "C" u8 gGameSharedState[];
 extern "C" const f32 lbl_80543620;
 extern "C" const f32 lbl_8054361C;
 extern "C" s32 Pad_IsTriggered(s32 a, s32 b, s32 c);
@@ -713,7 +713,7 @@ extern "C" void fn_803DE05C(FsaModeMenuContext* menu) {
                 menu->transitionState = FSA_MODE_MENU_THIRD_MODE_TRANSITION;
                 Sound_StopBgm(gSoundMgr, 0x3c);
             }
-            u8* savedSettings = lbl_80529DEC;
+            u8* savedSettings = gGameSharedState;
             savedSettings[SHARED_FLAG_OFFSET(FSA_MODE_MENU_SAVED_MODE_OFFSET)] = menu->selectedMode;
             PlayMenuSound(gSoundMgr, 0xb, -1);
         } else {
@@ -1252,7 +1252,7 @@ extern "C" void fn_803DF624(u8* self) {
         obj->set59(0, 0, 0, lbl_80543604, lbl_80543604, lbl_80543634, lbl_80543638);
     }
     if (*(s32*)(self + 0x94) != 0) {
-        u8* base = lbl_80529DEC;
+        u8* base = gGameSharedState;
         if (*(s32*)(base + SHARED_STATE_OFFSET(0x1a0)) > 0) {
             *(s32*)(base + SHARED_STATE_OFFSET(0x1a0)) -= 1;
         } else {
@@ -1266,7 +1266,7 @@ extern "C" void fn_803DF810(u8* self) {
     if (*(s32*)(self + 0x94) == 0 && *(s32*)(self + 0x84) != 7) {
         Sound_StartBgm((void*)gSoundMgr, 0x100001a, 0, 0);
         Sound_SetMenuBgmLayer((void*)gSoundMgr, 0x100001a, 0);
-        lbl_80529DEC[SHARED_FLAG_OFFSET(0x248)] = 0;
+        gGameSharedState[SHARED_FLAG_OFFSET(0x248)] = 0;
     }
     (((FsaMenu*)gFsaModeMenu)->*(lbl_804B0568[*(s32*)(self + 0x84)]))();
     fn_803DCCA4(self);
@@ -1380,14 +1380,14 @@ static inline void fn_803DFF40_windowAlphas(u8* self, u64* tags) {
 void __dl__FPv(void*);
 // Mode-select menu destructor: stops its voice if one is playing, deletes its two helpers (+0x60,
 // +0x64), its two screens, its pane states and its picture, resets the shared object at
-// lbl_80529DEC + SHARED_STATE_OFFSET(0x2c) and clears gFsaModeMenu.
+// gGameSharedState + SHARED_STATE_OFFSET(0x2c) and clears gFsaModeMenu.
 extern "C" void* FsaModeMenu_Destroy(u8* menu, s16 freeFlag) {
     void* obj;
     s32 i;
 
     if (menu != 0) {
         *(void**)menu = __vt_FsaModeMenu;
-        getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 8)); // left over from a debug report
+        getTotalFreeSize__7JKRHeapFv(*(void**)(gGameSharedState + 8)); // left over from a debug report
         if (menu[0xa0] == 2) { // voice playing
             fn_80427D94(*(SeqVoice**)(menu + 0x64));
             menu[0xa0] = 0;
@@ -1460,7 +1460,7 @@ extern "C" void* FsaModeMenu_Destroy(u8* menu, s16 freeFlag) {
             ((FsaDisposable*)obj)->del(1);
         }
         *(void**)(menu + 0x10) = 0;
-        obj = *(void**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x2c));
+        obj = *(void**)(gGameSharedState + SHARED_STATE_OFFSET(0x2c));
         ((FsaDisposable*)obj)->v3();
         gFsaModeMenu = 0;
         if (freeFlag > 0) {
@@ -1489,10 +1489,10 @@ extern "C" void* fn_803DFF40(u8* self) {
     s32 i;
     const u64* p;
     *(void**)self = __vt_FsaModeMenu;
-    getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 8));
+    getTotalFreeSize__7JKRHeapFv(*(void**)(gGameSharedState + 8));
     fn_80158B3C(*(void**)((u8*)gGraphicsMgr + 0x2c));
-    if (lbl_80529DEC[SHARED_FLAG_OFFSET(0x242)] == 0) {
-        lbl_80529DEC[SHARED_FLAG_OFFSET(0x242)] = 1;
+    if (gGameSharedState[SHARED_FLAG_OFFSET(0x242)] == 0) {
+        gGameSharedState[SHARED_FLAG_OFFSET(0x242)] = 1;
         SpriteMgr_Reset(*(void**)((u8*)gGraphicsMgr + 0x20));
         void* res = (*(JKRArchive**)((u8*)gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434820, "gb_ch_obj_base_sch.szs");
         SpriteMgr_LoadSch(*(void**)((u8*)gGraphicsMgr + 0x20), res, 0, 0, 0, 0);
@@ -1525,7 +1525,7 @@ extern "C" void* fn_803DFF40(u8* self) {
         *(void**)(self + 0x64) = q;
     }
     *(J2DScreen**)(self + 0x4) = new J2DScreen();
-    u8* tbl = lbl_80529DEC;
+    u8* tbl = gGameSharedState;
     (*(J2DScreen**)(self + 0x4))->setPriority("gamemode.blo", 0x1100000, *(JKRArchive**)(tbl + SHARED_STATE_OFFSET(0x2c)));
     *(J2DScreen**)(self + 0x8) = new J2DScreen();
     (*(J2DScreen**)(self + 0x8))->setPriority("gamemode_movie.blo", 0x1100000, *(JKRArchive**)(tbl + SHARED_STATE_OFFSET(0x2c)));
@@ -1600,7 +1600,7 @@ extern "C" void* fn_803DFF40(u8* self) {
     *(u8*)(*(u8**)(*(u8**)(self + 0x54) + 4) + 0xb0) = 0;
     *(u8*)(*(u8**)(*(u8**)(self + 0x58) + 4) + 0xb0) = 0;
     *(s32*)(self + 0x84) = 0;
-    self[0x9e] = lbl_80529DEC[SHARED_FLAG_OFFSET(0x23a)];
+    self[0x9e] = gGameSharedState[SHARED_FLAG_OFFSET(0x23a)];
     self[0x9f] = self[0x9e];
     *(s32*)(self + 0x80) = 0;
     *(s32*)(self + 0x88) = 0;

@@ -18,14 +18,14 @@
 
 extern void* gGameContext;
 extern "C" s32 Game_CountActivePlayers(void* game);
-extern u8* lbl_8053AF00;
+extern u8* gGSYATimeDisplay;
 extern const f32 lbl_8053C110;
 extern const f32 lbl_8053C118;
-extern u8 lbl_80463B8C[];
-extern u8 lbl_80463B78[];
+extern u8 sGSYAEnemyGcSpriteFile[];
+extern u8 sGSYAEnemyBoth2SpriteFile[];
 extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" void* GetPlayerPosition(s32 i);
-extern const f32 lbl_8053C114;
+extern const f32 sGSYAMarkerYOffset;
 extern "C" void Actor_DrawSprite(Actor* a, void* p2, void* p3, const void* p4, void* p5, f32 f6, f32 f7);
 extern "C" void Actor_SyncSpriteToGba(u32 x, u32 y, void* v, void* p, int sign, int two, int minus1, u8 p7, u32 u, int zero);
 
@@ -48,60 +48,47 @@ extern "C" void* fn_800FF060(void* this_, s16 freeFlag) {
     return this_;
 }
 
-// Time display at lbl_8053AF00: hundredths at +0x28, seconds at +0x2c, shown flags at +0x30.
+#include "Game/GSYA.h"
 
-extern "C" void fn_800FF0C0(Actor* this_) {
-    int minutes;
-    struct { s32 rem; } time;
-    struct { s32 variant; } counter;
+extern "C" void GSYA_Draw(GSYA* actor) {
+    // Update the time display, mark the current player during play, and draw the actor.
+    int seconds;
     s32 i;
-    s32 count;
-    JGeometry::TVec3<f32> saved;
-    s32 state = *(s32*)((u8*)this_ + 0x230);
-    if (state == 4 || (u32)(state - 5) <= 1 || state == 7) {
-        count = Game_CountActivePlayers(gGameContext);
-        for (i = 0; i < count; i++) {
-            lbl_8053AF00[0x30] |= (u8)(1 << i);
-            minutes = *(s32*)((u8*)this_ + 0x250 + i * (s32)sizeof(s32)) / 60;
-            int frac;
-            frac = (s32)((f32)(*(s32*)((u8*)this_ + 0x250 + i * (s32)sizeof(s32)) - 60 * minutes) / 0.6f);
-            (lbl_8053AF00 + 0x2c)[i] = minutes;
-            (lbl_8053AF00 + 0x28)[i] = frac;
+    s32 playerCount;
+    JGeometry::TVec3<f32> savedPos;
+    s32 state = actor->state;
+    if (state == GSYA::Playing || (u32)(state - GSYA::FirstResult) <= 1 || state == GSYA::LastResult) {
+        playerCount = Game_CountActivePlayers(gGameContext);
+        for (i = 0; i < playerCount; i++) {
+            gGSYATimeDisplay[0x30] |= (u8)(1 << i);
+            seconds = *(s32*)((u8*)actor + 0x250 + i * (s32)sizeof(s32)) / GSYA::FramesPerSecond;
+            int hundredths;
+            hundredths = (s32)((f32)(*(s32*)((u8*)actor + 0x250 + i * (s32)sizeof(s32)) - GSYA::FramesPerSecond * seconds) / 0.6f);
+            (gGSYATimeDisplay + 0x2C)[i] = seconds;
+            (gGSYATimeDisplay + 0x28)[i] = hundredths;
         }
-        lbl_8053AF00[0x30] |= (u8)(1 << (*(s32*)((u8*)this_ + 0x240) + 4));
-        if (*(s32*)((u8*)this_ + 0x230) == 4) {
-            saved = *(JGeometry::TVec3<f32>*)&this_->field_0C;
-            Vec* q = (Vec*)GetPlayerPosition(*(s32*)((u8*)this_ + 0x240));
-            this_->field_0C.x = q->x;
-            this_->field_0C.y = q->y;
-            this_->field_0C.z = q->z;
-            this_->field_0C.y -= lbl_8053C114;
-            Actor_DrawSprite(this_, lbl_80463B78, (void*)0x314, 0, (void*)-1, 1.0f, 1.0f);
-            if (GetPlayerRoom(*(s32*)((u8*)this_ + 0x240)) != 0) {
-                Actor_SyncSpriteToGba(*(u32*)((u8*)this_ + 0x198), GetPlayerRoom(*(s32*)((u8*)this_ + 0x240)), &this_->field_0C, (void*)0x314, 0, 2, -1, 0, 0, 0);
+        gGSYATimeDisplay[0x30] |= (u8)(1 << (actor->player + 4));
+        if (actor->state == GSYA::Playing) {
+            savedPos = *(JGeometry::TVec3<f32>*)&actor->mPos;
+            Vec* playerPos = (Vec*)GetPlayerPosition(actor->player);
+            actor->mPos.x = playerPos->x;
+            actor->mPos.y = playerPos->y;
+            actor->mPos.z = playerPos->z;
+            actor->mPos.y -= sGSYAMarkerYOffset;
+            Actor_DrawSprite(actor, sGSYAEnemyBoth2SpriteFile, (void*)GSYA::PlayerMarker, 0, (void*)-1, 1.0f, 1.0f);
+            if (GetPlayerRoom(actor->player) != 0) {
+                Actor_SyncSpriteToGba((u32)actor->field_198, GetPlayerRoom(actor->player), &actor->mPos,
+                                      (void*)GSYA::PlayerMarker, 0, 2, -1, 0, 0, 0);
             }
-            this_->field_0C.x = saved.x;
-            this_->field_0C.y = saved.y;
-            this_->field_0C.z = saved.z;
+            actor->mPos.x = savedPos.x;
+            actor->mPos.y = savedPos.y;
+            actor->mPos.z = savedPos.z;
         }
     }
-    Actor_DrawSprite(this_, lbl_80463B8C, (void*)(0x311 + ((u8*)this_)[0x235] * 2 + *(s32*)((u8*)this_ + 0x23c)), 0, 0, 1.0f, 1.0f);
+    Actor_DrawSprite(actor, sGSYAEnemyGcSpriteFile, (void*)(GSYA::BaseSprite + actor->direction * 2 + actor->frame),
+                     0, 0, 1.0f, 1.0f);
 }
 #include "Game/HitRect.h"
-struct GSYA : Actor {
-    s32 state;
-    u8 tick, direction, finished;
-    s8 nextPlayer;
-    u8 swapTimer, flag;
-    u8 pad23a[2];
-    s32 frame, player, time, timer, previousTime;
-    s32 scores[4];
-    s32 timeFactor;
-    s32 order[4];
-    s32 rank[4];
-    s32 chosen, audio;
-    s32 savedMode[4], savedFlag[4];
-};
 extern u8* gGraphicsMgr;
 extern u8* gSoundMgr;
 extern void* gHud;

@@ -131,7 +131,7 @@ extern "C" s32 fn_80237774(s32 i);
 extern "C" s32 fn_80236228(s32 i);
 extern "C" u8 fn_80236BEC(s32 i);
 extern "C" void Actor_HitOverlappingPlayers(void* this_, s32 a, s32 b, s32 c);
-extern "C" u8 fn_801F6758(void*, f32, s32);
+extern "C" u8 IsOutsideAreaBounds(void*, f32, s32);
 extern "C" void* GetAreaManager(void);
 extern "C" void* fn_8022C5EC(s32 i, s32 a);
 extern "C" s32 Actor_Spawn(void* mgr, u32 tag, s32 room, void* pos, s32 n);
@@ -612,7 +612,7 @@ extern "C" void fn_8014DD14(HinoActor* self) {
         self->mThrow.z = lbl_8053D1D4;
         self->mThrow.y = lbl_8053D1D4;
         self->mThrow.x = lbl_8053D1D4;
-        if (fn_801F6758(&self->mPos, lbl_8053D22C, self->mRoom)) {
+        if (IsOutsideAreaBounds(&self->mPos, lbl_8053D22C, self->mRoom)) {
             HinoRect rect = hinoGetRoomRect(self->mRoom);
             pos.x = (rect.x0 + rect.x1) / 2.0f;
             pos.y = (rect.y0 + rect.y1) / 2.0f;

@@ -42,7 +42,7 @@ static inline void fn_803A7898_child(char* p, s32 off, u64 key) {
 
 // ---- from src/Game/Dtor_lbl804AF860_803A7708.cpp ----
 // fn_803A7708 - actor@lbl_804AF860's destructor. Calls getTotalFreeSize__7JKRHeapFv on
-// a manager sub-object (lbl_80529DEC->0x8), then releases 8 embedded
+// a manager sub-object (gGameSharedState->0x8), then releases 8 embedded
 // sub-objects (this->0x4/0x8, a 6-element array at this->0xc-0x20,
 // then this->0x24/0x28/0x2c/0x30) via own vtable slot 0 (byte offset
 // 0x8), clearing each afterward. Zeroes the global lbl_8053AD90, then
@@ -53,7 +53,7 @@ static inline void fn_803A7898_child(char* p, s32 off, u64 key) {
 extern "C" void getTotalFreeSize__7JKRHeapFv(void* p);
 extern "C" void __dl__FPv(void* this_);
 extern void* lbl_804AF860[];
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 extern char* lbl_8053AD90;
 
 struct Slot0 {
@@ -63,7 +63,7 @@ struct Slot0 {
 extern "C" void* fn_803A7708(void* this_, s16 flag) {
     if (this_ != 0) {
         *(void**)this_ = lbl_804AF860;
-        void* mgr = *(void**)((u8*)lbl_80529DEC + 0x8);
+        void* mgr = *(void**)((u8*)gGameSharedState + 0x8);
         getTotalFreeSize__7JKRHeapFv(mgr);
         void* p;
         p = *(void**)((char*)this_ + 0x4);
@@ -99,10 +99,10 @@ extern "C" void* fn_803A7708(void* this_, s16 flag) {
 
 extern "C" char* fn_803A7898(char* p) {
     *(void**)p = lbl_804AF860;
-    getTotalFreeSize__7JKRHeapFv(*(void**)((u8*)lbl_80529DEC + 0x8));
+    getTotalFreeSize__7JKRHeapFv(*(void**)((u8*)gGameSharedState + 0x8));
     J2DScreen* scr = new J2DScreen();
     *(J2DScreen**)(p + 0x4) = scr;
-    (*(J2DScreen**)(p + 4))->setPriority(optionLayoutData, 0x1100000, *(JKRArchive**)((u8*)lbl_80529DEC + 0x2c));
+    (*(J2DScreen**)(p + 4))->setPriority(optionLayoutData, 0x1100000, *(JKRArchive**)((u8*)gGameSharedState + 0x2c));
     fn_803A7898_child(p, 0x8, 0x506f7062626b3033ULL);
     fn_803A7898_child(p, 0xc, 0x506f6375723031ULL);
     fn_803A7898_child(p, 0x10, 0x506f6375723032ULL);
@@ -138,8 +138,8 @@ extern "C" char* fn_803A7898(char* p) {
     *(s32*)(p + 0x64) = 0;
     *(s16*)(p + 0x68) = 0;
     *(s16*)(p + 0x74) = -6;
-    *(u8*)(p + 0x77) = lbl_80529DEC[0x245];
-    *(u8*)(p + 0x78) = lbl_80529DEC[0x246];
+    *(u8*)(p + 0x77) = gGameSharedState[0x245];
+    *(u8*)(p + 0x78) = gGameSharedState[0x246];
     if (*(u8*)(p + 0x77) == 1) {
         FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(p + 0x4))->search(0x54736f3032ULL))->getStringPtr(), 0x98, 0, 0, 0);
     } else {
@@ -306,12 +306,12 @@ extern "C" void fn_803A6608(char* p) {
         return;
     }
     if (Pad_IsTriggered(gPadState, 0x1100, 1)) {
-        lbl_80529DEC[0x245] = *(u8*)(p + 0x77);
-        lbl_80529DEC[0x246] = *(u8*)(p + 0x78);
+        gGameSharedState[0x245] = *(u8*)(p + 0x77);
+        gGameSharedState[0x246] = *(u8*)(p + 0x78);
         *(s32*)(p + 0x80) = 2;
         PlayMenuSound(gSoundMgr, 0xb, -1);
     } else if (Pad_IsTriggered(gPadState, 0x200, 1)) {
-        if (lbl_80529DEC[0x245] == 1) {
+        if (gGameSharedState[0x245] == 1) {
             fn_804594E4(gSoundMgr, 1);
             OSSetSoundMode(1);
         } else {
@@ -474,8 +474,8 @@ extern "C" void fn_803A7280(OptionMenu* menu) {
     PaneState_MoveFromCenter(menu->mButtonGuide, 0.0f, -448.0f);
     menu->mButtonGuide->field22 = 0;
 
-    menu->mSoundMode = lbl_80529DEC[0x245];
-    menu->mRumble = lbl_80529DEC[0x246];
+    menu->mSoundMode = gGameSharedState[0x245];
+    menu->mRumble = gGameSharedState[0x246];
     if (menu->mSoundMode == 1) {
         FormatMessageAndMeasure(((J2DTextBox*)menu->mScreen->search(0x54736f3032ULL))->getStringPtr(), 0x98, 0, 0, 0);
     } else {

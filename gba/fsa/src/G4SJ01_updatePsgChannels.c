@@ -1,65 +1,122 @@
-/* identical to G4SE01_updatePsgChannels (matched), with its names changed by decompdecomp */
-u8 G4SJ01_sub_0202D77C(u16);
-struct Seq {u16 len;u8 data[1];};
-struct T {u8 ch,state,pad[2];u8 *src;u32 unk[2],freq,vol;u16 time;u8 x,flag,pan,unused[55];u8 *cfg;u8 decay,skip[7];u32 pos;struct Seq *seq;u32 tail[4];};
-extern struct T D_03000A84[];
-extern u8 D_02030540[];
-void G4SJ01_sub_0202DF0C(struct T*);
-u32 G4SJ01_sub_0202D918(struct T*);
-u8 G4SJ01_sub_0202D808(struct T*,int);
-void G4SJ01_sub_0202DFE0(struct T*);
-#define R(a) (*(volatile u8*)(0x04000000+(a)))
-#define H(a) (*(volatile u16*)(0x04000000+(a)))
-void G4SJ01_updatePsgChannels(void){
-int i;
-for(i=0;i<4;i++){
-struct T *p=&D_03000A84[i];
-u32 freq;
-u8 pan,v,ch,mask,duty;
-volatile u8 *reg;
-if(p->state==1 && !p->time)G4SJ01_sub_0202DF0C(p);
-if(!p->state)continue;
-if(p->state==1){
-freq=G4SJ01_sub_0202D918(p);p->freq=freq;
-pan=p->flag?p->pan:p->src[75];
-}else{freq=p->freq;pan=p->pan;}
-v=G4SJ01_sub_0202D808(p,pan!=64);
-reg=&R(0x81);ch=p->ch-1;mask=~(17<<ch);
-if(pan==64)*reg=(*reg&mask)|(17<<ch);
-else if(pan<64)*reg=(*reg&mask)|(16<<ch);
-else *reg=(*reg&mask)|(1<<ch);
-if(p->state==1){
-if(!p->pos){G4SJ01_triggerPsgChannel(p,v);p->pos=1;p->time--;continue;}
-p->pos++;p->time--;
-}else if(p->ch==3){
-u32 vol=p->vol=((p->decay+230)*p->vol)>>9;
-if(pan!=64)vol*=2;
-vol*=5;vol>>=7;
-if(vol){if(vol>4)vol=4;{u8 index=vol;R(0x73)=D_02030540[index];};}
-else G4SJ01_sub_0202DFE0(p);
-continue;
-}
-if(p->cfg[1]&1){
-struct Seq *q=p->seq;
-if(p->pos<q->len)duty=q->data[p->pos];
-else duty=q->data[q->len-1];
-}else duty=255;
-switch(p->ch){
-case 1:
-if(v!=8){R(0x63)=v;H(0x64)=freq|0x8000;}
-else if(p->cfg[8]==8)H(0x64)=freq;
-R(0x62)&=192;if(duty!=255)R(0x62)=duty<<6;break;
-case 2:
-if(v!=8){R(0x69)=v;H(0x6c)=freq|0x8000;}
-else H(0x6c)=freq;
-R(0x68)&=192;if(duty!=255)R(0x68)=duty<<6;break;
-case 3:H(0x74)=(H(0x74)&0x4000)|freq;
-if(v!=8)R(0x73)=D_02030540[v];break;
-case 4:
-if(v!=8){R(0x79)=v;R(0x7d)=128;}
-if(duty!=255)R(0x7c)=G4SJ01_sub_0202D77C(freq)|(duty?8:0);
-else R(0x7c)=G4SJ01_sub_0202D77C(freq)|(R(0x7c)&8);
-break;
-}
-}
+u8 G4SJ01_getNoiseRegisterValue(u16);
+extern struct PsgVoice gPsgChannels[];
+extern u8 G4SJ01_sPsgWaveVolumeRegs[];
+void G4SJ01_releasePsgChannel(struct PsgVoice *);
+u32 G4SJ01_calculateVoiceFrequency(struct PsgVoice *);
+u8 G4SJ01_updatePsgEnvelope(struct PsgVoice *, int);
+void G4SJ01_stopPsgChannel(struct PsgVoice *);
+
+/* Advance each PSG voice one tick and apply its pan, pitch, envelope and duty to the hardware. */
+void G4SJ01_updatePsgChannels(void)
+{
+    int i;
+
+    for (i = 0; i < 4; i++) {
+        struct PsgVoice *voice = &gPsgChannels[i];
+        u32 frequency;
+        u8 pan, envelope, bit, mask, duty;
+        volatile u8 *routing;
+
+        if (voice->state == SOUND_PLAYING && !voice->ticksLeft)
+            G4SJ01_releasePsgChannel(voice);
+        if (!voice->state)
+            continue;
+
+        if (voice->state == SOUND_PLAYING) {
+            frequency = G4SJ01_calculateVoiceFrequency(voice);
+            voice->frequency = frequency;
+            pan = voice->overridePan ? voice->pan : voice->track[75];
+        } else {
+            frequency = voice->frequency;
+            pan = voice->pan;
+        }
+        envelope = G4SJ01_updatePsgEnvelope(voice, pan != SOUND_CENTER);
+        routing = &SOUND_REG8(0x81);
+        bit = voice->id - 1;
+        mask = ~(0x11 << bit);
+        if (pan == SOUND_CENTER)
+            *routing = (*routing & mask) | (0x11 << bit);
+        else if (pan < SOUND_CENTER)
+            *routing = (*routing & mask) | (0x10 << bit);
+        else
+            *routing = (*routing & mask) | (1 << bit);
+
+        if (voice->state == SOUND_PLAYING) {
+            if (!voice->position) {
+                G4SJ01_triggerPsgChannel(voice, envelope);
+                voice->position = 1;
+                voice->ticksLeft--;
+                continue;
+            }
+            voice->position++;
+            voice->ticksLeft--;
+        } else if (voice->id == SOUND_WAVE) {
+            u32 volume = voice->volume = ((voice->decay + 230) * voice->volume) >> 9;
+            if (pan != SOUND_CENTER)
+                volume *= 2;
+            volume *= 5;
+            volume >>= 7;
+            if (volume) {
+                if (volume > 4)
+                    volume = 4;
+                {
+                    u8 index = volume;
+                    SOUND_REG8(0x73) = G4SJ01_sPsgWaveVolumeRegs[index];
+                }
+            } else {
+                G4SJ01_stopPsgChannel(voice);
+            }
+            continue;
+        }
+
+        if (voice->instrument[1] & 1) {
+            struct DutySequence *sequence = voice->sequence;
+            if (voice->position < sequence->length)
+                duty = sequence->values[voice->position];
+            else
+                duty = sequence->values[sequence->length - 1];
+        } else {
+            duty = SOUND_KEEP_DUTY;
+        }
+
+        switch (voice->id) {
+        case SOUND_SQUARE1:
+            if (envelope != SOUND_KEEP_VOLUME) {
+                SOUND_REG8(0x63) = envelope;
+                SOUND_REG16(0x64) = frequency | SOUND_TRIGGER;
+            } else if (voice->instrument[8] == 8) {
+                SOUND_REG16(0x64) = frequency;
+            }
+            SOUND_REG8(0x62) &= SOUND_DUTY_MASK;
+            if (duty != SOUND_KEEP_DUTY)
+                SOUND_REG8(0x62) = duty << 6;
+            break;
+        case SOUND_SQUARE2:
+            if (envelope != SOUND_KEEP_VOLUME) {
+                SOUND_REG8(0x69) = envelope;
+                SOUND_REG16(0x6C) = frequency | SOUND_TRIGGER;
+            } else {
+                SOUND_REG16(0x6C) = frequency;
+            }
+            SOUND_REG8(0x68) &= SOUND_DUTY_MASK;
+            if (duty != SOUND_KEEP_DUTY)
+                SOUND_REG8(0x68) = duty << 6;
+            break;
+        case SOUND_WAVE:
+            SOUND_REG16(0x74) = (SOUND_REG16(0x74) & 0x4000) | frequency;
+            if (envelope != SOUND_KEEP_VOLUME)
+                SOUND_REG8(0x73) = G4SJ01_sPsgWaveVolumeRegs[envelope];
+            break;
+        case SOUND_NOISE:
+            if (envelope != SOUND_KEEP_VOLUME) {
+                SOUND_REG8(0x79) = envelope;
+                SOUND_REG8(0x7D) = 0x80;
+            }
+            if (duty != SOUND_KEEP_DUTY)
+                SOUND_REG8(0x7C) = G4SJ01_getNoiseRegisterValue(frequency) | (duty ? 8 : 0);
+            else
+                SOUND_REG8(0x7C) = G4SJ01_getNoiseRegisterValue(frequency) | (SOUND_REG8(0x7C) & 8);
+            break;
+        }
+    }
 }

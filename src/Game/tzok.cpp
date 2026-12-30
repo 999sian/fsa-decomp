@@ -450,7 +450,7 @@ extern "C" s16 fn_8021B904(void*,s16,u8);
 extern "C" void fn_801D11FC(void*);
 extern "C" void Actor_PlaySound(void*,u32,u32);
 extern "C" s32 fn_8032D564(void*,u32);
-extern "C" u8 fn_801D0B44(void*,s32);
+extern "C" u8 Actor_CanTargetPlayer(void*,s32);
 extern "C" u8 Actor_IsPlayerInRange(void*,s32,void*,f32);
 static inline bool tzokTargetOutOfRange(u8* p) {
     return !Actor_IsPlayerInRange(p,*(s32*)(p+0x338),p+0xc,16.0f*p[0x34c]);
@@ -463,7 +463,7 @@ struct TzokActorV {
     virtual void v48();
     virtual u8 checkLanding(s32 room, void* pos);
 };
-extern "C" u8 fn_801D12CC(void*);
+extern "C" u8 PlayerFollower_UpdatePath(void*);
 extern "C" s16 fn_801D02E0(void*,void*);
 extern "C" u8 fn_801D2918(void*);
 extern "C" void ApproachAngleS16(void*,s16,s32);
@@ -573,8 +573,8 @@ extern "C" void fn_802055A4(u8* p, u8 flag) {
     }
     case 2:
         if(*(s32*)(p+0x340)>=0) {Tzok_SetState(p,1);break;}
-        if(*(s32*)(p+0x338)<0 || fn_801CCF34(*(s32*)(p+0x338))<=0 || !fn_801D0B44(p,*(s32*)(p+0x338)) || Tzok::outOfRange(p)) {Tzok_SetState(p,0);break;}
-        if(!fn_801D12CC(p)) {Tzok_SetState(p,0);break;}
+        if(*(s32*)(p+0x338)<0 || fn_801CCF34(*(s32*)(p+0x338))<=0 || !Actor_CanTargetPlayer(p,*(s32*)(p+0x338)) || Tzok::outOfRange(p)) {Tzok_SetState(p,0);break;}
+        if(!PlayerFollower_UpdatePath(p)) {Tzok_SetState(p,0);break;}
         *(s16*)(p+0x33c)=fn_801D02E0(p,p+0x32c);
         break;
     case 3: if(!p[0xc4])Tzok_SetState(p,4); break;
@@ -600,7 +600,7 @@ extern "C" void fn_802055A4(u8* p, u8 flag) {
     case 5: if(fn_801D2918(p+0x35c))Tzok_SetState(p,7); break;
     case 6:
         if(*(s32*)(p+0x340)>=0) {Tzok_SetState(p,1);break;}
-        if(*(s32*)(p+0x338)<0 || fn_801CCF34(*(s32*)(p+0x338))>0 || !fn_801D0B44(p,*(s32*)(p+0x338)) || Tzok::outOfRange(p) || Tzok::blocked(p,GetPlayerPosition((void*)*(s32*)(p+0x338)),*(s32*)(p+4))) {Tzok_SetState(p,0);break;}
+        if(*(s32*)(p+0x338)<0 || fn_801CCF34(*(s32*)(p+0x338))>0 || !Actor_CanTargetPlayer(p,*(s32*)(p+0x338)) || Tzok::outOfRange(p) || Tzok::blocked(p,GetPlayerPosition((void*)*(s32*)(p+0x338)),*(s32*)(p+4))) {Tzok_SetState(p,0);break;}
         if(flag) fn_801D11FC(p);
         else ApproachAngleS16(p+0x33c,(s16)(Actor_AngleToPlayerRecord(p,*(s32*)(p+0x338))-0x8000),0x200);
         break;

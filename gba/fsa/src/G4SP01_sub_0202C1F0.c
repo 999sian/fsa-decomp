@@ -1,8 +1,8 @@
-extern u8 D_03000014[],D_0300001C[],D_03000021,D_03000022,D_03000023;
-extern u16 D_03000008[];
-void G4SP01_sub_0202E2CC(const void*, void*, u32);
+extern u8 D_03000014[],gSoundRepeatCounts[],gSound3RepeatTracking,gSound3RepeatTimer,gSound3RepeatCount;
+extern u16 gSoundIdBySlot[];
+void G4SP01_CpuSet(const volatile void*, void*, u32);
 void G4SP01_sub_0202C1F0(void){int i;volatile u16 fill;
-for(i=0;i<5;i++){D_03000014[i]=0;D_0300001C[i]=0;}
-D_03000021=0;D_03000022=0;D_03000023=0;
+for(i=0;i<5;i++){D_03000014[i]=0;gSoundRepeatCounts[i]=0;}
+gSound3RepeatTracking=0;gSound3RepeatTimer=0;gSound3RepeatCount=0;
 fill=0xffff;
-G4SP01_sub_0202E2CC(&fill,D_03000008,0x1000005);}
+G4SP01_CpuSet(&fill,gSoundIdBySlot,0x1000005);}

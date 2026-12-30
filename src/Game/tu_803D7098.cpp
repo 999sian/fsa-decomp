@@ -144,7 +144,7 @@ extern "C" void* gGameContext;
 extern "C" void* lbl_8053AED8;
 extern "C" void* gSoundMgr;
 extern "C" const char lbl_80476F80[];
-extern "C" char lbl_80529DEC[];
+extern "C" char gGameSharedState[];
 extern "C" const f32 lbl_80543530;
 extern "C" f32 lbl_80543538;
 extern "C" f32 lbl_8054353C;
@@ -627,7 +627,7 @@ extern "C" void fn_803D87C0(u8* screen) {
         nameTag++;
     }
 
-    selection = (u8*)lbl_80529DEC;
+    selection = (u8*)gGameSharedState;
     iconTag = sPlayerIconTags;
     cursorTag = sPlayerCursorTags;
     playerStageCounts = (s32*)selection;
@@ -714,7 +714,7 @@ extern "C" void fn_803D87C0(u8* screen) {
 }
 
 extern "C" char __vt__11TotalScreen[];
-extern "C" char lbl_80529DEC[];
+extern "C" char gGameSharedState[];
 extern "C" void* gTotalScreen;
 extern "C" void getTotalFreeSize__7JKRHeapFv(void*);
 extern "C" void* GetParticleSystem(void);
@@ -730,7 +730,7 @@ extern "C" u8* __dt__11TotalScreenFv(u8* self, s16 deleteSelf) {
 
     if (self != 0) {
         *(void**)self = __vt__11TotalScreen;
-        getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 8));
+        getTotalFreeSize__7JKRHeapFv(*(void**)(gGameSharedState + 8));
         obj = (u8*)screen->mEmitters[0];
         if (obj != 0) {
             // JPABaseEmitter::becomeInvalidEmitter()
@@ -843,7 +843,7 @@ extern "C" void __ct__10J2DPictureFPC7ResTIMG(void*, void*);
 TotalScreen::TotalScreen() {
     JUTFont* font;
 
-    ((JKRHeap*)*(void**)((u8*)lbl_80529DEC + 8))->getTotalFreeSize();
+    ((JKRHeap*)*(void**)((u8*)gGameSharedState + 8))->getTotalFreeSize();
     gTotalScreen = this;
 
     mScreen = new J2DScreen();

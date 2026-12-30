@@ -8,7 +8,7 @@
 
 extern char* gGameContext;
 extern void* gHud;
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 extern u8 gSaveSlots[];
 extern const f32 lbl_8053D670;
 extern const f32 lbl_8053D674;
@@ -30,7 +30,7 @@ extern "C" void UpdateEmitterPosition(void* emitter, f32* pos, u32 a, u32 b, u32
 extern "C" void ApproachClamped(void* obj, f32 a, f32 b, f32 c);
 
 static inline u8 ezryCount() {
-    return lbl_80529DEC[SHARED_FLAG_OFFSET(0x24f)];
+    return gGameSharedState[SHARED_FLAG_OFFSET(0x24f)];
 }
 
 static inline void ezryPlaySe(s32 id) {
@@ -275,7 +275,7 @@ extern "C" void fn_8016088C(char* p) {
             Actor_PlaySound(p, 0x400c8, 0);
         }
         if (*(u8*)(gGameContext + 0x7f) == 1) {
-            u8* cnt = &lbl_80529DEC[SHARED_FLAG_OFFSET(0x24f)];
+            u8* cnt = &gGameSharedState[SHARED_FLAG_OFFSET(0x24f)];
             if (*cnt < 99) {
                 (*cnt)++;
             } else {
@@ -419,7 +419,7 @@ extern "C" void* SpawnParticleEffect(u32 id, f32* pos, u32 kind, u32 a, u32 b, u
 extern "C" void Actor_PlaySound(void* target, s32 soundId, s32 flag);
 extern char* gGameContext;
 extern void* gHud;
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 extern u8 gSaveSlots[];
 extern const f32 lbl_8053D688;
 extern const f32 lbl_8053D68C;
@@ -538,7 +538,7 @@ extern "C" void Ezry_Init(char* p) {
     if (ezry->mKind == EZRY_KIND_FADE) {
         ezry->mLifeTimer = 10000;
         ezry->mTargetZ = lbl_8053D6B4;
-        u8* count = &lbl_80529DEC[SHARED_FLAG_OFFSET(0x24f)];
+        u8* count = &gGameSharedState[SHARED_FLAG_OFFSET(0x24f)];
         if (*count < 99) {
             (*count)++;
         } else {

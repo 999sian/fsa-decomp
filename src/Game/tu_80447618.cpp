@@ -95,7 +95,7 @@ extern void* lbl_804B1C20[];
 extern void* lbl_8053AF08;
 extern char lbl_80490698[];
 extern char lbl_804AF86C[];
-extern char lbl_80529DEC[];
+extern char gGameSharedState[];
 
 extern void* __nw__FUl(unsigned long size);
 extern void __ct__9J2DScreenFv();
@@ -219,7 +219,7 @@ extern "C" Obj80447C30* fn_80447C30(Obj80447C30* self) {
     self->vt = &lbl_804B1C20;
     lbl_8053AF08 = self;
     self->screen = new J2DScreen();
-    self->screen->setPriority((const char*)&lbl_80490698, 0x1100000, ((ArcHolder*)&lbl_80529DEC)->arc);
+    self->screen->setPriority((const char*)&lbl_80490698, 0x1100000, ((ArcHolder*)&gGameSharedState)->arc);
     for (int i = 0; i < 4; i++) {
         PaneCtrl* p = (PaneCtrl*)operator new(0x2c);
         if (p) p->vt = &lbl_804AF86C;

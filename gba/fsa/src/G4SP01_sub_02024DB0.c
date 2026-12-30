@@ -1,4 +1,3 @@
-/* identical to G4SE01_initJoyBus (matched), with its names changed by decompdecomp */
 typedef struct {vu8 a:8,b:8,count:8,flag:8,c:8,pos:8,d:8;u8 x,y;} JoyInitState;
 #define J (*(JoyInitState*)0x3005a40)
 void G4SP01_sub_02024DB0(void){

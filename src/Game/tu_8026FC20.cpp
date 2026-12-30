@@ -43,7 +43,7 @@ struct Vec2f {
 };
 
 extern "C" {
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 extern void* lbl_8053AC98;
 bool Player_IsLinked(char* p);
 s32 Player_GetLinkTargetIndex(char* p);
@@ -146,7 +146,7 @@ inline void stopEmitter(char* p, s32 off) {
 
 inline void resetC74(char* p) {
     S32(p, 0xc74) = 0;
-    ((s16*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x1f4)))[S32(p, 0x4)] = 0;
+    ((s16*)(gGameSharedState + SHARED_STATE_OFFSET(0x1f4)))[S32(p, 0x4)] = 0;
 }
 
 inline bool isDying(char* p) {
@@ -675,7 +675,7 @@ inline void addLife(char* p, s32 n, u8 flag) {
 u8 fn_80236890(void);
 u8 isSamePlayerGroup(s32, s32);
 s32 fn_802417CC(char*);
-extern "C" u8 fn_80243194(char*, s32);
+extern "C" u8 Player_IsInSameGroup(char*, s32);
 void fn_802363DC(s32);
 u8 fn_80239D38(void);
 s32 ActorPool_FindFirstOfType(void*, s32);
@@ -709,7 +709,7 @@ void fn_8027057C(char* player) {
         }
     } else if (U8(player, 0xcfd) == 1 && F32(player, 0x10) <= 0.0f && F32(player, 0x1c) > 0.0f && U8(gGameContext, 0x7e) != 0) {
         for (s32 i = 0; i < 4; i++) {
-            if (fn_80243194(player, i)) {
+            if (Player_IsInSameGroup(player, i)) {
                 fn_802363DC(i);
             }
         }
@@ -875,8 +875,8 @@ bool Player_TakeHit(char* p_, s32 id, s32 n_, Vec2f* pt, s32 action) {
             fn_8024E500(p);
         }
     }
-    if (action == 0x1b && U8(gGameContext, 0x7f) != 0 && S32(lbl_80529DEC, SHARED_STAGE) == 0 &&
-        S32(lbl_80529DEC, SHARED_STAGE_PART) == 2) {
+    if (action == 0x1b && U8(gGameContext, 0x7f) != 0 && S32(gGameSharedState, SHARED_STAGE) == 0 &&
+        S32(gGameSharedState, SHARED_STAGE_PART) == 2) {
         return false;
     }
     if (action != 0x11 && !(action == 0x12 || action == 0x13)) {
@@ -2584,7 +2584,7 @@ void fn_80277F98(char* p) {
             if (stage7 && U8(gGameContext, 0x7f) != 0 && U8(gGameContext, 0x7e) != 0) {
                 s32 cnt = 1;
                 for (s32 i = 0; i < 4; i++) {
-                    if ((U8(gGameContext, 0x82) & (u8)(1 << i)) && !fn_80243194(p, i)) {
+                    if ((U8(gGameContext, 0x82) & (u8)(1 << i)) && !Player_IsInSameGroup(p, i)) {
                         s32 m = fn_80236228(i);
                         if (fn_80241920(p) < m) {
                             cnt++;
@@ -2643,7 +2643,7 @@ void fn_80277F98(char* p) {
         } else {
             u8 t = U8(p, 0x3fa);
             if (t == 0) {
-                if (Player_CheckPadButtons(p, 0x100) != NULL && S32(gGameContext, 0x4c) == 7 && U8(lbl_80529DEC, SHARED_FLAG_OFFSET(0x240)) == 0) {
+                if (Player_CheckPadButtons(p, 0x100) != NULL && S32(gGameContext, 0x4c) == 7 && U8(gGameSharedState, SHARED_FLAG_OFFSET(0x240)) == 0) {
                     U8(p, 0x3fa) = 0x18;
                     PlayPlayerSound(p, 0x20032);
                 }
@@ -2677,9 +2677,9 @@ void fn_80277F98(char* p) {
         if (U8(p, 0xcfc) == 0) {
             U8(p, 0xcfc) = 1;
             if (fn_80239D38()) {
-                if (U8(lbl_80529DEC, SHARED_FLAG_OFFSET(0x253)) == 0) {
-                    S32(lbl_80529DEC, SHARED_STATE_OFFSET(0x1ac)) = S32(gSoundMgr, 0x58);
-                    U8(lbl_80529DEC, SHARED_FLAG_OFFSET(0x253)) = 1;
+                if (U8(gGameSharedState, SHARED_FLAG_OFFSET(0x253)) == 0) {
+                    S32(gGameSharedState, SHARED_STATE_OFFSET(0x1ac)) = S32(gSoundMgr, 0x58);
+                    U8(gGameSharedState, SHARED_FLAG_OFFSET(0x253)) = 1;
                 }
                 if (PTR(gSoundMgr, 0x58) != NULL) {
                     Sound_StopBgm(gSoundMgr, 0x14);
@@ -2785,7 +2785,7 @@ void fn_80277F98(char* p) {
             } else {
                 S32(p, 0xd08) = -1;
             }
-        } else if (U8(p, 0xcfc) == 1 && U8(lbl_80529DEC, SHARED_FLAG_OFFSET(0x240)) == 0 && S32(gGameContext, 0x4c) != 0xb) {
+        } else if (U8(p, 0xcfc) == 1 && U8(gGameSharedState, SHARED_FLAG_OFFSET(0x240)) == 0 && S32(gGameContext, 0x4c) != 0xb) {
             if (S32(p, 0xd0c) <= 0 &&
                 (Player_IsButtonHeld(p, 0x100) != NULL || Player_IsButtonHeld(p, 0x200) != NULL || Player_IsButtonHeld(p, 0x20) != NULL)) {
                 f32 box[4];
@@ -4567,7 +4567,7 @@ void fn_8027A1E0(char* p) {
             } else {
                 s32 d = S32(p, 0x3dc);
                 for (s32 i = 0; i < 4; i++) {
-                    if (fn_80243194(p, i)) {
+                    if (Player_IsInSameGroup(p, i)) {
                         switch (d) {
                         case 0: fn_80230BF4(i, 1); break;
                         case 1: fn_80230BF4(i, 0); break;

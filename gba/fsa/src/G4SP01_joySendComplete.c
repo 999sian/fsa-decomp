@@ -1,4 +1,3 @@
-/* identical to G4SE01_joySendComplete (matched), with its names changed by decompdecomp */
 typedef struct {u8 a:8,b:8,count:8,flag:8,c:8,pos:8;u8 pad[18];u8 data[64];} JoyState;
 #define J (*p)
 int G4SP01_joySendComplete(void){

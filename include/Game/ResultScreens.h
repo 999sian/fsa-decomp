@@ -42,7 +42,7 @@ enum {
     MEM_CARD_MENU_CONTINUE = 26
 };
 
-// The part of lbl_80529DEC that says which stage is played.
+// The part of gGameSharedState that says which stage is played.
 struct StageSelection {
     /* 0x000 */ u8 pad_000[0x118];
     /* 0x118 */ s32 mStage;          // 0-7 are the adventure's

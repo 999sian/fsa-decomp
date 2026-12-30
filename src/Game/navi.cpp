@@ -841,7 +841,7 @@ extern "C" void AnmSeqCtrl_SetSeq(char* anim, s32 a, s32 b, s32 c);
 extern "C" void fn_801D1D60(char* anim);
 extern "C" void GrowableArray_PushBack(void* arr, void* item);
 extern "C" void detach__5ActorFv(void* this_);
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 extern u8 gSaveSlots[];
 extern const u8 lbl_8046A7AC[];
 extern u8 lbl_8053A188[1];
@@ -873,20 +873,20 @@ extern "C" void fn_8021E8D0(char* actor) {
         *(u8*)(actor + 0x2ad) = 1;
     }
     *(u32*)(actor + 0x2b0) = (*(u32*)(actor + 0x90) >> 0x1a) & 0x1f;
-    u8* hudState = lbl_80529DEC;
+    u8* hudState = gGameSharedState;
     s32 world = *(s32*)(hudState + SHARED_STAGE);
     if (world == 6 && *(s32*)(hudState + SHARED_STAGE_PART) == 0 && (*(u32*)(actor + 0x90) >> 31) != 0) {
         *(u32*)(actor + 0x230) |= 0x4000;
         if (*(u8*)(actor + 0x2ac) == 0) {
             *(u32*)(actor + 0x230) |= 0x2000;
         }
-    } else if (world == 6 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 1 && (*(u32*)(actor + 0x90) >> 31) != 0) {
+    } else if (world == 6 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 1 && (*(u32*)(actor + 0x90) >> 31) != 0) {
         *(u32*)(actor + 0x230) |= 0xa000;
         *(u32*)(actor + 0x230) &= 0xfffeffff;
     } else {
         *(u32*)(actor + 0x230) |= 0x2000;
     }
-    if ((*(u32*)(actor + 0x90) >> 31) != 0 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 0) {
+    if ((*(u32*)(actor + 0x90) >> 31) != 0 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 0) {
         switch (*(s32*)(hudState + SHARED_STAGE)) {
         case 1: case 2: case 3: case 4: case 5: case 6:
             *(u32*)(actor + 0x230) |= 0x20000;
@@ -937,7 +937,7 @@ extern "C" void fn_8021E8D0(char* actor) {
         detach__5ActorFv(actor);
     } else if (*(u32*)(actor + 0x230) & 0x20000) {
         worldIndex = *(s32*)(hudState + SHARED_STAGE);
-        stageIndex = *(s32*)(lbl_80529DEC + SHARED_STAGE_PART);
+        stageIndex = *(s32*)(gGameSharedState + SHARED_STAGE_PART);
         if (worldIndex < 0 || worldIndex > 7) {
             alreadyCollected = 0;
         } else if (stageIndex < 0 || stageIndex > 3) {

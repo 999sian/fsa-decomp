@@ -1,4 +1,3 @@
-/* identical to G4SE01_serialIrq (matched), with its names changed by decompdecomp */
 void G4SP01_joyReset(void);
 typedef struct {vu8 a:8,b:8,count:8; u8 pad[4],x,y;} IrqState;
 #define J (*(IrqState*)0x3005a40)

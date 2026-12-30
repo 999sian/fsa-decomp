@@ -1,11 +1,180 @@
 {
-  "date": "2026-12-29",
+  "date": "2026-12-30",
   "functions": [
-    465,
+    477,
     498
   ],
   "set_aside": 87,
   "matches": {
+    "G4SE01_AppendJoyBusTransferChunk": {
+      "address": "0x02026F3C",
+      "size": 436
+    },
+    "G4SE01_AppendObjectSpriteParts": {
+      "address": "0x02028254",
+      "size": 884
+    },
+    "G4SE01_AppendSpriteFrameToOam": {
+      "address": "0x02028B44",
+      "size": 824
+    },
+    "G4SE01_ApplyTrackCommand": {
+      "address": "0x0202EBA4",
+      "size": 282
+    },
+    "G4SE01_BuildScrollWaveTable": {
+      "address": "0x02027484",
+      "size": 84
+    },
+    "G4SE01_ClearBgMapMemory": {
+      "address": "0x020264C0",
+      "size": 56
+    },
+    "G4SE01_ClearFixedNumber": {
+      "address": "0x0202B0EC",
+      "size": 40
+    },
+    "G4SE01_ClearPositionedNumber": {
+      "address": "0x0202B114",
+      "size": 72
+    },
+    "G4SE01_CopyRecoloredTile": {
+      "address": "0x0202B15C",
+      "size": 110
+    },
+    "G4SE01_DrawHud": {
+      "address": "0x0202B4AC",
+      "size": 620
+    },
+    "G4SE01_DrawNumber": {
+      "address": "0x0202B1CC",
+      "size": 734
+    },
+    "G4SE01_DrawObjectSprite": {
+      "address": "0x02028E7C",
+      "size": 196
+    },
+    "G4SE01_DrawPlayerSprite": {
+      "address": "0x02028630",
+      "size": 1300
+    },
+    "G4SE01_DrawSpritesInPriorityOrder": {
+      "address": "0x02028F40",
+      "size": 724
+    },
+    "G4SE01_ExpandMetatilesTo31000": {
+      "address": "0x020292D8",
+      "size": 108
+    },
+    "G4SE01_ExpandMetatilesTo3E000": {
+      "address": "0x02029344",
+      "size": 2224
+    },
+    "G4SE01_FillVramTilePairs": {
+      "address": "0x0202B718",
+      "size": 86
+    },
+    "G4SE01_FinishJoyBusTransfer": {
+      "address": "0x02026DA0",
+      "size": 412
+    },
+    "G4SE01_GetObjectSpritePriority": {
+      "address": "0x0202816C",
+      "size": 164
+    },
+    "G4SE01_GetPlayerSpritePriority": {
+      "address": "0x02028210",
+      "size": 66
+    },
+    "G4SE01_InitClient": {
+      "address": "0x020265A4",
+      "size": 748
+    },
+    "G4SE01_InitJoyBusSession": {
+      "address": "0x02025E34",
+      "size": 216
+    },
+    "G4SE01_InitOamBuffers": {
+      "address": "0x02028078",
+      "size": 80
+    },
+    "G4SE01_InitSound": {
+      "address": "0x0202CE04",
+      "size": 24
+    },
+    "G4SE01_QueueSequenceStart": {
+      "address": "0x0202E8B0",
+      "size": 40
+    },
+    "G4SE01_QueueSequenceVolume": {
+      "address": "0x0202E9F8",
+      "size": 40
+    },
+    "G4SE01_RequestSound": {
+      "address": "0x0202D07C",
+      "size": 300
+    },
+    "G4SE01_ResetDisplayAndOam": {
+      "address": "0x020273B0",
+      "size": 212
+    },
+    "G4SE01_ResetLowerWindow": {
+      "address": "0x0202C614",
+      "size": 364
+    },
+    "G4SE01_ResetOamAndInitAffineMatrices": {
+      "address": "0x02027DE0",
+      "size": 664
+    },
+    "G4SE01_RunCallbackIfCurrentState": {
+      "address": "0x02027A78",
+      "size": 44
+    },
+    "G4SE01_TickJoyBusTimeout": {
+      "address": "0x02025F0C",
+      "size": 38
+    },
+    "G4SE01_UpdateBlendAndBg2Visibility": {
+      "address": "0x02027178",
+      "size": 212
+    },
+    "G4SE01_UpdateDisplayControl": {
+      "address": "0x0202724C",
+      "size": 356
+    },
+    "G4SE01_UpdateScrollWave": {
+      "address": "0x02027530",
+      "size": 242
+    },
+    "G4SE01_UpdateSoundAfterCommand": {
+      "address": "0x0202CE1C",
+      "size": 18
+    },
+    "G4SE01_UpdateSoundChannels": {
+      "address": "0x0202D250",
+      "size": 18
+    },
+    "G4SE01_VBlankNoOp": {
+      "address": "0x0202D24C",
+      "size": 2
+    },
+    "G4SE01_acquirePsgChannel": {
+      "address": "0x0202DE2C",
+      "size": 66
+    },
+    "G4SE01_advanceVoiceEnvelope": {
+      "address": "0x0202D418",
+      "size": 112
+    },
+    "G4SE01_bzero": {
+      "address": "0x0202F374",
+      "size": 26,
+      "compiler": "old_agbcc"
+    },
+    "G4SE01_calculatePsgFrequency": {
+      "address": "0x0202D598",
+      "size": 404
+    },
     "G4SE01_clientEntry": {
       "address": "0x02025A0C",
       "size": 14
@@ -30,6 +199,14 @@
       "address": "0x020270F0",
       "size": 96
     },
+    "G4SE01_getNoiseRegisterValue": {
+      "address": "0x0202D3FC",
+      "size": 28
+    },
+    "G4SE01_getVoicePitch": {
+      "address": "0x0202D3A8",
+      "size": 84
+    },
     "G4SE01_initBg0Graphics": {
       "address": "0x020264F8",
       "size": 172
@@ -50,73 +227,49 @@
       "address": "0x02025C20",
       "size": 172
     },
+    "G4SE01_linkTrackVoice": {
+      "address": "0x0202E438",
+      "size": 28
+    },
+    "G4SE01_releasePsgChannel": {
+      "address": "0x0202DB8C",
+      "size": 212
+    },
+    "G4SE01_resolveInstrument": {
+      "address": "0x0202D280",
+      "size": 220
+    },
     "G4SE01_serialIrq": {
       "address": "0x02025CFC",
       "size": 180
+    },
+    "G4SE01_startPsgNote": {
+      "address": "0x0202D9C0",
+      "size": 460
+    },
+    "G4SE01_stopPsgChannel": {
+      "address": "0x0202DC60",
+      "size": 108
     },
     "G4SE01_sub_02025A1C": {
       "address": "0x02025A1C",
       "size": 110
     },
-    "G4SE01_sub_02025E34": {
-      "address": "0x02025E34",
-      "size": 216
-    },
-    "G4SE01_sub_02025F0C": {
-      "address": "0x02025F0C",
-      "size": 38
-    },
     "G4SE01_sub_02025F34": {
       "address": "0x02025F34",
       "size": 68
-    },
-    "G4SE01_sub_020264C0": {
-      "address": "0x020264C0",
-      "size": 56
-    },
-    "G4SE01_sub_020265A4": {
-      "address": "0x020265A4",
-      "size": 748
     },
     "G4SE01_sub_02026890": {
       "address": "0x02026890",
       "size": 1200
     },
-    "G4SE01_sub_02026DA0": {
-      "address": "0x02026DA0",
-      "size": 412
-    },
-    "G4SE01_sub_02026F3C": {
-      "address": "0x02026F3C",
-      "size": 436
-    },
     "G4SE01_sub_02027150": {
       "address": "0x02027150",
       "size": 40
     },
-    "G4SE01_sub_02027178": {
-      "address": "0x02027178",
-      "size": 212
-    },
-    "G4SE01_sub_0202724C": {
-      "address": "0x0202724C",
-      "size": 356
-    },
-    "G4SE01_sub_020273B0": {
-      "address": "0x020273B0",
-      "size": 212
-    },
-    "G4SE01_sub_02027484": {
-      "address": "0x02027484",
-      "size": 84
-    },
     "G4SE01_sub_020274D8": {
       "address": "0x020274D8",
       "size": 88
-    },
-    "G4SE01_sub_02027530": {
-      "address": "0x02027530",
-      "size": 242
     },
     "G4SE01_sub_02027624": {
       "address": "0x02027624",
@@ -130,21 +283,9 @@
       "address": "0x02027760",
       "size": 208
     },
-    "G4SE01_sub_02027A78": {
-      "address": "0x02027A78",
-      "size": 44
-    },
     "G4SE01_sub_02027DDC": {
       "address": "0x02027DDC",
       "size": 2
-    },
-    "G4SE01_sub_02027DE0": {
-      "address": "0x02027DE0",
-      "size": 664
-    },
-    "G4SE01_sub_02028078": {
-      "address": "0x02028078",
-      "size": 80
     },
     "G4SE01_sub_020280C8": {
       "address": "0x020280C8",
@@ -154,25 +295,9 @@
       "address": "0x02028140",
       "size": 44
     },
-    "G4SE01_sub_0202816C": {
-      "address": "0x0202816C",
-      "size": 164
-    },
-    "G4SE01_sub_02028210": {
-      "address": "0x02028210",
-      "size": 66
-    },
     "G4SE01_sub_020285C8": {
       "address": "0x020285C8",
       "size": 104
-    },
-    "G4SE01_sub_02028E7C": {
-      "address": "0x02028E7C",
-      "size": 196
-    },
-    "G4SE01_sub_02028F40": {
-      "address": "0x02028F40",
-      "size": 724
     },
     "G4SE01_sub_02029214": {
       "address": "0x02029214",
@@ -181,14 +306,6 @@
     "G4SE01_sub_02029220": {
       "address": "0x02029220",
       "size": 88
-    },
-    "G4SE01_sub_020292D8": {
-      "address": "0x020292D8",
-      "size": 108
-    },
-    "G4SE01_sub_02029344": {
-      "address": "0x02029344",
-      "size": 2224
     },
     "G4SE01_sub_02029BF4": {
       "address": "0x02029BF4",
@@ -238,26 +355,6 @@
       "address": "0x0202A204",
       "size": 3816
     },
-    "G4SE01_sub_0202B0EC": {
-      "address": "0x0202B0EC",
-      "size": 40
-    },
-    "G4SE01_sub_0202B114": {
-      "address": "0x0202B114",
-      "size": 72
-    },
-    "G4SE01_sub_0202B15C": {
-      "address": "0x0202B15C",
-      "size": 110
-    },
-    "G4SE01_sub_0202B1CC": {
-      "address": "0x0202B1CC",
-      "size": 734
-    },
-    "G4SE01_sub_0202B718": {
-      "address": "0x0202B718",
-      "size": 86
-    },
     "G4SE01_sub_0202B770": {
       "address": "0x0202B770",
       "size": 1256
@@ -270,21 +367,9 @@
       "address": "0x0202C55C",
       "size": 184
     },
-    "G4SE01_sub_0202C614": {
-      "address": "0x0202C614",
-      "size": 364
-    },
     "G4SE01_sub_0202C780": {
       "address": "0x0202C780",
       "size": 1346
-    },
-    "G4SE01_sub_0202CE04": {
-      "address": "0x0202CE04",
-      "size": 24
-    },
-    "G4SE01_sub_0202CE1C": {
-      "address": "0x0202CE1C",
-      "size": 18
     },
     "G4SE01_sub_0202CE30": {
       "address": "0x0202CE30",
@@ -338,10 +423,6 @@
       "address": "0x0202CFF8",
       "size": 132
     },
-    "G4SE01_sub_0202D07C": {
-      "address": "0x0202D07C",
-      "size": 300
-    },
     "G4SE01_sub_0202D1A8": {
       "address": "0x0202D1A8",
       "size": 52
@@ -350,61 +431,13 @@
       "address": "0x0202D1DC",
       "size": 112
     },
-    "G4SE01_sub_0202D24C": {
-      "address": "0x0202D24C",
-      "size": 2
-    },
-    "G4SE01_sub_0202D250": {
-      "address": "0x0202D250",
-      "size": 18
-    },
     "G4SE01_sub_0202D264": {
       "address": "0x0202D264",
       "size": 28
     },
-    "G4SE01_sub_0202D280": {
-      "address": "0x0202D280",
-      "size": 220
-    },
     "G4SE01_sub_0202D35C": {
       "address": "0x0202D35C",
       "size": 76
-    },
-    "G4SE01_sub_0202D3A8": {
-      "address": "0x0202D3A8",
-      "size": 84
-    },
-    "G4SE01_sub_0202D3FC": {
-      "address": "0x0202D3FC",
-      "size": 28
-    },
-    "G4SE01_sub_0202D418": {
-      "address": "0x0202D418",
-      "size": 112
-    },
-    "G4SE01_sub_0202D488": {
-      "address": "0x0202D488",
-      "size": 272
-    },
-    "G4SE01_sub_0202D598": {
-      "address": "0x0202D598",
-      "size": 404
-    },
-    "G4SE01_sub_0202D9C0": {
-      "address": "0x0202D9C0",
-      "size": 460
-    },
-    "G4SE01_sub_0202DB8C": {
-      "address": "0x0202DB8C",
-      "size": 212
-    },
-    "G4SE01_sub_0202DC60": {
-      "address": "0x0202DC60",
-      "size": 108
-    },
-    "G4SE01_sub_0202DE2C": {
-      "address": "0x0202DE2C",
-      "size": 66
     },
     "G4SE01_sub_0202DE70": {
       "address": "0x0202DE70",
@@ -429,10 +462,6 @@
     "G4SE01_sub_0202DFC8": {
       "address": "0x0202DFC8",
       "size": 1136
-    },
-    "G4SE01_sub_0202E438": {
-      "address": "0x0202E438",
-      "size": 28
     },
     "G4SE01_sub_0202E454": {
       "address": "0x0202E454",
@@ -510,10 +539,6 @@
       "address": "0x0202E88C",
       "size": 36
     },
-    "G4SE01_sub_0202E8B0": {
-      "address": "0x0202E8B0",
-      "size": 40
-    },
     "G4SE01_sub_0202E8D8": {
       "address": "0x0202E8D8",
       "size": 36
@@ -544,10 +569,6 @@
     },
     "G4SE01_sub_0202E9D0": {
       "address": "0x0202E9D0",
-      "size": 40
-    },
-    "G4SE01_sub_0202E9F8": {
-      "address": "0x0202E9F8",
       "size": 40
     },
     "G4SE01_sub_0202EA20": {
@@ -582,10 +603,6 @@
       "address": "0x0202EB10",
       "size": 146
     },
-    "G4SE01_sub_0202EBA4": {
-      "address": "0x0202EBA4",
-      "size": 282
-    },
     "G4SE01_sub_0202ECC0": {
       "address": "0x0202ECC0",
       "size": 112
@@ -597,11 +614,6 @@
     "G4SE01_sub_0202ED7C": {
       "address": "0x0202ED7C",
       "size": 52
-    },
-    "G4SE01_sub_0202F374": {
-      "address": "0x0202F374",
-      "size": 26,
-      "compiler": "old_agbcc"
     },
     "G4SE01_sub_0202F390": {
       "address": "0x0202F390",
@@ -620,13 +632,210 @@
       "address": "0x0202D72C",
       "size": 660
     },
+    "G4SE01_updatePsgEnvelope": {
+      "address": "0x0202D488",
+      "size": 272
+    },
     "G4SE01_vblankIrq": {
       "address": "0x02027AA4",
       "size": 824
     },
+    "G4SJ01_AppendJoyBusTransferChunk": {
+      "address": "0x02026F38",
+      "size": 436
+    },
+    "G4SJ01_AppendSpriteFrameToOam": {
+      "address": "0x02028B40",
+      "size": 824
+    },
+    "G4SJ01_ApplyTrackCommand": {
+      "address": "0x0202EF24",
+      "size": 282
+    },
+    "G4SJ01_ClearBgMapMemory": {
+      "address": "0x020264BC",
+      "size": 56
+    },
+    "G4SJ01_ClearFixedNumber": {
+      "address": "0x0202B0E0",
+      "size": 40
+    },
+    "G4SJ01_ClearPositionedNumber": {
+      "address": "0x0202B108",
+      "size": 72
+    },
+    "G4SJ01_CopyRecoloredTile": {
+      "address": "0x0202B150",
+      "size": 110
+    },
+    "G4SJ01_DrawHud": {
+      "address": "0x0202B4A0",
+      "size": 620
+    },
+    "G4SJ01_DrawNumber": {
+      "address": "0x0202B1C0",
+      "size": 734
+    },
+    "G4SJ01_DrawObjectSprite": {
+      "address": "0x02028E78",
+      "size": 196
+    },
+    "G4SJ01_DrawPlayerSprite": {
+      "address": "0x0202862C",
+      "size": 1300
+    },
+    "G4SJ01_DrawSpritesInPriorityOrder": {
+      "address": "0x02028F3C",
+      "size": 724
+    },
+    "G4SJ01_ExpandMetatilesTo31000": {
+      "address": "0x020292D4",
+      "size": 108
+    },
+    "G4SJ01_ExpandMetatilesTo3E000": {
+      "address": "0x02029340",
+      "size": 2224
+    },
+    "G4SJ01_FillVramTilePairs": {
+      "address": "0x0202B70C",
+      "size": 86
+    },
+    "G4SJ01_FinishJoyBusTransfer": {
+      "address": "0x02026D9C",
+      "size": 412
+    },
+    "G4SJ01_GetObjectSpritePriority": {
+      "address": "0x02028168",
+      "size": 164
+    },
+    "G4SJ01_GetPlayerSpritePriority": {
+      "address": "0x0202820C",
+      "size": 66
+    },
+    "G4SJ01_InitClient": {
+      "address": "0x020265A0",
+      "size": 748
+    },
+    "G4SJ01_InitJoyBusSession": {
+      "address": "0x02025E34",
+      "size": 216
+    },
+    "G4SJ01_InitOamBuffers": {
+      "address": "0x02028074",
+      "size": 80
+    },
+    "G4SJ01_InitSound": {
+      "address": "0x0202D184",
+      "size": 24
+    },
+    "G4SJ01_PrepareSpriteTileTransfer": {
+      "address": "0x020285C4",
+      "size": 104
+    },
+    "G4SJ01_QueueSequenceStart": {
+      "address": "0x0202EC30",
+      "size": 40
+    },
+    "G4SJ01_QueueSequenceVolume": {
+      "address": "0x0202ED78",
+      "size": 40
+    },
+    "G4SJ01_RequestSound": {
+      "address": "0x0202D3FC",
+      "size": 300
+    },
+    "G4SJ01_ResetDisplayAndOam": {
+      "address": "0x020273AC",
+      "size": 212
+    },
+    "G4SJ01_ResetLowerWindow": {
+      "address": "0x0202C994",
+      "size": 364
+    },
+    "G4SJ01_ResetOamAndInitAffineMatrices": {
+      "address": "0x02027DDC",
+      "size": 664
+    },
+    "G4SJ01_RunCallbackIfCurrentState": {
+      "address": "0x02027A74",
+      "size": 44
+    },
+    "G4SJ01_TickJoyBusTimeout": {
+      "address": "0x02025F0C",
+      "size": 38
+    },
+    "G4SJ01_UpdateBlendAndBg2Visibility": {
+      "address": "0x02027174",
+      "size": 212
+    },
+    "G4SJ01_UpdateDisplayControl": {
+      "address": "0x02027248",
+      "size": 356
+    },
+    "G4SJ01_UpdateScrollWave": {
+      "address": "0x0202752C",
+      "size": 242
+    },
+    "G4SJ01_UpdateSoundAfterCommand": {
+      "address": "0x0202D19C",
+      "size": 18
+    },
+    "G4SJ01_UpdateSoundChannels": {
+      "address": "0x0202D5D0",
+      "size": 18
+    },
+    "G4SJ01_VBlankNoOp": {
+      "address": "0x0202D5CC",
+      "size": 2
+    },
+    "G4SJ01_acquirePsgChannel": {
+      "address": "0x0202E1AC",
+      "size": 66
+    },
+    "G4SJ01_advanceVoiceEnvelope": {
+      "address": "0x0202D798",
+      "size": 112
+    },
+    "G4SJ01_bzero": {
+      "address": "0x0202F6F4",
+      "size": 26,
+      "compiler": "old_agbcc"
+    },
+    "G4SJ01_calculateVoiceFrequency": {
+      "address": "0x0202D918",
+      "size": 404
+    },
     "G4SJ01_clientEntry": {
       "address": "0x02025A0C",
       "size": 14
+    },
+    "G4SJ01_copy44B0To1220": {
+      "address": "0x02026D84",
+      "size": 24
+    },
+    "G4SJ01_copy4D10To1540": {
+      "address": "0x02026D6C",
+      "size": 24
+    },
+    "G4SJ01_copyThreeHalfwords": {
+      "address": "0x02028128",
+      "size": 18
+    },
+    "G4SJ01_decodeLzUntilInputLimit": {
+      "address": "0x0202D044",
+      "size": 320
+    },
+    "G4SJ01_dispatchCommand1529": {
+      "address": "0x020270EC",
+      "size": 96
+    },
+    "G4SJ01_getNoiseRegisterValue": {
+      "address": "0x0202D77C",
+      "size": 28
+    },
+    "G4SJ01_getVoicePitch": {
+      "address": "0x0202D728",
+      "size": 84
     },
     "G4SJ01_initBg0Graphics": {
       "address": "0x020264F4",
@@ -644,9 +853,29 @@
       "address": "0x02025C20",
       "size": 172
     },
+    "G4SJ01_linkTrackVoice": {
+      "address": "0x0202E7B8",
+      "size": 28
+    },
+    "G4SJ01_releasePsgChannel": {
+      "address": "0x0202DF0C",
+      "size": 212
+    },
+    "G4SJ01_resolveInstrument": {
+      "address": "0x0202D600",
+      "size": 220
+    },
     "G4SJ01_serialIrq": {
       "address": "0x02025CFC",
       "size": 180
+    },
+    "G4SJ01_startPsgNote": {
+      "address": "0x0202DD40",
+      "size": 460
+    },
+    "G4SJ01_stopPsgChannel": {
+      "address": "0x0202DFE0",
+      "size": 108
     },
     "G4SJ01_sub_02025A1C": {
       "address": "0x02025A1C",
@@ -656,25 +885,9 @@
       "address": "0x02025DB0",
       "size": 132
     },
-    "G4SJ01_sub_02025E34": {
-      "address": "0x02025E34",
-      "size": 216
-    },
-    "G4SJ01_sub_02025F0C": {
-      "address": "0x02025F0C",
-      "size": 38
-    },
     "G4SJ01_sub_02025F34": {
       "address": "0x02025F34",
       "size": 68
-    },
-    "G4SJ01_sub_020264BC": {
-      "address": "0x020264BC",
-      "size": 56
-    },
-    "G4SJ01_sub_020265A0": {
-      "address": "0x020265A0",
-      "size": 748
     },
     "G4SJ01_sub_0202688C": {
       "address": "0x0202688C",
@@ -684,41 +897,9 @@
       "address": "0x02026D3C",
       "size": 48
     },
-    "G4SJ01_sub_02026D6C": {
-      "address": "0x02026D6C",
-      "size": 24
-    },
-    "G4SJ01_sub_02026D84": {
-      "address": "0x02026D84",
-      "size": 24
-    },
-    "G4SJ01_sub_02026D9C": {
-      "address": "0x02026D9C",
-      "size": 412
-    },
-    "G4SJ01_sub_02026F38": {
-      "address": "0x02026F38",
-      "size": 436
-    },
-    "G4SJ01_sub_020270EC": {
-      "address": "0x020270EC",
-      "size": 96
-    },
     "G4SJ01_sub_0202714C": {
       "address": "0x0202714C",
       "size": 40
-    },
-    "G4SJ01_sub_02027174": {
-      "address": "0x02027174",
-      "size": 212
-    },
-    "G4SJ01_sub_02027248": {
-      "address": "0x02027248",
-      "size": 356
-    },
-    "G4SJ01_sub_020273AC": {
-      "address": "0x020273AC",
-      "size": 212
     },
     "G4SJ01_sub_02027480": {
       "address": "0x02027480",
@@ -727,10 +908,6 @@
     "G4SJ01_sub_020274D4": {
       "address": "0x020274D4",
       "size": 88
-    },
-    "G4SJ01_sub_0202752C": {
-      "address": "0x0202752C",
-      "size": 242
     },
     "G4SJ01_sub_02027620": {
       "address": "0x02027620",
@@ -744,53 +921,21 @@
       "address": "0x0202775C",
       "size": 208
     },
-    "G4SJ01_sub_02027A74": {
-      "address": "0x02027A74",
-      "size": 44
-    },
     "G4SJ01_sub_02027DD8": {
       "address": "0x02027DD8",
       "size": 2
-    },
-    "G4SJ01_sub_02027DDC": {
-      "address": "0x02027DDC",
-      "size": 664
-    },
-    "G4SJ01_sub_02028074": {
-      "address": "0x02028074",
-      "size": 80
     },
     "G4SJ01_sub_020280C4": {
       "address": "0x020280C4",
       "size": 100
     },
-    "G4SJ01_sub_02028128": {
-      "address": "0x02028128",
-      "size": 18
-    },
     "G4SJ01_sub_0202813C": {
       "address": "0x0202813C",
       "size": 44
     },
-    "G4SJ01_sub_02028168": {
-      "address": "0x02028168",
-      "size": 164
-    },
-    "G4SJ01_sub_0202820C": {
-      "address": "0x0202820C",
-      "size": 66
-    },
-    "G4SJ01_sub_020285C4": {
-      "address": "0x020285C4",
-      "size": 104
-    },
-    "G4SJ01_sub_02028E78": {
-      "address": "0x02028E78",
-      "size": 196
-    },
-    "G4SJ01_sub_02028F3C": {
-      "address": "0x02028F3C",
-      "size": 724
+    "G4SJ01_sub_02028250": {
+      "address": "0x02028250",
+      "size": 884
     },
     "G4SJ01_sub_02029210": {
       "address": "0x02029210",
@@ -799,14 +944,6 @@
     "G4SJ01_sub_0202921C": {
       "address": "0x0202921C",
       "size": 88
-    },
-    "G4SJ01_sub_020292D4": {
-      "address": "0x020292D4",
-      "size": 108
-    },
-    "G4SJ01_sub_02029340": {
-      "address": "0x02029340",
-      "size": 2224
     },
     "G4SJ01_sub_02029BF0": {
       "address": "0x02029BF0",
@@ -856,26 +993,6 @@
       "address": "0x0202A1F8",
       "size": 3816
     },
-    "G4SJ01_sub_0202B0E0": {
-      "address": "0x0202B0E0",
-      "size": 40
-    },
-    "G4SJ01_sub_0202B108": {
-      "address": "0x0202B108",
-      "size": 72
-    },
-    "G4SJ01_sub_0202B150": {
-      "address": "0x0202B150",
-      "size": 110
-    },
-    "G4SJ01_sub_0202B1C0": {
-      "address": "0x0202B1C0",
-      "size": 734
-    },
-    "G4SJ01_sub_0202B70C": {
-      "address": "0x0202B70C",
-      "size": 86
-    },
     "G4SJ01_sub_0202B764": {
       "address": "0x0202B764",
       "size": 1988
@@ -888,25 +1005,9 @@
       "address": "0x0202C8DC",
       "size": 184
     },
-    "G4SJ01_sub_0202C994": {
-      "address": "0x0202C994",
-      "size": 364
-    },
     "G4SJ01_sub_0202CB00": {
       "address": "0x0202CB00",
       "size": 1346
-    },
-    "G4SJ01_sub_0202D044": {
-      "address": "0x0202D044",
-      "size": 320
-    },
-    "G4SJ01_sub_0202D184": {
-      "address": "0x0202D184",
-      "size": 24
-    },
-    "G4SJ01_sub_0202D19C": {
-      "address": "0x0202D19C",
-      "size": 18
     },
     "G4SJ01_sub_0202D1B0": {
       "address": "0x0202D1B0",
@@ -960,10 +1061,6 @@
       "address": "0x0202D378",
       "size": 132
     },
-    "G4SJ01_sub_0202D3FC": {
-      "address": "0x0202D3FC",
-      "size": 300
-    },
     "G4SJ01_sub_0202D528": {
       "address": "0x0202D528",
       "size": 52
@@ -972,61 +1069,13 @@
       "address": "0x0202D55C",
       "size": 112
     },
-    "G4SJ01_sub_0202D5CC": {
-      "address": "0x0202D5CC",
-      "size": 2
-    },
-    "G4SJ01_sub_0202D5D0": {
-      "address": "0x0202D5D0",
-      "size": 18
-    },
     "G4SJ01_sub_0202D5E4": {
       "address": "0x0202D5E4",
       "size": 28
     },
-    "G4SJ01_sub_0202D600": {
-      "address": "0x0202D600",
-      "size": 220
-    },
     "G4SJ01_sub_0202D6DC": {
       "address": "0x0202D6DC",
       "size": 76
-    },
-    "G4SJ01_sub_0202D728": {
-      "address": "0x0202D728",
-      "size": 84
-    },
-    "G4SJ01_sub_0202D77C": {
-      "address": "0x0202D77C",
-      "size": 28
-    },
-    "G4SJ01_sub_0202D798": {
-      "address": "0x0202D798",
-      "size": 112
-    },
-    "G4SJ01_sub_0202D808": {
-      "address": "0x0202D808",
-      "size": 272
-    },
-    "G4SJ01_sub_0202D918": {
-      "address": "0x0202D918",
-      "size": 404
-    },
-    "G4SJ01_sub_0202DD40": {
-      "address": "0x0202DD40",
-      "size": 460
-    },
-    "G4SJ01_sub_0202DF0C": {
-      "address": "0x0202DF0C",
-      "size": 212
-    },
-    "G4SJ01_sub_0202DFE0": {
-      "address": "0x0202DFE0",
-      "size": 108
-    },
-    "G4SJ01_sub_0202E1AC": {
-      "address": "0x0202E1AC",
-      "size": 66
     },
     "G4SJ01_sub_0202E1F0": {
       "address": "0x0202E1F0",
@@ -1051,10 +1100,6 @@
     "G4SJ01_sub_0202E348": {
       "address": "0x0202E348",
       "size": 1136
-    },
-    "G4SJ01_sub_0202E7B8": {
-      "address": "0x0202E7B8",
-      "size": 28
     },
     "G4SJ01_sub_0202E7D4": {
       "address": "0x0202E7D4",
@@ -1132,10 +1177,6 @@
       "address": "0x0202EC0C",
       "size": 36
     },
-    "G4SJ01_sub_0202EC30": {
-      "address": "0x0202EC30",
-      "size": 40
-    },
     "G4SJ01_sub_0202EC58": {
       "address": "0x0202EC58",
       "size": 36
@@ -1166,10 +1207,6 @@
     },
     "G4SJ01_sub_0202ED50": {
       "address": "0x0202ED50",
-      "size": 40
-    },
-    "G4SJ01_sub_0202ED78": {
-      "address": "0x0202ED78",
       "size": 40
     },
     "G4SJ01_sub_0202EDA0": {
@@ -1204,10 +1241,6 @@
       "address": "0x0202EE90",
       "size": 146
     },
-    "G4SJ01_sub_0202EF24": {
-      "address": "0x0202EF24",
-      "size": 282
-    },
     "G4SJ01_sub_0202F040": {
       "address": "0x0202F040",
       "size": 112
@@ -1219,11 +1252,6 @@
     "G4SJ01_sub_0202F0FC": {
       "address": "0x0202F0FC",
       "size": 52
-    },
-    "G4SJ01_sub_0202F6F4": {
-      "address": "0x0202F6F4",
-      "size": 26,
-      "compiler": "old_agbcc"
     },
     "G4SJ01_sub_0202F710": {
       "address": "0x0202F710",
@@ -1238,17 +1266,214 @@
       "address": "0x0202DAAC",
       "size": 660
     },
+    "G4SJ01_updatePsgEnvelope": {
+      "address": "0x0202D808",
+      "size": 272
+    },
     "G4SJ01_vblankIrq": {
       "address": "0x02027AA0",
       "size": 824
+    },
+    "G4SP01_AppendJoyBusTransferChunk": {
+      "address": "0x0202619C",
+      "size": 436
+    },
+    "G4SP01_AppendSpriteFrameToOam": {
+      "address": "0x02027DA4",
+      "size": 824
+    },
+    "G4SP01_ApplyTrackCommand": {
+      "address": "0x0202DE04",
+      "size": 282
+    },
+    "G4SP01_ClearFixedNumber": {
+      "address": "0x0202A34C",
+      "size": 40
+    },
+    "G4SP01_ClearPositionedNumber": {
+      "address": "0x0202A374",
+      "size": 72
+    },
+    "G4SP01_CopyRecoloredTile": {
+      "address": "0x0202A3BC",
+      "size": 110
+    },
+    "G4SP01_DrawHud": {
+      "address": "0x0202A70C",
+      "size": 620
+    },
+    "G4SP01_DrawNumber": {
+      "address": "0x0202A42C",
+      "size": 734
+    },
+    "G4SP01_DrawObjectSprite": {
+      "address": "0x020280DC",
+      "size": 196
+    },
+    "G4SP01_DrawPlayerSprite": {
+      "address": "0x02027890",
+      "size": 1300
+    },
+    "G4SP01_DrawSpritesInPriorityOrder": {
+      "address": "0x020281A0",
+      "size": 724
+    },
+    "G4SP01_ExpandMetatilesTo31000": {
+      "address": "0x02028538",
+      "size": 108
+    },
+    "G4SP01_ExpandMetatilesTo3E000": {
+      "address": "0x020285A4",
+      "size": 2224
+    },
+    "G4SP01_FillVramTilePairs": {
+      "address": "0x0202A978",
+      "size": 86
+    },
+    "G4SP01_FinishJoyBusTransfer": {
+      "address": "0x02026000",
+      "size": 412
+    },
+    "G4SP01_GetObjectSpritePriority": {
+      "address": "0x020273CC",
+      "size": 164
+    },
+    "G4SP01_GetPlayerSpritePriority": {
+      "address": "0x02027470",
+      "size": 66
+    },
+    "G4SP01_PrepareSpriteTileTransfer": {
+      "address": "0x02027828",
+      "size": 104
+    },
+    "G4SP01_QueueSequenceStart": {
+      "address": "0x0202DB10",
+      "size": 40
+    },
+    "G4SP01_QueueSequenceVolume": {
+      "address": "0x0202DC58",
+      "size": 40
+    },
+    "G4SP01_RequestSound": {
+      "address": "0x0202C2DC",
+      "size": 300
+    },
+    "G4SP01_ResetDisplayAndOam": {
+      "address": "0x02026610",
+      "size": 212
+    },
+    "G4SP01_ResetLowerWindow": {
+      "address": "0x0202B874",
+      "size": 364
+    },
+    "G4SP01_ResetOamAndInitAffineMatrices": {
+      "address": "0x02027040",
+      "size": 664
+    },
+    "G4SP01_RunCallbackIfCurrentState": {
+      "address": "0x02026CD8",
+      "size": 44
+    },
+    "G4SP01_TickJoyBusTimeout": {
+      "address": "0x02024F0C",
+      "size": 38
+    },
+    "G4SP01_UpdateBlendAndBg2Visibility": {
+      "address": "0x020263D8",
+      "size": 212
+    },
+    "G4SP01_UpdateDisplayControl": {
+      "address": "0x020264AC",
+      "size": 356
+    },
+    "G4SP01_UpdateScrollWave": {
+      "address": "0x02026790",
+      "size": 242
+    },
+    "G4SP01_UpdateSoundAfterCommand": {
+      "address": "0x0202C07C",
+      "size": 18
+    },
+    "G4SP01_UpdateSoundChannels": {
+      "address": "0x0202C4B0",
+      "size": 18
+    },
+    "G4SP01_VBlankNoOp": {
+      "address": "0x0202C4AC",
+      "size": 2
+    },
+    "G4SP01_acquirePsgChannel": {
+      "address": "0x0202D08C",
+      "size": 66
+    },
+    "G4SP01_advanceVoiceEnvelope": {
+      "address": "0x0202C678",
+      "size": 112
+    },
+    "G4SP01_bzero": {
+      "address": "0x0202E5D4",
+      "size": 26,
+      "compiler": "old_agbcc"
+    },
+    "G4SP01_calculateVoiceFrequency": {
+      "address": "0x0202C7F8",
+      "size": 404
+    },
+    "G4SP01_clearBgMapsAndBuffer": {
+      "address": "0x020254FC",
+      "size": 56
     },
     "G4SP01_clientEntry": {
       "address": "0x02024A0C",
       "size": 14
     },
+    "G4SP01_copy44B0To1220": {
+      "address": "0x02025FE8",
+      "size": 24
+    },
+    "G4SP01_copy4D10To1540": {
+      "address": "0x02025FD0",
+      "size": 24
+    },
+    "G4SP01_copyThreeHalfwords": {
+      "address": "0x0202738C",
+      "size": 18
+    },
+    "G4SP01_decodeLzUntilInputLimit": {
+      "address": "0x0202BF24",
+      "size": 320
+    },
+    "G4SP01_dispatchCommand1529": {
+      "address": "0x02026350",
+      "size": 96
+    },
+    "G4SP01_getNoiseRegisterValue": {
+      "address": "0x0202C65C",
+      "size": 28
+    },
+    "G4SP01_getVoicePitch": {
+      "address": "0x0202C608",
+      "size": 84
+    },
     "G4SP01_initBg0Graphics": {
       "address": "0x0202574C",
       "size": 176
+    },
+    "G4SP01_initClient": {
+      "address": "0x020257FC",
+      "size": 756
+    },
+    "G4SP01_initJoyBus": {
+      "address": "0x02024E34",
+      "size": 216
+    },
+    "G4SP01_initOamBuffers": {
+      "address": "0x020272D8",
+      "size": 80
+    },
+    "G4SP01_initSound": {
+      "address": "0x0202C064",
+      "size": 24
     },
     "G4SP01_joyReceive": {
       "address": "0x02024A8C",
@@ -1262,9 +1487,29 @@
       "address": "0x02024C20",
       "size": 172
     },
+    "G4SP01_linkTrackVoice": {
+      "address": "0x0202D698",
+      "size": 28
+    },
+    "G4SP01_releasePsgChannel": {
+      "address": "0x0202CDEC",
+      "size": 212
+    },
+    "G4SP01_resolveInstrument": {
+      "address": "0x0202C4E0",
+      "size": 220
+    },
     "G4SP01_serialIrq": {
       "address": "0x02024CFC",
       "size": 180
+    },
+    "G4SP01_startPsgNote": {
+      "address": "0x0202CC20",
+      "size": 460
+    },
+    "G4SP01_stopPsgChannel": {
+      "address": "0x0202CEC0",
+      "size": 108
     },
     "G4SP01_sub_02024A1C": {
       "address": "0x02024A1C",
@@ -1274,21 +1519,9 @@
       "address": "0x02024DB0",
       "size": 132
     },
-    "G4SP01_sub_02024E34": {
-      "address": "0x02024E34",
-      "size": 216
-    },
-    "G4SP01_sub_02024F0C": {
-      "address": "0x02024F0C",
-      "size": 38
-    },
     "G4SP01_sub_02024F34": {
       "address": "0x02024F34",
       "size": 68
-    },
-    "G4SP01_sub_020254FC": {
-      "address": "0x020254FC",
-      "size": 56
     },
     "G4SP01_sub_02025534": {
       "address": "0x02025534",
@@ -1302,10 +1535,6 @@
       "address": "0x020255B8",
       "size": 404
     },
-    "G4SP01_sub_020257FC": {
-      "address": "0x020257FC",
-      "size": 756
-    },
     "G4SP01_sub_02025AF0": {
       "address": "0x02025AF0",
       "size": 1200
@@ -1314,41 +1543,9 @@
       "address": "0x02025FA0",
       "size": 48
     },
-    "G4SP01_sub_02025FD0": {
-      "address": "0x02025FD0",
-      "size": 24
-    },
-    "G4SP01_sub_02025FE8": {
-      "address": "0x02025FE8",
-      "size": 24
-    },
-    "G4SP01_sub_02026000": {
-      "address": "0x02026000",
-      "size": 412
-    },
-    "G4SP01_sub_0202619C": {
-      "address": "0x0202619C",
-      "size": 436
-    },
-    "G4SP01_sub_02026350": {
-      "address": "0x02026350",
-      "size": 96
-    },
     "G4SP01_sub_020263B0": {
       "address": "0x020263B0",
       "size": 40
-    },
-    "G4SP01_sub_020263D8": {
-      "address": "0x020263D8",
-      "size": 212
-    },
-    "G4SP01_sub_020264AC": {
-      "address": "0x020264AC",
-      "size": 356
-    },
-    "G4SP01_sub_02026610": {
-      "address": "0x02026610",
-      "size": 212
     },
     "G4SP01_sub_020266E4": {
       "address": "0x020266E4",
@@ -1357,10 +1554,6 @@
     "G4SP01_sub_02026738": {
       "address": "0x02026738",
       "size": 88
-    },
-    "G4SP01_sub_02026790": {
-      "address": "0x02026790",
-      "size": 242
     },
     "G4SP01_sub_02026884": {
       "address": "0x02026884",
@@ -1374,53 +1567,21 @@
       "address": "0x020269C0",
       "size": 208
     },
-    "G4SP01_sub_02026CD8": {
-      "address": "0x02026CD8",
-      "size": 44
-    },
     "G4SP01_sub_0202703C": {
       "address": "0x0202703C",
       "size": 2
-    },
-    "G4SP01_sub_02027040": {
-      "address": "0x02027040",
-      "size": 664
-    },
-    "G4SP01_sub_020272D8": {
-      "address": "0x020272D8",
-      "size": 80
     },
     "G4SP01_sub_02027328": {
       "address": "0x02027328",
       "size": 100
     },
-    "G4SP01_sub_0202738C": {
-      "address": "0x0202738C",
-      "size": 18
-    },
     "G4SP01_sub_020273A0": {
       "address": "0x020273A0",
       "size": 44
     },
-    "G4SP01_sub_020273CC": {
-      "address": "0x020273CC",
-      "size": 164
-    },
-    "G4SP01_sub_02027470": {
-      "address": "0x02027470",
-      "size": 66
-    },
-    "G4SP01_sub_02027828": {
-      "address": "0x02027828",
-      "size": 104
-    },
-    "G4SP01_sub_020280DC": {
-      "address": "0x020280DC",
-      "size": 196
-    },
-    "G4SP01_sub_020281A0": {
-      "address": "0x020281A0",
-      "size": 724
+    "G4SP01_sub_020274B4": {
+      "address": "0x020274B4",
+      "size": 884
     },
     "G4SP01_sub_02028474": {
       "address": "0x02028474",
@@ -1429,14 +1590,6 @@
     "G4SP01_sub_02028480": {
       "address": "0x02028480",
       "size": 88
-    },
-    "G4SP01_sub_02028538": {
-      "address": "0x02028538",
-      "size": 108
-    },
-    "G4SP01_sub_020285A4": {
-      "address": "0x020285A4",
-      "size": 2224
     },
     "G4SP01_sub_02028E54": {
       "address": "0x02028E54",
@@ -1486,26 +1639,6 @@
       "address": "0x02029464",
       "size": 3816
     },
-    "G4SP01_sub_0202A34C": {
-      "address": "0x0202A34C",
-      "size": 40
-    },
-    "G4SP01_sub_0202A374": {
-      "address": "0x0202A374",
-      "size": 72
-    },
-    "G4SP01_sub_0202A3BC": {
-      "address": "0x0202A3BC",
-      "size": 110
-    },
-    "G4SP01_sub_0202A42C": {
-      "address": "0x0202A42C",
-      "size": 734
-    },
-    "G4SP01_sub_0202A978": {
-      "address": "0x0202A978",
-      "size": 86
-    },
     "G4SP01_sub_0202A9D0": {
       "address": "0x0202A9D0",
       "size": 1256
@@ -1518,25 +1651,9 @@
       "address": "0x0202B7BC",
       "size": 184
     },
-    "G4SP01_sub_0202B874": {
-      "address": "0x0202B874",
-      "size": 364
-    },
     "G4SP01_sub_0202B9E0": {
       "address": "0x0202B9E0",
       "size": 1346
-    },
-    "G4SP01_sub_0202BF24": {
-      "address": "0x0202BF24",
-      "size": 320
-    },
-    "G4SP01_sub_0202C064": {
-      "address": "0x0202C064",
-      "size": 24
-    },
-    "G4SP01_sub_0202C07C": {
-      "address": "0x0202C07C",
-      "size": 18
     },
     "G4SP01_sub_0202C090": {
       "address": "0x0202C090",
@@ -1590,10 +1707,6 @@
       "address": "0x0202C258",
       "size": 132
     },
-    "G4SP01_sub_0202C2DC": {
-      "address": "0x0202C2DC",
-      "size": 300
-    },
     "G4SP01_sub_0202C408": {
       "address": "0x0202C408",
       "size": 52
@@ -1602,61 +1715,13 @@
       "address": "0x0202C43C",
       "size": 112
     },
-    "G4SP01_sub_0202C4AC": {
-      "address": "0x0202C4AC",
-      "size": 2
-    },
-    "G4SP01_sub_0202C4B0": {
-      "address": "0x0202C4B0",
-      "size": 18
-    },
     "G4SP01_sub_0202C4C4": {
       "address": "0x0202C4C4",
       "size": 28
     },
-    "G4SP01_sub_0202C4E0": {
-      "address": "0x0202C4E0",
-      "size": 220
-    },
     "G4SP01_sub_0202C5BC": {
       "address": "0x0202C5BC",
       "size": 76
-    },
-    "G4SP01_sub_0202C608": {
-      "address": "0x0202C608",
-      "size": 84
-    },
-    "G4SP01_sub_0202C65C": {
-      "address": "0x0202C65C",
-      "size": 28
-    },
-    "G4SP01_sub_0202C678": {
-      "address": "0x0202C678",
-      "size": 112
-    },
-    "G4SP01_sub_0202C6E8": {
-      "address": "0x0202C6E8",
-      "size": 272
-    },
-    "G4SP01_sub_0202C7F8": {
-      "address": "0x0202C7F8",
-      "size": 404
-    },
-    "G4SP01_sub_0202CC20": {
-      "address": "0x0202CC20",
-      "size": 460
-    },
-    "G4SP01_sub_0202CDEC": {
-      "address": "0x0202CDEC",
-      "size": 212
-    },
-    "G4SP01_sub_0202CEC0": {
-      "address": "0x0202CEC0",
-      "size": 108
-    },
-    "G4SP01_sub_0202D08C": {
-      "address": "0x0202D08C",
-      "size": 66
     },
     "G4SP01_sub_0202D0D0": {
       "address": "0x0202D0D0",
@@ -1681,10 +1746,6 @@
     "G4SP01_sub_0202D228": {
       "address": "0x0202D228",
       "size": 1136
-    },
-    "G4SP01_sub_0202D698": {
-      "address": "0x0202D698",
-      "size": 28
     },
     "G4SP01_sub_0202D6B4": {
       "address": "0x0202D6B4",
@@ -1762,10 +1823,6 @@
       "address": "0x0202DAEC",
       "size": 36
     },
-    "G4SP01_sub_0202DB10": {
-      "address": "0x0202DB10",
-      "size": 40
-    },
     "G4SP01_sub_0202DB38": {
       "address": "0x0202DB38",
       "size": 36
@@ -1796,10 +1853,6 @@
     },
     "G4SP01_sub_0202DC30": {
       "address": "0x0202DC30",
-      "size": 40
-    },
-    "G4SP01_sub_0202DC58": {
-      "address": "0x0202DC58",
       "size": 40
     },
     "G4SP01_sub_0202DC80": {
@@ -1834,10 +1887,6 @@
       "address": "0x0202DD70",
       "size": 146
     },
-    "G4SP01_sub_0202DE04": {
-      "address": "0x0202DE04",
-      "size": 282
-    },
     "G4SP01_sub_0202DF20": {
       "address": "0x0202DF20",
       "size": 112
@@ -1849,11 +1898,6 @@
     "G4SP01_sub_0202DFDC": {
       "address": "0x0202DFDC",
       "size": 52
-    },
-    "G4SP01_sub_0202E5D4": {
-      "address": "0x0202E5D4",
-      "size": 26,
-      "compiler": "old_agbcc"
     },
     "G4SP01_sub_0202E5F0": {
       "address": "0x0202E5F0",
@@ -1867,6 +1911,10 @@
     "G4SP01_updatePsgChannels": {
       "address": "0x0202C98C",
       "size": 660
+    },
+    "G4SP01_updatePsgEnvelope": {
+      "address": "0x0202C6E8",
+      "size": 272
     },
     "G4SP01_vblankIrq": {
       "address": "0x02026D04",

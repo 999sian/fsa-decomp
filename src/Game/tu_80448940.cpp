@@ -192,7 +192,7 @@ extern "C" void* __nw__FUl(unsigned long);
 extern "C" void PaneState_Init(void* obj, J2DPane* pane);
 extern "C" u8 lbl_804AF86C[];
 extern "C" const char lbl_80490C30[];
-extern "C" u8 lbl_80529DEC[];
+extern "C" u8 gGameSharedState[];
 extern "C" const u64 lbl_80490940[];
 extern "C" void* fn_804495B8(void* param_1) {
     void** result = (void**)param_1;
@@ -202,7 +202,7 @@ extern "C" void* fn_804495B8(void* param_1) {
 
     J2DScreen* screen = new J2DScreen();
     result[1] = screen;
-    ((J2DScreen*)result[1])->setPriority(lbl_80490C30, 0x1100000, *(JKRArchive**)(lbl_80529DEC + SHARED_SCENE_ARCHIVE));
+    ((J2DScreen*)result[1])->setPriority(lbl_80490C30, 0x1100000, *(JKRArchive**)(gGameSharedState + SHARED_SCENE_ARCHIVE));
 
     void* obj = __nw__FUl(0x2c);
     if (obj != 0) {

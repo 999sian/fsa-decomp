@@ -17,7 +17,7 @@ extern void* lbl_804AB8C0[];
 extern "C" void* GetActorPool(void);
 extern "C" int ActorPool_FindNextOfType(void* mgr, unsigned int code, int idx);
 extern "C" void* ActorPool_GetByHandle(void* mgr, int idx);
-extern "C" unsigned char fn_801F6758(void* pos, int idx, float margin);
+extern "C" unsigned char IsOutsideAreaBounds(void* pos, int idx, float margin);
 extern const float lbl_80541EEC;
 extern "C" int SpawnParticleEffect(int, char*, float, int, int, int, int, int, int);
 extern "C" void UpdateEmitterPosition(void*, void*, int, int, int);
@@ -68,7 +68,7 @@ struct EnemyVirt {
 // True when the actor is outside its room by more than `margin`.
 static inline u8 enemyIsOutside(char* this_, f32 margin) {
     typedef u8 (*OutsideCheck)(void* pos, f32 margin, s32 room);
-    return ((OutsideCheck)fn_801F6758)(this_ + 0xc, margin, *(s32*)(this_ + 4));
+    return ((OutsideCheck)IsOutsideAreaBounds)(this_ + 0xc, margin, *(s32*)(this_ + 4));
 }
 
 // True when the given player stands in `room`.
@@ -972,7 +972,7 @@ extern "C" BOOL fn_80331664(char* self, int room, f32* pos) {
     int owner = *(int*)(self+0x198);
     u8* hitWorld = fn_8020D58C();
     if (fn_8020D6AC(hitWorld + hitWorld[1]*0x784 + 4, room, pos, owner, 0) == 1) return 1;
-    if (fn_801F6758(pos, room, lbl_80541F0C)) return 1;
+    if (IsOutsideAreaBounds(pos, room, lbl_80541F0C)) return 1;
     int tileId = getMapTileId(pos, room);
     if (tileId == 0x19c || tileId == 0x19d) return 1;
     int cellType = getMapCellType(pos, room);
@@ -1554,7 +1554,7 @@ extern "C" void fn_80333078(char* this_) {
             float margin = lbl_80541EEC;
             void* pos = obj + 0xc;
             int room = *(int*)(obj + 4);
-            unsigned char result = fn_801F6758(pos, room, margin);
+            unsigned char result = IsOutsideAreaBounds(pos, room, margin);
             if (result && *(unsigned char*)(obj + 0xc4) != 1) continue;
             *(unsigned char*)(this_ + 0x11c) = 0;
             break;

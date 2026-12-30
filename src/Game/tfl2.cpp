@@ -738,7 +738,30 @@ static inline void tfl2Effect(u8* p,s32 id,s32 mode) {
 #pragma opt_lifetimes off
 extern "C" void fn_802F25C0(u8* p) {
     struct L {
-static inline void tfl2RestoreTiles(u8* p, JGeometry::TBox2f& box, s32& room, const u16*& row) {
+// Sets the tiles under the fallen object to the one given by the actor's parameter
+static inline void tfl2FillParam(u8* p, JGeometry::TBox2f& box, s32& i, s32& room) {
+    f32 step, left, top, x, y;
+    s32 j;
+    x = 48.0f + *(f32*)(p + 0xc);
+    room = 0;
+    room += *(s32*)(p + 4);
+    Tfl2RoomCfg* cfg = GetAreaManager();
+    box = *(JGeometry::TBox2f*)(room < 8 ? &cfg->rectA : &cfg->rectB);
+    top = box.i.y;
+    step = 16.0f;
+    left = box.i.x;
+    for (i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
+        s32 tx = (s32)(x - left);
+        y = *(f32*)(p + 0x10);
+        for (j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
+            s32 tile = tfl2TileIndex(tx, (s32)(y - top));
+            MapData_SetTile(gGraphicsMgr->x20, *(u32*)(p + 4), tile, *(s32*)(p + 0x240) & 0xffff);
+            y += step;
+        }
+        x += step;
+    }
+}
+static inline void tfl2RestoreTiles(u8* p, JGeometry::TBox2f& box, s32& room, s32& j) {
     f32 left, step, top, x, y;
     x = *(f32*)(p + 0xc);
     room = 0;
@@ -752,8 +775,8 @@ static inline void tfl2RestoreTiles(u8* p, JGeometry::TBox2f& box, s32& room, co
     for (s32 i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
         s32 tx = (s32)(x - left);
         y = *(f32*)(p + 0x10);
-        row = tfl2Tiles[i];
-        for (s32 j = 0; j < tfl2TileY[kind = *(s32*)(p + 0x234)]; j++) {
+        const u16* row = tfl2Tiles[i];
+        for (j = 0; j < tfl2TileY[kind = *(s32*)(p + 0x234)]; ++row, ++j) {
             s32 ty = (s32)(y - top);
             s32 tile = tfl2TileIndex(tx, ty);
             if (kind != 1) {
@@ -761,7 +784,6 @@ static inline void tfl2RestoreTiles(u8* p, JGeometry::TBox2f& box, s32& room, co
             } else {
                 MapData_SetTile(gGraphicsMgr->x20, *(u32*)(p + 4), tile, *row);
             }
-            ++row;
             y += step;
         }
         x += step;
@@ -786,8 +808,7 @@ static inline void tfl2RestoreTiles(u8* p, JGeometry::TBox2f& box, s32& room, co
         }
     };
     
-    const u16* row; /*x*/
-    s32 player, ball, j, count, tx, i;
+    s32 column, player, ball, j, count, tx, i;
     JGeometry::TVec2<f32> pos2;
     JGeometry::TBox2f region;
     JGeometry::TBox2f box;
@@ -891,29 +912,6 @@ static inline void tfl2RestoreTiles(u8* p, JGeometry::TBox2f& box, s32& room, co
             x += step;
         }
     }
-    static inline void fillParam(u8* p, JGeometry::TBox2f& box, s32& i) {
-        f32 step, left, top, x, y;
-        s32 room;
-        s32 j;
-        x = 48.0f + *(f32*)(p + 0xc);
-        room = 0;
-        room += *(s32*)(p + 4);
-        Tfl2RoomCfg* cfg = GetAreaManager();
-        box = *(JGeometry::TBox2f*)(room < 8 ? &cfg->rectA : &cfg->rectB);
-        top = box.i.y;
-        step = 16.0f;
-        left = box.i.x;
-        for (i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; i++) {
-            s32 tx = (s32)(x - left);
-            y = *(f32*)(p + 0x10);
-            for (j = 0; j < tfl2TileY[*(s32*)(p + 0x234)]; j++) {
-                s32 tile = tfl2TileIndex(tx, (s32)(y - top));
-                MapData_SetTile(gGraphicsMgr->x20, *(u32*)(p + 4), tile, *(s32*)(p + 0x240) & 0xffff);
-                y += step;
-            }
-            x += step;
-        }
-    }
     };
     switch (*(s32*)(p + 0x230)) {
     case 0: {
@@ -983,7 +981,7 @@ static inline void tfl2RestoreTiles(u8* p, JGeometry::TBox2f& box, s32& room, co
         *(f32*)(p + 0x248) -= 0.04f;
         if (*(f32*)(p + 0x248) < 0.0f) {
             *(f32*)(p + 0x248) = 0.0f;
-            L::tfl2RestoreTiles(p, region, player, row);
+            L::tfl2RestoreTiles(p, region, player, column);
             *(s32*)(p + 0x230) = 2;
             L::effect5(p, 0x381, 1);
             tfl2Effect(p, 0x382, 1);
@@ -1030,7 +1028,7 @@ static inline void tfl2RestoreTiles(u8* p, JGeometry::TBox2f& box, s32& room, co
                     }
                     Actor_PlaySound(p, 0x30001, 0);
                 } else {
-                    F::fillParam(p, region, i);
+                    L::tfl2FillParam(p, region, i, j);
                 }
                 p[0x11c] = 0;
             }

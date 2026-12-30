@@ -66,7 +66,7 @@ static u8 lbl_804D6B38[4][0x318];
 static u8 lbl_804D7798[4][0x1000];
 static GbaChan lbl_804DB798[4];
 extern u8 lbl_804711F0[];
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 extern u8* lbl_8053ACBC;
 extern u8* lbl_8053ACC0;
 extern u8* lbl_8053ACC4;
@@ -160,7 +160,7 @@ extern "C" void fn_803007D0(void) {
 
     lbl_8053ACC4 = (u8*)DVDGetCurrentDiskID();
     GBAInit();
-    lbl_8053ACB8 = *(Unk8053ACB8**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x58));
+    lbl_8053ACB8 = *(Unk8053ACB8**)(gGameSharedState + SHARED_STATE_OFFSET(0x58));
     lbl_8053ACBC = (u8*)lbl_8053ACB8->vf18(0x3f3f3f3f, lbl_804711F0);
     lbl_8053ACC0 = (u8*)lbl_8053ACB8->vf30(lbl_8053ACB8->vf18(0x3f3f3f3f, lbl_804711F0));
     bootTick = OSGetTick();

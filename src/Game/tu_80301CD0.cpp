@@ -15,7 +15,7 @@ extern "C" void GbaLink_WritePacketHeader(s32,s32);
 // ---- Per-player game state (indexed by fn_8022F340(), the player slot) ----
 extern "C" s32 fn_8022F340();
 extern "C" s32 PlayerIndexToPadChannel(s32 i);
-extern "C" u8 fn_8030A308(void* pad, s32 i);
+extern "C" u8 Pad_IsGbaActive(void* pad, s32 i);
 extern "C" s32 ResolveLinkedPlayerIndex(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" u32 GetWorldPosScreenX(void*, s32);
@@ -80,7 +80,7 @@ extern u8 lbl_8053ACDC[4];
 extern void* lbl_8053AAF0;
 extern void* gGameOver;
 extern void* lbl_8053AD68;
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 extern u8 gGbaLinkPackets[];
 extern u8 lbl_8053ACF8[4];
 struct Elem28_80301CD0 {
@@ -579,9 +579,9 @@ extern "C" void fn_8030275C(const PlayerRow_80301CD0* row, s32 slot, u8 a0, u8 m
     s32 x;
     s32 y;
     s32 n;
-    s32 leftRank;
-    s32 rightRank;
     s32 rank;
+    register int leftRank;
+    s32 rightRank;
     order[0] = 0;
     order[1] = 1;
     order[2] = 2;
@@ -616,10 +616,12 @@ extern "C" void fn_8030275C(const PlayerRow_80301CD0* row, s32 slot, u8 a0, u8 m
     for (; right >= 0; last--, right--) {
         if (last[19].flag != 1 || last[19].f2 != 0x80) break;
     }
+    const f32* angles;
     if (row->count <= 1) {
         m0 = 1;
     }
 
+    angles = lbl_80506D78;
     while (left >= 0 || right >= 0 || count >= 0) {
         rank = count >= 0 ? RankHelper::get(row->mask, slot, order[count]) : 0xff;
         if (left >= 0) {
@@ -636,7 +638,7 @@ extern "C" void fn_8030275C(const PlayerRow_80301CD0* row, s32 slot, u8 a0, u8 m
             if (rightRank >= 2) {
                 right = 0;
             } else {
-                fn_80302F9C((u8*)&lists->right[right], a0, m0, slot[lbl_80506D78]);
+                fn_80302F9C((u8*)&lists->right[right], a0, m0, angles[slot]);
             }
             right--;
             for (; right >= 0; right--) {
@@ -648,7 +650,7 @@ extern "C" void fn_8030275C(const PlayerRow_80301CD0* row, s32 slot, u8 a0, u8 m
             if (leftRank >= 2) {
                 left = 0;
             } else {
-                fn_80302F9C((u8*)&lists->left[left], a0, m0, slot[lbl_80506D78]);
+                fn_80302F9C((u8*)&lists->left[left], a0, m0, angles[slot]);
             }
             left--;
             for (; left >= 0; left--) {
@@ -843,7 +845,7 @@ extern "C" void fn_8030361C() {
 
 extern "C" u8 fn_80303750(void* p) {
     s32 i = fn_8022F340();
-    u8 r = fn_8030A308(gPadState, PlayerIndexToPadChannel(i));
+    u8 r = Pad_IsGbaActive(gPadState, PlayerIndexToPadChannel(i));
     if (r) {
         r = tu80301_changed(i);
         if (!r) {
@@ -862,7 +864,7 @@ extern "C" void fn_803037D4(void* p, u32 v) {
 
 extern "C" u8 fn_8030381C(void* p) {
     s32 i = fn_8022F340();
-    if ((u8)fn_8030A308(gPadState, PlayerIndexToPadChannel(i))) {
+    if ((u8)Pad_IsGbaActive(gPadState, PlayerIndexToPadChannel(i))) {
         return lbl_8053ACE0[i];
     }
     return 0;
@@ -875,7 +877,7 @@ static inline u8 tu80301_pushText(s32 i, const char* str, u32 color, u8 b, s32 i
     if (str == NULL) {
         return 0;
     }
-    if (!fn_8030A308(gPadState, PlayerIndexToPadChannel(i))) {
+    if (!Pad_IsGbaActive(gPadState, PlayerIndexToPadChannel(i))) {
         return 0;
     }
     MsgEntry_80301CD0* e = &((MsgEntry_80301CD0*)(lbl_804FBC18 + i * 0x2380))[lbl_80504A28[i]];
@@ -996,7 +998,7 @@ extern "C" u8 fn_803049F0(void* p, s32 id) {
     if (str == NULL) {
         return 0;
     }
-    if (!fn_8030A308(gPadState, PlayerIndexToPadChannel(i))) {
+    if (!Pad_IsGbaActive(gPadState, PlayerIndexToPadChannel(i))) {
         return 0;
     }
     tu80301_pushMsg(i, str, id, 0x600C000);
@@ -1009,7 +1011,7 @@ extern "C" u8 fn_80304B00(void* p, s32 id) {
     if (str == NULL) {
         return 0;
     }
-    if (!fn_8030A308(gPadState, PlayerIndexToPadChannel(i))) {
+    if (!Pad_IsGbaActive(gPadState, PlayerIndexToPadChannel(i))) {
         return 0;
     }
     tu80301_pushMsg(i, str, id, 0x600E000);
@@ -1077,7 +1079,7 @@ extern "C" u8 fn_80304C10(s32 i, char* str, u32 color, u8 b, s32 id) {
     if (str == NULL) {
         return 0;
     }
-    if (!fn_8030A308(gPadState, PlayerIndexToPadChannel(i))) {
+    if (!Pad_IsGbaActive(gPadState, PlayerIndexToPadChannel(i))) {
         return 0;
     }
     MsgEntry_80301CD0* e = &((MsgEntry_80301CD0*)(lbl_804FBC18 + i * 0x2380))[lbl_80504A28[i]];
@@ -1329,7 +1331,7 @@ extern "C" void fn_80304FB0(s32 param_1) {
             ((u32*)lbl_80506D48)[i] = (((u32*)lbl_80506D48)[i] + 1) & 3;
             continue;
         }
-        if (!fn_8030A308(gPadState, PlayerIndexToPadChannel(i))) {
+        if (!Pad_IsGbaActive(gPadState, PlayerIndexToPadChannel(i))) {
             MsgEntry_80301CD0* current = &MSG_QUEUE_OF(i)[lbl_80504A18[i]];
             if (current->f118 == 1) {
                 current->f119 = 0;
@@ -1352,7 +1354,7 @@ extern "C" void fn_80304FB0(s32 param_1) {
             continue;
         }
         if (!lbl_8053AD34[i]) {
-            if (fn_8030A308(gPadState, PlayerIndexToPadChannel(i)) == 1 && lbl_8053ACD0 && tu80301_isPlayerOn(i) && GetPlayerRoom(owner) >= 8)
+            if (Pad_IsGbaActive(gPadState, PlayerIndexToPadChannel(i)) == 1 && lbl_8053ACD0 && tu80301_isPlayerOn(i) && GetPlayerRoom(owner) >= 8)
                 (*(u8**)(gGraphicsMgr + 0x20))[i + 0x12c] = 1;
             continue;
         }
@@ -2264,12 +2266,12 @@ extern "C" void GbaLink_WritePacketHeader(s32 unused, s32 i)
     }
     if ((*(s32*)(lbl_80506D48 + i4) & 1) == 0) {
         Rec6_80301CD0* p6;
-        ((Rec5a_80301CD0*)(e + 5))->lo = *(s32*)((u8*)lbl_80529DEC + i4 + 0xd8);
-        ((Rec4a_80301CD0*)p4)->hi = (u8)(*(s32*)((u8*)lbl_80529DEC + i4 + 0xc8) / 4 - 1);
+        ((Rec5a_80301CD0*)(e + 5))->lo = *(s32*)((u8*)gGameSharedState + i4 + 0xd8);
+        ((Rec4a_80301CD0*)p4)->hi = (u8)(*(s32*)((u8*)gGameSharedState + i4 + 0xc8) / 4 - 1);
         u8 lo6 = fn_8037EE8C(i);
         p6 = (Rec6_80301CD0*)(e + 6);
         p6->lo = lo6;
-        u8* times = lbl_80529DEC;
+        u8* times = gGameSharedState;
         x = *(s32*)(times + i4 + 0xe8) + 5000;
         if (x > 14999) {
             x = 14999;
@@ -2290,7 +2292,7 @@ extern "C" void GbaLink_WritePacketHeader(s32 unused, s32 i)
             cc = 0;
         }
         p4->two = g88 | ((cc << 1) | t);
-        ((Nib_80301CD0*)(e + 5))->hi = *(s32*)((u8*)lbl_80529DEC + i4 + 0xf8);
+        ((Nib_80301CD0*)(e + 5))->hi = *(s32*)((u8*)gGameSharedState + i4 + 0xf8);
     }
 
 chain2:

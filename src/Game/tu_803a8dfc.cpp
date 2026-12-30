@@ -472,7 +472,7 @@ extern "C" void fn_803A97A0(void* this_) {
     (*(J2DScreen**)(p + 0x1c))->draw(lbl_805433C8, lbl_805433C8, *(const J2DGrafContext**)((char*)gGraphicsMgr + 0x10));
 }
 
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 extern const f32 lbl_80543404;
 extern const f32 lbl_80543408;
 extern const f32 lbl_8054342C;
@@ -636,7 +636,7 @@ extern "C" void Menu_UpdateMain(Menu_Main* menu) {
     case 6:
         if (menu->alpha >= 0xf5) {
             menu->alpha = 0xff;
-            if (lbl_80529DEC[SHARED_FLAG_OFFSET(0x24d)] == 1) {
+            if (gGameSharedState[SHARED_FLAG_OFFSET(0x24d)] == 1) {
                 menu->mode = 5;
                 for (s32 slot = 0; slot < 4; slot++) {
                     EffHandle* emitter = menu->handles[slot];
@@ -950,8 +950,8 @@ extern "C" void fn_803AB494(char* p) {
             *(s32*)(p + 0x444) = 240;
         }
         {
-            s32 mode = *(s32*)(lbl_80529DEC + SHARED_STAGE);
-            s32 stage = *(s32*)(lbl_80529DEC + SHARED_STAGE_PART);
+            s32 mode = *(s32*)(gGameSharedState + SHARED_STAGE);
+            s32 stage = *(s32*)(gGameSharedState + SHARED_STAGE_PART);
             mode = mode < 8 ? mode : 0;
             stage = stage < 4 ? stage : 0;
             if (mode >= 0 && mode <= 7 && stage >= 0 && stage <= 3) {
@@ -1101,7 +1101,7 @@ struct GameResult {
 
 static inline void GameResult_setWinner(s32 m, s32 k, u8 v) {
     if (m >= 0 && m < 8 && k >= 0 && k < 3) {
-        GameResult* g = (GameResult*)lbl_80529DEC;
+        GameResult* g = (GameResult*)gGameSharedState;
         g->winner[m][k] = v;
     }
 }
@@ -1134,7 +1134,7 @@ extern "C" void fn_803ABCEC(Menu_Slide* p) {
                 p->state[i] = 0xbd;
             }
         }
-        GameResult* result = (GameResult*)lbl_80529DEC;
+        GameResult* result = (GameResult*)gGameSharedState;
         s32 mode = result->mode;
         s32 subMode = result->sub;
         s32 winnerRecordIndex = subMode;
@@ -1160,7 +1160,7 @@ extern "C" void fn_803ABCEC(Menu_Slide* p) {
             break;
         }
         if (p->m4c8 == 0) {
-            GameResult* winnerResult = (GameResult*)lbl_80529DEC;
+            GameResult* winnerResult = (GameResult*)gGameSharedState;
             winnerResult->wins[p->ids[0]]++;
             winnerResult->winMask = 0;
             winnerResult->winMask = 1 << p->ids[0];
@@ -1244,26 +1244,26 @@ extern "C" void ResultsMenu_CountUpScores(Menu_Score* menu) {
     s32 winner = 0;
     s32 i;
     for (i = 0; i < menu->count; i++) {
-        if (menu->disp[i] < ((GameInfo*)lbl_80529DEC)->score[i]) {
+        if (menu->disp[i] < ((GameInfo*)gGameSharedState)->score[i]) {
             if (menu->effs[i] == 0) {
                 FVec3 effectPos(menu->rects[i]->mGlobalBounds.i.x + menu->rects[i]->mBounds.getWidth() / 2, 0.0f, 0.0f);
                 menu->effs[i] = (EffHandle*)SpawnParticleEffect(0, &effectPos, 0x3dd, 0, 0, 0, 0, 1, 1.0f);
             }
             menu->disp[i] += 2;
-            if (menu->disp[i] >= ((GameInfo*)lbl_80529DEC)->score[i]) {
+            if (menu->disp[i] >= ((GameInfo*)gGameSharedState)->score[i]) {
                 EffHandle* effect = menu->effs[i];
                 if (effect != 0) {
                     effect->flags |= 1;
                     effect->m24 = 1;
                     menu->effs[i] = 0;
                 }
-                menu->disp[i] = ((GameInfo*)lbl_80529DEC)->score[i];
+                menu->disp[i] = ((GameInfo*)gGameSharedState)->score[i];
                 settled++;
             }
-        } else if (menu->disp[i] > ((GameInfo*)lbl_80529DEC)->score[i]) {
+        } else if (menu->disp[i] > ((GameInfo*)gGameSharedState)->score[i]) {
             menu->disp[i] -= 2;
-            if (menu->disp[i] <= ((GameInfo*)lbl_80529DEC)->score[i]) {
-                menu->disp[i] = ((GameInfo*)lbl_80529DEC)->score[i];
+            if (menu->disp[i] <= ((GameInfo*)gGameSharedState)->score[i]) {
+                menu->disp[i] = ((GameInfo*)gGameSharedState)->score[i];
                 settled++;
             }
         } else {
@@ -1272,7 +1272,7 @@ extern "C" void ResultsMenu_CountUpScores(Menu_Score* menu) {
     }
     if (settled >= menu->count) {
         for (s32 player = 0; player < menu->count; player++) {
-            s32 score = ((GameInfo*)lbl_80529DEC)->score[player];
+            s32 score = ((GameInfo*)gGameSharedState)->score[player];
             if (bestScore < score) {
                 menu->m4c8 = 0;
                 bestScore = score;
@@ -1470,13 +1470,13 @@ extern "C" void fn_803ACDA4(Menu_Hits* menu) {
         }
         if (menu->count == 3) {
             if (results->m4c8 == 0) {
-                *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x64)) = menu->ids[0];
+                *(s32*)(gGameSharedState + SHARED_STATE_OFFSET(0x64)) = menu->ids[0];
             } else {
                 s32 randomPlayer = (s32)(3.0f * gGameContext->rnd.get_ufloat_1());
                 if (randomPlayer >= 3) {
                     randomPlayer = 2;
                 }
-                *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x64)) = randomPlayer;
+                *(s32*)(gGameSharedState + SHARED_STATE_OFFSET(0x64)) = randomPlayer;
             }
         }
         menu->doneCount = 0;
@@ -1764,7 +1764,7 @@ extern "C" void fn_803ADE9C(Menu_Coin* coinMenu) {
         coinMenu->m4c3 = 0;
         coinMenu->m4c5 = 0;
         for (s32 i = 0; i < coinMenu->count; i++) {
-            target[i] = ((GameCoins*)lbl_80529DEC)->coins[i] * 100;
+            target[i] = ((GameCoins*)gGameSharedState)->coins[i] * 100;
         }
         for (s32 i = 0; i < coinMenu->count; i++) {
             if (coinMenu->disp[i] < target[i]) {
@@ -1969,7 +1969,7 @@ extern "C" void fn_803AE810(Menu_Rank* rankMenu) {
     u8 hasResults = 0;
     s32 winningScore = 0;
     for (s32 i = 0; i < rankMenu->count; i++) {
-        if (((GameInfo*)lbl_80529DEC)->m160[i] != 0) {
+        if (((GameInfo*)gGameSharedState)->m160[i] != 0) {
             hasResults = 1;
             break;
         }
@@ -1980,7 +1980,7 @@ extern "C" void fn_803AE810(Menu_Rank* rankMenu) {
         s32 playersRanked = 0;
         for (s32 i = 0; i < rankMenu->count; i++) {
             ranked[i] = 0;
-            results[i] = ((GameInfo*)lbl_80529DEC)->m160[i];
+            results[i] = ((GameInfo*)gGameSharedState)->m160[i];
         }
         while (true) {
             s32 highestUnranked = -1;
@@ -2384,7 +2384,7 @@ extern "C" void fn_803AFCF0(Menu_Rank* rankMenu) {
     u8 hasResults = 0;
     s32 winningScore = 0;
     for (s32 i = 0; i < rankMenu->count; i++) {
-        if (((GameInfo*)lbl_80529DEC)->m190[i] != 0) {
+        if (((GameInfo*)gGameSharedState)->m190[i] != 0) {
             hasResults = 1;
             break;
         }
@@ -2395,7 +2395,7 @@ extern "C" void fn_803AFCF0(Menu_Rank* rankMenu) {
         s32 playersRanked = 0;
         for (s32 i = 0; i < rankMenu->count; i++) {
             ranked[i] = 0;
-            results[i] = ((GameInfo*)lbl_80529DEC)->m190[i];
+            results[i] = ((GameInfo*)gGameSharedState)->m190[i];
         }
         while (true) {
             s32 highestUnranked = -1;
@@ -3197,22 +3197,22 @@ struct VPane_803B31AC {
     virtual void drawRect(s32 a, s32 b, s32 c, f32 x, f32 y, f32 w, f32 h);
 };
 
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 
 extern "C" void fn_803B31AC(void* this_) {
     char* p = (char*)this_;
-    s32 mode = *(s32*)(lbl_80529DEC + SHARED_STAGE);
-    if ((mode == 0 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)
-        || (mode == 1 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)
-        || (mode == 2 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)
-        || (mode == 3 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)
-        || (mode == 4 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)
-        || (mode == 5 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)
-        || (mode == 6 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)
-        || (mode == 7 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 1)
-        || (mode == 8 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 3)
-        || (mode == 10 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)
-        || *(u8*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x237)) == 8) {
+    s32 mode = *(s32*)(gGameSharedState + SHARED_STAGE);
+    if ((mode == 0 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2)
+        || (mode == 1 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2)
+        || (mode == 2 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2)
+        || (mode == 3 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2)
+        || (mode == 4 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2)
+        || (mode == 5 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2)
+        || (mode == 6 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2)
+        || (mode == 7 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 1)
+        || (mode == 8 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 3)
+        || (mode == 10 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2)
+        || *(u8*)(gGameSharedState + SHARED_STATE_OFFSET(0x237)) == 8) {
         return;
     }
     Graphics_SetOrthoPort(gGraphicsMgr);
@@ -3798,24 +3798,24 @@ extern "C" void fn_803B6768(u8* screen) {
     *(u8*)(screen + 0x4c8) = 0xff;
     *(u8*)(screen + 0x4c7) = 0;
     *(s32*)(screen + 0x434) = 0x4b0;
-    s32 mode = *(s32*)(lbl_80529DEC + SHARED_STAGE);
-    if ((mode == 0 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)
-        || (mode == 1 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)
-        || (mode == 2 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)
-        || (mode == 3 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)
-        || (mode == 4 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)
-        || (mode == 5 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)
-        || (mode == 6 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)
-        || (mode == 7 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 1)
-        || (mode == 10 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)
-        || *(u8*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x237)) == 8) {
+    s32 mode = *(s32*)(gGameSharedState + SHARED_STAGE);
+    if ((mode == 0 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2)
+        || (mode == 1 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2)
+        || (mode == 2 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2)
+        || (mode == 3 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2)
+        || (mode == 4 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2)
+        || (mode == 5 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2)
+        || (mode == 6 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2)
+        || (mode == 7 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 1)
+        || (mode == 10 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2)
+        || *(u8*)(gGameSharedState + SHARED_STATE_OFFSET(0x237)) == 8) {
         *(u8*)(screen + 0x4c0) = 5;
     } else {
         *(u8*)(screen + 0x4c0) = 2;
     }
     *(u8*)(screen + 0x4c1) = 1;
     *(s32*)(screen + 0x440) = 0x80;
-    if (*(s32*)(lbl_80529DEC + SHARED_STAGE) == 7 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 3) {
+    if (*(s32*)(gGameSharedState + SHARED_STAGE) == 7 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 3) {
         Sound_StopBgm(gSoundMgr, 0x3c);
     } else if (*(u8*)(screen + 0x4c0) == 5) {
         Sound_StartBgm(gSoundMgr, 0x100002f, 0, 0);
@@ -3922,7 +3922,7 @@ extern "C" Menu_Dtor* MenuMain_Destroy(Menu_Dtor* menu, s16 freeFlag) {
                 }
             }
         }
-        (*(JKRHeap**)(lbl_80529DEC + 8))->getTotalFreeSize(); // left over from a debug report
+        (*(JKRHeap**)(gGameSharedState + 8))->getTotalFreeSize(); // left over from a debug report
         for (s32 i = 0; i < 3; i++) {
             delete menu->scr04[i];
             menu->scr04[i] = 0;
@@ -3984,7 +3984,7 @@ extern "C" void* fn_803B6FD8(u8* p) {
     __construct_array(p + 0x250, (void*)__ct__Q29JGeometry8TVec3_f_Fv, 0, 0xc, 0xa);
     __construct_array(p + 0x2f0, (void*)__ct__Q29JGeometry8TVec3_f_Fv, 0, 0xc, 4);
     __construct_array(p + 0x46c, (void*)fn_803B7B90, 0, 0x10, 4);
-    ((JKRHeap*)*(void**)(lbl_80529DEC + 8))->getTotalFreeSize();
+    ((JKRHeap*)*(void**)(gGameSharedState + 8))->getTotalFreeSize();
     gMenuMain = p;
     *(s32*)(p + 0x1c8) = 0;
     *(s32*)(p + 0x1cc) = 0;
@@ -4104,7 +4104,7 @@ struct Cursor {
 ((JGeometry::TVec3f*)(p+0x250))[7].set(lbl_805433C8,lbl_805433C8,lbl_805433C8);*(s32*)(p+740)=-1;
 ((JGeometry::TVec3f*)(p+0x250))[8].set(lbl_805433C8,lbl_805433C8,lbl_805433C8);*(s32*)(p+744)=-1;
 ((JGeometry::TVec3f*)(p+0x250))[9].set(lbl_805433C8,lbl_805433C8,lbl_805433C8);*(s32*)(p+748)=-1;
-if(*(s32*)(lbl_80529DEC+SHARED_STAGE)==9 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==3){*(s32*)(lbl_80529DEC+SHARED_STAGE)=7;*(s32*)(lbl_80529DEC+SHARED_STAGE_PART)=3;}
+if(*(s32*)(gGameSharedState+SHARED_STAGE)==9 && *(s32*)(gGameSharedState+SHARED_STAGE_PART)==3){*(s32*)(gGameSharedState+SHARED_STAGE)=7;*(s32*)(gGameSharedState+SHARED_STAGE_PART)=3;}
 return p;
 }
 #pragma opt_common_subs reset

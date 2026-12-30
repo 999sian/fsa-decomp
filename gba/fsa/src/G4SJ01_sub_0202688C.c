@@ -1,21 +1,21 @@
 struct State {u8 pad[70];u8 a:4,b:3,c:1;u8 d:2,e:2,f:2,g:2;u8 h:1,i:1,j:1,k:4,l:1;u8 m:1,n:1,o:3,p:1,q:1,r:1;u8 t:1;};
 #define F (*(struct State*)S)
-extern u8 D_030014F0[],D_030046C0[],D_03002F24,D_030046B0,D_03005820,D_03005824,D_030044A0,D_03002560,D_02000200[];
+extern u8 gClientState[],gPlayerSprites[],gJoyBusReplyStatus,D_030046B0,D_03005820,D_03005824,gTransferMode,D_03002560,D_02000200[];
 extern volatile u8 D_03002F20;
 extern u16 D_03001740;
-extern u32 D_03004D00,D_03001214,D_030014B0;
-extern u8 *D_03002F28;
-extern struct Link {u8 pad[96];u32 *ptr;} D_03005A40;
-#define S D_030014F0
-#define C D_030046C0
+extern u32 D_03004D00,gTransferByteCount,gTransferTarget;
+extern u8 *gTransferWritePtr;
+extern struct Link {u8 pad[96];u32 *ptr;} gJoyBusSession;
+#define S gClientState
+#define C gPlayerSprites
 #define N D_03005824
 #define NEXT() N=(N+1)&3
 int G4SJ01_sub_02025A1C(int);
 void G4SJ01_sub_0202688C(void){
 for(;;){
 G4SJ01_sub_02026D3C();
-D_03004D00=(G4SJ01_sub_02025A1C(D_03001740|(F.t<<15))<<24)|(F.t<<23)|(D_03001740<<8)|D_03002F24;
-D_03002F24=1;
+D_03004D00=(G4SJ01_sub_02025A1C(D_03001740|(F.t<<15))<<24)|(F.t<<23)|(D_03001740<<8)|gJoyBusReplyStatus;
+gJoyBusReplyStatus=1;
 G4SJ01_sub_02025F78();
 if(C[45]){
 if(!F.f&&C[49])G4SJ01_sub_02027620(C[49]);
@@ -27,35 +27,35 @@ D_030046B0=0;
 }}
 if(C[41]==13){S[52]=15;S[54]=0;F.p=0;}
 if(S[52]==15)F.j=0;
-if(F.j&&C[41]!=13){if(!D_03005820)G4SJ01_sub_0202B4A0();}
+if(F.j&&C[41]!=13){if(!D_03005820)G4SJ01_DrawHud();}
 else{G4SJ01_sub_0202813C();G4SJ01_sub_020280C4();}
-G4SJ01_sub_0202B1C0();G4SJ01_sub_0202CB00();G4SJ01_sub_02027DDC();
+G4SJ01_DrawNumber();G4SJ01_sub_0202CB00();G4SJ01_ResetOamAndInitAffineMatrices();
 switch(C[41]){
 case 5:
 if(F.f==1&&S[60]!=3)break;
 F.e=C[51];
-G4SJ01_sub_0202921C();G4SJ01_sub_02028F3C();
+G4SJ01_sub_0202921C();G4SJ01_DrawSpritesInPriorityOrder();
 if(S[50]==1||F.l)F.b=5;
 else F.b=C[50];
 if((F.b==4&&S[51]!=S[50])||(F.b!=0&&F.b!=4&&!F.c))G4SJ01_sub_020274D4();
 else if(S[51]!=S[50]&&F.b!=5)F.c=0;
 G4SJ01_sub_0202A1F8();G4SJ01_sub_020280C4();S[51]=S[50];break;
-case 6:D_03002F28=D_02000200;D_03001214=0;N=C[42];
-D_030044A0=D_03005A40.ptr[2];D_030014B0=D_03005A40.ptr[3];
-if(D_030014B0==0x6000000)F.n=0;break;
-case 7:NEXT();if(N==C[42])G4SJ01_sub_02026F38();else G4SJ01_sub_02025DB0();break;
-case 8:NEXT();if(N!=C[42])G4SJ01_sub_02025DB0();else{G4SJ01_sub_02026F38();G4SJ01_sub_02026D9C();}N=255;break;
+case 6:gTransferWritePtr=D_02000200;gTransferByteCount=0;N=C[42];
+gTransferMode=gJoyBusSession.ptr[2];gTransferTarget=gJoyBusSession.ptr[3];
+if(gTransferTarget==0x6000000)F.n=0;break;
+case 7:NEXT();if(N==C[42])G4SJ01_AppendJoyBusTransferChunk();else G4SJ01_sub_02025DB0();break;
+case 8:NEXT();if(N!=C[42])G4SJ01_sub_02025DB0();else{G4SJ01_AppendJoyBusTransferChunk();G4SJ01_FinishJoyBusTransfer();}N=255;break;
 case 10:N=C[42];F.q=0;F.r=0;F.t=0;break;
 case 11:NEXT();if(N!=C[42]||F.q)G4SJ01_sub_02025DB0();break;
 case 12:if(N!=255){NEXT();}
-if(N==255||(N==C[42]&&!F.r)){D_03002F24=3;F.q=1;}
+if(N==255||(N==C[42]&&!F.r)){gJoyBusReplyStatus=3;F.q=1;}
 else{F.q=0;G4SJ01_sub_02025DB0();}
 N=255;F.t=0;break;
-case 13:D_03002560=0;G4SJ01_sub_0202C994();break;
+case 13:D_03002560=0;G4SJ01_ResetLowerWindow();break;
 }
-G4SJ01_sub_02027248();F.h=1;
+G4SJ01_UpdateDisplayControl();F.h=1;
 }
-while(!D_03002F20){if(D_03005A40.pad[3]==1)G4SJ01_sub_02025DB0();}
+while(!D_03002F20){if(gJoyBusSession.pad[3]==1)G4SJ01_sub_02025DB0();}
 D_03002F20=0;G4SJ01_sub_02025F34();
 }
 }

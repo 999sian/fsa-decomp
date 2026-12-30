@@ -209,7 +209,7 @@ static MCStateFn lbl_804B0168[24] = {
 
 extern SaveData gSaveSlots;
 extern SaveMgr gSaveCardManager;
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 extern void* gPadState;
 extern void* gSoundMgr;
 
@@ -292,7 +292,7 @@ void MemCardMenu::fn_803D2C9C() {
             self->f2177 = 0;
             self->f216d = 0x12;
             self->f216e = 1;
-            lbl_80529DEC[SHARED_FLAG_OFFSET(0x24c)] = 1;
+            gGameSharedState[SHARED_FLAG_OFFSET(0x24c)] = 1;
         } else {
             self->f54 = 0x7c;
             self->f2177 = 0;
@@ -337,7 +337,7 @@ void MemCardMenu::fn_803D2E10() {
             self->f2177 = 0;
             self->f216d = 0x12;
             self->f216e = 1;
-            lbl_80529DEC[SHARED_FLAG_OFFSET(0x24c)] = 1;
+            gGameSharedState[SHARED_FLAG_OFFSET(0x24c)] = 1;
             PlayMenuSound(gSoundMgr, 0xb, -1);
         } else {
             self->f2170 = 0;
@@ -356,7 +356,7 @@ void MemCardMenu::fn_803D2FFC() {
         self->f7c--;
     }
     if (self->f7c == 0) {
-        if (lbl_80529DEC[SHARED_FLAG_OFFSET(0x24d)]) {
+        if (gGameSharedState[SHARED_FLAG_OFFSET(0x24d)]) {
             self->f216d = 0x19;
             self->f216c = 4;
         } else {
@@ -375,7 +375,7 @@ void MemCardMenu::fn_803D3060() {
         self->f2177 = 0;
         self->f216d = 0x14;
         self->f216e = 0;
-        lbl_80529DEC[SHARED_FLAG_OFFSET(0x24c)] = 0;
+        gGameSharedState[SHARED_FLAG_OFFSET(0x24c)] = 0;
         self->f1b4 = 1;
         self->f7c = 0x5a;
     } else if (r == 2) {
@@ -383,7 +383,7 @@ void MemCardMenu::fn_803D3060() {
         self->f2177 = 0;
         self->f216d = 0x17;
         self->f216e = 0;
-        lbl_80529DEC[SHARED_FLAG_OFFSET(0x24c)] = 0;
+        gGameSharedState[SHARED_FLAG_OFFSET(0x24c)] = 0;
     }
 }
 
@@ -431,14 +431,14 @@ void MemCardMenu::fn_803D3214() {
         gSaveSlots.id = serial;
         self->f216d = 0x11;
         self->f216e = 0;
-        lbl_80529DEC[SHARED_FLAG_OFFSET(0x24c)] = 0;
+        gGameSharedState[SHARED_FLAG_OFFSET(0x24c)] = 0;
         self->f7c = 0x5a;
     } else if (r == 2) {
         self->f54 = 0x79;
         self->f2177 = 0;
         self->f216d = 0x17;
         self->f216e = 0;
-        lbl_80529DEC[SHARED_FLAG_OFFSET(0x24c)] = 0;
+        gGameSharedState[SHARED_FLAG_OFFSET(0x24c)] = 0;
     }
 }
 
@@ -482,7 +482,7 @@ void MemCardMenu::fn_803D3460() {
             self->f2177 = 0;
             self->f216d = 0xf;
             self->f216e = 1;
-            lbl_80529DEC[SHARED_FLAG_OFFSET(0x24c)] = 1;
+            gGameSharedState[SHARED_FLAG_OFFSET(0x24c)] = 1;
             PlayMenuSound(gSoundMgr, 0xb, -1);
         } else {
             self->f54 = 0x77;
@@ -519,7 +519,7 @@ void MemCardMenu::fn_803D4298() {
             PlayMenuSound(gSoundMgr, 0xb, -1);
         } else {
             self->f1b4 = 1;
-            if (lbl_80529DEC[SHARED_FLAG_OFFSET(0x24d)]) {
+            if (gGameSharedState[SHARED_FLAG_OFFSET(0x24d)]) {
                 self->f18->f22 = 0;
                 self->f1c[0]->f22 = 0;
                 self->f1c[1]->f22 = 0;
@@ -782,7 +782,7 @@ void fn_803D5554(MemCardMenu* self) {
         self->slotPanes[i]->f26 = 0;
     }
     fn_803D49A4(self);
-    lbl_80529DEC[SHARED_FLAG_OFFSET(0x243)] = 0;
+    gGameSharedState[SHARED_FLAG_OFFSET(0x243)] = 0;
 }
 
 void MemCardMenu::fn_803D4770() {
@@ -1010,14 +1010,14 @@ void MemCardMenu::fn_803D3928() {
         self->f2177 = 0;
         self->f216d = 0xa;
         self->f216e = 0;
-        lbl_80529DEC[SHARED_FLAG_OFFSET(0x24c)] = 0;
+        gGameSharedState[SHARED_FLAG_OFFSET(0x24c)] = 0;
         self->f7c = 0x5a;
     } else if (r == 2) {
         self->f54 = 0x75;
         self->f2177 = 0;
         self->f216d = 0x17;
         self->f216e = 0;
-        lbl_80529DEC[SHARED_FLAG_OFFSET(0x24c)] = 0;
+        gGameSharedState[SHARED_FLAG_OFFSET(0x24c)] = 0;
     }
 }
 
@@ -1045,7 +1045,7 @@ void MemCardMenu::fn_803D39C8() {
             self->f216d = 9;
             fn_803B9DDC(&gSaveCardManager);
             self->f216e = 1;
-            lbl_80529DEC[SHARED_FLAG_OFFSET(0x24c)] = 1;
+            gGameSharedState[SHARED_FLAG_OFFSET(0x24c)] = 1;
             PlayMenuSound(gSoundMgr, 0xb, -1);
         } else {
             self->f54 = 0x71;
@@ -1280,7 +1280,7 @@ struct DtorSlot2 {
 extern "C" void getTotalFreeSize__7JKRHeapFv(void* p);
 extern "C" void __dl__FPv(void* this_);
 extern void* gMemCardMenuVtable[];
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 
 static inline void DispatchSlot2(char* slot) {
 	DtorSlot2* obj = *(DtorSlot2**)slot;
@@ -1292,7 +1292,7 @@ static inline void DispatchSlot2(char* slot) {
 
 // fn_803D5710 - actor@gMemCardMenuVtable: destructor (0x1D0). Standard
 // DESTROYBASE template: manager-notify (getTotalFreeSize__7JKRHeapFv on
-// lbl_80529DEC->0x8) first, then owned-sub-object teardown: singles at
+// gGameSharedState->0x8) first, then owned-sub-object teardown: singles at
 // 0x4/0x8/0x14, a single+2-element-array pair (0x18 then 0x1c-0x20), a
 // single (0x24), then another single+8-element-array pair (0x28 then
 // 0x2c-0x48), finished by the standard "> 0 means also deallocate"
@@ -1300,7 +1300,7 @@ static inline void DispatchSlot2(char* slot) {
 extern "C" void* fn_803D5710(void* this_, s16 how) {
 	if (this_ != 0) {
 		*(void**)this_ = gMemCardMenuVtable;
-		void* mgr = *(void**)(lbl_80529DEC + 0x8);
+		void* mgr = *(void**)(gGameSharedState + 0x8);
 		getTotalFreeSize__7JKRHeapFv(mgr);
 
 		char* t = (char*)this_;
@@ -1349,7 +1349,7 @@ extern "C" void* __nw__FUl(u32 size);
 extern "C" MemCardMenu* MemCardMenu_Init(MemCardMenu* menu, JKRArchive* archive, u8 resetSharedPane) {
 	// Load the save screen and cache the text bounds and pane states used by its animations.
 	*(void**)menu = gMemCardMenuVtable;
-	getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 0x8));
+	getTotalFreeSize__7JKRHeapFv(*(void**)(gGameSharedState + 0x8));
 	gMemCardMenu = menu;
 	menu->f2176 = resetSharedPane;
 	menu->f54 = 0;

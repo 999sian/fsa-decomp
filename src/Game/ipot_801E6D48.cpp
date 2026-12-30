@@ -67,7 +67,7 @@ extern "C" void* GetAreaManager(void);
 extern "C" void setRoomSwitch(void* cfg, s32 id, s32 a, s32 b);
 extern "C" void detach__5ActorFv(void* this_);
 
-extern "C" void fn_801E6DE8(char* p) {
+extern "C" void Ipot_DrawTexturedQuad(char* p) {
     if (*(u32*)(p + 0x230) & 0x8000) {
         return;
     }

@@ -94,7 +94,7 @@ int fn_802413C8(Player*);
 int fn_80241498(Player*);
 int fn_802414DC(Player*);
 int fn_80241544(Player*);
-int fn_802415CC(Player*);
+int Player_GetEquippedItemLevel(Player*);
 int fn_802416C4(Player*);
 int fn_80241794(Player*);
 int fn_802417CC(Player*);
@@ -620,16 +620,16 @@ u8 fn_802370FC(int idx, int a1) {
 
 int fn_8023725C(int idx) {
     if (gPlayerMgr == NULL) return 0;
-    if (isPlayerEnabled(idx)) return fn_802415CC(gPlayerMgr->players[idx]);
+    if (isPlayerEnabled(idx)) return Player_GetEquippedItemLevel(gPlayerMgr->players[idx]);
     return 0;
 }
 
-u8 fn_80241618(Player*, int, int);
+u8 Player_SetEquippedItem(Player*, int, int);
 u8 fn_802372F8(int idx, int a1, int a2) {
     if (gPlayerMgr == NULL) return 0;
     for (int i = 0; i < 4; i++) {
         if (isPlayerEnabled(i) && isSamePlayerGroup(idx, i)) {
-            if (!fn_80241618(gPlayerMgr->players[i], a1, a2)) return 0;
+            if (!Player_SetEquippedItem(gPlayerMgr->players[i], a1, a2)) return 0;
         }
     }
     return 1;
@@ -705,7 +705,7 @@ extern "C" u8 fn_80240AF0(Player*);
 extern "C" u8 GetBusyLocked(Player*);
 extern "C" u8 Player_CanRequestState(Player*, int);
 extern "C" void fn_80248B9C(Player*);
-extern "C" u8 lbl_80529DEC[];
+extern "C" u8 gGameSharedState[];
 static inline int p86A0(int i) {
     if (gPlayerMgr == NULL) return 0;
     if (!isPlayerEnabled(i)) return 0;
@@ -738,7 +738,7 @@ u8 fn_80237A80(int idx) {
         if (!pIsLinked(i) && p0AD4(i)) return 0;
     }
     if ((u8)pF448(idx)) return 0;
-    if (*(u8*)((char*)gGameContext + 0x7f) && *(int*)(lbl_80529DEC + SHARED_STAGE) == 0 && *(int*)(lbl_80529DEC + SHARED_STAGE_PART) == 0) {
+    if (*(u8*)((char*)gGameContext + 0x7f) && *(int*)(gGameSharedState + SHARED_STAGE) == 0 && *(int*)(gGameSharedState + SHARED_STAGE_PART) == 0) {
         for (int i = 0; i < 4; i++) {
             if (isPlayerEnabled(i) && !p0AF0(i)) {
                 if (pBusy(i)) return 0;

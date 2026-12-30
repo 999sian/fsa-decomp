@@ -480,24 +480,19 @@ void J2DWindow::drawFrameTexture(JUTTexture* texture, f32 x0, f32 y0, f32 width,
         texture->load(GX_TEXMAP0);
         setTevMode(texture, mBlack, mWhite);
     }
-
     JUTColor color(0xFFFFFF00 | mColorAlpha);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
-
     f32 z = 0.0f;
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition3f32(x0, y0, z);
     GXColor1u32(color);
     GXTexCoord2u16(minU, minV);
-
     GXPosition3f32(x1, y0, z);
     GXColor1u32(color);
     GXTexCoord2u16(maxU, minV);
-
     GXPosition3f32(x1, y1, z);
     GXColor1u32(color);
     GXTexCoord2u16(maxU, maxV);
-
     GXPosition3f32(x0, y1, z);
     GXColor1u32(color);
     GXTexCoord2u16(minU, maxV);
@@ -507,8 +502,8 @@ void J2DWindow::drawFrameTexture(JUTTexture* texture, f32 x0, f32 y0, f32 width,
 
 void J2DWindow::drawFrameTexture(JUTTexture* texture, f32 x0, f32 y0, bool doInvertU, bool doInvertV, bool doLoad)
 {
-    drawFrameTexture(texture, x0, y0, texture->getWidth(), texture->getHeight(), doInvertU ? 0 : 0x8000,
-                     doInvertV ? 0 : 0x8000, (int)doInvertU ? 0x8000 : 0, (int)doInvertV ? 0x8000 : 0, doLoad);
+    drawFrameTexture(&texture[0], x0, y0, texture->getWidth(), texture->getHeight(), (int)doInvertU ? 0 : 0x8000,
+                     (int)doInvertV ? 0 : 0x8000, (int)doInvertU ? 0x8000 : 0, (int)doInvertV ? 0x8000 : 0, doLoad);
 }
 
 // Draws the window's contents texture as one quad at (x0, y0) of the given size, centred on the

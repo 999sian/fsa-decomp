@@ -415,12 +415,12 @@ struct PlatformFill {
         by = b.i.y;
         step = 16.0f;
         bx = b.i.x;
-        for (i = 0; i < platformTileX[*(s32*)(p + 0x234)]; i++) {
-            tx = (s32)(x - bx);
-            platformFillCol(a, tx, by, step, y, 6);
-            x += step;
-        }
+            for (i = 0; i < platformTileX[*(s32*)(p + 0x234)]; i++) {
+        tx = (s32)(x - bx);
+        platformFillCol(a, tx, by, step, y, 6);
+        x += step;
     }
+}
     static inline void tile(Actor* a, JGeometry::TBox2f& b, s32 tile, s32& tx, s32& i) {
         f32 bx, step, by, x, y;
         u8* p = (u8*)a;
@@ -632,11 +632,11 @@ extern "C" void fn_802ADC18(Actor* a) {
         if (*(f32*)(p + 0x248) < 0.0f) {
             *(f32*)(p + 0x248) = 0.0f;
             struct L5 {
-                static inline void restore(Actor* a, JGeometry::TBox2f& b) {
+                static inline void restore(Actor* a, s32& room, JGeometry::TBox2f& b) {
                     f32 bx, step, by, x, y;
                     u8* p = (u8*)a;
                     x = a->field_0C.x;
-                    s32 room = 0;
+                    room = 0;
                     room += (s32)a->field_04;
                     u8* mgr = (u8*)GetAreaManager();
                     b = *(JGeometry::TBox2f*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
@@ -665,7 +665,7 @@ extern "C" void fn_802ADC18(Actor* a) {
                     }
                 }
             };
-            L5::restore(a, b);
+            L5::restore(a, room, b);
             *(s32*)(p + 0x230) = 2;
             JGeometry::TVec3<f32> v0(32.0f + a->field_0C.x, 32.0f + a->field_0C.y, 0.0f);
             SpawnParticleEffect(a->field_04, &v0, 0x381, 1, 0, 0, 0, 1, lbl_805408CC);
@@ -714,13 +714,12 @@ extern "C" void fn_802ADC18(Actor* a) {
                     Actor_PlaySound(a, 0x30001, 0);
                 } else {
                     struct L7 {
-                        static inline void fillParam(Actor* a, s32& room, JGeometry::TBox2f& b, s32& i) {
+                        static inline void fillParam(Actor* a, JGeometry::TBox2f& b, s32& i, const s32& room) {
                             f32 step, bx, by, x, y;
                             s32 j;
                             u8* p = (u8*)a;
                             x = lbl_805408F0 + a->field_0C.x;
-                            room = 0;
-                            room += (s32)a->field_04;
+
                             u8* mgr = (u8*)GetAreaManager();
                             b = *(JGeometry::TBox2f*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
                             by = b.i.y;
@@ -743,7 +742,7 @@ extern "C" void fn_802ADC18(Actor* a) {
                             }
                         }
                     };
-                    L7::fillParam(a, room, b, i);
+                    L7::fillParam(a, b, i, (s32)a->field_04);
                 }
                 *(u8*)(p + 0x11c) = 0;
             }

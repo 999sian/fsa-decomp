@@ -91,9 +91,9 @@ extern "C" u8 fn_80230188(s32);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32);
 extern "C" s32 Player_GetFacingByIndex(s32);
 extern "C" void SetPlayerPoseAtPosition(s32,void*,s32,s32,s32,s32,s32);
-extern "C" u8 fn_801F6758(f32*,s32,f32);
+extern "C" u8 IsOutsideAreaBounds(f32*,s32,f32);
 static inline u8 osinRoomCheck(Actor* actor, const f32 margin) {
-    return fn_801F6758(&actor->field_0C.x,actor->field_04,margin);
+    return IsOutsideAreaBounds(&actor->field_0C.x,actor->field_04,margin);
 }
 extern "C" u8 Actor_ResolveTerrainCollision(Actor*,s32,s32);
 extern "C" void Players_RegisterArea(void*,s32,s32);
@@ -164,7 +164,7 @@ extern "C" void fn_803279D0(Osin* p) {
     f32 margin=-40.0f;
     f32* pos=&p->field_0C.x;
     s32 room=p->field_04;
-    if(!fn_801F6758(pos,room,margin)) blocked=Actor_ResolveTerrainCollision(p,0,0);
+    if(!IsOutsideAreaBounds(pos,room,margin)) blocked=Actor_ResolveTerrainCollision(p,0,0);
     p->weight=0;
     Players_RegisterArea(&box,p->field_04,p->field_198);
     switch(p->field_94) {
@@ -313,7 +313,7 @@ extern "C" void fn_803279D0(Osin* p) {
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" s32 ActorPool_FindNextOfType(void* mgr, u32 code, s32 idx);
-extern "C" u8 fn_801F6758(f32* pos, s32 room, f32 r);
+extern "C" u8 IsOutsideAreaBounds(f32* pos, s32 room, f32 r);
 extern "C" void fn_803283FC(u8* this_) {
     s32 idx = -1;
     u8* p;
@@ -336,7 +336,7 @@ extern "C" void fn_803283FC(u8* this_) {
         if (*(s32*)(p + 0x248) != *(s32*)(this_ + 0x248)) {
             continue;
         }
-        if (((u8(*)(void*, f32, s32))fn_801F6758)(p + 0xc, 0.0f, *(s32*)(p + 0x4)) != 0) {
+        if (((u8(*)(void*, f32, s32))IsOutsideAreaBounds)(p + 0xc, 0.0f, *(s32*)(p + 0x4)) != 0) {
             continue;
         }
         *(u8*)(this_ + 0x11c) = 0;

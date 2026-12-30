@@ -168,7 +168,7 @@ extern "C" void fn_802297FC(Actor* this_) {
 }
 #pragma opt_propagation reset
 extern "C" s32 fn_80237774(u32 idx);
-extern "C" s32 lbl_80529DEC[];
+extern "C" s32 gGameSharedState[];
 extern "C" u16 getMapCellType(void* pos, u32 room);
 extern "C" u8 fn_80239D38(void);
 extern "C" u8 fn_80236B50(u32 idx);
@@ -238,7 +238,7 @@ extern "C" void fn_80229F1C(Actor* this_) {
         *(s32*)(p + 0x234) = ((*(u32*)(p + 0x230) >> 1) & 7) + 0x7d;
         idx = *(u32*)(p + 0x90) & 3;
         s32 r = fn_80237774(idx);
-        if (r == lbl_80529DEC[idx + SHARED_STATE_OFFSET(0xd8) / 4]) {
+        if (r == gGameSharedState[idx + SHARED_STATE_OFFSET(0xd8) / 4]) {
             *(u8*)(p + 0x11c) = 0;
         }
         break;

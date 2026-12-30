@@ -379,7 +379,7 @@ extern "C" void fn_801B5228(char* warpActor) {
 extern "C" {
 extern char* gGameContext;
 extern void* gPadState;
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 void* Pad_IsTriggered(void*, s32, s32);
 void Actor_FindNearestPlayer(void*, s32, void*, void*, void*, void*, s32, s32);
 void Players_OfferInteractionInArea(void*, s32, s32, s32, s32);
@@ -523,7 +523,7 @@ extern "C" void fn_801B56A0(char* p) {
                 }
             }
         }
-        lbl_80529DEC[0x24e] = 1;
+        gGameSharedState[0x24e] = 1;
         *(s32*)(p + 0x230) = 5;
     }
     case 5: {

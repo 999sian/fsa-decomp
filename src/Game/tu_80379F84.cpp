@@ -51,11 +51,11 @@ extern "C" BOOL fn_80379F84(void* this_) {
 }
 #pragma opt_lifetimes reset
 #pragma opt_propagation reset
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 extern u8 gSaveSlots[];
 extern "C" void fn_80379FF4(void* this_) {
-    s32 x = *(s32*)(lbl_80529DEC + 0x118);
-    s32 y = *(s32*)(lbl_80529DEC + 0x11c);
+    s32 x = *(s32*)(gGameSharedState + 0x118);
+    s32 y = *(s32*)(gGameSharedState + 0x11c);
     if (x < 8 && y < 4 && x >= 0 && x <= 7 && y >= 0 && y <= 3) {
         u8* rec = gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8;
         *(u32*)(rec + 0x28) |= 1 << (y + x * 4);
@@ -70,14 +70,14 @@ extern "C" void fn_80379FF4(void* this_) {
         if (nx >= 8) {
             nx = 0;
         }
-        *(s32*)(lbl_80529DEC + 0x118) = nx;
+        *(s32*)(gGameSharedState + 0x118) = nx;
     } else {
         if ((x == 0 && ny == 2) || (x == 1 && ny == 2) || (x == 2 && ny == 2) || (x == 3 && ny == 2) ||
             (x == 4 && ny == 2) || (x == 5 && ny == 2) || (x == 6 && ny == 2) || (x == 7 && ny == 1)) {
             ny++;
         }
     }
-    *(s32*)(lbl_80529DEC + 0x11c) = ny;
+    *(s32*)(gGameSharedState + 0x11c) = ny;
 }
 
 extern "C" u8 fn_8037A120(void) {
@@ -100,7 +100,7 @@ extern "C" void Menu_UpdateMain(void*);      // updates mMenuMain
 extern "C" void fn_803B7F6C(void*);      // updates mStageScreen
 extern "C" void fn_803D8718(void*);      // updates mTotalScreen
 
-#define SELECTED_STAGE ((StageSelection*)lbl_80529DEC)
+#define SELECTED_STAGE ((StageSelection*)gGameSharedState)
 #define STAGE_IS(stage, area) (SELECTED_STAGE->mStage == (stage) && SELECTED_STAGE->mArea == (area))
 // The stages outside the normal order, which fn_80379FF4 steps over.
 #define STAGE_IS_EXTRA()                                                                              \
@@ -234,8 +234,8 @@ extern "C" void fn_8037A708(u8* p) {
 extern "C" void* fn_8037A768(void* this_, short flag) {
     if (this_ != 0) {
         *(void**)this_ = lbl_804AE9A0;
-        getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 0x8));
-        lbl_80529DEC[SHARED_FLAG_OFFSET(0x242)] = 0;
+        getTotalFreeSize__7JKRHeapFv(*(void**)(gGameSharedState + 0x8));
+        gGameSharedState[SHARED_FLAG_OFFSET(0x242)] = 0;
         VObj* p1 = *(VObj**)((u8*)this_ + 0x4);
         if (p1 != 0) {
             if (p1 != 0) {
@@ -257,7 +257,7 @@ extern "C" void* fn_8037A768(void* this_, short flag) {
             }
             *(void**)((u8*)this_ + 0xc) = 0;
         }
-        getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 0x8));
+        getTotalFreeSize__7JKRHeapFv(*(void**)(gGameSharedState + 0x8));
         VObj* p4 = *(VObj**)((u8*)this_ + 0x10);
         if (p4 != 0) {
             p4->v00(1);
@@ -305,10 +305,10 @@ struct MemCardMenuObject {
 #pragma opt_propagation off
 extern "C" void* fn_8037A8D4(ResultScreens* screens) {
     screens->vtable = lbl_804AE9A0;
-    getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 8));
+    getTotalFreeSize__7JKRHeapFv(*(void**)(gGameSharedState + 8));
     lbl_8053AD68 = screens;
     fn_80158B3C(*(void**)((u8*)gGraphicsMgr + 0x2c));
-    screens->mHeap = *(void**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x38));
+    screens->mHeap = *(void**)(gGameSharedState + SHARED_STATE_OFFSET(0x38));
     screens->mScreenHeap = 0;
     screens->mFadedOut = 0;
     screens->field_1E = 0;
@@ -318,19 +318,19 @@ extern "C" void* fn_8037A8D4(ResultScreens* screens) {
 
     if (*((u8*)gGameContext + 0x7f) != 0) {
         if (*((u8*)gGameContext + 0x7e) != 0) {
-            screens->mScreenHeap = *(void**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x44));
-            *(void**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x3c)) = screens->mScreenHeap;
+            screens->mScreenHeap = *(void**)(gGameSharedState + SHARED_STATE_OFFSET(0x44));
+            *(void**)(gGameSharedState + SHARED_STATE_OFFSET(0x3c)) = screens->mScreenHeap;
             screens->mMenuMain = new MenuMainScreen();
         } else {
-            screens->mScreenHeap = *(void**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x40));
-            *(void**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x3c)) = screens->mScreenHeap;
+            screens->mScreenHeap = *(void**)(gGameSharedState + SHARED_STATE_OFFSET(0x40));
+            *(void**)(gGameSharedState + SHARED_STATE_OFFSET(0x3c)) = screens->mScreenHeap;
             screens->mStageScreen = new StageScreen();
         }
     } else {
         screens->mTotalScreen = new TotalScreenObject();
     }
 
-    getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 8));
+    getTotalFreeSize__7JKRHeapFv(*(void**)(gGameSharedState + 8));
     screens->mMemCardMenu = new MemCardMenuObject(((ResultScreens*)lbl_8053AD68)->mHeap, 1);
     screens->mState = 0;
     return screens;

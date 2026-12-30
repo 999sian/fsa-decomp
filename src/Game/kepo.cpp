@@ -250,7 +250,7 @@ extern "C" bool fn_80219E04(void* thisObj) {
     return result;
 }
 
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 extern u8 gSaveSlots[];
 extern u8 sKepoAnimSequences[];
 extern "C" void ItemBase_Init(void* self);
@@ -267,7 +267,7 @@ static inline BOOL kepoStageFlag(s32 a, s32 b) {
     return ((1 << (b + a * 4)) & *(u32*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 0xc8 + 0x28)) != 0;
 }
 struct KepoProgress { u8 pad[0x118]; s32 stage; s32 area; };
-static inline KepoProgress* kepoProgress() { KepoProgress* p = (KepoProgress*)lbl_80529DEC; return p; }
+static inline KepoProgress* kepoProgress() { KepoProgress* p = (KepoProgress*)gGameSharedState; return p; }
 static inline void kepoGetStageFlag(bool& f) { f = kepoStageFlag(kepoProgress()->stage, kepoProgress()->area); }
 static inline bool kepoInitStageFlag(void* self) {
     ItemBase_Init(self);
@@ -438,7 +438,7 @@ static inline bool kepo_IsTalkState(u8* self) {
 }
 
 extern "C" {
-u8 fn_801D0B44(u8* self, s32 i);
+u8 Actor_CanTargetPlayer(u8* self, s32 i);
 bool IsPlayerLinked(u32 i);
 s32 GetPlayerLinkTargetIndex(u32 i);
 s32 PlayerIndexToPadChannel(s32 i);
@@ -505,7 +505,7 @@ static inline bool kepo_IsPlayerInBox(u8* self) {
     b1 = yOrigin - k;
     b0 = xOrigin - k;
     do {
-        if (!fn_801D0B44(self, i)) continue;
+        if (!Actor_CanTargetPlayer(self, i)) continue;
         if (kepo_PlayerPadTrig(i, 0x100) == 0) continue;
         ay = lbl_8046A640[Player_GetFacingByIndex(i) * 2 + 1];
         ax = lbl_8046A640[Player_GetFacingByIndex(i) * 2];

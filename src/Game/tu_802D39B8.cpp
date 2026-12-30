@@ -175,7 +175,7 @@ static inline int roomTileRight(s32 i) {
 }
 extern char* gGraphicsMgr;
 extern u8 gSaveSlots[];
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 extern const u32 lbl_8046E1CC[];
 extern const char* lbl_804A9530[][4];
 extern const char* lbl_804A9660[];
@@ -1852,13 +1852,13 @@ inline bool roomSpecial8328() {
     return false;
 }
 inline bool stagePair8328(s32 stage, s32 part) {
-    return *(s32*)(lbl_80529DEC+SHARED_STAGE)==stage && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==part;
+    return *(s32*)(gGameSharedState+SHARED_STAGE)==stage && *(s32*)(gGameSharedState+SHARED_STAGE_PART)==part;
 }
 inline bool swordStage8328() {
     if (*(u8*)(gGameContext+0x7f)==0) return false;
-    if ((*(s32*)(lbl_80529DEC+SHARED_STAGE)==0 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==2)||(*(s32*)(lbl_80529DEC+SHARED_STAGE)==1 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==2)||(*(s32*)(lbl_80529DEC+SHARED_STAGE)==2 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==2)||(*(s32*)(lbl_80529DEC+SHARED_STAGE)==3 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==2)
-      ||(*(s32*)(lbl_80529DEC+SHARED_STAGE)==4 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==2)||(*(s32*)(lbl_80529DEC+SHARED_STAGE)==5 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==2)||(*(s32*)(lbl_80529DEC+SHARED_STAGE)==6 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==2)||(*(s32*)(lbl_80529DEC+SHARED_STAGE)==7 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==1)
-      ||(*(s32*)(lbl_80529DEC+SHARED_STAGE)==10 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==2)) return true;
+    if ((*(s32*)(gGameSharedState+SHARED_STAGE)==0 && *(s32*)(gGameSharedState+SHARED_STAGE_PART)==2)||(*(s32*)(gGameSharedState+SHARED_STAGE)==1 && *(s32*)(gGameSharedState+SHARED_STAGE_PART)==2)||(*(s32*)(gGameSharedState+SHARED_STAGE)==2 && *(s32*)(gGameSharedState+SHARED_STAGE_PART)==2)||(*(s32*)(gGameSharedState+SHARED_STAGE)==3 && *(s32*)(gGameSharedState+SHARED_STAGE_PART)==2)
+      ||(*(s32*)(gGameSharedState+SHARED_STAGE)==4 && *(s32*)(gGameSharedState+SHARED_STAGE_PART)==2)||(*(s32*)(gGameSharedState+SHARED_STAGE)==5 && *(s32*)(gGameSharedState+SHARED_STAGE_PART)==2)||(*(s32*)(gGameSharedState+SHARED_STAGE)==6 && *(s32*)(gGameSharedState+SHARED_STAGE_PART)==2)||(*(s32*)(gGameSharedState+SHARED_STAGE)==7 && *(s32*)(gGameSharedState+SHARED_STAGE_PART)==1)
+      ||(*(s32*)(gGameSharedState+SHARED_STAGE)==10 && *(s32*)(gGameSharedState+SHARED_STAGE_PART)==2)) return true;
     return false;
 }
 
@@ -2031,10 +2031,10 @@ extern "C" void fn_802D8328(char* p, u8 reset, u8 flag) {
         char* mgr=fn_801E9AFC();
         fn_801EA594(mgr+*(u8*)(mgr+0xf0)*0x78);
         if (*(u8*)(gGameContext+0x7f)!=0 && !roomSpecial8328()
-            && !(*(s32*)(lbl_80529DEC+SHARED_STAGE)==0 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==1) && !(*(s32*)(lbl_80529DEC+SHARED_STAGE)==0 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==3) && !(*(s32*)(lbl_80529DEC+SHARED_STAGE)==1 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==3)
-            && !(*(s32*)(lbl_80529DEC+SHARED_STAGE)==2 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==3) && !(*(s32*)(lbl_80529DEC+SHARED_STAGE)==3 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==3) && !(*(s32*)(lbl_80529DEC+SHARED_STAGE)==4 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==3)
-            && !(*(s32*)(lbl_80529DEC+SHARED_STAGE)==5 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==1) && !(*(s32*)(lbl_80529DEC+SHARED_STAGE)==5 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==3) && !(*(s32*)(lbl_80529DEC+SHARED_STAGE)==6 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==1)
-            && !(*(s32*)(lbl_80529DEC+SHARED_STAGE)==6 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==3) && !(*(s32*)(lbl_80529DEC+SHARED_STAGE)==7 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==0) && !(*(s32*)(lbl_80529DEC+SHARED_STAGE)==7 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==2) && !(*(s32*)(lbl_80529DEC+SHARED_STAGE)==7 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==3)) {
+            && !(*(s32*)(gGameSharedState+SHARED_STAGE)==0 && *(s32*)(gGameSharedState+SHARED_STAGE_PART)==1) && !(*(s32*)(gGameSharedState+SHARED_STAGE)==0 && *(s32*)(gGameSharedState+SHARED_STAGE_PART)==3) && !(*(s32*)(gGameSharedState+SHARED_STAGE)==1 && *(s32*)(gGameSharedState+SHARED_STAGE_PART)==3)
+            && !(*(s32*)(gGameSharedState+SHARED_STAGE)==2 && *(s32*)(gGameSharedState+SHARED_STAGE_PART)==3) && !(*(s32*)(gGameSharedState+SHARED_STAGE)==3 && *(s32*)(gGameSharedState+SHARED_STAGE_PART)==3) && !(*(s32*)(gGameSharedState+SHARED_STAGE)==4 && *(s32*)(gGameSharedState+SHARED_STAGE_PART)==3)
+            && !(*(s32*)(gGameSharedState+SHARED_STAGE)==5 && *(s32*)(gGameSharedState+SHARED_STAGE_PART)==1) && !(*(s32*)(gGameSharedState+SHARED_STAGE)==5 && *(s32*)(gGameSharedState+SHARED_STAGE_PART)==3) && !(*(s32*)(gGameSharedState+SHARED_STAGE)==6 && *(s32*)(gGameSharedState+SHARED_STAGE_PART)==1)
+            && !(*(s32*)(gGameSharedState+SHARED_STAGE)==6 && *(s32*)(gGameSharedState+SHARED_STAGE_PART)==3) && !(*(s32*)(gGameSharedState+SHARED_STAGE)==7 && *(s32*)(gGameSharedState+SHARED_STAGE_PART)==0) && !(*(s32*)(gGameSharedState+SHARED_STAGE)==7 && *(s32*)(gGameSharedState+SHARED_STAGE_PART)==2) && !(*(s32*)(gGameSharedState+SHARED_STAGE)==7 && *(s32*)(gGameSharedState+SHARED_STAGE_PART)==3)) {
             JGeometry::TVec3<f32> pos;
             pos.set(100.0f+*(f32*)(p+0xcc),100.0f+*(f32*)(p+0xd0),0.0f);
             Actor_CreateByID(GetActorPool(),0x54494e4b,0,(f32*)&pos,0,-1,-1);
@@ -2171,7 +2171,7 @@ extern "C" void fn_802D8D50(char* room, u8 backupLayers) {
         fn_802F6BBC(RoomMapRenderer802D(), 1, 5);
     }
 
-    archives = (char*)lbl_80529DEC;
+    archives = (char*)gGameSharedState;
     fn_802F99DC(RoomMapRenderer802D(), (char*)((JKRArchive*)*(void**)(archives + SHARED_SCENE_ARCHIVE))->getResource(resourceType, layer0Path), 0, 0, 0, 0);
     fn_802F99DC(RoomMapRenderer802D(), (char*)((JKRArchive*)*(void**)(archives + SHARED_SCENE_ARCHIVE))->getResource(resourceType, layer1Path), 0, 1, 0, 0);
 
@@ -3228,7 +3228,7 @@ extern "C" void fn_802D8328(char* p, u8 a, u8 b);
 extern "C" void fn_80134D14(void* p, u8 v);
 extern "C" void fn_8023F1D4(int, void*, int, int, u8);
 extern "C" u32 PlayerIndexToPadChannel(s32 i);
-extern "C" u8 fn_8030A308(void* a, u32 b);
+extern "C" u8 Pad_IsGbaActive(void* a, u32 b);
 extern "C" void GbaLink_QueueStageFiles(s32 i);
 extern "C" void fn_80134FE0(void*,u8);
 extern "C" void fn_80134FBC(void*,u8);
@@ -3252,9 +3252,9 @@ extern "C" void fn_802DD808(char* p) {
     }
     fn_802D3D48(p);
     for (int i = 0; i < 4; i++) {
-        if (IsPadConnected(i) == 1 && fn_8030A308(gPadState, PlayerIndexToPadChannel(i)) == 1) {
-            if (*(u8*)(gGameContext + 0x7F) == 0 || *(s32*)(lbl_80529DEC + SHARED_STAGE) != 10
-                || *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) != 2) {
+        if (IsPadConnected(i) == 1 && Pad_IsGbaActive(gPadState, PlayerIndexToPadChannel(i)) == 1) {
+            if (*(u8*)(gGameContext + 0x7F) == 0 || *(s32*)(gGameSharedState + SHARED_STAGE) != 10
+                || *(s32*)(gGameSharedState + SHARED_STAGE_PART) != 2) {
                 GbaLink_QueueStageFiles(i);
             }
         }
@@ -3423,16 +3423,16 @@ extern "C" bool fn_802DE7CC() {
 extern "C" bool fn_802DE814(void) {
     if (*(u8*)(gGameContext + 0x7F) == 0)
         return false;
-    s32 state = *(s32*)(lbl_80529DEC + SHARED_STAGE);
-    if ((state == 0 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)
-        || (state == 1 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)
-        || (state == 2 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)
-        || (state == 3 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)
-        || (state == 4 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)
-        || (state == 5 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)
-        || (state == 6 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)
-        || (state == 7 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 1)
-        || (state == 10 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2))
+    s32 state = *(s32*)(gGameSharedState + SHARED_STAGE);
+    if ((state == 0 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2)
+        || (state == 1 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2)
+        || (state == 2 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2)
+        || (state == 3 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2)
+        || (state == 4 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2)
+        || (state == 5 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2)
+        || (state == 6 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2)
+        || (state == 7 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 1)
+        || (state == 10 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2))
         return true;
     return false;
 }
@@ -3462,7 +3462,7 @@ extern "C" bool fn_802DE9A0() {
             return true;
         return false;
     }
-    s32 index = *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x12c)) + *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x128)) * 4;
+    s32 index = *(s32*)(gGameSharedState + SHARED_STATE_OFFSET(0x12c)) + *(s32*)(gGameSharedState + SHARED_STATE_OFFSET(0x128)) * 4;
     if (index == 1 || index == 6)
         return true;
     return false;
@@ -3498,7 +3498,7 @@ extern "C" bool fn_802DEABC() {
             return true;
         return false;
     }
-    long index = *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x12c)) + *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x128)) * 4;
+    long index = *(s32*)(gGameSharedState + SHARED_STATE_OFFSET(0x12c)) + *(s32*)(gGameSharedState + SHARED_STATE_OFFSET(0x128)) * 4;
     if (index == 4 || index == 9)
         return true;
     return false;

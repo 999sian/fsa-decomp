@@ -199,7 +199,7 @@ static Unk8035E8CCFunc lbl_804AD7F8[] = {
     &Unk8035E8CC::state0, &Unk8035E8CC::state1, &Unk8035E8CC::state2, &Unk8035E8CC::state3,
     &Unk8035E8CC::state4, &Unk8035E8CC::state5, &Unk8035E8CC::state6, &Unk8035E8CC::state7,
 };
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 extern "C" u8 IsPlayerLinked(s32);
 extern "C" s32 GetPlayerLinkTargetIndex(s32);
 extern "C" void fn_8035EE34(void* this_) {
@@ -228,7 +228,7 @@ extern "C" void fn_8035EE34(void* this_) {
             v++;
         }
     } else {
-        s32 t = *(s32*)(lbl_80529DEC + 0x1a4);
+        s32 t = *(s32*)(gGameSharedState + 0x1a4);
         s32 n = t;
         if (t < 0) {
             n = 0;

@@ -99,7 +99,7 @@ static inline void Rusa_Finish(char* p) {
 
 extern const f32 lbl_8053FB08;
 extern "C" void RailRing_CalcVelocity(char* a, JGeometry::TVec3f pos, f32 s, void* vel, s32 b, s32 c, s32 d);
-extern "C" u8 fn_801D0B44(char* p, s32 i);
+extern "C" u8 Actor_CanTargetPlayer(char* p, s32 i);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32 idx);
 extern "C" void Actor_CalcStepToTarget(char* p, s32 id, JGeometry::TVec2<f32>* out, f32 s);
 
@@ -122,7 +122,7 @@ static inline u8 Rusa_Contains(char* p, const JGeometry::TVec3f* v) {
 static inline u8 Rusa_AnyPlayerContains(char* p) {
     u8 found = 0;
     for (s32 i = 0; i < 4; i++) {
-        if (fn_801D0B44(p, i) && Rusa_Contains(p, GetPlayerPosition(i))) {
+        if (Actor_CanTargetPlayer(p, i) && Rusa_Contains(p, GetPlayerPosition(i))) {
             found = 1;
             break;
         }
@@ -532,7 +532,7 @@ extern "C" void Rusa_PushPlayers(char* __restrict rusa) {
         return;
     }
     for (s32 player = 0; player < 4; player++) {
-        if (fn_801D0B44(rusa, player) && Rusa_Contains(rusa, GetPlayerPosition(player))) {
+        if (Actor_CanTargetPlayer(rusa, player) && Rusa_Contains(rusa, GetPlayerPosition(player))) {
             if (fn_802373EC(player) == 1 && fn_8023725C(player) == 2 && Player_IsInState39ByIndex(player)) {
                 continue;
             }

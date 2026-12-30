@@ -8,9 +8,17 @@
 struct AreaEffects {
     /* 0x000 */ u8 unk_0x0[0xF4];
     /* 0x0F4 */ void* mScrollTexture; // JUTTexture, drawn over the screen by several of the effects
-    /* 0x0F8 */ u8 unk_0xF8[0x1C0 - 0xF8];
+    /* 0x0F8 */ u8 unk_0xF8[0x110 - 0xF8];
+    /* 0x110 */ void* mPrimaryOverlay;
+    /* 0x114 */ void* mPrimaryDrift;
+    /* 0x118 */ void* mAlternateOverlay;
+    /* 0x11C */ void* mAlternateDrift;
+    /* 0x120 */ u8 unk_0x120[0x1C0 - 0x120];
     /* 0x1C0 */ s32 mFrameCount;      // goes up every frame; scrolls the overlays
-    /* 0x1C4 */ u8 unk_0x1C4[0x1EC - 0x1C4];
+    /* 0x1C4 */ u8 unk_0x1C4[0x1CC - 0x1C4];
+    /* 0x1CC */ u8 mPrimaryOverlayEnabled;
+    /* 0x1CD */ u8 mAlternateOverlayEnabled;
+    /* 0x1CE */ u8 unk_0x1CE[0x1EC - 0x1CE];
     /* 0x1EC */ u8 mOverlayAlpha;     // 0: the overlay isn't drawn
 };
 

@@ -247,7 +247,7 @@ extern "C" void fn_80115D8C(char* p, JGeometry::TVec3<f32>* __restrict a, JGeome
     }
 }
 
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 extern u8 gSaveSlots[];
 
 
@@ -261,9 +261,9 @@ struct SaveSlot {
 };
 static inline SaveSlot* currentSlot() { return (SaveSlot*)gSaveSlots + *(s32*)(gSaveSlots + 0x10); }
 static inline void startStage(s32 stage, s32 area) {
-    lbl_80529DEC[0x237] = 6;
-    *(s32*)(lbl_80529DEC + 0x118) = stage;
-    *(s32*)(lbl_80529DEC + 0x11c) = area;
+    gGameSharedState[0x237] = 6;
+    *(s32*)(gGameSharedState + 0x118) = stage;
+    *(s32*)(gGameSharedState + 0x11c) = area;
 }
 
 // Enters DMGFState `state`: does what that step of the cutscene starts with (effects, sounds,

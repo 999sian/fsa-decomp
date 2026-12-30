@@ -480,7 +480,7 @@ void fn_80242BC0(char*); void Player_UpdateSwimTimer(char*); void fn_80242CB0(ch
 void Player_ClampToAreaBounds(char*); void fn_80270D08(char*); void fn_80261468(char*); void fn_80265DB0(char*);
 void fn_8024EE24(char*); void fn_802585F4(char*); void fn_8025851C(char*); void fn_80258470(char*);
 void fn_80258384(char*); void fn_8025825C(char*); void fn_8025819C(char*); void fn_802580E0(char*);
-void fn_80258070(char*); void fn_80257FF4(char*); void fn_8025785C(char*); void fn_8024BBB8(char*);
+void fn_80258070(char*); void fn_80257FF4(char*); void Player_HandleItemUse(char*); void fn_8024BBB8(char*);
 void fn_80247F58(char*); void fn_80247F0C(char*); void fn_8024762C(char*); void Player_UpdateFeetEffects(char*);
 void fn_8027F1C8(char*); void Player_UpdatePlayerPush(char*); void fn_8024F63C(char*); void fn_80265D8C(char*);
 void fn_80265D68(char*); void fn_80241E64(char*);
@@ -1054,7 +1054,7 @@ extern "C" void fn_802870C8(char* p) {
     fn_802580E0(p);
     fn_80258070(p);
     fn_80257FF4(p);
-    fn_8025785C(p);
+    Player_HandleItemUse(p);
     fn_8024BBB8(p);
     fn_80247F58(p);
     fn_80247F0C(p);

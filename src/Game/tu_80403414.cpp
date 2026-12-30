@@ -72,39 +72,39 @@ struct T34Mgr {
 };
 
 // The TU's global manager; constructed and registered by this TU's __sinit.
-static T34Mgr lbl_80529DEC;
+static T34Mgr gGameSharedState;
 
 // ---- per-player setting accessors (two banks, picked by gGameContext->0x7f) ----
 extern char* gGameContext;
 
 extern "C" s32 fn_80403414(s32 i) {
     if (*(u8*)(gGameContext + 0x7f) != 0) {
-        return lbl_80529DEC.m68[i];
+        return gGameSharedState.m68[i];
     }
-    return lbl_80529DEC.m98[i];
+    return gGameSharedState.m98[i];
 }
 
 extern "C" void fn_80403454(s32 i, s32 v) {
     if (*(u8*)(gGameContext + 0x7f) != 0) {
-        lbl_80529DEC.m88[i] = v;
+        gGameSharedState.m88[i] = v;
     } else {
-        lbl_80529DEC.mB8[i] = v;
+        gGameSharedState.mB8[i] = v;
     }
 }
 
 extern "C" void fn_80403494(s32 i, s32 v) {
     if (*(u8*)(gGameContext + 0x7f) != 0) {
-        lbl_80529DEC.m78[i] = v;
+        gGameSharedState.m78[i] = v;
     } else {
-        lbl_80529DEC.mA8[i] = v;
+        gGameSharedState.mA8[i] = v;
     }
 }
 
 extern "C" void fn_804034D4(s32 i, s32 v) {
     if (*(u8*)(gGameContext + 0x7f) != 0) {
-        lbl_80529DEC.m68[i] = v;
+        gGameSharedState.m68[i] = v;
     } else {
-        lbl_80529DEC.m98[i] = v;
+        gGameSharedState.m98[i] = v;
     }
 }
 

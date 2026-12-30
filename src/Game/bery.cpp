@@ -392,7 +392,7 @@ extern const f32 lbl_80543110;
 #include "JSystem/JGeometry/Box.h"
 extern const f32 lbl_80543118, lbl_8054311C, lbl_80543120, lbl_80543124, lbl_80543128, lbl_8054312C, lbl_80543134, lbl_80543138, lbl_8054313C, lbl_80543140, lbl_80543144;
 extern const s32 lbl_804755E0[];
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 extern "C" u8 IsPlayerCarrying(s32);
 extern "C" u8 Player_IsBeingCarried(s32);
 extern "C" s32 fn_80237060(s32);
@@ -543,12 +543,12 @@ extern "C" void fn_8038E368(BeryFull* this_) {
             }
             break;
         case 3:
-            if (fn_80237810(fn_8022F340(this_->mPlayer)) == ((s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0xd8)))[fn_8022F340(this_->mPlayer)] && this_->m25C == 0 && fn_8023061C(this_->mPlayer, 0) == 1) {
+            if (fn_80237810(fn_8022F340(this_->mPlayer)) == ((s32*)(gGameSharedState + SHARED_STATE_OFFSET(0xd8)))[fn_8022F340(this_->mPlayer)] && this_->m25C == 0 && fn_8023061C(this_->mPlayer, 0) == 1) {
                 this_->m25C = 30; this_->mKind = 0; this_->mState = 6;
             }
             index = fn_8022F340(this_->mPlayer);
             current = fn_80237810(fn_8022F340(this_->mPlayer));
-            if (current == ((s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0xd8)))[index] && this_->m25C > 0) {
+            if (current == ((s32*)(gGameSharedState + SHARED_STATE_OFFSET(0xd8)))[index] && this_->m25C > 0) {
                 if (this_->m25C % 10 == 0) fn_80230EB8(fn_8022F340(this_->mPlayer), 9);
                 this_->m25C--;
             }
@@ -692,10 +692,10 @@ extern "C" void fn_8038E368(BeryFull* this_) {
             }
             break;
         case 13:
-            if (fn_80237774(fn_8022F340(this_->mPlayer)) <= ((s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0xd8)))[fn_8022F340(this_->mPlayer)] && this_->m25C == 0) detach__5ActorFv(this_);
+            if (fn_80237774(fn_8022F340(this_->mPlayer)) <= ((s32*)(gGameSharedState + SHARED_STATE_OFFSET(0xd8)))[fn_8022F340(this_->mPlayer)] && this_->m25C == 0) detach__5ActorFv(this_);
             index = fn_8022F340(this_->mPlayer);
             current = fn_80237774(fn_8022F340(this_->mPlayer));
-            if (current <= ((s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0xd8)))[index] && this_->m25C > 0) {
+            if (current <= ((s32*)(gGameSharedState + SHARED_STATE_OFFSET(0xd8)))[index] && this_->m25C > 0) {
                 if (this_->m25C % 10 == 0) fn_80230EB8(fn_8022F340(this_->mPlayer), 9);
                 this_->m25C--;
             }

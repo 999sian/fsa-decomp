@@ -1335,7 +1335,7 @@ extern "C" u8 IsPlayerLinked(s32 id);
 extern "C" s32 GetPlayerRoom(s32 id);
 extern "C" s32 GetPlayerFormation(s32 id);
 extern "C" u8 IsPlayerLinked(s32 id);
-extern "C" s32 fn_801D0B44(u8* this_, u32 id) {
+extern "C" s32 Actor_CanTargetPlayer(u8* this_, u32 id) {
     s32 result = 0;
     if (Player_IsAvailable(id)) {
         s32 ok = 0;

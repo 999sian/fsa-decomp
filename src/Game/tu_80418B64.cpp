@@ -41,7 +41,7 @@ extern f32 lbl_80543A30;
 
 extern u8* gGameContext;
 extern u8 gSaveSlots[];
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 extern "C" u32 fn_80237774(s32 i);
 extern "C" u8 IsPlayerLinked(s32 i);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 i);
@@ -452,7 +452,7 @@ extern "C" void fn_80418D08(u8* hud, s32 player, s32 forceRefresh) {
         u8* playerUi = *(u8**)(gGraphicsMgr + 0x20);
         playerUi[player + 0x217] = 1;
     } else {
-        if (*(s32*)(lbl_80529DEC + playerOffset + HUD_HEALTH) == 0 && gGameOver[0x5e] == 0) {
+        if (*(s32*)(gGameSharedState + playerOffset + HUD_HEALTH) == 0 && gGameOver[0x5e] == 0) {
             if (previousMainFade > 0.6f) {
                 *(f32*)(playerFields + 0x128) = previousMainFade - lbl_80543A04;
                 if (*(f32*)(playerFields + 0x128) <= 0.6f) {
@@ -481,7 +481,7 @@ extern "C" void fn_80418D08(u8* hud, s32 player, s32 forceRefresh) {
                 *(f32*)(playerFields + 0x168) = 0.0f;
             }
         } else {
-            if (*(s32*)(lbl_80529DEC + playerOffset + HUD_HEALTH) == 0 && gGameOver[0x5e] == 0) {
+            if (*(s32*)(gGameSharedState + playerOffset + HUD_HEALTH) == 0 && gGameOver[0x5e] == 0) {
                 if (*(f32*)(playerFields + 0x168) > 0.6f) {
                     *(f32*)(playerFields + 0x168) = *(f32*)(playerFields + 0x168) - lbl_80543A04;
                     if (*(f32*)(playerFields + 0x168) <= 0.6f) {
@@ -785,7 +785,7 @@ extern "C" void fn_80419C38(u8* self, s32 idx, s32 flag) {
             h->rankFade2[idx] = lbl_80543A00;
         }
         (*(u8**)(gGraphicsMgr + 0x20))[idx + 0x217] = 1;
-    } else if (*(s32*)(lbl_80529DEC + idx * 4 + HUD_HEALTH) == 0 && gGameOver[0x5e] == 0) {
+    } else if (*(s32*)(gGameSharedState + idx * 4 + HUD_HEALTH) == 0 && gGameOver[0x5e] == 0) {
         if (h->fade[idx] > 0.6f) {
             h->fade[idx] = h->fade[idx] - lbl_80543A04;
             if (h->fade[idx] <= 0.6f) {
@@ -949,7 +949,7 @@ placed:
             h->mapFade = lbl_80543A00;
         }
         (*(u8**)(gGraphicsMgr + 0x20))[0x217] = 1;
-    } else if (*(s32*)(lbl_80529DEC + 0xd8) == 0 && gGameOver[0x5e] == 0) {
+    } else if (*(s32*)(gGameSharedState + 0xd8) == 0 && gGameOver[0x5e] == 0) {
         if (h->fade[0] > 0.6f) {
             h->fade[0] = h->fade[0] - lbl_80543A04;
             if (h->fade[0] <= 0.6f) {
@@ -1111,7 +1111,7 @@ extern "C" void Hud8041_UpdatePlayerForceGemCounter(u8* self, u32 player) {
     if (self[0x28b] & (u8)(1 << player)) {
         s32 count;
         s32 slot = 0;
-        s32 value = ((s32*)(lbl_80529DEC + HUD_FORCE_GEMS))[player];
+        s32 value = ((s32*)(gGameSharedState + HUD_FORCE_GEMS))[player];
         s32 i;
         s32 digit;
         u32 tex;
@@ -1216,7 +1216,7 @@ extern "C" void Hud8041_UpdateForceGemCounter(u8* self) {
     if (self[0x28b] & 1) {
         s32 count;
         s32 slot = 0;
-        s32 value = *(s32*)(lbl_80529DEC + HUD_FORCE_GEMS);
+        s32 value = *(s32*)(gGameSharedState + HUD_FORCE_GEMS);
         s32 i;
         s32 digit;
         u32 tex;
@@ -1435,7 +1435,7 @@ extern "C" void fn_8041DD24(void* this_) {
     if (self[0x28a] & 1) {
         s32 tmp;
         n = fn_80237810(0);
-        tmp = *(s32*)(lbl_80529DEC + HUD_HEALTH);
+        tmp = *(s32*)(gGameSharedState + HUD_HEALTH);
         cnt = tmp;
         if (n > 0x20) {
             n = 0x20;
@@ -1566,21 +1566,21 @@ extern "C" void fn_8041E58C(u8* this_) {
         bit = 1 << i;
         flag = (gGameContext[0x82] & (u8)bit) != 0;
         if (flag != 0) {
-            ((u32*)lbl_80529DEC)[HUD_HEALTH / 4 + i] = fn_80237774(i);
+            ((u32*)gGameSharedState)[HUD_HEALTH / 4 + i] = fn_80237774(i);
             for (j = 0; j < 4; j++) {
                 if (j != i && IsPlayerLinked(j) && GetPlayerLinkTargetIndex(j) == i) {
-                    ((u32*)lbl_80529DEC)[HUD_HEALTH / 4 + j] = ((u32*)lbl_80529DEC)[HUD_HEALTH / 4 + i];
+                    ((u32*)gGameSharedState)[HUD_HEALTH / 4 + j] = ((u32*)gGameSharedState)[HUD_HEALTH / 4 + i];
                 }
             }
             this_[0x28a] |= (u8)bit;
             *(u32*)(this_ + 0x198 + i * 4) = 0;
-            ((u32*)lbl_80529DEC)[HUD_FORCE_GEMS / 4 + i] = fn_80236100(i);
+            ((u32*)gGameSharedState)[HUD_FORCE_GEMS / 4 + i] = fn_80236100(i);
             this_[0x28b] |= (u8)bit;
             *(u32*)(this_ + 0x1a8 + i * 4) = 0;
-            ((u32*)lbl_80529DEC)[HUD_COUNT_108 / 4 + i] = fn_802375B0(i);
+            ((u32*)gGameSharedState)[HUD_COUNT_108 / 4 + i] = fn_802375B0(i);
             for (j = 0; j < 4; j++) {
                 if (j != i && IsPlayerLinked(j) && GetPlayerLinkTargetIndex(j) == i) {
-                    ((u32*)lbl_80529DEC)[HUD_COUNT_108 / 4 + j] = ((u32*)lbl_80529DEC)[HUD_COUNT_108 / 4 + i];
+                    ((u32*)gGameSharedState)[HUD_COUNT_108 / 4 + j] = ((u32*)gGameSharedState)[HUD_COUNT_108 / 4 + i];
                 }
             }
             this_[0x289] |= (u8)bit;
@@ -1634,7 +1634,7 @@ extern "C" void fn_8041E708(u8* this_, s32 i, s32 val, u8 flag) {
     } else {
         fn_802362C4(k, val);
     }
-    table = (u32*)lbl_80529DEC;
+    table = (u32*)gGameSharedState;
     table[HUD_FORCE_GEMS / 4 + k] = fn_80236100(k);
     ((u32*)(this_ + 0x1a8))[k] = 0;
     this_[0x28b] |= (u8)(1 << k);
@@ -1643,13 +1643,13 @@ extern "C" void fn_8041E708(u8* this_, s32 i, s32 val, u8 flag) {
 
 
 // Displayed count of player i.
-static inline s32 HudShownCount8041(s32 i) { return ((s32*)(lbl_80529DEC + HUD_HEALTH))[i]; }
+static inline s32 HudShownCount8041(s32 i) { return ((s32*)(gGameSharedState + HUD_HEALTH))[i]; }
 
 // Steps player i's displayed gauge toward the real one by 2 every other frame.
 static inline void HudStepGauge8041(u8* this_, s32 i, s32 bit) {
     s32 shown;
     s32 over;
-    s32* count = &((s32*)(lbl_80529DEC + HUD_FORCE_GEMS))[i];
+    s32* count = &((s32*)(gGameSharedState + HUD_FORCE_GEMS))[i];
     shown = *count;
     if (shown < (s32)fn_80236100(i)) {
         ((s32*)(this_ + 0x1a8))[i] = ((s32*)(this_ + 0x1a8))[i] + 1;
@@ -1692,11 +1692,11 @@ extern "C" void fn_8041E8B4(u8* hudData, s32 player) {
     s16* playerTimers;
     s32 linkedPlayer, gainLinkedPlayer, lossLinkedPlayer;
     u8 *refreshCounts, *gainCounts, *lossCounts;
-    s32 refreshImmediately = (lbl_80529DEC[SHARED_FLAG_OFFSET(0x239)] & (u8)(1 << player)) != 0;
+    s32 refreshImmediately = (gGameSharedState[SHARED_FLAG_OFFSET(0x239)] & (u8)(1 << player)) != 0;
 
     if (refreshImmediately != 0) {
-        ((s32*)(lbl_80529DEC + HUD_HEALTH))[player] = fn_80237774(player);
-        refreshCounts = lbl_80529DEC;
+        ((s32*)(gGameSharedState + HUD_HEALTH))[player] = fn_80237774(player);
+        refreshCounts = gGameSharedState;
         for (linkedPlayer = 0; linkedPlayer < 4; linkedPlayer++) {
             if (linkedPlayer != player && IsPlayerLinked(linkedPlayer) && GetPlayerLinkTargetIndex(linkedPlayer) == player) {
                 *(s32*)(refreshCounts + linkedPlayer * 4 + HUD_HEALTH) = *(s32*)(refreshCounts + player * 4 + HUD_HEALTH);
@@ -1706,14 +1706,14 @@ extern "C" void fn_8041E8B4(u8* hudData, s32 player) {
         ((s32*)(hudData + 0x198))[player] = 0;
         ((s16*)(hudData + 0x21a))[player] = *(s16*)(gMenuSettings + 0x74) * *(s16*)(gMenuSettings + 0x76) + 0x1e;
         ((s32*)(hudData + 0x1e8))[player] = ((s32*)(hudData + 0x1d8))[player];
-        ((s32*)(hudData + 0x1d8))[player] = ((s32*)(lbl_80529DEC + HUD_HEALTH))[player];
+        ((s32*)(hudData + 0x1d8))[player] = ((s32*)(gGameSharedState + HUD_HEALTH))[player];
         ((s32*)(hudData + 0x1f8))[player] = fn_80237810(player);
-        lbl_80529DEC[SHARED_FLAG_OFFSET(0x239)] &= ~(u8)(1 << player);
+        gGameSharedState[SHARED_FLAG_OFFSET(0x239)] &= ~(u8)(1 << player);
     } else if (HudShownCount8041(player) < (s32)fn_80237774(player)) {
         ((s32*)(hudData + 0x198))[player] = ((s32*)(hudData + 0x198))[player] + 1;
         if (((s32*)(hudData + 0x198))[player] >= 10) {
-            ((s32*)(lbl_80529DEC + HUD_HEALTH))[player] = ((s32*)(lbl_80529DEC + HUD_HEALTH))[player] + 1;
-            gainCounts = lbl_80529DEC;
+            ((s32*)(gGameSharedState + HUD_HEALTH))[player] = ((s32*)(gGameSharedState + HUD_HEALTH))[player] + 1;
+            gainCounts = gGameSharedState;
             for (gainLinkedPlayer = 0; gainLinkedPlayer < 4; gainLinkedPlayer++) {
                 if (gainLinkedPlayer != player && IsPlayerLinked(gainLinkedPlayer) && GetPlayerLinkTargetIndex(gainLinkedPlayer) == player) {
                     *(s32*)(gainCounts + gainLinkedPlayer * 4 + HUD_HEALTH) = *(s32*)(gainCounts + player * 4 + HUD_HEALTH);
@@ -1726,15 +1726,15 @@ extern "C" void fn_8041E8B4(u8* hudData, s32 player) {
         if (hudData[0x291] != 0) {
             ((s16*)(hudData + 0x21a))[player] = *(s16*)(gMenuSettings + 0x74) * *(s16*)(gMenuSettings + 0x76) + 0x1e;
             ((s32*)(hudData + 0x1e8))[player] = ((s32*)(hudData + 0x1d8))[player];
-            ((s32*)(hudData + 0x1d8))[player] = ((s32*)(lbl_80529DEC + HUD_HEALTH))[player];
+            ((s32*)(hudData + 0x1d8))[player] = ((s32*)(gGameSharedState + HUD_HEALTH))[player];
             ((s32*)(hudData + 0x1f8))[player] = fn_80237810(player);
         }
     } else if (HudShownCount8041(player) > (s32)fn_80237774(player)) {
-        lbl_80529DEC[SHARED_FLAG_OFFSET(0x24a)] |= (u8)(1 << player);
+        gGameSharedState[SHARED_FLAG_OFFSET(0x24a)] |= (u8)(1 << player);
         ((s32*)(hudData + 0x198))[player] = ((s32*)(hudData + 0x198))[player] + 1;
         if (((s32*)(hudData + 0x198))[player] >= 10) {
-            ((s32*)(lbl_80529DEC + HUD_HEALTH))[player] = ((s32*)(lbl_80529DEC + HUD_HEALTH))[player] - 1;
-            lossCounts = lbl_80529DEC;
+            ((s32*)(gGameSharedState + HUD_HEALTH))[player] = ((s32*)(gGameSharedState + HUD_HEALTH))[player] - 1;
+            lossCounts = gGameSharedState;
             for (lossLinkedPlayer = 0; lossLinkedPlayer < 4; lossLinkedPlayer++) {
                 if (lossLinkedPlayer != player && IsPlayerLinked(lossLinkedPlayer) && GetPlayerLinkTargetIndex(lossLinkedPlayer) == player) {
                     *(s32*)(lossCounts + lossLinkedPlayer * 4 + HUD_HEALTH) = *(s32*)(lossCounts + player * 4 + HUD_HEALTH);
@@ -1746,7 +1746,7 @@ extern "C" void fn_8041E8B4(u8* hudData, s32 player) {
         if (hudData[0x291] != 0) {
             ((s16*)(hudData + 0x21a))[player] = *(s16*)(gMenuSettings + 0x74) * *(s16*)(gMenuSettings + 0x76) + 0x1e;
             ((s32*)(hudData + 0x1e8))[player] = ((s32*)(hudData + 0x1d8))[player];
-            ((s32*)(hudData + 0x1d8))[player] = ((s32*)(lbl_80529DEC + HUD_HEALTH))[player];
+            ((s32*)(hudData + 0x1d8))[player] = ((s32*)(gGameSharedState + HUD_HEALTH))[player];
             ((s32*)(hudData + 0x1f8))[player] = fn_80237810(player);
         }
     } else {
@@ -1874,17 +1874,17 @@ extern "C" void fn_8041EDB0(u8* self) {
     if (*(s32*)(gGameContext+0x4c)==11) {
         if (!self[0x298]) self[0x298]=1;
     } else if (self[0x298]==1) self[0x298]=0;
-    s32 stage=*(s32*)(lbl_80529DEC+SHARED_STAGE);
-    if (stage==9 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==3) {
+    s32 stage=*(s32*)(gGameSharedState+SHARED_STAGE);
+    if (stage==9 && *(s32*)(gGameSharedState+SHARED_STAGE_PART)==3) {
         for (s32 player=0;player<4;player++) {
             if (gGameContext[0x82] & (u8)(1<<player)) (*(u8**)(gGraphicsMgr+0x20))[0x217+player]=1;
         }
-    } else if ((stage==0 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==2) ||
-        (stage==1 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==2) ||
-        (stage==2 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==2) ||
-        (stage==4 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==2) ||
-        (stage==5 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==2) ||
-        (stage==10 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART)==2)) {
+    } else if ((stage==0 && *(s32*)(gGameSharedState+SHARED_STAGE_PART)==2) ||
+        (stage==1 && *(s32*)(gGameSharedState+SHARED_STAGE_PART)==2) ||
+        (stage==2 && *(s32*)(gGameSharedState+SHARED_STAGE_PART)==2) ||
+        (stage==4 && *(s32*)(gGameSharedState+SHARED_STAGE_PART)==2) ||
+        (stage==5 && *(s32*)(gGameSharedState+SHARED_STAGE_PART)==2) ||
+        (stage==10 && *(s32*)(gGameSharedState+SHARED_STAGE_PART)==2)) {
         for (s32 player=0;player<4;player++) {
             if (gGameContext[0x82] & (u8)(1<<player)) (*(u8**)(gGraphicsMgr+0x20))[0x217+player]=1;
         }
@@ -1899,14 +1899,14 @@ extern u8* gGraphicsMgr;
 extern f32 lbl_80543A00;
 extern "C" void fn_8041F5FC(void* this_) {
     u8* p = (u8*)this_;
-    s32 mode = *(s32*)(lbl_80529DEC + SHARED_STAGE);
-    if ((mode == 9 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 3)
-        || (mode == 0 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)
-        || (mode == 1 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)
-        || (mode == 2 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)
-        || (mode == 4 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)
-        || (mode == 5 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)
-        || (mode == 10 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)) {
+    s32 mode = *(s32*)(gGameSharedState + SHARED_STAGE);
+    if ((mode == 9 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 3)
+        || (mode == 0 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2)
+        || (mode == 1 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2)
+        || (mode == 2 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2)
+        || (mode == 4 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2)
+        || (mode == 5 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2)
+        || (mode == 10 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2)) {
         return;
     }
     Graphics_SetOrthoPort(gGraphicsMgr);
@@ -1937,11 +1937,11 @@ extern "C" void PlayerHud_Draw(PlayerHud* hud) {
     f32 bottom;
     f32 width;
     f32 height;
-    s32 stage = *(s32*)(lbl_80529DEC + SHARED_STAGE);
-    if ((stage == 9 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 3) || (stage == 0 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2) ||
-        (stage == 1 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2) || (stage == 2 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2) ||
-        (stage == 4 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2) || (stage == 5 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2) ||
-        (stage == 0xa && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)) {
+    s32 stage = *(s32*)(gGameSharedState + SHARED_STAGE);
+    if ((stage == 9 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 3) || (stage == 0 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2) ||
+        (stage == 1 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2) || (stage == 2 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2) ||
+        (stage == 4 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2) || (stage == 5 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2) ||
+        (stage == 0xa && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2)) {
         return;
     }
 
@@ -2030,7 +2030,7 @@ extern "C" void fn_8041FC2C(u8* hudInstance) {
     playerWords = hud;
     playerHalfwords = hud;
     for (player = 0; player < 4; player++, playerWords += 4, playerHalfwords += 2) {
-        savedPlayerFields = (u32*)lbl_80529DEC + player;
+        savedPlayerFields = (u32*)gGameSharedState + player;
         fn_8041E3B4(hud, player);
         savedPlayerFields[HUD_HEALTH / 4] = fn_80237774(player);
         savedPlayerFields[HUD_FORCE_GEMS / 4] = fn_80236100(player);
@@ -2118,9 +2118,9 @@ extern "C" void fn_8041FC2C(u8* hudInstance) {
     *(s32*)(hud + 0x180) = -2;
     *(s32*)(hud + 0x184) = -2;
     {
-        s32 world = *(s32*)((u8*)lbl_80529DEC + SHARED_STAGE);
+        s32 world = *(s32*)((u8*)gGameSharedState + SHARED_STAGE);
         if (world < 8) {
-            s32 stage = *(s32*)((u8*)lbl_80529DEC + SHARED_STAGE_PART);
+            s32 stage = *(s32*)((u8*)gGameSharedState + SHARED_STAGE_PART);
             if (stage >= 4) goto resetOverlay;
             if (world == 0 && stage == 0) {
                 u8* stageConfig = (u8*)gSaveSlots + 0xc8 * *(s32*)((u8*)gSaveSlots + 0x10);
@@ -2204,9 +2204,9 @@ extern "C" u8* fn_80420574(u8* self) {
     *(void**)p = hudVtable8041;
     *(s32*)(p + 0x244) = -1;
     *(s32*)(p + 0x248) = -1;
-    if (*(s32*)(lbl_80529DEC + SHARED_STAGE) != 0 || *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) != 0)
+    if (*(s32*)(gGameSharedState + SHARED_STAGE) != 0 || *(s32*)(gGameSharedState + SHARED_STAGE_PART) != 0)
         gHud[0x10e] |= 1;
-    if (*(s32*)(lbl_80529DEC + SHARED_STAGE) == 6 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)
+    if (*(s32*)(gGameSharedState + SHARED_STAGE) == 6 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2)
         p[0x291] = 1;
     else
         p[0x291] = 1;
@@ -2233,15 +2233,15 @@ extern "C" u8* fn_80420574(u8* self) {
         (f32)(s32)JUTVideo::getManager()->getEfbHeight(),
         lbl_80543A38, lbl_80543A3C);
     *(J2DScreen**)(p + 4) = new J2DScreen;
-    (*(J2DScreen**)(p + 4))->setPriority("main_adv.blo", 0x1100000, *(JKRArchive**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x4c)));
+    (*(J2DScreen**)(p + 4))->setPriority("main_adv.blo", 0x1100000, *(JKRArchive**)(gGameSharedState + SHARED_STATE_OFFSET(0x4c)));
     for (s32 i = 0; i < 4; i++) {
         *(J2DScreen**)(p + 8 + i * 4) = new J2DScreen;
-        (*(J2DScreen**)(p + 8 + i * 4))->setPriority("main_hubuki.blo", 0x1100000, *(JKRArchive**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x4c)));
+        (*(J2DScreen**)(p + 8 + i * 4))->setPriority("main_hubuki.blo", 0x1100000, *(JKRArchive**)(gGameSharedState + SHARED_STATE_OFFSET(0x4c)));
         *(J2DScreen**)(p + 0x2c + i * 4) = new J2DScreen;
-        (*(J2DScreen**)(p + 0x2c + i * 4))->setPriority("main_diving.blo", 0x1100000, *(JKRArchive**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x20)));
+        (*(J2DScreen**)(p + 0x2c + i * 4))->setPriority("main_diving.blo", 0x1100000, *(JKRArchive**)(gGameSharedState + SHARED_STATE_OFFSET(0x20)));
     }
     *(J2DScreen**)(p + 0x18) = new J2DScreen;
-    (*(J2DScreen**)(p + 0x18))->setPriority("main_adv_ranking.blo", 0x1100000, *(JKRArchive**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x4c)));
+    (*(J2DScreen**)(p + 0x18))->setPriority("main_adv_ranking.blo", 0x1100000, *(JKRArchive**)(gGameSharedState + SHARED_STATE_OFFSET(0x4c)));
     HudHidePane8041(p, 0x005070316c693031ULL);
     HudHidePane8041(p, 0x005070326c693031ULL);
     HudHidePane8041(p, 0x005070336c693031ULL);

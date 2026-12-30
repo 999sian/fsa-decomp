@@ -1,0 +1,18 @@
+typedef struct {u32 a;u16 value,count;u8 pad[36],x,y,b[25],flags;} State;
+extern State gClientState;
+#define S gClientState
+extern vu8 D_03002560;
+u16 G4SE01_UpdateBlendAndBg2Visibility(u16 n){
+if(S.flags&3){
+if((S.flags&12)||S.count>10)n&=0xfbff;
+S.value=236;if(S.count<16)S.count++;
+}else if(D_03002560){
+if(S.flags&12)n&=0xfbff;
+S.value=236;S.count=4;
+}else if((S.flags&12)==4){
+S.value=0x3844;S.x=8;S.y=15;S.count=0;
+}else if((S.flags&12)==8){
+S.value=0x3844;S.x=0;S.y=14;S.count=0;
+}else if(S.count)S.count--;
+else{S.value=0x2c40;S.x=9;S.y=7;}
+return n;}

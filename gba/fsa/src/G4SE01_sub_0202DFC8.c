@@ -30,7 +30,7 @@ if(op<96){n=t->len;v=t->velocity;}
 else{n=(u16)G4SE01_sub_0202E480(&t->pc);t->len=n;v=READ();t->velocity=v;op-=96;}
 n*=150;
 if(D_03000048&&(p->mode&1))D_03000048(t,op,v,n);
-else G4SE01_sub_0202D9C0(t,op,v,n);
+else G4SE01_startPsgNote(t,op,v,n);
 if(t->f83==1)t->wait+=n;
 }else if(op==192){n=t->delay;n*=150;t->wait+=n;}else if(op==193){n=(u16)G4SE01_sub_0202E480(&t->pc);t->delay=n;
 n*=150;t->wait+=n;

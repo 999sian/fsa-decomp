@@ -163,7 +163,7 @@ extern "C" void fn_8040245C(void* a, s32 b, s32 c, u8 d, s32 e);
 extern "C" f32 lbl_80543458;
 
 extern "C" char gMenu803CVTable[];
-extern "C" char lbl_80529DEC[];
+extern "C" char gGameSharedState[];
 extern "C" u32 gMenu803C;
 extern "C" u32 getTotalFreeSize__7JKRHeapFv(void* heap);
 extern "C" void __dl__FPv(void* p);
@@ -3800,11 +3800,11 @@ extern "C" void fn_803CABAC(u8* p) {
                 fn_804310BC(gMsgWindow);
                 p[0x1a3] = 0;
             }
-            fn_80403514(lbl_80529DEC);
+            fn_80403514(gGameSharedState);
             *(s32*)(p + 0x1a8) = 4;
             p[0x112] = p[0x110];
             p[0x110] = 0x28;
-            lbl_80529DEC[SHARED_FLAG_OFFSET(0x23b)] = *(s32*)(p + 0xa4);
+            gGameSharedState[SHARED_FLAG_OFFSET(0x23b)] = *(s32*)(p + 0xa4);
             break;
         case 1:
             if ((s32)gGameContext[GAME_CONTEXT_OFFSET(0xff)] != 0) {
@@ -4079,7 +4079,7 @@ extern "C" void fn_803CC048(char* p) {
     }
 }
 
-extern "C" char lbl_80529DEC[];
+extern "C" char gGameSharedState[];
 extern "C" int fn_803B9C5C(void* a);
 extern "C" void fn_803CC0D8(char* p) {
     int r = fn_803B9C5C(gSaveCardManager);
@@ -4088,14 +4088,14 @@ extern "C" void fn_803CC0D8(char* p) {
         p[0x112] = p[0x110];
         p[0x110] = 0xe;
         p[0x113] = 0;
-        lbl_80529DEC[SHARED_FLAG_OFFSET(0x24c)] = 0;
+        gGameSharedState[SHARED_FLAG_OFFSET(0x24c)] = 0;
         *(s32*)(p + 0xb0) = 0x5a;
     } else if (r == 2) {
         *(s32*)(p + 0x80) = 0x56;
         p[0x112] = p[0x110];
         p[0x110] = 0;
         p[0x113] = 0;
-        lbl_80529DEC[SHARED_FLAG_OFFSET(0x24c)] = 0;
+        gGameSharedState[SHARED_FLAG_OFFSET(0x24c)] = 0;
     }
 }
 
@@ -4120,7 +4120,7 @@ extern "C" void fn_803CC17C(u8* p) {
                     p[0x112] = p[0x110];
                     p[0x110] = 0xd;
                     p[0x113] = 1;
-                    lbl_80529DEC[SHARED_FLAG_OFFSET(0x24c)] = 1;
+                    gGameSharedState[SHARED_FLAG_OFFSET(0x24c)] = 1;
                     PlayMenuSound(gSoundMgr, 0xb, -1);
                 } else {
                     *(s32*)(p + 0x80) = 0x52;
@@ -4180,7 +4180,7 @@ extern "C" void fn_803CC490(char* p) {
         p[0x112] = p[0x110];
         p[0x110] = 0xa;
         p[0x113] = 0;
-        lbl_80529DEC[SHARED_FLAG_OFFSET(0x24c)] = 0;
+        gGameSharedState[SHARED_FLAG_OFFSET(0x24c)] = 0;
         *(s32*)(p + 0xb0) = 0x5a;
     } else if (r == 2) {
         *(s32*)(p + 0x80) = 0x5a;
@@ -4188,7 +4188,7 @@ extern "C" void fn_803CC490(char* p) {
         p[0x112] = p[0x110];
         p[0x110] = 0;
         p[0x113] = 0;
-        lbl_80529DEC[SHARED_FLAG_OFFSET(0x24c)] = 0;
+        gGameSharedState[SHARED_FLAG_OFFSET(0x24c)] = 0;
     }
 }
 
@@ -4230,7 +4230,7 @@ extern "C" void fn_803CC62C(u8* p) {
                     p[0x112] = p[0x110];
                     p[0x110] = 8;
                     p[0x113] = 1;
-                    lbl_80529DEC[SHARED_FLAG_OFFSET(0x24c)] = 1;
+                    gGameSharedState[SHARED_FLAG_OFFSET(0x24c)] = 1;
                     PlayMenuSound(gSoundMgr, 0xb, -1);
                 } else {
                     *(s32*)(p + 0x80) = 0x58;
@@ -4243,7 +4243,7 @@ extern "C" void fn_803CC62C(u8* p) {
     }
 }
 
-#pragma opt_lifetimes on
+#pragma opt_lifetimes off
 extern "C" void fn_803CC760(u8* p) {
     struct B {
         static inline void bind(u8* p, s32 recvOff, const u64* names, s32 n, s32 flagOff) {
@@ -4270,7 +4270,6 @@ extern "C" void fn_803CC760(u8* p) {
             }
         }
     };
-    s32 i;
     const u8* timing = gMenuSettings;
     s16 start = *(s16*)(timing + 0x168);
     s16 time = *(s16*)(timing + 0x16a);
@@ -4323,7 +4322,7 @@ extern "C" void fn_803CC760(u8* p) {
         rowp += 4;
     }
 
-    for (i = 0; i < 2; i++, order++) {
+    for (s32 i = 0; i < 2; i++, order++) {
         if (*(s16*)(p + 0xd8) > c + i * b) {
             ((Fn5Fn)fn_80402B10)(*(void**)(p + *order * 4 + 0x38), a, 0, lbl_80543498, lbl_80543458);
             PaneState_FadeAlpha(*(void**)(p + *order * 4 + 0x38), a, 0, *(u8*)(*(u8**)(p + *order * 4 + 0x38) + 0x28));
@@ -4355,7 +4354,7 @@ extern "C" void fn_803CC760(u8* p) {
         p[0x110] = 5;
     }
 }
-#pragma opt_lifetimes off
+#pragma opt_lifetimes on
 extern "C" void* gMsgWindow;
 extern "C" void fn_803C1734(u8* p);
 extern "C" void fn_803BF9C4(u8* p);
@@ -4512,7 +4511,7 @@ extern "C" void fn_803CDEE8(u8* p) {
                     for (i = 0; i < 3; i++) {
                         fn_803B950C((u8*)gSaveSlots + i * 0xc8 + 0x20, (u8*)gSaveSlots + i * 0x9c4 + 0x280);
                     }
-                    fn_80403680(&lbl_80529DEC);
+                    fn_80403680(&gGameSharedState);
                     fn_803C24BC((char*)p);
                     PlayMenuSound(gSoundMgr, 0xb, -1);
                 } else {
@@ -4973,7 +4972,7 @@ extern "C" void fn_803CF504(FileSelectMenu* menu) {
     menu->mMessageId = 0;
     menu->unk_07C = 0;
     menu->mPromptId = 0x117;
-    menu->mSelectedFile = (u8)lbl_80529DEC[SHARED_FLAG_OFFSET(0x23b)];
+    menu->mSelectedFile = (u8)gGameSharedState[SHARED_FLAG_OFFSET(0x23b)];
     menu->mCursorFile = 0;
     menu->unk_0A8 = 0;
     menu->unk_113 = 0;
@@ -5089,7 +5088,7 @@ extern "C" u8* Menu803C_Destroy(u8* menu, s16 deleteFlag) {
 
     if (menu != 0) {
         *(void**)menu = gMenu803CVTable;
-        getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 8));
+        getTotalFreeSize__7JKRHeapFv(*(void**)(gGameSharedState + 8));
         releaseSlot(*(void**)(menu + 4));
         releaseSlot(*(void**)(menu + 8));
         releaseSlot(*(void**)(menu + 0x10));
@@ -5128,7 +5127,7 @@ extern "C" u8* Menu803C_Destroy(u8* menu, s16 deleteFlag) {
         *(void**)(menu + 0x54) = 0;
 
         {
-            void* sharedObject = *(void**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x30));
+            void* sharedObject = *(void**)(gGameSharedState + SHARED_STATE_OFFSET(0x30));
             ((DtorBase*)sharedObject)->v1();
         }
         gMenu803C = 0;
@@ -5181,14 +5180,14 @@ extern "C" u8* fn_803D0264(u8* p) {
     *(s32*)(p + 0xe4) = -1;
     __construct_array(p + 0xe8, __ct__Q28JUtility6TColorFv, 0, 4, 5);
     __construct_array(p + 0xfc, __ct__Q28JUtility6TColorFv, 0, 4, 5);
-    getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 8));
+    getTotalFreeSize__7JKRHeapFv(*(void**)(gGameSharedState + 8));
     gGameContext[GAME_CONTEXT_OFFSET(0xff)] = 0;
     for (int i = 0; i < 3; i++) {
         fn_803B950C(gSaveSlots + i * 0xc8 + 0x20, gSaveSlots + i * 0x9c4 + 0x280);
     }
-    fn_80403680(lbl_80529DEC);
-    if ((u8)lbl_80529DEC[SHARED_FLAG_OFFSET(0x242)] == 0) {
-        lbl_80529DEC[SHARED_FLAG_OFFSET(0x242)] = 1;
+    fn_80403680(gGameSharedState);
+    if ((u8)gGameSharedState[SHARED_FLAG_OFFSET(0x242)] == 0) {
+        gGameSharedState[SHARED_FLAG_OFFSET(0x242)] = 1;
         SpriteMgr_Reset(*(void**)((u8*)gGraphicsMgr + 0x20));
         SpriteMgr_LoadSch(*(void**)((u8*)gGraphicsMgr + 0x20), (*(MenuResourceLookup**)(gGameContext + GAME_UI_ARCHIVE))->find('SCH ', "gb_ch_obj_base_sch.szs"), 0, 0, 0, 0);
         SpriteMgr_LoadSch(*(void**)((u8*)gGraphicsMgr + 0x20), (*(MenuResourceLookup**)(gGameContext + GAME_UI_ARCHIVE))->find('SCH ', "gb_ch_obj_tr_schE.szs"), 0, 0, 0x7000, 0);
@@ -5203,7 +5202,7 @@ extern "C" u8* fn_803D0264(u8* p) {
     *(s32*)(p + 0x80) = 0;
     *(s32*)(p + 0x7c) = 0;
     *(s32*)(p + 0x84) = 0;
-    *(s32*)(p + 0xa4) = (u8)lbl_80529DEC[SHARED_FLAG_OFFSET(0x23b)];
+    *(s32*)(p + 0xa4) = (u8)gGameSharedState[SHARED_FLAG_OFFSET(0x23b)];
     *(s32*)(p + 0xa0) = 0;
     *(s32*)(p + 0xa8) = 0;
     p[0x113] = 0;
@@ -5229,7 +5228,7 @@ extern "C" u8* fn_803D0264(u8* p) {
     }
 
     *(J2DScreen**)(p + 4) = new J2DScreen();
-    u8* archive = (u8*)lbl_80529DEC;
+    u8* archive = (u8*)gGameSharedState;
     (*(J2DScreen**)(p + 4))->setPriority("file_select.blo", 0x1100000, *(JKRArchive**)((u8*)archive + SHARED_STATE_OFFSET(0x30)));
     *(J2DScreen**)(p + 8) = new J2DScreen();
     (*(J2DScreen**)(p + 8))->setPriority("file_select_huuin.blo", 0x1100000, *(JKRArchive**)((u8*)archive + SHARED_STATE_OFFSET(0x30)));
@@ -5444,9 +5443,9 @@ extern "C" u8* fn_803D0264(u8* p) {
     if (*(s32*)((u8*)gSoundMgr + 0x58) != 0x100001a) {
         Sound_StartBgm(gSoundMgr, 0x100001a, 0, 0);
         Sound_SetMenuBgmLayer(gSoundMgr, 0x100001a, 0);
-        lbl_80529DEC[SHARED_FLAG_OFFSET(0x248)] = 0;
+        gGameSharedState[SHARED_FLAG_OFFSET(0x248)] = 0;
     } else {
-        u8* state = (u8*)lbl_80529DEC;
+        u8* state = (u8*)gGameSharedState;
         if (state[SHARED_FLAG_OFFSET(0x248)] != 0) {
             Sound_SetMenuBgmLayer(gSoundMgr, 0x100001a, 0);
             state[SHARED_FLAG_OFFSET(0x248)] = 0;

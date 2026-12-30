@@ -471,7 +471,7 @@ extern "C" void fn_80310904(char* p) {
 extern const f32 lbl_80541790;
 extern const f32 lbl_80541794;
 extern char* gGameContext;
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 extern "C" void fn_80310A9C(char* p)
 {
     *(f32*)(p + 0x60) = lbl_80541790;
@@ -500,7 +500,7 @@ extern "C" void fn_80310A9C(char* p)
     *(s32*)(p + 0x27c) = 0;
     *(s32*)(p + 0x280) = 0;
     *(s32*)(p + 0x284) = 0;
-    if (*(u8*)(gGameContext + 0x7f) != 0 && *(s32*)(lbl_80529DEC + SHARED_STAGE) == 1 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 1) {
+    if (*(u8*)(gGameContext + 0x7f) != 0 && *(s32*)(gGameSharedState + SHARED_STAGE) == 1 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 1) {
         *(u8*)(p + 0x288) = 1;
     } else {
         *(u8*)(p + 0x288) = 0;

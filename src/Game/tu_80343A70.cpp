@@ -101,7 +101,7 @@ extern "C" void ApproachClamped(f32*,f32,f32,f32);
 extern "C" void fn_801F714C(u16*,u16,s32,s32);
 extern "C" u8 Actor_HitOverlappingPlayers(void*,s32,s32,s32);
 extern "C" u8 fn_8023A51C(s32);
-extern "C" u8 fn_801F6758(void*,f32,s32);
+extern "C" u8 IsOutsideAreaBounds(void*,f32,s32);
 extern "C" void Actor_FindNearestPlayer(void*,s32,s32,s32,s32,s32*,s32,s32);
 
 /* A swarm: segment 0 is the hive's centre, segments 1..6 are offsets from it. */
@@ -416,10 +416,10 @@ extern "C" void fn_80343D90(BEEE* p) {
         p->steer();
         break;
     case 6:
-        if (fn_801F6758(&p->mPos, 16.0f, p->mRoom)) {
+        if (IsOutsideAreaBounds(&p->mPos, 16.0f, p->mRoom)) {
             bool all = true;
             for (s32 i = 1; i < BEEE::SEGMENT_NUM; i++) {
-                if (!fn_801F6758(&p->mSegPos[i], 16.0f, p->mRoom)) {
+                if (!IsOutsideAreaBounds(&p->mSegPos[i], 16.0f, p->mRoom)) {
                     all = false;
                     break;
                 }

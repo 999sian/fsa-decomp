@@ -93,7 +93,7 @@ extern const f32 lbl_80543C90;
 extern const f32 lbl_80543CB8;
 extern const f32 lbl_80543CBC;
 extern u8 gMenuSettings[];
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 extern void* gHud;
 extern "C" void Graphics_SetOrthoPort(void* p);
 extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(void* screen, f32 x, f32 y, void* ctx);
@@ -185,7 +185,7 @@ extern void* gHud;
 extern "C" void fn_8043DF8C(void* p, f32 x, f32 y);
 extern char* gGameContext;
 extern s32 lbl_8053AEF0;
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 extern u8 gSaveSlots[];
 extern "C" void fn_8043A450(void* param_1, s32 param_2, s32 param_3);
 extern const f32 lbl_80543CFC;
@@ -224,12 +224,12 @@ extern "C" void fn_804263A8(void* p);
 extern "C" void fn_80443688(s32 p);
 extern "C" void fn_8043A0E8(u8 param_1) {
     if (((u8*)gGameContext)[0x7f] != 0 && (*(u32*)(gSaveSlots + 0x28 + 0xc8 * *(s32*)(gSaveSlots + 0x10)) & 1) == 0 &&
-        *(s32*)(lbl_80529DEC + SHARED_STAGE) == 0 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 0) {
+        *(s32*)(gGameSharedState + SHARED_STAGE) == 0 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 0) {
         if (param_1 == 0) {
             return;
         }
     }
-    if (*(s32*)(lbl_80529DEC + SHARED_STAGE) == 10 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2) {
+    if (*(s32*)(gGameSharedState + SHARED_STAGE) == 10 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2) {
         return;
     }
     *((u8*)gHud + 0xdd) = 0xf;
@@ -237,12 +237,12 @@ extern "C" void fn_8043A0E8(u8 param_1) {
 
 extern "C" void fn_8043A170(u32 param_1, u8 param_2) {
     if (((u8*)gGameContext)[0x7f] != 0 && (*(u32*)(gSaveSlots + 0x28 + 0xc8 * *(s32*)(gSaveSlots + 0x10)) & 1) == 0 &&
-        *(s32*)(lbl_80529DEC + SHARED_STAGE) == 0 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 0) {
+        *(s32*)(gGameSharedState + SHARED_STAGE) == 0 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 0) {
         if (param_2 == 0) {
             return;
         }
     }
-    if (*(s32*)(lbl_80529DEC + SHARED_STAGE) == 10 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2) {
+    if (*(s32*)(gGameSharedState + SHARED_STAGE) == 10 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2) {
         return;
     }
     *((u8*)gHud + 0xdd) = *((u8*)gHud + 0xdd) | (u8)(1 << param_1);
@@ -358,7 +358,7 @@ extern "C" void fn_8043A450(void* param_1, s32 param_2, s32 param_3) {
 }
 
 extern "C" void fn_8043A608(void* param_1) {
-    fn_8043A450(param_1, *(s32*)(lbl_80529DEC + SHARED_STAGE), *(s32*)(lbl_80529DEC + SHARED_STAGE_PART));
+    fn_8043A450(param_1, *(s32*)(gGameSharedState + SHARED_STAGE), *(s32*)(gGameSharedState + SHARED_STAGE_PART));
 }
 
 // Fade the two panes together and draw the overlay until its frame counter resets.
@@ -405,7 +405,7 @@ extern "C" void Hud_DrawAreaTitle(u8* overlay) {
             } else {
                 *(s16*)(overlay + 0x106) = 0;
             }
-            if (*(s32*)(lbl_80529DEC + SHARED_STAGE) == 8 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 3) {
+            if (*(s32*)(gGameSharedState + SHARED_STAGE) == 8 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 3) {
                 offsetY = lbl_80543C90;
             }
             offsetX += (f32)*(s16*)(gMenuSettings + 0x2e2);
@@ -984,8 +984,8 @@ extern "C" void Hud_Update(u8* hud) {
                     JGeometry::TVec3<f32> pos = *GetPlayerPosition(leader);
                     Hud_MarkOverlapAtWorldPos(&pos);
                 }
-                ((s32*)lbl_80529DEC)[SHARED_STATE_OFFSET(0xc8) / 4 + player] = fn_80237810(player);
-                ((s32*)lbl_80529DEC)[SHARED_STATE_OFFSET(0xf8) / 4 + player] = fn_802373EC(player);
+                ((s32*)gGameSharedState)[SHARED_STATE_OFFSET(0xc8) / 4 + player] = fn_80237810(player);
+                ((s32*)gGameSharedState)[SHARED_STATE_OFFSET(0xf8) / 4 + player] = fn_802373EC(player);
             }
         }
     } else {
@@ -995,8 +995,8 @@ extern "C" void Hud_Update(u8* hud) {
                 Hud_MarkOverlapAtWorldPos(&pos);
             }
             if (((u8*)gGameContext)[0x82] & (u8)(1 << player)) {
-                ((s32*)lbl_80529DEC)[SHARED_STATE_OFFSET(0xc8) / 4 + player] = fn_80237810(player);
-                ((s32*)lbl_80529DEC)[SHARED_STATE_OFFSET(0xf8) / 4 + player] = fn_802373EC(player);
+                ((s32*)gGameSharedState)[SHARED_STATE_OFFSET(0xc8) / 4 + player] = fn_80237810(player);
+                ((s32*)gGameSharedState)[SHARED_STATE_OFFSET(0xf8) / 4 + player] = fn_802373EC(player);
             }
         }
     }
@@ -1555,7 +1555,7 @@ extern "C" void __ct__7RupyNumFv(void* p);
 extern "C" void __ct__9J2DScreenFv(void* p);
 extern "C" void setPriority__9J2DScreenFPCcUlP10JKRArchive(void* self, const char* name, u32 flags, void* archive);
 extern "C" void PaneState_Init(void* a, void* b);
-extern "C" u8 lbl_80529DEC[];
+extern "C" u8 gGameSharedState[];
 extern "C" u8 lbl_8048F710[];
 extern "C" void* gHud;
 extern "C" char* gGameContext;
@@ -1592,7 +1592,7 @@ extern "C" void* fn_8043F504(u8* self) {
     const ResTIMG* image;
     *(u8**)self = lbl_804B1920;
     gHud = self;
-    lbl_80529DEC[SHARED_FLAG_OFFSET(0x24a)] = 0;
+    gGameSharedState[SHARED_FLAG_OFFSET(0x24a)] = 0;
     self[0xdd] = 0;
     self[0xdc] = 0;
     self[0x10e] = 0;
@@ -1613,25 +1613,25 @@ extern "C" void* fn_8043F504(u8* self) {
     *(u32*)(self + 0x2bc) = 0;
     if (((u8*)gGameContext)[0x7f] != 0) {
         *(void**)(self + 0x290) = new MenuPart<0x29c, fn_80420574>();
-        if (*(s32*)(lbl_80529DEC + SHARED_STAGE) == 9 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 3) {
+        if (*(s32*)(gGameSharedState + SHARED_STAGE) == 9 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 3) {
             *(void**)(self + 0x298) = new MenuPart<0x18, fn_80443760>();
         }
-        if (*(s32*)(lbl_80529DEC + SHARED_STAGE) == 8 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 3) {
+        if (*(s32*)(gGameSharedState + SHARED_STAGE) == 8 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 3) {
             *(void**)(self + 0x2b8) = new MenuPart<0x1c, PrologueText_Create>();
         }
-        if (*(s32*)(lbl_80529DEC + SHARED_STAGE) == 4 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 1) {
+        if (*(s32*)(gGameSharedState + SHARED_STAGE) == 4 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 1) {
             *(void**)(self + 0x2b0) = new MenuPart<0x14, fn_8044A4D4>();
-        } else if (*(s32*)(lbl_80529DEC + SHARED_STAGE) == 0 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2) {
+        } else if (*(s32*)(gGameSharedState + SHARED_STAGE) == 0 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2) {
             *(void**)(self + 0x29c) = new MenuPart<0x48, fn_804461D0>();
-        } else if (*(s32*)(lbl_80529DEC + SHARED_STAGE) == 1 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 1) {
+        } else if (*(s32*)(gGameSharedState + SHARED_STAGE) == 1 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 1) {
             *(void**)(self + 0x2a8) = new MenuPart<0x30, fn_804485C4>();
-        } else if (*(s32*)(lbl_80529DEC + SHARED_STAGE) == 1 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2) {
+        } else if (*(s32*)(gGameSharedState + SHARED_STAGE) == 1 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2) {
             *(void**)(self + 0x2a4) = new MenuPart<0x30, fn_80447C30>();
-        } else if (*(s32*)(lbl_80529DEC + SHARED_STAGE) == 2 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2) {
+        } else if (*(s32*)(gGameSharedState + SHARED_STAGE) == 2 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2) {
             *(void**)(self + 0x2a0) = new MenuPart<0x34, fn_8044728C>();
-        } else if (*(s32*)(lbl_80529DEC + SHARED_STAGE) == 4 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2) {
+        } else if (*(s32*)(gGameSharedState + SHARED_STAGE) == 4 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2) {
             *(void**)(self + 0x2b4) = new MenuPart<0x18, fn_8044B4B8>();
-        } else if (*(s32*)(lbl_80529DEC + SHARED_STAGE) == 5 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2) {
+        } else if (*(s32*)(gGameSharedState + SHARED_STAGE) == 5 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2) {
             *(void**)(self + 0x2ac) = new MenuPart<0x34, fn_804495B8>();
         }
     } else {
@@ -1643,11 +1643,11 @@ extern "C" void* fn_8043F504(u8* self) {
     *(u32*)(self + 0xe8) = 0;
     *(u32*)(self + 0x100) = 0;
     *(J2DScreen**)(self + 0x4) = new J2DScreen();
-    setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(self + 0x4), (names + 0x230), 0x1100000, *(void**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x20)));
+    setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(self + 0x4), (names + 0x230), 0x1100000, *(void**)(gGameSharedState + SHARED_STATE_OFFSET(0x20)));
     *(J2DScreen**)(self + 0x8) = new J2DScreen();
-    setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(self + 0x8), (names + 0x248), 0x1100000, *(void**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x20)));
+    setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(self + 0x8), (names + 0x248), 0x1100000, *(void**)(gGameSharedState + SHARED_STATE_OFFSET(0x20)));
     *(J2DScreen**)(self + 0xc) = new J2DScreen();
-    setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(self + 0xc), (names + 0x25c), 0x1100000, *(void**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x20)));
+    setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(self + 0xc), (names + 0x25c), 0x1100000, *(void**)(gGameSharedState + SHARED_STATE_OFFSET(0x20)));
     (*(J2DScreen**)(self + 0xc))->search(0x546d3032ULL)->hide();
     (*(J2DScreen**)(self + 0xc))->search(0x546d3031ULL)->hide();
     (*(J2DScreen**)(self + 0xc))->search(0x5031623032ULL)->hide();
@@ -1761,7 +1761,7 @@ extern "C" void* fn_8043F504(u8* self) {
     *(f32*)(self + 0x1bc) = lbl_80543CCC;
     self[0x251] = 255; *(u32*)(self + 0x1dc) = 0;
     self[0x253] = 0;
-    if (((u8*)gGameContext)[0x7f] && *(s32*)(lbl_80529DEC+SHARED_STAGE) == 8 && *(s32*)(lbl_80529DEC+SHARED_STAGE_PART) == 3) {
+    if (((u8*)gGameContext)[0x7f] && *(s32*)(gGameSharedState+SHARED_STAGE) == 8 && *(s32*)(gGameSharedState+SHARED_STAGE_PART) == 3) {
         image = (const ResTIMG*)Archive10_GetResource('TIMG', (names + 0x384));
         *(J2DPicture**)(self + 0x10) = new J2DPicture(image);
     } else *(void**)(self + 0x10) = 0;

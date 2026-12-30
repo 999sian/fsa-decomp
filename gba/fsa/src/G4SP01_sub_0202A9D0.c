@@ -1,8 +1,7 @@
-/* identical to G4SE01_sub_0202B770 (matched), with its names changed by decompdecomp */
-void G4SP01_sub_0202E2C8(const void *, void *, u32);
+void G4SP01_CpuFastSet(const void *, void *, u32);
 extern u8 D_02039420[],D_03005BD0[],D_03005C00[],D_03005BC0;
 extern u8 D_03005C34;
-extern void *D_03005B54,*D_03005C38;
+extern void *gLowerWindowTopTiles,*gLowerWindowBottomTiles;
 #define A D_03005BD0
 #define B D_03005C00
 #define STATE D_03005C34
@@ -41,6 +40,6 @@ case 12:for(i=0;i<32;i++){SINGLE(A,13) SINGLE(B,13)}break;
 case 13:for(i=0;i<32;i++){SINGLE(A,8) SINGLE(B,8)}break;
 case 14:for(i=0;i<32;i++){SINGLE(A,2) SINGLE(B,2)}break;
 }
-G4SP01_sub_0202E2C8(A,D_03005B54,8);
-G4SP01_sub_0202E2C8(B,D_03005C38,8);
+G4SP01_CpuFastSet(A,gLowerWindowTopTiles,8);
+G4SP01_CpuFastSet(B,gLowerWindowBottomTiles,8);
 }

@@ -1,12 +1,11 @@
-/* identical to G4SE01_sub_020274D8 (matched), with its names changed by decompdecomp */
 void G4SP01_sub_020266E4(u16 *, u8, u16);
-extern u8 D_030014F0[];
+extern u8 gClientState[];
 extern u16 D_02030D80[];
 void G4SP01_sub_02026738(void)
 {
     u8 *p;
-    int mode = D_030014F0[0x46] & 0x70;
-    p = D_030014F0;
+    int mode = gClientState[0x46] & 0x70;
+    p = gClientState;
     if (mode == 0x40)
         *(u16 *)(p+42) = 96;
     else if (mode == 0x50)

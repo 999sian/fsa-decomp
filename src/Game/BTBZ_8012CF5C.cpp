@@ -24,7 +24,7 @@ extern "C" u8 fn_8022F478(s32 i);
 extern "C" u8 fn_80236D14(s32 i);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" void HitPlayerGroup(s32 i, s32 a, void* pos, s32 b);
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 extern u8* gGraphicsMgr;
 extern f32 lbl_8053CC20;
 extern f32 lbl_8053CC24;
@@ -111,7 +111,7 @@ static inline void BTBZ_hitPlayers(u8* this_) {
             pos[0] = x;
             pos[1] = y - lbl_8053CC2C;
             HitPlayerGroup(i, 1, pos, 1);
-            lbl_80529DEC[SHARED_FLAG_OFFSET(0x239)] |= (u8)(1 << i);
+            gGameSharedState[SHARED_FLAG_OFFSET(0x239)] |= (u8)(1 << i);
         }
     }
 }

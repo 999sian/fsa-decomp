@@ -74,7 +74,7 @@ s32 lbl_804B0400[8] = {16, 17, 18, 19, 20, 21, 22, 23};
 s32 lbl_804B0420[9] = {0, 2, 3, 4, 5, 6, 7, 8, 9};
 s32 lbl_804B0444[10] = {32, 2, 2, 2, 2, 2, 2, 2, 2, 32};
 }
-extern "C" u8 lbl_80529DEC[];
+extern "C" u8 gGameSharedState[];
 extern "C" u8* gGameOver;
 extern "C" void* gHud;
 extern "C" u8 lbl_8053AAA0;
@@ -196,9 +196,9 @@ extern "C" void fn_803D9AA4(u8* this_) {
         if (*(s32*)(this_ + 0x238) == 0) {
             gGameOver[0x59] = this_[0x250];
             this_[0x250] = 0xff;
-            if (lbl_80529DEC[SHARED_FLAG_OFFSET(0x24f)] != 0) lbl_80529DEC[SHARED_FLAG_OFFSET(0x24f)]--;
-            else lbl_80529DEC[SHARED_FLAG_OFFSET(0x24f)] = 0;
-            Hud_ShowMessage(gHud, 0x33a, 0, lbl_80529DEC[SHARED_FLAG_OFFSET(0x24f)]);
+            if (gGameSharedState[SHARED_FLAG_OFFSET(0x24f)] != 0) gGameSharedState[SHARED_FLAG_OFFSET(0x24f)]--;
+            else gGameSharedState[SHARED_FLAG_OFFSET(0x24f)] = 0;
+            Hud_ShowMessage(gHud, 0x33a, 0, gGameSharedState[SHARED_FLAG_OFFSET(0x24f)]);
             this_[0x11c] = 0;
         }
         break;

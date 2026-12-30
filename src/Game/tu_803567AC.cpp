@@ -155,7 +155,7 @@ extern "C" float lbl_805427E4;
 extern "C" void Actor_DrawSprite(void* this_, const char* file, int sprite, int p4, int p5, float f6, float f7);
 extern "C" void fn_80307AC8(void* obj, unsigned int id, void* pos, int kind, unsigned int a, unsigned int b, int c);
 extern "C" u8* gGameContext;
-extern "C" u8 fn_801F6758(void* pos, u32 room, f32 r);
+extern "C" u8 IsOutsideAreaBounds(void* pos, u32 room, f32 r);
 
 static f32 tu803567AC_rnd() {
     union { f32 f; u32 s; } out;
@@ -435,7 +435,7 @@ extern "C" void MovingActor_Init(char* this_) {
     if (*(u8*)(this_ + 0x268) == 1) {
         *(s32*)(this_ + 0x230) = 2;
         *(s32*)(this_ + 0x254) = 0;
-        if (fn_801F6758(this_ + 0x278, *(u32*)(this_ + 4), 0.0f) == 0) {
+        if (IsOutsideAreaBounds(this_ + 0x278, *(u32*)(this_ + 4), 0.0f) == 0) {
             *(s32*)(this_ + 0x230) = 1;
             *(JGeometry::TVec3f*)(this_ + 0xc) = *(JGeometry::TVec3f*)(this_ + 0x278);
         }

@@ -1,4 +1,3 @@
-/* identical to G4SE01_sub_0202DFC8 (matched), with its names changed by decompdecomp */
 int G4SJ01_sub_0202E800(u8 **);
 extern void G4SJ01__call_via_r7(void);
 extern void G4SJ01__call_via_r2(void);
@@ -32,7 +31,7 @@ if(op<96){n=t->len;v=t->velocity;}
 else{n=(u16)G4SJ01_sub_0202E800(&t->pc);t->len=n;v=READ();t->velocity=v;op-=96;}
 n*=150;
 if(D_03000048&&(p->mode&1))D_03000048(t,op,v,n);
-else G4SJ01_sub_0202DD40(t,op,v,n);
+else G4SJ01_startPsgNote(t,op,v,n);
 if(t->f83==1)t->wait+=n;
 }else if(op==192){n=t->delay;n*=150;t->wait+=n;}else if(op==193){n=(u16)G4SJ01_sub_0202E800(&t->pc);t->delay=n;
 n*=150;t->wait+=n;

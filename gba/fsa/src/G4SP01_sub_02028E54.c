@@ -1,4 +1,3 @@
-/* identical to G4SE01_sub_02029BF4 (matched), with its names changed by decompdecomp */
 void G4SP01_sub_02028E54(int p,int a,int b){
  u16 *tiles=(u16 *)0x203c000;
  int i=a*4;

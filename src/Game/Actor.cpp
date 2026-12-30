@@ -158,7 +158,7 @@ s32 fn_802357E0(u32 a);
 void fn_802359A4(u32 a, s32 b);
 void fn_801F6718(void* a, u32 b, u32 c, void* d, s32 e, u32 f);
 void fn_80235B68(u32 a, u32 b);
-extern u8 lbl_80529DEC[];                  /* +0x118/+0x11C: two table indices */
+extern u8 gGameSharedState[];                  /* +0x118/+0x11C: two table indices */
 extern u8 gSaveSlots[];                  /* array of 0xC8-byte records, flags at +0x28 */
 extern "C" void fn_80134DE4(void* a, s32 b, s32 c);
 extern "C" void Area_GbaToTvPos(f32* a, f32* b);
@@ -1909,8 +1909,8 @@ static inline f32 v07Rand01() {
  * single shared `ok = 0`) - that is what puts the two `li r0, 0` blocks in
  * front of the value computation. */
 static inline s32 v07FlagTest() {
-    s32 x = *(s32*)(lbl_80529DEC + SHARED_STAGE);
-    s32 y = *(s32*)(lbl_80529DEC + SHARED_STAGE_PART);
+    s32 x = *(s32*)(gGameSharedState + SHARED_STAGE);
+    s32 y = *(s32*)(gGameSharedState + SHARED_STAGE_PART);
     s32 ok;
     if (x < 0 || x > 7) {
         ok = 0;
@@ -2407,166 +2407,70 @@ extern "C" s32 Actor_PlaySound(const Actor* actor, u32 soundId, u32 arg) {
 }
 }  // namespace ATU3
 
-/* --- 0x801EE8F4: ... ----------------------------------------------------- */
-
-static inline f32 ee8f4_invsqrt(f32 x) {
-    if (x <= 0.0f) {
-        return x;
+static inline f32 normalizePlayerDir(Vec* out, const JGeometry::TVec3f& dir) {
+    f32 sq = dir.squared();
+    if (sq <= JGeometry::TUtilf::epsilon()) {
+        out->x = out->y = out->z = 0.0f;
+        return 0.0f;
     }
-    f32 y = __frsqrte(x);
-    y = 0.5f * y * (3.0f - (x * (y * y)));
-    return y;
+    f32 scale = JGeometry::TUtilf::inv_sqrt(sq);
+    JMathInlineVEC::PSVECScale(&dir, (SDKVec*)out, scale);
+    return scale * sq;
 }
 
-static inline f32 ee8f4_sqrt(f32 x) {
-    if (x <= 0.0f) {
-        return x;
-    }
-    f32 y = __frsqrte(x);
-    y = 0.5f * y * (3.0f - (x * (y * y)));
-    return x * y;
-}
+// As in Actor_GetNearestPlayerDir, onlyPlayer is 0 (all) or 1 to 4. This stricter search
+// also excludes grabbed players and returns zero if nobody qualifies.
+extern "C" void fn_801EE8F4(Actor* actor, Vec* outDirection, f32* outDistance, int onlyPlayer) {
+    f32 nearestDistSq = 0.0f;
+    JGeometry::TVec3f nearest;
+    JGeometry::TVec3f actorPos;
+    actorPos.x = actor->mPos.x;
+    actorPos.y = actor->mPos.y;
+    actorPos.z = actor->mPos.z;
+    nearest.setAll(0.0f);
+    actorPos.y = actor->mPos.y - actor->mPos.z;
 
-static inline void ee8f4_scale(Vec* src, Vec* dst, register f32 scalar) {
-    register f32 vxy, vz, rxy, rz;
-    register f32* sp = (f32*)src;
-    register f32* dp = (f32*)dst;
-    // clang-format off
-    __asm {
-        psq_l    vxy, 0(sp), 0, 0
-        psq_l    vz,  8(sp), 1, 0
-        ps_muls0 rxy, vxy, scalar
-        psq_st   rxy, 0(dp), 0, 0
-        ps_muls0 rz,  vz,  scalar
-        psq_st   rz,  8(dp), 1, 0
-    }
-    // clang-format on
-}
-
-static inline f32 ee8f4_sqmag(Vec* v) {
-    register f32 xy, z, t, s;
-    register f32* p = (f32*)v;
-    // clang-format off
-    __asm {
-        psq_l   xy, 0(p), 0, 0
-        ps_mul  t, xy, xy
-        lfs     z, 8(p)
-        ps_madd s, z, z, t
-        ps_sum0 s, s, t, t
-    }
-    // clang-format on
-    return s;
-}
-
-static inline f32 ee8f4_sqmag2(Vec* v) {
-    register f32 s, xy, z;
-    register f32* p = (f32*)v;
-    // clang-format off
-    __asm {
-        psq_l   xy, 0(p), 0, 0
-        ps_mul  xy, xy, xy
-        lfs     z, 8(p)
-        ps_madd s, z, z, xy
-        ps_sum0 s, s, xy, xy
-    }
-    // clang-format on
-    return s;
-}
-
-
-
-extern "C" void fn_801EE8F4(Actor* a, Vec* outDir, f32* outLen, s32 n) {
-    Vec best;
-    Vec ref;
-    ref.x = a->field_0C.x;
-    ref.y = a->field_0C.y;
-    ref.z = a->field_0C.z;
-    best.x = 0.0f;
-    best.y = 0.0f;
-    best.z = 0.0f;
-    ref.y = a->field_0C.y - a->field_0C.z;
-
-    u8 first = 1;
-    f32 bestLen;
-
-    s32 i = 0;
-    while (i < 4) {
-        if (n != 0) {
-            i = n - 1;
+    bool first = true;
+    for (int player = 0; player < 4; player++) {
+        if (onlyPlayer != 0) {
+            player = onlyPlayer - 1;
         }
-        if (Player_IsEnabled(i)) {
-s32 id = (s32)a->field_04; u8 same = 0; if (ee8f4_eq(GetPlayerRoom(i), id) || ee8f4_t(a, i)) { same = 1; }
-            if (same && !fn_80230188(i) && !Player_IsGrabbed(i) && !fn_8022F478(i) &&
-                !fn_80236B50(i) && !fn_8022D534(i)) {
-                Vec d;
-                {
-                    register f32* p1 = (f32*)&ref;
-                    register f32* p2 = (f32*)&a->field_1AC[i];
-                    register f32* dst = (f32*)&d;
-                    register f32 az, ez, axy, exy, dxy, dz;
-                    // clang-format off
-                    __asm {
-                        psq_l  axy, 0(p1), 0, 0
-                        psq_l  az,  8(p1), 1, 0
-                        psq_l  exy, 0(p2), 0, 0
-                        psq_l  ez,  8(p2), 1, 0
-                        ps_sub dxy, exy, axy
-                        ps_sub dz,  ez,  az
-                        psq_st dxy, 0(dst), 0, 0
-                        psq_st dz,  8(dst), 1, 0
-                    }
-                    // clang-format on
-                }
+        if (Player_IsEnabled(player)) {
+            bool sameArea = false;
+            if (ee8f4_eq(GetPlayerRoom(player), (s32)actor->mRoom) || ee8f4_t(actor, player)) {
+                sameArea = true;
+            }
+            if (sameArea && !fn_80230188(player) && !Player_IsGrabbed(player) &&
+                !fn_8022F478(player) && !fn_80236B50(player) && !fn_8022D534(player)) {
+                JGeometry::TVec3f toPlayer;
+                JMathInlineVEC::PSVECSubtract((const SDKVec*)&actor->field_1AC[player], &actorPos, &toPlayer);
                 if (first) {
-                    first = 0;
-                    bestLen = ee8f4_sqmag(&d);
-                    best = d;
+                    first = false;
+                    nearestDistSq = toPlayer.squared();
+                    nearest.set(toPlayer);
                 } else {
-                    f32 l = ee8f4_sqmag(&d);
-                    if (l < bestLen) {
-                        bestLen = l;
-                        best = d;
+                    f32 distSq = toPlayer.squared();
+                    if (distSq < nearestDistSq) {
+                        nearestDistSq = distSq;
+                        nearest.set(toPlayer);
                     }
                 }
             }
         }
-        if (n != 0) {
+        if (onlyPlayer != 0) {
             break;
         }
-        i++;
     }
 
-    if (outDir != 0) {
-        best.z = 0.0f;
-        if (outLen != 0) {
-            f32 l2 = ee8f4_sqmag2(&best);
-            f32 len;
-            if (l2 <= lbl_8053F748 * lbl_80539D44[0]) {
-                outDir->z = 0.0f;
-                outDir->y = 0.0f;
-                outDir->x = 0.0f;
-                len = 0.0f;
-            } else {
-                f32 s = ee8f4_invsqrt(l2);
-                ee8f4_scale(&best, outDir, s);
-                len = s * l2;
-            }
-            *outLen = len;
+    if (outDirection != 0) {
+        nearest.z = 0.0f;
+        if (outDistance != 0) {
+            *outDistance = normalizePlayerDir(outDirection, nearest);
         } else {
-            f32 l2 = ee8f4_sqmag2(&best);
-            if (l2 <= lbl_8053F748 * lbl_80539D44[0]) {
-                outDir->z = 0.0f;
-                outDir->y = 0.0f;
-                outDir->x = 0.0f;
-            } else {
-                f32 s = ee8f4_invsqrt(l2);
-                ee8f4_scale(&best, outDir, s);
-            }
+            normalizePlayerDir(outDirection, nearest);
         }
-    } else {
-        if (outLen != 0) {
-            *outLen = ee8f4_sqrt(bestLen);
-        }
+    } else if (outDistance != 0) {
+        *outDistance = JGeometry::TUtilf::sqrt(nearestDistSq);
     }
 }
 

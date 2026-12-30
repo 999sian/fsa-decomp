@@ -48,7 +48,7 @@ extern "C" void* SpawnParticleEffect(s32 id, void* pos, s32 kind, s32 a, s32 b, 
 extern u8* gGameContext;
 extern void* lbl_8053AD70;
 extern void* lbl_8053AC98;
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 extern u8 gSaveSlots[];
 extern const f32 lbl_805413B0;
 extern const f32 lbl_805413B4;
@@ -114,8 +114,8 @@ extern "C" u8 fn_802EB314(char* chest) {
     if (canOpen == 1) {
         if (gGameContext[0x7e] == 1) {
             s32 upgradeEnabled;
-            s32 stageGroup = *(s32*)(lbl_80529DEC + SHARED_STAGE);
-            s32 stageIndex = *(s32*)(lbl_80529DEC + SHARED_STAGE_PART);
+            s32 stageGroup = *(s32*)(gGameSharedState + SHARED_STAGE);
+            s32 stageIndex = *(s32*)(gGameSharedState + SHARED_STAGE_PART);
             if (stageGroup < 0 || stageGroup > 7) {
                 upgradeEnabled = 0;
             } else if (stageIndex < 0 || stageIndex > 3) {

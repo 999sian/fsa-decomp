@@ -17,7 +17,7 @@ extern f32 lbl_80541718;
 extern "C" void Camera_ProjectToScreen(u8* p, s32 a, s32 b, s32 c, f32* out);
 extern "C" void* GetAreaManager(void);
 extern "C" void fn_802DCDF4(char* p);
-extern "C" f64 __psq_l(void* ptr, s32 offset, s32 w, s32 i);
+extern "C" f64 __psq_l(const void* ptr, s32 offset, s32 w, s32 i);
 extern "C" void __psq_st(f64 v, void* ptr, s32 offset, s32 w, s32 i);
 
 struct Vec3f { f32 x, y, z; };
@@ -261,6 +261,37 @@ extern "C" void fn_8030C9E4(u8* self, const f32* rect) {
     fn_8030C928(self, rect);
 }
 
+namespace JMath {
+static inline void gekko_ps_copy16(register Mtx44* pDest, register const Mtx44* pSrc) {
+#ifdef __MWERKS__
+    register f32 rxxyx, rzxtx, rxyyy, rzyty, rxzyz, rzztz, rxwyw, rzwtw;
+
+    __asm {
+        psq_l     rxxyx, 0(pSrc), 0, 0
+        psq_l     rzxtx, 8(pSrc), 0, 0
+        psq_l     rxyyy, 0x10(pSrc), 0, 0
+        psq_l     rzyty, 0x18(pSrc), 0, 0
+        psq_l     rxzyz, 0x20(pSrc), 0, 0
+        psq_l     rzztz, 0x28(pSrc), 0, 0
+        psq_l     rxwyw, 0x30(pSrc), 0, 0
+        psq_l     rzwtw, 0x38(pSrc), 0, 0
+        psq_st    rxxyx, 0(pDest), 0, 0
+        psq_st    rzxtx, 8(pDest), 0, 0
+        psq_st    rxyyy, 0x10(pDest), 0, 0
+        psq_st    rzyty, 0x18(pDest), 0, 0
+        psq_st    rxzyz, 0x20(pDest), 0, 0
+        psq_st    rzztz, 0x28(pDest), 0, 0
+        psq_st    rxwyw, 0x30(pDest), 0, 0
+        psq_st    rzwtw, 0x38(pDest), 0, 0
+    }
+#else
+    for (int i = 0; i < 4; ++i)
+        for (int j = 0; j < 4; ++j)
+            (*pDest)[i][j] = (*pSrc)[i][j];
+#endif
+}
+} // namespace JMath
+
 extern "C" void fn_8030CB10(u8* p, const f32* v, f32 s) {
     JGeometry::TVec3f trans(0.5f * (v[0] + v[2]), 0.5f * (v[1] + v[3]), s);
     f32 hw = 0.5f * (v[2] - v[0]);
@@ -286,7 +317,7 @@ extern "C" void fn_8030CB10(u8* p, const f32* v, f32 s) {
     PSMTXCopy((MtxPtr)(p + 0x4), (MtxPtr)(p + 0xe4));
     C_MTXLightOrtho((MtxPtr)(p + 0x114), hh, -hh, -hw, hw, 0.5f, 0.5f, 0.5f, 0.5f);
     JMath::gekko_ps_copy12(p + 0x74, p + 0x4);
-    JMath::gekko_ps_copy12(p + 0xa4, p + 0x34);
+    JMath::gekko_ps_copy16((Mtx44*)(p + 0xa4), (const Mtx44*)(p + 0x34));
     f32* r = (f32*)(p + 0x164);
     r[0] = v[0];
     r[1] = v[1];
@@ -512,38 +543,32 @@ extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b)
             }
         }
         if (!blended) {
-            f32 high;
             f32 diff[4];
-            struct Delta { f32 value; } d0, d2;
             f32 negative[4];
             f32 positive[4];
-            const f32 delta1 = right - old[2];
-            d0.value = old[0] - left;
-            const f32 delta3 = bottom - old[3];
-            d2.value = old[1] - top;
-            diff[1] = delta1;
-            diff[2] = d2.value;
-            diff[3] = delta3;
-            diff[0] = d0.value;
-            high = cameraMax4(diff);
-            f32 low = lbl_805416C8;
+            diff[1] = right - old[2];
+            diff[2] = old[1] - top;
+            diff[3] = bottom - old[3];
+            diff[0] = old[0] - left;
+            const f32 high = cameraMax4(diff);
+            f32 low = 0.0f;
             for (s32 k = 0; k < 4; k++) if (diff[k] < low) low = diff[k];
             for (s32 k = 0; k < 4; k++) {
-                if (diff[k] < lbl_805416C8) {
-                    if (*(s32*)(p + 0x1c4 + k * 4) == 0 || diff[k ^ 1] > lbl_805416C8) {
+                if (diff[k] < 0.0f) {
+                    if (*(s32*)(p + 0x1c4 + k * 4) == 0 || diff[k ^ 1] > 0.0f) {
                         if (diff[k ^ 1] < 0.1f) negative[k] = cfg[4] * diff[k] / low;
                         else negative[k] = cfg[3] * diff[k] / low;
-                    } else negative[k] = lbl_805416C8;
-                } else negative[k] = lbl_805416C8;
+                    } else negative[k] = 0.0f;
+                } else negative[k] = 0.0f;
                 if (*(s32*)(p + 0x1c4 + k * 4) > 0) --*(s32*)(p + 0x1c4 + k * 4);
             }
             f32 rate = cfg[3];
             s32 delay = *(s32*)(entry + 0x18);
             for (s32 k = 0; k < 4; k++) {
-                if (diff[k] > lbl_805416C8) {
+                if (diff[k] > 0.0f) {
                     positive[k] = rate * diff[k] / high;
                     if (*(s32*)(p + 0x1c4 + k * 4) < delay) *(s32*)(p + 0x1c4 + k * 4) = delay;
-                } else positive[k] = lbl_805416C8;
+                } else positive[k] = 0.0f;
             }
             f32 speed = cfg[7];
             left = cameraApproach(old[0], left, speed, -positive[0], negative[0]);
@@ -713,7 +738,7 @@ extern "C" void fn_8030DFE8(u8* p, u8 flag) {
     u32 w;
     if (flag) {
         JMath::gekko_ps_copy12(p + 0x74, p + 0x4);
-        JMath::gekko_ps_copy12(p + 0xa4, p + 0x34);
+        JMath::gekko_ps_copy16((Mtx44*)(p + 0xa4), (const Mtx44*)(p + 0x34));
     }
     GXSetProjection((f32(*)[4])(p + 0xa4), GX_ORTHOGRAPHIC);
     GXLoadPosMtxImm((f32(*)[4])(p + 0x74), 0x18);

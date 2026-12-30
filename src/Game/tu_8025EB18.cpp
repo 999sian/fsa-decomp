@@ -717,7 +717,7 @@ extern "C" bool fn_80260048(char* p, s32 id) {
 s32 GetPlayerRoom(u32);
 s32 Player_GetLinkTargetIndex(char*);
 void fn_80233F78(s32);
-extern "C" u8 fn_80243194(char*, s32);
+extern "C" u8 Player_IsInSameGroup(char*, s32);
 extern "C" u8 fn_802600A0(char* p, u32 id) {
     if ((u8)fn_80270A8C(p)) {
         return 0;
@@ -735,7 +735,7 @@ extern "C" u8 fn_802600A0(char* p, u32 id) {
         S32(p, 0xd70) = id;
         if (Player_GetFormation(p) != 4) {
             for (s32 i = 0; i < 4; i++) {
-                if (fn_80243194(p, i) && i != S32(p, 4)) {
+                if (Player_IsInSameGroup(p, i) && i != S32(p, 4)) {
                     fn_80230C6C(i);
                 }
             }
@@ -1374,7 +1374,7 @@ extern "C" void fn_80261750(char* self) {
                 }
                 S32(p, 0x3e8) = S32(p, 0x3dc) = Player_GetFacingByIndex(S32(p, 0xd70));
                 if (!fn_8022D75C(S32(p, 0xd70))) {
-                    if (!fn_80243194(p, S32(p, 0xd70)) && fn_8022C5EC(S32(p, 4), 0xf)) {
+                    if (!Player_IsInSameGroup(p, S32(p, 0xd70)) && fn_8022C5EC(S32(p, 4), 0xf)) {
                         U8(p, 0x3fa) += 1;
                         U8(p, 0x3fc) += 6;
                     } else {
@@ -1529,7 +1529,7 @@ extern "C" u8 fn_8022C274(s32);
 extern "C" u8 fn_8022C310(s32);
 extern "C" void fn_80259778(char*);
 extern "C" u8 fn_80245938(char*);
-extern "C" s32 fn_802415CC(char*);
+extern "C" s32 Player_GetEquippedItemLevel(char*);
 extern const f32 lbl_805401C4;
 extern const f32 lbl_805401C8;
 extern JGeometry::TVec3<f32> lbl_8046B670[];
@@ -1635,7 +1635,7 @@ f32 savedZ = F32(p,0x34c);
      VEC(p,0x2f4).add(VEC(p,8));
      fn_80268B3C(p);
  }
- if(U8(p,0xb79)==0 && F32(p,0x10)>sPlayerProbeZero && fn_802415CC(p)>=2 && fn_8022C310(S32(p,4))) {
+ if(U8(p,0xb79)==0 && F32(p,0x10)>sPlayerProbeZero && Player_GetEquippedItemLevel(p)>=2 && fn_8022C310(S32(p,4))) {
      U8(p,0x3fa)=0; fn_80259778(p); U8(p,0xb79)=1;
  }
  if(U8(p,0x3fa)>=2 && F32(p,0x10)<=sPlayerProbeZero) {

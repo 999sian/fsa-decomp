@@ -58,7 +58,7 @@ f32 lbl_804A0008[24][2] = {
     { 1.36f, 0.0f }, { -1.2f, 0.0f }, { 0.0f, 2.0f }, { -0.2f, -0.7f },
     { 1.2f, 0.0f }, { -1.36f, 0.0f }, { 0.0f, 2.0f }, { -0.2f, -0.7f },
 };
-extern char lbl_80529DEC[];
+extern char gGameSharedState[];
 extern "C" double sin(double x);
 extern "C" double cos(double x);
 extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
@@ -67,6 +67,9 @@ extern const char lbl_80465E00[];
 extern const char lbl_80465E14[];
 extern u8* gGraphicsMgr;
 extern const f32 lbl_8053D384;
+static inline f32 fn_mulF32(f32 a, f32 b) {
+    return a * b;
+}
 extern "C" void fn_801555D8(char* enemy) {
     // Draw the enemy sprite with its current rotation and scale, adding a second sprite for variant 3.
     if (*(u16*)(enemy + 0x94) == 2) {
@@ -91,7 +94,7 @@ extern "C" void fn_801555D8(char* enemy) {
     transform[0][3] = 0.0f;
     transform[1][3] = 0.0f;
     transform[2][3] = 0.0f;
-    if (*(s32*)(lbl_80529DEC + SHARED_STAGE) == 0 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 3 && *(u32*)(enemy + 0x90) == 2) {
+    if (*(s32*)(gGameSharedState + SHARED_STAGE) == 0 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 3 && *(u32*)(enemy + 0x90) == 2) {
         draw.ids[2] = 4;
     }
     if (*(s32*)(enemy + 0x230) == 0xd) {
@@ -316,7 +319,7 @@ extern "C" void fn_80155B44(char* actor) {
     if (*(s32*)(self + 0x230) != 8 && *(s32*)(self + 0x230) != 0xb) {
         if (*(s32*)(self + 0x254) == 0) {
             u32 kind = 'NULL';
-            char* const bounds = self + 0x60;
+            char* bounds = self + 0x60;
             if (*(u32*)(self + 0x90) == 2 && *(s32*)(self + 0x258) == 0 && *(s32*)(self + 0x284) < 0) {
                 fn_80154590(bounds, -12.0f, -12.0f, 12.0f, 12.0f);
                 *(s32*)(self + 0x284) = fn_801F2718(self, 'HBMB');
@@ -326,7 +329,7 @@ extern "C" void fn_80155B44(char* actor) {
                     o = (char*)ActorPool_GetByHandle(GetActorPool(), idx);
                     if (o != 0) {
                         if (*(s32*)(o + 0x238) != 0 && *(u16*)(o + 0x94) == 0) {
-                            *(s32*)(self + 0x98) = ClassifyBamAngleToQuadrant((s32)(JMath::atanTable_.atan2_(*(f32*)(o + 0xc) - *(f32*)(self + 0xc), *(f32*)(o + 0x10) - *(f32*)(self + 0x10)) * lbl_8053D398));
+                            *(s32*)(self + 0x98) = ClassifyBamAngleToQuadrant((s32)(JMath::atanTable_.atan2_(*(f32*)(o + 0xc) - *(f32*)(self + 0xc), *(f32*)(o + 0x10) - *(f32*)(self + 0x10)) * *(const volatile f32*)&lbl_8053D398));
                             fn_801583E4(&pos.x, (f32*)(self + 0xc));
                             pos.x += lbl_8049FDA8[*(s32*)(self + 0x98) * 2];
                             pos.z += lbl_8049FDA8[*(s32*)(self + 0x98) * 2 + 1];
@@ -955,7 +958,7 @@ extern "C" void fn_80155B44(char* actor) {
                     char* bomb = (char*)ActorPool_GetByHandle(GetActorPool(), idx);
                     f32 spd = 1.4f + fn_80154744();
                     if (bomb != 0) {
-                        if (*(s32*)(lbl_80529DEC + SHARED_STAGE) == 0 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 3) {
+                        if (*(s32*)(gGameSharedState + SHARED_STAGE) == 0 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 3) {
                             s32 row = *(s32*)(self + 0x290) * 4;
                             bombVel.x = lbl_804A0008[row + *(s32*)(self + 0x98)][0];
                             if (777.0f == bombVel.x) {
@@ -1215,7 +1218,7 @@ extern "C" void fn_80157FB0(Slr2* enemy) {
         }
     }
     enemy->unk_0x290 = 0;
-    if (enemy->field_90 == 2 && *(s32*)(lbl_80529DEC + SHARED_STAGE) == 0 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 3) {
+    if (enemy->field_90 == 2 && *(s32*)(gGameSharedState + SHARED_STAGE) == 0 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 3) {
         enemy->mHealth = 1;
         for (spawnIndex = 0; spawnIndex < 6; spawnIndex++) {
             if ((s32)(0.1f * enemy->mPos.x) == lbl_8049FFD8[spawnIndex * 2] &&

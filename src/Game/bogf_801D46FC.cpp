@@ -91,7 +91,7 @@ extern "C" u8 fn_801CD228(s32 id);
 extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F68E0(void);
 extern "C" void fn_801F6884(void* p);
-extern "C" u8 fn_801D0B44(u8* this_, s32 i);
+extern "C" u8 Actor_CanTargetPlayer(u8* this_, s32 i);
 extern "C" void Bogf_UpdateHorizontalVelocity(u8* this_);
 extern "C" void fn_801E4D74(void* this_);
 extern "C" bool IsGbaRoom(s32 id);
@@ -221,7 +221,7 @@ static inline s32 bogfPickPlayer(u8* this_) {
     s32 pick = -1;
     s32 count = 0;
     for (s32 i = 0; i < 4; i++) {
-        if (i != *(s32*)(this_ + 0x5b0) && ((BogfSlots*)this_)->mSlots[i].mActive == 0 && fn_801D0B44(this_, i)) {
+        if (i != *(s32*)(this_ + 0x5b0) && ((BogfSlots*)this_)->mSlots[i].mActive == 0 && Actor_CanTargetPlayer(this_, i)) {
             list[count] = i;
             count++;
         }
@@ -266,7 +266,7 @@ extern "C" void fn_801D5390(u8* this_) {
         }
         break;
     case 5:
-        if (*(s32*)(this_ + 0x5b0) != -1 && (((BogfSlots*)this_)->mSlots[*(s32*)(this_ + 0x5b0)].mActive != 0 || !fn_801D0B44(this_, *(s32*)(this_ + 0x5b0)))) {
+        if (*(s32*)(this_ + 0x5b0) != -1 && (((BogfSlots*)this_)->mSlots[*(s32*)(this_ + 0x5b0)].mActive != 0 || !Actor_CanTargetPlayer(this_, *(s32*)(this_ + 0x5b0)))) {
             *(s32*)(this_ + 0x5b0) = bogfPickPlayer(this_);
             fn_801D5D84(this_, 5);
         } else if (*(s32*)(this_ + 0x24c) >= *(s32*)(this_ + 0x250)) {

@@ -277,7 +277,7 @@ s32 AnimTable_IsField0xdcLessThan3(void* table, s32 slot) {
 
 }
 
-extern "C" u32 fn_8030A308(PadState* s, s32 i) {
+extern "C" u32 Pad_IsGbaActive(PadState* s, s32 i) {
     if (i == -999) {
         return 0;
     }

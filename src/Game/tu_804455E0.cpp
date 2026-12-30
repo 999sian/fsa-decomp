@@ -17,7 +17,7 @@ struct fn_804461D0_Self {
 };
 extern "C" const u64 lbl_8048FC08[];
 extern "C" char lbl_80490020[];
-extern "C" u8 lbl_80529DEC[];
+extern "C" u8 gGameSharedState[];
 extern "C" u8 lbl_804AF86C[];
 extern "C" void PaneState_Init(void*, void*);
 
@@ -197,7 +197,7 @@ extern "C" void* fn_804461D0(fn_804461D0_Self* self) {
     self->vt = lbl_804B1BB0;
     lbl_8053AEF8 = (u8*)self;
     self->screen = new J2DScreen();
-    self->screen->setPriority(lbl_80490020, 0x1100000, *(JKRArchive**)(lbl_80529DEC + SHARED_SCENE_ARCHIVE));
+    self->screen->setPriority(lbl_80490020, 0x1100000, *(JKRArchive**)(gGameSharedState + SHARED_SCENE_ARCHIVE));
     for (int i = 0; i < 4; i++) {
         self->a[i] = new PaneState();
         PaneState_Init(self->a[i], self->screen->search(lbl_8048FC08[i * 24 + 1]));

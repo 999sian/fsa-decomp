@@ -1822,7 +1822,7 @@ sink:
 }
 #pragma opt_common_subs on
 u8 Player_IsEnabled(s32);
-extern "C" u8 fn_80243194(char*, s32);
+extern "C" u8 Player_IsInSameGroup(char*, s32);
 s32 fn_8024189C(char*);
 s32 GetPlayerFormation(s32);
 void fn_8023E080(s32, s32);
@@ -1859,7 +1859,7 @@ void fn_80282E6C(char* p) {
         }
         s32 i = 0;
         do {
-            if (Player_IsEnabled(i) && fn_80243194(p, i) && GetPlayerFormation(i) != 4) {
+            if (Player_IsEnabled(i) && Player_IsInSameGroup(p, i) && GetPlayerFormation(i) != 4) {
                 fn_8023E080(i, S32(p, 0xd28));
             }
             i++;
@@ -1992,7 +1992,7 @@ void fn_80282FE0(char* this_) {
                 PlayPlayerSound(p, 0x20041);
                 PlayPlayerSound(p, 0x1000f);
                 for (i = 0; i < 4; i++) {
-                    if (i != S32(p, 4) && fn_80243194(p, i)) {
+                    if (i != S32(p, 4) && Player_IsInSameGroup(p, i)) {
                         fn_80231928(i);
                     }
                 }

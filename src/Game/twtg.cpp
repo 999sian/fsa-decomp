@@ -186,7 +186,7 @@ extern "C" s32 GetPlayerRoom(s32);
 extern "C" void Actor_GetNearestPlayerDir(void* p, JGeometry::TVec3f* out, f32* dist, s32 idx);
 extern "C" void fn_8013665C(void* game, s32 a, s32 b);
 extern u8 lbl_8053ABF8;
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 extern "C" u8 fn_803865B8(s32 slot);
 extern "C" u8 fn_8038470C(s32 slot, s32 msg);
 extern "C" void fn_8022FE80(s32 slot, s32 player, void* room, s32 a, s32 b);
@@ -396,9 +396,9 @@ extern "C" void fn_80315EE8(char* p) {
             if (fn_803865B8(*(s32*)(p + 0x254))) {
                 if (fn_8037EFB4(*(s32*)(p + 0x254)) == 0) {
                     fn_80384C58(*(s32*)(p + 0x254), *(void**)(p + 0x198));
-                    if (*(u8*)((char*)gGameContext + 0x7e) != 0 && *(u8*)((char*)lbl_80529DEC + SHARED_FLAG_OFFSET(0x24e)) != 0) {
+                    if (*(u8*)((char*)gGameContext + 0x7e) != 0 && *(u8*)((char*)gGameSharedState + SHARED_FLAG_OFFSET(0x24e)) != 0) {
                         lbl_8053ABF8 = 1;
-                        *(u8*)((char*)lbl_80529DEC + SHARED_FLAG_OFFSET(0x24e)) = 0;
+                        *(u8*)((char*)gGameSharedState + SHARED_FLAG_OFFSET(0x24e)) = 0;
                         fn_8013670C(gGameContext, 0xc);
                         *(s32*)(p + 0x234) = 2;
                     } else {
@@ -1122,7 +1122,7 @@ extern "C" void fn_8038911C(s32 slot, s32 v);
 extern "C" void fn_80384C58(s32 slot, void* room);
 extern "C" void fn_803B8C74(u8 v);
 extern void* gSoundMgr;
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 
 struct TwtgOrd { u8 pad[0x244]; s32 order[4]; };
 
@@ -1208,7 +1208,7 @@ extern "C" void fn_80315864(TwtgOrd* actor) {
             s32 rewardCount = totalScore / 999;
             if (rewardCount != 0) {
                 for (s32 index = 0; index < rewardCount; index++) {
-                    twtgIncCount(lbl_80529DEC);
+                    twtgIncCount(gGameSharedState);
                 }
                 fn_8038911C(*(s32*)(actorBytes + 0x254), rewardCount);
                 twtgAsk(actorBytes, 0x493);
@@ -1230,7 +1230,7 @@ extern "C" void fn_80315864(TwtgOrd* actor) {
                 dialogue->messageOpen = 0;
             } else {
                 fn_80384C58(*(s32*)(actorBytes + 0x254), dialogue->talkHandle);
-                fn_803B8C74(lbl_80529DEC[SHARED_FLAG_OFFSET(0x24f)]);
+                fn_803B8C74(gGameSharedState[SHARED_FLAG_OFFSET(0x24f)]);
                 fn_8013665C(gGameContext, 10, 2);
                 dialogue->messageOpen = 2;
             }

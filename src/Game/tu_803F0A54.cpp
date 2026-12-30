@@ -100,7 +100,7 @@ extern const f32 lbl_805437A0;
 extern const f32 lbl_805437A4;
 extern const f32 lbl_805437C8;
 extern const f32 lbl_805437CC;
-extern "C" u8 lbl_80529DEC[];
+extern "C" u8 gGameSharedState[];
 
 extern "C" void fn_8043670C(void* p, s32 a);
 extern "C" void MsgWindow_Open(void* p, s32 a, u8 b, s32 c);
@@ -1824,7 +1824,7 @@ extern "C" void fn_803F726C(u8* p) {
             *(s32*)(p + 0x1c8) = *(s32*)(p + 0x1c4);
             *(s32*)(p + 0x1c4) = 13;
             *(s32*)(p + 0x350) = 6;
-            u8* data = lbl_80529DEC;
+            u8* data = gGameSharedState;
             data[SHARED_FLAG_OFFSET(0x23e)] = 0;
             if (*(s32*)(p + 0x1ac) == 1 && *(s32*)(data + SHARED_STATE_OFFSET(0x64)) == -1) {
                 union { u32 bits; f32 value; } random;
@@ -1839,7 +1839,7 @@ extern "C" void fn_803F726C(u8* p) {
             *(s32*)(p + 0x1c8) = *(s32*)(p + 0x1c4);
             *(s32*)(p + 0x1c4) = 13;
             *(s32*)(p + 0x350) = 6;
-            u8* data = lbl_80529DEC;
+            u8* data = gGameSharedState;
             data[SHARED_FLAG_OFFSET(0x23e)] = 0;
             if (*(s32*)(p + 0x1ac) == 1 && *(s32*)(data + SHARED_STATE_OFFSET(0x64)) == -1) {
                 union { u32 bits; f32 value; } random;
@@ -1931,7 +1931,7 @@ extern "C" void ModeMenu_HandleInput(u8* p) {
         *(u8*)(p + 0x25c) = 0xff;
         (((T803FC46C*)p)->*lbl_804B0BDC[3])();
     } else {
-        u8* save = lbl_80529DEC;
+        u8* save = gGameSharedState;
         if (Pad_IsTriggered(gPadState, PAD_BUTTON_A | PAD_BUTTON_START, save[SHARED_FLAG_OFFSET(0x23d)] + 2) != 0) {
             if (*(s32*)(p + 0x1a8) < 3) {
                 *(s32*)(p + 0x1cc) = 13;
@@ -2068,7 +2068,7 @@ extern "C" void fn_803F8AE4(u8* menu) {
         menu[0x25c] = 0;
         *(s32*)(menu + 0x1c8) = *(s32*)(menu + 0x1c4);
         *(s32*)(menu + 0x1c4) = 6;
-    } else if (Pad_IsTriggered(gPadState, 0x1100, lbl_80529DEC[SHARED_FLAG_OFFSET(0x23d)] + 2)) {
+    } else if (Pad_IsTriggered(gPadState, 0x1100, gGameSharedState[SHARED_FLAG_OFFSET(0x23d)] + 2)) {
         if (*(s32*)(menu + 0x1c0) == *(s32*)(menu + 0x1ac) + 2) {
             *(s32*)(menu + 0x1a8) = 0;
             for (player = 0; player < 4; player++) {
@@ -2090,7 +2090,7 @@ extern "C" void fn_803F8AE4(u8* menu) {
             *(s32*)(menu + 0x1c8) = *(s32*)(menu + 0x1c4);
             *(s32*)(menu + 0x1c4) = 6;
         }
-    } else if (Pad_IsTriggered(gPadState, 0x200, lbl_80529DEC[SHARED_FLAG_OFFSET(0x23d)] + 2)) {
+    } else if (Pad_IsTriggered(gPadState, 0x200, gGameSharedState[SHARED_FLAG_OFFSET(0x23d)] + 2)) {
         (((T803FC46C*)menu)->*lbl_804B0BDC[0])();
         PlayMenuSound(gSoundMgr, 0xc, -1);
     }
@@ -2194,10 +2194,10 @@ extern "C" void fn_803F8FBC(FsaPlayerLinkMenu* menu) {
             PlayMenuSound(gSoundMgr, FSA_LINK_SOUND_CONFIRM, -1);
         } else {
             // A or Start, then B
-            if (Pad_IsTriggered(gPadState, 0x1100, lbl_80529DEC[SHARED_FLAG_OFFSET(0x23d)] + 2)) {
+            if (Pad_IsTriggered(gPadState, 0x1100, gGameSharedState[SHARED_FLAG_OFFSET(0x23d)] + 2)) {
                 menu->mMessagePhase = FSA_LINK_MESSAGE_LEAVING;
                 PlayMenuSound(gSoundMgr, FSA_LINK_SOUND_CONFIRM, -1);
-            } else if (Pad_IsTriggered(gPadState, 0x200, lbl_80529DEC[SHARED_FLAG_OFFSET(0x23d)] + 2)) {
+            } else if (Pad_IsTriggered(gPadState, 0x200, gGameSharedState[SHARED_FLAG_OFFSET(0x23d)] + 2)) {
                 menu->mMessagePhase = FSA_LINK_MESSAGE_LEAVING;
                 PlayMenuSound(gSoundMgr, FSA_LINK_SOUND_CANCEL, -1);
             }
@@ -2359,15 +2359,15 @@ extern "C" void fn_803F943C(u8* p) {
             *(s32*)(p + 0x1c8) = *(s32*)(p + 0x1c4);
             *(s32*)(p + 0x1c4) = 13;
             *(s32*)(p + 0x350) = 6;
-            lbl_80529DEC[SHARED_FLAG_OFFSET(0x23e)] = 0;
-            if (*(s32*)(p + 0x1ac) == 1 && *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x64)) == -1) {
+            gGameSharedState[SHARED_FLAG_OFFSET(0x23e)] = 0;
+            if (*(s32*)(p + 0x1ac) == 1 && *(s32*)(gGameSharedState + SHARED_STATE_OFFSET(0x64)) == -1) {
                 u8* game = gGameContext;
                 *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
                 u32 bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
                 f32 r = *(f32*)&bits;
                 s32 choice = (s32)(lbl_80543748 * (r - lbl_80543730));
                 if (choice >= 3) choice = 2;
-                *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x64)) = choice;
+                *(s32*)(gGameSharedState + SHARED_STATE_OFFSET(0x64)) = choice;
             }
         } else {
             fn_803F2B78(p);
@@ -2686,8 +2686,8 @@ extern "C" void fn_803FAA88(T803FC46C* menu) {
                 *(s32*)((u8*)menu + 0x1c8) = *(s32*)((u8*)menu + 0x1c4);
                 *(s32*)((u8*)menu + 0x1c4) = 13;
                 *(s32*)((u8*)menu + 0x350) = 6;
-                lbl_80529DEC[SHARED_FLAG_OFFSET(0x23e)] = 0;
-                if (menu->selection == 1 && *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x64)) == -1) {
+                gGameSharedState[SHARED_FLAG_OFFSET(0x23e)] = 0;
+                if (menu->selection == 1 && *(s32*)(gGameSharedState + SHARED_STATE_OFFSET(0x64)) == -1) {
                     u8* game = gGameContext;
                     *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
                     u32 bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
@@ -2695,7 +2695,7 @@ extern "C" void fn_803FAA88(T803FC46C* menu) {
                     if (choice >= 3) {
                         choice = 2;
                     }
-                    *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x64)) = choice;
+                    *(s32*)(gGameSharedState + SHARED_STATE_OFFSET(0x64)) = choice;
                 }
             } else {
                 fn_803F2B78((u8*)menu);
@@ -2769,7 +2769,7 @@ extern "C" void fn_803FB6F4(u8* p) {
         *(s32*)(p + 0x1d0) = 5;
         *(s32*)(p + 0x1c8) = *(s32*)(p + 0x1c4);
         *(s32*)(p + 0x1c4) = 2;
-        cfg = lbl_80529DEC;
+        cfg = gGameSharedState;
         if (*(s32*)(p + 0x1ac) != cfg[SHARED_FLAG_OFFSET(0x23d)]) {
             *(s32*)(cfg + SHARED_STATE_OFFSET(0x140)) = 0;
             *(s32*)(cfg + SHARED_STATE_OFFSET(0x144)) = 0;
@@ -2902,7 +2902,7 @@ extern "C" void fn_803FB9E4(T803FC46C* menu) {
 #pragma opt_common_subs reset
 extern "C" void SoundSource_UpdatePositionAndTimers(void* p);
 extern "C" s32 PlayerIndexToPadChannel(s32 i);
-extern "C" u8 fn_8030A308(void* a, s32 b);
+extern "C" u8 Pad_IsGbaActive(void* a, s32 b);
 extern "C" void* gPadState;
 struct T803FC304;
 typedef void (T803FC304::*PMF803FC304)();
@@ -2913,7 +2913,7 @@ extern "C" void fn_803FC304(u8* p) {
     *(s32*)(p + 0x1c0) = 0;
     for (i = 0; i < 4; i++) {
         if (i <= *(s32*)(p + 0x1ac) + 1) {
-            if (fn_8030A308(gPadState, PlayerIndexToPadChannel(i))) {
+            if (Pad_IsGbaActive(gPadState, PlayerIndexToPadChannel(i))) {
                 gGameContext[0x82] |= (u8)(1 << (i + 4));
                 *(s32*)(p + 0x1c0) += 1;
             } else {
@@ -2993,12 +2993,12 @@ extern "C" void fn_803FC5E4(u8* menu, u8 skip) {
         *(s32*)(menu + 0x1c4) = 7;
         fn_803F267C(menu);
     } else {
-        if (fn_8030A308(gPadState, PlayerIndexToPadChannel(0))) {
-            if (fn_8030A308(gPadState, PlayerIndexToPadChannel(1))) {
+        if (Pad_IsGbaActive(gPadState, PlayerIndexToPadChannel(0))) {
+            if (Pad_IsGbaActive(gPadState, PlayerIndexToPadChannel(1))) {
                 *(s32*)(menu + 0x1ac) = 0;
                 port = 2;
                 do {
-                    if (!fn_8030A308(gPadState, PlayerIndexToPadChannel(port))) {
+                    if (!Pad_IsGbaActive(gPadState, PlayerIndexToPadChannel(port))) {
                         break;
                     }
                     port++;
@@ -3196,7 +3196,7 @@ extern "C" void* __ct__13Menu_803FCBC4Fv(u8* self) {
     *(void**)self = __vt__13Menu_803FC904;
     *(s32*)(self + 0x1a4) = 0;
     *(s32*)(self + 0x1a8) = 0;
-    *(s32*)(self + 0x1ac) = *(u8*)(lbl_80529DEC + SHARED_FLAG_OFFSET(0x23d));
+    *(s32*)(self + 0x1ac) = *(u8*)(gGameSharedState + SHARED_FLAG_OFFSET(0x23d));
     *(s32*)(self + 0x1c0) = 0;
     *(u8*)(self + 0x252) = 0;
     *(u8*)(self + 0x25b) = 0;
@@ -3221,20 +3221,20 @@ extern "C" void* __ct__13Menu_803FCBC4Fv(u8* self) {
     *(s32*)(self + 0x350) = 4;
 
     *(J2DScreen**)(self + 4) = new J2DScreen;
-    (*(J2DScreen**)(self + 4))->setPriority((char*)base + 0xf6c, 0x1100000, *(JKRArchive**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x28)));
+    (*(J2DScreen**)(self + 4))->setPriority((char*)base + 0xf6c, 0x1100000, *(JKRArchive**)(gGameSharedState + SHARED_STATE_OFFSET(0x28)));
     *(J2DScreen**)(self + 8) = new J2DScreen;
-    (*(J2DScreen**)(self + 8))->setPriority((char*)base + 0xf80, 0x1100000, *(JKRArchive**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x28)));
+    (*(J2DScreen**)(self + 8))->setPriority((char*)base + 0xf80, 0x1100000, *(JKRArchive**)(gGameSharedState + SHARED_STATE_OFFSET(0x28)));
     *(J2DScreen**)(self + 0xc) = new J2DScreen;
-    (*(J2DScreen**)(self + 0xc))->setPriority((char*)base + 0xf90, 0x1100000, *(JKRArchive**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x28)));
+    (*(J2DScreen**)(self + 0xc))->setPriority((char*)base + 0xf90, 0x1100000, *(JKRArchive**)(gGameSharedState + SHARED_STATE_OFFSET(0x28)));
     *(J2DScreen**)(self + 0x10) = new J2DScreen;
-    (*(J2DScreen**)(self + 0x10))->setPriority((char*)base + 0xfa4, 0x1100000, *(JKRArchive**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x28)));
+    (*(J2DScreen**)(self + 0x10))->setPriority((char*)base + 0xfa4, 0x1100000, *(JKRArchive**)(gGameSharedState + SHARED_STATE_OFFSET(0x28)));
     *(J2DScreen**)(self + 0x14) = new J2DScreen;
-    (*(J2DScreen**)(self + 0x14))->setPriority((char*)base + 0xfb4, 0x1100000, *(JKRArchive**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x28)));
+    (*(J2DScreen**)(self + 0x14))->setPriority((char*)base + 0xfb4, 0x1100000, *(JKRArchive**)(gGameSharedState + SHARED_STATE_OFFSET(0x28)));
     for (int i = 0; i < 4; i++) {
         *(J2DScreen**)(self + 0x18 + i * 4) = new J2DScreen;
-        (*(J2DScreen**)(self + 0x18 + i * 4))->setPriority((char*)base + 0xfc4, 0x1100000, *(JKRArchive**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x28)));
+        (*(J2DScreen**)(self + 0x18 + i * 4))->setPriority((char*)base + 0xfc4, 0x1100000, *(JKRArchive**)(gGameSharedState + SHARED_STATE_OFFSET(0x28)));
         *(J2DScreen**)(self + 0x28 + i * 4) = new J2DScreen;
-        (*(J2DScreen**)(self + 0x28 + i * 4))->setPriority((char*)base + 0xfdc, 0x1100000, *(JKRArchive**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x28)));
+        (*(J2DScreen**)(self + 0x28 + i * 4))->setPriority((char*)base + 0xfdc, 0x1100000, *(JKRArchive**)(gGameSharedState + SHARED_STATE_OFFSET(0x28)));
         ((J2DPicture*)(*(J2DPane**)(self + 0x28 + i * 4))->search(0x0050636361613030ULL))->setBlackWhite(JUtility::TColor(0x82, 0x82, 0xa0, 0xff), JUtility::TColor(0x82, 0x82, 0xa0, 0x00));
     }
 

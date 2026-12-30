@@ -5,94 +5,12 @@
 #include "JSystem/JMath/JMath.h"
 #include "Game/SinitPoolChain.h"
 
-// Trail of up to 16 points (count at +0x2a8 of fn_801D1974_obj).
-struct PointTrail {
-    s32 count;
-    JGeometry::TVec2<f32> pts[16];
-
-    JGeometry::TVec2<f32>& get(s32 i) {
-        if (count <= i) {
-            i = 0;
-        }
-        return pts[i];
-    }
-    void removeFront() {
-        if (count >= 1) {
-            s32 n = count - 1;
-            for (s32 i = 0; i < n; i++) {
-                s32 j = i + 1;
-                pts[i].x = pts[j].x;
-                pts[i].y = pts[j].y;
-            }
-            count = n;
-        }
-    }
-    void add(const JGeometry::TVec2<f32>& p) {
-        if (count < 16) {
-            pts[count].x = p.x;
-            pts[count].y = p.y;
-            count++;
-        }
-    }
-};
-
-struct fn_801D1974_obj {
-    void* vtbl;
-    u8 pad04[0xc - 4];
-    JGeometry::TVec3<f32> m00c;
-    u8 pad[0x2a8 - 0x18];
-    s32 m2a8;
-    JGeometry::TVec2<f32> m2ac[16];
-    f32 m32c;
-    f32 m330;
-    f32 m334;
-    s32 m338;
-    s16 m33c;
-
-    PointTrail& trail() { return *(PointTrail*)&m2a8; }
-    JGeometry::TVec2<f32>& pointAt(s32 i) { return m2ac[i]; }
-    s32 pointIndex(s32 i) {
-        if (m2a8 <= i) i = 0;
-        return i;
-    }
-    JGeometry::TVec2<f32>& point(s32 i) {
-        return m2ac[pointIndex(i)];
-    }
-    void popPoint() {
-        if (m2a8 >= 1) {
-            s32 n = m2a8 - 1;
-            for (s32 i = 0; i < n; i++) {
-                JGeometry::TVec2<f32>& dst = ((PointTrail*)((u8*)&m2a8 + i * 8))->pts[0];
-                const PointTrail* from = (const PointTrail*)((u8*)&trail() + 8 * (1 + i));
-                const JGeometry::TVec2<f32>& src = from->pts[0];
-                dst.x = src.x;
-                dst.y = src.y;
-            }
-            m2a8 = n;
-        }
-    }
-    void pushPoint(f32 x, f32 y) {
-        if (m2a8 < 16) {
-            fn_801D1974_obj* dst = (fn_801D1974_obj*)((u8*)this + m2a8 * 8);
-            dst->m2ac[0].x = x;
-            dst->m2ac[0].y = y;
-            m2a8++;
-        }
-    }
-    void pushPoint(const JGeometry::TVec2<f32>& p) {
-        if (m2a8 < 16) {
-            fn_801D1974_obj* dst = (fn_801D1974_obj*)((u8*)this + m2a8 * 8);
-            dst->m2ac[0].x = p.x;
-            dst->m2ac[0].y = p.y;
-            m2a8++;
-        }
-    }
-};
+#include "Game/PlayerFollower.h"
 
 extern const f32 lbl_8053F018;
 extern const f32 lbl_8053F01C;
 extern const f64 lbl_8053F020;
-extern const f32 lbl_8053F028;
+extern const f32 sFollowerZero;
 extern void* lbl_804A46F4[];
 extern "C" void fn_801D0F40(void* p);
 extern "C" void __construct_array(void* ptr, void* ctor, void* dtor, u32 size, u32 n);
@@ -102,9 +20,9 @@ extern "C" u8 Actor_NeedsGbaToTvPos(void* a, s32 x);
 extern "C" u8 ItemBase_IsPathBlocked(void* this_, void* a, void* b, s32 c);
 extern "C" void Area_TvToGbaPos(const JGeometry::TVec3<f32>* src, JGeometry::TVec3<f32>* dst);
 extern "C" void fn_8022E114(int index, JGeometry::TVec3<f32>* a0);
-extern const f32 lbl_8053F02C;
-extern const f32 lbl_8053F030;
-extern "C" u8 fn_801D0B44(void* this_);
+extern const f32 sFollowerReachEpsilon;
+extern const f32 sFollowerPointSpacingSq;
+extern "C" u8 Actor_CanTargetPlayer(void* this_);
 extern "C" u16 Map_GetTerrainAtPosition(JGeometry::TVec3<f32>* a, s32 room);
 extern "C" const JGeometry::TVec3<f32>* fn_8023E578(s32 idx);
 extern "C" const JGeometry::TVec3<f32>* GetPlayerPosition(s32 idx);
@@ -140,115 +58,115 @@ extern "C" void fn_801D11FC(u8* this_)
     }
 }
 #pragma opt_propagation reset
-extern "C" s32 fn_801D12CC(fn_801D1974_obj* this_) {
-    fn_801D1974_obj* object = this_;
-    s32 ret = 0;
-    u8 lost;
-    s32 idx;
-    u8 far_;
+extern "C" s32 PlayerFollower_UpdatePath(PlayerFollower* self) {
+    // Aim directly at the player when possible, otherwise follow the oldest waypoint.
+    PlayerFollower* follower = self;
+    s32 tracking = 0;
+    u8 trailBlocked;
+    s32 index;
+    u8 needsPoint;
 
-    
-    JGeometry::TVec3<f32> v;
-    JGeometry::TVec3<f32> p;
-    JGeometry::TVec3<f32> tmp;
-    JGeometry::TVec3<f32> pos;
+    JGeometry::TVec3<f32> playerPos;
+    JGeometry::TVec3<f32> probe;
+    JGeometry::TVec3<f32> convertedPos;
+    JGeometry::TVec3<f32> rawPos;
 
-    if (object->m338 >= 0 && ((u8 (*)(void*, s32))fn_801D0B44)(object, object->m338)) {
-        idx = object->m338;
-        fn_8022E114(idx, &pos);
-        if (Actor_NeedsGbaToTvPos(object, idx)) {
-            Area_TvToGbaPos(&pos, &tmp);
-            v.x = tmp.x;
-            v.y = tmp.y;
-            v.z = tmp.z;
+    if (follower->mPlayerIndex >= 0 && ((u8 (*)(void*, s32))Actor_CanTargetPlayer)(follower, follower->mPlayerIndex)) {
+        index = follower->mPlayerIndex;
+        fn_8022E114(index, &rawPos);
+        if (Actor_NeedsGbaToTvPos(follower, index)) {
+            Area_TvToGbaPos(&rawPos, &convertedPos);
+            playerPos.x = convertedPos.x;
+            playerPos.y = convertedPos.y;
+            playerPos.z = convertedPos.z;
         } else {
-            v.x = pos.x;
-            v.y = pos.y;
-            v.z = pos.z;
+            playerPos.x = rawPos.x;
+            playerPos.y = rawPos.y;
+            playerPos.z = rawPos.z;
         }
-        p.x = v.x;
-        p.y = v.y;
-        p.z = lbl_8053F028;
-        if ((u8)((Actor*)object)->v17(*(s32*)((u8*)object + 4), (f32*)&p)) {
-            s32 kind = Map_GetTerrainAtPosition(&v, *(s32*)((u8*)object + 4));
-            if (kind >= 0x2c || kind < 0x27) {
-                object->m2a8 = 0;
+        probe.x = playerPos.x;
+        probe.y = playerPos.y;
+        probe.z = sFollowerZero;
+        if ((u8)((Actor*)follower)->v17(follower->mRoom, (f32*)&probe)) {
+            s32 terrain = Map_GetTerrainAtPosition(&playerPos, follower->mRoom);
+            if (terrain >= 0x2c || terrain < 0x27) {
+                follower->mPointCount = 0;
                 return 0;
             }
         }
-        ret = 1;
-        if (!ItemBase_IsPathBlocked(object, &object->m00c, &v, *(s32*)((u8*)object + 4))) {
-            object->m2a8 = 0;
-            ((JGeometry::TVec3<f32>*)&object->m32c)->set(v.x, v.y, lbl_8053F028);
+        tracking = 1;
+        if (!ItemBase_IsPathBlocked(follower, &follower->mPos, &playerPos, follower->mRoom)) {
+            follower->mPointCount = 0;
+            ((JGeometry::TVec3<f32>*)&follower->mTargetX)->set(playerPos.x, playerPos.y, sFollowerZero);
         } else {
-            if (object->m2a8 >= 1) {
+            if (follower->mPointCount >= 1) {
                 f32 dy;
                 f32 dx;
-                dx = object->m32c - object->m00c.x;
-                dy = object->m330 - object->m00c.y;
-                f32 r = lbl_8053F02C + *(f32*)((u8*)object + 0x258);
+                dx = follower->mTargetX - follower->mPos.x;
+                dy = follower->mTargetY - follower->mPos.y;
+                f32 reach = sFollowerReachEpsilon + follower->mReachDistance;
                 f32 dx2 = dx * dx;
                 f32 dy2 = dy * dy;
-                if (dx2 + dy2 <= r * r) {
-                    object->popPoint();
+                if (dx2 + dy2 <= reach * reach) {
+                    follower->popPoint();
                 }
             }
-            far_ = 0;
-            lost = 0;
-            if (object->m2a8 == 0) {
-                lost = 1;
+            needsPoint = 0;
+            trailBlocked = 0;
+            if (follower->mPointCount == 0) {
+                trailBlocked = 1;
             } else {
-                JGeometry::TVec2<f32> q1;
-                s32 qidx = object->pointIndex(object->m2a8 - 1);
-                q1.x = object->m2ac[qidx].x;
-                q1.y = object->m2ac[qidx].y;
-                if (ItemBase_IsPathBlocked(object, &q1, &v, *(s32*)((u8*)object + 4))) {
-                    lost = 1;
+                JGeometry::TVec2<f32> lastPoint;
+                s32 pointIndex = follower->pointIndex(follower->mPointCount - 1);
+                lastPoint.x = follower->mPoints[pointIndex].x;
+                lastPoint.y = follower->mPoints[pointIndex].y;
+                if (ItemBase_IsPathBlocked(follower, &lastPoint, &playerPos, follower->mRoom)) {
+                    trailBlocked = 1;
                 } else {
-                    f32 ex = v.x - q1.x;
-                    f32 ey = v.y - q1.y;
-                    if (ex * ex + ey * ey >= lbl_8053F030) {
-                        far_ = 1;
-                        if (object->m2a8 >= 2) {
-                            JGeometry::TVec2<f32> q2;
-                            s32 qidx = object->pointIndex(object->m2a8 - 2);
-                            q2.x = object->m2ac[qidx].x;
-                            q2.y = object->m2ac[qidx].y;
-                            if (!ItemBase_IsPathBlocked(object, &q2, &v, *(s32*)((u8*)object + 4))) {
-                                if (object->m2a8 > 0) {
-                                    object->m2a8--;
+                    f32 gapX = playerPos.x - lastPoint.x;
+                    f32 gapY = playerPos.y - lastPoint.y;
+                    if (gapX * gapX + gapY * gapY >= sFollowerPointSpacingSq) {
+                        needsPoint = 1;
+                        if (follower->mPointCount >= 2) {
+                            JGeometry::TVec2<f32> previousPoint;
+                            s32 pointIndex = follower->pointIndex(follower->mPointCount - 2);
+                            previousPoint.x = follower->mPoints[pointIndex].x;
+                            previousPoint.y = follower->mPoints[pointIndex].y;
+                            if (!ItemBase_IsPathBlocked(follower, &previousPoint, &playerPos, follower->mRoom)) {
+                                if (follower->mPointCount > 0) {
+                                    follower->mPointCount--;
                                 }
                             }
                         }
                     }
                 }
             }
-            if (far_ || lost) {
-                idx = object->m2a8;
-                if (idx >= 0x10) {
-                    object->m2a8 = 0;
+            if (needsPoint || trailBlocked) {
+                index = follower->mPointCount;
+                if (index >= FOLLOWER_MAX_POINTS) {
+                    follower->mPointCount = 0;
                     return 0;
                 }
-                if (lost && *(s32*)((u8*)object + 0x24c) > 2) {
-                    f32 y = v.y - (GetPlayerPosition(object->m338)->y - fn_8023E578(object->m338)->y);
-                    f32 x = v.x - (GetPlayerPosition(object->m338)->x - fn_8023E578(object->m338)->x);
-                    object->pushPoint(JGeometry::TVec2<f32>(x, y));
+                if (trailBlocked && follower->unk_0x24c > 2) {
+                    f32 y = playerPos.y - (GetPlayerPosition(follower->mPlayerIndex)->y - fn_8023E578(follower->mPlayerIndex)->y);
+                    f32 x = playerPos.x - (GetPlayerPosition(follower->mPlayerIndex)->x - fn_8023E578(follower->mPlayerIndex)->x);
+                    follower->pushPoint(JGeometry::TVec2<f32>(x, y));
                 } else {
-                    if (idx < 16) {
-                        fn_801D1974_obj* dst = (fn_801D1974_obj*)((u8*)object + idx * 8);
-                        dst->m2ac[0].x = v.x;
-                        dst->m2ac[0].y = v.y;
-                        object->m2a8++;
+                    if (index < FOLLOWER_MAX_POINTS) {
+                        PlayerFollower* slot = (PlayerFollower*)((u8*)follower + index * 8);
+                        slot->mPoints[0].x = playerPos.x;
+                        slot->mPoints[0].y = playerPos.y;
+                        follower->mPointCount++;
                     }
                 }
             }
-            ((JGeometry::TVec3<f32>*)&object->m32c)->set(object->m2ac[object->pointIndex(0)].x, object->m2ac[object->pointIndex(0)].y, lbl_8053F028);
+            ((JGeometry::TVec3<f32>*)&follower->mTargetX)->set(follower->mPoints[follower->pointIndex(0)].x, follower->mPoints[follower->pointIndex(0)].y, sFollowerZero);
         }
     }
-    if (!(u8)ret) {
-        object->m2a8 = 0;
+    if (!(u8)tracking) {
+        follower->mPointCount = 0;
     }
-    return ret;
+    return tracking;
 }
 
 extern "C" s32 fn_801D183C(u8* this_, f32 radius) {
@@ -272,7 +190,7 @@ extern "C" s32 fn_801D183C(u8* this_, f32 radius) {
             v.y = pos.y;
             v.z = pos.z;
         }
-        if (lbl_8053F028 == radius ||
+        if (sFollowerZero == radius ||
             (v.x - *(f32*)(this_ + 0xc)) * (v.x - *(f32*)(this_ + 0xc)) + (v.y - *(f32*)(this_ + 0x10)) * (v.y - *(f32*)(this_ + 0x10)) <= radius * radius) {
             if (!ItemBase_IsPathBlocked(this_, this_ + 0xc, &v, *(s32*)(this_ + 4))) {
                 result = 1;
@@ -282,17 +200,17 @@ extern "C" s32 fn_801D183C(u8* this_, f32 radius) {
     return result;
 }
 
-extern "C" fn_801D1974_obj* fn_801D1974(fn_801D1974_obj* p)
+extern "C" PlayerFollower* fn_801D1974(PlayerFollower* p)
 {
     fn_801D0F40(p);
     p->vtbl = lbl_804A46F4;
-    p->m2a8 = 0;
-    __construct_array(p->m2ac, (void*)__ct__Q29JGeometry8TVec2_f_Fv, 0, 8, 0x10);
-    p->m32c = lbl_8053F028;
-    p->m330 = lbl_8053F028;
-    p->m334 = lbl_8053F028;
-    p->m338 = -1;
-    p->m33c = 0;
+    p->mPointCount = 0;
+    __construct_array(p->mPoints, (void*)__ct__Q29JGeometry8TVec2_f_Fv, 0, 8, 0x10);
+    p->mTargetX = sFollowerZero;
+    p->mTargetY = sFollowerZero;
+    p->mTargetZ = sFollowerZero;
+    p->mPlayerIndex = -1;
+    p->mHeading = 0;
     return p;
 }
 

@@ -302,7 +302,7 @@ extern "C" s32 Actor_Spawn(void*,u32,s32,void*,s32);
 extern "C" void* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void*,s32);
 extern "C" void Camera_AddFocusPoint(void*,void*);
-extern "C" u8 fn_801F6758(void*,f32,s32);
+extern "C" u8 IsOutsideAreaBounds(void*,f32,s32);
 static inline void FlyTile_PutTile(f32 x, f32 y, s32 room, s32 tile) {
     JGeometry::TVec3f pos;
     pos.set(x, y, lbl_805420E8);
@@ -456,7 +456,7 @@ if(*(s32*)(self + 0x240)>=0x8000){
 if(*(s32*)(self + 0x23c)<=0){*(s32*)(self + 0x23c)=1;Actor_PlaySound(self, 0x3003f, 0);}
 }}
 if(*(s32*)(self + 0x230)==1 || *(s32*)(self + 0x230)==2){
-if(fn_801F6758(self+0xc,lbl_80542114,*(s32*)(self + 0x4))){*(u8*)(self + 0x11c)=0;}
+if(IsOutsideAreaBounds(self+0xc,lbl_80542114,*(s32*)(self + 0x4))){*(u8*)(self + 0x11c)=0;}
 else if(collided || Actor_HitOverlappingPlayers(self,*(s32*)(self + 0x114),-1,*(s32*)(self + 0x268))){*(s32*)(self + 0x230)=3;}
 else {
 for(s32 i=0;i<4;i++){

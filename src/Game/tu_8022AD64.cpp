@@ -2085,12 +2085,42 @@ JGeometry::TBox2<f32>& fn_80233BA0(JGeometry::TBox2<f32>& destination, const JGe
     return destination;
 }
 
+static inline void subtractVecZFirst(register const Vec* left, register const Vec* right, register Vec* dst)
+{
+#ifdef __MWERKS__
+    // Reuse the left Z register for the XY result to keep Z subtraction first.
+    register f32 lxy, rxy, tmp, rz, dz;
+    // clang-format off
+    __asm {
+        psq_l  tmp, 8(left), 1, 0
+        psq_l  rz, 8(right), 1, 0
+        ps_sub dz, tmp, rz
+        psq_st dz, 8(dst), 1, 0
+
+        psq_l  lxy, 0(left), 0, 0
+        psq_l  rxy, 0(right), 0, 0
+        ps_sub tmp, lxy, rxy
+        psq_st tmp, 0(dst), 0, 0
+    }
+    // clang-format on
+#else
+    dst->x = left->x - right->x;
+    dst->y = left->y - right->y;
+    dst->z = left->z - right->z;
+#endif
+}
+
+static inline void subtractInPlace(JGeometry::TVec3<f32>& left, const JGeometry::TVec3<f32>& right)
+{
+    subtractVecZFirst(&left, &right, &left);
+}
+
 #pragma push
 #pragma peephole off
 JGeometry::TVec3<f32> fn_80233BC4(JGeometry::TVec3<f32>& left, const JGeometry::TVec3<f32>& right)
 {
     JGeometry::TVec3<f32> difference(left);
-    difference.sub(right);
+    subtractInPlace(difference, right);
     return difference;
 }
 #pragma pop

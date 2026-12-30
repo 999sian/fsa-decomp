@@ -69,7 +69,7 @@ struct ScreenTagEntry {
 };
 extern "C" const ScreenTagEntry lbl_80490038[];
 extern "C" u8 lbl_804B1BE8[];
-extern "C" u32 lbl_8053AF00;
+extern "C" u32 gGSYATimeDisplay;
 
 struct fn_80447190_Obj {
     virtual void Release(int);
@@ -296,7 +296,7 @@ extern "C" void* fn_80447190(void* param_1, short param_2)
             ptr++;
         } while (i < 4);
 
-        lbl_8053AF00 = 0;
+        gGSYATimeDisplay = 0;
 
         if (param_2 > 0) {
             __dl__FPv(result);
@@ -312,7 +312,7 @@ extern "C" void setPriority__9J2DScreenFPCcUlP10JKRArchive(void* pane, const cha
 extern "C" void PaneState_Init(void* a, void* b);
 extern "C" u8 lbl_804AF86C[];
 extern "C" char lbl_80490400[];
-extern "C" u8 lbl_80529DEC[];
+extern "C" u8 gGameSharedState[];
 #pragma opt_propagation on
 extern "C" Obj804465B8* fn_8044728C(Obj804465B8* param_1) {
     typedef void* (*SearchFn)(void*, unsigned long long);
@@ -322,10 +322,10 @@ extern "C" Obj804465B8* fn_8044728C(Obj804465B8* param_1) {
     const ScreenTagEntry* params;
     int i;
     *(void**)self = (void*)lbl_804B1BE8;
-    lbl_8053AF00 = (u32)self;
+    gGSYATimeDisplay = (u32)self;
 
     object->screen = new J2DScreen();
-    object->screen->setPriority(lbl_80490400, 0x1100000, *(JKRArchive**)(lbl_80529DEC + SHARED_SCENE_ARCHIVE));
+    object->screen->setPriority(lbl_80490400, 0x1100000, *(JKRArchive**)(gGameSharedState + SHARED_SCENE_ARCHIVE));
 
     for (i = 0; i < 4; i++) {
         void* obj = __nw__FUl(0x2c);

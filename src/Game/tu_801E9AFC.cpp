@@ -30,34 +30,7 @@ static inline f32 fsaRotY(const f32 x, const f32 y, s32 a) {
 static inline void fsaQuadVtx(f32 cx, f32 cy, f32 z, f32 x, f32 y, s32 a) {
     GXPosition3f32(cx + fsaRotX(x, y, a), z + (cy + fsaRotY(x, y, a)), z);
 }
-struct FsaSlotEntry { void* actor; u8 kind; s32 id; };
-struct FsaSlot {
-    FsaSlot();
-    void clear() {
-        for (int i = 0; i < 8; i++) {
-            entries[i].actor = NULL;
-            entries[i].kind = 0;
-            entries[i].id = -1;
-        }
-        count = 0;
-        for (int i = 0; i < 4; i++) {
-            unk64[i] = -1;
-        }
-        unk74 = 0;
-    }
-
-    FsaSlotEntry entries[8];
-    s32 count;
-    s32 unk64[4];
-    s32 unk74;
-};
-struct FsaSlotManager {
-    /* 0x000 */ FsaSlot slots[2];
-    /* 0x0F0 */ u8 current;
-    /* 0x0F4 */ GXTexObj texObjs[3];
-    /* 0x154 */ GXTlutObj tlutObjs[3];
-    /* 0x178 */ f32 widths[3];
-};
+#include "Game/FsaSlot.h"
 
 static inline void fsaSlotClear(FsaSlot* s) {
     s->entries[0].actor = NULL;
@@ -85,11 +58,11 @@ static inline void fsaSlotClear(FsaSlot* s) {
     s->entries[7].kind = 0;
     s->entries[7].id = -1;
     s->count = 0;
-    s->unk64[0] = -1;
-    s->unk64[1] = -1;
-    s->unk64[2] = -1;
-    s->unk64[3] = -1;
-    s->unk74 = 0;
+    s->ipotHandles[0] = -1;
+    s->ipotHandles[1] = -1;
+    s->ipotHandles[2] = -1;
+    s->ipotHandles[3] = -1;
+    s->ipotCount = 0;
 }
 extern "C" {
 extern const f32 lbl_8053F65C;
@@ -161,17 +134,17 @@ extern "C" void fn_801E9C00(s16 param_1, f32* param_2) {
 extern "C" u8* GetAreaManager(void);
 extern "C" bool fn_802DCD0C(void);
 extern "C" void fn_8013B438(void* p);
-extern "C" void fn_801E8080(void* actor);
-extern "C" void fn_801E801C(void* actor);
-extern "C" void fn_801E6DE8(void* actor);
+extern "C" void Fsob_DrawBasePass(void* actor);
+extern "C" void Fsob_DrawTexturedQuad(void* actor);
+extern "C" void Ipot_DrawTexturedQuad(void* actor);
 extern "C" u8* gGraphicsMgr;
 static inline void fsaDrawEntries(FsaSlot* slots, s32 index, bool textured) {
     int n = slots[index].count;
     int i;
     for (i = 0; i < n; i++) {
         if (slots[index].entries[i].actor) {
-            if (textured) fn_801E801C(slots[index].entries[i].actor);
-            else fn_801E8080(slots[index].entries[i].actor);
+            if (textured) Fsob_DrawTexturedQuad(slots[index].entries[i].actor);
+            else Fsob_DrawBasePass(slots[index].entries[i].actor);
         }
     }
 }
@@ -179,19 +152,19 @@ static inline void fsaDrawEntriesShared(FsaSlot* slots, s32 index, bool textured
     n = slots[index].count;
     for (i = 0; i < n; i++) {
         if (slots[index].entries[i].actor) {
-            if (textured) fn_801E801C(slots[index].entries[i].actor);
-            else fn_801E8080(slots[index].entries[i].actor);
+            if (textured) Fsob_DrawTexturedQuad(slots[index].entries[i].actor);
+            else Fsob_DrawBasePass(slots[index].entries[i].actor);
         }
     }
 }
 static inline void fsaDrawActors(FsaSlot* slots, const s32 index) {
-    s32 n = slots[index].unk74;
+    s32 n = slots[index].ipotCount;
     s32 i;
     for (i = 0; i < n; i++) {
-        s32 id = slots[index].unk64[i];
+        s32 id = slots[index].ipotHandles[i];
         if (id >= 0) {
             void* actor = ActorPool_GetByHandle(GetActorPool(), id);
-            if (actor) fn_801E6DE8(actor);
+            if (actor) Ipot_DrawTexturedQuad(actor);
         }
     }
 }
@@ -201,11 +174,11 @@ static inline void fsaCheckWork(u8* self, u8 both, bool& entries, bool& out) {
     bool work;
     if (both) {
         entries = (u8)(slots[0].count > 0 || slots[1].count > 0);
-        work = (u8)(entries || slots[0].unk74 > 0 || slots[1].unk74 > 0);
+        work = (u8)(entries || slots[0].ipotCount > 0 || slots[1].ipotCount > 0);
     } else {
         FsaSlot* s = &slots[self[0xf0]];
         entries = fsaHasEntries(s);
-        work = (u8)(entries || s->unk74 > 0);
+        work = (u8)(entries || s->ipotCount > 0);
     }
     out = work;
 }
@@ -214,11 +187,11 @@ static inline void fsaCheckWorkR(u8* self, u8 both, bool& out, bool& entries) {
     bool work;
     if (both) {
         entries = (u8)(slots[0].count > 0 || slots[1].count > 0);
-        work = (u8)(entries || slots[0].unk74 > 0 || slots[1].unk74 > 0);
+        work = (u8)(entries || slots[0].ipotCount > 0 || slots[1].ipotCount > 0);
     } else {
         FsaSlot* s = &slots[self[0xf0]];
         entries = fsaHasEntries(s);
-        work = (u8)(entries || s->unk74 > 0);
+        work = (u8)(entries || s->ipotCount > 0);
     }
     out = work;
 }
@@ -226,18 +199,18 @@ static inline void fsaDrawSlot(FsaSlot* s, bool textured) {
     s32 i;
     for (i = 0; i < s->count; i++) {
         if (s->entries[i].actor != NULL) {
-            if (textured) fn_801E801C(s->entries[i].actor);
-            else fn_801E8080(s->entries[i].actor);
+            if (textured) Fsob_DrawTexturedQuad(s->entries[i].actor);
+            else Fsob_DrawBasePass(s->entries[i].actor);
         }
     }
 }
 static inline void fsaDrawSlotActors(FsaSlot* s) {
     s32 i;
-    for (i = 0; i < s->unk74; i++) {
-        s32 id = s->unk64[i];
+    for (i = 0; i < s->ipotCount; i++) {
+        s32 id = s->ipotHandles[i];
         if (id >= 0) {
             void* actor = ActorPool_GetByHandle(GetActorPool(), id);
-            if (actor != NULL) fn_801E6DE8(actor);
+            if (actor != NULL) Ipot_DrawTexturedQuad(actor);
         }
     }
 }
@@ -297,74 +270,75 @@ static inline void fsaDrawTextured(FsaSlot* slots, u8 both) {
     }
 }
 #pragma opt_lifetimes off
-extern "C" void fn_801E9C74(u8* param) {
-    struct L {
-        static inline void entries(FsaSlot* slots, int idx, bool textured, s32& n) {
-            n = slots[idx].count;
-            for (s32 i = 0; i < n; ++i) {
-                void* actor = slots[idx].entries[i].actor;
+extern "C" void FsaSlotManager_Draw(u8* self) {
+    // Draw the base pass first, then blend textured quads for entries and pots.
+    struct DrawPass {
+        static inline void drawEntries(FsaSlot* slots, int slotIndex, bool textured, s32& count) {
+            count = slots[slotIndex].count;
+            for (s32 i = 0; i < count; ++i) {
+                void* actor = slots[slotIndex].entries[i].actor;
                 if (actor) {
-                    if (textured) fn_801E801C(actor);
-                    else fn_801E8080(actor);
+                    if (textured) Fsob_DrawTexturedQuad(actor);
+                    else Fsob_DrawBasePass(actor);
                 }
             }
         }
-        static inline void actors(FsaSlot* slots, const s32 idx, s32& n, s32& i) {
-            n = slots[idx].unk74;
-            for (i = 0; i < n; i++) {
-                s32 id = slots[idx].unk64[i];
-                if (id >= 0) {
-                    void* actor = ActorPool_GetByHandle(GetActorPool(), id);
-                    if (actor) fn_801E6DE8(actor);
+        static inline void drawPots(FsaSlot* slots, const s32 slotIndex, s32& count, s32& i) {
+            count = slots[slotIndex].ipotCount;
+            for (i = 0; i < count; i++) {
+                s32 handle = slots[slotIndex].ipotHandles[i];
+                if (handle >= 0) {
+                    void* actor = ActorPool_GetByHandle(GetActorPool(), handle);
+                    if (actor) Ipot_DrawTexturedQuad(actor);
                 }
             }
         }
-        static inline void draw(FsaSlotManager* mgr, bool both, bool textured) {
+        static inline void draw(FsaSlotManager* mgr, bool drawBoth, bool textured) {
             FsaSlot* slots = mgr->slots;
-            if (both) {
-                s32 n;
-                s32 ai;
-                entries(slots, 0, textured, n);
-                if (textured) actors(slots, 0, n, ai);
-                entries(slots, 1, textured, n);
-                if (textured) actors(slots, 1, n, ai);
+            if (drawBoth) {
+                s32 count;
+                s32 handleIndex;
+                drawEntries(slots, 0, textured, count);
+                if (textured) drawPots(slots, 0, count, handleIndex);
+                drawEntries(slots, 1, textured, count);
+                if (textured) drawPots(slots, 1, count, handleIndex);
             } else {
-                FsaSlot* s = &slots[mgr->current];
-                fsaDrawSlot(s, textured);
-                if (textured) fsaDrawSlotActors(s);
+                FsaSlot* slot = &slots[mgr->current];
+                fsaDrawSlot(slot, textured);
+                if (textured) fsaDrawSlotActors(slot);
             }
         }
-        static inline u8 hasOp2(FsaSlot* s) { return s[0].count > 0 || s[1].count > 0; }
-        static inline u8 hasTr2(FsaSlot* s, bool a) { return a || s[0].unk74 > 0 || s[1].unk74 > 0; }
-        static inline u8 hasTr1(FsaSlot* s, bool a) { return a || s->unk74 > 0; }
+        static inline u8 eitherHasEntries(FsaSlot* slot) { return slot[0].count > 0 || slot[1].count > 0; }
+        static inline u8 eitherNeedsTexture(FsaSlot* slot, bool hasEntries) { return hasEntries || slot[0].ipotCount > 0 || slot[1].ipotCount > 0; }
+        static inline u8 slotNeedsTexture(FsaSlot* slot, bool hasEntries) { return hasEntries || slot->ipotCount > 0; }
     };
-    bool b;
-    FsaSlotManager* mgr = (FsaSlotManager*)param;
-    bool a;
+    bool needsTexture;
+    FsaSlotManager* mgr = (FsaSlotManager*)self;
+    bool hasEntries;
 
     GetAreaManager();
-    bool both = fn_802DCD0C();
-    if (both) {
-        a = L::hasOp2(mgr->slots);
-        b = L::hasTr2(mgr->slots, a) != 0;
+    bool drawBoth = fn_802DCD0C();
+    if (drawBoth) {
+        hasEntries = DrawPass::eitherHasEntries(mgr->slots);
+        needsTexture = DrawPass::eitherNeedsTexture(mgr->slots, hasEntries) != 0;
     } else {
-        FsaSlot* s = &mgr->slots[mgr->current];
-        a = fsaHasEntries(s);
-        b = L::hasTr1(s, a) != 0;
+        FsaSlot* slot = &mgr->slots[mgr->current];
+        hasEntries = fsaHasEntries(slot);
+        needsTexture = DrawPass::slotNeedsTexture(slot, hasEntries) != 0;
     }
-    if (!a && !b) {
+    if (!hasEntries && !needsTexture) {
         return;
     }
 
     fsaBeginDraw();
-    if (a) L::draw(mgr, both, false);
-    if (b) {
-        GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, (GXLogicOp)5);
+    if (hasEntries) DrawPass::draw(mgr, drawBoth, false);
+    if (needsTexture) {
+        GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
         GXSetZCompLoc(GX_FALSE);
         GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_ALWAYS, 0);
-        GXLoadTlut(&mgr->tlutObjs[2], 0);
-        GXLoadTexObj(&mgr->texObjs[2], GX_TEXMAP0);
-        L::draw(mgr, both, true);
+        GXLoadTlut(&mgr->tlutObjs[FSA_SLOT_TEXTURED_PASS], 0);
+        GXLoadTexObj(&mgr->texObjs[FSA_SLOT_TEXTURED_PASS], GX_TEXMAP0);
+        DrawPass::draw(mgr, drawBoth, true);
     }
 }
 #pragma opt_lifetimes reset
@@ -490,8 +464,8 @@ extern "C" s32 fn_801EA6D8(u8* param_1, u8 param_2, s32 param_3) {
     s32 count;
 
     if (param_2 == 0) {
-        s->unk64[s->unk74] = param_3;
-        s->unk74++;
+        s->ipotHandles[s->ipotCount] = param_3;
+        s->ipotCount++;
     } else {
         count = s->count;
         entry = param_1;

@@ -4,6 +4,7 @@
 #include "JSystem/JGeometry/Vec.h"
 #undef Vec
 #include "Game/Actor.h"
+#include "Game/Fish.h"
 #include "Game/ItemBase.h"
 #include "Game/NearbyPlayerTarget.h"
 extern const f32 lbl_805423A0;
@@ -370,11 +371,11 @@ extern void* gGameContext;
 extern const f32 lbl_805423A8;
 extern const f32 lbl_805423D0;
 extern const f32 lbl_805423D4;
-extern const f32 lbl_8054241C;
-extern const f32 lbl_80542420;
-extern const f32 lbl_80542424;
-extern const f32 lbl_80542428;
-extern "C" void fn_801F6758(void* pos, s32 room);
+extern const f32 sFishBoundsMin;
+extern const f32 sFishBoundsMax;
+extern const f32 sFishGroupThreshold;
+extern const f32 sFishFullTurn;
+extern "C" void IsOutsideAreaBounds(void* pos, s32 room);
 extern "C" u8* GetAreaManager(void);
 extern "C" s32 Map_GetTerrainAtPosition(f32* pos, s32 room);
 extern "C" void* GetActorPool(void);
@@ -390,14 +391,14 @@ static inline f32 tuRandF() {
 static inline void tuInitSchool(u8* self, u32 spawn) {
     *(u32*)(self + 0x90) = spawn & 0xfff;
     *(s32*)(self + 0x108) = 10000;
-    *(f32*)(self + 0x60) = lbl_8054241C;
-    *(f32*)(self + 0x64) = lbl_8054241C;
-    *(f32*)(self + 0x68) = lbl_80542420;
-    *(f32*)(self + 0x6c) = lbl_80542420;
-    *(f32*)(self + 0x80) = lbl_8054241C;
-    *(f32*)(self + 0x84) = lbl_8054241C;
-    *(f32*)(self + 0x88) = lbl_80542420;
-    *(f32*)(self + 0x8c) = lbl_80542420;
+    *(f32*)(self + 0x60) = sFishBoundsMin;
+    *(f32*)(self + 0x64) = sFishBoundsMin;
+    *(f32*)(self + 0x68) = sFishBoundsMax;
+    *(f32*)(self + 0x6c) = sFishBoundsMax;
+    *(f32*)(self + 0x80) = sFishBoundsMin;
+    *(f32*)(self + 0x84) = sFishBoundsMin;
+    *(f32*)(self + 0x88) = sFishBoundsMax;
+    *(f32*)(self + 0x8c) = sFishBoundsMax;
     *(s32*)(self + 0x240) = 0;
     *(s32*)(self + 0x244) = 0;
     *(s32*)(self + 0x248) = 0;
@@ -428,33 +429,33 @@ extern "C" s32 fn_803466C0(s32 param_1, s32 param_2, s32 param_3) {
     return 1;
 }
 
-extern "C" void fn_80346704(Actor* this_) {
-    
-    s32 v;
-    u32 count;
-    s32 extra;
-    s32 k, num, j;
+extern "C" void Fish_Init(Actor* actor) {
+    // Spawn the requested fish in random groups on eligible tiles within the area.
+    s32 tileIndex;
+    u32 fishCount;
+    s32 minGroupSize;
+    s32 spawned, groupSize, member;
     u8* self;
-    u16* cur;
-    s32 col;
-    u32 spawn;
-    u16 tiles[713];
-    
-    s32 room;
-    s32 n;
-    u16* out;
-    s32 range;
-    s32 w;
-    s32 h;
-    s32 x;
-    u32 address = 0;
+    u16* columnOut;
+    s32 column;
+    u32 params;
+    u16 spawnTiles[FISH_MAX_SPAWN_TILES];
 
-    spawn = *(u32*)((u8*)this_ + 0x90);
-    address += (u32)this_;
-    self = (u8*)address;
-    *(u32*)(self + 0x90) = spawn & 0xfff;
-    extra = (spawn >> 12) & 0xff;
-    range = (spawn >> 20) & 0xff;
+    s32 room;
+    s32 tileCount;
+    u16* nextTile;
+    s32 groupRange;
+    s32 width;
+    s32 height;
+    s32 x;
+    u32 actorAddress = 0;
+
+    params = *(u32*)((u8*)actor + 0x90);
+    actorAddress += (u32)actor;
+    self = (u8*)actorAddress;
+    *(u32*)(self + 0x90) = params & 0xfff;
+    minGroupSize = (params >> 12) & 0xff;
+    groupRange = (params >> 20) & 0xff;
     *(s32*)(self + 0x108) = 10000;
     struct Bounds {
         static inline void set(f32* box, f32 lo, f32 hi) {
@@ -476,69 +477,69 @@ extern "C" void fn_80346704(Actor* this_) {
             *(f32*)(p + 0x264) = initial;
         }
     };
-    Bounds::init(self, lbl_80542420, lbl_8054241C, lbl_805423A0);
+    Bounds::init(self, sFishBoundsMax, sFishBoundsMin, lbl_805423A0);
 
     *(u16*)(self + 0x268) = 0;
     *(s32*)(self + 0x26c) = -1;
     *(s32*)(self + 0x270) = -1;
-    fn_801F6758(self + 0xc, *(s32*)(self + 0x4));
+    IsOutsideAreaBounds(self + 0xc, *(s32*)(self + 0x4));
 
-    count = *(u32*)(self + 0x90);
-    if (count != 0) {
+    fishCount = *(u32*)(self + 0x90);
+    if (fishCount != 0) {
         room = *(s32*)(self + 0x4);
-        u8* mgr = GetAreaManager();
+        u8* areaManager = GetAreaManager();
         f32* box;
         if (room < 8) {
-            box = (f32*)(mgr + 0xcc);
+            box = (f32*)(areaManager + 0xcc);
         } else {
-            box = (f32*)(mgr + 0xdc);
+            box = (f32*)(areaManager + 0xdc);
         }
-        f32 x0 = box[0];
-        f32 y0 = box[1];
-        w = (s32)(box[2] - x0);
-        h = (s32)(box[3] - y0);
-        out = tiles;
-        n = 0;
-        x = 16;
-        for (col = 1; x < w; col++, x += 16) {
-            f32 fx = (f32)x + x0;
-            cur = out;
-            v = col + 0x20;
-            for (s32 y = 16; y < h; v += 0x20, y += 16) {
+        f32 left = box[0];
+        f32 top = box[1];
+        width = (s32)(box[2] - left);
+        height = (s32)(box[3] - top);
+        nextTile = spawnTiles;
+        tileCount = 0;
+        x = FISH_TILE_SIZE;
+        for (column = 1; x < width; column++, x += FISH_TILE_SIZE) {
+            f32 worldX = (f32)x + left;
+            columnOut = nextTile;
+            tileIndex = column + FISH_ROW_STRIDE;
+            for (s32 y = FISH_TILE_SIZE; y < height; tileIndex += FISH_ROW_STRIDE, y += FISH_TILE_SIZE) {
                 f32 pos[2];
-                pos[0] = fx;
-                pos[1] = (f32)y + y0;
-                s32 t = (u16)Map_GetTerrainAtPosition(pos, *(s32*)(self + 0x4));
-                if (t == 0xd || t == 0x3a) {
-                    if (n >= 713) {
+                pos[0] = worldX;
+                pos[1] = (f32)y + top;
+                s32 terrain = (u16)Map_GetTerrainAtPosition(pos, *(s32*)(self + 0x4));
+                if (terrain == FISH_TERRAIN_0D || terrain == FISH_TERRAIN_3A) {
+                    if (tileCount >= FISH_MAX_SPAWN_TILES) {
                         return;
                     }
-                    *cur++ = v;
-                    out++;
-                    n++;
+                    *columnOut++ = tileIndex;
+                    nextTile++;
+                    tileCount++;
                 }
             }
         }
-        if (n == 0) {
+        if (tileCount == 0) {
             return;
         }
-        for (k = 0; k < (s32)count;) {
-            s32 idx = (s32)((f32)n * tuRandF());
-            u16 t = tiles[idx];
-            num = extra + (s32)((f32)(range + 1) * tuRandF());
-            if (!(tuRandF() > lbl_80542424 && (s32)count - k > num)) {
-                num = 1;
+        for (spawned = 0; spawned < (s32)fishCount;) {
+            s32 choice = (s32)((f32)tileCount * tuRandF());
+            u16 tile = spawnTiles[choice];
+            groupSize = minGroupSize + (s32)((f32)(groupRange + 1) * tuRandF());
+            if (!(tuRandF() > sFishGroupThreshold && (s32)fishCount - spawned > groupSize)) {
+                groupSize = 1;
             }
-            f32 fx = (f32)((t & 0x1f) << 4) + x0;
-            f32 fy = (f32)(((t >> 5) & 0x7ff) << 4) + y0;
-            for (j = 0; j < num; j++) {
-                tuSpawnFish(self, fx, fy);
-                k++;
+            f32 worldX = (f32)((tile & 0x1f) << 4) + left;
+            f32 worldY = (f32)(((tile >> 5) & 0x7ff) << 4) + top;
+            for (member = 0; member < groupSize; member++) {
+                tuSpawnFish(self, worldX, worldY);
+                spawned++;
             }
         }
     }
 
-    *(s16*)(self + 0x250) = (s32)(lbl_80542428 * tuRandF());
+    *(s16*)(self + 0x250) = (s32)(sFishFullTurn * tuRandF());
     *(u16*)(self + 0x252) = *(u16*)(self + 0x250) + 0x4000;
     *(s32*)(self + 0x24c) = 0;
     *(s16*)(self + 0x250) = 0;

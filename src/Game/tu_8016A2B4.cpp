@@ -106,7 +106,7 @@ extern "C" u8 fn_80239D38();
 extern "C" u8 Player_IsEnabled(s32);
 extern "C" void* GetPlayerPosition(s32);
 extern const f32 lbl_8053D9FC;
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 extern u8* gGameOver;
 extern const f32 lbl_8053D970;
 extern const f32 lbl_8053D9BC;
@@ -572,7 +572,7 @@ extern "C" void fn_8016B248(u8* self) {
     }
 }
 #pragma opt_propagation reset
-extern "C" void fn_8016B4D4(u8* self) {
+extern "C" void AreaEffects_DrawLayeredOverlay(u8* self) {
     extern f32 lbl_8053D980;
     
     
@@ -658,7 +658,7 @@ extern "C" void fn_8016B8AC(u8* self) {
     }
 }
 
-#pragma opt_propagation on
+#pragma opt_dead_code on
 extern "C" void fn_8016B910(u8* self) {
     extern const u32 lbl_8053D924;
     extern const u32 lbl_8053D928;
@@ -696,7 +696,9 @@ extern "C" void fn_8016B910(u8* self) {
             int h, w;
             w = *(u16*)(mode + 4);
             h = *(u16*)(mode + 6);
-            pos.z = 0.0f;
+            // Keep the render-mode dimensions at 16 bits before signed float conversion.
+            h = (u16)h;
+            w = (u16)w;
             size.z = 0.0f;
             size.x = k * (0.5f * (sx * (f32)w));
             size.y = k * (0.5f * (sy * (f32)h));
@@ -787,6 +789,7 @@ extern "C" void fn_8016B910(u8* self) {
     }
     tu16B_drawQuad(fw, fh, pos, size);
 }
+#pragma opt_dead_code reset
 extern "C" void fn_8016C2FC(u8* self) {
     extern const u32 lbl_8053D918;
     extern const u32 lbl_8053D91C;
@@ -824,8 +827,9 @@ extern "C" void fn_8016C2FC(u8* self) {
             s32 h, w;
             w = *(u16*)(mode + 4);
             h = *(u16*)(mode + 6);
-            camY = -camY;
-            camX = -camX;
+            // Keep the render-mode dimensions at 16 bits before signed float conversion.
+            h = (u16)h;
+            w = (u16)w;
             size.z = 0.0f;
             size.x = k * (0.5f * (sx * w));
             size.y = k * (0.5f * (sy * h));
@@ -1283,7 +1287,7 @@ extern "C" void fn_8016DB60(u8* self) {
     extern void fn_8016C2FC(u8*);
     extern void fn_8016B910(u8*);
     extern void fn_8016B8AC(u8*);
-    extern void fn_8016B4D4(u8*);
+    extern void AreaEffects_DrawLayeredOverlay(u8*);
     extern void fn_8016B248(u8*);
     extern void fn_8016B0B0(u8*);
     extern void fn_8016ACCC(u8*);
@@ -1336,7 +1340,7 @@ extern "C" void fn_8016DB60(u8* self) {
         fn_8016C2FC(self);
         fn_8016B910(self);
         fn_8016B8AC(self);
-        fn_8016B4D4(self);
+        AreaEffects_DrawLayeredOverlay(self);
         fn_8016B248(self);
         fn_8016B0B0(self);
         fn_8016ACCC(self);
@@ -1550,7 +1554,7 @@ extern "C" void fn_8016DE30(u8* self) {
         }
         if (q) goto LAB;
     }
-    if (lbl_80529DEC[SHARED_FLAG_OFFSET(0x240)] == 0 && gGameOver[0x5d] == 0) {
+    if (gGameSharedState[SHARED_FLAG_OFFSET(0x240)] == 0 && gGameOver[0x5d] == 0) {
         self[0x1C4] = 0;
         self[0x1C5] = 0;
         self[0x1C6] = 0;
@@ -1820,7 +1824,7 @@ extern "C" void* fn_8016EE84(void* this_, s16 freeFlag) {
     return this_;
 }
 
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 extern u8 lbl_80466368[];
 extern const char* lbl_804A0790[6][3];
 extern "C" void fn_8016FDE0(void);
@@ -1859,7 +1863,7 @@ extern "C" void* fn_8016F0BC(u8* self, JKRHeap* heap) {
     __construct_array(self + 0x140, (void*)fn_8016FDE0, 0, 0x1c, 4);
     *(JKRSolidHeap**)self = JKRSolidHeap::create(0xffffffff, heap, false);
     (*(JKRHeap**)self)->becomeCurrentHeap();
-    u8* tbl = lbl_80529DEC;
+    u8* tbl = gGameSharedState;
     J3DModel** model=(J3DModel**)(self+4);
     J3DAnmTextureSRTKey** animation=(J3DAnmTextureSRTKey**)(self+8);
     JKRArchive* first=*(JKRArchive**)(tbl+0x14);
@@ -1873,7 +1877,7 @@ extern "C" void* fn_8016F0BC(u8* self, JKRHeap* heap) {
     fn_8016A3BC(*(JKRArchive**)(tbl + 0x14), (const char*)(strs + 0x1e4), (const char*)(strs + 0x1f8), 0, (const char*)(strs + 0x20c), 0, 0x11240000, *(JKRHeap**)self, (J3DModel**)(self + 0xa8), (J3DAnmTextureSRTKey**)(self + 0xac), 0, (J3DAnmTevRegKey**)(self + 0xb0), 0);
     fn_8016A3BC(*(JKRArchive**)(tbl + 0x14), (const char*)(strs + 0x220), (const char*)(strs + 0x238), 0, (const char*)(strs + 0x250), 0, 0x11240000, *(JKRHeap**)self, (J3DModel**)(self + 0xb4), (J3DAnmTextureSRTKey**)(self + 0xb8), 0, (J3DAnmTevRegKey**)(self + 0xbc), 0);
     fn_8016A3BC(*(JKRArchive**)(tbl + 0x14), (const char*)(strs + 0x268), (const char*)(strs + 0x278), 0, 0, 0, 0x1240000, *(JKRHeap**)self, (J3DModel**)(self + 0x34), (J3DAnmTextureSRTKey**)(self + 0x38), 0, 0, 0);
-    u8* tbl2 = lbl_80529DEC;
+    u8* tbl2 = gGameSharedState;
     model=(J3DModel**)(self+0xec);
     first=*(JKRArchive**)(tbl2+0x10);
     fn_8016A3BC(first, (const char*)(strs + 0x288), 0, 0, 0, 0, 0x220000, *(JKRHeap**)self, model, 0, 0, 0, 0);

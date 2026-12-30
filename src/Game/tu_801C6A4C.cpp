@@ -6,14 +6,14 @@
 extern "C" void fn_800FEB78(void* anim, s32 mode);
 extern "C" void Actor_PlaySound(void* actor, u32 id, s32 arg);
 extern "C" u8 fn_801CAED4(void* actor, s32 target);
-extern "C" u8 fn_801D0B44(void* actor, s32 target);
+extern "C" u8 Actor_CanTargetPlayer(void* actor, s32 target);
 extern "C" s32 Actor_AngleToPlayerRecord(void* actor, s32 target);
 extern "C" void ApproachAngleS16(void* dir, s32 target, s32 speed);
 extern "C" void Slk2_SetState(void* actor, s32 state);
 extern "C" s16 DirectionToAngle(s32 v);
 extern "C" f32 Enemy_PlayerDistSqXY(void* actor, s32 target, void* pos);
 extern "C" s32 RandomInt(s32 n);
-extern "C" u8 fn_801D12CC(void* actor);
+extern "C" u8 PlayerFollower_UpdatePath(void* actor);
 extern "C" s16 fn_801D02E0(void* actor, void* p);
 extern const f32 lbl_8053EDF4;
 
@@ -83,7 +83,7 @@ extern "C" void fn_801C6A4C(EnemyAiActor* this_) {
         if (this_->mActionState == 0x26) {
             limit = 0x14;
             Actor_PlaySound(this_, 0x400D0, 0);
-            if (this_->mTargetPlayer >= 0 && !fn_801CAED4(this_, this_->mTargetPlayer) && fn_801D0B44(this_, this_->mTargetPlayer)) {
+            if (this_->mTargetPlayer >= 0 && !fn_801CAED4(this_, this_->mTargetPlayer) && Actor_CanTargetPlayer(this_, this_->mTargetPlayer)) {
                 ApproachAngleS16(&this_->mAimAngle, Actor_AngleToPlayerRecord(this_, this_->mTargetPlayer), 0x500);
             }
         }
@@ -123,7 +123,7 @@ extern "C" void Slk2_UpdateCloseIn(EnemyAiActor* this_) {
     u8 giveUp = FALSE;
     if (this_->mStateTimer >= this_->mStateDuration) {
         giveUp = TRUE;
-    } else if (this_->mTargetPlayer >= 0 && !fn_801CAED4(this_, this_->mTargetPlayer) && fn_801D0B44(this_, this_->mTargetPlayer)) {
+    } else if (this_->mTargetPlayer >= 0 && !fn_801CAED4(this_, this_->mTargetPlayer) && Actor_CanTargetPlayer(this_, this_->mTargetPlayer)) {
         f32 distSq = Enemy_PlayerDistSqXY(this_, this_->mTargetPlayer, this_->mPos);
         u32 abilities;
         u32 canCloseIn;
@@ -172,7 +172,7 @@ extern "C" void Slk2_UpdateCloseIn(EnemyAiActor* this_) {
             }
         } else if (distSq > lbl_8053EDF4 * lbl_8053EDF4) {
             giveUp = TRUE;
-        } else if (!fn_801D12CC(this_)) {
+        } else if (!PlayerFollower_UpdatePath(this_)) {
             giveUp = TRUE;
         } else {
             this_->mAimAngle = fn_801D02E0(this_, this_->mTargetPos);

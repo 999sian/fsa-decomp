@@ -391,9 +391,9 @@ static inline void fsobCalcPointRaw3(FsobPath* path, u8 seg, u8 step, JGeometry:
         break;
     }
     }
-    out->set(x, y);
-}
-static inline void fsobSampleLbl(FsobPath* path, u8 seg, u8 step, f32& outX, f32& outY) {
+          out->set(x, y);
+  }
+ static inline void fsobSampleLbl(FsobPath* path, u8 seg, u8 step, f32& outX, f32& outY) {
      f32 x3, y3;
      f32 x1, y1;
      f32 x0, y0;
@@ -494,16 +494,41 @@ static inline void fsobSampleLbl(FsobPath* path, u8 seg, u8 step, f32& outX, f32
      return x * y;
  }
 
- extern "C" void fn_801E801C(char* p) {
+ extern "C" void Fsob_DrawTexturedQuad(char* p) {
     static f32 radius = -256.0f;
     if (*(s32*)(p + 0x248) == 0) {
         fn_801EA108(fn_801E9AFC(), p + 0xc, *(s16*)(p + 0x3bc), radius);
     }
 }
 
+#pragma opt_propagation off
+static inline void fsobCalcPointQ2(FsobPath* path, u8 seg, u8 step, const f32* px1, const f32* py1, const f32* px2, const f32* py2,
+                                   const f32* px0, const f32* py0, const f32* px3, const f32* py3, JGeometry::TVec2<f32>* out) {
+    f32 x, y;
+    switch (step) {
+    case 0: x = *px1; y = *py1; break;
+    case 16: x = *px2; y = *py2; break;
+    default: {
+        f32 x0, y0, x1, y1, x2, y2, x3, y3;
+        if (seg == 0) { x0 = *(const f32*)((const char*)path + 0x2b0); y0 = *(const f32*)((const char*)path + 0x2b4); }
+        else { x0 = *px0; y0 = *py0; }
+        x1 = *px1; y1 = *py1;
+        x2 = *px2; y2 = *py2;
+        if (seg == path->pointCount - 2) { x3 = x2; y3 = y2; }
+        else { x3 = *px3; y3 = *py3; }
+        f32 t = 0.0625f * (f32)step;
+        y = fn_801CD6D8(y0, y1, y2, y3, t);
+        x = fn_801CD6D8(x0, x1, x2, x3, t);
+        break;
+    }
+    }
+    out->set(x, y);
+}
 #pragma opt_common_subs off
-extern "C" void fn_801E8080(FsobPath* self) {
+extern "C" void Fsob_DrawBasePass(FsobPath* path) {
+    FsobPath* self = path;
     char* p = (char*)self;
+    f32 special;
     f32 length = 0.0f;
     f32 lastX, lastY;
     s32 steps;
@@ -511,7 +536,7 @@ extern "C" void fn_801E8080(FsobPath* self) {
     JGeometry::TVec2<f32> pos;
     u8 split = 0;
     f32 normal = *(f32*)((char*)fn_801E9AFC() + 0x178);
-    f32 special = *(f32*)((char*)fn_801E9AFC() + 0x17c);
+    special = *(f32*)((char*)fn_801E9AFC() + 0x17c);
     f32 tilt = normal;
     if (*(u8*)(p + 0x3b0) == 0 && *(f32*)(p + 0x3b4) == 0.0f) {
         fn_801EA344(fn_801E9AFC());
@@ -533,8 +558,8 @@ extern "C" void fn_801E8080(FsobPath* self) {
                 fsobCalcPointRaw2(self, seg, step, &pt);
                 f32 x = pt.x;
                 f32 y = pt.y;
-                f32 dx = x - pos.x;
-                f32 dy = y - pos.y;
+                const f32 dx = x - pos.x;
+                const f32 dy = y - pos.y;
                 if (seg == 0 && step == 1) { lastX = dx; lastY = dy; }
                 f32 ang = JMath::atanTable_.atan2Radian(dx, dy);
                 ang *= 10430.4f;
@@ -585,8 +610,8 @@ extern "C" void fn_801E8080(FsobPath* self) {
                 fsobCalcPointRaw2(self, seg, step, &pt);
                 f32 x = pt.x;
                 f32 y = pt.y;
-                f32 dx = x - pos.x;
-                f32 dy = y - pos.y;
+                const f32 dx = x - pos.x;
+                const f32 dy = y - pos.y;
                 f32 ang = JMath::atanTable_.atan2Radian(dx, dy);
                 ang *= 10430.4f;
                 s32 b = (s32)ang;
@@ -619,8 +644,8 @@ extern "C" void fn_801E8080(FsobPath* self) {
                 fsobCalcPointRaw2(self, seg, step, &pt);
                 f32 x = pt.x;
                 f32 y = pt.y;
-                f32 dx = x - pos.x;
-                f32 dy = y - pos.y;
+                const f32 dx = x - pos.x;
+                const f32 dy = y - pos.y;
                 if (seg == 0 && step == 1) { lastX = dx; lastY = dy; }
                 f32 ang = JMath::atanTable_.atan2Radian(dx, dy);
                 ang *= 10430.4f;
@@ -647,6 +672,7 @@ extern "C" void fn_801E8080(FsobPath* self) {
     }
 }
 #pragma opt_common_subs reset
+#pragma opt_propagation reset
 extern f32 lbl_8053F5F8;
 extern f32 lbl_8053F600;
 extern f32 lbl_8053F60C;

@@ -367,7 +367,7 @@ extern "C" void PaneState_Init(void* obj, void* pane);
 extern "C" const f32 lbl_80543BB8;
 extern "C" const f32 lbl_80543BA8;
 extern "C" void* lbl_804AF86C[];
-extern "C" char lbl_80529DEC[];
+extern "C" char gGameSharedState[];
 extern "C" void* __nw__FUl(u32 size);
 extern "C" void __ct__Q29JGeometry8TVec3_f_Fv();
 extern "C" void __construct_array(void* p, void* ctor, void* dtor, u32 size, u32 n);
@@ -392,7 +392,7 @@ extern "C" void* fn_8043395C(void* this_) {
 	__construct_array(self + 0x58, (void*)__ct__Q29JGeometry8TVec3_f_Fv, 0, 0xc, 2);
 
 	*(J2DScreen**)(self + 4) = new J2DScreen;
-	mgr = (u8*)lbl_80529DEC;
+	mgr = (u8*)gGameSharedState;
 	((J2DScreen*)*(void**)(self + 0x4))->setPriority("main_gba_window.blo", 0x01100000, *(JKRArchive**)(mgr + SHARED_STATE_OFFSET(0x20)));
 	*(void**)(self + 0x10) = load__20J2DAnmLoaderDataBaseFPCv(JKRFileLoader::getGlbResource("main_gba_window.btk", *(JKRFileLoader**)(mgr + SHARED_STATE_OFFSET(0x20))));
 	((J2DScreen*)*(void**)(self + 0x4))->setAnimation((J2DAnmTextureSRTKey*)*(void**)(self + 0x10));

@@ -63,7 +63,7 @@ struct BfinShared {
     u8 pad241[2];
     u8 mask;
 };
-extern "C" BfinShared lbl_80529DEC;
+extern "C" BfinShared gGameSharedState;
 
 struct BfinFlags {
     u8 pad[0xdc];
@@ -156,16 +156,16 @@ void Bfin::state6() {
     if (Pad_IsTriggered(gPadState, 0x1100, -1)) {
         fn_801367E0(gGameContext, 10);
         if (player != -1) {
-            lbl_80529DEC.wins[player]++;
-            lbl_80529DEC.mask = 0;
-            lbl_80529DEC.winner = player;
-            lbl_80529DEC.mask = 1 << player;
+            gGameSharedState.wins[player]++;
+            gGameSharedState.mask = 0;
+            gGameSharedState.winner = player;
+            gGameSharedState.mask = 1 << player;
         } else {
             s32 r = (s32)(3.0f * gGameContext->rnd.get_ufloat_1());
             if (r >= 3) {
                 r = 2;
             }
-            lbl_80529DEC.winner = r;
+            gGameSharedState.winner = r;
         }
         gMsgMgr->xe4 = 0;
         PlayMenuSound(gSoundMgr, 0xb, -1);
@@ -320,9 +320,9 @@ void Bfin::state0() {
             }
         }
         if (player >= 0) {
-            lbl_80529DEC.x1a8 = player;
+            gGameSharedState.x1a8 = player;
         } else {
-            lbl_80529DEC.x1a8 = 4;
+            gGameSharedState.x1a8 = 4;
         }
         s32 n = GetActorPool()->getCount();
         for (s32 j = 0; j < n; j++) {
@@ -332,7 +332,7 @@ void Bfin::state0() {
             }
         }
         fn_802D7440(GetAreaManager(), 0);
-        lbl_80529DEC.x240 = 1;
+        gGameSharedState.x240 = 1;
         state = 1;
     }
 }
@@ -363,7 +363,7 @@ extern "C" void fn_803D6D74(void* thisObj) {
 	*(u8*)(p + 0x242) = 0;
 	*(u8*)(p + 0x241) = 0;
 	*(u8*)(p + 0x11f) = 1;
-	*(s32*)((u8*)&lbl_80529DEC + SHARED_STATE_OFFSET(0x1a8)) = -1;
+	*(s32*)((u8*)&gGameSharedState + SHARED_STATE_OFFSET(0x1a8)) = -1;
 }
 
 // Emits this file's static initializer (__sinit_bfin_cpp): it has no source of its own.

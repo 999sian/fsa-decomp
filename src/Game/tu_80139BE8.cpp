@@ -3,7 +3,7 @@
 #include "Game/SinitPoolChain.h"
 
 extern unsigned char* gGameContext;
-extern unsigned char lbl_80529DEC[];
+extern unsigned char gGameSharedState[];
 extern void* lbl_8053AC98;
 extern "C" void fn_80136500(void*);
 extern "C" void Players_Update(void);
@@ -25,7 +25,7 @@ extern "C" void* fn_80235ACC(s32);
 
 static inline bool isStateLocked() {
     bool locked;
-    if (gGameContext[0x7f] != 0 && *(s32*)(lbl_80529DEC + SHARED_STAGE) == 9 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 3) {
+    if (gGameContext[0x7f] != 0 && *(s32*)(gGameSharedState + SHARED_STAGE) == 9 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 3) {
         locked = true;
     } else {
         locked = false;
@@ -35,13 +35,13 @@ static inline bool isStateLocked() {
 
 static inline void setStateWord(s32 off, void* v) {
     if (!isStateLocked()) {
-        *(void**)(lbl_80529DEC + off) = v;
+        *(void**)(gGameSharedState + off) = v;
     }
 }
 
 static inline void setStateByte(s32 off, u8 v) {
     if (!isStateLocked()) {
-        lbl_80529DEC[off] = v;
+        gGameSharedState[off] = v;
     }
 }
 
@@ -49,13 +49,13 @@ static inline void setUpdateWord(s32 off, void* value, unsigned char* player, un
     bool locked;
     if (player[0x7f] != 0 && *(s32*)(base + SHARED_STAGE) == 9 && *(s32*)(base + SHARED_STAGE_PART) == 3) locked = true;
     else locked = false;
-    if (!locked) *(void**)(lbl_80529DEC + off) = value;
+    if (!locked) *(void**)(gGameSharedState + off) = value;
 }
 static inline void setUpdateByte(s32 off, u8 value, unsigned char* player, unsigned char* base) {
     bool locked;
     if (player[0x7f] != 0 && *(s32*)(base + SHARED_STAGE) == 9 && *(s32*)(base + SHARED_STAGE_PART) == 3) locked = true;
     else locked = false;
-    if (!locked) lbl_80529DEC[off] = value;
+    if (!locked) gGameSharedState[off] = value;
 }
 
 struct VObj2 {
@@ -181,8 +181,8 @@ UPDATE_PLAYER_STATE:
     GetDemoState();
     DemoState_Update();
     *(s32*)(scene + 0x34) += 1;
-    u8* stateBase = lbl_80529DEC;
-    u8* playerStateSlot = lbl_80529DEC;
+    u8* stateBase = gGameSharedState;
+    u8* playerStateSlot = gGameSharedState;
     for (s32 playerIndex = 0; playerIndex < 4; playerIndex++) {
         void* playerValue = fn_80236100(playerIndex);
         if (gGameContext[0x7f] != 0 && *(s32*)(stateBase + SHARED_STAGE) == 9 && *(s32*)(stateBase + SHARED_STAGE_PART) == 3) {
@@ -234,7 +234,7 @@ UPDATE_PLAYER_STATE:
     u8* gameState = gGameContext;
     setUpdateWord(SHARED_STATE_OFFSET(0x1b0), *(void**)(gameState + GAME_CONTEXT_OFFSET(0xf8)), gameState, stateBase);
     setUpdateByte(SHARED_STATE_OFFSET(0x214), gameState[GAME_CONTEXT_OFFSET(0xfc)], gameState, stateBase);
-    u8 flags = lbl_80529DEC[SHARED_FLAG_OFFSET(0x24a)];
+    u8 flags = gGameSharedState[SHARED_FLAG_OFFSET(0x24a)];
     if ((flags & 1) == 0 && (flags & 2) == 0 && (flags & 4) == 0 && (flags & 8) == 0) {
         setUpdateByte(SHARED_STATE_OFFSET(0x215), 1, gameState, stateBase);
     } else {
@@ -255,7 +255,7 @@ extern "C" void fn_8019169C(void*);
 extern "C" void fn_8038D870(void);
 extern "C" unsigned char fn_803B8C90(void);
 extern unsigned char* gGameContext;
-extern unsigned char lbl_80529DEC[];
+extern unsigned char gGameSharedState[];
 extern "C" void fn_8013A1A4(unsigned char* p) {
     fn_8016EDB0(*(void**)(p + 0x24));
     fn_801F8E4C(*(void**)(p + 8));
@@ -273,13 +273,13 @@ extern "C" void fn_8013A1A4(unsigned char* p) {
     fn_8019169C(*(void**)(p + 0x20));
     fn_8038D870();
     *(void**)(p + 0x34) = 0;
-    lbl_80529DEC[SHARED_FLAG_OFFSET(0x240)] = 0;
-    *(short*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x1f4)) = 0;
-    *(short*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x1f6)) = 0;
-    *(short*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x1f8)) = 0;
-    *(short*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x1fa)) = 0;
-    lbl_80529DEC[SHARED_FLAG_OFFSET(0x24f)] = fn_803B8C90();
-    lbl_80529DEC[SHARED_FLAG_OFFSET(0x253)] = 0;
+    gGameSharedState[SHARED_FLAG_OFFSET(0x240)] = 0;
+    *(short*)(gGameSharedState + SHARED_STATE_OFFSET(0x1f4)) = 0;
+    *(short*)(gGameSharedState + SHARED_STATE_OFFSET(0x1f6)) = 0;
+    *(short*)(gGameSharedState + SHARED_STATE_OFFSET(0x1f8)) = 0;
+    *(short*)(gGameSharedState + SHARED_STATE_OFFSET(0x1fa)) = 0;
+    gGameSharedState[SHARED_FLAG_OFFSET(0x24f)] = fn_803B8C90();
+    gGameSharedState[SHARED_FLAG_OFFSET(0x253)] = 0;
 }
 
 extern unsigned char __vt__19ManagerSet_8013A27C[];
@@ -324,8 +324,8 @@ extern "C" void* __dt__19ManagerSet_8013A27CFv(unsigned char* managers, s16 dele
 		void* particleSystem = GetParticleSystem();
 		forceDeleteAllEmitter__17JPAEmitterManagerFv(*(void**)((char*)particleSystem + 0xc));
 
-		if (((u8*)lbl_80529DEC)[SHARED_FLAG_OFFSET(0x24b)] != 0) {
-			((u8*)lbl_80529DEC)[SHARED_FLAG_OFFSET(0x24b)] = 0;
+		if (((u8*)gGameSharedState)[SHARED_FLAG_OFFSET(0x24b)] != 0) {
+			((u8*)gGameSharedState)[SHARED_FLAG_OFFSET(0x24b)] = 0;
 		}
 
 		if (*(void**)(managers + 0x2c) != 0) {
@@ -390,13 +390,13 @@ extern "C" void* __dt__19ManagerSet_8013A27CFv(unsigned char* managers, s16 dele
 		}
 		*(void**)(managers + 0xc) = 0;
 
-		u8* gameState = (u8*)lbl_80529DEC;
+		u8* gameState = (u8*)gGameSharedState;
 		if (*(void**)(gameState + SHARED_SCENE_ARCHIVE) != 0) {
 			((ManagerDtorObj*)*(void**)(gameState + SHARED_SCENE_ARCHIVE))->v0C();
 			*(void**)(gameState + SHARED_SCENE_ARCHIVE) = 0;
 		}
 
-		gameState = (u8*)lbl_80529DEC;
+		gameState = (u8*)gGameSharedState;
 		if (*(void**)(gameState + SHARED_STATE_OFFSET(0x4c)) != 0) {
 			((ManagerDtorObj*)*(void**)(gameState + SHARED_STATE_OFFSET(0x4c)))->v0C();
 			*(void**)(gameState + SHARED_STATE_OFFSET(0x4c)) = 0;
@@ -470,8 +470,8 @@ extern "C" void* GameSystems_Create(u8* systems, JKRHeap* heap) {
         if (obj) obj = fn_8016F0BC(obj, heap);
         *(void**)(systems + 36) = obj;
     }
-    if ((*(s32*)(lbl_80529DEC + SHARED_STAGE) == 9 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 3) ||
-        (*(s32*)(lbl_80529DEC + SHARED_STAGE) == 8 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)) {
+    if ((*(s32*)(gGameSharedState + SHARED_STAGE) == 9 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 3) ||
+        (*(s32*)(gGameSharedState + SHARED_STAGE) == 8 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2)) {
         *(void**)(systems + 0x30) = create__10JKRExpHeapFUlP7JKRHeapb(0x86470, heap, false);
         if (*(void**)(systems + 0x30) == 0) {
             if (sExpHeapFailReported_init == 0) {

@@ -1,4 +1,3 @@
-/* identical to G4SJ01_sub_0202A1F8 (matched), with its names changed by decompdecomp */
 extern u32 D_03003898,D_03001424,D_0202FD5C[];
 extern u8 D_0202FD7C[];
 extern volatile u16 D_03002EA0[]; extern u16 D_03001430[],D_0202FD84[],D_0202FDA4[];

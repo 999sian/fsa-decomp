@@ -634,7 +634,7 @@ s32 fn_8023C36C(s32);
 u8 fn_8030B110(void*, s32, JGeometry::TVec3<f32>);
 u8 isSamePlayerGroup(s32, s32);
 s32 PlayerIndexToPadChannel(s32);
-s32 fn_8030A308(void*, s32);
+s32 Pad_IsGbaActive(void*, s32);
 s32 fn_8030A3B0(void*, s32);
 void SetField_0x98(void*, s32);
 u8 fn_80243C64(char*);
@@ -1475,7 +1475,7 @@ s32 fn_8024157C(char* p, s32 v) {
     U8(gHud, 0x255) |= (u8)(1 << S32(p, 0x4));
     return 1;
 }
-s32 fn_802415CC(char* p) {
+s32 Player_GetEquippedItemLevel(char* p) {
     s32 linked = S32(p, 0xd60);
     if (linked >= 0) {
         return fn_8023725C(linked);
@@ -1488,7 +1488,7 @@ s32 fn_802415CC(char* p) {
 FWD(802416C4, 802373EC, 0xc10)
 FWD(80241794, 802375B0, 0xc08)
 FWD(802417CC, 80237810, 0xbf8)
-BOOL fn_80241618(char* p, s32 a, s32 b) { return setItem(p, a, b); }
+BOOL Player_SetEquippedItem(char* p, s32 a, s32 b) { return setItem(p, a, b); }
 void fn_802416FC(char* p, s32 n) {
     s32 linked = S32(p, 0xd60);
     if (linked >= 0) {
@@ -1920,7 +1920,7 @@ void fn_80242DAC(char* player) {
     V3(player, WARP_POSITION) += V3(player, DRIFT_VELOCITY);
 }
 #pragma opt_common_subs on
-extern "C" u8 fn_80243194(char* p, s32 i) { return isSamePlayerGroup(S32(p, 0x4), i); }
+extern "C" u8 Player_IsInSameGroup(char* p, s32 i) { return isSamePlayerGroup(S32(p, 0x4), i); }
 BOOL fn_802431B8(char* p) {
     for (int i = 0; i < 4; i++) {
         if (fn_8023697C(i) >= 0 && ((u8(*)(s32, s32))isSamePlayerGroup)(fn_8023697C(i), S32(p, 0x4))) {
@@ -2609,7 +2609,7 @@ f32 fn_8024712C(char* p) {
 f32 fn_80247330(char* p) {
     return !padActive5(p) ? 0.0f : fn_80309FCC(gPadState, PlayerIndexToPadChannel(S32(p, 0x11ec)));
 }
-s32 fn_80247534(char* p) { return fn_8030A308(gPadState, PlayerIndexToPadChannel(S32(p, 0x11ec))); }
+s32 fn_80247534(char* p) { return Pad_IsGbaActive(gPadState, PlayerIndexToPadChannel(S32(p, 0x11ec))); }
 s32 fn_80247564(char* p) { return fn_8030A3B0(gPadState, PlayerIndexToPadChannel(S32(p, 0x11ec))); }
 s32 fn_80247594(char* p, s32 amount) {
     s32 linked = S32(p, 0xd60);
@@ -3445,12 +3445,119 @@ extern "C" char* fn_8008E328(s32);
 extern "C" void fn_80134FE0(void*, s32);
 extern const f32 lbl_80540044;
 #pragma opt_lifetimes off
+inline s32 countSharing7Into(char* p, s32& linked, s32& owner, s32& count, s32& i) {
+    count = 0;
+    for (i = 0; i < 4; ++i) {
+        if (i == S32(p, 4)) count++;
+        else if (IsPlayerLinked(i)) {
+            linked = S32(p, 0xd60);
+            if (linked >= 0) {
+                if (linked == GetPlayerLinkTargetIndex(i)) count++;
+            } else {
+                owner = S32(p, 4);
+                if (owner == GetPlayerLinkTargetIndex(i)) count++;
+            }
+        } else if (i == S32(p, 0xd60)) count++;
+    }
+    return count;
+}
+// The direct count and the mode check allocate their loop locals in different orders.
+inline s32 countSharing7(char* p, s32& linked) {
+    s32 owner, count, i;
+    return countSharing7Into(p, linked, owner, count, i);
+}
+inline s32 countModeSharing7(char* p, s32& linked) {
+    s32 count, i, owner;
+    return countSharing7Into(p, linked, owner, count, i);
+}
+inline s32 getMode7(char* p, s32& linked) {
+    if (countModeSharing7(p, linked) <= 1) return 5;
+    s32 target = S32(p, 0xd60);
+    if (target >= 0) return GetPlayerFormation(target);
+    return S32(p, 0x120c);
+}
+inline s32 countSharing8(char* p, s32& me, s32& c, s32& i) {
+    s32 linked;
+    c = 0;
+    for (i = 0; i < 4; i++) {
+        if (i == S32(p, 0x4)) {
+            c++;
+        } else if (IsPlayerLinked(i)) {
+            if ((linked = S32(p, 0xd60)) >= 0) {
+                if (linked == GetPlayerLinkTargetIndex(i)) {
+                    c++;
+                }
+            } else {
+                me = S32(p, 0x4);
+                if (me == GetPlayerLinkTargetIndex(i)) {
+                    c++;
+                }
+            }
+        } else if (i == S32(p, 0xd60)) {
+            c++;
+        }
+    }
+    return c;
+}
+inline s32 getMode8(char* p, s32& me, s32& c, s32& i) {
+    s32 linked;
+    if (countSharing8(p, me, c, i) <= 1) {
+        return 5;
+    }
+    if ((linked = S32(p, 0xd60)) >= 0) {
+        return GetPlayerFormation(linked);
+    }
+    return S32(p, 0x120c);
+}
+inline s32 linkRank8(char* p) {
+    s32 l;
+    s32 i;
+    s32 c;
+    if (S32(p, 0xd60) < 0) {
+        return 0;
+    }
+    c = 0;
+    for (i = 0; i < S32(p, 0x4); i++) {
+        l = S32(p, 0xd60);
+        if (l == GetPlayerLinkTargetIndex(i)) {
+            c++;
+        }
+    }
+    return c + 1;
+}
+// padActive6, with the count's variables shared with the turn check.
+inline bool padActive8(char* p) {
+    s32 me;
+    s32 c;
+    s32 i;
+    bool ok;
+    if (U8(p, 0xc80) == 0) {
+        ok = false;
+    } else if (U8(p, 0xcee) != 0) {
+        ok = false;
+    } else if (U8(p, 0x1215) != 0) {
+        ok = false;
+    } else if (U8(p, 0xca0) == 0) {
+        ok = false;
+    } else if (U8(p, 0xce9) == 0) {
+        ok = false;
+    } else {
+        ok = true;
+    }
+    if (!ok) {
+        return false;
+    }
+    if ((getMode8(p, me, c, i) == 4 && (me = linkIdx(p)) != linkRank8(p)) || U8(p, 0x11ea) == 0) {
+        return false;
+    }
+    return true;
+}
 extern "C" void fn_802490A8(char* p) {
     if (S32(p, 0x1220) > 0) return;
 
-    s32 owner;
+    s32 linked;
     s32 player = S32(p, 4);
-    if (getModeLO(p, owner) == 4) player = ResolveLinkedPlayerIndex(S32(p, 4));
+    if (getMode7(p, linked) == 4) player = ResolveLinkedPlayerIndex(S32(p, 4));
     if (fn_80230188(player)) return;
     if (fn_80236B50(player)) return;
     if (GetPlayerPosition(player)[2] > lbl_80540034) return;
@@ -3458,7 +3565,7 @@ extern "C" void fn_802490A8(char* p) {
     for (s32 i = 0; i < 4; ++i) {
         if (!((u8(*)(s32, s32))isSamePlayerGroup)(S32(p, 4), i)) continue;
         if (fn_8023E98C(i) && !((u8(*)(s32, s32))isSamePlayerGroup)(i, fn_8023EC54(i))) return;
-        if (fn_8022DEAC(i) && getMode6(p) != 4) return;
+        if (fn_8022DEAC(i) && getMode7(p, linked) != 4) return;
         if (fn_8022D930(i)) return;
         if (fn_8022D894(i)) return;
         if (fn_8022D75C(i)) return;
@@ -3475,8 +3582,8 @@ extern "C" void fn_802490A8(char* p) {
     if (U8(p, 0x121e) == 1) return;
 
     char* stick = fn_8008E328(PlayerIndexToPadChannel(S32(p, 0x11ec)));
-    if (S32(p, 0xd60) < 0 && countSharing3(p) >= 2 && PADF(Pad_GetTriggeredButtons, 0x40)) {
-        if (getMode6(p) == 5) {
+    if (S32(p, 0xd60) < 0 && countSharing7(p, linked) >= 2 && PADF(Pad_GetTriggeredButtons, 0x40)) {
+        if (getMode7(p, linked) == 5) {
             if (!U8(gGameContext, 0x7e)) fn_80134FE0(gGameContext, 1);
             S32(p, 0x1230) = Actor_CreateByID(GetActorPool(), 'FORM', PTR(p, 0x3b4), p + 8, S32(p, 4) & 3, -1, -1);
         } else {
@@ -3484,7 +3591,7 @@ extern "C" void fn_802490A8(char* p) {
         }
         return;
     }
-    if (!roomEnabled(p) && (!padActive6(p) ? 0 : PADF(Pad_GetHeldButtons, 0x40))) {
+    if (!roomEnabled(p) && (!padActive8(p) ? 0 : PADF(Pad_GetHeldButtons, 0x40))) {
         if ((!padActive6(p) ? 0 : PADF(Pad_GetTriggeredButtons, 8)) &&
             !(!padActive6(p) ? 0 : PADF(Pad_GetHeldButtons, 1)) &&
             !(!padActive6(p) ? 0 : PADF(Pad_GetHeldButtons, 2))) {
@@ -3517,7 +3624,7 @@ extern "C" void fn_802490A8(char* p) {
             break;
         }
     }
-    if (!(u8)fn_8030A308(gPadState, PlayerIndexToPadChannel(S32(p, 0x11ec))) && stick && !blocked &&
+    if (!(u8)Pad_IsGbaActive(gPadState, PlayerIndexToPadChannel(S32(p, 0x11ec))) && stick && !blocked &&
         F32(stick, 0x60) > lbl_80540044) {
         s16 angle = *(s16*)(stick + 0x64);
         if (angle < -0x7000 || angle >= 0x7000) Player_SetFormation(p, 2, 1);
@@ -3770,107 +3877,6 @@ inline s32 countSharing50090R(const char* p, s32& linked, s32& me) {
     return c;
 }
 
-inline s32 countSharing7(char* p, s32& linked) {
-    s32 me;
-    s32 c;
-    s32 i;
-    c = 0;
-    for (i = 0; i < 4; i++) {
-        if (i == S32(p, 0x4)) {
-            c++;
-        } else if (IsPlayerLinked(i)) {
-            if ((linked = S32(p, 0xd60)) >= 0) {
-                if (linked == GetPlayerLinkTargetIndex(i)) {
-                    c++;
-                }
-            } else {
-                me = S32(p, 0x4);
-                if (me == GetPlayerLinkTargetIndex(i)) {
-                    c++;
-                }
-            }
-        } else if (i == S32(p, 0xd60)) {
-            c++;
-        }
-    }
-    return c;
-}
-inline s32 countSharing8(char* p, s32& me, s32& c, s32& i) {
-    s32 linked;
-    c = 0;
-    for (i = 0; i < 4; i++) {
-        if (i == S32(p, 0x4)) {
-            c++;
-        } else if (IsPlayerLinked(i)) {
-            if ((linked = S32(p, 0xd60)) >= 0) {
-                if (linked == GetPlayerLinkTargetIndex(i)) {
-                    c++;
-                }
-            } else {
-                me = S32(p, 0x4);
-                if (me == GetPlayerLinkTargetIndex(i)) {
-                    c++;
-                }
-            }
-        } else if (i == S32(p, 0xd60)) {
-            c++;
-        }
-    }
-    return c;
-}
-inline s32 getMode8(char* p, s32& me, s32& c, s32& i) {
-    s32 linked;
-    if (countSharing8(p, me, c, i) <= 1) {
-        return 5;
-    }
-    if ((linked = S32(p, 0xd60)) >= 0) {
-        return GetPlayerFormation(linked);
-    }
-    return S32(p, 0x120c);
-}
-inline s32 linkRank8(char* p) {
-    s32 l;
-    s32 i;
-    s32 c;
-    if (S32(p, 0xd60) < 0) {
-        return 0;
-    }
-    c = 0;
-    for (i = 0; i < S32(p, 0x4); i++) {
-        l = S32(p, 0xd60);
-        if (l == GetPlayerLinkTargetIndex(i)) {
-            c++;
-        }
-    }
-    return c + 1;
-}
-// padActive6, with the count's variables shared with the turn check.
-inline bool padActive8(char* p) {
-    s32 me;
-    s32 c;
-    s32 i;
-    bool ok;
-    if (U8(p, 0xc80) == 0) {
-        ok = false;
-    } else if (U8(p, 0xcee) != 0) {
-        ok = false;
-    } else if (U8(p, 0x1215) != 0) {
-        ok = false;
-    } else if (U8(p, 0xca0) == 0) {
-        ok = false;
-    } else if (U8(p, 0xce9) == 0) {
-        ok = false;
-    } else {
-        ok = true;
-    }
-    if (!ok) {
-        return false;
-    }
-    if ((getMode8(p, me, c, i) == 4 && (me = linkIdx(p)) != linkRank8(p)) || U8(p, 0x11ea) == 0) {
-        return false;
-    }
-    return true;
-}
 // Shows the magnifying lens around the player on the TV while L is held, as long as fewer than two
 // players share this player's formation. A player in room 8 is shown at its area offset and one in a
 // later room at the position kept at +0xcb0. The menu sound plays on the frame L is pressed.
@@ -3902,7 +3908,7 @@ void Player_UpdateMagnifyingLens(char* player) {
     buttonL = !padActive6(player) ? 0 : Pad_GetTriggeredButtons(gPadState, PlayerIndexToPadChannel(S32(player, 0x11ec)), BUTTON_L);
     if (!buttonL) return;
     // Both calls only read a GBA link flag; the result is ignored.
-    if ((u8)fn_8030A308(gPadState, PlayerIndexToPadChannel(S32(player, 0x11ec)))) fn_8030381C(S32(player, 4));
+    if ((u8)Pad_IsGbaActive(gPadState, PlayerIndexToPadChannel(S32(player, 0x11ec)))) fn_8030381C(S32(player, 4));
     if (S32(player, 0x3b4) >= 8) fn_8030381C(S32(player, 4));
     PlayMenuSound(gSoundMgr, MAGNIFYING_LENS_SOUND, (s8)S32(player, 4));
 }
@@ -4366,7 +4372,7 @@ void Player_UpdateSoundSources(char* player) {
         if (S32(player, 0xD60) >= 0) {
             goto updatePosition;
         }
-        if ((u8)fn_8030A308(gPadState, PlayerIndexToPadChannel(S32(player, 0x11EC))) && fn_8030381C(S32(player, 0x4))) {
+        if ((u8)Pad_IsGbaActive(gPadState, PlayerIndexToPadChannel(S32(player, 0x11EC))) && fn_8030381C(S32(player, 0x4))) {
             fn_803037D4(S32(player, 0x4), 6);
             goto updatePosition;
         }
@@ -4639,7 +4645,7 @@ void fn_8024EE24(char* p) {
                     lbl_8053ACD8[S32(p, 0x4)] = 0;
                 }
                 if ((S32(p, 0x11dc) & 0x1f) == 0xf) {
-                    if ((u8)fn_8030A308(gPadState, PlayerIndexToPadChannel(S32(p, 0x11ec))) && fn_8030381C(S32(p, 0x4))) {
+                    if ((u8)Pad_IsGbaActive(gPadState, PlayerIndexToPadChannel(S32(p, 0x11ec))) && fn_8030381C(S32(p, 0x4))) {
                         fn_803037D4(S32(p, 0x4), 5);
                     } else {
                         if (S32(p, 0x3b4) >= 8) {
@@ -4673,7 +4679,7 @@ s32 fn_8024EFA0(char* p, u8 v) {
     return 0;
 }
 void fn_8024EFF8(char* p, u32 se) {
-    if ((u8)fn_8030A308(gPadState, PlayerIndexToPadChannel(S32(p, 0x11ec))) && fn_8030381C(S32(p, 0x4))) {
+    if ((u8)Pad_IsGbaActive(gPadState, PlayerIndexToPadChannel(S32(p, 0x11ec))) && fn_8030381C(S32(p, 0x4))) {
         if (se == 4) {
             fn_803037D4(S32(p, 0x4), 4);
             return;
@@ -4699,7 +4705,7 @@ extern "C" s32 fn_802D7948(void*);
 // Route a player sound to eligible handhelds or play it through the room's sound handle.
 extern "C" void PlayPlayerSound(char* player, s32 soundId) {
     if ((soundId == 0x20024 || soundId == 0x2002b) && fn_8022B244()) soundId = 0x20046;
-    if ((u8)fn_8030A308(gPadState, PlayerIndexToPadChannel(S32(player, 0x11ec))) &&
+    if ((u8)Pad_IsGbaActive(gPadState, PlayerIndexToPadChannel(S32(player, 0x11ec))) &&
         (U8(gGameContext, 0x82) & (u8)(1 << S32(player, 4))) && fn_8030381C(S32(player, 4))) {
         if (soundId == 0x20034) {
             fn_803037D4(S32(player, 4), 12);
@@ -5794,7 +5800,7 @@ void Player_PreUpdate(char* p) {
                 case 0:
                     if (S32(p, 0xd38) == 0xc0) {
                         ScreenEffects_Start(PTR(gGraphicsMgr, 0x30), S32(p, 0x3b4), p + 0x8, 1);
-                        if ((u8)fn_8030A308(gPadState, PlayerIndexToPadChannel(S32(p, 0x11ec)))) {
+                        if ((u8)Pad_IsGbaActive(gPadState, PlayerIndexToPadChannel(S32(p, 0x11ec)))) {
                             fn_8030381C(S32(p, 0x4));
                         }
                         if (S32(p, 0x3b4) >= 8) {
@@ -5808,7 +5814,7 @@ void Player_PreUpdate(char* p) {
                 case 1:
                     if (S32(p, 0xd38) == 0xe0) {
                         ScreenEffects_Start(PTR(gGraphicsMgr, 0x30), S32(p, 0x3b4), p + 0x8, 1);
-                        if ((u8)fn_8030A308(gPadState, PlayerIndexToPadChannel(S32(p, 0x11ec)))) {
+                        if ((u8)Pad_IsGbaActive(gPadState, PlayerIndexToPadChannel(S32(p, 0x11ec)))) {
                             fn_8030381C(S32(p, 0x4));
                         }
                         if (S32(p, 0x3b4) >= 8) {
@@ -5822,7 +5828,7 @@ void Player_PreUpdate(char* p) {
                 case 2:
                     if (S32(p, 0xd38) == 0xf8) {
                         ScreenEffects_Start(PTR(gGraphicsMgr, 0x30), S32(p, 0x3b4), p + 0x8, 1);
-                        if ((u8)fn_8030A308(gPadState, PlayerIndexToPadChannel(S32(p, 0x11ec)))) {
+                        if ((u8)Pad_IsGbaActive(gPadState, PlayerIndexToPadChannel(S32(p, 0x11ec)))) {
                             fn_8030381C(S32(p, 0x4));
                         }
                         if (S32(p, 0x3b4) >= 8) {
@@ -5836,7 +5842,7 @@ void Player_PreUpdate(char* p) {
                 case 3:
                     if (S32(p, 0xd38) == 0x108) {
                         ScreenEffects_Start(PTR(gGraphicsMgr, 0x30), S32(p, 0x3b4), p + 0x8, 1);
-                        if ((u8)fn_8030A308(gPadState, PlayerIndexToPadChannel(S32(p, 0x11ec)))) {
+                        if ((u8)Pad_IsGbaActive(gPadState, PlayerIndexToPadChannel(S32(p, 0x11ec)))) {
                             fn_8030381C(S32(p, 0x4));
                         }
                         if (S32(p, 0x3b4) >= 8) {
@@ -5916,7 +5922,7 @@ void fn_802544B0(char* p) {
     S32(p, 0xc7c) = 0;
 }
 extern u8 gSaveSlots[];
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 extern "C" void* lbl_8053AD70;
 extern const f32 lbl_80540048;
 extern const f32 lbl_80540058;
@@ -6041,7 +6047,7 @@ void fn_80254744(char* p) {
             S32(p, 0xd60) = -1;
             S32(p, 0x11ec) = S32(p, 0x4);
         } else {
-            s32 v = S32(lbl_80529DEC, SHARED_STATE_OFFSET(0x64));
+            s32 v = S32(gGameSharedState, SHARED_STATE_OFFSET(0x64));
             if (v < 0 || v >= 3) {
                 S32(p, 0xd60) = 0;
             } else {

@@ -13,6 +13,7 @@
 #undef PSVECMag
 #undef Vec
 #include "Game/Actor.h"
+#include "Game/ExtendingPlatform.h"
 #include "Game/ItemBase.h"
 
 extern "C" void fn_802F745C(void* a, void* b, void* c, DrawRec* d);
@@ -170,75 +171,75 @@ extern "C" void fn_802896A8(Actor* lift)
     }
 }
 
-extern "C" void fn_80289A88(Actor* this_) {
-    u8* self = (u8*)this_;
+extern "C" void ExtendingPlatform_Update(Actor* actor) {
+    // Resize the platform and carry players by the shift in its center.
+    ExtendingPlatform* self = (ExtendingPlatform*)actor;
 
-    if ((u8)this_->v11()) {
-        if (self[0x244] == 0) {
-            Actor_PlaySound(this_, 0x30041, 0);
+    if ((u8)actor->v11()) {
+        if (self->extending == 0) {
+            Actor_PlaySound(actor, PLATFORM_TOGGLE_SOUND, 0);
         }
-        self[0x244] = 1;
-    } else if ((*(u32*)(self + 0x90) & 0x7f) == 0) {
-        if (self[0x244] == 1) {
-            Actor_PlaySound(this_, 0x30041, 0);
+        self->extending = 1;
+    } else if ((self->field_90 & 0x7f) == 0) {
+        if (self->extending == 1) {
+            Actor_PlaySound(actor, PLATFORM_TOGGLE_SOUND, 0);
         }
-        self[0x244] = 0;
+        self->extending = 0;
     }
 
-    if (self[0x244] != 0) {
-        if ((s32)((*(u32*)(self + 0x90) >> 12) & 0x1f) < 2) {
-            *(f32*)(self + 0x238) += 1.0f;
-            if (*(f32*)(self + 0x238) >= (f32)(s32)(((*(u32*)(self + 0x90) >> 17) & 0x1f) << 4)) {
-                *(f32*)(self + 0x238) = (f32)(s32)(((*(u32*)(self + 0x90) >> 17) & 0x1f) << 4);
+    if (self->extending != 0) {
+        if ((s32)((self->field_90 >> 12) & 0x1f) < 2) {
+            self->width += 1.0f;
+            if (self->width >= (f32)(s32)(((self->field_90 >> 17) & 0x1f) << 4)) {
+                self->width = (f32)(s32)(((self->field_90 >> 17) & 0x1f) << 4);
             }
         } else {
-            *(f32*)(self + 0x23c) += 1.0f;
-            if (*(f32*)(self + 0x23c) >= (f32)(s32)(((*(u32*)(self + 0x90) >> 17) & 0x1f) << 4)) {
-                *(f32*)(self + 0x23c) = (f32)(s32)(((*(u32*)(self + 0x90) >> 17) & 0x1f) << 4);
+            self->height += 1.0f;
+            if (self->height >= (f32)(s32)(((self->field_90 >> 17) & 0x1f) << 4)) {
+                self->height = (f32)(s32)(((self->field_90 >> 17) & 0x1f) << 4);
             }
         }
     } else {
-        if ((s32)((*(u32*)(self + 0x90) >> 12) & 0x1f) < 2) {
-            *(f32*)(self + 0x238) -= 1.0f;
-            if (*(f32*)(self + 0x238) <= 0.0f) {
-                *(f32*)(self + 0x238) = 0.0f;
+        if ((s32)((self->field_90 >> 12) & 0x1f) < 2) {
+            self->width -= 1.0f;
+            if (self->width <= 0.0f) {
+                self->width = 0.0f;
             }
         } else {
-            *(f32*)(self + 0x23c) -= 1.0f;
-            if (*(f32*)(self + 0x23c) <= 0.0f) {
-                *(f32*)(self + 0x23c) = 0.0f;
+            self->height -= 1.0f;
+            if (self->height <= 0.0f) {
+                self->height = 0.0f;
             }
         }
     }
 
-    JGeometry::TVec3f oldC;
-    tuBoxCenter2((JGeometry::TBox2f*)(self + 0x60), oldC);
-    s32 dir = (u16)(*(u32*)(self + 0x90) >> 12) & 0x1f;
-    switch (dir) {
-    case 0:
-        tuSetBox(self, 0.0f, 3.0f, *(f32*)(self + 0x238), *(f32*)(self + 0x23c) - 3.0f);
+    JGeometry::TVec3f oldCenter;
+    tuBoxCenter2((JGeometry::TBox2f*)((u8*)self + 0x60), oldCenter);
+    s32 direction = (u16)(self->field_90 >> 12) & 0x1f;
+    switch (direction) {
+    case PLATFORM_POS_X:
+        tuSetBox((u8*)self, 0.0f, 3.0f, self->width, self->height - 3.0f);
         break;
-    case 1:
-        tuSetBox(self, -*(f32*)(self + 0x238), 3.0f, 0.0f, *(f32*)(self + 0x23c) - 3.0f);
+    case PLATFORM_NEG_X:
+        tuSetBox((u8*)self, -self->width, 3.0f, 0.0f, self->height - 3.0f);
         break;
-    case 2:
-        tuSetBox(self, 3.0f, 0.0f, *(f32*)(self + 0x238) - 3.0f, *(f32*)(self + 0x23c));
+    case PLATFORM_POS_Y:
+        tuSetBox((u8*)self, 3.0f, 0.0f, self->width - 3.0f, self->height);
         break;
-    case 3:
-        tuSetBox(self, 3.0f, -*(f32*)(self + 0x23c), *(f32*)(self + 0x238) - 3.0f, 0.0f);
+    case PLATFORM_NEG_Y:
+        tuSetBox((u8*)self, 3.0f, -self->height, self->width - 3.0f, 0.0f);
         break;
     }
 
-    u8* t = *(u8**)(self + 0x240);
-    JGeometry::TVec3f newC;
-    tuBoxCenter2((JGeometry::TBox2f*)(self + 0x60), newC);
-    ((JGeometry::TVec2<f32>*)(self + 0x230))->set(*(f32*)(self + 0x238) / *(u16*)(t + 2),
-                                                  *(f32*)(self + 0x23c) / *(u16*)(t + 4));
+    PlatformTexture* texture = self->texture;
+    JGeometry::TVec3f newCenter;
+    tuBoxCenter2((JGeometry::TBox2f*)((u8*)self + 0x60), newCenter);
+    self->scale.set(self->width / texture->width, self->height / texture->height);
 
-    for (s32 i = 0; i < 4; i++) {
-        if (tuCheckHit4(self, i, *(s32*)(self + 0x4))) {
-            if (!(newC - oldC).isZero()) {
-                Player_ApplyPlatformMove(i, newC - oldC);
+    for (s32 player = 0; player < 4; player++) {
+        if (tuCheckHit4((u8*)self, player, (s32)self->mRoom)) {
+            if (!(newCenter - oldCenter).isZero()) {
+                Player_ApplyPlatformMove(player, newCenter - oldCenter);
             }
         }
     }

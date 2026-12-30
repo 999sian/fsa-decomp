@@ -1,0 +1,1 @@
+void G4SE01_InitSound(void){G4SE01_sub_0202D1DC((void*)0x020300C4); G4SE01_sub_0202CF90(); G4SE01_sub_0202CE70();}

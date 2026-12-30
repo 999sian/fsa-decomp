@@ -113,7 +113,7 @@ struct Unk80441A1CVt {
     virtual void m9(s32);
 };
 extern "C" u8 lbl_8048FAF0[];
-extern "C" u8 lbl_80529DEC[];
+extern "C" u8 gGameSharedState[];
 extern "C" void* gMsgMgr;
 extern "C" void* __nw__FUl(unsigned long size);
 extern "C" void __ct__9J2DScreenFv(void* self);
@@ -475,7 +475,7 @@ extern "C" void* fn_8044243C(void* this_) {
         __ct__9J2DScreenFv(screen);
     }
     *(void**)(self + 4) = screen;
-    setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(self + 4), (const char*)lbl_8048FAF0, 0x1100000, *(void**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x20)));
+    setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(self + 4), (const char*)lbl_8048FAF0, 0x1100000, *(void**)(gGameSharedState + SHARED_STATE_OFFSET(0x20)));
 
     void* res = *(void**)((char*)gMsgMgr + MSG_FONT_OFFSET);
     ((J2DScreenObjVt*)((J2DScreenSearchVt*)*(void**)(self + 4))->search(0x5477743031LL))->m37(res);

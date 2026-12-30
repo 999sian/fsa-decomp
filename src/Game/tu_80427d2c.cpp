@@ -2663,6 +2663,7 @@ extern "C" void fn_8042CC50(u32 param_1, u32 param_2, u32 param_3)
     fn_8042CD24();
 }
 
+#ifdef __MWERKS__
 // Restore the quantization registers saved by fn_8042CD38 before THP decoding.
 extern "C" void fn_8042CD24() {
     register u32 gqr5 = lbl_8053AE68;
@@ -2672,6 +2673,7 @@ extern "C" void fn_8042CD24() {
         mtspr GQR6, gqr6
     }
 }
+#endif
 
 extern "C" u32 __mfspr(u32);
 extern "C" void __mtspr(u32, u32);
@@ -3363,8 +3365,8 @@ extern "C" u32 fn_8042E734() { return fn_8042B054((ReadThreadObj*)lbl_8053AE7C);
 
 #pragma dont_inline on
 extern "C" void* fn_8042E780(void* o);
-extern u8 lbl_80529DEC[];
-extern "C" void* fn_8042E758() { return fn_8042E780(lbl_80529DEC); }
+extern u8 gGameSharedState[];
+extern "C" void* fn_8042E758() { return fn_8042E780(gGameSharedState); }
 #pragma dont_inline off
 
 #pragma dont_inline on

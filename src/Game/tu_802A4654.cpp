@@ -258,7 +258,7 @@ extern "C" bool fn_80230188(s32 i);
 extern "C" void Hud_ShowMessage(void*, s32, s32, s32);
 extern "C" u8* gHud;
 extern "C" void* gSoundMgr;
-extern "C" u8 lbl_80529DEC[];
+extern "C" u8 gGameSharedState[];
 static inline void setGoalPos(Goal* goal, JGeometry::TVec3f& pos, s32 i) {
     pos.x = goal->mPos.x + (f32)sGoalOffsX[goal->mType][i];
     pos.y = goal->mPos.y + (f32)sGoalOffsY[goal->mType][i];
@@ -427,9 +427,9 @@ void GOAL::update() {
         goal->mTimer--;
         if (goal->mTimer == 0) {
             if (goal->mDrop != 0 && gGameContext[0x7e] == 1) {
-                s32 r = RandomInt(100);
+                int r = RandomInt(100);
                 u32 tag = 'CRTL';
-                s32 param = 0;
+                int param = 0;
                 if (r < 33) {
                     tag = 'RUPY';
                     param = 0x1c0007;
@@ -505,7 +505,7 @@ void GOAL::update() {
                     }
                 }
                 for (i = 0; i < 4; i++) {
-                    s32 player = goal->mPlayer[i];
+                    int player = goal->mPlayer[i];
                     if ((bool)(gGameContext[0x82] & (u8)(1 << player)) == true) {
                         fn_802382D0(player, 0);
                     }
@@ -707,74 +707,76 @@ void GOAL::update() {
             goal->mState = 7;
         }
         break;
-    case 7:
-        goal->mTimer--;
-        pos.z = goal->mPos.z;
+    case 7: {
+        GOAL* actor = this;
+        actor->mTimer--;
+        pos.z = actor->mPos.z;
         for (i = 0; i < 4; i++) {
             setGoalPos(goal, pos, i);
-            SpawnParticleEffect(goal->mRoom, &pos, 1.0f, sGoalClearEffects[goal->mPlayer[i]][0], 1, 0, 0, 0, 1);
-            SpawnParticleEffect(goal->mRoom, &pos, 1.0f, sGoalClearEffects[goal->mPlayer[i]][1], 1, 0, 0, 0, 1);
-            SpawnParticleEffect(goal->mRoom, &pos, 1.0f, sGoalClearEffects[goal->mPlayer[i]][2], 1, 0, 0, 0, 1);
-            SpawnParticleEffect(goal->mRoom, &pos, 1.0f, sGoalClearEffects[goal->mPlayer[i]][3], 1, 0, 0, 0, 1);
+            SpawnParticleEffect(actor->mRoom, &pos, 1.0f, sGoalClearEffects[actor->mPlayer[i]][0], 1, 0, 0, 0, 1);
+            SpawnParticleEffect(actor->mRoom, &pos, 1.0f, sGoalClearEffects[actor->mPlayer[i]][1], 1, 0, 0, 0, 1);
+            SpawnParticleEffect(actor->mRoom, &pos, 1.0f, sGoalClearEffects[actor->mPlayer[i]][2], 1, 0, 0, 0, 1);
+            SpawnParticleEffect(actor->mRoom, &pos, 1.0f, sGoalClearEffects[actor->mPlayer[i]][3], 1, 0, 0, 0, 1);
         }
-        goal->mFadeDelay = goal->frames(30);
+        actor->mFadeDelay = actor->frames(30);
         PlayPlayerSoundByIndex(0, 0x20023);
-        goal->mState = 8;
+        actor->mState = 8;
         break;
+    }
     case 8:
     case 9:
-        goal->mFadeDelay--;
-        if (goal->mFadeDelay == 0) {
+        this->mFadeDelay--;
+        if (this->mFadeDelay == 0) {
             for (i = 0; i < 4; i++) {
-                SetPlayerPoseAtPosition(goal->mPlayer[i], &goal->mPlayerPos[i], 0x121, 0xff, -0x80, -0x80, 1);
+                SetPlayerPoseAtPosition(this->mPlayer[i], &this->mPlayerPos[i], 0x121, 0xff, -0x80, -0x80, 1);
             }
-            goal->mState = 9;
+            this->mState = 9;
         }
-        goal->mTimer--;
-        if (goal->mTimer == 0) {
-            goal->mState = 10;
-            goal->mTimer = goal->frames(120);
+        this->mTimer--;
+        if (this->mTimer == 0) {
+            this->mState = 10;
+            this->mTimer = this->frames(120);
         }
         break;
     case 10:
-        goal->mTimer--;
-        if (goal->mTimer == 0) {
+        this->mTimer--;
+        if (this->mTimer == 0) {
             fn_801367E0(gGameContext, 10);
             GOAL_ON_END();
         }
         break;
     }
 
-    if (goal->mState >= 2 && goal->mFairyCount != 0) {
-        goal->mFairyTimer--;
-        if (goal->mFairyTimer == 0) {
-            JGeometry::TVec3f fairyPos(goal->mPos.x + (f32)sGoalOffsX[goal->mType][goal->mFairySlot],
-                                       goal->mPos.y + (f32)sGoalOffsY[goal->mType][goal->mFairySlot], 0.0f);
-            Actor_Spawn(GetActorPool(), 'FARY', goal->mRoom, &fairyPos, 0x30);
-            goal->mFairyCount--;
-            if (goal->mFairyCount == 0) {
-                Hud_ShowMessage(gHud, 0x33a, 0, lbl_80529DEC[SHARED_FLAG_OFFSET(0x24f)]);
+    if (this->mState >= 2 && this->mFairyCount != 0) {
+        this->mFairyTimer--;
+        if (this->mFairyTimer == 0) {
+            JGeometry::TVec3f fairyPos(this->mPos.x + (f32)sGoalOffsX[this->mType][this->mFairySlot],
+                                       this->mPos.y + (f32)sGoalOffsY[this->mType][this->mFairySlot], 0.0f);
+            Actor_Spawn(GetActorPool(), 'FARY', this->mRoom, &fairyPos, 0x30);
+            this->mFairyCount--;
+            if (this->mFairyCount == 0) {
+                Hud_ShowMessage(gHud, 0x33a, 0, gGameSharedState[SHARED_FLAG_OFFSET(0x24f)]);
             }
-            goal->mFairySlot++;
-            if (goal->mFairySlot >= 4) {
-                goal->mFairySlot = 0;
+            this->mFairySlot++;
+            if (this->mFairySlot >= 4) {
+                this->mFairySlot = 0;
             }
-            goal->mFairyTimer = goal->frames(20);
+            this->mFairyTimer = this->frames(20);
         }
     }
 
-    goal->mAnimTimer--;
-    if (goal->mAnimTimer == 0) {
-        goal->mAnimTimer = goal->frames(9);
-        goal->mAnimFrame++;
-        if (goal->mAnimFrame > 2) {
-            goal->mAnimFrame = 0;
+    this->mAnimTimer--;
+    if (this->mAnimTimer == 0) {
+        this->mAnimTimer = this->frames(9);
+        this->mAnimFrame++;
+        if (this->mAnimFrame > 2) {
+            this->mAnimFrame = 0;
         }
     }
 
-    if (goal->mState >= 4) {
-        f32 x = goal->mPos.x + (f32)sGoalCamOffs[goal->mType][0];
-        f32 y = goal->mPos.y + (f32)sGoalCamOffs[goal->mType][1];
+    if (this->mState >= 4) {
+        f32 x = this->mPos.x + (f32)sGoalCamOffs[this->mType][0];
+        f32 y = this->mPos.y + (f32)sGoalCamOffs[this->mType][1];
         u8* cam = *(u8**)(gGraphicsMgr + 0x24);
         if (cam[0x7f5] == 0) {
             cam[0x7f4] = 1;
@@ -784,16 +786,16 @@ void GOAL::update() {
         }
     }
 
-    if (goal->mIdleDelay == 0 && goal->mIdleOn == 0) {
-        pos.z = goal->mPos.z;
+    if (this->mIdleDelay == 0 && this->mIdleOn == 0) {
+        pos.z = this->mPos.z;
         for (i = 0; i < 4; i++) {
             setGoalPos(goal, pos, i);
-            goal->mIdleEmitA[i] = SpawnParticleEffect(goal->mRoom, &pos, 1.0f, 0x200, 1, 0, 0, 0, 1);
-            goal->mIdleEmitB[i] = SpawnParticleEffect(goal->mRoom, &pos, 1.0f, 0x201, 1, 0, 0, 0, 1);
+            this->mIdleEmitA[i] = SpawnParticleEffect(this->mRoom, &pos, 1.0f, 0x200, 1, 0, 0, 0, 1);
+            this->mIdleEmitB[i] = SpawnParticleEffect(this->mRoom, &pos, 1.0f, 0x201, 1, 0, 0, 0, 1);
         }
-        goal->mIdleOn = 1;
+        this->mIdleOn = 1;
     } else {
-        goal->mIdleDelay--;
+        this->mIdleDelay--;
     }
 }
 #pragma opt_lifetimes reset

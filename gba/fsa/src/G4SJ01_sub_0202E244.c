@@ -1,4 +1,3 @@
-/* identical to G4SE01_sub_0202DEC4 (matched), with its names changed by decompdecomp */
 typedef struct {u32 a,b;u8 *src;u32 d;u16 e;u32 f,g;u8 h,i,j,k;u16 l,m;u8 n[12];u8 *ptr;u32 o;u8 pad[12];u16 q,r;u8 s,t,u,v,w,x,y,z,aa,ab,ac,ad;} State;
 void G4SJ01_sub_0202E244(State *p,u8 *src,u32 a){
 if(!p)return;

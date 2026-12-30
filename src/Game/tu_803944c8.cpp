@@ -30,7 +30,7 @@ struct MsgResourceAccess {
     virtual void* get(u32,const char*);
 };
 extern void* MsgDraw_vtable[];
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 
 
 static inline f32 msgRandomUnit() {
@@ -1059,13 +1059,13 @@ extern "C" void* fn_803973E8(u8* p, void* font, s32 player, const char* name) {
     (*(u8*)(p+0x3b2))=0;(*(u8*)(p+0x3b3))=0;(*(u8*)(p+0x3b4))=0;(*(f32*)(p+0xa4))=0.0f;(*(f32*)(p+0xa8))=0.0f;(*(f32*)(p+0xac))=0.0f;
     *(void**)(p+0x3bc)=new MsgCursorInit((s8)player,p+0xa4);
     (*(J2DScreen**)(p+0x20))=new J2DScreen;
-    (*(J2DScreen**)(p+0x20))->setPriority(r+0x670,0x1100000,*(JKRArchive**)(lbl_80529DEC+SHARED_STATE_OFFSET(0x20)));
+    (*(J2DScreen**)(p+0x20))->setPriority(r+0x670,0x1100000,*(JKRArchive**)(gGameSharedState+SHARED_STATE_OFFSET(0x20)));
     (*(J2DScreen**)(p+0x24))=new J2DScreen;
-    (*(J2DScreen**)(p+0x24))->setPriority(r+0x680,0x1100000,*(JKRArchive**)(lbl_80529DEC+SHARED_STATE_OFFSET(0x20)));
+    (*(J2DScreen**)(p+0x24))->setPriority(r+0x680,0x1100000,*(JKRArchive**)(gGameSharedState+SHARED_STATE_OFFSET(0x20)));
     (*(J2DScreen**)(p+0x28))=new J2DScreen;
-    (*(J2DScreen**)(p+0x28))->setPriority(r+0x694,0x1100000,*(JKRArchive**)(lbl_80529DEC+SHARED_STATE_OFFSET(0x20)));
+    (*(J2DScreen**)(p+0x28))->setPriority(r+0x694,0x1100000,*(JKRArchive**)(gGameSharedState+SHARED_STATE_OFFSET(0x20)));
     (*(J2DScreen**)(p+0x2c))=new J2DScreen;
-    (*(J2DScreen**)(p+0x2c))->setPriority(r+0x6a8,0x1100000,*(JKRArchive**)(lbl_80529DEC+SHARED_STATE_OFFSET(0x20)));
+    (*(J2DScreen**)(p+0x2c))->setPriority(r+0x6a8,0x1100000,*(JKRArchive**)(gGameSharedState+SHARED_STATE_OFFSET(0x20)));
     image=GetSharedArchiveResource('TIMG',r+0x6b8);
     *(J2DPicture**)(p+0x30)=new J2DPicture(image);
     image=GetSharedArchiveResource('TIMG',r+0x6cc);
@@ -4508,7 +4508,7 @@ extern void* gMsgMgr;
 extern void* gGameContext;
 extern void* gHud;
 extern u8 gSaveSlots[];
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 
 
 
@@ -4757,8 +4757,8 @@ u8 fn_803A313C(void* p) { return *(u8*)((char*)p + 0x1aa); }
 void fn_803A3144(void) { fn_80138B7C(gGameContext); }
 u8 fn_803A3168(s32 a, s32 b) { return fn_802D7E5C(GetAreaManager(), a, b); }
 void fn_803A31AC(s32 a, s32 b, s32 c) { fn_802D7EB0(GetAreaManager(), a, b, c); }
-s32 fn_803A3200(void) { return *(s32*)(lbl_80529DEC + SHARED_STAGE_PART); }
-s32 fn_803A3210(void) { return *(s32*)(lbl_80529DEC + SHARED_STAGE); }
+s32 fn_803A3200(void) { return *(s32*)(gGameSharedState + SHARED_STAGE_PART); }
+s32 fn_803A3210(void) { return *(s32*)(gGameSharedState + SHARED_STAGE); }
 s32 fn_803A3220(void* p) { return *(s32*)((char*)p + 0x280); }
 void fn_803A3228(s32 a, s32 b, s32 c) { fn_8043D874(gHud, a, b, c); }
 }

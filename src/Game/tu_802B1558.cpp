@@ -3,7 +3,7 @@
 #include "JSystem/JUtility/JUTVideo.h"
 #include "Game/SinitPoolChain.h"
 
-extern "C" void fn_8008D8E4(void);
+extern "C" void JUTGamePad_disableRumbleAndRecalibrate(void);
 extern "C" void LCDisable(void);
 extern "C" OSThread* GXGetCurrentGXThread(void);
 extern "C" void GXSetCurrentGXThread(void);
@@ -14,12 +14,12 @@ extern "C" char gSaveCardManager[];
 
 extern "C" char lbl_804A8578[];
 extern "C" void* lbl_8053ACA8;
-extern "C" u8 lbl_80529DEC[];
+extern "C" u8 gGameSharedState[];
 extern "C" void __dl__FPv(void*);
 
 extern "C" void fn_802B1558(void) {
     JUTXfb::getManager()->clearIndex();
-    fn_8008D8E4();
+    JUTGamePad_disableRumbleAndRecalibrate();
     VIWaitForRetrace();
     VIWaitForRetrace();
     OSThread* thread = GXGetCurrentGXThread();
@@ -44,53 +44,35 @@ extern "C" void fn_802B1558(void) {
 }
 
 extern "C" s32 DVDCheckDisk(void);
-extern "C" void fn_8008E364(u32);
-extern "C" void fn_80139994(void);
+extern "C" void JUTGamePad_CRumble_setEnabled(u32);
+extern "C" void Game_ResetCallback(void);
 extern "C" u8 JUTGamePad_sResetOccurred;
-extern "C" u32 lbl_8053A93C;
+extern "C" u32 JUTGamePad_sResetCallback;
 extern "C" u32 lbl_8053A940;
 extern "C" void* lbl_8053AAF0;
 extern "C" void* gPadState;
 extern "C" u8 lbl_8053ACD4[4];
 extern "C" u32 PlayerIndexToPadChannel(s32);
-extern "C" u8 fn_8030A308(void*, u32);
-struct ResetByte {
-    u8 mValue;
-    ResetByte& operator=(const ResetByte& other) {
-        mValue = other.mValue;
-        return *this;
-    }
-};
-
-// What is kept at 0x80700000 over a reset.
-struct ResetData {
-    ResetByte mBytes[32];
-};
-
-struct ResetGameInfo {
-    u8 m000[0x216];
-    ResetData mResetData;
-
-    ResetByte& getResetByte(int i) { return mResetData.mBytes[i]; }
-};
+extern "C" u8 Pad_IsGbaActive(void*, u32);
+#include "Game/ResetData.h"
 
 static inline void markReset(u8* ptr) {
-    lbl_80529DEC[0x221] = 1;
+    gGameSharedState[0x221] = 1;
     ptr[6] = 1;
 }
 static inline void saveResetBytes() {
     for (int i = 0; i < 32; ++i) {
-        u8& b = lbl_80529DEC[i + 0x216];
+        u8& b = gGameSharedState[i + 0x216];
         *(u8*)(i - 0x7f900000) = b;
     }
 }
 #pragma opt_strength_reduction off
 #pragma opt_common_subs off
-// fn_802B1BE0's body, as fn_802B1610 inlines it.
+// fn_802B1BE0's body, as ResetPad_HandleReset inlines it.
 static inline void resetSystem(int reset, u32 code, u8 forceMenu) {
     __PADDisableRecalibration(0);
     JUTXfb::getManager()->clearIndex();
-    fn_8008D8E4();
+    JUTGamePad_disableRumbleAndRecalibrate();
     VIWaitForRetrace();
     VIWaitForRetrace();
     OSThread* thread = GXGetCurrentGXThread();
@@ -110,9 +92,9 @@ static inline void resetSystem(int reset, u32 code, u8 forceMenu) {
     VIWaitForRetrace();
     while (*(s32*)(gSaveCardManager + 0x1fcc) != 0) VIWaitForRetrace();
     LCDisable();
-    lbl_80529DEC[0x21b] = 0xa5;
+    gGameSharedState[0x21b] = 0xa5;
     for (int i = 0; i < 32; ++i) {
-        ResetByte& b = ((ResetGameInfo*)lbl_80529DEC)->getResetByte(i);
+        ResetByte& b = ((ResetGameInfo*)gGameSharedState)->getResetByte(i);
         *(u8*)(i - 0x7f900000) = b.mValue;
     }
     OSResetSystem(reset, code, forceMenu);
@@ -126,25 +108,25 @@ struct ResetPad {
     u8 m07;
 
     void setReset() {
-        lbl_80529DEC[0x221] = 1;
+        gGameSharedState[0x221] = 1;
         m06 = 1;
     }
     void setChannel(int channel) {
         if (channel >= 0 && channel <= 3) {
-            lbl_80529DEC[0x222] = channel;
+            gGameSharedState[0x222] = channel;
             m07 = channel;
         } else {
-            lbl_80529DEC[0x222] = 0xff;
+            gGameSharedState[0x222] = 0xff;
             m07 = 0xff;
         }
     }
     // The four flags are kept both in the game info and in the pad object.
     void setDone() {
-        lbl_80529DEC[0x21f] = 1;
+        gGameSharedState[0x21f] = 1;
         m04 = 1;
     }
     void setAllReady() {
-        lbl_80529DEC[0x220] = 1;
+        gGameSharedState[0x220] = 1;
         m05 = 1;
     }
     static ResetPad* get() { return (ResetPad*)lbl_8053ACA8; }
@@ -152,64 +134,65 @@ struct ResetPad {
 static inline void setResetPort(ResetPad* pad, u8 channel) {
     int port = channel;
     if (port >= 0 && port <= 3) {
-        lbl_80529DEC[0x222] = port;
+        gGameSharedState[0x222] = port;
         pad->m07 = port;
     } else {
-        lbl_80529DEC[0x222] = 0xff;
+        gGameSharedState[0x222] = 0xff;
         pad->m07 = 0xff;
     }
 }
 #pragma opt_common_subs on
 #pragma opt_strength_reduction off
-extern "C" void fn_802B1610(u8* self, s32 channel) {
-    if (lbl_80529DEC[0x21f]) return;
+extern "C" void ResetPad_HandleReset(ResetPad* pad, s32 channel) {
+    // Process a reset request, check activePlayers GBA players, and preserve the reset data across reboot.
+    if (gGameSharedState[RESET_DONE_OFFSET]) return;
     __PADDisableRecalibration(0);
-    if (channel == -1) {
-        fn_8008D8E4();
-        fn_8008E364(0xf0000000);
+    if (channel == RESET_NO_CHANNEL) {
+        JUTGamePad_disableRumbleAndRecalibrate();
+        JUTGamePad_CRumble_setEnabled(RESET_ALL_PADS);
     } else {
-        if ((s32)lbl_80529DEC[0x221] != 0) {
+        if ((s32)gGameSharedState[RESET_REQUESTED_OFFSET] != 0) {
             JUTGamePad_sResetOccurred = 0;
-            lbl_8053A93C = (u32)fn_80139994;
+            JUTGamePad_sResetCallback = (u32)Game_ResetCallback;
             lbl_8053A940 = 0;
             return;
         }
         ResetPad::get()->setReset();
         setResetPort(ResetPad::get(), channel);
-        fn_8008D8E4();
-        fn_8008E364(0xf0000000);
+        JUTGamePad_disableRumbleAndRecalibrate();
+        JUTGamePad_CRumble_setEnabled(RESET_ALL_PADS);
     }
     if (!DVDCheckDisk()) {
         resetSystem(1, 0x80000000, 0);
     }
-    if (lbl_80529DEC[0x238] != 0xff) {
-        lbl_80529DEC[0x223] = 1;
-        for (int i = 0; i < 32; ++i) {
-            ResetByte& b = ((ResetGameInfo*)lbl_80529DEC)->getResetByte(i);
-            *(u8*)(i - 0x7f900000) = b.mValue;
+    if (gGameSharedState[0x238] != 0xff) {
+        gGameSharedState[0x223] = 1;
+        for (int i = 0; i < RESET_DATA_SIZE; ++i) {
+            ResetByte& resetByte = ((ResetGameInfo*)gGameSharedState)->getResetByte(i);
+            *(u8*)(i + RESET_DATA_ADDRESS) = resetByte.mValue;
         }
         resetSystem(0, 0, 0);
     }
-    if (((u8*)lbl_8053AAF0)[0x78] < 4) lbl_80529DEC[0x224] = 1;
+    if (((u8*)lbl_8053AAF0)[0x78] < 4) gGameSharedState[0x224] = 1;
     ResetPad::get()->setDone();
     if (((u8*)lbl_8053AAF0)[0x79]) {
-        u8* tbl;
-        int active = 0;
-        int ready = 0;
-        int i = 0;
-        for (tbl = lbl_8053ACD4; i < 4; i++, tbl++) {
-            if (fn_8030A308(gPadState, PlayerIndexToPadChannel(i)) == 1) {
-                active++;
-                if (!*tbl) ready++;
+        u8* playerFlag;
+        int activePlayers = 0;
+        int readyPlayers = 0;
+        int player = 0;
+        for (playerFlag = lbl_8053ACD4; player < 4; player++, playerFlag++) {
+            if (Pad_IsGbaActive(gPadState, PlayerIndexToPadChannel(player)) == 1) {
+                activePlayers++;
+                if (!*playerFlag) readyPlayers++;
             }
         }
-        if (active == ready) {
-            ((ResetPad*)self)->setAllReady();
+        if (activePlayers == readyPlayers) {
+            pad->setAllReady();
         }
     }
-    for (int i = 0; i < 32; ++i) {
-        ResetByte& b = ((ResetGameInfo*)lbl_80529DEC)->getResetByte(i);
-        *(u8*)(i - 0x7f900000) = b.mValue;
+    for (int i = 0; i < RESET_DATA_SIZE; ++i) {
+        ResetByte& resetByte = ((ResetGameInfo*)gGameSharedState)->getResetByte(i);
+        *(u8*)(i + RESET_DATA_ADDRESS) = resetByte.mValue;
     }
 }
 // Copies the 32-byte reset block to 0x80700000, where it survives the reset.
@@ -227,7 +210,7 @@ static inline void copyResetBytes(u32 dst, u8* src, int size) {
 }
 static inline void saveResetBlock() {
     for (int i = 0; i < 32; ++i) {
-        ResetByte& byte = ((ResetGameInfo*)lbl_80529DEC)->getResetByte(i);
+        ResetByte& byte = ((ResetGameInfo*)gGameSharedState)->getResetByte(i);
         *(u8*)(i - 0x7f900000) = byte.mValue;
     }
 }
@@ -237,7 +220,7 @@ static inline void saveResetBlock() {
 extern "C" void fn_802B1BE0(s32 param_1, int reset, u32 code, u8 forceMenu) {
     __PADDisableRecalibration(0);
     JUTXfb::getManager()->clearIndex();
-    fn_8008D8E4();
+    JUTGamePad_disableRumbleAndRecalibrate();
     VIWaitForRetrace();
     VIWaitForRetrace();
     OSThread* thread = GXGetCurrentGXThread();
@@ -257,16 +240,16 @@ extern "C" void fn_802B1BE0(s32 param_1, int reset, u32 code, u8 forceMenu) {
     VIWaitForRetrace();
     while (*(s32*)(gSaveCardManager + 0x1fcc) != 0) VIWaitForRetrace();
     LCDisable();
-    lbl_80529DEC[0x21b] = 0xa5;
+    gGameSharedState[0x21b] = 0xa5;
     for (int i = 0; i < 32; ++i) {
-        ResetByte& b = ((ResetGameInfo*)lbl_80529DEC)->getResetByte(i);
+        ResetByte& b = ((ResetGameInfo*)gGameSharedState)->getResetByte(i);
         *(u8*)(i - 0x7f900000) = b.mValue;
     }
     OSResetSystem(reset, code, forceMenu);
     for (;;) VIWaitForRetrace();
 }
 extern "C" u32 fn_802B1D60(void) {
-    u32 v = lbl_80529DEC[0x222];
+    u32 v = gGameSharedState[0x222];
     if (v > 3) {
         v = -1;
     }
@@ -274,20 +257,20 @@ extern "C" u32 fn_802B1D60(void) {
 }
 
 extern "C" u32 fn_802B1D7C(void) {
-    return lbl_80529DEC[0x221] != 0;
+    return gGameSharedState[0x221] != 0;
 }
 
 extern "C" void fn_802B1D98(u8* p) {
-    lbl_80529DEC[0x221] = 0;
+    gGameSharedState[0x221] = 0;
     p[6] = 0;
 }
 
 extern "C" u32 fn_802B1DB0(void) {
-    return lbl_80529DEC[0x220] != 0;
+    return gGameSharedState[0x220] != 0;
 }
 
 extern "C" u32 fn_802B1DCC(void) {
-    return lbl_80529DEC[0x21f] != 0;
+    return gGameSharedState[0x21f] != 0;
 }
 
 #pragma opt_lifetimes reset
@@ -296,12 +279,12 @@ extern "C" u32 fn_802B1DCC(void) {
 #pragma opt_strength_reduction off
 #pragma opt_common_subs off
 extern "C" void fn_802B1DE8(u8* p) {
-    lbl_80529DEC[0x21f] = 0;
-    lbl_80529DEC[0x220] = 0;
+    gGameSharedState[0x21f] = 0;
+    gGameSharedState[0x220] = 0;
     p[4] = 0;
     p[5] = 0;
     for (int i = 0; i < 32; ++i) {
-        ResetByte& b = ((ResetGameInfo*)lbl_80529DEC)->getResetByte(i);
+        ResetByte& b = ((ResetGameInfo*)gGameSharedState)->getResetByte(i);
         *(u8*)(i - 0x7f900000) = b.mValue;
     }
 }

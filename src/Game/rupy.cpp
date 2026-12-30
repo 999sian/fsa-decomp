@@ -907,7 +907,7 @@ extern const f32 lbl_80541DF0;
 extern const f32 lbl_80541DF4;
 extern const f32 lbl_80541DF8;
 extern const f32 lbl_80541E18;
-extern "C" u8 fn_801F6758(void* pos, f32 margin, s32 room);
+extern "C" u8 IsOutsideAreaBounds(void* pos, f32 margin, s32 room);
 extern "C" void fn_8032B7C0(void* p);
 extern "C" u8 Actor_ResolveTerrainCollision(void* a, s32 b, s32 c);
 extern "C" void ApproachClamped(void* v, f32 a, f32 b, f32 c);
@@ -925,7 +925,7 @@ static inline f32 rupyRandomRange(f32 range) {
 }
 // Whether the actor is outside its area by more than margin.
 static inline u8 rupyIsOutside(u8* actor, f32 margin) {
-    return fn_801F6758(actor + 0xc, margin, *(s32*)(actor + 4));
+    return IsOutsideAreaBounds(actor + 0xc, margin, *(s32*)(actor + 4));
 }
 // Turns a 16-bit angle by an angle in radians.
 static inline u16 rupyTurnBy(u16 facing, f32 radians) {

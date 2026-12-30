@@ -10,7 +10,7 @@ static u8 saveData0[0x1d4c] ATTRIBUTE_ALIGN(32);
 static u8 saveData1[0x1d4c] ATTRIBUTE_ALIGN(32);
 
 extern "C" u8 lbl_8051E2C0[];
-extern "C" u8 lbl_80529DEC[];
+extern "C" u8 gGameSharedState[];
 extern "C" u8 gSaveCardManager[];
 extern "C" char lbl_80476578[];
 extern "C" void* GetSharedArchiveResource(u32 tag, char* name);
@@ -84,8 +84,8 @@ extern "C" s32 fn_803BAE68(CARDFileInfo* fileInfo) {
             return result;
         }
     }
-    *(u8*)(lbl_80529DEC + 0x244) = buf[3];
-    *(u8*)(lbl_80529DEC + 0x246) = buf[4];
+    *(u8*)(gGameSharedState + 0x244) = buf[3];
+    *(u8*)(gGameSharedState + 0x246) = buf[4];
     return 0;
 }
 
@@ -520,6 +520,7 @@ extern "C" s32 fn_803BBF08(SaveCardFile* file, void* src, s32 unused, s32 size) 
     s32 result;
     OSCalendarTime cal;
     CARDStat stat;
+    CARDStat status;
     bool valid;
     u32 chk0;
     u32 chk1;
@@ -536,7 +537,7 @@ extern "C" s32 fn_803BBF08(SaveCardFile* file, void* src, s32 unused, s32 size) 
     if (result != 0) {
         return result;
     }
-    CARDGetStatus(gSaveCardManager[0x1ff4], (&file->info)->fileNo, &stat);
+    CARDGetStatus(gSaveCardManager[0x1ff4], file->info.fileNo, &stat);
     if (!(stat.iconAddr == 0 && stat.commentAddr == 0x1c00 && (stat.bannerFormat & 3) == 1 &&
         !(stat.bannerFormat & 4) && (stat.iconFormat & 3) == 1 &&
         (stat.iconFormat >> 2 & 3) == 0 && (stat.iconFormat >> 4 & 3) == 0 &&
@@ -572,9 +573,9 @@ extern "C" s32 fn_803BBF08(SaveCardFile* file, void* src, s32 unused, s32 size) 
     memcpy((u8*)buf1 + 0xa, src, length);
     memcpy((u8*)buf0 + 0x262, saveData0, 0x1d4c);
     memcpy((u8*)buf1 + 0x262, saveData1, 0x1d4c);
-    ((u8*)buf0)[2] = ((u8*)buf1)[2] = lbl_80529DEC[0x245];
-    ((u8*)buf0)[3] = ((u8*)buf1)[3] = lbl_80529DEC[0x244];
-    ((u8*)buf0)[4] = ((u8*)buf1)[4] = lbl_80529DEC[0x246];
+    ((u8*)buf0)[2] = ((u8*)buf1)[2] = gGameSharedState[0x245];
+    ((u8*)buf0)[3] = ((u8*)buf1)[3] = gGameSharedState[0x244];
+    ((u8*)buf0)[4] = ((u8*)buf1)[4] = gGameSharedState[0x246];
 
     {
         chk0 = 0;
@@ -646,8 +647,8 @@ extern "C" s32 fn_803BBF08(SaveCardFile* file, void* src, s32 unused, s32 size) 
         }
     }
     {
-        CARDStat status;
-        CARDGetStatus(gSaveCardManager[0x1ff4], (&file->info)->fileNo, &status);
+
+        CARDGetStatus(gSaveCardManager[0x1ff4], file->info.fileNo, &status);
         status.iconAddr = 0;
         status.commentAddr = 0x1c00;
         CARDSetBannerFormat(&status, 1);
@@ -668,7 +669,7 @@ extern "C" s32 fn_803BBF08(SaveCardFile* file, void* src, s32 unused, s32 size) 
         CARDSetIconSpeed(&status, 6, 0);
         CARDSetIconFormat(&status, 7, 0);
         CARDSetIconSpeed(&status, 7, 0);
-        CARDSetStatus(gSaveCardManager[0x1ff4], (&file->info)->fileNo, &status);
+        CARDSetStatus(gSaveCardManager[0x1ff4], file->info.fileNo, &status);
     }
     return result;
 }

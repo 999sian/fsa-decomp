@@ -64,7 +64,7 @@ extern const f32 lbl_805424B0;
 #pragma auto_inline off
 extern const f32 lbl_805424B4;
 extern const f32 lbl_805424B8;
-extern "C" u8 fn_801F6758(void*, f32, s32);
+extern "C" u8 IsOutsideAreaBounds(void*, f32, s32);
 #pragma opt_common_subs off
 #pragma opt_propagation on
 extern "C" void fn_80348B40(u8* p) {
@@ -197,8 +197,8 @@ extern "C" void fn_80348B40(u8* p) {
         if (I(p,0x234)<=0) I(p,0x234)=8;
         break;
     case 4:
-        if (fn_801F6758(p+0xc,lbl_80542498,I(p,4))
-            && fn_801F6758(p+0xc,lbl_80542498,I(p,4))==1) B(p,0x262)=1;
+        if (IsOutsideAreaBounds(p+0xc,lbl_80542498,I(p,4))
+            && IsOutsideAreaBounds(p+0xc,lbl_80542498,I(p,4))==1) B(p,0x262)=1;
         break;
     }
     I(p,0x238)--;

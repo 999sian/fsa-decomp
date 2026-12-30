@@ -82,6 +82,29 @@ extern const f32 lbl_805418D4;
 extern const f32 lbl_805418D8;
 extern const f32 lbl_805418DC;
 extern const f32 lbl_805418E0;
+
+static inline f32 ftglSquareDistance(register const Vec* a, register const Vec* b) {
+#ifdef __MWERKS__
+    register f32 axy, bxy, ayz, byz;
+    // clang-format off
+    __asm {
+        psq_l   ayz, 4(a), 0, 0
+        psq_l   byz, 4(b), 0, 0
+        ps_sub  ayz, ayz, byz
+        psq_l   axy, 0(a), 0, 0
+        psq_l   bxy, 0(b), 0, 0
+        ps_sub  bxy, axy, bxy
+        ps_mul  ayz, ayz, ayz
+        ps_madd bxy, bxy, bxy, ayz
+        ps_sum0 bxy, bxy, ayz, ayz
+    }
+    // clang-format on
+    return bxy;
+#else
+    return PSVECSquareDistance(a, b);
+#endif
+}
+
 // Turns the players in the room towards the boss and returns the nearest one.
 static inline s32 ftglPickTarget(char* p) {
     int n;
@@ -111,7 +134,7 @@ static inline s32 ftglPickTarget(char* p) {
         room = *(s32*)(p + 0x4);
         s32 r = GetPlayerRoom(id);
         if (r == room) {
-            f32 d = PSVECSquareDistance((Vec*)(p + 0xc), GetPlayerPosition(id));
+            f32 d = ftglSquareDistance((Vec*)(p + 0xc), GetPlayerPosition(id));
             if (d < bestD) {
                 bestD = d;
                 best = id;

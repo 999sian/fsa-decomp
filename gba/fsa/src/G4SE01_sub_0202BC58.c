@@ -1,4 +1,4 @@
-void G4SE01_sub_0202B718(void);
+void G4SE01_FillVramTilePairs(void);
 void G4SE01_sub_0202BC58(const u32 *src, int x, int y, u8 lower)
 {
   int i;
@@ -19,4 +19,3 @@ void G4SE01_sub_0202BC58(const u32 *src, int x, int y, u8 lower)
   }
 
 }
-

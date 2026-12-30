@@ -1,15 +1,15 @@
 extern int D_03005B50,D_03005B60;
-extern u8 *D_03005B54,*D_03005C38;
+extern u8 *gLowerWindowTopTiles,*gLowerWindowBottomTiles;
 extern u8 D_03005C34,D_03005BC0,D_0203BCA0[];
 extern u8 D_03005B70[],D_03005C00[],D_03005BD0[],D_03005BA0[];
-void G4SJ01_sub_0202F3E8(void*,void*,int);
+void G4SJ01_CpuFastSet(void*,void*,int);
 #define A D_03005B70
 #define B D_03005C00
 #define X D_03005BD0
 #define Y D_03005BA0
 #define M D_03005C34
-#define L D_03005B54
-#define R D_03005C38
+#define L gLowerWindowTopTiles
+#define R gLowerWindowBottomTiles
 #define CLEAR for(i=0;i<32;i++){A[i]=0;B[i]=0;}
 #define ADV if(((u32)L&511)>479)L+=544;else L+=32;if(((u32)R&511)>479)R+=544;else R+=32;D_03005B60++;CLEAR
 #define PAIR(buf,x,y,z,w) { \
@@ -48,12 +48,12 @@ case 13:for(i=0;i<32;i++){SINGLE(X,8) SINGLE(Y,8)}break;
 case 14:for(i=0;i<32;i++){SINGLE(X,2) SINGLE(Y,2)}break;
 }
 for(i=0;i<8;i++){W(A)|=W(X)<<(shift*4);W(B)|=W(Y)<<(shift*4);}
-G4SJ01_sub_0202F3E8(A,L,8);G4SJ01_sub_0202F3E8(B,R,8);
+G4SJ01_CpuFastSet(A,L,8);G4SJ01_CpuFastSet(B,R,8);
 if(shift>=1&&shift<=7){
 u8 *p=L,*q=R;
 for(i=0;i<8;i++){W(A)=W(X)>>((8-shift)*4);W(B)=W(Y)>>((8-shift)*4);}
-if(((u16)p&511)>479)p+=544;else p+=32;if(((u16)q&511)>479)q+=544;else q+=32;
-G4SJ01_sub_0202F3E8(A,p,8);G4SJ01_sub_0202F3E8(B,q,8);
+if(((u16)(u32)p&511)>479)p+=544;else p+=32;if(((u16)(u32)q&511)>479)q+=544;else q+=32;
+G4SJ01_CpuFastSet(A,p,8);G4SJ01_CpuFastSet(B,q,8);
 if(D_03005B50==6||D_03005B50==7){L=p;R=q;CLEAR D_03005B60++;}
 }else{CLEAR}
 D_03005B50+=10;D_03005B50%=8;

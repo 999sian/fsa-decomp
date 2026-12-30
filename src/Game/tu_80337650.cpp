@@ -4,7 +4,7 @@
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JGeometry/Box.h"
 #include "JSystem/JMath/JMath.h"
-extern "C" u8 fn_801F6758(void* pos, u32 room, f32 r);
+extern "C" u8 IsOutsideAreaBounds(void* pos, u32 room, f32 r);
 extern "C" void Players_RegisterArea(f32* box, u32 room, s32 id);
 extern "C" u8 fn_8023A30C(void);
 extern "C" void Players_OfferInteractionInArea(f32* box, u32 room, s32 id, s32 a, s32 b);
@@ -621,7 +621,7 @@ extern "C" void fn_80338570(u8* self) {
     if (*(u8*)(self + 0x268) == 1) {
         *(s32*)(self + 0x230) = 2;
         *(s32*)(self + 0x254) = 0;
-        if (fn_801F6758(self + 0x278, *(u32*)(self + 4), 0.0f) == 0) {
+        if (IsOutsideAreaBounds(self + 0x278, *(u32*)(self + 4), 0.0f) == 0) {
             *(s32*)(self + 0x230) = 1;
             *(JGeometry::TVec3f*)(self + 0xc) = *(JGeometry::TVec3f*)(self + 0x278);
         }

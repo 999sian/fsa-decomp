@@ -217,7 +217,7 @@ extern "C" void setPriority__9J2DScreenFPCcUlP10JKRArchive(void* pane, const cha
 extern "C" void PaneState_Init(void* a, void* b);
 extern "C" u8 lbl_804AF86C[];
 extern "C" u8 lbl_8048FBC4[];
-extern "C" u8 lbl_80529DEC[];
+extern "C" u8 gGameSharedState[];
 extern "C" void* fn_80443760(void* this_) {
     void* screen;
     void* obj;
@@ -230,7 +230,7 @@ extern "C" void* fn_80443760(void* this_) {
         __ct__9J2DScreenFv(screen);
     }
     *(void**)(self + 4) = screen;
-    setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(self + 4), (const char*)lbl_8048FBC4, 0x1100000, *(void**)(lbl_80529DEC + SHARED_SCENE_ARCHIVE));
+    setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(self + 4), (const char*)lbl_8048FBC4, 0x1100000, *(void**)(gGameSharedState + SHARED_SCENE_ARCHIVE));
 
     obj = __nw__FUl(0x2c);
     if (obj != 0) {

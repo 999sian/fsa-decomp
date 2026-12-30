@@ -15,7 +15,7 @@ struct FSAStackObj {
 };
 
 extern "C" {
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 extern const _GXRenderModeObj lbl_8048C1B8;
 extern const _GXRenderModeObj lbl_8048C17C;
 extern u8 gSaveCardManager[];
@@ -27,7 +27,7 @@ void OSSetSaveRegion(void*, void*);
 u32 OSGetResetCode(void);
 u32 OSGetProgressiveMode(void);
 void init__9JFWSystemFv(void);
-void fn_8008E364(u32);
+void JUTGamePad_CRumble_setEnabled(u32);
 void fn_8008CF54(void*, s32);
 void fn_803BA980(void*);
 void* fn_8045A080(void*);
@@ -76,37 +76,37 @@ void main(void)
     JFWSystem::CSetUpParam::fifoBufSize = 0x40000;
 
     for (saveByte = 0; saveByte < 32; ++saveByte) {
-        lbl_80529DEC[0x216 + saveByte] = *(u8*)(0x80700000 + saveByte);
+        gGameSharedState[0x216 + saveByte] = *(u8*)(0x80700000 + saveByte);
     }
 
     OSSetSaveRegion((void*)0x80700000, (void*)0x8070001F);
 
-    u8* savedSettings = lbl_80529DEC;
+    u8* savedSettings = gGameSharedState;
     if (*(u16*)&savedSettings[0x216] != 0xA759 || *(u16*)&savedSettings[0x218] != 0xDC96) {
         *(u16*)&savedSettings[0x216] = 0xA759;
-        *(u16*)&lbl_80529DEC[0x218] = 0xDC96;
-        lbl_80529DEC[0x21a] = 0;
-        lbl_80529DEC[0x21b] = 0;
-        lbl_80529DEC[0x21c] = 0;
-        lbl_80529DEC[0x21d] = 0;
-        lbl_80529DEC[0x21e] = 0;
-        lbl_80529DEC[0x21f] = 0;
-        lbl_80529DEC[0x220] = 0;
-        lbl_80529DEC[0x221] = 0;
-        lbl_80529DEC[0x222] = 0xff;
-        lbl_80529DEC[0x223] = 0;
-        lbl_80529DEC[0x225] = 0;
-        lbl_80529DEC[0x226] = 0;
+        *(u16*)&gGameSharedState[0x218] = 0xDC96;
+        gGameSharedState[0x21a] = 0;
+        gGameSharedState[0x21b] = 0;
+        gGameSharedState[0x21c] = 0;
+        gGameSharedState[0x21d] = 0;
+        gGameSharedState[0x21e] = 0;
+        gGameSharedState[0x21f] = 0;
+        gGameSharedState[0x220] = 0;
+        gGameSharedState[0x221] = 0;
+        gGameSharedState[0x222] = 0xff;
+        gGameSharedState[0x223] = 0;
+        gGameSharedState[0x225] = 0;
+        gGameSharedState[0x226] = 0;
     }
     if (OSGetResetCode() == 0) {
-        lbl_80529DEC[0x221] = 0;
-        lbl_80529DEC[0x222] = 0xff;
-        lbl_80529DEC[0x223] = 0;
-        lbl_80529DEC[0x225] = 0;
-        lbl_80529DEC[0x226] = 0;
+        gGameSharedState[0x221] = 0;
+        gGameSharedState[0x222] = 0xff;
+        gGameSharedState[0x223] = 0;
+        gGameSharedState[0x225] = 0;
+        gGameSharedState[0x226] = 0;
     }
 
-    if (lbl_80529DEC[0x226] == 1) {
+    if (gGameSharedState[0x226] == 1) {
         if (OSGetProgressiveMode() == 1) {
             JFWSystem::CSetUpParam::renderMode = &lbl_8048C1B8;
         } else {
@@ -117,7 +117,7 @@ void main(void)
     }
 
     JFWSystem::init();
-    fn_8008E364(0xf0000000);
+    JUTGamePad_CRumble_setEnabled(0xf0000000);
     fn_8008CF54(&pad0, 0);
     fn_8008CF54(&pad1, 1);
     fn_8008CF54(&pad2, 2);
@@ -136,9 +136,9 @@ void main(void)
         audioContext = fn_8045A080(audioContext);
     }
     becomeCurrentHeap__7JKRHeapFv(gameHeap);
-    *(void**)&lbl_80529DEC[4] = solidHeap;
-    *(void**)&lbl_80529DEC[8] = gameHeap;
-    *(void**)&lbl_80529DEC[0xc] = audioContext;
+    *(void**)&gGameSharedState[4] = solidHeap;
+    *(void**)&gGameSharedState[8] = gameHeap;
+    *(void**)&gGameSharedState[0xc] = audioContext;
     *(u8*)((u8*)JUTProcBar::getManager() + 0x10c) = 0;
     *(u8*)((u8*)JUTProcBar::getManager() + 0x130) = 0;
     void* loaderHeap = create__10JKRExpHeapFUlP7JKRHeapb(0x800, gameHeap, false);
@@ -170,14 +170,14 @@ void main(void)
                     fn_802B1D98(lbl_8053ACA8);
                 }
             }
-            if (lbl_80529DEC[0x251] != 0 && lbl_80529DEC[0x251] <= 0x5a) {
-                lbl_80529DEC[0x251]++;
+            if (gGameSharedState[0x251] != 0 && gGameSharedState[0x251] <= 0x5a) {
+                gGameSharedState[0x251]++;
             }
         } while (fn_80401518(&lbl_8053ADE8) != 0);
 
         if (lbl_8053AAF0[BOOT_SCREEN_STATE] >= 4) {
             JFWDisplay::getManager()->beginRender();
-            if (lbl_80529DEC[0x251] == 0) {
+            if (gGameSharedState[0x251] == 0) {
                 fn_80136828(gGameContext);
             }
             JFWDisplay::getManager()->endRender();

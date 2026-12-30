@@ -47,7 +47,7 @@ extern "C" void SpawnParticleEffect(u32 owner, Vec3* pos, s32 id, s32 a, s32 b, 
 extern "C" u8 IsPlayerLinked(s32 player);
 extern "C" u8 fn_80236A18(s32 player);
 extern void* gGameContext;
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 
 #pragma opt_propagation off
 // Damage vulnerable players every 300 frames and handle a pending area transition on the next update.
@@ -76,7 +76,7 @@ extern "C" void PeriodicDamage_Update(u8* actor) {
                 hitOrigin.x += 0.1f;
                 hitOrigin.y = hitOrigin.y - 0.1f;
                 HitPlayerGroup(player, 1, &hitOrigin, 1);
-                lbl_80529DEC[SHARED_FLAG_OFFSET(0x239)] |= (u8)(1 << player);
+                gGameSharedState[SHARED_FLAG_OFFSET(0x239)] |= (u8)(1 << player);
                 anyHit = 1;
             }
         }

@@ -37,7 +37,7 @@ struct ResourceState {
     u8 positionMask;
 };
 
-extern ResourceState lbl_80529DEC;
+extern ResourceState gGameSharedState;
 extern u8* gGameContext;
 extern const u32 lbl_8048C160[];
 extern const u32 lbl_8048C170[];
@@ -219,9 +219,9 @@ extern "C" void fn_80402FBC(u32 player, const JGeometry::TVec3f* position) {
     s32 index = fn_8022F340(player);
     JGeometry::TVec3f value(*position);
     JGeometry::TVec3f copy(value);
-    lbl_80529DEC.positions[index].set(copy);
+    gGameSharedState.positions[index].set(copy);
     s32 bit = 1 << fn_8022F340(player);
-    lbl_80529DEC.positionMask |= (u8)bit;
+    gGameSharedState.positionMask |= (u8)bit;
 }
 
 extern "C" u32 fn_8040305C(s32 index) {
@@ -233,62 +233,62 @@ extern "C" u32 fn_80403070(s32 index) {
 }
 
 extern "C" void* UI_GetArchive4CResource(u32 type, const char* name) {
-    return lbl_80529DEC.archive4C->getResource(type, name);
+    return gGameSharedState.archive4C->getResource(type, name);
 }
 
 extern "C" void* GetSharedArchiveResource(u32 type, const char* name) {
-    return lbl_80529DEC.archive20->getResource(type, name);
+    return gGameSharedState.archive20->getResource(type, name);
 }
 
 extern "C" void* fn_80403104(u32 type, const char* name) {
-    return lbl_80529DEC.archive3C->getResource(type, name);
+    return gGameSharedState.archive3C->getResource(type, name);
 }
 
 extern "C" void* fn_80403144(u32 type, const char* name) {
-    return lbl_80529DEC.archive38->getResource(type, name);
+    return gGameSharedState.archive38->getResource(type, name);
 }
 
 extern "C" void* fn_80403184(u32 type, const char* name) {
-    return lbl_80529DEC.archive34->getResource(type, name);
+    return gGameSharedState.archive34->getResource(type, name);
 }
 
 extern "C" void* fn_804031C4(u32 type, const char* name) {
-    return lbl_80529DEC.archive28->getResource(type, name);
+    return gGameSharedState.archive28->getResource(type, name);
 }
 
 extern "C" void* fn_80403204(u32 type, const char* name) {
-    return lbl_80529DEC.archive24->getResource(type, name);
+    return gGameSharedState.archive24->getResource(type, name);
 }
 
 extern "C" void* fn_80403244(u32 type, const char* name) {
-    return lbl_80529DEC.archive18->getResource(type, name);
+    return gGameSharedState.archive18->getResource(type, name);
 }
 
 extern "C" s32 fn_80403284(const char* name) {
-    return lbl_80529DEC.archive10->getResSize(lbl_80529DEC.archive10->getResource(0x3F3F3F3F, name));
+    return gGameSharedState.archive10->getResSize(gGameSharedState.archive10->getResource(0x3F3F3F3F, name));
 }
 
 extern "C" void* Archive10_GetResource(u32 type, const char* name) {
-    return lbl_80529DEC.archive10->getResource(type, name);
+    return gGameSharedState.archive10->getResource(type, name);
 }
 
 extern "C" void* fn_80403328(const char* name) {
-    return lbl_80529DEC.archive10->getResource(0x3F3F3F3F, name);
+    return gGameSharedState.archive10->getResource(0x3F3F3F3F, name);
 }
 
 extern "C" s32 fn_8040336C(s32 index) {
     if (gGameContext[0x7F] != 0) {
-        if (lbl_80529DEC.stage == 0 && lbl_80529DEC.room == 0) {
+        if (gGameSharedState.stage == 0 && gGameSharedState.room == 0) {
             return 0;
         }
-        return lbl_80529DEC.settings88[index];
+        return gGameSharedState.settings88[index];
     }
-    return lbl_80529DEC.settingsB8[index];
+    return gGameSharedState.settingsB8[index];
 }
 
 extern "C" s32 fn_804033D4(s32 index) {
     if (gGameContext[0x7F] != 0) {
-        return lbl_80529DEC.settings78[index];
+        return gGameSharedState.settings78[index];
     }
-    return lbl_80529DEC.settingsA8[index];
+    return gGameSharedState.settingsA8[index];
 }

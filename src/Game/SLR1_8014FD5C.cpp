@@ -274,7 +274,7 @@ extern "C" f32 fn_8015436C(f32 value);
 extern "C" f32 fn_80154378(f32 value);
 extern "C" Vec* fn_801544DC(Actor* actor);
 extern "C" s32 Player_GetFacingByIndex(s32 player);
-extern "C" u8 fn_801F6758(void* pos, s32 room, f32 margin);
+extern "C" u8 IsOutsideAreaBounds(void* pos, s32 room, f32 margin);
 extern "C" void detach__5ActorFv(Actor*);
 extern "C" s32 fn_80154310(u32 type, u32 owner, const Vec* position, u32 parameter, s32 arg6, s32 arg7);
 extern "C" void fn_801544D0(Actor* actor, u32 value);
@@ -990,7 +990,7 @@ extern "C" void fn_80150284(Actor* actor)
         fn_80154558((JGeometry::TVec2<f32>*)box, (JGeometry::TVec2<f32>*)&offset);
         fn_80154558((JGeometry::TVec2<f32>*)(box + 2), (JGeometry::TVec2<f32>*)&offset);
         fn_80154528((JGeometry::TBox2<f32>*)box, &v68);
-        if (*(s32*)(base + 0x248) != 0 && !fn_801F6758(base + 0xc, fn_8015461C(actor), lbl_8053D2CC)) break;
+        if (*(s32*)(base + 0x248) != 0 && !IsOutsideAreaBounds(base + 0xc, fn_8015461C(actor), lbl_8053D2CC)) break;
         fn_801546BC((JGeometry::TVec3<f32>*)(base + 0x2ac));
         fn_801546BC((JGeometry::TVec3<f32>*)(base + 0x3c));
         *(s32*)(base + 0x238) = 2;
@@ -1630,7 +1630,7 @@ extern const f32 lbl_8053D328;
 extern u8 lbl_8049FA40[];
 extern u8 lbl_8049FA78[];
 extern s32 lbl_8053AB40;
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 extern "C" void fn_80153AA4(Actor* actor)
 {
     u8* base = (u8*)actor;
@@ -1820,7 +1820,7 @@ lab_0x62209:
     *(s32*)(base + 0xb0) = 0x62209;
 lab_230:
     *(s32*)(base + 0x230) = 1;
-    if (*(s32*)(lbl_80529DEC + SHARED_STAGE) == 0 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 0 &&
+    if (*(s32*)(gGameSharedState + SHARED_STAGE) == 0 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 0 &&
         *(s32*)((u8*)GetAreaManager() + 0x18) == 2 && *(s32*)((u8*)GetAreaManager() + 0x14) == 2) {
         if ((s32)(lbl_8053D2D4 * *(f32*)(base + 0xc)) == 0x68 &&
             (s32)(lbl_8053D2D4 * *(f32*)(base + 0x10)) == 0x57) {

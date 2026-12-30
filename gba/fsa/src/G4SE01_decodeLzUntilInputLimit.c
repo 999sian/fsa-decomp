@@ -1,41 +1,41 @@
-extern int D_03005C3C,D_03005C48,D_03005C54;
-extern u8 D_03005C40,D_03005C50;
-extern u8 *D_03005C44,*D_03005C4C;
-#define pos D_03005C3C
-#define size D_03005C54
-#define mask D_03005C40
-#define bits D_03005C50
-#define src D_03005C4C
-#define dst D_03005C44
-#define off D_03005C48
-void G4SE01_decodeLzUntilInputLimit(int end){
- int len,from,i;
- while(pos<size){
- if(!mask){
- if(off>=end)return;
- bits=src[off++];
- mask=128;
- }
- if(bits&mask){
- if(off>=end)return;
- dst[pos++]=src[off++];
- }else{
- if(off>=end-1)return;
- len=src[off]; len<<=8; len|=src[off+1];
- from=pos-(len&4095)-1;
- len>>=12;
- if(!len){
- if(off>=end-2)return;
- off+=2;
- len=src[off++]+18;
- }else{
- off+=2;
- len+=2;
- }
- for(i=0;i<len;i++){
- dst[pos++]=dst[from++];
- }
- }
- mask>>=1;
- }
+/* Leave the current flag pending if the input ends partway through a token. */
+void G4SE01_decodeLzUntilInputLimit(int inputLimit)
+{
+    int length, copyPos, i;
+
+    while (gLzOutputPos < gLzOutputSize) {
+        if (!gLzFlagMask) {
+            if (gLzInputPos >= inputLimit)
+                return;
+            gLzFlags = gLzInput[gLzInputPos++];
+            gLzFlagMask = LZ_FIRST_FLAG;
+        }
+
+        if (gLzFlags & gLzFlagMask) {
+            if (gLzInputPos >= inputLimit)
+                return;
+            gLzOutput[gLzOutputPos++] = gLzInput[gLzInputPos++];
+        } else {
+            if (gLzInputPos >= inputLimit - 1)
+                return;
+            length = gLzInput[gLzInputPos];
+            length <<= 8;
+            length |= gLzInput[gLzInputPos + 1];
+            copyPos = gLzOutputPos - (length & LZ_DISTANCE_MASK) - 1;
+            length >>= LZ_DISTANCE_BITS;
+            if (!length) {
+                if (gLzInputPos >= inputLimit - 2)
+                    return;
+                gLzInputPos += 2;
+                length = gLzInput[gLzInputPos++] + LZ_LONG_LENGTH_BIAS;
+            } else {
+                gLzInputPos += 2;
+                length += LZ_SHORT_LENGTH_BIAS;
+            }
+            for (i = 0; i < length; i++) {
+                gLzOutput[gLzOutputPos++] = gLzOutput[copyPos++];
+            }
+        }
+        gLzFlagMask >>= 1;
+    }
 }

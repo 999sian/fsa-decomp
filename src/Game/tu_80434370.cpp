@@ -12,7 +12,7 @@ extern "C" const f32 lbl_80543BDC;
 extern "C" const f32 lbl_80543BE0;
 extern "C" void rotate__7J2DPaneFff13J2DRotateAxisf(void*,f32,f32,u32,f32);
 extern "C" void PaneState_MoveFromCenter(void*,f32,f32);
-extern "C" char lbl_80529DEC[];
+extern "C" char gGameSharedState[];
 
 struct DtorSlot2 {
 	virtual void destroy(s32 freeFlag);
@@ -582,8 +582,8 @@ extern "C" void fn_8043670C(char* this_, s32 flag) {
     *(s16*)(*(char**)(this_+0x34)+0x22)=0;
     PaneState_MoveFromCenter(*(void**)(this_+0x38),lbl_80543BD8,lbl_80543BF4);
     *(s16*)(*(char**)(this_+0x38)+0x22)=0;
-    if(*((u8*)gGameContext+0x7f)) *(s32*)(this_+0x54)=((u8*)lbl_80529DEC)[SHARED_FLAG_OFFSET(0x23c)]+1;
-    else *(s32*)(this_+0x54)=((u8*)lbl_80529DEC)[SHARED_FLAG_OFFSET(0x23d)]+2;
+    if(*((u8*)gGameContext+0x7f)) *(s32*)(this_+0x54)=((u8*)gGameSharedState)[SHARED_FLAG_OFFSET(0x23c)]+1;
+    else *(s32*)(this_+0x54)=((u8*)gGameSharedState)[SHARED_FLAG_OFFSET(0x23d)]+2;
 }
 
 extern "C" void* fn_8043711C(char* this_, s16 how) {
@@ -617,7 +617,7 @@ extern "C" void* fn_8043711C(char* this_, s16 how) {
 
 extern "C" char lbl_804AF86C[];
 extern "C" char lbl_8048F598[];
-extern "C" char lbl_80529DEC[];
+extern "C" char gGameSharedState[];
 extern "C" void* __nw__FUl(u32 size);
 extern "C" void __ct__9J2DScreenFv(void* self);
 extern "C" void setPriority__9J2DScreenFPCcUlP10JKRArchive(void* self, const char* name, u32 a, void* archive);
@@ -660,9 +660,9 @@ extern "C" RuleMenu* fn_804372C4(RuleMenu* self) {
     self->vtable = lbl_804B16A8;
     self->screen = new J2DScreen;
     if (*((u8*)gGameContext + 0x7f) == 1) {
-        self->screen->setPriority("rule.blo", 0x1100000, *(JKRArchive**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x28)));
+        self->screen->setPriority("rule.blo", 0x1100000, *(JKRArchive**)(gGameSharedState + SHARED_STATE_OFFSET(0x28)));
     } else {
-        self->screen->setPriority("rule_bat.blo", 0x1100000, *(JKRArchive**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x28)));
+        self->screen->setPriority("rule_bat.blo", 0x1100000, *(JKRArchive**)(gGameSharedState + SHARED_STATE_OFFSET(0x28)));
     }
     self->title = new RulePane;
     PaneState_Init(self->title, self->screen->search('Popbbk03'));

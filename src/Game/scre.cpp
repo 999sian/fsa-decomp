@@ -401,7 +401,7 @@ extern "C" void fn_803939E0(SCRE* this_) {
 
 // ---- SCRE_Init: init
 struct SCRE_Save { u8 pad[SHARED_STATE_OFFSET(0x1f4)]; u16 arr[4]; };
-extern SCRE_Save lbl_80529DEC;
+extern SCRE_Save gGameSharedState;
 extern u8* gGameContext;
 extern "C" u8 fn_802DE814(void);
 extern "C" void Actor_PlayJingle(void* this_, s32 id);
@@ -456,7 +456,7 @@ extern "C" void SCRE_Init(SCRE2* arg) {
     arg->mMode = arg->m90 >> 24;
     self->m248 = self->mPos.x - GetPlayerPosition(self->mPlayer)->x;
     self->m24C = self->mPos.y - GetPlayerPosition(self->mPlayer)->y - lbl_805431C8;
-    playerCounters = lbl_80529DEC.arr;
+    playerCounters = gGameSharedState.arr;
     self->m240 = self->m23C;
     self->m244 = playerCounters[self->mPlayer];
     mode = self->mMode;

@@ -28,25 +28,25 @@ extern "C" void fn_80459AE4(u32 a, u32 b, u32 c, void* d, void* e);
 static AudioLoadRes* sInitBaa;
 static AudioLoadRes* sSeqArc;
 
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 
 extern "C" void fn_80442810(SoundSettingsController* thisPtr) {
     if (thisPtr->mAudioLoaded == 0) {
         if (sInitBaa == NULL) {
-            sInitBaa = fn_804019A8("/GC4Sword_usa/AudioRes/JaiInit.baa", 2, *(u32*)(lbl_80529DEC + 0x4));
+            sInitBaa = fn_804019A8("/GC4Sword_usa/AudioRes/JaiInit.baa", 2, *(u32*)(gGameSharedState + 0x4));
             if (sInitBaa == NULL) {
                 return;
             }
         }
         if (sSeqArc == NULL) {
-            sSeqArc = ArchiveLoader_Request("/GC4Sword_usa/AudioRes/Seqs/JaiSeqs.arc", 1, *(u32*)(lbl_80529DEC + 0x4));
+            sSeqArc = ArchiveLoader_Request("/GC4Sword_usa/AudioRes/Seqs/JaiSeqs.arc", 1, *(u32*)(gGameSharedState + 0x4));
             if (sSeqArc == NULL) {
                 return;
             }
         }
         if (sInitBaa->mDone == 1 && sSeqArc->mDone == 1) {
             OSReport("audio data load end!!\n");
-            fn_80459AE4(*(u32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0xc)), *(u32*)(lbl_80529DEC + 0x4), 0x800000, sInitBaa->mData, sSeqArc->mData);
+            fn_80459AE4(*(u32*)(gGameSharedState + SHARED_STATE_OFFSET(0xc)), *(u32*)(gGameSharedState + 0x4), 0x800000, sInitBaa->mData, sSeqArc->mData);
             JKRHeap::free(sInitBaa->mData, NULL);
             delete sInitBaa;
             delete sSeqArc;
@@ -81,10 +81,10 @@ extern "C" void* fn_804429B4(SoundSettingsController* this_) {
 
     if (OSGetSoundMode() == 0) {
         fn_804594E4(gSoundMgr, 0);
-        lbl_80529DEC[SHARED_FLAG_OFFSET(0x245)] = 0;
+        gGameSharedState[SHARED_FLAG_OFFSET(0x245)] = 0;
     } else {
         fn_804594E4(gSoundMgr, 1);
-        lbl_80529DEC[SHARED_FLAG_OFFSET(0x245)] = 1;
+        gGameSharedState[SHARED_FLAG_OFFSET(0x245)] = 1;
     }
 
     return this_;

@@ -105,7 +105,7 @@ static inline void* slr4FindActor(s32 id) {
     return ActorPool_GetByHandle(GetActorPool(), id);
 }
 extern "C" s32 GetPlayerRoom(s32 a);
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 extern const f32 lbl_8053DB4C;
 extern const f32 lbl_8053DB00;
 extern const f32 lbl_8053DB04;
@@ -1117,7 +1117,7 @@ extern "C" void fn_801752D8(void* this_) {
     s32 i;
     s32 cnt;
     char* p = (char*)this_;
-    if (*(s32*)(p + 0x4) >= 8 && *(s32*)(p + 0x23c) == 1 && *(s32*)(lbl_80529DEC + SHARED_STAGE) == 6) {
+    if (*(s32*)(p + 0x4) >= 8 && *(s32*)(p + 0x23c) == 1 && *(s32*)(gGameSharedState + SHARED_STAGE) == 6) {
         i = 0;
         cnt = 0;
         for (; i < 4; i++) {

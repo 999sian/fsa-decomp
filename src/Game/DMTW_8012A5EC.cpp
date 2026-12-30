@@ -819,7 +819,7 @@ extern "C" void fn_8012C638(char* this_) {
 extern s32 gSoundMgr;
 extern s32 gPadState;
 extern "C" f32 lbl_8053CBF8;
-extern "C" char lbl_80529DEC[];
+extern "C" char gGameSharedState[];
 extern "C" char gSaveSlots[];
 extern "C" void Sound_StartBgm(s32, s32, s32, s32);
 extern "C" s32 Pad_IsTriggered(s32, s32, s32);
@@ -847,8 +847,8 @@ extern "C" void fn_8012C73C(char* this_) {
     }
     (*(u8**)(gGraphicsMgr + 0x24))[0x17c] = 1;
     BOOL unlocked;
-    s32 a = *(s32*)(lbl_80529DEC + SHARED_STAGE);
-    s32 b = *(s32*)(lbl_80529DEC + SHARED_STAGE_PART);
+    s32 a = *(s32*)(gGameSharedState + SHARED_STAGE);
+    s32 b = *(s32*)(gGameSharedState + SHARED_STAGE_PART);
     if (a < 0 || a > 7) {
         unlocked = FALSE;
     } else if (b < 0 || b > 3) {

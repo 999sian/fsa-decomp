@@ -457,7 +457,7 @@ extern "C" void fn_80368660(void* this_) {
     }
 }
 
-extern char lbl_80529DEC[];
+extern char gGameSharedState[];
 extern char gSaveSlots[];
 extern void* gPadState;
 extern "C" void fn_8010DF78(void* p);
@@ -574,8 +574,8 @@ void Unk8036C300::state1() {
         }
     }
     fn_8010DF78(self);
-    s32 idx = *(s32*)(lbl_80529DEC + 0x118);
-    s32 bit = *(s32*)(lbl_80529DEC + 0x11c);
+    s32 idx = *(s32*)(gGameSharedState + 0x118);
+    s32 bit = *(s32*)(gGameSharedState + 0x11c);
     s32 seen = cutsceneFlag(idx, bit);
     if (seen && self[0x270] == 0) {
         s32 state = *(s32*)(self + 0x240);
@@ -931,8 +931,8 @@ void Unk8036C300::state0() {
     }
     fn_8010DF78(self);
     {
-        s32 idx = *(s32*)(lbl_80529DEC + 0x118);
-        s32 bit = *(s32*)(lbl_80529DEC + 0x11c);
+        s32 idx = *(s32*)(gGameSharedState + 0x118);
+        s32 bit = *(s32*)(gGameSharedState + 0x11c);
         s32 vis=cutsceneFlag(idx,bit);
         if (vis) {
             s32 st = *(s32*)(self + 0x240);

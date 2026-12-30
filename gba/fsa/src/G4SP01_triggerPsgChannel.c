@@ -1,47 +1,52 @@
-struct VoiceCCC {u8 type,pad[11];u32 freq;u8 gap[68];u8 *instr;u8 rest[12];union {u8 *wave;u8 duty;} data;};
-extern u8 *D_03000030;
+extern u8 *gLoadedPsgWave;
 extern u8 D_0202F604[];
-#define REG(x) (*(vu8*)(0x4000000+(x)))
-#define FREQ(x) (*(vu16*)(0x4000000+(x)))
-void G4SP01_triggerPsgChannel(struct VoiceCCC *p,u8 vol){
- u8 n;
- switch(p->type){
- case 1:
- REG(0x60)=p->instr[8];
- FREQ(0x64)=p->freq|0x8000;
- REG(0x63)=vol;
- if(p->instr[1]&1)REG(0x62)=p->data.wave[2]<<6;
- else REG(0x62)=p->data.duty<<6;
- FREQ(0x64)=p->freq|0x8000;
- break;
- case 2:
- REG(0x69)=vol;
- FREQ(0x6c)=p->freq|0x8000;
- REG(0x68)=p->data.duty<<6;
- break;
- case 3:
- if(p->data.wave!=D_03000030){
- REG(0x70)=0;
- G4SP01_sub_0202E2CC(p->data.wave,0x4000090,8);
- D_03000030=p->data.wave;
- }
- REG(0x70)=192;
- FREQ(0x74)=p->freq|0x8000;
- REG(0x73)=D_0202F604[vol];
- REG(0x72)=0;
- break;
- case 4:
- REG(0x79)=vol;
- if(p->instr[1]&1){
- n=G4SP01_sub_0202C65C((u16)p->freq);
- if(p->data.wave[2])n|=8;
- }else{
- n=G4SP01_sub_0202C65C((u16)p->freq);
- if(p->data.duty)n|=8;
- }
- REG(0x7c)=n;
- REG(0x7d)=128;
- REG(0x78)=0;
- break;
- }
+
+/* Start the selected PSG channel and reuse the cached waveform when possible. */
+void G4SP01_triggerPsgChannel(struct PsgTriggerVoice *voice, u8 volume)
+{
+    u8 noise;
+
+    switch (voice->channel) {
+    case SOUND_SQUARE1:
+        SOUND_REG8(0x60) = voice->instrument[8];
+        SOUND_REG16(0x64) = voice->baseFrequency | SOUND_TRIGGER;
+        SOUND_REG8(0x63) = volume;
+        if (voice->instrument[1] & INSTR_SEQUENCE)
+            SOUND_REG8(0x62) = voice->waveform.sequence->values[0] << 6;
+        else
+            SOUND_REG8(0x62) = voice->waveform.duty << 6;
+        SOUND_REG16(0x64) = voice->baseFrequency | SOUND_TRIGGER;
+        break;
+    case SOUND_SQUARE2:
+        SOUND_REG8(0x69) = volume;
+        SOUND_REG16(0x6c) = voice->baseFrequency | SOUND_TRIGGER;
+        SOUND_REG8(0x68) = voice->waveform.duty << 6;
+        break;
+    case SOUND_WAVE:
+        if (voice->waveform.wave != gLoadedPsgWave) {
+            SOUND_REG8(0x70) = 0;
+            G4SP01_CpuSet(voice->waveform.wave, PSG_WAVE_RAM, 8);
+            gLoadedPsgWave = voice->waveform.wave;
+        }
+        SOUND_REG8(0x70) = PSG_WAVE_ENABLE_BANK1;
+        SOUND_REG16(0x74) = voice->baseFrequency | SOUND_TRIGGER;
+        SOUND_REG8(0x73) = D_0202F604[volume];
+        SOUND_REG8(0x72) = 0;
+        break;
+    case SOUND_NOISE:
+        SOUND_REG8(0x79) = volume;
+        if (voice->instrument[1] & INSTR_SEQUENCE) {
+            noise = G4SP01_getNoiseRegisterValue((u16)voice->baseFrequency);
+            if (voice->waveform.sequence->values[0])
+                noise |= PSG_NOISE_SHORT;
+        } else {
+            noise = G4SP01_getNoiseRegisterValue((u16)voice->baseFrequency);
+            if (voice->waveform.duty)
+                noise |= PSG_NOISE_SHORT;
+        }
+        SOUND_REG8(0x7c) = noise;
+        SOUND_REG8(0x7d) = PSG_NOISE_TRIGGER;
+        SOUND_REG8(0x78) = 0;
+        break;
+    }
 }

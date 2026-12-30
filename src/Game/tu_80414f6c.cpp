@@ -11,7 +11,7 @@
 #include "JSystem/JFramework/JFWDisplay.h"
 extern u8* gGameContext;
 extern void* gSoundMgr;
-extern u8 lbl_80529DEC[];
+extern u8 gGameSharedState[];
 extern u8 gSaveSlots[];
 
 // Pane names of bat_stage_select.blo, grouped by the window they fade in with.
@@ -318,23 +318,23 @@ y=getBounds__7J2DPaneFv((*(J2DScreen**)(p+0x24))->search(*tag))->i.y;
     if(*(s32*)(p+0x1c)==0){
         s32 selected=*(s32*)(p+0x10)+*(s32*)(p+0xc)*5;
         if(selected>=5)gSaveSlots[0x81+0xc8**(s32*)(gSaveSlots+0x10)]=1;else gSaveSlots[0x81+0xc8**(s32*)(gSaveSlots+0x10)]=0;
-*(s32*)(lbl_80529DEC+SHARED_STATE_OFFSET(0x128))=selected/4;*(s32*)(lbl_80529DEC+SHARED_STATE_OFFSET(0x12c))=selected%4;
+*(s32*)(gGameSharedState+SHARED_STATE_OFFSET(0x128))=selected/4;*(s32*)(gGameSharedState+SHARED_STATE_OFFSET(0x12c))=selected%4;
 Sound_StopBgm(gSoundMgr,10);PlayMenuSound(gSoundMgr,11,-1);*(s32*)(p+0xe0)=7;
-lbl_80529DEC[SHARED_FLAG_OFFSET(0x242)]=0;lbl_80529DEC[SHARED_FLAG_OFFSET(0x252)]=1;
+gGameSharedState[SHARED_FLAG_OFFSET(0x242)]=0;gGameSharedState[SHARED_FLAG_OFFSET(0x252)]=1;
 
         return;
     }
     if(Pad_IsTriggered(gPadState,0x1000,-1)){
-        *(s32*)(p+0xe0)=4;lbl_80529DEC[SHARED_STATE_OFFSET(0x237)]=3;PlayMenuSound(gSoundMgr,11,-1);return;
+        *(s32*)(p+0xe0)=4;gGameSharedState[SHARED_STATE_OFFSET(0x237)]=3;PlayMenuSound(gSoundMgr,11,-1);return;
     }
     if(Pad_IsTriggered(gPadState,0x100,-1)){
         s32 selected=*(s32*)(p+0x10)+*(s32*)(p+0xc)*5;
         if(selected>=5)gSaveSlots[0x81+0xc8**(s32*)(gSaveSlots+0x10)]=1;else gSaveSlots[0x81+0xc8**(s32*)(gSaveSlots+0x10)]=0;
 
         if(selected<10){
-            if(*(u16*)(p+BATTLE_OFFSET(0x106))&(u16)(1<<selected)){*(s32*)(lbl_80529DEC+SHARED_STATE_OFFSET(0x128))=selected/4;*(s32*)(lbl_80529DEC+SHARED_STATE_OFFSET(0x12c))=selected%4;
+            if(*(u16*)(p+BATTLE_OFFSET(0x106))&(u16)(1<<selected)){*(s32*)(gGameSharedState+SHARED_STATE_OFFSET(0x128))=selected/4;*(s32*)(gGameSharedState+SHARED_STATE_OFFSET(0x12c))=selected%4;
 Sound_StopBgm(gSoundMgr,10);PlayMenuSound(gSoundMgr,11,-1);*(s32*)(p+0xe0)=7;
-lbl_80529DEC[SHARED_FLAG_OFFSET(0x242)]=0;lbl_80529DEC[SHARED_FLAG_OFFSET(0x252)]=0;
+gGameSharedState[SHARED_FLAG_OFFSET(0x242)]=0;gGameSharedState[SHARED_FLAG_OFFSET(0x252)]=0;
 }
             else {fn_8042EDAC(lbl_8053AEC4,0x102,0);p[BATTLE_OFFSET(0x10a)]=0;p[BATTLE_OFFSET(0x109)]=2;}
         }else if(*(s32*)(p+0x1c)==-1){*(s32*)(p+0x1c)=25;*(s32*)(p+0x20)=1;*(s32*)(p+0x18)=1;}
@@ -823,7 +823,7 @@ extern "C" void* __ct__13Menu_8041787CFv(TU80414F6C* menu) {
     lbl_8053AE00 = (s32)menu;
     menu->fe4[0] = 0;
     menu->f24 = (T80416BD0_Child*)new J2DScreen();
-    ((J2DScreen*)menu->f24)->setPriority("bat_stage_select.blo", 0x1100000, *(JKRArchive**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x34)));
+    ((J2DScreen*)menu->f24)->setPriority("bat_stage_select.blo", 0x1100000, *(JKRArchive**)(gGameSharedState + SHARED_STATE_OFFSET(0x34)));
     dataSelectFont((J2DScreen*)menu->f24, 'Tom01', *(JUTFont**)(gMsgMgr + MSG_FONT_OFFSET));
     dataSelectFont((J2DScreen*)menu->f24, 'Tom02', *(JUTFont**)(gMsgMgr + MSG_FONT_OFFSET));
     dataSelectFont((J2DScreen*)menu->f24, 'Tsn01', *(JUTFont**)(gMsgMgr + MSG_FONT_OFFSET));
@@ -920,8 +920,8 @@ extern "C" void* __ct__13Menu_8041787CFv(TU80414F6C* menu) {
     menu->f108 = 156;
     menu->infoY = getBounds__7J2DPaneFv(((J2DScreen*)menu->f24)->search('Ndata05'))->i.y;
     menu->cursorY = getBounds__7J2DPaneFv(((J2DScreen*)menu->f24)->search('Pocur02'))->i.y;
-    if (!lbl_80529DEC[SHARED_FLAG_OFFSET(0x252)]) {
-        s32 choice = *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x12c)) + *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x128)) * 4;
+    if (!gGameSharedState[SHARED_FLAG_OFFSET(0x252)]) {
+        s32 choice = *(s32*)(gGameSharedState + SHARED_STATE_OFFSET(0x12c)) + *(s32*)(gGameSharedState + SHARED_STATE_OFFSET(0x128)) * 4;
         menu->col = choice % 5;
         menu->row = choice / 5;
     } else {

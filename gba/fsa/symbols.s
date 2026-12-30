@@ -4,6 +4,12 @@
 .set D_02000200, 0x02000200
 .weak D_02007000
 .set D_02007000, 0x02007000
+.weak D_02010000
+.set D_02010000, 0x02010000
+.weak D_02010002
+.set D_02010002, 0x02010002
+.weak D_02010004
+.set D_02010004, 0x02010004
 .weak D_02018C00
 .set D_02018C00, 0x02018C00
 .weak D_02018E00
@@ -22,6 +28,10 @@
 .set D_0202F1C0, 0x0202F1C0
 .weak D_0202F1F0
 .set D_0202F1F0, 0x0202F1F0
+.weak D_0202F1F8
+.set D_0202F1F8, 0x0202F1F8
+.weak D_0202F210
+.set D_0202F210, 0x0202F210
 .weak D_0202F228
 .set D_0202F228, 0x0202F228
 .weak D_0202F248
@@ -52,18 +62,12 @@
 .set D_0202F70C, 0x0202F70C
 .weak D_0202F770
 .set D_0202F770, 0x0202F770
-.weak D_0202F784
-.set D_0202F784, 0x0202F784
-.weak D_0202F964
-.set D_0202F964, 0x0202F964
 .weak D_0202FCD0
 .set D_0202FCD0, 0x0202FCD0
 .weak D_0202FCE3
 .set D_0202FCE3, 0x0202FCE3
 .weak D_0202FCF4
 .set D_0202FCF4, 0x0202FCF4
-.weak D_0202FD24
-.set D_0202FD24, 0x0202FD24
 .weak D_0202FD5C
 .set D_0202FD5C, 0x0202FD5C
 .weak D_0202FD7C
@@ -72,8 +76,6 @@
 .set D_0202FD84, 0x0202FD84
 .weak D_0202FDA4
 .set D_0202FDA4, 0x0202FDA4
-.weak D_0202FE44
-.set D_0202FE44, 0x0202FE44
 .weak D_02030098
 .set D_02030098, 0x02030098
 .weak D_020300AB
@@ -86,12 +88,14 @@
 .set D_020300E4, 0x020300E4
 .weak D_020300EC
 .set D_020300EC, 0x020300EC
+.weak D_020300F4
+.set D_020300F4, 0x020300F4
+.weak D_0203010C
+.set D_0203010C, 0x0203010C
 .weak D_02030124
 .set D_02030124, 0x02030124
 .weak D_0203012C
 .set D_0203012C, 0x0203012C
-.weak D_02030138
-.set D_02030138, 0x02030138
 .weak D_02030140
 .set D_02030140, 0x02030140
 .weak D_02030144
@@ -110,10 +114,6 @@
 .set D_02030240, 0x02030240
 .weak D_0203024C
 .set D_0203024C, 0x0203024C
-.weak D_020302B8
-.set D_020302B8, 0x020302B8
-.weak D_02030498
-.set D_02030498, 0x02030498
 .weak D_020304E8
 .set D_020304E8, 0x020304E8
 .weak D_020304EC
@@ -122,26 +122,18 @@
 .set D_0203052C, 0x0203052C
 .weak D_02030534
 .set D_02030534, 0x02030534
-.weak D_02030540
-.set D_02030540, 0x02030540
 .weak D_02030548
 .set D_02030548, 0x02030548
 .weak D_02030558
 .set D_02030558, 0x02030558
 .weak D_02030648
 .set D_02030648, 0x02030648
-.weak D_020306C0
-.set D_020306C0, 0x020306C0
-.weak D_020308A0
-.set D_020308A0, 0x020308A0
 .weak D_02030C80
 .set D_02030C80, 0x02030C80
 .weak D_02030D80
 .set D_02030D80, 0x02030D80
 .weak D_02030EC0
 .set D_02030EC0, 0x02030EC0
-.weak D_02031000
-.set D_02031000, 0x02031000
 .weak D_02039420
 .set D_02039420, 0x02039420
 .weak D_02039560
@@ -150,10 +142,6 @@
 .set D_02039620, 0x02039620
 .weak D_02039760
 .set D_02039760, 0x02039760
-.weak D_0203AC00
-.set D_0203AC00, 0x0203AC00
-.weak D_0203AE00
-.set D_0203AE00, 0x0203AE00
 .weak D_0203BCA0
 .set D_0203BCA0, 0x0203BCA0
 .weak D_0203BEA0
@@ -172,22 +160,10 @@
 .set D_03000000, 0x03000000
 .weak D_03000002
 .set D_03000002, 0x03000002
-.weak D_03000008
-.set D_03000008, 0x03000008
 .weak D_03000014
 .set D_03000014, 0x03000014
-.weak D_0300001C
-.set D_0300001C, 0x0300001C
-.weak D_03000021
-.set D_03000021, 0x03000021
-.weak D_03000022
-.set D_03000022, 0x03000022
-.weak D_03000023
-.set D_03000023, 0x03000023
 .weak D_03000028
 .set D_03000028, 0x03000028
-.weak D_03000030
-.set D_03000030, 0x03000030
 .weak D_03000048
 .set D_03000048, 0x03000048
 .weak D_0300004C
@@ -208,28 +184,14 @@
 .set D_030002A4, 0x030002A4
 .weak D_03000A0C
 .set D_03000A0C, 0x03000A0C
-.weak D_03000A84
-.set D_03000A84, 0x03000A84
-.weak D_03000C64
-.set D_03000C64, 0x03000C64
-.weak D_03001210
-.set D_03001210, 0x03001210
-.weak D_03001214
-.set D_03001214, 0x03001214
-.weak D_03001220
-.set D_03001220, 0x03001220
 .weak D_03001424
 .set D_03001424, 0x03001424
 .weak D_03001430
 .set D_03001430, 0x03001430
-.weak D_030014B0
-.set D_030014B0, 0x030014B0
 .weak D_030014E4
 .set D_030014E4, 0x030014E4
-.weak D_030014F0
-.set D_030014F0, 0x030014F0
-.weak D_03001540
-.set D_03001540, 0x03001540
+.weak D_0300152A
+.set D_0300152A, 0x0300152A
 .weak D_03001740
 .set D_03001740, 0x03001740
 .weak D_03001F50
@@ -242,44 +204,20 @@
 .set D_03002EA0, 0x03002EA0
 .weak D_03002F20
 .set D_03002F20, 0x03002F20
-.weak D_03002F24
-.set D_03002F24, 0x03002F24
-.weak D_03002F28
-.set D_03002F28, 0x03002F28
 .weak D_03003898
 .set D_03003898, 0x03003898
-.weak D_03003CA0
-.set D_03003CA0, 0x03003CA0
-.weak D_030044A0
-.set D_030044A0, 0x030044A0
-.weak D_030044B0
-.set D_030044B0, 0x030044B0
 .weak D_030046B0
 .set D_030046B0, 0x030046B0
-.weak D_030046C0
-.set D_030046C0, 0x030046C0
-.weak D_03004900
-.set D_03004900, 0x03004900
 .weak D_03004D00
 .set D_03004D00, 0x03004D00
-.weak D_03004D10
-.set D_03004D10, 0x03004D10
 .weak D_03005710
 .set D_03005710, 0x03005710
-.weak D_03005720
-.set D_03005720, 0x03005720
-.weak D_03005728
-.set D_03005728, 0x03005728
 .weak D_03005820
 .set D_03005820, 0x03005820
 .weak D_03005824
 .set D_03005824, 0x03005824
-.weak D_030058A0
-.set D_030058A0, 0x030058A0
 .weak D_030059D0
 .set D_030059D0, 0x030059D0
-.weak D_03005A40
-.set D_03005A40, 0x03005A40
 .weak D_03005B18
 .set D_03005B18, 0x03005B18
 .weak D_03005B1C
@@ -306,8 +244,6 @@
 .set D_03005B44, 0x03005B44
 .weak D_03005B50
 .set D_03005B50, 0x03005B50
-.weak D_03005B54
-.set D_03005B54, 0x03005B54
 .weak D_03005B58
 .set D_03005B58, 0x03005B58
 .weak D_03005B5C
@@ -342,24 +278,98 @@
 .set D_03005C30, 0x03005C30
 .weak D_03005C34
 .set D_03005C34, 0x03005C34
-.weak D_03005C38
-.set D_03005C38, 0x03005C38
-.weak D_03005C3C
-.set D_03005C3C, 0x03005C3C
-.weak D_03005C40
-.set D_03005C40, 0x03005C40
-.weak D_03005C44
-.set D_03005C44, 0x03005C44
-.weak D_03005C48
-.set D_03005C48, 0x03005C48
-.weak D_03005C4C
-.set D_03005C4C, 0x03005C4C
-.weak D_03005C50
-.set D_03005C50, 0x03005C50
-.weak D_03005C54
-.set D_03005C54, 0x03005C54
-.weak D_03007FFC
-.set D_03007FFC, 0x03007FFC
+.weak G4SE01_AppendJoyBusTransferChunk
+.thumb_set G4SE01_AppendJoyBusTransferChunk, 0x02026F3C
+.weak G4SE01_AppendObjectSpriteParts
+.thumb_set G4SE01_AppendObjectSpriteParts, 0x02028254
+.weak G4SE01_AppendSpriteFrameToOam
+.thumb_set G4SE01_AppendSpriteFrameToOam, 0x02028B44
+.weak G4SE01_ApplyBg2Bg3Scroll
+.thumb_set G4SE01_ApplyBg2Bg3Scroll, 0x02029278
+.weak G4SE01_ApplyTrackCommand
+.thumb_set G4SE01_ApplyTrackCommand, 0x0202EBA4
+.weak G4SE01_BuildScrollWaveTable
+.thumb_set G4SE01_BuildScrollWaveTable, 0x02027484
+.weak G4SE01_ClearBgMapMemory
+.thumb_set G4SE01_ClearBgMapMemory, 0x020264C0
+.weak G4SE01_ClearFixedNumber
+.thumb_set G4SE01_ClearFixedNumber, 0x0202B0EC
+.weak G4SE01_ClearPositionedNumber
+.thumb_set G4SE01_ClearPositionedNumber, 0x0202B114
+.weak G4SE01_CopyRecoloredTile
+.thumb_set G4SE01_CopyRecoloredTile, 0x0202B15C
+.weak G4SE01_CpuFastSet
+.thumb_set G4SE01_CpuFastSet, 0x0202F068
+.weak G4SE01_CpuSet
+.thumb_set G4SE01_CpuSet, 0x0202F06C
+.weak G4SE01_DrawHud
+.thumb_set G4SE01_DrawHud, 0x0202B4AC
+.weak G4SE01_DrawNumber
+.thumb_set G4SE01_DrawNumber, 0x0202B1CC
+.weak G4SE01_DrawObjectSprite
+.thumb_set G4SE01_DrawObjectSprite, 0x02028E7C
+.weak G4SE01_DrawPlayerSprite
+.thumb_set G4SE01_DrawPlayerSprite, 0x02028630
+.weak G4SE01_DrawSpritesInPriorityOrder
+.thumb_set G4SE01_DrawSpritesInPriorityOrder, 0x02028F40
+.weak G4SE01_ExpandMetatilesTo31000
+.thumb_set G4SE01_ExpandMetatilesTo31000, 0x020292D8
+.weak G4SE01_ExpandMetatilesTo3E000
+.thumb_set G4SE01_ExpandMetatilesTo3E000, 0x02029344
+.weak G4SE01_FillVramTilePairs
+.thumb_set G4SE01_FillVramTilePairs, 0x0202B718
+.weak G4SE01_FinishJoyBusTransfer
+.thumb_set G4SE01_FinishJoyBusTransfer, 0x02026DA0
+.weak G4SE01_GetObjectSpritePriority
+.thumb_set G4SE01_GetObjectSpritePriority, 0x0202816C
+.weak G4SE01_GetPlayerSpritePriority
+.thumb_set G4SE01_GetPlayerSpritePriority, 0x02028210
+.weak G4SE01_InitClient
+.thumb_set G4SE01_InitClient, 0x020265A4
+.weak G4SE01_InitJoyBusSession
+.thumb_set G4SE01_InitJoyBusSession, 0x02025E34
+.weak G4SE01_InitOamBuffers
+.thumb_set G4SE01_InitOamBuffers, 0x02028078
+.weak G4SE01_InitSound
+.thumb_set G4SE01_InitSound, 0x0202CE04
+.weak G4SE01_QueueSequenceStart
+.thumb_set G4SE01_QueueSequenceStart, 0x0202E8B0
+.weak G4SE01_QueueSequenceVolume
+.thumb_set G4SE01_QueueSequenceVolume, 0x0202E9F8
+.weak G4SE01_RegisterRamReset
+.thumb_set G4SE01_RegisterRamReset, 0x0202F074
+.weak G4SE01_RequestSound
+.thumb_set G4SE01_RequestSound, 0x0202D07C
+.weak G4SE01_ResetDisplayAndOam
+.thumb_set G4SE01_ResetDisplayAndOam, 0x020273B0
+.weak G4SE01_ResetLowerWindow
+.thumb_set G4SE01_ResetLowerWindow, 0x0202C614
+.weak G4SE01_ResetOamAndInitAffineMatrices
+.thumb_set G4SE01_ResetOamAndInitAffineMatrices, 0x02027DE0
+.weak G4SE01_RunCallbackIfCurrentState
+.thumb_set G4SE01_RunCallbackIfCurrentState, 0x02027A78
+.weak G4SE01_SignedDiv
+.thumb_set G4SE01_SignedDiv, 0x0202F0D4
+.weak G4SE01_SignedMod
+.thumb_set G4SE01_SignedMod, 0x0202F16C
+.weak G4SE01_TickJoyBusTimeout
+.thumb_set G4SE01_TickJoyBusTimeout, 0x02025F0C
+.weak G4SE01_UpdateBlendAndBg2Visibility
+.thumb_set G4SE01_UpdateBlendAndBg2Visibility, 0x02027178
+.weak G4SE01_UpdateDisplayControl
+.thumb_set G4SE01_UpdateDisplayControl, 0x0202724C
+.weak G4SE01_UpdateScrollWave
+.thumb_set G4SE01_UpdateScrollWave, 0x02027530
+.weak G4SE01_UpdateSoundAfterCommand
+.thumb_set G4SE01_UpdateSoundAfterCommand, 0x0202CE1C
+.weak G4SE01_UpdateSoundChannels
+.thumb_set G4SE01_UpdateSoundChannels, 0x0202D250
+.weak G4SE01_VBlankNoOp
+.thumb_set G4SE01_VBlankNoOp, 0x0202D24C
+.weak G4SE01___udivsi3
+.thumb_set G4SE01___udivsi3, 0x0202F23C
+.weak G4SE01___umodsi3
+.thumb_set G4SE01___umodsi3, 0x0202F2B4
 .weak G4SE01__call_via_r0
 .thumb_set G4SE01__call_via_r0, 0x0202F098
 .weak G4SE01__call_via_r1
@@ -368,6 +378,14 @@
 .thumb_set G4SE01__call_via_r2, 0x0202F0A0
 .weak G4SE01__call_via_r7
 .thumb_set G4SE01__call_via_r7, 0x0202F0B4
+.weak G4SE01_acquirePsgChannel
+.thumb_set G4SE01_acquirePsgChannel, 0x0202DE2C
+.weak G4SE01_advanceVoiceEnvelope
+.thumb_set G4SE01_advanceVoiceEnvelope, 0x0202D418
+.weak G4SE01_bzero
+.thumb_set G4SE01_bzero, 0x0202F374
+.weak G4SE01_calculatePsgFrequency
+.thumb_set G4SE01_calculatePsgFrequency, 0x0202D598
 .weak G4SE01_clientEntry
 .thumb_set G4SE01_clientEntry, 0x02025A0C
 .weak G4SE01_copy44B0To1220
@@ -380,6 +398,16 @@
 .thumb_set G4SE01_decodeLzUntilInputLimit, 0x0202CCC4
 .weak G4SE01_dispatchCommand1529
 .thumb_set G4SE01_dispatchCommand1529, 0x020270F0
+.weak G4SE01_gOffscreenOamEntry
+.set G4SE01_gOffscreenOamEntry, 0x0202FD24
+.weak G4SE01_gScrollWaveTableA
+.set G4SE01_gScrollWaveTableA, 0x02030D80
+.weak G4SE01_gScrollWaveTableB
+.set G4SE01_gScrollWaveTableB, 0x02030EC0
+.weak G4SE01_getNoiseRegisterValue
+.thumb_set G4SE01_getNoiseRegisterValue, 0x0202D3FC
+.weak G4SE01_getVoicePitch
+.thumb_set G4SE01_getVoicePitch, 0x0202D3A8
 .weak G4SE01_initBg0Graphics
 .thumb_set G4SE01_initBg0Graphics, 0x020264F8
 .weak G4SE01_initJoyBus
@@ -390,86 +418,54 @@
 .thumb_set G4SE01_joyReset, 0x02025CCC
 .weak G4SE01_joySendComplete
 .thumb_set G4SE01_joySendComplete, 0x02025C20
+.weak G4SE01_linkTrackVoice
+.thumb_set G4SE01_linkTrackVoice, 0x0202E438
+.weak G4SE01_releasePsgChannel
+.thumb_set G4SE01_releasePsgChannel, 0x0202DB8C
+.weak G4SE01_resolveInstrument
+.thumb_set G4SE01_resolveInstrument, 0x0202D280
+.weak G4SE01_sChannelByInstrumentType
+.set G4SE01_sChannelByInstrumentType, 0x02030124
+.weak G4SE01_sPitchRatios
+.set G4SE01_sPitchRatios, 0x020302B8
+.weak G4SE01_sVibratoSine
+.set G4SE01_sVibratoSine, 0x02030498
 .weak G4SE01_serialIrq
 .thumb_set G4SE01_serialIrq, 0x02025CFC
+.weak G4SE01_startPsgNote
+.thumb_set G4SE01_startPsgNote, 0x0202D9C0
+.weak G4SE01_stopPsgChannel
+.thumb_set G4SE01_stopPsgChannel, 0x0202DC60
 .weak G4SE01_sub_02025A1C
 .thumb_set G4SE01_sub_02025A1C, 0x02025A1C
-.weak G4SE01_sub_02025E34
-.thumb_set G4SE01_sub_02025E34, 0x02025E34
-.weak G4SE01_sub_02025F0C
-.thumb_set G4SE01_sub_02025F0C, 0x02025F0C
 .weak G4SE01_sub_02025F34
 .thumb_set G4SE01_sub_02025F34, 0x02025F34
 .weak G4SE01_sub_02025F78
 .thumb_set G4SE01_sub_02025F78, 0x02025F78
-.weak G4SE01_sub_020264C0
-.thumb_set G4SE01_sub_020264C0, 0x020264C0
-.weak G4SE01_sub_020265A4
-.thumb_set G4SE01_sub_020265A4, 0x020265A4
 .weak G4SE01_sub_02026890
 .thumb_set G4SE01_sub_02026890, 0x02026890
-.weak G4SE01_sub_02026DA0
-.thumb_set G4SE01_sub_02026DA0, 0x02026DA0
-.weak G4SE01_sub_02026F3C
-.thumb_set G4SE01_sub_02026F3C, 0x02026F3C
 .weak G4SE01_sub_02027150
 .thumb_set G4SE01_sub_02027150, 0x02027150
-.weak G4SE01_sub_02027178
-.thumb_set G4SE01_sub_02027178, 0x02027178
-.weak G4SE01_sub_0202724C
-.thumb_set G4SE01_sub_0202724C, 0x0202724C
-.weak G4SE01_sub_020273B0
-.thumb_set G4SE01_sub_020273B0, 0x020273B0
-.weak G4SE01_sub_02027484
-.thumb_set G4SE01_sub_02027484, 0x02027484
 .weak G4SE01_sub_020274D8
 .thumb_set G4SE01_sub_020274D8, 0x020274D8
-.weak G4SE01_sub_02027530
-.thumb_set G4SE01_sub_02027530, 0x02027530
 .weak G4SE01_sub_02027624
 .thumb_set G4SE01_sub_02027624, 0x02027624
 .weak G4SE01_sub_020276A8
 .thumb_set G4SE01_sub_020276A8, 0x020276A8
 .weak G4SE01_sub_02027760
 .thumb_set G4SE01_sub_02027760, 0x02027760
-.weak G4SE01_sub_02027A78
-.thumb_set G4SE01_sub_02027A78, 0x02027A78
 .weak G4SE01_sub_02027DDC
 .thumb_set G4SE01_sub_02027DDC, 0x02027DDC
-.weak G4SE01_sub_02027DE0
-.thumb_set G4SE01_sub_02027DE0, 0x02027DE0
-.weak G4SE01_sub_02028078
-.thumb_set G4SE01_sub_02028078, 0x02028078
 .weak G4SE01_sub_020280C8
 .thumb_set G4SE01_sub_020280C8, 0x020280C8
 .weak G4SE01_sub_02028140
 .thumb_set G4SE01_sub_02028140, 0x02028140
-.weak G4SE01_sub_0202816C
-.thumb_set G4SE01_sub_0202816C, 0x0202816C
-.weak G4SE01_sub_02028210
-.thumb_set G4SE01_sub_02028210, 0x02028210
-.weak G4SE01_sub_02028254
-.thumb_set G4SE01_sub_02028254, 0x02028254
 .weak G4SE01_sub_020285C8
 .thumb_set G4SE01_sub_020285C8, 0x020285C8
-.weak G4SE01_sub_02028630
-.thumb_set G4SE01_sub_02028630, 0x02028630
-.weak G4SE01_sub_02028B44
-.thumb_set G4SE01_sub_02028B44, 0x02028B44
-.weak G4SE01_sub_02028E7C
-.thumb_set G4SE01_sub_02028E7C, 0x02028E7C
-.weak G4SE01_sub_02028F40
-.thumb_set G4SE01_sub_02028F40, 0x02028F40
 .weak G4SE01_sub_02029214
 .thumb_set G4SE01_sub_02029214, 0x02029214
 .weak G4SE01_sub_02029220
 .thumb_set G4SE01_sub_02029220, 0x02029220
-.weak G4SE01_sub_02029278
-.thumb_set G4SE01_sub_02029278, 0x02029278
-.weak G4SE01_sub_020292D8
-.thumb_set G4SE01_sub_020292D8, 0x020292D8
-.weak G4SE01_sub_02029344
-.thumb_set G4SE01_sub_02029344, 0x02029344
 .weak G4SE01_sub_02029BF4
 .thumb_set G4SE01_sub_02029BF4, 0x02029BF4
 .weak G4SE01_sub_02029C94
@@ -494,18 +490,6 @@
 .thumb_set G4SE01_sub_0202A124, 0x0202A124
 .weak G4SE01_sub_0202A204
 .thumb_set G4SE01_sub_0202A204, 0x0202A204
-.weak G4SE01_sub_0202B0EC
-.thumb_set G4SE01_sub_0202B0EC, 0x0202B0EC
-.weak G4SE01_sub_0202B114
-.thumb_set G4SE01_sub_0202B114, 0x0202B114
-.weak G4SE01_sub_0202B15C
-.thumb_set G4SE01_sub_0202B15C, 0x0202B15C
-.weak G4SE01_sub_0202B1CC
-.thumb_set G4SE01_sub_0202B1CC, 0x0202B1CC
-.weak G4SE01_sub_0202B4AC
-.thumb_set G4SE01_sub_0202B4AC, 0x0202B4AC
-.weak G4SE01_sub_0202B718
-.thumb_set G4SE01_sub_0202B718, 0x0202B718
 .weak G4SE01_sub_0202B770
 .thumb_set G4SE01_sub_0202B770, 0x0202B770
 .weak G4SE01_sub_0202BC58
@@ -514,14 +498,8 @@
 .thumb_set G4SE01_sub_0202BC9C, 0x0202BC9C
 .weak G4SE01_sub_0202C55C
 .thumb_set G4SE01_sub_0202C55C, 0x0202C55C
-.weak G4SE01_sub_0202C614
-.thumb_set G4SE01_sub_0202C614, 0x0202C614
 .weak G4SE01_sub_0202C780
 .thumb_set G4SE01_sub_0202C780, 0x0202C780
-.weak G4SE01_sub_0202CE04
-.thumb_set G4SE01_sub_0202CE04, 0x0202CE04
-.weak G4SE01_sub_0202CE1C
-.thumb_set G4SE01_sub_0202CE1C, 0x0202CE1C
 .weak G4SE01_sub_0202CE30
 .thumb_set G4SE01_sub_0202CE30, 0x0202CE30
 .weak G4SE01_sub_0202CE48
@@ -548,40 +526,14 @@
 .thumb_set G4SE01_sub_0202CF90, 0x0202CF90
 .weak G4SE01_sub_0202CFF8
 .thumb_set G4SE01_sub_0202CFF8, 0x0202CFF8
-.weak G4SE01_sub_0202D07C
-.thumb_set G4SE01_sub_0202D07C, 0x0202D07C
 .weak G4SE01_sub_0202D1A8
 .thumb_set G4SE01_sub_0202D1A8, 0x0202D1A8
 .weak G4SE01_sub_0202D1DC
 .thumb_set G4SE01_sub_0202D1DC, 0x0202D1DC
-.weak G4SE01_sub_0202D24C
-.thumb_set G4SE01_sub_0202D24C, 0x0202D24C
-.weak G4SE01_sub_0202D250
-.thumb_set G4SE01_sub_0202D250, 0x0202D250
 .weak G4SE01_sub_0202D264
 .thumb_set G4SE01_sub_0202D264, 0x0202D264
-.weak G4SE01_sub_0202D280
-.thumb_set G4SE01_sub_0202D280, 0x0202D280
 .weak G4SE01_sub_0202D35C
 .thumb_set G4SE01_sub_0202D35C, 0x0202D35C
-.weak G4SE01_sub_0202D3A8
-.thumb_set G4SE01_sub_0202D3A8, 0x0202D3A8
-.weak G4SE01_sub_0202D3FC
-.thumb_set G4SE01_sub_0202D3FC, 0x0202D3FC
-.weak G4SE01_sub_0202D418
-.thumb_set G4SE01_sub_0202D418, 0x0202D418
-.weak G4SE01_sub_0202D488
-.thumb_set G4SE01_sub_0202D488, 0x0202D488
-.weak G4SE01_sub_0202D598
-.thumb_set G4SE01_sub_0202D598, 0x0202D598
-.weak G4SE01_sub_0202D9C0
-.thumb_set G4SE01_sub_0202D9C0, 0x0202D9C0
-.weak G4SE01_sub_0202DB8C
-.thumb_set G4SE01_sub_0202DB8C, 0x0202DB8C
-.weak G4SE01_sub_0202DC60
-.thumb_set G4SE01_sub_0202DC60, 0x0202DC60
-.weak G4SE01_sub_0202DE2C
-.thumb_set G4SE01_sub_0202DE2C, 0x0202DE2C
 .weak G4SE01_sub_0202DE70
 .thumb_set G4SE01_sub_0202DE70, 0x0202DE70
 .weak G4SE01_sub_0202DE9C
@@ -594,8 +546,6 @@
 .thumb_set G4SE01_sub_0202DFB0, 0x0202DFB0
 .weak G4SE01_sub_0202DFC8
 .thumb_set G4SE01_sub_0202DFC8, 0x0202DFC8
-.weak G4SE01_sub_0202E438
-.thumb_set G4SE01_sub_0202E438, 0x0202E438
 .weak G4SE01_sub_0202E454
 .thumb_set G4SE01_sub_0202E454, 0x0202E454
 .weak G4SE01_sub_0202E480
@@ -634,8 +584,6 @@
 .thumb_set G4SE01_sub_0202E878, 0x0202E878
 .weak G4SE01_sub_0202E88C
 .thumb_set G4SE01_sub_0202E88C, 0x0202E88C
-.weak G4SE01_sub_0202E8B0
-.thumb_set G4SE01_sub_0202E8B0, 0x0202E8B0
 .weak G4SE01_sub_0202E8D8
 .thumb_set G4SE01_sub_0202E8D8, 0x0202E8D8
 .weak G4SE01_sub_0202E8FC
@@ -652,8 +600,6 @@
 .thumb_set G4SE01_sub_0202E9AC, 0x0202E9AC
 .weak G4SE01_sub_0202E9D0
 .thumb_set G4SE01_sub_0202E9D0, 0x0202E9D0
-.weak G4SE01_sub_0202E9F8
-.thumb_set G4SE01_sub_0202E9F8, 0x0202E9F8
 .weak G4SE01_sub_0202EA20
 .thumb_set G4SE01_sub_0202EA20, 0x0202EA20
 .weak G4SE01_sub_0202EA50
@@ -670,32 +616,16 @@
 .thumb_set G4SE01_sub_0202EAF4, 0x0202EAF4
 .weak G4SE01_sub_0202EB10
 .thumb_set G4SE01_sub_0202EB10, 0x0202EB10
-.weak G4SE01_sub_0202EBA4
-.thumb_set G4SE01_sub_0202EBA4, 0x0202EBA4
 .weak G4SE01_sub_0202ECC0
 .thumb_set G4SE01_sub_0202ECC0, 0x0202ECC0
 .weak G4SE01_sub_0202ED30
 .thumb_set G4SE01_sub_0202ED30, 0x0202ED30
 .weak G4SE01_sub_0202ED7C
 .thumb_set G4SE01_sub_0202ED7C, 0x0202ED7C
-.weak G4SE01_sub_0202F068
-.thumb_set G4SE01_sub_0202F068, 0x0202F068
-.weak G4SE01_sub_0202F06C
-.thumb_set G4SE01_sub_0202F06C, 0x0202F06C
 .weak G4SE01_sub_0202F070
 .thumb_set G4SE01_sub_0202F070, 0x0202F070
-.weak G4SE01_sub_0202F074
-.thumb_set G4SE01_sub_0202F074, 0x0202F074
 .weak G4SE01_sub_0202F078
 .thumb_set G4SE01_sub_0202F078, 0x0202F078
-.weak G4SE01_sub_0202F0D4
-.thumb_set G4SE01_sub_0202F0D4, 0x0202F0D4
-.weak G4SE01_sub_0202F23C
-.thumb_set G4SE01_sub_0202F23C, 0x0202F23C
-.weak G4SE01_sub_0202F2B4
-.thumb_set G4SE01_sub_0202F2B4, 0x0202F2B4
-.weak G4SE01_sub_0202F374
-.thumb_set G4SE01_sub_0202F374, 0x0202F374
 .weak G4SE01_sub_0202F390
 .thumb_set G4SE01_sub_0202F390, 0x0202F390
 .weak G4SE01_triggerPsgChannel
@@ -704,8 +634,98 @@
 .thumb_set G4SE01_updateKeys, 0x02026D40
 .weak G4SE01_updatePsgChannels
 .thumb_set G4SE01_updatePsgChannels, 0x0202D72C
+.weak G4SE01_updatePsgEnvelope
+.thumb_set G4SE01_updatePsgEnvelope, 0x0202D488
 .weak G4SE01_vblankIrq
 .thumb_set G4SE01_vblankIrq, 0x02027AA4
+.weak G4SJ01_AppendJoyBusTransferChunk
+.thumb_set G4SJ01_AppendJoyBusTransferChunk, 0x02026F38
+.weak G4SJ01_AppendSpriteFrameToOam
+.thumb_set G4SJ01_AppendSpriteFrameToOam, 0x02028B40
+.weak G4SJ01_ApplyBg2Bg3Scroll
+.thumb_set G4SJ01_ApplyBg2Bg3Scroll, 0x02029274
+.weak G4SJ01_ApplyTrackCommand
+.thumb_set G4SJ01_ApplyTrackCommand, 0x0202EF24
+.weak G4SJ01_ClearBgMapMemory
+.thumb_set G4SJ01_ClearBgMapMemory, 0x020264BC
+.weak G4SJ01_ClearFixedNumber
+.thumb_set G4SJ01_ClearFixedNumber, 0x0202B0E0
+.weak G4SJ01_ClearPositionedNumber
+.thumb_set G4SJ01_ClearPositionedNumber, 0x0202B108
+.weak G4SJ01_CopyRecoloredTile
+.thumb_set G4SJ01_CopyRecoloredTile, 0x0202B150
+.weak G4SJ01_CpuFastSet
+.thumb_set G4SJ01_CpuFastSet, 0x0202F3E8
+.weak G4SJ01_CpuSet
+.thumb_set G4SJ01_CpuSet, 0x0202F3EC
+.weak G4SJ01_DrawHud
+.thumb_set G4SJ01_DrawHud, 0x0202B4A0
+.weak G4SJ01_DrawNumber
+.thumb_set G4SJ01_DrawNumber, 0x0202B1C0
+.weak G4SJ01_DrawObjectSprite
+.thumb_set G4SJ01_DrawObjectSprite, 0x02028E78
+.weak G4SJ01_DrawPlayerSprite
+.thumb_set G4SJ01_DrawPlayerSprite, 0x0202862C
+.weak G4SJ01_DrawSpritesInPriorityOrder
+.thumb_set G4SJ01_DrawSpritesInPriorityOrder, 0x02028F3C
+.weak G4SJ01_ExpandMetatilesTo31000
+.thumb_set G4SJ01_ExpandMetatilesTo31000, 0x020292D4
+.weak G4SJ01_ExpandMetatilesTo3E000
+.thumb_set G4SJ01_ExpandMetatilesTo3E000, 0x02029340
+.weak G4SJ01_FillVramTilePairs
+.thumb_set G4SJ01_FillVramTilePairs, 0x0202B70C
+.weak G4SJ01_FinishJoyBusTransfer
+.thumb_set G4SJ01_FinishJoyBusTransfer, 0x02026D9C
+.weak G4SJ01_GetObjectSpritePriority
+.thumb_set G4SJ01_GetObjectSpritePriority, 0x02028168
+.weak G4SJ01_GetPlayerSpritePriority
+.thumb_set G4SJ01_GetPlayerSpritePriority, 0x0202820C
+.weak G4SJ01_InitClient
+.thumb_set G4SJ01_InitClient, 0x020265A0
+.weak G4SJ01_InitJoyBusSession
+.thumb_set G4SJ01_InitJoyBusSession, 0x02025E34
+.weak G4SJ01_InitOamBuffers
+.thumb_set G4SJ01_InitOamBuffers, 0x02028074
+.weak G4SJ01_InitSound
+.thumb_set G4SJ01_InitSound, 0x0202D184
+.weak G4SJ01_PrepareSpriteTileTransfer
+.thumb_set G4SJ01_PrepareSpriteTileTransfer, 0x020285C4
+.weak G4SJ01_QueueSequenceStart
+.thumb_set G4SJ01_QueueSequenceStart, 0x0202EC30
+.weak G4SJ01_QueueSequenceVolume
+.thumb_set G4SJ01_QueueSequenceVolume, 0x0202ED78
+.weak G4SJ01_RegisterRamReset
+.thumb_set G4SJ01_RegisterRamReset, 0x0202F3F4
+.weak G4SJ01_RequestSound
+.thumb_set G4SJ01_RequestSound, 0x0202D3FC
+.weak G4SJ01_ResetDisplayAndOam
+.thumb_set G4SJ01_ResetDisplayAndOam, 0x020273AC
+.weak G4SJ01_ResetLowerWindow
+.thumb_set G4SJ01_ResetLowerWindow, 0x0202C994
+.weak G4SJ01_ResetOamAndInitAffineMatrices
+.thumb_set G4SJ01_ResetOamAndInitAffineMatrices, 0x02027DDC
+.weak G4SJ01_RunCallbackIfCurrentState
+.thumb_set G4SJ01_RunCallbackIfCurrentState, 0x02027A74
+.weak G4SJ01_SignedMod
+.thumb_set G4SJ01_SignedMod, 0x0202F4EC
+.weak G4SJ01_TickJoyBusTimeout
+.thumb_set G4SJ01_TickJoyBusTimeout, 0x02025F0C
+.weak G4SJ01_UpdateBlendAndBg2Visibility
+.thumb_set G4SJ01_UpdateBlendAndBg2Visibility, 0x02027174
+.weak G4SJ01_UpdateDisplayControl
+.thumb_set G4SJ01_UpdateDisplayControl, 0x02027248
+.weak G4SJ01_UpdateScrollWave
+.thumb_set G4SJ01_UpdateScrollWave, 0x0202752C
+.weak G4SJ01_UpdateSoundAfterCommand
+.thumb_set G4SJ01_UpdateSoundAfterCommand, 0x0202D19C
+.weak G4SJ01_UpdateSoundChannels
+.thumb_set G4SJ01_UpdateSoundChannels, 0x0202D5D0
+.weak G4SJ01_VBlankNoOp
+.thumb_set G4SJ01_VBlankNoOp, 0x0202D5CC
+.weak G4SJ01___udivsi3
+.thumb_set G4SJ01___udivsi3, 0x0202F5BC
+.weak G4SJ01___umodsi3
+.thumb_set G4SJ01___umodsi3, 0x0202F634
 .weak G4SJ01__call_via_r0
 .thumb_set G4SJ01__call_via_r0, 0x0202F418
 .weak G4SJ01__call_via_r1
@@ -714,8 +734,38 @@
 .thumb_set G4SJ01__call_via_r2, 0x0202F420
 .weak G4SJ01__call_via_r7
 .thumb_set G4SJ01__call_via_r7, 0x0202F434
+.weak G4SJ01_acquirePsgChannel
+.thumb_set G4SJ01_acquirePsgChannel, 0x0202E1AC
+.weak G4SJ01_advanceVoiceEnvelope
+.thumb_set G4SJ01_advanceVoiceEnvelope, 0x0202D798
+.weak G4SJ01_bzero
+.thumb_set G4SJ01_bzero, 0x0202F6F4
+.weak G4SJ01_calculateVoiceFrequency
+.thumb_set G4SJ01_calculateVoiceFrequency, 0x0202D918
 .weak G4SJ01_clientEntry
 .thumb_set G4SJ01_clientEntry, 0x02025A0C
+.weak G4SJ01_copy44B0To1220
+.thumb_set G4SJ01_copy44B0To1220, 0x02026D84
+.weak G4SJ01_copy4D10To1540
+.thumb_set G4SJ01_copy4D10To1540, 0x02026D6C
+.weak G4SJ01_copyThreeHalfwords
+.thumb_set G4SJ01_copyThreeHalfwords, 0x02028128
+.weak G4SJ01_decodeLzUntilInputLimit
+.thumb_set G4SJ01_decodeLzUntilInputLimit, 0x0202D044
+.weak G4SJ01_dispatchCommand1529
+.thumb_set G4SJ01_dispatchCommand1529, 0x020270EC
+.weak G4SJ01_gHudIconPositions
+.set G4SJ01_gHudIconPositions, 0x020301FC
+.weak G4SJ01_gHudIconTiles
+.set G4SJ01_gHudIconTiles, 0x0203018C
+.weak G4SJ01_gSemitoneRatios
+.set G4SJ01_gSemitoneRatios, 0x020306C0
+.weak G4SJ01_gVibratoSine
+.set G4SJ01_gVibratoSine, 0x020308A0
+.weak G4SJ01_getNoiseRegisterValue
+.thumb_set G4SJ01_getNoiseRegisterValue, 0x0202D77C
+.weak G4SJ01_getVoicePitch
+.thumb_set G4SJ01_getVoicePitch, 0x0202D728
 .weak G4SJ01_initBg0Graphics
 .thumb_set G4SJ01_initBg0Graphics, 0x020264F4
 .weak G4SJ01_joyReceive
@@ -724,98 +774,56 @@
 .thumb_set G4SJ01_joyReset, 0x02025CCC
 .weak G4SJ01_joySendComplete
 .thumb_set G4SJ01_joySendComplete, 0x02025C20
+.weak G4SJ01_linkTrackVoice
+.thumb_set G4SJ01_linkTrackVoice, 0x0202E7B8
+.weak G4SJ01_releasePsgChannel
+.thumb_set G4SJ01_releasePsgChannel, 0x0202DF0C
+.weak G4SJ01_resolveInstrument
+.thumb_set G4SJ01_resolveInstrument, 0x0202D600
+.weak G4SJ01_sPsgWaveVolumeRegs
+.set G4SJ01_sPsgWaveVolumeRegs, 0x02030540
 .weak G4SJ01_serialIrq
 .thumb_set G4SJ01_serialIrq, 0x02025CFC
+.weak G4SJ01_startPsgNote
+.thumb_set G4SJ01_startPsgNote, 0x0202DD40
+.weak G4SJ01_stopPsgChannel
+.thumb_set G4SJ01_stopPsgChannel, 0x0202DFE0
 .weak G4SJ01_sub_02025A1C
 .thumb_set G4SJ01_sub_02025A1C, 0x02025A1C
 .weak G4SJ01_sub_02025DB0
 .thumb_set G4SJ01_sub_02025DB0, 0x02025DB0
-.weak G4SJ01_sub_02025E34
-.thumb_set G4SJ01_sub_02025E34, 0x02025E34
-.weak G4SJ01_sub_02025F0C
-.thumb_set G4SJ01_sub_02025F0C, 0x02025F0C
 .weak G4SJ01_sub_02025F34
 .thumb_set G4SJ01_sub_02025F34, 0x02025F34
 .weak G4SJ01_sub_02025F78
 .thumb_set G4SJ01_sub_02025F78, 0x02025F78
-.weak G4SJ01_sub_020264BC
-.thumb_set G4SJ01_sub_020264BC, 0x020264BC
-.weak G4SJ01_sub_020265A0
-.thumb_set G4SJ01_sub_020265A0, 0x020265A0
 .weak G4SJ01_sub_0202688C
 .thumb_set G4SJ01_sub_0202688C, 0x0202688C
 .weak G4SJ01_sub_02026D3C
 .thumb_set G4SJ01_sub_02026D3C, 0x02026D3C
-.weak G4SJ01_sub_02026D6C
-.thumb_set G4SJ01_sub_02026D6C, 0x02026D6C
-.weak G4SJ01_sub_02026D84
-.thumb_set G4SJ01_sub_02026D84, 0x02026D84
-.weak G4SJ01_sub_02026D9C
-.thumb_set G4SJ01_sub_02026D9C, 0x02026D9C
-.weak G4SJ01_sub_02026F38
-.thumb_set G4SJ01_sub_02026F38, 0x02026F38
-.weak G4SJ01_sub_020270EC
-.thumb_set G4SJ01_sub_020270EC, 0x020270EC
 .weak G4SJ01_sub_0202714C
 .thumb_set G4SJ01_sub_0202714C, 0x0202714C
-.weak G4SJ01_sub_02027174
-.thumb_set G4SJ01_sub_02027174, 0x02027174
-.weak G4SJ01_sub_02027248
-.thumb_set G4SJ01_sub_02027248, 0x02027248
-.weak G4SJ01_sub_020273AC
-.thumb_set G4SJ01_sub_020273AC, 0x020273AC
 .weak G4SJ01_sub_02027480
 .thumb_set G4SJ01_sub_02027480, 0x02027480
 .weak G4SJ01_sub_020274D4
 .thumb_set G4SJ01_sub_020274D4, 0x020274D4
-.weak G4SJ01_sub_0202752C
-.thumb_set G4SJ01_sub_0202752C, 0x0202752C
 .weak G4SJ01_sub_02027620
 .thumb_set G4SJ01_sub_02027620, 0x02027620
 .weak G4SJ01_sub_020276A4
 .thumb_set G4SJ01_sub_020276A4, 0x020276A4
 .weak G4SJ01_sub_0202775C
 .thumb_set G4SJ01_sub_0202775C, 0x0202775C
-.weak G4SJ01_sub_02027A74
-.thumb_set G4SJ01_sub_02027A74, 0x02027A74
 .weak G4SJ01_sub_02027DD8
 .thumb_set G4SJ01_sub_02027DD8, 0x02027DD8
-.weak G4SJ01_sub_02027DDC
-.thumb_set G4SJ01_sub_02027DDC, 0x02027DDC
-.weak G4SJ01_sub_02028074
-.thumb_set G4SJ01_sub_02028074, 0x02028074
 .weak G4SJ01_sub_020280C4
 .thumb_set G4SJ01_sub_020280C4, 0x020280C4
-.weak G4SJ01_sub_02028128
-.thumb_set G4SJ01_sub_02028128, 0x02028128
 .weak G4SJ01_sub_0202813C
 .thumb_set G4SJ01_sub_0202813C, 0x0202813C
-.weak G4SJ01_sub_02028168
-.thumb_set G4SJ01_sub_02028168, 0x02028168
-.weak G4SJ01_sub_0202820C
-.thumb_set G4SJ01_sub_0202820C, 0x0202820C
 .weak G4SJ01_sub_02028250
 .thumb_set G4SJ01_sub_02028250, 0x02028250
-.weak G4SJ01_sub_020285C4
-.thumb_set G4SJ01_sub_020285C4, 0x020285C4
-.weak G4SJ01_sub_0202862C
-.thumb_set G4SJ01_sub_0202862C, 0x0202862C
-.weak G4SJ01_sub_02028B40
-.thumb_set G4SJ01_sub_02028B40, 0x02028B40
-.weak G4SJ01_sub_02028E78
-.thumb_set G4SJ01_sub_02028E78, 0x02028E78
-.weak G4SJ01_sub_02028F3C
-.thumb_set G4SJ01_sub_02028F3C, 0x02028F3C
 .weak G4SJ01_sub_02029210
 .thumb_set G4SJ01_sub_02029210, 0x02029210
 .weak G4SJ01_sub_0202921C
 .thumb_set G4SJ01_sub_0202921C, 0x0202921C
-.weak G4SJ01_sub_02029274
-.thumb_set G4SJ01_sub_02029274, 0x02029274
-.weak G4SJ01_sub_020292D4
-.thumb_set G4SJ01_sub_020292D4, 0x020292D4
-.weak G4SJ01_sub_02029340
-.thumb_set G4SJ01_sub_02029340, 0x02029340
 .weak G4SJ01_sub_02029BF0
 .thumb_set G4SJ01_sub_02029BF0, 0x02029BF0
 .weak G4SJ01_sub_02029C88
@@ -840,18 +848,6 @@
 .thumb_set G4SJ01_sub_0202A118, 0x0202A118
 .weak G4SJ01_sub_0202A1F8
 .thumb_set G4SJ01_sub_0202A1F8, 0x0202A1F8
-.weak G4SJ01_sub_0202B0E0
-.thumb_set G4SJ01_sub_0202B0E0, 0x0202B0E0
-.weak G4SJ01_sub_0202B108
-.thumb_set G4SJ01_sub_0202B108, 0x0202B108
-.weak G4SJ01_sub_0202B150
-.thumb_set G4SJ01_sub_0202B150, 0x0202B150
-.weak G4SJ01_sub_0202B1C0
-.thumb_set G4SJ01_sub_0202B1C0, 0x0202B1C0
-.weak G4SJ01_sub_0202B4A0
-.thumb_set G4SJ01_sub_0202B4A0, 0x0202B4A0
-.weak G4SJ01_sub_0202B70C
-.thumb_set G4SJ01_sub_0202B70C, 0x0202B70C
 .weak G4SJ01_sub_0202B764
 .thumb_set G4SJ01_sub_0202B764, 0x0202B764
 .weak G4SJ01_sub_0202BF28
@@ -860,16 +856,8 @@
 .thumb_set G4SJ01_sub_0202C018, 0x0202C018
 .weak G4SJ01_sub_0202C8DC
 .thumb_set G4SJ01_sub_0202C8DC, 0x0202C8DC
-.weak G4SJ01_sub_0202C994
-.thumb_set G4SJ01_sub_0202C994, 0x0202C994
 .weak G4SJ01_sub_0202CB00
 .thumb_set G4SJ01_sub_0202CB00, 0x0202CB00
-.weak G4SJ01_sub_0202D044
-.thumb_set G4SJ01_sub_0202D044, 0x0202D044
-.weak G4SJ01_sub_0202D184
-.thumb_set G4SJ01_sub_0202D184, 0x0202D184
-.weak G4SJ01_sub_0202D19C
-.thumb_set G4SJ01_sub_0202D19C, 0x0202D19C
 .weak G4SJ01_sub_0202D1B0
 .thumb_set G4SJ01_sub_0202D1B0, 0x0202D1B0
 .weak G4SJ01_sub_0202D1C8
@@ -896,40 +884,14 @@
 .thumb_set G4SJ01_sub_0202D310, 0x0202D310
 .weak G4SJ01_sub_0202D378
 .thumb_set G4SJ01_sub_0202D378, 0x0202D378
-.weak G4SJ01_sub_0202D3FC
-.thumb_set G4SJ01_sub_0202D3FC, 0x0202D3FC
 .weak G4SJ01_sub_0202D528
 .thumb_set G4SJ01_sub_0202D528, 0x0202D528
 .weak G4SJ01_sub_0202D55C
 .thumb_set G4SJ01_sub_0202D55C, 0x0202D55C
-.weak G4SJ01_sub_0202D5CC
-.thumb_set G4SJ01_sub_0202D5CC, 0x0202D5CC
-.weak G4SJ01_sub_0202D5D0
-.thumb_set G4SJ01_sub_0202D5D0, 0x0202D5D0
 .weak G4SJ01_sub_0202D5E4
 .thumb_set G4SJ01_sub_0202D5E4, 0x0202D5E4
-.weak G4SJ01_sub_0202D600
-.thumb_set G4SJ01_sub_0202D600, 0x0202D600
 .weak G4SJ01_sub_0202D6DC
 .thumb_set G4SJ01_sub_0202D6DC, 0x0202D6DC
-.weak G4SJ01_sub_0202D728
-.thumb_set G4SJ01_sub_0202D728, 0x0202D728
-.weak G4SJ01_sub_0202D77C
-.thumb_set G4SJ01_sub_0202D77C, 0x0202D77C
-.weak G4SJ01_sub_0202D798
-.thumb_set G4SJ01_sub_0202D798, 0x0202D798
-.weak G4SJ01_sub_0202D808
-.thumb_set G4SJ01_sub_0202D808, 0x0202D808
-.weak G4SJ01_sub_0202D918
-.thumb_set G4SJ01_sub_0202D918, 0x0202D918
-.weak G4SJ01_sub_0202DD40
-.thumb_set G4SJ01_sub_0202DD40, 0x0202DD40
-.weak G4SJ01_sub_0202DF0C
-.thumb_set G4SJ01_sub_0202DF0C, 0x0202DF0C
-.weak G4SJ01_sub_0202DFE0
-.thumb_set G4SJ01_sub_0202DFE0, 0x0202DFE0
-.weak G4SJ01_sub_0202E1AC
-.thumb_set G4SJ01_sub_0202E1AC, 0x0202E1AC
 .weak G4SJ01_sub_0202E1F0
 .thumb_set G4SJ01_sub_0202E1F0, 0x0202E1F0
 .weak G4SJ01_sub_0202E21C
@@ -942,8 +904,6 @@
 .thumb_set G4SJ01_sub_0202E330, 0x0202E330
 .weak G4SJ01_sub_0202E348
 .thumb_set G4SJ01_sub_0202E348, 0x0202E348
-.weak G4SJ01_sub_0202E7B8
-.thumb_set G4SJ01_sub_0202E7B8, 0x0202E7B8
 .weak G4SJ01_sub_0202E7D4
 .thumb_set G4SJ01_sub_0202E7D4, 0x0202E7D4
 .weak G4SJ01_sub_0202E800
@@ -982,8 +942,6 @@
 .thumb_set G4SJ01_sub_0202EBF8, 0x0202EBF8
 .weak G4SJ01_sub_0202EC0C
 .thumb_set G4SJ01_sub_0202EC0C, 0x0202EC0C
-.weak G4SJ01_sub_0202EC30
-.thumb_set G4SJ01_sub_0202EC30, 0x0202EC30
 .weak G4SJ01_sub_0202EC58
 .thumb_set G4SJ01_sub_0202EC58, 0x0202EC58
 .weak G4SJ01_sub_0202EC7C
@@ -1000,8 +958,6 @@
 .thumb_set G4SJ01_sub_0202ED2C, 0x0202ED2C
 .weak G4SJ01_sub_0202ED50
 .thumb_set G4SJ01_sub_0202ED50, 0x0202ED50
-.weak G4SJ01_sub_0202ED78
-.thumb_set G4SJ01_sub_0202ED78, 0x0202ED78
 .weak G4SJ01_sub_0202EDA0
 .thumb_set G4SJ01_sub_0202EDA0, 0x0202EDA0
 .weak G4SJ01_sub_0202EDD0
@@ -1018,154 +974,218 @@
 .thumb_set G4SJ01_sub_0202EE74, 0x0202EE74
 .weak G4SJ01_sub_0202EE90
 .thumb_set G4SJ01_sub_0202EE90, 0x0202EE90
-.weak G4SJ01_sub_0202EF24
-.thumb_set G4SJ01_sub_0202EF24, 0x0202EF24
 .weak G4SJ01_sub_0202F040
 .thumb_set G4SJ01_sub_0202F040, 0x0202F040
 .weak G4SJ01_sub_0202F0B0
 .thumb_set G4SJ01_sub_0202F0B0, 0x0202F0B0
 .weak G4SJ01_sub_0202F0FC
 .thumb_set G4SJ01_sub_0202F0FC, 0x0202F0FC
-.weak G4SJ01_sub_0202F3E8
-.thumb_set G4SJ01_sub_0202F3E8, 0x0202F3E8
-.weak G4SJ01_sub_0202F3EC
-.thumb_set G4SJ01_sub_0202F3EC, 0x0202F3EC
 .weak G4SJ01_sub_0202F3F0
 .thumb_set G4SJ01_sub_0202F3F0, 0x0202F3F0
-.weak G4SJ01_sub_0202F3F4
-.thumb_set G4SJ01_sub_0202F3F4, 0x0202F3F4
 .weak G4SJ01_sub_0202F3F8
 .thumb_set G4SJ01_sub_0202F3F8, 0x0202F3F8
-.weak G4SJ01_sub_0202F4E8
-.thumb_set G4SJ01_sub_0202F4E8, 0x0202F4E8
-.weak G4SJ01_sub_0202F5BC
-.thumb_set G4SJ01_sub_0202F5BC, 0x0202F5BC
-.weak G4SJ01_sub_0202F634
-.thumb_set G4SJ01_sub_0202F634, 0x0202F634
-.weak G4SJ01_sub_0202F6F4
-.thumb_set G4SJ01_sub_0202F6F4, 0x0202F6F4
 .weak G4SJ01_sub_0202F710
 .thumb_set G4SJ01_sub_0202F710, 0x0202F710
 .weak G4SJ01_triggerPsgChannel
 .thumb_set G4SJ01_triggerPsgChannel, 0x0202E04C
 .weak G4SJ01_updatePsgChannels
 .thumb_set G4SJ01_updatePsgChannels, 0x0202DAAC
+.weak G4SJ01_updatePsgEnvelope
+.thumb_set G4SJ01_updatePsgEnvelope, 0x0202D808
 .weak G4SJ01_vblankIrq
 .thumb_set G4SJ01_vblankIrq, 0x02027AA0
+.weak G4SP01_AppendJoyBusTransferChunk
+.thumb_set G4SP01_AppendJoyBusTransferChunk, 0x0202619C
+.weak G4SP01_AppendSpriteFrameToOam
+.thumb_set G4SP01_AppendSpriteFrameToOam, 0x02027DA4
+.weak G4SP01_ApplyBg2Bg3Scroll
+.thumb_set G4SP01_ApplyBg2Bg3Scroll, 0x020284D8
+.weak G4SP01_ApplyTrackCommand
+.thumb_set G4SP01_ApplyTrackCommand, 0x0202DE04
+.weak G4SP01_ClearFixedNumber
+.thumb_set G4SP01_ClearFixedNumber, 0x0202A34C
+.weak G4SP01_ClearPositionedNumber
+.thumb_set G4SP01_ClearPositionedNumber, 0x0202A374
+.weak G4SP01_CopyRecoloredTile
+.thumb_set G4SP01_CopyRecoloredTile, 0x0202A3BC
+.weak G4SP01_CpuFastSet
+.thumb_set G4SP01_CpuFastSet, 0x0202E2C8
+.weak G4SP01_CpuSet
+.thumb_set G4SP01_CpuSet, 0x0202E2CC
+.weak G4SP01_DrawHud
+.thumb_set G4SP01_DrawHud, 0x0202A70C
+.weak G4SP01_DrawNumber
+.thumb_set G4SP01_DrawNumber, 0x0202A42C
+.weak G4SP01_DrawObjectSprite
+.thumb_set G4SP01_DrawObjectSprite, 0x020280DC
+.weak G4SP01_DrawPlayerSprite
+.thumb_set G4SP01_DrawPlayerSprite, 0x02027890
+.weak G4SP01_DrawSpritesInPriorityOrder
+.thumb_set G4SP01_DrawSpritesInPriorityOrder, 0x020281A0
+.weak G4SP01_ExpandMetatilesTo31000
+.thumb_set G4SP01_ExpandMetatilesTo31000, 0x02028538
+.weak G4SP01_ExpandMetatilesTo3E000
+.thumb_set G4SP01_ExpandMetatilesTo3E000, 0x020285A4
+.weak G4SP01_FillVramTilePairs
+.thumb_set G4SP01_FillVramTilePairs, 0x0202A978
+.weak G4SP01_FinishJoyBusTransfer
+.thumb_set G4SP01_FinishJoyBusTransfer, 0x02026000
+.weak G4SP01_GetObjectSpritePriority
+.thumb_set G4SP01_GetObjectSpritePriority, 0x020273CC
+.weak G4SP01_GetPlayerSpritePriority
+.thumb_set G4SP01_GetPlayerSpritePriority, 0x02027470
+.weak G4SP01_PrepareSpriteTileTransfer
+.thumb_set G4SP01_PrepareSpriteTileTransfer, 0x02027828
+.weak G4SP01_QueueSequenceStart
+.thumb_set G4SP01_QueueSequenceStart, 0x0202DB10
+.weak G4SP01_QueueSequenceVolume
+.thumb_set G4SP01_QueueSequenceVolume, 0x0202DC58
+.weak G4SP01_RegisterRamReset
+.thumb_set G4SP01_RegisterRamReset, 0x0202E2D4
+.weak G4SP01_RequestSound
+.thumb_set G4SP01_RequestSound, 0x0202C2DC
+.weak G4SP01_ResetDisplayAndOam
+.thumb_set G4SP01_ResetDisplayAndOam, 0x02026610
+.weak G4SP01_ResetLowerWindow
+.thumb_set G4SP01_ResetLowerWindow, 0x0202B874
+.weak G4SP01_ResetOamAndInitAffineMatrices
+.thumb_set G4SP01_ResetOamAndInitAffineMatrices, 0x02027040
+.weak G4SP01_RunCallbackIfCurrentState
+.thumb_set G4SP01_RunCallbackIfCurrentState, 0x02026CD8
+.weak G4SP01_SignedDiv
+.thumb_set G4SP01_SignedDiv, 0x0202E334
+.weak G4SP01_SignedMod
+.thumb_set G4SP01_SignedMod, 0x0202E3CC
+.weak G4SP01_TickJoyBusTimeout
+.thumb_set G4SP01_TickJoyBusTimeout, 0x02024F0C
+.weak G4SP01_UpdateBlendAndBg2Visibility
+.thumb_set G4SP01_UpdateBlendAndBg2Visibility, 0x020263D8
+.weak G4SP01_UpdateDisplayControl
+.thumb_set G4SP01_UpdateDisplayControl, 0x020264AC
+.weak G4SP01_UpdateScrollWave
+.thumb_set G4SP01_UpdateScrollWave, 0x02026790
+.weak G4SP01_UpdateSoundAfterCommand
+.thumb_set G4SP01_UpdateSoundAfterCommand, 0x0202C07C
+.weak G4SP01_UpdateSoundChannels
+.thumb_set G4SP01_UpdateSoundChannels, 0x0202C4B0
+.weak G4SP01_VBlankNoOp
+.thumb_set G4SP01_VBlankNoOp, 0x0202C4AC
+.weak G4SP01___udivsi3
+.thumb_set G4SP01___udivsi3, 0x0202E49C
+.weak G4SP01___umodsi3
+.thumb_set G4SP01___umodsi3, 0x0202E514
 .weak G4SP01__call_via_r0
 .thumb_set G4SP01__call_via_r0, 0x0202E2F8
 .weak G4SP01__call_via_r1
 .thumb_set G4SP01__call_via_r1, 0x0202E2FC
+.weak G4SP01__call_via_r2
+.thumb_set G4SP01__call_via_r2, 0x0202E300
 .weak G4SP01__call_via_r7
 .thumb_set G4SP01__call_via_r7, 0x0202E314
+.weak G4SP01_acquirePsgChannel
+.thumb_set G4SP01_acquirePsgChannel, 0x0202D08C
+.weak G4SP01_advanceVoiceEnvelope
+.thumb_set G4SP01_advanceVoiceEnvelope, 0x0202C678
+.weak G4SP01_bzero
+.thumb_set G4SP01_bzero, 0x0202E5D4
+.weak G4SP01_calculateVoiceFrequency
+.thumb_set G4SP01_calculateVoiceFrequency, 0x0202C7F8
+.weak G4SP01_clearBgMapsAndBuffer
+.thumb_set G4SP01_clearBgMapsAndBuffer, 0x020254FC
 .weak G4SP01_clientEntry
 .thumb_set G4SP01_clientEntry, 0x02024A0C
+.weak G4SP01_copy44B0To1220
+.thumb_set G4SP01_copy44B0To1220, 0x02025FE8
+.weak G4SP01_copy4D10To1540
+.thumb_set G4SP01_copy4D10To1540, 0x02025FD0
+.weak G4SP01_copyThreeHalfwords
+.thumb_set G4SP01_copyThreeHalfwords, 0x0202738C
+.weak G4SP01_decodeLzUntilInputLimit
+.thumb_set G4SP01_decodeLzUntilInputLimit, 0x0202BF24
+.weak G4SP01_dispatchCommand1529
+.thumb_set G4SP01_dispatchCommand1529, 0x02026350
+.weak G4SP01_gHudIconPositions
+.set G4SP01_gHudIconPositions, 0x0202F300
+.weak G4SP01_gHudIconTiles
+.set G4SP01_gHudIconTiles, 0x0202F290
+.weak G4SP01_gPitchBendFactors
+.set G4SP01_gPitchBendFactors, 0x0202F784
+.weak G4SP01_gVibratoSamples
+.set G4SP01_gVibratoSamples, 0x0202F964
+.weak G4SP01_getNoiseRegisterValue
+.thumb_set G4SP01_getNoiseRegisterValue, 0x0202C65C
+.weak G4SP01_getVoicePitch
+.thumb_set G4SP01_getVoicePitch, 0x0202C608
 .weak G4SP01_initBg0Graphics
 .thumb_set G4SP01_initBg0Graphics, 0x0202574C
+.weak G4SP01_initClient
+.thumb_set G4SP01_initClient, 0x020257FC
+.weak G4SP01_initJoyBus
+.thumb_set G4SP01_initJoyBus, 0x02024E34
+.weak G4SP01_initOamBuffers
+.thumb_set G4SP01_initOamBuffers, 0x020272D8
+.weak G4SP01_initSound
+.thumb_set G4SP01_initSound, 0x0202C064
 .weak G4SP01_joyReceive
 .thumb_set G4SP01_joyReceive, 0x02024A8C
 .weak G4SP01_joyReset
 .thumb_set G4SP01_joyReset, 0x02024CCC
 .weak G4SP01_joySendComplete
 .thumb_set G4SP01_joySendComplete, 0x02024C20
+.weak G4SP01_linkTrackVoice
+.thumb_set G4SP01_linkTrackVoice, 0x0202D698
+.weak G4SP01_releasePsgChannel
+.thumb_set G4SP01_releasePsgChannel, 0x0202CDEC
+.weak G4SP01_resolveInstrument
+.thumb_set G4SP01_resolveInstrument, 0x0202C4E0
 .weak G4SP01_serialIrq
 .thumb_set G4SP01_serialIrq, 0x02024CFC
+.weak G4SP01_startPsgNote
+.thumb_set G4SP01_startPsgNote, 0x0202CC20
+.weak G4SP01_stopPsgChannel
+.thumb_set G4SP01_stopPsgChannel, 0x0202CEC0
 .weak G4SP01_sub_02024A1C
 .thumb_set G4SP01_sub_02024A1C, 0x02024A1C
 .weak G4SP01_sub_02024DB0
 .thumb_set G4SP01_sub_02024DB0, 0x02024DB0
-.weak G4SP01_sub_02024E34
-.thumb_set G4SP01_sub_02024E34, 0x02024E34
-.weak G4SP01_sub_02024F0C
-.thumb_set G4SP01_sub_02024F0C, 0x02024F0C
 .weak G4SP01_sub_02024F34
 .thumb_set G4SP01_sub_02024F34, 0x02024F34
 .weak G4SP01_sub_02024F78
 .thumb_set G4SP01_sub_02024F78, 0x02024F78
-.weak G4SP01_sub_020254FC
-.thumb_set G4SP01_sub_020254FC, 0x020254FC
 .weak G4SP01_sub_02025534
 .thumb_set G4SP01_sub_02025534, 0x02025534
 .weak G4SP01_sub_02025580
 .thumb_set G4SP01_sub_02025580, 0x02025580
 .weak G4SP01_sub_020255B8
 .thumb_set G4SP01_sub_020255B8, 0x020255B8
-.weak G4SP01_sub_020257FC
-.thumb_set G4SP01_sub_020257FC, 0x020257FC
 .weak G4SP01_sub_02025AF0
 .thumb_set G4SP01_sub_02025AF0, 0x02025AF0
 .weak G4SP01_sub_02025FA0
 .thumb_set G4SP01_sub_02025FA0, 0x02025FA0
-.weak G4SP01_sub_02025FD0
-.thumb_set G4SP01_sub_02025FD0, 0x02025FD0
-.weak G4SP01_sub_02025FE8
-.thumb_set G4SP01_sub_02025FE8, 0x02025FE8
-.weak G4SP01_sub_02026000
-.thumb_set G4SP01_sub_02026000, 0x02026000
-.weak G4SP01_sub_0202619C
-.thumb_set G4SP01_sub_0202619C, 0x0202619C
-.weak G4SP01_sub_02026350
-.thumb_set G4SP01_sub_02026350, 0x02026350
 .weak G4SP01_sub_020263B0
 .thumb_set G4SP01_sub_020263B0, 0x020263B0
-.weak G4SP01_sub_020263D8
-.thumb_set G4SP01_sub_020263D8, 0x020263D8
-.weak G4SP01_sub_020264AC
-.thumb_set G4SP01_sub_020264AC, 0x020264AC
-.weak G4SP01_sub_02026610
-.thumb_set G4SP01_sub_02026610, 0x02026610
 .weak G4SP01_sub_020266E4
 .thumb_set G4SP01_sub_020266E4, 0x020266E4
 .weak G4SP01_sub_02026738
 .thumb_set G4SP01_sub_02026738, 0x02026738
-.weak G4SP01_sub_02026790
-.thumb_set G4SP01_sub_02026790, 0x02026790
 .weak G4SP01_sub_02026884
 .thumb_set G4SP01_sub_02026884, 0x02026884
 .weak G4SP01_sub_02026908
 .thumb_set G4SP01_sub_02026908, 0x02026908
 .weak G4SP01_sub_020269C0
 .thumb_set G4SP01_sub_020269C0, 0x020269C0
-.weak G4SP01_sub_02026CD8
-.thumb_set G4SP01_sub_02026CD8, 0x02026CD8
 .weak G4SP01_sub_0202703C
 .thumb_set G4SP01_sub_0202703C, 0x0202703C
-.weak G4SP01_sub_02027040
-.thumb_set G4SP01_sub_02027040, 0x02027040
-.weak G4SP01_sub_020272D8
-.thumb_set G4SP01_sub_020272D8, 0x020272D8
 .weak G4SP01_sub_02027328
 .thumb_set G4SP01_sub_02027328, 0x02027328
-.weak G4SP01_sub_0202738C
-.thumb_set G4SP01_sub_0202738C, 0x0202738C
 .weak G4SP01_sub_020273A0
 .thumb_set G4SP01_sub_020273A0, 0x020273A0
-.weak G4SP01_sub_020273CC
-.thumb_set G4SP01_sub_020273CC, 0x020273CC
-.weak G4SP01_sub_02027470
-.thumb_set G4SP01_sub_02027470, 0x02027470
 .weak G4SP01_sub_020274B4
 .thumb_set G4SP01_sub_020274B4, 0x020274B4
-.weak G4SP01_sub_02027828
-.thumb_set G4SP01_sub_02027828, 0x02027828
-.weak G4SP01_sub_02027890
-.thumb_set G4SP01_sub_02027890, 0x02027890
-.weak G4SP01_sub_02027DA4
-.thumb_set G4SP01_sub_02027DA4, 0x02027DA4
-.weak G4SP01_sub_020280DC
-.thumb_set G4SP01_sub_020280DC, 0x020280DC
-.weak G4SP01_sub_020281A0
-.thumb_set G4SP01_sub_020281A0, 0x020281A0
 .weak G4SP01_sub_02028474
 .thumb_set G4SP01_sub_02028474, 0x02028474
 .weak G4SP01_sub_02028480
 .thumb_set G4SP01_sub_02028480, 0x02028480
-.weak G4SP01_sub_020284D8
-.thumb_set G4SP01_sub_020284D8, 0x020284D8
-.weak G4SP01_sub_02028538
-.thumb_set G4SP01_sub_02028538, 0x02028538
-.weak G4SP01_sub_020285A4
-.thumb_set G4SP01_sub_020285A4, 0x020285A4
 .weak G4SP01_sub_02028E54
 .thumb_set G4SP01_sub_02028E54, 0x02028E54
 .weak G4SP01_sub_02028EF4
@@ -1190,18 +1210,6 @@
 .thumb_set G4SP01_sub_02029384, 0x02029384
 .weak G4SP01_sub_02029464
 .thumb_set G4SP01_sub_02029464, 0x02029464
-.weak G4SP01_sub_0202A34C
-.thumb_set G4SP01_sub_0202A34C, 0x0202A34C
-.weak G4SP01_sub_0202A374
-.thumb_set G4SP01_sub_0202A374, 0x0202A374
-.weak G4SP01_sub_0202A3BC
-.thumb_set G4SP01_sub_0202A3BC, 0x0202A3BC
-.weak G4SP01_sub_0202A42C
-.thumb_set G4SP01_sub_0202A42C, 0x0202A42C
-.weak G4SP01_sub_0202A70C
-.thumb_set G4SP01_sub_0202A70C, 0x0202A70C
-.weak G4SP01_sub_0202A978
-.thumb_set G4SP01_sub_0202A978, 0x0202A978
 .weak G4SP01_sub_0202A9D0
 .thumb_set G4SP01_sub_0202A9D0, 0x0202A9D0
 .weak G4SP01_sub_0202AEB8
@@ -1210,16 +1218,8 @@
 .thumb_set G4SP01_sub_0202AEFC, 0x0202AEFC
 .weak G4SP01_sub_0202B7BC
 .thumb_set G4SP01_sub_0202B7BC, 0x0202B7BC
-.weak G4SP01_sub_0202B874
-.thumb_set G4SP01_sub_0202B874, 0x0202B874
 .weak G4SP01_sub_0202B9E0
 .thumb_set G4SP01_sub_0202B9E0, 0x0202B9E0
-.weak G4SP01_sub_0202BF24
-.thumb_set G4SP01_sub_0202BF24, 0x0202BF24
-.weak G4SP01_sub_0202C064
-.thumb_set G4SP01_sub_0202C064, 0x0202C064
-.weak G4SP01_sub_0202C07C
-.thumb_set G4SP01_sub_0202C07C, 0x0202C07C
 .weak G4SP01_sub_0202C090
 .thumb_set G4SP01_sub_0202C090, 0x0202C090
 .weak G4SP01_sub_0202C0A8
@@ -1246,40 +1246,14 @@
 .thumb_set G4SP01_sub_0202C1F0, 0x0202C1F0
 .weak G4SP01_sub_0202C258
 .thumb_set G4SP01_sub_0202C258, 0x0202C258
-.weak G4SP01_sub_0202C2DC
-.thumb_set G4SP01_sub_0202C2DC, 0x0202C2DC
 .weak G4SP01_sub_0202C408
 .thumb_set G4SP01_sub_0202C408, 0x0202C408
 .weak G4SP01_sub_0202C43C
 .thumb_set G4SP01_sub_0202C43C, 0x0202C43C
-.weak G4SP01_sub_0202C4AC
-.thumb_set G4SP01_sub_0202C4AC, 0x0202C4AC
-.weak G4SP01_sub_0202C4B0
-.thumb_set G4SP01_sub_0202C4B0, 0x0202C4B0
 .weak G4SP01_sub_0202C4C4
 .thumb_set G4SP01_sub_0202C4C4, 0x0202C4C4
-.weak G4SP01_sub_0202C4E0
-.thumb_set G4SP01_sub_0202C4E0, 0x0202C4E0
 .weak G4SP01_sub_0202C5BC
 .thumb_set G4SP01_sub_0202C5BC, 0x0202C5BC
-.weak G4SP01_sub_0202C608
-.thumb_set G4SP01_sub_0202C608, 0x0202C608
-.weak G4SP01_sub_0202C65C
-.thumb_set G4SP01_sub_0202C65C, 0x0202C65C
-.weak G4SP01_sub_0202C678
-.thumb_set G4SP01_sub_0202C678, 0x0202C678
-.weak G4SP01_sub_0202C6E8
-.thumb_set G4SP01_sub_0202C6E8, 0x0202C6E8
-.weak G4SP01_sub_0202C7F8
-.thumb_set G4SP01_sub_0202C7F8, 0x0202C7F8
-.weak G4SP01_sub_0202CC20
-.thumb_set G4SP01_sub_0202CC20, 0x0202CC20
-.weak G4SP01_sub_0202CDEC
-.thumb_set G4SP01_sub_0202CDEC, 0x0202CDEC
-.weak G4SP01_sub_0202CEC0
-.thumb_set G4SP01_sub_0202CEC0, 0x0202CEC0
-.weak G4SP01_sub_0202D08C
-.thumb_set G4SP01_sub_0202D08C, 0x0202D08C
 .weak G4SP01_sub_0202D0D0
 .thumb_set G4SP01_sub_0202D0D0, 0x0202D0D0
 .weak G4SP01_sub_0202D0FC
@@ -1292,8 +1266,6 @@
 .thumb_set G4SP01_sub_0202D210, 0x0202D210
 .weak G4SP01_sub_0202D228
 .thumb_set G4SP01_sub_0202D228, 0x0202D228
-.weak G4SP01_sub_0202D698
-.thumb_set G4SP01_sub_0202D698, 0x0202D698
 .weak G4SP01_sub_0202D6B4
 .thumb_set G4SP01_sub_0202D6B4, 0x0202D6B4
 .weak G4SP01_sub_0202D6E0
@@ -1332,8 +1304,6 @@
 .thumb_set G4SP01_sub_0202DAD8, 0x0202DAD8
 .weak G4SP01_sub_0202DAEC
 .thumb_set G4SP01_sub_0202DAEC, 0x0202DAEC
-.weak G4SP01_sub_0202DB10
-.thumb_set G4SP01_sub_0202DB10, 0x0202DB10
 .weak G4SP01_sub_0202DB38
 .thumb_set G4SP01_sub_0202DB38, 0x0202DB38
 .weak G4SP01_sub_0202DB5C
@@ -1350,8 +1320,6 @@
 .thumb_set G4SP01_sub_0202DC0C, 0x0202DC0C
 .weak G4SP01_sub_0202DC30
 .thumb_set G4SP01_sub_0202DC30, 0x0202DC30
-.weak G4SP01_sub_0202DC58
-.thumb_set G4SP01_sub_0202DC58, 0x0202DC58
 .weak G4SP01_sub_0202DC80
 .thumb_set G4SP01_sub_0202DC80, 0x0202DC80
 .weak G4SP01_sub_0202DCB0
@@ -1368,41 +1336,109 @@
 .thumb_set G4SP01_sub_0202DD54, 0x0202DD54
 .weak G4SP01_sub_0202DD70
 .thumb_set G4SP01_sub_0202DD70, 0x0202DD70
-.weak G4SP01_sub_0202DE04
-.thumb_set G4SP01_sub_0202DE04, 0x0202DE04
 .weak G4SP01_sub_0202DF20
 .thumb_set G4SP01_sub_0202DF20, 0x0202DF20
 .weak G4SP01_sub_0202DF90
 .thumb_set G4SP01_sub_0202DF90, 0x0202DF90
 .weak G4SP01_sub_0202DFDC
 .thumb_set G4SP01_sub_0202DFDC, 0x0202DFDC
-.weak G4SP01_sub_0202E2C8
-.thumb_set G4SP01_sub_0202E2C8, 0x0202E2C8
-.weak G4SP01_sub_0202E2CC
-.thumb_set G4SP01_sub_0202E2CC, 0x0202E2CC
 .weak G4SP01_sub_0202E2D0
 .thumb_set G4SP01_sub_0202E2D0, 0x0202E2D0
-.weak G4SP01_sub_0202E2D4
-.thumb_set G4SP01_sub_0202E2D4, 0x0202E2D4
 .weak G4SP01_sub_0202E2D8
 .thumb_set G4SP01_sub_0202E2D8, 0x0202E2D8
-.weak G4SP01_sub_0202E334
-.thumb_set G4SP01_sub_0202E334, 0x0202E334
-.weak G4SP01_sub_0202E3C8
-.thumb_set G4SP01_sub_0202E3C8, 0x0202E3C8
-.weak G4SP01_sub_0202E49C
-.thumb_set G4SP01_sub_0202E49C, 0x0202E49C
-.weak G4SP01_sub_0202E514
-.thumb_set G4SP01_sub_0202E514, 0x0202E514
-.weak G4SP01_sub_0202E5D4
-.thumb_set G4SP01_sub_0202E5D4, 0x0202E5D4
 .weak G4SP01_sub_0202E5F0
 .thumb_set G4SP01_sub_0202E5F0, 0x0202E5F0
 .weak G4SP01_triggerPsgChannel
 .thumb_set G4SP01_triggerPsgChannel, 0x0202CF2C
 .weak G4SP01_updatePsgChannels
 .thumb_set G4SP01_updatePsgChannels, 0x0202C98C
+.weak G4SP01_updatePsgEnvelope
+.thumb_set G4SP01_updatePsgEnvelope, 0x0202C6E8
 .weak G4SP01_vblankIrq
 .thumb_set G4SP01_vblankIrq, 0x02026D04
 .weak __divsi3
 .thumb_set __divsi3, 0x0202F454
+.weak gAltBgPaletteBuffer
+.set gAltBgPaletteBuffer, 0x03001540
+.weak gAltObjPaletteBuffer
+.set gAltObjPaletteBuffer, 0x03001220
+.weak gBgPaletteBuffer
+.set gBgPaletteBuffer, 0x03004D10
+.weak gBootByteC5
+.set gBootByteC5, 0x03001210
+.weak gClientState
+.set gClientState, 0x030014F0
+.weak gFixedNumberTilemap
+.set gFixedNumberTilemap, 0x03003CA0
+.weak gHudIconPositions
+.set gHudIconPositions, 0x0202FE34
+.weak gHudIconTiles
+.set gHudIconTiles, 0x0202FDC4
+.weak gIrqVector
+.set gIrqVector, 0x03007FFC
+.weak gJoyBusReplyStatus
+.set gJoyBusReplyStatus, 0x03002F24
+.weak gJoyBusSession
+.set gJoyBusSession, 0x03005A40
+.weak gLoadedPsgWave
+.set gLoadedPsgWave, 0x03000030
+.weak gLowerWindowBottomTiles
+.set gLowerWindowBottomTiles, 0x03005C38
+.weak gLowerWindowTopTiles
+.set gLowerWindowTopTiles, 0x03005B54
+.weak gLzFlagMask
+.set gLzFlagMask, 0x03005C40
+.weak gLzFlags
+.set gLzFlags, 0x03005C50
+.weak gLzInput
+.set gLzInput, 0x03005C4C
+.weak gLzInputPos
+.set gLzInputPos, 0x03005C48
+.weak gLzOutput
+.set gLzOutput, 0x03005C44
+.weak gLzOutputPos
+.set gLzOutputPos, 0x03005C3C
+.weak gLzOutputSize
+.set gLzOutputSize, 0x03005C54
+.weak gOamBuffer
+.set gOamBuffer, 0x03004900
+.weak gObjHeights
+.set gObjHeights, 0x0202FD44
+.weak gObjPaletteBuffer
+.set gObjPaletteBuffer, 0x030044B0
+.weak gObjWidths
+.set gObjWidths, 0x0202FD2C
+.weak gObjectSprites
+.set gObjectSprites, 0x030058A0
+.weak gPlayerSprites
+.set gPlayerSprites, 0x030046C0
+.weak gPsgChannels
+.set gPsgChannels, 0x03000A84
+.weak gPsgWaveVolumeRegs
+.set gPsgWaveVolumeRegs, 0x02030138
+.weak gSequenceSlots
+.set gSequenceSlots, 0x03000C64
+.weak gSineTableQ8
+.set gSineTableQ8, 0x0202FE44
+.weak gSound3RepeatCount
+.set gSound3RepeatCount, 0x03000023
+.weak gSound3RepeatTimer
+.set gSound3RepeatTimer, 0x03000022
+.weak gSound3RepeatTracking
+.set gSound3RepeatTracking, 0x03000021
+.weak gSoundIdBySlot
+.set gSoundIdBySlot, 0x03000008
+.weak gSoundRepeatCounts
+.set gSoundRepeatCounts, 0x0300001C
+.weak gSpriteTransfersA
+.set gSpriteTransfersA, 0x03005720
+.weak gSpriteTransfersB
+.set gSpriteTransfersB, 0x03005728
+.weak gTransferByteCount
+.set gTransferByteCount, 0x03001214
+.weak gTransferMode
+.set gTransferMode, 0x030044A0
+.weak gTransferTarget
+.set gTransferTarget, 0x030014B0
+.weak gTransferWritePtr
+.set gTransferWritePtr, 0x03002F28

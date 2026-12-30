@@ -183,6 +183,7 @@ static inline void hnryCollect(u8* self, s32 player) {
 }
 extern "C" void fn_8031A6A4(char* actor) {
     s32 id;
+    s32 msgPlayer;
     char* self = actor;
     u8 hit;
     s32 room;
@@ -250,7 +251,7 @@ extern "C" void fn_8031A6A4(char* actor) {
                 JGeometry::TVec3f spawn(playerPos.x, playerPos.y-lbl_80541954, playerPos.z);
                 if(fn_80233E40(player)) SetPlayerPoseAtPosition(player,&playerPos,0x336,255,-128,-128,1);
                 else SetPlayerPoseAtPosition(player,&playerPos,0xed,255,-128,-128,1);
-                s32 msgPlayer=player;
+                msgPlayer=player;
                 if(IsPlayerLinked(player)==1) msgPlayer=GetPlayerLinkTargetIndex(player);
                 if(*(s32*)((u8*)GetAreaManager()+4)==0 && *(s32*)((u8*)GetAreaManager()+8)==0 && !AreaManager_IsSwitchSet(GetAreaManager(),0)) {
                     Hud_ShowMessage(gHud,0x13f,msgPlayer,0);

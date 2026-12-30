@@ -1,10 +1,6 @@
-/* identical to G4SE01_sub_0202D1DC (matched), with its names changed by decompdecomp */
 typedef struct {u8 a,b;u16 c,d;u8 e,f;} State;
-void G4SJ01_sub_0202D5E4(void){
- State *s=(State*)0x3000028;
- s->a=0;s->b=0;s->c=0;s->d=0;s->e=0;s->f=48;
-}
-void G4SE01_sub_0202D24C(void){}
+void G4SJ01_sub_0202D5E4(void);
+
 void G4SJ01_sub_0202D55C(u32 a){
  *(u32*)0x3000294=a;
  *(vu8*)0x4000084=0;
@@ -15,8 +11,4 @@ void G4SJ01_sub_0202D55C(u32 a){
  *(vu16*)0x4000060=8;
  *(vu16*)0x4000062=0xf000;
  G4SJ01_sub_0202EB7C(); G4SJ01_sub_0202D5E4(); G4SJ01_sub_0202D6DC(); G4SJ01_sub_0202E1F0(); G4SJ01_sub_0202E85C();
-}
-int G4SE01_sub_0202D1A8(u16 i){
- u32 j=(((u32*)0x20300e4)[i]&0xff0000)>>16;
- return ((s16*)0x3000008)[j]==i;
 }

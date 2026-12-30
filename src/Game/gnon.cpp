@@ -12,18 +12,18 @@ extern "C" u8 Player_IsEnabled(s32);
 extern "C" void* GetPlayerPosition(s32);
 
 // from src/Game/GlobalMgr_GetByte_0x24f.cpp
-// fn_80196DF0 - reads a byte at lbl_80529DEC->0x24f.
+// fn_80196DF0 - reads a byte at gGameSharedState->0x24f.
 // fn_80196E00 - sets bit 0x10 in a byte at
 // (*gHud)->0xdc. Retest of the batch-2
 // "small-data-array" bug using the real 0x354-byte size from
 // symbols.txt (the earlier attempt used an inexact 0x300 placeholder).
 extern "C" {
 
-extern u8 lbl_80529DEC[0x354];
+extern u8 gGameSharedState[0x354];
 extern void* gHud;
 
 u8 fn_80196DF0(void) {
-	return lbl_80529DEC[0x24f];
+	return gGameSharedState[0x24f];
 }
 
 void fn_80196E00(void) {
@@ -841,7 +841,7 @@ extern "C" void fn_801546F4(void*, void*);
 extern "C" void fn_80154558(void*, void*);
 extern "C" s32 fn_8023B004(void*, s32);
 extern "C" u8 fn_801F2A10(void*, s32, s32, s32, s32);
-extern "C" u8 fn_801F6758(void* pos, f32 margin, s32 room);
+extern "C" u8 IsOutsideAreaBounds(void* pos, f32 margin, s32 room);
 extern "C" f32* fn_801544DC(void*);
 extern "C" u8 fn_8022F478(s32);
 extern "C" void fn_80196020(char* this_, s32 idx);
@@ -1489,7 +1489,7 @@ case 32: {
     if (*(u32*)(self + 0x90) == 14) {
         if (Actor_HitOverlappingPlayers(self, fn_80154510(self), -1, 7)) *(s32*)(self + 0x234) = 0;
         else if (fn_801F2A10(self, -1, -1, 1, 1)) *(s32*)(self + 0x234) = 0;
-        else if (fn_801F6758(self + 0xc, lbl_8053E29C, fn_8015461C(self))) *(s32*)(self + 0x234) = 0;
+        else if (IsOutsideAreaBounds(self + 0xc, lbl_8053E29C, fn_8015461C(self))) *(s32*)(self + 0x234) = 0;
     }
     f32 offset2[2];
     fn_801546F4(hitBox, self + 0x60);
@@ -1729,7 +1729,7 @@ case 42:
     saved.x += lbl_8053E33C * fn_801544FC(*(u16*)(self + 0x2b4) + 0xa000);
     saved.y += lbl_8053E33C * fn_801544E4(*(u16*)(self + 0x2b4) + 0xa000);
     if (*(s32*)(self + 0x238) == 0) {
-        if (!fn_801F6758(&saved, 16.0f, *(s32*)(self + 4))) fn_80154310('GNON', *(s32*)(self + 4), &saved, 31, -1, -1);
+        if (!IsOutsideAreaBounds(&saved, 16.0f, *(s32*)(self + 4))) fn_80154310('GNON', *(s32*)(self + 4), &saved, 31, -1, -1);
         *(s32*)(self + 0x238) = 1;
     }
     if (*(s32*)(self + 0x25c) > 0xc000) {
@@ -1744,7 +1744,7 @@ case 43: {
     saved.x += lbl_8053E33C * fn_801544FC(*(u16*)(self + 0x2b4) + 0xa000);
     saved.y += lbl_8053E33C * fn_801544E4(*(u16*)(self + 0x2b4) + 0xa000);
     if (*(s32*)(self + 0x238) == 0) {
-        if (!fn_801F6758(&saved, 16.0f, *(s32*)(self + 4))) fn_80154310('GNON', *(s32*)(self + 4), &saved, 31, -1, -1);
+        if (!IsOutsideAreaBounds(&saved, 16.0f, *(s32*)(self + 4))) fn_80154310('GNON', *(s32*)(self + 4), &saved, 31, -1, -1);
         *(s32*)(self + 0x238) = 1;
     }
     Actor_HitOverlappingPlayers(self, fn_80154510(self), -1, 3);

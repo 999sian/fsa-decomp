@@ -1,5 +1,3 @@
-/* identical to G4SE01_sub_0202BC58 (matched), with its names changed by decompdecomp */
-void G4SE01_sub_0202B718(void);
 void G4SP01_sub_0202AEB8(const u32 *src, int x, int y, u8 lower)
 {
   int i;
@@ -20,4 +18,3 @@ void G4SP01_sub_0202AEB8(const u32 *src, int x, int y, u8 lower)
   }
 
 }
-

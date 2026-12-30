@@ -398,7 +398,7 @@ extern "C" void* fn_80454CD8(void* this_, s16 flag) {
     return this_;
 }
 
-extern "C" u8 lbl_80529DEC[];
+extern "C" u8 gGameSharedState[];
 extern "C" void* lbl_804AF86C[];
 struct T80454DEC_Entry {
     void* vtable;
@@ -425,7 +425,7 @@ extern "C" u8* fn_80454DEC(u8* menuStorage) {
     *(void**)menuStorage = lbl_804B1DA8;
     lbl_8053AF48 = menuStorage;
     menu->screen = new J2DScreen;
-    setPriority__9J2DScreenFPCcUlP10JKRArchive(menu->screen, lbl_8049149C, 0x1100000, *(void**)(lbl_80529DEC+SHARED_STATE_OFFSET(0x4c)));
+    setPriority__9J2DScreenFPCcUlP10JKRArchive(menu->screen, lbl_8049149C, 0x1100000, *(void**)(gGameSharedState+SHARED_STATE_OFFSET(0x4c)));
     menu->left[0] = *(f32*)((u8*)getBounds__7J2DPaneFv(menu->screen->search(0x506b656e633031ULL)) + 0);
     menu->top[0] = *(f32*)((u8*)getBounds__7J2DPaneFv(menu->screen->search(0x506b656e633031ULL)) + 4);
     menu->right[0] = *(f32*)((u8*)getBounds__7J2DPaneFv(menu->screen->search(0x506b656e633032ULL)) + 0);

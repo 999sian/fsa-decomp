@@ -90,7 +90,7 @@ extern "C" void fn_8044148C(void) {
 
 extern "C" u8* gGameContext;
 extern "C" u8* gMsgMgr;
-extern "C" u8 lbl_80529DEC[];
+extern "C" u8 gGameSharedState[];
 extern "C" s32 gHrmnGbaWindowPlayer;
 extern "C" u8 fn_802DCD0C(void);
 extern "C" s32 GetPlayerRoom(s32 n);
@@ -117,11 +117,11 @@ extern "C" void UpdateGbaWindow(State_80441490* window) {
         efbHeight = *(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6);
         left = (int)(fbWidth - GBA_WINDOW_WIDTH) / 2;
         top = (int)(efbHeight - GBA_WINDOW_HEIGHT) / 2;
-        if (*(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x1a8)) >= 0 && *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x1a8)) < 4) {
-            if (GetPlayerRoom(*(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x1a8))) >= 8) {
-                window->player = *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x1a8));
+        if (*(s32*)(gGameSharedState + SHARED_STATE_OFFSET(0x1a8)) >= 0 && *(s32*)(gGameSharedState + SHARED_STATE_OFFSET(0x1a8)) < 4) {
+            if (GetPlayerRoom(*(s32*)(gGameSharedState + SHARED_STATE_OFFSET(0x1a8))) >= 8) {
+                window->player = *(s32*)(gGameSharedState + SHARED_STATE_OFFSET(0x1a8));
             }
-        } else if (*(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x1a8)) == 4) {
+        } else if (*(s32*)(gGameSharedState + SHARED_STATE_OFFSET(0x1a8)) == 4) {
             for (player = 0; player < 4; player++) {
                 if ((*(u8*)(gGameContext + 0x82) & (u8)(1 << player)) != 0 && GetPlayerRoom(player) >= 8) {
                     gbaPlayers++;
@@ -161,7 +161,7 @@ extern "C" void UpdateGbaWindow(State_80441490* window) {
             layout->flags = flags;
         }
     } else {
-        if (*(s32*)(lbl_80529DEC + SHARED_STAGE) == 0 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2) {
+        if (*(s32*)(gGameSharedState + SHARED_STAGE) == 0 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2) {
             s32 left;
             s32 top;
             GbaWindowLayout* layout;

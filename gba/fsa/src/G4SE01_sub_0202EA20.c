@@ -1,4 +1,3 @@
-/* identical to G4SP01_sub_0202DC80 (matched), with its names changed by decompdecomp */
 typedef struct {u16 cmd;u32 a,b;} Packet;
 void G4SE01_sub_0202E7D4(void);
 void G4SE01_sub_0202EA20(u16 a,u32 b,int c,int d){

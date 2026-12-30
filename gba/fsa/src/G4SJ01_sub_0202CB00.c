@@ -1,17 +1,17 @@
-extern u8 D_03002560,D_030046C0[],D_030014F0[],D_03005B58,D_03005C28[];
-extern u16 D_0203BCA0[],D_02039560[],D_0203BEA0[],D_02039760[],D_03003CA0[];
+extern u8 D_03002560,gPlayerSprites[],gClientState[],D_03005B58,D_03005C28[];
+extern u16 D_0203BCA0[],D_02039560[],D_0203BEA0[],D_02039760[],gFixedNumberTilemap[];
 void G4SJ01_sub_0202BF28(u16*,int,int,int);
 void G4SJ01_sub_0202C018(void);
-#define MAP D_03003CA0
+#define MAP gFixedNumberTilemap
 #define POS D_03005C28
 #define DRAW(data,i,dy,part) G4SJ01_sub_0202BF28(data,POS[2*(i)],POS[2*(i)+1]+(dy),part)
 void G4SJ01_sub_0202CB00(void){
 int i,j,tile=0x34c;
 if(D_03002560){
-if((u8)(D_030046C0[41]-10)>2&&(D_030014F0[73]&64)){
+if((u8)(gPlayerSprites[41]-10)>2&&(gClientState[73]&64)){
 G4SJ01_sub_0202C018();
 if(D_03005B58==3){
-switch(D_030014F0[56]){
+switch(gClientState[56]){
 case 1:
 DRAW(D_02039560,0,0,0);
 DRAW(D_02039760,0,0,1);
@@ -38,7 +38,7 @@ DRAW(D_02039760,2,0,1);
 break;
 }
 }else if(D_03005B58==4){
-switch(D_030014F0[56]){
+switch(gClientState[56]){
 case 1:
 DRAW(D_02039560,0,0,1);
 DRAW(D_02039760,0,1,0);
@@ -65,7 +65,7 @@ DRAW(D_02039760,2,1,0);
 break;
 }
 }else if(D_03005B58==1){
-switch(D_030014F0[56]){
+switch(gClientState[56]){
 case 1:
 DRAW(D_02039560,0,0,1);
 DRAW(D_02039760,0,1,0);
@@ -80,7 +80,7 @@ DRAW(D_02039760,1,1,0);
 break;
 }
 }else if(D_03005B58==2){
-switch(D_030014F0[56]){
+switch(gClientState[56]){
 case 1:
 DRAW(D_02039560,0,0,0);
 DRAW(D_02039760,0,0,1);

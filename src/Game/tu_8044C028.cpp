@@ -62,7 +62,7 @@ extern "C" void* PrologueText_Delete(void** this_, s16 param_2) {
 
 extern "C" char sPrologueBloName[];
 extern "C" char sPrologueMaskBloName[];
-extern "C" char lbl_80529DEC[];
+extern "C" char gGameSharedState[];
 extern "C" u8* gMsgMgr;
 extern "C" f32 lbl_80543DCC;
 extern "C" f32 lbl_80543DD0;
@@ -76,9 +76,9 @@ extern "C" void* PrologueText_Create(u8* this_) {
     *(void**)this_ = PrologueText_vtable;
     gPrologueText = (s32)this_;
     *(J2DScreen**)(this_ + 4) = new J2DScreen();
-    (*(J2DScreen**)(this_ + 4))->setPriority(sPrologueBloName, 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x10));
+    (*(J2DScreen**)(this_ + 4))->setPriority(sPrologueBloName, 0x1100000, *(JKRArchive**)(gGameSharedState + 0x10));
     *(J2DScreen**)(this_ + 8) = new J2DScreen();
-    (*(J2DScreen**)(this_ + 8))->setPriority(sPrologueMaskBloName, 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x10));
+    (*(J2DScreen**)(this_ + 8))->setPriority(sPrologueMaskBloName, 0x1100000, *(JKRArchive**)(gGameSharedState + 0x10));
     JUTFont* font = *(JUTFont**)(gMsgMgr + 0x154);
     ((J2DTextBox*)(*(J2DScreen**)(this_ + 8))->search('Tp01'))->setFont(font);
     font = *(JUTFont**)(gMsgMgr + 0x154);

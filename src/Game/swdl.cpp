@@ -35,7 +35,7 @@ const s32 Swdl_frames[] = {0,1,2,3,4,5,6,7,8,9,10,1,3,5};
 const s32 Swdl_rooms[] = {0,4,0,0,8,4,0,2,3,6,0,1,9,1,0,2,4,6,0,0,0,0,0,5,2,0,0,1,9,0,6,3};
 const s32 Swdl_layers[] = {2,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,7,0,0,0,1,0,1,0,0,0,3,3,0,1,3};
 #pragma pool_data reset
-extern "C" char lbl_80529DEC[];
+extern "C" char gGameSharedState[];
 extern "C" char gSaveSlots[];
 extern "C" f32 lbl_80541438;
 extern "C" f32 lbl_8054143C;
@@ -65,8 +65,8 @@ static inline u32 Swdl_isPlayer(s32 i) {
     return (gGameContext[0x82] & (u8)(1<<i)) != 0;
 }
 static inline s32 Swdl_isCleared() {
-    s32 room=*(s32*)(lbl_80529DEC+0x118);
-    s32 layer=*(s32*)(lbl_80529DEC+0x11c);
+    s32 room=*(s32*)(gGameSharedState+0x118);
+    s32 layer=*(s32*)(gGameSharedState+0x11c);
     if(room<0 || room>7) return 0;
     if(layer<0 || layer>3) return 0;
     u32 mask = 1U << (room * 4 + layer);

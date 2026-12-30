@@ -166,7 +166,7 @@ extern "C" void fn_8013A884(void*);
 extern "C" s32 Game_CountActivePlayers(void*);
 extern "C" void Actor_FindNearestPlayer(void*, s32, u16*, s32*, f32*, s32*, s32, s32);
 extern "C" u8 Actor_HitOverlappingPlayers(void*, s32, s32, s32);
-extern "C" u8 fn_801F6758(void* pos, f32 r, s32 room);
+extern "C" u8 IsOutsideAreaBounds(void* pos, f32 r, s32 room);
 extern "C" s32 Actor_FindOverlappingPlayer(void*, s32, s32, s32, s32);
 extern "C" s32 fn_801F2718(void*, u32);
 extern "C" s32 GetPlayerLinkTargetIndex(void);
@@ -547,7 +547,7 @@ extern "C" void fn_8017C40C(char* this_) {
     case 0xa: {
         f32 r;
         if (*(s32*)(this_ + 0x234) != 0) {
-            if (fn_801F6758(this_ + 0xc, lbl_8053DDA0, *(s32*)(this_ + 4))) {
+            if (IsOutsideAreaBounds(this_ + 0xc, lbl_8053DDA0, *(s32*)(this_ + 4))) {
                 fn_801546BC(this_ + 0x294);
                 fn_801546BC(this_ + 0x3c);
             }
@@ -834,7 +834,7 @@ extern "C" void fn_8017C40C(char* this_) {
             }
             (*(s32*)(this_ + 0x254))++;
         }
-        if (*(s32*)(this_ + 0x254) > 0x32 && fn_801F6758(this_ + 0xc, lbl_8053DD3C, *(s32*)(this_ + 4))) {
+        if (*(s32*)(this_ + 0x254) > 0x32 && IsOutsideAreaBounds(this_ + 0xc, lbl_8053DD3C, *(s32*)(this_ + 4))) {
             u16 a = 0;
             for (i = 0; i < 4; i++) {
                 if (*(void**)(this_ + 0x2bc + i * 4) != 0) {

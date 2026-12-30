@@ -218,7 +218,7 @@ extern "C" u8 Actor_HitOverlappingPlayers(void* this_, s32 a, s32 b, s32 c);
 extern "C" s32 Game_CountActivePlayers(void* p);
 extern "C" void SpriteMgr_AddWarpEffect(void* handle, void* pos, f32 a, f32 b, s32 c, s32 d);
 extern "C" s32 ActorPool_ListOfTypeInRoom(void* mgr, u32 name, s32 room, void* list, s32 max);
-extern "C" u8 fn_801F6758(void*, f32, s32);
+extern "C" u8 IsOutsideAreaBounds(void*, f32, s32);
 extern "C" void JPAGetXYZRotateMtx__FsssPA4_f(s16, s16, s16, void*);
 extern "C" void BPOH_UpdateColorFade(char* this_, s32 arg, s32 param3);
 extern const f32 lbl_8053D6E8;
@@ -911,7 +911,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
                 this_->mTimers[0] = 8;
                 this_->mColorIdx = lbl_804A0430[this_->mAnimIdx];
             }
-            if (this_->mTimers[2] == 0 || fn_801F6758(&this_->mPos, lbl_8053D6C0, this_->mRoom)) {
+            if (this_->mTimers[2] == 0 || IsOutsideAreaBounds(&this_->mPos, lbl_8053D6C0, this_->mRoom)) {
                 this_->mActiveFlag = 0;
             }
         }

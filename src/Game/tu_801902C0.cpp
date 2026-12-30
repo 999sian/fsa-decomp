@@ -50,7 +50,7 @@ extern "C" void* gGameContext;
 extern "C" u8* GetAreaManager(void);
 extern "C" u8 fn_802DCD0C(void);
 extern "C" u8 fn_80239D38(void);
-extern "C" u8 lbl_80529DEC[];
+extern "C" u8 gGameSharedState[];
 extern "C" u8* gGameOver;
 extern "C" void* gGraphicsMgr;
 extern "C" const char lbl_80467508[];
@@ -118,8 +118,8 @@ extern "C" void fn_801902D0(u8* p) {
         JGeometry::TVec3<f32> v(1.0f, 1.0f, -1.0f);
         Mtx m;
         PSMTXTrans(m, *(f32*)(p + 0x2c4), *(f32*)(p + 0x2c8), *(f32*)(p + 0x2cc));
-        if (!(*(s32*)(lbl_80529DEC + SHARED_STAGE) == 9 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 3) &&
-            !(*(s32*)(lbl_80529DEC + SHARED_STAGE) == 8 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 2)) {
+        if (!(*(s32*)(gGameSharedState + SHARED_STAGE) == 9 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 3) &&
+            !(*(s32*)(gGameSharedState + SHARED_STAGE) == 8 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 2)) {
             m[1][3] += 1024.0f;
             m[2][3] += 1024.0f;
         }
@@ -409,7 +409,7 @@ extern "C" void fn_801914C4(u8* p) {
             goto end;
         }
     }
-    if (lbl_80529DEC[SHARED_FLAG_OFFSET(0x240)] == 0 && gGameOver[0x5d] == 0) {
+    if (gGameSharedState[SHARED_FLAG_OFFSET(0x240)] == 0 && gGameOver[0x5d] == 0) {
         p[0x64] = 0;
         p[0xc4] = 0;
         p[0x124] = 0;
@@ -525,7 +525,7 @@ extern "C" void* fn_801917E0(u8* scene, void* parentHeap) {
     *(void**)scene = create__12JKRSolidHeapFUlP7JKRHeapb(-1, parentHeap, false);
     becomeCurrentHeap__7JKRHeapFv(*(void**)scene);
 
-    sceneArchives = lbl_80529DEC;
+    sceneArchives = gGameSharedState;
     {
         u8* entryBase = scene;
         for (s32 i = 0; i < 7; i++) {
@@ -558,7 +558,7 @@ extern "C" void* fn_801917E0(u8* scene, void* parentHeap) {
         }
     }
 
-    effectArchives=lbl_80529DEC;
+    effectArchives=gGameSharedState;
     {
         s32 i;
         u8* entryBase = scene;

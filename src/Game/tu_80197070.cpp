@@ -427,14 +427,14 @@ extern "C" void fn_801979C4(u8* formationActor) {
     }
 }
 
-extern "C" u8 fn_801F6758(f32* p, f32 r, s32 room);
+extern "C" u8 IsOutsideAreaBounds(f32* p, f32 r, s32 room);
 
 extern "C" const f32 lbl_8053E3C8;
 extern "C" const f32 lbl_8053E3CC;
 extern "C" const f32 lbl_8053E3D0;
 extern "C" const f32 lbl_8053E3D4;
 extern "C" const f32 lbl_8053E3D8;
-extern "C" void lbl_80529DEC();
+extern "C" void gGameSharedState();
 extern "C" int IsPlayerLinked(int);
 extern "C" int GetPlayerLinkTargetIndex(int);
 static inline void orbitSqrt(f32& squared)
@@ -464,9 +464,9 @@ static inline void captureOrbitTarget(u8* p) {
                 --*(s32*)(p + 0x250);
                 if (*(s32*)(p + 0x250) < 0) *(s32*)(p + 0x250) = 0;
                 if ((u8)IsPlayerLinked(*(s32*)(p + 0x250))) {
-                    *(s32*)((u8*)lbl_80529DEC + SHARED_STATE_OFFSET(0x1a4)) = GetPlayerLinkTargetIndex(*(s32*)(p + 0x250));
+                    *(s32*)((u8*)gGameSharedState + SHARED_STATE_OFFSET(0x1a4)) = GetPlayerLinkTargetIndex(*(s32*)(p + 0x250));
                 } else {
-                    *(s32*)((u8*)lbl_80529DEC + SHARED_STATE_OFFSET(0x1a4)) = *(s32*)(p + 0x250);
+                    *(s32*)((u8*)gGameSharedState + SHARED_STATE_OFFSET(0x1a4)) = *(s32*)(p + 0x250);
                 }
                 *(s32*)(p + 0x238) = 50;
                 *(s32*)(p + 0x230) = 0x49;
@@ -504,7 +504,7 @@ extern "C" void fn_80197EB0(u8* p)
             e->becomeInvalidEmitter();
             *(void**)(p + 0x30c) = 0;
         }
-        if (fn_801F6758((f32*)(p + 0xc), lbl_8053E38C, *(s32*)(p + 4))) {
+        if (IsOutsideAreaBounds((f32*)(p + 0xc), lbl_8053E38C, *(s32*)(p + 4))) {
             *(s32*)(p + 0x258) = 0;
             break;
         }
@@ -2027,15 +2027,15 @@ void fn_8019CEC4(void* thisPtr, u32 val) {
 
 // from src/Game/GlobalMgr_SetByte_0x24d.cpp
 // fn_8019CEE8(val) - writes a byte into the global manager struct
-// (lbl_80529DEC) at +0x24d. Address-only reference (lis/addi, not
+// (gGameSharedState) at +0x24d. Address-only reference (lis/addi, not
 // @sda21) - declared as a zero-arg function to dodge MWCC's small-data-
 // eligible heuristic, matching the established fix from fn_802150B8.
-extern "C" void lbl_80529DEC();
+extern "C" void gGameSharedState();
 
 extern "C" {
 
 void fn_8019CEE8(u8 val) {
-	*(u8*)((char*)lbl_80529DEC + SHARED_FLAG_OFFSET(0x24d)) = val;
+	*(u8*)((char*)gGameSharedState + SHARED_FLAG_OFFSET(0x24d)) = val;
 }
 
 // fn_8019CEF8(this, a, b, c) - trivial 3-field setter.

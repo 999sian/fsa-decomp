@@ -100,6 +100,8 @@ def compiled_object(project, name, compiler, cache, work):
 
 
 def resolve(found, name, obj_syms, region):
+    if region and name.partition('_')[0] in ARCHIVES and not name.startswith(region + '_'):
+        raise ValueError(f'{region}: cross-region reference to {name}')
     if name in found:
         return found[name]
     if name.startswith('_call_via_r') and region:

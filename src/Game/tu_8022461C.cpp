@@ -17,7 +17,7 @@ static const u16 sShallowWaterTileKinds[5] = {0x39, 0x58, 0x59, 0x5a, 0x5b};
 static const u16 lbl_8046AAE8[13] = {0x270, 0x271, 0x272, 0x274, 0x275, 0x27b, 0x27d, 0x27f, 0x2a0, 0x2a1, 0x2a2, 0x2a5, 0x2a7};
 static const u16 lbl_8046AB04[13] = {0x270, 0x271, 0x272, 0x27d, 0x27f, 0x2a0, 0x2a1, 0x2a2, 0x2a5, 0x2a7, 0x56, 0x57, 0x361};
 static const u16 lbl_8046AB20[5] = {0x262, 0x265, 0x267, 0x26a, 0x26d};
-extern char lbl_80529DEC[];
+extern char gGameSharedState[];
 
 // ---- Tile_IsBlockedAt.cpp ----
 // Tile_IsBlockedAt - trivial thin wrapper: tail-calls not-yet-seen fn_802260DC
@@ -551,7 +551,7 @@ extern "C" BOOL fn_8022517C(f32* pos, s32 room) {
 // Whether the map tile under `pos` in `room` is one where the player's steps raise
 // effect 0xD7. Only some stages have such tiles: in adventure mode (gGameContext's byte
 // 0x7F) stage 7 areas 0 and 2 (side-view rooms use their own list there); otherwise the
-// stages whose stage * 4 + area (lbl_80529DEC +0x128/+0x12C) is 4 or 9.
+// stages whose stage * 4 + area (gGameSharedState +0x128/+0x12C) is 4 or 9.
 extern "C" BOOL IsFootstepEffectTileAt(f32* pos, s32 room) {
     u16 tile = tileAtOrdered(pos, room);
     s32 i;
@@ -580,7 +580,7 @@ extern "C" BOOL IsFootstepEffectTileAt(f32* pos, s32 room) {
         }
         return FALSE;
     }
-    s32 stageIndex = *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x12c)) + *(s32*)(lbl_80529DEC + SHARED_STATE_OFFSET(0x128)) * 4;
+    s32 stageIndex = *(s32*)(gGameSharedState + SHARED_STATE_OFFSET(0x12c)) + *(s32*)(gGameSharedState + SHARED_STATE_OFFSET(0x128)) * 4;
     if (stageIndex == 4 || stageIndex == 9) {
         for (i = 0; i < 13; i++) {
             if (tile == lbl_8046AAE8[i]) return TRUE;

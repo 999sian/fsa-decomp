@@ -93,7 +93,7 @@ extern "C" void Sound_StopBgm(void* a, u32 b);
 extern "C" void fn_802B7CD8(void* p);
 extern "C" void* gHud;
 extern "C" void* gSoundMgr;
-extern "C" u8 lbl_80529DEC[];
+extern "C" u8 gGameSharedState[];
 extern "C" void* gGameContext;
 extern "C" void* gGraphicsMgr;
 extern "C" u8 gMenuSettings[];
@@ -143,7 +143,7 @@ extern "C" void fn_80438C68(u8* p) {
             s32 n;
             s32 off;
             s32 i;
-            Hud_ShowMessage(gHud, 0x33a, 0, lbl_80529DEC[SHARED_FLAG_OFFSET(0x24f)]);
+            Hud_ShowMessage(gHud, 0x33a, 0, gGameSharedState[SHARED_FLAG_OFFSET(0x24f)]);
             *(s32*)(p + 0x38) += 1;
             p[0x58] = 3;
             p[0x40] = 5;
@@ -212,7 +212,7 @@ extern "C" u32 fn_80438E94(u8* p) {
     case 0:
         if (p[0x5a] == 0xff) {
             if (((u8*)gGameContext)[0x7f] == 1) {
-                if (lbl_80529DEC[SHARED_FLAG_OFFSET(0x24f)] != 0) {
+                if (gGameSharedState[SHARED_FLAG_OFFSET(0x24f)] != 0) {
                     *(s32*)(p + 0x48) = 0;
                     p[0x5a] = 1;
                 } else p[0x5a] = 0;
@@ -385,7 +385,7 @@ extern "C" u32 fn_80438E94(u8* p) {
         if ((s32)p[0x42] < *(s16*)(gMenuSettings + 0x5e)) {
             p[0x42] += 1;
         } else {
-            lbl_80529DEC[SHARED_STATE_OFFSET(0x237)] = 7;
+            gGameSharedState[SHARED_STATE_OFFSET(0x237)] = 7;
             p[0x40] = 7;
         }
         break;
@@ -598,7 +598,7 @@ extern "C" void* GameOver_Construct(void** this_) {
     *(void**)self = __vt__8GameOver;
     gGameOver = self;
     self->mScreen = new J2DScreen();
-    setPriority__9J2DScreenFPCcUlP10JKRArchive(self->mScreen, names + 0xc, 0x1100000, *(void**)(lbl_80529DEC + SHARED_STATE_OFFSET(0x4c)));
+    setPriority__9J2DScreenFPCcUlP10JKRArchive(self->mScreen, names + 0xc, 0x1100000, *(void**)(gGameSharedState + SHARED_STATE_OFFSET(0x4c)));
     OSInitFastCast();
     self->mAnm = (J2DAnmTransform*)load__20J2DAnmLoaderDataBaseFPCv(UI_GetArchive4CResource('SCRN', names + 0x1c));
     self->mScreen->search(0x004e646174613031ULL /* 'Ndata01' */)->setAnimation(self->mAnm);

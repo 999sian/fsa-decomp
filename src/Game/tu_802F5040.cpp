@@ -79,7 +79,7 @@ extern "C" f32 lbl_8054152C;
 extern "C" f32 lbl_80541534;
 extern "C" const f32 lbl_80541520;
 extern "C" f32 lbl_80541598;
-extern "C" const f32 lbl_80541510;
+extern "C" f32 lbl_80541510;
 extern "C" f32 lbl_80541514;
 extern "C" f32 lbl_80541518;
 
@@ -215,8 +215,6 @@ extern u8 gPlayerFadeLevel[4];
 extern u8 lbl_80506D88[];
 extern u8 lbl_80506D98[];
 extern void* gGameContext;
-extern "C" f32 lbl_80541514;
-extern "C" f32 lbl_80541518;
 extern "C" f32 SpriteDraw_HeightToScale(f32 x);
 static inline f32 SpriteDepthScale802F(f32 x) {
     f32 a = lbl_805414FC;
@@ -1043,8 +1041,8 @@ extern "C" u8 fn_802F6800(u8* this_, f32* __restrict src, s32 param_3, s32 param
                 u8 green = TrailMin802F(rec->addG + add[1], max);
                 u8 red = TrailMin802F(rec->addR + add[0], max);
                 trail->addColor.r = red;
-                trail->addColor.g = green;
                 trail->addColor.b = blue;
+                trail->addColor.g = green;
                 trail->addColor.a = alpha;
                 trail->rec = *rec;
                 void* matrix = *(void**)(param_7 + 0x18);
@@ -1246,7 +1244,8 @@ static inline void WarpGridOffset802F(const WarpGrid802F* grid,s32 vertex,s32 ve
     GXTexCoord2f32(s,t);
 }
 extern "C" u8 fn_802DCD0C(void*);
-extern "C" f32 lbl_80541540,lbl_80541544;
+extern "C" f32 lbl_80541540;
+extern "C" f32 lbl_80541544;
 static inline void WarpTextureOffsetVertex802F(u8* self,s32 vertexOffset,s32 colorOffset,f32 depth,f32 u,f32 v,f32 s,f32 t) {
     u32 buffer=*(s32*)(self+0x2388);
     f32* vertex=(f32*)(*(u8**)(self+0x100+buffer*4)+vertexOffset);
@@ -1344,7 +1343,7 @@ f32 v=(f32)row*unitV;
 int y=0.125f*((((f32)(row*8)+oy)-oz)-grid->originY);
 if(y<0)y=0;else if(y>64)y=64;
 f32 t=(f32)(row*8)/128.0f+f26,nextT=0.0625f+t;
-int baseRow = y * 65;
+int baseRow=y*65;
 for(int col=0;col<countX;col++){
 f32 u=(f32)col*unitU;
 int x=0.125f*((f32)(col*8)+ox-grid->originX);
@@ -1847,7 +1846,6 @@ extern "C" void SpriteMgr_LoadSch(u8* this_, const u8* src, u32 a, s32 idx, u8* 
     }
     LoadTiles802F(this_, ((u8**)(this_ + 0x88))[idx] + (u32)dst, src, a, len);
 }
-extern f32 lbl_80541518;
 extern "C" void Map_DrawSpriteFrame(Tu802F5040Tbl* base, void* elem, s32 a, s32 b, void* ptr, f32 f1, f32 f2);
 extern "C" void fn_802F745C(Tu802F5040Tbl* base, void* elem, s32 a, void* ptr);
 extern "C" void SpriteMgr_DrawTileMap(Tu802F5040Tbl* base, void* elem, s32 a, void* ptr);
@@ -2023,7 +2021,6 @@ extern "C" void LoadBgCharData(u8* renderer, const u8* src, u32 srcOffset, s32 b
         for (u32 i = 0; i < 0x100; i++) *tileCopy++ = *bankTiles++;
     }
 }
-extern "C" f32 lbl_80541524;
 extern "C" f32 lbl_80541564;
 extern "C" f32 lbl_80541568;
 extern "C" f32 lbl_8054156C;
@@ -2055,13 +2052,12 @@ static inline void DecalLayerColor802F(const GXColor& layer, u8 alpha) {
     GXSetTevColor(GX_TEVREG0, color);
 }
 
-#pragma push
 #pragma opt_lifetimes off
 extern "C" void fn_802FA3FC(void* mgr) {
-    struct { f32 offset; f32 tileSize; f32 scale; } params;
-    params.tileSize = 16.0f;
-    params.offset = 614.4f;
-    params.scale = lbl_80541518;
+    f32 scale[1];
+    scale[0] = lbl_80541518;
+    const f32 tileSize = 16.0f;
+    const f32 offset = 614.4f;
     u8* cur;
     s32 cnt;
     char stage;
@@ -2070,25 +2066,25 @@ extern "C" void fn_802FA3FC(void* mgr) {
     s32 col;
     u16 key;
     s32 j;
-    struct { f32 val; } ox;
+    f32 ox;
     f32 oy;
     f32 ex;
     f32 ey;
     f32 vy;
-    f32 wx, wy;
+    f32 wx;
+    f32 wy;
     f32 px;
     f32 py;
     f32 ux;
+    f32 uy;
     s32 n;
     s32 a;
     s32 b;
-    f32 uy;
     u8 alpha;
     void* res;
     char tex[0x40];
     u8* p = (u8*)mgr;
     u8* const base = lbl_8046F940;
-
     stage = *(const char*)GetStageTypeName(GetAreaManager());
     const char* name = (const char*)(base + 0x1888);
     s32 c = stage;
@@ -2110,7 +2106,7 @@ extern "C" void fn_802FA3FC(void* mgr) {
         cnt = 0x25;
         break;
     case 0x66:
-        params.scale = lbl_80541560;
+        scale[0] = lbl_80541560;
         cur = base + 0x130;
         cnt = 0x22;
         break;
@@ -2132,11 +2128,11 @@ extern "C" void fn_802FA3FC(void* mgr) {
     load__10JUTTextureF11_GXTexMapID(tex, GX_TEXMAP0);
     for (n = 0; n < 2; n++) {
         if (n == 0) {
-            ox.val = *(f32*)(p + 0x2368);
+            ox = *(f32*)(p + 0x2368);
             oy = *(f32*)(p + 0x236c);
             map = *(u16**)(p + 0x28);
         } else {
-            ox.val = *(f32*)(p + 0x2374);
+            ox = *(f32*)(p + 0x2374);
             oy = *(f32*)(p + 0x2378);
             map = *(u16**)(p + 0x38);
         }
@@ -2145,10 +2141,10 @@ extern "C" void fn_802FA3FC(void* mgr) {
                 for (b = 0; b < 2; b++) {
                     for (row = 0; row < 16 && a * 16 + row < *(s32*)(p + 0x2384) / 2; row++) {
                         s32 keyRow = (a * 2 + b) * 16 + row;
-                        py = params.offset + (params.tileSize * (f32)(a * 16 + row) + oy);
+                        py = offset + (tileSize * (f32)(a * 16 + row) + oy);
                         for (col = 0; col < 16 && b * 16 + col < *(s32*)(p + 0x2380) / 2; col++) {
                             key = map[keyRow * 16 + col];
-                            px = params.tileSize * (f32)(b * 16 + col) + ox.val;
+                            px = tileSize * (f32)(b * 16 + col) + ox;
                             for (j = 0; j < cnt; j++) {
                                 u8* ent = cur + j * 0x28;
                                 if (*(u16*)ent != key) {
@@ -2158,7 +2154,7 @@ extern "C" void fn_802FA3FC(void* mgr) {
                                 ey = py;
                                 ex += *(f32*)(ent + 0xc);
                                 ey += *(f32*)(ent + 0x10);
-                                alpha = DecalAlpha802F(ent, params.scale);
+                                alpha = DecalAlpha802F(ent, scale[0]);
                                 if (c == 0x62) {
                                     if (*(f32*)(ent + 0xc) < 8.0f) {
                                         ex += 3.0f;
@@ -2173,28 +2169,27 @@ extern "C" void fn_802FA3FC(void* mgr) {
                                 }
                                 switch (*(s32*)(ent + 0x14)) {
                                 case 0: {
-                                    const f32 extent = 96.0f;
                                     f32 ux;
                                     f32 uy;
                                     f32 vx;
                                     ux = *(f32*)(ent + 0x18);
-                                    ux *= extent;
                                     uy = *(f32*)(ent + 0x1c);
                                     vx = *(f32*)(ent + 0x20);
                                     vy = *(f32*)(ent + 0x24);
-                                    uy *= extent;
-                                    vx *= extent;
-                                    vy *= extent;
+                                    ux *= 96.0f;
+                                    uy *= 96.0f;
+                                    vx *= 96.0f;
+                                    vy *= 96.0f;
                                     DecalLayerColor802F(lbl_80543F54, alpha);
                                     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-                                    GXPosition3f32(ex, ey, 614.4f);
-                                    GXTexCoord2f32(0.0f, 0.0f);
-                                    GXPosition3f32(ex + ux, ey + uy, 614.4f);
-                                    GXTexCoord2f32(1.0f, 0.0f);
-                                    GXPosition3f32(vx + (ex + ux), vy + (ey + uy), 614.4f);
-                                    GXTexCoord2f32(1.0f, 1.0f);
-                                    GXPosition3f32(ex + vx, ey + vy, 614.4f);
-                                    GXTexCoord2f32(0.0f, 1.0f);
+                                    GXWGFifo.f32 = ex; GXWGFifo.f32 = ey; GXWGFifo.f32 = 614.4f;
+                                    GXWGFifo.f32 = 0.0f; GXWGFifo.f32 = 0.0f;
+                                    GXWGFifo.f32 = ex + ux; GXWGFifo.f32 = ey + uy; GXWGFifo.f32 = 614.4f;
+                                    GXWGFifo.f32 = 1.0f; GXWGFifo.f32 = 0.0f;
+                                    GXWGFifo.f32 = vx + (ex + ux); GXWGFifo.f32 = vy + (ey + uy); GXWGFifo.f32 = 614.4f;
+                                    GXWGFifo.f32 = 1.0f; GXWGFifo.f32 = 1.0f;
+                                    GXWGFifo.f32 = ex + vx; GXWGFifo.f32 = ey + vy; GXWGFifo.f32 = 614.4f;
+                                    GXWGFifo.f32 = 0.0f; GXWGFifo.f32 = 1.0f;
                                     break;
                                 }
                                 case 1: {
@@ -2206,39 +2201,37 @@ extern "C" void fn_802FA3FC(void* mgr) {
                                     uy = *(f32*)(ent + 0x1c);
                                     hx = *(f32*)(ent + 0x20);
                                     hy = *(f32*)(ent + 0x24);
-                                    const f32 length = 64.0f;
-                                    const f32 width = 24.0f;
-                                    ux *= length;
-                                    uy *= length;
-                                    hx *= width;
-                                    hy *= width;
+                                    ux *= 64.0f;
+                                    hx *= 24.0f;
+                                    uy *= 64.0f;
+                                    hy *= 24.0f;
                                     DecalLayerColor802F(lbl_80543F58, alpha);
                                     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
                                     f32 x0 = ex - hx;
                                     f32 y0 = ey - hy;
                                     f32 x1 = ex + hx;
                                     f32 y1 = ey + hy;
-                                    GXPosition3f32(x0, y0, 614.4f);
-                                    GXTexCoord2f32(0.0f, -1.0f);
-                                    GXPosition3f32(ux + x0, uy + y0, 614.4f);
-                                    GXTexCoord2f32(1.0f, -1.0f);
-                                    GXPosition3f32(ux + x1, uy + y1, 614.4f);
-                                    GXTexCoord2f32(1.0f, 1.0f);
-                                    GXPosition3f32(x1, y1, 614.4f);
-                                    GXTexCoord2f32(0.0f, 1.0f);
+                                    GXWGFifo.f32 = x0; GXWGFifo.f32 = y0; GXWGFifo.f32 = 614.4f;
+                                    GXWGFifo.f32 = 0.0f; GXWGFifo.f32 = -1.0f;
+                                    GXWGFifo.f32 = ux + x0; GXWGFifo.f32 = uy + y0; GXWGFifo.f32 = 614.4f;
+                                    GXWGFifo.f32 = 1.0f; GXWGFifo.f32 = -1.0f;
+                                    GXWGFifo.f32 = ux + x1; GXWGFifo.f32 = uy + y1; GXWGFifo.f32 = 614.4f;
+                                    GXWGFifo.f32 = 1.0f; GXWGFifo.f32 = 1.0f;
+                                    GXWGFifo.f32 = x1; GXWGFifo.f32 = y1; GXWGFifo.f32 = 614.4f;
+                                    GXWGFifo.f32 = 0.0f; GXWGFifo.f32 = 1.0f;
                                     break;
                                 }
                                 case 2: {
                                     ux = *(f32*)(ent + 0x18);
-                                    wx = ux;
                                     uy = *(f32*)(ent + 0x1c);
-                                    wx *= -4.0f;
-                                    f32 hx = *(f32*)(ent + 0x20);
+                                    wx = ux;
                                     wy = uy;
-                                    hx *= 24.0f;
-                                    wy *= -4.0f;
+                                    f32 hx = *(f32*)(ent + 0x20);
                                     f32 hy = *(f32*)(ent + 0x24);
+                                    hx *= 24.0f;
                                     hy *= 24.0f;
+                                    wx *= -4.0f;
+                                    wy *= -4.0f;
                                     ux *= 64.0f;
                                     uy *= 64.0f;
                                     DecalLayerColor802F(lbl_80543F5C, alpha);
@@ -2247,22 +2240,22 @@ extern "C" void fn_802FA3FC(void* mgr) {
                                     f32 y0 = ey - hy;
                                     f32 x1 = ex + hx;
                                     f32 y1 = ey + hy;
-                                    GXPosition3f32(x0, y0, 614.4f);
-                                    GXTexCoord2f32(0.0f, -1.0f);
-                                    GXPosition3f32(ux + x0, uy + y0, 614.4f);
-                                    GXTexCoord2f32(1.0f, -1.0f);
-                                    GXPosition3f32(ux + x1, uy + y1, 614.4f);
-                                    GXTexCoord2f32(1.0f, 1.0f);
-                                    GXPosition3f32(x1, y1, 614.4f);
-                                    GXTexCoord2f32(0.0f, 1.0f);
-                                    GXPosition3f32(x0, y0, 614.4f);
-                                    GXTexCoord2f32(0.0f, -1.0f);
-                                    GXPosition3f32(wx + x0, wy + y0, 614.4f);
-                                    GXTexCoord2f32(1.0f, -1.0f);
-                                    GXPosition3f32(wx + x1, wy + y1, 614.4f);
-                                    GXTexCoord2f32(1.0f, 1.0f);
-                                    GXPosition3f32(x1, y1, 614.4f);
-                                    GXTexCoord2f32(0.0f, 1.0f);
+                                    GXWGFifo.f32 = x0; GXWGFifo.f32 = y0; GXWGFifo.f32 = 614.4f;
+                                    GXWGFifo.f32 = 0.0f; GXWGFifo.f32 = -1.0f;
+                                    GXWGFifo.f32 = ux + x0; GXWGFifo.f32 = uy + y0; GXWGFifo.f32 = 614.4f;
+                                    GXWGFifo.f32 = 1.0f; GXWGFifo.f32 = -1.0f;
+                                    GXWGFifo.f32 = ux + x1; GXWGFifo.f32 = uy + y1; GXWGFifo.f32 = 614.4f;
+                                    GXWGFifo.f32 = 1.0f; GXWGFifo.f32 = 1.0f;
+                                    GXWGFifo.f32 = x1; GXWGFifo.f32 = y1; GXWGFifo.f32 = 614.4f;
+                                    GXWGFifo.f32 = 0.0f; GXWGFifo.f32 = 1.0f;
+                                    GXWGFifo.f32 = x0; GXWGFifo.f32 = y0; GXWGFifo.f32 = 614.4f;
+                                    GXWGFifo.f32 = 0.0f; GXWGFifo.f32 = -1.0f;
+                                    GXWGFifo.f32 = wx + x0; GXWGFifo.f32 = wy + y0; GXWGFifo.f32 = 614.4f;
+                                    GXWGFifo.f32 = 1.0f; GXWGFifo.f32 = -1.0f;
+                                    GXWGFifo.f32 = wx + x1; GXWGFifo.f32 = wy + y1; GXWGFifo.f32 = 614.4f;
+                                    GXWGFifo.f32 = 1.0f; GXWGFifo.f32 = 1.0f;
+                                    GXWGFifo.f32 = x1; GXWGFifo.f32 = y1; GXWGFifo.f32 = 614.4f;
+                                    GXWGFifo.f32 = 0.0f; GXWGFifo.f32 = 1.0f;
                                     break;
                                 }
                                 }
@@ -2278,7 +2271,7 @@ extern "C" void fn_802FA3FC(void* mgr) {
     }
     __dt__10JUTTextureFv(tex, -1);
 }
-#pragma pop
+#pragma opt_lifetimes reset
 extern "C" void fn_802FAC10(u8* self, s32 plane, s32 scrollX, s32 scrollY, s32 paletteFlag, u8 shade, u8 alpha, s32* wave) {
     GXTexObj texture;
     s32 counts[16];
@@ -2964,8 +2957,8 @@ extern "C" void fn_802FCE74(HudTimers* hud) {
     hud->_248=clear;
     hud->paneShown=clear;
     f32 scale[4],other[4];
-    s32 flagIndex = 0;
-    for(i=0;i<4;i++, flagIndex++) {
+    u8* zoom = hud->zoomed;
+    for(i=0;i<4;i++, zoom++) {
         f32 t=0.05f*(f32)(hud->timer[i]-20);
         f32 angle=90.0f*(0.0f>=t ? 0.0f : t);
         f32 v;
@@ -2973,7 +2966,7 @@ extern "C" void fn_802FCE74(HudTimers* hud) {
         else v=sincosTable___5JMath[((s32)(5.688889f*angle)&0x7ff)*2];
         scale[i]=v; other[i]=scale[i];
         u8 off = 0;
-        hud->visible[i]=off; hud->windowed[i]=off; hud->zoomed[flagIndex]=off;
+        hud->visible[i]=off; hud->windowed[i]=off; *zoom=off;
     }
     if(*(u8*)((u8*)gGameContext+0x7e)) {
         width=lbl_80541584; height=lbl_8054158C;
@@ -3207,6 +3200,7 @@ extern "C" void fn_802FDDD4(u8* this_) {
     }
     *(s32*)(this_ + 0xc21c) = 0;
     Vec* v;
+    f32 d;
     for (s32 k = 0; k < 16; k++) {
         Tu802F5040Effect& e = ((Tu802F5040Effects*)this_)->entries[k];
         if (!e.type) continue;
@@ -3229,8 +3223,8 @@ extern "C" void fn_802FDDD4(u8* this_) {
                 for (s32 j = 1; j < *(s32*)(this_ + 0x2380); j++, v++) {
                     JGeometry::TVec3<f32> delta;
                     delta.sub(center, JGeometry::TVec3<f32>(v->x, v->y, 0.0f));
-                    f32 squared = delta.squared();
-                    f32 d = squared;
+                    d = delta.squared();
+                    f32 squared = d;
                     if (low < squared && high > squared) {
                         if (squared > 0.0f) d = WarpSqrt802F(squared);
                         f32 x = width - __fabsf(d - radius);
@@ -3251,7 +3245,7 @@ extern "C" void fn_802FDDD4(u8* this_) {
                 for (s32 j = 1; j < *(s32*)(this_ + 0x2380); j++, v++) {
                     JGeometry::TVec3<f32> delta;
                     delta.sub(center, JGeometry::TVec3<f32>(v->x, v->y, 0.0f));
-                    f32 d = delta.squared();
+                    d = delta.squared();
                     if (d < limit) v->z += amp * (-1.0f - WarpCos802F(rate * WarpSqrt802F(d)));
                 }
                 v++;
@@ -3263,7 +3257,7 @@ extern "C" void fn_802FDDD4(u8* this_) {
             f32 amp = 0.7f * (t * (t * (e.b * WarpSwing802F(3000.0f * WarpSqrt802F(1.0f - t)))));
             if (amp < 0.0f) amp *= 0.5f;
             f32 width = 40.0f * e.a;
-            f32 rate, length;
+            f32 rate, length, side, along;
             length = 2.0f * width;
             rate = 180.0f / width;
             JGeometry::TVec3<f32> normal;
@@ -3277,9 +3271,9 @@ extern "C" void fn_802FDDD4(u8* this_) {
                     JGeometry::TVec3<f32> point(v->x, v->y, 0.0f), delta;
                     delta.sub(point, center);
                     if (delta.dot(e.direction) > 0.0f) {
-                        f32 side = WarpLineDistance802F(point, line1);
+                        side = WarpLineDistance802F(point, line1);
                         if (side < width) {
-                            f32 along = WarpLineDistance802F(point, line2);
+                            along = WarpLineDistance802F(point, line2);
                             if (along < length) {
                                 JGeometry::TVec3<f32> shift;
                                 shift.set(e.direction);
@@ -3303,7 +3297,7 @@ extern "C" void fn_802FDDD4(u8* this_) {
                 for (s32 j = 1; j < *(s32*)(this_ + 0x2380); j++, v++) {
                     JGeometry::TVec3<f32> delta;
                     delta.sub(center, JGeometry::TVec3<f32>(v->x, v->y, 0.0f));
-                    f32 d = delta.squared();
+                    d = delta.squared();
                     if (d < limit) v->z += amp * (1.0f + WarpCos802F(rate * WarpSqrt802F(d)));
                 }
                 v++;
@@ -3311,10 +3305,11 @@ extern "C" void fn_802FDDD4(u8* this_) {
             break;
         }
         case 6: {
-            f32 amp = 32.0f * (e.b * WarpSqrt802F(e.timer / 300.0f));
-            f32 radius = 128.0f * e.a;
-            f32 rate = 90.0f / radius;
-            f32 limit = radius * radius;
+            f32 amp, radius, rate, limit;
+            amp = 32.0f * (e.b * WarpSqrt802F(e.timer / 300.0f));
+            radius = 128.0f * e.a;
+            rate = 90.0f / radius;
+            limit = radius * radius;
             f32 low = 0.6f * radius, high = 0.8f * radius;
             f32 lowLimit = low * low, highLimit = high * high;
             f32 outer = 0.2f * amp;
@@ -3323,7 +3318,7 @@ extern "C" void fn_802FDDD4(u8* this_) {
                 for (s32 j = 1; j < *(s32*)(this_ + 0x2380); j++, v++) {
                     JGeometry::TVec3<f32> delta;
                     delta.sub(center, JGeometry::TVec3<f32>(v->x, v->y, 0.0f));
-                    f32 d = delta.squared();
+                    d = delta.squared();
                     if (!(d < limit)) continue;
                     if (d < lowLimit) {
                         v->z += amp * -WarpCos802F(rate * (1.6666666f * WarpSqrt802F(d)));

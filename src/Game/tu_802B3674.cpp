@@ -180,7 +180,7 @@ extern "C" u8 isRoomSwitchSet(void*, s32);
 extern "C" void Actor_SetClearFlag(void*);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern char* gGameContext;
-extern char lbl_80529DEC[];
+extern char gGameSharedState[];
 extern char* gGraphicsMgr;
 extern u8 lbl_8053A1A0[5];
 extern const f32 lbl_80540A1C;
@@ -274,7 +274,7 @@ static inline void TU2B3_updateEmitters(char* p) {
 extern "C" void fn_802B3AB8(char* this_) {
     u8 flag = 0;
     s32 n;
-    if ((*(u8*)(gGameContext + 0x7f) != 0 && ((fn_80236B50(0) && fn_80236B50(1) && fn_80236B50(2) && fn_80236B50(3)) || TU2B3_isDemo(gGameContext))) || *(u8*)(lbl_80529DEC + SHARED_FLAG_OFFSET(0x240)) != 0) {
+    if ((*(u8*)(gGameContext + 0x7f) != 0 && ((fn_80236B50(0) && fn_80236B50(1) && fn_80236B50(2) && fn_80236B50(3)) || TU2B3_isDemo(gGameContext))) || *(u8*)(gGameSharedState + SHARED_FLAG_OFFSET(0x240)) != 0) {
         flag = 1;
     }
 

@@ -16,7 +16,7 @@ extern "C" void __dl__FPv(void*);
 extern "C" char __vt__4SLR3[];
 extern "C" char* gGameContext;
 extern "C" char* gSoundMgr;
-extern "C" char lbl_80529DEC[];
+extern "C" char gGameSharedState[];
 extern "C" s32 fn_802DE814(s32);
 extern "C" char* GetAreaManager();
 extern "C" void Sound_StartBgm(void*, u32, s32, s32);
@@ -724,7 +724,7 @@ extern "C" void fn_80171AF8(char* actor) {
     if ((u8)fn_802DE814(0xa002204) == 1) {
         *(s32*)(actor + 0x108) = 0x10;
     }
-    if (*(s32*)(lbl_80529DEC + SHARED_STAGE) == 0 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 3) {
+    if (*(s32*)(gGameSharedState + SHARED_STAGE) == 0 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 3) {
         *(s32*)(actor + 0x108) = 0x18;
     }
     *(s32*)(actor + 0x268) = *(s32*)(actor + 0x108);
@@ -733,7 +733,7 @@ extern "C" void fn_80171AF8(char* actor) {
     *(f32*)(actor + 0x288) = 70.0f;
     *(s32*)(actor + 0x118) = 0x10;
     ((JGeometry::TVec3<f32>*)(actor + 0x32c))->set(*(JGeometry::TVec3<f32>*)(actor + 0xc));
-    if (*(s32*)(lbl_80529DEC + SHARED_STAGE) == 0 && *(s32*)(lbl_80529DEC + SHARED_STAGE_PART) == 3) {
+    if (*(s32*)(gGameSharedState + SHARED_STAGE) == 0 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 3) {
         char* stage = GetAreaManager();
         if (*(s32*)(stage + 0x18) == 3) {
             char* stageInfo = GetAreaManager();

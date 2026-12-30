@@ -81,7 +81,7 @@ extern "C" void fn_8017B1A0(char* this_) {
 extern "C" void ApproachClamped(f32* p, f32 target, f32 a, f32 b);
 extern "C" u8 Actor_ResolveTerrainCollision(void* this_, JGeometry::TVec3<f32>* out, s32 b);
 extern "C" u8 Actor_HitOverlappingPlayers(void* this_, u32 a, s32 b, s32 c);
-extern "C" u8 fn_801F6758(JGeometry::TVec3<f32>* pos, f32 r, u32 room);
+extern "C" u8 IsOutsideAreaBounds(JGeometry::TVec3<f32>* pos, f32 r, u32 room);
 extern "C" void Actor_FindNearestPlayer(void* this_, void* room, s16* a, s32* dir, f32* dist, s32* player, s32 b, s32 c);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
 
@@ -181,7 +181,7 @@ extern "C" void fn_8017B3B4(Puku* p) {
         }
         p->phase += 300;
         if (p->timers[1] == 0 || blocked) {
-            if (blocked || fn_801F6758(&p->pos, r, p->room) || far == 1) {
+            if (blocked || IsOutsideAreaBounds(&p->pos, r, p->room) || far == 1) {
                 s32 old = p->dir;
                 p->dir = 0;
                 if (p->home.x < p->pos.x) {
@@ -250,7 +250,7 @@ extern "C" void fn_8017B3B4(Puku* p) {
             r = -24.0f;
             blocked = far;
         }
-        if (blocked || fn_801F6758(&p->pos, r, p->room) || p->timers[1] == 0) {
+        if (blocked || IsOutsideAreaBounds(&p->pos, r, p->room) || p->timers[1] == 0) {
             p->dir ^= 1;
             pukuStop(p);
             p->timers[2] = 160;

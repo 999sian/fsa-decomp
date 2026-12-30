@@ -79,7 +79,7 @@ struct ROPE_Random {
 struct ROPE_Game { u8 pad[GAME_RNG_SEED]; ROPE_Random rnd; };
 extern ROPE_Game* gGameContext;
 extern int __float_max[];
-extern "C" u8 fn_801D0B44(void* actor, s32 idx);
+extern "C" u8 Actor_CanTargetPlayer(void* actor, s32 idx);
 extern "C" f32* GetPlayerPosition(s32 idx);
 extern "C" f32 Enemy_PlayerDistSqXY(void* actor, s32 idx, void* pos);
 extern "C" u8 ItemBase_IsMoveBlocked(void* actor, s32 dir, f32 d);
@@ -112,7 +112,7 @@ static inline void rope_searchTarget(Rope* rope) {
         s32 direction = 0;
         f32 nearest = *(f32*)__float_max;
         for (s32 i = 0; i < 4; i++) {
-            if (!fn_801D0B44(rope, i)) {
+            if (!Actor_CanTargetPlayer(rope, i)) {
                 continue;
             }
             f32 distSqY;
