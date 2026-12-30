@@ -1838,7 +1838,9 @@ extern "C" u8 fn_8042B148() {
     return 1;
 }
 
-extern "C" void fn_8042B1A8(void) { }
+extern "C" void fn_8042B1A8(void) {
+    OSInitFastCast();
+}
 
 extern "C" void THPDecompressMCURowNxN() {
     // Decode one 4:2:0 MCU row into locked cache and copy all three planes to main memory.
