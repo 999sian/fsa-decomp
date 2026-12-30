@@ -1889,7 +1889,7 @@ if config.version == "G4SJ01_NT":
             Object(NonMatching, "Navi/auto/text_80027638.c"),
             Object(NonMatching, "Navi/auto/text_80030740.c"),
             Object(NonMatching, "Navi/auto/text_80030778.c"),
-            Object(NonMatching, "Navi/auto/text_8003A014.c"),
+            Object(Matching, "Navi/auto/text_8003A014.c"),
             Object(NonMatching, "Navi/auto/text_8003A2B0.c"),
             Object(NonMatching, "Navi/auto/text_8003A908.c"),
             Object(NonMatching, "Navi/auto/text_8003A944.c"),

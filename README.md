@@ -3,7 +3,7 @@
 [![Build Status](https://github.com/999sian/fsa-decomp/actions/workflows/build.yml/badge.svg)](https://github.com/999sian/fsa-decomp/actions/workflows/build.yml)
 [![Matched Code](https://img.shields.io/badge/Code-42.52%25-yellow.svg)](https://github.com/999sian/fsa-decomp)
 [![Matched Functions](https://img.shields.io/badge/Functions-70.87%25-green.svg)](https://github.com/999sian/fsa-decomp)
-[![Linked Objects](https://img.shields.io/badge/Linked_Files-180%20%2F%20529-blue.svg)](https://github.com/999sian/fsa-decomp)
+[![Linked Objects](https://img.shields.io/badge/Linked_Files-181%20%2F%20529-blue.svg)](https://github.com/999sian/fsa-decomp)
 
 A matching decompilation of **The Legend of Zelda: Four Swords Adventures** (GameCube), targeting **G4SE01 — USA, Rev 0**. This branch carries the **Navi Trackers** (Tetra's Trackers) work: the separate Japanese executable `framework.dol`, built as `G4SJ01_NT`.
 
@@ -39,8 +39,8 @@ The badges and table report Navi Trackers (`G4SJ01_NT`) against `framework.dol`.
 <!-- PROGRESS_START -->
 | Category | Matched Code | Matched Functions | Linked Files | Progress |
 | :--- | :--- | :--- | :--- | :--- |
-| **Overall** | **42.52%** (858,084 / 2,018,048 B) | **70.87%** (5,755 / 8,121 fns) | **180 / 529** | `██████░░░░░░░░░` |
-| **Game Code** | **39.08%** (743,304 / 1,902,060 B) | **68.97%** (5,233 / 7,587 fns) | **103 / 452** | `██████░░░░░░░░░` |
+| **Overall** | **42.52%** (858,084 / 2,018,048 B) | **70.87%** (5,755 / 8,121 fns) | **181 / 529** | `██████░░░░░░░░░` |
+| **Game Code** | **39.08%** (743,304 / 1,902,060 B) | **68.97%** (5,233 / 7,587 fns) | **104 / 452** | `██████░░░░░░░░░` |
 | **SDK Code** | **100.00%** (113,600 / 113,600 B) | **100.00%** (515 / 515 fns) | **75 / 75** | `███████████████` |
 | **JSystem Code** | **100.00%** (1,180 / 1,180 B) | **100.00%** (7 / 7 fns) | **2 / 2** | `███████████████` |
 
