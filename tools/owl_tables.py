@@ -15,6 +15,8 @@ def generate(dol, symbols):
         for off, start, length in zip(header, header[18:], header[36:]):
             if start <= addr and addr + size <= start + length:
                 pos = off + addr - start
+                if pos + size > len(dol):
+                    raise ValueError(f"Truncated DOL data for {name}")
                 return dol[pos:pos + size]
         raise ValueError(f"{name} outside DOL data")
 
@@ -35,7 +37,10 @@ def generate(dol, symbols):
         ("owlColors", 0x1A98, 0x1AAA, "OwlColor"),
     ):
         storage = 'extern "C"' if start in (0, 0x1A60) else 'static'
-        yield f"{storage} const {kind} {name}[] = {{"
+        # Six RGB entries are stored on disc. Keep a zero-initialized fallback
+        # for the seventh nonzero value of the three-bit actor parameter.
+        count = "7" if kind == "OwlColor" else ""
+        yield f"{storage} const {kind} {name}[{count}] = {{"
         block = data[start:end]
         if kind == "u32":
             for value, in struct.iter_unpack(">I", block):
