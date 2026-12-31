@@ -333,7 +333,7 @@ static inline void fsobCalcPointRaw(FsobPath* path, u8 seg, u8 step, JGeometry::
     f32 x, y;
     switch (step) {
     case 0: x = *(f32*)(q + 0x2b0); y = *(f32*)(q + 0x2b4); break;
-    case 16: x = *(f32*)(q + 0x2b8); y = *(f32*)(q + 0x2bc); break;
+    case 16: x = path->points[seg + 1].x; y = path->points[seg + 1].y; break;
     default: {
         f32 x0, y0, x1, y1, x2, y2, x3, y3;
         if (seg == 0) { x0 = path->points[0].x; y0 = path->points[0].y; }

@@ -7,7 +7,7 @@
 #include "JSystem/JGeometry.h"
 
 
-extern "C" char lbl_804A8EF8[];
+extern "C" void* lbl_804A8EF8[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" Actor* fn_802C9944(Actor* p, s16 n) {
     if (p) {
@@ -26,20 +26,17 @@ struct ObjSlots {
     virtual void v1();
     virtual void v2();
     virtual void v3();
-    virtual void* v4(u32 type, void* name);
+    virtual void* v4(u32 type, const char* name);
 };
 
 extern "C" void* gGameContext;
 extern "C" void* gGraphicsMgr;
-extern "C" u8 sFadingCoverTextureName[];
-extern const f32 lbl_80540D70;
-extern const f32 lbl_80540D74;
+extern "C" const char sFadingCoverTextureName[] = "black.bti";
 extern "C" void Sprite_DrawTexture(void* a, void* b, u32 c, u8* d);
 extern "C" void* ResolveLinkedPlayerIndex(s32 i);
 extern "C" void* GetPlayerPosition(void* p);
 extern "C" void SpawnParticleEffect(void* obj, void* pos, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
 extern "C" void Actor_PlaySound(void* obj, s32 a, s32 b);
-extern const f32 lbl_80540D80;
 // Draw the black cover at its current opacity in TV rooms.
 extern "C" void FadingCover_Draw(FadingCoverActor* cover) {
     DrawRec draw;
@@ -148,8 +145,8 @@ extern "C" void fn_802C9BCC(u8* this_) {
     case 1: // fading out
         if (*(u8*)(this_ + 0x240)) {
             // first entry: effects and sound, once
-            SpawnParticleEffect(*(void**)(this_ + 0x4), this_ + 0xc, lbl_80540D80, 0x564, 0, 0, 0, 0, 1);
-            SpawnParticleEffect(*(void**)(this_ + 0x4), this_ + 0xc, lbl_80540D74, 0x503, 1, 0, 0, 0, 1);
+            SpawnParticleEffect(*(void**)(this_ + 0x4), this_ + 0xc, 0.5f, 0x564, 0, 0, 0, 0, 1);
+            SpawnParticleEffect(*(void**)(this_ + 0x4), this_ + 0xc, 1.0f, 0x503, 1, 0, 0, 0, 1);
             Actor_PlaySound(this_, 0x30003, 0);
             *(u8*)(this_ + 0x240) = 0;
             *(u8*)(this_ + 0x11c) = 0;
@@ -187,16 +184,6 @@ extern "C" void fn_802C9BCC(u8* this_) {
     }
 }
 
-extern const f32 lbl_80540D84;
-extern const f64 lbl_80540D78;
-static inline f32 halfExtentK(s32 n, f32 k) {
-    return (f32)((n << 3) >> 1) - k;
-}
-
-static inline f32 halfExtent(s32 n) {
-    return (f32)((n << 3) >> 1) - lbl_80540D84;
-}
-
 extern "C" void fn_802C9F48(u8* this_) {
     f32 fx;
     f32 fy;
@@ -227,5 +214,47 @@ extern "C" void fn_802C9F48(u8* this_) {
         *(u32*)(this_ + 0x230) = 0;
     }
     *(u32*)(this_ + 0x244) = 0xff;
+}
+
+extern "C" {
+void v02__5ActorFv();
+void v04__5ActorFv();
+void v05__5ActorFv();
+void v07__5ActorFv();
+void v08__5ActorFv();
+void v09__5ActorFv();
+void v10__5ActorFUlUl();
+void v11__5ActorFv();
+void v12__5ActorFv();
+void v13__5ActorFv();
+void v14__5ActorFv();
+void v15__5ActorFv();
+void v16__5ActorFv();
+void v17__5ActorFiPf();
+void v18__5ActorFiPf();
+
+void* lbl_804A8EF8[] = {
+    0,
+    0,
+    (void*)fn_802C9944,
+    (void*)fn_802C9F48,
+    (void*)v02__5ActorFv,
+    (void*)fn_802C9BCC,
+    (void*)v04__5ActorFv,
+    (void*)v05__5ActorFv,
+    (void*)FadingCover_Draw,
+    (void*)v07__5ActorFv,
+    (void*)v08__5ActorFv,
+    (void*)v09__5ActorFv,
+    (void*)v10__5ActorFUlUl,
+    (void*)v11__5ActorFv,
+    (void*)v12__5ActorFv,
+    (void*)v13__5ActorFv,
+    (void*)v14__5ActorFv,
+    (void*)v15__5ActorFv,
+    (void*)v16__5ActorFv,
+    (void*)v17__5ActorFiPf,
+    (void*)v18__5ActorFiPf,
+};
 }
 

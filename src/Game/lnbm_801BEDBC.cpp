@@ -1,5 +1,4 @@
 // Game TU 801BEDBC-801BF810 (LNBM). Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
-// Only functions that re-verify byte-exact are included; the rest remain asm.
 #include "types.h"
 #include "Game/ItemBase.h"
 #include "JSystem/JMath/JMath.h"
@@ -21,24 +20,15 @@ extern "C" u8 fn_801CCC78(void* pos, s32 room);
 extern "C" void fn_802A20F0(void* h, void* pos, s32 a, s32 b, u32 c, u32 d);
 extern "C" u8 Actor_HitOverlappingPlayers(void* this_, s32 a, s32 b, s32 c);
 extern void* lbl_8053AC98;
-extern const f32 lbl_8053ED04;
-extern const f32 lbl_8053ED08;
-extern const f32 lbl_8053ED0C;
 extern void* lbl_804A4808[];
 extern void* lbl_8049CC34[];
-extern const f32 lbl_8053ED00;
-extern const f32 lbl_8053ED18;
-extern const f32 lbl_8053ED1C;
-extern const f32 lbl_8053ED20;
-
-extern "C" void __construct_array(void* ptr, void* ctor, void* dtor, u32 size, u32 n);
 extern "C" void* fn_801D0F40(void* this_);
 extern void* lbl_804A4188[];
 
 extern "C" void fn_801BEDBC(u8* this_) {
     if (this_[0x11c] != 0 && !(*(u32*)(this_ + 0x230) & 0x2000)) {
-        SpawnParticleEffect(*(u32*)(this_ + 0x4), this_ + 0xc, 0x1e, 0, -1, 0, 0, 1, lbl_8053ED00);
-        SpawnParticleEffect(*(u32*)(this_ + 0x4), this_ + 0xc, 0x1f, 0, 0, 0, 0, 1, lbl_8053ED00);
+        SpawnParticleEffect(*(u32*)(this_ + 0x4), this_ + 0xc, 0x1e, 0, -1, 0, 0, 1, 1.0f);
+        SpawnParticleEffect(*(u32*)(this_ + 0x4), this_ + 0xc, 0x1f, 0, 0, 0, 0, 1, 1.0f);
         Actor_PlaySound(this_, 0x30061, 0);
         *(u32*)(this_ + 0x230) |= 0x2000;
     }
@@ -48,6 +38,12 @@ extern "C" void fn_801BEDBC(u8* this_) {
 static inline f32* lnbmRoomBounds(s32 room) {
     u8* mgr = (u8*)GetAreaManager();
     return (f32*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
+}
+
+static inline void setCorner(Vec& corner, f32 x, f32 y, f32 z) {
+    corner.x = x;
+    corner.y = y;
+    corner.z = z;
 }
 
 // Hits the tiles under the four corners of the collision box.
@@ -67,10 +63,6 @@ static inline void lnbmHitTiles(u8* this_) {
         corner.x += box[2] - box[0];
     }
 }
-
-inline void* lnbmMgr() { u8* m = fn_8020D58C(); return m + m[1] * 0x784 + 4; }
-
-
 
 #pragma opt_lifetimes reset
 #pragma opt_propagation off
@@ -119,8 +111,9 @@ extern "C" void fn_801BEF40(u8* bomb) {
         }
         UpdateEmitterPosition(*(void**)(bomb + 0x2a8), bomb + 0xc, 0, emitterMode, 1);
         f32 headingRadians = JMath::atanTable_.atan2_(*(f32*)(bomb + 0x3c), *(f32*)(bomb + 0x40));
-        s16 headingUnits = headingRadians * lbl_8053ED04;
-        SetParticleEmitterAngle(*(void**)(bomb + 0x2a8), lbl_8053ED08 * (lbl_8053ED0C * headingUnits));
+        headingRadians *= 10430.378f;
+        s16 headingUnits = headingRadians;
+        SetParticleEmitterAngle(*(void**)(bomb + 0x2a8), 0.017453294f * (0.0054931640625f * headingUnits));
     }
     if (!ItemBase_inArea(lnbmRoomBounds(*(s32*)(bomb + 0x4)), &position->x)) {
         *(u32*)(bomb + 0x230) |= 0x2000;
@@ -128,13 +121,13 @@ extern "C" void fn_801BEF40(u8* bomb) {
     }
     f32* collisionBox = (f32*)(bomb + 0x80);
     JGeometry::TVec3<f32> minXMinY, maxXMinY, minXMaxY, maxXMaxY;
-    if ((minXMinY.set(position->x + collisionBox[0], position->y + collisionBox[1], position->z), (u8)((ItemBase*)bomb)->v17(*(s32*)(bomb + 4), &minXMinY.x)) ||
-        (maxXMinY.set(position->x + collisionBox[2], position->y + collisionBox[1], position->z), (u8)((ItemBase*)bomb)->v17(*(s32*)(bomb + 4), &maxXMinY.x)) ||
-        (minXMaxY.set(position->x + collisionBox[0], position->y + collisionBox[3], position->z), (u8)((ItemBase*)bomb)->v17(*(s32*)(bomb + 4), &minXMaxY.x)) ||
-        (maxXMaxY.set(position->x + collisionBox[2], position->y + collisionBox[3], position->z), (u8)((ItemBase*)bomb)->v17(*(s32*)(bomb + 4), &maxXMaxY.x))) {
+    if ((setCorner(minXMinY, position->x + collisionBox[0], position->y + collisionBox[1], position->z), (u8)((ItemBase*)bomb)->v17(*(s32*)(bomb + 4), &minXMinY.x)) ||
+        (setCorner(maxXMinY, position->x + collisionBox[2], position->y + collisionBox[1], position->z), (u8)((ItemBase*)bomb)->v17(*(s32*)(bomb + 4), &maxXMinY.x)) ||
+        (setCorner(minXMaxY, position->x + collisionBox[0], position->y + collisionBox[3], position->z), (u8)((ItemBase*)bomb)->v17(*(s32*)(bomb + 4), &minXMaxY.x)) ||
+        (setCorner(maxXMaxY, position->x + collisionBox[2], position->y + collisionBox[3], position->z), (u8)((ItemBase*)bomb)->v17(*(s32*)(bomb + 4), &maxXMaxY.x))) {
         lnbmHitTiles(bomb);
-        SpawnParticleEffect(*(s32*)(bomb + 4), bomb + 0xc, 0x1e, 0, -1, 0, 0, 1, lbl_8053ED00);
-        SpawnParticleEffect(*(s32*)(bomb + 4), bomb + 0xc, 0x1f, 0, 0, 0, 0, 1, lbl_8053ED00);
+        SpawnParticleEffect(*(s32*)(bomb + 4), bomb + 0xc, 0x1e, 0, -1, 0, 0, 1, 1.0f);
+        SpawnParticleEffect(*(s32*)(bomb + 4), bomb + 0xc, 0x1f, 0, 0, 0, 0, 1, 1.0f);
         Actor_PlaySound(bomb, 0x30061, 0);
         *(u32*)(bomb + 0x230) |= 0x2000;
         return;
@@ -142,12 +135,27 @@ extern "C" void fn_801BEF40(u8* bomb) {
     Actor_HitOverlappingPlayers(bomb, *(s32*)(bomb + 0x114), -1, 1);
 }
 #pragma opt_propagation reset
+extern "C" void fn_801BF380(u8* this_) {
+    *(void**)(this_ + 0x2a8) = SpawnParticleEffect(*(u32*)(this_ + 0x4), this_ + 0xc, 0x1b, 0, *(u16*)(this_ + 0x94), 0, 0, 1, 1.0f);
+    if (*(void**)(this_ + 0x2a8) != 0) {
+        u32 n = 1;
+        if (*(s32*)(this_ + 0x24c) < 2) {
+            n = *(u16*)(this_ + 0x94);
+        }
+        UpdateEmitterPosition(*(void**)(this_ + 0x2a8), this_ + 0xc, 0, n, 1);
+        f32 r = JMath::atanTable_.atan2_(*(f32*)(this_ + 0x3c), *(f32*)(this_ + 0x40));
+        r *= 10430.378f;
+        s16 ang = r;
+        SetParticleEmitterAngle(*(void**)(this_ + 0x2a8), 0.017453294f * (0.0054931640625f * ang));
+    }
+}
+
 extern "C" void fn_801BF464(u8* this_) {
     ItemBase_Init(this_);
-    f32 a = lbl_8053ED18;
-    f32 c = lbl_8053ED00;
-    f32 b = lbl_8053ED1C;
-    f32 d = lbl_8053ED20;
+    f32 a = -2.0f;
+    f32 c = 1.0f;
+    f32 b = 2.0f;
+    f32 d = -1.0f;
     *(f32*)(this_ + 0x60) = a;
     *(f32*)(this_ + 0x64) = a;
     *(f32*)(this_ + 0x68) = b;
@@ -196,26 +204,6 @@ extern "C" void* fn_801BF5A8(void* this_) {
     *(void**)this_ = lbl_804A4188;
     *(s32*)((char*)this_ + 0x2a8) = 0;
     return this_;
-}
-
-extern "C" void UpdateEmitterPosition(void* h, void* pos, u32 a, u32 b, u32 c);
-extern "C" void SetParticleEmitterAngle(void* h, f32 angle);
-extern const f32 lbl_8053ED04;
-extern const f32 lbl_8053ED08;
-extern const f32 lbl_8053ED0C;
-
-extern "C" void fn_801BF380(u8* this_) {
-    *(void**)(this_ + 0x2a8) = SpawnParticleEffect(*(u32*)(this_ + 0x4), this_ + 0xc, 0x1b, 0, *(u16*)(this_ + 0x94), 0, 0, 1, lbl_8053ED00);
-    if (*(void**)(this_ + 0x2a8) != 0) {
-        u32 n = 1;
-        if (*(s32*)(this_ + 0x24c) < 2) {
-            n = *(u16*)(this_ + 0x94);
-        }
-        UpdateEmitterPosition(*(void**)(this_ + 0x2a8), this_ + 0xc, 0, n, 1);
-        f32 r = JMath::atanTable_.atan2_(*(f32*)(this_ + 0x3c), *(f32*)(this_ + 0x40));
-        s16 ang = r * lbl_8053ED04;
-        SetParticleEmitterAngle(*(void**)(this_ + 0x2a8), lbl_8053ED08 * (lbl_8053ED0C * ang));
-    }
 }
 
 // Initialize each shared JAS pool once and register its destructor.

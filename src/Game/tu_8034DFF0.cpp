@@ -207,6 +207,21 @@ extern "C" void Ynsw_AssignPlayerTargets(YnswActor* floorSwitch) {
     }
 }
 
+extern "C" void Ynsw_Draw(YnswActor* this_) {
+    SobDrawParams drawParams;
+    drawParams.renderFlags[1] = YNSW_Z_SORT_PRIORITY;
+    drawParams.renderFlags[0] = 0;
+
+    s32 spriteId = this_->mAnimFrame + YNSW_SPRITE_BASE_ID;
+    if ((s32)this_->field_04 < MAX_TV_LAYER_ID) {
+        u32 sobRes = gGameContext->mResMgr->getResource(FOURCC_SOB, lbl_80472210);
+        SobRenderer_Draw(gGraphicsMgr->mSobRenderer, &this_->field_0C, sobRes, spriteId,
+                         lbl_805425C0, lbl_805425C0, &drawParams);
+    }
+    GbaEffect_Dispatch(this_->field_198, this_->field_04, &this_->field_0C,
+                       this_->mAnimFrame + YNSW_SPRITE_BASE_ID, 0, 0, -1);
+}
+
 // Track player contact and run the floor switch's four-player activation sequence.
 extern "C" void fn_8034E49C(YnswActor* floorSwitch) {
     f32 contactBounds[4];
@@ -393,24 +408,6 @@ extern "C" void fn_8034E49C(YnswActor* floorSwitch) {
     }
 
     floorSwitch->mPrevAnimFrame = floorSwitch->mAnimFrame;
-}
-
-void __sinit_tu_8034DFF0_cpp(void) {
-}
-
-extern "C" void Ynsw_Draw(YnswActor* this_) {
-    SobDrawParams drawParams;
-    drawParams.renderFlags[1] = YNSW_Z_SORT_PRIORITY;
-    drawParams.renderFlags[0] = 0;
-
-    s32 spriteId = this_->mAnimFrame + YNSW_SPRITE_BASE_ID;
-    if ((s32)this_->field_04 < MAX_TV_LAYER_ID) {
-        u32 sobRes = gGameContext->mResMgr->getResource(FOURCC_SOB, lbl_80472210);
-        SobRenderer_Draw(gGraphicsMgr->mSobRenderer, &this_->field_0C, sobRes, spriteId,
-                         lbl_805425C0, lbl_805425C0, &drawParams);
-    }
-    GbaEffect_Dispatch(this_->field_198, this_->field_04, &this_->field_0C,
-                       this_->mAnimFrame + YNSW_SPRITE_BASE_ID, 0, 0, -1);
 }
 
 extern "C" void Ynsw_Init(YnswActor* this_) {

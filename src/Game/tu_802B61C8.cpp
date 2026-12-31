@@ -12,8 +12,6 @@ inline bool isGbaRoom(s32 room) {
 
 
 extern "C" void Actor_DrawSprite(void* actor, const char* file, s32 idx, s32 a, s32 b, f32 sx, f32 sy);
-extern "C" const f32 lbl_80540A3C;
-extern "C" const f32 lbl_80540A38;
 extern "C" char lbl_8046CAB8[];
 extern "C" char lbl_804A8750[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
@@ -30,17 +28,6 @@ extern "C" u8 fn_801F305C(void* this_);
 extern "C" u8 Actor_ResolveTerrainCollision(void* this_, void* out, s32 a);
 extern "C" u8 Actor_HitOverlappingPlayers(void* this_, s32 a, s32 b, s32 c);
 extern "C" u8 fn_801F2B20(void* this_, u32 a);
-extern "C" const f32 lbl_80540A40;
-extern "C" const f32 lbl_80540A44;
-extern "C" const f32 lbl_80540A48;
-extern "C" const f32 lbl_80540A4C;
-extern "C" const f32 lbl_80540A50;
-extern "C" const f32 lbl_80540A54;
-extern "C" const f32 lbl_80540A58;
-extern "C" const f32 lbl_80540A5C;
-extern "C" const f32 lbl_80540A60;
-extern "C" const f32 lbl_80540A64;
-extern int __float_epsilon[];
 extern "C" Actor* fn_802B61C8(Actor* this_, s16 n) {
     if (this_ != nullptr) {
         *(void**)this_ = lbl_804A8750;
@@ -57,19 +44,30 @@ extern "C" void fn_802B6228(char* p) {
     s32 room = *(s32*)(p + 4);
     if (room >= 8) {
         JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)(p + 0xc);
-        pos.z = lbl_80540A38;
+        pos.z = 0.0f;
         Actor_CreateByID(((void* (*)(Actor*, s32))GetActorPool)((Actor*)p, room), 0x4b4d5249, *(s32*)(p + 4), &pos, 0, -1, -1);
-    } else if (*(f32*)(p + 0x14) < lbl_80540A38 && getMapCellType((Vec*)(p + 0xc)) == 0xd) {
-        SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, lbl_80540A3C, 0x3d0, 0, 1, 0, 0, 1);
+    } else if (*(f32*)(p + 0x14) < 0.0f && getMapCellType((Vec*)(p + 0xc)) == 0xd) {
+        SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, 1.0f, 0x3d0, 0, 1, 0, 0, 1);
     } else {
-        SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, lbl_80540A3C, 0x8c, 1, 0, 0, 0, 1);
-        SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, lbl_80540A3C, 0x8d, 1, 0, 0, 0, 1);
+        SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, 1.0f, 0x8c, 1, 0, 0, 0, 1);
+        SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, 1.0f, 0x8d, 1, 0, 0, 0, 1);
     }
     Actor_PlaySound((Actor*)p, 0x30003, 0);
     *(u8*)(p + 0x11c) = 0;
 }
 extern "C" void fn_802B6358(void* this_) {
-    Actor_DrawSprite(this_, lbl_8046CAB8, 0x29, 0, 0, lbl_80540A3C, lbl_80540A3C);
+    Actor_DrawSprite(this_, lbl_8046CAB8, 0x29, 0, 0, 1.0f, 1.0f);
+}
+
+// MWCC emits deferred functions in reverse definition order.
+#pragma defer_codegen on
+extern "C" void fn_802B67F8(char* p) {
+    SSTNWork* actor = (SSTNWork*)p;
+    actor->mPlayerBox.set(-40.0f, -40.0f, 40.0f, 40.0f);
+    ((JGeometry::TBox2f*)(p + 0x80))->set(-2.0f, -2.0f, 2.0f, 2.0f);
+    actor->mTargetVelocity.zero();
+    actor->mMaxSteeringStep = 0.75f;
+    actor->mState = SSTNWork::WaitingForPlayer;
 }
 
 #pragma opt_common_subs on
@@ -81,40 +79,40 @@ extern "C" void fn_802B6394(SSTNWork* actor) {
         JGeometry::TVec3f playerPos;
         box.set(actor->mPlayerBox);
         box.addPos(actor->mPos.x, actor->mPos.y);
-        actor->mTargetPlayer = FindPlayerInBox(&box, (void*)actor->mRoom, lbl_80540A38, 0);
+        actor->mTargetPlayer = FindPlayerInBox(&box, (void*)actor->mRoom, 0.0f, 0);
         if (actor->mTargetPlayer >= 0) {
-            actor->mTargetVelocity.z = lbl_80540A38;
-            actor->mTargetVelocity.y = lbl_80540A38;
-            actor->mTargetVelocity.x = lbl_80540A38;
+            actor->mTargetVelocity.z = 0.0f;
+            actor->mTargetVelocity.y = 0.0f;
+            actor->mTargetVelocity.x = 0.0f;
             playerPos = *(JGeometry::TVec3f*)GetPlayerPosition(actor->mTargetPlayer);
             if (__fabsf(playerPos.x - actor->mPos.x) > __fabsf(playerPos.y - actor->mPos.y)) {
                 if (playerPos.x < actor->mPos.x) {
-                    actor->mTargetVelocity.x = lbl_80540A40;
+                    actor->mTargetVelocity.x = 2.0f;
                 } else {
-                    actor->mTargetVelocity.x = lbl_80540A44;
+                    actor->mTargetVelocity.x = -2.0f;
                 }
             } else {
                 if (playerPos.y < actor->mPos.y) {
-                    actor->mTargetVelocity.y = lbl_80540A40;
+                    actor->mTargetVelocity.y = 2.0f;
                 } else {
-                    actor->mTargetVelocity.y = lbl_80540A44;
+                    actor->mTargetVelocity.y = -2.0f;
                 }
             }
-            actor->mVel.z = lbl_80540A38;
-            actor->mVel.y = lbl_80540A38;
-            actor->mVel.x = lbl_80540A38;
-            actor->mVel.z = lbl_80540A48;
+            actor->mVel.z = 0.0f;
+            actor->mVel.y = 0.0f;
+            actor->mVel.x = 0.0f;
+            actor->mVel.z = 4.0f;
             actor->mState = SSTNWork::Retreating;
         }
         break;
     }
     case SSTNWork::Retreating: {
-        ApproachClamped(&actor->mVel.x, actor->mTargetVelocity.x, lbl_80540A4C, lbl_80540A3C);
-        ApproachClamped(&actor->mVel.y, actor->mTargetVelocity.y, lbl_80540A4C, lbl_80540A3C);
+        ApproachClamped(&actor->mVel.x, actor->mTargetVelocity.x, 0.3f, 1.0f);
+        ApproachClamped(&actor->mVel.y, actor->mTargetVelocity.y, 0.3f, 1.0f);
         f32 zero = 0.0f;
         actor->mPos += actor->mVel;
         if (actor->mPos.z > zero) {
-            actor->mVel.z -= lbl_80540A4C;
+            actor->mVel.z -= 0.3f;
         } else if (actor->mPos.z <= zero) {
             actor->mPos.z = zero;
             actor->mPauseTimer = SSTNWork::PauseFrames;
@@ -126,15 +124,15 @@ extern "C" void fn_802B6394(SSTNWork* actor) {
         actor->mPauseTimer -= 1;
         if (actor->mPauseTimer == 0) {
             actor->mState = SSTNWork::Pursuing;
-            actor->mPursuitSpeed = lbl_80540A48;
-            actor->mVel.z = lbl_80540A38;
-            actor->mVel.y = lbl_80540A38;
-            actor->mVel.x = lbl_80540A38;
-            actor->mVel.z = lbl_80540A40;
-            actor->mPlayerBox.i.x = lbl_80540A50;
-            actor->mPlayerBox.i.y = lbl_80540A50;
-            actor->mPlayerBox.f.x = lbl_80540A54;
-            actor->mPlayerBox.f.y = lbl_80540A54;
+            actor->mPursuitSpeed = 4.0f;
+            actor->mVel.z = 0.0f;
+            actor->mVel.y = 0.0f;
+            actor->mVel.x = 0.0f;
+            actor->mVel.z = 2.0f;
+            actor->mPlayerBox.i.x = -8.0f;
+            actor->mPlayerBox.i.y = -8.0f;
+            actor->mPlayerBox.f.x = 8.0f;
+            actor->mPlayerBox.f.y = 8.0f;
         }
         break;
     }
@@ -151,10 +149,10 @@ extern "C" void fn_802B6394(SSTNWork* actor) {
         f32 unitX = unitDirection.x, unitY = unitDirection.y;
         actor->mTargetVelocity.x = unitX * actor->mPursuitSpeed;
         actor->mTargetVelocity.y = unitY * actor->mPursuitSpeed;
-        ApproachClamped(&actor->mVel.x, actor->mTargetVelocity.x, lbl_80540A4C, actor->mMaxSteeringStep);
-        ApproachClamped(&actor->mVel.y, actor->mTargetVelocity.y, lbl_80540A4C, actor->mMaxSteeringStep);
-        ApproachClamped(&actor->mMaxSteeringStep, lbl_80540A3C, lbl_80540A64, lbl_80540A64);
-        actor->mVel.z -= lbl_80540A64;
+        ApproachClamped(&actor->mVel.x, actor->mTargetVelocity.x, 0.3f, actor->mMaxSteeringStep);
+        ApproachClamped(&actor->mVel.y, actor->mTargetVelocity.y, 0.3f, actor->mMaxSteeringStep);
+        ApproachClamped(&actor->mMaxSteeringStep, 1.0f, 0.1f, 0.1f);
+        actor->mVel.z -= 0.1f;
         actor->mPos += actor->mVel;
         JGeometry::TVec3f positionBeforeCollision;
         positionBeforeCollision = actor->mPos;
@@ -163,7 +161,7 @@ extern "C" void fn_802B6394(SSTNWork* actor) {
         } else if (Actor_ResolveTerrainCollision(actor, 0, 0)) {
             actor->mPos = positionBeforeCollision;
             ((ItemBase*)actor)->v07();
-        } else if (actor->mPos.z < lbl_80540A38) {
+        } else if (actor->mPos.z < 0.0f) {
             ((ItemBase*)actor)->v07();
         } else if (Actor_HitOverlappingPlayers(actor, actor->mHitType, -1, 4) || fn_801F2B20(actor, 0)) {
             ((ItemBase*)actor)->v07();
@@ -173,27 +171,6 @@ extern "C" void fn_802B6394(SSTNWork* actor) {
     }
 }
 #pragma opt_common_subs reset
-extern "C" const f32 lbl_80540A38;
-extern "C" const f32 lbl_80540A40;
-extern "C" const f32 lbl_80540A44;
-extern "C" const f32 lbl_80540A68;
-extern "C" const f32 lbl_80540A6C;
-extern "C" const f32 lbl_80540A70;
-extern "C" void fn_802B67F8(char* p) {
-    *(f32*)(p + 0x60) = lbl_80540A68;
-    *(f32*)(p + 0x64) = lbl_80540A68;
-    *(f32*)(p + 0x68) = lbl_80540A6C;
-    *(f32*)(p + 0x6c) = lbl_80540A6C;
-    *(f32*)(p + 0x80) = lbl_80540A44;
-    *(f32*)(p + 0x84) = lbl_80540A44;
-    *(f32*)(p + 0x88) = lbl_80540A40;
-    *(f32*)(p + 0x8c) = lbl_80540A40;
-    *(f32*)(p + 0x23c) = lbl_80540A38;
-    *(f32*)(p + 0x238) = lbl_80540A38;
-    *(f32*)(p + 0x234) = lbl_80540A38;
-    *(f32*)(p + 0x240) = lbl_80540A70;
-    *(s32*)(p + 0x230) = 0;
-}
-
+#pragma defer_codegen reset
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

@@ -3171,8 +3171,11 @@ struct WarpLine802F {
     JGeometry::TVec3<f32> dir;
 };
 static inline f32 WarpLineDistance802F(const JGeometry::TVec3<f32>& point,const WarpLine802F& line) {
-    JGeometry::TVec3<f32> delta;delta.sub(point,line.start);
-    f32 distance=delta.squared(), length=line.dir.squared(), projection=line.dir.dot(delta);
+    JGeometry::TVec3<f32> delta;
+    JMathInlineVEC::PSVECSubtract(&point, &line.start, &delta);
+    f32 distance = JMathInlineVEC::PSVECSquareMag(&delta);
+    f32 length = JMathInlineVEC::PSVECSquareMag(&line.dir);
+    f32 projection = JMathInlineVEC::PSVECDotProduct(&line.dir, &delta);
     f32 squared=(length*distance-projection*projection)/length;
     if(squared<=0.0f) return squared;
     f32 inv=__frsqrte(squared);

@@ -103,21 +103,6 @@ void Ltev_EmptyHook(void) {}
 
 }
 
-extern "C" void __dt__5ActorFv(void* this_, int how);
-extern "C" void __dl__FPv(void* this_);
-extern void* lbl_804AA4F0[];
-
-extern "C" void* fn_802EFB9C(Foev* this_, short how) {
-    if (this_) {
-        this_->mVtable = lbl_804AA4F0;
-        __dt__5ActorFv(this_, 0);
-        if (how > 0) {
-            __dl__FPv(this_);
-        }
-    }
-    return this_;
-}
-
 // Advances the light and fog transition and applies the current level and color.
 extern "C" void fn_802EF80C(Foev* controller) {
     switch (controller->state) {
@@ -159,6 +144,64 @@ extern "C" void fn_802EF80C(Foev* controller) {
         controller->apply();
         return;
     }
+}
+
+extern "C" {
+void __dt__5ActorFv(void* this_, int how);
+void __dl__FPv(void* this_);
+void* fn_802EFB9C(Foev* this_, short how);
+void fn_802EFBFC(Foev* controller);
+void v02__5ActorFv();
+void v04__5ActorFv();
+void v05__5ActorFv();
+void v07__5ActorFv();
+void v08__5ActorFv();
+void v09__5ActorFv();
+void v10__5ActorFUlUl();
+void v11__5ActorFv();
+void v12__5ActorFv();
+void v13__5ActorFv();
+void v14__5ActorFv();
+void v15__5ActorFv();
+void v16__5ActorFv();
+void v17__5ActorFiPf();
+void v18__5ActorFiPf();
+}
+
+void* lbl_804AA4F0[] = {
+    0,
+    0,
+    (void*)fn_802EFB9C,
+    (void*)fn_802EFBFC,
+    (void*)v02__5ActorFv,
+    (void*)fn_802EF80C,
+    (void*)v04__5ActorFv,
+    (void*)v05__5ActorFv,
+    (void*)Ltev_EmptyHook,
+    (void*)v07__5ActorFv,
+    (void*)v08__5ActorFv,
+    (void*)v09__5ActorFv,
+    (void*)v10__5ActorFUlUl,
+    (void*)v11__5ActorFv,
+    (void*)v12__5ActorFv,
+    (void*)v13__5ActorFv,
+    (void*)v14__5ActorFv,
+    (void*)v15__5ActorFv,
+    (void*)v16__5ActorFv,
+    (void*)v17__5ActorFiPf,
+    (void*)v18__5ActorFiPf,
+    (void*)Ltev_SetupLightTransition,
+};
+
+extern "C" void* fn_802EFB9C(Foev* this_, short how) {
+    if (this_) {
+        this_->mVtable = lbl_804AA4F0;
+        __dt__5ActorFv(this_, 0);
+        if (how > 0) {
+            __dl__FPv(this_);
+        }
+    }
+    return this_;
 }
 
 #undef ALIGN_NEXT

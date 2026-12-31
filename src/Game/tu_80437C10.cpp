@@ -93,6 +93,13 @@ extern "C" void DrawGbaOutMarkers(u8* self) {
     }
 }
 #pragma opt_lifetimes reset
+
+static inline void setMarkerPosition(JGeometry::TVec3f* dst, const JGeometry::TVec3f& src) {
+    dst->x = src.x;
+    dst->y = src.y;
+    dst->z = src.z;
+}
+
 // Follows player 0, and for each player whose GBA-out marker bit is set, moves the marker off the
 // screen edge it's nearest to (side 0: down, 1: up, with some hysteresis), keeps it in view and
 // spawns or moves its particle effect. Players without a marker lose their effect.
@@ -131,7 +138,7 @@ extern "C" void UpdateGbaOutMarkers(u8* self) {
             }
             copy = pos;
             newPos = copy;
-            ((JGeometry::TVec3f*)(marker + SHARED_STATE_OFFSET(0x1c4)))->set(newPos);
+            setMarkerPosition((JGeometry::TVec3f*)(marker + SHARED_STATE_OFFSET(0x1c4)), newPos);
             if (*(s32*)(self + 4) < 8) {
                 Camera_AddFocusPoint(*(void**)((u8*)gGraphicsMgr + 0x24), marker + SHARED_STATE_OFFSET(0x1c4));
             }

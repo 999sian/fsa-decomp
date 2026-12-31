@@ -7,15 +7,15 @@
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 
 
-extern "C" char lbl_804AC810[];
+extern "C" void* lbl_804AC810[];
 extern "C" u32 GetActorPool(void);
 extern "C" Actor* ActorPool_GetByHandle(u32 a, u32 b);
 extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" s32 fn_8022E970(s32 i);
 extern "C" s32 GetPlayerFormation(s32 i);
-extern "C" f32 lbl_805424D0;
-extern "C" f32 lbl_805424D4;
+static const f32 formationStep = 8.0f;
+static const f32 formationOffset = 16.0f;
 extern "C" void fn_80349914(u8* param_1, f32* param_2) {
 	f32* pfVar2 = (f32*)GetPlayerPosition(*(s32*)(param_1 + 0x27c));
 	param_2[0] = pfVar2[0];
@@ -26,12 +26,12 @@ extern "C" void fn_80349914(u8* param_1, f32* param_2) {
 	switch (iVar4) {
 	case 0:
 		if (iVar3 != 1 && iVar3 >= 1 && iVar3 < 5) {
-			param_2[0] = lbl_805424D0 * (f32)(iVar3 - 1) + param_2[0];
+			param_2[0] = formationStep * (f32)(iVar3 - 1) + param_2[0];
 		}
 		break;
 	case 1:
 		if (iVar3 != 1 && iVar3 >= 1 && iVar3 < 5) {
-			param_2[1] = lbl_805424D0 * (f32)(iVar3 - 1) + param_2[1];
+			param_2[1] = formationStep * (f32)(iVar3 - 1) + param_2[1];
 		}
 		break;
 	case 2:
@@ -39,15 +39,13 @@ extern "C" void fn_80349914(u8* param_1, f32* param_2) {
 		case 1:
 			break;
 		case 2:
-			param_2[0] = param_2[0] + lbl_805424D0;
+			param_2[0] += formationStep;
 			break;
 		case 3:
-		case 4: {
-			f32 c;
-			param_2[0] = param_2[0] + (c = lbl_805424D0);
-			param_2[1] = param_2[1] + c;
+		case 4:
+			param_2[0] += formationStep;
+			param_2[1] += formationStep;
 			break;
-		}
 		}
 		break;
 	case 3:
@@ -55,16 +53,16 @@ extern "C" void fn_80349914(u8* param_1, f32* param_2) {
 			s32 iVar5 = *(s32*)(param_1 + 0x238);
 			switch (iVar5) {
 			case 0:
-				param_2[1] = param_2[1] + lbl_805424D4;
+				param_2[1] += formationOffset;
 				break;
 			case 1:
-				param_2[0] = param_2[0] + lbl_805424D4;
+				param_2[0] += formationOffset;
 				break;
 			case 2:
-				param_2[0] = param_2[0] - lbl_805424D4;
+				param_2[0] -= formationOffset;
 				break;
 			case 3:
-				param_2[1] = param_2[1] - lbl_805424D4;
+				param_2[1] -= formationOffset;
 				break;
 			}
 		}
@@ -86,9 +84,6 @@ extern "C" void Actor_FindNearestPlayer(void* a, u32 b, u32 c, u32 d, u32 e, voi
 extern "C" u8 PlayerMgr_HasAnyStatusFlagSet(s32 i);
 extern "C" s32 Actor_CreateByID(u32 mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 extern "C" u8* gGameContext;
-extern "C" f32 lbl_805424E0;
-extern "C" const f32 lbl_805424E8;
-extern "C" const f32 lbl_805424EC;
 static inline u8* fobeChild(u8* p, s32 i) {
 	return (u8*)ActorPool_GetByHandle(GetActorPool(), *(u32*)(p + i * 4 + 0x240));
 }
@@ -102,14 +97,8 @@ static inline f32 fobeRandom(u8* game, u32 multiplier) {
 	u32* state = (u32*)(game + GAME_RNG_SEED);
 	*state = *state * multiplier + 0x3c6ef35f;
 	r.bits = (*state >> 9) | 0x3f800000;
-	return r.value - lbl_805424EC;
+	return r.value - 1.0f;
 }
-extern "C" f32 lbl_805424E4;
-extern "C" f32 lbl_805424F0;
-extern "C" f32 lbl_805424F4;
-extern "C" const f32 lbl_805424F8;
-extern "C" f32 lbl_805424FC;
-extern "C" f32 lbl_80542500;
 // One of the 14 'FOBE' actors of a group
 struct Fobe : public Actor {
 	/* 0x230 */ s32 mState;
@@ -195,7 +184,7 @@ extern "C" void fn_80349B18(FobeGroup* self) {
 			Fobe* child = self->getChild(i);
 			if (child != 0) {
 				JGeometry::TVec3f v(*(JGeometry::TVec3f*)&child->mVel);
-				v *= lbl_805424E0;
+				v *= 0.85f;
 				child->mState = 4;
 				*(JGeometry::TVec3f*)&child->mVel = v;
 				if (child->field_264 == 0) {
@@ -229,7 +218,7 @@ extern "C" void fn_80349B18(FobeGroup* self) {
 				if (self->mTrigger != 1 || PlayerMgr_HasAnyStatusFlagSet(i)) {
 					f32 dx = ((f32*)GetPlayerPosition(i))[0] - self->mPos.x;
 					f32 dy = ((f32*)GetPlayerPosition(i))[1] - self->mPos.y;
-					if (dx * dx + dy * dy < lbl_805424E4) {
+					if (dx * dx + dy * dy < 96.0f * 96.0f) {
 						found = 1;
 						break;
 					}
@@ -270,7 +259,7 @@ extern "C" void fn_80349B18(FobeGroup* self) {
 			}
 		}
 		if (allReady == 1) {
-			self->mTimer = (s32)(lbl_805424E8 * fobeRandom(gGameContext, 0x19660d)) + 180;
+			self->mTimer = (s32)(60.0f * fobeRandom(gGameContext, 0x19660d)) + 180;
 			self->mState = 2;
 		} else if (noneWaiting == 1) {
 			Actor_FindNearestPlayer(self, self->field_198, 0, 0, 0, &self->mTarget, 0, 0);
@@ -285,7 +274,7 @@ extern "C" void fn_80349B18(FobeGroup* self) {
 	}
 	case 2:
 		if (self->mTimer <= 0) {
-			f32 speed = lbl_805424F0;
+			f32 speed = 64.0f;
 			for (s32 i = 0; i < 14; i++) {
 				Fobe* child = self->getChild(i);
 				if (child != 0) {
@@ -302,7 +291,7 @@ extern "C" void fn_80349B18(FobeGroup* self) {
 			Fobe* child = self->getChild(i);
 			if (child != 0 && child->mState == 2) {
 				found = 1;
-				self->mTimer = (s32)(lbl_805424E8 * fobeRandom(gGameContext, 0x19660d)) + 180;
+				self->mTimer = (s32)(60.0f * fobeRandom(gGameContext, 0x19660d)) + 180;
 				break;
 			}
 		}
@@ -335,17 +324,18 @@ extern "C" void fn_80349B18(FobeGroup* self) {
 		}
 		if (noneAlive == 1 && self->field_27C >= 0) {
 			JGeometry::TVec3f pos;
-			pos.x = pos.y = pos.z = lbl_805424F4;
+			pos.x = pos.y = pos.z = 0.0f;
 			fn_80349914((u8*)self, &pos.x);
-			startAngle = (s16)(lbl_805424F8 * fobeRandom(gGameContext, 0x19660d));
+			startAngle = (s16)(65536.0f * fobeRandom(gGameContext, 0x19660d));
 			for (s32 i = 0; i < 14; i++) {
 				Actor* rupee = ActorPool_GetByHandle(GetActorPool(),
 					Actor_CreateByID(GetActorPool(), 0x52555059, self->mRoom, &pos.x, ((i & 1) ? 2 : 1) | 0x1000000, -1, -1));
 				if (rupee != 0) {
 					s16 angle = startAngle + (i * 0x10000) / 14;
 					JGeometry::TVec3f vel;
-					vel.set(lbl_805424FC * JMath::sincosTable_.mTable[(u16)angle >> 5].first,
-					        lbl_805424FC * JMath::sincosTable_.mTable[(u16)angle >> 5].second, lbl_80542500);
+					vel.x = 2.0f * JMath::sincosTable_.mTable[(u16)angle >> 5].first;
+					vel.y = 2.0f * JMath::sincosTable_.mTable[(u16)angle >> 5].second;
+					vel.z = 4.0f;
 					*(JGeometry::TVec3f*)&rupee->mVel = vel;
 				}
 			}
@@ -414,6 +404,47 @@ extern "C" Actor* fn_8034A3E8(Actor* param_1, s16 param_2)
         }
     }
     return param_1;
+}
+
+extern "C" {
+void v02__5ActorFv(Actor*);
+void v04__5ActorFv(Actor*);
+void v05__5ActorFv(Actor*);
+void v07__5ActorFv(Actor*);
+void v08__5ActorFv(Actor*);
+void v09__5ActorFv(Actor*);
+void v10__5ActorFUlUl(Actor*, u32, u32);
+u32 v11__5ActorFv(Actor*);
+void v12__5ActorFv(Actor*);
+int v13__5ActorFv(Actor*);
+void v14__5ActorFv(Actor*);
+void v15__5ActorFv(Actor*);
+void v16__5ActorFv(Actor*);
+int v17__5ActorFiPf(Actor*, int, f32*);
+int v18__5ActorFiPf(Actor*, int, f32*);
+
+void* lbl_804AC810[] = {
+	0, 0,
+	(void*)fn_8034A3E8,
+	(void*)fn_8034A380,
+	(void*)v02__5ActorFv,
+	(void*)fn_80349B18,
+	(void*)v04__5ActorFv,
+	(void*)v05__5ActorFv,
+	(void*)fn_80349B14,
+	(void*)v07__5ActorFv,
+	(void*)v08__5ActorFv,
+	(void*)v09__5ActorFv,
+	(void*)v10__5ActorFUlUl,
+	(void*)v11__5ActorFv,
+	(void*)v12__5ActorFv,
+	(void*)v13__5ActorFv,
+	(void*)v14__5ActorFv,
+	(void*)v15__5ActorFv,
+	(void*)v16__5ActorFv,
+	(void*)v17__5ActorFiPf,
+	(void*)v18__5ActorFiPf,
+};
 }
 
 

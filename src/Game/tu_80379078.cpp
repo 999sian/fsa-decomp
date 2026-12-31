@@ -47,7 +47,63 @@ struct LimtDrawParam {
     s32 m68;
 };
 
-extern "C" char lbl_804AE8F4[];
+extern "C" {
+void* fn_80379078(void*, short);
+void fn_803790D8(u8*);
+void fn_803792C8(u8*);
+void fn_80379584(Actor*);
+void v02__5ActorFv();
+void v04__5ActorFv();
+void v05__5ActorFv();
+void v07__5ActorFv();
+void v08__5ActorFv();
+void v09__5ActorFv();
+void v10__5ActorFUlUl();
+void v11__5ActorFv();
+void v12__5ActorFv();
+void v13__5ActorFv();
+void v14__5ActorFv();
+void v15__5ActorFv();
+void v16__5ActorFv();
+void v17__5ActorFiPf();
+void v18__5ActorFiPf();
+
+// Hit boxes and press thresholds for the successive switch stages.
+extern const f32 lbl_804751F8[][4] = {
+    {-7.5f, -7.5f, 23.5f, 7.5f},
+    {-7.5f, -7.5f, 19.5f, 7.5f},
+    {-7.5f, -7.5f, 13.5f, 7.5f},
+    {-7.5f, -7.5f, 7.5f, 7.5f},
+    {-0.0f, -0.0f, 0.0f, 0.0f},
+};
+extern const f32 lbl_80475248[] = {8.0f, 32.0f, 48.0f, 64.0f};
+const char* lbl_804AE8E0[] = {
+    "kabe_switch_0.bti", "kabe_switch_1.bti", "kabe_switch_2.bti",
+    "kabe_switch_3.bti", "kabe_switch_4.bti",
+};
+void* lbl_804AE8F4[] = {
+    0, 0,
+    (void*)fn_80379078,
+    (void*)fn_80379584,
+    (void*)v02__5ActorFv,
+    (void*)fn_803792C8,
+    (void*)v04__5ActorFv,
+    (void*)v05__5ActorFv,
+    (void*)fn_803790D8,
+    (void*)v07__5ActorFv,
+    (void*)v08__5ActorFv,
+    (void*)v09__5ActorFv,
+    (void*)v10__5ActorFUlUl,
+    (void*)v11__5ActorFv,
+    (void*)v12__5ActorFv,
+    (void*)v13__5ActorFv,
+    (void*)v14__5ActorFv,
+    (void*)v15__5ActorFv,
+    (void*)v16__5ActorFv,
+    (void*)v17__5ActorFiPf,
+    (void*)v18__5ActorFiPf,
+};
+}
 extern "C" void __dt__5ActorFv(void* p, int flag);
 extern "C" void __dl__FPv(void*);
 extern "C" void* GetAreaManager(void);
@@ -59,12 +115,6 @@ extern "C" s32 CountPlayersStandingOn(s32 handle);
 extern "C" s32 fn_80238BC4(s32 handle);
 extern "C" void fn_80238E08(s32 handle);
 extern "C" void Actor_PlaySound(u8* this_, s32 a, s32 b);
-extern f32 lbl_80475248[];
-extern const f32 lbl_804751F8[][4];
-extern const f32 lbl_80543014;
-extern const f32 lbl_8054301C;
-extern const f32 lbl_80543020;
-extern const f32 lbl_80543024;
 extern "C" void* fn_80379078(void* param_1, short param_2) {
     if (param_1 != 0) {
         *(void**)param_1 = lbl_804AE8F4;
@@ -79,7 +129,6 @@ extern "C" void* fn_80379078(void* param_1, short param_2) {
 extern "C" u32 Archive10_GetResource(u32 tag, const char* name);
 extern "C" void Sprite_DrawTexture(void* mgr, void* pos, void* tex, LimtDrawParam* prm);
 extern "C" u8* gGraphicsMgr;
-extern "C" const char* lbl_804AE8E0[];
 extern "C" int __float_epsilon[];
 extern "C" void fn_803790D8(u8* this_) {
     LimtDrawParam prm;
@@ -116,6 +165,33 @@ extern "C" void fn_803790D8(u8* this_) {
     }
 }
 
+// MWCC emits deferred functions in reverse definition order.
+#pragma defer_codegen on
+extern "C" u8 AreaManager_GetActorFlag(void*, s32);
+extern "C" void fn_80379584(Actor* param_1) {
+    param_1->field_60 = -7.5f;
+    param_1->field_64 = -7.5f;
+    param_1->field_68 = 18.5f;
+    param_1->field_6C = 7.5f;
+    *(u8*)((u8*)param_1 + 0x240) = 1;
+    *(u32*)((u8*)param_1 + 0x23C) = 0;
+    *(u8*)((u8*)param_1 + 0x243) = 0;
+    *(u8*)((u8*)param_1 + 0x242) = 0;
+    *(u8*)((u8*)param_1 + 0x241) = 0;
+    if (!(((u32)param_1->field_90 >> 4) & 1)) {
+        void* uVar4 = GetAreaManager();
+        u8 cVar5 = AreaManager_GetActorFlag(uVar4, param_1->field_16C);
+        if (cVar5 != 0) {
+            *(u8*)((u8*)param_1 + 0x241) = 3;
+            param_1->field_60 = -7.5f;
+            param_1->field_64 = -7.5f;
+            param_1->field_68 = 0.0f;
+            param_1->field_6C = 7.5f;
+            param_1->v10(0xff, 1);
+            *(u32*)((u8*)param_1 + 0x23C) = 2;
+        }
+    }
+}
 #pragma opt_common_subs off
 // Update for a sinking floor block: registers its hit box, and while the required player (+0x240)
 // keeps standing on it, sinks it step by step (+0x241 stage, +0x243 press count); once it reaches
@@ -146,17 +222,17 @@ extern "C" void fn_803792C8(u8* this_) {
                     Actor_PlaySound(this_, 0x3004b, 0);
                 }
                 s32 sink = (u32)*(u8*)(this_ + 0x243) >> 2;
-                f32 height = lbl_8054301C;
+                f32 height = 18.5f;
                 f32 top = height - (f32)sink;
-                *(f32*)(this_ + 0x60) = lbl_80543020;
-                *(f32*)(this_ + 0x64) = lbl_80543020;
+                *(f32*)(this_ + 0x60) = -7.5f;
+                *(f32*)(this_ + 0x64) = -7.5f;
                 *(f32*)(this_ + 0x68) = top;
-                *(f32*)(this_ + 0x6c) = lbl_80543024;
+                *(f32*)(this_ + 0x6c) = 7.5f;
                 if (*(u8*)(this_ + 0x241) == 3) {
-                    *(f32*)(this_ + 0x60) = lbl_80543020;
-                    *(f32*)(this_ + 0x64) = lbl_80543020;
-                    *(f32*)(this_ + 0x68) = lbl_80543014;
-                    *(f32*)(this_ + 0x6c) = lbl_80543024;
+                    *(f32*)(this_ + 0x60) = -7.5f;
+                    *(f32*)(this_ + 0x64) = -7.5f;
+                    *(f32*)(this_ + 0x68) = 0.0f;
+                    *(f32*)(this_ + 0x6c) = 7.5f;
                     ((Actor*)this_)->v10(0xff, 1);
                     *(s32*)(this_ + 0x23c) = 2;
                 }
@@ -191,32 +267,6 @@ extern "C" void fn_803792C8(u8* this_) {
     }
 }
 #pragma opt_common_subs reset
-extern "C" void* GetAreaManager(void);
-extern "C" u8 AreaManager_GetActorFlag(void*, s32);
-extern "C" void fn_80379584(Actor* param_1) {
-    param_1->field_60 = lbl_80543020;
-    param_1->field_64 = lbl_80543020;
-    param_1->field_68 = lbl_8054301C;
-    param_1->field_6C = lbl_80543024;
-    *(u8*)((u8*)param_1 + 0x240) = 1;
-    *(u32*)((u8*)param_1 + 0x23C) = 0;
-    *(u8*)((u8*)param_1 + 0x243) = 0;
-    *(u8*)((u8*)param_1 + 0x242) = 0;
-    *(u8*)((u8*)param_1 + 0x241) = 0;
-    if (!(((u32)param_1->field_90 >> 4) & 1)) {
-        void* uVar4 = GetAreaManager();
-        u8 cVar5 = AreaManager_GetActorFlag(uVar4, param_1->field_16C);
-        if (cVar5 != 0) {
-            *(u8*)((u8*)param_1 + 0x241) = 3;
-            param_1->field_60 = lbl_80543020;
-            param_1->field_64 = lbl_80543020;
-            param_1->field_68 = lbl_80543014;
-            param_1->field_6C = lbl_80543024;
-            param_1->v10(0xff, 1);
-            *(u32*)((u8*)param_1 + 0x23C) = 2;
-        }
-    }
-}
-
+#pragma defer_codegen reset
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 

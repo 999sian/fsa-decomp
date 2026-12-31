@@ -2413,7 +2413,8 @@ fast_done:
     *(u32*)(info+0x6a0)=buf;
     *(s32*)(info+0x6a4)=len;
     if(value!=255) return value;
-    buf=__rlwimi(code<<27,buf,31,1,31);
+    // Prepend the last bit of the old word to the new word.
+    buf = ((code & 0x10u) << 27) | (buf >> 1);
     maxCode=(s32*)(tab+0x58);
     len=5;
     do {
@@ -2588,8 +2589,9 @@ empty_word:
    cnt = 5 * sizeof(s32);
    s32 limit;
    do {
+    s32 shift = 31 - len;
+    code = cw >> shift;
     limit = *(s32*)(tab + 0x48 + cnt);
-    code = cw >> (31 - len);
     ++len;
     cnt += 4;
    } while ((s32)code > limit);

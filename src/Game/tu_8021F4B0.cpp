@@ -2,8 +2,7 @@
 
 #include "JSystem/JGeometry/Vec.h"
 
-extern "C" const float lbl_8053FDD8;
-extern "C" const float lbl_8053FDDC;
+static const unsigned short effectIds[] = {0x3cc, 0x3cd, 0x3ce};
 extern "C" void* GetParticleSystem();
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*, void*);
 extern int __float_epsilon[];
@@ -13,7 +12,7 @@ static inline void approachTimed(float* value, float target, float frames) {
     if (frames < *(float*)__float_epsilon) {
         *value = target;
     } else {
-        *value += (lbl_8053FDD8 / frames) * (target - *value);
+        *value += (1.0f / frames) * (target - *value);
     }
 }
 
@@ -127,7 +126,7 @@ extern "C" int fn_8021F4B0(EmitterTrio* trio) {
         } else {
             float framesLeft = 60 - trio->mTimer;
             approachTimed(&trio->mPos.z, trio->mTargetZ, framesLeft);
-            approachTimed(&trio->mScale, lbl_8053FDDC, framesLeft);
+            approachTimed(&trio->mScale, 0.0f, framesLeft);
             trio->setPositions();
             trio->setScales(trio->mScale);
         }
@@ -157,12 +156,12 @@ extern "C" void fn_8021F924(int* this_) {
     this_[0] = 0;
 }
 
-extern "C" const float lbl_8053FDE8;
-extern "C" const float lbl_8053FDEC;
-extern "C" const float lbl_8053FDF0;
-extern "C" const float lbl_8053FDF4;
+static inline void setTarget(Vec* target, float x, float y, float z) {
+    target->x = x;
+    target->y = y;
+    target->z = z;
+}
 extern "C" void* SpawnParticleEffect(int room, void* pos, int id, int a, int b, int c, int d, int e, float scale);
-extern "C" unsigned short lbl_8053FDD0[3];
 extern "C" void fn_8021F9AC(char* this_, const volatile float* src) {
     void** p;
     int i;
@@ -171,16 +170,14 @@ extern "C" void fn_8021F9AC(char* this_, const volatile float* src) {
     *(float*)(this_ + 0x8) = x;
     *(float*)(this_ + 0xc) = y;
     *(float*)(this_ + 0x10) = *(const float*)(src + 2);
-    ((JGeometry::TVec3<float>*)(this_ + 0x14))->set(
-        *(float*)(this_ + 8), *(float*)(this_ + 0xc), lbl_8053FDE8 + *(float*)(this_ + 0x10));
-    ((JGeometry::TVec3<float>*)(this_ + 0x20))->set(
-        *(float*)(this_ + 8), lbl_8053FDF0 + *(float*)(this_ + 0xc), lbl_8053FDEC + *(float*)(this_ + 0x10));
-    *(float*)(this_ + 0x2c) = lbl_8053FDF4 + *(float*)(this_ + 0x10);
+    setTarget((Vec*)(this_ + 0x14), *(float*)(this_ + 8), *(float*)(this_ + 0xc), 96.0f + *(float*)(this_ + 0x10));
+    setTarget((Vec*)(this_ + 0x20), *(float*)(this_ + 8), -32.0f + *(float*)(this_ + 0xc), 54.0f + *(float*)(this_ + 0x10));
+    *(float*)(this_ + 0x2c) = 32.0f + *(float*)(this_ + 0x10);
     *(int*)(this_ + 0x4) = 0;
     *(int*)(this_ + 0x0) = 1;
     p = (void**)this_;
     for (i = 0; i < 3; i++, p++) {
-        unsigned short kind = lbl_8053FDD0[i];
+        unsigned short kind = effectIds[i];
         p[0xd] = SpawnParticleEffect(0, this_ + 0x8, kind, 0, 0, 0, 0, 1, *(float*)(this_ + 0x30));
     }
 }
@@ -194,26 +191,23 @@ if(n>0) operator delete(this_);
 return this_;
 }
 #pragma optimization_level 4
-extern "C" const float lbl_8053FDD8;
-extern "C" const float lbl_8053FDDC;
 extern "C" void fn_8021FB44(char* p) {
     *(int*)(p + 0x0) = 0;
     *(int*)(p + 0x4) = 0;
-    *(float*)(p + 0x8) = lbl_8053FDDC;
-    *(float*)(p + 0xc) = lbl_8053FDDC;
-    *(float*)(p + 0x10) = lbl_8053FDDC;
-    *(float*)(p + 0x14) = lbl_8053FDDC;
-    *(float*)(p + 0x18) = lbl_8053FDDC;
-    *(float*)(p + 0x1c) = lbl_8053FDDC;
-    *(float*)(p + 0x20) = lbl_8053FDDC;
-    *(float*)(p + 0x24) = lbl_8053FDDC;
-    *(float*)(p + 0x28) = lbl_8053FDDC;
-    *(float*)(p + 0x2c) = lbl_8053FDDC;
-    *(float*)(p + 0x30) = lbl_8053FDD8;
+    *(float*)(p + 0x8) = 0.0f;
+    *(float*)(p + 0xc) = 0.0f;
+    *(float*)(p + 0x10) = 0.0f;
+    *(float*)(p + 0x14) = 0.0f;
+    *(float*)(p + 0x18) = 0.0f;
+    *(float*)(p + 0x1c) = 0.0f;
+    *(float*)(p + 0x20) = 0.0f;
+    *(float*)(p + 0x24) = 0.0f;
+    *(float*)(p + 0x28) = 0.0f;
+    *(float*)(p + 0x2c) = 0.0f;
+    *(float*)(p + 0x30) = 1.0f;
     *(int*)(p + 0x34) = 0;
     *(int*)(p + 0x38) = 0;
     *(int*)(p + 0x3c) = 0;
 }
 
-void __sinit_tu_8021F4B0_cpp(void) {}
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
