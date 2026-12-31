@@ -840,7 +840,7 @@ inline BOOL isHitBusy(char* p) {
     if (fn_80241200(p)) {
         return 1;
     }
-    if (Player_GetFormation(p) == 4 && fn_80248778(p) != fn_80240888(p)) {
+    if (Player_GetFormation(p) == 4 && fn_80240888(p) != fn_80248778(p)) {
         return 1;
     }
     return fn_80270ABC(p);

@@ -2964,7 +2964,7 @@ void Player_UpdateIdle(char* player) {
     }
     if (!Player_TryStartAttack(player)) {
         if (Player_IsLinked(player)) {
-            if (Player_GetFormation(player) == PLAYER_FORMATION_SINGLE && fn_80248778(player) != fn_80240888(player)) {
+            if (Player_GetFormation(player) == PLAYER_FORMATION_SINGLE && fn_80240888(player) != fn_80248778(player)) {
                 if (fn_80246F28(player) != kPlayerZero) {
                     Player_RequestState(player, PLAYER_STATE_WALK);
                 }
@@ -3001,7 +3001,7 @@ void Player_UpdateIdle(char* player) {
             }
         }
     }
-    if (Player_GetFormation(player) == PLAYER_FORMATION_SINGLE && fn_80248778(player) != fn_80240888(player)) {
+    if (Player_GetFormation(player) == PLAYER_FORMATION_SINGLE && fn_80240888(player) != fn_80248778(player)) {
         Player_FaceNearestPlayer(player);
     } else {
         Player_UpdateFacing(player);
