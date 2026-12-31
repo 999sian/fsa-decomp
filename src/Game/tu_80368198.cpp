@@ -140,7 +140,7 @@ static const s32 sMessageIds[9] = {0x837, 0x838, 0x839, 0x83b, 0x83c, 0x83d, 0x8
 // First and last model frame of each animation phase (0x244).
 static const s32 sPhaseStart[3] = {0, 201, 401};
 static const s32 sPhaseEnd[3] = {200, 400, 600};
-static const s16 sGoalAngles[5] = {-0x5555, 0x1555, 0x4000, 0x6aab, -0x6aab};
+static const s16 sGoalAngles[5] = {-0x1555, 0x1555, 0x4000, 0x6aab, -0x6aab};
 static const s32 sGoalDelays[5] = {30, 55, 10, 45, 60};
 static const s32 sModelIds[7] = {1, 4, 0, 5, 3, 2, 6};
 static const u16 sCornerEffects[5] = {0x105, 0x106, 0x107, 0x108, 0x109};

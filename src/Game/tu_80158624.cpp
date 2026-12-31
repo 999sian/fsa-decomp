@@ -254,14 +254,14 @@ extern "C" void LightRenderer_DrawShadow(LightRenderer* renderer, s32 room, f32 
     volatile f32* fifo = (volatile f32*)0xCC008000;
     f32 one;
     f32 right;
-    f32 zero;
+    f32 minusOne;
     f32 left;
     f32 back;
     f32 y;
     f32 front;
     f32 x;
     one = 1.0f;
-    zero = 0.0f;
+    minusOne = -1.0f;
     x = pos[0];
     back = pos[2];
     left = x - size;
@@ -271,14 +271,14 @@ extern "C" void LightRenderer_DrawShadow(LightRenderer* renderer, s32 room, f32 
     *fifo = left;
     *fifo = y;
     *fifo = front;
-    *fifo = zero;
-    *fifo = zero;
+    *fifo = minusOne;
+    *fifo = minusOne;
     back -= size;
     *fifo = right;
     *fifo = y;
     *fifo = front;
     *fifo = one;
-    *fifo = zero;
+    *fifo = minusOne;
     *fifo = right;
     *fifo = y;
     *fifo = back;
@@ -287,7 +287,7 @@ extern "C" void LightRenderer_DrawShadow(LightRenderer* renderer, s32 room, f32 
     *fifo = left;
     *fifo = y;
     *fifo = back;
-    *fifo = zero;
+    *fifo = minusOne;
     *fifo = one;
 }
 #pragma opt_propagation reset

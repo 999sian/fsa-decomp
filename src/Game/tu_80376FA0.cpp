@@ -146,8 +146,8 @@ extern "C" void fn_803771AC(u8* this_) {
             f32 dist = PSVECDistance(((Vec*)(this_ + 0xc)), ((Vec*)(this_ + 0x24)));
             f32 speed;
             if (dist < 12.0f) speed = 11.9f;
-            else if (dist >= 44.1f) speed = 15.9f;
-            else speed = 19.9f;
+            else if (dist >= 44.1f) speed = 19.9f;
+            else speed = 15.9f;
             f32 d2 = PSVECDistance(((Vec*)(this_ + 0xc)), ((Vec*)(this_ + 0x248)));
             if (d2 >= speed) {
                 if (((Vec*)(this_ + 0xc))->x <= ((Vec*)(this_ + 0x24))->x + 11.5f && ((Vec*)(this_ + 0xc))->x >= ((Vec*)(this_ + 0x24))->x - 11.5f) {

@@ -61,10 +61,10 @@ extern "C" void BallSpawner_Update(void* actor) {
                 if (spawner->direction < 2) {
                     f32 roll = rand01();
                     if (roll <= spawner->positiveChance) {
-                        pos.x += 2.5;
+                        pos.x += 8.0;
                         spawner->positiveChance = 0.2f;
                     } else {
-                        pos.x -= 2.5;
+                        pos.x -= 8.0;
                         spawner->positiveChance = 0.8f;
                     }
                 } else {

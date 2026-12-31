@@ -162,7 +162,7 @@ extern "C" void Nwok_BounceThrownPlayers(u8* self) {
         }
 
         landPos = *(JGeometry::TVec3f*)GetPlayerPosition(i);
-        if (landPos.z <= 0.0f) {
+        if (landPos.z <= 1.0f) {
             u8 inside = 0;
             if (landPos.x >= pen.i.x && landPos.y >= pen.i.y && landPos.x < pen.f.x && landPos.y < pen.f.y) {
                 inside = 1;

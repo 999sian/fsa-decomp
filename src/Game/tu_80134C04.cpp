@@ -1950,7 +1950,7 @@ extern "C" void fn_80138C9C(char* this_) {
     self->m83 = 0;
     self->mff = 0;
     self->mf0 = 0.0f;
-    self->m86 = (s32)(2.0f * ((LocalGame*)gGameContext)->mRnd.get_ufloat_1()) & 1;
+    self->m86 = (s32)(50.0f * ((LocalGame*)gGameContext)->mRnd.get_ufloat_1()) & 1;
     self->mf4 = FormatMessageAndMeasure(self->mc8, 0x42, 0, 0, 0);
     strcpy(self->mc4->getStringPtr(), self->mc8);
     strcpy(self->mc0->getStringPtr(), self->mc8);

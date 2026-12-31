@@ -291,14 +291,14 @@ extern "C" void fn_80342850(Actor* a) {
     }
     switch (*(u32*)(p + 0x230)) {
     case 0: {
-        *(f32*)(p + 0x254) += 1.0f / *(s32*)(p + 0x244);
+        *(f32*)(p + 0x254) += 0.75f / *(s32*)(p + 0x244);
         *(f32*)(p + 0x258) = *(f32*)(p + 0x254);
         *(f32*)(p + 0x25c) = *(f32*)(p + 0x254);
         ((HitBox*)(p + 0x60))->set(-32.0f * *(f32*)(p + 0x254), -32.0f * *(f32*)(p + 0x258), 32.0f * *(f32*)(p + 0x254), 32.0f * *(f32*)(p + 0x258));
-        if (*(f32*)(p + 0x254) >= 1.0f) {
-            *(f32*)(p + 0x254) = 1.0f;
-            *(f32*)(p + 0x258) = 1.0f;
-            *(f32*)(p + 0x25c) = 1.0f;
+        if (*(f32*)(p + 0x254) >= 0.75f) {
+            *(f32*)(p + 0x254) = 0.75f;
+            *(f32*)(p + 0x258) = 0.75f;
+            *(f32*)(p + 0x25c) = 0.75f;
             *(f32*)(p + 0x60) = lbl_80542310;
             *(f32*)(p + 0x64) = lbl_80542310;
             *(f32*)(p + 0x68) = lbl_80542314;
@@ -454,7 +454,7 @@ extern "C" void Bomb_Explode(Actor* bomb, s32 room, f32* pos) {
     u8 shielded[4];
     s32 i;
 
-    AreaManager_ShakeRoom(GetAreaManager(), room, 0, 1.0f, 0.0f);
+    AreaManager_ShakeRoom(GetAreaManager(), room, 0, 16.0f, 0.0f);
     fn_80134DE4(gGameContext, 3, 0);
     shielded[0] = 0;
     shielded[1] = 0;

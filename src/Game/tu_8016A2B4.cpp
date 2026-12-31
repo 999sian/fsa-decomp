@@ -1405,7 +1405,7 @@ extern "C" void fn_8016DCEC(u8* self) {
     }
     if (enabled && self[0x1CF] != 0 && *(s32*)(gGameContext + 0x4C) != 11) {
         mgr = *(u8**)(gGraphicsMgr + 0x24);
-        fn_8016D398(mgr + 4, *(void**)(self + 0x1C0), 0, self[0x1D0] ? 0 : 1, self + 0x140, self + 0x1B0, self + 0x1B8, self + 0x1B4, self + 0x54, self + 0x6C, 1.0f / *(f32*)(mgr + 0x858));
+        fn_8016D398(mgr + 4, *(void**)(self + 0x1C0), 0, self[0x1D0] ? 0 : 1, self + 0x140, self + 0x1B0, self + 0x1B8, self + 0x1B4, self + 0x54, self + 0x6C, 6.0f / *(f32*)(mgr + 0x858));
     }
 }
 
@@ -1631,7 +1631,7 @@ LAB:
         q = *(u8**)(self + 0x88);
         if (q != 0) {
             *(f32*)(q + 8) = (f32)(n % *(s16*)(q + 6));
-            *(f32*)(*(u8**)(self + 0x8C) + 8) = lbl_8053D944;
+            *(f32*)(*(u8**)(self + 0x8C) + 8) = 100.0f;
         }
         q = *(u8**)(self + 0x94);
         if (q != 0) {
@@ -1657,7 +1657,7 @@ LAB:
             s32 uVar15 = 0x200;
             s32 uVar18;
             s32 i = 0;
-            uVar18 = 100 - ((s32) * (u8*)(*(u8**)(gGameContext + 0x2C) + 0xC) * 100) / 0xFF;
+            uVar18 = 100 - ((s32) * (u8*)(*(u8**)(gGraphicsMgr + 0x2C) + 0xC) * 100) / 0xFF;
             do {
                 if (Player_IsEnabled(i) != 0) {
                     f32* pf = (f32*)GetPlayerPosition(i);

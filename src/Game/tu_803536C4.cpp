@@ -54,7 +54,7 @@ extern "C" void Tutl_Draw(u8* p) {
     rec.mSubLayer = 1;
     if (self->mTopKind < TUTL_TOP_NONE) {
         JGeometry::TVec3f pos = *(Vec*)&self->mPos;
-        pos.x -= 8.0f;
+        pos.x -= 2.5f;
         switch (self->mTopKind) {
         case 2:
         case 3:
