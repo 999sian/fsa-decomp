@@ -173,10 +173,10 @@ extern "C" void* fn_8013C86C(void* this_, s16 freeFlag) {
 // class (forward-referenced from fn_8013B4C0/fn_8013B71C/etc in the
 // camera-cue-manager cluster; this class's own dtor is dtor_8013C5C8,
 // already landed). Thin forwarder: forceDeleteAllEmitter__17JPAEmitterManagerFv(this->0xc).
-extern "C" s32 forceDeleteAllEmitter__17JPAEmitterManagerFv(void* subObj);
+extern "C" void forceDeleteAllEmitter__17JPAEmitterManagerFv(void* subObj);
 
-extern "C" s32 fn_8013D5B0(void* this_) {
-    return forceDeleteAllEmitter__17JPAEmitterManagerFv(*(void**)((char*)this_ + 0xc));
+extern "C" void fn_8013D5B0(void* this_) {
+    forceDeleteAllEmitter__17JPAEmitterManagerFv(*(void**)((char*)this_ + 0xc));
 }
 
 extern "C" void fn_8013D5D4(u8* this_) {

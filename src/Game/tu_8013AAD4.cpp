@@ -381,7 +381,7 @@ extern "C" void Graphics_SetOrthoPort(void* this_) {
 
 // ---- from Game/fn_8013B4C0.cpp
 
-extern "C" s32 fn_8013D5B0(void* subObj);
+extern "C" void fn_8013D5B0(void* subObj);
 extern "C" void fn_802FF548(void* subObj);
 
 // fn_8013B4C0(this) - calls fn_8013D5B0(this->0x28) (a 6th sub-object,
