@@ -1296,7 +1296,7 @@ extern "C" void fn_803BF9C4(u8* p) {
     *(s16*)(*(u8**)(p + 0x4c) + 0x22) = 0;
     *(s16*)(*(u8**)(p + 0x4c) + 0x26) = 0;
 
-    PaneState_MoveFromCenter(*(void**)(p + 0x20), 1.0f, 0.0f);
+    PaneState_MoveFromCenter(*(void**)(p + 0x20), 600.0f, 0.0f);
     *(s16*)(*(u8**)(p + 0x20) + 0x20) = 0;
     obj = *(void**)(*(u8**)(p + 0x20) + 4);
     ((Obj9*)obj)->v9(*(u8*)(*(u8**)(p + 0x20) + 0x28));
@@ -1872,13 +1872,13 @@ PaneState_SetChildAlpha(*(void**)(p+0x50),((J2DPane*)*(void**)(p+8))->search(0x5
 *(s16*)(*(u8**)(p+0x4c)+0x20)=0;
 *(s16*)(*(u8**)(p+0x4c)+0x22)=0;
 *(s16*)(*(u8**)(p+0x4c)+0x26)=0;
-PaneState_MoveFromCenter(*(void**)(p+0x14),0.0f,1.0f);
+PaneState_MoveFromCenter(*(void**)(p+0x14),600.0f,0.0f);
 *(s16*)(*(u8**)(p+0x14)+0x20)=0;
 stopPane(*(void**)(*(u8**)(p+0x14)+4));
-PaneState_MoveFromCenter(*(void**)(p+0x18),0.0f,1.0f);
+PaneState_MoveFromCenter(*(void**)(p+0x18),600.0f,0.0f);
 *(s16*)(*(u8**)(p+0x18)+0x20)=0;
 stopPane(*(void**)(*(u8**)(p+0x18)+4));
-PaneState_MoveFromCenter(*(void**)(p+0x1c),0.0f,1.0f);
+PaneState_MoveFromCenter(*(void**)(p+0x1c),600.0f,0.0f);
 *(s16*)(*(u8**)(p+0x1c)+0x20)=0;
 stopPane(*(void**)(*(u8**)(p+0x1c)+4));
 textIndex=0;kp=base+0x48;for(;textIndex<81;textIndex++,kp+=8){PaneState_SetChildAlpha(*(void**)(p+0x14),((J2DPane*)*(void**)(p+4))->search(*(u64*)kp),p[textIndex+0x132]);}
@@ -1891,7 +1891,7 @@ stopPane(*(void**)(*(u8**)(p+0x34)+4));
 PaneState_SetChildAlpha(*(void**)(p+0x34),((J2DPane*)*(void**)(p+8))->search(0x5061636375723031ULL),(*(u8**)(p+0x34))[0x28]);
 *(s16*)(*(u8**)(p+0x34)+0x26)=0;
 {u8* q;s32 i;q=p;for(i=0;i<4;i++,q+=4){
-PaneState_MoveFromCenter(*(void**)(q+0x24),1.0f,lbl_8054349C);
+PaneState_MoveFromCenter(*(void**)(q+0x24),0.0f,lbl_8054349C);
 *(s16*)(*(u8**)(q+0x24)+0x22)=0;
 stopPane(*(void**)(*(u8**)(q+0x24)+4));
 switch(i){
@@ -2050,7 +2050,7 @@ void fn_803C24BC(char* this_) {
         menu->mFileTitlePanes[i]->alphaFrame = 0;
     }
 
-    PaneState_MoveFromCenter(menu->mPromptPane, -300.0f, 0.0f);
+    PaneState_MoveFromCenter(menu->mPromptPane, 0.0f, -200.0f);
     menu->mPromptPane->field22 = 0;
     menu->mPromptPane->pane->setAlpha(0);
     menu->mPromptPane->alphaFrame = 0;
@@ -4243,12 +4243,19 @@ extern "C" void fn_803CC62C(u8* p) {
     }
 }
 
-#pragma opt_lifetimes off
+// Same object viewed as its first three panel states (+0x14).
+struct MenuPanelStates {
+    u8 pad[0x14];
+    u8* state[3];
+};
+
+#pragma opt_lifetimes on
 extern "C" void fn_803CC760(u8* p) {
     struct B {
         static inline void bind(u8* p, s32 recvOff, const u64* names, s32 n, s32 flagOff) {
             for (s32 i = 0; i < n; i++) {
-                PaneState_SetChildAlpha(*(void**)(p + 0x14), (*(J2DPane**)(p + recvOff))->search(names[i]), p[i + flagOff]);
+                J2DPane* pane = (*(J2DPane**)(p + recvOff))->search(names[i]);
+                PaneState_SetChildAlpha(*(void**)(p + 0x14), pane, p[i + flagOff]);
             }
         }
     };
@@ -4270,6 +4277,7 @@ extern "C" void fn_803CC760(u8* p) {
             }
         }
     };
+    s32 i;
     const u8* timing = gMenuSettings;
     s16 start = *(s16*)(timing + 0x168);
     s16 time = *(s16*)(timing + 0x16a);
@@ -4300,35 +4308,32 @@ extern "C" void fn_803CC760(u8* p) {
 
     *(s16*)(p + 0xd8) = *(s16*)(p + 0xd8) + 1;
     if (*(s16*)(p + 0xd8) > start) {
-        struct Transition {
-        static inline void update(u8* p, int time) {
-((Fn5Fn)fn_80402B10)(*(void**)(p + 0x14), time, 0, lbl_80543458, lbl_80543498);
-        PaneState_FadeAlpha(*(void**)(p + 0x14), time, *(u8*)(*(u8**)(p + 0x14) + 0x28), 0);
+        MenuPanelStates* panels = (MenuPanelStates*)p;
+        ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x14), time, 0, lbl_80543458, lbl_80543498);
+        PaneState_FadeAlpha(*(void**)(p + 0x14), time, panels->state[0][0x28], 0);
         ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x18), time, 0, lbl_80543458, lbl_80543498);
-        PaneState_FadeAlpha(*(void**)(p + 0x18), time, *(u8*)(*(u8**)(p + 0x18) + 0x28), 0);
+        PaneState_FadeAlpha(*(void**)(p + 0x18), time, panels->state[1][0x28], 0);
         ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x1c), time, 0, lbl_80543458, lbl_80543498);
-        PaneState_FadeAlpha(*(void**)(p + 0x1c), time, *(u8*)(*(u8**)(p + 0x1c) + 0x28), 0);
-                }
-    };
-    Transition::update(p, time);
-
-    B::bind(p, 4, sPanelNames, 0x51, 0x132);
+        PaneState_FadeAlpha(*(void**)(p + 0x1c), time, panels->state[2][0x28], 0);
+        B::bind(p, 4, sPanelNames, 0x51, 0x132);
         B::bind(p, 8, sPanelFrontNames, 0x13, 0x183);
     }
 
-    s32 row = 0;
     u8* rowp = p;
+    s32 row = 0;
     while (row < 4) {
         if (*(s16*)(p + 0xd8) > rowStart + row * step) {
-            ((Fn5Fn)PaneState_SlideY)(*(void**)(rowp + 0x24), rowTime, 0, lbl_80543458, lbl_8054349C);
-            PaneState_FadeAlpha(*(void**)(rowp + 0x24), rowTime, *(u8*)(*(u8**)(rowp + 0x24) + 0x28), 0);
+            u8* state = *(u8**)(rowp + 0x24);
+            ((Fn5Fn)fn_80402940)(state, rowTime, 0, lbl_80543458, lbl_8054349C);
+            state = *(u8**)(rowp + 0x24);
+            PaneState_FadeAlpha(state, rowTime, state[0x28], 0);
             C::bindButtons(p, rowp, row);
         }
         row++;
         rowp += 4;
     }
 
-    for (s32 i = 0; i < 2; i++, order++) {
+    for (i = 0; i < 2; i++, order++) {
         if (*(s16*)(p + 0xd8) > c + i * b) {
             ((Fn5Fn)fn_80402B10)(*(void**)(p + *order * 4 + 0x38), a, 0, lbl_80543498, lbl_80543458);
             PaneState_FadeAlpha(*(void**)(p + *order * 4 + 0x38), a, 0, *(u8*)(*(u8**)(p + *order * 4 + 0x38) + 0x28));
@@ -4715,7 +4720,13 @@ extern "C" void FileSelect_RefreshFiles(char* menu) {
                 s64 savedAt = *(s64*)(save + 0x20);
                 if (isTimeSet(savedAt)) {
                     OSTicksToCalendarTime(savedAt, &cal);
-                    snprintf(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(menu + 8))->search(sDateTextNames[slot])), 0x1e, "%02d/%02d/%04d %02d:%02d:%02d", cal.mon + 1, cal.mday, cal.year, cal.hour, cal.min, cal.sec);
+                    snprintf(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(menu + 8))->search(sDateTextNames[slot])), 0x1e,
+#if defined(VERSION_G4SE01)
+                             "%02d.%02d.%04d %02d:%02d:%02d",
+#else
+                             "%02d/%02d/%04d %02d:%02d:%02d",
+#endif
+                             cal.mon + 1, cal.mday, cal.year, cal.hour, cal.min, cal.sec);
                     ((J2DPane*)*(void**)(menu + 8))->search(sLevelTextNames[slot])->show();
                     ((J2DPane*)*(void**)(menu + 8))->search(sFairyTextNames[slot])->hide();
                     ((J2DPane*)*(void**)(menu + 8))->search(sDateTextNames[slot])->show();
