@@ -6,17 +6,9 @@
 
 
 extern "C" u8* lbl_804ADA98[];
-extern "C" u8 lbl_80472848[];
-extern "C" u8 lbl_804AD900[];
-extern "C" const u8 ro_0[0x1790] = {1};
-static const u8 ro_1790[0x30] = {1};
-static const u32 ro_17c0[0x288 / 4] = {1};
-static const u8 ro_1a48[0x50] = {1};
-struct UnkRGB { u8 r, g, b; };
-static const UnkRGB ro_1a98[8] = {{1, 1, 1}};
-static u32 data_0[22] = {1};
-static u32 data_58[22] = {1};
-static u32 data_b0[22] = {1};
+struct OwlColor { u8 r, g, b; };
+#include "Game/owlTables.inc"
+
 struct FsaActorList {
     u8 pad0[8];
     u8* actors[0x400];
@@ -69,7 +61,6 @@ struct FsaCurEntry {
     JGeometry::TVec3<f32> pos;
     u8 type;
 };
-extern "C" s32 lbl_804742A8[];
 extern "C" const JMathSinCos sincosTable___5JMath[];
 extern "C" u8 fn_802E948C(char* p, f32 target, s32 frames);
 static inline void executeCurEntry(u8* p) {
@@ -188,7 +179,7 @@ extern "C" void state5__4EOWLFv(u8* param_1) {
         *(f32*)(param_1 + 0x26c) = *(f32*)(param_1 + 0x26c) - 0.2f;
     }
     f32 speed = 1.3f;
-    f32 inv = __fres(6.28318f * *(f32*)(param_1 + 0x26c));
+    f32 inv = __fres(6.283184f * *(f32*)(param_1 + 0x26c));
     s32 step = (s32)(65536.0f * (inv * speed));
     *(s16*)(param_1 + 0x254) = *(s16*)(param_1 + 0x254) - step;
     *(f32*)(param_1 + 0x3c) = speed * sincosTable___5JMath[(*(s16*)(param_1 + 0x254) >> 5) & 0x7ff].cos;
@@ -226,7 +217,7 @@ extern "C" void state4__4EOWLFv(u8* param_1) {
         *(f32*)(param_1 + 0x26c) += 0.2f;
     }
     f32 speed = 1.75f;
-    f32 inv = __fres(6.28318f * *(f32*)(param_1 + 0x26c));
+    f32 inv = __fres(6.283184f * *(f32*)(param_1 + 0x26c));
     s32 step = (s32)(65536.0f * (inv * speed));
     *(s16*)(param_1 + 0x254) = *(s16*)(param_1 + 0x254) - step;
     *(f32*)(param_1 + 0x3c) = speed * sincosTable___5JMath[(*(s16*)(param_1 + 0x254) >> 5) & 0x7ff].cos;
@@ -321,7 +312,6 @@ extern "C" void state2__4EOWLFv(u8* param_1) {
   }
 }
 
-extern "C" s32 lbl_804742A8[];
 extern "C" void fn_8021A570(u8* r, s32 active);
 extern "C" void state1__4EOWLFv(u8* param_1) {
     if (*(u8*)(param_1 + 0x2b0) == 1) {
@@ -959,18 +949,18 @@ extern "C" void fn_80361ECC(u8* owl) {
     *(void**)(owl + 0x29c) = NULL;
 
     if ((*(u32*)(owl + 0x90) & 0x100) == 0) {
-        if (ro_1a48[*(s32*)(owl + 0x250)] == 1) {
+        if (owlPartnerFlags[*(s32*)(owl + 0x250)] == 1) {
             *(u8*)(owl + 0x2b0) = 0;
             Actor_CreateByID(GetActorPool(), 'EOWL', *(s32*)(owl + 4), owl + 0xc, *(u32*)(owl + 0x90) | 0x100, -1, -1);
-            *(u32*)(owl + 0x298) = data_b0[*(s32*)(owl + 0x250)];
-            *(u32*)(owl + 0x284) = data_58[*(s32*)(owl + 0x250)];
+            *(const u8**)(owl + 0x298) = owlTriggers[*(s32*)(owl + 0x250)];
+            *(const u8**)(owl + 0x284) = owlScripts[*(s32*)(owl + 0x250)];
         } else {
-            *(u32*)(owl + 0x298) = data_b0[*(s32*)(owl + 0x250)];
-            *(u32*)(owl + 0x284) = data_58[*(s32*)(owl + 0x250)];
+            *(const u8**)(owl + 0x298) = owlTriggers[*(s32*)(owl + 0x250)];
+            *(const u8**)(owl + 0x284) = owlScripts[*(s32*)(owl + 0x250)];
         }
     } else {
-        *(const void**)(owl + 0x298) = ro_1790;
-        *(u32*)(owl + 0x284) = data_0[*(s32*)(owl + 0x250)];
+        *(const void**)(owl + 0x298) = owlPartnerPath;
+        *(const u8**)(owl + 0x284) = owlPartnerScripts[*(s32*)(owl + 0x250)];
     }
 
     *(s8*)(owl + 0x24c) = 1;
@@ -978,7 +968,7 @@ extern "C" void fn_80361ECC(u8* owl) {
     if (*(s32*)(owl + 0x270) == 0) {
         fn_80360914(owl);
     } else {
-        *(u32*)(owl + 0x238) = ro_17c0[*(s32*)(owl + 0x270) - 1];
+        *(u32*)(owl + 0x238) = owlEffects[*(s32*)(owl + 0x270) - 1];
         fn_80360914(owl);
         if ((*(u32*)(owl + 0x90) & 0x100) != 0) {
             *(u8**)(owl + 0x2b4) = SpawnParticleEffect(*(s32*)(owl + 4), owl + 0xc, 1.0f, 0x32c, *(s8*)(owl + 0x24c), *(s8*)(owl + 0x24d), 0, 0, 1);
@@ -986,9 +976,9 @@ extern "C" void fn_80361ECC(u8* owl) {
             u8* emitter = *(u8**)(owl + 0x2b4);
             if (emitter != NULL) {
                 s32 effectVariant = *(s32*)(owl + 0x270);
-                emitter[0xbc] = ro_1a98[effectVariant - 1].r;
-                emitter[0xbd] = ro_1a98[effectVariant - 1].g;
-                emitter[0xbe] = ro_1a98[effectVariant - 1].b;
+                emitter[0xbc] = owlColors[effectVariant - 1].r;
+                emitter[0xbd] = owlColors[effectVariant - 1].g;
+                emitter[0xbe] = owlColors[effectVariant - 1].b;
             }
         }
     }

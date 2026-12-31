@@ -184,6 +184,16 @@ if config.version != "G4SJ01_NT":
         {"name": "bin2u32", "command": f"$python {converter} $options $in $out", "description": "TABLE $out"}
     ]
     config.custom_build_steps = {"pre-compile": []}
+    owl_tables = config.tools_dir / "owl_tables.py"
+    config.custom_build_rules.append({
+        "name": "owl_tables", "command": f"$python {owl_tables} $in $out", "description": "TABLE $out",
+    })
+    config.custom_build_steps["pre-compile"].append({
+        "rule": "owl_tables",
+        "inputs": [Path("orig") / config.version / "sys/main.dol", config.config_path.with_name("symbols.txt")],
+        "implicit": owl_tables,
+        "outputs": header_dir / "Game/owlTables.inc",
+    })
     for table in word_tables:
         binary = config.out_path() / "bin" / f"{table}.bin"
         config.split_outputs.append(binary)
