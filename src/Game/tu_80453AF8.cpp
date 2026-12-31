@@ -327,7 +327,7 @@ extern "C" s32 fn_80453B14(T80454DEC* self) {
 #pragma opt_lifetimes off
 extern "C" void fn_80454A00(u8* p) {
     Graphics_SetOrthoPort(gGraphicsMgr);
-    draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(p + 4), 1.0f, 1.0f, *(void**)((u8*)gGraphicsMgr + 0x10));
+    draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(p + 4), 0.0f, 0.0f, *(void**)((u8*)gGraphicsMgr + 0x10));
     if (*(s16*)(p + 0x1e) == 7 || *(s16*)(p + 0x1e) == 8 || *(s16*)(p + 0x1e) == 9) {
         fn_804316EC(gMsgWindow);
     }

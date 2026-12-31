@@ -776,7 +776,7 @@ void fn_803D5554(MemCardMenu* self) {
     self->f24->f22 = 0;
     self->f28->pane->visible = 0;
     for (s32 i = 0; i < 8; i++) {
-        PaneState_ScaleFromCenter(self->slotPanes[i], 1.0f, 1.0f);
+        PaneState_ScaleFromCenter(self->slotPanes[i], 2.0f, 2.0f);
         self->slotPanes[i]->f24 = 0;
         self->slotPanes[i]->vis->set(0);
         self->slotPanes[i]->f26 = 0;

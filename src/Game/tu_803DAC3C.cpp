@@ -488,12 +488,27 @@ static const u64 sModePaneTags[6] = {
     'Pmopb04', 'Pmopb03', 'Pmopb02', 'Pmopb01', 'Pmop02', 'Pmop01',
 };
 static const u64 sAdventurePaneTags[17] = {
-    'Pmadbb07', 'Pmadbb06', 'Pmadbb05', 'Pmadbb04', 'Pmadbb03', 'Pmadbb02', 'Pmadbb01', 'Pmadb05',
+    'Pmadbb07', 'Pmadbb06', 'Pmadbb05', 'Pmadbb04', 'Pmadbb03', 'Pmadbb02',
+    'Pmadbb01', 'Pmadb05', 'Pmadb04', 'Pmadb03', 'Pmadb02', 'Pmadb01',
+    'Pmad02', 'Pmad01', 'Phy03', 'Phy02', 'Phy01',
 };
-static const u64 sBattlePaneTags[20] = { 0 };
-static const u64 sUnusedPaneTags[16] = { 0 };
-static const u64 sStartPaneTags[5] = { 0 };
-static const u64 sBackPaneTags[5] = { 0 };
+static const u64 sBattlePaneTags[20] = {
+    'Pmbabb07', 'Pmbabb06', 'Pmbabb05', 'Pmbabb04', 'Pmbabb03', 'Pmbabb02',
+    'Pmbabb01', 'Pmbab05', 'Pmbab04', 'Pmbab03', 'Pmbab02', 'Pmbab01',
+    'Pmbam02', 'Pmbam01', 'Pmbalk02', 'Pmbal02', 'Pmbalk01', 'Pmbal01',
+    'Pmba02', 'Pmba01',
+};
+static const u64 sUnusedPaneTags[16] = {
+    'Pmnvbb07', 'Pmnvbb06', 'Pmnvbb05', 'Pmnvbb04', 'Pmnvbb03', 'Pmnvbb02',
+    'Pmnvbb01', 'Pmnvb05', 'Pmnvb04', 'Pmnvb03', 'Pmnvb02', 'Pmnvb01',
+    'Pmnv02', 'Pmnv01', 'Pmte02', 'Pmte01',
+};
+static const u64 sStartPaneTags[5] = {
+    'Pstrb04', 'Pstrb03', 'Pstrb02', 'Pstrb01', 'Tstr01',
+};
+static const u64 sBackPaneTags[5] = {
+    'Pbacb04', 'Pbacb03', 'Pbacb02', 'Pbacb01', 'Tbac01',
+};
 // lbl_80477880 / lbl_8047788C / lbl_80477898: the message ids shown for each mode, and the
 // executable the menu restarts into. fn_803DFF40's file names follow them in the pool.
 static const s32 sModeHelpMessageIds[3] = { 0x34, 0x35, 0x36 };
@@ -1203,9 +1218,9 @@ FsaMenuStateFn lbl_804B0628[8] = {
     &FsaMenu::fn_803DD19C,
     &FsaMenu::fn_803DD19C,
 };
-void Graphics_SetOrthoPort(void*);
-void fn_80427D2C(void*, s32, s32, s32, s32);
-void fn_80440EE8(void*);
+extern "C" void Graphics_SetOrthoPort(void*);
+extern "C" void fn_80427D2C(void*, s32, s32, s32, s32);
+extern "C" void fn_80440EE8(void*);
 extern const float lbl_80543634;
 extern const float lbl_80543638;
 
@@ -1219,14 +1234,14 @@ public:
     virtual void fadeOut(f32);
 };
 
-void Sound_StartBgm(void*, u32, s32, s32);
-void Sound_SetMenuBgmLayer(void*, u32, s32);
+extern "C" void Sound_StartBgm(void*, u32, s32, s32);
+extern "C" void Sound_SetMenuBgmLayer(void*, u32, s32);
 void fn_803DCCA4(u8*);
-int fn_80427DB4(SeqVoice*, u8);
-void fn_80427D94(SeqVoice*);
-int fn_80427D60(SeqVoice*);
-u8 fn_804286A0(void);
-u8 fn_802B1DCC(void*);
+extern "C" int fn_80427DB4(SeqVoice*, u8);
+extern "C" void fn_80427D94(SeqVoice*);
+extern "C" int fn_80427D60(SeqVoice*);
+extern "C" u8 fn_804286A0(void);
+extern "C" u8 fn_802B1DCC(void*);
 extern "C" void fn_803DF624(u8* self) {
     (((FsaMenu*)gFsaModeMenu)->*(lbl_804B0628[*(s32*)(self + 0x84)]))();
     Graphics_SetOrthoPort(gGraphicsMgr);
@@ -1377,7 +1392,7 @@ static inline void fn_803DFF40_windowAlphas(u8* self, u64* tags) {
         }
     }
 }
-void __dl__FPv(void*);
+extern "C" void __dl__FPv(void*);
 // Mode-select menu destructor: stops its voice if one is playing, deletes its two helpers (+0x60,
 // +0x64), its two screens, its pane states and its picture, resets the shared object at
 // gGameSharedState + SHARED_STATE_OFFSET(0x2c) and clears gFsaModeMenu.

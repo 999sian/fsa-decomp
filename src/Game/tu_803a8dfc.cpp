@@ -161,6 +161,7 @@ struct VObj_803A8DFC {
 extern "C" s32 fn_8037EFB4(s32 idx);
 extern "C" void Graphics_SetOrthoPort(void* p);
 extern void* gGraphicsMgr;
+extern void* lbl_8053ADC8;
 // .sdata2 constants of this TU (0.0f, 800.0f, 640.0f); referenced by label until
 // the whole TU's literal pool can be emitted in order.
 extern const f32 lbl_805433C8;
@@ -455,8 +456,8 @@ extern "C" void fn_803A8F5C(char* p) {
     ((J2DScreen**)(p + 0x10))[*(s32*)(p + 0x450)]->draw(lbl_805433C8, lbl_805433C8, *(const J2DGrafContext**)((char*)gGraphicsMgr + 0x10));
     ((J2DScreen*)*(void**)(p + 0x20))->draw(lbl_805433C8, lbl_805433C8, *(const J2DGrafContext**)((char*)gGraphicsMgr + 0x10));
     if (*(u8*)(p + 0x4c0) == 3 || *(u8*)(p + 0x4c0) == 4) {
-        *((u8*)gGraphicsMgr + 0x20) = 1;
-        *((u8*)gGraphicsMgr + 0x21) = 4;
+        *((u8*)lbl_8053ADC8 + 0x20) = 1;
+        *((u8*)lbl_8053ADC8 + 0x21) = 4;
     }
     (*(VPane_803A8F5C**)(p + 0x170))->setAlpha(*(u8*)(p + 0x4c2));
     (*(VPane_803A8F5C**)(p + 0x170))->drawRect(0, 0, 0, lbl_805433C8, lbl_805433C8, lbl_805433D8, lbl_805433DC);
