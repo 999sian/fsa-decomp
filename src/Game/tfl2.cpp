@@ -480,20 +480,22 @@ extern "C" void fn_802F25C0(u8* p) {
             step = 16.0f;
             left = box.i.x;
             s32 j;
-            const u16* row = &tfl2Tiles[0][0];
+            // Larger platforms use the uniform tile. Keep byte addresses as
+            // integers until the 4x4 case actually needs a tile from the grid.
+            u32 rowAddress = (u32)tfl2Tiles;
             s32 i;
             s32 kind;
-            for (i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; row += 4, i++) {
+            for (i = 0; i < tfl2TileX[*(s32*)(p + 0x234)]; rowAddress += sizeof(tfl2Tiles[0]), i++) {
                 s32 tx = (s32)(x - left);
-                const u16* tileId = row;
+                u32 tileAddress = rowAddress;
                 y = *(f32*)(p + 0x10);
-                for (j = 0; j < tfl2TileY[kind = *(s32*)(p + 0x234)]; tileId++, j++) {
+                for (j = 0; j < tfl2TileY[kind = *(s32*)(p + 0x234)]; tileAddress += sizeof(u16), j++) {
                     s32 ty = (s32)(y - top);
                     s32 tile = tfl2TileIndex(tx, ty);
                     if (kind != 1) {
                         MapData_SetTile(gGraphicsMgr->x20, *(u32*)(p + 4), tile, (u16)(*(u16*)(p + 0x250) & 0xffff));
                     } else {
-                        MapData_SetTile(gGraphicsMgr->x20, *(u32*)(p + 4), tile, *tileId);
+                        MapData_SetTile(gGraphicsMgr->x20, *(u32*)(p + 4), tile, *(const u16*)tileAddress);
                     }
                     y += step;
                 }
