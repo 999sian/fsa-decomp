@@ -23,7 +23,7 @@ extern u8 gGameSharedState[0x354];
 extern void* gHud;
 
 u8 fn_80196DF0(void) {
-	return gGameSharedState[0x24f];
+	return gGameSharedState[SHARED_FLAG_OFFSET(0x24f)];
 }
 
 void fn_80196E00(void) {

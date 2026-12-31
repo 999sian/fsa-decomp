@@ -481,35 +481,36 @@ static inline void sendTexCoord(u16 u, u16 v)
     GXWGFifo.u16 = texV;
 }
 
-void J2DWindow::drawFrameTexture(JUTTexture* texture, f32 x0, f32 y0, f32 width, f32 height, u16 maxU, u16 maxV, u16 minU, u16 minV, bool doLoad)
+// Draw a frame quad using the UVs at each edge, reusing the bound texture when possible.
+void J2DWindow::drawFrameTexture(JUTTexture* texture, f32 left, f32 top, f32 width, f32 height, u16 rightU, u16 bottomV, u16 leftU, u16 topV, bool loadTexture)
 {
-    f32 x1 = x0 + width;
-    f32 y1 = y0 + height;
-    if (doLoad) {
+    f32 right = left + width;
+    f32 bottom = top + height;
+    if (loadTexture) {
         texture->load(GX_TEXMAP0);
         setTevMode(texture, mBlack, mWhite);
     }
 
-    JUTColor color(0xFFFFFF00 | mColorAlpha);
+    JUTColor vertexColor(0xFFFFFF00 | mColorAlpha);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
 
     f32 z = 0.0f;
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition3f32(x0, y0, z);
-    GXColor1u32(color);
-    sendTexCoord(minU, minV);
+    GXPosition3f32(left, top, z);
+    GXColor1u32(vertexColor);
+    sendTexCoord(leftU, topV);
 
-    GXPosition3f32(x1, y0, z);
-    GXColor1u32(color);
-    sendTexCoord(maxU, minV);
+    GXPosition3f32(right, top, z);
+    GXColor1u32(vertexColor);
+    sendTexCoord(rightU, topV);
 
-    GXPosition3f32(x1, y1, z);
-    GXColor1u32(color);
-    sendTexCoord(maxU, maxV);
+    GXPosition3f32(right, bottom, z);
+    GXColor1u32(vertexColor);
+    sendTexCoord(rightU, bottomV);
 
-    GXPosition3f32(x0, y1, z);
-    GXColor1u32(color);
-    sendTexCoord(minU, maxV);
+    GXPosition3f32(left, bottom, z);
+    GXColor1u32(vertexColor);
+    sendTexCoord(leftU, bottomV);
     GXEnd();
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
 }

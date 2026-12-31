@@ -825,7 +825,7 @@ config.libs = [
         "cflags": [*cflags_jsystem, "-DMATCHING=1", "-Cpp_exceptions on"],
         "progress_category": "jsys",
         "objects": [
-            Object(NonMatching, "Game/regional_helpers.cpp", progress_category="game"),
+            Object(MatchingFor("G4SP01"), "Game/regional_helpers.cpp", progress_category="game"),
             Object(NonMatching, "auto/text_8002F274.cpp"),
             Object(NonMatching, "auto/text_8003046C.c"),
             Object(NonMatching, "auto/text_80030960.c"),
@@ -859,6 +859,9 @@ config.libs = [
             Object(MatchingFor("G4SE01"), "auto/text_801EDC0C.c"),
             Object(NonMatching, "auto/text_801EDD0C.c"),
             Object(NonMatching, "auto/text_801EE028.c"),
+            Object(MatchingFor("G4SP01"), "auto/text_80044750.c"),
+            Object(MatchingFor("G4SP01"), "auto/text_801F4650.c"),
+            Object(MatchingFor("G4SP01"), "auto/text_801F46A8.c"),
         ],
     },
     JSystemLib(
@@ -1828,7 +1831,7 @@ config.libs = [
             Object(MatchingFor("G4SE01", "G4SJ01", "G4SP01"), "JSystem/J2DGraph/J2DTevs.cpp"),
             Object(MatchingFor("G4SE01", "G4SJ01", "G4SP01"), "JSystem/J2DGraph/J2DTextBox.cpp"),
             Object(MatchingFor("G4SE01", "G4SJ01", "G4SP01"), "JSystem/J2DGraph/J2DTextBoxEx.cpp"),
-            Object(NonMatching, "JSystem/J2DGraph/J2DWindow.cpp"),
+            Object(MatchingFor("G4SE01"), "JSystem/J2DGraph/J2DWindow.cpp"),
             Object(MatchingFor("G4SE01", "G4SJ01", "G4SP01"), "JSystem/J2DGraph/J2DWindowEx.cpp"),
         ],
     ),

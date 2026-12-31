@@ -12,12 +12,12 @@
     "total_functions": 11558,
     "matched_functions": 11530,
     "matched_functions_percent": 99.757744,
-    "complete_code": 1001284,
-    "complete_code_percent": 22.541124,
-    "complete_data": 134104,
-    "complete_data_percent": 12.580726,
+    "complete_code": 1011728,
+    "complete_code_percent": 22.776243,
+    "complete_data": 134416,
+    "complete_data_percent": 12.609996,
     "total_units": 1357,
-    "complete_units": 511
+    "complete_units": 512
   },
   "categories": [
     {
@@ -78,12 +78,12 @@
         "total_functions": 3717,
         "matched_functions": 3717,
         "matched_functions_percent": 100.0,
-        "complete_code": 443412,
-        "complete_code_percent": 69.95336,
-        "complete_data": 46836,
-        "complete_data_percent": 94.44266,
+        "complete_code": 453856,
+        "complete_code_percent": 71.60103,
+        "complete_data": 47148,
+        "complete_data_percent": 95.071785,
         "total_units": 216,
-        "complete_units": 182
+        "complete_units": 183
       }
     }
   ]

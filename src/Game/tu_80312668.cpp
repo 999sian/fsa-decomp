@@ -50,7 +50,11 @@ extern "C" void fn_803126C8(Actor* p) {
         if (*(f32*)((u8*)p + 0x44) <= lbl_805417E8 || *(f32*)((u8*)p + 0x44) >= lbl_805417EC) {
             *(f32*)((u8*)p + 0x284) = -*(f32*)((u8*)p + 0x284);
         }
+#if defined(VERSION_G4SP01)
+        ((u8*)&rec.w10)[3] = *((u8*)p + 0x290);
+#else
         ((u8*)&rec.w10)[3] = *((u8*)p + 0x28c);
+#endif
         rec.b1c = 1;
         rec.b1d = 1;
         rec.b20 = 0;

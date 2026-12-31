@@ -1849,6 +1849,12 @@ extern "C" void* fn_80453874(void* thisObj, f32 x, f32 y, f32 z) {
 	return thisObj;
 }
 
+#if defined(VERSION_G4SP01)
+extern "C" f32 fn_8044B808(const J2DPane* pane) {
+    return pane->getHeight();
+}
+#endif
+
 extern "C" void fn_80453884(J2DWindow* window, const JUtility::TColor* colors) {
     window->setContentsColor(colors[0], colors[1], colors[2], colors[3]);
 }

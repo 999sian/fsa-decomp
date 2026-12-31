@@ -1033,13 +1033,20 @@ static inline void msgFont(J2DScreen* screen,u64 tag,JUTFont* font) {
 
 extern "C" void* fn_803973E8(u8* p, void* font, s32 player, const char* name) {
     const char* r=(const char*)&gMsgRodata;
+#if defined(VERSION_G4SP01)
+    const int layoutOffset = 0x4b4;
+    const int fontOffset = 0x160;
+#else
+    const int layoutOffset = 0x670;
+    const int fontOffset = 0x154;
+#endif
     u8* sub;
     void* reference;
     const ResTIMG* image;
     *(void**)p=MsgDraw_vtable;
     *(void**)(p+0x3c0)=p;
     *(void**)(p+0x3b8)=font;
-    *(void**)(p+0x18)=(*(MsgResourceAccess**)((u8*)gGameContext+0xa8))->get(0x3f3f3f3f,name);
+    *(void**)(p+0x18)=(*(MsgResourceAccess**)((u8*)gGameContext+GAME_CONTEXT_OFFSET(0xa8)))->get(0x3f3f3f3f,name);
     (*(s32*)(p+0x1c))=0;(*(s32*)(p+0x15c))=0;(*(s32*)(p+0x164))=0;(*(s32*)(p+0x16c))=0;(*(u8*)(p+0x1a0))=0;(*(u8*)(p+0x1a1))=0;(*(s32*)(p+0x168))=-1;(*(s32*)(p+0x160))=player;(*(s32*)(p+0x14c))=0;
     (*(u8*)(p+0x3ae))=7;(*(u8*)(p+0x3b0))=0;(*(u8*)(p+0x3af))=1;(*(u8*)(p+0x1aa))=0;
     (*(s32*)(p+0x180))=-1;(*(s32*)(p+0x184))=-1;(*(s32*)(p+0x188))=-1;(*(s32*)(p+0x18c))=-1;
@@ -1055,34 +1062,34 @@ extern "C" void* fn_803973E8(u8* p, void* font, s32 player, const char* name) {
     (*(u8*)(p+0x3b2))=0;(*(u8*)(p+0x3b3))=0;(*(u8*)(p+0x3b4))=0;(*(f32*)(p+0xa4))=0.0f;(*(f32*)(p+0xa8))=0.0f;(*(f32*)(p+0xac))=0.0f;
     *(void**)(p+0x3bc)=new PlayerSound((s8)player, (JGeometry::TVec3f*)(p+0xa4), NULL, 8);
     (*(J2DScreen**)(p+0x20))=new J2DScreen;
-    (*(J2DScreen**)(p+0x20))->setPriority(r+0x670,0x1100000,*(JKRArchive**)(gGameSharedState+SHARED_STATE_OFFSET(0x20)));
+    (*(J2DScreen**)(p+0x20))->setPriority(r + (layoutOffset + 0x0),0x1100000,*(JKRArchive**)(gGameSharedState+SHARED_STATE_OFFSET(0x20)));
     (*(J2DScreen**)(p+0x24))=new J2DScreen;
-    (*(J2DScreen**)(p+0x24))->setPriority(r+0x680,0x1100000,*(JKRArchive**)(gGameSharedState+SHARED_STATE_OFFSET(0x20)));
+    (*(J2DScreen**)(p+0x24))->setPriority(r + (layoutOffset + 0x10),0x1100000,*(JKRArchive**)(gGameSharedState+SHARED_STATE_OFFSET(0x20)));
     (*(J2DScreen**)(p+0x28))=new J2DScreen;
-    (*(J2DScreen**)(p+0x28))->setPriority(r+0x694,0x1100000,*(JKRArchive**)(gGameSharedState+SHARED_STATE_OFFSET(0x20)));
+    (*(J2DScreen**)(p+0x28))->setPriority(r + (layoutOffset + 0x24),0x1100000,*(JKRArchive**)(gGameSharedState+SHARED_STATE_OFFSET(0x20)));
     (*(J2DScreen**)(p+0x2c))=new J2DScreen;
-    (*(J2DScreen**)(p+0x2c))->setPriority(r+0x6a8,0x1100000,*(JKRArchive**)(gGameSharedState+SHARED_STATE_OFFSET(0x20)));
-    image=GetSharedArchiveResource('TIMG',r+0x6b8);
+    (*(J2DScreen**)(p+0x2c))->setPriority(r + (layoutOffset + 0x38),0x1100000,*(JKRArchive**)(gGameSharedState+SHARED_STATE_OFFSET(0x20)));
+    image=GetSharedArchiveResource('TIMG',r + (layoutOffset + 0x48));
     *(J2DPicture**)(p+0x30)=new J2DPicture(image);
-    image=GetSharedArchiveResource('TIMG',r+0x6cc);
+    image=GetSharedArchiveResource('TIMG',r + (layoutOffset + 0x5c));
     *(J2DPicture**)(p+0x34)=new J2DPicture(image);
-    image=GetSharedArchiveResource('TIMG',r+0x6e0);
+    image=GetSharedArchiveResource('TIMG',r + (layoutOffset + 0x70));
     *(J2DPicture**)(p+0x38)=new J2DPicture(image);
-    image=GetSharedArchiveResource('TIMG',r+0x6f4);
+    image=GetSharedArchiveResource('TIMG',r + (layoutOffset + 0x84));
     *(J2DPicture**)(p+0x3c)=new J2DPicture(image);
-    image=GetSharedArchiveResource('TIMG',r+0x708);
+    image=GetSharedArchiveResource('TIMG',r + (layoutOffset + 0x98));
     *(J2DPicture**)(p+0x40)=new J2DPicture(image);
-    image=GetSharedArchiveResource('TIMG',r+0x718);
+    image=GetSharedArchiveResource('TIMG',r + (layoutOffset + 0xa8));
     *(J2DPicture**)(p+0x44)=new J2DPicture(image);
-    image=GetSharedArchiveResource('TIMG',r+0x728);
+    image=GetSharedArchiveResource('TIMG',r + (layoutOffset + 0xb8));
     *(J2DPicture**)(p+0x48)=new J2DPicture(image);
-    image=GetSharedArchiveResource('TIMG',r+0x738);
+    image=GetSharedArchiveResource('TIMG',r + (layoutOffset + 0xc8));
     *(J2DPicture**)(p+0x4c)=new J2DPicture(image);
-    image=GetSharedArchiveResource('TIMG',r+0x744);
+    image=GetSharedArchiveResource('TIMG',r + (layoutOffset + 0xd4));
     *(J2DPicture**)(p+0x50)=new J2DPicture(image);
-    image=GetSharedArchiveResource('TIMG',r+0x754);
+    image=GetSharedArchiveResource('TIMG',r + (layoutOffset + 0xe4));
     *(J2DPicture**)(p+0x54)=new J2DPicture(image);
-    image=GetSharedArchiveResource('TIMG',r+0x764);
+    image=GetSharedArchiveResource('TIMG',r + (layoutOffset + 0xf4));
     *(J2DPicture**)(p+0x58)=new J2DPicture(image);
     (*(f32*)(p+0xb8))=(*(J2DScreen**)(p+0x20))->search('Pm00')->getWidth();
     (*(f32*)(p+0xbc))=(*(J2DScreen**)(p+0x20))->search('Pm00')->getHeight();
@@ -1116,20 +1123,20 @@ extern "C" void* fn_803973E8(u8* p, void* font, s32 player, const char* name) {
     (*(f32*)(p+0x110))=(*(J2DScreen**)(p+0x2c))->search('P1ar')->getWidth();
     (*(f32*)(p+0x114))=(*(J2DScreen**)(p+0x2c))->search('P1ar')->getHeight();
     (*(u8*)(p+0x1a3))=(*(J2DScreen**)(p+0x2c))->search('P1ar')->getAlpha();
-    msgFont((*(J2DScreen**)(p+0x20)),'Tm01',*(JUTFont**)((u8*)gMsgMgr+0x154));
-    msgFont((*(J2DScreen**)(p+0x24)),'Tm01',*(JUTFont**)((u8*)gMsgMgr+0x154));
-    msgFont((*(J2DScreen**)(p+0x28)),'Tm01',*(JUTFont**)((u8*)gMsgMgr+0x154));
-    msgFont((*(J2DScreen**)(p+0x2c)),'Tm01',*(JUTFont**)((u8*)gMsgMgr+0x154));
-    msgFont((*(J2DScreen**)(p+0x2c)),'Tm02',*(JUTFont**)((u8*)gMsgMgr+0x154));
-    msgFont((*(J2DScreen**)(p+0x20)),'Tm02',*(JUTFont**)((u8*)gMsgMgr+0x154));
-    msgFont((*(J2DScreen**)(p+0x24)),'Tm02',*(JUTFont**)((u8*)gMsgMgr+0x154));
-    msgFont((*(J2DScreen**)(p+0x28)),'Tm02',*(JUTFont**)((u8*)gMsgMgr+0x154));
+    msgFont((*(J2DScreen**)(p+0x20)),'Tm01',*(JUTFont**)((u8*)gMsgMgr + fontOffset));
+    msgFont((*(J2DScreen**)(p+0x24)),'Tm01',*(JUTFont**)((u8*)gMsgMgr + fontOffset));
+    msgFont((*(J2DScreen**)(p+0x28)),'Tm01',*(JUTFont**)((u8*)gMsgMgr + fontOffset));
+    msgFont((*(J2DScreen**)(p+0x2c)),'Tm01',*(JUTFont**)((u8*)gMsgMgr + fontOffset));
+    msgFont((*(J2DScreen**)(p+0x2c)),'Tm02',*(JUTFont**)((u8*)gMsgMgr + fontOffset));
+    msgFont((*(J2DScreen**)(p+0x20)),'Tm02',*(JUTFont**)((u8*)gMsgMgr + fontOffset));
+    msgFont((*(J2DScreen**)(p+0x24)),'Tm02',*(JUTFont**)((u8*)gMsgMgr + fontOffset));
+    msgFont((*(J2DScreen**)(p+0x28)),'Tm02',*(JUTFont**)((u8*)gMsgMgr + fontOffset));
     ((J2DTextBox*)(*(J2DScreen**)(p+0x20))->search('Tm02'))->setBlackWhite(
         JUtility::TColor(gMenuSettings[0x307],gMenuSettings[0x308],gMenuSettings[0x309],0),
         JUtility::TColor(gMenuSettings[0x304],gMenuSettings[0x305],gMenuSettings[0x306],255));
     (*(J2DScreen**)(p+0x2c))->search(0x4e646174613035ULL)->hide();
     (*(J2DScreen**)(p+0x2c))->search(0x4e646174613031ULL)->hide();
-    image=(const ResTIMG*)(*(MsgResourceAccess**)((u8*)gGameContext+GAME_UI_ARCHIVE))->get('TIMG',r+0x774);
+    image=(const ResTIMG*)(*(MsgResourceAccess**)((u8*)gGameContext+GAME_UI_ARCHIVE))->get('TIMG',r + (layoutOffset + 0x104));
     *(J2DPicture**)(p+0x5c)=new J2DPicture(image);
     (*(J2DPicture**)(p+0x5c))->setBlackWhite(JUtility::TColor(255,255,140,0),JUtility::TColor(255,255,140,255));
     (*(J2DPicture**)(p+0x5c))->rotate(lbl_80543224,lbl_80543228,(J2DRotateAxis)'z',lbl_80543240);

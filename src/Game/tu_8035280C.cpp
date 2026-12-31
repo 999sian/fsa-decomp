@@ -49,9 +49,10 @@ extern "C" void fn_8043D874(void*,s32,s32,s32);
 extern "C" u8 IsPlayerLinked(s32);
 extern "C" void* GetAreaManager();
 extern "C" void fn_8013A884(u32*);
+#include "Game/RegionalOffsets.h"
 struct TurtleGame {
-    u8 pad00[0xB4];
-    JMARandFast mRandom; // 0xB4
+    u8 pad00[GAME_RNG_SEED];
+    JMARandFast mRandom;
 
     f32 randf() { return mRandom.get_ufloat_1(); }
 };

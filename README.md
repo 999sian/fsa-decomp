@@ -32,7 +32,7 @@ These are individual compiler matches, not fully linked clients. FSA counts each
 | --- | ---: | ---: | ---: | ---: | --- | --- |
 | [USA (Rev 0)](docs/versions/G4SE01.md) | **98.38%** | 99.76% | 71,912 | 28 | Verified | 2026-12-31 |
 | [Japan](docs/versions/G4SJ01.md) | **92.10%** | 98.31% | 351,088 | 195 | Verified | 2026-12-31 |
-| [Europe](docs/versions/G4SP01.md) | **90.26%** | 97.60% | 443,356 | 278 | Verified | 2026-12-31 |
+| [Europe](docs/versions/G4SP01.md) | **90.68%** | 97.72% | 424,172 | 264 | Verified | 2026-12-31 |
 | [Navi Trackers (Japan)](docs/versions/G4SJ01_NT.md) | **42.52%** | 70.87% | 1,159,964 | 2,366 | Verified | 2026-12-31 |
 
 ≥ marks a lower bound and ≤ an upper bound. Partial comparisons include unmeasured functions in the totals. Unverified means the snapshot has no recorded build verification.
@@ -47,10 +47,10 @@ Category snapshot from December 31, 2026.
 <!-- PROGRESS_START -->
 | Category | Matched Code | Matched Functions | Linked Files | Progress |
 | :--- | :--- | :--- | :--- | :--- |
-| **Overall** | **98.38%** (4,370,120 / 4,442,032 B) | **99.76%** (11,530 / 11,558 fns) | **511 / 970** | `███████████████` |
+| **Overall** | **98.38%** (4,370,120 / 4,442,032 B) | **99.76%** (11,530 / 11,558 fns) | **512 / 973** | `███████████████` |
 | **Game Code** | **97.99%** (3,499,008 / 3,570,768 B) | **99.62%** (6,748 / 6,774 fns) | **155 / 575** | `███████████████` |
 | **SDK Code** | **99.94%** (237,244 / 237,392 B) | **99.91%** (1,065 / 1,066 fns) | **174 / 178** | `███████████████` |
-| **JSystem Code** | **100.00%** (633,868 / 633,868 B) | **100.00%** (3,717 / 3,717 fns) | **182 / 217** | `███████████████` |
+| **JSystem Code** | **100.00%** (633,868 / 633,868 B) | **100.00%** (3,717 / 3,717 fns) | **183 / 220** | `███████████████` |
 
 *Fuzzy code matching stands at **99.96%** (includes near-matches).*
 <!-- PROGRESS_END -->

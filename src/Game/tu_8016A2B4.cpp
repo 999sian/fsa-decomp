@@ -1848,7 +1848,7 @@ extern "C" void storeTIMG__10JUTTextureFPC7ResTIMGUc(char* self, const void* tim
 
 // Texture from the common archive.
 static inline JUTTexture* loadStageTexture(const char* name, JKRHeap* heap) {
-    return new (heap, 0) JUTTexture((ResTIMG*)((JKRArchive*)*(void**)(gGameContext + 0xa4))->getResource(0x3f3f3f3f, name));
+    return new (heap, 0) JUTTexture((ResTIMG*)((JKRArchive*)*(void**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x3f3f3f3f, name));
 }
 
 // Texture a stage archive may leave out.
@@ -1871,33 +1871,33 @@ extern "C" void* fn_8016F0BC(u8* self, JKRHeap* heap) {
     u8* tbl = gGameSharedState;
     J3DModel** model=(J3DModel**)(self+4);
     J3DAnmTextureSRTKey** animation=(J3DAnmTextureSRTKey**)(self+8);
-    JKRArchive* first=*(JKRArchive**)(tbl+0x14);
+    JKRArchive* first=*(JKRArchive**)(tbl + SHARED_EFFECT_ARCHIVE);
     fn_8016A3BC(first, (const char*)(strs + 0xb4), (const char*)(strs + 0xc0), 0, 0, 0, 0x240000, *(JKRHeap**)self, model, animation, 0, 0, 0);
-    fn_8016A3BC(*(JKRArchive**)(tbl + 0x14), (const char*)(strs + 0xcc), (const char*)(strs + 0xdc), 0, 0, 0, 0x240000, *(JKRHeap**)self, (J3DModel**)(self + 0xc), (J3DAnmTextureSRTKey**)(self + 0x10), 0, 0, 0);
-    fn_8016A3BC(*(JKRArchive**)(tbl + 0x14), (const char*)(strs + 0xec), (const char*)(strs + 0xfc), 0, 0, 0, 0x240000, *(JKRHeap**)self, (J3DModel**)(self + 0x14), (J3DAnmTextureSRTKey**)(self + 0x18), 0, 0, 0);
-    fn_8016A3BC(*(JKRArchive**)(tbl + 0x14), (const char*)(strs + 0x10c), (const char*)(strs + 0x118), 0, (const char*)(strs + 0x124), 0, 0x240000, *(JKRHeap**)self, (J3DModel**)(self + 0x1c), (J3DAnmTextureSRTKey**)(self + 0x20), 0, (J3DAnmTevRegKey**)(self + 0x24), 0);
-    fn_8016A3BC(*(JKRArchive**)(tbl + 0x14), (const char*)(strs + 0x130), (const char*)(strs + 0x144), 0, (const char*)(strs + 0x158), 0, 0x11240000, *(JKRHeap**)self, (J3DModel**)(self + 0x28), (J3DAnmTextureSRTKey**)(self + 0x2c), 0, (J3DAnmTevRegKey**)(self + 0x30), 0);
-    fn_8016A3BC(*(JKRArchive**)(tbl + 0x14), (const char*)(strs + 0x16c), (const char*)(strs + 0x17c), 0, (const char*)(strs + 0x18c), 0, 0x11240000, *(JKRHeap**)self, (J3DModel**)(self + 0x90), (J3DAnmTextureSRTKey**)(self + 0x94), 0, (J3DAnmTevRegKey**)(self + 0x98), 0);
-    fn_8016A3BC(*(JKRArchive**)(tbl + 0x14), (const char*)(strs + 0x19c), (const char*)(strs + 0x1b4), 0, (const char*)(strs + 0x1cc), 0, 0x11240000, *(JKRHeap**)self, (J3DModel**)(self + 0x9c), (J3DAnmTextureSRTKey**)(self + 0xa0), 0, (J3DAnmTevRegKey**)(self + 0xa4), 0);
-    fn_8016A3BC(*(JKRArchive**)(tbl + 0x14), (const char*)(strs + 0x1e4), (const char*)(strs + 0x1f8), 0, (const char*)(strs + 0x20c), 0, 0x11240000, *(JKRHeap**)self, (J3DModel**)(self + 0xa8), (J3DAnmTextureSRTKey**)(self + 0xac), 0, (J3DAnmTevRegKey**)(self + 0xb0), 0);
-    fn_8016A3BC(*(JKRArchive**)(tbl + 0x14), (const char*)(strs + 0x220), (const char*)(strs + 0x238), 0, (const char*)(strs + 0x250), 0, 0x11240000, *(JKRHeap**)self, (J3DModel**)(self + 0xb4), (J3DAnmTextureSRTKey**)(self + 0xb8), 0, (J3DAnmTevRegKey**)(self + 0xbc), 0);
-    fn_8016A3BC(*(JKRArchive**)(tbl + 0x14), (const char*)(strs + 0x268), (const char*)(strs + 0x278), 0, 0, 0, 0x1240000, *(JKRHeap**)self, (J3DModel**)(self + 0x34), (J3DAnmTextureSRTKey**)(self + 0x38), 0, 0, 0);
+    fn_8016A3BC(*(JKRArchive**)(tbl + SHARED_EFFECT_ARCHIVE), (const char*)(strs + 0xcc), (const char*)(strs + 0xdc), 0, 0, 0, 0x240000, *(JKRHeap**)self, (J3DModel**)(self + 0xc), (J3DAnmTextureSRTKey**)(self + 0x10), 0, 0, 0);
+    fn_8016A3BC(*(JKRArchive**)(tbl + SHARED_EFFECT_ARCHIVE), (const char*)(strs + 0xec), (const char*)(strs + 0xfc), 0, 0, 0, 0x240000, *(JKRHeap**)self, (J3DModel**)(self + 0x14), (J3DAnmTextureSRTKey**)(self + 0x18), 0, 0, 0);
+    fn_8016A3BC(*(JKRArchive**)(tbl + SHARED_EFFECT_ARCHIVE), (const char*)(strs + 0x10c), (const char*)(strs + 0x118), 0, (const char*)(strs + 0x124), 0, 0x240000, *(JKRHeap**)self, (J3DModel**)(self + 0x1c), (J3DAnmTextureSRTKey**)(self + 0x20), 0, (J3DAnmTevRegKey**)(self + 0x24), 0);
+    fn_8016A3BC(*(JKRArchive**)(tbl + SHARED_EFFECT_ARCHIVE), (const char*)(strs + 0x130), (const char*)(strs + 0x144), 0, (const char*)(strs + 0x158), 0, 0x11240000, *(JKRHeap**)self, (J3DModel**)(self + 0x28), (J3DAnmTextureSRTKey**)(self + 0x2c), 0, (J3DAnmTevRegKey**)(self + 0x30), 0);
+    fn_8016A3BC(*(JKRArchive**)(tbl + SHARED_EFFECT_ARCHIVE), (const char*)(strs + 0x16c), (const char*)(strs + 0x17c), 0, (const char*)(strs + 0x18c), 0, 0x11240000, *(JKRHeap**)self, (J3DModel**)(self + 0x90), (J3DAnmTextureSRTKey**)(self + 0x94), 0, (J3DAnmTevRegKey**)(self + 0x98), 0);
+    fn_8016A3BC(*(JKRArchive**)(tbl + SHARED_EFFECT_ARCHIVE), (const char*)(strs + 0x19c), (const char*)(strs + 0x1b4), 0, (const char*)(strs + 0x1cc), 0, 0x11240000, *(JKRHeap**)self, (J3DModel**)(self + 0x9c), (J3DAnmTextureSRTKey**)(self + 0xa0), 0, (J3DAnmTevRegKey**)(self + 0xa4), 0);
+    fn_8016A3BC(*(JKRArchive**)(tbl + SHARED_EFFECT_ARCHIVE), (const char*)(strs + 0x1e4), (const char*)(strs + 0x1f8), 0, (const char*)(strs + 0x20c), 0, 0x11240000, *(JKRHeap**)self, (J3DModel**)(self + 0xa8), (J3DAnmTextureSRTKey**)(self + 0xac), 0, (J3DAnmTevRegKey**)(self + 0xb0), 0);
+    fn_8016A3BC(*(JKRArchive**)(tbl + SHARED_EFFECT_ARCHIVE), (const char*)(strs + 0x220), (const char*)(strs + 0x238), 0, (const char*)(strs + 0x250), 0, 0x11240000, *(JKRHeap**)self, (J3DModel**)(self + 0xb4), (J3DAnmTextureSRTKey**)(self + 0xb8), 0, (J3DAnmTevRegKey**)(self + 0xbc), 0);
+    fn_8016A3BC(*(JKRArchive**)(tbl + SHARED_EFFECT_ARCHIVE), (const char*)(strs + 0x268), (const char*)(strs + 0x278), 0, 0, 0, 0x1240000, *(JKRHeap**)self, (J3DModel**)(self + 0x34), (J3DAnmTextureSRTKey**)(self + 0x38), 0, 0, 0);
     u8* tbl2 = gGameSharedState;
     model=(J3DModel**)(self+0xec);
-    first=*(JKRArchive**)(tbl2+0x10);
+    first=*(JKRArchive**)(tbl2 + SHARED_SCENE_ARCHIVE);
     fn_8016A3BC(first, (const char*)(strs + 0x288), 0, 0, 0, 0, 0x220000, *(JKRHeap**)self, model, 0, 0, 0, 0);
     *(void**)(self + 0xf0) = 0;
     if (*(void**)(self + 0xec) == 0) {
-        fn_8016A3BC(*(JKRArchive**)(tbl2 + 0x10), (const char*)(strs + 0x294), 0, 0, 0, 0, 0x220000, *(JKRHeap**)self, (J3DModel**)(self + 0xec), 0, 0, 0, 0);
+        fn_8016A3BC(*(JKRArchive**)(tbl2 + SHARED_SCENE_ARCHIVE), (const char*)(strs + 0x294), 0, 0, 0, 0, 0x220000, *(JKRHeap**)self, (J3DModel**)(self + 0xec), 0, 0, 0, 0);
     }
     if (*(void**)(self + 0xec) == 0) {
-        fn_8016A3BC(*(JKRArchive**)(tbl2 + 0x10), (const char*)(strs + 0x2a0), (const char*)(strs + 0x2ac), 0, 0, 0, 0x220000, *(JKRHeap**)self, (J3DModel**)(self + 0xec), (J3DAnmTextureSRTKey**)(self + 0xf0), 0, 0, 0);
+        fn_8016A3BC(*(JKRArchive**)(tbl2 + SHARED_SCENE_ARCHIVE), (const char*)(strs + 0x2a0), (const char*)(strs + 0x2ac), 0, 0, 0, 0x220000, *(JKRHeap**)self, (J3DModel**)(self + 0xec), (J3DAnmTextureSRTKey**)(self + 0xf0), 0, 0, 0);
     }
     if (*(void**)(self + 0xec) == 0) {
-        fn_8016A3BC(*(JKRArchive**)(tbl2 + 0x10), (const char*)(strs + 0x2b8), 0, 0, 0, 0, 0x220000, *(JKRHeap**)self, (J3DModel**)(self + 0xec), 0, 0, 0, 0);
+        fn_8016A3BC(*(JKRArchive**)(tbl2 + SHARED_SCENE_ARCHIVE), (const char*)(strs + 0x2b8), 0, 0, 0, 0, 0x220000, *(JKRHeap**)self, (J3DModel**)(self + 0xec), 0, 0, 0, 0);
     }
     if (*(void**)(self + 0xec) == 0) {
-        fn_8016A3BC(*(JKRArchive**)(tbl2 + 0x10), (const char*)(strs + 0x2c4), 0, 0, 0, 0, 0x220000, *(JKRHeap**)self, (J3DModel**)(self + 0xec), 0, 0, 0, 0);
+        fn_8016A3BC(*(JKRArchive**)(tbl2 + SHARED_SCENE_ARCHIVE), (const char*)(strs + 0x2c4), 0, 0, 0, 0, 0x220000, *(JKRHeap**)self, (J3DModel**)(self + 0xec), 0, 0, 0, 0);
     }
     {
         u32 slot = 0;
@@ -1905,30 +1905,30 @@ extern "C" void* fn_8016F0BC(u8* self, JKRHeap* heap) {
         for (s32 i = 0; i < 6; ++i) {
             u8* p = (u8*)((u32)self + slot);
             const char** ent = (const char**)((u8*)lbl_804A0790 + off);
-            fn_8016A3BC(*(JKRArchive**)(tbl2 + 0x10), ent[0], ent[1], 0, ent[2], 0, 0x10240000, *(JKRHeap**)self, (J3DModel**)(p + 0x3c), (J3DAnmTextureSRTKey**)(p + 0x54), 0, (J3DAnmTevRegKey**)(p + 0x6c), 0);
+            fn_8016A3BC(*(JKRArchive**)(tbl2 + SHARED_SCENE_ARCHIVE), ent[0], ent[1], 0, ent[2], 0, 0x10240000, *(JKRHeap**)self, (J3DModel**)(p + 0x3c), (J3DAnmTextureSRTKey**)(p + 0x54), 0, (J3DAnmTevRegKey**)(p + 0x6c), 0);
             slot += 4;
             off += 12;
         }
     }
-    fn_8016A3BC(*(JKRArchive**)(tbl2 + 0x10), (const char*)(strs + 0x2d0), (const char*)(strs + 0x2e4), 0, (const char*)(strs + 0x2f8), 0, 0x11240000, *(JKRHeap**)self, (J3DModel**)(self + 0x84), (J3DAnmTextureSRTKey**)(self + 0x88), 0, (J3DAnmTevRegKey**)(self + 0x8c), 0);
-    fn_8016A3BC(*(JKRArchive**)(tbl2 + 0x10), (const char*)(strs + 0x30c), (const char*)(strs + 0x320), 0, (const char*)(strs + 0x334), 0, 0x240000, *(JKRHeap**)self, (J3DModel**)(self + 0xc0), (J3DAnmTextureSRTKey**)(self + 0xc4), 0, (J3DAnmTevRegKey**)(self + 0xc8), 0);
-    fn_8016A3BC(*(JKRArchive**)(tbl2 + 0x10), (const char*)(strs + 0x348), (const char*)(strs + 0x358), 0, 0, 0, 0x240000, *(JKRHeap**)self, (J3DModel**)(self + 0xcc), (J3DAnmTextureSRTKey**)(self + 0xd0), 0, 0, 0);
-    fn_8016A3BC(*(JKRArchive**)(tbl2 + 0x10), (const char*)(strs + 0x368), (const char*)(strs + 0x378), 0, (const char*)(strs + 0x388), 0, 0x11240000, *(JKRHeap**)self, (J3DModel**)(self + 0xd4), (J3DAnmTextureSRTKey**)(self + 0xd8), 0, (J3DAnmTevRegKey**)(self + 0xdc), 0);
-    fn_8016A3BC(*(JKRArchive**)(tbl + 0x14), (const char*)(strs + 0x398), (const char*)(strs + 0x3a8), 0, (const char*)(strs + 0x3b8), 0, 0x240000, *(JKRHeap**)self, (J3DModel**)(self + 0xe0), (J3DAnmTextureSRTKey**)(self + 0xe4), 0, (J3DAnmTevRegKey**)(self + 0xe8), 0);
+    fn_8016A3BC(*(JKRArchive**)(tbl2 + SHARED_SCENE_ARCHIVE), (const char*)(strs + 0x2d0), (const char*)(strs + 0x2e4), 0, (const char*)(strs + 0x2f8), 0, 0x11240000, *(JKRHeap**)self, (J3DModel**)(self + 0x84), (J3DAnmTextureSRTKey**)(self + 0x88), 0, (J3DAnmTevRegKey**)(self + 0x8c), 0);
+    fn_8016A3BC(*(JKRArchive**)(tbl2 + SHARED_SCENE_ARCHIVE), (const char*)(strs + 0x30c), (const char*)(strs + 0x320), 0, (const char*)(strs + 0x334), 0, 0x240000, *(JKRHeap**)self, (J3DModel**)(self + 0xc0), (J3DAnmTextureSRTKey**)(self + 0xc4), 0, (J3DAnmTevRegKey**)(self + 0xc8), 0);
+    fn_8016A3BC(*(JKRArchive**)(tbl2 + SHARED_SCENE_ARCHIVE), (const char*)(strs + 0x348), (const char*)(strs + 0x358), 0, 0, 0, 0x240000, *(JKRHeap**)self, (J3DModel**)(self + 0xcc), (J3DAnmTextureSRTKey**)(self + 0xd0), 0, 0, 0);
+    fn_8016A3BC(*(JKRArchive**)(tbl2 + SHARED_SCENE_ARCHIVE), (const char*)(strs + 0x368), (const char*)(strs + 0x378), 0, (const char*)(strs + 0x388), 0, 0x11240000, *(JKRHeap**)self, (J3DModel**)(self + 0xd4), (J3DAnmTextureSRTKey**)(self + 0xd8), 0, (J3DAnmTevRegKey**)(self + 0xdc), 0);
+    fn_8016A3BC(*(JKRArchive**)(tbl + SHARED_EFFECT_ARCHIVE), (const char*)(strs + 0x398), (const char*)(strs + 0x3a8), 0, (const char*)(strs + 0x3b8), 0, 0x240000, *(JKRHeap**)self, (J3DModel**)(self + 0xe0), (J3DAnmTextureSRTKey**)(self + 0xe4), 0, (J3DAnmTevRegKey**)(self + 0xe8), 0);
     ((JKRSolidHeap*)*(void**)self)->adjustSize();
     heap->becomeCurrentHeap();
     *(JUTTexture**)(self + 0xf4) = loadStageTexture((const char*)(strs + 0x3c8), heap);
     *(JUTTexture**)(self + 0xf8) = loadStageTexture((const char*)(strs + 0x3d8), heap);
     *(JUTTexture**)(self + 0xfc) = loadStageTexture((const char*)(strs + 0x3e4), heap);
     *(JUTTexture**)(self + 0x100) = loadStageTexture((const char*)(strs + 0x3f4), heap);
-    *(JUTTexture**)(self + 0x104) = loadOptionalTexture(*(JKRArchive**)(tbl2 + 0x10), (const char*)(strs + 0x40c), heap);
-    *(JUTTexture**)(self + 0x108) = loadOptionalTexture(*(JKRArchive**)(tbl2 + 0x10), (const char*)(strs + 0x418), heap);
-    *(JUTTexture**)(self + 0x10c) = loadOptionalTexture(*(JKRArchive**)(tbl2 + 0x10), (const char*)(strs + 0x424), heap);
-    *(JUTTexture**)(self + 0x110) = loadOptionalTexture(*(JKRArchive**)(tbl2 + 0x10), (const char*)(strs + 0x434), heap);
-    *(JUTTexture**)(self + 0x114) = loadOptionalTexture(*(JKRArchive**)(tbl2 + 0x10), lbl_8053DA04, heap);
-    *(JUTTexture**)(self + 0x118) = loadOptionalTexture(*(JKRArchive**)(tbl2 + 0x10), (const char*)(strs + 0x440), heap);
-    *(JUTTexture**)(self + 0x11c) = loadOptionalTexture(*(JKRArchive**)(tbl2 + 0x10), (const char*)(strs + 0x450), heap);
-    *(JUTTexture**)(self + 0x120) = loadOptionalTexture(*(JKRArchive**)(tbl2 + 0x10), (const char*)(strs + 0x460), heap);
+    *(JUTTexture**)(self + 0x104) = loadOptionalTexture(*(JKRArchive**)(tbl2 + SHARED_SCENE_ARCHIVE), (const char*)(strs + 0x40c), heap);
+    *(JUTTexture**)(self + 0x108) = loadOptionalTexture(*(JKRArchive**)(tbl2 + SHARED_SCENE_ARCHIVE), (const char*)(strs + 0x418), heap);
+    *(JUTTexture**)(self + 0x10c) = loadOptionalTexture(*(JKRArchive**)(tbl2 + SHARED_SCENE_ARCHIVE), (const char*)(strs + 0x424), heap);
+    *(JUTTexture**)(self + 0x110) = loadOptionalTexture(*(JKRArchive**)(tbl2 + SHARED_SCENE_ARCHIVE), (const char*)(strs + 0x434), heap);
+    *(JUTTexture**)(self + 0x114) = loadOptionalTexture(*(JKRArchive**)(tbl2 + SHARED_SCENE_ARCHIVE), lbl_8053DA04, heap);
+    *(JUTTexture**)(self + 0x118) = loadOptionalTexture(*(JKRArchive**)(tbl2 + SHARED_SCENE_ARCHIVE), (const char*)(strs + 0x440), heap);
+    *(JUTTexture**)(self + 0x11c) = loadOptionalTexture(*(JKRArchive**)(tbl2 + SHARED_SCENE_ARCHIVE), (const char*)(strs + 0x450), heap);
+    *(JUTTexture**)(self + 0x120) = loadOptionalTexture(*(JKRArchive**)(tbl2 + SHARED_SCENE_ARCHIVE), (const char*)(strs + 0x460), heap);
     {
         s32 i = 0;
         u8* p = self;

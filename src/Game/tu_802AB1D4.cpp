@@ -3,11 +3,12 @@
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JGeometry/Box.h"
 #include "Game/Actor.h"
+#include "Game/RegionalOffsets.h"
 
 static inline f32 abRandom(char* game, u32 multiplier) {
-    *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * multiplier + 0x3c6ef35f;
+    *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * multiplier + 0x3c6ef35f;
     union { u32 u; f32 f; } value;
-    value.u = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+    value.u = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
     return value.f - 1.0f;
 }
 

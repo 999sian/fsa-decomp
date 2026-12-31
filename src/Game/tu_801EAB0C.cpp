@@ -73,4 +73,5 @@ extern "C" void fn_801EAD68(CooldownTable* t) {
     }
 }
 
+// Initialize the nine shared JAS memory pools once and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

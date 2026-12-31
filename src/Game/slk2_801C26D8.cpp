@@ -1591,6 +1591,26 @@ extern "C" void* fn_801C573C(void* this_) {
     return this_;
 }
 
+extern "C" void* dtor_801CBBE8(void* this_, s16 freeFlag) {
+    if (this_ != 0) {
+        char* p = (char*)this_;
+        *(void**)p = lbl_804A46F4;
+        if (this_ != 0) {
+            *(void**)p = lbl_804A4808;
+            if (p + 0x270 != 0) {
+                if (p + 0x294 != 0) {
+                    *(void**)(p + 0x294) = lbl_8049CC34;
+                }
+            }
+            __dt__5ActorFv(this_, 0);
+        }
+        if (freeFlag > 0) {
+            __dl__FPv(this_);
+        }
+    }
+    return this_;
+}
+
 extern "C" void* dtor_801C5854(void* this_, s16 freeFlag) {
     if (this_ != 0) {
         char* p = (char*)this_;

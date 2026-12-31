@@ -484,6 +484,9 @@ dolphin/os/OSMutex.c:
 dolphin/os/OSReboot.c:
 	.text       start:0x800446D4 end:0x80044750
 
+auto/text_80044750.c:
+	.text       start:0x80044750 end:0x80044764
+
 dolphin/os/OSReset.c:
 	.text       start:0x80044764 end:0x80044BF8
 
@@ -2983,6 +2986,16 @@ auto/text_801EE028.c:
 	extabindex  start:0x80016428 end:0x80016434
 	.text       start:0x801F442C end:0x801F4650
 	.ctors      start:0x80476898 end:0x8047689C
+
+auto/text_801F4650.c:
+	extab       start:0x80008D3C end:0x80008D44
+	extabindex  start:0x80016434 end:0x80016440
+	.text       start:0x801F4650 end:0x801F46A8
+
+auto/text_801F46A8.c:
+	extab       start:0x80008D44 end:0x80008D4C
+	extabindex  start:0x80016440 end:0x8001644C
+	.text       start:0x801F46A8 end:0x801F4708
 
 Game/Actor.cpp:
 	extab       start:0x80008D4C end:0x80008F0C

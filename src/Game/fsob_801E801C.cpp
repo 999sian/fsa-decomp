@@ -1061,5 +1061,6 @@ extern "C" char* fn_801E9850(char* p) {
     return p;
 }
 
+// Initialize the nine shared JAS memory pools once and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 #include "dolphin/gx.h"

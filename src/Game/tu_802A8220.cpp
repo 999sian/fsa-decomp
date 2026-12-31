@@ -65,8 +65,10 @@ static inline u8 SpawnRadiusZero(f32 value) {
 #pragma bool reset
 
 
+#include "Game/RegionalOffsets.h"
+
 struct SpawnGame {
-    u8 pad[0xb4];
+    u8 pad[GAME_RNG_SEED];
     u32 seed;
 };
 

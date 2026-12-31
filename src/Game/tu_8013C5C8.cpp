@@ -115,6 +115,19 @@ extern "C" void* dtor_8013C5C8(void* this_, s16 freeFlag) {
     return this_;
 }
 
+#if defined(VERSION_G4SP01)
+extern "C" void* dtor_80142210(void* this_, s16 freeFlag) {
+    if (this_ != 0) {
+        *(void**)this_ = lbl_8049F140;
+        __dt__18JPAEmitterCallBackFv(this_, 0);
+        if (freeFlag > 0) {
+            dtor_80084580(this_);
+        }
+    }
+    return this_;
+}
+#endif
+
 extern "C" void fn_8013C628(u8* this_, u8* actor) {
     if ((*(u32*)(actor + 0xf4) & 1) == 0) {
         u8* g = (u8*)gGameContext;

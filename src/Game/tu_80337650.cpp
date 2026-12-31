@@ -586,12 +586,12 @@ extern "C" void fn_80338570(u8* self) {
     *(s32*)(self + 0x23c) = 0;
     *(JGeometry::TVec3f*)(self + 0x26c) = *(JGeometry::TVec3f*)(self + 0x24);
     globals = gGameContext;
-    *(u32*)(globals + 0xb4) = *(u32*)(globals + 0xb4) * 0x19660d + 0x3c6ef35f;
-    rnd.bits = (*(u32*)(globals + 0xb4) >> 9) | 0x3f800000;
+    *(u32*)(globals + GAME_RNG_SEED) = *(u32*)(globals + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+    rnd.bits = (*(u32*)(globals + GAME_RNG_SEED) >> 9) | 0x3f800000;
     *(f32*)(self + 0xc) = *(f32*)(self + 0xc) + (f32)((s32)(7.0f * (rnd.f - 1.0f)) - 3);
     globals = gGameContext;
-    *(u32*)(globals + 0xb4) = *(u32*)(globals + 0xb4) * 0x19660d + 0x3c6ef35f;
-    rnd.bits = (*(u32*)(globals + 0xb4) >> 9) | 0x3f800000;
+    *(u32*)(globals + GAME_RNG_SEED) = *(u32*)(globals + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+    rnd.bits = (*(u32*)(globals + GAME_RNG_SEED) >> 9) | 0x3f800000;
     *(f32*)(self + 0x10) = *(f32*)(self + 0x10) + (f32)((s32)(7.0f * (rnd.f - 1.0f)) - 3);
     *(JGeometry::TVec3f*)(self + 0x24) = *(JGeometry::TVec3f*)(self + 0xc);
     *(s32*)(self + 0x238) = 0;
