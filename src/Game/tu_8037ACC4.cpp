@@ -1,17 +1,13 @@
 #include "types.h"
 
 
-extern void* lbl_80557E40;
-extern void* lbl_80558260;
-extern void* lbl_80558268;
-extern void* lbl_80558098;
-extern void* lbl_804CA240[];
+extern void* lbl_804AE9B0[];
 extern void* gGameContext[2];
 extern void* gCollectMenu;
 extern void* lbl_8053AF48;
 extern void* lbl_8053AD70;
-extern "C" void fn_8044AA04(void*);
-extern "C" void fn_8044CD80(void*);
+extern "C" void CollectMenu_Create(void*);
+extern "C" void fn_80454DEC(void*);
 void operator delete(void*);
 void* operator new(unsigned long);
 
@@ -19,100 +15,99 @@ typedef void (*DtorFn)(void*, s32);
 struct VObj {
     void** vtbl;
 };
-struct Obj8044AA04 {
-    Obj8044AA04() { fn_8044AA04(this); }
+struct CollectMenuObj {
+    CollectMenuObj() { CollectMenu_Create(this); }
     u8 pad[0x188];
 };
-struct Obj8044CD80 {
-    Obj8044CD80() { fn_8044CD80(this); }
+struct Obj80454DEC {
+    Obj80454DEC() { fn_80454DEC(this); }
     u8 pad[0x5c];
 };
 struct VBase {
     virtual ~VBase();
 };
-extern "C" void fn_80444988(void*);
-extern "C" u32 fn_80444980(void*);
+extern "C" void fn_8044CB08(void*);
+extern "C" u32 fn_8044CB00(void*);
 extern "C" u32 fn_8037ACC4(void)
 {
-    if (*((u8*)lbl_80557E40 + 0x7f) != 0) {
-        return fn_80444980(lbl_80558260);
+    if (*((u8*)gGameContext[0] + 0x7f) != 0) {
+        return fn_8044CB00(gCollectMenu);
     }
     return 0;
 }
 
 extern "C" void fn_8037AD00(void)
 {
-    if (*((u8*)lbl_80557E40 + 0x7f) != 0) {
-        fn_80444988(lbl_80558260);
+    if (*((u8*)gGameContext[0] + 0x7f) != 0) {
+        fn_8044CB08(gCollectMenu);
     }
 }
 
-extern "C" u32 fn_80445110(void*);
+extern "C" u32 fn_8044D290(void*);
 extern "C" u32 fn_8037AD34(void)
 {
-    if (*((u8*)lbl_80557E40 + 0x7f) != 0) {
-        return fn_80445110(lbl_80558260);
+    if (*((u8*)gGameContext[0] + 0x7f) != 0) {
+        return fn_8044D290(gCollectMenu);
     }
     return 0;
 }
 
-extern "C" void fn_80445118(void*);
+extern "C" void fn_8044D298(void*);
 extern "C" void fn_8037AD70(void)
 {
-    if (*((u8*)lbl_80557E40 + 0x7f) != 0) {
-        fn_80445118(lbl_80558260);
+    if (*((u8*)gGameContext[0] + 0x7f) != 0) {
+        fn_8044D298(gCollectMenu);
     }
 }
 
-extern "C" void fn_80445714(void*);
+extern "C" void fn_8044D894(void*);
 extern "C" void fn_8037ADA4(void)
 {
-    if (*((u8*)lbl_80557E40 + 0x7f) != 0) {
-        fn_80445714(lbl_80558260);
+    if (*((u8*)gGameContext[0] + 0x7f) != 0) {
+        fn_8044D894(gCollectMenu);
     }
 }
 
 extern "C" u8 fn_8037ADD8(void)
 {
-    if (*((u8*)lbl_80557E40 + 0x7f) != 0) {
-        return ((u8*)lbl_80558260)[0x13f];
+    if (*((u8*)gGameContext[0] + 0x7f) != 0) {
+        return ((u8*)gCollectMenu)[0x13f];
     }
-    return ((u8*)lbl_80558268)[0x54];
+    return ((u8*)lbl_8053AF48)[0x54];
 }
 
 extern "C" void fn_8037AE00(void)
 {
-    if (*((u8*)lbl_80557E40 + 0x7f) != 0) {
-        *((u8*)lbl_80558260 + 0x13f) = 0;
+    if (*((u8*)gGameContext[0] + 0x7f) != 0) {
+        *((u8*)gCollectMenu + 0x13f) = 0;
     } else {
-        *((u8*)lbl_80558268 + 0x54) = 0;
+        *((u8*)lbl_8053AF48 + 0x54) = 0;
     }
 }
 
 extern "C" void fn_8037AE30(void)
 {
-    if (*((u8*)lbl_80557E40 + 0x7f) != 0) {
-        *((u8*)lbl_80558260 + 0x13f) = 1;
+    if (*((u8*)gGameContext[0] + 0x7f) != 0) {
+        *((u8*)gCollectMenu + 0x13f) = 1;
     } else {
-        *((u8*)lbl_80558268 + 0x54) = 1;
+        *((u8*)lbl_8053AF48 + 0x54) = 1;
     }
 }
 
-extern "C" void* lbl_80558098;
-extern "C" u32 fn_804474E4(void);
-extern "C" u32 fn_8044BA8C(void);
-extern "C" u32 fn_80447500(void*);
-extern "C" u32 fn_8044BAA8(void*);
-extern "C" void fn_8044A28C(void*);
-extern "C" void fn_8044C994(void*);
+extern "C" u32 fn_8044F664(void);
+extern "C" u32 fn_80453AF8(void);
+extern "C" u32 fn_8044F680(void*);
+extern "C" u32 fn_80453B14(void*);
+extern "C" void fn_80452308(void*);
+extern "C" void fn_80454A00(void*);
 extern "C" u32 fn_8037AE60(void)
 {
     u32 ret;
-    if (lbl_80558098 != NULL) {
-        if (*((u8*)lbl_80557E40 + 0x7f) != 0) {
-            ret = fn_804474E4();
+    if (lbl_8053AD70 != NULL) {
+        if (*((u8*)gGameContext[0] + 0x7f) != 0) {
+            ret = fn_8044F664();
         } else {
-            ret = fn_8044BA8C();
+            ret = fn_80453AF8();
         }
     } else {
         ret = 9;
@@ -120,10 +115,6 @@ extern "C" u32 fn_8037AE60(void)
     return ret;
 }
 
-extern "C" u32 fn_8044F680(void*);
-extern "C" u32 fn_80453B14(void*);
-extern "C" u32 fn_8044F664(void);
-extern "C" u32 fn_80453AF8(void);
 extern "C" void* gGameContext[2];
 #pragma global_optimizer off
 extern "C" int fn_8037AEAC(void* self_) {
@@ -140,28 +131,26 @@ extern "C" int fn_8037AEAC(void* self_) {
     return ret;
 }
 #pragma global_optimizer reset
-extern "C" void fn_8044A24C(void*);
+extern "C" void fn_804522C8(void*);
 extern "C" void fn_8037AF4C(void)
 {
-    if (*((u8*)lbl_80557E40 + 0x7f) != 0) {
-        fn_8044A24C(lbl_80558260);
+    if (*((u8*)gGameContext[0] + 0x7f) != 0) {
+        fn_804522C8(gCollectMenu);
     }
 }
 
 extern "C" void fn_8037AF80(void)
 {
-    if (*((u8*)lbl_80557E40 + 0x7f) != 0) {
-        fn_8044A28C(lbl_80558260);
+    if (*((u8*)gGameContext[0] + 0x7f) != 0) {
+        fn_80452308(gCollectMenu);
     } else {
-        fn_8044C994(lbl_80558268);
+        fn_80454A00(lbl_8053AF48);
     }
 }
 
-extern "C" void fn_8044A2D4(void*);
-extern "C" void fn_8044CA00(void*);
+extern "C" void fn_80452350(void*);
+extern "C" void ContinueMenu_Reset(void*);
 extern void* gGameContext[2];
-extern "C" void fn_80452350(void* subObj);
-extern "C" void ContinueMenu_Reset(void* subObj);
 extern "C" void fn_8037AFC0(void* this_) {
     if (*(u8*)((char*)gGameContext[0] + 0x7f) != 0) {
         fn_80452350(*(void**)((char*)this_ + 0x4));
@@ -173,7 +162,7 @@ extern "C" void fn_8037AFC0(void* this_) {
 extern "C" void* fn_8037B000(VBase** self, s16 flag)
 {
     if (self != NULL) {
-        *(void**)self = lbl_804CA240;
+        *(void**)self = lbl_804AE9B0;
         if (self[1] != NULL) {
             delete self[1];
             self[1] = NULL;
@@ -182,7 +171,7 @@ extern "C" void* fn_8037B000(VBase** self, s16 flag)
             delete self[2];
             self[2] = NULL;
         }
-        lbl_80558098 = NULL;
+        lbl_8053AD70 = NULL;
         if (flag > 0) {
             operator delete(self);
         }
@@ -192,15 +181,15 @@ extern "C" void* fn_8037B000(VBase** self, s16 flag)
 
 extern "C" void* fn_8037B0B8(void** self)
 {
-    self[0] = lbl_804CA240;
-    lbl_80558098 = self;
+    self[0] = lbl_804AE9B0;
+    lbl_8053AD70 = self;
     self[1] = NULL;
     self[2] = NULL;
     *((u8*)self + 0xc) = 0;
-    if (*((u8*)lbl_80557E40 + 0x7f) != 0) {
-        self[1] = new Obj8044AA04;
+    if (*((u8*)gGameContext[0] + 0x7f) != 0) {
+        self[1] = new CollectMenuObj;
     } else {
-        self[2] = new Obj8044CD80;
+        self[2] = new Obj80454DEC;
     }
     return self;
 }
