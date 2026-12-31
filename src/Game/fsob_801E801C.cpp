@@ -548,10 +548,10 @@ extern "C" void Fsob_DrawBasePass(FsobPath* path) {
         steps = (s32)(u8)(1.0f + *(f32*)(p + 0x3b4));
         s32 first = *(u8*)(p + 0x3b0) * 32 + steps * 2 + 2;
         GXBegin((GXPrimitive)0x98, GX_VTXFMT0, first);
+        u8 end = *(u8*)(p + 0x3b0);
         f32 startX = *(f32*)(p + 0x2b0);
         pos.set(startX, *(f32*)(p + 0x2b4));
         s32 emitted = 0;
-        u8 end = *(u8*)(p + 0x3b0);
         for (u8 seg = 0; seg <= end; seg++) {
             for (u8 step = 1; step <= 16; step++) {
                 JGeometry::TVec2<f32> pt;
@@ -607,7 +607,7 @@ extern "C" void Fsob_DrawBasePass(FsobPath* path) {
             for (u8 step = 1; step <= 16; step++) {
                 if (seg <= start && step < begin) continue;
                 JGeometry::TVec2<f32> pt;
-                fsobCalcPointRaw2(self, seg, step, &pt);
+                fsobCalcPoint(self, seg, step, &pt);
                 f32 x = pt.x;
                 f32 y = pt.y;
                 f32 dx = x - pos.x;
@@ -636,13 +636,13 @@ extern "C" void Fsob_DrawBasePass(FsobPath* path) {
         }
     } else {
         GXBegin((GXPrimitive)0x98, GX_VTXFMT0, count);
+        s32 end = *(u8*)(p + 0x2ad) - 1;
         f32 startX = *(f32*)(p + 0x2b0);
         pos.set(startX, *(f32*)(p + 0x2b4));
-        s32 end = *(u8*)(p + 0x2ad) - 1;
         for (u8 seg = 0; seg < end; seg++) {
             for (u8 step = 1; step <= 16; step++) {
                 JGeometry::TVec2<f32> pt;
-                fsobCalcPointRaw2(self, seg, step, &pt);
+                fsobCalcPointRaw3(self, seg, step, &pt);
                 f32 x = pt.x;
                 f32 y = pt.y;
                 f32 dx = x - pos.x;

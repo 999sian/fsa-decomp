@@ -1911,7 +1911,7 @@ static inline void THPIDCTRow(register const s16* in, register const f32* quant,
         lwz ac23, 4(in)
         lhz ac1, 2(in)
     }
-    if (!(ac67 | ac45)) {
+    if (!(ac45 | ac67)) {
         // Start the DC fill while testing AC terms. Nonconstant rows
         // overwrite all four pairs with the butterfly results below.
         asm {
@@ -2147,8 +2147,8 @@ static void THPIDCTLine(const f32* x, int stride, f32 bias, f32* out) {
 #endif
 
 static inline void THPIDCTRows(const s16* block, f32 root2, f32 cosine, f32 low, f32 high) {
-    const f32* quant = (const f32*)sTHPQuantTable;
     f32* work = lbl_8052A9A0;
+    const f32* quant = (const f32*)sTHPQuantTable;
     for (int i = 0; i < 8; ++i) {
 #ifdef __MWERKS__
         THPIDCTRow(block, quant, work, root2, cosine, low, high);
@@ -2415,7 +2415,12 @@ fast_done:
     buf=__rlwimi(code<<27,buf,31,1,31);
     maxCode=(s32*)(tab+0x58);
     len=5;
-    do {code=buf>>(31-len); ++maxCode; ++len;} while((s32)code>*maxCode);
+    do {
+        s32 shift = 31 - len;
+        code = buf >> shift;
+        ++maxCode;
+        ++len;
+    } while ((s32)code > *maxCode);
     *(s32*)(info+0x6a4)=len;
 slow_return:
     {
@@ -2437,11 +2442,18 @@ slow_return:
    len=5;
    s32 byteOff=20;
    s32 limit;
-   do {code=buf>>(31-len);limit=*(s32*)(tab+0x48+byteOff);++len;byteOff+=4;} while((s32)code>limit);
+   do {
+       s32 shift = 31 - len;
+       code = buf >> shift;
+       limit = *(s32*)(tab + 0x48 + byteOff);
+       ++len;
+       byteOff += 4;
+   } while ((s32)code > limit);
    *(s32*)(info+0x6a4)=len+1;
    goto slow_return;
   }
-  code=buf & ~(0xffffffffU<<(33-cnt));
+  u32 mask = 0xffffffffU << (THP_BIT_BUFFER_EMPTY - cnt);
+  code = buf & ~mask;
   maxCode=(s32*)(tab+0x44);
   p=*(u32**)(info+0x69c);
   len=33-cnt;
@@ -2597,11 +2609,11 @@ one_bit:
 split_code:
   code=cw & ~(0xffffffffU<<(33-cnt));
   p=*(u32* volatile*)(info+0x69c);
-  len=33-cnt;
-  maxCode=(s32*)(tab+0x44);
-  cw=*++p;
-  maxCode += len;
-  len++;
+  s32 remaining = THP_BIT_BUFFER_EMPTY - cnt;
+  len = remaining + 1;
+  maxCode = table->maxCode;
+  cw = *++p;
+  maxCode += remaining;
   code=__rlwimi(code<<1,cw,1,31,31);
   *(u32**)(info+0x69c)=p;
   s32 limit=*++maxCode;

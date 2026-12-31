@@ -300,13 +300,11 @@ extern "C" void fn_8031A6A4(char* self) {
                         if(id<0) break;
                         u8* other=ActorPool_GetByHandle(GetActorPool(),id);
                         if(!other) continue;
-                        JGeometry::TVec2f delta;
-                        delta.y = *(f32*)(self+0x10);
-                        delta.y -= *(f32*)(self+0x14);
-                        delta.x = *(f32*)(self+0xc);
-                        delta.x -= *(f32*)(other+0xc);
-                        delta.y -= *(f32*)(other+0x10);
-                        f32 len = hnryDistance(delta.x, delta.y);
+                        f32 y = *(f32*)(self + 0x10);
+                        y -= *(f32*)(self + 0x14);
+                        f32 dx = *(f32*)(self + 0xc) - *(f32*)(other + 0xc);
+                        f32 dy = y - *(f32*)(other + 0x10);
+                        f32 len = hnryDistance(dx, dy);
                         if(len<lbl_8054192C) { near=true;break; }
                     }
                     JGeometry::TVec3f toPlayer;

@@ -1357,8 +1357,8 @@ const GXColor& clr = (grid->colors[grid->current] + baseRow + x)[1];
 py = grid->originY + pos.y;
 f32 px = pos.x + grid->originX;
 f32 pz = pos.z + oz;
-red = clr.r; alpha = clr.a; green = clr.g; blue = clr.b;
-GXPosition3f32(px, oz + py, pz); GXColor4u8(red, green, blue, alpha); GXTexCoord2f32(u + unitU, v); GXTexCoord2f32(nextS, t);
+s32 cornerRed = clr.r; s32 cornerAlpha = clr.a; s32 cornerGreen = clr.g; blue = clr.b;
+GXPosition3f32(px, oz + py, pz); GXColor4u8(cornerRed, cornerGreen, blue, cornerAlpha); GXTexCoord2f32(u + unitU, v); GXTexCoord2f32(nextS, t);
 }
 {
 const Vec& pos = (grid->positions[grid->current] + baseRow + x)[66];
@@ -3281,7 +3281,7 @@ extern "C" void SpriteMgr_UpdateWarpGrid(u8* this_) {
                 v++;
                 for (s32 j = 1; j < *(s32*)(this_ + 0x2380); j++, v++) {
                     JGeometry::TVec3<f32> point(v->x, v->y, 0.0f), delta;
-                    delta.sub(point, center);
+                    JMathInlineVEC::PSVECSubtract(&point, &center, &delta);
                     if (delta.dot(e.direction) > 0.0f) {
                         side = WarpLineDistance802F(point, line1);
                         if (side < width) {

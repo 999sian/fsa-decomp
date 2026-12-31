@@ -2,7 +2,7 @@
   "version": "G4SE01",
   "source": "build/G4SE01/report.json (fresh build)",
   "measures": {
-    "fuzzy_match_percent": 99.961555,
+    "fuzzy_match_percent": 99.96263,
     "total_code": 4442032,
     "matched_code": 4387512,
     "matched_code_percent": 98.77264,
@@ -24,7 +24,7 @@
       "id": "game",
       "name": "Game Code",
       "measures": {
-        "fuzzy_match_percent": 99.95223,
+        "fuzzy_match_percent": 99.953575,
         "total_code": 3570768,
         "matched_code": 3516248,
         "matched_code_percent": 98.47315,
