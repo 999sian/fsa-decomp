@@ -14,19 +14,9 @@ struct FsaResourceManager {
 };
 
 extern "C" void Map_DrawSpriteFrame(void*, void*, void*, s32, f32, f32, DrawRec*);
-extern "C" s32 lbl_80472240[];
-extern f32 lbl_80542710;
-extern f32 lbl_80542714;
-extern f32 lbl_80542718;
-extern f32 lbl_8054271C;
 extern u8* gGraphicsMgr;
-
-
-extern "C" char lbl_804ACC68[];
 extern u8* gGameContext;
-extern const f32 lbl_80542720;
-extern const f32 lbl_80542724;
-extern const f32 lbl_80542728;
+extern "C" void* lbl_804ACC68[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" Actor* fn_803536C4(Actor* p, s16 n) {
     if (p) {
@@ -58,28 +48,28 @@ extern "C" void Tutl_Draw(u8* p) {
         switch (self->mTopKind) {
         case 2:
         case 3:
-            pos.y += lbl_80542714;
+            pos.y += 3.0f;
             break;
         case 4:
         case 5:
         case 6:
         case 7:
-            pos.y += lbl_80542718;
+            pos.y += 13.0f;
             break;
         }
         switch (self->mBodyFrame) {
         case 1:
         case 3:
-            pos.y += lbl_8054271C;
+            pos.y += 1.5f;
             break;
         case 2:
-            pos.y += lbl_80542710;
+            pos.y += 2.5f;
             break;
         }
         image = self->mTopFrame + topImages[self->mTopKind];
         if (self->mRoom < TUTL_GBA_ROOM) {
             void* sprites = (*(FsaResourceManager**)(gGameContext + GAME_UI_ARCHIVE))->getResource('SOB ', resourceName);
-            Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), &pos, sprites, image, lbl_80542720, lbl_80542720, &rec);
+            Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), &pos, sprites, image, 1.0f, 1.0f, &rec);
         }
     }
     switch (self->mColor) {
@@ -99,13 +89,13 @@ extern "C" void Tutl_Draw(u8* p) {
     image = bodyImages[self->mBodyFrame] + TUTL_BODY_FIRST_IMAGE;
     if (self->mRoom < TUTL_GBA_ROOM) {
         void* sprites = (*(FsaResourceManager**)(gGameContext + GAME_UI_ARCHIVE))->getResource('SOB ', resourceName);
-        Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), &self->mPos, sprites, image, lbl_80542720, lbl_80542720, &rec);
+        Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), &self->mPos, sprites, image, 1.0f, 1.0f, &rec);
     }
 }
 #pragma opt_propagation reset
 extern "C" void fn_80353A50(u8* p) {
     ((JGeometry::TVec3f*)(p + 0xc))->add(*(JGeometry::TVec3f*)(p + 0x3c));
-    if (*(f32*)(p + 0x254) - lbl_80542724 > *(f32*)(p + 0xc)) {
+    if (*(f32*)(p + 0x254) - 32.0f > *(f32*)(p + 0xc)) {
         ((Actor*)p)->detach();
     }
     *(s32*)(p + 0x234) -= 1;
@@ -123,7 +113,7 @@ extern "C" void fn_80353A50(u8* p) {
             u8* rng = gGameContext;
             *(u32*)(rng + GAME_RNG_SEED) = *(u32*)(rng + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
             u32 bits = (*(u32*)(rng + GAME_RNG_SEED) >> 9) | 0x3f800000;
-            *(s32*)(p + 0x240) = (s32)(lbl_80542728 * (*(f32*)&bits - lbl_80542720)) + 0x3c;
+            *(s32*)(p + 0x240) = (s32)(60.0f * (*(f32*)&bits - 1.0f)) + 0x3c;
         } else {
             *(s32*)(p + 0x240) = 2;
         }
@@ -147,4 +137,34 @@ extern "C" void fn_80353B98(u8* p) {
     }
     *(s32*)(p + 0x230) = 0;
 }
+
+extern "C" {
+void v02__5ActorFv();
+void v04__5ActorFv();
+void v05__5ActorFv();
+void v07__5ActorFv();
+void v08__5ActorFv();
+void v09__5ActorFv();
+void v10__5ActorFUlUl();
+void v11__5ActorFv();
+void v12__5ActorFv();
+void v13__5ActorFv();
+void v14__5ActorFv();
+void v15__5ActorFv();
+void v16__5ActorFv();
+void v17__5ActorFiPf();
+void v18__5ActorFiPf();
+
+void* lbl_804ACC68[] = {
+    0, 0,
+    (void*)fn_803536C4, (void*)fn_80353B98, (void*)v02__5ActorFv,
+    (void*)fn_80353A50, (void*)v04__5ActorFv, (void*)v05__5ActorFv,
+    (void*)Tutl_Draw, (void*)v07__5ActorFv, (void*)v08__5ActorFv,
+    (void*)v09__5ActorFv, (void*)v10__5ActorFUlUl, (void*)v11__5ActorFv,
+    (void*)v12__5ActorFv, (void*)v13__5ActorFv, (void*)v14__5ActorFv,
+    (void*)v15__5ActorFv, (void*)v16__5ActorFv, (void*)v17__5ActorFiPf,
+    (void*)v18__5ActorFiPf,
+};
+}
+
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

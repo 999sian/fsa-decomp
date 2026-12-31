@@ -17,11 +17,8 @@ extern "C" int GetPlayerRoom(int idx);
 extern "C" u16 getMapCellType(void*, s32);
 extern "C" s32 SpawnParticleEffect(s32 id, void* pos, s32 type, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void UpdateEmitterPosition(void* obj, void* p, s32 a, s32 b, s32 c);
-extern const f32 lbl_805401F0;
-extern const f32 lbl_805401F4;
-extern const f32 lbl_80540200;
 
-static f32 fnDist(char* p, Vec* dst) {
+static inline f32 fnDist(char* p, Vec* dst) {
     JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)(p + 8);
     JMathInlineVEC::PSVECSubtract(&pos, (Vec*)(p + 0x14), &pos);
     *(JGeometry::TVec3<f32>*)dst = *(JGeometry::TVec3<f32>*)&pos;
@@ -41,7 +38,6 @@ struct PlayerSpriteRes64998 {
 };
 extern "C" char* gGameContext;
 extern "C" u8* gGraphicsMgr;
-extern char lbl_8046B960[];
 #pragma pool_data on
 static const char sEnemyGcSob[] = "enemy_gc_sob.bin";
 static const char sPlayerSob[] = "player_sob.bin";
@@ -98,7 +94,132 @@ static inline void drawShadow64998(s32 room, void* pos, f32 size, GXColor color)
     LightRenderer_DrawShadow(*(void**)(gGraphicsMgr+0x2c), room, pos, color, size);
 }
 extern "C" void Actor_SyncSpriteToGba(s32,s32,void*,s32,s32,s32,s32,s32,s32,s32);
-extern const f32 lbl_805401F8,lbl_805401FC,lbl_80540204,lbl_80540208,lbl_8054020C;
+// MWCC emits deferred functions in reverse definition order.
+#pragma defer_codegen on
+extern "C" void fn_80265DB0(char* p)
+{
+ unsigned short v=*(unsigned short*)(p+0x3c4);
+ if(v==0x122 || (v>=0xb7 && v<0xbd) || *(int*)(p+0x3b4)>8) {
+  *(unsigned char*)(p+0xca1)=0;return;
+ }
+ if(*(int*)(p+0x3b4)==8) {
+  *(unsigned char*)(p+0xca1)=0xff;return;
+ }
+ if(Player_HasCarryAttachment(p)!=0) {
+  int n=*(int*)(p+0xd70);
+  if(n<0 || GetPlayerRoom(n)!=8) {
+   if(*(unsigned char*)(p+0xca1)>=8) {
+    *(unsigned char*)(p+0xca1)-=8;return;
+   }
+   *(unsigned char*)(p+0xca1)=0;return;
+  }
+ }
+ if(*(unsigned char*)(p+0xca1)<=0xf7) {
+  *(unsigned char*)(p+0xca1)+=8;return;
+ }
+ *(unsigned char*)(p+0xca1)=0xff;
+}
+
+extern "C" void fn_80265D8C(char* p)
+{
+    unsigned char v = *(unsigned char*)(p + 0xca0);
+    if (v <= 0xf7) {
+        *(unsigned char*)(p + 0xca0) = v + 8;
+        return;
+    }
+    *(unsigned char*)(p + 0xca0) = 0xff;
+}
+
+extern "C" void fn_80265D68(char* p)
+{
+    unsigned char v = *(unsigned char*)(p + 0xca0);
+    if (v >= 8) {
+        *(unsigned char*)(p + 0xca0) = v - 8;
+        return;
+    }
+    *(unsigned char*)(p + 0xca0) = 0;
+}
+
+// Animates what the ground does around a player's feet: the cover sprite moves on only while the player moves or
+// changes picture (and is held for a few frames after), the water ripple always. Wading through shallow water also
+// makes a splash, which is left to die out once the player stops, leaves the water or is off the ground.
+extern "C" void Player_UpdateFeetEffects(char* player)
+{
+    Vec coverMove;
+    Vec splashMove;
+    if (*(unsigned short*)(player + FEET_PLAYER_SPRITE) != *(unsigned short*)(player + FEET_PLAYER_PREV_SPRITE) ||
+        fnDist(player, &coverMove) > 0.5f) {
+        *(int*)(player + FEET_COVER_FRAME) = *(int*)(player + FEET_COVER_FRAME) + 1;
+        if (*(int*)(player + FEET_COVER_FRAME) >= FEET_COVER_CYCLE) {
+            *(int*)(player + FEET_COVER_FRAME) = 0;
+        }
+        *(int*)(player + FEET_COVER_HOLD_TIMER) = FEET_COVER_HOLD_FRAMES;
+        goto pickSprites;
+    }
+    if (*(int*)(player + FEET_COVER_HOLD_TIMER) > 0) {
+        *(int*)(player + FEET_COVER_HOLD_TIMER) = *(int*)(player + FEET_COVER_HOLD_TIMER) - 1;
+    } else {
+        *(int*)(player + FEET_COVER_FRAME) = 0;
+    }
+pickSprites:
+    {
+        int frame = *(int*)(player + FEET_COVER_FRAME);
+        if (frame < 1 * FEET_COVER_PICTURE_FRAMES) {
+            *(short*)(player + FEET_COVER_SPRITE) = FEET_COVER_PICTURE_0;
+        } else if (frame < 2 * FEET_COVER_PICTURE_FRAMES) {
+            *(short*)(player + FEET_COVER_SPRITE) = FEET_COVER_PICTURE_1;
+        } else if (frame < 3 * FEET_COVER_PICTURE_FRAMES) {
+            *(short*)(player + FEET_COVER_SPRITE) = FEET_COVER_PICTURE_2;
+        } else {
+            *(short*)(player + FEET_COVER_SPRITE) = FEET_COVER_PICTURE_1;
+        }
+    }
+    *(int*)(player + FEET_RIPPLE_FRAME) = *(int*)(player + FEET_RIPPLE_FRAME) + 1;
+    if (*(int*)(player + FEET_RIPPLE_FRAME) >= FEET_RIPPLE_CYCLE) {
+        *(int*)(player + FEET_RIPPLE_FRAME) = 0;
+    }
+    {
+        int frame = *(int*)(player + FEET_RIPPLE_FRAME);
+        if (frame < 1 * FEET_RIPPLE_PICTURE_FRAMES) {
+            *(short*)(player + FEET_RIPPLE_SPRITE) = FEET_RIPPLE_PICTURE_0;
+        } else if (frame < 2 * FEET_RIPPLE_PICTURE_FRAMES) {
+            *(short*)(player + FEET_RIPPLE_SPRITE) = FEET_RIPPLE_PICTURE_1;
+        } else if (frame < 3 * FEET_RIPPLE_PICTURE_FRAMES) {
+            *(short*)(player + FEET_RIPPLE_SPRITE) = FEET_RIPPLE_PICTURE_2;
+        } else {
+            *(short*)(player + FEET_RIPPLE_SPRITE) = FEET_RIPPLE_PICTURE_1;
+        }
+    }
+    if (*(f32*)(player + FEET_HEIGHT) <= 0.0f &&
+        getMapCellType(player + FEET_POSITION, *(int*)(player + FEET_ROOM)) == FEET_SPLASH_TILE) {
+        if (*(unsigned short*)(player + FEET_PLAYER_SPRITE) != *(unsigned short*)(player + FEET_PLAYER_PREV_SPRITE) ||
+            fnDist(player, &splashMove) > 0.5f) {
+            goto splash;
+        }
+        goto stopSplash;
+    }
+    goto stopSplash;
+splash:
+    if (*(unsigned int*)(player + FEET_SPLASH_EMITTER) == 0) {
+        *(int*)(player + FEET_SPLASH_EMITTER) = SpawnParticleEffect(*(int*)(player + FEET_ROOM), player + FEET_POSITION,
+                                                                    FEET_SPLASH_PARTICLE, 0, 0, 0, 0, 1, 1.0f);
+    } else {
+        unsigned int emitter = *(unsigned int*)(player + FEET_SPLASH_EMITTER);
+        UpdateEmitterPosition((void*)emitter, player + FEET_POSITION, 0, 0, 1);
+    }
+    goto end;
+stopSplash:
+    {
+        unsigned int emitter = *(unsigned int*)(player + FEET_SPLASH_EMITTER);
+        if (emitter != 0) {
+            *(u32*)(emitter + FEET_EMITTER_FLAGS) |= FEET_EMITTER_STOP_EMITTING;
+            *(int*)(emitter + FEET_EMITTER_MAX_FRAME) = 1;
+            *(int*)(player + FEET_SPLASH_EMITTER) = 0;
+        }
+    }
+end:;
+}
+
 extern "C" void fn_80264998(char* p) {
     u8* self=(u8*)p;
     if(!self[0xcac])return;
@@ -241,130 +362,8 @@ extern "C" void fn_80264998(char* p) {
         }
     }
 }
-// Animates what the ground does around a player's feet: the cover sprite moves on only while the player moves or
-// changes picture (and is held for a few frames after), the water ripple always. Wading through shallow water also
-// makes a splash, which is left to die out once the player stops, leaves the water or is off the ground.
-extern "C" void Player_UpdateFeetEffects(char* player)
-{
-    Vec coverMove;
-    Vec splashMove;
-    if (*(unsigned short*)(player + FEET_PLAYER_SPRITE) != *(unsigned short*)(player + FEET_PLAYER_PREV_SPRITE) ||
-        fnDist(player, &coverMove) > lbl_80540200) {
-        *(int*)(player + FEET_COVER_FRAME) = *(int*)(player + FEET_COVER_FRAME) + 1;
-        if (*(int*)(player + FEET_COVER_FRAME) >= FEET_COVER_CYCLE) {
-            *(int*)(player + FEET_COVER_FRAME) = 0;
-        }
-        *(int*)(player + FEET_COVER_HOLD_TIMER) = FEET_COVER_HOLD_FRAMES;
-        goto pickSprites;
-    }
-    if (*(int*)(player + FEET_COVER_HOLD_TIMER) > 0) {
-        *(int*)(player + FEET_COVER_HOLD_TIMER) = *(int*)(player + FEET_COVER_HOLD_TIMER) - 1;
-    } else {
-        *(int*)(player + FEET_COVER_FRAME) = 0;
-    }
-pickSprites:
-    {
-        int frame = *(int*)(player + FEET_COVER_FRAME);
-        if (frame < 1 * FEET_COVER_PICTURE_FRAMES) {
-            *(short*)(player + FEET_COVER_SPRITE) = FEET_COVER_PICTURE_0;
-        } else if (frame < 2 * FEET_COVER_PICTURE_FRAMES) {
-            *(short*)(player + FEET_COVER_SPRITE) = FEET_COVER_PICTURE_1;
-        } else if (frame < 3 * FEET_COVER_PICTURE_FRAMES) {
-            *(short*)(player + FEET_COVER_SPRITE) = FEET_COVER_PICTURE_2;
-        } else {
-            *(short*)(player + FEET_COVER_SPRITE) = FEET_COVER_PICTURE_1;
-        }
-    }
-    *(int*)(player + FEET_RIPPLE_FRAME) = *(int*)(player + FEET_RIPPLE_FRAME) + 1;
-    if (*(int*)(player + FEET_RIPPLE_FRAME) >= FEET_RIPPLE_CYCLE) {
-        *(int*)(player + FEET_RIPPLE_FRAME) = 0;
-    }
-    {
-        int frame = *(int*)(player + FEET_RIPPLE_FRAME);
-        if (frame < 1 * FEET_RIPPLE_PICTURE_FRAMES) {
-            *(short*)(player + FEET_RIPPLE_SPRITE) = FEET_RIPPLE_PICTURE_0;
-        } else if (frame < 2 * FEET_RIPPLE_PICTURE_FRAMES) {
-            *(short*)(player + FEET_RIPPLE_SPRITE) = FEET_RIPPLE_PICTURE_1;
-        } else if (frame < 3 * FEET_RIPPLE_PICTURE_FRAMES) {
-            *(short*)(player + FEET_RIPPLE_SPRITE) = FEET_RIPPLE_PICTURE_2;
-        } else {
-            *(short*)(player + FEET_RIPPLE_SPRITE) = FEET_RIPPLE_PICTURE_1;
-        }
-    }
-    if (*(f32*)(player + FEET_HEIGHT) <= lbl_805401F0 &&
-        getMapCellType(player + FEET_POSITION, *(int*)(player + FEET_ROOM)) == FEET_SPLASH_TILE) {
-        if (*(unsigned short*)(player + FEET_PLAYER_SPRITE) != *(unsigned short*)(player + FEET_PLAYER_PREV_SPRITE) ||
-            fnDist(player, &splashMove) > lbl_80540200) {
-            goto splash;
-        }
-        goto stopSplash;
-    }
-    goto stopSplash;
-splash:
-    if (*(unsigned int*)(player + FEET_SPLASH_EMITTER) == 0) {
-        *(int*)(player + FEET_SPLASH_EMITTER) = SpawnParticleEffect(*(int*)(player + FEET_ROOM), player + FEET_POSITION,
-                                                                    FEET_SPLASH_PARTICLE, 0, 0, 0, 0, 1, lbl_805401F4);
-    } else {
-        unsigned int emitter = *(unsigned int*)(player + FEET_SPLASH_EMITTER);
-        UpdateEmitterPosition((void*)emitter, player + FEET_POSITION, 0, 0, 1);
-    }
-    goto end;
-stopSplash:
-    {
-        unsigned int emitter = *(unsigned int*)(player + FEET_SPLASH_EMITTER);
-        if (emitter != 0) {
-            *(u32*)(emitter + FEET_EMITTER_FLAGS) |= FEET_EMITTER_STOP_EMITTING;
-            *(int*)(emitter + FEET_EMITTER_MAX_FRAME) = 1;
-            *(int*)(player + FEET_SPLASH_EMITTER) = 0;
-        }
-    }
-end:;
-}
 
-extern "C" void fn_80265D68(char* p)
-{
-    unsigned char v = *(unsigned char*)(p + 0xca0);
-    if (v >= 8) {
-        *(unsigned char*)(p + 0xca0) = v - 8;
-        return;
-    }
-    *(unsigned char*)(p + 0xca0) = 0;
-}
-
-extern "C" void fn_80265D8C(char* p)
-{
-    unsigned char v = *(unsigned char*)(p + 0xca0);
-    if (v <= 0xf7) {
-        *(unsigned char*)(p + 0xca0) = v + 8;
-        return;
-    }
-    *(unsigned char*)(p + 0xca0) = 0xff;
-}
-
-extern "C" void fn_80265DB0(char* p)
-{
- unsigned short v=*(unsigned short*)(p+0x3c4);
- if(v==0x122 || (v>=0xb7 && v<0xbd) || *(int*)(p+0x3b4)>8) {
-  *(unsigned char*)(p+0xca1)=0;return;
- }
- if(*(int*)(p+0x3b4)==8) {
-  *(unsigned char*)(p+0xca1)=0xff;return;
- }
- if(Player_HasCarryAttachment(p)!=0) {
-  int n=*(int*)(p+0xd70);
-  if(n<0 || GetPlayerRoom(n)!=8) {
-   if(*(unsigned char*)(p+0xca1)>=8) {
-    *(unsigned char*)(p+0xca1)-=8;return;
-   }
-   *(unsigned char*)(p+0xca1)=0;return;
-  }
- }
- if(*(unsigned char*)(p+0xca1)<=0xf7) {
-  *(unsigned char*)(p+0xca1)+=8;return;
- }
- *(unsigned char*)(p+0xca1)=0xff;
-}
-
+#pragma defer_codegen reset
 extern "C" u8 Player_GetField_0x454(char* p);
 extern "C" u8 fn_80241230(char* p);
 extern "C" void fn_80268194(char* p);
@@ -412,7 +411,7 @@ extern "C" void fn_80265E88(char* p)
 {
     *(unsigned short*)(p + 0x3c6) = *(unsigned short*)(p + 0x3c4);
     if (*(u8*)(p + 0xcfe) != 0) {
-        if (*(float*)(p + 0x10) > lbl_805401F0) {
+        if (*(float*)(p + 0x10) > 0.0f) {
             *(unsigned short*)(p + 0x3c4) = 0xc2;
         } else {
             *(unsigned short*)(p + 0x3c4) = 0xc3;

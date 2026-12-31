@@ -6,18 +6,13 @@
 
 #pragma pool_strings off
 
-extern "C" char lbl_804A927C[];
+extern "C" void* lbl_804A927C[];
 struct ActorSlot5 {
     virtual void v0();
     virtual void v1();
     virtual void v2();
     virtual void slot5();
 };
-extern "C" const f32 lbl_80540E40;
-extern "C" const f32 lbl_80540E44;
-extern "C" const f32 lbl_80540E34;
-extern "C" const f32 lbl_80540E38;
-extern "C" const f32 lbl_80540E3C;
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr, u32 param, s32 p6, s32 p7);
 extern "C" void SpawnParticleEffect(u32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -134,9 +129,8 @@ static const char* sCoverTexNames[3] = {
 };
 extern "C" void Sprite_DrawTexture(void* mgr, void* pos, u32 tex, void* rec);
 extern "C" void PSMTXIdentity(f32 (*m)[4]);
-extern "C" u8 lbl_80540E28[8];
+static const u8 sDrawOffsets[8] = {0, 1, 2, 0xff, 0xfe, 0xfd, 0, 0};
 extern "C" char* gGraphicsMgr;
-extern "C" const f32 lbl_80540E30;
 
 static inline void fn_802CDD9C_draw(char* this_, void* pos, u32 tex, void* rec)
 {
@@ -227,8 +221,8 @@ extern "C" void fn_802CDD9C(char* this_)
 
     if (*(s32*)(this_ + 0x230) == 1) {
         DrawRec rec;
-        rec.b1c = lbl_80540E28[*(s32*)(this_ + 0x238)];
-        rec.b1d = lbl_80540E28[*(s32*)(this_ + 0x23c)];
+        rec.b1c = sDrawOffsets[*(s32*)(this_ + 0x238)];
+        rec.b1d = sDrawOffsets[*(s32*)(this_ + 0x23c)];
         rec.b24 = 1;
         if (*(s32*)(this_ + 0x234) >= 0x1b && *(s32*)(this_ + 0x234) <= 0x1e) {
             PSMTXIdentity(mtx);
@@ -256,8 +250,8 @@ extern "C" void fn_802CDD9C(char* this_)
             tex = Archive10_GetResource('TIMG', sTexNames[*(s32*)(this_ + 0x234)]);
             fn_802CDD9C_draw(this_, this_ + 0xc, tex, &rec);
             cddResetDrawRec(rec);
-            rec.b1c = lbl_80540E28[*(s32*)(this_ + 0x238)] + 1;
-            rec.b1d = lbl_80540E28[*(s32*)(this_ + 0x23c)];
+            rec.b1c = sDrawOffsets[*(s32*)(this_ + 0x238)] + 1;
+            rec.b1d = sDrawOffsets[*(s32*)(this_ + 0x23c)];
             t = *(s32*)(this_ + 0x234);
             if (t == 0 || (t >= 8 && t <= 14)) {
                 rec.w34 = 1;
@@ -276,10 +270,10 @@ extern "C" void fn_802CDD9C(char* this_)
             } else if (t == 0x33) {
                 rec.b24 = 1;
                 tex = Archive10_GetResource('TIMG', "kairo_ue.bti");
-                f32 y = *(f32*)(this_ + 0x10) - lbl_80540E30;
+                f32 y = *(f32*)(this_ + 0x10) - 144.0f;
                 v.x = *(f32*)(this_ + 0xc);
                 v.y = y;
-                v.z = lbl_80540E34;
+                v.z = 0.0f;
                 fn_802CDD9C_draw(this_, &v, tex, &rec);
             } else if (t == 0x34) {
                 tex = Archive10_GetResource('TIMG', "naporu_tent_a.bti");
@@ -317,13 +311,13 @@ extern "C" void BgPicture_Update(char* obj) {
         if ((*(u32*)(obj + 0x90) >> 27) == 0 || (u8)((Actor*)obj)->v11() == 1) {
             if (*(u8*)(obj + 0x258)) {
                 if (*(s32*)(obj + 0x4) >= 8) {
-                    puffPos.x = lbl_80540E38 + *(f32*)(obj + 0xc);
-                    puffPos.y = lbl_80540E38 + *(f32*)(obj + 0x10);
-                    puffPos.z = lbl_80540E34;
+                    puffPos.x = 8.0f + *(f32*)(obj + 0xc);
+                    puffPos.y = 8.0f + *(f32*)(obj + 0x10);
+                    puffPos.z = 0.0f;
                     Actor_CreateByID(GetActorPool(), 'KMRI', *(u32*)(obj + 0x4) + *(u8*)(obj + 0x259), &puffPos, 0, -1, -1);
                 } else {
-                    SpawnParticleEffect(*(u32*)(obj + 0x4) + *(u8*)(obj + 0x259), obj + 0xc, lbl_80540E3C, 0x564, 0, 0, 0, 0, 1);
-                    SpawnParticleEffect(*(u32*)(obj + 0x4) + *(u8*)(obj + 0x259), obj + 0xc, lbl_80540E40, 0x503, 1, 0, 0, 0, 1);
+                    SpawnParticleEffect(*(u32*)(obj + 0x4) + *(u8*)(obj + 0x259), obj + 0xc, 0.5f, 0x564, 0, 0, 0, 0, 1);
+                    SpawnParticleEffect(*(u32*)(obj + 0x4) + *(u8*)(obj + 0x259), obj + 0xc, 1.0f, 0x503, 1, 0, 0, 0, 1);
                 }
                 Actor_PlaySound(obj, 0x30003, 0);
             }
@@ -334,13 +328,13 @@ extern "C" void BgPicture_Update(char* obj) {
         if ((*(s32*)(obj + 0x240) == 2 || *(s32*)(obj + 0x240) == 3) && !(u8)((Actor*)obj)->v11()) {
             if (*(u8*)(obj + 0x258)) {
                 if (*(s32*)(obj + 0x4) >= 8) {
-                    puffPos.x = lbl_80540E38 + *(f32*)(obj + 0xc);
-                    puffPos.y = lbl_80540E38 + *(f32*)(obj + 0x10);
-                    puffPos.z = lbl_80540E34;
+                    puffPos.x = 8.0f + *(f32*)(obj + 0xc);
+                    puffPos.y = 8.0f + *(f32*)(obj + 0x10);
+                    puffPos.z = 0.0f;
                     Actor_CreateByID(GetActorPool(), 'KMRI', *(u32*)(obj + 0x4) + *(u8*)(obj + 0x259), &puffPos, 0, -1, -1);
                 } else {
-                    SpawnParticleEffect(*(u32*)(obj + 0x4) + *(u8*)(obj + 0x259), obj + 0xc, lbl_80540E3C, 0x564, 0, 0, 0, 0, 1);
-                    SpawnParticleEffect(*(u32*)(obj + 0x4) + *(u8*)(obj + 0x259), obj + 0xc, lbl_80540E40, 0x503, 1, 0, 0, 0, 1);
+                    SpawnParticleEffect(*(u32*)(obj + 0x4) + *(u8*)(obj + 0x259), obj + 0xc, 0.5f, 0x564, 0, 0, 0, 0, 1);
+                    SpawnParticleEffect(*(u32*)(obj + 0x4) + *(u8*)(obj + 0x259), obj + 0xc, 1.0f, 0x503, 1, 0, 0, 0, 1);
                 }
                 Actor_PlaySound(obj, 0x30003, 0);
             }
@@ -374,31 +368,31 @@ extern "C" void fn_802CE7A8(char* p) {
     } else {
         *(s32*)(p + 0x230) = 0;
     }
-    f = lbl_80540E40;
+    f = 1.0f;
     *(f32*)(p + 0x24c) = f;
     *(f32*)(p + 0x250) = f;
     *(f32*)(p + 0x254) = f;
     *(s16*)(p + 0x248) = 0;
     if (*(s32*)(p + 0x234) == 0x1b) {
-        f = lbl_80540E44;
+        f = 1.5f;
         *(f32*)(p + 0x24c) = f;
         *(f32*)(p + 0x250) = f;
         *(f32*)(p + 0x254) = f;
         *(s16*)(p + 0x248) = 0x4000;
     } else if (*(s32*)(p + 0x234) == 0x1c) {
-        f = lbl_80540E44;
+        f = 1.5f;
         *(f32*)(p + 0x24c) = f;
         *(f32*)(p + 0x250) = f;
         *(f32*)(p + 0x254) = f;
         *(s16*)(p + 0x248) = -0x4000;
     } else if (*(s32*)(p + 0x234) == 0x1d) {
-        f = lbl_80540E44;
+        f = 1.5f;
         *(f32*)(p + 0x24c) = f;
         *(f32*)(p + 0x250) = f;
         *(f32*)(p + 0x254) = f;
         *(s16*)(p + 0x248) = -0x8000;
     } else if (*(s32*)(p + 0x234) == 0x1e) {
-        f = lbl_80540E44;
+        f = 1.5f;
         *(f32*)(p + 0x24c) = f;
         *(f32*)(p + 0x250) = f;
         *(f32*)(p + 0x254) = f;
@@ -406,6 +400,47 @@ extern "C" void fn_802CE7A8(char* p) {
     }
     ((ActorSlot5*)p)->slot5();
     *(u8*)(p + 0x11f) = 1;
+}
+
+extern "C" {
+void v02__5ActorFv();
+void v04__5ActorFv();
+void v05__5ActorFv();
+void v07__5ActorFv();
+void v08__5ActorFv();
+void v09__5ActorFv();
+void v10__5ActorFUlUl();
+void v11__5ActorFv();
+void v12__5ActorFv();
+void v13__5ActorFv();
+void v14__5ActorFv();
+void v15__5ActorFv();
+void v16__5ActorFv();
+void v17__5ActorFiPf();
+void v18__5ActorFiPf();
+
+void* lbl_804A927C[] = {
+    0, 0,
+    (void*)fn_802CDD3C,
+    (void*)fn_802CE7A8,
+    (void*)v02__5ActorFv,
+    (void*)BgPicture_Update,
+    (void*)v04__5ActorFv,
+    (void*)v05__5ActorFv,
+    (void*)fn_802CDD9C,
+    (void*)v07__5ActorFv,
+    (void*)v08__5ActorFv,
+    (void*)v09__5ActorFv,
+    (void*)v10__5ActorFUlUl,
+    (void*)v11__5ActorFv,
+    (void*)v12__5ActorFv,
+    (void*)v13__5ActorFv,
+    (void*)v14__5ActorFv,
+    (void*)v15__5ActorFv,
+    (void*)v16__5ActorFv,
+    (void*)v17__5ActorFiPf,
+    (void*)v18__5ActorFiPf,
+};
 }
 
 

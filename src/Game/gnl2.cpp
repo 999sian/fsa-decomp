@@ -36,36 +36,6 @@ void fn_80457E54(void* p, s32 a);
 extern void* __vt__4GNL2[];
 extern void* gSoundMgr;
 
-extern "C" void* fn_802E3A48(char* this_, s16 freeFlag) {
-    if (this_ != 0) {
-        *(void**)this_ = __vt__4GNL2;
-        char* p = this_;
-        for (s32 i = 0; i < 4; i++, p += 4) {
-            if (*(void**)(p + 0x2c8) != 0) {
-                ReleaseEmitter(*(void**)(p + 0x2c8));
-            }
-            if (*(void**)(p + 0x2d8) != 0) {
-                ReleaseEmitter(*(void**)(p + 0x2d8));
-            }
-        }
-        if (*(void**)(this_ + 0x2e8) != 0) {
-            ReleaseEmitter(*(void**)(this_ + 0x2e8));
-        }
-        if (*(void**)(this_ + 0x2ec) != 0) {
-            ReleaseEmitter(*(void**)(this_ + 0x2ec));
-        }
-        if (*(s32*)(this_ + 0x238) != 5) {
-            fn_80457E54(gSoundMgr, 0);
-        }
-        __dt__5ActorFv(this_, 0);
-        if (freeFlag > 0) {
-            __dl__FPv(this_);
-        }
-    }
-    return this_;
-}
-
-
 #include "Game/ItemBase.h"
 #include "JSystem/JGeometry/Vec.h"
 class Gnl2ResMgr {
@@ -135,15 +105,6 @@ extern u8 lbl_8053AC00;
 extern void* gHud;
 extern u8 gGameSharedState[];
 extern u8 gSaveSlots[];
-extern const f32 lbl_805411C8;
-extern const f32 lbl_805411D4;
-extern const f32 lbl_805411D8;
-extern const f32 lbl_805411DC;
-extern const f32 lbl_805411E0;
-extern const f32 lbl_805411E4;
-extern const f32 lbl_805411E8;
-extern const f32 lbl_805411EC;
-extern const f32 lbl_805411F0;
 struct Gnl2Actor {
     u8 pad_0[4];
     u32 mRoom;                           // 0x4
@@ -288,7 +249,7 @@ extern "C" void fn_802E2C28(u8* this_) {
         }
         for (i = 0; i < 4; i++) {
             *(JGeometry::TVec3<f32>*)(this_ + 0xc) = *(JGeometry::TVec3<f32>*)(this_ + 0x258 + i * 0xc);
-            r60->set(lbl_805411D4, lbl_805411D4, lbl_805411D8, lbl_805411D8);
+            r60->set(-10.0f, -10.0f, 10.0f, 10.0f);
             box.set(*r60);
             v.set(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10));
             box.addPos(v);
@@ -296,8 +257,8 @@ extern "C" void fn_802E2C28(u8* this_) {
             s32 st = *(s32*)(this_ + 0x288 + i * 4);
             if (st == 1) {
                 if (player >= 0 && fn_80237060() == 2) {
-                    SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x113, 1, 1, 0, 0, 1, lbl_805411C8);
-                    SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x114, 1, 1, 0, 0, 1, lbl_805411C8);
+                    SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x113, 1, 1, 0, 0, 1, 1.0f);
+                    SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x114, 1, 1, 0, 0, 1, 1.0f);
                     *(s32*)(this_ + 0x288 + i * 4) = 2;
                     *(s32*)(this_ + 0x298 + i * 4) = 20;
                     *(s32*)(this_ + 0x2a8 + i * 4) = 0;
@@ -310,7 +271,7 @@ extern "C" void fn_802E2C28(u8* this_) {
                         (*(u8**)(this_ + 0x2c8 + i * 4))[0xbb] = this_[0x2c0 + i];
                     }
                 } else if (player >= 0) {
-                    SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7b, 0, 0, 0, 0, 1, lbl_805411C8);
+                    SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7b, 0, 0, 0, 0, 1, 1.0f);
                     JGeometry::TVec2<f32> at(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10));
                     HitPlayerGroup(player, 0, &at, 10);
                     Actor_PlaySound(this_, 0x3008b, 0);
@@ -339,12 +300,12 @@ extern "C" void fn_802E2C28(u8* this_) {
                     (*(s32*)(this_ + 0x2a8 + i * 4))--;
                 }
                 if (*(s32*)(this_ + 0x2a8 + i * 4) == 0 && player >= 0) {
-                    SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x113, 1, 1, 0, 0, 1, lbl_805411C8);
-                    SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x114, 1, 1, 0, 0, 1, lbl_805411C8);
+                    SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x113, 1, 1, 0, 0, 1, 1.0f);
+                    SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x114, 1, 1, 0, 0, 1, 1.0f);
                     *(s32*)(this_ + 0x2a8 + i * 4) = 20;
                 }
             }
-            r80->set(lbl_805411D4, lbl_805411D4, lbl_805411D8, lbl_805411D8);
+            r80->set(-10.0f, -10.0f, 10.0f, 10.0f);
             box = *r80;
             v.set(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10));
             box.addPos(v);
@@ -409,12 +370,12 @@ extern "C" void fn_802E2C28(u8* this_) {
                         }
                     }
                 } else {
-                    r60->set(lbl_805411DC, lbl_805411E0, lbl_805411E4, lbl_805411E8);
+                    r60->set(0.0f, -8.0f, 64.0f, 8.0f);
                     box.set(*r60);
                     v.set(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10));
                     box.addPos(v);
                     if (!Actor_HitOverlappingPlayers(this_, *(s32*)(this_ + 0x114), -1, 4)) {
-                        r80->set(lbl_805411DC, lbl_805411EC, lbl_805411E4, lbl_805411F0);
+                        r80->set(0.0f, -7.0f, 64.0f, 7.0f);
                         box.set(*r80);
                         v.set(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10));
                         box.addPos(v);
@@ -437,9 +398,9 @@ extern "C" void fn_802E2C28(u8* this_) {
         }
         for (i = 0; i < 4; i++) {
             *(JGeometry::TVec3<f32>*)(this_ + 0xc) = *(JGeometry::TVec3<f32>*)(this_ + 0x258 + i * 0xc);
-            SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7b, 0, 0, 0, 0, 1, lbl_805411C8);
-            SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7c, 0, 0, 0, 0, 1, lbl_805411C8);
-            SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7d, 0, 0, 0, 0, 1, lbl_805411C8);
+            SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7b, 0, 0, 0, 0, 1, 1.0f);
+            SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7c, 0, 0, 0, 0, 1, 1.0f);
+            SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7d, 0, 0, 0, 0, 1, 1.0f);
             u8* emt = *(u8**)(this_ + 0x2d8 + i * 4);
             if (emt != 0) {
                 *(u32*)(emt + 0xf4) |= 1;
@@ -522,6 +483,39 @@ extern "C" void fn_802E2C28(u8* this_) {
     }
 }
 
+static inline void gnl2SetSound(s32 enabled) {
+    fn_80457E54(gSoundMgr, enabled);
+}
+
+extern "C" void* fn_802E3A48(char* this_, s16 freeFlag) {
+    if (this_ != 0) {
+        *(void**)this_ = __vt__4GNL2;
+        char* p = this_;
+        for (s32 i = 0; i < 4; i++, p += 4) {
+            if (*(void**)(p + 0x2c8) != 0) {
+                ReleaseEmitter(*(void**)(p + 0x2c8));
+            }
+            if (*(void**)(p + 0x2d8) != 0) {
+                ReleaseEmitter(*(void**)(p + 0x2d8));
+            }
+        }
+        if (*(void**)(this_ + 0x2e8) != 0) {
+            ReleaseEmitter(*(void**)(this_ + 0x2e8));
+        }
+        if (*(void**)(this_ + 0x2ec) != 0) {
+            ReleaseEmitter(*(void**)(this_ + 0x2ec));
+        }
+        if (*(s32*)(this_ + 0x238) != 5) {
+            gnl2SetSound(0);
+        }
+        __dt__5ActorFv(this_, 0);
+        if (freeFlag > 0) {
+            __dl__FPv(this_);
+        }
+    }
+    return this_;
+}
+
 extern "C" s32 Game_CountActivePlayers(void* game);
 extern "C" u8 isRoomSwitchSet(void* mgr, s32 id);
 
@@ -577,7 +571,8 @@ extern "C" void Gnl2_Init(Gnl2Actor* this_) {
     }
     this_->mElapsed = 0;
     if (this_->mLayout != 5) {
-        fn_80457E54(gSoundMgr, 1);
+        gnl2SetSound(1);
     }
 }
+
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

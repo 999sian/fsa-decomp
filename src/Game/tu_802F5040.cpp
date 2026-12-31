@@ -1375,8 +1375,8 @@ const Vec& pos = (grid->positions[grid->current] + baseRow + x)[65];
 f32 pz = pos.z + oz;
 f32 px = pos.x + grid->originX;
 f32 finalY = oz + (pos.y + grid->originY);
-red = clr.r; alpha = clr.a; blue = clr.b; green = clr.g;
-GXPosition3f32(px, finalY, pz); GXColor4u8(red, green, blue, alpha); GXTexCoord2f32(u, v + unitV); GXTexCoord2f32(ss, nextT);
+red = clr.r; s32 cornerAlpha = clr.a; blue = clr.b; green = clr.g;
+GXPosition3f32(px, finalY, pz); GXColor4u8(red, green, blue, cornerAlpha); GXTexCoord2f32(u, v + unitV); GXTexCoord2f32(ss, nextT);
 }
 }
 }

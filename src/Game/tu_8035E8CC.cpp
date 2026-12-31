@@ -1,17 +1,11 @@
 #include "types.h"
 #include "Game/RegionalOffsets.h"
-#include "JSystem/JGeometry/Vec.h"
-
 
 extern "C" void Actor_PlaySound(void* this_, u32 a, u32 b);
 extern "C" void* GetActorPool();
 extern "C" void* ActorPool_GetByHandle(void* base, s32 id);
-extern "C" void* GetActorPool(void);
 extern "C" void __dt__5ActorFv(void* this_, s32 flag);
 extern "C" void __dl__FPv(void* p);
-extern const f32 lbl_805429A8;
-extern const f32 lbl_805429AC;
-extern const f32 lbl_805429B0;
 extern char lbl_804AD858[];
 extern char lbl_804A5958[];
 extern "C" void fn_80234810();
@@ -33,7 +27,7 @@ extern "C" void* fn_8035E8CC(void* p, short f) {
 
 extern "C" void state7__11Unk8035E8CCFv(void* this_) {
     char* p = (char*)this_;
-    if (*(f32*)(p + 0x10) < lbl_805429A8) {
+    if (*(f32*)(p + 0x10) < 1966.0f) {
         if (*(s32*)(p + 0x244) == 0) {
             *(s32*)(p + 0x244) = 6;
             *(s32*)(p + 0x248) = *(s32*)(p + 0x248) + 1;
@@ -41,7 +35,7 @@ extern "C" void state7__11Unk8035E8CCFv(void* this_) {
                 *(s32*)(p + 0x248) = 0;
             }
         }
-        *(f32*)(p + 0x10) = *(f32*)(p + 0x10) + lbl_805429AC;
+        *(f32*)(p + 0x10) += 0.23f;
     } else {
         *(u8*)(p + 0x11c) = 0;
     }
@@ -52,7 +46,7 @@ extern "C" void state6__11Unk8035E8CCFv(void* this_) {
     void* base = GetActorPool();
     void* found = ActorPool_GetByHandle(base, *(s32*)(p + 0x90));
     if (found != 0) {
-        if (*(f32*)((char*)found + 0x10) >= lbl_805429B0) {
+        if (*(f32*)((char*)found + 0x10) >= 1810.0f) {
             *(s32*)(p + 0x248) = 0;
             *(s32*)(p + 0x250) = 0x3d;
             if (*(s32*)((char*)found + 0x230) == 4 && *(s32*)((char*)found + 0x234) < 0xf0) {
@@ -93,17 +87,11 @@ extern "C" void state4__11Unk8035E8CCFv(void* this_) {
     }
 }
 
-extern const f32 lbl_805429B4;
-extern const f32 lbl_805429B8;
-extern const f32 lbl_805429BC;
-extern const f32 lbl_805429CC;
-extern const f32 lbl_805429D0;
-extern const f32 lbl_805429D4;
 extern "C" void state3__11Unk8035E8CCFv(void* this_) {
     char* p = (char*)this_;
     if (*(s32*)(p + 0x234) == 0) {
-        *(f32*)(p + 0xc) = *(f32*)(p + 0xc) + lbl_805429B4;
-        *(f32*)(p + 0x10) = *(f32*)(p + 0x10) - lbl_805429B8;
+        *(f32*)(p + 0xc) += 48.0f;
+        *(f32*)(p + 0x10) -= 400.0f;
         *(s32*)(p + 0x234) = 0x10e;
         *(s32*)(p + 0x230) = *(s32*)(p + 0x230) + 1;
     } else if (*(s32*)(p + 0x234) == 10) {
@@ -116,7 +104,7 @@ extern "C" void state2__11Unk8035E8CCFv(void* this_) {
     s32 i;
     f32 y;
     if (*(s32*)((char*)this_ + 0x234) == 0) {
-        *(f32*)((char*)this_ + 0x10) = *(f32*)((char*)this_ + 0x10) + lbl_805429B8;
+        *(f32*)((char*)this_ + 0x10) += 400.0f;
         SetPlayerPoseAtPosition(0, (char*)this_ + 0xc, *(s32*)((char*)this_ + 0x250) + *(s32*)((char*)this_ + 0x248), 0xff, -0x80, -0x80, 1);
         *(f32*)((char*)this_ + 0x260) = *(f32*)((char*)this_ + 0x10);
         for (i = 0; i < 3; i++) {
@@ -124,7 +112,7 @@ extern "C" void state2__11Unk8035E8CCFv(void* this_) {
             y = *(f32*)((char*)this_ + 0x260);
             vec[0] = *(f32*)((char*)this_ + 0x254 + i * 4);
             vec[1] = y;
-            vec[2] = lbl_805429BC;
+            vec[2] = 0.0f;
             SetPlayerPoseAtPosition(i + 1, vec, *(s32*)((char*)this_ + 0x264) + *(s32*)((char*)this_ + 0x268), 0xff, -0x80, -0x80, 1);
         }
         *(s32*)((char*)this_ + 0x264) = -1;
@@ -134,23 +122,24 @@ extern "C" void state2__11Unk8035E8CCFv(void* this_) {
 }
 
 extern "C" void SpawnParticleEffect(void* this_, f32* pos, u16 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 f);
-extern const f32 lbl_805429C0;
-extern const f32 lbl_805429C4;
-extern const f32 lbl_805429C8;
-static const u16 lbl_80472820[] = {
+static const u16 lbl_80472820[20] = {
     0x38a, 0x38b, 0x38c, 0x38d, 0x38e, 0x38f, 0x390, 0x391, 0x392,
     0x393, 0x394, 0x395, 0x2c,  0x2d,  0x2e,  0x2f,  0x30,
 };
-static inline void spawnEffects(char* p, const JGeometry::TVec3<f32>& pos) {
+static inline void spawnEffects(char* p, f32* pos) {
     for (int i = 0; i < 0x11; i++) {
         s32 id = lbl_80472820[i];
-        SpawnParticleEffect(*(void**)(p + 4), (f32*)&pos, id, 1, 1, 0, 0, 1, lbl_805429C8);
+        SpawnParticleEffect(*(void**)(p + 4), pos, id, 1, 1, 0, 0, 1, 1.0f);
     }
 }
 extern "C" void state1__11Unk8035E8CCFv(void* this_) {
     char* p = (char*)this_;
     if (*(s32*)(p + 0x234) == 0) {
-        spawnEffects(p, JGeometry::TVec3<f32>(lbl_805429C0, lbl_805429C4, lbl_805429BC));
+        f32 pos[3];
+        pos[0] = 1280.0f;
+        pos[1] = 1728.0f;
+        pos[2] = 0.0f;
+        spawnEffects(p, pos);
         Actor_PlaySound(this_, 0x30087, 0);
         *(s32*)(p + 0x234) = 0x14;
         *(s32*)(p + 0x230) = *(s32*)(p + 0x230) + 1;
@@ -159,8 +148,8 @@ extern "C" void state1__11Unk8035E8CCFv(void* this_) {
 
 extern "C" void state0__11Unk8035E8CCFv(char* self) {
     *(f32*)(self + 0x260) = *(f32*)(self + 0x10);
-    if (*(f32*)(self + 0x10) >= lbl_805429B0) {
-        *(f32*)(self + 0x10) = *(f32*)(self + 0x10) - lbl_805429CC;
+    if (*(f32*)(self + 0x10) >= 1810.0f) {
+        *(f32*)(self + 0x10) -= 0.4f;
         if (*(s32*)(self + 0x244) == 0) {
             *(s32*)(self + 0x244) = 7;
             *(s32*)(self + 0x248) = *(s32*)(self + 0x248) + 1;
@@ -218,7 +207,7 @@ extern "C" void fn_8035EE34(void* this_) {
     (((Unk8035E8CC*)this_)->*lbl_804AD7F8[*(s32*)((char*)this_ + 0x230)])();
     if (*(s32*)((char*)this_ + 0x264) >= 0) {
         SetPlayerPoseAtPosition(0, (char*)this_ + 0xc, *(s32*)((char*)this_ + 0x250) + *(s32*)((char*)this_ + 0x248), 0xff, -0x80, -0x80, 1);
-        z = lbl_805429BC;
+        z = 0.0f;
         v = (f32*)this_;
         for (i = 0; i < 3; i++) {
             y = *(f32*)((char*)this_ + 0x260);
@@ -254,9 +243,9 @@ extern "C" void fn_8035EFB4(void* this_) {
     fn_80234810();
     fn_802382D0(0, 0);
     Players_TryHoldAll();
-    *(f32*)(p + 0x254) = lbl_805429D0 + (*(f32*)(p + 0xc) + lbl_805429BC);
-    *(f32*)(p + 0x258) = lbl_805429D0 + (*(f32*)(p + 0xc) + lbl_805429D0);
-    *(f32*)(p + 0x25c) = lbl_805429D0 + (*(f32*)(p + 0xc) + lbl_805429D4);
+    for (int i = 0; i < 3; i++) {
+        *(f32*)(p + 0x254 + i * 4) = 32.0f + (*(f32*)(p + 0xc) + i * 32.0f);
+    }
     *(f32*)(p + 0x260) = *(f32*)(p + 0x10);
     *(s32*)(p + 0x264) = 0x18;
     *(s32*)(p + 0x268) = 0;

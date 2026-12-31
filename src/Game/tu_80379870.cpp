@@ -2,10 +2,53 @@
 #include "Game/Actor.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
-#include "JSystem/JGeometry/Box.h"
 
 
-extern void* lbl_804AE948[];
+extern "C" {
+void* fn_80379870(void*, s16);
+void fn_80379A90(Actor*);
+void fn_80379BD8(Actor*);
+void v02__5ActorFv();
+void v04__5ActorFv();
+void v05__5ActorFv();
+void v06__5ActorFv();
+void v07__5ActorFv();
+void v08__5ActorFv();
+void v09__5ActorFv();
+void v10__5ActorFUlUl();
+void v11__5ActorFv();
+void v12__5ActorFv();
+void v13__5ActorFv();
+void v14__5ActorFv();
+void v15__5ActorFv();
+void v16__5ActorFv();
+void v17__5ActorFiPf();
+void v18__5ActorFiPf();
+}
+
+void* lbl_804AE948[] = {
+    0,
+    0,
+    (void*)fn_80379870,
+    (void*)fn_80379BD8,
+    (void*)v02__5ActorFv,
+    (void*)fn_80379A90,
+    (void*)v04__5ActorFv,
+    (void*)v05__5ActorFv,
+    (void*)v06__5ActorFv,
+    (void*)v07__5ActorFv,
+    (void*)v08__5ActorFv,
+    (void*)v09__5ActorFv,
+    (void*)v10__5ActorFUlUl,
+    (void*)v11__5ActorFv,
+    (void*)v12__5ActorFv,
+    (void*)v13__5ActorFv,
+    (void*)v14__5ActorFv,
+    (void*)v15__5ActorFv,
+    (void*)v16__5ActorFv,
+    (void*)v17__5ActorFiPf,
+    (void*)v18__5ActorFiPf,
+};
 extern "C" void* GetActorPool(void);
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* p);
@@ -89,19 +132,47 @@ extern "C" u8 fn_803798D0(void* this_) {
     return 0;
 }
 
-extern "C" u8 fn_803798D0(void* this_);
 extern "C" u8 Actor_ResolveTerrainCollision(void* this_, s32 a, s32 b);
 extern "C" void Players_RegisterArea(f32* rect, s32 a, void* b);
-extern f32 lbl_80475340[];
+
 struct Quad {
     f32 v[4];
+
+    void set(const Quad& other) {
+        v[0] = other.v[0];
+        v[1] = other.v[1];
+        v[2] = other.v[2];
+        v[3] = other.v[3];
+    }
 };
-extern "C" const Quad lbl_804752C0[4];
-extern "C" const Quad lbl_80475300[4];
+
+extern "C" const Quad lbl_804752C0[4] = {
+    {-7.5f, -23.5f, 7.5f, 7.5f},
+    {-7.5f, -7.5f, 7.5f, 23.5f},
+    {-7.5f, -7.5f, 23.5f, 7.5f},
+    {-23.5f, -7.5f, 7.5f, 7.5f},
+};
+extern "C" const Quad lbl_80475300[4] = {
+    {-15.5f, -7.5f, 15.5f, 7.5f},
+    {-15.5f, -7.5f, 15.5f, 7.5f},
+    {-7.5f, -15.5f, 7.5f, 15.5f},
+    {-7.5f, -15.5f, 7.5f, 15.5f},
+};
+extern "C" const Quad lbl_80475340[8] = {
+    {-7.5f, -19.5f, 7.5f, 7.5f},
+    {-7.5f, -7.5f, 7.5f, 19.5f},
+    {-7.5f, -7.5f, 19.5f, 7.5f},
+    {-19.5f, -7.5f, 7.5f, 7.5f},
+    {-15.5f, -12.5f, 15.5f, -3.5f},
+    {-15.5f, 3.5f, 15.5f, 12.5f},
+    {-12.5f, -15.5f, 3.5f, 15.5f},
+    {3.5f, -15.5f, 12.5f, 15.5f},
+};
+
 #pragma opt_propagation off
 extern "C" void fn_80379A90(Actor* this_) {
     u8 ok;
-    JGeometry::TBox2<f32> rect;
+    Quad rect;
     if (*(s32*)((u8*)this_ + 0x234) == 0 || (u8)this_->v11()) {
         switch (*(s32*)((u8*)this_ + 0x230)) {
         case 0:
@@ -124,13 +195,18 @@ extern "C" void fn_80379A90(Actor* this_) {
         }
         }
         u8 idx = (this_->field_90 & 3) + *(s32*)((u8*)this_ + 0x230) * 4;
-        const JGeometry::TBox2<f32>* table = (const JGeometry::TBox2<f32>*)lbl_80475340;
+        const Quad* table = lbl_80475340;
         rect.set(table[idx]);
-        rect.addPos(*(JGeometry::TVec2<f32>*)&this_->field_0C);
-        Players_RegisterArea((f32*)&rect, *(s32*)((u8*)this_ + 0x4), *(void**)((u8*)this_ + 0x198));
+        const Vec& pos = this_->field_0C;
+        rect.v[0] += pos.x;
+        rect.v[1] += pos.y;
+        rect.v[2] += pos.x;
+        rect.v[3] += pos.y;
+        Players_RegisterArea(rect.v, *(s32*)((u8*)this_ + 0x4), *(void**)((u8*)this_ + 0x198));
     }
 }
 #pragma opt_propagation reset
+
 extern "C" void fn_80379BD8(Actor* this_) {
     u8* self = (u8*)this_;
     u32 w = *(u32*)(self + 0x90);

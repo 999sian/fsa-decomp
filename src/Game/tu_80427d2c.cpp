@@ -2583,11 +2583,19 @@ empty_word:
   cnt=len+1;
   if(sym!=255) goto ac_done;
   len=5;
-  {s32 byteOff=20; s32 limit;
-   do {limit=*(s32*)(tab+0x48+byteOff);code=cw>>(31-len);++len;byteOff+=4;} while((s32)code>limit);
-   cnt=len+1;
+  {
+   // Until the lookup finishes, cnt tracks the byte offset of the code length.
+   cnt = 5 * sizeof(s32);
+   s32 limit;
+   do {
+    limit = *(s32*)(tab + 0x48 + cnt);
+    code = cw >> (31 - len);
+    ++len;
+    cnt += 4;
+   } while ((s32)code > limit);
    u8* values = table->Vij;
-   u8* row = tab + byteOff;
+   u8* row = tab + cnt;
+   cnt=len+1;
    s32 offset = *(s32*)(row + 0x8c);
    sym = (values + offset)[code];
    goto ac_done;
