@@ -529,7 +529,7 @@ extern "C" void fn_80187530(char* this_) {
         *(s32*)(this_ + 0x230) = 9;
     case 9: {
         s16 a;
-    f32 dy;
+        f32 dy;
         f32 dx;
         ApproachClamped((f32*)(this_ + 0x290), lbl_8053E01C, lbl_8053DFF4, lbl_8053E040);
         if (*(s32*)(this_ + 0x234) == 0) {
@@ -541,12 +541,7 @@ extern "C" void fn_80187530(char* this_) {
         dy = *(f32*)(this_ + 0x2c0) - *(f32*)(this_ + 0x10);
         if (*(f32*)(this_ + 0x14) >= lbl_8053DFFC) {
             a = fn_8015465C(dx, dy) + (s32)(lbl_8053E044 - lbl_8053E048 * fn_80154744());
-#if defined(__MWERKS__)
-            // Retail reads the low 16 bits of the angle directly from the return register.
-            if (*(s32*)(this_ + 0x250) != 0) a = ((s16 (*)(f32, f32))fn_8015465C)(dx, dy);
-#else
-            if (*(s32*)(this_ + 0x250) != 0) a = (s16)fn_8015465C(dx, dy);
-#endif
+            if (*(s32*)(this_ + 0x250) != 0) a = fn_8015465C(dx, dy);
             if (*(s32*)(this_ + 0x23c) == 0) {
                 f32 r;
                 *(f32*)(this_ + 0x2b0) = lbl_8053E010 * fn_801544FC(a);
@@ -944,12 +939,7 @@ extern "C" void fn_80187530(char* this_) {
                 }
                 SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, fgn2BurstEffects[*(u16*)(this_ + 0x94)][0], lbl_8053DFF4, 1, 2, 0, 0, 1);
                 SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, fgn2BurstEffects[*(u16*)(this_ + 0x94)][1], lbl_8053DFF4, 1, 2, 0, 0, 1);
-#if defined(__MWERKS__)
-                // Retail reads the low 16 bits of the angle directly from the return register.
-                s32 a2 = ((u16 (*)(f32, f32))fn_8015465C)(lbl_8053E09C - *(f32*)(this_ + 0xc), lbl_8053E038 - *(f32*)(this_ + 0x10));
-#else
-                s32 a2 = (u16)fn_8015465C(lbl_8053E09C - *(f32*)(this_ + 0xc), lbl_8053E038 - *(f32*)(this_ + 0x10));
-#endif
+                u16 a2 = fn_8015465C(lbl_8053E09C - *(f32*)(this_ + 0xc), lbl_8053E038 - *(f32*)(this_ + 0x10));
                 a2 += 0xd000;
                 fn_801546BC(&v54);
                 for (i = 0; i < 7; i++, a2 += 0x1000) {
