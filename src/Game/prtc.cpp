@@ -141,7 +141,7 @@ extern "C" void fn_802E0AB8(void* actor) {
 // ---- Prtc_dtor_802E1064.cpp ----
 extern "C" void ReleaseEmitter(void* handle);
 extern "C" void __dt__5ActorFv(void* this_, int how);
-extern "C" void dtor_80084580(void* this_);
+extern "C" void __dl__FPv(void* this_);
 extern void* lbl_804A9AC8[];
 
 
@@ -172,7 +172,7 @@ extern "C" void* Prtc_dtor(void* this_, short how) {
         }
         __dt__5ActorFv(this_, 0);
         if (how > 0) {
-            dtor_80084580(this_);
+            __dl__FPv(this_);
         }
     }
     return this_;

@@ -278,7 +278,7 @@ extern "C" void fn_802CB230(void* this_) {
 // ---- fn_802CBA78_dtor.cpp ----
 extern "C" void* ReleaseEmitter(void* handle);
 extern "C" void __dt__5ActorFv(void* this_, int flag);
-extern "C" void dtor_80084580(void* this_);
+extern "C" void __dl__FPv(void* this_);
 extern void* lbl_804A8FC8[];
 
 extern "C" void* fn_802CBA78(void* this_, s16 freeFlag) {
@@ -293,7 +293,7 @@ extern "C" void* fn_802CBA78(void* this_, s16 freeFlag) {
         }
         __dt__5ActorFv(this_, 0);
         if (freeFlag > 0) {
-            dtor_80084580(this_);
+            __dl__FPv(this_);
         }
     }
     return this_;

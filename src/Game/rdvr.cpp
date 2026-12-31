@@ -10,7 +10,7 @@ extern void* lbl_804A1718[];
 
 extern "C" void* fn_80212AC0(void);
 extern "C" void fn_80212AF0(void* registry, void* posPtr);
-extern "C" void fn_801F5790(void* this_);
+extern "C" void v04__5ActorFv(void* this_);
 extern "C" void Actor_DrawSprite(void* actor, const char* file, s32 idx, f32 sx, f32 sy, s32 a, s32 b);
 extern void** gGraphicsMgr;
 extern "C" void Graphics_GetPackedColor(u32* out);
@@ -114,7 +114,7 @@ extern "C" void* fn_80183100(RDVR* this_, s16 freeFlag) {
 extern "C" void fn_8018316C(RDVR* this_) {
     void* registry = fn_80212AC0();
     fn_80212AF0(registry, &this_->mPos);
-    fn_801F5790(this_);
+    v04__5ActorFv(this_);
 }
 
 extern "C" {

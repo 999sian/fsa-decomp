@@ -6,7 +6,7 @@
 #include "JSystem/JMath/JMath.h"
 
 extern "C" void* GetParticleSystem(void);
-extern "C" void fn_800EC240(void* a, void* b);
+extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* a, void* b);
 extern "C" void __dt__5ActorFv(void* this_, int how);
 extern "C" void __dl__FPv(void* this_);
 extern void* lbl_804A38D4[];
@@ -20,7 +20,7 @@ extern "C" void* fn_801B609C(void* this_, short how) {
             if (*(void**)(p + 0x294)) {
                 void* base = GetParticleSystem();
                 void* a = *(void**)((char*)base + 0xc);
-                fn_800EC240(a, *(void**)(p + 0x294));
+                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(a, *(void**)(p + 0x294));
                 *(void**)(p + 0x294) = 0;
             }
             i++;
@@ -32,7 +32,7 @@ extern "C" void* fn_801B609C(void* this_, short how) {
             if (*(void**)(p + 0x2a0)) {
                 void* base = GetParticleSystem();
                 void* a = *(void**)((char*)base + 0xc);
-                fn_800EC240(a, *(void**)(p + 0x2a0));
+                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(a, *(void**)(p + 0x2a0));
                 *(void**)(p + 0x2a0) = 0;
             }
             j++;

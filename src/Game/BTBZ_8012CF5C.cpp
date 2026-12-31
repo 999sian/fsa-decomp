@@ -207,10 +207,10 @@ extern "C" void* fn_8012D7D4(void* this_, s16 freeFlag) {
 // ---- from Game/Btbz_ctor_8012D848.cpp
 
 extern "C" void __construct_array(void* ptr, void* ctor, void* dtor, u32 size, u32 n);
-extern "C" void* Actor_ctor(void* this_);
+extern "C" void* __ct__5ActorFv(void* this_);
 
 extern "C" void* fn_8012D848(void* this_) {
-    Actor_ctor(this_);
+    __ct__5ActorFv(this_);
     *(void**)this_ = lbl_8049E7F0;
     *(u8*)((char*)this_ + 0x230) = 0;
     *(u8*)((char*)this_ + 0x231) = 0;

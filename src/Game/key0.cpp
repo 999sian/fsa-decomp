@@ -46,7 +46,7 @@ extern "C" BOOL Key_IsOnLift(void* unused, u8* p, f32* rect);
 
 // ---- fn_802C1614_dtor.cpp ----
 extern "C" void __dt__5ActorFv(void* this_, int flag);
-extern "C" void dtor_80084580(void* this_);
+extern "C" void __dl__FPv(void* this_);
 extern void* lbl_804A8CD8[];
 
 extern "C" void* fn_802C1614(void* this_, s16 freeFlag) {
@@ -54,7 +54,7 @@ extern "C" void* fn_802C1614(void* this_, s16 freeFlag) {
         *(void**)this_ = lbl_804A8CD8;
         __dt__5ActorFv(this_, 0);
         if (freeFlag > 0) {
-            dtor_80084580(this_);
+            __dl__FPv(this_);
         }
     }
     return this_;

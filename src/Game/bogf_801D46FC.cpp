@@ -15,7 +15,7 @@ extern struct BogfGame* gGameContext;
 
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
-extern "C" void dtor_801D7730(void* this_, s32 flag);
+extern "C" void __dt__11Tu6CECGroupFv(void* this_, s32 flag);
 extern "C" void dtor_801EB8CC(void* this_, s32 flag);
 extern "C" void dtor_80217F80(void* this_, s32 flag);
 extern void* lbl_804A4958[];
@@ -64,7 +64,7 @@ extern "C" void* fn_801D46FC(void* this_, s16 freeFlag) {
                 }
             }
         }
-        dtor_801D7730(p + 0x4c4, -1);
+        __dt__11Tu6CECGroupFv(p + 0x4c4, -1);
         dtor_801EB8CC(p + 0x464, -1);
         dtor_80217F80(p + 0x448, -1);
         if (this_ != 0) {

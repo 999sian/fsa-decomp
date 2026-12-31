@@ -13,7 +13,7 @@ extern "C" u8 lbl_804AE9C0[];
 // fn_8037CE00 - "JIJI" real constructor. Identical shape to FTGL/TWTG -
 // see Ftgl_ctor_80317C38.cpp for the full technique writeup. Base Actor
 // ctor + own vtable install, allocates a 0x1c-byte resource handle and
-// resets it via fn_8031709C if allocation succeeded,
+// resets it via ResetResourceHandleRecord if allocation succeeded,
 // storing the handle (or null) at +0x274.
 
 
@@ -23,11 +23,11 @@ struct Actor {
     ~Actor();
 };
 
-extern "C" void fn_8031709C(void* h);
+extern "C" void ResetResourceHandleRecord(void* h);
 
 class ResourceHandle {
 public:
-    ResourceHandle() { fn_8031709C(this); }
+    ResourceHandle() { ResetResourceHandleRecord(this); }
     ~ResourceHandle();
 private:
     unsigned char pad[0x1c];

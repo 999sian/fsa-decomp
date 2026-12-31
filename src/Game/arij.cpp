@@ -71,21 +71,21 @@ extern "C" void fn_80212F14(void* this_) {
 }
 
 // ---- fn_80212FF4.cpp ----
-extern "C" void* SpatialRegistry_GetBase();
+extern "C" void* GetActorPool();
 extern "C" void* ActorPool_GetByHandle(void* base, s32 id);
 extern "C" void fn_80210D90(void* companion);
-extern "C" void fn_801F4F28(void* this_);
+extern "C" void v07__5ActorFv(void* this_);
 
 extern "C" void fn_80212FF4(void* this_) {
     s32 id = *(s32*)((char*)this_ + 0x90);
     if (id >= 0) {
-        void* base = SpatialRegistry_GetBase();
+        void* base = GetActorPool();
         void* found = ActorPool_GetByHandle(base, id);
         if (found != 0) {
             fn_80210D90(found);
         }
     }
-    fn_801F4F28(this_);
+    v07__5ActorFv(this_);
 }
 
 // ---- fn_80213050.cpp ----

@@ -6,7 +6,7 @@
 #include "JSystem/JMath/JMath.h"
 
 // ---- fn_80212760_dtor.cpp ----
-extern "C" void* RusaRegistry_GetOrInit();
+extern "C" void* fn_80212AC0();
 extern "C" void RusaRegistry_Unregister(void* registry, s32 id);
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 #ifndef dtor_80084580
@@ -753,7 +753,7 @@ extern "C" void* fn_80212760(void* this_, s16 freeFlag) {
     if (this_ != 0) {
         char* p = (char*)this_;
         *(void**)p = lbl_804A6270;
-        void* registry = RusaRegistry_GetOrInit();
+        void* registry = fn_80212AC0();
         RusaRegistry_Unregister(registry, *(s32*)(p + 0x198));
         if (this_ != 0) {
             *(void**)p = lbl_804A4808;

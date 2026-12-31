@@ -21,7 +21,7 @@ static inline JGeometry::TVec2<f32> navi_add2(const JGeometry::TVec2<f32>& a, co
 
 // ---- fn_8021ED04_dtor.cpp ----
 extern "C" void* ReleaseEmitter(void* handle);
-extern "C" void* CompanionRegistry_GetOrInit();
+extern "C" u16* fn_8021F064(void);
 extern "C" void fn_8021F1F0(void* registry, s32 id);
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 #ifndef dtor_80084580
@@ -38,7 +38,7 @@ extern "C" void* fn_8021ED04(void* this_, s16 freeFlag) {
         ReleaseEmitter(*(void**)(p + 0x2d0));
         ReleaseEmitter(*(void**)(p + 0x2d4));
         if (*(u32*)(p + 0x230) & 0x4000) {
-            void* registry = CompanionRegistry_GetOrInit();
+            void* registry = fn_8021F064();
             fn_8021F1F0(registry, *(s32*)(p + 0x198));
         }
         if (this_ != 0) {
@@ -113,7 +113,7 @@ enum NaviState {
 /* NaviActor::mFlags */
 enum NaviFlag {
     NAVI_FLAG_LEADER = 0x2000,           /* the one that talks and controls the players */
-    NAVI_FLAG_GROUP = 0x4000,            /* one of several, see CompanionRegistry_GetOrInit */
+    NAVI_FLAG_GROUP = 0x4000,            /* one of several, see fn_8021F064 */
     NAVI_FLAG_FLY_AWAY = 0x8000,         /* flies away after talking */
     NAVI_FLAG_NEAR_PLAYER = 0x10000,     /* circles the player, not her starting position */
     NAVI_FLAG_OPENING = 0x20000,

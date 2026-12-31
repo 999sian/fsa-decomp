@@ -7,7 +7,7 @@ extern "C" s32 Map_GetTileIndexAtPosition(JGeometry::TVec2<f32>* pos, s32 room);
 
 // ---- fn_802C5950_dtor.cpp ----
 extern "C" void __dt__5ActorFv(void* this_, int flag);
-extern "C" void dtor_80084580(void* this_);
+extern "C" void __dl__FPv(void* this_);
 extern void* lbl_804A8D88[];
 
 extern "C" void* fn_802C5950(void* this_, s16 freeFlag) {
@@ -15,7 +15,7 @@ extern "C" void* fn_802C5950(void* this_, s16 freeFlag) {
         *(void**)this_ = lbl_804A8D88;
         __dt__5ActorFv(this_, 0);
         if (freeFlag > 0) {
-            dtor_80084580(this_);
+            __dl__FPv(this_);
         }
     }
     return this_;
