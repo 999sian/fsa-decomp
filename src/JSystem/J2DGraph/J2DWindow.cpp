@@ -472,6 +472,15 @@ void J2DWindow::drawContents(const JGeometry::TBox2f& box)
     }
 }
 
+// Writes one 16-bit texture coordinate pair to the FIFO, reading both values before the first write.
+static inline void sendTexCoord(u16 u, u16 v)
+{
+    u16 texU = u;
+    u16 texV = v;
+    GXWGFifo.u16 = texU;
+    GXWGFifo.u16 = texV;
+}
+
 void J2DWindow::drawFrameTexture(JUTTexture* texture, f32 x0, f32 y0, f32 width, f32 height, u16 maxU, u16 maxV, u16 minU, u16 minV, bool doLoad)
 {
     f32 x1 = x0 + width;
@@ -480,34 +489,35 @@ void J2DWindow::drawFrameTexture(JUTTexture* texture, f32 x0, f32 y0, f32 width,
         texture->load(GX_TEXMAP0);
         setTevMode(texture, mBlack, mWhite);
     }
+
     JUTColor color(0xFFFFFF00 | mColorAlpha);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+
     f32 z = 0.0f;
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition3f32(x0, y0, z);
     GXColor1u32(color);
-    GXTexCoord2u16(minU, minV);
+    sendTexCoord(minU, minV);
+
     GXPosition3f32(x1, y0, z);
     GXColor1u32(color);
-    GXTexCoord2u16(maxU, minV);
+    sendTexCoord(maxU, minV);
+
     GXPosition3f32(x1, y1, z);
     GXColor1u32(color);
-    u16 v2 = maxV;
-    u16 u2 = maxU;
-    GXTexCoord2u16(u2, v2);
-    u16 v3 = maxV;
-    u16 u3 = minU;
+    sendTexCoord(maxU, maxV);
+
     GXPosition3f32(x0, y1, z);
     GXColor1u32(color);
-    GXTexCoord2u16(u3, v3);
+    sendTexCoord(minU, maxV);
     GXEnd();
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
 }
 
 void J2DWindow::drawFrameTexture(JUTTexture* texture, f32 x0, f32 y0, bool doInvertU, bool doInvertV, bool doLoad)
 {
-    drawFrameTexture(&texture[0], x0, y0, texture->getWidth(), texture->getHeight(), (int)doInvertU ? 0 : 0x8000,
-                     (int)doInvertV ? 0 : 0x8000, (int)doInvertU ? 0x8000 : 0, (int)doInvertV ? 0x8000 : 0, doLoad);
+    drawFrameTexture(texture, x0, y0, texture->getWidth(), texture->getHeight(), doInvertU ? (u16)0 : (u16)0x8000,
+                     doInvertV ? (u16)0 : (u16)0x8000, doInvertU ? (u16)0x8000 : (u16)0, doInvertV ? (u16)0x8000 : (u16)0, doLoad);
 }
 
 // Draws the window's contents texture as one quad at (x0, y0) of the given size, centred on the
