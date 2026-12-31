@@ -4324,7 +4324,7 @@ extern "C" void fn_803CC760(u8* p) {
     while (row < 4) {
         if (*(s16*)(p + 0xd8) > rowStart + row * step) {
             u8* state = *(u8**)(rowp + 0x24);
-            ((Fn5Fn)fn_80402940)(state, rowTime, 0, lbl_80543458, lbl_8054349C);
+            ((Fn5Fn)PaneState_SlideY)(state, rowTime, 0, lbl_80543458, lbl_8054349C);
             state = *(u8**)(rowp + 0x24);
             PaneState_FadeAlpha(state, rowTime, state[0x28], 0);
             C::bindButtons(p, rowp, row);
