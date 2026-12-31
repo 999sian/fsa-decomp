@@ -864,9 +864,9 @@ extern const s16 soloPaneOffsetY802F[2][9] = {    // 0x008c
 // written yet.
 extern const u8 scrollTables802F[0x1570] = {1};   // 0x00b0 PLACEHOLDER
 // Sprites: the texture map by palette parity and priority, the TLUT by palette, the size in tiles by shape and size.
-// TODO: these values are worked out from how they are used, not checked against the original's bytes.
+// G4SE01 selects maps 4 through 7 for even palettes and 0 through 3 for odd palettes.
 extern const u32 spriteTexMaps802F[8] = {         // 0x1620
-    0, 1, 2, 3, 4, 5, 6, 7,
+    4, 5, 6, 7, 0, 1, 2, 3,
 };
 extern const u32 spriteTluts802F[16] = {          // 0x1640
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
@@ -1497,7 +1497,7 @@ static inline f32 SpriteDepth802F(const u8* param, const f32* pos) {
 #pragma push
 #pragma opt_common_subs on
 #pragma inline_max_size(4000)
-extern "C" void Map_DrawSpriteFrame(Tu802F5040Tbl* base, void* elem, s32 a, s32 frame, void* ptr, f32 scaleX, f32 scaleY) {
+extern "C" void Map_DrawSpriteFrame(Tu802F5040Tbl* base, void* elem, void* __restrict a, s32 frame, void* ptr, f32 scaleX, f32 scaleY) {
     if (!((u8*)base)[0x2364]) return;
     if (((u8*)ptr) && ((u8*)ptr)[0x21]) {
         if (fn_802F654C(((u8*)base),((f32*)elem),(s32)((u8*)a),frame,0,0,((u8*)ptr))) return;
@@ -1505,11 +1505,11 @@ extern "C" void Map_DrawSpriteFrame(Tu802F5040Tbl* base, void* elem, s32 a, s32 
     if (((u8*)ptr) && ((u8*)ptr)[0x22]) {
         if (fn_802F6298(((u8*)base),(Vec*)((f32*)elem),(s32)((u8*)a),frame,0,0,((u8*)ptr))) return;
     }
-    s32 priority, count, bank, start;
+    s32 bank, count, priority, start;
     Mtx matrix;
     const u8* header = (const u8*)a + frame * 2;
     start = header[2] | (header[3]<<8);
-    u16 end = header[4] | (header[5]<<8);
+    s32 end = header[4] | (header[5]<<8);
     count = ((s32)end-start)/6;
     DrawRec record;
     f32 origin[3];
@@ -1557,9 +1557,9 @@ extern "C" void Map_DrawSpriteFrame(Tu802F5040Tbl* base, void* elem, s32 a, s32 
             bank=0;
             if (resolved) bank=resolved[0x1e];
             GXLoadTlut((GXTlutObj*)(((u8*)base)+0x25c+bank*0x300+lastPriority*0xc0+lastPalette*0xc), (GXTlut)spriteTluts802F[lastPalette]);
-            s32 mapIndex = ((lastPalette&1)<<2)|lastPriority;
-            GXLoadTexObj((GXTexObj*)(((u8*)base)+0xb5c+(bank<<11)+(lastPriority<<9)+(lastPalette<<5)), (GXTexMapID)spriteTexMaps802F[mapIndex]);
-            GXSetTevOrder(GX_TEVSTAGE0,GX_TEXCOORD0,(GXTexMapID)spriteTexMaps802F[mapIndex],GX_COLOR_NULL);
+            const u32* texMap;
+            GXLoadTexObj((GXTexObj*)(((u8*)base)+0xb5c+(bank<<11)+(lastPriority<<9)+(lastPalette<<5)), (GXTexMapID)*(texMap = &spriteTexMaps802F[((lastPalette&1)<<2)|lastPriority]));
+            GXSetTevOrder(GX_TEVSTAGE0,GX_TEXCOORD0,(GXTexMapID)*texMap,GX_COLOR_NULL);
         }
         const s32* size=spriteSizes802F[object.shape][object.size];
         width=(f32)(size[0]*8);
@@ -1852,7 +1852,7 @@ extern "C" void SpriteMgr_LoadSch(u8* this_, const u8* src, u32 a, s32 idx, u8* 
     }
     LoadTiles802F(this_, ((u8**)(this_ + 0x88))[idx] + (u32)dst, src, a, len);
 }
-extern "C" void Map_DrawSpriteFrame(Tu802F5040Tbl* base, void* elem, s32 a, s32 b, void* ptr, f32 f1, f32 f2);
+extern "C" void Map_DrawSpriteFrame(Tu802F5040Tbl* base, void* elem, void* __restrict a, s32 b, void* ptr, f32 f1, f32 f2);
 extern "C" void Sprite_DrawTexture(Tu802F5040Tbl* base, void* elem, s32 a, void* ptr);
 extern "C" void SpriteMgr_DrawTileMap(Tu802F5040Tbl* base, void* elem, s32 a, void* ptr);
 extern "C" void SpriteMgr_DrawTrails(Tu802F5040Tbl* base);
@@ -3422,7 +3422,7 @@ extern "C" void SpriteMgr_DrawTrails(Tu802F5040Tbl* renderer) {
                 *(MtxPtr*)(cursor + 0x23d8) = scaledMatrix;
             }
             if (*(u32*)(cursor + 0x23b0) != 0) {
-                Map_DrawSpriteFrame(renderer, cursor + 0x23a4, *(s32*)(cursor + 0x23b0), *(u32*)(cursor + 0x23b4),
+                Map_DrawSpriteFrame(renderer, cursor + 0x23a4, (void*)*(s32*)(cursor + 0x23b0), *(u32*)(cursor + 0x23b4),
                             cursor + 0x23c0, 1.0f, 1.0f);
             } else if (*(u32*)(cursor + 0x23b8) != 0) {
                 Sprite_DrawTexture(renderer, cursor + 0x23a4, *(s32*)(cursor + 0x23b8), cursor + 0x23c0);
@@ -3502,7 +3502,7 @@ extern "C" void fn_802FF2D8(u8* this_) {
     for (i = 0; i < *(s32*)(this_ + 0xe424); i++) {
         e = p + 0xd324;
         if (*(u32*)(e + 0xc) != 0) {
-            Map_DrawSpriteFrame((Tu802F5040Tbl*)this_, e, *(u32*)(e + 0xc), *(u32*)(e + 0x10), e + 0x1c, sSpriteDrawOne, sSpriteDrawOne);
+            Map_DrawSpriteFrame((Tu802F5040Tbl*)this_, e, (void*)*(u32*)(e + 0xc), *(u32*)(e + 0x10), e + 0x1c, sSpriteDrawOne, sSpriteDrawOne);
         } else if (*(u32*)(e + 0x14) != 0) {
             Sprite_DrawTexture((Tu802F5040Tbl*)this_, e, *(u32*)(e + 0x14), e + 0x1c);
         } else if (*(u32*)(e + 0x18) != 0) {
@@ -3540,7 +3540,7 @@ extern "C" void fn_802FF3F0(u8* this_) {
     for (i = 0; i < *(s32*)(this_ + 0xd320); i++) {
         e = p + 0xc220;
         if (*(u32*)(e + 0xc) != 0) {
-            Map_DrawSpriteFrame((Tu802F5040Tbl*)this_, e, *(u32*)(e + 0xc), *(u32*)(e + 0x10), e + 0x1c, sSpriteDrawOne, sSpriteDrawOne);
+            Map_DrawSpriteFrame((Tu802F5040Tbl*)this_, e, (void*)*(u32*)(e + 0xc), *(u32*)(e + 0x10), e + 0x1c, sSpriteDrawOne, sSpriteDrawOne);
         } else if (*(u32*)(e + 0x14) != 0) {
             Sprite_DrawTexture((Tu802F5040Tbl*)this_, e, *(u32*)(e + 0x14), e + 0x1c);
         } else if (*(u32*)(e + 0x18) != 0) {
