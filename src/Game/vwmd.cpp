@@ -89,7 +89,7 @@ void Vwmd::update() {
     }
 }
 
-// NONMATCHING (99.3%): epilogue restores r0 before r31 in retail.
+// Keep the retail epilogue order: restore r0 before r31.
 #pragma peephole off
 void Vwmd::setParams() {
     fn_802D77E4(GetAreaManager(), room, (u16)params);

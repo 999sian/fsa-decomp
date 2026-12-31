@@ -26,17 +26,7 @@ void Offs_EmptyHook(void) {}
 
 }
 
-// ---- OffsRoomFlagDispatch_802E1BA4.cpp ----
-// fn_802E1BA4 - OFFS: a nested-switch room-flag dispatcher, gated by
-// own vtable slot 13 (byte offset 0x34, the shared "am I active"
-// check) at each leaf. Outer switch on this->0x230 (0/1); state 0
-// further dispatches on this->0x234 (0-4), each variant calling
-// GetAreaManager + setRoomSwitch(this->0x238, mode, 0xff) with a
-// different mode-selection/state-write pattern per sub-case; state 1
-// dispatches on the same field (0 or 2 only) and resets this->0x230
-// to 0 on gate failure. See
-// [[reference_fsa_virtual_dispatch_codegen_trick]] for why the gate
-// calls through a real `virtual` member rather than a manual cast.
+#include "Game/Offs.h"
 extern "C" void* GetAreaManager(void);
 extern "C" void setRoomSwitch(void*, s32, s32, s32);
 
@@ -55,55 +45,56 @@ struct ActorSlot13 {
     virtual u8 slot13();
 };
 
-extern "C" void fn_802E1BA4(void* this_) {
-    s32 state = *(s32*)((char*)this_ + 0x230);
+// Update the room switch, waiting for release between single-shot activations.
+extern "C" void Offs_UpdateRoomSwitch(OffsActor* offs) {
+    s32 state = offs->state;
     switch (state) {
-    case 0: {
-        s32 sub = *(s32*)((char*)this_ + 0x234);
-        switch (sub) {
-        case 0:
-            if (((ActorSlot13*)this_)->slot13() != 0) {
-                void* cr = GetAreaManager();
-                setRoomSwitch(cr, *(s32*)((char*)this_ + 0x238), 0, 0xff);
-                *(s32*)((char*)this_ + 0x230) = 1;
+    case OffsActor::Ready: {
+        s32 mode = offs->mode;
+        switch (mode) {
+        case OffsActor::ClearOnActivation:
+            if (((ActorSlot13*)offs)->slot13() != 0) {
+                void* area = GetAreaManager();
+                setRoomSwitch(area, offs->switchId, 0, 0xff);
+                offs->state = OffsActor::WaitForRelease;
             }
             break;
-        case 1:
-            if (((ActorSlot13*)this_)->slot13() != 0) {
-                void* cr = GetAreaManager();
-                setRoomSwitch(cr, *(s32*)((char*)this_ + 0x238), 0, 0xff);
+        case OffsActor::RestoreOnRelease:
+            if (((ActorSlot13*)offs)->slot13() != 0) {
+                void* area = GetAreaManager();
+                setRoomSwitch(area, offs->switchId, 0, 0xff);
             } else {
-                void* cr = GetAreaManager();
-                setRoomSwitch(cr, *(s32*)((char*)this_ + 0x238), *(u8*)((char*)this_ + 0x23c), 0xff);
+                void* area = GetAreaManager();
+                setRoomSwitch(area, offs->switchId, offs->switchValue, 0xff);
             }
             break;
-        case 2:
-            if (((ActorSlot13*)this_)->slot13() != 0) {
-                if (*(u8*)((char*)this_ + 0x23c) != 0) {
-                    void* cr = GetAreaManager();
-                    setRoomSwitch(cr, *(s32*)((char*)this_ + 0x238), 0, 0xff);
-                    *(u8*)((char*)this_ + 0x23c) = 0;
+        case OffsActor::Toggle:
+            if (((ActorSlot13*)offs)->slot13() != 0) {
+                if (offs->switchValue != 0) {
+                    void* area = GetAreaManager();
+                    setRoomSwitch(area, offs->switchId, 0, 0xff);
+                    offs->switchValue = 0;
                 } else {
-                    void* cr = GetAreaManager();
-                    setRoomSwitch(cr, *(s32*)((char*)this_ + 0x238), 1, 0xff);
-                    *(u8*)((char*)this_ + 0x23c) = 1;
+                    void* area = GetAreaManager();
+                    setRoomSwitch(area, offs->switchId, 1, 0xff);
+                    offs->switchValue = 1;
                 }
-                *(s32*)((char*)this_ + 0x230) = 1;
+                offs->state = OffsActor::WaitForRelease;
             }
             break;
-        case 3:
-            if (((ActorSlot13*)this_)->slot13() != 0) {
-                void* cr = GetAreaManager();
-                setRoomSwitch(cr, *(s32*)((char*)this_ + 0x238), 0, 0xff);
+        case OffsActor::Invert:
+            if (((ActorSlot13*)offs)->slot13() != 0) {
+                void* area = GetAreaManager();
+                setRoomSwitch(area, offs->switchId, 0, 0xff);
             } else {
-                void* cr = GetAreaManager();
-                setRoomSwitch(cr, *(s32*)((char*)this_ + 0x238), 1, 0xff);
+                void* area = GetAreaManager();
+                setRoomSwitch(area, offs->switchId, 1, 0xff);
             }
             break;
-        case 4:
-            if (((ActorSlot13*)this_)->slot13() != 0) {
-                void* cr = GetAreaManager();
-                setRoomSwitch(cr, *(s32*)((char*)this_ + 0x238), 0, 0xff);
+        case OffsActor::ClearWhileActive:
+            if (((ActorSlot13*)offs)->slot13() != 0) {
+                void* area = GetAreaManager();
+                setRoomSwitch(area, offs->switchId, 0, 0xff);
             }
             break;
         default:
@@ -111,22 +102,22 @@ extern "C" void fn_802E1BA4(void* this_) {
         }
         break;
     }
-    case 1: {
-        s32 sub = *(s32*)((char*)this_ + 0x234);
-        switch (sub) {
-        case 0:
-        case 2:
-            if (((ActorSlot13*)this_)->slot13() == 0) {
-                *(s32*)((char*)this_ + 0x230) = 0;
+    case OffsActor::WaitForRelease: {
+        s32 mode = offs->mode;
+        switch (mode) {
+        case OffsActor::ClearOnActivation:
+        case OffsActor::Toggle:
+            if (((ActorSlot13*)offs)->slot13() == 0) {
+                offs->state = OffsActor::Ready;
             }
             break;
-        case 4:
+        case OffsActor::ClearWhileActive:
         default:
             break;
         }
         break;
     }
-    case 2:
+    case OffsActor::Disabled:
     default:
         break;
     }

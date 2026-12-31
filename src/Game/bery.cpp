@@ -35,7 +35,7 @@ extern "C" void* fn_8038F720(void* this_, s16 freeFlag) {
 }
 
 
-extern "C" s32 fn_8022F340(s32 p);
+extern "C" s32 GetLinkedOrOwnPlayerIndex(s32 p);
 extern "C" void* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void* mgr, s32 id);
 extern "C" void setRoomSwitch(void* mgr, s32 id, s32 a, s32 b);
@@ -48,6 +48,7 @@ extern void* gGameContext;
 extern "C" s32 Actor_CreateByID(void* mgr, u32 kind, s32 room, void* pos, u32 param, s32 a, s32 b);
 
 #include "JSystem/JGeometry.h"
+#include "Game/PlayerItems.h"
 
 struct Bery {
     u8 pad0[0x4];
@@ -119,7 +120,7 @@ static inline u32 beryLevel(s32 p) {
     return (((BeryGameState*)gGameContext)->m83 >> (p * 2)) & 3;
 }
 static inline u8 beryLevel2(s32 p) {
-    return (((BeryGameState*)gGameContext)->m83 >> (fn_8022F340(p) * 2)) & 3;
+    return (((BeryGameState*)gGameContext)->m83 >> (GetLinkedOrOwnPlayerIndex(p) * 2)) & 3;
 }
 
 #pragma opt_common_subs off
@@ -196,7 +197,7 @@ extern "C" void fn_8038F464(BeryFull* this_) {
             this_->mMsg = 0x26a;
             break;
         case 9:
-            if (beryLevel(fn_8022F340(player)) == 2) {
+            if (beryLevel(GetLinkedOrOwnPlayerIndex(player)) == 2) {
                 this_->mMsg = 0x27f;
             } else {
                 this_->mMsg = 0x284;
@@ -232,67 +233,68 @@ extern "C" void fn_8038F464(BeryFull* this_) {
 }
 #pragma opt_common_subs reset
 static inline u8 beryCheckItem(Bery* this_) {
-    s32 id = this_->mItemId[fn_8022F340(this_->mPlayer)];
+    s32 id = this_->mItemId[GetLinkedOrOwnPlayerIndex(this_->mPlayer)];
     return isRoomSwitchSet(GetAreaManager(), id);
 }
 
-extern "C" void fn_8038DE74(Bery* this_) {
-    if (this_->mItemId[fn_8022F340(this_->mPlayer)] != 0
-        && beryCheckItem(this_) == 1)
+// Spawn the equipped item's upgrade after dialogue, or explain why no upgrade is available.
+extern "C" void Bery_TrySpawnItemUpgrade(Bery* fairy) {
+    if (fairy->mItemId[GetLinkedOrOwnPlayerIndex(fairy->mPlayer)] != 0
+        && beryCheckItem(fairy) == 1)
     {
-        this_->mKind = 0xc;
+        fairy->mKind = BERY_NO_UPGRADE;
     } else {
-        switch (fn_802373EC(fn_8022F340(this_->mPlayer))) {
+        switch (fn_802373EC(GetLinkedOrOwnPlayerIndex(fairy->mPlayer))) {
         case 10:
-            this_->mKind = 1;
+            fairy->mKind = 1;
             break;
         case 6:
-            this_->mKind = 2;
+            fairy->mKind = 2;
             break;
         case 5:
-            this_->mKind = 3;
+            fairy->mKind = 3;
             break;
         case 3:
-            this_->mKind = 4;
+            fairy->mKind = 4;
             break;
         case 4:
-            this_->mKind = 5;
+            fairy->mKind = 5;
             break;
-        case 8:
-            this_->mKind = 6;
+        case PLAYER_ITEM_BOMBS:
+            fairy->mKind = 6;
             break;
         case 1:
-            this_->mKind = 7;
+            fairy->mKind = 7;
             break;
         case 7:
-            this_->mKind = 8;
+            fairy->mKind = 8;
             break;
         case 9:
-            this_->mKind = 9;
+            fairy->mKind = 9;
             break;
         default:
-            this_->mKind = 0xc;
+            fairy->mKind = BERY_NO_UPGRADE;
             break;
         }
     }
-    if (this_->mKind != 0xc && fn_8023725C(fn_8022F340(this_->mPlayer)) >= 2) {
-        this_->mKind = 0xc;
+    if (fairy->mKind != BERY_NO_UPGRADE && fn_8023725C(GetLinkedOrOwnPlayerIndex(fairy->mPlayer)) >= BERY_UPGRADED_LEVEL) {
+        fairy->mKind = BERY_NO_UPGRADE;
     }
-    if (this_->mKind == 0xc) {
-        this_->mMsg = 0x267;
-        fn_8038470C(this_->mPlayer, this_->mMsg);
-        this_->mState = 2;
-    } else if (Talk_IsFinished(this_->mPlayer, this_->m198) == 1) {
-        this_->mChildId = Actor_CreateByID(GetActorPool(), 'BFRY', this_->mRoom, this_->mPos,
-                                           ((this_->mKind & 0xf) << 4) | 3 | ((this_->mPlayer & 3) << 8), -1, -1);
-        if (this_->mChildId >= 0) {
-            this_->mState = 5;
-            if (this_->mItemId[fn_8022F340(this_->mPlayer)] != 0) {
-                s32 id = this_->mItemId[fn_8022F340(this_->mPlayer)];
-                setRoomSwitch(GetAreaManager(), id, 1, 0xff);
+    if (fairy->mKind == BERY_NO_UPGRADE) {
+        fairy->mMsg = BERY_MSG_NO_UPGRADE;
+        fn_8038470C(fairy->mPlayer, fairy->mMsg);
+        fairy->mState = BERY_STATE_NO_UPGRADE;
+    } else if (Talk_IsFinished(fairy->mPlayer, fairy->m198) == 1) {
+        fairy->mChildId = Actor_CreateByID(GetActorPool(), 'BFRY', fairy->mRoom, fairy->mPos,
+                                           ((fairy->mKind & 0xf) << 4) | 3 | ((fairy->mPlayer & 3) << 8), -1, -1);
+        if (fairy->mChildId >= 0) {
+            fairy->mState = BERY_STATE_CHILD_SPAWNED;
+            if (fairy->mItemId[GetLinkedOrOwnPlayerIndex(fairy->mPlayer)] != 0) {
+                s32 switchId = fairy->mItemId[GetLinkedOrOwnPlayerIndex(fairy->mPlayer)];
+                setRoomSwitch(GetAreaManager(), switchId, 1, 0xff);
             }
         } else {
-            this_->mKind = 0;
+            fairy->mKind = 0;
         }
     }
 }
@@ -401,7 +403,7 @@ extern "C" u8 Player_CheckAreaByIndex(s32, void*, s32, s32, f32);
 extern "C" s32 Talk_GetRequestingPlayer(void*);
 extern "C" u8 Msg_OpenMessage(s32,s32,void*,s32,void*,s32);
 extern "C" void Players_OfferInteractionInArea(void*,s32,void*,s32,s32);
-extern "C" u8 Msg_StepMessageWindow(s32);
+extern "C" u8 Talk_PollMessageDone(s32);
 extern "C" int fn_80237810(s32);
 extern "C" s32 fn_80237774(s32);
 extern "C" void fn_80236554(s32,s32,s32);
@@ -428,15 +430,15 @@ static inline u8 beryInRoom(BeryFull* a, s32 p) {
     return beryEq(room, GetPlayerRoom(p));
 }
 static inline void berySetSwitch(BeryFull* actor) {
-    s32 id = actor->mSw[fn_8022F340(actor->mPlayer)];
+    s32 id = actor->mSw[GetLinkedOrOwnPlayerIndex(actor->mPlayer)];
     setRoomSwitch(GetAreaManager(), id, 1, 255);
 }
 static inline void beryHealPlayer(BeryFull* actor) {
-    s32 n = fn_80237810(fn_8022F340(actor->mPlayer));
-    fn_80236554(fn_8022F340(actor->mPlayer), n, 0);
+    s32 n = fn_80237810(GetLinkedOrOwnPlayerIndex(actor->mPlayer));
+    fn_80236554(GetLinkedOrOwnPlayerIndex(actor->mPlayer), n, 0);
 }
 static inline u8 beryCheckFullItem(BeryFull* actor) {
-    s32 id = actor->mSw[fn_8022F340(actor->mPlayer)];
+    s32 id = actor->mSw[GetLinkedOrOwnPlayerIndex(actor->mPlayer)];
     return isRoomSwitchSet(GetAreaManager(), id);
 }
 #pragma peephole off
@@ -453,9 +455,9 @@ extern "C" void fn_8038E368(BeryFull* this_) {
         if (this_->mParam != 3) {
             if (Game_CountActivePlayers(gGameContext) > 1 && this_->mRoom >= 8) {
                 for (i = 0; i < 4; i++) {
-                    if (beryInRoom(this_, i) && !fn_8022F478(i) && !fn_80236B50(i) && (&this_->m24C)[fn_8022F340(i)] == 0) {
-                        fn_803037D4(fn_8022F340(i), 0x11);
-                        (&this_->m24C)[fn_8022F340(i)] = 1;
+                    if (beryInRoom(this_, i) && !fn_8022F478(i) && !fn_80236B50(i) && (&this_->m24C)[GetLinkedOrOwnPlayerIndex(i)] == 0) {
+                        fn_803037D4(GetLinkedOrOwnPlayerIndex(i), 0x11);
+                        (&this_->m24C)[GetLinkedOrOwnPlayerIndex(i)] = 1;
                     }
                 }
             }
@@ -473,8 +475,8 @@ extern "C" void fn_8038E368(BeryFull* this_) {
         case 0: {
             for (s32 k = 0; k < 4; k++) {
                 if (this_->m238 != k && lbl_80543114 == GetPlayerPosition(k)->z && !IsPlayerCarrying(k) && !Player_IsBeingCarried(k) && !fn_80236B50(k)) {
-                    if (!((u8*)gGameContext)[0x7f] && fn_80237060(fn_8022F340(k)) >= 2) {
-                        if (fn_8023725C(fn_8022F340(k)) >= 2 || fn_8023725C(fn_8022F340(k)) == 0) continue;
+                    if (!((u8*)gGameContext)[0x7f] && fn_80237060(GetLinkedOrOwnPlayerIndex(k)) >= 2) {
+                        if (fn_8023725C(GetLinkedOrOwnPlayerIndex(k)) >= 2 || fn_8023725C(GetLinkedOrOwnPlayerIndex(k)) == 0) continue;
                     }
                     fn_8022FF8C(k, &nearBox, this_->mRoom, this_->m198, 0, 1);
                 } else if (!Player_CheckAreaByIndex(k, &farBox, this_->mRoom, 0, lbl_80543118)) {
@@ -501,7 +503,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
         }
         case 1:
             Players_OfferInteractionInArea(&nearBox, this_->mRoom, this_->m198, 0, 1);
-            if (Msg_StepMessageWindow(this_->mPlayer)) {
+            if (Talk_PollMessageDone(this_->mPlayer)) {
                 switch ((s32)this_->mParam) {
                 case 0:
                     if (Talk_IsFinished(this_->mPlayer, this_->m198)) {
@@ -512,9 +514,9 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                         this_->mState = 3;
                     }
                     break;
-                case 1: fn_8038DE74((Bery*)this_); break;
+                case 1: Bery_TrySpawnItemUpgrade((Bery*)this_); break;
                 case 2:
-                    if (fn_80236E3C(fn_8022F340(this_->mPlayer)) || (this_->mSw[fn_8022F340(this_->mPlayer)] != 0 && beryCheckFullItem(this_) == 1)) {
+                    if (fn_80236E3C(GetLinkedOrOwnPlayerIndex(this_->mPlayer)) || (this_->mSw[GetLinkedOrOwnPlayerIndex(this_->mPlayer)] != 0 && beryCheckFullItem(this_) == 1)) {
                         this_->mMsg = 0x267;
                         fn_8038470C(this_->mPlayer, this_->mMsg);
                         this_->mState = 2;
@@ -522,7 +524,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                         this_->mChildId = Actor_CreateByID(GetActorPool(), 'BFRY', this_->mRoom, &this_->mPos, ((this_->mKind & 15) << 4) | 3 | ((this_->mPlayer & 3) << 8), -1, -1);
                         if (this_->mChildId >= 0) {
                             this_->mKind = 11; this_->mState = 5;
-                            if (this_->mSw[fn_8022F340(this_->mPlayer)] != 0) {
+                            if (this_->mSw[GetLinkedOrOwnPlayerIndex(this_->mPlayer)] != 0) {
                                 berySetSwitch(this_);
                             }
                         }
@@ -543,13 +545,13 @@ extern "C" void fn_8038E368(BeryFull* this_) {
             }
             break;
         case 3:
-            if (fn_80237810(fn_8022F340(this_->mPlayer)) == ((s32*)(gGameSharedState + SHARED_STATE_OFFSET(0xd8)))[fn_8022F340(this_->mPlayer)] && this_->m25C == 0 && Players_SetGroupHoldMode(this_->mPlayer, 0) == 1) {
+            if (fn_80237810(GetLinkedOrOwnPlayerIndex(this_->mPlayer)) == ((s32*)(gGameSharedState + SHARED_STATE_OFFSET(0xd8)))[GetLinkedOrOwnPlayerIndex(this_->mPlayer)] && this_->m25C == 0 && Players_SetGroupHoldMode(this_->mPlayer, 0) == 1) {
                 this_->m25C = 30; this_->mKind = 0; this_->mState = 6;
             }
-            index = fn_8022F340(this_->mPlayer);
-            current = fn_80237810(fn_8022F340(this_->mPlayer));
+            index = GetLinkedOrOwnPlayerIndex(this_->mPlayer);
+            current = fn_80237810(GetLinkedOrOwnPlayerIndex(this_->mPlayer));
             if (current == ((s32*)(gGameSharedState + SHARED_STATE_OFFSET(0xd8)))[index] && this_->m25C > 0) {
-                if (this_->m25C % 10 == 0) fn_80230EB8(fn_8022F340(this_->mPlayer), 9);
+                if (this_->m25C % 10 == 0) fn_80230EB8(GetLinkedOrOwnPlayerIndex(this_->mPlayer), 9);
                 this_->m25C--;
             }
             break;
@@ -646,7 +648,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                 this_->mStart.x = lbl_8054311C + playerPos.x;
                 this_->mStart.y = playerPos.y - lbl_80543120;
                 this_->mStart.z = playerPos.z;
-                if (this_->m264 == 10) fn_80230F44(fn_8022F340(this_->mPlayer), 0x1000002);
+                if (this_->m264 == 10) fn_80230F44(GetLinkedOrOwnPlayerIndex(this_->mPlayer), 0x1000002);
             } else {
                 a11 = 2;
                 this_->mStart.x = lbl_80543138 + playerPos.x;
@@ -659,9 +661,9 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                     JGeometry::TVec3f vec = *(JGeometry::TVec3f*)((u8*)this_ + 0x24);
                     if (fn_8038BD08(this_->mPlayer, this_->mMsg, room, &vec, 0x2022) == 1) {
                         this_->mState = 12;
-                        if (this_->mKind == 10) fn_80236ED8(fn_8022F340(this_->mPlayer), 2);
-                        else if (this_->mKind == 11) fn_80236DB0(fn_8022F340(this_->mPlayer));
-                        else fn_802370FC(fn_8022F340(this_->mPlayer), 2);
+                        if (this_->mKind == 10) fn_80236ED8(GetLinkedOrOwnPlayerIndex(this_->mPlayer), 2);
+                        else if (this_->mKind == 11) fn_80236DB0(GetLinkedOrOwnPlayerIndex(this_->mPlayer));
+                        else fn_802370FC(GetLinkedOrOwnPlayerIndex(this_->mPlayer), 2);
                         goto state_done;
                     } else this_->m264 = 100;
                 }
@@ -692,11 +694,11 @@ extern "C" void fn_8038E368(BeryFull* this_) {
             }
             break;
         case 13:
-            if (fn_80237774(fn_8022F340(this_->mPlayer)) <= ((s32*)(gGameSharedState + SHARED_STATE_OFFSET(0xd8)))[fn_8022F340(this_->mPlayer)] && this_->m25C == 0) detach__5ActorFv(this_);
-            index = fn_8022F340(this_->mPlayer);
-            current = fn_80237774(fn_8022F340(this_->mPlayer));
+            if (fn_80237774(GetLinkedOrOwnPlayerIndex(this_->mPlayer)) <= ((s32*)(gGameSharedState + SHARED_STATE_OFFSET(0xd8)))[GetLinkedOrOwnPlayerIndex(this_->mPlayer)] && this_->m25C == 0) detach__5ActorFv(this_);
+            index = GetLinkedOrOwnPlayerIndex(this_->mPlayer);
+            current = fn_80237774(GetLinkedOrOwnPlayerIndex(this_->mPlayer));
             if (current <= ((s32*)(gGameSharedState + SHARED_STATE_OFFSET(0xd8)))[index] && this_->m25C > 0) {
-                if (this_->m25C % 10 == 0) fn_80230EB8(fn_8022F340(this_->mPlayer), 9);
+                if (this_->m25C % 10 == 0) fn_80230EB8(GetLinkedOrOwnPlayerIndex(this_->mPlayer), 9);
                 this_->m25C--;
             }
             break;
@@ -716,7 +718,7 @@ state_done:
         active = present;
         for (s32 j = 0; j < 4; j++) {
             tailRoom = this_->mRoom;
-            if (beryEq(tailRoom, GetPlayerRoom(j)) && !fn_8022F478(j) && !fn_80236B50(j)) active[fn_8022F340(j)] = 1;
+            if (beryEq(tailRoom, GetPlayerRoom(j)) && !fn_8022F478(j) && !fn_80236B50(j)) active[GetLinkedOrOwnPlayerIndex(j)] = 1;
         }
         p = (u8*)this_;
         for (s32 k = 0; k < Game_CountActivePlayers(gGameContext); active++, p += 4, k++) {

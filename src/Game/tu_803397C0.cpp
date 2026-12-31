@@ -292,7 +292,7 @@ extern "C" void* lbl_8053AC98;
 extern "C" u16 getMapCellType(f32*,s32);
 extern "C" u16 getMapTileId(f32*,s32);
 extern "C" void fn_802A381C(void*,f32*,s32,s32);
-extern "C" void fn_8029D8F0(void*,f32*,s32,s32,s32);
+extern "C" void WaveMgr_SetTileBlock(void*,f32*,s32,s32,s32);
 extern "C" s32 fn_801F2718(void*,u32);
 extern "C" u8* ActorPool_GetByHandle(void*,s32);
 extern "C" void Actor_PlaySound(void*,u32,s32);
@@ -315,7 +315,7 @@ static inline s32 FlyTile_GetOrder(u8* tile) {
 }
 extern "C" u8 Actor_HitOverlappingPlayers(void*,s32,s32,s32);
 extern "C" s32 Actor_FindOverlappingPlayer(void*,s32,s32*,s32,s32);
-extern "C" void* fn_8022F340(s32);
+extern "C" void* GetLinkedOrOwnPlayerIndex(s32);
 extern "C" s32 fn_802357E0(void*);
 extern "C" void fn_802359A4(void*,s32);
 extern "C" void fn_801F6718(void*,void*,s32,void*,s32,s32);
@@ -354,7 +354,7 @@ case 0: fn_802A381C(lbl_8053AC98, (f32*)(self+0xc), *(s32*)(self + 0x4), 0x276);
 case 8: fn_802A381C(lbl_8053AC98, (f32*)(self+0xc), *(s32*)(self + 0x4), 0xd); break;
 case 1: if(getMapCellType((f32*)(self+0xc), *(s32*)(self + 0x4))!=0x21) {*(u8*)(self + 0x11c)=0;break;}
 *(s32*)(self + 0x260)=getMapTileId((f32*)(self+0xc), *(s32*)(self + 0x4)); fn_802A381C(lbl_8053AC98, (f32*)(self+0xc), *(s32*)(self + 0x4), 0x79); break;
-case 2: {s32 room=*(s32*)(self+4);JGeometry::TVec3f pos;pos.set(*(f32*)(self+0xc)-lbl_80542114,*(f32*)(self+0x10),lbl_805420E8);fn_8029D8F0(lbl_8053AC98,(f32*)&pos,room,1,0);break;}
+case 2: {s32 room=*(s32*)(self+4);JGeometry::TVec3f pos;pos.set(*(f32*)(self+0xc)-lbl_80542114,*(f32*)(self+0x10),lbl_805420E8);WaveMgr_SetTileBlock(lbl_8053AC98,(f32*)&pos,room,1,0);break;}
 case 3: {
 
 for(x=0;x<6;x++){f32 fx=x;for(y=0;y<6;y++){
@@ -462,10 +462,10 @@ else {
 for(s32 i=0;i<4;i++){
 if(i==Actor_FindOverlappingPlayer(self,0,&hit,1,-1)){
 if(hit==1){
-fn_802359A4(fn_8022F340(i),fn_802357E0(fn_8022F340(i)));
-s32 n=fn_802357E0(fn_8022F340(i));
+fn_802359A4(GetLinkedOrOwnPlayerIndex(i),fn_802357E0(GetLinkedOrOwnPlayerIndex(i)));
+s32 n=fn_802357E0(GetLinkedOrOwnPlayerIndex(i));
 s32 room=*(s32*)(self + 0x4);
-void* obj=fn_8022F340(i);
+void* obj=GetLinkedOrOwnPlayerIndex(i);
 fn_801F6718(GetActorPool(),obj,room,self+0xc,n,0);
 }
 Actor_ApplyHit(self,fn_8023B6CC(i),GetPlayerPosition(i),0,hit,i);

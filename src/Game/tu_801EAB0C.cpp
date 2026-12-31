@@ -23,7 +23,7 @@ extern "C" void fn_801EAB0C(CooldownTable* t) {
     }
 }
 
-extern "C" BOOL fn_801EAC20(CooldownTable* t, s32 player) {
+extern "C" BOOL Cooldown_TryStartForPlayer(CooldownTable* t, s32 player) {
     BOOL r = FALSE;
     if (player >= 0 && player < 4 && t->mPlayerTimer[player] == 0) {
         t->mPlayerTimer[player] = 0x18;
@@ -45,7 +45,7 @@ static inline u8 isCooling(CooldownTable* t, s32 id) {
     return found;
 }
 
-extern "C" BOOL fn_801EAC54(CooldownTable* t, s32 id) {
+extern "C" BOOL Cooldown_TryStartForActor(CooldownTable* t, s32 id) {
     BOOL r = FALSE;
     if (id >= 0) {
         if (!isCooling(t, id)) {

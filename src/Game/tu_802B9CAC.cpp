@@ -18,10 +18,10 @@ extern "C" void* fn_802B9CAC(void* this_, s16 freeFlag) {
 
 extern "C" void fn_802B9D0C(void) {}
 
-extern "C" u8 fn_8023A51C(s32 player);
+extern "C" u8 PlayerMgr_HasAnyStatusFlagSet(s32 player);
 extern "C" s32 GetPlayerRoom(s32 player);
 
-extern "C" u8 fn_8030C2A8(void* p);
+extern "C" u8 Camera_IsPointInsideInsetViewport(void* p);
 extern u8* gGraphicsMgr;
 
 struct ActorV {
@@ -62,7 +62,7 @@ static inline f32 distSq(const ActorV::Vec2& a, const ActorV::Vec2& b) {
 extern "C" void fn_802B9D10(ActorV* this_) {
     s32 id;
     for (s32 i = 0; i < 4; i++) {
-        if (fn_8023A51C(i) == 1) {
+        if (PlayerMgr_HasAnyStatusFlagSet(i) == 1) {
             id = this_->m04;
             if (id != GetPlayerRoom(i)) continue;
             ActorV::Vec2* a = fn_8023A478(i);
@@ -72,7 +72,7 @@ extern "C" void fn_802B9D10(ActorV* this_) {
                     this_->s10(0xff, 1);
                     return;
                 }
-                if (((u8(*)(void*, void*))fn_8030C2A8)(*(void**)(gGraphicsMgr + 0x24), pos) == 1) {
+                if (((u8(*)(void*, void*))Camera_IsPointInsideInsetViewport)(*(void**)(gGraphicsMgr + 0x24), pos) == 1) {
                     this_->s10(0xff, 1);
                     return;
                 }

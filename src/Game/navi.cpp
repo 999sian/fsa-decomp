@@ -62,7 +62,7 @@ typedef u16 EffectId;
 extern "C" void* SpawnParticleEffect(s32 id, void* pos, EffectId kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void detach__5ActorFv(void* this_);
 extern "C" void* GetPlayerPosition(s32 i);
-extern "C" void fn_80230534(s32 a);
+extern "C" void Players_SetAllHoldMode(s32 a);
 extern const u8 lbl_8046A7AC[];
 extern const f32 lbl_8053FDA0;
 extern "C" void Actor_DetachFromArea(void* p);
@@ -117,7 +117,7 @@ enum NaviFlag {
     NAVI_FLAG_FLY_AWAY = 0x8000,         /* flies away after talking */
     NAVI_FLAG_NEAR_PLAYER = 0x10000,     /* circles the player, not her starting position */
     NAVI_FLAG_OPENING = 0x20000,
-    NAVI_FLAG_PLAYERS_RELEASED = 0x40000 /* fn_80230534 was called */
+    NAVI_FLAG_PLAYERS_RELEASED = 0x40000 /* Players_SetAllHoldMode was called */
 };
 
 /* Actor 'NAVI': the fairy. */
@@ -402,8 +402,8 @@ extern "C" s32 fn_801CCE3C(void* a, void* b);
 extern "C" s32 Actor_FindPlayerInRange(char* p, void* pos, f32 scale);
 extern "C" void* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void* mgr, s32 kind);
-extern "C" u8 fn_8023077C(void);
-extern "C" void fn_80230534(s32 a);
+extern "C" u8 Players_TryHoldAll(void);
+extern "C" void Players_SetAllHoldMode(s32 a);
 extern "C" void Navi_UpdateSpiral(char* p);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" void LerpToward(void* p, f32 a, f32 b, f32 c);
@@ -446,8 +446,8 @@ extern "C" u8 fn_8021F094(void);
 extern "C" void PlayerMgr_OfferInteraction(s32 a, void* b, void* c, s32 d, s32 e);
 extern "C" s32 Talk_GetRequestingPlayer(void* a);
 extern "C" u8 Msg_TryShowForPlayer(s32 a, s32 b, s32 c, s32 d, void* e, s32 f);
-extern "C" u8 Msg_StepMessageWindow(s32 a);
-extern "C" u8 fn_80384C58(s32 a, void* b);
+extern "C" u8 Talk_PollMessageDone(s32 a);
+extern "C" u8 Talk_TryEndInteraction(s32 a, void* b);
 // The fairy's per-frame state machine: the opening sequence, waiting hidden until a player comes
 // in range, appearing, talking (the leader; group members report to the companion registry),
 // then disappearing, rising away or flying off.
@@ -490,7 +490,7 @@ extern "C" void Navi_UpdateState(char* p) {
         } else {
             canAppear = 1;
         }
-        if (canAppear && fn_8023077C()) {
+        if (canAppear && Players_TryHoldAll()) {
             Navi_SetState(p, NAVI_STATE_APPEAR);
         }
         break;
@@ -536,10 +536,10 @@ extern "C" void Navi_UpdateState(char* p) {
             break;
         }
         PlayerMgr_OfferInteraction(navi->mPlayer, (void*)navi->mRoomId, *(void**)(p + 0x198), 0, 0);
-        if (!Msg_StepMessageWindow(navi->mPlayer)) {
+        if (!Talk_PollMessageDone(navi->mPlayer)) {
             break;
         }
-        if (!fn_80384C58(navi->mPlayer, *(void**)(p + 0x198))) {
+        if (!Talk_TryEndInteraction(navi->mPlayer, *(void**)(p + 0x198))) {
             break;
         }
         if (navi->mFlags & NAVI_FLAG_GROUP) {
@@ -570,7 +570,7 @@ extern "C" void Navi_UpdateState(char* p) {
             break;
         }
         if (navi->mFlags & NAVI_FLAG_LEADER) {
-            fn_80230534(0);
+            Players_SetAllHoldMode(0);
             navi->mFlags |= NAVI_FLAG_PLAYERS_RELEASED;
         }
         break;
@@ -607,7 +607,7 @@ extern "C" void Navi_SetState(char* this_, s32 state) {
         break;
     case NAVI_STATE_HIDDEN:
         if (!(((NaviActor*)this_)->mFlags & NAVI_FLAG_PLAYERS_RELEASED) && (((NaviActor*)this_)->mFlags & NAVI_FLAG_LEADER)) {
-            fn_80230534(0);
+            Players_SetAllHoldMode(0);
             ((NaviActor*)this_)->mFlags |= NAVI_FLAG_PLAYERS_RELEASED;
         }
         detach__5ActorFv(this_);
@@ -693,7 +693,7 @@ extern "C" void Navi_SetState(char* this_, s32 state) {
         ((NaviActor*)this_)->mOrbitX = ((NaviActor*)this_)->mPos.x;
         ((NaviActor*)this_)->mOrbitY = ((NaviActor*)this_)->mPos.y;
         if (!(((NaviActor*)this_)->mFlags & NAVI_FLAG_PLAYERS_RELEASED) && (((NaviActor*)this_)->mFlags & NAVI_FLAG_LEADER)) {
-            fn_80230534(0);
+            Players_SetAllHoldMode(0);
             ((NaviActor*)this_)->mFlags |= NAVI_FLAG_PLAYERS_RELEASED;
         }
         break;
@@ -701,7 +701,7 @@ extern "C" void Navi_SetState(char* this_, s32 state) {
     case NAVI_STATE_RISE_WAIT:
         ((NaviActor*)this_)->mRiseDelay = lbl_8053FD50[((NaviActor*)this_)->mColor];
         if (!(((NaviActor*)this_)->mFlags & NAVI_FLAG_PLAYERS_RELEASED) && (((NaviActor*)this_)->mFlags & NAVI_FLAG_LEADER)) {
-            fn_80230534(0);
+            Players_SetAllHoldMode(0);
             ((NaviActor*)this_)->mFlags |= NAVI_FLAG_PLAYERS_RELEASED;
         }
         break;

@@ -1,3 +1,4 @@
+// Generate __sinit_BOTS_cpp to initialize the nine shared JAS pools and register their destructors.
 #include "Game/SinitPoolChain.h"
 
 #include "Game/actors/BOTS.h"

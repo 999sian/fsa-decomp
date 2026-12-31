@@ -142,7 +142,7 @@ extern "C" void Actor_PlaySound(Actor*, u32, s32);
 extern "C" u8 fn_8022F478(s32);
 extern "C" s32 fn_802373EC(s32);
 extern "C" s32 fn_8023725C(s32);
-extern "C" s32 fn_8022F340(s32);
+extern "C" s32 GetLinkedOrOwnPlayerIndex(s32);
 extern "C" void fn_80134DE4(void*, s32, s32);
 extern "C" void fn_803037D4(s32, s32);
 extern s32 lbl_80471740[];
@@ -221,7 +221,7 @@ extern "C" void fn_8031F190(BrryActor* this_) {
             }
             if (PSVECDistance(&this_->field_0C, &pos) < 8.0f) {
                 if ((&this_->mField25C)[i] < 3) {
-                    s32 shift = fn_8022F340(i);
+                    s32 shift = GetLinkedOrOwnPlayerIndex(i);
                     u32 mode = (s32)((u8*)gGameContext)[0x83] >> (shift * 2);
                     if ((mode & 3) == 2) {
                         fn_80134DE4(gGameContext, 8, 0);
@@ -232,7 +232,7 @@ extern "C" void fn_8031F190(BrryActor* this_) {
                 }
             } else if (PSVECDistance(&this_->field_0C, &pos) < 16.0f) {
                 if ((&this_->mField25C)[i] < 2) {
-                    s32 shift = fn_8022F340(i);
+                    s32 shift = GetLinkedOrOwnPlayerIndex(i);
                     u32 mode = (s32)((u8*)gGameContext)[0x83] >> (shift * 2);
                     if ((mode & 3) == 2) {
                         fn_80134DE4(gGameContext, 7, 0);
@@ -243,7 +243,7 @@ extern "C" void fn_8031F190(BrryActor* this_) {
                 }
             } else if (PSVECDistance(&this_->field_0C, &pos) < 32.0f) {
                 if ((&this_->mField25C)[i] < 1) {
-                    s32 shift = fn_8022F340(i);
+                    s32 shift = GetLinkedOrOwnPlayerIndex(i);
                     u32 mode = (s32)((u8*)gGameContext)[0x83] >> (shift * 2);
                     if ((mode & 3) == 2) {
                         fn_80134DE4(gGameContext, 6, 0);

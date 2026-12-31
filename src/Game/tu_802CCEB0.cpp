@@ -8,11 +8,11 @@
 extern void* lbl_8053AC98;
 extern "C" s32 FindPlayerInBox(f32* box, s32 room, f32 r, s32 flag);
 extern "C" s32 fn_8023B8E4(f32* box, s32 room, f32* pos, s32 flag);
-extern "C" u8 fn_8023A51C(s32 i);
+extern "C" u8 PlayerMgr_HasAnyStatusFlagSet(s32 i);
 extern "C" u8 fn_8023AAF8(s32 i, f32* box, s32 room, void* out);
 extern "C" f32* GetPlayerPosition(s32 i);
 extern "C" void fn_802A381C(void* mgr, void* pos, s32 room, s32 id);
-extern "C" void fn_802A3948(void* mgr, void* pos, s32 a, s32 room, s32 id);
+extern "C" void Map_SetTileAndSetFlagAtPosition(void* mgr, void* pos, s32 a, s32 room, s32 id);
 extern "C" void Actor_PlaySound(void* actor, u32 id, s32 a);
 extern "C" u8* SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" u32 getMapTileId(void* pos, s32 room);
@@ -67,7 +67,7 @@ extern "C" void fn_802CCF14(u8* p) {
     s32 i;
     for (i = 0; i < 4; i++) {
         slotA[i] = -1;
-        if (fn_8023A51C(i)) {
+        if (PlayerMgr_HasAnyStatusFlagSet(i)) {
             slotA[i] = i;
         }
     }
@@ -209,7 +209,7 @@ extern "C" void fn_802CCF14(u8* p) {
         if (near >= 0 && fn_80235448(near)) {
             JGeometry::TVec2<f32> pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10));
             if ((u16)fn_80226998(&pt, *(s32*)(p + 4)) == 1) {
-                fn_802A3948(lbl_8053AC98, p + 0xc, 0, *(s32*)(p + 4), 0x3e0);
+                Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, p + 0xc, 0, *(s32*)(p + 4), 0x3e0);
                 Actor_PlaySound(p, 0x50045, 0);
                 i = *(s32*)(p + 4);
                 if (i >= 8) {

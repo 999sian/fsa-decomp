@@ -144,9 +144,9 @@ void J2DTextBoxEx::drawSelf(f32 x, f32 y, Mtx* mtx)
     }
 }
 
+// Draw the text at (x, y), then reset the TEV swap tables, indirect stages and position matrix.
 void J2DTextBoxEx::draw(f32 x, f32 y)
 {
-    // Draw the string at the requested origin and reset the TEV stages and position matrix.
     Mtx identity;
 
     if (isVisible()) {
@@ -184,14 +184,14 @@ void J2DTextBoxEx::draw(f32 x, f32 y)
                 print.print(0.0f, 0.0f, alpha, "%s", mStringPtr);
             }
 
-            for (int i = 0; i < GX_MAX_TEVSWAP; i++) {
-                GXSetTevSwapModeTable((GXTevSwapSel)i, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
+            for (int table = 0; table < GX_MAX_TEVSWAP; table++) {
+                GXSetTevSwapModeTable((GXTevSwapSel)table, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
             }
 
             GXSetNumIndStages(0);
 
-            for (int i = 0; i < GX_MAX_TEVSTAGE; i++) {
-                GXSetTevDirect((GXTevStageID)i);
+            for (int stage = 0; stage < GX_MAX_TEVSTAGE; stage++) {
+                GXSetTevDirect((GXTevStageID)stage);
             }
 
             PSMTXIdentity(identity);
@@ -364,6 +364,7 @@ bool J2DTextBoxEx::setWhite(JUTColor white)
     setBlackWhite(currBlack, white);
 }
 
+// Remap glyph colors between black and white using a second TEV stage only for custom endpoints.
 bool J2DTextBoxEx::setBlackWhite(JUTColor black, JUTColor white)
 {
     if (mMaterial == nullptr) {
@@ -378,28 +379,28 @@ bool J2DTextBoxEx::setBlackWhite(JUTColor black, JUTColor white)
         return false;
     }
 
-    bool isNotDefault = false;
-    if (black != 0 || white != -1) {
-        isNotDefault = true;
+    bool useColorRemap = false;
+    if (black != TCOLOR_BLACK_U32 || white != TCOLOR_WHITE_U32) {
+        useColorRemap = true;
     }
 
-    mMaterial->getTevBlock()->setTevStageNum(isNotDefault ? 2 : 1);
-    setTevOrder(isNotDefault);
-    setTevStage(isNotDefault);
+    mMaterial->getTevBlock()->setTevStageNum(useColorRemap ? 2 : 1);
+    setTevOrder(useColorRemap);
+    setTevStage(useColorRemap);
 
-    if (isNotDefault) {
-        J2DGXColorS10 color;
-        color.r = black.r;
-        color.g = black.g;
-        color.b = black.b;
-        color.a = black.a;
-        mMaterial->getTevBlock()->setTevColor(0, color);
+    if (useColorRemap) {
+        J2DGXColorS10 tevColor;
+        tevColor.r = black.r;
+        tevColor.g = black.g;
+        tevColor.b = black.b;
+        tevColor.a = black.a;
+        mMaterial->getTevBlock()->setTevColor(0, tevColor);
 
-        color.r = white.r;
-        color.g = white.g;
-        color.b = white.b;
-        color.a = white.a;
-        mMaterial->getTevBlock()->setTevColor(1, color);
+        tevColor.r = white.r;
+        tevColor.g = white.g;
+        tevColor.b = white.b;
+        tevColor.a = white.a;
+        mMaterial->getTevBlock()->setTevColor(1, tevColor);
     }
 
     return true;

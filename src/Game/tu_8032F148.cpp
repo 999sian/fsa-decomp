@@ -41,7 +41,7 @@ extern "C" u8 Player_IsEnabled(s32);
 extern "C" u8 Player_IsGrabbed(s32);
 extern "C" u8 fn_8022F478(s32);
 extern "C" u8 fn_80236B50(s32);
-extern "C" u8 fn_8022D534(s32);
+extern "C" u8 Players_GetResolvedField_0xce8(s32);
 extern "C" void* GetPlayerPosition(s32);
 extern "C" s32 ClassifyBamAngleToQuadrant(u16 angle);
 extern const f32 lbl_80541EB8;
@@ -105,7 +105,7 @@ extern "C" void fn_8032F148(void* unused, s32 handle, u16* outAngle, s32* outQua
             mode = 1;
         }
     }
-    if (Player_IsEnabled(player) && !Player_IsGrabbed(player) && mode != 0 && !fn_8022F478(player) && !fn_80236B50(player) && !fn_8022D534(player)) {
+    if (Player_IsEnabled(player) && !Player_IsGrabbed(player) && mode != 0 && !fn_8022F478(player) && !fn_80236B50(player) && !Players_GetResolvedField_0xce8(player)) {
         if (mode == 1) {
             dx = *(f32*)(actor + 0xc) - ((f32*)GetPlayerPosition(player))[0];
             dy = *(f32*)(actor + 0x10) - ((f32*)GetPlayerPosition(player))[1];
@@ -267,11 +267,11 @@ extern "C" void fn_8032F96C(char* this_) {
     extern void* Actor_CreateByID(void* mgr, u32 name, s32 room, void* pos, u32 arg, s32 a, s32 b);
     extern u8 IsPlayerLinked(s32 i);
     extern s32 GetPlayerLinkTargetIndex(s32 i);
-    extern s32 fn_8022F340(s32 i);
+    extern s32 GetLinkedOrOwnPlayerIndex(s32 i);
     extern s32 Player_GetFacingByIndex(s32 i);
     extern u16 DirectionToAngle(u16 dir);
     extern u8 isSamePlayerGroup(s32 i, s32 j);
-    extern s32 fn_80236228(s32 i);
+    extern s32 Players_GetForceGems(s32 i);
     extern s32 fn_80237774(s32 i);
     extern void fn_802362C4(s32 i, s32 n);
     extern void fn_80236554(s32 i, s32 n, s32 c);
@@ -645,8 +645,8 @@ extern "C" void fn_8032F96C(char* this_) {
                     !IsPlayerLinked(i) && (u8)((gGameContext[0x82] & (u8)(1 << i)) != 0) == 1 &&
                     (*(s32*)(this_ + 4) == GetPlayerRoom(i) || GetPlayerRoom(i) < 8) && !fn_80236B50(i)) {
                     if (gGameContext[0x7f] == 1) {
-                        if (bestA < fn_80236228(i)) {
-                            bestA = fn_80236228(i);
+                        if (bestA < Players_GetForceGems(i)) {
+                            bestA = Players_GetForceGems(i);
                             *(u16*)(this_ + 0x94) = i;
                         }
                     } else {
@@ -663,7 +663,7 @@ extern "C" void fn_8032F96C(char* this_) {
                                 *(u16*)(this_ + 0x94));
                 }
                 if (who != *(u16*)(this_ + 0x94)) {
-                    if (*(s32*)(this_ + 0x25c) == fn_8022F340(*(u16*)(this_ + 0x94)) || *(s32*)(this_ + 8) < 8 ||
+                    if (*(s32*)(this_ + 0x25c) == GetLinkedOrOwnPlayerIndex(*(u16*)(this_ + 0x94)) || *(s32*)(this_ + 8) < 8 ||
                         (GetPlayerRoom(*(u16*)(this_ + 0x94)) >= 8 &&
                          !enemyPlayerInRoom(*(s32*)(this_ + 8), *(u16*)(this_ + 0x94)))) {
                         quad = -1;
@@ -766,7 +766,7 @@ extern "C" void fn_8032F96C(char* this_) {
                 }
                 if (found >= 0) {
                     if (gGameContext[0x7f] == 1) {
-                        n = fn_80236228(found);
+                        n = Players_GetForceGems(found);
                         if (n > *(s32*)(this_ + 0x298)) {
                             fn_802362C4(found, -*(s32*)(this_ + 0x298));
                         } else {
@@ -825,7 +825,7 @@ extern "C" void fn_8032F96C(char* this_) {
         if (*(s32*)(this_ + 0x238) == 0) {
             if (enemyPlayerInRoom(*(s32*)(this_ + 4), *(s32*)(this_ + 0x25c)) && Player_IsEnabled(*(s32*)(this_ + 0x25c)) &&
                 !Player_IsGrabbed(*(s32*)(this_ + 0x25c)) && !fn_80236B50(*(s32*)(this_ + 0x25c)) &&
-                !fn_8022D534(*(s32*)(this_ + 0x25c))) {
+                !Players_GetResolvedField_0xce8(*(s32*)(this_ + 0x25c))) {
                 f32 dx = pos->x - ((f32*)GetPlayerPosition(*(s32*)(this_ + 0x25c)))[0];
                 f32 dy = pos->y - ((f32*)GetPlayerPosition(*(s32*)(this_ + 0x25c)))[1];
                 dist = fn_80154378(dx * dx + dy * dy);
@@ -880,9 +880,9 @@ extern "C" void fn_8032F96C(char* this_) {
             if (gGameContext[0x7f] == 1) {
                 n = *(s32*)(this_ + 0x298);
                 if (n < 100) {
-                    fn_802362C4(fn_8022F340(*(s32*)(this_ + 0x25c)), n);
+                    fn_802362C4(GetLinkedOrOwnPlayerIndex(*(s32*)(this_ + 0x25c)), n);
                 } else {
-                    fn_8043D874(gHud, fn_8022F340(*(s32*)(this_ + 0x25c)), n, 0);
+                    fn_8043D874(gHud, GetLinkedOrOwnPlayerIndex(*(s32*)(this_ + 0x25c)), n, 0);
                 }
             } else {
                 fn_80236554(*(s32*)(this_ + 0x25c), *(s32*)(this_ + 0x298), 0);

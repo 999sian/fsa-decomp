@@ -405,4 +405,5 @@ extern "C" void* fn_801DCA30(void* this_) {
     return this_;
 }
 
+// The compiler generates a static initializer to register destructors for the nine shared JAS pools.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

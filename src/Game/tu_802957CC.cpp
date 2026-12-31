@@ -794,7 +794,7 @@ extern "C" s32 fn_801F82CC(void* mgr, void* actor, u8 kind, f32 radius);
 extern "C" u8 fn_8023A30C();
 extern "C" void fn_8023B484(s32 i);
 extern "C" void fn_802D79A4(void* mgr, s32 i, f32 a, f32 b, f32 c);
-extern "C" void fn_8030C058(void* p, void* box);
+extern "C" void Camera_AddFocusBox(void* p, void* box);
 extern "C" void* GetPlayerPos(s32 i);
 extern "C" u8 Actor_HitOverlappingPlayers(void* p, s32 a, s32 b, s32 c);
 extern "C" u8 fn_801F2B20(void* p, s32 a);
@@ -1102,7 +1102,7 @@ extern "C" void fn_80296A84(u8* this_) {
             JGeometry::TBox2f area;
             area.set(*(JGeometry::TBox2f*)(this_ + 0x60));
             area.addPos(*(JGeometry::TVec2f*)(this_ + 0xc));
-            fn_8030C058(((void**)gGraphicsMgr)[9], &area);
+            Camera_AddFocusBox(((void**)gGraphicsMgr)[9], &area);
             break;
         }
     }

@@ -71,17 +71,17 @@ extern "C" void PlayerMgr_OfferInteraction(s32, s32, s32, s32, s32);
 extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u8 fn_802300EC(s32);
 extern "C" u8 Msg_OpenMessage(s32, s32, s32, s32, JGeometry::TVec3<f32>, s32);
-extern "C" u8 Msg_StepMessageWindow(s32);
-extern "C" u8 fn_80384C58(s32, s32);
+extern "C" u8 Talk_PollMessageDone(s32);
+extern "C" u8 Talk_TryEndInteraction(s32, s32);
 extern "C" u8 Talk_IsFinished(s32, s32);
 extern "C" void Actor_FindNearestPlayer(void*, s32, u16*, s32*, f32*, s32*, s32, s32);
 extern "C" u8 Player_IsEnabled(s32);
 extern "C" s32 ResolveLinkedPlayerIndex(s32);
 extern "C" s32 GetPlayerRoom(s32);
-extern "C" u8 fn_80230188(s32);
+extern "C" u8 Players_GetField_0x454(s32);
 extern "C" u8 Player_IsGrabbed(s32);
 extern "C" u8 fn_80236B50(s32);
-extern "C" u8 fn_8022D534(s32);
+extern "C" u8 Players_GetResolvedField_0xce8(s32);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32);
 extern "C" s32 Game_CountActivePlayers(void*);
 extern "C" void* GetActorPool();
@@ -158,7 +158,7 @@ extern "C" void fn_801B3FC4(u8* p) {
         break;
     case 3:
         PlayerMgr_OfferInteraction(*(s32*)(p + 0x248), *(s32*)(p + 0x4), *(s32*)(p + 0x198), 1, 0);
-        if (Msg_StepMessageWindow(*(s32*)(p + 0x248)) && fn_80384C58(*(s32*)(p + 0x248), *(s32*)(p + 0x198))) {
+        if (Talk_PollMessageDone(*(s32*)(p + 0x248)) && Talk_TryEndInteraction(*(s32*)(p + 0x248), *(s32*)(p + 0x198))) {
             *(s32*)(p + 0x230) = 0;
         }
         break;
@@ -177,8 +177,8 @@ extern "C" void fn_801B3FC4(u8* p) {
             for (; i < 4; i++) {
                 if (Player_IsEnabled(i) && i == ResolveLinkedPlayerIndex(i)) {
                     n = *(s32*)(p + 0x4);
-                    if (n == GetPlayerRoom(i) && !fn_80230188(i) &&
-                        !Player_IsGrabbed(i) && !fn_80236B50(i) && !fn_8022D534(i)) {
+                    if (n == GetPlayerRoom(i) && !Players_GetField_0x454(i) &&
+                        !Player_IsGrabbed(i) && !fn_80236B50(i) && !Players_GetResolvedField_0xce8(i)) {
                         f32 dx = GetPlayerPosition(i)->x - *(f32*)(p + 0xc);
                         f32 dy = GetPlayerPosition(i)->y - *(f32*)(p + 0x10);
                         if (zdcoSqrt(dx * dx + dy * dy) < lbl_8053E9E8) cnt++;
@@ -396,4 +396,5 @@ extern "C" void fn_801B49DC(u8* this_) {
     }
 }
 
+// Initialize each of the nine shared JAS pools once and register its destructor.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

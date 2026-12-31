@@ -156,4 +156,5 @@ extern "C" void fn_80172530(PopoActor* this_) {
     this_->mState = 0;
 }
 
+// Initialize the shared JAudio memory pools and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

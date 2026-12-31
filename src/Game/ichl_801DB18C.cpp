@@ -545,5 +545,6 @@ extern "C" void Ichl_StartCircling(char* p) {
     }
 }
 
+// Initialize the nine shared JAS memory pools and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 #include "sdk/stl/math.h"

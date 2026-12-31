@@ -67,8 +67,8 @@ extern char* gGraphicsMgr;
 extern const u32 lbl_8046F260[];
 extern "C" s32 FindPlayerInBox(ZoomBox* box, u32 room, s32 a, f32 f);
 extern "C" void Actor_PlayJingle(void* this_, u32 id);
-extern "C" u8 fn_8023077C();
-extern "C" u8 fn_80230534(s32 a);
+extern "C" u8 Players_TryHoldAll();
+extern "C" u8 Players_SetAllHoldMode(s32 a);
 extern "C" void detach__5ActorFv(void* this_);
 
 // ZOOM update (vtable slot 3)
@@ -101,7 +101,7 @@ extern "C" void fn_802E69B0(ZoomActor* p) {
     }
     case 1:
         if (p->mSkipPlayerLock == 0) {
-            if (fn_8023077C() == 1) {
+            if (Players_TryHoldAll() == 1) {
                 p->mState = 2;
                 Actor_PlayJingle(p, 0x3c);
             }
@@ -121,7 +121,7 @@ extern "C" void fn_802E69B0(ZoomActor* p) {
     case 3:
         ZOOM_TARGET->tryRequest();
         if (p->mSkipPlayerLock == 0) {
-            if (fn_80230534(0) == 1) {
+            if (Players_SetAllHoldMode(0) == 1) {
                 detach__5ActorFv(p);
             }
         } else {

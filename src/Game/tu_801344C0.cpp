@@ -205,6 +205,7 @@ void main(void)
 }
 #pragma opt_strength_reduction reset
 #pragma opt_common_subs reset
+// JASFakeMatchFSA.h makes MWCC initialize the nine shared audio pools once and register their destructors.
 void __sinit_tu_801344C0_cpp(void)
 {
 }

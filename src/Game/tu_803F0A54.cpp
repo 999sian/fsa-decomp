@@ -1620,7 +1620,7 @@ extern "C" void fn_803F5A0C(u8* this_) {
     }
 }
 
-extern "C" u8 fn_80402940(void* p, s32 a, f32 x, f32 y, s32 b);
+extern "C" u8 PaneState_SlideY(void* p, s32 a, f32 x, f32 y, s32 b);
 extern "C" void fn_803F715C(u8* p) {
     s32 t;
     u8* q;
@@ -1634,17 +1634,17 @@ extern "C" void fn_803F715C(u8* p) {
     c = 0;
     *(s16*)(p + 0x24c) = *(s16*)(p + 0x24c) + 1;
     if (*(s16*)(p + 0x24c) > 0) {
-        a = fn_80402940(*(void**)(p + 0x60), 0x16, -200.0f, 0.0f, 0);
+        a = PaneState_SlideY(*(void**)(p + 0x60), 0x16, -200.0f, 0.0f, 0);
     }
     if (*(s16*)(p + 0x24c) > 0x10) {
-        b = fn_80402940(*(void**)(p + 0x74), 0x18, -200.0f, 0.0f, 0);
+        b = PaneState_SlideY(*(void**)(p + 0x74), 0x18, -200.0f, 0.0f, 0);
     }
     q = p;
     i = 0;
     t = 4;
     for (; i < 4; i++, q += 4) {
         if (i <= *(s32*)(p + 0x1ac) + 1 && *(s16*)(p + 0x24c) > t) {
-            c = fn_80402940(*(void**)(q + 0x64), 0x12, 150.0f, 0.0f, 0);
+            c = PaneState_SlideY(*(void**)(q + 0x64), 0x12, 150.0f, 0.0f, 0);
         }
         t += 5;
     }

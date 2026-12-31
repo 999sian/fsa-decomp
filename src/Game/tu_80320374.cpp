@@ -35,11 +35,11 @@ extern "C" void detach__5ActorFv(void* this_);
 extern "C" void ReleaseEmitter(void*);
 extern "C" void __dt__5ActorFv(void*, short);
 extern "C" s32 Actor_PlaySound(void* a, u32 code, u32 z);
-extern "C" s32 fn_80236228(s32 idx);
+extern "C" s32 Players_GetForceGems(s32 idx);
 extern "C" s32 fn_80237774(s32 idx);
 extern "C" u8 Player_IsEnabled(s32 idx);
 extern "C" s32 GetPlayerRoom(s32 idx);
-extern "C" u8 fn_80230188(s32 idx);
+extern "C" u8 Players_GetField_0x454(s32 idx);
 extern "C" const f32 lbl_80541AD8;
 extern "C" const f32 lbl_80541AE8;
 extern "C" const f32 lbl_80541B2C;
@@ -56,7 +56,7 @@ extern "C" s32 GetPlayerDrawSubLayer(void*);
 extern "C" s32 GetPlayerDrawLayer(void*);
 extern "C" u8 fn_802DE814();
 extern "C" s32 Game_CountActivePlayers(void*);
-extern "C" s32 fn_8022F340(s32);
+extern "C" s32 GetLinkedOrOwnPlayerIndex(s32);
 extern "C" s32 fn_80237810(s32);
 extern "C" s32 fn_802D7948(void*);
 extern "C" void fn_8023EE28(s32 player);
@@ -182,7 +182,7 @@ extern "C" void fn_80320374(char* p) {
             }
         }
         if (kind == 7) {
-            if (fn_802DE814() == 1 || fn_80237810(fn_8022F340(*(s32*)(p + 0x23c))) != 16) kind = 6;
+            if (fn_802DE814() == 1 || fn_80237810(GetLinkedOrOwnPlayerIndex(*(s32*)(p + 0x23c))) != 16) kind = 6;
         }
         if (kind == 2) {
             if (fn_802D7948(GetAreaManager()) != 0 || *(s32*)(p + 4) >= 8) {
@@ -453,7 +453,7 @@ extern "C" void fn_80320D18(RouletteActor* this_) {
                 }
             }
             if (picture == ROULETTE_ITEM_HEART) {
-                if (fn_802DE814() == 1 || fn_80237810(fn_8022F340(this_->mOwner)) != 16) picture = ROULETTE_ITEM_RUPEE;
+                if (fn_802DE814() == 1 || fn_80237810(GetLinkedOrOwnPlayerIndex(this_->mOwner)) != 16) picture = ROULETTE_ITEM_RUPEE;
             }
             if (picture == ROULETTE_ITEM_CARROT) {
                 if (fn_802D7948(GetAreaManager()) != 0 || (s32)this_->mRoom >= 8) picture = ROULETTE_ITEM_RUPEE;
@@ -490,7 +490,7 @@ extern "C" void fn_80230F44(s32,s32);
 extern "C" u8 Talk_TryFinish(s32);
 extern "C" void* ActorPool_GetByHandle(void*,s32);
 extern "C" void Players_SetGroupHoldMode(s32,s32);
-extern "C" u8 fn_8023A51C(s32);
+extern "C" u8 PlayerMgr_HasAnyStatusFlagSet(s32);
 extern "C" void* fn_8023A478(s32);
 extern "C" s32 fn_8023A240(s32);
 extern "C" const f32 lbl_80541B20,lbl_80541B24,lbl_80541B28,lbl_80541B30,lbl_80541B34;
@@ -706,7 +706,7 @@ extern "C" void fn_80321200(char* p) {
                 I6(p,0x270)++;
                 if(I6(p,0x270)==1) {
                     F6(p,0x10)=playerPos.y-lbl_80541B20;I6(p,0x25c)=4;
-                    fn_80230F44(fn_8022F340(I6(p,0x29c)),0x1000002);
+                    fn_80230F44(GetLinkedOrOwnPlayerIndex(I6(p,0x29c)),0x1000002);
                 } else if(I6(p,0x270)<=3) {
                     I6(p,0x270)=3;F6(p,0x10)=playerPos.y-lbl_80541B24;I6(p,0x25c)=200;
                     I6(p,0x2c8)=SpawnParticleEffect(I6(p,4),p+0xc,lbl_80541B28,0x562,0,1,0,0,1);
@@ -744,7 +744,7 @@ extern "C" void fn_80321200(char* p) {
         s32 room;
         s32 i;
         for(i=0;i<4;i++) {
-            if(fn_8023A51C(i)==1) {
+            if(PlayerMgr_HasAnyStatusFlagSet(i)==1) {
                 room=I6(p,4);
                 if(room==GetPlayerRoom(i)) {
                     JGeometry::TVec3<f32>* pos=(JGeometry::TVec3<f32>*)fn_8023A478(i);
@@ -1033,16 +1033,16 @@ extern "C" void fn_80322BC4(char* p) {
     if (*(u8*)(gGameContext + 0x7e) == 0) {
         count = 4;
     } else if (*(u8*)(gGameContext + 0x7f) == 1) {
-        a = fn_80236228(*(s32*)(p + 0x23c));
+        a = Players_GetForceGems(*(s32*)(p + 0x23c));
         for (i = 0; i < 4; i++) {
-            if (Player_IsEnabled(i) == 1 && *(s32*)(p + 4) == GetPlayerRoom(i) && !fn_80230188(i) && a < fn_80236228(i)) {
+            if (Player_IsEnabled(i) == 1 && *(s32*)(p + 4) == GetPlayerRoom(i) && !Players_GetField_0x454(i) && a < Players_GetForceGems(i)) {
                 count++;
             }
         }
     } else {
         a = fn_80237774(*(s32*)(p + 0x23c));
         for (i = 0; i < 4; i++) {
-            if (Player_IsEnabled(i) && *(s32*)(p + 4) == GetPlayerRoom(i) && !fn_80230188(i) && a < fn_80237774(i)) {
+            if (Player_IsEnabled(i) && *(s32*)(p + 4) == GetPlayerRoom(i) && !Players_GetField_0x454(i) && a < fn_80237774(i)) {
                 count++;
             }
         }
@@ -1122,7 +1122,7 @@ extern "C" void fn_80322BC4(char* p) {
     *(s32*)(p + 0x230) = 4;
 }
 
-extern "C" s32 fn_80236228(s32 i);
+extern "C" s32 Players_GetForceGems(s32 i);
 extern "C" u8 IsPlayerLinked(s32 i);
 // Starts a roulette spin. Picks the prize table (+0x288) from the spinning
 // player's (+0x23c) standing against the other unlinked players (1 leader,
@@ -1141,14 +1141,14 @@ extern "C" void Roulette_StartSpin(char* self) {
         if (*(u8*)(game + 0x7e) == 0) {
             *(s32*)(self + 0x288) = 0;
         } else if (*(u8*)(game + 0x7f) == 1) {
-            mine = best = worst = fn_80236228(*(s32*)(self + 0x23c));
+            mine = best = worst = Players_GetForceGems(*(s32*)(self + 0x23c));
             for (i = 0; i < 4; i++) {
                 if (IsPlayerLinked(i) == 0) {
-                    if (best < fn_80236228(i)) {
-                        best = fn_80236228(i);
+                    if (best < Players_GetForceGems(i)) {
+                        best = Players_GetForceGems(i);
                     }
-                    if (worst > fn_80236228(i)) {
-                        worst = fn_80236228(i);
+                    if (worst > Players_GetForceGems(i)) {
+                        worst = Players_GetForceGems(i);
                     }
                 }
             }

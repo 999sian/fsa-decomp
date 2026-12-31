@@ -57,9 +57,9 @@ extern "C" u8 fn_802341D0(int);
 extern "C" void fn_803703C8(void* self);
 extern "C" void PlayerMgr_OfferInteraction(int, int, int, int, int);
 extern "C" unsigned char Talk_TryFinish(int);
-extern "C" unsigned char fn_80230534(int);
+extern "C" unsigned char Players_SetAllHoldMode(int);
 extern "C" void SetPlayerFormation(int, int, int);
-extern "C" void fn_8023077C(void);
+extern "C" void Players_TryHoldAll(void);
 extern "C" void Sound_StartBgm(void*, int, int, int);
 extern "C" void __dt__5ActorFv(void*, int);
 struct FSAObj {
@@ -283,7 +283,7 @@ extern "C" void fn_80370020(char* self) {
                         *(s32*)(self + 0x3a4) = idx;
                         *(u8*)(self + 0x3a8) = 1;
                         *(s32*)(self + 0x3a0) = 4;
-                        fn_8023077C();
+                        Players_TryHoldAll();
                     }
                 }
             }
@@ -295,7 +295,7 @@ extern "C" void fn_80370020(char* self) {
         if (Talk_IsFinished(*(s32*)(self + 0x3a4), *(s32*)(self + 0x198))) {
             *(s32*)(self + 0x3a4) = -1;
             *(u8*)(self + 0x3a8) = 0;
-            fn_80230534(0);
+            Players_SetAllHoldMode(0);
             *(s32*)(self + 0x3ac) = 3;
             *(s32*)(self + 0x3a0) = -1;
         }
@@ -416,7 +416,7 @@ extern "C" void fn_80370508(char* self)
 	} else if (*(float*)(self + 0x328) < lbl_80542E00) {
 		*(float*)(self + 0x328) = *(float*)(self + 0x328) + lbl_80542E04;
 	} else {
-		fn_80230534(0);
+		Players_SetAllHoldMode(0);
 		*(int*)(self + 0x230) = 0xb;
 		((VObj*)self)->v10(0xff, 1);
 	}
@@ -451,7 +451,7 @@ extern "C" void fn_803705A0(char* self)
 extern "C" void fn_803706AC(char* self)
 {
 	fn_803703C8(self);
-	fn_8023077C();
+	Players_TryHoldAll();
 	PlayerMgr_OfferInteraction(0, *(int*)(self + 0x4), *(int*)(self + 0x198), 1, 0);
 	if (Talk_TryFinish(0)) {
 		int n = *(int*)(self + 0x394);
@@ -532,7 +532,7 @@ afterPlayerSetup:
 						}
 						u32 room = *(u32*)(self + 0x4);
 						if (((u8 (*)(s32, s32, u32, JGeometry::TVec3<f32>, s32))fn_8038BD08)(0, msg, room, pos, 0x22)) {
-							fn_8023077C();
+							Players_TryHoldAll();
 							*(s32*)(self + 0x230) = 8;
 						}
 					}
@@ -569,7 +569,7 @@ extern "C" void fn_80370A7C(char* self)
 	} else {
 		PlayerMgr_OfferInteraction(0, *(int*)(self + 0x4), *(int*)(self + 0x198), 1, 0);
 		if (Talk_TryFinish(0)) {
-			fn_80230534(0);
+			Players_SetAllHoldMode(0);
 			SetPlayerFormation(0, 5, 0);
 			*(int*)(self + 0x230) = 7;
 			Formation_StartLayout(self, lbl_80474F20[*(int*)(self + 0x394)]);
@@ -597,7 +597,7 @@ extern "C" void fn_80370C18(void* this_)
 	}
 }
 
-extern "C" u8 fn_80230188(int);
+extern "C" u8 Players_GetField_0x454(int);
 extern "C" u8 fn_80230AD4(int);
 extern "C" u8 IsPlayerCarrying(s32 idx);
 extern f32 lbl_80542DC8;
@@ -608,7 +608,7 @@ extern "C" void fn_80370C84(void* this_)
 {
     char* self = (char*)this_;
     for (int i = 0; i < 4; i++) {
-        if (!fn_80230188(i) && ((u8 (*)(int))fn_802300EC)(i)) fn_80230AD4(i);
+        if (!Players_GetField_0x454(i) && ((u8 (*)(int))fn_802300EC)(i)) fn_80230AD4(i);
     }
     fn_803703C8(self);
     if (*(s32*)(self + 0x240) == 0x23) {
@@ -653,7 +653,7 @@ extern "C" void fn_80370C84(void* this_)
 
 extern "C" u8 fn_8023ED8C(int);
 extern "C" void fn_80230C6C(int);
-extern "C" u8 fn_80230188(int);
+extern "C" u8 Players_GetField_0x454(int);
 extern "C" u8 fn_80230AD4(int);
 extern "C" void fn_8037AE00(void*);
 extern "C" u32 getInstance__10ScreenFadeFv(void);
@@ -691,7 +691,7 @@ extern "C" void fn_8037100C(char* self)
 			SetPlayerFormation(0, 0, 0);
 			if (fn_80230AD4(*(s32*)(self + 0x39c)) != 0) {
 				for (s32 i = 0; i < 4; i++) {
-					if (fn_80230188(i) == 0 && ((u8 (*)(int))fn_802300EC)(i) != 0) {
+					if (Players_GetField_0x454(i) == 0 && ((u8 (*)(int))fn_802300EC)(i) != 0) {
 						fn_80230AD4(i);
 					}
 				}
@@ -710,7 +710,7 @@ extern "C" void fn_803711F0(char* self)
 {
 	fn_803703C8(self);
 	PlayerMgr_OfferInteraction(0, *(int*)(self + 0x4), *(int*)(self + 0x198), 1, 0);
-	if (Talk_TryFinish(0) && fn_80230534(0)) {
+	if (Talk_TryFinish(0) && Players_SetAllHoldMode(0)) {
 		*(int*)(self + 0x230) = 3;
 		*(int*)(self + 0x3a4) = -1;
 		*(int*)(self + 0x3ac) = 3;
@@ -742,7 +742,7 @@ static inline void drawPlayerFrames803712(char* self, char* p, s32 i)
 						*(s32*)(p + 0x384) = 0;
 					}
 				}
-				if (fn_80230188(i) || *(s32*)(self + 0x230) == 1) {
+				if (Players_GetField_0x454(i) || *(s32*)(self + 0x230) == 1) {
 
 					if (IsPlayerCarrying(i)) {
 						((void (*)(int, JGeometry::TVec3<f32>, int, int, int, int, int))SetPlayerPoseAtPosition)(i, *(JGeometry::TVec3<f32>*)(self + *(s32*)(self + 0x39c) * 0xc + 0x264) - JGeometry::TVec3<f32>(lbl_80542DC4, lbl_80542DD8, lbl_80542DC4), *(s32*)(p + 0x384) + 0x2cf, 0xff, -0x80, -0x80, 1);
@@ -759,7 +759,7 @@ extern "C" void fn_80371284(char* object)
     s32 playerSlot;
     char* playerFrameData;
     for (playerSlot = 0; playerSlot < 4; playerSlot++) {
-        if (fn_80230188(playerSlot) == 0 && ((u8 (*)(int))fn_802300EC)(playerSlot) != 0) {
+        if (Players_GetField_0x454(playerSlot) == 0 && ((u8 (*)(int))fn_802300EC)(playerSlot) != 0) {
             fn_80230AD4(playerSlot);
         }
     }
@@ -817,7 +817,7 @@ extern "C" void Formation_CheckCameraPanTrigger(char* formation)
 		}
 		SetPlayerFormation(*(s32*)(formation + 0x39c), 5, 0);
 		for (s32 player = 0; player < 4; player++) {
-			if (fn_80230188(player) == 0 && ((u8 (*)(int))fn_802300EC)(player) != 0) {
+			if (Players_GetField_0x454(player) == 0 && ((u8 (*)(int))fn_802300EC)(player) != 0) {
 				fn_80230AD4(player);
 			}
 		}
@@ -920,7 +920,7 @@ extern "C" void Formation_FacePlayersAndTalk(void* self_) {
                         *(s32*)(self+FORMATION_TALK_PLAYER)=talkPlayer;
                         *(u8*)(self+FORMATION_TALKING)=1;
                         *(s32*)(self+FORMATION_TALK_MEMBER)=talker;
-                        fn_8023077C();
+                        Players_TryHoldAll();
                     }
                 }
             }
@@ -934,7 +934,7 @@ extern "C" void Formation_FacePlayersAndTalk(void* self_) {
             fn_8022FF8C(*(s32*)(self+FORMATION_TALK_PLAYER),(f32*)&box,*(s32*)(self+4),*(s32*)(self+0x198),1,0);
             if(Talk_IsFinished(*(s32*)(self+FORMATION_TALK_PLAYER),*(s32*)(self+0x198))) {
                 *(s32*)(self+FORMATION_TALK_PLAYER)=-1;*(u8*)(self+FORMATION_TALKING)=0;
-                fn_80230534(0);
+                Players_SetAllHoldMode(0);
                 *(s32*)(self+FORMATION_TALK_COOLDOWN)=3;*(s32*)(self+FORMATION_TALK_MEMBER)=-1;
             }
         }

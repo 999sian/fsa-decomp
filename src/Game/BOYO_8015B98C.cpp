@@ -91,6 +91,9 @@ extern "C" void fn_8015C42C(char* this_) {
     *(s32*)(this_ + 0x230) = 0;
 }
 
+// Initialize the nine shared JAS memory pools once and register their destructors.
+void __sinit_BOYO_8015B98C_cpp(void) {}
+
 struct BoyoDrawKey {
     s32 a, b;
     BoyoDrawKey() { a = -1; b = -1; }

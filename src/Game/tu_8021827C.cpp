@@ -54,7 +54,7 @@ extern u8* gGraphicsMgr;
 extern f32 lbl_8053FC40;
 extern "C" bool IsGbaRoom(s32 id);
 extern "C" u8 fn_8022BA58(s32 room, f32* pos);
-extern "C" bool fn_8030C2A8(u8* p, f32* v);
+extern "C" bool Camera_IsPointInsideInsetViewport(u8* p, f32* v);
 extern "C" bool fn_801E1DE8(void* this_);
 extern "C" void Actor_PlaySound(void* p, u32 id, s32 flag);
 #pragma opt_propagation off
@@ -106,7 +106,7 @@ extern "C" void fn_8021835C(u8* p) {
                 ok = true;
             }
         } else {
-            if (fn_8030C2A8(*(u8**)(gGraphicsMgr + 0x24), &lo.x) && fn_8030C2A8(*(u8**)(gGraphicsMgr + 0x24), &hi.x)) {
+            if (Camera_IsPointInsideInsetViewport(*(u8**)(gGraphicsMgr + 0x24), &lo.x) && Camera_IsPointInsideInsetViewport(*(u8**)(gGraphicsMgr + 0x24), &hi.x)) {
                 ok = true;
             }
         }
@@ -136,7 +136,7 @@ extern "C" void fn_8021835C(u8* p) {
 
 extern "C" bool IsGbaRoom(s32 id);
 extern "C" u8 fn_8022B978(s32 room, f32* pos, u8 mode);
-extern "C" bool fn_8030C2A8(u8* p, f32* v);
+extern "C" bool Camera_IsPointInsideInsetViewport(u8* p, f32* v);
 #pragma opt_propagation off
 extern "C" u32 fn_80218538(const u8* __restrict this_) {
     u8* cam;
@@ -177,11 +177,11 @@ extern "C" u32 fn_80218538(const u8* __restrict this_) {
         v[0] = pt[0][0];
         v[1] = pt[0][1];
         v[2] = 0.0f;
-        if (fn_8030C2A8(cam, v)) {
+        if (Camera_IsPointInsideInsetViewport(cam, v)) {
             w[0] = pt[1][0];
             w[1] = pt[1][1];
             w[2] = 0.0f;
-            if (fn_8030C2A8(cam, w)) ok = true;
+            if (Camera_IsPointInsideInsetViewport(cam, w)) ok = true;
         }
         if (ok) ret = 1;
     }

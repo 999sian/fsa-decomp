@@ -17,4 +17,5 @@ extern "C" void* fn_80105DD4(void* this_, s16 freeFlag) {
     return this_;
 }
 
+// The compiler emits __sinit here to initialize the nine shared JAS pools once and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

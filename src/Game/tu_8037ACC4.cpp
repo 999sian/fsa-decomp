@@ -1,34 +1,29 @@
 #include "types.h"
 
-
 extern void* lbl_804AE9B0[];
 extern void* gGameContext[2];
 extern void* gCollectMenu;
 extern void* lbl_8053AF48;
 extern void* lbl_8053AD70;
-extern "C" void CollectMenu_Create(void*);
-extern "C" void fn_80454DEC(void*);
+extern "C" u8* CollectMenu_Create(u8*);
+extern "C" u8* fn_80454DEC(u8*);
 void operator delete(void*);
 void* operator new(unsigned long);
 
-typedef void (*DtorFn)(void*, s32);
-struct VObj {
-    void** vtbl;
+struct CollectMenu {
+    CollectMenu() { CollectMenu_Create(storage); }
+    u8 storage[0x188];
 };
-struct CollectMenuObj {
-    CollectMenuObj() { CollectMenu_Create(this); }
-    u8 pad[0x188];
-};
-struct Obj80454DEC {
-    Obj80454DEC() { fn_80454DEC(this); }
-    u8 pad[0x5c];
+struct ContinueMenu {
+    ContinueMenu() { fn_80454DEC(storage); }
+    u8 storage[0x5c];
 };
 struct VBase {
     virtual ~VBase();
 };
-extern "C" void fn_8044CB08(void*);
-extern "C" u32 fn_8044CB00(void*);
-extern "C" u32 fn_8037ACC4(void)
+extern "C" void fn_8044CB08(void*, s32);
+extern "C" u8 fn_8044CB00(void*);
+extern "C" u8 fn_8037ACC4(void*)
 {
     if (*((u8*)gGameContext[0] + 0x7f) != 0) {
         return fn_8044CB00(gCollectMenu);
@@ -36,15 +31,15 @@ extern "C" u32 fn_8037ACC4(void)
     return 0;
 }
 
-extern "C" void fn_8037AD00(void)
+extern "C" void fn_8037AD00(void*, s32 index)
 {
     if (*((u8*)gGameContext[0] + 0x7f) != 0) {
-        fn_8044CB08(gCollectMenu);
+        fn_8044CB08(gCollectMenu, index);
     }
 }
 
-extern "C" u32 fn_8044D290(void*);
-extern "C" u32 fn_8037AD34(void)
+extern "C" u8 fn_8044D290(void*);
+extern "C" u8 fn_8037AD34(void*)
 {
     if (*((u8*)gGameContext[0] + 0x7f) != 0) {
         return fn_8044D290(gCollectMenu);
@@ -52,11 +47,11 @@ extern "C" u32 fn_8037AD34(void)
     return 0;
 }
 
-extern "C" void fn_8044D298(void*);
-extern "C" void fn_8037AD70(void)
+extern "C" void fn_8044D298(void*, s32);
+extern "C" void fn_8037AD70(void*, s32 index)
 {
     if (*((u8*)gGameContext[0] + 0x7f) != 0) {
-        fn_8044D298(gCollectMenu);
+        fn_8044D298(gCollectMenu, index);
     }
 }
 
@@ -96,8 +91,6 @@ extern "C" void fn_8037AE30(void)
 
 extern "C" u32 fn_8044F664(void);
 extern "C" u32 fn_80453AF8(void);
-extern "C" u32 fn_8044F680(void*);
-extern "C" u32 fn_80453B14(void*);
 extern "C" void fn_80452308(void*);
 extern "C" void fn_80454A00(void*);
 extern "C" u32 fn_8037AE60(void)
@@ -115,7 +108,8 @@ extern "C" u32 fn_8037AE60(void)
     return ret;
 }
 
-extern "C" void* gGameContext[2];
+extern "C" u32 fn_8044F680(void*);
+extern "C" u32 fn_80453B14(void*);
 #pragma global_optimizer off
 extern "C" int fn_8037AEAC(void* self_) {
     u8* self = (u8*)self_;
@@ -148,9 +142,8 @@ extern "C" void fn_8037AF80(void)
     }
 }
 
-extern "C" void fn_80452350(void*);
-extern "C" void ContinueMenu_Reset(void*);
-extern void* gGameContext[2];
+extern "C" void fn_80452350(void* subObj);
+extern "C" void ContinueMenu_Reset(void* subObj);
 extern "C" void fn_8037AFC0(void* this_) {
     if (*(u8*)((char*)gGameContext[0] + 0x7f) != 0) {
         fn_80452350(*(void**)((char*)this_ + 0x4));
@@ -187,12 +180,11 @@ extern "C" void* fn_8037B0B8(void** self)
     self[2] = NULL;
     *((u8*)self + 0xc) = 0;
     if (*((u8*)gGameContext[0] + 0x7f) != 0) {
-        self[1] = new CollectMenuObj;
+        self[1] = new CollectMenu;
     } else {
-        self[2] = new Obj80454DEC;
+        self[2] = new ContinueMenu;
     }
     return self;
 }
-
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

@@ -57,7 +57,7 @@ extern "C" void* Talk_GetRequestingPlayer(void* h);
 extern "C" u8 Msg_OpenMessage(s32 obj, s32 snd, u32 a, u32 b, f32* vals, s32 c);
 extern "C" s32 fn_8037EFB4(s32 obj);
 extern "C" u8 fn_8038470C(s32 obj, s32 msg);
-extern "C" u8 fn_8023077C(void);
+extern "C" u8 Players_TryHoldAll(void);
 extern "C" s32 fn_8021C024(void* p);
 extern "C" void fn_80215DB8(void* q);
 extern "C" u8 fn_80215D38(void* q);
@@ -67,7 +67,7 @@ extern "C" void fn_80215B6C(void* q, s32 a);
 extern "C" void fn_80215BCC(void* q, s32 a);
 extern "C" void fn_803894BC(s32 obj, s32 a);
 extern "C" void PlayerMgr_OfferInteraction(s32 obj, u32 a, u32 b, s32 c, s32 d);
-extern "C" void fn_80230534(s32 a);
+extern "C" void Players_SetAllHoldMode(s32 a);
 extern "C" u8* GetAreaManager(void);
 extern "C" void fn_802D7844(u8* cfg, s32 a, s32 i);
 extern "C" u8 IsPlayerLinked(s32 i);
@@ -77,8 +77,8 @@ extern "C" void SetPlayerPoseAtPosition(s32 i, void* pos, s32 a, s32 b, s32 c, s
 extern "C" void Actor_PlayJingle(void* p, s32 id);
 extern "C" void Hrmn_CheckFinishLine(char* p);
 extern u32 lbl_80469CB8[];
-extern "C" u8 Msg_StepMessageWindow(void* obj);
-extern "C" u8 fn_80384C58(void* obj, void* b);
+extern "C" u8 Talk_PollMessageDone(void* obj);
+extern "C" u8 Talk_TryEndInteraction(void* obj, void* b);
 extern char* gGameContext;
 extern char* gGraphicsMgr;
 extern u8 lbl_804A5620[];
@@ -213,7 +213,7 @@ extern "C" void fn_801EBE7C(char* p) {
     }
     case 1:
         Players_OfferInteractionInArea((f32*)&rect, *(u32*)(p + 0x4), *(u32*)(p + 0x198), 1, 0);
-        if (Msg_StepMessageWindow(*(void**)(p + 0x2b0)) && fn_80384C58(*(void**)(p + 0x2b0), *(void**)(p + 0x198))) {
+        if (Talk_PollMessageDone(*(void**)(p + 0x2b0)) && Talk_TryEndInteraction(*(void**)(p + 0x2b0), *(void**)(p + 0x198))) {
             *(s32*)(p + 0x98) = 2;
             fn_801ECB08(p, 0);
         }
@@ -221,7 +221,7 @@ extern "C" void fn_801EBE7C(char* p) {
     case 2:
         hrmnCameraFocus(p);
         Players_OfferInteractionInArea((f32*)&rect, *(u32*)(p + 0x4), *(u32*)(p + 0x198), 1, 0);
-        if (Msg_StepMessageWindow(*(void**)(p + 0x2b0))) {
+        if (Talk_PollMessageDone(*(void**)(p + 0x2b0))) {
             if (fn_8037EFB4(*(s32*)(p + 0x2b0)) == 0) {
                 if (fn_8038470C(*(s32*)(p + 0x2b0), 0x35e)) {
                     fn_801ECB08(p, 3);
@@ -236,8 +236,8 @@ extern "C" void fn_801EBE7C(char* p) {
     case 3:
         hrmnCameraFocus(p);
         Players_OfferInteractionInArea((f32*)&rect, *(u32*)(p + 0x4), *(u32*)(p + 0x198), 1, 0);
-        if (Msg_StepMessageWindow(*(void**)(p + 0x2b0)) && fn_80384C58(*(void**)(p + 0x2b0), *(void**)(p + 0x198))) {
-            if (fn_8023077C()) {
+        if (Talk_PollMessageDone(*(void**)(p + 0x2b0)) && Talk_TryEndInteraction(*(void**)(p + 0x2b0), *(void**)(p + 0x198))) {
+            if (Players_TryHoldAll()) {
                 fn_801ECB08(p, 6);
             } else {
                 fn_801ECB08(p, 5);
@@ -247,14 +247,14 @@ extern "C" void fn_801EBE7C(char* p) {
     case 4:
         hrmnCameraFocus(p);
         Players_OfferInteractionInArea((f32*)&rect, *(u32*)(p + 0x4), *(u32*)(p + 0x198), 1, 0);
-        if (Msg_StepMessageWindow(*(void**)(p + 0x2b0)) && fn_80384C58(*(void**)(p + 0x2b0), *(void**)(p + 0x198))) {
+        if (Talk_PollMessageDone(*(void**)(p + 0x2b0)) && Talk_TryEndInteraction(*(void**)(p + 0x2b0), *(void**)(p + 0x198))) {
             *(s32*)(p + 0x98) = 2;
             fn_801ECB08(p, 0);
         }
         break;
     case 5:
         hrmnCameraFocus(p);
-        if (fn_8023077C()) {
+        if (Players_TryHoldAll()) {
             fn_801ECB08(p, 6);
         }
         break;
@@ -339,7 +339,7 @@ extern "C" void fn_801EBE7C(char* p) {
     case 15:
         hrmnCameraLock(p);
         PlayerMgr_OfferInteraction(*(s32*)(p + 0x2b0), *(u32*)(p + 0x4), *(u32*)(p + 0x198), 0, 0);
-        if (Msg_StepMessageWindow(*(void**)(p + 0x2b0))) {
+        if (Talk_PollMessageDone(*(void**)(p + 0x2b0))) {
             fn_80215B6C(p + 0x2b8, fn_80215E58(p + 0x2b8, *(u8*)(p + 0x2b4) - 1));
             if (*(u8*)(p + 0x2b4) >= HrmnTable_GetRankedCount(p + 0x2b8)) {
                 if (fn_8038470C(*(s32*)(p + 0x2b0), 0x36a)) {
@@ -356,8 +356,8 @@ extern "C" void fn_801EBE7C(char* p) {
     case 16:
         hrmnCameraLock(p);
         PlayerMgr_OfferInteraction(*(s32*)(p + 0x2b0), *(u32*)(p + 0x4), *(u32*)(p + 0x198), 0, 0);
-        if (Msg_StepMessageWindow(*(void**)(p + 0x2b0)) && fn_80384C58(*(void**)(p + 0x2b0), *(void**)(p + 0x198))) {
-            fn_80230534(0);
+        if (Talk_PollMessageDone(*(void**)(p + 0x2b0)) && Talk_TryEndInteraction(*(void**)(p + 0x2b0), *(void**)(p + 0x198))) {
+            Players_SetAllHoldMode(0);
             for (i = 0; i < 4; i++) {
                 fn_802D7844(GetAreaManager(), 0, i);
             }
@@ -566,7 +566,7 @@ extern "C" void SetPlayerPoseAtPosition(s32 i, void* pos, s32 a, s32 b, s32 c, s
 extern "C" void fn_80230BF4(s32 i, s32 a);
 extern "C" void fn_802160F4(void* p);
 extern "C" void fn_801ED968(void* p);
-extern "C" void fn_80230534(s32 a);
+extern "C" void Players_SetAllHoldMode(s32 a);
 extern "C" void fn_8021600C(void* p);
 extern "C" s32 fn_80215E58(void* p, s32 a);
 extern "C" void fn_80138B7C(void* p);
@@ -662,7 +662,7 @@ extern "C" void fn_801ECB08(char* minigame, s32 nextState) {
         fn_801ED968(minigame + 0x2b6);
         break;
     case 10:
-        fn_80230534(0);
+        Players_SetAllHoldMode(0);
         Actor_PlayJingle(minigame, 0x3a);
         Sound_StartBgm(gSoundMgr, 0x1000007, 1, 0);
         fn_8021600C(minigame + 0x2b8);

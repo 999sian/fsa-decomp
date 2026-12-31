@@ -37,7 +37,7 @@ extern void* lbl_8049CC34[];
 extern "C" void v01__5ActorFv(void* this_);
 extern "C" void AnmSeqCtrl_SetSequenceTable(void* p, void* sym, s32 n);
 extern "C" void AnmSeqCtrl_SetSeq(void* p, s32 a, s32 b, s32 c);
-extern "C" void fn_801D1F14(void* p, f32 f);
+extern "C" void AnmSeqCtrl_SetFrame(void* p, f32 f);
 extern "C" s32 fn_8010C294(u8* this_, s32 mode);
 extern f32 lbl_8053C4A4;
 extern f32 lbl_8053C4A0;
@@ -217,7 +217,7 @@ extern "C" s32 fn_8010C294(u8* actor, s32 nextState) {
         break;
     }
     *(s32*)(actor + 0x238) = nextState;
-    fn_801D1F14(actor + 0x274, 0.0f);
+    AnmSeqCtrl_SetFrame(actor + 0x274, 0.0f);
     return 1;
 }
 
@@ -542,7 +542,7 @@ extern "C" void fn_8010D55C(u8* this_) {
     *(s32*)(this_ + 0xb0) = 0xa040304;
     AnmSeqCtrl_SetSequenceTable(this_ + 0x274, lbl_80539EE8, 2);
     AnmSeqCtrl_SetSeq(this_ + 0x274, 0, 2, 0);
-    fn_801D1F14(this_ + 0x274, lbl_8053C490);
+    AnmSeqCtrl_SetFrame(this_ + 0x274, lbl_8053C490);
     if (*(s32*)(this_ + 0x258) > 0) {
         fn_8010C294(this_, 3);
     }
@@ -605,6 +605,7 @@ extern "C" u8* fn_8010D7A0(u8* this_) {
     return this_;
 }
 
+// Initialize the nine shared JAS memory pools and register their destructors.
 #include "Game/SinitPoolChain.h"
 
 

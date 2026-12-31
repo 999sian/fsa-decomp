@@ -439,4 +439,5 @@ extern "C" void fn_801B9A5C(char* mira, u8 wasHit) {
     }
 }
 
+// Initialize the nine shared JAS memory pools once and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

@@ -536,8 +536,8 @@ extern "C" u8 Player_IsEnabled(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" u8 fn_80236B50(s32);
 extern "C" u8 Player_IsBeingCarried(s32);
-extern "C" u8 fn_80230188(s32);
-extern "C" u8 fn_8022D534(s32);
+extern "C" u8 Players_GetField_0x454(s32);
+extern "C" u8 Players_GetResolvedField_0xce8(s32);
 extern "C" u8 fn_802300EC(s32);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern "C" void fn_80230AD4(s32);
@@ -586,7 +586,7 @@ extern "C" u8 Gnef_UpdatePlayerPull(u8* fan) {
     u8 roomEmpty = 1;
     for (s32 player = 0; player < 4; player++, pull = (GnefPull*)((u8*)pull + 0x14)) {
         if (Player_IsEnabled(player) && GetPlayerRoom(player) == gnefRoom(fan) && !fn_80236B50(player)
-            && !Player_IsBeingCarried(player) && !fn_80230188(player) && !fn_8022D534(player) && !pull->active
+            && !Player_IsBeingCarried(player) && !Players_GetField_0x454(player) && !Players_GetResolvedField_0xce8(player) && !pull->active
             && fn_802300EC(player))
         {
             JGeometry::TVec3f* playerPos = GetPlayerPosition(player);
@@ -605,7 +605,7 @@ extern "C" u8 Gnef_UpdatePlayerPull(u8* fan) {
                 SetPlayerFormation(player, 5, 0);
             }
         }
-        if (pull->active && fn_80230188(player) && !fn_8022D75C(player)) {
+        if (pull->active && Players_GetField_0x454(player) && !fn_8022D75C(player)) {
             f32 pullStep;
             f32 distance;
             distance = pull->dist;

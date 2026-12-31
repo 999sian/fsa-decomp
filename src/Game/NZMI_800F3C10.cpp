@@ -292,4 +292,5 @@ extern "C" void fn_800F43D0(NZMI_Actor* this_) {
     this_->mIsLargeVariant &= 1;
 }
 
+// Initialize each shared JAS pool once and register its destructor.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

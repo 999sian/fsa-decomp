@@ -110,7 +110,13 @@ public:
     void connectBus(int, int);                                                 // 0x800a1820
     void setLatestKey(u8);                                                     // 0x800a18b0
     int noteOn(u32, u32, u32);                                                // 0x800a18ec
-    int gateOn(u32, u32, f32, u32);                                           // 0x800a1ac0
+    enum GateFlags {
+        Gate_Sweep = 1,
+        Gate_Tie = 2,
+        Gate_WaitNoteFinish = 4
+    };
+
+    int gateOn(u32 key, u32 velocity, f32 time, u32 flags);                                           // 0x800a1ac0
     int noteOff(u32, u16);                                                    // 0x800a1cf8
     bool checkNoteStop(u32) const;                                             // 0x800a1db8
     void overwriteOsc(JASChannel *);                                           // 0x800a1e74

@@ -1,4 +1,6 @@
 #include "types.h"
+#define GAME_ACTOR_USE_SDK_VEC
+#include "Game/YasiSpriteActor.h"
 #include "std/math.h"
 #include "JSystem/JGeometry/Vec.h"
 
@@ -57,7 +59,7 @@ struct YasiMgr {
     u8 pad[0x131df];
     u8 mFlags[1];
 };
-extern const char lbl_8046E100[];
+extern const char sYasiEnemyBoth2SpriteFile[];
 extern "C" const f32 lbl_80540ECC;
 extern "C" const f32 lbl_80540EE0;
 extern "C" u32 gGraphicsMgr;
@@ -242,26 +244,34 @@ extern "C" void fn_802D152C(char* p) {
     *(u8*)(p+0x11c)=0;
 }
 #pragma opt_lifetimes reset
-extern "C" void fn_802D1DB4(char* p) {
-    s32 flag = 7;
+// Draw the room-specific Yasi sprite on its holder's layer when carried.
+extern "C" void Yasi_Draw(YasiSpriteActor* actor) {
+    s32 drawFlags = 7;
     YasiDrawParam param;
-    ((u8*)&param.key.a)[3] = *(u8*)(p + 0x254);
-    if (*(u8*)(p + 0xc4) != 0) {
+    ((u8*)&param.key.a)[3] = actor->mAlpha;
+    if (actor->isHeld()) {
         param.f20 = 0;
-        flag = -1;
-        param.color = GetPlayerDrawSubLayer(*(s32*)(p + 0xc8)) + 1;
-        param.palette = GetPlayerDrawLayer(*(s32*)(p + 0xc8));
+        drawFlags = -1;
+        param.color = GetPlayerDrawSubLayer(actor->holder()) + 1;
+        param.palette = GetPlayerDrawLayer(actor->holder());
     }
-    u32 n = *(u32*)(p + 4);
-    if (((YasiMgr*)GetAreaManager())->flag(n) != 0) {
-        Actor_DrawSobSprite(p, lbl_8046E100, 0x1bb + *(s32*)(p + 0x234) + *(s32*)(p + 0x238), &param, flag, 0, 1, lbl_80540ECC, lbl_80540ECC);
+
+    u32 room = actor->mRoom;
+    if (((YasiMgr*)GetAreaManager())->flag(room) != 0) {
+        Actor_DrawSobSprite(actor, sYasiEnemyBoth2SpriteFile,
+                            YasiSpriteActor::AlternateBaseFrame + actor->mVariant + actor->mFrameOffset,
+                            &param, drawFlags, 0, 1, lbl_80540ECC, lbl_80540ECC);
     } else {
-        Actor_DrawSobSprite(p, lbl_8046E100, 0x21 + *(s32*)(p + 0x234) + *(s32*)(p + 0x238), &param, flag, 0, 1, lbl_80540ECC, lbl_80540ECC);
+        Actor_DrawSobSprite(actor, sYasiEnemyBoth2SpriteFile,
+                            YasiSpriteActor::BaseFrame + actor->mVariant + actor->mFrameOffset,
+                            &param, drawFlags, 0, 1, lbl_80540ECC, lbl_80540ECC);
     }
-    if (*(s32*)(p + 0x234) == 1) {
-        u32 id = *(u32*)(p + 4);
-        Rgba802D c(0, 0, 0, 0x80);
-        LightRenderer_DrawShadow(*(void**)(gGraphicsMgr + 0x2c), id, p + 0xc, c, lbl_80540EE0);
+
+    if (actor->mVariant == YasiSpriteActor::ShadowVariant) {
+        u32 shadowRoom = actor->mRoom;
+        Rgba802D shadowColor(0, 0, 0, 0x80);
+        LightRenderer_DrawShadow(*(void**)(gGraphicsMgr + 0x2c), shadowRoom,
+                                 &actor->mPos, shadowColor, lbl_80540EE0);
     }
 }
 

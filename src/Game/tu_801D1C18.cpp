@@ -150,7 +150,7 @@ static inline void setSeqFrame2(AnmSeqCtrl* this_, f32 frame) {
     calcSeq3(this_);
 }
 
-extern "C" void fn_801D1F14(AnmSeqCtrl* this_, f32 frame) {
+extern "C" void AnmSeqCtrl_SetFrame(AnmSeqCtrl* this_, f32 frame) {
     setSeqFrame2(this_, frame);
 }
 
@@ -292,4 +292,5 @@ extern "C" AnmSeqCtrl* fn_801D267C(AnmSeqCtrl* this_) {
     return this_;
 }
 
+// Generate the static initializer that registers the nine shared JAS pools for destruction.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

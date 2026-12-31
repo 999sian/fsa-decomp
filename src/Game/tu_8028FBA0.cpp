@@ -80,7 +80,7 @@ void fn_801F349C(Actor*, u32, f32*);
 Actor* ActorPool_GetByHandle(void*, s32);
 void* GetActorPool(void);
 void fn_80238244(s32);
-BOOL fn_80240670(char*);
+BOOL Player_ShouldResolveLink(char*);
 void fn_80241454(char*, u8);
 int fn_80241E28(char*, s32, JGeometry::TVec3<f32>*);
 BOOL fn_80240D64(char*);
@@ -184,7 +184,7 @@ int fn_802DE93C(void);
 extern "C" int fn_802DE93C(void);
 extern "C" u8 fn_80240DAC(char*);
 extern "C" u8 fn_80270A8C(char*);
-extern "C" u8 fn_8025F448(char*);
+extern "C" u8 Player_HasCarryAttachment(char*);
 extern "C" s32 fn_80240628(char*);
 extern "C" u8 fn_8022C8EC(s32);
 extern "C" u16 getMapCellType(s32, s32);
@@ -222,11 +222,11 @@ inline void fn_80290070_warpTo(char* p, const JGeometry::TVec3<f32>* b) {
 
 // Inlined copies of fn_80290E90 / fn_80290D58, used by fn_80290070.
 inline void fn_80290E90_inline(char* p) {
-    if ((u8)fn_80240670(p) == 0) {
+    if ((u8)Player_ShouldResolveLink(p) == 0) {
         ResetPlayerFade(S32(p, 0x4));
     }
     U8(p, 0x400) = 0;
-    if (U8(gGameContext, 0x7e) == 0 && (u8)fn_80240670(p) == 0) {
+    if (U8(gGameContext, 0x7e) == 0 && (u8)Player_ShouldResolveLink(p) == 0) {
         if (S32(p, 0xce4) < 8) {
             FsaAudio_SetMusicEffect(gSoundMgr, 0);
         } else if (S32(p, 0xce4) == 8) {
@@ -340,7 +340,7 @@ bool fn_80290070(char* p, s32 mode, const JGeometry::TVec3<f32>* a, const JGeome
     if (fn_8024189C(p) <= 0) {
         return false;
     }
-    if (fn_8025F448(p)) {
+    if (Player_HasCarryAttachment(p)) {
         return false;
     }
     if (fn_8022C8EC(fn_80240628(p)) && mode >= 8 && fn_80303750(fn_80240628(p))) {
@@ -383,7 +383,7 @@ bool fn_80290070(char* p, s32 mode, const JGeometry::TVec3<f32>* a, const JGeome
         if (Player_RequestState(p, 0x1e)) {
             const JGeometry::TVec3<f32>& d = ((JGeometry::TVec3<f32>&)*a) - VEC(p, 0x8);
             fn_80252BAC(p, (JGeometry::TVec3<f32>*)&d);
-            if ((u8)fn_80240670(p)) {
+            if ((u8)Player_ShouldResolveLink(p)) {
                 mode = S32(p, 0x3b4);
                 state = 9;
                 dest.x = F32(p, 0xd1c);
@@ -531,7 +531,7 @@ bool fn_80290070(char* p, s32 mode, const JGeometry::TVec3<f32>* a, const JGeome
         }
     }
     state = -1;
-    if (!(u8)fn_80240670(p)) {
+    if (!(u8)Player_ShouldResolveLink(p)) {
         if (S32(p, 0xcf4) != 0xc && S32(p, 0xcf4) != 0xd && S32(p, 0xcf4) != 0x26 && S32(p, 0xcf4) != 0x22) {
             if (S32(p, 0xcf4) == 4 || (u32)(S32(p, 0xcf4) - 7) <= 2 || S32(p, 0xcf4) == 0x20 || S32(p, 0xcf4) == 0x24) {
                 s32 cur = S32(p, 0x3b4);
@@ -621,11 +621,11 @@ void fn_80290D58(char* p) {
 }
 
 void fn_80290E90(char* p) {
-    if ((u8)fn_80240670(p) == 0) {
+    if ((u8)Player_ShouldResolveLink(p) == 0) {
         ResetPlayerFade(S32(p, 0x4));
     }
     U8(p, 0x400) = 0;
-    if (U8(gGameContext, 0x7e) == 0 && (u8)fn_80240670(p) == 0) {
+    if (U8(gGameContext, 0x7e) == 0 && (u8)Player_ShouldResolveLink(p) == 0) {
         if (S32(p, 0xce4) < 8) {
             FsaAudio_SetMusicEffect(gSoundMgr, 0);
         } else if (S32(p, 0xce4) == 8) {
@@ -698,7 +698,7 @@ void fn_80290FC0(char* p) {
             U8(p, 0x3fc)++;
             return;
         }
-        if (!(u8)fn_80240670(p)) {
+        if (!(u8)Player_ShouldResolveLink(p)) {
             fn_80272160(p, 2, p + 8, 0x11);
         }
         if (Player_IsLinked(p)) {
@@ -774,7 +774,7 @@ void fn_80290FC0(char* p) {
         F32(p, 0x34c) -= lbl_8054060C;
         if (F32(p, 0x34c) < 0.0f && F32(p, 0x10) <= 0.0f) {
             F32(p, 0x10) = 0.0f;
-            if (!(u8)fn_80240670(p) && (S32(p, 0xcf4) == 0xc || S32(p, 0xcf4) == 0xd || S32(p, 0xcf4) == 0x26)) {
+            if (!(u8)Player_ShouldResolveLink(p) && (S32(p, 0xcf4) == 0xc || S32(p, 0xcf4) == 0xd || S32(p, 0xcf4) == 0x26)) {
                 fn_80272160(p, 2, p + 8, 0x11);
             } else {
                 fn_80272160(p, 0, p + 8, 0x11);
@@ -850,7 +850,7 @@ void Player_UpdateDelayedAirborneSpin(char* player) {
     if (U8(player, WARP_FRAMES) < WARP_SPIN_START_FRAME) {
         U8(player, WARP_FRAMES)++;
     }
-    if (S32(player, WARP_DESTINATION_ROOM) != S32(player, WARP_SOURCE_ROOM) && !(u8)fn_80240670(player) && fn_80303750(S32(player, WARP_PLAYER_INDEX))) {
+    if (S32(player, WARP_DESTINATION_ROOM) != S32(player, WARP_SOURCE_ROOM) && !(u8)Player_ShouldResolveLink(player) && fn_80303750(S32(player, WARP_PLAYER_INDEX))) {
         return;
     }
     if (U8(player, WARP_FRAMES) < WARP_SPIN_START_FRAME) {
@@ -1065,7 +1065,7 @@ void fn_80292124(char* p) {
     U8(p, 0x458) = 0;
     S32(p, 0x3dc) = 3;
     S32(p, 0x3e8) = 3;
-    if ((u8)fn_80240670(p) == 0 && S32(p, 0x3b4) >= 8 && S32(p, 0xce4) < 8) {
+    if ((u8)Player_ShouldResolveLink(p) == 0 && S32(p, 0x3b4) >= 8 && S32(p, 0xce4) < 8) {
         fn_8024EFA0(p, 0);
     }
 }
@@ -1082,7 +1082,7 @@ void fn_80292198(char* p) {
   if (U8(p, 0x3fc) < 0x3c) {
     U8(p, 0x3fc) = U8(p, 0x3fc) + 1;
   }
-  if (S32(p, 0xce4) != S32(p, 0xce0) && (u8)fn_80240670(p) == 0 && fn_80303750(S32(p, 0x4))) {
+  if (S32(p, 0xce4) != S32(p, 0xce0) && (u8)Player_ShouldResolveLink(p) == 0 && fn_80303750(S32(p, 0x4))) {
     return;
   }
   if (U8(p, 0x3fc) >= 0x3c) {
@@ -1163,7 +1163,7 @@ void fn_802924AC(char* p) {
     if (U8(p, 0x3fc) < 0x3c) {
         U8(p, 0x3fc)++;
     }
-    if ((S32(p, 0xce4) == S32(p, 0xce0) || (u8)fn_80240670(p) || !(u8)fn_80303750(S32(p, 0x4))) && U8(p, 0x3fc) >= 0x3c) {
+    if ((S32(p, 0xce4) == S32(p, 0xce0) || (u8)Player_ShouldResolveLink(p) || !(u8)fn_80303750(S32(p, 0x4))) && U8(p, 0x3fc) >= 0x3c) {
         if (U8(p, 0x3fc) >= 0x5c) {
             U8(p, 0x124d) = 0;
             if ((u8)Player_RequestState(p, 0x4b)) {
@@ -1237,7 +1237,7 @@ void fn_80292820(char* p) {
     if (U8(p, 0x3fc) < 0x3c) {
         U8(p, 0x3fc)++;
     }
-    if (S32(p, 0xce4) == S32(p, 0xce0) || (u8)fn_80240670(p) || !(u8)fn_80303750(S32(p, 0x4))) {
+    if (S32(p, 0xce4) == S32(p, 0xce0) || (u8)Player_ShouldResolveLink(p) || !(u8)fn_80303750(S32(p, 0x4))) {
         if (U8(p, 0x3fc) >= 0x3c) {
             U8(p, 0x124d) = 0;
             bool r;
@@ -1367,7 +1367,7 @@ extern "C" void fn_80292ECC(char* player) {
         Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), &focus);
     }
     if (U8(player, WARP_FRAMES) < WARP_ARRIVE_EFFECT_FRAME) U8(player, WARP_FRAMES)++;
-    if ((S32(player, WARP_DESTINATION_ROOM) == S32(player, WARP_SOURCE_ROOM) || (u8)fn_80240670(player) || !fn_80303750(S32(player, WARP_PLAYER_INDEX))) &&
+    if ((S32(player, WARP_DESTINATION_ROOM) == S32(player, WARP_SOURCE_ROOM) || (u8)Player_ShouldResolveLink(player) || !fn_80303750(S32(player, WARP_PLAYER_INDEX))) &&
         U8(player, WARP_FRAMES) >= WARP_ARRIVE_EFFECT_FRAME) {
         if (U8(player, WARP_FRAMES) == WARP_ARRIVE_EFFECT_FRAME) {
             if (S32(player, WARP_SOURCE_ROOM) >= WARP_TV_ROOM_COUNT) {
@@ -1509,7 +1509,7 @@ extern "C" void fn_802935A4(char* self)
 	if (*(u8*)(self + 0x3fc) < 0x3c) {
 		*(u8*)(self + 0x3fc) += 1;
 	}
-	if (*(s32*)(self + 0xce4) != *(s32*)(self + 0xce0) && !(u8)fn_80240670(self) && (u8)fn_80303750(*(s32*)(self + 0x4))) {
+	if (*(s32*)(self + 0xce4) != *(s32*)(self + 0xce0) && !(u8)Player_ShouldResolveLink(self) && (u8)fn_80303750(*(s32*)(self + 0x4))) {
 		return;
 	}
 	if (*(u8*)(self + 0x3fc) < 0x3c) {
@@ -1595,13 +1595,13 @@ s32 fn_80237774(s32);
 void fn_80293900(char* p) {
   s32 r;
   if (U8(p, 0x3fc) < 0x3c) {
-    if ((u8)fn_80240670(p)) {
+    if ((u8)Player_ShouldResolveLink(p)) {
       U8(p, 0x3fc) = 0x3c;
     } else {
       U8(p, 0x3fc)++;
     }
   }
-  if (!(u8)fn_80240670(p)) {
+  if (!(u8)Player_ShouldResolveLink(p)) {
     if (S32(p, 0x3b4) != 0 && S32(p, 0xce4) != S32(p, 0xce0) && (u8)fn_80303750(S32(p, 0x4))) {
       return;
     }
@@ -1695,7 +1695,7 @@ void Player_UpdateWarpMove(char* player) {
     if (fn_80301CD0(PTR(player, WARP_PLAYER_INDEX))) {
         goto animate;
     }
-    if ((u8)fn_80240670(player)) {
+    if ((u8)Player_ShouldResolveLink(player)) {
         if (fn_8022D75C(fn_8024064C(player))) {
             return;
         }
@@ -1734,9 +1734,9 @@ void Player_UpdateWarpMove(char* player) {
     S32(player, WARP_ROOM) = S32(player, WARP_DESTINATION_ROOM);
     VEC(player, WARP_POSITION) = VEC(player, WARP_DESTINATION_POSITION);
     if (fn_802DEABC() && S32(player, WARP_ROOM) <= WARP_TV_ROOM_COUNT && (S32(player, WARP_KIND) == 9 || S32(player, WARP_KIND) == 0x12)) {
-        if (!(u8)fn_80240670(player)) fn_80272160(player, 2, player + WARP_POSITION, 0x11);
+        if (!(u8)Player_ShouldResolveLink(player)) fn_80272160(player, 2, player + WARP_POSITION, 0x11);
     } else if (S32(player, WARP_ROOM) > WARP_TV_ROOM_COUNT && (S32(player, WARP_KIND) == 9 || S32(player, WARP_KIND) == 0x12)) {
-        if (!(u8)fn_80240670(player)) fn_80272160(player, 2, player + WARP_POSITION, 0x11);
+        if (!(u8)Player_ShouldResolveLink(player)) fn_80272160(player, 2, player + WARP_POSITION, 0x11);
     }
     if (S32(player, WARP_KIND) == 9) {
         F32(player, WARP_POSITION_Z) = lbl_805405B4;
@@ -1806,7 +1806,7 @@ extern "C" void fn_80293FE4(char* player) {
         U8(player, WARP_FRAMES)++;
         return;
     }
-    if (S32(player, WARP_DESTINATION_ROOM) != S32(player, WARP_SOURCE_ROOM) && !(u8)fn_80240670(player) && fn_80303750(S32(player, WARP_PLAYER_INDEX))) {
+    if (S32(player, WARP_DESTINATION_ROOM) != S32(player, WARP_SOURCE_ROOM) && !(u8)Player_ShouldResolveLink(player) && fn_80303750(S32(player, WARP_PLAYER_INDEX))) {
         return;
     }
     if (U8(player, WARP_FRAMES) == 0x1e) {
@@ -2187,7 +2187,7 @@ void fn_8029513C(char* p) {
         return;
     }
     fn_80241454(p, 1);
-    if (S32(p, 0xce4) != S32(p, 0xce0) && (u8)fn_80240670(p) == 0 &&
+    if (S32(p, 0xce4) != S32(p, 0xce0) && (u8)Player_ShouldResolveLink(p) == 0 &&
         fn_80303750(S32(p, 0x4))) {
         return;
     }
@@ -2251,7 +2251,7 @@ void fn_802953A0(char* p) {
         U8(p, 0x3fc)++;
         return;
     }
-    if (S32(p, 0xce4) != S32(p, 0xce0) && (u8)fn_80240670(p) == 0 && fn_80303750(S32(p, 0x4))) {
+    if (S32(p, 0xce4) != S32(p, 0xce0) && (u8)Player_ShouldResolveLink(p) == 0 && fn_80303750(S32(p, 0x4))) {
         return;
     }
     if (U8(p, 0x3fc) < 0x3c) {

@@ -128,8 +128,8 @@ void T80443638::fn_80443494() {
 }
 
 extern "C" void fn_80402B10(void* this_, s32 a, s32 b, f32 c, f32 d);
-extern "C" void fn_80402940(void* this_, s32 a, s32 b, f32 c, f32 d);
-extern "C" void fn_8040271C(void* this_, s32 a, f32 c, f32 d);
+extern "C" void PaneState_SlideY(void* this_, s32 a, s32 b, f32 c, f32 d);
+extern "C" void PaneState_ScaleCentered(void* this_, s32 a, f32 c, f32 d);
 extern u8 lbl_8048FB88[];
 extern const f32 lbl_80543D64;
 #pragma opt_propagation off
@@ -139,10 +139,10 @@ void T80443638::fn_804434B8() {
     f32 height;
     p->timer += 1;
     fn_80402B10(p->pane, 30, 0, 0.0f, sX[p->index]);
-    fn_80402940(p->pane, 30, 0, 0.0f, sY[p->index]);
+    PaneState_SlideY(p->pane, 30, 0, 0.0f, sY[p->index]);
     height = p->pane[6];
     scale = sScale[p->index];
-    fn_8040271C(p->pane, 30, 1.0f, scale / height);
+    PaneState_ScaleCentered(p->pane, 30, 1.0f, scale / height);
     if (p->timer >= 30) p->state = 2;
 }
 #pragma opt_propagation reset

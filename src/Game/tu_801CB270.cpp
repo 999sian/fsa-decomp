@@ -6,10 +6,10 @@
 #include "JSystem/ResTIMG.h"
 #include "JSystem/JGeometry.h"
 extern "C" void* GetPlayerLinkTargetIndex(void* p);
-extern "C" s32 fn_80236228(void* p);
+extern "C" s32 Players_GetForceGems(void* p);
 extern "C" u32 fn_80226998(void* p, s32 layer);
 extern "C" s32 Game_CountActivePlayers(void* p);
-extern "C" u8 fn_80230188(s32 idx);
+extern "C" u8 Players_GetField_0x454(s32 idx);
 extern "C" void* GetActorPool(void);
 extern "C" void Actor_Spawn(void* mgr, u32 tag, u32 a, u32 b, u32 flags);
 extern u8* gGameContext;
@@ -128,13 +128,13 @@ extern "C" void fn_801CCF34(void* p) {
     if (IsPlayerLinked(p)) {
         p = GetPlayerLinkTargetIndex(p);
     }
-    fn_80236228(p);
+    Players_GetForceGems(p);
 }
 
 extern "C" BOOL fn_801CCF7C(void) {
     s32 n = Game_CountActivePlayers(gGameContext);
     for (s32 i = 0; i < n; i++) {
-        if (!fn_80230188(i)) {
+        if (!Players_GetField_0x454(i)) {
             return FALSE;
         }
     }
@@ -448,7 +448,7 @@ extern "C" void fn_801CB4A4(void* actor, void* pos, s32 c, s32 d) {
     SpawnParticleEffect(lbl_8053EF60, (u32)actor, pos, 0x474, c, d + 1, 0, 0, 1);
 }
 
-extern "C" void fn_801CB538(void* actor, void* pos, s32 c, s32 d) {
+extern "C" void SpawnHitEffect117And118(void* actor, void* pos, s32 c, s32 d) {
     SpawnParticleEffect(lbl_8053EF60, (u32)actor, pos, 0x117, c, d + 1, 0, 0, 1);
     SpawnParticleEffect(lbl_8053EF60, (u32)actor, pos, 0x118, c, d + 1, 0, 0, 1);
 }
@@ -459,7 +459,7 @@ extern "C" void fn_801CB5CC(void* actor, void* pos, s32 c, s32 d) {
     SpawnParticleEffect(lbl_8053EF60, (u32)actor, pos, 0x101, c, d + 1, 0, 0, 1);
 }
 
-extern "C" void fn_801CB688(void* actor, void* pos, s32 c, s32 d) {
+extern "C" void SpawnHitParticles24A24B(void* actor, void* pos, s32 c, s32 d) {
     SpawnParticleEffect(lbl_8053EF60, (u32)actor, pos, 0x24a, c, d + 1, 0, 0, 1);
     SpawnParticleEffect(lbl_8053EF60, (u32)actor, pos, 0x24b, c, d + 1, 0, 0, 1);
 }
@@ -770,7 +770,7 @@ extern "C" s32 fn_801CCDA4(void) {
     s32 n = Game_CountActivePlayers(gGameContext);
     for (s32 i = 0; i < n; i++) {
         if (Player_IsEnabled(i)) {
-            s32 v = fn_80236228((void*)i);
+            s32 v = Players_GetForceGems((void*)i);
             if (v < min) {
                 min = v;
                 best = i;
@@ -793,13 +793,13 @@ extern "C" u8 fn_80236B50(s32 idx);
 extern "C" u8 Player_IsGrabbed(s32 idx);
 extern "C" u8 fn_80234C5C(s32 idx);
 extern "C" u8 Player_IsBeingCarried(s32 idx);
-extern "C" u8 fn_8022D534(s32 idx);
+extern "C" u8 Players_GetResolvedField_0xce8(s32 idx);
 extern "C" u8 fn_802349EC(s32 idx);
 extern "C" s32 GetPlayerFormation(s32 idx);
 extern "C" u8 fn_8022F478(s32 idx);
 extern int __float_max[];
 
-extern "C" s32 fn_801CC820(s32 player, f32* outPos) {
+extern "C" s32 Slk2_GetArrowVelocity(s32 player, f32* outPos) {
     s32 id;
     s32 result = 0;
     if (outPos != 0) {
@@ -845,7 +845,7 @@ extern "C" s32 fn_801CCE3C(const f32* pos, s32 group) {
 extern "C" s32 Player_IsAvailable(s32 i) {
     s32 result = 0;
     if (Player_IsEnabled(i) && !fn_80236B50(i) && !Player_IsGrabbed(i) && !fn_80234C5C(i) && !Player_IsBeingCarried(i)
-        && !fn_80230188(i) && !fn_8022D534(i) && !fn_802349EC(i)) {
+        && !Players_GetField_0x454(i) && !Players_GetResolvedField_0xce8(i) && !fn_802349EC(i)) {
         switch (GetPlayerFormation(i)) {
         case 4:
         case 5:
@@ -863,7 +863,7 @@ extern "C" s32 Player_IsAvailable(s32 i) {
 
 extern "C" s32 fn_8023B358(s32 player);
 
-extern "C" s32 fn_801CC640(s32 player, s32* outId, f32* outPos) {
+extern "C" s32 Slk2_ConsumePcdmHit(s32 player, s32* outId, f32* outPos) {
     s32 id;
     s32 result = 0;
     if (outId != 0) {
@@ -945,7 +945,7 @@ static inline void subScaledVel(JGeometry::TVec3<f32>* out, const f32* in, JGeom
     out->sub(JGeometry::TVec3<f32>(in[0], in[1], 0.0f), vel);
 }
 
-extern "C" s32 fn_801CC538(s32 player, const f32* in, JGeometry::TVec3<f32>* out, s32* outId) {
+extern "C" s32 Slk2_ResolveBoomerangHit(s32 player, const f32* in, JGeometry::TVec3<f32>* out, s32* outId) {
     s32 result = 0;
     if (outId != 0) {
         *outId = -1;
@@ -1050,5 +1050,6 @@ extern "C" s32 fn_801CD398(s32 a, s32 b) {
     }
 }
 
+// Initialize the nine shared JAS memory pools and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 #include "JSystem/JMath/JMath.h"

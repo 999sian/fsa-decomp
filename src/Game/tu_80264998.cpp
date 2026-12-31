@@ -11,7 +11,7 @@
 extern "C" int Player_GetFormation(void*);
 extern "C" int fn_80248778(void*);
 extern "C" int fn_80240888(void*);
-extern "C" unsigned char fn_8025F448(char* p);
+extern "C" unsigned char Player_HasCarryAttachment(char* p);
 extern "C" int GetPlayerRoom(int idx);
 extern "C" u16 getMapCellType(void*, s32);
 extern "C" s32 SpawnParticleEffect(s32 id, void* pos, s32 type, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
@@ -349,7 +349,7 @@ extern "C" void fn_80265DB0(char* p)
  if(*(int*)(p+0x3b4)==8) {
   *(unsigned char*)(p+0xca1)=0xff;return;
  }
- if(fn_8025F448(p)!=0) {
+ if(Player_HasCarryAttachment(p)!=0) {
   int n=*(int*)(p+0xd70);
   if(n<0 || GetPlayerRoom(n)!=8) {
    if(*(unsigned char*)(p+0xca1)>=8) {

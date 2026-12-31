@@ -52,12 +52,12 @@ extern char* gGraphicsMgr;
 extern "C" void* GetAreaManager(void);
 extern "C" u8 AreaManager_IsSwitchSet(void* rec, u32 sw);
 extern "C" void AreaManager_SetSwitch(void* rec, u32 sw, s32 on);
-extern "C" u8 fn_8023077C();
+extern "C" u8 Players_TryHoldAll();
 extern "C" GsckVec* GetPlayerPosition(s32 player);
 extern "C" void Camera_AddFocusPoint(void* obj, GsckVec pos);
 extern "C" void SetPlayerPoseAtPosition(s32 player, GsckVec pos, s32 id, s32 a, s32 b, s32 c, s32 d);
 extern "C" void PlayPlayerSoundByIndex(s32 player, s32 id);
-extern "C" u8 fn_80230534(s32 a);
+extern "C" u8 Players_SetAllHoldMode(s32 a);
 extern "C" void Actor_PlayJingle(void* this_, s32 id);
 extern "C" void detach__5ActorFv(void* this_);
 
@@ -80,7 +80,7 @@ extern "C" void Gsck_Update(GsckActor* gsck) {
             AreaManager_IsSwitchSet(GetAreaManager(), switch2) &&
             AreaManager_IsSwitchSet(GetAreaManager(), switch3)) {
             if (!AreaManager_IsSwitchSet(GetAreaManager(), doneSwitch)) {
-                if (fn_8023077C()) {
+                if (Players_TryHoldAll()) {
                     gsck->mState = 2;
                     gsck->mCountStep = 0;
                     gsck->mStepTimer = 30;
@@ -94,7 +94,7 @@ extern "C" void Gsck_Update(GsckActor* gsck) {
         break;
     }
     case 1:
-        if (fn_8023077C()) {
+        if (Players_TryHoldAll()) {
             gsck->mState = 2;
             gsck->mCountStep = 0;
             gsck->mStepTimer = 30;
@@ -125,7 +125,7 @@ extern "C" void Gsck_Update(GsckActor* gsck) {
             Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), *GetPlayerPosition(player));
         }
         if (gsck->mStepTimer == 0) {
-            if (fn_80230534(0)) {
+            if (Players_SetAllHoldMode(0)) {
                 AreaManager_SetSwitch(GetAreaManager(), doneSwitch, 1);
                 Actor_PlayJingle(gsck, 3);
                 detach__5ActorFv(gsck);

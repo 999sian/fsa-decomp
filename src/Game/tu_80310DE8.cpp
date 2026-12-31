@@ -5,8 +5,8 @@
 #include "dolphin/mtx.h"
 
 
-extern "C" void fn_802A3948(void* mgr, void* pos, s32 player, u32 room, s32 id);
-extern "C" void fn_802A3884(void* mgr, void* pos, s32 player, u32 room, s32 id);
+extern "C" void Map_SetTileAndSetFlagAtPosition(void* mgr, void* pos, s32 player, u32 room, s32 id);
+extern "C" void Map_SetTileAndClearFlagAtPosition(void* mgr, void* pos, s32 player, u32 room, s32 id);
 extern "C" void Actor_PlaySound(void* this_, u32 id, s32 c);
 extern "C" void Players_SetGroupHoldMode(s32 p, s32 a);
 extern "C" char lbl_804AAAE8[];
@@ -46,14 +46,14 @@ extern "C" void* fn_80310DE8(void* this_, s16 freeFlag) {
 }
 
 extern "C" void fn_80310E48(void* this_) {
-    fn_802A3948(lbl_8053AC98, (u8*)this_ + 0xc, 0, *(u32*)((u8*)this_ + 4), 0x10);
+    Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, (u8*)this_ + 0xc, 0, *(u32*)((u8*)this_ + 4), 0x10);
     *(s32*)((u8*)this_ + 0x234) = -1;
     *(s32*)((u8*)this_ + 0x230) = 0;
 }
 
 extern "C" void fn_80310E98(u8* this_) {
     if (*(s32*)(this_ + 0x230) == 1) {
-        fn_802A3948(lbl_8053AC98, this_ + 0xc, 0, *(u32*)(this_ + 4), 0x10);
+        Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, this_ + 0xc, 0, *(u32*)(this_ + 4), 0x10);
         Actor_PlaySound(this_, 0x30076, 0);
         *(f32*)(this_ + 0x248) = *(f32*)(this_ + 0xc);
         *(f32*)(this_ + 0x24c) = *(f32*)(this_ + 0x10);
@@ -69,7 +69,7 @@ extern "C" void fn_80310E98(u8* this_) {
 }
 
 extern "C" void fn_80310F50(void* this_, s32 p2, s32 p3, s32 p4) {
-    fn_802A3884(lbl_8053AC98, (u8*)this_ + 0xc, 0, *(u32*)((u8*)this_ + 4), 0x30);
+    Map_SetTileAndClearFlagAtPosition(lbl_8053AC98, (u8*)this_ + 0xc, 0, *(u32*)((u8*)this_ + 4), 0x30);
     *(s32*)((u8*)this_ + 0x234) = p2;
     *(s32*)((u8*)this_ + 0x238) = p3;
     *(s32*)((u8*)this_ + 0x23c) = p4;
@@ -104,7 +104,7 @@ extern "C" s32 ResolveLinkedPlayerIndex(s32 h);
 extern "C" s32 FindPlayerInBox(f32* box, u32 room, f32 f, s32 flag);
 extern "C" s32 Player_GetFacingByIndex(s32 h);
 extern "C" u8 IsPlayerCarrying(s32 h);
-extern "C" void fn_8022F340(s32 h);
+extern "C" void GetLinkedOrOwnPlayerIndex(s32 h);
 extern "C" u32 PlayerIndexToPadChannel(void);
 extern "C" void* Pad_GetTriggeredButtons(void* a, u32 b, s32 c);
 extern "C" u8 fn_802300EC(s32 h);
@@ -136,12 +136,12 @@ extern "C" void GmblPrize_Update(u8* this_) {
         s32 player = ResolveLinkedPlayerIndex(*(s32*)(this_ + 0x234));
         if (player == FindPlayerInBox(box, *(u32*)(this_ + 4), lbl_805417A0, 0)) {
             if (Player_GetFacingByIndex(player) == 3 && IsPlayerCarrying(player) == 0) {
-                fn_8022F340(player);
+                GetLinkedOrOwnPlayerIndex(player);
                 void* slot = Pad_GetTriggeredButtons(gPadState, PlayerIndexToPadChannel(), 0x100);
                 if (slot != 0 && fn_802300EC(player) == 1) {
                     *(s32*)(this_ + 0x234) = player;
                     fn_802308E0(*(s32*)(this_ + 0x234));
-                    fn_802A3948(lbl_8053AC98, this_ + 0xc, 0, *(u32*)(this_ + 4), 0x10);
+                    Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, this_ + 0xc, 0, *(u32*)(this_ + 4), 0x10);
                     PlayPlayerSoundByIndex(*(s32*)(this_ + 0x234), 0x20013);
                     void* gmbl = ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x23c));
                     if (gmbl != 0 && *(s32*)((u8*)gmbl + 0x1a0) == 'GMBL') {

@@ -117,4 +117,5 @@ extern "C" void fn_8012DCE8(RBPN_Actor* this_) {
     this_->mTriggerSwitch = (this_->mSpawnParam >> 22) & 0x1F;
 }
 
+// Initialize the nine shared JAS memory pools and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

@@ -1219,24 +1219,19 @@ extern "C" void fn_800D6DAC(void* param_1) {
     }
 }
 
-extern "C" void fn_800D6DE0(u8* p) {
-    *(u32*)(p + 4) = GDGetCurrOffset();
+// Record the texture offset and write the single TEV stage to the display list.
+void J3DTevBlock1::load() {
+    mTexNoOffset = GDGetCurrOffset();
     GDOverflowCheck(0x69);
-    if (*(u16*)(p + 8) != 0xffff) {
-        loadTexNo__FUlRCUs(0, (u16*)(p + 8));
+    if (mTexIndices[0] != 0xffff) {
+        loadTexNo(0, mTexIndices[0]);
     }
-    J3DGDSetTevOrder((GXTevStageID)0, (GXTexCoordID)p[10], (GXTexMapID)p[11], (GXChannelID)p[12], (GXTexCoordID)0xff, (GXTexMapID)0xff, (GXChannelID)0xff);
-    u16* s = (u16*)((u8*)&sTexCoordScaleTable__6J3DSys + (p[11] & 7) * 8);
-    J3DGDSetTexCoordScale2((GXTexCoordID)p[10], s[0], s[2] == 1, 0, s[1], s[3] == 1, 0);
-    u32 v = *(u32*)(p + 0xe);
-    __GDWrite(0x61);
-    __GDWriteU32(v);
-    v = *(u32*)(p + 0x12);
-    __GDWrite(0x61);
-    __GDWriteU32(v);
-    v = *(u32*)(p + 0x18) | 0x10000000;
-    __GDWrite(0x61);
-    __GDWriteU32(v);
+    J3DTevOrder& order = mOrders[0];
+    J3DGDSetTevOrder(GX_TEVSTAGE0, (GXTexCoordID)order.mTexCoordID, (GXTexMapID)order.mTexMapID,
+                     (GXChannelID)order.mChannelID, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR_NULL);
+    loadTexCoordScale((GXTexCoordID)order.mTexCoordID, J3DSys::sTexCoordScaleTable[order.mTexMapID & 7]);
+    mStages[0].load(0);
+    mIndStages[0].load(0);
 }
 
 /* J3DTevBlock2::load: writes the TEV setup of a material with up to two stages to the display list, and notes where

@@ -1,3 +1,4 @@
+// Generate __sinit_DWAP_cpp to initialize the shared audio pools and register their destructors.
 #include "Game/SinitPoolChain.h"
 
 #include "Game/actors/DWAP.h"

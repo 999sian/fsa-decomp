@@ -16,18 +16,7 @@ extern "C" void* fn_803287F0(void* this_, s16 freeFlag) {
     return this_;
 }
 
-struct Vec2 {
-    f32 x, y;
-};
-struct Box {
-    void add(const Vec2& p) {
-        x0 += p.x;
-        y0 += p.y;
-        x1 += p.x;
-        y1 += p.y;
-    }
-    f32 x0, y0, x1, y1;
-};
+#include "Game/Sbtn.h"
 struct ActorV {
     virtual void s00();
     virtual void s01();
@@ -48,10 +37,10 @@ extern "C" void SpawnParticleEffect(u32 owner, void* pos, s32 id, s32 a, s32 b, 
 extern "C" void Players_RegisterArea(Box* box, u32 room, u32 id);
 extern "C" u8 Actor_HitOverlappingPlayers(void* this_, s32 a, s32 b, s32 c);
 extern "C" s32 Actor_FindOverlappingPlayer(void* this_, s32 a, s32 b, s32 c, s32 d);
-extern "C" s32 fn_8023BB50(Box* box, u32 room, Vec2* pos, s32 a);
+extern "C" s32 Players_FindAttackOverlap(Box* box, u32 room, Vec2* pos, s32 a);
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 flag);
-extern "C" void fn_802379E4(s32 player, void* pos);
-extern "C" void fn_80239638(u32 id);
+extern "C" void Player_HitGroupFromPosition(s32 player, void* pos);
+extern "C" void Players_HasRegisteredArea(u32 id);
 
 static const s32 lbl_804718E8[7] = {0, 1, 2, 3, 4, 3, 4};
 
@@ -59,56 +48,55 @@ extern "C" void fn_80328850(u8* this_) {
     Actor_DrawSprite(this_, "enemy_gc_sob.bin", lbl_804718E8[*(s32*)(this_ + 0x23c)] + 0x12f, 0, 0, 1.0f, 1.0f);
 }
 
-// NonMatching: float register allocation/scheduling of the two box offsets
-// differs (retail adds a.y0 first); control flow and calls match.
-extern "C" void fn_803288A0(u8* this_) {
-    if ((*(u32*)(this_ + 0x90) & 1) == 1 && ((ActorV*)this_)->s11() == 1) {
-        SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x503, 1, 0, 0, 0, 1, 1.0f);
-        this_[0x11c] = 0;
+// Hit overlapping players and restart the seven-frame reaction on each contact.
+extern "C" void Sbtn_Update(SbtnActor* actor) {
+    if ((actor->spawnParam & 1) == 1 && ((ActorV*)actor)->s11() == 1) {
+        SpawnParticleEffect(actor->room, &actor->pos, SbtnActor::RemoveEffect, 1, 0, 0, 0, 1, 1.0f);
+        actor->active = 0;
         return;
     }
-    Box a;
-    a.x0 = ((Box*)(this_ + 0x70))->x0;
-    a.y0 = ((Box*)(this_ + 0x70))->y0;
-    a.x1 = ((Box*)(this_ + 0x70))->x1;
-    a.y1 = ((Box*)(this_ + 0x70))->y1;
-    Box b;
-    b.x0 = -4.0f;
-    b.y0 = -4.0f;
-    b.x1 = 4.0f;
-    b.y1 = 4.0f;
+    Box attackBounds;
+    attackBounds.x0 = actor->bounds.x0;
+    attackBounds.y0 = actor->bounds.y0;
+    attackBounds.x1 = actor->bounds.x1;
+    attackBounds.y1 = actor->bounds.y1;
+    Box area;
+    area.x0 = -4.0f;
+    area.y0 = -4.0f;
+    area.x1 = 4.0f;
+    area.y1 = 4.0f;
     Vec2 pos;
-    f32 y = *(f32*)(this_ + 0x10);
-    f32 x = *(f32*)(this_ + 0xc);
+    f32 y = actor->pos.y;
+    f32 x = actor->pos.x;
     pos.x = x;
     pos.y = y;
-    a.add(pos);
-    b.add(pos);
-    switch (*(s32*)(this_ + 0x230)) {
-    case 0:
-    case 1:
-        Players_RegisterArea(&b, *(u32*)(this_ + 4), *(u32*)(this_ + 0x198));
-        s32 hit = Actor_HitOverlappingPlayers(this_, *(s32*)(this_ + 0x114), -1, 1);
-        s32 player = Actor_FindOverlappingPlayer(this_, 0, 0, 1, -1);
-        if (hit > 0 || player >= 0 || *(s32*)(this_ + 0x9c) >= 0 ||
-            fn_8023BB50(&a, *(u32*)(this_ + 4), &pos, 1) >= 0) {
-            if (*(s32*)(this_ + 0x230) == 0) {
-                Actor_PlaySound(this_, 0x50080, 0);
+    attackBounds.add(pos);
+    area.add(pos);
+    switch (actor->state) {
+    case SbtnActor::Idle:
+    case SbtnActor::Reacting:
+        Players_RegisterArea(&area, actor->room, actor->areaId);
+        s32 hitCount = Actor_HitOverlappingPlayers(actor, actor->hitDamage, -1, 1);
+        s32 player = Actor_FindOverlappingPlayer(actor, 0, 0, 1, -1);
+        if (hitCount > 0 || player >= 0 || actor->field_9C >= 0 ||
+            Players_FindAttackOverlap(&attackBounds, actor->room, &pos, 1) >= 0) {
+            if (actor->state == SbtnActor::Idle) {
+                Actor_PlaySound(actor, SbtnActor::ContactSound, 0);
             }
             if (player >= 0) {
-                fn_802379E4(player, this_ + 0xc);
+                Player_HitGroupFromPosition(player, &actor->pos);
             }
-            *(s32*)(this_ + 0x230) = 1;
-            *(s32*)(this_ + 0x23c) = 0;
+            actor->state = SbtnActor::Reacting;
+            actor->frame = 0;
         }
         break;
     }
-    if (*(s32*)(this_ + 0x230) == 1) {
-        fn_80239638(*(u32*)(this_ + 0x198));
-        (*(s32*)(this_ + 0x23c))++;
-        if (*(s32*)(this_ + 0x23c) >= 7) {
-            *(s32*)(this_ + 0x23c) = 0;
-            *(s32*)(this_ + 0x230) = 0;
+    if (actor->state == SbtnActor::Reacting) {
+        Players_HasRegisteredArea(actor->areaId);
+        actor->frame++;
+        if (actor->frame >= SbtnActor::ReactionFrames) {
+            actor->frame = 0;
+            actor->state = SbtnActor::Idle;
         }
     }
 }

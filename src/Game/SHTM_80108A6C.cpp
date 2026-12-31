@@ -130,11 +130,11 @@ extern "C" s32 PlayerIndexToPadChannel(s32);
 extern "C" u32 Pad_GetTriggeredButtons(void*, s32, u32);
 extern void* gPadState;
 extern "C" u8 Msg_OpenMessage(s32, u32, void*, s32, JGeometry::TVec3f, s32);
-extern "C" u8 Msg_StepMessageWindow(s32);
+extern "C" u8 Talk_PollMessageDone(s32);
 extern "C" s32 fn_8037EFB4(s32);
 extern "C" void fn_8038470C(s32, u32);
 extern "C" s32 fn_80237774(s32);
-extern "C" s32 fn_80236228(s32);
+extern "C" s32 Players_GetForceGems(s32);
 extern "C" u8 Talk_IsFinished(s32, void*);
 extern "C" void fn_802308E0(s32);
 extern "C" void fn_802362C4(s32, s32);
@@ -144,7 +144,7 @@ extern "C" void fn_802372F8(s32, s32, s32);
 extern "C" void* GetPlayerPosition(s32);
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 owner, void* pos, u32 param, s32 a, s32 b);
-extern "C" u8 fn_80230188(s32);
+extern "C" u8 Players_GetField_0x454(s32);
 extern "C" void Players_SetGroupHoldMode(s32, s32);
 extern "C" void detach__5ActorFv(void* this_);
 extern const u16 lbl_80464028[8];
@@ -196,7 +196,7 @@ extern "C" void fn_80108C34(ShtmActor* shopItem) {
     }
     case SHOP_OFFER_OPEN:
         Players_OfferInteractionInArea(&worldBounds, shopItem->mRoomId, shopItem->mRoomHandle, 1, 0);
-        if (Msg_StepMessageWindow(shopItem->mBuyerPlayer)) {
+        if (Talk_PollMessageDone(shopItem->mBuyerPlayer)) {
             switch (fn_8037EFB4(shopItem->mBuyerPlayer)) {
             case 0: {
                 u8 canAfford;
@@ -216,7 +216,7 @@ extern "C" void fn_80108C34(ShtmActor* shopItem) {
                 case 5:
                 case 6:
                 case 7:
-                    if (fn_80236228(buyer) >= lbl_80464028[shopItem->mItemIndex]) {
+                    if (Players_GetForceGems(buyer) >= lbl_80464028[shopItem->mItemIndex]) {
                         canAfford = 1;
                     } else {
                         canAfford = 0;
@@ -318,7 +318,7 @@ extern "C" void fn_80108C34(ShtmActor* shopItem) {
         break;
     }
     case SHOP_WAIT_FOR_ITEM_GET:
-        if (!fn_80230188(shopItem->mBuyerPlayer)) {
+        if (!Players_GetField_0x454(shopItem->mBuyerPlayer)) {
             Players_SetGroupHoldMode(shopItem->mBuyerPlayer, 0);
             shopItem->mState = SHOP_REMOVE_ITEM;
         }
@@ -348,7 +348,7 @@ extern "C" void fn_80108C34(ShtmActor* shopItem) {
 extern "C" void v01__5ActorFv(void* this_);
 extern "C" void AnmSeqCtrl_SetSequenceTable(void*, void*, s32);
 extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
-extern "C" void fn_801D1F14(void*, f32);
+extern "C" void AnmSeqCtrl_SetFrame(void*, f32);
 extern void* lbl_8049CDA0[];
 extern const f32 lbl_8053C36C;
 extern const f32 lbl_8053C370;
@@ -374,7 +374,7 @@ extern "C" void fn_801091EC(ShtmActor* this_) {
     this_->mPromptPos.y -= lbl_8053C374;
     AnmSeqCtrl_SetSequenceTable(&this_->mAnimSub, lbl_8049CDA0, 8);
     AnmSeqCtrl_SetSeq(&this_->mAnimSub, this_->mItemIndex, 2, 0);
-    fn_801D1F14(&this_->mAnimSub, lbl_8053C378);
+    AnmSeqCtrl_SetFrame(&this_->mAnimSub, lbl_8053C378);
 }
 
 struct Actor {
@@ -399,4 +399,5 @@ fn_801092B0_actor::fn_801092B0_actor() : Actor() {
     p->mField274 = 0;
 }
 
+// The compiler emits __sinit to initialize the nine shared JAS memory pools and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

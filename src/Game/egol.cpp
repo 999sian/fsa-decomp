@@ -392,4 +392,5 @@ extern "C" void fn_801B0710(char* this_) {
     *(s32*)(this_ + 0x230) = 0;
 }
 
+// The compiler emits __sinit_egol_cpp to initialize the nine shared JAS pools and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

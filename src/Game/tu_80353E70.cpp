@@ -25,7 +25,7 @@ extern "C" void fn_8037AE30(void* p);
 extern "C" void Actor_PlaySound(void* a, u32 b, s32 c);
 extern "C" void fn_801F714C(void* p, u16 a, s32 b, s32 c);
 extern "C" void ApproachClamped(void* p, f32 a, f32 b, f32 c);
-extern "C" void fn_801EB418(void* a, void* b);
+extern "C" void UpdateEffectRing(void* a, void* b);
 extern "C" void HitPlayerGroup(s32 i, s32 b, void* p, s32 d);
 extern "C" void fn_8013A884(u32* p);
 
@@ -173,7 +173,7 @@ calculateAngle:
         ApproachClamped(tugf + 0x40, *(f32*)(tugf + desiredVy), lbl_80542748, lbl_8054274C);
         *(s32*)(tugf + turnTimer) = *(s32*)(tugf + turnTimer) - 1;
         JMathInlineVEC::PSVECAdd((Vec*)(tugf + 0xc), (Vec*)(tugf + 0x3c), (Vec*)(tugf + 0xc));
-        fn_801EB418(tugf + 0x230, tugf + 0xc);
+        UpdateEffectRing(tugf + 0x230, tugf + 0xc);
         if (*(s32*)(tugf + stateTimer) <= 0) {
             if (*(f32*)(tugf + 0x2a8) - lbl_80542730 > *(f32*)(tugf + 0xc)) {
                 *(s32*)(tugf + state) = 4;

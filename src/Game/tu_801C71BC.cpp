@@ -15,7 +15,7 @@ extern "C" s32 RandomInt(s32 n);
 
 struct TndrG { u8 pad[0x131df]; u8 arr[4]; };
 struct TndrMotion { u8 pad[0x2a8]; s32 state; JGeometry::TVec2<f32> points[2]; };
-extern "C" u8 fn_800FD5E8(void* ring, u8 i);
+extern "C" u8 Rail_HasNeighborWithDifferentId(void* ring, u8 i);
 extern "C" s32 Rail_GetNodeRoom(void* ring, u8 i);
 extern "C" u8 fn_801CC9F8(void* p, s32 room);
 extern "C" u16 getMapCellType(void* p, s32 room);
@@ -31,9 +31,9 @@ extern "C" u8 ItemBase_IsPathBlocked(void* this_, void* a, void* b, s32 c);
 extern "C" void* GetCurrentSlotPtr(void* thisPtr);
 extern "C" f32 lbl_8053EEC8;
 extern "C" void fn_800FDE38(void* p);
-extern "C" void fn_801C8C84(char* this_, s32 a, s32 b);
+extern "C" void Tndr_UpdateRailTarget(char* this_, s32 a, s32 b);
 extern "C" s16 fn_801D02E0(char* this_, void* p);
-extern "C" u8 fn_800FD894(void* ring, s32 id, u8* buf, s32 n);
+extern "C" u8 Rail_CollectNodeIndicesByRoom(void* ring, s32 id, u8* buf, s32 n);
 extern "C" s32 RandomInt(s32 n);
 
 extern "C" f32 lbl_8053EECC;
@@ -104,7 +104,7 @@ extern "C" void fn_801C71BC(char* this_) {
     }
 }
 
-extern "C" void fn_801C79A0(char* this_);
+extern "C" void Slk2_BeginRailRoomChange(char* this_);
 extern "C" u8 fn_801C5340(void);
 extern "C" u8 fn_801C53C4(char* this_);
 extern "C" BOOL Slk2_CheckReachedTarget(char* this_);
@@ -253,13 +253,13 @@ extern "C" void fn_801C7370(char* slk2, u8 refreshTarget) {
     }
     reachedTarget = Slk2_CheckReachedTarget(slk2);
     if (*(u32*)(slk2 + 0x524) & 0x1000) {
-        if (fn_800FD5E8(GetCurrentSlotPtr(slk2 + 0x358), SLK2_CURRENT_NODE) &&
+        if (Rail_HasNeighborWithDifferentId(GetCurrentSlotPtr(slk2 + 0x358), SLK2_CURRENT_NODE) &&
             !TileMgr_TrySwapPairTile(lbl_8053AC98, slk2 + 0xc, *(s32*)(slk2 + 0x4))) {
             checkAbove(slk2);
         }
     }
     if (!isCurrentSlotInRoom(slk2)) {
-        fn_801C79A0(slk2);
+        Slk2_BeginRailRoomChange(slk2);
         return;
     }
     if ((u8)reachedTarget) {
@@ -288,7 +288,7 @@ extern "C" void fn_801C7370(char* slk2, u8 refreshTarget) {
         }
     } else {
         if (refreshTarget) {
-            fn_801C8C84(slk2, 1, 0);
+            Tndr_UpdateRailTarget(slk2, 1, 0);
         }
     }
     targetAngle = fn_801D02E0(slk2, slk2 + 0x32c);
@@ -302,68 +302,69 @@ extern "C" void fn_801C7370(char* slk2, u8 refreshTarget) {
     }
 }
 #pragma opt_lifetimes reset
-extern "C" u8 fn_800FD594(void* ring, u8 i);
+extern "C" u8 Rail_IsNodeFlag4Clear(void* ring, u8 i);
 extern "C" u8 IsGbaRoom(s32 p);
 extern "C" s32 Rail_GetNodeRoom(void* ring, u8 i);
-extern "C" void fn_801C79A0(char* this_) {
-    u8 buf[0x30];
-    s32 r;
-    u8 t;
+// Save both ends of Shadow Link's room change and advance the rail to the next target.
+extern "C" void Slk2_BeginRailRoomChange(char* slk2) {
+    u8 roomNodes[SLK2_RAIL_NODE_CAPACITY];
+    s32 nodeCount;
+    u8 maxSteps;
 
-    *(u32*)(this_ + 0x230) &= 0xfdffffff;
-    const JGeometry::TVec3<f32>& pos = Rail_GetNodePos(GetCurrentSlotPtr(this_ + 0x358), 0xff);
-    *(f32*)(this_ + 0x32c) = pos.x;
-    *(f32*)(this_ + 0x330) = pos.y;
-    *(f32*)(this_ + 0x334) = pos.z;
-    *(s32*)(this_ + 0x56c) = *(s32*)(this_ + 0x4);
-    *(f32*)(this_ + 0x570) = *(f32*)(this_ + 0xc);
-    *(f32*)(this_ + 0x574) = *(f32*)(this_ + 0x10);
-    *(f32*)(this_ + 0x578) = *(f32*)(this_ + 0x14);
-    *(s32*)(this_ + 0x4) = Rail_GetNodeRoom(GetCurrentSlotPtr(this_ + 0x358), 0xff);
-    *(JGeometry::TVec3<f32>*)(this_ + 0xc) = *(JGeometry::TVec3<f32>*)(this_ + 0x32c);
-    *(JGeometry::TVec3<f32>*)(this_ + 0x18) = *(JGeometry::TVec3<f32>*)(this_ + 0x32c);
-    *(s32*)(this_ + 0x57c) = *(s32*)(this_ + 0x4);
-    *(f32*)(this_ + 0x580) = *(f32*)(this_ + 0xc);
-    *(f32*)(this_ + 0x584) = *(f32*)(this_ + 0x10);
-    *(f32*)(this_ + 0x588) = *(f32*)(this_ + 0x14);
-    if (fn_800FD594(GetCurrentSlotPtr(this_ + 0x358), 0xff)) {
-        *(u32*)(this_ + 0x230) |= 0x20000;
+    *(u32*)(slk2 + TENDER_RAIL_FLAGS) &= ~SLK2_IGNORE_PLAYER_RANGE;
+    const JGeometry::TVec3<f32>& nodePos = Rail_GetNodePos(GetCurrentSlotPtr(slk2 + TENDER_RAIL_SLOTS), SLK2_CURRENT_NODE);
+    *(f32*)(slk2 + TENDER_RAIL_TARGET_X) = nodePos.x;
+    *(f32*)(slk2 + TENDER_RAIL_TARGET_Y) = nodePos.y;
+    *(f32*)(slk2 + TENDER_RAIL_TARGET_X + 8) = nodePos.z;
+    *(s32*)(slk2 + SLK2_RAIL_SOURCE_ROOM) = *(s32*)(slk2 + TENDER_RAIL_ROOM);
+    *(f32*)(slk2 + SLK2_RAIL_SOURCE_POS) = *(f32*)(slk2 + TENDER_RAIL_POSITION);
+    *(f32*)(slk2 + SLK2_RAIL_SOURCE_POS + 4) = *(f32*)(slk2 + TENDER_RAIL_POSITION + 4);
+    *(f32*)(slk2 + SLK2_RAIL_SOURCE_POS + 8) = *(f32*)(slk2 + TENDER_RAIL_POSITION + 8);
+    *(s32*)(slk2 + TENDER_RAIL_ROOM) = Rail_GetNodeRoom(GetCurrentSlotPtr(slk2 + TENDER_RAIL_SLOTS), SLK2_CURRENT_NODE);
+    *(JGeometry::TVec3<f32>*)(slk2 + TENDER_RAIL_POSITION) = *(JGeometry::TVec3<f32>*)(slk2 + TENDER_RAIL_TARGET_X);
+    *(JGeometry::TVec3<f32>*)(slk2 + 0x18) = *(JGeometry::TVec3<f32>*)(slk2 + TENDER_RAIL_TARGET_X);
+    *(s32*)(slk2 + SLK2_RAIL_DEST_ROOM) = *(s32*)(slk2 + TENDER_RAIL_ROOM);
+    *(f32*)(slk2 + SLK2_RAIL_DEST_POS) = *(f32*)(slk2 + TENDER_RAIL_POSITION);
+    *(f32*)(slk2 + SLK2_RAIL_DEST_POS + 4) = *(f32*)(slk2 + TENDER_RAIL_POSITION + 4);
+    *(f32*)(slk2 + SLK2_RAIL_DEST_POS + 8) = *(f32*)(slk2 + TENDER_RAIL_POSITION + 8);
+    if (Rail_IsNodeFlag4Clear(GetCurrentSlotPtr(slk2 + TENDER_RAIL_SLOTS), SLK2_CURRENT_NODE)) {
+        *(u32*)(slk2 + TENDER_RAIL_FLAGS) |= SLK2_TURN_GRADUALLY;
     } else {
-        *(u32*)(this_ + 0x230) &= 0xfffdffff;
+        *(u32*)(slk2 + TENDER_RAIL_FLAGS) &= ~SLK2_TURN_GRADUALLY;
     }
-    s32 n = 1;
-    if (((u8*)GetCurrentSlotPtr(this_ + 0x358))[1] != 0) {
-        n = -1;
+    s32 step = 1;
+    if (((u8*)GetCurrentSlotPtr(slk2 + TENDER_RAIL_SLOTS))[TENDER_RAIL_DIRECTION] != 0) {
+        step = -1;
     }
-    Rail_Step(GetCurrentSlotPtr(this_ + 0x358), n);
-    fn_801C8C84(this_, 0, 1);
-    r = fn_800FD894(GetCurrentSlotPtr(this_ + 0x358), *(s32*)(this_ + 0x4), buf, 0x30);
-    if (r <= 3) {
-        *(u8*)(this_ + 0x55d) = 1;
+    Rail_Step(GetCurrentSlotPtr(slk2 + TENDER_RAIL_SLOTS), step);
+    Tndr_UpdateRailTarget(slk2, 0, 1);
+    nodeCount = Rail_CollectNodeIndicesByRoom(GetCurrentSlotPtr(slk2 + TENDER_RAIL_SLOTS), *(s32*)(slk2 + TENDER_RAIL_ROOM), roomNodes, SLK2_RAIL_NODE_CAPACITY);
+    if (nodeCount <= 3) {
+        *(u8*)(slk2 + SLK2_RAIL_NODES_REMAINING) = 1;
     } else {
-        *(u8*)(this_ + 0x55d) = RandomInt(4) + 1;
-        if (*(u32*)(this_ + 0x524) & 0x100) {
-            *(u8*)(this_ + 0x55d) += 1;
+        *(u8*)(slk2 + SLK2_RAIL_NODES_REMAINING) = RandomInt(4) + 1;
+        if (*(u32*)(slk2 + SLK2_RAIL_OPTIONS) & SLK2_RAIL_EXTRA_NODE) {
+            *(u8*)(slk2 + SLK2_RAIL_NODES_REMAINING) += 1;
         }
-        t = r - 2;
-        if (t >= *(u8*)(this_ + 0x55d)) {
-            t = *(u8*)(this_ + 0x55d);
+        maxSteps = nodeCount - 2;
+        if (maxSteps >= *(u8*)(slk2 + SLK2_RAIL_NODES_REMAINING)) {
+            maxSteps = *(u8*)(slk2 + SLK2_RAIL_NODES_REMAINING);
         }
-        *(u8*)(this_ + 0x55d) = t;
+        *(u8*)(slk2 + SLK2_RAIL_NODES_REMAINING) = maxSteps;
     }
-    if (*(u32*)(this_ + 0x524) & 0x4) {
-        *(s32*)(this_ + 0x4) = *(s32*)(this_ + 0x56c);
-        *(f32*)(this_ + 0xc) = *(f32*)(this_ + 0x570);
-        *(f32*)(this_ + 0x10) = *(f32*)(this_ + 0x574);
-        *(f32*)(this_ + 0x14) = *(f32*)(this_ + 0x578);
-        if (IsGbaRoom(*(s32*)(this_ + 0x56c))) {
-            *(s32*)(this_ + 0x58c) = 1;
+    if (*(u32*)(slk2 + SLK2_RAIL_OPTIONS) & SLK2_RAIL_KEEP_SOURCE) {
+        *(s32*)(slk2 + TENDER_RAIL_ROOM) = *(s32*)(slk2 + SLK2_RAIL_SOURCE_ROOM);
+        *(f32*)(slk2 + TENDER_RAIL_POSITION) = *(f32*)(slk2 + SLK2_RAIL_SOURCE_POS);
+        *(f32*)(slk2 + TENDER_RAIL_POSITION + 4) = *(f32*)(slk2 + SLK2_RAIL_SOURCE_POS + 4);
+        *(f32*)(slk2 + TENDER_RAIL_POSITION + 8) = *(f32*)(slk2 + SLK2_RAIL_SOURCE_POS + 8);
+        if (IsGbaRoom(*(s32*)(slk2 + SLK2_RAIL_SOURCE_ROOM))) {
+            *(s32*)(slk2 + SLK2_RAIL_SOURCE_IS_GBA) = 1;
         } else {
-            *(s32*)(this_ + 0x58c) = 0;
+            *(s32*)(slk2 + SLK2_RAIL_SOURCE_IS_GBA) = 0;
         }
-        Slk2_SetState(this_, 0x18);
+        Slk2_SetState(slk2, 0x18);
     } else {
-        Slk2_SetState(this_, 0x17);
+        Slk2_SetState(slk2, 0x17);
     }
 }
 
@@ -452,7 +453,7 @@ extern "C" BOOL Slk2_CheckReachedTarget(char* this_) {
             if (blocked) {
                 fn_801C8B50(this_);
             } else {
-                if (fn_800FD594(GetCurrentSlotPtr(this_ + 0x358), 0xff)) {
+                if (Rail_IsNodeFlag4Clear(GetCurrentSlotPtr(this_ + 0x358), 0xff)) {
                     *(u32*)(this_ + 0x230) |= 0x20000;
                 } else {
                     *(u32*)(this_ + 0x230) &= 0xfffdffff;
@@ -463,7 +464,7 @@ extern "C" BOOL Slk2_CheckReachedTarget(char* this_) {
                     result = -1;
                 }
                 Rail_Step(GetCurrentSlotPtr(this_ + 0x358), result);
-                fn_801C8C84(this_, 0, 0);
+                Tndr_UpdateRailTarget(this_, 0, 0);
             }
             result = 1;
         }
@@ -512,7 +513,7 @@ extern "C" void fn_801C7F98(char* tender) {
     f32 forwardY;
 
     fn_801C844C(tender);
-    fn_801C8C84(tender, 0, 0);
+    Tndr_UpdateRailTarget(tender, 0, 0);
     heading = (s16)(*(s16*)(tender + TENDER_RAIL_HEADING) = fn_801D02E0(tender, tender + TENDER_RAIL_TARGET_X));
     *(u32*)(tender + TENDER_RAIL_FLAGS) &= 0xfffdffff;
     originalNode = ((u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS))[TENDER_RAIL_CURRENT_NODE];
@@ -552,7 +553,7 @@ extern "C" void fn_801C7F98(char* tender) {
         return;
     }
     railSlot = (u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS);
-    if (fn_800FD5E8(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), railSlot[TENDER_RAIL_CURRENT_NODE])) {
+    if (Rail_HasNeighborWithDifferentId(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), railSlot[TENDER_RAIL_CURRENT_NODE])) {
         savedNode = ((u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS))[TENDER_RAIL_CURRENT_NODE];
         Rail_Step(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), 1);
         nextIndex = ((u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS))[TENDER_RAIL_CURRENT_NODE];
@@ -657,7 +658,7 @@ extern "C" void fn_801C844C(char* tender) {
 
     if ((*(u32*)(tender + 0x524) & 0x100) != 0) {
         railSlot = (u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS);
-        if (fn_800FD5E8(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), railSlot[TENDER_RAIL_CURRENT_NODE])) {
+        if (Rail_HasNeighborWithDifferentId(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), railSlot[TENDER_RAIL_CURRENT_NODE])) {
             chosenNode = ((u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS))[TENDER_RAIL_CURRENT_NODE];
             Rail_Step(GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS), 1);
             forwardIndex = ((u8*)GetCurrentSlotPtr(tender + TENDER_RAIL_SLOTS))[TENDER_RAIL_CURRENT_NODE];
@@ -827,7 +828,7 @@ extern "C" void fn_801C8B50(char* this_) {
     *(s32*)(this_ + 0x2a8) = 0;
     *(u32*)(this_ + 0x230) &= 0xffffefff;
     fn_800FDE38(GetCurrentSlotPtr(this_ + 0x358));
-    fn_801C8C84(this_, 0, 0);
+    Tndr_UpdateRailTarget(this_, 0, 0);
     *(s16*)(this_ + 0x33c) = fn_801D02E0(this_, this_ + 0x32c);
     *(u32*)(this_ + 0x230) &= 0xfffdffff;
 }
@@ -840,7 +841,7 @@ extern "C" void fn_801C8BC4(char* this_, u8 param_2) {
     u8 t;
     if (param_2) {
         p = GetCurrentSlotPtr(this_ + 0x358);
-        r = fn_800FD894(p, *(s32*)(this_ + 0x4), buf, 0x30);
+        r = Rail_CollectNodeIndicesByRoom(p, *(s32*)(this_ + 0x4), buf, 0x30);
         if (r <= 3) {
             *(u8*)(this_ + 0x55d) = 1;
         } else {
@@ -876,7 +877,7 @@ static inline u8 tndrFlagAt(TndrG* mgr, s32 room) {
 #pragma opt_lifetimes off
 #pragma opt_propagation off
 // Set the tender's target from its rail node or advance it while recording motion points.
-extern "C" void fn_801C8C84(char* tender, s32 advance, s32 skipJitter) {
+extern "C" void Tndr_UpdateRailTarget(char* tender, s32 advance, s32 skipJitter) {
     enum { CURRENT_RAIL_NODE = 0xff, MAX_MOTION_POINTS = 16 };
 
     u8* railSlot;
@@ -922,7 +923,7 @@ extern "C" void fn_801C8C84(char* tender, s32 advance, s32 skipJitter) {
         }
         keepRailPosition = 0;
         if ((*(u32*)(tender + 0x230) & 0x200000) ||
-            (railSlot = (u8*)GetCurrentSlotPtr(tender + 0x358), fn_800FD5E8(GetCurrentSlotPtr(tender + 0x358), railSlot[3]))) {
+            (railSlot = (u8*)GetCurrentSlotPtr(tender + 0x358), Rail_HasNeighborWithDifferentId(GetCurrentSlotPtr(tender + 0x358), railSlot[3]))) {
             keepRailPosition = 1;
         } else if (*(u32*)(tender + 0x524) & 0x100) {
             currentNode = ((u8*)GetCurrentSlotPtr(tender + 0x358))[3];
@@ -936,8 +937,8 @@ extern "C" void fn_801C8C84(char* tender, s32 advance, s32 skipJitter) {
             if ((u8)(s8)currentNode < slot[2]) slot[3] = currentNode;
             if (&previousEndpoint != 0) previousEndpoint = previousNode;
             if (&nextEndpoint != 0) nextEndpoint = nextNode;
-            if (fn_800FD5E8(GetCurrentSlotPtr(tender + 0x358), previousEndpoint) ||
-                fn_800FD5E8(GetCurrentSlotPtr(tender + 0x358), nextEndpoint)) {
+            if (Rail_HasNeighborWithDifferentId(GetCurrentSlotPtr(tender + 0x358), previousEndpoint) ||
+                Rail_HasNeighborWithDifferentId(GetCurrentSlotPtr(tender + 0x358), nextEndpoint)) {
                 keepRailPosition = 1;
             }
         }
@@ -962,7 +963,7 @@ extern "C" void fn_801C8C84(char* tender, s32 advance, s32 skipJitter) {
     canMove = 1;
     if (*(u8*)(tender + 0x59b) != 0 ||
         (currentRoom = *(s32*)(tender + 4), tndrFlagAt(GetAreaManager(), currentRoom)) ||
-        ((*(u32*)(tender + 0x524) & 0x100) && fn_800FD5E8(GetCurrentSlotPtr(tender + 0x358), CURRENT_RAIL_NODE))) {
+        ((*(u32*)(tender + 0x524) & 0x100) && Rail_HasNeighborWithDifferentId(GetCurrentSlotPtr(tender + 0x358), CURRENT_RAIL_NODE))) {
         canMove = 0;
     }
     if (!canMove) {
@@ -1127,4 +1128,5 @@ extern "C" u8 fn_801C976C(char* this_) {
     return x;
 }
 
+// MWCC emits the nine JAS pool constructors and destructor registrations for this unit.
 void __sinit_tu_801C71BC_cpp(void) {}

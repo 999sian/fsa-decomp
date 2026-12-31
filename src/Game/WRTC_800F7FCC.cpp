@@ -1850,100 +1850,98 @@ extern "C" void BossWart_UpdateIntro(void* actor) {
 }
 
 #pragma opt_propagation off
-extern "C" void fn_800FCF80(u8* this_) {
-    f32 fVar2;
-    f32 fVar1;
-    f32 copy;
-    f32 c;
-    f32 d;
-    f32 k2;
-    f32 a;
-    f32 b;
-    copy = *(f32*)(this_ + 0xc);
-    *(f32*)(this_ + 0x23c) = copy;
-    copy = *(f32*)(this_ + 0x10);
-    *(f32*)(this_ + 0x240) = copy;
-    copy = *(f32*)(this_ + 0x14);
-    *(f32*)(this_ + 0x244) = copy;
-    copy = *(f32*)(this_ + 0xc);
-    *(f32*)(this_ + 0x248) = copy;
-    copy = *(f32*)(this_ + 0x10);
-    *(f32*)(this_ + 0x24c) = copy;
-    copy = *(f32*)(this_ + 0x14);
-    *(f32*)(this_ + 0x250) = copy;
-    *(s32*)(this_ + 0x258) = 0;
-    *(s32*)(this_ + 0x230) = 0;
-    *(s32*)(this_ + 0x234) = 500;
-    *(u8*)(this_ + 0x254) = 0;
-    *(s32*)(this_ + 0x264) = 0;
-    *(u8*)(this_ + 0x255) = 0;
-    *(u8*)(this_ + 0x256) = 0;
-    *(u8*)(this_ + 0x2ad) = 0;
-    *(s32*)(this_ + 0x268) = 0;
-    *(s16*)(this_ + 0x262) = 0;
-    *(f32*)(this_ + 0x270) = lbl_8053BFCC;
-    *(f32*)(this_ + 0x274) = lbl_8053BFAC;
-    *(f32*)(this_ + 0x26c) = lbl_8053BFCC;
-    *(s16*)(this_ + 0x260) = 0;
-    *(f32*)(this_ + 0x25c) = lbl_8053BFAC;
-    *(s32*)(this_ + 0x238) = 0;
-    *(u8*)(this_ + 0x257) = 0;
-    *(s16*)(this_ + 0x284) = 0;
-    *(s16*)(this_ + 0x286) = 0;
-    *(s32*)(this_ + 0x98) = 2;
+// Initialize Wart and spawn the surrounding parts and optional pair of arms.
+extern "C" void BossWart_Init(BossWart* boss) {
+    f32 component;
+    f32 edge;
+    f32 scale;
+    f32 left;
+    f32 top;
+    component = boss->mPosition.x;
+    boss->mPosition23C.x = component;
+    component = boss->mPosition.y;
+    boss->mPosition23C.y = component;
+    component = boss->mPosition.z;
+    boss->mPosition23C.z = component;
+    component = boss->mPosition.x;
+    boss->mPosition248.x = component;
+    component = boss->mPosition.y;
+    boss->mPosition248.y = component;
+    component = boss->mPosition.z;
+    boss->mPosition248.z = component;
+    boss->field_258 = 0;
+    boss->mState = BOSS_WART_STATE_INTRO;
+    boss->mTimer = 500;
+    boss->mStep = 0;
+    boss->field_264 = 0;
+    boss->field_255 = 0;
+    boss->field_256 = 0;
+    boss->field_2AD = 0;
+    boss->mFlashTimer = 0;
+    boss->mHeading = 0;
+    boss->mEyeOpacity = lbl_8053BFCC;
+    boss->mEyeTint = lbl_8053BFAC;
+    boss->mScale = lbl_8053BFCC;
+    boss->mBobAngle = 0;
+    boss->mBaseY = lbl_8053BFAC;
+    boss->mFlags = 0;
+    boss->mHopCount = 0;
+    boss->mArmTimers[0] = 0;
+    boss->mArmTimers[1] = 0;
+    boss->field_098 = 2;
     fn_802D7440(GetAreaManager(), 0);
-    *(u8*)(this_ + 0x196) = 1;
-    if (*(u32*)(this_ + 0x90) == 1) {
-        *(u32*)(this_ + 0x238) |= 8;
+    boss->field_196 = 1;
+    if (boss->mSpawnParam == 1) {
+        boss->mFlags |= BOSS_WART_HAS_ARMS;
     }
-    if (*(u32*)(this_ + 0x238) & 8) {
-        *(s32*)(this_ + 0x108) = 0xf0;
+    if (boss->mFlags & BOSS_WART_HAS_ARMS) {
+        boss->mPriority = 0xf0;
     } else {
-        *(s32*)(this_ + 0x108) = 0x1e0;
+        boss->mPriority = 0x1e0;
     }
-    *(s32*)(this_ + 0xbc) = 3;
-    c = lbl_8053C054;
-    k2 = *(f32*)(this_ + 0x26c);
-    a = c * k2;
-    b = lbl_8053C058 * k2;
-    c = lbl_8053C05C * k2;
-    *(f32*)(this_ + 0x60) = a;
-    *(f32*)(this_ + 0x64) = b;
-    *(f32*)(this_ + 0x68) = c;
-    *(f32*)(this_ + 0x6c) = lbl_8053BFAC;
-    *(f32*)(this_ + 0x80) = a;
-    *(f32*)(this_ + 0x84) = b;
-    *(f32*)(this_ + 0x88) = c;
-    *(f32*)(this_ + 0x8c) = lbl_8053BFAC;
-    *(s32*)(this_ + 0x27c) = 0;
-    Actor_PlaySound(this_, 0x40026, 0);
-    *(s32*)(this_ + 0x280) = 9;
-    WRTC_UpdateSpriteAnimation(this_);
+    boss->field_0BC = 3;
+    edge = lbl_8053C054;
+    scale = boss->mScale;
+    left = edge * scale;
+    top = lbl_8053C058 * scale;
+    edge = lbl_8053C05C * scale;
+    boss->mHitBox[0] = left;
+    boss->mHitBox[1] = top;
+    boss->mHitBox[2] = edge;
+    boss->mHitBox[3] = lbl_8053BFAC;
+    boss->mBox80[0] = left;
+    boss->mBox80[1] = top;
+    boss->mBox80[2] = edge;
+    boss->mBox80[3] = lbl_8053BFAC;
+    boss->field_27C = 0;
+    Actor_PlaySound(boss, BOSS_WART_INTRO_SOUND, 0);
+    boss->mPreviousAnimation = 9;
+    WRTC_UpdateSpriteAnimation(boss);
     Sound_StopBgm(gSoundMgr, 0x3c);
-    s32 off;
-    s32 n;
-    n = 0;
-    off = 0;
-    u32 base = *(u32*)(this_ + 0x198) & 0xffff;
+    s32 indexBits;
+    s32 partCount;
+    partCount = 0;
+    indexBits = 0;
+    u32 ownerHandle = (u32)boss->mRoomHandle & 0xffff;
     do {
-        void* mgr = GetActorPool();
-        Actor_CreateByID(mgr, 0x57525443, *(u32*)(this_ + 4), (f32*)(this_ + 0xc), base + off + 0x1000000, -1, -1);
-        n++;
-        off += 0x10000;
-        *(u8*)(this_ + 0x2ac) += 1;
-    } while (n < 0x18);
-    if (*(u32*)(this_ + 0x238) & 8) {
-        s32* slot = (s32*)this_;
-        s32 cnt = 0;
-        off = 0;
+        void* pool = GetActorPool();
+        Actor_CreateByID(pool, 'WRTC', boss->mRoom, &boss->mPosition.x, ownerHandle + indexBits + (WART_PART_SMALL << WART_PART_KIND_SHIFT), -1, -1);
+        partCount++;
+        indexBits += WART_PART_INDEX_STEP;
+        boss->mPartCount += 1;
+    } while (partCount < BOSS_WART_PART_COUNT);
+    if (boss->mFlags & BOSS_WART_HAS_ARMS) {
+        s32* armHandle = (s32*)boss;
+        s32 armCount = 0;
+        indexBits = 0;
         do {
-            void* mgr = GetActorPool();
-            s32 id = Actor_CreateByID(mgr, 0x57525443, *(u32*)(this_ + 4), (f32*)(this_ + 0xc), base + off + 0x2000000, -1, -1);
-            cnt++;
-            slot[0x288 / 4] = id;
-            off += 0x10000;
-            slot++;
-        } while (cnt < 2);
+            void* pool = GetActorPool();
+            s32 handle = Actor_CreateByID(pool, 'WRTC', boss->mRoom, &boss->mPosition.x, ownerHandle + indexBits + (WART_PART_ARM << WART_PART_KIND_SHIFT), -1, -1);
+            armCount++;
+            armHandle[0x288 / 4] = handle;
+            indexBits += WART_PART_INDEX_STEP;
+            armHandle++;
+        } while (armCount < BOSS_WART_ARM_COUNT);
     }
 }
 #pragma opt_propagation reset
@@ -2125,6 +2123,7 @@ extern "C" void fn_800F87E4(void* this_) {
 }
 #pragma opt_propagation reset
 
+// Construct the nine shared JAS memory pools once and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 #include "JSystem/JMath/Inline.h"
 

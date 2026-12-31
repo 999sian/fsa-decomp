@@ -142,4 +142,5 @@ extern "C" void* fn_801BDBF0(EZOB* this_) {
     return this_;
 }
 
+// The compiler generates startup code here to initialize nine shared JAudio pools and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

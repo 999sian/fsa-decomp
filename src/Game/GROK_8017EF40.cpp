@@ -1,6 +1,7 @@
 #include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
+// Emit the guarded initializer for the nine shared JAS pools and their destructors.
 #include "Game/SinitPoolChain.h"
 #include "math.h"
 #include "std/math.h"

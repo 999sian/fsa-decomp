@@ -11,7 +11,7 @@ extern "C" void fn_801D267C(void*);
 extern "C" void fn_801D1C18(void*);
 extern "C" void AnmSeqCtrl_SetSequenceTable(void*, void*, s32);
 extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
-extern "C" void fn_801D1F14(void*, f32);
+extern "C" void AnmSeqCtrl_SetFrame(void*, f32);
 extern "C" void Players_RegisterArea(void*, s32, void*);
 extern "C" void Map_DrawSpriteFrame(void*, void*, void*, s32, f32, f32, s32);
 extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
@@ -127,7 +127,7 @@ extern "C" void fn_8010DC4C(DbmsActor* this_) {
     this_->mSortPriority = 0;
     AnmSeqCtrl_SetSequenceTable(&this_->mAnimSub, lbl_80539EF0, 1);
     AnmSeqCtrl_SetSeq(&this_->mAnimSub, 0, 2, 0);
-    fn_801D1F14(&this_->mAnimSub, lbl_8053C50C);
+    AnmSeqCtrl_SetFrame(&this_->mAnimSub, lbl_8053C50C);
 }
 
 struct Actor {
@@ -146,4 +146,5 @@ Dbms::Dbms() : Actor() {
     fn_801D267C(&p->mAnimSub);
 }
 
-#include "JSystem/JAudio/JASFakeMatchFSA.h"
+// Construct each shared JAS pool once and register its destructor.
+#include "Game/SinitPoolChain.h"

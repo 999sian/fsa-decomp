@@ -79,7 +79,7 @@ s32 fn_801CC8E4(void* actor);
 void fn_802BAA00(void* p);
 void __construct_array(void* ptr, void* ctor, void* dtor, u32 size, u32 n);
 void __ct__7FsaSlotFv(void);
-void fn_801E8C74(void* a, s32 b);
+void Fsob_InitPath(void* a, s32 b);
 f32 fn_801CB270(const char* name, GXTexObj* tex, GXTlutObj* tlut);
 s32 fn_801EA8C0(u8* param_1, u8* param_2);
 void qsort(void* base, size_t nmemb, size_t size, s32 (*compar)(void*, void*));
@@ -117,7 +117,7 @@ extern "C" s32 Actor_FindTouchingFire(u8* param_1) {
     return iVar2;
 }
 
-extern "C" void fn_801E9C00(s16 param_1, f32* param_2) {
+extern "C" void Fsob_GetBoundsOffset(s16 param_1, f32* param_2) {
     s16 sVar3;
     u32 idx;
     f32 fx;
@@ -450,7 +450,7 @@ extern "C" void fn_801EA594(u8* param_1) {
         }
         for (entry = param_1, i = 0; i < *(s32*)(param_1 + 0x60); entry += 12, i++) {
             if (*(u8**)entry != NULL) {
-                fn_801E8C74(*(u8**)entry, *(s32*)(entry + 8));
+                Fsob_InitPath(*(u8**)entry, *(s32*)(entry + 8));
             }
         }
     }

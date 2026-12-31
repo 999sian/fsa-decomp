@@ -3,6 +3,7 @@
 #include "Game/ItemBase.h"
 #include "Game/RegionalOffsets.h"
 #include "Game/SinitPoolChain.h"
+#include "Game/Goal.h"
 
 extern "C" void Map_DrawSpriteFrame(void*, void*, void*, s32, f32, f32, DrawRec*);
 
@@ -243,7 +244,7 @@ extern "C" s32 Game_CountActivePlayers(void* game);
 extern "C" s32 ResolveLinkedPlayerIndex(s32 i);
 extern "C" bool Player_CheckAreaByIndex(s32 player, void* box, s32 room, s32 a, f32 f);
 extern "C" s32 FindPlayerInBox(void* box, s32 room, f32 f, s32 a);
-extern "C" bool fn_8023077C(void);
+extern "C" bool Players_TryHoldAll(void);
 extern "C" void fn_802382D0(s32, s32);
 extern "C" void SetPlayerPoseAtPosition(s32 i, JGeometry::TVec3f* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void Sound_StartBgm(void*, s32, s32, s32);
@@ -254,7 +255,7 @@ extern "C" bool fn_802300EC(s32 i);
 extern "C" void fn_80230AD4(s32 i);
 extern "C" void PlayPlayerSoundByIndex(s32 player, s32 id);
 extern "C" s32 fn_80133B58(void);
-extern "C" bool fn_80230188(s32 i);
+extern "C" bool Players_GetField_0x454(s32 i);
 extern "C" void Hud_ShowMessage(void*, s32, s32, s32);
 extern "C" u8* gHud;
 extern "C" void* gSoundMgr;
@@ -489,7 +490,7 @@ void GOAL::update() {
                     }
                 }
             }
-            if (num == count && fn_8023077C()) {
+            if (num == count && Players_TryHoldAll()) {
                 for (i = 0, j = 0; i < 4; i++) {
                     if (found[i] == 0) {
                         for (; j < 4; j++) {
@@ -684,7 +685,7 @@ void GOAL::update() {
             }
         } else if (goal->mTimer < goal->frames(380) && goal->mStep == 0) {
             for (i = 0; i < 4; i++) {
-                if (!fn_80230188(i)) {
+                if (!Players_GetField_0x454(i)) {
                     fn_80230AD4(i);
                 }
             }
@@ -835,76 +836,83 @@ extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D752C(void*, s32);
 extern "C" void fn_802D7440(void*, s32);
 extern "C" void fn_8022ADE4(void);
-extern "C" s32 fn_80236228(s32);
+extern "C" s32 Players_GetForceGems(s32);
 extern "C" u8* gGameContext;
 extern "C" f32 lbl_805407D0;
 extern "C" f32 lbl_805407E0;
 extern "C" f32 lbl_805407E4;
 extern "C" f32 lbl_805407E8;
-extern "C" void fn_802A6600(Goal* this_) {
-    this_->mBox.x0 = -3.0f;
-    this_->mBox.y0 = -3.0f;
-    this_->mBox.x1 = 3.0f;
-    this_->mBox.y1 = 3.0f;
-    this_->mState = 0;
-    this_->mVel.z = 0.0f;
-    this_->mAnimTimer = this_->frames(9);
-    this_->mAnimFrame = 0;
-    for (s32 i = 0; i < 4; i++) {
-        this_->unk2A4[i] = -1;
-        this_->mPlayer[i] = -1;
-        this_->mIdleEmitA[i] = NULL;
-        this_->mIdleEmitB[i] = NULL;
-        this_->mRingEmitA[i] = NULL;
-        this_->mRingEmitB[i] = NULL;
-        this_->mRingEmitC[i] = NULL;
-        this_->mPlayerPos[i].x = 0.0f;
-        this_->mPlayerPos[i].y = 0.0f;
-        this_->mPlayerPos[i].z = 0.0f;
+// Initialize the goal and count the fairies earned from active players' Force Gems.
+extern "C" void Goal_Init(Goal* goal) {
+    goal->mBox.x0 = -3.0f;
+    goal->mBox.y0 = -3.0f;
+    goal->mBox.x1 = 3.0f;
+    goal->mBox.y1 = 3.0f;
+    goal->mState = 0;
+    goal->mVel.z = 0.0f;
+    goal->mAnimTimer = goal->frames(9);
+    goal->mAnimFrame = 0;
+
+    for (s32 slot = 0; slot < 4; slot++) {
+        goal->unk2A4[slot] = -1;
+        goal->mPlayer[slot] = -1;
+        goal->mIdleEmitA[slot] = NULL;
+        goal->mIdleEmitB[slot] = NULL;
+        goal->mRingEmitA[slot] = NULL;
+        goal->mRingEmitB[slot] = NULL;
+        goal->mRingEmitC[slot] = NULL;
+        goal->mPlayerPos[slot].x = 0.0f;
+        goal->mPlayerPos[slot].y = 0.0f;
+        goal->mPlayerPos[slot].z = 0.0f;
     }
-    this_->mFadeDelay = 0;
-    this_->mIdleDelay = 0;
-    this_->mIdleOn = 1;
-    this_->mMode = this_->mSpawnParam & 0x1f;
-    this_->mDrop = (this_->mSpawnParam >> 17) & 0x1f;
-    this_->mSwitch = (this_->mSpawnParam >> 22) & 0x1f;
-    this_->mType = (this_->mSpawnParam >> 12) & 0x1f;
-    u8 offset = (this_->mSpawnParam >> 7) & 0x1f;
-    if (offset & 1) {
-        this_->mPos.x += 8.0f;
+    goal->mFadeDelay = 0;
+    goal->mIdleDelay = 0;
+    goal->mIdleOn = 1;
+
+    goal->mMode = goal->mSpawnParam & GOAL_PARAM_MASK;
+    goal->mDrop = (goal->mSpawnParam >> 17) & GOAL_PARAM_MASK;
+    goal->mSwitch = (goal->mSpawnParam >> 22) & GOAL_PARAM_MASK;
+    goal->mType = (goal->mSpawnParam >> 12) & GOAL_PARAM_MASK;
+    u8 offsetFlags = (goal->mSpawnParam >> 7) & GOAL_PARAM_MASK;
+    if (offsetFlags & GOAL_OFFSET_X) {
+        goal->mPos.x += 8.0f;
     }
-    if (offset & 2) {
-        this_->mPos.y += 8.0f;
+    if (offsetFlags & GOAL_OFFSET_Y) {
+        goal->mPos.y += 8.0f;
     }
+
     fn_802D752C(GetAreaManager(), 1);
     fn_802D7440(GetAreaManager(), 0);
     fn_8022ADE4();
-    s32 total = 0;
-    for (s32 j = 0; j < 4; j++) {
-        u32 bit = gGameContext[0x82] & (u8)(1 << j);
-        if (((-bit | bit) >> 31) == 1) {
-            total += fn_80236228(j);
+    s32 totalGems = 0;
+
+    for (s32 player = 0; player < 4; player++) {
+        u32 activeBit = gGameContext[0x82] & (u8)(1 << player);
+        if (((-activeBit | activeBit) >> 31) == 1) {
+            totalGems += Players_GetForceGems(player);
         }
     }
-    this_->mFairyCount = 0;
-    this_->mFairySlot = 0;
-    this_->mFairyTimer = 1;
+
+    goal->mFairyCount = 0;
+    goal->mFairySlot = 0;
+    goal->mFairyTimer = 1;
+
     for (;;) {
 #if defined(VERSION_G4SP01)
         if (fn_801365A8() == 1) {
-            if (total < 2000) {
+            if (totalGems < GOAL_DOUBLE_GEMS_PER_FAIRY) {
                 break;
             }
-            total -= 2000;
-            this_->mFairyCount++;
+            totalGems -= GOAL_DOUBLE_GEMS_PER_FAIRY;
+            goal->mFairyCount++;
         } else
 #endif
         {
-            if (total < 1000) {
+            if (totalGems < GOAL_GEMS_PER_FAIRY) {
                 break;
             }
-            total -= 1000;
-            this_->mFairyCount++;
+            totalGems -= GOAL_GEMS_PER_FAIRY;
+            goal->mFairyCount++;
         }
     }
 }

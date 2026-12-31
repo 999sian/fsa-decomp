@@ -463,7 +463,7 @@ extern "C" void fn_801BFD08(char* this_) {
 }
 
 extern "C" s32 Actor_FindPlayerInRange(void* this_, void* pos, f32 f);
-extern "C" u8 fn_80230188(s32 i);
+extern "C" u8 Players_GetField_0x454(s32 i);
 extern "C" u8 Actor_CanTargetPlayer(void* this_, s32 id);
 extern "C" u8 isSamePlayerGroup(u32 i, s32 b);
 extern "C" s32 Map_GetTerrainAtPosition(void* a, s32 b);
@@ -498,7 +498,7 @@ extern "C" void fn_801BFF04(TndrBehavior* tndr) {
     case TNDR_PURSUE: {
         s32 targetPlayer = tndr->targetPlayer;
         if (targetPlayer < 0) goto findTarget;
-        if (!fn_80230188(targetPlayer) && !Actor_CanTargetPlayer((char*)tndr, tndr->targetPlayer)) {
+        if (!Players_GetField_0x454(targetPlayer) && !Actor_CanTargetPlayer((char*)tndr, tndr->targetPlayer)) {
             s32 candidatePlayer = Actor_FindPlayerInRange((char*)tndr, &tndr->x, lbl_8053ED38 * (f32)tndr->searchRangeInTiles);
             if (candidatePlayer >= 0 && candidatePlayer != tndr->targetPlayer && isSamePlayerGroup(candidatePlayer, tndr->targetPlayer)) {
                 tndr->targetPlayer = candidatePlayer;
@@ -508,7 +508,7 @@ extern "C" void fn_801BFF04(TndrBehavior* tndr) {
             }
             return;
         }
-        if (tndr->stateFrame >= tndr->stateDuration && !fn_80230188(tndr->targetPlayer)) {
+        if (tndr->stateFrame >= tndr->stateDuration && !Players_GetField_0x454(tndr->targetPlayer)) {
             f32 distanceSquared = Enemy_PlayerDistSqXY((char*)tndr, tndr->targetPlayer, &tndr->x);
             f32 attackRange = lbl_8053ED38 + tndr->approachDistance;
             if (distanceSquared <= attackRange * attackRange) {
@@ -597,11 +597,11 @@ findTarget:
     }
 }
 
-extern "C" void fn_801F317C(void* this_, void* out);
+extern "C" void Actor_GetProjectedBox70(void* this_, void* out);
 extern "C" s32 FindPlayerTouchingBox(void* a, u32 id, void* out);
-extern "C" s32 fn_8023AD54(void* a, u32 id, void* out);
-extern "C" u8 fn_801CC538(s32 id, void* a, void* pos, s32* out);
-extern "C" void fn_801CC640(s32 id, s32* a, void* pos);
+extern "C" s32 FindPlayerPcdmTouchingBox(void* a, u32 id, void* out);
+extern "C" u8 Slk2_ResolveBoomerangHit(s32 id, void* a, void* pos, s32* out);
+extern "C" void Slk2_ConsumePcdmHit(s32 id, s32* a, void* pos);
 extern "C" s32 Actor_ApplyHit(void* this_, s32 kind, void* pos, s32 a, s32 b, s32 id);
 
 extern "C" s32 fn_801BFAD0(char* this_) {
@@ -620,14 +620,14 @@ extern "C" s32 fn_801BFAD0(char* this_) {
     v48.x = lbl_8053ED34;
     v48.y = lbl_8053ED34;
     v48.z = lbl_8053ED34;
-    fn_801F317C(this_, buf38);
+    Actor_GetProjectedBox70(this_, buf38);
     id = FindPlayerTouchingBox(buf38, *(u32*)(this_ + 0x4), buf0c);
     if (id >= 0) {
-        hit = fn_801CC538(id, buf0c, &v54, &n8);
+        hit = Slk2_ResolveBoomerangHit(id, buf0c, &v54, &n8);
     } else {
-        id = fn_8023AD54(buf38, *(u32*)(this_ + 0x4), buf0c);
+        id = FindPlayerPcdmTouchingBox(buf38, *(u32*)(this_ + 0x4), buf0c);
         if (id >= 0) {
-            fn_801CC640(id, &n8, &v48);
+            Slk2_ConsumePcdmHit(id, &n8, &v48);
         }
     }
     s32 r = 0;
@@ -641,4 +641,5 @@ extern "C" s32 fn_801BFAD0(char* this_) {
     return r;
 }
 
+// Initialize the nine shared JAS memory pools once and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

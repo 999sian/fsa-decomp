@@ -398,6 +398,7 @@ extern "C" void fn_80147834(char* this_) {
     *(s32*)(this_ + 0x230) = 0;
 }
 
+// MWCC initializes the nine shared JAS pools once and registers their destructors.
 void __sinit_OKTM_80146BC8_cpp(void) {
 }
 

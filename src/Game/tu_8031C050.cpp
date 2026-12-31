@@ -144,12 +144,12 @@ extern "C" void ApproachClamped(void*, f32, f32, f32);
 extern "C" u8 Actor_ResolveTerrainCollision(Actor*, s32, s32);
 extern "C" void Actor_DetachFromArea(Actor*);
 extern "C" s32 FindPlayerInBox(void*, s32, s32, f32);
-extern "C" u8 fn_8023A51C(s32);
+extern "C" u8 PlayerMgr_HasAnyStatusFlagSet(s32);
 extern "C" f32* fn_8023A478(s32);
 extern "C" s32 fn_8023A240(void);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32);
-extern "C" u8 fn_80230188(s32);
+extern "C" u8 Players_GetField_0x454(s32);
 extern "C" u8 Player_IsBeingCarried(s32);
 extern "C" u8 fn_8023B9CC(s32, void*, s32, void*, s32);
 extern "C" u8 fn_8023B848(s32, void*, s32, void*);
@@ -291,7 +291,7 @@ extern "C" void fn_8031C598(Actor* p) {
     if (*(s32*)(self + 0x230) == 0 || *(s32*)(self + 0x230) == 3 || *(s32*)(self + 0x230) == 4 ||
         *(s32*)(self + 0x230) == 10) {
         for (i = 0; i < 4; i++) {
-            if (fn_8023A51C(i) && actorPlayerInRoom(*(s32*)(self + 4), i)) {
+            if (PlayerMgr_HasAnyStatusFlagSet(i) && actorPlayerInRoom(*(s32*)(self + 4), i)) {
                 f32* q = fn_8023A478(i);
                 f32 dx = q[0] - *(f32*)(self + 0xc);
                 f32 dy = q[1] - *(f32*)(self + 0x10);
@@ -343,7 +343,7 @@ extern "C" void fn_8031C598(Actor* p) {
         Actor_FindNearestPlayer(p, *(void**)(self + 0x198), &ang, &a28, &dist, &a2c, 0, 0);
         if (hit < 0) {
             for (j = 0; j < 4; j++) {
-                if (fn_80230188(j) || Player_IsBeingCarried(j)) continue;
+                if (Players_GetField_0x454(j) || Player_IsBeingCarried(j)) continue;
                 if (fn_8023B9CC(j, &box, *(s32*)(self + 4), &old2, 1) == 1 ||
                     fn_8023B848(j, &box, *(s32*)(self + 4), &old2) == 1) {
                     hit = j;
@@ -351,7 +351,7 @@ extern "C" void fn_8031C598(Actor* p) {
                 }
             }
         }
-        if (hit >= 0 && !fn_80234C5C(hit) && !fn_8022B7C4(hit) && !fn_80230188(hit) && !fn_80234ECC(hit) &&
+        if (hit >= 0 && !fn_80234C5C(hit) && !fn_8022B7C4(hit) && !Players_GetField_0x454(hit) && !fn_80234ECC(hit) &&
             !Player_IsBeingCarried(hit)) {
             if (IsPlayerLinked(hit) == 1) {
                 GetPlayerLinkTargetIndex(hit);

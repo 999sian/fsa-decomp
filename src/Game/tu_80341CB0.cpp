@@ -62,7 +62,7 @@ extern "C" s32 fn_8023ECF0(s32 i);
 extern "C" u8 Player_IsEnabled(s32 i);
 extern "C" u8 fn_8022F478(s32 i);
 extern "C" s32 GetPlayerRoom(s32 i);
-extern "C" u8 fn_80230188(s32 i);
+extern "C" u8 Players_GetField_0x454(s32 i);
 extern "C" u8 fn_8022B7C4(s32 i);
 extern "C" u8 fn_802349EC(s32 i);
 extern "C" void HitPlayerGroup(s32 i, s32 b, f32* p, s32 d);
@@ -471,7 +471,7 @@ extern "C" void Bomb_Explode(Actor* bomb, s32 room, f32* pos) {
     for (i = 0; i < 4; i++) {
         if (Player_IsEnabled(i) != 0 && fn_8022F478(i) == 0) {
             if (GetPlayerRoom(i) < 8) {
-                if (fn_80230188(i) == 0 && fn_8022B7C4(i) == 0 && fn_802349EC(i) == 0 && shielded[i] == 0) {
+                if (Players_GetField_0x454(i) == 0 && fn_8022B7C4(i) == 0 && fn_802349EC(i) == 0 && shielded[i] == 0) {
                     HitPlayerGroup(i, 0x20, pos, 0x13);
                 }
             }

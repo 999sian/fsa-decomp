@@ -1,5 +1,6 @@
 #include "Game/RegionalOffsets.h"
 #include "types.h"
+// MWCC emits __sinit_tu_80170008_cpp here to initialize the shared JAS pools and register their destructors.
 #include "Game/SinitPoolChain.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "Game/ItemBase.h"
@@ -22,7 +23,7 @@ extern "C" char* GetAreaManager();
 extern "C" void Sound_StartBgm(void*, u32, s32, s32);
 extern "C" s32 Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
 extern "C" void ApproachClamped(f32*, f32, f32, f32);
-extern "C" u8 fn_8030C2A8(void*, void*);
+extern "C" u8 Camera_IsPointInsideInsetViewport(void*, void*);
 
 // Byte 0x131df + room: the room is seen from the side.
 static inline u8 Slr3_RoomFlag(s32 room) {
@@ -37,9 +38,9 @@ static inline u8 Slr3_BoxOnMap(JGeometry::TVec3<f32>& a, JGeometry::TVec3<f32>& 
     u8 ok = 0;
     void* map = *(void**)(gGraphicsMgr + 0x24);
     a.set(x0, y0, 0.0f);
-    if (fn_8030C2A8(map, &a)) {
+    if (Camera_IsPointInsideInsetViewport(map, &a)) {
         b.set(x1, y1, 0.0f);
-        if (fn_8030C2A8(map, &b)) {
+        if (Camera_IsPointInsideInsetViewport(map, &b)) {
             ok = 1;
         }
     }
@@ -172,7 +173,7 @@ extern "C" u8 fn_801F2B20(void*, s32);
 extern "C" void Actor_HitOverlappingPlayers(void*, s32, s32, s32);
 extern "C" void Actor_PlaySound(void*, s32, s32);
 extern "C" void Camera_AddFocusPoint(void*, void*);
-extern "C" u8 fn_8030C2A8(void*, void*);
+extern "C" u8 Camera_IsPointInsideInsetViewport(void*, void*);
 extern "C" void ApproachClamped(f32*, f32, f32, f32);
 extern "C" s32 Actor_FindOverlappingPlayer(void*, s32, s32, s32, s32);
 extern "C" u8 fn_80237948(s32, void*);

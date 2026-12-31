@@ -242,14 +242,14 @@ extern "C" u8 fn_802300EC(s32);
 extern "C" u8 Msg_OpenMessage(s32, s32, s32, s32, const JGeometry::TVec3<f32>&, s32);
 extern "C" void fn_802308E0(s32);
 extern "C" void Actor_GetNearestPlayerDir(void*, void*, f32*, s32);
-extern "C" u8 Msg_StepMessageWindow(s32);
+extern "C" u8 Talk_PollMessageDone(s32);
 extern "C" s32 fn_8037EFB4(s32);
 extern "C" void fn_8038470C(s32, s32);
 extern "C" s32 fn_802373EC(s32);
 extern "C" s32 fn_8023725C(s32);
 extern "C" void fn_802372F8(s32, s32, s32);
 extern "C" u8 Talk_IsFinished(s32, s32);
-extern "C" void fn_80230534(s32);
+extern "C" void Players_SetAllHoldMode(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" void PlayerMgr_OfferInteraction(s32, s32, s32, s32, s32);
 extern "C" void fn_8022B22C();
@@ -269,7 +269,7 @@ extern "C" void fn_8043D874(void*, s32, s32, s32);
 extern "C" void fn_803894BC(s32, s32);
 extern "C" void fn_8038938C(s32, s32);
 extern "C" void fn_80389254(s32, s32);
-extern "C" u8 fn_80384C58(s32, s32);
+extern "C" u8 Talk_TryEndInteraction(s32, s32);
 extern "C" void fn_801F6884(void*);
 extern "C" void fn_802362C4(s32, s32);
 extern "C" void fn_802D7844(void*, s32, s32);
@@ -398,7 +398,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
             c[0x7F6] = 0;
         } }
         Players_OfferInteractionInArea(box, this_->m04, this_->m198, 1, 0);
-        if (Msg_StepMessageWindow(this_->m238)) {
+        if (Talk_PollMessageDone(this_->m238)) {
             switch (fn_8037EFB4(this_->m238)) {
             case 0:
                 fn_8038470C(this_->m238, this_->m244 == 1 ? 0x329 : 0x320);
@@ -428,7 +428,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
         if (Talk_IsFinished(this_->m238, this_->m198)) {
             this_->m230 = 0;
             this_->m234 = 0;
-            fn_80230534(0);
+            Players_SetAllHoldMode(0);
         }
         break;
     case 3:
@@ -456,7 +456,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
             this_->m230 = 4;
             this_->m234 = 0;
             this_->m23C = 3600;
-            fn_80230534(0);
+            Players_SetAllHoldMode(0);
             fn_8022B22C();
         }
         break;
@@ -525,7 +525,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
     case 7:
         Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), &this_->mPos);
         PlayerMgr_OfferInteraction(this_->m238, GetPlayerRoom(this_->m238), this_->m198, 0, 0);
-        if (Msg_StepMessageWindow(this_->m238)) {
+        if (Talk_PollMessageDone(this_->m238)) {
             if (this_->m234 > 0 && this_->m260[this_->m234 - 1] != 0) {
                 fn_8043D874(gHud, this_->m234 - 1, this_->m260[this_->m234 - 1] * 20, 0);
             }
@@ -556,7 +556,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
     case 8:
         Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), &this_->mPos);
         PlayerMgr_OfferInteraction(this_->m238, GetPlayerRoom(this_->m238), this_->m198, 0, 0);
-        if (Msg_StepMessageWindow(this_->m238) && fn_80384C58(this_->m238, this_->m198)) {
+        if (Talk_PollMessageDone(this_->m238) && Talk_TryEndInteraction(this_->m238, this_->m198)) {
             this_->m230 = 9;
             this_->m234 = 0;
             fn_801F6884(GetActorPool());
@@ -696,5 +696,6 @@ extern "C" void fn_80101F20(MGYA* this_) {
     }
 }
 
+// Initialize the nine JAS memory pools and register their destructors at startup.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 #include "JSystem/JMath/JMath.h"

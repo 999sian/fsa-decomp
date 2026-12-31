@@ -228,4 +228,6 @@ extern "C" void Ezmr_Init(u8* this_) {
     }
 }
 #pragma opt_propagation reset
+
+// The compiler generates startup code here to initialize nine shared JAudio pools and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

@@ -20,7 +20,7 @@ extern "C" void PlayPlayerSoundByIndex(s32 h, s32 id);
 extern "C" void fn_80134DE4(void* game, s32 a, s32 b);
 extern "C" void AnmSeqCtrl_SetSequenceTable(void*, void*, s32);
 extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
-extern "C" void fn_801D1F14(void*, f32);
+extern "C" void AnmSeqCtrl_SetFrame(void*, f32);
 extern void* gGameContext;
 extern u8 lbl_80539ED0[8];
 extern const f32 lbl_8053C2C0;
@@ -163,12 +163,12 @@ extern "C" u8 fn_8023162C(s32, void*);
 extern "C" void fn_80231590(s32, void*);
 extern "C" s32 Actor_FindOverlappingPlayer(void*, s32, s32, s32, s32);
 extern "C" s32 fn_8023AA18(CNON_Box*, s32, f32*);
-extern "C" s32 fn_8023AE34(CNON_Box*, s32, f32*);
+extern "C" s32 FindPlayerArrowTouchingBox(CNON_Box*, s32, f32*);
 extern "C" s32 FindPlayerTouchingBox(CNON_Box*, s32, f32*);
-extern "C" s32 fn_8023AD54(CNON_Box*, s32, f32*);
-extern "C" void fn_801CC820(s32, s32);
-extern "C" void fn_801CC538(s32, f32*, f32*, s32);
-extern "C" void fn_801CC640(s32, s32, s32);
+extern "C" s32 FindPlayerPcdmTouchingBox(CNON_Box*, s32, f32*);
+extern "C" void Slk2_GetArrowVelocity(s32, s32);
+extern "C" void Slk2_ResolveBoomerangHit(s32, f32*, f32*, s32);
+extern "C" void Slk2_ConsumePcdmHit(s32, s32, s32);
 extern "C" u8 fn_801F2DB4(void*, u32, u32, s32);
 extern "C" void fn_801D1C18(void*);
 extern const f32 lbl_8053C2B8;
@@ -276,16 +276,16 @@ static inline bool CNON_hitWall(CNON* this_) {
     if ((h = fn_8023AA18(&box, this_->m04, zero)) >= 0) {
         return true;
     }
-    if ((h = fn_8023AE34(&box, this_->m04, zero)) >= 0) {
-        fn_801CC820(h, 0);
+    if ((h = FindPlayerArrowTouchingBox(&box, this_->m04, zero)) >= 0) {
+        Slk2_GetArrowVelocity(h, 0);
         return true;
     }
     if ((h = FindPlayerTouchingBox(&box, this_->m04, zero)) >= 0) {
-        fn_801CC538(h, zero, out, 0);
+        Slk2_ResolveBoomerangHit(h, zero, out, 0);
         return true;
     }
-    if ((h = fn_8023AD54(&box, this_->m04, zero)) >= 0) {
-        fn_801CC640(h, 0, 0);
+    if ((h = FindPlayerPcdmTouchingBox(&box, this_->m04, zero)) >= 0) {
+        Slk2_ConsumePcdmHit(h, 0, 0);
         return true;
     }
     return false;
@@ -335,16 +335,16 @@ static inline bool CNON_hitWallBox(CNON* this_, CNON_Box& box, f32* out) {
     if ((h = fn_8023AA18(&box, this_->m04, zero)) >= 0) {
         return true;
     }
-    if ((h = fn_8023AE34(&box, this_->m04, zero)) >= 0) {
-        fn_801CC820(h, 0);
+    if ((h = FindPlayerArrowTouchingBox(&box, this_->m04, zero)) >= 0) {
+        Slk2_GetArrowVelocity(h, 0);
         return true;
     }
     if ((h = FindPlayerTouchingBox(&box, this_->m04, zero)) >= 0) {
-        fn_801CC538(h, zero, out, 0);
+        Slk2_ResolveBoomerangHit(h, zero, out, 0);
         return true;
     }
-    if ((h = fn_8023AD54(&box, this_->m04, zero)) >= 0) {
-        fn_801CC640(h, 0, 0);
+    if ((h = FindPlayerPcdmTouchingBox(&box, this_->m04, zero)) >= 0) {
+        Slk2_ConsumePcdmHit(h, 0, 0);
         return true;
     }
     return false;
@@ -483,7 +483,7 @@ extern "C" void fn_80107F38(CNON* this_) {
     this_->mB0 = 0x50303;
     AnmSeqCtrl_SetSequenceTable(this_->m230, lbl_80539ED0, 1);
     AnmSeqCtrl_SetSeq(this_->m230, 0, 2, 0);
-    fn_801D1F14(this_->m230, lbl_8053C2C0);
+    AnmSeqCtrl_SetFrame(this_->m230, lbl_8053C2C0);
     this_->m288 = this_->mPos.x;
     this_->m28C = this_->mPos.y;
     this_->m290 = this_->mPos.z;
@@ -539,4 +539,5 @@ extern "C" void* fn_80108168(CNON* this_) {
     return this_;
 }
 
+// Initialize the nine shared JAS memory pools and register their destructors at startup.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

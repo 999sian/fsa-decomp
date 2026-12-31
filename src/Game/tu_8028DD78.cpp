@@ -23,7 +23,7 @@ extern "C" f32* GetPlayerPosition(s32 index);
 extern "C" s32 Game_CountActivePlayers(s32 value);
 extern "C" s32 fn_8022E970(s32 value);
 extern "C" u8 IsPlayerLinked(s32 index);
-extern "C" s32 fn_8022F340(s32 index);
+extern "C" s32 GetLinkedOrOwnPlayerIndex(s32 index);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 value);
 extern "C" s32 gGameContext;
 // Orders players along the formation axis and places linked players beside their targets.
@@ -52,7 +52,7 @@ extern "C" void fn_8028DDD8(u8* formationActor, s32* playerOrder) {
             playerOrder[0] = 0;
             if (fn_8022E970(0) > 1) {
                 for (index = 0; index < 4; index++) {
-                    if (IsPlayerLinked(index) && fn_8022F340(index) == 0) {
+                    if (IsPlayerLinked(index) && GetLinkedOrOwnPlayerIndex(index) == 0) {
                         playerOrder[writeIndex++] = index;
                     }
                 }
@@ -60,7 +60,7 @@ extern "C" void fn_8028DDD8(u8* formationActor, s32* playerOrder) {
             playerOrder[writeIndex++] = 1;
             if (fn_8022E970(1) > 1) {
                 for (index = 0; index < 4; index++) {
-                    if (IsPlayerLinked(index) && fn_8022F340(index) == 1) {
+                    if (IsPlayerLinked(index) && GetLinkedOrOwnPlayerIndex(index) == 1) {
                         playerOrder[writeIndex++] = index;
                     }
                 }
@@ -69,7 +69,7 @@ extern "C" void fn_8028DDD8(u8* formationActor, s32* playerOrder) {
             playerOrder[0] = 1;
             if (fn_8022E970(1) > 1) {
                 for (index = 0; index < 4; index++) {
-                    if (IsPlayerLinked(index) && fn_8022F340(index) == 1) {
+                    if (IsPlayerLinked(index) && GetLinkedOrOwnPlayerIndex(index) == 1) {
                         playerOrder[writeIndex++] = index;
                     }
                 }
@@ -77,7 +77,7 @@ extern "C" void fn_8028DDD8(u8* formationActor, s32* playerOrder) {
             playerOrder[writeIndex++] = 0;
             if (fn_8022E970(0) > 1) {
                 for (index = 0; index < 4; index++) {
-                    if (IsPlayerLinked(index) && fn_8022F340(index) == 0) {
+                    if (IsPlayerLinked(index) && GetLinkedOrOwnPlayerIndex(index) == 0) {
                         playerOrder[writeIndex++] = index;
                     }
                 }
@@ -145,7 +145,7 @@ extern "C" s32 GetPlayerRoom(s32);
 extern "C" void fn_802381B8(s32);
 extern "C" u8 Player_IsEnabled(s32);
 extern "C" u8 fn_802300EC(s32);
-extern "C" u8 fn_80230188(s32);
+extern "C" u8 Players_GetField_0x454(s32);
 extern "C" u8 fn_80236B50(s32);
 extern "C" u8 fn_8022F478(s32);
 extern "C" u8 fn_8023ED8C(s32);
@@ -162,7 +162,7 @@ extern "C" u16 fn_8023CBC0(s32);
 extern "C" void SetPlayerPoseAtPosition(s32, JGeometry::TVec3<f32>*, s32, s32, s32, s32, s32);
 extern "C" void fn_8043A608(void*);
 extern "C" void fn_8043ABCC(void*, s32, s32);
-extern "C" void fn_80136798(s32, s32, s32);
+extern "C" void GameContext_RequestStateChange(s32, s32, s32);
 extern "C" void fn_80231368(void);
 extern "C" void SetPlayerFormation(s32, s32, s32);
 extern "C" void fn_80230224(s32, s32);
@@ -319,7 +319,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
                 if (!fn_802300EC(i)) {
                     return;
                 }
-                if (fn_80230188(i)) {
+                if (Players_GetField_0x454(i)) {
                     return;
                 }
                 if (fn_80236B50(i)) {
@@ -452,7 +452,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
         switch (rasnKind(this_)) {
         case 0:
             for (i = 0; i < 4; i++) {
-                if (fn_80230188(i)) {
+                if (Players_GetField_0x454(i)) {
                     JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                     p.y -= 384.0f;
                     SetPlayerPoseAtPosition(i, &p, fn_8023CBC0(i), 255, -128, -128, 1);
@@ -463,7 +463,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
             break;
         case 1:
             for (i = 0; i < 4; i++) {
-                if (fn_80230188(i)) {
+                if (Players_GetField_0x454(i)) {
                     JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                     p.y += 384.0f;
                     SetPlayerPoseAtPosition(i, &p, fn_8023CBC0(i), 255, -128, -128, 1);
@@ -474,7 +474,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
             break;
         case 4:
             for (i = 0; i < 4; i++) {
-                if (fn_80230188(i)) {
+                if (Players_GetField_0x454(i)) {
                     JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                     p.x = 16.0f * (f32)rasnF7(this_) + rasnTarget(this_, i).x;
                     p.y = 16.0f + (16.0f * (f32)rasnD4(this_) + rasnTarget(this_, i).y);
@@ -487,7 +487,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
             break;
         case 5:
             for (i = 0; i < 4; i++) {
-                if (fn_80230188(i)) {
+                if (Players_GetField_0x454(i)) {
                     JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                     p.x = 16.0f * (f32)rasnF7(this_) + rasnTarget(this_, i).x;
                     p.y = (16.0f * (f32)rasnD4(this_) + rasnTarget(this_, i).y) - 16.0f;
@@ -500,7 +500,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
             break;
         case 6:
             for (i = 0; i < 4; i++) {
-                if (fn_80230188(i)) {
+                if (Players_GetField_0x454(i)) {
                     JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                     p.x = (16.0f * (f32)rasnF7(this_) + rasnTarget(this_, i).x) - 16.0f;
                     p.y = 16.0f * (f32)rasnD16(*(u32*)(this_ + 0x90)) + rasnTarget(this_, i).y;
@@ -513,7 +513,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
             break;
         case 7:
             for (i = 0; i < 4; i++) {
-                if (fn_80230188(i)) {
+                if (Players_GetField_0x454(i)) {
                     JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                     p.x = 16.0f + (16.0f * (f32)rasnF7(this_) + rasnTarget(this_, i).x);
                     p.y = 16.0f * (f32)rasnD16(*(u32*)(this_ + 0x90)) + rasnTarget(this_, i).y;
@@ -530,7 +530,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
         } else if (rasnSound(this_) != 0) {
             fn_8043ABCC(gHud, rasnSound(this_), 0);
         }
-        fn_80136798(gGameContext, 0x13, 0);
+        GameContext_RequestStateChange(gGameContext, 0x13, 0);
         *(s32*)(this_ + 0x230) = 3;
         break;
     case 3:

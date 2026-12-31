@@ -4,11 +4,13 @@
 #include "JSystem/JGeometry/Box.h"
 #include <math.h>
 
+extern const f32 lbl_80541268;
+
 static inline f64 sqrtStep(f64 tmpd, f32 mag) {
     return tmpd * 0.5 * (3.0 - mag * (tmpd * tmpd));
 }
 static inline f32 dolsqrtfull(f32 mag) {
-    if (mag > 0.0f) {
+    if (mag > lbl_80541268) {
         f64 tmpd = __frsqrte(mag);
         tmpd = sqrtStep(tmpd, mag);
         tmpd = sqrtStep(tmpd, mag);
@@ -44,7 +46,6 @@ extern "C" void Key0_RegisterUsed(char* p);
 extern "C" void Actor_SetClearFlag(char* p);
 extern const f32 lbl_80541260;
 extern const f32 lbl_80541264;
-extern const f32 lbl_80541268;
 extern const f32 lbl_8054126C;
 
 // near-match (98.6%): search id copy and float regs in the overlap test differ

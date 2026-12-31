@@ -34,7 +34,7 @@ extern "C" void fn_8029BD84(void* this_) {
 extern "C" void Players_RegisterArea(f32* box, s32 room, s32 handle);
 
 extern "C" u16 getMapTileId(const Vec* pos, s32 room);
-extern "C" void fn_802A3948(void* mgr, Vec* pos, s32 flag, s32 room, s32 id);
+extern "C" void Map_SetTileAndSetFlagAtPosition(void* mgr, Vec* pos, s32 flag, s32 room, s32 id);
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 extern "C" s32 CountPlayersStandingOn(s32 handle);
@@ -79,7 +79,7 @@ extern "C" void fn_8029BDC0(PushBlock* block) {
         *(JGeometry::TVec3f*)&block->field_18 = *(JGeometry::TVec3f*)&block->mPos;
         block->mCooldown = PushBlock::MOVE_COOLDOWN;
         block->mCoveredTileId = getMapTileId(&block->mPos, block->mRoom);
-        fn_802A3948(lbl_8053AC98, &block->mPos, 0, block->mRoom, PushBlock::OCCUPIED_TILE_ID);
+        Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, &block->mPos, 0, block->mRoom, PushBlock::OCCUPIED_TILE_ID);
         return;
     }
 
@@ -125,7 +125,7 @@ extern "C" void fn_8029BDC0(PushBlock* block) {
             block->mMoveStart.y = block->mPos.y;
             block->mMoveStart.z = block->mPos.z;
             Actor_PlaySound(block, 0x30004, 0);
-            fn_802A3948(lbl_8053AC98, &block->mPos, 0, block->mRoom, block->mCoveredTileId);
+            Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, &block->mPos, 0, block->mRoom, block->mCoveredTileId);
         }
     }
 }
@@ -149,7 +149,7 @@ extern "C" void fn_8029C1D0(Actor* this_) {
     *(s32*)((u8*)this_ + 0x23c) = 0;
     *(s32*)((u8*)this_ + 0xb8) = 2;
     *(u16*)((u8*)this_ + 0x240) = getMapTileId(&this_->field_0C, this_->field_04);
-    fn_802A3948(lbl_8053AC98, &this_->field_0C, 0, this_->field_04, 0x159);
+    Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, &this_->field_0C, 0, this_->field_04, 0x159);
 }
 
 

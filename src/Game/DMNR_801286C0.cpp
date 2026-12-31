@@ -1,4 +1,5 @@
 #include "types.h"
+// MWCC emits __sinit_DMNR_801286C0_cpp here to initialize the nine shared JAS pools and register their destructors.
 #include "Game/SinitPoolChain.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JUtility/JUTVideo.h"
@@ -214,7 +215,7 @@ extern "C" s32 ApproachByStep(void* p, f32 a, f32 b);
 extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void DemoState_ResumeClock(void* p);
 extern "C" void PlayerMgr_OfferInteraction(s32 a, void* b, void* c, s32 d, s32 e);
-extern "C" s32 Msg_StepMessageWindow(s32 a);
+extern "C" s32 Talk_PollMessageDone(s32 a);
 extern "C" void Talk_TryFinish(s32 a);
 extern "C" void Sound_StopBgm(void* p, s32 x);
 extern "C" void DemoState_TryStart(void* p, s32 x);
@@ -289,7 +290,7 @@ extern "C" void DMNR_UpdatePrologue(DmnrActor* actor) {
         break;
     case DMNR_FIRST_MESSAGE:
         PlayerMgr_OfferInteraction(0, (void*)actor->mRoom, (void*)actor->mHandle, 1, 0);
-        if ((u8)Msg_StepMessageWindow(0)) {
+        if ((u8)Talk_PollMessageDone(0)) {
             Talk_TryFinish(0);
             DemoState_ResumeClock(GetDemoState());
         }
@@ -299,7 +300,7 @@ extern "C" void DMNR_UpdatePrologue(DmnrActor* actor) {
         break;
     case DMNR_SECOND_MESSAGE:
         PlayerMgr_OfferInteraction(0, (void*)actor->mRoom, (void*)actor->mHandle, 1, 0);
-        if ((u8)Msg_StepMessageWindow(0)) {
+        if ((u8)Talk_PollMessageDone(0)) {
             Talk_TryFinish(0);
             DemoState_ResumeClock(GetDemoState());
         }

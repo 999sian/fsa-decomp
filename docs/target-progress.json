@@ -3,14 +3,14 @@
     "name": "USA (Rev 0)",
     "id": "G4SE01",
     "code": [
-      4349656,
+      4360212,
       4442032
     ],
     "functions": [
-      11524,
+      11526,
       11558
     ],
-    "date": "2026-12-30",
+    "date": "2026-12-31",
     "executable": "main.dol",
     "partial": false,
     "verification": "verified"
@@ -19,14 +19,14 @@
     "name": "Japan",
     "id": "G4SJ01",
     "code": [
-      3976428,
+      3986984,
       4444796
     ],
     "functions": [
-      11293,
+      11295,
       11560
     ],
-    "date": "2026-12-30",
+    "date": "2026-12-31",
     "executable": "main.dol",
     "partial": false,
     "verification": "verified"
@@ -35,14 +35,14 @@
     "name": "Europe",
     "id": "G4SP01",
     "code": [
-      4036132,
+      4046688,
       4550164
     ],
     "functions": [
-      11259,
+      11261,
       11586
     ],
-    "date": "2026-12-30",
+    "date": "2026-12-31",
     "executable": "main.dol",
     "partial": false,
     "verification": "verified"
@@ -58,7 +58,7 @@
       5755,
       8121
     ],
-    "date": "2026-12-30",
+    "date": "2026-12-31",
     "executable": "framework.dol",
     "partial": false,
     "verification": "verified"

@@ -25,7 +25,7 @@ struct BgmnVt {
     virtual void v08(); virtual void v09(); virtual void v10(); virtual u8 v11();
 };
 
-extern "C" u8 fn_80230188(s32);
+extern "C" u8 Players_GetField_0x454(s32);
 extern "C" void* GetActorPool(void);
 extern "C" void fn_80138B7C(void*);
 extern "C" void fn_80458F04(void*, u32);
@@ -183,7 +183,7 @@ extern "C" void fn_802E5CA8(char* p) {
     }
     if (((u8*)gGameContext)[0x7e] == 1) {
         if (*(s32*)(p + 0x258) < 0) {
-            if (*(s32*)(p + 0x25c) >= 0 && fn_80230188(*(s32*)(p + 0x25c))) {
+            if (*(s32*)(p + 0x25c) >= 0 && Players_GetField_0x454(*(s32*)(p + 0x25c))) {
                 *(s32*)(p + 0x258) = *(s32*)(p + 0x24c);
             } else {
                 n = ((BgmnActorList*)GetActorPool())->getCount();
@@ -248,7 +248,7 @@ extern "C" void fn_802E5CA8(char* p) {
             return;
         }
     } else if (*(s32*)(p + 0x258) < 0) {
-        if (fn_80230188(*(s32*)(p + 0x25c))) {
+        if (Players_GetField_0x454(*(s32*)(p + 0x25c))) {
             *(s32*)(p + 0x258) = *(s32*)(p + 0x24c);
         } else {
             JGeometry::TVec3<f32> pt(*(JGeometry::TVec3<f32>*)GetPlayerPosition(*(s32*)(p + 0x25c)));

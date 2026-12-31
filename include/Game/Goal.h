@@ -1,0 +1,12 @@
+#ifndef GAME_GOAL_H
+#define GAME_GOAL_H
+
+enum {
+    GOAL_PARAM_MASK = 0x1F,
+    GOAL_OFFSET_X = 1,
+    GOAL_OFFSET_Y = 2,
+    GOAL_GEMS_PER_FAIRY = 1000,
+    GOAL_DOUBLE_GEMS_PER_FAIRY = 2000
+};
+
+#endif

@@ -384,4 +384,5 @@ extern "C" void fn_801A8CB8(Hbb2Actor* this_) {
     this_->mState = 0;
 }
 
+// Initialize the nine shared JAudio memory pools once and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

@@ -2,6 +2,7 @@
 #include "Game/PalSceneLayout.h"
 #include "types.h"
 #include "Game/FsaMenuAction.h"
+#include "dolphin/pad.h"
 #include "JSystem/J2D/J2DPane.h"
 extern const f32 lbl_805436E8;
 extern const f32 lbl_805436EC;
@@ -303,7 +304,7 @@ static const u64 sLinkSpriteTags[4][4] = {
 typedef void (Tu803E1668Obj::*Tu803E1668Fn)();
 struct T803ED83C;
 typedef void (T803ED83C::*PMF803ED83C)();
-extern PMF803ED83C lbl_804B0754[];
+extern PMF803ED83C sPlayerJoinMenuEntryHandlers[];
 extern "C" void* gPadState;
 extern "C" u8 gGameSharedState[];
 extern "C" u8 __vt__13Menu_803EE254[];
@@ -333,7 +334,7 @@ extern "C" void PlayMenuSound(void* mgr, s32 id, s32 a);
 extern void* gMsgWindow;
 extern "C" void fn_8043670C(void* p, s32 a);
 extern "C" void MsgWindow_Open(void* mgr, s32 id, u8 v, s32 a);
-extern "C" u8 fn_80402940(void* p, s32 id, f32 a, f32 b, s32 c);
+extern "C" u8 PaneState_SlideY(void* p, s32 id, f32 a, f32 b, s32 c);
 #include "Game/ItemBase.h"
 extern "C" u8* sManager__8JUTVideo;
 extern const f32 lbl_80543650,lbl_80543654,lbl_80543658,lbl_8054365C,lbl_80543660,lbl_8054366C;
@@ -683,50 +684,55 @@ extern "C" void fn_803E2A20(u8* this_) {
 }
 
 #pragma opt_propagation off
-extern "C" void fn_803E3320(u8* param_1) {
-    s32 j = 0;
-    s32 i;
-    *(s16*)(param_1 + 0x254) = j;
-    *(s32*)(param_1 + 0x1e0) = 5;
-    if (*(s32*)(param_1 + 0x1bc) == 0) {
-        if (*(s32*)(param_1 + 0x1b8) == 1) {
-            gGameContext[0x82] |= 0x10;
-            gGameContext[0x82] &= ~0x20;
-            gGameContext[0x82] &= ~0x40;
-            gGameContext[0x82] &= 0x7f;
-            gGameContext[0x82] |= 0x1;
-            gGameContext[0x82] &= ~0x2;
-            gGameContext[0x82] &= ~0x4;
-            gGameContext[0x82] &= ~0x8;
+// Apply the selected player and controller settings and start the options exit animation.
+extern "C" void PlayerJoinMenu_BeginOptionsExit(u8* self) {
+    FsaPlayerJoinMenu* menu = (FsaPlayerJoinMenu*)self;
+    s32 controllerShift = 0;
+    s32 player;
+
+    menu->mMoveFrames[0] = controllerShift;
+    menu->mBlinkFrames[0] = FSA_JOIN_EXIT_BLINK_FRAMES;
+    if (menu->mRequestedPlayersMinusOne == 0) {
+        if (menu->mSelectedOption == 1) {
+            gGameContext[FSA_JOIN_CONTEXT_PLAYER_FLAGS] |= 0x10;
+            gGameContext[FSA_JOIN_CONTEXT_PLAYER_FLAGS] &= ~0x20;
+            gGameContext[FSA_JOIN_CONTEXT_PLAYER_FLAGS] &= ~0x40;
+            gGameContext[FSA_JOIN_CONTEXT_PLAYER_FLAGS] &= 0x7f;
+            gGameContext[FSA_JOIN_CONTEXT_PLAYER_FLAGS] |= 0x1;
+            gGameContext[FSA_JOIN_CONTEXT_PLAYER_FLAGS] &= ~0x2;
+            gGameContext[FSA_JOIN_CONTEXT_PLAYER_FLAGS] &= ~0x4;
+            gGameContext[FSA_JOIN_CONTEXT_PLAYER_FLAGS] &= ~0x8;
+
             if (Pad_IsGbaActive(gPadState, PlayerIndexToPadChannel(0)) != 0) {
-                u8* p = gGameContext;
-                p[0x83] &= ~0x3;
-                p[0x83] |= 0x1;
+                u8* context = gGameContext;
+                context[FSA_JOIN_CONTEXT_CONTROLLERS] &= ~FSA_JOIN_CONTROLLER_MASK;
+                context[FSA_JOIN_CONTEXT_CONTROLLERS] |= FSA_JOIN_CONTROLLER_GBA;
             } else {
-                u8* p = gGameContext;
-                p[0x83] &= ~0x3;
-                p[0x83] |= 0x2;
+                u8* context = gGameContext;
+                context[FSA_JOIN_CONTEXT_CONTROLLERS] &= ~FSA_JOIN_CONTROLLER_MASK;
+                context[FSA_JOIN_CONTEXT_CONTROLLERS] |= FSA_JOIN_CONTROLLER_PAD;
             }
-            gGameContext[0x83] &= ~0xc;
-            gGameContext[0x83] &= ~0x30;
-            gGameContext[0x83] &= 0x3f;
+            gGameContext[FSA_JOIN_CONTEXT_CONTROLLERS] &= ~0xc;
+            gGameContext[FSA_JOIN_CONTEXT_CONTROLLERS] &= ~0x30;
+            gGameContext[FSA_JOIN_CONTEXT_CONTROLLERS] &= 0x3f;
         }
-    } else if (*(s32*)(param_1 + 0x1b8) == 0) {
-        for (i = 0; i < 4; i++) {
-            if (i < *(s32*)(param_1 + 0x1bc) + 1) {
-                gGameContext[0x82] |= (u8)(1 << i);
-                u8* p = gGameContext;
-                p[0x83] &= ~(u8)(3 << j);
-                p[0x83] |= (u8)(1 << j);
+    } else if (menu->mSelectedOption == 0) {
+        for (player = 0; player < 4; player++) {
+            if (player < menu->mRequestedPlayersMinusOne + 1) {
+                gGameContext[FSA_JOIN_CONTEXT_PLAYER_FLAGS] |= (u8)(1 << player);
+                u8* context = gGameContext;
+                context[FSA_JOIN_CONTEXT_CONTROLLERS] &= ~(u8)(FSA_JOIN_CONTROLLER_MASK << controllerShift);
+                context[FSA_JOIN_CONTEXT_CONTROLLERS] |= (u8)(FSA_JOIN_CONTROLLER_GBA << controllerShift);
             } else {
-                gGameContext[0x82] &= ~(u8)(1 << i);
-                gGameContext[0x83] &= ~(u8)(3 << j);
+                gGameContext[FSA_JOIN_CONTEXT_PLAYER_FLAGS] &= ~(u8)(1 << player);
+                gGameContext[FSA_JOIN_CONTEXT_CONTROLLERS] &= ~(u8)(FSA_JOIN_CONTROLLER_MASK << controllerShift);
             }
-            j += 2;
+            controllerShift += FSA_JOIN_CONTROLLER_BITS;
         }
     }
-    *(s32*)(param_1 + 0x1d8) = *(s32*)(param_1 + 0x1d4);
-    *(s32*)(param_1 + 0x1d4) = 0xb;
+
+    menu->mPreviousState = menu->mState;
+    menu->mState = FSA_JOIN_MENU_STATE_OPTIONS_EXITING;
 }
 #pragma opt_propagation reset
 extern "C" void fn_803E3548(u8* param_1) {
@@ -870,7 +876,7 @@ extern "C" void FormatMessageAndMeasure(char* s, s32 a, s32 b, s32 c, s32 d);
 extern "C" char* getStringPtr__10J2DTextBoxCFv(void* this_);
 
 // Picture pane view: changeTexture(img, id) at vtable 0x110.
-extern "C" void fn_803E3CB0(u8* p) {
+extern "C" void PlayerJoinMenu_BeginWaitForPlayers(u8* p) {
     u8* base = (u8*)lbl_80477970;
     u8 v;
     u64* b;
@@ -1711,17 +1717,17 @@ extern "C" void fn_803E8210(u8* p) {
     c = 0;
     *(s16*)(p + 0x260) = *(s16*)(p + 0x260) + 1;
     if (*(s16*)(p + 0x260) > 0) {
-        a = fn_80402940(*(void**)(p + 0x64), 0x16, -200.0f, 0.0f, 0);
+        a = PaneState_SlideY(*(void**)(p + 0x64), 0x16, -200.0f, 0.0f, 0);
     }
     if (*(s16*)(p + 0x260) > 0x10) {
-        b = fn_80402940(*(void**)(p + 0x78), 0x18, -200.0f, 0.0f, 0);
+        b = PaneState_SlideY(*(void**)(p + 0x78), 0x18, -200.0f, 0.0f, 0);
     }
     q = p;
     i = 0;
     t = 4;
     for (; i < 4; i++, q += 4) {
         if (i <= *(s32*)(p + 0x1bc) && *(s16*)(p + 0x260) > t) {
-            c = fn_80402940(*(void**)(q + 0x68), 0x12, 150.0f, 0.0f, 0);
+            c = PaneState_SlideY(*(void**)(q + 0x68), 0x12, 150.0f, 0.0f, 0);
         }
         t += 5;
     }
@@ -1945,56 +1951,57 @@ extern "C" void fn_803E831C(u8* p) {
 }
 #pragma opt_lifetimes reset
 
-extern "C" void fn_803E9034(u8* p) {
-	s32 n;
-	s32 t = *(s16*)(p + 0x254);
-	if (t != 0) {
-		*(s16*)(p + 0x254) = t + 1;
-		if (*(s16*)(p + 0x254) > 10) {
-			*(s16*)(p + 0x254) = 0;
-		}
-	}
-	*(s32*)(p + 0x220) = *(s32*)(p + 0x220) + 1;
-	if (*(s32*)(p + 0x220) >= 0x1e) {
-		*(s32*)(p + 0x220) = 0;
-	}
-	n = *(s32*)(p + 0x1bc);
-	if (*(s32*)(p + 0x1d0) != n + 1 && n > 0) {
-		p[0x26c] = 0xff;
-		(((T803ED83C*)p)->*lbl_804B0754[5])();
-	} else {
-		if (Pad_IsTriggered(gPadState, 0x1100, gGameSharedState[SHARED_FLAG_OFFSET(0x23c)] + 1) != 0) {
-			if (*(s32*)(p + 0x1b8) < 3) {
-				*(s32*)(p + 0x1dc) = 0xf;
-				fn_803E3320(p);
-			}
-			PlayMenuSound(gSoundMgr, 0xb, -1);
-		} else if (Pad_IsTriggered(gPadState, 0x200, gGameSharedState[SHARED_FLAG_OFFSET(0x23c)] + 1) != 0) {
-			*(s32*)(p + 0x1dc) = 2;
-			(((T803ED83C*)p)->*lbl_804B0754[11])();
-			PlayMenuSound(gSoundMgr, 0xc, -1);
-		} else if (Pad_IsRepeated(gPadState, 4, gGameSharedState[SHARED_FLAG_OFFSET(0x23c)] + 1) != 0) {
-			*(s32*)(p + 0x1b8) = *(s32*)(p + 0x1b8) + 1;
-			if (*(s32*)(p + 0x1b8) >= 3) {
-				*(s32*)(p + 0x1b8) = 0;
-			}
-			*(s16*)(p + 0x254) = 1;
-			*(s32*)(p + 0x1e0) = 0x1e;
-			PlayMenuSound(gSoundMgr, 0x26, -1);
-		} else if (Pad_IsRepeated(gPadState, 8, gGameSharedState[SHARED_FLAG_OFFSET(0x23c)] + 1) != 0) {
-			*(s32*)(p + 0x1b8) = *(s32*)(p + 0x1b8) - 1;
-			if (*(s32*)(p + 0x1b8) < 0) {
-				*(s32*)(p + 0x1b8) = 2;
-			}
-			*(s16*)(p + 0x254) = 1;
-			*(s32*)(p + 0x1e0) = 0x1e;
-			PlayMenuSound(gSoundMgr, 0x26, -1);
-		}
-	}
-	*(s32*)(p + 0x1e0) = *(s32*)(p + 0x1e0) + 1;
-	if (*(s32*)(p + 0x1e0) >= 0x3c) {
-		*(s32*)(p + 0x1e0) = 0;
-	}
+// Handle option selection or return to the join screen if the player count changes.
+extern "C" void PlayerJoinMenu_UpdateOptions(FsaPlayerJoinMenu* menu) {
+    s32 playersMinusOne;
+    s32 moveFrame = menu->mMoveFrames[0];
+    if (moveFrame != 0) {
+        menu->mMoveFrames[0] = moveFrame + 1;
+        if (menu->mMoveFrames[0] > FSA_JOIN_MOVE_FRAMES) {
+            menu->mMoveFrames[0] = 0;
+        }
+    }
+    menu->mPlayerEntryFrames[0] = menu->mPlayerEntryFrames[0] + 1;
+    if (menu->mPlayerEntryFrames[0] >= FSA_JOIN_ENTRY_FRAMES) {
+        menu->mPlayerEntryFrames[0] = 0;
+    }
+    playersMinusOne = menu->mRequestedPlayersMinusOne;
+    if (menu->mJoinedPlayers != playersMinusOne + 1 && playersMinusOne > 0) {
+        menu->mJoinPromptPhase = 0xff;
+        (((T803ED83C*)menu)->*sPlayerJoinMenuEntryHandlers[FSA_JOIN_MENU_STATE_WAIT_FOR_PLAYERS])();
+    } else {
+        if (Pad_IsTriggered(gPadState, PAD_BUTTON_A | PAD_BUTTON_START, gGameSharedState[SHARED_FLAG_OFFSET(FSA_JOIN_PAD_INDEX_OFFSET)] + 1) != 0) {
+            if (menu->mSelectedOption < FSA_JOIN_OPTION_COUNT) {
+                menu->mNextState = FSA_JOIN_MENU_STATE_DONE;
+                PlayerJoinMenu_BeginOptionsExit((u8*)menu);
+            }
+            PlayMenuSound(gSoundMgr, FSA_LINK_SOUND_CONFIRM, -1);
+        } else if (Pad_IsTriggered(gPadState, PAD_BUTTON_B, gGameSharedState[SHARED_FLAG_OFFSET(FSA_JOIN_PAD_INDEX_OFFSET)] + 1) != 0) {
+            menu->mNextState = FSA_JOIN_MENU_STATE_COUNT_ENTERING;
+            (((T803ED83C*)menu)->*sPlayerJoinMenuEntryHandlers[FSA_JOIN_MENU_STATE_OPTIONS_EXITING])();
+            PlayMenuSound(gSoundMgr, FSA_LINK_SOUND_CANCEL, -1);
+        } else if (Pad_IsRepeated(gPadState, PAD_BUTTON_DOWN, gGameSharedState[SHARED_FLAG_OFFSET(FSA_JOIN_PAD_INDEX_OFFSET)] + 1) != 0) {
+            menu->mSelectedOption = menu->mSelectedOption + 1;
+            if (menu->mSelectedOption >= FSA_JOIN_OPTION_COUNT) {
+                menu->mSelectedOption = 0;
+            }
+            menu->mMoveFrames[0] = 1;
+            menu->mBlinkFrames[0] = FSA_JOIN_BLINK_FRAMES / 2;
+            PlayMenuSound(gSoundMgr, FSA_JOIN_SOUND_MOVE, -1);
+        } else if (Pad_IsRepeated(gPadState, PAD_BUTTON_UP, gGameSharedState[SHARED_FLAG_OFFSET(FSA_JOIN_PAD_INDEX_OFFSET)] + 1) != 0) {
+            menu->mSelectedOption = menu->mSelectedOption - 1;
+            if (menu->mSelectedOption < 0) {
+                menu->mSelectedOption = FSA_JOIN_OPTION_COUNT - 1;
+            }
+            menu->mMoveFrames[0] = 1;
+            menu->mBlinkFrames[0] = FSA_JOIN_BLINK_FRAMES / 2;
+            PlayMenuSound(gSoundMgr, FSA_JOIN_SOUND_MOVE, -1);
+        }
+    }
+    menu->mBlinkFrames[0] = menu->mBlinkFrames[0] + 1;
+    if (menu->mBlinkFrames[0] >= FSA_JOIN_BLINK_FRAMES) {
+        menu->mBlinkFrames[0] = 0;
+    }
 }
 
 #pragma opt_propagation reset
@@ -2240,7 +2247,7 @@ extern "C" void fn_803E9EE8(u8* menu) {
         }
         PlayMenuSound(gSoundMgr, 0xb, -1);
     } else if (Pad_IsTriggered(gPadState, 0x200, gGameSharedState[SHARED_FLAG_OFFSET(0x23c)] + 1)) {
-        (((T803ED83C*)menu)->*lbl_804B0754[2])();
+        (((T803ED83C*)menu)->*sPlayerJoinMenuEntryHandlers[2])();
         PlayMenuSound(gSoundMgr, 0xc, -1);
     }
 
@@ -2389,7 +2396,7 @@ extern "C" void fn_803EA3F8(u8* p) {
             }
             gGameSharedState[SHARED_FLAG_OFFSET(0x23e)] = 0;
         } else {
-            fn_803E3CB0(p);
+            PlayerJoinMenu_BeginWaitForPlayers(p);
         }
         *(s16*)(p + 0x254) = 0;
     }
@@ -2676,13 +2683,13 @@ extern "C" void fn_803EBAA8(u8* p) {
                 }
                 gGameSharedState[SHARED_FLAG_OFFSET(0x23e)] = 0;
             } else {
-                fn_803E3CB0(p);
+                PlayerJoinMenu_BeginWaitForPlayers(p);
             }
         } else if (menu->selection == 0) {
-            (((T803ED83C*)p)->*lbl_804B0754[9])();
+            (((T803ED83C*)p)->*sPlayerJoinMenuEntryHandlers[9])();
         } else {
             p[0x26c] = 0;
-            (((T803ED83C*)p)->*lbl_804B0754[5])();
+            (((T803ED83C*)p)->*sPlayerJoinMenuEntryHandlers[5])();
         }
     }
 
@@ -2920,57 +2927,58 @@ extern "C" void fn_803ED5B4(u8* param_1) {
     PlayMenuSound(gSoundMgr, 0xb, -1);
 }
 
-extern "C" void fn_803ED604(u8* p) {
-    s32 n;
-    if (*(s16*)(p + 0x254) != 0) {
-        *(s16*)(p + 0x254) += 1;
-        if (*(s16*)(p + 0x254) > 10) {
-            *(s16*)(p + 0x254) = 0;
+// Toggle between options 1 and 2, returning to player entry if the group changes.
+extern "C" void PlayerJoinMenu_UpdateTwoOptions(FsaPlayerJoinMenu* menu) {
+    s32 playersMinusOne;
+    if (menu->mMoveFrames[0] != 0) {
+        menu->mMoveFrames[0] += 1;
+        if (menu->mMoveFrames[0] > FSA_JOIN_MOVE_FRAMES) {
+            menu->mMoveFrames[0] = 0;
         }
     }
-    *(s32*)(p + 0x220) += 1;
-    if (*(s32*)(p + 0x220) >= 0x1e) {
-        *(s32*)(p + 0x220) = 0;
+    menu->mPlayerEntryFrames[0] += 1;
+    if (menu->mPlayerEntryFrames[0] >= FSA_JOIN_ENTRY_FRAMES) {
+        menu->mPlayerEntryFrames[0] = 0;
     }
-    n = *(s32*)(p + 0x1bc);
-    if (*(s32*)(p + 0x1d0) != n + 1 && n > 0) {
-        p[0x26c] = 0xff;
-        (((T803ED83C*)p)->*lbl_804B0754[5])();
+    playersMinusOne = menu->mRequestedPlayersMinusOne;
+    if (menu->mJoinedPlayers != playersMinusOne + 1 && playersMinusOne > 0) {
+        menu->mJoinPromptPhase = 0xff;
+        (((T803ED83C*)menu)->*sPlayerJoinMenuEntryHandlers[FSA_JOIN_MENU_STATE_WAIT_FOR_PLAYERS])();
     } else {
-        u8* q = gGameSharedState;
-        if (Pad_IsTriggered(gPadState, 0x1100, q[SHARED_FLAG_OFFSET(0x23c)] + 1) != 0) {
-            if (*(s32*)(p + 0x1b8) < 3) {
-                *(s32*)(p + 0x1dc) = 0xf;
-                fn_803E3320(p);
+        u8* shared = gGameSharedState;
+        if (Pad_IsTriggered(gPadState, PAD_BUTTON_A | PAD_BUTTON_START, shared[SHARED_FLAG_OFFSET(FSA_JOIN_PAD_INDEX_OFFSET)] + 1) != 0) {
+            if (menu->mSelectedOption < FSA_JOIN_OPTION_COUNT) {
+                menu->mNextState = FSA_JOIN_MENU_STATE_DONE;
+                PlayerJoinMenu_BeginOptionsExit((u8*)menu);
             }
-            PlayMenuSound(gSoundMgr, 0xb, -1);
-        } else if (Pad_IsTriggered(gPadState, 0x200, q[SHARED_FLAG_OFFSET(0x23c)] + 1) != 0) {
-            *(s32*)(p + 0x1dc) = 2;
-            (((T803ED83C*)p)->*lbl_804B0754[11])();
-            PlayMenuSound(gSoundMgr, 0xc, -1);
-        } else if (Pad_IsRepeated(gPadState, 4, q[SHARED_FLAG_OFFSET(0x23c)] + 1) != 0) {
-            if (*(s32*)(p + 0x1b8) == 1) {
-                *(s32*)(p + 0x1b8) = 2;
+            PlayMenuSound(gSoundMgr, FSA_LINK_SOUND_CONFIRM, -1);
+        } else if (Pad_IsTriggered(gPadState, PAD_BUTTON_B, shared[SHARED_FLAG_OFFSET(FSA_JOIN_PAD_INDEX_OFFSET)] + 1) != 0) {
+            menu->mNextState = FSA_JOIN_MENU_STATE_COUNT_ENTERING;
+            (((T803ED83C*)menu)->*sPlayerJoinMenuEntryHandlers[FSA_JOIN_MENU_STATE_OPTIONS_EXITING])();
+            PlayMenuSound(gSoundMgr, FSA_LINK_SOUND_CANCEL, -1);
+        } else if (Pad_IsRepeated(gPadState, PAD_BUTTON_DOWN, shared[SHARED_FLAG_OFFSET(FSA_JOIN_PAD_INDEX_OFFSET)] + 1) != 0) {
+            if (menu->mSelectedOption == 1) {
+                menu->mSelectedOption = 2;
             } else {
-                *(s32*)(p + 0x1b8) = 1;
+                menu->mSelectedOption = 1;
             }
-            *(s16*)(p + 0x254) = 1;
-            *(s32*)(p + 0x1e0) = 0x1e;
-            PlayMenuSound(gSoundMgr, 0x26, -1);
-        } else if (Pad_IsRepeated(gPadState, 8, q[SHARED_FLAG_OFFSET(0x23c)] + 1) != 0) {
-            if (*(s32*)(p + 0x1b8) == 1) {
-                *(s32*)(p + 0x1b8) = 2;
+            menu->mMoveFrames[0] = 1;
+            menu->mBlinkFrames[0] = FSA_JOIN_BLINK_FRAMES / 2;
+            PlayMenuSound(gSoundMgr, FSA_JOIN_SOUND_MOVE, -1);
+        } else if (Pad_IsRepeated(gPadState, PAD_BUTTON_UP, shared[SHARED_FLAG_OFFSET(FSA_JOIN_PAD_INDEX_OFFSET)] + 1) != 0) {
+            if (menu->mSelectedOption == 1) {
+                menu->mSelectedOption = 2;
             } else {
-                *(s32*)(p + 0x1b8) = 1;
+                menu->mSelectedOption = 1;
             }
-            *(s16*)(p + 0x254) = 1;
-            *(s32*)(p + 0x1e0) = 0x1e;
-            PlayMenuSound(gSoundMgr, 0x26, -1);
+            menu->mMoveFrames[0] = 1;
+            menu->mBlinkFrames[0] = FSA_JOIN_BLINK_FRAMES / 2;
+            PlayMenuSound(gSoundMgr, FSA_JOIN_SOUND_MOVE, -1);
         }
     }
-    *(s32*)(p + 0x1e0) += 1;
-    if (*(s32*)(p + 0x1e0) >= 0x3c) {
-        *(s32*)(p + 0x1e0) = 0;
+    menu->mBlinkFrames[0] += 1;
+    if (menu->mBlinkFrames[0] >= FSA_JOIN_BLINK_FRAMES) {
+        menu->mBlinkFrames[0] = 0;
     }
 }
 
@@ -3010,7 +3018,7 @@ public:
     virtual void vEC(s32 a, f32 x, f32 y, s32 b, s32 c, f32 w, f32 h);
 };
 extern PMF803ED83C lbl_804B0A24[];
-extern PMF803ED83C lbl_804B0754[];
+extern PMF803ED83C sPlayerJoinMenuEntryHandlers[];
 extern "C" const char lbl_80478920[];
 extern "C" const char lbl_80478934[];
 extern "C" void fn_803ED83C(u8* p) {
@@ -3071,7 +3079,7 @@ extern "C" void fn_803EDA2C(u8* p) {
                 }
                 p[0x26d] = 0xff;
                 p[0x26e] = 2;
-                (((T803ED83C*)p)->*lbl_804B0754[*(s32*)(p + 0x1dc)])();
+                (((T803ED83C*)p)->*sPlayerJoinMenuEntryHandlers[*(s32*)(p + 0x1dc)])();
             } else {
                 p[0x26d] += 10;
             }
@@ -3587,17 +3595,17 @@ struct T803ED83C {
     void PlayerJoinMenu_BeginCountEntry();
     void fn_803E4330();
     void fn_803E4308();
-    void fn_803E3CB0();
+    void PlayerJoinMenu_BeginWaitForPlayers();
     void fn_803E3C94();
     void fn_803E3C80();
     void fn_803E3C00();
     void fn_803E3564();
     void fn_803E3548();
-    void fn_803E3320();
+    void PlayerJoinMenu_BeginOptionsExit();
     void fn_803E2A20();
     void fn_803E2A0C();
     void fn_803E29C8();
-    void fn_803ED604();
+    void PlayerJoinMenu_UpdateTwoOptions();
     void fn_803ED5B4();
     void fn_803ECC64();
     void fn_803EC804();
@@ -3607,7 +3615,7 @@ struct T803ED83C {
     void fn_803E9EE8();
     void fn_803E9A20();
     void fn_803E926C();
-    void fn_803E9034();
+    void PlayerJoinMenu_UpdateOptions();
     void fn_803E831C();
     void fn_803E8210();
     void fn_803E6AB0();
@@ -3620,26 +3628,26 @@ struct T803ED83C {
     void fn_803E462C();
 };
 
-PMF803ED83C lbl_804B0754[15] = {
+PMF803ED83C sPlayerJoinMenuEntryHandlers[15] = {
     &T803ED83C::fn_803E4610,
     &T803ED83C::fn_803E45FC,
     &T803ED83C::PlayerJoinMenu_BeginCountEntry,
     &T803ED83C::fn_803E4330,
     &T803ED83C::fn_803E4308,
-    &T803ED83C::fn_803E3CB0,
+    &T803ED83C::PlayerJoinMenu_BeginWaitForPlayers,
     &T803ED83C::fn_803E3C94,
     &T803ED83C::fn_803E3C80,
     &T803ED83C::fn_803E3C00,
     &T803ED83C::fn_803E3564,
     &T803ED83C::fn_803E3548,
-    &T803ED83C::fn_803E3320,
+    &T803ED83C::PlayerJoinMenu_BeginOptionsExit,
     &T803ED83C::fn_803E2A20,
     &T803ED83C::fn_803E2A0C,
     &T803ED83C::fn_803E29C8,
 };
 
 PMF803ED83C lbl_804B08BC[15] = {
-    &T803ED83C::fn_803ED604,
+    &T803ED83C::PlayerJoinMenu_UpdateTwoOptions,
     &T803ED83C::fn_803ED5B4,
     &T803ED83C::fn_803ECC64,
     &T803ED83C::fn_803EC804,
@@ -3649,7 +3657,7 @@ PMF803ED83C lbl_804B08BC[15] = {
     &T803ED83C::fn_803E9EE8,
     &T803ED83C::fn_803E9A20,
     &T803ED83C::fn_803E926C,
-    &T803ED83C::fn_803E9034,
+    &T803ED83C::PlayerJoinMenu_UpdateOptions,
     &T803ED83C::fn_803E831C,
     &T803ED83C::fn_803E8210,
     &T803ED83C::fn_803E6AB0,

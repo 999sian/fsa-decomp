@@ -756,7 +756,7 @@ extern "C" void fn_8044D894(u8* self) {
 }
 
 #pragma dont_inline reset
-extern "C" u8 fn_80402940(void*, s16, u8, f32, f32);
+extern "C" u8 PaneState_SlideY(void*, s16, u8, f32, f32);
 extern "C" u8 fn_80402B10(void*, s16, u8, f32, f32);
 extern "C" void PaneState_FadeAlpha(void*, s16, u8, u8);
 extern "C" u32 Pad_IsRepeated(void*, s32, s32);
@@ -768,7 +768,7 @@ extern "C" void fn_80431900(void*, s32, s32, u8*);
 extern "C" s32 fn_804317AC(void*);
 extern "C" s32 fn_80431740(void*);
 extern "C" void fn_80431174(void*, u8);
-extern "C" void fn_804310BC(void*);
+extern "C" void MsgWindow_ResetTimer(void*);
 extern "C" void fn_8013665C(u8*, s32, s32);
 extern "C" void fn_80178EB8(void*, void*);
 extern "C" void* fn_80453874(void*, f32, f32, f32);
@@ -888,10 +888,10 @@ extern "C" u32 fn_8044F680(u8* self)
     case 2:
         if (self[0x137] == 0) {
             PaneState_FadeAlpha(*(void**)(self + 8), 0x10, 0, *(u8*)(*(u8**)(self + 8) + 0x28));
-            u8 ok = fn_80402940(*(void**)(self + 0xc), 0x10, 0, lbl_80543E18, *(s16*)(gMenuSettings + 0x90));
+            u8 ok = PaneState_SlideY(*(void**)(self + 0xc), 0x10, 0, lbl_80543E18, *(s16*)(gMenuSettings + 0x90));
             for (int i = 1; i < 15; i++) {
                 if (i != 14) {
-                    fn_80402940(*(void**)(self + 0xc + i * 4), 0x10, 0, lbl_80543E18, *(s16*)(gMenuSettings + 0x90));
+                    PaneState_SlideY(*(void**)(self + 0xc + i * 4), 0x10, 0, lbl_80543E18, *(s16*)(gMenuSettings + 0x90));
                 }
             }
             if (ok) {
@@ -914,9 +914,9 @@ extern "C" u32 fn_8044F680(u8* self)
             }
         } else {
             PaneState_FadeAlpha(*(void**)(self + 8), *(s16*)(gMenuSettings + 0x8c), 0, *(volatile u8*)(*(u8**)(self + 8) + 0x28));
-            u8 ok = fn_80402940(*(void**)(self + 0xc), *(s16*)(gMenuSettings + 0x8c), 0, lbl_80543E18, lbl_80543DFC);
+            u8 ok = PaneState_SlideY(*(void**)(self + 0xc), *(s16*)(gMenuSettings + 0x8c), 0, lbl_80543E18, lbl_80543DFC);
             for (int i = 1; i < 15; i++) {
-                fn_80402940(*(void**)(self + 0xc + i * 4), *(s16*)(gMenuSettings + 0x8c), 0, lbl_80543E18, lbl_80543DFC);
+                PaneState_SlideY(*(void**)(self + 0xc + i * 4), *(s16*)(gMenuSettings + 0x8c), 0, lbl_80543E18, lbl_80543DFC);
             }
             if (ok) {
                 *(s16*)(*(u8**)(self + 0xc) + 0x22) = 0;
@@ -943,10 +943,10 @@ extern "C" u32 fn_8044F680(u8* self)
         }
         break;
     case 3: {
-        u8 ok = fn_80402940(*(void**)(self + 0xc), *(s16*)(gMenuSettings + 0x8e), 2, *(s16*)(gMenuSettings + 0x90), lbl_80543DFC);
+        u8 ok = PaneState_SlideY(*(void**)(self + 0xc), *(s16*)(gMenuSettings + 0x8e), 2, *(s16*)(gMenuSettings + 0x90), lbl_80543DFC);
         for (int i = 1; i < 15; i++) {
             if (i != 14 || self[0x137] != 0) {
-                fn_80402940(*(void**)(self + 0xc + i * 4), *(s16*)(gMenuSettings + 0x8e), 2, *(s16*)(gMenuSettings + 0x90), lbl_80543DFC);
+                PaneState_SlideY(*(void**)(self + 0xc + i * 4), *(s16*)(gMenuSettings + 0x8e), 2, *(s16*)(gMenuSettings + 0x90), lbl_80543DFC);
             }
         }
         if (ok) {
@@ -1210,9 +1210,9 @@ extern "C" u32 fn_8044F680(u8* self)
         break;
     }
     case 11: {
-        u8 ok = fn_80402940(*(void**)(self + 0xc), 5, 2, lbl_80543DFC, *(s16*)(gMenuSettings + 0x90));
+        u8 ok = PaneState_SlideY(*(void**)(self + 0xc), 5, 2, lbl_80543DFC, *(s16*)(gMenuSettings + 0x90));
         for (int i = 1; i < 15; i++) {
-            fn_80402940(*(void**)(self + 0xc + i * 4), 5, 2, lbl_80543DFC, *(s16*)(gMenuSettings + 0x90));
+            PaneState_SlideY(*(void**)(self + 0xc + i * 4), 5, 2, lbl_80543DFC, *(s16*)(gMenuSettings + 0x90));
         }
         if (ok) {
             *(s16*)(*(u8**)(self + 0xc) + 0x22) = 0;
@@ -1238,15 +1238,15 @@ extern "C" u32 fn_8044F680(u8* self)
         u8 ok;
         if (self[0x137] == 0) {
             PaneState_FadeAlpha(*(void**)(self + 8), 10, *(u8*)(*(u8**)(self + 8) + 0x28), 0);
-            ok = fn_80402940(*(void**)(self + 0xc), 10, 0, *(s16*)(gMenuSettings + 0x90), lbl_80543E18);
+            ok = PaneState_SlideY(*(void**)(self + 0xc), 10, 0, *(s16*)(gMenuSettings + 0x90), lbl_80543E18);
             for (int i = 1; i < 15; i++) {
-                fn_80402940(*(void**)(self + 0xc + i * 4), 10, 0, *(s16*)(gMenuSettings + 0x90), lbl_80543E18);
+                PaneState_SlideY(*(void**)(self + 0xc + i * 4), 10, 0, *(s16*)(gMenuSettings + 0x90), lbl_80543E18);
             }
         } else {
             PaneState_FadeAlpha(*(void**)(self + 8), *(s16*)(gMenuSettings + 0x94), *(volatile u8*)(*(u8**)(self + 8) + 0x28), 0);
-            ok = fn_80402940(*(void**)(self + 0xc), *(s16*)(gMenuSettings + 0x94), 0, lbl_80543DFC, lbl_80543E18);
+            ok = PaneState_SlideY(*(void**)(self + 0xc), *(s16*)(gMenuSettings + 0x94), 0, lbl_80543DFC, lbl_80543E18);
             for (int i = 1; i < 15; i++) {
-                fn_80402940(*(void**)(self + 0xc + i * 4), *(s16*)(gMenuSettings + 0x94), 0, lbl_80543DFC, lbl_80543E18);
+                PaneState_SlideY(*(void**)(self + 0xc + i * 4), *(s16*)(gMenuSettings + 0x94), 0, lbl_80543DFC, lbl_80543E18);
             }
         }
         if (ok) {
@@ -1267,9 +1267,9 @@ extern "C" u32 fn_8044F680(u8* self)
         break;
     }
     case 13: {
-        u8 ok = fn_80402940(*(void**)(self + 0xc), 10, 0, lbl_80543DFC, lbl_80543E24);
+        u8 ok = PaneState_SlideY(*(void**)(self + 0xc), 10, 0, lbl_80543DFC, lbl_80543E24);
         for (int i = 1; i < 15; i++) {
-            fn_80402940(*(void**)(self + 0xc + i * 4), 10, 0, lbl_80543DFC, lbl_80543E24);
+            PaneState_SlideY(*(void**)(self + 0xc + i * 4), 10, 0, lbl_80543DFC, lbl_80543E24);
         }
         if (ok) {
             *(s16*)(self + 0xfa) = 7;
@@ -1310,9 +1310,9 @@ extern "C" u32 fn_8044F680(u8* self)
     case 9: {
         u8 ok;
         if (self[0x136] == 0) {
-            ok = fn_80402940(*(void**)(self + 0xc), 10, 0, lbl_80543DFC, lbl_80543E24);
+            ok = PaneState_SlideY(*(void**)(self + 0xc), 10, 0, lbl_80543DFC, lbl_80543E24);
             for (int i = 1; i < 15; i++) {
-                fn_80402940(*(void**)(self + 0xc + i * 4), 10, 0, lbl_80543DFC, lbl_80543E24);
+                PaneState_SlideY(*(void**)(self + 0xc + i * 4), 10, 0, lbl_80543DFC, lbl_80543E24);
             }
         } else {
             ok = 1;
@@ -1371,7 +1371,7 @@ extern "C" u32 fn_8044F680(u8* self)
                     }
                 }
             }
-            fn_804310BC(gMsgWindow);
+            MsgWindow_ResetTimer(gMsgWindow);
         }
         break;
     }

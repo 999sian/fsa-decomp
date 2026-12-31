@@ -1,5 +1,6 @@
 #include "Game/RegionalOffsets.h"
 #include "types.h"
+// Initialize the nine shared JAS pools once and register their destructors.
 #include "Game/SinitPoolChain.h"
 #include "Game/Slk2.h"
 #include "JSystem/JMath/JMath.h"
@@ -47,7 +48,7 @@ extern "C" s32 RandomInt(s32 n);
 extern "C" void* GetCurrentSlotPtr(void* p);
 // Returns the position by value; declared here with its result pointer spelled out.
 extern "C" void Rail_GetNodePos(JGeometry::TVec3f* out, void* slot, s32 room);
-extern "C" u8 fn_800FD5E8(void* slot, s32 room);
+extern "C" u8 Rail_HasNeighborWithDifferentId(void* slot, s32 room);
 extern "C" s32 fn_801D02E0(void* p, void* pos);
 extern void* gGameContext;
 extern const f32 lbl_8053EE68;
@@ -147,7 +148,7 @@ extern "C" void fn_801C5B08(Slk2* shadowLink, u8 updateFlag) {
                         f32 dx2 = dx * dx;
                         f32 dy2 = dy * dy;
                         if (dx2 + dy2 <= lbl_8053EE74) {
-                            if (fn_800FD5E8(GetCurrentSlotPtr(shadowLink->mRail), railIndex)) {
+                            if (Rail_HasNeighborWithDifferentId(GetCurrentSlotPtr(shadowLink->mRail), railIndex)) {
                                 takeRailAction = 1;
                             } else {
                                 s16 railAngle;

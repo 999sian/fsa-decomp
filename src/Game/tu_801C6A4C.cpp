@@ -190,4 +190,5 @@ extern "C" void Slk2_UpdateCloseIn(EnemyAiActor* this_) {
     }
 }
 
+// MWCC emits the initializer that constructs the nine shared JAS pools and registers their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

@@ -719,5 +719,6 @@ extern "C" void fn_801ACB50(char* this_) {
     }
 }
 
+// The compiler emits a static initializer here to register the nine shared JAudio pools.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 #include "JSystem/JGeometry/Box.h"

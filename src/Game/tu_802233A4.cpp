@@ -91,7 +91,7 @@ extern "C" {
 extern f32 gZnljGravity;
 s32 Actor_HitOverlappingPlayers(void* this_, s32 a, s32 b, s32 c);
 void fn_80221250(void* this_);
-void fn_801CE4E8(void* this_);
+void ItemBase_SetVelocityFromDirection(void* this_);
 void fn_80221210(void* this_);
 void UpdateEmitterPosition(void* h, void* pos, u32 a, u32 b, u32 c);
 void fn_802217C8(void* this_);
@@ -158,7 +158,7 @@ void fn_802235B0(void* this_) {
         *(f32*)(p + 0x44) += gZnljGravity;
         break;
     default:
-        fn_801CE4E8(this_);
+        ItemBase_SetVelocityFromDirection(this_);
         break;
     }
 }

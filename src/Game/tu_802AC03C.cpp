@@ -40,7 +40,7 @@ extern "C" void fn_802AC0A8(void) {}
 extern "C" u8 Talk_TryFinish(s32 p);
 extern "C" void TileMgr_ReplaceVerticalTilePair(void* mgr, u32 a, s32 room, u32 b, s32 c, s32 d);
 extern "C" u8 Players_SetGroupHoldMode(s32 p, s32 a);
-extern "C" u8 fn_80230534(s32 a);
+extern "C" u8 Players_SetAllHoldMode(s32 a);
 extern "C" u8 IsPlayerLinked(s32 p);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 p);
 extern void* lbl_8053AC98;
@@ -120,7 +120,7 @@ extern "C" void EventTriggerActor_Update(EventTriggerActor* self) {
             if (Players_SetGroupHoldMode(self->mMappedPlayer, 0) == 1) {
                 self->mActiveFlag = 0;
             }
-        } else if (fn_80230534(0) == 1) {
+        } else if (Players_SetAllHoldMode(0) == 1) {
             self->mActiveFlag = 0;
         }
         break;

@@ -7,7 +7,8 @@
 class J2DScreen;
 
 struct FsaModeMenuContext {
-    u8 unk_0x00[8];
+    u8 unk_0x00[4];
+    J2DScreen* cursorScreen;
     J2DScreen* screen;
     u8 unk_0x0c[8];
     PaneState* backdropPanes[7];
@@ -40,6 +41,7 @@ struct FsaModeMenuContext {
     u8 unk_0x9f;
     u8 inputDelay;
     u8 unk_0xa1;
+    u8 cursorAlpha;
 };
 
 enum {

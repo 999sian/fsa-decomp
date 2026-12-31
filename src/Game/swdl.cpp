@@ -13,8 +13,8 @@ void Swdl_EmptyHook(void) {}
 
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 i);
 extern "C" void Camera_AddFocusPoint(void* p, void* pos);
-extern "C" s32 fn_80236228(s32 i);
-extern "C" s32 fn_8023077C(void);
+extern "C" s32 Players_GetForceGems(s32 i);
+extern "C" s32 Players_TryHoldAll(void);
 extern "C" void SetPlayerPoseAtPosition(s32 i, void* vec, s32 id, s32 a, s32 b, s32 c, s32 d);
 extern "C" void* SpawnParticleEffect(void* obj, void* vec, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
 extern "C" void fn_80134D14(void* p, s32 mode);
@@ -44,7 +44,7 @@ extern "C" char* GetAreaManager();
 extern "C" void AreaManager_SetDestination(void*, s32, s32);
 extern "C" void fn_802D6AAC(void*, s32);
 extern "C" u8 fn_802DE7CC();
-extern "C" u8 fn_80230534(s32);
+extern "C" u8 Players_SetAllHoldMode(s32);
 extern "C" u8 Talk_TryFinish(s32);
 extern "C" void fn_8038BD08(s32, s32, s32, void*, s32);
 extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
@@ -54,7 +54,7 @@ extern "C" s32 fn_80237810(s32);
 extern "C" void fn_80236554(s32,s32,s32);
 extern "C" void* getInstance__10ScreenFadeFv();
 extern "C" void fn_80119468(void*,s32,s32);
-extern "C" void fn_80136798(void*,s32,s32);
+extern "C" void GameContext_RequestStateChange(void*,s32,s32);
 struct SwdlControlBase { u32 _0, _4; };
 struct SwdlControl : SwdlControlBase {
     virtual void v0();
@@ -92,10 +92,10 @@ extern "C" void fn_802F0330(u8* p) {
     case 0: {
         s32 total = 0;
         for (player = 0; player < 4; ++player) {
-            if (Swdl_isPlayer(player) == 1) total += fn_80236228(player);
+            if (Swdl_isPlayer(player) == 1) total += Players_GetForceGems(player);
         }
         if(total<2000) break;
-        if((u8)fn_8023077C()!=1) break;
+        if((u8)Players_TryHoldAll()!=1) break;
         for (i = 0; i < 4; ++i) {
             pos=*GetPlayerPosition(i);
             SetPlayerPoseAtPosition(i, &pos, 46, 255, 2, -128, 1);
@@ -270,7 +270,7 @@ extern "C" void fn_802F0330(u8* p) {
         for (s32 player = 0; player < 4; ++player) { pos=*GetPlayerPosition(player); SetPlayerPoseAtPosition(player, &pos, 958, 255, 2, -128, 1); }
         break;
     case 9:
-        if(fn_80230534(0)) {
+        if(Players_SetAllHoldMode(0)) {
             *(u8*)(self+0x11c)=0;
             fn_8045873C(gSoundMgr,0);
         }
@@ -331,7 +331,7 @@ extern "C" void fn_802F0330(u8* p) {
             }
         };
         Dest::set(Dest::getLayer(*(s32*)(GetAreaManager() + 4), *(s32*)(GetAreaManager() + 8)));
-        fn_80136798(gGameContext,13,0);
+        GameContext_RequestStateChange(gGameContext,13,0);
         fn_802D6AAC(GetAreaManager(),3);
         fn_8045873C(gSoundMgr,0);
         *(s32*)(self+0x244)=14;

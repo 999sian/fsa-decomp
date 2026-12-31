@@ -11,11 +11,11 @@ extern "C" s32 CLOD_IsPlayerRiding(char*,s32);
 extern "C" void Players_RegisterArea(f32*,s32,s32);
 extern "C" u8 isRoomSwitchSet(void*,s32);
 extern "C" void fn_800FE3EC(void*,s32,JGeometry::TVec3f*,s32);
-extern "C" u8 fn_800FD894(void*,s32,s32,s32);
+extern "C" u8 Rail_CollectNodeIndicesByRoom(void*,s32,s32,s32);
 extern "C" s32 RailRing_CalcVelocity(void*,JGeometry::TVec3f*,JGeometry::TVec3f*,s32*,s32*,s32,f32);
 extern "C" u32 fn_800FE21C(void*,u8);
 extern "C" u8 fn_8022D75C(s32);
-extern "C" u8 fn_80230188(s32);
+extern "C" u8 Players_GetField_0x454(s32);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern "C" void Player_ApplyPlatformMove(s32,JGeometry::TVec3f*);
 extern "C" void fn_801D1C18(void*);
@@ -33,7 +33,7 @@ extern const f32 lbl_8053C228;
 extern "C" void v01__5ActorFv(void* this_);
 extern "C" void AnmSeqCtrl_SetSequenceTable(void* anim, void* arg, s32 n);
 extern "C" void AnmSeqCtrl_SetSeq(void* anim, s32 a, s32 b, s32 c);
-extern "C" void fn_801D1F14(void* anim, f32 scale);
+extern "C" void AnmSeqCtrl_SetFrame(void* anim, f32 scale);
 extern u8 lbl_80539EC0;
 extern char* gGameContext;
 extern const char* lbl_8049CBB0[][4];
@@ -95,7 +95,7 @@ extern "C" void CLOD_Update(char* clod) {
             JGeometry::TVec3f pos=*(JGeometry::TVec3f*)(clod+0xc);
             fn_800FE3EC(clod+0x230,*(s32*)(clod+0x354),&pos,*(s32*)(clod+4));
             if(*(s32*)(clod+0x354)>0 && *(s32*)(clod+0x364)>0) {
-                u8 nodeCount=fn_800FD894(clod+0x230,-1,0,0);
+                u8 nodeCount=Rail_CollectNodeIndicesByRoom(clod+0x230,-1,0,0);
                 s32 startNode=*(s32*)(clod+0x364);
                 if(startNode<=nodeCount) {
                     u8 node=startNode;
@@ -136,7 +136,7 @@ extern "C" void CLOD_Update(char* clod) {
         break;
     }
     for(s32 player=0;player<4;player++) {
-        if((u8)CLOD_IsPlayerRiding(clod,player) && !fn_8022D75C(player) && !fn_80230188(player)) {
+        if((u8)CLOD_IsPlayerRiding(clod,player) && !fn_8022D75C(player) && !Players_GetField_0x454(player)) {
             if(GetPlayerPosition(player)->z>lbl_8053C228) continue;
             {
                 JGeometry::TVec3f push;
@@ -192,7 +192,7 @@ extern "C" void fn_80105A34(char* p) {
     *(f32*)(p + 0x8c) = *(f32*)(p + 0x6c);
     AnmSeqCtrl_SetSequenceTable(p + 0x374, &lbl_80539EC0, 1);
     AnmSeqCtrl_SetSeq(p + 0x374, 0, 2, 0);
-    fn_801D1F14(p + 0x374, lbl_8053C228);
+    AnmSeqCtrl_SetFrame(p + 0x374, lbl_8053C228);
 }
 
 extern "C" void* fn_80105BEC(char* p) {

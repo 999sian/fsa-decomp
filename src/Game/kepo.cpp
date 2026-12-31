@@ -531,13 +531,13 @@ extern "C" void fn_8021923C(u8* self) {
     u8 fn_8038BD08(s32 a, s32 id, s32 room, f32* v, s32 c);
     u8 Msg_TryShowForPlayer(s32 a, s32 id, s32 h, s32 room, f32* v, s32 c);
     u8 Talk_IsFinished(s32 a, s32 h);
-    u8 Msg_StepMessageWindow(s32 a);
-    u8 fn_80384C58(s32 a, s32 h);
+    u8 Talk_PollMessageDone(s32 a);
+    u8 Talk_TryEndInteraction(s32 a, s32 h);
     s32 Actor_FindPlayerInRange(u8* self, f32* pos, f32 speed);
-    u8 fn_8023077C(void);
+    u8 Players_TryHoldAll(void);
     u8 AnmSeqCtrl_IsEndStop(void* anim);
     void* GetActorPool(void);
-    void fn_80230534(s32);
+    void Players_SetAllHoldMode(s32);
     void fn_80138B7C(void* p);
     void PlayMenuSound(void* p, u32 a, s32 b);
     extern f32 lbl_8053FC5C;
@@ -591,14 +591,14 @@ extern "C" void fn_8021923C(u8* self) {
         break;
     case 1:
         PlayerMgr_OfferInteraction(*(s32*)(self + 0x2b8), *(s32*)(self + 4), *(s32*)(self + 0x198), 0, 0);
-        if (!Msg_StepMessageWindow(*(s32*)(self + 0x2b8))) break;
-        if (!fn_80384C58(*(s32*)(self + 0x2b8), *(s32*)(self + 0x198))) break;
+        if (!Talk_PollMessageDone(*(s32*)(self + 0x2b8))) break;
+        if (!Talk_TryEndInteraction(*(s32*)(self + 0x2b8), *(s32*)(self + 0x198))) break;
         Kepo_SetState(self, 4);
         break;
     case 2:
         *(s32*)(self + 0x2b8) = Actor_FindPlayerInRange(self, (f32*)(self + 0xc), 16.0f * *(f32*)(self + 0x2ac));
         if (*(s32*)(self + 0x2b8) < 0) break;
-        if (!fn_8023077C()) break;
+        if (!Players_TryHoldAll()) break;
         if (*(s32*)(self + 0x2b4) == 0) {
             Kepo_SetState(self, 4);
         } else if (*(s32*)(self + 0x2b4) == 3) {
@@ -682,8 +682,8 @@ extern "C" void fn_8021923C(u8* self) {
         break;
     case 9:
         PlayerMgr_OfferInteraction(*(s32*)(self + 0x2b8), *(s32*)(self + 4), *(s32*)(self + 0x198), 0, 0);
-        if (!Msg_StepMessageWindow(*(s32*)(self + 0x2b8))) break;
-        if (!fn_80384C58(*(s32*)(self + 0x2b8), *(s32*)(self + 0x198))) break;
+        if (!Talk_PollMessageDone(*(s32*)(self + 0x2b8))) break;
+        if (!Talk_TryEndInteraction(*(s32*)(self + 0x2b8), *(s32*)(self + 0x198))) break;
         if (*(u32*)(self + 0x230) & 0x10000) {
             n = Game_CountActivePlayers(gGameContext);
             for(s32 player=0;player<n;player++) {
@@ -691,7 +691,7 @@ extern "C" void fn_8021923C(u8* self) {
                 SetPlayerPoseAtPosition(player,GetPlayerPosition(player),0x3d,0xff,-0x80,-0x80,1);
             }
         }
-        fn_80230534(0);
+        Players_SetAllHoldMode(0);
         if (*(u32*)(self + 0x230) & 0x4000) {
             Kepo_SetState(self, 0xa);
         } else {

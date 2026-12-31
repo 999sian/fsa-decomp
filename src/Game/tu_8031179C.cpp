@@ -14,7 +14,7 @@ extern "C" u16 getMapTileId(f32*, s32);
 extern "C" u8 Msg_TryShowForPlayer(s32, s32, void*, s32, void*, s32);
 extern "C" u8 Talk_IsFinished(s32, void*);
 extern "C" void PlayMenuSound(void*, s32, s32);
-extern "C" void fn_802A3948(void*, void*, s32, s32, s32);
+extern "C" void Map_SetTileAndSetFlagAtPosition(void*, void*, s32, s32, s32);
 extern "C" const f32 lbl_805417B8;
 extern "C" const f32 lbl_805417BC;
 extern "C" const f32 lbl_805417C0;
@@ -227,7 +227,7 @@ searchDone:
         if ((u8)isRoomSwitchSet(GetAreaManager(),0x14)==0) {
             fn_8031179C(((u8*)actor));
         } else if (((u8*)actor)[0x25a]==0) {
-            fn_802A3948(lbl_8053AC98,((u8*)actor)+0x240,0,0,0x7a);
+            Map_SetTileAndSetFlagAtPosition(lbl_8053AC98,((u8*)actor)+0x240,0,0,0x7a);
             PlayMenuSound(gSoundMgr,3,-1);
             ((u8*)actor)[0x25a]=1;
         }
@@ -284,7 +284,7 @@ extern "C" Actor* fn_803122F8(Actor* p, s16 n) {
 extern "C" void* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void*, s32);
 extern "C" void setRoomSwitch(void*, s32, s32, s32);
-extern "C" void fn_802A3948(void*, void*, s32, s32, s32);
+extern "C" void Map_SetTileAndSetFlagAtPosition(void*, void*, s32, s32, s32);
 extern "C" void* lbl_8053AC98;
 extern "C" const f32 lbl_805417E4;
 extern "C" void fn_80312358(Actor* p) {
@@ -307,7 +307,7 @@ extern "C" void fn_80312358(Actor* p) {
     base = GetAreaManager();
     if ((u8)isRoomSwitchSet(base, 0x14) != 0) {
         base = GetAreaManager();
-        fn_802A3948(lbl_8053AC98, (u8*)base + 0x13280, 0, 0, 0x7a);
+        Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, (u8*)base + 0x13280, 0, 0, 0x7a);
     } else {
         base = GetAreaManager();
         setRoomSwitch(base, 0x15, 0, 0xff);

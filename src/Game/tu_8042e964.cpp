@@ -51,7 +51,7 @@ struct T8042EB14 {
 
 extern "C" {
 void PaneState_MoveFromCenter(void* p, f32 x, f32 y);
-u8 fn_80402940(void* p, int a, f32 x, f32 y, int b);
+u8 PaneState_SlideY(void* p, int a, f32 x, f32 y, int b);
 void PaneState_FadeAlpha(void* p, int a, int b, int c);
 void Graphics_SetOrthoPort(void* p);
 f32 FormatMessageAndMeasure(char* s, s32 a, s32 b, s32 c, s32 d);
@@ -97,7 +97,7 @@ void fn_8042EB98(T8042EB14* self) {
 
 BOOL fn_8042EBEC(T8042EB14* self) {
     if (self->active) {
-        u8 r = fn_80402940(self->anim, 0xa, 0.0f, -480.0f, 0);
+        u8 r = PaneState_SlideY(self->anim, 0xa, 0.0f, -480.0f, 0);
         PaneState_FadeAlpha(self->alpha, 0xa, self->alpha->f28, 0);
         if (!r) {
             return FALSE;
@@ -463,7 +463,7 @@ f32 fn_80430518(void* self, u8 type, s32 count, f32 scale) {
 }
 #pragma pop
 
-void fn_804310BC(T80431_Owner* self) {
+void MsgWindow_ResetTimer(T80431_Owner* self) {
     self->timer = 0;
     self->active = 0;
 }
@@ -557,7 +557,7 @@ void fn_804316EC(T80431_Owner* self) {
 
 BOOL fn_80431740(T80431_Owner* self) {
     if (self->active) {
-        if (!fn_80402940(self->anim, 0xa, 0.0f, 480.0f, 0)) {
+        if (!PaneState_SlideY(self->anim, 0xa, 0.0f, 480.0f, 0)) {
             return FALSE;
         }
         self->timer = 0;

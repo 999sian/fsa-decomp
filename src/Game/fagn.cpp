@@ -1,5 +1,5 @@
 // Functions imported from EverydaySimpleDev/FSA-Decomp (CC0).
-// TU 80184040-80184D64 (FAGN). Remaining functions are not yet decompiled.
+// TU 80184040-80184D64 (FAGN).
 #pragma auto_inline off
 #include "Game/RegionalOffsets.h"
 #include "types.h"
@@ -8,7 +8,64 @@
 // from src/Game/fn_80184040_dtor.cpp
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
-extern void* lbl_804A1888[];
+extern "C" {
+void* fn_80184040(void* this_, s16 freeFlag);
+void fn_801840A0(char* this_);
+void fn_801840E0(char* this_);
+void fn_80184A14(void* this_);
+void fn_80184A50(char* this_);
+void v02__5ActorFv();
+void v05__5ActorFv();
+void v07__5ActorFv();
+void v08__5ActorFv();
+void v09__5ActorFv();
+void v10__5ActorFUlUl();
+void v11__5ActorFv();
+void v12__5ActorFv();
+void v13__5ActorFv();
+void v14__5ActorFv();
+void v15__5ActorFv();
+void v16__5ActorFv();
+void v17__5ActorFiPf();
+void v18__5ActorFiPf();
+}
+
+s32 lbl_804A1808[] = {
+    0, 1, 0, 2,
+    3, 4, 3, 5,
+    6, 7, 8, 7,
+    10, 9, 11, 9,
+};
+s32 lbl_804A1848[] = {
+    4, 9, 4, 9,
+    4, 9, 4, 9,
+    9, 4, 9, 4,
+    9, 4, 9, 4,
+};
+
+void* lbl_804A1888[] = {
+    0,
+    0,
+    (void*)fn_80184040,
+    (void*)fn_80184A50,
+    (void*)v02__5ActorFv,
+    (void*)fn_801840E0,
+    (void*)fn_80184A14,
+    (void*)v05__5ActorFv,
+    (void*)fn_801840A0,
+    (void*)v07__5ActorFv,
+    (void*)v08__5ActorFv,
+    (void*)v09__5ActorFv,
+    (void*)v10__5ActorFUlUl,
+    (void*)v11__5ActorFv,
+    (void*)v12__5ActorFv,
+    (void*)v13__5ActorFv,
+    (void*)v14__5ActorFv,
+    (void*)v15__5ActorFv,
+    (void*)v16__5ActorFv,
+    (void*)v17__5ActorFiPf,
+    (void*)v18__5ActorFiPf,
+};
 
 extern "C" void* fn_80184040(void* this_, s16 freeFlag) {
     if (this_ != 0) {
@@ -50,21 +107,17 @@ struct FagnRandom {
 struct FagnGame { u8 pad[GAME_RNG_SEED]; FagnRandom rnd; };
 extern FagnGame* gGameContext;
 
-// FAGN init (vtable slot 1)
-
-
 extern "C" s32 fn_801F3D94(void* self, s32 a);
 extern "C" u8 fn_801F305C(void* self);
 extern "C" u8 Actor_ResolveTerrainCollision(void* self, void* a, u8 b);
 extern "C" void ApproachClamped(f32* v, f32 target, f32 rate, f32 step);
 extern "C" u8 Actor_HitOverlappingPlayers(void* self, s32 a, s32 holder, s32 b);
 extern "C" void Actor_FindNearestPlayer(void* self, s32 room, s16* ang, s32* dir, f32* dist, s32* player, s32 b, s32 c);
-extern "C" u16 Map_GetTerrainAtPosition(JGeometry::TVec2<f32>* pos, s32 room);
+struct FagnPoint { f32 x, y; };
+extern "C" u16 Map_GetTerrainAtPosition(FagnPoint* pos, s32 room);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32 idx);
 extern "C" u8 Actor_SweepTerrainCollision(void* self, s32 room, void* pos, void* target, void* box, s32 a, s32 b, s32 c);
 extern "C" void Actor_PlaySound(void* self, u32 se, s32 b);
-extern const s32 lbl_804A1808[];
-extern const s32 lbl_804A1848[];
 
 static inline void fagnFall(char* this_) {
     *(s32*)(this_ + 0xbc) = 2;
@@ -104,7 +157,7 @@ static inline void fagnSetDir(char* this_, f32 a, f32 b) {
 
 static inline f32 fagnAbs(f32 x) { return __fabs(x); }
 
-// FAGN update (vtable slot 5). Near-match (99%): LCG temp regs and jump-case float regs differ.
+// FAGN update (vtable slot 3).
 extern "C" void fn_801840E0(char* this_) {
     f32 px, py, bx0, by0, bx1, by1;
     bx0 = *(f32*)(this_ + 0x80);
@@ -136,7 +189,7 @@ extern "C" void fn_801840E0(char* this_) {
     bx1 += px;
     by0 += py;
     by1 += py;
-    JGeometry::TVec2<f32> c;
+    FagnPoint c;
     c.x = 0.5f * (bx0 - bx1) + bx1;
     c.y = 0.5f * (by0 - by1) + by1;
     u16 ground = Map_GetTerrainAtPosition(&c, *(s32*)(this_ + 0x4));
@@ -332,6 +385,7 @@ extern "C" void fn_80184A14(void* this_) {
     v04__5ActorFv(this_);
 }
 
+// FAGN init (vtable slot 1)
 extern "C" void fn_80184A50(char* this_) {
     *(f32*)(this_ + 0x60) = -8.0f;
     *(f32*)(this_ + 0x64) = -8.0f;
@@ -364,4 +418,5 @@ extern "C" void fn_80184A50(char* this_) {
     *(s32*)(this_ + 0x230) = 0;
 }
 
+// __sinit_fagn_cpp initializes the nine shared JAS pools and registers their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

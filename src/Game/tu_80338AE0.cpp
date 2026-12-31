@@ -24,7 +24,7 @@ extern "C" u8 Player_IsEnabled(s32);
 extern "C" u8 Player_IsBeingCarried(s32);
 extern "C" u8 fn_8023561C(s32);
 extern "C" u8 fn_80236B50(s32);
-extern "C" u8 fn_8023077C();
+extern "C" u8 Players_TryHoldAll();
 extern "C" s32 fn_8022E970(s32);
 extern "C" u8 fn_80234A88(s32);
 extern "C" void SetPlayerFormation(s32,s32,s32);
@@ -35,7 +35,7 @@ extern "C" void SetPlayerPoseAtPosition(s32,void*,s32,u8,s8,s8,s32);
 extern "C" void ApproachClamped(void*,f32,f32,f32);
 extern "C" void* GetAreaManager();
 extern "C" void AreaManager_SetDestination(void*,s32,s32);
-extern "C" void fn_80136798(void*,s32,s32);
+extern "C" void GameContext_RequestStateChange(void*,s32,s32);
 extern "C" u32 SpawnParticleEffect(u32, void*, s32, s32, s32, s32, s32, s32, f32);
 inline void stopWarpEmitter(JPABaseEmitter*& e) {
     if (e != 0) { e->becomeInvalidEmitter(); e = 0; }
@@ -50,7 +50,7 @@ extern "C" void fn_80338AE0(void) {
 }
 
 extern "C" void Actor_PlaySound(void* obj, u32 a, u32 b);
-extern "C" u8 fn_80230188(s32 i);
+extern "C" u8 Players_GetField_0x454(s32 i);
 extern "C" void* GetPlayerPosition(s32 i);
 inline void sortWarpPlayers(s32* order) {
     s32* cur;
@@ -95,7 +95,7 @@ extern "C" void fn_80338AE4(WarpActor* p) {
         settings[0xc]=alpha;
     }
     for(s32 j=0;j<4;j++) {
-        if(fn_80230188(j) && (S32(actor,0x230)==2 || S32(actor,0x230)==3)) {
+        if(Players_GetField_0x454(j) && (S32(actor,0x230)==2 || S32(actor,0x230)==3)) {
             firstPos = *(JGeometry::TVec3<f32>*)GetPlayerPosition(j);
             if(S32(actor,0x230)!=1) {
                 firstPos += V3(actor,0x3c);
@@ -129,7 +129,7 @@ extern "C" void fn_80338AE4(WarpActor* p) {
                 } else stopWarpEmitter(actor->emitters[i]);
             }
         }
-        if(S32(actor,0x234)>=4 && fn_8023077C()) {
+        if(S32(actor,0x234)>=4 && Players_TryHoldAll()) {
             for(s32 i=0;i<4;i++) {
                 activatePos = *(JGeometry::TVec3<f32>*)GetPlayerPosition(i);
                 if(fn_8022E970(i)>1 && fn_80234A88(i)) {
@@ -191,7 +191,7 @@ extern "C" void fn_80338AE4(WarpActor* p) {
         S32(actor,0x244)--;
         if(S32(actor,0x244)<=0) {
             AreaManager_SetDestination(GetAreaManager(),S32(actor,0x238),S32(actor,0x23c));
-            fn_80136798(gGameContext,15,0);
+            GameContext_RequestStateChange(gGameContext,15,0);
             stopWarpEmitter(EMIT(actor,0x264));
             stopWarpEmitter(EMIT(actor,0x268));
             for(s32 i=0;i<4;i++) stopWarpEmitter(actor->emitters[i]);

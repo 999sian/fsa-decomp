@@ -381,4 +381,5 @@ extern "C" void fn_80103F9C(void* this_) {
     }
 }
 
-#include "JSystem/JAudio/JASFakeMatchFSA.h"
+// Generate __sinit_TWEV_80103348_cpp to initialize the shared audio pools and register their destructors.
+#include "Game/SinitPoolChain.h"

@@ -489,4 +489,5 @@ extern "C" void fn_801D72C0(Tu6CECGroup* g, Tu6CECVec p) {
     g->mState = BGBL_LAUNCHED;
 }
 
+// The compiler generates __sinit here to initialize nine JAudio pools and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

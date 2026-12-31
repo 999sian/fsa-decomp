@@ -72,7 +72,7 @@ extern "C" void* __dt__14Fn801D30B8BaseFv(ProjectileBaseActor* this_, s16 freeFl
 extern "C" s32 fn_801CF0F4(void* this_);
 extern "C" void Actor_DrawSprite(void* actor, void* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void Actor_PlaySound(void* this_, u32 id, u32 c);
-extern "C" void fn_801CB538(u32 id, void* pos, u32 a, u32 b);
+extern "C" void SpawnHitEffect117And118(u32 id, void* pos, u32 a, u32 b);
 extern "C" u8* GetAreaManager(void);
 extern "C" u8 fn_801F2A10(void* this_, s32 a, s32 b, u32 c, u32 d);
 extern "C" u8 Actor_HitOverlappingPlayers(void* this_, u32 a, s32 b, u32 c);
@@ -108,7 +108,7 @@ extern "C" void fn_801D2E70(ProjectileBaseActor* this_) {
         this_->mImpactTimer--;
         if (this_->mImpactTimer == 0) {
             Actor_PlaySound(this_, 0x400d1, 0);
-            fn_801CB538(this_->mRoomId, &this_->mPos, 0, 0);
+            SpawnHitEffect117And118(this_->mRoomId, &this_->mPos, 0, 0);
             this_->mActiveFlag = 0;
         }
     } else {
@@ -170,4 +170,5 @@ extern "C" void* fn_801D30B8(ProjectileBaseActor* this_) {
     return this_;
 }
 
+// Construct the nine JAS memory pools once and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

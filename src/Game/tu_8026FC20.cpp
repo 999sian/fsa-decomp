@@ -59,7 +59,7 @@ void* ActorPool_GetByHandle(void* mgr, s32 id);
 bool fn_8025F418(char*);
 void fn_80231194(s32);
 extern char* gGameContext;
-bool fn_8025F448(void);
+bool Player_HasCarryAttachment(void);
 void fn_8025FEDC(char*);
 void fn_8025F698(char*, s32);
 void fn_8024EFF8(char*, s32);
@@ -721,7 +721,7 @@ void fn_8027057C(char* player) {
         }
     } else {
         u8 stage7 = isStage7();
-        if (stage7 && U8(gGameContext, 0x7f) != 0 && U8(gGameContext, 0x7e) != 0 && !((u8(*)(char*))fn_8025F448)(player) &&
+        if (stage7 && U8(gGameContext, 0x7f) != 0 && U8(gGameContext, 0x7e) != 0 && !((u8(*)(char*))Player_HasCarryAttachment)(player) &&
             !fn_80239D38() && S32(player, 0x494) > 0) {
             S32(player, 0x494)--;
             if (S32(player, 0x494) == 0) {
@@ -779,7 +779,7 @@ u8 Player_CanRequestState(char*, s32);
 u8 fn_80240B5C(char*);
 u8 fn_80241498(char*);
 void fn_8024E500(char*);
-u8 fn_80240670(char*);
+u8 Player_ShouldResolveLink(char*);
 u8 fn_80240B70(char*);
 void fn_80236468(s32, s32);
 s32 fn_8024189C(char*);
@@ -881,7 +881,7 @@ bool Player_TakeHit(char* p_, s32 id, s32 n_, Vec2f* pt, s32 action) {
     }
     if (action != 0x11 && !(action == 0x12 || action == 0x13)) {
         if (action == 0xd || action == 0xe || action == 0xf) {
-            if (fn_80240670(p)) {
+            if (Player_ShouldResolveLink(p)) {
                 return false;
             }
         } else if ((u8)isHitBusy(p)) {
@@ -1318,47 +1318,48 @@ inline f32* roomOffset(s32 room) {
     char* r = GetAreaManager();
     return room < 8 ? (f32*)(r + 0xcc) : (f32*)(r + 0xdc);
 }
-u8 fn_80245938(char*);
+u8 Player_IsRTriggered(char*);
 u8 fn_8025F2CC(char*);
 u8 Player_CanRequestState(char*, s32);
-bool fn_80272E98(char* p, const JGeometry::TBox2<f32>* box, s32 room) {
-    if (room != S32(p, 0x3b4)) {
-        return 0;
+// Check whether the player can enter state 17 while touching the box in room coordinates.
+bool Player_CanRequestState17InBox(char* player, const JGeometry::TBox2<f32>* box, s32 room) {
+    if (room != S32(player, AREA_CHECK_ROOM)) {
+        return false;
     }
-    if (F32(p, 0x10) > 0.0f) {
-        return 0;
+    if (F32(player, AREA_CHECK_POSITION_Z) > 0.0f) {
+        return false;
     }
-    if (!fn_80245938(p)) {
-        return 0;
+    if (!Player_IsRTriggered(player)) {
+        return false;
     }
-    if (!fn_8025F2CC(p)) {
-        return 0;
+    if (!fn_8025F2CC(player)) {
+        return false;
     }
-    if (!fn_802413F0(p)) {
-        return 0;
+    if (!fn_802413F0(player)) {
+        return false;
     }
-    if (!Player_CanRequestState(p, 0x11)) {
-        return 0;
+    if (!Player_CanRequestState(player, PLAYER_STATE_17)) {
+        return false;
     }
-    JGeometry::TBox2<f32> b(*box);
-    f32* o = roomOffset(room);
-    JGeometry::TVec2<f32> n;
-    n.x = -o[0];
-    n.y = -o[1];
-    b.addPos(n);
-    JGeometry::TBox2<f32> m(*(JGeometry::TBox2<f32>*)(p + 0x4d0));
-    f32* o2 = roomOffset(S32(p, 0x3b4));
-    JGeometry::TVec2<f32> n2;
-    n2.x = -o2[0];
-    n2.y = -o2[1];
-    m.addPos(n2);
-    m.i.setMax(b.i);
-    m.f.setMin(b.f);
-    bool r = 0;
-    if (m.f.x >= m.i.x && m.f.y >= m.i.y) {
-        r = 1;
+    JGeometry::TBox2<f32> area(*box);
+    f32* areaOrigin = roomOffset(room);
+    JGeometry::TVec2<f32> areaShift;
+    areaShift.x = -areaOrigin[0];
+    areaShift.y = -areaOrigin[1];
+    area.addPos(areaShift);
+    JGeometry::TBox2<f32> overlap(*(JGeometry::TBox2<f32>*)(player + AREA_CHECK_PLAYER_BOX));
+    f32* playerOrigin = roomOffset(S32(player, AREA_CHECK_ROOM));
+    JGeometry::TVec2<f32> playerShift;
+    playerShift.x = -playerOrigin[0];
+    playerShift.y = -playerOrigin[1];
+    overlap.addPos(playerShift);
+    overlap.i.setMax(area.i);
+    overlap.f.setMin(area.f);
+    bool intersects = false;
+    if (overlap.f.x >= overlap.i.x && overlap.f.y >= overlap.i.y) {
+        intersects = true;
     }
-    return r;
+    return intersects;
 }
 extern "C" u8 fn_8025F590(char*);
 extern "C" u8 Player_GetField_0x454(char*);
@@ -2469,7 +2470,7 @@ void fn_80277EBC(char* p) {
 
 extern "C" {
 s32 fn_80241920(char*);
-s32 fn_80236228(s32);
+s32 Players_GetForceGems(s32);
 s32 Game_CountActivePlayers(void*);
 s32 fn_801F6718(void*, s32, s32, void*, s32, s32);
 void* Player_CheckPadButtons(char*, s32);
@@ -2514,7 +2515,7 @@ inline bool hitInMask(char* p) {
 void fn_80277F98(char* p) {
     u16 g = getMapCellType(p + 8, PTR(p, 0x3b4));
     s32 h;
-    if (S32(gGameContext, 0x4c) != 0xb && U8(p, 0xcfc) == 1 && !((u8(*)(char*))fn_8025F448)(p)) {
+    if (S32(gGameContext, 0x4c) != 0xb && U8(p, 0xcfc) == 1 && !((u8(*)(char*))Player_HasCarryAttachment)(p)) {
         if (g == 3 || g == 0xe || g == 0x3a) {
             SpawnParticleEffect(PTR(p, 0x3b4), p + 0x8, 0x503, 1, 1, 0, 0, 1, lbl_80540288);
             if (S32(p, 0x3b4) < 8) {
@@ -2533,7 +2534,7 @@ void fn_80277F98(char* p) {
             SpawnParticleEffect(PTR(p, 0x3b4), p + 0x8, 0x503, 1, 1, 0, 0, 1, lbl_80540288);
         }
     }
-    if (U8(gGameContext, 0x7e) == 0 && !fn_80240670(p)) {
+    if (U8(gGameContext, 0x7e) == 0 && !Player_ShouldResolveLink(p)) {
         s32 no = S32(p, 0x4);
         char* cam = *(char**)(gGraphicsMgr + 0x24);
         if (U8(cam, 0x7f5) == 0) {
@@ -2576,7 +2577,7 @@ void fn_80277F98(char* p) {
             }
         }
     } else {
-        if (((u8(*)(char*))fn_8025F448)(p)) {
+        if (((u8(*)(char*))Player_HasCarryAttachment)(p)) {
             S32(p, 0x494) = 0;
             U8(p, 0x498) = 0;
         } else if (U8(p, 0x499) == 0 && U8(p, 0xd2d) == 0 && S32(p, 0x494) == 0) {
@@ -2585,7 +2586,7 @@ void fn_80277F98(char* p) {
                 s32 cnt = 1;
                 for (s32 i = 0; i < 4; i++) {
                     if ((U8(gGameContext, 0x82) & (u8)(1 << i)) && !Player_IsInSameGroup(p, i)) {
-                        s32 m = fn_80236228(i);
+                        s32 m = Players_GetForceGems(i);
                         if (fn_80241920(p) < m) {
                             cnt++;
                         }
@@ -2633,7 +2634,7 @@ void fn_80277F98(char* p) {
         h = S32(p, 0x49c);
         if (h >= 0) {
             char* a = (char*)ActorPool_GetByHandle(GetActorPool(), h);
-            if (a != NULL && ((u8(*)(char*))fn_8025F448)(p)) {
+            if (a != NULL && ((u8(*)(char*))Player_HasCarryAttachment)(p)) {
                 U8(a, 0x11c) = 0;
             }
         }
@@ -2834,7 +2835,7 @@ void fn_80277F98(char* p) {
 }
 
 void fn_802790C0(char* p) {
-    if (fn_8025F448() && !fn_8025F418(p)) {
+    if (Player_HasCarryAttachment() && !fn_8025F418(p)) {
         fn_8025FEDC(p);
     }
     fn_8025F698(p, 0);

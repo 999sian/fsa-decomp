@@ -168,7 +168,7 @@ extern "C" u8 fn_80233DA4(s32);
 extern "C" u8 Player_IsEnabled(s32);
 extern "C" u8 fn_80239C00(s32,void*,s32);
 extern "C" u8 TryPlayerPickUpActor(s32,s32,s32,s32);
-extern "C" u8 fn_80230188(s32);
+extern "C" u8 Players_GetField_0x454(s32);
 extern "C" u8 fn_8022D75C(s32);
 extern "C" void* fn_8022C52C(s32,s32);
 extern "C" Vec* GetPlayerPos(void*);
@@ -275,7 +275,7 @@ extern "C" void fn_8030EDBC(SmriActor* p) {
  if(!(u8)Actor_ResolveTerrainCollision(p,0,0)){
  p->timer--;if(p->timer>0)break;
  s32 player=fn_80239040(p->field_198);
- if(player>=0 && !fn_80230188(player)&&!fn_8022D75C(player)&&fn_8022C52C(player,lbl_80471398[p->direction])){
+ if(player>=0 && !Players_GetField_0x454(player)&&!fn_8022D75C(player)&&fn_8022C52C(player,lbl_80471398[p->direction])){
  p->timer=1;break;
  }}
  p->field_3C.x=lbl_8054173C;p->field_3C.y=lbl_8054173C;p->field_3C.z=lbl_8054173C;p->state=2;p->timer=0;p->tick=0;

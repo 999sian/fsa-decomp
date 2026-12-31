@@ -4,13 +4,13 @@
 extern s32 gGameContext;
 extern s32 gGraphicsMgr;
 extern "C" void AreaManager_SetDestination(s32, s32, s32);
-extern "C" void fn_80136798(s32, s32, s32);
+extern "C" void GameContext_RequestStateChange(s32, s32, s32);
 extern "C" void GetDemoState(void);
 extern "C" void DemoState_ResumeClock(void);
 extern "C" s32 GetAreaManager(void);
 extern "C" s32 getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119468(s32, s32, s32);
-extern "C" u8 Msg_StepMessageWindow(s32);
+extern "C" u8 Talk_PollMessageDone(s32);
 extern "C" void Talk_TryFinish(s32);
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JUtility/JUTVideo.h"
@@ -70,7 +70,7 @@ extern "C" u8 fn_8038BD08(s32, s32, u32, JGeometry::TVec3<f32>*, s32);
 extern "C" void GetDemoState();
 extern "C" void DemoState_PauseClock();
 extern "C" void DemoState_ResumeClock();
-extern "C" u8 Msg_StepMessageWindow(s32);
+extern "C" u8 Talk_PollMessageDone(s32);
 extern "C" void Talk_TryFinish(s32);
 extern s32 lbl_804650C8[];
 extern const u8 lbl_8053CB60[4];
@@ -79,7 +79,7 @@ extern "C" f32 lbl_8053CB90;
 extern "C" void Players_RegisterArea(void*, u32, u32);
 // Steps the view position (+0x238..) and half-height (+0x248) toward the target for the current
 // phase (+0x230), hands the resulting view rectangle to the global camera object, and returns
-// whether the camera has reached the view position (distance < 0.05).
+// whether the camera has reached the view position (distance < 0.1).
 extern "C" u8 fn_8012A5EC(void* this_)
 {
     u8* p = (u8*)this_;
@@ -230,7 +230,7 @@ extern "C" void fn_8012A9A0__4DMTWFv(char* this_) {
     fn_8012A5EC(this_);
     if (*(u8*)(this_ + DMTW_SKIPPED) == 0) {
         PlayerMgr_OfferInteraction(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
-        if (Msg_StepMessageWindow(0)) {
+        if (Talk_PollMessageDone(0)) {
             Talk_TryFinish(0);
             *(s32*)(this_ + 0x250) = 0x28;
             this_[DMTW_SKIPPED] = 1;
@@ -242,7 +242,7 @@ extern "C" void fn_8012A9A0__4DMTWFv(char* this_) {
         mgr[0x17a] = 1;
         mgr[0x179] = 0;
         AreaManager_SetDestination(GetAreaManager(), 0, 0);
-        fn_80136798(gGameContext, 0xd, 0);
+        GameContext_RequestStateChange(gGameContext, 0xd, 0);
         fn_80119468(getInstance__10ScreenFadeFv(), 0, 1);
         *(s32*)(this_ + 0x230) += 1;
     }
@@ -398,7 +398,7 @@ extern "C" void fn_8012AA84__4DMTWFv(u8* actor)
 extern "C" void fn_8012B02C__4DMTWFv(char* this_) {
     fn_8012A5EC(this_);
     PlayerMgr_OfferInteraction(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
-    if (Msg_StepMessageWindow(0)) {
+    if (Talk_PollMessageDone(0)) {
         Talk_TryFinish(0);
         GetDemoState();
         DemoState_ResumeClock();
@@ -639,7 +639,7 @@ extern "C" void fn_8012BC40__4DMTWFv(char* this_) {
 extern "C" void fn_8012BE2C__4DMTWFv(char* this_) {
     fn_8012A5EC(this_);
     PlayerMgr_OfferInteraction(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
-    if (Msg_StepMessageWindow(0)) {
+    if (Talk_PollMessageDone(0)) {
         Talk_TryFinish(0);
         GetDemoState();
         DemoState_ResumeClock();
@@ -734,15 +734,15 @@ extern "C" f32 lbl_8053CB68;
 extern "C" f32 lbl_8053CB8C;
 extern "C" f32 lbl_8053CBF0;
 extern "C" f32 lbl_8053CBF4;
-extern "C" s32 fn_80230188(s32 idx);
+extern "C" s32 Players_GetField_0x454(s32 idx);
 extern "C" u8 fn_802300EC(s32 idx);
 extern "C" void fn_8023EE28(s32 idx);
-extern "C" void fn_8023077C(void);
+extern "C" void Players_TryHoldAll(void);
 extern "C" void SetPlayerPoseAtPosition(s32 idx, void* vec, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_8012C334__4DMTWFv(char* this_) {
     s32 i;
     for (i = 0; i < 4; i++) {
-        if ((u8)fn_80230188(i) != 0) {
+        if ((u8)Players_GetField_0x454(i) != 0) {
             return;
         }
         if (fn_802300EC(i) == 0) {
@@ -759,7 +759,7 @@ extern "C" void fn_8012C334__4DMTWFv(char* this_) {
         *(JGeometry::TVec3<f32>*)(this_ + DMTW_PLAYER_POS + i * 0xc) = startPos[i];
         fn_8023EE28(i);
     }
-    fn_8023077C();
+    Players_TryHoldAll();
     *(s32*)(this_ + DMTW_BASE_FRAME) = 0x18;
     *(s32*)(this_ + DMTW_FRAME) = 0;
     *(s32*)(this_ + DMTW_FRAME_TIMER) = 6;
@@ -794,7 +794,7 @@ extern "C" void* fn_8012C4F8(char* this_, s16 freeFlag) {
 extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, s32 a, s32 b, f32 s0, f32 s1);
 extern "C" const char lbl_804650E0[];
 extern "C" f32 lbl_8053CB90;
-extern "C" s32 fn_80230188(s32);
+extern "C" s32 Players_GetField_0x454(s32);
 extern "C" void SetPlayerPoseAtPosition(s32, void*, s32, s32, s32, s32, s32);
 extern "C" void fn_8012C638(char* this_) {
     Vec saved;
@@ -808,7 +808,7 @@ extern "C" void fn_8012C638(char* this_) {
     }
     if (*(s32*)(this_ + 0x230) > 0) {
         for (j = 0; j < 4; j++) {
-            if ((u8)fn_80230188(j)) {
+            if ((u8)Players_GetField_0x454(j)) {
                 SetPlayerPoseAtPosition(j, this_ + DMTW_PLAYER_POS + j * 0xc, *(s32*)(this_ + DMTW_BASE_FRAME) + *(s32*)(this_ + DMTW_FRAME), 0xff, -0x80, -0x80, 1);
             }
         }

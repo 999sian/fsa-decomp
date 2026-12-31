@@ -63,7 +63,7 @@ static inline bool fn_8030C058_add(u8* p, f32 x, f32 y) {
     return ret;
 }
 
-extern "C" u8 fn_8030C058(u8* p, f32* v) {
+extern "C" u8 Camera_AddFocusBox(u8* p, f32* v) {
     bool ret = false;
     if (*(s32*)(p + 0x7f0) + 1 < 0x80 && fn_8030C058_in(p, v) && fn_8030C058_inY(p, v + 2)) {
         fn_8030C058_add(p, v[0], v[1]);
@@ -97,7 +97,7 @@ extern "C" u8 Camera_AddFocusPoint(u8* p, f32* v) {
 
 #pragma opt_common_subs off
 #pragma opt_strength_reduction off
-extern "C" bool fn_8030C2A8(u8* p, s32 r4) {
+extern "C" bool Camera_IsPointInsideInsetViewport(u8* p, s32 r4) {
     f32 pos[3];
     Camera_ProjectToScreen(p, r4, 1, 0, pos);
     return pos[0] >= (f32)(u32)(*(u32*)(p + 0x144) + 0xe) && pos[0] < (f32)(u32)(*(u32*)(p + 0x14c) - 0xe) &&

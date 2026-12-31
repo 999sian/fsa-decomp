@@ -10,6 +10,8 @@ extern "C" void Actor_PlaySound(Actor*, u32, s32);
 extern void* gGameContext;
 extern const f32 kCrgnTen;
 extern const f32 kCrgnItemModeThreshold;
+
+// MWCC generates __sinit_CRGN_801291A0_cpp here to initialize the nine shared JAS pools and register their destructors.
 #include "Game/SinitPoolChain.h"
 
 extern "C" char lbl_8049E5B8[];

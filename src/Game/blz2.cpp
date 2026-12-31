@@ -1,6 +1,7 @@
 // TU 0x802e4c74-0x802e5c44 (actor BLZ2).
 // Function bodies from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
 #include "Game/esd/types.h"
+#include "Game/Blz2.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JGeometry/Box.h"
 extern "C" f32 lbl_80541210;
@@ -370,49 +371,51 @@ extern "C" void fn_802E4D60(Blz2Obj* self) {
 }
 
 
-extern "C" void fn_802E57E0(u8* self) {
-    u32 i;
-    s32 j;
-    s32 n;
-    *(s32*)(self + 0x2f4) = ((*(u32*)(self + 0x90) >> 22) & 0x1f) + 1;
-    *(s32*)(self + 0x2f8) = ((*(u32*)(self + 0x90) >> 17) & 0x1f) + 1;
-    *(s32*)(self + 0x2fc) = *(u32*)(self + 0x90) & 0xf;
-    *(s32*)(self + 0x300) = (*(u32*)(self + 0x90) >> 4) & 1;
-    *(s32*)(self + 0x308) = (*(u32*)(self + 0x90) >> 12) & 0x1f;
-    for (i = 0; i < 16; i++) {
-        ((Blz2Obj*)self)->mA[i] = NULL;
-        ((Blz2Obj*)self)->mB[i] = NULL;
-        ((Blz2Obj*)self)->mC[i] = NULL;
+// Initialize the BLZ2 grid and spawn its effects unless activation requires a trigger.
+extern "C" void Blz2_InitParticleGrid(u8* self) {
+    u32 column;
+    s32 row;
+    s32 cell;
+    Blz2Grid* grid = (Blz2Grid*)(self + BLZ2_GRID);
+    grid->columns = ((*(u32*)(self + BLZ2_SPAWN_PARAM) >> 22) & 0x1f) + 1;
+    grid->rows = ((*(u32*)(self + BLZ2_SPAWN_PARAM) >> 17) & 0x1f) + 1;
+    grid->mode = *(u32*)(self + BLZ2_SPAWN_PARAM) & 0xf;
+    grid->waitForTrigger = (*(u32*)(self + BLZ2_SPAWN_PARAM) >> 4) & 1;
+    grid->roomSwitch = (*(u32*)(self + BLZ2_SPAWN_PARAM) >> 12) & 0x1f;
+    for (column = 0; column < BLZ2_MAX_CELLS; column++) {
+        ((Blz2Obj*)self)->mA[column] = NULL;
+        ((Blz2Obj*)self)->mB[column] = NULL;
+        ((Blz2Obj*)self)->mC[column] = NULL;
     }
-    if (*(s32*)(self + 0x300) == 0) {
-        JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)(self + 0xc));
-        n = 0;
-        for (i = 0; (s32)i < *(s32*)(self + 0x2f4); i++) {
-            for (j = 0; j < *(s32*)(self + 0x2f8); j++) {
-                SpawnParticleEffect(*(s32*)(self + 4), &pos, 1.0f, 0x34c, 0, 0, 0, 0, 1);
-                SpawnParticleEffect(*(s32*)(self + 4), &pos, 1.0f, 0x34d, 0, 0, 0, 0, 1);
-                ((Blz2Obj*)self)->mC[n] = (Blz2Child*)SpawnParticleEffect(*(s32*)(self + 4), &pos, 1.0f, 0x54d, 1, 0, 0, 0, 1);
-                pos.y += 16.0f;
-                n++;
+    if (grid->waitForTrigger == 0) {
+        JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)(self + BLZ2_POSITION));
+        cell = 0;
+        for (column = 0; (s32)column < grid->columns; column++) {
+            for (row = 0; row < grid->rows; row++) {
+                SpawnParticleEffect(*(s32*)(self + BLZ2_ROOM), &pos, 1.0f, 0x34c, 0, 0, 0, 0, 1);
+                SpawnParticleEffect(*(s32*)(self + BLZ2_ROOM), &pos, 1.0f, 0x34d, 0, 0, 0, 0, 1);
+                ((Blz2Obj*)self)->mC[cell] = (Blz2Child*)SpawnParticleEffect(*(s32*)(self + BLZ2_ROOM), &pos, 1.0f, 0x54d, 1, 0, 0, 0, 1);
+                pos.y += (f32)BLZ2_CELL_SIZE;
+                cell++;
             }
-            pos.y = *(f32*)(self + 0x10);
-            pos.x += 16.0f;
+            pos.y = *(f32*)(self + BLZ2_POSITION_Y);
+            pos.x += (f32)BLZ2_CELL_SIZE;
         }
-        *(s32*)(self + 0x2f0) = 2;
-        *(u16*)(self + 0x94) = 1;
+        grid->state = BLZ2_ACTIVE;
+        *(u16*)(self + BLZ2_STATUS) = 1;
     } else {
-        *(s32*)(self + 0x2f0) = 0;
-        *(u16*)(self + 0x94) = 0;
+        grid->state = BLZ2_WAITING;
+        *(u16*)(self + BLZ2_STATUS) = 0;
     }
-    *(f32*)(self + 0x60) = -8.0f;
-    *(f32*)(self + 0x64) = -8.0f;
-    *(f32*)(self + 0x68) = 8.0f;
-    *(f32*)(self + 0x6c) = 8.0f;
-    *(f32*)(self + 0x80) = -7.0f;
-    *(f32*)(self + 0x84) = -7.0f;
-    *(f32*)(self + 0x88) = 7.0f;
-    *(f32*)(self + 0x8c) = 7.0f;
-    *(s32*)(self + 0x114) = 1;
+    ((f32*)(self + BLZ2_HIT_BOX))[0] = -8.0f;
+    ((f32*)(self + BLZ2_HIT_BOX))[1] = -8.0f;
+    ((f32*)(self + BLZ2_HIT_BOX))[2] = 8.0f;
+    ((f32*)(self + BLZ2_HIT_BOX))[3] = 8.0f;
+    ((f32*)(self + BLZ2_BOX_80))[0] = -7.0f;
+    ((f32*)(self + BLZ2_BOX_80))[1] = -7.0f;
+    ((f32*)(self + BLZ2_BOX_80))[2] = 7.0f;
+    ((f32*)(self + BLZ2_BOX_80))[3] = 7.0f;
+    *(s32*)(self + BLZ2_HIT_TYPE) = 1;
 }
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

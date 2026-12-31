@@ -163,4 +163,5 @@ extern "C" void fn_801B69AC(SafuActor* this_) {
     this_->mFlag11F = 1;
 }
 
+// Initialize the nine shared JAS memory pools once and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

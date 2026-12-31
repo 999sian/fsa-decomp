@@ -26,9 +26,11 @@ struct AlceActorList {
 };
 
 // Per actor slot: where it was, a countdown (or its 0x16c word) and whether it's being handled
-static JGeometry::TVec3<f32> sPositions[1024];
-static u32 sWords[1024];
-static u8 sFlags[1024];
+// MWCC constructs the positions before registering the JAS pools in __sinit_ALCE_8019D12C_cpp.
+enum { ALCE_SLOT_COUNT = 1024 };
+static JGeometry::TVec3<f32> sPositions[ALCE_SLOT_COUNT];
+static u32 sWords[ALCE_SLOT_COUNT];
+static u8 sFlags[ALCE_SLOT_COUNT];
 extern u8 lbl_804C1E30[];
 extern "C" void* GetActorPool(void);
 extern "C" f32 Actor_GetEffectScale(void*);
@@ -422,7 +424,7 @@ extern u8 lbl_804C1E30[];
 extern const f32 lbl_8053E440;
 extern "C" void fn_8037AE00(void* p);
 extern "C" void fn_8019DF7C(char* this_) {
-    for (int i = 0; i < 1024; i++) {
+    for (int i = 0; i < ALCE_SLOT_COUNT; i++) {
         sPositions[i].zero();
         sWords[i] = -1;
         sFlags[i] = 0;

@@ -149,7 +149,7 @@ extern "C" void Players_MarkPlatformContact(s32 player);
 extern "C" void Player_ApplyPlatformMove(s32 player, JGeometry::TVec3<f32>* v);
 extern "C" void* GetAreaManager(void);
 extern "C" void AreaManager_SetDestination(void* mgr, s32 a, s32 b);
-extern "C" void fn_80136798(void* game, s32 a, s32 b);
+extern "C" void GameContext_RequestStateChange(void* game, s32 a, s32 b);
 
 static inline bool wlftOnLift(u8* this_, s32 i) {
     s32 room = *(s32*)(this_ + 4);
@@ -238,7 +238,7 @@ extern "C" void fn_8010645C(u8* this_) {
     }
     case 2:
         AreaManager_SetDestination(GetAreaManager(), *(s32*)(this_ + 0x29c), *(s32*)(this_ + 0x2a0));
-        fn_80136798(gGameContext, 13, 0);
+        GameContext_RequestStateChange(gGameContext, 13, 0);
         *(s32*)(this_ + 0x290) = 3;
         break;
     case 3:
@@ -372,4 +372,5 @@ extern "C" void fn_801060A0(WLFT* lift) {
         Sprite_DrawTexture(*(void**)(gGraphicsMgr + 0x20), (u8*)lift + 0xc, texture, &lift->m238);
     }
 }
+// The compiler emits __sinit here to initialize the nine shared JAS pools once and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

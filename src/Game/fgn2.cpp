@@ -899,8 +899,9 @@ extern "C" void fn_80187530(char* this_) {
     case 29: {
         s32 h;
         char* spawned;
+        
         s16 shotAngle;
-        char* owner;
+        struct { char* ptr; } ownerRef;
         if (*(u32*)(this_ + 0x90) != 11) {
             for (i = 0; i < 4; i++) {
                 if (i != *(u16*)(this_ + 0x94)) {
@@ -1006,7 +1007,7 @@ extern "C" void fn_80187530(char* this_) {
             }
         }
         if (hit || *(s32*)(this_ + 0x108) == 0) {
-            owner = fn_8015445C(*(s32*)(this_ + 0x274));
+            ownerRef.ptr = fn_8015445C(*(s32*)(this_ + 0x274));
             for (i = 0; i < 4; i++) {
                 char* spawned = this_ + i * 4;
                 if (*(void**)(spawned + 0x2f4) != 0) {
@@ -1025,9 +1026,9 @@ extern "C" void fn_80187530(char* this_) {
                 SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, 0x36e, lbl_8053DFF4, 1, 2, 0, 0, 1);
                 SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, 0x36f, lbl_8053DFF4, 1, 2, 0, 0, 1);
             }
-            if (owner != 0) {
-                *(f32*)(owner + 0x28c) = lbl_8053E024;
-                *(s32*)(owner + 0x274) = -1;
+            if (ownerRef.ptr != 0) {
+                *(f32*)(ownerRef.ptr + 0x28c) = lbl_8053E024;
+                *(s32*)(ownerRef.ptr + 0x274) = -1;
                 *(s32*)(this_ + 0x274) = -1;
             }
             fn_8018A598(this_, 0);
@@ -1181,7 +1182,7 @@ extern "C" void fn_80187530(char* this_) {
 extern "C" s32 ResolveLinkedPlayerIndex(s32 idx);
 extern "C" u8 Player_IsEnabled(s32 idx);
 extern "C" s32 GetPlayerRoom(s32 idx);
-extern "C" u8 fn_80230188(s32 idx);
+extern "C" u8 Players_GetField_0x454(s32 idx);
 extern "C" u8 fn_80236B50(s32 idx);
 extern "C" u8 Player_IsGrabbed(s32 idx);
 extern s32 lbl_8053AB78;
@@ -1207,7 +1208,7 @@ extern "C" u16 fn_80189DEC(char* this_) {
     if (h != GetPlayerRoom(cur)) {
         goto retry;
     }
-    if (fn_80230188(cur) != 0 || fn_80236B50(cur) != 0 || lbl_8053AB78 == 1) {
+    if (Players_GetField_0x454(cur) != 0 || fn_80236B50(cur) != 0 || lbl_8053AB78 == 1) {
     retry:
         rng = gGameContext;
         *(u32*)(rng + GAME_RNG_SEED) = *(u32*)(rng + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
@@ -1216,7 +1217,7 @@ extern "C" u16 fn_80189DEC(char* this_) {
         for (i = 0; i < 4; i++) {
             if (cand != cur && Player_IsEnabled(cand) != 0) {
                 h = *(s32*)(p + 0x4);
-                if (h == GetPlayerRoom(cand) && ResolveLinkedPlayerIndex(cand) == cand && fn_80230188(cand) == 0 && fn_80236B50(cand) == 0 && Player_IsGrabbed(cand) == 0) {
+                if (h == GetPlayerRoom(cand) && ResolveLinkedPlayerIndex(cand) == cand && Players_GetField_0x454(cand) == 0 && fn_80236B50(cand) == 0 && Player_IsGrabbed(cand) == 0) {
                     *(s16*)(p + 0x94) = cand;
                     if (lbl_8053AB78 == 1) {
                         *(s32*)(p + 0x27c) = *(u16*)(p + 0x94);
@@ -1471,4 +1472,5 @@ extern "C" void Fgn2_Init(char* fgn2) {
 #pragma opt_propagation reset
 
 
+// The compiler emits __sinit_fgn2_cpp to initialize the nine shared JAS pools and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

@@ -356,39 +356,40 @@ int JASTrack::noteOn(u32 noteid, u32 p2, u32 p3) {
     return ret;
 }
 
-int JASTrack::gateOn(u32 p1, u32 velocity, f32 time, u32 flags) {
-    p1 += getTransposeTotal();
+// Start or continue a note on channel zero, optionally sweeping from the previous key.
+int JASTrack::gateOn(u32 key, u32 velocity, f32 time, u32 flags) {
+    key += getTransposeTotal();
     if (mGateRate != 100) {
         time *= mGateRate / 100.0f;
     }
-    u32 uvar2 = seqTimeToDspTime(time);
-    u32 update_timer = (flags & 6) ? 0 : uvar2;
-    u32 uvar7 = (flags & 1) ? _22b : p1;
+    u32 duration = seqTimeToDspTime(time);
+    u32 updateTimer = (flags & (Gate_Tie | Gate_WaitNoteFinish)) ? 0 : duration;
+    u32 startKey = (flags & Gate_Sweep) ? _22b : key;
 
     for (u32 i = 0; i < mChannelMgrCount; i++) {
-        TChannelMgr *channel_mgr = mChannelMgrs[i];
-        if (channel_mgr != NULL) {
+        TChannelMgr *channelMgr = mChannelMgrs[i];
+        if (channelMgr != NULL) {
             if (!mFlags.flag4) {
-                channel_mgr->noteOff(0, 0);
+                channelMgr->noteOff(0, 0);
                 if (!isMute()) {
-                    channel_mgr->mChannels[0] =
-                        channelStart(channel_mgr, uvar7, velocity, update_timer);
+                    channelMgr->mChannels[0] =
+                        channelStart(channelMgr, startKey, velocity, updateTimer);
                 }
             } else {
-                JASChannel *channel = channel_mgr->mChannels[0];
+                JASChannel *channel = channelMgr->mChannels[0];
                 if (channel != NULL) {
-                    channel->mKey = uvar7 - channel->mWaveData.mInfo._01;
+                    channel->mKey = startKey - channel->mWaveData.mInfo._01;
                     channel->mVelocity = velocity;
-                    channel->mUpdateTimer = update_timer;
+                    channel->mUpdateTimer = updateTimer;
                 }
             }
-            if ((flags & 1) && channel_mgr->mChannels[0] != NULL) {
-                channel_mgr->mChannels[0]->setKeySweepTarget(p1 - uvar7, uvar2);
+            if ((flags & Gate_Sweep) && channelMgr->mChannels[0] != NULL) {
+                channelMgr->mChannels[0]->setKeySweepTarget(key - startKey, duration);
             }
         }
     }
     mFlags.flag4 = (flags >> 1) & 1;
-    _22b = p1;
+    _22b = key;
     return 1;
 }
 

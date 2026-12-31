@@ -33,21 +33,7 @@ struct SdsmWave : SdsmWaveBase {
 #include "Game/WaveController.h"
 
 
-struct SdsmActor {
-    /* 0x000 */ void* mVtable;
-    /* 0x004 */ s32 mRoomId;
-    /* 0x008 */ u8 _pad08[0x90 - 0x08];
-    /* 0x090 */ u32 mSpawnParam;
-    /* 0x094 */ u8 _pad94[0x230 - 0x94];
-    /* 0x230 */ WaveController* mWaveCtrl;
-    /* 0x234 */ JPABaseEmitter* mEmitter;
-    /* 0x238 */ u32 mField238;
-    /* 0x23C */ u32 mVariantFlags;  // Unpacked from spawnParam & 0xF
-    /* 0x240 */ s32 mEndCountdown;  // Counts down from 100 when cleared
-    /* 0x244 */ f32 mEffectPos[3];  // Camera-locked world position
-    /* 0x250 */ s32 mIsCleared;     // 1 once room flag (mgr+0xC9) triggers clear
-    /* 0x254 */ u32 mSubVariant;    // Unpacked from (spawnParam >> 4) & 0xF
-};
+#include "Game/Sdsm.h"
 
 extern const f32 lbl_805413F8;
 extern const f32 lbl_805413FC;
@@ -55,11 +41,11 @@ extern char* gGraphicsMgr;
 extern char* gGameContext;
 extern "C" void* GetAreaManager(void);
 extern "C" void AreaManager_SetDestination(void* rec, u32 a, u32 b);
-extern "C" void fn_80136798(void* obj, int id, int arg);
+extern "C" void GameContext_RequestStateChange(void* obj, int id, int arg);
 extern "C" void UpdateEmitterPosition(void* handle, f32* pos, s32 a, s32 b, s32 c);
 extern "C" JPABaseEmitter* SpawnParticleEffect(s32 player, f32* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" u8 fn_8023077C();
-extern "C" u8 fn_80230534(s32 a);
+extern "C" u8 Players_TryHoldAll();
+extern "C" u8 Players_SetAllHoldMode(s32 a);
 
 static inline void sdsmSetPos(SdsmActor* p) {
     char* cam = *(char**)(gGraphicsMgr + 0x24);
@@ -81,34 +67,34 @@ static inline void sdsmSpawn(SdsmActor* p, s32 a, s32 b, s32 c, s32 d) {
     }
 }
 
-// SDSM update (vtable slot 3)
-extern "C" void fn_802ECAD8(SdsmActor* p) {
-    sdsmSetPos(p);
-    UpdateEmitterPosition(p->mEmitter, p->mEffectPos, 1, 1, 1);
-    if (p->mEndCountdown != 0) {
-        p->mEndCountdown = p->mEndCountdown - 1;
-        if (p->mEndCountdown == 0) {
-            fn_80230534(0);
-            u32 params = p->mSpawnParam;
-            AreaManager_SetDestination(GetAreaManager(), (params >> 8) & 0xf, (params >> 12) & 0xf);
-            fn_80136798(gGameContext, 0xd, 0);
+// Keep the storm centered on the camera, then change areas after the clearing effect.
+extern "C" void Sdsm_Update(SdsmActor* storm) {
+    sdsmSetPos(storm);
+    UpdateEmitterPosition(storm->mEmitter, storm->mEffectPos, 1, 1, 1);
+    if (storm->mEndCountdown != 0) {
+        storm->mEndCountdown = storm->mEndCountdown - 1;
+        if (storm->mEndCountdown == 0) {
+            Players_SetAllHoldMode(0);
+            u32 spawnParam = storm->mSpawnParam;
+            AreaManager_SetDestination(GetAreaManager(), (spawnParam >> 8) & 0xf, (spawnParam >> 12) & 0xf);
+            GameContext_RequestStateChange(gGameContext, 0xd, 0);
         }
     } else {
         if (*(s32*)(gGameContext + 0x4c) != 0xb) {
-            SdsmMsg m;
-            m.id = 0x50079;
-            ((SdsmWave*)p->mWaveCtrl)->send(&m);
+            SdsmMsg stormSound;
+            stormSound.id = SDSM_STORM_SOUND;
+            ((SdsmWave*)storm->mWaveCtrl)->send(&stormSound);
         }
-        if (p->mIsCleared == 0 && *((u8*)GetAreaManager() + 0xc9) != 0) {
-            p->mIsCleared = 1;
-            p->mEmitter->becomeInvalidEmitter();
-            p->mEmitter = 0;
-            sdsmSpawn(p, 0x3e9, 0x3e8, 0x3e7, 0x3ea);
-            p->mEndCountdown = 100;
-            fn_8023077C();
-            SdsmMsg m2;
-            m2.id = 0x400b9;
-            ((SdsmWave*)p->mWaveCtrl)->send(&m2);
+        if (storm->mIsCleared == 0 && *((u8*)GetAreaManager() + 0xc9) != 0) {
+            storm->mIsCleared = 1;
+            storm->mEmitter->becomeInvalidEmitter();
+            storm->mEmitter = 0;
+            sdsmSpawn(storm, 0x3e9, 0x3e8, 0x3e7, 0x3ea);
+            storm->mEndCountdown = SDSM_CLEAR_FRAMES;
+            Players_TryHoldAll();
+            SdsmMsg clearSound;
+            clearSound.id = SDSM_CLEAR_SOUND;
+            ((SdsmWave*)storm->mWaveCtrl)->send(&clearSound);
         }
     }
 }

@@ -122,7 +122,9 @@ public:
     /* 0x108 */ union { u32 field_108; u32 mHealth; };
     /* 0x10C */ union { s32 field_10C; s32 mLastAttacker; };
     /* 0x110 */ s32 field_110;
-    /* 0x114 */ u32 field_114;
+    /* 0x114 */ union { u32 field_114; u32 mHitDamage; };
+
+    enum { USE_ACTOR_DAMAGE = -100, FIRST_GBA_ROOM = 8, PLAYER_COUNT = 4 };
     /* 0x118 */ u32 field_118;
     /* 0x11C */ u8 field_11C;
     /* 0x11D */ u8 field_11D;
@@ -176,6 +178,33 @@ public:
     /* 0x1A8 */ u8 field_1A8;
     /* 0x1AC */ Vec field_1AC[4];          /* each element zeroed by the ctor */
     /* 0x1DC */ ActorSub1DC field_1DC;
+};
+
+struct FadingCoverActor : Actor {
+    /* 0x230 */ s32 state;
+    /* 0x234 */ u32 unk_234;
+    /* 0x238 */ s32 widthTiles;
+    /* 0x23C */ s32 heightTiles;
+    /* 0x240 */ u8 unk_240;
+    /* 0x241 */ u8 unk_241;
+    /* 0x242 */ u8 useLowerLayer;
+    /* 0x244 */ s32 alpha;
+};
+
+struct TimedSwitchActor : Actor {
+    enum State { Waiting, Counting, Finished };
+    enum Mode { NoShake, WeakShake, MediumShake, StrongShake, IncreaseShake, DecreaseShake, Toggle };
+
+    /* 0x230 */ s32 state;
+    /* 0x234 */ s32 period;
+    /* 0x238 */ s32 timer;
+    /* 0x23C */ s32 mode;
+    /* 0x240 */ u32 triggerSwitch;
+    /* 0x244 */ s32 outputState;
+    /* 0x248 */ f32 shakeStrength;
+    /* 0x24C */ s32 stepTimer;
+    /* 0x250 */ s32 stepInterval;
+    /* 0x254 */ u32 unk_254;
 };
 
 struct EnemyBoth2Actor : Actor {

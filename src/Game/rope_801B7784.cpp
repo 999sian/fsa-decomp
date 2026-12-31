@@ -248,4 +248,5 @@ extern "C" void* dtor_801B7E1C(void* this_, s16 freeFlag) {
     return this_;
 }
 
+// Initialize the nine shared JAS memory pools once and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

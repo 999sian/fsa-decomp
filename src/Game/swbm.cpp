@@ -371,4 +371,6 @@ extern "C" s32 SwordBeam_IsBlockedByTile(char* this_, s32 tile, s32 layer) {
     return 0;
 }
 #pragma opt_propagation reset
+// MWCC generates __sinit_swbm_cpp here. Each shared JAudio pool has a guard
+// so only the first initializer constructs it and registers its destructor.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

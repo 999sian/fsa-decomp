@@ -322,7 +322,11 @@ extern "C" void fn_80155B44(char* actor) {
                     o = (char*)ActorPool_GetByHandle(GetActorPool(), idx);
                     if (o != 0) {
                         if (*(s32*)(o + 0x238) != 0 && *(u16*)(o + 0x94) == 0) {
-                            *(s32*)(self + 0x98) = ClassifyBamAngleToQuadrant((s32)(JMath::atanTable_.atan2_(*(f32*)(o + 0xc) - *(f32*)(self + 0xc), *(f32*)(o + 0x10) - *(f32*)(self + 0x10)) * lbl_8053D398));
+                            const f32 dx = *(f32*)(o + 0xc) - *(f32*)(self + 0xc);
+                            const f32 dy = *(f32*)(o + 0x10) - *(f32*)(self + 0x10);
+                            const f32 heading = JMath::atanTable_.atan2_(dx, dy);
+                            const u16 bombAngle = (s32)(heading * lbl_8053D398);
+                            *(s32*)(self + 0x98) = ClassifyBamAngleToQuadrant(bombAngle);
                             fn_801583E4(&pos.x, (f32*)(self + 0xc));
                             pos.x += lbl_8049FDA8[*(s32*)(self + 0x98) * 2];
                             pos.z += lbl_8049FDA8[*(s32*)(self + 0x98) * 2 + 1];
@@ -1258,6 +1262,7 @@ extern "C" void fn_801583D4(void* thisObj, f32 x, f32 y, f32 z) {
 
 extern "C" void fn_801583E4(f32* dst, const f32* src) { dst[0] = src[0]; dst[1] = src[1]; dst[2] = src[2]; }
 
+// MWCC generates the nine JAS pool constructors and destructor registrations from JASFakeMatchFSA.h.
 void __sinit_tu_801555D8_cpp(void) {
 }
 

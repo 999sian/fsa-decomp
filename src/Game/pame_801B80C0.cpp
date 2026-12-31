@@ -391,7 +391,7 @@ extern "C" s32 fn_801B8518(u8* this_) {
     return result;
 }
 
-extern "C" void fn_801CE4E8(void* this_);
+extern "C" void ItemBase_SetVelocityFromDirection(void* this_);
 extern const f32 gZnljGravity;
 
 static inline void pameApproach(f32* v, f32 target, s32 n) {
@@ -402,29 +402,30 @@ static inline void pameApproach(f32* v, f32 target, s32 n) {
     }
 }
 
-extern "C" void fn_801B89DC(u8* this_) {
-    if (*(s32*)(this_ + 0x248) == 5) {
-        *(f32*)(this_ + 0x44) += gZnljGravity;
-        s32 n = *(s32*)(this_ + 0x250) - *(s32*)(this_ + 0x24c);
-        if (n > 0 && n < 30) {
-            pameApproach((f32*)(this_ + 0x3c), 0.0f, n);
-            pameApproach((f32*)(this_ + 0x40), 0.0f, n);
+// Maintain horizontal speed during a bounce, then brake as the state timer expires.
+extern "C" void PAME_UpdateVelocity(Pame* pame) {
+    if (pame->mState == PAME_BOUNCE) {
+        pame->mVel.z += gZnljGravity;
+        s32 framesLeft = pame->mStateDuration - pame->mStateTimer;
+        if (framesLeft > 0 && framesLeft < PAME_BOUNCE_BRAKE_FRAMES) {
+            pameApproach(&pame->mVel.x, 0.0f, framesLeft);
+            pameApproach(&pame->mVel.y, 0.0f, framesLeft);
         } else {
-            JGeometry::TVec3<f32> v(*(f32*)(this_ + 0x3c), *(f32*)(this_ + 0x40), 0.0f);
-            if (v.squared() < 1.8f * 1.8f) {
-                if (v.isZero()) {
-                    *(f32*)(this_ + 0x3c) = 0.0f;
-                    *(f32*)(this_ + 0x40) = 1.8f;
+            JGeometry::TVec3<f32> horizontal(pame->mVel.x, pame->mVel.y, 0.0f);
+            if (horizontal.squared() < PAME_MIN_BOUNCE_SPEED_SQ) {
+                if (horizontal.isZero()) {
+                    pame->mVel.x = 0.0f;
+                    pame->mVel.y = PAME_MIN_BOUNCE_SPEED;
                 } else {
-                    v.normalize();
-                    v.scale(1.8f);
-                    *(f32*)(this_ + 0x3c) = v.x;
-                    *(f32*)(this_ + 0x40) = v.y;
+                    horizontal.normalize();
+                    horizontal.scale(PAME_MIN_BOUNCE_SPEED);
+                    pame->mVel.x = horizontal.x;
+                    pame->mVel.y = horizontal.y;
                 }
             }
         }
     } else {
-        fn_801CE4E8(this_);
+        ItemBase_SetVelocityFromDirection(pame);
     }
 }
 
@@ -600,4 +601,5 @@ extern "C" void fn_801B8C98(Pame* pame, u8 hitWall) {
     }
 }
 
+// Initialize the nine shared JAS memory pools once and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

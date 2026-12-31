@@ -206,7 +206,7 @@ extern "C" char gSaveCardManager[];
 extern "C" char gSaveSlots[];
 extern "C" u8* gGameContext;
 extern "C" void* gMsgWindow;
-extern "C" void fn_804310BC(void* a);
+extern "C" void MsgWindow_ResetTimer(void* a);
 extern "C" void fn_80403514(void* a);
 extern "C" int fn_803B9A94(void* a, u32 b, int c, u32 d, int e, int f);
 extern "C" void fn_803C24BC(char* p);
@@ -245,7 +245,7 @@ extern "C" void fn_803BC6F0(char* this_, u32 a, f32 t);
 extern "C" f32 lbl_80543478;
 extern "C" f32 lbl_805434A0;
 extern "C" f32 lbl_8054345C;
-extern "C" u8 fn_80402940(void* p, s32 id, f32 a, f32 b, s32 c);
+extern "C" u8 PaneState_SlideY(void* p, s32 id, f32 a, f32 b, s32 c);
 
 // This file's .rodata tables (0x804765D0 on), in the original's order: J2D pane names, mostly one per file slot.
 static const u64 sLevelTextNames[3] = {0x5466316c76ULL, 0x5466326c76ULL, 0x5466336c76ULL}; // 'Tf1lv'
@@ -2109,7 +2109,7 @@ extern "C" void fn_803C2E24(u8* p) {
 
     for (s32 row = 0; row < 2; row++) {
         if (*(s16*)(p + 0xd8) > rowStart + row * step) {
-            ((Fn5Fn)fn_80402940)(*(void**)(p + row * 4 + 0x24), rowTime, 0, lbl_80543458, lbl_8054349C);
+            ((Fn5Fn)PaneState_SlideY)(*(void**)(p + row * 4 + 0x24), rowTime, 0, lbl_80543458, lbl_8054349C);
             PaneState_FadeAlpha(*(void**)(p + row * 4 + 0x24), rowTime, *(u8*)(*(u8**)(p + row * 4 + 0x24) + 0x28), 0);
             switch (row) {
             case 0: bindRowPanes(p, row, sStartButtonNames); break;
@@ -2134,9 +2134,9 @@ extern "C" void fn_803C2E24(u8* p) {
     if (*(s32*)(p + 0xa4) != 0 && *(s16*)(p + 0xd8) > c) {
         MenuSlots38* files = (MenuSlots38*)p;
         MenuSlots44* titles = (MenuSlots44*)p;
-        ((Fn5Fn)fn_80402940)(files->slot[*(s32*)(p + 0xa4)], a, 0,
+        ((Fn5Fn)PaneState_SlideY)(files->slot[*(s32*)(p + 0xa4)], a, 0,
                     paneOffsetX(files->slot[0], files->slot[*(s32*)(p + 0xa4)]), lbl_80543458);
-        ((Fn5Fn)fn_80402940)(titles->slot[*(s32*)(p + 0xa4)], a, 0,
+        ((Fn5Fn)PaneState_SlideY)(titles->slot[*(s32*)(p + 0xa4)], a, 0,
                     paneOffsetX(titles->slot[0], titles->slot[*(s32*)(p + 0xa4)]), lbl_80543458);
     }
     if (*(s16*)(p + 0xd8) > lim) {
@@ -2273,13 +2273,13 @@ extern "C" void fn_803C3904(u8* this_) {
         slot = menuSlot((char*)this_, *(s32*)(this_ + 0xa4));
         first = *(f32*)(*(u8**)(this_ + 0x38) + 0xc);
         second = *(f32*)(slot + 0xc);
-        ((Fn5Fn)fn_80402940)(slot, a, 0, first - second, lbl_80543458);
+        ((Fn5Fn)PaneState_SlideY)(slot, a, 0, first - second, lbl_80543458);
         u8* selected = this_;
         selected += *(s32*)(this_ + 0xa4) * 4;
         slot = *(u8**)(selected + 0x44);
         first = *(f32*)(*(u8**)(this_ + 0x44) + 0xc);
         second = *(f32*)(slot + 0xc);
-        ((Fn5Fn)fn_80402940)(slot, a, 0, first - second, lbl_80543458);
+        ((Fn5Fn)PaneState_SlideY)(slot, a, 0, first - second, lbl_80543458);
     }
     if (*(s16*)(this_ + 0xd8) > total) {
         this_[0x112] = this_[0x110];
@@ -2459,7 +2459,7 @@ extern "C" void fn_803C4628(u8* p) {
 
     *(s16*)(p + 0xd8) = *(s16*)(p + 0xd8) + 1;
     if (*(s16*)(p + 0xd8) > a && *(s16*)(p + 0xd8) <= end) {
-        fn_80402940(files->slot[*(s32*)(p + 0xa4)], b,
+        PaneState_SlideY(files->slot[*(s32*)(p + 0xa4)], b,
                     *(f32*)(files->slot[0] + 0xc) - *(f32*)(files->slot[*(s32*)(p + 0xa4)] + 0xc),
                     *(f32*)(files->slot[2] + 0xc) - *(f32*)(files->slot[*(s32*)(p + 0xa4)] + 0xc), 0);
         PaneState_FadeAlpha(files->slot[*(s32*)(p + 0xa4)], b, files->slot[*(s32*)(p + 0xa4)][0x28], 0);
@@ -2563,7 +2563,7 @@ extern "C" void fn_803C5190(u8* p) {
     for (s32 row = 0; row < 2; row++) {
         // p + row * 4 + 0x24 is mButtonPanes[row], p[0x19f + i] is mButtonAlphas[i]
         if (menu->mFrame > buttonStart + row * buttonDelay) {
-            fn_80402940(*(void**)(p + row * 4 + 0x24), buttonFrames, lbl_80543458, lbl_8054349C, 0);
+            PaneState_SlideY(*(void**)(p + row * 4 + 0x24), buttonFrames, lbl_80543458, lbl_8054349C, 0);
             PaneState_FadeAlpha(*(void**)(p + row * 4 + 0x24), buttonFrames, (*(PaneState**)(p + row * 4 + 0x24))->alpha, 0);
             switch (row) {
             case 0: {
@@ -2670,9 +2670,9 @@ extern "C" void fn_803C5808(u8* p) {
     if (*(s32*)(p + 0xa4) != 0 && *(s16*)(p + 0xd8) > a) {
         MenuSlots38* files = (MenuSlots38*)p;
         MenuSlots44* titles = (MenuSlots44*)p;
-        ((Fn5Fn)fn_80402940)(files->slot[*(s32*)(p + 0xa4)], b, 0, lbl_80543458,
+        ((Fn5Fn)PaneState_SlideY)(files->slot[*(s32*)(p + 0xa4)], b, 0, lbl_80543458,
                     paneOffsetX(files->slot[0], files->slot[*(s32*)(p + 0xa4)]));
-        ((Fn5Fn)fn_80402940)(titles->slot[*(s32*)(p + 0xa4)], b, 0, lbl_80543458,
+        ((Fn5Fn)PaneState_SlideY)(titles->slot[*(s32*)(p + 0xa4)], b, 0, lbl_80543458,
                     paneOffsetX(titles->slot[0], titles->slot[*(s32*)(p + 0xa4)]));
     }
 
@@ -2684,7 +2684,7 @@ extern "C" void fn_803C5808(u8* p) {
 
     for (s32 row = 0; row < 2; row++) {
         if (*(s16*)(p + 0xd8) > f + row * h) {
-            ((Fn5Fn)fn_80402940)(*(void**)(p + row * 4 + 0x24), g, 0, lbl_8054349C, lbl_80543458);
+            ((Fn5Fn)PaneState_SlideY)(*(void**)(p + row * 4 + 0x24), g, 0, lbl_8054349C, lbl_80543458);
             PaneState_FadeAlpha(*(void**)(p + row * 4 + 0x24), g, 0, *(u8*)(*(u8**)(p + row * 4 + 0x24) + 0x28));
             bindButtonPanes(p, row);
         }
@@ -2715,7 +2715,7 @@ extern "C" void fn_803C61C4(u8* menu) {
     if (menu[0x112] != 5) {
         for (s32 row = 0; row < 4; row++) {
             if (*(s16*)(menu + 0xd8) > exitDelay + row * exitStagger && *(s16*)(menu + 0xd8) <= exitDelay + row * exitStagger + exitDuration) {
-                ((Fn5Fn)fn_80402940)(*(void**)(menu + row * 4 + 0x24), exitDuration, 0, lbl_80543458, lbl_8054349C);
+                ((Fn5Fn)PaneState_SlideY)(*(void**)(menu + row * 4 + 0x24), exitDuration, 0, lbl_80543458, lbl_8054349C);
                 PaneState_FadeAlpha(*(void**)(menu + row * 4 + 0x24), exitDuration, *(u8*)(*(u8**)(menu + row * 4 + 0x24) + 0x28), 0);
                 switch (row) {
                 case 0:
@@ -2747,7 +2747,7 @@ extern "C" void fn_803C61C4(u8* menu) {
     }
     for (s32 row = 0; row < 2; row++) {
         if (*(s16*)(menu + 0xd8) > enterDelay + row * enterStagger) {
-            ((Fn5Fn)fn_80402940)(*(void**)(menu + row * 4 + 0x24), enterDuration, 0, lbl_8054349C, lbl_80543458);
+            ((Fn5Fn)PaneState_SlideY)(*(void**)(menu + row * 4 + 0x24), enterDuration, 0, lbl_8054349C, lbl_80543458);
             PaneState_FadeAlpha(*(void**)(menu + row * 4 + 0x24), enterDuration, 0, *(u8*)(*(u8**)(menu + row * 4 + 0x24) + 0x28));
             bindButtonPanes(menu, row);
         }
@@ -2758,7 +2758,7 @@ extern "C" void fn_803C61C4(u8* menu) {
     }
 }
 extern "C" u8 gMenuSettings[];
-extern "C" u8 fn_80402940(void* p, s32 id, f32 a, f32 b, s32 c);
+extern "C" u8 PaneState_SlideY(void* p, s32 id, f32 a, f32 b, s32 c);
 extern "C" void fn_803BC6F0(char* this_, u32 a, f32 t);
 #pragma opt_strength_reduction on
 #pragma opt_propagation on
@@ -2771,8 +2771,8 @@ extern "C" void fn_803C6690(char* p) {
     *(s16*)(p + 0xd8) += 1;
     if (*(s16*)(p + 0xd8) > start) {
         for (i = 0; i < 3; i++) {
-            fn_80402940(*(void**)(p + 0x38 + i * 4), dur, *(f32*)(p + 0x70 + i * 4), 0.0f, 0);
-            fn_80402940(*(void**)(p + 0x44 + i * 4), dur, *(f32*)(p + 0x64 + i * 4), 0.0f, 0);
+            PaneState_SlideY(*(void**)(p + 0x38 + i * 4), dur, *(f32*)(p + 0x70 + i * 4), 0.0f, 0);
+            PaneState_SlideY(*(void**)(p + 0x44 + i * 4), dur, *(f32*)(p + 0x64 + i * 4), 0.0f, 0);
         }
         fn_803BC6F0(p, *(u32*)(p + 0xa4), 1.0f - (f32)(*(s16*)(p + 0xd8) - start) / (f32)dur);
     }
@@ -2848,8 +2848,8 @@ extern "C" void fn_803C6798(u8* p) {
                 tu803C_setCell2(p, base, 0x44, i, 0x4d0, 0x123);
                 tu803C_setCell2(p, base, 0x44, i, 0x4b8, 0x124);
             } else {
-                fn_80402940(*(void**)(p + i * 4 + 0x38), t1c4, *(f32*)(p + i * 4 + 0x70), lbl_80543458, 0);
-                fn_80402940(*(void**)(p + i * 4 + 0x44), t1c4, *(f32*)(p + i * 4 + 0x64), lbl_80543458, 0);
+                PaneState_SlideY(*(void**)(p + i * 4 + 0x38), t1c4, *(f32*)(p + i * 4 + 0x70), lbl_80543458, 0);
+                PaneState_SlideY(*(void**)(p + i * 4 + 0x44), t1c4, *(f32*)(p + i * 4 + 0x64), lbl_80543458, 0);
             }
         }
     }
@@ -2908,7 +2908,7 @@ extern "C" void fn_803C70B8(u8* p) {
     }
     for (s32 row = 0; row < 2; row++) {
         if (*(s16*)(p + 0xd8) > t1bc + row * t1c0) {
-            fn_80402940(*(void**)(p + row * 4 + 0x24), t1be, lbl_80543458, lbl_8054349C, 0);
+            PaneState_SlideY(*(void**)(p + row * 4 + 0x24), t1be, lbl_80543458, lbl_8054349C, 0);
             PaneState_FadeAlpha(*(void**)(p + row * 4 + 0x24), t1be, (*(u8**)(p + row * 4 + 0x24))[0x28], 0);
             switch (row) {
             case 0:
@@ -2962,8 +2962,8 @@ extern "C" void fn_803C70B8(u8* p) {
                 tu803C_setCell2(p, (u8*)base, 0x44, i, 0x4d0, 0x123);
                 tu803C_setCell2(p, (u8*)base, 0x44, i, 0x4b8, 0x124);
             } else {
-                fn_80402940(*(void**)(p + i * 4 + 0x38), t1c4, *(f32*)(p + i * 4 + 0x70), lbl_80543458, 0);
-                fn_80402940(*(void**)(p + i * 4 + 0x44), t1c4, *(f32*)(p + i * 4 + 0x64), lbl_80543458, 0);
+                PaneState_SlideY(*(void**)(p + i * 4 + 0x38), t1c4, *(f32*)(p + i * 4 + 0x70), lbl_80543458, 0);
+                PaneState_SlideY(*(void**)(p + i * 4 + 0x44), t1c4, *(f32*)(p + i * 4 + 0x64), lbl_80543458, 0);
             }
         }
         fn_803BC6F0((char*)p, *(u32*)(p + 0xa4), lbl_80543478 - (f32)(*(s16*)(p + 0xd8) - t1c2) / (f32)t1c4);
@@ -3085,7 +3085,7 @@ extern "C" void fn_803C7F7C(u8* p) {
     }
     for (s32 row = 0; row < 2; row++) {
         if (*(s16*)(p + 0xd8) > c + row * e) {
-            fn_80402940(*(void**)(p + row * 4 + 0x24), d, lbl_8054349C, lbl_80543458, 0);
+            PaneState_SlideY(*(void**)(p + row * 4 + 0x24), d, lbl_8054349C, lbl_80543458, 0);
             PaneState_FadeAlpha(*(void**)(p + row * 4 + 0x24), d, 0, (*(u8**)(p + row * 4 + 0x24))[0x28]);
             switch (row) {
             case 0:
@@ -3141,9 +3141,9 @@ extern "C" void fn_803C7F7C(u8* p) {
                     tu803C_setCell2(p, (u8*)sTitleBack07, 0x44, i, 0, 0x124);
                 }
             } else if (*(s16*)(p + 0xd8) > f) {
-                fn_80402940(*(void**)(p + i * 4 + 0x38), g, *(f32*)(p + i * 4 + 0x70),
+                PaneState_SlideY(*(void**)(p + i * 4 + 0x38), g, *(f32*)(p + i * 4 + 0x70),
                             paneOffsetX(*(void**)(p + 0x3c), *(void**)(p + i * 4 + 0x38)), 0);
-                fn_80402940(*(void**)(p + i * 4 + 0x44), g, *(f32*)(p + i * 4 + 0x64),
+                PaneState_SlideY(*(void**)(p + i * 4 + 0x44), g, *(f32*)(p + i * 4 + 0x64),
                             paneOffsetX(*(void**)(p + 0x48), *(void**)(p + i * 4 + 0x44)), 0);
             }
         }
@@ -3321,7 +3321,7 @@ extern "C" void fn_803C9338(u8* menu) {
     if (*(s16*)(menu + 0xd8) > slotDelay) {
         {
             u8* slot = menuSlot((char*)menu, *(s32*)(menu + 0xa0));
-            ((Fn5Fn)fn_80402940)(slot, slotDuration, 0, *(f32*)(*(u8**)(menu + 0x38) + 0xc) - *(f32*)(slot + 0xc), *(f32*)(*(u8**)(menu + 0x3c) + 0xc) - *(f32*)(slot + 0xc));
+            ((Fn5Fn)PaneState_SlideY)(slot, slotDuration, 0, *(f32*)(*(u8**)(menu + 0x38) + 0xc) - *(f32*)(slot + 0xc), *(f32*)(*(u8**)(menu + 0x3c) + 0xc) - *(f32*)(slot + 0xc));
         }
         PaneState_FadeAlpha(menuSlot((char*)menu, *(s32*)(menu + 0xa0)), slotDuration, 0, *(u8*)(menuSlot((char*)menu, *(s32*)(menu + 0xa0)) + 0x28));
         selectedSlot = *(s32*)(menu + 0xa0);
@@ -3378,11 +3378,11 @@ extern "C" void fn_803C9338(u8* menu) {
             const u64* tag = (const u64*)(paneTags + 0x5f0);
             PaneState_SetChildAlpha(*(void**)(selectedSlotEntry + 0x38), ((J2DPane*)*(void**)(menu + 8))->search(tag[selectedSlot]), menu[0x131]);
         }
-        ((Fn5Fn)fn_80402940)(*(void**)(menu + 0x14), slotDuration, 0, lbl_80543458, *(f32*)(*(u8**)(menu + 0x3c) + 0xc) - *(f32*)(*(u8**)(menu + 0x38) + 0xc));
+        ((Fn5Fn)PaneState_SlideY)(*(void**)(menu + 0x14), slotDuration, 0, lbl_80543458, *(f32*)(*(u8**)(menu + 0x3c) + 0xc) - *(f32*)(*(u8**)(menu + 0x38) + 0xc));
         PaneState_FadeAlpha(*(void**)(menu + 0x14), slotDuration, 0, *(u8*)(*(u8**)(menu + 0x14) + 0x28));
-        ((Fn5Fn)fn_80402940)(*(void**)(menu + 0x18), slotDuration, 0, lbl_80543458, *(f32*)(*(u8**)(menu + 0x3c) + 0xc) - *(f32*)(*(u8**)(menu + 0x38) + 0xc));
+        ((Fn5Fn)PaneState_SlideY)(*(void**)(menu + 0x18), slotDuration, 0, lbl_80543458, *(f32*)(*(u8**)(menu + 0x3c) + 0xc) - *(f32*)(*(u8**)(menu + 0x38) + 0xc));
         PaneState_FadeAlpha(*(void**)(menu + 0x18), slotDuration, 0, *(u8*)(*(u8**)(menu + 0x18) + 0x28));
-        ((Fn5Fn)fn_80402940)(*(void**)(menu + 0x1c), slotDuration, 0, lbl_80543458, *(f32*)(*(u8**)(menu + 0x3c) + 0xc) - *(f32*)(*(u8**)(menu + 0x38) + 0xc));
+        ((Fn5Fn)PaneState_SlideY)(*(void**)(menu + 0x1c), slotDuration, 0, lbl_80543458, *(f32*)(*(u8**)(menu + 0x3c) + 0xc) - *(f32*)(*(u8**)(menu + 0x38) + 0xc));
         PaneState_FadeAlpha(*(void**)(menu + 0x1c), slotDuration, 0, *(u8*)(*(u8**)(menu + 0x1c) + 0x28));
         paneIndex = 0;
         for (const u64* tag = (const u64*)(paneTags + 0x48); paneIndex < 0x51; paneIndex++, tag++) {
@@ -3472,7 +3472,7 @@ extern "C" void fn_803C9898(u8* p) {
     }
     for (s32 row = 0; row < 2; row++) {
         if (*(s16*)(p + 0xd8) > c + row * e) {
-            ((Fn5Fn)fn_80402940)(*(void**)(p + row * 4 + 0x24), d, 0, lbl_80543458, lbl_8054349C);
+            ((Fn5Fn)PaneState_SlideY)(*(void**)(p + row * 4 + 0x24), d, 0, lbl_80543458, lbl_8054349C);
             PaneState_FadeAlpha(*(void**)(p + row * 4 + 0x24), d, *(u8*)(*(u8**)(p + row * 4 + 0x24) + 0x28), 0);
             switch (row) {
             case 0:
@@ -3615,7 +3615,7 @@ extern "C" void fn_803C9F80(u8* p) {
     for (; i < 4; i++, rowOff += k, row += 4) {
         if (*(s16*)(p + 0xd8) > off + rowOff) {
             screen = *(J2DPane**)(row + 0x24);
-            fn_80402940(screen, rowTime, 0.0f, lbl_8054349C, 0);
+            PaneState_SlideY(screen, rowTime, 0.0f, lbl_8054349C, 0);
             PaneState_FadeAlpha(*(void**)(row + 0x24), rowTime, *(u8*)(*(u8**)(row + 0x24) + 0x28), 0);
             switch (i) {
             case 0: {
@@ -3797,7 +3797,7 @@ extern "C" void fn_803CABAC(u8* p) {
             *(s32*)(gSaveSlots + 0x10) = *(s32*)(p + 0xa4);
             *(OSTime*)(gSaveSlots + *(s32*)(gSaveSlots + 0x10) * 200 + 0x20) = OSGetTime();
             if (p[0x116] != 0) {
-                fn_804310BC(gMsgWindow);
+                MsgWindow_ResetTimer(gMsgWindow);
                 p[0x1a3] = 0;
             }
             fn_80403514(gGameSharedState);
@@ -3983,9 +3983,9 @@ extern "C" void fn_803CB3DC(u8* p) {
     if (*(s32*)(p + 0xa4) != 0 && *(s16*)(p + 0xd8) > a) {
         MenuSlots38* files = (MenuSlots38*)p;
         MenuSlots44* titles = (MenuSlots44*)p;
-        ((Fn5Fn)fn_80402940)(files->slot[*(s32*)(p + 0xa4)], b, 0, lbl_80543458,
+        ((Fn5Fn)PaneState_SlideY)(files->slot[*(s32*)(p + 0xa4)], b, 0, lbl_80543458,
                     paneOffsetX(files->slot[0], files->slot[*(s32*)(p + 0xa4)]));
-        ((Fn5Fn)fn_80402940)(titles->slot[*(s32*)(p + 0xa4)], b, 0, lbl_80543458,
+        ((Fn5Fn)PaneState_SlideY)(titles->slot[*(s32*)(p + 0xa4)], b, 0, lbl_80543458,
                     paneOffsetX(titles->slot[0], titles->slot[*(s32*)(p + 0xa4)]));
     }
 
@@ -4002,7 +4002,7 @@ extern "C" void fn_803CB3DC(u8* p) {
 
     for (s32 row = 0; row < 4; row++) {
         if (*(s16*)(p + 0xd8) > f + row * h) {
-            ((Fn5Fn)fn_80402940)(*(void**)(p + row * 4 + 0x24), g, 0, lbl_8054349C, lbl_80543458);
+            ((Fn5Fn)PaneState_SlideY)(*(void**)(p + row * 4 + 0x24), g, 0, lbl_8054349C, lbl_80543458);
             PaneState_FadeAlpha(*(void**)(p + row * 4 + 0x24), g, 0, *(u8*)(*(u8**)(p + row * 4 + 0x24) + 0x28));
             bindButtonPanes(p, row);
         }
@@ -4320,7 +4320,7 @@ extern "C" void fn_803CC760(u8* p) {
     u8* rowp = p;
     while (row < 4) {
         if (*(s16*)(p + 0xd8) > rowStart + row * step) {
-            ((Fn5Fn)fn_80402940)(*(void**)(rowp + 0x24), rowTime, 0, lbl_80543458, lbl_8054349C);
+            ((Fn5Fn)PaneState_SlideY)(*(void**)(rowp + 0x24), rowTime, 0, lbl_80543458, lbl_8054349C);
             PaneState_FadeAlpha(*(void**)(rowp + 0x24), rowTime, *(u8*)(*(u8**)(rowp + 0x24) + 0x28), 0);
             C::bindButtons(p, rowp, row);
         }
@@ -4342,9 +4342,9 @@ extern "C" void fn_803CC760(u8* p) {
     if (*(s32*)(p + 0xa4) != 0 && *(s16*)(p + 0xd8) > c) {
         MenuSlots38* files = (MenuSlots38*)p;
         MenuSlots44* titles = (MenuSlots44*)p;
-        ((Fn5Fn)fn_80402940)(files->slot[*(s32*)(p + 0xa4)], a, 0,
+        ((Fn5Fn)PaneState_SlideY)(files->slot[*(s32*)(p + 0xa4)], a, 0,
                     paneOffsetX(files->slot[0], files->slot[*(s32*)(p + 0xa4)]), lbl_80543458);
-        ((Fn5Fn)fn_80402940)(titles->slot[*(s32*)(p + 0xa4)], a, 0,
+        ((Fn5Fn)PaneState_SlideY)(titles->slot[*(s32*)(p + 0xa4)], a, 0,
                     paneOffsetX(titles->slot[0], titles->slot[*(s32*)(p + 0xa4)]), lbl_80543458);
     }
     if (*(s16*)(p + 0xd8) > lim) {
@@ -4364,7 +4364,7 @@ extern "C" void fn_803CC760(u8* p) {
 extern "C" void* gMsgWindow;
 extern "C" void fn_803C1734(u8* p);
 extern "C" void fn_803BF9C4(u8* p);
-extern "C" void fn_804310BC(void* a);
+extern "C" void MsgWindow_ResetTimer(void* a);
 extern "C" u32 Pad_IsRepeated(void* a, u32 b, int c);
 extern "C" u32 fn_80309A9A(void* a, u32 b, int c);
 // Handles file selection input and animates the selected slot and cursor.
@@ -4391,7 +4391,7 @@ extern "C" void fn_803CD2DC(u8* menu) {
         PlayMenuSound(gSoundMgr, 0xb, -1);
     } else if (Pad_IsTriggered(gPadState, 0x200, 1) != 0) {
         if (menu[0x116] != 0) {
-            fn_804310BC(gMsgWindow);
+            MsgWindow_ResetTimer(gMsgWindow);
             menu[0x1a3] = 0;
         }
         *(s32*)(menu + 0x1a8) = 2;
@@ -4469,7 +4469,7 @@ extern "C" void fn_803CD75C(u8* p) {
     }
     for (s32 i = 0; i < 3; i++) {
         if (*(s16*)(p + 0xd8) > c + i * a) {
-            fn_80402940(*(void**)(p + (2 - i) * 4 + 0x38), dur, lbl_805434A0, lbl_80543458, 0);
+            PaneState_SlideY(*(void**)(p + (2 - i) * 4 + 0x38), dur, lbl_805434A0, lbl_80543458, 0);
             ((FadeFn)PaneState_FadeAlpha)(*(void**)(p + (2 - i) * 4 + 0x38), dur, 0, (*(u8**)(p + (2 - i) * 4 + 0x38))[0x28]);
             bindFilePanes(p, 2 - i);
             ((MoveFn)fn_80402B10)(*(void**)(p + i * 4 + 0x44), dur, 0, lbl_80543494, lbl_80543458);
@@ -4478,7 +4478,7 @@ extern "C" void fn_803CD75C(u8* p) {
         }
     }
     if (*(s16*)(p + 0xd8) > d) {
-        fn_80402940(*(void**)(p + 0x54), e, lbl_8054345C, lbl_80543458, 0);
+        PaneState_SlideY(*(void**)(p + 0x54), e, lbl_8054345C, lbl_80543458, 0);
         PaneState_FadeAlpha(*(void**)(p + 0x54), e, 0, (*(u8**)(p + 0x54))[0x28]);
     }
     if (*(s16*)(p + 0xd8) == f + 1) {

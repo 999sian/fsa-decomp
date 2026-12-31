@@ -176,28 +176,30 @@ extern "C" void* fn_80207AC0(char* p) {
 extern "C" s32 Game_CountActivePlayers(void* mgr);
 extern "C" s32 RandomInt(s32 n);
 extern char* gGameContext;
-extern const u8 lbl_8053F8C8[4];
+extern const u8 sActorGroupHitWindowByPlayerCount[4];
 
-extern "C" void fn_80207830(Layout_80207548* p, u16 idx, s32 a, s32 b, const f32* __restrict pos, s32 c) {
-    struct PoolHelper {
-        static inline void step(Layout_80207548& obj, s32 (&pool)[4], s32& count, s32*& q) {
-            s32 v;
-            v = pool[RandomInt(count)];
-            obj.m2A9 |= 1 << v;
-            erase(pool, count, q, v);
+// Record each member's first hit and choose distinct rupee drops if all four are hit within the window.
+extern "C" void ActorGroup_OnMemberHit(ActorGroup* group, u16 memberIndex, s32 player, s32 hitType,
+                                  const f32* __restrict hitVector, s32 hitParam) {
+    struct RupeePool {
+        static inline void pickMember(ActorGroup& owner, s32 (&pool)[ACTOR_GROUP_SIZE], s32& count, s32*& cursor) {
+            s32 member;
+            member = pool[RandomInt(count)];
+            owner.mRupeeMask |= 1 << member;
+            erase(pool, count, cursor, member);
         }
-        static inline void erase(s32* pool, s32& count, s32*& q, s32 v) {
+        static inline void erase(s32* pool, s32& count, s32*& cursor, s32 member) {
             bool found;
             found = false;
-            q = pool;
+            cursor = pool;
             if (count > 0) {
-                for (s32 j = 0; j < count; j++, q++) {
+                for (s32 j = 0; j < count; j++, cursor++) {
                     if (!found) {
-                        if (v == *q) {
+                        if (member == *cursor) {
                             found = true;
                         }
                     } else {
-                        q[-1] = *q;
+                        cursor[-1] = *cursor;
                     }
                 }
                 if (found) {
@@ -206,52 +208,54 @@ extern "C" void fn_80207830(Layout_80207548* p, u16 idx, s32 a, s32 b, const f32
             }
         }
     };
-    if (p->entries[idx].m04 != 0) {
+
+    if (group->mMembers[memberIndex].mIsHit != 0) {
         return;
     }
-    p->entries[idx].m04 = 1;
-    p->entries[idx].m08 = a;
-    p->entries[idx].m0C = b;
-    p->entries[idx].m10[0] = pos[0];
-    p->entries[idx].m10[1] = pos[1];
-    p->entries[idx].m10[2] = pos[2];
-    p->entries[idx].m1C = c;
-    bool noneSet;
-    s32 i, remaining, n;
-    s32* q;
-    bool allSet;
-    s32 pool[4];
-    allSet = noneSet = true;
-    for (i = 0; i < 4; i++) {
-        if (i != idx) {
-            if (p->entries[i].m04 != 0) {
-                noneSet = false;
+    group->mMembers[memberIndex].mIsHit = 1;
+    group->mMembers[memberIndex].mHitPlayer = player;
+    group->mMembers[memberIndex].mHitType = hitType;
+    group->mMembers[memberIndex].mHitVector[0] = hitVector[0];
+    group->mMembers[memberIndex].mHitVector[1] = hitVector[1];
+    group->mMembers[memberIndex].mHitVector[2] = hitVector[2];
+    group->mMembers[memberIndex].mHitParam = hitParam;
+
+    bool firstHit;
+    s32 i, remaining, rupeeCount;
+    s32* cursor;
+    bool allHit;
+    s32 pool[ACTOR_GROUP_SIZE];
+    allHit = firstHit = true;
+    for (i = 0; i < ACTOR_GROUP_SIZE; i++) {
+        if (i != memberIndex) {
+            if (group->mMembers[i].mIsHit != 0) {
+                firstHit = false;
             } else {
-                allSet = false;
+                allHit = false;
             }
         }
     }
-    if (noneSet) {
-        p->m2AA = lbl_8053F8C8[Game_CountActivePlayers(gGameContext) - 1];
-    } else if (allSet && p->m2AA != 0) {
-        p->m2A8 = n = 1;
+    if (firstHit) {
+        group->mHitWindow = sActorGroupHitWindowByPlayerCount[Game_CountActivePlayers(gGameContext) - 1];
+    } else if (allHit && group->mHitWindow != 0) {
+        group->mAllHitTogether = rupeeCount = 1;
         switch (Game_CountActivePlayers(gGameContext)) {
         case 3:
-            n = 2;
+            rupeeCount = 2;
             break;
         case 4:
-            n = 3;
+            rupeeCount = 3;
             break;
         }
         pool[0] = 0;
         pool[1] = 1;
         pool[2] = 2;
         pool[3] = 3;
-        remaining = 4;
-        for (i = 0; i < n; i++) {
-            PoolHelper::step(*p, pool, remaining, q);
+        remaining = ACTOR_GROUP_SIZE;
+        for (i = 0; i < rupeeCount; i++) {
+            RupeePool::pickMember(*group, pool, remaining, cursor);
         }
-        ((Obj_80207548*)p)->v40();
+        ((Obj_80207548*)group)->v40();
     }
 }
 

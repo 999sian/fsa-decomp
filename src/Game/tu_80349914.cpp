@@ -82,7 +82,7 @@ extern "C" u8 IsPlayerLinked(s32 a);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 a);
 extern "C" void Actor_PlaySound(void* a, s32 code, s32 z);
 extern "C" void Actor_FindNearestPlayer(void* a, u32 b, u32 c, u32 d, u32 e, void* f, u32 g, u32 h);
-extern "C" u8 fn_8023A51C(s32 i);
+extern "C" u8 PlayerMgr_HasAnyStatusFlagSet(s32 i);
 extern "C" s32 Actor_CreateByID(u32 mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 extern "C" u8* gGameContext;
 extern "C" f32 lbl_805424E0;
@@ -225,7 +225,7 @@ extern "C" void fn_80349B18(FobeGroup* self) {
 			}
 		} else {
 			for (s32 i = 0; i < 4; i++) {
-				if (self->mTrigger != 1 || fn_8023A51C(i)) {
+				if (self->mTrigger != 1 || PlayerMgr_HasAnyStatusFlagSet(i)) {
 					f32 dx = ((f32*)GetPlayerPosition(i))[0] - self->mPos.x;
 					f32 dy = ((f32*)GetPlayerPosition(i))[1] - self->mPos.y;
 					if (dx * dx + dy * dy < lbl_805424E4) {

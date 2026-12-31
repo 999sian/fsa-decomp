@@ -16,6 +16,13 @@ public:
         TripleBuffer = 3
     };
 
+    enum ESingleBufferState
+    {
+        ReadyToCopy = 0,
+        Drawing = 1,
+        CopySubmitted = 2
+    };
+
     void clearIndex();
     void common_init(int);
     JUTXfb(_GXRenderModeObj const *, JKRHeap *, JUTXfb::EXfbNumber);

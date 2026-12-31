@@ -43,7 +43,7 @@ extern const u32 lbl_8048C160[];
 extern const u32 lbl_8048C170[];
 extern const f32 lbl_80543868;
 extern const f32 lbl_8054386C;
-extern "C" s32 fn_8022F340(u32 player);
+extern "C" s32 GetLinkedOrOwnPlayerIndex(u32 player);
 
 extern "C" void PaneState_SetChildAlpha(PaneState* state, J2DPane* pane, u8 alpha) {
     pane->setAlpha((f32)alpha * ((f32)state->pane->mAlpha / (f32)state->alpha));
@@ -100,7 +100,7 @@ static inline void resizeCentered(PaneState* state, f32 sx, f32 sy) {
     state->pane->move(lbl_80543868 * width + x - lbl_80543868 * newWidth, lbl_80543868 * height + y - lbl_80543868 * newHeight);
 }
 
-extern "C" s32 fn_8040271C(PaneState* state, s16 index, f32 a, f32 b) {
+extern "C" s32 PaneState_ScaleCentered(PaneState* state, s16 index, f32 a, f32 b) {
     if (state->field24 < index - 1) {
         state->field24++;
         f32 t = (f32)(state->field24 * state->field24) / (f32)(index * index);
@@ -114,7 +114,7 @@ extern "C" s32 fn_8040271C(PaneState* state, s16 index, f32 a, f32 b) {
     return 0;
 }
 
-extern "C" s32 fn_80402940(PaneState* state, s16 index, u8 mode, f32 a, f32 b) {
+extern "C" s32 PaneState_SlideY(PaneState* state, s16 index, u8 mode, f32 a, f32 b) {
     f32 t;
     f32 y;
     f32 x;
@@ -216,11 +216,11 @@ extern "C" void PaneState_Init(PaneState* state, J2DPane* pane) {
 }
 
 extern "C" void fn_80402FBC(u32 player, const JGeometry::TVec3f* position) {
-    s32 index = fn_8022F340(player);
+    s32 index = GetLinkedOrOwnPlayerIndex(player);
     JGeometry::TVec3f value(*position);
     JGeometry::TVec3f copy(value);
     gGameSharedState.positions[index].set(copy);
-    s32 bit = 1 << fn_8022F340(player);
+    s32 bit = 1 << GetLinkedOrOwnPlayerIndex(player);
     gGameSharedState.positionMask |= (u8)bit;
 }
 

@@ -120,13 +120,13 @@ extern "C" GateRegistry* fn_80131F0C(void);
 extern "C" u8* fn_80131E30(GateRegistry*, s32);
 extern "C" void AnmSeqCtrl_SetSequenceTable(void*, void*, s32);
 extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
-extern "C" void fn_801D1F14(void*, f32);
+extern "C" void AnmSeqCtrl_SetFrame(void*, f32);
 extern u8 lbl_8049DF40[];
 extern f32 lbl_8053C964;
 extern "C" void fn_80120118(EZZR* p) {
     AnmSeqCtrl_SetSequenceTable(p->field_230, lbl_8049DF40, 14);
     AnmSeqCtrl_SetSeq(p->field_230, 7, 2, 0);
-    fn_801D1F14(p->field_230, lbl_8053C964);
+    AnmSeqCtrl_SetFrame(p->field_230, lbl_8053C964);
 }
 
 extern "C" void fn_801220C4(void*);
@@ -251,7 +251,7 @@ extern "C" void EZZR_EnterState(EZZR* self, s32 state) {
         fn_80131EE4();
         break;
     }
-    fn_801D1F14((u8*)self + 0x230, lbl_8053C964);
+    AnmSeqCtrl_SetFrame((u8*)self + 0x230, lbl_8053C964);
     fn_80123E80((u8*)self, state);
 }
 extern "C" void Actor_FindNearestPlayer(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
@@ -657,6 +657,7 @@ extern "C" void* fn_80121164(u8* p) {
     return p;
 }
 
+// The compiler emits initialization and destructor registration for the nine JAS pools from JASFakeMatchFSA.h.
 void __sinit_EZZR_8011FFB8_cpp(void) {
 }
 
@@ -671,58 +672,4 @@ extern "C" s32 fn_8011FFC0(void)
 }
 
 extern "C" void fn_8011FFC8(void) {}
-class JASGenericMemPool {
-public:
-    void* mRunner;
-    s32 mFreeMemCount;
-    s32 mTotalMemCount;
-    u32 mUsedMemCount;
-    JASGenericMemPool();
-    ~JASGenericMemPool();
-};
-
-template <typename T>
-class JASMemPool_MultiThreaded : public JASGenericMemPool {
-public:
-    ~JASMemPool_MultiThreaded();
-};
-
-template <typename T>
-class JASMemPool : public JASGenericMemPool {
-public:
-    ~JASMemPool();
-};
-
-template <typename T>
-class JASPoolAllocObject_MultiThreaded {
-public:
-    static JASMemPool_MultiThreaded<T> memPool_;
-};
-
-template <typename T>
-class JASPoolAllocObject {
-public:
-    static JASMemPool<T> memPool_;
-};
-
-class JASTrack {
-public:
-    class TChannelMgr;
-};
-class JASChannel;
-class JAIStream;
-class JAISoundChild;
-class JAISeq;
-class JAISe;
-class JASPoolObj3_FSA;
-class JASPoolObj4_FSA;
-
-template <> JASMemPool_MultiThreaded<JASTrack::TChannelMgr> JASPoolAllocObject_MultiThreaded<JASTrack::TChannelMgr>::memPool_;
-template <> JASMemPool_MultiThreaded<JASTrack> JASPoolAllocObject_MultiThreaded<JASTrack>::memPool_;
-template <> JASMemPool_MultiThreaded<JASChannel> JASPoolAllocObject_MultiThreaded<JASChannel>::memPool_;
-template <> JASMemPool<JASPoolObj3_FSA> JASPoolAllocObject<JASPoolObj3_FSA>::memPool_;
-template <> JASMemPool<JASPoolObj4_FSA> JASPoolAllocObject<JASPoolObj4_FSA>::memPool_;
-template <> JASMemPool<JAIStream> JASPoolAllocObject<JAIStream>::memPool_;
-template <> JASMemPool<JAISoundChild> JASPoolAllocObject<JAISoundChild>::memPool_;
-template <> JASMemPool<JAISeq> JASPoolAllocObject<JAISeq>::memPool_;
-template <> JASMemPool<JAISe> JASPoolAllocObject<JAISe>::memPool_;
+#include "JSystem/JAudio/JASFakeMatchFSA.h"

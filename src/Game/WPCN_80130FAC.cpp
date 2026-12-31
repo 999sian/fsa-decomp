@@ -57,7 +57,7 @@ extern "C" char* fn_80131AF0(char* p) {
 
 extern "C" void AnmSeqCtrl_SetSequenceTable(void*, const char*, int);
 extern "C" void AnmSeqCtrl_SetSeq(void*, int, int, int);
-extern "C" void fn_801D1F14(void*, f32);
+extern "C" void AnmSeqCtrl_SetFrame(void*, f32);
 extern const f32 lbl_8053CCE8;
 extern const f32 lbl_8053CCD8;
 extern const f32 lbl_8053CCEC;
@@ -82,7 +82,7 @@ extern "C" void fn_80131984(char* p) {
     *(s32*)(p + 0xb0) = 0x50303;
     AnmSeqCtrl_SetSequenceTable(p + 0x230, lbl_80539F48, 1);
     AnmSeqCtrl_SetSeq(p + 0x230, 0, 2, 0);
-    fn_801D1F14(p + 0x230, lbl_8053CCA0);
+    AnmSeqCtrl_SetFrame(p + 0x230, lbl_8053CCA0);
     *(f32*)(p + 0x284) = *(f32*)(p + 0xc);
     *(f32*)(p + 0x288) = *(f32*)(p + 0x10);
     *(f32*)(p + 0x28c) = *(f32*)(p + 0x14);
@@ -179,11 +179,11 @@ extern "C" void SetPlayerPoseAtPosition(s32 i, const WpcnVec& pos, s32 id, s32 a
 extern "C" u16 fn_8023CBC0(s32 i);
 extern "C" void SpriteMgr_AddWarpEffect(void* mgr, WpcnVec* pos, s32 a, s32 b, f32 c, f32 d);
 extern "C" s32 SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" void fn_80230534(s32 i);
+extern "C" void Players_SetAllHoldMode(s32 i);
 extern "C" void* GetAreaManager(void);
 extern "C" void AreaManager_SetDestination(void* mgr, s32 a, s32 b);
-extern "C" void fn_80136798(void* game, s32 a, s32 b);
-extern "C" void fn_8023077C(void);
+extern "C" void GameContext_RequestStateChange(void* game, s32 a, s32 b);
+extern "C" void Players_TryHoldAll(void);
 
 // State 3: clears 0x278 when fn_80230360 holds for all four players, then updates each with the position at 0x290.
 static inline void wpcnGatherPlayers(char* p) {
@@ -234,13 +234,13 @@ extern "C" void WpcnEnterState(char* cannon, s32 nextState) {
         SpawnParticleEffect(0, cannon + 0x290, lbl_8053CCA8, 0x17d, 1, 0, 0, 0, 1);
         break;
     case WPCN_WARP:
-        fn_80230534(0);
+        Players_SetAllHoldMode(0);
         AreaManager_SetDestination(GetAreaManager(), motion.destination[0], motion.destination[1]);
-        fn_80136798(gGameContext, 0xd, 0);
+        GameContext_RequestStateChange(gGameContext, 0xd, 0);
         fn_8037AE30(lbl_8053AD70);
         break;
     case WPCN_DESCEND:
-        fn_8023077C();
+        Players_TryHoldAll();
         motion.waitFrames = 0;
         for (player = 0; player < 4; player++) {
             WpcnVec startPos(*GetPlayerPosition(player));
@@ -250,7 +250,7 @@ extern "C" void WpcnEnterState(char* cannon, s32 nextState) {
         motion.playerStep = lbl_8053CCA0;
         break;
     case WPCN_DONE:
-        fn_80230534(0);
+        Players_SetAllHoldMode(0);
         *(u8*)(cannon + 0x11c) = 0;
         break;
     }
@@ -269,7 +269,7 @@ extern const f32 lbl_8053CCD0;
 extern const f32 lbl_8053CCD4;
 extern const f32 lbl_8053CCE4;
 extern "C" u8 Player_CheckAreaByIndex(s32 i, WpcnBox* box, s32 room, s32 a, f32 r);
-extern "C" u8 fn_80230188(s32 i);
+extern "C" u8 Players_GetField_0x454(s32 i);
 extern "C" void fn_802308E0(s32 i);
 extern "C" s32 ApproachByStep(f32* v, f32 target, f32 step);
 extern "C" char* getInstance__10ScreenFadeFv(void);
@@ -286,7 +286,7 @@ static inline s32 wpcnFindPlayer(char* p, WpcnBox& box) {
     for (s32 i = 0; i < 4; ++i) {
         if ((*(u8*)(gGameContext + 0x82) & (u8)(1 << i)) &&
             Player_CheckAreaByIndex(i, &box, *(s32*)(p + 4), 0, lbl_8053CCD4) &&
-            !fn_80230188(i) && *(s32*)(p + 0x26c) < 0) {
+            !Players_GetField_0x454(i) && *(s32*)(p + 0x26c) < 0) {
             return i;
         }
     }
@@ -295,7 +295,7 @@ static inline s32 wpcnFindPlayer(char* p, WpcnBox& box) {
 
 static inline bool wpcnAllReady() {
     for (s32 i = 0; i < 4; i++) {
-        if (!fn_80230188(i)) {
+        if (!Players_GetField_0x454(i)) {
             return false;
         }
     }
@@ -465,4 +465,5 @@ extern "C" void fn_801313BC(char* cannon) {
     fn_801D1C18(cannon + 0x230);
 }
 
+// Generate the startup code that constructs the nine shared JAS pools and registers their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

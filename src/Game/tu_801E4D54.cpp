@@ -1,5 +1,6 @@
 #include "types.h"
 #include "sdk/stl/float.h"
+// Construct the nine shared JAS pools once and register their destructors.
 #include "Game/SinitPoolChain.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "Game/BogfVortex.h"
@@ -172,7 +173,7 @@ extern "C" s32 fn_80236B50(s32 i);
 extern "C" s32 fn_8022D75C(s32 i);
 extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" void fn_801D789C(u8* p);
-extern "C" s32 fn_80230188(s32 i);
+extern "C" s32 Players_GetField_0x454(s32 i);
 extern "C" void fn_80230224(s32 i, s32 b);
 extern "C" s32 Actor_IsPlayerInRange(u8* this_, s32 i, u8* pos, f32 range);
 extern "C" f32* GetPlayerPosition(s32 i);
@@ -220,7 +221,7 @@ clear_slot:
                 slot = (Bogf*)&checkedSlot->mPlayers[0];
                 fn_801D789C((u8*)slot);
                 ((BogfCaughtPlayer*)slot)->mCaught = 0;
-                if ((u8)fn_80230188(i)) fn_80230224(i, 0);
+                if ((u8)Players_GetField_0x454(i)) fn_80230224(i, 0);
             }
         }
     }
@@ -251,14 +252,14 @@ clear_slot:
         fn_801EB00C(bogf->mVortex, &playerPos.x, &pull.x);
         if (pull.z > lbl_8053F578) {
             // In the middle, where it lifts.
-            if ((bogf->mFlags & BOGF_FLAG_VORTEX_ON) && !(u8)fn_80230188(j) && (u8)fn_802300EC(j) &&
+            if ((bogf->mFlags & BOGF_FLAG_VORTEX_ON) && !(u8)Players_GetField_0x454(j) && (u8)fn_802300EC(j) &&
                 !(u8)fn_80236BEC(j)) {
                 fn_80230C6C(j);
                 fn_80230AD4(j);
                 slot->mPlayers[0].mCaught = 1;
                 fn_8021BD18((u8*)&slot->mPlayers[0].mSpinFrame, Player_GetFacingByIndex(j));
             }
-            if (!(u8)fn_80230188(j)) {
+            if (!(u8)Players_GetField_0x454(j)) {
                 if ((bogf->mFlags & BOGF_FLAG_VORTEX_ON) && !(u8)fn_80236BEC(j)) {
                     pull.x += bogfDx;
                     pull.y += bogfDy;

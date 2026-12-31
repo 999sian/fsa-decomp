@@ -5,17 +5,18 @@
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JMath/JMath.h"
 #include "JSystem/JGeometry/Box.h"
+#include "Game/ZLDA.h"
 
 extern u8 lbl_8053AA81;
 extern const u16 lbl_804642B0[];
 extern const f32 lbl_8053C404;
-extern const f32 lbl_8053C3E8;
+extern const f32 sZldaOne;
 static inline f32 zeldaScaledSpeed(const f32 distance) {
     return distance / lbl_8053C404;
 }
 static inline void zeldaMotionRate(f32* rate, const f32 distance) {
     *rate = distance / lbl_8053C404;
-    if (*rate >= lbl_8053C3E8) *rate = lbl_8053C3E8;
+    if (*rate >= sZldaOne) *rate = sZldaOne;
 }
 static inline u8 zeldaPrepareBox(u8* p, JGeometry::TBox2<f32>& rect, u8 flag) {
     p[0x339] = flag;
@@ -35,7 +36,7 @@ static inline u8 zeldaGroundTile(u16 tile) {
 extern "C" void* GetActorPool();
 extern const f32 lbl_8053C3E4;
 extern "C" void AnmSeqCtrl_SetSeq(u8*, s32, s32, s32);
-extern "C" void fn_801D1F14(u8*, f32);
+extern "C" void AnmSeqCtrl_SetFrame(u8*, f32);
 extern "C" void* GetAreaManager();
 extern "C" void fn_802D7704(void*, s32, u8, s32);
 extern "C" s32 Player_GetFacingByIndex(s32);
@@ -43,8 +44,8 @@ extern "C" void fn_80230AD4(s32);
 extern "C" void fn_80230224(s32, s32);
 extern "C" void fn_8023764C(s32, s32);
 extern "C" void PlayMenuSound(void*, s32, s8);
-extern "C" void fn_80230534(s32);
-extern "C" void fn_8023077C();
+extern "C" void Players_SetAllHoldMode(s32);
+extern "C" void Players_TryHoldAll();
 extern "C" void fn_800FE3EC(void*, s32, void*, s32);
 extern "C" void SpawnParticleEffect(s32, void*, s32, s32, s32, s32, s32, s32, f32);
 extern "C" void* gSoundMgr;
@@ -62,11 +63,11 @@ extern const f32 lbl_8053C410;
 extern const f32 lbl_8053C414;
 extern const f32 lbl_8053C418;
 extern const f32 lbl_8053C3FC;
-extern const f32 lbl_8053C41C;
+extern const f32 sZldaMaxAlpha;
 extern const f32 lbl_8053C420;
 extern const f32 lbl_8053C424;
-extern const f32 lbl_8053C3E8;
-extern "C" const char lbl_804642C0[];
+extern const f32 sZldaOne;
+extern "C" const char sZldaEnemyBoth2SobPath[];
 extern "C" void v06__5ActorFv(void* self);
 extern "C" void Actor_DrawSobSprite(void* self, const char* p, s32 a, void* tbl, s32 b, s32 c, s32 d, f32 e, f32 f);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, void* pos, u32 arg5, s32 arg6, s32 arg7);
@@ -195,14 +196,14 @@ extern "C" s32 fn_801096C8(u8* zelda, u32 nextState) {
     case 7: {
         departureEffectPosition = *(JGeometry::TVec3<f32>*)(zelda + 0xc);
         departureEffectPosition.y += lbl_8053C3E4;
-        SpawnParticleEffect((s32)actor->mRoom, &departureEffectPosition, 0x33a, 0, 0, 0, 0, 1, lbl_8053C3E8);
+        SpawnParticleEffect((s32)actor->mRoom, &departureEffectPosition, 0x33a, 0, 0, 0, 0, 1, sZldaOne);
         AnmSeqCtrl_SetSeq(zelda + 0x33c, 9, 0, 0);
         break;
     }
     case 8: {
         arrivalEffectPosition = *(JGeometry::TVec3<f32>*)(zelda + 0xc);
         arrivalEffectPosition.y += lbl_8053C3E4;
-        SpawnParticleEffect((s32)actor->mRoom, &arrivalEffectPosition, 0x33a, 0, 0, 0, 0, 1, lbl_8053C3E8);
+        SpawnParticleEffect((s32)actor->mRoom, &arrivalEffectPosition, 0x33a, 0, 0, 0, 0, 1, sZldaOne);
         AnmSeqCtrl_SetSeq(zelda + 0x33c, 2, 2, 0);
         break;
     }
@@ -248,14 +249,14 @@ extern "C" s32 fn_801096C8(u8* zelda, u32 nextState) {
             spawnPosition = *(JGeometry::TVec3<f32>*)(zelda + 0xc);
             fn_800FE3EC(zelda + 0x230, *(s32*)(zelda + 0x2fc), &spawnPosition, (s32)actor->mRoom);
         }
-        fn_8023077C();
+        Players_TryHoldAll();
         effectPosition = *(JGeometry::TVec3<f32>*)(zelda + 0xc);
         effectPosition.y += lbl_8053C3E4;
-        SpawnParticleEffect((s32)actor->mRoom, &effectPosition, 0x33a, 0, 0, 0, 0, 1, lbl_8053C3E8);
+        SpawnParticleEffect((s32)actor->mRoom, &effectPosition, 0x33a, 0, 0, 0, 0, 1, sZldaOne);
         break;
     }
     case 16:
-        fn_80230534(0);
+        Players_SetAllHoldMode(0);
         AnmSeqCtrl_SetSeq(zelda + 0x33c, 7, 2, 0);
         zelda[0x338] = 1;
         *(s32*)(zelda + 0x318) = 0;
@@ -265,7 +266,7 @@ extern "C" s32 fn_801096C8(u8* zelda, u32 nextState) {
         break;
     default: return 0;
     }
-    fn_801D1F14(zelda + 0x33c, lbl_8053C3E0);
+    AnmSeqCtrl_SetFrame(zelda + 0x33c, lbl_8053C3E0);
     return 1;
 }
 
@@ -302,7 +303,6 @@ extern "C" s32 ZLDA_GetPushFromCIRC(char* self, f32* push) {
     return 0;
 }
 
-// Sine of an angle in degrees, from the 2048 entry table.
 static inline f32 sinDegree(f32 x) {
     if (x < 0.0f) {
         return -JMath::sincosTable_.mTable[(s32)(-(2048.0f / 360.0f) * x) & 2047].first;
@@ -310,18 +310,21 @@ static inline f32 sinDegree(f32 x) {
     return JMath::sincosTable_.mTable[(s32)((2048.0f / 360.0f) * x) & 2047].first;
 }
 
-extern "C" void fn_80109D78(u8* this_) {
-    v06__5ActorFv(this_);
-    ZldaDrawParam prm;
-    prm.reset();
-    if (*(u8*)(this_ + 0x2f8) != 0) {
-        f32 x = (f32)(*(s32*)(this_ + 0x30c) * 60);
-        ((u8*)&prm.m40)[3] = (u8)(s32)(lbl_8053C41C * sinDegree(x));
+// Draw Zelda's current animation frame, pulsing the sprite alpha while she flashes.
+extern "C" void ZLDA_Draw(ZldaSpriteState* zelda) {
+    v06__5ActorFv(zelda);
+    ZldaDrawParam params;
+    params.reset();
+    if (zelda->flashing != 0) {
+        f32 phase = (f32)(zelda->flashTimer * 60);
+        ((u8*)&params.m40)[3] = (u8)(s32)(sZldaMaxAlpha * sinDegree(phase));
     }
-    if (*(s32*)(this_ + 0x320) == 0) {
-        Actor_DrawSobSprite(this_, lbl_804642C0, *(s32*)(this_ + 0x34c) + 0x218, &prm, 0x407, 0, 0, lbl_8053C3E8, lbl_8053C3E8);
+    if (zelda->variant == 0) {
+        Actor_DrawSobSprite(zelda, sZldaEnemyBoth2SobPath, zelda->frame + ZLDA_SPRITE_BASE,
+                            &params, ZLDA_DRAW_FLAGS, 0, 0, sZldaOne, sZldaOne);
     } else {
-        Actor_DrawSobSprite(this_, lbl_804642C0, *(s32*)(this_ + 0x34c) + 0x9b, &prm, 0x407, 0, 0, lbl_8053C3E8, lbl_8053C3E8);
+        Actor_DrawSobSprite(zelda, sZldaEnemyBoth2SobPath, zelda->frame + ZLDA_ALT_SPRITE_BASE,
+                            &params, ZLDA_DRAW_FLAGS, 0, 0, sZldaOne, sZldaOne);
     }
 }
 
@@ -386,7 +389,7 @@ extern "C" void fn_80109FA4(u8* p) {
  s32 player;
  u8 canHit;
  v03__5ActorFv(p);
- (*(f32*)(p+0x330))=lbl_8053C3E8;
+ (*(f32*)(p+0x330))=sZldaOne;
  canHit=zeldaPrepareBox(p,rect,1);
  if(canHit && fn_801F26CC(p,lbl_80464204)>=0) {
    (*(s32*)(p+0x108))-=2;
@@ -423,7 +426,7 @@ extern "C" void fn_80109FA4(u8* p) {
      Actor_FindNearestPlayer(p,(*(s32*)(p+0x198)),&face,&anim1,&distance1,&unk1,0,1);
      if(anim1>=0 && !(distance1>lbl_8053C430)){
        switch((*(s32*)(p+0x328))){case 1:
-         if(anim1>=0 && anim1+5!=(*(s32*)(p+0x344))){AnmSeqCtrl_SetSeq(p+0x33c,anim1+5,2,0);fn_801D1F14(p+0x33c,lbl_8053C3E0);}
+         if(anim1>=0 && anim1+5!=(*(s32*)(p+0x344))){AnmSeqCtrl_SetSeq(p+0x33c,anim1+5,2,0);AnmSeqCtrl_SetFrame(p+0x33c,lbl_8053C3E0);}
          break;default:break;
        }
      }
@@ -474,8 +477,8 @@ extern "C" void fn_80109FA4(u8* p) {
    (*(f32*)(p+0x40))=(*(f32*)(p+0x334))*JMath::sincosTable_.cosShort(angle2);
    (*(JGeometry::TVec3<f32>*)(p+0xc)).add((*(JGeometry::TVec3<f32>*)(p+0x3c)));
    (*(f32*)(p+0x330))=zeldaScaledSpeed(PSVECMag((Vec*)(p+0x3c)));
- if((*(f32*)(p+0x330))>=lbl_8053C3E8) (*(f32*)(p+0x330))=lbl_8053C3E8;
-   if(anim2>=0 && anim2!=(*(s32*)(p+0x344))){AnmSeqCtrl_SetSeq(p+0x33c,anim2,2,0);fn_801D1F14(p+0x33c,lbl_8053C3E0);}
+ if((*(f32*)(p+0x330))>=sZldaOne) (*(f32*)(p+0x330))=sZldaOne;
+   if(anim2>=0 && anim2!=(*(s32*)(p+0x344))){AnmSeqCtrl_SetSeq(p+0x33c,anim2,2,0);AnmSeqCtrl_SetFrame(p+0x33c,lbl_8053C3E0);}
    break;}
  case 7:
    if((*(s32*)(p+0x300))<0) fn_801096C8(p,1);
@@ -515,11 +518,11 @@ extern "C" void fn_80109FA4(u8* p) {
      if((*(s32*)(p+0x2fc))<=0) done=1;
      else {
        angle=0;railVel.setAll(lbl_8053C3E0);room=(*(s32*)(p+4));railPos=(*(JGeometry::TVec3<f32>*)(p+0xc));
-       if(RailRing_CalcVelocity(p+0x230,&railPos,&railVel,&room,&angle,0x200,lbl_8053C3E8)==3) done=1;
+       if(RailRing_CalcVelocity(p+0x230,&railPos,&railVel,&room,&angle,0x200,sZldaOne)==3) done=1;
        else{
          (*(JGeometry::TVec3<f32>*)(p+0x3c)).set(railVel);(*(JGeometry::TVec3<f32>*)(p+0xc)).add((*(JGeometry::TVec3<f32>*)(p+0x3c)));
          s32 q=ClassifyBamAngleToQuadrant((u16)angle);
-         if(q>=0 && q!=(*(s32*)(p+0x344))){AnmSeqCtrl_SetSeq(p+0x33c,q,2,0);fn_801D1F14(p+0x33c,lbl_8053C3E0);}
+         if(q>=0 && q!=(*(s32*)(p+0x344))){AnmSeqCtrl_SetSeq(p+0x33c,q,2,0);AnmSeqCtrl_SetFrame(p+0x33c,lbl_8053C3E0);}
          done=0;
        }
      }
@@ -553,7 +556,7 @@ extern "C" void fn_80109FA4(u8* p) {
 extern "C" void v01__5ActorFv(void* this_);
 extern "C" void AnmSeqCtrl_SetSequenceTable(u8* a, const char* b, s32 c);
 extern "C" void AnmSeqCtrl_SetSeq(u8* a, s32 b, s32 c, s32 d);
-extern "C" void fn_801D1F14(u8* a, f32 b);
+extern "C" void AnmSeqCtrl_SetFrame(u8* a, f32 b);
 extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D7440(void* a, s32 b);
 extern "C" void* GetActorPool(void);
@@ -589,7 +592,7 @@ extern "C" void fn_8010AE10(u8* this_) {
         AnmSeqCtrl_SetSequenceTable(this_ + 0x33C, lbl_8049CE70, 0xe);
     }
     AnmSeqCtrl_SetSeq(this_ + 0x33C, 2, 2, 0);
-    fn_801D1F14(this_ + 0x33C, lbl_8053C3E0);
+    AnmSeqCtrl_SetFrame(this_ + 0x33C, lbl_8053C3E0);
     fn_802D7440(GetAreaManager(), 0);
     s32 id = Actor_CreateByID(GetActorPool(), 0x4C494D54, *(u32*)(this_ + 4), this_ + 0xC, 0, -1, -1);
     *(s32*)(this_ + 0x310) = id;
@@ -602,7 +605,7 @@ extern "C" void fn_801D267C(void* anim);
 extern void* lbl_8049CEE0[];
 extern void* lbl_8049CC34[];
 extern u8 lbl_8053AA81;
-extern const f32 lbl_8053C3E8;
+extern const f32 sZldaOne;
 extern "C" void* fn_8010AF3C(u8* self, s16 deleting) {
     if (self) {
         *(void***)(self) = lbl_8049CEE0;
@@ -636,7 +639,7 @@ extern "C" void* fn_8010AFC4(u8* self) {
     *(s32*)(self + 0x324) = 0;
     *(s32*)(self + 0x328) = 0;
     *(s32*)(self + 0x32c) = 0;
-    *(f32*)(self + 0x330) = lbl_8053C3E8;
+    *(f32*)(self + 0x330) = sZldaOne;
     *(f32*)(self + 0x334) = lbl_8053C3E0;
     *(u8*)(self + 0x338) = 1;
     *(u8*)(self + 0x339) = 1;

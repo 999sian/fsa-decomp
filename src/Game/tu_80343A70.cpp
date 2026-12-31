@@ -102,7 +102,7 @@ extern "C" s32 Actor_PlaySound(void*,u32,s32);
 extern "C" void ApproachClamped(f32*,f32,f32,f32);
 extern "C" void fn_801F714C(u16*,u16,s32,s32);
 extern "C" u8 Actor_HitOverlappingPlayers(void*,s32,s32,s32);
-extern "C" u8 fn_8023A51C(s32);
+extern "C" u8 PlayerMgr_HasAnyStatusFlagSet(s32);
 extern "C" u8 IsOutsideAreaBounds(void*,f32,s32);
 extern "C" void Actor_FindNearestPlayer(void*,s32,s32,s32,s32,s32*,s32,s32);
 
@@ -260,7 +260,7 @@ extern "C" void fn_80343D90(BEEE* p) {
         switch (p->mType) {
         case 0:
             for (s32 i = 0; i < 4; i++) {
-                if (fn_8023A51C(i)) {
+                if (PlayerMgr_HasAnyStatusFlagSet(i)) {
                     delta.x = ((Vec*)GetPlayerPosition(i))->x - p->mPos.x;
                     delta.y = ((Vec*)GetPlayerPosition(i))->y - p->mPos.y;
                     if (!(squaredLength(delta.x, delta.y) > 6400.0f)) {

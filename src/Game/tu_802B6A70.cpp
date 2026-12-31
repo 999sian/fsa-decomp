@@ -47,7 +47,7 @@ extern const f32 lbl_80540A84;
 extern "C" void* GetAreaManager(void);
 extern "C" void* GetStageTypeName(void* mgr);
 extern "C" u8 AreaManager_GetActorFlag(void* mgr, void* arg);
-extern "C" void fn_8029D8F0(void* mgr, const Vec3f& pos, s32 room, s32 n, s32 flag);
+extern "C" void WaveMgr_SetTileBlock(void* mgr, const Vec3f& pos, s32 room, s32 n, s32 flag);
 extern "C" void* lbl_8053AC98;
 #pragma opt_lifetimes off
 // Breaks the wooden block: plays the splinter effects for its stage variant and the break
@@ -200,7 +200,7 @@ extern "C" void fn_802B7044(Actor* tile) {
         if (*(s32*)(tileBytes + TILE_LIFT_TIMER) == 0) {
             s32 roomMask = *(s32*)(tileBytes + TILE_ROOM_MASK);
             s32 room = tile->mRoom;
-            fn_8029D8F0(lbl_8053AC98, Vec3f(tile->mPos.x - 8.0f, tile->mPos.y, tile->mPos.z), room, roomMask, 0);
+            WaveMgr_SetTileBlock(lbl_8053AC98, Vec3f(tile->mPos.x - 8.0f, tile->mPos.y, tile->mPos.z), room, roomMask, 0);
             *(s32*)(tileBytes + TILE_STATE) = TILE_LIFTED;
             if (**(u8**)(tileBytes + TILE_STAGE_NAME) == 'u') {
                 *(s32*)(tileBytes + TILE_EMITTER) = SpawnParticleEffect(tile->mRoom, Vec3f(tile->mPos.x, tile->mPos.y, tile->mPos.z), 1.0f, 0x280, 0, 0, 0, 0, 1);
@@ -291,7 +291,7 @@ extern "C" void fn_802B7568(u8* p) {
     if (AreaManager_GetActorFlag(GetAreaManager(), *(void**)(p + 0x16c))) {
         n = *(s32*)(p + 0x244);
         room = *(s32*)(p + 4);
-        fn_8029D8F0(lbl_8053AC98, Vec3f(*(f32*)(p + 0xc) - 8.0f, *(f32*)(p + 0x10), *(f32*)(p + 0x14)), room, n, 0);
+        WaveMgr_SetTileBlock(lbl_8053AC98, Vec3f(*(f32*)(p + 0xc) - 8.0f, *(f32*)(p + 0x10), *(f32*)(p + 0x14)), room, n, 0);
         *(u8*)(p + 0x11c) = 0;
     }
 }

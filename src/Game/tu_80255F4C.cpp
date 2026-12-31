@@ -94,7 +94,7 @@ extern "C" void fn_80255FAC(Actor* param_1) {
     }
 }
 
-extern "C" void fn_80256410(Actor* param_1);
+extern "C" void MovingPlatform_AdvanceMotion(Actor* param_1);
 extern "C" s32 MovingPlatform_CheckPlayerContact(Actor* a, s32 arg);
 extern "C" void Player_ApplyPlatformMove(s32 player, const JGeometry::TVec3<f32>& v);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
@@ -332,42 +332,43 @@ static inline void movePlayers(Actor* a, int count) {
     }
 }
 
-extern "C" void fn_802561D0(Actor* a) {
+// Advance the platform and carry touching players through its translation and rotation.
+extern "C" void MovingPlatform_UpdateAndCarryPlayers(Actor* actor) {
     struct Local {
-        static inline void moveOne(Actor* a, int i) {
-            u8* p = (u8*)a;
-            if ((*(u32*)(p + 0x90) >> 27) == 0 || a->v11() == 1) {
-                Player_ApplyPlatformMove(i, *(JGeometry::TVec3<f32>*)(p + 0xc) - *(JGeometry::TVec3<f32>*)(p + 0x18));
-                if ((*(s32*)(p + 0x90) & 0x7f) < 6) {
-                    JGeometry::TVec3<f32> v;
-                    JGeometry::TVec3<f32> v2;
-                    v = *(JGeometry::TVec3<f32>*)(p + 0xc) - *GetPlayerPosition(i);
-                    v.z = 0.0f;
-                    f32 angle = JMath::atanTable_.atan2_(v.y, v.x);
+        static inline void moveOne(Actor* actor, int player) {
+            MovingPlatformView* platform = (MovingPlatformView*)actor;
+            if (((u32)platform->spawnParam >> PLATFORM_SWITCH_SHIFT) == 0 || actor->v11() == 1) {
+                Player_ApplyPlatformMove(player, platform->position - platform->previousPosition);
+                if ((platform->spawnParam & PLATFORM_TYPE_MASK) < PLATFORM_HORIZONTAL) {
+                    JGeometry::TVec3<f32> toCenter;
+                    JGeometry::TVec3<f32> rotated;
+                    toCenter = platform->position - *GetPlayerPosition(player);
+                    toCenter.z = 0.0f;
+                    f32 angle = JMath::atanTable_.atan2_(toCenter.y, toCenter.x);
                     angle *= 10430.378f;
-                    s32 ang = (s32)angle;
-                    f32 len = ((JGeometry::TVec2<f32>*)&v)->length();
-                    ang -= 0x40;
-                    f32 c;
-                    f32 s;
-                    s = len * JMath::sincosTable_.sinShort(ang);
-                    c = len * JMath::sincosTable_.cosShort(ang);
-                    v2.x = c;
-                    v2.y = s;
-                    v2.z = 0.0f;
-                    Player_AddDisplacement(i, v2 - v);
+                    s32 shortAngle = (s32)angle;
+                    f32 radius = ((JGeometry::TVec2<f32>*)&toCenter)->length();
+                    shortAngle -= PLATFORM_ROTATION_STEP;
+                    f32 rotatedX;
+                    f32 rotatedY;
+                    rotatedY = radius * JMath::sincosTable_.sinShort(shortAngle);
+                    rotatedX = radius * JMath::sincosTable_.cosShort(shortAngle);
+                    rotated.x = rotatedX;
+                    rotated.y = rotatedY;
+                    rotated.z = 0.0f;
+                    Player_AddDisplacement(player, rotated - toCenter);
                 }
             }
         }
     };
-    u8* p = (u8*)a;
-    int i;
-    if ((*(u32*)(p + 0x90) >> 27) == 0 || a->v11() == 1) {
-        fn_80256410(a);
+    MovingPlatformView* platform = (MovingPlatformView*)actor;
+    int player;
+    if (((u32)platform->spawnParam >> PLATFORM_SWITCH_SHIFT) == 0 || actor->v11() == 1) {
+        MovingPlatform_AdvanceMotion(actor);
     }
-    for (i = 0; i < 4; i++) {
-        if ((u8)MovingPlatform_CheckPlayerContact(a, i) != 0) {
-            Local::moveOne(a, i);
+    for (player = 0; player < 4; player++) {
+        if ((u8)MovingPlatform_CheckPlayerContact(actor, player) != 0) {
+            Local::moveOne(actor, player);
         }
     }
 }
@@ -375,7 +376,7 @@ extern "C" void fn_802561D0(Actor* a) {
 extern "C" u8 sincosTable___5JMath[];
 extern "C" f32 lbl_805400AC;
 extern "C" f32 lbl_805400B4;
-extern "C" void fn_80256410(Actor* param_1)
+extern "C" void MovingPlatform_AdvanceMotion(Actor* param_1)
 {
     u8* p = (u8*)param_1;
     s32 w;

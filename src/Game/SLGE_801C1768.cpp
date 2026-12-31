@@ -1,4 +1,5 @@
 #include "types.h"
+// Generate the startup code that initializes the nine shared JAS pools and registers their destructors.
 #include "Game/SinitPoolChain.h"
 #include "Game/ItemBase.h"
 #define GAME_ACTOR_USE_SDK_VEC

@@ -8,6 +8,41 @@
 
 typedef f32 THPQuantTab[64];
 
+enum THPJpegMarker {
+    THP_JPEG_SOF0 = 0xc0,
+    THP_JPEG_DHT = 0xc4,
+    THP_JPEG_RST7 = 0xd7,
+    THP_JPEG_SOI = 0xd8,
+    THP_JPEG_SOS = 0xda,
+    THP_JPEG_DQT = 0xdb,
+    THP_JPEG_DRI = 0xdd,
+    THP_JPEG_EXP = 0xdf,
+    THP_JPEG_APP0 = 0xe0,
+    THP_JPEG_APP15 = 0xef,
+    THP_JPEG_COM = 0xfe,
+    THP_JPEG_PREFIX = 0xff,
+};
+
+enum THPVideoError {
+    THP_VIDEO_OK = 0,
+    THP_VIDEO_MISSING_MARKER = 3,
+    THP_VIDEO_UNSUPPORTED_MARKER = 11,
+    THP_VIDEO_NO_INPUT = 25,
+    THP_VIDEO_NO_WORK_BUFFER = 26,
+    THP_VIDEO_NO_OUTPUT = 27,
+    THP_VIDEO_LOCKED_CACHE_DISABLED = 28,
+    THP_VIDEO_NOT_INITIALIZED = 29
+};
+
+enum { THP_HID2_LCE = 0x10000000 };
+
+enum {
+    THP_BIT_BUFFER_EMPTY = 33,
+    THP_HUFFMAN_TABLE_COUNT = 4,
+    THP_QUICK_BITS = 5,
+    THP_QUICK_SIZE = 1 << THP_QUICK_BITS
+};
+
 struct THPHuffmanTab {
     u8 quick[32];     // symbol for each 5-bit prefix, 0xff if its code is longer
     u8 increment[32]; // code length for each 5-bit prefix

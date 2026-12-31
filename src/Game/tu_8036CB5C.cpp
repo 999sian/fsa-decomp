@@ -24,7 +24,7 @@ extern "C" s32 fn_80239470(void*, u32, void*);
 extern "C" void Players_RegisterArea(void*, u32, void*);
 extern "C" void* GetPlayerPosition(s32);
 extern "C" void Player_AddDisplacement(s32, const JGeometry::TVec3f&);
-extern "C" u8 fn_8023077C(void);
+extern "C" u8 Players_TryHoldAll(void);
 extern "C" void Actor_PlaySound(Actor*, s32, s32);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void*, s32);
@@ -49,7 +49,7 @@ extern "C" Actor* fn_8036CB5C(Actor* p, s16 n) {
     return p;
 }
 
-extern "C" u8 fn_80230534(s32);
+extern "C" u8 Players_SetAllHoldMode(s32);
 extern "C" void PlayPlayerSoundByIndex(s32, s32);
 extern "C" s32 sPsw2CheerStepFrames[];
 // Once the switch group is solved, takes control of all four players and plays their cheer:
@@ -64,7 +64,7 @@ extern "C" void Psw2_UpdateCheerDemo(Actor* this_) {
     s32 i;
     if (*(s32*)(sw+0x25c) >= 0) {
         if (*(s32*)(sw+0x25c) < 4) {
-            if (fn_8023077C()) {
+            if (Players_TryHoldAll()) {
                 *(s32*)(sw+0x25c) = 4;
                 *(s32*)(sw+0x258) = 50;
                 *(s32*)(sw+0x260) = 0;
@@ -90,7 +90,7 @@ extern "C" void Psw2_UpdateCheerDemo(Actor* this_) {
                 if (*(s32*)(sw+0x260) == 13) *(s32*)(sw+0x258) = 25;
             }
         } else if (*(s32*)(sw+0x258) == 0) {
-            if (fn_80230534(0)) *(s32*)(sw+0x25c) = -1;
+            if (Players_SetAllHoldMode(0)) *(s32*)(sw+0x25c) = -1;
         } else if (*(s32*)(sw+0x258) == 15) {
             this_->v10(0xff, 1);
         }
@@ -165,7 +165,7 @@ extern "C" void fn_8036CF1C(Actor* pressureSwitch) {
                     pressureSwitch->mVel.x = 0.0f;
                     pressureSwitch->mVel.y = 4.0f;
                     pressureSwitch->mVel.z = 0.0f;
-                    if (fn_8023077C()) {
+                    if (Players_TryHoldAll()) {
                         *(s32*)(actorBytes + 0x258) = 50;
                         *(s32*)(actorBytes + 0x25c) = 4;
                         *(s32*)(actorBytes + 0x260) = 0;

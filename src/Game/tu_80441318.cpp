@@ -7,7 +7,7 @@ extern "C" char lbl_804B19E0[];
 extern "C" void GetAreaManager(void);
 extern "C" u8 fn_802D39CC(void);
 extern "C" int fn_80231A50(void);
-extern "C" s32 fn_8022F340(s32 p);
+extern "C" s32 GetLinkedOrOwnPlayerIndex(s32 p);
 extern "C" u8* sManager__8JUTVideo;
 extern "C" u8* gGraphicsMgr;
 enum { GBA_WINDOW_WIDTH = 365, GBA_WINDOW_HEIGHT = 261 };
@@ -46,7 +46,7 @@ void State_80441490::fn_80441318() {
             *(s32*)(param_1 + 4) = r;
         }
     } else {
-        *(s32*)(param_1 + 4) = fn_8022F340(r);
+        *(s32*)(param_1 + 4) = GetLinkedOrOwnPlayerIndex(r);
         *(s32*)(param_1 + 8) = 0;
     }
     v = *(int*)(param_1 + 4);

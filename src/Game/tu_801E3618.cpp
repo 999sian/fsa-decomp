@@ -184,7 +184,7 @@ extern "C" s32 lbl_8053F0C0;
 extern "C" void Actor_GetHitBox(char* p, f32* out);
 extern "C" u8 Player_IsEnabled(s32 i);
 extern "C" u8 fn_80236B50(s32 i);
-extern "C" u8 fn_80230188(s32 i);
+extern "C" u8 Players_GetField_0x454(s32 i);
 extern "C" u8 fn_8022D75C(s32 i);
 extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" u8 fn_80235448(s32 i);
@@ -236,7 +236,7 @@ extern "C" u8 fn_801E3B2C(char* item) {
             proximityBox[2] += lbl_8053F540;
             proximityBox[3] += lbl_8053F540;
             for (nearbyPlayer = 0; nearbyPlayer < 4; nearbyPlayer++) {
-                if (Player_IsEnabled(nearbyPlayer) && !fn_80236B50(nearbyPlayer) && !fn_80230188(nearbyPlayer) && !fn_8022D75C(nearbyPlayer)) {
+                if (Player_IsEnabled(nearbyPlayer) && !fn_80236B50(nearbyPlayer) && !Players_GetField_0x454(nearbyPlayer) && !fn_8022D75C(nearbyPlayer)) {
                     room = *(s32*)(item + 4);
                     s32 playerRoom = GetPlayerRoom(nearbyPlayer);
                     if (playerRoom == room && fn_80235448(nearbyPlayer) &&
@@ -402,11 +402,11 @@ extern "C" u8 fn_801E4094(char* bogf) {
 }
 #pragma opt_common_subs reset
 #pragma opt_propagation reset
-extern "C" void fn_801F317C(char* this_, void* out);
-extern "C" s32 fn_8023AE34(void* a, s32 b, void* c);
+extern "C" void Actor_GetProjectedBox70(char* this_, void* out);
+extern "C" s32 FindPlayerArrowTouchingBox(void* a, s32 b, void* c);
 extern "C" u8 fn_801CC730(s32 a, s32 b, s32 c);
-extern "C" u8 fn_801CC820(s32 a, s32 b);
-extern "C" void fn_801CB688(s32 a, void* b, s32 c, s32 d);
+extern "C" u8 Slk2_GetArrowVelocity(s32 a, s32 b);
+extern "C" void SpawnHitParticles24A24B(s32 a, void* b, s32 c, s32 d);
 extern "C" void Actor_PlaySound(char* this_, s32 a, s32 b);
 extern "C" void fn_801D5D84(char* this_, s32 a);
 extern "C" s32 fn_801E4348(char* this_) {
@@ -439,8 +439,8 @@ extern "C" s32 fn_801E4348(char* this_) {
     }
     if (ok) {
         if (*(u32*)(this_ + 0x230) & 0x2000) {
-            fn_801F317C(this_, buf);
-            r = fn_8023AE34(buf, *(s32*)(this_ + 4), pos);
+            Actor_GetProjectedBox70(this_, buf);
+            r = FindPlayerArrowTouchingBox(buf, *(s32*)(this_ + 4), pos);
             if (r >= 0) {
                 state = *(s32*)(this_ + 0x248);
                 switch (state) {
@@ -453,12 +453,12 @@ extern "C" s32 fn_801E4348(char* this_) {
                     }
                     break;
                 default:
-                    cv = fn_801CC820(r, 0);
+                    cv = Slk2_GetArrowVelocity(r, 0);
                     if (cv) {
                         vec[2] = *(f32*)(this_ + 0x14);
                         vec[0] = pos[0];
                         vec[1] = pos[1] + *(f32*)(this_ + 0x14);
-                        fn_801CB688(*(s32*)(this_ + 4), vec, 1, 1);
+                        SpawnHitParticles24A24B(*(s32*)(this_ + 4), vec, 1, 1);
                         Actor_PlaySound(this_, 0x5003c, 0);
                         state = *(s32*)(this_ + 0x248);
                         switch (state) {
@@ -543,5 +543,6 @@ extern "C" void fn_801E4790(u8* p, u8 flag) {
     *(f32*)(p + 0x7c) = *(f32*)(p + 0x6c);
 }
 
+// SinitPoolChain.h generates the code that constructs the nine shared JAS pools once and registers their destructors.
 void __sinit_tu_801E3618_cpp(void) {}
 

@@ -7,7 +7,7 @@ void fn_801CDD58();
 void fn_801CE120();
 void fn_801CE4BC();
 void fn_801CE4E4();
-void fn_801CE4E8();
+void ItemBase_SetVelocityFromDirection();
 void fn_801CE594();
 void fn_801CE694();
 void fn_801CE914();
@@ -78,7 +78,7 @@ void* lbl_804A6100[] = {
     (void*)fn_801CE914,
     (void*)fn_801CE694,
     (void*)fn_801CE594,
-    (void*)fn_801CE4E8,
+    (void*)ItemBase_SetVelocityFromDirection,
     (void*)fn_801CE4E4,
     (void*)fn_80210014,
     (void*)fn_801CE4BC,
@@ -152,11 +152,11 @@ extern void* gGraphicsMgr;
 extern void* gHud;
 void Actor_DrawBakudanOrAtari(void* this_, s32 a, s32 b, s32 c, s32 d);
 void fn_80210A30(void* this_, IbbmRect* out);
-void fn_8030C058(void* dl, IbbmRect* r);
+void Camera_AddFocusBox(void* dl, IbbmRect* r);
 void* GetActorPool();
 s32 fn_801F82CC(void* mgr, void* actor, u8 layer, f32 radius);
 void* ActorPool_GetByHandle(void* base, s32 id);
-void fn_801CB538(u32 id, void* pos, u32 a, u32 b);
+void SpawnHitEffect117And118(u32 id, void* pos, u32 a, u32 b);
 s32 ApproachByStep(f32* value, f32 target, f32 step);
 void fn_80210990(void* this_, s32 dir, IbbmRect* out);
 u8 fn_80210A6C(void* this_);
@@ -192,7 +192,7 @@ void fn_8020FED4(void* this_) {
     r.y0 = r.y0 + p->mPosY;
     r.x1 = r.x1 + p->mPosX;
     r.y1 = r.y1 + p->mPosY;
-    fn_8030C058(*(void**)((char*)gGraphicsMgr + 0x24), &r);
+    Camera_AddFocusBox(*(void**)((char*)gGraphicsMgr + 0x24), &r);
 }
 
 s32 fn_8020FF4C(void* this_) {
@@ -203,7 +203,7 @@ s32 fn_8020FF4C(void* this_) {
             IbbmOtherActor* other = (IbbmOtherActor*)ActorPool_GetByHandle(GetActorPool(), id);
             if (other != 0) {
                 if (other->mActorFourCC == 'SWBM') {
-                    fn_801CB538(p->mRoomId, other->mPos, 0, 0);
+                    SpawnHitEffect117And118(p->mRoomId, other->mPos, 0, 0);
                 }
                 other->mHitFlag164 = 1;
             }

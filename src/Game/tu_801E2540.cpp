@@ -1,5 +1,5 @@
 #include "types.h"
-#include <JSystem/JGeometry/Box.h>
+#include "Game/ThnkWork.h"
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
 #undef GAME_ACTOR_USE_SDK_VEC
@@ -16,14 +16,14 @@ extern "C" u8* GetAreaManager(void);
 
 inline u16 getGroundKind(u8* actor) { return getMapCellType(actor + 0xc, *(s32*)(actor + 4)); }
 extern "C" const f32 lbl_8053F4D4;
-extern "C" void fn_801F317C(u8* this_, void* buf);
-extern "C" s32 fn_8023AE34(void* buf, s32 room, void* out);
+extern "C" void Actor_GetProjectedBox70(u8* this_, void* buf);
+extern "C" s32 FindPlayerArrowTouchingBox(void* buf, s32 room, void* out);
 extern "C" s32 fn_8023AA18(void* buf, s32 room, void* out);
 extern "C" s32 FindPlayerTouchingBox(void* buf, s32 room, void* out);
-extern "C" s32 fn_8023AD54(void* buf, s32 room, void* out);
-extern "C" u8 fn_801CC820(s32 h, void* pos);
-extern "C" u8 fn_801CC538(s32 h, void* a, void* b, s32 c);
-extern "C" s32 fn_801CC640(s32 h, s32 c, void* pos);
+extern "C" s32 FindPlayerPcdmTouchingBox(void* buf, s32 room, void* out);
+extern "C" u8 Slk2_GetArrowVelocity(s32 h, void* pos);
+extern "C" u8 Slk2_ResolveBoomerangHit(s32 h, void* a, void* b, s32 c);
+extern "C" s32 Slk2_ConsumePcdmHit(s32 h, s32 c, void* pos);
 extern "C" u8 fn_801E1DE8(u8* this_);
 extern "C" void Thnk_SetState(u8* this_, s32 id);
 extern "C" u8 Thnk_CanBeHit(u8* this_);
@@ -72,63 +72,65 @@ extern "C" s32 Actor_FindOverlappingPlayer(u8* this_, s32 a, s32 b, s32 c, s32 d
 extern "C" u8 Thnk_CanBeHit(u8* this_);
 extern "C" u8 fn_80235448(s32 id);
 extern "C" u8 fn_80235310(s32 id);
-extern "C" void fn_801CB688(s32 a, void* b, s32 c, s32 d);
+extern "C" void SpawnHitParticles24A24B(s32 a, void* b, s32 c, s32 d);
 extern "C" u8 fn_801E1DE8(u8* this_);
 extern "C" void Thnk_SetState(u8* this_, s32 a);
 extern "C" void Actor_PlaySound(u8* this_, s32 a, s32 b);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* a, s32 b);
-extern "C" u8 fn_801E1D7C(u8* this_);
+extern "C" u8 Thnk_CanHitPlayers(u8* this_);
 extern "C" void fn_8023B6CC(s32 id);
-extern "C" void fn_802379E4(s32 id, void* pos);
-extern "C" u8 lbl_8053AC30;
+extern "C" void Player_HitGroupFromPosition(s32 id, void* pos);
+extern "C" u8 sThnkHitCounter;
 #pragma opt_propagation off
-extern "C" s32 fn_801E2610(u8* this_) {
-    s32 ret = 0;
-    s32 id = Actor_FindOverlappingPlayer(this_, 0, 0, 1, -1);
-    s32 i;
+// Handle a player striking THNK or hit each overlapping player during THNK's attack.
+extern "C" s32 Thnk_HandlePlayerContact(u8* actor) {
+    ThnkWork* thnk = (ThnkWork*)actor;
+    s32 handled = 0;
+    s32 playerId = Actor_FindOverlappingPlayer(actor, 0, 0, 1, -1);
+    s32 player;
 
-    if (id >= 0) {
-        if (Thnk_CanBeHit(this_) && (fn_80235448(id) || fn_80235310(id))) {
-            fn_801CB688(*(s32*)(this_ + 4), this_ + 0xc, 0, 0);
-            if (*(s32*)(this_ + 0x248) == 0xc && *(s32*)(this_ + 0x24c) >= 6 && !fn_801E1DE8(this_)) {
-                Thnk_SetState(this_, 0xd);
-            } else if (Thnk_CanBeHit(this_) && (*(volatile u32*)(this_ + 0x230) & 0x10000) == 0) {
-                *(u32*)(this_ + 0x230) |= 0x10000;
-                Actor_PlaySound(this_, 0x4003d, 0);
-                lbl_8053AC30++;
-                if (lbl_8053AC30 >= 5) {
-                    lbl_8053AC30 = 0;
+    if (playerId >= 0) {
+        if (Thnk_CanBeHit(actor) && (fn_80235448(playerId) || fn_80235310(playerId))) {
+            SpawnHitParticles24A24B(thnk->mRoom, &thnk->mPosX, 0, 0);
+            if (thnk->mState == 0xc && thnk->mStateFrame >= 6 && !fn_801E1DE8(actor)) {
+                Thnk_SetState(actor, 0xd);
+            } else if (Thnk_CanBeHit(actor) && (*(volatile u32*)&thnk->mFlags & THNK_FLAG_HIT) == 0) {
+                thnk->mFlags |= THNK_FLAG_HIT;
+                Actor_PlaySound(actor, THNK_HIT_SOUND, 0);
+                sThnkHitCounter++;
+                if (sThnkHitCounter >= THNK_HIT_COUNTER_MOD) {
+                    sThnkHitCounter = 0;
                 }
-                *(u32*)(this_ + 0x230) &= ~0x100000;
-                if ((*(u32*)(this_ + 0x230) & 0x80000) == 0 && *(s32*)(this_ + 0x2bc) >= 0) {
-                    void* p;
-                    Actor_PlaySound(this_, 0x5001a, 0);
-                    p = ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x2bc));
-                    if (p != 0) {
-                        *(u16*)((u8*)p + 0x94) = 0;
-                        *(u8*)((u8*)p + 0x194) = 0;
+                thnk->mFlags &= ~THNK_FLAG_TARGET_READY;
+                if ((thnk->mFlags & THNK_FLAG_INVULNERABLE) == 0 && thnk->mRupeeId >= 0) {
+                    void* heldRupee;
+                    Actor_PlaySound(actor, THNK_DROP_RUPEE_SOUND, 0);
+                    heldRupee = ActorPool_GetByHandle(GetActorPool(), thnk->mRupeeId);
+                    if (heldRupee != 0) {
+                        *(u16*)((u8*)heldRupee + 0x94) = 0;
+                        *(u8*)((u8*)heldRupee + 0x194) = 0;
                     }
-                    *(s32*)(this_ + 0x2bc) = -1;
-                    *(s32*)(this_ + 0x2c0) = 0;
-                    *(u32*)(this_ + 0x230) &= ~0x8000;
+                    thnk->mRupeeId = -1;
+                    thnk->mRupeeValue = 0;
+                    thnk->mFlags &= ~THNK_HAS_SECOND_TARGET;
                 }
             }
-            ret = 1;
-        } else if (fn_801E1D7C(this_)) {
-            for (i = 0; i < 4; i++) {
-                if (Actor_FindOverlappingPlayer(this_, 0, 0, 1, i) == i) {
-                    fn_8023B6CC(i);
-                    fn_802379E4(i, this_ + 0xc);
+            handled = 1;
+        } else if (Thnk_CanHitPlayers(actor)) {
+            for (player = 0; player < 4; player++) {
+                if (Actor_FindOverlappingPlayer(actor, 0, 0, 1, player) == player) {
+                    fn_8023B6CC(player);
+                    Player_HitGroupFromPosition(player, &thnk->mPosX);
                 }
             }
-            if (*(s32*)(this_ + 0x248) == 0xc && *(s32*)(this_ + 0x24c) >= 6 && !fn_801E1DE8(this_)) {
-                Thnk_SetState(this_, 0xd);
+            if (thnk->mState == 0xc && thnk->mStateFrame >= 6 && !fn_801E1DE8(actor)) {
+                Thnk_SetState(actor, 0xd);
             }
-            ret = 1;
+            handled = 1;
         }
     }
-    return ret;
+    return handled;
 }
 #pragma opt_propagation reset
 extern "C" s32 fn_801F82CC(void* p, u8* this_, u8 kind, f32 r);
@@ -158,13 +160,7 @@ extern "C" s32 Thnk_CheckActorHit(u8* actor) {
         THNK_STATE_FRAMES = 0x24c,
         THNK_RUPEE_HANDLE = 0x2bc,
         THNK_RUPEE_VALUE = 0x2c0,
-        THNK_FLAG_CARRY_BONUS = 0x8000,
-        THNK_FLAG_HIT = 0x10000,
-        THNK_FLAG_INVULNERABLE = 0x80000,
-        THNK_FLAG_TARGET_READY = 0x100000,
-        THNK_HIT_SOUND = 0x4003d,
-        THNK_DROP_RUPEE_SOUND = 0x5001a,
-        THNK_HIT_COUNTER_MOD = 5
+        THNK_FLAG_CARRY_BONUS = 0x8000
     };
 
     s32 hitApplied = 0;
@@ -200,9 +196,9 @@ extern "C" s32 Thnk_CheckActorHit(u8* actor) {
                 } else if (Thnk_CanBeHit(actor) && (*(volatile u32*)(actor + THNK_FLAGS) & THNK_FLAG_HIT) == 0) {
                     *(u32*)(actor + THNK_FLAGS) |= THNK_FLAG_HIT;
                     Actor_PlaySound(actor, THNK_HIT_SOUND, 0);
-                    lbl_8053AC30++;
-                    if (lbl_8053AC30 >= THNK_HIT_COUNTER_MOD) {
-                        lbl_8053AC30 = 0;
+                    sThnkHitCounter++;
+                    if (sThnkHitCounter >= THNK_HIT_COUNTER_MOD) {
+                        sThnkHitCounter = 0;
                     }
                     *(u32*)(actor + THNK_FLAGS) &= ~THNK_FLAG_TARGET_READY;
                     if ((*(u32*)(actor + THNK_FLAGS) & THNK_FLAG_INVULNERABLE) == 0 &&
@@ -244,16 +240,16 @@ extern "C" s32 Thnk_CheckPlayerHit(u8* this_) {
     offset.x = lbl_8053F4D4;
     offset.y = lbl_8053F4D4;
     offset.z = lbl_8053F4D4;
-    fn_801F317C(this_, box);
-    player = fn_8023AE34(box, *(s32*)(this_ + 4), contact);
+    Actor_GetProjectedBox70(this_, box);
+    player = FindPlayerArrowTouchingBox(box, *(s32*)(this_ + 4), contact);
     if (player >= 0) {
-        hitA = fn_801CC820(player, &offset);
+        hitA = Slk2_GetArrowVelocity(player, &offset);
     } else if ((player = fn_8023AA18(box, *(s32*)(this_ + 4), contact)) >= 0) {
         hitB = 1;
     } else if ((player = FindPlayerTouchingBox(box, *(s32*)(this_ + 4), contact)) >= 0) {
-        hitTouch = fn_801CC538(player, contact, touchPos, 0);
-    } else if ((player = fn_8023AD54(box, *(s32*)(this_ + 4), contact)) >= 0) {
-        result = fn_801CC640(player, 0, &offset);
+        hitTouch = Slk2_ResolveBoomerangHit(player, contact, touchPos, 0);
+    } else if ((player = FindPlayerPcdmTouchingBox(box, *(s32*)(this_ + 4), contact)) >= 0) {
+        result = Slk2_ConsumePcdmHit(player, 0, &offset);
     }
     if (hitA || hitTouch || (u8)result) {
         if (*(s32*)(this_ + 0x248) == 0xc && *(s32*)(this_ + 0x24c) >= 6 && !fn_801E1DE8(this_)) {
@@ -261,9 +257,9 @@ extern "C" s32 Thnk_CheckPlayerHit(u8* this_) {
         } else if (Thnk_CanBeHit(this_) && (*(volatile u32*)(this_ + 0x230) & 0x10000) == 0) {
             *(u32*)(this_ + 0x230) |= 0x10000;
             Actor_PlaySound(this_, 0x4003d, 0);
-            lbl_8053AC30++;
-            if (lbl_8053AC30 >= 5) {
-                lbl_8053AC30 = 0;
+            sThnkHitCounter++;
+            if (sThnkHitCounter >= 5) {
+                sThnkHitCounter = 0;
             }
             *(u32*)(this_ + 0x230) &= ~0x100000;
             if ((*(u32*)(this_ + 0x230) & 0x80000) == 0 && *(s32*)(this_ + 0x2bc) >= 0) {
@@ -380,6 +376,7 @@ extern "C" s32 fn_801E2F40(const Actor* this_) {
     return result;
 }
 #pragma opt_propagation reset
+// MWCC generates the nine JAS pool constructors and destructor registrations from JASFakeMatchFSA.h.
 void __sinit_tu_801E2540_cpp(void) {
 }
 

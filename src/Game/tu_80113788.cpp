@@ -71,7 +71,7 @@ extern "C" void UpdateEmitterPosition(void* obj, void* p, s32 a, s32 b, s32 c);
 extern "C" void ApproachByStep(void* p, f32 a, f32 b);
 extern "C" void fn_801D1C18(void* p);
 extern "C" void PlayerMgr_OfferInteraction(s32 a, u32 b, void* c, s32 d, s32 e);
-extern "C" u8 Msg_StepMessageWindow(s32 a);
+extern "C" u8 Talk_PollMessageDone(s32 a);
 extern "C" void Talk_TryFinish(s32 a);
 extern "C" void fn_80387494(s32 a);
 extern "C" void DemoState_ResumeClock(void);
@@ -378,7 +378,7 @@ extern "C" void GetAreaManager(void);
 extern "C" void setRoomSwitch(void*,s32,s32,s32);
 extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" void AnmSeqCtrl_SetSeq(char*,s32,s32,s32);
-extern "C" void fn_801D1F14(char*,...);
+extern "C" void AnmSeqCtrl_SetFrame(char*,...);
 extern f32 lbl_8053C678;
 extern f32 lbl_8053C688;
 extern f32 lbl_8053C68C;
@@ -544,11 +544,11 @@ extern "C" void fn_80113EC4(char* self, s32 state) {
         self[0x232] = 1;
         *(f32*)(self + DEMO_ACTOR_OFFSET(0x254)) = 0.0f;
         AnmSeqCtrl_SetSeq(self + DEMO_ACTOR_OFFSET(0x264), 4, 2, 0);
-        ((void(*)(char*, f32))fn_801D1F14)(self + DEMO_ACTOR_OFFSET(0x264), 0.0f);
+        ((void(*)(char*, f32))AnmSeqCtrl_SetFrame)(self + DEMO_ACTOR_OFFSET(0x264), 0.0f);
         break;
     case 12:
         AnmSeqCtrl_SetSeq(self + DEMO_ACTOR_OFFSET(0x264), 5, 0, 0);
-        ((void(*)(char*, f32))fn_801D1F14)(self + DEMO_ACTOR_OFFSET(0x264), 0.0f);
+        ((void(*)(char*, f32))AnmSeqCtrl_SetFrame)(self + DEMO_ACTOR_OFFSET(0x264), 0.0f);
         break;
     case 13:
         PlayerMgr_OfferInteraction(0, *(u32*)(self + 4), *(void**)(self + 0x198), 1, 0);
@@ -569,7 +569,7 @@ extern "C" void fn_80113EC4(char* self, s32 state) {
         *(s32*)(self + DEMO_ACTOR_OFFSET(0x2e8)) = SpawnParticleEffect(*(void**)(self + 4), self + 0xc, 0x32c, 0, 1.0f, 0, 0, 0, 1);
         *(s32*)(self + 0x2ec) = SpawnParticleEffect(*(void**)(self + 4), self + 0xc, 0x183, 0, 1.0f, 0, 0, 0, 1);
         AnmSeqCtrl_SetSeq(self + DEMO_ACTOR_OFFSET(0x264), 2, 2, 0);
-        ((void(*)(char*, f32))fn_801D1F14)(self + DEMO_ACTOR_OFFSET(0x264), 0.0f);
+        ((void(*)(char*, f32))AnmSeqCtrl_SetFrame)(self + DEMO_ACTOR_OFFSET(0x264), 0.0f);
         break;
     case 17: {
         { u8* ctx = (u8*)GetDemoState(); ctx[2] = 0; }
@@ -782,7 +782,7 @@ extern "C" void fn_80114C98(char* actor) {
             ApproachByStep(actor + DEMO_ACTOR_OFFSET(0x25c), lbl_8053C69C, lbl_8053C6C8);
         }
         PlayerMgr_OfferInteraction(0, *(u32*)(actor + 4), *(void**)(actor + 0x198), 1, 0);
-        if (Msg_StepMessageWindow(0)) {
+        if (Talk_PollMessageDone(0)) {
             Talk_TryFinish(0);
             GetDemoState();
             DemoState_ResumeClock();
@@ -820,7 +820,7 @@ extern "C" void fn_80114C98(char* actor) {
         break;
     case 13: {
         PlayerMgr_OfferInteraction(0, *(u32*)(actor + 4), *(void**)(actor + 0x198), 1, 0);
-        if (Msg_StepMessageWindow(0)) {
+        if (Talk_PollMessageDone(0)) {
             Talk_TryFinish(0);
             GetDemoState();
             DemoState_ResumeClock();
@@ -860,7 +860,7 @@ extern "C" void fn_80114C98(char* actor) {
 extern "C" void fn_8010DF98(char* self);
 extern "C" void AnmSeqCtrl_SetSequenceTable(char* p, char* s, s32 n);
 extern "C" void AnmSeqCtrl_SetSeq(char* p, s32 a, s32 b, s32 c);
-extern "C" void fn_801D1F14(char* p, ...);
+extern "C" void AnmSeqCtrl_SetFrame(char* p, ...);
 extern "C" s32 SpawnParticleEffect(void* obj, void* v, u16 a, s32 b, f32 c, u32 d, s32 e, s32 f, s32 g);
 extern "C" void GetAreaManager(void);
 extern "C" void fn_802D7440(s32 a);
@@ -887,7 +887,7 @@ extern "C" void UpdateEmitterPosition(void* obj, void* p, s32 a, s32 b, s32 c);
 extern "C" void ApproachByStep(void* p, f32 a, f32 b);
 extern "C" void fn_801D1C18(void* p);
 extern "C" void PlayerMgr_OfferInteraction(s32 a, u32 b, void* c, s32 d, s32 e);
-extern "C" u8 Msg_StepMessageWindow(s32 a);
+extern "C" u8 Talk_PollMessageDone(s32 a);
 extern "C" void Talk_TryFinish(s32 a);
 extern "C" void fn_80387494(s32 a);
 extern "C" void DemoState_ResumeClock(void);
@@ -930,7 +930,7 @@ extern "C" void fn_80115248(char* self) {
         AnmSeqCtrl_SetSeq(self + DEMO_ACTOR_OFFSET(0x264), 6, 2, 0);
         break;
     }
-    ((void(*)(char*,f32))fn_801D1F14)(self + DEMO_ACTOR_OFFSET(0x264), 0.0f);
+    ((void(*)(char*,f32))AnmSeqCtrl_SetFrame)(self + DEMO_ACTOR_OFFSET(0x264), 0.0f);
     *(f32*)(self + 0x10) -= 32.0f;
     Local::spawnAll(self, vec);
     ((void (*)(void*, s32))fn_802D7440)(((void* (*)())GetAreaManager)(), 0);
@@ -1054,6 +1054,7 @@ extern "C" void* fn_80115590(char* self) {
     return self;
 }
 #pragma pop
+// The compiler initializes the nine shared JAS memory pools and registers their destructors.
 void __sinit_tu_80113788_cpp(void) {}
 
 #undef DEMO_ACTOR_OFFSET

@@ -66,9 +66,9 @@ void fn_802BAA00(void*);
 s32 Player_GetEquippedItemLevel(void*);
 u8 Player_IsLinked(void*);
 s32 Player_GetLinkTargetIndex(void*);
-u8 fn_80230188(s32);
+u8 Players_GetField_0x454(s32);
 u8 Player_IsCarrying(void*);
-u8 fn_8025F448(void*);
+u8 Player_HasCarryAttachment(void*);
 u8 fn_802412A4(void*);
 u8 fn_8024C448(void*);
 u8 fn_80241230(void*);
@@ -81,7 +81,7 @@ u8 Player_GetField_0xce8(void*);
 u8 fn_80240D64(void*);
 u8 fn_80240DAC(void*);
 u8 Player_CheckField_0xc9c(void*);
-u8 fn_802412C4(void*);
+u8 Player_GetField_0x458(void*);
 void fn_80268B3C(void*);
 s32 Actor_CreateByID(void* mgr, u32 fourCC, u32 owner, void* pos, u32 param, s32 a, s32 b);
         s32 fn_8026FC20(void*);
@@ -440,7 +440,7 @@ extern "C" s32 GetPlayerCarriedType(s32);
 extern "C" void Player_GetCollisionProbePosition(void*, s32, void*);
 extern "C" u8 fn_8025F500(void*);
 extern "C" u8 fn_802518AC(void*, s32);
-extern "C" u8 fn_80246228(void*);
+extern "C" u8 Player_CheckAPress(void*);
 extern "C" u8 lbl_8053ABB8[4];
 extern "C" const JGeometry::TVec3<f32> sBombOffsetByDirection[];
 static inline u8 playerRoomFlag(u8* p) {
@@ -545,78 +545,79 @@ extern "C" void Player_HandleItemUse(PlayerArrowPosition* player) {
         Player_RequestState(data, 0x47);
     } else if (fn_802416C4(data) == 10) {
         if (S32(data, 0xb18) < 0) Player_RequestState(data, 0x3b);
-    } else if (fn_80246228(data)) {
+    } else if (Player_CheckAPress(data)) {
         U8(data, 0x1200) = 1;
     }
 finish:
     U8(data, 0x1174) = 0;
 }
 #pragma opt_lifetimes reset
-extern "C" BOOL fn_80257DB4(u8* p) {
-    if (U8(p, 0x1174) != 0) {
+// Check whether this player can use an item, allowing the carry action while holding something.
+extern "C" BOOL Player_CanUseItem(u8* player) {
+    if (U8(player, ITEM_USE_FLAG_1174) != 0) {
         return FALSE;
     }
-    if (Player_IsLinked(p) && fn_80230188(Player_GetLinkTargetIndex(p))) {
+    if (Player_IsLinked(player) && Players_GetField_0x454(Player_GetLinkTargetIndex(player))) {
         return FALSE;
     }
-    if (Player_GetField_0x454(p)) {
+    if (Player_GetField_0x454(player)) {
         return FALSE;
     }
-    if (fn_80270A8C(p)) {
+    if (fn_80270A8C(player)) {
         return FALSE;
     }
-    if (Player_IsCarrying(p) && fn_802416C4(p) != 7) {
+    if (Player_IsCarrying(player) && fn_802416C4(player) != ITEM_USE_CARRY) {
         return FALSE;
     }
-    if (fn_8025F448(p)) {
+    if (Player_HasCarryAttachment(player)) {
         return FALSE;
     }
-    if (fn_802412A4(p)) {
+    if (fn_802412A4(player)) {
         return FALSE;
     }
-    if (fn_8024C448(p)) {
+    if (fn_8024C448(player)) {
         return FALSE;
     }
-    if (fn_80241230(p)) {
+    if (fn_80241230(player)) {
         return FALSE;
     }
-    if (Player_IsPushing(p)) {
+    if (Player_IsPushing(player)) {
         return FALSE;
     }
-    if (fn_802411C4(p)) {
+    if (fn_802411C4(player)) {
         return FALSE;
     }
-    if (fn_80240B70(p)) {
+    if (fn_80240B70(player)) {
         return FALSE;
     }
-    if (fn_80240B5C(p)) {
+    if (fn_80240B5C(player)) {
         return FALSE;
     }
-    if (fn_80240B84(p)) {
+    if (fn_80240B84(player)) {
         return FALSE;
     }
-    if (Player_GetField_0xce8(p)) {
+    if (Player_GetField_0xce8(player)) {
         return FALSE;
     }
-    if (fn_80240D64(p)) {
+    if (fn_80240D64(player)) {
         return FALSE;
     }
-    if (fn_80240DAC(p)) {
+    if (fn_80240DAC(player)) {
         return FALSE;
     }
-    if (F32(p, 0x10) > sPlayerActionZero) {
+    if (F32(player, ITEM_USE_POSITION_Z) > sPlayerActionZero) {
         return FALSE;
     }
-    if (Player_CheckField_0xc9c(p)) {
+    if (Player_CheckField_0xc9c(player)) {
         return FALSE;
     }
-    if (fn_802412C4(p)) {
+    if (Player_GetField_0x458(player)) {
         return FALSE;
     }
-    if (S32(p, 0xd74) != 0) {
+    if (S32(player, ITEM_USE_FIELD_D74) != 0) {
         return FALSE;
     }
-    return U32(p, 0xd3c) >> 31;
+    return U32(player, ITEM_USE_FIELD_D3C) >> 31;
 }
 
 extern "C" void fn_80257FF4(u8* p) {

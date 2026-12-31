@@ -7,11 +7,11 @@
 #undef Vec
 
 
-extern "C" u8 fn_8023077C();
+extern "C" u8 Players_TryHoldAll();
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern "C" void SetPlayerPoseAtPosition(s32, const JGeometry::TVec3f&, s32, s32, s32, s32, s32);
 extern "C" void PlayPlayerSoundByIndex(s32, u32);
-extern "C" u8 fn_80230534(s32);
+extern "C" u8 Players_SetAllHoldMode(s32);
 extern "C" const f32 sPlatformPoseYOffset;
 extern "C" const s32 sPlatformPoseDurations[];
 extern "C" char lbl_804AE5C8[];
@@ -40,7 +40,7 @@ extern "C" void FourPlayerPlatform_UpdatePlayerPoses(Actor* actor) {
     s32 effectState = platform->effectState;
     if (effectState < 0) return;
     if (effectState < 4) {
-        if (!fn_8023077C()) return;
+        if (!Players_TryHoldAll()) return;
         platform->effectState = 4;
         platform->holdTimer = 50;
         platform->effectTimer = 0;
@@ -69,7 +69,7 @@ extern "C" void FourPlayerPlatform_UpdatePlayerPoses(Actor* actor) {
             if (platform->effectTimer == FourPlayerPlatform::LastPoseIndex) platform->holdTimer = 25;
         }
     } else {
-        if (platform->holdTimer == 0 && fn_80230534(0)) {
+        if (platform->holdTimer == 0 && Players_SetAllHoldMode(0)) {
             platform->effectState = -1;
             actor->v10(0xff, 1);
         }
@@ -109,7 +109,7 @@ extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern "C" void Player_AddDisplacement(s32, void*);
 extern "C" void Players_RegisterArea(void*, s32, s32);
 extern "C" void Actor_PlaySound(void*, s32, s32);
-extern "C" u8 fn_8023077C();
+extern "C" u8 Players_TryHoldAll();
 extern "C" void SetPlayerPoseAtPosition(s32, const JGeometry::TVec3f&, s32, s32, s32, s32, s32);
 // Updates platform height, player contact, and the effects triggered at the top.
 extern "C" void fn_80374074(Actor* actor) {
@@ -145,7 +145,7 @@ extern "C" void fn_80374074(Actor* actor) {
                     Actor_PlaySound(actor, 0x3004b, 0);
                     actor->mPos.y = actor->field_24.y + platform->riseHeight;
                     platform->reachedTop = 1;
-                    if (fn_8023077C()) {
+                    if (Players_TryHoldAll()) {
                         platform->holdTimer = 50;
                         platform->effectState = 4;
                         platform->effectTimer = 0;

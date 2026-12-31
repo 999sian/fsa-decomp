@@ -35,13 +35,13 @@ extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" s32 Actor_CreateByID(void*, u32, s32, JGeometry::TVec3f*, u32, s32, s32);
 extern "C" u8 fn_802308E0(s32);
-extern "C" u8 fn_8023077C(void);
+extern "C" u8 Players_TryHoldAll(void);
 extern "C" void fn_8037AE30(void*);
 extern "C" s32 Game_CountActivePlayers(void*);
 extern "C" s32 fn_801F6058(void*, s32);
 extern "C" s32 RandomInt(s32);
 extern "C" void PlayPlayerSoundByIndex(s32, s32);
-extern "C" void fn_802A3948(void*, void*, s32, s32, s32);
+extern "C" void Map_SetTileAndSetFlagAtPosition(void*, void*, s32, s32, s32);
 extern "C" s32 fn_802D4C10(TkraG*, s32, u16);
 extern "C" void fn_802D7D00(TkraG*, s32, s32, s32);
 extern "C" void* SpawnParticleEffect(s32 id, void* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
@@ -61,7 +61,7 @@ static inline u8 tkraCanOpen(char* p) {
         if (fn_802308E0(*(s32*)(p + 0x240)) == 1) {
             ok = 1;
         }
-    } else if (fn_8023077C() == 1) {
+    } else if (Players_TryHoldAll() == 1) {
         fn_8037AE30(lbl_8053AD70);
         ok = 1;
     }
@@ -107,7 +107,7 @@ extern "C" u8 fn_802EB314(char* chest) {
         if (fn_802308E0(*(s32*)(chest + TKRARewardFields::OPENING_PLAYER)) == 1) {
             canOpen = 1;
         }
-    } else if (fn_8023077C() == 1) {
+    } else if (Players_TryHoldAll() == 1) {
         fn_8037AE30(lbl_8053AD70);
         canOpen = 1;
     }
@@ -208,7 +208,7 @@ extern "C" u8 fn_802EB314(char* chest) {
         }
         if (*(s32*)(chest + TKRARewardFields::OPEN_MODE) == TKRARewardFields::TILE_CHEST) {
             PlayPlayerSoundByIndex(*(s32*)(chest + TKRARewardFields::OPENING_PLAYER), 0x20013);
-            fn_802A3948(lbl_8053AC98, chest + TKRARewardFields::TILE_POSITION_X, 0, *(s32*)(chest + TKRARewardFields::ROOM), 0x10);
+            Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, chest + TKRARewardFields::TILE_POSITION_X, 0, *(s32*)(chest + TKRARewardFields::ROOM), 0x10);
             tileFlagIndex = fn_802D4C10(GetAreaManager(), *(s32*)(chest + TKRARewardFields::ROOM), *(u32*)(chest + TKRARewardFields::TILE_ID));
             if (tileFlagIndex != -1) {
                 fn_802D7D00(GetAreaManager(), *(s32*)(chest + TKRARewardFields::ROOM), tileFlagIndex, 1);

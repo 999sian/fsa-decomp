@@ -4,26 +4,7 @@
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JMath/JMath.h"
 
-// ---- rail node ring types
-
-typedef JGeometry::TVec3<f32> RailVec;
-
-struct RailNode {
-    u8 pad0[4];
-    s32 mId;
-    u8 pad8[4];
-    RailVec mPos;
-    u8 pad18[0x90 - 0x18];
-    u32 mFlags;
-};
-
-struct RailRing {
-    u8 m0;
-    u8 mDir;
-    u8 mSize;
-    u8 mCur;
-    RailNode* mNodes[1];
-};
+#include "Game/RailRing.h"
 
 extern f32 lbl_8053C0B8;
 extern const f32 lbl_8053C0D0;
@@ -58,7 +39,7 @@ extern "C" void* fn_800FD438(void* this_, s16 freeFlag) {
 extern "C" {
 
 /* fn_800FDE38(ringArray): a "ping-pong" direction stepper for the same
- * ring struct documented in oscluster_800fd498.c/fn_800FD894/Rail_GetArcStep
+ * ring struct documented in oscluster_800fd498.c/Rail_CollectNodeIndicesByRoom/Rail_GetArcStep
  * (`+0x1`=direction mode, `+0x2`=ring size, `+0x3`=accumulator index).
  * Toggles the direction mode, then increments or decrements the
  * accumulator index accordingly, and reverses direction automatically
@@ -251,7 +232,7 @@ extern "C" u32 fn_800FD548(RailRing* ring, u8 i) {
     return (ring->mNodes[i]->mFlags >> 4) & 1;
 }
 
-extern "C" BOOL fn_800FD594(RailRing* ring, u8 i) {
+extern "C" BOOL Rail_IsNodeFlag4Clear(RailRing* ring, u8 i) {
     u32 f;
     if (i == 0xff) {
         f = ring->mNodes[ring->mCur]->mFlags & 4;
@@ -265,53 +246,54 @@ extern "C" BOOL fn_800FD594(RailRing* ring, u8 i) {
 }
 
 #pragma opt_propagation off
-extern "C" BOOL fn_800FD5E8(RailRing* ring, u8 i) {
-    s32 size = ring->mSize;
-    u32 mode = ring->mNodes[size - 1]->mFlags & 3;
-    if (i == 0xff) {
-        u8 cur = ring->mCur;
-        s16 n = cur;
+// Check only the travel direction for the current-node sentinel, or both neighbors for an explicit index.
+extern "C" BOOL Rail_HasNeighborWithDifferentId(RailRing* ring, u8 nodeIndex) {
+    s32 nodeCount = ring->mSize;
+    u32 loopMode = ring->mNodes[nodeCount - 1]->mFlags & RAIL_LOOP_MODE_MASK;
+    if (nodeIndex == RAIL_USE_CURRENT_NODE) {
+        u8 currentIndex = ring->mCur;
+        s16 adjacentIndex = currentIndex;
         if (ring->mDir != 0) {
-            n--;
+            adjacentIndex--;
         } else {
-            n++;
+            adjacentIndex++;
         }
-        if (n < 0) {
-            if (mode == 1) {
-                n = size - 1;
+        if (adjacentIndex < 0) {
+            if (loopMode == RAIL_LOOP_WRAP) {
+                adjacentIndex = nodeCount - 1;
             } else {
                 return FALSE;
             }
-        } else if (n == size) {
-            if (mode == 1) {
-                n = 0;
+        } else if (adjacentIndex == nodeCount) {
+            if (loopMode == RAIL_LOOP_WRAP) {
+                adjacentIndex = 0;
             } else {
                 return FALSE;
             }
         }
-        if (railNodeId(ring, cur) != railNodeId(ring, n)) {
+        if (railNodeId(ring, currentIndex) != railNodeId(ring, adjacentIndex)) {
             return TRUE;
         }
     } else {
-        s32 next = i + 1;
-        s32 prev = i - 1;
-        if (next == size) {
-            if (mode == 1) {
-                next = 0;
+        s32 nextIndex = nodeIndex + 1;
+        s32 prevIndex = nodeIndex - 1;
+        if (nextIndex == nodeCount) {
+            if (loopMode == RAIL_LOOP_WRAP) {
+                nextIndex = 0;
             } else {
-                next--;
+                nextIndex--;
             }
-        } else if (prev < 0) {
-            if (mode == 1) {
-                prev = (s16)(size - 1);
+        } else if (prevIndex < 0) {
+            if (loopMode == RAIL_LOOP_WRAP) {
+                prevIndex = (s16)(nodeCount - 1);
             } else {
-                prev = 0;
+                prevIndex = 0;
             }
         }
-        if (railNodeId(ring, i) != railNodeId(ring, next)) {
+        if (railNodeId(ring, nodeIndex) != railNodeId(ring, nextIndex)) {
             return TRUE;
         }
-        if (railNodeId(ring, i) != railNodeId(ring, prev)) {
+        if (railNodeId(ring, nodeIndex) != railNodeId(ring, prevIndex)) {
             return TRUE;
         }
     }
@@ -456,7 +438,7 @@ extern "C" void Rail_Step(RailRing* ring, s8 step) {
     }
 }
 #pragma opt_propagation reset
-extern "C" u8 fn_800FD894(RailRing* ring, s32 id, u8* out, s32 max) {
+extern "C" u8 Rail_CollectNodeIndicesByRoom(RailRing* ring, s32 id, u8* out, s32 max) {
     if (id == -1) {
         if (out != NULL) {
             for (u8 i = 0; i < ring->mSize; i++) {
@@ -526,5 +508,6 @@ extern "C" RailVec fn_800FDC70(RailRing* ring, const RailVec* pos, s32 n, u8 i) 
     return d;
 }
 
+// Construct the nine shared JAS memory pools once and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 #include "JSystem/JGeometry/Util.h"

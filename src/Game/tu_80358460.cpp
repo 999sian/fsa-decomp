@@ -98,13 +98,13 @@ extern "C" u8 Player_IsEnabled(s32 i);
 extern "C" void Players_MarkPlatformContact(void*);
 extern "C" void Players_GetCollisionProbePosition(void*, s32, Vec8035A860*);
 extern "C" s32 TiltPlatform_CheckPlayerContact(u8* self, void* obj);
-extern "C" void fn_801F317C(u8* self, f32* out);
+extern "C" void Actor_GetProjectedBox70(u8* self, f32* out);
 extern "C" u8* fn_801902C0(void);
 extern "C" void Players_GetCollisionProbePosition(void*, s32, Vec8035A860*);
-extern "C" void fn_8035AA54(u8* self);
+extern "C" void FormationLift_UpdateTiltVelocity(u8* self);
 extern "C" void Actor_PlayJingle(u8* self, s32 i);
 extern "C" bool fn_8022D75C(void*);
-extern "C" bool fn_80230188(void*);
+extern "C" bool Players_GetField_0x454(void*);
 extern "C" bool IsPlayerLinked(void*);
 extern "C" void Player_ApplyPlatformMove(s32, Vec8035A860*);
 extern "C" void Player_RequestKnockback(s32, f32*);
@@ -235,7 +235,7 @@ static inline void applyRotationCounter803597EC(u8* self, s32& i) {
     f32 d;
     f32 cs;
     for (i = 0; i < 4; i++) {
-        if (Player_IsEnabled(i) && (s8)self[0x246 + i] != 0 && !fn_8022D75C((void*)i) && !fn_80230188((void*)i) && !IsPlayerLinked((void*)i)) {
+        if (Player_IsEnabled(i) && (s8)self[0x246 + i] != 0 && !fn_8022D75C((void*)i) && !Players_GetField_0x454((void*)i) && !IsPlayerLinked((void*)i)) {
             ang = *(s16*)(self + 0x230);
             f32 an;
             f32 sn = JMath::sincosTable_.mTable[(u16)ang >> 5].first;
@@ -329,7 +329,7 @@ static inline void probeContactsCounter80358F98(u8* self, s32& i, f32* box, f32*
         q[0x24a] = 0;
         if (!Player_IsEnabled(i)) continue;
         q[0x246] = TiltPlatform_CheckPlayerContact(self, (void*)i);
-        fn_801F317C(self, box);
+        Actor_GetProjectedBox70(self, box);
         py = *(f32*)(self + 0x10);
         f32 c = __fabsf(*(f32*)(sincosTable___5JMath + ((u16)*(s16*)(self + 0x230) >> 5) * 8 + 4));
         box[1] = c * (box[1] - py) + py;
@@ -429,7 +429,7 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
         self[0x24a + i] = 0;
         if (!Player_IsEnabled(i)) continue;
         self[0x246 + i] = fn_8035AC84(self, i);
-        fn_801F317C(self, box);
+        Actor_GetProjectedBox70(self, box);
         py = *(f32*)(self + 0x10);
         f32 c = JMath::sincosTable_.cosShort(*(s16*)(self + 0x230));
         box[1] = (box[1] - py) * __fabsf(c) + py;
@@ -499,7 +499,7 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
         if (!Player_IsEnabled(i)) continue;
         if ((s8)self[0x246 + i] == 0) continue;
         if (fn_8022D75C((void*)i)) continue;
-        if (fn_80230188((void*)i)) continue;
+        if (Players_GetField_0x454((void*)i)) continue;
         if (IsPlayerLinked((void*)i)) continue;
         f32 size;
         f32 sn = JMath::sincosTable_.sinShort(*(s16*)(self + 0x230));
@@ -539,7 +539,7 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
             }
         }
     }
-    fn_8035AA54(self);
+    FormationLift_UpdateTiltVelocity(self);
     old = *(s16*)(self + 0x230);
     if (old != 0x3e00 && old != -0x3e00) {
         canTurn = true;
@@ -642,7 +642,7 @@ extern "C" void state2__11Unk8035A1D4Fv(u8* self) {
         self[0x24a + i] = 0;
         if (!Player_IsEnabled(i)) continue;
         self[0x246 + i] = TiltPlatform_CheckPlayerContact(self, (void*)i);
-        fn_801F317C(self, box);
+        Actor_GetProjectedBox70(self, box);
         py = *(f32*)(self + 0x10);
         f32 c = JMath::sincosTable_.cosShort(*(s16*)(self + 0x230));
         box[1] = (box[1] - py) * __fabsf(c) + py;
@@ -760,7 +760,7 @@ extern "C" void state2__11Unk8035A1D4Fv(u8* self) {
 }
 extern "C" void Actor_PlayJingle(u8* self, s32 i);
 extern "C" bool fn_8022D75C(void*);
-extern "C" bool fn_80230188(void*);
+extern "C" bool Players_GetField_0x454(void*);
 extern "C" bool IsPlayerLinked(void*);
 extern "C" void Player_ApplyPlatformMove(s32, Vec8035A860*);
 extern "C" void Player_RequestKnockback(s32, f32*);
@@ -801,7 +801,7 @@ extern "C" void state1__11Unk8035A1D4Fv(u8* actor) {
                 *(u8*)(self + 0x24e) |= 1 << i;
             }
         }
-        fn_801F317C(self, collisionBox);
+        Actor_GetProjectedBox70(self, collisionBox);
         angle = *(s16*)(self + 0x230);
         pivotY = *(f32*)(self + 0x10);
         f32 cosAngle = JMath::sincosTable_.mTable[(u16)angle >> 5].second;
@@ -944,7 +944,7 @@ extern "C" void state0__11Unk8035A1D4Fv(u8* self) {
         p[0x24a + i] = 0;
         if (Player_IsEnabled(i)) {
             p[0x246 + i] = TiltPlatform_CheckPlayerContact(p, (void*)i);
-            fn_801F317C(p, box);
+            Actor_GetProjectedBox70(p, box);
             py = *(f32*)(p + 0x10);
             f32 c = JMath::sincosTable_.cosShort(*(s16*)(p + 0x230));
             box[1] = (box[1] - py) * __fabsf(c) + py;
@@ -1061,6 +1061,8 @@ extern "C" void TiltPlatform_AdjustPlayerScale(u8* self, void* obj, f32 speed) {
 extern "C" u8* gGameContext;
 extern "C" s32 GetPlayerFormation(s32);
 // All four corner flags are set and the tilt speed is small.
+#include "Game/FormationLift.h"
+
 static inline u8 isPressedAndResting(u8* self) {
     u8 resting = 0;
     u8 set = 0;
@@ -1073,56 +1075,58 @@ static inline u8 isPressedAndResting(u8* self) {
     return resting;
 }
 
-extern "C" void fn_8035AA54(u8* self) {
-    s32 flipped = 0;
+// Apply player torque to the panel or damp its tilt back toward level.
+extern "C" void FormationLift_UpdateTiltVelocity(u8* self) {
+    FormationLift* lift = (FormationLift*)self;
+    s32 reverseTorque = 0;
     u8 resting = isPressedAndResting(self);
-    u8 flip = resting;
+    u8 canReverse = resting;
     if (gGameContext[0x7e] == 0) {
-        flip = resting & (GetPlayerFormation(0) == 1);
+        canReverse = resting & (GetPlayerFormation(0) == 1);
     }
-    if (*(f32*)(self + 0x240) != 0.0f) {
-        if (flip || *(s32*)(self + 0x250) > 0) {
+    if (lift->torque != 0.0f) {
+        if (canReverse || lift->tipDelayTimer > 0) {
             if (gGameContext[0x7e] == 0) {
-                if (*(f32*)(self + 0x240) > 0.0f) {
-                    *(f32*)(self + 0x240) = -1500.0f;
+                if (lift->torque > 0.0f) {
+                    lift->torque = -1500.0f;
                 } else {
-                    *(f32*)(self + 0x240) = 1500.0f;
+                    lift->torque = 1500.0f;
                 }
             } else {
-                if (*(f32*)(self + 0x240) > 0.0f) {
-                    *(f32*)(self + 0x240) = -10.0f;
+                if (lift->torque > 0.0f) {
+                    lift->torque = -10.0f;
                 } else {
-                    *(f32*)(self + 0x240) = 10.0f;
+                    lift->torque = 10.0f;
                 }
             }
-            flipped = 1;
+            reverseTorque = 1;
         } else {
             if (gGameContext[0x7e] == 0) {
-                if (*(f32*)(self + 0x240) > 0.0f) {
-                    *(f32*)(self + 0x240) = 1500.0f;
+                if (lift->torque > 0.0f) {
+                    lift->torque = 1500.0f;
                 } else {
-                    *(f32*)(self + 0x240) = -1500.0f;
+                    lift->torque = -1500.0f;
                 }
             } else {
-                if (*(f32*)(self + 0x240) > 0.0f) {
-                    *(f32*)(self + 0x240) = 10.0f;
+                if (lift->torque > 0.0f) {
+                    lift->torque = 10.0f;
                 } else {
-                    *(f32*)(self + 0x240) = -10.0f;
+                    lift->torque = -10.0f;
                 }
             }
         }
-        *(s16*)(self + 0x23a) = (s16)*(f32*)(self + 0x240);
+        lift->angularAccel = (s16)lift->torque;
     } else {
-        *(s16*)(self + 0x23a) = (s16)((-(0.1f * (f32)*(s16*)(self + 0x238)) - 0.01f * (f32)*(s16*)(self + 0x230)) / 15.0f);
+        lift->angularAccel = (s16)((-(0.1f * (f32)lift->angularVel) - 0.01f * (f32)lift->tiltAngle) / 15.0f);
     }
-    *(s16*)(self + 0x238) += *(s16*)(self + 0x23a);
-    if (flipped) {
-        *(f32*)(self + 0x240) = 0.0f;
+    lift->angularVel += lift->angularAccel;
+    if (reverseTorque) {
+        lift->torque = 0.0f;
     }
 }
 extern "C" s8 fn_8035AC84(u8* self, s32 i) {
     if (fn_8022D75C((void*)i)) return 0;
-    if (fn_80230188((void*)i)) return 0;
+    if (Players_GetField_0x454((void*)i)) return 0;
     s32 room = *(s32*)(self + 0x4);
     s32 playerRoom = GetPlayerRoom((void*)i);
     if (playerRoom != room) return 0;
@@ -1150,7 +1154,7 @@ extern "C" s8 fn_8035AC84(u8* self, s32 i) {
 }
 #pragma opt_lifetimes reset
 extern "C" bool fn_8022D75C(void*);
-extern "C" bool fn_80230188(void*);
+extern "C" bool Players_GetField_0x454(void*);
 extern "C" s32 GetPlayerRoom(void*);
 extern "C" void Players_MarkPlatformContact(void*);
 extern "C" void Players_GetCollisionProbePosition(void*, s32, Vec8035A860*);
@@ -1162,7 +1166,7 @@ extern "C" s32 TiltPlatform_CheckPlayerContact(u8* actorData, void* playerIndex)
     TiltPlatform* platform = (TiltPlatform*)actorData;
 
     if (fn_8022D75C(playerIndex)) return 0;
-    if (fn_80230188(playerIndex)) return 0;
+    if (Players_GetField_0x454(playerIndex)) return 0;
     s32 room = (s32)platform->field_04;
     s32 playerRoom = GetPlayerRoom(playerIndex);
     if (playerRoom != room) return 0;

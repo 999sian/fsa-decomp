@@ -810,4 +810,5 @@ extern "C" void fn_80184FC0(char* this_) {
     }
 }
 
+// MWCC emits __sinit_wnwn_cpp to register destructors for the nine shared JAudio pools.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

@@ -568,7 +568,7 @@ extern "C" void fn_801E6AB8(void* p);
 
 
 extern "C" void Actor_PlaySound(void* this_, s32 p1, s32 p2);
-extern "C" void fn_801EB418(void* p, Vec* pos);
+extern "C" void UpdateEffectRing(void* p, Vec* pos);
 extern "C" u8 fn_801EB648(void* p);
 extern "C" void fn_801E5754(void* this_);
 extern "C" void fn_801E4D88(void* this_);
@@ -592,7 +592,7 @@ extern "C" void fn_801D5180(u8* this_, void* arg) {
             }
         }
         JGeometry::TVec3<f32> pos(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10), lbl_8053F0EC);
-        fn_801EB418(this_ + 0x464, &pos);
+        UpdateEffectRing(this_ + 0x464, &pos);
         if (fn_801EB648(this_ + 0x464)) {
             Actor_PlaySound(this_, 0x40051, 0);
         }
@@ -1299,4 +1299,5 @@ extern "C" void Bogf_UpdateCamera(u8* this_) {
     }
 }
 #pragma gen_fsel off
+// The compiler generates __sinit here to initialize nine JAudio pools and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

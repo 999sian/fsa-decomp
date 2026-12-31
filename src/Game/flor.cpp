@@ -47,15 +47,15 @@ extern "C" void fn_8020DDC4(char* this_) {
 }
 
 extern "C" void* fn_801D0F40(void* this_);
-extern "C" const f32 lbl_8053FA2C;
+extern "C" const f32 sFlorZero;
 
 extern "C" void* fn_8020F510(char* this_) {
     fn_801D0F40(this_);
     *(void**)this_ = lbl_804A6004;
-    *(f32*)(this_ + 0x2a8) = lbl_8053FA2C;
-    *(f32*)(this_ + 0x2ac) = lbl_8053FA2C;
+    *(f32*)(this_ + 0x2a8) = sFlorZero;
+    *(f32*)(this_ + 0x2ac) = sFlorZero;
     *(s32*)(this_ + 0x2b0) = 0;
-    *(f32*)(this_ + 0x2b4) = lbl_8053FA2C;
+    *(f32*)(this_ + 0x2b4) = sFlorZero;
     *(s32*)(this_ + 0x2b8) = -1;
     *(s32*)(this_ + 0x2bc) = 0;
     *(s32*)(this_ + 0x2c0) = -1;
@@ -67,9 +67,9 @@ extern "C" const f32 lbl_8053FA28;
 
 extern "C" void fn_8020E268(char* this_) {
     f32 v[2];
-    *(f32*)(this_ + 0x3c) = lbl_8053FA2C;
-    *(f32*)(this_ + 0x40) = lbl_8053FA2C;
-    *(f32*)(this_ + 0x44) = lbl_8053FA2C;
+    *(f32*)(this_ + 0x3c) = sFlorZero;
+    *(f32*)(this_ + 0x40) = sFlorZero;
+    *(f32*)(this_ + 0x44) = sFlorZero;
     switch (*(s32*)(this_ + 0x248)) {
     case 1:
         if (*(s32*)(this_ + 0x2b8) >= 0) {
@@ -83,7 +83,7 @@ extern "C" void fn_8020E268(char* this_) {
 
 extern "C" u8 fn_801F2DB4(void* this_, u32 a, u32 b, u32 c);
 extern "C" void Actor_PlaySound(void* this_, u32 id, u32 c);
-extern "C" void fn_8020ED5C(char* this_, s32 st);
+extern "C" void Flor_SetState(char* this_, s32 st);
 extern "C" u8 AnmSeqCtrl_IsEndStop(void* p);
 extern "C" u8 Actor_GetOverlappingPlayerMask(void* this_, s32 a);
 extern "C" u8 fn_80230AD4(s32 i);
@@ -97,7 +97,7 @@ extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* 
 extern "C" s32 Actor_FindPlayerInRange(char* this_, char* pos, f32 f);
 extern "C" u8 Player_ReleaseGrab(s32 player);
 extern "C" u8 Player_IsGrabbed(s32 i);
-extern "C" u8 fn_80230188(s32 i);
+extern "C" u8 Players_GetField_0x454(s32 i);
 extern "C" void fn_80230224(s32 i, s32 b);
 extern "C" void* SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern const f32 lbl_8053FA58;
@@ -106,7 +106,7 @@ extern const f32 lbl_8053FA68;
 extern const f32 lbl_8053FA6C;
 extern "C" void Flor_UpdatePlayerTarget(char* this_);
 extern const f32 lbl_8053FA28;
-extern const f32 lbl_8053FA2C;
+extern const f32 sFlorZero;
 extern const f32 lbl_8053FA54;
 extern const f32 lbl_8053FA5C;
 extern const f32 lbl_8053FA60;
@@ -115,8 +115,8 @@ extern const f32 lbl_8053FA70;
 
 extern "C" u8 fn_8020DF4C(char* this_) {
     u8 r = 0;
-    if (*(f32*)(this_ + 0x68) - *(f32*)(this_ + 0x60) > lbl_8053FA2C &&
-        *(f32*)(this_ + 0x6c) - *(f32*)(this_ + 0x64) > lbl_8053FA2C) {
+    if (*(f32*)(this_ + 0x68) - *(f32*)(this_ + 0x60) > sFlorZero &&
+        *(f32*)(this_ + 0x6c) - *(f32*)(this_ + 0x64) > sFlorZero) {
         r = fn_801F2DB4(this_, *(u32*)(this_ + 0x1a0), 'NULL', 0);
         if (r) {
             Actor_PlaySound(this_, 0x5007d, 0);
@@ -130,7 +130,7 @@ extern "C" u8 fn_8020DF4C(char* this_) {
                 break;
             }
             if (ok) {
-                fn_8020ED5C(this_, 4);
+                Flor_SetState(this_, 4);
             }
         }
     }
@@ -176,8 +176,8 @@ extern "C" void fn_8020F318(char* this_) {
     *(s32*)(this_ + 0x248) = 0;
     *(s32*)(this_ + 0x24c) = 0;
     *(s32*)(this_ + 0x250) = RandomInt(0x3d) + 0x3c;
-    *(f32*)(this_ + 0x254) = lbl_8053FA2C;
-    *(f32*)(this_ + 0x258) = lbl_8053FA2C;
+    *(f32*)(this_ + 0x254) = sFlorZero;
+    *(f32*)(this_ + 0x258) = sFlorZero;
     AnmSeqCtrl_SetSequenceTable(this_ + 0x270, lbl_804A5FE8, 7);
     AnmSeqCtrl_SetSeq(this_ + 0x270, 0, 0, 0);
 }
@@ -197,8 +197,8 @@ extern "C" void fn_8020E2D8(char* this_) {
         return;
     }
     fn_801CE4BC(this_);
-    if (*(f32*)(this_ + 0x68) - *(f32*)(this_ + 0x60) > lbl_8053FA2C &&
-        *(f32*)(this_ + 0x6c) - *(f32*)(this_ + 0x64) > lbl_8053FA2C) {
+    if (*(f32*)(this_ + 0x68) - *(f32*)(this_ + 0x60) > sFlorZero &&
+        *(f32*)(this_ + 0x6c) - *(f32*)(this_ + 0x64) > sFlorZero) {
         switch (*(s32*)(this_ + 0x280)) {
         case 2:
             *(f32*)(this_ + 0x60) = lbl_8053FA34;
@@ -246,7 +246,7 @@ static inline void florSetBox(char* this_, f32 x0, f32 y0, f32 x1, f32 y1) {
 
 static inline u8 florTryGrab(char* this_) {
     u8 grabbed = FALSE;
-    if (*(s32*)(this_ + 0x248) == 3 && *(s32*)(this_ + 0x2b8) >= 0 && !fn_80230188(*(s32*)(this_ + 0x2b8)) &&
+    if (*(s32*)(this_ + 0x248) == 3 && *(s32*)(this_ + 0x2b8) >= 0 && !Players_GetField_0x454(*(s32*)(this_ + 0x2b8)) &&
         fn_802300EC(*(s32*)(this_ + 0x2b8)) && !Player_IsGrabbed(*(s32*)(this_ + 0x2b8)) &&
         !fn_801CD1D0(*(s32*)(this_ + 0x2b8))) {
         florSetBox(this_, lbl_8053FA68, lbl_8053FA54, lbl_8053FA6C, lbl_8053FA6C);
@@ -274,16 +274,16 @@ extern "C" void fn_8020E438(char* this_) {
             *(s32*)(this_ + 0x2bc) = 0;
             *(s32*)(this_ + 0x2b8) = Actor_FindPlayerInRange(this_, this_ + 0xc, lbl_8053FA58);
             if (*(s32*)(this_ + 0x2b8) >= 0) {
-                fn_8020ED5C(this_, 1);
+                Flor_SetState(this_, 1);
             }
         }
         break;
     case 1:
         if (*(s32*)(this_ + 0x24c) >= 0x3c) {
             if (*(s32*)(this_ + 0x2b8) >= 0) {
-                fn_8020ED5C(this_, 2);
+                Flor_SetState(this_, 2);
             } else {
-                fn_8020ED5C(this_, 0xa);
+                Flor_SetState(this_, 0xa);
             }
             break;
         }
@@ -304,7 +304,7 @@ extern "C" void fn_8020E438(char* this_) {
             obj[0xb8] = c;
             obj[0xb9] = c;
             obj[0xba] = c;
-            s32 blue = (s32)(*(f32*)(this_ + 0x2b4) * lbl_8053FA2C + lbl_8053FA5C);
+            s32 blue = (s32)(*(f32*)(this_ + 0x2b4) * sFlorZero + lbl_8053FA5C);
             s32 red = (s32)(*(f32*)(this_ + 0x2b4) * lbl_8053FA64 + lbl_8053FA5C);
             c = (s32)(*(f32*)(this_ + 0x2b4) * lbl_8053FA60 + lbl_8053FA5C);
             JPABaseEmitter* emitter = *(JPABaseEmitter**)(this_ + 0x2b0);
@@ -315,9 +315,9 @@ extern "C" void fn_8020E438(char* this_) {
     case 2:
         if (*(s32*)(this_ + 0x24c) > 1 && AnmSeqCtrl_IsEndStop(this_ + 0x270)) {
             if (*(s32*)(this_ + 0x2b8) >= 0) {
-                fn_8020ED5C(this_, 3);
+                Flor_SetState(this_, 3);
             } else {
-                fn_8020ED5C(this_, 8);
+                Flor_SetState(this_, 8);
             }
         }
         break;
@@ -326,12 +326,12 @@ extern "C" void fn_8020E438(char* this_) {
             Actor_PlaySound(this_, 0x50088, 0);
             if (*(s32*)(this_ + 0x2b8) >= 0 && florTryGrab(this_)) {
                 if (fn_80230AD4(*(s32*)(this_ + 0x2b8))) {
-                    fn_8020ED5C(this_, 5);
+                    Flor_SetState(this_, 5);
                 } else {
-                    fn_8020ED5C(this_, 8);
+                    Flor_SetState(this_, 8);
                 }
             } else {
-                fn_8020ED5C(this_, 8);
+                Flor_SetState(this_, 8);
             }
         }
         break;
@@ -340,9 +340,9 @@ extern "C" void fn_8020E438(char* this_) {
             *(s32*)(this_ + 0x2bc) = 0;
             *(s32*)(this_ + 0x2b8) = Actor_FindPlayerInRange(this_, this_ + 0xc, lbl_8053FA58);
             if (*(s32*)(this_ + 0x2b8) >= 0) {
-                fn_8020ED5C(this_, 3);
+                Flor_SetState(this_, 3);
             } else {
-                fn_8020ED5C(this_, 9);
+                Flor_SetState(this_, 9);
             }
         }
         break;
@@ -350,15 +350,15 @@ extern "C" void fn_8020E438(char* this_) {
         if (*(s32*)(this_ + 0x24c) > 1 && AnmSeqCtrl_IsEndStop(this_ + 0x270)) {
             fn_80230224(*(s32*)(this_ + 0x2b8), 0);
             if (fn_8022DE10(*(s32*)(this_ + 0x2b8), 2)) {
-                fn_8020ED5C(this_, 6);
+                Flor_SetState(this_, 6);
             } else {
-                fn_8020ED5C(this_, 9);
+                Flor_SetState(this_, 9);
             }
         }
         break;
     case 6:
         if (*(s32*)(this_ + 0x24c) > 1 && AnmSeqCtrl_IsEndStop(this_ + 0x270)) {
-            fn_8020ED5C(this_, 7);
+            Flor_SetState(this_, 7);
         }
         break;
     case 7:
@@ -372,7 +372,7 @@ extern "C" void fn_8020E438(char* this_) {
                 *(f32*)(this_ + 0x2a8) = tmp[0];
                 *(f32*)(this_ + 0x2ac) = y;
             }
-            v1.set(*(f32*)(this_ + 0x2a8), *(f32*)(this_ + 0x2ac), lbl_8053FA2C);
+            v1.set(*(f32*)(this_ + 0x2a8), *(f32*)(this_ + 0x2ac), sFlorZero);
             v2 = v1;
             fn_802316C8(*(s32*)(this_ + 0x2b8), 8, &v2);
             if (Player_ReleaseGrab(*(s32*)(this_ + 0x2b8))) {
@@ -384,17 +384,17 @@ extern "C" void fn_8020E438(char* this_) {
             }
             SpawnParticleEffect(*(s32*)(this_ + 0x4), this_ + 0xc, 0x1b0, 0, 0, 0, 0, 1, lbl_8053FA28);
             SpawnParticleEffect(*(s32*)(this_ + 0x4), this_ + 0xc, 0x548, 0, -1, 0, 0, 1, lbl_8053FA28);
-            fn_8020ED5C(this_, 0xa);
+            Flor_SetState(this_, 0xa);
         }
         break;
     case 8:
         if (*(s32*)(this_ + 0x24c) > 1 && AnmSeqCtrl_IsEndStop(this_ + 0x270)) {
-            fn_8020ED5C(this_, 9);
+            Flor_SetState(this_, 9);
         }
         break;
     case 9:
         if (*(s32*)(this_ + 0x24c) > 1 && AnmSeqCtrl_IsEndStop(this_ + 0x270)) {
-            fn_8020ED5C(this_, 0xa);
+            Flor_SetState(this_, 0xa);
         }
         break;
     case 10:
@@ -404,17 +404,17 @@ extern "C" void fn_8020E438(char* this_) {
                 forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, *(void**)(this_ + 0x2b0));
                 *(s32*)(this_ + 0x2b0) = 0;
             }
-            fn_8020ED5C(this_, 0);
+            Flor_SetState(this_, 0);
             break;
         }
         {
             f32 cur;
             f32 t = (f32)(0x3c - *(s32*)(this_ + 0x24c));
             if (t < FLT_EPSILON_FLOR) {
-                *(f32*)(this_ + 0x2b4) = lbl_8053FA2C;
+                *(f32*)(this_ + 0x2b4) = sFlorZero;
             } else {
                 f32 inv = lbl_8053FA28 / t;
-                f32 delta = lbl_8053FA2C - *(f32*)(this_ + 0x2b4);
+                f32 delta = sFlorZero - *(f32*)(this_ + 0x2b4);
                 cur = *(f32*)(this_ + 0x2b4);
                 *(f32*)(this_ + 0x2b4) = inv * delta + cur;
             }
@@ -425,7 +425,7 @@ extern "C" void fn_8020E438(char* this_) {
             obj[0xb8] = c;
             obj[0xb9] = c;
             obj[0xba] = c;
-            s32 blue = (s32)(*(f32*)(this_ + 0x2b4) * lbl_8053FA2C + lbl_8053FA5C);
+            s32 blue = (s32)(*(f32*)(this_ + 0x2b4) * sFlorZero + lbl_8053FA5C);
             s32 red = (s32)(*(f32*)(this_ + 0x2b4) * lbl_8053FA64 + lbl_8053FA5C);
             c = (s32)(*(f32*)(this_ + 0x2b4) * lbl_8053FA60 + lbl_8053FA5C);
             JPABaseEmitter* emitter = *(JPABaseEmitter**)(this_ + 0x2b0);
@@ -452,7 +452,7 @@ extern const f32 lbl_8053FA70;
 extern const f32 lbl_8053FA84;
 extern "C" void* SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" u8 Player_IsGrabbed(s32 i);
-extern "C" u8 fn_80230188(s32 i);
+extern "C" u8 Players_GetField_0x454(s32 i);
 extern "C" void fn_80230224(s32 i, s32 b);
 #pragma inline_depth(5)
 extern "C" void Flor_UpdatePlayerTarget(char* flor) {
@@ -533,7 +533,7 @@ extern "C" void Flor_UpdatePlayerTarget(char* flor) {
     }
 }
 #pragma opt_propagation off
-extern "C" void fn_8020ED5C(char* flor, s32 nextState) {
+extern "C" void Flor_SetState(char* flor, s32 nextState) {
     // Set FLOR's bounds and animation on state entry and face the targeted player.
     FlorBounds& bounds = *(FlorBounds*)(flor + 0x60);
     FlorBounds& secondaryBounds = *(FlorBounds*)(flor + 0x70);
@@ -542,7 +542,7 @@ extern "C" void fn_8020ED5C(char* flor, s32 nextState) {
 
     switch (nextState) {
     case 0:
-        target.colorBlend = lbl_8053FA2C;
+        target.colorBlend = sFlorZero;
         target.player = -1;
         target.unk_2bc = 0;
         bounds.left = lbl_8053FA28;
@@ -557,11 +557,11 @@ extern "C" void fn_8020ED5C(char* flor, s32 nextState) {
         *(f32*)(flor + 0xc) = *(f32*)(flor + 0x24);
         *(f32*)(flor + 0x10) = *(f32*)(flor + 0x28);
         *(f32*)(flor + 0x14) = *(f32*)(flor + 0x2c);
-        state.unk_254 = lbl_8053FA2C;
-        state.unk_258 = lbl_8053FA2C;
+        state.unk_254 = sFlorZero;
+        state.unk_258 = sFlorZero;
         break;
     case 1:
-        target.colorBlend = lbl_8053FA2C;
+        target.colorBlend = sFlorZero;
         bounds.left = lbl_8053FA28;
         bounds.top = lbl_8053FA28;
         bounds.right = lbl_8053FA30;
@@ -578,7 +578,7 @@ extern "C" void fn_8020ED5C(char* flor, s32 nextState) {
             emitterBytes[0xb8] = intensity;
             emitterBytes[0xb9] = intensity;
             emitterBytes[0xba] = intensity;
-            s32 blue = (s32)(target.colorBlend * lbl_8053FA2C + lbl_8053FA5C);
+            s32 blue = (s32)(target.colorBlend * sFlorZero + lbl_8053FA5C);
             s32 red = (s32)(target.colorBlend * lbl_8053FA64 + lbl_8053FA5C);
             intensity = (s32)(target.colorBlend * lbl_8053FA60 + lbl_8053FA5C);
             JPABaseEmitter* emitter = *(JPABaseEmitter**)(flor + 0x2b0);
@@ -594,7 +594,7 @@ extern "C" void fn_8020ED5C(char* flor, s32 nextState) {
         secondaryBounds.top = bounds.top;
         secondaryBounds.right = bounds.right;
         secondaryBounds.bottom = bounds.bottom;
-        state.unk_258 = lbl_8053FA2C;
+        state.unk_258 = sFlorZero;
         AnmSeqCtrl_SetSeq(flor + 0x270, 0, 0, 0);
         break;
     case 3:
@@ -606,7 +606,7 @@ extern "C" void fn_8020ED5C(char* flor, s32 nextState) {
         secondaryBounds.top = bounds.top;
         secondaryBounds.right = bounds.right;
         secondaryBounds.bottom = bounds.bottom;
-        state.unk_258 = lbl_8053FA2C;
+        state.unk_258 = sFlorZero;
         AnmSeqCtrl_SetSeq(flor + 0x270, 1, 0, 0);
         break;
     case 4:
@@ -619,7 +619,7 @@ extern "C" void fn_8020ED5C(char* flor, s32 nextState) {
                     *(u32*)(flor + 0x230) |= 0x4000;
                     target.linkedPlayer = target.player;
                 }
-            } else if (fn_80230188(target.player)) {
+            } else if (Players_GetField_0x454(target.player)) {
                 fn_80230224(target.player, 0);
 
             }
@@ -632,7 +632,7 @@ extern "C" void fn_8020ED5C(char* flor, s32 nextState) {
         secondaryBounds.top = bounds.top;
         secondaryBounds.right = bounds.right;
         secondaryBounds.bottom = bounds.bottom;
-        state.unk_258 = lbl_8053FA2C;
+        state.unk_258 = sFlorZero;
         break;
     case 5:
         bounds.left = lbl_8053FA70;
@@ -643,7 +643,7 @@ extern "C" void fn_8020ED5C(char* flor, s32 nextState) {
         secondaryBounds.top = bounds.top;
         secondaryBounds.right = bounds.right;
         secondaryBounds.bottom = bounds.bottom;
-        state.unk_258 = lbl_8053FA2C;
+        state.unk_258 = sFlorZero;
         AnmSeqCtrl_SetSeq(flor + 0x270, 2, 0, 0);
         break;
     case 6:
@@ -655,7 +655,7 @@ extern "C" void fn_8020ED5C(char* flor, s32 nextState) {
         secondaryBounds.top = bounds.top;
         secondaryBounds.right = bounds.right;
         secondaryBounds.bottom = bounds.bottom;
-        state.unk_258 = lbl_8053FA2C;
+        state.unk_258 = sFlorZero;
         AnmSeqCtrl_SetSeq(flor + 0x270, 3, 0, 0);
         break;
     case 7:
@@ -667,7 +667,7 @@ extern "C" void fn_8020ED5C(char* flor, s32 nextState) {
         secondaryBounds.top = bounds.top;
         secondaryBounds.right = bounds.right;
         secondaryBounds.bottom = bounds.bottom;
-        state.unk_258 = lbl_8053FA2C;
+        state.unk_258 = sFlorZero;
         AnmSeqCtrl_SetSeq(flor + 0x270, 4, 0, 0);
         break;
     case 8:
@@ -679,7 +679,7 @@ extern "C" void fn_8020ED5C(char* flor, s32 nextState) {
         secondaryBounds.top = bounds.top;
         secondaryBounds.right = bounds.right;
         secondaryBounds.bottom = bounds.bottom;
-        state.unk_258 = lbl_8053FA2C;
+        state.unk_258 = sFlorZero;
         AnmSeqCtrl_SetSeq(flor + 0x270, 5, 0, 0);
         break;
     case 9:
@@ -691,7 +691,7 @@ extern "C" void fn_8020ED5C(char* flor, s32 nextState) {
         secondaryBounds.top = bounds.top;
         secondaryBounds.right = bounds.right;
         secondaryBounds.bottom = bounds.bottom;
-        state.unk_258 = lbl_8053FA2C;
+        state.unk_258 = sFlorZero;
         AnmSeqCtrl_SetSeq(flor + 0x270, 6, 0, 0);
         break;
     case 10:
@@ -704,7 +704,7 @@ extern "C" void fn_8020ED5C(char* flor, s32 nextState) {
         secondaryBounds.top = bounds.top;
         secondaryBounds.right = bounds.right;
         secondaryBounds.bottom = bounds.bottom;
-        state.unk_258 = lbl_8053FA2C;
+        state.unk_258 = sFlorZero;
         break;
     }
     state.frames = 0;
@@ -730,25 +730,25 @@ extern "C" void fn_8020ED5C(char* flor, s32 nextState) {
 #pragma opt_propagation reset
 extern "C" s32 Actor_FindOverlappingPlayer(void* this_, f32* pos, void* out, s32 a, s32 idx);
 extern "C" void fn_8023B6CC(s32 idx);
-extern "C" u8 fn_801EAC20(void* list, s32 idx);
-extern "C" void fn_801CB538(u32 room, f32* pos, s32 a, s32 b);
+extern "C" u8 Cooldown_TryStartForPlayer(void* list, s32 idx);
+extern "C" void SpawnHitEffect117And118(u32 room, f32* pos, s32 a, s32 b);
 
 extern "C" u8 fn_8020DDFC(char* this_) {
     u8 r = 0;
-    if (*(f32*)(this_ + 0x68) - *(f32*)(this_ + 0x60) > lbl_8053FA2C &&
-        *(f32*)(this_ + 0x6c) - *(f32*)(this_ + 0x64) > lbl_8053FA2C) {
+    if (*(f32*)(this_ + 0x68) - *(f32*)(this_ + 0x60) > sFlorZero &&
+        *(f32*)(this_ + 0x6c) - *(f32*)(this_ + 0x64) > sFlorZero) {
         for (s32 i = 0; i < 4; i++) {
             f32 pos[2];
             u8 tmp[4];
             if (i == Actor_FindOverlappingPlayer(this_, pos, tmp, 1, i)) {
                 fn_8023B6CC(i);
-                if (fn_801EAC20(this_ + 0x1dc, i)) {
+                if (Cooldown_TryStartForPlayer(this_ + 0x1dc, i)) {
                     r = 1;
                     f32 p3[3];
                     p3[0] = pos[0];
                     p3[1] = pos[1];
-                    p3[2] = lbl_8053FA2C;
-                    fn_801CB538(*(u32*)(this_ + 0x4), p3, 0, 0);
+                    p3[2] = sFlorZero;
+                    SpawnHitEffect117And118(*(u32*)(this_ + 0x4), p3, 0, 0);
                 }
             }
         }
@@ -764,102 +764,104 @@ extern "C" u8 fn_8020DDFC(char* this_) {
                 break;
             }
             if (ok) {
-                fn_8020ED5C(this_, 4);
+                Flor_SetState(this_, 4);
             }
         }
     }
     return r;
 }
 
-extern "C" void fn_801F317C(void* this_, void* out);
-extern "C" s32 fn_8023AE34(void* a, u32 id, void* out);
+extern "C" void Actor_GetProjectedBox70(void* this_, void* out);
+extern "C" s32 FindPlayerArrowTouchingBox(void* a, u32 id, void* out);
 extern "C" s32 fn_8023AA18(void* a, u32 id, void* out);
 extern "C" s32 FindPlayerTouchingBox(void* a, u32 id, void* out);
-extern "C" s32 fn_8023AD54(void* a, u32 id, void* out);
-extern "C" u8 fn_801CC820(s32 id, void* pos);
-extern "C" u8 fn_801CC538(s32 id, void* a, void* pos, s32* out);
-extern "C" void fn_801CC640(s32 id, s32* a, void* pos);
+extern "C" s32 FindPlayerPcdmTouchingBox(void* a, u32 id, void* out);
+extern "C" u8 Slk2_GetArrowVelocity(s32 id, void* pos);
+extern "C" u8 Slk2_ResolveBoomerangHit(s32 id, void* a, void* pos, s32* out);
+extern "C" void Slk2_ConsumePcdmHit(s32 id, s32* a, void* pos);
 extern "C" void* GetActorPool(void);
 extern "C" char* ActorPool_GetByHandle(void* base, s32 id);
-extern "C" u8 fn_801EAC54(void* list, u32 v);
+extern "C" u8 Cooldown_TryStartForActor(void* list, u32 v);
 
-extern "C" u8 fn_8020E030(char* this_) {
-    if (*(f32*)(this_ + 0x78) - *(f32*)(this_ + 0x70) <= lbl_8053FA2C ||
-        *(f32*)(this_ + 0x7c) - *(f32*)(this_ + 0x74) <= lbl_8053FA2C) {
+// Check FLOR's secondary hitbox and play the hit effect only for accepted attacks.
+extern "C" u8 Flor_CheckSecondaryHit(char* flor) {
+    FlorBounds& bounds = *(FlorBounds*)(flor + 0x70);
+    if (bounds.right - bounds.left <= sFlorZero ||
+        bounds.bottom - bounds.top <= sFlorZero) {
         return 0;
     }
-    s32 n = -1;
-    f32 pos[2];
-    f32 buf24[3];
-    f32 v[3];
-    u8 bufC[16];
-    s32 id;
-    u8 hit = 0;
-    u8 wall = 0;
-    v[0] = lbl_8053FA2C;
-    v[1] = lbl_8053FA2C;
-    v[2] = lbl_8053FA2C;
-    fn_801F317C(this_, bufC);
-    id = fn_8023AE34(bufC, *(u32*)(this_ + 0x4), pos);
-    if (id >= 0) {
-        hit = fn_801CC820(id, v);
+    s32 sourceHandle = -1;
+    f32 contact[2];
+    f32 boomerangPos[3];
+    f32 velocity[3];
+    u8 projectedBox[16];
+    s32 hitId;
+    u8 arrowHit = 0;
+    u8 playerHit = 0;
+    velocity[0] = sFlorZero;
+    velocity[1] = sFlorZero;
+    velocity[2] = sFlorZero;
+    Actor_GetProjectedBox70(flor, projectedBox);
+    hitId = FindPlayerArrowTouchingBox(projectedBox, *(u32*)(flor + 0x4), contact);
+    if (hitId >= 0) {
+        arrowHit = Slk2_GetArrowVelocity(hitId, velocity);
     } else {
-        id = fn_8023AA18(bufC, *(u32*)(this_ + 0x4), pos);
-        if (id >= 0) {
-            wall = 1;
+        hitId = fn_8023AA18(projectedBox, *(u32*)(flor + 0x4), contact);
+        if (hitId >= 0) {
+            playerHit = 1;
         } else {
-            id = FindPlayerTouchingBox(bufC, *(u32*)(this_ + 0x4), pos);
-            if (id >= 0) {
-                fn_801CC538(id, pos, buf24, &n);
+            hitId = FindPlayerTouchingBox(projectedBox, *(u32*)(flor + 0x4), contact);
+            if (hitId >= 0) {
+                Slk2_ResolveBoomerangHit(hitId, contact, boomerangPos, &sourceHandle);
             } else {
-                id = fn_8023AD54(bufC, *(u32*)(this_ + 0x4), pos);
-                if (id >= 0) {
-                    fn_801CC640(id, &n, v);
+                hitId = FindPlayerPcdmTouchingBox(projectedBox, *(u32*)(flor + 0x4), contact);
+                if (hitId >= 0) {
+                    Slk2_ConsumePcdmHit(hitId, &sourceHandle, velocity);
                 }
             }
         }
     }
-    u8 r = 0;
-    if (id >= 0) {
-    if (hit) {
-        r = 1;
-    } else if (wall) {
-        if (fn_801EAC20(this_ + 0x1dc, id)) {
-            r = 1;
+    u8 accepted = 0;
+    if (hitId >= 0) {
+        if (arrowHit) {
+            accepted = 1;
+        } else if (playerHit) {
+            if (Cooldown_TryStartForPlayer(flor + 0x1dc, hitId)) {
+                accepted = 1;
+            }
+        } else {
+            hitId = sourceHandle;
+            if (hitId >= 0) {
+                char* source = ActorPool_GetByHandle(GetActorPool(), hitId);
+                if (source != 0 && Cooldown_TryStartForActor(flor + 0x1dc, *(u32*)(source + 0x198))) {
+                    accepted = 1;
+                }
+            }
         }
-    } else {
-        id = n;
-        if (id >= 0) {
-            char* a = ActorPool_GetByHandle(GetActorPool(), id);
-            if (a != 0 && fn_801EAC54(this_ + 0x1dc, *(u32*)(a + 0x198))) {
-                r = 1;
+        if (accepted) {
+            f32 effectPos[3];
+            effectPos[0] = contact[0];
+            effectPos[1] = contact[1];
+            effectPos[2] = sFlorZero;
+            SpawnHitEffect117And118(*(u32*)(flor + 0x4), effectPos, 0, 0);
+        }
+        if (accepted) {
+            Actor_PlaySound(flor, FLOR_HIT_SOUND, 0);
+            u8 changeState = 0;
+            switch (((FlorState*)(flor + 0x248))->current) {
+            case 3:
+            case 5:
+            case 6:
+            case 8:
+                changeState = 1;
+                break;
+            }
+            if (changeState) {
+                Flor_SetState(flor, FLOR_STATE_HIT);
             }
         }
     }
-    if (r) {
-        f32 p3[3];
-        p3[0] = pos[0];
-        p3[1] = pos[1];
-        p3[2] = lbl_8053FA2C;
-        fn_801CB538(*(u32*)(this_ + 0x4), p3, 0, 0);
-    }
-    if (r) {
-    Actor_PlaySound(this_, 0x5007d, 0);
-    u8 ok = 0;
-    switch (*(s32*)(this_ + 0x248)) {
-    case 3:
-    case 5:
-    case 6:
-    case 8:
-        ok = 1;
-        break;
-    }
-    if (ok) {
-        fn_8020ED5C(this_, 4);
-    }
-    }
-    }
-    return r;
+    return accepted;
 }
 
 struct FlorResMgr {

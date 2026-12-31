@@ -37,7 +37,8 @@ extern "C" void FsaAudio_SetMusicEffect(void*, int);
 extern "C" void* gSoundMgr;
 // Retail addresses this off the TU .bss anchor in __sinit (as a static would), yet
 // auto_fn_8022CFE8/auto_fn_802316C8 reference it cross-TU, so the unit cannot link while static.
-static JGeometry::TVec3<f32> lbl_804CF460(lbl_80540008, lbl_80540008, lbl_80540008);
+// __sinit zeros this fallback for unavailable players before registering the nine JAS memory pools.
+static JGeometry::TVec3<f32> gPlayerFallbackVector(lbl_80540008, lbl_80540008, lbl_80540008);
 
 static inline u8 isPlayerEnabled(int idx) {
     if (gPlayerMgr == NULL) return 0;
@@ -113,7 +114,7 @@ int Player_GetPushedActorHandle(Player*);
 int fn_802577E0(Player*);
 int fn_8025F2CC(Player*);
 int fn_8025F418(Player*);
-int fn_8025F448(Player*);
+int Player_HasCarryAttachment(Player*);
 int fn_8025F500(Player*);
 int fn_8025F534(Player*);
 int fn_8025F55C(Player*);
@@ -140,7 +141,7 @@ int Player_CanBePickedUpInBox(Player*, int, int);
 int fn_802729F0(Player*, int);
 int fn_80272C20(Player*, int, int, int);
 int Player_RegisterArea(Player*, int, int, int);
-int fn_80272E98(Player*, int, int);
+int Player_CanRequestState17InBox(Player*, int, int);
 int fn_802730D8(Player*, int, int, int, f32);
 u8 fn_80256C74(Player*, int, int);
 u8 fn_80256DCC(Player*, int, int, int);
@@ -192,7 +193,7 @@ static inline int getFairy290(int idx) {
 
 extern "C" u8 Player_GetField_0x454(Player*);
 extern "C" u8 Player_GetField_0xce8(Player*);
-extern "C" u8 fn_80240670(Player*);
+extern "C" u8 Player_ShouldResolveLink(Player*);
 extern "C" u8 Player_IsLinked(Player*);
 extern "C" int Player_GetLinkTargetIndex(Player*);
 extern "C" f32* fn_8024E018(Player*);
@@ -214,7 +215,7 @@ static inline int pGetA04(int i) {
 static inline u8 pGet670(int i) {
     if (gPlayerMgr == NULL) return 0;
     if (!isPlayerEnabled(i)) return 1;
-    return fn_80240670(gPlayerMgr->players[i]);
+    return Player_ShouldResolveLink(gPlayerMgr->players[i]);
 }
 static inline u8 pIsLinked(int i) {
     if (gPlayerMgr == NULL) return 0;
@@ -232,13 +233,13 @@ static inline int get3B4(int idx) {
     return *(int*)((char*)gPlayerMgr->players[idx] + 0x3b4);
 }
 static inline f32* getPosPtr(int idx) {
-    if (gPlayerMgr == NULL) return (f32*)&lbl_804CF460;
-    if (!isPlayerEnabled(idx)) return (f32*)&lbl_804CF460;
+    if (gPlayerMgr == NULL) return (f32*)&gPlayerFallbackVector;
+    if (!isPlayerEnabled(idx)) return (f32*)&gPlayerFallbackVector;
     return (f32*)((char*)gPlayerMgr->players[idx] + 0x8);
 }
 static inline JGeometry::TVec3<f32>* getOffsPtr(int idx) {
-    if (gPlayerMgr == NULL) return &lbl_804CF460;
-    if (!isPlayerEnabled(idx)) return &lbl_804CF460;
+    if (gPlayerMgr == NULL) return &gPlayerFallbackVector;
+    if (!isPlayerEnabled(idx)) return &gPlayerFallbackVector;
     return (JGeometry::TVec3<f32>*)fn_8024E018(gPlayerMgr->players[idx]);
 }
 static inline int getGroupId(int idx) {
@@ -464,7 +465,7 @@ void fn_8023619C(int idx, int a1) {
     if (isPlayerEnabled(idx)) fn_8024ECCC(gPlayerMgr->players[idx], a1);
 }
 
-int fn_80236228(int idx) {
+int Players_GetForceGems(int idx) {
     if (gPlayerMgr == NULL) return 0;
     if (isPlayerEnabled(idx)) return fn_80241920(gPlayerMgr->players[idx]);
     return 0;
@@ -693,7 +694,7 @@ int fn_80237948(int idx, int a1) {
     return 0;
 }
 
-int fn_802379E4(int idx, int a1) {
+int Player_HitGroupFromPosition(int idx, int a1) {
     if (gPlayerMgr == NULL) return 0;
     if (isPlayerEnabled(idx)) return fn_80271098(gPlayerMgr->players[idx], a1);
     return 0;
@@ -719,7 +720,7 @@ static inline u8 p0AD4(int i) {
 static inline int pF448(int i) {
     if (gPlayerMgr == NULL) return 0;
     if (!isPlayerEnabled(i)) return 0;
-    return fn_8025F448(gPlayerMgr->players[i]);
+    return Player_HasCarryAttachment(gPlayerMgr->players[i]);
 }
 static inline u8 p0AF0(int i) {
     if (gPlayerMgr == NULL) return 0;
@@ -782,9 +783,9 @@ void fn_802382D0(int idx, int a1) {
 }
 
 void* fn_80238430(int idx) {
-    if (gPlayerMgr == NULL) return &lbl_804CF460;
+    if (gPlayerMgr == NULL) return &gPlayerFallbackVector;
     if (isPlayerEnabled(idx)) return (char*)gPlayerMgr->players[idx] + 0x324;
-    return &lbl_804CF460;
+    return &gPlayerFallbackVector;
 }
 
 void fn_802384BC(int idx) {
@@ -972,7 +973,7 @@ int fn_80239558(int a1, int a2, int a3) {
     return -1;
 }
 
-u8 fn_80239638(int a1) {
+u8 Players_HasRegisteredArea(int a1) {
     if (gPlayerMgr == NULL) return 0;
     for (int i = 0; i < 4; i++) {
         if (isPlayerEnabled(i) && (u8)fn_802729F0(gPlayerMgr->players[i], a1)) return 1;
@@ -1028,7 +1029,7 @@ int fn_80239B64(int idx, int a1, int a2, int a3, int a4, int a5) {
 
 int fn_80239C00(int idx, int a1, int a2) {
     if (gPlayerMgr == NULL) return 0;
-    if (isPlayerEnabled(idx)) return fn_80272E98(gPlayerMgr->players[idx], a1, a2);
+    if (isPlayerEnabled(idx)) return Player_CanRequestState17InBox(gPlayerMgr->players[idx], a1, a2);
     return 0;
 }
 
@@ -1108,12 +1109,12 @@ int fn_8023A3DC(int idx) {
 
 void* Player_GetModeSubPtr_0xb9a(Player*);
 void* fn_8023A478(int idx) {
-    if (gPlayerMgr == NULL) return &lbl_804CF460;
+    if (gPlayerMgr == NULL) return &gPlayerFallbackVector;
     if (isPlayerEnabled(idx)) return Player_GetModeSubPtr_0xb9a(gPlayerMgr->players[idx]);
-    return &lbl_804CF460;
+    return &gPlayerFallbackVector;
 }
 
-int fn_8023A51C(int idx) {
+int PlayerMgr_HasAnyStatusFlagSet(int idx) {
     if (gPlayerMgr == NULL) return 0;
     if (isPlayerEnabled(idx)) return Player_HasAnyStatusFlagSet(gPlayerMgr->players[idx]);
     return 0;
@@ -1191,7 +1192,7 @@ int FindPlayerTouchingBox(int a1, int a2, int a3) {
 }
 
 u8 fn_802575B8(Player*, int, int, int);
-int fn_8023AD54(int a1, int a2, int a3) {
+int FindPlayerPcdmTouchingBox(int a1, int a2, int a3) {
     int r = -1;
     if (gPlayerMgr == NULL) return -1;
     for (int i = 0; i < 4; i++) {
@@ -1201,7 +1202,7 @@ int fn_8023AD54(int a1, int a2, int a3) {
 }
 
 u8 fn_802576CC(Player*, int, int, int);
-int fn_8023AE34(int a1, int a2, int a3) {
+int FindPlayerArrowTouchingBox(int a1, int a2, int a3) {
     int r = -1;
     if (gPlayerMgr == NULL) return -1;
     for (int i = 0; i < 4; i++) {
@@ -1334,7 +1335,7 @@ int fn_8023BA68(int a1, int a2, int a3, int a4) {
     return -1;
 }
 
-int fn_8023BB50(int a1, int a2, int a3, int a4) {
+int Players_FindAttackOverlap(int a1, int a2, int a3, int a4) {
     if (gPlayerMgr == NULL) return -1;
     for (int i = 0; i < 4; i++) {
         if (isPlayerEnabled(i) && fn_80273D44(gPlayerMgr->players[i], a1, a2, a3, a4)) return i;
@@ -1617,28 +1618,28 @@ int fn_8023E190(int idx) {
 }
 
 void* fn_8023E214(int idx) {
-    if (gPlayerMgr == NULL) return &lbl_804CF460;
+    if (gPlayerMgr == NULL) return &gPlayerFallbackVector;
     if (isPlayerEnabled(idx)) return (char*)gPlayerMgr->players[idx] + 0xcd4;
-    return &lbl_804CF460;
+    return &gPlayerFallbackVector;
 }
 
 void* fn_8023E2A0(int idx) {
-    if (gPlayerMgr == NULL) return &lbl_804CF460;
+    if (gPlayerMgr == NULL) return &gPlayerFallbackVector;
     if (isPlayerEnabled(idx)) return (char*)gPlayerMgr->players[idx] + 0xcc8;
-    return &lbl_804CF460;
+    return &gPlayerFallbackVector;
 }
 
 void* fn_8023E32C(int idx) {
-    if (gPlayerMgr == NULL) return &lbl_804CF460;
+    if (gPlayerMgr == NULL) return &gPlayerFallbackVector;
     if (isPlayerEnabled(idx)) return (char*)gPlayerMgr->players[idx] + 0xcb0;
-    return &lbl_804CF460;
+    return &gPlayerFallbackVector;
 }
 
 void* fn_8024C378(Player*);
 void* fn_8023E3B8(int idx) {
-    if (gPlayerMgr == NULL) return &lbl_804CF460;
+    if (gPlayerMgr == NULL) return &gPlayerFallbackVector;
     if (isPlayerEnabled(idx)) return fn_8024C378(gPlayerMgr->players[idx]);
-    return &lbl_804CF460;
+    return &gPlayerFallbackVector;
 }
 
 struct PlayerB { u8 pad[0x284]; u8 a284[8]; };
@@ -1652,21 +1653,21 @@ u8 fn_8023E45C(int idx, int j) {
 }
 
 void* fn_8023E4E4(int idx, int j) {
-    if (gPlayerMgr == NULL) return &lbl_804CF460;
+    if (gPlayerMgr == NULL) return &gPlayerFallbackVector;
     if (isPlayerEnabled(idx)) return (char*)gPlayerMgr->players[idx] + 0x38 + j * 0xc;
-    return &lbl_804CF460;
+    return &gPlayerFallbackVector;
 }
 
 void* fn_8023E578(int idx) {
-    if (gPlayerMgr == NULL) return &lbl_804CF460;
+    if (gPlayerMgr == NULL) return &gPlayerFallbackVector;
     if (isPlayerEnabled(idx)) return (char*)gPlayerMgr->players[idx] + 0x14;
-    return &lbl_804CF460;
+    return &gPlayerFallbackVector;
 }
 
 void* fn_8023E604(int idx) {
-    if (gPlayerMgr == NULL) return &lbl_804CF460;
+    if (gPlayerMgr == NULL) return &gPlayerFallbackVector;
     if (isPlayerEnabled(idx)) return (char*)gPlayerMgr->players[idx] + 0x2c4;
-    return &lbl_804CF460;
+    return &gPlayerFallbackVector;
 }
 
 void fn_8023E690(int idx, const f32* v) {
@@ -1682,16 +1683,16 @@ void fn_8023E690(int idx, const f32* v) {
 }
 
 void* GetPlayerPosition(int idx) {
-    if (gPlayerMgr == NULL) return &lbl_804CF460;
+    if (gPlayerMgr == NULL) return &gPlayerFallbackVector;
     if (isPlayerEnabled(idx)) return (char*)gPlayerMgr->players[idx] + 0x8;
-    return &lbl_804CF460;
+    return &gPlayerFallbackVector;
 }
 
 void* fn_8024145C(Player*);
 void* GetPlayerPos(int idx) {
-    if (gPlayerMgr == NULL) return &lbl_804CF460;
+    if (gPlayerMgr == NULL) return &gPlayerFallbackVector;
     if (isPlayerEnabled(idx)) return fn_8024145C(gPlayerMgr->players[idx]);
-    return &lbl_804CF460;
+    return &gPlayerFallbackVector;
 }
 
 int fn_8023E854(int idx) {
@@ -1714,7 +1715,7 @@ int fn_8023E98C(int idx) {
 
 int Player_IsBeingCarried(int idx) {
     if (gPlayerMgr == NULL) return 0;
-    if (isPlayerEnabled(idx)) return fn_8025F448(gPlayerMgr->players[idx]);
+    if (isPlayerEnabled(idx)) return Player_HasCarryAttachment(gPlayerMgr->players[idx]);
     return 0;
 }
 

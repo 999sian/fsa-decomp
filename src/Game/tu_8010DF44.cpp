@@ -64,4 +64,5 @@ extern "C" void* fn_8010E074(DemoBaseActor* this_) {
     return this_;
 }
 
-#include "JSystem/JAudio/JASFakeMatchFSA.h"
+// Initialize the nine shared JAS memory pools once and register their destructors.
+#include "Game/SinitPoolChain.h"

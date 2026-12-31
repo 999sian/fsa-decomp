@@ -58,7 +58,7 @@ extern "C" const f32 lbl_80543E48;
 extern "C" const f32 lbl_80543E4C;
 extern "C" const f32 lbl_80543E50;
 extern "C" void PaneState_FadeAlpha(void*, s32, s32, s32);
-extern "C" u8 fn_80402940(void*, s32, s32, f32, f32);
+extern "C" u8 PaneState_SlideY(void*, s32, s32, f32, f32);
 extern "C" u32 Pad_IsRepeated(void*, s32, s32);
 extern "C" u32 Pad_IsTriggered(void*, s32, s32);
 extern "C" void PlayMenuSound(void*, s32, s32);
@@ -67,7 +67,7 @@ extern "C" void MsgWindow_Open(void*, s32, s32, u8*);
 extern "C" void fn_80431174(void*, u8);
 extern "C" s32 fn_80431740(void*);
 extern "C" s32 fn_804317AC(void*);
-extern "C" void fn_804310BC(void*);
+extern "C" void MsgWindow_ResetTimer(void*);
 static inline void MenuUpdateColors8045(T80454DEC* self) {
     for (int i = 0; i < 3; i++) {
         if (i == self->selected) {
@@ -101,14 +101,14 @@ extern "C" s32 fn_80453B14(T80454DEC* self) {
         u8* backdrop = (u8*)self->backdrop;
         u8 alpha = *(volatile u8*)(backdrop + 0x28);
         PaneState_FadeAlpha(backdrop, *(volatile s16*)(gMenuSettings + 0x8c), 0, alpha);
-        if (fn_80402940(self->panel, *(s16*)(gMenuSettings + 0x8c), 0, gContinueMenuHiddenY, (f32)*(s16*)(gMenuSettings + 0x90))) {
+        if (PaneState_SlideY(self->panel, *(s16*)(gMenuSettings + 0x8c), 0, gContinueMenuHiddenY, (f32)*(s16*)(gMenuSettings + 0x90))) {
             *(s16*)((u8*)self->panel + 0x22) = 0;
             self->state = 3;
         }
         break;
     }
     case 3:
-        if (fn_80402940(self->panel, *(s16*)(gMenuSettings + 0x8e), 2, (f32)*(s16*)(gMenuSettings + 0x90), gContinueMenuZero)) {
+        if (PaneState_SlideY(self->panel, *(s16*)(gMenuSettings + 0x8e), 2, (f32)*(s16*)(gMenuSettings + 0x90), gContinueMenuZero)) {
             self->state = 5;
         }
         break;
@@ -226,7 +226,7 @@ extern "C" s32 fn_80453B14(T80454DEC* self) {
         }
         break;
     case 0xb:
-        if (fn_80402940(self->panel, *(s16*)(gMenuSettings + 0x92), 2, gContinueMenuZero, (f32)*(s16*)(gMenuSettings + 0x90))) {
+        if (PaneState_SlideY(self->panel, *(s16*)(gMenuSettings + 0x92), 2, gContinueMenuZero, (f32)*(s16*)(gMenuSettings + 0x90))) {
             *(s16*)((u8*)self->panel + 0x22) = 0;
             self->state = 0xc;
         }
@@ -236,7 +236,7 @@ extern "C" s32 fn_80453B14(T80454DEC* self) {
             u8 alpha = *(volatile u8*)((u8*)self->backdrop + 0x28);
             PaneState_FadeAlpha(self->backdrop, *(volatile s16*)(gMenuSettings + 0x94), alpha, 0);
         }
-        if (fn_80402940(self->panel, *(s16*)(gMenuSettings + 0x94), 0, (f32)*(s16*)(gMenuSettings + 0x90), gContinueMenuHiddenY)) {
+        if (PaneState_SlideY(self->panel, *(s16*)(gMenuSettings + 0x94), 0, (f32)*(s16*)(gMenuSettings + 0x90), gContinueMenuHiddenY)) {
             self->state = 2;
             PaneState_MoveFromCenter(self->panel, gContinueMenuZero, gContinueMenuHiddenY);
             *(s16*)((u8*)self->panel + 0x22) = 0;
@@ -246,7 +246,7 @@ extern "C" s32 fn_80453B14(T80454DEC* self) {
         }
         break;
     case 0xd:
-        if (fn_80402940(self->panel, 0xa, 0, gContinueMenuZero, lbl_80543E50)) {
+        if (PaneState_SlideY(self->panel, 0xa, 0, gContinueMenuZero, lbl_80543E50)) {
             self->state = 7;
             MsgWindow_Open(gMsgWindow, 0x10a, 0, ((u8*)self) + 0x55);
         }
@@ -319,7 +319,7 @@ extern "C" s32 fn_80453B14(T80454DEC* self) {
             self->screen->search(0x506b656e633031ULL)->move(self->left[self->selected], self->top[self->selected]);
             self->screen->search(0x506b656e633032ULL)->move(self->right[self->selected], self->bottom[self->selected]);
         }
-        fn_804310BC(gMsgWindow);
+        MsgWindow_ResetTimer(gMsgWindow);
         break;
     }
     return 0;

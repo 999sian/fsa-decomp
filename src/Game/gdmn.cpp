@@ -352,4 +352,5 @@ extern "C" void fn_80183CF8(GdmnActor* this_) {
     this_->mState = 0;
 }
 
+// The compiler emits __sinit_gdmn_cpp to initialize the nine shared JAS pools and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

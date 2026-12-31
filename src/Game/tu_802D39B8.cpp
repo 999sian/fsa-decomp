@@ -1936,7 +1936,7 @@ extern "C" void fn_80131EF8(void*);
 extern "C" char* ActorPool_GetByHandle(void*, s32);
 extern "C" u32 fn_801F620C(void*, u32, u32);
 extern "C" void fn_801EA594(char*);
-extern "C" u8 lbl_8053AC30;
+extern "C" u8 sThnkHitCounter;
 #pragma opt_lifetimes off
 extern "C" void fn_802D8328(char* p, u8 reset, u8 flag) {
     u8* data;
@@ -1980,7 +1980,7 @@ extern "C" void fn_802D8328(char* p, u8 reset, u8 flag) {
         fn_801283BC(fn_801283E8());
         fn_8012F494(fn_8012F554());
         fn_801300D8(fn_8012FF9C());
-        if (reset) { fn_80131EF8(fn_80131F0C()); lbl_8053AC30=0; }
+        if (reset) { fn_80131EF8(fn_80131F0C()); sThnkHitCounter=0; }
         end=ids;
         for (pass=0;pass<2;pass++) {
             offset=0;
@@ -2833,7 +2833,7 @@ extern "C" void fn_80138B7C(void*);
 extern "C" void fn_8022ADCC();
 extern "C" void fn_8022ADE4();
 extern "C" void fn_8023F6C4();
-extern "C" void fn_8023077C();
+extern "C" void Players_TryHoldAll();
 extern "C" void TryPlayerPickUpActor(s32,s32,s32,s32);
 #pragma opt_lifetimes off
 extern "C" void fn_802DBD60(char* p) {
@@ -2963,7 +2963,7 @@ extern "C" void fn_802DBD60(char* p) {
     u8 state = ((u8*)roomArrays())[0x131F9];
     if (state >= 2) {
         if (state == 2) fn_8023F6C4();
-        fn_8023077C();
+        Players_TryHoldAll();
         ((u8*)roomArrays())[0x131F9] = 1;
     }
     for (int i = 0; i < 4; i++) {
@@ -3232,7 +3232,7 @@ extern "C" u8 Pad_IsGbaActive(void* a, u32 b);
 extern "C" void GbaLink_QueueStageFiles(s32 i);
 extern "C" void fn_80134FE0(void*,u8);
 extern "C" void fn_80134FBC(void*,u8);
-extern "C" u8 fn_803B8EBC(s32);
+extern "C" u8 SaveData_IsWorldCleared(s32);
 extern void* gPadState;
 #pragma opt_lifetimes off
 extern "C" void fn_802DD808(char* p) {
@@ -3354,7 +3354,7 @@ extern "C" void fn_802DD808(char* p) {
     if (Save::flags() & 0x100000) *(u8*)(p + 0x131F7) |= 4;
     if (Save::flags() & 0x1000000) *(u8*)(p + 0x131F7) |= 8;
     for (int i = 0; i < 8; i++) {
-        if (fn_803B8EBC(i)) *(u8*)(p + 0x131F8) |= (u8)(1 << i);
+        if (SaveData_IsWorldCleared(i)) *(u8*)(p + 0x131F8) |= (u8)(1 << i);
     }
 }
 #pragma opt_lifetimes reset

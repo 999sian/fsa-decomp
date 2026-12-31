@@ -52,11 +52,11 @@ void fn_80104C9C(void)
 // flag bit, resets this->0x24d, and if this->0x244 is set, marks
 // this->0x24e=1 (resolved). If NOT reached: a virtual call through
 // this->vtable[slot 12] (arg 0xff, 0), resets this->0x24c/0x24d, and if
-// this->0x24f was set, clears it, this->0x24a, and calls fn_80230534.
+// this->0x24f was set, clears it, this->0x24a, and calls Players_SetAllHoldMode.
 extern "C" void* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void*, u32);
 extern "C" void Actor_PlayJingle(char* this_, u32 code);
-extern "C" void fn_80230534(s32 a);
+extern "C" void Players_SetAllHoldMode(s32 a);
 extern "C" u8 fn_80104EB0(void* this_);
 
 struct LoswVtable {
@@ -153,13 +153,13 @@ dispatchDone:;
         if (*(u8*)(t + 0x24f)) {
             *(u8*)(t + 0x24f) = 0;
             *(u16*)(t + 0x24a) = 0;
-            fn_80230534(0);
+            Players_SetAllHoldMode(0);
         }
     }
 }
 
 // ---- fn_80104EB0 / fn_80105068
-extern "C" u8 fn_8023077C(void);
+extern "C" u8 Players_TryHoldAll(void);
 extern "C" u8 Player_IsEnabled(s32 i);
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" void Camera_AddFocusPoint(void* p, void* q);
@@ -175,7 +175,7 @@ extern "C" u8 fn_80104EB0(void* this_) {
     }
     switch (*(u8*)(t + 0x24F)) {
     case 0:
-        if (fn_8023077C()) {
+        if (Players_TryHoldAll()) {
             (*(u8*)(t + 0x24F))++;
             *(u16*)(t + 0x248) = 30;
         }
@@ -209,7 +209,7 @@ extern "C" u8 fn_80104EB0(void* this_) {
         if (*(u16*)(t + 0x248) == 0) {
             *(u8*)(t + 0x24F) = 0;
             *(u16*)(t + 0x24A) = 0;
-            fn_80230534(0);
+            Players_SetAllHoldMode(0);
             return 1;
         }
         break;
@@ -256,4 +256,5 @@ extern "C" void fn_80105068(void* this_) {
     }
 }
 
+// Initialize the nine shared JAudio pools once and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

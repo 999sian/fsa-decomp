@@ -129,67 +129,72 @@ extern "C" const f32 lbl_8053B2C8;
 extern "C" const f32 lbl_8053B2D4;
 extern "C" const f32 lbl_8053B2E8;
 extern "C" int __float_epsilon[];
-// JGeometry::TUtilf::clamp and JAUAudience_::calcVolume_ (JAUAudience.h's headers redeclare
-// the mtx functions this file uses with untyped pointers, so they can't be included here)
-static inline f32 clampf(f32 cur, f32 min, f32 max) {
-    if (cur < min) {
-        return min;
-    }
-    if (cur > max) {
-        return max;
-    }
-    return cur;
-}
+#include "Game/FsaAudienceParams.h"
 
-static inline f32 calcVolume(const char* p, f32 dist) {
-    if (dist > *(f32*)(p + 0x4)) {
-        return *(f32*)(p + 0xc);
+struct FsaAudibleChannel {
+    void init() {
+        mParams[0] = 1.0f;
+        mParams[2] = 1.0f;
+        mParams[1] = 0.0f;
+        mParams[3] = 0.5f;
+        mParams[4] = 0.0f;
     }
-    if (dist < *(f32*)(p + 0x8)) {
-        return 1.0f;
-    }
-    return clampf(1.0f + *(f32*)(p + 0x44) * (dist - *(f32*)(p + 0x8)), 0.0f, 1.0f);
-}
 
-extern "C" void fn_8003CBC8(char* p, JASSoundParams* out, char* obj, int index) {
-    struct VObj {
-        virtual void v00();
-        virtual JASSoundParams* v01(int);
-    };
-    char* item = ((char**)(obj + 0x18))[index];
-    if (item == 0) {
+    /* 0x00 */ f32 mParams[5]; // JASSoundParams
+    /* 0x14 */ f32 mRelPos[3];
+    /* 0x20 */ f32 mDistance;
+}; // Size: 0x24
+
+struct FsaSpatialAudible {
+    virtual ~FsaSpatialAudible();
+    virtual JASSoundParams* getOuterParams(s32 index);
+
+    /* 0x04 */ f32 mPos[3];
+    /* 0x10 */ u8 mFlags0;
+    /* 0x11 */ u8 mPan : 1;
+               u8 mDolby : 1;
+               u8 mFlags : 6;
+    /* 0x12 */ u8 unk_0x12[6];
+    /* 0x18 */ FsaAudibleChannel* mChannels[FSA_AUDIBLE_MAX_CHANNELS];
+};
+
+// Apply distance, depth and stereo positioning to one listener's sound parameters.
+extern "C" void FsaAudience_MixSpatialChannel(const FsaAudienceParams* audience, JASSoundParams* input,
+                                              FsaSpatialAudible* sound, int index) {
+    FsaAudibleChannel* channel = sound->mChannels[index];
+    if (channel == 0) {
         return;
     }
 
     JASSoundParams params;
-    if ((obj[0x10] >> 2) & 1) {
-        params.mVolume = calcVolume(p, *(f32*)(item + 0x20));
+    if ((sound->mFlags0 >> FSA_AUDIBLE_VOLUME_BIT) & 1) {
+        params.mVolume = audience->calcVolume(channel->mDistance);
     } else {
         params.mVolume = 1.0f;
     }
 
-    if ((obj[0x11] >> 6) & 1) {
+    if (sound->mDolby) {
         f32 dolby;
-        if (*(f32*)(item + 0x1c) > *(f32*)(p + 0x14)) {
-            dolby = *(f32*)(p + 0x18);
-        } else if (*(f32*)(item + 0x1c) < *(f32*)(p + 0x10)) {
-            dolby = *(f32*)(p + 0x20);
-        } else if (*(f32*)(item + 0x1c) < 0.0f) {
-            dolby = *(f32*)(p + 0x3c) * *(f32*)(item + 0x1c) + *(f32*)(p + 0x1c);
+        if (channel->mRelPos[2] > audience->mDolbyFarZ) {
+            dolby = audience->mMaxDolby;
+        } else if (channel->mRelPos[2] < audience->mDolbyNearZ) {
+            dolby = audience->mMinDolby;
+        } else if (channel->mRelPos[2] < 0.0f) {
+            dolby = audience->mDolbyNearSlope * channel->mRelPos[2] + audience->mCenterDolby;
         } else {
-            dolby = *(f32*)(p + 0x40) * *(f32*)(item + 0x1c) + *(f32*)(p + 0x1c);
+            dolby = audience->mDolbyFarSlope * channel->mRelPos[2] + audience->mCenterDolby;
         }
         params.mDolby = dolby;
     } else {
-        params.mDolby = *(f32*)(p + 0x1c);
+        params.mDolby = audience->mCenterDolby;
     }
 
-    if ((obj[0x11] >> 7) & 1) {
-        if (*(int*)(p + 0x50) > 2) {
+    if (sound->mPan) {
+        if (audience->mNumPlayers > 2) {
             params.mPan = (index & 1) ? 1.0f : 0.0f;
         } else {
-            f32 pan = *(f32*)(item + 0x20) <= 32.0f * *(f32*)__float_epsilon ? 0.0f : *(f32*)(item + 0x14) / *(f32*)(item + 0x20);
-            params.mPan = pan * *(f32*)(p + 0x2c) + 0.5f;
+            f32 pan = channel->mDistance <= 32.0f * *(f32*)__float_epsilon ? 0.0f : channel->mRelPos[0] / channel->mDistance;
+            params.mPan = pan * audience->mPanScale + 0.5f;
         }
     } else {
         params.mPan = 0.5f;
@@ -198,19 +203,19 @@ extern "C" void fn_8003CBC8(char* p, JASSoundParams* out, char* obj, int index) 
     params.mPitch = 1.0f;
 
     f32 fxMix;
-    if ((obj[0x10] >> 1) & 1) {
-        if (*(f32*)(item + 0x20) > *(f32*)(p + 0x4)) {
-            fxMix = *(f32*)(p + 0x28);
-        } else if (*(f32*)(item + 0x20) < *(f32*)(p + 0x8)) {
-            fxMix = *(f32*)(p + 0x24);
+    if ((sound->mFlags0 >> FSA_AUDIBLE_FX_MIX_BIT) & 1) {
+        if (channel->mDistance > audience->mMaxDistance) {
+            fxMix = audience->mMaxFxMix;
+        } else if (channel->mDistance < audience->mMinDistance) {
+            fxMix = audience->mMinFxMix;
         } else {
-            fxMix = *(f32*)(p + 0x4c) * (*(f32*)(item + 0x20) - *(f32*)(p + 0x8)) + *(f32*)(p + 0x24);
+            fxMix = audience->mFxMixSlope * (channel->mDistance - audience->mMinDistance) + audience->mMinFxMix;
         }
     } else {
         fxMix = 0.0f;
     }
     params.mFxMix = fxMix;
-    ((VObj*)obj)->v01(index)->combine(*out, params);
+    sound->getOuterParams(index)->combine(*input, params);
 }
 #pragma opt_common_subs reset
 extern "C" void* fn_8003CE04(char* p, int i) {
@@ -331,20 +336,6 @@ struct FsaAudibleParam {
         u32 raw;
     } _00;
 };
-
-struct FsaAudibleChannel {
-    void init() {
-        mParams[0] = 1.0f;
-        mParams[2] = 1.0f;
-        mParams[1] = 0.0f;
-        mParams[3] = 0.5f;
-        mParams[4] = 0.0f;
-    }
-
-    /* 0x00 */ f32 mParams[5]; // JASSoundParams
-    /* 0x14 */ f32 mRelPos[3];
-    /* 0x20 */ f32 mDistance;
-}; // Size: 0x24
 
 struct FsaVec3 {
     void set(const FsaVec3& other) {

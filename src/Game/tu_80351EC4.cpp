@@ -3,13 +3,12 @@
 #include "JSystem/JGeometry.h"
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
+#include "Game/Tzok.h"
 
 extern void* lbl_804ACB40[];
 
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* p);
-extern "C" f32 lbl_80542684;
-extern "C" f32 lbl_80542688;
 
 extern "C" void* fn_80351EC4(void* this_, s16 freeFlag) {
     if (this_ != 0) {
@@ -31,9 +30,9 @@ extern "C" s32 ActorPool_FindNextOfType(void* pool, u32 type, s32 afterId);
 extern "C" void* ActorPool_GetByHandle(void* reg, s32 id);
 extern "C" char* GetAreaManager(void);
 extern "C" bool isRoomSwitchSet(char* p, s32 bit);
-extern "C" void fn_8030C058(void* a, void* b);
+extern "C" void Camera_AddFocusBox(void* a, void* b);
 extern "C" void* TzokManager_Get(void);
-extern f32 lbl_80542680;
+static const f32 sTzokAreaHeightLimit = 8.0f;
 
 static inline bool inArea(char* a, char* p) {
     f32 x = *(f32*)(a + 0xc);
@@ -45,48 +44,49 @@ static inline bool inArea(char* a, char* p) {
     }
     return in;
 }
-extern "C" void fn_80351F28(char* p) {
+// Count eligible thieves in the area and update the remaining total and completion switch.
+extern "C" void TzokArea_Update(TzokArea* area) {
     s32 id;
-    char* actor;
-    u8 done_;
-    s32 bit;
+    TzokThief* thief;
+    u8 enoughThieves;
+    s32 switchId;
 
-    *(s32*)(p + 0x238) = 0;
+    area->thiefCount = 0;
     id = -1;
     do {
         do {
-            id = ActorPool_FindNextOfType(GetActorPool(), 0x545a4f4b, id);
+            id = ActorPool_FindNextOfType(GetActorPool(), 'TZOK', id);
             if (id < 0) {
                 goto done;
             }
-            actor = (char*)ActorPool_GetByHandle(GetActorPool(), id);
-        } while (actor == NULL);
-        if (*(s32*)(p + 4) == *(s32*)(actor + 4) &&
-            (*(f32*)(actor + 0x14) < lbl_80542680 || *(s32*)(actor + 0xd8) > 0) && *(u8*)(actor + 0xc4) == 0 &&
-            inArea(actor, p) == true && !isRoomSwitchSet(GetAreaManager(), *(s32*)(p + 0x23c)))
+            thief = (TzokThief*)ActorPool_GetByHandle(GetActorPool(), id);
+        } while (thief == NULL);
+        if (area->room == thief->room &&
+            (thief->position[2] < sTzokAreaHeightLimit || thief->hitTimer > 0) && thief->isHeld == 0 &&
+            inArea((char*)thief, (char*)area) == true && !isRoomSwitchSet(GetAreaManager(), area->switchId))
         {
-            *(s16*)(actor + 0x94) = 1;
-            *(s32*)(p + 0x238) = *(s32*)(p + 0x238) + 1;
+            thief->inCountingArea = 1;
+            area->thiefCount = area->thiefCount + 1;
             continue;
         }
-        *(s16*)(actor + 0x94) = 0;
+        thief->inCountingArea = 0;
     } while (true);
 
 done:
-    *(s32*)(gMsgMgr + 0x10c) = *(s32*)(p + 0x234) - *(s32*)(p + 0x238);
-    if (*(s32*)(p + 0x238) > 0) {
-        fn_8030C058(*(void**)(gGraphicsMgr + 0x24), p + 0x240);
+    *(s32*)(gMsgMgr + 0x10c) = area->requiredCount - area->thiefCount;
+    if (area->thiefCount > 0) {
+        Camera_AddFocusBox(*(void**)(gGraphicsMgr + 0x24), area->bounds);
     }
-    done_ = *(s32*)(p + 0x238) >= *(s32*)(p + 0x234);
-    if (done_ == 1 && !(u8)((Actor*)p)->v11()) {
-        ((Actor*)p)->v10(0xff, 1);
-        u8* flag = (u8*)TzokManager_Get();
-        *flag = 1;
+    enoughThieves = area->thiefCount >= area->requiredCount;
+    if (enoughThieves == 1 && !(u8)((Actor*)area)->v11()) {
+        ((Actor*)area)->v10(0xff, 1);
+        u8* completionFlag = (u8*)TzokManager_Get();
+        *completionFlag = 1;
     }
-    bit = *(s32*)(p + 0x23c);
-    if (bit > 0 && isRoomSwitchSet(GetAreaManager(), bit) == true) {
-        if ((u8)((Actor*)p)->v11() == 1) {
-            ((Actor*)p)->v10(0xff, 0);
+    switchId = area->switchId;
+    if (switchId > 0 && isRoomSwitchSet(GetAreaManager(), switchId) == true) {
+        if ((u8)((Actor*)area)->v11() == 1) {
+            ((Actor*)area)->v10(0xff, 0);
         }
     }
 }

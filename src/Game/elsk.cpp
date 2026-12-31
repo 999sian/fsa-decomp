@@ -34,7 +34,7 @@ struct ElskPair { u32 a; u32 b; };
 extern const ElskPair lbl_8046F610[3];
 extern "C" void* GetAreaManager(void);
 extern "C" void AreaManager_SetDestination(void* rec, u32 a, u32 b);
-extern "C" void fn_80136798(void* obj, int id, int arg);
+extern "C" void GameContext_RequestStateChange(void* obj, int id, int arg);
 extern void* gGameContext[2];
 
 static inline void elskNotify(u32 a, s32 i) {
@@ -47,7 +47,7 @@ extern "C" void fn_802EF4AC(EmskActor* this_) {
     if (this_->mCountdown == 0) {
         s32 i = this_->mTableIndex;
         elskNotify(lbl_8046F610[i].a, i);
-        fn_80136798(gGameContext[0], 0xf, 0);
+        GameContext_RequestStateChange(gGameContext[0], 0xf, 0);
     }
 }
 

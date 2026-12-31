@@ -897,12 +897,13 @@ extern "C" void fn_8016C2FC(u8* self) {
         offX = lbl_8053D980 * offX;
         const u8* screen = *(u8**)(gGraphicsMgr + 0x20);
         const u8* camera = *(u8**)(gGraphicsMgr + 0x24);
+        offY = lbl_8053D980;
         Calc::viewD(screen, camera, *(f32*)(camera + 0x10), *(f32*)(camera + 0x20), pos, size);
-        offY = (f32)((phase + 0x514) & 0xfff);
-        offY = lbl_8053D980 * offY;
+        const JGeometry::TVec3<f32>& scale = JGeometry::TVec3<f32>(2.0f, 1.5f, 2.0f);
+        size.mul(scale);
+        f32 dy = offY * (f32)((phase + 0x514) & 0xfff);
         pos.x -= offX;
-        pos.y -= offY;
-        size.mul(JGeometry::TVec3<f32>(2.0f, 1.5f, 2.0f));
+        pos.y -= dy;
     }
     GXSetTevColor(GX_TEVREG0, *(GXColor*)&lbl_8053D920);
     tu16B_drawQuad(fw, fh, pos, size);
@@ -1761,76 +1762,77 @@ extern "C" void* GetParticleSystem(void);
 extern "C" void __dt__10JUTTextureFv(void*, s32);
 extern "C" void destroy__7JKRHeapFv(void*);
 extern "C" void __dl__FPv(void*);
-extern "C" void* fn_8016EE84(void* this_, s16 freeFlag) {
-    if (this_ != 0) {
-        u8* p;
+// Release area emitters, slot objects and overlay textures before destroying their heap.
+extern "C" void* AreaEffects_Destroy(void* self, s16 freeFlag) {
+    if (self != 0) {
+        u8* cursor;
         s32 i = 0;
-        p = (u8*)this_;
+        cursor = (u8*)self;
         for (; i < 4; i++) {
-            void* emitter = *(void**)(p + 0x140);
+            void* emitter = ((AreaEffects*)cursor)->mSlots[0].mEmitter;
             if (emitter != 0) {
                 forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)GetParticleSystem() + 0xc), emitter);
             }
-            if (*(SlotObj8016EE84**)(p + 0x158) != 0) {
-                delete *(SlotObj8016EE84**)(p + 0x158);
+            if (((AreaEffects*)cursor)->mSlots[0].mObject != 0) {
+                delete ((AreaEffects*)cursor)->mSlots[0].mObject;
             }
-            p += 0x1c;
+            cursor += sizeof(AreaEffectSlot);
         }
-        if (*(u32*)((u8*)this_ + 0x138) != 0) {
-            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)GetParticleSystem() + 0xc), *(void**)((u8*)this_ + 0x138));
+        if (*(u32*)&((AreaEffects*)self)->mEmitters[5] != 0) {
+            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)GetParticleSystem() + 0xc), ((AreaEffects*)self)->mEmitters[5]);
         }
-        if (*(u32*)((u8*)this_ + 0x13c) != 0) {
-            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)GetParticleSystem() + 0xc), *(void**)((u8*)this_ + 0x13c));
+        if (*(u32*)&((AreaEffects*)self)->mEmitters[6] != 0) {
+            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)GetParticleSystem() + 0xc), ((AreaEffects*)self)->mEmitters[6]);
         }
-        if (*(u32*)((u8*)this_ + 0x130) != 0) {
-            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)GetParticleSystem() + 0xc), *(void**)((u8*)this_ + 0x130));
+        if (*(u32*)&((AreaEffects*)self)->mEmitters[3] != 0) {
+            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)GetParticleSystem() + 0xc), ((AreaEffects*)self)->mEmitters[3]);
         }
-        if (*(u32*)((u8*)this_ + 0x134) != 0) {
-            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)GetParticleSystem() + 0xc), *(void**)((u8*)this_ + 0x134));
+        if (*(u32*)&((AreaEffects*)self)->mEmitters[4] != 0) {
+            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)GetParticleSystem() + 0xc), ((AreaEffects*)self)->mEmitters[4]);
         }
-        if (*(u32*)((u8*)this_ + 0x124) != 0) {
-            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)GetParticleSystem() + 0xc), *(void**)((u8*)this_ + 0x124));
+        if (*(u32*)&((AreaEffects*)self)->mEmitters[0] != 0) {
+            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)GetParticleSystem() + 0xc), ((AreaEffects*)self)->mEmitters[0]);
         }
-        if (*(u32*)((u8*)this_ + 0x128) != 0) {
-            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)GetParticleSystem() + 0xc), *(void**)((u8*)this_ + 0x128));
+        if (*(u32*)&((AreaEffects*)self)->mEmitters[1] != 0) {
+            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)GetParticleSystem() + 0xc), ((AreaEffects*)self)->mEmitters[1]);
         }
-        if (*(u32*)((u8*)this_ + 0x12c) != 0) {
-            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)GetParticleSystem() + 0xc), *(void**)((u8*)this_ + 0x12c));
+        if (*(u32*)&((AreaEffects*)self)->mEmitters[2] != 0) {
+            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)GetParticleSystem() + 0xc), ((AreaEffects*)self)->mEmitters[2]);
         }
-        if (*(void**)((u8*)this_ + 0x120) != 0) {
-            __dt__10JUTTextureFv(*(void**)((u8*)this_ + 0x120), 1);
+        if (((AreaEffects*)self)->mParallaxOverlay != 0) {
+            __dt__10JUTTextureFv(((AreaEffects*)self)->mParallaxOverlay, 1);
         }
-        if (*(void**)((u8*)this_ + 0x11c) != 0) {
-            __dt__10JUTTextureFv(*(void**)((u8*)this_ + 0x11c), 1);
+        if (((AreaEffects*)self)->mAlternateDrift != 0) {
+            __dt__10JUTTextureFv(((AreaEffects*)self)->mAlternateDrift, 1);
         }
-        if (*(void**)((u8*)this_ + 0x118) != 0) {
-            __dt__10JUTTextureFv(*(void**)((u8*)this_ + 0x118), 1);
+        if (((AreaEffects*)self)->mAlternateOverlay != 0) {
+            __dt__10JUTTextureFv(((AreaEffects*)self)->mAlternateOverlay, 1);
         }
-        if (*(void**)((u8*)this_ + 0x114) != 0) {
-            __dt__10JUTTextureFv(*(void**)((u8*)this_ + 0x114), 1);
+        if (((AreaEffects*)self)->mPrimaryDrift != 0) {
+            __dt__10JUTTextureFv(((AreaEffects*)self)->mPrimaryDrift, 1);
         }
-        if (*(void**)((u8*)this_ + 0x110) != 0) {
-            __dt__10JUTTextureFv(*(void**)((u8*)this_ + 0x110), 1);
+        if (((AreaEffects*)self)->mPrimaryOverlay != 0) {
+            __dt__10JUTTextureFv(((AreaEffects*)self)->mPrimaryOverlay, 1);
         }
-        if (*(void**)((u8*)this_ + 0x10c) != 0) {
-            __dt__10JUTTextureFv(*(void**)((u8*)this_ + 0x10c), 1);
+        if (((AreaEffects*)self)->mTextures[5] != 0) {
+            __dt__10JUTTextureFv(((AreaEffects*)self)->mTextures[5], 1);
         }
-        if (*(void**)((u8*)this_ + 0x108) != 0) {
-            __dt__10JUTTextureFv(*(void**)((u8*)this_ + 0x108), 1);
+        if (((AreaEffects*)self)->mTextures[4] != 0) {
+            __dt__10JUTTextureFv(((AreaEffects*)self)->mTextures[4], 1);
         }
-        if (*(void**)((u8*)this_ + 0x104) != 0) {
-            __dt__10JUTTextureFv(*(void**)((u8*)this_ + 0x104), 1);
+        if (((AreaEffects*)self)->mTextures[3] != 0) {
+            __dt__10JUTTextureFv(((AreaEffects*)self)->mTextures[3], 1);
         }
-        __dt__10JUTTextureFv(*(void**)((u8*)this_ + 0x100), 1);
-        __dt__10JUTTextureFv(*(void**)((u8*)this_ + 0xfc), 1);
-        __dt__10JUTTextureFv(*(void**)((u8*)this_ + 0xf8), 1);
-        __dt__10JUTTextureFv(*(void**)((u8*)this_ + 0xf4), 1);
-        destroy__7JKRHeapFv(*(void**)this_);
+        __dt__10JUTTextureFv(((AreaEffects*)self)->mTextures[2], 1);
+        __dt__10JUTTextureFv(((AreaEffects*)self)->mTextures[1], 1);
+        __dt__10JUTTextureFv(((AreaEffects*)self)->mTextures[0], 1);
+        __dt__10JUTTextureFv(((AreaEffects*)self)->mScrollTexture, 1);
+        destroy__7JKRHeapFv(((AreaEffects*)self)->mHeap);
         if (freeFlag > 0) {
-            __dl__FPv(this_);
+            __dl__FPv(self);
         }
     }
-    return this_;
+    return self;
 }
 
 extern u8 gGameSharedState[];
@@ -1944,5 +1946,6 @@ extern "C" void* fn_8016F0BC(u8* self, JKRHeap* heap) {
 extern "C" void fn_8016FDE0(void) {
 }
 
+// MWCC constructs the nine JAS pools and registers their destructors at startup.
 void __sinit_tu_8016A2B4_cpp(void) {}
 

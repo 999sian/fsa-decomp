@@ -330,4 +330,5 @@ extern "C" void Graphics_GetPackedColor(u32* out) {
     *out = ((u32*)gGraphicsMgr[0xb])[1];
 }
 
+// __sinit_rdvr_cpp initializes the nine JAS memory pools and registers their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

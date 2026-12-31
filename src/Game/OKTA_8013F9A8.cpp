@@ -447,5 +447,7 @@ extern "C" void OKTA_Init(u8* this_) {
     *(s32*)(this_ + 0x230) = 0;  // state: walking
 }
 #pragma opt_common_subs reset
+
+// Initialize the nine shared JAS memory pools and register their destructors at startup.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 #include "JSystem/JMath/JMath.h"

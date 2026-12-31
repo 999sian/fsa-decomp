@@ -284,4 +284,5 @@ extern "C" void* fn_801676A8(char* this_, s16 freeFlag) {
     return this_;
 }
 
+// Initialize the nine shared JAS memory pools once and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

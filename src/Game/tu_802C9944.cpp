@@ -31,7 +31,7 @@ struct ObjSlots {
 
 extern "C" void* gGameContext;
 extern "C" void* gGraphicsMgr;
-extern "C" u8 lbl_8046D818[];
+extern "C" u8 sFadingCoverTextureName[];
 extern const f32 lbl_80540D70;
 extern const f32 lbl_80540D74;
 extern "C" void Sprite_DrawTexture(void* a, void* b, u32 c, u8* d);
@@ -40,44 +40,45 @@ extern "C" void* GetPlayerPosition(void* p);
 extern "C" void SpawnParticleEffect(void* obj, void* pos, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
 extern "C" void Actor_PlaySound(void* obj, s32 a, s32 b);
 extern const f32 lbl_80540D80;
-extern "C" void fn_802C99A4(u8* this_) {
-    DrawRec rec;
-    Mtx mtx;
+// Draw the black cover at its current opacity in TV rooms.
+extern "C" void FadingCover_Draw(FadingCoverActor* cover) {
+    DrawRec draw;
+    Mtx scale;
 
-    mtx[0][3] = 0.0f;
-    mtx[1][3] = 0.0f;
-    mtx[2][3] = 0.0f;
-    if (this_[0x242] == 0) {
-        rec.b1c = 1;
-        rec.b1d = 1;
+    scale[0][3] = 0.0f;
+    scale[1][3] = 0.0f;
+    scale[2][3] = 0.0f;
+    if (cover->useLowerLayer == 0) {
+        draw.mLayer = 1;
+        draw.mSubLayer = 1;
     } else {
-        rec.b1c = -1;
-        rec.b1d = 0;
+        draw.mLayer = -1;
+        draw.mSubLayer = 0;
     }
-    f32 sx = *(s32*)(this_ + 0x238);
-    f32 sz = *(s32*)(this_ + 0x23c);
-    mtx[0][0] = sx;
-    mtx[0][1] = 0.0f;
-    mtx[0][2] = 0.0f;
-    mtx[1][0] = 0.0f;
-    mtx[1][1] = 1.0f;
-    mtx[1][2] = 0.0f;
-    mtx[2][0] = 0.0f;
-    mtx[2][1] = 0.0f;
-    mtx[2][2] = sz;
-    s32 alpha = *(s32*)(this_ + 0x244);
-    ((u8*)&rec.w10)[0] = 0xff;
-    ((u8*)&rec.w10)[1] = 0xff;
-    ((u8*)&rec.w10)[2] = 0xff;
-    ((u8*)&rec.w10)[3] = alpha;
-    ((u8*)&rec.w14)[0] = 0;
-    ((u8*)&rec.w14)[1] = 0;
-    ((u8*)&rec.w14)[2] = 0;
-    ((u8*)&rec.w14)[3] = alpha;
-    rec.w18 = mtx;
-    void* tex = (*(ObjSlots**)((u8*)gGameContext + GAME_UI_ARCHIVE))->v4('TIMG', lbl_8046D818);
-    if (*(s32*)(this_ + 4) < 8) {
-        Sprite_DrawTexture(*(void**)((u8*)gGraphicsMgr + 0x20), this_ + 0xc, (u32)tex, (u8*)&rec);
+    f32 scaleX = cover->widthTiles;
+    f32 scaleZ = cover->heightTiles;
+    scale[0][0] = scaleX;
+    scale[0][1] = 0.0f;
+    scale[0][2] = 0.0f;
+    scale[1][0] = 0.0f;
+    scale[1][1] = 1.0f;
+    scale[1][2] = 0.0f;
+    scale[2][0] = 0.0f;
+    scale[2][1] = 0.0f;
+    scale[2][2] = scaleZ;
+    s32 alpha = cover->alpha;
+    ((u8*)&draw.w10)[0] = 0xff;
+    ((u8*)&draw.w10)[1] = 0xff;
+    ((u8*)&draw.w10)[2] = 0xff;
+    ((u8*)&draw.w10)[3] = alpha;
+    ((u8*)&draw.w14)[0] = 0;
+    ((u8*)&draw.w14)[1] = 0;
+    ((u8*)&draw.w14)[2] = 0;
+    ((u8*)&draw.w14)[3] = alpha;
+    draw.mMatrix = scale;
+    void* texture = (*(ObjSlots**)((u8*)gGameContext + GAME_UI_ARCHIVE))->v4('TIMG', sFadingCoverTextureName);
+    if ((s32)cover->mRoom < 8) {
+        Sprite_DrawTexture(*(void**)((u8*)gGraphicsMgr + 0x20), &cover->mPos, (u32)texture, (u8*)&draw);
     }
 }
 

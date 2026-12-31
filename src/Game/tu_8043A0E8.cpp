@@ -218,7 +218,7 @@ extern "C" void fn_80448334(void* p);
 extern "C" void fn_8044AFD8(void* p);
 extern "C" void fn_804490B8(void* p);
 extern "C" void fn_804479A0(void* p);
-extern "C" u8 fn_80402940(void* p, s32 a, f32 x, f32 y, s32 b);
+extern "C" u8 PaneState_SlideY(void* p, s32 a, f32 x, f32 y, s32 b);
 extern "C" void fn_80446DB0(void* p);
 extern "C" void fn_804263A8(void* p);
 extern "C" void fn_80443688(s32 p);
@@ -687,9 +687,9 @@ void Fn8043D644_Obj::fn_8043CDA0() {
 		x = lbl_80543CC8 - pane_y;
 		y = x - lbl_80543CC4;
 	}
-	done = fn_80402940(*(void**)(self + 0x40), 0xb, x, y, 0);
+	done = PaneState_SlideY(*(void**)(self + 0x40), 0xb, x, y, 0);
 	for (int i = 1; i < 12; i++) {
-		fn_80402940(*(void**)(self + 0x40 + i * 4), 0xb, x, y, 0);
+		PaneState_SlideY(*(void**)(self + 0x40 + i * 4), 0xb, x, y, 0);
 	}
 	if (done) {
 		u8* game = (u8*)gHud;
@@ -738,9 +738,9 @@ void Fn8043D644_Obj::fn_8043CF40() {
         f30 = lbl_80543CC8 - *(f32*)(*(u8**)(self + 0x64) + 0xc);
         f31 = f30 - lbl_80543CC4;
     }
-    r = fn_80402940(*(void**)(self + 0x40), 0x13, f31, f30, 0);
+    r = PaneState_SlideY(*(void**)(self + 0x40), 0x13, f31, f30, 0);
     for (i = 1; i < 12; i++) {
-        fn_80402940(*(void**)(self + 0x40 + i * 4), 0x13, f31, f30, 0);
+        PaneState_SlideY(*(void**)(self + 0x40 + i * 4), 0x13, f31, f30, 0);
     }
     if (r) {
         *(s16*)(self + 0x104) = 0xa0;

@@ -26,7 +26,7 @@ extern "C" void fn_801F2B20(void* p, s32 a);
 extern "C" void Actor_PlaySound(void* p, u32 a, s32 b);
 extern "C" void fn_802A20F0(void* a, void* b, s32 c, s32 d, u32 e, s32 f);
 extern "C" void fn_802A381C(void* a, void* b, s32 c, s32 d);
-extern "C" void fn_802A3948(void* a, void* b, s32 c, s32 d, s32 e);
+extern "C" void Map_SetTileAndSetFlagAtPosition(void* a, void* b, s32 c, s32 d, s32 e);
 extern "C" void Camera_AddFocusPoint(void* a, void* b);
 extern "C" void* GetActorPool(void);
 extern "C" void* Actor_CreateByID(void* mgr, u32 id, s32 room, void* pos, u32 flags, s32 a, s32 b);
@@ -123,15 +123,15 @@ extern "C" void fn_802BC9F8(u8* p) {
                 *(JGeometry::TVec3<f32>*)(p+0x284)=*(JGeometry::TVec3<f32>*)(p+0xc);
                 *(f32*)(p+0x10)-=lbl_80540BBC;
                 *(s32*)(p+0x240)=5;
-            } else fn_802A3948(lbl_8053AC98,p+0xc,0,*(s32*)(p+4),0x3e0);
+            } else Map_SetTileAndSetFlagAtPosition(lbl_8053AC98,p+0xc,0,*(s32*)(p+4),0x3e0);
         } else if(*(u16*)(p+0x29c)==0x33) {
             Actor_PlaySound(p,0x30061,0);
-            fn_802A3948(lbl_8053AC98,p+0xc,0,*(s32*)(p+4),0xad);
+            Map_SetTileAndSetFlagAtPosition(lbl_8053AC98,p+0xc,0,*(s32*)(p+4),0xad);
             SpawnParticleEffect(*(s32*)(p+4),p+0xc,lbl_80540BB8,0x254,0,0,0,0,1);
             SpawnParticleEffect(*(s32*)(p+4),p+0xc,lbl_80540BB8,0x255,0,0,0,0,1);
         } else if(*(u16*)(p+0x29c)==0x34) {
             Actor_PlaySound(p,0x30061,0);
-            fn_802A3948(lbl_8053AC98,p+0xc,0,*(s32*)(p+4),0x251);
+            Map_SetTileAndSetFlagAtPosition(lbl_8053AC98,p+0xc,0,*(s32*)(p+4),0x251);
             SpawnParticleEffect(*(s32*)(p+4),p+0xc,lbl_80540BB8,0x254,0,0,0,0,1);
             SpawnParticleEffect(*(s32*)(p+4),p+0xc,lbl_80540BB8,0x255,0,0,0,0,1);
         }
@@ -216,7 +216,7 @@ extern "C" void fn_802BC9F8(u8* p) {
             *(f32*)(p+0x10)-=lbl_80540BCC;
             if(getMapTileId(p+0xc,*(s32*)(p+4))!=0x3eb) {
                 *(f32*)(p+0x10)+=lbl_80540BBC;
-                fn_802A3948(lbl_8053AC98,p+0xc,0,*(s32*)(p+4),0x3e0);
+                Map_SetTileAndSetFlagAtPosition(lbl_8053AC98,p+0xc,0,*(s32*)(p+4),0x3e0);
                 ((Actor*)p)->v07();
                 break;
             }

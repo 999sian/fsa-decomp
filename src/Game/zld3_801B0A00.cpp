@@ -9,7 +9,7 @@ extern "C" void __dt__5ActorFv(void* this_, int how);
 extern "C" void __dl__FPv(void* this_);
 extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D7440(void* unused, u8 flag);
-extern void* lbl_804A35AC[];
+extern void* __vt__4ZLD3[];
 
 extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 idx, s32 a, s32 b, f32 x, f32 y);
 extern const char lbl_804690C8[];
@@ -602,6 +602,26 @@ static inline void ZLD3_copyPos(u8* this_, u32 off) {
     *(f32*)(this_ + off + 8) = *(f32*)(this_ + 0x14);
 }
 
+extern "C" void* fn_801B22F4(void* this_, short how) {
+    if (this_) {
+        *(void**)this_ = __vt__4ZLD3;
+        char* p = (char*)this_;
+        int i = 0;
+        do {
+            void* h = *(void**)(p + 0x2b8);
+            ReleaseEmitter(h);
+            i++;
+            p += 4;
+        } while (i < 2);
+        fn_802D7440(GetAreaManager(), 1);
+        __dt__5ActorFv(this_, 0);
+        if (how > 0) {
+            __dl__FPv(this_);
+        }
+    }
+    return this_;
+}
+
 // ZLD3 init (vtable slot 1)
 extern "C" void fn_801B2394(u8* this_) {
     *(f32*)(this_ + 0x60) = -8.0f;
@@ -658,24 +678,5 @@ extern "C" void fn_801B2394(u8* this_) {
     }
 }
 
-extern "C" void* fn_801B22F4(void* this_, short how) {
-    if (this_) {
-        *(void**)this_ = lbl_804A35AC;
-        char* p = (char*)this_;
-        int i = 0;
-        do {
-            void* h = *(void**)(p + 0x2b8);
-            ReleaseEmitter(h);
-            i++;
-            p += 4;
-        } while (i < 2);
-        fn_802D7440(GetAreaManager(), 1);
-        __dt__5ActorFv(this_, 0);
-        if (how > 0) {
-            __dl__FPv(this_);
-        }
-    }
-    return this_;
-}
-
+// The compiler emits __sinit_zld3_801B0A00_cpp to initialize the nine shared JAS pools and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

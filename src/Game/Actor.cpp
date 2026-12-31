@@ -20,14 +20,14 @@
 #include "std/math.h"
 struct JMathSinCos { f32 sin; f32 cos; };
 
-extern "C" const f32 lbl_8053F740; // 0.0f
+extern "C" const f32 sActorZero; // 0.0f
 extern "C" const f64 lbl_8053F758; // 0.5
 extern "C" const f64 lbl_8053F760; // 3.0
 extern "C" const f64 lbl_8053F768; // 0.0
 
 // Keep the std::sqrtf refinement order, but load the constants from the retail .sdata2 slice.
 static inline f32 actorTargetSqrt(f32 mag) {
-    if (mag > lbl_8053F740) {
+    if (mag > sActorZero) {
         const f64 half = lbl_8053F758;
         const f64 three = lbl_8053F760;
         f64 tmpd = __frsqrte(mag);
@@ -113,8 +113,8 @@ void fn_801F84C4(void* mgr, Actor* a);
 u32 fn_801F2DB4(Actor* a, u32 b, u32 c, void* buf);
 s32 fn_801F82CC(void* mgr, Actor* a, u8 c, f32 f);
 Actor* ActorPool_GetByHandle(void* mgr, s32 idx);
-void fn_801CB538(u32 id, void* p, u32 a, u32 b);
-u8 fn_801EAC54(void* sub, s32 v);
+void SpawnHitEffect117And118(u32 id, void* p, u32 a, u32 b);
+u8 Cooldown_TryStartForActor(void* sub, s32 v);
 s32 SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
 extern const f32 lbl_8053F774;
 void Actor_PlaySound(Actor* a, u32 code, u32 z);
@@ -156,7 +156,7 @@ void Actor_SpawnPrizeDrops(const Actor* a);
 void SpawnRupee(u32 a, void* b, u32 c);
 s32 ActorPool_FindFirstOfType(void* a, u32 b);
 s32 fn_801CCDA4();
-s32 fn_8022F340(u32 a);
+s32 GetLinkedOrOwnPlayerIndex(u32 a);
 void fn_8013C830(void* a, s32 b, s32 c);
 u32 IsPlayerLinked(u32 a);
 s32 GetPlayerLinkTargetIndex(u32 a);
@@ -173,11 +173,11 @@ extern "C" const f32 lbl_8053F74C;
 extern "C" f32 lbl_8053F790;
 extern void* gGraphicsMgr;
 void Map_DrawSpriteFrame(void* a, void* b, void* c, u32 d, void* e, f32 f, f32 g);
-u8 fn_80230188(s32 i);
+u8 Players_GetField_0x454(s32 i);
 u8 Player_IsGrabbed(s32 i);
 u8 fn_8022F478(s32 i);
 u8 fn_80236B50(s32 i);
-u8 fn_8022D534(s32 i);
+u8 Players_GetResolvedField_0xce8(s32 i);
 extern "C" s32 ActorPool_FindNextOfType(void* mgr, u32 code, s32 idx);
 extern "C" s32 DirectionToAngle(u32 x);
 extern "C" u8 lbl_8052EBC0[];
@@ -755,7 +755,7 @@ extern "C" void fn_801F3780(Actor* a, u32 v) {
 }
 
 extern "C" void fn_801CB5CC(u32 room, Vec* pos, u32 a, u32 b);
-extern "C" void fn_801CB688(u32 room, Vec* pos, u32 a, u32 b);
+extern "C" void SpawnHitParticles24A24B(u32 room, Vec* pos, u32 a, u32 b);
 extern u32 lbl_80469EF8[];
 static inline f32 ActorRand37AC(unsigned int* base, int multiplier, const f32 one = lbl_8053F774)
 {
@@ -815,13 +815,13 @@ u32 Actor_ApplyHit(Actor* actor, u32 damage, void* sourcePos, u32 effectOffset, 
             } else if ((s32)damage > Actor::HEAVY_HIT_THRESHOLD && (s32)hitType == 1) {
                 fn_801CB5CC(actor->mRoom, &actor->mPos, offsetY, offsetZ);
             } else {
-                fn_801CB688(actor->mRoom, &actor->mPos, offsetY, offsetZ);
+                SpawnHitParticles24A24B(actor->mRoom, &actor->mPos, offsetY, offsetZ);
             }
 
             if ((s32)damage > Actor::HEAVY_HIT_THRESHOLD && ((s32)hitType == 0 || (s32)hitType == 1)) {
                 f32 half;
                 f32 one;
-                if (lbl_8053F740 != actor->mPos.z ||
+                if (sActorZero != actor->mPos.z ||
                     ((one = lbl_8053F774, half = lbl_8053F74C,
                       ActorRand37AC((unsigned int*)gGameContext, 0x19660D, one)) < half)) {
                     impulse.scale(lbl_8053F7B0);
@@ -1153,7 +1153,7 @@ extern "C" void fn_801F349C(Actor* a, u32 x, f32* p) {
 }
 
 /* --- 0x801F3518: clear field_11C and detach the area slot ----------------- */
-extern "C" void fn_801F3518(Actor* a) {
+extern "C" void Actor_DeactivateAndSetClearFlag(Actor* a) {
     a->field_11C = 0;
     s32 id = a->field_16C;
     if (id != -1) {
@@ -1162,7 +1162,7 @@ extern "C" void fn_801F3518(Actor* a) {
 }
 
 /* --- 0x801F317C: write four derived coordinates --------------------------- */
-extern "C" void fn_801F317C(const Actor* a, f32* out) {
+extern "C" void Actor_GetProjectedBox70(const Actor* a, f32* out) {
     ((JGeometry::TBox2<f32>*)out)->set(
         a->field_70.x + a->field_0C.x,
         a->field_70.y + a->field_0C.y - a->field_0C.z,
@@ -1254,11 +1254,11 @@ extern "C" u32 fn_801F2DB4(Actor* a, u32 b, u32 c, void* buf) {
                 ok = 1;
                 switch (p->field_1A0) {
                 case 0x5357424D:
-                    fn_801CB538(a->field_04, &p->field_0C, 0, 0);
+                    SpawnHitEffect117And118(a->field_04, &p->field_0C, 0, 0);
                     break;
                 case 0x46495245:
-                    if (fn_801EAC54(&a->field_1DC, p->field_198) != 0) {
-                        fn_801CB538(a->field_04, &p->field_0C, 0, 0);
+                    if (Cooldown_TryStartForActor(&a->field_1DC, p->field_198) != 0) {
+                        SpawnHitEffect117And118(a->field_04, &p->field_0C, 0, 0);
                         SpawnParticleEffect(a->field_04, &p->field_0C, lbl_8053F774, 0x19D, 0, 0, 0, 0, 1);
                     }
                     break;
@@ -1940,7 +1940,7 @@ void Actor::v07() {
     } else if ((s32)field_18C != 0 && ((u8*)gGameContext)[0x7e] != 0 &&
                ((u8*)gGameContext)[0x7f] != 0 && (u8)fn_802DE814() == 0 &&
                v07FlagTest() != 0 && v07Rand01() < 0.2f && field_10C >= 0 &&
-               field_10C < 4 && fn_8022F340(field_10C) == fn_801CCDA4() &&
+               field_10C < 4 && GetLinkedOrOwnPlayerIndex(field_10C) == fn_801CCDA4() &&
                ActorPool_FindFirstOfType(GetActorPool(), 0x4352544c) < 0) {
         Actor_CreateByID(GetActorPool(), (u32)0x4352544c, field_04, (f32*)&field_0C, (u32)0, -1, -1);
     } else if ((s32)field_18C != 0) {
@@ -1997,42 +1997,43 @@ extern "C" void v08__5ActorFv(Actor* a, void* p, f32 dx, f32 dy) {
  * the 4-bit mask of slots that passed.
  * The slot test is Actor_GetOverlappingPlayerMask, inlined. */
 
-extern "C" u8 Actor_HitOverlappingPlayers(Actor* a, s32 b, s32 c, void* d) {
-    u8 mask = Actor_GetOverlappingPlayerMask(a, c);
+// Hit each overlapping player group from the hitbox center in the player's coordinate system.
+extern "C" u8 Actor_HitOverlappingPlayers(Actor* actor, s32 damage, s32 excludedPlayer, void* action) {
+    u8 mask = Actor_GetOverlappingPlayerMask(actor, excludedPlayer);
     if (mask != 0) {
         JGeometry::TBox2<f32> rect;
-        rect.set(a->field_60 + a->field_0C.x,
-                 a->field_64 + a->field_0C.y - a->field_0C.z,
-                 a->field_68 + a->field_0C.x,
-                 a->field_6C + a->field_0C.y - a->field_0C.z);
-        f32 cx = 0.5f * (rect.i.x - rect.f.x) + rect.f.x;
-        f32 cz = 0.5f * (rect.i.y - rect.f.y) + rect.f.y;
-        for (s32 i = 0; i < 4; i++) {
-            if ((mask & (1 << i)) == 0) {
+        rect.set(actor->mHitBoxMinX + actor->mPos.x,
+                 actor->mHitBoxMinY + actor->mPos.y - actor->mPos.z,
+                 actor->mHitBoxMaxX + actor->mPos.x,
+                 actor->mHitBoxMaxY + actor->mPos.y - actor->mPos.z);
+        f32 centerX = 0.5f * (rect.i.x - rect.f.x) + rect.f.x;
+        f32 centerY = 0.5f * (rect.i.y - rect.f.y) + rect.f.y;
+        for (s32 player = 0; player < Actor::PLAYER_COUNT; player++) {
+            if ((mask & (1 << player)) == 0) {
                 continue;
             }
-            f32 tmp[3];
-            f32 v[3];
-            f32 out[2];
-            u8 ok = 0;
-            if (GetPlayerRoom(i) < 8 && (s32)a->field_04 == 8) {
-                ok = 1;
+            f32 tvPos[3];
+            f32 gbaPos[3];
+            f32 hitFrom[2];
+            u8 convertToTv = 0;
+            if (GetPlayerRoom(player) < Actor::FIRST_GBA_ROOM && (s32)actor->mRoom == Actor::FIRST_GBA_ROOM) {
+                convertToTv = 1;
             }
-            if (ok) {
-                v[0] = cx;
-                v[1] = cz;
-                v[2] = lbl_8053F740;
-                Area_GbaToTvPos(v, tmp);
-                out[0] = tmp[0];
-                out[1] = tmp[1];
+            if (convertToTv) {
+                gbaPos[0] = centerX;
+                gbaPos[1] = centerY;
+                gbaPos[2] = sActorZero;
+                Area_GbaToTvPos(gbaPos, tvPos);
+                hitFrom[0] = tvPos[0];
+                hitFrom[1] = tvPos[1];
             } else {
-                out[0] = cx;
-                out[1] = cz;
+                hitFrom[0] = centerX;
+                hitFrom[1] = centerY;
             }
-            if (b == -100) {
-                b = a->field_114;
+            if (damage == Actor::USE_ACTOR_DAMAGE) {
+                damage = actor->mHitDamage;
             }
-            HitPlayerGroup(i, b, out, d);
+            HitPlayerGroup(player, damage, hitFrom, action);
         }
     }
     return mask;
@@ -2235,7 +2236,7 @@ static inline u8 ee8f4_t(Actor* a, s32 i) {
 extern "C" void Actor_GetNearestPlayerDir(Actor* actor, Vec* outDirection, f32* outDistance, int onlyPlayer) {
     // Finds the player nearest to the actor, and gives the flat unit direction and the distance to them.
     // onlyPlayer is a player number from 1 to 4 to look at just that one, or 0 for all.
-    // Either output may be null. If no player qualifies, the direction is +y and the distance 1.
+    // Either output may be null. If no player qualifies, the direction is +y and the distance 512.
     JGeometry::TVec3<f32> nearest;
     JGeometry::TVec3<f32> actorPos;
     actorPos.x = actor->mPos.x;
@@ -2259,7 +2260,7 @@ extern "C" void Actor_GetNearestPlayerDir(Actor* actor, Vec* outDirection, f32* 
                 sameArea = true;
             }
             // Skip players who are linked behind another, out of health, or in the middle of a leap.
-            if (sameArea && !fn_8022F478(player) && !fn_80236B50(player) && !fn_8022D534(player)) {
+            if (sameArea && !fn_8022F478(player) && !fn_80236B50(player) && !Players_GetResolvedField_0xce8(player)) {
                 JGeometry::TVec3<f32> toPlayer;
                 toPlayer.sub(*(JGeometry::TVec3<f32>*)&actor->field_1AC[player], actorPos);
                 if (first) {
@@ -2444,8 +2445,8 @@ extern "C" void Actor_GetNearestTargetablePlayerDir(Actor* actor, Vec* outDirect
             if (ee8f4_eq(GetPlayerRoom(player), (s32)actor->mRoom) || ee8f4_t(actor, player)) {
                 inRoomRange = true;
             }
-            if (inRoomRange && !fn_80230188(player) && !Player_IsGrabbed(player) &&
-                !fn_8022F478(player) && !fn_80236B50(player) && !fn_8022D534(player)) {
+            if (inRoomRange && !Players_GetField_0x454(player) && !Player_IsGrabbed(player) &&
+                !fn_8022F478(player) && !fn_80236B50(player) && !Players_GetResolvedField_0xce8(player)) {
                 JGeometry::TVec3f toPlayer;
                 JMathInlineVEC::PSVECSubtract((const SDKVec*)&actor->field_1AC[player], &projectedActorPos, &toPlayer);
                 if (needFirstTarget) {
@@ -2478,7 +2479,7 @@ extern "C" void Actor_GetNearestTargetablePlayerDir(Actor* actor, Vec* outDirect
     }
 }
 
-extern "C" s32 fn_80236228(u32 i);
+extern "C" s32 Players_GetForceGems(u32 i);
 extern "C" s32 fn_80237774(u32 i);
 extern "C" s32 ClassifyBamAngleToQuadrant(u32 ang);
 extern "C" f32 lbl_8053F754;
@@ -2532,12 +2533,12 @@ extern "C" void Actor_FindNearestPlayer(void* unused, s32 idx, u16* angOut, s32*
             }
         }
         if (!Player_IsEnabled(i)) continue;
-        if (fn_80230188(i)) continue;
+        if (Players_GetField_0x454(i)) continue;
         if (Player_IsGrabbed(i)) continue;
         if (cls == 0) continue;
         if (fn_8022F478(i)) continue;
         if (fn_80236B50(i)) continue;
-        if (fn_8022D534(i)) continue;
+        if (Players_GetResolvedField_0xce8(i)) continue;
 
         if (cls == 1) {
             dx = a->field_0C.x - ((f32*)GetPlayerPosition(i))[0];
@@ -2562,8 +2563,8 @@ extern "C" void Actor_FindNearestPlayer(void* unused, s32 idx, u16* angOut, s32*
             }
         }
         if (mode == 1 || mode == 3) {
-            if (!(mode == 3 && i == sel) && bestPri1 < fn_80236228(i)) {
-                bestPri1 = fn_80236228(i);
+            if (!(mode == 3 && i == sel) && bestPri1 < Players_GetForceGems(i)) {
+                bestPri1 = Players_GetForceGems(i);
                 bestDist = actorTargetSqrt(dx * dx + dy * dy);
                 f32 angle = JMath::atanTable_.atan2_(-dx, -dy);
                 ang = (u16)(s32)(angle * lbl_8053F770);

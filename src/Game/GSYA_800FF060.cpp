@@ -102,7 +102,7 @@ extern "C" u8 fn_802300EC(s32);
 extern "C" u8 Msg_OpenMessage(s32,s32,s32,s32,const JGeometry::TVec3f&,s32);
 extern "C" void fn_802308E0(s32);
 extern "C" void Actor_GetNearestPlayerDir(void*,void*,f32*,s32);
-extern "C" u8 Msg_StepMessageWindow(s32);
+extern "C" u8 Talk_PollMessageDone(s32);
 extern "C" s32 fn_8037EFB4(s32);
 extern "C" void fn_8038470C(s32,s32);
 extern "C" void fn_803894BC(s32,s32);
@@ -111,7 +111,7 @@ extern "C" s32 fn_802373EC(s32);
 extern "C" s32 fn_8023725C(s32);
 extern "C" void fn_802372F8(s32,s32,s32);
 extern "C" u8 Talk_IsFinished(s32,s32);
-extern "C" void fn_80230534(s32);
+extern "C" void Players_SetAllHoldMode(s32);
 extern "C" void fn_8022B278();
 extern "C" void Actor_PlayJingle(void*,s32);
 extern "C" void Sound_StartBgm(void*,s32,s32,s32);
@@ -131,7 +131,7 @@ extern "C" void fn_801003F4(s32*);
 extern "C" void fn_8022B260();
 extern "C" void fn_80138B7C(void*);
 extern "C" void fn_8043D874(void*,s32,s32,s32);
-extern "C" u8 fn_80384C58(s32,s32);
+extern "C" u8 Talk_TryEndInteraction(s32,s32);
 extern "C" void fn_801F6884(void*);
 #pragma opt_lifetimes off
 extern "C" void fn_800FF6F8(Actor* this_) {
@@ -192,7 +192,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
             c[0x7f6]=0;
         }}
         Players_OfferInteractionInArea(box,p->field_04,p->field_198,1,0);
-        if(Msg_StepMessageWindow(p->player)){
+        if(Talk_PollMessageDone(p->player)){
             switch(fn_8037EFB4(p->player)){
             case 0:
                 if(Game_CountActivePlayers(gGameContext)==1){
@@ -232,7 +232,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
         }}
         Players_OfferInteractionInArea(box,p->field_04,p->field_198,1,0);
         if(Talk_IsFinished(p->player,p->field_198)){
-            p->state=0;p->timer=0;fn_80230534(0);
+            p->state=0;p->timer=0;Players_SetAllHoldMode(0);
         }
         break;
     case 3:
@@ -249,7 +249,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
             p->previousTime=p->timeFactor*60;
             p->nextPlayer=-2;p->swapTimer=0;
             p->scores[0]=0;p->scores[1]=0;p->scores[2]=0;p->scores[3]=0;p->timeFactor=0;
-            fn_80230534(0);fn_802308E0(p->player);fn_8022B278();
+            Players_SetAllHoldMode(0);fn_802308E0(p->player);fn_8022B278();
             Actor_PlayJingle(p,0x3a);
             p->audio=*(s32*)(gSoundMgr+SOUND_CURRENT_BGM);
             Sound_StartBgm(gSoundMgr,0x1000007,1,0);
@@ -318,7 +318,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
     case 6:
         Camera_AddFocusPoint(*(void**)(gGraphicsMgr+0x24),&p->field_0C);
         PlayerMgr_OfferInteraction(p->player,GetPlayerRoom(p->player),p->field_198,0,0);
-        if(Msg_StepMessageWindow(p->player)){
+        if(Talk_PollMessageDone(p->player)){
             if(p->timer>0){
                 s32 reward=lbl_8049C848[p->rank[p->timer-1]];
                 if(reward)fn_8043D874(gHud,p->order[p->timer-1],reward,0);
@@ -341,7 +341,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
     case 7:
         Camera_AddFocusPoint(*(void**)(gGraphicsMgr+0x24),&p->field_0C);
         PlayerMgr_OfferInteraction(p->player,GetPlayerRoom(p->player),p->field_198,0,0);
-        if(Msg_StepMessageWindow(p->player) && fn_80384C58(p->player,p->field_198)){
+        if(Talk_PollMessageDone(p->player) && Talk_TryEndInteraction(p->player,p->field_198)){
             p->v10(0xff,1);
             p->state=8;p->timer=0;
             fn_801F6884(GetActorPool());
@@ -452,4 +452,5 @@ extern "C" void fn_801005C4(Actor* this_) {
     }
 }
 
+// MWCC generates __sinit_GSYA_800FF060_cpp here to initialize the nine shared JAS pools and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

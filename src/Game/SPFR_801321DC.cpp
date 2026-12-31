@@ -46,7 +46,7 @@ extern "C" s32 Talk_GetRequestingPlayer(void* handle);
 extern "C" bool fn_802300EC(void);
 extern "C" bool Msg_OpenMessage(s32 a, s32 b, void* c, s32 d, void* e, s32 f);
 extern "C" bool Talk_IsFinished(s32 a, void* b);
-extern "C" bool Msg_StepMessageWindow(s32 a);
+extern "C" bool Talk_PollMessageDone(s32 a);
 extern "C" void Talk_TryFinish(s32 a);
 extern "C" void DemoState_ResumeClock(void);
 extern "C" void DemoState_TryStart(void* a, s32 b);
@@ -328,7 +328,7 @@ extern "C" void Spfr_UpdateCamera(char* spfr) {
 extern "C" void fn_80119998(void* a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
 extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void AnmSeqCtrl_SetSeq(void* anim, s32 a, s32 b, s32 c);
-extern "C" void fn_801D1F14(void* anim, f32 scale);
+extern "C" void AnmSeqCtrl_SetFrame(void* anim, f32 scale);
 extern "C" void fn_80138B7C(void* mgr);
 extern "C" void fn_8037AE30(void* a);
 extern "C" void fn_80230BF4(void* a, s32 b);
@@ -422,7 +422,7 @@ extern "C" void Spfr_SetState(char* p, s32 state) {
     }
     case 10:
         AnmSeqCtrl_SetSeq(p + SPFR_ANIM, 1, 0, 0);
-        fn_801D1F14(p + SPFR_ANIM, lbl_8053CCF0);
+        AnmSeqCtrl_SetFrame(p + SPFR_ANIM, lbl_8053CCF0);
         Actor_PlaySound(p, 0x400ef, 0);
         break;
     case 12: {
@@ -433,7 +433,7 @@ extern "C" void Spfr_SetState(char* p, s32 state) {
     }
     case 13:
         AnmSeqCtrl_SetSeq(p + SPFR_ANIM, 0, 2, 0);
-        fn_801D1F14(p + SPFR_ANIM, lbl_8053CCF0);
+        AnmSeqCtrl_SetFrame(p + SPFR_ANIM, lbl_8053CCF0);
         fn_80119998(getInstance__10ScreenFadeFv(), 0x3c, 0, 2, 0, 0, 0, 0);
         fn_80138B7C(gGameContext);
         fn_8037AE00(lbl_8053AD70);
@@ -480,7 +480,7 @@ extern "C" void Spfr_SetState(char* p, s32 state) {
     }
     case 16:
         AnmSeqCtrl_SetSeq(p + SPFR_ANIM, 1, 0, 0);
-        fn_801D1F14(p + SPFR_ANIM, lbl_8053CCF0);
+        AnmSeqCtrl_SetFrame(p + SPFR_ANIM, lbl_8053CCF0);
         Actor_PlaySound(p, 0x400ef, 0);
         break;
     case 17: {
@@ -490,11 +490,11 @@ extern "C" void Spfr_SetState(char* p, s32 state) {
     }
     case 18:
         AnmSeqCtrl_SetSeq(p + SPFR_ANIM, 0, 2, 0);
-        fn_801D1F14(p + SPFR_ANIM, lbl_8053CCF0);
+        AnmSeqCtrl_SetFrame(p + SPFR_ANIM, lbl_8053CCF0);
         break;
     case 19:
         AnmSeqCtrl_SetSeq(p + SPFR_ANIM, 0, 2, 0);
-        fn_801D1F14(p + SPFR_ANIM, lbl_8053CCF0);
+        AnmSeqCtrl_SetFrame(p + SPFR_ANIM, lbl_8053CCF0);
     case 20: {
         PlayerMgr_OfferInteraction(0, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
         Talk_GetRequestingPlayer(*(void**)(p + 0x198));
@@ -701,7 +701,7 @@ extern "C" void fn_80132F60(char* event) {
         break;
     case 6:
         PlayerMgr_OfferInteraction(0, *(s32*)(event + 4), *(void**)(event + 0x198), 1, 0);
-        if (Msg_StepMessageWindow(0)) {
+        if (Talk_PollMessageDone(0)) {
             Talk_TryFinish(0);
             GetDemoState();
             DemoState_ResumeClock();
@@ -744,7 +744,7 @@ extern "C" void fn_80132F60(char* event) {
         break;
     case 9:
         PlayerMgr_OfferInteraction(0, *(s32*)(event + 4), *(void**)(event + 0x198), 1, 0);
-        if (Msg_StepMessageWindow(0)) {
+        if (Talk_PollMessageDone(0)) {
             Talk_TryFinish(0);
             GetDemoState();
             DemoState_ResumeClock();
@@ -755,7 +755,7 @@ extern "C" void fn_80132F60(char* event) {
         break;
     case 15:
         PlayerMgr_OfferInteraction(0, *(s32*)(event + 4), *(void**)(event + 0x198), 1, 0);
-        if (Msg_StepMessageWindow(0)) {
+        if (Talk_PollMessageDone(0)) {
             Talk_TryFinish(0);
             GetDemoState();
             DemoState_ResumeClock();
@@ -763,7 +763,7 @@ extern "C" void fn_80132F60(char* event) {
         break;
     case 19:
         PlayerMgr_OfferInteraction(0, *(s32*)(event + 4), *(void**)(event + 0x198), 1, 0);
-        if (Msg_StepMessageWindow(0)) {
+        if (Talk_PollMessageDone(0)) {
             Talk_TryFinish(0);
             GetDemoState();
             DemoState_ResumeClock();
@@ -785,7 +785,7 @@ extern "C" void fn_80132F60(char* event) {
 extern "C" void fn_8010DF98(void);
 extern "C" void AnmSeqCtrl_SetSequenceTable(void* a, void* b, s32 c);
 extern "C" void AnmSeqCtrl_SetSeq(void* a, s32 b, s32 c, s32 d);
-extern "C" void fn_801D1F14(void* a, f32 b);
+extern "C" void AnmSeqCtrl_SetFrame(void* a, f32 b);
 extern "C" s32 SpawnParticleEffect(void* a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h, f32 i);
 extern "C" void Spfr_SetState(char* a, s32 b);
 extern char lbl_8049EB80[];
@@ -812,7 +812,7 @@ extern "C" void fn_801334CC(char* p) {
     *(f32*)(p + 0x8c) = *(f32*)(p + 0x6c);
     AnmSeqCtrl_SetSequenceTable(p + SPFR_ANIM, lbl_8049EB80, 3);
     AnmSeqCtrl_SetSeq(p + SPFR_ANIM, 0, 2, 0);
-    fn_801D1F14(p + SPFR_ANIM, lbl_8053CCF0);
+    AnmSeqCtrl_SetFrame(p + SPFR_ANIM, lbl_8053CCF0);
     *(f32*)(p + 0x14) = lbl_8053CD08;
     *(u8*)(p + 0x11d) = 0;
     if (*(s32*)(p + 0x238) == 1) {
@@ -857,5 +857,6 @@ extern "C" void* fn_801336B4(char* p) {
     return p;
 }
 
+// The compiler emits initialization and destructor registration for nine shared JAS pools.
 void __sinit_SPFR_801321DC_cpp(void) {}
 

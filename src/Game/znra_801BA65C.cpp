@@ -1,17 +1,13 @@
 // Game TU 801BA65C-801BB618 (ZNRA). Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
-// Only functions that re-verify byte-exact are included; the rest remain asm.
 #include "types.h"
 #include "Game/ItemBase.h"
 #include "JSystem/JGeometry/Vec.h"
 extern "C" void Actor_DrawSprite(void* actor, void* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void Camera_AddFocusPoint(void* obj, void* pos);
 extern "C" u32 getMapCellType(void* p);
-extern "C" int v17__5ActorFiPf(void* this_, void* a, void* b);
+extern "C" int v17__5ActorFiPf(void* this_, s32 a, f32* b);
 extern u8* gGraphicsMgr;
 extern u8 lbl_80469380[];
-extern const f32 lbl_8053EBAC;
-extern const f32 lbl_8053EBA8;
-extern const f32 lbl_8053EBB0;
 extern "C" void ItemBase_Init(void* this_);
 extern "C" void fn_801D0E58(void* this_);
 extern "C" s32 RandomInt(s32 n);
@@ -19,9 +15,6 @@ extern "C" void AnmSeqCtrl_SetSequenceTable(void* obj, void* tbl, u32 n);
 extern "C" void AnmSeqCtrl_SetSeq(void* obj, u32 a, u32 b, u32 c);
 extern "C" void fn_801D1D60(void* obj);
 extern u8 lbl_804A3D68[];
-extern const f32 lbl_8053EBC8;
-extern const f32 lbl_8053EBE4;
-extern const f32 lbl_8053EBE8;
 
 extern "C" void __construct_array(void* ptr, void* ctor, void* dtor, u32 size, u32 n);
 extern "C" void* fn_801D0F40(void* this_);
@@ -38,10 +31,10 @@ extern "C" void fn_801BA668(void) {}
 extern "C" void fn_801BA66C(void) {}
 
 inline bool znraIsZero(const Vec* v) {
-    return JMathInlineVEC::PSVECSquareMag(v) <= lbl_8053EBA8 * FLT_EPSILON;
+    return JMathInlineVEC::PSVECSquareMag(v) <= 32.0f * FLT_EPSILON;
 }
 inline bool znraNotZero(const Vec* v) {
-    return !(JMathInlineVEC::PSVECSquareMag(v) <= lbl_8053EBA8 * FLT_EPSILON);
+    return !(JMathInlineVEC::PSVECSquareMag(v) <= 32.0f * FLT_EPSILON);
 }
 
 extern "C" void fn_801BA670(u8* this_) {
@@ -55,7 +48,7 @@ extern "C" void fn_801BA670(u8* this_) {
     }
     DrawRec rec;
     f32 mtx[3][4];
-    f32 zero = lbl_8053EBAC;
+    f32 zero = 0.0f;
     mtx[0][3] = zero;
     mtx[1][3] = zero;
     mtx[2][3] = zero;
@@ -77,7 +70,7 @@ extern "C" void fn_801BA670(u8* this_) {
         *(s8*)&rec.b1c = -1;
         break;
     }
-    Actor_DrawSprite(this_, lbl_80469380, *(s32*)(this_ + 0x280) + 0xd5, &rec, -1, lbl_8053EBB0, lbl_8053EBB0);
+    Actor_DrawSprite(this_, lbl_80469380, *(s32*)(this_ + 0x280) + 0xd5, &rec, -1, 1.0f, 1.0f);
 }
 
 extern "C" void fn_801BA854(u8* this_) {
@@ -86,7 +79,7 @@ extern "C" void fn_801BA854(u8* this_) {
     }
 }
 
-extern "C" int fn_801BA88C(void* this_, void* a, void* b) {
+extern "C" int fn_801BA88C(void* this_, s32 a, f32* b) {
     if ((u16)getMapCellType(b) == 0xd) {
         return 0;
     }
@@ -94,8 +87,7 @@ extern "C" int fn_801BA88C(void* this_, void* a, void* b) {
 }
 
 
-template <typename T>
-inline T znraClamp(T v, T lo, T hi) {
+inline u32 znraClamp(u32 v, u32 lo, u32 hi) {
     if (v > hi) {
         return hi;
     }
@@ -112,73 +104,6 @@ public:
     virtual void v41();
     virtual void v42();
 };
-
-extern "C" void fn_801BB1AC(ZNRA* this_) {
-    u8* p = (u8*)this_;
-    ItemBase_Init(this_);
-    fn_801D0E58(this_);
-    *(u32*)(p + 0x98) = 2;
-    *(f32*)(p + 0x60) = lbl_8053EBB0;
-    *(f32*)(p + 0x64) = lbl_8053EBB0;
-    *(f32*)(p + 0x68) = lbl_8053EBC8;
-    *(f32*)(p + 0x6c) = lbl_8053EBC8;
-    *(f32*)(p + 0x70) = *(f32*)(p + 0x60);
-    *(f32*)(p + 0x74) = *(f32*)(p + 0x64);
-    *(f32*)(p + 0x78) = *(f32*)(p + 0x68);
-    *(f32*)(p + 0x7c) = *(f32*)(p + 0x6c);
-    *(f32*)(p + 0x80) = lbl_8053EBE4;
-    *(f32*)(p + 0x84) = lbl_8053EBE4;
-    *(f32*)(p + 0x88) = lbl_8053EBE8;
-    *(f32*)(p + 0x8c) = lbl_8053EBE8;
-    if (*(u32*)(p + 0x1a0) == 'LTZR') {
-        *(u32*)(p + 0xb0) = 0;
-    } else {
-        *(u32*)(p + 0xb0) = 0x10101;
-    }
-    this_->m230 |= 0x100;
-    *(f32*)(p + 0x54) = lbl_8053EBAC;
-    *(f32*)(p + 0x58) = lbl_8053EBAC;
-    *(f32*)(p + 0x5c) = lbl_8053EBAC;
-    *(u32*)(p + 0x248) = 0;
-    this_->m24C = 0;
-    this_->m250 = RandomInt(0x79) + 0x3c;
-    this_->m254 = lbl_8053EBAC;
-    this_->m258 = lbl_8053EBAC;
-    AnmSeqCtrl_SetSequenceTable(p + 0x270, lbl_804A3D68, 5);
-    AnmSeqCtrl_SetSeq(p + 0x270, 0, 2, 0);
-    fn_801D1D60(p + 0x270);
-    *(u32*)(p + 0x90) = znraClamp<u32>(*(u32*)(p + 0x90), 0, 0xf);
-    this_->v39();
-}
-
-extern "C" void* fn_801BB30C(void* this_, s16 freeFlag) {
-    if (this_ != 0) {
-        char* p = (char*)this_;
-        *(void**)p = lbl_804A3D7C;
-        ReleaseEmitter(*(void**)(p + 0x2a8));
-        *(s32*)(p + 0x2a8) = 0;
-        if (this_ != 0) {
-            *(void**)p = lbl_804A4808;
-            if (p + 0x270 != 0) {
-                if (p + 0x294 != 0) {
-                    *(void**)(p + 0x294) = lbl_8049CC34;
-                }
-            }
-            __dt__5ActorFv(this_, 0);
-        }
-        if (freeFlag > 0) {
-            __dl__FPv(this_);
-        }
-    }
-    return this_;
-}
-
-extern "C" void* fn_801BB3B0(void* this_) {
-    fn_801D0F40(this_);
-    *(void**)this_ = lbl_804A3D7C;
-    *(s32*)((char*)this_ + 0x2a8) = 0;
-    return this_;
-}
 
 class J3DFrameCtrl { public: int checkPass(f32); };
 extern "C" s32 Actor_FindPlayerInRange(void* this_, void* pos, f32 r);
@@ -274,7 +199,7 @@ extern "C" void fn_801BA8F8(ZNRA* zora) {
 }
 
 struct ZnraCell {
-    ZnraCell() {}
+    ZnraCell();
     s32 x, y;
 };
 extern "C" void* SpawnParticleEffect(u32 id, void* pos, u32 kind, s32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
@@ -377,4 +302,74 @@ extern "C" void fn_801BACE8(ZNRA* zora, s32 nextState) {
     zora->m248 = nextState;
 }
 
+ZnraCell::ZnraCell() {}
+
+extern "C" void fn_801BB1AC(ZNRA* this_) {
+    u8* p = (u8*)this_;
+    ItemBase_Init(this_);
+    fn_801D0E58(this_);
+    *(u32*)(p + 0x98) = 2;
+    *(f32*)(p + 0x60) = 1.0f;
+    *(f32*)(p + 0x64) = 1.0f;
+    *(f32*)(p + 0x68) = -1.0f;
+    *(f32*)(p + 0x6c) = -1.0f;
+    *(f32*)(p + 0x70) = *(f32*)(p + 0x60);
+    *(f32*)(p + 0x74) = *(f32*)(p + 0x64);
+    *(f32*)(p + 0x78) = *(f32*)(p + 0x68);
+    *(f32*)(p + 0x7c) = *(f32*)(p + 0x6c);
+    *(f32*)(p + 0x80) = -7.999f;
+    *(f32*)(p + 0x84) = -7.999f;
+    *(f32*)(p + 0x88) = 7.999f;
+    *(f32*)(p + 0x8c) = 7.999f;
+    if (*(u32*)(p + 0x1a0) == 'LTZR') {
+        *(u32*)(p + 0xb0) = 0;
+    } else {
+        *(u32*)(p + 0xb0) = 0x10101;
+    }
+    this_->m230 |= 0x100;
+    *(f32*)(p + 0x54) = 0.0f;
+    *(f32*)(p + 0x58) = 0.0f;
+    *(f32*)(p + 0x5c) = 0.0f;
+    *(u32*)(p + 0x248) = 0;
+    this_->m24C = 0;
+    this_->m250 = RandomInt(0x79) + 0x3c;
+    this_->m254 = 0.0f;
+    this_->m258 = 0.0f;
+    AnmSeqCtrl_SetSequenceTable(p + 0x270, lbl_804A3D68, 5);
+    AnmSeqCtrl_SetSeq(p + 0x270, 0, 2, 0);
+    fn_801D1D60(p + 0x270);
+    *(u32*)(p + 0x90) = znraClamp(*(u32*)(p + 0x90), 0, 0xf);
+    this_->v39();
+}
+
+extern "C" void* fn_801BB30C(void* this_, s16 freeFlag) {
+    if (this_ != 0) {
+        char* p = (char*)this_;
+        *(void**)p = lbl_804A3D7C;
+        ReleaseEmitter(*(void**)(p + 0x2a8));
+        *(s32*)(p + 0x2a8) = 0;
+        if (this_ != 0) {
+            *(void**)p = lbl_804A4808;
+            if (p + 0x270 != 0) {
+                if (p + 0x294 != 0) {
+                    *(void**)(p + 0x294) = lbl_8049CC34;
+                }
+            }
+            __dt__5ActorFv(this_, 0);
+        }
+        if (freeFlag > 0) {
+            __dl__FPv(this_);
+        }
+    }
+    return this_;
+}
+
+extern "C" void* fn_801BB3B0(void* this_) {
+    fn_801D0F40(this_);
+    *(void**)this_ = lbl_804A3D7C;
+    *(s32*)((char*)this_ + 0x2a8) = 0;
+    return this_;
+}
+
+// Initialize the nine shared JAS memory pools once and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

@@ -21,12 +21,12 @@ extern "C" u8 Player_CheckAreaByIndex(s32 idx, f32* rect, s32 room, f32 f, s32 z
 extern "C" s32 Game_CountActivePlayers(void* mgr);
 extern "C" s32 GetPlayerFormation(s32 idx);
 extern "C" void Actor_PlaySound(Actor* self, s32 soundId, s32 flag);
-extern "C" u8 fn_8023077C(void);
+extern "C" u8 Players_TryHoldAll(void);
 extern "C" void SetPlayerPoseAtPosition(s32 idx, Vec* v, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_8022FFC4(s32 idx, Vec* v);
 extern "C" void PlayPlayerSoundByIndex(s32 idx, s32 id);
 extern "C" void Actor_PlayJingle(Actor* self, s32 id);
-extern "C" u8 fn_80230534(s32 idx);
+extern "C" u8 Players_SetAllHoldMode(s32 idx);
 extern "C" s32 lbl_804721D4[];
 extern "C" const f32 lbl_805425C4;
 extern "C" const f32 lbl_805425C8;
@@ -284,7 +284,7 @@ extern "C" void fn_8034E49C(YnswActor* floorSwitch) {
                 floorSwitch->mAnimFrame = 1;
                 floorSwitch->mSubTimer = 5;
             } else if (floorSwitch->mSubTimer <= 0 && !((YnswVirtShort*)floorSwitch)->v13()) {
-                if (!fn_8023077C()) {
+                if (!Players_TryHoldAll()) {
                     break;
                 }
                 initialOffset.z = lbl_805425CC;
@@ -373,7 +373,7 @@ extern "C" void fn_8034E49C(YnswActor* floorSwitch) {
         break;
     case 3:
         floorSwitch->mSubTimer--;
-        if (floorSwitch->mSubTimer < 0 && fn_80230534(0)) {
+        if (floorSwitch->mSubTimer < 0 && Players_SetAllHoldMode(0)) {
             floorSwitch->mSubTimer = 0;
             for (int playerIndex = 0; playerIndex < 4; playerIndex++) {
                 clearOffset.z = lbl_805425CC;

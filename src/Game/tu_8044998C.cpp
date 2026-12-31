@@ -20,8 +20,11 @@ struct VObj {
     virtual ~VObj();
 };
 
-struct VObj2 {
-    virtual ~VObj2();
+extern "C" void* lbl_804AF86C[];
+
+struct PaneState {
+    PaneState() : vtable(lbl_804AF86C) {}
+    void** vtable;
     u8 pad[0x28];
 };
 
@@ -362,9 +365,9 @@ extern "C" void* fn_8044A4D4(void** param_1) {
     lbl_8053AF20 = (int)param_1;
     param_1[1] = new J2DScreen();
     setPriority__9J2DScreenFPCcUlP10JKRArchive((J2DScreen*)param_1[1], lbl_80490DA8, 0x1100000, gGameSharedState[SHARED_SCENE_ARCHIVE / sizeof(void*)]);
-    param_1[2] = new VObj2();
+    param_1[2] = new PaneState();
     PaneState_Init(param_1[2], (u32)((J2DScreenSearch*)param_1[1])->search(0x4e646174613030LL));
-    param_1[3] = new VObj2();
+    param_1[3] = new PaneState();
     PaneState_Init(param_1[3], (u32)((J2DScreenSearch*)param_1[1])->search(0x4e646174613031LL));
     ((u8*)param_1)[0x10] = 0;
     ((u8*)param_1)[0x11] = 0;

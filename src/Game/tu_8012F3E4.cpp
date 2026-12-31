@@ -68,4 +68,6 @@ extern "C" IfckRegistry* fn_8012F554(void) {
 
 IfckRegistry::~IfckRegistry() {}
 
+// The compiler emits __sinit here. Shared guards ensure each of the nine JAS pools
+// is constructed and registered for destruction only once across all translation units.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

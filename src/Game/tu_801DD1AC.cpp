@@ -7,7 +7,7 @@ extern "C" u8 fn_80235448(s32);
 extern "C" f32* GetPlayerPosition(s32);
 extern "C" s32 fn_8023B6CC(s32);
 extern "C" void fn_80237948(s32, void*);
-extern "C" u8 fn_801EAC20(void*, s32);
+extern "C" u8 Cooldown_TryStartForPlayer(void*, s32);
 extern "C" void Actor_PlaySound(void*, s32, s32);
 extern "C" void fn_801E62D4(void*);
 extern "C" void t84SetState(void*, s32);
@@ -21,7 +21,7 @@ extern f32 lbl_8053F3C4;
 extern const f32 lbl_8053F3C8;
 
 extern "C" u8 Actor_ApplyHit(void*, s32, void*, s32, s32, s32);
-extern "C" void fn_801CB538(s32, void*, s32, s32);
+extern "C" void SpawnHitEffect117And118(s32, void*, s32, s32);
 
 static inline bool canHitPlayer(u8* p, s32 idx) {
     bool result = false;
@@ -249,9 +249,9 @@ extern "C" u8 fn_801DD410(u8* p) {
                         if (Actor_ApplyHit(p, 0, GetPlayerPosition(i), 0, hitType, i)) hit = 1;
                     } else {
                         fn_80237948(i, p + 0xc);
-                        if (hitType == 1 && fn_801EAC20(p + 0x1dc, i)) {
+                        if (hitType == 1 && Cooldown_TryStartForPlayer(p + 0x1dc, i)) {
                             JGeometry::TVec3f pos(contact[0], contact[1], lbl_8053F38C);
-                            fn_801CB538(*(s32*)(p + 4), &pos, 0, 0);
+                            SpawnHitEffect117And118(*(s32*)(p + 4), &pos, 0, 0);
                             effect = 1;
                         }
                     }
@@ -273,8 +273,8 @@ extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" u8 Actor_ApplyHit(void*, s32, void*, s32, s32, s32);
 extern "C" void Actor_PlaySound(void*, s32, s32);
 extern "C" void fn_801E62D4(void*);
-extern "C" u8 fn_801EAC54(void*, s32);
-extern "C" void fn_801CB538(s32, void*, s32, s32);
+extern "C" u8 Cooldown_TryStartForActor(void*, s32);
+extern "C" void SpawnHitEffect117And118(s32, void*, s32, s32);
 extern "C" void* SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
 extern f32 lbl_8053F3CC;
 extern f32 lbl_8053F3C4;
@@ -359,12 +359,12 @@ extern "C" u8 fn_801DDBE4(u8* boss) {
                     }
                 }
                 if (*(s32*)(boss + 0x108) <= 0) t84SetState(boss, 19);
-            } else if (fn_801EAC54(boss + 0x1dc, *(s32*)(overlappingActor + 0x198))) {
+            } else if (Cooldown_TryStartForActor(boss + 0x1dc, *(s32*)(overlappingActor + 0x198))) {
                 Actor_PlaySound(boss, 0x400d1, 0);
                 switch (*(u32*)(overlappingActor + 0x1a0)) {
-                case 'SWBM': fn_801CB538(*(s32*)(boss + 4), overlappingActor + 0xc, 0, 0); break;
+                case 'SWBM': SpawnHitEffect117And118(*(s32*)(boss + 4), overlappingActor + 0xc, 0, 0); break;
                 case 'FIRE':
-                    fn_801CB538(*(s32*)(boss + 4), overlappingActor + 0xc, 0, 0);
+                    SpawnHitEffect117And118(*(s32*)(boss + 4), overlappingActor + 0xc, 0, 0);
                     SpawnParticleEffect(*(s32*)(boss + 4), overlappingActor + 0xc, lbl_8053F388, 0x19d, 0, 0, 0, 0, 1);
                     break;
                 }
@@ -375,10 +375,10 @@ extern "C" u8 fn_801DDBE4(u8* boss) {
     return tookDamage;
 }
 
-extern "C" s32 fn_8023AE34(f32* pos, s32 arg, f32* out);
+extern "C" s32 FindPlayerArrowTouchingBox(f32* pos, s32 arg, f32* out);
 extern "C" s32 fn_8023AA18(f32* pos, s32 arg, f32* out);
 extern "C" s32 FindPlayerTouchingBox(f32* pos, s32 arg, f32* out);
-extern "C" s32 fn_8023AD54(f32* pos, s32 arg, f32* out);
+extern "C" s32 FindPlayerPcdmTouchingBox(f32* pos, s32 arg, f32* out);
 extern "C" void t84SetState(void* this_, s32 state);
 extern const f32 lbl_8053F3B0;
 extern const f32 lbl_8053F3A8;
@@ -404,12 +404,12 @@ extern "C" s32 fn_801DE018(char* this_) {
                              lbl_8053F3A8 + *(f32*)(this_ + 0x10),
                              lbl_8053F3AC + *(f32*)(this_ + 0xc),
                              lbl_8053F3B0 + *(f32*)(this_ + 0x10));
-        s32 res = fn_8023AE34(&box.i.x, *(s32*)(this_ + 4), tmp);
+        s32 res = FindPlayerArrowTouchingBox(&box.i.x, *(s32*)(this_ + 4), tmp);
         if (res < 0) {
             res = fn_8023AA18(&box.i.x, *(s32*)(this_ + 4), tmp);
             if (res < 0) {
                 res = FindPlayerTouchingBox(&box.i.x, *(s32*)(this_ + 4), tmp);
-                if (res < 0) res = fn_8023AD54(&box.i.x, *(s32*)(this_ + 4), tmp);
+                if (res < 0) res = FindPlayerPcdmTouchingBox(&box.i.x, *(s32*)(this_ + 4), tmp);
             }
         }
         if (res >= 0) {
@@ -608,5 +608,6 @@ extern "C" void fn_801DE12C(u8* actor) {
     contactBox.f.y = hitBox.f.y;
 }
 
+// The compiler emits initialization and destructor registration for nine shared JAS pools here.
 void __sinit_tu_801DD1AC_cpp(void) {}
 

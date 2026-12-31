@@ -118,4 +118,5 @@ extern "C" void* fn_801E33B8(TinbActor* this_) {
     return this_;
 }
 
+// The compiler generates a static initializer here to construct the nine JAS pools and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

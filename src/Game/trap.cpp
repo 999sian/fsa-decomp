@@ -319,4 +319,7 @@ extern "C" void fn_801650AC(char* this_) {
     }
 }
 
+// JASFakeMatchFSA.h makes MWCC initialize the nine shared JAS pools once and register their destructors.
+void __sinit_trap_cpp(void) {}
+
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

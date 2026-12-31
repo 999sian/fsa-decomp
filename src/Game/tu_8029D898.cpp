@@ -59,7 +59,7 @@ static const u32 lbl_8046C4C8[16] = {15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3
 // One tile to the right, left, down and up.
 static const f32 sWaveNeighborOffsets[4][2] = {{16.0f, 0.0f}, {-16.0f, 0.0f}, {0.0f, 16.0f}, {0.0f, -16.0f}};
 // 4x4 tile blocks, lower and upper layer.
-static const u16 lbl_8046C528[3][20] = {
+static const u16 sWaveLowerTileBlocks[3][20] = {
     {0x1b0, 0x1b0, 0x1b0, 0x1b0, 0x1b0, 0x1b0, 0x1b0, 0x1b0,
      0x1b0, 0x1b0, 0x1b0, 0x1b0, 0x1b0, 0x1b0, 0x1b0, 0x1b0},
     {0x1b0, 0x1e1, 0x1e2, 0x1b0, 0x1b0, 0x1f1, 0x1f2, 0x1b0,
@@ -67,7 +67,7 @@ static const u16 lbl_8046C528[3][20] = {
     {0x1b0, 0x04a, 0x04a, 0x1b0, 0x1b0, 0x04a, 0x04a, 0x1b0,
      0x04b, 0x04a, 0x04a, 0x04c, 0x1b0, 0x04d, 0x04d, 0x1b0},
 };
-static const u16 lbl_8046C5A0[3][20] = {
+static const u16 sWaveUpperTileBlocks[3][20] = {
     {0},
     {0x1d0, 0x1d1, 0x1d2, 0x1d3, 0x1e0, 0x1e1, 0x1e2, 0x1e3,
      0x1f0, 0x1f1, 0x1f2, 0x1f3, 0x200, 0x201, 0x202, 0x203},
@@ -470,91 +470,92 @@ extern "C" void fn_8029D898(void* a, s32 b) {
 
 #pragma opt_propagation off
 #pragma opt_common_subs on
-extern "C" void fn_8029D8F0(void* p, JGeometry::TVec2<f32>* pos, s32 room, s32 layer, s32 kind) {
-    s32 lowerRowTile;
-    u16* lowerRow;
-    s32 lowerColumn;
-    s32 lowerJ;
-    u16 lowerValue;
-    u32 lower;
-    u16* lowerCursor;
-    s32 lowerI;
-    s32 rowTile;
-    u16* row;
-    u16* cursor;
-    u16 value;
-    u32 upper;
-    u32 offset;
-    s32 column;
-    s32 i;
-    s32 j;
-    s32 start;
-    void* mgr = GetAreaManager();
-    JGeometry::TBox2f* src;
-    JGeometry::TBox2f base;
-    s32 x;
-    s32 y;
+// Write both 4x4 tile blocks, starting the lower layer one row below the upper layer.
+extern "C" void WaveMgr_SetTileBlock(void* waveMgr, JGeometry::TVec2<f32>* position, s32 room, s32 layerOffset, s32 pattern) {
+    s32 lowerRowStart;
+    const u16* lowerRow;
+    s32 lowerTileIndex;
+    s32 lowerCol;
+    u16 lowerTileId;
+    u32 lowerMap;
+    const u16* lowerCursor;
+    s32 lowerRowIndex;
+    s32 upperRowStart;
+    const u16* upperRow;
+    const u16* upperCursor;
+    u16 upperTileId;
+    u32 upperMap;
+    u32 patternOffset;
+    s32 upperTileIndex;
+    s32 upperRowIndex;
+    s32 upperCol;
+    s32 firstTile;
+    void* areaMgr = GetAreaManager();
+    JGeometry::TBox2f* bounds;
+    JGeometry::TBox2f roomBounds;
+    s32 localX;
+    s32 localY;
 
     if ((room & 0xfe) < 8) {
-        src = (JGeometry::TBox2f*)((u8*)mgr + 0xcc);
+        bounds = (JGeometry::TBox2f*)((u8*)areaMgr + 0xcc);
     } else {
-        src = (JGeometry::TBox2f*)((u8*)mgr + 0xdc);
+        bounds = (JGeometry::TBox2f*)((u8*)areaMgr + 0xdc);
     }
-    base = *src;
-    x = (s32)(pos->x - base.i.x);
-    y = (s32)(pos->y - base.i.y);
-    if (x < 0) {
-        x = 0;
-    } else if (x >= 0x200) {
-        x = 0x1ff;
+    roomBounds = *bounds;
+    localX = (s32)(position->x - roomBounds.i.x);
+    localY = (s32)(position->y - roomBounds.i.y);
+    if (localX < 0) {
+        localX = 0;
+    } else if (localX >= WAVE_MAP_SIZE_PIXELS) {
+        localX = WAVE_MAP_SIZE_PIXELS - 1;
     }
-    if (y < 0) {
-        y = 0;
-    } else if (y >= 0x200) {
-        y = 0x1ff;
+    if (localY < 0) {
+        localY = 0;
+    } else if (localY >= WAVE_MAP_SIZE_PIXELS) {
+        localY = WAVE_MAP_SIZE_PIXELS - 1;
     }
-    upper = room + layer;
-    rowTile = (((y - 0x30) & 0x100) << 1) | ((x - 0x10) & 0x100) | ((y - 0x30) & 0xf0) | (((x - 0x10) >> 4) & 0xf);
-    offset = kind * 0x28;
-    start = rowTile;
-    row = (u16*)((u8*)lbl_8046C5A0 + offset);
-    for (i = 0; i < 4; i++) {
-        column = rowTile;
-        cursor = row;
-        for (j = 0; j < 4; j++) {
-            value = *cursor;
+    upperMap = room + layerOffset;
+    upperRowStart = (((localY - 0x30) & 0x100) << 1) | ((localX - 0x10) & 0x100) | ((localY - 0x30) & 0xf0) | (((localX - 0x10) >> 4) & 0xf);
+    patternOffset = pattern * sizeof(sWaveUpperTileBlocks[0]);
+    firstTile = upperRowStart;
+    upperRow = (const u16*)((const u8*)sWaveUpperTileBlocks + patternOffset);
+    for (upperRowIndex = 0; upperRowIndex < WAVE_BLOCK_SIDE; upperRowIndex++) {
+        upperTileIndex = upperRowStart;
+        upperCursor = upperRow;
+        for (upperCol = 0; upperCol < WAVE_BLOCK_SIDE; upperCol++) {
+            upperTileId = *upperCursor;
             fn_802D782C(GetAreaManager(), 1);
-            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), upper, column, value);
-            column++;
-            if ((column & 0xf) == 0) {
-                column += 0xf0;
+            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), upperMap, upperTileIndex, upperTileId);
+            upperTileIndex++;
+            if ((upperTileIndex & 0xf) == 0) {
+                upperTileIndex += 0xf0;
             }
-            cursor++;
+            upperCursor++;
         }
-        rowTile = NextTileRow(rowTile);
-        row += 4;
+        upperRowStart = NextTileRow(upperRowStart);
+        upperRow += WAVE_BLOCK_SIDE;
     }
-    lowerRowTile = start + 0x10;
-    if ((start & 0x100) != (lowerRowTile & 0x100)) {
-        lowerRowTile = start + 0x110;
+    lowerRowStart = firstTile + 0x10;
+    if ((firstTile & 0x100) != (lowerRowStart & 0x100)) {
+        lowerRowStart = firstTile + 0x110;
     }
-    lower = room;
-    lowerRow = (u16*)((u8*)lbl_8046C528 + offset);
-    for (lowerI = 0; lowerI < 4; lowerI++) {
-        lowerColumn = lowerRowTile;
+    lowerMap = room;
+    lowerRow = (const u16*)((const u8*)sWaveLowerTileBlocks + patternOffset);
+    for (lowerRowIndex = 0; lowerRowIndex < WAVE_BLOCK_SIDE; lowerRowIndex++) {
+        lowerTileIndex = lowerRowStart;
         lowerCursor = lowerRow;
-        for (lowerJ = 0; lowerJ < 4; lowerJ++) {
-            lowerValue = *lowerCursor;
+        for (lowerCol = 0; lowerCol < WAVE_BLOCK_SIDE; lowerCol++) {
+            lowerTileId = *lowerCursor;
             fn_802D782C(GetAreaManager(), 1);
-            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), lower, lowerColumn, lowerValue);
-            lowerColumn++;
-            if ((lowerColumn & 0xf) == 0) {
-                lowerColumn += 0xf0;
+            MapData_SetTile(*(void**)(gGraphicsMgr + 0x20), lowerMap, lowerTileIndex, lowerTileId);
+            lowerTileIndex++;
+            if ((lowerTileIndex & 0xf) == 0) {
+                lowerTileIndex += 0xf0;
             }
             lowerCursor++;
         }
-        lowerRowTile = NextTileRow(lowerRowTile);
-        lowerRow += 4;
+        lowerRowStart = NextTileRow(lowerRowStart);
+        lowerRow += WAVE_BLOCK_SIDE;
     }
 }
 #pragma opt_common_subs reset
@@ -1378,7 +1379,7 @@ extern "C" s32 GetPlayerLinkTargetIndex(s32 a);
 extern "C" s32 fn_802373EC(s32 a);
 extern "C" s32 ResolveLinkedPlayerIndex(s32 a);
 extern "C" u8 fn_802308E0(s32);
-extern "C" u8 fn_8023077C(void);
+extern "C" u8 Players_TryHoldAll(void);
 extern "C" void fn_8037AE30(void*);
 extern void* lbl_8053AD70;
 extern "C" void fn_802372F8(s32, s32, s32);
@@ -1422,7 +1423,7 @@ extern "C" u32 fn_802A0800(char* self, PlayerSlotArg p3, u32 room) {
                 return 0;
             }
         } else {
-            if (!fn_8023077C()) {
+            if (!Players_TryHoldAll()) {
                 return 0;
             }
             fn_8037AE30(lbl_8053AD70);
@@ -2163,7 +2164,7 @@ extern "C" void fn_802A381C(void* self, const JGeometry::TVec2<f32>* pos, u32 ro
 }
 
 #pragma opt_propagation off
-extern "C" void fn_802A3884(char* self, const JGeometry::TVec2<f32>* __restrict pos, void* p3, u32 room, u32 value) {
+extern "C" void Map_SetTileAndClearFlagAtPosition(char* self, const JGeometry::TVec2<f32>* __restrict pos, void* p3, u32 room, u32 value) {
     JGeometry::TVec2<f32> p;
     f32 x;
     f32 y;
@@ -2182,7 +2183,7 @@ extern "C" void fn_802A3884(char* self, const JGeometry::TVec2<f32>* __restrict 
     }
 }
 #pragma opt_propagation off
-extern "C" void fn_802A3948(char* self, const JGeometry::TVec2<f32>* __restrict pos, void* p3, u32 room, u32 value) {
+extern "C" void Map_SetTileAndSetFlagAtPosition(char* self, const JGeometry::TVec2<f32>* __restrict pos, void* p3, u32 room, u32 value) {
     JGeometry::TVec2<f32> p;
     f32 x;
     f32 y;

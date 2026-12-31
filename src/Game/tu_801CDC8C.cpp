@@ -27,9 +27,9 @@ extern const f32 lbl_8053EFF8;
 #include "JSystem/JAudio/JAUSoundObject.h"
 extern "C" s32 Actor_FindOverlappingPlayer(void* this_, f32* pos, s32* out, s32 a, s32 idx);
 extern "C" void fn_8023B6CC(s32 idx);
-extern "C" void fn_802379E4(s32 idx, void* pos);
-extern "C" u8 fn_801EAC20(void* list, s32 idx);
-extern "C" void fn_801CB538(u32 room, f32* pos, s32 a, s32 b);
+extern "C" void Player_HitGroupFromPosition(s32 idx, void* pos);
+extern "C" u8 Cooldown_TryStartForPlayer(void* list, s32 idx);
+extern "C" void SpawnHitEffect117And118(u32 room, f32* pos, s32 a, s32 b);
 extern "C" u16 getMapCellType(void* pos, s32 room);
 extern "C" u16 Map_GetTerrainAtPosition(f32* pos, s32 room);
 
@@ -294,7 +294,7 @@ extern "C" void fn_801CE4E0(void) {}
 
 extern "C" void fn_801CE4E4(void) {}
 
-extern "C" void fn_801CE4E8(ItemBase* this_) {
+extern "C" void ItemBase_SetVelocityFromDirection(ItemBase* this_) {
     u8* p = (u8*)this_;
     switch (*(s32*)(p + 0x98)) {
     case 0:
@@ -506,13 +506,13 @@ extern "C" u8 fn_801CEBD0(u8* this_) {
             s32 out;
             if (i == Actor_FindOverlappingPlayer(this_, pos, &out, 0, i)) {
                 fn_8023B6CC(i);
-                fn_802379E4(i, this_ + 0xc);
-                if (out == 1 && fn_801EAC20(this_ + 0x1dc, i)) {
+                Player_HitGroupFromPosition(i, this_ + 0xc);
+                if (out == 1 && Cooldown_TryStartForPlayer(this_ + 0x1dc, i)) {
                     f32 vec[3];
                     vec[0] = pos[0];
                     vec[1] = pos[1];
                     vec[2] = lbl_8053EFC4;
-                    fn_801CB538(*(u32*)(this_ + 0x4), vec, 0, 0);
+                    SpawnHitEffect117And118(*(u32*)(this_ + 0x4), vec, 0, 0);
                     result = 1;
                 }
             }
@@ -1473,4 +1473,5 @@ extern "C" void* fn_801D0F40(u8* this_) {
     return this_;
 }
 
+// The compiler emits __sinit_tu_801CDC8C_cpp to initialize the nine shared JAS pools and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

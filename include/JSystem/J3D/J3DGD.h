@@ -57,6 +57,13 @@ void J3DGDSetIndTexCoordScale(GXIndTexStageID, GXIndTexScale, GXIndTexScale, GXI
 void J3DGDSetIndTexOrder(u32, GXTexCoordID, GXTexMapID, GXTexCoordID, GXTexMapID, GXTexCoordID, GXTexMapID, GXTexCoordID, GXTexMapID);
 void J3DGDSetTevOrder(GXTevStageID, GXTexCoordID, GXTexMapID, GXChannelID, GXTexCoordID, GXTexMapID, GXChannelID);
 void J3DGDSetTevKColor(GXTevKColorID, GXColor);
+enum {
+	J3DGD_TEV_REG0_LO = 0xE0,
+	J3DGD_TEV_REG0_HI = 0xE1,
+	J3DGD_TEV_S10_MASK = 0x7FF,
+	J3DGD_BP_CMD_SIZE = 5
+};
+
 void J3DGDSetTevColorS10(GXTevRegID, GXColorS10);
 void J3DGDSetFog(GXFogType, f32, f32, f32, f32, GXColor);
 void J3DGDSetFogRangeAdj(u8, u16, GXFogAdjTable*);

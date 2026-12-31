@@ -108,9 +108,9 @@ extern "C" u8 IsPlayerCarrying(s32 idx);
 extern "C" u32 GetPlayerCarriedType(s32 idx);
 extern "C" s32 GetPlayerCarriedHandle(s32 idx);
 extern "C" char* ActorPool_GetByHandle(void* mgr, s32 id);
-extern "C" void fn_802A3948(void* mgr, f32* pos, s32 idx, u32 room, s32 n);
+extern "C" void Map_SetTileAndSetFlagAtPosition(void* mgr, f32* pos, s32 idx, u32 room, s32 n);
 static inline void gateEffect(const JGeometry::TVec3f& pos, s32 idx, u32 room) {
-    fn_802A3948(lbl_8053AC98, (f32*)&pos, idx, room, 0xc);
+    Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, (f32*)&pos, idx, room, 0xc);
 }
 extern "C" void* SpawnParticleEffect(u32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" s32 RandomInt(s32 arg);
@@ -275,7 +275,7 @@ extern "C" void fn_80227530(u8* gate, GateBox triggerBox) {
 }
 #pragma opt_propagation reset
 extern "C" u8 fn_8022D75C(s32);
-extern "C" u8 fn_8022D534(s32);
+extern "C" u8 Players_GetResolvedField_0xce8(s32);
 extern "C" u8 IsPlayerLinked(s32);
 extern "C" u8 Player_CheckAreaByIndex(s32, f32*, u32, s32, f32);
 extern "C" void fn_802381B8(s32);
@@ -300,7 +300,7 @@ extern "C" void fn_802278A8(u8* gate, GateBox triggerBox) {
     for (s32 playerIndex = 0; playerIndex < 4; playerIndex++) {
         triggerBox = *(GateBox*)(gate + 0x60);
         triggerBox.translate(*(f32*)(gate + 0xc), *(f32*)(gate + 0x10));
-        if (!fn_8022D75C(playerIndex) && fn_8022D534(playerIndex)) {
+        if (!fn_8022D75C(playerIndex) && Players_GetResolvedField_0xce8(playerIndex)) {
             gate[playerIndex + 0x234] = 1;
             continue;
         }
@@ -398,7 +398,7 @@ const u32 lbl_8046ABE8[] = {
 };
 const u32 gateCarryTypes[] = { 'HNRY','ESRY','NULL' };
 const u32 gateHeavyTypes[] = { 'HBMB','BOME','STON','GRAS','TUBO','YASI','RUPY','HNRY','ESRY','SBAL','NULL' };
-extern "C" u8 fn_8023A51C(s32);
+extern "C" u8 PlayerMgr_HasAnyStatusFlagSet(s32);
 extern "C" void* fn_8023A478(s32);
 extern "C" u16 Map_GetTerrainAtPosition(void*,u32);
 extern "C" u16 getMapTileId(void*,s32);
@@ -443,7 +443,7 @@ extern "C" void fn_80227F50(u8* p) {
     } else (*(s32*)(p+0x278))=-1;
     if(((*(s32*)(p+0x90))&0x7f)==0x20) {
         for(i=0;i<4;i++) {
-            if(fn_802373EC(i)==1 && fn_8023A51C(i)) {
+            if(fn_802373EC(i)==1 && PlayerMgr_HasAnyStatusFlagSet(i)) {
                 attackPos=*(JGeometry::TVec3f*)fn_8023A478(i);
                 if(__fabsf((*(f32*)(p+0xc))-attackPos.x)<64.0f && __fabsf((*(f32*)(p+0x10))-attackPos.y)<64.0f) {
                     { u32 room=(*(u32*)(p+0x4)); e0.set((*(f32*)(p+0xc))-8.0f,(*(f32*)(p+0x10))-8.0f,0.0f); gateEffect(e0,i,room); }

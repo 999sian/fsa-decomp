@@ -24,7 +24,7 @@ struct JUTDirectFile
 
     u8 mBuffer[0x820];     // _000, 0x20 header, 0x800 sector
     u8 *mSectorStart;      // _820, ptr to 0x800 buffer
-    u32 mToRead;           // _824, length (max 32 bytes) to read
+    u32 mToRead;           // _824, valid bytes in the current sector (up to JUTDF_BUFSIZE)
     u32 mLength;           // _828, length of file
     u32 mPos;              // _82C, position in file
     bool mIsOpen;          // _830, is file open

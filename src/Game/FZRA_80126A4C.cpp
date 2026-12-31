@@ -10,11 +10,11 @@
 
 extern "C" void* fn_801283E8(void);
 extern "C" u8 isRoomSwitchSet(void* mgr, s32 kind);
-extern "C" void fn_801D1F14(void* p, f32 f);
+extern "C" void AnmSeqCtrl_SetFrame(void* p, f32 f);
 extern "C" void AnmSeqCtrl_SetSeq(void* p, s32 a, s32 b, s32 c);
 extern "C" void* GetAreaManager(void);
 extern "C" void fn_800FE3EC(void* a, s32 b, void* c, s32 d);
-extern "C" s32 fn_800FD894(void* a, s32 b, s32 c, s32 d);
+extern "C" s32 Rail_CollectNodeIndicesByRoom(void* a, s32 b, s32 c, s32 d);
 extern "C" void fn_800FDC70(void* out, void* a, void* pos, s32 b, u8 c);
 extern "C" void* SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void fn_8012824C(void);
@@ -132,7 +132,7 @@ extern "C" void fn_80126A4C(void* fzra, s32 state) {
         velocity.y = lbl_8053CAA8;
         velocity.z = lbl_8053CAA8;
         *(f32*)(actorBytes + 0x260) = lbl_8053CAA4;
-        u8 lastRailNode = fn_800FD894(actorBytes + FZRA_RAIL, -1, 0, 0) - 1;
+        u8 lastRailNode = Rail_CollectNodeIndicesByRoom(actorBytes + FZRA_RAIL, -1, 0, 0) - 1;
         entryPosition = *(JGeometry::TVec3f*)(actorBytes + 0xc);
         fn_800FDC70(&railVelocity, actorBytes + FZRA_RAIL, &entryPosition, 1, lastRailNode);
         velocity = railVelocity;
@@ -252,7 +252,7 @@ static inline u8 fzraFollowRail(u8* p) {
     s32 q = ClassifyBamAngleToQuadrant(ang);
     if (q != *(s32*)(p + 0x284)) {
         AnmSeqCtrl_SetSeq(p + 0x27c, q, 2, 0);
-        fn_801D1F14(p + 0x27c, lbl_8053CAA8);
+        AnmSeqCtrl_SetFrame(p + 0x27c, lbl_8053CAA8);
     }
     return 0;
 }
@@ -520,7 +520,7 @@ extern "C" void fn_80127088(void* this_) {
 extern "C" void v01__5ActorFv(void* this_);
 extern "C" void AnmSeqCtrl_SetSequenceTable(void* p, void* a, s32 b);
 extern "C" void AnmSeqCtrl_SetSeq(void* p, s32 a, s32 b, s32 c);
-extern "C" void fn_801D1F14(void* p, f32 f);
+extern "C" void AnmSeqCtrl_SetFrame(void* p, f32 f);
 extern "C" void* fn_801283E8(void);
 extern "C" void fn_80128398(void* a, void* b);
 extern "C" void* GetAreaManager(void);
@@ -560,7 +560,7 @@ extern "C" void fn_80127958(void* this_) {
     *(f32*)(p + 0x8c) = *(f32*)(p + 0x6c);
     AnmSeqCtrl_SetSequenceTable(p + 0x27c, lbl_8049E400, 9);
     AnmSeqCtrl_SetSeq(p + 0x27c, 6, 2, 0);
-    fn_801D1F14(p + 0x27c, lbl_8053CAA8);
+    AnmSeqCtrl_SetFrame(p + 0x27c, lbl_8053CAA8);
     *(u8*)(p + 0x2b6) = 0;
     *(u8*)(p + 0x2b7) = 0;
     *(u8*)(p + 0x2b5) = 0;
@@ -627,5 +627,6 @@ extern "C" void* fn_80127B48(void* this_) {
     return this_;
 }
 
+// SinitPoolChain.h generates the guarded initialization and destructor registration for all nine JAS pools.
 void __sinit_FZRA_80126A4C_cpp(void) {}
 

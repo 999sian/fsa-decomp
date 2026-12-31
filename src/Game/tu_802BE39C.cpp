@@ -18,119 +18,90 @@ extern "C" void* fn_802BE39C(void* this_, s16 freeFlag) {
 
 extern "C" void fn_802BE3FC(void) {}
 
-struct ActorV {
-    virtual void s00();
-    virtual void s01();
-    virtual void s02();
-    virtual void s03();
-    virtual void s04();
-    virtual void s05();
-    virtual void s06();
-    virtual void s07();
-    virtual void s08();
-    virtual void s09();
-    virtual void s10(s32 a, s32 b);
-};
+#include "Game/Actor.h"
 
 extern "C" u8* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void* mgr, u32 id);
 extern "C" u8 AreaManager_IsActorClearFlagSet(void* mgr, u32 id);
 extern "C" void fn_80134DE4(void* game, s32 code, s32 param);
 extern "C" void AreaManager_ShakeRoom(void* mgr, s32 room, s32 a, f32 x, f32 y);
-extern "C" void fn_801F3518(void* this_);
+extern "C" void Actor_DeactivateAndSetClearFlag(void* this_);
 extern void* gGameContext;
 
-struct Obj {
-    ActorV v;
-    s32 room;
-    u8 pad08[0x16c - 0x8];
-    u32 sw16c;
-    u8 pad170[0x230 - 0x170];
-    s32 state;
-    s32 period;
-    s32 timer;
-    s32 mode;
-    u32 sw;
-    s32 toggle;
-    f32 speed;
-    s32 step;
-    s32 stepReset;
-    u32 flag;
-};
-
-extern "C" void fn_802BE400(Obj* this_) {
-    switch (this_->state) {
-    case 0:
-        if (isRoomSwitchSet(GetAreaManager(), this_->sw)) {
-            this_->state = 1;
-            if (this_->mode >= 1 && this_->mode <= 5 && !AreaManager_IsActorClearFlagSet(GetAreaManager(), this_->sw16c)) {
-                fn_80134DE4(gGameContext, 10, this_->period);
+// After the trigger switch turns on, shake the room if requested and set or toggle the output on expiry.
+extern "C" void TimedSwitchActor_Update(TimedSwitchActor* actor) {
+    switch (actor->state) {
+    case TimedSwitchActor::Waiting:
+        if (isRoomSwitchSet(GetAreaManager(), actor->triggerSwitch)) {
+            actor->state = TimedSwitchActor::Counting;
+            if (actor->mode >= TimedSwitchActor::WeakShake && actor->mode <= TimedSwitchActor::DecreaseShake && !AreaManager_IsActorClearFlagSet(GetAreaManager(), actor->field_16C)) {
+                fn_80134DE4(gGameContext, 10, actor->period);
             }
         }
         break;
-    case 1:
-        if (!AreaManager_IsActorClearFlagSet(GetAreaManager(), this_->sw16c)) {
-            if (this_->mode >= 1 && this_->mode <= 5) {
-                AreaManager_ShakeRoom(GetAreaManager(), this_->room, 0, this_->speed, 0.0f);
-                this_->step--;
-                if (this_->step == 0) {
-                    this_->step = this_->stepReset;
-                    if (this_->mode == 4) {
-                        this_->speed += 1.0f;
-                        if (this_->speed >= 5.0f) {
-                            this_->speed = 5.0f;
+    case TimedSwitchActor::Counting:
+        if (!AreaManager_IsActorClearFlagSet(GetAreaManager(), actor->field_16C)) {
+            if (actor->mode >= TimedSwitchActor::WeakShake && actor->mode <= TimedSwitchActor::DecreaseShake) {
+                AreaManager_ShakeRoom(GetAreaManager(), actor->mRoom, 0, actor->shakeStrength, 0.0f);
+                actor->stepTimer--;
+                if (actor->stepTimer == 0) {
+                    actor->stepTimer = actor->stepInterval;
+                    if (actor->mode == TimedSwitchActor::IncreaseShake) {
+                        actor->shakeStrength += 1.0f;
+                        if (actor->shakeStrength >= 5.0f) {
+                            actor->shakeStrength = 5.0f;
                         }
-                    } else if (this_->mode == 5) {
-                        this_->speed -= 1.0f;
-                        if (this_->speed <= 1.0f) {
-                            this_->speed = 1.0f;
+                    } else if (actor->mode == TimedSwitchActor::DecreaseShake) {
+                        actor->shakeStrength -= 1.0f;
+                        if (actor->shakeStrength <= 1.0f) {
+                            actor->shakeStrength = 1.0f;
                         }
                     }
                 }
             }
-            this_->timer--;
+            actor->timer--;
         } else {
-            this_->timer = 0;
+            actor->timer = 0;
         }
-        if (this_->timer == 0) {
-            if (this_->mode == 6) {
-                this_->timer = this_->period;
-                this_->toggle ^= 1;
-                if (this_->toggle != 0) {
-                    this_->v.s10(0xff, 1);
+        if (actor->timer == 0) {
+            if (actor->mode == TimedSwitchActor::Toggle) {
+                actor->timer = actor->period;
+                actor->outputState ^= 1;
+                if (actor->outputState != 0) {
+                    actor->v10(0xff, 1);
                 } else {
-                    this_->v.s10(0xff, 0);
+                    actor->v10(0xff, 0);
                 }
             } else {
-                this_->v.s10(0xff, 1);
-                this_->state = 2;
+                actor->v10(0xff, 1);
+                actor->state = TimedSwitchActor::Finished;
             }
         }
         break;
-    case 2:
-        fn_801F3518(this_);
+    case TimedSwitchActor::Finished:
+        Actor_DeactivateAndSetClearFlag(actor);
         break;
     }
 }
 
 static const f32 lbl_8046D448[6] = {0.0f, 2.0f, 4.0f, 5.0f, 1.0f, 5.0f};
 
-extern "C" void fn_802BE628(Obj* this_) {
-    u32 p = *(u32*)((u8*)this_ + 0x90);
-    this_->period = p & 0x3ffff;
-    this_->mode = (*(u32*)((u8*)this_ + 0x90) >> 19) & 7;
-    this_->sw = (*(u32*)((u8*)this_ + 0x90) >> 22) & 0x1f;
-    this_->flag = (*(u32*)((u8*)this_ + 0x90) >> 18) & 1;
-    this_->toggle = 0;
-    this_->timer = this_->period;
-    this_->speed = lbl_8046D448[this_->mode];
-    this_->step = 1;
-    this_->stepReset = 1;
-    if (this_->mode == 4 || this_->mode == 5) {
-        this_->step = this_->timer / 5;
-        this_->stepReset = this_->step;
+extern "C" void fn_802BE628(TimedSwitchActor* actor) {
+    u32 p = actor->field_90;
+    actor->period = p & 0x3ffff;
+    actor->mode = (actor->field_90 >> 19) & 7;
+    actor->triggerSwitch = (actor->field_90 >> 22) & 0x1f;
+    actor->unk_254 = (actor->field_90 >> 18) & 1;
+    actor->outputState = 0;
+    actor->timer = actor->period;
+    actor->shakeStrength = lbl_8046D448[actor->mode];
+    actor->stepTimer = 1;
+    actor->stepInterval = 1;
+    if (actor->mode == TimedSwitchActor::IncreaseShake || actor->mode == TimedSwitchActor::DecreaseShake) {
+        actor->stepTimer = actor->timer / 5;
+        actor->stepInterval = actor->stepTimer;
     }
-    this_->state = 0;
+    actor->state = TimedSwitchActor::Waiting;
 }
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

@@ -50,7 +50,8 @@ struct FsaPlayerJoinMenu {
     /* 0x190 */ f32 mPlayerCountX;
     /* 0x194 */ f32 mPlayerCountY;
     /* 0x198 */ f32 mPlayerCountOffsetX;
-    /* 0x19C */ u8 unk_19C[0x20];
+    /* 0x19C */ u8 unk_19C[0x1C];
+    /* 0x1B8 */ s32 mSelectedOption;
     /* 0x1BC */ s32 mRequestedPlayersMinusOne;
     /* 0x1C0 */ u8 unk_1C0[0x10];
     /* 0x1D0 */ s32 mJoinedPlayers;
@@ -75,7 +76,26 @@ struct FsaPlayerJoinMenu {
 enum FsaPlayerJoinMenuState {
     FSA_JOIN_MENU_STATE_COUNT_ENTERING = 2,
     FSA_JOIN_MENU_STATE_OPTIONS_ENTERING = 9,
-    FSA_JOIN_MENU_STATE_OPTIONS = 10
+    FSA_JOIN_MENU_STATE_WAIT_FOR_PLAYERS = 5,
+    FSA_JOIN_MENU_STATE_OPTIONS = 10,
+    FSA_JOIN_MENU_STATE_OPTIONS_EXITING = 11,
+    FSA_JOIN_MENU_STATE_DONE = 15
+};
+
+enum {
+    FSA_JOIN_OPTION_COUNT = 3,
+    FSA_JOIN_EXIT_BLINK_FRAMES = 5,
+    FSA_JOIN_CONTEXT_PLAYER_FLAGS = 0x82,
+    FSA_JOIN_CONTEXT_CONTROLLERS = 0x83,
+    FSA_JOIN_CONTROLLER_BITS = 2,
+    FSA_JOIN_CONTROLLER_MASK = 3,
+    FSA_JOIN_CONTROLLER_GBA = 1,
+    FSA_JOIN_CONTROLLER_PAD = 2,
+    FSA_JOIN_MOVE_FRAMES = 10,
+    FSA_JOIN_ENTRY_FRAMES = 30,
+    FSA_JOIN_BLINK_FRAMES = 60,
+    FSA_JOIN_SOUND_MOVE = 0x26,
+    FSA_JOIN_PAD_INDEX_OFFSET = 0x23c
 };
 
 // Where fn_803EDBF0 opens the join menu; any other value starts at the player count.

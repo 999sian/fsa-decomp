@@ -25,10 +25,10 @@ extern "C" Vec3f* GetPlayerPosition(s32 player);
 extern "C" void fn_80230BF4(s32 player, s32 a);
 extern "C" void SpawnParticleEffect(u32 owner, Vec3f* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void SetPlayerPoseAtPosition(s32 player, Vec3f* pos, s32 id, u8 alpha, s32 a, s32 b, s32 c);
-extern "C" u8 fn_80230534(s32 a);
+extern "C" u8 Players_SetAllHoldMode(s32 a);
 extern "C" void fn_80231368(void);
 extern "C" void SetPlayerFormation(s32 player, s32 a, s32 b);
-extern "C" u8 fn_80230188(s32 player);
+extern "C" u8 Players_GetField_0x454(s32 player);
 extern u8* gGraphicsMgr;
 
 struct Obj8033 {
@@ -65,7 +65,7 @@ extern "C" void fn_8033C0E4(Obj8033* this_) {
     if (this_->timer > 40) {
         this_->timer = 40;
     }
-    if (done == 1 && fn_80230534(0) == 1) {
+    if (done == 1 && Players_SetAllHoldMode(0) == 1) {
         fn_80231368();
         for (s32 i = 0; i < 4; i++) {
             SetPlayerFormation(i, 0, 1);
@@ -77,7 +77,7 @@ extern "C" void fn_8033C0E4(Obj8033* this_) {
 extern "C" void fn_8033C2C4(Obj8033* this_) {
     this_->timer = 0;
     for (s32 i = 0; i < 4; i++) {
-        if (!fn_80230188(i)) {
+        if (!Players_GetField_0x454(i)) {
             this_->active = 0;
         } else {
             this_->pos.z = 4.0f;

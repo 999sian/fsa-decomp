@@ -52,7 +52,10 @@ struct J3DAnmColorFullTable
         }
     }
 
-    u16 mData[4][2]; // _00, R=0, G=1, B=2, A=3 || MaxFrame=0, Offset=1
+    enum Channel { Red, Green, Blue, Alpha };
+    enum Field { FrameCount, ValueOffset };
+
+    u16 mData[4][2]; // _00, frame count and starting sample index for each RGBA channel
 };
 
 /**

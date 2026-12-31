@@ -417,4 +417,5 @@ extern "C" void fn_8018FAB4(Dgt2Links* this_) {
     }
 }
 
+// __sinit_dgt2_cpp initializes the nine shared JAudio pools and registers their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

@@ -124,7 +124,7 @@ static inline bool isRecordBlank(const u8* data) {
 extern "C" s32 fn_803B933C(void* unused, void* slots, s32 idx);
 extern "C" u8 gSaveSlots[];
 #pragma opt_lifetimes off
-extern "C" s32 fn_803BAEF4(CARDFileInfo* fileInfo, void* dst, s32 unused, s32 size) {
+extern "C" s32 fn_803BAEF4(CARDFileInfo* fileInfo, void* dst, void* unusedBody, u32 size, u32 unusedBodySize) {
     u8 *recA0, *recA1, *recA2, *recB0, *recB1, *recB2;
     s32 vA0, vA1, vA2, vB0, vB1, vB2;
     s32 changed = 0;
@@ -462,12 +462,6 @@ extern "C" s32 fn_803BAEF4(CARDFileInfo* fileInfo, void* dst, s32 unused, s32 si
     *(u64*)(gSaveCardManager + 0x1ff8) = serial;
     return 0;
 }
-struct SaveCardFile {
-    CARDFileInfo info;
-
-    s32 write(void* buf, s32 length, s32 offset) { return CARDWrite(&info, buf, length, offset); }
-    s32 read(void* buf, s32 length, s32 offset) { return CARDRead(&info, buf, length, offset); }
-};
 // Whether the save file's banner and icon are set up the way saveSetStatus leaves them.
 static inline bool saveCheckStatus(CARDFileInfo* fileInfo) {
     CARDStat stat;
@@ -513,7 +507,7 @@ static inline void saveSetStatus(CARDFileInfo* fileInfo) {
 }
 #pragma opt_lifetimes off
 #pragma opt_propagation off
-extern "C" s32 fn_803BBF08(SaveCardFile* file, void* src, s32 unused, s32 size) {
+extern "C" s32 fn_803BBF08(CARDFileInfo* fileInfo, void* src, void* unusedBody, u32 size, u32 unusedBodySize) {
 
     const void* data = src;
 
@@ -532,11 +526,11 @@ extern "C" s32 fn_803BBF08(SaveCardFile* file, void* src, s32 unused, s32 size) 
     u8* res1 = (u8*)GetSharedArchiveResource(0x54494D47, "kk_ipl_icon_01.bti");
     memcpy(saveBanner, res0 + *(const s32*)(res0 + 0x1c), *(const u16*)(res0 + 0xa) * 2 + 0xc00);
     memcpy(saveBanner + 0xe00, res1 + *(const s32*)(res1 + 0x1c), *(const u16*)(res1 + 0xa) * 2 + 0x400);
-    result = CARDWrite((&file->info), saveBanner, 0x2000, 0);
+    result = CARDWrite(fileInfo, saveBanner, 0x2000, 0);
     if (result != 0) {
         return result;
     }
-    CARDGetStatus(gSaveCardManager[0x1ff4], file->info.fileNo, &stat);
+    CARDGetStatus(gSaveCardManager[0x1ff4], fileInfo->fileNo, &stat);
     if (!(stat.iconAddr == 0 && stat.commentAddr == 0x1c00 && (stat.bannerFormat & 3) == 1 &&
         !(stat.bannerFormat & 4) && (stat.iconFormat & 3) == 1 &&
         (stat.iconFormat >> 2 & 3) == 0 && (stat.iconFormat >> 4 & 3) == 0 &&
@@ -553,11 +547,11 @@ extern "C" s32 fn_803BBF08(SaveCardFile* file, void* src, s32 unused, s32 size) 
     }
     if (!valid) {
         memset(saveBlock0, 0, 0x2000);
-        result = CARDWrite((&file->info), saveBlock0, 0x2000, 0x2000);
+        result = CARDWrite(fileInfo, saveBlock0, 0x2000, 0x2000);
         if (result != 0) {
             return result;
         }
-        result = CARDWrite((&file->info), saveBlock0, 0x2000, 0x4000);
+        result = CARDWrite(fileInfo, saveBlock0, 0x2000, 0x4000);
         if (result != 0) {
             return result;
         }
@@ -601,11 +595,11 @@ extern "C" s32 fn_803BBF08(SaveCardFile* file, void* src, s32 unused, s32 size) 
         *(u32*)((u8*)buf1 + 0x1ffc) = chk1;
     }
 
-    result = CARDWrite((&file->info), saveBlock0, 0x2000, 0x2000);
+    result = CARDWrite(fileInfo, saveBlock0, 0x2000, 0x2000);
     if (result != 0) {
         return result;
     }
-    result = CARDRead((&file->info), saveBlock0, 0x2000, 0x2000);
+    result = CARDRead(fileInfo, saveBlock0, 0x2000, 0x2000);
     if (result != 0) {
         return result;
     }
@@ -623,11 +617,11 @@ extern "C" s32 fn_803BBF08(SaveCardFile* file, void* src, s32 unused, s32 size) 
             return result;
         }
     }
-    result = CARDWrite((&file->info), saveBlock1, 0x2000, 0x4000);
+    result = CARDWrite(fileInfo, saveBlock1, 0x2000, 0x4000);
     if (result != 0) {
         return result;
     }
-    result = CARDRead((&file->info), saveBlock1, 0x2000, 0x4000);
+    result = CARDRead(fileInfo, saveBlock1, 0x2000, 0x4000);
     if (result != 0) {
         return result;
     }
@@ -647,28 +641,28 @@ extern "C" s32 fn_803BBF08(SaveCardFile* file, void* src, s32 unused, s32 size) 
     }
     {
 
-        CARDGetStatus(gSaveCardManager[0x1ff4], file->info.fileNo, &status);
+        CARDGetStatus(gSaveCardManager[0x1ff4], fileInfo->fileNo, &status);
         status.iconAddr = 0;
         status.commentAddr = 0x1c00;
         CARDSetBannerFormat(&status, 1);
         CARDSetIconAnim(&status, 0);
         CARDSetIconFormat(&status, 0, 1);
-        CARDSetIconSpeed(&status, 0, 3);
         CARDSetIconFormat(&status, 1, 0);
-        CARDSetIconSpeed(&status, 1, 0);
         CARDSetIconFormat(&status, 2, 0);
-        CARDSetIconSpeed(&status, 2, 0);
         CARDSetIconFormat(&status, 3, 0);
-        CARDSetIconSpeed(&status, 3, 0);
         CARDSetIconFormat(&status, 4, 0);
-        CARDSetIconSpeed(&status, 4, 0);
         CARDSetIconFormat(&status, 5, 0);
-        CARDSetIconSpeed(&status, 5, 0);
         CARDSetIconFormat(&status, 6, 0);
-        CARDSetIconSpeed(&status, 6, 0);
         CARDSetIconFormat(&status, 7, 0);
+        CARDSetIconSpeed(&status, 0, 3);
+        CARDSetIconSpeed(&status, 1, 0);
+        CARDSetIconSpeed(&status, 2, 0);
+        CARDSetIconSpeed(&status, 3, 0);
+        CARDSetIconSpeed(&status, 4, 0);
+        CARDSetIconSpeed(&status, 5, 0);
+        CARDSetIconSpeed(&status, 6, 0);
         CARDSetIconSpeed(&status, 7, 0);
-        CARDSetStatus(gSaveCardManager[0x1ff4], file->info.fileNo, &status);
+        CARDSetStatus(gSaveCardManager[0x1ff4], fileInfo->fileNo, &status);
     }
     return result;
 }
@@ -703,51 +697,78 @@ extern "C" char memPool___27JASPoolAllocObject_6JAISeq[];
 extern "C" char __init__memPool___27JASPoolAllocObject_6JAISeq;
 extern "C" char memPool___26JASPoolAllocObject_5JAISe[];
 extern "C" char __init__memPool___26JASPoolAllocObject_5JAISe;
-extern "C" void fn_803BC4C8(void) {
-    static u32 c0[3], c1[3], c2[3], c3[3], c4[3], c5[3], c6[3], c7[3], c8[3];
+// Construct each shared JAudio pool once and register its destructor for shutdown.
+extern "C" void __sinit_tu_803BACF8_cpp(void) {
+    static u32 channelMgrRegistration[3];
+    static u32 trackRegistration[3];
+    static u32 channelRegistration[3];
+    static u32 poolObj3Registration[3];
+    static u32 poolObj4Registration[3];
+    static u32 streamRegistration[3];
+    static u32 soundChildRegistration[3];
+    static u32 seqRegistration[3];
+    static u32 seRegistration[3];
+
     if (__init__memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr == 0) {
         __ct__17JASGenericMemPoolFv(memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr);
-        __register_global_object(memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr, __dt__50JASMemPool_MultiThreaded_Q28JASTrack11TChannelMgrFv, c0);
+        __register_global_object(memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr,
+                                 __dt__50JASMemPool_MultiThreaded_Q28JASTrack11TChannelMgrFv, channelMgrRegistration);
         __init__memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr = 1;
     }
+
     if (__init__memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack == 0) {
         __ct__17JASGenericMemPoolFv(memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack);
-        __register_global_object(memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack, __dt__35JASMemPool_MultiThreaded_8JASTrackFv, c1);
+        __register_global_object(memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack,
+                                 __dt__35JASMemPool_MultiThreaded_8JASTrackFv, trackRegistration);
         __init__memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack = 1;
     }
+
     if (__init__memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel == 0) {
         __ct__17JASGenericMemPoolFv(memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel);
-        __register_global_object(memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel, __dt__38JASMemPool_MultiThreaded_10JASChannelFv, c2);
+        __register_global_object(memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel,
+                                 __dt__38JASMemPool_MultiThreaded_10JASChannelFv, channelRegistration);
         __init__memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel = 1;
     }
+
     if (__init__memPool___37JASPoolAllocObject_15JASPoolObj3_FSA == 0) {
         __ct__17JASGenericMemPoolFv(memPool___37JASPoolAllocObject_15JASPoolObj3_FSA);
-        __register_global_object(memPool___37JASPoolAllocObject_15JASPoolObj3_FSA, __dt__29JASMemPool_15JASPoolObj3_FSAFv, c3);
+        __register_global_object(memPool___37JASPoolAllocObject_15JASPoolObj3_FSA,
+                                 __dt__29JASMemPool_15JASPoolObj3_FSAFv, poolObj3Registration);
         __init__memPool___37JASPoolAllocObject_15JASPoolObj3_FSA = 1;
     }
+
     if (__init__memPool___37JASPoolAllocObject_15JASPoolObj4_FSA == 0) {
         __ct__17JASGenericMemPoolFv(memPool___37JASPoolAllocObject_15JASPoolObj4_FSA);
-        __register_global_object(memPool___37JASPoolAllocObject_15JASPoolObj4_FSA, __dt__29JASMemPool_15JASPoolObj4_FSAFv, c4);
+        __register_global_object(memPool___37JASPoolAllocObject_15JASPoolObj4_FSA,
+                                 __dt__29JASMemPool_15JASPoolObj4_FSAFv, poolObj4Registration);
         __init__memPool___37JASPoolAllocObject_15JASPoolObj4_FSA = 1;
     }
+
     if (__init__memPool___30JASPoolAllocObject_9JAIStream == 0) {
         __ct__17JASGenericMemPoolFv(memPool___30JASPoolAllocObject_9JAIStream);
-        __register_global_object(memPool___30JASPoolAllocObject_9JAIStream, __dt__22JASMemPool_9JAIStreamFv, c5);
+        __register_global_object(memPool___30JASPoolAllocObject_9JAIStream,
+                                 __dt__22JASMemPool_9JAIStreamFv, streamRegistration);
         __init__memPool___30JASPoolAllocObject_9JAIStream = 1;
     }
+
     if (__init__memPool___35JASPoolAllocObject_13JAISoundChild == 0) {
         __ct__17JASGenericMemPoolFv(memPool___35JASPoolAllocObject_13JAISoundChild);
-        __register_global_object(memPool___35JASPoolAllocObject_13JAISoundChild, __dt__27JASMemPool_13JAISoundChildFv, c6);
+        __register_global_object(memPool___35JASPoolAllocObject_13JAISoundChild,
+                                 __dt__27JASMemPool_13JAISoundChildFv, soundChildRegistration);
         __init__memPool___35JASPoolAllocObject_13JAISoundChild = 1;
     }
+
     if (__init__memPool___27JASPoolAllocObject_6JAISeq == 0) {
         __ct__17JASGenericMemPoolFv(memPool___27JASPoolAllocObject_6JAISeq);
-        __register_global_object(memPool___27JASPoolAllocObject_6JAISeq, __dt__19JASMemPool_6JAISeqFv, c7);
+        __register_global_object(memPool___27JASPoolAllocObject_6JAISeq,
+                                 __dt__19JASMemPool_6JAISeqFv, seqRegistration);
         __init__memPool___27JASPoolAllocObject_6JAISeq = 1;
     }
+
     if (__init__memPool___26JASPoolAllocObject_5JAISe == 0) {
         __ct__17JASGenericMemPoolFv(memPool___26JASPoolAllocObject_5JAISe);
-        __register_global_object(memPool___26JASPoolAllocObject_5JAISe, __dt__18JASMemPool_5JAISeFv, c8);
+        __register_global_object(memPool___26JASPoolAllocObject_5JAISe,
+                                 __dt__18JASMemPool_5JAISeFv, seRegistration);
         __init__memPool___26JASPoolAllocObject_5JAISe = 1;
     }
 }

@@ -42,8 +42,8 @@ struct Tu802AA364ResMgr {
     virtual void* get(unsigned int type, const char* name);
 };
 
-extern "C" void fn_802A3948(void* a, void* b, int c, int d, int e);
-extern "C" void fn_802A3884(void* a, void* b, int c, int d, int e);
+extern "C" void Map_SetTileAndSetFlagAtPosition(void* a, void* b, int c, int d, int e);
+extern "C" void Map_SetTileAndClearFlagAtPosition(void* a, void* b, int c, int d, int e);
 extern "C" void Actor_PlaySound(void* a, unsigned int code, unsigned int z);
 extern "C" void Actor_PlayJingle(void* a, unsigned int b);
 extern "C" void Actor_Deactivate(void* a);
@@ -72,13 +72,13 @@ extern "C" void fn_802AA3C8(ShutterActor* shutter) {
     case ShutterActor::WAIT_FOR_READY:
         if (((Tu802AA364Actor*)shutter)->isReady() == 1) {
             float lowerTilePos[3];
-            fn_802A3948(lbl_8053AC98, &shutter->mActor.mPos, 0, (int)shutter->mActor.mRoom, ShutterActor::CLOSED_UPPER_TILE);
+            Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, &shutter->mActor.mPos, 0, (int)shutter->mActor.mRoom, ShutterActor::CLOSED_UPPER_TILE);
             float lowerTileY = shutter->mActor.mPos.y - lbl_80540888;
             int lowerTileRoom = (int)shutter->mActor.mRoom + 1;
             lowerTilePos[0] = shutter->mActor.mPos.x;
             lowerTilePos[1] = lowerTileY;
             lowerTilePos[2] = lbl_8054088C;
-            fn_802A3948(lbl_8053AC98, lowerTilePos, 0, lowerTileRoom, ShutterActor::CLOSED_LOWER_TILE);
+            Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, lowerTilePos, 0, lowerTileRoom, ShutterActor::CLOSED_LOWER_TILE);
             Actor_PlaySound(shutter, ShutterActor::CLOSE_SOUND, 0);
             if ((int)shutter->mActor.mRoom < ShutterActor::HANDHELD_ROOM_START) {
                 shutter->mState = ShutterActor::SHOW_CLOSED_INTERMEDIATE;
@@ -125,13 +125,13 @@ extern "C" void fn_802AA3C8(ShutterActor* shutter) {
                 shutter->mTransitionTimer = ShutterActor::TRANSITION_FRAMES;
             } else {
                 float lowerTilePos[3];
-                fn_802A3884(lbl_8053AC98, &shutter->mActor.mPos, 0, (int)shutter->mActor.mRoom, shutter->mOriginalTile);
+                Map_SetTileAndClearFlagAtPosition(lbl_8053AC98, &shutter->mActor.mPos, 0, (int)shutter->mActor.mRoom, shutter->mOriginalTile);
                 float lowerTileY = shutter->mActor.mPos.y - lbl_80540888;
                 int lowerTileRoom = (int)shutter->mActor.mRoom + 1;
                 lowerTilePos[0] = shutter->mActor.mPos.x;
                 lowerTilePos[1] = lowerTileY;
                 lowerTilePos[2] = lbl_8054088C;
-                fn_802A3884(lbl_8053AC98, lowerTilePos, 0, lowerTileRoom, 0);
+                Map_SetTileAndClearFlagAtPosition(lbl_8053AC98, lowerTilePos, 0, lowerTileRoom, 0);
                 void* screenResource = (*(Tu802AA364ResMgr**)((unsigned char*)gGameContext + GAME_UI_ARCHIVE))->get(ShutterActor::SCREEN_RESOURCE_TYPE, lbl_8046C860);
                 LoadBgCharData(*(void**)((unsigned char*)gGraphicsMgr + 0x20), screenResource, ShutterActor::OPEN_SCREEN_OFFSET, 0, ShutterActor::SCREEN_DESTINATION_OFFSET, ShutterActor::SCREEN_FRAME_BYTES);
                 if (shutter->mDeactivateOnly == 0) {
@@ -147,13 +147,13 @@ extern "C" void fn_802AA3C8(ShutterActor* shutter) {
         shutter->mTransitionTimer = shutter->mTransitionTimer - 1;
         if (shutter->mTransitionTimer == 0) {
             float lowerTilePos[3];
-            fn_802A3884(lbl_8053AC98, &shutter->mActor.mPos, 0, (int)shutter->mActor.mRoom, shutter->mOriginalTile);
+            Map_SetTileAndClearFlagAtPosition(lbl_8053AC98, &shutter->mActor.mPos, 0, (int)shutter->mActor.mRoom, shutter->mOriginalTile);
             float lowerTileY = shutter->mActor.mPos.y - lbl_80540888;
             int lowerTileRoom = (int)shutter->mActor.mRoom + 1;
             lowerTilePos[0] = shutter->mActor.mPos.x;
             lowerTilePos[1] = lowerTileY;
             lowerTilePos[2] = lbl_8054088C;
-            fn_802A3884(lbl_8053AC98, lowerTilePos, 0, lowerTileRoom, 0);
+            Map_SetTileAndClearFlagAtPosition(lbl_8053AC98, lowerTilePos, 0, lowerTileRoom, 0);
             void* screenResource = (*(Tu802AA364ResMgr**)((unsigned char*)gGameContext + GAME_UI_ARCHIVE))->get(ShutterActor::SCREEN_RESOURCE_TYPE, lbl_8046C860);
             LoadBgCharData(*(void**)((unsigned char*)gGraphicsMgr + 0x20), screenResource, ShutterActor::OPEN_SCREEN_OFFSET, 0, ShutterActor::SCREEN_DESTINATION_OFFSET, ShutterActor::SCREEN_FRAME_BYTES);
             if (shutter->mDeactivateOnly == 0) {
@@ -188,7 +188,7 @@ extern "C" void fn_802AA868(void* self) {
         float y;
         float z;
         int r;
-        fn_802A3884(lbl_8053AC98, f + 3, 0, p[1], *(unsigned short*)((unsigned char*)self + 0x244));
+        Map_SetTileAndClearFlagAtPosition(lbl_8053AC98, f + 3, 0, p[1], *(unsigned short*)((unsigned char*)self + 0x244));
         x = f[3];
         y = f[4] - lbl_80540888;
         z = lbl_8054088C;
@@ -196,7 +196,7 @@ extern "C" void fn_802AA868(void* self) {
         vec[0] = x;
         vec[1] = y;
         vec[2] = z;
-        fn_802A3884(lbl_8053AC98, vec, 0, r, 0);
+        Map_SetTileAndClearFlagAtPosition(lbl_8053AC98, vec, 0, r, 0);
         mgr = *(Tu802AA364ResMgr**)((unsigned char*)gGameContext + GAME_UI_ARCHIVE);
         res = mgr->get(0x53434820, lbl_8046C860);
         LoadBgCharData(*(void**)((unsigned char*)gGraphicsMgr + 0x20), res, 0x180, 0, 0x40, 0xc0);

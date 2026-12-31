@@ -20,34 +20,35 @@ JASWaveBank *JASWSParser::createWaveBank(const void *ptr, JKRHeap *pHeap)
     }
 }
 
-JASBasicWaveBank *JASWSParser::createBasicWaveBank(const void *ptr, JKRHeap *pHeap)
+// Build one wave group per archive and size the lookup table for the highest wave ID.
+JASBasicWaveBank *JASWSParser::createBasicWaveBank(const void *wsData, JKRHeap *pHeap)
 {
     if (pHeap == NULL)
         pHeap = JASDram;
 
-    u32 oldSize = pHeap->getFreeSize();
-    const THeader *headerPtr = (const THeader *)ptr;
+    u32 freeSizeBefore = pHeap->getFreeSize();
+    const THeader *header = (const THeader *)wsData;
 
     JASBasicWaveBank *basicBank = new (pHeap, 0) JASBasicWaveBank();
     if (basicBank == NULL)
         return NULL;
 
-    TCtrlGroup *group = headerPtr->ctrlGroupOffset.ptr(headerPtr);
+    TCtrlGroup *group = header->ctrlGroupOffset.ptr(header);
     basicBank->setGroupCount(group->ctrlGroupCount, pHeap);
-    u32 waveTableSize = 0;
+    u32 maxWaveId = 0;
 
-    for (u32 i = 0; i < group->ctrlGroupCount; i++)
+    for (u32 groupIndex = 0; groupIndex < group->ctrlGroupCount; groupIndex++)
     {
-        TCtrlScene *scene = group->ctrlSceneOffsets[i].ptr(headerPtr);
-        TCtrl *ctrl = scene->ctrlOffset.ptr(headerPtr);
-        JASBasicWaveBank::TWaveGroup *waveGroup = basicBank->getWaveGroup(i);
-        TWaveArchiveBank *archiveBank = headerPtr->archiveBankOffset.ptr(headerPtr);
-        TWaveArchive *waveArchive = archiveBank->archiveOffsets[i].ptr(headerPtr);
+        TCtrlScene *scene = group->ctrlSceneOffsets[groupIndex].ptr(header);
+        TCtrl *ctrl = scene->ctrlOffset.ptr(header);
+        JASBasicWaveBank::TWaveGroup *waveGroup = basicBank->getWaveGroup(groupIndex);
+        TWaveArchiveBank *archiveBank = header->archiveBankOffset.ptr(header);
+        TWaveArchive *waveArchive = archiveBank->archiveOffsets[groupIndex].ptr(header);
         waveGroup->setWaveCount(ctrl->waveCount, pHeap);
 
-        for (int j = 0; j < ctrl->waveCount; j++)
+        for (int waveIndex = 0; waveIndex < ctrl->waveCount; waveIndex++)
         {
-            TWave *wave = waveArchive->waveOffsets[j].ptr(headerPtr);
+            TWave *wave = waveArchive->waveOffsets[waveIndex].ptr(header);
 
             JASWaveInfo waveInfo;
             waveInfo._00 = wave->_01;
@@ -62,18 +63,18 @@ JASBasicWaveBank *JASWSParser::createBasicWaveBank(const void *ptr, JKRHeap *pHe
             waveInfo._20 = wave->_20;
             waveInfo._22 = wave->_22;
 
-            TCtrlWave *ctrlWave = ctrl->ctrlWaveOffsets[j].ptr(headerPtr);
-            u32 tableSize = JSULoHalf(ctrlWave->tableSize);
-            waveGroup->setWaveInfo(j, tableSize, waveInfo);
-            if (waveTableSize < tableSize)
+            TCtrlWave *ctrlWave = ctrl->ctrlWaveOffsets[waveIndex].ptr(header);
+            u32 waveId = JSULoHalf(ctrlWave->waveId);
+            waveGroup->setWaveInfo(waveIndex, waveId, waveInfo);
+            if (maxWaveId < waveId)
             {
-                waveTableSize = tableSize;
+                maxWaveId = waveId;
             }
         }
         waveGroup->setFileName(waveArchive->fileName);
     }
-    basicBank->setWaveTableSize(waveTableSize + 1, pHeap);
-    sUsedHeapSize += oldSize - pHeap->getFreeSize();
+    basicBank->setWaveTableSize(maxWaveId + 1, pHeap);
+    sUsedHeapSize += freeSizeBefore - pHeap->getFreeSize();
 
     return basicBank;
 }

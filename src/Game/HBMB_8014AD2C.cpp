@@ -1317,4 +1317,5 @@ extern "C" void fn_8014DA20(u8* this_) {
         }
     }
 }
-#include "JSystem/JAudio/JASFakeMatchFSA.h"
+// Generate __sinit_HBMB_8014AD2C_cpp to initialize the shared JAS pools and register their destructors.
+#include "Game/SinitPoolChain.h"

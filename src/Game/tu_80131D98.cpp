@@ -91,4 +91,5 @@ GateRegistry::~GateRegistry() {
     mIds[1] = 0;
 }
 
+// Initialize the nine shared JAS memory pools and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

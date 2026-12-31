@@ -1,4 +1,5 @@
 #include "types.h"
+// MWCC generates __sinit_DMLK_8011B390_cpp here to initialize the shared JAS pools and register their destructors.
 #include "Game/SinitPoolChain.h"
 #include "Game/RegionalOffsets.h"
 #define Vec SDKVec

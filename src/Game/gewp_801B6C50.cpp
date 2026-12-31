@@ -69,17 +69,17 @@ extern "C" s32 ResolveLinkedPlayerIndex(s32 p);
 extern "C" void ApproachClamped(f32* p, f32 target, f32 a, f32 b);
 extern "C" void PlayerMgr_OfferInteraction(s32 a, u32 room, void* b, s32 c, s32 d);
 extern "C" u8 Msg_OpenMessage(s32 a, u32 b, void* c, u32 d, JGeometry::TVec3<f32> pos, s32 flags);
-extern "C" u8 Msg_StepMessageWindow(s32 p);
+extern "C" u8 Talk_PollMessageDone(s32 p);
 extern "C" GewpEffMgr* GetParticleSystem(void);
 extern "C" s32 fn_8037EFB4(s32 p);
 extern "C" void fn_80237524(s32 a, s32 b);
-extern "C" void fn_80384C58(s32 a, void* b);
+extern "C" void Talk_TryEndInteraction(s32 a, void* b);
 extern "C" void Actor_PlaySound(void* this_, s32 a, s32 b);
 extern "C" void* GetAreaManager(void);
 extern "C" void AreaManager_SetDestination(void* p, s32 a, s32 b);
 extern "C" void fn_802D6AAC(void* p, s32 a);
 extern "C" void fn_802372F8(s32 i, s32 a, s32 b);
-extern "C" void fn_80136798(void* obj, s32 id, s32 arg);
+extern "C" void GameContext_RequestStateChange(void* obj, s32 id, s32 arg);
 extern u8 lbl_8053AAA0;
 extern u8 lbl_8053AB98;
 extern u8 lbl_8053ABE8;
@@ -169,7 +169,7 @@ extern "C" void fn_801B6C54(Gewp* p) {
     case 2:
         GEWP_ROOT->request(ResolveLinkedPlayerIndex(0));
         PlayerMgr_OfferInteraction(ResolveLinkedPlayerIndex(0), p->room, p->x198, 0, 0);
-        if (Msg_StepMessageWindow(ResolveLinkedPlayerIndex(0))) {
+        if (Talk_PollMessageDone(ResolveLinkedPlayerIndex(0))) {
             for (s32 i = 0; i < 4; i++) {
                 if (p->eff[i] != 0) {
                     GewpEffMgr* m = GetParticleSystem();
@@ -207,7 +207,7 @@ extern "C" void fn_801B6C54(Gewp* p) {
                 p->state = 3;
                 break;
             }
-            fn_80384C58(ResolveLinkedPlayerIndex(0), p->x198);
+            Talk_TryEndInteraction(ResolveLinkedPlayerIndex(0), p->x198);
         }
         break;
     case 3:
@@ -241,7 +241,7 @@ extern "C" void fn_801B6C54(Gewp* p) {
     case 5:
         GEWP_ROOT->request(ResolveLinkedPlayerIndex(0));
         if (p->timers[0] == 0) {
-            fn_80136798(gGameContext, 0xd, 0);
+            GameContext_RequestStateChange(gGameContext, 0xd, 0);
             p->b11c = 0;
         }
         GEWP_ROOT->x20->b216 = 1;
@@ -343,4 +343,5 @@ extern "C" u8 fn_801B7550(void) {
 	return *(u8*)((char*)p2 + 0xc);
 }
 
+// Initialize the nine shared JAS memory pools once and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

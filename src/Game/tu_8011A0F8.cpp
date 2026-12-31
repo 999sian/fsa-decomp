@@ -76,4 +76,5 @@ extern "C" void* fn_8011A248(tu_8011A0F8_Actor* this_) {
     return this_;
 }
 
+// The compiler generates the startup code that registers the nine shared JAS pools and their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

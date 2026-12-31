@@ -323,11 +323,11 @@ extern "C" void fn_80393514(void* scoreActor) {
 // ---- from src/Game/fn_8039394C.cpp ----
 // fn_8039394C - actor@lbl_804AF490: coordinator function. Dispatches
 // on this->0x234 (mode): 0/4 -> Scre_DrawRupeeAmount(this); 1 -> nothing;
-// 2 -> fn_80391F58(this); 3/5/6/7 -> if (!fn_80230188(this->0x238))
+// 2 -> fn_80391F58(this); 3/5/6/7 -> if (!Players_GetField_0x454(this->0x238))
 // fn_80391D44(this).
 extern "C" void Scre_DrawRupeeAmount(void* this_);
 extern "C" void fn_80391F58(void* this_);
-extern "C" u8 fn_80230188(s32 a);
+extern "C" u8 Players_GetField_0x454(s32 a);
 extern "C" void fn_80391D44(void* this_);
 
 extern "C" void fn_8039394C(void* this_) {
@@ -339,7 +339,7 @@ extern "C" void fn_8039394C(void* this_) {
     } else if (mode == 2) {
         fn_80391F58(this_);
     } else if (mode == 3 || mode == 5 || mode == 6 || mode == 7) {
-        if (!fn_80230188(*(s32*)((char*)this_ + 0x238))) {
+        if (!Players_GetField_0x454(*(s32*)((char*)this_ + 0x238))) {
             fn_80391D44(this_);
         }
     }
@@ -393,7 +393,7 @@ extern "C" void fn_803939E0(SCRE* this_) {
         z = GetPlayerPosition(this_->mPlayer)->z;
         y = GetPlayerPosition(this_->mPlayer)->y - lbl_805431C4;
         this_->mPos.set(GetPlayerPosition(this_->mPlayer)->x, y, z);
-        if (!fn_80230188(this_->mPlayer) && fn_8023BC38(this_->mPlayer) <= 0) {
+        if (!Players_GetField_0x454(this_->mPlayer) && fn_8023BC38(this_->mPlayer) <= 0) {
             this_->m11C = 0;
         }
     }

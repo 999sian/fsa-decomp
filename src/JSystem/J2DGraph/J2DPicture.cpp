@@ -658,12 +658,13 @@ void J2DPicture::drawOut(const JGeometry::TBox2f& posBox, const JGeometry::TBox2
     }
 }
 
+// Draw the picture as a transformed quad with per-corner colors and 8.8 fixed-point texture coordinates.
 void J2DPicture::drawTexCoord(f32 x, f32 y, f32 width, f32 height, s16 btmLeftS, s16 btmLeftT, s16 btmRightS, s16 btmRightT, s16 topLeftS,
-                              s16 topLeftT, s16 topRightS, s16 topRightT, Mtx* texMtx)
+                              s16 topLeftT, s16 topRightS, s16 topRightT, Mtx* parentMtx)
 {
     if (mTextureCount != 0) {
-        for (u8 i = 0; i < mTextureCount; i++) {
-            load(i);
+        for (u8 textureIndex = 0; textureIndex < mTextureCount; textureIndex++) {
+            load(textureIndex);
         }
 
         f32 maxX = x + width;
@@ -673,46 +674,42 @@ void J2DPicture::drawTexCoord(f32 x, f32 y, f32 width, f32 height, s16 btmLeftS,
 
         JUTColor cornerColors[4];
 
-        Mtx outputMtx;
+        Mtx positionMtx;
 
         getNewColor(cornerColors);
         setTevMode();
-        PSMTXConcat(*texMtx, mGlobalMtx, outputMtx);
+        PSMTXConcat(*parentMtx, mGlobalMtx, positionMtx);
 
-        GXLoadPosMtxImm(outputMtx, 0);
+        GXLoadPosMtxImm(positionMtx, GX_PNMTX0);
         GXClearVtxDesc();
         GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
         GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
         GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_CLR_RGBA, GX_F32, 0);
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_CLR_RGBA, GX_RGBA4, 8);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_S16, 8);
         GXBegin(GX_QUADS, GX_VTXFMT0, 4);
 
-        f32 zero = 0.0f;
-        // bottom left
-        GXPosition3f32(x, y, zero);
+        f32 z = 0.0f;
+        GXPosition3f32(x, y, z);
         GXColor1u32(cornerColors[0]);
         GXTexCoord2s16(btmLeftS, btmLeftT);
 
-        // bottom right
-        GXPosition3f32(maxX, y, zero);
+        GXPosition3f32(maxX, y, z);
         GXColor1u32(cornerColors[1]);
         GXTexCoord2s16(btmRightS, btmRightT);
 
-        // top right
-        GXPosition3f32(maxX, maxY, zero);
+        GXPosition3f32(maxX, maxY, z);
         GXColor1u32(cornerColors[3]);
         GXTexCoord2s16(topRightS, topRightT);
 
-        // top left
-        GXPosition3f32(x, maxY, zero);
+        GXPosition3f32(x, maxY, z);
         GXColor1u32(cornerColors[2]);
         GXTexCoord2s16(topLeftS, topLeftT);
 
         GXEnd();
 
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_CLR_RGBA, GX_RGBX8, 0xf);
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_CLR_RGBA, GX_RGBA4, 0);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_U16, 0xf);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
     }
 }
 

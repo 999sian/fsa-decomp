@@ -51,7 +51,7 @@ extern "C" void fn_8030AE84(u8* p, f32* rect)
     rect[3] = *(int*)(p + 0x294) + 0xa0;
 }
 
-extern "C" s32 fn_8030AF10(u8* p, s32 id, f32* rect, u8 flag) {
+extern "C" s32 GbaView_IsRectVisible(u8* p, s32 id, f32* rect, u8 flag) {
     if (id < 8 || id != *(s32*)(p + 0x28c)) {
         return 0;
     }

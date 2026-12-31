@@ -4,12 +4,99 @@
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
 
+extern const u16 lbl_8046A520[], lbl_8046A534[], lbl_8046A544[], lbl_8046A550[];
+const u16* lbl_804A6330[] = {lbl_8046A520, lbl_8046A534, lbl_8046A544, lbl_8046A550};
+
+extern "C" {
+void v02__5ActorFv();
+void fn_801CDD58();
+void v04__5ActorFv();
+void v05__5ActorFv();
+void v08__5ActorFv();
+void v09__5ActorFv();
+void v10__5ActorFUlUl();
+void v11__5ActorFv();
+void v12__5ActorFv();
+void v13__5ActorFv();
+void v14__5ActorFv();
+void v16__5ActorFv();
+void v17__5ActorFiPf();
+void v18__5ActorFiPf();
+void fn_801D0ECC();
+void fn_801CECEC();
+void fn_801CEB78();
+void fn_801CE9F8();
+void fn_801CE98C();
+void fn_801CE928();
+void fn_801CE924();
+void fn_801CE920();
+void fn_801CE91C();
+void fn_801CE918();
+void fn_801CE914();
+void fn_801CE694();
+void fn_801CE594();
+void ItemBase_SetVelocityFromDirection();
+void fn_801CE4E4();
+void fn_801CE120();
+void fn_801CE0A4();
+void fn_801CE00C();
+void* fn_80212E3C(void* this_, s16 freeFlag);
+void fn_80212FF4(void* this_);
+void fn_80213050(void* this_);
+void fn_80213AAC(char* p);
+void fn_802132FC(char* p);
+void Arij_DrawSprite(char* p);
+void Arij_UpdateState(char* p);
+}
+void* lbl_804A6340[] = {
+    0,
+    0,
+    (void*)fn_80212E3C,
+    (void*)fn_80213AAC,
+    (void*)v02__5ActorFv,
+    (void*)fn_801CDD58,
+    (void*)v04__5ActorFv,
+    (void*)v05__5ActorFv,
+    (void*)Arij_DrawSprite,
+    (void*)fn_80212FF4,
+    (void*)v08__5ActorFv,
+    (void*)v09__5ActorFv,
+    (void*)v10__5ActorFUlUl,
+    (void*)v11__5ActorFv,
+    (void*)v12__5ActorFv,
+    (void*)v13__5ActorFv,
+    (void*)v14__5ActorFv,
+    (void*)fn_80213050,
+    (void*)v16__5ActorFv,
+    (void*)v17__5ActorFiPf,
+    (void*)v18__5ActorFiPf,
+    (void*)fn_801D0ECC,
+    (void*)fn_801CECEC,
+    (void*)fn_801CEB78,
+    (void*)fn_801CE9F8,
+    (void*)fn_801CE98C,
+    (void*)fn_801CE928,
+    (void*)fn_801CE924,
+    (void*)fn_801CE920,
+    (void*)fn_801CE91C,
+    (void*)fn_801CE918,
+    (void*)fn_801CE914,
+    (void*)fn_801CE694,
+    (void*)fn_801CE594,
+    (void*)ItemBase_SetVelocityFromDirection,
+    (void*)fn_801CE4E4,
+    (void*)Arij_UpdateState,
+    (void*)fn_802132FC,
+    (void*)fn_801CE120,
+    (void*)fn_801CE0A4,
+    (void*)fn_801CE00C,
+};
+
 // ---- fn_80212E3C_dtor.cpp ----
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 #ifndef dtor_80084580
 #define dtor_80084580(p) (::operator delete(p))
 #endif
-extern void* lbl_804A6340[];
 extern void* lbl_804A4808[];
 extern void* lbl_8049CC34[];
 
@@ -54,7 +141,6 @@ extern "C" void fn_80212ECC(void* this_) {
 }
 
 // ---- fn_80212F14.cpp ----
-extern "C" void Arij_SetState(char* this_, s32 state);
 
 // fn_80212F14(this) - sibling of fn_80212ECC: same flag-bit-17 gate,
 // but the "not yet in this state" target is state 1 (this->0x248==1
@@ -70,66 +156,6 @@ extern "C" void fn_80212F14(void* this_) {
     }
 }
 
-// ---- fn_80212FF4.cpp ----
-extern "C" void* GetActorPool();
-extern "C" void* ActorPool_GetByHandle(void* base, s32 id);
-extern "C" void fn_80210D90(void* companion);
-extern "C" void v07__5ActorFv(void* this_);
-
-extern "C" void fn_80212FF4(void* this_) {
-    s32 id = *(s32*)((char*)this_ + 0x90);
-    if (id >= 0) {
-        void* base = GetActorPool();
-        void* found = ActorPool_GetByHandle(base, id);
-        if (found != 0) {
-            fn_80210D90(found);
-        }
-    }
-    v07__5ActorFv(this_);
-}
-
-// ---- fn_80213050.cpp ----
-extern "C" void Arij_SetState(char* this_, s32 state);
-
-// fn_80213050(this) - a 3-condition gate on the same RUSA-repel state
-// machine as fn_80212ECC/fn_80212F14: if this->0xd4==1 AND
-// this->0x248!=0 AND flag bit 17 of this->0x230 is clear, transitions
-// to state 4 via Arij_SetState.
-extern "C" void fn_80213050(void* this_) {
-    u8 flag = *(u8*)((char*)this_ + 0xd4);
-    if (flag != 1) {
-        return;
-    }
-    if (*(s32*)((char*)this_ + 0x248) == 0) {
-        return;
-    }
-    s32 flags = *(s32*)((char*)this_ + 0x230);
-    if (flags & 0x4000) {
-        return;
-    }
-    Arij_SetState((char*)this_, 4);
-}
-
-// ---- Arij_ctor_80213BA0.cpp ----
-extern "C" void __construct_array(void* ptr, void* ctor, void* dtor, u32 size, u32 n);
-extern "C" void* fn_801D0F40(void* this_);
-extern void* lbl_804A6340[];
-
-extern "C" void* fn_80213BA0(void* this_) {
-    fn_801D0F40(this_);
-    *(void**)this_ = lbl_804A6340;
-    return this_;
-}
-
-
-extern const f32 lbl_8053FB48;
-extern const f32 lbl_8053FB4C;
-extern const f32 lbl_8053FB54;
-extern const f32 lbl_8053FB58;
-extern const f32 lbl_8053FB5C;
-extern const f32 lbl_8053FB60;
-extern const f32 lbl_8053FB78;
-extern void* lbl_804A6330[];
 extern "C" void ItemBase_Init(void* this_);
 extern "C" void AnmSeqCtrl_SetSequenceTable(void* obj, void* tbl, s32 n);
 extern "C" void AnmSeqCtrl_SetSeq(void* obj, s32 a, s32 b, s32 c);
@@ -165,122 +191,61 @@ enum ArijState {
 };
 
 extern "C" void fn_80212F5C(char* p) {
-    AF32(0x10) = AF32(0x10) - lbl_8053FB48;
+    AF32(0x10) = AF32(0x10) - 1.0f;
     AF32(0x24) = AF32(0xc);
     AF32(0x28) = AF32(0x10);
     AF32(0x2c) = AF32(0x14);
     AS32(0x230) |= 0x2200;
     AS32(0x108) = 1000;
     AS32(0x244) = AS32(0x108);
-    AF32(0x54) = lbl_8053FB4C;
-    AF32(0x58) = lbl_8053FB4C;
-    AF32(0x5c) = lbl_8053FB4C;
+    AF32(0x54) = 1.4f;
+    AF32(0x58) = 1.4f;
+    AF32(0x5c) = 1.4f;
     AF32(0x70) = AF32(0x70) * AF32(0x54);
     AF32(0x78) = AF32(0x78) * AF32(0x54);
     AF32(0x74) = AF32(0x74) * AF32(0x58);
     AF32(0x7c) = AF32(0x7c) * AF32(0x58);
 }
 
-extern "C" void fn_80213AAC(char* p) {
-    ItemBase_Init(p);
-    AF32(0x60) = lbl_8053FB48;
-    AF32(0x64) = lbl_8053FB48;
-    AF32(0x68) = lbl_8053FB58;
-    AF32(0x6c) = lbl_8053FB58;
-    AF32(0x70) = lbl_8053FB60;
-    AF32(0x74) = lbl_8053FB60;
-    AF32(0x78) = lbl_8053FB5C;
-    AF32(0x7c) = lbl_8053FB5C;
-    AF32(0x80) = lbl_8053FB48;
-    AF32(0x84) = lbl_8053FB48;
-    AF32(0x88) = lbl_8053FB58;
-    AF32(0x8c) = lbl_8053FB58;
-    AS32(0xb0) = 0;
-    AS32(0x98) = 2;
-    AS32(0x230) |= 0x80;
-    AF32(0x10) = AF32(0x10) - lbl_8053FB78;
-    AF32(0x24) = AF32(0xc);
-    AF32(0x28) = AF32(0x10);
-    AF32(0x2c) = AF32(0x14);
-    AS32(0x248) = 0;
-    AS32(0x24c) = 0;
-    AS32(0x250) = -1;
-    AF32(0x254) = lbl_8053FB54;
-    AF32(0x258) = lbl_8053FB54;
-    AnmSeqCtrl_SetSequenceTable(p + 0x270, lbl_804A6330, 4);
-    AnmSeqCtrl_SetSeq(p + 0x270, 1, 2, 0);
-}
+// ---- fn_80212FF4.cpp ----
+extern "C" void* GetActorPool();
+extern "C" void* ActorPool_GetByHandle(void* base, s32 id);
+extern "C" void fn_80210D90(void* companion);
+extern "C" void v07__5ActorFv(void* this_);
 
-extern "C" u8 AnmSeqCtrl_IsEndPass(void* obj);
-extern "C" void Actor_PlaySound(void* this_, s32 id, s32 c);
-extern "C" void fn_801CE4BC(void* this_);
-
-inline void arijSetBox(char* p, f32 a, f32 b, f32 c, f32 d) {
-    AF32(0x60) = a;
-    AF32(0x64) = b;
-    AF32(0x68) = c;
-    AF32(0x6c) = d;
-}
-
-inline void arijSetBoxS(char* p, f32 sx, f32 sy) {
-    arijSetBox(p, lbl_8053FB60 * sx, lbl_8053FB60 * sy, lbl_8053FB5C * sx, lbl_8053FB5C * sy);
-}
-
-#pragma opt_propagation off
-extern "C" void fn_802132FC(char* p) {
-    if (AS32(0x248) == 4 && AS32(0x278) == 1 && AnmSeqCtrl_IsEndPass(p + 0x270)) {
-        Actor_PlaySound(p, 0x50035, 0);
-    }
-    fn_801CE4BC(p);
-    switch (AS32(0x248)) {
-    case 3:
-    case 6:
-        switch (AS32(0x280)) {
-        case 0:
-            arijSetBox(p, lbl_8053FB48, lbl_8053FB48, lbl_8053FB58, lbl_8053FB58);
-            break;
-        default:
-            {
-            f32 b;
-            f32 a;
-            f32 far;
-            f32 c;
-            f32 d;
-            f32 sx;
-            f32 sy;
-            sx = AF32(0x54);
-            sy = AF32(0x58);
-            b = lbl_8053FB60 * sy;
-            a = lbl_8053FB60 * sx;
-            far = lbl_8053FB5C;
-            d = far * sy;
-            c = far * sx;
-            AF32(0x60) = a;
-            AF32(0x64) = b;
-            AF32(0x68) = c;
-            AF32(0x6c) = d;
-            }
-            break;
+extern "C" void fn_80212FF4(void* this_) {
+    s32 id = *(s32*)((char*)this_ + 0x90);
+    if (id >= 0) {
+        void* base = GetActorPool();
+        void* found = ActorPool_GetByHandle(base, id);
+        if (found != 0) {
+            fn_80210D90(found);
         }
-        if (AS32(0x248) == 0) {
-            AS32(0xb0) = 0;
-        } else if (AF32(0x68) - AF32(0x60) > lbl_8053FB54 && AF32(0x6c) - AF32(0x64) > lbl_8053FB54) {
-            if (AS32(0x230) & 0x2000) {
-                AS32(0xb0) = 0x40004;
-            } else {
-                AS32(0xb0) = 0x11101;
-            }
-        } else {
-            if (AS32(0x230) & 0x2000) {
-                AS32(0xb0) = 0;
-            } else {
-                AS32(0xb0) = 0x1000;
-            }
-        }
-        break;
     }
+    v07__5ActorFv(this_);
 }
-#pragma opt_propagation reset
+
+// ---- fn_80213050.cpp ----
+
+// fn_80213050(this) - a 3-condition gate on the same RUSA-repel state
+// machine as fn_80212ECC/fn_80212F14: if this->0xd4==1 AND
+// this->0x248!=0 AND flag bit 17 of this->0x230 is clear, transitions
+// to state 4 via Arij_SetState.
+extern "C" void fn_80213050(void* this_) {
+    u8 flag = *(u8*)((char*)this_ + 0xd4);
+    if (flag != 1) {
+        return;
+    }
+    if (*(s32*)((char*)this_ + 0x248) == 0) {
+        return;
+    }
+    s32 flags = *(s32*)((char*)this_ + 0x230);
+    if (flags & 0x4000) {
+        return;
+    }
+    Arij_SetState((char*)this_, 4);
+}
+
 struct ArijDrawParam {
     ArijDrawParam() : m40(-1), m44(-1) {
         for (u8 i = 0; i < 16; i++) {
@@ -328,7 +293,6 @@ struct ArijResMgr {
     virtual void v3();
     virtual void* get(u32 type, const char* name);
 };
-extern const f32 lbl_8053FB50;
 extern const char sArijEnemySpriteFile[];
 extern char* gGameContext;
 extern void* gGraphicsMgr;
@@ -351,33 +315,33 @@ extern "C" void Arij_DrawSprite(char* p) {
             ArijDrawParam drawParams;
             f32 scaleMatrix[3][4];
             drawParams.reset();
-            scaleMatrix[0][3] = lbl_8053FB54;
-            scaleMatrix[1][3] = lbl_8053FB54;
-            scaleMatrix[2][3] = lbl_8053FB54;
+            scaleMatrix[0][3] = 0.0f;
+            scaleMatrix[1][3] = 0.0f;
+            scaleMatrix[2][3] = 0.0f;
             f32 scaleY, scaleZ;
             scaleZ = AF32(0x5c);
             scaleY = AF32(ARIJ_SCALE_Y);
             scaleMatrix[0][0] = AF32(ARIJ_SCALE_X);
-            scaleMatrix[0][1] = lbl_8053FB54;
-            scaleMatrix[0][2] = lbl_8053FB54;
-            scaleMatrix[1][0] = lbl_8053FB54;
+            scaleMatrix[0][1] = 0.0f;
+            scaleMatrix[0][2] = 0.0f;
+            scaleMatrix[1][0] = 0.0f;
             scaleMatrix[1][1] = scaleY;
-            scaleMatrix[1][2] = lbl_8053FB54;
-            scaleMatrix[2][0] = lbl_8053FB54;
-            scaleMatrix[2][1] = lbl_8053FB54;
+            scaleMatrix[1][2] = 0.0f;
+            scaleMatrix[2][0] = 0.0f;
+            scaleMatrix[2][1] = 0.0f;
             scaleMatrix[2][2] = scaleZ;
             drawParams.mMtx = scaleMatrix;
             if (AS32(ARIJ_FLAGS) & ARIJ_FLAG_GBA) {
                 if (AS32(4) < 8) {
                     void* spriteTable = (*(ArijResMgr**)(gGameContext + GAME_UI_ARCHIVE))->get('SOB ', sArijEnemySpriteFile);
-                    Map_DrawSpriteFrame(*(void**)((char*)gGraphicsMgr + 0x20), p + 0xc, spriteTable, lbl_8053FB48, lbl_8053FB48, spriteId, &drawParams);
+                    Map_DrawSpriteFrame(*(void**)((char*)gGraphicsMgr + 0x20), p + 0xc, spriteTable, 1.0f, 1.0f, spriteId, &drawParams);
                 }
             } else {
                 s32 drawMode = -1;
-                if (AF32(0x14) > lbl_8053FB54) {
+                if (AF32(0x14) > 0.0f) {
                     drawMode = 7;
                 }
-                Actor_DrawSprite(p, sArijEnemySpriteFile, spriteId, &drawParams, lbl_8053FB48, lbl_8053FB48, drawMode);
+                Actor_DrawSprite(p, sArijEnemySpriteFile, spriteId, &drawParams, 1.0f, 1.0f, drawMode);
             }
             break;
         }
@@ -385,6 +349,72 @@ extern "C" void Arij_DrawSprite(char* p) {
     }
 }
 
+extern "C" u8 AnmSeqCtrl_IsEndPass(void* obj);
+extern "C" void Actor_PlaySound(void* this_, s32 id, s32 c);
+extern "C" void fn_801CE4BC(void* this_);
+
+inline void arijSetBox(char* p, f32 a, f32 b, f32 c, f32 d) {
+    AF32(0x60) = a;
+    AF32(0x64) = b;
+    AF32(0x68) = c;
+    AF32(0x6c) = d;
+}
+
+#pragma opt_propagation off
+extern "C" void fn_802132FC(char* p) {
+    if (AS32(0x248) == 4 && AS32(0x278) == 1 && AnmSeqCtrl_IsEndPass(p + 0x270)) {
+        Actor_PlaySound(p, 0x50035, 0);
+    }
+    fn_801CE4BC(p);
+    switch (AS32(0x248)) {
+    case 3:
+    case 6:
+        switch (AS32(0x280)) {
+        case 0:
+            arijSetBox(p, 1.0f, 1.0f, -1.0f, -1.0f);
+            break;
+        default:
+            {
+            f32 b;
+            f32 a;
+            f32 far;
+            f32 c;
+            f32 d;
+            f32 sx;
+            f32 sy;
+            sx = AF32(0x54);
+            sy = AF32(0x58);
+            far = 8.0f;
+            b = -8.0f * sy;
+            a = -8.0f * sx;
+            d = far * sy;
+            c = far * sx;
+            AF32(0x60) = a;
+            AF32(0x64) = b;
+            AF32(0x68) = c;
+            AF32(0x6c) = d;
+            }
+            break;
+        }
+        if (AS32(0x248) == 0) {
+            AS32(0xb0) = 0;
+        } else if (AF32(0x68) - AF32(0x60) > 0.0f && AF32(0x6c) - AF32(0x64) > 0.0f) {
+            if (AS32(0x230) & 0x2000) {
+                AS32(0xb0) = 0x40004;
+            } else {
+                AS32(0xb0) = 0x11101;
+            }
+        } else {
+            if (AS32(0x230) & 0x2000) {
+                AS32(0xb0) = 0;
+            } else {
+                AS32(0xb0) = 0x1000;
+            }
+        }
+        break;
+    }
+}
+#pragma opt_propagation reset
 struct ArijRGBA { u8 r, g, b, a; };
 extern "C" s32 RandomInt(s32 n);
 extern "C" u8 fn_801F2B20(void* this_, s32 a);
@@ -392,12 +422,10 @@ extern "C" u8 AnmSeqCtrl_IsEndStop(void* obj);
 extern "C" u8 ItemBase_ShootAtNearestPlayer(void* this_, u32 type, f32 a, f32 b);
 extern "C" void fn_801D22A0(void* obj, s32 a, s32 b);
 extern "C" char* SpawnParticleEffect(u32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern const f32 lbl_8053FB64;
-extern const f32 lbl_8053FB68;
 class J3DFrameCtrl { public: BOOL checkPass(f32); };
 
 static inline void arijSpawnDust(char* p) {
-    char* e = SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053FB48, 0x1da, 0, 0, 0, 0, 1);
+    char* e = SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 1.0f, 0x1da, 0, 0, 0, 0, 1);
     if (e != NULL) {
         *(f32*)(e + 0x98) = AF32(0x54);
         *(f32*)(e + 0x9c) = AF32(0x58);
@@ -462,7 +490,7 @@ extern "C" void Arij_UpdateState(char* p) {
         } else if (AS32(ARIJ_TIMER) > 1) {
             // Fire two frames before the attack animation's end frame.
             if (((J3DFrameCtrl*)(p + 0x294))->checkPass(AS32(0x27c) - 2) &&
-                ItemBase_ShootAtNearestPlayer(p, 'ARSH', lbl_8053FB64, lbl_8053FB68)) {
+                ItemBase_ShootAtNearestPlayer(p, 'ARSH', 1.5f, 300.0f)) {
                 Actor_PlaySound(p, 0x50031, 0);
             }
             if (AnmSeqCtrl_IsEndStop(p + ARIJ_ANIM)) {
@@ -496,10 +524,10 @@ extern "C" void Arij_SetState(char* p, s32 state) {
         if (state == ARIJ_STATE_HIDDEN) {
             AS32(ARIJ_FLAGS) &= ~ARIJ_FLAG_RETREAT;
         }
-        arijSetBox(p, lbl_8053FB48, lbl_8053FB48, lbl_8053FB58, lbl_8053FB58);
+        arijSetBox(p, 1.0f, 1.0f, -1.0f, -1.0f);
         break;
     case ARIJ_STATE_WAIT:
-        arijSetBox(p, lbl_8053FB48, lbl_8053FB48, lbl_8053FB58, lbl_8053FB58);
+        arijSetBox(p, 1.0f, 1.0f, -1.0f, -1.0f);
         if (AS32(ARIJ_STATE) == ARIJ_STATE_HIDDEN || AS32(ARIJ_STATE) == ARIJ_STATE_IDLE) {
             AS32(ARIJ_WAIT) = RandomInt(21) + 10;
         } else {
@@ -507,7 +535,7 @@ extern "C" void Arij_SetState(char* p, s32 state) {
         }
         break;
     case ARIJ_STATE_EMERGE:
-        arijSetBox(p, lbl_8053FB48, lbl_8053FB48, lbl_8053FB58, lbl_8053FB58);
+        arijSetBox(p, 1.0f, 1.0f, -1.0f, -1.0f);
         AnmSeqCtrl_SetSeq(p + ARIJ_ANIM, 0, 0, 0);
         arijSpawnDust(p);
         Actor_PlaySound(p, 0x50033, 0);
@@ -523,9 +551,9 @@ extern "C" void Arij_SetState(char* p, s32 state) {
         f32 sy;
         sx = AF32(ARIJ_SCALE_X);
         sy = AF32(ARIJ_SCALE_Y);
-        top = lbl_8053FB60 * sy;
-        left = lbl_8053FB60 * sx;
-        farScale = lbl_8053FB5C;
+        top = -8.0f * sy;
+        left = -8.0f * sx;
+        farScale = 8.0f;
         bottom = farScale * sy;
         right = farScale * sx;
         AF32(ARIJ_BOX_X0) = left;
@@ -549,9 +577,9 @@ extern "C" void Arij_SetState(char* p, s32 state) {
         f32 sy;
         sx = AF32(ARIJ_SCALE_X);
         sy = AF32(ARIJ_SCALE_Y);
-        top = lbl_8053FB60 * sy;
-        left = lbl_8053FB60 * sx;
-        farScale = lbl_8053FB5C;
+        top = -8.0f * sy;
+        left = -8.0f * sx;
+        farScale = 8.0f;
         bottom = farScale * sy;
         right = farScale * sx;
         AF32(ARIJ_BOX_X0) = left;
@@ -573,9 +601,9 @@ extern "C" void Arij_SetState(char* p, s32 state) {
         f32 sy;
         sx = AF32(ARIJ_SCALE_X);
         sy = AF32(ARIJ_SCALE_Y);
-        top = lbl_8053FB60 * sy;
-        left = lbl_8053FB60 * sx;
-        farScale = lbl_8053FB5C;
+        top = -8.0f * sy;
+        left = -8.0f * sx;
+        farScale = 8.0f;
         bottom = farScale * sy;
         right = farScale * sx;
         AF32(ARIJ_BOX_X0) = left;
@@ -591,8 +619,8 @@ extern "C" void Arij_SetState(char* p, s32 state) {
     AS32(ARIJ_STATE) = state;
     if (AS32(ARIJ_STATE) == ARIJ_STATE_HIDDEN) {
         AS32(ARIJ_HIT_MASK) = 0;
-    } else if (AF32(ARIJ_BOX_X1) - AF32(ARIJ_BOX_X0) > lbl_8053FB54 &&
-               AF32(ARIJ_BOX_Y1) - AF32(ARIJ_BOX_Y0) > lbl_8053FB54) {
+    } else if (AF32(ARIJ_BOX_X1) - AF32(ARIJ_BOX_X0) > 0.0f &&
+               AF32(ARIJ_BOX_Y1) - AF32(ARIJ_BOX_Y0) > 0.0f) {
         if (AS32(ARIJ_FLAGS) & ARIJ_FLAG_GBA) {
             AS32(ARIJ_HIT_MASK) = 0x40004;
         } else {
@@ -607,4 +635,45 @@ extern "C" void Arij_SetState(char* p, s32 state) {
     }
 }
 #pragma opt_propagation reset
+
+extern "C" void fn_80213AAC(char* p) {
+    ItemBase_Init(p);
+    AF32(0x60) = 1.0f;
+    AF32(0x64) = 1.0f;
+    AF32(0x68) = -1.0f;
+    AF32(0x6c) = -1.0f;
+    AF32(0x70) = -8.0f;
+    AF32(0x74) = -8.0f;
+    AF32(0x78) = 8.0f;
+    AF32(0x7c) = 8.0f;
+    AF32(0x80) = 1.0f;
+    AF32(0x84) = 1.0f;
+    AF32(0x88) = -1.0f;
+    AF32(0x8c) = -1.0f;
+    AS32(0xb0) = 0;
+    AS32(0x98) = 2;
+    AS32(0x230) |= 0x80;
+    AF32(0x10) = AF32(0x10) - 2.0f;
+    AF32(0x24) = AF32(0xc);
+    AF32(0x28) = AF32(0x10);
+    AF32(0x2c) = AF32(0x14);
+    AS32(0x248) = 0;
+    AS32(0x24c) = 0;
+    AS32(0x250) = -1;
+    AF32(0x254) = 0.0f;
+    AF32(0x258) = 0.0f;
+    AnmSeqCtrl_SetSequenceTable(p + 0x270, lbl_804A6330, 4);
+    AnmSeqCtrl_SetSeq(p + 0x270, 1, 2, 0);
+}
+
+// ---- Arij_ctor_80213BA0.cpp ----
+extern "C" void* fn_801D0F40(void* this_);
+
+extern "C" void* fn_80213BA0(void* this_) {
+    fn_801D0F40(this_);
+    *(void**)this_ = lbl_804A6340;
+    return this_;
+}
+
+
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

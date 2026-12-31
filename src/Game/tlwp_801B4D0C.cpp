@@ -387,10 +387,10 @@ s32 Talk_GetRequestingPlayer(s32);
 u8 fn_802300EC(s32);
 u8 Msg_OpenMessage(s32, s32, s32, s32, JGeometry::TVec3f, s32);
 void PlayerMgr_OfferInteraction(s32, s32, s32, s32, s32);
-u8 Msg_StepMessageWindow(s32);
-void fn_80384C58(s32, s32);
+u8 Talk_PollMessageDone(s32);
+void Talk_TryEndInteraction(s32, s32);
 s32 fn_8037EFB4(s32);
-void fn_80230534(s32);
+void Players_SetAllHoldMode(s32);
 s32 Game_CountActivePlayers(void*);
 void* GetActorPool();
 s32 fn_801F68E0(void*);
@@ -481,14 +481,14 @@ extern "C" void fn_801B56A0(char* p) {
         *(s32*)(p + 0x230) = 2;
     case 2:
         PlayerMgr_OfferInteraction(*(s32*)(p + 0x244), *(s32*)(p + 4), *(s32*)(p + 0x198), 0, 0);
-        if (Msg_StepMessageWindow(*(s32*)(p + 0x244))) {
-            fn_80384C58(*(s32*)(p + 0x244), *(s32*)(p + 0x198));
+        if (Talk_PollMessageDone(*(s32*)(p + 0x244))) {
+            Talk_TryEndInteraction(*(s32*)(p + 0x244), *(s32*)(p + 0x198));
             switch (fn_8037EFB4(*(s32*)(p + 0x244))) {
             case 0:
                 *(s32*)(p + 0x230) = 4;
                 break;
             case 1:
-                fn_80230534(0);
+                Players_SetAllHoldMode(0);
                 *(s32*)(p + 0x230) = 3;
                 break;
             }
@@ -617,4 +617,6 @@ extern "C" void fn_801B56A0(char* p) {
     }
 }
 #pragma opt_dead_assignments reset
+
+// Initialize each of the nine shared JAS pools once and register its destructor.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

@@ -38,43 +38,21 @@ extern "C" void v01__5ActorFv(void* this_);
 extern "C" void fn_801D267C(void* anim);
 extern "C" void AnmSeqCtrl_SetSequenceTable(void* obj, void* tbl, s32 n);
 extern "C" void AnmSeqCtrl_SetSeq(void* obj, s32 a, s32 b, s32 c);
-extern "C" void fn_801D1F14(void* obj, f32 f);
-extern "C" BOOL fn_8010B40C(char* this_, s32 state);
+extern "C" void AnmSeqCtrl_SetFrame(void* obj, f32 f);
+extern "C" BOOL Icicle_SetState(char* this_, s32 state);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
 extern "C" s32 GetPlayerRoom(s32 player);
 extern "C" void Area_TvToGbaPos(JGeometry::TVec3<f32>* in, JGeometry::TVec3<f32>* out);
 extern "C" u16 getMapTileId(JGeometry::TVec3<f32>* pos, s32 room);
 extern const f32 lbl_8053C45C;
 extern const f32 lbl_8053C460;
-extern const f32 lbl_8053C470;
-extern const f32 lbl_8053C478;
-extern const f32 lbl_8053C47C;
+extern const f32 sIcicleZero;
+extern const f32 sIcicleFullScale;
+extern const f32 sIcicleRegrowOffsetY;
 extern const f32 lbl_8053C488;
 extern u8 lbl_80539EE0[8];
 
-enum IcicleState {
-    ICICLE_STATE_HANGING = 0,
-    ICICLE_STATE_FALLING = 1,
-    ICICLE_STATE_DESTROYED = 2, // hit before it landed
-    ICICLE_STATE_SHATTERING = 3,
-    ICICLE_STATE_GONE = 4, // hidden, waiting to regrow
-    ICICLE_STATE_REGROWING = 5
-};
-
-struct IcicleActor {
-    /* 0x000 */ u8 pad000[0x54];
-    /* 0x054 */ JGeometry::TVec3<f32> mScale;
-    /* 0x060 */ u8 pad060[0x11d - 0x60];
-    /* 0x11D */ u8 mVisible;
-    /* 0x11E */ u8 pad11E[0x230 - 0x11e];
-    /* 0x230 */ s32 mState;
-    /* 0x234 */ s32 mStateTimer;
-    /* 0x238 */ s32 mRegrowTimer;
-    /* 0x23C */ f32 mFallTime;
-    /* 0x240 */ f32 mGrowth; // 0 = nothing, 1 = full size
-    /* 0x244 */ u8 mAnmSeqCtrl[0x10];
-    /* 0x254 */ s32 mAnimFrame; // the sequence's current sprite frame
-};
+#include "Game/Icicle.h"
 
 struct IcclVT {
     virtual void v00();
@@ -99,7 +77,7 @@ extern "C" void* fn_8010C00C(char* p) {
     *(s32*)(p + 0x230) = 0;
     *(s32*)(p + 0x234) = 0;
     *(s32*)(p + 0x238) = 0;
-    *(f32*)(p + 0x240) = lbl_8053C478;
+    *(f32*)(p + 0x240) = sIcicleFullScale;
     fn_801D267C(p + 0x244);
     *(s32*)(p + 0x27c) = 0;
     return p;
@@ -109,22 +87,22 @@ extern "C" void fn_8010BEB8(char* p) {
     v01__5ActorFv(p);
     *(f32*)(p + 0x60) = lbl_8053C488;
     *(f32*)(p + 0x64) = lbl_8053C488;
-    *(f32*)(p + 0x68) = lbl_8053C47C;
-    *(f32*)(p + 0x6c) = lbl_8053C47C;
+    *(f32*)(p + 0x68) = sIcicleRegrowOffsetY;
+    *(f32*)(p + 0x6c) = sIcicleRegrowOffsetY;
     *(f32*)(p + 0x70) = lbl_8053C488;
     *(f32*)(p + 0x74) = lbl_8053C488;
-    *(f32*)(p + 0x78) = lbl_8053C47C;
-    *(f32*)(p + 0x7c) = lbl_8053C47C;
+    *(f32*)(p + 0x78) = sIcicleRegrowOffsetY;
+    *(f32*)(p + 0x7c) = sIcicleRegrowOffsetY;
     *(f32*)(p + 0x80) = lbl_8053C488;
     *(f32*)(p + 0x84) = lbl_8053C488;
-    *(f32*)(p + 0x88) = lbl_8053C47C;
-    *(f32*)(p + 0x8c) = lbl_8053C47C;
+    *(f32*)(p + 0x88) = sIcicleRegrowOffsetY;
+    *(f32*)(p + 0x8c) = sIcicleRegrowOffsetY;
     AnmSeqCtrl_SetSequenceTable(p + 0x244, lbl_80539EE0, 2);
     AnmSeqCtrl_SetSeq(p + 0x244, 0, 2, 0);
-    fn_801D1F14(p + 0x244, lbl_8053C470);
+    AnmSeqCtrl_SetFrame(p + 0x244, sIcicleZero);
     if (((IcclVT*)p)->v13() > 0) {
         *(u8*)(p + 0x11d) = 0;
-        fn_8010B40C(p, 5);
+        Icicle_SetState(p, 5);
     }
 }
 
@@ -163,58 +141,59 @@ extern "C" void Actor_PlaySound(void* this_, s32 id, s32 c);
 extern "C" char* GetParticleSystem();
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* em);
 extern "C" void* SpawnParticleEffect(u32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern const f32 lbl_8053C474;
+extern const f32 sIcicleDestroyEffectScale;
 
-extern "C" BOOL fn_8010B40C(char* p, s32 state) {
+// Start the new icicle state and reset its animation frame and state timer.
+extern "C" BOOL Icicle_SetState(char* icicle, s32 state) {
     switch (state) {
-    case 0:
+    case ICICLE_STATE_HANGING:
         break;
-    case 1:
-        *(f32*)(p + 0x23c) = lbl_8053C470;
-        Actor_PlaySound(p, 0x3007c, 0);
+    case ICICLE_STATE_FALLING:
+        ((IcicleActor*)icicle)->mFallTime = sIcicleZero;
+        Actor_PlaySound(icicle, ICICLE_SOUND_FALL, 0);
         break;
-    case 2:
-        if (*(void**)(p + 0x100) != NULL) {
-            void* mgr = *(void**)(GetParticleSystem() + 0xc);
-            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, *(void**)(p + 0x100));
-            *(void**)(p + 0x100) = NULL;
+    case ICICLE_STATE_DESTROYED:
+        if (((IcicleActor*)icicle)->mEmitters[0] != NULL) {
+            void* emitterManager = *(void**)(GetParticleSystem() + 0xc);
+            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(emitterManager, ((IcicleActor*)icicle)->mEmitters[0]);
+            ((IcicleActor*)icicle)->mEmitters[0] = NULL;
         }
-        if (*(void**)(p + 0x104) != NULL) {
-            void* mgr = *(void**)(GetParticleSystem() + 0xc);
-            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, *(void**)(p + 0x104));
-            *(void**)(p + 0x104) = NULL;
+        if (((IcicleActor*)icicle)->mEmitters[1] != NULL) {
+            void* emitterManager = *(void**)(GetParticleSystem() + 0xc);
+            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(emitterManager, ((IcicleActor*)icicle)->mEmitters[1]);
+            ((IcicleActor*)icicle)->mEmitters[1] = NULL;
         }
-        if (*(s32*)(p + 4) == 0) {
-            SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053C474, 0x28d, 0, 0, 0, 0, 1);
-            *(void**)(p + 0x27c) = SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053C474, 0x28e, 0, 0, 0, 0, 1);
+        if (((IcicleActor*)icicle)->mRoom == 0) {
+            SpawnParticleEffect((u32)((IcicleActor*)icicle)->mRoom, icicle + 0xc, sIcicleDestroyEffectScale, ICICLE_EFFECT_DESTROY_A, 0, 0, 0, 0, 1);
+            ((IcicleActor*)icicle)->mDestroyEmitter = SpawnParticleEffect((u32)((IcicleActor*)icicle)->mRoom, icicle + 0xc, sIcicleDestroyEffectScale, ICICLE_EFFECT_DESTROY_B, 0, 0, 0, 0, 1);
         }
-        *(f32*)(p + 0x23c) = lbl_8053C470;
-        Actor_PlaySound(p, 0x30061, 0);
+        ((IcicleActor*)icicle)->mFallTime = sIcicleZero;
+        Actor_PlaySound(icicle, ICICLE_SOUND_DESTROY, 0);
         break;
-    case 3:
-        SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053C478, 0x28b, 0, 0, 0, 0, 1);
-        SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053C478, 0x28c, 0, 0, 0, 0, 1);
-        AnmSeqCtrl_SetSeq(p + 0x244, 1, 0, 0);
-        *(f32*)(p + 0x23c) = lbl_8053C470;
-        Actor_PlaySound(p, 0x3007d, 0);
+    case ICICLE_STATE_SHATTERING:
+        SpawnParticleEffect((u32)((IcicleActor*)icicle)->mRoom, icicle + 0xc, sIcicleFullScale, ICICLE_EFFECT_SHATTER_A, 0, 0, 0, 0, 1);
+        SpawnParticleEffect((u32)((IcicleActor*)icicle)->mRoom, icicle + 0xc, sIcicleFullScale, ICICLE_EFFECT_SHATTER_B, 0, 0, 0, 0, 1);
+        AnmSeqCtrl_SetSeq(icicle + 0x244, 1, 0, 0);
+        ((IcicleActor*)icicle)->mFallTime = sIcicleZero;
+        Actor_PlaySound(icicle, ICICLE_SOUND_SHATTER, 0);
         break;
-    case 4:
-        *(u8*)(p + 0x11d) = 0;
-        *(f32*)(p + 0x240) = lbl_8053C470;
-        AnmSeqCtrl_SetSeq(p + 0x244, 0, 2, 0);
-        *(f32*)(p + 0xc) = *(f32*)(p + 0x24);
-        *(f32*)(p + 0x10) = *(f32*)(p + 0x28);
-        *(f32*)(p + 0x14) = *(f32*)(p + 0x2c);
-        *(f32*)(p + 0x10) = *(f32*)(p + 0x28) - lbl_8053C47C;
+    case ICICLE_STATE_GONE:
+        ((IcicleActor*)icicle)->mVisible = 0;
+        ((IcicleActor*)icicle)->mGrowth = sIcicleZero;
+        AnmSeqCtrl_SetSeq(icicle + 0x244, 0, 2, 0);
+        ((IcicleActor*)icicle)->mPos.x = ((IcicleActor*)icicle)->mHomePos.x;
+        ((IcicleActor*)icicle)->mPos.y = ((IcicleActor*)icicle)->mHomePos.y;
+        ((IcicleActor*)icicle)->mPos.z = ((IcicleActor*)icicle)->mHomePos.z;
+        ((IcicleActor*)icicle)->mPos.y = ((IcicleActor*)icicle)->mHomePos.y - sIcicleRegrowOffsetY;
         break;
-    case 5:
-        *(s32*)(p + 0xd8) = 0;
-        *(s32*)(p + 0x238) = 0;
+    case ICICLE_STATE_REGROWING:
+        ((IcicleActor*)icicle)->mHitTimer = 0;
+        ((IcicleActor*)icicle)->mRegrowTimer = 0;
         break;
     }
-    fn_801D1F14(p + 0x244, lbl_8053C470);
-    *(s32*)(p + 0x230) = state;
-    *(s32*)(p + 0x234) = 0;
+    AnmSeqCtrl_SetFrame(icicle + 0x244, sIcicleZero);
+    ((IcicleActor*)icicle)->mState = state;
+    ((IcicleActor*)icicle)->mStateTimer = 0;
     return TRUE;
 }
 
@@ -270,20 +249,20 @@ extern "C" void Icicle_Draw(IcicleActor* icicle) {
     f32 scaleMtx[3][4];
     drawParam.reset();
     if (icicle->mState == ICICLE_STATE_REGROWING && !icicle->mScale.isZero()) {
-        scaleMtx[0][3] = lbl_8053C470;
-        scaleMtx[1][3] = lbl_8053C470;
-        scaleMtx[2][3] = lbl_8053C470;
+        scaleMtx[0][3] = sIcicleZero;
+        scaleMtx[1][3] = sIcicleZero;
+        scaleMtx[2][3] = sIcicleZero;
         f32 scaleX = icicle->mScale.x;
         f32 scaleY = icicle->mScale.y;
         f32 scaleZ = icicle->mScale.z;
         scaleMtx[0][0] = scaleX;
-        scaleMtx[0][1] = lbl_8053C470;
-        scaleMtx[0][2] = lbl_8053C470;
-        scaleMtx[1][0] = lbl_8053C470;
+        scaleMtx[0][1] = sIcicleZero;
+        scaleMtx[0][2] = sIcicleZero;
+        scaleMtx[1][0] = sIcicleZero;
         scaleMtx[1][1] = scaleY;
-        scaleMtx[1][2] = lbl_8053C470;
-        scaleMtx[2][0] = lbl_8053C470;
-        scaleMtx[2][1] = lbl_8053C470;
+        scaleMtx[1][2] = sIcicleZero;
+        scaleMtx[2][0] = sIcicleZero;
+        scaleMtx[2][1] = sIcicleZero;
         scaleMtx[2][2] = scaleZ;
         drawParam.mMtx = scaleMtx;
     }
@@ -291,7 +270,7 @@ extern "C" void Icicle_Draw(IcicleActor* icicle) {
         icicle->mVisible = 0;
     }
     // lbl_804642F0 is "enemy_both2_sob.bin"; the icicle's frames start at 0x19c
-    Actor_DrawSobSprite(icicle, lbl_804642F0, icicle->mAnimFrame + 0x19c, &drawParam, 7, 0, 0, lbl_8053C478, lbl_8053C478);
+    Actor_DrawSobSprite(icicle, lbl_804642F0, icicle->mAnimFrame + 0x19c, &drawParam, 7, 0, 0, sIcicleFullScale, sIcicleFullScale);
     if (icicle->mScale.isZero()) {
         icicle->mVisible = 1;
     }
@@ -301,13 +280,13 @@ extern "C" void Icicle_Draw(IcicleActor* icicle) {
 extern "C" void v03__5ActorFv(void* this_);
 extern "C" s32 Actor_FindOverlappingPlayer(void* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" s32 fn_8023AA18(JGeometry::TBox2<f32>* box, s32 room, JGeometry::TVec2<f32>* out);
-extern "C" s32 fn_8023AE34(JGeometry::TBox2<f32>* box, s32 room, JGeometry::TVec2<f32>* out);
+extern "C" s32 FindPlayerArrowTouchingBox(JGeometry::TBox2<f32>* box, s32 room, JGeometry::TVec2<f32>* out);
 extern "C" s32 FindPlayerTouchingBox(JGeometry::TBox2<f32>* box, s32 room, JGeometry::TVec2<f32>* out);
-extern "C" s32 fn_8023AD54(JGeometry::TBox2<f32>* box, s32 room, JGeometry::TVec2<f32>* out);
+extern "C" s32 FindPlayerPcdmTouchingBox(JGeometry::TBox2<f32>* box, s32 room, JGeometry::TVec2<f32>* out);
 extern "C" s32 fn_8023AB94(JGeometry::TBox2<f32>* box, s32 room, JGeometry::TVec2<f32>* out);
-extern "C" void fn_801CC820(s32 player, s32 a);
-extern "C" void fn_801CC538(s32 player, JGeometry::TVec2<f32>* v, JGeometry::TVec3<f32>* out, s32 a);
-extern "C" void fn_801CC640(s32 player, s32 a, s32 b);
+extern "C" void Slk2_GetArrowVelocity(s32 player, s32 a);
+extern "C" void Slk2_ResolveBoomerangHit(s32 player, JGeometry::TVec2<f32>* v, JGeometry::TVec3<f32>* out, s32 a);
+extern "C" void Slk2_ConsumePcdmHit(s32 player, s32 a, s32 b);
 extern "C" u8 Actor_HitOverlappingPlayers(void* this_, s32 a, s32 b, s32 c);
 extern "C" u8 Actor_ResolveTerrainCollision(void* this_, void* out, s32 a);
 extern "C" void fn_802A381C(void* mgr, JGeometry::TVec3<f32>* pos, s32 room, s32 id);
@@ -338,7 +317,7 @@ struct IcclVT2 {
 };
 
 static inline bool icclHitPlayer(char* p) {
-    JGeometry::TVec2<f32> dir(lbl_8053C470, lbl_8053C470);
+    JGeometry::TVec2<f32> dir(sIcicleZero, sIcicleZero);
     JGeometry::TVec2<f32> off(*(f32*)(p + 0xc), *(f32*)(p + 0x10) - *(f32*)(p + 0x14));
     JGeometry::TBox2<f32> box(*(JGeometry::TVec2<f32>*)(p + 0x70), *(JGeometry::TVec2<f32>*)(p + 0x78));
     box.addPos(off);
@@ -346,20 +325,20 @@ static inline bool icclHitPlayer(char* p) {
     if (fn_8023AA18(&box, *(s32*)(p + 4), &dir) >= 0) {
         return true;
     }
-    pl = fn_8023AE34(&box, *(s32*)(p + 4), &dir);
+    pl = FindPlayerArrowTouchingBox(&box, *(s32*)(p + 4), &dir);
     if (pl >= 0) {
-        fn_801CC820(pl, 0);
+        Slk2_GetArrowVelocity(pl, 0);
         return true;
     }
     pl = FindPlayerTouchingBox(&box, *(s32*)(p + 4), &dir);
     if (pl >= 0) {
         JGeometry::TVec3<f32> out;
-        fn_801CC538(pl, &dir, &out, 0);
+        Slk2_ResolveBoomerangHit(pl, &dir, &out, 0);
         return true;
     }
-    pl = fn_8023AD54(&box, *(s32*)(p + 4), &dir);
+    pl = FindPlayerPcdmTouchingBox(&box, *(s32*)(p + 4), &dir);
     if (pl >= 0) {
-        fn_801CC640(pl, 0, 0);
+        Slk2_ConsumePcdmHit(pl, 0, 0);
         return true;
     }
     return false;
@@ -382,13 +361,13 @@ extern "C" void fn_8010B8B0(char* icicle) {
     switch (*(s32*)(icicle + 0x230)) {
     case 0:
         if (fn_8010B284(icicle)) {
-            fn_8010B40C(icicle, 1);
+            Icicle_SetState(icicle, 1);
         } else if (Actor_FindOverlappingPlayer(icicle, 0, 0, 1, -1) >= 0) {
-            fn_8010B40C(icicle, 1);
+            Icicle_SetState(icicle, 1);
         } else if (icclHitPlayer(icicle)) {
-            fn_8010B40C(icicle, 1);
+            Icicle_SetState(icicle, 1);
         } else if (icclTouchPlayer(icicle)) {
-            fn_8010B40C(icicle, 2);
+            Icicle_SetState(icicle, 2);
         }
         break;
     case 1: {
@@ -397,7 +376,7 @@ extern "C" void fn_8010B8B0(char* icicle) {
         *(f32*)(icicle + 0x10) = lbl_8053C454 * (lbl_8053C458 * (fallTime * fallTime)) + *(f32*)(icicle + 0x28);
         u8 collisionNormal[0xc];
         if (Actor_HitOverlappingPlayers(icicle, *(s32*)(icicle + 0x114), -1, 0x18)) {
-            fn_8010B40C(icicle, 3);
+            Icicle_SetState(icicle, 3);
         } else if (Actor_ResolveTerrainCollision(icicle, collisionNormal, 0)) {
             JGeometry::TVec3<f32> impactPosition = *(JGeometry::TVec3<f32>*)(icicle + 0xc);
             impactPosition.y = impactPosition.y + lbl_8053C460;
@@ -405,39 +384,39 @@ extern "C" void fn_8010B8B0(char* icicle) {
             if (tileAttribute >= 0x3f0 || (tileAttribute >= 0x250 && tileAttribute <= 0x26f) || tileAttribute == 0x3ed) {
                 fn_802A381C(lbl_8053AC98, &impactPosition, *(s32*)(icicle + 4), 0x34);
             }
-            fn_8010B40C(icicle, 3);
+            Icicle_SetState(icicle, 3);
         } else if ((*(s32*)(icicle + 0x234))++, *(s32*)(icicle + 0x234) >= 0x1e) {
             if (Actor_FindOverlappingPlayer(icicle, 0, 0, 1, -1) >= 0) {
-                fn_8010B40C(icicle, 3);
+                Icicle_SetState(icicle, 3);
             } else if (icclHitPlayer(icicle)) {
-                fn_8010B40C(icicle, 3);
+                Icicle_SetState(icicle, 3);
             } else if (icclTouchPlayer(icicle)) {
-                fn_8010B40C(icicle, 2);
+                Icicle_SetState(icicle, 2);
             }
         }
         break;
     }
     case 2:
-        fn_8010B40C(icicle, 4);
+        Icicle_SetState(icicle, 4);
         break;
     case 3:
         if (AnmSeqCtrl_IsEndStop(icicle + 0x244)) {
-            fn_8010B40C(icicle, 4);
+            Icicle_SetState(icicle, 4);
         }
         break;
     case 4:
         (*(s32*)(icicle + 0x238))++;
         if (*(s32*)(icicle + 0x238) > 300) {
-            fn_8010B40C(icicle, 5);
+            Icicle_SetState(icicle, 5);
         }
         break;
     case 5:
         if (((IcclVT2*)icicle)->v13() <= 0 || ((IcclVT2*)icicle)->v11()) {
             *(u8*)(icicle + 0x11d) = 1;
-            ApproachByStep((f32*)(icicle + 0x240), lbl_8053C478, lbl_8053C484);
-            *(f32*)(icicle + 0x10) = *(f32*)(icicle + 0x28) - lbl_8053C47C * (lbl_8053C478 - *(f32*)(icicle + 0x240));
-            if (*(f32*)(icicle + 0x240) >= lbl_8053C478) {
-                fn_8010B40C(icicle, 0);
+            ApproachByStep((f32*)(icicle + 0x240), sIcicleFullScale, lbl_8053C484);
+            *(f32*)(icicle + 0x10) = *(f32*)(icicle + 0x28) - sIcicleRegrowOffsetY * (sIcicleFullScale - *(f32*)(icicle + 0x240));
+            if (*(f32*)(icicle + 0x240) >= sIcicleFullScale) {
+                Icicle_SetState(icicle, 0);
             }
         }
         break;
@@ -449,4 +428,5 @@ extern "C" void fn_8010B8B0(char* icicle) {
     fn_801D1C18(icicle + 0x244);
 }
 
+// MWCC emits __sinit_ICCL_8010B284_cpp here to initialize the nine shared JAS pools once.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

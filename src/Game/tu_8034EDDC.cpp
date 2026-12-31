@@ -860,7 +860,7 @@ extern "C" s32 Block_GetPushDirFromPlayers(u8* self) {
 extern const f32 lbl_80542610;
 extern const f32 lbl_80542624;
 extern "C" s32 fn_80351020(u8* this_, s32 player);
-extern "C" u8 fn_80230188(s32 i);
+extern "C" u8 Players_GetField_0x454(s32 i);
 extern "C" s32 fn_8022CCAC(s32 i);
 extern "C" u8 fn_8022F478(s32 i);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 i);
@@ -972,7 +972,7 @@ extern "C" s32 fn_80350974(u8* self) {
 
     for (s32 player = 0; player < 4; player++) {
         if (self[player + 0x283] == 1) {
-            if ((u8)fn_80230188(player) == 1 || (u8)fn_8022CCAC(player) == 1) {
+            if ((u8)Players_GetField_0x454(player) == 1 || (u8)fn_8022CCAC(player) == 1) {
                 flag = 1;
             }
         }

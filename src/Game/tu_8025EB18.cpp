@@ -4,6 +4,7 @@
 #include "Game/ItemBase.h"
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
+#include "Game/PlayerForcedMovement.h"
 
 #pragma auto_inline off
 
@@ -39,7 +40,7 @@ extern "C" {
 void* GetActorPool();
 char* ActorPool_GetByHandle(void*, s32);
 u8 fn_801F36D4(char*, s32);
-s32 fn_8022F340(u32);
+s32 GetLinkedOrOwnPlayerIndex(u32);
 bool Player_IsLinked(char*);
 s32 Player_GetFormation(char*);
 void Player_ReleaseHeld(char*);
@@ -61,7 +62,7 @@ u8 Player_GetField_0x454(char*);
 u8 fn_80241230(char*);
 s32 Actor_CreateByID(void*, u32, u32, void*, u32, s32, s32);
 void* GetPlayerPosition(s32);
-void fn_8028414C(char*);
+void Player_InitJumpToTarget(char*);
 u16 Map_GetTerrainAtPosition(void*, s32);
 s32 GetPlayerRoom(s32);
 char* GetAreaManager();
@@ -77,7 +78,7 @@ u8 Player_IsEnabled(s32);
 u8 IsPlayerCarrying(s32);
 u8 Player_IsBeingCarried(s32);
 u8 fn_80233DA4(s32);
-u8 fn_80230188(s32);
+u8 Players_GetField_0x454(s32);
 u8 fn_80236AB4(s32);
 u8 fn_802354E4(s32);
 u8 fn_8022D894(s32);
@@ -93,8 +94,8 @@ void fn_802702A4(char*);
 u8 Player_CanRequestState(char*, s32);
 }
 extern const f32 sPlayerProbeZero;
-extern const f32 lbl_80540154;
-extern const f32 lbl_80540180;
+extern const f32 sPlayerProbeTileSize;
+extern const f32 sPlayerProbeTwo;
 extern JGeometry::TVec3<f32> lbl_8046B400[];
 extern char* gGameContext;
 extern JGeometry::TVec3<f32> lbl_8046B490[20];
@@ -459,7 +460,7 @@ extern "C" bool fn_8025F418(char* p) {
     return false;
 }
 
-extern "C" bool fn_8025F448(char* p) {
+extern "C" bool Player_HasCarryAttachment(char* p) {
     if (((S32(p, 0xd70) >= 0 && S32(p, 0xd70) < 4) || S32(p, 0xd68) >= 0) && U8(p, 0xd64) == 0)
         return true;
     return false;
@@ -554,7 +555,7 @@ extern "C" void fn_8025F698(char* player, u8 checkCanRelease) {
         JGeometry::TVec3<f32> releaseVelocity;
         JGeometry::TVec3<f32> probeStep;
         probeStep.set(lbl_8046B8FC[S32(player, 0x3dc)]);
-        probeStep.scale(lbl_80540154);
+        probeStep.scale(sPlayerProbeTileSize);
         s32 playerState = S32(player, 0x1244);
         if (playerState == 0x1e || playerState == 0x32 || fn_8024189C(player) <= 0) {
             releaseVelocity.x = sPlayerProbeZero;
@@ -725,8 +726,8 @@ extern "C" u8 fn_802600A0(char* p, u32 id) {
     if ((U8(gGameContext, 0x82) & (u8)(1 << S32(p, 4))) == 0 && !isSamePlayerGroup(S32(p, 4), id) &&
         (U8(gGameContext, 0x7e) == 0 || Player_GetFormation(p) != 4) &&
         (GetPlayerRoom(id) != 8 || S32(p, 0x3b4) >= 8)) {
-        S32(p, 0xd60) = fn_8022F340(id);
-        S32(p, 0x11ec) = fn_8022F340(id);
+        S32(p, 0xd60) = GetLinkedOrOwnPlayerIndex(id);
+        S32(p, 0x11ec) = GetLinkedOrOwnPlayerIndex(id);
         Actor_CreateByID(GetActorPool(), 'TSNO', S32(p, 0x3b4), p + 8, (id & 3) | (S32(p, 4) << 2), -1, id);
         if ((s32)id > S32(p, 4)) {
             fn_80233F78(Player_GetLinkTargetIndex(p));
@@ -849,7 +850,7 @@ extern "C" u8 fn_802604CC(char* p) {
         base.z = sPlayerProbeZero;
         for (s32 i = 0; i < 4; i++) {
             if (i == S32(p, 4) || !Player_IsEnabled(i) || IsPlayerCarrying(i) || Player_IsBeingCarried(i) ||
-                fn_80233DA4(i) || fn_80230188(i) || fn_80236AB4(i) || fn_802354E4(i) || fn_8022D894(i)) continue;
+                fn_80233DA4(i) || Players_GetField_0x454(i) || fn_80236AB4(i) || fn_802354E4(i) || fn_8022D894(i)) continue;
             if (S32(p, 0x3b4) == 8 && GetPlayerRoom(i) < 8 && GetPlayerFormation(i) != 4 && IsPlayerLinked(i)) continue;
             if (Player_GetFormation(p) != 4 && isSamePlayerGroup(S32(p, 4), i) && fn_80246F28(p) > sPlayerProbeZero) continue;
             char* a = carryRoomOrigin(GetPlayerRoom(i));
@@ -955,17 +956,17 @@ extern "C" u8 fn_80260C08(char* p) {
             }
         } else if (S32(p, 0x3dc) == 3) {
             if (fn_80247330(p) < sPlayerProbeZero) {
-                if (carryCheckOffsetTile(S32(p, 0x4), S32(p, 0x3b4), v.x - lbl_80540154, v.y, v.z) == 1)
+                if (carryCheckOffsetTile(S32(p, 0x4), S32(p, 0x3b4), v.x - sPlayerProbeTileSize, v.y, v.z) == 1)
                     return 1;
             } else if (fn_80247330(p) > sPlayerProbeZero) {
-                if (carryCheckOffsetTile(S32(p, 0x4), S32(p, 0x3b4), lbl_80540154 + v.x, v.y, v.z) == 1)
+                if (carryCheckOffsetTile(S32(p, 0x4), S32(p, 0x3b4), sPlayerProbeTileSize + v.x, v.y, v.z) == 1)
                     return 1;
             }
             if (fn_8029E888(lbl_8053AC98, &v, S32(p, 0x4), S32(p, 0x3b4)) == 1)
                 return 1;
         } else if (S32(p, 0x3dc) == 1 || S32(p, 0x3dc) == 0) {
             if (fn_8024712C(p) > sPlayerProbeZero) {
-                if (carryCheckOffsetTile(S32(p, 0x4), S32(p, 0x3b4), v.x, v.y - lbl_80540154, v.z) == 1)
+                if (carryCheckOffsetTile(S32(p, 0x4), S32(p, 0x3b4), v.x, v.y - sPlayerProbeTileSize, v.z) == 1)
                     return 1;
             }
         }
@@ -1339,8 +1340,8 @@ extern "C" void fn_80261750(char* self) {
                 f32 y = o[1];
                 F32(p, 0x8) += x - ox;
                 F32(p, 0xc) += y - oy;
-                F32(p, 0xc) += lbl_80540180;
-                F32(p, 0x10) += lbl_80540180;
+                F32(p, 0xc) += sPlayerProbeTwo;
+                F32(p, 0x10) += sPlayerProbeTwo;
                 if (U8(p, 0x121c) == 0 && !(U8(gGameContext, 0x82) & (u8)(1 << S32(p, 4))) &&
                     !fn_80234BC0(S32(p, 0xd70)) && S32(p, 0xd60) < 0 && F32(p, 0x10) >= lbl_80540184) {
                     SpawnParticleEffect(S32(p, 0x3b4), p + 8, lbl_80540188, 0x28f, 1, 1, 0, 0, 1);
@@ -1513,8 +1514,8 @@ extern "C" void fn_80262188(char* p) {
     s32 id = S32(p, 0xd70);
     if (id >= 0 && U8(gGameContext, 0x7e) != 0 &&
         !((u8)gGameContext[0x82] & (u8)(1U << U32(p, 4))) && S32(p, 0xd60) < 0) {
-        S32(p, 0x11ec) = fn_8022F340(id);
-        S32(p, 0xd60) = fn_8022F340(S32(p, 0xd70));
+        S32(p, 0x11ec) = GetLinkedOrOwnPlayerIndex(id);
+        S32(p, 0xd60) = GetLinkedOrOwnPlayerIndex(S32(p, 0xd70));
     }
 }
 
@@ -1528,7 +1529,7 @@ extern "C" f32 Player_GetStickYByIndex(s32);
 extern "C" u8 fn_8022C274(s32);
 extern "C" u8 fn_8022C310(s32);
 extern "C" void fn_80259778(char*);
-extern "C" u8 fn_80245938(char*);
+extern "C" u8 Player_IsRTriggered(char*);
 extern "C" s32 Player_GetEquippedItemLevel(char*);
 extern const f32 lbl_805401C4;
 extern const f32 lbl_805401C8;
@@ -1616,7 +1617,7 @@ f32 savedZ = F32(p,0x34c);
      }
  }
  afterPhysics:
- if (fn_80245938(p)) U8(p,0x3fb)=1;
+ if (Player_IsRTriggered(p)) U8(p,0x3fb)=1;
  if (U8(p,0x3fb)==1) {
      ++U8(p,0x3fc);
      if (U8(p,0x3fc)<8) U8(p,0x3fd)=0;
@@ -1648,7 +1649,7 @@ f32 savedZ = F32(p,0x34c);
      if((rooms + room)[0x131df] && F32(p,0x34c)<sPlayerProbeZero && F32(p,0x10)<=lbl_80540188) {
          JGeometry::TVec3<f32> pos;
          Player_GetCollisionProbePosition(p,2,&pos);
-         pos.y+=lbl_80540180;
+         pos.y+=sPlayerProbeTwo;
          if(getMapCellType(&pos,S32(p,0x3b4))!=2) {
              if(U8(p,0xd64)==1) Player_RequestState(p,0x12); else Player_RequestState(p,0);
          }
@@ -1814,68 +1815,69 @@ updateFallFrame:
 }
 #pragma opt_common_subs reset
 #pragma optimization_level reset
-extern "C" void fn_80263078(char* p) {
+// When carrying a chicken, aim one tile beyond the second qualifying tile in the jump direction.
+extern "C" void Player_InitJumpWithChickenCheck(char* player) {
     JGeometry::TVec2<f32> pos;
-    fn_8028414C(p);
-    if (U32(p, 0xd6c) == 0x4E495741 && U8(p, 0x441) == 0) {
-        char* a = ActorPool_GetByHandle(GetActorPool(), S32(p, 0xd68));
-        if (a != NULL && *(s8*)(a + 0x2a1) == 1) {
-            s32 id;
-            s32 n = 2;
-            pos.x = F32(p, 0x8);
-            pos.y = F32(p, 0xc);
+    Player_InitJumpToTarget(player);
+    if (U32(player, JUMP_HELD_TYPE) == 'NIWA' && U8(player, JUMP_FLAG_441) == 0) {
+        char* chicken = ActorPool_GetByHandle(GetActorPool(), S32(player, JUMP_HELD_HANDLE));
+        if (chicken != NULL && *(s8*)(chicken + 0x2a1) == 1) {
+            s32 room;
+            s32 tilesNeeded = CHICKEN_JUMP_REQUIRED_TILES;
+            pos.x = F32(player, FORCED_MOVE_X);
+            pos.y = F32(player, FORCED_MOVE_Y);
             do {
-                if (F32(p, 0x344) > sPlayerProbeZero) {
-                    pos.x += lbl_80540154;
+                if (F32(player, JUMP_VELOCITY_X) > sPlayerProbeZero) {
+                    pos.x += sPlayerProbeTileSize;
                 } else {
-                    pos.x -= lbl_80540154;
+                    pos.x -= sPlayerProbeTileSize;
                 }
-                id = S32(p, 0x3b4);
-                char* base = GetAreaManager();
-                if (id < 8) {
-                    base += 0xcc;
+                room = S32(player, AREA_CHECK_ROOM);
+                char* bounds = GetAreaManager();
+                if (room < 8) {
+                    bounds += JUMP_TV_BOUNDS;
                 } else {
-                    base += 0xdc;
+                    bounds += JUMP_GBA_BOUNDS;
                 }
                 f32 y;
                 f32 x;
                 u8 inside = 0;
-                if ((x = pos.x) >= F32(base, 0) && (y = pos.y) >= F32(base, 4) && x < F32(base, 8) && y < F32(base, 0xc)) {
+                if ((x = pos.x) >= F32(bounds, 0) && (y = pos.y) >= F32(bounds, 4) && x < F32(bounds, 8) && y < F32(bounds, 0xc)) {
                     inside = 1;
                 }
                 if (!inside) {
                     break;
                 }
-                u16 r = Map_GetTerrainAtPosition(&pos, S32(p, 0x3b4));
-                if (r >= 0x10 && r <= 0x17) {
-                    n--;
+                u16 terrain = Map_GetTerrainAtPosition(&pos, S32(player, AREA_CHECK_ROOM));
+                if (terrain >= CHICKEN_JUMP_TERRAIN_MIN && terrain <= CHICKEN_JUMP_TERRAIN_MAX) {
+                    tilesNeeded--;
                 }
-            } while (n > 0);
-            if (n == 0) {
-                if (F32(p, 0x344) > sPlayerProbeZero) {
-                    pos.x += lbl_80540154;
+            } while (tilesNeeded > 0);
+            if (tilesNeeded == 0) {
+                if (F32(player, JUMP_VELOCITY_X) > sPlayerProbeZero) {
+                    pos.x += sPlayerProbeTileSize;
                 } else {
-                    pos.x -= lbl_80540154;
+                    pos.x -= sPlayerProbeTileSize;
                 }
-                F32(p, 0x324) = pos.x;
-                F32(p, 0x328) = pos.y;
-                F32(p, 0x34c) = lbl_80540180;
+                F32(player, JUMP_TARGET_X) = pos.x;
+                F32(player, JUMP_TARGET_Y) = pos.y;
+                F32(player, JUMP_VELOCITY_Z) = sPlayerProbeTwo;
             } else {
-                F32(p, 0x34c) = lbl_80540180;
-                F32(p, 0x10) = F32(p, 0x328) - F32(p, 0xc);
-                F32(p, 0xc) = F32(p, 0x328);
+                F32(player, JUMP_VELOCITY_Z) = sPlayerProbeTwo;
+                F32(player, AREA_CHECK_POSITION_Z) = F32(player, JUMP_TARGET_Y) - F32(player, FORCED_MOVE_Y);
+                F32(player, FORCED_MOVE_Y) = F32(player, JUMP_TARGET_Y);
             }
         } else {
-            F32(p, 0x34c) = lbl_80540180;
-            F32(p, 0x10) = F32(p, 0x328) - F32(p, 0xc);
-            F32(p, 0xc) = F32(p, 0x328);
+            F32(player, JUMP_VELOCITY_Z) = sPlayerProbeTwo;
+            F32(player, AREA_CHECK_POSITION_Z) = F32(player, JUMP_TARGET_Y) - F32(player, FORCED_MOVE_Y);
+            F32(player, FORCED_MOVE_Y) = F32(player, JUMP_TARGET_Y);
         }
-        if (F32(p, 0x344) > sPlayerProbeZero) {
-            S32(p, 0x3dc) = 0;
-            S32(p, 0x3e8) = 0;
-        } else if (F32(p, 0x344) < sPlayerProbeZero) {
-            S32(p, 0x3dc) = 1;
-            S32(p, 0x3e8) = 1;
+        if (F32(player, JUMP_VELOCITY_X) > sPlayerProbeZero) {
+            S32(player, FORCED_MOVE_DIRECTION) = FORCED_MOVE_POSITIVE_X;
+            S32(player, FORCED_MOVE_FACING) = FORCED_MOVE_POSITIVE_X;
+        } else if (F32(player, JUMP_VELOCITY_X) < sPlayerProbeZero) {
+            S32(player, FORCED_MOVE_DIRECTION) = FORCED_MOVE_NEGATIVE_X;
+            S32(player, FORCED_MOVE_FACING) = FORCED_MOVE_NEGATIVE_X;
         }
     }
 }

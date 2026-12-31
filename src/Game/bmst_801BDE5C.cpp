@@ -379,4 +379,5 @@ extern "C" void Bmst_LaunchBomb(char* __restrict this_) {
 }
 #pragma dont_inline reset
 
+// Initialize the shared JAS memory pools once and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

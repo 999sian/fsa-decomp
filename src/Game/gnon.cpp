@@ -748,10 +748,10 @@ extern "C" void SetPlayerFormation(s32 a, s32 b, s32 c);
 extern "C" u8 fn_802317F0(s32 a, u32 b, void* c, void* d, s32 e);
 extern "C" u8 Player_IsEnabled(s32 i);
 extern "C" s32 GetPlayerRoom(s32 i);
-extern "C" u8 fn_80230188(s32 i);
+extern "C" u8 Players_GetField_0x454(s32 i);
 extern "C" u8 Player_IsGrabbed(s32 i);
 extern "C" s32 fn_80237774(s32 i);
-extern "C" s32 fn_80236228(s32 i);
+extern "C" s32 Players_GetForceGems(s32 i);
 extern f32 lbl_8053E360;
 extern f32 lbl_8053E298;
 extern u32 lbl_804C1BC0[];
@@ -1829,15 +1829,15 @@ extern "C" void Gnon_TargetLeadingPlayer(char* gnon, s32 mode) {
         if (!Player_IsEnabled(i)) continue;
         s32 room = *(s32*)(gnon + 4);
         if (room != GetPlayerRoom(i)) continue;
-        if (fn_80230188(i)) continue;
+        if (Players_GetField_0x454(i)) continue;
         if (Player_IsGrabbed(i)) continue;
-        if ((mode == 0 && fn_80237774(i) >= best) || (mode == 1 && fn_80236228(i) >= best)) {
+        if ((mode == 0 && fn_80237774(i) >= best) || (mode == 1 && Players_GetForceGems(i) >= best)) {
             /* tie: keep the earlier player half the time */
-            if ((mode == 0 && best == fn_80237774(i)) || (mode == 1 && best == fn_80236228(i))) {
+            if ((mode == 0 && best == fn_80237774(i)) || (mode == 1 && best == Players_GetForceGems(i))) {
                 if (gnonRand01() < 0.5f) continue;
             }
             if (mode == 0) best = fn_80237774(i);
-            if (mode == 1) best = fn_80236228(i);
+            if (mode == 1) best = Players_GetForceGems(i);
             f32 dx = ((f32*)GetPlayerPosition(i))[0] - *(f32*)(gnon + 0xc);
             f32 dy = ((f32*)GetPlayerPosition(i))[1] - *(f32*)(gnon + 0x10);
             *(f32*)(gnon + 0x2f4) = std::sqrtf(dx * dx + dy * dy);

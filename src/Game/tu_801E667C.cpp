@@ -64,7 +64,7 @@ extern "C" const f32 lbl_8053F5B0;
 extern "C" const f32 lbl_8053F5B4;
 extern "C" const f32 lbl_8053F5B8;
 extern "C" s32 Game_CountActivePlayers(void* mgr);
-extern "C" void fn_80136798(void* mgr, s32 a, s32 b);
+extern "C" void GameContext_RequestStateChange(void* mgr, s32 a, s32 b);
 extern "C" u8 Player_IsEnabled(s32 idx);
 extern "C" u8 IsPlayerLinked(s32 idx);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 idx);
@@ -141,7 +141,7 @@ extern "C" void PlayerFanfare_SetState(s32* this_, s32 state)
         if (this_[2] == 0) {
             void* areaMgr = GetAreaManager();
             AreaManager_SetDestination(areaMgr, 9, 0);
-            fn_80136798(gGameContext, 0xd, 0);
+            GameContext_RequestStateChange(gGameContext, 0xd, 0);
         }
         break;
     }
@@ -171,5 +171,7 @@ extern "C" s32* fn_801E6AB8(s32* this_) {
     return this_;
 }
 
-
+// MWCC initializes the nine shared JAS memory pools once and registers their destructors.
+void __sinit_tu_801E667C_cpp(void) {
+}
 

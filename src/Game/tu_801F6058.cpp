@@ -7,7 +7,7 @@ extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 owner, void* pos, u32 par
 extern "C" char* GetAreaManager(void);
 extern "C" void fn_80230224(s32 idx, s32 on);
 extern "C" void fn_8037AE30(void* obj);
-extern "C" s32 fn_80236228(s32 idx);
+extern "C" s32 Players_GetForceGems(s32 idx);
 extern void* lbl_8053AD70;
 extern void* gGameContext;
 extern const u16 gDirectionAngles[4];
@@ -27,7 +27,7 @@ extern "C" void fn_801F6068(Rank* this_) {
 	s32 i; s32 j; s32 best; s32 k;
 	for (i = 0; i < 4; i++) {
 		if (*((u8*)gGameContext + 0x82) & (u8)(1 << i)) {
-			this_->score[i] = fn_80236228(i);
+			this_->score[i] = Players_GetForceGems(i);
 			n++;
 			this_->order[i] = i;
 		} else {

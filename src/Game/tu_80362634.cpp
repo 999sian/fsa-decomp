@@ -104,6 +104,7 @@ extern "C" const s32 lbl_80474A5C[];
 #include "Game/ItemBase.h"
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
+#include "Game/Etc.h"
 
 struct Anim80363880 {
     char pad[0x268];
@@ -123,7 +124,7 @@ struct ActorList80362634 {
 
 extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, s32 a, s32 b, f32 s0, f32 s1);
 extern "C" const char lbl_80474BFC[];
-extern "C" const f32 lbl_80542B10;
+extern "C" const f32 sEtcOne;
 
 extern "C" void* GetParticleSystem(void);
 extern "C" void* GetActorPool(void);
@@ -143,7 +144,7 @@ extern "C" const char lbl_80474C10[];
 extern "C" const s32 lbl_80474B88[];
 extern "C" const s32 lbl_80474BA0[];
 extern "C" const s32 lbl_80474320[];
-extern "C" f32 lbl_80542B5C;
+extern "C" f32 sEtcNegativeOne;
 extern "C" f32 lbl_80542B60;
 extern "C" f32 lbl_80542B64;
 extern "C" f32 lbl_80542B68;
@@ -221,7 +222,7 @@ struct Unk80365AB8 {
     void fn_80362B74();
     void Etc_DrawSprite();
     void fn_80362B14();
-    void fn_803628D4();
+    void Etc_DrawFlippingSprite();
 };
 typedef void (Unk80365AB8::*Unk80365AB8Func)();
 
@@ -256,7 +257,7 @@ Unk80365AB8Func lbl_804ADDE8[18] = {
     &Unk80365AB8::Etc_DrawSprite,
     &Unk80365AB8::Etc_DrawSprite,
     &Unk80365AB8::Etc_DrawSprite,
-    &Unk80365AB8::fn_803628D4,
+    &Unk80365AB8::Etc_DrawFlippingSprite,
     &Unk80365AB8::Etc_DrawSprite,
     &Unk80365AB8::Etc_DrawSprite,
     &Unk80365AB8::Etc_DrawSprite,
@@ -320,7 +321,7 @@ static JGeometry::TVec3<f32> sUnitVelocities[4] = {
     JGeometry::TVec3<f32>(1.0f, 0.0f, 0.0f),
 };
 extern "C" f32 lbl_80542BD4;
-extern "C" f32 lbl_80542B0C;
+extern "C" f32 sEtcZero;
 extern "C" f32 lbl_80542BC4;
 extern "C" f32 lbl_80542B8C;
 extern "C" f32 lbl_80542BC8;
@@ -370,13 +371,13 @@ static bool fn_80364340_isBadPos(Vec* p, Vec& v1) {
     }
     v1.x = lbl_80542B3C;
     v1.y = lbl_80542B38;
-    v1.z = lbl_80542B0C;
+    v1.z = sEtcZero;
     if (PSVECDistance(p, &v1) < lbl_80542B40) {
         return true;
     }
     v1.x = lbl_80542B44;
     v1.y = lbl_80542B48;
-    v1.z = lbl_80542B0C;
+    v1.z = sEtcZero;
     if (PSVECDistance(p, &v1) < lbl_80542B40) {
         return true;
     }
@@ -481,9 +482,9 @@ extern "C" void Etc_DrawSprite(char* self) {
         f32 one;
         f32 negOne;
         f32 zero;
-        zero = lbl_80542B0C;
-        one = lbl_80542B10;
-        negOne = lbl_80542B5C;
+        zero = sEtcZero;
+        one = sEtcOne;
+        negOne = sEtcNegativeOne;
         flipMtx[3] = zero;  flipMtx[7] = zero;  flipMtx[11] = zero;
         flipMtx[0] = negOne; flipMtx[1] = zero;  flipMtx[2] = zero;
         flipMtx[4] = zero;  flipMtx[5] = one;   flipMtx[6] = zero;
@@ -491,44 +492,51 @@ extern "C" void Etc_DrawSprite(char* self) {
         drawRec.mMatrix = flipMtx;
     }
     if (*(s32*)(self + OFF_SPRITE_BANK) == 0) {
-        Actor_DrawSprite(self, rodataBase + RODATA_ENEMY_GC_SOB, *(s32*)(self + OFF_BASE_FRAME) + *(s32*)(self + OFF_ANIM_FRAME), (s32)&drawRec, SHADOW_SPRITE, lbl_80542B10, lbl_80542B10);
+        Actor_DrawSprite(self, rodataBase + RODATA_ENEMY_GC_SOB, *(s32*)(self + OFF_BASE_FRAME) + *(s32*)(self + OFF_ANIM_FRAME), (s32)&drawRec, SHADOW_SPRITE, sEtcOne, sEtcOne);
     } else if (*(s32*)(self + OFF_SPRITE_BANK) == 1) {
-        Actor_DrawSprite(self, rodataBase + RODATA_ENEMY_BOTH_SOB, *(s32*)(self + OFF_BASE_FRAME) + *(s32*)(self + OFF_ANIM_FRAME), (s32)&drawRec, SHADOW_SPRITE, lbl_80542B10, lbl_80542B10);
+        Actor_DrawSprite(self, rodataBase + RODATA_ENEMY_BOTH_SOB, *(s32*)(self + OFF_BASE_FRAME) + *(s32*)(self + OFF_ANIM_FRAME), (s32)&drawRec, SHADOW_SPRITE, sEtcOne, sEtcOne);
     } else if (*(s32*)(self + OFF_SPRITE_BANK) == 2) {
-        Actor_DrawSprite(self, rodataBase + RODATA_ENEMY_BOTH2_SOB, *(s32*)(self + OFF_BASE_FRAME) + *(s32*)(self + OFF_ANIM_FRAME), (s32)&drawRec, SHADOW_SPRITE, lbl_80542B10, lbl_80542B10);
+        Actor_DrawSprite(self, rodataBase + RODATA_ENEMY_BOTH2_SOB, *(s32*)(self + OFF_BASE_FRAME) + *(s32*)(self + OFF_ANIM_FRAME), (s32)&drawRec, SHADOW_SPRITE, sEtcOne, sEtcOne);
     }
 }
 #pragma opt_propagation reset
-extern "C" f32 lbl_80474BB8[];
-extern "C" const char lbl_80474BD4[];
+extern "C" f32 sEtcFlipYOffsets[];
+extern "C" const char sEtcEnemySpriteFiles[];
 extern "C" void Actor_DrawShadow(s32 idx, f32* pos, u8* p3, u32 mask, u8* p5, u32 p6, u8* p7);
 #pragma opt_propagation off
-extern "C" void fn_803628D4(char* self) {
- JGeometry::TVec3<f32> saved = *(JGeometry::TVec3<f32>*)(self + 0xc);
- Mtx mtxB;
- DrawRec p;
- Mtx mtxA;
- if ((*(s32*)(self + 0x268) & 7) >= 5) {
-  f32 one;
-  f32 zero;
-  one = lbl_80542B10;
-  zero = lbl_80542B0C;
-  mtxA[0][3] = zero; mtxA[1][3] = zero; mtxA[2][3] = zero;
-  mtxA[0][0] = one; mtxA[0][1] = zero; mtxA[0][2] = zero;
-  mtxA[1][0] = zero; mtxA[1][1] = one; mtxA[1][2] = zero;
-  mtxA[2][0] = zero; mtxA[2][1] = zero; mtxA[2][2] = lbl_80542B5C;
-  p.w18 = mtxA;
-  *(f32*)(self + 0x10) -= lbl_80474BB8[(*(s32*)(self + 0x268) & 7) - 5];
- }
- Actor_DrawSprite(self,lbl_80474BD4,*(s32*)(self+0x26c)+*(s32*)(self+0x264),(s32)&p,-1,lbl_80542B10,lbl_80542B10);
- *(JGeometry::TVec3<f32>*)(self + 0xc) = saved;
- mtxB[0][0] = lbl_80542B10; mtxB[0][1] = lbl_80542B0C; mtxB[0][2] = lbl_80542B0C;
- mtxB[1][0] = lbl_80542B0C; mtxB[1][1] = lbl_80542B10; mtxB[1][2] = lbl_80542B0C;
- mtxB[2][0] = lbl_80542B0C; mtxB[2][1] = lbl_80542B0C; mtxB[2][2] = lbl_80542B10;
- p.w18 = mtxB;
- s32 id = *(s32*)(self+0x26c)+*(s32*)(self+0x264);
- if (*(void**)(self+0x138)==0)
- Actor_DrawShadow(*(s32*)(self+4),(f32*)(self+0xc),(u8*)&p,7,(u8*)lbl_80474BD4,id,0);
+// Flip and offset the last three frames, then draw the shadow at the original position.
+extern "C" void Etc_DrawFlippingSprite(char* self) {
+    EtcSpriteActor* actor = (EtcSpriteActor*)self;
+    JGeometry::TVec3<f32> savedPos = *(JGeometry::TVec3<f32>*)&actor->mPos;
+    Mtx shadowMtx;
+    DrawRec draw;
+    Mtx flipMtx;
+
+    if ((actor->mFrame & EtcSpriteActor::FrameMask) >= EtcSpriteActor::FirstFlipFrame) {
+        f32 one;
+        f32 zero;
+        one = sEtcOne;
+        zero = sEtcZero;
+        flipMtx[0][3] = zero; flipMtx[1][3] = zero; flipMtx[2][3] = zero;
+        flipMtx[0][0] = one;  flipMtx[0][1] = zero; flipMtx[0][2] = zero;
+        flipMtx[1][0] = zero; flipMtx[1][1] = one;  flipMtx[1][2] = zero;
+        flipMtx[2][0] = zero; flipMtx[2][1] = zero; flipMtx[2][2] = sEtcNegativeOne;
+        draw.mMatrix = flipMtx;
+        actor->mPos.y -= sEtcFlipYOffsets[(actor->mFrame & EtcSpriteActor::FrameMask) - EtcSpriteActor::FirstFlipFrame];
+    }
+    Actor_DrawSprite(self, sEtcEnemySpriteFiles, actor->mAnimation + actor->mSpriteOffset,
+                     (s32)&draw, -1, sEtcOne, sEtcOne);
+    *(JGeometry::TVec3<f32>*)&actor->mPos = savedPos;
+
+    shadowMtx[0][0] = sEtcOne; shadowMtx[0][1] = sEtcZero; shadowMtx[0][2] = sEtcZero;
+    shadowMtx[1][0] = sEtcZero; shadowMtx[1][1] = sEtcOne; shadowMtx[1][2] = sEtcZero;
+    shadowMtx[2][0] = sEtcZero; shadowMtx[2][1] = sEtcZero; shadowMtx[2][2] = sEtcOne;
+    draw.mMatrix = shadowMtx;
+    s32 spriteId = actor->mAnimation + actor->mSpriteOffset;
+    if (actor->field_138 == 0) {
+        Actor_DrawShadow(actor->mRoom, (f32*)&actor->mPos, (u8*)&draw, 7,
+                         (u8*)sEtcEnemySpriteFiles, spriteId, 0);
+    }
 }
 #pragma opt_propagation reset
 extern "C" void fn_80362B14(char* self) {
@@ -709,7 +717,7 @@ extern "C" void Etc_WanderAroundHome(char* self) {
     if (*(s32*)(self + 0x248) == 0) {
         s32 choice = RandomInt(3);
         if (choice == 0) {
-            f32 zero = lbl_80542B0C;
+            f32 zero = sEtcZero;
             *(f32*)(self + 0x44) = zero;
             *(f32*)(self + 0x40) = zero;
             *(f32*)(self + 0x3c) = zero;
@@ -778,7 +786,7 @@ extern "C" void fn_80363664(char* self) {
                 *(s32*)(self + 0x26c) = lbl_804745B8[*(s32*)(self + 0x23c) + 0x14];
             } while (*(s32*)(self + 0x26c) == prev);
         } else {
-            f32 zero = lbl_80542B0C;
+            f32 zero = sEtcZero;
             *(f32*)(self + 0x44) = zero;
             *(f32*)(self + 0x40) = zero;
             *(f32*)(self + 0x3c) = zero;
@@ -790,7 +798,7 @@ extern "C" void fn_80363664(char* self) {
         return;
     }
     if (Actor_ResolveTerrainCollision(self, 0, 0)) {
-        f32 zero = lbl_80542B0C;
+        f32 zero = sEtcZero;
         *(f32*)(self + 0x44) = zero;
         *(f32*)(self + 0x40) = zero;
         *(f32*)(self + 0x3c) = zero;
@@ -1056,7 +1064,7 @@ extern "C" void Etc_SpawnFallingRupee(char* self) {
         JGeometry::TVec3<f32> candidatePos;
         offset.x = (f32)RandomInt(SPAWN_RANGE_XY) - lbl_80542BB4; // -190.0f
         offset.y = (f32)RandomInt(SPAWN_RANGE_XY) - lbl_80542BB8; // -140.0f
-        offset.z = lbl_80542B0C;                                  // 0.0f
+        offset.z = sEtcZero;                                  // 0.0f
         spawner->pos.add(offset);
         if (fn_80364340_isBadPos((Vec*)&spawner->pos, checkPoint)) {
             spawner->pos = savedPos;
@@ -1103,7 +1111,7 @@ extern "C" void fn_803645B4(char* self) {
             if (rupee != NULL && *(u32*)(rupee + 0x1a0) == 'RUPY') {
                 target = *(JGeometry::TVec3<f32>*)(rupee + 0xc);
                 target.y += lbl_80542BBC;
-                if (lbl_80542B0C == target.z) {
+                if (sEtcZero == target.z) {
                     if (PSVECDistance((Vec*)(self + 0xc), (Vec*)&target) < lbl_80542B58 &&
                         PSVECDistance((Vec*)(self + 0xc), &target) > lbl_80542BC0) {
                         *(s32*)(self + 0x238) = 1;
@@ -1245,7 +1253,7 @@ extern "C" void Etc_UpdatePathAnimation(char* self) {
         actor->distance += speed;
         if (actor->length != 0) {
             if (actor->distance >= *actor->length) {
-                f32 zero = lbl_80542B0C;
+                f32 zero = sEtcZero;
                 actor->distance = zero;
                 actor->length++;
                 actor->segment += 1;
@@ -1283,7 +1291,7 @@ extern "C" void Etc_UpdatePathAnimation(char* self) {
                     } else {
                         actor->spriteOffset = 0;
                     }
-                    f32 stop = lbl_80542B0C;
+                    f32 stop = sEtcZero;
                     actor->velocity.z = stop;
                     actor->velocity.y = stop;
                     actor->velocity.x = stop;
@@ -1387,7 +1395,7 @@ extern "C" void fn_80364F00(char* this_) {
 
 extern "C" f32 lbl_80542BCC;
 extern "C" f32 lbl_80542BD0;
-extern "C" f32 lbl_80542B0C;
+extern "C" f32 sEtcZero;
 extern "C" s32 RandomInt(s32 n);
 extern "C" void fn_80364F60(char* this_) {
   if (*(s32*)(this_ + 0x238) != 5) {
@@ -1413,7 +1421,7 @@ extern "C" void fn_80364F60(char* this_) {
         }
         *(f32*)(this_ + 0x14) = *(f32*)(this_ + 0x14) + *(f32*)(this_ + 0x44);
       } else {
-        f32 zero = lbl_80542B0C;
+        f32 zero = sEtcZero;
         *(f32*)(this_ + 0x14) = zero;
         *(f32*)(this_ + 0x44) = zero;
       }

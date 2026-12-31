@@ -423,7 +423,7 @@ extern "C" u8 IsPlayerLinked(s32 player);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 player);
 extern "C" u8 fn_802D46D8(void* mgr, s32 a, s32 b, s32 c);
 extern "C" u8 fn_802308E0(s32 a);
-extern "C" u8 fn_8023077C(void);
+extern "C" u8 Players_TryHoldAll(void);
 extern "C" void PlayerMgr_OfferInteraction(s32, s32, s32, u8, u8);
 extern s32 gGameContext;
 extern "C" s32 fn_802C2300(char* p, u32 flags) {
@@ -467,7 +467,7 @@ extern "C" s32 fn_802C2300(char* p, u32 flags) {
                 PlayerMgr_OfferInteraction(*(s32*)(p + 0x2a4), *(s32*)(p + 4), *(s32*)(p + 0x198), 0, 0);
             }
         } else {
-            if (fn_8023077C() == 1) {
+            if (Players_TryHoldAll() == 1) {
                 PlayerMgr_OfferInteraction(*(s32*)(p + 0x2a4), *(s32*)(p + 4), *(s32*)(p + 0x198), 0, 0);
             }
         }
@@ -1449,14 +1449,14 @@ extern const f32 lbl_80540CF8;
 extern const f32 lbl_80540CFC;
 extern "C" void* GetAreaManager();
 extern "C" void AreaManager_SetActorFlag(void* mgr, s32 index, s32 value);
-extern "C" u8 fn_8023A51C(s32 a);
+extern "C" u8 PlayerMgr_HasAnyStatusFlagSet(s32 a);
 extern "C" void* fn_8023A478(s32 a);
 extern "C" s32 fn_8023A240(void);
 extern "C" s32 Game_CountActivePlayers(s32 a);
 extern "C" void Msg_OpenMessage(s32 a, s32 b, s32 c, s32 d, JGeometry::TVec3<f32> e, s32 f);
 extern "C" u8 Talk_IsFinished(s32 a, s32 b);
 extern "C" u8 Players_SetGroupHoldMode(s32 a, s32 b);
-extern "C" u8 fn_80230534(s32 a);
+extern "C" u8 Players_SetAllHoldMode(s32 a);
 extern u8* gGraphicsMgr;
 
 
@@ -1735,7 +1735,7 @@ extern "C" void fn_802C4498(char* p) {
     case 9: {
         *(s32*)(p + 0x294) = i = 0;
         for (; i < 4; i++) {
-            if ((u8)fn_8023A51C(i) == 1) {
+            if ((u8)PlayerMgr_HasAnyStatusFlagSet(i) == 1) {
                 room = *(s32*)(p + 4);
                 if (room == GetPlayerRoom(i)) {
                     f32* q = (f32*)fn_8023A478(i);
@@ -1817,7 +1817,7 @@ extern "C" void fn_802C4498(char* p) {
             if (Players_SetGroupHoldMode(*(s32*)(p + 0x2a0), 0) == 1) {
                 *(s32*)(p + 0x240) = 2;
             }
-        } else if (fn_80230534(0) == 1) {
+        } else if (Players_SetAllHoldMode(0) == 1) {
             *(s32*)(p + 0x240) = 2;
         }
         return;

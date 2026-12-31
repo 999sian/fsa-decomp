@@ -189,6 +189,7 @@ void JUTResFont::setBlock()
     }
 }
 
+// Set up single-stage glyph rendering with vertex tint and alpha blending.
 void JUTResFont::setGX()
 {
     GXSetNumChans(1);
@@ -201,9 +202,9 @@ void JUTResFont::setGX()
     GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
 
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_SET);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_CLR_RGBA, GX_RGBA4, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_CLR_RGBA, GX_RGBX8, 15);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_U16, 15);
 
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
@@ -211,9 +212,10 @@ void JUTResFont::setGX()
     GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
 }
 
-void JUTResFont::setGX(JUtility::TColor color0, JUtility::TColor color1)
+// Map glyph texels between the two colors before applying the vertex tint.
+void JUTResFont::setGX(JUtility::TColor blackColor, JUtility::TColor whiteColor)
 {
-    if (u32(color0) == 0 && u32(color1) == -1)
+    if (u32(blackColor) == 0 && u32(whiteColor) == -1)
     {
         setGX();
     }
@@ -226,8 +228,8 @@ void JUTResFont::setGX(JUtility::TColor color0, JUtility::TColor color1)
         GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
         GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
 
-        GXSetTevColor(GX_TEVREG0, color0);
-        GXSetTevColor(GX_TEVREG1, color1);
+        GXSetTevColor(GX_TEVREG0, blackColor);
+        GXSetTevColor(GX_TEVREG1, whiteColor);
 
         GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_C0, GX_CC_C1, GX_CC_TEXC, GX_CC_ZERO);
         GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_A0, GX_CA_A1, GX_CA_TEXA, GX_CA_ZERO);
@@ -243,7 +245,7 @@ void JUTResFont::setGX(JUtility::TColor color0, JUtility::TColor color1)
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_SET);
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_CLR_RGBA, GX_RGBX8, 15);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_U16, 15);
 
         GXClearVtxDesc();
         GXSetVtxDesc(GX_VA_POS, GX_DIRECT);

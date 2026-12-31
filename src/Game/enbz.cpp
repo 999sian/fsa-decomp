@@ -200,4 +200,5 @@ extern "C" void Enbz_Init(ENBZ* this_) {
     this_->state = 0;
 }
 
+// Initialize the nine shared JAS memory pools and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

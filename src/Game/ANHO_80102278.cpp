@@ -55,9 +55,9 @@ extern "C" u8 fn_802300EC(int);
 extern "C" u8 Msg_OpenMessage(int,int,int,int,const JGeometry::TVec3<f32>&,int);
 extern "C" void fn_802308E0(int);
 extern "C" void Actor_GetNearestTargetablePlayerDir(void*,void*,f32*,int);
-extern "C" u8 Msg_StepMessageWindow(int);
+extern "C" u8 Talk_PollMessageDone(int);
 extern "C" int fn_8037EFB4(int);
-extern "C" int fn_80236228(int);
+extern "C" int Players_GetForceGems(int);
 extern "C" void fn_8038470C(int,int);
 extern "C" int fn_802373EC(int);
 extern "C" int fn_8023725C(int);
@@ -66,7 +66,7 @@ extern "C" u8 IsPlayerLinked(int);
 extern "C" void fn_8023619C(int,int);
 extern "C" int fn_80236100(int);
 extern "C" u8 Talk_IsFinished(int,int);
-extern "C" void fn_80230534(int);
+extern "C" void Players_SetAllHoldMode(int);
 extern "C" int GetPlayerRoom(int);
 extern "C" void PlayerMgr_OfferInteraction(int,int,int,int,int);
 extern "C" void fn_8022B148();
@@ -75,10 +75,10 @@ extern "C" void Sound_StartBgm(void*,int,int,int);
 extern "C" void* GetAreaManager();
 extern "C" void setRoomSwitch(void*,int,int,int);
 extern "C" void Sound_SetBgmTempoMode(void*,int);
-extern "C" u8 fn_8023077C();
+extern "C" u8 Players_TryHoldAll();
 extern "C" void Camera_AddFocusPoint(void*,void*);
 extern "C" void fn_8022B130();
-extern "C" u8 fn_80384C58(int,int);
+extern "C" u8 Talk_TryEndInteraction(int,int);
 extern const u8 lbl_80539EB8[2];
 static inline u8 anhoStartMessage(const int player, const int message, const int handle, const int room, JGeometry::TVec3<f32>& copy, const JGeometry::TVec3<f32>& pos, int mode) {
     copy = pos;
@@ -154,10 +154,10 @@ extern "C" void fn_80102398(char* p) {
             ((u8*)c)[0x7F6] = 0;
         } }
         Players_OfferInteractionInArea(box, *(s32*)(p + 0x4), *(s32*)(p + 0x198), 1, 0);
-        if (Msg_StepMessageWindow(*(s32*)(p + 0x23c))) {
+        if (Talk_PollMessageDone(*(s32*)(p + 0x23c))) {
             switch (fn_8037EFB4(*(s32*)(p + 0x23c))) {
             case 0:
-                if (((u8*)p)[0x236] == 1 && fn_80236228(*(s32*)(p + 0x23c)) < 0) {
+                if (((u8*)p)[0x236] == 1 && Players_GetForceGems(*(s32*)(p + 0x23c)) < 0) {
                     fn_8038470C(*(s32*)(p + 0x23c), 0x333);
                     *(s32*)(p + 0x230) = 2; *(s32*)(p + 0x244) = 0;
                 } else {
@@ -201,7 +201,7 @@ extern "C" void fn_80102398(char* p) {
         } }
         Players_OfferInteractionInArea(box, *(s32*)(p + 0x4), *(s32*)(p + 0x198), 1, 0);
         if (Talk_IsFinished(*(s32*)(p + 0x23c), *(s32*)(p + 0x198))) {
-            *(s32*)(p + 0x230) = 0; *(s32*)(p + 0x244) = 0; fn_80230534(0);
+            *(s32*)(p + 0x230) = 0; *(s32*)(p + 0x244) = 0; Players_SetAllHoldMode(0);
         }
         break;
     case 3:
@@ -217,7 +217,7 @@ extern "C" void fn_80102398(char* p) {
         PlayerMgr_OfferInteraction(*(s32*)(p + 0x23c), GetPlayerRoom(0), *(s32*)(p + 0x198),0,0);
         if (Talk_IsFinished(*(s32*)(p + 0x23c), *(s32*)(p + 0x198))) {
             *(s32*)(p + 0x230) = 4; *(s32*)(p + 0x244) = 0; *(s32*)(p + 0x240) = 3600;
-            fn_80230534(0); fn_8022B148(); Actor_PlayJingle(p,0x3A);
+            Players_SetAllHoldMode(0); fn_8022B148(); Actor_PlayJingle(p,0x3A);
             *(s32*)(p + 0x248) = *(s32*)(gSoundMgr+0x58);
             Sound_StartBgm(gSoundMgr,0x1000007,1,0);
             setRoomSwitch(GetAreaManager(),*(s32*)(p + 0x24c),1,255);
@@ -230,7 +230,7 @@ extern "C" void fn_80102398(char* p) {
             Sound_SetBgmTempoMode(gSoundMgr,1);
         }
         if (*(s32*)(p + 0x240) == 0) {
-            ((u8*)p)[0x250] = fn_8023077C();
+            ((u8*)p)[0x250] = Players_TryHoldAll();
             *(s32*)(p + 0x230)=5; *(s32*)(p + 0x244)=0;
             Actor_PlayJingle(p,0x3B); ((u8*)p)[0x235]=2;
             setRoomSwitch(GetAreaManager(),*(s32*)(p + 0x24c),0,255);
@@ -240,7 +240,7 @@ extern "C" void fn_80102398(char* p) {
     case 5:
         Camera_AddFocusPoint(*(void**)(gGraphicsMgr+0x24),p+0xC);
         ++*(s32*)(p + 0x244);
-        if (((u8*)p)[0x250] == 0) ((u8*)p)[0x250] = fn_8023077C();
+        if (((u8*)p)[0x250] == 0) ((u8*)p)[0x250] = Players_TryHoldAll();
         if (*(s32*)(p + 0x244) > 50 && ((u8*)p)[0x250] == 1) {
             PlayerMgr_OfferInteraction(0,GetPlayerRoom(0),*(s32*)(p + 0x198),0,0);
             if (Talk_GetRequestingPlayer(*(s32*)(p + 0x198)) == 0) {
@@ -254,9 +254,9 @@ extern "C" void fn_80102398(char* p) {
     case 6:
         Camera_AddFocusPoint(*(void**)(gGraphicsMgr+0x24),p+0xC);
         PlayerMgr_OfferInteraction(0,GetPlayerRoom(0),*(s32*)(p + 0x198),0,0);
-        if (Msg_StepMessageWindow(0) && fn_80384C58(0,*(s32*)(p + 0x198))) {
+        if (Talk_PollMessageDone(0) && Talk_TryEndInteraction(0,*(s32*)(p + 0x198))) {
             ((Actor*)p)->v10(255,1);
-            *(s32*)(p + 0x230)=7; *(s32*)(p + 0x244)=0; fn_80230534(0);
+            *(s32*)(p + 0x230)=7; *(s32*)(p + 0x244)=0; Players_SetAllHoldMode(0);
             struct L { static inline void best(char* p, int* deltas, char*& q, int*& d, int& best) {
                 best = -10000;
                 int i;
@@ -364,4 +364,6 @@ extern "C" void fn_80102D34(char* p) {
     }
 }
 
+// This include generates ANHO's startup routine, which initializes the nine shared JAS pools
+// and registers their destructors only if another translation unit hasn't already done so.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

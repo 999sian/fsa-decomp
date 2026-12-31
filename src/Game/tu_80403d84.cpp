@@ -25,7 +25,7 @@ extern "C" void UpdateEmitterPosition(void*, f32*, s32, s32, s32);
 extern "C" f32 lbl_805438D8;
 extern "C" f32 lbl_805438DC;
 extern "C" u8 fn_80402B10(void*, s32, f32, f32, s32);
-extern "C" u8 fn_8040271C(void*, s32, f32, f32);
+extern "C" u8 PaneState_ScaleCentered(void*, s32, f32, f32);
 extern "C" void PaneState_FadeAlpha(void*, s32, s32, u8);
 extern "C" const f32 lbl_8054391C;
 extern "C" f32 lbl_80543944;
@@ -332,12 +332,12 @@ struct T80403D84 {
 
 extern "C" {
 
-u8 fn_80402940(void* p, s32 a, f32 x, f32 y, s32 b);
+u8 PaneState_SlideY(void* p, s32 a, f32 x, f32 y, s32 b);
 
 void fn_80403D84(T80403D84* self) {
-	u8 r = fn_80402940(self->parts[0], 0xb, 0.0f, 100.0f, 0);
+	u8 r = PaneState_SlideY(self->parts[0], 0xb, 0.0f, 100.0f, 0);
 	for (int i = 1; i < 12; i++) {
-		fn_80402940(self->parts[i], 0xb, 0.0f, 100.0f, 0);
+		PaneState_SlideY(self->parts[i], 0xb, 0.0f, 100.0f, 0);
 	}
 	if (r) {
 		self->f65a = 0;
@@ -346,9 +346,9 @@ void fn_80403D84(T80403D84* self) {
 }
 
 void fn_80403EAC(T80403D84* self) {
-	u8 r = fn_80402940(self->parts[0], 0x13, 100.0f, 0.0f, 0);
+	u8 r = PaneState_SlideY(self->parts[0], 0x13, 100.0f, 0.0f, 0);
 	for (int i = 1; i < 12; i++) {
-		fn_80402940(self->parts[i], 0x13, 100.0f, 0.0f, 0);
+		PaneState_SlideY(self->parts[i], 0x13, 100.0f, 0.0f, 0);
 	}
 	if (r) {
 		self->timer42a = 100;
@@ -514,11 +514,11 @@ extern "C" void fn_804049DC(void* self) {
 	}
 }
 typedef u8* (*SpawnFn)(void*, u32, u32, u32);
-extern "C" u8 fn_803B8EBC(s32);
+extern "C" u8 SaveData_IsWorldCleared(s32);
 extern "C" void fn_80404D70(u8* self) {
 	u8* p;
 	*(s32*)(self + 0x370) = 0;
-	if (fn_803B8EBC(7)) {
+	if (SaveData_IsWorldCleared(7)) {
 		for (s32 i = 1; i < 7; i++) {
 			switch (i) {
 			case 1:
@@ -557,7 +557,7 @@ extern "C" void fn_80404D70(u8* self) {
 		*(s32*)(self + 0x370) = 7;
 	} else {
 		for (s32 i = 0; i < 8; i++) {
-			if (fn_803B8EBC(i)) {
+			if (SaveData_IsWorldCleared(i)) {
 				s32 n = i + 1;
 				if (gSaveSlots[gSaveSlots[0].selfIndex].pad1[0x82 - 0x14] & (u8)(1 << n)) {
 					switch (n) {
@@ -637,7 +637,7 @@ void fn_8040F288(u8* self) {
 }
 
 void fn_8040F35C(u8* self) {
-	if (fn_80402940(*(void**)(self + 0x11c), 0x14, 200.0f, 0.0f, 0)) {
+	if (PaneState_SlideY(*(void**)(self + 0x11c), 0x14, 200.0f, 0.0f, 0)) {
 		*(s32*)(self + 0x350) = 0xb;
 	}
 }
@@ -646,12 +646,12 @@ extern u8* lbl_8053ADF8;
 void fn_8040F3AC(u8* self) {
 	for (int i = 0; i < 2; i++) {
 		for (int j = 0; j < 2; j++) {
-			fn_80402940(*(void**)(self + 0x228 + i * 8 + j * 4), 0x14, -150.0f, 0.0f, 0);
+			PaneState_SlideY(*(void**)(self + 0x228 + i * 8 + j * 4), 0x14, -150.0f, 0.0f, 0);
 		}
 	}
-	fn_80402940(*(void**)(self + 0x238), 0x14, -150.0f, 0.0f, 0);
-	fn_80402940(*(void**)(self + 0x23c), 0x14, -150.0f, 0.0f, 0);
-	if (fn_80402940(*(void**)(self + 0x11c), 0x14, 200.0f, 0.0f, 0)) {
+	PaneState_SlideY(*(void**)(self + 0x238), 0x14, -150.0f, 0.0f, 0);
+	PaneState_SlideY(*(void**)(self + 0x23c), 0x14, -150.0f, 0.0f, 0);
+	if (PaneState_SlideY(*(void**)(self + 0x11c), 0x14, 200.0f, 0.0f, 0)) {
 		*(s32*)(self + 0x350) = 0xb;
 	}
 }
@@ -683,7 +683,7 @@ case 7:*(s32*)(self+0x348)=*(s32*)(gGameSharedState+SHARED_STAGE_PART);*(s32*)(s
 if(!((u8*)gGameSharedState)[SHARED_FLAG_OFFSET(0x23f)]){
 fn_80404D70(self);
 if(gs[SHARED_STATE_OFFSET(0x237)]==5&&mode==0){
-if(fn_803B8EBC(7))*(s32*)(self+0x340)=0;else{
+if(SaveData_IsWorldCleared(7))*(s32*)(self+0x340)=0;else{
 *(s32*)(self+0x340)=*(s32*)(self+0x370);
 if(*(s32*)(self+0x340)<0) if(*(s32*)(self+0x340)>=8)*(s32*)(self+0x340)=0;
 }*(s32*)(self+0x348)=0;
@@ -970,14 +970,14 @@ extern "C" void fn_804108B4(u8* self) {
 		}
 	}
 	if (self[MAP_OFFSET(0x65e)]) {
-		fn_80402940(*(void**)(self + 0x120), 0x14, -200.0f, 0.0f, 0);
+		PaneState_SlideY(*(void**)(self + 0x120), 0x14, -200.0f, 0.0f, 0);
 		s32 j;
 		u8* q;
 		for (j = 0, q = self; j < 2; j++, q += 4) {
 			PaneState_FadeAlpha(*(u8**)(q + 0x120), 0x14, 0, (*(u8**)(q + 0x120))[0x28]);
 		}
 	} else {
-		fn_80402940(*(void**)(self + 0x120), 0xf, 0.0f, -200.0f, 0);
+		PaneState_SlideY(*(void**)(self + 0x120), 0xf, 0.0f, -200.0f, 0);
 		s32 j;
 		u8* q;
 		for (j = 0, q = self; j < 2; j++, q += 4) {
@@ -1749,10 +1749,10 @@ extern "C" void fn_804096E8(u8* self) {
                 f32 x;
                 f32 y;
                 fn_80402B10(menu->cells[0],20,(f32)sMapX[menu->selection],lbl_80543898,0);
-                fn_80402940(menu->cells[0],20,(f32)sMapY[menu->selection],lbl_80543898,0);
+                PaneState_SlideY(menu->cells[0],20,(f32)sMapY[menu->selection],lbl_80543898,0);
                 f32 scale=menu->cells[0]->w;
                 scale=sMapSizes[menu->selection]/scale;
-                scaleDone=fn_8040271C(menu->cells[0],20,scale,lbl_805438BC);
+                scaleDone=PaneState_ScaleCentered(menu->cells[0],20,scale,lbl_805438BC);
                 scale=menu->cells[0]->w;
                 scale=sMapSizes[menu->selection]/scale;
                 f32 factor=scale-lbl_805438BC;
@@ -1760,22 +1760,22 @@ extern "C" void fn_804096E8(u8* self) {
                 x=factor*(x-menu->cells[0]->centerX);
                 y=factor*(menu->cells[1]->centerY-menu->cells[0]->centerY);
                 fn_80402B10(menu->cells[1],20,x+(f32)sMapX[menu->selection],lbl_80543898,0);
-                fn_80402940(menu->cells[1],20,y+(f32)sMapY[menu->selection],lbl_80543898,0);
-                fn_8040271C(menu->cells[1],20,sMapSizes[menu->selection]/menu->cells[0]->w,lbl_805438BC);
+                PaneState_SlideY(menu->cells[1],20,y+(f32)sMapY[menu->selection],lbl_80543898,0);
+                PaneState_ScaleCentered(menu->cells[1],20,sMapSizes[menu->selection]/menu->cells[0]->w,lbl_805438BC);
                 scale=menu->cells[0]->centerX;
                 x=menu->cells[2]->centerX;
                 scale=x-scale;
                 x=factor*scale;
                 y=factor*(menu->cells[2]->centerY-menu->cells[0]->centerY);
                 fn_80402B10(menu->cells[2],20,x+(f32)sMapX[menu->selection],lbl_80543898,0);
-                fn_80402940(menu->cells[2],20,y+(f32)sMapY[menu->selection],lbl_80543898,0);
-                fn_8040271C(menu->cells[2],20,sMapSizes[menu->selection]/menu->cells[0]->w,lbl_805438BC);
+                PaneState_SlideY(menu->cells[2],20,y+(f32)sMapY[menu->selection],lbl_80543898,0);
+                PaneState_ScaleCentered(menu->cells[2],20,sMapSizes[menu->selection]/menu->cells[0]->w,lbl_805438BC);
                 for(int i=0;i<18;i++) {
                     x=menu->cells[3+i]->centerX;
                     y=factor*menu->cells[3+i]->centerY;
-                    fn_8040271C(menu->cells[3+i],20,sMapSizes[menu->selection]/menu->cells[0]->w,lbl_805438BC);
+                    PaneState_ScaleCentered(menu->cells[3+i],20,sMapSizes[menu->selection]/menu->cells[0]->w,lbl_805438BC);
                     fn_80402B10(menu->cells[3+i],20,factor*x,lbl_80543898,0);
-                    fn_80402940(menu->cells[3+i],20,y,lbl_80543898,0);
+                    PaneState_SlideY(menu->cells[3+i],20,y,lbl_80543898,0);
                 }
             }
         } else scaleDone=1;
@@ -1806,10 +1806,10 @@ extern "C" void fn_804096E8(u8* self) {
         s32 timer=menu->transitionTimer;
         if(timer>=10 && timer<=30) {
             for(int i=0;i<2;i++) {
-                for(int j=0;j<2;j++) itemsDone=fn_80402940(menu->footerRows[i][j],15,lbl_805438C0,lbl_80543898,0);
+                for(int j=0;j<2;j++) itemsDone=PaneState_SlideY(menu->footerRows[i][j],15,lbl_805438C0,lbl_80543898,0);
             }
-            fn_80402940(menu->footer[4],15,lbl_805438C0,lbl_80543898,0);
-            fn_80402940(menu->footer[5],15,lbl_805438C0,lbl_80543898,0);
+            PaneState_SlideY(menu->footer[4],15,lbl_805438C0,lbl_80543898,0);
+            PaneState_SlideY(menu->footer[5],15,lbl_805438C0,lbl_80543898,0);
         } else if(timer>30) itemsDone=1;
     } else itemsDone=1;
     if(scaleDone && delayDone && rowsDone && itemsDone) {
@@ -2157,10 +2157,10 @@ extern "C" void fn_8040BC1C(u8* self) {
                 f32 x;
                 f32 y;
                 fn_80402B10(menu->cells[0],30,lbl_80543898,(f32)sMapX[menu->selection],0);
-                fn_80402940(menu->cells[0],30,lbl_80543898,(f32)sMapY[menu->selection],0);
+                PaneState_SlideY(menu->cells[0],30,lbl_80543898,(f32)sMapY[menu->selection],0);
                 f32 scale=menu->cells[0]->w;
                 scale=sMapSizes[menu->selection]/scale;
-                scaleDone=fn_8040271C(menu->cells[0],30,lbl_805438BC,scale);
+                scaleDone=PaneState_ScaleCentered(menu->cells[0],30,lbl_805438BC,scale);
                 scale=menu->cells[0]->w;
                 scale=sMapSizes[menu->selection]/scale;
                 f32 factor=scale-lbl_805438BC;
@@ -2168,23 +2168,23 @@ extern "C" void fn_8040BC1C(u8* self) {
                 x=factor*(x-menu->cells[0]->centerX);
                 y=factor*(menu->cells[1]->centerY-menu->cells[0]->centerY);
                 fn_80402B10(menu->cells[1],30,lbl_80543898,x+(f32)sMapX[menu->selection],0);
-                fn_80402940(menu->cells[1],30,lbl_80543898,y+(f32)sMapY[menu->selection],0);
-                fn_8040271C(menu->cells[1],30,lbl_805438BC,sMapSizes[menu->selection]/menu->cells[0]->w);
+                PaneState_SlideY(menu->cells[1],30,lbl_80543898,y+(f32)sMapY[menu->selection],0);
+                PaneState_ScaleCentered(menu->cells[1],30,lbl_805438BC,sMapSizes[menu->selection]/menu->cells[0]->w);
                 scale=menu->cells[0]->centerX;
                 x=menu->cells[2]->centerX;
                 scale=x-scale;
                 x=factor*scale;
                 y=factor*(menu->cells[2]->centerY-menu->cells[0]->centerY);
                 fn_80402B10(menu->cells[2],30,lbl_80543898,x+(f32)sMapX[menu->selection],0);
-                fn_80402940(menu->cells[2],30,lbl_80543898,y+(f32)sMapY[menu->selection],0);
-                fn_8040271C(menu->cells[2],30,lbl_805438BC,sMapSizes[menu->selection]/menu->cells[0]->w);
+                PaneState_SlideY(menu->cells[2],30,lbl_80543898,y+(f32)sMapY[menu->selection],0);
+                PaneState_ScaleCentered(menu->cells[2],30,lbl_805438BC,sMapSizes[menu->selection]/menu->cells[0]->w);
                 for (int i=0;i<18;i++) {
                     x=menu->cells[3+i]->centerX;
                     x=factor*x;
                     y=factor*menu->cells[3+i]->centerY;
                     fn_80402B10(menu->cells[3+i],30,lbl_80543898,x,0);
-                    fn_80402940(menu->cells[3+i],30,lbl_80543898,y,0);
-                    fn_8040271C(menu->cells[3+i],30,lbl_805438BC,sMapSizes[menu->selection]/menu->cells[0]->w);
+                    PaneState_SlideY(menu->cells[3+i],30,lbl_80543898,y,0);
+                    PaneState_ScaleCentered(menu->cells[3+i],30,lbl_805438BC,sMapSizes[menu->selection]/menu->cells[0]->w);
                 }
             }
         } else scaleDone=1;
@@ -2196,10 +2196,10 @@ extern "C" void fn_8040BC1C(u8* self) {
         s16 timer=menu->transitionTimer;
         if (timer>=0 && timer<=15) {
             for (int i=0;i<2;i++) {
-                for (int j=0;j<2;j++) itemsDone=fn_80402940(menu->footerRows[i][j],15,lbl_80543898,lbl_805438C0,0);
+                for (int j=0;j<2;j++) itemsDone=PaneState_SlideY(menu->footerRows[i][j],15,lbl_80543898,lbl_805438C0,0);
             }
-            fn_80402940(menu->footer[4],15,lbl_80543898,lbl_805438C0,0);
-            fn_80402940(menu->footer[5],15,lbl_80543898,lbl_805438C0,0);
+            PaneState_SlideY(menu->footer[4],15,lbl_80543898,lbl_805438C0,0);
+            PaneState_SlideY(menu->footer[5],15,lbl_80543898,lbl_805438C0,0);
         } else if (timer>15) itemsDone=1;
     } else itemsDone=1;
     s16 time;
@@ -3458,7 +3458,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 		u8 done;
 		u8* p;
 		do {
-			done = fn_80402940(*(void**)(self + 0x120), 0xf, 0.0f, -200.0f, 0);
+			done = PaneState_SlideY(*(void**)(self + 0x120), 0xf, 0.0f, -200.0f, 0);
 			p = self;
 			for (i = 0; i < 2; i++, p += 4) {
 				PaneState_FadeAlpha(*(PaneRef**)(p + 0x120), 0xf, (*(PaneRef**)(p + 0x120))->alpha, 0);
@@ -3501,7 +3501,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 		}
 	}
 
-	if (!fn_803B8EBC(7)) {
+	if (!SaveData_IsWorldCleared(7)) {
 		((J2DPicture*)(*(J2DPane**)(self + 0x14))->search(0x50736b79ULL))->setBlackWhite(JUtility::TColor(20, 50, 100, 255), JUtility::TColor(20, 50, 100, 255));
 		((J2DPicture*)(*(J2DPane**)(self + 0x14))->search(0x50636c6f3031ULL))->setBlackWhite(JUtility::TColor(0, 30, 90, 0), JUtility::TColor(0, 30, 90, 255));
 		((J2DPicture*)(*(J2DPane**)(self + 0x14))->search(0x50636c6f3032ULL))->setBlackWhite(JUtility::TColor(40, 90, 170, 0), JUtility::TColor(40, 90, 170, 255));

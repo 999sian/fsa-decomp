@@ -48,4 +48,5 @@ extern "C" void fn_801300D8(OgstRegistry* reg) {
     reg->mIds[0] = 0xFFFFFFFF;
 }
 
+// Initialize the nine shared JAS memory pools once and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

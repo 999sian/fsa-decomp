@@ -313,7 +313,7 @@ extern "C" void fn_8036E5E8(void* this_) {
 }
 #pragma opt_common_subs reset
 extern "C" void SetPlayerPoseAtPosition(s32 i, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" void fn_8023077C(void);
+extern "C" void Players_TryHoldAll(void);
 extern "C" void* GetActorPool(void);
 extern "C" void* SpawnParticleEffect(s32 room, void* p, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 #pragma opt_loop_invariants off
@@ -394,7 +394,7 @@ extern "C" void EndBubbles_Init(void* this_) {
     *(s32*)((char*)this_ + 0x23c) = 10;
     *(s32*)((char*)this_ + 0x244) = 0;
 
-    fn_8023077C();
+    Players_TryHoldAll();
     SetPlayerPoseAtPosition(0, (char*)this_ + 0xc, *(s32*)((char*)this_ + 0x24c) + *(s32*)((char*)this_ + 0x244), 0xff, -0x80, -0x80, 1);
     for (s32 player = 1; player < 4; player++) {
         SetPlayerPoseAtPosition(player, (char*)this_ + 0xc, 0, 0, -0x80, -0x80, 1);

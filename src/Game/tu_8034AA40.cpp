@@ -225,7 +225,7 @@ extern "C" void Players_OfferInteractionInArea(void*,s32,s32,s32,s32);
 extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u8 fn_802300EC(s32);
 extern "C" u8 Msg_OpenMessage(s32,s32,s32,s32,const JGeometry::TVec3f&,s32);
-extern "C" u8 Msg_StepMessageWindow(s32);
+extern "C" u8 Talk_PollMessageDone(s32);
 extern "C" s32 fn_8037EFB4(s32);
 extern "C" u8 fn_8038470C(s32,s32);
 extern "C" void fn_8038938C(s32,s32);
@@ -376,7 +376,7 @@ extern "C" void fn_8034B088(NwokActor* self) {
         break;
     case 1:
         Players_OfferInteractionInArea(&box, self->field_04, self->field_198, 1, 0);
-        if (Msg_StepMessageWindow(self->mPlayer)) {
+        if (Talk_PollMessageDone(self->mPlayer)) {
             switch (fn_8037EFB4(self->mPlayer)) {
             case 0:
                 switch (self->mKind) {
@@ -510,7 +510,7 @@ extern "C" void fn_8034B088(NwokActor* self) {
             self->field_248++;
         }
         Players_OfferInteractionInArea(&box, self->field_04, self->field_198, 1, 0);
-        if (Msg_StepMessageWindow(self->mPlayer)) {
+        if (Talk_PollMessageDone(self->mPlayer)) {
             switch (self->mState) {
             case 7:
                 fn_8038938C(self->mPlayer, self->mGoal - self->field_270);
@@ -582,7 +582,7 @@ extern "C" void fn_8034B088(NwokActor* self) {
             restrictArea = 0;
         }
         Players_OfferInteractionInArea(&box, self->field_04, self->field_198, restrictArea, 0);
-        if (!Msg_StepMessageWindow(self->mPlayer)) {
+        if (!Talk_PollMessageDone(self->mPlayer)) {
             break;
         }
         switch (self->mKind) {

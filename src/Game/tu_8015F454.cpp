@@ -1,5 +1,6 @@
 #include "Game/RegionalOffsets.h"
 #include "types.h"
+// MWCC emits __sinit_tu_8015F454_cpp to initialize the nine shared JAS pools and register their destructors.
 #include "Game/SinitPoolChain.h"
 #include <dolphin/gx.h>
 #include "JSystem/J2D/J2DGrafContext.h"

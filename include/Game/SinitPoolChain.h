@@ -1,7 +1,8 @@
 #ifndef GAME_SINIT_POOL_CHAIN_H
 #define GAME_SINIT_POOL_CHAIN_H
 
-// The shared per-TU __sinit chain is now centrally defined in JASFakeMatchFSA.h
+// Each translation unit emits a guarded initializer that constructs the nine
+// shared JAS pools once and registers their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 
 #endif

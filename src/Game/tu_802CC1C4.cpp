@@ -18,7 +18,7 @@ extern "C" void ReleaseEmitter(void*);
 extern "C" void __dt__5ActorFv(void*, int);
 extern "C" char* gGraphicsMgr;
 extern "C" void* lbl_8053AC98;
-extern "C" void fn_802A3948(void* mgr, void* pos, int player, unsigned long room, int id);
+extern "C" void Map_SetTileAndSetFlagAtPosition(void* mgr, void* pos, int player, unsigned long room, int id);
 extern "C" unsigned long SpawnParticleEffect(unsigned long id, void* pos, unsigned long seId, int a, int b, int c, int d, int e, float f);
 extern "C" char* GetAreaManager(void);
 
@@ -35,7 +35,7 @@ extern "C" void fn_802CC1C4(void* this_) {
 }
 
 extern "C" unsigned long fn_8023BA68(float* box, unsigned long room, float* pos, int a);
-extern "C" void fn_802A3884(void* mgr, void* pos, int player, unsigned long room, int id);
+extern "C" void Map_SetTileAndClearFlagAtPosition(void* mgr, void* pos, int player, unsigned long room, int id);
 extern "C" unsigned char fn_801F2DB4(void* this_, unsigned long a, unsigned long b, int c);
 extern "C" void Actor_PlaySound(void* this_, unsigned long a, int b);
 extern "C" void fn_802D790C(unsigned long a, int b);
@@ -66,7 +66,7 @@ extern "C" void fn_802CC21C(char* p) {
     switch (*(int*)(p + 0x240)) {
     case 0:
         if (player >= 0 || fn_801F2DB4(p, 0x48424d42, 0x4e554c4c, 0)) {
-            fn_802A3948(lbl_8053AC98, p + 0xc, player, *(unsigned long*)(p + 4), 0xaf);
+            Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, p + 0xc, player, *(unsigned long*)(p + 4), 0xaf);
             {
                 void* resource = (*(JKRFileLoader**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434820, lbl_8046D908);
                 LoadBgCharData(*(void**)(gGraphicsMgr + 0x20), (unsigned long)resource, 704, 0, 0x5c0, 0x40);
@@ -86,7 +86,7 @@ extern "C" void fn_802CC21C(char* p) {
             ccStop(*(JPABaseEmitter**)(p + 0x23c));
         } else {
             if ((u8)GetAreaManager()[0x171] != 0) break;
-            fn_802A3948(lbl_8053AC98, p + 0xc, player, *(unsigned long*)(p + 4), 0xaf);
+            Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, p + 0xc, player, *(unsigned long*)(p + 4), 0xaf);
             *(unsigned long*)(p + 0x230) = ccEffect(p, 0x426);
             *(unsigned long*)(p + 0x234) = ccEffect(p, 0x427);
             ccStop(*(JPABaseEmitter**)(p + 0x238));
@@ -100,7 +100,7 @@ extern "C" void fn_802CC21C(char* p) {
         break;
     case 2:
         if (player >= 0 || fn_801F2DB4(p, 0x48424d42, 0x4e554c4c, 0)) {
-            fn_802A3884(lbl_8053AC98, p + 0xc, player, *(unsigned long*)(p + 4), 0xae);
+            Map_SetTileAndClearFlagAtPosition(lbl_8053AC98, p + 0xc, player, *(unsigned long*)(p + 4), 0xae);
             {
                 void* resource = (*(JKRFileLoader**)(gGameContext + GAME_UI_ARCHIVE))->getResource(0x53434820, lbl_8046D908);
                 LoadBgCharData(*(void**)(gGraphicsMgr + 0x20), (unsigned long)resource, 576, 0, 0x5c0, 0x40);
@@ -120,7 +120,7 @@ extern "C" void fn_802CC21C(char* p) {
             *(int*)(p + 0x244) = 60;
         } else {
             if ((u8)GetAreaManager()[0x171] != 1) break;
-            fn_802A3884(lbl_8053AC98, p + 0xc, player, *(unsigned long*)(p + 4), 0xae);
+            Map_SetTileAndClearFlagAtPosition(lbl_8053AC98, p + 0xc, player, *(unsigned long*)(p + 4), 0xae);
             *(unsigned long*)(p + 0x238) = ccEffect(p, 0x42d);
             *(unsigned long*)(p + 0x23c) = ccEffect(p, 0x42e);
             ccStop(*(JPABaseEmitter**)(p + 0x230));
@@ -187,7 +187,7 @@ extern "C" void fn_802CCAB4(void* this_) {
     *(float*)(p + 0x6c) = lbl_80540DD4;
     char* iVar2 = GetAreaManager();
     if (*(unsigned char*)(iVar2 + 0x171) == 0) {
-        fn_802A3948(lbl_8053AC98, p + 0xc, 0, *(unsigned long*)(p + 4), 0xaf);
+        Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, p + 0xc, 0, *(unsigned long*)(p + 4), 0xaf);
         *(unsigned long*)(p + 0x240) = 2;
         *(unsigned long*)(p + 0x230) = V::spawn(p, 0x426);
         *(unsigned long*)(p + 0x234) = V::spawn(p, 0x427);

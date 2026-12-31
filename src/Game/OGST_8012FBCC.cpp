@@ -69,4 +69,5 @@ extern "C" void fn_8012FD34(OgstActor* this_) {
     fn_801300B4(fn_8012FF9C(), this_->mActorHandle);
 }
 
+// The compiler generates __sinit to construct the nine shared JAS pools once and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

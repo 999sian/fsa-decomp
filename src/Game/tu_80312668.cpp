@@ -124,7 +124,7 @@ extern const f32 lbl_80541850;
 extern const f32 lbl_80541854;
 extern const f32 lbl_80541858;
 extern "C" s32 GetPlayerRoom(s32);
-extern "C" u8 fn_80230188(s32);
+extern "C" u8 Players_GetField_0x454(s32);
 extern "C" u8 fn_8022D75C(s32);
 extern "C" void SetPlayerFormation(s32, s32, s32);
 extern "C" void fn_80230C6C(s32);
@@ -151,8 +151,8 @@ extern "C" u8 fn_8038BD08(s32, u32, u32, f32*, s32);
 extern "C" void fn_80138B7C(void*);
 extern "C" void fn_80230F44(s32, s32);
 extern "C" void fn_8037AD70(void*, s32);
-extern "C" void fn_80230534(s32);
-extern "C" void fn_8022CC20(s32);
+extern "C" void Players_SetAllHoldMode(s32);
+extern "C" void Player_ResetTrailByIndex(s32);
 extern "C" void setRoomSwitch(void*, u32, s32, s32);
 extern "C" void fn_8022ADCC(void);
 extern "C" void Actor_Deactivate(Actor*);
@@ -189,7 +189,7 @@ extern "C" void fn_803129AC(Actor* p) {
             if (GetPlayerRoom(i) != 0) {
                 flag = 0;
             }
-            if (!fn_80230188(i) && !fn_8022D75C(i)) {
+            if (!Players_GetField_0x454(i) && !fn_8022D75C(i)) {
                 if (GetPlayerRoom(i) != 0) {
                     SetPlayerFormation(i, 5, 0);
                     fn_80230C6C(i);
@@ -520,8 +520,8 @@ extern "C" void fn_803129AC(Actor* p) {
         }
         break;
     case 0x16:
-        fn_80230534(0);
-        fn_8022CC20(*(s32*)(self + 0x248));
+        Players_SetAllHoldMode(0);
+        Player_ResetTrailByIndex(*(s32*)(self + 0x248));
         setRoomSwitch(GetAreaManager(), (*(u32*)(self + 0x90) >> 20) & 0x1f, 1, 0xff);
         for (s32 j = 0; j < 4; j++) {
             SetPlayerFormation(j, 5, 1);

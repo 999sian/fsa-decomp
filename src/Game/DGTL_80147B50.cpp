@@ -1,6 +1,7 @@
 #include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JParticle/JPAEmitter.h"
+// Generates __sinit_DGTL_80147B50_cpp to initialize the shared JAS pools and register their destructors.
 #include "Game/SinitPoolChain.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JMath/JMath.h"
@@ -299,7 +300,7 @@ extern "C" u8 Actor_SweepTerrainCollision(void* a, u32 id, void* f0C, void* f18,
 extern "C" u8 Player_IsEnabled(s32);
 extern "C" u8 IsPlayerLinked(s32);
 extern "C" s32 GetPlayerRoom(s32);
-extern "C" u8 fn_80230188(s32);
+extern "C" u8 Players_GetField_0x454(s32);
 extern "C" u8 Player_IsGrabbed(s32);
 extern "C" s32 fn_801A4F5C(s32, f32*, f32*);
 extern "C" s32 Actor_Spawn(void* mgr, u32 tag, u32 id, f32* pos, s32 n);
@@ -581,7 +582,7 @@ extern "C" void fn_8014821C(char* this_) {
                         if (IsPlayerLinked(k)) continue;
                         rm = *(s32*)(this_ + 4);
                         if (rm != GetPlayerRoom(k)) continue;
-                        if (fn_80230188(k)) continue;
+                        if (Players_GetField_0x454(k)) continue;
                         if (Player_IsGrabbed(k)) continue;
                         *(s32*)(this_ + 0x280) = k;
                         break;

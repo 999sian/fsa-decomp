@@ -1,6 +1,7 @@
 // Game TU 801C9AF8-801CB270 (unnamed). Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
 // Only functions that re-verify byte-exact are included; the rest remain asm.
 #include "types.h"
+#include "Game/Slk2.h"
 #include "JSystem/JGeometry/Vec.h"
 
 
@@ -25,7 +26,7 @@ extern "C" BOOL fn_801CAEF4(void* this_, const f32* pos, s32 room) {
     return r;
 }
 
-extern const f32 lbl_8053EF20;
+extern const f32 sSlk2Zero;
 extern const f32 lbl_8053EF2C;
 extern "C" u8 fn_801C53C4(void* p);
 extern "C" void* GetActorPool(void);
@@ -35,8 +36,8 @@ extern "C" u8 Actor_ApplyHit(void* p, s32 a, JGeometry::TVec3f* d, s32 b, s32 c,
 extern "C" void Slk2_SetState(void* p, s32 st);
 
 extern "C" u8 fn_801CA0F8(char* p) {
-    if (*(f32*)(p + 0x68) - *(f32*)(p + 0x60) <= lbl_8053EF20
-        || *(f32*)(p + 0x6c) - *(f32*)(p + 0x64) <= lbl_8053EF20
+    if (*(f32*)(p + 0x68) - *(f32*)(p + 0x60) <= sSlk2Zero
+        || *(f32*)(p + 0x6c) - *(f32*)(p + 0x64) <= sSlk2Zero
         || fn_801C53C4(p)) {
         return 0;
     }
@@ -86,10 +87,10 @@ extern "C" u8 fn_801C9AF8(char* p, s32 room, const JGeometry::TVec3f* in) {
     u8* cfg = (u8*)GetAreaManager() + 0x10000;
     if (cfg[room + 0x31df]) {
         pos.y -= pos.z;
-        pos.z = lbl_8053EF20;
+        pos.z = sSlk2Zero;
     }
     u8 ok = 0;
-    if (pos.z <= lbl_8053EF20) {
+    if (pos.z <= sSlk2Zero) {
         switch (*(s32*)(p + 0x248)) {
         case 0x11:
         case 0x17:
@@ -143,8 +144,8 @@ extern "C" u8 fn_801C9CB0(char* p) {
     u8 flat;
     u8 r = 0;
     if (!(*(u32*)(p + 0x230) & 0x1000)
-        && *(f32*)(p + 0x88) - *(f32*)(p + 0x80) > lbl_8053EF20
-        && *(f32*)(p + 0x8c) - *(f32*)(p + 0x84) > lbl_8053EF20) {
+        && *(f32*)(p + 0x88) - *(f32*)(p + 0x80) > sSlk2Zero
+        && *(f32*)(p + 0x8c) - *(f32*)(p + 0x84) > sSlk2Zero) {
         JGeometry::TVec3f prev(*(JGeometry::TVec3f*)(p + 0x18));
         JGeometry::TVec3f cur(*(JGeometry::TVec3f*)(p + 0xc));
         room = *(s32*)(p + 0x4);
@@ -152,13 +153,13 @@ extern "C" u8 fn_801C9CB0(char* p) {
         flat = cfg[room + 0x31df];
         u8 adj = 0;
         if (*(s32*)(p + 0x248) == 0x1c) {
-            bool above = !(*(f32*)(p + 0x14) <= lbl_8053EF20);
+            bool above = !(*(f32*)(p + 0x14) <= sSlk2Zero);
             if (above && flat) {
                 adj = 1;
                 *(f32*)(p + 0x1c) = *(f32*)(p + 0x1c) - *(f32*)(p + 0x20);
-                *(f32*)(p + 0x20) = lbl_8053EF20;
+                *(f32*)(p + 0x20) = sSlk2Zero;
                 *(f32*)(p + 0x10) = *(f32*)(p + 0x10) - *(f32*)(p + 0x14);
-                *(f32*)(p + 0x14) = lbl_8053EF20;
+                *(f32*)(p + 0x14) = sSlk2Zero;
             }
         }
         u8 hit = Actor_ResolveTerrainCollision(p, p + 0x264, lbl_8053EFC0);
@@ -172,11 +173,11 @@ extern "C" u8 fn_801C9CB0(char* p) {
                 *(f32*)(p + 0x10) = cur.y;
                 fn_801CE800(p);
             }
-        } else if (hit && flat && !(*(u32*)(p + 0x230) & 0x8) && *(f32*)(p + 0x14) <= lbl_8053EF20) {
+        } else if (hit && flat && !(*(u32*)(p + 0x230) & 0x8) && *(f32*)(p + 0x14) <= sSlk2Zero) {
             if (__fabs(*(f32*)(p + 0x268) - lbl_8053EF24) < lbl_8053EF28
                 && __fabs(*(f32*)(p + 0x10) - *(f32*)(p + 0x1c)) < lbl_8053EF28) {
-                *(f32*)(p + 0x14) = lbl_8053EF20;
-                *(f32*)(p + 0x44) = lbl_8053EF20;
+                *(f32*)(p + 0x14) = sSlk2Zero;
+                *(f32*)(p + 0x44) = sSlk2Zero;
                 *(u32*)(p + 0x230) |= 0x10;
             }
         }
@@ -184,74 +185,75 @@ extern "C" u8 fn_801C9CB0(char* p) {
     return r;
 }
 
-extern "C" void fn_801F317C(void* p, void* box);
-extern "C" s32 fn_8023AE34(void* box, s32 room, void* info);
+extern "C" void Actor_GetProjectedBox70(void* p, void* box);
+extern "C" s32 FindPlayerArrowTouchingBox(void* box, s32 room, void* info);
 extern "C" s32 fn_8023AA18(void* box, s32 room, void* info);
 extern "C" s32 FindPlayerTouchingBox(void* box, s32 room, void* info);
-extern "C" s32 fn_8023AD54(void* box, s32 room, void* info);
-extern "C" u8 fn_801CC820(s32 idx, JGeometry::TVec3f* off);
-extern "C" u8 fn_801CC538(s32 idx, void* info, JGeometry::TVec3f* out, s32* id);
-extern "C" void fn_801CC640(s32 idx, s32* id, JGeometry::TVec3f* off);
+extern "C" s32 FindPlayerPcdmTouchingBox(void* box, s32 room, void* info);
+extern "C" u8 Slk2_GetArrowVelocity(s32 idx, JGeometry::TVec3f* off);
+extern "C" u8 Slk2_ResolveBoomerangHit(s32 idx, void* info, JGeometry::TVec3f* out, s32* id);
+extern "C" void Slk2_ConsumePcdmHit(s32 idx, s32* id, JGeometry::TVec3f* off);
 extern "C" void* GetPlayerPosition(int idx);
 
 struct TuBox { f32 v[4]; };
 
-extern "C" u8 fn_801C9EB8(char* p) {
-    if (*(f32*)(p + 0x78) - *(f32*)(p + 0x70) <= lbl_8053EF20
-        || *(f32*)(p + 0x7c) - *(f32*)(p + 0x74) <= lbl_8053EF20
-        || fn_801C53C4(p)) {
+// Apply the first matching player attack and flag repeated hits during the hit state.
+extern "C" u8 Slk2_CheckPlayerHits(Slk2* slk) {
+    if (slk->mBounds[1][2] - slk->mBounds[1][0] <= sSlk2Zero
+        || slk->mBounds[1][3] - slk->mBounds[1][1] <= sSlk2Zero
+        || fn_801C53C4(slk)) {
         return 0;
     }
-    s32 idx;
-    s32 id = -1;
-    u32 info[2];
-    JGeometry::TVec3f alt;
-    JGeometry::TVec3f off;
+    s32 player;
+    s32 projectileHandle = -1;
+    f32 contact[2];
+    JGeometry::TVec3f boomerangOrigin;
+    JGeometry::TVec3f velocity;
     TuBox box;
-    off.set(lbl_8053EF20, lbl_8053EF20, lbl_8053EF20);
-    u8 useOff = 0;
-    u8 isB = 0;
-    u8 isC = 0;
-    fn_801F317C(p, &box);
-    idx = fn_8023AE34(&box, *(s32*)(p + 0x4), info);
-    if (idx >= 0) {
-        useOff = fn_801CC820(idx, &off);
-    } else if ((idx = fn_8023AA18(&box, *(s32*)(p + 0x4), info)) >= 0) {
-        isB = 1;
-    } else if ((idx = FindPlayerTouchingBox(&box, *(s32*)(p + 0x4), info)) >= 0) {
-        isC = fn_801CC538(idx, info, &alt, &id);
-    } else if ((idx = fn_8023AD54(&box, *(s32*)(p + 0x4), info)) >= 0) {
-        fn_801CC640(idx, &id, &off);
+    velocity.set(sSlk2Zero, sSlk2Zero, sSlk2Zero);
+    u8 arrowHit = 0;
+    u8 hitBox5B0 = 0;
+    u8 boomerangHit = 0;
+    Actor_GetProjectedBox70(slk, &box);
+    player = FindPlayerArrowTouchingBox(&box, slk->mRoom, contact);
+    if (player >= 0) {
+        arrowHit = Slk2_GetArrowVelocity(player, &velocity);
+    } else if ((player = fn_8023AA18(&box, slk->mRoom, contact)) >= 0) {
+        hitBox5B0 = 1;
+    } else if ((player = FindPlayerTouchingBox(&box, slk->mRoom, contact)) >= 0) {
+        boomerangHit = Slk2_ResolveBoomerangHit(player, contact, &boomerangOrigin, &projectileHandle);
+    } else if ((player = FindPlayerPcdmTouchingBox(&box, slk->mRoom, contact)) >= 0) {
+        Slk2_ConsumePcdmHit(player, &projectileHandle, &velocity);
     }
-    u8 r = 0;
-    if (idx >= 0) {
-        JGeometry::TVec3f d(*((JGeometry::TVec3f*)GetPlayerPosition(idx)));
-        s32 mode = 0;
-        if (isB) {
-            mode = 4;
-        } else if (isC) {
-            d.set(alt);
+    u8 handled = 0;
+    if (player >= 0) {
+        JGeometry::TVec3f hitOrigin(*((JGeometry::TVec3f*)GetPlayerPosition(player)));
+        s32 hitType = 0;
+        if (hitBox5B0) {
+            hitType = SLK2_HIT_PLAYER_BOX_5B0;
+        } else if (boomerangHit) {
+            hitOrigin.set(boomerangOrigin);
         } else {
-            d.set(*(JGeometry::TVec3f*)(p + 0xc) - off);
-            if (useOff) {
-                mode = 3;
+            hitOrigin.set(*(JGeometry::TVec3f*)&slk->mPosX - velocity);
+            if (arrowHit) {
+                hitType = SLK2_HIT_ARROW;
             }
         }
-        r = Actor_ApplyHit(p, 0, &d, 0, mode, idx);
-        if (r) {
-            if (*(s32*)(p + 0x248) == 0x10) {
-                *(u32*)(p + 0x230) |= 0x800000;
+        handled = Actor_ApplyHit(slk, 0, &hitOrigin, 0, hitType, player);
+        if (handled) {
+            if (slk->mState == SLK2_STATE_HIT) {
+                slk->mFlags |= SLK2_FLAG_HIT_AGAIN;
             } else {
-                Slk2_SetState(p, 0x10);
+                Slk2_SetState(slk, SLK2_STATE_HIT);
             }
         }
     }
-    return r;
+    return handled;
 }
 
 extern const f32 lbl_8053EF34;
 extern "C" u8 fn_8021693C(void* box, u8 mask);
-extern "C" void fn_802379E4(s32 idx, void* pos);
+extern "C" void Player_HitGroupFromPosition(s32 idx, void* pos);
 extern "C" u8 Actor_GetOverlappingPlayerMask(void* p, s32 a);
 extern "C" void Actor_GetHitBoxCenter(void* p, JGeometry::TVec2<f32>* out);
 extern "C" u8 Actor_NeedsGbaToTvPos(void* p, s32 idx);
@@ -277,7 +279,7 @@ static inline u8 tuHitPlayers(char* p, s32 mask) {
                     if (Actor_NeedsGbaToTvPos(p, i)) {
                         v.x = pos.x;
                         v.y = pos.y;
-                        v.z = lbl_8053EF20;
+                        v.z = sSlk2Zero;
                         Area_GbaToTvPos(&v, &t);
                         out.x = t.x;
                         out.y = t.y;
@@ -306,14 +308,14 @@ extern "C" u8 Slk2_CheckAttackHit(char* p) {
             targets = 1 << *(s32*)(p + 0x560);
         }
         u8 mask = targets;
-        if (*(f32*)(p + 0x534) - *(f32*)(p + 0x52c) > lbl_8053EF20
-            && *(f32*)(p + 0x538) - *(f32*)(p + 0x530) > lbl_8053EF20) {
+        if (*(f32*)(p + 0x534) - *(f32*)(p + 0x52c) > sSlk2Zero
+            && *(f32*)(p + 0x538) - *(f32*)(p + 0x530) > sSlk2Zero) {
             u8 parried = fn_8021693C(p + 0x528, (u8)targets);
             if (parried) {
                 u8 knockedBack = 0;
                 for (s32 i = 0; i < 4; i++) {
                     if (parried & (1 << i)) {
-                        fn_802379E4(i, p + 0xc);
+                        Player_HitGroupFromPosition(i, p + 0xc);
                         if (!knockedBack) {
                             knockedBack = 1;
                             JGeometry::TVec2<f32> away;
@@ -363,7 +365,7 @@ extern const f32 lbl_8053EF54;
 extern "C" s32 Actor_FindOverlappingPlayer(void* self, JGeometry::TVec2<f32>* hit, s32* kind, s32 c, s32 idx);
 extern "C" s32 fn_8023B6CC(s32 idx);
 extern "C" void fn_80237948(s32 idx, void* pos);
-extern "C" u8 fn_801EAC20(void* obj, s32 idx);
+extern "C" u8 Cooldown_TryStartForPlayer(void* obj, s32 idx);
 extern "C" void PlayPlayerSoundByIndex(s32 idx, u32 flag);
 extern "C" void fn_801CB4A4(s32 room, JGeometry::TVec3f* pos, s32 a, s32 b);
 extern "C" s32 Actor_GetDirToPlayer(void* self, void* pos, s32 idx, s32 a);
@@ -421,8 +423,8 @@ extern "C" u8 fn_801CA564(char* p) {
     s32 j;
     int i;
     u8 held = fn_801C53C4(p);
-    if (*(f32*)(p + 0x534) - *(f32*)(p + 0x52c) > lbl_8053EF20
-        && *(f32*)(p + 0x538) - *(f32*)(p + 0x530) > lbl_8053EF20) {
+    if (*(f32*)(p + 0x534) - *(f32*)(p + 0x52c) > sSlk2Zero
+        && *(f32*)(p + 0x538) - *(f32*)(p + 0x530) > sSlk2Zero) {
         f32 s0 = *(f32*)(p + 0x60);
         f32 s1 = *(f32*)(p + 0x64);
         f32 s2 = *(f32*)(p + 0x68);
@@ -449,9 +451,9 @@ extern "C" u8 fn_801CA564(char* p) {
         if (found) {
             who = *(s32*)(p + 0x338);
             tuPushAway(p, who);
-            if (fn_801EAC20(p + 0x1dc, who)) {
+            if (Cooldown_TryStartForPlayer(p + 0x1dc, who)) {
                 PlayPlayerSoundByIndex(who, 0x20002);
-                fx1.set(hx, hy, lbl_8053EF20);
+                fx1.set(hx, hy, sSlk2Zero);
                 fn_801CB4A4(*(s32*)(p + 0x4), &fx1, 0, 0);
             }
             Slk2_SetState(p, 0x20);
@@ -495,7 +497,7 @@ extern "C" u8 fn_801CA564(char* p) {
         y1 = x1 = lbl_8053EF24;
         break;
     }
-    if (x1 - x0 > lbl_8053EF20 && y1 - y0 > lbl_8053EF20) {
+    if (x1 - x0 > sSlk2Zero && y1 - y0 > sSlk2Zero) {
         f32 s0 = *(f32*)(p + 0x60);
         f32 s1 = *(f32*)(p + 0x64);
         f32 s2 = *(f32*)(p + 0x68);
@@ -518,7 +520,7 @@ extern "C" u8 fn_801CA564(char* p) {
                     found = 1;
                     *(s32*)(p + 0x338) = i;
                     fn_8023B6CC(i);
-                    fn_802379E4(i, p + 0xc);
+                    Player_HitGroupFromPosition(i, p + 0xc);
                 }
             }
         }
@@ -543,9 +545,9 @@ extern "C" u8 fn_801CA564(char* p) {
             }
             who = *(s32*)(p + 0x338);
             tuPushAway2(p, who);
-            if (fn_801EAC20(p + 0x1dc, who)) {
+            if (Cooldown_TryStartForPlayer(p + 0x1dc, who)) {
                 Actor_PlaySound(p, 0x400d1, 0);
-                fx2.set(hx, hy, lbl_8053EF20);
+                fx2.set(hx, hy, sSlk2Zero);
                 fn_801CB4A4(*(s32*)(p + 0x4), &fx2, 0, 0);
             }
             Slk2_SetState(p, 0x20);
@@ -553,8 +555,8 @@ extern "C" u8 fn_801CA564(char* p) {
         }
     }
     found = 0;
-    if (*(f32*)(p + 0x68) - *(f32*)(p + 0x60) > lbl_8053EF20
-        && *(f32*)(p + 0x6c) - *(f32*)(p + 0x64) > lbl_8053EF20) {
+    if (*(f32*)(p + 0x68) - *(f32*)(p + 0x60) > sSlk2Zero
+        && *(f32*)(p + 0x6c) - *(f32*)(p + 0x64) > sSlk2Zero) {
         u8 other = 0;
         for (i = 0; i < 4; i++) {
             if (i == Actor_FindOverlappingPlayer(p, 0, 0, 1, i)) {
@@ -594,7 +596,7 @@ extern "C" u8 fn_801CA564(char* p) {
                 ((JGeometry::TVec3f*)(p + 0x3c))->set(vel);
                 d.scale(lbl_8053EF54);
                 ((JGeometry::TVec3f*)(p + 0x3c))->add(d);
-                *(f32*)(p + 0x44) = lbl_8053EF20;
+                *(f32*)(p + 0x44) = sSlk2Zero;
                 *(s32*)(p + 0xf8) = 0;
                 if (fn_8021D020(p) && *(s32*)(p + 0x564) == 2) {
                     *(u32*)(p + 0x230) |= 0x4000000;
@@ -612,4 +614,5 @@ extern "C" u8 fn_801CA564(char* p) {
     return found;
 }
 
+// MWCC generates the static initializer here to register the nine JAS pool destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

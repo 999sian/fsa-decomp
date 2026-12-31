@@ -144,4 +144,5 @@ extern "C" void fn_801DAF4C(LinkMgr* mgr) {
     mgr->m84 = 0;
 }
 
+// Initialize the nine shared JAS memory pools and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

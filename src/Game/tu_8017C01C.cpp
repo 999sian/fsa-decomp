@@ -1,6 +1,7 @@
 #include "types.h"
 #include "JSystem/JGeometry/Box.h"
 #include "JSystem/JGeometry/Vec.h"
+// Initialize the nine shared JAS pools once and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 #include "Game/ItemBase.h"
 #include "Game/PalActorLayout.h"
@@ -19,7 +20,7 @@ struct PendingPositionRequest {
 extern void* gGraphicsMgr;
 extern f32 lbl_8053DDC8;
 extern const f32 lbl_8053DD28;
-extern "C" u8 fn_8030C2A8(void* mgr, f32* vec);
+extern "C" u8 Camera_IsPointInsideInsetViewport(void* mgr, f32* vec);
 extern "C" void Actor_PlaySound(void* this_, s32 p1, s32 p2);
 extern "C" void* SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 u16 sFganPlayerEffectIds[4][2] = { { 0x374, 0x375 }, { 0x378, 0x379 }, { 0x372, 0x373 }, { 0x376, 0x377 } };
@@ -174,7 +175,7 @@ extern "C" void fn_8023B6CC(s32);
 extern "C" void PlayPlayerSoundByIndex(s32, s32);
 extern "C" u8 Player_IsEnabled(s32);
 extern "C" s32 GetPlayerRoom(s32);
-extern "C" u8 fn_80230188(s32);
+extern "C" u8 Players_GetField_0x454(s32);
 extern "C" s32 Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
 extern "C" s32 ClassifyBamAngleToQuadrant(u16 angle);
 extern "C" void* GetParticleSystem(void);
@@ -930,7 +931,7 @@ extern "C" void fn_8017C40C(char* this_) {
                         }
                     };
                     if (Player_IsEnabled(*(s32*)(this_ + 0x24c)) && (Room::get(this_) == GetPlayerRoom(*(s32*)(this_ + 0x24c))) &&
-                        !fn_80230188(*(s32*)(this_ + 0x24c))) {
+                        !Players_GetField_0x454(*(s32*)(this_ + 0x24c))) {
                         Actor_FindNearestPlayer(this_, *(s32*)(this_ + 0x198), &ang, 0, 0, 0, *(s32*)(this_ + 0x24c), 2);
                         *(u8*)(this_ + 0x2bb) = lbl_80539F88[*(s32*)(this_ + 0x24c)];
                         (*(s32*)(this_ + 0x258))++;
@@ -1295,7 +1296,7 @@ extern "C" void fn_8017EACC(void* thisPtr, u8 a, u8 b, u8 c) {
 
 extern void* gGraphicsMgr;
 extern f32 lbl_8053DDC8;
-extern "C" u8 fn_8030C2A8(void* mgr, f32* vec);
+extern "C" u8 Camera_IsPointInsideInsetViewport(void* mgr, f32* vec);
 
 extern "C" void fn_8017EADC(f32* dst, const f32* src) { dst[0] = src[0]; dst[1] = src[1]; dst[2] = src[2]; }
 
@@ -1343,9 +1344,9 @@ extern "C" u32 fn_8017EB94(const f32* param_1) {
     void* p = *(void**)((char*)gGraphicsMgr + 0x24);
     u32 result = 0;
     v0.set(param_1[0], param_1[1], lbl_8053DD28);
-    if (fn_8030C2A8(p, (f32*)&v0)) {
+    if (Camera_IsPointInsideInsetViewport(p, (f32*)&v0)) {
         v1.set(param_1[2], param_1[3], lbl_8053DD28);
-        if (fn_8030C2A8(p, (f32*)&v1)) result = 1;
+        if (Camera_IsPointInsideInsetViewport(p, (f32*)&v1)) result = 1;
     }
     return result;
 }
@@ -1415,6 +1416,7 @@ extern "C" void fn_8017ED08(void) {
     *(u8*)((char*)p + 0x216) = 1;
 }
 
+// JASFakeMatchFSA.h generates the guarded initialization and destructor registration for nine shared pools.
 void __sinit_tu_8017C01C_cpp(void) {
 }
 

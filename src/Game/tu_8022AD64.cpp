@@ -46,19 +46,19 @@ static inline u8 isPlayerEnabledP(int index, Player* player)
 extern "C" {
 int fn_80240AF0(Player*);
 int Player_GetFormation(Player*);
-int fn_80257DB4(Player*);
+int Player_CanUseItem(Player*);
 int fn_802416C4(Player*);
-int fn_80257DB4(Player*);
+int Player_CanUseItem(Player*);
 int fn_8023FC08(Player*);
 int fn_8023FC24(Player*);
 int fn_8023FFAC(Player*);
-int fn_802454C0(Player*);
-int fn_802456FC(Player*);
-int fn_80245938(Player*);
-int fn_80245B74(Player*);
-int fn_80245DB0(Player*);
-int fn_80245FEC(Player*);
-int fn_80246228(Player*);
+int Player_WasRTriggeredTwoFramesAgo(Player*);
+int Player_IsRHeld(Player*);
+int Player_IsRTriggered(Player*);
+int Player_WasATriggeredLastFrame(Player*);
+int Player_IsATriggered(Player*);
+int Player_IsAHeld(Player*);
+int Player_CheckAPress(Player*);
 u8 fn_802408C0(Player*);
 int Player_GetFormation(Player*);
 int GetBusyLocked(Player*);
@@ -151,9 +151,9 @@ int fn_8024EFA0(Player*, u8);
 int fn_80260048(Player*, int);
 int fn_802600A0(Player*, int);
 int fn_802426E0(Player*, int);
-int fn_80242704(Player*, int);
+int Player_TryEnterCannon(Player*, int);
 int Player_CanRequestState(Player*, int);
-int fn_80240670(Player*);
+int Player_ShouldResolveLink(Player*);
 int Player_TryPickUpActor(Player*, int, u8, u8);
 int fn_8024DC00(Player*, const JGeometry::TVec3<f32>&, int, u8, u8, u8, u8);
 int fn_80290070(Player*, int, const JGeometry::TVec3<f32>&, const JGeometry::TVec3<f32>&, int);
@@ -165,7 +165,7 @@ void fn_80241E64(Player*);
 void fn_80242560(Player*);
 void fn_80248DAC(Player*);
 void fn_80248E94(Player*, int);
-u8 fn_80241BA0(Player*, int, const JGeometry::TVec3<f32>&, u8);
+u8 Player_IsRectVisible(Player*, int, const JGeometry::TVec3<f32>&, u8);
 int fn_80241DD0(Player*, int, const JGeometry::TVec3<f32>&);
 void fn_8023FF90(Player*, const JGeometry::TVec3<f32>&);
 bool isSamePlayerGroup(int, int);
@@ -439,16 +439,16 @@ int fn_8022B334(int playerIndex)
     if (gPlayerMgr == NULL) return 0;
     if ((u8)p40AF0(playerIndex)) return 0;
     if (p486A0(playerIndex) == 4) {
-        if (!(u8)fn_80257DB4(gPlayerMgr->players[playerIndex])) return 0;
+        if (!(u8)Player_CanUseItem(gPlayerMgr->players[playerIndex])) return 0;
     } else if (p486A0(playerIndex) == 5) {
         if ((u8)pIsLinked(playerIndex)) {
             if (p416C4(playerIndex) != 7 || !(u8)fn_8024B24C(gPlayerMgr->players[playerIndex])) return 0;
         }
-        if (!(u8)fn_80257DB4(gPlayerMgr->players[playerIndex])) return 0;
+        if (!(u8)Player_CanUseItem(gPlayerMgr->players[playerIndex])) return 0;
     } else {
         for (int linkedIndex = 0; linkedIndex < 4; linkedIndex++) {
             if (isPlayerEnabled(linkedIndex) && (playerIndex == linkedIndex || isSamePlayerGroup(playerIndex, linkedIndex))) {
-                if (!(u8)p40AF0(linkedIndex) && !(u8)fn_80257DB4(gPlayerMgr->players[linkedIndex])) return 0;
+                if (!(u8)p40AF0(linkedIndex) && !(u8)Player_CanUseItem(gPlayerMgr->players[linkedIndex])) return 0;
             }
         }
     }
@@ -478,7 +478,7 @@ u8 fn_8022B978(int room, const JGeometry::TVec3<f32>& position, u8 mode)
 {
     if (gPlayerMgr == NULL) return 0;
     for (int index = 0; index < 4; index++) {
-        if (isPlayerEnabled(index) && (u8)fn_80241BA0(gPlayerMgr->players[index], room, position, mode)) return 1;
+        if (isPlayerEnabled(index) && (u8)Player_IsRectVisible(gPlayerMgr->players[index], room, position, mode)) return 1;
     }
     return 0;
 }
@@ -542,49 +542,49 @@ int fn_8022BECC(int index)
 int fn_8022BF68(int index)
 {
     if (gPlayerMgr == NULL) return 0;
-    if (isPlayerEnabled(index)) return fn_802454C0(gPlayerMgr->players[index]);
+    if (isPlayerEnabled(index)) return Player_WasRTriggeredTwoFramesAgo(gPlayerMgr->players[index]);
     return 0;
 }
 
 int fn_8022C004(int index)
 {
     if (gPlayerMgr == NULL) return 0;
-    if (isPlayerEnabled(index)) return fn_802456FC(gPlayerMgr->players[index]);
+    if (isPlayerEnabled(index)) return Player_IsRHeld(gPlayerMgr->players[index]);
     return 0;
 }
 
 int fn_8022C0A0(int index)
 {
     if (gPlayerMgr == NULL) return 0;
-    if (isPlayerEnabled(index)) return fn_80245938(gPlayerMgr->players[index]);
+    if (isPlayerEnabled(index)) return Player_IsRTriggered(gPlayerMgr->players[index]);
     return 0;
 }
 
 int fn_8022C13C(int index)
 {
     if (gPlayerMgr == NULL) return 0;
-    if (isPlayerEnabled(index)) return fn_80245B74(gPlayerMgr->players[index]);
+    if (isPlayerEnabled(index)) return Player_WasATriggeredLastFrame(gPlayerMgr->players[index]);
     return 0;
 }
 
 int fn_8022C1D8(int index)
 {
     if (gPlayerMgr == NULL) return 0;
-    if (isPlayerEnabled(index)) return fn_80245DB0(gPlayerMgr->players[index]);
+    if (isPlayerEnabled(index)) return Player_IsATriggered(gPlayerMgr->players[index]);
     return 0;
 }
 
 int fn_8022C274(int index)
 {
     if (gPlayerMgr == NULL) return 0;
-    if (isPlayerEnabled(index)) return fn_80245FEC(gPlayerMgr->players[index]);
+    if (isPlayerEnabled(index)) return Player_IsAHeld(gPlayerMgr->players[index]);
     return 0;
 }
 
 int fn_8022C310(int index)
 {
     if (gPlayerMgr == NULL) return 0;
-    if (isPlayerEnabled(index)) return fn_80246228(gPlayerMgr->players[index]);
+    if (isPlayerEnabled(index)) return Player_CheckAPress(gPlayerMgr->players[index]);
     return 0;
 }
 
@@ -688,7 +688,7 @@ void fn_8022CB94(int index)
     if (isPlayerEnabled(index)) fn_8024B9E8(gPlayerMgr->players[index]);
 }
 
-void fn_8022CC20(int index)
+void Player_ResetTrailByIndex(int index)
 {
     if (gPlayerMgr == NULL) return;
     if (isPlayerEnabled(index)) fn_8024BAEC(gPlayerMgr->players[index]);
@@ -709,7 +709,7 @@ void ReleasePlayerHeld(int index)
 
 int fn_80241380(Player*);
 void Player_GetFormationTarget(Player*, JGeometry::TVec3<f32>*);
-extern JGeometry::TVec3<f32> lbl_804CF460;
+extern JGeometry::TVec3<f32> gPlayerFallbackVector;
 static inline int playerLinkReady(int index)
 {
     if (gPlayerMgr == NULL) return 0;
@@ -718,8 +718,8 @@ static inline int playerLinkReady(int index)
 }
 static inline JGeometry::TVec3<f32>& playerPosition(int index)
 {
-    if (gPlayerMgr == NULL) return *(JGeometry::TVec3<f32>*)(u32)&lbl_804CF460;
-    if (!isPlayerEnabled(index)) return *(JGeometry::TVec3<f32>*)(u32)&lbl_804CF460;
+    if (gPlayerMgr == NULL) return *(JGeometry::TVec3<f32>*)(u32)&gPlayerFallbackVector;
+    if (!isPlayerEnabled(index)) return *(JGeometry::TVec3<f32>*)(u32)&gPlayerFallbackVector;
     return *(JGeometry::TVec3<f32>*)((u8*)gPlayerMgr->players[index] + 8);
 }
 void ClearBusyLocked(Player*);
@@ -882,26 +882,31 @@ static inline int lastLinkedPlayer(int target)
     return target;
 }
 
-int fn_8022D534(int idx) {
-    int cVar;
-    int iVar;
+// Read the linked player's 0xce8 flag when the link takes precedence.
+int Players_GetResolvedField_0xce8(int index)
+{
+    int resolveLink;
+    int linkedIndex;
 
     if (gPlayerMgr == NULL) return 0;
-    if (!isPlayerEnabled(idx)) return 0;
+    if (!isPlayerEnabled(index)) return 0;
+
     if (gPlayerMgr == NULL) {
-        cVar = 0;
-    } else if (!isPlayerEnabled(idx)) {
-        cVar = 1;
+        resolveLink = 0;
+    } else if (!isPlayerEnabled(index)) {
+        resolveLink = 1;
     } else {
-        cVar = fn_80240670(gPlayerMgr->players[idx]);
+        resolveLink = Player_ShouldResolveLink(gPlayerMgr->players[index]);
     }
-    if ((u8)cVar) {
-        iVar = ResolveLinkedPlayerIndex(idx);
+
+    if ((u8)resolveLink) {
+        linkedIndex = ResolveLinkedPlayerIndex(index);
         if (gPlayerMgr == NULL) return 0;
-        return !isPlayerEnabled(iVar) ? 0 : Player_GetField_0xce8(gPlayerMgr->players[iVar]);
+        return !isPlayerEnabled(linkedIndex) ? 0 : Player_GetField_0xce8(gPlayerMgr->players[linkedIndex]);
     }
+
     if (gPlayerMgr == NULL) return 0;
-    return !isPlayerEnabled(idx) ? 0 : Player_GetField_0xce8(gPlayerMgr->players[idx]);
+    return !isPlayerEnabled(index) ? 0 : Player_GetField_0xce8(gPlayerMgr->players[index]);
 }
 
 int fn_8022D75C(int index)
@@ -1028,7 +1033,7 @@ int fn_8022E1A0(int index, int a0)
     return 0;
 }
 
-int fn_8022E23C(int index, int a0)
+int Player_RequestBoomerangHit(int index, int a0)
 {
     if (gPlayerMgr == NULL) return 0;
     if (isPlayerEnabled(index)) return fn_8025AA8C(gPlayerMgr->players[index], a0);
@@ -1102,7 +1107,7 @@ int ResolveLinkedPlayerIndex(int index)
     return scan;
 }
 
-int fn_8022F340(int index)
+int GetLinkedOrOwnPlayerIndex(int index)
 {
     if (gPlayerMgr == NULL) return -1;
     if (isPlayerEnabled(index)) return fn_80240628(gPlayerMgr->players[index]);
@@ -1119,7 +1124,7 @@ int GetPlayerLinkTargetIndex(int index)
 int fn_8022F478(int index)
 {
     if (gPlayerMgr == NULL) return 0;
-    if (isPlayerEnabled(index)) return fn_80240670(gPlayerMgr->players[index]);
+    if (isPlayerEnabled(index)) return Player_ShouldResolveLink(gPlayerMgr->players[index]);
     return 1;
 }
 
@@ -1269,7 +1274,7 @@ int fn_802300EC(int index)
     return 0;
 }
 
-int fn_80230188(int index)
+int Players_GetField_0x454(int index)
 {
     if (gPlayerMgr == NULL) return 0;
     if (isPlayerEnabled(index)) return Player_GetField_0x454(gPlayerMgr->players[index]);
@@ -1311,7 +1316,7 @@ int SetPlayerPoseAtPosition(int index, const JGeometry::TVec3<f32>& a0, int a1, 
     return 0;
 }
 
-u8 fn_80230534(int value)
+u8 Players_SetAllHoldMode(int value)
 {
     if (gPlayerMgr == NULL) return 0;
     u8 narrowed = (u8)value;
@@ -1334,7 +1339,7 @@ int Players_SetGroupHoldMode(int index, int a1)
 }
 
 void fn_8037AE00(void*);
-u8 fn_8023077C()
+u8 Players_TryHoldAll()
 {
     if (gPlayerMgr == NULL) return 0;
     for (int index = 0; index < 4; index++) {
@@ -1498,11 +1503,11 @@ int fn_80231590(int index, int a0)
 int fn_8023162C(int index, int a0)
 {
     if (gPlayerMgr == NULL) return 0;
-    if (isPlayerEnabled(index)) return fn_80242704(gPlayerMgr->players[index], a0);
+    if (isPlayerEnabled(index)) return Player_TryEnterCannon(gPlayerMgr->players[index], a0);
     return 0;
 }
 
-extern JGeometry::TVec3<f32> lbl_804CF460;
+extern JGeometry::TVec3<f32> gPlayerFallbackVector;
 int fn_802316C8(int idx, int p2, const JGeometry::TVec3<f32>& p3) {
     if (gPlayerMgr == NULL) return 0;
     if (!isPlayerEnabled(idx)) return 0;
@@ -1553,7 +1558,7 @@ static inline int playerUnavailable(int index)
 {
     if (gPlayerMgr == NULL) return 0;
     if (!isPlayerEnabled(index)) return 1;
-    return fn_80240670(gPlayerMgr->players[index]);
+    return Player_ShouldResolveLink(gPlayerMgr->players[index]);
 }
 static inline int playerRoom(int index)
 {
@@ -1605,7 +1610,7 @@ int fn_8025F418(Player*);
 int fn_80270A8C(Player*);
 int fn_80270A04(Player*);
 int fn_80270A58(Player*);
-int fn_8025F448(Player*);
+int Player_HasCarryAttachment(Player*);
 static inline int gate_Player_GetField_0x454(int i) {
  if(gPlayerMgr==NULL) return 0;
  if(!isPlayerEnabled(i)) return 0;
@@ -1639,7 +1644,7 @@ static inline int gate_fn_80270A58(int i) {
 static inline int gate_fn_8025F448(int i) {
  if(gPlayerMgr==NULL) return 0;
  if(!isPlayerEnabled(i)) return 0;
- return fn_8025F448(gPlayerMgr->players[i]);
+ return Player_HasCarryAttachment(gPlayerMgr->players[i]);
 }
 static inline int gate_fn_80270A04(int i) {
  if(gPlayerMgr==NULL) return 1;
@@ -1804,7 +1809,7 @@ int fn_8023B6CC(int);
 int fn_8023B630(int);
 int fn_8023A3DC(int);
 int fn_8023A5B8(int);
-void fn_802379E4(int, void*);
+void Player_HitGroupFromPosition(int, void*);
 int fn_80270C88(Player*);
 int fn_8025F55C(Player*);
 int fn_80273E7C(Player*, void*, int, void*, int);
@@ -2037,7 +2042,7 @@ void Players_CheckPlayerCollisions(void)
                 fn_80233BA0(box, PB(b)->m5ec);
                 if ((u8)fn_80272224(b, &box, PB(a)->m3b4, PB(a)->m3dc, 1, 0)) {
                     PlayPlayerSound(b, 0x20003);
-                    fn_802379E4(i, &hit);
+                    Player_HitGroupFromPosition(i, &hit);
                 } else {
                     HitPlayerGroup(j, 0, GetPlayerPosition(i), 0xb);
                 }

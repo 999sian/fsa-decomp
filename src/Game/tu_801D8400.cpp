@@ -984,4 +984,6 @@ extern "C" BOOL TryThrowBOIBAtPlayer(char* thrower) {
 }
 #pragma opt_lifetimes reset
 #pragma opt_propagation reset
+
+// The compiler initializes the nine shared JAS pools and registers their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

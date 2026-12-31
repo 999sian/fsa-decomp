@@ -190,7 +190,7 @@ extern "C" void fn_8020A008(ItemBase* this_) {
 extern "C" s32 Actor_FindOverlappingPlayer(void*, u32, void*, u32, s32);
 extern "C" void* GetPlayerPosition(s32);
 extern "C" s32 fn_8023B6CC(s32);
-extern "C" void fn_80207830(void*, u16, s32, s32, void*, u32);
+extern "C" void ActorGroup_OnMemberHit(void*, u16, s32, s32, void*, u32);
 extern "C" s32 fn_8020A018(u8* this_) {
     u32 out;
     if (*(f32*)(this_ + 0x68) - *(f32*)(this_ + 0x60) > 0.0f &&
@@ -199,7 +199,7 @@ extern "C" s32 fn_8020A018(u8* this_) {
         if (player >= 0) {
             void* actor = ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x2A8));
             if (actor != 0) {
-                fn_80207830(actor, *(u16*)(this_ + 0x94), player, fn_8023B6CC(player), GetPlayerPosition(player), out);
+                ActorGroup_OnMemberHit(actor, *(u16*)(this_ + 0x94), player, fn_8023B6CC(player), GetPlayerPosition(player), out);
             }
         }
     }
@@ -212,17 +212,17 @@ extern "C" s32 fn_8020A0E8(u8* this_) {
 }
 
 extern f32 lbl_8053F96C;
-extern "C" void fn_801F317C(char* this_, u8* buf);
-extern "C" s32 fn_8023AE34(u8* buf, u32 id, f32* pos);
+extern "C" void Actor_GetProjectedBox70(char* this_, u8* buf);
+extern "C" s32 FindPlayerArrowTouchingBox(u8* buf, u32 id, f32* pos);
 extern "C" s32 fn_8023AA18(u8* buf, u32 id, f32* pos);
 extern "C" s32 FindPlayerTouchingBox(u8* buf, u32 id, f32* pos);
-extern "C" s32 fn_8023AD54(u8* buf, u32 id, f32* pos);
-extern "C" u8 fn_801CC820(s32 id, f32* v);
-extern "C" void fn_801CC538(s32 id, f32* pos, f32* buf, s32* out);
-extern "C" void fn_801CC640(s32 id, s32* out, f32* v);
-extern "C" u8 fn_801EAC20(char* this_, s32 id);
-extern "C" u8 fn_801EAC54(char* this_, s32 id);
-extern "C" void fn_801CB538(u32 id, f32* p, s32 a, s32 b);
+extern "C" s32 FindPlayerPcdmTouchingBox(u8* buf, u32 id, f32* pos);
+extern "C" u8 Slk2_GetArrowVelocity(s32 id, f32* v);
+extern "C" void Slk2_ResolveBoomerangHit(s32 id, f32* pos, f32* buf, s32* out);
+extern "C" void Slk2_ConsumePcdmHit(s32 id, s32* out, f32* v);
+extern "C" u8 Cooldown_TryStartForPlayer(char* this_, s32 id);
+extern "C" u8 Cooldown_TryStartForActor(char* this_, s32 id);
+extern "C" void SpawnHitEffect117And118(u32 id, f32* p, s32 a, s32 b);
 extern "C" u8 fn_8020A11C(char* this_) {
     s32 n;
     f32 pos[2];
@@ -241,10 +241,10 @@ extern "C" u8 fn_8020A11C(char* this_) {
     hit = 0;
     wall = 0;
 
-    fn_801F317C(this_, bufC);
-    id = fn_8023AE34(bufC, *(u32*)(this_ + 0x4), pos);
+    Actor_GetProjectedBox70(this_, bufC);
+    id = FindPlayerArrowTouchingBox(bufC, *(u32*)(this_ + 0x4), pos);
     if (id >= 0) {
-        hit = fn_801CC820(id, 0);
+        hit = Slk2_GetArrowVelocity(id, 0);
     } else {
         id = fn_8023AA18(bufC, *(u32*)(this_ + 0x4), pos);
         if (id >= 0) {
@@ -252,11 +252,11 @@ extern "C" u8 fn_8020A11C(char* this_) {
         } else {
             id = FindPlayerTouchingBox(bufC, *(u32*)(this_ + 0x4), pos);
             if (id >= 0) {
-                fn_801CC538(id, pos, 0, &n);
+                Slk2_ResolveBoomerangHit(id, pos, 0, &n);
             } else {
-                id = fn_8023AD54(bufC, *(u32*)(this_ + 0x4), pos);
+                id = FindPlayerPcdmTouchingBox(bufC, *(u32*)(this_ + 0x4), pos);
                 if (id >= 0) {
-                    fn_801CC640(id, &n, 0);
+                    Slk2_ConsumePcdmHit(id, &n, 0);
                 }
             }
         }
@@ -264,17 +264,17 @@ extern "C" u8 fn_8020A11C(char* this_) {
     r = 0;
     if (id >= 0) {
         if (wall) {
-            if (fn_801EAC20(this_ + 0x1dc, id)) {
+            if (Cooldown_TryStartForPlayer(this_ + 0x1dc, id)) {
                 r = 1;
             }
-        } else if (hit || (n >= 0 && fn_801EAC54(this_ + 0x1dc, n))) {
+        } else if (hit || (n >= 0 && Cooldown_TryStartForActor(this_ + 0x1dc, n))) {
             r = 1;
         }
         if (r) {
             p3[0] = pos[0];
             p3[1] = pos[1];
             p3[2] = lbl_8053F96C;
-            fn_801CB538(*(u32*)(this_ + 0x4), p3, 0, 0);
+            SpawnHitEffect117And118(*(u32*)(this_ + 0x4), p3, 0, 0);
         }
     }
     return r;

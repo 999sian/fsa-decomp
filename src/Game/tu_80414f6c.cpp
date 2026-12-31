@@ -434,7 +434,7 @@ PlayMenuSound(gSoundMgr,38,-1);
     }
 }
 #pragma opt_common_subs reset
-extern "C" u8 fn_80402940(void* obj, s32 idx, f32 a, f32 b, s32 c);
+extern "C" u8 PaneState_SlideY(void* obj, s32 idx, f32 a, f32 b, s32 c);
 extern const f32 lbl_805439D0;
 
 // Sets the alpha of n panes keyed by keys[] to their base alpha (p[flag + i]) scaled by rate (0 to 1).
@@ -480,9 +480,9 @@ void TU80414F6C::fn_80416038() {
 
     if (f102 > 0) {
         for (int i = 0; i < 2; i++) {
-            fn_80402940(f28[i], 0xf, lbl_805439C8, lbl_805439CC, 0);
+            PaneState_SlideY(f28[i], 0xf, lbl_805439C8, lbl_805439CC, 0);
         }
-        done0 = fn_80402940(f28[2], 0xf, lbl_805439C8, lbl_805439CC, 0);
+        done0 = PaneState_SlideY(f28[2], 0xf, lbl_805439C8, lbl_805439CC, 0);
         if (f102 < 0xf) {
             fadePanes(sStageTags, 11, 0, (f32)f102 / 15.0f);
         } else {
@@ -491,7 +491,7 @@ void TU80414F6C::fn_80416038() {
     }
 
     if (f102 > 0) {
-        done1 = fn_80402940(f34, 0x19, lbl_805439D4, lbl_805439CC, 0);
+        done1 = PaneState_SlideY(f34, 0x19, lbl_805439D4, lbl_805439CC, 0);
         if (f102 < 0x19) {
             fadePanes(sPictureTags, 9, 22, (f32)f102 / 25.0f);
         } else {
@@ -500,9 +500,9 @@ void TU80414F6C::fn_80416038() {
     }
 
     if (f102 > 0) {
-        done2 = fn_80402940(f38, 0xf, lbl_805439DC, lbl_805439CC, 0);
+        done2 = PaneState_SlideY(f38, 0xf, lbl_805439DC, lbl_805439CC, 0);
         for (int i = 0; i < 0xf; i++) {
-            fn_80402940(fa4[i], 0xf, lbl_805439DC, lbl_805439CC, 0);
+            PaneState_SlideY(fa4[i], 0xf, lbl_805439DC, lbl_805439CC, 0);
         }
         if (f102 < 0xf) {
             f32 rate = (f32)f102 / 15.0f;
@@ -520,11 +520,11 @@ void TU80414F6C::fn_80416038() {
 
     for (int i = 0; i < 5; i++) {
         if (f102 > i * 2) {
-            fn_80402940(f3c[i], 0xf, lbl_805439C8, lbl_805439CC, 0);
+            PaneState_SlideY(f3c[i], 0xf, lbl_805439C8, lbl_805439CC, 0);
             if (i == 4) {
-                done5 = fn_80402940(f6c[i], 0xf, lbl_805439C8, lbl_805439CC, 0);
+                done5 = PaneState_SlideY(f6c[i], 0xf, lbl_805439C8, lbl_805439CC, 0);
             } else {
-                fn_80402940(f6c[i], 0xf, lbl_805439C8, lbl_805439CC, 0);
+                PaneState_SlideY(f6c[i], 0xf, lbl_805439C8, lbl_805439CC, 0);
             }
             if (f102 - i * 2 < 0xf) {
                 fadeStage(i, (f32)(f102 - i * 2) / 15.0f);
@@ -535,11 +535,11 @@ void TU80414F6C::fn_80416038() {
     }
     for (int i = 5; i < 0xa; i++) {
         if (f102 > (i - 5) * 2 + 2) {
-            fn_80402940(f3c[i], 0xf, lbl_805439C8, lbl_805439CC, 0);
+            PaneState_SlideY(f3c[i], 0xf, lbl_805439C8, lbl_805439CC, 0);
             if (i == 9) {
-                done6 = fn_80402940(f6c[i], 0xf, lbl_805439C8, lbl_805439CC, 0);
+                done6 = PaneState_SlideY(f6c[i], 0xf, lbl_805439C8, lbl_805439CC, 0);
             } else {
-                fn_80402940(f6c[i], 0xf, lbl_805439C8, lbl_805439CC, 0);
+                PaneState_SlideY(f6c[i], 0xf, lbl_805439C8, lbl_805439CC, 0);
             }
             if (f102 - ((i - 5) * 2 + 2) < 0xf) {
                 fadeStage(i, (f32)(f102 - ((i - 5) * 2 + 2)) / 15.0f);
@@ -550,7 +550,7 @@ void TU80414F6C::fn_80416038() {
     }
 
     if (f102 > 8) {
-        done3 = fn_80402940(f9c, 0xf, lbl_805439C8, lbl_805439CC, 0);
+        done3 = PaneState_SlideY(f9c, 0xf, lbl_805439C8, lbl_805439CC, 0);
         if (f102 - 8 < 0xf) {
             fadePanes(sRandomTags, 6, 31, (f32)(f102 - 8) / 15.0f);
         } else {
@@ -559,7 +559,7 @@ void TU80414F6C::fn_80416038() {
     }
 
     if (f102 > 0x14) {
-        done4 = fn_80402940(fa0, 0x19, lbl_805439DC, lbl_805439CC, 0);
+        done4 = PaneState_SlideY(fa0, 0x19, lbl_805439DC, lbl_805439CC, 0);
     }
 
     if (done0 && done1 && done2 && done3 && done4 && done5 && done6) {

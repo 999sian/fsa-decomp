@@ -1611,5 +1611,6 @@ extern "C" void* dtor_801C5854(void* this_, s16 freeFlag) {
     return this_;
 }
 
-#include "JSystem/JAudio/JASFakeMatchFSA.h"
+// Initialize the nine shared JAS pools once and register their destructors.
+#include "Game/SinitPoolChain.h"
 #include "JSystem/JMath/JMath.h"

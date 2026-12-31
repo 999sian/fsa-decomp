@@ -135,4 +135,5 @@ extern "C" void* fn_801DCF40(BoibActor* this_) {
     return this_;
 }
 
+// Initialize the nine shared JAudio pools once and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

@@ -144,13 +144,13 @@ extern "C" void fn_80124C2C(void) {
 
 extern "C" void AnmSeqCtrl_SetSequenceTable(void*, void*, s32);
 extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
-extern "C" void fn_801D1F14(void*, f32);
+extern "C" void AnmSeqCtrl_SetFrame(void*, f32);
 extern u8 lbl_8049E198[];
 extern f32 lbl_8053CA40;
 extern "C" void fn_80124C4C(u8* p) {
     AnmSeqCtrl_SetSequenceTable(p + 0x230, lbl_8049E198, 14);
     AnmSeqCtrl_SetSeq(p + 0x230, 7, 2, 0);
-    fn_801D1F14(p + 0x230, lbl_8053CA40);
+    AnmSeqCtrl_SetFrame(p + 0x230, lbl_8053CA40);
 }
 
 extern "C" void* GetActorPool(void);
@@ -188,7 +188,7 @@ extern "C" u8 fn_801D208C(void*);
 extern "C" u8 fn_801227D4(void*);
 extern "C" s32 fn_801F68E0(void*);
 extern "C" u8 fn_8038BD08(s32, s32, s32, void*, s32);
-extern "C" u8 Msg_StepMessageWindow(s32);
+extern "C" u8 Talk_PollMessageDone(s32);
 extern "C" void Talk_TryFinish(s32);
 extern "C" void fn_80124CA8(u8* p, u32 param) {
     *(u8*)(p + 0x330) = 0;
@@ -512,7 +512,7 @@ extern "C" void fn_80124EA4(u8* this_) {
         break;
     case 16:
         PlayerMgr_OfferInteraction(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
-        if (Msg_StepMessageWindow(0)) {
+        if (Talk_PollMessageDone(0)) {
             Talk_TryFinish(0);
             self->v1b(0xd);
         }
@@ -694,6 +694,7 @@ extern "C" void* fn_801258D8(void* self) {
     return self;
 }
 
+// SinitPoolChain.h generates the shared JAS pool constructors and registers their destructors.
 void __sinit_OPGL_80124AD8_cpp(void) {
 }
 

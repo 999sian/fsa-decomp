@@ -1,4 +1,6 @@
 #include "types.h"
+
+// MWCC generates __sinit_DMGA_8011CEC8_cpp here to initialize the nine shared JAS pools once and register their destructors.
 #include "Game/SinitPoolChain.h"
 
 extern "C" void ApproachByStep(f32* value, f32 target, f32 step);
@@ -338,7 +340,7 @@ extern "C" void fn_8010DF58(void);
 extern "C" void fn_8010DF98(void);
 extern "C" void AnmSeqCtrl_SetSequenceTable(void* p, void* a, s32 b);
 extern "C" void AnmSeqCtrl_SetSeq(void* p, s32 a, s32 b, s32 c);
-extern "C" void fn_801D1F14(void* p);
+extern "C" void AnmSeqCtrl_SetFrame(void* p);
 extern "C" void* GetAreaManager(void);
 extern "C" void fn_802D7440(void* p, u32 a);
 extern "C" void fn_8011D5F4(void) {
@@ -430,7 +432,7 @@ extern "C" void fn_8011D77C(int param_1) {
     fn_8010DF98();
     AnmSeqCtrl_SetSequenceTable((void*)(param_1 + 0x274), &lbl_80539F20, 1);
     AnmSeqCtrl_SetSeq((void*)(param_1 + 0x274), 0, 2, 0);
-    ((void (*)(void*, f32))fn_801D1F14)((void*)(param_1 + 0x274), 0.0f);
+    ((void (*)(void*, f32))AnmSeqCtrl_SetFrame)((void*)(param_1 + 0x274), 0.0f);
     *(JGeometry::TVec3f*)(param_1 + 0x240) = *(JGeometry::TVec3f*)(param_1 + 0xc);
     *(f32*)(param_1 + 0x258) = 284.0f;
     fn_802D7440(GetAreaManager(), 0);

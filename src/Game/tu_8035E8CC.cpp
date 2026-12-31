@@ -15,7 +15,7 @@ extern char lbl_804AD858[];
 extern char lbl_804A5958[];
 extern "C" void fn_80234810();
 extern "C" void fn_802382D0(u32 a, u32 b);
-extern "C" void fn_8023077C();
+extern "C" void Players_TryHoldAll();
 extern "C" void* fn_8035E8CC(void* p, short f) {
     if (p) {
         *(void**)p = lbl_804AD858;
@@ -252,7 +252,7 @@ extern "C" void fn_8035EFB4(void* this_) {
     *(s32*)(p + 0x250) = 0x18;
     fn_80234810();
     fn_802382D0(0, 0);
-    fn_8023077C();
+    Players_TryHoldAll();
     *(f32*)(p + 0x254) = lbl_805429D0 + (*(f32*)(p + 0xc) + lbl_805429BC);
     *(f32*)(p + 0x258) = lbl_805429D0 + (*(f32*)(p + 0xc) + lbl_805429D0);
     *(f32*)(p + 0x25c) = lbl_805429D0 + (*(f32*)(p + 0xc) + lbl_805429D4);

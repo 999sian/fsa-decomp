@@ -40,12 +40,12 @@ extern const f32 lbl_8053C5C0;
 extern const f32 lbl_8053C5C4;
 
 extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
-extern "C" void fn_801D1F14(void*, f32);
+extern "C" void AnmSeqCtrl_SetFrame(void*, f32);
 extern "C" void DMZL_UpdateLateCutsceneCamera(u8*);
 extern "C" void Players_RegisterArea(void*, s32, s32);
 extern "C" void fn_8022FF8C(s32, void*, s32, s32, s32, s32);
 extern "C" u8 Talk_IsFinished(s32, s32);
-extern "C" u8 Msg_StepMessageWindow(s32);
+extern "C" u8 Talk_PollMessageDone(s32);
 extern "C" void Talk_TryFinish(s32);
 extern "C" u8 fn_801D208C(void*);
 extern "C" void Actor_FindNearestPlayer(void*, s32, u16*, s32*, f32*, s32*, s32, s32);
@@ -614,7 +614,7 @@ extern "C" void fn_8011093C(void* this_) {
         break;
     case 13:
         PlayerMgr_OfferInteraction(0, self->mRoomId, self->mHandle, 1, 0);
-        if (Msg_StepMessageWindow(0)) {
+        if (Talk_PollMessageDone(0)) {
             Talk_TryFinish(0);
             GetDemoState();
             DemoState_ResumeClock();
@@ -625,12 +625,12 @@ extern "C" void fn_8011093C(void* this_) {
         ApproachByStep(&self->mViewHalfHeight, lbl_8053C5EC, lbl_8053C564);
         if (fn_801D208C(&self->mAnim)) {
             AnmSeqCtrl_SetSeq(&self->mAnim, 19, 2, 0);
-            fn_801D1F14(&self->mAnim, lbl_8053C55C);
+            AnmSeqCtrl_SetFrame(&self->mAnim, lbl_8053C55C);
         }
         break;
     case 19:
         PlayerMgr_OfferInteraction(0, self->mRoomId, self->mHandle, 1, 0);
-        if (Msg_StepMessageWindow(0)) {
+        if (Talk_PollMessageDone(0)) {
             Talk_TryFinish(0);
             GetDemoState();
             DemoState_ResumeClock();
@@ -638,7 +638,7 @@ extern "C" void fn_8011093C(void* this_) {
         break;
     case 25:
         PlayerMgr_OfferInteraction(0, self->mRoomId, self->mHandle, 1, 0);
-        if (Msg_StepMessageWindow(0)) {
+        if (Talk_PollMessageDone(0)) {
             Talk_TryFinish(0);
             GetDemoState();
             DemoState_ResumeClock();
@@ -647,16 +647,16 @@ extern "C" void fn_8011093C(void* this_) {
     case 26:
         if (ApproachByStep(&self->mPos.z, self->mHomePos.z, lbl_8053C5F0) == 0 && self->mAnim.mCurSeq == 19) {
             AnmSeqCtrl_SetSeq(&self->mAnim, 23, 0, 0);
-            fn_801D1F14(&self->mAnim, lbl_8053C55C);
+            AnmSeqCtrl_SetFrame(&self->mAnim, lbl_8053C55C);
         }
         if (fn_801D208C(&self->mAnim) && self->mAnim.mCurSeq == 23) {
             AnmSeqCtrl_SetSeq(&self->mAnim, 25, 0, 0);
-            fn_801D1F14(&self->mAnim, lbl_8053C55C);
+            AnmSeqCtrl_SetFrame(&self->mAnim, lbl_8053C55C);
         }
         break;
     case 28:
         PlayerMgr_OfferInteraction(0, self->mRoomId, self->mHandle, 1, 0);
-        if (Msg_StepMessageWindow(0)) {
+        if (Talk_PollMessageDone(0)) {
             Talk_TryFinish(0);
             GetDemoState();
             DemoState_ResumeClock();
@@ -677,7 +677,7 @@ extern "C" void fn_8011093C(void* this_) {
             s32 standSeq = facing + DMZL_ANM_STAND;
             if (standSeq != self->mAnim.mCurSeq) {
                 AnmSeqCtrl_SetSeq(&self->mAnim, standSeq, 2, 0);
-                fn_801D1F14(&self->mAnim, lbl_8053C55C);
+                AnmSeqCtrl_SetFrame(&self->mAnim, lbl_8053C55C);
             }
         }
         talkBounds.set(self->mBounds);
@@ -696,7 +696,7 @@ extern "C" void fn_8011093C(void* this_) {
         self->mTalkingPlayer = talker;
         s32 talkSeq = GetOppositeDir(Player_GetFacingByIndex(self->mTalkingPlayer)) + DMZL_ANM_STAND;
         AnmSeqCtrl_SetSeq(&self->mAnim, talkSeq, 2, 0);
-        fn_801D1F14(&self->mAnim, lbl_8053C55C);
+        AnmSeqCtrl_SetFrame(&self->mAnim, lbl_8053C55C);
         for (i = 0; i < 4; i++) fn_80230C6C(i);
     checked:
         if (talker >= 0) {
@@ -747,7 +747,7 @@ kind=0;
 if(*(s32*)(p+DMZL_OFFSET(0x234))!=1){
 Actor_FindNearestPlayer(p,*(s32*)(p+0x198),&angle,&quad,&dist,&out,0,2);
 s32 value=quad;
-if(value>=0 && !(dist>lbl_8053C5E0) && value>=0){*(s32*)(p+0x98)=value;s32 n=value+6;if(n!=*(s32*)(p+DMZL_OFFSET(0x2fc))){AnmSeqCtrl_SetSeq(p+DMZL_OFFSET(0x2f4),n,2,0);fn_801D1F14(p+DMZL_OFFSET(0x2f4),lbl_8053C55C);}}
+if(value>=0 && !(dist>lbl_8053C5E0) && value>=0){*(s32*)(p+0x98)=value;s32 n=value+6;if(n!=*(s32*)(p+DMZL_OFFSET(0x2fc))){AnmSeqCtrl_SetSeq(p+DMZL_OFFSET(0x2f4),n,2,0);AnmSeqCtrl_SetFrame(p+DMZL_OFFSET(0x2f4),lbl_8053C55C);}}
 }else{kind=1;}
 s32 effect=lbl_8053C548[*(s32*)(p+DMZL_OFFSET(0x234))];
 box2.set(*(JGeometry::TBox2<f32>*)(p+0x60));box2.addPos(*(JGeometry::TVec2<f32>*)(p+0xc));
@@ -761,7 +761,7 @@ s32 handle=*(s32*)(p+0x198),room=*(s32*)(p+4);argPos=pos;
 if(!Msg_OpenMessage(result,effect,handle,room,&argPos,0x20)){result=-1;goto checked;}
 *(s32*)(p+DMZL_OFFSET(0x23c))=result;
 s32 anim2=GetOppositeDir(Player_GetFacingByIndex(*(s32*)(p+DMZL_OFFSET(0x23c))))+6;
-AnmSeqCtrl_SetSeq(p+DMZL_OFFSET(0x2f4),anim2,2,0);fn_801D1F14(p+DMZL_OFFSET(0x2f4),lbl_8053C55C);
+AnmSeqCtrl_SetSeq(p+DMZL_OFFSET(0x2f4),anim2,2,0);AnmSeqCtrl_SetFrame(p+DMZL_OFFSET(0x2f4),lbl_8053C55C);
 for(i=0;i<4;i++)fn_80230C6C(i);
 checked:if(result>=0){switch (*(s32*)(p+DMZL_OFFSET(0x234))) {case 0: case 1: fn_8010E7E8(p,2);break;case 2:fn_8010E2D4(p,2);break;case 3:break;} *(s32*)(p+DMZL_OFFSET(0x238))=2;}break;
 case 2:
@@ -774,23 +774,23 @@ case 1:break;
 default:switch (*(s32*)(p+DMZL_OFFSET(0x234))) {case 0: case 1: fn_8010E7E8(p,1);break;case 2:fn_8010E2D4(p,1);break;case 3:break;} *(s32*)(p+DMZL_OFFSET(0x238))=1;break;
 }}break;
 case 4:*(f32*)(p+DMZL_OFFSET(0x324))=lbl_8053C550;
-if(ApproachByStep((f32*)(p+0x10),GetPlayerPosition(0)->y-lbl_8053C554,lbl_8053C558)==0){AnmSeqCtrl_SetSeq(p+DMZL_OFFSET(0x2f4),2,2,0);fn_801D1F14(p+DMZL_OFFSET(0x2f4),lbl_8053C55C);*(f32*)(p+DMZL_OFFSET(0x324))=lbl_8053C550;}break;
-case 5:PlayerMgr_OfferInteraction(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(Msg_StepMessageWindow(0)){Talk_TryFinish(0);GetDemoState();DemoState_ResumeClock();}break;
-case 7:PlayerMgr_OfferInteraction(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(Msg_StepMessageWindow(0)){Talk_TryFinish(0);GetDemoState();DemoState_ResumeClock();}break;
-case 9:PlayerMgr_OfferInteraction(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(Msg_StepMessageWindow(0)){Talk_TryFinish(0);GetDemoState();DemoState_ResumeClock();}break;
+if(ApproachByStep((f32*)(p+0x10),GetPlayerPosition(0)->y-lbl_8053C554,lbl_8053C558)==0){AnmSeqCtrl_SetSeq(p+DMZL_OFFSET(0x2f4),2,2,0);AnmSeqCtrl_SetFrame(p+DMZL_OFFSET(0x2f4),lbl_8053C55C);*(f32*)(p+DMZL_OFFSET(0x324))=lbl_8053C550;}break;
+case 5:PlayerMgr_OfferInteraction(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(Talk_PollMessageDone(0)){Talk_TryFinish(0);GetDemoState();DemoState_ResumeClock();}break;
+case 7:PlayerMgr_OfferInteraction(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(Talk_PollMessageDone(0)){Talk_TryFinish(0);GetDemoState();DemoState_ResumeClock();}break;
+case 9:PlayerMgr_OfferInteraction(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(Talk_PollMessageDone(0)){Talk_TryFinish(0);GetDemoState();DemoState_ResumeClock();}break;
 case 11:ApproachByStep((f32*)(p+0x10),GetPlayerPosition(0)->y-lbl_8053C5B0,lbl_8053C558);j=0;v=&a;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y <= *(f32*)(p+DMZL_OFFSET(0x2e0))){v->y=*(f32*)(p+DMZL_OFFSET(0x2e0));((void(*)(s32,void*,s32,s32,s32,s32,s32))SetPlayerPoseAtPosition)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));((void(*)(s32,void*,s32,s32,s32,s32,s32))SetPlayerPoseAtPosition)(j,v,*(s32*)(p+DMZL_OFFSET(0x33c)),255,-128,-128,1);}}break;
 case 12:ApproachByStep((f32*)(p+0x10),GetPlayerPosition(0)->y-lbl_8053C5B0,lbl_8053C558);j=0;v=&b;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y <= *(f32*)(p+DMZL_OFFSET(0x2e0))){v->y=*(f32*)(p+DMZL_OFFSET(0x2e0));((void(*)(s32,void*,s32,s32,s32,s32,s32))SetPlayerPoseAtPosition)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));((void(*)(s32,void*,s32,s32,s32,s32,s32))SetPlayerPoseAtPosition)(j,v,*(s32*)(p+DMZL_OFFSET(0x33c)),255,-128,-128,1);}}break;
 case 14:if(*(s32*)((u8*)GetDemoState()+8)>=30){j=0;v=&c;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y <= *(f32*)(p+DMZL_OFFSET(0x2e0))){v->y=*(f32*)(p+DMZL_OFFSET(0x2e0));((void(*)(s32,void*,s32,s32,s32,s32,s32))SetPlayerPoseAtPosition)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));((void(*)(s32,void*,s32,s32,s32,s32,s32))SetPlayerPoseAtPosition)(j,v,*(s32*)(p+DMZL_OFFSET(0x33c)),255,-128,-128,1);}}*(JGeometry::TVec3<f32>*)(p+0xc)+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));}break;
 case 15:j=0;v=&d;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y <= *(f32*)(p+DMZL_OFFSET(0x2e0))){v->y=*(f32*)(p+DMZL_OFFSET(0x2e0));((void(*)(s32,void*,s32,s32,s32,s32,s32))SetPlayerPoseAtPosition)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));((void(*)(s32,void*,s32,s32,s32,s32,s32))SetPlayerPoseAtPosition)(j,v,*(s32*)(p+DMZL_OFFSET(0x33c)),255,-128,-128,1);}}*(JGeometry::TVec3<f32>*)(p+0xc)+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));break;
-case 16:j=0;v=&e;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y <= *(f32*)(p+DMZL_OFFSET(0x2e0))){v->y=*(f32*)(p+DMZL_OFFSET(0x2e0));((void(*)(s32,void*,s32,s32,s32,s32,s32))SetPlayerPoseAtPosition)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));((void(*)(s32,void*,s32,s32,s32,s32,s32))SetPlayerPoseAtPosition)(j,v,*(s32*)(p+DMZL_OFFSET(0x33c)),255,-128,-128,1);}}*(JGeometry::TVec3<f32>*)(p+0xc)+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));if(*(f32*)(p+0x10)<=*(f32*)(p+0x28)){*(f32*)(p+0x10)=*(f32*)(p+0x28);AnmSeqCtrl_SetSeq(p+DMZL_OFFSET(0x2f4),2,2,0);fn_801D1F14(p+DMZL_OFFSET(0x2f4),lbl_8053C55C);}break;
-case 17:PlayerMgr_OfferInteraction(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(Msg_StepMessageWindow(0)){Talk_TryFinish(0);GetDemoState();DemoState_ResumeClock();}break;
+case 16:j=0;v=&e;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y <= *(f32*)(p+DMZL_OFFSET(0x2e0))){v->y=*(f32*)(p+DMZL_OFFSET(0x2e0));((void(*)(s32,void*,s32,s32,s32,s32,s32))SetPlayerPoseAtPosition)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));((void(*)(s32,void*,s32,s32,s32,s32,s32))SetPlayerPoseAtPosition)(j,v,*(s32*)(p+DMZL_OFFSET(0x33c)),255,-128,-128,1);}}*(JGeometry::TVec3<f32>*)(p+0xc)+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));if(*(f32*)(p+0x10)<=*(f32*)(p+0x28)){*(f32*)(p+0x10)=*(f32*)(p+0x28);AnmSeqCtrl_SetSeq(p+DMZL_OFFSET(0x2f4),2,2,0);AnmSeqCtrl_SetFrame(p+DMZL_OFFSET(0x2f4),lbl_8053C55C);}break;
+case 17:PlayerMgr_OfferInteraction(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(Talk_PollMessageDone(0)){Talk_TryFinish(0);GetDemoState();DemoState_ResumeClock();}break;
 case 18:j=0;v=&f;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y >= *(f32*)(p+DMZL_OFFSET(0x2e0))){v->y=*(f32*)(p+DMZL_OFFSET(0x2e0));((void(*)(s32,void*,s32,s32,s32,s32,s32))SetPlayerPoseAtPosition)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+DMZL_OFFSET(0x2e8));((void(*)(s32,void*,s32,s32,s32,s32,s32))SetPlayerPoseAtPosition)(j,v,*(s32*)(p+DMZL_OFFSET(0x33c)),255,-128,-128,1);}}break;
-case 21:if(fn_801D208C(p+DMZL_OFFSET(0x2f4))){AnmSeqCtrl_SetSeq(p+DMZL_OFFSET(0x2f4),19,2,0);fn_801D1F14(p+DMZL_OFFSET(0x2f4),lbl_8053C55C);}break;
-case 26:PlayerMgr_OfferInteraction(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(Msg_StepMessageWindow(0)){Talk_TryFinish(0);GetDemoState();DemoState_ResumeClock();Sound_StartBgm(gSoundMgr,0x100001f,1,0);}break;
-case 31:PlayerMgr_OfferInteraction(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(Msg_StepMessageWindow(0)){Talk_TryFinish(0);GetDemoState();DemoState_ResumeClock();}break;
+case 21:if(fn_801D208C(p+DMZL_OFFSET(0x2f4))){AnmSeqCtrl_SetSeq(p+DMZL_OFFSET(0x2f4),19,2,0);AnmSeqCtrl_SetFrame(p+DMZL_OFFSET(0x2f4),lbl_8053C55C);}break;
+case 26:PlayerMgr_OfferInteraction(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(Talk_PollMessageDone(0)){Talk_TryFinish(0);GetDemoState();DemoState_ResumeClock();Sound_StartBgm(gSoundMgr,0x100001f,1,0);}break;
+case 31:PlayerMgr_OfferInteraction(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(Talk_PollMessageDone(0)){Talk_TryFinish(0);GetDemoState();DemoState_ResumeClock();}break;
 case 32:switch(*(s32*)(p+DMZL_OFFSET(0x260))){case 0:case 90:case 110:case 130:
 switch(*(s32*)(p+DMZL_OFFSET(0x2fc))){case 9:case 11:case 13:AnmSeqCtrl_SetSeq(p+DMZL_OFFSET(0x2f4),10,0,0);break;default:AnmSeqCtrl_SetSeq(p+DMZL_OFFSET(0x2f4),11,0,0);break;}
-fn_801D1F14(p+DMZL_OFFSET(0x2f4),lbl_8053C55C);break;}
+AnmSeqCtrl_SetFrame(p+DMZL_OFFSET(0x2f4),lbl_8053C55C);break;}
 ++*(s32*)(p+DMZL_OFFSET(0x260));break;
 case 33:s32 elapsed=DMZLElapsed(GetDemoState(),lbl_80464550);f32 t=elapsed;dz=lbl_8053C560-lbl_8053C564*t;zero=lbl_8053C55C;
 for(s32 j=0;j<4;j++){g=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);g.z+=dz;if(g.z<=zero)g.z=zero;else g.y+=lbl_8053C560;((void(*)(s32,void*,s32,s32,s32,s32,s32))SetPlayerPoseAtPosition)(j,&g,0x3f,255,-128,-128,1);}break;
@@ -865,7 +865,7 @@ extern "C" void fn_80111D44(u8* this_) {
 extern "C" void fn_8010DF98(void*);
 extern "C" void AnmSeqCtrl_SetSequenceTable(void*, void*, s32);
 extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
-extern "C" void fn_801D1F14(void*, f32);
+extern "C" void AnmSeqCtrl_SetFrame(void*, f32);
 extern "C" void* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void*, s32);
 extern "C" char lbl_8049D1A0[];
@@ -880,10 +880,10 @@ extern "C" void fn_80111E38(u8* this_) {
     *(u32*)(this_ + DMZL_OFFSET(0x250)) = (*(u32*)(this_ + 0x90) >> 22) & 0x1f;
     AnmSeqCtrl_SetSequenceTable(this_ + DMZL_OFFSET(0x2f4), lbl_8049D1A0, 0x1a);
     AnmSeqCtrl_SetSeq(this_ + DMZL_OFFSET(0x2f4), 8, 2, 0);
-    fn_801D1F14(this_ + DMZL_OFFSET(0x2f4), lbl_8053C55C);
+    AnmSeqCtrl_SetFrame(this_ + DMZL_OFFSET(0x2f4), lbl_8053C55C);
     AnmSeqCtrl_SetSequenceTable(this_ + DMZL_OFFSET(0x32c), (void*)&lbl_80539EF8, 2);
     AnmSeqCtrl_SetSeq(this_ + DMZL_OFFSET(0x32c), 0, 2, 0);
-    fn_801D1F14(this_ + DMZL_OFFSET(0x32c), lbl_8053C55C);
+    AnmSeqCtrl_SetFrame(this_ + DMZL_OFFSET(0x32c), lbl_8053C55C);
     if (*(s32*)(this_ + DMZL_OFFSET(0x234)) == 2) {
         if (isRoomSwitchSet(GetAreaManager(), *(s32*)(this_ + DMZL_OFFSET(0x250)))) {
             switch (*(s32*)(this_ + DMZL_OFFSET(0x234))) {
@@ -1037,16 +1037,16 @@ extern "C" void fn_8010E2D4(void* this_, s32 state) {
     }
     case 14:
         AnmSeqCtrl_SetSeq(&self->mAnim, 15, 0, 0);
-        fn_801D1F14(&self->mAnim, 0.0f);
+        AnmSeqCtrl_SetFrame(&self->mAnim, 0.0f);
         break;
     case 15:
     case 16:
         AnmSeqCtrl_SetSeq(&self->mAnim, 21, 0, 0);
-        fn_801D1F14(&self->mAnim, 0.0f);
+        AnmSeqCtrl_SetFrame(&self->mAnim, 0.0f);
         break;
     case 17:
         AnmSeqCtrl_SetSeq(&self->mAnim, 20, 2, 0);
-        fn_801D1F14(&self->mAnim, 0.0f);
+        AnmSeqCtrl_SetFrame(&self->mAnim, 0.0f);
         fn_801C0D70();
         fn_801C115C();
         break;
@@ -1065,7 +1065,7 @@ extern "C" void fn_8010E2D4(void* this_, s32 state) {
     }
     case 20:
         AnmSeqCtrl_SetSeq(&self->mAnim, 19, 2, 0);
-        fn_801D1F14(&self->mAnim, 0.0f);
+        AnmSeqCtrl_SetFrame(&self->mAnim, 0.0f);
         *(u16*)fn_801C0D70() &= ~0x400;
         GetDemoState();
         fn_80118384();
@@ -1084,7 +1084,7 @@ extern "C" void fn_8010E2D4(void* this_, s32 state) {
     }
     case 23:
         AnmSeqCtrl_SetSeq(&self->mAnim, 20, 2, 0);
-        fn_801D1F14(&self->mAnim, 0.0f);
+        AnmSeqCtrl_SetFrame(&self->mAnim, 0.0f);
         GetDemoState();
         DemoState_ResumeClock();
         break;
@@ -1103,7 +1103,7 @@ extern "C" void fn_8010E2D4(void* this_, s32 state) {
     }
     case 26:
         AnmSeqCtrl_SetSeq(&self->mAnim, 19, 2, 0);
-        fn_801D1F14(&self->mAnim, 0.0f);
+        AnmSeqCtrl_SetFrame(&self->mAnim, 0.0f);
         *(u16*)fn_801C0D70() &= ~0x1000;
         break;
     case 27:
@@ -1124,12 +1124,12 @@ extern "C" void fn_8010E2D4(void* this_, s32 state) {
         self->mViewHalfHeight = 96.0f;
         self->mViewOffsetY = -16.0f;
         AnmSeqCtrl_SetSeq(&self->mAnim, 13, 0, 0);
-        fn_801D1F14(&self->mAnim, 0.0f);
+        AnmSeqCtrl_SetFrame(&self->mAnim, 0.0f);
         break;
     case 30:
     case 31:
         AnmSeqCtrl_SetSeq(&self->mAnim, 18, 0, 0);
-        fn_801D1F14(&self->mAnim, 0.0f);
+        AnmSeqCtrl_SetFrame(&self->mAnim, 0.0f);
         break;
     case 32:
     case 33:
@@ -1138,19 +1138,19 @@ extern "C" void fn_8010E2D4(void* this_, s32 state) {
         break;
     case 35:
         AnmSeqCtrl_SetSeq(&self->mAnim, 8, 2, 0);
-        fn_801D1F14(&self->mAnim, 0.0f);
+        AnmSeqCtrl_SetFrame(&self->mAnim, 0.0f);
         break;
     case 36:
     case 37:
         AnmSeqCtrl_SetSeq(&self->mAnim, 0, 2, 0);
-        fn_801D1F14(&self->mAnim, 0.0f);
+        AnmSeqCtrl_SetFrame(&self->mAnim, 0.0f);
         self->mAnim.mRate = 0.5f;
         break;
     case 38:
     case 39:
     case 40:
         AnmSeqCtrl_SetSeq(&self->mAnim, 8, 2, 0);
-        fn_801D1F14(&self->mAnim, 0.0f);
+        AnmSeqCtrl_SetFrame(&self->mAnim, 0.0f);
         self->mAnim.mRate = 1.0f;
         break;
     case DMZL_STATE_STEP_ASIDE:
@@ -1259,11 +1259,11 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
     }
     case 4:
         AnmSeqCtrl_SetSeq(p + DMZL_OFFSET(0x2f4), 2, 2, 0);
-        fn_801D1F14(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
+        AnmSeqCtrl_SetFrame(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
         break;
     case 5:
         AnmSeqCtrl_SetSeq(p + DMZL_OFFSET(0x2f4), 8, 2, 0);
-        fn_801D1F14(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
+        AnmSeqCtrl_SetFrame(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
         PlayerMgr_OfferInteraction(0, *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
         Talk_GetRequestingPlayer(*(void**)(p + 0x198));
         v0.set(lbl_8053C55C, lbl_8053C570, lbl_8053C55C);
@@ -1276,7 +1276,7 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         break;
     case 7:
         AnmSeqCtrl_SetSeq(p + DMZL_OFFSET(0x2f4), 14, 0, 0);
-        fn_801D1F14(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
+        AnmSeqCtrl_SetFrame(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
         *(f32*)(p + DMZL_OFFSET(0x324)) = lbl_8053C58C;
         PlayerMgr_OfferInteraction(0, *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
         Talk_GetRequestingPlayer(*(void**)(p + 0x198));
@@ -1287,7 +1287,7 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         break;
     case 8:
         AnmSeqCtrl_SetSeq(p + DMZL_OFFSET(0x2f4), 12, 0, 0);
-        fn_801D1F14(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
+        AnmSeqCtrl_SetFrame(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
         *(f32*)(p + DMZL_OFFSET(0x324)) = lbl_8053C58C;
         *(f32*)(p + DMZL_OFFSET(0x278)) = lbl_8053C5A8;
         break;
@@ -1301,12 +1301,12 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         break;
     case 10:
         AnmSeqCtrl_SetSeq(p + DMZL_OFFSET(0x2f4), 13, 0, 0);
-        fn_801D1F14(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
+        AnmSeqCtrl_SetFrame(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
         *(f32*)(p + DMZL_OFFSET(0x324)) = lbl_8053C58C;
         break;
     case 11: {
         AnmSeqCtrl_SetSeq(p + DMZL_OFFSET(0x2f4), 3, 2, 0);
-        fn_801D1F14(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
+        AnmSeqCtrl_SetFrame(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
         ((JGeometry::TVec3<f32>*)(p + DMZL_OFFSET(0x2e8)))->set(lbl_8053C55C, lbl_8053C5AC, lbl_8053C55C);
         Vec* player = GetPlayerPosition(0);
         *(f32*)(p + DMZL_OFFSET(0x2dc)) = player->x;
@@ -1337,12 +1337,12 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         pos5.y -= lbl_8053C588;
         ((JGeometry::TVec3<f32>*)(p + 0xc))->set(pos5);
         AnmSeqCtrl_SetSeq(p + DMZL_OFFSET(0x2f4), 3, 2, 0);
-        fn_801D1F14(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
+        AnmSeqCtrl_SetFrame(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
         *(f32*)(p + DMZL_OFFSET(0x324)) = lbl_8053C58C;
         *(JGeometry::TVec3<f32>*)(p + DMZL_OFFSET(0x2dc)) = dest3;
         DMZLSetVelocity((JGeometry::TVec3<f32>*)(p + DMZL_OFFSET(0x2e8)), dest3, from4, lbl_8053C5B8);
         AnmSeqCtrl_SetSeq(p + DMZL_OFFSET(0x32c), 0, 2, 0);
-        fn_801D1F14(p + DMZL_OFFSET(0x32c), lbl_8053C55C);
+        AnmSeqCtrl_SetFrame(p + DMZL_OFFSET(0x32c), lbl_8053C55C);
         break;
     }
     case 16: {
@@ -1350,7 +1350,7 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         pos6.y -= lbl_8053C5B4;
         ((JGeometry::TVec3<f32>*)(p + 0xc))->set(pos6);
         AnmSeqCtrl_SetSeq(p + DMZL_OFFSET(0x2f4), 3, 2, 0);
-        fn_801D1F14(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
+        AnmSeqCtrl_SetFrame(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
         *(f32*)(p + DMZL_OFFSET(0x324)) = lbl_8053C58C;
         JGeometry::setTVec3f((f32*)(p + 0x24), &dest7.x);
         JGeometry::setTVec3f((f32*)fn_8023E604(0), &from8.x);
@@ -1363,12 +1363,12 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         *(JGeometry::TVec3<f32>*)(p + DMZL_OFFSET(0x2dc)) = dest7;
         DMZLSetVelocity((JGeometry::TVec3<f32>*)(p + DMZL_OFFSET(0x2e8)), dest7, from8, lbl_8053C5BC);
         AnmSeqCtrl_SetSeq(p + DMZL_OFFSET(0x32c), 0, 2, 0);
-        fn_801D1F14(p + DMZL_OFFSET(0x32c), lbl_8053C55C);
+        AnmSeqCtrl_SetFrame(p + DMZL_OFFSET(0x32c), lbl_8053C55C);
         break;
     }
     case 17:
         AnmSeqCtrl_SetSeq(p + DMZL_OFFSET(0x2f4), 8, 2, 0);
-        fn_801D1F14(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
+        AnmSeqCtrl_SetFrame(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
         *(f32*)(p + DMZL_OFFSET(0x324)) = lbl_8053C550;
         PlayerMgr_OfferInteraction(0, *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
         Talk_GetRequestingPlayer(*(void**)(p + 0x198));
@@ -1384,14 +1384,14 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         *(JGeometry::TVec3<f32>*)(p + DMZL_OFFSET(0x2dc)) = dest10;
         DMZLSetVelocity((JGeometry::TVec3<f32>*)(p + DMZL_OFFSET(0x2e8)), dest10, *from, lbl_8053C5C4);
         AnmSeqCtrl_SetSeq(p + DMZL_OFFSET(0x32c), 0, 2, 0);
-        fn_801D1F14(p + DMZL_OFFSET(0x32c), lbl_8053C55C);
+        AnmSeqCtrl_SetFrame(p + DMZL_OFFSET(0x32c), lbl_8053C55C);
         break;
     }
     case 19: {
         GetDemoState();
         DemoState_ResumeClock();
         AnmSeqCtrl_SetSeq(p + DMZL_OFFSET(0x2f4), 15, 0, 0);
-        fn_801D1F14(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
+        AnmSeqCtrl_SetFrame(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
         u8* mgr = (u8*)GetDemoState();
         mgr[2] = 1;
         Sound_StartBgm(gSoundMgr, 0x100001b, 0, 0);
@@ -1405,22 +1405,22 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053C550, 0x2e3, 0, 0, 0, 0, 1);
         *(void**)(p + DMZL_OFFSET(0x36c)) = SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053C550, 0x2ea, 0, 0, 0, 0, 1);
         AnmSeqCtrl_SetSeq(p + DMZL_OFFSET(0x2f4), 21, 0, 0);
-        fn_801D1F14(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
+        AnmSeqCtrl_SetFrame(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
         break;
     case 22:
         AnmSeqCtrl_SetSeq(p + DMZL_OFFSET(0x2f4), 20, 2, 0);
-        fn_801D1F14(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
+        AnmSeqCtrl_SetFrame(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
         break;
     case 23:
         DMZLStopEffect((void**)(p + DMZL_OFFSET(0x364)));
         DMZLStopEffect((void**)(p + DMZL_OFFSET(0x368)));
         DMZLStopEffect((void**)(p + DMZL_OFFSET(0x36c)));
         AnmSeqCtrl_SetSeq(p + DMZL_OFFSET(0x2f4), 24, 0, 0);
-        fn_801D1F14(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
+        AnmSeqCtrl_SetFrame(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
         break;
     case 25:
         AnmSeqCtrl_SetSeq(p + DMZL_OFFSET(0x2f4), 22, 0, 0);
-        fn_801D1F14(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
+        AnmSeqCtrl_SetFrame(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
         break;
     case 26:
         PlayerMgr_OfferInteraction(0, *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
@@ -1434,7 +1434,7 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         DMZLSpawnEffect33B(p);
         Actor_PlaySound(p, 0x400b5, 0);
         AnmSeqCtrl_SetSeq(p + DMZL_OFFSET(0x2f4), 13, 0, 0);
-        fn_801D1F14(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
+        AnmSeqCtrl_SetFrame(p + DMZL_OFFSET(0x2f4), lbl_8053C55C);
         break;
     case 30:
         DMZLSpawnEffect33B(p);

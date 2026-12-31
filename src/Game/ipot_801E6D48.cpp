@@ -115,14 +115,14 @@ extern "C" void fn_801E6F80(void* this_) {
     }
 }
 
-extern "C" void fn_801E9C00(s32 a, f32* out);
+extern "C" void Fsob_GetBoundsOffset(s32 a, f32* out);
 extern "C" s32 Actor_FindTouchingFire(void* this_);
 extern "C" void* GetActorPool();
 extern "C" s32 fn_801F82CC(void* mgr, void* actor, u8 a, f32 r);
 extern "C" char* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" s32 fn_802BA9F8(char* actor, u32 id);
-extern "C" void fn_801CB538(s32 a, void* pos, s32 b, s32 c);
-extern "C" u8 fn_801EAC54(void* p, s32 id);
+extern "C" void SpawnHitEffect117And118(s32 a, void* pos, s32 b, s32 c);
+extern "C" u8 Cooldown_TryStartForActor(void* p, s32 id);
 extern "C" void Actor_PlaySound(void* this_, s32 id, s32 a);
 
 // Reacts to the actors touching the pot. An idle pot whose +0x2ac is -1 breaks when a 'FIRE', 'BLZE' or
@@ -145,7 +145,7 @@ extern "C" s32 Ipot_CheckCollisions(char* pot) {
         *(f32*)(pot + 0x68) = centerX + radius;
         *(f32*)(pot + 0x6c) = centerY + radius;
         f32 offset[2];
-        fn_801E9C00(*(s16*)(pot + 0x2b0), offset);
+        Fsob_GetBoundsOffset(*(s16*)(pot + 0x2b0), offset);
         *(f32*)(pot + 0x60) += offset[0];
         *(f32*)(pot + 0x64) += offset[1];
         *(f32*)(pot + 0x68) += offset[0];
@@ -170,8 +170,8 @@ extern "C" s32 Ipot_CheckCollisions(char* pot) {
                         Ipot_SetState(pot, IPOT_STATE_BURNING);
                     }
                 } else if (*(u32*)(other + 0x1a0) == 'SWBM') {
-                    fn_801CB538(*(s32*)(pot + 0x4), other + 0xc, 0, 0);
-                } else if (fn_801EAC54(pot + 0x1dc, *(s32*)(other + 0x198))) {
+                    SpawnHitEffect117And118(*(s32*)(pot + 0x4), other + 0xc, 0, 0);
+                } else if (Cooldown_TryStartForActor(pot + 0x1dc, *(s32*)(other + 0x198))) {
                     switch (*(u32*)(other + 0x1a0)) {
                     case 'FIRE':
                         Actor_PlaySound(pot, 0x3002e, 0);
@@ -433,4 +433,5 @@ extern "C" void* fn_801E7940(void* this_, s16 freeFlag) {
     return this_;
 }
 
+// Initialize the nine shared JAS memory pools and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

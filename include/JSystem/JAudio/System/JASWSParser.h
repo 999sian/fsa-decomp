@@ -22,7 +22,11 @@ namespace JASWSParser
 
     struct TCtrlWave
     {
-        u32 tableSize; // _00
+        union
+        {
+            u32 tableSize;
+            u32 waveId; // Low 16 bits index the bank's wave table.
+        };
     };
     struct TWave
     {

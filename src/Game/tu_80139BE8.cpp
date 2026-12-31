@@ -1,5 +1,6 @@
 #include "types.h"
 #include "Game/RegionalOffsets.h"
+// Emit __sinit_tu_80139BE8_cpp to initialize the shared JAS pools and register their destructors.
 #include "Game/SinitPoolChain.h"
 
 extern unsigned char* gGameContext;
@@ -289,7 +290,7 @@ extern s8 sExpHeapFailReported_init;
 extern "C" void fn_8013A884(const unsigned char* src);
 extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteAllEmitter__17JPAEmitterManagerFv(void*);
-extern "C" void fn_8016EE84(void*, int);
+extern "C" void AreaEffects_Destroy(void*, int);
 extern "C" void fn_80191744(void*, int);
 extern "C" void freeAll__7JKRHeapFv(void*);
 extern "C" void destroy__7JKRHeapFv(void*);
@@ -341,7 +342,7 @@ extern "C" void* __dt__19ManagerSet_8013A27CFv(unsigned char* managers, s16 dele
 		}
 
 		getTotalFreeSize__7JKRHeapFv(sGameSystemsHeap);
-		fn_8016EE84(*(void**)(managers + 0x24), 1);
+		AreaEffects_Destroy(*(void**)(managers + 0x24), 1);
 		*(void**)(managers + 0x24) = 0;
 
 		getTotalFreeSize__7JKRHeapFv(sGameSystemsHeap);

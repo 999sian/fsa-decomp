@@ -199,7 +199,7 @@ static const f32 sSplashOuter[16][2] = {
 };
 
 extern "C" u8 fn_8022FA80(u32 idx);
-extern "C" s32 fn_8022F340(u32 idx);
+extern "C" s32 GetLinkedOrOwnPlayerIndex(u32 idx);
 extern "C" u8 fn_8037E694(u32 idx);
 extern "C" const f32 lbl_8053FFDC;
 extern "C" const f32 lbl_8053FFE0;
@@ -210,7 +210,7 @@ extern "C" const f32 lbl_8053FFF0;
 extern "C" const f32 lbl_8053FFF4;
 
 static inline u8 playerLinkState(u32 idx) {
-    s32 slot = fn_8022F340(idx);
+    s32 slot = GetLinkedOrOwnPlayerIndex(idx);
     return (gGameContext[0x83] >> (slot << 1)) & 3;
 }
 

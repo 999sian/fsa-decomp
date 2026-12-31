@@ -275,64 +275,66 @@ void J2DAnmColor::searchUpdateMaterialID(J2DScreen *screen)
     }
 }
 
-void J2DAnmColorFull::getColor(u16 idx, GXColor *color) const
+// Sample each RGBA channel at the current frame, clamping to its own frame range.
+void J2DAnmColorFull::getColor(u16 tableIndex, GXColor *color) const
 {
-    J3DAnmColorFullTable *info = &mTables[idx];
+    typedef J3DAnmColorFullTable Table;
+    Table *table = &mTables[tableIndex];
 
-    u16 maxFrame = info->mData[0][0];
+    u16 frameCount = table->mData[Table::Red][Table::FrameCount];
     if (getFrame() < 0)
     {
-        color->r = mRedVals[info->mData[0][1]];
+        color->r = mRedVals[table->mData[Table::Red][Table::ValueOffset]];
     }
-    else if (getFrame() >= maxFrame)
+    else if (getFrame() >= frameCount)
     {
-        color->r = mRedVals[info->mData[0][1] + (maxFrame - 1)];
+        color->r = mRedVals[table->mData[Table::Red][Table::ValueOffset] + (frameCount - 1)];
     }
     else
     {
-        color->r = mRedVals[info->mData[0][1] + (int)getFrame()];
+        color->r = mRedVals[table->mData[Table::Red][Table::ValueOffset] + (int)getFrame()];
     }
 
-    maxFrame = info->mData[1][0];
+    frameCount = table->mData[Table::Green][Table::FrameCount];
     if (getFrame() < 0)
     {
-        color->g = mGreenVals[info->mData[1][1]];
+        color->g = mGreenVals[table->mData[Table::Green][Table::ValueOffset]];
     }
-    else if (getFrame() >= maxFrame)
+    else if (getFrame() >= frameCount)
     {
-        color->g = mGreenVals[info->mData[1][1] + (maxFrame - 1)];
+        color->g = mGreenVals[table->mData[Table::Green][Table::ValueOffset] + (frameCount - 1)];
     }
     else
     {
-        color->g = mGreenVals[info->mData[1][1] + (int)getFrame()];
+        color->g = mGreenVals[table->mData[Table::Green][Table::ValueOffset] + (int)getFrame()];
     }
 
-    maxFrame = info->mData[2][0];
+    frameCount = table->mData[Table::Blue][Table::FrameCount];
     if (getFrame() < 0)
     {
-        color->b = mBlueVals[info->mData[2][1]];
+        color->b = mBlueVals[table->mData[Table::Blue][Table::ValueOffset]];
     }
-    else if (getFrame() >= maxFrame)
+    else if (getFrame() >= frameCount)
     {
-        color->b = mBlueVals[info->mData[2][1] + (maxFrame - 1)];
+        color->b = mBlueVals[table->mData[Table::Blue][Table::ValueOffset] + (frameCount - 1)];
     }
     else
     {
-        color->b = mBlueVals[info->mData[2][1] + (int)getFrame()];
+        color->b = mBlueVals[table->mData[Table::Blue][Table::ValueOffset] + (int)getFrame()];
     }
 
-    maxFrame = info->mData[3][0];
+    frameCount = table->mData[Table::Alpha][Table::FrameCount];
     if (getFrame() < 0)
     {
-        color->a = mAlphaVals[info->mData[3][1]];
+        color->a = mAlphaVals[table->mData[Table::Alpha][Table::ValueOffset]];
     }
-    else if (getFrame() >= maxFrame)
+    else if (getFrame() >= frameCount)
     {
-        color->a = mAlphaVals[info->mData[3][1] + (maxFrame - 1)];
+        color->a = mAlphaVals[table->mData[Table::Alpha][Table::ValueOffset] + (frameCount - 1)];
     }
     else
     {
-        color->a = mAlphaVals[info->mData[3][1] + (int)getFrame()];
+        color->a = mAlphaVals[table->mData[Table::Alpha][Table::ValueOffset] + (int)getFrame()];
     }
 }
 
@@ -436,63 +438,66 @@ void J2DAnmColorKey::getColor(u16 index, GXColor *color) const
     }
 }
 
-void J2DAnmVtxColorFull::getColor(u8 tableIdx, u16 idx, GXColor *color) const
+// Sample the vertex color, clamping the frame separately for each RGBA channel.
+void J2DAnmVtxColorFull::getColor(u8 tableIdx, u16 colorIdx, GXColor *color) const
 {
-    J3DAnmColorFullTable *info = &mInfoTables[tableIdx][idx];
+    typedef J3DAnmColorFullTable Table;
+    Table *info = &mInfoTables[tableIdx][colorIdx];
 
-    u16 maxFrame = info->mData[0][0];
+    u16 frameCount = info->mData[Table::Red][Table::FrameCount];
     if (getFrame() < 0)
     {
-        color->r = mRedVals[info->mData[0][1]];
+        color->r = mRedVals[info->mData[Table::Red][Table::ValueOffset]];
     }
-    else if (getFrame() >= maxFrame)
+    else if (getFrame() >= frameCount)
     {
-        color->r = mRedVals[info->mData[0][1] + (maxFrame - 1)];
+        color->r = mRedVals[info->mData[Table::Red][Table::ValueOffset] + (frameCount - 1)];
     }
     else
     {
-        color->r = mRedVals[info->mData[0][1] + (int)getFrame()];
-    }
-
-    maxFrame = info->mData[1][0];
-    if (getFrame() < 0)
-    {
-        color->g = mGreenVals[info->mData[1][1]];
-    }
-    else if (getFrame() >= maxFrame)
-    {
-        color->g = mGreenVals[info->mData[1][1] + (maxFrame - 1)];
-    }
-    else
-    {
-        color->g = mGreenVals[info->mData[1][1] + (int)getFrame()];
-    }
-    maxFrame = info->mData[2][0];
-    if (getFrame() < 0)
-    {
-        color->b = mBlueVals[info->mData[2][1]];
-    }
-    else if (getFrame() >= maxFrame)
-    {
-        color->b = mBlueVals[info->mData[2][1] + (maxFrame - 1)];
-    }
-    else
-    {
-        color->b = mBlueVals[info->mData[2][1] + (int)getFrame()];
+        color->r = mRedVals[info->mData[Table::Red][Table::ValueOffset] + (int)getFrame()];
     }
 
-    maxFrame = info->mData[3][0];
+    frameCount = info->mData[Table::Green][Table::FrameCount];
     if (getFrame() < 0)
     {
-        color->a = mAlphaVals[info->mData[3][1]];
+        color->g = mGreenVals[info->mData[Table::Green][Table::ValueOffset]];
     }
-    else if (getFrame() >= maxFrame)
+    else if (getFrame() >= frameCount)
     {
-        color->a = mAlphaVals[info->mData[3][1] + (maxFrame - 1)];
+        color->g = mGreenVals[info->mData[Table::Green][Table::ValueOffset] + (frameCount - 1)];
     }
     else
     {
-        color->a = mAlphaVals[info->mData[3][1] + (int)getFrame()];
+        color->g = mGreenVals[info->mData[Table::Green][Table::ValueOffset] + (int)getFrame()];
+    }
+
+    frameCount = info->mData[Table::Blue][Table::FrameCount];
+    if (getFrame() < 0)
+    {
+        color->b = mBlueVals[info->mData[Table::Blue][Table::ValueOffset]];
+    }
+    else if (getFrame() >= frameCount)
+    {
+        color->b = mBlueVals[info->mData[Table::Blue][Table::ValueOffset] + (frameCount - 1)];
+    }
+    else
+    {
+        color->b = mBlueVals[info->mData[Table::Blue][Table::ValueOffset] + (int)getFrame()];
+    }
+
+    frameCount = info->mData[Table::Alpha][Table::FrameCount];
+    if (getFrame() < 0)
+    {
+        color->a = mAlphaVals[info->mData[Table::Alpha][Table::ValueOffset]];
+    }
+    else if (getFrame() >= frameCount)
+    {
+        color->a = mAlphaVals[info->mData[Table::Alpha][Table::ValueOffset] + (frameCount - 1)];
+    }
+    else
+    {
+        color->a = mAlphaVals[info->mData[Table::Alpha][Table::ValueOffset] + (int)getFrame()];
     }
 }
 
@@ -1026,10 +1031,11 @@ void J2DAnmTevRegKey::searchUpdateMaterialID(J2DScreen *screen)
     }
 }
 
+// Clamp outside the key range. Otherwise, binary search for the key pair and apply Hermite interpolation.
 template <class T>
-f32 J2DGetKeyFrameInterpolation(f32 p1, J3DAnmKeyTableBase *table, T *values)
+f32 J2DGetKeyFrameInterpolation(f32 frame, J3DAnmKeyTableBase *table, T *values)
 {
-    if (p1 < values[0])
+    if (frame < values[0])
     {
         return values[1];
     }
@@ -1037,54 +1043,54 @@ f32 J2DGetKeyFrameInterpolation(f32 p1, J3DAnmKeyTableBase *table, T *values)
     {
         if (table->mType == 0)
         {
-            if (values[(table->mMaxFrame - 1) * 3] <= p1)
+            if (values[(table->mMaxFrame - 1) * 3] <= frame)
             {
                 return values[(table->mMaxFrame - 1) * 3 + 1];
             }
             else
             {
-                u32 tmp = table->mMaxFrame;
-                while (tmp > 1)
+                u32 keyCount = table->mMaxFrame;
+                while (keyCount > 1)
                 {
-                    u32 halfTmp = tmp / 2;
-                    u32 upIdx = halfTmp * 3;
-                    if (p1 >= values[upIdx])
+                    u32 halfCount = keyCount / 2;
+                    u32 midKeyOffset = halfCount * 3;
+                    if (frame >= values[midKeyOffset])
                     {
-                        values = values + upIdx;
-                        tmp -= halfTmp;
+                        values = values + midKeyOffset;
+                        keyCount -= halfCount;
                     }
                     else
                     {
-                        tmp = halfTmp;
+                        keyCount = halfCount;
                     }
                 }
-                return J2DHermiteInterpolation<T>(p1, &values[0], &values[1], &values[2], &values[3], &values[4], &values[5]);
+                return J2DHermiteInterpolation<T>(frame, &values[0], &values[1], &values[2], &values[3], &values[4], &values[5]);
             }
         }
         else
         {
-            if (values[(table->mMaxFrame - 1) * 4] <= p1)
+            if (values[(table->mMaxFrame - 1) * 4] <= frame)
             {
                 return values[(table->mMaxFrame - 1) * 4 + 1];
             }
             else
             {
-                u32 tmp = table->mMaxFrame;
-                while (tmp > 1)
+                u32 keyCount = table->mMaxFrame;
+                while (keyCount > 1)
                 {
-                    u32 halfTmp = tmp / 2;
-                    u32 upIdx = halfTmp * 4;
-                    if (p1 >= values[upIdx])
+                    u32 halfCount = keyCount / 2;
+                    u32 midKeyOffset = halfCount * 4;
+                    if (frame >= values[midKeyOffset])
                     {
-                        values = values + upIdx;
-                        tmp -= halfTmp;
+                        values = values + midKeyOffset;
+                        keyCount -= halfCount;
                     }
                     else
                     {
-                        tmp = halfTmp;
+                        keyCount = halfCount;
                     }
                 }
-                return J2DHermiteInterpolation<T>(p1, &values[0], &values[1], &values[3], &values[4], &values[5], &values[6]);
+                return J2DHermiteInterpolation<T>(frame, &values[0], &values[1], &values[3], &values[4], &values[5], &values[6]);
             }
         }
     }

@@ -64,7 +64,7 @@ extern "C" void Actor_PlaySound(char* p, s32 a, s32 b);
 extern "C" void PlayerMgr_OfferInteraction(s32 a, s32 room, s32 h, s32 b, s32 c);
 extern "C" s32 Talk_GetRequestingPlayer(s32 h);
 extern "C" u8 Msg_OpenMessage(s32 a, s32 id, s32 h, s32 room, JGeometry::TVec3<f32> pos, s32 c);
-extern "C" u8 Msg_StepMessageWindow(s32 a);
+extern "C" u8 Talk_PollMessageDone(s32 a);
 extern "C" u8 fn_8038470C(s32 a, s32 id);
 extern "C" u8 Talk_IsFinished(s32 a, s32 h);
 extern "C" void fn_801F6884(void* p);
@@ -218,7 +218,7 @@ extern "C" void fn_80317378(char* p) {
     }
     case 6:
         PlayerMgr_OfferInteraction(targetPlayer, roomId, handle, 1, 0);
-        if (Msg_StepMessageWindow(targetPlayer)) {
+        if (Talk_PollMessageDone(targetPlayer)) {
             state = 7;
         }
         break;

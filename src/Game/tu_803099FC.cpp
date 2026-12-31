@@ -80,14 +80,14 @@ extern "C" u8 fn_80309A38(PadState* s, s32 i) {
     return s->fe6[i];
 }
 
-extern "C" u32 fn_80309A54(PadState* s, s32 i, u32 mask) {
+extern "C" u32 Pad_GetTriggeredButtonsTwoFramesAgo(PadState* s, s32 i, u32 mask) {
     if (i == -999) {
         return 0;
     }
     return s->f94[i] & mask;
 }
 
-extern "C" u32 fn_80309A78(PadState* s, s32 i, u32 mask) {
+extern "C" u32 Pad_GetTriggeredButtonsLastFrame(PadState* s, s32 i, u32 mask) {
     if (i == -999) {
         return 0;
     }

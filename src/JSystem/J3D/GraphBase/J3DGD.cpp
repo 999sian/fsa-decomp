@@ -555,22 +555,19 @@ void J3DGDSetTevKColor(GXTevKColorID id, GXColor color)
 	J3DGDWriteBPCmd(r1);
 }
 
-/**
- * @note Address: 0x800767E8
- * @note Size: 0x234
- */
+// Load a signed TEV color, writing the blue/green register three times.
 void J3DGDSetTevColorS10(GXTevRegID id, GXColorS10 color)
 {
-	u32 r0 = ((color.r & 0x7FF) << 0) | ((color.a & 0x7FF) << 12) | ((0xe0 + id * 2) << 24);
-	u32 r1 = ((color.b & 0x7FF) << 0) | ((color.g & 0x7FF) << 12) | ((0xe1 + id * 2) << 24);
+	u32 redAlpha = ((color.r & J3DGD_TEV_S10_MASK) << 0) | ((color.a & J3DGD_TEV_S10_MASK) << 12)
+	             | ((J3DGD_TEV_REG0_LO + id * 2) << 24);
+	u32 blueGreen = ((color.b & J3DGD_TEV_S10_MASK) << 0) | ((color.g & J3DGD_TEV_S10_MASK) << 12)
+	              | ((J3DGD_TEV_REG0_HI + id * 2) << 24);
 
-	GDOverflowCheck(20);
-	J3DGDWriteBPCmd(r0);
-	J3DGDWriteBPCmd(r1);
-
-	/* wtf? */
-	J3DGDWriteBPCmd(r1);
-	J3DGDWriteBPCmd(r1);
+	GDOverflowCheck(4 * J3DGD_BP_CMD_SIZE);
+	J3DGDWriteBPCmd(redAlpha);
+	J3DGDWriteBPCmd(blueGreen);
+	J3DGDWriteBPCmd(blueGreen);
+	J3DGDWriteBPCmd(blueGreen);
 }
 
 // Writes the BP fog registers 0xEE-0xF2 to the display list (the GD version of GXSetFog):

@@ -199,7 +199,7 @@ static const s32 lbl_80471A08[8] = {0x194, 0x193, 0x192, 0x191, 0x1b7, 0x1b8, 0x
 static const char lbl_80471A28[] = "enemy_both2_sob.bin";
 static const char lbl_80471A3C[] = "enemy_gc_sob.bin";
 extern "C" u8 Player_CheckAreaByIndex(s32 idx, void* box, u32 room, s32 a, f32 f);
-extern "C" u8 fn_80230188(s32 idx);
+extern "C" u8 Players_GetField_0x454(s32 idx);
 extern "C" u8 fn_80234ECC(s32 idx);
 extern "C" u8 Player_IsBeingCarried(s32 idx);
 extern "C" u8 fn_80236B50(s32 idx);
@@ -313,7 +313,7 @@ extern "C" void fn_8032ABE0(void* this_) {
                 if (rupee->mPos.z > lbl_80541D8C && rupee->field_94 != RUPY_SPAWN_THROWN) {
                     continue;
                 }
-                if (fn_80230188(i) != 1 && fn_80234ECC(i) != 1 && Player_IsBeingCarried(i) != 1) {
+                if (Players_GetField_0x454(i) != 1 && fn_80234ECC(i) != 1 && Player_IsBeingCarried(i) != 1) {
                     collector = i;
                     break;
                 }
@@ -323,7 +323,7 @@ extern "C" void fn_8032ABE0(void* this_) {
         // Otherwise, one reaching it with a weapon
         if (collector < 0 && (rupee->mPos.z < lbl_80541D8C || rupee->field_94 == RUPY_SPAWN_THROWN)) {
             for (i = 0; i < 4; i++) {
-                if (fn_80230188(i) == 0 && Player_IsBeingCarried(i) == 0 && fn_80236B50(i) == 0 &&
+                if (Players_GetField_0x454(i) == 0 && Player_IsBeingCarried(i) == 0 && fn_80236B50(i) == 0 &&
                     (fn_8023B9CC(i, box, rupee->mRoom, pos, 1) == 1 ||
                      fn_8023B848(i, box, rupee->mRoom, pos) == 1)) {
                     collector = i;
@@ -559,10 +559,10 @@ extern "C" s32 fn_8032B3F8(void* this_) {
 }
 
 #pragma opt_propagation reset
-extern "C" u8 fn_8023A51C(s32 player);       // is the player making an impact (dash into something, heavy blow)?
+extern "C" u8 PlayerMgr_HasAnyStatusFlagSet(s32 player);       // is the player making an impact (dash into something, heavy blow)?
 extern "C" s32 GetPlayerRoom(s32 player);      // the player's room
 extern "C" void* fn_8023A478(s32 player);    // where the player's impact is
-extern "C" u8 fn_8030C2A8(void* camera, void* pos);   // is pos on screen, 14 pixels or more from the edge?
+extern "C" u8 Camera_IsPointInsideInsetViewport(void* camera, void* pos);   // is pos on screen, 14 pixels or more from the edge?
 extern "C" s32 fn_8023A240(void);            // facing of the first player dashing into something, or -1
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_Spawn(void* pool, s32 actorId, s32 room, void* pos, s32 spawnParam);   // creates an actor, returns its handle
@@ -588,7 +588,7 @@ extern "C" void fn_8032B7C0(void* actor) {
     if (roomData[room + 0x31df] == 0) {
         if (*(s32*)(rupee + 0x230) == RUPY_REST || *(s32*)(rupee + 0x230) == RUPY_PLACED) {
             for (s32 playerIndex = 0; playerIndex < 4; playerIndex++) {
-                if (!fn_8023A51C(playerIndex)) continue;
+                if (!PlayerMgr_HasAnyStatusFlagSet(playerIndex)) continue;
                 room = *(s32*)(rupee + 4);
                 if (room != GetPlayerRoom(playerIndex)) continue;
                 f32* playerPos = (f32*)fn_8023A478(playerIndex);
@@ -631,7 +631,7 @@ extern "C" void fn_8032B7C0(void* actor) {
         }
         if (*(s32*)(rupee + 0x230) != RUPY_FALL) {
             for (s32 playerIndex = 0; playerIndex < 4; playerIndex++) {
-                if (!fn_8023A51C(playerIndex)) continue;
+                if (!PlayerMgr_HasAnyStatusFlagSet(playerIndex)) continue;
                 room = *(s32*)(rupee + 4);
                 if (room != GetPlayerRoom(playerIndex)) continue;
                 f32* playerPos = (f32*)fn_8023A478(playerIndex);
@@ -676,7 +676,7 @@ extern "C" void fn_8032BB90(void* this_) {
     s32 direction;
     s32 player = 0;
     do {
-        if (fn_8023A51C(player) != 1) continue;
+        if (PlayerMgr_HasAnyStatusFlagSet(player) != 1) continue;
         room = rupee->mRoom;
         if (room != GetPlayerRoom(player)) continue;
         f32* impactPos = (f32*)fn_8023A478(player);
@@ -687,7 +687,7 @@ extern "C" void fn_8032BB90(void* this_) {
         f32 dy2 = dy * dy;
         if (dx2 + dy2 > lbl_80541DB8) continue;
         // Is it in the camera's view?
-        if (fn_8030C2A8(*(void**)((char*)gGraphicsMgr + 0x24), rupeePos) != 1) continue;
+        if (Camera_IsPointInsideInsetViewport(*(void**)((char*)gGraphicsMgr + 0x24), rupeePos) != 1) continue;
 
         rupee->mPos.z = lbl_80541DBC;
         if (rupee->mState == RUPY_HIDDEN_DROP || rupee->mEsryVariant != RUPY_ESRY_NONE) {
@@ -913,7 +913,7 @@ extern "C" u8 Actor_ResolveTerrainCollision(void* a, s32 b, s32 c);
 extern "C" void ApproachClamped(void* v, f32 a, f32 b, f32 c);
 extern "C" void fn_801F714C(void* a, u16 b, s32 c, s32 d);
 extern "C" void Camera_AddFocusPoint(void* a, void* b);
-extern "C" s32 fn_8022F340(s32 a);
+extern "C" s32 GetLinkedOrOwnPlayerIndex(s32 a);
 extern "C" void Actor_DetachFromArea(void* a);
 extern "C" u8 Player_IsEnabled(s32 a);
 static inline f32 rupyRandom() {
@@ -985,7 +985,7 @@ extern "C" void fn_8032C664(u8* p) {
         ApproachClamped(p + 0x298, lbl_80541DF0 * JMath::sincosTable_.mTable[(u16)*(s32*)(p + 0x270) >> 5].first + lbl_80541DB4, lbl_80541DE4, lbl_80541DE4);
         *(s32*)(p + 0x270) += (s32)rupyRandomRange(lbl_80541DF4) + 0x200;
         for (i = 0; i < 4; i++) {
-            if (fn_80230188(i) == 0) {
+            if (Players_GetField_0x454(i) == 0) {
                 (*(s32*)(p + 0x24c))--;
                 break;
             }
@@ -1035,7 +1035,7 @@ extern "C" void fn_8032C664(u8* p) {
     }
     case 2:
         for (i = 0; i < 4; i++) {
-            if (fn_80230188(i) == 0) {
+            if (Players_GetField_0x454(i) == 0) {
                 (*(s32*)(p + 0x24c))--;
                 break;
             }
@@ -1050,7 +1050,7 @@ extern "C" void fn_8032C664(u8* p) {
         *(f32*)(p + 0x3c) = 0.0f;
         if (*(s32*)(p + 0x268) >= 4 && *(s32*)(p + 0x264) >= 0 && *(s32*)(p + 4) >= 8 &&
             ((u8*)gGameContext)[0x7e] == 1) {
-            Hud_ShowMessage(gHud, lbl_80471A08[*(s32*)(p + 0x268) - 4], fn_8022F340(*(s32*)(p + 0x264)), 0);
+            Hud_ShowMessage(gHud, lbl_80471A08[*(s32*)(p + 0x268) - 4], GetLinkedOrOwnPlayerIndex(*(s32*)(p + 0x264)), 0);
         }
         Actor_DetachFromArea(p);
         *(s32*)(p + 0x250) = 0;
@@ -1082,7 +1082,7 @@ extern "C" void fn_8032C664(u8* p) {
             }
         }
         for (i = 0; i < 4; i++) {
-            if (fn_80230188(i) == 0) {
+            if (Players_GetField_0x454(i) == 0) {
                 (*(s32*)(p + 0x24c))--;
                 break;
             }
@@ -1093,7 +1093,7 @@ extern "C" void fn_8032C664(u8* p) {
         break;
     case 6:
         for (i = 0; i < 4; i++) {
-            if (fn_80230188(i) == 0) {
+            if (Players_GetField_0x454(i) == 0) {
                 (*(s32*)(p + 0x24c))--;
                 break;
             }
@@ -1224,7 +1224,7 @@ extern "C" void fn_8032C664(u8* p) {
             *(u16*)(p + 0x94) = 0;
         }
         for (i = 0; i < 4; i++) {
-            if (fn_80230188(i) == 0) {
+            if (Players_GetField_0x454(i) == 0) {
                 (*(s32*)(p + 0x24c))--;
                 break;
             }

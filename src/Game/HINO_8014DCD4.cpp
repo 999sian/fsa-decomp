@@ -128,7 +128,7 @@ extern "C" u8 fn_801F2FAC(void* a);
 extern "C" s32 Actor_FindOverlappingPlayer(void*, s32, s32, s32, s32);
 extern "C" void ApproachClamped(f32* p, f32 a, f32 b, f32 c);
 extern "C" s32 fn_80237774(s32 i);
-extern "C" s32 fn_80236228(s32 i);
+extern "C" s32 Players_GetForceGems(s32 i);
 extern "C" u8 fn_80236BEC(s32 i);
 extern "C" void Actor_HitOverlappingPlayers(void* this_, s32 a, s32 b, s32 c);
 extern "C" u8 IsOutsideAreaBounds(void*, f32, s32);
@@ -137,10 +137,10 @@ extern "C" void* fn_8022C5EC(s32 i, s32 a);
 extern "C" s32 Actor_Spawn(void* mgr, u32 tag, s32 room, void* pos, s32 n);
 extern "C" void fn_802362C4(s32 i, s32 n);
 extern "C" u8 fn_80236B50(s32 i);
-extern "C" u8 fn_80230188(s32 i);
+extern "C" u8 Players_GetField_0x454(s32 i);
 extern "C" u8 Player_IsGrabbed(s32 i);
 extern "C" u8 fn_8022F478(s32 i);
-extern "C" u8 fn_8022D534(s32 i);
+extern "C" u8 Players_GetResolvedField_0xce8(s32 i);
 extern "C" u8 fn_8022F8AC(s32 i, s32 a);
 extern "C" u8 fn_8022F948(s32 i, s32 a);
 extern "C" void fn_8022F820(s32 i, s32 a, void* pos);
@@ -385,7 +385,7 @@ extern "C" void fn_8014DD14(HinoActor* self) {
     self->mPos.add(self->mVel);
 
     if (self->mTimer3 == 0 && self->mTargetId >= 0 && dist < lbl_8053D1F4 &&
-        fn_80237774(self->mTargetId) > 0 && fn_80236228(self->mTargetId) > 0 &&
+        fn_80237774(self->mTargetId) > 0 && Players_GetForceGems(self->mTargetId) > 0 &&
         !fn_80236BEC(self->mTargetId) && self->mState == 5 && self->mState != 9) {
         self->mGrabId = self->mTargetId;
         self->mFieldBC = 4;
@@ -654,7 +654,7 @@ extern "C" void fn_8014DD14(HinoActor* self) {
             self->mTimer1 = 12;
             self->mCount++;
             self->mCount &= 1;
-            if (self->mField25C < 10 && self->mGrabId >= 0 && fn_80236228(self->mGrabId) > 0) {
+            if (self->mField25C < 10 && self->mGrabId >= 0 && Players_GetForceGems(self->mGrabId) > 0) {
                 s32 ang = DirectionToAngle(self->mDir);
                 s32 n;
                 s32 i = 0;
@@ -665,7 +665,7 @@ extern "C" void fn_8014DD14(HinoActor* self) {
                 vel.y = lbl_8053D1D0 + lbl_8053D240 * hinoRandomFrom(gGameContext, 0x19660d);
                 vel.z = lbl_8053D20C;
                 for (; i < 8; i++) {
-                    if (self->mGrabId >= 0 && fn_80236228(self->mGrabId) >= sRupeeValues[n]) {
+                    if (self->mGrabId >= 0 && Players_GetForceGems(self->mGrabId) >= sRupeeValues[n]) {
                         id = Actor_Spawn(GetActorPool(), 'RUPY', self->mRoom, &pos, n);
                         if (id >= 0) {
                             u8* rupee = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
@@ -689,8 +689,8 @@ extern "C" void fn_8014DD14(HinoActor* self) {
             }
         }
         if (self->mGrabId >= 0) {
-            if (fn_80236B50(self->mGrabId) || fn_80230188(self->mGrabId) || Player_IsGrabbed(self->mGrabId) ||
-                fn_8022F478(self->mGrabId) || fn_80237774(self->mGrabId) <= 0 || fn_8022D534(self->mGrabId)) {
+            if (fn_80236B50(self->mGrabId) || Players_GetField_0x454(self->mGrabId) || Player_IsGrabbed(self->mGrabId) ||
+                fn_8022F478(self->mGrabId) || fn_80237774(self->mGrabId) <= 0 || Players_GetResolvedField_0xce8(self->mGrabId)) {
                 if (hinoReleaseGrabbed(self)) {
                     self->mGrabId = -1;
                     self->mTimer0 = 0;
@@ -708,7 +708,7 @@ extern "C" void fn_8014DD14(HinoActor* self) {
         if (self->mTimer0 == 0) {
             self->mStep++;
             if ((self->mStep & 1) == 0 && self->mField25C < 10 && self->mGrabId >= 0 &&
-                fn_80236228(self->mGrabId) > 0) {
+                Players_GetForceGems(self->mGrabId) > 0) {
                 self->mStep = 0;
             }
             if (self->mStep > 2) {
@@ -938,4 +938,6 @@ extern "C" void fn_8014F9FC(u8* this_) {
     *(s32*)(this_ + 0x230) = 0;
 }
 #pragma opt_propagation reset
-#include "JSystem/JAudio/JASFakeMatchFSA.h"
+
+// Generate __sinit_HINO_8014DCD4_cpp to initialize the nine shared JAS pools and register their destructors.
+#include "Game/SinitPoolChain.h"

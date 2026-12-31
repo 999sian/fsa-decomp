@@ -26,7 +26,7 @@ extern "C" u16 MapData_GetTile(void*, u32, s32);
 extern "C" void* GetActorPool(void);
 extern "C" void* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void*, s32);
-extern "C" void fn_802A3884(void*, void*, s32, u32, u16);
+extern "C" void Map_SetTileAndClearFlagAtPosition(void*, void*, s32, u32, u16);
 extern void* gGraphicsMgr;
 extern const u32 lbl_8046C828[];
 
@@ -43,25 +43,25 @@ extern "C" Actor* fn_802A6A4C(Actor* p, s16 n) {
 }
 
 extern "C" void* lbl_8053AC98;
-extern "C" void fn_802A3948(void* mgr, void* pos, s32 player, u32 room, s32 id);
+extern "C" void Map_SetTileAndSetFlagAtPosition(void* mgr, void* pos, s32 player, u32 room, s32 id);
 extern "C" void fn_802A6AAC(Actor* p, s32 player) {
     switch (*(u16*)((u8*)p + 0x258)) {
     case 0x41:
     case 0x12:
     case 0x68:
-        fn_802A3948(lbl_8053AC98, (u8*)p + 0xc, player, p->field_04, 0x13);
+        Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, (u8*)p + 0xc, player, p->field_04, 0x13);
         break;
     case 0x50:
     case 0x43:
     case 0x6a:
-        fn_802A3948(lbl_8053AC98, (u8*)p + 0xc, player, p->field_04, 0x51);
+        Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, (u8*)p + 0xc, player, p->field_04, 0x51);
         break;
     case 0x14:
     case 0x52:
-        fn_802A3948(lbl_8053AC98, (u8*)p + 0xc, player, p->field_04, 0x15);
+        Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, (u8*)p + 0xc, player, p->field_04, 0x15);
         break;
     case 0x15a:
-        fn_802A3948(lbl_8053AC98, (u8*)p + 0xc, player, p->field_04, 0x360);
+        Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, (u8*)p + 0xc, player, p->field_04, 0x360);
         break;
     }
 }
@@ -81,7 +81,7 @@ extern "C" u8 fn_8022E39C(s32, s32);
 extern "C" void Actor_PlaySound(void*, u32, void*);
 extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" void fn_802302C4(s32, s32, s32);
-extern "C" u8 fn_80230188(s32);
+extern "C" u8 Players_GetField_0x454(s32);
 extern void* gGameContext;
 extern const u32 lbl_8046C838[];
 extern const f32 lbl_805407F0;
@@ -191,7 +191,7 @@ self->field_258 = MapData_GetTile(*(void**)((u8*)gGraphicsMgr + 0x20), *(s32*)(p
         break;
     case 4:
         if (player < 0) {
-            if (fn_80230188(self->field_250)) break;
+            if (Players_GetField_0x454(self->field_250)) break;
             if ((u8)self->v11() && (self->field_234 == 1 || self->field_234 == 3)) { *(u8*)(p + 0x11c) = 0; break; }
             if (self->field_234 == 8) { self->field_230 = 5; self->field_24C = self->field_240; break; }
             if ((u32)self->field_234 <= 1 || self->field_234 == 5) {
@@ -202,11 +202,11 @@ self->field_258 = MapData_GetTile(*(void**)((u8*)gGraphicsMgr + 0x20), *(s32*)(p
                     sw2 = self->field_260;
                     if (sw2 >= 0 && isRoomSwitchSet(GetAreaManager(), sw2)) { *(u8*)(p + 0x11c) = 0; break; }
                 }
-                if (self->field_234 == 0 || self->field_234 == 5) { self->v10(0xff, 0); fn_802A3884(lbl_8053AC98, p + 0xc, player, *(s32*)(p + 4), self->field_258); }
-                else { fn_802A3884(lbl_8053AC98, p + 0xc, player, *(s32*)(p + 4), self->field_258); }
+                if (self->field_234 == 0 || self->field_234 == 5) { self->v10(0xff, 0); Map_SetTileAndClearFlagAtPosition(lbl_8053AC98, p + 0xc, player, *(s32*)(p + 4), self->field_258); }
+                else { Map_SetTileAndClearFlagAtPosition(lbl_8053AC98, p + 0xc, player, *(s32*)(p + 4), self->field_258); }
             } else {
-                if (self->field_234 == 2 || self->field_234 == 6) { self->v10(0xff, 0); fn_802A3884(lbl_8053AC98, p + 0xc, player, *(s32*)(p + 4), self->field_258); }
-                else { fn_802A3884(lbl_8053AC98, p + 0xc, player, *(s32*)(p + 4), self->field_258); }
+                if (self->field_234 == 2 || self->field_234 == 6) { self->v10(0xff, 0); Map_SetTileAndClearFlagAtPosition(lbl_8053AC98, p + 0xc, player, *(s32*)(p + 4), self->field_258); }
+                else { Map_SetTileAndClearFlagAtPosition(lbl_8053AC98, p + 0xc, player, *(s32*)(p + 4), self->field_258); }
             }
             self->field_230 = 2;
         } else {
@@ -217,7 +217,7 @@ self->field_258 = MapData_GetTile(*(void**)((u8*)gGraphicsMgr + 0x20), *(s32*)(p
         }
         break;
     case 5:
-        if (self->field_24C == 0) { self->v10(0xff, 0); fn_802A3884(lbl_8053AC98, p + 0xc, player, *(s32*)(p + 4), self->field_258); self->field_230 = 2; }
+        if (self->field_24C == 0) { self->v10(0xff, 0); Map_SetTileAndClearFlagAtPosition(lbl_8053AC98, p + 0xc, player, *(s32*)(p + 4), self->field_258); self->field_230 = 2; }
         else --self->field_24C;
         break;
     case 7:
@@ -225,11 +225,11 @@ self->field_258 = MapData_GetTile(*(void**)((u8*)gGraphicsMgr + 0x20), *(s32*)(p
         break;
     case 8:
         if (actor < 0 || (actor >= 0 && self->field_254 != kind)) { if (self->field_234 == 0 || self->field_234 == 1 || self->field_234 == 5 || self->field_234 == 8) {
-    if (self->field_234 == 0 || self->field_234 == 5) { self->v10(0xff, 0); fn_802A3884(lbl_8053AC98, p + 0xc, self->field_250, *(s32*)(p + 4), self->field_258); }
-    else { fn_802A3884(lbl_8053AC98, p + 0xc, self->field_250, *(s32*)(p + 4), self->field_258); }
+    if (self->field_234 == 0 || self->field_234 == 5) { self->v10(0xff, 0); Map_SetTileAndClearFlagAtPosition(lbl_8053AC98, p + 0xc, self->field_250, *(s32*)(p + 4), self->field_258); }
+    else { Map_SetTileAndClearFlagAtPosition(lbl_8053AC98, p + 0xc, self->field_250, *(s32*)(p + 4), self->field_258); }
 } else {
     if (self->field_234 == 2 || self->field_234 == 6) self->v10(0xff, 0);
-    fn_802A3884(lbl_8053AC98, p + 0xc, self->field_250, *(s32*)(p + 4), self->field_258);
+    Map_SetTileAndClearFlagAtPosition(lbl_8053AC98, p + 0xc, self->field_250, *(s32*)(p + 4), self->field_258);
 }
 self->field_230 = 2; }
         break;
@@ -250,7 +250,7 @@ static inline void checkLinkedSwitch(Tu2A6A4CActor* p, u32 param) {
                     *(u16*)((u8*)p + 0x258) = 0x51;
                 }
                 p->v10(0xff, 0);
-                fn_802A3884(lbl_8053AC98, &p->field_0C, -1, p->field_04, *(u16*)((u8*)p + 0x258));
+                Map_SetTileAndClearFlagAtPosition(lbl_8053AC98, &p->field_0C, -1, p->field_04, *(u16*)((u8*)p + 0x258));
             }
             break;
         }

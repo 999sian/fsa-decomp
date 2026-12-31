@@ -21,8 +21,8 @@ extern "C" void* GetActorPool(void);
 extern "C" FzraActor* ActorPool_GetByHandle(void* mgr, s32 handle);
 extern "C" void fn_80126A4C(FzraActor* fzra, s32 mode);
 extern "C" u8 fn_80126EF8(FzraActor* fzra);
-extern "C" void fn_80230534(s32 a);
-extern "C" void fn_8023077C(void);
+extern "C" void Players_SetAllHoldMode(s32 a);
+extern "C" void Players_TryHoldAll(void);
 
 class FzraRegistry {
 public:
@@ -123,11 +123,11 @@ extern "C" void fn_801281A4(FzraRegistry* reg) {
 }
 
 extern "C" void fn_80128228(void) {
-    fn_80230534(0);
+    Players_SetAllHoldMode(0);
 }
 
 extern "C" BOOL fn_8012824C(FzraRegistry* reg) {
-    fn_8023077C();
+    Players_TryHoldAll();
     for (int i = 0; i < reg->mCount; i++) {
         FzraActor* a = getActor(reg->mIds[i]);
         if (a != 0) {
@@ -174,5 +174,8 @@ extern "C" FzraRegistry* fn_801283E8(void) {
 }
 
 FzraRegistry::~FzraRegistry() {}
+
+// JASFakeMatchFSA.h generates the guarded initialization and destructor registration for all nine JAS pools.
+void __sinit_tu_80127E20_cpp(void) {}
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

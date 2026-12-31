@@ -457,7 +457,7 @@ extern "C" void Players_RegisterArea(f32*, s32, s32);
 extern "C" void ReleaseEmitter(s32);
 void Actor_PlayJingle(void*, s32, s32);
 extern "C" void UpdateEmitterPosition(s32, s32, s32, s32, s32 last = 1);
-extern "C" s32 Talk_IsFinished(s32, s32);
+extern "C" u8 Talk_IsFinished(s32, s32);
 extern "C" u8* fn_8020D58C(void);
 extern "C" void Actor_PlayJingle(void* this_, s32 n);
 extern "C" void fn_8033DA78(UnkObj8033D4CC* this_) {

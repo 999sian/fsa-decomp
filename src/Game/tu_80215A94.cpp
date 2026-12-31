@@ -18,7 +18,7 @@
 
 // ---- fn_80216238.cpp ----
 extern "C" void* Hrmn_InitSlotStateType3(void* obj);
-extern "C" void* fn_801ED80C(void* obj);
+extern "C" void fn_801ED80C(void* obj);
 extern "C" void fn_801ED7F0(void*);
 
 // fn_80216238 - the per-element constructor for HRMN's fn_80216178 array

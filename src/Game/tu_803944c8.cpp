@@ -1184,7 +1184,7 @@ extern "C" void* fn_803986A0(void* this_, s16 freeFlag) {
     return this_;
 }
 
-// ---- fn_8039D0DC: glyph-slot position setup ----
+// ---- MsgProc_AppendGlyphSlot: glyph-slot position setup ----
 struct MsgFontInfo { u8 pad0[0x28]; u16 flags; };
 struct MsgRubySlot { f32 x; f32 y; u8 tag; };
 struct MsgLayout {
@@ -1890,7 +1890,7 @@ extern "C" void MsgProc_PutSlotMarker(MsgProc* proc, u8 tag) {
 }
 #pragma opt_common_subs reset
 extern "C" void MsgProc_PutRubyMark(MsgProc*, u8);
-extern "C" void fn_8039D0DC(MsgProc*, u8);
+extern "C" void MsgProc_AppendGlyphSlot(MsgProc*, u8);
 extern "C" void MsgProc_PutSlotMarker(MsgProc*, u8);
 extern "C" void fn_8039C9A0(MsgProc&, s32);
 extern "C" void fn_8039A638(MsgProc*, s16);
@@ -1962,7 +1962,7 @@ extern "C" bool fn_8039D770(MsgProc* p, u32 event, const void* payload, u32) {
             strcat(p->str2c4, lbl_805432BC);
             u8 tag = data[0];
             p->m2d0 += 1;
-            fn_8039D0DC(p, tag);
+            MsgProc_AppendGlyphSlot(p, tag);
         }
         return 1;
     case 0x10011:
@@ -1971,7 +1971,7 @@ extern "C" bool fn_8039D770(MsgProc* p, u32 event, const void* payload, u32) {
             strcat(p->str2c4, lbl_805432C0);
             u8 tag = data[0];
             p->m2d0 += 1;
-            fn_8039D0DC(p, tag);
+            MsgProc_AppendGlyphSlot(p, tag);
         }
         return 1;
     case 0x10012:
@@ -1980,7 +1980,7 @@ extern "C" bool fn_8039D770(MsgProc* p, u32 event, const void* payload, u32) {
             strcat(p->str2c4, lbl_805432C4);
             u8 tag = data[0];
             p->m2d0 += 1;
-            fn_8039D0DC(p, tag);
+            MsgProc_AppendGlyphSlot(p, tag);
         }
         return 1;
     case 0x10013:
@@ -1989,7 +1989,7 @@ extern "C" bool fn_8039D770(MsgProc* p, u32 event, const void* payload, u32) {
             strcat(p->str2c4, lbl_805432C8);
             u8 tag = data[0];
             p->m2d0 += 1;
-            fn_8039D0DC(p, tag);
+            MsgProc_AppendGlyphSlot(p, tag);
         }
         return 1;
     case 0x20000:
@@ -2001,7 +2001,7 @@ extern "C" bool fn_8039D770(MsgProc* p, u32 event, const void* payload, u32) {
             strcat(p->str2c4, lbl_805432CC);
             u8 tag = data[0];
             p->m2d0 += 4;
-            fn_8039D0DC(p, tag);
+            MsgProc_AppendGlyphSlot(p, tag);
         }
         return 1;
     case 0x20011:
@@ -2013,7 +2013,7 @@ extern "C" bool fn_8039D770(MsgProc* p, u32 event, const void* payload, u32) {
             strcat(p->str2c4, lbl_805432CC);
             u8 tag = data[4];
             p->m2d0 += 4;
-            fn_8039D0DC(p, tag);
+            MsgProc_AppendGlyphSlot(p, tag);
         }
         return 1;
     case 0x20009:
@@ -2028,7 +2028,7 @@ extern "C" bool fn_8039D770(MsgProc* p, u32 event, const void* payload, u32) {
             }
             u8 tag = data[4];
             p->m2d0 += *(s16*)(gMenuSettings + 0x2ee);
-            fn_8039D0DC(p, tag);
+            MsgProc_AppendGlyphSlot(p, tag);
         }
         return 1;
     case 0x20019:
@@ -2043,7 +2043,7 @@ extern "C" bool fn_8039D770(MsgProc* p, u32 event, const void* payload, u32) {
             }
             u8 tag = data[0];
             p->m2d0 += *(s16*)(gMenuSettings + 0x2ee);
-            fn_8039D0DC(p, tag);
+            MsgProc_AppendGlyphSlot(p, tag);
         }
         return 1;
     case 0x20004:
@@ -2868,29 +2868,31 @@ extern "C" void MsgProc_PutRubyMark(MsgProc* const proc, const u8 tag) {
     proc->rubySlot++;
 }
 
-extern "C" void fn_8039D0DC(MsgProc* const p, const u8 tag) {
-    s32 x = 0;
-    if (!p->testBit(p->getCur())) {
-        MsgLayout* l = p->getLayout();
-        if (l->m16c == 0 || !p->testBit(p->getCur())) {
-            f32 base;
-            f32 pos;
-            if (!(l->font->flags & 0x40)) {
-                base = l->baseE8;
-                pos = p->posA[p->getCur()];
+// Record the glyph tag and its position relative to the visible lines, applying centering when enabled.
+extern "C" void MsgProc_AppendGlyphSlot(MsgProc* const proc, const u8 tag) {
+    s32 centerOffset = 0;
+    if (!proc->testBit(proc->getCur())) {
+        MsgLayout* layout = proc->getLayout();
+        if (layout->m16c == 0 || !proc->testBit(proc->getCur())) {
+            f32 targetX;
+            f32 cursorX;
+            if (!(layout->font->flags & 0x40)) {
+                targetX = layout->baseE8;
+                cursorX = proc->posA[proc->getCur()];
             } else {
-                base = l->baseF0;
-                pos = p->getPosA(p->getCur()) + p->getExtraWidth(p->getCur());
+                targetX = layout->baseF0;
+                cursorX = proc->getPosA(proc->getCur()) + proc->getExtraWidth(proc->getCur());
             }
-            f32 delta = base - pos;
+            f32 remainingWidth = targetX - cursorX;
             f32 half = 0.5f;
-            x = delta * half + half;
+            centerOffset = remainingWidth * half + half;
         }
     }
-    MsgLayout* const l = p->getLayout();
-    l->setSlot(p->slot, (f32)x + p->slotOfs[p->slot], p->getSlotLine(p->slot) - p->getLineTab(l->m15c) - 1);
-    p->layout->slotTag[p->slot] = tag;
-    p->slot++;
+    MsgLayout* const layout = proc->getLayout();
+    layout->setSlot(proc->slot, (f32)centerOffset + proc->slotOfs[proc->slot],
+                    proc->getSlotLine(proc->slot) - proc->getLineTab(layout->m15c) - 1);
+    proc->layout->slotTag[proc->slot] = tag;
+    proc->slot++;
 }
 #pragma opt_propagation reset
 // ---- MsgDraw_Destroy: message-system owner destructor ----

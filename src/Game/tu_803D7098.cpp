@@ -149,7 +149,7 @@ extern "C" const f32 lbl_80543530;
 extern "C" f32 lbl_80543538;
 extern "C" f32 lbl_8054353C;
 extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(void*, f32, f32, void*);
-extern "C" u8 fn_80402940(void*, s32, s32, f32, f32);
+extern "C" u8 PaneState_SlideY(void*, s32, s32, f32, f32);
 extern "C" f32* getBounds__7J2DPaneFv(void*);
 extern "C" const u64 lbl_80477180[][16];
 extern "C" const u64 lbl_80477408[];
@@ -275,16 +275,16 @@ extern "C" void fn_803D7098(u8* screen) {
 
     ((TotalScreen*)screen)->mOpenTimer += 1;
     if (((TotalScreen*)screen)->mOpenTimer > TOTAL_SCREEN_TITLE_DELAY) {
-        titleReady = fn_80402940(*(void**)(screen + 0x30), 0x16, 0, lbl_80543530, lbl_80543534);
+        titleReady = PaneState_SlideY(*(void**)(screen + 0x30), 0x16, 0, lbl_80543530, lbl_80543534);
     }
     if (((TotalScreen*)screen)->mOpenTimer > TOTAL_SCREEN_PROMPT_DELAY) {
-        promptReady = fn_80402940(*(void**)(screen + 0x48), 0x18, 0, lbl_80543530, lbl_80543534);
+        promptReady = PaneState_SlideY(*(void**)(screen + 0x48), 0x18, 0, lbl_80543530, lbl_80543534);
     }
     if (((TotalScreen*)screen)->mOpenTimer > 0) {
         playerIndex = 0;
         playerSlotBase = screen;
         for (; playerIndex < 4; playerIndex++) {
-            playersReady = fn_80402940(*(void**)(playerSlotBase + 0x34), 0x16, 0, lbl_80543538, lbl_80543534);
+            playersReady = PaneState_SlideY(*(void**)(playerSlotBase + 0x34), 0x16, 0, lbl_80543538, lbl_80543534);
             playerSlotBase += 4;
         }
     }
@@ -294,7 +294,7 @@ extern "C" void fn_803D7098(u8* screen) {
         choiceSlotBase = screen;
         for (choiceIndex = 0, choiceDelay = 0; choiceIndex < 2; choiceDelay += TOTAL_SCREEN_CHOICE_STAGGER, choiceSlotBase += 4, choiceIndex++) {
             if (((TotalScreen*)screen)->mOpenTimer > choiceDelay) {
-                choicesReady = fn_80402940(*(void**)(choiceSlotBase + 0x24), 0x10, 0, lbl_8054353C, lbl_80543534);
+                choicesReady = PaneState_SlideY(*(void**)(choiceSlotBase + 0x24), 0x10, 0, lbl_8054353C, lbl_80543534);
             }
         }
     }
@@ -334,7 +334,7 @@ extern "C" u32 Pad_IsRepeated(void*, s32, s32);
 extern "C" void MsgWindow_Open(void*, s32, s32, void*);
 extern "C" s32 fn_804317AC(void*);
 extern "C" s32 fn_80431740(void*);
-extern "C" void fn_804310BC(void*);
+extern "C" void MsgWindow_ResetTimer(void*);
 extern "C" void* SpawnParticleEffect(s32, void*, s32, s32, s32, s32, s32, s32, f32);
 extern "C" void* GetParticleSystem();
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*,void*);
@@ -378,7 +378,7 @@ extern "C" void fn_803D75B0(u8* self) {
    if(self[0x81]<8) self[0x81]=0;else self[0x81]-=8;
    if(fn_80431740(gMsgWindow)!=0) {
     self[0x81]=0;
-    if(self[0x78]==0) {fn_804310BC(gMsgWindow);self[0x76]=7;}
+    if(self[0x78]==0) {MsgWindow_ResetTimer(gMsgWindow);self[0x76]=7;}
     else self[0x7f]=1;
    }break;
   }

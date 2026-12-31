@@ -154,4 +154,5 @@ extern "C" void fn_800FEB78(void* this_, s32 opcode) {
     AnimSeq_Update((AnimSeq*)this_);
 }
 
+// Initialize the nine shared JAS memory pools once and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

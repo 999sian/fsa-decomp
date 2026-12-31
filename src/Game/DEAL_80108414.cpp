@@ -60,7 +60,7 @@ extern "C" void v01__5ActorFv(void* this_);
 extern "C" void fn_801D1C18(void*);
 extern "C" void AnmSeqCtrl_SetSequenceTable(void*, void*, s32);
 extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
-extern "C" void fn_801D1F14(void*, f32);
+extern "C" void AnmSeqCtrl_SetFrame(void*, f32);
 extern "C" void Players_RegisterArea(void*, s32, void*);
 extern "C" void Map_DrawSpriteFrame(void*, void*, void*, s32, f32, f32, s32);
 extern "C" void Actor_SyncSpriteToGba(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
@@ -179,7 +179,7 @@ extern "C" void fn_80108764(DealActor* this_) {
     this_->mSortPriority = 0;
     AnmSeqCtrl_SetSequenceTable(&this_->mAnimSub, lbl_80539ED8, 1);
     AnmSeqCtrl_SetSeq(&this_->mAnimSub, 0, 2, 0);
-    fn_801D1F14(&this_->mAnimSub, lbl_8053C324);
+    AnmSeqCtrl_SetFrame(&this_->mAnimSub, lbl_8053C324);
 }
 
 struct Actor {
@@ -202,4 +202,5 @@ fn_801087F4_actor::fn_801087F4_actor() : Actor() {
     fn_801D267C(&self->mAnimSub);
 }
 
+// This include generates __sinit_DEAL_80108414_cpp, which constructs the nine JAS pools and registers their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

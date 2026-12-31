@@ -1,11 +1,13 @@
 #include "Game/RegionalOffsets.h"
 #include "types.h"
+// MWCC emits this unit's __sinit to construct the shared JAS pools once and register their destructors.
 #include "Game/SinitPoolChain.h"
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
 #define JGEOMETRY_VEC2_EXPLICIT_COPY
 #include "JSystem/JGeometry/Vec.h"
 #include "sdk/stl/float.h"
+#include "Game/PlayerFollow.h"
 
 struct JMathSinCos { f32 sin; f32 cos; };
 struct BomePath {
@@ -58,8 +60,8 @@ u8 isSamePlayerGroup(s32 idx, s32 other);
 u8 fn_80235580(s32 idx);
 u8 Player_CheckAreaByIndex(s32 idx, void* box, s32 a2, s32 a3, f32 f);
 s32 GetPlayerFormation(s32 idx);
-s32 fn_8022E23C(s32 idx, void* p);
-void fn_8022CC20(s32 idx);
+s32 Player_RequestBoomerangHit(s32 idx, void* p);
+void Player_ResetTrailByIndex(s32 idx);
 u8 IsPlayerLinked(s32 idx);
 void Player_AddDisplacement(s32 idx, Vec* pos = 0);
 }
@@ -198,70 +200,72 @@ extern "C" void Bome_GetWallBounds(void* this_, void* pos, s32 room, void* out) 
     }
 }
 #pragma opt_propagation reset
-extern "C" s32 fn_80168C38(char* this_) {
-    f32 box[4];
-    f32 rel[2];
-    Vec* ptr;
+// Catch the last eligible player in range and pull linked group members to the boomerang.
+extern "C" s32 Bome_CheckPlayerHit(char* this_) {
+    BomeMovement* bome = (BomeMovement*)this_;
+    f32 bounds[4];
+    f32 ownerOffset[2];
+    Vec* playerPos;
     f32 margin = 4.0f;
-    f32 px;
-    f32 py;
-    int found;
-    s32 i;
+    f32 x;
+    f32 y;
+    int hitPlayer;
+    s32 player;
 
-    ptr = (Vec*)GetPlayerPosition(*(s32*)(this_ + 0x90));
-    found = -1;
-    rel[0] = ptr->x;
-    rel[1] = ptr->y;
-    px = *(f32*)(this_ + 0xc);
-    py = *(f32*)(this_ + 0x10);
-    *(volatile f32*)&rel[0] = rel[0] - px;
-    *(volatile f32*)&rel[1] = rel[1] - py;
-    box[0] = *(f32*)(this_ + 0x60);
-    box[1] = *(f32*)(this_ + 0x64);
-    box[2] = *(f32*)(this_ + 0x68);
-    box[3] = *(f32*)(this_ + 0x6c);
-    box[0] = box[0] + px;
-    box[1] = box[1] + py;
-    box[2] = box[2] + px;
-    box[3] = box[3] + py;
-    box[0] = box[0] - margin;
-    box[1] = box[1] - margin;
-    box[2] = box[2] + margin;
-    box[3] = box[3] + margin;
-    for (i = 0; i < 4; i++) {
-        if (Player_IsBeingCarried(i) != 1) {
-            if (isSamePlayerGroup(i, *(s32*)(this_ + 0x90)) == 0) {
-                goto hit;
+    playerPos = (Vec*)GetPlayerPosition((s32)bome->field_90);
+    hitPlayer = -1;
+    ownerOffset[0] = playerPos->x;
+    ownerOffset[1] = playerPos->y;
+    x = bome->mPos.x;
+    y = bome->mPos.y;
+    *(volatile f32*)&ownerOffset[0] = ownerOffset[0] - x;
+    *(volatile f32*)&ownerOffset[1] = ownerOffset[1] - y;
+    bounds[0] = bome->mHitBoxMinX;
+    bounds[1] = bome->mHitBoxMinY;
+    bounds[2] = bome->mHitBoxMaxX;
+    bounds[3] = bome->mHitBoxMaxY;
+    bounds[0] = bounds[0] + x;
+    bounds[1] = bounds[1] + y;
+    bounds[2] = bounds[2] + x;
+    bounds[3] = bounds[3] + y;
+    bounds[0] = bounds[0] - margin;
+    bounds[1] = bounds[1] - margin;
+    bounds[2] = bounds[2] + margin;
+    bounds[3] = bounds[3] + margin;
+    for (player = 0; player < 4; player++) {
+        if (Player_IsBeingCarried(player) != 1) {
+            if (isSamePlayerGroup(player, (s32)bome->field_90) == 0) {
+                goto checkBounds;
             }
-            if (isSamePlayerGroup(i, *(s32*)(this_ + 0x90)) == 1 && i != *(s32*)(this_ + 0x90) &&
-                fn_80235580(i) == 1) {
-                goto hit;
+            if (isSamePlayerGroup(player, (s32)bome->field_90) == 1 && player != (s32)bome->field_90 &&
+                fn_80235580(player) == 1) {
+                goto checkBounds;
             }
         }
         continue;
-    hit:
-        if (Player_CheckAreaByIndex(i, box, *(s32*)(this_ + 4), 0, 0.0f)) {
-            found = i;
+    checkBounds:
+        if (Player_CheckAreaByIndex(player, bounds, (s32)bome->mRoom, 0, 0.0f)) {
+            hitPlayer = player;
         }
     }
-    if (found >= 0) {
-        if (GetPlayerFormation(found) != 4) {
-    for (i = 0; i < 4; i++) {
-        if (isSamePlayerGroup(i, found) == 1) {
-            *(u8*)(this_ + 0x261) = 1;
-            fn_8022E23C(i, *(void**)(this_ + 0x198));
-            fn_8022CC20(i);
-            if (IsPlayerLinked(i) == 1) {
-                JGeometry::TVec3<f32> d(*(Vec*)(this_ + 0xc));
-                ptr = (Vec*)GetPlayerPosition(i);
-                d.sub(*(JGeometry::TVec3<f32>*)ptr);
-                Player_AddDisplacement(i, &d);
+    if (hitPlayer >= 0) {
+        if (GetPlayerFormation(hitPlayer) != PLAYER_FORMATION_SINGLE) {
+            for (player = 0; player < 4; player++) {
+                if (isSamePlayerGroup(player, hitPlayer) == 1) {
+                    bome->unk261 = 1;
+                    Player_RequestBoomerangHit(player, (void*)bome->field_198);
+                    Player_ResetTrailByIndex(player);
+                    if (IsPlayerLinked(player) == 1) {
+                        JGeometry::TVec3<f32> displacement(bome->mPos);
+                        playerPos = (Vec*)GetPlayerPosition(player);
+                        displacement.sub(*(JGeometry::TVec3<f32>*)playerPos);
+                        Player_AddDisplacement(player, &displacement);
+                    }
+                }
             }
-        }
-    }
         } else {
-            *(u8*)(this_ + 0x261) = 1;
-            return fn_8022E23C(found, *(void**)(this_ + 0x198));
+            bome->unk261 = 1;
+            return Player_RequestBoomerangHit(hitPlayer, (void*)bome->field_198);
         }
         return 1;
     }
@@ -389,7 +393,7 @@ if(!fn_8022C274(idx))*(s32*)(p+0x244)=1;
 s32 otherRoom=*(s32*)(p+8);
 if(otherRoom!=GetPlayerRoom(*(s32*)(p+0x90))||fn_802373EC(*(s32*)(p+0x90))!=3)*(s32*)(p+0x244)=1;
 if(GetPlayerFormation(*(s32*)(p+0x90))==4&&fn_8022F478(*(s32*)(p+0x90))==1)*(s32*)(p+0x244)=1;
-if((u8)fn_80168C38((char*)p)==1||*(s32*)(p+0x254)!=0){
+if((u8)Bome_CheckPlayerHit((char*)p)==1||*(s32*)(p+0x254)!=0){
 vel.scale(lbl_8053D8F8);
 if(*(s32*)(p+0x254)==0)*(s32*)(p+0x254)=1;
 s32 room=*(s32*)(p+4);
@@ -432,7 +436,7 @@ if(used==1)--*(s32*)(p+0x26c);else++*(s32*)(p+0x270);
 }
 }
 }
-fn_80168C38((char*)p);
+Bome_CheckPlayerHit((char*)p);
 break;
 }
 JGeometry::TVec3<f32> draw((*(f32*)(p+0xc)),(*(f32*)(p+0x10))-(*(f32*)(p+0x14)),0.0f);

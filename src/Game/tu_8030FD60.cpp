@@ -65,10 +65,10 @@ extern "C" void Actor_GetNearestPlayerDir(void* this_, void* p, f32* len, s32 p4
 extern "C" f32 lbl_80541780;
 extern "C" f32 lbl_80541784;
 extern "C" void fn_8022FF8C(s32, void*, s32, s32, s32, s32);
-extern "C" s32 fn_8022F340(s32);
-extern "C" u8 Msg_StepMessageWindow(s32);
+extern "C" s32 GetLinkedOrOwnPlayerIndex(s32);
+extern "C" u8 Talk_PollMessageDone(s32);
 extern "C" s32 fn_8037EFB4(s32);
-extern "C" s32 fn_80236228(s32);
+extern "C" s32 Players_GetForceGems(s32);
 extern "C" u8 fn_8038470C(s32, s32);
 extern "C" void fn_802362C4(s32, s32);
 extern "C" u8 Talk_IsFinished(s32, s32);
@@ -155,7 +155,7 @@ extern "C" void fn_8030FEB8(u8* self) {
         slot = Talk_GetRequestingPlayer(*(s32*)(self + 0x198));
         if (slot < 0) break;
         if (!fn_802300EC(slot)) break;
-        counts = (u32*)self + fn_8022F340(slot);
+        counts = (u32*)self + GetLinkedOrOwnPlayerIndex(slot);
         if (counts[0x278 / 4] < *(u32*)(self + 0x268)) {
             if (self[0x288] != 0) {
                 id = 0x583;
@@ -187,9 +187,9 @@ extern "C" void fn_8030FEB8(u8* self) {
     case 1: {
         s32 id;
         fn_8022FF8C(*(s32*)(self + 0x248), &rect, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
-        if (!Msg_StepMessageWindow(*(s32*)(self + 0x248))) break;
+        if (!Talk_PollMessageDone(*(s32*)(self + 0x248))) break;
         if (fn_8037EFB4(*(s32*)(self + 0x248)) == 0) {
-            if (fn_80236228(*(s32*)(self + 0x248)) >= *(s32*)(self + 0x260)) {
+            if (Players_GetForceGems(*(s32*)(self + 0x248)) >= *(s32*)(self + 0x260)) {
                 if (!fn_8038470C(*(s32*)(self + 0x248), self[0x288] != 0 ? 0x5ac : 0x700)) break;
                 fn_802362C4(*(s32*)(self + 0x248), -*(s32*)(self + 0x260));
                 *(s32*)(self + 0x230) = 3;
@@ -221,7 +221,7 @@ extern "C" void fn_8030FEB8(u8* self) {
         s32 sel;
         fn_8022FF8C(*(s32*)(self + 0x248), &rect, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
         if (!Talk_IsFinished(*(s32*)(self + 0x248), *(s32*)(self + 0x198))) break;
-        *(s32*)(self + 0x248) = fn_8022F340(*(s32*)(self + 0x248));
+        *(s32*)(self + 0x248) = GetLinkedOrOwnPlayerIndex(*(s32*)(self + 0x248));
         {
             f32 one = lbl_8054177C;
             char* g = gGameContext;
@@ -296,7 +296,7 @@ extern "C" void fn_8030FEB8(u8* self) {
     case 5:
         fn_8022FF8C(*(s32*)(self + 0x248), &rect, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
         if (Talk_IsFinished(*(s32*)(self + 0x248), *(s32*)(self + 0x198))) {
-            *(s32*)(self + 0x248) = fn_8022F340(*(s32*)(self + 0x248));
+            *(s32*)(self + 0x248) = GetLinkedOrOwnPlayerIndex(*(s32*)(self + 0x248));
             *(s32*)(self + 0x230) = 4;
         }
         break;

@@ -300,7 +300,7 @@ extern "C" void fn_801AAF44(char* p) {
 }
 #pragma opt_propagation reset
 #pragma fp_contract reset
-extern "C" u8 fn_802379E4(s32, void*);
+extern "C" u8 Player_HitGroupFromPosition(s32, void*);
 extern "C" JPABaseEmitter* SpawnParticleEffect(s32, void*, s32, s32, s32, s32, s32, s32, f32);
 extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
 extern "C" void Actor_PlaySound(void*, u32, s32);
@@ -348,7 +348,7 @@ extern "C" void fn_801AB6A8(char* p) {
                 }
                 JGeometry::TVec2<f32> pos;
                 pos.set(box.i.x,box.f.y);
-                if(fn_802379E4(player,&pos)) {
+                if(Player_HitGroupFromPosition(player,&pos)) {
                     SpawnParticleEffect(*(s32*)(p+4),p+0xc,0x117,0,1,0,0,1,1.0f);
                     SpawnParticleEffect(*(s32*)(p+4),p+0xc,0x118,0,1,0,0,1,1.0f);
                     Actor_PlaySound(p,0x400d1,0);
@@ -753,4 +753,5 @@ extern "C" void Gnma_Init(char* this_) {
     gnma->mBasePriority = gnma->mPriority;
 }
 
+// Construct each shared JAS pool once and register its destructor for shutdown.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

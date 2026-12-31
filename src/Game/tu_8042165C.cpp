@@ -220,7 +220,7 @@ extern "C" void fn_80424148(u8* this_, s32 i, u8 flag);
 extern "C" void fn_8044172C(void* p);
 extern u8* gHud;
 extern u8* gPadState;
-extern "C" u8 fn_80230188(s32 i);
+extern "C" u8 Players_GetField_0x454(s32 i);
 extern "C" s32 fn_80237810(s32 i);
 
 typedef u8* (*SubGetFn)(u8*, u64);
@@ -1066,7 +1066,7 @@ extern "C" void Hud_UpdatePlayerItemIcon(u8* this_, s32 player) {
     u8 shown;
     s32 icon = -1;
     shown = ((HudBitFlag*)(this_ + 0x259))->check(1 << player);
-    if (!shown && !fn_80230188(player)) {
+    if (!shown && !Players_GetField_0x454(player)) {
         ResolveLinkedPlayerIndex(player);
         shown = fn_8023BE0C();
         if (shown && !(gHud[0x255] & (u8)(1 << player))) {
@@ -1074,7 +1074,7 @@ extern "C" void Hud_UpdatePlayerItemIcon(u8* this_, s32 player) {
             pane = ((HeartPane*)*(u8**)(this_ + 4))->search(hudMarkTags[player]);
             pane[0xb0] = 1;
         }
-    } else if ((u32)Pad_GetHeldButtons(gPadState, PlayerIndexToPadChannel(player), 0x100) == 0 || (gHud[0x255] & (u8)(1 << player)) || fn_80230188(player)) {
+    } else if ((u32)Pad_GetHeldButtons(gPadState, PlayerIndexToPadChannel(player), 0x100) == 0 || (gHud[0x255] & (u8)(1 << player)) || Players_GetField_0x454(player)) {
         ((HudBitFlag*)(this_ + 0x259))->clear(1 << player);
         pane = ((HeartPane*)*(u8**)(this_ + 4))->search(hudMarkTags[player]);
         pane[0xb0] = 0;
@@ -1296,7 +1296,7 @@ extern "C" void fn_80425128(u8* this_) {
     }
 }
 
-extern "C" s32 fn_80236228(s32 i);
+extern "C" s32 Players_GetForceGems(s32 i);
 extern "C" void PlayPlayerSoundByIndex(s32 i, s32 msg);
 extern "C" void fn_8023619C(s32 i, s32 v);
 extern "C" void fn_802362C4(s32 i, s32 v);
@@ -1313,19 +1313,19 @@ extern "C" void fn_80425234(u8* this_, s32 i, s32 val, u8 flag) {
     if (flag) {
         sum = val + (s32)fn_80236100(k);
         if (sum > 9999) {
-            val = 9999 - fn_80236228(k);
+            val = 9999 - Players_GetForceGems(k);
         } else if (sum < -5000) {
-            val = -5000 - fn_80236228(k);
+            val = -5000 - Players_GetForceGems(k);
         }
     } else {
-        sum = val + fn_80236228(k);
+        sum = val + Players_GetForceGems(k);
         if (sum > 9999) {
-            val = 9999 - fn_80236228(k);
+            val = 9999 - Players_GetForceGems(k);
         } else if (sum < 0) {
-            if (fn_80236228(k) <= 0) {
+            if (Players_GetForceGems(k) <= 0) {
                 val = 0;
             } else {
-                val = -fn_80236228(k);
+                val = -Players_GetForceGems(k);
             }
         }
     }

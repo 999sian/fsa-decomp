@@ -282,11 +282,7 @@ GXCompType getFmtType(GXVtxAttrFmtList* fmtList, GXAttr i_attr)
 	return GX_F32;
 }
 
-/**
- * @note Address: 0x8007056C
- * @note Size: 0x238
- * readVertex__14J3DModelLoaderFPC14J3DVertexBlock
- */
+// Resolve vertex array offsets and infer counts from the next array or the end of the block.
 void J3DModelLoader::readVertex(const J3DVertexBlock* block)
 {
 	J3DModelData* model       = mModelData;
@@ -302,45 +298,45 @@ void J3DModelLoader::readVertex(const J3DVertexBlock* block)
 		vertData->mVtxTexCoord[i] = JSUConvertOffsetToPtr<void>(block, block->mTexCoordDataOffset[i]);
 	}
 
-	_GXCompType nrm_type = getFmtType(vertData->mVtxAttrFmtList, GX_VA_NRM);
-	u32 nrm_size         = nrm_type == GX_F32 ? 12 : 6;
+	GXCompType normalType = getFmtType(vertData->mVtxAttrFmtList, GX_VA_NRM);
+	u32 normalStride = normalType == GX_F32 ? 3 * sizeof(f32) : 3 * sizeof(s16);
 
-	void* nrm_end = nullptr;
+	void* normalEnd = nullptr;
 	if (vertData->mVtxNBT != nullptr) {
-		nrm_end = vertData->mVtxNBT;
+		normalEnd = vertData->mVtxNBT;
 	} else if (vertData->mVtxColor[0] != nullptr) {
-		nrm_end = vertData->mVtxColor[0];
+		normalEnd = vertData->mVtxColor[0];
 	} else if (vertData->mVtxTexCoord[0] != nullptr) {
-		nrm_end = vertData->mVtxTexCoord[0];
+		normalEnd = vertData->mVtxTexCoord[0];
 	}
 
 	if (vertData->mVtxNorm == nullptr) {
 		vertData->mNormNum = 0;
-	} else if (nrm_end != nullptr) {
-		vertData->mNormNum = ((u32)nrm_end - (u32)vertData->mVtxNorm) / nrm_size + 1;
+	} else if (normalEnd != nullptr) {
+		vertData->mNormNum = ((u32)normalEnd - (u32)vertData->mVtxNorm) / normalStride + 1;
 	} else {
-		vertData->mNormNum = (block->mSize - (u32)block->mNormalDataOffset) / nrm_size + 1;
+		vertData->mNormNum = (block->mSize - (u32)block->mNormalDataOffset) / normalStride + 1;
 	}
 
-	void* color0_end = nullptr;
+	void* color0End = nullptr;
 	if (vertData->mVtxColor[1] != nullptr) {
-		color0_end = vertData->mVtxColor[1];
+		color0End = vertData->mVtxColor[1];
 	} else if (vertData->mVtxTexCoord[0] != nullptr) {
-		color0_end = vertData->mVtxTexCoord[0];
+		color0End = vertData->mVtxTexCoord[0];
 	}
 
 	if (vertData->mVtxColor[0] == nullptr) {
 		vertData->mColorNum = 0;
-	} else if (color0_end != nullptr) {
-		vertData->mColorNum = ((u32)color0_end - (u32)vertData->mVtxColor[0]) / 4 + 1;
+	} else if (color0End != nullptr) {
+		vertData->mColorNum = ((u32)color0End - (u32)vertData->mVtxColor[0]) / sizeof(GXColor) + 1;
 	} else {
-		vertData->mColorNum = (block->mSize - (u32)block->mColorDataOffset[0]) / 4 + 1;
+		vertData->mColorNum = (block->mSize - (u32)block->mColorDataOffset[0]) / sizeof(GXColor) + 1;
 	}
 
 	if (vertData->mVtxTexCoord[0] == nullptr) {
 		vertData->mTexCoordNum = 0;
 	} else {
-		vertData->mTexCoordNum = (block->mSize - (u32)block->mTexCoordDataOffset[0]) / 8 + 1;
+		vertData->mTexCoordNum = (block->mSize - (u32)block->mTexCoordDataOffset[0]) / (2 * sizeof(f32)) + 1;
 	}
 }
 

@@ -71,7 +71,7 @@ extern "C" void* lbl_8053AED8;
 extern "C" const float lbl_80543BD8;
 extern "C" void Graphics_SetOrthoPort(void*);
 extern "C" void fn_80440EE8(void*);
-extern "C" u8 fn_80402940(void* obj, s32 type, f32 a, f32 b, s32 c);
+extern "C" u8 PaneState_SlideY(void* obj, s32 type, f32 a, f32 b, s32 c);
 extern "C" u32 Pad_IsRepeated(void* pad, s32 mask, s32 a);
 extern "C" u32 Pad_IsTriggered(void* pad, s32 mask, s32 a);
 extern "C" void* gPadState;
@@ -390,18 +390,18 @@ extern "C" void fn_8043651C(u8* self) {
     u8 c = 0;
     *(s16*)(self + 0x58) += 1;
     if (*(s16*)(self + 0x58) > 0) {
-        a = fn_80402940(*(void**)(self + 0x8), 0x10, -448.0f, 0.0f, 0);
+        a = PaneState_SlideY(*(void**)(self + 0x8), 0x10, -448.0f, 0.0f, 0);
         for (int i = 0; i < 2; i++) {
-            fn_80402940(*(void**)(self + 0xc + i * 4), 0x10, -448.0f + *(f32*)(self + 0x44), *(f32*)(self + 0x44), 0);
+            PaneState_SlideY(*(void**)(self + 0xc + i * 4), 0x10, -448.0f + *(f32*)(self + 0x44), *(f32*)(self + 0x44), 0);
         }
-        fn_80402940(*(void**)(self + 0x14), 0x10, -448.0f, 0.0f, 0);
-        fn_80402940(*(void**)(self + 0x18), 0x10, -448.0f, 0.0f, 0);
+        PaneState_SlideY(*(void**)(self + 0x14), 0x10, -448.0f, 0.0f, 0);
+        PaneState_SlideY(*(void**)(self + 0x18), 0x10, -448.0f, 0.0f, 0);
     }
     if (*(s16*)(self + 0x58) > 0) {
-        b = fn_80402940(*(void**)(self + 0x34), 0x14, -200.0f, 0.0f, 0);
+        b = PaneState_SlideY(*(void**)(self + 0x34), 0x14, -200.0f, 0.0f, 0);
     }
     if (*(s16*)(self + 0x58) > 10) {
-        c = fn_80402940(*(void**)(self + 0x38), 0x16, -200.0f, 0.0f, 0);
+        c = PaneState_SlideY(*(void**)(self + 0x38), 0x16, -200.0f, 0.0f, 0);
     }
     if (a && b && c) {
         *(u8*)(self + 0x6b) = 1;

@@ -1,4 +1,4 @@
-#include "Game/Actor.h"
+#include "Game/ArrowSwitch.h"
 
 struct SwtcVec2 {
     f32 x, y;
@@ -51,8 +51,8 @@ extern char lbl_804AE678[];
 extern "C" void* GetActorPool(void);
 extern "C" void* GetAreaManager(void);
 extern "C" unsigned char isRoomSwitchSet(void* mgr, unsigned int kind);
-extern "C" void fn_802A3948(void* mgr, void* pos, unsigned int room, int value, int kind);
-extern "C" void fn_802A3884(void* mgr, void* pos, unsigned int room, int value, int kind);
+extern "C" void Map_SetTileAndSetFlagAtPosition(void* mgr, void* pos, unsigned int room, int value, int kind);
+extern "C" void Map_SetTileAndClearFlagAtPosition(void* mgr, void* pos, unsigned int room, int value, int kind);
 extern unsigned int lbl_80475138[];
 extern void* lbl_8053AC98;
 extern "C" void Players_RegisterArea(void* box, s32 room, s32 handle);
@@ -66,11 +66,11 @@ extern "C" s32 SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 id, s32 a
 extern "C" void Actor_PlaySound(void* actor, u32 a, s32 b);
 extern const f32 lbl_80542F20;
 extern const f32 lbl_80542F24;
-extern const f32 lbl_80542F28;
-extern const f32 lbl_80542F2C;
-extern const f32 lbl_80542F30;
-extern const f32 lbl_80542F34;
-extern const f32 lbl_80542F38;
+extern const f32 sArrowSwitchHalfTile;
+extern const f32 sArrowSwitchZero;
+extern const f32 sArrowSwitchHitMin;
+extern const f32 sArrowSwitchHitMax;
+extern const f32 sArrowSwitchTileMin;
 extern "C" void __dt__5ActorFv(void* p, int how);
 extern "C" void fn_80375970(int param_1) {
     if (*(unsigned int*)(param_1 + 0x230) != 0) {
@@ -122,7 +122,7 @@ extern "C" void fn_803759C4(u8* arrowSwitch) {
                     }
                     if (*(s32*)(arrowSwitch + 0x23c) == 0 || *(s32*)(arrowSwitch + 0x23c) == 4) {
                         ((Actor*)arrowSwitch)->v10(0xff, 1);
-                        fn_802A3948(lbl_8053AC98, arrowSwitch + 0xc, 0, *(s32*)(arrowSwitch + 4), 0x35);
+                        Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, arrowSwitch + 0xc, 0, *(s32*)(arrowSwitch + 4), 0x35);
                         SpawnParticleEffect(*(s32*)(arrowSwitch + 4), arrowSwitch + 0xc, lbl_80542F20, 0x181, 0, 0, 0, 0, 1);
                         Actor_PlaySound(arrowSwitch, 0x3008f, 0);
                         *(s32*)(arrowSwitch + 0x234) = 2;
@@ -135,10 +135,10 @@ extern "C" void fn_803759C4(u8* arrowSwitch) {
                         }
                         if (arrowSwitch[0x244] == 0) {
                             ((Actor*)arrowSwitch)->v10(0xff, 0);
-                            fn_802A3884(lbl_8053AC98, arrowSwitch + 0xc, 0, *(s32*)(arrowSwitch + 4), 0xac);
+                            Map_SetTileAndClearFlagAtPosition(lbl_8053AC98, arrowSwitch + 0xc, 0, *(s32*)(arrowSwitch + 4), 0xac);
                         } else {
                             ((Actor*)arrowSwitch)->v10(0xff, 1);
-                            fn_802A3948(lbl_8053AC98, arrowSwitch + 0xc, 0, *(s32*)(arrowSwitch + 4), 0x35);
+                            Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, arrowSwitch + 0xc, 0, *(s32*)(arrowSwitch + 4), 0x35);
                             SpawnParticleEffect(*(s32*)(arrowSwitch + 4), arrowSwitch + 0xc, lbl_80542F20, 0x181, 0, 0, 0, 0, 1);
                             Actor_PlaySound(arrowSwitch, 0x3008f, 0);
                         }
@@ -153,7 +153,7 @@ extern "C" void fn_803759C4(u8* arrowSwitch) {
             if (*(s32*)(arrowSwitch + 0x238) == 0) {
                 *(s32*)(arrowSwitch + 0x234) = 0;
                 ((Actor*)arrowSwitch)->v10(0xff, 0);
-                fn_802A3884(lbl_8053AC98, arrowSwitch + 0xc, 0, *(s32*)(arrowSwitch + 4), 0xac);
+                Map_SetTileAndClearFlagAtPosition(lbl_8053AC98, arrowSwitch + 0xc, 0, *(s32*)(arrowSwitch + 4), 0xac);
                 arrowSwitch[0x244] = 0;
             }
         }
@@ -194,7 +194,7 @@ extern "C" void* fn_80375DBC(void* param_1, short param_2) {
 extern "C" void* GetActorPool(void);
 extern "C" void* GetAreaManager(void);
 extern "C" unsigned char isRoomSwitchSet(void* mgr, unsigned int kind);
-extern "C" void fn_802A3948(void* mgr, void* pos, unsigned int room, int value, int kind);
+extern "C" void Map_SetTileAndSetFlagAtPosition(void* mgr, void* pos, unsigned int room, int value, int kind);
 extern unsigned int lbl_80475138[];
 extern void* lbl_8053AC98;
 // A lock's spawn parameter holds four 5-bit switch numbers (see lbl_80475138) and, at the top, its own.
@@ -216,7 +216,7 @@ extern "C" void fn_80375E38(char* param_1) {
                 if (*(u32*)(param_1 + 0x248) == GetLockSwitchNo((u32)bits, j)) {
                     *(u32*)(param_1 + 0x254) = kind;
                     if (isRoomSwitchSet(GetAreaManager(), *(u32*)(param_1 + 0x254))) {
-                        fn_802A3948(lbl_8053AC98, param_1 + 0xc, 0, *(s32*)(param_1 + 4), 0x35);
+                        Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, param_1 + 0xc, 0, *(s32*)(param_1 + 4), 0x35);
                         *(u32*)(param_1 + 0x234) = 2;
                         break;
                     }
@@ -229,71 +229,72 @@ extern "C" void fn_80375E38(char* param_1) {
 extern void* gGameContext;
 extern "C" unsigned char fn_802D7888(void* mgr, unsigned int id);
 extern "C" unsigned char Game_CountActivePlayers(void* game);
-extern "C" void fn_802A3884(void* mgr, void* pos, unsigned int room, int value, int kind);
-extern "C" void fn_80375F3C(int param_1) {
-    unsigned char cVar5;
-    int bVar2;
-    void* mgr;
+extern "C" void Map_SetTileAndClearFlagAtPosition(void* mgr, void* pos, unsigned int room, int value, int kind);
+// Set the arrow switch tile from the player count and saved room switch.
+extern "C" void ArrowSwitch_Init(ArrowSwitch* sw) {
+    u8 playerCount;
+    int enabled;
+    void* area;
 
-    *(float*)(param_1 + 0xc) += lbl_80542F28;
-    *(float*)(param_1 + 0x10) += lbl_80542F28;
-    *(float*)(param_1 + 0x3c) = lbl_80542F2C;
-    *(float*)(param_1 + 0x40) = lbl_80542F2C;
-    *(float*)(param_1 + 0x44) = lbl_80542F2C;
-    *(float*)(param_1 + 0x60) = lbl_80542F30;
-    *(float*)(param_1 + 0x64) = lbl_80542F30;
-    *(float*)(param_1 + 0x68) = lbl_80542F34;
-    *(float*)(param_1 + 0x6c) = lbl_80542F34;
-    *(float*)(param_1 + 0x80) = lbl_80542F38;
-    *(float*)(param_1 + 0x84) = lbl_80542F38;
-    *(float*)(param_1 + 0x88) = lbl_80542F28;
-    *(float*)(param_1 + 0x8c) = lbl_80542F28;
-    *(int*)(param_1 + 0x250) = -1;
-    *(unsigned int*)(param_1 + 0x24c) = *(unsigned int*)(param_1 + 0x90) & 0xfff;
-    *(unsigned int*)(param_1 + 0x23c) = (*(unsigned int*)(param_1 + 0x90) >> 12) & 7;
-    *(unsigned int*)(param_1 + 0x248) = *(unsigned int*)(param_1 + 0x90) >> 27;
-    *(unsigned int*)(param_1 + 0x240) = (*(unsigned int*)(param_1 + 0x90) >> 25) & 3;
-    *(unsigned int*)(param_1 + 0x238) = 0;
-    ((Actor*)param_1)->v10( 0xff, 0);
-    *(unsigned char*)(param_1 + 0x244) = 0;
-    *(unsigned int*)(param_1 + 0x234) = 0;
-    *(unsigned int*)(param_1 + 0x230) = 0;
+    sw->mPos.x += sArrowSwitchHalfTile;
+    sw->mPos.y += sArrowSwitchHalfTile;
+    sw->mVel.x = sArrowSwitchZero;
+    sw->mVel.y = sArrowSwitchZero;
+    sw->mVel.z = sArrowSwitchZero;
+    sw->mHitBoxMinX = sArrowSwitchHitMin;
+    sw->mHitBoxMinY = sArrowSwitchHitMin;
+    sw->mHitBoxMaxX = sArrowSwitchHitMax;
+    sw->mHitBoxMaxY = sArrowSwitchHitMax;
+    sw->field_7C.y = sArrowSwitchTileMin;
+    sw->field_7C.z = sArrowSwitchTileMin;
+    sw->field_88 = sArrowSwitchHalfTile;
+    sw->field_8C = sArrowSwitchHalfTile;
+    sw->mArrowHandle = -1;
+    sw->mDuration = sw->field_90 & 0xfff;
+    sw->mMode = (sw->field_90 >> 12) & 7;
+    sw->mRoomSwitch = sw->field_90 >> 27;
+    sw->mPlayerFilter = (sw->field_90 >> 25) & 3;
+    sw->mTimer = 0;
+    sw->v10(0xff, 0);
+    sw->mOn = 0;
+    sw->mState = ArrowSwitch::Ready;
+    sw->mEmitter = 0;
 
-    cVar5 = (unsigned char)Game_CountActivePlayers(gGameContext);
-    bVar2 = 0;
-    if (*(int*)(param_1 + 0x240) == 0) {
-        bVar2 = 1;
-    } else if (*(int*)(param_1 + 0x240) == 1) {
-        if (cVar5 != 2) {
-            bVar2 = 1;
+    playerCount = (u8)Game_CountActivePlayers(gGameContext);
+    enabled = 0;
+    if (sw->mPlayerFilter == ArrowSwitch::AnyCount) {
+        enabled = 1;
+    } else if (sw->mPlayerFilter == ArrowSwitch::SkipTwo) {
+        if (playerCount != 2) {
+            enabled = 1;
         }
-    } else if (*(int*)(param_1 + 0x240) == 2) {
-        if (1 < (unsigned char)(cVar5 - 2U)) {
-            bVar2 = 1;
+    } else if (sw->mPlayerFilter == ArrowSwitch::SkipTwoOrThree) {
+        if (1 < (u8)(playerCount - 2U)) {
+            enabled = 1;
         }
-    } else if (*(int*)(param_1 + 0x240) == 3) {
-        bVar2 = 1;
+    } else if (sw->mPlayerFilter == ArrowSwitch::AllCounts) {
+        enabled = 1;
     }
-    if (bVar2 == 1) {
-        if (*(int*)(param_1 + 0x23c) >= 3) {
-            mgr = GetAreaManager();
-            if (fn_802D7888(mgr, *(unsigned int*)(param_1 + 0x248)) == 1) {
-                fn_802A3948(lbl_8053AC98, (void*)(param_1 + 0xc), 0, *(int*)(param_1 + 4), 0x35);
-                ((Actor*)param_1)->v10( 0xff, 1);
-                if (*(int*)(param_1 + 0x23c) == 4) {
-                    *(unsigned int*)(param_1 + 0x234) = 2;
+    if (enabled == 1) {
+        if (sw->mMode >= ArrowSwitch::FirstPersistentMode) {
+            area = GetAreaManager();
+            if (isRoomSwitchSet(area, sw->mRoomSwitch) == 1) {
+                Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, &sw->mPos, 0, sw->mRoom, ArrowSwitch::OnTile);
+                sw->v10(0xff, 1);
+                if (sw->mMode == ArrowSwitch::PersistentLatch) {
+                    sw->mState = ArrowSwitch::Latched;
                 } else {
-                    *(unsigned char*)(param_1 + 0x244) = 1;
+                    sw->mOn = 1;
                 }
                 return;
             }
         }
-        fn_802A3884(lbl_8053AC98, (void*)(param_1 + 0xc), 0, *(int*)(param_1 + 4), 0xac);
+        Map_SetTileAndClearFlagAtPosition(lbl_8053AC98, &sw->mPos, 0, sw->mRoom, ArrowSwitch::OffTile);
     } else {
-        fn_802A3948(lbl_8053AC98, (void*)(param_1 + 0xc), 0, *(int*)(param_1 + 4), 0x35);
-        ((Actor*)param_1)->v10( 0xff, 1);
-        *(unsigned int*)(param_1 + 0x234) = 2;
-        *(unsigned char*)(param_1 + 0x244) = 1;
+        Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, &sw->mPos, 0, sw->mRoom, ArrowSwitch::OnTile);
+        sw->v10(0xff, 1);
+        sw->mState = ArrowSwitch::Latched;
+        sw->mOn = 1;
     }
 }
 

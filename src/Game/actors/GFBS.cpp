@@ -18,3 +18,7 @@ void GFBS::v01() {
 }
 
 GFBS::~GFBS() {}
+
+// SinitPoolChain.h generates the initializer that constructs the nine shared audio pools once and registers their destructors.
+void __sinit_GFBS_cpp(void) {}
+

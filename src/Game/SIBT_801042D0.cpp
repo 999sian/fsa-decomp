@@ -218,6 +218,7 @@ extern "C" void fn_80104934(Actor* this_) {
  }
 }
 
+// SinitPoolChain.h below generates the initializer that constructs the nine shared JAS pools once and registers their destructors.
 void __sinit_SIBT_801042D0_cpp(void) {}
 
 #include "Game/SinitPoolChain.h"

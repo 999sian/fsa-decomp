@@ -75,7 +75,7 @@ extern "C" s32 FindPlayerInBox(FgveBox* box, u32 room, s32 a, f32 f);
 extern "C" s32 Player_GetFacingByIndex(s32 player);
 extern "C" u8 Player_IsInState39ByIndex(s32 player);
 extern "C" void fn_8029E050(void* mgr, JGeometry::TVec3<f32>* pos, u32 room, u16 a, u16 b, u16 c, u16 d);
-extern "C" void fn_802A3948(void* mgr, JGeometry::TVec3<f32>* pos, s32 player, u32 room, s32 id);
+extern "C" void Map_SetTileAndSetFlagAtPosition(void* mgr, JGeometry::TVec3<f32>* pos, s32 player, u32 room, s32 id);
 extern "C" void Actor_PlaySound(void* this_, s32 p1, s32 p2);
 extern "C" void Actor_PlayJingle(void* this_, s32 id);
 
@@ -152,9 +152,9 @@ extern "C" void fn_802DFD90(GrveActor* this_) {
         this_->mPos.y -= 0.5;
         if (this_->mPushProgress >= 16.0f) {
             this_->mSavedPos.y = this_->mPos.y - 16.0f;
-            fn_802A3948(lbl_8053AC98, &this_->mSavedPos, this_->mPushingPlayer, this_->mRoomId, 0x266);
+            Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, &this_->mSavedPos, this_->mPushingPlayer, this_->mRoomId, 0x266);
             this_->mSavedPos.x += 16.0f;
-            fn_802A3948(lbl_8053AC98, &this_->mSavedPos, this_->mPushingPlayer, this_->mRoomId, 0x269);
+            Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, &this_->mSavedPos, this_->mPushingPlayer, this_->mRoomId, 0x269);
             this_->mState = 4;
         }
         break;

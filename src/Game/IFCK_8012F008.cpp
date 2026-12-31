@@ -83,4 +83,5 @@ extern "C" void* fn_8012F178(IFCK_Actor* this_) {
     return this_;
 }
 
+// The compiler emits __sinit_IFCK_8012F008_cpp to initialize the nine JAS pools and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

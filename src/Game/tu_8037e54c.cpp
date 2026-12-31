@@ -248,9 +248,9 @@ struct GameState {
     u8 b82;         // 0x82
 };
 extern GameState* gGameContext;
-extern "C" s32 fn_8022F340(s32 p);
+extern "C" s32 GetLinkedOrOwnPlayerIndex(s32 p);
 
-// fn_80384C58 mode flag: explicit compare chain (no range merge), 0xc only while b7f is clear.
+// Talk_TryEndInteraction mode flag: explicit compare chain (no range merge), 0xc only while b7f is clear.
 static inline u8 fn_80384C58_flag(void) {
     u8 f = 0;
     if (gGameContext->b7f != 0) {
@@ -277,7 +277,7 @@ yes:
 
 static inline s32 fn_80384C58_slot(s32 p) {
     if (fn_80384C58_flag()) {
-        s32 r = fn_8022F340(p);
+        s32 r = GetLinkedOrOwnPlayerIndex(p);
         if (r >= 0 && r < 4) {
             return r;
         }
@@ -285,7 +285,7 @@ static inline s32 fn_80384C58_slot(s32 p) {
     return p;
 }
 
-// Mode test shared by the slot-remap checks in fn_80385960: mode 0xc only counts while b7f is clear.
+// Mode test shared by the slot-remap checks in Talk_TryCloseMessageWindow: mode 0xc only counts while b7f is clear.
 static inline bool fn_80385960_remapMode(void) {
     s32 mode = gGameContext->mode;
     u8 f = 0;
@@ -303,7 +303,7 @@ static inline bool fn_80385960_remapMode(void) {
 
 static inline s32 fn_80385960_slot(s32 p) {
     if (fn_80385960_remapMode()) {
-        s32 i = fn_8022F340(p);
+        s32 i = GetLinkedOrOwnPlayerIndex(p);
         if (i >= 0 && i < 4) {
             return i;
         }
@@ -353,7 +353,7 @@ static inline s32 originalTag80383EB0(s32 p) {
 }
 static inline s32 resolvePlayer(s32 p) {
     if (isShared()) {
-        s32 r = fn_8022F340(p);
+        s32 r = GetLinkedOrOwnPlayerIndex(p);
         if (r >= 0 && r < 4) {
             return r;
         }
@@ -1435,38 +1435,40 @@ extern "C" u8 fn_8037EC98(s32 p, u16 flags) {
 
 static inline s32 resolvePlayerConst(const int p) {
     if(isShared()) {
-        const int r=fn_8022F340(p);
+        const int r=GetLinkedOrOwnPlayerIndex(p);
         if(r>=0 && r<4) return r;
     }
     return p;
 }
 
-extern "C" u8 Msg_StepMessageWindow(s32 p);
-extern "C" u8 fn_80385960(s32 p);
-extern "C" u8 fn_80384C58(s32 p, s32 q);
+extern "C" u8 Talk_PollMessageDone(s32 p);
+extern "C" u8 Talk_TryCloseMessageWindow(s32 p);
+extern "C" u8 Talk_TryEndInteraction(s32 p, s32 q);
 static inline u8 isActive(s32 p) {
     s32 i = resolvePlayer(p);
     return *((u8*)gMsgMgr->sub[i] + 0x24);
 }
 
-extern "C" u8 Talk_IsFinished(s32 p, s32 q) {
-    s32 i = resolvePlayer(p);
-    if (!isActive(i)) {
+// Inactive slots are finished immediately. Active ones must finish the message and release the interaction.
+extern "C" u8 Talk_IsFinished(s32 player, s32 actorHandle) {
+    s32 slot = resolvePlayer(player);
+    if (!isActive(slot)) {
         return 1;
     }
-    if (Msg_StepMessageWindow(p)) {
-        return fn_80384C58(p, q);
+    if (Talk_PollMessageDone(player)) {
+        return Talk_TryEndInteraction(player, actorHandle);
     }
     return 0;
 }
 
-extern "C" u8 Talk_TryFinish(s32 p) {
-    s32 i = resolvePlayer(p);
-    if (!isActive(i)) {
+// Inactive slots are already finished. Otherwise, try to close the window once the message ends.
+extern "C" u8 Talk_TryFinish(s32 player) {
+    s32 slot = resolvePlayer(player);
+    if (!isActive(slot)) {
         return 1;
     }
-    if (Msg_StepMessageWindow(p)) {
-        return fn_80385960(p);
+    if (Talk_PollMessageDone(player)) {
+        return Talk_TryCloseMessageWindow(player);
     }
     return 0;
 }
@@ -2363,7 +2365,7 @@ extern "C" void MsgMgr_Update() {
     gMsgMgr->be8 = 0;
 }
 extern "C" u8 fn_8022FA80(s32 p);
-extern "C" u8 fn_80230188(s32 p);
+extern "C" u8 Players_GetField_0x454(s32 p);
 extern "C" u8 isSamePlayerGroup(s32 p, s32 q);
 // Whether a message shown to everyone can be opened now, `opener` being the player who starts it.
 // Every other active player must have a free message window, and that player's whole group must
@@ -2377,10 +2379,10 @@ extern "C" u8 MsgMgr_AreOtherPlayersReady(s32 unusedManager, s32 opener, u32 mes
         if (player != opener && (gGameContext->b82 & (u8)(1 << player))) {
             if (!fn_8022FA80(player) && !isActive(player)) {
                 if ((requestFlags & GBA_MESSAGE_REQUEST_PLAYERS_FREE) || (requestFlags & GBA_MESSAGE_REQUEST_FLAG_2) || messageIndex == 0x265) {
-                    if (fn_80230188(player)) {
+                    if (Players_GetField_0x454(player)) {
                         readiness[player] = READY;
                         for (s32 member = 0; member < 4; member++) {
-                            if (isSamePlayerGroup(player, member) && !fn_80230188(member)) {
+                            if (isSamePlayerGroup(player, member) && !Players_GetField_0x454(member)) {
                                 readiness[player] = NOT_READY;
                             }
                         }
@@ -2414,7 +2416,7 @@ extern "C" u8 Players_SetGroupHoldMode(s32 p, s32 a);
 static inline void copyFlag(u8& out, u8 value) { out = value; }
 static inline void resolveInto3(u32& out, s32 p) {
     if (isShared()) {
-        s32 r = fn_8022F340(p);
+        s32 r = GetLinkedOrOwnPlayerIndex(p);
         if (r >= 0 && r < 4) {
             out = r;
             return;
@@ -2424,7 +2426,7 @@ static inline void resolveInto3(u32& out, s32 p) {
 }
 static inline void resolveInto2(s32& out, s32 p) {
     if (isShared()) {
-        s32 r = fn_8022F340(p);
+        s32 r = GetLinkedOrOwnPlayerIndex(p);
         if (r >= 0 && r < 4) {
             out = r;
             return;
@@ -2811,7 +2813,7 @@ static inline void markSubRead(s32 p, u8* sub) {
     fn_802D46D8(GetAreaManager(), p, *(u32*)(sub + 0x20), 1);
 }
 #pragma opt_lifetimes on
-extern "C" u8 fn_80384C58(s32 p, s32 q) {
+extern "C" u8 Talk_TryEndInteraction(s32 p, s32 q) {
     s32 slot = resolvePlayer(p);
     if (isActive(slot) == 0) {
         return 1;
@@ -2870,7 +2872,7 @@ extern "C" u8 fn_80384C58(s32 p, s32 q) {
     return 0;
 }
 #pragma opt_lifetimes reset
-u8 fn_80385960(s32 p) {
+u8 Talk_TryCloseMessageWindow(s32 p) {
     s32 slot = resolvePlayer(p);
     if (isActive(slot) == 0) {
         return 1;
@@ -2918,7 +2920,7 @@ extern "C" void fn_80390B64(void* sub);
 extern "C" u8 fn_802D46D8(void* cfg, s32 index, u32 bit, u8 set);
 extern "C" void OSReport(const char* fmt, ...);
 #pragma opt_lifetimes off
-extern "C" u8 Msg_StepMessageWindow(s32 p) {
+extern "C" u8 Talk_PollMessageDone(s32 p) {
     s32 i = resolvePlayer(p);
     BOOL done = (gMsgMgr->be7 & (u8)(1 << resolvePlayer(i))) != 0;
     if (done & 1) {
@@ -3452,5 +3454,6 @@ struct T37Config {
     ~T37Config();
     u8 data[0x310];
 };
+// MWCC generates __sinit_tu_8037e54c_cpp to construct the message window configuration and JAudio pools and register their destructors.
 static T37Config sConfig;
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

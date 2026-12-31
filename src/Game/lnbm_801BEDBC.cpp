@@ -218,4 +218,5 @@ extern "C" void fn_801BF380(u8* this_) {
     }
 }
 
+// Initialize each shared JAS pool once and register its destructor.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

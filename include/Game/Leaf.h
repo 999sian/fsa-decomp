@@ -34,7 +34,7 @@ struct Leaf {
     /* 0x11D */ u8 pad11D[0x230 - 0x11D];
     /* 0x230 */ u8 mBurst;         // 1: throw out leaves this frame
     /* 0x231 */ u8 pad231[3];
-    /* 0x234 */ s32 mStyle;        // LeafStyle, indexes the effect table lbl_80542D38
+    /* 0x234 */ s32 mStyle;        // LeafStyle, indexes the effect table sLeafEffectIds
     /* 0x238 */ const char* mStageType;
     /* 0x23C */ s32 mSound;        // -1: none
     /* 0x240 */ u16 mTile;         // the tile at mTilePos; leaves fly when it changes

@@ -184,7 +184,9 @@ J2DTextBox::J2DTextBox(u64 tag, const JGeometry::TBox2f& box, const char* fontNa
     initiate((const ResFONT*)J2DScreen::getNameResource(fontName), str, strLength, hb, vb);
 }
 
-void J2DTextBox::initiate(const ResFONT* resFont, const char* str, s16 strLength, J2DTextBoxHBinding hb, J2DTextBoxVBinding vb)
+// Initialize text and alignment, using the font metrics for size and line spacing.
+void J2DTextBox::initiate(const ResFONT* resFont, const char* text, s16 bufferSize,
+                          J2DTextBoxHBinding horizontalBinding, J2DTextBoxVBinding verticalBinding)
 {
     if (resFont) {
         mFont = new JUTResFont(resFont, nullptr);
@@ -195,12 +197,12 @@ void J2DTextBox::initiate(const ResFONT* resFont, const char* str, s16 strLength
     mBlack = 0;
     mWhite = 0xFFFFFFFF;
 
-    mFlags        = (hb << 2) | vb;
+    mFlags        = (horizontalBinding << 2) | verticalBinding;
     mStringLength = 0;
     mStringPtr    = nullptr;
 
-    if (str && strLength != 0) {
-        copyString(str, strLength);
+    if (text && bufferSize != 0) {
+        copyString(text, bufferSize);
     }
 
     mOffsetX     = 0.0f;
@@ -211,7 +213,6 @@ void J2DTextBox::initiate(const ResFONT* resFont, const char* str, s16 strLength
         mLineSpacing = 0.0f;
         mFontSize.x  = 0.0f;
         mFontSize.y  = 0.0f;
-
     } else {
         mLineSpacing = mFont->getLeading();
         mFontSize.x  = mFont->getWidth();

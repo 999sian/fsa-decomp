@@ -9,7 +9,7 @@ extern "C" void SpriteMgr_AddWarpEffect(void*,void*,s32,s32,f32,f32);
 extern "C" s32 fn_8023725C(s32);
 extern "C" u8 fn_8023AAF8(s32,void*,s32,void*);
 extern "C" u8 fn_8023A5B8(s32);
-extern "C" u8 fn_8023A51C(s32);
+extern "C" u8 PlayerMgr_HasAnyStatusFlagSet(s32);
 extern "C" JGeometry::TVec3f* fn_8023A478(s32);
 extern "C" s32 Actor_Spawn(void*,u32,s32,void*,s32);
 extern "C" Actor* ActorPool_GetByHandle(void*,s32);
@@ -197,7 +197,7 @@ extern "C" void fn_802B8FE0(Actor* self) {
             }
         }
         for(s32 i=0;i<4;i++) {
-            if(fn_8023A51C(i)==1 && fn_8023A5B8(i)==1) {
+            if(PlayerMgr_HasAnyStatusFlagSet(i)==1 && fn_8023A5B8(i)==1) {
                 JGeometry::TVec3f* player=fn_8023A478(i);
                 f32 dx=player->x-*(f32*)(p+0xc);
                 f32 dy=player->y-*(f32*)(p+0x10);

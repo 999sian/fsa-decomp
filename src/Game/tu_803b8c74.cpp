@@ -2,6 +2,7 @@
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
 // Remaining functions of this TU are not yet decompiled.
 #include "types.h"
+#include "Game/SaveProgress.h"
 #include <string.h>
 
 // ---- from src/Game/fn_803B94C4_dtor.cpp ----
@@ -71,7 +72,7 @@ extern char memPool___26JASPoolAllocObject_5JAISe[];
 // value read from the table's own +0x10 word (row 0's self-index, not
 // an incoming argument).
 //
-// Retry using real typed-array `[]` syntax (per zeldaret/tww's idiom
+// RetryCardCommand using real typed-array `[]` syntax (per zeldaret/tww's idiom
 // for indexed table access) instead of the manual char*+idx*stride
 // arithmetic that failed here previously - see project_fsa_phase4_kickoff.md,
 // eighteenth batch, for the confirmed root cause (MWCC's indexed-vs-
@@ -128,7 +129,7 @@ static inline BOOL EC80NibbleBit(s32 idx, s32 n, u32 bit) {
 	return ((1 << (n * 4 + bit)) & *(u32*)((u8*)EC80_ROWS + idx * 0xc8 + 0x28)) != 0;
 }
 
-static inline BOOL EC80NibbleBitCur(s32 n, u32 bit) {
+static inline BOOL SaveData_TestCurrentWorldBit(s32 n, u32 bit) {
 	if (n < 0 || n > 7) {
 		return FALSE;
 	}
@@ -160,13 +161,18 @@ BOOL fn_803B8CAC(s32 idx, s32 n) {
 	return FALSE;
 }
 
-extern "C" BOOL fn_803B8EBC(s32 n) {
-	if (n == 7) {
-		if (EC80NibbleBitCur(n, 0) && EC80NibbleBitCur(n, 2) && EC80NibbleBitCur(n, 3)) {
+// Check all three required stage clears in the current save slot.
+extern "C" BOOL SaveData_IsWorldCleared(s32 world) {
+	if (world == SAVE_LAST_WORLD) {
+		if (SaveData_TestCurrentWorldBit(world, WORLD_CLEAR_FIRST) &&
+		    SaveData_TestCurrentWorldBit(world, WORLD_CLEAR_LAST_WORLD_MIDDLE) &&
+		    SaveData_TestCurrentWorldBit(world, WORLD_CLEAR_FINAL)) {
 			return TRUE;
 		}
 	} else {
-		if (EC80NibbleBitCur(n, 0) && EC80NibbleBitCur(n, 1) && EC80NibbleBitCur(n, 3)) {
+		if (SaveData_TestCurrentWorldBit(world, WORLD_CLEAR_FIRST) &&
+		    SaveData_TestCurrentWorldBit(world, WORLD_CLEAR_MIDDLE) &&
+		    SaveData_TestCurrentWorldBit(world, WORLD_CLEAR_FINAL)) {
 			return TRUE;
 		}
 	}

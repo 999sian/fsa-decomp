@@ -67,10 +67,10 @@ void* SpawnParticleEffect(void* a, void* pos, s32 kind, s32 b, s32 c, s32 d, voi
 u8 fn_800FE3EC(void*, s32, void*, s32);
 s32 GetPlayerRoom(s32);
 s32 ResolveLinkedPlayerIndex(s32);
-u8 fn_80230188(s32);
+u8 Players_GetField_0x454(s32);
 u8 Player_IsGrabbed(s32);
 u8 fn_80236B50(s32);
-u8 fn_8022D534(s32);
+u8 Players_GetResolvedField_0xce8(s32);
 Vec* GetPlayerPosition(s32);
 s32 Game_CountActivePlayers(void*);
 void Sound_StartBgm(void*, s32, s32, s32);
@@ -470,8 +470,8 @@ extern "C" void fn_801B29EC(u8* p) {
         s32 cnt;
         for (i = 0, cnt = 0; i < 4; i++) {
             if (Player_IsEnabled(i)) {
-                if (limtRoom(p) == GetPlayerRoom(i) && i == ResolveLinkedPlayerIndex(i) && !fn_80230188(i) && !Player_IsGrabbed(i) && !fn_80236B50(i) &&
-                    !fn_8022D534(i)) {
+                if (limtRoom(p) == GetPlayerRoom(i) && i == ResolveLinkedPlayerIndex(i) && !Players_GetField_0x454(i) && !Player_IsGrabbed(i) && !fn_80236B50(i) &&
+                    !Players_GetResolvedField_0xce8(i)) {
                     f32 dx = GetPlayerPosition(i)->x - *(f32*)(p + 0xc);
                     f32 dy = GetPlayerPosition(i)->y - *(f32*)(p + 0x10);
                     if (std::sqrtf(dx * dx + dy * dy) < 128.0f) {
@@ -748,4 +748,5 @@ extern "C" void* fn_801B3CD0(void* this_, s16 freeFlag) {
     return this_;
 }
 
+// Generate the startup code that initializes the nine shared JAS pools and registers their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

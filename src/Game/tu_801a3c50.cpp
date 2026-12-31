@@ -8,7 +8,7 @@
 #include "JSystem/JGeometry/Vec.h"
 #include "std/math.h"
 #include "JSystem/JMath/JMath.h"
-extern "C" s32 fn_8023AE34(void*, s32, void*);
+extern "C" s32 FindPlayerArrowTouchingBox(void*, s32, void*);
 extern "C" s32 fn_8023B2B0(s32);
 extern "C" s32 Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
 extern "C" s32 DirectionToAngle(s32);
@@ -21,7 +21,7 @@ extern "C" void Actor_ApplyHit(void*, s32, void*, s32, s32, s32);
 extern "C" void Actor_PlaySound(void*, s32, s32);
 extern "C" void* SpawnParticleEffect(s32, void*, s32, s32, s32, s32, s32, s32, f32);
 
-extern "C" s32 fn_8023AD54(void* box, s32 room, void* out);
+extern "C" s32 FindPlayerPcdmTouchingBox(void* box, s32 room, void* out);
 extern "C" s32 fn_8023B358(s32 id);
 extern "C" s32 fn_8023B5B4(s32 id);
 extern "C" void fn_80235B68(s32 id, s32 h);
@@ -176,7 +176,7 @@ extern "C" s32 Saya_HandlePlayerAttack(void* actor, void* hitBox, void* contactP
     s32 room;
     s32 attackHandle;
     s32 hitMode;
-    playerIndex = fn_8023AD54(hitBox, *(s32*)((u8*)actor+4), contactPosition);
+    playerIndex = FindPlayerPcdmTouchingBox(hitBox, *(s32*)((u8*)actor+4), contactPosition);
     if (playerIndex < 0) return 0;
     room = *(s32*)((u8*)actor+4);
     u8 (*areaManager)[0x10000] = (u8 (*)[0x10000])GetAreaManager();
@@ -314,7 +314,7 @@ extern "C" void* ActorPool_GetByHandle(void* base, u32 id);
 extern "C" s32 Saya_HandlePlayerTouch(u8* this_, void* a4, void* a5);
 extern "C" s32 FindPlayerTouchingBox(void*, s32, void*);
 extern "C" s32 GetPlayerActorHandle(s32);
-extern "C" u8 fn_801EAC20(void*, s32);
+extern "C" u8 Cooldown_TryStartForPlayer(void*, s32);
 extern "C" s32 IsPlayerLinked(void*);
 extern "C" s32 GetPlayerLinkTargetIndex(void*);
 #pragma opt_propagation on
@@ -395,7 +395,7 @@ extern "C" s32 Saya_HandlePlayerTouch(u8* this_, void* box, void* ofs) {
     ((SayaActor*)this_)->v44();
     switch (kind) {
     case 4:
-        if (fn_801EAC20(this_ + 0x1DC, player)) Actor_PlaySound(this_, 0x400D1, 0);
+        if (Cooldown_TryStartForPlayer(this_ + 0x1DC, player)) Actor_PlaySound(this_, 0x400D1, 0);
     case 1:
         if (playerActor) *(s32*)(playerActor + 0x254) = 1;
         *(s32*)(this_ + 0xD8) = 0;
@@ -479,7 +479,7 @@ extern "C" s32 fn_801A4D1C(void* this_, void* a4, void* a5) {
 
 extern "C" s32 FindPlayerTouchingBox(void* a, s32 room, void* b);
 extern "C" s32 GetPlayerActorHandle(s32 id);
-extern "C" u8 fn_801EAC20(void* list, s32 idx);
+extern "C" u8 Cooldown_TryStartForPlayer(void* list, s32 idx);
 extern "C" s32 IsPlayerLinked(void* a);
 extern "C" s32 GetPlayerLinkTargetIndex(void* a);
 extern "C" u8* GetAreaManager(void);
@@ -551,7 +551,7 @@ extern "C" s32 fn_801A4F5C(void* this_, void* a4, void* a5) {
 
 extern "C" u8 Player_IsEnabled(s32 player);
 extern "C" s32 GetPlayerRoom(s32 player);
-extern "C" u8 fn_8023A51C(s32 player);
+extern "C" u8 PlayerMgr_HasAnyStatusFlagSet(s32 player);
 extern "C" s32 fn_8023725C(s32 player);
 extern "C" f32* fn_8023A478(s32 player);
 extern "C" void fn_801F3780(void* this_, s32 a);
@@ -574,7 +574,7 @@ extern "C" s32 Saya_UpdateHop(u8* work) {
                 continue;
             }
             room = (s32)actor->mRoom;
-            if (room == GetPlayerRoom(player) && fn_8023A51C(player) && actor->mPos.z == lbl_8053E5D4) {
+            if (room == GetPlayerRoom(player) && PlayerMgr_HasAnyStatusFlagSet(player) && actor->mPos.z == lbl_8053E5D4) {
                 if (fn_8023725C(player) == 1) {
                     range = 50.0f;
                 } else if (fn_8023725C(player) == 2) {
@@ -644,7 +644,7 @@ extern "C" s32 fn_801A5400(void* self, void* a4, void* a5) {
     s32 kind;
     if ((*(u32*)(this_ + 0xB0) & 0xFF) == 0) return 0;
     result = 0;
-    id = fn_8023AE34(a4, *(s32*)(this_ + 4), a5);
+    id = FindPlayerArrowTouchingBox(a4, *(s32*)(this_ + 4), a5);
     s32 room = *(s32*)(this_ + 4);
     u8 (*mgr)[0x10000] = (u8 (*)[0x10000])GetAreaManager();
     if (mgr[1][room + 0x31df] == 0 && *(f32*)(this_ + 0x14) > 32.0f) return 0;
@@ -1038,4 +1038,5 @@ extern "C" s32 Saya_Update(u8* this_) {
     return result;
 }
 
+// The compiler initializes the nine shared JAS memory pools once and registers their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

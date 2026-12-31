@@ -381,5 +381,6 @@ extern "C" void fn_801685C8(char* this_) {
     *(s32*)(this_ + 0x230) = 0;
 }
 
+// MWCC emits __sinit_poon_cpp here to initialize each of the nine shared JAS pools
+// and register its destructor only if another translation unit has not done so.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
-#include "JSystem/JMath/JMath.h"

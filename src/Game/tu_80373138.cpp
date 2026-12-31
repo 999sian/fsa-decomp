@@ -13,8 +13,8 @@ extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" const f32 lbl_80542E50;
 extern "C" const f32 lbl_80542E54;
 extern "C" s32 sPswbPoseDurations[];
-extern "C" u8 fn_8023077C(void);
-extern "C" u8 fn_80230534(s32 i);
+extern "C" u8 Players_TryHoldAll(void);
+extern "C" u8 Players_SetAllHoldMode(s32 i);
 extern "C" Vec* GetPlayerPosition(s32 i);
 extern "C" void SetPlayerPoseAtPosition(s32 i, Vec* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void PlayPlayerSoundByIndex(s32 i, s32 id);
@@ -51,7 +51,7 @@ extern "C" void Pswb_UpdatePlayerPoses(Actor* actor) {
         return;
     }
     if (state < 4) {
-        if (!fn_8023077C()) {
+        if (!Players_TryHoldAll()) {
             return;
         }
         sw->mPoseState = 4;
@@ -90,7 +90,7 @@ extern "C" void Pswb_UpdatePlayerPoses(Actor* actor) {
         }
     } else {
         if (sw->mPoseTimer == 0) {
-            if (fn_80230534(0)) {
+            if (Players_SetAllHoldMode(0)) {
                 sw->mPoseState = -1;
             }
         } else if (sw->mPoseTimer == 15) {
@@ -191,7 +191,7 @@ extern "C" void fn_803734B4(PswbActor* this_) {
                     p->mPulledOut = 1;
                     Actor_PlaySound(this_, 0x3004b, 0);
                     p->mActivated = 1;
-                    if (fn_8023077C()) {
+                    if (Players_TryHoldAll()) {
                         p->mPoseTimer = 50;
                         p->mPoseState = 4;
                         p->mPoseStep = 0;

@@ -9,6 +9,52 @@
 
 extern "C" u8 fn_802DEBA0(void);
 
+extern "C" {
+void* Prtc_dtor(void*, short);
+void fn_802E111C(void*);
+void fn_802E0AB8(void*);
+void Prtc_EmptyHook(void);
+void v02__5ActorFv();
+void v04__5ActorFv();
+void v05__5ActorFv();
+void v07__5ActorFv();
+void v08__5ActorFv();
+void v09__5ActorFv();
+void v10__5ActorFUlUl();
+void v11__5ActorFv();
+void v12__5ActorFv();
+void v13__5ActorFv();
+void v14__5ActorFv();
+void v15__5ActorFv();
+void v16__5ActorFv();
+void v17__5ActorFiPf();
+void v18__5ActorFiPf();
+}
+
+void* lbl_804A9AC8[] = {
+    0,
+    0,
+    (void*)Prtc_dtor,
+    (void*)fn_802E111C,
+    (void*)v02__5ActorFv,
+    (void*)fn_802E0AB8,
+    (void*)v04__5ActorFv,
+    (void*)v05__5ActorFv,
+    (void*)Prtc_EmptyHook,
+    (void*)v07__5ActorFv,
+    (void*)v08__5ActorFv,
+    (void*)v09__5ActorFv,
+    (void*)v10__5ActorFUlUl,
+    (void*)v11__5ActorFv,
+    (void*)v12__5ActorFv,
+    (void*)v13__5ActorFv,
+    (void*)v14__5ActorFv,
+    (void*)v15__5ActorFv,
+    (void*)v16__5ActorFv,
+    (void*)v17__5ActorFiPf,
+    (void*)v18__5ActorFiPf,
+};
+
 
 extern "C" void Actor_PlaySound(void* this_, u32 code, u32 z);
 extern "C" void* SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
@@ -141,8 +187,6 @@ extern "C" void fn_802E0AB8(void* actor) {
 // ---- Prtc_dtor_802E1064.cpp ----
 extern "C" void ReleaseEmitter(void* handle);
 extern "C" void __dt__5ActorFv(void* this_, int how);
-extern "C" void __dl__FPv(void* this_);
-extern void* lbl_804A9AC8[];
 
 
 static inline void NotifySub(void* obj, int arg) {
@@ -172,7 +216,7 @@ extern "C" void* Prtc_dtor(void* this_, short how) {
         }
         __dt__5ActorFv(this_, 0);
         if (how > 0) {
-            __dl__FPv(this_);
+            operator delete(this_);
         }
     }
     return this_;

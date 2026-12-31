@@ -136,6 +136,7 @@ extern "C" void fn_801E63D8(char* this_) {
     *(void**)(this_ + 0x2c4) = SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 1.0f, 0x25f, 0, 0, 0, 0, 1);
 }
 
+// MWCC initializes the nine shared JAS memory pools once and registers their destructors.
 void __sinit_tu_801E5FC8_cpp(void) {
 }
 

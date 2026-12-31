@@ -435,4 +435,5 @@ extern "C" void Pooh_Init(Actor* this_) {
     *(s32*)(self + 0x25c) = sPoohFrameTable[(facingLeft << 3) + *(s32*)(self + 0x258)];
 }
 #pragma opt_lifetimes on
+// MWCC initializes the shared JAudio memory pools once and registers their destructors.
 void __sinit_POOH_80142624_cpp(void) {}

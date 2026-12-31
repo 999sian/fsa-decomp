@@ -55,4 +55,7 @@ extern "C" void fn_801E4B0C(DampedWave* w) {
     w->reset();
 }
 
+// JASFakeMatchFSA.h generates the code that constructs the nine shared JAS pools once and registers their destructors.
+void __sinit_tu_801E4A18_cpp(void) {}
+
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

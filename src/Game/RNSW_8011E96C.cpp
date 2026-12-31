@@ -143,4 +143,7 @@ extern "C" void fn_8011EBF0(u8* this_) {
     }
 }
 
+// Construct each uninitialized JAS memory pool and register its destructor.
+void __sinit_RNSW_8011E96C_cpp(void) {}
+
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

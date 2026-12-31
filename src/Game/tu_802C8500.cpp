@@ -42,8 +42,8 @@ extern u8* gGraphicsMgr;
 extern u8* lbl_8053AC98;
 extern "C" s32 FindPlayerInBox(f32* box, u32 room, s32 flag, f32 z);
 extern "C" u16 fn_80226998(f32* pos, u32 room);
-extern "C" void fn_802A3884(u8* mgr, f32* pos, s32 flag, u32 room, u16 n);
-extern "C" void fn_802A3948(u8* mgr, f32* pos, s32 flag, u32 room, u32 anim);
+extern "C" void Map_SetTileAndClearFlagAtPosition(u8* mgr, f32* pos, s32 flag, u32 room, u16 n);
+extern "C" void Map_SetTileAndSetFlagAtPosition(u8* mgr, f32* pos, s32 flag, u32 room, u32 anim);
 extern "C" void MapData_SetTile(void* mgr, s32 room, s32 id, u16 frame);
 
 extern "C" s32 fn_802C8500(f32 a, f32 b, f32 c) {
@@ -188,13 +188,13 @@ extern "C" void fn_802C89FC(u8* tileSwitch) {
                 } else {
                     u16 currentTile = fn_80226998((f32*)(tileSwitch + 0xc), *(u32*)(tileSwitch + 0x4));
                     if (currentTile == 2) {
-                        fn_802A3948(lbl_8053AC98, (f32*)(tileSwitch + 0xc), 0, *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), 0xb8);
+                        Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, (f32*)(tileSwitch + 0xc), 0, *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), 0xb8);
                     } else if (currentTile == 0xdc) {
-                        fn_802A3948(lbl_8053AC98, (f32*)(tileSwitch + 0xc), 0, *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), 0x9e);
+                        Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, (f32*)(tileSwitch + 0xc), 0, *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), 0x9e);
                     } else if (currentTile == 0xdd) {
-                        fn_802A3948(lbl_8053AC98, (f32*)(tileSwitch + 0xc), 0, *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), 0x20);
+                        Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, (f32*)(tileSwitch + 0xc), 0, *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), 0x20);
                     } else {
-                        fn_802A3948(lbl_8053AC98, (f32*)(tileSwitch + 0xc), 0, *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), (u16)*(s32*)(tileSwitch + 0x234));
+                        Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, (f32*)(tileSwitch + 0xc), 0, *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), (u16)*(s32*)(tileSwitch + 0x234));
                     }
                 }
             }
@@ -208,7 +208,7 @@ extern "C" void fn_802C89FC(u8* tileSwitch) {
             break;
         case 1:
             if (playerIndex < 0) {
-                fn_802A3884(lbl_8053AC98, (f32*)(tileSwitch + 0xc), 0, *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), *(u16*)(tileSwitch + 0x254));
+                Map_SetTileAndClearFlagAtPosition(lbl_8053AC98, (f32*)(tileSwitch + 0xc), 0, *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), *(u16*)(tileSwitch + 0x254));
                 ((ActorV*)tileSwitch)->s4C(0);
                 *(s32*)(tileSwitch + 0x230) = 0;
             }
@@ -224,13 +224,13 @@ extern "C" void fn_802C89FC(u8* tileSwitch) {
                 } else {
                     u16 currentTile = fn_80226998((f32*)(tileSwitch + 0xc), *(u32*)(tileSwitch + 0x4));
                     if (currentTile == 2) {
-                        fn_802A3948(lbl_8053AC98, (f32*)(tileSwitch + 0xc), 0, *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), 0xb8);
+                        Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, (f32*)(tileSwitch + 0xc), 0, *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), 0xb8);
                     } else if (currentTile == 0xdc) {
-                        fn_802A3948(lbl_8053AC98, (f32*)(tileSwitch + 0xc), 0, *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), 0x9e);
+                        Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, (f32*)(tileSwitch + 0xc), 0, *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), 0x9e);
                     } else if (currentTile == 0xdd) {
-                        fn_802A3948(lbl_8053AC98, (f32*)(tileSwitch + 0xc), 0, *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), 0x20);
+                        Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, (f32*)(tileSwitch + 0xc), 0, *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), 0x20);
                     } else {
-                        fn_802A3948(lbl_8053AC98, (f32*)(tileSwitch + 0xc), 0, *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), (u16)*(s32*)(tileSwitch + 0x234));
+                        Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, (f32*)(tileSwitch + 0xc), 0, *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), (u16)*(s32*)(tileSwitch + 0x234));
                     }
                 }
                 ((ActorV*)tileSwitch)->s4C(1);
@@ -244,13 +244,13 @@ extern "C" void fn_802C89FC(u8* tileSwitch) {
             break;
         case 1:
             if (((ActorV*)tileSwitch)->s2C() == 0) {
-                fn_802A3884(lbl_8053AC98, (f32*)(tileSwitch + 0xc), 0, *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), *(u16*)(tileSwitch + 0x254));
+                Map_SetTileAndClearFlagAtPosition(lbl_8053AC98, (f32*)(tileSwitch + 0xc), 0, *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), *(u16*)(tileSwitch + 0x254));
                 ((ActorV*)tileSwitch)->s4C(0);
                 *(s32*)(tileSwitch + 0x230) = 0;
             }
             break;
         case 3:
-            fn_802A3884(lbl_8053AC98, (f32*)(tileSwitch + 0xc), 0, *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), *(u16*)(tileSwitch + 0x254));
+            Map_SetTileAndClearFlagAtPosition(lbl_8053AC98, (f32*)(tileSwitch + 0xc), 0, *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), *(u16*)(tileSwitch + 0x254));
             *(s32*)(tileSwitch + 0x230) = 0;
             break;
         }

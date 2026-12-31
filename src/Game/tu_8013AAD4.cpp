@@ -19,7 +19,9 @@
 
 extern void* gGraphicsMgr;
 extern "C" s32 Camera_LoadModelMatrix(void* subObj);
-extern const f32 lbl_8053CDE0;
+
+static const GXColor tevWhite = {255, 255, 255, 255};
+static const f32 diagonalScale = 0.70710678f;
 
 
 
@@ -82,7 +84,7 @@ extern "C" s32 fn_8013D5D4(void* subObj);
 
 
 extern "C" void fn_8030E154(void* p);
-extern "C" void fn_802FF568(void* p);
+extern "C" void SpriteMgr_UpdateEffects(void* p);
 extern "C" void fn_8013DC44(void* p);
 extern "C" void fn_80159330(void* p);
 extern "C" void fn_8016005C(void* p);
@@ -204,12 +206,12 @@ extern "C" void fn_8013AC90(Vec* pos, GXColor* color, s32 layer, s32 sublayer, f
         translation.y = pos->y + depthOffset;
         translation.z += depthOffset;
     }
-    model[1][0] *= lbl_8053CDE0;
-    model[1][1] *= lbl_8053CDE0;
-    model[1][2] *= lbl_8053CDE0;
-    model[2][0] *= lbl_8053CDE0;
-    model[2][1] *= lbl_8053CDE0;
-    model[2][2] *= lbl_8053CDE0;
+    model[1][0] *= diagonalScale;
+    model[1][1] *= diagonalScale;
+    model[1][2] *= diagonalScale;
+    model[2][0] *= diagonalScale;
+    model[2][1] *= diagonalScale;
+    model[2][2] *= diagonalScale;
     model[0][3] += translation.x;
     model[1][3] += translation.y;
     model[2][3] += translation.z;
@@ -281,7 +283,6 @@ extern "C" void fn_8013B004(f32* rect, GXColor* color) {
     GXEnd();
 }
 
-extern GXColor lbl_8053CDD8;
 extern GXColor lbl_80543F20;
 
 extern "C" void Graphics_SetupTexturedDraw() {
@@ -294,7 +295,7 @@ extern "C" void Graphics_SetupTexturedDraw() {
     GXSetNumChans(1);
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     GXSetNumTexGens(1);
-    GXSetTevColor(GX_TEVREG0, lbl_8053CDD8);
+    GXSetTevColor(GX_TEVREG0, tevWhite);
     GXSetTevColor(GX_TEVREG1, lbl_80543F20);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
     GXSetTevColorIn(GX_TEVSTAGE0, (GXTevColorArg)0xf, (GXTevColorArg)8, (GXTevColorArg)2, (GXTevColorArg)4);
@@ -395,18 +396,11 @@ extern "C" void fn_8013B4C0(void* this_) {
 // ---- from Game/fn_8013B4F8.cpp
 
 extern "C" s32 fn_8013D5D4(void* subObj);
-extern "C" void frameInit__13J3DDrawBufferFv(void* subObj);
 
-// fn_8013B4F8(this) - an "update all tracked sub-objects" style method:
-// calls fn_8013D5D4(this->0x28) (sibling of fn_8013B4C0's fn_8013D5B0
-// call) then frameInit__13J3DDrawBufferFv on BOTH this->0x8 AND this->0xc - the same
-// camera-pair fn_8013AB2C registers. Confirms this->0x8/0xc get
-// touched by more than one method here, consistent with a per-frame
-// refresh/update.
 extern "C" void fn_8013B4F8(void* this_) {
     fn_8013D5D4(*(void**)((char*)this_ + 0x28));
-    frameInit__13J3DDrawBufferFv(*(void**)((char*)this_ + 0x8));
-    frameInit__13J3DDrawBufferFv(*(void**)((char*)this_ + 0xc));
+    (*(J3DDrawBuffer**)((char*)this_ + 0x8))->frameInit();
+    (*(J3DDrawBuffer**)((char*)this_ + 0xc))->frameInit();
 }
 
 extern "C" void fn_8013B538(void* this_) {
@@ -534,7 +528,7 @@ extern "C" void fn_8013BBE0(u8* this_) {
         return;
     }
     fn_8030E154(*(void**)(this_ + 0x24));
-    fn_802FF568(*(void**)(this_ + 0x20));
+    SpriteMgr_UpdateEffects(*(void**)(this_ + 0x20));
     fn_8013DC44(*(void**)(this_ + 0x28));
     fn_80159330(*(void**)(this_ + 0x2c));
     fn_8016005C(*(void**)(this_ + 0x30));
@@ -606,25 +600,6 @@ extern "C" void fn_8013BE04(void* this_) {
 #endif
 }
 
-// ---- from Game/CutsceneManagerCue_dtor_8013BE60.cpp
-
-// fn_8013BE60(this, freeFlag) - the camera/cutscene-cue-manager
-// class's real destructor. Rebinds the vtable to lbl_8049F108, then
-// destructs 9 embedded polymorphic sub-objects in reverse-of-
-// construction order via own vtable slot 0 (byte offset 0x8) with a
-// "free=1" flag: this->0x1c/0x30/0x2c/0x28/0x24/0x20, then this->0x34
-// via a direct (non-virtual) call to __dt__10JUTTextureFv, then
-// this->0x18/0x14/0x10. Reads this->0x4 and calls destroy__7JKRHeapFv on it.
-// Finally, if freeFlag > 0, calls the base class destructor
-// dtor_80084580. See
-// [[reference_fsa_virtual_dispatch_codegen_trick]] for why the sub-
-// object releases go through a real `virtual` member rather than a
-// manual cast.
-extern "C" void __dt__10JUTTextureFv(void* p, s32 flag);
-extern "C" void destroy__7JKRHeapFv(void* p);
-#ifndef dtor_80084580
-#define dtor_80084580(p) (::operator delete(p))
-#endif
 extern void* lbl_8049F108[];
 
 struct Slot0 {
@@ -647,16 +622,16 @@ extern "C" void* fn_8013BE60(void* this_, s16 flag) {
         if (p != 0) { ((Slot0*)p)->slot0(1); }
         p = *(void**)((char*)this_ + 0x20);
         if (p != 0) { ((Slot0*)p)->slot0(1); }
-        __dt__10JUTTextureFv(*(void**)((char*)this_ + 0x34), 1);
+        delete *(JUTTexture**)((char*)this_ + 0x34);
         p = *(void**)((char*)this_ + 0x18);
         if (p != 0) { ((Slot0*)p)->slot0(1); }
         p = *(void**)((char*)this_ + 0x14);
         if (p != 0) { ((Slot0*)p)->slot0(1); }
         p = *(void**)((char*)this_ + 0x10);
         if (p != 0) { ((Slot0*)p)->slot0(1); }
-        destroy__7JKRHeapFv(*(void**)((char*)this_ + 0x4));
+        (*(JKRHeap**)((char*)this_ + 0x4))->destroy();
         if (flag > 0) {
-            dtor_80084580(this_);
+            ::operator delete(this_);
         }
     }
     return this_;
@@ -734,4 +709,5 @@ extern "C" u32* fn_8013C394() {
     return (u32*)(*(char**)((char*)gGraphicsMgr + 0x24) + 0x144);
 }
 
+// Initialize the nine shared JAS memory pools and register their destructors at startup.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

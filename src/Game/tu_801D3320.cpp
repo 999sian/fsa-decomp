@@ -8,8 +8,8 @@
 typedef JGeometry::TVec3<f32> Vec3f;
 
 extern "C" void* GetCurrentSlotPtr(void* thisPtr);
-extern "C" u8 fn_800FD894(void* ring, s32 id, u8* buf, s32 n);
-extern "C" u8 fn_800FD5E8(void* ring, u32 i);
+extern "C" u8 Rail_CollectNodeIndicesByRoom(void* ring, s32 id, u8* buf, s32 n);
+extern "C" u8 Rail_HasNeighborWithDifferentId(void* ring, u32 i);
 extern "C" u8 fn_800FD4C0(void* ring, u32 a, u32 b);
 extern "C" s32 Rail_GetNodeRoom(void* ring, u32 i);
 extern "C" Vec3f Rail_GetNodePos(void* ring, u32 i);
@@ -33,7 +33,7 @@ static inline u8 tu801D3320_contains(u8 id, u8* list, int n) {
 }
 
 static inline u8 tu801D3320_getRoomIds(char* this_, u8* ids) {
-    return fn_800FD894(GetCurrentSlotPtr(this_ + 0x358), *(s32*)(this_ + 0x4), ids, 0x30);
+    return Rail_CollectNodeIndicesByRoom(GetCurrentSlotPtr(this_ + 0x358), *(s32*)(this_ + 0x4), ids, 0x30);
 }
 
 static inline void tu801D3320_setCurrent(char* this_, u32 i) {
@@ -76,7 +76,7 @@ static inline u8 tu801D3320_farthestOf(char* this_, u8* ids, int n) {
     u8 best = 0;
     f32 bestD = -1.0f;
     for (int i = 0; i < n; i++) {
-        if (fn_800FD5E8(GetCurrentSlotPtr(this_ + 0x358), ids[i])) {
+        if (Rail_HasNeighborWithDifferentId(GetCurrentSlotPtr(this_ + 0x358), ids[i])) {
             Vec3f p;
             p.set(Rail_GetNodePos(GetCurrentSlotPtr(this_ + 0x358), ids[i]));
             if (tu801D3320_isClearHere(this_, p)) {
@@ -150,8 +150,8 @@ extern "C" void fn_801D3320(char* this_) {
     }
     Vec3f dir = d;
     d.scale(((JMARandFast*)((u8*)gGameContext + GAME_RNG_SEED))->get_ufloat_1());
-    u8 a = fn_800FD5E8(GetCurrentSlotPtr(this_ + 0x358), sel);
-    u8 b = fn_800FD5E8(GetCurrentSlotPtr(this_ + 0x358), next);
+    u8 a = Rail_HasNeighborWithDifferentId(GetCurrentSlotPtr(this_ + 0x358), sel);
+    u8 b = Rail_HasNeighborWithDifferentId(GetCurrentSlotPtr(this_ + 0x358), next);
     if (a) {
         if (d.squared() < 1024.0f) {
             d.set(dir);
@@ -185,4 +185,5 @@ extern "C" void fn_801D3320(char* this_) {
     }
 }
 
+// MWCC generates the code to initialize the nine JAS pools and register their destructors.
 void __sinit_tu_801D3320_cpp(void) {}

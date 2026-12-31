@@ -22,6 +22,10 @@ enum {
     PAME_BOUNCE_SOUND = 0x4003c
 };
 
+enum { PAME_BOUNCE_BRAKE_FRAMES = 30 };
+static const f32 PAME_MIN_BOUNCE_SPEED = 1.8f;
+static const f32 PAME_MIN_BOUNCE_SPEED_SQ = PAME_MIN_BOUNCE_SPEED * PAME_MIN_BOUNCE_SPEED;
+
 struct Pame {
     u8 unk_0x00[4];
     u32 mRoom;

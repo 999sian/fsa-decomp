@@ -31,13 +31,13 @@ struct Box {
 
 extern "C" u8* GetAreaManager(void);
 extern "C" void AreaManager_SetDestination(void* mgr, s32 a, s32 b);
-extern "C" void fn_80136798(void* game, s32 id, s32 arg);
+extern "C" void GameContext_RequestStateChange(void* game, s32 id, s32 arg);
 extern "C" s32 fn_80237810(s32 player);
 extern "C" void fn_8023764C(s32 player, s32 v);
 extern "C" void SetPlayerFormation(s32 player, s32 a, s32 b);
 extern "C" u8 Player_IsEnabled(s32 player);
 extern "C" s32 GetPlayerRoom(s32 player);
-extern "C" u8 fn_80230188(s32 player);
+extern "C" u8 Players_GetField_0x454(s32 player);
 extern "C" u8 fn_8022F478(s32 player);
 extern "C" u8 fn_80236D14(s32 player);
 extern "C" Vec3* GetPlayerPosition(s32 player);
@@ -57,7 +57,7 @@ extern "C" void PeriodicDamage_Update(u8* actor) {
     s32 player;
     if (actor[transitionPending] == 1) {
         AreaManager_SetDestination(GetAreaManager(), *(s32*)(actor + 0x234), *(s32*)(actor + 0x238));
-        fn_80136798(gGameContext, 0x10, 1);
+        GameContext_RequestStateChange(gGameContext, 0x10, 1);
         for (player = 0; player < 4; player++) {
             fn_8023764C(player, fn_80237810(player) - 4);
             SetPlayerFormation(player, 0, 1);
@@ -67,7 +67,7 @@ extern "C" void PeriodicDamage_Update(u8* actor) {
     }
     if (*(s32*)(actor + damageTimer) <= 0) {
         for (player = 0; player < 4; player++) {
-            if (Player_IsEnabled(player) && GetPlayerRoom(player) < 8 && !fn_80230188(player) && !fn_8022F478(player) &&
+            if (Player_IsEnabled(player) && GetPlayerRoom(player) < 8 && !Players_GetField_0x454(player) && !fn_8022F478(player) &&
                 !fn_80236D14(player)) {
                 Vec3* playerPos = GetPlayerPosition(player);
                 Vec2 hitOrigin;

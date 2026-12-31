@@ -16,14 +16,14 @@ extern "C" void __dt__5ActorFv(void* this_, s16 freeFlag);
 extern "C" u8 Player_IsEnabled(s32 player);
 extern "C" u8 Player_IsBeingCarried(s32 player);
 extern "C" u8 fn_8023561C(s32 player);
-extern "C" u8 fn_80230188(s32 player);
+extern "C" u8 Players_GetField_0x454(s32 player);
 extern "C" FdwpVec* GetPlayerPosition(s32 player);
-extern "C" void fn_8023077C(void);
+extern "C" void Players_TryHoldAll(void);
 extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119998(void* mgr, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
 extern "C" void* GetAreaManager(void);
 extern "C" void AreaManager_SetDestination(void* rec, u32 a, u32 b);
-extern "C" void fn_80136798(void* obj, int id, int arg);
+extern "C" void GameContext_RequestStateChange(void* obj, int id, int arg);
 void operator delete(void* p);
 extern void* lbl_8049E8F8[];
 extern u8* gGameContext;
@@ -98,7 +98,7 @@ extern "C" void FDWP_Update(FDWP_Actor* this_) {
                     allInside = FALSE;
                     goto done;
                 }
-                if (fn_80230188(player)) {
+                if (Players_GetField_0x454(player)) {
                     allInside = FALSE;
                     goto done;
                 }
@@ -120,14 +120,14 @@ extern "C" void FDWP_Update(FDWP_Actor* this_) {
             this_->mState = 2;
             switch (this_->mState) {
             case 1:
-                fn_8023077C();
+                Players_TryHoldAll();
                 fn_80119998(getInstance__10ScreenFadeFv(), 0x3C, 0, 1, 0, 1, 0x5A, 0);
                 break;
             case 0:
                 break;
             case 2:
                 AreaManager_SetDestination(GetAreaManager(), this_->mDestArea, this_->mDestRoom);
-                fn_80136798(gGameContext, 0xF, 0);
+                GameContext_RequestStateChange(gGameContext, 0xF, 0);
                 break;
             }
         }
@@ -139,14 +139,14 @@ extern "C" void FDWP_Update(FDWP_Actor* this_) {
             this_->mState = 2;
             switch (this_->mState) {
             case 1:
-                fn_8023077C();
+                Players_TryHoldAll();
                 fn_80119998(getInstance__10ScreenFadeFv(), 0x3C, 0, 1, 0, 1, 0x5A, 0);
                 break;
             case 0:
                 break;
             case 2:
                 AreaManager_SetDestination(GetAreaManager(), this_->mDestArea, this_->mDestRoom);
-                fn_80136798(gGameContext, 0xF, 0);
+                GameContext_RequestStateChange(gGameContext, 0xF, 0);
                 break;
             }
         }
@@ -176,4 +176,5 @@ extern "C" void fn_8012ED40(FDWP_Actor* this_) {
     this_->mBounds80.y1 = this_->mBounds60.y1;
 }
 
-#include "JSystem/JAudio/JASFakeMatchFSA.h"
+// Construct the nine shared JAS memory pools once and register their destructors.
+#include "Game/SinitPoolChain.h"

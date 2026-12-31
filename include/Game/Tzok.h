@@ -3,6 +3,16 @@
 
 #include "types.h"
 
+struct TzokArea {
+    u8 pad00[4];
+    s32 room;
+    u8 pad08[0x234 - 8];
+    s32 requiredCount;
+    s32 thiefCount;
+    s32 switchId;
+    f32 bounds[4];
+};
+
 struct TzokThief {
     u8 pad00[4];
     s32 room;
@@ -15,9 +25,17 @@ struct TzokThief {
     f32 hitBoxMinY;
     f32 hitBoxMaxX;
     f32 hitBoxMaxY;
-    u8 pad70[0xc4 - 0x70];
+    f32 damageBoxMinX;
+    f32 damageBoxMinY;
+    f32 damageBoxMaxX;
+    f32 damageBoxMaxY;
+    u8 pad80[0x94 - 0x80];
+    s16 inCountingArea;
+    u8 pad96[0xc4 - 0x96];
     u8 isHeld;
-    u8 padc5[0x110 - 0xc5];
+    u8 padc5[0xd8 - 0xc5];
+    s32 hitTimer;
+    u8 paddc[0x110 - 0xdc];
     s32 unk110;
     u8 pad114[0x198 - 0x114];
     s32 handle;

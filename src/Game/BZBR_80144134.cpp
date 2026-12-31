@@ -449,4 +449,5 @@ extern "C" void fn_80144F9C(u8* this_) {
     *(s32*)(this_ + 0x230) = 0;
 }
 
+// MWCC generates a guarded initializer for the nine JAS pools and registers their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

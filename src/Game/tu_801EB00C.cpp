@@ -1,6 +1,6 @@
 #include "types.h"
 #include "Game/SinitPoolChain.h"
-#include "JSystem/JGeometry.h"
+#include "Game/EffectRing.h"
 
 extern "C" void ReleaseEmitter(void*);
 extern "C" void __dl__FPv(void*);
@@ -10,10 +10,10 @@ extern const float lbl_8053F6A4;
 extern const float lbl_8053F6A8;
 extern const float lbl_8053F6AC;
 extern const float lbl_8053F6B0;
-extern const float lbl_8053F678;
+extern const float sEffectRingZero;
 extern "C" u16 RandomInt(s32);
 extern const float lbl_8053F67C;
-extern const float lbl_8053F698;
+extern const float sEffectRingRadius;
 extern "C" char sincosTable___5JMath[];
 struct JPABaseEmitter;
 struct JPAEmitterCallBack;
@@ -149,8 +149,8 @@ extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
 extern "C" void UpdateEmitterPosition(void* obj, void* p, s32 a, s32 b, s32 c);
 extern "C" void ApproachByStep(f32* value, f32 target, f32 step);
-extern const float lbl_8053F690;
-extern const float lbl_8053F694;
+extern const float sEffectRingFadeInStep;
+extern const float sEffectRingFadeOutStep;
 
 // The effect has been told to stop and has faded out completely.
 static inline u8 isFadedOut(const char* p) {
@@ -166,74 +166,75 @@ struct EffectMgr {
     void* mgr;
 };
 
-extern "C" void fn_801EB418(char* p, JGeometry::TVec3<f32>* a) {
+// Rotate the emitters around the center and delete them once the ring finishes fading out.
+extern "C" void UpdateEffectRing(EffectRing* ring, JGeometry::TVec3<f32>* center) {
     f32 x;
-    f32 ry;
+    f32 offsetY;
     f32 y;
     f32 z;
-    f32 rx;
-    bool del;
-    s32 off;
-    void** slot;
-    u8 flag;
+    f32 offsetX;
+    bool deleteEmitters;
+    s32 angleOffset;
+    JPABaseEmitter** slot;
+    u8 alpha;
     s32 i;
-    f32 cx;
-    f32 cy;
+    f32 centerXZ;
+    f32 centerY;
 
-    cx = a->x;
-    cy = a->y;
-    *(f32*)(p + 0x0) = cx;
-    cx = a->z;
-    *(f32*)(p + 0x4) = cy;
-    *(f32*)(p + 0x8) = cx;
-    *(s16*)(p + 0x5e) += 0x16a;
+    centerXZ = center->x;
+    centerY = center->y;
+    ring->x = centerXZ;
+    centerXZ = center->z;
+    ring->y = centerY;
+    ring->z = centerXZ;
+    ring->angle += EffectRing::RotationStep;
 
-    if (*(f32*)(p + 0x54) != *(f32*)(p + 0x58)) {
-        f32 step = lbl_8053F690;
-        if (*(f32*)(p + 0x54) > *(f32*)(p + 0x58)) {
-            step = lbl_8053F694;
+    if (ring->alpha != ring->targetAlpha) {
+        f32 step = sEffectRingFadeInStep;
+        if (ring->alpha > ring->targetAlpha) {
+            step = sEffectRingFadeOutStep;
         }
-        ApproachByStep((f32*)(p + 0x54), *(f32*)(p + 0x58), step);
+        ApproachByStep(&ring->alpha, ring->targetAlpha, step);
     }
 
-    del = isFadedOut(p) != 0;
-    flag = (u8)(s32)*(f32*)(p + 0x54);
-    rx = lbl_8053F678;
-    z = a->z;
-    y = a->y;
-    ry = lbl_8053F698;
-    x = a->x;
-    slot = (void**)p;
-    for (i = 0, off = 0; i < 7; i++, off += 0x1f70, slot++) {
-        JGeometry::TVec3<f32> v;
-        s16 ang = -(s16)(*(s16*)(p + 0x5e) + off);
-        f32 c;
-        f32 s = JMASSin(ang);
-        c = JMASCos(ang);
-        f32 vy = y + (rx * s + ry * c);
-        f32 vx = x + (rx * c - ry * s);
-        v.z = z;
-        v.y = vy;
-        v.x = vx;
+    deleteEmitters = isFadedOut((const char*)ring) != 0;
+    alpha = (u8)(s32)ring->alpha;
+    offsetX = sEffectRingZero;
+    z = center->z;
+    y = center->y;
+    offsetY = sEffectRingRadius;
+    x = center->x;
+    slot = (JPABaseEmitter**)ring;
+    for (i = 0, angleOffset = 0; i < EffectRing::EmitterCount; i++, angleOffset += EffectRing::AngleSpacing, slot++) {
+        JGeometry::TVec3<f32> position;
+        s16 angle = -(s16)(ring->angle + angleOffset);
+        f32 cosine;
+        f32 sine = JMASSin(angle);
+        cosine = JMASCos(angle);
+        f32 emitterY = y + (offsetX * sine + offsetY * cosine);
+        f32 emitterX = x + (offsetX * cosine - offsetY * sine);
+        position.z = z;
+        position.y = emitterY;
+        position.x = emitterX;
 
         if (slot[13] != 0) {
-            if (del) {
-                EffectMgr* m = (EffectMgr*)GetParticleSystem();
-                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(m->mgr, slot[13]);
+            if (deleteEmitters) {
+                EffectMgr* system = (EffectMgr*)GetParticleSystem();
+                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(system->mgr, slot[13]);
                 slot[13] = 0;
             } else {
-                UpdateEmitterPosition(slot[13], &v, *(s32*)(p + 0xc), *(s32*)(p + 0x10), 1);
-                *(u8*)((char*)slot[13] + 0xbb) = flag;
+                UpdateEmitterPosition(slot[13], &position, ring->_0C, ring->_10, 1);
+                (slot[13])->mGlobalPrmClr.a = alpha;
             }
         }
-        if (i == 0 && *(void**)(p + 0x50) != 0) {
-            if (del) {
-                EffectMgr* m = (EffectMgr*)GetParticleSystem();
-                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(m->mgr, *(void**)(p + 0x50));
-                *(void**)(p + 0x50) = 0;
+        if (i == 0 && ring->extraEmitter != 0) {
+            if (deleteEmitters) {
+                EffectMgr* system = (EffectMgr*)GetParticleSystem();
+                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(system->mgr, ring->extraEmitter);
+                ring->extraEmitter = 0;
             } else {
-                UpdateEmitterPosition(*(void**)(p + 0x50), &v, *(s32*)(p + 0xc), *(s32*)(p + 0x10), 1);
-                *(u8*)((char*)*(void**)(p + 0x50) + 0xbb) = flag;
+                UpdateEmitterPosition(ring->extraEmitter, &position, ring->_0C, ring->_10, 1);
+                ring->extraEmitter->mGlobalPrmClr.a = alpha;
             }
         }
     }
@@ -253,22 +254,6 @@ extern "C" BOOL fn_801EB648(const char* p) {
     }
     return result;
 }
-
-struct JPABaseEmitter;
-
-// A ring of seven emitters turning around a centre, plus one more at the first one's position.
-struct EffectRing {
-    f32 x, y, z;
-    s32 _0C;
-    s32 _10;
-    u8 _14[0x20];
-    JPABaseEmitter* emitters[7];
-    JPABaseEmitter* extraEmitter;
-    f32 alpha;
-    f32 targetAlpha;
-    u8 stopping;
-    s16 angle;
-};
 
 // Starts one of the ring's emitters unless it's already running.
 static inline void startEmitter(EffectRing* ring, JPABaseEmitter*& emitter, void* mgr, const JGeometry::TVec3<f32>& pos, u16 id, f32 alpha) {
@@ -295,8 +280,8 @@ extern "C" void EffectRing_Start(EffectRing* ring, void* mgr, JGeometry::TVec3<f
     ring->z = z;
     ring->stopping = 0;
     f32 alpha = ring->alpha;
-    rx = lbl_8053F678;
-    ry = lbl_8053F698;
+    rx = sEffectRingZero;
+    ry = sEffectRingRadius;
     for (i = 0; i < 7; i++) {
         JGeometry::TVec3<f32> v;
         s32 turn = (s16)(ring->angle + i * 0x1f70);
@@ -329,9 +314,9 @@ extern "C" char* dtor_801EB8CC(char* p, s16 freeFlag) {
 }
 
 extern "C" char* fn_801EB950(char* p) {
-    *(f32*)(p + 0x0) = lbl_8053F678;
-    *(f32*)(p + 0x4) = lbl_8053F678;
-    *(f32*)(p + 0x8) = lbl_8053F678;
+    *(f32*)(p + 0x0) = sEffectRingZero;
+    *(f32*)(p + 0x4) = sEffectRingZero;
+    *(f32*)(p + 0x8) = sEffectRingZero;
     *(s32*)(p + 0xC) = 1;
     *(s32*)(p + 0x10) = 1;
     *(f32*)(p + 0x14) = lbl_8053F69C;
@@ -343,8 +328,8 @@ extern "C" char* fn_801EB950(char* p) {
     *(f32*)(p + 0x2C) = lbl_8053F6AC;
     *(s16*)(p + 0x30) = 0x600;
     *(s32*)(p + 0x50) = 0;
-    *(f32*)(p + 0x54) = lbl_8053F678;
-    *(f32*)(p + 0x58) = lbl_8053F678;
+    *(f32*)(p + 0x54) = sEffectRingZero;
+    *(f32*)(p + 0x58) = sEffectRingZero;
     *(u8*)(p + 0x5C) = 0;
     *(s16*)(p + 0x5E) = RandomInt(0x10000);
     *(s32*)(p + 0x34) = 0;

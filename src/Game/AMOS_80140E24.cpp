@@ -1,5 +1,7 @@
 #include "types.h"
 #include "Game/ItemBase.h"
+
+// MWCC emits __sinit_AMOS_80140E24_cpp here to initialize the shared JAS pools once.
 #include "Game/SinitPoolChain.h"
 
 extern void* lbl_8049F260[];

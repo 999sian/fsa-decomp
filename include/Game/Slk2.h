@@ -87,4 +87,11 @@ struct Slk2 {
     /* 0x5AC */ f32 mSightRadius;
 };
 
+enum {
+    SLK2_STATE_HIT = 0x10,
+    SLK2_FLAG_HIT_AGAIN = 0x800000,
+    SLK2_HIT_ARROW = 3,
+    SLK2_HIT_PLAYER_BOX_5B0 = 4
+};
+
 #endif

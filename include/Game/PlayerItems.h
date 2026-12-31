@@ -11,6 +11,17 @@ enum {
     PLAYER_BOMB_PLACE_SOUND = 0x20006
 };
 
+enum BeryUpgrade {
+    BERY_NO_UPGRADE = 0xc,
+    BERY_MSG_NO_UPGRADE = 0x267,
+    BERY_UPGRADED_LEVEL = 2,
+};
+
+enum BeryUpgradeState {
+    BERY_STATE_NO_UPGRADE = 2,
+    BERY_STATE_CHILD_SPAWNED = 5,
+};
+
 struct PlayerArrowPosition {
     u8 pad[0xb00];
     s32 ids[3];

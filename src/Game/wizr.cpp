@@ -174,13 +174,13 @@ extern "C" s32 ClassifyBamAngleToQuadrant(u16 angle);
 extern "C" void UpdateEmitterPosition(void* emitter, void* pos, int a, int b, int c);
 extern "C" s32 DirectionToAngle(s32 dir);
 extern "C" f32 fn_80154378(f32 x);
-extern "C" s32 fn_80236228(s32 player);
+extern "C" s32 Players_GetForceGems(s32 player);
 extern "C" void fn_802362C4(s32 player, s32 n);
 extern "C" u8 Player_IsEnabled(s32 player);
-extern "C" u8 fn_80230188(s32 player);
+extern "C" u8 Players_GetField_0x454(s32 player);
 extern "C" u8 Player_IsGrabbed(s32 player);
 extern "C" u8 fn_80236B50(s32 player);
-extern "C" u8 fn_8022D534(s32 player);
+extern "C" u8 Players_GetResolvedField_0xce8(s32 player);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 player);
 extern "C" s32 GetPlayerRoom(s32 player);
 extern "C" u8 IsOutsideAreaBounds(void* pos, f32 margin, s32 room);
@@ -469,7 +469,7 @@ extern "C" void fn_80176B88(char* this_) {
         if (*(s32*)(this_ + 0x24c) == 3 && *(u16*)(this_ + 0x94) == 3) {
             *(s32*)(this_ + 0x238) = 0x14;
             if (quad >= 0) {
-                if (fn_80236228(who) > 0) {
+                if (Players_GetForceGems(who) > 0) {
                     if (dist < lbl_8053DBF8) {
                         (*(s32*)(this_ + 0x254))++;
                         if (*(s32*)(this_ + 0x254) > 0x1e) {
@@ -892,8 +892,8 @@ extern "C" void fn_80176B88(char* this_) {
             quad = -1;
             nearest = 0;
             for (p = 0; p < 4; p++) {
-                if (Player_IsEnabled(p) && !fn_80230188(p) && !Player_IsGrabbed(p) && wizrPlayerInRoom(*(s32*)(this_ + 4), p) &&
-                    !fn_80236B50(p) && !fn_8022D534(p)) {
+                if (Player_IsEnabled(p) && !Players_GetField_0x454(p) && !Player_IsGrabbed(p) && wizrPlayerInRoom(*(s32*)(this_ + 4), p) &&
+                    !fn_80236B50(p) && !Players_GetResolvedField_0xce8(p)) {
                     f32 dx = *(f32*)(this_ + 0xc) - ((f32*)GetPlayerPosition(p))[0];
                     f32 dy = *(f32*)(this_ + 0x10) - ((f32*)GetPlayerPosition(p))[1];
                     if (lbl_8053DC04 == dist || dist > fn_80154378(dx * dx + dy * dy)) {
@@ -913,7 +913,7 @@ extern "C" void fn_80176B88(char* this_) {
             if (quad != -1) {
                 *(s32*)(this_ + 0x98) = quad;
             }
-            if (who >= 0 && fn_80236228(who) > 0) {
+            if (who >= 0 && Players_GetForceGems(who) > 0) {
                 fn_802362C4(who, -1);
                 newId = wizrCreateActor(this_, 'RUPY', GetPlayerPosition(nearest), 0x1b0000);
                 if (newId >= 0) {
@@ -1086,4 +1086,7 @@ extern "C" void fn_801788B4(char* wizard) {
         break;
     }
 }
+
+// MWCC emits a startup routine here to initialize each shared JAS pool once and register its destructor.
+// Construct the nine shared JAudio pools once and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

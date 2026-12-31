@@ -54,7 +54,7 @@ void fn_8029DEBC(void* map, s32 room, s32 tile, s32 flip, u16 a, u16 b);
 void fn_8029DD50(void* map, s32 room, s32 tile, s32 flip, u16 a, u16 b, u16 c, u16 d);
 void fn_8029DB2C(void* map, s32 room, s32 tile, s32 flip, u16 a, u16 b, u16 c, u16 d, u16 e, u16 f);
 void fn_8029DF80(void* map, s32 tile, s32 room, s32 a, s32 b, s32 c, s32 d);
-void fn_802A3948(void* map, void* pos, s32 a, s32 room, s32 id);
+void Map_SetTileAndSetFlagAtPosition(void* map, void* pos, s32 a, s32 room, s32 id);
 s32 FindPlayerInBox(void* box, s32 room, s32 a, f32 z);
 s32 fn_8023B8E4(void* box, s32 room, JGeometry::TVec2<f32>* pos, s32 a);
 s32 GetPlayerFormation(s32 player);
@@ -66,14 +66,14 @@ s32 GetPlayerCarriedHandle(s32 player);
 void fn_8023EE28(s32 player);
 JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
 u8 fn_802308E0(s32 player);
-u8 fn_8023077C(void);
+u8 Players_TryHoldAll(void);
 u8 Players_SetGroupHoldMode(s32 player, s32 a);
-u8 fn_80230534(s32 a);
+u8 Players_SetAllHoldMode(s32 a);
 void fn_8037AE30(void* a);
 void fn_802C1D90(char* key);
 void fn_802C1DFC(char* key);
 void Camera_AddFocusPoint(void* a, void* pos);
-u8 fn_8030C2A8(void* a, void* pos);
+u8 Camera_IsPointInsideInsetViewport(void* a, void* pos);
 extern const u8 lbl_8046D598[];
 extern void* lbl_8053AC98;
 extern u8* gGameContext;
@@ -337,7 +337,7 @@ extern "C" void fn_802C59D8(char* p) {
             }
         } else if (state == 3) {
             if (d->type == 5) {
-                fn_802A3948(lbl_8053AC98, &d->base, 0, d->room, 0x9e);
+                Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, &d->base, 0, d->room, 0x9e);
                 if (d->room >= 8) {
                     JGeometry::TVec3<f32> at = d->base;
                     at.z = lbl_80540D04;
@@ -479,7 +479,7 @@ extern "C" void fn_802C59D8(char* p) {
                         if (fn_802308E0(d->player) == 1) {
                             done = 1;
                         }
-                    } else if (fn_8023077C() == 1) {
+                    } else if (Players_TryHoldAll() == 1) {
                         fn_8037AE30(lbl_8053AD70);
                         done = 1;
                     }
@@ -614,7 +614,7 @@ extern "C" void fn_802C59D8(char* p) {
         break;
     case 8:
         Camera_AddFocusPoint(*(void**)(gGraphicsMgr + 0x24), &d->pos);
-        if (fn_8030C2A8(*(void**)(gGraphicsMgr + 0x24), &d->pos) == 1) {
+        if (Camera_IsPointInsideInsetViewport(*(void**)(gGraphicsMgr + 0x24), &d->pos) == 1) {
             d->state = 3;
         }
         break;
@@ -702,12 +702,12 @@ extern "C" void fn_802C59D8(char* p) {
     case 13:
         d->timer--;
         if (d->timer == 0) {
-            fn_802A3948(lbl_8053AC98, &d->base, 0, d->room, 0xbc);
+            Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, &d->base, 0, d->room, 0xbc);
             {
                 s32 room = d->room;
                 const DoorPos& at = DoorPos();
                 Actor_SetVec3_0x0((void*)&at, lbl_80540D00 + d->base.x, d->base.y, d->base.z);
-                fn_802A3948(lbl_8053AC98, (void*)&at, 0, room, 0xbd);
+                Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, (void*)&at, 0, room, 0xbd);
             }
             DOOR_EFFECT(0xcd, lbl_80540D00 + d->base.x, lbl_80540D14 + d->base.y, 0);
             DOOR_EFFECT(0xce, lbl_80540D00 + d->base.x, lbl_80540D14 + d->base.y, 1);
@@ -724,7 +724,7 @@ extern "C" void fn_802C59D8(char* p) {
                 if (Players_SetGroupHoldMode(d->player, 0) == 1) {
                     done = 1;
                 }
-            } else if (fn_80230534(0) == 1) {
+            } else if (Players_SetAllHoldMode(0) == 1) {
                 done = 1;
             }
             if (done == 1) {

@@ -770,45 +770,46 @@ extern "C" void fn_801E8B1C(void* p0, f32* pos, s32 a, s32 b, f32 scale, f32 til
 }
 #pragma pop
 extern "C" f32 fn_801CD6D8(f32 p0, f32 p1, f32 p2, f32 p3, f32 t);
-extern "C" void fn_801E9C00(s16 angle, f32* out);
+extern "C" void Fsob_GetBoundsOffset(s16 angle, f32* out);
 extern f32 lbl_8053F604;
 extern f32 lbl_8053F608;
 extern f32 lbl_8053F60C;
 extern f32 lbl_8053F640;
 extern f32 lbl_8053F644;
-extern "C" void fn_801E8C74(char* p, s32 a) {
-    u8 flag = 1;
+// Place the actor at the path start and offset its bounds using the initial heading.
+extern "C" void Fsob_InitPath(FsobPath* path, s32 actorHandle) {
+    u8 countingPoints = 1;
     s32 i;
-    *(s32*)(p + 0x3b8) = a;
-    *(u8*)(p + 0x2ad) = 0;
-    for (i = 0; i < 32; i++) {
-        if (*(u32*)(p + 0x2a8) & (1 << i)) {
-            if (flag) {
-                (*(u8*)(p + 0x2ad))++;
+    path->actorHandle = actorHandle;
+    path->pointCount = 0;
+    for (i = 0; i < FSOB_MAX_POINTS; i++) {
+        if (path->flags & (1u << i)) {
+            if (countingPoints) {
+                path->pointCount++;
             }
         } else {
-            flag = 0;
+            countingPoints = 0;
         }
     }
-    ((JGeometry::TVec3<f32>*)(p + 0xc))->set(*(f32*)(p + 0x2b0), *(f32*)(p + 0x2b4), 0.0f);
+    ((JGeometry::TVec3<f32>*)&path->position)->set(path->points[0].x, path->points[0].y, 0.0f);
 
-    f32 x;
-    f32 y;
-    fsobSample(p, 0, 1, x, y);
-    f32 dx = *(f32*)(p + 0xc);
-    f32 dy = *(f32*)(p + 0x10);
-    dx -= x;
-    dy -= y;
+    f32 sampleX;
+    f32 sampleY;
+    fsobSample((char*)path, 0, 1, sampleX, sampleY);
+    f32 dx = path->position.x;
+    f32 dy = path->position.y;
+    dx -= sampleX;
+    dy -= sampleY;
     f32 angle = JMAAtan2Radian(dx, dy);
     angle *= 10430.378f;
-    *(s16*)(p + 0x3bc) = (s16)angle;
+    path->startAngle = (s16)angle;
 
-    f32 out[2];
-    fn_801E9C00(*(s16*)(p + 0x3bc), out);
-    *(f32*)(p + 0x60) += out[0];
-    *(f32*)(p + 0x64) += out[1];
-    *(f32*)(p + 0x68) += out[0];
-    *(f32*)(p + 0x6c) += out[1];
+    f32 offset[2];
+    Fsob_GetBoundsOffset(path->startAngle, offset);
+    path->bounds[0] += offset[0];
+    path->bounds[1] += offset[1];
+    path->bounds[2] += offset[0];
+    path->bounds[3] += offset[1];
 }
 
 struct FsobVec2 {

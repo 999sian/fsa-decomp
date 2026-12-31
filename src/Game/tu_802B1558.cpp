@@ -269,7 +269,7 @@ extern "C" u32 fn_802B1DB0(void) {
     return gGameSharedState[0x220] != 0;
 }
 
-extern "C" u32 fn_802B1DCC(void) {
+extern "C" u8 fn_802B1DCC(void*) {
     return gGameSharedState[0x21f] != 0;
 }
 

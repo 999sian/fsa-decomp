@@ -374,7 +374,7 @@ extern "C" u8 Player_IsEnabled(s32 i);
 extern "C" s32 GetPlayerRoom(s32 i);
 extern "C" u8 fn_80235580(s32 i);
 extern "C" u8 fn_8022F478(s32 i);
-extern "C" u8 fn_80230188(s32 i);
+extern "C" u8 Players_GetField_0x454(s32 i);
 extern "C" u8 Player_IsGrabbed(s32 i);
 extern "C" f32* GetPlayerPosition(s32 i);
 extern "C" u8 Actor_SweepTerrainCollision(char* this_, s32 room, f32* pos, f32* other, f32* box, f32* a, f32* b, s32 c);
@@ -421,7 +421,7 @@ extern "C" void fn_801AEB8C(char* okam) {
         for (playerIndex = 0; playerIndex < 4; playerIndex++) {
             if (Player_IsEnabled(playerIndex)) {
                 room = *(s32*)(okam + 4);
-                if (room == GetPlayerRoom(playerIndex) && !fn_80235580(playerIndex) && !fn_8022F478(playerIndex) && !fn_80230188(playerIndex) && !Player_IsGrabbed(playerIndex)) {
+                if (room == GetPlayerRoom(playerIndex) && !fn_80235580(playerIndex) && !fn_8022F478(playerIndex) && !Players_GetField_0x454(playerIndex) && !Player_IsGrabbed(playerIndex)) {
                     f32 distanceX = okamAbs(*(f32*)(okam + 0xc) - GetPlayerPosition(playerIndex)[0]);
                     f32 distanceY = okamAbs(*(f32*)(okam + 0x10) - GetPlayerPosition(playerIndex)[1]);
                     s32 vertical = *(u32*)(okam + 0x98) & 2;
@@ -498,4 +498,5 @@ extern "C" void fn_801AEB8C(char* okam) {
     }
 }
 
+// The compiler generates __sinit_okam_cpp to initialize the nine shared JAS pools and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

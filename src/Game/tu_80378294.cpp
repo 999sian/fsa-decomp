@@ -19,10 +19,10 @@ extern "C" int fn_802BA9F0(void* obj);
 extern "C" int ActorPool_FindNextOfType(void* pool, unsigned int type, int afterId);
 extern "C" void* ActorPool_GetByHandle(void* reg, int id);
 extern "C" void* GetPlayerPosition(int i);
-extern "C" unsigned char fn_8023077C(void);
+extern "C" unsigned char Players_TryHoldAll(void);
 extern "C" void SetPlayerPoseAtPosition(int i, void* p, int a, int b, int c, int d, int e);
 extern "C" void PlayPlayerSoundByIndex(int i, int a);
-extern "C" unsigned char fn_80230534(int a);
+extern "C" unsigned char Players_SetAllHoldMode(int a);
 extern "C" void Actor_PlayJingle(void* this_, int id);
 extern "C" void detach__5ActorFv(void* this_);
 extern int lbl_804751A8[];
@@ -90,7 +90,7 @@ extern "C" int fn_8037845C(void* param_1) {
         return 0;
     }
     if (p[0x92] < 4) {
-        if (fn_8023077C()) {
+        if (Players_TryHoldAll()) {
             p[0x92] = 4;
             p[0x91] = 0x32;
             p[0x93] = 0;
@@ -122,7 +122,7 @@ extern "C" int fn_8037845C(void* param_1) {
                 p[0x91] = 0x19;
             }
         }
-    } else if (p[0x91] == 0 && fn_80230534(0)) {
+    } else if (p[0x91] == 0 && Players_SetAllHoldMode(0)) {
         p[0x92] = -1;
         Actor_PlayJingle(param_1, 3);
         ((Actor*)param_1)->v10(0xff, 1);
@@ -316,7 +316,7 @@ extern "C" void MeltBlock_Update(void* actor) {
             *(f32*)(self + 0x238) -= lbl_80542FEC;
             if (*(f32*)(self + 0x238) < lbl_80542FEC) {
                 *(f32*)(self + 0x238) = lbl_80543000;
-                if (fn_8023077C()) {
+                if (Players_TryHoldAll()) {
                     startShake(self);
                 }
                 if (*(void**)(self + 0x230) != 0) {

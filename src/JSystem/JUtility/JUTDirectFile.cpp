@@ -76,111 +76,94 @@ void JUTDirectFile::fclose()
         mIsOpen = false;
     }
 }
-/*
- * Gets data of length 'len' and stores in 'buf'.
- * Returns actual length gotten in bytes, or -1 if error.
- */
-int JUTDirectFile::fgets(void *buf, int len)
+// Read up to capacity - 1 bytes across DVD sectors, including the first newline if encountered.
+int JUTDirectFile::fgets(void *destination, int capacity)
 {
-    // if file isn't open, return error (-1).
     if (!mIsOpen)
     {
         return -1;
     }
 
-    // if desired length to get is 0, get... 0 bytes.
-    if (len == 0)
+    if (capacity == 0)
     {
         return 0;
     }
 
-    // if desired length to get is 1, return 1.
-    // (final byte gotten is always 0, so len 1 is pointless).
-    if (len == 1)
+    if (capacity == 1)
     {
         return 1;
     }
 
-    // if buffer to read into doesn't exist, return error.
-    if (!buf)
+    if (!destination)
     {
         return -1;
     }
 
-    // if we're already beyond the file length, return error.
     if (mPos >= mLength)
     {
         return -1;
     }
 
-    int readMax;
-    u8 *byteBuf = (u8 *)buf;
-    readMax = len - 1; // desired bytes of data to get (last value is then 0).
-    int readCount = 0;
+    int maxBytes;
+    u8 *out = (u8 *)destination;
+    maxBytes = capacity - 1;
+    int bytesRead = 0;
 
     while (mPos < mLength)
     {
-        // if there's nothing left to read, return error.
         if (mToRead == 0 && fetch32byte() < 0)
         {
             return -1;
         }
 
-        // read in each chunk.
-        u32 currPos = mPos & (JUTDF_BUFSIZE - 1);
-        u32 chunkSize = (mToRead - currPos);
-        if (readCount + chunkSize > readMax)
+        u32 sectorOffset = mPos & (JUTDF_BUFSIZE - 1);
+        u32 chunkSize = (mToRead - sectorOffset);
+        if (bytesRead + chunkSize > maxBytes)
         {
-            chunkSize = len - readCount - 1;
+            chunkSize = capacity - bytesRead - 1;
         }
 
-        BOOL isAtEnd = FALSE;
+        BOOL foundNewline = FALSE;
         for (int i = 0; i < chunkSize; i++)
         {
-            u8 byte = mSectorStart[currPos++];
-            *byteBuf++ = byte;
+            u8 byte = mSectorStart[sectorOffset++];
+            *out++ = byte;
 
-            // if we hit the end of a line, stop reading.
             if (byte == '\n')
             {
                 chunkSize = i + 1;
-                isAtEnd = TRUE;
+                foundNewline = TRUE;
                 break;
             }
         }
 
-        // if we exceed the buffer size, stop reading.
-        if (currPos >= JUTDF_BUFSIZE)
+        if (sectorOffset >= JUTDF_BUFSIZE)
         {
             mToRead = 0;
         }
 
-        // if we hit the end of a line, set final byte to 0 and stop reading.
-        if (isAtEnd == TRUE)
+        if (foundNewline == TRUE)
         {
-            readCount += chunkSize;
-            *byteBuf = 0;
+            bytesRead += chunkSize;
+            *out = '\0';
             mPos += chunkSize;
             break;
         }
 
-        // we should have read the full chunkSize, so update count/pos.
-        readCount += chunkSize;
+        bytesRead += chunkSize;
         mPos += chunkSize;
 
-        // if we're at (or beyond) our desired length, set final byte to 0 and stop reading.
-        if (readCount >= readMax)
+        if (bytesRead >= maxBytes)
         {
-            *byteBuf = 0;
+            *out = '\0';
             break;
         }
     }
 
-    // if got to the end of the data, set final byte to 0.
     if (mPos >= mLength)
     {
-        *byteBuf = 0;
+        *out = '\0';
     }
 
-    return readCount;
+    return bytesRead;
 }

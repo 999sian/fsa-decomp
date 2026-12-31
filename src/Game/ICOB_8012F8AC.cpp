@@ -49,4 +49,5 @@ extern "C" void fn_8012F988(ICOB_Actor* this_) {
     v01__5ActorFv(this_);
 }
 
+// MWCC generates the startup code that initializes nine JAS pools and registers their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

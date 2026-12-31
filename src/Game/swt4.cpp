@@ -45,13 +45,13 @@ extern "C" s32 fn_802D7E1C(void*, u32);
 extern "C" void setRoomSwitch(void*, u32, s32, s32);
 extern "C" void fn_8022E2D8(s32);
 extern "C" void Actor_PlayJingle(void*, s32);
-extern "C" u8 fn_8023077C();
+extern "C" u8 Players_TryHoldAll();
 extern "C" void* GetPlayerPosition(s32);
 extern "C" void SetPlayerPoseAtPosition(s32, void*, s32, s32, s32, s32, s32);
 extern "C" void Camera_AddFocusPoint(void*, void*);
 extern "C" void PlayPlayerSoundByIndex(s32, s32);
 extern "C" void fn_80230E1C(s32, s32);
-extern "C" u8 fn_80230534(s32);
+extern "C" u8 Players_SetAllHoldMode(s32);
 struct Swt4ActorList {
     u32 field_00[2];
     Actor* actors[1024];
@@ -119,7 +119,7 @@ extern "C" void fn_802A96B0(Swt4* p) {
             } else p->state=1;
             break;
         }
-        if(fn_8023077C()) {
+        if(Players_TryHoldAll()) {
             for(i=0;i<4;i++) {
                 JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                 pos.x = ((s32)pos.x / 16)*16+8;
@@ -139,7 +139,7 @@ extern "C" void fn_802A96B0(Swt4* p) {
         if(!isRoomSwitchSet(GetAreaManager(),(p->field_90>>7)&31)) {p->v10(0xff,0);p->state=0;}
         break;
     case 2:
-        if(fn_8023077C()) {
+        if(Players_TryHoldAll()) {
             s32 count = swt4ActorCount();
             for(i=0;i<4;i++) {
                 for(j=0;j<count;j++) {
@@ -205,7 +205,7 @@ extern "C" void fn_802A96B0(Swt4* p) {
             Camera_AddFocusPoint(SWT4_PTR(gGraphicsMgr,0x24),&pos);
         }
         if(p->timer==0) {
-            if(fn_80230534(0)) {
+            if(Players_SetAllHoldMode(0)) {
                 if(p->mode!=0) p->field_11C=0;
                 else p->state=1;
             }

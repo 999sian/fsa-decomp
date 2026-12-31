@@ -198,4 +198,8 @@ extern "C" void Player_DrawWarpFade(void* __restrict player) {
         }
     }
 }
+
+// SinitPoolChain.h makes MWCC initialize each shared JAS pool once and register its destructor.
+void __sinit_tu_801D3CBC_cpp(void) {}
+
 #pragma opt_propagation reset

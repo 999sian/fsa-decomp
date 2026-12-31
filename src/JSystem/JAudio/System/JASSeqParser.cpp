@@ -236,100 +236,101 @@ void JASSeqParser::writeReg(JASTrack *track, u32 reg, u32 data) {
     }
 }
 
-u32 JASSeqParser::readReg(JASTrack *track, u32 reg) const {
-    if (reg < 0x40) {
-        return track->readReg(JASRegisterParam::RegID(reg));
+// Read a sequence register, resolving ports and live track state in sequence units.
+u32 JASSeqParser::readReg(JASTrack *track, u32 regId) const {
+    if (regId < REG_PORT_0) {
+        return track->readReg(JASRegisterParam::RegID(regId));
     }
     u32 result = 0;
-    u16 childIdxMask;
-    switch (reg) {
-    case 0x40:
-    case 0x41:
-    case 0x42:
-    case 0x43:
-    case 0x44:
-    case 0x45:
-    case 0x46:
-    case 0x47:
-    case 0x48:
-    case 0x49:
-    case 0x4a:
-    case 0x4b:
-    case 0x4c:
-    case 0x4d:
-    case 0x4e:
-    case 0x4f:
-        result = track->getPort(reg - 0x40);
+    u16 childBit;
+    switch (regId) {
+    case REG_PORT_0:
+    case REG_PORT_1:
+    case REG_PORT_2:
+    case REG_PORT_3:
+    case REG_PORT_4:
+    case REG_PORT_5:
+    case REG_PORT_6:
+    case REG_PORT_7:
+    case REG_PORT_8:
+    case REG_PORT_9:
+    case REG_PORT_10:
+    case REG_PORT_11:
+    case REG_PORT_12:
+    case REG_PORT_13:
+    case REG_PORT_14:
+    case REG_PORT_15:
+        result = track->getPort(regId - REG_PORT_0);
         break;
-    case 0x60:
-        childIdxMask = 1;
-        for (u32 i = 0; i < JASTrack::MAX_CHILDREN; i++) {
-            JASTrack *child = track->getChild(i);
-            if (child && child->getStatus() == 1) {
-                result |= childIdxMask;
+    case REG_RUNNING_CHILDREN:
+        childBit = 1;
+        for (u32 childIndex = 0; childIndex < JASTrack::MAX_CHILDREN; childIndex++) {
+            JASTrack *child = track->getChild(childIndex);
+            if (child && child->getStatus() == JASTrack::STATUS_RUN) {
+                result |= childBit;
             }
-            childIdxMask <<= 1;
+            childBit <<= 1;
         }
         break;
-    case 0x61:
+    case REG_LOOP_COUNT:
         result = track->getSeqCtrl()->getSeqReader().getLoopCount();
         break;
-    case 0x62:
+    case REG_TIMEBASE:
         result = track->getTimebase();
         break;
-    case 0x63:
+    case REG_TRANSPOSE:
         result = track->getTranspose();
         break;
-    case 0x64:
+    case REG_BEND_SENSE:
         result = track->getBendSense();
         break;
-    case 0x65:
+    case REG_GATE_RATE:
         result = track->getGateRate();
         break;
-    case 0x66:
+    case REG_SKIP_SAMPLE:
         result = track->getSkipSample();
         break;
-    case 0x67:
+    case REG_BANK:
         result = track->getBankNumber();
         break;
-    case 0x68:
+    case REG_PROGRAM:
         result = track->getProgNumber();
         break;
-    case 0x69:
+    case REG_PAN_POWER:
         result = track->getPanPower() * 32767.0f;
         break;
-    case 0x6a:
+    case REG_PRIORITIES:
         result = track->getReleasePrio();
         result |= track->getNoteOnPrio();
         break;
-    case 0x6b:
+    case REG_NOTE_ON_PRIORITY:
         result = track->getNoteOnPrio();
         break;
-    case 0x6c:
+    case REG_RELEASE_PRIORITY:
         result = track->getReleasePrio();
         break;
-    case 0x6d:
+    case REG_DIRECT_RELEASE:
         result = track->getDirectRelease();
         break;
-    case 0x6e:
+    case REG_VIB_DEPTH:
         result = track->getVibDepth() * 1524.0f;
         break;
-    case 0x6f:
+    case REG_VIB_DEPTH_FINE:
         result = track->getVibDepth() * 12192.0f;
         break;
-    case 0x70:
+    case REG_TREM_DEPTH:
         result = track->getTremDepth() * 256.0f;
         break;
-    case 0x71:
+    case REG_VIB_PITCH:
         result = track->getVibPitch() * 64.0f;
         break;
-    case 0x72:
+    case REG_TREM_PITCH:
         result = track->getTremPitch() * 64.0f;
         break;
-    case 0x73:
+    case REG_VIB_DELAY:
         result = track->getVibDelay();
         break;
-    case 0x74:
+    case REG_TREM_DELAY:
         result = track->getTremDelay();
         break;
     default:

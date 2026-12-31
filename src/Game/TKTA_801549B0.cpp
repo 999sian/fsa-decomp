@@ -333,4 +333,5 @@ extern "C" void TKTA_Init(char* hopper) {
     }
 }
 
+// Construct the nine shared JAS memory pools and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

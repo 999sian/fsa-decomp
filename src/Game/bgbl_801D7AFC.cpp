@@ -224,4 +224,5 @@ extern "C" void* fn_801D8194(void* this_) {
     return this_;
 }
 
+// The compiler initializes the nine shared JAS pools and registers their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

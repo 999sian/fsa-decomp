@@ -18,7 +18,7 @@ extern "C" u8 Player_GetField_0x454(char* p);
 extern "C" u8 fn_80240B84(char* p);
 extern "C" u8 fn_80240D50(char* p);
 extern "C" u8 fn_802412A4(char* p);
-extern "C" u8 fn_80240670(char* p);
+extern "C" u8 Player_ShouldResolveLink(char* p);
 extern "C" u8 Player_IsInState39(char* p);
 extern "C" void SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
 extern "C" s32 fn_8024064C(void* p);
@@ -32,7 +32,7 @@ extern "C" u8 fn_8022D75C(s32 i);
 extern "C" u8 Player_IsLinked(char* p);
 extern "C" s32 Player_GetFormation(char* p);
 extern "C" s32 ResolveLinkedPlayerIndex(s32 h);
-extern "C" u8 fn_80230188(s32 h);
+extern "C" u8 Players_GetField_0x454(s32 h);
 extern "C" void* GetPlayerPosition(s32 h);
 extern "C" u8 Player_IsBeingCarried(s32 h);
 extern "C" u8 fn_80234ECC(s32 h);
@@ -157,7 +157,7 @@ extern "C" void fn_80285F44(char* p) {
     if ((!playerRoomFlag(p) && *(f32*)(p + 0x10) <= lbl_80540410) ||
         (playerRoomFlag(p) && (*(u8**)(p + 0xbf0))[0xb4] == 0)) {
         if (!Player_GetField_0x454(p) && !fn_80240B84(p) && !fn_80240D50(p) &&
-            !fn_802412A4(p) && !fn_80240670(p) && !Player_IsInState39(p)) {
+            !fn_802412A4(p) && !Player_ShouldResolveLink(p) && !Player_IsInState39(p)) {
             const JGeometry::TVec3f& movement = *(JGeometry::TVec3f*)(p + 8) - *(JGeometry::TVec3f*)(p + 0x14);
             f32 distance = ((JGeometry::TVec2f&)movement).length();
             if (distance >= lbl_80540424) {
@@ -339,7 +339,7 @@ extern "C" void Player_CheckLeaderSwitch(u8* player) {
     if (Player_GetFormation((char*)player) == 4) {
         target = ResolveLinkedPlayerIndex(*(s32*)(player + 0x4));
     }
-    if (fn_80230188(target)) {
+    if (Players_GetField_0x454(target)) {
         return;
     }
     if (!(*(f32*)((u8*)GetPlayerPosition(target) + 0x8) <= lbl_80540410)) { /* on the ground */
@@ -436,7 +436,7 @@ void fn_80285C28(char*); void fn_802859B8(char*); void fn_802857C8(char*); void 
 void fn_8027DEA0(char*); void fn_8027D320(char*); void fn_8027CB9C(char*); void fn_8027CAA8(char*);
 void fn_8027C4FC(char*); void Player_EnterSpinAttack(char*); void fn_8027B304(char*); void fn_8027A908(char*);
 void fn_8027A0D4(char*); void fn_80264768(char*); void fn_80264410(char*); void fn_80263BA0(char*);
-void fn_80263848(char*); void fn_802636C4(char*); void fn_802635C8(char*); void fn_80263078(char*);
+void fn_80263848(char*); void fn_802636C4(char*); void fn_802635C8(char*); void Player_InitJumpWithChickenCheck(char*);
 void fn_80262B6C(char*); void fn_80262188(char*); void fn_8028537C(char*); void fn_80285068(char*);
 void Player_EnterState15(char*); void fn_8027966C(char*); void fn_80284DD0(char*); void fn_802848F0(char*);
 void fn_80294ADC(char*); void fn_80294374(char*); void fn_80293E8C(char*); void fn_80293B1C(char*);
@@ -446,7 +446,7 @@ void fn_80292454(char*); void fn_802922D0(char*); void fn_80291CB8(char*); void 
 void fn_80295584(char*); void fn_802954B8(char*); void fn_80295334(char*); void fn_80295240(char*);
 void fn_80292124(char*); void fn_80291E44(char*); void fn_8029185C(char*); void fn_802790C0(char*);
 void fn_80277E18(char*); void fn_8027769C(char*); void fn_80277580(char*); void fn_802771BC(char*);
-void fn_8028414C(char*); void fn_8025E79C(char*); void fn_8025D090(char*); void fn_8025C79C(char*);
+void Player_InitJumpToTarget(char*); void fn_8025E79C(char*); void fn_8025D090(char*); void fn_8025C79C(char*);
 void fn_8025BDC8(char*); void fn_8025B35C(char*); void fn_80283D20(char*); void fn_80284430(char*);
 void fn_80284328(char*); void fn_8025D7E4(char*); void fn_8025B218(char*); void fn_8025AEB0(char*);
 void fn_8025A9C0(char*); void fn_8025A04C(char*); void fn_80259660(char*); void fn_80258BA8(char*);
@@ -782,7 +782,7 @@ extern "C" void fn_802870C8(char* p) {
                 case 22: fn_80263848(p); break;
                 case 23: fn_802636C4(p); break;
                 case 24: fn_802635C8(p); break;
-                case 19: fn_80263078(p); break;
+                case 19: Player_InitJumpWithChickenCheck(p); break;
                 case 20: fn_80262B6C(p); break;
                 case 25: fn_80262188(p); break;
                 case 13: fn_8028537C(p); break;
@@ -819,7 +819,7 @@ extern "C" void fn_802870C8(char* p) {
                 case 53: fn_8027769C(p); break;
                 case 54: fn_80277580(p); break;
                 case 55: fn_802771BC(p); break;
-                case 56: fn_8028414C(p); break;
+                case 56: Player_InitJumpToTarget(p); break;
                 case 57: fn_8025E79C(p); break;
                 case 58: fn_8025D090(p); break;
                 case 59: fn_8025C79C(p); break;
@@ -1146,7 +1146,7 @@ extern "C" void fn_802870C8(char* p) {
         *(u8*)(p + 0xcfe) = 0;
     }
     if (!Player_GetField_0x454(p) && !fn_802DEBF8() && !fn_802DEBA0() && *((u8*)gGameContext + 0x7e) == 0 &&
-        !fn_80240670(p) && Player_IsButtonHeld(p, 0x40) != 0) {
+        !Player_ShouldResolveLink(p) && Player_IsButtonHeld(p, 0x40) != 0) {
         if (Player_IsButtonHeld(p, 0x100) != 0) {
             char* game = *(char**)(gGraphicsMgr + 0x24);
             if (*(u8*)(game + 0x7f4) == 0) {
@@ -1191,7 +1191,7 @@ extern "C" void fn_802870C8(char* p) {
             *(char**)(p + 0x138c) = 0;
         }
         if (Player_GetField_0x454(p) || *(u8*)(p + 0x456) != 0 || fn_80270A8C(p) || fn_802412A4(p) || !playerCanAct(p) ||
-            (Player_GetFormation(p) == 4 && fn_80240670(p))) {
+            (Player_GetFormation(p) == 4 && Player_ShouldResolveLink(p))) {
             playerStopEffect((char**)(p + 0x138c));
         } else if (*(char**)(p + 0x138c) == 0) {
             switch (*(s32*)(p + 0x3dc)) {

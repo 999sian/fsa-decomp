@@ -1161,6 +1161,7 @@ extern "C" void fn_801752D8(void* this_) {
     }
 }
 
+// MWCC emits the JAudio pool constructors and destructor registrations here.
 void __sinit_SLR4_80172894_cpp(void) {
 }
 

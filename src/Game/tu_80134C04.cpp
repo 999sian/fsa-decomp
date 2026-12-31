@@ -705,7 +705,7 @@ extern "C" void fn_8013670C(char* this_, s32 a) {
     this_[0x84] = 0;
 }
 
-extern "C" void fn_80136798(char* this_, s32 a, s32 b) {
+extern "C" void GameContext_RequestStateChange(char* this_, s32 a, s32 b) {
     *(s32*)(this_ + 0x50) = a;
     *(s32*)(this_ + 0x58) = 1;
     fn_802AC8AC(lbl_8053ACA0, b);
@@ -1722,6 +1722,11 @@ extern "C" s32 fn_8013997C(s32 i) { return (*(u8*)(gGameContext + 0x83) >> (i * 
 
 extern "C" void Game_ResetCallback(s32 a, s32 b) { ResetPad_HandleReset(lbl_8053ACA8, a, b); }
 
+// JASFakeMatchFSA.h makes MWCC initialize the nine shared audio pools once and register their destructors.
+void __sinit_tu_80134C04_cpp(void)
+{
+}
+
 extern "C" void JUTException_waitTime(s32);
 extern "C" void fn_8008B8B4(void*, u32*, s32);
 extern char* lbl_8053A900;
@@ -1810,7 +1815,7 @@ extern "C" void fn_80136364(char* this_) {
         if (*(s32*)(this_ + 0x54) == 7) {
             fn_801365E8(this_, *(s32*)(this_ + 0x74), *(s32*)(this_ + 0x78), 0);
         } else {
-            fn_80136798(this_, *(s32*)(this_ + 0x54), 0);
+            GameContext_RequestStateChange(this_, *(s32*)(this_ + 0x54), 0);
         }
     } else if (!fn_802DEBF8(gGameContext) && fn_8037ADD8(lbl_8053AD70)) {
         fn_80134D20(this_, 1);
@@ -1931,9 +1936,9 @@ extern "C" void fn_80138C9C(char* this_) {
     } else {
         if (cfg->m21B != 0xa5) {
             cfg->m249 = 1;
-            fn_80136798(this_, 2, 0);
+            GameContext_RequestStateChange(this_, 2, 0);
         } else {
-            fn_80136798(this_, 1, 0);
+            GameContext_RequestStateChange(this_, 1, 0);
         }
         cfg->m21B = 0;
     }

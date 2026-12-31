@@ -287,10 +287,10 @@ extern "C" s32 fn_801542AC(u32 type, s32 owner, Actor** output, s32 excludedID);
 extern const f32 lbl_8053D2CC, lbl_8053D2D0, lbl_8053D2D4, lbl_8053D2D8, lbl_8053D2DC, lbl_8053D2E0, lbl_8053D2E4;
 extern "C" void Players_RegisterArea(void* box, s32 room, s32 id);
 extern "C" u8 Player_IsEnabled(s32);
-extern "C" u8 fn_80230188(s32);
+extern "C" u8 Players_GetField_0x454(s32);
 extern "C" u8 Player_IsGrabbed(s32);
 extern "C" s32 GetPlayerRoom(s32);
-extern "C" u8 fn_8022D534(s32);
+extern "C" u8 Players_GetResolvedField_0xce8(s32);
 extern "C" s32 fn_80154248(u32 type, u32 owner, const Vec* position, u32 parameter);
 struct SLR1Point {
     SLR1Point(f32 x, f32 y);
@@ -1330,12 +1330,12 @@ extern "C" void fn_80150284(Actor* actor)
     case 17:
         for (s32 i = 0; i < 4; ++i) {
             if (!Player_IsEnabled(i)) continue;
-            if (fn_80230188(i)) continue;
+            if (Players_GetField_0x454(i)) continue;
             if (Player_IsGrabbed(i)) continue;
             s32 room = GetPlayerRoom(i);
             s32 ownRoom = fn_8015461C(actor);
             if (ownRoom != room) continue;
-            if (fn_8022D534(i)) continue;
+            if (Players_GetResolvedField_0xce8(i)) continue;
             distX = *(f32*)(base + 0xc) - GetPlayerPosition(i)[0];
             f32 dy = *(f32*)(base + 0x10) - GetPlayerPosition(i)[1];
             if (fn_80154378(distX * distX + dy * dy) < lbl_8053D2E0) {

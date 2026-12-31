@@ -1,4 +1,5 @@
 #include "types.h"
+// Initialize the nine shared JAS memory pools and register their destructors.
 #include "Game/SinitPoolChain.h"
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
@@ -73,7 +74,7 @@ extern "C" void Players_RegisterArea(f32* box, s32 room, s32 handle);
 extern "C" void Actor_PlaySound(void* this_, s32 a, s32 b);
 extern "C" void fn_801F2DB4(void* this_, s32 a, s32 b, s32 c);
 extern "C" s32 Actor_FindOverlappingPlayer(void* this_, s32 a, s32 b, s32 c, s32 d);
-extern "C" void fn_802379E4(s32 r, f32* pos);
+extern "C" void Player_HitGroupFromPosition(s32 r, f32* pos);
 extern "C" s32 fn_801F2718(void* this_, u32 type);
 extern "C" void* GetActorPool(void);
 extern "C" s32 ActorPool_GetByHandle(void* a, s32 b);
@@ -114,7 +115,7 @@ extern "C" void Smwl_Update(Actor* this_) {
             f32 y = *(f32*)(self + 0x10);
             soundPos[0] = *(f32*)(self + 0xc);
             soundPos[1] = y;
-            fn_802379E4(hitPlayer, soundPos);
+            Player_HitGroupFromPosition(hitPlayer, soundPos);
         }
         s32 fire = fn_801F2718(this_, 'FIRE');
             if (fire <= 0) {

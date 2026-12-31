@@ -5,6 +5,7 @@
 #include <string.h>
 #include "std/math.h"
 #include "JSystem/JMath/JMath.h"
+// Emit __sinit_tu_801213EC_cpp to initialize the shared JAS pools and register their destructors.
 #include "Game/SinitPoolChain.h"
 
 #pragma auto_inline off
@@ -133,7 +134,7 @@ u8 fn_8023ED8C(s32);
 s32 fn_8023ECF0(s32);
 u8 fn_8022D75C(s32);
 s32 RailRing_CalcVelocity(void*, JGeometry::TVec2<f32>*, GameLowVec*, s32*, s16*, s32, f32);
-u8 fn_800FD894(void*, s32, s32, s32);
+u8 Rail_CollectNodeIndicesByRoom(void*, s32, s32, s32);
 s32 ClassifyBamAngleToQuadrant(u16);
 void* GetActorPool();
 u8* ActorPool_GetByHandle(void*, s32);
@@ -144,7 +145,7 @@ void ApproachByStep(f32*, f32, f32);
 void SpawnParticleEffect(u32, const GameLowVec*, s32, s32, s32, s32, s32, s32, f32);
 void Actor_PlaySound(void*, u32, s32);
 void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
-void fn_801D1F14(void*, f32);
+void AnmSeqCtrl_SetFrame(void*, f32);
 s32 ResolveLinkedPlayerIndex(s32);
 u8 fn_80234E30(s32);
 u8 fn_80235448(s32);
@@ -154,12 +155,12 @@ s32 fn_8023E10C(s32);
 s32 GetPlayerFormation(s32);
 u8 isSamePlayerGroup(s32, s32);
 s32 fn_8022E970(s32);
-s32 fn_8023AE34(const f32*, u32, f32*);
+s32 FindPlayerArrowTouchingBox(const f32*, u32, f32*);
 s32 fn_8023AB94(const f32*, u32, f32*);
 s32 Player_GetFacingByIndex(s32);
 void Actor_FindNearestPlayer(void*, s32, s32*, s32*, f32*, f32*, s32, s32);
 s32 Game_CountActivePlayers(void*);
-u8 fn_80230188(s32);
+u8 Players_GetField_0x454(s32);
 u8 Player_IsEnabled(s32);
 u16 getMapCellType(f32*);
 s32 v17__5ActorFiPf(void*, s32, f32*);
@@ -469,11 +470,11 @@ extern "C" s32 fn_80121BB8(u8* self, const f32* pt, f32 speed) {
             *(s32*)(self + 0x98) = quadrant;
             if (quadrant != *(s32*)(self + 0x238)) {
                 AnmSeqCtrl_SetSeq(self + 0x230, quadrant, 2, 0);
-                fn_801D1F14(self + 0x230, lbl_8053C9B4);
+                AnmSeqCtrl_SetFrame(self + 0x230, lbl_8053C9B4);
             }
         }
     }
-    if (r31 == 3 || (r31 == 1 && fn_800FD894(self + 0x268, -1, 0, 0) == 1)) {
+    if (r31 == 3 || (r31 == 1 && Rail_CollectNodeIndicesByRoom(self + 0x268, -1, 0, 0) == 1)) {
         return 1;
     }
     return 0;
@@ -653,7 +654,7 @@ extern "C" void fn_80122148(u8* companion) {
         return;
     }
     AnmSeqCtrl_SetSeq(companion + 0x230, facing, 2, 0);
-    fn_801D1F14(companion + 0x230, lbl_8053C9B4);
+    AnmSeqCtrl_SetFrame(companion + 0x230, lbl_8053C9B4);
 }
 
 extern "C" void fn_80122548(u8* self) {
@@ -720,7 +721,7 @@ extern "C" void fn_80122548(u8* self) {
             return;
         }
         AnmSeqCtrl_SetSeq(self + 0x230, n, 2, 0);
-        fn_801D1F14(self + 0x230, 0.0f);
+        AnmSeqCtrl_SetFrame(self + 0x230, 0.0f);
     }
 }
 
@@ -744,7 +745,7 @@ extern "C" void fn_80122730(u8* self, s32 direction, u8 alternate, u8 throttle) 
     }
     if (direction != *(s32*)(self + 0x238)) {
         AnmSeqCtrl_SetSeq(self + 0x230, direction, 2, 0);
-        fn_801D1F14(self + 0x230, lbl_8053C9B4);
+        AnmSeqCtrl_SetFrame(self + 0x230, lbl_8053C9B4);
     }
 }
 
@@ -811,7 +812,7 @@ extern "C" u8 fn_801229E4(u8* self) {
     box.addPos(*(JGeometry::TVec2<f32>*)(self + 0xC));
     position.x = lbl_8053C9B4;
     position.y = position.x;
-    if (fn_8023AE34((f32*)&box, *(u32*)(self + 4), (f32*)&position) >= 0) return 1;
+    if (FindPlayerArrowTouchingBox((f32*)&box, *(u32*)(self + 4), (f32*)&position) >= 0) return 1;
     return fn_8023AB94((f32*)&box, *(u32*)(self + 4), (f32*)&position) >= 0;
 }
 #pragma opt_propagation reset
@@ -1096,7 +1097,7 @@ extern "C" void fn_80123394(u8* self, s32 arg, f32 a, f32 b, const f32 c, f32 un
                 s32 anim = direction + 5;
                 if (anim != *(s32*)(self + 0x238)) {
                     AnmSeqCtrl_SetSeq(self + 0x230, anim, 2, 0);
-                    fn_801D1F14(self + 0x230, lbl_8053C9B4);
+                    AnmSeqCtrl_SetFrame(self + 0x230, lbl_8053C9B4);
                 }
             }
         }
@@ -1112,7 +1113,7 @@ extern "C" void fn_80123394(u8* self, s32 arg, f32 a, f32 b, const f32 c, f32 un
                 *(s32*)(self + 0x98) = direction;
                 if (direction != *(s32*)(self + 0x238)) {
                     AnmSeqCtrl_SetSeq(self + 0x230, direction, 2, 0);
-                    fn_801D1F14(self + 0x230, lbl_8053C9B4);
+                    AnmSeqCtrl_SetFrame(self + 0x230, lbl_8053C9B4);
                 }
             }
         }
@@ -1148,7 +1149,7 @@ extern "C" void fn_80123AB4(u8* self, s32 arg1, s32 arg2, f32 distance) {
     s32 animation = selectedDirection + 5;
     if (animation != *(s32*)(self + 0x238)) {
         AnmSeqCtrl_SetSeq(self + 0x230, animation, 2, 0);
-        fn_801D1F14(self + 0x230, lbl_8053C9B4);
+        AnmSeqCtrl_SetFrame(self + 0x230, lbl_8053C9B4);
     }
 }
 
@@ -1232,7 +1233,7 @@ extern "C" s32 fn_80123D88(const u8* self) {
             } else {
                 mapped = ResolveLinkedPlayerIndex(player);
             }
-            if (fn_80230188(mapped)) {
+            if (Players_GetField_0x454(mapped)) {
                 return 0;
             }
             player = *(s32*)(self + 0x344);

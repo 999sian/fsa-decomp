@@ -4,6 +4,7 @@
 #include "Game/Heart.h"
 #include "JSystem/JMath/Inline.h"
 #include "Game/ItemBase.h"
+// MWCC emits guarded initialization and destructor registration for the nine shared JAS pools.
 #include "Game/SinitPoolChain.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JMath/JMath.h"

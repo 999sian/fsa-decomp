@@ -492,10 +492,14 @@ void J2DWindow::drawFrameTexture(JUTTexture* texture, f32 x0, f32 y0, f32 width,
     GXTexCoord2u16(maxU, minV);
     GXPosition3f32(x1, y1, z);
     GXColor1u32(color);
-    GXTexCoord2u16(maxU, maxV);
+    u16 v2 = maxV;
+    u16 u2 = maxU;
+    GXTexCoord2u16(u2, v2);
+    u16 v3 = maxV;
+    u16 u3 = minU;
     GXPosition3f32(x0, y1, z);
     GXColor1u32(color);
-    GXTexCoord2u16(minU, maxV);
+    GXTexCoord2u16(u3, v3);
     GXEnd();
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
 }

@@ -33,4 +33,5 @@ extern "C" void Knockback_Start(Knockback* k, const JGeometry::TVec2<f32>& a, co
     k->mTimer = timer;
 }
 
+// Initialize the nine shared JAudio memory pools once and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

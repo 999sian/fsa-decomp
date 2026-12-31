@@ -4,6 +4,7 @@
 // JASMemPool<T> destructors. Being first, it is the TU whose weak pool/guard
 // copies the linker kept. See docs/game/sinit_pools.md.
 
+// The compiler-generated initializer checks each pool guard before constructing the pool and registering its destructor.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 
 extern "C" int fn_80021840() {

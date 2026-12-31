@@ -312,4 +312,6 @@ extern "C" void* fn_8012A2E0(RnbwActor* p, s16 flag) {
     }
     return p;
 }
-#include "JSystem/JAudio/JASFakeMatchFSA.h"
+
+// MWCC generates __sinit_RNBW_80129B0C_cpp here to initialize the nine shared JAS pools and register their destructors.
+#include "Game/SinitPoolChain.h"

@@ -56,11 +56,12 @@ JUTVideo::~JUTVideo()
     VISetPostRetraceCallback(mPreviousPostRetraceCallback);
 }
 
-void JUTVideo::preRetraceProc(u32 retrace_count)
+// At each retrace, update frame timing and either blank the display or present the latest drawn frame.
+void JUTVideo::preRetraceProc(u32 retraceCount)
 {
     if (sManager->mPreRetraceCallback)
     {
-        (*sManager->mPreRetraceCallback)(retrace_count);
+        (*sManager->mPreRetraceCallback)(retraceCount);
     }
 
     OSTick tick = OSGetTick();
@@ -87,14 +88,14 @@ void JUTVideo::preRetraceProc(u32 retrace_count)
 
     if (sManager->mIsSetBlack == 1)
     {
-        s32 frame_count = sManager->mSetBlackFrameCount;
-        if (frame_count > 0)
+        s32 blackFramesRemaining = sManager->mSetBlackFrameCount;
+        if (blackFramesRemaining > 0)
         {
-            frame_count--;
+            blackFramesRemaining--;
         }
 
-        sManager->mSetBlackFrameCount = frame_count;
-        sManager->mIsSetBlack = frame_count != 0 ? true : false;
+        sManager->mSetBlackFrameCount = blackFramesRemaining;
+        sManager->mIsSetBlack = blackFramesRemaining != 0 ? true : false;
         VISetBlack(TRUE);
         VIFlush();
         return;
@@ -107,15 +108,15 @@ void JUTVideo::preRetraceProc(u32 retrace_count)
         return;
     }
 
-    if (xfb->getBufferNum() == 3 || xfb->getBufferNum() == 2)
+    if (xfb->getBufferNum() == JUTXfb::TripleBuffer || xfb->getBufferNum() == JUTXfb::DoubleBuffer)
     {
         if (!sDrawWaiting)
         {
-            int index = xfb->getDrawnXfbIndex();
-            xfb->setDisplayingXfbIndex(index);
-            if ((s16)index < 0)
+            int drawnIndex = xfb->getDrawnXfbIndex();
+            xfb->setDisplayingXfbIndex(drawnIndex);
+            if ((s16)drawnIndex < 0)
             {
-                VISetBlack(1);
+                VISetBlack(TRUE);
                 VIFlush();
             }
             else
@@ -127,17 +128,17 @@ void JUTVideo::preRetraceProc(u32 retrace_count)
             }
         }
     }
-    else if (xfb->getBufferNum() == 1)
+    else if (xfb->getBufferNum() == JUTXfb::SingleBuffer)
     {
-        if (xfb->getSDrawingFlag() == 0)
+        if (xfb->getSDrawingFlag() == JUTXfb::ReadyToCopy)
         {
-            int index = xfb->getDrawnXfbIndex();
-            if ((s16)index >= 0)
+            int drawnIndex = xfb->getDrawnXfbIndex();
+            if ((s16)drawnIndex >= 0)
             {
-                xfb->setDisplayingXfbIndex(index);
+                xfb->setDisplayingXfbIndex(drawnIndex);
                 GXCopyDisp(xfb->getDisplayingXfb(), GX_TRUE);
                 GXFlush();
-                xfb->setSDrawingFlag(2);
+                xfb->setSDrawingFlag(JUTXfb::CopySubmitted);
                 frameBuffer = xfb->getDisplayingXfb();
                 if (VIGetNextFrameBuffer())
                 {

@@ -289,7 +289,7 @@ extern "C" u8 fn_8022DE10(s32,s32);
 extern "C" s32 fn_801F778C(void*,u32,void*,f32*);
 extern "C" u8 IsPlayerLinked(s32);
 extern "C" s32 GetPlayerLinkTargetIndex(s32);
-extern "C" s32 fn_80236228(s32);
+extern "C" s32 Players_GetForceGems(s32);
 extern "C" void fn_802362C4(s32,s32);
 extern "C" void* Actor_CreateByID(void*,u32,s32,void*,s32,s32,s32);
 extern "C" void Player_AddDisplacement(s32,void*);
@@ -383,20 +383,20 @@ player=(*(s32*)(self+0x238));if(IsPlayerLinked((*(s32*)(self+0x238))))player=Get
 priority=(*(s32*)(self+0x108));
 if(fn_801F305C(self)){
 (*(s32*)(self+0x248))+=priority-(*(s32*)(self+0x108));(*(s32*)(self+0x108))=priority;
-if(fn_80236228(player)>20){fn_802362C4(player,-20);Actor_CreateByID(GetActorPool(),'GOLD',(*(s32*)(self+0x4)),self+0xc,20,-1,-1);}
+if(Players_GetForceGems(player)>20){fn_802362C4(player,-20);Actor_CreateByID(GetActorPool(),'GOLD',(*(s32*)(self+0x4)),self+0xc,20,-1,-1);}
 if((*(s32*)(self+0x248))>20)Player_ReleaseGrab((*(s32*)(self+0x238)));}
 fn_801F3D94(self,1);
 ++(*(s32*)(self+0x240));if((*(s32*)(self+0x230))==2){self[0x235]=lbl_80539E78[(*(s32*)(self+0x240))/2];if(self[0x235]==255){self[0x235]=0;(*(s32*)(self+0x240))=0;}}else if((*(s32*)(self+0x230))==3){if((*(s32*)(self+0x240))==6){++self[0x235];if(self[0x235]==7)--self[0x235];(*(s32*)(self+0x240))=0;}}else{if((*(s32*)(self+0x240))==6){++self[0x235];if(self[0x235]==7)self[0x235]=0;(*(s32*)(self+0x240))=0;}}
 (*(f32*)(self+0x254))=(*(f32*)(self+0xc))-GetPlayerPosition((*(s32*)(self+0x238)))->x;(*(f32*)(self+0x258))=(*(f32*)(self+0x10))-GetPlayerPosition((*(s32*)(self+0x238)))->y;(*(f32*)(self+0x25c))=(*(f32*)(self+0x14))-GetPlayerPosition((*(s32*)(self+0x238)))->z;
 Player_AddDisplacement((*(s32*)(self+0x238)),self+0x254);
 amount=lbl_8049C548[self[0x234]];
-if(((*(s32*)(self+0x24c))&31)==0 && fn_80236228(player)-amount>0){fn_802362C4(player,-amount);(*(s32*)(self+0x244))+=amount;}
+if(((*(s32*)(self+0x24c))&31)==0 && Players_GetForceGems(player)-amount>0){fn_802362C4(player,-amount);(*(s32*)(self+0x244))+=amount;}
 if(!(u8)Player_IsGrabbed((*(s32*)(self+0x238)))){
 (*(s32*)(self+0x230))=3;(*(s32*)(self+0x240))=0;pos2.x=(*(f32*)(self+0xc));pos2.y=(*(f32*)(self+0x10));HitPlayerGroup((*(s32*)(self+0x238)),0,&pos2,1);}
 if(target!=-1){(*(f32*)(self+0x254))=(*(f32*)(self+0xc))-GetPlayerPosition(target)->x;(*(f32*)(self+0x258))=(*(f32*)(self+0x10))-GetPlayerPosition(target)->y;(*(f32*)(self+0x25c))=(*(f32*)(self+0x14))-GetPlayerPosition(target)->z;((JGeometry::TVec3<f32>*)(self+0x254))->normalize();}
 speed=lbl_8053BF7C;px=(*(f32*)(self+0x254));px=speed*px+(*(f32*)(self+0xc));(*(f32*)(self+0xc))=px;py=(*(f32*)(self+0x258));py=speed*py+(*(f32*)(self+0x10));(*(f32*)(self+0x10))=py;
 zero=0.0f;vertical=(*(f32*)(self+0x44))-lbl_8053BF80;(*(f32*)(self+0x44))=vertical;height=(*(f32*)(self+0x14))+(*(f32*)(self+0x44));(*(f32*)(self+0x14))=height;
-if((*(f32*)(self+0x14))<=0.0f){(*(f32*)(self+0x14))=0.0f;(*(f32*)(self+0x44))=lbl_8053BF58;Actor_PlaySound(self,0x50024,0);if(fn_80236228(player)>5){fn_802362C4(player,-5);Actor_CreateByID(GetActorPool(),'GOLD',(*(s32*)(self+0x4)),self+0xc,5,-1,-1);}}
+if((*(f32*)(self+0x14))<=0.0f){(*(f32*)(self+0x14))=0.0f;(*(f32*)(self+0x44))=lbl_8053BF58;Actor_PlaySound(self,0x50024,0);if(Players_GetForceGems(player)>5){fn_802362C4(player,-5);Actor_CreateByID(GetActorPool(),'GOLD',(*(s32*)(self+0x4)),self+0xc,5,-1,-1);}}
 (*(f32*)(self+0x264))=0.0f;(*(f32*)(self+0x260))=0.0f;
 if(fn_8022C5EC((*(s32*)(self+0x238)),8))(*(f32*)(self+0x264))=lbl_8053BF84;
 else if(fn_8022C5EC((*(s32*)(self+0x238)),4))(*(f32*)(self+0x264))=lbl_8053BF88;
@@ -424,4 +424,6 @@ if((*(f32*)(self+0x14))<=0.0f){(*(f32*)(self+0x14))=0.0f;(*(f32*)(self+0x44))=0.
 Actor_ResolveTerrainCollision(self,0,0);
 }
 
+// MWCC emits __sinit_LPLK_800F6820_cpp here to initialize the nine shared JAS pools
+// and register their destructors once across all translation units.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

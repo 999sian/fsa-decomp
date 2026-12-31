@@ -145,14 +145,14 @@ extern "C" void fn_80222CC4(void* this_) {
 }
 
 extern "C" void fn_80221250(void* this_);
-extern "C" void fn_801CE4E8(void* this_);
+extern "C" void ItemBase_SetVelocityFromDirection(void* this_);
 
 extern "C" void fn_80222D28(void* this_) {
     s32 state = ((DdgoHostActor*)this_)->mState;
     if (state == 2) {
         fn_80221250(this_);
     } else {
-        fn_801CE4E8(this_);
+        ItemBase_SetVelocityFromDirection(this_);
     }
 }
 

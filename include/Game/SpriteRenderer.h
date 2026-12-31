@@ -30,7 +30,14 @@ enum SpriteRendererOffset {
     SPRITE_CIRCLE_TEXTURE = 0xe454,
 };
 
+enum SpriteHudContextOffset {
+    SPRITE_CTX_MODE = 0x4c,
+    SPRITE_CTX_FLAG_7F = 0x7f,
+    SPRITE_CTX_PLAYER_MODES = 0x83, /* two bits per player */
+};
+
 enum SpriteRendererCapacity {
+    SPRITE_TRAIL_COUNT = 0x100,
     SPRITE_PALETTE_SIZE = 0x200, /* 256 colors of 2 bytes */
     SPRITE_UNPACK_BUFFER_SIZE = 0x8000,
     SPRITE_VERTEX_BUFFER_COUNT = 2,

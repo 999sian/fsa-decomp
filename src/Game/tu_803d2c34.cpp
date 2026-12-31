@@ -234,11 +234,11 @@ BOOL fn_804317AC(void*);
 BOOL fn_80431740(void*);
 u8 fn_802B1DCC(void*);
 extern void* lbl_8053ACA8;
-u8 fn_80402940(void* p, int a, f32 x, f32 y, int b);
+u8 PaneState_SlideY(void* p, int a, f32 x, f32 y, int b);
 u8 PaneState_FadeAlpha(void* p, int a, int b, int c);
-u8 fn_8040271C(void* p, int a, f32 x, f32 y);
+u8 PaneState_ScaleCentered(void* p, int a, f32 x, f32 y);
 extern u8 gMenuSettings[];
-void fn_804310BC(void*);
+void MsgWindow_ResetTimer(void*);
 extern void* gMsgWindow;
 u32 SaveCard_GetStatus(SaveMgr*, s32);
 void fn_803B9B8C(SaveMgr*);
@@ -532,7 +532,7 @@ void MemCardMenu::fn_803D4298() {
                 self->f216f = 2;
                 self->f2171 = self->f2170;
                 if (self->f2174) {
-                    fn_804310BC(gMsgWindow);
+                    MsgWindow_ResetTimer(gMsgWindow);
                     self->f2173 = 0;
                 }
                 self->f216d = 0x19;
@@ -550,7 +550,7 @@ void MemCardMenu::fn_803D4298() {
 }
 
 extern const f32 lbl_805434F4;
-void fn_803D49A4(MemCardMenu* menu) {
+void MemCardMenu_AlignSlotFrame(MemCardMenu* menu) {
     // Keep the corner and edge panes aligned as the slot frame changes size.
     f32 topLeftWidth = mcW(menu->slotPanes[0]);
     f32 topLeftBaseWidth = menu->slotPanes[0]->f18;
@@ -781,74 +781,76 @@ void fn_803D5554(MemCardMenu* self) {
         self->slotPanes[i]->vis->set(0);
         self->slotPanes[i]->f26 = 0;
     }
-    fn_803D49A4(self);
+    MemCardMenu_AlignSlotFrame(self);
     gGameSharedState[SHARED_FLAG_OFFSET(0x243)] = 0;
 }
 
+// Animate the menu entrance and reveal the cursor once all panes settle.
 void MemCardMenu::fn_803D4770() {
-    int t9;
-    int t6;
-    int t7;
-    int t8;
-    int t10;
-    u8 a;
-    u8 b;
-    u8 c;
-    u8 d;
-    u8 e;
+    int frameStart;
+    int pairStart;
+    int pairDuration;
+    int pairStagger;
+    int frameDuration;
+    u8 fadeDone;
+    u8 slideDone;
+    u8 entryDone;
+    u8 pairDone;
+    u8 frameDone;
     int slideDuration;
     int entryStart;
     int entryDuration;
     int slideStart;
     int settleDuration;
     MemCardMenu* self = this;
-    a = 0;
-    b = 0;
-    c = 0;
-    d = 0;
-    e = 0;
-    int fadeStart = *(s16*)(gMenuSettings + 0xc8);
-    int fadeDuration = *(s16*)(gMenuSettings + 0xca);
-    slideStart = *(s16*)(gMenuSettings + 0xcc);
-    slideDuration = *(s16*)(gMenuSettings + 0xce);
-    entryStart = *(s16*)(gMenuSettings + 0xd0);
-    entryDuration = *(s16*)(gMenuSettings + 0xd2);
-    settleDuration = *(s16*)(gMenuSettings + 0xe2);
-    t6 = *(s16*)(gMenuSettings + 0xd4);
-    t7 = *(s16*)(gMenuSettings + 0xd6);
-    t8 = *(s16*)(gMenuSettings + 0xd8);
-    t9 = *(s16*)(gMenuSettings + 0xde);
-    t10 = *(s16*)(gMenuSettings + 0xe0);
+    fadeDone = 0;
+    slideDone = 0;
+    entryDone = 0;
+    pairDone = 0;
+    frameDone = 0;
+    const MemCardEntranceTiming* timing = (const MemCardEntranceTiming*)(gMenuSettings + 0xc8);
+    int fadeStart = timing->fadeStart;
+    int fadeDuration = timing->fadeDuration;
+    slideStart = timing->slideStart;
+    slideDuration = timing->slideDuration;
+    entryStart = timing->entryStart;
+    entryDuration = timing->entryDuration;
+    settleDuration = timing->settleDuration;
+    pairStart = timing->pairStart;
+    pairDuration = timing->pairDuration;
+    pairStagger = timing->pairStagger;
+    frameStart = timing->frameStart;
+    frameDuration = timing->frameDuration;
     self->f84++;
-    int f = self->f84;
-    if (f > fadeStart) {
-        u8 res = PaneState_FadeAlpha(self->f14, fadeDuration, 0, self->f14->f28);
-        a = res;
+    int currentFrame = self->f84;
+    if (currentFrame > fadeStart) {
+        u8 alphaDone = PaneState_FadeAlpha(self->f14, fadeDuration, 0, self->f14->f28);
+        fadeDone = alphaDone;
     }
     if (self->f84 > slideStart) {
-        b = fn_80402940(self->f24, slideDuration, -250.0f, 0.0f, 0);
+        slideDone = PaneState_SlideY(self->f24, slideDuration, -250.0f, 0.0f, 0);
         if (self->f2176) {
-            fn_80402940(self->f4c, slideDuration, -200.0f, 0.0f, 0);
+            PaneState_SlideY(self->f4c, slideDuration, -200.0f, 0.0f, 0);
         }
     }
     if (self->f84 > entryStart + entryDuration) {
-        c = fn_80402940(self->f18, settleDuration, 26.0f, 0.0f, 0);
+        entryDone = PaneState_SlideY(self->f18, settleDuration, 26.0f, 0.0f, 0);
     } else if (self->f84 > entryStart) {
-        fn_80402940(self->f18, entryDuration, -480.0f, 26.0f, 0);
+        PaneState_SlideY(self->f18, entryDuration, -480.0f, 26.0f, 0);
     }
     for (int i = 0; i < 2; i++) {
-        if (self->f84 > t6 + i * t8) {
-            d = fn_80402940(self->f1c[i], t7, 200.0f, 0.0f, 0);
+        if (self->f84 > pairStart + i * pairStagger) {
+            pairDone = PaneState_SlideY(self->f1c[i], pairDuration, 200.0f, 0.0f, 0);
         }
     }
-    if (self->f84 > t9) {
-        for (int j = 0; j < 8; j++) {
-            e = fn_8040271C(self->slotPanes[j], t10, 2.0f, 1.0f);
-            PaneState_FadeAlpha(self->slotPanes[j], t10, 0, self->slotPanes[j]->f28);
+    if (self->f84 > frameStart) {
+        for (int j = 0; j < MC_SLOT_PANE_COUNT; j++) {
+            frameDone = PaneState_ScaleCentered(self->slotPanes[j], frameDuration, 2.0f, 1.0f);
+            PaneState_FadeAlpha(self->slotPanes[j], frameDuration, 0, self->slotPanes[j]->f28);
         }
-        fn_803D49A4(self);
+        MemCardMenu_AlignSlotFrame(self);
     }
-    if (a && b && c && d && e) {
+    if (fadeDone && slideDone && entryDone && pairDone && frameDone) {
         self->f216f = 3;
         self->f80 = 0x1e;
         self->f28->pane->visible = 1;
@@ -873,7 +875,7 @@ void MemCardMenu::fn_803D4484() {
     if (self->f216f == 1) {
         for (s32 i = 0; i < 2; i++) {
             if (self->f86 > slideDelay + i * slideStagger) {
-                done[i] = fn_80402940(self->f1c[i], slideLength, 200.0f, 0.0f, 0);
+                done[i] = PaneState_SlideY(self->f1c[i], slideLength, 200.0f, 0.0f, 0);
             }
         }
         if (done[0] && done[1]) {
@@ -884,7 +886,7 @@ void MemCardMenu::fn_803D4484() {
     } else if (self->f216f == 2) {
         for (s32 i = 0; i < 2; i++) {
             if (self->f86 > slideDelay + i * slideStagger) {
-                done[i] = fn_80402940(self->f1c[i], slideLength, 0.0f, 200.0f, 0);
+                done[i] = PaneState_SlideY(self->f1c[i], slideLength, 0.0f, 200.0f, 0);
             }
         }
         if (self->f86 > slideDelay + 1) {
@@ -1195,23 +1197,23 @@ void MemCardMenu::fn_803D3EC8() {
     t6 = *(s16*)(gMenuSettings + 0xfa);
     self->f84++;
     if (self->f84 > t0) {
-        a = fn_80402940(self->f24, t1, 0.0f, 480.0f, 0);
+        a = PaneState_SlideY(self->f24, t1, 0.0f, 480.0f, 0);
         if (self->f2176) {
-            fn_80402940(self->f4c, t1, 0.0f, -200.0f, 0);
+            PaneState_SlideY(self->f4c, t1, 0.0f, -200.0f, 0);
         }
         PaneState_FadeAlpha(self->f14, t1, self->f14->f28, 0);
         for (int i = 0; i < 8; i++) {
-            fn_8040271C(self->slotPanes[i], t1, 1.0f, 2.0f);
+            PaneState_ScaleCentered(self->slotPanes[i], t1, 1.0f, 2.0f);
             PaneState_FadeAlpha(self->slotPanes[i], t1, self->slotPanes[i]->f28, 0);
         }
-        fn_803D49A4(self);
+        MemCardMenu_AlignSlotFrame(self);
     }
     if (self->f84 > t2) {
-        b = fn_80402940(self->f18, t3, 0.0f, 480.0f, 0);
+        b = PaneState_SlideY(self->f18, t3, 0.0f, 480.0f, 0);
     }
     for (int i = 0; i < 2; i++) {
         if (self->f84 > t4 + i * t6) {
-            c = fn_80402940(self->f1c[i], t5, 0.0f, 200.0f, 0);
+            c = PaneState_SlideY(self->f1c[i], t5, 0.0f, 200.0f, 0);
         }
     }
     if (a && b && c) {
@@ -1219,52 +1221,53 @@ void MemCardMenu::fn_803D3EC8() {
     }
 }
 
+// Handle left/right selection and start the exit animation when A confirms the choice.
 void MemCardMenu::fn_803D4068() {
-    MemCardMenu* self = this;
-    if (Pad_IsTriggered(gPadState, 1, -1)) {
-        if (self->f2170 != 0) {
-            self->f2170--;
-            self->f2171 = self->f2170;
-            self->f82 = 1;
-            PlayMenuSound(gSoundMgr, 0x26, -1);
+    MemCardMenu* menu = this;
+    if (Pad_IsTriggered(gPadState, MC_PAD_LEFT, -1)) {
+        if (menu->f2170 != 0) {
+            menu->f2170--;
+            menu->f2171 = menu->f2170;
+            menu->f82 = 1;
+            PlayMenuSound(gSoundMgr, MC_SOUND_MOVE, -1);
         }
-    } else if (Pad_IsTriggered(gPadState, 2, -1)) {
-        if (self->f2170 < 1) {
-            self->f2170++;
-            self->f2171 = self->f2170;
-            self->f82 = 1;
-            PlayMenuSound(gSoundMgr, 0x26, -1);
+    } else if (Pad_IsTriggered(gPadState, MC_PAD_RIGHT, -1)) {
+        if (menu->f2170 < 1) {
+            menu->f2170++;
+            menu->f2171 = menu->f2170;
+            menu->f82 = 1;
+            PlayMenuSound(gSoundMgr, MC_SOUND_MOVE, -1);
         }
-    } else if (Pad_IsTriggered(gPadState, 0x100, -1)) {
-        self->f18->f22 = 0;
-        self->f1c[0]->f22 = 0;
-        self->f1c[1]->f22 = 0;
-        self->f14->f26 = 0;
-        for (s32 i = 0; i < 8; i++) {
-            self->slotPanes[i]->f24 = 0;
-            self->slotPanes[i]->f26 = 0;
+    } else if (Pad_IsTriggered(gPadState, MC_PAD_A, -1)) {
+        menu->f18->f22 = 0;
+        menu->f1c[0]->f22 = 0;
+        menu->f1c[1]->f22 = 0;
+        menu->f14->f26 = 0;
+        for (s32 paneIndex = 0; paneIndex < MC_SLOT_PANE_COUNT; paneIndex++) {
+            menu->slotPanes[paneIndex]->f24 = 0;
+            menu->slotPanes[paneIndex]->f26 = 0;
         }
-        self->f24->f22 = 0;
-        if (self->f2176) {
-            self->f4c->f22 = 0;
+        menu->f24->f22 = 0;
+        if (menu->f2176) {
+            menu->f4c->f22 = 0;
         }
-        self->f28->pane->visible = 0;
-        self->f84 = 0;
-        self->f216f = 2;
-        self->f2171 = self->f2170;
-        if (self->f2174) {
-            fn_804310BC(gMsgWindow);
-            self->f2173 = 0;
+        menu->f28->pane->visible = 0;
+        menu->f84 = 0;
+        menu->f216f = 2;
+        menu->f2171 = menu->f2170;
+        if (menu->f2174) {
+            MsgWindow_ResetTimer(gMsgWindow);
+            menu->f2173 = 0;
         }
-        if (self->f2170 == 0) {
-            self->f216d = 0x1a;
-            PlayMenuSound(gSoundMgr, 0xb, -1);
+        if (menu->f2170 == 0) {
+            menu->f216d = MC_EXIT_ACCEPT;
+            PlayMenuSound(gSoundMgr, MC_SOUND_ACCEPT, -1);
         } else {
-            self->f216d = 0x19;
-            PlayMenuSound(gSoundMgr, 0xc, -1);
+            menu->f216d = MC_EXIT_CANCEL;
+            PlayMenuSound(gSoundMgr, MC_SOUND_CANCEL, -1);
         }
-        self->f216c = 4;
-        self->f82 = 1;
+        menu->f216c = MC_STATE_EXIT_ANIMATION;
+        menu->f82 = 1;
     }
 }
 

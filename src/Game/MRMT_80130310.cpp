@@ -3,13 +3,16 @@
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JGeometry/Box.h"
 #include "Game/Actor.h"
+
+// MWCC emits __sinit_MRMT_80130310_cpp here to initialize the nine shared JAS pools
+// and register their destructors once at startup.
 #include "Game/SinitPoolChain.h"
 
 extern "C" void* GetActorPool(void);
 extern "C" u8* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" void v03__5ActorFv(void* this_);
 extern "C" void detach__5ActorFv(void* this_);
-extern "C" void fn_80230534(s32 idx);
+extern "C" void Players_SetAllHoldMode(s32 idx);
 extern "C" u8* gGraphicsMgr;
 
 /* MrmtActor::mState */
@@ -83,7 +86,7 @@ static inline void setState(u8* p, s32 s) {
         ((MrmtActor*)p)->mPauseTimer = 0;
         break;
     case MRMT_STATE_END:
-        fn_80230534(0);
+        Players_SetAllHoldMode(0);
         detach__5ActorFv(p);
         break;
     }
@@ -174,7 +177,7 @@ extern "C" u8 lbl_8049EA58[]; /* MrmtMessage[MRMT_MESSAGE_COUNT] */
 extern "C" void* GetAreaManager(void);
 extern "C" u8 isRoomSwitchSet(void* a, s32 b);
 extern "C" void fn_80125BF4(void);
-extern "C" u8 Msg_StepMessageWindow(s32 idx);
+extern "C" u8 Talk_PollMessageDone(s32 idx);
 extern "C" void Talk_TryFinish(s32 idx);
 #pragma optimization_level 3
 // Per-frame update of MRMT: waits for the room's switch, lines up the four players, then shows the
@@ -269,7 +272,7 @@ extern "C" void fn_801306BC(u8* this_) {
         }
         PlayerMgr_OfferInteraction(0, (void*)self->mRoomId, self->mHandle, 1, 0);
         u8 closed;
-        if (Msg_StepMessageWindow(0) == 0) {
+        if (Talk_PollMessageDone(0) == 0) {
             closed = 0;
         } else {
             Talk_TryFinish(0);

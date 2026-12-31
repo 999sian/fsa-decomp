@@ -26,24 +26,47 @@ enum BossWartHop {
 };
 
 // BWRT: the boss that floats inside a cloud of 24 small WRTC parts.
+enum {
+    BOSS_WART_PART_COUNT = 24,
+    BOSS_WART_ARM_COUNT = 2,
+    BOSS_WART_INTRO_SOUND = 0x40026,
+    WART_PART_INDEX_STEP = 1 << 16,
+    WART_PART_KIND_SHIFT = 24,
+};
+
 struct BossWart {
-    /* 0x000 */ u8 _pad000[0xC];
+    /* 0x000 */ u8 _pad000[4];
+    /* 0x004 */ u32 mRoom;
+    /* 0x008 */ u8 _pad008[4];
     /* 0x00C */ Vec mPosition;
     /* 0x018 */ u8 _pad018[0x3C - 0x18];
     /* 0x03C */ Vec mVelocity;
     /* 0x048 */ u8 _pad048[0x60 - 0x48];
     /* 0x060 */ f32 mHitBox[4]; // left, top, right, bottom
-    /* 0x070 */ u8 _pad070[0x198 - 0x70];
+    /* 0x070 */ u8 _pad070[0x10];
+    /* 0x080 */ f32 mBox80[4];
+    /* 0x090 */ u32 mSpawnParam;
+    /* 0x094 */ u8 _pad094[4];
+    /* 0x098 */ s32 field_098;
+    /* 0x09C */ u8 _pad09C[0xBC - 0x9C];
+    /* 0x0BC */ s32 field_0BC;
+    /* 0x0C0 */ u8 _pad0C0[0x108 - 0xC0];
+    /* 0x108 */ s32 mPriority;
+    /* 0x10C */ u8 _pad10C[0x196 - 0x10C];
+    /* 0x196 */ u8 field_196;
+    /* 0x197 */ u8 _pad197;
     /* 0x198 */ void* mRoomHandle;
     /* 0x19C */ u8 _pad19C[0x230 - 0x19C];
     /* 0x230 */ s32 mState; // BossWartState
     /* 0x234 */ s32 mTimer;
     /* 0x238 */ u32 mFlags; // BossWartFlag
-    /* 0x23C */ u8 _pad23C[0x254 - 0x23C];
+    /* 0x23C */ Vec mPosition23C;
+    /* 0x248 */ Vec mPosition248;
     /* 0x254 */ u8 mStep; // sub-step of the current mState
-    /* 0x255 */ u8 _pad255[0x257 - 0x255];
+    /* 0x255 */ u8 field_255;
+    /* 0x256 */ u8 field_256;
     /* 0x257 */ u8 mHopCount; // small hops since the last big one
-    /* 0x258 */ u8 _pad258[0x25C - 0x258];
+    /* 0x258 */ s32 field_258;
     /* 0x25C */ f32 mBaseY;     // height the boss bobs around
     /* 0x260 */ u16 mBobAngle;  // advances each frame; sin of it bobs the boss up and down
     /* 0x262 */ u16 mHeading;
@@ -55,12 +78,13 @@ struct BossWart {
     /* 0x278 */ u8 mEyeFrame;
     /* 0x279 */ u8 _pad279[3];
     /* 0x27C */ s32 field_27C; // 3 while the intro waits, 0 once it is under way
-    /* 0x280 */ u8 _pad280[0x284 - 0x280];
+    /* 0x280 */ s32 mPreviousAnimation;
     /* 0x284 */ s16 mArmTimers[2]; // an arm swings around the boss while its timer runs
     /* 0x288 */ s32 mArmHandles[2]; // ActorPool handles of the two arm parts
     /* 0x290 */ u8 _pad290[0x2AC - 0x290];
     /* 0x2AC */ u8 mPartCount; // small parts still attached
-    /* 0x2AD */ u8 _pad2AD[0x2B2 - 0x2AD];
+    /* 0x2AD */ u8 field_2AD;
+    /* 0x2AE */ u8 _pad2AE[4];
     /* 0x2B2 */ u16 mArmAngles[2]; // direction each arm is held out in while it swings
 };
 

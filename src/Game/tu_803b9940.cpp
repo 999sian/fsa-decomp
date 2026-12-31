@@ -2,6 +2,7 @@
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
 // Remaining functions of this TU are not yet decompiled.
 #include "types.h"
+#include "dolphin/card.h"
 
 extern "C" s32 OSTryLockMutex(void* mutex);
 extern "C" void OSUnlockMutex(void* mutex);
@@ -253,7 +254,6 @@ extern "C" void fn_803B9DDC(char* this_) {
 // ---- from src/Game/MutexNotify_803B9E2C.cpp ----
 extern "C" s32 fn_802B1DCC(void* obj);
 extern "C" u32 SaveCard_GetStatus(char* this_, s32 arg);
-extern "C" s32 CARDProbe(s32 arg);
 extern "C" void OSLockMutex(void* mutex);
 extern "C" void OSUnlockMutex(void* mutex);
 extern "C" void OSSignalCond(void* cond);
@@ -299,18 +299,9 @@ extern "C" void fn_803B9E2C(char* this_) {
 }
 
 extern "C" void OSWaitCond(void* cond, void* mutex);
-extern "C" s32 CARDFormat(s32 chan);
-extern "C" s32 CARDCheck(s32 chan);
-extern "C" s32 CARDOpen(s32 chan, char* fileName, void* fileInfo);
-extern "C" s32 CARDClose(void* fileInfo);
-extern "C" s32 CARDCreate(s32 chan, char* fileName, u32 size, void* fileInfo);
-extern "C" s32 CARDUnmount(s32 chan);
-extern "C" s32 CARDProbeEx(s32 chan, s32* memSize, s32* sectorSize);
-extern "C" s32 CARDMount(s32 chan, void* workArea, void* detachCallback);
-extern "C" s32 CARDFreeBlocks(s32 chan, s32* byteNotUsed, s32* filesNotUsed);
-extern "C" s32 fn_803BAE68(void* fileInfo);
-extern "C" s32 fn_803BAEF4(void* fileInfo, void* src1, void* src2, s32 size1, s32 size2);
-extern "C" s32 fn_803BBF08(void* fileInfo, void* src1, void* src2, s32 size1, s32 size2);
+extern "C" s32 fn_803BAE68(CARDFileInfo* fileInfo);
+extern "C" s32 fn_803BAEF4(CARDFileInfo* fileInfo, void* dst, void* body, u32 size, u32 bodySize);
+extern "C" s32 fn_803BBF08(CARDFileInfo* fileInfo, void* src, void* body, u32 size, u32 bodySize);
 extern "C" char lbl_80476568[];
 extern "C" u8 lbl_80512180[];
 #pragma opt_loop_invariants off
@@ -340,7 +331,7 @@ extern "C" void fn_803B9F40(void* obj) {
     s32 freeBytes;
     s32 uVar2;
     bool ok;
-    u8 fileInfo[4][20];
+    CARDFileInfo fileInfo[4];
 
     do {
         OSLockMutex(this_ + 0x1fd4);
@@ -349,9 +340,9 @@ extern "C" void fn_803B9F40(void* obj) {
         }
         switch (req) {
         case 1:
-            r = CARDOpen(*(u8*)(this_ + 0x1ff4), lbl_80476568, fileInfo[3]);
+            r = CARDOpen(*(u8*)(this_ + 0x1ff4), lbl_80476568, &fileInfo[3]);
             if (r == 0) {
-                if (fn_803BAEF4(fileInfo[3], this_ + 0x20, this_ + 0x280, 600, 0x1d4c) == 0) {
+                if (fn_803BAEF4(&fileInfo[3], this_ + 0x20, this_ + 0x280, 600, 0x1d4c) == 0) {
                     *(s32*)(this_ + 0x1fd0) = 3;
                 } else { switch (r) {
 case -0x80: case -5: *(s32*)(this_ + 0x1fd0) = 0xc; break;
@@ -360,7 +351,7 @@ case -6: case 0: if (CARDCheck(*(u8*)(this_ + 0x1ff4)) != 0) *(s32*)(this_ + 0x1
 case -0xd: *(s32*)(this_ + 0x1fd0) = 6; break;
 case -4: *(s32*)(this_ + 0x1fd0) = 2; break;
 } }
-                CARDClose(fileInfo[3]);
+                CARDClose(&fileInfo[3]);
             } else {
                 switch (r) {
 case -0x80: case -5: *(s32*)(this_ + 0x1fd0) = 0xc; break;
@@ -373,9 +364,9 @@ case -4: *(s32*)(this_ + 0x1fd0) = 2; break;
             break;
         case 2:
             if (*(s32*)(this_ + 0x1fd0) == 1) {
-                r = CARDOpen(*(u8*)(this_ + 0x1ff4), lbl_80476568, fileInfo[2]);
+                r = CARDOpen(*(u8*)(this_ + 0x1ff4), lbl_80476568, &fileInfo[2]);
                 if (r == 0) {
-                    if (fn_803BAE68(fileInfo[2]) == 0) {
+                    if (fn_803BAE68(&fileInfo[2]) == 0) {
                         *(s32*)(this_ + 0x1fd0) = 3;
                     } else { switch (r) {
 case -0x80: case -5: *(s32*)(this_ + 0x1fd0) = 0xc; break;
@@ -384,7 +375,7 @@ case -6: case 0: if (CARDCheck(*(u8*)(this_ + 0x1ff4)) != 0) *(s32*)(this_ + 0x1
 case -0xd: *(s32*)(this_ + 0x1fd0) = 6; break;
 case -4: *(s32*)(this_ + 0x1fd0) = 2; break;
 } }
-                    CARDClose(fileInfo[2]);
+                    CARDClose(&fileInfo[2]);
                 } else {
                     switch (r) {
 case -0x80: case -5: *(s32*)(this_ + 0x1fd0) = 0xc; break;
@@ -398,7 +389,7 @@ case -4: *(s32*)(this_ + 0x1fd0) = 2; break;
             break;
         case 3:
             if (*(s32*)(this_ + 0x1fd0) == 2) {
-                r2 = CARDCreate(*(u8*)(this_ + 0x1ff4), lbl_80476568, 0x6000, fileInfo[1]);
+                r2 = CARDCreate(*(u8*)(this_ + 0x1ff4), lbl_80476568, 0x6000, &fileInfo[1]);
                 if (r2 == 0) {
                     *(s32*)(this_ + 0x1fd0) = 1;
                 } else if (r2 == -7) {
@@ -414,9 +405,9 @@ case -4: *(s32*)(this_ + 0x1fd0) = 2; break;
                 }
             }
             if (*(s32*)(this_ + 0x1fd0) == 1) {
-                r2 = CARDOpen(*(u8*)(this_ + 0x1ff4), lbl_80476568, fileInfo[1]);
+                r2 = CARDOpen(*(u8*)(this_ + 0x1ff4), lbl_80476568, &fileInfo[1]);
                 if (r2 == 0) {
-                    r2 = fn_803BBF08(fileInfo[1], this_ + 0x20, this_ + 0x280, 600, 0x1d4c);
+                    r2 = fn_803BBF08(&fileInfo[1], this_ + 0x20, this_ + 0x280, 600, 0x1d4c);
                     if (r2 != 0) {
 switch (r2) {
 case -0x80: case -5: *(s32*)(this_ + 0x1fd0) = 0xc; break;
@@ -428,7 +419,7 @@ case -4: *(s32*)(this_ + 0x1fd0) = 2; break;
                     } else {
                         *(s32*)(this_ + 0x1fd0) = 4;
                     }
-                    CARDClose(fileInfo[1]);
+                    CARDClose(&fileInfo[1]);
                 } else {
                     switch (r2) {
 case -0x80: case -5: *(s32*)(this_ + 0x1fd0) = 0xc; break;
@@ -472,9 +463,9 @@ case -4: *(s32*)(this_ + 0x1fd0) = 2; break;
                 r = CARDMount(*(u8*)(this_ + 0x1ff4), lbl_80512180, 0);
                 ok = cardMountResult(this_, r);
                 if (ok) {
-                    r = CARDOpen(*(u8*)(this_ + 0x1ff4), lbl_80476568, fileInfo[0]);
+                    r = CARDOpen(*(u8*)(this_ + 0x1ff4), lbl_80476568, &fileInfo[0]);
                     if (r == 0) {
-                        CARDClose(fileInfo[0]);
+                        CARDClose(&fileInfo[0]);
                         ok = true;
                     } else {
                         switch (r) {
@@ -645,7 +636,6 @@ extern "C" void SaveCardManager_InitStatics(void) {
     }
 }
 
-extern "C" void CARDInit(void);
 extern "C" void OSInitMutex(void* mutex);
 extern "C" void OSInitCond(void* cond);
 extern "C" s32 OSGetThreadPriority(void* thread);

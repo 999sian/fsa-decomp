@@ -256,7 +256,7 @@ extern "C" s32 fn_803A65EC() {
 
 extern f32 lbl_80543370;
 extern f32 lbl_80543374;
-extern "C" bool fn_80402940(void* a, s32 b, s32 c, f32 d, f32 e);
+extern "C" bool PaneState_SlideY(void* a, s32 b, s32 c, f32 d, f32 e);
 extern "C" u32 Pad_IsTriggered(void* pad, u32 mask, s32 b);
 extern "C" u32 Pad_IsRepeated(void* pad, u32 mask, s32 b);
 extern "C" void PlayMenuSound(void* snd, s32 id, s32 b);
@@ -285,20 +285,20 @@ extern "C" void fn_803A6608(char* p) {
         bool doneC = false;
         *(s16*)(p + 0x68) = *(s16*)(p + 0x68) + 1;
         if (*(s16*)(p + 0x68) > 0) {
-            doneA = fn_80402940(*(void**)(p + 0x8), 0x16, 0, lbl_80543374, lbl_80543370);
+            doneA = PaneState_SlideY(*(void**)(p + 0x8), 0x16, 0, lbl_80543374, lbl_80543370);
             for (s32 i = 0; i < 6; i++) {
-                fn_80402940(*(void**)(p + 0xc + i * 4), 0x16, 0, lbl_80543374, lbl_80543370);
+                PaneState_SlideY(*(void**)(p + 0xc + i * 4), 0x16, 0, lbl_80543374, lbl_80543370);
             }
             for (s32 i = 0; i < 2; i++) {
-                fn_80402940(*(void**)(p + 0x24 + i * 4), 0x16, 0, lbl_80543374, lbl_80543370);
+                PaneState_SlideY(*(void**)(p + 0x24 + i * 4), 0x16, 0, lbl_80543374, lbl_80543370);
             }
-            fn_80402940(*(void**)(p + 0x2c), 0x16, 0, lbl_80543374, lbl_80543370);
+            PaneState_SlideY(*(void**)(p + 0x2c), 0x16, 0, lbl_80543374, lbl_80543370);
         }
         if (*(s16*)(p + 0x68) > 0) {
-            doneB = fn_80402940(*(void**)(p + 0x30), 0x1a, 0, lbl_80543374, lbl_80543370);
+            doneB = PaneState_SlideY(*(void**)(p + 0x30), 0x1a, 0, lbl_80543374, lbl_80543370);
         }
         if (*(s16*)(p + 0x68) > 10) {
-            doneC = fn_80402940(*(void**)(p + 0x34), 0x16, 0, lbl_80543374, lbl_80543370);
+            doneC = PaneState_SlideY(*(void**)(p + 0x34), 0x16, 0, lbl_80543374, lbl_80543370);
         }
         if (doneA && doneB && doneC) {
             *(u8*)(p + 0x76) = 1;

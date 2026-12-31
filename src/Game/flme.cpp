@@ -537,5 +537,6 @@ extern "C" void fn_8015EA2C(char* actor) {
     }
 }
 
+// MWCC emits __sinit_flme_cpp to initialize the nine shared JAS pools and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 #include "JSystem/JMath/JMath.h"

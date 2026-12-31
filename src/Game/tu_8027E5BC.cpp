@@ -101,8 +101,8 @@ s32 Player_GetFacingByIndex(s32);
 s32 Player_GetDirectionByIndex(s32);
 extern u32 lbl_8046C0B8[];
 extern u32 lbl_8046C0C8[];
-bool fn_80245FEC(char*);
-bool fn_80245DB0(char*);
+bool Player_IsAHeld(char*);
+bool Player_IsATriggered(char*);
 bool Player_RequestState(char*, s32);
 void fn_802416FC(char*, s32);
 void fn_8024BAEC(char*);
@@ -147,7 +147,7 @@ extern const f32 kPlayerEpsilonScale, kPlayerWalkSpeedBoost;
 extern const f32 lbl_80540388, lbl_8054038C, lbl_80540390, lbl_80540394, lbl_8054039C;
 extern const JGeometry::TVec3<f32> lbl_8046BED8[];
 bool Player_IsActionTriggered(char*);
-bool fn_80244FFC(char*);
+bool Player_IsActionHeld(char*);
 f32 fn_80246F28(char*);
 u8 Player_GetField_0xce8(char* p);
 void Player_GetFormationTarget(char*, f32*);
@@ -457,7 +457,7 @@ finish:
 }
 #pragma opt_propagation reset
 void fn_8027F16C(char* p) {
-    if (!Player_IsLinked(p) && !fn_80245FEC(p) && U8(p, 0x1201) != 1)
+    if (!Player_IsLinked(p) && !Player_IsAHeld(p) && U8(p, 0x1201) != 1)
         fn_802416FC(p, 0x180);
 }
 
@@ -810,7 +810,7 @@ extern "C" void fn_80280074(char* player) {
         }
         // Slow down to a speed that depends on the stroke button and the stick
         speed = PSVECMag((Vec*)(player + SWIM_VELOCITY));
-        if (fn_80244FFC(player)) {
+        if (Player_IsActionHeld(player)) {
             speed -= lbl_8054038C;
             if (speed < 1.2f) speed = 1.2f;
         } else if (fn_80246F28(player) > kPlayerZero) {
@@ -909,7 +909,7 @@ void fn_802804E0(char* player) {
         if (Player_IsActionTriggered(player)) {
             U8(player, 0x3ff) = 1;
             PlayPlayerSound(player, 0x20039);
-        } else if (fn_80244FFC(player)) {
+        } else if (Player_IsActionHeld(player)) {
             speed -= lbl_8054038C;
             if (speed < 1.2f) {
                 speed = 1.2f;
@@ -1425,13 +1425,13 @@ void Player_UpdateDash(char* player) {
 }
 
 extern const f32 lbl_8046BE78[];
-u8 fn_80240670(char*);
+u8 Player_ShouldResolveLink(char*);
 void* Player_IsButtonHeld(char*, s32);
 s32 Player_GetFacingByIndex(s32);
 s32 Player_GetLinkTargetIndex(char*);
 void fn_80281D50(char* p) {
     U8(p, 0x458) = 0;
-    if ((u8)fn_80240670(p)) {
+    if ((u8)Player_ShouldResolveLink(p)) {
         s32 idx = Player_GetFacingByIndex(Player_GetLinkTargetIndex(p));
         S32(p, 0x3dc) = idx;
         S32(p, 0x3e8) = idx;
@@ -1714,7 +1714,7 @@ void fn_80282958(char* p) {
         F32(p, 0xc) -= lbl_80540368;
     }
     F32(p, 0x10) = kPlayerZero;
-    if (fn_80245DB0(p) || U8(p, 0xd90) == 1) {
+    if (Player_IsATriggered(p) || U8(p, 0xd90) == 1) {
         U8(p, 0x124d) = 0;
         if (Player_RequestState(p, 0x4d)) {
             if (actor != NULL) fn_80107360(actor);
@@ -1851,7 +1851,7 @@ void fn_80282E6C(char* p) {
         S32(p, 0xbe4) = 0x258;
         U8(p, 0xbe8) = 1;
     }
-    if (!fn_80240670(p) && S32(p, 0x1248) != 0xf && S32(p, 0x1248) != 0x10) {
+    if (!Player_ShouldResolveLink(p) && S32(p, 0x1248) != 0xf && S32(p, 0x1248) != 0x10) {
         if (S32(p, 0x1248) == 0x27) {
             S32(p, 0xd28) = 0;
         } else {
@@ -1912,7 +1912,7 @@ void fn_80282FE0(char* this_) {
     if (U8(p, 0x3f8) >= 0x18) {
         U8(p, 0x3f8) = 0;
     }
-    if (fn_80240670(p)) {
+    if (Player_ShouldResolveLink(p)) {
         if (S32(p, 0xbe0) > 0) {
             S32(p, 0xbe0) -= 1;
         }
@@ -2317,7 +2317,7 @@ void Player_UpdateLeapFall(char* player) {
     }
 }
 
-void fn_8028414C(char* p) {
+void Player_InitJumpToTarget(char* p) {
     U8(p, 0x458) = 0;
     U8(p, 0xce8) = 1;
     if (!U8(p, 0x43f)) {
@@ -2513,7 +2513,7 @@ extern "C" s32 Player_GetPushedActorHandle(char*);
 extern "C" s32 Player_RecordRoomRectHit(char*, f32*, s32);
 extern "C" bool fn_8024F63C(char*);
 extern "C" s32 fn_8024FF6C(char*);
-extern "C" bool fn_802456FC(char*);
+extern "C" bool Player_IsRHeld(char*);
 extern "C" bool fn_8024FEFC(char*);
 extern "C" s32 Player_CheckPadButtons(char*, s32);
 // Check both sides of the player, follow the grabbed actor, and advance the movement animation.
@@ -2569,9 +2569,9 @@ void fn_80284978(char* player) {
             if (PSVECMag(&rearActorDelta) >= lbl_805403B8) {
                 movedWithActor = true;
                 VEC(player, 0x8).add(VEC(actor, 0x3c));
-            } else if (!fn_802456FC(player)) {
+            } else if (!Player_IsRHeld(player)) {
                 Player_RequestState(player, 0);
-            } else if (fn_802456FC(player)) {
+            } else if (Player_IsRHeld(player)) {
                 s32* directionMasks = modeTable->ids;
                 directionMasks += S32(player, 0x3dc);
                 if ((u32)Player_CheckPadButtons(player, *directionMasks) != 0) {
@@ -2580,7 +2580,7 @@ void fn_80284978(char* player) {
             }
         } else {
             S32(player, 0xda4) = -1;
-            if (fn_802456FC(player)) {
+            if (Player_IsRHeld(player)) {
                 s32* directionMasks = modeTable->ids;
                 directionMasks += S32(player, 0x3dc);
                 if ((u32)Player_CheckPadButtons(player, *directionMasks) != 0) {
@@ -2588,9 +2588,9 @@ void fn_80284978(char* player) {
                 }
             }
         }
-    } else if (!fn_802456FC(player)) {
+    } else if (!Player_IsRHeld(player)) {
         Player_RequestState(player, 0);
-    } else if (fn_802456FC(player)) {
+    } else if (Player_IsRHeld(player)) {
         s32* directionMasks = modeTable->ids;
         directionMasks += S32(player, 0x3dc);
         if ((u32)Player_CheckPadButtons(player, *directionMasks) != 0) {
@@ -2693,7 +2693,7 @@ void Player_UpdatePushMove(char* player) {
         }
     }
 
-    if (fn_802456FC(player) && !Player_IsPressingFacingDir(player)) {
+    if (Player_IsRHeld(player) && !Player_IsPressingFacingDir(player)) {
         Player_RequestState(player, PUSH_STATE_GRAB);
     } else {
         Player_RequestState(player, PUSH_STATE_PUSH);

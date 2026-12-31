@@ -2,6 +2,7 @@
 
 #include "types.h"
 #include "Game/ItemBase.h"
+#include "Game/CutsceneEffects.h"
 #include "PowerPC_EABI_Support/Runtime/MWCPlusPlusLib.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "dolphin/mtx.h"
@@ -19,7 +20,7 @@ extern "C" void PlayerMgr_OfferInteraction(s32,s32,s32,s32,s32);
 extern u32 lbl_80474C68[];
 extern "C" u8 fn_8038BD08(s32,u32,s32,void*,s32);
 extern "C" void DemoState_PauseClock(void*);
-extern "C" u8 Msg_StepMessageWindow(s32);
+extern "C" u8 Talk_PollMessageDone(s32);
 extern "C" void Talk_TryFinish(s32);
 
 
@@ -90,7 +91,7 @@ static Unk8036C300Func lbl_804AE070[2] = {
 extern char lbl_804AE088[];
 extern char lbl_8049CC34[];
 extern "C" void __dt__13Base_8010E074Fv(void* this_, int how);
-extern "C" void fn_8036A65C(void* this_);
+extern "C" void Cutscene_DeleteEmitters(void* this_);
 extern "C" void Actor_PlaySound(void* self, u32 msg, s32 flag);
 extern "C" void fn_8010DF58(void* this_);
 extern "C" void Actor_DrawSprite(void* self, void* tbl, s32 idx, EffArgs* args, s32 n, f32 a, f32 b);
@@ -233,7 +234,7 @@ extern "C" void fn_80368198(Sub8036C0EC* this_) {
             *(u8*)(self + 0x234) = 0;
             *(u8*)(self + 0x236) = 1;
             *(s32*)(self + 0x24c) = 1;
-            fn_8036A65C(this_);
+            Cutscene_DeleteEmitters(this_);
         } else if (*(s32*)(self + 0x274) == 0) {
             *(u8*)(self + 0x270) = 0;
             this_->v24(0x26);
@@ -684,7 +685,7 @@ void Unk8036C300::state1() {
                 ApproachByStep((f32*)(self + 0x284), 0.0f, -0.0002f);
             }
             PlayerMgr_OfferInteraction(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
-            if (Msg_StepMessageWindow(0)) {
+            if (Talk_PollMessageDone(0)) {
                 Talk_TryFinish(0);
                 ((Sub8036C0EC*)this)->v24(25);
                 *(s32*)(self + 0x25c) = 0;
@@ -738,7 +739,7 @@ void Unk8036C300::state1() {
                 fn_8038BD08(0, 0x848, room, &Vec3(pos), 0x62);
             } else if (*(s32*)(self + 0x258) == 49) {
                 PlayerMgr_OfferInteraction(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
-                if (!Msg_StepMessageWindow(0)) {
+                if (!Talk_PollMessageDone(0)) {
                     ++*(s32*)(self + 0x258);
                 } else {
                     Talk_TryFinish(0);
@@ -776,7 +777,7 @@ void Unk8036C300::state1() {
                 }
             } else {
                 PlayerMgr_OfferInteraction(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
-                if (Msg_StepMessageWindow(0)) {
+                if (Talk_PollMessageDone(0)) {
                     Talk_TryFinish(0);
                     ((Sub8036C0EC*)this)->v24(32);
                 }
@@ -794,7 +795,7 @@ void Unk8036C300::state1() {
             break;
         case 34:
             PlayerMgr_OfferInteraction(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
-            if (Msg_StepMessageWindow(0)) {
+            if (Talk_PollMessageDone(0)) {
                 Talk_TryFinish(0);
                 ((Sub8036C0EC*)this)->v24(35);
             }
@@ -816,7 +817,7 @@ void Unk8036C300::state1() {
                 }
             } else {
                 PlayerMgr_OfferInteraction(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
-                if (Msg_StepMessageWindow(0)) {
+                if (Talk_PollMessageDone(0)) {
                     Talk_TryFinish(0);
                     ((Sub8036C0EC*)this)->v24(36);
                 }
@@ -1051,7 +1052,7 @@ void Unk8036C300::state0() {
             }
         } else {
             PlayerMgr_OfferInteraction(0,*(s32*)(self+4),*(s32*)(self+0x198),1,0);
-            if(Msg_StepMessageWindow(0)) {
+            if(Talk_PollMessageDone(0)) {
                 Talk_TryFinish(0);
                 ((Sub8036C0EC*)this)->v24(6);
             }
@@ -1069,7 +1070,7 @@ void Unk8036C300::state0() {
     case 7:
         *(s32*)(self+0x24c)=225;
         PlayerMgr_OfferInteraction(0,*(s32*)(self+4),*(s32*)(self+0x198),1,0);
-        if(Msg_StepMessageWindow(0)) {
+        if(Talk_PollMessageDone(0)) {
             Talk_TryFinish(0);
             ((Sub8036C0EC*)this)->v24(8);
         }
@@ -1095,7 +1096,7 @@ void Unk8036C300::state0() {
         camera.z=lbl_80542C6C;
         if(!(PSVECDistance((Vec*)&v,(Vec*)&camera)>=0.1f)) {
             PlayerMgr_OfferInteraction(0,*(s32*)(self+4),*(s32*)(self+0x198),1,0);
-            if(Msg_StepMessageWindow(0)) {
+            if(Talk_PollMessageDone(0)) {
                 Talk_TryFinish(0);
                 ((Sub8036C0EC*)this)->v24(11);
                 *(s32*)(*(u8**)(self+0x230)+0x238)=6;
@@ -1112,7 +1113,7 @@ void Unk8036C300::state0() {
         *(s32*)(self+0x24c)=225;
         if(!*((u8*)GetDemoState()+1))ApproachByStep((f32*)(self+0x284),0.0f,lbl_80542CA0);
         PlayerMgr_OfferInteraction(0,*(s32*)(self+4),*(s32*)(self+0x198),1,0);
-        if(Msg_StepMessageWindow(0)) {
+        if(Talk_PollMessageDone(0)) {
             Talk_TryFinish(0);
             GetDemoState();
             DemoState_ResumeClock();
@@ -1129,72 +1130,73 @@ void Unk8036C300::state0() {
 #pragma opt_common_subs reset
 extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
-extern "C" void fn_8036A65C(void* this_) {
-    char* p = (char*)this_;
-    s32 i;
+// Delete live cutscene emitters, advancing one pointer at a time across parallel arrays.
+extern "C" void Cutscene_DeleteEmitters(void* cutscene) {
+    char* cursor = (char*)cutscene;
+    s32 slot;
 
-    if (*(u32*)(p + 0x350) != 0) {
-        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)GetParticleSystem() + 0xc), *(void**)(p + 0x350));
-        *(u32*)(p + 0x350) = 0;
+    if (*(u32*)(cursor + 0x350) != 0) {
+        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((CutsceneParticleSystem*)GetParticleSystem())->manager, ((CutsceneEffects*)cursor)->emitters350[0]);
+        *(u32*)(cursor + 0x350) = 0;
     }
-    if (*(u32*)(p + 0x354) != 0) {
-        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)GetParticleSystem() + 0xc), *(void**)(p + 0x354));
-        *(u32*)(p + 0x354) = 0;
+    if (*(u32*)(cursor + 0x354) != 0) {
+        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((CutsceneParticleSystem*)GetParticleSystem())->manager, ((CutsceneEffects*)cursor)->emitters350[1]);
+        *(u32*)(cursor + 0x354) = 0;
     }
-    if (*(u32*)(p + 0x358) != 0) {
-        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)GetParticleSystem() + 0xc), *(void**)(p + 0x358));
-        *(u32*)(p + 0x358) = 0;
+    if (*(u32*)(cursor + 0x358) != 0) {
+        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((CutsceneParticleSystem*)GetParticleSystem())->manager, ((CutsceneEffects*)cursor)->emitters350[2]);
+        *(u32*)(cursor + 0x358) = 0;
     }
-    if (*(u32*)(p + 0x398) != 0) {
-        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)GetParticleSystem() + 0xc), *(void**)(p + 0x398));
-        *(u32*)(p + 0x398) = 0;
+    if (*(u32*)(cursor + 0x398) != 0) {
+        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((CutsceneParticleSystem*)GetParticleSystem())->manager, ((CutsceneEffects*)cursor)->emitter398);
+        *(u32*)(cursor + 0x398) = 0;
     }
 
-    i = 0;
+    slot = 0;
     do {
-        if (*(u32*)(p + 0x35c) != 0) {
-            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)GetParticleSystem() + 0xc), *(void**)(p + 0x35c));
-            *(u32*)(p + 0x35c) = 0;
+        if (*(u32*)(cursor + 0x35c) != 0) {
+            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((CutsceneParticleSystem*)GetParticleSystem())->manager, ((CutsceneEffects*)cursor)->emitters35C[0]);
+            *(u32*)(cursor + 0x35c) = 0;
         }
-        if (i < 2 && *(u32*)(p + 0x3b4) != 0) {
-            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)GetParticleSystem() + 0xc), *(void**)(p + 0x3b4));
-            *(u32*)(p + 0x3b4) = 0;
+        if (slot < 2 && *(u32*)(cursor + 0x3b4) != 0) {
+            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((CutsceneParticleSystem*)GetParticleSystem())->manager, ((CutsceneEffects*)cursor)->emitters3B4[0]);
+            *(u32*)(cursor + 0x3b4) = 0;
         }
-        if (i < 3 && *(u32*)(p + 0x378) != 0) {
-            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)GetParticleSystem() + 0xc), *(void**)(p + 0x378));
-            *(u32*)(p + 0x378) = 0;
+        if (slot < 3 && *(u32*)(cursor + 0x378) != 0) {
+            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((CutsceneParticleSystem*)GetParticleSystem())->manager, ((CutsceneEffects*)cursor)->emitters378[0]);
+            *(u32*)(cursor + 0x378) = 0;
         }
-        if (i < 5) {
-            if (*(u32*)(p + 0x384) != 0) {
-                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)GetParticleSystem() + 0xc), *(void**)(p + 0x384));
-                *(u32*)(p + 0x384) = 0;
+        if (slot < 5) {
+            if (*(u32*)(cursor + 0x384) != 0) {
+                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((CutsceneParticleSystem*)GetParticleSystem())->manager, ((CutsceneEffects*)cursor)->emitters384[0]);
+                *(u32*)(cursor + 0x384) = 0;
             }
-            if (*(u32*)(p + 0x3ec) != 0) {
-                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)GetParticleSystem() + 0xc), *(void**)(p + 0x3ec));
-                *(u32*)(p + 0x3ec) = 0;
+            if (*(u32*)(cursor + 0x3ec) != 0) {
+                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((CutsceneParticleSystem*)GetParticleSystem())->manager, ((CutsceneEffects*)cursor)->emitters3EC[0]);
+                *(u32*)(cursor + 0x3ec) = 0;
             }
-            if (*(u32*)(p + 0x400) != 0) {
-                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)GetParticleSystem() + 0xc), *(void**)(p + 0x400));
-                *(u32*)(p + 0x400) = 0;
-            }
-        }
-        if (i < 6) {
-            if (*(u32*)(p + 0x3bc) != 0) {
-                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)GetParticleSystem() + 0xc), *(void**)(p + 0x3bc));
-                *(u32*)(p + 0x3bc) = 0;
-            }
-            if (*(u32*)(p + 0x3d4) != 0) {
-                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)GetParticleSystem() + 0xc), *(void**)(p + 0x3d4));
-                *(u32*)(p + 0x3d4) = 0;
-            }
-            if (*(u32*)(p + 0x39c) != 0) {
-                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)GetParticleSystem() + 0xc), *(void**)(p + 0x39c));
-                *(u32*)(p + 0x39c) = 0;
+            if (*(u32*)(cursor + 0x400) != 0) {
+                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((CutsceneParticleSystem*)GetParticleSystem())->manager, ((CutsceneEffects*)cursor)->emitters400[0]);
+                *(u32*)(cursor + 0x400) = 0;
             }
         }
-        i++;
-        p += 4;
-    } while (i < 7);
+        if (slot < 6) {
+            if (*(u32*)(cursor + 0x3bc) != 0) {
+                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((CutsceneParticleSystem*)GetParticleSystem())->manager, ((CutsceneEffects*)cursor)->emitters3BC[0]);
+                *(u32*)(cursor + 0x3bc) = 0;
+            }
+            if (*(u32*)(cursor + 0x3d4) != 0) {
+                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((CutsceneParticleSystem*)GetParticleSystem())->manager, ((CutsceneEffects*)cursor)->emitters3D4[0]);
+                *(u32*)(cursor + 0x3d4) = 0;
+            }
+            if (*(u32*)(cursor + 0x39c) != 0) {
+                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(((CutsceneParticleSystem*)GetParticleSystem())->manager, ((CutsceneEffects*)cursor)->emitters39C[0]);
+                *(u32*)(cursor + 0x39c) = 0;
+            }
+        }
+        slot++;
+        cursor += 4;
+    } while (slot < 7);
 }
 
 extern "C" void fn_8036A894(void* this_) {
@@ -1568,7 +1570,7 @@ extern "C" void fn_8036B03C(void* this_, s32 state) {
             s32 angle = ((s32 (*)(s32))fn_8023CBC0)(i);
             ((void (*)(s32, void*, u16, s32, s32, s32, s32))SetPlayerPoseAtPosition)(i, &playerPos, angle, 255, -128, -128, 1);
         }
-        fn_8036A65C(self);
+        Cutscene_DeleteEmitters(self);
         playerPos.x = *(f32*)(self + 0x24);
         playerPos.y = *(f32*)(self + 0x28);
         playerPos.z = *(f32*)(self + 0x2c);
@@ -1647,7 +1649,7 @@ extern "C" void fn_8036B03C(void* this_, s32 state) {
     case 28:
         *(s32*)(self + 0x24c) = 1;
         fn_80119998(getInstance__10ScreenFadeFv(), 180, 0, 0, 0, 1, 0, 0);
-        fn_8036A65C(self);
+        Cutscene_DeleteEmitters(self);
         *(Vec3*)(self + 0xc) += Vec3(0.0f, 16.0f, 0.0f);
         *(s32*)(self + 0x258) = 180;
         for (s32 i = 0; i < 5; i++) {
@@ -1835,7 +1837,7 @@ extern "C" void GoalActor8036_init(void* this_) {
     extern void detach__5ActorFv(void* p);
     extern void AnmSeqCtrl_SetSequenceTable(void* anim, void* res, s32 b);
     extern void AnmSeqCtrl_SetSeq(void* anim, s32 seq, s32 mode, s32 c);
-    extern void fn_801D1F14(void* anim, f32 frame);
+    extern void AnmSeqCtrl_SetFrame(void* anim, f32 frame);
     extern void fn_802D7440(void* areaMgr, s32 a);
     extern void* GetAreaManager(void);
     extern char lbl_8053A1C0;
@@ -1885,7 +1887,7 @@ extern "C" void GoalActor8036_init(void* this_) {
         AnmSeqCtrl_SetSeq(self + 0x318, 1, 2, 0);
         break;
     }
-    fn_801D1F14(self + 0x318, 0.0f);
+    AnmSeqCtrl_SetFrame(self + 0x318, 0.0f);
     *(f32*)(self + 0x10) -= 32.0f;
     Local::spawnAll(self, corners);
     fn_802D7440(GetAreaManager(), 0);
@@ -1915,7 +1917,7 @@ extern "C" void* fn_8036C69C(void* this_, short how) {
             sub->v0(1);
         }
         *(void**)((char*)this_ + 0x314) = 0;
-        fn_8036A65C(this_);
+        Cutscene_DeleteEmitters(this_);
         if ((s32)this_ + 0x318 != 0) {
             if ((s32)this_ + 0x33c != 0) {
                 *(void**)((char*)this_ + 0x33c) = (void*)lbl_8049CC34;

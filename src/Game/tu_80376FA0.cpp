@@ -18,7 +18,7 @@ extern "C" void UpdateEmitterPosition(u32 h, Vec* pos, s32 a, s32 b, s32 c);
 extern "C" void Actor_PlaySound(u8* self, u32 a, s32 b);
 extern "C" void* GetAreaManager(void);
 extern "C" void AreaManager_SetActorFlag(void* a, void* b, u8 c);
-extern "C" void fn_802A3948(void* mgr, void* pos, s32 player, u32 room, s32 id);
+extern "C" void Map_SetTileAndSetFlagAtPosition(void* mgr, void* pos, s32 player, u32 room, s32 id);
 extern "C" void* lbl_8053AC98;
 extern "C" f32 lbl_80475178[];
 extern "C" const Vec lbl_80475148[4];
@@ -85,7 +85,7 @@ static inline void movingBlockDrawGrid(u8* self, Vec& tmp, s32& i, s32& j, const
         offset = lbl_80475178;
         for (j = 0; j < 4; j++, offset++) {
             tmp.y = y + *offset;
-            fn_802A3948(lbl_8053AC98, &tmp, 0, *(u32*)(self + 4), 0);
+            Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, &tmp, 0, *(u32*)(self + 4), 0);
         }
         x += 16.0f;
     }
@@ -274,7 +274,7 @@ extern "C" void fn_803771AC(u8* this_) {
 }
 
 extern "C" int Actor_ApplySavedPush(f32* this_, s32 a, void* c);
-extern "C" void fn_802A3948(void* mgr, void* pos, s32 player, u32 room, s32 id);
+extern "C" void Map_SetTileAndSetFlagAtPosition(void* mgr, void* pos, s32 player, u32 room, s32 id);
 extern "C" void* lbl_8053AC98;
 extern "C" f32 lbl_80475178[];
 #pragma opt_lifetimes reset
@@ -304,7 +304,7 @@ extern "C" void fn_80377A38(u8* this_) {
                 f32* offset = lbl_80475178;
                 for (j = 0; j < 4; j++, offset++) {
                     pos.y = y + *offset;
-                    fn_802A3948(lbl_8053AC98, &pos, 0, *(u32*)(this_ + 4), 0);
+                    Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, &pos, 0, *(u32*)(this_ + 4), 0);
                 }
                 x += 16.0f;
             }

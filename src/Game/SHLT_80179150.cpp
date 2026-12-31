@@ -67,7 +67,7 @@ extern "C" void* gSoundMgr;
 extern "C" void* gGameContext;
 extern "C" u8 fn_800FE3EC(void*,s32,JGeometry::TVec3<f32>,s32);
 extern "C" s32 fn_800FE21C(void*,u8);
-extern "C" u8 fn_800FD894(void*,s32,u8*,s32);
+extern "C" u8 Rail_CollectNodeIndicesByRoom(void*,s32,u8*,s32);
 extern "C" JGeometry::TVec3<f32> Rail_GetArcStep(void*,JGeometry::TVec3<f32>,s32,s32,u8);
 extern "C" void Actor_FindNearestPlayer(void*,s32,void*,void*,f32*,s32*,s32,s32);
 extern "C" void PlayMenuSound(void*,s32,s32);
@@ -81,7 +81,7 @@ extern "C" void* SpawnParticleEffect(s32,void*,u32,f32,s32,s32,s32,s32,s32);
 extern "C" void Actor_PlaySound(void*,u32,s32);
 extern "C" void* GetAreaManager();
 extern "C" void AreaManager_SetDestination(void*,s32,s32);
-extern "C" void fn_80136798(void*,s32,s32);
+extern "C" void GameContext_RequestStateChange(void*,s32,s32);
 extern "C" u8 fn_8022B7C4(s32);
 extern "C" void Sound_StopBgm(void*,s32);
 #pragma opt_propagation off
@@ -105,7 +105,7 @@ extern "C" void fn_80179388(Actor* this_) {
   if(fn_800FE3EC(p+0x230,(*(s32*)(p+0x334)),*(JGeometry::TVec3<f32>*)(p+0xc),(*(s32*)(p+0x4)))){
    (*(s32*)(p+0x338))=fn_800FE21C(p+0x230,0xff); (*(s32*)(p+0x338))*=60;
    if((*(s32*)(p+0x338))==0)(*(s32*)(p+0x338))=3;
-   (*(s32*)(p+0x33c))=fn_800FD894(p+0x230,(*(s32*)(p+0x4)),points,32);
+   (*(s32*)(p+0x33c))=Rail_CollectNodeIndicesByRoom(p+0x230,(*(s32*)(p+0x4)),points,32);
    (*(s32*)(p+0x314))=0;(*(s32*)(p+0x318))=0;(*(s32*)(p+0x2f8))=3;(*(s32*)(p+0x2fc))=(*(s32*)(p+0x2f8));
   }else break;
  case 3:
@@ -114,7 +114,7 @@ extern "C" void fn_80179388(Actor* this_) {
   if((*(s32*)(p+0x314))>(*(s32*)(p+0x338))) {
    (*(s32*)(p+0x314))=0;(*(s32*)(p+0x318))++;
    if((*(s32*)(p+0x318))>=(*(s32*)(p+0x33c)))(*(s32*)(p+0x318))=0;
-   fn_800FD894(p+0x230,(*(s32*)(p+0x4)),points,32);
+   Rail_CollectNodeIndicesByRoom(p+0x230,(*(s32*)(p+0x4)),points,32);
    u8 point=points[(*(s32*)(p+0x318))]; if(point<(*(u8*)(p+0x232))) (*(u8*)(p+0x233))=point;
    (*(f32*)(p+0x358))=(*(f32*)(p+0xc));(*(f32*)(p+0x35c))=(*(f32*)(p+0x10));(*(f32*)(p+0x360))=(*(f32*)(p+0x14));
   }
@@ -154,7 +154,7 @@ extern "C" void fn_80179388(Actor* this_) {
       }
       Actor_PlaySound(this_,0x50067,0);
      } else {
-      AreaManager_SetDestination(GetAreaManager(),(*(s32*)(p+0x32c)),(*(s32*)(p+0x330)));fn_80136798(gGameContext,14,0);
+      AreaManager_SetDestination(GetAreaManager(),(*(s32*)(p+0x32c)),(*(s32*)(p+0x330)));GameContext_RequestStateChange(gGameContext,14,0);
      }
      (*(s32*)(p+0x310))=0;
     }

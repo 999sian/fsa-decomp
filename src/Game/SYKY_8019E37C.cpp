@@ -42,7 +42,7 @@ extern const f32 lbl_8053E4A8;
 extern void* gSoundMgr;
 extern "C" void Actor_DrawSobSprite(void* p, f32 a, f32 b, const char* s, s32 x, s32 y, s32 z, s32 w, s32 v);
 extern "C" u8 fn_8022F478(s32 i);
-extern "C" s32 fn_8022F340(u32 p);
+extern "C" s32 GetLinkedOrOwnPlayerIndex(u32 p);
 extern "C" void Syky_DrawRotatedSprite(u8* p);
 extern "C" void fn_8019E7A4(u8* p);
 extern "C" void Actor_DrawSprite(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
@@ -73,7 +73,7 @@ extern void* gHud;
 extern "C" s32 fn_801A6108(s32 handle, JGeometry::TBox2<f32>* box, JGeometry::TVec2<f32>* ofs);
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, s32 room, void* pos, s32 flags, s32 c, s32 d);
-extern "C" s32 fn_8023AE34(JGeometry::TBox2<f32>* box, s32 room, JGeometry::TVec2<f32>* out);
+extern "C" s32 FindPlayerArrowTouchingBox(JGeometry::TBox2<f32>* box, s32 room, JGeometry::TVec2<f32>* out);
 extern "C" void fn_8043D874(void* mgr, s32 idx, s32 id, s32 flag);
 extern "C" void Actor_PlayJingle(void* this_, s32 a);
 extern "C" void fn_8019F3AC(u8* p);
@@ -136,7 +136,7 @@ extern "C" void fn_8019E37C(u8* p) {
         if (p[0x28c] != 0) {
             for (i = 0; i < 4; i++) {
                 if (!fn_8022F478(i)) {
-                    s32 idx = fn_8022F340(i);
+                    s32 idx = GetLinkedOrOwnPlayerIndex(i);
                     ((SykyAfState*)lbl_8053AF10)->flags |= (u8)(1 << idx);
                     ((SykyAfState*)lbl_8053AF10)->setCount(idx, 10 - gShotCounts[idx]);
                 }
@@ -358,7 +358,7 @@ extern "C" void fn_8019EE74(u8* actor) {
         }
         if (*(s32*)(arrow + 0x240) == 0 && fn_801A6108(*(s32*)(arrow + 0x198), &hitBox, &contactPosition)) {
             *(s32*)(arrow + 0xb0) = 7;
-            *(s32*)(arrow + 0x248) = fn_8023AE34(&hitBox, *(s32*)(arrow + 0x4), &contactPosition);
+            *(s32*)(arrow + 0x248) = FindPlayerArrowTouchingBox(&hitBox, *(s32*)(arrow + 0x4), &contactPosition);
             if (*(s32*)(arrow + 0x268) == 1) {
                 fn_8043D874(gHud, *(s32*)(arrow + 0x248), 0x12c, 0);
                 randomMultiplier = 0x19660d;
@@ -432,11 +432,11 @@ extern "C" s32 Talk_GetRequestingPlayer(s32);
 extern "C" u8 fn_802300EC(s32);
 extern "C" u8 Msg_OpenMessage(s32,s32,s32,s32,void*,s32);
 extern "C" void Actor_GetNearestTargetablePlayerDir(void*,void*,f32*,s32);
-extern "C" u8 Msg_StepMessageWindow(s32);
+extern "C" u8 Talk_PollMessageDone(s32);
 extern "C" s32 fn_8037EFB4(s32);
 extern "C" void fn_8038470C(s32,s32);
 extern "C" u8 Talk_IsFinished(s32,s32);
-extern "C" void fn_80230534(s32);
+extern "C" void Players_SetAllHoldMode(s32);
 extern "C" void Sound_StartBgm(void*,s32,s32,s32);
 extern "C" void fn_8022B194();
 extern "C" u8 Player_IsEnabled(s32);
@@ -447,7 +447,7 @@ extern "C" s32 fn_801F68E0(void*);
 extern "C" void fn_80230C6C(s32);
 extern "C" u8* ActorPool_GetByHandle(void*,s32);
 extern "C" void PlayerMgr_OfferInteraction(s32,s32,s32,s32,s32);
-extern "C" u8 fn_80384C58(s32,s32);
+extern "C" u8 Talk_TryEndInteraction(s32,s32);
 extern "C" void fn_801F6884(void*);
 extern const s32 lbl_804A2B08[];
 extern const f32 lbl_8053E4BC;
@@ -550,7 +550,7 @@ extern "C" void fn_8019F3AC(u8* p) {
  }break;
  case 1:
    Players_OfferInteractionInArea(&box,(*(s32*)(p+4)),(*(s32*)(p+0x198)),1,0);
-   if(Msg_StepMessageWindow((*(s32*)(p+0x250)))){
+   if(Talk_PollMessageDone((*(s32*)(p+0x250)))){
      switch(fn_8037EFB4((*(s32*)(p+0x250)))){
        case 0:fn_8038470C((*(s32*)(p+0x250)),0x335);(*(s32*)(p+0x230))=2;break;
        case 1:fn_8038470C((*(s32*)(p+0x250)),0x336);(*(s32*)(p+0x230))=8;break;
@@ -559,7 +559,7 @@ extern "C" void fn_8019F3AC(u8* p) {
  case 2:
    Players_OfferInteractionInArea(&box,(*(s32*)(p+4)),(*(s32*)(p+0x198)),1,0);
    if(Talk_IsFinished((*(s32*)(p+0x250)),(*(s32*)(p+0x198)))){
-     fn_80230534(0);Actor_PlayJingle(p,0x3a);
+     Players_SetAllHoldMode(0);Actor_PlayJingle(p,0x3a);
      Sound_StartBgm(gSoundMgr,0x1000007,1,0);fn_8022B194();
      (*(s32*)(p+0x98))=2;(*(s32*)(p+0x24c))=0;(*(s32*)(p+0x250))=0;(*(s32*)(p+0x254))=0;(*(s32*)(p+0x258))=0;(*(s32*)(p+0x25c))=0;(*(s32*)(p+0x260))=0;
      (*(s32*)(p+0x23c))=120;(*(s32*)(p+0x240))=0;(*(s32*)(p+0x244))=0;
@@ -596,7 +596,7 @@ extern "C" void fn_8019F3AC(u8* p) {
      }
    }
    for(i=0,count=0;i<4;i++){
-     if(gShotCounts[fn_8022F340(i)]>=10)lbl_8053ABB8[i]=1;
+     if(gShotCounts[GetLinkedOrOwnPlayerIndex(i)]>=10)lbl_8053ABB8[i]=1;
      if(lbl_8053ABB8[i]==1 || IsPlayerLinked(i))count++;
    }
    if(count>=4){
@@ -647,7 +647,7 @@ extern "C" void fn_8019F3AC(u8* p) {
    }break;
  case 5:
    PlayerMgr_OfferInteraction((*(s32*)(p+0x2ac)),GetPlayerRoom((*(s32*)(p+0x2ac))),(*(s32*)(p+0x198)),0,0);
-   if(Msg_StepMessageWindow((*(s32*)(p+0x2ac))) && fn_80384C58((*(s32*)(p+0x2ac)),(*(s32*)(p+0x198)))){
+   if(Talk_PollMessageDone((*(s32*)(p+0x2ac))) && Talk_TryEndInteraction((*(s32*)(p+0x2ac)),(*(s32*)(p+0x198)))){
      fn_801F6884(GetActorPool());
      sykyRestorePlayers((SykySavedPlayers*)p);
      fn_80138B7C(gGameContext);((Actor*)p)->v10(0xff,1);fn_8022B17C();(*(s32*)(p+0x230))=6;

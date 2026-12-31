@@ -789,4 +789,5 @@ extern "C" void Ttat_DrawIndexedTexture(void* actor) {
     Actor_DrawTexture(actor, texture, &options, sTtatZero, sTtatZero, sTtatZero, -1);
 }
 
+// Initialize the nine shared JAudio memory pools once and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

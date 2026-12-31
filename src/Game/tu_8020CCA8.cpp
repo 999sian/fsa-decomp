@@ -19,7 +19,7 @@ extern "C" void Actor_PlaySound(void* a, u32 code, u32 z);
 extern "C" u8* SpawnParticleEffect(int owner, const void* pos, f32 scale, int id, int a, int b, int c, int d, int e);
 
 extern "C" bool fn_801E1D9C();
-extern "C" u8 fn_801E1D7C(u8* o);
+extern "C" u8 Thnk_CanHitPlayers(u8* o);
 extern "C" void Actor_DrawShadow(s32 idx, f32* pos, u8* p3, u32 mask, u8* p5, u32 p6, u8* p7);
 extern "C" void Actor_DrawSpriteShadow(u8* a, s32 b, f32* v, u8* rec);
 extern "C" void Area_GbaToTvPos(f32* a, f32* b);
@@ -72,7 +72,7 @@ extern "C" void Enemy8020_DrawSprite(u8* actor) {
         }
         shadowMask = 7;
         frame = *(s32*)(self + 0x280) + 0xc0;
-        if (fn_801E1D7C(self) != 0 && getMapCellType(self + 0xc, *(u32*)(self + 4)) == 0x39) {
+        if (Thnk_CanHitPlayers(self) != 0 && getMapCellType(self + 0xc, *(u32*)(self + 4)) == 0x39) {
             shadowMask = 0;
         }
         if (*(u32*)(self + 0x138) == 0) {

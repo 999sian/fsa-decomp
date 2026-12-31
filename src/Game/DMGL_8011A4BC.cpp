@@ -1,4 +1,5 @@
 #include "types.h"
+// MWCC generates __sinit_DMGL_8011A4BC_cpp here to initialize the shared JAS pools and register their destructors.
 #include "Game/SinitPoolChain.h"
 #include "JSystem/JGeometry/Box.h"
 #include "Game/DMGL.h"
@@ -42,7 +43,7 @@ extern "C" void fn_8010DF58();
 extern "C" void fn_8010DF98();
 extern "C" void AnmSeqCtrl_SetSequenceTable(void* p, u32 a, u32 b);
 extern "C" void AnmSeqCtrl_SetSeq(void* p, u32 a, u32 b, u32 c);
-extern "C" void fn_801D1F14(void* p, f32 f);
+extern "C" void AnmSeqCtrl_SetFrame(void* p, f32 f);
 extern "C" void* GetAreaManager();
 extern "C" void fn_802D7440(void* p, u32 a);
 extern "C" void __dt__13Base_8010E074Fv(void* p, int how);
@@ -266,7 +267,7 @@ extern "C" void fn_8011AF9C(u8* param_1) {
     *(u32*)(param_1 + 0x23c) = (*(u32*)(param_1 + 0x90) >> 4) & 0xf;
     AnmSeqCtrl_SetSequenceTable(param_1 + DMGL_ANIM, (u32)&lbl_80539F18, 1);
     AnmSeqCtrl_SetSeq(param_1 + DMGL_ANIM, 0, 2, 0);
-    fn_801D1F14(param_1 + DMGL_ANIM, lbl_8053C7D0);
+    AnmSeqCtrl_SetFrame(param_1 + DMGL_ANIM, lbl_8053C7D0);
     void* result = GetAreaManager();
     fn_802D7440(result, 0);
 }

@@ -39,7 +39,7 @@ extern "C" u8 Actor_ResolveTerrainCollision(void*, void*, u8);
 extern "C" u8 Actor_HitOverlappingPlayers(void*, s32, s32, s32);
 extern "C" u8 Player_IsEnabled(s32);
 extern "C" s32 GetPlayerRoom(s32);
-extern "C" u8 fn_80230188(s32);
+extern "C" u8 Players_GetField_0x454(s32);
 extern "C" u8 Player_IsGrabbed(s32);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern "C" u8 Actor_SweepTerrainCollision(void*, s32, void*, void*, void*, f32*, f32*, s32);
@@ -91,7 +91,7 @@ extern "C" void fn_80143914(u8* actorBytes) {
             if (!Player_IsEnabled(i)) continue;
             enemyRoom = (s32)enemy->mRoom;
             if (enemyRoom != GetPlayerRoom(i)) continue;
-            if (fn_80230188(i)) continue;
+            if (Players_GetField_0x454(i)) continue;
             if (Player_IsGrabbed(i)) continue;
             if (!((f32)__fabs(GetPlayerPosition(i)->x - enemy->mPos.x) < 200.0f)) continue;
             if (!((f32)__fabs(GetPlayerPosition(i)->y - enemy->mPos.y) < 40.0f)) continue;
@@ -155,6 +155,6 @@ extern "C" void fn_80143DD8(u8* this_) {
     *(s32*)(this_ + 0x230) = 0;
 }
 
-void __sinit_PEAC_80143874_cpp(void) {
-}
+// MWCC initializes the shared JAudio memory pools once and registers their destructors.
+void __sinit_PEAC_80143874_cpp(void) {}
 

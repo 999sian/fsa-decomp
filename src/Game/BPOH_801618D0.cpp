@@ -162,7 +162,7 @@ static inline f32 bpohRand() {
     return gGameContext->randf();
 }
 extern const float lbl_8053D6C0;
-extern "C" u8 fn_8030C2A8(void*, void*);
+extern "C" u8 Camera_IsPointInsideInsetViewport(void*, void*);
 extern char* gGraphicsMgr;
 static inline bool bpohInView(f32 x0, f32 y0, f32 x1, f32 y1) {
     BpohVec a;
@@ -172,11 +172,11 @@ static inline bool bpohInView(f32 x0, f32 y0, f32 x1, f32 y1) {
     a.x = x0;
     a.y = y0;
     a.z = lbl_8053D6C0;
-    if (fn_8030C2A8(cam, &a)) {
+    if (Camera_IsPointInsideInsetViewport(cam, &a)) {
         b.x = x1;
         b.y = y1;
         b.z = lbl_8053D6C0;
-        if (fn_8030C2A8(cam, &b)) {
+        if (Camera_IsPointInsideInsetViewport(cam, &b)) {
             inside = true;
         }
     }
@@ -189,11 +189,11 @@ static inline bool bpohInView(void* cam, f32 x0, f32 y0, f32 x1, f32 y1) {
     a.x = x0;
     a.y = y0;
     a.z = lbl_8053D6C0;
-    if (fn_8030C2A8(cam, &a)) {
+    if (Camera_IsPointInsideInsetViewport(cam, &a)) {
         b.x = x1;
         b.y = y1;
         b.z = lbl_8053D6C0;
-        if (fn_8030C2A8(cam, &b)) {
+        if (Camera_IsPointInsideInsetViewport(cam, &b)) {
             inside = true;
         }
     }
@@ -201,7 +201,7 @@ static inline bool bpohInView(void* cam, f32 x0, f32 y0, f32 x1, f32 y1) {
 }
 
 extern "C" void Camera_AddFocusPoint(void*, void*);
-extern "C" u8 fn_8030C2A8(void*, void*);
+extern "C" u8 Camera_IsPointInsideInsetViewport(void*, void*);
 extern "C" void* SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void UpdateEmitterPosition(void* h, void* pos, s32 a, s32 b, s32 c);
 extern "C" void* GetActorPool(void);
@@ -1031,5 +1031,6 @@ extern "C" void* fn_80164118(char* this_, s16 freeFlag) {
     return this_;
 }
 
+// SinitPoolChain.h makes MWCC initialize the nine shared JAS pools once and register their destructors.
 void __sinit_BPOH_801618D0_cpp(void) {}
 

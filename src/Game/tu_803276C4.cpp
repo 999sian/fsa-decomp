@@ -87,7 +87,7 @@ extern "C" void Osin_Draw(Osin* osin) {
 
 extern "C" void SpawnParticleEffect(void* a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h, f32 scale = 1.0f);
 extern "C" void Actor_PlaySound(void* a, s32 b, s32 c);
-extern "C" u8 fn_80230188(s32);
+extern "C" u8 Players_GetField_0x454(s32);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32);
 extern "C" s32 Player_GetFacingByIndex(s32);
 extern "C" void SetPlayerPoseAtPosition(s32,void*,s32,s32,s32,s32,s32);
@@ -109,7 +109,7 @@ extern "C" u8 fn_802DCD0C(void*);
 extern "C" u8 fn_80233EDC(s32);
 extern "C" void fn_80230AD4(s32);
 extern "C" void fn_802D9FE8(void*,s32,s32);
-extern "C" void fn_80136798(void*,s32,s32);
+extern "C" void GameContext_RequestStateChange(void*,s32,s32);
 extern "C" void fn_80230224(s32,s32);
 extern "C" void fn_80231368();
 extern const f32 lbl_80541C68;
@@ -154,7 +154,7 @@ extern "C" void fn_803279D0(Osin* p) {
     *(JGeometry::TVec3<f32>*)&p->field_0C+=*(JGeometry::TVec3<f32>*)&p->field_3C;
     if(p->field_94==2 || p->field_94==3) {
         for(s32 i=3;i>=0;i--) {
-            if(fn_80230188(i) && p->moving==1) {
+            if(Players_GetField_0x454(i) && p->moving==1) {
                 JGeometry::TVec3<f32> pos(*GetPlayerPosition(i));
                 pos+=*(JGeometry::TVec3<f32>*)&p->field_3C;
                 SetPlayerPoseAtPosition(i,&pos,Player_GetFacingByIndex(i)+60,0xff,-128,-128,1);
@@ -255,7 +255,7 @@ extern "C" void fn_803279D0(Osin* p) {
                     area = OSIN_S32(GetAreaManager(),0x18);
                     void* mgr = GetAreaManager();
                     fn_802D9FE8(GetAreaManager(),OSIN_S32(mgr,0x14)+1,area);
-                    fn_80136798(gGameContext,17,0);
+                    GameContext_RequestStateChange(gGameContext,17,0);
                 }
             } else if(p->field_94==3) {
                 void* bounds=GetAreaManager();
@@ -263,7 +263,7 @@ extern "C" void fn_803279D0(Osin* p) {
                     area=OSIN_S32(GetAreaManager(),0x18);
                     void* mgr=GetAreaManager();
                     fn_802D9FE8(GetAreaManager(),OSIN_S32(mgr,0x14)-1,area);
-                    fn_80136798(gGameContext,17,0);
+                    GameContext_RequestStateChange(gGameContext,17,0);
                 }
             }
             if(blocked || p->timer==0) {

@@ -174,62 +174,64 @@ extern "C" u8 fn_80207004(u8* p) {
     return ret;
 }
 
-extern "C" void fn_801F317C(void* p, void* box);
-extern "C" s32 fn_8023AE34(void* box, s32 room, void* info);
+extern "C" void Actor_GetProjectedBox70(void* p, void* box);
+extern "C" s32 FindPlayerArrowTouchingBox(void* box, s32 room, void* info);
 extern "C" s32 fn_8023AA18(void* box, s32 room, void* info);
 extern "C" s32 FindPlayerTouchingBox(void* box, s32 room, void* info);
-extern "C" s32 fn_8023AD54(void* box, s32 room, void* info);
-extern "C" u8 fn_801CC820(s32 idx, JGeometry::TVec3f* off);
-extern "C" u8 fn_801CC538(s32 idx, void* info, JGeometry::TVec3f* out, s32* id);
-extern "C" void fn_801CC640(s32 idx, s32* id, JGeometry::TVec3f* off);
+extern "C" s32 FindPlayerPcdmTouchingBox(void* box, s32 room, void* info);
+extern "C" u8 Slk2_GetArrowVelocity(s32 idx, JGeometry::TVec3f* off);
+extern "C" u8 Slk2_ResolveBoomerangHit(s32 idx, void* info, JGeometry::TVec3f* out, s32* id);
+extern "C" void Slk2_ConsumePcdmHit(s32 idx, s32* id, JGeometry::TVec3f* off);
 extern "C" void Slk2_SetState(void* p, s32 st);
-extern "C" s32 fn_802070B4(u8* p) {
-    if (p[0xc4] != 0 || *(s32*)(p + 0x248) == 3 || *(s32*)(p + 0x248) == 4 ||
-        *(f32*)(p + 0x78) - *(f32*)(p + 0x70) <= sTzokZero ||
-        *(f32*)(p + 0x7c) - *(f32*)(p + 0x74) <= sTzokZero) {
+// Apply the first player attack that overlaps the thief and enter recovery on a successful hit.
+extern "C" s32 Tzok_CheckPlayerAttacks(u8* actor) {
+    TzokThief* thief = (TzokThief*)actor;
+    if (thief->isHeld != 0 || thief->state == TZOK_HIT || thief->state == TZOK_FALL ||
+        thief->damageBoxMaxX - thief->damageBoxMinX <= sTzokZero ||
+        thief->damageBoxMaxY - thief->damageBoxMinY <= sTzokZero) {
         return 0;
     }
-    s32 idx;
-    s32 id = -1;
-    u32 info[2];
-    JGeometry::TVec3f alt;
-    JGeometry::TVec3f off;
-    u32 box[4];
-    off.set(sTzokZero, sTzokZero, sTzokZero);
-    u8 useOff = 0;
-    u8 isB = 0;
-    u8 isC = 0;
-    fn_801F317C(p, box);
-    idx = fn_8023AE34(box, *(s32*)(p + 0x4), info);
-    if (idx >= 0) {
-        useOff = fn_801CC820(idx, &off);
-    } else if ((idx = fn_8023AA18(box, *(s32*)(p + 0x4), info)) >= 0) {
-        isB = 1;
-    } else if ((idx = FindPlayerTouchingBox(box, *(s32*)(p + 0x4), info)) >= 0) {
-        isC = fn_801CC538(idx, info, &alt, &id);
-    } else if ((idx = fn_8023AD54(box, *(s32*)(p + 0x4), info)) >= 0) {
-        fn_801CC640(idx, &id, &off);
+    s32 player;
+    s32 itemId = -1;
+    f32 hitInfo[2];
+    JGeometry::TVec3f boomerangOrigin;
+    JGeometry::TVec3f hitOffset;
+    f32 damageBox[4];
+    hitOffset.set(sTzokZero, sTzokZero, sTzokZero);
+    u8 arrowHit = 0;
+    u8 usePlayerPosition = 0;
+    u8 boomerangHit = 0;
+    Actor_GetProjectedBox70(actor, damageBox);
+    player = FindPlayerArrowTouchingBox(damageBox, thief->room, hitInfo);
+    if (player >= 0) {
+        arrowHit = Slk2_GetArrowVelocity(player, &hitOffset);
+    } else if ((player = fn_8023AA18(damageBox, thief->room, hitInfo)) >= 0) {
+        usePlayerPosition = 1;
+    } else if ((player = FindPlayerTouchingBox(damageBox, thief->room, hitInfo)) >= 0) {
+        boomerangHit = Slk2_ResolveBoomerangHit(player, hitInfo, &boomerangOrigin, &itemId);
+    } else if ((player = FindPlayerPcdmTouchingBox(damageBox, thief->room, hitInfo)) >= 0) {
+        Slk2_ConsumePcdmHit(player, &itemId, &hitOffset);
     }
-    s32 r = 0;
-    if (idx >= 0) {
-        JGeometry::TVec3f d(*(JGeometry::TVec3f*)GetPlayerPosition(idx));
-        s32 mode = 0;
-        if (isB) {
-            mode = 4;
-        } else if (isC) {
-            d.set(alt);
+    s32 result = 0;
+    if (player >= 0) {
+        JGeometry::TVec3f hitOrigin(*(JGeometry::TVec3f*)GetPlayerPosition(player));
+        s32 hitMode = 0;
+        if (usePlayerPosition) {
+            hitMode = 4;
+        } else if (boomerangHit) {
+            hitOrigin.set(boomerangOrigin);
         } else {
-            d.set(*(JGeometry::TVec3f*)(p + 0xc) - off);
-            if (useOff) {
-                mode = 3;
+            hitOrigin.set(*(JGeometry::TVec3f*)thief->position - hitOffset);
+            if (arrowHit) {
+                hitMode = 3;
             }
         }
-        r = Actor_ApplyHit(p, 0, &d, 0, mode, idx);
-        if ((u8)r) {
-            Tzok_SetState(p, 7);
+        result = Actor_ApplyHit(actor, 0, &hitOrigin, 0, hitMode, player);
+        if ((u8)result) {
+            Tzok_SetState(actor, TZOK_RECOVER);
         }
     }
-    return r;
+    return result;
 }
 
 extern "C" void fn_802072E4(u8* p) {

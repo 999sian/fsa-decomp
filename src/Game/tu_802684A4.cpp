@@ -29,7 +29,7 @@ extern JGeometry::TVec3<f32> lbl_8046B998[];
 extern void* lbl_804A71A8[];
 extern const JGeometry::TVec3<f32> lbl_8046BAE8[];
 extern "C" u8 fn_80240B84(void*);
-extern "C" u8 fn_8025F448(void*);
+extern "C" u8 Player_HasCarryAttachment(void*);
 extern "C" u8 fn_8025F590(void*);
 extern "C" s32 GetPlayerRoom(s32);
 extern "C" s32 fn_8026FC20(void*);
@@ -258,7 +258,7 @@ extern "C" void fn_80268BC4(u8* p) {
     if (fn_80240B84(*(void**)(p + 4))) {
         return;
     }
-    if (fn_8025F448(*(void**)(p + 4))) {
+    if (Player_HasCarryAttachment(*(void**)(p + 4))) {
         return;
     }
     *(s32*)(p + 0xb0) = 0;
@@ -377,8 +377,8 @@ extern "C" void fn_8026947C(Obj8026942C* o, JGeometry::TVec3<f32>* out) {
 
 extern "C" u8 Player_IsInState39(void*);
 extern "C" s32 Player_GetEquippedItemLevel(void*);
-extern "C" u8 fn_80240670(void*);
-extern "C" void* fn_8022F340(void*);
+extern "C" u8 Player_ShouldResolveLink(void*);
+extern "C" void* GetLinkedOrOwnPlayerIndex(void*);
 extern "C" u8 fn_80234950(void*);
 extern "C" s32 Player_GetLinkTargetIndex(void*);
 extern "C" u8 fn_8022BC38(s32, s32, void*);
@@ -483,8 +483,8 @@ static inline u8 respawn_69574(u8* pl, s32 kind) {
     return fn_80290070(pl, *(s32*)(pl + 0x3b4), pl + 8, pl + 0xd1c, kind);
 }
 #define isCarried_69574(p)                                                                                             \
-    (Player_GetFormation(owner_69574(p)) == 5 && fn_80240670(owner_69574(p)) &&                                                \
-     fn_80234950(fn_8022F340(*(void**)(owner_69574(p) + 4))))
+    (Player_GetFormation(owner_69574(p)) == 5 && Player_ShouldResolveLink(owner_69574(p)) &&                                                \
+     fn_80234950(GetLinkedOrOwnPlayerIndex(*(void**)(owner_69574(p) + 4))))
 #define isRiding_69574(p) (Player_IsInState39(owner_69574(p)) && Player_GetEquippedItemLevel(owner_69574(p)) >= 2)
 static inline u8 roomFlagAt_69574(s32 idx) { return GetAreaManager()[idx]; }
 static inline f32 sqrt_69574(f32 x) {
@@ -1096,7 +1096,7 @@ extern "C" u8 fn_802413F0(void*);
 extern "C" u8 fn_802DEB58(void*);
 extern "C" void fn_8026E68C(u8*, u16);
 extern "C" u8 fn_80241230(void*);
-extern "C" u8 fn_80240670(void*);
+extern "C" u8 Player_ShouldResolveLink(void*);
 extern "C" u8 fn_80240F14(void*);
 extern "C" u8 fn_80237A80(void*);
 extern "C" void fn_8026EE60(u8* p);
@@ -1110,8 +1110,8 @@ static inline bool isOtherPlayer_8026C350(u8* o, s32 no) { return no != *(s32*)(
 static inline s32 playerNo_8026C350(u8* o) { return *(s32*)(o + 4); }
 static inline BOOL canGrab_8026C350(u8* p) {
     void* o = *(void**)(p + 4);
-    return (!fn_8025F448(o) && *(f32*)((u8*)o + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) ||
-           (Player_GetFormation(*(void**)(p + 4)) == 4 && fn_80240670(*(void**)(p + 4)));
+    return (!Player_HasCarryAttachment(o) && *(f32*)((u8*)o + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) ||
+           (Player_GetFormation(*(void**)(p + 4)) == 4 && Player_ShouldResolveLink(*(void**)(p + 4)));
 }
 static inline void tileCheck0_8026C350(u8* p) {
     u16 t = getMapTileId((Vec2f*)(p + 8), *(s32*)(*(u8**)(p + 4) + 0x3b4));
@@ -1128,7 +1128,7 @@ static inline void ladder_8026C350(u8* p) {
 }
 extern "C" u8 fn_80270C88(void*);
 extern "C" void fn_80272160(void*, s32, void*, s32);
-extern "C" void fn_802A3948(void*, void*, s32, s32, s32);
+extern "C" void Map_SetTileAndSetFlagAtPosition(void*, void*, s32, s32, s32);
 extern "C" void PlayPlayerSoundByIndex(s32, u32);
 extern "C" void SpawnParticleEffect(s32, Vec*, f32, s32, s32, s32, s32, s32, s32);
 extern "C" void* lbl_8053AC98;
@@ -1254,34 +1254,34 @@ extern "C" void fn_8026C350(u8* p, u16 param) {
         if (GetAreaManager()[0x171] == 1) setHitAt_8026C350(p, 0x38);
         break;
     case 0x27:
-        if ((!fn_8025F448(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (Player_GetFormation(*(void**)(p + 4)) == 4 && fn_80240670(*(void**)(p + 4)))) setHitAt_8026C350(p, 0x38);
+        if ((!Player_HasCarryAttachment(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (Player_GetFormation(*(void**)(p + 4)) == 4 && Player_ShouldResolveLink(*(void**)(p + 4)))) setHitAt_8026C350(p, 0x38);
         break;
     case 0x28:
-        if ((!fn_8025F448(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (Player_GetFormation(*(void**)(p + 4)) == 4 && fn_80240670(*(void**)(p + 4))) || tileX_8026B81C(p) < 8) setHitAt_8026C350(p, 0x38);
+        if ((!Player_HasCarryAttachment(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (Player_GetFormation(*(void**)(p + 4)) == 4 && Player_ShouldResolveLink(*(void**)(p + 4))) || tileX_8026B81C(p) < 8) setHitAt_8026C350(p, 0x38);
         break;
     case 0x29:
-        if ((!fn_8025F448(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (Player_GetFormation(*(void**)(p + 4)) == 4 && fn_80240670(*(void**)(p + 4))) || tileX_8026B81C(p) > 8) setHitAt_8026C350(p, 0x38);
+        if ((!Player_HasCarryAttachment(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (Player_GetFormation(*(void**)(p + 4)) == 4 && Player_ShouldResolveLink(*(void**)(p + 4))) || tileX_8026B81C(p) > 8) setHitAt_8026C350(p, 0x38);
         break;
     case 0x2A:
-        if ((!fn_8025F448(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (Player_GetFormation(*(void**)(p + 4)) == 4 && fn_80240670(*(void**)(p + 4))) || (tileY_8026B81C(p) < 8 && (*(s32*)(*(u8**)(p + 4) + 0x3dc) != 3 || *(f32*)(*(u8**)(p + 4) + 0x10) <= lbl_80540228)))
+        if ((!Player_HasCarryAttachment(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (Player_GetFormation(*(void**)(p + 4)) == 4 && Player_ShouldResolveLink(*(void**)(p + 4))) || (tileY_8026B81C(p) < 8 && (*(s32*)(*(u8**)(p + 4) + 0x3dc) != 3 || *(f32*)(*(u8**)(p + 4) + 0x10) <= lbl_80540228)))
             setHitAt_8026C350(p, 0x38);
         break;
     case 0x2B:
-        if ((!fn_8025F448(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (Player_GetFormation(*(void**)(p + 4)) == 4 && fn_80240670(*(void**)(p + 4))) || (tileY_8026B81C(p) > 8 && (*(s32*)(*(u8**)(p + 4) + 0x3dc) != 3 || *(f32*)(*(u8**)(p + 4) + 0x10) <= lbl_80540228)))
+        if ((!Player_HasCarryAttachment(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (Player_GetFormation(*(void**)(p + 4)) == 4 && Player_ShouldResolveLink(*(void**)(p + 4))) || (tileY_8026B81C(p) > 8 && (*(s32*)(*(u8**)(p + 4) + 0x3dc) != 3 || *(f32*)(*(u8**)(p + 4) + 0x10) <= lbl_80540228)))
             setHitAt_8026C350(p, 0x38);
         break;
     case 0x2C:
-        if ((!fn_8025F448(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (Player_GetFormation(*(void**)(p + 4)) == 4 && fn_80240670(*(void**)(p + 4))) || tileX_8026B81C(p) < 8) setHitAt_8026C350(p, 0x38);
+        if ((!Player_HasCarryAttachment(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (Player_GetFormation(*(void**)(p + 4)) == 4 && Player_ShouldResolveLink(*(void**)(p + 4))) || tileX_8026B81C(p) < 8) setHitAt_8026C350(p, 0x38);
         break;
     case 0x2D:
-        if ((!fn_8025F448(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (Player_GetFormation(*(void**)(p + 4)) == 4 && fn_80240670(*(void**)(p + 4))) || tileX_8026B81C(p) > 8) setHitAt_8026C350(p, 0x38);
+        if ((!Player_HasCarryAttachment(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (Player_GetFormation(*(void**)(p + 4)) == 4 && Player_ShouldResolveLink(*(void**)(p + 4))) || tileX_8026B81C(p) > 8) setHitAt_8026C350(p, 0x38);
         break;
     case 0x2E:
-        if ((!fn_8025F448(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (Player_GetFormation(*(void**)(p + 4)) == 4 && fn_80240670(*(void**)(p + 4))) || (tileY_8026B81C(p) < 8 && (*(s32*)(*(u8**)(p + 4) + 0x3dc) != 2 || *(f32*)(*(u8**)(p + 4) + 0x10) <= lbl_80540228)))
+        if ((!Player_HasCarryAttachment(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (Player_GetFormation(*(void**)(p + 4)) == 4 && Player_ShouldResolveLink(*(void**)(p + 4))) || (tileY_8026B81C(p) < 8 && (*(s32*)(*(u8**)(p + 4) + 0x3dc) != 2 || *(f32*)(*(u8**)(p + 4) + 0x10) <= lbl_80540228)))
             setHitAt_8026C350(p, 0x38);
         break;
     case 0x2F:
-        if ((!fn_8025F448(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (Player_GetFormation(*(void**)(p + 4)) == 4 && fn_80240670(*(void**)(p + 4))) || (tileY_8026B81C(p) > 8 && (*(s32*)(*(u8**)(p + 4) + 0x3dc) != 2 || *(f32*)(*(u8**)(p + 4) + 0x10) <= lbl_80540228)))
+        if ((!Player_HasCarryAttachment(*(void**)(p + 4)) && *(f32*)(*(u8**)(p + 4) + 0x10) >= lbl_8054025C) || fn_80240F14(*(void**)(p + 4)) || (Player_GetFormation(*(void**)(p + 4)) == 4 && Player_ShouldResolveLink(*(void**)(p + 4))) || (tileY_8026B81C(p) > 8 && (*(s32*)(*(u8**)(p + 4) + 0x3dc) != 2 || *(f32*)(*(u8**)(p + 4) + 0x10) <= lbl_80540228)))
             setHitAt_8026C350(p, 0x38);
         break;
     case 0x30:
@@ -1369,7 +1369,7 @@ extern "C" void fn_8026C350(u8* p, u16 param) {
     case 0x52:
         setHitAt_8026C350(p, 0x38);
         if (*(s32*)(p + 0xb0) <= 1 && Player_IsInState39(*(void**)(p + 4))) {
-            fn_802A3948(lbl_8053AC98, p + 8, *(s32*)(*(u8**)(p + 4) + 4), tableRoom(*(HitRectTable**)(p + 4)), 0x9d);
+            Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, p + 8, *(s32*)(*(u8**)(p + 4) + 4), tableRoom(*(HitRectTable**)(p + 4)), 0x9d);
             s32 room = *(s32*)(*(u8**)(p + 4) + 0x3b4);
             if (room >= 8) {
                 Actor_CreateByID(GetActorPool(), 'KMRI', room, (JGeometry::TVec3<f32>*)(p + 8), 0, -1, -1);
@@ -1382,7 +1382,7 @@ extern "C" void fn_8026C350(u8* p, u16 param) {
     case 0x53:
         setHitAt_8026C350(p, 0x38);
         if (*(s32*)(p + 0xb0) <= 1 && Player_IsInState39(*(void**)(p + 4))) {
-            fn_802A3948(lbl_8053AC98, p + 8, *(s32*)(*(u8**)(p + 4) + 4), tableRoom(*(HitRectTable**)(p + 4)), 0x3e0);
+            Map_SetTileAndSetFlagAtPosition(lbl_8053AC98, p + 8, *(s32*)(*(u8**)(p + 4) + 4), tableRoom(*(HitRectTable**)(p + 4)), 0x3e0);
             PlayPlayerSoundByIndex(*(s32*)(*(u8**)(p + 4) + 4), 0x20025);
             s32 room = *(s32*)(*(u8**)(p + 4) + 0x3b4);
             if (room >= 8) {
@@ -1477,7 +1477,7 @@ extern "C" void fn_8026C350(u8* p, u16 param) {
     }
 }
 
-extern "C" u8 fn_80240670(void*);
+extern "C" u8 Player_ShouldResolveLink(void*);
 extern "C" u8 fn_802412A4(void*);
 extern "C" u8 fn_8023EAC4(void*);
 extern "C" f32 fn_80247330();
@@ -1522,7 +1522,7 @@ extern "C" void PlayerMapCollision_UpdateWallPush(u8* collisionPtr) {
 
     MapCollision* col = (MapCollision*)collisionPtr;
 
-    if (fn_80240670(col->mPlayer) && (fn_802412A4(col->mPlayer) || col->mPlayer->mField1218 > 0)) {
+    if (Player_ShouldResolveLink(col->mPlayer) && (fn_802412A4(col->mPlayer) || col->mPlayer->mField1218 > 0)) {
         col->mWallPushTimer = 0;
         col->mWallReleaseTimer = 0;
     } else {
@@ -1639,7 +1639,7 @@ extern "C" void fn_8026E68C(u8* moveContext, u16 direction) {
         moveContext[*(s32*)(moveContext + 0x1c) + 0x38] = 1;
         return;
     }
-    if (!fn_80240670(*(void**)(moveContext + 4)) &&
+    if (!Player_ShouldResolveLink(*(void**)(moveContext + 4)) &&
         (fn_8026EB1C(moveContext, direction) || fn_8024F5E4(*(void**)(moveContext + 4)) || Player_IsInState39(*(void**)(moveContext + 4)) ||
          (gGameContext[0x7f] && *(s32*)(gGameSharedState + SHARED_STAGE) == 2 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 1))) {
         Vec2f landingPos;

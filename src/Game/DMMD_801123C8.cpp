@@ -1,4 +1,5 @@
 #include "types.h"
+// Construct the nine shared JAS pools once and register their destructors.
 #include "Game/SinitPoolChain.h"
 #include "Game/ItemBase.h"
 #include "Game/DMMD.h"
@@ -135,7 +136,7 @@ extern "C" s32 DMMD_GetMaidenEffectId(s32 effectSlot, s32 maidenIndex)
 extern "C" void fn_80112654(u8* actor, s32 nextState) {
     extern s32 SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
     extern void AnmSeqCtrl_SetSeq(void* p, s32 a, s32 b, s32 c);
-    extern void fn_801D1F14(void* p, f32 f);
+    extern void AnmSeqCtrl_SetFrame(void* p, f32 f);
     extern const f32 lbl_8053C648;
 
     switch ((u32)nextState) {
@@ -143,7 +144,7 @@ extern "C" void fn_80112654(u8* actor, s32 nextState) {
         *(s32*)(actor + DMMD_EMITTERS) = SpawnParticleEffect(*(s32*)(actor + 0x4), actor + 0xc, lbl_8053C644, DMMD_GetMaidenEffectId(0, *(s32*)(actor + 0x234)), 0, 0, 0, 0, 1);
         *(s32*)(actor + DMMD_EMITTERS + 4) = SpawnParticleEffect(*(s32*)(actor + 0x4), actor + 0xc, lbl_8053C644, DMMD_GetMaidenEffectId(1, *(s32*)(actor + 0x234)), 0, 0, 0, 0, 1);
         AnmSeqCtrl_SetSeq(actor + DMMD_ANIM, 0xa, 0, 0);
-        fn_801D1F14(actor + DMMD_ANIM, lbl_8053C628);
+        AnmSeqCtrl_SetFrame(actor + DMMD_ANIM, lbl_8053C628);
         break;
     case 4:
         SpawnParticleEffect(*(s32*)(actor + 0x4), actor + 0xc, lbl_8053C644, DMMD_GetMaidenEffectId(2, *(s32*)(actor + 0x234)), 0, 0, 0, 0, 1);
@@ -153,7 +154,7 @@ extern "C" void fn_80112654(u8* actor, s32 nextState) {
         break;
     case 5:
         AnmSeqCtrl_SetSeq(actor + DMMD_ANIM, 0x8, 0x2, 0);
-        fn_801D1F14(actor + DMMD_ANIM, lbl_8053C628);
+        AnmSeqCtrl_SetFrame(actor + DMMD_ANIM, lbl_8053C628);
         break;
     case 6: {
         JPABaseEmitter* emitter;
@@ -173,7 +174,7 @@ extern "C" void fn_80112654(u8* actor, s32 nextState) {
             *(s32*)(actor + DMMD_EMITTERS + 8) = 0;
         }
         AnmSeqCtrl_SetSeq(actor + DMMD_ANIM, 0xb, 0, 0);
-        fn_801D1F14(actor + DMMD_ANIM, lbl_8053C628);
+        AnmSeqCtrl_SetFrame(actor + DMMD_ANIM, lbl_8053C628);
         break;
     }
     case 7: {
@@ -203,15 +204,15 @@ extern "C" void fn_80112654(u8* actor, s32 nextState) {
             AnmSeqCtrl_SetSeq(actor + DMMD_ANIM, 2, 2, 0);
             break;
         }
-        fn_801D1F14(actor + DMMD_ANIM, lbl_8053C628);
+        AnmSeqCtrl_SetFrame(actor + DMMD_ANIM, lbl_8053C628);
         break;
     case 9:
         AnmSeqCtrl_SetSeq(actor + DMMD_ANIM, 3, 2, 0);
-        fn_801D1F14(actor + DMMD_ANIM, lbl_8053C628);
+        AnmSeqCtrl_SetFrame(actor + DMMD_ANIM, lbl_8053C628);
         break;
     case 10:
         AnmSeqCtrl_SetSeq(actor + DMMD_ANIM, 6, 0, 0);
-        fn_801D1F14(actor + DMMD_ANIM, lbl_8053C628);
+        AnmSeqCtrl_SetFrame(actor + DMMD_ANIM, lbl_8053C628);
         SpawnParticleEffect(*(s32*)(actor + 0x4), actor + 0xc, lbl_8053C644, 0xc1, 0, 0, 0, 0, 1);
         SpawnParticleEffect(*(s32*)(actor + 0x4), actor + 0xc, lbl_8053C644, 0xc2, 0, 0, 0, 0, 1);
         SpawnParticleEffect(*(s32*)(actor + 0x4), actor + 0xc, lbl_8053C644, 0xc3, 0, 0, 0, 0, 1);
@@ -366,7 +367,7 @@ extern "C" void fn_80112FC8(u8* actor) {
     extern u8 Talk_IsFinished(s32, s32);
     extern u8 fn_801D208C(void*);
     extern void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
-    extern void fn_801D1F14(void*, f32);
+    extern void AnmSeqCtrl_SetFrame(void*, f32);
     extern s32 ApproachByStep(f32*, f32, f32);
     extern void fn_801D1C18(void*);
     extern void* gGraphicsMgr;
@@ -424,13 +425,13 @@ extern "C" void fn_80112FC8(u8* actor) {
     case 3:
         if (fn_801D208C(actor + DMMD_ANIM) && *(s32*)(actor + DMMD_ANIM + 8) == 0xa) {
             AnmSeqCtrl_SetSeq(actor + DMMD_ANIM, 0, 2, 0);
-            fn_801D1F14(actor + DMMD_ANIM, lbl_8053C628);
+            AnmSeqCtrl_SetFrame(actor + DMMD_ANIM, lbl_8053C628);
         }
         break;
     case 4:
         if (fn_801D208C(actor + DMMD_ANIM) && *(s32*)(actor + DMMD_ANIM + 8) == 0xa) {
             AnmSeqCtrl_SetSeq(actor + DMMD_ANIM, 0, 2, 0);
-            fn_801D1F14(actor + DMMD_ANIM, lbl_8053C628);
+            AnmSeqCtrl_SetFrame(actor + DMMD_ANIM, lbl_8053C628);
         }
         break;
     case 5:
@@ -493,13 +494,13 @@ extern "C" void fn_80113358(u8* self) {
 extern "C" void fn_8010DF98(u8* this_);
 extern "C" void AnmSeqCtrl_SetSequenceTable(void* p, void* a, s32 n);
 extern "C" void AnmSeqCtrl_SetSeq(void* p, s32 a, s32 b, s32 c);
-extern "C" void fn_801D1F14(void* p, f32 f);
+extern "C" void AnmSeqCtrl_SetFrame(void* p, f32 f);
 extern "C" void fn_801133C0(u8* this_) {
     fn_8010DF98(this_);
     *(u32*)(this_ + 0x234) = *(u32*)(this_ + 0x90) & 0x1f;
     AnmSeqCtrl_SetSequenceTable(this_ + DMMD_ANIM, sAnims, 0xc);
     AnmSeqCtrl_SetSeq(this_ + DMMD_ANIM, 5, 2, 0);
-    fn_801D1F14(this_ + DMMD_ANIM, lbl_8053C628);
+    AnmSeqCtrl_SetFrame(this_ + DMMD_ANIM, lbl_8053C628);
 }
 
 extern "C" void* fn_8011342C(char* p, s16 freeFlag) {

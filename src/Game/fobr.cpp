@@ -219,7 +219,7 @@ extern "C" void fn_8020B838(u8* this_) {
 extern "C" s32 Actor_FindOverlappingPlayer(void*, u32, void*, u32, s32);
 extern "C" void* GetPlayerPosition(s32);
 extern "C" s32 fn_8023B6CC(s32);
-extern "C" void fn_80207830(void*, u16, s32, s32, void*, u32);
+extern "C" void ActorGroup_OnMemberHit(void*, u16, s32, s32, void*, u32);
 extern "C" s32 fn_8020B848(u8* this_) {
     u32 out;
     if (*(f32*)(this_ + 0x68) - *(f32*)(this_ + 0x60) > 0.0f &&
@@ -228,7 +228,7 @@ extern "C" s32 fn_8020B848(u8* this_) {
         if (player >= 0) {
             void* actor = ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x2A8));
             if (actor != 0) {
-                fn_80207830(actor, *(u16*)(this_ + 0x94), player, fn_8023B6CC(player), GetPlayerPosition(player), out);
+                ActorGroup_OnMemberHit(actor, *(u16*)(this_ + 0x94), player, fn_8023B6CC(player), GetPlayerPosition(player), out);
             }
         }
     }
@@ -252,7 +252,7 @@ extern "C" s32 fn_8020B918(u8* this_) {
                     if (target != 0) {
                         JGeometry::TVec3<f32> d(*(JGeometry::TVec3<f32>*)(this_ + 0xc));
                         d -= *(JGeometry::TVec3<f32>*)((u8*)actor + 0x3c);
-                        fn_80207830(target, *(u16*)(this_ + 0x94), *(s32*)((u8*)actor + 0x110), *(s32*)((u8*)actor + 0x118), &d, *(u32*)((u8*)actor + 0x168));
+                        ActorGroup_OnMemberHit(target, *(u16*)(this_ + 0x94), *(s32*)((u8*)actor + 0x110), *(s32*)((u8*)actor + 0x118), &d, *(u32*)((u8*)actor + 0x168));
                     }
                     *(u8*)((u8*)actor + 0x164) = 1;
                 }
@@ -262,13 +262,13 @@ extern "C" s32 fn_8020B918(u8* this_) {
     return 0;
 }
 
-extern "C" void fn_801F317C(void*, void*);
-extern "C" s32 fn_8023AE34(void*, s32, void*);
+extern "C" void Actor_GetProjectedBox70(void*, void*);
+extern "C" s32 FindPlayerArrowTouchingBox(void*, s32, void*);
 extern "C" s32 FindPlayerTouchingBox(void*, s32, void*);
-extern "C" s32 fn_8023AD54(void*, s32, void*);
-extern "C" u8 fn_801CC820(s32, FobrVec*);
-extern "C" u8 fn_801CC538(s32, void*, FobrVec*, s32);
-extern "C" void fn_801CC640(s32, s32, FobrVec*);
+extern "C" s32 FindPlayerPcdmTouchingBox(void*, s32, void*);
+extern "C" u8 Slk2_GetArrowVelocity(s32, FobrVec*);
+extern "C" u8 Slk2_ResolveBoomerangHit(s32, void*, FobrVec*, s32);
+extern "C" void Slk2_ConsumePcdmHit(s32, s32, FobrVec*);
 extern "C" s32 fn_8020BA58(u8* p) {
     if (*(f32*)(p + 0x78) - *(f32*)(p + 0x70) <= lbl_8053F9C4 ||
         *(f32*)(p + 0x7C) - *(f32*)(p + 0x74) <= lbl_8053F9C4) {
@@ -282,14 +282,14 @@ extern "C" s32 fn_8020BA58(u8* p) {
     off.set(lbl_8053F9C4, lbl_8053F9C4, lbl_8053F9C4);
     u8 useOff = 0;
     u8 isC = 0;
-    fn_801F317C(p, box);
-    idx = fn_8023AE34(box, *(s32*)(p + 0x4), info);
+    Actor_GetProjectedBox70(p, box);
+    idx = FindPlayerArrowTouchingBox(box, *(s32*)(p + 0x4), info);
     if (idx >= 0) {
-        useOff = fn_801CC820(idx, (FobrVec*)&off);
+        useOff = Slk2_GetArrowVelocity(idx, (FobrVec*)&off);
     } else if ((idx = FindPlayerTouchingBox(box, *(s32*)(p + 0x4), info)) >= 0) {
-        isC = fn_801CC538(idx, info, (FobrVec*)&alt, 0);
-    } else if ((idx = fn_8023AD54(box, *(s32*)(p + 0x4), info)) >= 0) {
-        fn_801CC640(idx, 0, (FobrVec*)&off);
+        isC = Slk2_ResolveBoomerangHit(idx, info, (FobrVec*)&alt, 0);
+    } else if ((idx = FindPlayerPcdmTouchingBox(box, *(s32*)(p + 0x4), info)) >= 0) {
+        Slk2_ConsumePcdmHit(idx, 0, (FobrVec*)&off);
     }
     s32 r = 0;
     if (idx >= 0) {
@@ -306,7 +306,7 @@ extern "C" s32 fn_8020BA58(u8* p) {
                     mode = 3;
                 }
             }
-            fn_80207830(actor, *(u16*)(p + 0x94), idx, 4, &d, mode);
+            ActorGroup_OnMemberHit(actor, *(u16*)(p + 0x94), idx, 4, &d, mode);
         }
     }
     return r;

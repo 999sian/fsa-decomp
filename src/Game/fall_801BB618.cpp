@@ -44,7 +44,7 @@ extern "C" void fn_801CE9F8(void* this_);
 extern "C" u8 Player_IsGrabbed(s32 id);
 extern "C" void Actor_CalcStepToTarget(void* this_, s32 id, f32* out, f32 speed);
 extern "C" void Actor_CalcStepToPos(void* this_, f32* target, f32* out, f32 speed);
-extern "C" void fn_801CE4E8(void* this_);
+extern "C" void ItemBase_SetVelocityFromDirection(void* this_);
 extern "C" void* fn_801D0F40(void* this_);
 extern void* gGraphicsMgr;
 extern const f32 lbl_8053EC08;
@@ -127,7 +127,7 @@ extern "C" void fn_801BB920(char* this_) {
         *(f32*)(this_ + 0x44) = lbl_8053EC24;
         break;
     case 10:
-        fn_801CE4E8(this_);
+        ItemBase_SetVelocityFromDirection(this_);
         break;
     }
 }
@@ -453,7 +453,7 @@ extern "C" s32 Actor_FindPlayerInRange(void* this_, void* pos, f32 r);
 
 extern "C" f32* GetPlayerPosition(s32 id);
 extern "C" void Player_AddDisplacement(s32 id, void* v);
-extern "C" s32 fn_80236228(s32 id);
+extern "C" s32 Players_GetForceGems(s32 id);
 extern "C" void fn_80236074(s32 id, s32 n, s32 f);
 extern const f32 lbl_8053EC30;
 extern const f32 lbl_8053EC58;
@@ -531,7 +531,7 @@ extern "C" void Fall_UpdateTarget(char* this_) {
     if (fallIsFalling(this_)) {
         fall->mHoldFrames++;
         if (fall->mHoldFrames >= 120) {
-            if (fn_80236228(fall->mTargetPlayer) >= 20) {
+            if (Players_GetForceGems(fall->mTargetPlayer) >= 20) {
                 fn_80236074(fall->mTargetPlayer, 20, 1);
             }
             fall->mHoldFrames = 0;
@@ -879,4 +879,6 @@ extern "C" void fn_801BBA0C(char* this_) {
     }
 }
 
+// MWCC emits __sinit_fall_801BB618_cpp here. Each of the nine shared JAS pools
+// has a guard so only the first initializer constructs it and registers its destructor.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

@@ -123,13 +123,13 @@ extern "C" void* fn_802223FC(void* this_, s16 freeFlag) {
 
 // ---- fn_8022249C.cpp ----
 extern "C" void fn_80221250(void* this_);
-extern "C" void fn_801CE4E8(void* this_);
+extern "C" void ItemBase_SetVelocityFromDirection(void* this_);
 
 // fn_8022249C - ZSLA's own vtable-0x88 override (see extab_80222a58.s
 // and project_fsa_growing_area_extension.md). Byte-identical to
 // fn_80221BE4/fn_80222D28 (fn_80222190's/fn_8022313C's own 0x88
 // overrides): if this->0x248 == 2, calls fn_80221250, else falls
-// through to the generic 0x88 default fn_801CE4E8. Confirms ZSLA
+// through to the generic 0x88 default ItemBase_SetVelocityFromDirection. Confirms ZSLA
 // carries the SAME 14-slot growing-area vtable extension (0x60-0x8c)
 // as ZSLJ and the 3 previously-anonymous siblings - every other slot
 // in ZSLA's vtable (0x54-0x8c) matches the already-landed
@@ -140,7 +140,7 @@ extern "C" void fn_8022249C(void* this_) {
     if (state == 2) {
         fn_80221250(this_);
     } else {
-        fn_801CE4E8(this_);
+        ItemBase_SetVelocityFromDirection(this_);
     }
 }
 

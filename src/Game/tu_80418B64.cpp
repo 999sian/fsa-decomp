@@ -1262,7 +1262,7 @@ extern "C" void Hud8041_UpdateForceGemCounter(u8* self) {
     }
 }
 extern u8* gPadState;
-extern "C" u8 fn_80230188(s32);
+extern "C" u8 Players_GetField_0x454(s32);
 extern "C" u8 fn_8023BE0C(void);
 extern "C" u32 PlayerIndexToPadChannel(s32);
 extern "C" s32 Pad_GetHeldButtons(u8*, u32, s32);
@@ -1276,14 +1276,14 @@ extern "C" void fn_8041D18C(u8* self, s32 index) {
     s32 i;
     if (gGameContext[0x7e] == 0) {
         s32 on = (self[0x28d] & (u8)(1 << index)) != 0;
-        if (on == 0 && fn_80230188(index) == 0) {
+        if (on == 0 && Players_GetField_0x454(index) == 0) {
             ResolveLinkedPlayerIndex(index);
             if (fn_8023BE0C() != 0 && (gHud[0x255] & (u8)(1 << index)) == 0) {
                 self[0x28d] |= (u8)(1 << index);
                 SetScreenPaneVisible(self, 0x506870316e693032ULL, 1);
             }
         } else if ((u32)Pad_GetHeldButtons(gPadState, PlayerIndexToPadChannel(index), 0x100) == 0 ||
-                   (gHud[0x255] & (u8)(1 << index)) != 0 || fn_80230188(index) != 0) {
+                   (gHud[0x255] & (u8)(1 << index)) != 0 || Players_GetField_0x454(index) != 0) {
             self[0x28d] &= ~(u8)(1 << index);
             SetScreenPaneVisible(self, 0x506870316e693032ULL, 0);
         }
@@ -1311,14 +1311,14 @@ extern "C" void fn_8041D18C(u8* self, s32 index) {
         }
     } else {
         s32 on = (self[0x28d] & (u8)(1 << index)) != 0;
-        if (on == 0 && fn_80230188(index) == 0) {
+        if (on == 0 && Players_GetField_0x454(index) == 0) {
             ResolveLinkedPlayerIndex(index);
             if (fn_8023BE0C() != 0 && (gHud[0x255] & (u8)(1 << index)) == 0) {
                 self[0x28d] |= (u8)(1 << index);
                 SetScreenPaneVisible(self, hudNoi02Tags8041[index], 1);
             }
         } else if ((u32)Pad_GetHeldButtons(gPadState, PlayerIndexToPadChannel(index), 0x100) == 0 ||
-                   (gHud[0x255] & (u8)(1 << index)) != 0 || fn_80230188(index) != 0) {
+                   (gHud[0x255] & (u8)(1 << index)) != 0 || Players_GetField_0x454(index) != 0) {
             self[0x28d] &= ~(u8)(1 << index);
             SetScreenPaneVisible(self, hudNoi02Tags8041[index], 0);
         }
@@ -1590,7 +1590,7 @@ extern "C" void fn_8041E58C(u8* this_) {
 }
 
 extern "C" void PlayPlayerSoundByIndex(s32 i, s32 arg);
-extern "C" s32 fn_80236228(s32 i);
+extern "C" s32 Players_GetForceGems(s32 i);
 extern "C" void fn_802362C4(s32 i, s32 val);
 extern "C" void fn_8023619C(s32 i, s32 val);
 extern "C" void fn_8041E708(u8* this_, s32 i, s32 val, u8 flag) {
@@ -1606,19 +1606,19 @@ extern "C" void fn_8041E708(u8* this_, s32 i, s32 val, u8 flag) {
     if (flag) {
         sum = val + (s32)fn_80236100(k);
         if (sum > 9999) {
-            val = 9999 - fn_80236228(k);
+            val = 9999 - Players_GetForceGems(k);
         } else if (sum < -5000) {
-            val = -5000 - fn_80236228(k);
+            val = -5000 - Players_GetForceGems(k);
         }
     } else {
-        sum = val + fn_80236228(k);
+        sum = val + Players_GetForceGems(k);
         if (sum > 9999) {
-            val = 9999 - fn_80236228(k);
+            val = 9999 - Players_GetForceGems(k);
         } else if (sum < 0) {
-            if (fn_80236228(k) <= 0) {
+            if (Players_GetForceGems(k) <= 0) {
                 val = 0;
             } else {
-                val = -fn_80236228(k);
+                val = -Players_GetForceGems(k);
             }
         }
     }

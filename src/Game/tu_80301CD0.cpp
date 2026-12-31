@@ -12,8 +12,8 @@
 extern "C" u8 fn_8022F5B0(s32);
 extern "C" void GbaLink_WritePacketHeader(s32,s32);
 
-// ---- Per-player game state (indexed by fn_8022F340(), the player slot) ----
-extern "C" s32 fn_8022F340();
+// ---- Per-player game state (indexed by GetLinkedOrOwnPlayerIndex(), the player slot) ----
+extern "C" s32 GetLinkedOrOwnPlayerIndex();
 extern "C" s32 PlayerIndexToPadChannel(s32 i);
 extern "C" u8 Pad_IsGbaActive(void* pad, s32 i);
 extern "C" s32 ResolveLinkedPlayerIndex(s32);
@@ -392,7 +392,7 @@ static inline s32 tu80301_slotRank(const Slot_80301CD0* slot) {
 }
 
 extern "C" u8 fn_80301CD0(void* p) {
-    s32 i = fn_8022F340();
+    s32 i = GetLinkedOrOwnPlayerIndex();
     if (gPlayerFadeType[i] != 0 &&
         (gPlayerFadePhase[i] < 2 || (gPlayerFadePhase[i] == 2 && gPlayerFadeLevel[i] < 0x10))) {
         return 1;
@@ -413,7 +413,7 @@ extern "C" s32 fn_8023ECF0(s32 p);
 // sends it to the fade-out phase (0xff), then does the same for the player it is
 // linked to when that player leads its own link group.
 extern "C" void ResetPlayerFade(s32 player) {
-    s32 slot = ((s32 (*)(s32))fn_8022F340)(player);
+    s32 slot = ((s32 (*)(s32))GetLinkedOrOwnPlayerIndex)(player);
     if (gPlayerFadeLevel[slot] == 0) {
         gPlayerFadeType[slot] = 0;
         gPlayerFadePhase[slot] = 0;
@@ -431,7 +431,7 @@ extern "C" void ResetPlayerFade(s32 player) {
 }
 
 extern "C" void fn_803020C8(s32 a, s32 b, s32 c, u8 d) {
-    s32 slot = fn_8022F340();
+    s32 slot = GetLinkedOrOwnPlayerIndex();
     if ((((u8*)gGameContext)[0x82] & (u8)(1 << slot)) == 0) {
         return;
     }
@@ -847,7 +847,7 @@ extern "C" void fn_8030361C() {
 }
 
 extern "C" u8 fn_80303750(void* p) {
-    s32 i = fn_8022F340();
+    s32 i = GetLinkedOrOwnPlayerIndex();
     u8 r = Pad_IsGbaActive(gPadState, PlayerIndexToPadChannel(i));
     if (r) {
         r = tu80301_changed(i);
@@ -859,14 +859,14 @@ extern "C" u8 fn_80303750(void* p) {
 }
 
 extern "C" void fn_803037D4(void* p, u32 v) {
-    s32 i = fn_8022F340();
+    s32 i = GetLinkedOrOwnPlayerIndex();
     if (v > lbl_80506D38[i]) {
         lbl_80506D38[i] = v;
     }
 }
 
 extern "C" u8 fn_8030381C(void* p) {
-    s32 i = fn_8022F340();
+    s32 i = GetLinkedOrOwnPlayerIndex();
     if ((u8)Pad_IsGbaActive(gPadState, PlayerIndexToPadChannel(i))) {
         return lbl_8053ACE0[i];
     }
@@ -996,7 +996,7 @@ static inline void tu80301_pushMsg(s32 i, char* str, s32 id, s32 color) {
 }
 
 extern "C" u8 fn_803049F0(void* p, s32 id) {
-    s32 i = fn_8022F340();
+    s32 i = GetLinkedOrOwnPlayerIndex();
     char* str = fn_802D8128(GetAreaManager(), id);
     if (str == NULL) {
         return 0;
@@ -1009,7 +1009,7 @@ extern "C" u8 fn_803049F0(void* p, s32 id) {
 }
 
 extern "C" u8 fn_80304B00(void* p, s32 id) {
-    s32 i = fn_8022F340();
+    s32 i = GetLinkedOrOwnPlayerIndex();
     char* str = fn_802D8228(GetAreaManager(), id);
     if (str == NULL) {
         return 0;
@@ -1659,7 +1659,7 @@ extern "C" void fn_803068D0(Hdr_80301CD0* hdr) {
         return;
     }
     s32 side = hdr->side;
-    Slot_80301CD0* base = (Slot_80301CD0*)(lbl_80506F88 + ((s32(*)(s32))fn_8022F340)(hdr->player) * 0x98);
+    Slot_80301CD0* base = (Slot_80301CD0*)(lbl_80506F88 + ((s32(*)(s32))GetLinkedOrOwnPlayerIndex)(hdr->player) * 0x98);
     u32 kind;
     Slot_80301CD0* dst = base + side * 19;
     kind = hdr->kind;

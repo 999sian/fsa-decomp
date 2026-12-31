@@ -97,7 +97,7 @@ struct Vec3fArr {
     operator f32*() { return v; }
     f32 v[3];
 };
-static Vec3fArr lbl_804CD838(lbl_8053F0BC, lbl_8053F0BC, lbl_8053F0BC);
+static Vec3fArr sParticleEffectScale(lbl_8053F0BC, lbl_8053F0BC, lbl_8053F0BC);
 
 extern "C" void fn_80217A74(void** p)
 {
@@ -123,11 +123,11 @@ extern "C" void fn_80217AB8(u8* p) {
         *(void**)(p + 0x10) = SpawnParticleEffect(*(u32*)(sub + 0x5fc), sub + 0x60c, 0x224, 1, 1.0f, 1, 0, 0, 1);
         obj = *(void**)(p + 0x10);
         if (obj != NULL) {
-            *(f32*)((u8*)obj + 0x98) = lbl_804CD838[0];
-            *(f32*)((u8*)obj + 0x9c) = lbl_804CD838[1];
-            *(f32*)((u8*)obj + 0xa0) = lbl_804CD838[2];
-            y = lbl_804CD838[1];
-            x = lbl_804CD838[0];
+            *(f32*)((u8*)obj + 0x98) = sParticleEffectScale[0];
+            *(f32*)((u8*)obj + 0x9c) = sParticleEffectScale[1];
+            *(f32*)((u8*)obj + 0xa0) = sParticleEffectScale[2];
+            y = sParticleEffectScale[1];
+            x = sParticleEffectScale[0];
             *(f32*)((u8*)obj + 0xb0) = x;
             *(f32*)((u8*)obj + 0xb4) = y;
         }
@@ -137,11 +137,11 @@ extern "C" void fn_80217AB8(u8* p) {
         *(void**)(p + 0x14) = SpawnParticleEffect(*(u32*)(sub + 0x5fc), sub + 0x60c, 0x225, 1, 1.0f, 1, 0, 0, 1);
         obj = *(void**)(p + 0x14);
         if (obj != NULL) {
-            *(f32*)((u8*)obj + 0x98) = lbl_804CD838[0];
-            *(f32*)((u8*)obj + 0x9c) = lbl_804CD838[1];
-            *(f32*)((u8*)obj + 0xa0) = lbl_804CD838[2];
-            y = lbl_804CD838[1];
-            x = lbl_804CD838[0];
+            *(f32*)((u8*)obj + 0x98) = sParticleEffectScale[0];
+            *(f32*)((u8*)obj + 0x9c) = sParticleEffectScale[1];
+            *(f32*)((u8*)obj + 0xa0) = sParticleEffectScale[2];
+            y = sParticleEffectScale[1];
+            x = sParticleEffectScale[0];
             *(f32*)((u8*)obj + 0xb0) = x;
             *(f32*)((u8*)obj + 0xb4) = y;
         }
@@ -161,11 +161,11 @@ extern "C" void fn_80217BC8(u8* p) {
         *(void**)(p + 0x8) = SpawnParticleEffect((u32)a, pos, 0x22f, 1, lbl_8053FC38, 1, 0, 0, 1);
         obj = *(void**)(p + 0x8);
         if (obj != NULL) {
-            *(f32*)((u8*)obj + 0x98) = lbl_804CD838[0];
-            *(f32*)((u8*)obj + 0x9c) = lbl_804CD838[1];
-            *(f32*)((u8*)obj + 0xa0) = lbl_804CD838[2];
-            y = lbl_804CD838[1];
-            x = lbl_804CD838[0];
+            *(f32*)((u8*)obj + 0x98) = sParticleEffectScale[0];
+            *(f32*)((u8*)obj + 0x9c) = sParticleEffectScale[1];
+            *(f32*)((u8*)obj + 0xa0) = sParticleEffectScale[2];
+            y = sParticleEffectScale[1];
+            x = sParticleEffectScale[0];
             *(f32*)((u8*)obj + 0xb0) = x;
             *(f32*)((u8*)obj + 0xb4) = y;
         }
@@ -177,11 +177,11 @@ extern "C" void fn_80217BC8(u8* p) {
         *(void**)(p + 0xc) = SpawnParticleEffect((u32)a, pos, 0x230, 1, lbl_8053FC38, 1, 0, 0, 1);
         obj = *(void**)(p + 0xc);
         if (obj != NULL) {
-            *(f32*)((u8*)obj + 0x98) = lbl_804CD838[0];
-            *(f32*)((u8*)obj + 0x9c) = lbl_804CD838[1];
-            *(f32*)((u8*)obj + 0xa0) = lbl_804CD838[2];
-            y = lbl_804CD838[1];
-            x = lbl_804CD838[0];
+            *(f32*)((u8*)obj + 0x98) = sParticleEffectScale[0];
+            *(f32*)((u8*)obj + 0x9c) = sParticleEffectScale[1];
+            *(f32*)((u8*)obj + 0xa0) = sParticleEffectScale[2];
+            y = sParticleEffectScale[1];
+            x = sParticleEffectScale[0];
             *(f32*)((u8*)obj + 0xb0) = x;
             *(f32*)((u8*)obj + 0xb4) = y;
         }
@@ -200,11 +200,11 @@ extern "C" void fn_80217CD8(void** p) {
         p[0] = SpawnParticleEffect((u32)a, pos, 0x228, 1, lbl_8053FC38, 1, 0, 0, 1);
         obj = p[0];
         if (obj != NULL) {
-            *(f32*)((u8*)obj + 0x98) = lbl_804CD838[0];
-            *(f32*)((u8*)obj + 0x9c) = lbl_804CD838[1];
-            *(f32*)((u8*)obj + 0xa0) = lbl_804CD838[2];
-            y = lbl_804CD838[1];
-            x = lbl_804CD838[0];
+            *(f32*)((u8*)obj + 0x98) = sParticleEffectScale[0];
+            *(f32*)((u8*)obj + 0x9c) = sParticleEffectScale[1];
+            *(f32*)((u8*)obj + 0xa0) = sParticleEffectScale[2];
+            y = sParticleEffectScale[1];
+            x = sParticleEffectScale[0];
             *(f32*)((u8*)obj + 0xb0) = x;
             *(f32*)((u8*)obj + 0xb4) = y;
         }
@@ -216,11 +216,11 @@ extern "C" void fn_80217CD8(void** p) {
         p[1] = SpawnParticleEffect((u32)a, pos, 0x229, 1, lbl_8053FC38, 1, 0, 0, 1);
         obj = p[1];
         if (obj != NULL) {
-            *(f32*)((u8*)obj + 0x98) = lbl_804CD838[0];
-            *(f32*)((u8*)obj + 0x9c) = lbl_804CD838[1];
-            *(f32*)((u8*)obj + 0xa0) = lbl_804CD838[2];
-            y = lbl_804CD838[1];
-            x = lbl_804CD838[0];
+            *(f32*)((u8*)obj + 0x98) = sParticleEffectScale[0];
+            *(f32*)((u8*)obj + 0x9c) = sParticleEffectScale[1];
+            *(f32*)((u8*)obj + 0xa0) = sParticleEffectScale[2];
+            y = sParticleEffectScale[1];
+            x = sParticleEffectScale[0];
             *(f32*)((u8*)obj + 0xb0) = x;
             *(f32*)((u8*)obj + 0xb4) = y;
         }
@@ -235,19 +235,19 @@ extern "C" void fn_80217DE8(const u8* p) {
     sub = *(u8* const*)(p + 0x18) + 0xc;
     u8* r2 = (u8*)SpawnParticleEffect(*(u32*)(*(u8* const*)(p + 0x18) + 4), sub, 0x232, 1, lbl_8053FC38, 1, 0, 0, 1);
     if (r != 0) {
-        *(f32*)(r + 0x98) = lbl_804CD838[0];
-        *(f32*)(r + 0x9c) = lbl_804CD838[1];
-        *(f32*)(r + 0xa0) = lbl_804CD838[2];
-        f32 y = lbl_804CD838[1];
-        *(f32*)(r + 0xb0) = lbl_804CD838[0];
+        *(f32*)(r + 0x98) = sParticleEffectScale[0];
+        *(f32*)(r + 0x9c) = sParticleEffectScale[1];
+        *(f32*)(r + 0xa0) = sParticleEffectScale[2];
+        f32 y = sParticleEffectScale[1];
+        *(f32*)(r + 0xb0) = sParticleEffectScale[0];
         *(f32*)(r + 0xb4) = y;
     }
     if (r2 != 0) {
-        *(f32*)(r2 + 0x98) = lbl_804CD838[0];
-        *(f32*)(r2 + 0x9c) = lbl_804CD838[1];
-        *(f32*)(r2 + 0xa0) = lbl_804CD838[2];
-        f32 y = lbl_804CD838[1];
-        *(f32*)(r2 + 0xb0) = lbl_804CD838[0];
+        *(f32*)(r2 + 0x98) = sParticleEffectScale[0];
+        *(f32*)(r2 + 0x9c) = sParticleEffectScale[1];
+        *(f32*)(r2 + 0xa0) = sParticleEffectScale[2];
+        f32 y = sParticleEffectScale[1];
+        *(f32*)(r2 + 0xb0) = sParticleEffectScale[0];
         *(f32*)(r2 + 0xb4) = y;
     }
 }
@@ -266,16 +266,16 @@ static inline void spawnEffects(u8* owner, u16* table) {
     obj = *(u8**)(owner + 0x18);
     ids = table;
     pos = obj + 0xc;
-    tbl = lbl_804CD838;
+    tbl = sParticleEffectScale;
     for (; i < 6; i++, ids++) {
         u16 id = *ids;
         u8* r = (u8*)SpawnParticleEffect(*(u32*)(obj + 4), pos, id, 1, lbl_8053FC38, 1, 0, 0, 1);
         if (r != 0) {
-            *(f32*)(r + 0x98) = lbl_804CD838[0];
+            *(f32*)(r + 0x98) = sParticleEffectScale[0];
             *(f32*)(r + 0x9c) = tbl[1];
             *(f32*)(r + 0xa0) = tbl[2];
             f32 y = tbl[1];
-            *(f32*)(r + 0xb0) = lbl_804CD838[0];
+            *(f32*)(r + 0xb0) = sParticleEffectScale[0];
             *(f32*)(r + 0xb4) = y;
         }
     }
@@ -315,6 +315,9 @@ extern "C" void fn_80218020(void** p) {
     p[5] = 0;
     p[6] = 0;
 }
+
+// Initialize the particle scale and register the nine JAS memory pools.
+void __sinit_tu_8021775C_cpp(void) {}
 
 #include "Game/SinitPoolChain.h"
 

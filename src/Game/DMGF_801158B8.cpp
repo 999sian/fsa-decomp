@@ -56,10 +56,10 @@ extern "C" void DemoState_ResumeClock(void);
 extern "C" void Camera_AddFocusPoint(void* a, void* b);
 extern "C" void Actor_PlaySound(void* p, s32 a, s32 b);
 extern "C" void PlayerMgr_OfferInteraction(s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" u8 Msg_StepMessageWindow(s32 a);
+extern "C" u8 Talk_PollMessageDone(s32 a);
 extern "C" void Talk_TryFinish(s32 a);
 extern "C" void UpdateEmitterPosition(void* p, void* a, s32 b, s32 c, s32 d);
-extern "C" void fn_801EB418(void* a, void* b);
+extern "C" void UpdateEffectRing(void* a, void* b);
 extern "C" u8 fn_801EB648(void* a);
 extern "C" void ApproachByStep(void* p, f32 a, f32 b);
 extern s16 lbl_8053AA88;
@@ -285,7 +285,7 @@ extern "C" void DMGF_SetState(DMGFActor* self, s32 state) {
     extern u32 ActorPool_GetByHandle(void*, u32);
     extern void fn_802B3A3C(void);
     extern u8 fn_8038BD08(s32, s32, s32, void*, s32);
-    extern void fn_80136798(void*, s32, s32);
+    extern void GameContext_RequestStateChange(void*, s32, s32);
 
     u32 handle;
     switch (state) {
@@ -352,7 +352,7 @@ extern "C" void DMGF_SetState(DMGFActor* self, s32 state) {
     case DMGF_NEXT_STAGE:
         currentSlot()->setFlag(1);
         startStage(0, 0);
-        fn_80136798(gGameContext, 6, 0);
+        GameContext_RequestStateChange(gGameContext, 6, 0);
         break;
     case DMGF_TALK:
     case DMGF_STATE_11:
@@ -572,7 +572,7 @@ extern "C" void fn_8011661C(u8* this_) {
         }
         PlayerMgr_OfferInteraction(0, actor->mRoom, actor->mHandle, 1, 0);
         // once the message has been read, close it and let the cutscene go on
-        if (Msg_StepMessageWindow(0)) {
+        if (Talk_PollMessageDone(0)) {
             Talk_TryFinish(0);
             GetDemoState();
             DemoState_ResumeClock();
@@ -585,7 +585,7 @@ extern "C" void fn_8011661C(u8* this_) {
         actor->mEffectRingPos.y = actor->mPos.y;
         actor->mEffectRingPos.z = actor->mPos.z;
     }
-    fn_801EB418(actor->mEffectRing, &actor->mEffectRingPos);
+    UpdateEffectRing(actor->mEffectRing, &actor->mEffectRingPos);
     if (fn_801EB648(actor->mEffectRing)) {
         Actor_PlaySound(this_, DMGF_SOUND_EFFECT_RING, 0);
     }
@@ -597,7 +597,7 @@ extern "C" void fn_8010DF98(void*);
 extern "C" s32 Archive10_GetResource(u32 tag, u32 id);
 extern "C" void AnmSeqCtrl_SetSequenceTable(void*, void*, s32);
 extern "C" void AnmSeqCtrl_SetSeq(void*, s32, s32, s32);
-extern "C" void fn_801D1F14(void*, f32);
+extern "C" void AnmSeqCtrl_SetFrame(void*, f32);
 extern "C" s32 lbl_80539F08;
 class DMGF_ResMgr {
 public:
@@ -623,10 +623,10 @@ extern "C" void fn_801169E8(char* p) {
     *(u8*)(p + 0x11d) = 0;
     AnmSeqCtrl_SetSequenceTable(p + 0x238, &lbl_80539F08, 1);
     AnmSeqCtrl_SetSeq(p + 0x238, 0, 2, 0);
-    fn_801D1F14(p + 0x238, 0.0f);
+    AnmSeqCtrl_SetFrame(p + 0x238, 0.0f);
     AnmSeqCtrl_SetSequenceTable(p + 0x270, &lbl_80539F08, 1);
     AnmSeqCtrl_SetSeq(p + 0x270, 0, 2, 0);
-    fn_801D1F14(p + 0x270, 0.0f);
+    AnmSeqCtrl_SetFrame(p + 0x270, 0.0f);
     *(JGeometry::TVec3<f32>*)(p + 0x308) = *(JGeometry::TVec3<f32>*)(p + 0xc);
 }
 
@@ -678,4 +678,7 @@ extern "C" void* fn_80116BE8(char* p) {
     *(s32*)(p + 0x328) = 0;
     return p;
 }
+
+// The compiler initializes the nine shared JAS memory pools and registers their destructors.
+void __sinit_DMGF_801158B8_cpp(void) {}
 

@@ -71,7 +71,8 @@ struct T34Mgr {
     u8 m254;
 };
 
-// The TU's global manager; constructed and registered by this TU's __sinit.
+// MWCC constructs gGameSharedState before the JAudio pools and registers their destructors.
+// MWCC initializes the shared game state here, then the JAS pools included below.
 static T34Mgr gGameSharedState;
 
 // ---- per-player setting accessors (two banks, picked by gGameContext->0x7f) ----

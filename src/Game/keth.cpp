@@ -424,5 +424,6 @@ extern "C" void fn_8015D844(char* actorData) {
     *(f32*)(actorData + 0x288) = keese->mPos.z;
 }
 
+// MWCC emits __sinit_keth_cpp to initialize the nine JAS pools and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 #include "JSystem/JMath/JMath.h"

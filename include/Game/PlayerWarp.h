@@ -10,6 +10,16 @@ enum PlayerCarryOffset {
     CARRY_FIRST_GBA_ROOM = 8
 };
 
+enum PlayerCannonOffset {
+    PLAYER_CANNON_HANDLE = 0xd8c,
+    PLAYER_CANNON_FIRE_REQUEST = 0xd90
+};
+
+enum PlayerCannonState {
+    PLAYER_STATE_IN_CANNON = 0x4c,
+    PLAYER_STATE_LAUNCHED = 0x4d
+};
+
 enum PlayerWarpOffset {
     WARP_PLAYER_INDEX = 0x4,
     WARP_POSITION = 0x8,

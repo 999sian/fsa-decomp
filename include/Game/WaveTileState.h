@@ -3,6 +3,11 @@
 
 #include "types.h"
 
+enum {
+    WAVE_BLOCK_SIDE = 4,
+    WAVE_MAP_SIZE_PIXELS = 512
+};
+
 struct WaveTileState {
     u8 unk_0x00[0x20];
     s32 mTileIndex;

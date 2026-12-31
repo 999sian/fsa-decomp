@@ -19,11 +19,11 @@ extern "C" u8 fn_801D0DD4(void*);
 extern "C" s32 Actor_FindPlayerInRange(void*,void*,f32);
 extern "C" s32 Actor_GetDirToPlayer(void*,void*,s32,s32);
 extern "C" void ApproachByStep(void*,f32,f32);
-extern "C" u8 Msg_StepMessageWindow(s32);
+extern "C" u8 Talk_PollMessageDone(s32);
 extern "C" s32 fn_8037EFB4(s32);
-extern "C" s32 fn_80236228(s32);
+extern "C" s32 Players_GetForceGems(s32);
 extern "C" u8 fn_8038470C(s32,s32);
-extern "C" u8 fn_80384C58(s32,s32);
+extern "C" u8 Talk_TryEndInteraction(s32,s32);
 extern "C" void fn_80237524(s32,s32);
 extern "C" void fn_8023619C(s32,s32);
 extern f32 lbl_8053F498, lbl_8053F49C, lbl_8053F4A0, lbl_8053F4B0;
@@ -570,19 +570,19 @@ extern "C" void fn_801DEA70(void* this_) {
         }else Thnk_SetState(this_,0);
         break;
     case 15:
-        if(!Msg_StepMessageWindow(*(s32*)(p+0x2a8)))break;
+        if(!Talk_PollMessageDone(*(s32*)(p+0x2a8)))break;
         if(fn_8037EFB4(*(s32*)(p+0x2a8))==0) {
-            if(fn_80236228(*(s32*)(p+0x2a8))<20){if(fn_8038470C(*(s32*)(p+0x2a8),0xf1))Thnk_SetState(this_,17);}
-            else {if(fn_80384C58(*(s32*)(p+0x2a8),*(s32*)(p+0x198)))Thnk_SetState(this_,18);}
+            if(Players_GetForceGems(*(s32*)(p+0x2a8))<20){if(fn_8038470C(*(s32*)(p+0x2a8),0xf1))Thnk_SetState(this_,17);}
+            else {if(Talk_TryEndInteraction(*(s32*)(p+0x2a8),*(s32*)(p+0x198)))Thnk_SetState(this_,18);}
         }else {if(fn_8038470C(*(s32*)(p+0x2a8),0xf2))Thnk_SetState(this_,16);}
         break;
     case 16:
-        if(Msg_StepMessageWindow(*(s32*)(p+0x2a8)) && fn_80384C58(*(s32*)(p+0x2a8),*(s32*)(p+0x198))){
+        if(Talk_PollMessageDone(*(s32*)(p+0x2a8)) && Talk_TryEndInteraction(*(s32*)(p+0x2a8),*(s32*)(p+0x198))){
             Players_SetGroupHoldMode(*(s32*)(p+0x2a8),0);
             thnkLeaveField(this_);
         }break;
     case 17:
-        if(Msg_StepMessageWindow(*(s32*)(p+0x2a8)) && fn_80384C58(*(s32*)(p+0x2a8),*(s32*)(p+0x198)))Thnk_SetState(this_,18);
+        if(Talk_PollMessageDone(*(s32*)(p+0x2a8)) && Talk_TryEndInteraction(*(s32*)(p+0x2a8),*(s32*)(p+0x198)))Thnk_SetState(this_,18);
         break;
     case 18:{
         s32 first,second;
@@ -1747,7 +1747,7 @@ extern "C" void Thnk_CreateHeldRupee(void* self, u8 useDefault) {
         ((ThnkWork*)self)->mTargetIds[2] = -1;
     }
 }
-extern "C" bool fn_801E1D7C(void* thisObj) {
+extern "C" bool Thnk_CanHitPlayers(void* thisObj) {
 	s32 v = *(s32*)((char*)thisObj + 0x248);
 	return v < 0xd && v >= 0xb;
 }
@@ -1955,4 +1955,5 @@ extern "C" void* fn_801E22A4(void* this_) {
     return this_;
 }
 
+// MWCC emits __sinit here to initialize the nine shared JAS pools and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

@@ -10,7 +10,7 @@ extern char* gGameContext;
 extern void* gHud;
 extern u8 gGameSharedState[];
 extern u8 gSaveSlots[];
-extern const f32 lbl_8053D670;
+extern const f32 sEzryOne;
 extern const f32 lbl_8053D674;
 extern const f32 lbl_8053D678;
 extern const f32 lbl_8053D67C;
@@ -60,7 +60,7 @@ struct EzryRandom {
     f32 get_ufloat_1() {
         union { f32 f; u32 s; } out;
         out.s = (get() >> 9) | 0x3f800000;
-        return out.f - lbl_8053D670;
+        return out.f - sEzryOne;
     }
 };
 
@@ -94,6 +94,8 @@ void fn_801615EC(void* thisPtr) {
 
 }
 
+#include "Game/Ezry.h"
+
 class EzryVis {
 public:
     virtual void v00();
@@ -112,32 +114,36 @@ public:
 
 extern "C" void Actor_DrawSprite(void* actor, void* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void Actor_SyncSpriteToGba(void* caller, s32 owner, void* pos, s32 ref, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
-extern u8 lbl_804661C8[];
-extern const f32 lbl_8053D670;
+extern u8 sEzryEnemyBoth2Sob[];
+extern const f32 sEzryOne;
 
-extern "C" void fn_80160650(char* p) {
+// Draw EZRY with its blink or fade effect and sync the sprite to the GBA. Rising sprites only use the GBA.
+extern "C" void Ezry_Draw(EzryActor* ezry) {
     DrawRec rec;
-    if ((*(u32*)(p + 0x90) >> 27) != 0 && !((EzryVis*)p)->isVisible()) {
+    if ((ezry->mSpawnParam >> 27) != 0 && !((EzryVis*)ezry)->isVisible()) {
         return;
     }
-    if (*(s32*)(p + 0x258) != 2) {
-        s32 t = *(s32*)(p + 0x234);
-        if (t < 0x100 && (t & 2)) {
+    if (ezry->mKind != EZRY_KIND_RISE) {
+        s32 lifeTimer = ezry->mLifeTimer;
+        if (lifeTimer < 0x100 && (lifeTimer & 2)) {
             return;
         }
         rec.b2d = 1;
-        if (*(s32*)(p + 0x258) == 3) {
-            ((u8*)&rec.w10)[3] = (s32)*(f32*)(p + 0x270);
+        if (ezry->mKind == EZRY_KIND_FADE) {
+            ((u8*)&rec.w10)[3] = (s32)ezry->mAlpha;
             rec.w30 = 0x11;
         }
-        Actor_DrawSprite(p, lbl_804661C8, *(s32*)(p + 0x250) + 0x5e, &rec, 1, lbl_8053D670, lbl_8053D670);
-        Actor_SyncSpriteToGba(*(void**)(p + 0x198), *(s32*)(p + 0x4), p + 0xc, *(s32*)(p + 0x250) + 0x5e, 0, 2, -1, 0, 0, 1);
+        Actor_DrawSprite(ezry, sEzryEnemyBoth2Sob, ezry->mAnimFrame + EZRY_SPRITE_BASE,
+                         &rec, 1, sEzryOne, sEzryOne);
+        Actor_SyncSpriteToGba(ezry->mGbaHandle, (s32)ezry->mRoom, ezry->mPos,
+                              ezry->mAnimFrame + EZRY_SPRITE_BASE, 0, 2, -1, 0, 0, 1);
     } else {
-        s32 base = 0x5e;
-        if (*(s32*)(p + 0x248) != 0) {
-            base = 0x7d;
+        s32 spriteBase = EZRY_SPRITE_BASE;
+        if (ezry->mAngle != 0) {
+            spriteBase = EZRY_RISE_SPRITE_BASE;
         }
-        Actor_SyncSpriteToGba(*(void**)(p + 0x198), *(s32*)(p + 0x4), p + 0xc, base + *(s32*)(p + 0x250), 0, 2, -1, 1, 0, 1);
+        Actor_SyncSpriteToGba(ezry->mGbaHandle, (s32)ezry->mRoom, ezry->mPos,
+                              spriteBase + ezry->mAnimFrame, 0, 2, -1, 1, 0, 1);
     }
 }
 
@@ -178,10 +184,10 @@ extern "C" void fn_8016088C(char* p) {
         }
         *(u32*)(p + 0xb0) = 0x20000;
         if (*(void**)(p + 0x290) == 0) {
-            *(void**)(p + 0x290) = SpawnParticleEffect(*(u32*)(p + 0x4), (f32*)(p + 0xc), 0x183, 0, 0, 0, 0, 1, lbl_8053D670);
+            *(void**)(p + 0x290) = SpawnParticleEffect(*(u32*)(p + 0x4), (f32*)(p + 0xc), 0x183, 0, 0, 0, 0, 1, sEzryOne);
         }
         if (*(void**)(p + 0x294) == 0) {
-            *(void**)(p + 0x294) = SpawnParticleEffect(*(u32*)(p + 0x4), (f32*)(p + 0xc), 0x184, 0, 0, 0, 0, 1, lbl_8053D670);
+            *(void**)(p + 0x294) = SpawnParticleEffect(*(u32*)(p + 0x4), (f32*)(p + 0xc), 0x184, 0, 0, 0, 0, 1, sEzryOne);
         }
     }
     if (*(s32*)(p + 0x258) != 2) {
@@ -358,7 +364,7 @@ extern "C" void fn_8016088C(char* p) {
                 if (*(s32*)(p + 0x25c) >= 0) {
                     f32 y = GetPlayerPosition(*(s32*)(p + 0x25c))[1];
                     ApproachClamped(p + 0x10, y, lbl_8053D67C, lbl_8053D684);
-                    if ((f32)__fabs(*(f32*)(p + 0x10) - y) < lbl_8053D670) {
+                    if ((f32)__fabs(*(f32*)(p + 0x10) - y) < sEzryOne) {
                         *(s32*)(p + 0x250) = 0;
                         *(s32*)(p + 0x248) = 1;
                     }
@@ -376,7 +382,7 @@ extern "C" void fn_8016088C(char* p) {
     case 5:
         if (*(s32*)(p + 0x23c) == 0) {
             ApproachClamped(p + 0x270, lbl_8053D68C, lbl_8053D67C, lbl_8053D6A0);
-            if (*(f32*)(p + 0x270) < lbl_8053D670) {
+            if (*(f32*)(p + 0x270) < sEzryOne) {
                 *(u8*)(p + 0x11c) = 0;
             }
         }
@@ -431,53 +437,6 @@ extern const f32 lbl_8053D6B0;
 extern const f32 lbl_8053D6B4;
 
 struct EzryTimers { u8 pad[0x234]; s32 t[4]; };
-
-// EZRY kinds (spawn parameter bits 4-7).
-enum EzryKind {
-    EZRY_KIND_WANDER = 0, /* wanders until a player catches it, vanishes when its time runs out */
-    EZRY_KIND_RISE = 2,   /* rises to a player's height and disappears */
-    EZRY_KIND_FADE = 3    /* counted at once, then fades out */
-};
-
-// EZRY actor fields its init uses (an Actor, 0x230 bytes, comes first).
-struct EzryActor {
-    /* 0x000 */ u8 pad0[4];
-    /* 0x004 */ u32 mRoom;
-    /* 0x008 */ u8 pad8[4];
-    /* 0x00C */ f32 mPos[3];
-    /* 0x018 */ u8 pad18[0x60 - 0x18];
-    /* 0x060 */ f32 mHitBox[4];       /* x0, y0, x1, y1 */
-    /* 0x070 */ u8 pad70[0x90 - 0x70];
-    /* 0x090 */ u32 mSpawnParam;
-    /* 0x094 */ u8 pad94[0xB0 - 0x94];
-    /* 0x0B0 */ u32 mHitFlags;
-    /* 0x0B4 */ u8 padB4[0x11F - 0xB4];
-    /* 0x11F */ u8 field_11F;
-    /* 0x120 */ u8 pad120[0x230 - 0x120];
-    /* 0x230 */ s32 mState;
-    /* 0x234 */ s32 mLifeTimer;       /* the four timers count down each frame */
-    /* 0x238 */ s32 mAnimTimer;
-    /* 0x23C */ s32 mWaitTimer;
-    /* 0x240 */ s32 mWanderTimer;
-    /* 0x244 */ s32 mWavePhase;       /* later the index of the player who caught it */
-    /* 0x248 */ s32 mAngle;
-    /* 0x24C */ s32 mPaused;
-    /* 0x250 */ s32 mAnimFrame;
-    /* 0x254 */ s32 mTargetHandle;    /* actor it flies to, -1: a player */
-    /* 0x258 */ s32 mKind;            /* EzryKind */
-    /* 0x25C */ s32 mTargetPlayer;    /* EZRY_KIND_RISE: player to rise to, -1 none */
-    /* 0x260 */ s32 mSwitch;
-    /* 0x264 */ s32 mCaughtRoom;
-    /* 0x268 */ u8 mAppeared;
-    /* 0x26C */ f32 mSpeed;
-    /* 0x270 */ f32 mAlpha;
-    /* 0x274 */ s16 mHeading;
-    /* 0x278 */ f32 mTargetVelX;
-    /* 0x27C */ f32 mTargetVelY;
-    /* 0x280 */ f32 mTargetZ;
-    /* 0x284 */ f32 mTargetPos[3];    /* last position of what it flies to */
-    /* 0x290 */ void* mEmitters[2];
-};
 
 #define EZRY_RND() (((EzryRandom*)(gGameContext + GAME_RNG_SEED))->get_ufloat_1())
 
@@ -552,8 +511,8 @@ extern "C" void Ezry_Init(char* p) {
         ezry->mHitFlags = 0;
         return;
     }
-    ezry->mEmitters[0] = SpawnParticleEffect(ezry->mRoom, ezry->mPos, 0x183, 0, 0, 0, 0, 1, lbl_8053D670);
-    ezry->mEmitters[1] = SpawnParticleEffect(ezry->mRoom, ezry->mPos, 0x184, 0, 0, 0, 0, 1, lbl_8053D670);
+    ezry->mEmitters[0] = SpawnParticleEffect(ezry->mRoom, ezry->mPos, 0x183, 0, 0, 0, 0, 1, sEzryOne);
+    ezry->mEmitters[1] = SpawnParticleEffect(ezry->mRoom, ezry->mPos, 0x184, 0, 0, 0, 0, 1, sEzryOne);
     s32 state = ezry->mState;
     if (state == 0 || state == 5) {
         if (*(u8*)(gGameContext + 0x7f) == 1) {
@@ -581,4 +540,5 @@ extern "C" void* fn_80161638(void* this_, s16 freeFlag) {
     return this_;
 }
 
-#include "JSystem/JAudio/JASFakeMatchFSA.h"
+// MWCC emits __sinit_ezry_cpp to initialize the nine shared JAS pools and register their destructors.
+#include "Game/SinitPoolChain.h"

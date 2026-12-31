@@ -49,7 +49,7 @@ extern "C" void* GetAreaManager(void);
 extern "C" u16 MapData_GetTile(void* mgr, s32 room, s32 idx);
 extern "C" void MapData_SetTile(void* mgr, s32 room, s32 word, u16 val);
 extern "C" u8 fn_80234F68(void);
-extern "C" void fn_802A3884(void* a, f32* pos, s32 zero, s32 room, s32 id);
+extern "C" void Map_SetTileAndClearFlagAtPosition(void* a, f32* pos, s32 zero, s32 room, s32 id);
 extern "C" void* GetActorPool(void);
 extern "C" void Actor_Deactivate(void* a);
 extern "C" s32 SpawnParticleEffect(u32 room, void* pos, u32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
@@ -197,9 +197,9 @@ extern "C" void fn_802AB238(char* self) {
                         SpawnParticleEffect(*(volatile u32*)(self + 4), &pos, 0x503, 1, 0, 0, 0, 1, 1.0f);
                     }
                     if (actor->kind == 4)
-                        fn_802A3884(lbl_8053AC98, (f32*)(self + 0xc), 0, actor->field_04, 0x4f);
+                        Map_SetTileAndClearFlagAtPosition(lbl_8053AC98, (f32*)(self + 0xc), 0, actor->field_04, 0x4f);
                     else
-                        fn_802A3884(lbl_8053AC98, (f32*)(self + 0xc), 0, actor->field_04, 0x4e);
+                        Map_SetTileAndClearFlagAtPosition(lbl_8053AC98, (f32*)(self + 0xc), 0, actor->field_04, 0x4e);
                     actor->state = 1;
                 } else actor->timer = 1;
             }

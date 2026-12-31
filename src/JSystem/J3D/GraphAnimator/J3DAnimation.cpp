@@ -1399,44 +1399,45 @@ inline f32 J3DHermiteInterpolation<s16>(register f32 pp1, register s16* pp2, reg
 	return fout;
 }
 
+// Clamp outside the key range, otherwise interpolate using the left outgoing and right incoming slopes.
 template <typename T>
-f32 J3DGetKeyFrameInterpolation(f32 frame, J3DAnmKeyTableBase* table, T* values)
+f32 J3DGetKeyFrameInterpolation(f32 frame, J3DAnmKeyTableBase* table, T* keyData)
 {
-	if (frame < values[0]) {
-		return values[1];
+	if (frame < keyData[0]) {
+		return keyData[1];
 	} else {
 		if (table->mType == 0) {
-			if (values[(table->mMaxFrame - 1) * 3] <= frame) {
-				return values[(table->mMaxFrame - 1) * 3 + 1];
+			if (keyData[(table->mMaxFrame - 1) * 3] <= frame) {
+				return keyData[(table->mMaxFrame - 1) * 3 + 1];
 			} else {
-				u32 tmp = table->mMaxFrame;
-				while (tmp > 1) {
-					u32 halfTmp = tmp / 2;
-					u32 upIdx   = halfTmp * 3;
-					if (frame >= values[upIdx]) {
-						values = values + upIdx;
-						tmp -= halfTmp;
+				u32 keyCount = table->mMaxFrame;
+				while (keyCount > 1) {
+					u32 halfCount = keyCount / 2;
+					u32 midKeyOffset = halfCount * 3;
+					if (frame >= keyData[midKeyOffset]) {
+						keyData = keyData + midKeyOffset;
+						keyCount -= halfCount;
 					} else {
-						tmp = halfTmp;
+						keyCount = halfCount;
 					}
 				}
-				return J3DHermiteInterpolation<T>(frame, &values[0], &values[1], &values[2], &values[3], &values[4], &values[5]);
+				return J3DHermiteInterpolation<T>(frame, &keyData[0], &keyData[1], &keyData[2], &keyData[3], &keyData[4], &keyData[5]);
 			}
-		} else if (values[(table->mMaxFrame - 1) * 4] <= frame) {
-			return values[(table->mMaxFrame - 1) * 4 + 1];
+		} else if (keyData[(table->mMaxFrame - 1) * 4] <= frame) {
+			return keyData[(table->mMaxFrame - 1) * 4 + 1];
 		} else {
-			u32 tmp = table->mMaxFrame;
-			while (tmp > 1) {
-				u32 halfTmp = tmp / 2;
-				u32 upIdx   = halfTmp * 4;
-				if (frame >= values[upIdx]) {
-					values = values + upIdx;
-					tmp -= halfTmp;
+			u32 keyCount = table->mMaxFrame;
+			while (keyCount > 1) {
+				u32 halfCount = keyCount / 2;
+				u32 midKeyOffset = halfCount * 4;
+				if (frame >= keyData[midKeyOffset]) {
+					keyData = keyData + midKeyOffset;
+					keyCount -= halfCount;
 				} else {
-					tmp = halfTmp;
+					keyCount = halfCount;
 				}
 			}
-			return J3DHermiteInterpolation<T>(frame, &values[0], &values[1], &values[3], &values[4], &values[5], &values[6]);
+			return J3DHermiteInterpolation<T>(frame, &keyData[0], &keyData[1], &keyData[3], &keyData[4], &keyData[5], &keyData[6]);
 		}
 	}
 }

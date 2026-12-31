@@ -3,6 +3,7 @@
 // swapped vs f2/f0 when computing the room-centre position).
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
 #include "types.h"
+#include "Game/Wind.h"
 #include "Game/WaveController.h"
 
 // ---- shared declarations
@@ -23,12 +24,12 @@ struct WIND_Deletable : WIND_DeletableHead {
 
 extern "C" u8* GetAreaManager(void);
 
-// ---- fn_80106ADC: push every player standing in this actor's room
+// ---- WIND_PushPlayers: push every player standing in this actor's room
 extern "C" s32 GetPlayerRoom(s32 player);
 extern "C" u8 Player_IsEnabled(s32 player);
 extern "C" u8 fn_80234D94(s32 player);
 extern "C" u8 fn_8022D75C(s32 player);
-extern "C" u8 fn_80230188(s32 player);
+extern "C" u8 Players_GetField_0x454(s32 player);
 extern "C" s32 GetPlayerFormation(s32 player);
 extern "C" u8 fn_8022F478(s32 player);
 extern "C" void* GetPlayerPosition(s32 player);
@@ -41,7 +42,7 @@ struct WIND_PushVec {
     f32 x, y, z;
 };
 
-extern "C" void fn_80106ADC(u8* this_, s32 mode) {
+extern "C" void WIND_PushPlayers(u8* this_, s32 mode) {
     WIND_PushVec v;
     f32 speed = 1.0f;
     v.x = 0.0f;
@@ -75,14 +76,14 @@ extern "C" void fn_80106ADC(u8* this_, s32 mode) {
         if (!Player_IsEnabled(i)) continue;
         if (fn_80234D94(i)) continue;
         if (fn_8022D75C(i)) continue;
-        if (fn_80230188(i)) continue;
+        if (Players_GetField_0x454(i)) continue;
         if (GetPlayerFormation(i) == 4 && fn_8022F478(i)) continue;
         if ((u16)(getMapTileId(GetPlayerPosition(i), room = GetPlayerRoom(i)) - 0x3EE) <= 1) continue;
         Player_AddDisplacement(i, &v);
     }
 }
 
-// ---- fn_80106C84: toggles the wind on/off from its switch condition
+// ---- WIND_Update: toggles the wind on/off from its switch condition
 extern "C" void v03__5ActorFv(void* this_);
 
 class WIND_Actor {
@@ -129,36 +130,37 @@ static inline u8 WIND_isOn(u8* this_) {
     }
 }
 
-extern "C" void fn_80106C84(u8* this_) {
-    v03__5ActorFv(this_);
-    s32 state = *(s32*)(this_ + 0x230);
+// Update wind effects and apply the current wind strength to players in the room.
+extern "C" void WIND_Update(WindActor* wind) {
+    v03__5ActorFv(wind);
+    s32 state = wind->state;
     switch (state) {
-    case 0:
-        if (WIND_isOn(this_)) {
-            if (*(u8**)(this_ + 0x240) != 0) {
-                *(u32*)(*(u8**)(this_ + 0x240) + 0xF4) &= ~1;
+    case WIND_OFF:
+        if (WIND_isOn((u8*)wind)) {
+            if (wind->emitter != 0) {
+                wind->emitter->clearStatus(JPAEMIT_StopEmitting);
             }
-            *(s32*)(this_ + 0x230) = 1;
+            wind->state = WIND_ON;
         }
         break;
-    case 1:
-        if (!WIND_isOn(this_)) {
-            if (*(u8**)(this_ + 0x240) != 0) {
-                *(u32*)(*(u8**)(this_ + 0x240) + 0xF4) |= 1;
+    case WIND_ON:
+        if (!WIND_isOn((u8*)wind)) {
+            if (wind->emitter != 0) {
+                wind->emitter->stopCreateParticle();
             }
-            *(s32*)(this_ + 0x230) = 0;
+            wind->state = WIND_OFF;
         }
-        if (*(void**)(this_ + 0x244) != 0) {
-            u32 id = 0x50027;
-            (*(WIND_Sound**)(this_ + 0x244))->v14(&id);
+        if (wind->sound != 0) {
+            u32 soundId = WIND_SOUND_ID;
+            wind->sound->v14(&soundId);
         }
-        fn_80106ADC(this_, *(s32*)(this_ + 0x230));
+        WIND_PushPlayers((u8*)wind, wind->state);
         break;
-    case 2:
-        fn_80106ADC(this_, state);
+    case WIND_STRONG:
+        WIND_PushPlayers((u8*)wind, state);
         break;
     }
-    *(s32*)(this_ + 0x23C) += 1;
+    wind->frame += 1;
 }
 
 extern "C" void* WaveController_StartSoundImpl(WaveController*, JAISoundID, u32);
@@ -269,4 +271,5 @@ fn_801070B4_actor::fn_801070B4_actor() : Actor() {
     *(WaveController**)(p + 0x244) = new WaveController(0, 0, 8);
 }
 
+// Initialize the nine shared JAS memory pools and register their destructors at startup.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

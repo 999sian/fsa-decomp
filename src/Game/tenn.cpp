@@ -255,7 +255,7 @@ extern "C" void fn_8023B6CC(s32);
 extern "C" void PlayPlayerSoundByIndex(s32, s32);
 extern "C" u8 Player_IsEnabled(s32);
 extern "C" s32 GetPlayerRoom(s32);
-extern "C" u8 fn_80230188(s32);
+extern "C" u8 Players_GetField_0x454(s32);
 extern "C" void Actor_FindNearestPlayer(void*, s32, u16*, s32, s32, s32, s32, s32);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void*, s32);
@@ -362,7 +362,7 @@ extern "C" void fn_801A0F90(void* this_) {
         if (*(s32*)(tenn + 0x248) < playerCount) {
             if (Player_IsEnabled(*(s32*)(tenn + 0x264))) {
                 s32 room = *(s32*)(tenn + 0x4);
-                if (room == GetPlayerRoom(*(s32*)(tenn + 0x264)) && !fn_80230188(*(s32*)(tenn + 0x264))) {
+                if (room == GetPlayerRoom(*(s32*)(tenn + 0x264)) && !Players_GetField_0x454(*(s32*)(tenn + 0x264))) {
                     Actor_FindNearestPlayer(tenn, *(s32*)(tenn + 0x198), &angle, 0, 0, 0, *(s32*)(tenn + 0x264), 2);
                     {
                         char* game = gGameContext;
@@ -497,11 +497,11 @@ s32 Talk_GetRequestingPlayer(s32);
 u8 fn_802300EC(s32);
 u8 Msg_OpenMessage(s32, s32, s32, s32, const JGeometry::TVec3<f32>&, s32);
 void PlayerMgr_OfferInteraction(s32, s32, s32, s32, s32);
-u8 Msg_StepMessageWindow(s32);
+u8 Talk_PollMessageDone(s32);
 s32 fn_8037EFB4(s32);
 void fn_8038470C(s32, s32);
 u8 Talk_IsFinished(s32, s32);
-void fn_80230534(s32);
+void Players_SetAllHoldMode(s32);
 void Actor_PlayJingle(void*, s32);
 void Sound_StartBgm(void*, s32, s32, s32);
 void fn_8022AF44(void);
@@ -512,7 +512,7 @@ s32 Actor_CreateByID(void* mgr, u32 kind, s32 room, void* pos, u32 param, s32 a,
 s32 fn_801F68E0(void*);
 void fn_80230C6C(s32);
 void fn_8038938C(s32, s32);
-u8 fn_80384C58(s32, s32);
+u8 Talk_TryEndInteraction(s32, s32);
 void fn_801F6884(void*);
 s32 Actor_Spawn(void* mgr, u32 kind, s32 room, void* pos, s32 n);
 }
@@ -838,7 +838,7 @@ extern "C" void fn_801A17B8(Tenn* p) {
     case 2:
         tennFocusCamera(pos3);
         PlayerMgr_OfferInteraction(TENN(0x278), TENN(0x4), TENN(0x198), 0, 0);
-        if (Msg_StepMessageWindow(TENN(0x278))) {
+        if (Talk_PollMessageDone(TENN(0x278))) {
             switch (fn_8037EFB4(TENN(0x278))) {
             case 0:
                 fn_8038470C(TENN(0x278), 0x354);
@@ -855,7 +855,7 @@ extern "C" void fn_801A17B8(Tenn* p) {
         tennFocusCamera(pos3);
         PlayerMgr_OfferInteraction(TENN(0x278), TENN(0x4), TENN(0x198), 0, 0);
         if (Talk_IsFinished(TENN(0x278), TENN(0x198))) {
-            fn_80230534(0);
+            Players_SetAllHoldMode(0);
             TENN(0x2c4) = 0xe10;
             Actor_PlayJingle(p, 0x3a);
             Sound_StartBgm(gSoundMgr, 0x1000007, 1, 0);
@@ -1008,7 +1008,7 @@ extern "C" void fn_801A17B8(Tenn* p) {
     case 8:
         Camera_AddFocusPoint(*(void**)((char*)gGraphicsMgr + 0x24), at);
         PlayerMgr_OfferInteraction(0, GetPlayerRoom(0), TENN(0x198), 0, 0);
-        if (Msg_StepMessageWindow(0)) {
+        if (Talk_PollMessageDone(0)) {
             TENN(0x250) = 0;
             fn_80138B7C(gGameContext);
             fn_8022AF2C();
@@ -1031,7 +1031,7 @@ extern "C" void fn_801A17B8(Tenn* p) {
     case 9:
         Camera_AddFocusPoint(*(void**)((char*)gGraphicsMgr + 0x24), at);
         PlayerMgr_OfferInteraction(0, GetPlayerRoom(0), TENN(0x198), 0, 0);
-        if (Msg_StepMessageWindow(0) && fn_80384C58(0, TENN(0x198))) {
+        if (Talk_PollMessageDone(0) && Talk_TryEndInteraction(0, TENN(0x198))) {
             s32 best;
             s32 wins;
             s32 bestIdx;
@@ -1169,7 +1169,7 @@ extern "C" void fn_801A17B8(Tenn* p) {
         tennFocusCamera(pos3);
         Players_OfferInteractionInArea(&box, TENN(0x4), TENN(0x198), 1, 0);
         if (Talk_IsFinished(TENN(0x278), TENN(0x198))) {
-            fn_80230534(0);
+            Players_SetAllHoldMode(0);
             TENN(0x230) = 0;
             TENN(0x244) = 100;
         }
@@ -1380,4 +1380,5 @@ extern "C" void Tenn_Init(char* this_) {
     }
 }
 
+// The compiler generates __sinit_tenn_cpp to initialize the nine shared JAS pools and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

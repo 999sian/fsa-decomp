@@ -148,7 +148,7 @@ extern "C" s32 fn_802BFBDC(char* p, s32 layer, s32 pos) {
 extern "C" u32 IsPlayerLinked(s32 a);
 extern "C" s32 GetPlayerLinkTargetIndex(s32 a);
 extern "C" BOOL fn_802308E0(s32 a);
-extern "C" u8 fn_8023077C(void);
+extern "C" u8 Players_TryHoldAll(void);
 extern "C" void* lbl_8053AD70;
 extern "C" const u32 gLstiPickupItemIds[];
 extern "C" const f32 lbl_80540C3C;
@@ -183,7 +183,7 @@ extern "C" BOOL Lsti_GivePickup(u8* self, s32 picker) {
     if (gGameContext[0x7e] == 1) {
         if (!(u8)fn_802308E0(leader)) return 0;
     } else {
-        if (!(u8)fn_8023077C()) return 0;
+        if (!(u8)Players_TryHoldAll()) return 0;
         fn_8037AE30(lbl_8053AD70);
     }
     item = lsti->mItem;
@@ -377,7 +377,7 @@ extern "C" s32 FindPlayerInBox(f32* box, s32 room, s32 zero, f32 z = lbl_80540C4
 extern "C" void PlayerMgr_OfferInteraction(s32 a, s32 room, s32 handle, s32 d, s32 e);
 extern "C" BOOL Talk_IsFinished(s32 a, s32 b);
 extern "C" BOOL Players_SetGroupHoldMode(s32 a, s32 b);
-extern "C" BOOL fn_80230534(s32 a);
+extern "C" BOOL Players_SetAllHoldMode(s32 a);
 extern "C" void Actor_Deactivate(char* p);
 extern "C" void Msg_OpenMessage(s32 a, s32 b, s32 c, s32 d, void* e, s32 f);
 extern "C" void SpawnParticleEffect(s32 room, void* pos, f32 f, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -489,7 +489,7 @@ extern "C" void fn_802C07DC(char* p) {
                                 *(s32*)(p + 0x230) = 2;
                                 return;
                             }
-                        } else if (fn_8023077C() == 1) {
+                        } else if (Players_TryHoldAll() == 1) {
                             PlayerMgr_OfferInteraction(*(s32*)(p + 0x25c), *(s32*)(p + 4), *(s32*)(p + 0x198), 0, 0);
                             *(s32*)(p + 0x230) = 2;
                             return;
@@ -580,7 +580,7 @@ extern "C" void fn_802C07DC(char* p) {
                 *(s32*)(p + 0x230) = 0;
             }
         } else {
-            if ((u8)fn_80230534(0) == 1) {
+            if ((u8)Players_SetAllHoldMode(0) == 1) {
                 *(s32*)(p + 0x230) = 0;
             }
         }

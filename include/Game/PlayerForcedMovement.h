@@ -1,6 +1,25 @@
 #ifndef GAME_PLAYER_FORCED_MOVEMENT_H
 #define GAME_PLAYER_FORCED_MOVEMENT_H
 
+enum PlayerAreaCheckOffset {
+    AREA_CHECK_POSITION_Z = 0x10,
+    AREA_CHECK_ROOM = 0x3b4,
+    AREA_CHECK_PLAYER_BOX = 0x4d0,
+};
+
+enum { PLAYER_STATE_17 = 0x11 };
+
+enum PlayerItemUseOffset {
+    ITEM_USE_POSITION_Z = 0x10,
+    ITEM_USE_FIELD_D3C = 0xd3c,
+    ITEM_USE_FIELD_D74 = 0xd74,
+    ITEM_USE_FLAG_1174 = 0x1174,
+};
+
+enum PlayerItemUseType {
+    ITEM_USE_CARRY = 7,
+};
+
 enum PlayerForcedDirection {
     FORCED_MOVE_POSITIVE_X = 0,
     FORCED_MOVE_NEGATIVE_X = 1,
@@ -19,6 +38,24 @@ enum PlayerForcedMovementOffset {
     FORCED_MOVE_AUTO_STEP = 0xbac,
     FORCED_MOVE_CONTACT = 0xbf0,
     FORCED_MOVE_CONTACT_LOCK_Y = 0xb4,
+};
+
+enum PlayerJumpOffset {
+    JUMP_TARGET_X = 0x324,
+    JUMP_TARGET_Y = 0x328,
+    JUMP_VELOCITY_X = 0x344,
+    JUMP_VELOCITY_Z = 0x34c,
+    JUMP_FLAG_441 = 0x441,
+    JUMP_HELD_HANDLE = 0xd68,
+    JUMP_HELD_TYPE = 0xd6c,
+};
+
+enum {
+    CHICKEN_JUMP_TERRAIN_MIN = 0x10,
+    CHICKEN_JUMP_TERRAIN_MAX = 0x17,
+    CHICKEN_JUMP_REQUIRED_TILES = 2,
+    JUMP_TV_BOUNDS = 0xcc,
+    JUMP_GBA_BOUNDS = 0xdc,
 };
 
 enum PlayerSpinOffset {

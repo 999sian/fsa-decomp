@@ -5,6 +5,11 @@ struct FlorBounds {
     f32 left, top, right, bottom;
 };
 
+enum {
+    FLOR_STATE_HIT = 4,
+    FLOR_HIT_SOUND = 0x5007D
+};
+
 struct FlorState {
     s32 current;
     s32 frames;

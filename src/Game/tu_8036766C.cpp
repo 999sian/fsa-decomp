@@ -12,7 +12,7 @@ extern "C" u8 sincosTable___5JMath[];
 extern "C" u8* sManager__8JUTVideo;
 extern "C" void UpdateEmitterPosition(void* obj, void* p, s32 a, s32 b, s32 c);
 extern "C" void PlayerMgr_OfferInteraction(s32 a, s32 b, void* c, s32 d, s32 e);
-extern "C" u8 Msg_StepMessageWindow(s32 a);
+extern "C" u8 Talk_PollMessageDone(s32 a);
 extern "C" void Talk_TryFinish(s32 a);
 extern "C" u8 fn_8038BD08(s32 a, s32 b, s32 c, void* d, s32 e);
 extern "C" void detach__5ActorFv(void* this_);
@@ -153,7 +153,7 @@ extern "C" void fn_80367888(u8* actor)
         updatedAngle = *(s16*)(actor + 0x240);
         *(JGeometry::TVec3<f32>*)(actor + 0xc) = *(JGeometry::TVec3<f32>*)(actor + 0x244) + JGeometry::TVec3<f32>(lbl_80542C1C * JMath::sincosTable_.sinShort(*(s16*)(actor + 0x240)), lbl_80542C20 * JMath::sincosTable_.sinShort(*(s16*)(actor + 0x240) * 2), lbl_80542C24);
         PlayerMgr_OfferInteraction(0, *(s32*)(actor + 4), *(void**)(actor + 0x198), 1, 0);
-        if (Msg_StepMessageWindow(0)) {
+        if (Talk_PollMessageDone(0)) {
             Talk_TryFinish(0);
             *(s32*)(actor + 0x238) = *(s32*)(actor + 0x238) + 1;
         }
@@ -181,7 +181,7 @@ extern "C" void fn_80367888(u8* actor)
     }
     case 4:
         PlayerMgr_OfferInteraction(0, *(s32*)(actor + 4), *(void**)(actor + 0x198), 1, 0);
-        if (Msg_StepMessageWindow(0)) {
+        if (Talk_PollMessageDone(0)) {
             Talk_TryFinish(0);
             (*(Tu80367888Owner**)(actor + 0x254))->setState(10);
             *(s32*)(actor + 0x238) = *(s32*)(actor + 0x238) + 1;
