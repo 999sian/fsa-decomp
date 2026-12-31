@@ -633,8 +633,8 @@ extern "C" void fn_80122148(u8* companion) {
         *(f32*)(companion + 0x10) = targetPosition.y;
         *(f32*)(companion + 0x14) = targetPosition.z;
     } else {
-        ApproachByStep((f32*)(companion + 0xc), targetPosition.x, 2.0f);
-        ApproachByStep((f32*)(companion + 0x10), targetPosition.y, 2.0f);
+        ApproachByStep((f32*)(companion + 0xc), targetPosition.x, 5.0f);
+        ApproachByStep((f32*)(companion + 0x10), targetPosition.y, 5.0f);
     }
     s32 facing = Player_GetFacingByIndex(CompanionPlayerIndex(companion));
     if (facing < 0) {

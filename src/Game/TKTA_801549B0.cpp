@@ -41,22 +41,22 @@ extern "C" void* fn_801549B0(void* this_, s16 freeFlag) {
 
 // ---- from Game/fn_80154A10.cpp
 
-extern "C" void* SpatialRegistry_GetBase();
+extern "C" void* GetActorPool();
 extern "C" void Actor_Spawn(void* base, u32 fourCC, u32 owner, void* posPtr, s32 flag);
 extern "C" void Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr, s32 a, s32 b, s32 c);
-extern "C" void fn_801F4F28(void* this_);
+extern "C" void v07__5ActorFv(void* this_);
 
 extern "C" void fn_80154A10(void* this_) {
     char* p = (char*)this_;
     *(s32*)(p + 0x18c) = 0;
     if (*(u32*)(p + 0x90) != 0) {
-        void* base = SpatialRegistry_GetBase();
+        void* base = GetActorPool();
         Actor_Spawn(base, 0x52555059, *(u32*)(p + 0x4), p + 0xc, 3);
     } else {
-        void* base = SpatialRegistry_GetBase();
+        void* base = GetActorPool();
         Actor_CreateByID(base, 0x48415254, *(u32*)(p + 0x4), p + 0xc, 0, -1, -1);
     }
-    fn_801F4F28(this_);
+    v07__5ActorFv(this_);
 }
 
 extern "C" void Actor_DrawSprite(void* this_, void* table, u32 id, void* data, f32 f1, f32 f2, s32 mode);

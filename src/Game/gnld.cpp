@@ -8,12 +8,12 @@
 // ---- Gold_dtor_8032A8E0.cpp ----
 extern "C" void ReleaseEmitter(void* handle);
 extern "C" void __dt__5ActorFv(void* this_, int how);
-extern "C" void dtor_80084580(void* this_);
+extern "C" void __dl__FPv(void* this_);
 extern void* lbl_804AB660[];
 
 // GOLD cluster, part 5/6. Destructor - culls 3 handles (this+0x24c/0x250/
 // 0x254) via the confirmed ReleaseEmitter, then the shared base dtor
-// __dt__5ActorFv plus a conditional second-base dtor dtor_80084580.
+// __dt__5ActorFv plus a conditional operator delete (__dl__FPv).
 extern "C" void* Gold_dtor(void* this_, short how) {
     if (this_) {
         *(void**)this_ = lbl_804AB660;
@@ -22,7 +22,7 @@ extern "C" void* Gold_dtor(void* this_, short how) {
         ReleaseEmitter(*(void**)((char*)this_ + 0x254));
         __dt__5ActorFv(this_, 0);
         if (how > 0) {
-            dtor_80084580(this_);
+            __dl__FPv(this_);
         }
     }
     return this_;

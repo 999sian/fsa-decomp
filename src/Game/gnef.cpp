@@ -52,7 +52,7 @@ extern "C" u8 fn_802ED7F0(char* p, f32 v) {
 // ---- Gnef_dtor_802EE630.cpp ----
 extern "C" void ReleaseEmitter(void* handle);
 extern "C" void __dt__5ActorFv(void* this_, int how);
-extern "C" void dtor_80084580(void* this_);
+extern "C" void __dl__FPv(void* this_);
 extern void* lbl_804AA350[];
 
 extern "C" void* fn_802EE630(void* this_, short how) {
@@ -88,7 +88,7 @@ extern "C" void* fn_802EE630(void* this_, short how) {
         }
         __dt__5ActorFv(this_, 0);
         if (how > 0) {
-            dtor_80084580(this_);
+            __dl__FPv(this_);
         }
     }
     return this_;

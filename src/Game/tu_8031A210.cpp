@@ -379,8 +379,7 @@ extern "C" void fn_8031A6A4(char* self) {
     case 3: {
         (*(f32*)(self+0x3c))=(*(f32*)(self+0x2a4))-(*(f32*)(self+0xc));
         (*(f32*)(self+0x40))=(*(f32*)(self+0x2a8))-(*(f32*)(self+0x10));
-        f32 xx=(*(f32*)(self+0x3c))*(*(f32*)(self+0x3c)), yy=(*(f32*)(self+0x40))*(*(f32*)(self+0x40));
-        f32 len=JGeometry::TUtilf::sqrt(xx+yy);
+        f32 len=((JGeometry::TVec2f*)(self+0x3c))->length();
         (*(JGeometry::TVec3f*)(self+0x3c)).normalize();
         (*(f32*)(self+0x44))=lbl_80541974/len;
         (*(f32*)(self+0x244))=((*(f32*)(self+0x44))*(*(f32*)(self+0x44)))/128.0f;

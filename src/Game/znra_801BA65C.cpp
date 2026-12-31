@@ -6,7 +6,7 @@
 extern "C" void Actor_DrawSprite(void* actor, void* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void Camera_AddFocusPoint(void* obj, void* pos);
 extern "C" u32 getMapCellType(void* p);
-extern "C" int fn_801F15BC(void* this_, void* a, void* b);
+extern "C" int v17__5ActorFiPf(void* this_, void* a, void* b);
 extern u8* gGraphicsMgr;
 extern u8 lbl_80469380[];
 extern const f32 lbl_8053EBAC;
@@ -90,7 +90,7 @@ extern "C" int fn_801BA88C(void* this_, void* a, void* b) {
     if ((u16)getMapCellType(b) == 0xd) {
         return 0;
     }
-    return fn_801F15BC(this_, a, b);
+    return v17__5ActorFiPf(this_, a, b);
 }
 
 

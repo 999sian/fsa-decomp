@@ -1027,8 +1027,8 @@ extern "C" void TiltPlatform_AdjustPlayerScale(u8* self, void* obj, f32 speed) {
     JGeometry::TVec3f d;
     d = *(JGeometry::TVec3f*)GetPlayerPosition(obj);
     JGeometry::TBox2f box = *(JGeometry::TBox2f*)(self + 0x60);
-    box.i.x += 10.0f;
-    box.f.x -= 10.0f;
+    box.i.x += 7.0f;
+    box.f.x -= 7.0f;
     d -= *(JGeometry::TVec3f*)(self + 0xc);
     d.z = 0.0f;
     u32 inside = boxContains8035A860(box, d);
@@ -1040,9 +1040,9 @@ extern "C" void TiltPlatform_AdjustPlayerScale(u8* self, void* obj, f32 speed) {
         f32 absSn = __fabsf(sn);
         f32 sp = __fabsf(speed);
         f32 h = *(f32*)(self + 0x6c);
-        f32 s = 0.5f * absSn;
+        f32 s = 0.3f * absSn;
         s *= sp / (h * __fabsf(cs));
-        if (s > 0.5f) s = 0.5f;
+        if (s > 0.3f) s = 0.3f;
         f32 r;
         if (*(u8*)(self + 0x244) == 0) {
             if ((f32)*(s16*)(self + 0x230) * speed >= 0.0f) r = 1.0f - s;

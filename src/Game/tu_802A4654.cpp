@@ -233,7 +233,7 @@ struct GOAL {
 typedef GOAL Goal;
 
 extern "C" u8* GetActorPool(void);
-extern "C" JPABaseEmitter* SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" JPABaseEmitter* SpawnParticleEffect(s32 room, void* pos, f32 scale, u16 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" s32 RandomInt(s32);
 extern "C" s32 Actor_Spawn(void* mgr, u32 tag, s32 room, void* pos, s32 param);
 extern "C" u8* ActorPool_GetByHandle(void* mgr, s32 id);
@@ -519,26 +519,21 @@ void GOAL::update() {
                 Sound_StartBgm(gSoundMgr, 0x1000001, 1, 0);
                 fn_801365C8(gGameContext, 0);
                 pos.z = goal->mPos.z;
-                struct R {
-                    static inline void emit(GOAL* goal, JGeometry::TVec3f& pos, s32 a, s32 b, s32 c) {
-                        for (s32 j = 0; j < 4; j++) {
-                            if (goal->mIdleEmitA[j] != NULL) {
-                                goal->mIdleEmitA[j]->becomeInvalidEmitter();
-                                goal->mIdleEmitA[j] = NULL;
-                            }
-                            if (goal->mIdleEmitB[j] != NULL) {
-                                goal->mIdleEmitB[j]->becomeInvalidEmitter();
-                                goal->mIdleEmitB[j] = NULL;
-                            }
-                            setGoalPos(goal, pos, j);
-                            goal->mRingEmitA[j] = SpawnParticleEffect(goal->mRoom, &pos, 1.0f, sGoalRingEffects[goal->mPlayer[j]][0], 1, a, 0, 0, 1);
-                            goal->mRingEmitB[j] = SpawnParticleEffect(goal->mRoom, &pos, 1.0f, sGoalRingEffects[goal->mPlayer[j]][1], 1, b, 0, 0, 1);
-                            goal->mRingEmitC[j] = SpawnParticleEffect(goal->mRoom, &pos, 1.0f, sGoalRingEffects[goal->mPlayer[j]][2], 1, c, 0, 0, 1);
-                            fn_8023EE28(j);
-                        }
+                for (j = 0; j < 4; j++) {
+                    if (goal->mIdleEmitA[j] != NULL) {
+                        goal->mIdleEmitA[j]->becomeInvalidEmitter();
+                        goal->mIdleEmitA[j] = NULL;
                     }
-                };
-                R::emit(goal, pos, 0, 0, 0);
+                    if (goal->mIdleEmitB[j] != NULL) {
+                        goal->mIdleEmitB[j]->becomeInvalidEmitter();
+                        goal->mIdleEmitB[j] = NULL;
+                    }
+                    setGoalPos(goal, pos, j);
+                    goal->mRingEmitA[j] = SpawnParticleEffect(goal->mRoom, &pos, 1.0f, sGoalRingEffects[goal->mPlayer[j]][0], 1, 0, 0, 0, 1);
+                    goal->mRingEmitB[j] = SpawnParticleEffect(goal->mRoom, &pos, 1.0f, sGoalRingEffects[goal->mPlayer[j]][1], 1, 0, 0, 0, 1);
+                    goal->mRingEmitC[j] = SpawnParticleEffect(goal->mRoom, &pos, 1.0f, sGoalRingEffects[goal->mPlayer[j]][2], 1, 0, 0, 0, 1);
+                    fn_8023EE28(j);
+                }
                 s32 n = ((GoalActorMgr*)GetActorPool())->getCount();
                 for (i = 0; i < n; i++) {
                     u8* actor = ((GoalActorMgr*)GetActorPool())->getActor(i);

@@ -1049,7 +1049,7 @@ extern "C" void fn_804108B4(u8* self) {
 		n = *(s16*)(self + 0x430);
 		if (n < lim) {
 			f32 t = (f32)(n * n) / (f32)(lim * lim);
-			PaneState_MoveFromCenter(*(void**)(self + 0x2b4), 0.0f, 300.0f * t + -200.0f);
+			PaneState_MoveFromCenter(*(void**)(self + 0x2b4), 0.0f, 200.0f * t + -200.0f);
 			obj = *(u8**)(self + 0x2b4);
 			((Tu410Pane*)*(void**)(obj + 4))->setAlpha((s32)(t * (f32)obj[0x28]));
 		} else {
@@ -1068,7 +1068,7 @@ extern "C" void fn_804108B4(u8* self) {
 		n = *(s16*)(self + 0x430);
 		if (n > 0) {
 			f32 t = (f32)(n * n) / (f32)(lim * lim);
-			PaneState_MoveFromCenter(*(void**)(self + 0x2b4), 0.0f, 300.0f * t + -200.0f);
+			PaneState_MoveFromCenter(*(void**)(self + 0x2b4), 0.0f, 200.0f * t + -200.0f);
 			obj = *(u8**)(self + 0x2b4);
 			((Tu410Pane*)*(void**)(obj + 4))->setAlpha((s32)(t * (f32)obj[0x28]));
 		} else {

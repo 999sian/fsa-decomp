@@ -36,7 +36,7 @@ extern "C" void fn_801CE4BC(void* this_);
 extern "C" void* fn_801D0F40(void* this_);
 extern "C" void* Game_CountActivePlayers(void* mgr);
 extern "C" void fn_801ED974(void* p);
-extern "C" void fn_80216178(void* p);
+extern "C" void __ct__9HrmnTableFv(void* p);
 extern "C" void ItemBase_Init(void* this_);
 extern "C" void AnmSeqCtrl_SetSequenceTable(void* obj, void* tbl, u32 n);
 extern "C" void AnmSeqCtrl_SetSeq(void* obj, u32 a, u32 b, u32 c);
@@ -412,7 +412,7 @@ extern "C" void* fn_801ED144(char* p) {
     *(s32*)(p + 0x2b0) = -1;
     *(u8*)(p + 0x2b4) = 0;
     fn_801ED974(p + 0x2b6);
-    fn_80216178(p + 0x2b8);
+    __ct__9HrmnTableFv(p + 0x2b8);
     gHrmnGbaWindowPlayer = -1;
     return p;
 }

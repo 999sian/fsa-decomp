@@ -70,7 +70,7 @@ static const char* sDoorTextures[9] = {
 #pragma pool_strings reset
 static const s32 sDoorOffsetY[9] = { -4, -3, 4, -2, -1, 3, 0, -1, -6 };
 static const f32 sTopOffsetY[9] = { -5.0f, 0.0f, 2.0f, -3.0f, 0.0f, 2.0f, -3.5f, -2.0f, -6.0f };
-static const f32 sEntranceOffsetY[9] = { 0.0f, 4.0f, -24.0f, 0.0f, 0.0f, 12.0f, 0.0f, 0.0f, 0.0f };
+static const f32 sEntranceOffsetY[9] = { 0.0f, 4.0f, -24.0f, 0.0f, 0.0f, -12.0f, 0.0f, 0.0f, 0.0f };
 static const u32 sBgmIds[9] = {
     0x01000016, 0x01000015, 0x01000015, 0x01000011, 0x01000011, 0x01000012, 0x01000012, 0x01000000, 0x0100000e,
 };

@@ -302,13 +302,21 @@ extern "C" s32 ZLDA_GetPushFromCIRC(char* self, f32* push) {
     return 0;
 }
 
+// Sine of an angle in degrees, from the 2048 entry table.
+static inline f32 sinDegree(f32 x) {
+    if (x < 0.0f) {
+        return -JMath::sincosTable_.mTable[(s32)(-(2048.0f / 360.0f) * x) & 2047].first;
+    }
+    return JMath::sincosTable_.mTable[(s32)((2048.0f / 360.0f) * x) & 2047].first;
+}
+
 extern "C" void fn_80109D78(u8* this_) {
     v06__5ActorFv(this_);
     ZldaDrawParam prm;
     prm.reset();
     if (*(u8*)(this_ + 0x2f8) != 0) {
         f32 x = (f32)(*(s32*)(this_ + 0x30c) * 60);
-        ((u8*)&prm.m40)[3] = (u8)(s32)(lbl_8053C41C * JMath::sincosTable_.sinLap(x));
+        ((u8*)&prm.m40)[3] = (u8)(s32)(lbl_8053C41C * sinDegree(x));
     }
     if (*(s32*)(this_ + 0x320) == 0) {
         Actor_DrawSobSprite(this_, lbl_804642C0, *(s32*)(this_ + 0x34c) + 0x218, &prm, 0x407, 0, 0, lbl_8053C3E8, lbl_8053C3E8);

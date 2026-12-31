@@ -945,7 +945,6 @@ extern "C" void fn_801D267C(void* this_);
 extern const f32 lbl_8053C55C;
 extern const f32 lbl_8053C5FC;
 extern const f32 lbl_8053C598;
-extern void __construct_array(void* p, void* ctor, void* dtor, s32 size, s32 count);
 extern "C" void __ct__Q29JGeometry8TVec3_f_Fv();
 extern "C" void __construct_array(void*, void*, void*, long, long);
 extern "C" void* fn_80112070(u8* this_) {

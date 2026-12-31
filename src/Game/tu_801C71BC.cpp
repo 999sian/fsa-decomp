@@ -235,7 +235,7 @@ extern "C" void fn_801C7370(char* slk2, u8 refreshTarget) {
         }
         if (*(u8*)(slk2 + 0x55c) >= 0x1e && *(u8*)(slk2 + 0x55d) == 1) {
             rnd = (JMARandFast*)((u8*)gGameContext + GAME_RNG_SEED);
-            if (rnd->get_ufloat_1() < 0.5f) {
+            if (rnd->get_ufloat_1() < 0.015f) {
                 *(u8*)(slk2 + 0x55d) = 0;
             }
         }

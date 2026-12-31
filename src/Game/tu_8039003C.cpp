@@ -1,8 +1,6 @@
 #include "Game/RegionalOffsets.h"
 #include "Game/SinitPoolChain.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
-extern void* lbl_80557E40;
-extern void* lbl_80558260;
 
 
 
@@ -56,15 +54,12 @@ extern "C" int fn_8039003C(void) {
     return 6;
 }
 
-extern void* lbl_80558268;
-extern "C" void fn_8044A28C(void*);
-extern "C" void fn_8044C994(void*);
 extern "C" void fn_80390088(void)
 {
-    if (*((u8*)lbl_80557E40 + 0x7f) != 0) {
-        fn_8044A28C(lbl_80558260);
+    if (*((u8*)gGameContext + 0x7f) != 0) {
+        fn_8040F480(lbl_8053ADF8);
     } else {
-        fn_8044C994(lbl_80558268);
+        fn_80416BD0(lbl_8053AE00);
     }
 }
 
@@ -79,13 +74,10 @@ extern "C" void fn_803900C8(void) {
 }
 
 extern "C" void fn_804111C4(void*);
-extern void* lbl_80557E40;
-extern void* lbl_80558260;
-extern "C" void fn_80444988(void*);
 extern "C" void fn_80390108(void)
 {
-    if (*((u8*)lbl_80557E40 + 0x7f) != 0) {
-        fn_80444988(lbl_80558260);
+    if (*((u8*)gGameContext + 0x7f) != 0) {
+        fn_804111C4(lbl_8053ADF8);
     }
 }
 

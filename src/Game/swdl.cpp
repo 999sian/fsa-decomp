@@ -358,7 +358,7 @@ extern "C" void fn_802F0330(u8* p) {
 // ---- Swdl_dtor_802F14B4.cpp ----
 extern "C" void ReleaseEmitter(void* handle);
 extern "C" void __dt__5ActorFv(void* this_, int how);
-extern "C" void dtor_80084580(void* this_);
+extern "C" void __dl__FPv(void* this_);
 extern void* lbl_804AA590[];
 
 struct NonPolyBase {
@@ -401,7 +401,7 @@ extern "C" void* fn_802F14B4(void* this_, short how) {
         }
         __dt__5ActorFv(this_, 0);
         if (how > 0) {
-            dtor_80084580(this_);
+            __dl__FPv(this_);
         }
     }
     return this_;
@@ -422,12 +422,12 @@ extern "C" void* fn_802F14B4(void* this_, short how) {
 
 
 
-extern "C" u8 Glwp_GetAmbientEffectGroupByte(void);
+extern "C" u8 fn_801B7550(void);
 extern "C" s32 fn_80237060(s32 arg);
 
 extern "C" void Swdl_SetParams(void* this_) {
     char* p = (char*)this_;
-    u8 byte = Glwp_GetAmbientEffectGroupByte();
+    u8 byte = fn_801B7550();
     *(s32*)(p + 0x258) = byte;
     *(s32*)(p + 0x25c) = *(s32*)(p + 0x258);
     s32 r = fn_80237060(0);

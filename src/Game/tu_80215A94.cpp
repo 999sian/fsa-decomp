@@ -18,8 +18,8 @@
 
 // ---- fn_80216238.cpp ----
 extern "C" void* Hrmn_InitSlotStateType3(void* obj);
-extern "C" void* Hrmn_ActivateSlotB(void* obj);
-extern "C" void* Hrmn_ActivateSlotA(void* obj);
+extern "C" void* fn_801ED80C(void* obj);
+extern "C" void fn_801ED7F0(void*);
 
 // fn_80216238 - the per-element constructor for HRMN's fn_80216178 array
 // (see extab_80216178.s). Initializes an element containing TWO nested
@@ -27,7 +27,7 @@ extern "C" void* Hrmn_ActivateSlotA(void* obj);
 // 0/-1) and this->0xc (a Hrmn_InitSlotStateType3-family record,
 // redundantly initialized twice - the FIRST init at +0xc is immediately
 // followed by a second at +0x18 with a DIFFERENT record type
-// (Hrmn_ActivateSlotB, then finally Hrmn_ActivateSlotA) - the last
+// (fn_801ED80C, then finally fn_801ED7F0) - the last
 // write to each address is the one that persists). Also zeroes
 // this->0x8/0x9/0xa.
 
@@ -346,14 +346,14 @@ HrmnEntry::HrmnEntry() {
     m09 = 0;
     m0A = 0;
     Hrmn_InitSlotStateType3(mSub);
-    Hrmn_ActivateSlotB(mSub2);
+    fn_801ED80C(mSub2);
     mA = 0;
     mId = -1;
     m08 = 0;
     m09 = 0;
     m0A = 0;
     Hrmn_InitSlotStateType3(mSub);
-    Hrmn_ActivateSlotA(mSub2);
+    fn_801ED7F0(mSub2);
 }
 
 // Hrmn_UpdateLineUp: once requested, takes control of the player (and those linked with them) as soon as

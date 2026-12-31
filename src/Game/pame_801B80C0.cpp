@@ -411,7 +411,7 @@ extern "C" void fn_801B89DC(u8* this_) {
             pameApproach((f32*)(this_ + 0x40), 0.0f, n);
         } else {
             JGeometry::TVec3<f32> v(*(f32*)(this_ + 0x3c), *(f32*)(this_ + 0x40), 0.0f);
-            if (v.squared() < 3.24f) {
+            if (v.squared() < 1.8f * 1.8f) {
                 if (v.isZero()) {
                     *(f32*)(this_ + 0x3c) = 0.0f;
                     *(f32*)(this_ + 0x40) = 1.8f;

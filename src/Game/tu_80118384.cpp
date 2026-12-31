@@ -376,7 +376,7 @@ extern "C" void DemoState_Update(u8* self)
             u8* camera = *(u8**)(gGraphicsMgr + 0x30);
             if (camera[0x284] == 0) {
                 camera[0x284] = 1;
-                *(f32*)(camera + 0x28c) = 1.0f;
+                *(f32*)(camera + 0x28c) = 0.05f;
             }
         }
         if (demo->mPaused == 0) {

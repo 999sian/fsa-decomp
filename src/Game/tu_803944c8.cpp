@@ -443,32 +443,32 @@ w->screens[0]->search('P1ar')->show();
  if(*(s32*)(p+0x164)==2) {
  f32 y=((w->choicesY[*(s32*)(p+0x168)])*tb->mLineSpacing+(off+((*(f32*)(p+0x9c)+baseY)+tb->getBounds()->i.y)))-13.0f;
  f32 x=lbl_805431DC+(w->choicesX[*(s32*)(p+0x168)]+((*(f32*)(p+0x98)+baseX)+tb->getBounds()->i.x));
- (*(J2DPicture**)(p+0x5c))->draw(x,y,19.2f,28.8f,false,false,false);
+ (*(J2DPicture**)(p+0x5c))->draw(x,y,16.0f*1.2f,24.0f*1.2f,false,false,false);
  } else if(*(s32*)(p+0x164)==3) {
  f32 y=(w->choicesY[*(s32*)(p+0x168)])*tb->mLineSpacing+(off+((*(f32*)(p+0x9c)+baseY)+tb->getBounds()->i.y));
  f32 x=lbl_805431DC+(w->choicesX[*(s32*)(p+0x168)]+((*(f32*)(p+0x98)+baseX)+tb->getBounds()->i.x));
- (*(J2DPicture**)(p+0x5c))->draw(x,y,19.2f,28.8f,false,false,false);
+ (*(J2DPicture**)(p+0x5c))->draw(x,y,16.0f*1.2f,24.0f*1.2f,false,false,false);
  }
  } else {
  line=w->choicesY[*(s32*)(p+0x168)];
  if(0.0f==line) {
  f32 y=line*tb->mLineSpacing+(off+((*(f32*)(p+0x9c)+baseY)+tb->getBounds()->i.y))-30.0f;
  f32 x=lbl_805431DC+(motion+(w->choicesX[*(s32*)(p+0x168)]+((*(f32*)(p+0x98)+baseX)+tb->getBounds()->i.x)));
- (*(J2DPicture**)(p+0x5c))->draw(x,y,19.2f,28.8f,false,false,false);
+ (*(J2DPicture**)(p+0x5c))->draw(x,y,16.0f*1.2f,24.0f*1.2f,false,false,false);
  } else if(1.0f==line) {
  f32 y=line*tb->mLineSpacing+(off+((*(f32*)(p+0x9c)+baseY)+tb->getBounds()->i.y))-13.0f;
  f32 x=lbl_805431DC+(motion+(w->choicesX[*(s32*)(p+0x168)]+((*(f32*)(p+0x98)+baseX)+tb->getBounds()->i.x)));
- (*(J2DPicture**)(p+0x5c))->draw(x,y,19.2f,28.8f,false,false,false);
+ (*(J2DPicture**)(p+0x5c))->draw(x,y,16.0f*1.2f,24.0f*1.2f,false,false,false);
  } else if(2.0f==line) {
  f32 y=line*tb->mLineSpacing+(off+((*(f32*)(p+0x9c)+baseY)+tb->getBounds()->i.y));
  f32 x=lbl_805431DC+(motion+(w->choicesX[*(s32*)(p+0x168)]+((*(f32*)(p+0x98)+baseX)+tb->getBounds()->i.x)));
- (*(J2DPicture**)(p+0x5c))->draw(x,y,19.2f,28.8f,false,false,false);
+ (*(J2DPicture**)(p+0x5c))->draw(x,y,16.0f*1.2f,24.0f*1.2f,false,false,false);
  }
  }
  --*(s16*)(p+0x198);
  if(*(s16*)(p+0x198)<=0) {
  if(*(s16*)(p+0x19a)==-96)*(s16*)(p+0x19a)=-84;else *(s16*)(p+0x19a)=-96;
- (*(J2DPicture**)(p+0x5c))->rotate(9.6f,14.4f,(J2DRotateAxis)0x7a,(f32)*(s16*)(p+0x19a));
+ (*(J2DPicture**)(p+0x5c))->rotate(8.0f*1.2f,12.0f*1.2f,(J2DRotateAxis)0x7a,(f32)*(s16*)(p+0x19a));
  u32* state=(u32*)((u8*)gGameContext+GAME_RNG_SEED);
  *state=*state*0x19660d+0x3c6ef35f;
  u32 bits=(*state>>9)|0x3f800000;

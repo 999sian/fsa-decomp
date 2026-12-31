@@ -3087,7 +3087,7 @@ extern "C" void fn_803EDA2C(u8* p) {
         }
         Graphics_SetOrthoPort(gGraphicsMgr);
         (*(Pane803EDA2C**)(p + 0x60))->setAlpha(p[0x26d]);
-        (*(Pane803EDA2C**)(p + 0x60))->vEC(0, 0.0f, 0.0f, 0, 0, 800.0f, 600.0f);
+        (*(Pane803EDA2C**)(p + 0x60))->vEC(0, 0.0f, 0.0f, 0, 0, 800.0f, 640.0f);
     }
 }
 

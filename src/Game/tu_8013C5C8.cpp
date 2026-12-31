@@ -98,7 +98,7 @@ static inline bool tu13_inPlay(u8* g) {
 
 // ---- from Game/dtor_8013C5C8.cpp
 
-extern "C" void fn_800EB208(void* this_, s32 flag);
+extern "C" void __dt__18JPAEmitterCallBackFv(void* this_, s32 flag);
 #ifndef dtor_80084580
 #define dtor_80084580(p) (::operator delete(p))
 #endif
@@ -107,7 +107,7 @@ extern void* lbl_8049F140[];
 extern "C" void* dtor_8013C5C8(void* this_, s16 freeFlag) {
     if (this_ != 0) {
         *(void**)this_ = lbl_8049F140;
-        fn_800EB208(this_, 0);
+        __dt__18JPAEmitterCallBackFv(this_, 0);
         if (freeFlag > 0) {
             dtor_80084580(this_);
         }
@@ -150,7 +150,7 @@ extern "C" void fn_8013C628(u8* this_, u8* actor) {
 
 // ---- from Game/fn_8013C86C_dtor.cpp
 
-extern "C" void fn_800EB208(void* this_, s32 flag);
+extern "C" void __dt__18JPAEmitterCallBackFv(void* this_, s32 flag);
 #ifndef dtor_80084580
 #define dtor_80084580(p) (::operator delete(p))
 #endif
@@ -159,7 +159,7 @@ extern void* lbl_8049F15C[];
 extern "C" void* fn_8013C86C(void* this_, s16 freeFlag) {
     if (this_ != 0) {
         *(void**)this_ = lbl_8049F15C;
-        fn_800EB208(this_, 0);
+        __dt__18JPAEmitterCallBackFv(this_, 0);
         if (freeFlag > 0) {
             dtor_80084580(this_);
         }
@@ -172,11 +172,11 @@ extern "C" void* fn_8013C86C(void* this_, s16 freeFlag) {
 // fn_8013D5B0(this) - the first method of the this->0x28 sub-object's own
 // class (forward-referenced from fn_8013B4C0/fn_8013B71C/etc in the
 // camera-cue-manager cluster; this class's own dtor is dtor_8013C5C8,
-// already landed). Thin forwarder: fn_800EC188(this->0xc).
-extern "C" s32 fn_800EC188(void* subObj);
+// already landed). Thin forwarder: forceDeleteAllEmitter__17JPAEmitterManagerFv(this->0xc).
+extern "C" void forceDeleteAllEmitter__17JPAEmitterManagerFv(void* subObj);
 
-extern "C" s32 fn_8013D5B0(void* this_) {
-    return fn_800EC188(*(void**)((char*)this_ + 0xc));
+extern "C" void fn_8013D5B0(void* this_) {
+    forceDeleteAllEmitter__17JPAEmitterManagerFv(*(void**)((char*)this_ + 0xc));
 }
 
 extern "C" void fn_8013D5D4(u8* this_) {
@@ -294,7 +294,6 @@ extern "C" void fn_8013C830(u8* this_, s32 idx, u8* dst) {
     setRGB(dst, this_[idx * 3 + 0x4110], this_[idx * 3 + 0x4111], this_[idx * 3 + 0x4112]);
 }
 
-extern "C" void forceDeleteAllEmitter__17JPAEmitterManagerFv(void*);
 extern "C" void* swapTexture__18JPAResourceManagerFPC7ResTIMGPCc(void*, const void*, const char*);
 extern "C" void __register_global_object(void*, void*, void*);
 extern "C" char __vt__18JPAEmitterCallBack[];

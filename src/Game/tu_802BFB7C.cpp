@@ -323,10 +323,10 @@ extern "C" s32 Player_GetFacingByIndex(s32 a);
 // into a wall, it goes back to where it was. The hit box is a little smaller while this is checked.
 extern "C" void Lsti_PushOutOfPlayers(char* self) {
     s32 room;
-    ((Lsti*)self)->mHitBoxMinX = -7.0f;
-    ((Lsti*)self)->mHitBoxMinY = -7.0f;
-    ((Lsti*)self)->mHitBoxMaxX = 7.0f;
-    ((Lsti*)self)->mHitBoxMaxY = 7.0f;
+    ((Lsti*)self)->mHitBoxMinX = -6.0f;
+    ((Lsti*)self)->mHitBoxMinY = -6.0f;
+    ((Lsti*)self)->mHitBoxMaxX = 6.0f;
+    ((Lsti*)self)->mHitBoxMaxY = 6.0f;
     JGeometry::TVec3<f32> oldPos(*(JGeometry::TVec3<f32>*)&((Lsti*)self)->mPos);
     u8 playerMask = Actor_GetOverlappingPlayerMask(self, -1);
     if (playerMask) {

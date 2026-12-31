@@ -98,7 +98,7 @@ extern "C" void fn_80354030(char* tugf) {
         char* manager = *(char**)((char*)gGraphicsMgr + 0x30);
         if (*(u8*)(manager + 0x284) == 0) {
             *(u8*)(manager + 0x284) = 1;
-            *(f32*)(manager + 0x28c) = 1.0f;
+            *(f32*)(manager + 0x28c) = 0.05f;
         }
         manager = *(char**)((char*)gGraphicsMgr + 0x24);
         if (*(u8*)(manager + 0x7f4) == 0) {

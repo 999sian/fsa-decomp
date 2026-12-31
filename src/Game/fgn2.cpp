@@ -177,7 +177,6 @@ extern const f32 lbl_8053E09C, lbl_8053E0A0, lbl_8053E0A4;
 extern "C" s32 SpawnParticleEffect(void* room, void* pos, u16 id, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" u16 fn_80189DEC(char* this_);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
-extern "C" void __ct__Q29JGeometry8TVec3_f_Fv(void*);
 extern "C" void fn_801546F4(void*, void*);
 extern "C" void fn_8017ECC0(void);
 extern "C" void fn_8017EC70(void*, f32);
@@ -201,8 +200,8 @@ extern "C" void Sound_StartBgm(void*, s32, s32, s32);
 extern "C" void fn_8017EACC(void*, s32, s32, s32);
 extern "C" f32 fn_80154744(void);
 extern "C" s32 fn_8015465C(f32, f32);
-extern "C" f32 fn_801544FC(s32);
-extern "C" f32 fn_801544E4(s32);
+extern "C" f32 fn_801544FC(s16);
+extern "C" f32 fn_801544E4(s16);
 extern "C" f32 fn_80154378(f32);
 extern "C" s32 fn_801545E8(void*);
 extern "C" void Actor_FindNearestPlayer(void*, s32, u16*, s32*, f32*, s32*, s32, s32);
@@ -267,8 +266,8 @@ u16 fgn2BurstEffects[4][2] = {{0x368, 0x369}, {0x36c, 0x36d}, {0x366, 0x367}, {0
 #pragma push
 #pragma opt_dead_assignments off
 extern "C" void fn_80187530(char* this_) {
-    Vec pos;
-    Vec v54;
+    JGeometry::TVec3f pos;
+    JGeometry::TVec3f v54;
     f32 box[4];
     Vec save;
     f32 tmpbox[4];
@@ -283,8 +282,6 @@ extern "C" void fn_80187530(char* this_) {
     char* o;
     s32 k;
     char* other;
-    __ct__Q29JGeometry8TVec3_f_Fv(&pos);
-    __ct__Q29JGeometry8TVec3_f_Fv(&v54);
     fn_801546F4(box, this_ + 0x60);
     fn_8018A6A0(off, *(f32*)(this_ + 0x2bc), *(f32*)(this_ + 0x2c0));
     quad = -1;
@@ -531,8 +528,8 @@ extern "C" void fn_80187530(char* this_) {
         *(s32*)(this_ + 0x278) = 2;
         *(s32*)(this_ + 0x230) = 9;
     case 9: {
-        int a;
-    f32 dy;
+        s16 a;
+        f32 dy;
         f32 dx;
         ApproachClamped((f32*)(this_ + 0x290), lbl_8053E01C, lbl_8053DFF4, lbl_8053E040);
         if (*(s32*)(this_ + 0x234) == 0) {
@@ -544,7 +541,6 @@ extern "C" void fn_80187530(char* this_) {
         dy = *(f32*)(this_ + 0x2c0) - *(f32*)(this_ + 0x10);
         if (*(f32*)(this_ + 0x14) >= lbl_8053DFFC) {
             a = fn_8015465C(dx, dy) + (s32)(lbl_8053E044 - lbl_8053E048 * fn_80154744());
-            a = (s16)a;
             if (*(s32*)(this_ + 0x250) != 0) a = fn_8015465C(dx, dy);
             if (*(s32*)(this_ + 0x23c) == 0) {
                 f32 r;
@@ -695,8 +691,8 @@ extern "C" void fn_80187530(char* this_) {
                 *(s32*)(this_ + 0x258) &= 1;
                 *(u16*)(this_ + 0x2ec) = 0x800;
                 fn_801546BC(&v54);
-                v54.x = *(f32*)(this_ + 0x28c) * fn_801544FC((s16)ang);
-                v54.y = *(f32*)(this_ + 0x28c) * fn_801544E4((s16)ang);
+                v54.x = *(f32*)(this_ + 0x28c) * fn_801544FC(ang);
+                v54.y = *(f32*)(this_ + 0x28c) * fn_801544E4(ang);
                 *(u8*)(o + 0x2ef) = 0;
                 fn_8018A5A8(o, *(u16*)(this_ + 0x94));
                 fn_8017EAF8(o, &v54);
@@ -817,8 +813,8 @@ extern "C" void fn_80187530(char* this_) {
                     *(s32*)(this_ + 0x230) = 8;
                     break;
                 }
-                *(f32*)(this_ + 0x3c) = lbl_8053E094 * fn_801544FC((s16)ang);
-                *(f32*)(this_ + 0x40) = lbl_8053E094 * fn_801544E4((s16)ang);
+                *(f32*)(this_ + 0x3c) = lbl_8053E094 * fn_801544FC(ang);
+                *(f32*)(this_ + 0x40) = lbl_8053E094 * fn_801544E4(ang);
             }
             (*(s32*)(this_ + 0x26c))++;
             *(s32*)(this_ + 0x234) = fgn2TurnFrameTimes[*(s32*)(this_ + 0x26c)];
@@ -903,7 +899,7 @@ extern "C" void fn_80187530(char* this_) {
     case 29: {
         s32 h;
         char* spawned;
-
+        s16 shotAngle;
         char* owner;
         if (*(u32*)(this_ + 0x90) != 11) {
             for (i = 0; i < 4; i++) {
@@ -943,7 +939,7 @@ extern "C" void fn_80187530(char* this_) {
                 }
                 SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, fgn2BurstEffects[*(u16*)(this_ + 0x94)][0], lbl_8053DFF4, 1, 2, 0, 0, 1);
                 SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, fgn2BurstEffects[*(u16*)(this_ + 0x94)][1], lbl_8053DFF4, 1, 2, 0, 0, 1);
-                int a2 = ((u16 (*)(f32, f32))fn_8015465C)(lbl_8053E09C - *(f32*)(this_ + 0xc), lbl_8053E038 - *(f32*)(this_ + 0x10));
+                u16 a2 = fn_8015465C(lbl_8053E09C - *(f32*)(this_ + 0xc), lbl_8053E038 - *(f32*)(this_ + 0x10));
                 a2 += 0xd000;
                 fn_801546BC(&v54);
                 for (i = 0; i < 7; i++, a2 += 0x1000) {
@@ -953,8 +949,9 @@ extern "C" void fn_80187530(char* this_) {
                         spawned = fn_8015445C(h);
                         if (spawned != 0) {
                             fn_8018A5A8(spawned, *(u16*)(this_ + 0x94));
-                            v54.x = lbl_8053E018 * fn_801544FC((s16)a2);
-                            v54.y = lbl_8053E018 * fn_801544E4((s16)a2);
+                            shotAngle = a2;
+                            v54.x = lbl_8053E018 * fn_801544FC(shotAngle);
+                            v54.y = lbl_8053E018 * fn_801544E4(shotAngle);
                             fn_8017EAF8(spawned, &v54);
                         }
                     }
@@ -985,8 +982,8 @@ extern "C" void fn_80187530(char* this_) {
                     ang = fn_8015465C(dx, fn_801544DC(shooter)[1] - dz - *(f32*)(this_ + 0x10));
                     PlayPlayerSoundByIndex(k, 0x20038);
                     SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, lbl_80539FC0[*(u16*)(this_ + 0x94)], lbl_8053DFF4, 1, 2, 0, 0, 1);
-                    *(f32*)(this_ + 0x3c) = *(f32*)(shooter + 0x28c) * fn_801544FC((s16)ang);
-                    *(f32*)(this_ + 0x40) = *(f32*)(shooter + 0x28c) * fn_801544E4((s16)ang);
+                    *(f32*)(this_ + 0x3c) = *(f32*)(shooter + 0x28c) * fn_801544FC(ang);
+                    *(f32*)(this_ + 0x40) = *(f32*)(shooter + 0x28c) * fn_801544E4(ang);
                     *(u8*)(this_ + 0x2ef) = 1;
                     *(s32*)(this_ + 0x238) = 30;
                     *(s32*)(this_ + 0x23c) = 100;

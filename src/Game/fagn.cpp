@@ -24,7 +24,7 @@ extern "C" void* fn_80184040(void* this_, s16 freeFlag) {
 // from src/Game/fn_80184A14.cpp
 extern "C" void* fn_80212AC0(void);
 extern "C" void fn_80212AF0(void* registry, void* posPtr);
-extern "C" void fn_801F5790(void* this_);
+extern "C" void v04__5ActorFv(void* this_);
 
 // fn_80184A14(this) - sibling of fn_8018316C (see that file's banner
 // and project_fsa_80212af0_callers_closed.md) - a third class's
@@ -329,7 +329,7 @@ extern "C" void fn_801840E0(char* this_) {
 extern "C" void fn_80184A14(void* this_) {
     void* registry = fn_80212AC0();
     fn_80212AF0(registry, (char*)this_ + 0xc);
-    fn_801F5790(this_);
+    v04__5ActorFv(this_);
 }
 
 extern "C" void fn_80184A50(char* this_) {

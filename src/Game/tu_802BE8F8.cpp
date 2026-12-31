@@ -18,12 +18,12 @@ extern "C" void LightRenderer_DrawShadow(void*, int, float*, GXColor, float = 0.
 extern "C" void fn_802BE8F8(char* p) {
  if (*(s32*)(p+0x250)==0) {
   if (*(f32*)(p+0x254)>0.0f) {
-   *(f32*)(p+0x254)-=6.0f;
+   *(f32*)(p+0x254)-=4.0f;
    if (*(f32*)(p+0x254)<=0.0f) *(f32*)(p+0x254)=0.0f;
   } else *(f32*)(p+0x254)=0.0f;
  } else {
-  if (*(f32*)(p+0x254)<200.0f) *(f32*)(p+0x254)+=6.0f;
-  else *(f32*)(p+0x254)=200.0f;
+  if (*(f32*)(p+0x254)<70.0f) *(f32*)(p+0x254)+=4.0f;
+  else *(f32*)(p+0x254)=70.0f;
  }
  f32 size=*(f32*)(p+0x254);
  GXColor color;

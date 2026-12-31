@@ -609,9 +609,10 @@ extern "C" void* fn_80391974(void* this_, s16 flag) {
 }
 
 // ---- from src/Game/fn_80391A1C_ctor.cpp ----
+extern "C" void* fn_803973E8(void* this_, void* owner, s32 val, const char* name);
 class ArchiveHolder_803973E8 {
 public:
-    ArchiveHolder_803973E8(void* owner, s32 val, const char* name);
+    ArchiveHolder_803973E8(void* owner, s32 val, const char* name) { fn_803973E8(this, owner, val, name); }
 private:
     unsigned char pad[0x3c4];
 };
