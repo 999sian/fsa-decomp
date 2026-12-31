@@ -3,12 +3,12 @@
 // Remaining functions of this TU are not yet decompiled.
 #include "types.h"
 
-extern "C" s32 fn_8004377C(void* mutex);
+extern "C" s32 OSTryLockMutex(void* mutex);
 extern "C" void OSUnlockMutex(void* mutex);
 
 extern "C" u32 SaveCard_GetStatus(char* this_, s32 arg) {
     u32 r;
-    if (fn_8004377C(this_ + 0x1fd4) != 0) {
+    if (OSTryLockMutex(this_ + 0x1fd4) != 0) {
     switch (*(u32*)(this_ + 0x1fd0)) {
     case 1:
         r = 2;
@@ -61,7 +61,7 @@ extern "C" u32 SaveCard_GetStatus(char* this_, s32 arg) {
 
 
 // ---- from src/Game/fn_803B9A24.cpp ----
-extern "C" s32 fn_8004377C(void* mutex);
+extern "C" s32 OSTryLockMutex(void* mutex);
 extern "C" void OSUnlockMutex(void* mutex);
 
 // fn_803B9A24 - helper: if the mutex at this+0x1fd4 can be acquired
@@ -70,7 +70,7 @@ extern "C" void OSUnlockMutex(void* mutex);
 // If the mutex can't be acquired, returns 0.
 extern "C" s32 fn_803B9A24(char* this_) {
     s32 result = 0;
-    if (fn_8004377C(this_ + 0x1fd4) != 0) {
+    if (OSTryLockMutex(this_ + 0x1fd4) != 0) {
         s32 state = *(s32*)(this_ + 0x1fd0);
         if (state == 3) {
             *(s32*)(this_ + 0x1fd0) = 1;
@@ -84,7 +84,7 @@ extern "C" s32 fn_803B9A24(char* this_) {
 }
 
 // ---- from src/Game/fn_803B9A94.cpp ----
-extern "C" s32 fn_8004377C(void* mutex);
+extern "C" s32 OSTryLockMutex(void* mutex);
 extern "C" void OSUnlockMutex(void* mutex);
 extern "C" void* memcpy(void* dst, const void* src, u32 n);
 
@@ -98,7 +98,7 @@ extern "C" void* memcpy(void* dst, const void* src, u32 n);
 // value, no lock attempted release).
 extern "C" s32 fn_803B9A94(char* this_, void* dst1, u32 n1, void* dst2, u32 n2, s32 offset) {
 	s32 result = 0;
-	if (fn_8004377C(this_ + 0x1fd4) != 0) {
+	if (OSTryLockMutex(this_ + 0x1fd4) != 0) {
 		if (*(s32*)(this_ + 0x1fd0) == 3) {
 			memcpy(dst1, this_ + offset + 0x20, n1);
 			memcpy(dst2, this_ + offset + 0x280, n2);
@@ -114,38 +114,38 @@ extern "C" s32 fn_803B9A94(char* this_, void* dst1, u32 n1, void* dst2, u32 n2, 
 }
 
 // ---- from src/Game/fn_803B9B3C.cpp ----
-extern "C" s32 fn_8004377C(void* mutex);
+extern "C" s32 OSTryLockMutex(void* mutex);
 extern "C" void OSUnlockMutex(void* mutex);
-extern "C" void fn_8004392C(void* cond);
+extern "C" void OSSignalCond(void* cond);
 
 // fn_803B9B3C - helper: if the mutex at this+0x1fd4 can be acquired
 // without blocking, sets this->0x1fcc=2, unlocks, and signals the
 // condvar at this+0x1fec.
 extern "C" void fn_803B9B3C(char* this_) {
-    if (fn_8004377C(this_ + 0x1fd4) != 0) {
+    if (OSTryLockMutex(this_ + 0x1fd4) != 0) {
         *(s32*)(this_ + 0x1fcc) = 2;
         OSUnlockMutex(this_ + 0x1fd4);
-        fn_8004392C(this_ + 0x1fec);
+        OSSignalCond(this_ + 0x1fec);
     }
 }
 
 // ---- from src/Game/fn_803B9B8C.cpp ----
-extern "C" s32 fn_8004377C(void* mutex);
+extern "C" s32 OSTryLockMutex(void* mutex);
 extern "C" void OSUnlockMutex(void* mutex);
-extern "C" void fn_8004392C(void* cond);
+extern "C" void OSSignalCond(void* cond);
 
 // fn_803B9B8C - sibling of fn_803B9B3C: same mutex-try/set/unlock/
 // signal shape, but sets this->0x1fcc=1 instead of 2.
 extern "C" void fn_803B9B8C(char* this_) {
-    if (fn_8004377C(this_ + 0x1fd4) != 0) {
+    if (OSTryLockMutex(this_ + 0x1fd4) != 0) {
         *(s32*)(this_ + 0x1fcc) = 1;
         OSUnlockMutex(this_ + 0x1fd4);
-        fn_8004392C(this_ + 0x1fec);
+        OSSignalCond(this_ + 0x1fec);
     }
 }
 
 // ---- from src/Game/fn_803B9BDC.cpp ----
-extern "C" s32 fn_8004377C(void* mutex);
+extern "C" s32 OSTryLockMutex(void* mutex);
 extern "C" void OSUnlockMutex(void* mutex);
 
 // fn_803B9BDC - helper: if the mutex at this+0x1fd4 can be acquired
@@ -155,7 +155,7 @@ extern "C" void OSUnlockMutex(void* mutex);
 // value, no lock attempted release).
 extern "C" s32 fn_803B9BDC(char* this_) {
     s32 result = 0;
-    if (fn_8004377C(this_ + 0x1fd4) != 0) {
+    if (OSTryLockMutex(this_ + 0x1fd4) != 0) {
         s32 state = *(s32*)(this_ + 0x1fd0);
         if (state == 4) {
             *(s32*)(this_ + 0x1fd0) = 1;
@@ -171,7 +171,7 @@ extern "C" s32 fn_803B9BDC(char* this_) {
 }
 
 // ---- from src/Game/fn_803B9C5C.cpp ----
-extern "C" s32 fn_8004377C(void* mutex);
+extern "C" s32 OSTryLockMutex(void* mutex);
 extern "C" void OSUnlockMutex(void* mutex);
 
 // fn_803B9C5C - helper: if the mutex at this+0x1fd4 can be acquired
@@ -180,7 +180,7 @@ extern "C" void OSUnlockMutex(void* mutex);
 // If the mutex can't be acquired, returns 0.
 extern "C" s32 fn_803B9C5C(char* this_) {
     s32 result = 0;
-    if (fn_8004377C(this_ + 0x1fd4) != 0) {
+    if (OSTryLockMutex(this_ + 0x1fd4) != 0) {
         s32 state = *(s32*)(this_ + 0x1fd0);
         if (state == 5) {
             *(s32*)(this_ + 0x1fd0) = 2;
@@ -194,9 +194,9 @@ extern "C" s32 fn_803B9C5C(char* this_) {
 }
 
 // ---- from src/Game/fn_803B9CCC.cpp ----
-extern "C" s32 fn_8004377C(void* mutex);
+extern "C" s32 OSTryLockMutex(void* mutex);
 extern "C" void OSUnlockMutex(void* mutex);
-extern "C" void fn_8004392C(void* cond);
+extern "C" void OSSignalCond(void* cond);
 extern "C" void* memcpy(void* dst, const void* src, u32 n);
 
 // fn_803B9CCC(this, src, len, offset) - if the mutex at this+0x1fd4
@@ -204,18 +204,18 @@ extern "C" void* memcpy(void* dst, const void* src, u32 n);
 // this+offset+0x20 (an embedded byte-array member), sets
 // this->0x1fcc=3, unlocks, and signals the condvar at this+0x1fec.
 extern "C" void fn_803B9CCC(char* this_, void* src, u32 len, s32 offset) {
-    if (fn_8004377C(this_ + 0x1fd4) != 0) {
+    if (OSTryLockMutex(this_ + 0x1fd4) != 0) {
         memcpy(this_ + offset + 0x20, src, len);
         *(s32*)(this_ + 0x1fcc) = 3;
         OSUnlockMutex(this_ + 0x1fd4);
-        fn_8004392C(this_ + 0x1fec);
+        OSSignalCond(this_ + 0x1fec);
     }
 }
 
 // ---- from src/Game/fn_803B9D54.cpp ----
-extern "C" s32 fn_8004377C(void* mutex);
+extern "C" s32 OSTryLockMutex(void* mutex);
 extern "C" void OSUnlockMutex(void* mutex);
-extern "C" void fn_8004392C(void* cond);
+extern "C" void OSSignalCond(void* cond);
 extern "C" void* memcpy(void* dst, const void* src, u32 n);
 
 // fn_803B9D54(this, src1, len1, src2, len2, offset) - sibling of
@@ -225,38 +225,38 @@ extern "C" void* memcpy(void* dst, const void* src, u32 n);
 // into (this+offset)+0x280, sets this->0x1fcc=3, unlocks, and signals
 // the condvar at this+0x1fec.
 extern "C" void fn_803B9D54(char* this_, void* src1, u32 len1, void* src2, u32 len2, s32 offset) {
-    if (fn_8004377C(this_ + 0x1fd4) != 0) {
+    if (OSTryLockMutex(this_ + 0x1fd4) != 0) {
         char* base = this_ + offset;
         memcpy(base + 0x20, src1, len1);
         memcpy(base + 0x280, src2, len2);
         *(s32*)(this_ + 0x1fcc) = 3;
         OSUnlockMutex(this_ + 0x1fd4);
-        fn_8004392C(this_ + 0x1fec);
+        OSSignalCond(this_ + 0x1fec);
     }
 }
 
 // ---- from src/Game/fn_803B9DDC.cpp ----
-extern "C" s32 fn_8004377C(void* mutex);
+extern "C" s32 OSTryLockMutex(void* mutex);
 extern "C" void OSUnlockMutex(void* mutex);
-extern "C" void fn_8004392C(void* cond);
+extern "C" void OSSignalCond(void* cond);
 
 // fn_803B9DDC - sibling of fn_803B9B3C/fn_803B9B8C: same mutex-try/
 // set/unlock/signal shape, sets this->0x1fcc=4.
 extern "C" void fn_803B9DDC(char* this_) {
-    if (fn_8004377C(this_ + 0x1fd4) != 0) {
+    if (OSTryLockMutex(this_ + 0x1fd4) != 0) {
         *(s32*)(this_ + 0x1fcc) = 4;
         OSUnlockMutex(this_ + 0x1fd4);
-        fn_8004392C(this_ + 0x1fec);
+        OSSignalCond(this_ + 0x1fec);
     }
 }
 
 // ---- from src/Game/MutexNotify_803B9E2C.cpp ----
 extern "C" s32 fn_802B1DCC(void* obj);
 extern "C" u32 SaveCard_GetStatus(char* this_, s32 arg);
-extern "C" s32 fn_80056048(s32 arg);
+extern "C" s32 CARDProbe(s32 arg);
 extern "C" void OSLockMutex(void* mutex);
 extern "C" void OSUnlockMutex(void* mutex);
-extern "C" void fn_8004392C(void* cond);
+extern "C" void OSSignalCond(void* cond);
 
 extern void* lbl_8053ACA8;
 
@@ -266,7 +266,7 @@ extern "C" void fn_803B9E2C(char* this_) {
         *(s32*)(this_ + 0x1fcc) = 6;
         *(u8*)(this_ + 0x1ff5) = 3;
         OSUnlockMutex(this_ + 0x1fd4);
-        fn_8004392C(this_ + 0x1fec);
+        OSSignalCond(this_ + 0x1fec);
         return;
     }
 
@@ -274,18 +274,18 @@ extern "C" void fn_803B9E2C(char* this_) {
         return;
     }
 
-    if (fn_80056048(0) != 0) {
+    if (CARDProbe(0) != 0) {
         if (SaveCard_GetStatus(this_, 0) == 0) {
             OSLockMutex(this_ + 0x1fd4);
             *(u8*)(this_ + 0x1ff5) = 0;
             *(s32*)(this_ + 0x1fcc) = 5;
             OSUnlockMutex(this_ + 0x1fd4);
-            fn_8004392C(this_ + 0x1fec);
+            OSSignalCond(this_ + 0x1fec);
             return;
         }
     }
 
-    if (fn_80056048(0) != 0) {
+    if (CARDProbe(0) != 0) {
         return;
     }
     if (SaveCard_GetStatus(this_, 0) == 0) {
@@ -295,7 +295,7 @@ extern "C" void fn_803B9E2C(char* this_) {
     *(u8*)(this_ + 0x1ff5) = 1;
     *(s32*)(this_ + 0x1fcc) = 6;
     OSUnlockMutex(this_ + 0x1fd4);
-    fn_8004392C(this_ + 0x1fec);
+    OSSignalCond(this_ + 0x1fec);
 }
 
 extern "C" void OSWaitCond(void* cond, void* mutex);
@@ -548,17 +548,17 @@ extern char gSaveCardManager[];
 extern u8 gSaveCardThreadStack[0x1000];
 
 extern "C" void* OSGetCurrentThread(void);
-extern "C" void fn_800855CC(void* buf, void* thread, s32 flags);
+extern "C" void __ct__9JKRThreadFP8OSThreadi(void* buf, void* thread, s32 flags);
 extern "C" void __dt__9JKRThreadFv(void* buf, s32 val);
 extern "C" void fn_803B9F40(void* obj);
 
 // fn_803BAA64 - helper: sets up a stack context struct via
-// fn_800855CC(buf, OSGetCurrentThread(), 0) and
+// __ct__9JKRThreadFP8OSThreadi(buf, OSGetCurrentThread(), 0) and
 // __dt__9JKRThreadFv(buf, -1), then calls fn_803B9F40(&gSaveCardManager). Returns
 // 0.
 extern "C" s32 fn_803BAA64(void) {
     char buf[0x88];
-    fn_800855CC(buf, OSGetCurrentThread(), 0);
+    __ct__9JKRThreadFP8OSThreadi(buf, OSGetCurrentThread(), 0);
     __dt__9JKRThreadFv(buf, -1);
     fn_803B9F40(gSaveCardManager);
     return 0;

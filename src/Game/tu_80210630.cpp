@@ -151,7 +151,7 @@ unsigned char* base = fn_8020D58C();
 fn_8020D8C0(base+base[0]*0x784+4,box,b,a);
 }
 
-extern "C" int fn_801D3CE4(void* p, float a, float b);
+extern "C" s32 ApproachByStep(f32* value, f32 target, f32 step);
 extern "C" void* fn_801D72D4(void* p);
 extern "C" void* lbl_804C3128[];
 extern "C" void fn_80210A30(char* p, float* out);
@@ -209,7 +209,7 @@ extern "C" void fn_80210A30(char* p, float* out) {
 extern "C" bool fn_80210A6C(char* p)
 {
 	bool r = false;
-	if (fn_801D3CE4(p + 0x2a8, 128.0f, 2.0f) == 0) {
+	if (ApproachByStep((f32*)(p + 0x2a8), 128.0f, 2.0f) == 0) {
 		r = true;
 	}
 	return r;

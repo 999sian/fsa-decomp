@@ -395,18 +395,18 @@ extern "C" void fn_8013B4C0(void* this_) {
 // ---- from Game/fn_8013B4F8.cpp
 
 extern "C" s32 fn_8013D5D4(void* subObj);
-extern "C" void fn_800C1EA4(void* subObj);
+extern "C" void frameInit__13J3DDrawBufferFv(void* subObj);
 
 // fn_8013B4F8(this) - an "update all tracked sub-objects" style method:
 // calls fn_8013D5D4(this->0x28) (sibling of fn_8013B4C0's fn_8013D5B0
-// call) then fn_800C1EA4 on BOTH this->0x8 AND this->0xc - the same
+// call) then frameInit__13J3DDrawBufferFv on BOTH this->0x8 AND this->0xc - the same
 // camera-pair fn_8013AB2C registers. Confirms this->0x8/0xc get
 // touched by more than one method here, consistent with a per-frame
 // refresh/update.
 extern "C" void fn_8013B4F8(void* this_) {
     fn_8013D5D4(*(void**)((char*)this_ + 0x28));
-    fn_800C1EA4(*(void**)((char*)this_ + 0x8));
-    fn_800C1EA4(*(void**)((char*)this_ + 0xc));
+    frameInit__13J3DDrawBufferFv(*(void**)((char*)this_ + 0x8));
+    frameInit__13J3DDrawBufferFv(*(void**)((char*)this_ + 0xc));
 }
 
 extern "C" void fn_8013B538(void* this_) {
@@ -613,15 +613,15 @@ extern "C" void fn_8013BE04(void* this_) {
 // destructs 9 embedded polymorphic sub-objects in reverse-of-
 // construction order via own vtable slot 0 (byte offset 0x8) with a
 // "free=1" flag: this->0x1c/0x30/0x2c/0x28/0x24/0x20, then this->0x34
-// via a direct (non-virtual) call to dtor_80092364, then
-// this->0x18/0x14/0x10. Reads this->0x4 and calls fn_8008383C on it.
+// via a direct (non-virtual) call to __dt__10JUTTextureFv, then
+// this->0x18/0x14/0x10. Reads this->0x4 and calls destroy__7JKRHeapFv on it.
 // Finally, if freeFlag > 0, calls the base class destructor
 // dtor_80084580. See
 // [[reference_fsa_virtual_dispatch_codegen_trick]] for why the sub-
 // object releases go through a real `virtual` member rather than a
 // manual cast.
-extern "C" void dtor_80092364(void* p, s32 flag);
-extern "C" void fn_8008383C(void* p);
+extern "C" void __dt__10JUTTextureFv(void* p, s32 flag);
+extern "C" void destroy__7JKRHeapFv(void* p);
 #ifndef dtor_80084580
 #define dtor_80084580(p) (::operator delete(p))
 #endif
@@ -647,14 +647,14 @@ extern "C" void* fn_8013BE60(void* this_, s16 flag) {
         if (p != 0) { ((Slot0*)p)->slot0(1); }
         p = *(void**)((char*)this_ + 0x20);
         if (p != 0) { ((Slot0*)p)->slot0(1); }
-        dtor_80092364(*(void**)((char*)this_ + 0x34), 1);
+        __dt__10JUTTextureFv(*(void**)((char*)this_ + 0x34), 1);
         p = *(void**)((char*)this_ + 0x18);
         if (p != 0) { ((Slot0*)p)->slot0(1); }
         p = *(void**)((char*)this_ + 0x14);
         if (p != 0) { ((Slot0*)p)->slot0(1); }
         p = *(void**)((char*)this_ + 0x10);
         if (p != 0) { ((Slot0*)p)->slot0(1); }
-        fn_8008383C(*(void**)((char*)this_ + 0x4));
+        destroy__7JKRHeapFv(*(void**)((char*)this_ + 0x4));
         if (flag > 0) {
             dtor_80084580(this_);
         }
