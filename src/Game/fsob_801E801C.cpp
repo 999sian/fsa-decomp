@@ -336,12 +336,12 @@ static inline void fsobCalcPointRaw(FsobPath* path, u8 seg, u8 step, JGeometry::
     case 16: x = *(f32*)(q + 0x2b8); y = *(f32*)(q + 0x2bc); break;
     default: {
         f32 x0, y0, x1, y1, x2, y2, x3, y3;
-        if (seg == 0) { x0 = *(f32*)((char*)path + 0x2b0); y0 = *(f32*)((char*)path + 0x2b4); }
-        else { x0 = *(f32*)(q + 0x2a8); y0 = *(f32*)(q + 0x2ac); }
-        x1 = *(f32*)(q + 0x2b0); y1 = *(f32*)(q + 0x2b4);
+        if (seg == 0) { x0 = path->points[0].x; y0 = path->points[0].y; }
+        else { x0 = path->points[seg - 1].x; y0 = path->points[seg - 1].y; }
         x2 = *(f32*)(q + 0x2b8); y2 = *(f32*)(q + 0x2bc);
+        x1 = *(f32*)(q + 0x2b0); y1 = *(f32*)(q + 0x2b4);
         if (seg == path->pointCount - 2) { x3 = x2; y3 = y2; }
-        else { x3 = *(f32*)(q + 0x2c0); y3 = *(f32*)(q + 0x2c4); }
+        else { x3 = path->points[seg + 2].x; y3 = path->points[seg + 2].y; }
         f32 t = 0.0625f * (f32)step;
         y = fn_801CD6D8(y0, y1, y2, y3, t);
         x = fn_801CD6D8(x0, x1, x2, x3, t);
@@ -371,28 +371,6 @@ static inline void fsobCalcPointRaw2(FsobPath* path, u8 seg, u8 step, JGeometry:
     }
     out->set(x, y);
 }
-static inline void fsobCalcPointRaw3(FsobPath* path, u8 seg, u8 step, JGeometry::TVec2<f32>* out) {
-    char* q = (char*)path + seg * 8 + 0x2b0;
-    f32 x, y;
-    switch (step) {
-    case 0: x = *(f32*)(q + 0); y = *(f32*)(q + 4); break;
-    case 16: x = *(f32*)(q + 8); y = *(f32*)(q + 12); break;
-    default: {
-        f32 x0, y0, x1, y1, x2, y2, x3, y3;
-        if (seg == 0) { x0 = *(f32*)((char*)path + 0x2b0); y0 = *(f32*)((char*)path + 0x2b4); }
-        else { x0 = *(f32*)(q - 8); y0 = *(f32*)(q - 4); }
-        x1 = *(f32*)(q + 0); y1 = *(f32*)(q + 4);
-        x2 = *(f32*)(q + 8); y2 = *(f32*)(q + 12);
-        if (seg == path->pointCount - 2) { x3 = x2; y3 = y2; }
-        else { x3 = *(f32*)(q + 16); y3 = *(f32*)(q + 20); }
-        f32 t = 0.0625f * (f32)step;
-        y = fn_801CD6D8(y0, y1, y2, y3, t);
-        x = fn_801CD6D8(x0, x1, x2, x3, t);
-        break;
-    }
-    }
-          out->set(x, y);
-  }
  static inline void fsobSampleLbl(FsobPath* path, u8 seg, u8 step, f32& outX, f32& outY) {
      f32 x3, y3;
      f32 x1, y1;
@@ -607,7 +585,7 @@ extern "C" void Fsob_DrawBasePass(FsobPath* path) {
             for (u8 step = 1; step <= 16; step++) {
                 if (seg <= start && step < begin) continue;
                 JGeometry::TVec2<f32> pt;
-                fsobCalcPoint(self, seg, step, &pt);
+                fsobCalcPointRaw(self, seg, step, &pt);
                 f32 x = pt.x;
                 f32 y = pt.y;
                 f32 dx = x - pos.x;
@@ -642,7 +620,7 @@ extern "C" void Fsob_DrawBasePass(FsobPath* path) {
         for (u8 seg = 0; seg < end; seg++) {
             for (u8 step = 1; step <= 16; step++) {
                 JGeometry::TVec2<f32> pt;
-                fsobCalcPointRaw3(self, seg, step, &pt);
+                fsobCalcPointRaw(self, seg, step, &pt);
                 f32 x = pt.x;
                 f32 y = pt.y;
                 f32 dx = x - pos.x;

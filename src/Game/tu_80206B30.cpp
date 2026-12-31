@@ -3,10 +3,6 @@
 #include "JSystem/JGeometry/Vec.h"
 #include "Game/Tzok.h"
 
-extern "C" const f32 sTzokZero;
-extern "C" const f32 lbl_8053F8BC;
-extern "C" const f32 lbl_8053F8C0;
-extern "C" const f32 lbl_8053F8C4;
 extern "C" u8 lbl_8053EFC0;
 extern "C" u8 fn_8020609C(u8* p);
 extern "C" u8 Actor_ResolveTerrainCollision(u8* p, u8* q, u8 c);
@@ -16,10 +12,6 @@ extern "C" void* TzokManager_Get(void);
 extern "C" u8 Tzok_IsSwitchSet(u8* p);
 extern "C" u16 getMapCellType(f32* pos, s32 room);
 extern "C" s32 v17__5ActorFiPf(u8* p, s32 a, f32* b);
-extern "C" f32 sTzokOne;
-extern "C" const f32 sTzokStealBoxMinX;
-extern "C" const f32 sTzokStealBoxMinY;
-extern "C" const f32 sTzokStealBoxMax;
 extern "C" u8 sTzokVariantParams[];
 extern "C" u8 Actor_GetOverlappingPlayerMask(u8* p, s32 n);
 extern "C" void Actor_GetHitBoxCenter(u8* p, f32* out);
@@ -34,7 +26,7 @@ static inline void xformVec(f32* pos, f32* out) {
     f32 src[3];
     src[0] = pos[0];
     src[1] = pos[1];
-    src[2] = sTzokZero;
+    src[2] = 0.0f;
     Area_GbaToTvPos(src, out);
 }
 static inline void xformPos2(f32* pos, f32* dst) {
@@ -59,7 +51,7 @@ extern "C" s32 fn_80206B30(u8* p1, s32 p2, f32* p3) {
         if (*(u8*)TzokManager_Get() != 0 || (u8)Tzok_IsSwitchSet(p1)) {
             return 1;
         }
-        if (*(s32*)(p1 + 0x248) == 4 && *(f32*)(p1 + 0x14) > sTzokOne) {
+        if (*(s32*)(p1 + 0x248) == 4 && *(f32*)(p1 + 0x14) > 1.0f) {
             return 0;
         }
     }
@@ -69,8 +61,8 @@ extern "C" s32 fn_80206B30(u8* p1, s32 p2, f32* p3) {
 extern "C" u8 fn_80206C18(u8* p) {
     u8 ret = 0;
     if (!fn_8020609C(p) && !(*(u32*)(p + 0x230) & 0x1000) &&
-        *(f32*)(p + 0x88) - *(f32*)(p + 0x80) > sTzokZero &&
-        *(f32*)(p + 0x8c) - *(f32*)(p + 0x84) > sTzokZero) {
+        *(f32*)(p + 0x88) - *(f32*)(p + 0x80) > 0.0f &&
+        *(f32*)(p + 0x8c) - *(f32*)(p + 0x84) > 0.0f) {
         ret = Actor_ResolveTerrainCollision(p, p + 0x264, lbl_8053EFC0);
     }
     return ret;
@@ -85,18 +77,18 @@ extern "C" u8 Tzok_CheckPlayerCollision(u8* actor) {
     f32 hitPos[2];
     f32 minX, minY, maxX, maxY;
 
-    if (thief->isHeld == 0 && thief->hitBoxMaxX - thief->hitBoxMinX > sTzokZero &&
-        thief->hitBoxMaxY - thief->hitBoxMinY > sTzokZero && !Tzok_IsSwitchSet(actor)) {
+    if (thief->isHeld == 0 && thief->hitBoxMaxX - thief->hitBoxMinX > 0.0f &&
+        thief->hitBoxMaxY - thief->hitBoxMinY > 0.0f && !Tzok_IsSwitchSet(actor)) {
         switch (thief->state) {
         case TZOK_CHASE_PLAYER:
             minX = thief->hitBoxMinX;
             minY = thief->hitBoxMinY;
             maxX = thief->hitBoxMaxX;
             maxY = thief->hitBoxMaxY;
-            thief->hitBoxMinX = sTzokStealBoxMinX;
-            thief->hitBoxMinY = sTzokStealBoxMinY;
-            thief->hitBoxMaxX = sTzokStealBoxMax;
-            thief->hitBoxMaxY = sTzokStealBoxMax;
+            thief->hitBoxMinX = -4.0f;
+            thief->hitBoxMinY = -6.0f;
+            thief->hitBoxMaxX = 4.0f;
+            thief->hitBoxMaxY = 4.0f;
             playerMask = Actor_GetOverlappingPlayerMask(actor, -1);
             thief->hitBoxMinX = minX;
             thief->hitBoxMinY = minY;
@@ -114,7 +106,7 @@ extern "C" u8 Tzok_CheckPlayerCollision(u8* actor) {
                         }
                         HitPlayerGroup(player, 0, hitPos, ((TzokVariantParams*)sTzokVariantParams)[thief->variant].hitAction);
                         if (thief->state != TZOK_WAIT) {
-                            Knockback_Start(thief->knockback, hitPos, sTzokOne, GetPlayerPosition(player), TZOK_KNOCKBACK_FRAMES);
+                            Knockback_Start(thief->knockback, hitPos, 1.0f, GetPlayerPosition(player), TZOK_KNOCKBACK_FRAMES);
                             Tzok_SetState(actor, TZOK_WAIT);
                         }
                     }
@@ -144,8 +136,8 @@ extern "C" u8 fn_80206EFC(u8* p) {
     u32 buf;
 
     if (p[0xc4] == 0 && *(s32*)(p + 0x248) != 3 && *(s32*)(p + 0x248) != 4 &&
-        *(f32*)(p + 0x68) - *(f32*)(p + 0x60) > sTzokZero &&
-        *(f32*)(p + 0x6c) - *(f32*)(p + 0x64) > sTzokZero) {
+        *(f32*)(p + 0x68) - *(f32*)(p + 0x60) > 0.0f &&
+        *(f32*)(p + 0x6c) - *(f32*)(p + 0x64) > 0.0f) {
         for (i = 0; i < 4; i++) {
             if (i == Actor_FindOverlappingPlayer(p, 0, &buf, 1, i)) {
                 fn_8023B6CC(i);
@@ -164,8 +156,8 @@ extern "C" u8 fn_80206EFC(u8* p) {
 extern "C" u8 fn_80207004(u8* p) {
     u8 ret = 0;
     if (p[0xc4] == 0 && *(s32*)(p + 0x248) != 3 && *(s32*)(p + 0x248) != 4 &&
-        *(f32*)(p + 0x68) - *(f32*)(p + 0x60) > sTzokZero &&
-        *(f32*)(p + 0x6c) - *(f32*)(p + 0x64) > sTzokZero) {
+        *(f32*)(p + 0x68) - *(f32*)(p + 0x60) > 0.0f &&
+        *(f32*)(p + 0x6c) - *(f32*)(p + 0x64) > 0.0f) {
         ret = fn_801F2DB4(p, 0x4e554c4c, 0x4e554c4c, 0);
         if (ret) {
             Tzok_SetState(p, 7);
@@ -182,13 +174,19 @@ extern "C" s32 FindPlayerPcdmTouchingBox(void* box, s32 room, void* info);
 extern "C" u8 Slk2_GetArrowVelocity(s32 idx, JGeometry::TVec3f* off);
 extern "C" u8 Slk2_ResolveBoomerangHit(s32 idx, void* info, JGeometry::TVec3f* out, s32* id);
 extern "C" void Slk2_ConsumePcdmHit(s32 idx, s32* id, JGeometry::TVec3f* off);
-extern "C" void Slk2_SetState(void* p, s32 st);
+
+static inline void copyHitOrigin(JGeometry::TVec3f& dst, const JGeometry::TVec3f& src) {
+    dst.x = src.x;
+    dst.y = src.y;
+    dst.z = src.z;
+}
+
 // Apply the first player attack that overlaps the thief and enter recovery on a successful hit.
 extern "C" s32 Tzok_CheckPlayerAttacks(u8* actor) {
     TzokThief* thief = (TzokThief*)actor;
     if (thief->isHeld != 0 || thief->state == TZOK_HIT || thief->state == TZOK_FALL ||
-        thief->damageBoxMaxX - thief->damageBoxMinX <= sTzokZero ||
-        thief->damageBoxMaxY - thief->damageBoxMinY <= sTzokZero) {
+        thief->damageBoxMaxX - thief->damageBoxMinX <= 0.0f ||
+        thief->damageBoxMaxY - thief->damageBoxMinY <= 0.0f) {
         return 0;
     }
     s32 player;
@@ -197,7 +195,9 @@ extern "C" s32 Tzok_CheckPlayerAttacks(u8* actor) {
     JGeometry::TVec3f boomerangOrigin;
     JGeometry::TVec3f hitOffset;
     f32 damageBox[4];
-    hitOffset.set(sTzokZero, sTzokZero, sTzokZero);
+    hitOffset.x = 0.0f;
+    hitOffset.y = 0.0f;
+    hitOffset.z = 0.0f;
     u8 arrowHit = 0;
     u8 usePlayerPosition = 0;
     u8 boomerangHit = 0;
@@ -219,9 +219,9 @@ extern "C" s32 Tzok_CheckPlayerAttacks(u8* actor) {
         if (usePlayerPosition) {
             hitMode = 4;
         } else if (boomerangHit) {
-            hitOrigin.set(boomerangOrigin);
+            copyHitOrigin(hitOrigin, boomerangOrigin);
         } else {
-            hitOrigin.set(*(JGeometry::TVec3f*)thief->position - hitOffset);
+            copyHitOrigin(hitOrigin, *(JGeometry::TVec3f*)thief->position - hitOffset);
             if (arrowHit) {
                 hitMode = 3;
             }
@@ -235,13 +235,14 @@ extern "C" s32 Tzok_CheckPlayerAttacks(u8* actor) {
 }
 
 extern "C" void fn_802072E4(u8* p) {
-    *(f32*)(p + 0x60) = lbl_8053F8BC;
-    *(f32*)(p + 0x64) = lbl_8053F8C0;
-    *(f32*)(p + 0x68) = lbl_8053F8C4;
-    *(f32*)(p + 0x6c) = lbl_8053F8C4;
-    *(f32*)(p + 0x70) = *(f32*)(p + 0x60);
-    *(f32*)(p + 0x74) = *(f32*)(p + 0x64);
-    *(f32*)(p + 0x78) = *(f32*)(p + 0x68);
-    *(f32*)(p + 0x7c) = *(f32*)(p + 0x6c);
+    TzokThief* thief = (TzokThief*)p;
+    thief->hitBoxMinX = -8.0f;
+    thief->hitBoxMinY = -16.0f;
+    thief->hitBoxMaxX = 8.0f;
+    thief->hitBoxMaxY = 8.0f;
+    thief->damageBoxMinX = thief->hitBoxMinX;
+    thief->damageBoxMinY = thief->hitBoxMinY;
+    thief->damageBoxMaxX = thief->hitBoxMaxX;
+    thief->damageBoxMaxY = thief->hitBoxMaxY;
 }
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

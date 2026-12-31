@@ -1357,8 +1357,8 @@ const GXColor& clr = (grid->colors[grid->current] + baseRow + x)[1];
 py = grid->originY + pos.y;
 f32 px = pos.x + grid->originX;
 f32 pz = pos.z + oz;
-s32 cornerRed = clr.r; s32 cornerAlpha = clr.a; s32 cornerGreen = clr.g; blue = clr.b;
-GXPosition3f32(px, oz + py, pz); GXColor4u8(cornerRed, cornerGreen, blue, cornerAlpha); GXTexCoord2f32(u + unitU, v); GXTexCoord2f32(nextS, t);
+red = clr.r; s32 cornerGreen = clr.g; s32 cornerBlue = clr.b; alpha = clr.a;
+GXPosition3f32(px, oz + py, pz); GXColor4u8(red, cornerGreen, cornerBlue, alpha); GXTexCoord2f32(u + unitU, v); GXTexCoord2f32(nextS, t);
 }
 {
 const Vec& pos = (grid->positions[grid->current] + baseRow + x)[66];
@@ -3172,7 +3172,7 @@ struct WarpLine802F {
 };
 static inline f32 WarpLineDistance802F(const JGeometry::TVec3<f32>& point,const WarpLine802F& line) {
     JGeometry::TVec3<f32> delta;delta.sub(point,line.start);
-    f32 length=line.dir.squared(), projection=line.dir.dot(delta), distance=delta.squared();
+    f32 distance=delta.squared(), length=line.dir.squared(), projection=line.dir.dot(delta);
     f32 squared=(length*distance-projection*projection)/length;
     if(squared<=0.0f) return squared;
     f32 inv=__frsqrte(squared);

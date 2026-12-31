@@ -14,15 +14,16 @@ extern "C" void fn_801CB71C(void* a, void* b, s32 c, s32 d);
 extern "C" u8 GetPlayerDrawAlpha(s32 holder);
 extern "C" s32 GetPlayerDrawLayer(s32 holder);
 extern "C" s32 GetPlayerDrawSubLayer(s32 holder);
-extern "C" void Actor_DrawShadow(s32 idx, void* pos, DrawRec* rec, u32 mask, void* name, u32 p6, void* p7);
+extern "C" void Actor_DrawShadow(s32 idx, void* pos, DrawRec* rec, u32 mask, const char* name, u32 p6, void* p7);
 extern "C" void Map_DrawSpriteFrame(void* layer, void* pos, void* res, s32 id, f32 sx, f32 sy, DrawRec* rec);
 extern "C" void Area_GbaToTvPos(f32* a, f32* b);
-extern "C" void Actor_DrawSpriteShadow(void* a, void* b, f32* v, DrawRec* rec);
+extern "C" void Actor_DrawSpriteShadow(const char* name, void* frame, f32* v, DrawRec* rec);
 extern "C" void fn_80307AC8(void* obj, s32 id, void* pos, s32 kind, s32 a, s32 b, s32 c);
-extern char lbl_8046A448[];
-extern char lbl_8046A458[];
 extern u8* gGameContext;
 extern char* gGraphicsMgr;
+
+static const char sCarryItemShadowName[] = "kage_sob.bin";
+static const char sCarryItemSpriteName[] = "enemy_both_sob.bin";
 
 struct Tu8020F80CResMgr {
     virtual void v0();
@@ -34,9 +35,13 @@ struct Tu8020F80CResMgr {
 
 extern "C" void CarryItem_Draw(char* self)
 {
-    JGeometry::TVec3f v(*(JGeometry::TVec3f*)(self + 0xc));
+    f32* pos = (f32*)(self + 0xc);
+    f32 savedPos[3];
+    JGeometry::setTVec3f(pos, savedPos);
     CarryItem_DrawFrame(self, sTzokVariantParams[*(int*)(self + 0x350)].p + *(int*)(self + 0x280));
-    ((JGeometry::TVec3f*)(self + 0xc))->set(v);
+    pos[0] = savedPos[0];
+    pos[1] = savedPos[1];
+    pos[2] = savedPos[2];
 }
 
 // Draws a carriable item's 'SOB ' sprite frame on TV or GBA with its shadow; while held, it uses the
@@ -59,7 +64,7 @@ extern "C" void CarryItem_DrawFrame(void* self, char* frame)
     rec.b1c = 0;
         rec.b1d = 0;
         if (*(u32*)(this_ + 0x138) == 0) {
-            Actor_DrawShadow(*(s32*)(this_ + 4), this_ + 0xc, &rec, 0, lbl_8046A448, 0, 0);
+            Actor_DrawShadow(*(s32*)(this_ + 4), this_ + 0xc, &rec, 0, sCarryItemShadowName, 0, 0);
         }
         gbaMode = 0;
         rec.b1f = 0;
@@ -84,12 +89,12 @@ extern "C" void CarryItem_DrawFrame(void* self, char* frame)
             *(f32*)(this_ + 0x14) -= sTzokVariantParams[*(s32*)(this_ + 0x350)].f;
         }
     if (*(s32*)(this_ + 4) < 8) {
-        void* res = (*(Tu8020F80CResMgr**)(gGameContext + GAME_UI_ARCHIVE))->get('SOB ', lbl_8046A458);
+        void* res = (*(Tu8020F80CResMgr**)(gGameContext + GAME_UI_ARCHIVE))->get('SOB ', sCarryItemSpriteName);
         Map_DrawSpriteFrame(*(void**)(gGraphicsMgr + 0x20), this_ + 0xc, res, (s32)frame, 1.0f, 1.0f, &rec);
     }
     if (*(s32*)(this_ + 4) == 8) {
         Area_GbaToTvPos((f32*)(this_ + 0xc), gbaPos);
-        Actor_DrawSpriteShadow(lbl_8046A458, frame, gbaPos, &rec);
+        Actor_DrawSpriteShadow(sCarryItemSpriteName, frame, gbaPos, &rec);
     }
     fn_80307AC8(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, (s32)frame, 0, gbaMode, -1);
 }

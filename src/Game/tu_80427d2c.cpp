@@ -2360,8 +2360,9 @@ extern "C" s32 fn_8042BF54(u8* info, void* h) {
   do {
    code<<=1;
    if(cnt!=33) {
-    code|=__rlwnm(buf,cnt,31,31);
-    limit=*++maxCode;
+    u32 bit = __rlwnm(buf, cnt, 31, 31);
+    limit = *++maxCode;
+    code |= bit;
     cnt++;
    } else {
     p=*(u32**)(info+0x69c);
@@ -2597,7 +2598,9 @@ one_bit:
   code=__rlwimi(code,cw,4,28,31);
   sym=tab[code]; cnt=lengths[code];
   if(sym!=255) goto ac_done;
-  {unsigned int joined=__rlwimi(code<<27,cw,31,1,31);
+  {
+   // The high bit of the quick prefix is the last bit of the old word.
+   u32 joined = ((code & 0x10u) << 27) | (cw >> 1);
    maxCode=(s32*)(tab+0x58); cnt=5;
    do {code=joined>>(31-cnt); ++maxCode; ++cnt;} while((s32)code>*maxCode);
    u8* values = table->Vij;

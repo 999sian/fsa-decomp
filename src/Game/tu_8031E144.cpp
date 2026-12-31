@@ -6,8 +6,8 @@
 #include "Game/ItemBase.h"
 #include "JSystem/JGeometry/Box.h"
 
-
-#include "JSystem/JGeometry/Box.h"
+// Instantiate the box setters here so MWCC emits initialization before the destructor.
+template struct JGeometry::TBox2<f32>;
 
 extern "C" char lbl_804AB1F0[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
@@ -139,11 +139,23 @@ extern "C" void fn_8031E640(Actor* actor) {
     // Handle terrain sprite hits, timed rupee drops, shrink effects, and animation.
     char* actorBytes = (char*)actor;
     TerrainSpriteActor* sprite = (TerrainSpriteActor*)actor;
-    JGeometry::TVec2<f32> probePosition;
-    JGeometry::TBox2<f32> worldBounds;
-    worldBounds.set(*(JGeometry::TBox2<f32>*)(actorBytes + 0x60));
-    probePosition.set(*(f32*)(actorBytes + 0xc), *(f32*)(actorBytes + 0x10));
-    worldBounds.addPos(probePosition);
+    // Template constructors would defer this update past the other actor methods.
+    struct Point { f32 x, y; };
+    struct Bounds { Point min, max; };
+    Point probePosition;
+    Bounds worldBounds;
+    worldBounds.min.x = actor->mHitBoxMinX;
+    worldBounds.min.y = actor->mHitBoxMinY;
+    worldBounds.max.x = actor->mHitBoxMaxX;
+    worldBounds.max.y = actor->mHitBoxMaxY;
+    f32 x = actor->mPos.x;
+    f32 y = actor->mPos.y;
+    probePosition.x = x;
+    probePosition.y = y;
+    worldBounds.min.x += probePosition.x;
+    worldBounds.min.y += probePosition.y;
+    worldBounds.max.x += probePosition.x;
+    worldBounds.max.y += probePosition.y;
     switch (sprite->mState) {
     case TERRAIN_SPRITE_IDLE: {
         Players_RegisterArea(&worldBounds, *(s32*)(actorBytes + 4), *(void**)(actorBytes + 0x198));
@@ -184,7 +196,11 @@ extern "C" void fn_8031E640(Actor* actor) {
             if (rupeeHandle >= 0) {
                 Actor* rupee = (Actor*)ActorPool_GetByHandle(GetActorPool(), rupeeHandle);
                 if (rupee != 0) {
-                    *(JGeometry::TVec3<f32>*)&rupee->mVel = JGeometry::TVec3<f32>(lbl_80541A20, lbl_80541A20, lbl_80541A2C);
+                    JGeometry::TVec3<f32> velocity;
+                    velocity.x = lbl_80541A20;
+                    velocity.y = lbl_80541A20;
+                    velocity.z = lbl_80541A2C;
+                    *(JGeometry::TVec3<f32>*)&rupee->mVel = velocity;
                 }
             }
             SpawnParticleEffect(*(void**)(actorBytes + 4), actorBytes + 0xc, lbl_80541A30, 0x19d, 0, 0, 0, 0, 1);
