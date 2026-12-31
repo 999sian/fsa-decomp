@@ -10,7 +10,7 @@ extern "C" void Camera_SetOverrideView(void* mgr, f32* pos, f32 f);
 
 // ---- Endm_dtor_802E9428.cpp ----
 extern "C" void __dt__5ActorFv(void* this_, int how);
-extern "C" void dtor_80084580(void* this_);
+extern "C" void __dl__FPv(void* this_);
 extern void* lbl_804AA0FC[];
 
 extern "C" void* fn_802E9428(void* this_, short how) {
@@ -18,7 +18,7 @@ extern "C" void* fn_802E9428(void* this_, short how) {
         *(void**)this_ = lbl_804AA0FC;
         __dt__5ActorFv(this_, 0);
         if (how > 0) {
-            dtor_80084580(this_);
+            __dl__FPv(this_);
         }
     }
     return this_;
@@ -88,7 +88,7 @@ extern "C" void fn_802E94F4(char* actor) {
             camera->followY = (camera->targetY - (previousY = camera->followY)) * 0.1f + previousY;
         } else {
             f32 angleRadians = JMath::atanTable_.atan2_(camera->targetY - camera->followY, camera->targetX - camera->followX);
-            f32 angleScale = 10430.4f;
+            f32 angleScale = 10430.378f;
             s16 heading = (s16)(angleRadians * angleScale);
             camera->followX = 2.5f * JMACosShort(heading) + camera->followX;
             camera->followY = 2.5f * JMASinShort(heading) + camera->followY;

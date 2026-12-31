@@ -99,8 +99,8 @@ extern "C" u8 fn_8012A5EC(void* this_)
     case 5:
     case 7:
     case 9:
-        *(f32*)(p + 0x23c) = 154.0f + *(f32*)(p + DMTW_SCREEN_Y) - 270.0f;
-        *(f32*)(p + 0x248) = 186.0f;
+        *(f32*)(p + 0x23c) = 384.0f + *(f32*)(p + DMTW_SCREEN_Y) - 102.0f;
+        *(f32*)(p + 0x248) = 130.0f;
         break;
     case 2:
         limit = 260.0f + *(f32*)(p + DMTW_SCREEN_Y);
@@ -116,16 +116,16 @@ extern "C" u8 fn_8012A5EC(void* this_)
         }
         break;
     case 4:
-        limit = 0.5f + *(f32*)(p + DMTW_SCREEN_Y);
+        limit = 279.0f + *(f32*)(p + DMTW_SCREEN_Y);
         if (*(f32*)(p + 0x23c) < limit) {
             *(f32*)(p + 0x23c) = *(f32*)(p + 0x23c) - *(f32*)(p + 0x244);
         } else {
             *(f32*)(p + 0x23c) = limit;
         }
-        if (*(f32*)(p + 0x248) < 0.0f) {
+        if (*(f32*)(p + 0x248) < 105.0f) {
             *(f32*)(p + 0x248) = *(f32*)(p + 0x248) - *(f32*)(p + 0x24c);
         } else {
-            *(f32*)(p + 0x248) = 0.0f;
+            *(f32*)(p + 0x248) = 105.0f;
         }
         break;
     case 6:
@@ -142,16 +142,16 @@ extern "C" u8 fn_8012A5EC(void* this_)
         }
         break;
     case 8:
-        limit = -16.0f + *(f32*)(p + DMTW_SCREEN_Y);
+        limit = 154.0f + *(f32*)(p + DMTW_SCREEN_Y);
         if (*(f32*)(p + 0x23c) > limit) {
             *(f32*)(p + 0x23c) = *(f32*)(p + 0x23c) - *(f32*)(p + 0x244);
         } else {
             *(f32*)(p + 0x23c) = limit;
         }
-        if (*(f32*)(p + 0x248) < 0.0f) {
+        if (*(f32*)(p + 0x248) < 186.0f) {
             *(f32*)(p + 0x248) = *(f32*)(p + 0x248) - *(f32*)(p + 0x24c);
         } else {
-            *(f32*)(p + 0x248) = 0.0f;
+            *(f32*)(p + 0x248) = 186.0f;
         }
         break;
     }
@@ -172,8 +172,8 @@ extern "C" u8 fn_8012A5EC(void* this_)
             *(f32*)(camera + 0x84c) = centerX;
             *(f32*)(camera + 0x850) = bottom;
             *(f32*)(camera + 0x854) = 1.0f;
-            *(f32*)(camera + 0x1d4) = 0.0f;
-            *(f32*)(camera + 0x1d8) = 0.0f;
+            *(f32*)(camera + 0x1d4) = -1.0f;
+            *(f32*)(camera + 0x1d8) = -1.0f;
         }
     } else {
         camera = *(u8**)((u8*)gGraphicsMgr + 0x24);
@@ -192,7 +192,7 @@ extern "C" u8 fn_8012A5EC(void* this_)
     cameraPos.x = -*(f32*)(camera + 0x10);
     cameraPos.y = -*(f32*)(camera + 0x20);
     cameraPos.z = 0.0f;
-    return PSVECDistance((Vec*)(p + 0x238), &cameraPos) < 0.05f;
+    return PSVECDistance((Vec*)(p + 0x238), &cameraPos) < 0.1f;
 }
 
 extern "C" void fn_8012A8C0__4DMTWFv(char* this_) {
@@ -270,22 +270,22 @@ extern "C" void fn_8012AA84__4DMTWFv(u8* actor)
 
     if (*(s32*)(actor + 0x250) >= 0x514) {
         if (*(s32*)(actor + 0x250) == 0x514) {
-            f32 effectY = 154.0f + *(f32*)(actor + DMTW_SCREEN_Y);
+            f32 effectY = 192.0f + *(f32*)(actor + DMTW_SCREEN_Y);
             firstEffectPosition.x = *(f32*)(actor + DMTW_CENTER_X);
             firstEffectPosition.y = effectY;
             firstEffectPosition.z = 0.0f;
             SpawnParticleEffect(*(u32*)(actor + 4), &firstEffectPosition, lbl_8053CB90, 0x460, 0, -1, 0, 0, 1);
-            effectY = 154.0f + *(f32*)(actor + DMTW_SCREEN_Y);
+            effectY = 192.0f + *(f32*)(actor + DMTW_SCREEN_Y);
             secondEffectPosition.x = *(f32*)(actor + DMTW_CENTER_X);
             secondEffectPosition.y = effectY;
             secondEffectPosition.z = 0.0f;
             SpawnParticleEffect(*(u32*)(actor + 4), &secondEffectPosition, lbl_8053CB90, 0x46f, 0, 0, 0, 0, 1);
-            effectY = 154.0f + *(f32*)(actor + DMTW_SCREEN_Y);
+            effectY = 192.0f + *(f32*)(actor + DMTW_SCREEN_Y);
             thirdEffectPosition.x = *(f32*)(actor + DMTW_CENTER_X);
             thirdEffectPosition.y = effectY;
             thirdEffectPosition.z = 0.0f;
             SpawnParticleEffect(*(u32*)(actor + 4), &thirdEffectPosition, lbl_8053CB90, 0x470, 0, 1, 0, 0, 1);
-            effectY = 154.0f + *(f32*)(actor + DMTW_SCREEN_Y);
+            effectY = 192.0f + *(f32*)(actor + DMTW_SCREEN_Y);
             fourthEffectPosition.x = *(f32*)(actor + DMTW_CENTER_X);
             fourthEffectPosition.y = effectY;
             fourthEffectPosition.z = 0.0f;
@@ -321,7 +321,7 @@ extern "C" void fn_8012AA84__4DMTWFv(u8* actor)
                     *(s32*)(actor + 0x2c0) = 0xe;
                 *(s32*)(actor + 0x2bc) = 9;
             }
-            f64 shakeAmplitude = 1.0 - (f64)(*(s32*)(actor + 0x250) - 0x190) / 330.0;
+            f64 shakeAmplitude = 20.0 - (f64)(*(s32*)(actor + 0x250) - 0x190) / 16.5;
             *(f32*)(actor + DMTW_SHAKE_X) = (f32)RandomInt((s32)shakeAmplitude);
             *(f32*)(actor + DMTW_SHAKE_Y) = (f32)RandomInt((s32)shakeAmplitude);
             fn_80134DE4(gGameContext, 3, 0);
@@ -358,8 +358,8 @@ extern "C" void fn_8012AA84__4DMTWFv(u8* actor)
         *(s32*)(actor + 0x2c0) = 0x13;
         *(s32*)(actor + 0x2bc) = 4;
     } else if (*(s32*)(actor + 0x250) == 0x1e) {
-        *(f32*)(actor + 0x248) = 186.0f;
-        *(f32*)(actor + 0x23c) = 154.0f + *(f32*)(actor + DMTW_SCREEN_Y) - 270.0f;
+        *(f32*)(actor + 0x248) = 130.0f;
+        *(f32*)(actor + 0x23c) = 384.0f + *(f32*)(actor + DMTW_SCREEN_Y) - 102.0f;
     } else if (*(s32*)(actor + 0x250) == 0) {
         messagePosition.set((f32)(s32)JUTVideo::getManager()->getFbWidth() / 2.0f,
                 (f32)(s32)JUTVideo::getManager()->getEfbHeight() / 2.0f, 0.0f);

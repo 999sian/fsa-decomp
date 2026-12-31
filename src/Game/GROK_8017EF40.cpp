@@ -29,7 +29,7 @@ struct ActorVt_grok {
 
 extern "C" void fn_8017EF40(ActorVt_grok* this_) {
     Actor_PlaySound(this_, 0x40038, 0);
-    this_->setShadow(2, 0.0f, 16.0f);
+    this_->setShadow(2, 0.0f, -24.0f);
 }
 
 #include "Game/ItemBase.h"

@@ -2242,7 +2242,7 @@ extern "C" void Actor_GetNearestPlayerDir(Actor* actor, Vec* outDirection, f32* 
     actorPos.y = actor->mPos.y;
     actorPos.z = actor->mPos.z;
     nearest.x = 0.0f;
-    nearest.y = 1.0f;
+    nearest.y = 512.0f;
     nearest.z = 0.0f;
     f32 nearestDistSq = nearest.squared();
     actorPos.y = actor->mPos.y - actor->mPos.z; // height moves the actor up the screen

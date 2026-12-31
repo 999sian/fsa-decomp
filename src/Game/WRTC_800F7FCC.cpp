@@ -236,7 +236,7 @@ extern "C" void fn_800F89FC(void* this_) {
 
 // fn_800F8A30: the "rupee container" class's main per-frame update
 // dispatcher. On the first call (this->0x230==0), looks up an owner
-// registry entry via SpatialRegistry_GetBase + ActorPool_GetByHandle (ID = low
+// registry entry via GetActorPool + ActorPool_GetByHandle (ID = low
 // 16 bits of this->0x90) and caches the pointer in this->0x240.
 // If this->0x248==1, dispatches on the phase field this->0x234:
 // phase 1 -> fn_800F953C; phase 2 -> fn_800F9170; phase 0 -> waits
@@ -250,7 +250,7 @@ extern "C" void fn_800F89FC(void* this_) {
 // invokes own vtable slot 9 (byte offset 0x24). See
 // [[reference_fsa_virtual_dispatch_codegen_trick]] for why this calls
 // through a real `virtual` member rather than a manual cast.
-extern "C" void* SpatialRegistry_GetBase(void);
+extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* base, u32 id);
 extern "C" void fn_800F953C(void* this_);
 extern "C" void fn_800F9170(void* this_);
@@ -270,7 +270,7 @@ struct ActorVT {
 
 extern "C" void fn_800F8A30(void* this_) {
     if (*(s32*)((char*)this_ + 0x230) == 0) {
-        void* base = SpatialRegistry_GetBase();
+        void* base = GetActorPool();
         u32 id = *(u32*)((char*)this_ + 0x90) & 0xFFFF;
         void* target = ActorPool_GetByHandle(base, id);
         *(void**)((char*)this_ + 0x240) = target;
@@ -935,7 +935,7 @@ extern "C" void fn_800FAAE0(char* this_) {
     fn_802D7440(GetAreaManager(), 0);
     Actor_PlaySound(this_, 0x40006, 0);
     this_[0x2ad] = 2;
-    ((ActorVT10*)this_)->v8(0, 0.0f, 1.0f);
+    ((ActorVT10*)this_)->v8(0, 0.0f, -20.0f);
 }
 
 extern "C" s32 fn_800FAB50(void* this_, s32 a, void* b) {
@@ -1983,13 +1983,13 @@ extern "C" void fn_800F8210(WRTCEff* e, s32 n, const f32* pos, u8 kind) {
     e->m0D = kind;
     f32 s;
     switch (e->m0D) {
-    case 0: s = 1.0f; break;
-    case 1: s = 2.0f; break;
-    case 2: s = 3.0f; break;
-    default: s = 1.0f; break;
+    case 0: s = 0.3f; break;
+    case 1: s = 0.4f; break;
+    case 2: s = 0.8f; break;
+    default: s = 0.3f; break;
     }
     if (n < 8) {
-        SpriteMgr_AddWarpEffect(*(void**)(gGraphicsMgr + 0x20), e, 2, 0, s, 4.0f);
+        SpriteMgr_AddWarpEffect(*(void**)(gGraphicsMgr + 0x20), e, 2, 0, s, 1.0f);
     }
 }
 

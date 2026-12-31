@@ -140,7 +140,7 @@ outX=x;outY=y;
 }
 
 static inline s32 fsobAngle(f32 x, f32 y) {
-    return (s32)(JMath::atanTable_.atan2Radian(x, y) * 10430.4f);
+    return (s32)(JMath::atanTable_.atan2Radian(x, y) * 10430.378f);
 }
 
 // Point of the path at 1/16 steps inside a segment (Catmull-Rom through the neighbours).
@@ -562,10 +562,10 @@ extern "C" void Fsob_DrawBasePass(FsobPath* path) {
                 f32 dy = y - pos.y;
                 if (seg == 0 && step == 1) { lastX = dx; lastY = dy; }
                 f32 ang = JMath::atanTable_.atan2Radian(dx, dy);
-                ang *= 10430.4f;
+                ang *= 10430.378f;
                 s32 b = (s32)ang;
                 ang = JMath::atanTable_.atan2Radian(lastX, lastY);
-                ang *= 10430.4f;
+                ang *= 10430.378f;
                 s32 a = (s32)ang;
                 fn_801E8B1C(p, &pos.x, a, b, length, special);
                 pos.set(x, y);
@@ -582,10 +582,10 @@ extern "C" void Fsob_DrawBasePass(FsobPath* path) {
         partial += d * (*(f32*)(p + 0x3b4) - (u8)*(f32*)(p + 0x3b4));
         {
             f32 ang = JMath::atanTable_.atan2Radian(lastX, lastY);
-            ang *= 10430.4f;
+            ang *= 10430.378f;
             s32 b = (s32)ang;
             ang = JMath::atanTable_.atan2Radian(lastX, lastY);
-            ang *= 10430.4f;
+            ang *= 10430.378f;
             s32 a = (s32)ang;
             fn_801E8B1C(p, (f32*)(p + 0xc), a, b, partial, special);
         }
@@ -593,10 +593,10 @@ extern "C" void Fsob_DrawBasePass(FsobPath* path) {
         GXBegin((GXPrimitive)0x98, GX_VTXFMT0, count - first + 4);
         {
             f32 ang = JMath::atanTable_.atan2Radian(lastX, lastY);
-            ang *= 10430.4f;
+            ang *= 10430.378f;
             s32 b = (s32)ang;
             ang = JMath::atanTable_.atan2Radian(lastX, lastY);
-            ang *= 10430.4f;
+            ang *= 10430.378f;
             s32 a = (s32)ang;
             fn_801E8B1C(p, (f32*)(p + 0xc), a, b, partial, normal);
         }
@@ -613,10 +613,10 @@ extern "C" void Fsob_DrawBasePass(FsobPath* path) {
                 f32 dx = x - pos.x;
                 f32 dy = y - pos.y;
                 f32 ang = JMath::atanTable_.atan2Radian(dx, dy);
-                ang *= 10430.4f;
+                ang *= 10430.378f;
                 s32 b = (s32)ang;
                 ang = JMath::atanTable_.atan2Radian(lastX, lastY);
-                ang *= 10430.4f;
+                ang *= 10430.378f;
                 s32 a = (s32)ang;
                 fn_801E8B1C(p, &pos.x, a, b, length, normal);
                 pos.set(x, y);
@@ -627,10 +627,10 @@ extern "C" void Fsob_DrawBasePass(FsobPath* path) {
         }
         {
             f32 ang = JMath::atanTable_.atan2Radian(lastX, lastY);
-            ang *= 10430.4f;
+            ang *= 10430.378f;
             s32 b = (s32)ang;
             ang = JMath::atanTable_.atan2Radian(lastX, lastY);
-            ang *= 10430.4f;
+            ang *= 10430.378f;
             s32 a = (s32)ang;
             fn_801E8B1C(p, &pos.x, a, b, length, normal);
         }
@@ -649,10 +649,10 @@ extern "C" void Fsob_DrawBasePass(FsobPath* path) {
                 f32 dy = y - pos.y;
                 if (seg == 0 && step == 1) { lastX = dx; lastY = dy; }
                 f32 ang = JMath::atanTable_.atan2Radian(dx, dy);
-                ang *= 10430.4f;
+                ang *= 10430.378f;
                 s32 b = (s32)ang;
                 ang = JMath::atanTable_.atan2Radian(lastX, lastY);
-                ang *= 10430.4f;
+                ang *= 10430.378f;
                 s32 a = (s32)ang;
                 fn_801E8B1C(p, &pos.x, a, b, length, tilt);
                 pos.set(x, y);
@@ -663,10 +663,10 @@ extern "C" void Fsob_DrawBasePass(FsobPath* path) {
         }
         {
             f32 ang = JMath::atanTable_.atan2Radian(lastX, lastY);
-            ang *= 10430.4f;
+            ang *= 10430.378f;
             s32 b = (s32)ang;
             ang = JMath::atanTable_.atan2Radian(lastX, lastY);
-            ang *= 10430.4f;
+            ang *= 10430.378f;
             s32 a = (s32)ang;
             fn_801E8B1C(p, &pos.x, a, b, length, tilt);
         }
@@ -800,7 +800,7 @@ extern "C" void fn_801E8C74(char* p, s32 a) {
     dx -= x;
     dy -= y;
     f32 angle = JMAAtan2Radian(dx, dy);
-    angle *= 10430.4f;
+    angle *= 10430.378f;
     *(s16*)(p + 0x3bc) = (s16)angle;
 
     f32 out[2];

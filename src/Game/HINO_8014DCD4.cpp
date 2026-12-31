@@ -445,7 +445,7 @@ extern "C" void fn_8014DD14(HinoActor* self) {
         if (self->mAnim != 0x1c && self->mAnim != 0x1d) {
             if ((self->mTimer3 == 0 && dir == self->mDir && dist < lbl_8053D204) || self->mField258 != 0) {
                 self->mField258 = 0;
-                if (dist > 120.0f && hinoRandomFrom(gGameContext, 0x19660d) < 0.5f) {
+                if (dist > 48.0f && hinoRandomFrom(gGameContext, 0x19660d) < 0.5f) {
                     self->mCount = 0;
                     self->mState = 6;
                 } else {
