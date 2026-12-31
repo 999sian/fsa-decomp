@@ -305,9 +305,9 @@ extern "C" s32 ZLDA_GetPushFromCIRC(char* self, f32* push) {
 // Sine of an angle in degrees, from the 2048 entry table.
 static inline f32 sinDegree(f32 x) {
     if (x < 0.0f) {
-        return -JMath::sincosTable_.mTable[(u16)(-(2048.0f / 360.0f) * x) & 2047].first;
+        return -JMath::sincosTable_.mTable[(s32)(-(2048.0f / 360.0f) * x) & 2047].first;
     }
-    return JMath::sincosTable_.mTable[(u16)((2048.0f / 360.0f) * x) & 2047].first;
+    return JMath::sincosTable_.mTable[(s32)((2048.0f / 360.0f) * x) & 2047].first;
 }
 
 extern "C" void fn_80109D78(u8* this_) {
