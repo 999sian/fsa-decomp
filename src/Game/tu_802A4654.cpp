@@ -27,7 +27,7 @@ extern "C" u8* gGraphicsMgr;
 extern "C" u8* gGameContext;
 #if defined(VERSION_G4SP01)
 extern "C" s32 fn_801365A8();
-extern "C" u32 fn_80045948();
+extern "C" u32 OSGetEuRgb60Mode();
 extern "C" s32 fn_801F46A8(void*, s32);
 #endif
 
@@ -361,11 +361,11 @@ static inline void assignGoalSinglePlayerSlotsRef(Goal* this_, u8& slot, s32& j)
 // Extra bookkeeping the PAL build does when the goal opens and when the stage ends.
 #if defined(VERSION_G4SP01)
 #define GOAL_ON_START()                                                     \
-    if (mState == 1 && fn_801365A8() == 1 && fn_80045948() != 1) {          \
+    if (mState == 1 && fn_801365A8() == 1 && OSGetEuRgb60Mode() != 1) {          \
         gGraphicsMgr[0x3a] = 1;                                             \
     }
 #define GOAL_ON_END()                                                       \
-    if (fn_801365A8() == 1 && fn_80045948() != 1) {                         \
+    if (fn_801365A8() == 1 && OSGetEuRgb60Mode() != 1) {                         \
         gGraphicsMgr[0x3a] = 0;                                             \
     }
 #else
@@ -820,7 +820,7 @@ extern "C" void* fn_802A64E8(void* this_, short how) {
             slot++;
         } while (i < 4);
 #if defined(VERSION_G4SP01)
-        if (fn_801365A8() == 1 && fn_80045948() != 1) {
+        if (fn_801365A8() == 1 && OSGetEuRgb60Mode() != 1) {
             gGraphicsMgr[0x3a] = 0;
         }
 #endif

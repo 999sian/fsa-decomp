@@ -3,6 +3,7 @@
 #include "types.h"
 #include "std/math.h"
 #include "Game/ItemBase.h"
+#include "Game/RegionalOffsets.h"
 #include "JSystem/JMath/JMath.h"
 #include "JSystem/JGeometry/Vec.h"
 #define GAME_ACTOR_USE_SDK_VEC
@@ -368,8 +369,8 @@ extern "C" void fn_801A0F90(void* this_) {
                         char* game = gGameContext;
                         u32 randomBits;
                         f32 random;
-                        *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
-                        randomBits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+                        *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+                        randomBits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
                         random = *(f32*)&randomBits - lbl_8053E4FC;
                         if (random < lbl_8053E544) angle -= 0x600;
                         else angle += 0x600;
@@ -697,8 +698,8 @@ static inline void tennSaveCount(u8* rec, s32 count) {
 
 static inline f32 gameRandomUnit(char* game) {
     u32 bits;
-    *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
-    bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+    *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+    bits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
     return *(f32*)&bits - 1.0f;
 }
 

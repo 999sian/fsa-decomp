@@ -1,6 +1,7 @@
 // Game TU 801B27DC-801B3F60 (unnamed). Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
 // Only functions that re-verify byte-exact are included; the rest remain asm.
 #include "types.h"
+#include "Game/RegionalOffsets.h"
 
 extern "C" u16 getMapCellType(void* pos, s32 room);
 extern "C" u16 getMapTileId(void* pos, s32 room);
@@ -145,7 +146,7 @@ static inline f32 limtSqrt(f32 x) {
     return x;
 }
 static inline f32 limtRandom() {
-    return ((JMath::TRandom_fast_*)(gGameContext + 0xb4))->get_ufloat_1();
+    return ((JMath::TRandom_fast_*)(gGameContext + GAME_RNG_SEED))->get_ufloat_1();
 }
 // A random wait of 20 to 39 frames.
 static inline s32 limtRandomWait() {

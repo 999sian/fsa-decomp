@@ -1,4 +1,5 @@
 #include "types.h"
+#include "Game/RegionalOffsets.h"
 #include "JSystem/JGeometry/Vec.h"
 
 
@@ -228,7 +229,7 @@ extern "C" void fn_8035EE34(void* this_) {
             v++;
         }
     } else {
-        s32 t = *(s32*)(gGameSharedState + 0x1a4);
+        s32 t = *(s32*)(gGameSharedState + SHARED_STATE_OFFSET(0x1a4));
         s32 n = t;
         if (t < 0) {
             n = 0;

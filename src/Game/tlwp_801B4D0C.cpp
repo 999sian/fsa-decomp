@@ -1,6 +1,7 @@
 // Game TU 801B4D0C-801B6634 (TLWP). Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
 // Only functions that re-verify byte-exact are included; the rest remain asm.
 #include "types.h"
+#include "Game/RegionalOffsets.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JGeometry/Box.h"
 #include "JSystem/JMath/JMath.h"
@@ -523,7 +524,7 @@ extern "C" void fn_801B56A0(char* p) {
                 }
             }
         }
-        gGameSharedState[0x24e] = 1;
+        gGameSharedState[SHARED_FLAG_OFFSET(0x24e)] = 1;
         *(s32*)(p + 0x230) = 5;
     }
     case 5: {

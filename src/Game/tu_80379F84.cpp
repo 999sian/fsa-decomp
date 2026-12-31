@@ -1,4 +1,5 @@
 #include "Game/RegionalOffsets.h"
+#include "Game/MemCardMenu.h"
 #include "types.h"
 #include "Game/ResultScreens.h"
 
@@ -300,7 +301,7 @@ struct TotalScreenObject {
 };
 struct MemCardMenuObject {
     MemCardMenuObject(void* heap, s32 mode) { MemCardMenu_Init(this, heap, mode); }
-    u8 mData[0x2180];
+    u8 mData[MC_MENU_SIZE];
 };
 #pragma opt_propagation off
 extern "C" void* fn_8037A8D4(ResultScreens* screens) {
@@ -337,7 +338,7 @@ extern "C" void* fn_8037A8D4(ResultScreens* screens) {
 }
 #pragma opt_propagation reset
 extern "C" u8 fn_8037AA28(void) {
-    return *((u8*)gMemCardMenu + 0x216c);
+    return *((u8*)gMemCardMenu + MC_STATE_OFFSET);
 }
 
 extern "C" void* fn_8037AA34(void) { return fn_803D5090(gMemCardMenu); }

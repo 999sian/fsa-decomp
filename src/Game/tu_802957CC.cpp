@@ -1381,7 +1381,12 @@ extern "C" void fn_80296A84(u8* this_) {
         break;
     }
 
+#if defined(VERSION_G4SP01)
+    // PAL carries linked actors relative to the house's own saved position.
+    JGeometry::TVec3f delta = *pos - *(JGeometry::TVec3f*)(self + 0x238);
+#else
     JGeometry::TVec3f delta = *pos - *(JGeometry::TVec3f*)(self + 0x18);
+#endif
     if (!delta.isZero()) {
         houseMoveLinks(self, delta);
         houseMoveFlames(self, delta);

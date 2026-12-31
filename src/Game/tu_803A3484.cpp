@@ -57,9 +57,14 @@ extern "C" void Sound_StartBgm(void* obj, u32 id, s32 a, s32 b);
 
 
 extern "C" u8* gTitleScreen;
+#if defined(VERSION_G4SP01)
+enum { TITLE_RESULT = 0x168 };
+#else
+enum { TITLE_RESULT = 0x154 };
+#endif
 extern "C" s32 TitleScreen_GetResult(void) {
     if (gTitleScreen != 0) {
-        return *(s32*)(gTitleScreen + 0x154);
+        return *(s32*)(gTitleScreen + TITLE_RESULT);
     }
     return 1;
 }
@@ -87,20 +92,20 @@ if(*(s16*)(p+0x6c)!=0) {
         if(*(s16*)(p+0x80)!=0)++*(s16*)(p+0x80);
         if(elapsed>=150 && ((u32(*)())*(void**)((u8*)*(void**)(p+0x48)+0x18))()>(u32)elapsed){
             if(*(u32*)(gSoundMgr+SOUND_CURRENT_BGM)!=0x1000006){Sound_StartBgm(gSoundMgr,0x1000006,0,0);++*(s16*)(p+0x80);}
-            if(gGameSharedState[0x250]==1)done=1;
+            if(gGameSharedState[SHARED_FLAG_OFFSET(0x250)]==1)done=1;
         }
         if(elapsed>=200 && ((u32(*)())*(void**)((u8*)*(void**)(p+0x48)+0x18))()>(u32)elapsed){if(!*(void**)(p+0x44)){Vec v;v.x=lbl_805432E0;v.y=lbl_805432E0;v.z=lbl_805432E0;*(void**)(p+0x44)=SpawnParticleEffect(0,&v,0x48e,0,0,0,0,1,lbl_805432E4);*(u32*)((u8*)*(void**)(p+0x44)+0xf4)|=0x40;}
 }
-        if(elapsed>=201 && ((u32(*)())*(void**)((u8*)*(void**)(p+0x48)+0x18))()>(u32)elapsed){gGameSharedState[0x249]=1;done=1;*(s16*)(p+0x80)=0;}
+        if(elapsed>=201 && ((u32(*)())*(void**)((u8*)*(void**)(p+0x48)+0x18))()>(u32)elapsed){gGameSharedState[SHARED_FLAG_OFFSET(0x249)]=1;done=1;*(s16*)(p+0x80)=0;}
     }else if(((u32(*)())*(void**)((u8*)*(void**)(p+0x48)+0x10))()==0)done=1;
-    if(Pad_IsTriggered(gPadState,0x1100,1)) {if(*(s16*)(p+0x6c)==2){gGameSharedState[0x249]=1;if(*(s16*)(p+0x6a)<120)*(s16*)(p+0x6a)=153;}
+    if(Pad_IsTriggered(gPadState,0x1100,1)) {if(*(s16*)(p+0x6c)==2){gGameSharedState[SHARED_FLAG_OFFSET(0x249)]=1;if(*(s16*)(p+0x6a)<120)*(s16*)(p+0x6a)=153;}
 fn_80427D94(*(void**)(p+0x48));
 if(*(s16*)(p+0x6c)==2)*(s32*)(p+0x58)=0;
 else {++*(s32*)(p+0x58);if(*(s32*)(p+0x58)>=TITLE_DEMO_COUNT)*(s32*)(p+0x58)=0;}
 *(s16*)(p+0x6c)=0;*(s16*)(p+0x7a)=0;*(s16*)(p+0x7e)=0;p[0x14d]=0;*(s32*)(p+0x5c)=0;*(s16*)(p+0x7c)=0;*(s16*)(p+0x80)=0;*(s32*)(p+0x60)=0;*(s32*)(p+0x64)=0;
 if(*(s16*)(p+0x6e)!=3 && *(u32*)(gSoundMgr+SOUND_CURRENT_BGM)!=0x1000006)Sound_StartBgm(gSoundMgr,0x1000006,0,0);
 }
-    else if(done || fn_802B1DCC(lbl_8053ACA8) || status==0){if(*(s16*)(p+0x6c)==2){gGameSharedState[0x249]=1;if(*(s16*)(p+0x6a)<120)*(s16*)(p+0x6a)=153;}
+    else if(done || fn_802B1DCC(lbl_8053ACA8) || status==0){if(*(s16*)(p+0x6c)==2){gGameSharedState[SHARED_FLAG_OFFSET(0x249)]=1;if(*(s16*)(p+0x6a)<120)*(s16*)(p+0x6a)=153;}
 fn_80427D94(*(void**)(p+0x48));
 if(*(s16*)(p+0x6c)==2)*(s32*)(p+0x58)=0;
 else {++*(s32*)(p+0x58);if(*(s32*)(p+0x58)>=TITLE_DEMO_COUNT)*(s32*)(p+0x58)=0;}
@@ -114,32 +119,32 @@ if(*(s16*)(p+0x6e)!=3 && *(u32*)(gSoundMgr+SOUND_CURRENT_BGM)!=0x1000006)Sound_S
 *(f32*)(p+0x4c)=cur+step;
         if(*(f32*)(p+0x4c)>=limit){*(f32*)(p+0x4c)=limit;++*(s16*)(p+0x6e);}
         break;
-    }case 1:if(gGameSharedState[0x238]==4)++*(s16*)(p+0x6e);break;
+    }case 1:if(gGameSharedState[SHARED_VIDEO_MODE]==4)++*(s16*)(p+0x6e);break;
     case 2:{f32 cur=*(f32*)(p+0x4c);f32 step=lbl_805432F0;f32 limit=0.0f;
 *(f32*)(p+0x4c)=cur-step;if(*(f32*)(p+0x4c)<=limit)*(f32*)(p+0x4c)=limit;break;}
     }
-    if(gGameSharedState[0x238]==1){
-        if(SIProbe(0)!=0x40000){++*(s16*)(p+0x78);if(*(s16*)(p+0x78)>=48){gGameSharedState[0x238]=255;gGameSharedState[0x226]=1;OSSetProgressiveMode(0);}}else *(s16*)(p+0x78)=0;
+    if(gGameSharedState[SHARED_VIDEO_MODE]==1){
+        if(SIProbe(0)!=0x40000){++*(s16*)(p+0x78);if(*(s16*)(p+0x78)>=48){gGameSharedState[SHARED_VIDEO_MODE]=255;gGameSharedState[SHARED_STATE_OFFSET(0x226)]=1;OSSetProgressiveMode(0);}}else *(s16*)(p+0x78)=0;
         if(fn_80309A00(gPadState,PlayerIndexToPadChannel(0))==1){
             ++*(s16*)(p+0x76);
             if(*(s16*)(p+0x76)>=48){
-                if(OSGetProgressiveMode()==1)gGameSharedState[0x238]=2;else {gGameSharedState[0x238]=255;gGameSharedState[0x226]=1;OSSetProgressiveMode(0);}
+                if(OSGetProgressiveMode()==1)gGameSharedState[SHARED_VIDEO_MODE]=2;else {gGameSharedState[SHARED_VIDEO_MODE]=255;gGameSharedState[SHARED_STATE_OFFSET(0x226)]=1;OSSetProgressiveMode(0);}
                 *(s16*)(p+0x74)=0;*(s16*)(p+0x76)=0;
             }
         }else *(s16*)(p+0x76)=0;
-        if(gGameSharedState[0x238]==1 && Pad_IsGbaActive(gPadState,PlayerIndexToPadChannel(0))){
+        if(gGameSharedState[SHARED_VIDEO_MODE]==1 && Pad_IsGbaActive(gPadState,PlayerIndexToPadChannel(0))){
             if(*(s16*)(p+0x74)<3){
                 ++*(s16*)(p+0x74);
                 if(OSGetProgressiveMode()==1 || Pad_GetHeldButtons(gPadState,PlayerIndexToPadChannel(0),0x200)){
-                    gGameSharedState[0x238]=2;*(s16*)(p+0x74)=0;
+                    gGameSharedState[SHARED_VIDEO_MODE]=2;*(s16*)(p+0x74)=0;
                 }
-            }else {gGameSharedState[0x238]=255;gGameSharedState[0x226]=1;OSSetProgressiveMode(0);*(s16*)(p+0x74)=0;}
+            }else {gGameSharedState[SHARED_VIDEO_MODE]=255;gGameSharedState[SHARED_STATE_OFFSET(0x226)]=1;OSSetProgressiveMode(0);*(s16*)(p+0x74)=0;}
         }
     }
-    if(gGameSharedState[0x238]==255){
-        if(gGameSharedState[0x249]!=0) {
+    if(gGameSharedState[SHARED_VIDEO_MODE]==255){
+        if(gGameSharedState[SHARED_FLAG_OFFSET(0x249)]!=0) {
             if((Pad_IsGbaActive(gPadState,PlayerIndexToPadChannel(0))||fn_8030A388(gPadState,PlayerIndexToPadChannel(0))) && *(s16*)(p+0x82)<=0 && Pad_IsTriggered(gPadState,0x1100,1)){
-                PlayMenuSound(gSoundMgr,11,-1);*(s32*)(p+0x154)=2;Sound_StopBgm(gSoundMgr,60);*(s32*)(gGameSharedState+0x1a0)=60;*(s16*)(p+0x6e)=3;
+                PlayMenuSound(gSoundMgr,11,-1);*(s32*)(p+TITLE_RESULT)=2;Sound_StopBgm(gSoundMgr,60);*(s32*)(gGameSharedState+SHARED_STATE_OFFSET(0x1a0))=60;*(s16*)(p+0x6e)=3;
             }else{
                 ++*(s32*)(p+0x60);
                 if(*(s32*)(p+0x60)==*(s16*)(gMenuSettings+0x236)+7440)Sound_StopBgm(gSoundMgr,60);
@@ -153,14 +158,14 @@ if(*(s16*)(p+0x6e)!=3 && *(u32*)(gSoundMgr+SOUND_CURRENT_BGM)!=0x1000006)Sound_S
 }
                 }
             }
-        }else if(fn_80427DB4(*(void**)(p+0x48),3)){gGameSharedState[0x250]=0;*(s16*)(p+0x6c)=2;}
+        }else if(fn_80427DB4(*(void**)(p+0x48),3)){gGameSharedState[SHARED_FLAG_OFFSET(0x250)]=0;*(s16*)(p+0x6c)=2;}
     }else{
-        switch(gGameSharedState[0x238]){
+        switch(gGameSharedState[SHARED_VIDEO_MODE]){
         case 2:{f32 cur=*(f32*)(p+0x50);f32 step=lbl_805432F0;f32 limit=255.0f;
-*(f32*)(p+0x50)=cur+step;if(*(f32*)(p+0x50)>=limit){*(f32*)(p+0x50)=limit;gGameSharedState[0x238]=3;}break;
+*(f32*)(p+0x50)=cur+step;if(*(f32*)(p+0x50)>=limit){*(f32*)(p+0x50)=limit;gGameSharedState[SHARED_VIDEO_MODE]=3;}break;
         }case 3:
             ++*(s16*)(p+0x74);
-            if(Pad_GetTriggeredButtons(gPadState,PlayerIndexToPadChannel(0),0x100) || *(s16*)(p+0x74)>=600)gGameSharedState[0x238]=4;
+            if(Pad_GetTriggeredButtons(gPadState,PlayerIndexToPadChannel(0),0x100) || *(s16*)(p+0x74)>=600)gGameSharedState[SHARED_VIDEO_MODE]=4;
             else if(Pad_GetTriggeredButtons(gPadState,PlayerIndexToPadChannel(0),2)){p[0x14c]=1;*(s16*)(p+0x72)=30;}
             else if(Pad_GetTriggeredButtons(gPadState,PlayerIndexToPadChannel(0),1)){p[0x14c]=0;*(s16*)(p+0x72)=30;}
             ++*(s16*)(p+0x72);if(*(s16*)(p+0x72)>60)*(s16*)(p+0x72)=0;break;
@@ -170,22 +175,22 @@ if(*(s16*)(p+0x6e)!=3 && *(u32*)(gSoundMgr+SOUND_CURRENT_BGM)!=0x1000006)Sound_S
 *(f32*)(p+0x50)=cur-step;
             if(*(f32*)(p+0x50)<=limit){
                 *(f32*)(p+0x50)=limit;
-                if(p[0x14c]==0){*(s16*)(p+0x72)=0;if(OSGetProgressiveMode()==1){gGameSharedState[0x238]=6;OSSetProgressiveMode(1);}else {gGameSharedState[0x238]=5;OSSetProgressiveMode(1);}}
-                else if(OSGetProgressiveMode()==1){gGameSharedState[0x238]=9;*(s16*)(p+0x6e)=0;OSSetProgressiveMode(0);}
-                else {gGameSharedState[0x238]=9;*(s16*)(p+0x6e)=0;}
+                if(p[0x14c]==0){*(s16*)(p+0x72)=0;if(OSGetProgressiveMode()==1){gGameSharedState[SHARED_VIDEO_MODE]=6;OSSetProgressiveMode(1);}else {gGameSharedState[SHARED_VIDEO_MODE]=5;OSSetProgressiveMode(1);}}
+                else if(OSGetProgressiveMode()==1){gGameSharedState[SHARED_VIDEO_MODE]=9;*(s16*)(p+0x6e)=0;OSSetProgressiveMode(0);}
+                else {gGameSharedState[SHARED_VIDEO_MODE]=9;*(s16*)(p+0x6e)=0;}
             }break;
-        }case 5:gGameSharedState[0x238]=7;break;
-        case 6:gGameSharedState[0x238]=8;break;
-        case 7:case 8:++*(s16*)(p+0x72);if(gGameSharedState[0x251]>90 && *(s16*)(p+0x72)>=90){gGameSharedState[0x238]=9;*(s16*)(p+0x6e)=0;gGameSharedState[0x251]=0;}break;
+        }case 5:gGameSharedState[SHARED_VIDEO_MODE]=7;break;
+        case 6:gGameSharedState[SHARED_VIDEO_MODE]=8;break;
+        case 7:case 8:++*(s16*)(p+0x72);if(gGameSharedState[SHARED_FLAG_OFFSET(0x251)]>90 && *(s16*)(p+0x72)>=90){gGameSharedState[SHARED_VIDEO_MODE]=9;*(s16*)(p+0x6e)=0;gGameSharedState[SHARED_FLAG_OFFSET(0x251)]=0;}break;
         case 9:{f32 cur=*(f32*)(p+0x50);f32 step=lbl_805432F0;f32 limit=255.0f;
-*(f32*)(p+0x50)=cur+step;if(*(f32*)(p+0x50)>=limit){*(f32*)(p+0x50)=limit;gGameSharedState[0x238]=10;*(s16*)(p+0x72)=0;}break;
-        }case 10:++*(s16*)(p+0x72);if(*(s16*)(p+0x72)>=120){*(f32*)(p+0x50)=lbl_805432DC;gGameSharedState[0x238]=11;}break;
+*(f32*)(p+0x50)=cur+step;if(*(f32*)(p+0x50)>=limit){*(f32*)(p+0x50)=limit;gGameSharedState[SHARED_VIDEO_MODE]=10;*(s16*)(p+0x72)=0;}break;
+        }case 10:++*(s16*)(p+0x72);if(*(s16*)(p+0x72)>=120){*(f32*)(p+0x50)=lbl_805432DC;gGameSharedState[SHARED_VIDEO_MODE]=11;}break;
         case 11:{f32 cur=*(f32*)(p+0x50);f32 step=lbl_805432F0;f32 limit=0.0f;
-*(f32*)(p+0x50)=cur-step;if(*(f32*)(p+0x50)<=limit){*(f32*)(p+0x50)=limit;gGameSharedState[0x238]=255;gGameSharedState[0x226]=1;}break;}
+*(f32*)(p+0x50)=cur-step;if(*(f32*)(p+0x50)<=limit){*(f32*)(p+0x50)=limit;gGameSharedState[SHARED_VIDEO_MODE]=255;gGameSharedState[SHARED_STATE_OFFSET(0x226)]=1;}break;}
         }
     }
 }
-if(gGameSharedState[0x238]==255) {
+if(gGameSharedState[SHARED_VIDEO_MODE]==255) {
     ++*(s32*)(p+0x5c);
     if(*(s32*)(p+0x5c)==1){if(!*(void**)(p+0x28)){Vec v;v.x=lbl_805432E0;v.y=lbl_805432E0;v.z=lbl_805432E0;*(void**)(p+0x28)=SpawnParticleEffect(0,&v,0x493,0,0,0,0,1,lbl_805432E4);*(u32*)((u8*)*(void**)(p+0x28)+0xf4)|=0x40;}
 if(!*(void**)(p+0x2c)){Vec v;v.x=lbl_805432E0;v.y=lbl_805432E0;v.z=lbl_805432E0;*(void**)(p+0x2c)=SpawnParticleEffect(0,&v,0x494,0,0,0,0,1,lbl_805432E4);*(u32*)((u8*)*(void**)(p+0x2c)+0xf4)|=0x40;}
@@ -204,7 +209,7 @@ if(!*(void**)(p+0x40)){Vec v;v.x=lbl_805432E0;v.y=lbl_805432E0;v.z=lbl_805432E0;
 }
             if(t<*(s16*)((u8*)*(void**)(p+0x24)+6))*(f32*)((u8*)*(void**)(p+0x24)+8)=(f32)t;
             else {
-                u32* seed=(u32*)(gGameContext+0xb4);
+                u32* seed=(u32*)(gGameContext + GAME_RNG_SEED);
                 f32 one=1.0f;
                 f32 scale=200.0f;
                 *seed=*seed*0x19660d+0x3c6ef35f;
@@ -240,7 +245,7 @@ if(ready){{void* manager=*(void**)((u8*)GetParticleSystem()+0xc);forceDeleteEmit
 }
 
 if(p[0x150]==1){++*(s16*)(p+0x6a);if(*(s16*)(p+0x6a)>=154){*(s16*)(p+0x68)-=10;if(*(s16*)(p+0x68)<=0){*(s16*)(p+0x68)=0;p[0x150]=0;}}}
-gGameSharedState[0x250]=0;
+gGameSharedState[SHARED_FLAG_OFFSET(0x250)]=0;
 }
 
 extern "C" u8* sManager__10JFWDisplay;
@@ -303,15 +308,15 @@ static inline void* titleEmitterManager() {
 extern "C" void fn_803A44D8(u8* this_) {
     f32 scale = 0.0f;
     JFWDisplay::getManager()->setClearColor(JUtility::TColor(0, 0, 0, 0));
-    if (*(s32*)(gGameSharedState + 0x1a0) > 0) {
-        *(s32*)(gGameSharedState + 0x1a0) -= 1;
+    if (*(s32*)(gGameSharedState + SHARED_STATE_OFFSET(0x1a0)) > 0) {
+        *(s32*)(gGameSharedState + SHARED_STATE_OFFSET(0x1a0)) -= 1;
     } else {
-        *(s32*)(gGameSharedState + 0x1a0) = 0;
+        *(s32*)(gGameSharedState + SHARED_STATE_OFFSET(0x1a0)) = 0;
     }
     if (*(s16*)(this_ + 0x6c) != 0) {
         fn_8013B438(gGraphicsMgr);
         fn_80427D2C(*(void**)(this_ + 0x48), 0, 0, 0, 0);
-        if (gGameSharedState[0x249] != 0 && *(s16*)(this_ + 0x80) != 0) {
+        if (gGameSharedState[SHARED_FLAG_OFFSET(0x249)] != 0 && *(s16*)(this_ + 0x80) != 0) {
             if ((Pad_IsGbaActive(gPadState, PlayerIndexToPadChannel(0)) || fn_8030A388(gPadState, PlayerIndexToPadChannel(0))) && *(s16*)(this_ + 0x82) == 0) {
                 titleFadePulse(this_, scale);
             }
@@ -320,9 +325,9 @@ extern "C" void fn_803A44D8(u8* this_) {
         }
     } else {
         Graphics_SetOrthoPort(gGraphicsMgr);
-        u8 mode = gGameSharedState[0x238];
-        if (mode == 0xff && gGameSharedState[0x249] != 0) {
-            if (*(s32*)(this_ + 0x154) == 1) {
+        u8 mode = gGameSharedState[SHARED_VIDEO_MODE];
+        if (mode == 0xff && gGameSharedState[SHARED_FLAG_OFFSET(0x249)] != 0) {
+            if (*(s32*)(this_ + TITLE_RESULT) == 1) {
                 Vec scl;
                 Mtx info[2];
                 Mtx m;
@@ -401,7 +406,7 @@ extern "C" void fn_803A44D8(u8* this_) {
             case 5:
             case 6:
                 fn_8013AB00(gGraphicsMgr);
-                gGameSharedState[0x251] = 1;
+                gGameSharedState[SHARED_FLAG_OFFSET(0x251)] = 1;
                 break;
             case 9:
                 if (!OSGetProgressiveMode()) {
@@ -418,7 +423,7 @@ extern "C" void fn_803A44D8(u8* this_) {
                 }
                 break;
             default:
-                if (gGameSharedState[0x249] != 0) {
+                if (gGameSharedState[SHARED_FLAG_OFFSET(0x249)] != 0) {
                     drawTitleScreen(this_, scale, TRUE);
                     if (*(s16*)(this_ + 0x82) > 0 && 255.0f == *(f32*)(this_ + 0x4c)) {
                         (*(s16*)(this_ + 0x82))--;
@@ -434,26 +439,26 @@ extern "C" void fn_803A44D8(u8* this_) {
 // layers; then clears the screen's state and timers and, when returning to it, starts the title BGM.
 extern "C" void TitleScreen_Start(u8* title) {
     char* names = lbl_80475F58;
-    if (gGameSharedState[0x242] == 0) {
-        gGameSharedState[0x242] = 1;
+    if (gGameSharedState[SHARED_FLAG_OFFSET(0x242)] == 0) {
+        gGameSharedState[SHARED_FLAG_OFFSET(0x242)] = 1;
         SpriteMgr_Reset(*(void**)(gGraphicsMgr + 0x20));
-        void* res = ((TResMgr*)*(void**)(gGameContext + 0xa4))->get('SCH ', names + 0xfc);
+        void* res = ((TResMgr*)*(void**)(gGameContext + GAME_UI_ARCHIVE))->get('SCH ', names + 0xfc);
         SpriteMgr_LoadSch(*(void**)(gGraphicsMgr + 0x20), res, 0, 0, 0, 0);
-        res = ((TResMgr*)*(void**)(gGameContext + 0xa4))->get('SCH ', names + 0x114);
+        res = ((TResMgr*)*(void**)(gGameContext + GAME_UI_ARCHIVE))->get('SCH ', names + 0x114);
         SpriteMgr_LoadSch(*(void**)(gGraphicsMgr + 0x20), res, 0, 0, 0x7000, 0);
-        res = ((TResMgr*)*(void**)(gGameContext + 0xa4))->get('SCL ', names + 0x12c);
+        res = ((TResMgr*)*(void**)(gGameContext + GAME_UI_ARCHIVE))->get('SCL ', names + 0x12c);
         SpriteMgr_LoadScl(*(void**)(gGraphicsMgr + 0x20), res, 0, 0, 0, 0, 0);
-        res = ((TResMgr*)*(void**)(gGameContext + 0xa4))->get('SCH ', names + 0x144);
+        res = ((TResMgr*)*(void**)(gGameContext + GAME_UI_ARCHIVE))->get('SCH ', names + 0x144);
         SpriteMgr_LoadSch(*(void**)(gGraphicsMgr + 0x20), res, 0, 2, 0x4000, 0);
-        res = ((TResMgr*)*(void**)(gGameContext + 0xa4))->get('SCL ', names + 0x12c);
+        res = ((TResMgr*)*(void**)(gGameContext + GAME_UI_ARCHIVE))->get('SCL ', names + 0x12c);
         SpriteMgr_LoadScl(*(void**)(gGraphicsMgr + 0x20), res, 0, 2, 0, 0, 0);
-        res = ((TResMgr*)*(void**)(gGameContext + 0xa4))->get('SCH ', names + 0x154);
+        res = ((TResMgr*)*(void**)(gGameContext + GAME_UI_ARCHIVE))->get('SCH ', names + 0x154);
         SpriteMgr_LoadSch(*(void**)(gGraphicsMgr + 0x20), res, 0, 3, 0, 0);
-        res = ((TResMgr*)*(void**)(gGameContext + 0xa4))->get('SCL ', names + 0x12c);
+        res = ((TResMgr*)*(void**)(gGameContext + GAME_UI_ARCHIVE))->get('SCL ', names + 0x12c);
         SpriteMgr_LoadScl(*(void**)(gGraphicsMgr + 0x20), res, 0, 3, 0, 0, 0);
         *(u8*)(*(u8**)(gGraphicsMgr + 0x20) + 0x2364) = 1;
     }
-    *(s32*)(title + 0x154) = 1; // result: still on the title screen
+    *(s32*)(title + TITLE_RESULT) = 1; // result: still on the title screen
     title[0x14c] = 0;
     *(f32*)(title + 0x50) = 0.0f;
     *(f32*)(title + 0x4c) = 0.0f;
@@ -473,7 +478,7 @@ extern "C" void TitleScreen_Start(u8* title) {
     *(s16*)(title + 0x80) = 0;
     *(s16*)(title + 0x82) = 0x3c;
     *(s32*)(title + 0x54) = 0;
-    if (gGameSharedState[0x249] != 0) {
+    if (gGameSharedState[SHARED_FLAG_OFFSET(0x249)] != 0) {
         *(s16*)(title + 0x68) = 0;
     } else {
         *(s16*)(title + 0x68) = 0xff;
@@ -484,7 +489,7 @@ extern "C" void TitleScreen_Start(u8* title) {
     *(s32*)(title + 0x88) = 0x3c;
     title[0x8c] = 1;
     fn_8016ED88(title + 0x90);
-    if (gGameSharedState[0x249] != 0) {
+    if (gGameSharedState[SHARED_FLAG_OFFSET(0x249)] != 0) {
         if (*(u32*)(gSoundMgr + SOUND_CURRENT_BGM) != 0x1000006) {
             Sound_StartBgm(gSoundMgr, 0x1000006, 0, 0);
         }
@@ -653,7 +658,7 @@ extern "C" u8* fn_803A59E0(u8* titleScreen) {
     *(J2DPicture**)(titleScreen + 0x20) = new J2DPicture((const ResTIMG*)resourceOrPreviousHeap);
     (*(J2DPicture**)(titleScreen + 0x20))->setBlackWhite(JUtility::TColor(0x08, 0x18, 0x28, 0xff), JUtility::TColor(0, 0, 0, 0));
 
-    if (gGameSharedState[0x249] != 0) {
+    if (gGameSharedState[SHARED_FLAG_OFFSET(0x249)] != 0) {
         *(s16*)(titleScreen + 0x68) = 0;
     } else {
         *(s16*)(titleScreen + 0x68) = 0xff;
@@ -708,7 +713,7 @@ extern "C" u8* fn_803A59E0(u8* titleScreen) {
     *(u32*)(titleScreen + 0x40) = 0;
     *(u32*)(titleScreen + 0x44) = 0;
     *(u8*)(*(u8**)(gGraphicsMgr + 0x20) + 0x2364) = 1;
-    gGameSharedState[0x250] = 0;
+    gGameSharedState[SHARED_FLAG_OFFSET(0x250)] = 0;
     return titleScreen;
 }
 

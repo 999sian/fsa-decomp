@@ -218,7 +218,7 @@ extern "C" void fn_80102398(char* p) {
         if (Talk_IsFinished(*(s32*)(p + 0x23c), *(s32*)(p + 0x198))) {
             *(s32*)(p + 0x230) = 4; *(s32*)(p + 0x244) = 0; *(s32*)(p + 0x240) = 3600;
             Players_SetAllHoldMode(0); fn_8022B148(); Actor_PlayJingle(p,0x3A);
-            *(s32*)(p + 0x248) = *(s32*)(gSoundMgr+0x58);
+            *(s32*)(p + 0x248) = *(s32*)(gSoundMgr + SOUND_CURRENT_BGM);
             Sound_StartBgm(gSoundMgr,0x1000007,1,0);
             setRoomSwitch(GetAreaManager(),*(s32*)(p + 0x24c),1,255);
         }

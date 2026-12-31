@@ -4,6 +4,7 @@
 #include "types.h"
 #include "dolphin/pad.h"
 #include "Game/FsaModeMenu.h"
+#include "Game/ResetData.h"
 #include "dolphin/dvd/dvd.h"
 #include "dolphin/dvd/dvdfs.h"
 #include "JSystem/J2D/J2DScreen.h"
@@ -396,16 +397,6 @@ extern "C" void fn_803DD760(void)
 {
 }
 
-// The 32 bytes of the shared state that survive a restart, kept at 0x80700000.
-struct FsaRestartState {
-    /* 0x000 */ u8 m000[0x216];
-    /* 0x216 */ u8 mResetData[32];
-
-    u8 getResetByte(int i) const { return mResetData[i]; }
-};
-static inline void setRestartByte(int i, u8 value) {
-    *(u8*)(0x80700000 + i) = value;
-}
 #pragma opt_strength_reduction off
 #pragma opt_common_subs off
 extern "C" void fn_803DD764(void* self_) {
@@ -420,22 +411,7 @@ extern "C" void fn_803DD764(void* self_) {
         if (fn_80457F80(gSoundMgr, &arg, -2)) {
             s16& countdown = *(s16*)(self + 0x98);
             if (--countdown <= 0 && DVDOpen(lbl_80477898, &fileInfo) == 1) {
-                struct ResetByte {
-                    u8 mValue;
-                    ResetByte& operator=(const ResetByte& other) {
-                        mValue = other.mValue;
-                        return *this;
-                    }
-                };
-                struct ResetData {
-                    ResetByte mBytes[32];
-                };
-                struct ResetGameInfo {
-                    u8 m000[0x216];
-                    ResetData mResetData;
-                    ResetByte& getResetByte(int i) { return mResetData.mBytes[i]; }
-                };
-                for (int i = 0; i < 32; ++i) {
+                for (int i = 0; i < RESET_DATA_SIZE; ++i) {
                     ResetByte& b = ((ResetGameInfo*)gGameSharedState)->getResetByte(i);
                     *(u8*)(i - 0x7f900000) = b.mValue;
                 }
@@ -737,7 +713,7 @@ extern "C" void fn_803DE05C(FsaModeMenuContext* menu) {
         } else {
             menu->paneTransitionFrame = 0;
 
-            for (s32 paneIndex = 0; paneIndex < 2; paneIndex++) {
+            for (s32 paneIndex = 0; paneIndex < FSA_MODE_CHOICE_COUNT; paneIndex++) {
                 *(u8*)(*(u8**)((u8*)menu->choicePanes[paneIndex] + 4) + 0xb0) = 1;
                 *(u8*)(*(u8**)((u8*)menu->choiceOverlayPanes[paneIndex] + 4) + 0xb0) = 1;
                 if (paneIndex == menu->selectedMode) {
@@ -775,7 +751,7 @@ extern "C" void fn_803DE05C(FsaModeMenuContext* menu) {
         menu->paneTransitionFrame = 0;
         menu->inputDelay = 3;
 
-        for (s32 paneIndex = 0; paneIndex < 2; paneIndex++) {
+        for (s32 paneIndex = 0; paneIndex < FSA_MODE_CHOICE_COUNT; paneIndex++) {
             *(u8*)(*(u8**)((u8*)menu->choicePanes[paneIndex] + 4) + 0xb0) = 1;
             *(u8*)(*(u8**)((u8*)menu->choiceOverlayPanes[paneIndex] + 4) + 0xb0) = 1;
             if (paneIndex == menu->selectedMode) {
@@ -1442,7 +1418,7 @@ extern "C" void* FsaModeMenu_Destroy(u8* menu, s16 freeFlag) {
             ((FsaDisposable*)obj)->del(1);
         }
         *(void**)(menu + 0x30) = 0;
-        for (int pane = 0; pane < 2; pane++) { // choice panes
+        for (int pane = 0; pane < FSA_MODE_CHOICE_COUNT; pane++) { // choice panes
             obj = *(void**)(menu + 0x34 + pane * 4);
             if (obj != 0) {
                 ((FsaDisposable*)obj)->del(1);
@@ -1454,7 +1430,7 @@ extern "C" void* FsaModeMenu_Destroy(u8* menu, s16 freeFlag) {
             ((FsaDisposable*)obj)->del(1);
         }
         *(void**)(menu + 0x40) = 0;
-        for (int pane = 0; pane < 2; pane++) { // choice overlay panes
+        for (int pane = 0; pane < FSA_MODE_CHOICE_COUNT; pane++) { // choice overlay panes
             obj = *(void**)(menu + 0x44 + pane * 4);
             if (obj != 0) {
                 ((FsaDisposable*)obj)->del(1);
@@ -1557,12 +1533,18 @@ extern "C" void* fn_803DFF40(u8* self) {
     fn_803DFF40_child(self, 0x30, 0x4, 0x4e646174613035ULL);
     fn_803DFF40_child(self, 0x34, 0x4, 0x4e646174613032ULL);
     fn_803DFF40_child(self, 0x38, 0x4, 0x4e646174613033ULL);
+#if defined(VERSION_G4SJ01)
+    fn_803DFF40_child(self, 0x3c, 0x4, 'Ndata04');
+#endif
     fn_803DFF40_child(self, 0x40, 0x4, 0x50736375726f3032ULL);
     fn_803DFF40_child(self, 0x44, 0x4, 0x5073637572683035ULL);
     b = sFsaMenuOne + (*(J2DScreen**)(self + 0x4))->search(0x5073637572733035ULL)->getBounds()->i.y;
     a = (*(J2DScreen**)(self + 0x4))->search(0x5073637572733035ULL)->getBounds()->i.x;
     (*(J2DScreen**)(self + 0x4))->search(0x5073637572733035ULL)->move(a, b);
     fn_803DFF40_child(self, 0x48, 0x4, 0x5073637572733035ULL);
+#if defined(VERSION_G4SJ01)
+    fn_803DFF40_child(self, 0x4c, 0x4, 'Pscurn05');
+#endif
     fn_803DFF40_child(self, 0x50, 0x4, 0x50737472623034ULL);
     fn_803DFF40_child(self, 0x54, 0x4, 0x50626163623034ULL);
     fn_803DFF40_child(self, 0x58, 0x4, 0x5061636375723032ULL);
@@ -1603,6 +1585,12 @@ extern "C" void* fn_803DFF40(u8* self) {
     *(f32*)(self + 0x70) = (*(J2DScreen**)(self + 0x4))->search(0x506d626162623031ULL)->getBounds()->i.y +
                            ((*(J2DScreen**)(self + 0x4))->search(0x4e646174613033ULL)->getBounds()->i.y +
                             (*(J2DScreen**)(self + 0x4))->search(0x506d626162623037ULL)->getBounds()->i.y);
+#if defined(VERSION_G4SJ01)
+    J2DScreen* screen = *(J2DScreen**)(self + 0x4);
+    *(f32*)(self + 0x74) = screen->search('Pmnvbb01')->getBounds()->i.y +
+                           (screen->search('Ndata04')->getBounds()->i.y +
+                            screen->search('Pmnvbb07')->getBounds()->i.y);
+#endif
     self[0x11a] = (*(J2DScreen**)(self + 0x8))->search(0x50696d3031ULL)->getAlpha();
     self[0x11b] = (*(J2DScreen**)(self + 0x8))->search(0x50696d3032ULL)->getAlpha();
     self[0x11c] = (*(J2DScreen**)(self + 0x8))->search(0x50696d3131ULL)->getAlpha();

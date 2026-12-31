@@ -125,7 +125,9 @@ struct MemCardMenu {
     MCAnim* f4c;
     u32 f50;
     u32 f54;
+#if !defined(VERSION_G4SJ01)
     SaveTextLayout saveText;
+#endif
     s32 f78;
     s32 f7c;
     s16 f80;
@@ -453,7 +455,7 @@ void MemCardMenu::fn_803D335C() {
     fn_803B9D54(&gSaveCardManager, self->entries, 0x258, self->work, 0x1d4c, 0);
     for (s32 i = 0; i < 3; i++) {
         if (i != gSaveSlots.idx) {
-            memcpy(&gSaveSlots.entries[i], (u8*)self + 0x1c0 + i * sizeof(SaveEntry), sizeof(SaveEntry));
+            memcpy(&gSaveSlots.entries[i], (u8*)self + MC_ENTRIES_OFFSET + i * sizeof(SaveEntry), sizeof(SaveEntry));
         }
     }
     self->f216c = 0x10;
@@ -1387,6 +1389,7 @@ extern "C" MemCardMenu* MemCardMenu_Init(MemCardMenu* menu, JKRArchive* archive,
 	menu->f08->setBlackWhite(JUtility::TColor(0xff), JUtility::TColor(0));
 	menu->f0c = (J2DTextBox*)menu->screen->search('Tsave01');
 	menu->f10 = (J2DTextBox*)menu->screen->search('Tsave02');
+#if !defined(VERSION_G4SJ01)
 	menu->saveText.x[0] = menu->f0c->getBounds()->i.x;
 	menu->saveText.x[1] = menu->f10->getBounds()->i.x;
 	menu->saveText.y[0] = menu->f0c->getBounds()->i.y;
@@ -1395,6 +1398,7 @@ extern "C" MemCardMenu* MemCardMenu_Init(MemCardMenu* menu, JKRArchive* archive,
 	menu->saveText.width[1] = ((MCBounds*)menu->f10)->x1 - ((MCBounds*)menu->f10)->x0;
 	menu->saveText.unk_70[1] = lbl_805434C0;
 	menu->saveText.unk_70[0] = lbl_805434C0;
+#endif
 	menu->f0c->setFont(*(JUTFont**)((u8*)gMsgMgr + MSG_MGR_FONT));
 	menu->f10->setFont(*(JUTFont**)((u8*)gMsgMgr + MSG_MGR_FONT));
 

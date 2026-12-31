@@ -5457,7 +5457,7 @@ extern "C" u8* fn_803D0264(u8* p) {
     *(s16*)(p + 0xd8) = 0;
     *(s16*)(p + 0xda) = 0;
 
-    if (*(s32*)((u8*)gSoundMgr + 0x58) != 0x100001a) {
+    if (*(s32*)((u8*)gSoundMgr + SOUND_CURRENT_BGM) != 0x100001a) {
         Sound_StartBgm(gSoundMgr, 0x100001a, 0, 0);
         Sound_SetMenuBgmLayer(gSoundMgr, 0x100001a, 0);
         gGameSharedState[SHARED_FLAG_OFFSET(0x248)] = 0;

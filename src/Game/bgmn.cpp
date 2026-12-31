@@ -1,6 +1,7 @@
 // TU 0x802e5c44-0x802e694c (actor BGMN).
 // Function bodies from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
 #include "Game/esd/types.h"
+#include "Game/RegionalOffsets.h"
 #include "JSystem/JGeometry/Vec.h"
 
 // ---- Bgmn_dtor_802E5C44.cpp ----
@@ -281,7 +282,7 @@ extern "C" void fn_802E5CA8(char* p) {
             }
         }
     }
-    u32 cur = *(u32*)((char*)gSoundMgr + 0x60);
+    u32 cur = *(u32*)((char*)gSoundMgr + SOUND_MODE);
     switch (*(s32*)(p + 0x230)) {
     case 0: {
         u8 go = 0;

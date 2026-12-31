@@ -2,11 +2,16 @@
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JMath/JMath.h"
 #include "Game/ItemBase.h"
+#include "Game/PalActorLayout.h"
 #include "dolphin/mtx.h"
 
 
 extern "C" u8* lbl_804ADA98[];
 struct OwlColor { u8 r, g, b; };
+struct OwlPalette {
+    OwlColor colors[6];
+    u8 padding[2];
+};
 #include "Game/owlTables.inc"
 
 struct FsaActorList {
@@ -176,7 +181,7 @@ extern "C" void state5__4EOWLFv(u8* param_1) {
         *(s32*)(param_1 + 0x240) = *(s32*)(param_1 + 0x240) + 1;
     }
     if (*(f32*)(param_1 + 0x26c) > 3.0f) {
-        *(f32*)(param_1 + 0x26c) = *(f32*)(param_1 + 0x26c) - 0.2f;
+        *(f32*)(param_1 + 0x26c) -= actorStep(param_1, 0.2f);
     }
     f32 speed = 1.3f;
     f32 inv = __fres(6.283184f * *(f32*)(param_1 + 0x26c));
@@ -214,7 +219,7 @@ extern "C" void state4__4EOWLFv(u8* param_1) {
         *(s32*)(param_1 + 0x240) = *(s32*)(param_1 + 0x240) + 1;
     }
     if (*(f32*)(param_1 + 0x26c) < 16.0f) {
-        *(f32*)(param_1 + 0x26c) += 0.2f;
+        *(f32*)(param_1 + 0x26c) += actorStep(param_1, 0.2f);
     }
     f32 speed = 1.75f;
     f32 inv = __fres(6.283184f * *(f32*)(param_1 + 0x26c));
@@ -539,6 +544,9 @@ extern "C" void fn_80360914(u8* p) {
             *(s16*)(p + 0x254) = (s16)(ang * lbl_80542A14);
         }
     setVelocity:
+#if defined(VERSION_G4SP01)
+        *(f32*)(p + 0x268) = actorStep(p, *(f32*)(p + 0x268));
+#endif
         *(f32*)(p + 0x3c) = *(f32*)(p + 0x268) * sincosTable___5JMath[(*(s16*)(p + 0x254) >> 5) & 0x7ff].cos;
         *(f32*)(p + 0x40) = *(f32*)(p + 0x268) * sincosTable___5JMath[(*(s16*)(p + 0x254) >> 5) & 0x7ff].sin;
         *(s32*)(p + 0x248) = *(s32*)(p + 0x244);
@@ -617,7 +625,7 @@ extern "C" void fn_80360914(u8* p) {
         goto setVelocity;
     case 6:
         *(s32*)(p + 0x278) = 1;
-        *(s32*)(p + 0x280) = (s32)*(*(f32**)(p + 0x284))++;
+        *(s32*)(p + 0x280) = actorFrames(p, (s32)*(*(f32**)(p + 0x284))++);
         if (*(s32*)(p + 0x270) == 0) {
             *(s32*)(p + 0x234) = 0;
             *(s32*)(p + 0x240) = 0;
@@ -948,6 +956,13 @@ extern "C" void fn_80361ECC(u8* owl) {
     *(void**)(owl + 0x2b8) = NULL;
     *(void**)(owl + 0x29c) = NULL;
 
+#if !defined(EOWL_RETAIL)
+    // The scene field has five bits, but there are only 22 script pointers per table.
+    if (*(u32*)(owl + 0x250) >= sizeof(owlScripts) / sizeof(owlScripts[0])) {
+        owl[0x11c] = 0;
+        return;
+    }
+#endif
     if ((*(u32*)(owl + 0x90) & 0x100) == 0) {
         if (owlPartnerFlags[*(s32*)(owl + 0x250)] == 1) {
             *(u8*)(owl + 0x2b0) = 0;
@@ -976,9 +991,17 @@ extern "C" void fn_80361ECC(u8* owl) {
             u8* emitter = *(u8**)(owl + 0x2b4);
             if (emitter != NULL) {
                 s32 effectVariant = *(s32*)(owl + 0x270);
-                emitter[0xbc] = owlColors[effectVariant - 1].r;
-                emitter[0xbd] = owlColors[effectVariant - 1].g;
-                emitter[0xbe] = owlColors[effectVariant - 1].b;
+#if !defined(EOWL_RETAIL)
+                // Retail assumes variants 1-6. Custom levels can encode 7.
+                if ((u32)(effectVariant - 1) >= sizeof(owlPalette.colors) / sizeof(OwlColor)) {
+                    emitter[0xbc] = emitter[0xbd] = emitter[0xbe] = 0;
+                } else
+#endif
+                {
+                    emitter[0xbc] = owlPalette.colors[effectVariant - 1].r;
+                    emitter[0xbd] = owlPalette.colors[effectVariant - 1].g;
+                    emitter[0xbe] = owlPalette.colors[effectVariant - 1].b;
+                }
             }
         }
     }

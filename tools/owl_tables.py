@@ -23,7 +23,9 @@ def generate(dol, symbols):
     base = addresses["lbl_80472848"]
     if addresses["lbl_804742A8"] - base != 0x1A60:
         raise ValueError("Unexpected EOWL table layout")
-    data = read("lbl_80472848", 0x1AAA)
+    data = read("lbl_80472848", 0x1AAC)
+    if data[0x1AAA:] != b"\0\0":
+        raise ValueError("Unexpected EOWL color padding")
     refs = struct.unpack(">66I", read("lbl_804AD900", 0x108))
     small = {addresses[name]: name for name in (f"lbl_{i:08X}" for i in range(0x805429D8, 0x805429F8, 4))}
     for name in small.values():
@@ -34,13 +36,9 @@ def generate(dol, symbols):
         ("owlEffects", 0x17C0, 0x1A48, "u32"),
         ("owlPartnerFlags", 0x1A48, 0x1A60, "u8"),
         ("lbl_804742A8", 0x1A60, 0x1A98, "s32"),
-        ("owlColors", 0x1A98, 0x1AAA, "OwlColor"),
     ):
         storage = 'extern "C"' if start in (0, 0x1A60) else 'static'
-        # Six RGB entries are stored on disc. Keep a zero-initialized fallback
-        # for the seventh nonzero value of the three-bit actor parameter.
-        count = "7" if kind == "OwlColor" else ""
-        yield f"{storage} const {kind} {name}[{count}] = {{"
+        yield f"{storage} const {kind} {name}[] = {{"
         block = data[start:end]
         if kind == "u32":
             for value, in struct.iter_unpack(">I", block):
@@ -48,13 +46,16 @@ def generate(dol, symbols):
         elif kind == "s32":
             for first, second in struct.iter_unpack(">ii", block):
                 yield f"{first}, {second},"
-        elif kind == "OwlColor":
-            for rgb in struct.iter_unpack("BBB", block):
-                yield "{%d, %d, %d}," % rgb
         else:
             for i in range(0, len(block), 16):
                 yield ", ".join(map(str, block[i:i+16])) + ","
         yield "};"
+
+    # The palette ends at the next symbol, including two bytes of alignment.
+    yield "static const OwlPalette owlPalette = {{"
+    for rgb in struct.iter_unpack("BBB", data[0x1A98:0x1AAA]):
+        yield "{%d, %d, %d}," % rgb
+    yield "}, {0, 0}};"
 
     for i, name in enumerate(("owlPartnerScripts", "owlScripts", "owlTriggers")):
         yield f"static const u8* {name}[22] = {{"

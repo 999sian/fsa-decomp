@@ -1,4 +1,5 @@
 #include "Game/WaveController.h"
+#include "Game/RegionalOffsets.h"
 #include "Game/SinitPoolChain.h"
 #include "types.h"
 #include "JSystem/J2D/J2DPicture.h"
@@ -89,7 +90,7 @@ extern void* lbl_8053AD68;
 extern "C" void fn_80128C58(s32 val);
 extern "C" void fn_8013A884(u32* color);
 extern "C" void fn_803B7DCC(u8* this_) {
-    if (*(s32*)(gGameSharedState + 0x118) != 8 || *(s32*)(gGameSharedState + 0x11c) != 3) {
+    if (*(s32*)(gGameSharedState + SHARED_STAGE) != 8 || *(s32*)(gGameSharedState + SHARED_STAGE_PART) != 3) {
         Graphics_SetOrthoPort(gGraphicsMgr);
         FsaVObj* obj = *(FsaVObj**)(this_ + 4);
         obj->v9(this_[0x296]);
@@ -142,13 +143,13 @@ extern "C" void fn_803B7F6C(u8* this_) {
             this_[0x296] = 0xff;
             this_[0x294] = 2;
             this_[0x295] = 1;
-            if (*(s32*)(gGameSharedState + 0x118) < 8) {
-                *(s32*)(this_ + 0x284) = *(s32*)(gGameSharedState + 0x118);
+            if (*(s32*)(gGameSharedState + SHARED_STAGE) < 8) {
+                *(s32*)(this_ + 0x284) = *(s32*)(gGameSharedState + SHARED_STAGE);
             } else {
                 *(s32*)(this_ + 0x284) = 0;
             }
-            if (*(s32*)(gGameSharedState + 0x11c) < 4) {
-                *(s32*)(this_ + 0x288) = *(s32*)(gGameSharedState + 0x11c);
+            if (*(s32*)(gGameSharedState + SHARED_STAGE_PART) < 4) {
+                *(s32*)(this_ + 0x288) = *(s32*)(gGameSharedState + SHARED_STAGE_PART);
             } else {
                 *(s32*)(this_ + 0x288) = 0;
             }
@@ -239,20 +240,20 @@ extern "C" void fn_803B8188(u8* this_) {
     this_[0x29d] = 0;
     this_[0x29e] = 0;
     this_[0x29f] = 0;
-    if (*(s32*)(gGameSharedState + 0x118) < 8) {
-        *(s32*)(this_ + 0x284) = *(s32*)(gGameSharedState + 0x118);
+    if (*(s32*)(gGameSharedState + SHARED_STAGE) < 8) {
+        *(s32*)(this_ + 0x284) = *(s32*)(gGameSharedState + SHARED_STAGE);
     } else {
         *(s32*)(this_ + 0x284) = 0;
     }
-    if (*(s32*)(gGameSharedState + 0x11c) < 4) {
-        *(s32*)(this_ + 0x288) = *(s32*)(gGameSharedState + 0x11c);
+    if (*(s32*)(gGameSharedState + SHARED_STAGE_PART) < 4) {
+        *(s32*)(this_ + 0x288) = *(s32*)(gGameSharedState + SHARED_STAGE_PART);
     } else {
         *(s32*)(this_ + 0x288) = 0;
     }
     this_[0x294] = 5;
     this_[0x295] = 1;
     *(s32*)(this_ + 0x280) = 0x80;
-    if (*(s32*)(gGameSharedState + 0x118) == 7 && *(s32*)(gGameSharedState + 0x11c) == 3) {
+    if (*(s32*)(gGameSharedState + SHARED_STAGE) == 7 && *(s32*)(gGameSharedState + SHARED_STAGE_PART) == 3) {
         Sound_StopBgm(gSoundMgr, 0x3c);
     } else {
         Sound_StartBgm(gSoundMgr, 0x100002f, 1, 0);
@@ -424,9 +425,9 @@ extern "C" void* StageScreen_ctor(u8* this_) {
     *(f32*)(this_ + 0x16c) = lbl_80543440;
     *(s32*)(this_ + 0x194) = -1;
     // StageSelection::mStage / mArea
-    if (*(s32*)(stageSel + 0x118) == 9 && *(s32*)(stageSel + 0x11c) == 3) {
-        *(s32*)(stageSel + 0x118) = 7;
-        *(s32*)(stageSel + 0x11c) = 3;
+    if (*(s32*)(stageSel + SHARED_STAGE) == 9 && *(s32*)(stageSel + SHARED_STAGE_PART) == 3) {
+        *(s32*)(stageSel + SHARED_STAGE) = 7;
+        *(s32*)(stageSel + SHARED_STAGE_PART) = 3;
     }
     return this_;
 }

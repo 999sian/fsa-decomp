@@ -28,18 +28,26 @@ extern "C" void fn_80459AE4(u32 a, u32 b, u32 c, void* d, void* e);
 static AudioLoadRes* sInitBaa;
 static AudioLoadRes* sSeqArc;
 
+#if defined(VERSION_G4SJ01)
+#define AUDIO_ROOT "/GC4Sword/AudioRes/"
+#elif defined(VERSION_G4SP01)
+#define AUDIO_ROOT "/GC4Sword_pal/AudioRes/"
+#else
+#define AUDIO_ROOT "/GC4Sword_usa/AudioRes/"
+#endif
+
 extern u8 gGameSharedState[];
 
 extern "C" void fn_80442810(SoundSettingsController* thisPtr) {
     if (thisPtr->mAudioLoaded == 0) {
         if (sInitBaa == NULL) {
-            sInitBaa = fn_804019A8("/GC4Sword_usa/AudioRes/JaiInit.baa", 2, *(u32*)(gGameSharedState + 0x4));
+            sInitBaa = fn_804019A8(AUDIO_ROOT "JaiInit.baa", 2, *(u32*)(gGameSharedState + 0x4));
             if (sInitBaa == NULL) {
                 return;
             }
         }
         if (sSeqArc == NULL) {
-            sSeqArc = ArchiveLoader_Request("/GC4Sword_usa/AudioRes/Seqs/JaiSeqs.arc", 1, *(u32*)(gGameSharedState + 0x4));
+            sSeqArc = ArchiveLoader_Request(AUDIO_ROOT "Seqs/JaiSeqs.arc", 1, *(u32*)(gGameSharedState + 0x4));
             if (sSeqArc == NULL) {
                 return;
             }

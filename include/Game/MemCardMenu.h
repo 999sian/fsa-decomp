@@ -4,6 +4,14 @@
 #include "types.h"
 
 enum {
+#if defined(VERSION_G4SJ01)
+    MC_MENU_SIZE = 0x2160,
+    MC_ENTRIES_OFFSET = 0x1a0,
+#else
+    MC_MENU_SIZE = 0x2180,
+    MC_ENTRIES_OFFSET = 0x1c0,
+#endif
+    MC_STATE_OFFSET = MC_MENU_SIZE - 0x14,
     MC_SLOT_PANE_COUNT = 8,
     MC_PAD_LEFT = 1,
     MC_PAD_RIGHT = 2,

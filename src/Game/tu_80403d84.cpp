@@ -3,6 +3,7 @@
 // Remaining functions of this TU are not yet decompiled.
 #include "Game/WaveController.h"
 #include "Game/PalMenuLayout.h"
+#include "Game/MemCardMenu.h"
 
 // Four level descriptions precede the menu state.
 #define MAP_LEVEL_TEXT(i) (0x564 + (i) * LEVEL_TEXT_SIZE)
@@ -2887,7 +2888,7 @@ struct MenuPointerObj {
 	MenuPointerObj() { fn_80444B68(this); }
 };
 struct MenuCardObj {
-	u8 pad[0x2180];
+	u8 pad[MC_MENU_SIZE];
 	MenuCardObj(void* archive, s32 mode) { MemCardMenu_Init(this, archive, mode); }
 };
 static inline const ResTIMG* menuDigitPicture(s32 digit) {

@@ -1,4 +1,5 @@
 #include "dolphin/card.h"
+#include "Game/RegionalOffsets.h"
 #include "dolphin/os.h"
 #include <string.h>
 
@@ -84,8 +85,8 @@ extern "C" s32 fn_803BAE68(CARDFileInfo* fileInfo) {
             return result;
         }
     }
-    *(u8*)(gGameSharedState + 0x244) = buf[3];
-    *(u8*)(gGameSharedState + 0x246) = buf[4];
+    *(u8*)(gGameSharedState + SHARED_FLAG_OFFSET(0x244)) = buf[3];
+    *(u8*)(gGameSharedState + SHARED_FLAG_OFFSET(0x246)) = buf[4];
     return 0;
 }
 
@@ -566,9 +567,9 @@ extern "C" s32 fn_803BBF08(CARDFileInfo* fileInfo, void* src, void* unusedBody, 
     memcpy((u8*)buf1 + 0xa, data, size);
     memcpy((u8*)buf0 + 0x262, saveData0, 0x1d4c);
     memcpy((u8*)buf1 + 0x262, saveData1, 0x1d4c);
-    ((u8*)buf0)[2] = ((u8*)buf1)[2] = gGameSharedState[0x245];
-    ((u8*)buf0)[3] = ((u8*)buf1)[3] = gGameSharedState[0x244];
-    ((u8*)buf0)[4] = ((u8*)buf1)[4] = gGameSharedState[0x246];
+    ((u8*)buf0)[2] = ((u8*)buf1)[2] = gGameSharedState[SHARED_FLAG_OFFSET(0x245)];
+    ((u8*)buf0)[3] = ((u8*)buf1)[3] = gGameSharedState[SHARED_FLAG_OFFSET(0x244)];
+    ((u8*)buf0)[4] = ((u8*)buf1)[4] = gGameSharedState[SHARED_FLAG_OFFSET(0x246)];
 
     {
         chk0 = 0;

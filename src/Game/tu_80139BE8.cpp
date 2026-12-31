@@ -488,7 +488,7 @@ extern "C" void* GameSystems_Create(u8* systems, JKRHeap* heap) {
             OSReport(sExpHeapCreatedMsg);
         }
         becomeCurrentHeap__7JKRHeapFv(heap);
-        void* obj = __nw__FUlP7JKRHeapi(0x18, heap, 0);
+        void* obj = __nw__FUlP7JKRHeapi(STAFF_ROLL_SIZE, heap, 0);
         if (obj) obj = fn_8044BDCC(obj);
         *(void**)(systems + 0x2c) = obj;
     } else {

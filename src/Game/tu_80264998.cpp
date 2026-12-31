@@ -6,6 +6,7 @@
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 #include "Game/PlayerSwim.h"
 #include "Game/PlayerFeetEffects.h"
+#include "Game/RegionalOffsets.h"
 
 
 extern "C" int Player_GetFormation(void*);
@@ -49,13 +50,13 @@ static const char sEnemyBoth2Sob[] = "enemy_both2_sob.bin";
 extern "C" void Map_DrawSpriteFrame(void*,void*,void*,s32,f32,f32,DrawRec*);
 static inline void playerSprite64998(s32 room,void* pos,const char* name,s32 index,DrawRec* rec) {
     if(room<8) {
-        void* res=(*(PlayerSpriteRes64998**)(gGameContext+0xa4))->get('SOB ',name);
+        void* res=(*(PlayerSpriteRes64998**)(gGameContext+GAME_UI_ARCHIVE))->get('SOB ',name);
         Map_DrawSpriteFrame(*(void**)(gGraphicsMgr+0x20),pos,res,index,1.0f,1.0f,rec);
     }
 }
 static inline void playerSprite64998(s32 room,const JGeometry::TVec3<f32>& pos,const char* name,s32 index,DrawRec* rec) {
     if(room<8) {
-        void* res=(*(PlayerSpriteRes64998**)(gGameContext+0xa4))->get('SOB ',name);
+        void* res=(*(PlayerSpriteRes64998**)(gGameContext+GAME_UI_ARCHIVE))->get('SOB ',name);
         Map_DrawSpriteFrame(*(void**)(gGraphicsMgr+0x20),(void*)&pos,res,index,1.0f,1.0f,rec);
     }
 }

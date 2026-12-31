@@ -14,7 +14,7 @@
 
 #if defined(VERSION_G4SP01)
 extern "C" int fn_801365A8(void);
-extern "C" u32 fn_80045948(void);
+extern "C" u32 OSGetEuRgb60Mode(void);
 extern "C" u8 fn_80304C10(s32, char*, u32, u8, s32);
 extern const char lbl_80489968[];
 #endif
@@ -339,7 +339,7 @@ extern "C" void Stage_UpdateTimeLimit(char* p) {
         if (*(s32*)(p + 0xc4) != 0 && paused == 0) {
             *(s32*)(p + 0xc4) -= 1;
 #if defined(VERSION_G4SP01)
-            if (fn_801365A8() == 1 && fn_80045948() != 1) {
+            if (fn_801365A8() == 1 && OSGetEuRgb60Mode() != 1) {
                 announceStageTime<50>(p);
                 return;
             }
@@ -2389,7 +2389,7 @@ extern "C" void AreaManager_InitFloor(char* area) {
 static inline void resetRoomTimer(char* room) {
     if (*(u8*)(gGameContext + 0x7F) == 1) {
 #if defined(VERSION_G4SP01)
-        if (fn_801365A8() == 1 && fn_80045948() != 1) {
+        if (fn_801365A8() == 1 && OSGetEuRgb60Mode() != 1) {
             *(s32*)(room + 0xC4) = 10 * 60 * 50;
         } else
 #endif
@@ -2398,7 +2398,7 @@ static inline void resetRoomTimer(char* room) {
         }
     } else {
 #if defined(VERSION_G4SP01)
-        if (fn_801365A8() == 1 && fn_80045948() != 1) {
+        if (fn_801365A8() == 1 && OSGetEuRgb60Mode() != 1) {
             *(s32*)(room + 0xC4) = 3 * 60 * 50;
         } else
 #endif

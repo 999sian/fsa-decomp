@@ -3826,6 +3826,8 @@ Game/tu_8044B80C.cpp:
 	extabindex  start:0x8001DD98 end:0x8001DDD4
 	.text       start:0x80376620 end:0x80376BF8
 	.ctors      start:0x8045CEC4 end:0x8045CEC8
+	.rodata     start:0x8047EE08 end:0x8047EE30
+	.sdata2     start:0x80538188 end:0x80538198
 
 Game/tu_8044C028.cpp:
 	extab       start:0x8000F004 end:0x8000F04C

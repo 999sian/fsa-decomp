@@ -2,6 +2,10 @@
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
 // Remaining functions of this TU are not yet decompiled.
 #include "types.h"
+#include "Game/RegionalOffsets.h"
+#if defined(VERSION_G4SP01)
+#include "dolphin/os.h"
+#endif
 
 struct T34Vec { f32 x, y, z; };
 struct T34Mgr {
@@ -9,7 +13,7 @@ struct T34Mgr {
     ~T34Mgr();
 
     u8 pad0[4];
-    s32 m4[24];
+    s32 m4[(SHARED_STATE_OFFSET(0x64) - 4) / sizeof(s32)];
     s32 m64;
     s32 m68[4];
     s32 m78[4];
@@ -49,7 +53,10 @@ struct T34Mgr {
     u8 pad216[0x236 - 0x216];
     u8 m236;
     u8 m237;
-    u8 pad238;
+#if defined(VERSION_G4SP01)
+    u8 palVideoMode;
+#endif
+    u8 videoMode;
     u8 m239;
     u8 pad23A[4];
     u8 m23E;
@@ -258,41 +265,44 @@ extern "C" T34Mgr* __ct__6T34MgrFv(T34Mgr* mgr) {
     mgr->m4[21] = 0;
     mgr->m4[22] = 0;
     mgr->m4[23] = 0;
+#if defined(VERSION_G4SP01)
+    mgr->m4[24] = 0;
+#endif
     mgr->m1B0 = 0;
-    bytes[0x214] = 0;
-    bytes[0x215] = 0;
-    bytes[0x216] = 0;
-    bytes[0x217] = 0;
-    bytes[0x218] = 0;
-    bytes[0x219] = 0;
-    bytes[0x21a] = 0;
-    bytes[0x21b] = 0;
-    bytes[0x21c] = 0;
-    bytes[0x21d] = 0;
-    bytes[0x21e] = 0;
-    bytes[0x21f] = 0;
-    bytes[0x220] = 0;
-    bytes[0x221] = 0;
-    bytes[0x222] = 0;
-    bytes[0x223] = 0;
-    bytes[0x224] = 0;
-    bytes[0x225] = 0;
-    bytes[0x226] = 0;
-    bytes[0x227] = 0;
-    bytes[0x228] = 0;
-    bytes[0x229] = 0;
-    bytes[0x22a] = 0;
-    bytes[0x22b] = 0;
-    bytes[0x22c] = 0;
-    bytes[0x22d] = 0;
-    bytes[0x22e] = 0;
-    bytes[0x22f] = 0;
-    bytes[0x230] = 0;
-    bytes[0x231] = 0;
-    bytes[0x232] = 0;
-    bytes[0x233] = 0;
-    bytes[0x234] = 0;
-    bytes[0x235] = 0;
+    bytes[SHARED_STATE_OFFSET(0x214)] = 0;
+    bytes[SHARED_STATE_OFFSET(0x215)] = 0;
+    bytes[SHARED_STATE_OFFSET(0x216)] = 0;
+    bytes[SHARED_STATE_OFFSET(0x217)] = 0;
+    bytes[SHARED_STATE_OFFSET(0x218)] = 0;
+    bytes[SHARED_STATE_OFFSET(0x219)] = 0;
+    bytes[SHARED_STATE_OFFSET(0x21a)] = 0;
+    bytes[SHARED_STATE_OFFSET(0x21b)] = 0;
+    bytes[SHARED_STATE_OFFSET(0x21c)] = 0;
+    bytes[SHARED_STATE_OFFSET(0x21d)] = 0;
+    bytes[SHARED_STATE_OFFSET(0x21e)] = 0;
+    bytes[SHARED_STATE_OFFSET(0x21f)] = 0;
+    bytes[SHARED_STATE_OFFSET(0x220)] = 0;
+    bytes[SHARED_STATE_OFFSET(0x221)] = 0;
+    bytes[SHARED_STATE_OFFSET(0x222)] = 0;
+    bytes[SHARED_STATE_OFFSET(0x223)] = 0;
+    bytes[SHARED_STATE_OFFSET(0x224)] = 0;
+    bytes[SHARED_STATE_OFFSET(0x225)] = 0;
+    bytes[SHARED_STATE_OFFSET(0x226)] = 0;
+    bytes[SHARED_STATE_OFFSET(0x227)] = 0;
+    bytes[SHARED_STATE_OFFSET(0x228)] = 0;
+    bytes[SHARED_STATE_OFFSET(0x229)] = 0;
+    bytes[SHARED_STATE_OFFSET(0x22a)] = 0;
+    bytes[SHARED_STATE_OFFSET(0x22b)] = 0;
+    bytes[SHARED_STATE_OFFSET(0x22c)] = 0;
+    bytes[SHARED_STATE_OFFSET(0x22d)] = 0;
+    bytes[SHARED_STATE_OFFSET(0x22e)] = 0;
+    bytes[SHARED_STATE_OFFSET(0x22f)] = 0;
+    bytes[SHARED_STATE_OFFSET(0x230)] = 0;
+    bytes[SHARED_STATE_OFFSET(0x231)] = 0;
+    bytes[SHARED_STATE_OFFSET(0x232)] = 0;
+    bytes[SHARED_STATE_OFFSET(0x233)] = 0;
+    bytes[SHARED_STATE_OFFSET(0x234)] = 0;
+    bytes[SHARED_STATE_OFFSET(0x235)] = 0;
     for (int player = 0; player < 4; player++) {
         mgr->m68[player] = 0;
         mgr->m78[player] = 1;
@@ -318,25 +328,28 @@ extern "C" T34Mgr* __ct__6T34MgrFv(T34Mgr* mgr) {
     }
     mgr->m64 = -1;
     mgr->m1A8 = -1;
-    bytes[0x236] = 0;
+    bytes[SHARED_STATE_OFFSET(0x236)] = 0;
     mgr->m118 = 0;
     mgr->m11C = 0;
     mgr->m120 = 0;
     mgr->m124 = 0;
     mgr->m128 = 0;
     mgr->m12C = 0;
-    bytes[0x237] = 0;
-    bytes[0x238] = 0xff;
-    bytes[0x23a] = 0;
-    bytes[0x23b] = 0;
-    bytes[0x23c] = 0;
-    bytes[0x23d] = 0;
-    bytes[0x239] = 0;
+    bytes[SHARED_STATE_OFFSET(0x237)] = 0;
+#if defined(VERSION_G4SP01)
+    mgr->palVideoMode = 0xff;
+#endif
+    mgr->videoMode = 0xff;
+    bytes[SHARED_FLAG_OFFSET(0x23a)] = 0;
+    bytes[SHARED_FLAG_OFFSET(0x23b)] = 0;
+    bytes[SHARED_FLAG_OFFSET(0x23c)] = 0;
+    bytes[SHARED_FLAG_OFFSET(0x23d)] = 0;
+    bytes[SHARED_FLAG_OFFSET(0x239)] = 0;
     mgr->m1A0 = 0;
     mgr->m1A4 = -1;
     mgr->m1AC = 0;
-    bytes[0x253] = 0;
-    bytes[0x254] = 0;
+    bytes[SHARED_FLAG_OFFSET(0x253)] = 0;
+    bytes[SHARED_FLAG_OFFSET(0x254)] = 0;
     mgr->m1B4[0] = 0;
     mgr->m1F4[0] = 0;
     mgr->m1B4[1] = 0;
@@ -345,51 +358,55 @@ extern "C" T34Mgr* __ct__6T34MgrFv(T34Mgr* mgr) {
     mgr->m1F4[2] = 0;
     mgr->m1B4[3] = 0;
     mgr->m1F4[3] = 0;
-    bytes[0x1fc] = 0xff;
-    bytes[0x1fd] = 0xff;
-    bytes[0x1fe] = 0xff;
-    bytes[0x1ff] = 0xff;
-    bytes[0x200] = 0xff;
-    bytes[0x201] = 0xff;
-    bytes[0x202] = 0xff;
-    bytes[0x203] = 0xff;
-    bytes[0x204] = 0xff;
-    bytes[0x205] = 0xff;
-    bytes[0x206] = 0xff;
-    bytes[0x207] = 0xff;
-    bytes[0x208] = 0xff;
-    bytes[0x209] = 0xff;
-    bytes[0x20a] = 0xff;
-    bytes[0x20b] = 0xff;
-    bytes[0x20c] = 0xff;
-    bytes[0x20d] = 0xff;
-    bytes[0x20e] = 0xff;
-    bytes[0x20f] = 0xff;
-    bytes[0x210] = 0xff;
-    bytes[0x211] = 0xff;
-    bytes[0x212] = 0xff;
-    bytes[0x213] = 0xff;
-    bytes[0x241] = 1;
-    bytes[0x242] = 0;
-    bytes[0x243] = 0;
-    bytes[0x23e] = 0;
-    bytes[0x23f] = 0;
-    bytes[0x240] = 0;
-    bytes[0x244] = 0;
-    bytes[0x245] = 0;
-    bytes[0x246] = 1;
-    bytes[0x247] = 0;
-    bytes[0x249] = 0;
-    bytes[0x248] = 0xff;
-    bytes[0x24a] = 0;
-    bytes[0x24b] = 0;
-    bytes[0x24c] = 0;
-    bytes[0x24d] = 0;
-    bytes[0x24e] = 0;
-    bytes[0x24f] = 0;
-    bytes[0x250] = 0;
-    bytes[0x251] = 0;
-    bytes[0x252] = 0;
+    bytes[SHARED_STATE_OFFSET(0x1fc)] = 0xff;
+    bytes[SHARED_STATE_OFFSET(0x1fd)] = 0xff;
+    bytes[SHARED_STATE_OFFSET(0x1fe)] = 0xff;
+    bytes[SHARED_STATE_OFFSET(0x1ff)] = 0xff;
+    bytes[SHARED_STATE_OFFSET(0x200)] = 0xff;
+    bytes[SHARED_STATE_OFFSET(0x201)] = 0xff;
+    bytes[SHARED_STATE_OFFSET(0x202)] = 0xff;
+    bytes[SHARED_STATE_OFFSET(0x203)] = 0xff;
+    bytes[SHARED_STATE_OFFSET(0x204)] = 0xff;
+    bytes[SHARED_STATE_OFFSET(0x205)] = 0xff;
+    bytes[SHARED_STATE_OFFSET(0x206)] = 0xff;
+    bytes[SHARED_STATE_OFFSET(0x207)] = 0xff;
+    bytes[SHARED_STATE_OFFSET(0x208)] = 0xff;
+    bytes[SHARED_STATE_OFFSET(0x209)] = 0xff;
+    bytes[SHARED_STATE_OFFSET(0x20a)] = 0xff;
+    bytes[SHARED_STATE_OFFSET(0x20b)] = 0xff;
+    bytes[SHARED_STATE_OFFSET(0x20c)] = 0xff;
+    bytes[SHARED_STATE_OFFSET(0x20d)] = 0xff;
+    bytes[SHARED_STATE_OFFSET(0x20e)] = 0xff;
+    bytes[SHARED_STATE_OFFSET(0x20f)] = 0xff;
+    bytes[SHARED_STATE_OFFSET(0x210)] = 0xff;
+    bytes[SHARED_STATE_OFFSET(0x211)] = 0xff;
+    bytes[SHARED_STATE_OFFSET(0x212)] = 0xff;
+    bytes[SHARED_STATE_OFFSET(0x213)] = 0xff;
+    bytes[SHARED_FLAG_OFFSET(0x241)] = 1;
+    bytes[SHARED_FLAG_OFFSET(0x242)] = 0;
+    bytes[SHARED_FLAG_OFFSET(0x243)] = 0;
+    bytes[SHARED_FLAG_OFFSET(0x23e)] = 0;
+    bytes[SHARED_FLAG_OFFSET(0x23f)] = 0;
+    bytes[SHARED_FLAG_OFFSET(0x240)] = 0;
+#if defined(VERSION_G4SP01)
+    bytes[SHARED_FLAG_OFFSET(0x244)] = OSGetLanguage();
+#else
+    bytes[SHARED_FLAG_OFFSET(0x244)] = 0;
+#endif
+    bytes[SHARED_FLAG_OFFSET(0x245)] = 0;
+    bytes[SHARED_FLAG_OFFSET(0x246)] = 1;
+    bytes[SHARED_FLAG_OFFSET(0x247)] = 0;
+    bytes[SHARED_FLAG_OFFSET(0x249)] = 0;
+    bytes[SHARED_FLAG_OFFSET(0x248)] = 0xff;
+    bytes[SHARED_FLAG_OFFSET(0x24a)] = 0;
+    bytes[SHARED_FLAG_OFFSET(0x24b)] = 0;
+    bytes[SHARED_FLAG_OFFSET(0x24c)] = 0;
+    bytes[SHARED_FLAG_OFFSET(0x24d)] = 0;
+    bytes[SHARED_FLAG_OFFSET(0x24e)] = 0;
+    bytes[SHARED_FLAG_OFFSET(0x24f)] = 0;
+    bytes[SHARED_FLAG_OFFSET(0x250)] = 0;
+    bytes[SHARED_FLAG_OFFSET(0x251)] = 0;
+    bytes[SHARED_FLAG_OFFSET(0x252)] = 0;
     return mgr;
 }
 

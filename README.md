@@ -31,8 +31,8 @@ These are individual compiler matches, not fully linked clients. FSA counts each
 | Release | Code | Functions | Bytes left | Functions left | Build | Snapshot |
 | --- | ---: | ---: | ---: | ---: | --- | --- |
 | [USA (Rev 0)](docs/versions/G4SE01.md) | **98.38%** | 99.76% | 71,912 | 28 | Verified | 2026-12-31 |
-| [Japan](docs/versions/G4SJ01.md) | **89.92%** | 97.74% | 447,904 | 261 | Verified | 2026-12-31 |
-| [Europe](docs/versions/G4SP01.md) | **89.15%** | 97.23% | 493,568 | 321 | Verified | 2026-12-31 |
+| [Japan](docs/versions/G4SJ01.md) | **92.10%** | 98.31% | 351,088 | 195 | Verified | 2026-12-31 |
+| [Europe](docs/versions/G4SP01.md) | **90.26%** | 97.60% | 443,356 | 278 | Verified | 2026-12-31 |
 | [Navi Trackers (Japan)](docs/versions/G4SJ01_NT.md) | **42.52%** | 70.87% | 1,159,964 | 2,366 | Verified | 2026-12-31 |
 
 ≥ marks a lower bound and ≤ an upper bound. Partial comparisons include unmeasured functions in the totals. Unverified means the snapshot has no recorded build verification.

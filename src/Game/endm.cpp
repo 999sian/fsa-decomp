@@ -1,6 +1,7 @@
 // TU 0x802e9428-0x802eb21c (actor ENDM).
 // Function bodies from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
 #include "Game/esd/types.h"
+#include "Game/RegionalOffsets.h"
 #include "JSystem/JGeometry/Box.h"
 #include "JSystem/JMath/JMath.h"
 #include "JSystem/JGeometry/Util.h"
@@ -392,7 +393,7 @@ extern "C" void fn_802E9B6C(char* p) {
         if (*(u8*)(p + 0x294) == 0) *(s32*)(p + 0x27c) = 300;
         else if (*(u8*)(p + 0x294) == 7) *(s32*)(p + 0x27c) = 480;
         else *(s32*)(p + 0x27c) = 420;
-        *((u8*)lbl_8053AF30 + 0x14) = 1;
+        *((u8*)lbl_8053AF30 + STAFF_ROLL_DRAW_REQUEST) = 1;
         ++*(u8*)(p + 0x294);
         if (*(u8*)(p + 0x294) > 7) *(u8*)(p + 0x294) = 7;
         *(s32*)(p + 0x23c) = 1;
@@ -410,7 +411,7 @@ extern "C" void fn_802E9B6C(char* p) {
         }
         break;
     case 1:
-        *((u8*)lbl_8053AF30 + 0x14) = 1;
+        *((u8*)lbl_8053AF30 + STAFF_ROLL_DRAW_REQUEST) = 1;
         if (Endm_tick((s32*)(p + 0x27c))) {
             fn_80119998(getInstance__10ScreenFadeFv(), 100, 0, 2, 0, 0, 20, 0);
             *(s32*)(p + 0x27c) = 60;
@@ -421,7 +422,7 @@ extern "C" void fn_802E9B6C(char* p) {
         if (Endm_tick((s32*)(p + 0x27c))) {
             if (*(u8*)(p + 0x230) == 15) *(s32*)(p + 0x23c) = 4;
             else *(s32*)(p + 0x23c) = 3;
-        } else *((u8*)lbl_8053AF30 + 0x14) = 1;
+        } else *((u8*)lbl_8053AF30 + STAFF_ROLL_DRAW_REQUEST) = 1;
         break;
     case 3:
         if (Endm_fades[*(u8*)(p+0x230)] == 0) {

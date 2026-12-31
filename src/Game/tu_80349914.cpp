@@ -3,6 +3,7 @@
 #undef Vec
 #include "JSystem/JMath/JMath.h"
 #include "Game/Actor.h"
+#include "Game/RegionalOffsets.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 
 
@@ -98,7 +99,7 @@ static inline u32 fobeSpawnRupee(u8* p, f32* pos, s32 index) {
 }
 static inline f32 fobeRandom(u8* game, u32 multiplier) {
 	union { u32 bits; f32 value; } r;
-	u32* state = (u32*)(game + 0xb4);
+	u32* state = (u32*)(game + GAME_RNG_SEED);
 	*state = *state * multiplier + 0x3c6ef35f;
 	r.bits = (*state >> 9) | 0x3f800000;
 	return r.value - lbl_805424EC;

@@ -6,6 +6,7 @@
 #include "JSystem/J2D/J2DScreen.h"
 #include "Game/OptionMenu.h"
 #include "Game/PaneState.h"
+#include "Game/RegionalOffsets.h"
 
 extern void* gGameContext;
 extern "C" void PaneState_MoveFromCenter(void* a, f32 b, f32 c);
@@ -190,8 +191,8 @@ extern "C" void fn_803A60E4(char* this_) {
         }
         // Next tilt in 10 to 20 frames.
         u8* game = (u8*)gGameContext;
-        *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
-        u32 randomBits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+        *(u32*)(game + GAME_RNG_SEED) = *(u32*)(game + GAME_RNG_SEED) * 0x19660d + 0x3c6ef35f;
+        u32 randomBits = (*(u32*)(game + GAME_RNG_SEED) >> 9) | 0x3f800000;
         menu->mArrowTimer = (s32)(11.0f * (*(f32*)&randomBits - 1.0f)) + 10;
         if (menu->mArrowTilt == -6) {
             menu->mArrowTilt = 6;

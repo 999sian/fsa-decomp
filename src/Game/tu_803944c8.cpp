@@ -241,15 +241,20 @@ static inline void setTBFontSize(J2DTextBox* tb, J2DTextBox::TFontSize size) {
 }
 
 struct MsgPrint {
-    u8 pad0[0x7c];
-    f32 m7c;
-    f32 m80;
-    u8 pad84[0x2c8 - 0x84];
-    f32 m2c8;
+#if defined(VERSION_G4SJ01)
+    enum { SCALE_OFFSET = 0x80, TEXT_SCALE_OFFSET = 0x26c };
+#else
+    enum { SCALE_OFFSET = 0x7c, TEXT_SCALE_OFFSET = 0x2c8 };
+#endif
+    u8 pad0[SCALE_OFFSET];
+    f32 scale;
+    f32 fontWidth;
+    u8 padAfterWidth[TEXT_SCALE_OFFSET - SCALE_OFFSET - 8];
+    f32 textScale;
     void setScale(f32 s, f32 w) {
-        m2c8 = s;
-        m7c = s;
-        m80 = w;
+        textScale = s;
+        scale = s;
+        fontWidth = w;
     }
 };
 

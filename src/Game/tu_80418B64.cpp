@@ -949,7 +949,7 @@ placed:
             h->mapFade = lbl_80543A00;
         }
         (*(u8**)(gGraphicsMgr + 0x20))[0x217] = 1;
-    } else if (*(s32*)(gGameSharedState + 0xd8) == 0 && gGameOver[0x5e] == 0) {
+    } else if (*(s32*)(gGameSharedState + HUD_HEALTH) == 0 && gGameOver[0x5e] == 0) {
         if (h->fade[0] > 0.6f) {
             h->fade[0] = h->fade[0] - lbl_80543A04;
             if (h->fade[0] <= 0.6f) {

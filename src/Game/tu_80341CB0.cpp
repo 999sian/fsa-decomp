@@ -323,7 +323,7 @@ extern "C" void fn_80342850(Actor* a) {
                 Actor_DetachFromArea(a);
             }
             *(s32*)(p + 0x230) = 4;
-            *(u32*)(p + 0x250) = *(u32*)(gSoundMgr + 0x58);
+            *(u32*)(p + 0x250) = *(u32*)(gSoundMgr + SOUND_CURRENT_BGM);
         }
         break;
     case 3:

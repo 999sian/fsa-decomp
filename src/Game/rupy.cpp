@@ -1258,7 +1258,7 @@ extern "C" void fn_8032C664(u8* p) {
             *(s32*)(p + 0x254) = 0;
         }
     }
-    if (((u8*)gGameContext)[0xfe] == 0 && fn_802DEBA0() == 0) {
+    if (((u8*)gGameContext)[GAME_FLAG_FE] == 0 && fn_802DEBA0() == 0) {
         p[0x11c] = 0;
     }
 }
