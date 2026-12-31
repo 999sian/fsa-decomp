@@ -615,10 +615,11 @@ extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b)
         if (bottom > y1) { f32 d = bottom - y1; bottom = y1; top -= d; }
     }
     const f32 curHeight = bottom - top;
+    const f32 boundsWidth = x1 - x0;
     mode = JUTVideo::getManager()->getRenderMode();
     s32 height = mode->efbHeight;
     s32 width = mode->fbWidth;
-    if (curHeight * width > (x1 - x0) * height) {
+    if (curHeight * width > boundsWidth * height) {
         f32 mid = 0.5f * (top + bottom);
         f32 half = (0.5f * (x1 - x0)) * aspect;
         top = mid - half; bottom = mid + half;
