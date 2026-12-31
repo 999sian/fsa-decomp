@@ -339,7 +339,7 @@ auto/text_80039B24.c:
 	.ctors      start:0x8045BD80 end:0x8045BD84
 
 JSystem/JAudio/Task/dspproc.c:
-	.text       start:0x80039B80 end:0x80039D20
+	.text       start:0x80039B80 end:0x80039D20 align:32
 	.sdata      start:0x80539BE0 end:0x80539BE8
 	.sbss       start:0x8053A3A0 end:0x8053A3A8
 	.sdata2     start:0x8053B290 end:0x8053B298
@@ -2356,6 +2356,8 @@ Game/TKTA_801549B0.cpp:
 	extabindex  start:0x800139A8 end:0x800139F0
 	.text       start:0x801549B0 end:0x801555D8
 	.ctors      start:0x8045BF34 end:0x8045BF38
+	.bss        start:0x804BF960 end:0x804BF9CC
+	.sdata2     start:0x8053D330 end:0x8053D334
 
 Game/tu_801555D8.cpp:
 	extab       start:0x80006EEC end:0x80006F24
@@ -2539,6 +2541,8 @@ Game/rdvr.cpp:
 	.text       start:0x80182914 end:0x80183544
 	.ctors      start:0x8045BF9C end:0x8045BFA0
 	.rodata     start:0x80466E90 end:0x80466EA8
+	.data       start:0x804A1718 end:0x804A178C
+	.bss        start:0x804C13A8 end:0x804C1414
 	.sdata2     start:0x8053DEC8 end:0x8053DEE0
 
 Game/gdmn.cpp:
@@ -3150,6 +3154,9 @@ Game/tu_80204638.cpp:
 	extabindex  start:0x80017560 end:0x8001759C
 	.text       start:0x80204638 end:0x80204D44
 	.ctors      start:0x8045C0E8 end:0x8045C0EC
+	.bss        start:0x804CADE0 end:0x804CAF1C
+	.sbss       start:0x8053AC58 end:0x8053AC60
+	.sdata2     start:0x8053F838 end:0x8053F840
 
 Game/tzok.cpp:
 	extab       start:0x80009C10 end:0x80009CA4
@@ -3787,6 +3794,9 @@ Game/tu_802B0CD8.cpp:
 	extabindex  start:0x8001B34C end:0x8001B388
 	.text       start:0x802B0CD8 end:0x802B1558
 	.ctors      start:0x8045C25C end:0x8045C260
+	.data       start:0x804A8520 end:0x804A8574
+	.bss        start:0x804D1B68 end:0x804D1BD4
+	.sdata2     start:0x805409B0 end:0x805409C8
 
 Game/tu_802B1558.cpp:
 	extab       start:0x8000C6A4 end:0x8000C6CC
@@ -4980,6 +4990,8 @@ Game/tu_8039003C.cpp:
 	extabindex  start:0x8001ECB8 end:0x8001ED18
 	.text       start:0x8039003C end:0x80390818
 	.ctors      start:0x8045C528 end:0x8045C52C
+	.rodata     start:0x80475670 end:0x804756D8
+	.bss        start:0x8050E118 end:0x8050E184
 
 Game/tu_80390818.cpp:
 	extab       start:0x8000EED8 end:0x8000EF38
@@ -5243,6 +5255,8 @@ Game/tu_80440BF4.cpp:
 	extabindex  start:0x80020FBC end:0x80021028
 	.text       start:0x80440BF4 end:0x80441318
 	.ctors      start:0x8045C5C4 end:0x8045C5C8
+	.bss        start:0x8052C700 end:0x8052C76C
+	.sdata2     start:0x80543D30 end:0x80543D40
 
 Game/tu_80441318.cpp:
 	extab       start:0x80011164 end:0x80011194

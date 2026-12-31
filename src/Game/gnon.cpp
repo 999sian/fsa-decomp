@@ -2,6 +2,7 @@
 // TU 80192038-80197070 (GNON). Remaining functions are not yet decompiled.
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/RegionalOffsets.h"
+#include "Game/BinaryAngle.h"
 #include "Game/Gnon.h"
 #include "std/math.h"
 extern u8 lbl_804C1BD0[];
@@ -110,8 +111,6 @@ extern "C" void fn_80154590(void*,f32,f32,f32,f32);
 extern "C" s32 fn_80154510(void*);
 extern "C" u8 fn_801545C0(void*,s32,s32);
 extern "C" f32 fn_80154744();
-extern "C" f32 fn_801544FC(s16);
-extern "C" f32 fn_801544E4(s16);
 extern const f32 lbl_8053E2E0,lbl_8053E2E4,lbl_8053E2E8;
 extern u8 lbl_8053AB90,lbl_8053AB91;
 extern const f32 lbl_8053E29C,lbl_8053E2A0,lbl_8053E2A4,lbl_8053E2A8,lbl_8053E2AC,lbl_8053E2B0,lbl_8053E2B4,lbl_8053E2B8,lbl_8053E2BC,lbl_8053E2C0,lbl_8053E2C4,lbl_8053E2C8,lbl_8053E2CC,lbl_8053E2D0,lbl_8053E2D4;
@@ -790,7 +789,6 @@ extern "C" void fn_80192BD8(char* this_) {
 }
 
 #pragma dont_inline on
-extern "C" s16 fn_8015465C(f32, f32);
 extern const f32 lbl_8053E2D8;
 extern const f32 lbl_8053E2DC;
 extern const f32 lbl_8053E2EC;

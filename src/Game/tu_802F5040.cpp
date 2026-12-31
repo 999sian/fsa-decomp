@@ -1374,9 +1374,9 @@ const GXColor& clr = (grid->colors[grid->current] + baseRow + x)[65];
 const Vec& pos = (grid->positions[grid->current] + baseRow + x)[65];
 f32 pz = pos.z + oz;
 f32 px = pos.x + grid->originX;
-py = oz + (pos.y + grid->originY);
+f32 finalY = oz + (pos.y + grid->originY);
 red = clr.r; alpha = clr.a; blue = clr.b; green = clr.g;
-GXPosition3f32(px, py, pz); GXColor4u8(red, green, blue, alpha); GXTexCoord2f32(u, v + unitV); GXTexCoord2f32(ss, nextT);
+GXPosition3f32(px, finalY, pz); GXColor4u8(red, green, blue, alpha); GXTexCoord2f32(u, v + unitV); GXTexCoord2f32(ss, nextT);
 }
 }
 }
@@ -2062,10 +2062,7 @@ static inline void DecalLayerColor802F(const GXColor& layer, u8 alpha) {
 
 #pragma opt_lifetimes off
 extern "C" void fn_802FA3FC(void* mgr) {
-    f32 scale[1];
-    scale[0] = sSpriteDrawOne;
-
-
+    f32 scale = sSpriteDrawOne;
     u8* cur;
     s32 cnt;
     char stage;
@@ -2114,7 +2111,7 @@ extern "C" void fn_802FA3FC(void* mgr) {
         cnt = 0x25;
         break;
     case 0x66:
-        scale[0] = lbl_80541560;
+        scale = lbl_80541560;
         cur = base + 0x130;
         cnt = 0x22;
         break;
@@ -2162,7 +2159,7 @@ extern "C" void fn_802FA3FC(void* mgr) {
                                 ey = py;
                                 ex += *(f32*)(ent + 0xc);
                                 ey += *(f32*)(ent + 0x10);
-                                alpha = DecalAlpha802F(ent, scale[0]);
+                                alpha = DecalAlpha802F(ent, scale);
                                 if (c == 0x62) {
                                     if (*(f32*)(ent + 0xc) < 8.0f) {
                                         ex += 3.0f;
@@ -2206,12 +2203,12 @@ extern "C" void fn_802FA3FC(void* mgr) {
                                     f32 uy;
                                     f32 ux;
                                     ux = *(f32*)(ent + 0x18);
-                                    ux *= 64.0f;
-                                    hx = *(f32*)(ent + 0x20);
-                                    uy *= 64.0f;
                                     uy = *(f32*)(ent + 0x1c);
-                                    hx *= 24.0f;
+                                    hx = *(f32*)(ent + 0x20);
                                     hy = *(f32*)(ent + 0x24);
+                                    ux *= 64.0f;
+                                    uy *= 64.0f;
+                                    hx *= 24.0f;
                                     hy *= 24.0f;
                                     DecalLayerColor802F(lbl_80543F58, alpha);
                                     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
@@ -2236,12 +2233,12 @@ extern "C" void fn_802FA3FC(void* mgr) {
                                     wy = uy;
                                     f32 hx = *(f32*)(ent + 0x20);
                                     f32 hy = *(f32*)(ent + 0x24);
-                                    hx *= 24.0f;
-                                    hy *= 24.0f;
-                                    wx *= -4.0f;
-                                    wy *= -4.0f;
                                     ux *= 64.0f;
                                     uy *= 64.0f;
+                                    hx *= 24.0f;
+                                    wx *= -4.0f;
+                                    wy *= -4.0f;
+                                    hy *= 24.0f;
                                     DecalLayerColor802F(lbl_80543F5C, alpha);
                                     GXBegin(GX_QUADS, GX_VTXFMT0, 8);
                                     f32 x0 = ex - hx;

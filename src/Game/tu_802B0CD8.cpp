@@ -1,8 +1,8 @@
 #include "Game/esd/types.h"
-#include "JSystem/JGeometry/Vec.h"
+#include "dolphin/mtx.h"
 #include "dolphin/gx/GXStruct.h"
 #include "Game/SinitPoolChain.h"
-
+#include "JSystem/JUtility/TColor.h"
 
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
@@ -14,9 +14,17 @@ extern "C" void* SpawnParticleEffect(u32 a, void* b, f32 c, s32 d, s32 e, s32 f,
 extern "C" void Actor_PlaySound(void* this_, u32 a, s32 b);
 
 extern "C" void* gGraphicsMgr;
-extern "C" void LightRenderer_DrawShadow(void* mgr, u32 room, JGeometry::TVec3<f32>* pos, GXColor col, f32 t);
-#include "JSystem/JUtility/TColor.h"
-static inline void drawShadow802B(u32 room, JGeometry::TVec3<f32>* pos, f32 size, u8 alpha) {
+extern "C" void LightRenderer_DrawShadow(void* mgr, u32 room, Vec* pos, GXColor col, f32 t);
+
+struct ShadowPosition : Vec {
+    ShadowPosition(f32 px, f32 py, f32 pz) {
+        x = px;
+        y = py;
+        z = pz;
+    }
+};
+
+static inline void drawShadow802B(u32 room, Vec* pos, f32 size, u8 alpha) {
     LightRenderer_DrawShadow(*(void**)((u8*)gGraphicsMgr + 0x2c), room, pos, JUtility::TColor(0, 0, 0, alpha), size);
 }
 // Draws the actor's shadow: its size (0x250) shrinks while the area's dark flag is set or the
@@ -54,14 +62,14 @@ extern "C" void Actor802B_DrawShadow(void* this_) {
     case 0: {
         if (*(u8*)(p + 0x248) == 1) {
             f32 size = *(f32*)(p + 0x250);
-            JGeometry::TVec3<f32> pos(8.0f + *(f32*)(p + 0xc), 8.0f + *(f32*)(p + 0x10), 0.0f);
+            ShadowPosition pos(8.0f + *(f32*)(p + 0xc), 8.0f + *(f32*)(p + 0x10), 0.0f);
             drawShadow802B(*(u32*)(p + 4), &pos, size, 0x80);
         }
         break;
     }
     case 1: {
         f32 size = *(f32*)(p + 0x250);
-        JGeometry::TVec3<f32> pos(*(f32*)(p + 0xc), *(f32*)(p + 0x10) - 4.0f, *(f32*)(p + 0x14));
+        ShadowPosition pos(*(f32*)(p + 0xc), *(f32*)(p + 0x10) - 4.0f, *(f32*)(p + 0x14));
         drawShadow802B(*(u32*)(p + 4), &pos, size, 0xc8);
         break;
     }
@@ -70,7 +78,7 @@ extern "C" void Actor802B_DrawShadow(void* this_) {
             u8* mgr = (u8*)*(void**)((u8*)gGraphicsMgr + 0x2c);
             mgr[0xd] = 1;
             f32 size = *(f32*)(p + 0x250);
-            JGeometry::TVec3<f32> pos(8.0f + *(f32*)(p + 0xc), 8.0f + *(f32*)(p + 0x10), 0.0f);
+            ShadowPosition pos(8.0f + *(f32*)(p + 0xc), 8.0f + *(f32*)(p + 0x10), 0.0f);
             drawShadow802B(*(u32*)(p + 4), &pos, size, 0x80);
         }
         break;
@@ -79,7 +87,7 @@ extern "C" void Actor802B_DrawShadow(void* this_) {
         u8* mgr = (u8*)*(void**)((u8*)gGraphicsMgr + 0x2c);
         mgr[0xd] = 1;
         f32 size = *(f32*)(p + 0x250);
-        JGeometry::TVec3<f32> pos(*(f32*)(p + 0xc), *(f32*)(p + 0x10) - 4.0f, *(f32*)(p + 0x14));
+        ShadowPosition pos(*(f32*)(p + 0xc), *(f32*)(p + 0x10) - 4.0f, *(f32*)(p + 0x14));
         drawShadow802B(*(u32*)(p + 4), &pos, size, 0xc8);
         break;
     }
@@ -161,9 +169,6 @@ extern "C" void* fn_802B114C(void* this_, s16 freeFlag) {
     return this_;
 }
 
-extern "C" void* GetAreaManager(void);
-extern "C" u8 isRoomSwitchSet(void* mgr, u32 idx);
-extern "C" void* SpawnParticleEffect(u32 a, void* b, f32 c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i);
 extern "C" void fn_802B11D0(void* this_) {
     char* p = (char*)this_;
     *(u32*)(p + 0x23c) = *(u32*)(p + 0x90) & 0x7f;
@@ -198,4 +203,45 @@ extern "C" void fn_802B11D0(void* this_) {
     }
 }
 
+extern "C" {
+void v02__5ActorFv();
+void v04__5ActorFv();
+void v05__5ActorFv();
+void v07__5ActorFv();
+void v08__5ActorFv();
+void v09__5ActorFv();
+void v10__5ActorFUlUl();
+void v11__5ActorFv();
+void v12__5ActorFv();
+void v13__5ActorFv();
+void v14__5ActorFv();
+void v15__5ActorFv();
+void v16__5ActorFv();
+void v17__5ActorFiPf();
+void v18__5ActorFiPf();
+}
+
+void* lbl_804A8520[] = {
+    0,
+    0,
+    (void*)fn_802B114C,
+    (void*)fn_802B11D0,
+    (void*)v02__5ActorFv,
+    (void*)fn_802B0F9C,
+    (void*)v04__5ActorFv,
+    (void*)v05__5ActorFv,
+    (void*)Actor802B_DrawShadow,
+    (void*)v07__5ActorFv,
+    (void*)v08__5ActorFv,
+    (void*)v09__5ActorFv,
+    (void*)v10__5ActorFUlUl,
+    (void*)v11__5ActorFv,
+    (void*)v12__5ActorFv,
+    (void*)v13__5ActorFv,
+    (void*)v14__5ActorFv,
+    (void*)v15__5ActorFv,
+    (void*)v16__5ActorFv,
+    (void*)v17__5ActorFiPf,
+    (void*)v18__5ActorFiPf,
+};
 

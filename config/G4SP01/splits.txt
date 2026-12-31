@@ -324,7 +324,7 @@ auto/text_80039B24.c:
 	.ctors      start:0x80476540 end:0x80476544
 
 JSystem/JAudio/Task/dspproc.c:
-	.text       start:0x80039CE0 end:0x80039E80
+	.text       start:0x80039CE0 end:0x80039E80 align:32
 	.sdata      start:0x80556F20 end:0x80556F28
 	.sbss       start:0x805576E0 end:0x805576E8
 	.sdata2     start:0x805585D0 end:0x805585D8

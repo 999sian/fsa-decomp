@@ -1,4 +1,4 @@
-// TU 80182914-80183544 — Actor 'RDVR' (Red/Blue Leever Burrowing Enemy).
+// TU 80182914-80183544 - Actor 'RDVR' (Red/Blue Leever Burrowing Enemy).
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JParticle/JPAEmitter.h"
@@ -6,7 +6,6 @@
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
 extern "C" void ReleaseEmitter(void* handle);
-extern void* lbl_804A1718[];
 
 extern "C" void* fn_80212AC0(void);
 extern "C" void fn_80212AF0(void* registry, void* posPtr);
@@ -99,32 +98,58 @@ public:
     }
 };
 
-extern "C" void* fn_80183100(RDVR* this_, s16 freeFlag) {
-    if (this_ != 0) {
-        *(void**)this_ = lbl_804A1718;
-        ReleaseEmitter(this_->mSandEmitter);
-        __dt__5ActorFv(this_, 0);
-        if (freeFlag > 0) {
-            __dl__FPv(this_);
-        }
-    }
-    return this_;
-}
-
-extern "C" void fn_8018316C(RDVR* this_) {
-    void* registry = fn_80212AC0();
-    fn_80212AF0(registry, &this_->mPos);
-    v04__5ActorFv(this_);
-}
-
 extern "C" {
-void fn_801831A8(RDVR* p) {
-    if (p->mIsSurfaced != 0) return;
-    if ((s32)p->mState == 5) return;
-    p->mCollisionMask = 0x11101;
-    p->mAnimFrame = 6;
-    p->mState = 4;
+void fn_80182914(RDVR* this_);
+void fn_8018299C(RDVR* this_);
+void* fn_80183100(RDVR* this_, s16 freeFlag);
+void fn_8018316C(RDVR* this_);
+void fn_801831A8(RDVR* this_);
+void fn_801831E0(RDVR* this_);
+void v02__5ActorFv();
+void v05__5ActorFv();
+void v07__5ActorFv();
+void v08__5ActorFv();
+void v09__5ActorFv();
+void v10__5ActorFUlUl();
+void v11__5ActorFv();
+void v12__5ActorFv();
+void v13__5ActorFv();
+void v14__5ActorFv();
+void v16__5ActorFv();
+void v17__5ActorFiPf();
+void v18__5ActorFiPf();
 }
+
+void* lbl_804A1718[] = {
+    0,
+    0,
+    (void*)fn_80183100,
+    (void*)fn_801831E0,
+    (void*)v02__5ActorFv,
+    (void*)fn_8018299C,
+    (void*)fn_8018316C,
+    (void*)v05__5ActorFv,
+    (void*)fn_80182914,
+    (void*)v07__5ActorFv,
+    (void*)v08__5ActorFv,
+    (void*)v09__5ActorFv,
+    (void*)v10__5ActorFUlUl,
+    (void*)v11__5ActorFv,
+    (void*)v12__5ActorFv,
+    (void*)v13__5ActorFv,
+    (void*)v14__5ActorFv,
+    (void*)fn_801831A8,
+    (void*)v16__5ActorFv,
+    (void*)v17__5ActorFiPf,
+    (void*)v18__5ActorFiPf,
+};
+
+// Avoid deferring the update function for template instantiation.
+static inline f32 rdvrSin(s16 angle) {
+    return JMath::sincosTable_.mTable[static_cast<u16>(angle) >> (16U - 11)].first;
+}
+static inline f32 rdvrCos(s16 angle) {
+    return JMath::sincosTable_.mTable[static_cast<u16>(angle) >> (16U - 11)].second;
 }
 
 // RDVR draw (vtable slot 6)
@@ -179,8 +204,8 @@ extern "C" void fn_8018299C(RDVR* this_) {
         this_->mPhaseTimer = 100;
         this_->mState = 1;
     case 1:
-        this_->mTargetVelX = 0.5f * JMASinShort(angle);
-        this_->mTargetVelY = 0.5f * JMACosShort(angle);
+        this_->mTargetVelX = 0.5f * rdvrSin(angle);
+        this_->mTargetVelY = 0.5f * rdvrCos(angle);
         if (this_->mPhaseTimer != 0) {
             break;
         }
@@ -229,8 +254,8 @@ extern "C" void fn_8018299C(RDVR* this_) {
             step = 0x100;
         }
         fn_801F714C(&this_->mMoveAngle, angle, 1, step);
-        this_->mTargetVelX = speed * JMASinShort(this_->mMoveAngle);
-        this_->mTargetVelY = speed * JMACosShort(this_->mMoveAngle);
+        this_->mTargetVelX = speed * rdvrSin(this_->mMoveAngle);
+        this_->mTargetVelY = speed * rdvrCos(this_->mMoveAngle);
         if (this_->mAnimTimer == 0) {
             this_->mAnimFrame++;
             if (this_->mAnimFrame > 7) {
@@ -278,6 +303,32 @@ extern "C" void fn_8018299C(RDVR* this_) {
     if (this_->mSubTimer > 0) {
         this_->mSubTimer--;
     }
+}
+
+extern "C" void* fn_80183100(RDVR* this_, s16 freeFlag) {
+    if (this_ != 0) {
+        *(void**)this_ = lbl_804A1718;
+        ReleaseEmitter(this_->mSandEmitter);
+        __dt__5ActorFv(this_, 0);
+        if (freeFlag > 0) {
+            __dl__FPv(this_);
+        }
+    }
+    return this_;
+}
+
+extern "C" void fn_8018316C(RDVR* this_) {
+    void* registry = fn_80212AC0();
+    fn_80212AF0(registry, &this_->mPos);
+    v04__5ActorFv(this_);
+}
+
+extern "C" void fn_801831A8(RDVR* p) {
+    if (p->mIsSurfaced != 0) return;
+    if ((s32)p->mState == 5) return;
+    p->mCollisionMask = 0x11101;
+    p->mAnimFrame = 6;
+    p->mState = 4;
 }
 
 // RDVR init (vtable slot 1)

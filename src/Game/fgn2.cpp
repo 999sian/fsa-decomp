@@ -1,5 +1,6 @@
 // Functions imported from EverydaySimpleDev/FSA-Decomp (CC0).
 // TU 80187144-8018A8D8 (FGN2). Remaining functions are not yet decompiled.
+#include "Game/BinaryAngle.h"
 #include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "Game/ItemBase.h"
@@ -199,9 +200,6 @@ extern "C" void fn_8017EB1C(f32);
 extern "C" void Sound_StartBgm(void*, s32, s32, s32);
 extern "C" void fn_8017EACC(void*, s32, s32, s32);
 extern "C" f32 fn_80154744(void);
-extern "C" s32 fn_8015465C(f32, f32);
-extern "C" f32 fn_801544FC(s16);
-extern "C" f32 fn_801544E4(s16);
 extern "C" f32 fn_80154378(f32);
 extern "C" s32 fn_801545E8(void*);
 extern "C" void Actor_FindNearestPlayer(void*, s32, u16*, s32*, f32*, s32*, s32, s32);
@@ -540,7 +538,7 @@ extern "C" void fn_80187530(char* this_) {
         dx = *(f32*)(this_ + 0x2bc) - *(f32*)(this_ + 0xc);
         dy = *(f32*)(this_ + 0x2c0) - *(f32*)(this_ + 0x10);
         if (*(f32*)(this_ + 0x14) >= lbl_8053DFFC) {
-            a = fn_8015465C(dx, dy) + (s32)(lbl_8053E044 - lbl_8053E048 * fn_80154744());
+            a = fn_8015465C(dx, dy) + (s16)(lbl_8053E044 - lbl_8053E048 * fn_80154744());
             if (*(s32*)(this_ + 0x250) != 0) a = fn_8015465C(dx, dy);
             if (*(s32*)(this_ + 0x23c) == 0) {
                 f32 r;

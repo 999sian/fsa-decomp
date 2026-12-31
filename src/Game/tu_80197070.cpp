@@ -3,6 +3,7 @@
 #include "types.h"
 #include "std/math.h"
 #include "JSystem/JGeometry/Vec.h"
+#include "Game/BinaryAngle.h"
 #include "Game/ItemBase.h"
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/FormationOrbit.h"
@@ -608,9 +609,6 @@ struct ScenePositions_8019 {
 };
 extern "C" {
 extern "C" f32* fn_801544DC(u8* a);
-extern "C" f32 fn_801544E4(s16 a);
-extern "C" f32 fn_801544FC(s16 a);
-extern "C" s16 fn_8015465C(f32 x, f32 y);
 extern "C" f32 fn_80154744(void);
 extern "C" f32 fn_80154378(f32 x);
 extern "C" f32 fn_8015436C(f32 x);

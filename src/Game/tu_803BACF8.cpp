@@ -605,15 +605,16 @@ extern "C" s32 fn_803BBF08(CARDFileInfo* fileInfo, void* src, void* unusedBody, 
         return result;
     }
     {
-        u32 sum = 0;
+        u32 sum;
         const u16* p = (const u16*)saveBlock0;
-        u32 check = 0;
+        u32 check;
+        sum = check = 0;
         for (s32 i = 0xffe; i > 0; i--) {
-            u32 value = *p++;
+            u16 value = *p++;
             sum += value;
             check = (check + ~value) & 0xffff;
         }
-        check = ((u32)sum << 16) | (check & 0xffff);
+        check = (sum << 16) | (check & 0xffff);
         if (chk0 != check) {
             return result;
         }
@@ -627,15 +628,16 @@ extern "C" s32 fn_803BBF08(CARDFileInfo* fileInfo, void* src, void* unusedBody, 
         return result;
     }
     {
-        u32 sum = 0;
+        u32 sum;
         const u16* p = (const u16*)saveBlock1;
-        u32 check = 0;
+        u32 check;
+        sum = check = 0;
         for (s32 i = 0xffe; i > 0; i--) {
-            u32 value = *p++;
+            u16 value = *p++;
             sum += value;
             check = (check + ~value) & 0xffff;
         }
-        check = ((u32)sum << 16) | (check & 0xffff);
+        check = (sum << 16) | (check & 0xffff);
         if (chk1 != check) {
             return result;
         }

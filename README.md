@@ -30,9 +30,9 @@ These are individual compiler matches, not fully linked clients. FSA counts each
 
 | Release | Code | Functions | Bytes left | Functions left | Build | Snapshot |
 | --- | ---: | ---: | ---: | ---: | --- | --- |
-| [USA (Rev 0)](docs/versions/G4SE01.md) | **98.38%** | 99.76% | 71,912 | 28 | Verified | 2026-12-31 |
-| [Japan](docs/versions/G4SJ01.md) | **92.10%** | 98.31% | 351,088 | 195 | Verified | 2026-12-31 |
-| [Europe](docs/versions/G4SP01.md) | **90.68%** | 97.72% | 424,172 | 264 | Verified | 2026-12-31 |
+| [USA (Rev 0)](docs/versions/G4SE01.md) | **98.77%** | 99.79% | 54,520 | 24 | Verified | 2026-12-31 |
+| [Japan](docs/versions/G4SJ01.md) | **92.26%** | 98.34% | 344,116 | 192 | Verified | 2026-12-31 |
+| [Europe](docs/versions/G4SP01.md) | **90.84%** | 97.75% | 416,948 | 261 | Verified | 2026-12-31 |
 | [Navi Trackers (Japan)](docs/versions/G4SJ01_NT.md) | **42.52%** | 70.87% | 1,159,964 | 2,366 | Verified | 2026-12-31 |
 
 ≥ marks a lower bound and ≤ an upper bound. Partial comparisons include unmeasured functions in the totals. Unverified means the snapshot has no recorded build verification.
@@ -47,9 +47,9 @@ Category snapshot from December 31, 2026.
 <!-- PROGRESS_START -->
 | Category | Matched Code | Matched Functions | Linked Files | Progress |
 | :--- | :--- | :--- | :--- | :--- |
-| **Overall** | **98.38%** (4,370,120 / 4,442,032 B) | **99.76%** (11,530 / 11,558 fns) | **512 / 973** | `███████████████` |
-| **Game Code** | **97.99%** (3,499,008 / 3,570,768 B) | **99.62%** (6,748 / 6,774 fns) | **155 / 575** | `███████████████` |
-| **SDK Code** | **99.94%** (237,244 / 237,392 B) | **99.91%** (1,065 / 1,066 fns) | **174 / 178** | `███████████████` |
+| **Overall** | **98.77%** (4,387,512 / 4,442,032 B) | **99.79%** (11,533 / 11,557 fns) | **518 / 973** | `███████████████` |
+| **Game Code** | **98.47%** (3,516,248 / 3,570,768 B) | **99.65%** (6,750 / 6,774 fns) | **161 / 575** | `███████████████` |
+| **SDK Code** | **100.00%** (237,396 / 237,396 B) | **100.00%** (1,066 / 1,066 fns) | **174 / 178** | `███████████████` |
 | **JSystem Code** | **100.00%** (633,868 / 633,868 B) | **100.00%** (3,717 / 3,717 fns) | **183 / 220** | `███████████████` |
 
 *Fuzzy code matching stands at **99.96%** (includes near-matches).*

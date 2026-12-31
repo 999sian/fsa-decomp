@@ -4,7 +4,6 @@
 #include "types.h"
 #include "JSystem/JMath/JMath.h"
 
-extern const f32 lbl_8053D330;
 extern const f32 lbl_8053D334;
 extern const f32 lbl_8053D338;
 extern const f32 lbl_8053D340;
@@ -61,7 +60,6 @@ extern "C" void fn_80154A10(void* this_) {
 
 extern "C" void Actor_DrawSprite(void* this_, void* table, u32 id, void* data, f32 f1, f32 f2, s32 mode);
 extern char lbl_80465DE8[];
-extern const f32 lbl_8053D330;
 extern const f32 lbl_8053D334;
 
 extern "C" void fn_80154A98(char* this_) {
@@ -97,9 +95,9 @@ extern "C" void fn_80154A98(char* this_) {
     *(s32*)(buf + 0x34) = 0;
     *(s32*)(buf + 0x38) = 2;
 
-    mtx[0][3] = lbl_8053D330;
-    mtx[1][3] = lbl_8053D330;
-    mtx[2][3] = lbl_8053D330;
+    mtx[0][3] = 0.0f;
+    mtx[1][3] = 0.0f;
+    mtx[2][3] = 0.0f;
 
     if (!(*(u32*)(this_ + 0x90) & 2)) {
         if (*(u32*)(this_ + 0x90) != 0) {
@@ -110,13 +108,13 @@ extern "C" void fn_80154A98(char* this_) {
             sy = *(f32*)(this_ + 0x58);
             sx = *(f32*)(this_ + 0x54);
             mtx[0][0] = sx;
-            mtx[0][1] = lbl_8053D330;
-            mtx[0][2] = lbl_8053D330;
-            mtx[1][0] = lbl_8053D330;
+            mtx[0][1] = 0.0f;
+            mtx[0][2] = 0.0f;
+            mtx[1][0] = 0.0f;
             mtx[1][1] = sy;
-            mtx[1][2] = lbl_8053D330;
-            mtx[2][0] = lbl_8053D330;
-            mtx[2][1] = lbl_8053D330;
+            mtx[1][2] = 0.0f;
+            mtx[2][0] = 0.0f;
+            mtx[2][1] = 0.0f;
             mtx[2][2] = sz;
             buf[0x1f] = 0;
             *(void**)(buf + 0x18) = mtx;
@@ -215,9 +213,9 @@ extern "C" void fn_80154C30(void* actor) {
             *(f32*)(hopper + 0x258) = lbl_8053D34C * JMath::sincosTable_.sinShort(heading);
             *(f32*)(hopper + 0x25c) = lbl_8053D34C * JMath::sincosTable_.cosShort(heading);
             if (playerQuadrant == -1) {
-                *(f32*)(hopper + 0x258) = lbl_8053D330;
-                *(f32*)(hopper + 0x25c) = lbl_8053D330;
-                *(f32*)(hopper + 0x260) = lbl_8053D330;
+                *(f32*)(hopper + 0x258) = 0.0f;
+                *(f32*)(hopper + 0x25c) = 0.0f;
+                *(f32*)(hopper + 0x260) = 0.0f;
             }
             *(u32*)(hopper + 0xb0) = 0;
             *(s32*)(hopper + 0x250) = 2;
@@ -230,11 +228,11 @@ extern "C" void fn_80154C30(void* actor) {
         break;
     case 1:
         if (hitWall) {
-            *(f32*)(hopper + 0x258) = lbl_8053D330;
-            *(f32*)(hopper + 0x25c) = lbl_8053D330;
-            *(f32*)(hopper + 0x260) = lbl_8053D330;
-            *(f32*)(hopper + 0x3c) = lbl_8053D330;
-            *(f32*)(hopper + 0x40) = lbl_8053D330;
+            *(f32*)(hopper + 0x258) = 0.0f;
+            *(f32*)(hopper + 0x25c) = 0.0f;
+            *(f32*)(hopper + 0x260) = 0.0f;
+            *(f32*)(hopper + 0x3c) = 0.0f;
+            *(f32*)(hopper + 0x40) = 0.0f;
         }
         *(f32*)(hopper + 0x44) -= lbl_8053D350;
         if (*(f32*)(hopper + 0x14) <= 0.0f && *(f32*)(hopper + 0x44) < 0.0f) {
@@ -244,11 +242,11 @@ extern "C" void fn_80154C30(void* actor) {
             SpawnParticleEffect(*(u32*)(hopper + 4), &dustPosition, 0x3cf, 0, 0, 0, 0, 1, lbl_8053D334);
             *(s32*)(hopper + 0x234) = 16;
             *(s32*)(hopper + 0x250) = 1;
-            *(f32*)(hopper + 0x258) = lbl_8053D330;
-            *(f32*)(hopper + 0x25c) = lbl_8053D330;
-            *(f32*)(hopper + 0x260) = lbl_8053D330;
-            *(f32*)(hopper + 0x44) = lbl_8053D330;
-            *(f32*)(hopper + 0x14) = lbl_8053D330;
+            *(f32*)(hopper + 0x258) = 0.0f;
+            *(f32*)(hopper + 0x25c) = 0.0f;
+            *(f32*)(hopper + 0x260) = 0.0f;
+            *(f32*)(hopper + 0x44) = 0.0f;
+            *(f32*)(hopper + 0x14) = 0.0f;
             *(u32*)(hopper + 0xb0) = 0x11101;
             *(s32*)(hopper + 0x238) = (s32)(lbl_8053D358 * gGameContext->rnd.get()) + 50;
             if ((*(u32*)(hopper + 0x90) & 1) && *(s32*)(hopper + 0x108) < 8) {
@@ -300,12 +298,12 @@ extern "C" void TKTA_Init(char* hopper) {
         *(f32*)(hopper + 0x8c) = lbl_8053D36C;
         *(s32*)(hopper + 0x108) = 8;
     }
-    *(f32*)(hopper + 0x258) = lbl_8053D330;
-    *(f32*)(hopper + 0x25c) = lbl_8053D330;
-    *(f32*)(hopper + 0x260) = lbl_8053D330;
-    *(f32*)(hopper + 0x3c) = lbl_8053D330;
-    *(f32*)(hopper + 0x40) = lbl_8053D330;
-    *(f32*)(hopper + 0x44) = lbl_8053D330;
+    *(f32*)(hopper + 0x258) = 0.0f;
+    *(f32*)(hopper + 0x25c) = 0.0f;
+    *(f32*)(hopper + 0x260) = 0.0f;
+    *(f32*)(hopper + 0x3c) = 0.0f;
+    *(f32*)(hopper + 0x40) = 0.0f;
+    *(f32*)(hopper + 0x44) = 0.0f;
     *(u16*)(hopper + 0x254) = 0xffffu;
     if (*(u32*)(hopper + 0x90) == 4 ||
         *(u32*)(hopper + 0x90) == 5) {

@@ -4,6 +4,7 @@
 #include "JSystem/JMath/JMath.h"
 #include "JSystem/JUtility/TColor.h"
 #include "JSystem/JGeometry/Vec.h"
+#include "Game/BinaryAngle.h"
 #include "Game/ItemBase.h"
 #include "Game/TlwpDrawParam.h"
 
@@ -274,12 +275,9 @@ extern "C" void fn_80154590(void* p, f32 a, f32 b, f32 c, f32 d);
 extern "C" void fn_80154718(void* p);
 extern "C" void fn_801546BC(void* p);
 extern "C" f32 fn_80154744(void);
-extern "C" f32 fn_801544E4(s32 a);
-extern "C" f32 fn_801544FC(s32 a);
 extern "C" f32* fn_801544DC(void* p);
 extern "C" f32 fn_8015436C(f32 x);
 extern "C" f32 fn_80154378(f32 x);
-extern "C" s32 fn_8015465C(f32 x, f32 y);
 extern "C" s32 fn_801542AC(u32 name, s32 room, void* list, s32 max);
 extern "C" s32 fn_80154310(u32 name, s32 room, void* pos, s32 a, s32 b, s32 c);
 extern "C" void* fn_8015445C(s32 id);
@@ -468,7 +466,7 @@ extern "C" void fn_8018AFFC(char* this_) {
         if (*(void**)(this_ + 0x330) != 0) {
             fn_8018E8C0(&sp44.x, (f32*)(this_ + 0xc));
             sp44.x -= lbl_8053E0DC;
-            sp44.x += lbl_8053E0F0 * fn_801544FC((s32)(lbl_8053E0F4 * *(f32*)(this_ + 0x28c)));
+            sp44.x += lbl_8053E0F0 * fn_801544FC(GAME_ANGLE16(lbl_8053E0F4 * *(f32*)(this_ + 0x28c)));
             sp44.y += lbl_8053E124;
             UpdateEmitterPosition(*(void**)(this_ + 0x330), &sp44.x, 1, 2, 1);
         }
@@ -560,7 +558,7 @@ extern "C" void fn_8018AFFC(char* this_) {
         if (*(void**)(this_ + 0x330) == 0) {
             fn_8018E8C0(&sp44.x, (f32*)(this_ + 0xc));
             sp44.x -= lbl_8053E0DC;
-            sp44.x += lbl_8053E0F0 * fn_801544FC((s32)(lbl_8053E0F4 * *(f32*)(this_ + 0x28c)));
+            sp44.x += lbl_8053E0F0 * fn_801544FC(GAME_ANGLE16(lbl_8053E0F4 * *(f32*)(this_ + 0x28c)));
             sp44.y += lbl_8053E124;
             *(void**)(this_ + 0x330) = SpawnParticleEffect(*(s32*)(this_ + 4), &sp44.x, lbl_8053E0D0, 0x56, 1, 2, 0, 0, 1);
         }
@@ -645,7 +643,7 @@ extern "C" void fn_8018AFFC(char* this_) {
         if (*(void**)(this_ + 0x330) == 0) {
             fn_8018E8C0(&sp44.x, (f32*)(this_ + 0xc));
             sp44.x -= lbl_8053E0DC;
-            sp44.x += lbl_8053E0F0 * fn_801544FC((s32)(lbl_8053E0F4 * *(f32*)(this_ + 0x28c)));
+            sp44.x += lbl_8053E0F0 * fn_801544FC(GAME_ANGLE16(lbl_8053E0F4 * *(f32*)(this_ + 0x28c)));
             sp44.y += lbl_8053E124;
             *(void**)(this_ + 0x330) = SpawnParticleEffect(*(s32*)(this_ + 4), &sp44.x, lbl_8053E0D0, 0x56, 1, 2, 0, 0, 1);
         }
@@ -684,7 +682,7 @@ extern "C" void fn_8018AFFC(char* this_) {
         if (*(s32*)(this_ + 0x238) != 0) break;
         if (fn_80154744() < lbl_8053E15C ||
             (*(f32*)(this_ + 0x2ac) == lbl_8053E0C8 && *(f32*)(this_ + 0x2b0) == lbl_8053E0C8)) {
-            s32 ang = (s32)(lbl_8053E160 * fn_80154744());
+            s16 ang = GAME_ANGLE16(lbl_8053E160 * fn_80154744());
             f32 rnd = fn_80154744();
             *(s32*)(this_ + 0x238) = (s32)(lbl_8053E164 * rnd + lbl_8053E164);
             *(f32*)(this_ + 0x2ac) = lbl_8053E158 * fn_801544FC(ang);

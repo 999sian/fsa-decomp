@@ -3,6 +3,7 @@
 #include "JSystem/JGeometry/Vec.h"
 // Initialize the nine shared JAS pools once and register their destructors.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
+#include "Game/BinaryAngle.h"
 #include "Game/ItemBase.h"
 #include "Game/PalActorLayout.h"
 #include "std/math.h"
@@ -148,9 +149,6 @@ extern "C" void fn_801545F0(void* dst, void* src);
 extern "C" void fn_80154558(void* dst, void* src);
 extern "C" f32 fn_80154744(void);
 extern "C" f32 fn_80154378(f32);
-extern "C" u16 fn_8015465C(f32 x, f32 y);
-extern "C" f32 fn_801544FC(s16 angle);
-extern "C" f32 fn_801544E4(s16 angle);
 extern "C" void fn_80154590(void*, f32, f32, f32, f32);
 extern "C" char* fn_8016A3AC(void);
 extern "C" void Camera_AddFocusPoint(void*, void*);
@@ -468,7 +466,7 @@ extern "C" void fn_8017C40C(char* this_) {
         if (*(f32*)(this_ + 0x14) >= lbl_8053DD7C) {
             handle = lbl_8053DD80 - lbl_8053DD84 * fn_80154744();
             if (*(s32*)(this_ + 0x250) != 0) {
-                handle = (handle + fn_8015465C(dx, dy)) & 0xffff;
+                handle = (handle + (u16)fn_8015465C(dx, dy)) & 0xffff;
             }
             if (*(s32*)(this_ + 0x23c) == 0) {
                 f32 r;

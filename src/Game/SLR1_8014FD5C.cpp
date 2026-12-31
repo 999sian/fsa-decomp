@@ -1,4 +1,5 @@
 #define JGEOMETRY_VEC2_OUT_OF_LINE_CTOR
+#include "Game/BinaryAngle.h"
 #include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JGeometry/Box.h"
@@ -253,7 +254,6 @@ extern "C" u8 fn_80235448(s32 player);
 extern "C" f32* GetPlayerPosition(s32 player);
 extern "C" s32 ClassifyBamAngleToQuadrant(u32 angle);
 extern "C" void fn_801544B4(Actor* actor);
-extern "C" s32 fn_8015465C(f32 y, f32 x);
 extern "C" u8 fn_80237948(s32, JGeometry::TVec2<f32>*);
 extern "C" void PlayPlayerSoundByIndex(s32, u32);
 extern "C" u8 Actor_HitOverlappingPlayers(Actor*, s32, s32, s32);
@@ -266,8 +266,6 @@ extern "C" void Actor_FindNearestPlayer(void* unused, s32 idx, u16* angOut, s32*
 extern "C" void ApproachClamped(f32* p, f32 target, f32 rate, f32 max);
 extern "C" u8 Actor_SweepTerrainCollision(Actor* a, u32 id, const JGeometry::TVec3<f32>* f0C, const JGeometry::TVec3<f32>* f18, const JGeometry::TBox2<f32>* p80, JGeometry::TVec3<f32>* out1, JGeometry::TVec3<f32>* out2, u32 c);
 extern "C" u8 fn_80154624(s32 index);
-extern "C" f32 fn_801544E4(s16 angle);
-extern "C" f32 fn_801544FC(s16 angle);
 extern const f32 lbl_8053D290, lbl_8053D294, lbl_8053D298, lbl_8053D29C, lbl_8053D2A0, lbl_8053D2A4;
 extern const f32 lbl_8053D2A8, lbl_8053D2AC, lbl_8053D2B4, lbl_8053D2B8, lbl_8053D2BC, lbl_8053D2C0, lbl_8053D2C4, lbl_8053D2C8;
 extern "C" f32 fn_8015436C(f32 value);
@@ -2098,10 +2096,10 @@ extern "C" u8 fn_80154624(s32 index)
     return base[0x131DF + index];
 }
 
-extern "C" s32 fn_8015465C(f32 y, f32 x)
+extern "C" s16 fn_8015465C(f32 y, f32 x)
 {
     f32 result = JMath::atanTable_.atan2_(y, x);
-    return (s32)(result * lbl_8053D310);
+    return GAME_ANGLE16(result * lbl_8053D310);
 }
 
 extern "C" u8 fn_80154698()

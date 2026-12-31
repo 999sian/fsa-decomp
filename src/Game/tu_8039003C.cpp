@@ -22,7 +22,6 @@ extern "C" void fn_80416BD0(void*);
 extern u8* lbl_8053AD80;
 extern u8* gGraphicsMgr;
 extern u8* gSoundMgr;
-extern char lbl_80475670[];
 struct TResMgr {
     virtual void v00();
     virtual void v01();
@@ -180,5 +179,4 @@ Menu_8039027C::Menu_8039027C() {
         Sound_LoadMenuWaveArcs(gSoundMgr);
     }
 }
-void __sinit_tu_8039003C_cpp(void) {}
 

@@ -568,7 +568,9 @@ extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b)
             s32 delay = *(s32*)(entry + 0x18);
             for (s32 k = 0; k < 4; k++) {
                 if (diff[k] > 0.0f) {
-                    positive[k] = rate * diff[k] / high;
+                    f32 delta = rate * diff[k];
+                    delta /= high;
+                    positive[k] = delta;
                     if (*(s32*)(p + 0x1c4 + k * 4) < delay) *(s32*)(p + 0x1c4 + k * 4) = delay;
                 } else positive[k] = 0.0f;
             }

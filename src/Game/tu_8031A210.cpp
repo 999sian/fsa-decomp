@@ -181,6 +181,14 @@ static inline void hnryCollect(u8* self, s32 player) {
     *(s32*)(self + 0x230) = Hnry::STATE_COLLECTED;
     *(s32*)(self + 0xb0) = 0;
 }
+
+static inline f32 hnryDistance(f32 dx, f32 dy) {
+    f32 xx = dx * dx;
+    f32 yy = dy * dy;
+    f32 sum = xx + yy;
+    return JGeometry::TUtilf::sqrt(sum);
+}
+
 extern "C" void fn_8031A6A4(char* self) {
     int id;
     s32 msgPlayer;
@@ -298,9 +306,7 @@ extern "C" void fn_8031A6A4(char* self) {
                         delta.x = *(f32*)(self+0xc);
                         delta.x -= *(f32*)(other+0xc);
                         delta.y -= *(f32*)(other+0x10);
-                        f32 xx = delta.x * delta.x, yy = delta.y * delta.y;
-                        f32 sum = xx + yy;
-                        f32 len = JGeometry::TUtilf::sqrt(sum);
+                        f32 len = hnryDistance(delta.x, delta.y);
                         if(len<lbl_8054192C) { near=true;break; }
                     }
                     JGeometry::TVec3f toPlayer;
@@ -388,9 +394,9 @@ extern "C" void fn_8031A6A4(char* self) {
     }
     case 4: {
         (*(f32*)(self+0x44))-=(*(f32*)(self+0x244));
-        f32 dx=(*(f32*)(self+0xc))-(*(f32*)(self+0x2a4)),dy=(*(f32*)(self+0x10))-(*(f32*)(self+0x2a8));
-        f32 xx=dx*dx,yy=dy*dy;
-        f32 len=JGeometry::TUtilf::sqrt(xx+yy);
+        f32 dx = *(f32*)(self + 0xc) - *(f32*)(self + 0x2a4);
+        f32 dy = *(f32*)(self + 0x10) - *(f32*)(self + 0x2a8);
+        f32 len = hnryDistance(dx, dy);
         if(len<lbl_8054197C) {
             (*(f32*)(self+0xc))=(*(f32*)(self+0x2a4)); (*(f32*)(self+0x10))=(*(f32*)(self+0x2a8)); (*(s32*)(self+0x274))=1; (*(s32*)(self+0x230))=0;
         }

@@ -2149,20 +2149,28 @@ static void THPIDCTLine(const f32* x, int stride, f32 bias, f32* out) {
 static inline void THPIDCTRows(const s16* block, f32 root2, f32 cosine, f32 low, f32 high) {
     const f32* quant = (const f32*)sTHPQuantTable;
     f32* work = lbl_8052A9A0;
-    for (int i = 0; i < 64; i += 8) {
+    for (int i = 0; i < 8; ++i) {
 #ifdef __MWERKS__
-        THPIDCTRow(block + i, quant + i, work + i, root2, cosine, low, high);
+        THPIDCTRow(block, quant, work, root2, cosine, low, high);
 #else
-        f32 row[8];
-        for (int j = 0; j < 8; ++j) row[j] = block[i + j] * quant[i + j];
-        THPIDCTLine(row, 1, 0, work + i);
+        if (!(block[1] | block[2] | block[3] | block[4] | block[5] | block[6] | block[7])) {
+            const f32 dc = block[0] * quant[0];
+            for (int j = 0; j < 8; ++j) work[j] = dc;
+        } else {
+            f32 row[8];
+            for (int j = 0; j < 8; ++j) row[j] = block[j] * quant[j];
+            THPIDCTLine(row, 1, 0, work);
+        }
 #endif
+        work += 8;
+        block += 8;
+        quant += 8;
     }
 }
 
 static inline void THPIDCTStore(u32 x, u32 y, f32 root2, f32 cosine, f32 low, f32 high, f32 bias) {
     const f32* work = lbl_8052A9A0;
-    u8* top = (u8*)Gbase + y * Gwid + x * 4;
+    u8* top = (u8*)Gbase + x * 4 + y * Gwid;
     u8* bottom = top + Gwid * 4;
 #ifdef __MWERKS__
     // Prime the even rows, then overlap the next pair's loads with the
@@ -2180,16 +2188,16 @@ static inline void THPIDCTStore(u32 x, u32 y, f32 root2, f32 cosine, f32 low, f3
     for (int i = 0; i < 3; ++i) {
         THPIDCTColumns(col, top, bottom, root2, cosine, low, high, bias,
                        true, sum, diff, middle, delta, first);
-        col += 2;
         top += 2;
         bottom += 2;
+        col += 2;
     }
     THPIDCTColumns(col, top, bottom, root2, cosine, low, high, bias,
                    false, sum, diff, middle, delta, first);
 #else
     for (int i = 0; i < 8; ++i) {
         f32 col[8];
-        THPIDCTLine(work + i, 8, lbl_80543AE0, col);
+        THPIDCTLine(work + i, 8, bias, col);
         for (int j = 0; j < 8; ++j) {
             f32 sample = col[j] * 0.125f;
             (j < 4 ? top : bottom)[i + (j & 3) * 8] =
@@ -2387,7 +2395,8 @@ fast_done:
  } else {
   p=*(u32**)(info+0x69c);
   if(cnt!=33) {
-   code=__rlwnm(buf,cnt+4,27,31);
+   // Rotate the remaining bits into the high end of the quick prefix.
+   code = __rlwnm(buf, cnt - (THP_BIT_BUFFER_EMPTY - THP_QUICK_BITS), 27, 31);
    if(cnt!=32) {
     value=tab[code]; len=lengths[code];
     s32 next=cnt+len;
@@ -2510,7 +2519,8 @@ if(cnt<=28) {
   do {
    code<<=1;
    if(cnt!=33) {
-    code|=__rlwnm(cw,cnt,31,31);
+    sym = __rlwnm(cw, cnt, 31, 31);
+    code |= sym;
     limit=*++maxCode;
     cnt++;
    } else {
@@ -2545,7 +2555,7 @@ fast_done:
  } else {
   p=*(u32**)(info+0x69c);
   if(cnt==33) goto empty_word;
-  code=__rlwnm(cw,cnt+4,27,31);
+  code = __rlwnm(cw, cnt - (THP_BIT_BUFFER_EMPTY - THP_QUICK_BITS), 27, 31);
   if(cnt==32) goto one_bit;
   sym=tab[code]; len=lengths[code];
   {s32 next=cnt+len;
@@ -2598,7 +2608,8 @@ split_code:
   cnt=2;
   u32 bit;
   while((bit=__rlwnm(cw,cnt,31,31)), (s32)code>limit) {
-   code=(code<<1)+bit;
+   code <<= 1;
+   code += bit;
    limit=*++maxCode;cnt++;len++;
   }
   {
@@ -2665,8 +2676,8 @@ ac_done:
                 bits += cw>>tmp;
                 cnt = v+1;
                 bits >>= 32-size;
-            sym = bits;
             }
+            sym = bits;
 #endif
             if(__cntlzw(sym)>32-size) { sym = (~0u<<size)+sym; sym += 1; }
             block[lbl_8048F270[k]]=sym;

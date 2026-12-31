@@ -566,19 +566,19 @@ void GOAL::update() {
                         }
                     }
                     if (ready == 4) {
-                        for (j = 0, i = 0; j < 4; j++) {
-                            if (i == goal->mPlayer[slot]) {
-                                i++;
+                        for (i = 0, j = 0; i < 4; i++) {
+                            if (j == goal->mPlayer[slot]) {
+                                j++;
                             }
-                            if (j != slot) {
-                                goal->mPlayer[j] = i;
-                                goal->mPlayerPos[j].x = goal->mPos.x + (f32)sGoalOffsX[goal->mType][j];
-                                goal->mPlayerPos[j].y = goal->mPos.y + (f32)sGoalOffsY[goal->mType][j];
-                                goal->mPlayerPos[j].z = goal->mPos.z;
-                                i++;
+                            if (i != slot) {
+                                goal->mPlayer[i] = j;
+                                goal->mPlayerPos[i].x = goal->mPos.x + (f32)sGoalOffsX[goal->mType][i];
+                                goal->mPlayerPos[i].y = goal->mPos.y + (f32)sGoalOffsY[goal->mType][i];
+                                goal->mPlayerPos[i].z = goal->mPos.z;
+                                j++;
                             }
-                            fn_80230AD4(goal->mPlayer[j]);
-                            SetPlayerPoseAtPosition(goal->mPlayer[j], &goal->mPlayerPos[j], 0x3e, 0xff, -0x80, -0x80, 1);
+                            fn_80230AD4(goal->mPlayer[i]);
+                            SetPlayerPoseAtPosition(goal->mPlayer[i], &goal->mPlayerPos[i], 0x3e, 0xff, -0x80, -0x80, 1);
                         }
                         goal->mStep = 0;
                         goal->mTimer = goal->frames(400);
@@ -588,20 +588,20 @@ void GOAL::update() {
                         Sound_StartBgm(gSoundMgr, 0x1000001, 1, 0);
                         fn_801365C8(gGameContext, 0);
                         pos.z = goal->mPos.z;
-                        for (j = 0; j < 4; j++) {
-                            if (goal->mIdleEmitA[j] != NULL) {
-                                goal->mIdleEmitA[j]->becomeInvalidEmitter();
-                                goal->mIdleEmitA[j] = NULL;
+                        for (i = 0; i < 4; i++) {
+                            if (goal->mIdleEmitA[i] != NULL) {
+                                goal->mIdleEmitA[i]->becomeInvalidEmitter();
+                                goal->mIdleEmitA[i] = NULL;
                             }
-                            if (goal->mIdleEmitB[j] != NULL) {
-                                goal->mIdleEmitB[j]->becomeInvalidEmitter();
-                                goal->mIdleEmitB[j] = NULL;
+                            if (goal->mIdleEmitB[i] != NULL) {
+                                goal->mIdleEmitB[i]->becomeInvalidEmitter();
+                                goal->mIdleEmitB[i] = NULL;
                             }
-                            setGoalPos(goal, pos, j);
-                            goal->mRingEmitA[j] = SpawnParticleEffect(goal->mRoom, &pos, 1.0f, sGoalRingEffects[goal->mPlayer[j]][0], 1, -1, 0, 0, 1);
-                            goal->mRingEmitB[j] = SpawnParticleEffect(goal->mRoom, &pos, 1.0f, sGoalRingEffects[goal->mPlayer[j]][1], 1, -1, 0, 0, 1);
-                            goal->mRingEmitC[j] = SpawnParticleEffect(goal->mRoom, &pos, 1.0f, sGoalRingEffects[goal->mPlayer[j]][2], 1, 1, 0, 0, 1);
-                            fn_8023EE28(j);
+                            setGoalPos(goal, pos, i);
+                            goal->mRingEmitA[i] = SpawnParticleEffect(goal->mRoom, &pos, 1.0f, sGoalRingEffects[goal->mPlayer[i]][0], 1, -1, 0, 0, 1);
+                            goal->mRingEmitB[i] = SpawnParticleEffect(goal->mRoom, &pos, 1.0f, sGoalRingEffects[goal->mPlayer[i]][1], 1, -1, 0, 0, 1);
+                            goal->mRingEmitC[i] = SpawnParticleEffect(goal->mRoom, &pos, 1.0f, sGoalRingEffects[goal->mPlayer[i]][2], 1, 1, 0, 0, 1);
+                            fn_8023EE28(i);
                         }
                         s32 n = ((GoalActorMgr*)GetActorPool())->getCount();
                         for (i = 0; i < n; i++) {

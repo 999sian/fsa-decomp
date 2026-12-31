@@ -1,3 +1,4 @@
+#include "Game/BinaryAngle.h"
 #include "Game/RegionalOffsets.h"
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
@@ -257,8 +258,6 @@ extern "C" void fn_801F3D94(void*, s32);
 extern "C" void Camera_AddFocusPoint(void*, void*);
 extern "C" void AreaManager_ShakeRoom(u8*, s32, s32, f32, f32);
 extern "C" s32 DirectionToAngle(s32);
-extern "C" f32 fn_801544FC(s16);
-extern "C" f32 fn_801544E4(s16);
 extern "C" u8 fn_801F2FAC(void*);
 extern "C" u8 Actor_ResolveTerrainCollision(void*, s32, s32);
 extern "C" s32 fn_801F2718(void*, u32);
